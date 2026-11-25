@@ -77,6 +77,17 @@ public sealed record LiveEmbeddingUsage
     public long? ModelMemoryBytes { get; init; }
     /// <summary>What the projects that index with it write into their databases now.</summary>
     public KnowledgeWriteRate Writes { get; init; }
+    /// <summary>The last unload of a local model in this process (manual, after its idle time, or to free a GPU for a chat model), else null.</summary>
+    public EmbeddingUnloadInfo? LastUnload { get; init; }
+    /// <summary>When the idle unload will unload the loaded, unused local model (null: not loaded, in use, or idle unload off).</summary>
+    public DateTimeOffset? UnloadsAt { get; init; }
+    /// <summary>The idle time that applies to local models (0: never).</summary>
+    public int IdleUnloadMinutes { get; init; }
+    /// <summary>
+    /// Why a loaded local model runs on the CPU although a GPU was planned (<see cref="EmbeddingHardwareReasons"/>, e.g.
+    /// <see cref="EmbeddingHardwareReasons.GpuChatMemory"/>), else null.
+    /// </summary>
+    public string? CpuReason { get; init; }
 }
 
 /// <summary>Everything the live model cards show at one moment (built from in-memory sources only: no database query per tick).</summary>
@@ -129,7 +140,8 @@ public sealed record LiveUsageSnapshot
 public sealed class ModelLiveUsageService(
     IServiceScopeFactory scopes, IIndexProgressTracker progress, EmbeddingActivity activity, EmbeddingService embeddings, EmbeddingHardwareProbe hardware,
     EmbeddingHardwareStore hardwareStore, ModelDownloadService downloads, ILogger<ModelLiveUsageService> logger, ResourceMonitor? monitor = null,
-    KnowledgeWriteMeter? writes = null, IGpuProbe? gpuProbe = null, ChatModelRuntime? chat = null, TimeProvider? time = null)
+    KnowledgeWriteMeter? writes = null, IGpuProbe? gpuProbe = null, ChatModelRuntime? chat = null, TimeProvider? time = null,
+    ContextIndex.Infrastructure.Configuration.ContextIndexOptions? options = null)
 {
     /// <summary>A search query counts as "in use" for this long (a query takes milliseconds).</summary>
     public static readonly TimeSpan QueryWindow = TimeSpan.FromSeconds(10);
@@ -196,6 +208,7 @@ public sealed class ModelLiveUsageService(
         }
 
         var defaultProfile = current.Profiles.FirstOrDefault(p => p.IsDefault && p.Enabled)?.Id;
+        var idleMinutes = current.Hardware.IdleMinutes(options?.Embeddings ?? new ContextIndex.Infrastructure.Configuration.EmbeddingOptions());
         var usages = new List<LiveEmbeddingUsage>(current.Profiles.Count);
         foreach (var profile in current.Profiles)
         {
@@ -204,6 +217,7 @@ public sealed class ModelLiveUsageService(
             var doing = activity.Of(profile.Id);
             var searching = doing.RecentQuery(now, QueryWindow);
             var local = IsLocal(profile);
+            var residency = local && MeteredEmbeddingProvider.Unwrap(embeddings.Cached(profile.Id)) is IResidentEmbeddingModel model ? model.Residency : EmbeddingResidency.None;
             var device = local ? LocalDevice(profile, environment, current.Hardware, chatDevices) : new LiveDevice { Kind = LiveDeviceKinds.Server, Provider = profile.Provider };
             var match = device.Kind != LiveDeviceKinds.Gpu ? null
                 : system.Unavailable is { } off ? GpuMatch.None(off)
@@ -216,6 +230,9 @@ public sealed class ModelLiveUsageService(
                 Device = device, Gpu = match?.Metrics, GpuUnavailable = match?.Unavailable,
                 ModelMemoryBytes = local ? ModelMemory(profile, device) : null,
                 Writes = writes?.Rate(indexing.ProjectIds) ?? KnowledgeWriteRate.None,
+                LastUnload = residency.LastUnload, UnloadsAt = residency.UnloadsAt(idleMinutes), IdleUnloadMinutes = idleMinutes,
+                CpuReason = residency is { Loaded: true, Execution.OnGpu: false, Plan.Gpu: not null } && EmbeddingHardwareReasons.IsFallback(residency.Execution.Reason)
+                    ? residency.Execution.Reason : null,
             });
         }
 

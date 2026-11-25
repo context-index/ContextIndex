@@ -32,6 +32,12 @@ public interface IEmbeddingDevicePlanner
     void Measured(EmbeddingProfile profile, EmbeddingSpeedSample sample)
     {
     }
+
+    /// <summary>
+    /// The placement a GPU plan loads with right now (called by the provider under its load lock, so it must be quick and must not call back):
+    /// the plan, or the CPU with <see cref="EmbeddingHardwareReasons.GpuChatMemory"/> when the chat models on that GPU need its memory.
+    /// </summary>
+    EmbeddingDevicePlan Admit(EmbeddingProfile profile, EmbeddingDevicePlan plan) => plan;
 }
 
 /// <summary>The hardware choices in <c>ci_settings</c> (key <c>embedding-hardware</c>), cached; one write at a time.</summary>
@@ -99,6 +105,7 @@ public sealed class EmbeddingHardwareStore(IServiceScopeFactory scopeFactory)
             return read with
             {
                 Default = EmbeddingDeviceChoices.IsValid(read.Default) ? read.Default : EmbeddingDeviceChoices.Auto,
+                IdleUnloadMinutes = read.IdleUnloadMinutes is { } minutes && !EmbeddingIdlePolicy.IsValid(minutes) ? null : read.IdleUnloadMinutes,
                 Profiles = (read.Profiles ?? new Dictionary<string, EmbeddingDeviceSetting>())
                     .Where(p => EmbeddingDeviceChoices.IsValid(p.Value?.Device))
                     .ToDictionary(p => p.Key, p => p.Value, StringComparer.Ordinal),
@@ -248,10 +255,12 @@ public sealed class EmbeddingHardwareProbe(ContextIndexOptions options, IService
 
 /// <summary>
 /// Plans from the administrators' choices (<see cref="EmbeddingHardwareStore"/>) and the detected hardware; audits a model that could not
-/// use the GPU it was given (<c>embedding-hardware.fell-back</c>) and remembers where each profile's model runs (usage statistics).
+/// use the GPU it was given (<c>embedding-hardware.fell-back</c>) and remembers where each profile's model runs (usage statistics). At load
+/// time a GPU plan gives way to the chat models loaded on that GPU (<see cref="EmbeddingGpuArbitration"/>, unless
+/// <c>ContextIndex:Embeddings:ShareGpuWithChat</c> is false).
 /// </summary>
 public sealed class EmbeddingDevicePlanner(EmbeddingHardwareStore store, EmbeddingHardwareProbe probe, IServiceScopeFactory scopes, ILogger<EmbeddingDevicePlanner> logger,
-    EmbeddingSpeedRecorder? speeds = null)
+    EmbeddingSpeedRecorder? speeds = null, ContextIndexOptions? options = null, IServiceProvider? services = null)
     : IEmbeddingDevicePlanner
 {
     private readonly System.Collections.Concurrent.ConcurrentDictionary<string, EmbeddingExecution> executions = new(StringComparer.Ordinal);
@@ -266,11 +275,20 @@ public sealed class EmbeddingDevicePlanner(EmbeddingHardwareStore store, Embeddi
 
     public void Measured(EmbeddingProfile profile, EmbeddingSpeedSample sample) => speeds?.Record(sample);
 
+    /// <summary>The chat runtime's reservations on the plan's GPU decide (in-memory snapshot; the chat runtime never waits for an embedding model).</summary>
+    public EmbeddingDevicePlan Admit(EmbeddingProfile profile, EmbeddingDevicePlan plan)
+    {
+        if (plan.Gpu is not { } gpu || options?.Embeddings.ShareGpuWithChat == false) return plan;
+        if (services?.GetService<ChatModelRuntime>() is not { } chat) return plan;
+        if (chat.GpuReservations().FirstOrDefault(r => string.Equals(r.DeviceId, gpu.StableId, StringComparison.Ordinal)) is not { } reserved) return plan;
+        return EmbeddingGpuArbitration.Admit(plan, reserved.Bytes, reserved.Models);
+    }
+
     public void Loaded(EmbeddingProfile profile, EmbeddingDevicePlan plan, EmbeddingExecution execution)
     {
         executions[profile.Id] = execution;
         if (execution.Reason is not (EmbeddingHardwareReasons.LoadFailed or EmbeddingHardwareReasons.DeviceLost or EmbeddingHardwareReasons.DeviceMissing
-            or EmbeddingHardwareReasons.GpuMemory)) return;
+            or EmbeddingHardwareReasons.GpuMemory or EmbeddingHardwareReasons.GpuChatMemory)) return;
         var details = $"{plan.Choice} ({plan.Source.ToString().ToLowerInvariant()}): {EmbeddingHardwareReasons.Describe(execution.Reason)}" +
                       (execution.Detail is { Length: > 0 } detail ? $" ({detail})" : "") + $"; runs on {execution.Status}";
         // The provider loads under its lock: the audit entry is written in the background.
@@ -353,6 +371,10 @@ public sealed record EmbeddingProfileHardware
     public EmbeddingDevicePlan? Plan { get; init; }
     /// <summary>Where it runs now (a loaded local model), else null.</summary>
     public EmbeddingExecution? Running { get; init; }
+    /// <summary>The last unload of its model in this process (manual, idle or for a chat model), else null.</summary>
+    public EmbeddingUnloadInfo? LastUnload { get; init; }
+    /// <summary>When the idle unload will unload the loaded, unused model (null: not loaded, in use, or idle unload off).</summary>
+    public DateTimeOffset? UnloadsAt { get; init; }
     /// <summary>The options of the profile's own choice (besides following the default), each enabled only where it can work.</summary>
     public IReadOnlyList<EmbeddingDeviceOption> Options { get; init; } = [];
 }
@@ -409,6 +431,27 @@ public sealed record EmbeddingHardwareOverview
     public IReadOnlyList<EmbeddingDeviceOption> DefaultOptions { get; init; } = [];
     /// <summary>Every catalog model: where it can run here, installed or not.</summary>
     public IReadOnlyList<EmbeddingModelCompatibility> Catalog { get; init; } = [];
+    /// <summary>The idle time that applies: a loaded local model is unloaded after so many minutes without use (0: never).</summary>
+    public int IdleUnloadMinutes { get; init; }
+    /// <summary>The administrators' own idle time (null: the configured one applies).</summary>
+    public int? IdleUnloadOwn { get; init; }
+    /// <summary><c>ContextIndex:Embeddings:IdleUnloadMinutes</c> (the default).</summary>
+    public int IdleUnloadConfigured { get; init; }
+    /// <summary><c>ContextIndex:Embeddings:ShareGpuWithChat</c>: idle embedding models make room for chat models on a shared GPU.</summary>
+    public bool ShareGpuWithChat { get; init; }
+}
+
+/// <summary>The idle time of the local embedding models in a request: minutes (0: never), or null for the configured default.</summary>
+public sealed record SetEmbeddingIdleUnloadRequest(int? Minutes);
+
+/// <summary>The result of an idle-time change.</summary>
+public sealed record EmbeddingIdleUnloadResult
+{
+    /// <summary>The administrators' own value (null: the configured default applies).</summary>
+    public int? Own { get; init; }
+    /// <summary>The idle time that applies now (0: never).</summary>
+    public int Minutes { get; init; }
+    public bool Changed { get; init; }
 }
 
 /// <summary>When a hardware change takes effect.</summary>
@@ -464,14 +507,16 @@ public sealed class EmbeddingHardwareService(
         {
             var local = IsLocal(profile);
             var own = local && settings.Profiles.TryGetValue(profile.Id, out var setting) ? setting : null;
-            var running = local && MeteredEmbeddingProvider.Unwrap(embeddings.Cached(profile.Id)) is OnnxEmbeddingProvider provider && provider.Execution.Loaded
-                ? provider.Execution : null;
+            var model = local ? MeteredEmbeddingProvider.Unwrap(embeddings.Cached(profile.Id)) as IResidentEmbeddingModel : null;
+            var residency = model?.Residency ?? EmbeddingResidency.None;
+            var running = residency is { Loaded: true, Execution.Loaded: true } ? residency.Execution : null;
             rows.Add(new EmbeddingProfileHardware
             {
                 ProfileId = profile.Id, DisplayName = profile.DisplayName, Provider = profile.Provider, Model = profile.Model, Local = local,
                 Enabled = profile.Enabled, IsDefault = profile.IsDefault, Endpoint = local ? null : profile.Endpoint,
                 Device = own?.Device, DeviceName = own?.DeviceName,
                 Plan = local ? EmbeddingHardwareResolver.Resolve(environment, settings, profile.Id, profile.Model) : null, Running = running,
+                LastUnload = residency.LastUnload, UnloadsAt = residency.UnloadsAt(settings.IdleMinutes(options.Embeddings)),
                 Options = local ? EmbeddingHardwareResolver.Options(environment, profile.Model) : [],
             });
         }
@@ -490,7 +535,38 @@ public sealed class EmbeddingHardwareService(
             Configured = environment.Configured.ToString(), ConfiguredAdapter = environment.ConfiguredAdapter, CpuThreads = environment.CpuThreads,
             Gpus = environment.Gpus, DetectedGpus = environment.SystemGpus, AutomaticGpu = environment.GpuSelectable ? environment.AutomaticGpu?.Name : null, Profiles = rows,
             DefaultOptions = EmbeddingHardwareResolver.Options(environment, null), Catalog = catalog,
+            IdleUnloadMinutes = settings.IdleMinutes(options.Embeddings), IdleUnloadOwn = settings.IdleUnloadMinutes,
+            IdleUnloadConfigured = EmbeddingIdlePolicy.Clamp(options.Embeddings.IdleUnloadMinutes), ShareGpuWithChat = options.Embeddings.ShareGpuWithChat,
         };
+    }
+
+    /// <summary>
+    /// Sets the idle time of all local embedding models: minutes without use after which a loaded model is unloaded (0: never; at most a
+    /// week), or null for <c>ContextIndex:Embeddings:IdleUnloadMinutes</c>. Audited <c>embedding-hardware.idle-unload-changed</c> (old → new);
+    /// applies at the next check (within a minute), without a restart.
+    /// </summary>
+    public async Task<EmbeddingIdleUnloadResult> SetIdleUnloadAsync(AccessScope scope, int? minutes, CancellationToken cancellationToken)
+    {
+        RequireAdministrator(scope);
+        if (minutes is { } value && !EmbeddingIdlePolicy.IsValid(value)) throw Invalid("minutes", ServiceMessages.EmbeddingIdleUnloadRange);
+        var (previous, saved) = await store.UpdateAsync(current => current with { IdleUnloadMinutes = minutes }, scope.DisplayName, cancellationToken);
+        var changed = previous.IdleUnloadMinutes != saved.IdleUnloadMinutes;
+        if (changed)
+        {
+            await audit.WriteAsync(new AuditEvent
+            {
+                Actor = scope.DisplayName, ActorId = scope.UserId, Action = "embedding-hardware.idle-unload-changed", Target = "embeddings",
+                Details = $"{DescribeIdle(previous)} → {DescribeIdle(saved)}",
+            }, cancellationToken);
+        }
+        return new EmbeddingIdleUnloadResult { Own = saved.IdleUnloadMinutes, Minutes = saved.IdleMinutes(options.Embeddings), Changed = changed };
+    }
+
+    /// <summary>"15 min", "never" or "default (15 min)".</summary>
+    private string DescribeIdle(EmbeddingHardwareSettings settings)
+    {
+        static string Text(int minutes) => minutes == 0 ? "never" : $"{minutes} min";
+        return settings.IdleUnloadMinutes is { } own ? Text(own) : $"default ({Text(settings.IdleMinutes(options.Embeddings))})";
     }
 
     /// <summary>
@@ -592,15 +668,17 @@ public sealed class EmbeddingHardwareService(
         var profile = await profiles.GetAsync(profileId, cancellationToken)
                       ?? throw new NotFoundException(ServiceMessages.Format(ServiceMessages.ProjectEmbeddingProfileUnknown, profileId));
         if (!IsLocal(profile)) throw Invalid("profileId", ServiceMessages.EmbeddingDeviceNotLocal);
-        var provider = MeteredEmbeddingProvider.Unwrap(embeddings.Cached(profile.Id)) as OnnxEmbeddingProvider;
-        var before = provider?.Execution is { Loaded: true } execution ? execution : null;
-        var unloaded = before is not null && provider!.Unload();
+        var model = MeteredEmbeddingProvider.Unwrap(embeddings.Cached(profile.Id)) as IResidentEmbeddingModel;
+        var unload = model?.TryUnload(new EmbeddingUnloadRequest(new EmbeddingUnloadInfo
+        {
+            Kind = EmbeddingUnloadKinds.Manual, At = DateTimeOffset.UtcNow, Actor = scope.DisplayName,
+        }, OnlyIdle: false));
         await audit.WriteAsync(new AuditEvent
         {
             Actor = scope.DisplayName, ActorId = scope.UserId, Action = "embedding-profile.model-unloaded", Target = profile.Id,
-            Details = unloaded ? $"{profile.Model}: loaded, {before!.Status} → not loaded" : $"{profile.Model}: not loaded → not loaded (nothing to unload)",
+            Details = unload is not null ? $"{profile.Model}: loaded, {unload.Was} → not loaded" : $"{profile.Model}: not loaded → not loaded (nothing to unload)",
         }, cancellationToken);
-        return new EmbeddingUnloadResult { ProfileId = profile.Id, Unloaded = unloaded, Was = unloaded ? before!.Status : null };
+        return new EmbeddingUnloadResult { ProfileId = profile.Id, Unloaded = unload is not null, Was = unload?.Was };
     }
 
     /// <summary>Forgets the own choice of a deleted profile (a new profile with the same id starts with the default).</summary>

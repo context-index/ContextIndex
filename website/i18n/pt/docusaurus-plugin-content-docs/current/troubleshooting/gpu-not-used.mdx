@@ -200,6 +200,20 @@ No Windows 10, o DirectML do sistema é demasiado antigo (é necessária a vers�
 Quando não é possível utilizar DirectML, o estado dos embeddings apresenta `CPU (… threads); GPU unavailable: …` com o motivo, por exemplo,
 `DirectML is only available on Windows` ou `this build does not include DirectML (build with -p:ContextIndexDirectML=true)`.
 
+### O modelo de embedding deixou a GPU a um modelo de chat {#embeddings-and-chat-share-a-gpu}
+
+Os modelos de embedding locais e os modelos de chat locais partilham uma GPU, e os modelos de chat têm prioridade
+([GPU partilhadas com os modelos de chat](../user-guide/models-and-embeddings#idle-unload)):
+
+| O que vê | Causa | O que fazer |
+|---|---|---|
+| O modelo de embedding é executado no CPU com <span class="ci-ui">Os modelos de chat carregados nesta GPU precisam da sua memória: …</span> (linha em tempo real: <span class="ci-ui">No CPU: os modelos de chat precisam da GPU</span>) | Ao ser carregado, os modelos de chat da sua GPU deixavam-lhe pouca memória de vídeo. | Nada, se o CPU for suficientemente rápido (os modelos int8 são). Caso contrário, descarregue o modelo de chat ou atribua-lhe outra GPU; o modelo de embedding passa para a GPU no próximo carregamento (após a sua descarga por inatividade ou <span class="ci-ui">Descarregar da memória</span>). |
+| Os eventos de um modelo de chat mostram <span class="ci-ui">GPU libertada: o modelo de embedding inativo … foi descarregado</span>; o modelo de embedding indica <span class="ci-ui">Descarregado para libertar a GPU para …</span> | O modelo de chat não cabia na memória livre da GPU ao lado do modelo de embedding inativo. | Nada: o modelo de embedding volta a ser carregado na próxima utilização, no CPU enquanto o modelo de chat precisar da GPU. |
+| Um modelo de embedding não está carregado: <span class="ci-ui">Descarregado após 15 min de inatividade</span> | Não foi utilizado durante o seu tempo de inatividade. | Nada; para que fique carregado mais tempo, aumente <span class="ci-ui">Descarregar após</span> no separador Hardware (`0`: nunca). |
+
+`ContextIndex:Embeddings:ShareGpuWithChat = false` desativa a partilha: então ambos usam a GPU sem se terem em conta, e a memória de vídeo
+pode transbordar para a memória do sistema partilhada, muito mais lenta.
+
 ## Recolher informações antes de pedir ajuda {#collect-information-before-asking-for-help}
 
 - O motivo apresentado no painel e o respetivo detalhe técnico (copie o texto pequeno abaixo do motivo).

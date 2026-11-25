@@ -58,8 +58,16 @@ public sealed record EmbeddingHardwareSettings
     /// <summary>Own choices by embedding profile id (a profile without an entry follows <see cref="Default"/>).</summary>
     public IReadOnlyDictionary<string, EmbeddingDeviceSetting> Profiles { get; init; } = new Dictionary<string, EmbeddingDeviceSetting>(StringComparer.Ordinal);
 
+    /// <summary>
+    /// Minutes without use after which a loaded local model is unloaded (0: never); null: <c>ContextIndex:Embeddings:IdleUnloadMinutes</c>.
+    /// </summary>
+    public int? IdleUnloadMinutes { get; init; }
+
     /// <summary>The profile's own choice, or null when it follows the default.</summary>
     public string? For(string profileId) => Profiles.TryGetValue(profileId, out var own) ? own.Device : null;
+
+    /// <summary>The idle time that applies: the administrators' value, else the configured one (clamped into range).</summary>
+    public int IdleMinutes(EmbeddingOptions configured) => IdleUnloadMinutes ?? EmbeddingIdlePolicy.Clamp(configured.IdleUnloadMinutes);
 }
 
 /// <summary>The ONNX Runtime execution provider a GPU option uses.</summary>
@@ -162,16 +170,22 @@ public static class EmbeddingHardwareReasons
     /// GPU (measured on a Radeon 890M). int8 models may still use it.
     /// </summary>
     public const string IntegratedFp16 = "integrated-fp16";
+    /// <summary>
+    /// The chat models loaded on the planned GPU need its memory: the embedding model was loaded on the CPU instead (chat models keep the GPU;
+    /// <see cref="EmbeddingOptions.ShareGpuWithChat"/>). Decided when the model loads; it moves to the GPU at a later load when there is room.
+    /// </summary>
+    public const string GpuChatMemory = "gpu-chat-memory";
 
     public static readonly IReadOnlyList<string> All =
     [
         ChosenCpu, AutoCpu, ConfigurationCpu, UnsupportedOs, NoDirectMl, NoDevice, DeviceMissing, LoadFailed, DeviceLost, GpuMemory, AutoNoDiscrete,
-        DirectMlOutdated, NoCoreMl, IntegratedFp16,
+        DirectMlOutdated, NoCoreMl, IntegratedFp16, GpuChatMemory,
     ];
 
     /// <summary>The reasons that mean "a GPU was wanted but is not used" (a fallback), as opposed to a CPU that was chosen or is the better choice.</summary>
     public static bool IsFallback(string? reason) =>
-        reason is UnsupportedOs or NoDirectMl or NoDevice or DeviceMissing or LoadFailed or DeviceLost or GpuMemory or DirectMlOutdated or NoCoreMl or IntegratedFp16;
+        reason is UnsupportedOs or NoDirectMl or NoDevice or DeviceMissing or LoadFailed or DeviceLost or GpuMemory or DirectMlOutdated or NoCoreMl or IntegratedFp16
+            or GpuChatMemory;
 
     /// <summary>The reasons the whole machine or build cannot embed on a GPU (no GPU option can be chosen).</summary>
     public static bool IsPlatform(string? reason) => reason is UnsupportedOs or NoDirectMl or DirectMlOutdated or NoCoreMl;
@@ -193,6 +207,7 @@ public static class EmbeddingHardwareReasons
         DeviceLost => "the GPU failed during embedding",
         GpuMemory => "the model does not fit into the GPU's memory",
         AutoNoDiscrete => "automatic uses only discrete GPUs",
+        GpuChatMemory => "the chat models loaded on the GPU need its memory",
         _ => reason ?? "",
     };
 }
@@ -268,6 +283,8 @@ public sealed record EmbeddingDevicePlan
     public bool GpuRecommended { get; init; }
     /// <summary>Estimated GPU memory the model needs (0: unknown, a model outside the catalog).</summary>
     public long GpuMemoryBytes { get; init; }
+    /// <summary>Technical detail of <see cref="Reason"/> (English), e.g. the chat models that use the GPU; null when there is none.</summary>
+    public string? Detail { get; init; }
 
     /// <summary>Identifies the placement: a session loaded for one key is reloaded when the key changes ("cpu", "gpu:&lt;adapter&gt;" or "coreml").</summary>
     public string PlacementKey => Gpu is { } gpu ? gpu.Backend == EmbeddingGpuBackend.CoreML ? "coreml" : $"gpu:{gpu.AdapterIndex}" : "cpu";

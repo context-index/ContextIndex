@@ -5824,4 +5824,23 @@
   <data name="LuSummaryInUse" xml:space="preserve"><value>In use: {0}</value></data>
   <data name="LuSummaryIdle" xml:space="preserve"><value>Idle: {0}</value></data>
   <data name="LuOpenHardware" xml:space="preserve"><value>Details on the Hardware tab</value></data>
+  <data name="EmbHwReasonGpuChatMemory" xml:space="preserve"><value>The chat models loaded on this GPU need its memory: the model runs on the CPU and moves to the GPU when it loads again with room there.</value></data>
+  <data name="EmbHwIdle" xml:space="preserve"><value>Unload when idle</value></data>
+  <data name="EmbHwIdleHint" xml:space="preserve"><value>A loaded local model is unloaded after this many minutes without an embedding call and loaded again at its next use; calls that run finish first. 0: never. Empty: the configured default (ContextIndex:Embeddings:IdleUnloadMinutes). On a GPU shared with chat models, an idle embedding model also makes room as soon as a chat model needs the GPU's memory, and an embedding model loads on the CPU while the chat models need that memory.</value></data>
+  <data name="EmbHwIdleLabel" xml:space="preserve"><value>Unload after</value></data>
+  <data name="EmbHwIdleDefault" xml:space="preserve"><value>Default: {0}</value></data>
+  <data name="EmbHwIdleNever" xml:space="preserve"><value>never</value></data>
+  <data name="EmbHwIdleMinutes" xml:space="preserve"><value>{0} min</value></data>
+  <data name="EmbHwIdleNow" xml:space="preserve"><value>Loaded models are unloaded after {0} min without use.</value></data>
+  <data name="EmbHwIdleNowNever" xml:space="preserve"><value>Loaded models stay in memory until an administrator unloads them.</value></data>
+  <data name="EmbHwIdleSaved" xml:space="preserve"><value>Saved: loaded models are unloaded after {0} min without use.</value></data>
+  <data name="EmbHwIdleSavedNever" xml:space="preserve"><value>Saved: loaded models are no longer unloaded automatically.</value></data>
+  <data name="EmbHwGpuSharingOff" xml:space="preserve"><value>GPU sharing with the chat models is off (ContextIndex:Embeddings:ShareGpuWithChat = false): embedding models neither make room for chat models nor give way to them.</value></data>
+  <data name="LuUnloadedIdle" xml:space="preserve"><value>Unloaded after {0} min idle</value></data>
+  <data name="LuUnloadedForChat" xml:space="preserve"><value>Unloaded to free the GPU for {0}</value></data>
+  <data name="LuUnloadedManual" xml:space="preserve"><value>Unloaded by {0}</value></data>
+  <data name="LuCpuForChat" xml:space="preserve"><value>On the CPU: the chat models need the GPU</value></data>
+  <data name="AiEvtGpuShared" xml:space="preserve"><value>Freed the GPU: the idle embedding model {0} was unloaded</value></data>
+  <data name="AiEvtKind_gpu_shared" xml:space="preserve"><value>Embedding model freed the GPU</value></data>
+  <data name="Svc_EmbeddingIdleUnloadRange" xml:space="preserve"><value>The idle time must be between 0 (never) and 10080 minutes (a week).</value></data>
 </root>

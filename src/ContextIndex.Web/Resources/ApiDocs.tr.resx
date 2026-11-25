@@ -981,4 +981,9 @@ sunucuda günlüğe kaydedilir ve genel bir **500** ile yanıtlanır.</value></d
   <data name="0_1_b5e7ec28" xml:space="preserve"><value>{0}, {1}</value></data>
   <data name="0_1_d798c981" xml:space="preserve"><value>{0}; {1}</value></data>
   <data name="0_1_fb62fe2a" xml:space="preserve"><value>{0}: {1}</value></data>
+  <data name="Set_the_idle_time_862f64db" xml:space="preserve"><value>Yerel embedding modellerinin boşta kalma süresini ayarla: yüklü bir modelin bellekten kaldırılacağı kullanılmayan dakika sayısı (0: hiçbir zaman) veya yapılandırılmış varsayılan için null (denetlenir).</value></data>
+  <data name="At_most_10080_minutes_b0296d01" xml:space="preserve"><value>En fazla 10080 dakika (bir hafta). null, ContextIndex:Embeddings:IdleUnloadMinutes değerini kullanır (varsayılan 15). Yeniden başlatma gerekmeden bir dakika içinde geçerli olur; üzerinde çağrı çalışan bir model asla bellekten kaldırılmaz ve bir sonraki kullanım onu yeniden yükler.</value></data>
+  <data name="Unload_after_30_minutes_b82e9fcc" xml:space="preserve"><value>30 dakika kullanılmadıktan sonra bellekten kaldır</value></data>
+  <data name="Never_unload_automatically_41b436ad" xml:space="preserve"><value>Asla otomatik olarak bellekten kaldırma</value></data>
+  <data name="Use_the_configured_default_89e6b07d" xml:space="preserve"><value>Yapılandırılmış varsayılanı kullan</value></data>
 </root>

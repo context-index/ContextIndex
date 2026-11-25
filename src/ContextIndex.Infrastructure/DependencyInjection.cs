@@ -215,6 +215,11 @@ public static class DependencyInjection
         foreach (var factory in plugins.StartupEmbeddingProviderFactories) services.AddSingleton(factory);
         services.TryAddSingleton<EmbeddingActivity>();
         services.AddSingleton<EmbeddingService>();
+        // Loaded local models are unloaded after their idle time (ContextIndex:Embeddings:IdleUnloadMinutes or the Hardware tab), and the idle ones
+        // on a GPU make room for chat models (ContextIndex:Embeddings:ShareGpuWithChat).
+        services.AddSingleton<EmbeddingIdleUnloader>();
+        if (host is ContextIndexHostKind.Web or ContextIndexHostKind.McpStdio) services.AddHostedService<EmbeddingIdleUnloadService>();
+        services.AddSingleton<ContextIndex.Modules.Chat.Runtime.IGpuMemoryNeighbor, EmbeddingGpuNeighbor>();
         services.AddSingleton<IEmbeddingService>(sp => sp.GetRequiredService<EmbeddingService>());
         services.AddSingleton<ModelDownloadService>();
         // The live model cards (in-memory sources only; one shared snapshot per moment).

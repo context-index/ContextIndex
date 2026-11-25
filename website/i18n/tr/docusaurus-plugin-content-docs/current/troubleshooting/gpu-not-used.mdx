@@ -199,6 +199,20 @@ Windows 10'da sistemin DirectML sürümü çok eskidir (1.14.0 veya üzeri gerek
 DirectML kullanılamadığında embedding durumunda, nedenle birlikte `CPU (… threads); GPU unavailable: …` yazısı gösterilir; örneğin
 `DirectML is only available on Windows` veya `this build does not include DirectML (build with -p:ContextIndexDirectML=true)`.
 
+### Embedding modeli GPU'yu bir sohbet modeline bıraktı {#embeddings-and-chat-share-a-gpu}
+
+Yerel embedding modelleri ve yerel sohbet modelleri bir GPU'yu paylaşır ve sohbet modelleri önceliklidir
+([sohbet modelleriyle paylaşılan GPU'lar](../user-guide/models-and-embeddings#idle-unload)):
+
+| Gördüğünüz | Neden | Ne yapmalı |
+|---|---|---|
+| Embedding modeli CPU'da <span class="ci-ui">Bu GPU'ya yüklenen sohbet modelleri onun belleğine ihtiyaç duyuyor: …</span> ile çalışıyor (canlı satır: <span class="ci-ui">CPU'da: sohbet modelleri GPU'ya ihtiyaç duyuyor</span>) | Yüklendiğinde, GPU'sundaki sohbet modelleri ona çok az video belleği bırakıyordu. | CPU yeterince hızlıysa hiçbir şey (int8 modelleri öyledir). Aksi hâlde sohbet modelini kaldırın veya ona başka bir GPU verin; embedding modeli bir sonraki yüklemesinde GPU'ya geçer (boşta kalınca kaldırılmasından veya <span class="ci-ui">Bellekten kaldır</span> sonrasında). |
+| Bir sohbet modelinin olayları <span class="ci-ui">GPU boşaltıldı: boştaki embedding modeli … bellekten kaldırıldı</span> gösteriyor; embedding modeli <span class="ci-ui">GPU'yu … için boşaltmak üzere bellekten kaldırıldı</span> diyor | Sohbet modeli, boştaki embedding modelinin yanında GPU'nun boş belleğine sığmadı. | Hiçbir şey: embedding modeli bir sonraki kullanımda yeniden yüklenir; sohbet modeli GPU'ya ihtiyaç duyduğu sürece CPU'da. |
+| Bir embedding modeli yüklü değil: <span class="ci-ui">15 dk boşta kaldıktan sonra bellekten kaldırıldı</span> | Boşta kalma süresi boyunca kullanılmadı. | Hiçbir şey; daha uzun yüklü kalması için Donanım sekmesinde <span class="ci-ui">Bellekten kaldırma süresi</span> değerini artırın (`0`: hiçbir zaman). |
+
+`ContextIndex:Embeddings:ShareGpuWithChat = false` paylaşımı kapatır: o zaman ikisi de GPU'yu birbirini hesaba katmadan kullanır ve video
+belleği çok daha yavaş olan paylaşılan sistem belleğine taşabilir.
+
 ## Yardım istemeden önce bilgi toplama {#collect-information-before-asking-for-help}
 
 - Paneldeki neden ve teknik ayrıntısı (nedenin altındaki küçük metni kopyalayın).

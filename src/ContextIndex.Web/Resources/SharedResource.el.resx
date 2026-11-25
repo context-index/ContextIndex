@@ -5811,4 +5811,23 @@
   <data name="LuSummaryInUse" xml:space="preserve"><value>Σε χρήση: {0}</value></data>
   <data name="LuSummaryIdle" xml:space="preserve"><value>Σε αδράνεια: {0}</value></data>
   <data name="LuOpenHardware" xml:space="preserve"><value>Λεπτομέρειες στην καρτέλα Υλικό</value></data>
+  <data name="EmbHwReasonGpuChatMemory" xml:space="preserve"><value>Τα μοντέλα συνομιλίας που έχουν φορτωθεί σε αυτήν τη GPU χρειάζονται τη μνήμη της: το μοντέλο εκτελείται στη CPU και μεταφέρεται στη GPU όταν φορτωθεί ξανά και υπάρχει χώρος σε αυτήν.</value></data>
+  <data name="EmbHwIdle" xml:space="preserve"><value>Αποφόρτωση σε αδράνεια</value></data>
+  <data name="EmbHwIdleHint" xml:space="preserve"><value>Ένα φορτωμένο τοπικό μοντέλο αποφορτώνεται μετά από τόσα λεπτά χωρίς κλήση ενσωμάτωσης και φορτώνεται ξανά στην επόμενη χρήση· οι κλήσεις που εκτελούνται ολοκληρώνονται πρώτα. 0: ποτέ. Κενό: η ρυθμισμένη προεπιλογή (ContextIndex:Embeddings:IdleUnloadMinutes). Σε μια GPU που μοιράζεται με μοντέλα συνομιλίας, ένα αδρανές μοντέλο ενσωματώσεων ελευθερώνει επίσης χώρο μόλις ένα μοντέλο συνομιλίας χρειαστεί τη μνήμη της GPU, και ένα μοντέλο ενσωματώσεων φορτώνεται στη CPU όσο τα μοντέλα συνομιλίας χρειάζονται αυτήν τη μνήμη.</value></data>
+  <data name="EmbHwIdleLabel" xml:space="preserve"><value>Αποφόρτωση μετά από</value></data>
+  <data name="EmbHwIdleDefault" xml:space="preserve"><value>Προεπιλογή: {0}</value></data>
+  <data name="EmbHwIdleNever" xml:space="preserve"><value>ποτέ</value></data>
+  <data name="EmbHwIdleMinutes" xml:space="preserve"><value>{0} λεπτά</value></data>
+  <data name="EmbHwIdleNow" xml:space="preserve"><value>Τα φορτωμένα μοντέλα αποφορτώνονται μετά από {0} λεπτά χωρίς χρήση.</value></data>
+  <data name="EmbHwIdleNowNever" xml:space="preserve"><value>Τα φορτωμένα μοντέλα παραμένουν στη μνήμη μέχρι να τα αποφορτώσει ένας διαχειριστής.</value></data>
+  <data name="EmbHwIdleSaved" xml:space="preserve"><value>Αποθηκεύτηκε: τα φορτωμένα μοντέλα αποφορτώνονται μετά από {0} λεπτά χωρίς χρήση.</value></data>
+  <data name="EmbHwIdleSavedNever" xml:space="preserve"><value>Αποθηκεύτηκε: τα φορτωμένα μοντέλα δεν αποφορτώνονται πλέον αυτόματα.</value></data>
+  <data name="EmbHwGpuSharingOff" xml:space="preserve"><value>Η κοινή χρήση της GPU με τα μοντέλα συνομιλίας είναι απενεργοποιημένη (ContextIndex:Embeddings:ShareGpuWithChat = false): τα μοντέλα ενσωματώσεων ούτε ελευθερώνουν χώρο για τα μοντέλα συνομιλίας ούτε τους παραχωρούν τη GPU.</value></data>
+  <data name="LuUnloadedIdle" xml:space="preserve"><value>Αποφορτώθηκε μετά από {0} λεπτά αδράνειας</value></data>
+  <data name="LuUnloadedForChat" xml:space="preserve"><value>Αποφορτώθηκε για να ελευθερωθεί η GPU για το {0}</value></data>
+  <data name="LuUnloadedManual" xml:space="preserve"><value>Αποφορτώθηκε από {0}</value></data>
+  <data name="LuCpuForChat" xml:space="preserve"><value>Στη CPU: τα μοντέλα συνομιλίας χρειάζονται τη GPU</value></data>
+  <data name="AiEvtGpuShared" xml:space="preserve"><value>Η GPU ελευθερώθηκε: αποφορτώθηκε το αδρανές μοντέλο ενσωματώσεων {0}</value></data>
+  <data name="AiEvtKind_gpu_shared" xml:space="preserve"><value>Ένα μοντέλο ενσωματώσεων ελευθέρωσε τη GPU</value></data>
+  <data name="Svc_EmbeddingIdleUnloadRange" xml:space="preserve"><value>Ο χρόνος αδράνειας πρέπει να είναι μεταξύ 0 (ποτέ) και 10080 λεπτών (μία εβδομάδα).</value></data>
 </root>

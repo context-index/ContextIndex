@@ -37,6 +37,10 @@ public sealed record RuntimeLoad(int Active, int Waiting, int MaxConcurrent, int
 /// with a clear message.</item>
 /// <item><b>Energy saving</b> (<see cref="RunMaintenanceAsync"/>): idle models are unloaded after their idle timeout or inside a schedule's
 /// window (server time zone), never while they generate.</item>
+/// <item><b>GPUs shared with other parts of the process</b> (<see cref="IGpuMemoryNeighbor"/>: the local embedding models): before a model
+/// loads on a GPU whose free memory is too small for it, idle neighbor models on that GPU are released first (recorded as
+/// <see cref="ModelRuntimeEventKinds.GpuShared"/>; the neighbor audits it). <see cref="GpuReservations"/> tells the neighbors what the loaded
+/// models reserve, so that they do not push a chat model off its GPU.</item>
 /// </list>
 /// Every load, unload, failure and placement fallback is recorded in the model's event log (in memory, last <see cref="MaxEventsPerModel"/>;
 /// every event is also stored in the database through <see cref="IModelEventSink"/>, written in batches off the runtime's path),
@@ -57,6 +61,7 @@ public sealed partial class ChatModelRuntime
     private readonly IAiModelNotifications? notifications;
     private readonly ModelPlacementResolver placements;
     private readonly IModelEventSink? events;
+    private readonly IReadOnlyList<IGpuMemoryNeighbor> neighbors;
     private readonly Lock sync = new();
     private readonly Dictionary<string, ModelState> models = new(StringComparer.Ordinal);
     private ChatSettings settings = new();
@@ -66,9 +71,11 @@ public sealed partial class ChatModelRuntime
     private int maxQueue = new ChatSettings().MaxQueueLength;
 
     public ChatModelRuntime(IEnumerable<IChatBackend> backends, ILogger<ChatModelRuntime> logger, TimeProvider? time = null, IServiceScopeFactory? scopes = null,
-        IAiModelNotifications? notifications = null, IModelPlacementStrategySource? strategies = null, IModelEventSink? events = null)
+        IAiModelNotifications? notifications = null, IModelPlacementStrategySource? strategies = null, IModelEventSink? events = null,
+        IEnumerable<IGpuMemoryNeighbor>? neighbors = null)
     {
         this.events = events;
+        this.neighbors = neighbors?.ToList() ?? [];
         this.backends = backends.ToList();
         this.logger = logger;
         this.time = time ?? TimeProvider.System;
@@ -967,7 +974,107 @@ public sealed partial class ChatModelRuntime
             });
         }
         if (!room) throw new ChatModelNoRoomException(ServiceMessages.Format(ServiceMessages.ChatModelNoRoom, state.Key, Gb(estimate.RamBytes), Gb(0)));
+        await ReleaseNeighborsAsync(state, resident, current, resolved, cancellationToken);
         await MakeDeviceRoomAsync(state, resident, current, resolved, cancellationToken);
+    }
+
+    /// <summary>
+    /// The video memory the model needs per GPU: the whole model with its cache for every parallel chat and the compute buffers, on its pinned
+    /// or planned GPU (a split: each GPU's share), and with <paramref name="automatic"/> on the GPU an automatic placement will use.
+    /// </summary>
+    private static Dictionary<string, long> NeededPerDevice(ModelShape shape, int slots, ResolvedPlacement resolved, GpuDevice? automatic)
+    {
+        var full = (slots <= 1 ? shape : shape with { KeyValueCacheBytes = shape.KeyValueCacheBytes * slots }).AllBytes + GpuPlanner.ComputeBytes;
+        var needed = new Dictionary<string, long>(StringComparer.Ordinal);
+        foreach (var target in resolved.Instances.Select(i => i.Target))
+        {
+            if (target.IsSplit)
+                foreach (var share in target.Shares) needed[share.Device.StableId] = needed.GetValueOrDefault(share.Device.StableId) + (long)(full * share.Ratio);
+            else if (target.Kind == PlacementKinds.Device && target.Device is { } device) needed[device.StableId] = needed.GetValueOrDefault(device.StableId) + full;
+            else if (target.Kind == PlacementKinds.Automatic && automatic is not null) needed[automatic.StableId] = needed.GetValueOrDefault(automatic.StableId) + full;
+        }
+        return needed;
+    }
+
+    /// <summary>
+    /// Releases the idle models of the GPU's other users (<see cref="IGpuMemoryNeighbor"/>: the local embedding models) on every GPU the model
+    /// will use (pinned, planned by a plugin or the automatic choice) whose free memory is too small for it - before idle chat models are
+    /// considered, and whatever <see cref="ChatRuntimeSettings.UnloadIdleForRoom"/> says (an embedding model loads again in seconds, on the CPU
+    /// when the chat models leave it no room). A neighbor never releases a model in use. Each release is in the model's events; never throws
+    /// (but for cancellation).
+    /// </summary>
+    private async Task ReleaseNeighborsAsync(ModelState state, IResidentModelBackend resident, ChatSettings current, ResolvedPlacement resolved,
+        CancellationToken cancellationToken)
+    {
+        if (neighbors.Count == 0 || current.GpuAcceleration == GpuAccelerationModes.Off) return;
+        // The neighbors' snapshots are taken outside of the runtime's lock (they take their own locks).
+        var residents = new List<(IGpuMemoryNeighbor Neighbor, GpuNeighborModel Model)>();
+        foreach (var neighbor in neighbors)
+        {
+            try { residents.AddRange(neighbor.Resident().Select(m => (neighbor, m))); }
+            catch (Exception ex) when (ex is not OutOfMemoryException) { logger.LogDebug(ex, "Listing the GPU models of {Neighbor} failed", neighbor.GetType().Name); }
+        }
+        if (!residents.Any(r => r.Model.Idle)) return;
+        ModelShape? shape;
+        try { shape = resident.ShapeOf(state.Model, current); }
+        catch (Exception ex) when (ex is not OutOfMemoryException) { return; }
+        if (shape is null || shape.WeightBytes <= 0) return;
+        IReadOnlyList<DeviceBudget> budgets;
+        try { budgets = await resident.DeviceBudgetsAsync(current, cancellationToken); }
+        catch (Exception ex) when (ex is not OperationCanceledException and not OutOfMemoryException) { return; }
+        if (budgets.Count == 0) return;
+        int slots;
+        lock (sync) slots = state.MaxParallel;
+        var automatic = resolved.Instances.Any(i => i.Target.Kind == PlacementKinds.Automatic) ? GpuNeighborArbitration.AutomaticDevice(budgets, current.GpuDevice) : null;
+        var all = residents.Select(r => r.Model).ToList();
+        var released = false;
+        foreach (var (id, bytes) in NeededPerDevice(shape, slots, resolved, automatic))
+        {
+            if (budgets.FirstOrDefault(b => b.Device.StableId == id) is not { } budget) continue;
+            long own;
+            lock (sync) own = state.Loaded ? state.Instances.SelectMany(VramOf).Where(v => v.DeviceId == id).Sum(v => v.Bytes) : 0;
+            if (!GpuNeighborArbitration.ShouldRelease(bytes, budget, own, all)) continue;
+            foreach (var neighbor in residents.Where(r => r.Model.DeviceId == id && r.Model.Idle).Select(r => r.Neighbor).Distinct())
+            {
+                IReadOnlyList<GpuNeighborRelease> freed;
+                try { freed = await neighbor.ReleaseIdleAsync(id, state.Key, cancellationToken); }
+                catch (Exception ex) when (ex is not OperationCanceledException and not OutOfMemoryException)
+                {
+                    logger.LogWarning(ex, "Releasing the idle GPU models of {Neighbor} for {Model} failed", neighbor.GetType().Name, state.Key);
+                    continue;
+                }
+                foreach (var release in freed)
+                {
+                    released = true;
+                    var text = $"released the idle embedding model {release.Name} on {budget.Device.Name}";
+                    var detail = $"{release.Name}: {release.Was ?? "loaded"} → not loaded; about {Gb(release.Bytes)} of video memory freed for {state.Key} " +
+                                 $"(it needs about {Gb(bytes)}, {Gb(budget.FreeBytes)} was free)";
+                    lock (sync)
+                        RecordLocked(state, new ModelRuntimeEvent
+                        {
+                            At = time.GetUtcNow(), Kind = ModelRuntimeEventKinds.GpuShared, Reason = text, Detail = detail, ForModel = release.Name,
+                        });
+                    logger.LogInformation("Chat model {Model}: {Reason} ({Detail})", state.Key, text, detail);
+                }
+            }
+        }
+        if (released) Notify();
+    }
+
+    /// <summary>
+    /// The video memory the loaded local models reserve per GPU, with the models on it: the GPU's other users (<see cref="IGpuMemoryNeighbor"/>)
+    /// leave it to them. A snapshot under the runtime's lock; never calls out.
+    /// </summary>
+    public IReadOnlyList<GpuReservation> GpuReservations()
+    {
+        lock (sync)
+        {
+            return models.Values.Where(m => m.Resident is not null && m.Loaded)
+                .SelectMany(m => m.Instances.SelectMany(VramOf).Select(v => (m.Key, v.DeviceId, v.Bytes)))
+                .GroupBy(x => x.DeviceId, StringComparer.Ordinal)
+                .Select(g => new GpuReservation(g.Key, g.Sum(x => x.Bytes), g.Select(x => x.Key).Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal).ToList()))
+                .ToList();
+        }
     }
 
     /// <summary>
@@ -985,14 +1092,7 @@ public sealed partial class ChatModelRuntime
         if (shape is null || shape.WeightBytes <= 0) return;
         int slots;
         lock (sync) slots = state.MaxParallel;
-        var full = (slots <= 1 ? shape : shape with { KeyValueCacheBytes = shape.KeyValueCacheBytes * slots }).AllBytes + GpuPlanner.ComputeBytes;
-        var needed = new Dictionary<string, long>(StringComparer.Ordinal);
-        foreach (var target in targets.Select(t => t.Target))
-        {
-            if (target.IsSplit)
-                foreach (var share in target.Shares) needed[share.Device.StableId] = needed.GetValueOrDefault(share.Device.StableId) + (long)(full * share.Ratio);
-            else if (target.Device is { } device) needed[device.StableId] = needed.GetValueOrDefault(device.StableId) + full;
-        }
+        var needed = NeededPerDevice(shape, slots, resolved, automatic: null);
         for (var attempt = 0; attempt < 16; attempt++)
         {
             cancellationToken.ThrowIfCancellationRequested();

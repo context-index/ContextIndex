@@ -5811,4 +5811,23 @@
   <data name="LuSummaryInUse" xml:space="preserve"><value>قيد الاستخدام: {0}</value></data>
   <data name="LuSummaryIdle" xml:space="preserve"><value>خاملة: {0}</value></data>
   <data name="LuOpenHardware" xml:space="preserve"><value>التفاصيل في علامة تبويب العتاد</value></data>
+  <data name="EmbHwReasonGpuChatMemory" xml:space="preserve"><value>تحتاج نماذج المحادثة المحمَّلة على وحدة GPU هذه إلى ذاكرتها، لذا يعمل النموذج على المعالج المركزي CPU، وينتقل إلى وحدة GPU عند تحميله مجددًا إذا توفرت فيها مساحة كافية.</value></data>
+  <data name="EmbHwIdle" xml:space="preserve"><value>إلغاء التحميل عند الخمول</value></data>
+  <data name="EmbHwIdleHint" xml:space="preserve"><value>يُلغى تحميل النموذج المحلي المحمَّل من الذاكرة بعد هذا العدد من الدقائق دون أي طلب تضمين، ثم يُحمَّل مجددًا عند استخدامه التالي؛ وتكتمل الطلبات الجارية أولًا. القيمة 0 تعني عدم إلغاء التحميل أبدًا، وإذا تُرك الحقل فارغًا تُطبَّق القيمة الافتراضية المضبوطة (ContextIndex:Embeddings:IdleUnloadMinutes). وعلى وحدة GPU مشتركة مع نماذج المحادثة، يُفسح نموذج التضمين الخامل المجال أيضًا فور حاجة نموذج محادثة إلى ذاكرة وحدة GPU، ويُحمَّل نموذج التضمين على المعالج المركزي CPU ما دامت نماذج المحادثة تحتاج إلى تلك الذاكرة.</value></data>
+  <data name="EmbHwIdleLabel" xml:space="preserve"><value>إلغاء التحميل بعد</value></data>
+  <data name="EmbHwIdleDefault" xml:space="preserve"><value>الافتراضي: {0}</value></data>
+  <data name="EmbHwIdleNever" xml:space="preserve"><value>أبدًا</value></data>
+  <data name="EmbHwIdleMinutes" xml:space="preserve"><value>{0} دقيقة</value></data>
+  <data name="EmbHwIdleNow" xml:space="preserve"><value>يُلغى تحميل النماذج المحمَّلة بعد {0} دقيقة دون استخدام.</value></data>
+  <data name="EmbHwIdleNowNever" xml:space="preserve"><value>تبقى النماذج المحمَّلة في الذاكرة إلى أن يُلغي أحد المسؤولين تحميلها.</value></data>
+  <data name="EmbHwIdleSaved" xml:space="preserve"><value>حُفظ الإعداد: يُلغى تحميل النماذج المحمَّلة بعد {0} دقيقة دون استخدام.</value></data>
+  <data name="EmbHwIdleSavedNever" xml:space="preserve"><value>حُفظ الإعداد: لن يُلغى تحميل النماذج المحمَّلة تلقائيًا بعد الآن.</value></data>
+  <data name="EmbHwGpuSharingOff" xml:space="preserve"><value>مشاركة وحدة GPU مع نماذج المحادثة معطَّلة (ContextIndex:Embeddings:ShareGpuWithChat = false): فلا تُفسح نماذج التضمين المجال لنماذج المحادثة، ولا تتنحّى لها عن وحدة GPU.</value></data>
+  <data name="LuUnloadedIdle" xml:space="preserve"><value>أُلغي تحميله بعد {0} دقيقة من الخمول</value></data>
+  <data name="LuUnloadedForChat" xml:space="preserve"><value>أُلغي تحميله لتحرير وحدة GPU من أجل {0}</value></data>
+  <data name="LuUnloadedManual" xml:space="preserve"><value>ألغى {0} تحميله</value></data>
+  <data name="LuCpuForChat" xml:space="preserve"><value>يعمل على المعالج المركزي CPU: تحتاج نماذج المحادثة إلى وحدة GPU</value></data>
+  <data name="AiEvtGpuShared" xml:space="preserve"><value>حُرِّرت وحدة GPU: أُلغي تحميل نموذج التضمين الخامل {0}</value></data>
+  <data name="AiEvtKind_gpu_shared" xml:space="preserve"><value>حرَّر نموذج تضمين وحدة GPU</value></data>
+  <data name="Svc_EmbeddingIdleUnloadRange" xml:space="preserve"><value>يجب أن تكون مدة الخمول بين 0 (أبدًا) و10080 دقيقة (أسبوع).</value></data>
 </root>
