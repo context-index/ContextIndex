@@ -10,6 +10,13 @@ public sealed partial class DocsScenario
     private static readonly Dictionary<string, string> WarmupQuestions = new(StringComparer.Ordinal)
     {
         ["en"] = "Which web frameworks do the example projects use? Answer in one sentence.",
+        ["de"] = "Welche Web-Frameworks verwenden die Beispielprojekte? Antworte in einem Satz.",
+        ["fr"] = "Quels frameworks web les projets d'exemple utilisent-ils ? Réponds en une phrase.",
+        ["es"] = "¿Qué frameworks web usan los proyectos de ejemplo? Responde en una frase.",
+        ["it"] = "Quali framework web usano i progetti di esempio? Rispondi con una frase.",
+        ["pt"] = "Que frameworks web utilizam os projetos de exemplo? Responde numa frase.",
+        ["tr"] = "Örnek projeler hangi web çatılarını kullanıyor? Tek cümleyle yanıtla.",
+        ["el"] = "Ποια web frameworks χρησιμοποιούν τα έργα-παραδείγματα; Απάντησε σε μία πρόταση.",
         ["ar"] = "ما أطر الويب التي تستخدمها المشاريع النموذجية؟ أجب بجملة واحدة.",
     };
 

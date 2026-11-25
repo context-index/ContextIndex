@@ -33,7 +33,7 @@ namespace ContextIndex.Showcase.Docs;
 //   with two information entries, so the entry drawer shows an exception and "Show related entries";
 // - usage statistics with feature usage on (no receiver is configured in a development build: nothing is sent);
 // - the e-mail layout: a fresh host whose e-mail channel points at LocalMailbox (in memory, nothing leaves the machine); the real alert
-//   "Embedding model … unavailable" (warning) is raised and delivered by e-mail to an English and an Arabic administrator; the received
+//   "Embedding model … unavailable" (warning) is raised and delivered by e-mail to one administrator per language of the run; the received
 //   HTML is shown in the browser as the recipient sees it.
 public sealed partial class DocsPartC
 {
@@ -54,6 +54,8 @@ public sealed partial class DocsPartC
     {
         log("  observability: local OTLP receiver, usage statistics with feature usage");
         otlpReceiver = await LocalOtlpReceiver.StartAsync(OtlpPort, log);
+        // 4317 taken (another generator process running at the same time): the pages show the standard port all the same.
+        if (otlpReceiver.Port != OtlpPort) shots.Paths.ShowAs($"127.0.0.1:{otlpReceiver.Port}", $"127.0.0.1:{OtlpPort}");
 
         // The logs need no staged entry: the seeded sign-ins leave real warnings; the error entry of logs/entry comes from a failed
         // download on a host of its own (CaptureLogEntryAsync).
@@ -73,6 +75,7 @@ public sealed partial class DocsPartC
     private async Task StopObservabilityAsync()
     {
         if (otlpReceiver is null) return;
+        shots.Paths.Hide($"127.0.0.1:{otlpReceiver.Port}");
         await otlpReceiver.DisposeAsync();
         otlpReceiver = null;
     }
@@ -215,13 +218,20 @@ public sealed partial class DocsPartC
         await page.Locator("[data-testid=logs-count]").WaitForAsync(new() { Timeout = 60_000 });
         await SettleAsync(page);
 
-        // The page with a short list: the warnings of the last 24 hours (else the errors). The full list holds hundreds of entries.
-        var rows = 0;
-        foreach (var level in new[] { "Warning", "Error" })
+        // The page with a short list: the warnings of the last 24 hours (the full list holds hundreds of entries). The errors only when
+        // there are fewer than 3 warnings and at least as many errors: never an empty list (a long one is cut below).
+        await SearchLogsAsync(page, "Warning", null);
+        var rows = await page.Locator("[data-testid=logs-row]").CountAsync();
+        if (rows < 3)
         {
-            await SearchLogsAsync(page, level, null);
-            rows = await page.Locator("[data-testid=logs-row]").CountAsync();
-            if (rows is >= 3 and <= 14) break;
+            await SearchLogsAsync(page, "Error", null);
+            var errors = await page.Locator("[data-testid=logs-row]").CountAsync();
+            if (errors >= rows) rows = errors;
+            else
+            {
+                await SearchLogsAsync(page, "Warning", null);
+                rows = await page.Locator("[data-testid=logs-row]").CountAsync();
+            }
         }
         if (rows > 14)
         {
@@ -344,10 +354,18 @@ public sealed partial class DocsPartC
 
     // ------------------------------------------------------------------ Notifications: the e-mail layout
 
+    /// <summary>Display names of the administrators who receive the notification e-mail in their language.</summary>
+    private static readonly Dictionary<string, string> MailAdministratorNames = new(StringComparer.Ordinal)
+    {
+        ["de"] = "Systemadministrator", ["fr"] = "Administrateur système", ["es"] = "Administrador del sistema",
+        ["it"] = "Amministratore di sistema", ["pt"] = "Administrador do sistema", ["tr"] = "Sistem yöneticisi",
+        ["el"] = "Διαχειριστής συστήματος", ["ar"] = "مسؤول النظام",
+    };
+
     /// <summary>
     /// The e-mail layout (<c>notifications/email-layout</c>): a short-lived host with its own data directory whose e-mail channel points at
     /// <see cref="LocalMailbox"/>. The alert "Embedding model … unavailable" (warning) is raised through the monitoring notifications and
-    /// delivered by the real dispatcher to two administrators, one reading English and one Arabic; each received HTML message is shown in
+    /// delivered by the real dispatcher to one administrator per language of the run, each reading it in that language; each received HTML message is shown in
     /// the browser (logo inline as in the message) in the light and the dark scheme. Call it after the admin host is disposed, like
     /// <see cref="CaptureCentralAsync"/>.
     /// </summary>
@@ -364,12 +382,17 @@ public sealed partial class DocsPartC
         });
         var user = await mailHost.EnsureAdministratorAsync(DocsScenario.AdminUserName, DocsScenario.AdminDisplayName, "admin@example.org");
         var mailScope = DemoHost.AdminScope with { UserId = user.Id, DisplayName = DocsScenario.AdminDisplayName };
-        const string arabicAddress = "admin-ar@example.org";
+        // One administrator per language of the run, reading the notifications in that language (English: the administrator).
+        string AddressOf(string language) => language == "en" ? "admin@example.org" : $"admin-{language}@example.org";
+        var languages = DocsVariant.All.Select(v => v.Language).Distinct().ToArray();
         await mailHost.WithScopeAsync(async sp =>
         {
-            var arabic = await sp.GetRequiredService<UserService>().CreateAsync(mailScope, "admin-ar", "مسؤول النظام", arabicAddress, AdminSeedPassword,
-                Roles.Administrator, CancellationToken.None);
-            await sp.GetRequiredService<MyNotificationsService>().SetLanguageAsync(arabic.Id, "ar", CancellationToken.None);
+            foreach (var language in languages.Where(l => l != "en"))
+            {
+                var reader = await sp.GetRequiredService<UserService>().CreateAsync(mailScope, $"admin-{language}", MailAdministratorNames[language],
+                    AddressOf(language), AdminSeedPassword, Roles.Administrator, CancellationToken.None);
+                await sp.GetRequiredService<MyNotificationsService>().SetLanguageAsync(reader.Id, language, CancellationToken.None);
+            }
             await sp.GetRequiredService<MyNotificationsService>().SetLanguageAsync(user.Id, "en", CancellationToken.None);
 
             var notifications = sp.GetRequiredService<NotificationAdminService>();
@@ -396,11 +419,11 @@ public sealed partial class DocsPartC
         LocalMailbox.Received? Find(string address) => mailbox.Messages.FirstOrDefault(m =>
             m.To.Any(t => t.Contains(address, StringComparison.OrdinalIgnoreCase)) && LocalMailbox.HtmlOf(m).Contains("ci-container", StringComparison.Ordinal));
         var deadline = DateTime.UtcNow.AddSeconds(90);
-        while ((Find("admin@example.org") is null || Find(arabicAddress) is null) && DateTime.UtcNow < deadline) await Task.Delay(500);
+        while (languages.Any(l => Find(AddressOf(l)) is null) && DateTime.UtcNow < deadline) await Task.Delay(500);
 
         foreach (var variant in DocsVariant.All)
         {
-            var message = Find(variant.Language == "ar" ? arabicAddress : "admin@example.org");
+            var message = Find(AddressOf(variant.Language));
             if (message is null)
             {
                 Fail($"notifications/email-layout [{variant}]", new TimeoutException("no notification e-mail arrived in the local mailbox"));
@@ -411,7 +434,7 @@ public sealed partial class DocsPartC
                 "data:image/png;base64," + Convert.ToBase64String(ContextIndex.Modules.Notifications.Channels.EmailLayout.Logo), StringComparison.Ordinal);
             await using var context = await browser.NewContextAsync(new BrowserNewContextOptions
             {
-                Locale = variant.Language == "ar" ? "ar" : "en-US",
+                Locale = variant.Locale,
                 TimezoneId = "Europe/Zurich",
                 ColorScheme = variant.Theme == "dark" ? ColorScheme.Dark : ColorScheme.Light,
                 ViewportSize = new ViewportSize { Width = DocsShots.ViewportWidth, Height = DocsShots.ViewportHeight },

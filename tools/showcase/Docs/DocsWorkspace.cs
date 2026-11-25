@@ -38,6 +38,9 @@ public sealed partial class DocsScenario
         if (!Directory.Exists(Path.Combine(options.WorkDirectory, "data")))
             throw new InvalidOperationException("The workspace step needs the working installation of the models step (run --docs-steps models first, then --reuse-data).");
         log("Workspace (user guide): the working installation");
+        // The whole step loads and uses the chat models: one generator process at a time (GpuLease).
+        await using var gpu = new GpuLease(options.CacheDirectory, log, "workspace");
+        await gpu.AcquireAsync();
         await using var host = await StartAsync("data", new Dictionary<string, string>
         {
             ["ContextIndex:Chat:ModelsDirectory"] = Path.Combine(options.CacheDirectory, "chat-models"),
@@ -219,6 +222,44 @@ public sealed partial class DocsScenario
         return present;
     }
 
+    /// <summary>
+    /// A window tall enough that <paramref name="selector"/> is not clipped by a scroll box whose height follows the window (a dialog's
+    /// body, the chat thread): longer translations (German, French, Italian) make such a box overflow where English fits. Grows the
+    /// window by the overflow of the element's scrolling ancestors until none overflows (at most 2000 px); a window that needs nothing
+    /// stays as it is. Returns the original size, for <see cref="RestoreWindowAsync"/>.
+    /// </summary>
+    private async Task<PageViewportSizeResult?> FitScrollBoxesAsync(IPage page, string selector, string name)
+    {
+        var original = page.ViewportSize;
+        if (original is null) return null;
+        for (var attempt = 0; attempt < 4; attempt++)
+        {
+            var overflow = await page.Locator(selector).First.EvaluateAsync<double>("""
+                e => {
+                    let most = 0;
+                    for (let a = e.parentElement; a; a = a.parentElement) {
+                        if (getComputedStyle(a).overflowY === 'visible') continue;
+                        most = Math.max(most, a.scrollHeight - a.clientHeight);
+                    }
+                    return most;
+                }
+                """);
+            var current = page.ViewportSize!;
+            if (overflow <= 1 || current.Height >= 2000) break;
+            var height = Math.Min(2000, current.Height + (int)Math.Ceiling(overflow) + 16);
+            log($"    {name}: window {current.Height} -> {height} px high (a scroll box overflowed by {overflow:0} px)");
+            await page.SetViewportSizeAsync(current.Width, height);
+            await page.WaitForTimeoutAsync(400);
+        }
+        return original;
+    }
+
+    private static async Task RestoreWindowAsync(IPage page, PageViewportSizeResult? original)
+    {
+        if (original is not null && (page.ViewportSize?.Height != original.Height || page.ViewportSize?.Width != original.Width))
+            await page.SetViewportSizeAsync(original.Width, original.Height);
+    }
+
     /// <summary>A step that may not be available on every page state: logged and skipped instead of ending the group.</summary>
     private async Task TryShotAsync(string name, DocsVariant variant, Func<Task> shot)
     {
@@ -398,7 +439,7 @@ public sealed partial class DocsScenario
         {
             await using var context = await browser.NewContextAsync(new BrowserNewContextOptions
             {
-                BaseURL = host.BaseUrl, StorageState = state, Locale = variant.Language == "ar" ? "ar" : "en-US", TimezoneId = "Europe/Zurich",
+                BaseURL = host.BaseUrl, StorageState = state, Locale = variant.Locale, TimezoneId = "Europe/Zurich",
                 ColorScheme = variant.Theme == "dark" ? ColorScheme.Dark : ColorScheme.Light, ViewportSize = new ViewportSize { Width = 390, Height = 844 },
                 DeviceScaleFactor = Capture.Scale, ReducedMotion = ReducedMotion.Reduce, IsMobile = true, HasTouch = true,
             });
@@ -625,6 +666,7 @@ public sealed partial class DocsScenario
             await dialog.Locator("[data-testid=check-target]").ClickAsync();
             await dialog.Locator("[data-testid=migration-plan]").WaitForAsync();
             await page.WaitForTimeoutAsync(500);
+            var window = await FitScrollBoxesAsync(page, "[data-testid=change-database-dialog] label:has(input[type=checkbox])", "projects/change-database");
             await shots.DetailAsync(page, variant, "projects/change-database", "[data-testid=change-database-dialog]", await PresentAsync(page, new Regions
             {
                 { "target", ".ci-radio-cards:nth-of-type(1)" },
@@ -635,6 +677,7 @@ public sealed partial class DocsScenario
                 { "warning", "[data-testid=migration-warning]" },
                 { "confirm", "label:has(input[type=checkbox])" },
             }, "[data-testid=change-database-dialog]"));
+            await RestoreWindowAsync(page, window);
             await page.Keyboard.PressAsync("Escape");
         });
 
@@ -976,7 +1019,7 @@ public sealed partial class DocsScenario
         var secondRef = models.Count > 1 ? "local:" + models[1] : null;
 
         // The three conversations, asked once in the real UI (English).
-        await using (var context = await NewContextAsync(browser, host, DocsVariant.All[0], state))
+        await using (var context = await NewContextAsync(browser, host, DocsVariant.English, state))
         {
             var page = await context.NewPageAsync();
             foreach (var (id, question) in new[] { (conversations.Gin, GinQuestion), (conversations.General, GeneralQuestion), (conversations.Consent, ConsentQuestion) })
@@ -1181,12 +1224,14 @@ public sealed partial class DocsScenario
                 await GotoAsync(page, "/chat");
                 await page.Locator("[data-testid=chat-welcome]").WaitForAsync();
                 await SettleAsync(page, 500);
+                var window = await FitScrollBoxesAsync(page, ".ci-chat-suggestions", "chat/welcome");
                 await shots.PageAsync(page, variant, "chat/welcome", "/chat", await PresentAsync(page, new Regions
                 {
                     { "modes", ".ci-chat-mode-cards" },
                     { "suggestions", ".ci-chat-suggestions" },
                     { "composer", "[data-testid=chat-composer]" },
                 }));
+                await RestoreWindowAsync(page, window);
             });
 
             // A question that waits for a free chat slot (two long answers take both slots of the default model), the conversation list

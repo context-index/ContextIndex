@@ -1,0 +1,88 @@
+name: Docs site
+
+# Builds the documentation site (website/, nine languages) and deploys it to GitHub Pages, https://context-index.github.io/ContextIndex/
+# (Settings → Pages → Source: GitHub Actions). Draft: Pages is not set up yet. The build
+# runs on pushes to main that change the site (and by hand); the deployment only while the repository is public (Pages of a private
+# repository would publish the documentation before the product is public).
+#
+# The screenshots are not in main: they are fetched from the orphan branch docs-screenshots (one commit deep, img/docs only;
+# website/README.md, "Screenshots"). A push to that branch alone runs nothing (it has no workflows): run this workflow by hand, or let
+# the push to main that brings the matching src/data/screenshots.json deploy them. Push docs-screenshots before main.
+#
+# Kept cheap: path filter, one Linux job of about ten minutes, npm cache, newer runs cancel older ones, no deployment of a private
+# repository. Third-party actions are pinned to reviewed commit SHAs, like the other workflows.
+on:
+  push:
+    branches: [main]
+    paths:
+      - "website/**"
+      - ".github/workflows/docs-site.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: docs-site
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: website
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: website/package-lock.json
+      - name: Install
+        run: npm ci
+      - name: Fetch the screenshots (branch docs-screenshots)
+        env:
+          # The checkout keeps no credentials (persist-credentials: false); the fetch of the screenshot branch gets the token for this
+          # one command only.
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git -c "http.https://github.com/.extraheader=AUTHORIZATION: basic $(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)" \
+            fetch --no-tags --depth 1 origin +refs/heads/docs-screenshots:refs/remotes/origin/docs-screenshots
+          node scripts/fetch-screenshots.mjs --ref refs/remotes/origin/docs-screenshots
+      - name: Configure Pages
+        if: github.event.repository.private == false
+        uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
+      - name: Build (all languages; fails on broken links, missing screenshots and mismatched marks)
+        env:
+          # The project site of the repository on GitHub Pages (no custom domain yet); also the defaults of docusaurus.config.ts.
+          DOCS_URL: https://context-index.github.io
+          DOCS_BASE_URL: /ContextIndex/
+        run: npm run build
+      - name: Size of the site
+        run: du -sh build build/img/docs
+      - name: Upload the site
+        if: github.event.repository.private == false && github.ref == 'refs/heads/main'
+        uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        with:
+          path: website/build
+
+  deploy:
+    name: Deploy to GitHub Pages
+    needs: build
+    if: github.event.repository.private == false && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

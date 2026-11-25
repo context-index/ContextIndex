@@ -21,11 +21,11 @@ description: "كيفية بناء موقع التوثيق هذا وكتابته 
 ```bash
 cd website
 npm ci                            # once, and after package-lock.json changes
-npm run start                     # English at http://127.0.0.1:3000/, reloads on every change
+npm run start                     # English at http://127.0.0.1:3000/ContextIndex/, reloads on every change
 npm run start -- --locale ar      # one other language (de, fr, es, it, pt, tr, el, ar)
 npm run build -- --locale en      # build English only: fast, and checks every link
 npm run build                     # all nine languages into website/build
-npm run serve                     # serve the build with the language switcher at http://127.0.0.1:3000/
+npm run serve                     # serve the build with the language switcher at http://127.0.0.1:3000/ContextIndex/
 npm run typecheck                 # TypeScript check of the configuration and components
 ```
 
@@ -38,8 +38,8 @@ npm run typecheck                 # TypeScript check of the configuration and co
 | إعداد | المعنى |
 |---|---|
 | `LICENSE_URL` | وجهة رابط **الترخيص** في رأس الصفحة وتذييلها: نص الترخيص المنشور، `https://github.com/context-index/ContextIndex/blob/main/LICENSE.md` (CISAL 1.0). |
-| `SITE_URL` | عنوان URL العام للموقع؛ متغير البيئة `DOCS_URL` (لنشر نسخة معاينة). |
-| `BASE_URL` | المسار الأساسي؛ متغير البيئة `DOCS_BASE_URL`. |
+| `SITE_URL` | عنوان URL العام للموقع، `https://context-index.github.io` (GitHub Pages)؛ ومتغير البيئة `DOCS_URL` لأي نشر آخر. |
+| `BASE_URL` | المسار الأساسي، `/ContextIndex/` (فعنوان الموقع هو `https://context-index.github.io/ContextIndex/`)؛ ومتغير البيئة `DOCS_BASE_URL`. |
 | `LOCALES` | اللغات؛ يحدد `localeConfigs` تسمياتها ولغة HTML (`de-CH` للألمانية) واتجاه العرض (`rtl` للعربية). |
 
 ### البنية {#structure}
@@ -54,7 +54,8 @@ npm run typecheck                 # TypeScript check of the configuration and co
 | `src/theme/` | امتداد صغير واحد للسمة: السطر السفلي من التذييل |
 | `src/pages/` | الصفحة الرئيسية |
 | `src/data/screenshots.json` | يكتبه مولّد لقطات الشاشة: حجم كل لقطة شاشة ونوعها وعلاماتها المرقّمة. لا تعدّله يدويًا أبدًا. |
-| `static/img/docs/` | يكتبه مولّد لقطات الشاشة: `<name>.<lang>.<theme>.webp` |
+| `screenshots/` | ليس في main (يتجاهله Git): لقطات الشاشة بالصيغة `img/docs/<name>.<lang>.<theme>.webp`، وتُجلب من الفرع `docs-screenshots` (راجع [أين تُحفظ الصور](#where-the-images-live)) |
+| `scripts/` | `fetch-screenshots.mjs` و`check-screenshots.mjs` (راجع [أين تُحفظ الصور](#where-the-images-live)) |
 | `static/img/brand/` | نسخ من الشعارات الموجودة في `docs/brand` |
 
 ## كتابة الصفحات {#writing-pages}
@@ -93,7 +94,7 @@ import Screenshot from '@site/src/components/Screenshot';
 ما يفعله:
 
 - يعرض نسختَي السمة ويتيح لـCSS إظهار النسخة المطابقة لوضع ألوان الموقع (`ci-only-light`، `ci-only-dark`).
-- تعرض الصفحات العربية اللقطة العربية؛ وتعرض جميع اللغات الأخرى اللقطة الإنجليزية (تتوفر لقطات شاشة المنتج بالإنجليزية والعربية فقط).
+- تعرض كل صفحة اللقطة بلغتها. وإذا لم تتوفر لقطة الشاشة هذه بلغةٍ ما (أو لم تتوفر إحدى سمتَيها)، تُعرض اللقطة الإنجليزية؛ فالإنجليزية مطلوبة لكل لقطة شاشة.
 - **يتحقق من العلامات.** يرسم المولّد الأرقام داخل الصورة، ويحدد أيضًا المناطق التي تُرقَّم. يقارن المكوّن `marks` الخاصة بالصفحة مع `marks` الخاصة بكل نسخة في `screenshots.json`، ويتسبب في فشل البناء عند اختلافها، بحيث تطابق القائمة المرقّمة أسفل الصورة محتواها دائمًا. تذكر رسالة الخطأ القائمتين، مثل
   `Screenshot "setup/page" (en, dark) has the numbers 1=database 2=administrator, the page declares 1=database.`
 - تتسبب لقطة الشاشة المفقودة أيضًا في فشل البناء: `Screenshot "…" is missing; run the screenshot generator (tools/showcase --scenario docs).`
@@ -113,7 +114,9 @@ dotnet run --project tools/showcase -c Release -- --scenario docs --postgres-adm
 |---|---|
 | `--work <dir>` | مجلد العمل: أدلة البيانات، ونسخ مستودعات المشاريع النموذجية، واللقطات الخام (`docs-captures`). القيمة الافتراضية `artifacts/docs-screenshots` (يتجاهلها Git). |
 | `--cache <dir>` | ذاكرة التخزين المؤقت للنماذج (نموذج التضمين ونماذج المحادثة، وتُحتفظ بها بين التشغيلات). القيمة الافتراضية `<work>/cache`. |
-| `--site <dir>` | موقع التوثيق. القيمة الافتراضية `website`: تُكتب الصور في `static/img/docs`، والأحجام والعلامات في `src/data/screenshots.json`. |
+| `--site <dir>` | موقع التوثيق. القيمة الافتراضية `website`: تُكتب الأحجام والعلامات في `src/data/screenshots.json`. |
+| `--screenshots <dir>` | نسخة العمل المستخرجة من الفرع `docs-screenshots`، وفيها تُكتب الصور (`<dir>/img/docs`). القيمة الافتراضية `<site>/screenshots` (`npm run fetch-screenshots -- --worktree`). |
+| `--langs a,b` | تشغيل بعض لغات المنتج التسع فقط (`en`، `de`، `fr`، `es`، `it`، `pt`، `tr`، `el`، `ar`). يُحتفظ بصور اللغات الأخرى ومدخلاتها في JSON. دون هذا الخيار تُشغَّل كل اللغات. |
 | `--docs-steps a,b` | تشغيل بعض الخطوات فقط، بهذا الترتيب: `setup`، `models`، `admin` (بقية دليل المستخدم والإدارة، على نسخة من بيانات `models`)، `workspace` (جزء مساحة العمل من دليل المستخدم، على بيانات `models`)، `troubleshooting`. تحتاج `admin` و`workspace` إلى مجلد عمل سبق تشغيل `models` فيه. دون هذا الخيار تُشغَّل كل الخطوات. تُحتفظ بلقطات الخطوات الأخرى ومدخلاتها في JSON. |
 | `--reuse-data` | الاحتفاظ بالمشاريع النموذجية المفهرسة من التشغيل السابق بدلًا من فهرستها مجددًا (لأعمال الالتقاط والقوالب). |
 | `--compose-only` | عدم بدء التطبيق: إعادة تصيير الصور من اللقطات الأخيرة. يحصر `--only setup/,ai-models/card` ذلك في الأسماء التي تبدأ بهذه القيم. |
@@ -125,9 +128,30 @@ dotnet run --project tools/showcase -c Release -- --scenario docs --postgres-adm
 
 - البيانات هي **مشاريع عامة فعلية** (eShop وOpenIddict وMudBlazor وSpring PetClinic وFastAPI وGin)، تُستنسخ بسجل محدود عند تثبيتات تغييرات محددة (`Docs/RealRepositories.cs`) وتُفهرَس بنموذج التضمين الفعلي؛ ونماذج المحادثة نماذج محلية فعلية؛ وحالات الإخفاق فعلية (مثل دور PostgreSQL دون صلاحية CREATEDB). راجع [مشاريع نموذجية](../about/example-projects.md).
 - تستخدم إخفاقات PostgreSQL **أدوارًا مؤقتة** (`Docs/PostgresFixtures.cs`): لا يُلغى تثبيت أي شيء، ولا تُمسّ أبدًا الأدوار التي تحمل الاسم نفسه ولم تُنشئها الأداة، ويُحذف كل ما تُنشئه بعد الانتهاء، ولا يُوقَف الخادم أو تُعاد تهيئته أبدًا.
-- تُؤخذ كل لقطة شاشة بالإنجليزية والعربية، وبالسمة الفاتحة والداكنة، في نافذة بأبعاد 1200 × 900 ومعامل مقياس جهاز 2.
+- تُؤخذ كل لقطة شاشة بلغات المنتج التسع، وبالسمة الفاتحة والداكنة، في نافذة بأبعاد 1200 × 900 ومعامل مقياس جهاز 2.
+  وتُبدَّل لغة الواجهة عبر ملف تعريف ارتباط الثقافة، كما يفعل منتقي اللغة؛ وتُعرض العربية من اليمين إلى اليسار وتنعكس علاماتها.
+- يمكن تشغيل عدة عمليات للمولّد في الوقت نفسه، لكلٍّ منها مجلد `--work` خاص بها (ومن ثَمّ أدلة بيانات خاصة بها) وقيمة `--langs` خاصة بها: تحجز المضيفات
+  منافذ متاحة في واجهة الاسترجاع المحلية، ولكل عملية متصفحها الخاص، ويمكن مشاركة ذاكرة التخزين المؤقت للنماذج، وتحمل أدوار PostgreSQL لاحقة مأخوذة من مجلد العمل
+  (وتظهر في الصور دونها)، ويُدمج `screenshots.json` بحماية ملف قفل. ابنِ الأداة مرة واحدة (`dotnet build tools/showcase -c Release`) وشغّل العمليات
+  من مخرجاتها، حتى لا تُبنى في الوقت نفسه.
 - **تُرفض** أي لقطة شاشة قد تعرض اسم مستخدم Windows أو مسار ملف المستخدم التعريفي أو مجلد العمل
   (`Screenshot … would show '…' (a local path or the user name).`). حساب المسؤول هو `admin` / *مسؤول*، كما يقترح الإعداد؛ ولا تظهر أسماء أشخاص مختلقين.
+
+### أين تُحفظ الصور {#where-the-images-live}
+
+الصور **ليست في main**: فنحو 2000 ملف (تسع لغات وسمتان) تتغير مع كل تغيير في الواجهة ستجعل كل نسخة مستنسخة من المستودع أثقل. لذا تُحفظ في الفرع اليتيم
+`docs-screenshots`، الذي لا يحتوي إلا على `img/docs/<name>.<lang>.<theme>.webp` وملف README؛ ويحتفظ main بالملف `src/data/screenshots.json` (الأحجام والعلامات).
+ويضم المجلد `website/screenshots/` (يتجاهله Git) نسختها المحلية:
+
+| الأمر (داخل `website/`) | الاستخدام |
+|---|---|
+| `npm run fetch-screenshots` | نسخة من `img/docs` في الفرع، للبناء والمعاينة. يجلب الفرع من `origin`، ويستخدم الفرع المحلي إن كان متقدّمًا عليه. الخيارات: `--remote`، `--branch`، `--depth 1`، `--ref <ref>`. |
+| `npm run fetch-screenshots -- --worktree` | شجرة عمل Git (worktree) للفرع، يستخدمها المولّد: ثبّت الصور الجديدة فيها. |
+| `npm run check-screenshots` | يتحقق من وجود كل صورة يسردها `screenshots.json`، ومن أن لكل لقطة شاشة صورها الإنجليزية. يُشغَّل قبل كل `npm run build`. |
+
+ينسخ بناء الإنتاج الصور مرة واحدة إلى `build/img/docs`، وتشير إليها كل اللغات هناك (فلو وُضعت في المجلد الثابت لنُسخت إلى جزء كل لغة من البناء، تسع مرات).
+ويقدّم خادم التطوير `screenshots/` بوصفه مجلدًا ثابتًا. ويجلب سير العمل `.github/workflows/docs-site.yml` الفرع بآخر تثبيت فيه فقط، ويبني جميع اللغات،
+وينشر الموقع على GitHub Pages ما دام المستودع عامًا.
 
 ### أنواع الصور {#image-types}
 
@@ -144,11 +168,12 @@ dotnet run --project tools/showcase -c Release -- --scenario docs --postgres-adm
 1. ضع كود الالتقاط في السيناريو: دالة خطوة في `Docs/DocsScenario.cs` أو في ملف مستقل داخل `tools/showcase/Docs/`
    (يساعد تخصيص ملف لكل قسم على فصل العمل المتوازي)، وسجّل الخطوة بسطر واحد في `RunAsync`:
    `if (Runs("<step>")) await MyAreaAsync(browser);`.
-2. في الخطوة، ابدأ مضيفًا، وكرّر عبر `DocsVariant.All` (en وar، بالسمة الفاتحة والداكنة)، وافتح الصفحة واستدعِ `PageAsync` أو
+2. في الخطوة، ابدأ مضيفًا، وكرّر عبر `DocsVariant.All` (لغات التشغيل الحالي، بالسمة الفاتحة والداكنة)، وافتح الصفحة واستدعِ `PageAsync` أو
    `DetailAsync` باسم `<area>/<shot>`، مع المناطق والعلامات. استخدم سمات `data-testid` أو محدِّدات ثابتة للمناطق.
 3. شغّل خطوتك فقط: `--docs-steps <step>`. يدمج المولّد مدخلاتها في `src/data/screenshots.json` ويترك المدخلات الأخرى دون تغيير.
 4. استخدم الصورة عبر `<Screenshot name="<area>/<shot>" marks={…} />` واشرح كل رقم في قائمة مرقّمة أسفلها.
-5. افحص النسخ الأربع لكل صورة (`static/img/docs/<name>.<lang>.<theme>.webp`) قبل تثبيت تغييراتها.
+5. افحص نسخ كل صورة (`screenshots/img/docs/<name>.<lang>.<theme>.webp`) قبل تثبيت تغييراتها: تُثبَّت الصور في `website/screenshots`
+   (الفرع `docs-screenshots`)، ويُثبَّت `screenshots.json` في main؛ وادفع الفرع أولًا.
 
 عند العمل على القوالب، يعيد `--compose-only --only <area>/` تصيير الصور من اللقطات خلال ثوانٍ. قالب التركيب هو
 `tools/showcase/templates/docs/shot.html`، ويصيّره `Docs/DocsComposer.cs` ثم يُرمَّز بتنسيق WebP

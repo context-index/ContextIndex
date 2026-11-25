@@ -12,7 +12,7 @@ namespace ContextIndex.Showcase.Docs;
 
 /// <summary>
 /// <c>--scenario docs</c>: the screenshots of the documentation site (website/), taken from the real application in light and dark,
-/// English and Arabic. Three isolated hosts run one after the other, each with a fresh SQLite data directory in the work folder:
+/// in the nine UI languages (<see cref="DocsVariant.Languages"/>; <c>--langs</c> limits a run to some of them). Three isolated hosts run one after the other, each with a fresh SQLite data directory in the work folder:
 /// <list type="number">
 /// <item>First-run setup (no user yet): the database step with SQLite and, with <c>--postgres-admin</c>, PostgreSQL attempts that fail
 /// the CREATEDB and the pgvector checks (temporary roles, see <see cref="PostgresFixtures"/>); the administrator step.</item>
@@ -53,6 +53,10 @@ public sealed partial class DocsScenario(ShowcaseOptions options, Action<string>
             Environment.MachineName,
         };
         var captures = Path.Combine(options.WorkDirectory, "docs-captures");
+        if (options.Languages is { } languages) DocsVariant.Limit(languages);
+        // The generating machine's own disk, CPU and memory raise no alerts in the documented installation (QuietResourceAlerts).
+        DemoHost.AfterStart = QuietResourceAlerts.For(log);
+        log($"Languages: {string.Join(", ", DocsVariant.All.Select(v => v.Language).Distinct())}");
         if (options.DocsHighlights is not null)
         {
             await new DocsHighlights(options, captures, log).RunAsync();
@@ -64,7 +68,7 @@ public sealed partial class DocsScenario(ShowcaseOptions options, Action<string>
             return;
         }
         // Every step's captures show the data directories and the clones as ShownPaths' neutral paths; the forbidden texts catch the rest.
-        shots = new DocsShots(captures, log, new ShownPaths(options.WorkDirectory, options.RepositoryRoot), forbidden);
+        shots = new DocsShots(captures, log, new ShownPaths(options.WorkDirectory, options.RepositoryRoot, options.CacheDirectory), forbidden);
 
         log("Installing Chromium for Playwright (no-op when present)");
         if (Microsoft.Playwright.Program.Main(["install", "chromium"]) != 0) throw new InvalidOperationException("playwright install chromium failed");
@@ -97,7 +101,10 @@ public sealed partial class DocsScenario(ShowcaseOptions options, Action<string>
     {
         log("First-run setup (local mode, SQLite)");
         await using var host = await StartAsync("data-setup");
-        await using var postgres = options.PostgresAdmin is { } admin ? await PostgresFixtures.CreateAsync(admin, log) : null;
+        await using var postgres = options.PostgresAdmin is { } admin
+            ? await PostgresFixtures.CreateAsync(admin, ShownPaths.RunSuffix(options.WorkDirectory), log)
+            : null;
+        foreach (var (actual, shown) in postgres?.Names ?? []) shots.Paths.ShowAs(actual, shown);
         // Every first-run setup needs the one-time token of the console banner, also on this machine: the forms that post get it.
         var tokens = host.Services.GetRequiredService<ISetupTokenStore>();
         var token = ((tokens as ContextIndex.Infrastructure.Setup.SetupTokenFile)?.ReusableFromThisProcess() ?? tokens.Issue()).Value;
@@ -165,11 +172,11 @@ public sealed partial class DocsScenario(ShowcaseOptions options, Action<string>
 
             if (postgres is null) continue;
             // CREATEDB missing: the test lists the checks; "Test and use PostgreSQL" is refused.
-            await FillPostgresAsync(page, postgres.Host, postgres.Port, PostgresFixtures.NoCreateDbRole, "contextindex", token);
+            await FillPostgresAsync(page, postgres.Host, postgres.Port, postgres.NoCreateDbRole, "contextindex", token);
             await SubmitAsync(page, "test");
             await page.Locator("[data-testid=connector-checks]").WaitForAsync();
             await shots.DetailAsync(page, variant, "setup/checks-no-createdb", "[data-testid=connector-checks]", pad: CardPad);
-            await FillPostgresAsync(page, postgres.Host, postgres.Port, PostgresFixtures.NoCreateDbRole, "contextindex", token);
+            await FillPostgresAsync(page, postgres.Host, postgres.Port, postgres.NoCreateDbRole, "contextindex", token);
             await SubmitAsync(page, "postgresql");
             await page.Locator("[data-testid=setup-postgres-refused]").WaitForAsync();
             await shots.DetailAsync(page, variant, "setup/postgres-refused", "[data-testid=setup-database]", new Regions
@@ -180,7 +187,7 @@ public sealed partial class DocsScenario(ShowcaseOptions options, Action<string>
             }, pad: CardPad, focus: true);
 
             // pgvector missing (hidden from this role only): the troubleshooting page.
-            await FillPostgresAsync(page, postgres.Host, postgres.Port, PostgresFixtures.NoPgvectorRole, "contextindex", token);
+            await FillPostgresAsync(page, postgres.Host, postgres.Port, postgres.NoPgvectorRole, "contextindex", token);
             await SubmitAsync(page, "test");
             await page.Locator("[data-testid=connector-checks]").WaitForAsync();
             await shots.DetailAsync(page, variant, "setup/checks-no-pgvector", "[data-testid=connector-checks]", new Regions
@@ -330,8 +337,6 @@ public sealed partial class DocsScenario(ShowcaseOptions options, Action<string>
         var chatModels = options.ChatModels ?? DefaultChatModels;
         var modelsDirectory = Path.Combine(options.CacheDirectory, "chat-models");
         Directory.CreateDirectory(modelsDirectory);
-        // The GPU self-test is remembered next to the models: start without it, so the first load tests the GPU as on a new machine.
-        File.Delete(Path.Combine(modelsDirectory, ".gpu-selftest.json"));
 
         log("Example projects (public repositories at pinned commits)");
         RealRepositories.EnsureCloned(reposRoot, log);
@@ -339,26 +344,38 @@ public sealed partial class DocsScenario(ShowcaseOptions options, Action<string>
         log("Working installation");
         // --reuse-data: keep the indexed projects of the previous run (template and capture work); otherwise everything is fresh.
         var reuse = options.ReuseData && Directory.Exists(Path.Combine(options.WorkDirectory, "data"));
-        await using var host = await StartAsync("data", new Dictionary<string, string>
+        var settings = new Dictionary<string, string>
         {
             // The downloaded GGUF files stay in the cache between runs (the data directory is always fresh).
             ["ContextIndex:Chat:ModelsDirectory"] = modelsDirectory,
-        }, reuse);
-        var user = await host.EnsureAdministratorAsync(AdminUserName, AdminDisplayName, null);
-        var scope = DemoHost.AdminScope with { UserId = user.Id, DisplayName = AdminDisplayName };
-        if (!reuse) await new DemoSeeder(host, options, log).InstallEmbeddingModelAsync();
-
-        if (!reuse)
-            foreach (var repo in RealRepositories.All) await host.CreateProjectAsync(RealRepositories.ToProject(repo, reposRoot));
-        foreach (var repo in reuse ? Array.Empty<RealRepository>() : RealRepositories.All)
+        };
+        // The indexing on a host of its own: it stops before the chat models are waited for (GpuLease), so a process that waits holds
+        // no running app and its memory.
+        await using (var indexing = await StartAsync("data", settings, reuse))
         {
-            var stopwatch = Stopwatch.StartNew();
-            var run = await host.IndexAndWaitAsync(repo.Id, TimeSpan.FromMinutes(60));
-            log($"  {repo.Name}: {run.Status}, {run.FilesAdded + run.FilesChanged} files, {run.ChunksEmbedded} chunks embedded in {stopwatch.Elapsed:mm\\:ss}");
-            if (run.Status is not (IndexRunStatus.Succeeded or IndexRunStatus.CompletedWithErrors))
-                throw new InvalidOperationException($"Indexing {repo.Id} ended with {run.Status}: {run.Error}");
+            await indexing.EnsureAdministratorAsync(AdminUserName, AdminDisplayName, null);
+            if (!reuse) await new DemoSeeder(indexing, options, log).InstallEmbeddingModelAsync();
+            if (!reuse)
+                foreach (var repo in RealRepositories.All) await indexing.CreateProjectAsync(RealRepositories.ToProject(repo, reposRoot));
+            foreach (var repo in reuse ? Array.Empty<RealRepository>() : RealRepositories.All)
+            {
+                var stopwatch = Stopwatch.StartNew();
+                var run = await indexing.IndexAndWaitAsync(repo.Id, TimeSpan.FromMinutes(60));
+                log($"  {repo.Name}: {run.Status}, {run.FilesAdded + run.FilesChanged} files, {run.ChunksEmbedded} chunks embedded in {stopwatch.Elapsed:mm\\:ss}");
+                if (run.Status is not (IndexRunStatus.Succeeded or IndexRunStatus.CompletedWithErrors))
+                    throw new InvalidOperationException($"Indexing {repo.Id} ended with {run.Status}: {run.Error}");
+            }
         }
 
+        // The chat models, one generator process at a time; released after the host (declared before it).
+        await using var gpu = new GpuLease(options.CacheDirectory, log, "models");
+        await gpu.AcquireAsync();
+        // The GPU self-test is remembered next to the models: start without it, so the first load tests the GPU as on a new machine
+        // (under the lease: the model cache is shared by the generator processes).
+        File.Delete(Path.Combine(modelsDirectory, ".gpu-selftest.json"));
+        await using var host = await StartAsync("data", settings, reuse: true);
+        var user = await host.EnsureAdministratorAsync(AdminUserName, AdminDisplayName, null);
+        var scope = DemoHost.AdminScope with { UserId = user.Id, DisplayName = AdminDisplayName };
         await DownloadChatModelsAsync(host, scope, chatModels);
         await ConfigureChatAsync(host, scope, chatModels);
         await AcknowledgeAlertsAsync(host, scope);
@@ -481,7 +498,7 @@ public sealed partial class DocsScenario(ShowcaseOptions options, Action<string>
 
             // Answering: three questions at once for a model with two parallel chats: two run, one waits.
             log("  asking three questions at once");
-            await using var chatContext = await NewContextAsync(browser, host, DocsVariant.All[0], state);
+            await using var chatContext = await NewContextAsync(browser, host, DocsVariant.English, state);
             // A first, short chat creates the user's chat settings. (Three first conversations started at the same moment by a new user
             // collide on creating them: UNIQUE constraint on ci_chat_user_settings.UserId.)
             var warmUp = await chatContext.NewPageAsync();
@@ -689,7 +706,7 @@ public sealed partial class DocsScenario(ShowcaseOptions options, Action<string>
         {
             BaseURL = host.BaseUrl,
             StorageState = storageState,
-            Locale = variant.Language == "ar" ? "ar" : "en-US",
+            Locale = variant.Locale,
             TimezoneId = "Europe/Zurich",
             ColorScheme = variant.Theme == "dark" ? ColorScheme.Dark : ColorScheme.Light,
             // Narrower than the README captures: wide panels stay readable in the documentation's text column.

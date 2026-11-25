@@ -48,8 +48,12 @@ public sealed class DemoHost : IAsyncDisposable
         await Task.Run(factory.StartServer);
         var address = factory.Services.GetRequiredService<IServer>().Features.Get<IServerAddressesFeature>()!.Addresses.First();
         host.BaseUri = new Uri(address.TrimEnd('/') + "/");
+        if (AfterStart is { } afterStart) await afterStart(host);
         return host;
     }
+
+    /// <summary>Runs after every host has started (the docs scenario quiets the resource alerts of the generating machine).</summary>
+    public static Func<DemoHost, Task>? AfterStart { get; set; }
 
     public async Task<T> WithScopeAsync<T>(Func<IServiceProvider, Task<T>> action)
     {
