@@ -35,6 +35,9 @@
   <ItemGroup>
     <!-- The in-app release notes (/release-notes) read the repository's CHANGELOG.md, compiled in: no network, no file on disk. -->
     <EmbeddedResource Include="..\..\CHANGELOG.md" Link="CHANGELOG.md" LogicalName="ContextIndex.Web.CHANGELOG.md" />
+    <!-- The in-app license page (/license) shows the repository's LICENSE.md and THIRD-PARTY-NOTICES.md, compiled in the same way. -->
+    <EmbeddedResource Include="..\..\LICENSE.md" Link="LICENSE.md" LogicalName="ContextIndex.Web.LICENSE.md" />
+    <EmbeddedResource Include="..\..\THIRD-PARTY-NOTICES.md" Link="THIRD-PARTY-NOTICES.md" LogicalName="ContextIndex.Web.THIRD-PARTY-NOTICES.md" />
   </ItemGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="ContextIndex.IntegrationTests" />

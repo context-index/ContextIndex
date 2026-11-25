@@ -215,48 +215,48 @@ public sealed class TopBarLayoutTests(SeededServerFixture fixture, PlaywrightFix
     }
 
     [Theory]
-    [InlineData("en")]
-    [InlineData("ar")]
-    public async Task On_a_phone_the_help_icon_fits_beside_the_other_tools(string language)
+    [InlineData("en", 320)]
+    [InlineData("en", 360)]
+    [InlineData("en", 430)]
+    [InlineData("ar", 320)]
+    [InlineData("ar", 360)]
+    [InlineData("ar", 430)]
+    public async Task On_a_phone_the_support_heart_and_the_other_tools_fit_on_one_row(string language, int width)
     {
-        await Page.SetViewportSizeAsync(360, 780);
+        await Page.SetViewportSizeAsync(width, 800);
         await UseLanguageAsync(language);
         await OpenAsync("/projects");
-        var help = Page.GetByTestId("help-link");
-        await Expect(help).ToBeVisibleAsync();
-        // The support heart makes room on small phones (the navigation drawer has the support page).
-        await Expect(Page.GetByTestId("support-heart")).ToBeHiddenAsync();
-        var fit = await Page.EvaluateAsync<double[]>("""
-            () => {
-                const tools = [...document.querySelectorAll('.ci-topbar-tools > *')].map(e => e.getBoundingClientRect()).filter(r => r.width > 0);
-                return [new Set(tools.map(r => Math.round(r.top))).size, Math.min(...tools.map(r => r.left)), Math.max(...tools.map(r => r.right)), document.documentElement.scrollWidth];
-            }
-            """);
-        Assert.Equal(1, fit[0]);
-        Assert.True(fit[1] >= 0 && fit[2] <= 360, string.Join(", ", fit));
-        Assert.Equal(360, fit[3]);
-        await ShootTopBarAsync($"topbar-help-phone-{language}");
-        await AssertHealthyAsync();
-    }
-
-    [Theory]
-    [InlineData("en")]
-    [InlineData("ar")]
-    public async Task On_a_large_phone_the_support_heart_fits_beside_the_other_tools(string language)
-    {
-        await Page.SetViewportSizeAsync(430, 932);
-        await UseLanguageAsync(language);
-        await OpenAsync("/projects");
+        // The heart is always there (only switching the support page off hides it), also on the smallest phones.
         await Expect(Page.GetByTestId("support-heart")).ToBeVisibleAsync();
+        // The widest set: an administrator with the resource indicator.
+        await Expect(Page.GetByTestId("resource-indicator")).ToBeVisibleAsync();
+        // Below 360 px the help icon makes room; the user menu keeps the documentation entry.
+        var help = Page.GetByTestId("help-link");
+        if (width < 360)
+        {
+            await Expect(help).ToBeHiddenAsync();
+            await Page.GetByTestId("user-menu").ClickAsync();
+            await Expect(Page.GetByTestId("menu-documentation")).ToBeVisibleAsync();
+            await Page.Keyboard.PressAsync("Escape");
+        }
+        else await Expect(help).ToBeVisibleAsync();
         var fit = await Page.EvaluateAsync<double[]>("""
             () => {
                 const tools = [...document.querySelectorAll('.ci-topbar-tools > *')].map(e => e.getBoundingClientRect()).filter(r => r.width > 0);
-                return [new Set(tools.map(r => Math.round(r.top))).size, Math.min(...tools.map(r => r.left)), Math.max(...tools.map(r => r.right)), document.documentElement.scrollWidth];
+                const heart = document.querySelector('[data-testid=support-heart]').getBoundingClientRect();
+                const language = document.querySelector('[data-testid=language-picker-trigger]').getBoundingClientRect();
+                return [new Set(tools.map(r => Math.round(r.top))).size, Math.min(...tools.map(r => r.left)), Math.max(...tools.map(r => r.right)),
+                        document.documentElement.scrollWidth, Math.min(heart.width, heart.height), Math.min(language.width, language.height)];
             }
             """);
-        Assert.Equal(1, fit[0]);
-        Assert.True(fit[1] >= 0 && fit[2] <= 430, string.Join(", ", fit));
-        Assert.Equal(430, fit[3]);
+        var where = $"{language} at {width} px: {string.Join(", ", fit)}";
+        Assert.True(fit[0] == 1, "The tools wrap: " + where);
+        Assert.True(fit[1] >= 0 && fit[2] <= width, "A tool is outside the window: " + where);
+        Assert.True(fit[3] == width, "The page scrolls sideways: " + where);
+        // Touch targets stay 40 px; the language picker shows only its flag below 420 px but keeps its name.
+        Assert.True(fit[4] >= 40 && fit[5] >= 40, "A touch target is smaller than 40 px: " + where);
+        await Expect(Page.GetByTestId("language-picker-trigger")).ToHaveAttributeAsync("aria-label", new System.Text.RegularExpressions.Regex(".+"));
+        await ShootTopBarAsync($"topbar-phone-{width}-{language}");
         await AssertHealthyAsync();
     }
 

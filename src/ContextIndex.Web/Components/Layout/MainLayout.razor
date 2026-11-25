@@ -22,18 +22,7 @@
                          OnNavigate="() => drawerOpen = false">
                     <Switcher><ProjectSwitcher /></Switcher>
                     <Footer>
-                        <div class="ci-instance-card" data-testid="instance-card">
-                            <div class="ci-instance-line">
-                                <span class="ci-instance-dot @(Options.RemoteMcp.Enabled ? "ci-instance-dot-on" : "")" aria-hidden="true"></span>
-                                @(Options.RemoteMcp.Enabled ? L["RemoteMcpEnabled"] : L["RemoteMcpOff"])
-                            </div>
-                            <div class="ci-instance-meta">
-                                <span>@L["McpStdioAvailable"]</span>
-                                <span>@(Options.RemoteMcp.Enabled ? (Options.OAuth.Enabled ? L["McpHttpOAuth"] : L["McpHttpKeys"]) : L["McpHttpOff"])</span>
-                                <a href="/release-notes" class="ci-mono ci-instance-version" data-testid="instance-version" title="@L["RnVersionLinkTitle"]"
-                                   aria-label="@L["RnVersionLinkLabel", ContextIndex.Core.Versioning.ProductInfo.Current.Version]">@ContextIndex.Core.Versioning.ProductInfo.Current.Version</a>
-                            </div>
-                        </div>
+                        <InstanceCard RemoteMcpEnabled="@Options.RemoteMcp.Enabled" OAuthEnabled="@Options.OAuth.Enabled" />
                     </Footer>
                 </SideNav>
             </Sidebar>

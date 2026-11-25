@@ -1,0 +1,32 @@
+/* License: a summary card (source-available under CISAL 1.0), then the license text and the third-party notices (English Markdown). */
+.ci-lic ::deep .ci-lic-summary-body { display: flex; align-items: flex-start; gap: var(--ci-space-3); min-width: 0; }
+.ci-lic-summary-icon {
+    flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: var(--ci-radius-md);
+    background: var(--ci-accent-soft); color: var(--ci-accent-text); border: 1px solid var(--ci-accent-soft-border);
+}
+.ci-lic-summary-title { margin: 0; font-size: var(--ci-text-md); font-weight: 600; color: var(--ci-text-strong); overflow-wrap: anywhere; }
+.ci-lic-summary-meta { margin-top: var(--ci-space-1); }
+
+/* The documents: readable line length, English and left to right in every UI language (also Arabic). */
+.ci-lic-doc {
+    max-width: 92ch; min-width: 0; color: var(--ci-text-2); font-size: var(--ci-text-sm); line-height: 1.65;
+    overflow-wrap: anywhere; text-align: start;
+}
+.ci-lic-doc ::deep h3 { margin: 0 0 var(--ci-space-3); font-family: var(--ci-font-display); font-size: var(--ci-text-lg); color: var(--ci-text-strong); }
+.ci-lic-doc ::deep h4 { margin: var(--ci-space-6) 0 var(--ci-space-2); font-size: var(--ci-text-md); color: var(--ci-text-strong); }
+.ci-lic-doc ::deep h5, .ci-lic-doc ::deep h6 { margin: var(--ci-space-4) 0 var(--ci-space-2); font-size: var(--ci-text-sm); color: var(--ci-text-strong); }
+.ci-lic-doc ::deep p, .ci-lic-doc ::deep ul, .ci-lic-doc ::deep ol, .ci-lic-doc ::deep blockquote, .ci-lic-doc ::deep table { margin: 0 0 var(--ci-space-3); }
+.ci-lic-doc ::deep ul, .ci-lic-doc ::deep ol { padding-inline-start: var(--ci-space-5); }
+.ci-lic-doc ::deep li + li { margin-top: var(--ci-space-1); }
+.ci-lic-doc ::deep strong { color: var(--ci-text-strong); font-weight: 600; }
+.ci-lic-doc ::deep blockquote {
+    padding: var(--ci-space-3) var(--ci-space-4); border-inline-start: 3px solid var(--ci-accent-soft-border); border-radius: var(--ci-radius-sm);
+    background: var(--ci-accent-soft);
+}
+.ci-lic-doc ::deep blockquote p:last-child { margin: 0; }
+.ci-lic-doc ::deep code { font-family: var(--ci-font-mono); font-size: 0.9em; background: var(--ci-code-bg); color: var(--ci-code-text); padding: 0 4px; border-radius: var(--ci-radius-sm); }
+.ci-lic-doc ::deep a { color: var(--ci-accent-text); text-decoration: underline; text-underline-offset: 2px; }
+/* Wide tables (the notices) scroll inside their own region; the page never scrolls sideways (390 px). */
+.ci-lic-doc ::deep table { display: block; max-width: 100%; overflow-x: auto; border-collapse: collapse; font-size: var(--ci-text-xs); line-height: 1.5; }
+.ci-lic-doc ::deep th, .ci-lic-doc ::deep td { padding: 6px 10px; border: 1px solid var(--ci-border-subtle); vertical-align: top; text-align: start; min-width: 9ch; }
+.ci-lic-doc ::deep th { background: var(--ci-surface-2); color: var(--ci-text-strong); font-weight: 600; }

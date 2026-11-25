@@ -244,6 +244,9 @@ public static class ContextIndexWebHost
         builder.Services.AddSingleton(sp => ContextIndex.Web.ReleaseNotes.ReleaseNotesCatalog.FromEmbeddedResource(
             sp.GetRequiredService<ILoggerFactory>().CreateLogger<ContextIndex.Web.ReleaseNotes.ReleaseNotesCatalog>()));
         builder.Services.AddScoped<ContextIndex.Web.ReleaseNotes.WhatsNewState>();
+        // The license page (/license): the embedded LICENSE.md and THIRD-PARTY-NOTICES.md (no network, no file on disk).
+        builder.Services.AddSingleton(sp => ContextIndex.Web.About.LicenseDocuments.FromEmbeddedResources(
+            sp.GetRequiredService<ILoggerFactory>().CreateLogger<ContextIndex.Web.About.LicenseDocuments>()));
         // The user's background chat answers for the circuit (conversation list states, unseen badge of the navigation).
         builder.Services.AddScoped<ContextIndex.Web.Chat.ChatActivityState>();
         // The chat answers "what's new in this version?" from the same catalog (public to every signed-in user).
