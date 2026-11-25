@@ -827,7 +827,7 @@
   <data name="McpToolsHint" xml:space="preserve"><value>Tüm araçlar salt okunurdur ve çağıranın proje izinlerine uyar.</value></data>
   <data name="Memory" xml:space="preserve"><value>Bellek</value></data>
   <data name="MermaidSource" xml:space="preserve"><value>Mermaid kaynağı</value></data>
-  <data name="Message" xml:space="preserve"><value>İleti</value></data>
+  <data name="Message" xml:space="preserve"><value>Mesaj</value></data>
   <data name="MinimumSeverity" xml:space="preserve"><value>Minimum önem düzeyi</value></data>
   <data name="ModeFallback" xml:space="preserve"><value>Arama modu {0} kullanılamadı; bunun yerine {1} modu kullanıldı.</value></data>
   <data name="ModeHybrid" xml:space="preserve"><value>Hibrit</value></data>
@@ -1172,7 +1172,7 @@
   <data name="OAuthClientId" xml:space="preserve"><value>İstemci kimliği</value></data>
   <data name="OAuthClientIdHint" xml:space="preserve"><value>İsteğe bağlı. Boş bırakılırsa oluşturulur.</value></data>
   <data name="OAuthRedirectUris" xml:space="preserve"><value>Yönlendirme URI'leri</value></data>
-  <data name="OAuthRedirectUrisHint" xml:space="preserve"><value>Her satıra bir tane. HTTPS, geri döngü HTTP (ör. http://127.0.0.1/callback — bağlantı noktası belirtilmezse her bağlantı noktası kabul edilir) veya ters alan adı şeması.</value></data>
+  <data name="OAuthRedirectUrisHint" xml:space="preserve"><value>Her satıra bir tane. HTTPS, geri döngü HTTP (ör. http://127.0.0.1/callback — port belirtilmezse her port kabul edilir) veya ters alan adı şeması.</value></data>
   <data name="OAuthConnectionInfo" xml:space="preserve"><value>MCP istemcilerini bağlama</value></data>
   <data name="OAuthConnectionHint" xml:space="preserve"><value>İstemciler yetkilendirme sunucusunu MCP uç noktasından keşfeder ve PKCE ile oturum açar. Token'lar salt okunurdur.</value></data>
   <data name="OAuthMcpUrl" xml:space="preserve"><value>MCP uç noktası</value></data>
@@ -1249,7 +1249,7 @@
   <data name="SourceRootsNone" xml:space="preserve"><value>yok</value></data>
   <data name="SourcePathRequired" xml:space="preserve"><value>Mutlak bir klasör yolu gereklidir.</value></data>
   <data name="SourcePathInvalidCharacters" xml:space="preserve"><value>Yol geçersiz karakterler içeriyor.</value></data>
-  <data name="SourcePathDevicePath" xml:space="preserve"><value>Aygıt yolları (\\?\…, \\.\…) kabul edilmez. Klasörü sürücü yolu (C:\…) veya izin veriliyorsa UNC yolu (\\server\share\…) olarak girin.</value></data>
+  <data name="SourcePathDevicePath" xml:space="preserve"><value>Cihaz yolları (\\?\…, \\.\…) kabul edilmez. Klasörü sürücü yolu (C:\…) veya izin veriliyorsa UNC yolu (\\server\share\…) olarak girin.</value></data>
   <data name="SourcePathRelative" xml:space="preserve"><value>Yol mutlak olmalıdır (sunucunun gördüğü şekliyle).</value></data>
   <data name="SourcePathUnresolvable" xml:space="preserve"><value>Yol sunucu tarafından çözümlenemiyor: içindeki bir sembolik bağlantı veya junction bozuk ya da erişilemez. Bağlantıyı düzeltin veya hedef klasörünü doğrudan kaydedin.</value></data>
   <data name="SourcePathUncNotAllowed" xml:space="preserve"><value>Ağ (UNC) yolları yalnızca açıkça izin verilmiş bir UNC kökü altında kabul edilir. İzin verilen kökler: {2}. Bu paylaşıma izin vermek için bir yönetici paylaşımı ContextIndex:AllowedSourceRoots ayarına ekler (ör. {4}) ve sunucuyu yeniden başlatır.</value></data>
@@ -1641,7 +1641,7 @@
   <data name="MinimumLevel" xml:space="preserve"><value>Minimum düzey</value></data>
   <data name="AllStages" xml:space="preserve"><value>Tüm aşamalar</value></data>
   <data name="SearchLog" xml:space="preserve"><value>Metin ara</value></data>
-  <data name="SearchLogPlaceholder" xml:space="preserve"><value>İleti veya yol</value></data>
+  <data name="SearchLogPlaceholder" xml:space="preserve"><value>Mesaj veya yol</value></data>
   <data name="Order" xml:space="preserve"><value>Sıralama</value></data>
   <data name="OldestFirst" xml:space="preserve"><value>En eskiler önce</value></data>
   <data name="NewestFirst" xml:space="preserve"><value>En yeniler önce</value></data>
@@ -2068,7 +2068,7 @@
   <data name="PasswordKeepHint" xml:space="preserve"><value>Saklanan parolayı korumak için boş bırakın. Kaydedilen parolalar bir daha asla gösterilmez.</value></data>
   <data name="PasswordRequiredHint" xml:space="preserve"><value>Şifrelenmiş olarak saklanır; bir daha asla gösterilmez.</value></data>
   <data name="PasswordStoredPlaceholder" xml:space="preserve"><value>•••••• (saklandı)</value></data>
-  <data name="Port" xml:space="preserve"><value>Bağlantı noktası</value></data>
+  <data name="Port" xml:space="preserve"><value>Port</value></data>
   <data name="PostgresConnection" xml:space="preserve"><value>PostgreSQL bağlantısı</value></data>
   <data name="PostgresConnectorMissing" xml:space="preserve"><value>PostgreSQL bir bağlantı gerektirir: bir yönetici bunu Veritabanı bağlantıları altında ayarlar.</value></data>
   <data name="PostgresConnectorNotVerified" xml:space="preserve"><value>PostgreSQL bağlantısı henüz bir testi geçmedi; proje oluşturulurken yeniden denetlenir.</value></data>
@@ -2137,7 +2137,7 @@
   <data name="Svc_ConnectorChangedConcurrently" xml:space="preserve"><value>Bağlantı profili başka biri tarafından değiştirildi. Yeniden yükleyin ve değişikliklerinizi tekrar uygulayın.</value></data>
   <data name="Svc_ConnectorInUse" xml:space="preserve"><value>Bağlantı profili {0} proje tarafından kullanılıyor ({1}). Önce bu projeleri başka bir veritabanına taşıyın.</value></data>
   <data name="Svc_ConnectorHostInvalid" xml:space="preserve"><value>Bir ana bilgisayar adı veya IP adresi girin.</value></data>
-  <data name="Svc_ConnectorPortRange" xml:space="preserve"><value>Bağlantı noktası 1 ile 65535 arasında olmalıdır.</value></data>
+  <data name="Svc_ConnectorPortRange" xml:space="preserve"><value>Port 1 ile 65535 arasında olmalıdır.</value></data>
   <data name="Svc_ConnectorRoleInvalid" xml:space="preserve"><value>Geçerli bir PostgreSQL rol adı girin.</value></data>
   <data name="Svc_ConnectorPasswordRequired" xml:space="preserve"><value>Parola gereklidir.</value></data>
   <data name="Svc_ConnectorPasswordTooLong" xml:space="preserve"><value>Parola çok uzun.</value></data>
@@ -2249,12 +2249,12 @@
   <data name="Svc_PgMaintenanceMissing" xml:space="preserve"><value>'{0}' bakım veritabanı şu sunucuda mevcut değil: {1}.</value></data>
   <data name="Svc_PgRefusesConnections" xml:space="preserve"><value>Sunucu {0} yeni bağlantıları reddetti ({1}). Daha sonra yeniden deneyin.</value></data>
   <data name="Svc_PgRejected" xml:space="preserve"><value>Sunucu bağlantıyı reddetti: {0}</value></data>
-  <data name="Svc_PgTimeoutListen" xml:space="preserve"><value>{0}, {1} saniye içinde yanıt vermedi. Ana bilgisayar adını, bağlantı noktasını, güvenlik duvarını ve PostgreSQL'in bu adreste dinlediğini kontrol edin.</value></data>
+  <data name="Svc_PgTimeoutListen" xml:space="preserve"><value>{0}, {1} saniye içinde yanıt vermedi. Ana bilgisayar adını, portu, güvenlik duvarını ve PostgreSQL'in bu adreste dinlediğini kontrol edin.</value></data>
   <data name="Svc_PgTlsHandshake" xml:space="preserve"><value>{0} ile TLS el sıkışması başarısız oldu: sunucu sertifikası doğrulanamadı ({1}). Veren kök sertifikayı seçin, sertifikayla eşleşen bir ana bilgisayar adı kullanın veya doğrulamayı gevşetin.</value></data>
   <data name="Svc_PgHostUnknown" xml:space="preserve"><value>'{0}' ana bilgisayar adı çözümlenemedi.</value></data>
-  <data name="Svc_PgRefused" xml:space="preserve"><value>Bağlantı reddedildi ({0}): bu bağlantı noktasında dinleyen bir PostgreSQL sunucusu yok.</value></data>
+  <data name="Svc_PgRefused" xml:space="preserve"><value>Bağlantı reddedildi ({0}): bu portta dinleyen bir PostgreSQL sunucusu yok.</value></data>
   <data name="Svc_PgTimedOut" xml:space="preserve"><value>Bağlantı zaman aşımına uğradı ({0}). Güvenlik duvarını ve ağ yolunu kontrol edin.</value></data>
-  <data name="Svc_PgTimeoutShort" xml:space="preserve"><value>{0}, {1} saniye içinde yanıt vermedi. Ana bilgisayar adını, bağlantı noktasını ve güvenlik duvarını kontrol edin.</value></data>
+  <data name="Svc_PgTimeoutShort" xml:space="preserve"><value>{0}, {1} saniye içinde yanıt vermedi. Ana bilgisayar adını, portu ve güvenlik duvarını kontrol edin.</value></data>
   <data name="Svc_PgTlsNotNegotiated" xml:space="preserve"><value>{0} ile TLS anlaşması yapılamadı: {1} Farklı bir TLS modu seçin veya sunucuda SSL'i etkinleştirin.</value></data>
   <data name="Svc_PgCouldNotConnect" xml:space="preserve"><value>Bağlanılamadı ({0}): {1}.</value></data>
   <data name="Svc_PgTlsVerified" xml:space="preserve"><value>Şifrelendi: {0} ({1}); {2}.</value></data>
@@ -2522,11 +2522,11 @@
   <data name="ChatNewTitle" xml:space="preserve"><value>Yeni konuşma</value></data>
   <data name="ChatNoConversations" xml:space="preserve"><value>Henüz konuşma yok. Başlatmak için bir soru sorun.</value></data>
   <data name="ChatUntitled" xml:space="preserve"><value>Adsız konuşma</value></data>
-  <data name="ChatMessagesCount" xml:space="preserve"><value>{0, plural, one {# ileti} other {# ileti}}</value></data>
+  <data name="ChatMessagesCount" xml:space="preserve"><value>{0, plural, one {# mesaj} other {# mesaj}}</value></data>
   <data name="ChatDelete" xml:space="preserve"><value>Konuşmayı sil</value></data>
   <data name="ChatDeleteAll" xml:space="preserve"><value>Tüm konuşmaları sil</value></data>
   <data name="ChatDeleteTitle" xml:space="preserve"><value>Bu konuşma silinsin mi?</value></data>
-  <data name="ChatDeleteMessage" xml:space="preserve"><value>'{0}' ve tüm iletileri, kanıtları ve alıntıları kalıcı olarak silinir.</value></data>
+  <data name="ChatDeleteMessage" xml:space="preserve"><value>'{0}' ve tüm mesajları, kanıtları ve alıntıları kalıcı olarak silinir.</value></data>
   <data name="ChatDeleteAllTitle" xml:space="preserve"><value>Tüm konuşmalar silinsin mi?</value></data>
   <data name="ChatDeleteAllMessage" xml:space="preserve"><value>{0, plural, one {# konuşmanız kalıcı olarak silinir.} other {# konuşmanızın tümü kalıcı olarak silinir.}}</value></data>
   <data name="ChatDeleted" xml:space="preserve"><value>Silindi.</value></data>
@@ -2872,7 +2872,7 @@
   <data name="PluginPolicyUnverifiedWarning" xml:space="preserve"><value>Doğrulanmamış paketler kurulabilir. Bu paketler doğrulanmamış olarak işaretlenir ve yine de onayınızı gerektirir.</value></data>
   <data name="PluginPolicyConfirm" xml:space="preserve"><value>Bu durumda güvenilir imzası olmayan paketler kurulabilir. Bu paketlerin kaynağı doğrulanamaz; her birini onaylamadan önce inceleyin.</value></data>
   <data name="PluginPolicyAllow" xml:space="preserve"><value>İzin ver</value></data>
-  <data name="PluginPolicySaved" xml:space="preserve"><value>Paket ilkesi kaydedildi.</value></data>
+  <data name="PluginPolicySaved" xml:space="preserve"><value>Paket politikası kaydedildi.</value></data>
   <data name="PluginLicenseTitle" xml:space="preserve"><value>Lisans</value></data>
   <data name="PluginLicenseState_valid" xml:space="preserve"><value>Geçerli</value></data>
   <data name="PluginLicenseState_grace" xml:space="preserve"><value>Ek süre</value></data>
@@ -3587,7 +3587,7 @@
   <data name="AiGpuBackendCpu" xml:space="preserve"><value>CPU</value></data>
   <data name="AiGpuEffective" xml:space="preserve"><value>yüklü model tarafından kullanılıyor</value></data>
   <data name="AiGpuPlanned" xml:space="preserve"><value>bir sonraki yükleme için planlandı</value></data>
-  <data name="AiGpuDeviceLabel" xml:space="preserve"><value>Aygıt</value></data>
+  <data name="AiGpuDeviceLabel" xml:space="preserve"><value>Cihaz</value></data>
   <data name="AiGpuLayersLabel" xml:space="preserve"><value>GPU&apos;daki katmanlar</value></data>
   <data name="AiGpuLayersValue" xml:space="preserve"><value>{0} / {1}</value></data>
   <data name="AiGpuLayersAll" xml:space="preserve"><value>tümü</value></data>
@@ -3626,9 +3626,9 @@
   <data name="AiGpuReason_previous_attempt_failed" xml:space="preserve"><value>Önceki bir GPU adımı tamamlanmadı (işlem bu sırada sona erdi). Yeniden deneyene kadar GPU kapalı kalır.</value></data>
   <data name="AiGpuReason_probe_timeout" xml:space="preserve"><value>Vulkan sürücüsü zamanında yanıt vermedi.</value></data>
   <data name="AiGpuReason_few_layers" xml:space="preserve"><value>Modelin yarısından azı boş video belleğine sığıyor; bu nadiren CPU&apos;dan hızlıdır.</value></data>
-  <data name="AiGpuReason_self_test_failed" xml:space="preserve"><value>GPU öz testi bu aygıtta başarısız oldu.</value></data>
+  <data name="AiGpuReason_self_test_failed" xml:space="preserve"><value>GPU öz testi bu cihazda başarısız oldu.</value></data>
   <data name="AiGpuReason_slower_than_cpu" xml:space="preserve"><value>Öz testte GPU, CPU&apos;dan belirgin şekilde yavaştı.</value></data>
-  <data name="AiGpuReason_device_lost" xml:space="preserve"><value>GPU bir yanıt sırasında arızalandı (sürücü sıfırlaması veya aygıt çıkarıldı); yeniden deneyene kadar CPU kullanılır.</value></data>
+  <data name="AiGpuReason_device_lost" xml:space="preserve"><value>GPU bir yanıt sırasında arızalandı (sürücü sıfırlaması veya cihaz çıkarıldı); yeniden deneyene kadar CPU kullanılır.</value></data>
   <!-- Release notes / What's new (/release-notes) -->
   <data name="NavReleaseNotes" xml:space="preserve"><value>Sürüm notları</value></data>
   <data name="UserMenuForWithNews" xml:space="preserve"><value>Hesap menüsü: {0}, yeni sürüm notları</value></data>
@@ -3732,7 +3732,7 @@
   <data name="AiRtReloadPendingHint" xml:space="preserve"><value>Başka ayarlarla (bağlam, GPU veya paralel sohbetler) yüklendi; bir sonraki boşta kalıp kullanıldığında yeniden yüklenir.</value></data>
   <data name="AiRtChats" xml:space="preserve"><value>Sohbetler</value></data>
   <data name="AiRtChatsValue" xml:space="preserve"><value>{1} içinden {0} çalışıyor · {2} bekliyor</value></data>
-  <data name="AiRtDevice" xml:space="preserve"><value>Aygıt</value></data>
+  <data name="AiRtDevice" xml:space="preserve"><value>Cihaz</value></data>
   <data name="AiRtLayers" xml:space="preserve"><value>{0}/{1} katman</value></data>
   <data name="AiRtRamVram" xml:space="preserve"><value>Bellek</value></data>
   <data name="AiRtRamValue" xml:space="preserve"><value>RAM ≈ {0}</value></data>
@@ -3829,7 +3829,7 @@
   <data name="ChatIssueLoadFailed" xml:space="preserve"><value>Neden yukarıda gösterilir. Devam etmek için başka bir modele geçin veya yöneticinize başvurun.</value></data>
   <data name="AiRtEjectAll" xml:space="preserve"><value>Tümünü çıkar</value></data>
   <data name="AiRtEjectNowTitle" xml:space="preserve"><value>Çalışan yanıtlar durdurulsun mu?</value></data>
-  <data name="AiRtEjectNowMessage" xml:space="preserve"><value>{0} şu anda yanıt veriyor. Çalışan yanıtları, bir yöneticinin modeli kaldırdığını belirten bir iletiyle hemen durur.</value></data>
+  <data name="AiRtEjectNowMessage" xml:space="preserve"><value>{0} şu anda yanıt veriyor. Çalışan yanıtları, bir yöneticinin modeli kaldırdığını belirten bir mesajla hemen durur.</value></data>
   <data name="AiRtEjected" xml:space="preserve"><value>{0} kaldırıldı.</value></data>
   <data name="AiRtEjectWaiting" xml:space="preserve"><value>{0}, çalışan {1, plural, one {# yanıtı} other {# yanıtı}} bitince kaldırılır.</value></data>
   <data name="AiRtReloaded" xml:space="preserve"><value>{0} yeniden yüklendi.</value></data>
@@ -3864,9 +3864,9 @@
   <data name="NtfEmailHint" xml:space="preserve"><value>Mesajlar, her alıcının dilinde bir HTML ve bir düz metin bölümüyle SMTP sunucunuz üzerinden gönderilir.</value></data>
   <data name="NtfEmailEnabled" xml:space="preserve"><value>E-posta gönder</value></data>
   <data name="NtfSmtpHost" xml:space="preserve"><value>SMTP sunucusu</value></data>
-  <data name="NtfSmtpPort" xml:space="preserve"><value>Bağlantı noktası</value></data>
+  <data name="NtfSmtpPort" xml:space="preserve"><value>Port</value></data>
   <data name="NtfSmtpSecurity" xml:space="preserve"><value>Bağlantı güvenliği</value></data>
-  <data name="NtfSmtpSecurityHint" xml:space="preserve"><value>STARTTLS: genellikle 587 numaralı bağlantı noktası. TLS (örtük): genellikle 465 numaralı bağlantı noktası.</value></data>
+  <data name="NtfSmtpSecurityHint" xml:space="preserve"><value>STARTTLS: genellikle 587 numaralı port. TLS (örtük): genellikle 465 numaralı port.</value></data>
   <data name="NtfSmtpStartTls" xml:space="preserve"><value>STARTTLS (zorunlu)</value></data>
   <data name="NtfSmtpTls" xml:space="preserve"><value>TLS (örtük, SMTPS)</value></data>
   <data name="NtfSmtpNone" xml:space="preserve"><value>Yok (şifrelenmemiş)</value></data>
@@ -4807,7 +4807,7 @@
   <data name="CliOnPathHint" xml:space="preserve"><value>Bu sunucunun yanında CLI bulunamadı; bu nedenle komutlar PATH'teki contextindex'i çağırır. CLI'yi bir .NET aracı olarak yükleyin (sürümün ContextIndex.Cli paketleri, bkz. DEPLOYMENT.md) veya contextindex yerine sürüm arşivindeki cli/contextindex yolunu yazın.</value></data>
   <data name="Svc_PgTooManyClients" xml:space="preserve"><value>{0} sunucusu başka bağlantı kabul etmiyor: sunucunun (max_connections) veya bu rolün (CONNECTION LIMIT) bağlantı sınırına ulaşıldı. Boşta kalan bağlantıları kapatın veya sınırı artırın, ardından yeniden test edin.</value></data>
   <data name="Svc_PgNotAcceptingConnections" xml:space="preserve"><value>{0} sunucusu şu anda bağlantı kabul etmiyor (başlatılıyor, kapatılıyor veya kurtarılıyor). Kısa süre sonra yeniden test edin.</value></data>
-  <data name="Svc_PgCannotConnect" xml:space="preserve"><value>{0} adresine bağlanılamadı. Ana bilgisayar adını, bağlantı noktasını, güvenlik duvarını ve PostgreSQL'in bu adreste dinlediğini kontrol edin.</value></data>
+  <data name="Svc_PgCannotConnect" xml:space="preserve"><value>{0} adresine bağlanılamadı. Ana bilgisayar adını, portu, güvenlik duvarını ve PostgreSQL'in bu adreste dinlediğini kontrol edin.</value></data>
   <data name="Svc_PgCheckIncomplete" xml:space="preserve"><value>Bağlantı testi tüm gereksinimleri doğrulamadı.</value></data>
   <data name="Svc_DbPgWithVector" xml:space="preserve"><value>PostgreSQL {0}, pgvector {1} ile.</value></data>
   <data name="Svc_DbPgVectorNotInstalled" xml:space="preserve"><value>PostgreSQL {0} erişilebilir, ancak pgvector uzantısı sunucuda yüklü değil.</value></data>
@@ -4896,7 +4896,7 @@
   <data name="ObsSampleRatio" xml:space="preserve"><value>Örneklenen istekler</value></data>
   <data name="ObsSampleRatioHint" xml:space="preserve"><value>İzlenen isteklerin oranı (%100 = her istek).</value></data>
   <data name="ObsOtlpLogsTitle" xml:space="preserve"><value>OpenTelemetry'ye günlükler</value></data>
-  <data name="ObsOtlpLogsHint" xml:space="preserve"><value>Uygulama günlüğünü yerel günlük deposuna ek olarak Loki, Seq veya herhangi bir OTLP günlük arka ucuna gönderir. İletilerdeki hassas bilgiler gizlenir.</value></data>
+  <data name="ObsOtlpLogsHint" xml:space="preserve"><value>Uygulama günlüğünü yerel günlük deposuna ek olarak Loki, Seq veya herhangi bir OTLP günlük arka ucuna gönderir. Mesajlardaki hassas bilgiler gizlenir.</value></data>
   <data name="ObsOtlpLogsEnabled" xml:space="preserve"><value>Günlük gönder</value></data>
   <data name="ObsMinimumLevel" xml:space="preserve"><value>Minimum düzey</value></data>
   <data name="ObsMinimumLevelHint" xml:space="preserve"><value>Önce yapılandırmadaki günlük düzeyleri (Logging:LogLevel) uygulanır.</value></data>
@@ -5077,7 +5077,7 @@
   <data name="LogsChainBroken" xml:space="preserve"><value>Güvenlik günlüğü değiştirilmiş: {0} kayıt eşleşmiyor ({1}).</value></data>
   <data name="LogsEntries" xml:space="preserve"><value>Kayıtlar</value></data>
   <data name="LogsLevel" xml:space="preserve"><value>Düzey</value></data>
-  <data name="LogsMessage" xml:space="preserve"><value>İleti</value></data>
+  <data name="LogsMessage" xml:space="preserve"><value>Mesaj</value></data>
   <data name="LogsNoEntries" xml:space="preserve"><value>Kayıt yok</value></data>
   <data name="LogsNoEntriesHint" xml:space="preserve"><value>Filtreleri veya zaman aralığını değiştirin.</value></data>
   <data name="LogsShown" xml:space="preserve"><value>{0} kayıt gösteriliyor</value></data>
@@ -5376,7 +5376,7 @@
   <data name="SignInPolicyLinks" xml:space="preserve"><value>E-postayla oturum açma bağlantıları</value></data>
   <data name="SignInPolicyLinksHint" xml:space="preserve"><value>Yalnızca onu isteyen tarayıcıda çalışan tek kullanımlık bir bağlantıyla (15 dakika) parolasız oturum açma.</value></data>
   <data name="SignInPolicyLinksUnavailable" xml:space="preserve"><value>Çalışan bir e-posta ve bu sunucunun genel adresini gerektirir.</value></data>
-  <data name="SignInPolicySaved" xml:space="preserve"><value>Oturum açma ilkesi kaydedildi.</value></data>
+  <data name="SignInPolicySaved" xml:space="preserve"><value>Oturum açma politikası kaydedildi.</value></data>
   <data name="Svc_SignInLocalOnly" xml:space="preserve"><value>Bu hesabın oturum açma yöntemleri kimlik sağlayıcısı tarafından yönetilir.</value></data>
   <data name="Svc_SignInConfirmIdentity" xml:space="preserve"><value>Önce mevcut parolanız veya bir geçiş anahtarıyla kimliğinizi doğrulayın.</value></data>
   <data name="Svc_SignInMethodNotAllowed" xml:space="preserve"><value>Bu oturum açma yöntemine bir yönetici izin vermiyor.</value></data>
@@ -5757,7 +5757,7 @@
   <data name="EmbHwUnavailableNoCoreMl" xml:space="preserve"><value>Bu derlemenin ONNX Runtime'ı CoreML içermez: yerel embedding modelleri CPU'da çalışır.</value></data>
   <data name="EmbHwCoreMlUnverifiedShort" xml:space="preserve"><value>CoreML, henüz doğrulanmadı</value></data>
   <data name="EmbHwOnCoreMl" xml:space="preserve"><value>Apple GPU / Neural Engine (CoreML)</value></data>
-  <data name="EmbHwGpuCoreMl" xml:space="preserve"><value>CoreML: Mac'in tamamı için tek bir aygıt (GPU, Neural Engine ve CPU)</value></data>
+  <data name="EmbHwGpuCoreMl" xml:space="preserve"><value>CoreML: Mac'in tamamı için tek bir cihaz (GPU, Neural Engine ve CPU)</value></data>
   <data name="EmbHwIntegratedFp16Note" xml:space="preserve"><value>Tümleşik GPU'lar yarım duyarlıklı (fp16) modeller için devre dışıdır: bir toplu iş, Windows'un bir GPU'nun ara vermeden çalışmasına izin verdiği süreden uzun sürebilir ve Windows bu durumda GPU'yu sıfırlar (Radeon 890M üzerinde ölçüldü; model ardından CPU'ya geri döner). int8 modeller tümleşik GPU'yu kullanmaya devam edebilir.</value></data>
   <data name="EmbHwDirectMlInstalled" xml:space="preserve"><value>DirectML yeniden dağıtılabilir paketi {0} veri dizinine kurulu ve GPU embedding'leri için kullanılıyor.</value></data>
   <data name="EmbHwDirectMlRestart" xml:space="preserve"><value>Değişikliğin etkili olması için ContextIndex'i yeniden başlatın.</value></data>
@@ -5811,4 +5811,23 @@
   <data name="LuSummaryInUse" xml:space="preserve"><value>Kullanımda: {0}</value></data>
   <data name="LuSummaryIdle" xml:space="preserve"><value>Boşta: {0}</value></data>
   <data name="LuOpenHardware" xml:space="preserve"><value>Ayrıntılar Donanım sekmesinde</value></data>
+  <data name="EmbHwReasonGpuChatMemory" xml:space="preserve"><value>Bu GPU'ya yüklenen sohbet modelleri onun belleğine ihtiyaç duyuyor: model CPU'da çalışır ve yeniden yüklendiğinde GPU'da yer varsa GPU'ya geçer.</value></data>
+  <data name="EmbHwIdle" xml:space="preserve"><value>Boşta kalınca bellekten kaldır</value></data>
+  <data name="EmbHwIdleHint" xml:space="preserve"><value>Yüklü bir yerel model, bu kadar dakika boyunca embedding çağrısı almazsa bellekten kaldırılır ve bir sonraki kullanımda yeniden yüklenir; çalışan çağrılar önce tamamlanır. 0: hiçbir zaman. Boş: yapılandırılmış varsayılan (ContextIndex:Embeddings:IdleUnloadMinutes). Sohbet modelleriyle paylaşılan bir GPU'da boştaki bir embedding modeli, bir sohbet modeli GPU belleğine ihtiyaç duyduğu anda da yer açar; sohbet modelleri bu belleğe ihtiyaç duyduğu sürece embedding modeli CPU'ya yüklenir.</value></data>
+  <data name="EmbHwIdleLabel" xml:space="preserve"><value>Bellekten kaldırma süresi</value></data>
+  <data name="EmbHwIdleDefault" xml:space="preserve"><value>Varsayılan: {0}</value></data>
+  <data name="EmbHwIdleNever" xml:space="preserve"><value>hiçbir zaman</value></data>
+  <data name="EmbHwIdleMinutes" xml:space="preserve"><value>{0} dk</value></data>
+  <data name="EmbHwIdleNow" xml:space="preserve"><value>Yüklü modeller {0} dk kullanılmadığında bellekten kaldırılır.</value></data>
+  <data name="EmbHwIdleNowNever" xml:space="preserve"><value>Yüklü modeller, bir yönetici bellekten kaldırana kadar bellekte kalır.</value></data>
+  <data name="EmbHwIdleSaved" xml:space="preserve"><value>Kaydedildi: yüklü modeller {0} dk kullanılmadığında bellekten kaldırılır.</value></data>
+  <data name="EmbHwIdleSavedNever" xml:space="preserve"><value>Kaydedildi: yüklü modeller artık otomatik olarak bellekten kaldırılmaz.</value></data>
+  <data name="EmbHwGpuSharingOff" xml:space="preserve"><value>GPU'nun sohbet modelleriyle paylaşımı kapalı (ContextIndex:Embeddings:ShareGpuWithChat = false): embedding modelleri ne sohbet modellerine yer açar ne de onlara GPU'yu bırakır.</value></data>
+  <data name="LuUnloadedIdle" xml:space="preserve"><value>{0} dk boşta kaldıktan sonra bellekten kaldırıldı</value></data>
+  <data name="LuUnloadedForChat" xml:space="preserve"><value>GPU'yu {0} için boşaltmak üzere bellekten kaldırıldı</value></data>
+  <data name="LuUnloadedManual" xml:space="preserve"><value>{0} tarafından bellekten kaldırıldı</value></data>
+  <data name="LuCpuForChat" xml:space="preserve"><value>CPU'da: sohbet modelleri GPU'ya ihtiyaç duyuyor</value></data>
+  <data name="AiEvtGpuShared" xml:space="preserve"><value>GPU boşaltıldı: boştaki embedding modeli {0} bellekten kaldırıldı</value></data>
+  <data name="AiEvtKind_gpu_shared" xml:space="preserve"><value>Embedding modeli GPU'yu boşalttı</value></data>
+  <data name="Svc_EmbeddingIdleUnloadRange" xml:space="preserve"><value>Boşta kalma süresi 0 (hiçbir zaman) ile 10080 dakika (bir hafta) arasında olmalıdır.</value></data>
 </root>

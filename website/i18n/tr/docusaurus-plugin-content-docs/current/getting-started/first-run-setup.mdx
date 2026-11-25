@@ -53,7 +53,7 @@ ContextIndex ilk kez başlatıldığında hiç kullanıcısı yoktur. İlk yöne
 | | SQLite (varsayılan) | pgvector ile PostgreSQL |
 |---|---|---|
 | Kurulum | Yerleşik: [veri dizininde](../administration/data-directory) bir dosya | pgvector uzantısı olan bir PostgreSQL sunucusu (13 veya daha yeni) |
-| Kurulumda girilecek bilgiler | Yok | Sunucu, bağlantı noktası, CREATEDB yetkisine sahip bir rol, parola, veritabanı adı, TLS modu |
+| Kurulumda girilecek bilgiler | Yok | Sunucu, port, CREATEDB yetkisine sahip bir rol, parola, veritabanı adı, TLS modu |
 | Uygun olduğu kullanım | Tek makine, kişisel kullanım, değerlendirme | Ekip sunucuları, çok sayıda veya çok büyük projeler, merkezi yedeklemeler |
 | Proje verileri | Veri dizininde proje başına bir SQLite veritabanı | Her proje kendi PostgreSQL veritabanını alabilir |
 
@@ -101,7 +101,7 @@ geçerse devam edebilirsiniz; bağlantı Veritabanı bağlantıları altında da
 
 <Screenshot
   name="setup/postgres-form"
-  alt="Kurulumun PostgreSQL formu: ana bilgisayar, bağlantı noktası, hazırlık kullanıcısı, parola, yönetim veritabanı adı, TLS modu ve düğmeler"
+  alt="Kurulumun PostgreSQL formu: ana bilgisayar, port, hazırlık kullanıcısı, parola, yönetim veritabanı adı, TLS modu ve düğmeler"
   marks={[
     {n: 1, region: 'host'},
     {n: 2, region: 'port'},
@@ -118,7 +118,7 @@ geçerse devam edebilirsiniz; bağlantı Veritabanı bağlantıları altında da
 | # | Alan veya düğme | Zorunlu | Varsayılan | Kurallar ve mesajlar |
 |---|---|---|---|---|
 | 1 | <span class="ci-ui">Ana bilgisayar adı veya IP adresi</span> | evet | – | En fazla 253 karakter. Geçersiz veya boş: <span class="ci-msg">Bir ana bilgisayar adı veya IP adresi girin.</span> |
-| 2 | <span class="ci-ui">Bağlantı noktası</span> | evet | 5432 | 1 ile 65535 arasında: <span class="ci-msg">Bağlantı noktası 1 ile 65535 arasında olmalıdır.</span> |
+| 2 | <span class="ci-ui">Port</span> | evet | 5432 | 1 ile 65535 arasında: <span class="ci-msg">Port 1 ile 65535 arasında olmalıdır.</span> |
 | 3 | <span class="ci-ui">Hazırlık kullanıcısı</span> | evet | – | En fazla 63 karakterlik bir PostgreSQL rolü. Yardım metni: <span class="ci-ui">CREATEDB gerektirir; proje veritabanlarının ve şemalarının sahibidir.</span> Geçersiz: <span class="ci-msg">Geçerli bir PostgreSQL rol adı girin.</span> |
 | 4 | <span class="ci-ui">Parola</span> | evet | – | En fazla 1024 karakter. Boş: <span class="ci-msg">Parola gereklidir.</span> Çok uzun: <span class="ci-msg">Parola çok uzun.</span> |
 | 5 | <span class="ci-ui">Yönetim veritabanı adı</span> | evet | `contextindex` | 1 ile 63 karakter arasında: harfler, rakamlar, `_` ve `-`. Mevcut değilse geçişler tarafından oluşturulur. Geçersiz: <span class="ci-msg">Geçerli bir veritabanı adı girin.</span> |
@@ -158,7 +158,7 @@ Her satır bir durum gösterir: <span class="ci-ui">Doğrulandı</span>, <span c
 
 | Denetim | Neyi doğrular | Devam etmek için gerekli mi |
 |---|---|---|
-| <span class="ci-ui">Sunucu bağlantısı</span> | Sunucu, belirtilen ana bilgisayar ve bağlantı noktasında yanıt verir. | evet |
+| <span class="ci-ui">Sunucu bağlantısı</span> | Sunucu, belirtilen ana bilgisayar ve portta yanıt verir. | evet |
 | <span class="ci-ui">Kimlik doğrulama</span> | Kullanıcı adı ve parola kabul edilir: <span class="ci-ui">'…' olarak oturum açıldı.</span> | evet |
 | <span class="ci-ui">PostgreSQL sürümü</span> | Sürüm 13 veya daha yeni. Daha eskiyse: <span class="ci-msg">PostgreSQL … desteklenmiyor; 13 veya daha yeni bir sürüm gereklidir.</span> | evet |
 | <span class="ci-ui">TLS</span> | Bağlantının şifrelenip şifrelenmediği ve sertifikanın nasıl doğrulandığı. | hayır (uyarı) |
@@ -371,7 +371,7 @@ Siz onaylayana kadar ContextIndex yalnızca bu sayfayı (ve <span class="ci-ui">
 
 <Screenshot
   name="setup/email"
-  alt="İlk çalıştırma kurulumunun 3. adımı: SMTP sunucusu, bağlantı noktası, bağlantı güvenliği, kullanıcı adı, parola, gönderen, e-posta adresiniz, Kaydet ve test mesajı gönder, Şimdilik atla"
+  alt="İlk çalıştırma kurulumunun 3. adımı: SMTP sunucusu, port, bağlantı güvenliği, kullanıcı adı, parola, gönderen, e-posta adresiniz, Kaydet ve test mesajı gönder, Şimdilik atla"
   marks={[
     {n: 1, region: 'server'},
     {n: 2, region: 'credentials'},
@@ -382,8 +382,8 @@ Siz onaylayana kadar ContextIndex yalnızca bu sayfayı (ve <span class="ci-ui">
   ]}
 />
 
-1. <span class="ci-ui">SMTP sunucusu</span>, <span class="ci-ui">Bağlantı noktası</span> ve <span class="ci-ui">Bağlantı güvenliği</span>
-   (<span class="ci-ui">STARTTLS (zorunlu)</span>, <span class="ci-ui">TLS (örtük, SMTPS)</span> veya <span class="ci-ui">Yok (şifrelenmemiş)</span>; <span class="ci-ui">STARTTLS: genellikle 587 numaralı bağlantı noktası. TLS (örtük): genellikle 465 numaralı bağlantı noktası.</span>).
+1. <span class="ci-ui">SMTP sunucusu</span>, <span class="ci-ui">Port</span> ve <span class="ci-ui">Bağlantı güvenliği</span>
+   (<span class="ci-ui">STARTTLS (zorunlu)</span>, <span class="ci-ui">TLS (örtük, SMTPS)</span> veya <span class="ci-ui">Yok (şifrelenmemiş)</span>; <span class="ci-ui">STARTTLS: genellikle 587 numaralı port. TLS (örtük): genellikle 465 numaralı port.</span>).
 2. Posta sunucusunun <span class="ci-ui">Kullanıcı adı</span> ve <span class="ci-ui">Parola</span> bilgileri (isteğe bağlı; <span class="ci-ui">Bir daha gösterilmez. Kayıtlı bir parolayı korumak için boş bırakın.</span>).
 3. <span class="ci-ui">Gönderen adresi</span> (zorunlu) ve <span class="ci-ui">Gönderen adı</span>.
 4. <span class="ci-ui">E-posta adresiniz</span>: <span class="ci-ui">Test mesajını alır ve hesabınıza kaydedilir (bildirimler, parola sıfırlama).</span>

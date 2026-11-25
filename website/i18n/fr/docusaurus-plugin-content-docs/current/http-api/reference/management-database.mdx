@@ -14,8 +14,8 @@ Comment lire cette page et les exemples `curl` : [Référence de l'API](../refe
 | Point de terminaison | Résumé | Accès |
 |---|---|---|
 | [`GET /api/v1/admin/database`](#get-admin-database) | La base de données de gestion utilisée et une sélection enregistrée en attente d'un redémarrage (jamais une chaîne de connexion). | Administrateur |
-| [`POST /api/v1/admin/database/test`](#post-admin-database-test) | Tester une base de données de gestion : joignable, prise en charge, pgvector et, pour PostgreSQL, si le rôle peut créer des bases de données (CREATEDB). | Administrateur |
-| [`PUT /api/v1/admin/database/selection`](#put-admin-database-selection) | Sélectionner la base de données de gestion (prend effet après un redémarrage ; la nouvelle base de données démarre vide, rien n'est migré). | Administrateur |
+| [`POST /api/v1/admin/database/test`](#post-admin-database-test) | Tester une base de données de gestion : joignable, prise en charge, pgvector et, pour PostgreSQL, si le rôle peut créer des bases de données (CREATEDB). | Administrateur |
+| [`PUT /api/v1/admin/database/selection`](#put-admin-database-selection) | Sélectionner la base de données de gestion (prend effet après un redémarrage ; la nouvelle base de données démarre vide, rien n'est migré). | Administrateur |
 
 ## `GET /api/v1/admin/database` {#get-admin-database}
 
@@ -23,21 +23,21 @@ La base de données de gestion utilisée et une sélection enregistrée en atten
 
 | | |
 |---|---|
-| Accès | Administrateur : le rôle administrateur. |
-| Authentification | Session du navigateur (cookie `ContextIndex.Auth`) uniquement : les clés d'API et les jetons OAuth reçoivent `403` |
-| Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
+| Accès | Administrateur : le rôle administrateur. |
+| Authentification | Session du navigateur (cookie `ContextIndex.Auth`) uniquement : les clés d'API et les jetons OAuth reçoivent `403` |
+| Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
 
 **Réponses**
 
 | Statut | Signification | Corps |
 |---|---|---|
-| `200` | OK | `application/json` : [`ManagementDatabaseView`](#schema-managementdatabaseview) |
-| `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `401` | Non autorisé | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `403` | Interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `404` | Introuvable | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `409` | Conflit | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `429` | Trop de requêtes | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `200` | OK | `application/json` : [`ManagementDatabaseView`](#schema-managementdatabaseview) |
+| `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `401` | Non autorisé | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `403` | Interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `404` | Introuvable | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `409` | Conflit | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `429` | Trop de requêtes | `application/problem+json` : [détails du problème](../errors#the-format) |
 
 **Exemple**
 
@@ -48,22 +48,22 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 ## `POST /api/v1/admin/database/test` {#post-admin-database-test}
 
-Tester une base de données de gestion : joignable, prise en charge, pgvector et, pour PostgreSQL, si le rôle peut créer des bases de données (CREATEDB).
+Tester une base de données de gestion : joignable, prise en charge, pgvector et, pour PostgreSQL, si le rôle peut créer des bases de données (CREATEDB).
 
-success=false avec canCreateDatabases=false et privilege (la correction ALTER ROLE ... CREATEDB;) lorsque le rôle PostgreSQL ne peut pas créer de bases de données : chaque projet peut obtenir sa propre base de données. useSavedConnection=true construit la connexion sur le serveur à partir de la connexion PostgreSQL enregistrée (le mot de passe n'est jamais renvoyé).
+success=false avec canCreateDatabases=false et privilege (la correction ALTER ROLE ... CREATEDB;) lorsque le rôle PostgreSQL ne peut pas créer de bases de données : chaque projet peut obtenir sa propre base de données. useSavedConnection=true construit la connexion sur le serveur à partir de la connexion PostgreSQL enregistrée (le mot de passe n'est jamais renvoyé).
 
 | | |
 |---|---|
-| Accès | Administrateur : le rôle administrateur. |
-| Authentification | Session du navigateur (cookie `ContextIndex.Auth`) uniquement : les clés d'API et les jetons OAuth reçoivent `403` |
+| Accès | Administrateur : le rôle administrateur. |
+| Authentification | Session du navigateur (cookie `ContextIndex.Auth`) uniquement : les clés d'API et les jetons OAuth reçoivent `403` |
 | En-tête CSRF | `X-Requested-With: ContextIndex` avec la session du navigateur ([pourquoi](../authentication#the-csrf-header)) |
-| Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
+| Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
 
 **Paramètres**
 
 | Nom | Emplacement | Type | Obligatoire | Valeur par défaut | Description |
 |---|---|---|---|---|---|
-| `X-Requested-With` | en-tête | chaîne, l'une des valeurs `ContextIndex` | oui | `ContextIndex` | Protection CSRF de la session du navigateur : les requêtes qui modifient l'état doivent envoyer exactement cet en-tête et cette valeur (prérempli ici). |
+| `X-Requested-With` | en-tête | chaîne, l'une des valeurs `ContextIndex` | oui | `ContextIndex` | Protection CSRF de la session du navigateur : les requêtes qui modifient l'état doivent envoyer exactement cet en-tête et cette valeur (prérempli ici). |
 
 **Corps de la requête** (obligatoire)
 
@@ -71,7 +71,7 @@ success=false avec canCreateDatabases=false et privilege (la correction ALTER RO
 |---|---|
 | `application/json` | [`ManagementDatabaseRequest`](#schema-managementdatabaserequest) |
 
-Exemple (PostgreSQL via la connexion enregistrée) :
+Exemple (PostgreSQL via la connexion enregistrée) :
 
 ```json
 {
@@ -85,13 +85,13 @@ Exemple (PostgreSQL via la connexion enregistrée) :
 
 | Statut | Signification | Corps |
 |---|---|---|
-| `200` | OK | `application/json` : [`ManagementDatabaseTestResult`](#schema-managementdatabasetestresult) |
-| `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `401` | Non autorisé | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `403` | Interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `404` | Introuvable | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `409` | Conflit | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `429` | Trop de requêtes | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `200` | OK | `application/json` : [`ManagementDatabaseTestResult`](#schema-managementdatabasetestresult) |
+| `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `401` | Non autorisé | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `403` | Interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `404` | Introuvable | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `409` | Conflit | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `429` | Trop de requêtes | `application/problem+json` : [détails du problème](../errors#the-format) |
 
 **Exemple**
 
@@ -106,22 +106,22 @@ curl -X POST \
 
 ## `PUT /api/v1/admin/database/selection` {#put-admin-database-selection}
 
-Sélectionner la base de données de gestion (prend effet après un redémarrage ; la nouvelle base de données démarre vide, rien n'est migré).
+Sélectionner la base de données de gestion (prend effet après un redémarrage ; la nouvelle base de données démarre vide, rien n'est migré).
 
-Les utilisateurs, les paramètres, les clés d'API, les projets et l'historique ne sont pas déplacés. Un rôle PostgreSQL qui ne peut pas créer de bases de données est refusé avec 409 et le code create-database-privilege-missing ; 409 également lorsque la base de données est définie par la configuration.
+Les utilisateurs, les paramètres, les clés d'API, les projets et l'historique ne sont pas déplacés. Un rôle PostgreSQL qui ne peut pas créer de bases de données est refusé avec 409 et le code create-database-privilege-missing ; 409 également lorsque la base de données est définie par la configuration.
 
 | | |
 |---|---|
-| Accès | Administrateur : le rôle administrateur. |
-| Authentification | Session du navigateur (cookie `ContextIndex.Auth`) uniquement : les clés d'API et les jetons OAuth reçoivent `403` |
+| Accès | Administrateur : le rôle administrateur. |
+| Authentification | Session du navigateur (cookie `ContextIndex.Auth`) uniquement : les clés d'API et les jetons OAuth reçoivent `403` |
 | En-tête CSRF | `X-Requested-With: ContextIndex` avec la session du navigateur ([pourquoi](../authentication#the-csrf-header)) |
-| Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
+| Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
 
 **Paramètres**
 
 | Nom | Emplacement | Type | Obligatoire | Valeur par défaut | Description |
 |---|---|---|---|---|---|
-| `X-Requested-With` | en-tête | chaîne, l'une des valeurs `ContextIndex` | oui | `ContextIndex` | Protection CSRF de la session du navigateur : les requêtes qui modifient l'état doivent envoyer exactement cet en-tête et cette valeur (prérempli ici). |
+| `X-Requested-With` | en-tête | chaîne, l'une des valeurs `ContextIndex` | oui | `ContextIndex` | Protection CSRF de la session du navigateur : les requêtes qui modifient l'état doivent envoyer exactement cet en-tête et cette valeur (prérempli ici). |
 
 **Corps de la requête** (obligatoire)
 
@@ -129,7 +129,7 @@ Les utilisateurs, les paramètres, les clés d'API, les projets et l'historique 
 |---|---|
 | `application/json` | [`ManagementDatabaseRequest`](#schema-managementdatabaserequest) |
 
-Exemple (PostgreSQL via la connexion enregistrée) :
+Exemple (PostgreSQL via la connexion enregistrée) :
 
 ```json
 {
@@ -143,13 +143,13 @@ Exemple (PostgreSQL via la connexion enregistrée) :
 
 | Statut | Signification | Corps |
 |---|---|---|
-| `200` | OK | `application/json` : [`ManagementDatabaseView`](#schema-managementdatabaseview) |
-| `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `401` | Non autorisé | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `403` | Interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `404` | Introuvable | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `409` | Conflit | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `429` | Trop de requêtes | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `200` | OK | `application/json` : [`ManagementDatabaseView`](#schema-managementdatabaseview) |
+| `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `401` | Non autorisé | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `403` | Interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `404` | Introuvable | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `409` | Conflit | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `429` | Trop de requêtes | `application/problem+json` : [détails du problème](../errors#the-format) |
 
 **Exemple**
 

@@ -66,7 +66,7 @@ info: Microsoft.Hosting.Lifetime[14]
 افتح **http://127.0.0.1:5184** وأكمل [إعداد التشغيل الأول](../getting-started/first-run-setup). يؤدي الضغط على <kbd>Ctrl</kbd>+<kbd>C</kbd>
 في الطرفية إلى إيقاف ContextIndex.
 
-أضف CLI إلى `PATH` لاستخدامه في الطرفية ومن قِبل وكلاء البرمجة لديك:
+أضف CLI إلى `PATH` لتستخدمه من الطرفية ويستخدمه وكلاء البرمجة:
 
 ```bash
 mkdir -p ~/.local/bin
@@ -79,7 +79,7 @@ contextindex info
 
 لا يتوفر لـ ContextIndex عنصر في شريط القوائم أو عنصر خاص به ضمن عناصر تسجيل الدخول. يشغّله وكيل تشغيل عند تسجيل دخولك، ويعيد تشغيله إذا توقف.
 يتضمن الأرشيف نموذجًا، `contrib/launchd/local.contextindex.plist`، لتثبيت ضمن `/opt/contextindex/current`؛ وهو
-موضّح في [التشغيل كخدمة](../administration/running-as-a-service.md#macos-launchd). بالنسبة إلى المجلد المستخدم في هذه الصفحة، اكتب
+موضّح في [التشغيل بوصفه خدمة](../administration/running-as-a-service.md#macos-launchd). وللمجلد المستخدم في هذه الصفحة، اكتب
 الوكيل كما يلي:
 
 ```xml title="~/Library/LaunchAgents/org.contextindex.web.plist"
@@ -110,12 +110,12 @@ launchctl bootout gui/$(id -u)/org.contextindex.web          # stop and unload
 tail -f ~/Library/Logs/ContextIndex.log                       # the log
 ```
 
-يعمل الوكيل بهوية مستخدمك، لذا يستخدم دليل بياناتك ويمكنه قراءة مستودعاتك. يوقفه launchd بإشارة `SIGTERM`، ويتوقف التطبيق المضيف
-بشكل سليم (تنتهي تشغيلات الفهرسة الجارية بالحالة *انقطع*)؛ أضف `<key>ExitTimeOut</key><integer>45</integer>` لمنحه
+يعمل الوكيل بحسابك، لذا يستخدم دليل بياناتك ويمكنه قراءة مستودعاتك. يوقفه launchd بإشارة `SIGTERM`، ويتوقف التطبيق المضيف
+على نحو سليم (تنتهي تشغيلات الفهرسة الجارية بالحالة *منقطع*)؛ أضف `<key>ExitTimeOut</key><integer>45</integer>` لمنحه
 مهلة 30 ثانية كاملة. لا يتوفر الأمر `contextindex service` لنظام macOS.
 
 يشغّل launchd البرامج بقيمة `PATH` محدودة. إذا ثبّتَّ Git باستخدام Homebrew، فأضف إدخال `EnvironmentVariables` بقيمة
-`PATH` = `/opt/homebrew/bin:/usr/bin:/bin` إلى ملف plist، وإلا فستتعامل الفهرسة المدركة لـ Git مع المصادر كمجلدات عادية. تُضاف مفاتيح الإعدادات
+`PATH` = `/opt/homebrew/bin:/usr/bin:/bin` إلى ملف plist، وإلا فستتعامل الفهرسة المدركة لـ Git مع المصادر بوصفها مجلدات عادية. تُضاف مفاتيح الإعدادات
 إلى قاموس `EnvironmentVariables` نفسه، مثل `ContextIndex__DataDirectory`.
 
 ## المجلدات والأذونات {#folders-and-permissions}
@@ -126,7 +126,7 @@ tail -f ~/Library/Logs/ContextIndex.log                       # the log
 | `~/Library/Application Support/ContextIndex/` | [دليل البيانات](../administration/data-directory) |
 
 يحمي macOS بعض المجلدات (سطح المكتب، والمستندات، والتنزيلات، وiCloud Drive، ووحدات التخزين الخارجية). عندما يفهرس ContextIndex مصادر موجودة فيها،
-قد يطلب macOS منك منح الطرفية (أو ContextIndex عند استخدام وكيل تشغيل) إذن الوصول في المرة الأولى؛ وبدون هذا الإذن لا يمكن قراءة المجلد،
+قد يطلب macOS منك منح الطرفية (أو ContextIndex عند استخدام وكيل تشغيل) إذن الوصول في المرة الأولى؛ ودون هذا الإذن لا يمكن قراءة المجلد،
 ويُبلّغ تشغيل الفهرسة عن ذلك. لا تتأثر المستودعات الموجودة في مجلد آخر، مثل `~/src`.
 
 على macOS، تُخزَّن حلقة المفاتيح في دليل البيانات دون تشفير ما لم تُضبط شهادة
@@ -138,7 +138,7 @@ tail -f ~/Library/Logs/ContextIndex.log                       # the log
 |---|---|---|
 | *cannot be opened because the developer cannot be verified*، أو *library load disallowed by system policy* | سمة الحجر | `xattr -dr com.apple.quarantine <folder>` ([أعلاه](#gatekeeper-and-quarantine)) |
 | *address already in use* | المنفذ 5184 مستخدم. | أوقف العملية الأخرى أو شغّل باستخدام `--urls http://127.0.0.1:5185`. |
-| لا تتم فهرسة مجلد في المستندات أو سطح المكتب | حماية الخصوصية في macOS | اسمح بالوصول ضمن إعدادات النظام ← الخصوصية والأمان ← الملفات والمجلدات (أو الوصول الكامل إلى القرص)، أو انقل المصادر. |
+| لا يُفهرَس مجلد في المستندات أو سطح المكتب | حماية الخصوصية في macOS | اسمح بالوصول ضمن إعدادات النظام ← الخصوصية والأمان ← الملفات والمجلدات (أو الوصول الكامل إلى القرص)، أو انقل المصادر. |
 | محادثة الذكاء الاصطناعي المحلية أبطأ منها على جهاز PC مزوّد بوحدة GPU | لا يتوفر تسريع GPU على macOS | هذا متوقع؛ اختر نموذجًا أصغر. |
 
 للمزيد: [استكشاف الأخطاء وإصلاحها](../troubleshooting/).

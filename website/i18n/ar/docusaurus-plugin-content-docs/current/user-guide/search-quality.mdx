@@ -70,7 +70,7 @@ import Screenshot from '@site/src/components/Screenshot';
 
 ## الاستعلامات المرجعية {#reference-queries}
 
-<span class="ci-ui">استعلامات مع المستند الذي يجب العثور عليه؛ تُقيَّم مقابل الفهرس المباشر (الترتيب ضمن أفضل 10).</span>
+<span class="ci-ui">استعلامات مقرونة بالمستند الذي ينبغي أن تجده، وتُقيَّم على الفهرس المباشر (الترتيب ضمن أفضل 10).</span>
 
 <Screenshot
   name="search-quality/reference"
@@ -83,7 +83,7 @@ import Screenshot from '@site/src/components/Screenshot';
   ]}
 />
 
-1. يشغّل <span class="ci-ui">التقييم الآن</span> كل استعلام مرجعي مرة واحدة (أفضل 10 نتائج، وفق أذوناتك) ويحفظ ترتيبه وزمنه: <span class="ci-ui">تم تقييم الاستعلامات المرجعية.</span> يكون معطَّلًا عند عدم وجود استعلامات مرجعية.
+1. يشغّل <span class="ci-ui">التقييم الآن</span> كل استعلام مرجعي مرة واحدة (أفضل 10 نتائج، وفق أذوناتك) ويحفظ ترتيبه وزمنه: <span class="ci-ui">قُيّمت الاستعلامات المرجعية.</span> يكون معطَّلًا عند عدم وجود استعلامات مرجعية.
    لا يُشغَّل شيء تلقائيًا: أجرِ التقييم بعد تغيير المشاريع أو نموذج التضمين أو الإعدادات، ثم قارن.
 2. ملخص آخر تقييم:
 
@@ -91,7 +91,7 @@ import Screenshot from '@site/src/components/Screenshot';
    |---|---|
    | <span class="ci-ui">Hit@1</span>، <span class="ci-ui">Hit@3</span>، <span class="ci-ui">Hit@10</span> | نسبة الاستعلامات التي ظهر مستندها المتوقع في النتيجة الأولى، أو ضمن النتائج الثلاث الأولى، أو ضمن النتائج العشر الأولى. |
    | <span class="ci-ui">متوسط الترتيب العكسي</span> | متوسط 1 ÷ الترتيب (1 للترتيب 1، و0.5 للترتيب 2، و…، و0 إذا لم يكن ضمن أفضل 10): رقم واحد للمجموعة بأكملها، والقيمة 1.000 مثالية. |
-   | <span class="ci-ui">متوسط زمن الاستجابة</span> | متوسط زمن الاستعلام، مع <span class="ci-ui">تم تقييم … من … استعلامات</span>. |
+   | <span class="ci-ui">متوسط زمن الاستجابة</span> | متوسط زمن الاستعلام، مع <span class="ci-ui">قُيّم … من … استعلامات</span>. |
 
 3. نموذج إضافة استعلام:
 
@@ -102,11 +102,11 @@ import Screenshot from '@site/src/components/Screenshot';
    | <span class="ci-ui">المشروع</span> | <span class="ci-ui">جميع المشاريع</span> أو مشروع واحد | نطاق بحث الاستعلام. |
    | <span class="ci-ui">الوضع</span> | <span class="ci-ui">هجين</span> (الافتراضي)، <span class="ci-ui">كلمات مفتاحية</span>، <span class="ci-ui">دلالي</span> | وضع البحث للاستعلام. |
 
-   يضيفه <span class="ci-ui">إضافة استعلام مرجعي</span> (<span class="ci-ui">تمت إضافة الاستعلام المرجعي.</span>)؛ ويُقيَّم عند استخدام *التقييم الآن* في المرة التالية.
+   يضيفه <span class="ci-ui">إضافة استعلام مرجعي</span> (<span class="ci-ui">أُضيف الاستعلام المرجعي.</span>)؛ ويُقيَّم عند استخدام *التقييم الآن* في المرة التالية.
 4. الجدول: <span class="ci-ui">الاستعلام</span>، و<span class="ci-ui">مسار المستند المتوقع</span>، و<span class="ci-ui">المشروع</span>،
    و<span class="ci-ui">الوضع</span>، و<span class="ci-ui">آخر ترتيب</span> (`#1` بالأخضر، و`#2`–`#3` بالأزرق، والترتيبات التالية بالكهرماني،
    و<span class="ci-ui">ليس ضمن أفضل 10</span> بالأحمر، و`–` قبل التقييم الأول)، و<span class="ci-ui">آخر زمن استجابة</span>،
-   و<span class="ci-ui">آخر تقييم</span>، وزر الحذف. عند الحذف، يظهر السؤال <span class="ci-ui">هل تريد حذف الاستعلام المرجعي "…"؟</span>، ويؤكَّد الحذف برسالة <span class="ci-ui">تم حذف الاستعلام المرجعي.</span>
+   و<span class="ci-ui">آخر تقييم</span>، وزر الحذف. عند الحذف، يظهر السؤال <span class="ci-ui">هل تريد حذف الاستعلام المرجعي "…"؟</span>، ويؤكَّد الحذف برسالة <span class="ci-ui">حُذف الاستعلام المرجعي.</span>
 
 تُسجَّل إضافة الاستعلامات المرجعية وحذفها في [سجل التدقيق](../administration/security-and-audit)
 (`reference-query.created`، `reference-query.deleted`). يمكن الاحتفاظ بما يصل إلى 200 استعلام مرجعي.
@@ -114,7 +114,7 @@ import Screenshot from '@site/src/components/Screenshot';
 | الرسالة | السبب | الحل |
 |---|---|---|
 | <span class="ci-msg">أدخل الاستعلام.</span> | حقل *الاستعلام* فارغ. | أدخل الاستعلام. |
-| <span class="ci-msg">أدخل مسار المستند الذي يجب العثور عليه.</span> | حقل *مسار المستند المتوقع* فارغ. | أدخل المسار كما يظهر في نتائج البحث. |
+| <span class="ci-msg">أدخل مسار المستند الذي ينبغي أن يظهر في النتائج.</span> | حقل *مسار المستند المتوقع* فارغ. | أدخل المسار كما يظهر في نتائج البحث. |
 | <span class="ci-msg">The query must contain 1-500 characters.</span>، <span class="ci-msg">The expected path must contain 1-512 characters.</span> | إحدى القيم أطول من المسموح. | اختصرها. |
 | <span class="ci-msg">At most 200 reference queries are supported.</span> | بلغت المجموعة الحد الأقصى. | احذف الاستعلامات التي لم تعد بحاجة إليها. |
 | <span class="ci-msg">لم يُعثر على الاستعلام المرجعي.</span> | حذفه شخص آخر في هذه الأثناء. | لا يلزم اتخاذ أي إجراء. |

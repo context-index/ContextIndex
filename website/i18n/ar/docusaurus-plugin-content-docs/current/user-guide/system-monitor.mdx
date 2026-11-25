@@ -45,13 +45,13 @@ import Screenshot from '@site/src/components/Screenshot';
 
 | التحذير | متى يظهر |
 |---|---|
-| <span class="ci-ui">استخدام مرتفع لـ CPU</span> — <span class="ci-msg">معالج الحاسوب عند … (الحد …)؛ يستخدم ContextIndex منه ….</span> | عندما يبلغ استخدام CPU عتبة CPU أو يتجاوزها (الافتراضي 90 %). |
-| <span class="ci-ui">استخدام مرتفع للذاكرة</span> — <span class="ci-msg">ذاكرة المضيف عند … (العتبة …).</span> | عندما يبلغ استخدام الذاكرة عتبة الذاكرة أو يتجاوزها (الافتراضي 90 %). |
+| <span class="ci-ui">ارتفاع استخدام CPU</span> — <span class="ci-msg">بلغ استخدام معالج الحاسوب … (العتبة …)، ويستخدم ContextIndex منه ….</span> | عندما يبلغ استخدام CPU عتبة CPU أو يتجاوزها (الافتراضي 90 %). |
+| <span class="ci-ui">ارتفاع استخدام الذاكرة</span> — <span class="ci-msg">بلغ استخدام ذاكرة المضيف … (العتبة …).</span> | عندما يبلغ استخدام الذاكرة عتبة الذاكرة أو يتجاوزها (الافتراضي 90 %). |
 | <span class="ci-ui">مساحة القرص منخفضة</span> — <span class="ci-msg">المتاح من وحدة تخزين البيانات … فقط (العتبة …).</span> | عندما تبلغ المساحة الحرة في وحدة التخزين التي تضم دليل البيانات العتبة أو تقل عنها (الافتراضي 10 %). |
-| <span class="ci-ui">اقتربت الحاوية من بلوغ حد الذاكرة</span> — <span class="ci-msg">تستخدم الحاوية … من حدها البالغ ….</span> | داخل حاوية، عندما يبلغ استخدام ذاكرتها عتبة الذاكرة كنسبة من حدها أو يتجاوزها. |
-| <span class="ci-ui">درجة حرارة مرتفعة</span> — <span class="ci-msg">يُبلغ أكثر المستشعرات حرارة عن … (الحد …).</span> | عند تعيين عتبة لدرجة الحرارة (معطَّلة افتراضيًا) وبلوغها. |
+| <span class="ci-ui">اقتربت الحاوية من بلوغ حد الذاكرة</span> — <span class="ci-msg">تستخدم الحاوية … من حدها البالغ ….</span> | داخل حاوية، عندما يبلغ استخدام ذاكرتها عتبة الذاكرة بالنسبة إلى حدها أو يتجاوزها. |
+| <span class="ci-ui">درجة حرارة مرتفعة</span> — <span class="ci-msg">يُبلغ أكثر المستشعرات حرارة عن … (العتبة …).</span> | عند تعيين عتبة لدرجة الحرارة (معطَّلة افتراضيًا) وبلوغها. |
 
-تصف هذه التحذيرات العينة المعروضة. أما التنبيهات (الإشعارات الموجّهة إلى المسؤولين)، فيقيّمها الخادم بشكل منفصل: راجع [الإشعارات](../administration/notifications).
+تصف هذه التحذيرات العينة المعروضة. أما التنبيهات (الإشعارات الموجّهة إلى المسؤولين)، فيقيّمها الخادم على حدة: راجع [الإشعارات](../administration/notifications).
 
 ## CPU {#cpu}
 
@@ -68,10 +68,10 @@ import Screenshot from '@site/src/components/Screenshot';
 />
 
 1. <span class="ci-ui">الحاسوب بأكمله</span>، و<span class="ci-ui">ContextIndex</span>، و<span class="ci-ui">برامج أخرى</span>، و<span class="ci-ui">التردد</span> (التردد الحالي، مع <span class="ci-ui">الأساسي …</span> عندما يكون معروفًا). يعرض العنوان الفرعي للقسم طراز المعالج.
-2. <span class="ci-ui">استخدام المعالج</span>: شريط واحد مقسّم إلى ContextIndex والبرامج الأخرى و<span class="ci-ui">خامل</span>، مع الملاحظة <span class="ci-ui">البرامج الأخرى = الحاسوب بأكمله ناقص ContextIndex. كل القيم حصص من وقت المعالج كما تعرضها إدارة المهام (سرعة الساعة لا تُحتسب).</span>
+2. <span class="ci-ui">استخدام المعالج</span>: شريط واحد مقسّم إلى ContextIndex والبرامج الأخرى و<span class="ci-ui">خامل</span>، مع الملاحظة <span class="ci-ui">البرامج الأخرى = الحاسوب بأكمله ناقص ContextIndex. كل القيم حصص من وقت المعالج كما تعرضها إدارة المهام (دون احتساب سرعة الساعة).</span>
 3. <span class="ci-ui">استخدام المعالج: الحاسوب بأكمله وContextIndex</span> على امتداد النطاق الزمني، مع عرض عتبة تنبيه CPU على هيئة خط <span class="ci-ui">عتبة التحذير</span>.
 4. <span class="ci-ui">المعالجات المنطقية</span>: بطاقة لكل معالج منطقي، يُحدَّد مقدار امتلائها ولونها حسب حمله، مع رقمه وقيمته (وتردده في التلميح عندما يكون معروفًا).
-5. المعلومات: <span class="ci-ui">النموذج</span>، و<span class="ci-ui">الأنوية</span> (<span class="ci-ui">… أنوية فعلية · … أنوية منطقية</span>)، و<span class="ci-ui">أقصى تردد</span>، و<span class="ci-ui">وقت المعالج حسب الوضع</span> (<span class="ci-ui">المستخدم … · النواة … · المقاطعات …</span>، وعلى Linux أيضًا <span class="ci-ui">انتظار الإدخال/الإخراج … · المسروق …</span>)، و<span class="ci-ui">العمليات · مؤشرات الترابط · المقابض</span>، و<span class="ci-ui">متوسط الحمل (1 · 5 · 15 دقيقة)</span> (على Linux وmacOS)، و<span class="ci-ui">مدة تشغيل النظام</span>، و<span class="ci-ui">البنية</span>، و<span class="ci-ui">نظام التشغيل</span>، و<span class="ci-ui">بيئة التشغيل</span>.
+5. المعلومات: <span class="ci-ui">النموذج</span>، و<span class="ci-ui">الأنوية</span> (<span class="ci-ui">… نوى فعلية · … نوى منطقية</span>)، و<span class="ci-ui">أقصى تردد</span>، و<span class="ci-ui">وقت المعالج حسب الوضع</span> (<span class="ci-ui">المستخدم … · النواة … · المقاطعات …</span>، وعلى Linux أيضًا <span class="ci-ui">انتظار الإدخال/الإخراج … · المسروق …</span>)، و<span class="ci-ui">العمليات · مؤشرات الترابط · المقابض</span>، و<span class="ci-ui">متوسط الحمل (1 · 5 · 15 دقيقة)</span> (على Linux وmacOS)، و<span class="ci-ui">مدة تشغيل النظام</span>، و<span class="ci-ui">البنية</span>، و<span class="ci-ui">نظام التشغيل</span>، و<span class="ci-ui">بيئة التشغيل</span>.
 
 ### كيف تُقاس قيمة CPU {#how-the-cpu-value-is-measured}
 
@@ -103,7 +103,7 @@ Utility` الذي تُضبَط قيمته حسب التردد: فهو يحتسب
 
 1. شريط واحد للذاكرة بأكملها: <span class="ci-ui">ContextIndex</span>، و<span class="ci-ui">برامج أخرى</span>، و<span class="ci-ui">ذاكرة التخزين المؤقت (متاحة)</span> (ذاكرة يستخدمها النظام للتخزين المؤقت ويتيحها مجددًا فور الحاجة)، و<span class="ci-ui">حرة</span>.
 2. <span class="ci-ui">الذاكرة: قيد الاستخدام وذاكرة التخزين المؤقت المتاحة</span>، في رسم متراكم، بوحدة GB.
-3. المعلومات: <span class="ci-ui">إجمالي المضيف</span>، و<span class="ci-ui">قيد الاستخدام</span>، و<span class="ci-ui">المتاح على المضيف</span>، و<span class="ci-ui">مخزَّنة مؤقتًا (حسب نظام التشغيل)</span>، و<span class="ci-ui">حرة</span>، و<span class="ci-ui">ملتزَم بها</span> (مقدار الذاكرة المودَعة من حدها)، و<span class="ci-ui">التبديل / ملف الصفحات</span> (أو <span class="ci-ui">لم تُهيَّأ مساحة تبديل</span>)، و<span class="ci-ui">ContextIndex</span> (<span class="ci-ui">مجموعة العمل … · خاصة … · كومة GC …</span>).
+3. المعلومات: <span class="ci-ui">إجمالي المضيف</span>، و<span class="ci-ui">قيد الاستخدام</span>، و<span class="ci-ui">المتاح على المضيف</span>، و<span class="ci-ui">مخزَّنة مؤقتًا (حسب نظام التشغيل)</span>، و<span class="ci-ui">حرة</span>، و<span class="ci-ui">المحجوزة</span> (الذاكرة المحجوزة من حدّها الأقصى)، و<span class="ci-ui">التبديل / ملف الصفحات</span> (أو <span class="ci-ui">لم تُهيَّأ مساحة تبديل</span>)، و<span class="ci-ui">ContextIndex</span> (<span class="ci-ui">مجموعة العمل … · خاصة … · كومة GC …</span>).
 
 ## الأقراص {#disks}
 
@@ -163,7 +163,7 @@ Utility` الذي تُضبَط قيمته حسب التردد: فهو يحتسب
 1. <span class="ci-ui">استخدام GPU</span>: في العرض المباشر، خط لكل محوّل (حتى أربعة محوّلات)؛ وفي النطاق المخزَّن، وحدة GPU الأكثر انشغالًا.
 2. بطاقة لكل محوّل: اسمه، وشارة <span class="ci-ui">NPU</span> لوحدة المعالجة العصبية (مسرّع ذكاء اصطناعي دون مخرج عرض)، ومصدر القيم (مثل `nvml`، مكتبة برنامج تشغيل NVIDIA)، و<span class="ci-ui">الاستخدام</span>، وشريط لكل محرك (<span class="ci-ui">ثلاثي الأبعاد</span>، و<span class="ci-ui">الحوسبة</span>، و<span class="ci-ui">نسخ</span>، و<span class="ci-ui">فك ترميز الفيديو</span>، و<span class="ci-ui">ترميز الفيديو</span>، و<span class="ci-ui">أخرى</span>)، و<span class="ci-ui">الذاكرة المخصصة</span>، و<span class="ci-ui">الذاكرة المشتركة</span>، و<span class="ci-ui">درجة الحرارة</span>، و<span class="ci-ui">القدرة</span>.
 
-على Windows، عند غياب مكتبة برنامج تشغيل NVIDIA، تظهر الملاحظة <span class="ci-ui">تتطلب درجة الحرارة والقدرة مكتبة برنامج تشغيل الشركة المصنِّعة (NVIDIA: تُثبَّت مع برنامج التشغيل)؛ ولا توفرها عدادات GPU في Windows.</span> وعند غياب قيم GPU، يعرض القسم <span class="ci-ui">لا توجد مقاييس GPU</span> مع <span class="ci-ui">لم يُعثر على GPU.</span> أو <span class="ci-ui">غير متاح: …</span> والسبب (على سبيل المثال على macOS، أو عند ضبط `ContextIndex:Monitoring:SystemMonitor:CollectGpu=false`). هذه هي قيم نظام التشغيل؛ أما إمكانية استخدام [نماذج الذكاء الاصطناعي المحلية](./local-ai-models#the-gpu-vulkan-panel) لوحدة GPU فتظهر في صفحتها الخاصة.
+على Windows، عند غياب مكتبة برنامج تشغيل NVIDIA، تظهر الملاحظة <span class="ci-ui">تتطلب درجة الحرارة والقدرة مكتبة برنامج تشغيل الشركة المصنِّعة (NVIDIA: تُثبَّت مع برنامج التشغيل)؛ ولا توفرها عدادات GPU في Windows.</span> وعند غياب قيم GPU، يعرض القسم <span class="ci-ui">لا توجد مقاييس GPU</span> مع <span class="ci-ui">لم يُعثر على GPU.</span> أو <span class="ci-ui">غير متاح: …</span> والسبب (على سبيل المثال على macOS، أو عند ضبط `ContextIndex:Monitoring:SystemMonitor:CollectGpu=false`). هذه هي قيم نظام التشغيل؛ أما إمكانية استخدام [نماذج الذكاء الاصطناعي المحلية](./local-ai-models#the-gpu-vulkan-panel) لوحدة GPU فتظهر في صفحتها.
 
 على الحواسيب المحمولة ذات الرسومات الهجينة، قد يؤدي الاستعلام من برنامج تشغيل NVIDIA إلى إبقاء وحدة GPU المنفصلة نشطة: بينما تُبلغ عدادات Windows بالفعل عن المحوّل، لا يُستعلَم من برنامج التشغيل أكثر من مرة كل `ContextIndex:Monitoring:SystemMonitor:NvidiaQueryIntervalSeconds` ثانية (الافتراضي 10، و0 = أبدًا).
 
@@ -204,7 +204,7 @@ Utility` الذي تُضبَط قيمته حسب التردد: فهو يحتسب
    والكومة المُدارة) خلال النطاق الزمني.
 2. البيانات المعروضة: <span class="ci-ui">CPU لـ ContextIndex</span>، و<span class="ci-ui">مجموعة العمل للعملية</span>،
    و<span class="ci-ui">البايتات الخاصة بالعملية</span>، و<span class="ci-ui">الكومة المُدارة</span> (<span class="ci-ui">المحجوز …</span>)، و<span class="ci-ui">مؤشرات الترابط</span>، و<span class="ci-ui">المقابض</span>، و<span class="ci-ui">تجمّع مؤشرات الترابط</span>
-   (<span class="ci-ui">… من مؤشرات الترابط · … من عناصر العمل في قائمة الانتظار</span>)، و<span class="ci-ui">عمليات جمع البيانات المهملة</span>،
+   (<span class="ci-ui">… مؤشر ترابط · … عنصر عمل في قائمة الانتظار</span>)، و<span class="ci-ui">عمليات جمع البيانات المهملة</span>،
    و<span class="ci-ui">زمن توقف GC</span> (مع معدل تخصيص الذاكرة)، و<span class="ci-ui">إدخال/إخراج العملية</span>،
    و<span class="ci-ui">مدة التشغيل</span>، و<span class="ci-ui">معرّف العملية</span>، و<span class="ci-ui">الإصدار</span>،
    و<span class="ci-ui">تشغيلات الفهرسة النشطة</span> (يظهر مع كل تشغيل مشروعه وتقدّمه، مع رابط إلى التشغيل).

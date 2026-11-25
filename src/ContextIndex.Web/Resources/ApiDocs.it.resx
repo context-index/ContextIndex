@@ -52,7 +52,7 @@
   <data name="A_typed_settings_field_863bf770" xml:space="preserve"><value>Un campo di impostazione tipizzato che una strategia aggiunge alle impostazioni di runtime del modello; l'host lo visualizza e lo convalida.</value></data>
   <data name="Accept_SQLite_after_a_2554f12c" xml:space="preserve"><value>Accettare SQLite dopo una risposta 409 storage-unavailable per PostgreSQL (registrato nell'audit).</value></data>
   <data name="Accept_the_model_s_05accf6f" xml:space="preserve"><value>Accettare i termini di licenza del modello (obbligatorio per i modelli con termini di licenza; registrato nell'audit).</value></data>
-  <data name="Accept_the_note_an_5dc4a58d" xml:space="preserve"><value>Accettare la nota che una risposta propone per la memoria (dopo una domanda come 'ricorda che ...'): viene aggiunta e la memoria viene attivata.</value></data>
+  <data name="Accept_the_note_an_5dc4a58d" xml:space="preserve"><value>Accettare la nota che una risposta propone per la memoria (dopo una domanda come «ricorda che ...»): viene aggiunta e la memoria viene attivata.</value></data>
   <data name="Accepted_a00fb0c5" xml:space="preserve"><value>Accettato</value></data>
   <data name="Access_token_for_gated_4e724fd1" xml:space="preserve"><value>Token di accesso per i repository Hugging Face ad accesso limitato</value></data>
   <data name="Accessible_projects_with_statistics_c09ed7d6" xml:space="preserve"><value>Progetti accessibili con statistiche.</value></data>
@@ -63,7 +63,7 @@
   <data name="Administration_4b42c669" xml:space="preserve"><value>Amministrazione</value></data>
   <data name="Administrators_list_the_keys_dc2b8cda" xml:space="preserve"><value>Amministratori: elencare le chiavi di tutti gli utenti anziché solo le proprie.</value></data>
   <data name="All_diagnostics_cb9bb979" xml:space="preserve"><value>Tutta la diagnostica.</value></data>
-  <data name="Allow_allow_true_projectIds_7762a61f" xml:space="preserve"><value>Consentire (allow=true; projectIds: alcuni dei progetti elencati, null o vuoto = tutti i progetti leggibili; once=true: solo per questa risposta, senza memorizzarlo) o rifiutare una richiesta di accesso aperta ('consent-required'). Il consenso ricontrolla i permessi e passa la conversazione a 'I miei progetti' con quell'ambito (consentire una volta lascia invariato l'ambito della conversazione); quindi porre di nuovo la domanda con consentMessageId su POST .../messages.</value></data>
+  <data name="Allow_allow_true_projectIds_7762a61f" xml:space="preserve"><value>Consentire (allow=true; projectIds: alcuni dei progetti elencati, null o vuoto = tutti i progetti leggibili; once=true: solo per questa risposta, senza memorizzarlo) o rifiutare una richiesta di accesso aperta ('consent-required'). Il consenso ricontrolla i permessi e passa la conversazione a «I miei progetti» con quell'ambito (consentire una volta lascia invariato l'ambito della conversazione); quindi porre di nuovo la domanda con consentMessageId su POST .../messages.</value></data>
   <data name="Allow_non_loopback_endpoints_ebe3450e" xml:space="preserve"><value>Consentire endpoint non loopback. Disattivato per impostazione predefinita, affinché il testo sorgente non lasci mai la macchina involontariamente.</value></data>
   <data name="Allow_or_refuse_the_d4bbafd4" xml:space="preserve"><value>Consentire o rifiutare l'installazione di pacchetti non firmati e di pacchetti di editori non attendibili.</value></data>
   <data name="Allow_once_this_answer_883e0b5e" xml:space="preserve"><value>Consentire una volta (solo questa risposta)</value></data>
@@ -981,4 +981,9 @@ server e ricevono una risposta generica **500**.</value></data>
   <data name="0_1_b5e7ec28" xml:space="preserve"><value>{0}, {1}</value></data>
   <data name="0_1_d798c981" xml:space="preserve"><value>{0}; {1}</value></data>
   <data name="0_1_fb62fe2a" xml:space="preserve"><value>{0}: {1}</value></data>
+  <data name="Set_the_idle_time_862f64db" xml:space="preserve"><value>Imposta il tempo di inattività dei modelli di embedding locali: minuti di inutilizzo dopo i quali un modello caricato viene scaricato (0: mai), oppure null per il valore predefinito configurato (registrato nell'audit).</value></data>
+  <data name="At_most_10080_minutes_b0296d01" xml:space="preserve"><value>Al massimo 10080 minuti (una settimana). null usa ContextIndex:Embeddings:IdleUnloadMinutes (predefinito 15). Si applica entro un minuto, senza riavvio; un modello su cui è in corso una chiamata non viene mai scaricato e il successivo utilizzo lo ricarica.</value></data>
+  <data name="Unload_after_30_minutes_b82e9fcc" xml:space="preserve"><value>Scarica dopo 30 minuti di inutilizzo</value></data>
+  <data name="Never_unload_automatically_41b436ad" xml:space="preserve"><value>Non scaricare mai automaticamente</value></data>
+  <data name="Use_the_configured_default_89e6b07d" xml:space="preserve"><value>Usa il valore predefinito configurato</value></data>
 </root>

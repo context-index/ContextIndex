@@ -497,7 +497,7 @@ Gli argomenti non validi e le informazioni mancanti vengono restituiti come **ri
 
 | Messaggio | Causa |
 |---|---|
-| <span class="ci-msg">Nessuna entità indicizzata corrisponde a '…'.</span> | Nessuna entità con questa chiave o questo nome (nei progetti leggibili, dopo l'applicazione dei filtri). |
+| <span class="ci-msg">Nessuna entità indicizzata corrisponde a «…».</span> | Nessuna entità con questa chiave o questo nome (nei progetti leggibili, dopo l'applicazione dei filtri). |
 | <span class="ci-msg">'…' matches N entities. Use one of the keys. Candidates: …</span> | Nome ambiguo; vedi [Chiavi delle entità](#entity-keys). |
 | <span class="ci-msg">An entity key or name of 1-512 characters is required.</span> | `entity` vuoto o troppo lungo. |
 | <span class="ci-msg">Project '…' was not found or you do not have access to it.</span> | Progetto sconosciuto, disabilitato o non leggibile. |

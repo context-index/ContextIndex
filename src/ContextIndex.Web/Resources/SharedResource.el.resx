@@ -918,7 +918,7 @@
   <data name="PluginsDirectory" xml:space="preserve"><value>Πρόσθετα</value></data>
   <data name="PluginsSubtitle" xml:space="preserve"><value>Εξωτερικοί αναλυτές, σύνδεσμοι και πάροχοι ενσωματώσεων. Φορτώνονται μόνο ελεγμένα συγκροτήματα με εγκεκριμένο hash SHA-256.</value></data>
   <data name="PostgresConnectionHint" xml:space="preserve"><value>π.χ. Host=db;Database=contextindex;Username=contextindex;Password=…  (απαιτεί την επέκταση pgvector)</value></data>
-  <data name="PostgresNotAvailable" xml:space="preserve"><value>Η PostgreSQL δεν περιλαμβάνεται σε αυτήν την εγκατάσταση. Αναπτύξτε το συγκρότημα του παρόχου PostgreSQL μαζί με τον host για να την ενεργοποιήσετε.</value></data>
+  <data name="PostgresNotAvailable" xml:space="preserve"><value>Το PostgreSQL δεν περιλαμβάνεται σε αυτήν την εγκατάσταση. Αναπτύξτε το συγκρότημα του παρόχου PostgreSQL μαζί με το σύστημα υποδοχής για να το ενεργοποιήσετε.</value></data>
   <data name="Prefix" xml:space="preserve"><value>Πρόθεμα</value></data>
   <data name="PreviousPage" xml:space="preserve"><value>Προηγούμενη σελίδα</value></data>
   <data name="Principal" xml:space="preserve"><value>Υποκείμενο</value></data>
@@ -1462,7 +1462,7 @@
   <data name="NotifyDiskLow" xml:space="preserve"><value>Χαμηλός ελεύθερος χώρος στον δίσκο</value></data>
   <data name="NotifyApiErrorSpike" xml:space="preserve"><value>Αιφνίδια αύξηση σφαλμάτων HTTP API</value></data>
   <data name="NotifyMcpAuthFailures" xml:space="preserve"><value>Απορριφθέντα αιτήματα MCP</value></data>
-  <data name="SystemMonitorSubtitle" xml:space="preserve"><value>Πόροι του κεντρικού υπολογιστή και της διεργασίας αυτού του διακομιστή, σε πραγματικό χρόνο και ως ιστορικό.</value></data>
+  <data name="SystemMonitorSubtitle" xml:space="preserve"><value>Πόροι του συστήματος υποδοχής και της διεργασίας αυτού του διακομιστή, σε πραγματικό χρόνο και ως ιστορικό.</value></data>
   <data name="SystemMonitorLoadFailed" xml:space="preserve"><value>Δεν ήταν δυνατή η φόρτωση των δεδομένων πόρων.</value></data>
   <data name="MonitorRefreshFailed" xml:space="preserve"><value>Η τελευταία αυτόματη ανανέωση απέτυχε· οι τιμές που εμφανίζονται ενδέχεται να είναι ξεπερασμένες.</value></data>
   <data name="RefreshInterval" xml:space="preserve"><value>Διάστημα ανανέωσης</value></data>
@@ -1471,12 +1471,12 @@
   <data name="SampledAt" xml:space="preserve"><value>Δείγμα {0}</value></data>
   <data name="AutoRefreshOn" xml:space="preserve"><value>αυτόματη ανανέωση κάθε {0} s (σε παύση όσο η καρτέλα είναι κρυφή)</value></data>
   <data name="AutoRefreshOff" xml:space="preserve"><value>η αυτόματη ανανέωση είναι σε παύση</value></data>
-  <data name="HostCpu" xml:space="preserve"><value>CPU συστήματος</value></data>
+  <data name="HostCpu" xml:space="preserve"><value>CPU συστήματος υποδοχής</value></data>
   <data name="ProcessCpu" xml:space="preserve"><value>CPU του ContextIndex</value></data>
   <data name="ProcessCpuHint" xml:space="preserve"><value>Ποσοστό όλων των λογικών επεξεργαστών</value></data>
   <data name="CoresSummary" xml:space="preserve"><value>{0, plural, one {# φυσικός} other {# φυσικοί}} · {1, plural, one {# λογικός πυρήνας} other {# λογικοί πυρήνες}}</value></data>
-  <data name="HostMemory" xml:space="preserve"><value>Μνήμη συστήματος</value></data>
-  <data name="HostMemoryUsed" xml:space="preserve"><value>Χρησιμοποιούμενη μνήμη συστήματος</value></data>
+  <data name="HostMemory" xml:space="preserve"><value>Μνήμη συστήματος υποδοχής</value></data>
+  <data name="HostMemoryUsed" xml:space="preserve"><value>Χρησιμοποιούμενη μνήμη συστήματος υποδοχής</value></data>
   <data name="ProcessMemory" xml:space="preserve"><value>Μνήμη του ContextIndex</value></data>
   <data name="GcHeapHint" xml:space="preserve"><value>Διαχειριζόμενος σωρός {0}</value></data>
   <data name="DiskFree" xml:space="preserve"><value>Ελεύθερος χώρος δίσκου</value></data>
@@ -1498,7 +1498,7 @@
   <data name="ResourceHistoryResolution" xml:space="preserve"><value>Ένα σημείο ανά {0} · εγκατάσταση {1}.</value></data>
   <data name="ResourceHistoryLoadFailed" xml:space="preserve"><value>Δεν ήταν δυνατή η φόρτωση του ιστορικού πόρων.</value></data>
   <data name="ContainerMemory" xml:space="preserve"><value>Μνήμη κοντέινερ</value></data>
-  <data name="DiskThroughput" xml:space="preserve"><value>Ρυθμαπόδοση δίσκου (σύστημα)</value></data>
+  <data name="DiskThroughput" xml:space="preserve"><value>Ρυθμαπόδοση δίσκου (σύστημα υποδοχής)</value></data>
   <data name="DiskThroughputUnavailable" xml:space="preserve"><value>Δεν υπάρχουν δείγματα ρυθμαπόδοσης δίσκου (δεν είναι διαθέσιμα σε όλες τις πλατφόρμες).</value></data>
   <data name="DiskRead" xml:space="preserve"><value>Ανάγνωση</value></data>
   <data name="DiskWrite" xml:space="preserve"><value>Εγγραφή</value></data>
@@ -1509,8 +1509,8 @@
   <data name="PhysicalCores" xml:space="preserve"><value>Φυσικοί πυρήνες</value></data>
   <data name="LogicalCores" xml:space="preserve"><value>Λογικοί πυρήνες</value></data>
   <data name="Architecture" xml:space="preserve"><value>Αρχιτεκτονική</value></data>
-  <data name="HostTotal" xml:space="preserve"><value>Σύνολο συστήματος</value></data>
-  <data name="HostAvailable" xml:space="preserve"><value>Διαθέσιμη στο σύστημα</value></data>
+  <data name="HostTotal" xml:space="preserve"><value>Σύνολο συστήματος υποδοχής</value></data>
+  <data name="HostAvailable" xml:space="preserve"><value>Διαθέσιμη στο σύστημα υποδοχής</value></data>
   <data name="ProcessWorkingSet" xml:space="preserve"><value>Σύνολο εργασίας διεργασίας</value></data>
   <data name="ProcessPrivateBytes" xml:space="preserve"><value>Ιδιωτικά bytes διεργασίας</value></data>
   <data name="GcHeap" xml:space="preserve"><value>Διαχειριζόμενος σωρός</value></data>
@@ -1518,7 +1518,7 @@
   <data name="DiskAndStorage" xml:space="preserve"><value>Δίσκος και αποθηκευτικός χώρος</value></data>
   <data name="DataVolume" xml:space="preserve"><value>Τόμος καταλόγου δεδομένων</value></data>
   <data name="Capacity" xml:space="preserve"><value>Χωρητικότητα</value></data>
-  <data name="HostDiskIo" xml:space="preserve"><value>I/O δίσκου συστήματος</value></data>
+  <data name="HostDiskIo" xml:space="preserve"><value>I/O δίσκου συστήματος υποδοχής</value></data>
   <data name="ProcessDiskIo" xml:space="preserve"><value>I/O διεργασίας</value></data>
   <data name="DatabaseIndexSize" xml:space="preserve"><value>Μέγεθος βάσης δεδομένων και ευρετηρίου</value></data>
   <data name="ContainerLimits" xml:space="preserve"><value>Όρια κοντέινερ</value></data>
@@ -1535,9 +1535,9 @@
   <data name="GarbageCollections" xml:space="preserve"><value>Συλλογές απορριμμάτων</value></data>
   <data name="GcCollections" xml:space="preserve"><value>γενιά 0: {0} · γενιά 2: {1}</value></data>
   <data name="HighCpuTitle" xml:space="preserve"><value>Υψηλή χρήση CPU</value></data>
-  <data name="HighCpuText" xml:space="preserve"><value>Η CPU του κεντρικού υπολογιστή βρίσκεται στο {0} (όριο {1}).</value></data>
+  <data name="HighCpuText" xml:space="preserve"><value>Η CPU του συστήματος υποδοχής βρίσκεται στο {0} (όριο {1}).</value></data>
   <data name="HighMemoryTitle" xml:space="preserve"><value>Υψηλή χρήση μνήμης</value></data>
-  <data name="HighMemoryText" xml:space="preserve"><value>Η μνήμη του κεντρικού υπολογιστή βρίσκεται στο {0} (όριο {1}).</value></data>
+  <data name="HighMemoryText" xml:space="preserve"><value>Η μνήμη του συστήματος υποδοχής βρίσκεται στο {0} (όριο {1}).</value></data>
   <data name="LowDiskTitle" xml:space="preserve"><value>Χαμηλός ελεύθερος χώρος στον δίσκο</value></data>
   <data name="LowDiskText" xml:space="preserve"><value>Μόνο {0} του τόμου δεδομένων είναι ελεύθερο (όριο {1}).</value></data>
   <data name="ContainerMemoryTitle" xml:space="preserve"><value>Το όριο μνήμης του κοντέινερ σχεδόν έχει συμπληρωθεί</value></data>
@@ -1864,8 +1864,8 @@
   <data name="AlertThresholds" xml:space="preserve"><value>Όρια ειδοποιήσεων</value></data>
   <data name="AlertThresholdsHint" xml:space="preserve"><value>Αξιολογούνται κάθε λεπτό· οι ειδοποιήσεις επιλύονται αυτόματα όταν η συνθήκη πάψει να ισχύει.</value></data>
   <data name="AlertsEnabled" xml:space="preserve"><value>Έκδοση ειδοποιήσεων</value></data>
-  <data name="CpuWarning" xml:space="preserve"><value>CPU συστήματος (μέσος όρος 5 λεπτών)</value></data>
-  <data name="MemoryWarning" xml:space="preserve"><value>Μνήμη συστήματος</value></data>
+  <data name="CpuWarning" xml:space="preserve"><value>CPU συστήματος υποδοχής (μέσος όρος 5 λεπτών)</value></data>
+  <data name="MemoryWarning" xml:space="preserve"><value>Μνήμη συστήματος υποδοχής</value></data>
   <data name="DiskFreeWarning" xml:space="preserve"><value>Ελεύθερος χώρος δίσκου κάτω από</value></data>
   <data name="ApiErrorRateWarning" xml:space="preserve"><value>Ποσοστό σφαλμάτων HTTP API (15 λεπ.)</value></data>
   <data name="ApiErrorMinimumRequests" xml:space="preserve"><value>Ελάχιστα αιτήματα για το ποσοστό σφαλμάτων</value></data>
@@ -2052,7 +2052,7 @@
   <data name="MigrationSecondConfirmationTitle" xml:space="preserve"><value>Δεύτερη επιβεβαίωση</value></data>
   <data name="MigrationStatus" xml:space="preserve"><value>Κατάσταση μετάβασης</value></data>
   <data name="MigrationWarningTitle" xml:space="preserve"><value>Πριν αλλάξετε τη βάση δεδομένων</value></data>
-  <data name="NewProjectDatabaseHint" xml:space="preserve"><value>Κάθε έργο αποκτά τη δική του βάση δεδομένων. Η PostgreSQL χρησιμοποιεί τη διαμορφωμένη σύνδεση· τίποτα δεν μεταβαίνει σε άλλη βάση δεδομένων χωρίς την επιβεβαίωσή σας.</value></data>
+  <data name="NewProjectDatabaseHint" xml:space="preserve"><value>Κάθε έργο αποκτά τη δική του βάση δεδομένων. Το PostgreSQL χρησιμοποιεί τη διαμορφωμένη σύνδεση· τίποτα δεν μεταβαίνει σε άλλη βάση δεδομένων χωρίς την επιβεβαίωσή σας.</value></data>
   <data name="NewProjectDefaults" xml:space="preserve"><value>Νέα έργα</value></data>
   <data name="NewProjectDefaultsHint" xml:space="preserve"><value>Η βάση δεδομένων που χρησιμοποιούν ο οδηγός έργων και το API όταν δεν επιλέγεται πάροχος.</value></data>
   <data name="NewProjectPostgresHint" xml:space="preserve"><value>Χωριστή βάση δεδομένων στον διακομιστή PostgreSQL (pgvector, ταυτόχρονη ευρετηρίαση).</value></data>
@@ -2070,11 +2070,11 @@
   <data name="PasswordStoredPlaceholder" xml:space="preserve"><value>•••••• (αποθηκευμένος)</value></data>
   <data name="Port" xml:space="preserve"><value>Θύρα</value></data>
   <data name="PostgresConnection" xml:space="preserve"><value>Σύνδεση PostgreSQL</value></data>
-  <data name="PostgresConnectorMissing" xml:space="preserve"><value>Η PostgreSQL χρειάζεται σύνδεση: ένας διαχειριστής τη ρυθμίζει στις Συνδέσεις βάσεων δεδομένων.</value></data>
+  <data name="PostgresConnectorMissing" xml:space="preserve"><value>Το PostgreSQL χρειάζεται σύνδεση: ένας διαχειριστής τη ρυθμίζει στις Συνδέσεις βάσεων δεδομένων.</value></data>
   <data name="PostgresConnectorNotVerified" xml:space="preserve"><value>Η σύνδεση PostgreSQL δεν έχει περάσει ακόμη δοκιμή· η δημιουργία του έργου την ελέγχει ξανά.</value></data>
   <data name="PostgresConnectorHint" xml:space="preserve"><value>Διακομιστής, διαπιστευτήρια και ρυθμίσεις TLS που χρησιμοποιούνται για τη δημιουργία και την πρόσβαση σε βάσεις δεδομένων έργων.</value></data>
-  <data name="PostgresUnavailableText" xml:space="preserve"><value>Η PostgreSQL δεν μπόρεσε να παράσχει τη βάση δεδομένων του έργου, οπότε το έργο δεν δημιουργήθηκε:</value></data>
-  <data name="PostgresUnavailableTitle" xml:space="preserve"><value>Η PostgreSQL δεν είναι διαθέσιμη για αυτό το έργο</value></data>
+  <data name="PostgresUnavailableText" xml:space="preserve"><value>Το PostgreSQL δεν μπόρεσε να παράσχει τη βάση δεδομένων του έργου, οπότε το έργο δεν δημιουργήθηκε:</value></data>
+  <data name="PostgresUnavailableTitle" xml:space="preserve"><value>Το PostgreSQL δεν είναι διαθέσιμο για αυτό το έργο</value></data>
   <data name="ProjectDatabases" xml:space="preserve"><value>Βάσεις δεδομένων έργων</value></data>
   <data name="ProjectDatabasesHint" xml:space="preserve"><value>Ενεργές βάσεις δεδομένων και βάσεις δεδομένων που διατηρήθηκαν μετά από αλλαγή ή διαγραφή έργου.</value></data>
   <data name="ProvisioningProbeConfirm" xml:space="preserve"><value>Η δοκιμή δημιουργεί προσωρινή βάση δεδομένων στον διακομιστή και την αφαιρεί ξανά. Συνέχεια;</value></data>
@@ -2106,14 +2106,14 @@
   <data name="SharedDatabaseSizeNote" xml:space="preserve"><value>ολόκληρη η κοινόχρηστη βάση δεδομένων</value></data>
   <data name="SharedStorageDisabledHint" xml:space="preserve"><value>Η κοινόχρηστη βάση δεδομένων είναι διαθέσιμη για νέα έργα μόνο σε λειτουργία συμβατότητας (ContextIndex:Storage:AllowSharedStorage).</value></data>
   <data name="SharedStorageHint" xml:space="preserve"><value>Αυτό το έργο χρησιμοποιεί ακόμη την κοινόχρηστη βάση δεδομένων της εγκατάστασης. Μεταφέρετέ το στη δική του βάση δεδομένων με την «Αλλαγή βάσης δεδομένων».</value></data>
-  <data name="SqliteFallbackRecorded" xml:space="preserve"><value>Επιλέχθηκε SQLite επειδή η PostgreSQL δεν ήταν διαθέσιμη</value></data>
+  <data name="SqliteFallbackRecorded" xml:space="preserve"><value>Επιλέχθηκε το SQLite επειδή το PostgreSQL δεν ήταν διαθέσιμο</value></data>
   <data name="StartDatabaseChange" xml:space="preserve"><value>Έναρξη αλλαγής βάσης δεδομένων</value></data>
   <data name="StorageBadgePrefix" xml:space="preserve"><value>Βάση δεδομένων:</value></data>
   <data name="StorageBadgeTitle" xml:space="preserve"><value>Βάση δεδομένων: {0}</value></data>
   <data name="StoragePostgreSql" xml:space="preserve"><value>PostgreSQL</value></data>
   <data name="StorageShared" xml:space="preserve"><value>Κοινόχρηστη βάση δεδομένων</value></data>
-  <data name="StorageSharedPostgreSql" xml:space="preserve"><value>Κοινόχρηστη PostgreSQL</value></data>
-  <data name="StorageSharedSqlite" xml:space="preserve"><value>Κοινόχρηστη SQLite</value></data>
+  <data name="StorageSharedPostgreSql" xml:space="preserve"><value>Κοινόχρηστο PostgreSQL</value></data>
+  <data name="StorageSharedSqlite" xml:space="preserve"><value>Κοινόχρηστο SQLite</value></data>
   <data name="StorageSqlite" xml:space="preserve"><value>SQLite</value></data>
   <data name="SystemTrustStore" xml:space="preserve"><value>Αποθήκη πιστοποιητικών του λειτουργικού συστήματος</value></data>
   <data name="TargetDatabase" xml:space="preserve"><value>Νέα βάση δεδομένων</value></data>
@@ -2125,8 +2125,8 @@
   <data name="TlsPrefer" xml:space="preserve"><value>Προτίμηση (TLS όταν προσφέρεται)</value></data>
   <data name="TlsRequire" xml:space="preserve"><value>Απαίτηση</value></data>
   <data name="TypeProjectName" xml:space="preserve"><value>Όνομα έργου</value></data>
-  <data name="UseSqliteInstead" xml:space="preserve"><value>Χρήση SQLite αντ' αυτής</value></data>
-  <data name="UseSqliteInsteadConfirm" xml:space="preserve"><value>Να δημιουργηθεί το έργο με δική του βάση δεδομένων SQLite αντ' αυτής; Αιτία: {0} Η επιλογή καταγράφεται στο αρχείο ελέγχου· μπορείτε να μεταφέρετε το έργο στην PostgreSQL αργότερα.</value></data>
+  <data name="UseSqliteInstead" xml:space="preserve"><value>Χρήση SQLite αντ' αυτού</value></data>
+  <data name="UseSqliteInsteadConfirm" xml:space="preserve"><value>Να δημιουργηθεί το έργο με δική του βάση δεδομένων SQLite αντί για PostgreSQL; Αιτία: {0} Η επιλογή καταγράφεται στο αρχείο ελέγχου· μπορείτε να μεταφέρετε το έργο στο PostgreSQL αργότερα.</value></data>
   <data name="ValidateCa" xml:space="preserve"><value>Αρχή έκδοσης πιστοποιητικών</value></data>
   <data name="ValidateFull" xml:space="preserve"><value>Αρχή έκδοσης πιστοποιητικών και όνομα host</value></data>
   <data name="ValidateNone" xml:space="preserve"><value>Καμία (μόνο κρυπτογράφηση)</value></data>
@@ -2154,12 +2154,12 @@
   <data name="Svc_StorageFallbackSqliteOnly" xml:space="preserve"><value>Μια επιβεβαιωμένη εναλλακτική λύση χρησιμοποιεί πάντα SQLite.</value></data>
   <data name="Svc_StorageSharedNotAllowed" xml:space="preserve"><value>Τα νέα έργα δεν μπορούν να χρησιμοποιήσουν την κοινόχρηστη βάση δεδομένων: η λειτουργία συμβατότητας δεν είναι ενεργοποιημένη (ContextIndex:Storage:AllowSharedStorage).</value></data>
   <data name="Svc_StorageSqliteCreateFailed" xml:space="preserve"><value>Δεν ήταν δυνατή η δημιουργία της βάσης δεδομένων SQLite του έργου. Ελέγξτε τον ελεύθερο χώρο στον δίσκο και τα δικαιώματα του καταλόγου δεδομένων.</value></data>
-  <data name="Svc_StoragePostgresNotInBuild" xml:space="preserve"><value>Η PostgreSQL δεν είναι διαθέσιμη σε αυτήν την έκδοση.</value></data>
+  <data name="Svc_StoragePostgresNotInBuild" xml:space="preserve"><value>Το PostgreSQL δεν είναι διαθέσιμο σε αυτήν την έκδοση.</value></data>
   <data name="Svc_StoragePostgresNotConfigured" xml:space="preserve"><value>Δεν έχει διαμορφωθεί σύνδεση PostgreSQL (Διαχείριση → Συνδέσεις βάσεων δεδομένων).</value></data>
   <data name="Svc_StoragePostgresNotVerified" xml:space="preserve"><value>Δεν ήταν δυνατή η επαλήθευση της σύνδεσης PostgreSQL.</value></data>
   <data name="Svc_StorageNoFreeName" xml:space="preserve"><value>Δεν βρέθηκε ελεύθερο όνομα βάσης δεδομένων στον διακομιστή.</value></data>
   <data name="Svc_StorageProvisioningFailed" xml:space="preserve"><value>Η παροχή της βάσης δεδομένων PostgreSQL απέτυχε: {0}</value></data>
-  <data name="Svc_StorageProvisioningUnavailable" xml:space="preserve"><value>Η PostgreSQL δεν μπορεί να παράσχει βάση δεδομένων για αυτό το έργο. Το έργο δεν δημιουργήθηκε. Μπορείτε να χρησιμοποιήσετε SQLite αντ' αυτής (απαιτείται ρητή επιβεβαίωση) και να μεταφέρετε το έργο στην PostgreSQL αργότερα.</value></data>
+  <data name="Svc_StorageProvisioningUnavailable" xml:space="preserve"><value>Το PostgreSQL δεν μπορεί να παράσχει βάση δεδομένων για αυτό το έργο. Το έργο δεν δημιουργήθηκε. Μπορείτε να χρησιμοποιήσετε SQLite αντ' αυτού (απαιτείται ρητή επιβεβαίωση) και να μεταφέρετε το έργο στο PostgreSQL αργότερα.</value></data>
   <data name="Svc_StorageMaxDatabases" xml:space="preserve"><value>Συμπληρώθηκε ο μέγιστος αριθμός βάσεων δεδομένων έργων.</value></data>
   <data name="Svc_StorageTargetRequired" xml:space="preserve"><value>Επιλέξτε τον πάροχο της βάσης δεδομένων-στόχου.</value></data>
   <data name="Svc_StorageTargetInvalid" xml:space="preserve"><value>Ο στόχος πρέπει να είναι αποκλειστική βάση δεδομένων SQLite ή PostgreSQL.</value></data>
@@ -2227,11 +2227,11 @@
   <data name="Svc_PgSignedIn" xml:space="preserve"><value>Συνδέθηκε ως '{0}'.</value></data>
   <data name="Svc_PgReachable" xml:space="preserve"><value>Ο διακομιστής {0} είναι προσβάσιμος.</value></data>
   <data name="Svc_PgNotTestedUnreachable" xml:space="preserve"><value>Δεν δοκιμάστηκε (δεν ήταν δυνατή η πρόσβαση στον διακομιστή).</value></data>
-  <data name="Svc_PgVersionUnsupported" xml:space="preserve"><value>Η PostgreSQL {0} δεν υποστηρίζεται· απαιτείται η έκδοση {1} ή νεότερη.</value></data>
+  <data name="Svc_PgVersionUnsupported" xml:space="preserve"><value>Το PostgreSQL {0} δεν υποστηρίζεται· απαιτείται η έκδοση {1} ή νεότερη.</value></data>
   <data name="Svc_PgSuperuser" xml:space="preserve"><value>Ο '{0}' είναι υπερχρήστης (ένας ρόλος μόνο με CREATEDB είναι επαρκής και ασφαλέστερος).</value></data>
   <data name="Svc_PgCreateDb" xml:space="preserve"><value>Ο '{0}' έχει το δικαίωμα CREATEDB.</value></data>
   <data name="Svc_PgNoCreateDb" xml:space="preserve"><value>Ο '{0}' δεν μπορεί να δημιουργήσει βάσεις δεδομένων. Παραχωρήστε το δικαίωμα με: ALTER ROLE {1} CREATEDB;</value></data>
-  <data name="Svc_PgVectorMissing" xml:space="preserve"><value>Η επέκταση pgvector δεν είναι εγκατεστημένη στον διακομιστή. Εγκαταστήστε το πακέτο pgvector για αυτήν την έκδοση της PostgreSQL.</value></data>
+  <data name="Svc_PgVectorMissing" xml:space="preserve"><value>Η επέκταση pgvector δεν είναι εγκατεστημένη στον διακομιστή. Εγκαταστήστε το πακέτο pgvector για αυτήν την έκδοση του PostgreSQL.</value></data>
   <data name="Svc_PgVectorNotTested" xml:space="preserve"><value>Δεν δοκιμάστηκε (το pgvector δεν είναι διαθέσιμο).</value></data>
   <data name="Svc_PgVectorAvailable" xml:space="preserve"><value>Το pgvector {0} είναι διαθέσιμο.</value></data>
   <data name="Svc_PgVectorSuperuser" xml:space="preserve"><value>Οι υπερχρήστες μπορούν να ενεργοποιήσουν το pgvector σε νέες βάσεις δεδομένων.</value></data>
@@ -2249,7 +2249,7 @@
   <data name="Svc_PgMaintenanceMissing" xml:space="preserve"><value>Η βάση δεδομένων συντήρησης '{0}' δεν υπάρχει στον {1}.</value></data>
   <data name="Svc_PgRefusesConnections" xml:space="preserve"><value>Ο διακομιστής {0} αρνήθηκε νέες συνδέσεις ({1}). Δοκιμάστε ξανά αργότερα.</value></data>
   <data name="Svc_PgRejected" xml:space="preserve"><value>Ο διακομιστής απέρριψε τη σύνδεση: {0}</value></data>
-  <data name="Svc_PgTimeoutListen" xml:space="preserve"><value>Ο {0} δεν απάντησε εντός {1} δευτερολέπτων. Ελέγξτε το όνομα host, τη θύρα, το τείχος προστασίας και ότι η PostgreSQL ακούει σε αυτήν τη διεύθυνση.</value></data>
+  <data name="Svc_PgTimeoutListen" xml:space="preserve"><value>Ο {0} δεν απάντησε εντός {1} δευτερολέπτων. Ελέγξτε το όνομα host, τη θύρα, το τείχος προστασίας και ότι το PostgreSQL ακούει σε αυτήν τη διεύθυνση.</value></data>
   <data name="Svc_PgTlsHandshake" xml:space="preserve"><value>Η χειραψία TLS με τον {0} απέτυχε: δεν ήταν δυνατή η επικύρωση του πιστοποιητικού του διακομιστή ({1}). Επιλέξτε το πιστοποιητικό ρίζας που το εξέδωσε, χρησιμοποιήστε όνομα host που ταιριάζει με το πιστοποιητικό ή χαλαρώστε την επικύρωση.</value></data>
   <data name="Svc_PgHostUnknown" xml:space="preserve"><value>Δεν ήταν δυνατή η επίλυση του ονόματος host '{0}'.</value></data>
   <data name="Svc_PgRefused" xml:space="preserve"><value>Η σύνδεση με τον {0} απορρίφθηκε: κανένας διακομιστής PostgreSQL δεν ακούει σε αυτήν τη θύρα.</value></data>
@@ -3296,11 +3296,11 @@
   <data name="MonNoSensors" xml:space="preserve"><value>Δεν υπάρχουν αισθητήρες θερμοκρασίας</value></data>
   <data name="MonCritical" xml:space="preserve"><value>Κρίσιμη</value></data>
   <data name="MonAcpiHint" xml:space="preserve"><value>Τα Windows αναφέρουν τις θερμικές ζώνες ACPI της μητρικής· δεν είναι απαραίτητα η θερμοκρασία των πυρήνων της CPU.</value></data>
-  <data name="MonContainerHint" xml:space="preserve"><value>Το ContextIndex εκτελείται σε ομάδα ελέγχου Linux (κοντέινερ). Τα όριά της εμφανίζονται δίπλα στις τιμές του κεντρικού υπολογιστή· οι άλλες ενότητες δείχνουν όλο τον κεντρικό υπολογιστή.</value></data>
+  <data name="MonContainerHint" xml:space="preserve"><value>Το ContextIndex εκτελείται σε ομάδα ελέγχου Linux (κοντέινερ). Τα όριά της εμφανίζονται δίπλα στις τιμές του συστήματος υποδοχής· οι άλλες ενότητες δείχνουν όλο το σύστημα υποδοχής.</value></data>
   <data name="MonContainerCpu" xml:space="preserve"><value>CPU που χρησιμοποιεί το κοντέινερ</value></data>
   <data name="MonContainerPids" xml:space="preserve"><value>Διεργασίες και νήματα</value></data>
-  <data name="MonLimitVersusHost" xml:space="preserve"><value>{0} (κεντρικός υπολογιστής: {1})</value></data>
-  <data name="MonContainerLimitations" xml:space="preserve"><value>Μέσα σε κοντέινερ συνήθως δεν είναι ορατές οι θερμοκρασίες, οι άλλες διεργασίες και οι δίσκοι του κεντρικού υπολογιστή.</value></data>
+  <data name="MonLimitVersusHost" xml:space="preserve"><value>{0} (σύστημα υποδοχής: {1})</value></data>
+  <data name="MonContainerLimitations" xml:space="preserve"><value>Μέσα σε κοντέινερ συνήθως δεν είναι ορατές οι θερμοκρασίες, οι άλλες διεργασίες και οι δίσκοι του συστήματος υποδοχής.</value></data>
   <data name="MonHandles" xml:space="preserve"><value>Δείκτες</value></data>
   <data name="MonGcCollections" xml:space="preserve"><value>{0} γεν. 0 · {1} γεν. 1 · {2} γεν. 2</value></data>
   <data name="MonGcPause" xml:space="preserve"><value>Χρόνος παύσης GC</value></data>
@@ -4065,7 +4065,7 @@
   <data name="NtfBody_storage_change_failed" xml:space="preserve"><value>Το έργο παραμένει στην προηγούμενη βάση δεδομένων του. Δείτε τις ρυθμίσεις αποθήκευσης του έργου.</value></data>
   <data name="NtfType_storage_large_sqlite" xml:space="preserve"><value>Μεγάλο έργο SQLite</value></data>
   <data name="NtfTitle_storage_large_sqlite" xml:space="preserve"><value>Το έργο {0} είναι μεγάλο για SQLite</value></data>
-  <data name="NtfBody_storage_large_sqlite" xml:space="preserve"><value>{1, plural, one {# τμήμα} other {# τμήματα}}. Η PostgreSQL με pgvector διατηρεί τα διανύσματα στη βάση δεδομένων με ευρετήριο· χρησιμοποιήστε την Αλλαγή βάσης δεδομένων στη σελίδα του έργου για να το μεταφέρετε.</value></data>
+  <data name="NtfBody_storage_large_sqlite" xml:space="preserve"><value>{1, plural, one {# τμήμα} other {# τμήματα}}. Το PostgreSQL με pgvector διατηρεί τα διανύσματα στη βάση δεδομένων με ευρετήριο· χρησιμοποιήστε την Αλλαγή βάσης δεδομένων στη σελίδα του έργου για να το μεταφέρετε.</value></data>
   <data name="NtfType_indexing_failed" xml:space="preserve"><value>Η ευρετηρίαση απέτυχε</value></data>
   <data name="NtfTitle_indexing_failed" xml:space="preserve"><value>Η ευρετηρίαση του {0} απέτυχε</value></data>
   <data name="NtfBody_indexing_failed" xml:space="preserve"><value>Η τελευταία εκτέλεση ευρετηρίασης απέτυχε. Ανοίξτε το αρχείο καταγραφής εκτέλεσης για λεπτομέρειες.</value></data>
@@ -4077,10 +4077,10 @@
   <data name="NtfBody_index_stale" xml:space="preserve"><value>Η τελευταία επιτυχής εκτέλεση ευρετηρίασης είναι παλαιότερη από το ρυθμισμένο όριο (ηλικία: {1} ώρες).</value></data>
   <data name="NtfType_resource_cpu" xml:space="preserve"><value>Υψηλή χρήση CPU</value></data>
   <data name="NtfTitle_resource_cpu" xml:space="preserve"><value>Υψηλή χρήση CPU</value></data>
-  <data name="NtfBody_resource_cpu" xml:space="preserve"><value>Η CPU του κεντρικού υπολογιστή είχε μέσο όρο {0}% σε 5 λεπτά (όριο {1}%). Διεργασία ContextIndex: {2}%.</value></data>
+  <data name="NtfBody_resource_cpu" xml:space="preserve"><value>Η CPU του συστήματος υποδοχής είχε μέσο όρο {0}% σε 5 λεπτά (όριο {1}%). Διεργασία ContextIndex: {2}%.</value></data>
   <data name="NtfType_resource_memory" xml:space="preserve"><value>Υψηλή χρήση μνήμης</value></data>
   <data name="NtfTitle_resource_memory" xml:space="preserve"><value>Υψηλή χρήση μνήμης</value></data>
-  <data name="NtfBody_resource_memory" xml:space="preserve"><value>Η μνήμη του κεντρικού υπολογιστή χρησιμοποιείται κατά {0}% (όριο {1}%). Σύνολο εργασίας ContextIndex: {2} MB.</value></data>
+  <data name="NtfBody_resource_memory" xml:space="preserve"><value>Η μνήμη του συστήματος υποδοχής χρησιμοποιείται κατά {0}% (όριο {1}%). Σύνολο εργασίας ContextIndex: {2} MB.</value></data>
   <data name="NtfType_resource_disk" xml:space="preserve"><value>Χαμηλός ελεύθερος χώρος δίσκου</value></data>
   <data name="NtfTitle_resource_disk" xml:space="preserve"><value>Χαμηλός ελεύθερος χώρος δίσκου</value></data>
   <data name="NtfBody_resource_disk" xml:space="preserve"><value>Μόνο το {0}% ({1} GB) του δίσκου είναι ελεύθερο (όριο {2}%).</value></data>
@@ -4435,7 +4435,7 @@
   <data name="DiagRptPlugins" xml:space="preserve"><value>Πρόσθετα</value></data>
   <data name="DiagRptRecentErrors" xml:space="preserve"><value>Πρόσφατα σφάλματα</value></data>
   <data name="DiagRptVersion" xml:space="preserve"><value>Έκδοση</value></data>
-  <data name="DiagRptHost" xml:space="preserve"><value>Κεντρικός υπολογιστής</value></data>
+  <data name="DiagRptHost" xml:space="preserve"><value>Σύστημα υποδοχής</value></data>
   <data name="DiagRptDeployment" xml:space="preserve"><value>Λειτουργία ανάπτυξης</value></data>
   <data name="DiagRptOperatingSystem" xml:space="preserve"><value>Λειτουργικό σύστημα</value></data>
   <data name="DiagRptArchitecture" xml:space="preserve"><value>Αρχιτεκτονική</value></data>
@@ -4466,7 +4466,7 @@
   <data name="DiagRptGpus" xml:space="preserve"><value>GPU</value></data>
   <data name="DiagRptNoGpus" xml:space="preserve"><value>Δεν αναφέρθηκε GPU.</value></data>
   <data name="DiagRptModels" xml:space="preserve"><value>Μοντέλα</value></data>
-  <data name="DiagRptNoAiRuntime" xml:space="preserve"><value>Μη διαθέσιμο σε αυτόν τον κεντρικό υπολογιστή.</value></data>
+  <data name="DiagRptNoAiRuntime" xml:space="preserve"><value>Μη διαθέσιμο σε αυτό το σύστημα υποδοχής.</value></data>
   <data name="DiagRptNoPlugins" xml:space="preserve"><value>Δεν βρέθηκαν πρόσθετα.</value></data>
   <data name="DiagRptNoErrors" xml:space="preserve"><value>Δεν υπάρχουν πρόσφατα σφάλματα.</value></data>
   <data name="DiagRptErrorsShown" xml:space="preserve"><value>Εμφανίζονται τα {0} πιο πρόσφατα από {1} σφάλματα· το πακέτο ZIP τα περιέχει όλα.</value></data>
@@ -4587,7 +4587,7 @@
   <data name="DbConnBusyTimeout" xml:space="preserve"><value>Χρονικό όριο κλειδώματος</value></data>
   <data name="DbConnCommandTimeout" xml:space="preserve"><value>Χρονικό όριο εντολής</value></data>
   <data name="DbConnSqliteProjects" xml:space="preserve"><value>Βάσεις έργων SQLite</value></data>
-  <data name="DbConnSqliteHint" xml:space="preserve"><value>Η SQLite δεν έχει όριο συνδέσεων διακομιστή. Σε λειτουργία WAL οι αναζητήσεις συνεχίζουν να διαβάζουν ενώ η ευρετηρίαση γράφει· μια κλειδωμένη βάση δοκιμάζεται ξανά μέχρι να λήξουν τα χρονικά όρια.</value></data>
+  <data name="DbConnSqliteHint" xml:space="preserve"><value>Το SQLite δεν έχει όριο συνδέσεων διακομιστή. Σε λειτουργία WAL οι αναζητήσεις συνεχίζουν να διαβάζουν ενώ η ευρετηρίαση γράφει· μια κλειδωμένη βάση δοκιμάζεται ξανά μέχρι να λήξουν τα χρονικά όρια.</value></data>
   <data name="DbConnNoPostgres" xml:space="preserve"><value>Δεν χρησιμοποιείται διακομιστής PostgreSQL: η βάση διαχείρισης και οι βάσεις έργων είναι αρχεία SQLite.</value></data>
   <data name="DbConnProcesses" xml:space="preserve"><value>Διεργασίες ContextIndex</value></data>
   <data name="DbConnProcessesHint" xml:space="preserve"><value>Web hosts, εντολές CLI και διακομιστές MCP stdio που συνδέονται ταυτόχρονα. Κάθε διεργασία έχει δικές της δεξαμενές· οι εργασίες παρασκηνίου της τις μοιράζονται.</value></data>
@@ -4633,7 +4633,7 @@
   <data name="DbCreateDbRequiredHint" xml:space="preserve"><value>Ο ρόλος PostgreSQL χρειάζεται CREATEDB: κάθε έργο μπορεί να έχει τη δική του βάση. Ο «Έλεγχος σύνδεσης» το ελέγχει και χωρίς αυτό η αποθήκευση απορρίπτεται.</value></data>
   <data name="DbMigrateData" xml:space="preserve"><value>Μεταφορά υπαρχόντων δεδομένων από {0} σε {1}</value></data>
   <data name="FeatureNotAvailable" xml:space="preserve"><value>Αυτή η λειτουργία δεν είναι διαθέσιμη προς το παρόν.</value></data>
-  <data name="ConnectorCreateDbRequired" xml:space="preserve"><value>Η PostgreSQL δεν μπορεί ακόμη να χρησιμοποιηθεί για νέα έργα: κάθε έργο μπορεί να έχει τη δική του βάση, άρα ο χρήστης παροχής χρειάζεται CREATEDB. Παραχωρήστε το (δείτε τον έλεγχο CREATEDB) και δοκιμάστε ξανά.</value></data>
+  <data name="ConnectorCreateDbRequired" xml:space="preserve"><value>Το PostgreSQL δεν μπορεί ακόμη να χρησιμοποιηθεί για νέα έργα: κάθε έργο μπορεί να έχει τη δική του βάση, άρα ο χρήστης παροχής χρειάζεται CREATEDB. Παραχωρήστε το (δείτε τον έλεγχο CREATEDB) και δοκιμάστε ξανά.</value></data>
   <data name="ConnectorLastCheck" xml:space="preserve"><value>Τελευταίος έλεγχος {0} ({1}): {2}.</value></data>
   <data name="ConnectorLastCheckPassed" xml:space="preserve"><value>έτοιμο για παροχή βάσεων έργων</value></data>
   <data name="ConnectorLastCheckFailed" xml:space="preserve"><value>δεν είναι έτοιμο (δείτε τους ελέγχους)</value></data>
@@ -4649,22 +4649,22 @@
   <data name="SetupDatabaseTitle" xml:space="preserve"><value>1 · Βάση δεδομένων</value></data>
   <data name="SetupAdministratorTitle" xml:space="preserve"><value>2 · Διαχειριστής</value></data>
   <data name="SetupDatabaseCurrent" xml:space="preserve"><value>Οι χρήστες, οι ρυθμίσεις και τα έργα αποθηκεύονται σε {0}.</value></data>
-  <data name="SetupDatabaseNote" xml:space="preserve"><value>Η SQLite είναι η προεπιλογή και συνιστάται για έναν υπολογιστή· δεν χρειάζεται στοιχεία. Επιλέξτε τώρα: η μεταγενέστερη αλλαγή της βάσης διαχείρισης ξεκινά με κενή βάση.</value></data>
+  <data name="SetupDatabaseNote" xml:space="preserve"><value>Το SQLite είναι η προεπιλογή και συνιστάται για έναν υπολογιστή· δεν χρειάζεται στοιχεία. Επιλέξτε τώρα: η μεταγενέστερη αλλαγή της βάσης διαχείρισης ξεκινά με κενή βάση.</value></data>
   <data name="SetupDatabaseConfigured" xml:space="preserve"><value>Η βάση δεδομένων ορίζεται από τη διαμόρφωση (appsettings ή μεταβλητές περιβάλλοντος): {0}.</value></data>
   <data name="SetupUsePostgres" xml:space="preserve"><value>Χρήση PostgreSQL αντί αυτού</value></data>
   <data name="SetupUseSqlite" xml:space="preserve"><value>Χρήση SQLite (προεπιλογή)</value></data>
-  <data name="SetupBackToSqlite" xml:space="preserve"><value>Επιστροφή στη SQLite</value></data>
+  <data name="SetupBackToSqlite" xml:space="preserve"><value>Επιστροφή στο SQLite</value></data>
   <data name="SetupPostgresHint" xml:space="preserve"><value>PostgreSQL με pgvector σε διακομιστή. Ο χρήστης χρειάζεται CREATEDB, επειδή κάθε έργο μπορεί να έχει τη δική του βάση. Μπορείτε να συνεχίσετε μόνο αν περάσουν όλοι οι έλεγχοι· η σύνδεση αποθηκεύεται και στις Συνδέσεις βάσεων δεδομένων.</value></data>
   <data name="SetupPasswordAgain" xml:space="preserve"><value>Εισαγάγετε ξανά τον κωδικό: δεν επιστρέφεται ποτέ στο πρόγραμμα περιήγησης.</value></data>
   <data name="SetupUsePostgresSubmit" xml:space="preserve"><value>Έλεγχος και χρήση PostgreSQL</value></data>
-  <data name="SetupPostgresRefused" xml:space="preserve"><value>Η PostgreSQL δεν επιλέχθηκε: πρώτα πρέπει να περάσουν όλοι οι παρακάτω έλεγχοι (διορθώστε όσα σημειώνονται ως αποτυχημένα ή μη επιτρεπτά).</value></data>
+  <data name="SetupPostgresRefused" xml:space="preserve"><value>Το PostgreSQL δεν επιλέχθηκε: πρώτα πρέπει να περάσουν όλοι οι παρακάτω έλεγχοι (διορθώστε όσα σημειώνονται ως αποτυχημένα ή μη επιτρεπτά).</value></data>
   <data name="SetupRestartingTitle" xml:space="preserve"><value>Επανεκκίνηση με τη νέα βάση δεδομένων</value></data>
   <data name="SetupRestarting" xml:space="preserve"><value>Το ContextIndex επανεκκινείται και δημιουργεί τη βάση διαχείρισης. Η σελίδα συνεχίζει με τον λογαριασμό διαχειριστή μόλις είναι έτοιμη.</value></data>
   <data name="SetupRestartingContinue" xml:space="preserve"><value>Συνέχεια</value></data>
   <data name="Svc_PgCreateDbRequired" xml:space="preserve"><value>Ο '{0}' δεν μπορεί να δημιουργήσει βάσεις δεδομένων. Κάθε έργο μπορεί να έχει τη δική του βάση PostgreSQL, άρα ο ρόλος χρειάζεται CREATEDB. Παραχωρήστε το με: ALTER ROLE {1} CREATEDB;</value></data>
   <data name="Svc_PgCreateDbConfirmed" xml:space="preserve"><value>Ο '{0}' μπορεί να δημιουργεί βάσεις δεδομένων (CREATEDB), όπως απαιτούν οι βάσεις έργων.</value></data>
   <data name="Svc_ConnectorNotSaved" xml:space="preserve"><value>Η σύνδεση PostgreSQL δεν αποθηκεύτηκε. {0}</value></data>
-  <data name="Svc_StorageDefaultPostgresRefused" xml:space="preserve"><value>Η PostgreSQL δεν μπορεί να είναι η προεπιλογή για νέα έργα. {0}</value></data>
+  <data name="Svc_StorageDefaultPostgresRefused" xml:space="preserve"><value>Το PostgreSQL δεν μπορεί να είναι η προεπιλογή για νέα έργα. {0}</value></data>
   <data name="Svc_ManagementDatabaseNotSaved" xml:space="preserve"><value>Η βάση δεδομένων διαχείρισης δεν άλλαξε. {0}</value></data>
   <data name="Svc_ManagementDatabaseLocked" xml:space="preserve"><value>Η βάση διαχείρισης ορίζεται από τη διαμόρφωση (appsettings ή μεταβλητές περιβάλλοντος) και δεν μπορεί να αλλάξει εδώ.</value></data>
   <data name="Svc_ManagementDatabaseProviderUnknown" xml:space="preserve"><value>Άγνωστος πάροχος βάσης δεδομένων '{0}'. Χρησιμοποιήστε sqlite ή postgresql.</value></data>
@@ -4675,7 +4675,7 @@
   <data name="PgvRoleSuperuser" xml:space="preserve"><value>Ο ρόλος {0} είναι υπερχρήστης.</value></data>
   <data name="PgvRoleNotSuperuser" xml:space="preserve"><value>Ο ρόλος {0} δεν είναι υπερχρήστης.</value></data>
   <data name="PgvStepInstall" xml:space="preserve"><value>1. Εγκατάσταση του pgvector στον διακομιστή</value></data>
-  <data name="PgvStepInstallHint" xml:space="preserve"><value>Το pgvector δεν έχει εγκατασταθεί ακόμη σε αυτόν τον διακομιστή. Εγκαταστήστε το πακέτο για την PostgreSQL {0} με τον ίδιο τρόπο που εγκαταστάθηκε ο ίδιος ο διακομιστής:</value></data>
+  <data name="PgvStepInstallHint" xml:space="preserve"><value>Το pgvector δεν έχει εγκατασταθεί ακόμη σε αυτόν τον διακομιστή. Εγκαταστήστε το πακέτο για το PostgreSQL {0} με τον ίδιο τρόπο που εγκαταστάθηκε ο ίδιος ο διακομιστής:</value></data>
   <data name="PgvRecommended" xml:space="preserve"><value>Προτείνεται για αυτόν τον διακομιστή: {0}</value></data>
   <data name="PgvMethodsLabel" xml:space="preserve"><value>Μέθοδος εγκατάστασης</value></data>
   <data name="PgvOtherPlatforms" xml:space="preserve"><value>Άλλες πλατφόρμες (FreeBSD, Alpine, conda, μεταγλώττιση από τον πηγαίο κώδικα): δείτε τις σημειώσεις εγκατάστασης του pgvector:</value></data>
@@ -4698,15 +4698,15 @@
   <data name="PgvTabAi" xml:space="preserve"><value>Ρωτήστε έναν βοηθό AI</value></data>
   <data name="PgvWinStep1" xml:space="preserve"><value>Εγκαταστήστε τα εργαλεία μεταγλώττισης C++: στο Visual Studio Installer (Visual Studio ή τα δωρεάν Build Tools for Visual Studio) επιλέξτε τον φόρτο εργασίας "Desktop development with C++". Πρέπει επίσης να είναι εγκατεστημένο το Git.</value></data>
   <data name="PgvWinStep2" xml:space="preserve"><value>Ανοίξτε το "x64 Native Tools Command Prompt for VS" από το μενού Έναρξη ως διαχειριστής (δεξί κλικ, Εκτέλεση ως διαχειριστής).</value></data>
-  <data name="PgvWinStep3" xml:space="preserve"><value>Εκτελέστε αυτές τις εντολές. Το PGROOT είναι ο φάκελος εγκατάστασης της PostgreSQL (εμφανίζεται η προεπιλογή του προγράμματος εγκατάστασης EDB):</value></data>
-  <data name="PgvWinStep4" xml:space="preserve"><value>Η PostgreSQL δεν χρειάζεται επανεκκίνηση. Συνεχίστε με το βήμα 2.</value></data>
+  <data name="PgvWinStep3" xml:space="preserve"><value>Εκτελέστε αυτές τις εντολές. Το PGROOT είναι ο φάκελος εγκατάστασης του PostgreSQL (εμφανίζεται η προεπιλογή του προγράμματος εγκατάστασης EDB):</value></data>
+  <data name="PgvWinStep4" xml:space="preserve"><value>Το PostgreSQL δεν χρειάζεται επανεκκίνηση. Συνεχίστε με το βήμα 2.</value></data>
   <data name="PgvReleaseTag" xml:space="preserve"><value>Το {0} είναι η έκδοση του pgvector που ήταν τρέχουσα όταν δημιουργήθηκε αυτή η έκδοση του ContextIndex· μπορεί να υπάρχει νεότερη ετικέτα (δείτε το README του pgvector).</value></data>
   <data name="PgvWinTrouble" xml:space="preserve"><value>Αν η μεταγλώττιση αποτύχει με "Cannot open include file: 'postgres.h'", ελέγξτε το PGROOT. Με "error C2196", χρησιμοποιήστε τη γραμμή εντολών x64, εκτελέστε nmake /F Makefile.win clean και επαναλάβετε. Με "Access is denied", ανοίξτε τη γραμμή εντολών ως διαχειριστής.</value></data>
-  <data name="PgvDebianHint" xml:space="preserve"><value>Το πακέτο προέρχεται από το αποθετήριο APT της PostgreSQL (PGDG). Ρυθμίστε το όπως περιγράφεται εκεί και μετά εκτελέστε:</value></data>
-  <data name="PgvRhelHint" xml:space="preserve"><value>Το πακέτο προέρχεται από το αποθετήριο Yum της PostgreSQL. Ρυθμίστε το για τη διανομή σας όπως περιγράφεται εκεί και μετά εκτελέστε:</value></data>
-  <data name="PgvMacHint" xml:space="preserve"><value>Με την PostgreSQL του Homebrew:</value></data>
+  <data name="PgvDebianHint" xml:space="preserve"><value>Το πακέτο προέρχεται από το αποθετήριο APT του PostgreSQL (PGDG). Ρυθμίστε το όπως περιγράφεται εκεί και μετά εκτελέστε:</value></data>
+  <data name="PgvRhelHint" xml:space="preserve"><value>Το πακέτο προέρχεται από το αποθετήριο Yum του PostgreSQL. Ρυθμίστε το για τη διανομή σας όπως περιγράφεται εκεί και μετά εκτελέστε:</value></data>
+  <data name="PgvMacHint" xml:space="preserve"><value>Με το PostgreSQL του Homebrew:</value></data>
   <data name="PgvMacNote" xml:space="preserve"><value>Το pgvector του Homebrew υποστηρίζει μόνο τις νεότερες εκδόσεις PostgreSQL του Homebrew, και το Postgres.app περιλαμβάνει ήδη το pgvector. Διαφορετικά, μεταγλωττίστε το από τον πηγαίο κώδικα:</value></data>
-  <data name="PgvDockerHint" xml:space="preserve"><value>Χρησιμοποιήστε την εικόνα pgvector/pgvector:pg{0} αντί για postgres:{0}. Είναι η επίσημη εικόνα της PostgreSQL με το pgvector και εκτελείται με τον ίδιο τρόπο με τον ίδιο τόμο δεδομένων. Όπου έχει σημασία, επιλέξτε την ετικέτα της έκδοσης Debian της εικόνας σας (για παράδειγμα pg{0}-trixie ή pg{0}-bookworm).</value></data>
+  <data name="PgvDockerHint" xml:space="preserve"><value>Χρησιμοποιήστε την εικόνα pgvector/pgvector:pg{0} αντί για postgres:{0}. Είναι η επίσημη εικόνα του PostgreSQL με το pgvector και εκτελείται με τον ίδιο τρόπο με τον ίδιο τόμο δεδομένων. Όπου έχει σημασία, επιλέξτε την ετικέτα της έκδοσης Debian της εικόνας σας (για παράδειγμα pg{0}-trixie ή pg{0}-bookworm).</value></data>
   <data name="PgvDockerCompose" xml:space="preserve"><value>Στο Docker Compose, αλλάξτε την εικόνα:</value></data>
   <data name="PgvCloudHint" xml:space="preserve"><value>Οι διαχειριζόμενες υπηρεσίες PostgreSQL περιλαμβάνουν το pgvector. Επιτρέψτε ή ενεργοποιήστε την επέκταση στις ρυθμίσεις του παρόχου και μετά δημιουργήστε την με τον χρήστη διαχειριστή της υπηρεσίας:</value></data>
   <data name="PgvCloudAzure" xml:space="preserve"><value>Azure Database for PostgreSQL: προσθέστε το VECTOR στην παράμετρο διακομιστή azure.extensions.</value></data>
@@ -4720,7 +4720,7 @@
   <data name="PgvAiAdvice" xml:space="preserve"><value>Χρησιμοποιήστε ένα σύγχρονο, ικανό μοντέλο βοηθού γενικής χρήσης (ένα μεγάλο μοντέλο αιχμής· για έναν πράκτορα που εκτελεί εντολές στον διακομιστή, ένα με χρήση εργαλείων). Τα μικρά τοπικά μοντέλα (περίπου κάτω από 14B παραμέτρους, όπως τα μοντέλα 4B που εκτελεί τοπικά το ContextIndex) δεν είναι αξιόπιστα για εντολές διαχείρισης διακομιστή. Μην επικολλάτε ποτέ κωδικούς πρόσβασης στη συνομιλία.</value></data>
   <data name="PgvOsUnknown" xml:space="preserve"><value>ένα άγνωστο λειτουργικό σύστημα</value></data>
   <data name="PgvUnknown" xml:space="preserve"><value>άγνωστο</value></data>
-  <data name="PgvPromptIntro" xml:space="preserve"><value>Χρειάζομαι βοήθεια για να εγκαταστήσω την επέκταση pgvector της PostgreSQL για το ContextIndex.</value></data>
+  <data name="PgvPromptIntro" xml:space="preserve"><value>Χρειάζομαι βοήθεια για να εγκαταστήσω την επέκταση pgvector του PostgreSQL για το ContextIndex.</value></data>
   <data name="PgvPromptCheck" xml:space="preserve"><value>Η δοκιμή σύνδεσης του ContextIndex αναφέρει: «{0}»</value></data>
   <data name="PgvPromptFacts" xml:space="preserve"><value>Η ρύθμισή μου:</value></data>
   <data name="PgvPromptVersion" xml:space="preserve"><value>- Έκδοση PostgreSQL: {0}</value></data>
@@ -4807,16 +4807,16 @@
   <data name="CliOnPathHint" xml:space="preserve"><value>Δεν βρέθηκε CLI δίπλα σε αυτόν τον διακομιστή, οπότε οι εντολές καλούν το contextindex από το PATH. Εγκαταστήστε το CLI ως εργαλείο .NET (τα πακέτα ContextIndex.Cli της έκδοσης, βλ. DEPLOYMENT.md) ή αντικαταστήστε το contextindex με τη διαδρομή του cli/contextindex από το αρχείο της έκδοσης.</value></data>
   <data name="Svc_PgTooManyClients" xml:space="preserve"><value>Ο διακομιστής {0} δεν δέχεται άλλη σύνδεση: έχει εξαντληθεί το όριο συνδέσεων του διακομιστή (max_connections) ή αυτού του ρόλου (CONNECTION LIMIT). Κλείστε αδρανείς συνδέσεις ή αυξήστε το όριο και δοκιμάστε ξανά.</value></data>
   <data name="Svc_PgNotAcceptingConnections" xml:space="preserve"><value>Ο διακομιστής {0} δεν δέχεται συνδέσεις αυτή τη στιγμή (ξεκινά, τερματίζεται ή βρίσκεται σε ανάκτηση). Δοκιμάστε ξανά σε λίγο.</value></data>
-  <data name="Svc_PgCannotConnect" xml:space="preserve"><value>Δεν ήταν δυνατή η σύνδεση με {0}. Ελέγξτε το όνομα host, τη θύρα, το τείχος προστασίας και ότι η PostgreSQL ακούει σε αυτή τη διεύθυνση.</value></data>
+  <data name="Svc_PgCannotConnect" xml:space="preserve"><value>Δεν ήταν δυνατή η σύνδεση με {0}. Ελέγξτε το όνομα host, τη θύρα, το τείχος προστασίας και ότι το PostgreSQL ακούει σε αυτή τη διεύθυνση.</value></data>
   <data name="Svc_PgCheckIncomplete" xml:space="preserve"><value>Ο έλεγχος σύνδεσης δεν επιβεβαίωσε όλες τις απαιτήσεις.</value></data>
   <data name="Svc_DbPgWithVector" xml:space="preserve"><value>PostgreSQL {0} με pgvector {1}.</value></data>
-  <data name="Svc_DbPgVectorNotInstalled" xml:space="preserve"><value>Η PostgreSQL {0} είναι προσβάσιμη, αλλά η επέκταση pgvector δεν είναι εγκατεστημένη στον διακομιστή.</value></data>
-  <data name="Svc_DbPgVectorNotPermitted" xml:space="preserve"><value>Η PostgreSQL {0} διαθέτει το pgvector {1}, αλλά αυτός ο ρόλος δεν επιτρέπεται να το ενεργοποιήσει. Ζητήστε από έναν διαχειριστή βάσης δεδομένων να εκτελέσει: CREATE EXTENSION vector;</value></data>
+  <data name="Svc_DbPgVectorNotInstalled" xml:space="preserve"><value>Το PostgreSQL {0} είναι προσβάσιμο, αλλά η επέκταση pgvector δεν είναι εγκατεστημένη στον διακομιστή.</value></data>
+  <data name="Svc_DbPgVectorNotPermitted" xml:space="preserve"><value>Το PostgreSQL {0} διαθέτει το pgvector {1}, αλλά αυτός ο ρόλος δεν επιτρέπεται να το ενεργοποιήσει. Ζητήστε από έναν διαχειριστή βάσης δεδομένων να εκτελέσει: CREATE EXTENSION vector;</value></data>
   <data name="Svc_DbPgVectorWillBeEnabled" xml:space="preserve"><value>PostgreSQL {0}· το pgvector {1} είναι διαθέσιμο και θα ενεργοποιηθεί κατά την προετοιμασία της βάσης δεδομένων.</value></data>
   <data name="Svc_DbDatabaseCreatedOnStart" xml:space="preserve"><value>Η βάση δεδομένων '{0}' δεν υπάρχει ακόμη και θα δημιουργηθεί κατά την εκκίνηση του ContextIndex. {1}</value></data>
   <data name="Svc_DbConnectionStringInvalid" xml:space="preserve"><value>Η συμβολοσειρά σύνδεσης δεν είναι έγκυρη: {0}</value></data>
   <data name="Svc_DbSqliteReady" xml:space="preserve"><value>SQLite {0} με FTS5.</value></data>
-  <data name="Svc_DbSqliteNoFts5" xml:space="preserve"><value>Στη SQLite {0} λείπει το FTS5 (αναζήτηση πλήρους κειμένου), που απαιτεί το ContextIndex.</value></data>
+  <data name="Svc_DbSqliteNoFts5" xml:space="preserve"><value>Στο SQLite {0} λείπει το FTS5 (αναζήτηση πλήρους κειμένου), που απαιτεί το ContextIndex.</value></data>
   <data name="Svc_DbSqliteCannotOpen" xml:space="preserve"><value>Δεν είναι δυνατό το άνοιγμα της βάσης δεδομένων SQLite: {0}</value></data>
   <data name="Phase_starting" xml:space="preserve"><value>Εκκίνηση</value></data>
   <data name="WatchProblemTitle" xml:space="preserve"><value>Οι αλλαγές δεν παρακολουθούνται.</value></data>
@@ -5027,7 +5027,7 @@
   <data name="ObsSet_operations_maintenance" xml:space="preserve"><value>Αντίγραφα ασφαλείας και μεταβάσεις</value></data>
   <data name="ObsSetHint_operations_maintenance" xml:space="preserve"><value>Αντίγραφα ασφαλείας και η διάρκειά τους, μεταβάσεις κατά την τελευταία εκκίνηση, αναφορές στατιστικών χρήσης.</value></data>
   <data name="ObsSet_database_pool" xml:space="preserve"><value>Δεξαμενές συνδέσεων</value></data>
-  <data name="ObsSetHint_database_pool" xml:space="preserve"><value>db.client.connection.* των δεξαμενών PostgreSQL (η SQLite δεν έχει).</value></data>
+  <data name="ObsSetHint_database_pool" xml:space="preserve"><value>db.client.connection.* των δεξαμενών PostgreSQL (το SQLite δεν έχει).</value></data>
   <data name="ObsSet_database_queries" xml:space="preserve"><value>Ερωτήματα</value></data>
   <data name="ObsSetHint_database_queries" xml:space="preserve"><value>Διάρκεια εντολών του Npgsql και του EF Core, όπου την αναφέρουν.</value></data>
   <data name="ObsSet_database_size" xml:space="preserve"><value>Μέγεθος</value></data>
@@ -5811,4 +5811,23 @@
   <data name="LuSummaryInUse" xml:space="preserve"><value>Σε χρήση: {0}</value></data>
   <data name="LuSummaryIdle" xml:space="preserve"><value>Σε αδράνεια: {0}</value></data>
   <data name="LuOpenHardware" xml:space="preserve"><value>Λεπτομέρειες στην καρτέλα Υλικό</value></data>
+  <data name="EmbHwReasonGpuChatMemory" xml:space="preserve"><value>Τα μοντέλα συνομιλίας που έχουν φορτωθεί σε αυτήν τη GPU χρειάζονται τη μνήμη της: το μοντέλο εκτελείται στη CPU και μεταφέρεται στη GPU όταν φορτωθεί ξανά και υπάρχει χώρος σε αυτήν.</value></data>
+  <data name="EmbHwIdle" xml:space="preserve"><value>Αποφόρτωση σε αδράνεια</value></data>
+  <data name="EmbHwIdleHint" xml:space="preserve"><value>Ένα φορτωμένο τοπικό μοντέλο αποφορτώνεται μετά από τόσα λεπτά χωρίς κλήση ενσωμάτωσης και φορτώνεται ξανά στην επόμενη χρήση· οι κλήσεις που εκτελούνται ολοκληρώνονται πρώτα. 0: ποτέ. Κενό: η ρυθμισμένη προεπιλογή (ContextIndex:Embeddings:IdleUnloadMinutes). Σε μια GPU που μοιράζεται με μοντέλα συνομιλίας, ένα αδρανές μοντέλο ενσωματώσεων ελευθερώνει επίσης χώρο μόλις ένα μοντέλο συνομιλίας χρειαστεί τη μνήμη της GPU, και ένα μοντέλο ενσωματώσεων φορτώνεται στη CPU όσο τα μοντέλα συνομιλίας χρειάζονται αυτήν τη μνήμη.</value></data>
+  <data name="EmbHwIdleLabel" xml:space="preserve"><value>Αποφόρτωση μετά από</value></data>
+  <data name="EmbHwIdleDefault" xml:space="preserve"><value>Προεπιλογή: {0}</value></data>
+  <data name="EmbHwIdleNever" xml:space="preserve"><value>ποτέ</value></data>
+  <data name="EmbHwIdleMinutes" xml:space="preserve"><value>{0} λεπτά</value></data>
+  <data name="EmbHwIdleNow" xml:space="preserve"><value>Τα φορτωμένα μοντέλα αποφορτώνονται μετά από {0} λεπτά χωρίς χρήση.</value></data>
+  <data name="EmbHwIdleNowNever" xml:space="preserve"><value>Τα φορτωμένα μοντέλα παραμένουν στη μνήμη μέχρι να τα αποφορτώσει ένας διαχειριστής.</value></data>
+  <data name="EmbHwIdleSaved" xml:space="preserve"><value>Αποθηκεύτηκε: τα φορτωμένα μοντέλα αποφορτώνονται μετά από {0} λεπτά χωρίς χρήση.</value></data>
+  <data name="EmbHwIdleSavedNever" xml:space="preserve"><value>Αποθηκεύτηκε: τα φορτωμένα μοντέλα δεν αποφορτώνονται πλέον αυτόματα.</value></data>
+  <data name="EmbHwGpuSharingOff" xml:space="preserve"><value>Η κοινή χρήση της GPU με τα μοντέλα συνομιλίας είναι απενεργοποιημένη (ContextIndex:Embeddings:ShareGpuWithChat = false): τα μοντέλα ενσωματώσεων ούτε ελευθερώνουν χώρο για τα μοντέλα συνομιλίας ούτε τους παραχωρούν τη GPU.</value></data>
+  <data name="LuUnloadedIdle" xml:space="preserve"><value>Αποφορτώθηκε μετά από {0} λεπτά αδράνειας</value></data>
+  <data name="LuUnloadedForChat" xml:space="preserve"><value>Αποφορτώθηκε για να ελευθερωθεί η GPU για το {0}</value></data>
+  <data name="LuUnloadedManual" xml:space="preserve"><value>Αποφορτώθηκε από {0}</value></data>
+  <data name="LuCpuForChat" xml:space="preserve"><value>Στη CPU: τα μοντέλα συνομιλίας χρειάζονται τη GPU</value></data>
+  <data name="AiEvtGpuShared" xml:space="preserve"><value>Η GPU ελευθερώθηκε: αποφορτώθηκε το αδρανές μοντέλο ενσωματώσεων {0}</value></data>
+  <data name="AiEvtKind_gpu_shared" xml:space="preserve"><value>Ένα μοντέλο ενσωματώσεων ελευθέρωσε τη GPU</value></data>
+  <data name="Svc_EmbeddingIdleUnloadRange" xml:space="preserve"><value>Ο χρόνος αδράνειας πρέπει να είναι μεταξύ 0 (ποτέ) και 10080 λεπτών (μία εβδομάδα).</value></data>
 </root>

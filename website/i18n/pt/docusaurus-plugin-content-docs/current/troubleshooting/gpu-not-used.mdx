@@ -112,7 +112,7 @@ Não é necessário CUDA, ROCm nem um SDK: o Vulkan é incluído no controlador 
 | <span class="ci-msg">O autoteste da GPU falhou neste dispositivo.</span> | A resposta curta de teste na GPU falhou. | Atualize o controlador e, em seguida, selecione <span class="ci-ui">Tentar a GPU novamente</span>. |
 | <span class="ci-msg">No autoteste, a GPU foi claramente mais lenta do que a CPU.</span> | A GPU atingiu menos de 90 % da velocidade da CPU (típico de GPU integradas pouco potentes). | Nada: a CPU é mais rápida neste caso. Após uma atualização do controlador, <span class="ci-ui">Tentar a GPU novamente</span> efetua uma nova medição. |
 | <span class="ci-msg">A GPU falhou durante uma resposta (reposição do controlador ou dispositivo removido); a CPU é usada até tentar novamente.</span> | O controlador foi reposto, o computador entrou em suspensão ou uma eGPU foi desligada durante uma resposta. | Verifique o controlador e, em seguida, selecione <span class="ci-ui">Tentar a GPU novamente</span>. |
-| <span class="ci-msg">Um passo anterior da GPU não terminou (o processo terminou durante ele). A GPU fica desligada até tentar novamente.</span> | O ContextIndex terminou durante um passo da GPU (uma falha do controlador ou o processo foi terminado à força). Não volta a tentar por iniciativa própria, para que um controlador com falhas não provoque a sua falha em cada arranque. | Corrija a causa (atualize o controlador) e, em seguida, selecione <span class="ci-ui">Tentar a GPU novamente</span>. |
+| <span class="ci-msg">Um passo anterior da GPU não terminou (o processo terminou durante ele). A GPU fica desativada até tentar novamente.</span> | O ContextIndex terminou durante um passo da GPU (uma falha do controlador ou o processo foi terminado à força). Não volta a tentar por iniciativa própria, para que um controlador com falhas não provoque a sua falha em cada arranque. | Corrija a causa (atualize o controlador) e, em seguida, selecione <span class="ci-ui">Tentar a GPU novamente</span>. |
 | <span class="ci-msg">O ContextIndex iniciou sem uma GPU utilizável e executa a versão para CPU do llama.cpp. Reinicie o ContextIndex para usar a GPU.</span> | A versão para CPU foi carregada neste processo (a aceleração por GPU estava desativada ou nenhuma GPU era utilizável nesse momento). Não é possível mudar de runtime sem reiniciar. | Reinicie o ContextIndex. |
 
 ### Tentar a GPU novamente {#retry-gpu}
@@ -199,6 +199,20 @@ No Windows 10, o DirectML do sistema é demasiado antigo (é necessária a vers�
 
 Quando não é possível utilizar DirectML, o estado dos embeddings apresenta `CPU (… threads); GPU unavailable: …` com o motivo, por exemplo,
 `DirectML is only available on Windows` ou `this build does not include DirectML (build with -p:ContextIndexDirectML=true)`.
+
+### O modelo de embedding deixou a GPU a um modelo de chat {#embeddings-and-chat-share-a-gpu}
+
+Os modelos de embedding locais e os modelos de chat locais partilham uma GPU, e os modelos de chat têm prioridade
+([GPU partilhadas com os modelos de chat](../user-guide/models-and-embeddings#idle-unload)):
+
+| O que vê | Causa | O que fazer |
+|---|---|---|
+| O modelo de embedding é executado no CPU com <span class="ci-ui">Os modelos de chat carregados nesta GPU precisam da sua memória: …</span> (linha em tempo real: <span class="ci-ui">No CPU: os modelos de chat precisam da GPU</span>) | Ao ser carregado, os modelos de chat da sua GPU deixavam-lhe pouca memória de vídeo. | Nada, se o CPU for suficientemente rápido (os modelos int8 são). Caso contrário, descarregue o modelo de chat ou atribua-lhe outra GPU; o modelo de embedding passa para a GPU no próximo carregamento (após a sua descarga por inatividade ou <span class="ci-ui">Descarregar da memória</span>). |
+| Os eventos de um modelo de chat mostram <span class="ci-ui">GPU libertada: o modelo de embedding inativo … foi descarregado</span>; o modelo de embedding indica <span class="ci-ui">Descarregado para libertar a GPU para …</span> | O modelo de chat não cabia na memória livre da GPU ao lado do modelo de embedding inativo. | Nada: o modelo de embedding volta a ser carregado na próxima utilização, no CPU enquanto o modelo de chat precisar da GPU. |
+| Um modelo de embedding não está carregado: <span class="ci-ui">Descarregado após 15 min de inatividade</span> | Não foi utilizado durante o seu tempo de inatividade. | Nada; para que fique carregado mais tempo, aumente <span class="ci-ui">Descarregar após</span> no separador Hardware (`0`: nunca). |
+
+`ContextIndex:Embeddings:ShareGpuWithChat = false` desativa a partilha: então ambos usam a GPU sem se terem em conta, e a memória de vídeo
+pode transbordar para a memória do sistema partilhada, muito mais lenta.
 
 ## Recolher informações antes de pedir ajuda {#collect-information-before-asking-for-help}
 

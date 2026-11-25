@@ -152,9 +152,15 @@ public static class ModelRuntimeEventKinds
     public const string PlacementFallback = "placement-fallback";
     /// <summary>The model's pinned GPU is missing or unusable: the automatic placement was loaded.</summary>
     public const string DevicePinFallback = "device-pin-fallback";
+    /// <summary>
+    /// Before the model loaded, an idle local embedding model was released from its GPU to make room (<see cref="ModelRuntimeEvent.ForModel"/>:
+    /// the embedding model; <see cref="ModelRuntimeEvent.Detail"/>: the memory).
+    /// </summary>
+    public const string GpuShared = "gpu-shared";
 
     public static readonly IReadOnlyList<string> All =
-        [Loaded, AutoLoaded, Reloaded, LoadFailed, EjectRequested, Ejected, EjectedForced, UnloadedIdle, UnloadedSchedule, UnloadedForRoom, Refused, PlacementFallback, DevicePinFallback];
+        [Loaded, AutoLoaded, Reloaded, LoadFailed, EjectRequested, Ejected, EjectedForced, UnloadedIdle, UnloadedSchedule, UnloadedForRoom, Refused, PlacementFallback, DevicePinFallback,
+            GpuShared];
 
     /// <summary>The <see cref="ModelRuntimeEvent.Reason"/> of a refusal because the model does not fit (memory budget).</summary>
     public const string NoMemoryReason = "not enough memory";
@@ -164,6 +170,11 @@ public static class ModelRuntimeEventKinds
     /// <summary>A refusal because there was no room for the model (not because automatic loading is off).</summary>
     public static bool IsNoRoom(ModelRuntimeEvent entry) => entry.Kind == Refused && entry.Reason is NoMemoryReason or TooManyReason;
 }
+
+/// <summary>The video memory the loaded chat models reserve on one GPU (<see cref="ChatModelRuntime.GpuReservations"/>).</summary>
+/// <param name="DeviceId">The GPU's stable id.</param>
+/// <param name="Models">The chat models on it (<c>provider:name</c>).</param>
+public sealed record GpuReservation(string DeviceId, long Bytes, IReadOnlyList<string> Models);
 
 /// <summary>One entry of a model's event log (kept in memory, the most recent first; also written to the application log and the audit log).</summary>
 public sealed record ModelRuntimeEvent
@@ -181,7 +192,7 @@ public sealed record ModelRuntimeEvent
     public int? Minutes { get; init; }
     /// <summary>The schedule of a scheduled unload ("Nightly (20:00–06:00)").</summary>
     public string? Schedule { get; init; }
-    /// <summary>The model that needed the room (<see cref="ModelRuntimeEventKinds.UnloadedForRoom"/>).</summary>
+    /// <summary>The model that needed the room (<see cref="ModelRuntimeEventKinds.UnloadedForRoom"/>), or the embedding model released for this one (<see cref="ModelRuntimeEventKinds.GpuShared"/>).</summary>
     public string? ForModel { get; init; }
     public int? LoadMs { get; init; }
     /// <summary>The instance the event is about (null: the whole model).</summary>

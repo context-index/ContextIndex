@@ -24,7 +24,7 @@ description: "Αφαιρέστε το ContextIndex: διακόψτε τη λει
 | Υπηρεσία χρήστη Linux | `systemctl --user disable --now contextindex; rm ~/.config/systemd/user/contextindex.service` |
 | Υπηρεσία συστήματος Linux | `sudo contextindex service uninstall`, ή χειροκίνητα `sudo systemctl disable --now contextindex; sudo rm /etc/systemd/system/contextindex.service; sudo systemctl daemon-reload`. Ο χρήστης υπηρεσίας `contextindex` και ο κατάλογος `/var/lib/contextindex` παραμένουν: εκτελέστε `sudo userdel contextindex` και διαγράψτε τον κατάλογο δεδομένων όπως περιγράφεται παρακάτω. |
 | Πράκτορας εκκίνησης macOS | `launchctl bootout gui/$(id -u)/org.contextindex.web; rm ~/Library/LaunchAgents/org.contextindex.web.plist` (το παράδειγμα του συμπιεσμένου αρχείου: `local.contextindex` και `local.contextindex.plist`) |
-| Docker | `docker compose -f compose.release.yaml down` (προσθέστε το αρχείο επικάλυψης της PostgreSQL αν το χρησιμοποιείτε) |
+| Docker | `docker compose -f compose.release.yaml down` (προσθέστε το αρχείο επικάλυψης του PostgreSQL αν το χρησιμοποιείτε) |
 
 Αφαιρέστε επίσης το ContextIndex από τη διαμόρφωση MCP των πρακτόρων προγραμματισμού σας (για το Claude Code: `claude mcp remove contextindex`), διαφορετικά θα
 προσπαθούν να εκκινήσουν το `contextindex mcp`.
@@ -95,7 +95,7 @@ rm -rf ~/Library/Application\ Support/ContextIndex
 
 ### Βάσεις δεδομένων PostgreSQL {#postgresql-databases}
 
-Με την PostgreSQL, τα δεδομένα βρίσκονται στον διακομιστή, όχι στον κατάλογο δεδομένων. Εμφανίστε τη λίστα των βάσεων δεδομένων αυτής της εγκατάστασης:
+Με το PostgreSQL, τα δεδομένα βρίσκονται στον διακομιστή, όχι στον κατάλογο δεδομένων. Εμφανίστε τη λίστα των βάσεων δεδομένων αυτής της εγκατάστασης:
 
 ```sql
 SELECT datname FROM pg_database WHERE datname = 'contextindex' OR datname LIKE 'ci\_%';

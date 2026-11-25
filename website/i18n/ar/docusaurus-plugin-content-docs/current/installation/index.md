@@ -3,7 +3,7 @@ title: "التثبيت"
 description: "اختر طريقة تثبيت ContextIndex: أرشيف إصدار لكل منصة، أو Docker، أو SQLite أو PostgreSQL؛ وما يُثبَّت وأين."
 ---
 
-يُثبَّت ContextIndex باستخراج أرشيف أو بتشغيل حاوية. لا يوجد برنامج تثبيت، ولا إدخال في سجل النظام، ولا تغيير على مستوى النظام: البرنامج عبارة عن مجلد، وكل ما يخزّنه موجود في **دليل البيانات** الخاص به.
+يُثبَّت ContextIndex باستخراج أرشيف أو بتشغيل حاوية. لا يوجد برنامج تثبيت، ولا إدخال في سجل النظام، ولا تغيير على مستوى النظام: البرنامج عبارة عن مجلد، وكل ما يخزّنه موجود في **دليل بياناته**.
 
 ## اختر طريقة التثبيت {#choose-your-installation}
 
@@ -23,7 +23,7 @@ description: "اختر طريقة تثبيت ContextIndex: أرشيف إصدار
 |---|---|---|
 | البرنامج: `web/` (مضيف الويب) و`cli/` (أداة سطر الأوامر وخادم MCP المحلي) | المجلد الذي تستخرج الأرشيف فيه، أو صورة الحاوية | نعم: مجلد جديد لكل إصدار |
 | البيانات: قواعد البيانات، وحلقة المفاتيح، والنماذج، ونسخ Git المرآتية، والمكوّنات الإضافية، والنسخ الاحتياطية | [دليل البيانات](./administration/data-directory) | لا: تبقى وتُرقّى في مكانها |
-| قواعد بيانات PostgreSQL (عند استخدام PostgreSQL فقط) | خادم PostgreSQL الخاص بك | لا: تُرقّى باستخدام `contextindex migrate --confirm-backup` |
+| قواعد بيانات PostgreSQL (عند استخدام PostgreSQL فقط) | خادم PostgreSQL لديك | لا: تُرقّى باستخدام `contextindex migrate --confirm-backup` |
 
 دليل البيانات الافتراضي:
 
@@ -75,14 +75,14 @@ contextindex-<version>-<platform>/
 sha256sum -c SHA256SUMS.txt --ignore-missing
 ```
 
-يوقّع مسار إصدار البرمجيات ملف `SHA256SUMS.txt` باستخدام Sigstore دون مفتاح، ويأتي كل ملف مع إقرار يثبت منشأ البناء.
-تتضمّن صفحة [التحقق من التنزيل](./installation/verify-download) الأوامر الخاصة بأنظمة Windows وmacOS وLinux، والتحقق من التوقيع باستخدام cosign، وأداة .NET وصورة Docker:
+يوقّع مسار الإصدار ملف `SHA256SUMS.txt` باستخدام Sigstore دون مفتاح، ويأتي كل ملف مع إقرار يثبت منشأ البناء.
+تتضمّن صفحة [التحقق من التنزيل](./installation/verify-download) أوامر أنظمة Windows وmacOS وLinux، والتحقق من التوقيع باستخدام cosign، وأداة .NET وصورة Docker:
 
 ```bash
 gh attestation verify contextindex-<version>-linux-x64.tar.gz --repo context-index/ContextIndex
 ```
 
-:::note[توقيع الشيفرة]
+:::note[توقيع الكود البرمجي]
 
 ملفات macOS التنفيذية موقّعة بأسلوب ad-hoc، ولم تخضع لتوثيق Apple: يمنع macOS تشغيلها إلى أن تزيل سمة الحجر (راجع
 [macOS](./installation/macos#gatekeeper-and-quarantine)). ملفات Windows التنفيذية غير موقّعة باستخدام Authenticode: قد يعرض Windows SmartScreen تحذيرًا عند تشغيلها للمرة الأولى (راجع [Windows](./installation/windows#smartscreen)). تجد شرحًا لكلا التحذيرين في صفحة
@@ -96,8 +96,8 @@ gh attestation verify contextindex-<version>-linux-x64.tar.gz --repo context-ind
 2. شغّل مضيف الويب وافتح `http://127.0.0.1:5184`.
 3. أكمل [إعداد التشغيل الأول](./getting-started/first-run-setup): اختر قاعدة البيانات وأنشئ حساب المسؤول.
 4. اختياري: نزّل نموذج التضمين («الذكاء الاصطناعي ← النماذج والتضمينات») للبحث الدلالي.
-5. أضف المشاريع، وفهرِسها، واربط وكلاء البرمجة لديك ([البدء السريع](./getting-started/quick-start)).
-6. للاستخدام الدائم: شغّل ContextIndex [كخدمة](./administration/running-as-a-service) (`contextindex service install` على
+5. أضف المشاريع، وفهرِسها، واربط وكلاء البرمجة ([البدء السريع](./getting-started/quick-start)).
+6. للاستخدام الدائم: شغّل ContextIndex [بوصفه خدمة](./administration/running-as-a-service) (`contextindex service install` على
    Windows وLinux) أو عند تسجيل الدخول، وخطّط لإنشاء [نسخ احتياطية](./installation/backup-and-restore).
 
 ## صفحات هذا القسم {#pages-of-this-section}

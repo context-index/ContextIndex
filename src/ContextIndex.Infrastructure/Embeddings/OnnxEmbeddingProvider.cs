@@ -45,7 +45,7 @@ namespace ContextIndex.Infrastructure.Embeddings;
 /// by ONNX Runtime.
 /// </para>
 /// </remarks>
-public sealed class OnnxEmbeddingProvider : ITokenCountingEmbeddingProvider, IDisposable
+public sealed class OnnxEmbeddingProvider : ITokenCountingEmbeddingProvider, IResidentEmbeddingModel, IDisposable
 {
     /// <summary>Padded tokens per GPU batch (texts × padded length).</summary>
     private const int GpuBatchTokens = 8192;
@@ -86,6 +86,12 @@ public sealed class OnnxEmbeddingProvider : ITokenCountingEmbeddingProvider, IDi
     private EmbeddingExecution execution = new();
     private bool loaded;
     private bool disposed;
+    private readonly TimeProvider clock;
+    /// <summary>When the last call began or ended, the placement the current sessions were loaded for, when, and the last unload (under the load lock).</summary>
+    private DateTimeOffset? lastUsedAt;
+    private DateTimeOffset? loadedAt;
+    private EmbeddingDevicePlan? loadedPlan;
+    private EmbeddingUnloadInfo? lastUnload;
 
     public OnnxEmbeddingProvider(EmbeddingProfile profile, string modelsDirectory) : this(profile, modelsDirectory, DefaultParallelism)
     {
@@ -97,9 +103,11 @@ public sealed class OnnxEmbeddingProvider : ITokenCountingEmbeddingProvider, IDi
     /// <param name="options">Hardware acceleration settings (default: <see cref="EmbeddingAcceleration.Auto"/>).</param>
     /// <param name="logger">Receives the chosen execution provider and fallback reasons.</param>
     /// <param name="planner">Where the model runs (default: <paramref name="options"/> alone, <see cref="ConfiguredEmbeddingDevicePlanner"/>).</param>
+    /// <param name="time">The clock of the last use (the idle unload); default the system clock.</param>
     public OnnxEmbeddingProvider(EmbeddingProfile profile, string modelsDirectory, int parallelism, EmbeddingOptions? options = null, ILogger? logger = null,
-        IEmbeddingDevicePlanner? planner = null)
+        IEmbeddingDevicePlanner? planner = null, TimeProvider? time = null)
     {
+        clock = time ?? TimeProvider.System;
         this.profile = profile;
         modelDirectory = Path.Combine(modelsDirectory, ModelCatalog.SafeDirectoryName(profile.Model));
         Dimensions = profile.Dimensions;
@@ -118,6 +126,8 @@ public sealed class OnnxEmbeddingProvider : ITokenCountingEmbeddingProvider, IDi
     public static int DefaultParallelism => Math.Clamp(Environment.ProcessorCount / 2, 1, 16);
 
     public string ModelKey => profile.ModelKey;
+    /// <summary>The profile's model id.</summary>
+    public string Model => profile.Model;
     public int Dimensions { get; private set; }
     public string ModelDirectory => modelDirectory;
 
@@ -496,8 +506,11 @@ public sealed class OnnxEmbeddingProvider : ITokenCountingEmbeddingProvider, IDi
             {
                 Volatile.Write(ref current, Load(placement));
                 Volatile.Write(ref loaded, true);
+                loadedAt = clock.GetUtcNow();
+                loadedPlan = placement;
             }
             current!.Users++;
+            lastUsedAt = clock.GetUtcNow();
             return current;
         }
     }
@@ -506,6 +519,7 @@ public sealed class OnnxEmbeddingProvider : ITokenCountingEmbeddingProvider, IDi
     {
         lock (loadLock)
         {
+            if (ReferenceEquals(sessions, current)) lastUsedAt = clock.GetUtcNow();
             sessions.Users--;
             if (sessions.Retired && sessions.Users == 0) sessions.DisposeSessions();
         }
@@ -528,6 +542,19 @@ public sealed class OnnxEmbeddingProvider : ITokenCountingEmbeddingProvider, IDi
             EmbeddingExecution result;
             string? failure = null;
             var lost = placement.Gpu is not null && sessions.Placement != placement.PlacementKey;
+            // The GPU is shared with the chat models: when the ones loaded there need its memory, this model loads on the CPU (decided per load;
+            // the sessions keep the planned key, so the next calls do not reload it until it is unloaded or the plan changes).
+            if (placement.Gpu is not null && !lost)
+            {
+                var admitted = AdmitGpu(placement);
+                if (admitted.Gpu is null)
+                {
+                    logger.LogInformation("Embedding model {Model}: {Reason} ({Detail}); loading it on the CPU.", profile.Model,
+                        EmbeddingHardwareReasons.Describe(admitted.Reason), admitted.Detail);
+                    failure = admitted.Detail;
+                }
+                placement = admitted;
+            }
             var gpu = placement.Gpu is { } target && !lost ? TryLoadGpu(modelPath, target, out failure) : null;
             if (gpu is not null)
             {
@@ -547,13 +574,15 @@ public sealed class OnnxEmbeddingProvider : ITokenCountingEmbeddingProvider, IDi
                 var cpu = CreateCpuSession(modelPath);
                 ReadMetadata(cpu);
                 sessions.Cpu = cpu;
-                var reason = lost ? EmbeddingHardwareReasons.DeviceLost : failure is not null ? EmbeddingHardwareReasons.LoadFailed : placement.Reason;
+                var reason = lost ? EmbeddingHardwareReasons.DeviceLost
+                    : placement.Reason == EmbeddingHardwareReasons.GpuChatMemory ? EmbeddingHardwareReasons.GpuChatMemory
+                    : failure is not null ? EmbeddingHardwareReasons.LoadFailed : placement.Reason;
                 if (lost) failure = lostDetail;
                 var status = $"CPU ({parallelism} threads)";
                 // A GPU was wanted but cannot be used: the status says why (a chosen or automatic CPU is not a fallback).
                 if (reason is EmbeddingHardwareReasons.LoadFailed or EmbeddingHardwareReasons.DeviceLost or EmbeddingHardwareReasons.UnsupportedOs
                     or EmbeddingHardwareReasons.NoDirectMl or EmbeddingHardwareReasons.NoDevice or EmbeddingHardwareReasons.DirectMlOutdated
-                    or EmbeddingHardwareReasons.NoCoreMl or EmbeddingHardwareReasons.IntegratedFp16)
+                    or EmbeddingHardwareReasons.NoCoreMl or EmbeddingHardwareReasons.IntegratedFp16 or EmbeddingHardwareReasons.GpuChatMemory)
                 {
                     var why = failure ?? EmbeddingHardwareReasons.Describe(reason);
                     status += $"; GPU unavailable: {why}";
@@ -773,22 +802,64 @@ public sealed class OnnxEmbeddingProvider : ITokenCountingEmbeddingProvider, IDi
         return value;
     }
 
+    /// <summary>The planner's verdict on a GPU placement at load time (the chat models on that GPU); a failing planner never blocks a load.</summary>
+    private EmbeddingDevicePlan AdmitGpu(EmbeddingDevicePlan placement)
+    {
+        try { return planner.Admit(profile, placement); }
+        catch (Exception ex) when (ex is not OutOfMemoryException)
+        {
+            logger.LogDebug(ex, "Checking the GPU memory of the chat models for {Model} failed", profile.Model);
+            return placement;
+        }
+    }
+
     /// <summary>
     /// Unloads the model to free its memory: the current sessions are retired (calls that run on them finish, and the sessions are disposed
     /// after the last one), and the next call loads the model again where it is planned. Returns false when it was not loaded.
     /// </summary>
-    public bool Unload()
+    public bool Unload() => TryUnload(new EmbeddingUnloadRequest(new EmbeddingUnloadInfo { Kind = EmbeddingUnloadKinds.Manual, At = clock.GetUtcNow() }, OnlyIdle: false)) is not null;
+
+    /// <summary>The model's state now (one snapshot under the load lock).</summary>
+    public EmbeddingResidency Residency
     {
+        get
+        {
+            lock (loadLock)
+            {
+                var sessions = current;
+                return new EmbeddingResidency(sessions is not null && !disposed, sessions is { Users: > 0 }, lastUsedAt, sessions is null ? null : loadedAt,
+                    sessions is null ? null : loadedPlan, Volatile.Read(ref execution), lastUnload);
+            }
+        }
+    }
+
+    /// <summary>
+    /// Unloads the model when <paramref name="request"/> allows it, decided under the load lock that every call takes to start: an idle-only
+    /// request never unloads a model a call runs on, nor one used after <see cref="EmbeddingUnloadRequest.NotUsedSince"/>, nor one that is not
+    /// on <see cref="EmbeddingUnloadRequest.OnGpu"/>. A call that starts afterwards loads the model again. Returns the unload (with where it
+    /// ran), or null when nothing was unloaded.
+    /// </summary>
+    public EmbeddingUnloadInfo? TryUnload(EmbeddingUnloadRequest request)
+    {
+        EmbeddingUnloadInfo info;
         lock (loadLock)
         {
-            if (disposed || current is not { } sessions) return false;
+            if (disposed || current is not { } sessions) return null;
+            if (request.OnlyIdle && sessions.Users > 0) return null;
+            if (request.NotUsedSince is { } since && lastUsedAt is { } used && used > since) return null;
+            var was = Volatile.Read(ref execution);
+            if (request.OnGpu is { } gpu && !(was.OnGpu && loadedPlan?.Gpu?.StableId == gpu)) return null;
+            info = request.Reason with { Was = was.Status };
             Retire(sessions);
             Volatile.Write(ref current, null);
             Volatile.Write(ref loaded, false);
             Volatile.Write(ref execution, new EmbeddingExecution());
+            loadedPlan = null;
+            loadedAt = null;
+            lastUnload = info;
         }
-        logger.LogInformation("Embedding model {Model} was unloaded; it is loaded again at its next use.", profile.Model);
-        return true;
+        logger.LogInformation("Embedding model {Model} was unloaded ({Reason}); it is loaded again at its next use.", profile.Model, info.Describe());
+        return info;
     }
 
     /// <remarks>Sessions still used by a running call are disposed when that call ends.</remarks>

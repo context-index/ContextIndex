@@ -68,7 +68,7 @@ herkese açık olduğunda etkinleştirilen GitHub Actions ile çalışır.
 - **İncelemeden önce tam doğrulama çalıştırılır**; bu işlem, güncel `main` dalıyla birleştirilmiş dal üzerinde yapılır: uyarısız bir Release derlemesi ve
   dört test paketi (birim, PostgreSQL dahil entegrasyon, bUnit, uçtan uca; [Testler](./testing.md)). GitHub Actions kullanılmadığı sürece
   doğrulama yerel olarak çalıştırılır ve sonuçlar çekme isteği açıklamasına eklenir: sayılar, zaman zaman başarısız olduğu bilinen testlerin yeniden çalıştırılması
-  ([ilke](./testing.md#flaky-tests)), kullanıcı arayüzü değişikliklerinin açık ve koyu moddaki ekran görüntüleri.
+  ([politika](./testing.md#flaky-tests)), kullanıcı arayüzü değişikliklerinin açık ve koyu moddaki ekran görüntüleri.
 - **Çekme isteği şablonu** (`.github/pull_request_template.md`), bir özet, doğrulama bilgileri ve *Yazarlık ve
   kaynak bilgisi* ister: yazarlar, hak sahibi olabilecek bir işveren veya müşteri, üçüncü taraf materyalleri, harici araçlardan gelen materyaller. Şablondaki
   onay kutuları yalnızca bilgi amaçlıdır; CCA'nın kabulü anlamına gelmez.
@@ -362,7 +362,7 @@ ayrıştırıldığını ve `[Unreleased]` bölümünün 3 ila 10 öne çıkan m
 bir paket kaynağına göndermez ve işlem hattında NuGet API anahtarı yoktur. Bunları yayımlamak için önce depo sahibinin kararı, ardından şunlar gerekir:
 `ContextIndex.*` kimlik önekinin ayrılması, yalnızca `release` ortamında gizli değer olarak tutulan ve bu paket kimlikleriyle sınırlandırılmış bir API anahtarı, yayımlama
 işlerinde bir gönderme adımı (GitHub sürümünden sonra, tam olarak test edilen dosyaların `dotnet nuget push` ile gönderilmesi, `--skip-duplicate`) ve
-`scripts/ci/check-workflows.py` içinde bir ilke denetimi. CLI paketleri, nuget.org'un 250 MB sınırının oldukça altındadır; `check-cli-tool-packages.py` bunu da
+`scripts/ci/check-workflows.py` içinde bir politika denetimi. CLI paketleri, nuget.org'un 250 MB sınırının oldukça altındadır; `check-cli-tool-packages.py` bunu da
 denetler. O zamana kadar kullanıcılar `--source <folder>` ile kurulum yapar.
 
 Windows, macOS ve Linux komutlarını, SmartScreen ve Gatekeeper'ı, .NET aracını ve Docker'ı kapsayan kullanıcı kılavuzu
@@ -519,7 +519,7 @@ sonlandırdı; önizlemeden çıktığında yeniden test edilmeye değer, Linux'
 
 | İş akışı | Tetikleyici | Amaç |
 |---|---|---|
-| `ci.yml` | `main` / `feature/**` dallarına gönderim, çekme istekleri, elle, `workflow_call` | Dört platformda derleme ve tüm test paketleri, Docker görüntüsü ve Compose, iş akışı ilkeleri, güvenlik açığı bulunan paketler, sürüm betiklerinin kendi kendini testi, SDK paketleme, CLI araç paketleri (paketleme, kontrol, paketlerden kurulum ve çalıştırma; *Dependencies, release scripts, plugin SDK package* işinde). Ayrıca test aşamasının CI geçiş kontrolü. |
+| `ci.yml` | `main` / `feature/**` dallarına gönderim, çekme istekleri, elle, `workflow_call` | Dört platformda derleme ve tüm test paketleri, Docker görüntüsü ve Compose, iş akışı politikaları, güvenlik açığı bulunan paketler, sürüm betiklerinin kendi kendini testi, SDK paketleme, CLI araç paketleri (paketleme, kontrol, paketlerden kurulum ve çalıştırma; *Dependencies, release scripts, plugin SDK package* işinde). Ayrıca test aşamasının CI geçiş kontrolü. |
 | `codeql.yml` | `main` dalına gönderim ve çekme istekleri, haftalık | CodeQL C#; sonuçlar yalnızca `CODE_SCANNING_ENABLED` değeri `true` olduğunda kod taramasına gider, aksi takdirde `codeql-csharp-sarif` çıktısı olarak saklanır. |
 | `release.yml` | *Run workflow*, bir ön sürüm etiketinin gönderilmesi | Release işlem hattı. |
 | `cla.yml` | çekme istekleri, yorumlar | [CCA denetimi](#the-cca-check). |
@@ -561,7 +561,7 @@ her çalışması deneme çalışması olarak kalır.
 
 ## Güvenlik açıklarını bildirme {#reporting-vulnerabilities}
 
-Herkese açık bir sorun kaydı açmak yerine güvenlik açıklarını bakım sorumlularına özel olarak bildirin (deponun güvenlik ilkesine bakın).
+Herkese açık bir sorun kaydı açmak yerine güvenlik açıklarını bakım sorumlularına özel olarak bildirin (deponun güvenlik politikasına bakın).
 
 ## İlgili sayfalar {#related-pages}
 

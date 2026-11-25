@@ -103,7 +103,7 @@ olarak seçin. Aksi takdirde işletim sisteminin güven deposu kullanılır. İl
 
 ### İlk çalıştırma kurulumunda {#in-the-first-run-setup}
 
-<span class="ci-ui">Bunun yerine PostgreSQL kullan</span> seçeneğini seçin; ana bilgisayarı, bağlantı noktasını, hazırlık kullanıcısını, parolasını, yönetim
+<span class="ci-ui">Bunun yerine PostgreSQL kullan</span> seçeneğini seçin; ana bilgisayarı, portu, hazırlık kullanıcısını, parolasını, yönetim
 veritabanının adını ve TLS modunu girin, ardından <span class="ci-ui">Test et ve PostgreSQL kullan</span> seçeneğini seçin. Her alan ve denetim,
 [İlk çalıştırma kurulumu](../getting-started/first-run-setup#postgresql) sayfasında açıklanır.
 
@@ -127,7 +127,7 @@ ortam değişkenlerinde veya bir gizli bilgi deposunda tutun. CLI aynı ortam de
 | Alan | Varsayılan | Anlamı |
 |---|---|---|
 | <span class="ci-ui">Ana bilgisayar adı veya IP adresi</span> | – | Sunucu |
-| <span class="ci-ui">Bağlantı noktası</span> | 5432 | 1 ile 65535 arası |
+| <span class="ci-ui">Port</span> | 5432 | 1 ile 65535 arası |
 | <span class="ci-ui">Hazırlık kullanıcısı</span> | – | <span class="ci-ui">CREATEDB gerektirir; proje veritabanlarının ve şemalarının sahibidir.</span> |
 | <span class="ci-ui">Parola</span> | – | <span class="ci-ui">Şifrelenmiş olarak saklanır; bir daha asla gösterilmez.</span> Düzenleme sırasında boş bırakılırsa kayıtlı parola korunur. |
 | <span class="ci-ui">Çalışma zamanı kullanıcısı (önerilir)</span> | boş | <span class="ci-ui">Tüm okuma ve yazma işlemleri için CREATEDB yetkisi olmayan kısıtlı bir rol; boş = hazırlık kullanıcısı.</span> |
