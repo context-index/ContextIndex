@@ -351,7 +351,7 @@ public sealed class HfEmbeddingDownloadService(
             logger.LogInformation("Embedding model {Model} installed from Hugging Face ({Repository}@{Revision}/{File})", resolved.ModelId, resolved.Repository, resolved.Revision, resolved.OnnxPath);
             ContextIndex.Core.Diagnostics.ProductMetrics.ModelDownload("embedding", success: true);
             if (events is not null) await events.PublishAsync(new ModelInstalled(resolved.ModelId), CancellationToken.None);
-            await NotifyAsync(n => n.DownloadFinishedAsync(resolved.DisplayName, resolved.TotalBytes, actorId, CancellationToken.None), resolved.ModelId);
+            await NotifyAsync(n => n.EmbeddingDownloadFinishedAsync(resolved.DisplayName, resolved.TotalBytes, actorId, CancellationToken.None), resolved.ModelId);
         }
         catch (OperationCanceledException) when (cts.IsCancellationRequested)
         {
@@ -371,7 +371,7 @@ public sealed class HfEmbeddingDownloadService(
             // Our own messages (HTTP status, checksum, size, trial inference) are safe to send; file system errors may name local paths.
             var reason = ex is HttpRequestException or InvalidDataException or TimeoutException or TaskCanceledException ? ex.Message
                 : "The files could not be written or moved into place; see the server log.";
-            await NotifyAsync(n => n.DownloadFailedAsync(resolved.DisplayName, reason, actorId, CancellationToken.None), resolved.ModelId);
+            await NotifyAsync(n => n.EmbeddingDownloadFailedAsync(resolved.DisplayName, reason, actorId, CancellationToken.None), resolved.ModelId);
         }
         finally
         {

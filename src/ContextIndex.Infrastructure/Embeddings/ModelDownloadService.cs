@@ -129,12 +129,12 @@ public sealed class ModelDownloadService(IHttpClientFactory httpClientFactory, I
             await DeleteStagingAsync(staging);
             if (notifications is not null && !cancellationToken.IsCancellationRequested)
                 // Local I/O errors can name server paths: only checksum/size and HTTP errors are passed on as the reason.
-                await notifications.DownloadFailedAsync(model.Id, ex is InvalidDataException or HttpRequestException ? ex.Message : "The download failed; see the server log.",
+                await notifications.EmbeddingDownloadFailedAsync(model.Id, ex is InvalidDataException or HttpRequestException ? ex.Message : "The download failed; see the server log.",
                     null, CancellationToken.None);
             throw;
         }
         if (events is not null) await events.PublishAsync(new ModelInstalled(model.Id), CancellationToken.None);
-        if (notifications is not null) await notifications.DownloadFinishedAsync(model.Id, model.TotalBytes, null, CancellationToken.None);
+        if (notifications is not null) await notifications.EmbeddingDownloadFinishedAsync(model.Id, model.TotalBytes, null, CancellationToken.None);
     }
 
     /// <summary>Audits the end of a download (the actor is whoever started it: the administrator, or the CLI user).</summary>
