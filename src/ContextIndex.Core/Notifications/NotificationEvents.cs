@@ -165,6 +165,12 @@ public static class NotificationEventTypes
     // ---------------------------------------------------------------- updates
     public const string UpdateAvailable = "update.available";
 
+    // ---------------------------------------------------------------- plugin licenses
+    /// <summary>A plugin license expires soon (at the configured warning period, 7 days and 1 day before).</summary>
+    public const string PluginLicenseExpiring = "plugin.license_expiring";
+    /// <summary>A plugin license is not fully valid: grace period, expired, no seat, e-mail mismatch, clock turned back, invalid signature.</summary>
+    public const string PluginLicenseProblem = "plugin.license_problem";
+
     // ---------------------------------------------------------------- security
     public const string SignInLockout = "security.lockout";
     public const string ApiKeyCreated = "security.api_key_created";
