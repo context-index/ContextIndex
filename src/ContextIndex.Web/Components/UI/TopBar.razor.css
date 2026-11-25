@@ -42,9 +42,16 @@
 /* The support heart: a plain tool button; on hover and keyboard focus the heart takes the sponsor pink of the support page (calm, no motion). */
 .ci-topbar ::deep .ci-topbar-support:hover, .ci-topbar ::deep .ci-topbar-support:focus-visible { color: #db61a2; }
 .ci-topbar ::deep .ci-topbar-support:hover .ci-icon { fill: color-mix(in srgb, #db61a2 22%, transparent); }
-/* Small phones: the tools keep one row; the support page stays one tap away in the navigation drawer. */
+/* Small phones: every tool stays on one row, the heart included (it is hidden only while the support page is off). Below 420 px the
+   tools move closer and the language picker shows only its flag (its name stays the accessible name); below 360 px the help icon makes
+   room - the user menu keeps the Documentation entry. Every tool keeps its 40 px touch target. */
 @media (max-width: 419.98px) {
-    .ci-topbar ::deep .ci-topbar-support { display: none; }
+    .ci-topbar-tools { gap: 4px; }
+    .ci-topbar ::deep .ci-langpick-code, .ci-topbar ::deep .ci-langpick-chevron { display: none; }
+    .ci-topbar ::deep .ci-langpick-trigger { width: var(--ci-control-h); padding: 0; justify-content: center; }
+}
+@media (max-width: 359.98px) {
+    .ci-topbar ::deep .ci-topbar-help { display: none; }
 }
 @container ci-command (max-width: 239.98px) {
     .ci-command ::deep .ci-command-kbd { display: none; }
