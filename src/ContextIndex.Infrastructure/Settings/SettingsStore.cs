@@ -106,6 +106,7 @@ public sealed class SettingsStore(IServiceScopeFactory scopeFactory) : ISettings
         {
             if (!ok && !errors.ContainsKey(field)) errors[field] = [message];
         }
+        void Range(int value, int min, int max, string field) => Check(value >= min && value <= max, field, ServiceMessages.Format(ServiceMessages.ChatRange, min, max));
         Check(s.DefaultIntervalMinutes is >= 1 and <= 10080, nameof(s.DefaultIntervalMinutes), ServiceMessages.SettingsIntervalRange);
         Check(s.WatchDebounceSeconds is >= 1 and <= 600, nameof(s.WatchDebounceSeconds), ServiceMessages.SettingsDebounceRange);
         Check(s.MaxRetryAttempts is >= 1 and <= 10, nameof(s.MaxRetryAttempts), ServiceMessages.SettingsRetryRange);
@@ -128,8 +129,31 @@ public sealed class SettingsStore(IServiceScopeFactory scopeFactory) : ISettings
         foreach (var ext in s.CodeExtensions)
             Check(IsExtension(ext), nameof(s.CodeExtensions), ServiceMessages.Format(ServiceMessages.SettingsExtensionInvalid, ext));
         Check(s.GlobalExcludePatterns.Count <= 500, nameof(s.GlobalExcludePatterns), ServiceMessages.SettingsTooManyExcludes);
+        Range(s.IndexingParseWorkers, 0, 64, nameof(s.IndexingParseWorkers));
+        Range(s.IndexingWriteBatchSize, 0, 1000, nameof(s.IndexingWriteBatchSize));
+        Range(s.IndexingProgressPersistSeconds, 2, 300, nameof(s.IndexingProgressPersistSeconds));
+        Check(Enum.IsDefined(s.EmbeddingOverlap), nameof(s.EmbeddingOverlap), ServiceMessages.Format(ServiceMessages.ChatRange, 0, 2));
+        Range(s.EmbeddingBatchSize, 0, 1024, nameof(s.EmbeddingBatchSize));
+        Range(s.EmbeddingQueueDepth, 0, 64, nameof(s.EmbeddingQueueDepth));
+        Range(s.EmbeddingSessionsPerDevice, 0, 16, nameof(s.EmbeddingSessionsPerDevice));
+        Range(s.EmbeddingSessionsMin, 1, 16, nameof(s.EmbeddingSessionsMin));
+        Range(s.EmbeddingSessionsMax, 1, 16, nameof(s.EmbeddingSessionsMax));
+        Check(s.EmbeddingSessionsMin <= s.EmbeddingSessionsMax, nameof(s.EmbeddingSessionsMin), ServiceMessages.SettingsEmbeddingSessionsOrder);
+        Check(s.EmbeddingScheduler == SystemSettings.DefaultEmbeddingScheduler || ModelPlacementApi.IsValidStrategyId(s.EmbeddingScheduler),
+            nameof(s.EmbeddingScheduler), ServiceMessages.SettingsEmbeddingSchedulerInvalid);
+        Range(s.EmbeddingSkipMinChunks, 0, 100_000_000, nameof(s.EmbeddingSkipMinChunks));
+        Check(s.EmbeddingSkipFolders.Count <= 100, nameof(s.EmbeddingSkipFolders), ServiceMessages.SettingsTooManyExcludes);
+        foreach (var folder in s.EmbeddingSkipFolders)
+            Check(IsFolderName(folder), nameof(s.EmbeddingSkipFolders), ServiceMessages.Format(ServiceMessages.SettingsEmbeddingSkipFolderInvalid, folder));
+        Range(s.VectorIndexDeferMinVectors, 0, 10_000_000, nameof(s.VectorIndexDeferMinVectors));
+        Range(s.VectorIndexBuildMemoryMb, 64, 65_536, nameof(s.VectorIndexBuildMemoryMb));
         return errors;
     }
+
+    /// <summary>A single folder name: no separators, wildcards or control characters, not "." or "..".</summary>
+    internal static bool IsFolderName(string? name) =>
+        name is { Length: >= 1 and <= 100 } && name is not ("." or "..") && name.Trim() == name
+        && !name.Any(c => c is '/' or '\\' or '*' or '?' or '[' or ']' or ':' || char.IsControl(c));
 
     private static bool IsExtension(string ext) => ext.StartsWith('.') && ext.Length <= 16 && ext.Skip(1).All(char.IsAsciiLetterOrDigit);
 }

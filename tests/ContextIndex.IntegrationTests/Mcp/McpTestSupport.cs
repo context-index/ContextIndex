@@ -232,6 +232,12 @@ internal static class McpTestSupport
         // get_indexing_status
         var status = await CallOkAsync(client, "get_indexing_status", new() { ["projectId"] = "shop-db" });
         Assert.Equal(JsonValueKind.Object, status.ValueKind);
+        // Read-only indexing status: up-to-date flag, persisted progress of the last run, vector index states (none on SQLite).
+        var shopDb = status.GetProperty("projects").EnumerateArray().Single();
+        Assert.Contains(shopDb.GetProperty("upToDate").ValueKind, new[] { JsonValueKind.True, JsonValueKind.False });
+        Assert.Equal(JsonValueKind.Array, shopDb.GetProperty("vectorIndexes").ValueKind);
+        Assert.True(shopDb.GetProperty("lastRun").TryGetProperty("phase", out _));
+        Assert.True(shopDb.GetProperty("lastRun").GetProperty("filesProcessed").GetInt32() > 0);
 
         // get_architecture_map: components with roles, grouped by module; edges carry evidence.
         var architecture = await CallOkAsync(client, "get_architecture_map", new() { ["projectIds"] = new[] { "shop-backend", "shop-db" } });

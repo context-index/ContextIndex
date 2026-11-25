@@ -92,6 +92,7 @@ public static class Icons
     public const string Edit = "M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4";
     public const string Play = "M7 5l12 7-12 7z";
     public const string Stop = "M12 4a8 8 0 1 0 0 16a8 8 0 1 0 0-16zM9.5 9.5h5v5h-5z";
+    public const string Pause = "M12 4a8 8 0 1 0 0 16a8 8 0 1 0 0-16zM10 9v6M14 9v6";
     public const string Filter = "M4 5h16l-6 7.5V19l-4 2v-8.5z";
     public const string Menu = "M4 7h16M4 12h16M4 17h16";
     public const string More = "M5 12h.01M12 12h.01M19 12h.01";

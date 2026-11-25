@@ -463,6 +463,9 @@ The JSON objects of the requests and responses on this page. Property names are 
 | `startedAt` | string (date-time) | no |  |
 | `updatedAt` | string (date-time) | no |  |
 | `counters` | [`IndexRunCounters`](#schema-indexruncounters), nullable | no |  |
+| `stages` | array of [`IndexStageProgress`](#schema-indexstageprogress) | no |  |
+| `overallPercent` | number (double), nullable | no |  |
+| `etaSeconds` | number (double), nullable | no |  |
 | `percent` | number (double) | no |  |
 
 ### `IndexRunCounters` {#schema-indexruncounters}
@@ -529,6 +532,10 @@ The JSON objects of the requests and responses on this page. Property names are 
 | `error` | string, nullable | no |  |
 | `requestedBy` | string, nullable | no |  |
 | `timings` | [`IndexRunTimings`](#schema-indexruntimings), nullable | no |  |
+| `phase` | string, nullable | no |  |
+| `filesProcessed` | integer (int32) | no |  |
+| `embeddingsTotal` | integer (int32) | no |  |
+| `progressUpdatedAt` | string (date-time), nullable | no |  |
 
 ### `IndexRunTimings` {#schema-indexruntimings}
 
@@ -548,6 +555,33 @@ The JSON objects of the requests and responses on this page. Property names are 
 | `peakWorkingSetBytes` | integer (int64) | no |  |
 | `filesPerSecond` | number (double), nullable | no |  |
 | `embeddingsPerSecond` | number (double), nullable | no |  |
+
+### `IndexStageProgress` {#schema-indexstageprogress}
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `stage` | string | yes |  |
+| `state` | string | yes |  |
+| `done` | integer (int64) | yes |  |
+| `total` | integer (int64), nullable | yes |  |
+| `perSecond` | number (double), nullable | yes |  |
+| `etaSeconds` | number (double), nullable | yes |  |
+| `queueDepth` | integer (int32) | no | Default: `0`. |
+| `unit` | string | no | Default: `items`. |
+| `workers` | array of [`IndexWorkerProgress`](#schema-indexworkerprogress) | no |  |
+| `note` | string, nullable | no |  |
+
+### `IndexWorkerProgress` {#schema-indexworkerprogress}
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `id` | string | yes |  |
+| `label` | string | yes |  |
+| `state` | string | yes |  |
+| `done` | integer (int64) | yes |  |
+| `perSecond` | number (double), nullable | yes |  |
+| `current` | string, nullable | no |  |
+| `device` | string, nullable | no |  |
 
 ### `KnowledgeQualityReport` {#schema-knowledgequalityreport}
 

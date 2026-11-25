@@ -15,6 +15,16 @@ public sealed class Project
     public int? IntervalMinutes { get; set; }
     /// <summary>Per-project embedding profile override; null uses the global default profile.</summary>
     public string? EmbeddingProfileId { get; set; }
+
+    // Per-project overrides of the indexing pipeline's parallelism (null: the global setting under Administration > Settings; 0: automatic).
+    /// <summary>Parse workers of this project's runs (0-64; null: global).</summary>
+    public int? IndexingParseWorkers { get; set; }
+    /// <summary>Model sessions per device for this project's embedding (0-16; null: global).</summary>
+    public int? EmbeddingSessionsPerDevice { get; set; }
+    /// <summary>Texts per embedding batch (0-1024; null: global).</summary>
+    public int? EmbeddingBatchSize { get; set; }
+    /// <summary>Embedding batches prepared ahead (0-64; null: global).</summary>
+    public int? EmbeddingQueueDepth { get; set; }
     public DateTimeOffset CreatedAt { get; set; } = DateTimeOffset.UtcNow;
     public DateTimeOffset UpdatedAt { get; set; } = DateTimeOffset.UtcNow;
     public List<SourceFolder> Folders { get; set; } = [];

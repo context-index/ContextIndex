@@ -238,7 +238,7 @@ public sealed class KnowledgeTools(IServiceProvider services)
         }, cancellationToken);
 
     [McpServerTool(Name = "get_indexing_status", ReadOnly = true, Destructive = false, Idempotent = true, OpenWorld = false)]
-    [Description("Indexing state: running jobs with progress, last (successful) runs, pending embeddings, unresolved relationships and recent problems.")]
+    [Description("Indexing state (read-only): whether each project's index is up to date; the running run with an overall progress and ETA, its concurrent stages (scan, parse, write, corpus, link, embed, vector-index) each with counts, throughput, ETA and per-worker progress; paused runs; last (successful) runs; pending embeddings; unresolved relationships; recent problems; with projectId also the vector index state (PostgreSQL: deferred/building/ready, searches are exact until ready).")]
     public Task<IndexingStatus> GetIndexingStatus(
         [Description("Project id (optional).")] string? projectId = null,
         CancellationToken cancellationToken = default) =>

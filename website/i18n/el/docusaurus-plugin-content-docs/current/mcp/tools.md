@@ -23,7 +23,7 @@ description: Κάθε εργαλείο MCP του ContextIndex με τα ορί�
 | [`get_impact_diagram`](#get_impact_diagram) | Διάγραμμα ροής Mermaid των σχέσεων | «Σχεδιάστε τι χρησιμοποιεί το Orders.» |
 | [`get_project_structure`](#get_project_structure) | Υποέργα, λύσεις, εξαρτήσεις, σημεία εισόδου, δοκιμές, δέντρο φακέλων | «Ποια έργα περιλαμβάνονται στη λύση;» |
 | [`get_project_information`](#get_project_information) | Έργα, φάκελοι πηγών, κατάσταση Git, σύνδεσμοι, στατιστικά | «Ποια έργα έχουν ευρετηριαστεί;» |
-| [`get_indexing_status`](#get_indexing_status) | Ενεργές και πρόσφατες εκτελέσεις ευρετηρίασης, εκκρεμείς ενσωματώσεις, προβλήματα | «Είναι ενημερωμένο το ευρετήριο;» |
+| [`get_indexing_status`](#get_indexing_status) | Αν το ευρετήριο είναι ενημερωμένο, η ενεργή εκτέλεση ανά στάδιο και εργάτη με εκτιμώμενο χρόνο, εκτελέσεις σε παύση και πρόσφατες εκτελέσεις, κατάσταση του ευρετηρίου διανυσμάτων, προβλήματα | «Είναι ενημερωμένο το ευρετήριο;» |
 | [`get_architecture_map`](#get_architecture_map) | Μονάδες, υπηρεσίες, ελεγκτές, πρόσβαση σε δεδομένα και η μεταξύ τους επικοινωνία | «Εμφανίστε την αρχιτεκτονική του backend.» |
 | [`get_file_dependencies`](#get_file_dependencies) | Από τι εξαρτάται ένα αρχείο και τι εξαρτάται από αυτό | «Ποιος χρησιμοποιεί το Orders.cs;» |
 | [`get_cross_project_map`](#get_cross_project_map) | Σχέσεις μεταξύ έργων | «Πώς συνδέονται η εφαρμογή για κινητά και το API;» |
@@ -424,18 +424,25 @@ ContextIndex**, οι οποίοι δεν είναι τα υποέργα του �
 
 ## get_indexing_status {#get_indexing_status}
 
-> Κατάσταση ευρετηρίασης: εργασίες σε εξέλιξη με την πρόοδό τους, τελευταίες (επιτυχείς) εκτελέσεις, ενσωματώσεις σε εκκρεμότητα, ανεπίλυτες σχέσεις και πρόσφατα προβλήματα.
+> Κατάσταση ευρετηρίασης (μόνο ανάγνωση): αν το ευρετήριο κάθε έργου είναι ενημερωμένο· η ενεργή εκτέλεση με συνολική πρόοδο και εκτιμώμενο χρόνο ολοκλήρωσης, τα
+> ταυτόχρονα στάδιά της (scan, parse, write, corpus, link, embed, vector-index), καθένα με μετρητές, ρυθμό, εκτιμώμενο χρόνο και πρόοδο ανά εργάτη· εκτελέσεις σε παύση·
+> τελευταίες (επιτυχείς) εκτελέσεις· ενσωματώσεις σε εκκρεμότητα· ανεπίλυτες σχέσεις· πρόσφατα προβλήματα· με projectId επίσης η κατάσταση του ευρετηρίου διανυσμάτων
+> (PostgreSQL: deferred/building/ready, οι αναζητήσεις είναι ακριβείς μέχρι να γίνει ready).
 
 | Όρισμα | Τύπος | Προεπιλογή | Κανόνες |
 |---|---|---|---|
 | `projectId` | string | όλα τα αναγνώσιμα έργα | |
 
-**Αποτέλεσμα.** `projects[]` με `projectId`, `running`, `lastRun`, `lastSuccessfulRun`, `queuedRuns`, `documents`, `chunks`,
+**Αποτέλεσμα.** `projects[]` με `projectId`, `running`, `upToDate` (τίποτα σε εκτέλεση, στην ουρά ή σε παύση, η τελευταία εκτέλεση ολοκληρώθηκε και κάθε
+τμήμα έχει διάνυσμα), `progress` (η ενεργή εκτέλεση: `phase`, `overallPercent`, `etaSeconds`, `filesProcessed`/`filesTotal`,
+`embeddingsDone`/`embeddingsTotal` και `stages[]` με `stage`, `state`, `done`, `total`, `perSecond`, `etaSeconds`, `queueDepth`,
+`unit` και `workers[]` (`id`, `label`, `state`, `done`, `perSecond`, `current`, `device`)), `pausedRun`, `vectorIndexes[]` (μόνο με
+`projectId`: `modelKey`, `dimensions`, `state`, `vectors`), `lastRun`, `lastSuccessfulRun`, `queuedRuns`, `documents`, `chunks`,
 `embeddedChunks`, `unresolvedRelations` και `recentProblems[]` (`id`, `runId`, `stage`, `component`, `severity`, `message`, `attempts`,
 `createdAt`), και `recentRuns[]` (οι τελευταίες 10). Μια εκτέλεση: `id`, `projectId`, `status`, `trigger`, `fullRebuild`, `queuedAt`, `startedAt`,
 `finishedAt`, `durationSeconds`, `filesDiscovered`, `filesAdded`, `filesChanged`, `filesUnchanged`, `filesDeleted`, `filesRenamed`,
-`filesFailed`, `filesSkipped`, `chunksEmbedded`, `embeddingsPending`, `entitiesExtracted`, `relationsExtracted`, `summary`, `requestedBy`
-και `timings` (διάρκεια σταδίων σε χιλιοστά του δευτερολέπτου, byte που διαβάστηκαν, χρόνος και ποσοστό CPU, μέγιστη μνήμη ενεργού συνόλου, αρχεία και ενσωματώσεις ανά δευτερόλεπτο).
+`filesFailed`, `filesSkipped`, `chunksEmbedded`, `embeddingsPending`, `entitiesExtracted`, `relationsExtracted`, `summary`, `requestedBy`,
+`phase`, `filesProcessed`, `embeddingsTotal`, `progressUpdatedAt` (η πρόοδος που αποθήκευσε η εκτέλεση όσο εργαζόταν) και `timings` (διάρκεια σταδίων σε χιλιοστά του δευτερολέπτου, byte που διαβάστηκαν, χρόνος και ποσοστό CPU, μέγιστη μνήμη ενεργού συνόλου, αρχεία και ενσωματώσεις ανά δευτερόλεπτο).
 
 ## get_architecture_map {#get_architecture_map}
 

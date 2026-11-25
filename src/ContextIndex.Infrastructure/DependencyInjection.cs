@@ -85,6 +85,8 @@ public static class DependencyInjection
         services.AddSingleton<IPluginAnalyzerSource>(sp => sp.GetRequiredService<PluginRuntime>());
         // Placement strategies of model-placement plugins for the chat model runtime (with the plugins' license context).
         services.AddSingleton<ContextIndex.Modules.Chat.Runtime.IModelPlacementStrategySource, PluginPlacementStrategySource>();
+        // Embedding schedulers and progress observers of indexing-engine plugins (parallel indexing; licence-gated per call).
+        services.AddSingleton<ContextIndex.Modules.Indexing.Engine.IIndexingEngineSource, PluginIndexingEngineSource>();
         services.AddSingleton<InstanceIdentity>();
         services.AddScoped<PluginTrustStore>();
         services.AddScoped<PluginLicenseService>();
@@ -128,6 +130,7 @@ public static class DependencyInjection
         services.AddSingleton<IKnowledgeIndexWriter>(sp => sp.GetRequiredService<KnowledgeStoreRouter>());
         services.AddSingleton<IKnowledgeIndexReader>(sp => sp.GetRequiredService<KnowledgeStoreRouter>());
         services.AddSingleton<IKnowledgeSchemaInitializer>(sp => sp.GetRequiredService<KnowledgeStoreRouter>());
+        services.AddSingleton<IVectorIndexMaintenance>(sp => sp.GetRequiredService<KnowledgeStoreRouter>());
         services.AddScoped<DatabaseConnectorService>();
         services.AddScoped<DatabaseConnectionsService>();
         services.AddScoped<ProjectStorageSettings>();

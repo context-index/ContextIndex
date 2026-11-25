@@ -1095,6 +1095,9 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 | `startedAt` | συμβολοσειρά (date-time) | όχι |  |
 | `updatedAt` | συμβολοσειρά (date-time) | όχι |  |
 | `counters` | [`IndexRunCounters`](#schema-indexruncounters), με δυνατότητα null | όχι |  |
+| `stages` | πίνακας από [`IndexStageProgress`](#schema-indexstageprogress) | όχι |  |
+| `overallPercent` | αριθμός (double), με δυνατότητα null | όχι |  |
+| `etaSeconds` | αριθμός (double), με δυνατότητα null | όχι |  |
 | `percent` | αριθμός (double) | όχι |  |
 
 ### `IndexRunCounters` {#schema-indexruncounters}
@@ -1132,6 +1135,33 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 | `peakWorkingSetBytes` | ακέραιος (int64) | όχι |  |
 | `filesPerSecond` | αριθμός (double), με δυνατότητα null | όχι |  |
 | `embeddingsPerSecond` | αριθμός (double), με δυνατότητα null | όχι |  |
+
+### `IndexStageProgress` {#schema-indexstageprogress}
+
+| Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
+|---|---|---|---|
+| `stage` | συμβολοσειρά | ναι |  |
+| `state` | συμβολοσειρά | ναι |  |
+| `done` | ακέραιος (int64) | ναι |  |
+| `total` | ακέραιος (int64), με δυνατότητα null | ναι |  |
+| `perSecond` | αριθμός (double), με δυνατότητα null | ναι |  |
+| `etaSeconds` | αριθμός (double), με δυνατότητα null | ναι |  |
+| `queueDepth` | ακέραιος (int32) | όχι | Προεπιλογή: `0`. |
+| `unit` | συμβολοσειρά | όχι | Προεπιλογή: `items`. |
+| `workers` | πίνακας από [`IndexWorkerProgress`](#schema-indexworkerprogress) | όχι |  |
+| `note` | συμβολοσειρά, με δυνατότητα null | όχι |  |
+
+### `IndexWorkerProgress` {#schema-indexworkerprogress}
+
+| Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
+|---|---|---|---|
+| `id` | συμβολοσειρά | ναι |  |
+| `label` | συμβολοσειρά | ναι |  |
+| `state` | συμβολοσειρά | ναι |  |
+| `done` | ακέραιος (int64) | ναι |  |
+| `perSecond` | αριθμός (double), με δυνατότητα null | ναι |  |
+| `current` | συμβολοσειρά, με δυνατότητα null | όχι |  |
+| `device` | συμβολοσειρά, με δυνατότητα null | όχι |  |
 
 ### `KnowledgeTotals` {#schema-knowledgetotals}
 

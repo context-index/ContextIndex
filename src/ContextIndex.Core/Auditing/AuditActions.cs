@@ -121,6 +121,9 @@ public static partial class AuditActions
         new("indexing.run-queued", "An indexing run was queued (trigger: manual, API, schedule, watcher, startup, configuration change, CLI; full rebuild; retry of failed files)."),
         new("indexing.run-cancelled", "An indexing run was cancelled."),
         new("indexing.run-finished", "An indexing run finished (status, trigger, files, duration)."),
+        new("indexing.run-paused", "A running indexing run was paused (its in-flight work was written; it continues where it stopped)."),
+        new("indexing.run-resumed", "A paused indexing run was resumed (by request, or by a new indexing request for the project)."),
+        new("indexing.embedding-scheduler-fell-back", "The configured embedding scheduler of an indexing-engine plugin could not be used (missing, unlicensed); the built-in one ran."),
         new("indexing.log-exported", "The log of an indexing run was exported (JSON or CSV).", Read: true),
 
         // Search quality and monitoring

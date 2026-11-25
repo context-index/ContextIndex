@@ -443,6 +443,10 @@ Type: one of `Auto`, `WorkingTree`, `Ref`, `RemoteMirror`, `None`.
 | `error` | string, nullable | no |  |
 | `requestedBy` | string, nullable | no |  |
 | `timings` | [`IndexRunTimings`](#schema-indexruntimings), nullable | no |  |
+| `phase` | string, nullable | no |  |
+| `filesProcessed` | integer (int32) | no |  |
+| `embeddingsTotal` | integer (int32) | no |  |
+| `progressUpdatedAt` | string (date-time), nullable | no |  |
 
 ### `IndexRunTimings` {#schema-indexruntimings}
 
@@ -484,6 +488,10 @@ Type: one of `Local`, `Approved`.
 | `indexingMode` | [`IndexingMode`](#schema-indexingmode) | no |  |
 | `intervalMinutes` | integer (int32), nullable | no |  |
 | `embeddingProfileId` | string, nullable | no |  |
+| `indexingParseWorkers` | integer (int32), nullable | no |  |
+| `embeddingSessionsPerDevice` | integer (int32), nullable | no |  |
+| `embeddingBatchSize` | integer (int32), nullable | no |  |
+| `embeddingQueueDepth` | integer (int32), nullable | no |  |
 | `createdAt` | string (date-time) | no |  |
 | `updatedAt` | string (date-time) | no |  |
 | `folders` | array of [`SourceFolder`](#schema-sourcefolder) | no |  |

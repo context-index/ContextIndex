@@ -26,10 +26,31 @@ public static class IndexRunAudit
         Action = "indexing.run-cancelled", Target = projectId, Details = $"run: {runId}; {(running ? "while running" : "before start")}",
     };
 
+    /// <summary>A running run was paused (in-flight work written) at a phase.</summary>
+    public static AuditEvent Paused(Guid runId, string projectId, string? phase) => new()
+    {
+        Action = "indexing.run-paused", Target = projectId, Details = $"run: {runId}" + (phase is null ? "" : $"; phase: {phase}"),
+    };
+
+    /// <summary>A paused run was queued again (it continues where it stopped).</summary>
+    public static AuditEvent Resumed(IndexRun run, bool byRequest) => new()
+    {
+        Actor = byRequest ? "" : AuditActor.System.Actor, Action = "indexing.run-resumed", Target = run.ProjectId,
+        Details = $"run: {run.Id}; phase when paused: {run.Phase ?? "-"}; files processed: {run.FilesProcessed}; vectors: {run.ChunksEmbedded}" +
+                  (byRequest ? "" : "; merged a new indexing request"),
+    };
+
+    /// <summary>The configured embedding scheduler (a plugin's) could not be used; the built-in one ran instead.</summary>
+    public static AuditEvent SchedulerFellBack(IndexRun run, string configured, string reason) => new()
+    {
+        Actor = AuditActor.System.Actor, Action = "indexing.embedding-scheduler-fell-back", Target = run.ProjectId, Success = false,
+        Details = $"run: {run.Id}; configured: {configured}; {reason}",
+    };
+
     public static AuditEvent Finished(IndexRun run) => new()
     {
         Actor = AuditActor.System.Actor, Action = "indexing.run-finished", Target = run.ProjectId,
-        Success = run.Status is IndexRunStatus.Succeeded or IndexRunStatus.CompletedWithErrors or IndexRunStatus.Cancelled,
+        Success = run.Status is IndexRunStatus.Succeeded or IndexRunStatus.CompletedWithErrors or IndexRunStatus.Cancelled or IndexRunStatus.Paused,
         Details = $"run: {run.Id}; status: {run.Status}; trigger: {run.Trigger}; full rebuild: {(run.FullRebuild ? "yes" : "no")}; " +
                   $"files: +{run.FilesAdded} ~{run.FilesChanged} -{run.FilesDeleted}, failed {run.FilesFailed}" +
                   (run.StartedAt is { } started && run.FinishedAt is { } finished ? $"; duration: {(finished - started).TotalSeconds:0}s" : "") +

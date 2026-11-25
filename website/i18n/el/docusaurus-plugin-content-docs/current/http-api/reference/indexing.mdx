@@ -16,6 +16,8 @@ toc_max_heading_level: 2
 |---|---|---|
 | [`GET /api/v1/manage/runs`](#get-manage-runs) | Πρόσφατες εκτελέσεις ευρετηρίασης των έργων που μπορεί να διαχειριστεί ο καλών. | Συνεδρία |
 | [`POST /api/v1/manage/runs/{runId}/cancel`](#post-manage-runs-runid-cancel) | Ακύρωση μιας εκτέλεσης ευρετηρίασης σε αναμονή ή σε εξέλιξη. | Συνεδρία |
+| [`POST /api/v1/manage/runs/{runId}/pause`](#post-manage-runs-runid-pause) | Παύση μιας εκτέλεσης ευρετηρίασης σε εξέλιξη ή σε αναμονή. | Συνεδρία |
+| [`POST /api/v1/manage/runs/{runId}/resume`](#post-manage-runs-runid-resume) | Συνέχιση μιας εκτέλεσης ευρετηρίασης σε παύση (συνεχίζει από εκεί που σταμάτησε). | Συνεδρία |
 | [`GET /api/v1/manage/runs/diagnostics`](#get-manage-runs-diagnostics) | Διαγνωστικά ευρετηρίασης (ανά αρχείο και στάδιο) των έργων που μπορεί να διαχειρίζεται ο καλών, με φιλτράρισμα κατά έργο, εκτέλεση και σοβαρότητα. | Συνεδρία |
 | [`GET /api/v1/indexing/watch`](#get-indexing-watch) | Αν το Git είναι διαθέσιμο στον διακομιστή, και η κατάσταση παρακολούθησης των αναγνώσιμων έργων με τους φακέλους που δεν παρακολουθούνται τώρα. | Ανάγνωση |
 
@@ -91,6 +93,86 @@ curl -X POST \
   -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   -H "X-Requested-With: ContextIndex" \
   "http://127.0.0.1:5184/api/v1/manage/runs/3f9c2a7e-5b1d-4c8e-9a6f-2d7b8e1c4a90/cancel"
+```
+
+## `POST /api/v1/manage/runs/{runId}/pause` {#post-manage-runs-runid-pause}
+
+Παύση μιας εκτέλεσης ευρετηρίασης σε εξέλιξη ή σε αναμονή.
+
+Η εκτέλεση σταματά να μοιράζει εργασία, γράφει ό,τι βρίσκεται σε επεξεργασία (έγγραφα, διανύσματα) και διατηρεί τα σημεία ελέγχου της· η κατάστασή της γίνεται «Σε παύση». Η συνέχιση συνεχίζει την ίδια εκτέλεση χωρίς να επαναλαμβάνει ολοκληρωμένη εργασία. Ένα νέο αίτημα ευρετηρίασης για το έργο (UI, API, CLI) τη συνεχίζει επίσης· ο χρονοπρογραμματιστής, η παρακολούθηση αρχείων και η εκκίνηση την αφήνουν σε παύση.
+
+| | |
+|---|---|
+| Πρόσβαση | Συνεδρία: ένας συνδεδεμένος χρήστης ή ένα κλειδί API με το εύρος `write`. Τα τελικά σημεία ενός έργου ελέγχουν επίσης το δικαίωμα σε αυτό το έργο ([ποιος μπορεί να καλεί τι](../authentication#who-may-call-what)). |
+| Έλεγχος ταυτότητας | Κλειδί API στο `X-Api-Key`· `Authorization: Bearer` με κλειδί API (`cix_…`) ή token πρόσβασης OAuth (εύρος `contextindex.read`)· συνεδρία προγράμματος περιήγησης (cookie `ContextIndex.Auth`)· Τα κλειδιά API απαιτούν το εύρος `write`· τα tokens πρόσβασης OAuth λαμβάνουν `403` |
+| Κεφαλίδα CSRF | `X-Requested-With: ContextIndex` με τη συνεδρία προγράμματος περιήγησης ([γιατί](../authentication#the-csrf-header)) |
+| Όριο ρυθμού αιτημάτων | [API](../versioning#rate-limits): ανά κλειδί API, διαφορετικά ανά χρήστη, διαφορετικά ανά διεύθυνση πελάτη |
+
+**Παράμετροι**
+
+| Όνομα | Θέση | Τύπος | Υποχρεωτικό | Προεπιλογή | Περιγραφή |
+|---|---|---|---|---|---|
+| `runId` | διαδρομή | συμβολοσειρά (uuid) | ναι |  | Αναγνωριστικό εκτέλεσης ευρετηρίασης. |
+| `X-Requested-With` | κεφαλίδα | συμβολοσειρά, μία από τις τιμές `ContextIndex` | ναι | `ContextIndex` | Προστασία CSRF της συνεδρίας προγράμματος περιήγησης: τα αιτήματα που αλλάζουν κατάσταση πρέπει να στέλνουν ακριβώς αυτή την κεφαλίδα και αυτή την τιμή (προσυμπληρωμένη εδώ). |
+
+**Αποκρίσεις**
+
+| Κατάσταση | Σημασία | Σώμα |
+|---|---|---|
+| `202` | Έγινε αποδεκτό | Χωρίς σώμα |
+| `400` | Μη έγκυρο αίτημα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `401` | Μη εξουσιοδοτημένο | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `403` | Απαγορεύεται | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `404` | Δεν βρέθηκε | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `409` | Σύγκρουση | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `429` | Πάρα πολλά αιτήματα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+
+**Παράδειγμα**
+
+```bash
+curl -X POST \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  -H "X-Requested-With: ContextIndex" \
+  "http://127.0.0.1:5184/api/v1/manage/runs/3f9c2a7e-5b1d-4c8e-9a6f-2d7b8e1c4a90/pause"
+```
+
+## `POST /api/v1/manage/runs/{runId}/resume` {#post-manage-runs-runid-resume}
+
+Συνέχιση μιας εκτέλεσης ευρετηρίασης σε παύση (συνεχίζει από εκεί που σταμάτησε).
+
+| | |
+|---|---|
+| Πρόσβαση | Συνεδρία: ένας συνδεδεμένος χρήστης ή ένα κλειδί API με το εύρος `write`. Τα τελικά σημεία ενός έργου ελέγχουν επίσης το δικαίωμα σε αυτό το έργο ([ποιος μπορεί να καλεί τι](../authentication#who-may-call-what)). |
+| Έλεγχος ταυτότητας | Κλειδί API στο `X-Api-Key`· `Authorization: Bearer` με κλειδί API (`cix_…`) ή token πρόσβασης OAuth (εύρος `contextindex.read`)· συνεδρία προγράμματος περιήγησης (cookie `ContextIndex.Auth`)· Τα κλειδιά API απαιτούν το εύρος `write`· τα tokens πρόσβασης OAuth λαμβάνουν `403` |
+| Κεφαλίδα CSRF | `X-Requested-With: ContextIndex` με τη συνεδρία προγράμματος περιήγησης ([γιατί](../authentication#the-csrf-header)) |
+| Όριο ρυθμού αιτημάτων | [API](../versioning#rate-limits): ανά κλειδί API, διαφορετικά ανά χρήστη, διαφορετικά ανά διεύθυνση πελάτη |
+
+**Παράμετροι**
+
+| Όνομα | Θέση | Τύπος | Υποχρεωτικό | Προεπιλογή | Περιγραφή |
+|---|---|---|---|---|---|
+| `runId` | διαδρομή | συμβολοσειρά (uuid) | ναι |  | Αναγνωριστικό εκτέλεσης ευρετηρίασης. |
+| `X-Requested-With` | κεφαλίδα | συμβολοσειρά, μία από τις τιμές `ContextIndex` | ναι | `ContextIndex` | Προστασία CSRF της συνεδρίας προγράμματος περιήγησης: τα αιτήματα που αλλάζουν κατάσταση πρέπει να στέλνουν ακριβώς αυτή την κεφαλίδα και αυτή την τιμή (προσυμπληρωμένη εδώ). |
+
+**Αποκρίσεις**
+
+| Κατάσταση | Σημασία | Σώμα |
+|---|---|---|
+| `202` | Έγινε αποδεκτό | `application/json`: [`IndexRunSummary`](#schema-indexrunsummary) |
+| `400` | Μη έγκυρο αίτημα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `401` | Μη εξουσιοδοτημένο | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `403` | Απαγορεύεται | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `404` | Δεν βρέθηκε | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `409` | Σύγκρουση | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `429` | Πάρα πολλά αιτήματα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+
+**Παράδειγμα**
+
+```bash
+curl -X POST \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  -H "X-Requested-With: ContextIndex" \
+  "http://127.0.0.1:5184/api/v1/manage/runs/3f9c2a7e-5b1d-4c8e-9a6f-2d7b8e1c4a90/resume"
 ```
 
 ## `GET /api/v1/manage/runs/diagnostics` {#get-manage-runs-diagnostics}
@@ -215,6 +297,10 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 | `error` | συμβολοσειρά, με δυνατότητα null | όχι |  |
 | `requestedBy` | συμβολοσειρά, με δυνατότητα null | όχι |  |
 | `timings` | [`IndexRunTimings`](#schema-indexruntimings), με δυνατότητα null | όχι |  |
+| `phase` | συμβολοσειρά, με δυνατότητα null | όχι |  |
+| `filesProcessed` | ακέραιος (int32) | όχι |  |
+| `embeddingsTotal` | ακέραιος (int32) | όχι |  |
+| `progressUpdatedAt` | συμβολοσειρά (date-time), με δυνατότητα null | όχι |  |
 
 ### `IndexRunTimings` {#schema-indexruntimings}
 

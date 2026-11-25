@@ -903,6 +903,9 @@ Les objets JSON des requêtes et des réponses de cette page. Les noms des propr
 | `startedAt` | chaîne (date-time) | non |  |
 | `updatedAt` | chaîne (date-time) | non |  |
 | `counters` | [`IndexRunCounters`](#schema-indexruncounters), accepte null | non |  |
+| `stages` | tableau de [`IndexStageProgress`](#schema-indexstageprogress) | non |  |
+| `overallPercent` | nombre (double), accepte null | non |  |
+| `etaSeconds` | nombre (double), accepte null | non |  |
 | `percent` | nombre (double) | non |  |
 
 ### `IndexRunCounters` {#schema-indexruncounters}
@@ -951,6 +954,10 @@ Les objets JSON des requêtes et des réponses de cette page. Les noms des propr
 | `error` | chaîne, accepte null | non |  |
 | `requestedBy` | chaîne, accepte null | non |  |
 | `timings` | [`IndexRunTimings`](#schema-indexruntimings), accepte null | non |  |
+| `phase` | chaîne, accepte null | non |  |
+| `filesProcessed` | entier (int32) | non |  |
+| `embeddingsTotal` | entier (int32) | non |  |
+| `progressUpdatedAt` | chaîne (date-time), accepte null | non |  |
 
 ### `IndexRunTimings` {#schema-indexruntimings}
 
@@ -970,6 +977,33 @@ Les objets JSON des requêtes et des réponses de cette page. Les noms des propr
 | `peakWorkingSetBytes` | entier (int64) | non |  |
 | `filesPerSecond` | nombre (double), accepte null | non |  |
 | `embeddingsPerSecond` | nombre (double), accepte null | non |  |
+
+### `IndexStageProgress` {#schema-indexstageprogress}
+
+| Propriété | Type | Obligatoire | Description |
+|---|---|---|---|
+| `stage` | chaîne | oui |  |
+| `state` | chaîne | oui |  |
+| `done` | entier (int64) | oui |  |
+| `total` | entier (int64), accepte null | oui |  |
+| `perSecond` | nombre (double), accepte null | oui |  |
+| `etaSeconds` | nombre (double), accepte null | oui |  |
+| `queueDepth` | entier (int32) | non | Par défaut : `0`. |
+| `unit` | chaîne | non | Par défaut : `items`. |
+| `workers` | tableau de [`IndexWorkerProgress`](#schema-indexworkerprogress) | non |  |
+| `note` | chaîne, accepte null | non |  |
+
+### `IndexWorkerProgress` {#schema-indexworkerprogress}
+
+| Propriété | Type | Obligatoire | Description |
+|---|---|---|---|
+| `id` | chaîne | oui |  |
+| `label` | chaîne | oui |  |
+| `state` | chaîne | oui |  |
+| `done` | entier (int64) | oui |  |
+| `perSecond` | nombre (double), accepte null | oui |  |
+| `current` | chaîne, accepte null | non |  |
+| `device` | chaîne, accepte null | non |  |
 
 ### `IndexingStatus` {#schema-indexingstatus}
 
@@ -1026,6 +1060,9 @@ Les objets JSON des requêtes et des réponses de cette page. Les noms des propr
 | `chunks` | entier (int64) | non |  |
 | `unresolvedRelations` | entier (int64) | non |  |
 | `recentProblems` | tableau de [`DiagnosticSummary`](#schema-diagnosticsummary) | non |  |
+| `pausedRun` | [`IndexRunSummary`](#schema-indexrunsummary), accepte null | non |  |
+| `upToDate` | booléen | non |  |
+| `vectorIndexes` | tableau de [`VectorIndexStatus`](#schema-vectorindexstatus) | non |  |
 
 ### `ProjectInformation` {#schema-projectinformation}
 
@@ -1293,5 +1330,15 @@ Les objets JSON des requêtes et des réponses de cette page. Les noms des propr
 | `usedBy` | tableau de [`RelationshipItem`](#schema-relationshipitem) | non |  |
 | `documentation` | tableau de [`RelationshipItem`](#schema-relationshipitem) | non |  |
 | `notes` | tableau de chaînes | non |  |
+
+### `VectorIndexStatus` {#schema-vectorindexstatus}
+
+| Propriété | Type | Obligatoire | Description |
+|---|---|---|---|
+| `modelKey` | chaîne | oui |  |
+| `dimensions` | entier (int32) | oui |  |
+| `state` | chaîne | oui |  |
+| `vectors` | entier (int64) | oui |  |
+| `detail` | chaîne, accepte null | non |  |
 
 {/* END GENERATED API REFERENCE */}

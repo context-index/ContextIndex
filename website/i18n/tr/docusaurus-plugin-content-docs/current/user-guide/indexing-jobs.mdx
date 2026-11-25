@@ -192,6 +192,7 @@ Proje, [tanılama](#indexing-diagnostics) bölümündeki <span class="ci-ui">Pro
 | <span class="ci-ui">Başarısız</span> | Çalışma bir hatayla durdu (çalışma sayfasında <span class="ci-ui">Çalışma hatası</span> olarak gösterilir). |
 | <span class="ci-ui">İptal edildi</span> | Bir kullanıcı tarafından durduruldu. |
 | <span class="ci-ui">Kesintiye uğradı</span> | Çalışma sırasında ContextIndex durdu veya yeniden başlatıldı ("Interrupted by an application restart."). Kuyruktaki çalışmalar yeniden başlatmadan sonra tekrar başlatılır. |
+| <span class="ci-ui">Duraklatıldı</span> | İşlemdeki işi yazıldıktan sonra bir kullanıcı tarafından duraklatıldı; durumunu yeniden başlatmalar boyunca korur ve sürdürüldüğünde kaldığı yerden devam eder (bkz. [Aşamalar, işçiler, duraklatma ve sürdürme](#stages-workers-pause)). |
 
 ### Tetikleyiciler {#triggers}
 
@@ -280,6 +281,18 @@ projenin altında <span class="ci-ui">Çalışma …</span> gösterir.
 Çalışma etkinken bu sayfadaki <span class="ci-ui">Şu anda dizinleniyor</span> bölümü canlı ilerlemeyi gösterir. Başarısız bir çalışma,
 hatasını kırmızı bir <span class="ci-ui">Çalışma hatası</span> kutusunda gösterir.
 
+### Aşamalar, işçiler, duraklatma ve sürdürme {#stages-workers-pause}
+
+Bir çalışma sürerken çalışma sayfasındaki <span class="ci-ui">Şu anda dizinleniyor</span> bölümü, çalışmanın tamamı için bir çubuk
+(<span class="ci-ui">Tüm çalışma</span>, tahmini kalan süreyle), her aşama için bir çubuk (tarama, okuma ve ayrıştırma, belgelerin
+yazılması, kod analizi, bağlama, embedding, vektör dizini; sayılar, saniye başına işlem ve tahminle) ve her aşamanın altında işçi başına
+bir çubuk gösterir (okuduğu dosyayla her ayrıştırma işçisi, cihazı ve grubuyla her embedding oturumu). Aşamalar örtüşür: dosyalar hâlâ
+saklanırken embedding çalışır. Dizinleme sayfası ve proje sayfası, tüm çalışma çubuğunu ve o anda çalışan aşamaları gösterir.
+
+<span class="ci-ui">Duraklat</span>, çalışan veya kuyruktaki bir çalışmayı işlemdeki işi yazıldıktan sonra durdurur; durumu
+<span class="ci-ui">Duraklatıldı</span> olur. <span class="ci-ui">Devam et</span>, bitmiş işi yeniden yapmadan aynı çalışmayı sürdürür.
+Ayrıntılar, ayarlar ve bir çökmeden sonra olanlar: [Dizinleme performansı](../administration/indexing-performance#pause-resume).
+
 ### Çalışma günlüğü {#the-run-log}
 
 <Screenshot
@@ -352,6 +365,8 @@ Diğer nedenler ve çözümler: [Dizinleme sorunları](../troubleshooting/indexi
 - **Bir olay için rapor.** Geçmişi <span class="ci-ui">Başarısız</span> durumuna göre filtreleyin ve çalışma günlüğünü CSV olarak dışa aktarın.
 
 ## İlgili sayfalar {#related-pages}
+
+- [Dizinleme performansı](../administration/indexing-performance): aşamalar, paralellik ayarları, duraklatma ve sürdürme.
 
 - [Projeler](./projects): klasörler, dizinleme modu, tam yeniden oluşturma.
 - [Modeller ve Embedding'ler](./models-and-embeddings): embedding modeli ve embedding'lerin yeniden oluşturulması.

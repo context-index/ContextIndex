@@ -23,7 +23,7 @@ entsprechen denen, die Agenten über `tools/list` erhalten.
 | [`get_impact_diagram`](#get_impact_diagram) | Ein Mermaid-Flussdiagramm der Beziehungen | „Zeichne, was Orders verwendet.“ |
 | [`get_project_structure`](#get_project_structure) | Teilprojekte, Projektmappen, Abhängigkeiten, Einstiegspunkte, Tests, Ordnerbaum | „Welche Projekte sind in der Projektmappe enthalten?“ |
 | [`get_project_information`](#get_project_information) | Projekte, Quellordner, Git-Zustand, Verknüpfungen, Statistiken | „Welche Projekte sind indiziert?“ |
-| [`get_indexing_status`](#get_indexing_status) | Laufende und letzte Indizierungsläufe, ausstehende Embeddings, Probleme | „Ist der Index aktuell?“ |
+| [`get_indexing_status`](#get_indexing_status) | Ob der Index aktuell ist, der laufende Lauf pro Phase und Worker mit Restzeit, pausierte und letzte Läufe, Zustand des Vektorindex, Probleme | „Ist der Index aktuell?“ |
 | [`get_architecture_map`](#get_architecture_map) | Module, Dienste, Controller, Datenzugriff und ihre Kommunikation | „Zeige die Architektur des Backends.“ |
 | [`get_file_dependencies`](#get_file_dependencies) | Wovon eine Datei abhängt und was von ihr abhängt | „Wer verwendet Orders.cs?“ |
 | [`get_cross_project_map`](#get_cross_project_map) | Beziehungen zwischen Projekten | „Wie sind die mobile App und die API verbunden?“ |
@@ -424,18 +424,25 @@ Graphen zusammen mit Diensten, Controllern und Datenzugriff.
 
 ## get_indexing_status {#get_indexing_status}
 
-> Indexing state: running jobs with progress, last (successful) runs, pending embeddings, unresolved relationships and recent problems.
+> Indexing state (read-only): whether each project's index is up to date; the running run with an overall progress and ETA, its concurrent
+> stages (scan, parse, write, corpus, link, embed, vector-index) each with counts, throughput, ETA and per-worker progress; paused runs;
+> last (successful) runs; pending embeddings; unresolved relationships; recent problems; with projectId also the vector index state
+> (PostgreSQL: deferred/building/ready, searches are exact until ready).
 
 | Argument | Typ | Standardwert | Regeln |
 |---|---|---|---|
 | `projectId` | string | alle lesbaren Projekte | |
 
-**Ergebnis.** `projects[]` mit `projectId`, `running`, `lastRun`, `lastSuccessfulRun`, `queuedRuns`, `documents`, `chunks`,
+**Ergebnis.** `projects[]` mit `projectId`, `running`, `upToDate` (nichts läuft, ist eingereiht oder pausiert, der letzte Lauf ist beendet und
+jeder Chunk hat einen Vektor), `progress` (der laufende Lauf: `phase`, `overallPercent`, `etaSeconds`, `filesProcessed`/`filesTotal`,
+`embeddingsDone`/`embeddingsTotal` und `stages[]` mit `stage`, `state`, `done`, `total`, `perSecond`, `etaSeconds`, `queueDepth`,
+`unit` und `workers[]` (`id`, `label`, `state`, `done`, `perSecond`, `current`, `device`)), `pausedRun`, `vectorIndexes[]` (nur mit einer
+`projectId`: `modelKey`, `dimensions`, `state`, `vectors`), `lastRun`, `lastSuccessfulRun`, `queuedRuns`, `documents`, `chunks`,
 `embeddedChunks`, `unresolvedRelations` und `recentProblems[]` (`id`, `runId`, `stage`, `component`, `severity`, `message`, `attempts`,
 `createdAt`) sowie `recentRuns[]` (die letzten 10). Ein Lauf: `id`, `projectId`, `status`, `trigger`, `fullRebuild`, `queuedAt`, `startedAt`,
 `finishedAt`, `durationSeconds`, `filesDiscovered`, `filesAdded`, `filesChanged`, `filesUnchanged`, `filesDeleted`, `filesRenamed`,
-`filesFailed`, `filesSkipped`, `chunksEmbedded`, `embeddingsPending`, `entitiesExtracted`, `relationsExtracted`, `summary`, `requestedBy`
-und `timings` (Phasendauer in Millisekunden, gelesene Bytes, CPU-Zeit und -Prozentanteil, maximaler Arbeitsspeicherbedarf, Dateien und Embeddings pro Sekunde).
+`filesFailed`, `filesSkipped`, `chunksEmbedded`, `embeddingsPending`, `entitiesExtracted`, `relationsExtracted`, `summary`, `requestedBy`,
+`phase`, `filesProcessed`, `embeddingsTotal`, `progressUpdatedAt` (der Fortschritt, den der Lauf während der Arbeit gespeichert hat) und `timings` (Phasendauer in Millisekunden, gelesene Bytes, CPU-Zeit und -Prozentanteil, maximaler Arbeitsspeicherbedarf, Dateien und Embeddings pro Sekunde).
 
 ## get_architecture_map {#get_architecture_map}
 

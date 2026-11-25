@@ -41,6 +41,18 @@ public interface IPluginRegistration
         throw new NotSupportedException("This ContextIndex version does not support embedding-placement plugins (plugin API 1.2 or later is needed).");
 
     /// <summary>
+    /// Adds a scheduler that distributes the embedding batches of indexing runs over the host's executors (capability
+    /// <c>indexing-engine</c>, plugin API 1.3). The host checks <see cref="IEmbeddingWorkScheduler.ContractVersion"/> and the id at
+    /// registration. Hosts before plugin API 1.2 do not offer it.
+    /// </summary>
+    void AddEmbeddingWorkScheduler(IEmbeddingWorkScheduler scheduler) =>
+        throw new NotSupportedException("This ContextIndex version does not support indexing-engine plugins (plugin API 1.3 or later is needed).");
+
+    /// <summary>Adds an observer of indexing progress (capability <c>indexing-engine</c>, plugin API 1.3).</summary>
+    void AddIndexingProgressObserver(IIndexingProgressObserver observer) =>
+        throw new NotSupportedException("This ContextIndex version does not support indexing-engine plugins (plugin API 1.3 or later is needed).");
+
+    /// <summary>
     /// Host services for this plugin (instance id, protected storage, license file, clock evidence, license status), or null on
     /// hosts that do not offer them. Keep the reference; use the services from analyzer code, not from <c>Register</c>.
     /// </summary>

@@ -23,7 +23,7 @@ description: جميع أدوات MCP في ContextIndex مع وسيطاتها (ا
 | [`get_impact_diagram`](#get_impact_diagram) | مخطط انسيابي للعلاقات بصيغة Mermaid | «ارسم ما يستخدم Orders.» |
 | [`get_project_structure`](#get_project_structure) | المشاريع الفرعية، والحلول، والتبعيات، ونقاط الدخول، والاختبارات، وشجرة المجلدات | «ما المشاريع الموجودة في الحل؟» |
 | [`get_project_information`](#get_project_information) | المشاريع، ومجلدات المصادر، وحالة Git، والروابط، والإحصاءات | «ما المشاريع المفهرسة؟» |
-| [`get_indexing_status`](#get_indexing_status) | تشغيلات الفهرسة الجارية والأخيرة، والتضمينات المعلّقة، والمشكلات | «هل الفهرس محدَّث؟» |
+| [`get_indexing_status`](#get_indexing_status) | هل الفهرس محدَّث، والتشغيل الجاري موزّعًا على المراحل والعمّال مع الوقت المتبقي المقدَّر، والتشغيلات المتوقفة مؤقتًا والأخيرة، وحالة فهرس المتجهات، والمشكلات | «هل الفهرس محدَّث؟» |
 | [`get_architecture_map`](#get_architecture_map) | الوحدات والخدمات ووحدات التحكم والوصول إلى البيانات والتواصل بينها | «اعرض بنية الواجهة الخلفية.» |
 | [`get_file_dependencies`](#get_file_dependencies) | ما يعتمد عليه ملف واحد، وما يعتمد على هذا الملف | «ما الذي يستخدم Orders.cs؟» |
 | [`get_cross_project_map`](#get_cross_project_map) | العلاقات بين المشاريع | «كيف يتصل تطبيق الأجهزة المحمولة بواجهة API؟» |
@@ -423,18 +423,25 @@ ContextIndex**، وهي ليست المشاريع الفرعية للمشروع.
 
 ## get_indexing_status {#get_indexing_status}
 
-> حالة الفهرسة: المهام قيد التشغيل مع تقدّمها، وآخر التشغيلات (الناجحة)، والتضمينات المعلّقة، والعلاقات غير المحلولة، والمشكلات الأخيرة.
+> حالة الفهرسة (للقراءة فقط): هل فهرس كل مشروع محدَّث؛ والتشغيل الجاري مع تقدّمه الإجمالي والوقت المتبقي المقدَّر، ومراحله المتزامنة
+> (scan وparse وwrite وcorpus وlink وembed وvector-index)، لكل منها أعداد وإنتاجية ووقت متبقٍّ مقدَّر وتقدّم كل عامل؛ والتشغيلات
+> المتوقفة مؤقتًا؛ وآخر التشغيلات (الناجحة)؛ والتضمينات المعلّقة؛ والعلاقات غير المحلولة؛ والمشكلات الأخيرة؛ ومع projectId أيضًا حالة
+> فهرس المتجهات (PostgreSQL: مؤجَّل/قيد البناء/جاهز، ويكون البحث دقيقًا تمامًا إلى أن يجهز الفهرس).
 
 | الوسيطة | النوع | القيمة الافتراضية | القواعد |
 |---|---|---|---|
 | `projectId` | سلسلة نصية | كل المشاريع التي يمكنك قراءتها | |
 
-**النتيجة.** `projects[]` مع `projectId`، و`running`، و`lastRun`، و`lastSuccessfulRun`، و`queuedRuns`، و`documents`، و`chunks`،
+**النتيجة.** `projects[]` مع `projectId`، و`running`، و`upToDate` (لا شيء قيد التشغيل أو في قائمة الانتظار أو متوقف مؤقتًا، وانتهى آخر
+تشغيل، ولكل مقطع متجه)، و`progress` (التشغيل الجاري: `phase`، و`overallPercent`، و`etaSeconds`، و`filesProcessed`/`filesTotal`،
+و`embeddingsDone`/`embeddingsTotal`، و`stages[]` مع `stage`، و`state`، و`done`، و`total`، و`perSecond`، و`etaSeconds`، و`queueDepth`،
+و`unit`، و`workers[]` (`id`، `label`، `state`، `done`، `perSecond`، `current`، `device`))، و`pausedRun`، و`vectorIndexes[]` (مع
+`projectId` فقط: `modelKey`، `dimensions`، `state`، `vectors`)، و`lastRun`، و`lastSuccessfulRun`، و`queuedRuns`، و`documents`، و`chunks`،
 و`embeddedChunks`، و`unresolvedRelations`، و`recentProblems[]` (`id`، `runId`، `stage`، `component`، `severity`، `message`، `attempts`،
 `createdAt`)، و`recentRuns[]` (آخر 10 تشغيلات). كل تشغيل: `id`، و`projectId`، و`status`، و`trigger`، و`fullRebuild`، و`queuedAt`، و`startedAt`،
 و`finishedAt`، و`durationSeconds`، و`filesDiscovered`، و`filesAdded`، و`filesChanged`، و`filesUnchanged`، و`filesDeleted`، و`filesRenamed`،
 و`filesFailed`، و`filesSkipped`، و`chunksEmbedded`، و`embeddingsPending`، و`entitiesExtracted`، و`relationsExtracted`، و`summary`، و`requestedBy`،
-و`timings` (مدد المراحل بالمللي ثانية، وعدد البايتات المقروءة، ووقت CPU ونسبة استخدامه، وأقصى حجم لمجموعة الذاكرة العاملة، وعدد الملفات والتضمينات في الثانية).
+و`phase`، و`filesProcessed`، و`embeddingsTotal`، و`progressUpdatedAt` (التقدّم الذي حفظه التشغيل أثناء عمله)، و`timings` (مدد المراحل بالمللي ثانية، وعدد البايتات المقروءة، ووقت CPU ونسبة استخدامه، وأقصى حجم لمجموعة الذاكرة العاملة، وعدد الملفات والتضمينات في الثانية).
 
 ## get_architecture_map {#get_architecture_map}
 

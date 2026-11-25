@@ -443,6 +443,10 @@ Tipo: uno de los valores `Auto`, `WorkingTree`, `Ref`, `RemoteMirror`, `None`.
 | `error` | cadena, admite null | no |  |
 | `requestedBy` | cadena, admite null | no |  |
 | `timings` | [`IndexRunTimings`](#schema-indexruntimings), admite null | no |  |
+| `phase` | cadena, admite null | no |  |
+| `filesProcessed` | entero (int32) | no |  |
+| `embeddingsTotal` | entero (int32) | no |  |
+| `progressUpdatedAt` | cadena (date-time), admite null | no |  |
 
 ### `IndexRunTimings` {#schema-indexruntimings}
 
@@ -484,6 +488,10 @@ Tipo: uno de los valores `Local`, `Approved`.
 | `indexingMode` | [`IndexingMode`](#schema-indexingmode) | no |  |
 | `intervalMinutes` | entero (int32), admite null | no |  |
 | `embeddingProfileId` | cadena, admite null | no |  |
+| `indexingParseWorkers` | entero (int32), admite null | no |  |
+| `embeddingSessionsPerDevice` | entero (int32), admite null | no |  |
+| `embeddingBatchSize` | entero (int32), admite null | no |  |
+| `embeddingQueueDepth` | entero (int32), admite null | no |  |
 | `createdAt` | cadena (date-time) | no |  |
 | `updatedAt` | cadena (date-time) | no |  |
 | `folders` | matriz de [`SourceFolder`](#schema-sourcefolder) | no |  |

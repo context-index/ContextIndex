@@ -443,6 +443,10 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 | `error` | συμβολοσειρά, με δυνατότητα null | όχι |  |
 | `requestedBy` | συμβολοσειρά, με δυνατότητα null | όχι |  |
 | `timings` | [`IndexRunTimings`](#schema-indexruntimings), με δυνατότητα null | όχι |  |
+| `phase` | συμβολοσειρά, με δυνατότητα null | όχι |  |
+| `filesProcessed` | ακέραιος (int32) | όχι |  |
+| `embeddingsTotal` | ακέραιος (int32) | όχι |  |
+| `progressUpdatedAt` | συμβολοσειρά (date-time), με δυνατότητα null | όχι |  |
 
 ### `IndexRunTimings` {#schema-indexruntimings}
 
@@ -484,6 +488,10 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 | `indexingMode` | [`IndexingMode`](#schema-indexingmode) | όχι |  |
 | `intervalMinutes` | ακέραιος (int32), με δυνατότητα null | όχι |  |
 | `embeddingProfileId` | συμβολοσειρά, με δυνατότητα null | όχι |  |
+| `indexingParseWorkers` | ακέραιος (int32), με δυνατότητα null | όχι |  |
+| `embeddingSessionsPerDevice` | ακέραιος (int32), με δυνατότητα null | όχι |  |
+| `embeddingBatchSize` | ακέραιος (int32), με δυνατότητα null | όχι |  |
+| `embeddingQueueDepth` | ακέραιος (int32), με δυνατότητα null | όχι |  |
 | `createdAt` | συμβολοσειρά (date-time) | όχι |  |
 | `updatedAt` | συμβολοσειρά (date-time) | όχι |  |
 | `folders` | πίνακας από [`SourceFolder`](#schema-sourcefolder) | όχι |  |

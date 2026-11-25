@@ -628,5 +628,7 @@
   "Why the seat is released (at most 500 characters).": "Koltuğun neden serbest bırakıldığı (en fazla 500 karakter).",
   "Report the release to the license service (the default when the license names one).": "Serbest bırakmayı lisans hizmetine bildir (lisans bir hizmet belirtiyorsa varsayılan).",
   "Do not report the release online (send the receipt yourself).": "Serbest bırakmayı çevrimiçi bildirme (makbuzu kendiniz gönderin).",
-  "Write a deactivation receipt created earlier (to send it again).": "Daha önce oluşturulmuş bir devre dışı bırakma makbuzunu yaz (yeniden göndermek için)."
+  "Write a deactivation receipt created earlier (to send it again).": "Daha önce oluşturulmuş bir devre dışı bırakma makbuzunu yaz (yeniden göndermek için).",
+  "Pause a running or queued indexing run: its in-flight work is written and it keeps its state (runs resume continues it).": "Süren veya kuyruktaki bir dizinleme çalışmasını duraklatır: devam eden iş yazılır ve çalışma durumunu korur (runs resume onu sürdürür).",
+  "Resume a paused indexing run where it stopped, without redoing finished work.": "Duraklatılmış bir dizinleme çalışmasını, biten işi yinelemeden kaldığı yerden sürdürür."
 }

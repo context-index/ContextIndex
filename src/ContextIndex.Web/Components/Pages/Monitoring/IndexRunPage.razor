@@ -47,7 +47,15 @@
                 <Button Variant="ButtonVariant.Ghost" Href="@MonitoringUi.ProjectStatisticsUrl(run.ProjectId)" Icon="@Icons.Chart">@L["ProjectStatistics"]</Button>
                 @if (detail.CanManage && run.Status is "Queued" or "Running")
                 {
-                    <Button Variant="ButtonVariant.Danger" Icon="@Icons.Stop" OnClick="CancelAsync">@L["CancelRun"]</Button>
+                    <Button Variant="ButtonVariant.Secondary" Icon="@Icons.Pause" OnClick="PauseAsync" data-testid="pause-run-header" data-ui-id="indexing.runs.run-id.header.pause">@L["PauseRun"]</Button>
+                }
+                @if (detail.CanManage && run.Status == "Paused")
+                {
+                    <Button Variant="ButtonVariant.Primary" Icon="@Icons.Play" OnClick="ResumeAsync" data-testid="resume-run" data-ui-id="indexing.runs.run-id.header.resume">@L["ResumeRun"]</Button>
+                }
+                @if (detail.CanManage && run.Status is "Queued" or "Running" or "Paused")
+                {
+                    <Button Variant="ButtonVariant.Danger" Icon="@Icons.Stop" OnClick="CancelAsync" data-ui-id="indexing.runs.run-id.header.cancel">@L["CancelRun"]</Button>
                 }
                 @if (detail.CanManage && run.Status is not ("Queued" or "Running") && (detail.FailedFiles > 0 || run.FilesFailed > 0))
                 {
@@ -62,11 +70,11 @@
                 <div role="status" aria-live="polite">
                     @if (detail.CanManage)
                     {
-                        <IndexProgressView Progress="live" ShowProject="false" OnCancel="_ => CancelAsync()" />
+                        <IndexProgressView Progress="live" ShowProject="false" Detailed="true" OnCancel="_ => CancelAsync()" OnPause="_ => PauseAsync()" />
                     }
                     else
                     {
-                        <IndexProgressView Progress="live" ShowProject="false" />
+                        <IndexProgressView Progress="live" ShowProject="false" Detailed="true" />
                     }
                 </div>
             </Section>
@@ -363,6 +371,32 @@
             retryResult = await QueryAsync((sp, scope, ct) => sp.Get<IndexingLogService>().RetryFailedAsync(scope, RunId, false, ct));
         }, L["IndexingQueued", detail.Run.ProjectId]);
         retrying = false;
+    }
+
+    private async Task PauseAsync()
+    {
+        if (detail is null) return;
+        var projectId = detail.Run.ProjectId;
+        var ok = await TryAsync(async () =>
+        {
+            var scope = await GetScopeAsync();
+            if (!scope.CanManage(projectId)) throw new AccessDeniedException(L["CannotManageProject"]);
+            if (!await InBackgroundAsync(ct => Coordinator.PauseAsync(RunId, ct))) throw new InvalidOperationException(L["RunNotPausable"]);
+        }, L["RunPauseRequested"]);
+        if (ok) await LoadAsync();
+    }
+
+    private async Task ResumeAsync()
+    {
+        if (detail is null) return;
+        var projectId = detail.Run.ProjectId;
+        var ok = await TryAsync(async () =>
+        {
+            var scope = await GetScopeAsync();
+            if (!scope.CanManage(projectId)) throw new AccessDeniedException(L["CannotManageProject"]);
+            if (await InBackgroundAsync(ct => Coordinator.ResumeAsync(RunId, ct)) is null) throw new InvalidOperationException(L["RunNotPaused"]);
+        }, L["RunResumed"]);
+        if (ok) await LoadAsync();
     }
 
     private async Task CancelAsync()

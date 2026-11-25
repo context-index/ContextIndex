@@ -443,6 +443,10 @@ Tür: şu değerlerden biri: `Auto`, `WorkingTree`, `Ref`, `RemoteMirror`, `None
 | `error` | dize, null olabilir | hayır |  |
 | `requestedBy` | dize, null olabilir | hayır |  |
 | `timings` | [`IndexRunTimings`](#schema-indexruntimings), null olabilir | hayır |  |
+| `phase` | dize, null olabilir | hayır |  |
+| `filesProcessed` | tam sayı (int32) | hayır |  |
+| `embeddingsTotal` | tam sayı (int32) | hayır |  |
+| `progressUpdatedAt` | dize (date-time), null olabilir | hayır |  |
 
 ### `IndexRunTimings` {#schema-indexruntimings}
 
@@ -484,6 +488,10 @@ Tür: şu değerlerden biri: `Local`, `Approved`.
 | `indexingMode` | [`IndexingMode`](#schema-indexingmode) | hayır |  |
 | `intervalMinutes` | tam sayı (int32), null olabilir | hayır |  |
 | `embeddingProfileId` | dize, null olabilir | hayır |  |
+| `indexingParseWorkers` | tam sayı (int32), null olabilir | hayır |  |
+| `embeddingSessionsPerDevice` | tam sayı (int32), null olabilir | hayır |  |
+| `embeddingBatchSize` | tam sayı (int32), null olabilir | hayır |  |
+| `embeddingQueueDepth` | tam sayı (int32), null olabilir | hayır |  |
 | `createdAt` | dize (date-time) | hayır |  |
 | `updatedAt` | dize (date-time) | hayır |  |
 | `folders` | [`SourceFolder`](#schema-sourcefolder) dizisi | hayır |  |

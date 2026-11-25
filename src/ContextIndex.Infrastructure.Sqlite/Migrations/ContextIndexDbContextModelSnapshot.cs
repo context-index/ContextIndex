@@ -16,7 +16,7 @@ partial class ContextIndexDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261125092950_ApiKeyScopes";
+    public override string LastMigrationId => "20261125112024_IndexingPipeline";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -233,6 +233,9 @@ partial class ContextIndexDbContextModelSnapshot : ModelSnapshot
                 b.Property<int>("EmbeddingsPending")
                     .HasColumnType("INTEGER");
 
+                b.Property<int>("EmbeddingsTotal")
+                    .HasColumnType("INTEGER");
+
                 b.Property<int>("EntitiesExtracted")
                     .HasColumnType("INTEGER");
 
@@ -253,6 +256,9 @@ partial class ContextIndexDbContextModelSnapshot : ModelSnapshot
                     .HasColumnType("INTEGER");
 
                 b.Property<int>("FilesFailed")
+                    .HasColumnType("INTEGER");
+
+                b.Property<int>("FilesProcessed")
                     .HasColumnType("INTEGER");
 
                 b.Property<int>("FilesRenamed")
@@ -277,6 +283,12 @@ partial class ContextIndexDbContextModelSnapshot : ModelSnapshot
                     .HasColumnType("INTEGER");
 
                 b.Property<long>("PeakWorkingSetBytes")
+                    .HasColumnType("INTEGER");
+
+                b.Property<string>("Phase")
+                    .HasColumnType("TEXT");
+
+                b.Property<long?>("ProgressUpdatedAt")
                     .HasColumnType("INTEGER");
 
                 b.Property<string>("ProjectId")
@@ -408,9 +420,18 @@ partial class ContextIndexDbContextModelSnapshot : ModelSnapshot
                     .HasMaxLength(2000)
                     .HasColumnType("TEXT");
 
+                b.Property<int?>("EmbeddingBatchSize")
+                    .HasColumnType("INTEGER");
+
                 b.Property<string>("EmbeddingProfileId")
                     .HasMaxLength(64)
                     .HasColumnType("TEXT");
+
+                b.Property<int?>("EmbeddingQueueDepth")
+                    .HasColumnType("INTEGER");
+
+                b.Property<int?>("EmbeddingSessionsPerDevice")
+                    .HasColumnType("INTEGER");
 
                 b.Property<bool>("Enabled")
                     .HasColumnType("INTEGER");
@@ -419,6 +440,9 @@ partial class ContextIndexDbContextModelSnapshot : ModelSnapshot
                     .IsRequired()
                     .HasMaxLength(16)
                     .HasColumnType("TEXT");
+
+                b.Property<int?>("IndexingParseWorkers")
+                    .HasColumnType("INTEGER");
 
                 b.Property<int?>("IntervalMinutes")
                     .HasColumnType("INTEGER");

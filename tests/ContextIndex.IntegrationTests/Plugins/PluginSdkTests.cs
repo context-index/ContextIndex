@@ -49,7 +49,7 @@ public sealed class PluginSdkTests : IDisposable
             // did not have them.
             .Select(f => CSharpSyntaxTree.ParseText(System.Text.RegularExpressions.Regex.Replace(
                 File.ReadAllText(Path.Combine(sdk, f)).Replace("IPluginHost? Host => null;", "", StringComparison.Ordinal),
-                @"void Add(Model|Embedding)PlacementStrategy\((IModelPlacementStrategy|IEmbeddingPlacementStrategy) strategy\) =>\s*throw new NotSupportedException\([^;]*\);", ""), path: f))
+                @"void (AddModelPlacementStrategy\(IModelPlacementStrategy strategy\)|AddEmbeddingPlacementStrategy\(IEmbeddingPlacementStrategy strategy\)|AddEmbeddingWorkScheduler\(IEmbeddingWorkScheduler scheduler\)|AddIndexingProgressObserver\(IIndexingProgressObserver observer\)) =>\s*throw new NotSupportedException\([^;]*\);", ""), path: f))
             .Append(CSharpSyntaxTree.ParseText("""
                 global using System; global using System.Collections.Generic; global using System.IO; global using System.Linq;
                 global using System.Threading; global using System.Threading.Tasks;
@@ -160,7 +160,11 @@ public sealed class PluginSdkTests : IDisposable
                           "PlacementSettingTypes", "PlacementSettingChoice", "PlacementSettingField", "PlacementPlanValidator",
                           // The embedding placement contracts (plugin API 1.2) were added to the SDK only.
                           "EmbeddingPlacementApi", "IEmbeddingPlacementStrategy", "EmbeddingPlacementModel", "EmbeddingPlacementSpeed",
-                          "EmbeddingDeviceConsistency", "EmbeddingPlacementRequest", "EmbeddingPlacementPlanValidator"];
+                          "EmbeddingDeviceConsistency", "EmbeddingPlacementRequest", "EmbeddingPlacementPlanValidator",
+                          // The indexing-engine contracts (plugin API 1.3) were added to the SDK only.
+                          "IndexingEngineApi", "IEmbeddingWorkScheduler", "IIndexingProgressObserver", "IndexingResourceSnapshot", "EmbeddingExecutorInfo",
+                          "EmbeddingScheduleRequest", "EmbeddingSchedulePlan", "EmbeddingBatchRoutingRequest", "IndexingProgressSnapshot", "IndexingStageSnapshot",
+                          "IndexingWorkerSnapshot"];
         var contracts = typeof(IContextIndexPlugin).Assembly.GetExportedTypes().Where(t => !added.Contains(t.Name)).ToList();
         Assert.True(contracts.Count >= 40);
         foreach (var type in contracts) Assert.True(forwarded.Contains(type.FullName), $"{type.FullName} is not forwarded from ContextIndex.Core");

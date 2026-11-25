@@ -22,7 +22,7 @@ Bu sayfa, her bağımsız değişkeni ve her sonuç alanını sunucudaki uygulam
 | [`get_impact_diagram`](#get_impact_diagram) | İlişkileri gösteren bir Mermaid akış şeması | "Orders tablosunu nelerin kullandığını çizin." |
 | [`get_project_structure`](#get_project_structure) | Alt projeler, çözümler, bağımlılıklar, giriş noktaları, testler, klasör ağacı | "Çözümde hangi projeler var?" |
 | [`get_project_information`](#get_project_information) | Projeler, kaynak klasörler, Git durumu, bağlantılar, istatistikler | "Hangi projeler dizinlenmiş?" |
-| [`get_indexing_status`](#get_indexing_status) | Devam eden ve son dizinleme çalışmaları, bekleyen embedding'ler, sorunlar | "Dizin güncel mi?" |
+| [`get_indexing_status`](#get_indexing_status) | Dizinin güncel olup olmadığı, süren çalışma aşama ve işçi bazında tahmini kalan süreyle, duraklatılmış ve son çalışmalar, vektör dizininin durumu, sorunlar | "Dizin güncel mi?" |
 | [`get_architecture_map`](#get_architecture_map) | Modüller, hizmetler, denetleyiciler, veri erişimi ve bunlar arasındaki iletişim | "Arka ucun mimarisini gösterin." |
 | [`get_file_dependencies`](#get_file_dependencies) | Bir dosyanın nelere bağımlı olduğu ve nelerin ona bağımlı olduğu | "Orders.cs dosyasını kim kullanıyor?" |
 | [`get_cross_project_map`](#get_cross_project_map) | Projeler arasındaki ilişkiler | "Mobil uygulama ile API nasıl bağlantı kuruyor?" |
@@ -422,18 +422,25 @@ denetleyiciler ve veri erişimiyle birlikte bir grafta `module` düğümleri ola
 
 ## get_indexing_status {#get_indexing_status}
 
-> Indexing state: running jobs with progress, last (successful) runs, pending embeddings, unresolved relationships and recent problems.
+> Indexing state (read-only): whether each project's index is up to date; the running run with an overall progress and ETA, its concurrent
+> stages (scan, parse, write, corpus, link, embed, vector-index) each with counts, throughput, ETA and per-worker progress; paused runs;
+> last (successful) runs; pending embeddings; unresolved relationships; recent problems; with projectId also the vector index state
+> (PostgreSQL: deferred/building/ready, searches are exact until ready).
 
 | Bağımsız değişken | Tür | Varsayılan | Kurallar |
 |---|---|---|---|
 | `projectId` | string | okunabilen tüm projeler | |
 
-**Sonuç.** `projectId`, `running`, `lastRun`, `lastSuccessfulRun`, `queuedRuns`, `documents`, `chunks`,
+**Sonuç.** `projectId`, `running`, `upToDate` (çalışan, kuyrukta veya duraklatılmış bir şey yok, son çalışma bitti ve her parçanın bir
+vektörü var), `progress` (süren çalışma: `phase`, `overallPercent`, `etaSeconds`, `filesProcessed`/`filesTotal`,
+`embeddingsDone`/`embeddingsTotal` ve `stage`, `state`, `done`, `total`, `perSecond`, `etaSeconds`, `queueDepth`, `unit` ile
+`workers[]` (`id`, `label`, `state`, `done`, `perSecond`, `current`, `device`) içeren `stages[]`), `pausedRun`, `vectorIndexes[]`
+(yalnızca `projectId` verildiğinde: `modelKey`, `dimensions`, `state`, `vectors`), `lastRun`, `lastSuccessfulRun`, `queuedRuns`, `documents`, `chunks`,
 `embeddedChunks`, `unresolvedRelations` ve `recentProblems[]` (`id`, `runId`, `stage`, `component`, `severity`, `message`, `attempts`,
 `createdAt`) içeren `projects[]` ve `recentRuns[]` (son 10 çalışma). Bir çalışma: `id`, `projectId`, `status`, `trigger`, `fullRebuild`, `queuedAt`, `startedAt`,
 `finishedAt`, `durationSeconds`, `filesDiscovered`, `filesAdded`, `filesChanged`, `filesUnchanged`, `filesDeleted`, `filesRenamed`,
-`filesFailed`, `filesSkipped`, `chunksEmbedded`, `embeddingsPending`, `entitiesExtracted`, `relationsExtracted`, `summary`, `requestedBy`
-ve `timings` (milisaniye cinsinden aşama süreleri, okunan baytlar, CPU süresi ve yüzdesi, en yüksek çalışma kümesi, saniye başına dosya ve embedding sayısı).
+`filesFailed`, `filesSkipped`, `chunksEmbedded`, `embeddingsPending`, `entitiesExtracted`, `relationsExtracted`, `summary`, `requestedBy`,
+`phase`, `filesProcessed`, `embeddingsTotal`, `progressUpdatedAt` (çalışmanın çalışırken kaydettiği ilerleme) ve `timings` (milisaniye cinsinden aşama süreleri, okunan baytlar, CPU süresi ve yüzdesi, en yüksek çalışma kümesi, saniye başına dosya ve embedding sayısı).
 
 ## get_architecture_map {#get_architecture_map}
 

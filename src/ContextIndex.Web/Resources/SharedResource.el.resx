@@ -6100,4 +6100,78 @@
   <data name="Svc_LicenseServiceInvalidAnswer" xml:space="preserve"><value>Η υπηρεσία αδειών {0} έστειλε απάντηση που δεν αντιστοιχεί στο αίτημα. Δεν άλλαξε τίποτα.</value></data>
   <data name="Svc_LicenseNoSeatToTransfer" xml:space="preserve"><value>Αυτή η εγκατάσταση δεν έχει θέση δεσμευμένη σε άλλο υλικό. Ενεργοποιήστε μια θέση.</value></data>
   <data name="Svc_LicenseOnlineUnavailable" xml:space="preserve"><value>Η online ενεργοποίηση δεν είναι διαθέσιμη σε αυτή τη διεργασία.</value></data>
+  <data name="PauseRun" xml:space="preserve"><value>Παύση</value></data>
+  <data name="ResumeRun" xml:space="preserve"><value>Συνέχιση</value></data>
+  <data name="RunStatus_Paused" xml:space="preserve"><value>Σε παύση</value></data>
+  <data name="RunPauseRequested" xml:space="preserve"><value>Ζητήθηκε παύση: η εκτέλεση αποθηκεύει την εργασία σε εξέλιξη και σταματά. Η συνέχιση ξεκινά από εκεί που σταμάτησε.</value></data>
+  <data name="RunNotPausable" xml:space="preserve"><value>Η εκτέλεση δεν τρέχει ούτε βρίσκεται σε αναμονή.</value></data>
+  <data name="RunNotPaused" xml:space="preserve"><value>Η εκτέλεση δεν είναι σε παύση.</value></data>
+  <data name="RunResumed" xml:space="preserve"><value>Η εκτέλεση συνεχίζει από εκεί που σταμάτησε.</value></data>
+  <data name="Phase_building-vector-index" xml:space="preserve"><value>Δημιουργία ευρετηρίου διανυσμάτων</value></data>
+  <data name="Phase_pausing" xml:space="preserve"><value>Γίνεται παύση</value></data>
+  <data name="OverallProgress" xml:space="preserve"><value>Συνολική εκτέλεση</value></data>
+  <data name="TimeLeft" xml:space="preserve"><value>απομένουν περίπου {0}</value></data>
+  <data name="StageRate" xml:space="preserve"><value>{0}/δ</value></data>
+  <data name="QueuedItems" xml:space="preserve"><value>{0} σε αναμονή</value></data>
+  <data name="ParseWorkerLabel" xml:space="preserve"><value>Εργάτης {0}</value></data>
+  <data name="EmbeddingSessionLabel" xml:space="preserve"><value>{0} · συνεδρία {1}</value></data>
+  <data name="Stage_scan" xml:space="preserve"><value>Σάρωση</value></data>
+  <data name="Stage_parse" xml:space="preserve"><value>Ανάγνωση και ανάλυση</value></data>
+  <data name="Stage_write" xml:space="preserve"><value>Εγγραφή εγγράφων</value></data>
+  <data name="Stage_corpus" xml:space="preserve"><value>Ανάλυση κώδικα</value></data>
+  <data name="Stage_link" xml:space="preserve"><value>Σύνδεση (γράφος)</value></data>
+  <data name="Stage_embed" xml:space="preserve"><value>Ενσωματώσεις</value></data>
+  <data name="Stage_vector-index" xml:space="preserve"><value>Ευρετήριο διανυσμάτων</value></data>
+  <data name="StageState_pending" xml:space="preserve"><value>δεν ξεκίνησε</value></data>
+  <data name="StageState_running" xml:space="preserve"><value>σε εξέλιξη</value></data>
+  <data name="StageState_waiting" xml:space="preserve"><value>αναμένει εργασία</value></data>
+  <data name="StageState_done" xml:space="preserve"><value>ολοκληρώθηκε</value></data>
+  <data name="StageState_skipped" xml:space="preserve"><value>παραλείφθηκε</value></data>
+  <data name="StageState_failed" xml:space="preserve"><value>απέτυχε</value></data>
+  <data name="IndexingPerformance" xml:space="preserve"><value>Απόδοση ευρετηρίασης</value></data>
+  <data name="IndexingPerformanceHint" xml:space="preserve"><value>Πώς μια εκτέλεση χρησιμοποιεί το μηχάνημα: τα αρχεία αναλύονται παράλληλα και αποθηκεύονται με τη σειρά από έναν εγγραφέα ανά βάση δεδομένων έργου, ενώ οι ενσωματώσεις τρέχουν παράλληλα με τα άλλα στάδια. Το 0 σημαίνει παντού αυτόματα· το όριο CPU παραπάνω ισχύει πάντα.</value></data>
+  <data name="IndexingParseWorkers" xml:space="preserve"><value>Εργάτες ανάλυσης</value></data>
+  <data name="IndexingParseWorkersHint" xml:space="preserve"><value>Αρχεία που διαβάζονται, αναλύονται και τεμαχίζονται ταυτόχρονα (0 = αυτόματα). Το αποτέλεσμα είναι ίδιο με μια σειριακή εκτέλεση.</value></data>
+  <data name="AutomaticValue" xml:space="preserve"><value>Αυτόματα εδώ: {0}.</value></data>
+  <data name="IndexingWriteBatchSize" xml:space="preserve"><value>Έγγραφα ανά συναλλαγή εγγραφής</value></data>
+  <data name="IndexingWriteBatchSizeHint" xml:space="preserve"><value>0 = αυτόματα (64). Η αναζήτηση βλέπει πάντα ολόκληρα έγγραφα.</value></data>
+  <data name="IndexingProgressPersistSeconds" xml:space="preserve"><value>Αποθήκευση προόδου κάθε (δευτερόλεπτα)</value></data>
+  <data name="IndexingProgressPersistSecondsHint" xml:space="preserve"><value>Τόσο συχνά μια εκτέλεση γράφει τους μετρητές της, ώστε οι σελίδες, το API και το CLI να τους δείχνουν και μετά από επανεκκίνηση.</value></data>
+  <data name="EmbeddingOverlap" xml:space="preserve"><value>Πότε ξεκινούν οι ενσωματώσεις</value></data>
+  <data name="EmbeddingOverlapHint" xml:space="preserve"><value>Οι ενσωματώσεις χρειάζονται μόνο αποθηκευμένα τμήματα, οπότε τρέχουν πάντα παράλληλα με την ανάλυση κώδικα και τη σύνδεση. Η αυτόματη ρύθμιση τις επικαλύπτει και με το στάδιο αρχείων όταν το μοντέλο τρέχει σε GPU ή διακομιστή· στη CPU προηγούνται τα αρχεία, ώστε η αναζήτηση λέξεων-κλειδιών να είναι έτοιμη νωρίς.</value></data>
+  <data name="EmbeddingOverlapAutomatic" xml:space="preserve"><value>Αυτόματα</value></data>
+  <data name="EmbeddingOverlapOverlap" xml:space="preserve"><value>Μόλις αποθηκευτούν τμήματα</value></data>
+  <data name="EmbeddingOverlapAfterFiles" xml:space="preserve"><value>Μετά το στάδιο αρχείων</value></data>
+  <data name="EmbeddingBatchSize" xml:space="preserve"><value>Κείμενα ανά δέσμη ενσωμάτωσης</value></data>
+  <data name="EmbeddingBatchSizeHint" xml:space="preserve"><value>0 = το προτιμώμενο μέγεθος του μοντέλου. Οι δέσμες ταξινομούνται κατά μήκος κειμένου.</value></data>
+  <data name="EmbeddingQueueDepth" xml:space="preserve"><value>Δέσμες προετοιμασμένες εκ των προτέρων</value></data>
+  <data name="EmbeddingQueueDepthHint" xml:space="preserve"><value>0 = αυτόματα (4). Το μοντέλο δεν περιμένει ποτέ τη βάση δεδομένων.</value></data>
+  <data name="EmbeddingSessionsPerDevice" xml:space="preserve"><value>Ταυτόχρονες δέσμες ενσωμάτωσης</value></data>
+  <data name="EmbeddingSessionsPerDeviceHint" xml:space="preserve"><value>Δέσμες που παραδίδονται ταυτόχρονα στο μοντέλο ενσωμάτωσης (0 = αυτόματα: όσες και οι συνεδρίες του μοντέλου, μεταξύ ελάχιστου και μέγιστου· στη CPU 1). Οι συνεδρίες ανά GPU ορίζονται στην καρτέλα «Υλικό» του μοντέλου (Συνεδρίες ανά GPU).</value></data>
+  <data name="EmbeddingSessionsMin" xml:space="preserve"><value>Αυτόματα τουλάχιστον</value></data>
+  <data name="EmbeddingSessionsMax" xml:space="preserve"><value>Αυτόματα το πολύ</value></data>
+  <data name="EmbeddingScheduler" xml:space="preserve"><value>Χρονοπρογραμματιστής ενσωματώσεων</value></data>
+  <data name="EmbeddingSchedulerHint" xml:space="preserve"><value>Το core.default κατανέμει τις δέσμες στις συνεδρίες. Ένα αδειοδοτημένο πρόσθετο indexing-engine (πολλές GPU) φέρνει το δικό του· χωρίς αυτό χρησιμοποιείται το ενσωματωμένο.</value></data>
+  <data name="VectorIndexDeferredBuild" xml:space="preserve"><value>Δημιουργία του ευρετηρίου διανυσμάτων PostgreSQL μετά τη μαζική φόρτωση</value></data>
+  <data name="VectorIndexDeferredBuildHint" xml:space="preserve"><value>Μια μεγάλη πρώτη φόρτωση δημιουργεί το προσεγγιστικό ευρετήριο (HNSW) μία φορά στο τέλος, κάτι πολύ ταχύτερο. Μέχρι να υπάρξει, η σημασιολογική αναζήτηση είναι ακριβής: σωστή, απλώς πιο αργή σε μεγάλα έργα· η εκτέλεση δείχνει «Δημιουργία ευρετηρίου διανυσμάτων». Τα μεταγενέστερα διανύσματα ενημερώνουν το ευρετήριο.</value></data>
+  <data name="VectorIndexDeferMinVectors" xml:space="preserve"><value>Αναβολή από (νέα διανύσματα)</value></data>
+  <data name="VectorIndexBuildMemoryMb" xml:space="preserve"><value>Μνήμη για τη δημιουργία ευρετηρίου</value></data>
+  <data name="EmbeddingSkipTestAndGeneratedFolders" xml:space="preserve"><value>Πολύ μεγάλα έργα: χωρίς διανύσματα για φακέλους δοκιμών και παραγόμενους φακέλους (απενεργοποιημένο από προεπιλογή)</value></data>
+  <data name="EmbeddingSkipExplanationTitle" xml:space="preserve"><value>Τίποτα δεν διαγράφεται</value></data>
+  <data name="EmbeddingSkipExplanation" xml:space="preserve"><value>Όταν είναι ενεργό, τα αρχεία στους φακέλους της λίστας, σε έργα πάνω από το όριο μεγέθους, παραμένουν πλήρως ευρετηριασμένα: βρίσκονται με αναζήτηση λέξεων-κλειδιών, υπάρχουν στον γράφο γνώσης και στην ανάλυση επιπτώσεων και διαβάζονται μέσω MCP. Παραλείπονται μόνο τα σημασιολογικά τους διανύσματα, οπότε η σημασιολογική αναζήτηση δεν τα βρίσκει· η υβριδική αναζήτηση τα βρίσκει ακόμη με λέξεις-κλειδιά. Επιταχύνει την πρώτη ευρετηρίαση πολύ μεγάλων αποθετηρίων (dotnet/runtime: περίπου τα μισά κείμενα είναι δοκιμές).</value></data>
+  <data name="EmbeddingSkipTurnOff" xml:space="preserve"><value>Για να γίνουν ξανά διαθέσιμα στη σημασιολογική αναζήτηση, απενεργοποιήστε την επιλογή και αποθηκεύστε: η επόμενη εκτέλεση ευρετηρίασης (προγραμματισμένη ή «Ευρετηρίαση τώρα») υπολογίζει τα διανύσματα των κειμένων που παραλείφθηκαν· τίποτα δεν χρειάζεται νέα ανάγνωση ή ανάλυση.</value></data>
+  <data name="EmbeddingSkipMinChunks" xml:space="preserve"><value>Μόνο έργα με τουλάχιστον (τμήματα)</value></data>
+  <data name="EmbeddingSkipMinChunksHint" xml:space="preserve"><value>Τα μικρότερα έργα ενσωματώνονται πάντα πλήρως.</value></data>
+  <data name="EmbeddingSkipFolders" xml:space="preserve"><value>Ονόματα φακέλων χωρίς διανύσματα</value></data>
+  <data name="EmbeddingSkipFoldersHint" xml:space="preserve"><value>Ένα όνομα φακέλου ανά γραμμή, σε οποιοδήποτε βάθος, ακριβές (διάκριση πεζών-κεφαλαίων).</value></data>
+  <data name="Svc_SettingsEmbeddingSessionsOrder" xml:space="preserve"><value>Ο ελάχιστος αριθμός συνεδριών μοντέλου δεν πρέπει να υπερβαίνει τον μέγιστο.</value></data>
+  <data name="Svc_SettingsEmbeddingSchedulerInvalid" xml:space="preserve"><value>Το αναγνωριστικό του χρονοπρογραμματιστή ενσωματώσεων δεν είναι έγκυρο: χρησιμοποιήστε core.default ή το αναγνωριστικό χρονοπρογραμματιστή πρόσθετου (πεζά γράμματα και ψηφία με διαχωριστικά '.', '-' ή '/').</value></data>
+  <data name="Svc_SettingsEmbeddingSkipFolderInvalid" xml:space="preserve"><value>Το '{0}' δεν είναι έγκυρο όνομα φακέλου (ένα μόνο όνομα χωρίς καθέτους ή μπαλαντέρ).</value></data>
+  <data name="ProjectIndexingPerformance" xml:space="preserve"><value>Απόδοση ευρετηρίασης (αυτό το έργο)</value></data>
+  <data name="ProjectIndexingPerformanceHint" xml:space="preserve"><value>Παρακάμψεις των γενικών ρυθμίσεων για αυτό το έργο, για παράδειγμα περισσότεροι εργάτες για ένα πολύ μεγάλο αποθετήριο ή λιγότεροι για ένα μικρό. Το όριο CPU για την ευρετηρίαση ισχύει πάντα.</value></data>
+  <data name="ProjectOverrideHint" xml:space="preserve"><value>Κενό: η γενική ρύθμιση. 0: αυτόματα (εδώ: {0}).</value></data>
+  <data name="AutomaticModelBatch" xml:space="preserve"><value>το προτιμώμενο μέγεθος του μοντέλου</value></data>
+  <data name="ParseWorkersPerProjectHint" xml:space="preserve"><value>Τα έργα μπορούν να το αλλάξουν στη σελίδα τους.</value></data>
+  <data name="EmbeddingSessionsMemoryWarning" xml:space="preserve"><value>Οι {0} ταυτόχρονες δέσμες είναι περισσότερες από όσες υπολογίζει τώρα το μοντέλο μαζί ({1} συνεδρίες)· οι επιπλέον δέσμες περιμένουν ελεύθερη συνεδρία και στο μεταξύ κρατούν τα κείμενά τους στη μνήμη. Περισσότερες συνεδρίες (και τη μνήμη γραφικών που καταλαμβάνουν) ορίζετε στην καρτέλα «Υλικό» του μοντέλου. Επιλέξτε 0 (αυτόματα) αν δεν είστε σίγουροι.</value></data>
+  <data name="StageState_paused" xml:space="preserve"><value>σε παύση — αναμένει τη συσκευή του</value></data>
 </root>
