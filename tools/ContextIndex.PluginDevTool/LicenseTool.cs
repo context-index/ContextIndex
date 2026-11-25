@@ -8,8 +8,10 @@ namespace ContextIndex.PluginDevTool;
 
 /// <summary>A seat the publisher granted (one line of the seat ledger).</summary>
 /// <param name="Source"><c>license</c> (assigned in a license file) or <c>certificate</c> (a seat certificate).</param>
+/// <param name="Machine">The hardware binding of the seat (component hashes from the activation request; never hardware values).</param>
 public sealed record LedgerSeat(int Seat, string Email, string? InstanceId, string? HostFingerprint, string? InstallationKeyFingerprint, string? CertificateId,
-    string Source, DateTimeOffset ActivatedAt, DateTimeOffset? ReleasedAt = null, string? ReleaseReceiptId = null, bool Revoked = false, string? Note = null);
+    string Source, DateTimeOffset ActivatedAt, DateTimeOffset? ReleasedAt = null, string? ReleaseReceiptId = null, bool Revoked = false, string? Note = null,
+    IReadOnlyDictionary<string, string>? Machine = null);
 
 /// <summary>The seats of one subscription, and every license issued for it.</summary>
 public sealed record LedgerSubscription
@@ -17,6 +19,8 @@ public sealed record LedgerSubscription
     public string Customer { get; init; } = "";
     public List<string> Licenses { get; init; } = [];
     public List<LedgerSeat> Seats { get; init; } = [];
+    /// <summary>When seats of the subscription were moved to other hardware (the transfer limit counts them per period).</summary>
+    public List<DateTimeOffset> Transfers { get; init; } = [];
 }
 
 /// <summary>
@@ -62,9 +66,13 @@ public static class LicenseTool
                         --plugin <id>[,<id>...] --customer-email <e-mail> [--customer-name N] [--organization O] --seats <n>
                         [--seat-kind installation|server] [--assign seat=1;email=a@b;instance=<id>[;host=<fingerprint>]]...
                         [--expires yyyy-MM-dd] [--not-before yyyy-MM-dd] [--grace-days n] [--features a,b] [--edition E]
-                        [--license-id id] [--service-url https://...] [--refresh-url https://... --max-offline-days n])
-                        [--ledger <seats.json>] [--password-env VAR]
-              Issues a signed format-2 license bound to the customer's e-mail with N seats.
+                        [--license-id id] --service-url https://... [--refresh-url https://... --max-offline-days n])
+                        [--hardware-match k | --no-hardware-binding] [--offline-activation] [--ledger <seats.json>] [--password-env VAR]
+              Issues a signed format-2 license bound to the customer's e-mail with N seats. Seats are activated online against the
+              license service (--service-url) and bound to the machine's hardware (k of the components must match, default 2; a
+              random salt per subscription). --offline-activation (only by arrangement, for installations without internet access)
+              allows activation request and seat certificate files and local activation of reserved seats; then --service-url
+              may be left out.
           license renew <current.cilic> --key <private.pem> --expires yyyy-MM-dd --out <renewal.cilic> [--seats n] [--grace-days n]
                         [--ledger <seats.json>]
               New license of the same subscription (previousLicenseId = the current one); seats activated with certificates
@@ -78,9 +86,11 @@ public static class LicenseTool
               Shows a license, a seat certificate, an activation request or a deactivation receipt (and verifies it).
           seat sign-activation <request.ciseatreq> --license <current.cilic> --key <private.pem> --ledger <seats.json>
                         --out <seat.ciseat> [--seat n] [--valid-until yyyy-MM-dd | --no-end] [--allow-hash-only]
-              Checks the request (installation signature, license, free seat in the ledger; a replacement receipt frees the
-              old seat) and issues a seat certificate. It ends with the license term plus its grace period unless --valid-until
-              or --no-end says otherwise.
+                        [--transfers-per-period n] [--transfer-period-days d]
+              Checks the request (installation signature, license, hardware binding, free seat in the ledger; a replacement
+              receipt frees the old seat; a hardware transfer counts against the transfer limit, default 3 per 365 days) and
+              issues a seat certificate bound to the request's hardware. It ends with the license term plus its grace period
+              unless --valid-until or --no-end says otherwise. A license service runs the same checks online.
         """;
 
     public static int License(Arguments a) => a.Positional(0, "issue|renew|add-seats|replace-seat|inspect") switch
@@ -132,12 +142,19 @@ public static class LicenseTool
                 Refresh = refreshUrl is null ? null : new LicenseRefreshTerms(refreshUrl, Int(a.Required("max-offline-days"))),
             };
         }
+        var offline = a.Has("offline-activation") || payload.OfflineActivation == true;
+        if (payload.ServiceUrl is null && !offline)
+            throw new ArgumentException("--service-url https://... is required: seats are activated online. Installations without internet access get " +
+                                        "--offline-activation, only by arrangement.");
         payload = payload with
         {
             FormatVersion = 2,
             LicenseId = a.Value("license-id") ?? (string.IsNullOrEmpty(payload.LicenseId) ? NewId("LIC") : payload.LicenseId),
             IssuedAt = DateTimeOffset.UtcNow,
             Seats = payload.Seats ?? new LicenseSeats(),
+            OfflineActivation = offline ? true : null,
+            Hardware = a.Has("no-hardware-binding") ? null
+                : payload.Hardware ?? LicenseHardwarePolicy.Create(a.Value("hardware-match") is { } match ? Int(match) : LicenseHardwarePolicy.DefaultMatch),
         };
         var file = LicenseIssuer.Issue(payload, File.ReadAllText(a.Required("key")), Password(a));
         var issued = LicenseVerifier.Peek(file).Payload!;
@@ -165,10 +182,11 @@ public static class LicenseTool
         {
             var subscription = ledger.For(current);
             // Seats activated with certificates are written into the renewal: one file for every installation, no new certificates.
+            foreach (var group in subscription.Seats.Where(s => s.ReleasedAt is null && s.InstanceId is not null).GroupBy(s => s.Seat))
+                assigned.RemoveAll(s => s.Seat == group.Key);
             foreach (var seat in subscription.Seats.Where(s => s.ReleasedAt is null && s.InstanceId is not null))
             {
-                assigned.RemoveAll(s => s.Seat == seat.Seat);
-                assigned.Add(new LicenseSeat(seat.Seat, seat.Email, seat.InstanceId, seat.HostFingerprint, seat.ActivatedAt));
+                assigned.Add(new LicenseSeat(seat.Seat, seat.Email, seat.InstanceId, seat.HostFingerprint, seat.ActivatedAt, seat.Machine));
             }
             foreach (var released in subscription.Seats.Where(s => s.ReleasedAt is not null))
             {
@@ -261,6 +279,23 @@ public static class LicenseTool
         var subscription = ledger.For(license);
         var seats = license.Seats!;
         if (seats.Kind == LicenseSeatKinds.Server && r.HostFingerprint is null) return Fail("A server seat needs the server's host fingerprint in the request.");
+        if (license.Hardware is not null && r.Machine is null)
+            return Fail("The license binds seats to hardware, but the request carries no hardware binding (hardware-invalid): update ContextIndex on the installation.");
+        var transfer = r.Purpose == SeatActivationPurposes.HardwareTransfer;
+        if (transfer)
+        {
+            // The transfer limit: seats of the subscription move to other hardware at most N times per period.
+            var period = TimeSpan.FromDays(a.Value("transfer-period-days") is { } days ? Int(days) : 365);
+            var allowed = a.Value("transfers-per-period") is { } limit ? Int(limit) : 3;
+            var recent = subscription.Transfers.Where(t => t > DateTimeOffset.UtcNow - period).Order().ToList();
+            if (recent.Count >= allowed)
+                return Fail($"transfer-limit-reached: {recent.Count} hardware transfer(s) in the last {period.TotalDays:0} days; the next is possible from " +
+                            $"{recent[0] + period:yyyy-MM-dd}.");
+            if (!subscription.Seats.Any(s => s.ReleasedAt is null && string.Equals(s.InstanceId, r.InstanceId, StringComparison.OrdinalIgnoreCase)
+                                             && (r.PreviousCertificateId is null || s.CertificateId == r.PreviousCertificateId))
+                && !seats.Assigned.Any(s => string.Equals(s.InstanceId, r.InstanceId, StringComparison.OrdinalIgnoreCase)))
+                return Fail("transfer-not-found: the installation holds no seat to transfer.");
+        }
         int? number = a.Value("seat") is { } wanted ? Int(wanted) : r.Seat;
         if (r.ReplacesReceipt is { } attached)
         {
@@ -269,8 +304,12 @@ public static class LicenseTool
             Console.WriteLine($"Replaces:  seat {released} (receipt verified, seat released)");
         }
         bool Active(LedgerSeat s) => s.ReleasedAt is null;
+        // The same holder: the same installation (installation seats) or server (server seats). With hardware binding, another machine of the same
+        // installation is an additional server of the seat - unless the request transfers the seat from the old hardware.
         bool SameHolder(LedgerSeat s) => string.Equals(s.InstanceId, r.InstanceId, StringComparison.OrdinalIgnoreCase)
                                          && (seats.Kind == LicenseSeatKinds.Installation || s.HostFingerprint == r.HostFingerprint);
+        bool Superseded(LedgerSeat s) => SameHolder(s) && (transfer ? r.PreviousCertificateId is null || s.CertificateId == r.PreviousCertificateId
+            : s.Machine is null || r.Machine is null || MachineFingerprint.SameBinding(s.Machine, r.Machine));
         var existing = subscription.Seats.FirstOrDefault(s => Active(s) && SameHolder(s));
         if (existing is not null && number is null) number = existing.Seat;
         // A seat the license assigns to another installation is taken unless the ledger shows that installation released it.
@@ -291,19 +330,24 @@ public static class LicenseTool
         {
             CertificateId = NewId("SEAT"), LicenseId = license.LicenseId, SubscriptionId = license.Subscription, PluginIds = license.CoveredPluginIds, Seat = number.Value,
             Email = r.Email, InstanceId = r.InstanceId, HostFingerprint = r.HostFingerprint, InstallationKeyFingerprint = r.InstallationKeyFingerprint, RequestId = r.RequestId,
-            IssuedAt = DateTimeOffset.UtcNow, ValidUntil = CertificateEnd(a, license),
+            IssuedAt = DateTimeOffset.UtcNow, ValidUntil = CertificateEnd(a, license), Machine = license.Hardware is null ? null : r.Machine,
         };
         var file = SeatFiles.IssueCertificate(certificate, pem, Password(a));
         for (var i = 0; i < subscription.Seats.Count; i++)
-            if (Active(subscription.Seats[i]) && SameHolder(subscription.Seats[i]))
-                subscription.Seats[i] = subscription.Seats[i] with { ReleasedAt = DateTimeOffset.UtcNow, Note = "superseded by " + certificate.CertificateId };
+            if (Active(subscription.Seats[i]) && Superseded(subscription.Seats[i]))
+                subscription.Seats[i] = subscription.Seats[i] with
+                {
+                    ReleasedAt = DateTimeOffset.UtcNow, Revoked = transfer, Note = (transfer ? "moved to new hardware by " : "superseded by ") + certificate.CertificateId,
+                };
+        if (transfer) subscription.Transfers.Add(DateTimeOffset.UtcNow);
         subscription.Seats.Add(new LedgerSeat(number.Value, r.Email, r.InstanceId, r.HostFingerprint, r.InstallationKeyFingerprint, certificate.CertificateId, "certificate",
-            certificate.IssuedAt));
+            certificate.IssuedAt, Machine: certificate.Machine));
         ledger.Save(ledgerPath);
         var output = Path.GetFullPath(a.Required("out"));
         File.WriteAllBytes(output, file);
         Console.WriteLine($"{output}: seat certificate {certificate.CertificateId}, seat {number} of {seats.Count} for {r.Email} on installation {r.InstanceId}" +
-                          (r.HostFingerprint is null ? "" : $", server {r.HostFingerprint}"));
+                          (r.HostFingerprint is null ? "" : $", server {r.HostFingerprint}") +
+                          (certificate.Machine is { } bound ? $", bound to {bound.Count} hardware component(s)" : "") + (transfer ? " (hardware transfer)" : ""));
         return 0;
     }
 
@@ -355,6 +399,7 @@ public static class LicenseTool
                 Console.WriteLine($"Seat certificate {c.CertificateId}: seat {c.Seat} of {c.SubscriptionId} (license {c.LicenseId}) for {c.Email}");
                 Console.WriteLine($"Installation:    {c.InstanceId}" + (c.HostFingerprint is null ? "" : $", server {c.HostFingerprint}"));
                 Console.WriteLine($"Plugins:         {string.Join(", ", c.PluginIds)}; issued {c.IssuedAt:u}" + (c.ValidUntil is { } until ? $", valid until {until:u}" : ""));
+                Console.WriteLine($"Hardware:        " + (c.Machine is { } bound ? $"{string.Join(", ", bound.Keys.Order(StringComparer.Ordinal))} (hashes)" : "not bound"));
                 Console.WriteLine($"Signature:       {check.Message}");
                 return trusted is null || check.Valid ? 0 : 3;
             }
@@ -365,6 +410,8 @@ public static class LicenseTool
                 Console.WriteLine($"Activation request {r.RequestId}: {r.SubscriptionId} (license {r.LicenseId}) for {r.Email}" + (r.Seat is { } s ? $", seat {s}" : ""));
                 Console.WriteLine($"Installation:    {r.InstanceId}" + (r.HostFingerprint is null ? "" : $", server {r.HostFingerprint}") + $"; requested {r.RequestedAt:u}");
                 if (r.ReplacesReceipt is not null) Console.WriteLine("Replaces:        a released seat (receipt attached)");
+                Console.WriteLine($"Purpose:         {r.Purpose}" + (r.PreviousCertificateId is { } previous ? $" (from certificate {previous})" : ""));
+                Console.WriteLine($"Hardware:        " + (r.Machine is { } bound ? $"{string.Join(", ", bound.Keys.Order(StringComparer.Ordinal))} (hashes)" : "not bound"));
                 Console.WriteLine($"Integrity:       {check.Message}");
                 return check.Valid ? 0 : 3;
             }
@@ -393,6 +440,8 @@ public static class LicenseTool
                 Console.WriteLine($"  seat {seat.Seat}: {seat.Email} " + (seat.InstanceId is null ? "(reserved, activated locally)" : $"installation {seat.InstanceId}") +
                                   (seat.HostFingerprint is null ? "" : $", server {seat.HostFingerprint}"));
             if (payload.ServiceUrl is { } service) Console.WriteLine($"Service:   {service}");
+            Console.WriteLine($"Activation: {(payload.AllowsOfflineActivation ? "online or offline (offline by arrangement)" : "online only")}");
+            Console.WriteLine($"Hardware:  " + (payload.Hardware is { } hardware ? $"{hardware.Match} of the bound components must match (PBKDF2, {hardware.Iterations} iterations)" : "not bound"));
         }
         else Console.WriteLine($"Bound to:  {payload.InstanceId ?? "any installation"}");
         Console.WriteLine($"Issued:    {payload.IssuedAt:u}; valid from {(payload.NotBefore ?? payload.IssuedAt):u}; " +

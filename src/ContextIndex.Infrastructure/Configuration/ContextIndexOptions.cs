@@ -207,6 +207,8 @@ public sealed class PluginOptions
     public int MaxPackageSizeMegabytes { get; set; } = 64;
     /// <summary>Publisher signatures of plugin packages (docs/PLUGINS.md, "Signed packages").</summary>
     public PluginSigningOptions Signing { get; set; } = new();
+    /// <summary>Activation of paid plugins' licenses (seats) against the publishers' license services.</summary>
+    public PluginLicensingOptions Licensing { get; set; } = new();
 
     /// <summary>The effective plugins directory (absolute).</summary>
     public string ResolveDirectory(DataPaths paths)
@@ -215,6 +217,27 @@ public sealed class PluginOptions
         var configured = Environment.ExpandEnvironmentVariables(Directory);
         return Path.GetFullPath(Path.IsPathRooted(configured) ? configured : Path.Combine(paths.DataDirectory, configured));
     }
+}
+
+/// <summary>
+/// Seat activation of paid plugins. Activation needs an internet connection: the installation asks the publisher's license service (the
+/// <c>serviceUrl</c> of the license) for a seat certificate bound to this machine's hardware; afterwards the plugin works offline until the
+/// license term plus its grace period ends.
+/// </summary>
+public sealed class PluginLicensingOptions
+{
+    /// <summary>
+    /// Allows the offline path: activation request and seat certificate files exchanged by hand, and local activation of reserved seats.
+    /// Off by default. Only by arrangement with the publisher, for installations without internet access: the license must allow it too
+    /// (<c>offlineActivation</c>, set by the publisher).
+    /// </summary>
+    public bool AllowOfflineActivation { get; set; }
+    /// <summary>Time limit of one request to a license service, in seconds (5-120).</summary>
+    public int ServiceTimeoutSeconds { get; set; } = 15;
+    /// <summary>Attempts per activation or release when the service cannot be reached or answers 408/429/5xx (1-5).</summary>
+    public int ServiceAttempts { get; set; } = 3;
+    /// <summary>The first pause between attempts in milliseconds (doubled each time, with jitter; a Retry-After of the service up to 30 s wins).</summary>
+    public int ServiceRetryDelayMilliseconds { get; set; } = 1000;
 }
 
 public sealed class PluginSigningOptions

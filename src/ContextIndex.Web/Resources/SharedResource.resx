@@ -6085,4 +6085,32 @@
   <data name="NtfType_plugin_license_problem" xml:space="preserve"><value>Plugin license problem</value></data>
   <data name="NtfTitle_plugin_license_problem" xml:space="preserve"><value>License problem of {0}: {1}</value></data>
   <data name="NtfBody_plugin_license_problem" xml:space="preserve"><value>{2} Licensed functions may be disabled; existing data is kept.</value></data>
+  <data name="PluginActivationInternetRequired" xml:space="preserve"><value>Installing and activating this plugin requires an internet connection for activation; reserved seats can only be claimed online.</value></data>
+  <data name="PluginLicenseState_hardware-changed" xml:space="preserve"><value>Hardware changed</value></data>
+  <data name="PluginSeatHardware" xml:space="preserve"><value>Hardware binding: {0} of the bound components must match · this machine: {1}</value></data>
+  <data name="PluginSeatHardwareContainer" xml:space="preserve"><value>container: keep the data folder on a persistent volume</value></data>
+  <data name="PluginSeatHardwareVirtual" xml:space="preserve"><value>virtual machine: the instance key in the data folder counts as a component</value></data>
+  <data name="PluginSeatHardwareChanged" xml:space="preserve"><value>Seat {0} of this installation is bound to other hardware: {1} of {2} components match, {3} needed. Transfer the seat to this machine online (this needs an internet connection; the publisher limits the transfers per period).</value></data>
+  <data name="PluginSeatTransfer" xml:space="preserve"><value>Transfer to this hardware</value></data>
+  <data name="PluginSeatTransferred" xml:space="preserve"><value>The seat was moved to this hardware.</value></data>
+  <data name="PluginSeatOnlineHint" xml:space="preserve"><value>Seats are activated online through the publisher's license service, reserved seats too. Releasing a seat reports it to the service and keeps a signed receipt.</value></data>
+  <data name="PluginSeatNoService" xml:space="preserve"><value>The license names no license service, so only seats assigned in the license can be used. Ask the publisher for a license with online activation.</value></data>
+  <data name="PluginSeatActivate" xml:space="preserve"><value>Activate a seat</value></data>
+  <data name="PluginSeatActivateTitle" xml:space="preserve"><value>Activate a seat online</value></data>
+  <data name="PluginSeatActivateHint" xml:space="preserve"><value>The request is signed with the key of this installation and carries only hashes of this machine's hardware components. The publisher's license service returns the seat certificate; afterwards the plugin works offline until the license ends.</value></data>
+  <data name="PluginSeatClaimOnline" xml:space="preserve"><value>Activate online</value></data>
+  <data name="PluginSeatOtherHardware" xml:space="preserve"><value>other hardware</value></data>
+  <data name="Svc_LicenseOfflineActivationOff" xml:space="preserve"><value>Offline activation is switched off on this server: activate the seat online (this needs an internet connection). Only by arrangement with the publisher can installations without internet access switch on ContextIndex:Plugins:Licensing:AllowOfflineActivation.</value></data>
+  <data name="Svc_LicenseOfflineNotInLicense" xml:space="preserve"><value>The license {0} allows online activation only; offline activation needs a license that the publisher issued for offline use.</value></data>
+  <data name="Svc_LicenseReservedSeatOnlineOnly" xml:space="preserve"><value>Reserved seats can only be claimed online: activate seat {0} online (this needs an internet connection).</value></data>
+  <data name="Svc_LicenseNoService" xml:space="preserve"><value>The license {0} names no license service, so no seat can be activated online. Ask the publisher for a license with online activation.</value></data>
+  <data name="Svc_LicenseServiceUnreachable" xml:space="preserve"><value>No connection to the license service {0}. Installing and activating this plugin requires an internet connection: connect this server to the internet and try again.</value></data>
+  <data name="Svc_LicenseServiceUnavailable" xml:space="preserve"><value>The license service {0} is not available at the moment ({1}); try again later.</value></data>
+  <data name="Svc_LicenseServiceRefused" xml:space="preserve"><value>The license service {0} refused the activation ({1}): {2}</value></data>
+  <data name="Svc_LicenseServiceSeatUnavailable" xml:space="preserve"><value>All seats of the license {0} are in use: release a seat on another installation or buy more seats.</value></data>
+  <data name="Svc_LicenseServiceTransferLimit" xml:space="preserve"><value>This seat was moved to other hardware as often as the license allows; the next transfer is possible from {0}.</value></data>
+  <data name="Svc_LicenseServiceLicenseInvalid" xml:space="preserve"><value>The license service {0} no longer accepts the license {1} ({2}); contact the publisher.</value></data>
+  <data name="Svc_LicenseServiceInvalidAnswer" xml:space="preserve"><value>The license service {0} sent an answer that does not match the request; nothing was changed.</value></data>
+  <data name="Svc_LicenseNoSeatToTransfer" xml:space="preserve"><value>This installation holds no seat that is bound to other hardware; activate a seat instead.</value></data>
+  <data name="Svc_LicenseOnlineUnavailable" xml:space="preserve"><value>Online activation is not available in this process.</value></data>
 </root>

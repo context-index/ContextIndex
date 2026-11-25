@@ -33,6 +33,8 @@ public sealed record LicenseBundleDocument
     /// <summary>Seat certificates this installation deactivated.</summary>
     public IReadOnlyList<string> ReleasedCertificates { get; init; } = [];
     public LicenseAccountConfirmation? Account { get; init; }
+    /// <summary>The persistent instance key of the data directory (<see cref="MachineFingerprint"/>: used in containers).</summary>
+    public string? MachineKey { get; init; }
 }
 
 /// <summary>
@@ -51,6 +53,7 @@ public sealed class LicenseBundle
     public IReadOnlyList<int> ReleasedSeats { get; init; } = [];
     public IReadOnlyList<string> ReleasedCertificates { get; init; } = [];
     public LicenseAccountConfirmation? Account { get; init; }
+    public string? MachineKey { get; init; }
 
     /// <summary>The bundle, or null when <paramref name="file"/> is not a bundle (for example a plain license file).</summary>
     public static LicenseBundle? TryRead(byte[] file)
@@ -68,6 +71,7 @@ public sealed class LicenseBundle
                 ReleasedSeats = document.ReleasedSeats,
                 ReleasedCertificates = document.ReleasedCertificates,
                 Account = document.Account,
+                MachineKey = document.MachineKey,
             };
         }
         catch (Exception ex) when (ex is JsonException or FormatException or NotSupportedException)
@@ -84,5 +88,6 @@ public sealed class LicenseBundle
         ReleasedSeats = ReleasedSeats,
         ReleasedCertificates = ReleasedCertificates,
         Account = Account,
+        MachineKey = MachineKey,
     }, LicensingJson.Default.LicenseBundleDocument);
 }

@@ -6072,4 +6072,32 @@
   <data name="NtfType_plugin_license_problem" xml:space="preserve"><value>Problema de licencia de plugin</value></data>
   <data name="NtfTitle_plugin_license_problem" xml:space="preserve"><value>Problema de licencia de {0}: {1}</value></data>
   <data name="NtfBody_plugin_license_problem" xml:space="preserve"><value>{2} Es posible que las funcionalidades con licencia estén deshabilitadas; los datos existentes se conservan.</value></data>
+  <data name="PluginActivationInternetRequired" xml:space="preserve"><value>Instalar y activar este plugin requiere una conexión a Internet para la activación; los puestos reservados solo se pueden reclamar en línea.</value></data>
+  <data name="PluginLicenseState_hardware-changed" xml:space="preserve"><value>Hardware cambiado</value></data>
+  <data name="PluginSeatHardware" xml:space="preserve"><value>Vinculación al hardware: deben coincidir {0} de los componentes vinculados · esta máquina: {1}</value></data>
+  <data name="PluginSeatHardwareContainer" xml:space="preserve"><value>contenedor: mantenga la carpeta de datos en un volumen persistente</value></data>
+  <data name="PluginSeatHardwareVirtual" xml:space="preserve"><value>máquina virtual: la clave de instancia de la carpeta de datos cuenta como componente</value></data>
+  <data name="PluginSeatHardwareChanged" xml:space="preserve"><value>El puesto {0} de esta instalación está vinculado a otro hardware: coinciden {1} de {2} componentes y se necesitan {3}. Transfiera el puesto a esta máquina en línea (se necesita una conexión a Internet; el editor limita las transferencias por periodo).</value></data>
+  <data name="PluginSeatTransfer" xml:space="preserve"><value>Transferir a este hardware</value></data>
+  <data name="PluginSeatTransferred" xml:space="preserve"><value>El puesto se ha transferido a este hardware.</value></data>
+  <data name="PluginSeatOnlineHint" xml:space="preserve"><value>Los puestos se activan en línea a través del servicio de licencias del editor, también los reservados. Al liberar un puesto se notifica al servicio y se conserva un recibo firmado.</value></data>
+  <data name="PluginSeatNoService" xml:space="preserve"><value>La licencia no indica ningún servicio de licencias, así que solo se pueden usar los puestos asignados en la licencia. Pida al editor una licencia con activación en línea.</value></data>
+  <data name="PluginSeatActivate" xml:space="preserve"><value>Activar un puesto</value></data>
+  <data name="PluginSeatActivateTitle" xml:space="preserve"><value>Activar un puesto en línea</value></data>
+  <data name="PluginSeatActivateHint" xml:space="preserve"><value>La solicitud se firma con la clave de esta instalación y solo contiene hashes de los componentes de hardware de esta máquina. El servicio de licencias del editor devuelve el certificado de puesto; después, el plugin funciona sin conexión hasta que termine la licencia.</value></data>
+  <data name="PluginSeatClaimOnline" xml:space="preserve"><value>Activar en línea</value></data>
+  <data name="PluginSeatOtherHardware" xml:space="preserve"><value>otro hardware</value></data>
+  <data name="Svc_LicenseOfflineActivationOff" xml:space="preserve"><value>La activación sin conexión está desactivada en este servidor: active el puesto en línea (se necesita una conexión a Internet). Solo de acuerdo con el editor pueden las instalaciones sin acceso a Internet activar ContextIndex:Plugins:Licensing:AllowOfflineActivation.</value></data>
+  <data name="Svc_LicenseOfflineNotInLicense" xml:space="preserve"><value>La licencia {0} solo permite la activación en línea; la activación sin conexión requiere una licencia que el editor haya emitido para uso sin conexión.</value></data>
+  <data name="Svc_LicenseReservedSeatOnlineOnly" xml:space="preserve"><value>Los puestos reservados solo se pueden reclamar en línea: active el puesto {0} en línea (se necesita una conexión a Internet).</value></data>
+  <data name="Svc_LicenseNoService" xml:space="preserve"><value>La licencia {0} no indica ningún servicio de licencias, así que no se puede activar ningún puesto en línea. Pida al editor una licencia con activación en línea.</value></data>
+  <data name="Svc_LicenseServiceUnreachable" xml:space="preserve"><value>No hay conexión con el servicio de licencias {0}. Instalar y activar este plugin requiere una conexión a Internet: conecte este servidor a Internet e inténtelo de nuevo.</value></data>
+  <data name="Svc_LicenseServiceUnavailable" xml:space="preserve"><value>El servicio de licencias {0} no está disponible en este momento ({1}); inténtelo de nuevo más tarde.</value></data>
+  <data name="Svc_LicenseServiceRefused" xml:space="preserve"><value>El servicio de licencias {0} rechazó la activación ({1}): {2}</value></data>
+  <data name="Svc_LicenseServiceSeatUnavailable" xml:space="preserve"><value>Todos los puestos de la licencia {0} están en uso: libere un puesto en otra instalación o compre más puestos.</value></data>
+  <data name="Svc_LicenseServiceTransferLimit" xml:space="preserve"><value>Este puesto se ha transferido a otro hardware tantas veces como permite la licencia; la próxima transferencia será posible a partir del {0}.</value></data>
+  <data name="Svc_LicenseServiceLicenseInvalid" xml:space="preserve"><value>El servicio de licencias {0} ya no acepta la licencia {1} ({2}); póngase en contacto con el editor.</value></data>
+  <data name="Svc_LicenseServiceInvalidAnswer" xml:space="preserve"><value>El servicio de licencias {0} envió una respuesta que no corresponde a la solicitud; no se ha cambiado nada.</value></data>
+  <data name="Svc_LicenseNoSeatToTransfer" xml:space="preserve"><value>Esta instalación no tiene ningún puesto vinculado a otro hardware; active un puesto en su lugar.</value></data>
+  <data name="Svc_LicenseOnlineUnavailable" xml:space="preserve"><value>La activación en línea no está disponible en este proceso.</value></data>
 </root>

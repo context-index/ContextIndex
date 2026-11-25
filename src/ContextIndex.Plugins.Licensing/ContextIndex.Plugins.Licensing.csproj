@@ -17,6 +17,8 @@
     <PublishRepositoryUrl>true</PublishRepositoryUrl>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <NoWarn>$(NoWarn);CS1591;CS1573;CS1587</NoWarn>
+    <!-- LibraryImport (hardware fingerprint: SMBIOS table and disk serial on Windows). -->
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
   </PropertyGroup>
   <ItemGroup>
     <None Include="README.md" Pack="true" PackagePath="\" />
@@ -26,5 +28,9 @@
   <ItemGroup>
     <!-- Plugins ship this assembly privately (it is loaded into the plugin's own load context); the SDK always comes from the host. -->
     <ProjectReference Include="..\ContextIndex.Plugins.Sdk\ContextIndex.Plugins.Sdk.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- The parsers of the hardware readers (SMBIOS, /dev/disk/by-id, system_profiler) are tested with sample data. -->
+    <InternalsVisibleTo Include="ContextIndex.UnitTests" />
   </ItemGroup>
 </Project>

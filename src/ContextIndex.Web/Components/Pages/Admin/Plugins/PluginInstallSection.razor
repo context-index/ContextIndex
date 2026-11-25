@@ -12,6 +12,13 @@
 <div class="ci-stack">
     @if (Options.Plugins.PackageInstallAvailable)
     {
+        @* Paid plugins are activated online (seat certificate from the publisher's license service); the offline path exists only by arrangement. *@
+        @if (!Options.Plugins.Licensing.AllowOfflineActivation)
+        {
+            <Callout Tone="Tone.Error" Dense="true" data-testid="plugin-install-internet-required" data-ui-id="admin.plugins.install.internet-required">
+                @L["PluginActivationInternetRequired"]
+            </Callout>
+        }
         <PluginPackageUpload MaxMegabytes="@MaxMegabytes" Disabled="@Disabled" OnInstalled="@OnInstalled" />
     }
     else
