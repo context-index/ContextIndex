@@ -5,7 +5,7 @@ description: "La connessione PostgreSQL che effettua il provisioning dei databas
 
 import Screenshot from '@site/src/components/Screenshot';
 
-Ogni progetto ha un **database di progetto** con il proprio indice. Può essere un file SQLite nella directory dei dati oppure un database dedicato su
+Ogni progetto ha un proprio **database di progetto** con il suo indice. Può essere un file SQLite nella directory dei dati oppure un database dedicato su
 un server PostgreSQL con pgvector. La pagina **Connessioni ai database** contiene l'unica connessione PostgreSQL che crea e apre questi database,
 permette di scegliere il database dei nuovi progetti ed elenca tutti i database di progetto con il relativo stato di integrità. Aprila dalla barra laterale, sotto
 **Amministrazione → Connessioni ai database** (indirizzo `/admin/database-connections`). È visibile solo agli amministratori. Sottotitolo:
@@ -73,11 +73,11 @@ Più in basso: <span class="ci-ui">Database di progetto</span> e <span class="ci
 Le modalità TLS sono spiegate in [Configurazione al primo avvio](../getting-started/first-run-setup#tls-modes).
 
 **Il salvataggio esegue prima un test.** Una nuova connessione viene salvata solo se il suo utente di provisioning può creare database; in caso contrario
-compare <span class="ci-msg">La connessione PostgreSQL non è stata salvata. «…» non può creare database. Ogni progetto può avere un proprio database PostgreSQL,
+compare <span class="ci-msg">La connessione PostgreSQL non è stata salvata. '…' non può creare database. Ogni progetto può avere un proprio database PostgreSQL,
 quindi questo ruolo richiede CREATEDB. Concedilo con: ALTER ROLE … CREATEDB;</span> e i controlli mostrano come risolvere il problema. Dopo il salvataggio:
 <span class="ci-ui">La connessione PostgreSQL è stata salvata.</span>
 
-Sotto i pulsanti: <span class="ci-ui">Ultima verifica … (…): ….</span>, ad esempio *Ultima verifica 5 min fa (automatico): pronto a creare i database dei progetti.*
+Sotto i pulsanti: <span class="ci-ui">Ultimo controllo … (…): ….</span>, ad esempio *Ultimo controllo 5 min fa (automatico): pronto a creare i database dei progetti.*
 (<span class="ci-ui">automatico</span>, <span class="ci-ui">al salvataggio</span> o <span class="ci-ui">test manuale</span>;
 <span class="ci-ui">pronto a creare i database dei progetti</span> oppure <span class="ci-ui">non pronto (vedi i controlli)</span>),
 e <span class="ci-ui">Controllata automaticamente ogni … minuti; gli amministratori ricevono una notifica se un controllo fallisce.</span>
@@ -109,10 +109,10 @@ Quando un test rileva che pgvector manca o non può essere attivato nei nuovi da
    <span class="ci-ui">Consigliato per questo server: …</span> per primo e i comandi per la versione di PostgreSQL rilevata.
    <span class="ci-ui">Altre piattaforme (FreeBSD, Alpine, conda, compilazione dai sorgenti): vedere le note di installazione di pgvector:</span>
    rimanda al README di pgvector.
-3. <span class="ci-ui">2. Attivarlo per i nuovi database di progetto</span>: <span class="ci-ui">Come superutente, creare una volta l'estensione nel database template1. Ogni nuovo database viene copiato da template1 e la eredita:</span> con l'SQL, il comando `psql` per
+3. <span class="ci-ui">2. Attivarlo per i nuovi database di progetto</span>: <span class="ci-ui">Come superutente, creare una volta l'estensione nel database template1. Ogni nuovo database viene copiato da template1 e la eredita:</span> con le istruzioni SQL, il comando `psql` per
    questo server e una query per verificare il risultato (<span class="ci-ui">Verificare il risultato in template1:</span>). Quando pgvector è installato
    ma non utilizzabile: <span class="ci-ui">pgvector … è installato sul server, ma i nuovi database di progetto non possono ancora attivarlo: non è
-   un'estensione attendibile, il ruolo … non è un superutente e template1 non la contiene.</span>
+   un'estensione attendibile, il ruolo … non è un superutente e template1 non lo contiene.</span>
 4. <span class="ci-ui">Verifica di nuovo</span> esegue nuovamente il test.
 
 Gli stessi passaggi, con maggiori spiegazioni, sono disponibili in [pgvector non è disponibile](../troubleshooting/pgvector-not-available).
@@ -180,14 +180,14 @@ Quando PostgreSQL è in uso, ogni server ha un blocco <span class="ci-ui">Server
 | Parte | Contenuto |
 |---|---|
 | <span class="ci-ui">Processi ContextIndex</span> | <span class="ci-ui">Host web, comandi CLI e server MCP stdio connessi contemporaneamente. Ogni processo ha i propri pool; le sue attività in background li condividono.</span> Inserisci quanti processi vengono eseguiti contemporaneamente (1–1000); il calcolo delle connessioni riportato sotto usa questo valore. |
-| Riquadri | <span class="ci-ui">Connessioni massime</span> (`max_connections`), <span class="ci-ui">Connessioni riservate</span>, <span class="ci-ui">Connessioni disponibili</span>, <span class="ci-ui">In uso sul server</span> (<span class="ci-ui">… di cui da ContextIndex</span>) e <span class="ci-ui">Caso peggiore per processo</span>. |
+| Riquadri | <span class="ci-ui">Connessioni massime</span> (`max_connections`), <span class="ci-ui">Connessioni riservate</span>, <span class="ci-ui">Connessioni disponibili</span>, <span class="ci-ui">In uso sul server</span> (<span class="ci-ui">di cui … di ContextIndex</span>) e <span class="ci-ui">Caso peggiore per processo</span>. |
 | <span class="ci-ui">Pool di connessioni</span> | Per ogni pool (<span class="ci-ui">Database di gestione</span>, <span class="ci-ui">Tabelle di conoscenza condivise</span>, <span class="ci-ui">Database di progetto</span>, <span class="ci-ui">Proprietario dello schema (solo DDL)</span>): pool, dimensione, timeout, durata di inattività, multiplexing, nome dell'applicazione, connessioni in uso / inattive e caso peggiore. |
 | <span class="ci-ui">Sessioni del server</span> | <span class="ci-ui">Sessioni dei database di ContextIndex per applicazione e stato, da tutti i processi (pg_stat_activity).</span> Senza il permesso necessario: <span class="ci-ui">Questo ruolo non vede lo stato delle sessioni di altri ruoli. Concedigli pg_read_all_stats per vederlo.</span> |
 
 | Messaggio | Soluzione |
 |---|---|
 | <span class="ci-ui">Caso peggiore … connessioni per … processi; il server ne accetta ….</span> | Nessuna azione necessaria. |
-| <span class="ci-ui">Il server può esaurire le connessioni</span> — <span class="ci-ui">Nel caso peggiore … processi richiedono … connessioni, ma il server ne accetta solo … (max_connections meno le connessioni riservate). Le nuove connessioni falliscono allora con «too many clients».</span> | <span class="ci-ui">Riduci Maximum Pool Size nella stringa di connessione del database di gestione (ad esempio Maximum Pool Size=20).</span> / <span class="ci-ui">Riduci ContextIndex:Storage:PostgresMaxPoolSizePerDatabase (ora …) o ContextIndex:Storage:PostgresMaxOpenDatabases (ora …).</span> / <span class="ci-ui">Aumenta max_connections sul server (attualmente …) oppure anteponigli un gestore di pool di connessioni come PgBouncer.</span> / <span class="ci-ui">Esegui meno processi ContextIndex contemporaneamente su questo server.</span> |
+| <span class="ci-ui">Il server può esaurire le connessioni</span> — <span class="ci-ui">Nel caso peggiore … processi richiedono … connessioni, ma il server ne accetta solo … (max_connections meno le connessioni riservate). Le nuove connessioni falliscono allora con «too many clients».</span> | <span class="ci-ui">Riduci Maximum Pool Size nella stringa di connessione del database di gestione (ad esempio Maximum Pool Size=20).</span> / <span class="ci-ui">Riduci ContextIndex:Storage:PostgresMaxPoolSizePerDatabase (ora …) o ContextIndex:Storage:PostgresMaxOpenDatabases (ora …).</span> / <span class="ci-ui">Aumenta max_connections sul server (ora …) o metti davanti un pooler di connessioni come PgBouncer.</span> / <span class="ci-ui">Esegui meno processi ContextIndex contemporaneamente su questo server.</span> |
 | <span class="ci-ui">… delle … connessioni disponibili del server sono in uso adesso.</span> | L'80 % o più delle connessioni è in uso: controlla gli altri client del server. |
 | <span class="ci-ui">Non è stato possibile leggere le statistiche di connessione del server. I dettagli sono nel log del server.</span> | Controlla il log del server. |
 
