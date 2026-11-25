@@ -29,10 +29,10 @@ public static class CliCatalog
 
     public static IReadOnlyList<CliCommand> All => Commands.Value;
 
-    /// <summary>The command whose name is the longest prefix of <paramref name="words"/> (at most three words).</summary>
+    /// <summary>The command whose name is the longest prefix of <paramref name="words"/> (at most four words).</summary>
     public static CliCommand? Find(IReadOnlyList<string> words, out int? consumed)
     {
-        for (var length = Math.Min(3, words.Count); length >= 1; length--)
+        for (var length = Math.Min(4, words.Count); length >= 1; length--)
         {
             var name = string.Join(' ', words.Take(length));
             if (All.FirstOrDefault(c => c.Name == name) is { } command)

@@ -597,5 +597,13 @@
   "Set the ONNX Runtime sessions per GPU of the local embedding models (auto: by model size and memory).": "تحديد عدد جلسات ONNX Runtime لكل وحدة GPU لنماذج التضمين المحلية (auto: حسب حجم النموذج والذاكرة).",
   "Set a profile's embedding placement strategy: default (core.automatic) or an active embedding-placement plugin's strategy.": "تحديد استراتيجية توزيع التضمين لملف تعريف: default (core.automatic) أو استراتيجية إضافة embedding-placement مفعّلة.",
   "A setting of the strategy (repeatable; embedding hardware show lists the strategies and their settings).": "إعداد من إعدادات الاستراتيجية (قابل للتكرار؛ يعرض الأمر embedding hardware show الاستراتيجيات وإعداداتها).",
-  "Move a profile's vectors to a vector space of another device (cpu or gpu:<id>); every project of the profile is embedded again.": "نقل متجهات ملف تعريف إلى فضاء متجهات جهاز آخر (cpu أو gpu:<id>)؛ ويُعاد تضمين كل مشروع يستخدم ملف التعريف."
+  "Move a profile's vectors to a vector space of another device (cpu or gpu:<id>); every project of the profile is embedded again.": "نقل متجهات ملف تعريف إلى فضاء متجهات جهاز آخر (cpu أو gpu:<id>)؛ ويُعاد تضمين كل مشروع يستخدم ملف التعريف.",
+  "Ends with each profile's vector space: the device and the driver, ONNX Runtime and operating system its vectors were made with, the last check, the next spot check and a pending decision.": "ينتهي بفضاء المتجهات لكل ملف تعريف: الجهاز وبرنامج التشغيل وإصدار ONNX Runtime ونظام التشغيل التي أُنشئت بها متجهاته، وآخر فحص، والفحص العشوائي التالي، وأي قرار معلّق.",
+  "Answer a profile's pending vector-space decision (its device is gone or the machine changed): re-embed-here, continue-mark or keep-waiting.": "الإجابة عن قرار فضاء المتجهات المعلّق لملف تعريف (اختفى جهازه أو تغيّر الحاسوب): re-embed-here أو continue-mark أو keep-waiting.",
+  "The answer (required); embedding hardware show lists the pending decisions.": "الإجابة (مطلوبة)؛ يعرض الأمر embedding hardware show القرارات المعلّقة.",
+  "Spot-check a profile's vector space now: the loaded model embeds the probe texts again and they are compared with the space's vectors.": "فحص فضاء متجهات ملف تعريف فحصًا عشوائيًا الآن: يعيد النموذج المحمَّل تضمين نصوص الاختبار وتُقارَن بمتجهات الفضاء.",
+  "Set the hours between spot checks of a loaded model and the days a missing device may be gone before a decision is asked.": "تحديد عدد الساعات بين الفحوص العشوائية لنموذج محمَّل، وعدد الأيام التي يمكن أن يغيب فيها جهاز قبل طلب قرار.",
+  "An option that is not given keeps its current value.": "يحتفظ الخيار غير المحدد بقيمته الحالية.",
+  "Hours between spot checks (0: off; default: 168, weekly).": "الساعات بين الفحوص العشوائية (0: متوقف؛ الافتراضي: 168، أي أسبوعيًا).",
+  "Days a missing device may be gone before a decision is asked (default: 7).": "عدد الأيام التي يمكن أن يغيب فيها جهاز قبل طلب قرار (الافتراضي: 7)."
 }
