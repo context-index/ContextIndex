@@ -480,7 +480,7 @@ public sealed partial class DocsScenario
             { "attention", "[data-testid=needs-attention]" },
             { "activity", "[data-testid=recent-activity]" },
         }));
-        await shots.DetailAsync(page, variant, "overview/health", "[data-testid=system-health]");
+        await shots.DetailAsync(page, variant, "overview/health", "[data-ui-id='home.health']");
     }
 
     // ------------------------------------------------------------------ projects

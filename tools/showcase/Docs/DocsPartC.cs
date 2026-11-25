@@ -206,6 +206,7 @@ public sealed partial class DocsPartC(ShowcaseOptions options, Action<string> lo
     private async Task PageAsync(IPage page, DocsVariant variant, string name, string url, Regions? regions = null, string[]? marks = null,
         string? until = null, double below = 0, bool fade = false)
     {
+        if (!shots.Wanted(name)) return;
         try
         {
             await PrepareAsync(page, name);
@@ -218,6 +219,7 @@ public sealed partial class DocsPartC(ShowcaseOptions options, Action<string> lo
     private async Task DetailAsync(IPage page, DocsVariant variant, string name, string selector, Regions? regions = null, string[]? marks = null,
         double pad = 0, bool focus = false)
     {
+        if (!shots.Wanted(name)) return;
         var resized = false;
         try
         {

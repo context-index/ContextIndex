@@ -87,7 +87,8 @@
             {
                 var busy = BusyModel == model.Ref;
                 var loaded = model.State is ModelRuntimeStates.Ready or ModelRuntimeStates.Generating or ModelRuntimeStates.Loading or ModelRuntimeStates.Unloading;
-                <li @key="model.Ref" class="ci-rt-card ci-rt-card-@model.State" data-testid="runtime-model" data-model="@model.Ref" data-state="@model.State">
+                <li @key="model.Ref" class="ci-rt-card ci-rt-card-@model.State" data-testid="runtime-model" data-model="@model.Ref" data-state="@model.State"
+                    data-ui-id="admin.ai-models.loaded-card" data-ui-key="@model.Ref">
                     <div class="ci-rt-card-head">
                         <div class="ci-rt-name">
                             <h4 class="ci-rt-model-name" dir="auto">@(model.DisplayName ?? model.Ref)</h4>
@@ -402,7 +403,7 @@
                                 else
                                 {
                                     <Button Size="ControlSize.Small" Variant="ButtonVariant.Secondary" Icon="@Icons.Stop" Disabled="busy" OnClick="() => OnEject.InvokeAsync((model.Ref, false))"
-                                            data-testid="runtime-eject">@L["AiRtEject"]</Button>
+                                            data-testid="runtime-eject" data-ui-id="admin.ai-models.loaded-card.eject">@L["AiRtEject"]</Button>
                                 }
                             }
                             else if (model.EjectPending)
