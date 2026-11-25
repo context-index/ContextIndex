@@ -3,14 +3,14 @@ title: "ترحيلات قاعدة البيانات"
 description: "المخططان (الإدارة والمعرفة)، وترحيلات EF Core لكل من SQLite وPostgreSQL، وسجل الترحيلات المسجَّل، وخطوات مخطط المعرفة، والجهات التي تطبّق الترحيلات، وقواعد تغيير المخطط."
 ---
 
-يحتوي ContextIndex على **مخططين**، ويتوفر كلاهما **لموفرين** (SQLite وPostgreSQL). هذه الصفحة موجّهة للمساهمين الذين يغيّرون أحدهما. لمعرفة كيفية تطبيق الترقية بصفتك مشغّلًا، راجع [الترقية](../installation/upgrading.md) و[`contextindex migrate`](../cli/migrate.md).
+يضم ContextIndex **مخططين**، ويوجد كلاهما **لمزوّدَين اثنين** (SQLite وPostgreSQL). هذه الصفحة موجّهة للمساهمين الذين يغيّرون أحدهما. لمعرفة كيفية تطبيق الترقية بصفتك مشغّلًا، راجع [الترقية](../installation/upgrading.md) و[`contextindex migrate`](../cli/migrate.md).
 
-| المخطط | الموقع | آلية إدارة الإصدار | الرمز |
+| المخطط | الموقع | آلية إدارة الإصدار | الكود البرمجي |
 |---|---|---|---|
-| **مخطط الإدارة** | قاعدة بيانات الإدارة (المستخدمون، والمشاريع، والتشغيلات، والإعدادات، وOAuth، والتدقيق، …) | ترحيلات EF Core، بمجموعة مستقلة لكل موفر | `src/ContextIndex.Infrastructure/Persistence` (`ContextIndexDbContext`)، `src/ContextIndex.Infrastructure.Sqlite/Migrations`، `src/ContextIndex.Infrastructure.PostgreSql/Migrations` |
+| **مخطط الإدارة** | قاعدة بيانات الإدارة (المستخدمون، والمشاريع، والتشغيلات، والإعدادات، وOAuth، والتدقيق، …) | ترحيلات EF Core، بمجموعة مستقلة لكل مزوّد | `src/ContextIndex.Infrastructure/Persistence` (`ContextIndexDbContext`)، `src/ContextIndex.Infrastructure.Sqlite/Migrations`، `src/ContextIndex.Infrastructure.PostgreSql/Migrations` |
 | **مخطط المعرفة** | قاعدة بيانات كل مشروع وجداول `kn_*` المشتركة في قاعدة بيانات الإدارة | `kn_meta.schema_version` وخطوات الترقية | `SqliteKnowledgeSchema`، `PostgresKnowledgeSchema`، وفئتا `…KnowledgeSchemaManager` التابعتان لهما، و`KnowledgeSchemaVersion` (`src/ContextIndex.Infrastructure/Storage/ProjectStorageProvisioner.cs`) |
 
-الإصدار الحالي لمخطط المعرفة هو 1؛ ولا توجد أي خطوة لترقية المعرفة حتى الآن. تختبر الاختبارات الآلية باستخدام خطوة اختبارية (`KnowledgeSchemaUpgradeTests`).
+الإصدار الحالي لمخطط المعرفة هو 2. وتضيف خطوة الترقية الوحيدة (من الإصدار 1 إلى 2) فهرس الكلمات المفتاحية في PostgreSQL بتقسيم الرموز وBM25 المطابقَين لمخزن SQLite (`kn_chunks.search_vector`)؛ أما قواعد بيانات SQLite فتسجّل الإصدار الجديد فقط، دون نسخة احتياطية، لأن شيئًا آخر لا يتغير. وتختبر الاختبارات الآلية هذه الآلية أيضًا باستخدام خطوة اختبارية (`KnowledgeSchemaUpgradeTests`).
 
 ## من يطبّق الترحيلات {#who-applies-migrations}
 
@@ -29,28 +29,28 @@ description: "المخططان (الإدارة والمعرفة)، وترحيل�
 
 1. تُقرأ حالة المخطط: الترحيلات المطبَّقة والمعلّقة و**غير المعروفة**. توقف الترحيلات غير المعروفة (التي كتبها إصدار أحدث من ContextIndex) كل عملية برسالة توضّح الإجراء المطلوب؛ ولا تُجرى أي محاولة للرجوع إلى إصدار أقدم.
 2. يُكتسب قفل مشترك بين العمليات: ملف قفل حصري `<database file>.schema.lock` في SQLite، وقفل استشاري على مستوى الجلسة في PostgreSQL. تنتظر العمليات الأخرى (`LockTimeoutSeconds`، والقيمة الافتراضية 120)، ثم تجد أن المخطط محدَّث. يحرّر نظام التشغيل أو الخادم القفل عند انتهاء العملية على نحو غير متوقع.
-3. في SQLite: تُكتب نسخة متسقة باستخدام `VACUUM INTO`، مع `keys/` و`database.json`، في `<backups>/<timestamp>-pre-upgrade-<version>/` (باسم `.partial` أولًا، ثم يُعاد تسميتها بعد التحقّق باستخدام `PRAGMA integrity_check` ومقارنة سجل الترحيلات). **لا تُنفَّذ الترقية دون نسخة احتياطية تم التحقّق منها.**
+3. في SQLite: تُكتب نسخة متسقة باستخدام `VACUUM INTO`، مع `keys/` و`database.json`، في `<backups>/<timestamp>-pre-upgrade-<version>/` (باسم `.partial` أولًا، ثم تُعاد تسميتها بعد التحقّق باستخدام `PRAGMA integrity_check` ومقارنة سجل الترحيلات). **لا تُنفَّذ الترقية دون نسخة احتياطية متحقَّق منها.**
 4. يُزال قفل ترحيل EF Core الذي خلّفه ترحيل أُنهِي قسرًا (`__EFMigrationsLock`)؛ وهذا آمن لأن الخطوة 2 تثبت عدم تشغيل أي ترحيل آخر.
 5. تُطبَّق ترحيلات EF Core، كل منها في معاملة مستقلة، ويُتحقَّق من النتيجة.
 
 تتبع قواعد بيانات المعرفة القواعد نفسها عند فتحها: إذا كانت قيمة `kn_meta.schema_version` أحدث أو غير صالحة، يصبح ذلك المشروع وحده غير متاح (تُدرجه عمليات البحث في `failedProjects`؛ ولا تُعدَّل قاعدة البيانات مطلقًا). لا يرقّي الإصدار الأقدم إلا مضيف الويب أو `contextindex migrate`: تُرقّى ملفات SQLite بعد التحقّق من نسخة أُنشئت باستخدام `VACUUM INTO` في `<data>/projects/backups/`، ولا تُرقّى قواعد بيانات PostgreSQL إلا بعد استخدام `--confirm-backup` (أو `AutomaticUpgrade=Always`). تُنفَّذ كل ترقية للمعرفة في معاملة واحدة تحت قفل، لذا تترك الترقية المنقطعة الإصدار السابق سليمًا.
 
-ترد مفاتيح التكوين (`ContextIndex:Database:Migrations:AutomaticUpgrade`، و`BackupDirectory`، و`LockTimeoutSeconds`) في [مرجع الإعدادات](../administration/configuration-reference.mdx).
+ترد مفاتيح الإعداد (`ContextIndex:Database:Migrations:AutomaticUpgrade`، و`BackupDirectory`، و`LockTimeoutSeconds`) في [مرجع الإعدادات](../administration/configuration-reference.mdx).
 
 ## إضافة ترحيل إلى مخطط الإدارة {#adding-a-migration}
 
-يحتاج كل تغيير في نموذج EF Core إلى ترحيل **لكلا** الموفرين. يحتوي مشروع كل موفر على مصنع خاص به يُستخدم وقت التصميم (`SqliteDesignTimeFactory`، و`PostgreSqlDesignTimeFactory`)، لذا يكون مشروع الموفر هو أيضًا مشروع بدء التشغيل، ولا تحتاج إلى قاعدة بيانات لإنشاء ترحيل.
+يحتاج كل تغيير في نموذج EF Core إلى ترحيل **لكلا** المزوّدَين. يحتوي مشروع كل مزوّد على مصنع خاص به يُستخدم وقت التصميم (`SqliteDesignTimeFactory`، و`PostgreSqlDesignTimeFactory`)، لذا يكون مشروع المزوّد هو أيضًا مشروع بدء التشغيل، ولا تحتاج إلى قاعدة بيانات لإنشاء ترحيل.
 
 1. استعد الأدوات المحلية مرة واحدة: `dotnet tool restore` (يثبّت `dotnet-ef` بالإصدار 11.0.0 من `dotnet-tools.json`).
 2. غيّر النموذج (`ContextIndexDbContext` وتكوين كياناته في `ContextIndex.Infrastructure`).
-3. أضف الترحيل **بالاسم نفسه** إلى كلا الموفرين:
+3. أضف الترحيل **بالاسم نفسه** إلى كلا المزوّدَين:
 
    ```bash
    dotnet ef migrations add <Name> --project src/ContextIndex.Infrastructure.Sqlite
    dotnet ef migrations add <Name> --project src/ContextIndex.Infrastructure.PostgreSql
    ```
 
-   توضع الملفات في مجلد `Migrations` ضمن مشروع الموفر (الترحيل، وملف المصمّم، ولقطة النموذج المحدَّثة). تختلف المعرّفات ببضع ثوانٍ بين الموفرين (مثلًا `20261122170304_UsageBuckets` و`20261122170337_UsageBuckets`)؛ وهذا متوقَّع.
+   توضع الملفات في مجلد `Migrations` ضمن مشروع المزوّد (الترحيل، وملف المصمّم، ولقطة النموذج المحدَّثة). تختلف المعرّفات ببضع ثوانٍ بين المزوّدَين (مثلًا `20261122170304_UsageBuckets` و`20261122170337_UsageBuckets`)؛ وهذا متوقَّع.
 4. تحقّق من مطابقة كلتا اللقطتين للنموذج:
 
    ```bash
@@ -58,13 +58,13 @@ description: "المخططان (الإدارة والمعرفة)، وترحيل�
    dotnet ef migrations has-pending-model-changes --project src/ContextIndex.Infrastructure.PostgreSql
    ```
 
-   يعرض `dotnet ef migrations list --no-connect --project <provider project>` ترحيلات موفر دون الحاجة إلى قاعدة بيانات.
+   يعرض `dotnet ef migrations list --no-connect --project <provider project>` ترحيلات مزوّد دون الحاجة إلى قاعدة بيانات.
 5. **سجّل سجل الترحيلات** (القسم التالي)، وأدرج ملف `migration-history.json` مع الترحيلات في إيداع Git.
-6. شغّل اختبارات الترقية (أدناه)، وعلى PostgreSQL أيضًا (`CONTEXTINDEX_TEST_POSTGRES`، راجع [اختبارات](./testing.md#postgresql-tests)).
+6. شغّل اختبارات الترقية (أدناه)، وعلى PostgreSQL أيضًا (`CONTEXTINDEX_TEST_POSTGRES`، راجع [الاختبارات](./testing.md#postgresql-tests)).
 
 ### سجل الترحيلات المسجَّل {#the-recorded-migration-history}
 
-أُنشئت قواعد البيانات الحالية باستخدام SQL الترحيلات الصادرة كما هو تمامًا، لذا يجب ألا يتغير ذلك SQL أبدًا. يولّد `MigrationHistoryTests` (`tests/ContextIndex.IntegrationTests/Upgrades`) نص SQL لكل ترحيل لكلا الموفرين، ويحسب قيمة تجزئته (SHA-256، مع توحيد نهايات الأسطر)، ويقارنها مع `tests/ContextIndex.IntegrationTests/TestData/migration-history.json` (بمفاتيح مثل `sqlite/20261118075619_InitialCreate` و`postgresql/20261118085251_InitialCreate`).
+أُنشئت قواعد البيانات الحالية باستخدام SQL الترحيلات الصادرة كما هو تمامًا، لذا يجب ألا يتغير ذلك SQL أبدًا. يولّد `MigrationHistoryTests` (`tests/ContextIndex.IntegrationTests/Upgrades`) نص SQL لكل ترحيل لكلا المزوّدَين، ويحسب قيمة تجزئته (SHA-256، مع توحيد نهايات الأسطر)، ويقارنها مع `tests/ContextIndex.IntegrationTests/TestData/migration-history.json` (بمفاتيح مثل `sqlite/20261118075619_InitialCreate` و`postgresql/20261118085251_InitialCreate`).
 
 يتسبب الترحيل الجديد في فشل الاختبار إلى أن يُسجَّل:
 
@@ -73,7 +73,7 @@ description: "المخططان (الإدارة والمعرفة)، وترحيل�
 CONTEXTINDEX_RECORD_MIGRATION_HISTORY=1 dotnet test --project tests/ContextIndex.IntegrationTests -- --filter-class "*MigrationHistoryTests"
 ```
 
-عند تعيين المتغير، يكتب الاختبار قيم تجزئة جميع الترحيلات في الملف المصدري `tests/ContextIndex.IntegrationTests/TestData/migration-history.json`، وتُعرض حالته على أنه متجاوز مع الرسالة <span class="ci-msg">Recorded N migration hashes in …</span>. شغّله مجددًا دون المتغير: يجب أن ينجح. راجع فرق التغييرات في ملف JSON: يجب ألا تظهر سوى الإدخالات الجديدة.
+عند تعيين المتغير، يكتب الاختبار قيم تجزئة جميع الترحيلات في الملف المصدري `tests/ContextIndex.IntegrationTests/TestData/migration-history.json`، ويظهر في النتائج متخطًّى (skipped) مع الرسالة <span class="ci-msg">Recorded N migration hashes in …</span>. شغّله مجددًا دون المتغير: يجب أن ينجح. راجع فرق التغييرات في ملف JSON: يجب ألا تظهر سوى الإدخالات الجديدة.
 
 رسائل الاختبار ومعانيها:
 
@@ -83,13 +83,13 @@ CONTEXTINDEX_RECORD_MIGRATION_HISTORY=1 dotnet test --project tests/ContextIndex
 | <span class="ci-msg">The SQL of the released migration … changed. Released migrations must never change; add a new migration instead (an EF Core update that changes SQL generation needs a review, then re-record with CONTEXTINDEX_RECORD_MIGRATION_HISTORY=1).</span> | عُدّل ترحيل صادر، أو أصبح تحديث EF Core يولّد SQL مختلفًا. | تراجع عن التعديل وأضف ترحيلًا جديدًا. بعد تحديث EF Core، راجع الفرق في SQL قبل إعادة التسجيل. |
 | <span class="ci-msg">The released migration … no longer exists. Released migrations must never be removed.</span> | حُذف ترحيل صادر أو أُعيدت تسميته. | استعِده. |
 
-لا تدخل سجلات التتبّع الداخلية الخاصة بـEF Core في المقارنة: يُوحَّد النص الذي يُنشئ `__EFMigrationsHistory` وإصدار EF Core المكتوب في صف السجل ليتطابقا مع الصيغة التي سُجّلت بها الإدخالات (EF Core 10.0.15)، لذا يُبقي تحديث EF Core الإدخالات صالحة، بينما يظل أي تغيير في SQL الخاص بالترحيل سببًا لفشل الاختبار. (يحيط Npgsql 11 تعليمة جدول السجل بكتلة `DO`؛ والجدول موجود بالفعل في قواعد البيانات الحالية.)
+لا تدخل سجلات التتبّع الداخلية الخاصة بـ EF Core في المقارنة: يُوحَّد النص الذي يُنشئ `__EFMigrationsHistory` وإصدار EF Core المكتوب في صف السجل ليتطابقا مع الصيغة التي سُجّلت بها الإدخالات (EF Core 10.0.15)، لذا يُبقي تحديث EF Core الإدخالات صالحة، بينما يظل أي تغيير في SQL الخاص بالترحيل سببًا لفشل الاختبار. (يحيط Npgsql 11 تعليمة جدول السجل بكتلة `DO`؛ والجدول موجود بالفعل في قواعد البيانات الحالية.)
 
-تتحقّق فئة الاختبار نفسها من أن DDL المعرفة المجمَّد للإصدار 1 (`SqliteKnowledgeSchema.V1`، و`PostgresKnowledgeSchema.V1`، و`PostgresKnowledgeSchema.DropV1`) يطابق النص الصادر بايتًا ببايت، وأن ترحيلات `KnowledgeSchemaV1` تتضمن النسخة المجمَّدة نفسها، وأن كلا الموفرين متفقان على `KnowledgeSchemaVersion.Current` وعدد الخطوات.
+تتحقّق فئة الاختبار نفسها من أن DDL المعرفة المجمَّد للإصدار 1 (`SqliteKnowledgeSchema.V1`، و`PostgresKnowledgeSchema.V1`، و`PostgresKnowledgeSchema.DropV1`) يطابق النص الصادر بايتًا ببايت، وأن ترحيلات `KnowledgeSchemaV1` تتضمن النسخة المجمَّدة نفسها، وأن كلا المزوّدَين متفقان على `KnowledgeSchemaVersion.Current` وعدد الخطوات.
 
 ## تغيير مخطط المعرفة {#changing-the-knowledge-schema}
 
-مخطط المعرفة عبارة عن SQL مباشر خاص بكل موفر، وليس نموذج EF Core:
+مخطط المعرفة عبارة عن SQL مباشر خاص بكل مزوّد، وليس نموذج EF Core:
 
 1. لا تغيّر `SqliteKnowledgeSchema.V1` أو `PostgresKnowledgeSchema.V1` أبدًا (مجمَّدان، وتُختبر قيم تجزئتهما).
 2. أضف `KnowledgeSchemaStep(FromVersion, Sql)` إلى `SqliteKnowledgeSchema.Steps` **وإلى** `PostgresKnowledgeSchema.Steps` (ترقّي الخطوة عند الفهرس *i* الإصدار *i*+1 إلى *i*+2).
@@ -100,10 +100,10 @@ CONTEXTINDEX_RECORD_MIGRATION_HISTORY=1 dotnet test --project tests/ContextIndex
 ## سياسة تغييرات المخطط {#policy}
 
 - **لا تعدّل ترحيلًا صادرًا أو تعِد تسميته أو تغيّر ترتيبه أو تحذفه أبدًا.** أضف ترحيلًا جديدًا.
-- **يجب ألا تشير الترحيلات إلى رمز قد يتغير لاحقًا.** انسخ SQL إلى الترحيل، كما يفعل `KnowledgeSchemaV1` باستخدام الثابت `FrozenV1`؛ ولا تستدعِ فئات المخطط الحالية أو نموذج EF الحالي من ترحيل.
+- **يجب ألا تشير الترحيلات إلى كود برمجي قد يتغير لاحقًا.** انسخ SQL إلى الترحيل، كما يفعل `KnowledgeSchemaV1` باستخدام الثابت `FrozenV1`؛ ولا تستدعِ فئات المخطط الحالية أو نموذج EF الحالي من ترحيل.
 - **فضّل التغييرات الإضافية المتوافقة مع الإصدارات السابقة** (جداول جديدة، وأعمدة تقبل القيمة null)، بحيث يظل التحديث التدريجي (تشغيل نسخ قديمة وجديدة على قاعدة بيانات واحدة لفترة وجيزة) والتراجع السريع باستخدام نسخة احتياطية ممكنَين. يوضّح الإصدار الذي يتضمن ترحيلًا غير متوافق مع الإصدارات السابقة ذلك في ملاحظات الإصدار ([سجل التغييرات](https://github.com/context-index/ContextIndex/blob/main/CHANGELOG.md)).
 - **يجب أن تعطي ترحيلات البيانات النتيجة نفسها عند تكرار تنفيذها**، وألا تعتمد على نموذج EF الحالي.
-- **كلا الموفرين، دائمًا.** يُعدّ التغيير لموفر واحد فقط خطأً؛ وتُشغَّل اختبارات PostgreSQL في CI.
+- **كلا المزوّدَين، دائمًا.** يُعدّ التغيير لمزوّد واحد فقط خطأً؛ وتُشغَّل اختبارات PostgreSQL في CI.
 - **قواعد الإصدارات.** يُسمح بترحيلات جديدة في إصدار MINOR؛ ولا يجوز أن يتضمن إصدار PATCH ترحيلًا إلا إذا كان يصلح مشكلات في البيانات أو المخطط ([المساهمة والإصدارات](./contributing.md#versioning)).
 - **لا رجوع إلى إصدارات أقدم.** يرفض كل مضيف قاعدة بيانات تتضمن ترحيلات أو إصدارًا لمخطط المعرفة لا يعرفه. يعني التراجع استعادة النسخة الاحتياطية المأخوذة قبل الترقية ([الترقية](../installation/upgrading.md)).
 
