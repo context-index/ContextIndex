@@ -149,15 +149,21 @@ public sealed class ModelTests(ModelServerFixture fixture, PlaywrightFixture pla
         // The model behind the default profile is marked and offers no redundant "Use this model".
         await Expect(e5.GetByTestId("model-default-badge")).ToHaveTextAsync("Default model");
         await Expect(e5.GetByRole(AriaRole.Button, new() { Name = "Use this model" })).ToHaveCountAsync(0);
-        var gemma = Entry("EmbeddingGemma 300M");
+        // Two EmbeddingGemma cards: the 4-bit model (measured best quality) and its fp32 GPU variant; both need the Gemma Terms of Use.
+        var gemma = Entry("EmbeddingGemma 300M (4-bit");
         await Expect(gemma).ToContainTextAsync("Best quality, also for code");
         await Expect(gemma).ToContainTextAsync("License acceptance required");
         await Expect(gemma.GetByTestId("model-default-badge")).ToHaveCountAsync(0);
         await Expect(gemma.GetByTestId("model-in-use-badge")).ToHaveCountAsync(0);
         await Expect(gemma.GetByRole(AriaRole.Button, new() { Name = "Use this model" })).ToBeVisibleAsync();
         await Expect(gemma.GetByTestId("model-advice")).ToContainTextAsync("Gemma Terms of Use");
-        // The GPU variant has its own advice text, never a raw resource key.
+        // The GPU variants have their own advice texts, never a raw resource key.
         await Expect(Entry("multilingual-e5-small (fp16")).Not.ToContainTextAsync("ModelAdvice_");
+        var gemmaGpu = Entry("EmbeddingGemma 300M (fp32");
+        await Expect(gemmaGpu).Not.ToContainTextAsync("ModelAdvice_");
+        await Expect(gemmaGpu).Not.ToContainTextAsync("Best quality, also for code");
+        await Expect(gemmaGpu).ToContainTextAsync("License acceptance required");
+        await Expect(gemmaGpu.GetByTestId("model-advice")).ToContainTextAsync("Gemma Terms of Use");
 
         // Downloading Gemma opens the license dialog first; the download button stays disabled until the terms are accepted.
         await gemma.GetByRole(AriaRole.Button, new() { Name = "Download" }).ClickAsync();
@@ -171,6 +177,14 @@ public sealed class ModelTests(ModelServerFixture fixture, PlaywrightFixture pla
         await license.GetByRole(AriaRole.Button, new() { Name = "Cancel" }).ClickAsync();
         await Expect(license).ToBeHiddenAsync();
         await Expect(gemma).ToContainTextAsync("Not installed");
+
+        // The fp32 variant asks for the same acceptance before its download.
+        await gemmaGpu.GetByRole(AriaRole.Button, new() { Name = "Download" }).ClickAsync();
+        await Expect(license).ToBeVisibleAsync();
+        await Expect(license.GetByRole(AriaRole.Button, new() { Name = "Accept and download" })).ToBeDisabledAsync();
+        await license.GetByRole(AriaRole.Button, new() { Name = "Cancel" }).ClickAsync();
+        await Expect(license).ToBeHiddenAsync();
+        await Expect(gemmaGpu).ToContainTextAsync("Not installed");
         await AssertHealthyAsync();
     }
 
