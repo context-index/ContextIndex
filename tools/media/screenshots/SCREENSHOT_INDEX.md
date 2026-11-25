@@ -2,12 +2,12 @@
 
 <!-- Generated from screenshots.registry.json by `dotnet run --project tools/media/ContextIndex.Media -- index`. Do not edit. -->
 
-263 screenshots, 4734 variants (9 languages: en, de, ar (RTL), tr, fr, es, it, pt, el; themes: light, dark). Images: branch `docs-screenshots`, `img/docs/{name}.{lang}.{theme}.webp`; metadata: `website/src/data/screenshots.json`. Sources scanned at `fa567c16`.
+263 screenshots, 4734 variants (9 languages: en, de, ar (RTL), tr, fr, es, it, pt, el; themes: light, dark). Images: branch `docs-screenshots`, `img/docs/{name}.{lang}.{theme}.webp`; metadata: `website/src/data/screenshots.json`. Sources scanned at `c6bfa0d1`.
 
 | Status | Variants |
 |---|---|
-| valid | 0 |
-| outdated | 4734 |
+| valid | 54 |
+| outdated | 4680 |
 | missing | 0 |
 | failed | 0 |
 
@@ -53,7 +53,7 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 
 | Id | Kind | Route | Primary components | In picture | Keys | Step | Valid | Docs |
 |---|---|---|---|---|---|---|---|---|
-| `api-docs/page` | page | `/api/docs` |  | 2 | 4 | admin | 0/18 | user-guide/api-docs.mdx |
+| `api-docs/page` | page | `/api/docs` |  | 2 | 4 | admin | 18/18 | user-guide/api-docs.mdx |
 
 ### audit
 
@@ -117,7 +117,7 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 
 | Id | Kind | Route | Primary components | In picture | Keys | Step | Valid | Docs |
 |---|---|---|---|---|---|---|---|---|
-| `deployment/central-brand` | detail | `/admin/diagnostics` | SideNav | 7 | 55 | admin | 0/18 | administration/deployment-modes.mdx |
+| `deployment/central-brand` | detail | `/admin/diagnostics` | SideNav | 7 | 55 | admin | 18/18 | administration/deployment-modes.mdx |
 | `deployment/central-policy` | detail | `/admin/diagnostics` | DiagnosticsPage | 24 | 121 | admin | 0/18 | administration/deployment-modes.mdx |
 | `deployment/central-system` | detail | `/admin/diagnostics` | DiagnosticsPage, SourcePolicyPanel | 24 | 121 | admin | 0/18 | administration/deployment-modes.mdx |
 
@@ -279,7 +279,7 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 | `notifications/channel-rules` | detail | `/admin/notifications` | NotificationsPage | 37 | 208 | admin | 0/18 | administration/notifications.mdx |
 | `notifications/delivery` | detail | `/admin/notifications` | NotificationsPage | 37 | 208 | admin | 0/18 | administration/notifications.mdx |
 | `notifications/email` | detail | `/admin/notifications` | NotificationsPage | 37 | 208 | admin | 0/18 | administration/notifications.mdx |
-| `notifications/email-layout` | detail |  |  | 2 | 4 | admin | 0/18 | administration/notifications.mdx |
+| `notifications/email-layout` | detail |  |  | 2 | 4 | admin | 18/18 | administration/notifications.mdx |
 | `notifications/log` | detail | `/admin/notifications` | NotificationsPage | 37 | 208 | admin | 0/18 | administration/notifications.mdx |
 | `notifications/page` | page | `/admin/notifications` | NotificationsPage | 62 | 454 | admin | 0/18 | administration/notifications.mdx |
 | `notifications/telegram` | detail | `/admin/notifications` | NotificationsPage | 37 | 208 | admin | 0/18 | administration/notifications.mdx |
@@ -778,266 +778,263 @@ Components rendered in many screenshots: a change to one of them propagates to a
 
 | Screenshot | Variants | Status | Reason |
 |---|---|---|---|
-| `ai-models/card-generating` | all | outdated | changed: code, data |
-| `ai-models/card-idle` | all | outdated | changed: code, data |
-| `ai-models/card-loading` | all | outdated | changed: code, data |
-| `ai-models/card-pinned` | all | outdated | changed: code, data |
-| `ai-models/events` | all | outdated | changed: code, style, text, data |
-| `ai-models/gpu-panel` | all | outdated | changed: code, data |
-| `ai-models/model-editor` | all | outdated | changed: code, data |
-| `ai-models/status` | all | outdated | changed: code, style, text, data |
-| `ai-models/totals` | all | outdated | changed: code, data |
-| `api-access/create` | all | outdated | changed: code, style, data |
-| `api-access/list` | all | outdated | changed: code, style, data |
-| `api-access/page` | all | outdated | changed: code, style, text, data |
-| `api-access/secret` | all | outdated | changed: code, style, data |
-| `api-analytics/charts` | all | outdated | changed: code, data |
-| `api-analytics/custom-range` | all | outdated | changed: code, data |
-| `api-analytics/filters` | all | outdated | changed: code, data |
-| `api-analytics/groups` | all | outdated | changed: code, data |
-| `api-analytics/page` | all | outdated | changed: code, style, text, data |
-| `api-analytics/totals` | all | outdated | changed: code, data |
-| `api-docs/page` | all | outdated | changed: data |
-| `audit/failures` | all | outdated | changed: code, data |
-| `audit/page` | all | outdated | changed: code, style, text, data |
-| `chat-analytics/by-model` | all | outdated | changed: code, data |
-| `chat-analytics/by-user` | all | outdated | changed: code, data |
-| `chat-analytics/page` | all | outdated | changed: code, style, text, data |
-| `chat-analytics/totals` | all | outdated | changed: code, data |
-| `chat/answer` | all | outdated | changed: code, data |
-| `chat/background` | all | outdated | changed: code, data |
-| `chat/composer` | all | outdated | changed: code, data |
-| `chat/consent` | all | outdated | changed: code, data |
-| `chat/header` | all | outdated | changed: code, data |
-| `chat/memory` | all | outdated | changed: code, data |
-| `chat/model-issue` | all | outdated | changed: code, data |
-| `chat/options` | all | outdated | changed: code, data |
-| `chat/page` | all | outdated | changed: code, style, text, data |
-| `chat/picker` | all | outdated | changed: code, data |
-| `chat/picker-busy` | all | outdated | changed: code, data |
-| `chat/queued` | all | outdated | changed: code, data |
-| `chat/scope` | all | outdated | changed: code, data |
-| `chat/sidebar` | all | outdated | changed: code, data |
-| `chat/sources` | all | outdated | changed: code, data |
-| `chat/stop` | all | outdated | changed: code, data |
-| `chat/think-hint` | all | outdated | changed: code, data |
-| `chat/unseen` | all | outdated | changed: code, data |
-| `chat/warmup` | all | outdated | changed: code, data |
-| `chat/welcome` | all | outdated | changed: code, style, text, data |
-| `database-connections/checks` | all | outdated | changed: code, data |
-| `database-connections/form` | all | outdated | changed: code, data |
-| `database-connections/page` | all | outdated | changed: code, style, text, data |
-| `database-connections/project-databases` | all | outdated | changed: code, data |
-| `database-connections/usage` | all | outdated | changed: code, data |
-| `database/page` | all | outdated | changed: code, style, text, data |
-| `database/postgres-selected` | all | outdated | changed: code, data |
-| `deployment/central-brand` | all | outdated | changed: data |
-| `deployment/central-policy` | all | outdated | changed: code, data |
-| `deployment/central-system` | all | outdated | changed: code, data |
-| `developers/credentials` | all | outdated | changed: code, data |
-| `developers/http-api` | all | outdated | changed: code, data |
-| `developers/local` | all | outdated | changed: code, data |
-| `developers/page` | all | outdated | changed: code, style, text, data |
-| `developers/remote` | all | outdated | changed: code, data |
-| `diagnostics/page` | all | outdated | changed: code, style, text, data |
-| `embeddings/catalog-compatibility` | all | outdated | changed: code, style, data |
-| `embeddings/change-model` | all | outdated | changed: code, style, data |
-| `embeddings/downloading` | all | outdated | changed: code, style, data |
-| `embeddings/hardware` | all | outdated | changed: code, style, text, data |
-| `embeddings/hf-check-incompatible` | all | outdated | changed: code, data |
-| `embeddings/hf-check-ok` | all | outdated | changed: code, data |
-| `embeddings/hf-installed` | all | outdated | changed: code, data |
-| `embeddings/hf-search` | all | outdated | changed: code, data |
-| `embeddings/license` | all | outdated | changed: code, style, data |
-| `embeddings/live-usage` | all | outdated | changed: code, style, data |
-| `embeddings/model-card` | all | outdated | changed: code, style, data |
-| `embeddings/page` | all | outdated | changed: code, style, text, data |
-| `embeddings/profile-editor` | all | outdated | changed: code, style, data |
-| `embeddings/profiles` | all | outdated | changed: code, style, data |
-| `embeddings/projects` | all | outdated | changed: code, style, data |
-| `embeddings/use-model` | all | outdated | changed: code, style, data |
-| `explorer/entity` | all | outdated | changed: code, style, text, data |
-| `explorer/hierarchy` | all | outdated | changed: code, style, text, data |
-| `explorer/page` | all | outdated | changed: code, style, text, data |
-| `explorer/table` | all | outdated | changed: code, style, text, data |
-| `graph/architecture` | all | outdated | changed: code, style, text, data |
-| `graph/canvas-toolbar` | all | outdated | changed: code, data |
-| `graph/cross-project` | all | outdated | changed: code, style, text, data |
-| `graph/evidence` | all | outdated | changed: code, data |
-| `graph/files` | all | outdated | changed: code, style, text, data |
-| `graph/knowledge` | all | outdated | changed: code, style, text, data |
-| `graph/landing` | all | outdated | changed: code, style, text, data |
-| `graph/mermaid` | all | outdated | changed: code, data |
-| `graph/table` | all | outdated | changed: code, style, text, data |
-| `graph/toolbar` | all | outdated | changed: code, data |
-| `impact/page` | all | outdated | changed: code, style, text, data |
-| `impact/report` | all | outdated | changed: code, data |
-| `indexing/all-running` | all | outdated | changed: code, style, data |
-| `indexing/diagnostics` | all | outdated | changed: code, style, data |
-| `indexing/now` | all | outdated | changed: code, style, data |
-| `indexing/page` | all | outdated | changed: code, style, text, data |
-| `indexing/run` | all | outdated | changed: code, style, text, data |
-| `indexing/run-filters` | all | outdated | changed: code, style, data |
-| `indexing/run-log` | all | outdated | changed: code, data |
-| `indexing/runs` | all | outdated | changed: code, style, data |
-| `interface/collapsed` | all | outdated | changed: code, style, text, data |
-| `interface/language` | all | outdated | changed: code, data |
-| `interface/notifications` | all | outdated | changed: code, data |
-| `interface/phone` | all | outdated | changed: code, data |
-| `interface/phone-menu` | all | outdated | changed: code, data |
-| `interface/search` | all | outdated | changed: code, style, text, data |
-| `interface/shell` | all | outdated | changed: code, style, text, data |
-| `interface/sidenav` | all | outdated | changed: code, style, text, data |
-| `interface/switcher` | all | outdated | changed: code, style, data |
-| `interface/topbar` | all | outdated | changed: code, style, text, data |
-| `interface/user-menu` | all | outdated | changed: code, style, text, data |
-| `logs/delete-dialog` | all | outdated | changed: code, style, data |
-| `logs/email-dialog` | all | outdated | changed: code, style, data |
-| `logs/entry` | all | outdated | changed: code, style, data |
-| `logs/filters` | all | outdated | changed: code, style, data |
-| `logs/page` | all | outdated | changed: code, style, text, data |
-| `logs/security` | all | outdated | changed: code, style, text, data |
-| `mcp-analytics/breakdowns` | all | outdated | changed: code, data |
-| `mcp-analytics/filters` | all | outdated | changed: code, data |
-| `mcp-analytics/page` | all | outdated | changed: code, style, text, data |
-| `mcp-analytics/sessions` | all | outdated | changed: code, data |
-| `mcp-analytics/tools` | all | outdated | changed: code, data |
-| `mcp-analytics/totals` | all | outdated | changed: code, data |
-| `model-performance/page` | all | outdated | changed: code, style, text, data |
-| `monitoring-settings/maintenance` | all | outdated | changed: code, style, data |
-| `monitoring-settings/page` | all | outdated | changed: code, style, text, data |
-| `monitoring-settings/retention` | all | outdated | changed: code, style, data |
-| `monitoring-settings/thresholds` | all | outdated | changed: code, style, data |
-| `my-notifications/matrix` | all | outdated | changed: code, data |
-| `my-notifications/page` | all | outdated | changed: code, style, text, data |
-| `my-notifications/quiet-hours` | all | outdated | changed: code, data |
-| `my-notifications/targets` | all | outdated | changed: code, data |
-| `my-usage/mcp` | all | outdated | changed: code, style, text, data |
-| `my-usage/page` | all | outdated | changed: code, style, text, data |
-| `my-usage/range` | all | outdated | changed: code, data |
-| `notifications/channel-rules` | all | outdated | changed: code, style, data |
-| `notifications/delivery` | all | outdated | changed: code, style, data |
-| `notifications/email` | all | outdated | changed: code, style, data |
-| `notifications/email-layout` | all | outdated | changed: data |
-| `notifications/log` | all | outdated | changed: code, style, data |
-| `notifications/page` | all | outdated | changed: code, style, text, data |
-| `notifications/telegram` | all | outdated | changed: code, style, data |
-| `notifications/types` | all | outdated | changed: code, data |
-| `notifications/webhook-editor` | all | outdated | changed: code, style, data |
-| `notifications/webhooks` | all | outdated | changed: code, style, data |
-| `oauth-clients/connection` | all | outdated | changed: code, data |
-| `oauth-clients/consent` | all | outdated | changed: code, style, text, data |
-| `oauth-clients/consent-dynamic` | all | outdated | changed: code, style, text, data |
-| `oauth-clients/form` | all | outdated | changed: code, data |
-| `oauth-clients/list` | all | outdated | changed: code, data |
-| `oauth-clients/page` | all | outdated | changed: code, style, text, data |
-| `observability/export` | all | outdated | changed: code, data |
-| `observability/log-store` | all | outdated | changed: code, data |
-| `observability/metrics` | all | outdated | changed: code, data |
-| `observability/page` | all | outdated | changed: code, style, text, data |
-| `observability/status-failing` | all | outdated | changed: code, data |
-| `operations/health` | all | outdated | changed: code, data |
-| `operations/kpis` | all | outdated | changed: code, data |
-| `operations/page` | all | outdated | changed: code, style, text, data |
-| `overview/health` | all | outdated | changed: code, data, capture |
-| `overview/page` | all | outdated | changed: code, style, text, data |
-| `plugins/analyzers` | all | outdated | changed: code, data |
-| `plugins/install-unavailable` | all | outdated | changed: code, data |
-| `plugins/languages` | all | outdated | changed: code, data |
-| `plugins/loading` | all | outdated | changed: code, data |
-| `plugins/page` | all | outdated | changed: code, style, text, data |
-| `plugins/publisher-dialog` | all | outdated | changed: code, data |
-| `plugins/publishers` | all | outdated | changed: code, data |
-| `profile/recovery-codes` | all | outdated | changed: code, data |
-| `profile/security` | all | outdated | changed: code, data |
-| `projects/change-database` | all | outdated | changed: code, data |
-| `projects/database` | all | outdated | changed: code, data |
-| `projects/detail` | all | outdated | changed: code, style, text, data |
-| `projects/folder` | all | outdated | changed: code, data |
-| `projects/links` | all | outdated | changed: code, style, data |
-| `projects/list` | all | outdated | changed: code, style, text, data |
-| `projects/quality` | all | outdated | changed: code, data |
-| `projects/range-custom` | all | outdated | changed: code, data |
-| `projects/savebar` | all | outdated | changed: code, style, data |
-| `projects/savebar-dirty` | all | outdated | changed: code, style, data |
-| `projects/statistics` | all | outdated | changed: code, style, text, data |
-| `projects/structure` | all | outdated | changed: code, data |
-| `projects/usage` | all | outdated | changed: code, data |
-| `projects/wizard-details` | all | outdated | changed: code, style, text, data |
-| `projects/wizard-errors` | all | outdated | changed: code, style, text, data |
-| `projects/wizard-filetypes` | all | outdated | changed: code, data |
-| `projects/wizard-folder` | all | outdated | changed: code, data |
-| `projects/wizard-indexing` | all | outdated | changed: code, style, text, data |
-| `projects/wizard-review` | all | outdated | changed: code, style, text, data |
-| `projects/wizard-sources` | all | outdated | changed: code, style, text, data |
-| `release-notes/new-for-you` | all | outdated | changed: code, style, text, data |
-| `release-notes/page` | all | outdated | changed: code, style, text, data |
-| `reports/page` | all | outdated | changed: code, style, text, data |
-| `reports/tiles` | all | outdated | changed: code, data |
-| `search-quality/kpis` | all | outdated | changed: code, data |
-| `search-quality/page` | all | outdated | changed: code, style, text, data |
-| `search-quality/reference` | all | outdated | changed: code, data |
-| `search/document` | all | outdated | changed: code, style, text, data |
-| `search/empty` | all | outdated | changed: code, style, text, data |
-| `search/filters` | all | outdated | changed: code, data |
-| `search/page` | all | outdated | changed: code, style, text, data |
-| `search/result` | all | outdated | changed: code, data |
-| `settings/file-types` | all | outdated | changed: code, data |
-| `settings/graph` | all | outdated | changed: code, data |
-| `settings/indexing` | all | outdated | changed: code, data |
-| `settings/page` | all | outdated | changed: code, style, text, data |
-| `settings/privacy` | all | outdated | changed: code, data |
-| `settings/search` | all | outdated | changed: code, data |
-| `settings/validation` | all | outdated | changed: code, data |
-| `settings/validation-summary` | all | outdated | changed: code, data |
-| `setup/administrator` | all | outdated | changed: code, data |
-| `setup/administrator-create` | all | outdated | changed: code, data |
-| `setup/administrator-token` | all | outdated | changed: code, data |
-| `setup/central-administrator` | all | outdated | changed: code, data |
-| `setup/central-database` | all | outdated | changed: code, data |
-| `setup/checks-no-createdb` | all | outdated | changed: code, data |
-| `setup/checks-no-pgvector` | all | outdated | changed: code, data |
-| `setup/database-sqlite` | all | outdated | changed: code, data |
-| `setup/email` | all | outdated | changed: code, data |
-| `setup/page` | all | outdated | changed: code, data |
-| `setup/postgres-form` | all | outdated | changed: code, data |
-| `setup/postgres-invalid-name` | all | outdated | changed: code, data |
-| `setup/postgres-refused` | all | outdated | changed: code, data |
-| `setup/recovery-codes` | all | outdated | changed: code, data |
-| `setup/token` | all | outdated | changed: code, data |
-| `sign-in-methods/page` | all | outdated | changed: code, style, text, data |
-| `sign-in-methods/sms` | all | outdated | changed: code, data |
-| `sign-in/forgot-password` | all | outdated | changed: code, style, text, data |
-| `sign-in/page` | all | outdated | changed: code, data |
-| `sign-in/recover` | all | outdated | changed: code, style, text, data |
-| `sign-in/recovery-codes` | all | outdated | changed: code, data |
-| `sign-in/two-factor` | all | outdated | changed: code, style, text, data |
-| `sign-in/two-factor-setup` | all | outdated | changed: code, data |
-| `sso/login` | all | outdated | changed: code, data |
-| `support/page` | all | outdated | changed: code, style, text, data |
-| `system-monitor/cpu` | all | outdated | changed: code, data |
-| `system-monitor/disks` | all | outdated | changed: code, data |
-| `system-monitor/gpu` | all | outdated | changed: code, data |
-| `system-monitor/memory` | all | outdated | changed: code, data |
-| `system-monitor/network` | all | outdated | changed: code, data |
-| `system-monitor/page` | all | outdated | changed: code, style, text, data |
-| `system-monitor/process` | all | outdated | changed: code, data |
-| `system-monitor/sensors` | all | outdated | changed: code, data |
-| `troubleshooting/checks-auth-failed` | all | outdated | changed: code, data |
-| `troubleshooting/checks-ready` | all | outdated | changed: code, data |
-| `troubleshooting/checks-refused` | all | outdated | changed: code, data |
-| `troubleshooting/gpu-off` | all | outdated | changed: code, data |
-| `troubleshooting/sign-in-locked` | all | outdated | changed: code, style, text, data |
-| `updates/page` | all | outdated | changed: code, style, text, data |
-| `updates/security-release` | all | outdated | changed: code, style, text, data |
-| `updates/settings` | all | outdated | changed: code, data |
-| `usage-statistics/feature-usage` | all | outdated | changed: code, data |
-| `usage-statistics/page` | all | outdated | changed: code, style, text, data |
-| `usage-statistics/settings` | all | outdated | changed: code, data |
-| `usage-statistics/status` | all | outdated | changed: code, data |
-| `users/accounts` | all | outdated | changed: code, data |
-| `users/edit-user` | all | outdated | changed: code, style, data |
-| `users/new-user` | all | outdated | changed: code, style, data |
-| `users/page` | all | outdated | changed: code, style, text, data |
-| `users/permissions` | all | outdated | changed: code, style, data |
-| `users/sign-in-methods` | all | outdated | changed: code, style, data |
+| `ai-models/card-generating` | all | outdated | changed: code |
+| `ai-models/card-idle` | all | outdated | changed: code |
+| `ai-models/card-loading` | all | outdated | changed: code |
+| `ai-models/card-pinned` | all | outdated | changed: code |
+| `ai-models/events` | all | outdated | changed: code, style, text |
+| `ai-models/gpu-panel` | all | outdated | changed: code |
+| `ai-models/model-editor` | all | outdated | changed: code |
+| `ai-models/status` | all | outdated | changed: code, style, text |
+| `ai-models/totals` | all | outdated | changed: code |
+| `api-access/create` | all | outdated | changed: code, style |
+| `api-access/list` | all | outdated | changed: code, style |
+| `api-access/page` | all | outdated | changed: code, style, text |
+| `api-access/secret` | all | outdated | changed: code, style |
+| `api-analytics/charts` | all | outdated | changed: code |
+| `api-analytics/custom-range` | all | outdated | changed: code |
+| `api-analytics/filters` | all | outdated | changed: code |
+| `api-analytics/groups` | all | outdated | changed: code |
+| `api-analytics/page` | all | outdated | changed: code, style, text |
+| `api-analytics/totals` | all | outdated | changed: code |
+| `audit/failures` | all | outdated | changed: code |
+| `audit/page` | all | outdated | changed: code, style, text |
+| `chat-analytics/by-model` | all | outdated | changed: code |
+| `chat-analytics/by-user` | all | outdated | changed: code |
+| `chat-analytics/page` | all | outdated | changed: code, style, text |
+| `chat-analytics/totals` | all | outdated | changed: code |
+| `chat/answer` | all | outdated | changed: code |
+| `chat/background` | all | outdated | changed: code |
+| `chat/composer` | all | outdated | changed: code |
+| `chat/consent` | all | outdated | changed: code |
+| `chat/header` | all | outdated | changed: code |
+| `chat/memory` | all | outdated | changed: code |
+| `chat/model-issue` | all | outdated | changed: code |
+| `chat/options` | all | outdated | changed: code |
+| `chat/page` | all | outdated | changed: code, style, text |
+| `chat/picker` | all | outdated | changed: code |
+| `chat/picker-busy` | all | outdated | changed: code |
+| `chat/queued` | all | outdated | changed: code |
+| `chat/scope` | all | outdated | changed: code |
+| `chat/sidebar` | all | outdated | changed: code |
+| `chat/sources` | all | outdated | changed: code |
+| `chat/stop` | all | outdated | changed: code |
+| `chat/think-hint` | all | outdated | changed: code |
+| `chat/unseen` | all | outdated | changed: code |
+| `chat/warmup` | all | outdated | changed: code |
+| `chat/welcome` | all | outdated | changed: code, style, text |
+| `database-connections/checks` | all | outdated | changed: code |
+| `database-connections/form` | all | outdated | changed: code |
+| `database-connections/page` | all | outdated | changed: code, style, text |
+| `database-connections/project-databases` | all | outdated | changed: code |
+| `database-connections/usage` | all | outdated | changed: code |
+| `database/page` | all | outdated | changed: code, style, text |
+| `database/postgres-selected` | all | outdated | changed: code |
+| `deployment/central-policy` | all | outdated | changed: code |
+| `deployment/central-system` | all | outdated | changed: code |
+| `developers/credentials` | all | outdated | changed: code |
+| `developers/http-api` | all | outdated | changed: code |
+| `developers/local` | all | outdated | changed: code |
+| `developers/page` | all | outdated | changed: code, style, text |
+| `developers/remote` | all | outdated | changed: code |
+| `diagnostics/page` | all | outdated | changed: code, style, text |
+| `embeddings/catalog-compatibility` | all | outdated | changed: code, style |
+| `embeddings/change-model` | all | outdated | changed: code, style |
+| `embeddings/downloading` | all | outdated | changed: code, style |
+| `embeddings/hardware` | all | outdated | changed: code, style, text |
+| `embeddings/hf-check-incompatible` | all | outdated | changed: code |
+| `embeddings/hf-check-ok` | all | outdated | changed: code |
+| `embeddings/hf-installed` | all | outdated | changed: code |
+| `embeddings/hf-search` | all | outdated | changed: code |
+| `embeddings/license` | all | outdated | changed: code, style |
+| `embeddings/live-usage` | all | outdated | changed: code, style |
+| `embeddings/model-card` | all | outdated | changed: code, style |
+| `embeddings/page` | all | outdated | changed: code, style, text |
+| `embeddings/profile-editor` | all | outdated | changed: code, style |
+| `embeddings/profiles` | all | outdated | changed: code, style |
+| `embeddings/projects` | all | outdated | changed: code, style |
+| `embeddings/use-model` | all | outdated | changed: code, style |
+| `explorer/entity` | all | outdated | changed: code, style, text |
+| `explorer/hierarchy` | all | outdated | changed: code, style, text |
+| `explorer/page` | all | outdated | changed: code, style, text |
+| `explorer/table` | all | outdated | changed: code, style, text |
+| `graph/architecture` | all | outdated | changed: code, style, text |
+| `graph/canvas-toolbar` | all | outdated | changed: code |
+| `graph/cross-project` | all | outdated | changed: code, style, text |
+| `graph/evidence` | all | outdated | changed: code |
+| `graph/files` | all | outdated | changed: code, style, text |
+| `graph/knowledge` | all | outdated | changed: code, style, text |
+| `graph/landing` | all | outdated | changed: code, style, text |
+| `graph/mermaid` | all | outdated | changed: code |
+| `graph/table` | all | outdated | changed: code, style, text |
+| `graph/toolbar` | all | outdated | changed: code |
+| `impact/page` | all | outdated | changed: code, style, text |
+| `impact/report` | all | outdated | changed: code |
+| `indexing/all-running` | all | outdated | changed: code, style |
+| `indexing/diagnostics` | all | outdated | changed: code, style |
+| `indexing/now` | all | outdated | changed: code, style |
+| `indexing/page` | all | outdated | changed: code, style, text |
+| `indexing/run` | all | outdated | changed: code, style, text |
+| `indexing/run-filters` | all | outdated | changed: code, style |
+| `indexing/run-log` | all | outdated | changed: code |
+| `indexing/runs` | all | outdated | changed: code, style |
+| `interface/collapsed` | all | outdated | changed: code, style, text |
+| `interface/language` | all | outdated | changed: code |
+| `interface/notifications` | all | outdated | changed: code |
+| `interface/phone` | all | outdated | changed: code |
+| `interface/phone-menu` | all | outdated | changed: code |
+| `interface/search` | all | outdated | changed: code, style, text |
+| `interface/shell` | all | outdated | changed: code, style, text |
+| `interface/sidenav` | all | outdated | changed: code, style, text |
+| `interface/switcher` | all | outdated | changed: code, style |
+| `interface/topbar` | all | outdated | changed: code, style, text |
+| `interface/user-menu` | all | outdated | changed: code, style, text |
+| `logs/delete-dialog` | all | outdated | changed: code, style |
+| `logs/email-dialog` | all | outdated | changed: code, style |
+| `logs/entry` | all | outdated | changed: code, style |
+| `logs/filters` | all | outdated | changed: code, style |
+| `logs/page` | all | outdated | changed: code, style, text |
+| `logs/security` | all | outdated | changed: code, style, text |
+| `mcp-analytics/breakdowns` | all | outdated | changed: code |
+| `mcp-analytics/filters` | all | outdated | changed: code |
+| `mcp-analytics/page` | all | outdated | changed: code, style, text |
+| `mcp-analytics/sessions` | all | outdated | changed: code |
+| `mcp-analytics/tools` | all | outdated | changed: code |
+| `mcp-analytics/totals` | all | outdated | changed: code |
+| `model-performance/page` | all | outdated | changed: code, style, text |
+| `monitoring-settings/maintenance` | all | outdated | changed: code, style |
+| `monitoring-settings/page` | all | outdated | changed: code, style, text |
+| `monitoring-settings/retention` | all | outdated | changed: code, style |
+| `monitoring-settings/thresholds` | all | outdated | changed: code, style |
+| `my-notifications/matrix` | all | outdated | changed: code |
+| `my-notifications/page` | all | outdated | changed: code, style, text |
+| `my-notifications/quiet-hours` | all | outdated | changed: code |
+| `my-notifications/targets` | all | outdated | changed: code |
+| `my-usage/mcp` | all | outdated | changed: code, style, text |
+| `my-usage/page` | all | outdated | changed: code, style, text |
+| `my-usage/range` | all | outdated | changed: code |
+| `notifications/channel-rules` | all | outdated | changed: code, style |
+| `notifications/delivery` | all | outdated | changed: code, style |
+| `notifications/email` | all | outdated | changed: code, style |
+| `notifications/log` | all | outdated | changed: code, style |
+| `notifications/page` | all | outdated | changed: code, style, text |
+| `notifications/telegram` | all | outdated | changed: code, style |
+| `notifications/types` | all | outdated | changed: code |
+| `notifications/webhook-editor` | all | outdated | changed: code, style |
+| `notifications/webhooks` | all | outdated | changed: code, style |
+| `oauth-clients/connection` | all | outdated | changed: code |
+| `oauth-clients/consent` | all | outdated | changed: code, style, text |
+| `oauth-clients/consent-dynamic` | all | outdated | changed: code, style, text |
+| `oauth-clients/form` | all | outdated | changed: code |
+| `oauth-clients/list` | all | outdated | changed: code |
+| `oauth-clients/page` | all | outdated | changed: code, style, text |
+| `observability/export` | all | outdated | changed: code |
+| `observability/log-store` | all | outdated | changed: code |
+| `observability/metrics` | all | outdated | changed: code |
+| `observability/page` | all | outdated | changed: code, style, text |
+| `observability/status-failing` | all | outdated | changed: code |
+| `operations/health` | all | outdated | changed: code |
+| `operations/kpis` | all | outdated | changed: code |
+| `operations/page` | all | outdated | changed: code, style, text |
+| `overview/health` | all | outdated | changed: code |
+| `overview/page` | all | outdated | changed: code, style, text |
+| `plugins/analyzers` | all | outdated | changed: code |
+| `plugins/install-unavailable` | all | outdated | changed: code |
+| `plugins/languages` | all | outdated | changed: code |
+| `plugins/loading` | all | outdated | changed: code |
+| `plugins/page` | all | outdated | changed: code, style, text |
+| `plugins/publisher-dialog` | all | outdated | changed: code |
+| `plugins/publishers` | all | outdated | changed: code |
+| `profile/recovery-codes` | all | outdated | changed: code |
+| `profile/security` | all | outdated | changed: code |
+| `projects/change-database` | all | outdated | changed: code |
+| `projects/database` | all | outdated | changed: code |
+| `projects/detail` | all | outdated | changed: code, style, text |
+| `projects/folder` | all | outdated | changed: code |
+| `projects/links` | all | outdated | changed: code, style |
+| `projects/list` | all | outdated | changed: code, style, text |
+| `projects/quality` | all | outdated | changed: code |
+| `projects/range-custom` | all | outdated | changed: code |
+| `projects/savebar` | all | outdated | changed: code, style |
+| `projects/savebar-dirty` | all | outdated | changed: code, style |
+| `projects/statistics` | all | outdated | changed: code, style, text |
+| `projects/structure` | all | outdated | changed: code |
+| `projects/usage` | all | outdated | changed: code |
+| `projects/wizard-details` | all | outdated | changed: code, style, text |
+| `projects/wizard-errors` | all | outdated | changed: code, style, text |
+| `projects/wizard-filetypes` | all | outdated | changed: code |
+| `projects/wizard-folder` | all | outdated | changed: code |
+| `projects/wizard-indexing` | all | outdated | changed: code, style, text |
+| `projects/wizard-review` | all | outdated | changed: code, style, text |
+| `projects/wizard-sources` | all | outdated | changed: code, style, text |
+| `release-notes/new-for-you` | all | outdated | changed: code, style, text |
+| `release-notes/page` | all | outdated | changed: code, style, text |
+| `reports/page` | all | outdated | changed: code, style, text |
+| `reports/tiles` | all | outdated | changed: code |
+| `search-quality/kpis` | all | outdated | changed: code |
+| `search-quality/page` | all | outdated | changed: code, style, text |
+| `search-quality/reference` | all | outdated | changed: code |
+| `search/document` | all | outdated | changed: code, style, text |
+| `search/empty` | all | outdated | changed: code, style, text |
+| `search/filters` | all | outdated | changed: code |
+| `search/page` | all | outdated | changed: code, style, text |
+| `search/result` | all | outdated | changed: code |
+| `settings/file-types` | all | outdated | changed: code |
+| `settings/graph` | all | outdated | changed: code |
+| `settings/indexing` | all | outdated | changed: code |
+| `settings/page` | all | outdated | changed: code, style, text |
+| `settings/privacy` | all | outdated | changed: code |
+| `settings/search` | all | outdated | changed: code |
+| `settings/validation` | all | outdated | changed: code |
+| `settings/validation-summary` | all | outdated | changed: code |
+| `setup/administrator` | all | outdated | changed: code |
+| `setup/administrator-create` | all | outdated | changed: code |
+| `setup/administrator-token` | all | outdated | changed: code |
+| `setup/central-administrator` | all | outdated | changed: code |
+| `setup/central-database` | all | outdated | changed: code |
+| `setup/checks-no-createdb` | all | outdated | changed: code |
+| `setup/checks-no-pgvector` | all | outdated | changed: code |
+| `setup/database-sqlite` | all | outdated | changed: code |
+| `setup/email` | all | outdated | changed: code |
+| `setup/page` | all | outdated | changed: code |
+| `setup/postgres-form` | all | outdated | changed: code |
+| `setup/postgres-invalid-name` | all | outdated | changed: code |
+| `setup/postgres-refused` | all | outdated | changed: code |
+| `setup/recovery-codes` | all | outdated | changed: code |
+| `setup/token` | all | outdated | changed: code |
+| `sign-in-methods/page` | all | outdated | changed: code, style, text |
+| `sign-in-methods/sms` | all | outdated | changed: code |
+| `sign-in/forgot-password` | all | outdated | changed: code, style, text |
+| `sign-in/page` | all | outdated | changed: code |
+| `sign-in/recover` | all | outdated | changed: code, style, text |
+| `sign-in/recovery-codes` | all | outdated | changed: code |
+| `sign-in/two-factor` | all | outdated | changed: code, style, text |
+| `sign-in/two-factor-setup` | all | outdated | changed: code |
+| `sso/login` | all | outdated | changed: code |
+| `support/page` | all | outdated | changed: code, style, text |
+| `system-monitor/cpu` | all | outdated | changed: code |
+| `system-monitor/disks` | all | outdated | changed: code |
+| `system-monitor/gpu` | all | outdated | changed: code |
+| `system-monitor/memory` | all | outdated | changed: code |
+| `system-monitor/network` | all | outdated | changed: code |
+| `system-monitor/page` | all | outdated | changed: code, style, text |
+| `system-monitor/process` | all | outdated | changed: code |
+| `system-monitor/sensors` | all | outdated | changed: code |
+| `troubleshooting/checks-auth-failed` | all | outdated | changed: code |
+| `troubleshooting/checks-ready` | all | outdated | changed: code |
+| `troubleshooting/checks-refused` | all | outdated | changed: code |
+| `troubleshooting/gpu-off` | all | outdated | changed: code |
+| `troubleshooting/sign-in-locked` | all | outdated | changed: code, style, text |
+| `updates/page` | all | outdated | changed: code, style, text |
+| `updates/security-release` | all | outdated | changed: code, style, text |
+| `updates/settings` | all | outdated | changed: code |
+| `usage-statistics/feature-usage` | all | outdated | changed: code |
+| `usage-statistics/page` | all | outdated | changed: code, style, text |
+| `usage-statistics/settings` | all | outdated | changed: code |
+| `usage-statistics/status` | all | outdated | changed: code |
+| `users/accounts` | all | outdated | changed: code |
+| `users/edit-user` | all | outdated | changed: code, style |
+| `users/new-user` | all | outdated | changed: code, style |
+| `users/page` | all | outdated | changed: code, style, text |
+| `users/permissions` | all | outdated | changed: code, style |
+| `users/sign-in-methods` | all | outdated | changed: code, style |

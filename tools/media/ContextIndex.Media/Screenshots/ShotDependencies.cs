@@ -322,7 +322,8 @@ public sealed class Fingerprinter(UiModel model)
         // Design tokens: the effective value at the root (cascade order) plus the definitions in the included rules, transitively.
         var root = RootTokens(theme, direction);
         var local = new Dictionary<string, List<string>>(StringComparer.Ordinal);
-        foreach (var rule in included)
+        // Root rules (:root, [data-theme=…]) define the tokens by cascade (RootTokens); only other rules add local definitions.
+        foreach (var rule in included.Where(r => !r.Selectors.All(s => s.IsRoot)))
             foreach (var (name, value) in rule.Declarations.Where(d => d.Key.StartsWith("--", StringComparison.Ordinal)))
             {
                 if (!local.TryGetValue(name, out var list)) local[name] = list = [];

@@ -53,8 +53,12 @@ public sealed class MediaCli
         var command = args.FirstOrDefault(a => !a.StartsWith("--", StringComparison.Ordinal)) ?? "help";
         var result = Dispatch(command);
         // Every write keeps the committed forms in step: the database and the Markdown follow the text (CatalogSync).
-        if (!DryRun && Writes(command))
+        // Not for a scratch registry (--registry): the committed indexes and database describe the committed registries.
+        if (!DryRun && Writes(command) && Value("--registry") is null && File.Exists(RegistryPath))
+        {
+            WriteIndexes(ScreenshotRegistry.Load(RegistryPath), VideoRegistry.Load(VideoRegistryPath), new WorkingTreeFiles(root));
             foreach (var written in CatalogSync.Write(root, config)) output("synced " + written);
+        }
         return result;
     }
 
