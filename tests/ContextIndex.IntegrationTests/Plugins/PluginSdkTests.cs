@@ -161,7 +161,7 @@ public sealed class PluginSdkTests : IDisposable
                           // The embedding placement contracts (plugin API 1.2) were added to the SDK only.
                           "EmbeddingPlacementApi", "IEmbeddingPlacementStrategy", "EmbeddingPlacementModel", "EmbeddingPlacementSpeed",
                           "EmbeddingDeviceConsistency", "EmbeddingPlacementRequest", "EmbeddingPlacementPlanValidator",
-                          // The indexing-engine contracts (plugin API 1.2) were added to the SDK only.
+                          // The indexing-engine contracts (plugin API 1.3) were added to the SDK only.
                           "IndexingEngineApi", "IEmbeddingWorkScheduler", "IIndexingProgressObserver", "IndexingResourceSnapshot", "EmbeddingExecutorInfo",
                           "EmbeddingScheduleRequest", "EmbeddingSchedulePlan", "EmbeddingBatchRoutingRequest", "IndexingProgressSnapshot", "IndexingStageSnapshot",
                           "IndexingWorkerSnapshot"];
