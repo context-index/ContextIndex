@@ -29,8 +29,8 @@ Rechercher dans les entrées de journal stockées, les plus récentes en premier
 
 | | |
 |---|---|
-| Accès | Administrateur : le rôle administrateur. |
-| Authentification | Session du navigateur (cookie `ContextIndex.Auth`) uniquement : les clés d'API et les jetons OAuth reçoivent `403` |
+| Accès | Administrator: the administrator role (browser session, or an API key of an administrator with the `admin` scope). |
+| Authentification | Clé d'API dans `X-Api-Key` ; `Authorization: Bearer` avec une clé d'API (`cix_…`) ou un jeton d'accès OAuth (portée `contextindex.read`) ; session du navigateur (cookie `ContextIndex.Auth`) ; API keys need the scope `admin`; OAuth access tokens get `403` |
 | Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
 
 **Paramètres**
@@ -65,7 +65,7 @@ Rechercher dans les entrées de journal stockées, les plus récentes en premier
 **Exemple**
 
 ```bash
-curl -b "$CONTEXTINDEX_COOKIE" \
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   "http://127.0.0.1:5184/api/v1/admin/logs"
 ```
 
@@ -75,8 +75,8 @@ Suivi en direct : entrées postérieures au curseur 'after' (les plus récentes
 
 | | |
 |---|---|
-| Accès | Administrateur : le rôle administrateur. |
-| Authentification | Session du navigateur (cookie `ContextIndex.Auth`) uniquement : les clés d'API et les jetons OAuth reçoivent `403` |
+| Accès | Administrator: the administrator role (browser session, or an API key of an administrator with the `admin` scope). |
+| Authentification | Clé d'API dans `X-Api-Key` ; `Authorization: Bearer` avec une clé d'API (`cix_…`) ou un jeton d'accès OAuth (portée `contextindex.read`) ; session du navigateur (cookie `ContextIndex.Auth`) ; API keys need the scope `admin`; OAuth access tokens get `403` |
 | Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
 
 **Paramètres**
@@ -110,7 +110,7 @@ Suivi en direct : entrées postérieures au curseur 'after' (les plus récentes
 **Exemple**
 
 ```bash
-curl -b "$CONTEXTINDEX_COOKIE" \
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   "http://127.0.0.1:5184/api/v1/admin/logs/newer"
 ```
 
@@ -120,8 +120,8 @@ Dossier, tailles, fichiers, jour le plus ancien, espace libre et avertissements 
 
 | | |
 |---|---|
-| Accès | Administrateur : le rôle administrateur. |
-| Authentification | Session du navigateur (cookie `ContextIndex.Auth`) uniquement : les clés d'API et les jetons OAuth reçoivent `403` |
+| Accès | Administrator: the administrator role (browser session, or an API key of an administrator with the `admin` scope). |
+| Authentification | Clé d'API dans `X-Api-Key` ; `Authorization: Bearer` avec une clé d'API (`cix_…`) ou un jeton d'accès OAuth (portée `contextindex.read`) ; session du navigateur (cookie `ContextIndex.Auth`) ; API keys need the scope `admin`; OAuth access tokens get `403` |
 | Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
 
 **Réponses**
@@ -138,7 +138,7 @@ Dossier, tailles, fichiers, jour le plus ancien, espace libre et avertissements 
 **Exemple**
 
 ```bash
-curl -b "$CONTEXTINDEX_COOKIE" \
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   "http://127.0.0.1:5184/api/v1/admin/logs/status"
 ```
 
@@ -148,8 +148,8 @@ Indique si un dossier (local, lecteur mappé ou partage UNC) est accessible en �
 
 | | |
 |---|---|
-| Accès | Administrateur : le rôle administrateur. |
-| Authentification | Session du navigateur (cookie `ContextIndex.Auth`) uniquement : les clés d'API et les jetons OAuth reçoivent `403` |
+| Accès | Administrator: the administrator role (browser session, or an API key of an administrator with the `admin` scope). |
+| Authentification | Clé d'API dans `X-Api-Key` ; `Authorization: Bearer` avec une clé d'API (`cix_…`) ou un jeton d'accès OAuth (portée `contextindex.read`) ; session du navigateur (cookie `ContextIndex.Auth`) ; API keys need the scope `admin`; OAuth access tokens get `403` |
 | Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
 
 **Paramètres**
@@ -172,7 +172,7 @@ Indique si un dossier (local, lecteur mappé ou partage UNC) est accessible en �
 **Exemple**
 
 ```bash
-curl -b "$CONTEXTINDEX_COOKIE" \
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   "http://127.0.0.1:5184/api/v1/admin/logs/folder-check"
 ```
 
@@ -182,8 +182,8 @@ Télécharger les entrées filtrées en JSON Lines (format=jsonl) ou en CSV pour
 
 | | |
 |---|---|
-| Accès | Administrateur : le rôle administrateur. |
-| Authentification | Session du navigateur (cookie `ContextIndex.Auth`) uniquement : les clés d'API et les jetons OAuth reçoivent `403` |
+| Accès | Administrator: the administrator role (browser session, or an API key of an administrator with the `admin` scope). |
+| Authentification | Clé d'API dans `X-Api-Key` ; `Authorization: Bearer` avec une clé d'API (`cix_…`) ou un jeton d'accès OAuth (portée `contextindex.read`) ; session du navigateur (cookie `ContextIndex.Auth`) ; API keys need the scope `admin`; OAuth access tokens get `403` |
 | Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
 
 **Paramètres**
@@ -217,7 +217,7 @@ Télécharger les entrées filtrées en JSON Lines (format=jsonl) ou en CSV pour
 **Exemple**
 
 ```bash
-curl -b "$CONTEXTINDEX_COOKIE" \
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   "http://127.0.0.1:5184/api/v1/admin/logs/export"
 ```
 
@@ -227,8 +227,8 @@ Télécharger les fichiers journaux complets d'un flux et d'une plage de jours e
 
 | | |
 |---|---|
-| Accès | Administrateur : le rôle administrateur. |
-| Authentification | Session du navigateur (cookie `ContextIndex.Auth`) uniquement : les clés d'API et les jetons OAuth reçoivent `403` |
+| Accès | Administrator: the administrator role (browser session, or an API key of an administrator with the `admin` scope). |
+| Authentification | Clé d'API dans `X-Api-Key` ; `Authorization: Bearer` avec une clé d'API (`cix_…`) ou un jeton d'accès OAuth (portée `contextindex.read`) ; session du navigateur (cookie `ContextIndex.Auth`) ; API keys need the scope `admin`; OAuth access tokens get `403` |
 | Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
 
 **Paramètres**
@@ -253,7 +253,7 @@ Télécharger les fichiers journaux complets d'un flux et d'une plage de jours e
 **Exemple**
 
 ```bash
-curl -b "$CONTEXTINDEX_COOKIE" \
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   "http://127.0.0.1:5184/api/v1/admin/logs/files"
 ```
 
@@ -263,8 +263,8 @@ Envoyer par e-mail des entrées filtrées ou des fichiers complets dans un ZIP (
 
 | | |
 |---|---|
-| Accès | Administrateur : le rôle administrateur. |
-| Authentification | Session du navigateur (cookie `ContextIndex.Auth`) uniquement : les clés d'API et les jetons OAuth reçoivent `403` |
+| Accès | Administrator: the administrator role (browser session, or an API key of an administrator with the `admin` scope). |
+| Authentification | Clé d'API dans `X-Api-Key` ; `Authorization: Bearer` avec une clé d'API (`cix_…`) ou un jeton d'accès OAuth (portée `contextindex.read`) ; session du navigateur (cookie `ContextIndex.Auth`) ; API keys need the scope `admin`; OAuth access tokens get `403` |
 | En-tête CSRF | `X-Requested-With: ContextIndex` avec la session du navigateur ([pourquoi](../authentication#the-csrf-header)) |
 | Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
 
@@ -308,7 +308,7 @@ Exemple (Erreurs du jour) :
 
 ```bash
 curl -X POST \
-  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   -H "X-Requested-With: ContextIndex" \
   -H "Content-Type: application/json" \
   -d '{"to":"ops@example.org","query":{"stream":"app","minLevel":"Error","from":"2026-11-22T00:00:00+00:00"}}' \
@@ -321,8 +321,8 @@ Supprimer des fichiers journaux (tous, ou les jours antérieurs à olderThan) ap
 
 | | |
 |---|---|
-| Accès | Administrateur : le rôle administrateur. |
-| Authentification | Session du navigateur (cookie `ContextIndex.Auth`) uniquement : les clés d'API et les jetons OAuth reçoivent `403` |
+| Accès | Administrator: the administrator role (browser session, or an API key of an administrator with the `admin` scope). |
+| Authentification | Clé d'API dans `X-Api-Key` ; `Authorization: Bearer` avec une clé d'API (`cix_…`) ou un jeton d'accès OAuth (portée `contextindex.read`) ; session du navigateur (cookie `ContextIndex.Auth`) ; API keys need the scope `admin`; OAuth access tokens get `403` |
 | En-tête CSRF | `X-Requested-With: ContextIndex` avec la session du navigateur ([pourquoi](../authentication#the-csrf-header)) |
 | Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
 
@@ -363,7 +363,7 @@ Exemple (Fichiers du journal de l'application antérieurs à un jour) :
 
 ```bash
 curl -X POST \
-  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   -H "X-Requested-With: ContextIndex" \
   -H "Content-Type: application/json" \
   -d '{"stream":"app","olderThan":"2026-01-01","confirmation":"DELETE"}' \
@@ -376,8 +376,8 @@ Vérifier la chaîne de hachage du journal de sécurité (les ruptures indiquent
 
 | | |
 |---|---|
-| Accès | Administrateur : le rôle administrateur. |
-| Authentification | Session du navigateur (cookie `ContextIndex.Auth`) uniquement : les clés d'API et les jetons OAuth reçoivent `403` |
+| Accès | Administrator: the administrator role (browser session, or an API key of an administrator with the `admin` scope). |
+| Authentification | Clé d'API dans `X-Api-Key` ; `Authorization: Bearer` avec une clé d'API (`cix_…`) ou un jeton d'accès OAuth (portée `contextindex.read`) ; session du navigateur (cookie `ContextIndex.Auth`) ; API keys need the scope `admin`; OAuth access tokens get `403` |
 | Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
 
 **Réponses**
@@ -394,7 +394,7 @@ Vérifier la chaîne de hachage du journal de sécurité (les ruptures indiquent
 **Exemple**
 
 ```bash
-curl -b "$CONTEXTINDEX_COOKIE" \
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   "http://127.0.0.1:5184/api/v1/admin/logs/security/verify"
 ```
 

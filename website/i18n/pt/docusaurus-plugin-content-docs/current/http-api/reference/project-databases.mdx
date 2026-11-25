@@ -37,8 +37,8 @@ PostgreSQL: por servidor, os pools deste processo (base de dados de gestão, tab
 
 | | |
 |---|---|
-| Acesso | Administrador: a função de administrador. |
-| Autenticação | Apenas sessão do navegador (cookie `ContextIndex.Auth`): as chaves de API e os tokens OAuth recebem `403` |
+| Acesso | Administrator: the administrator role (browser session, or an API key of an administrator with the `admin` scope). |
+| Autenticação | Chave de API em `X-Api-Key`; `Authorization: Bearer` com uma chave de API (`cix_…`) ou um token de acesso OAuth (âmbito `contextindex.read`); sessão do navegador (cookie `ContextIndex.Auth`); API keys need the scope `admin`; OAuth access tokens get `403` |
 | Limite de pedidos | [API](../versioning#rate-limits): por chave de API, caso contrário por utilizador, caso contrário por endereço do cliente |
 
 **Parâmetros**
@@ -62,7 +62,7 @@ PostgreSQL: por servidor, os pools deste processo (base de dados de gestão, tab
 **Exemplo**
 
 ```bash
-curl -b "$CONTEXTINDEX_COOKIE" \
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   "http://127.0.0.1:5184/api/v1/admin/storage/connections"
 ```
 
@@ -72,8 +72,8 @@ O fornecedor de base de dados dos novos projetos.
 
 | | |
 |---|---|
-| Acesso | Administrador: a função de administrador. |
-| Autenticação | Apenas sessão do navegador (cookie `ContextIndex.Auth`): as chaves de API e os tokens OAuth recebem `403` |
+| Acesso | Administrator: the administrator role (browser session, or an API key of an administrator with the `admin` scope). |
+| Autenticação | Chave de API em `X-Api-Key`; `Authorization: Bearer` com uma chave de API (`cix_…`) ou um token de acesso OAuth (âmbito `contextindex.read`); sessão do navegador (cookie `ContextIndex.Auth`); API keys need the scope `admin`; OAuth access tokens get `403` |
 | Limite de pedidos | [API](../versioning#rate-limits): por chave de API, caso contrário por utilizador, caso contrário por endereço do cliente |
 
 **Respostas**
@@ -91,7 +91,7 @@ O fornecedor de base de dados dos novos projetos.
 **Exemplo**
 
 ```bash
-curl -b "$CONTEXTINDEX_COOKIE" \
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   "http://127.0.0.1:5184/api/v1/admin/storage/defaults"
 ```
 
@@ -103,8 +103,8 @@ postgresql requer a ligação do PostgreSQL guardada; se a respetiva função de
 
 | | |
 |---|---|
-| Acesso | Administrador: a função de administrador. |
-| Autenticação | Apenas sessão do navegador (cookie `ContextIndex.Auth`): as chaves de API e os tokens OAuth recebem `403` |
+| Acesso | Administrator: the administrator role (browser session, or an API key of an administrator with the `admin` scope). |
+| Autenticação | Chave de API em `X-Api-Key`; `Authorization: Bearer` com uma chave de API (`cix_…`) ou um token de acesso OAuth (âmbito `contextindex.read`); sessão do navegador (cookie `ContextIndex.Auth`); API keys need the scope `admin`; OAuth access tokens get `403` |
 | Cabeçalho CSRF | `X-Requested-With: ContextIndex` com a sessão do navegador ([porquê](../authentication#the-csrf-header)) |
 | Limite de pedidos | [API](../versioning#rate-limits): por chave de API, caso contrário por utilizador, caso contrário por endereço do cliente |
 
@@ -144,7 +144,7 @@ Exemplo (Os novos projetos utilizam SQLite):
 
 ```bash
 curl -X PUT \
-  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   -H "X-Requested-With: ContextIndex" \
   -H "Content-Type: application/json" \
   -d '{"defaultProvider":"sqlite"}' \
@@ -157,8 +157,8 @@ Bases de dados de projeto (ativas, retiradas após uma migração, com falha) co
 
 | | |
 |---|---|
-| Acesso | Administrador: a função de administrador. |
-| Autenticação | Apenas sessão do navegador (cookie `ContextIndex.Auth`): as chaves de API e os tokens OAuth recebem `403` |
+| Acesso | Administrator: the administrator role (browser session, or an API key of an administrator with the `admin` scope). |
+| Autenticação | Chave de API em `X-Api-Key`; `Authorization: Bearer` com uma chave de API (`cix_…`) ou um token de acesso OAuth (âmbito `contextindex.read`); sessão do navegador (cookie `ContextIndex.Auth`); API keys need the scope `admin`; OAuth access tokens get `403` |
 | Limite de pedidos | [API](../versioning#rate-limits): por chave de API, caso contrário por utilizador, caso contrário por endereço do cliente |
 
 **Parâmetros**
@@ -182,7 +182,7 @@ Bases de dados de projeto (ativas, retiradas após uma migração, com falha) co
 **Exemplo**
 
 ```bash
-curl -b "$CONTEXTINDEX_COOKIE" \
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   "http://127.0.0.1:5184/api/v1/admin/storage/databases"
 ```
 
@@ -192,8 +192,8 @@ Remover permanentemente uma base de dados de projeto retirada ou com falha (conf
 
 | | |
 |---|---|
-| Acesso | Administrador: a função de administrador. |
-| Autenticação | Apenas sessão do navegador (cookie `ContextIndex.Auth`): as chaves de API e os tokens OAuth recebem `403` |
+| Acesso | Administrator: the administrator role (browser session, or an API key of an administrator with the `admin` scope). |
+| Autenticação | Chave de API em `X-Api-Key`; `Authorization: Bearer` com uma chave de API (`cix_…`) ou um token de acesso OAuth (âmbito `contextindex.read`); sessão do navegador (cookie `ContextIndex.Auth`); API keys need the scope `admin`; OAuth access tokens get `403` |
 | Cabeçalho CSRF | `X-Requested-With: ContextIndex` com a sessão do navegador ([porquê](../authentication#the-csrf-header)) |
 | Limite de pedidos | [API](../versioning#rate-limits): por chave de API, caso contrário por utilizador, caso contrário por endereço do cliente |
 
@@ -221,7 +221,7 @@ Remover permanentemente uma base de dados de projeto retirada ou com falha (conf
 
 ```bash
 curl -X DELETE \
-  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   -H "X-Requested-With: ContextIndex" \
   "http://127.0.0.1:5184/api/v1/admin/storage/databases/3f9c2a7e-5b1d-4c8e-9a6f-2d7b8e1c4a90"
 ```
@@ -232,8 +232,8 @@ Migrações de bases de dados e tarefas de reindexação (mais recentes primeiro
 
 | | |
 |---|---|
-| Acesso | Administrador: a função de administrador. |
-| Autenticação | Apenas sessão do navegador (cookie `ContextIndex.Auth`): as chaves de API e os tokens OAuth recebem `403` |
+| Acesso | Administrator: the administrator role (browser session, or an API key of an administrator with the `admin` scope). |
+| Autenticação | Chave de API em `X-Api-Key`; `Authorization: Bearer` com uma chave de API (`cix_…`) ou um token de acesso OAuth (âmbito `contextindex.read`); sessão do navegador (cookie `ContextIndex.Auth`); API keys need the scope `admin`; OAuth access tokens get `403` |
 | Limite de pedidos | [API](../versioning#rate-limits): por chave de API, caso contrário por utilizador, caso contrário por endereço do cliente |
 
 **Parâmetros**
@@ -258,7 +258,7 @@ Migrações de bases de dados e tarefas de reindexação (mais recentes primeiro
 **Exemplo**
 
 ```bash
-curl -b "$CONTEXTINDEX_COOKIE" \
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   "http://127.0.0.1:5184/api/v1/admin/storage/jobs"
 ```
 
@@ -268,8 +268,8 @@ Progresso, relatório de validação e erros de uma alteração da base de dados
 
 | | |
 |---|---|
-| Acesso | Administrador: a função de administrador. |
-| Autenticação | Apenas sessão do navegador (cookie `ContextIndex.Auth`): as chaves de API e os tokens OAuth recebem `403` |
+| Acesso | Administrator: the administrator role (browser session, or an API key of an administrator with the `admin` scope). |
+| Autenticação | Chave de API em `X-Api-Key`; `Authorization: Bearer` com uma chave de API (`cix_…`) ou um token de acesso OAuth (âmbito `contextindex.read`); sessão do navegador (cookie `ContextIndex.Auth`); API keys need the scope `admin`; OAuth access tokens get `403` |
 | Limite de pedidos | [API](../versioning#rate-limits): por chave de API, caso contrário por utilizador, caso contrário por endereço do cliente |
 
 **Parâmetros**
@@ -293,7 +293,7 @@ Progresso, relatório de validação e erros de uma alteração da base de dados
 **Exemplo**
 
 ```bash
-curl -b "$CONTEXTINDEX_COOKIE" \
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   "http://127.0.0.1:5184/api/v1/admin/storage/jobs/3f9c2a7e-5b1d-4c8e-9a6f-2d7b8e1c4a90"
 ```
 
@@ -303,8 +303,8 @@ Fornecedor da base de dados, estado, tamanho, última verificação de ligação
 
 | | |
 |---|---|
-| Acesso | Sessão: um utilizador com sessão iniciada. Os endpoints de um projeto também verificam a permissão nesse projeto ([quem pode chamar o quê](../authentication#who-may-call-what)). |
-| Autenticação | Apenas sessão do navegador (cookie `ContextIndex.Auth`): as chaves de API e os tokens OAuth recebem `403` |
+| Acesso | Session: a signed-in user, or an API key with the `write` scope. Endpoints of a project also check the permission on that project ([who may call what](../authentication#who-may-call-what)). |
+| Autenticação | Chave de API em `X-Api-Key`; `Authorization: Bearer` com uma chave de API (`cix_…`) ou um token de acesso OAuth (âmbito `contextindex.read`); sessão do navegador (cookie `ContextIndex.Auth`); API keys need the scope `write`; OAuth access tokens get `403` |
 | Limite de pedidos | [API](../versioning#rate-limits): por chave de API, caso contrário por utilizador, caso contrário por endereço do cliente |
 
 **Parâmetros**
@@ -328,7 +328,7 @@ Fornecedor da base de dados, estado, tamanho, última verificação de ligação
 **Exemplo**
 
 ```bash
-curl -b "$CONTEXTINDEX_COOKIE" \
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   "http://127.0.0.1:5184/api/v1/manage/projects/shop-backend/storage"
 ```
 
@@ -338,8 +338,8 @@ Verificar agora a ligação à base de dados do projeto.
 
 | | |
 |---|---|
-| Acesso | Sessão: um utilizador com sessão iniciada. Os endpoints de um projeto também verificam a permissão nesse projeto ([quem pode chamar o quê](../authentication#who-may-call-what)). |
-| Autenticação | Apenas sessão do navegador (cookie `ContextIndex.Auth`): as chaves de API e os tokens OAuth recebem `403` |
+| Acesso | Session: a signed-in user, or an API key with the `write` scope. Endpoints of a project also check the permission on that project ([who may call what](../authentication#who-may-call-what)). |
+| Autenticação | Chave de API em `X-Api-Key`; `Authorization: Bearer` com uma chave de API (`cix_…`) ou um token de acesso OAuth (âmbito `contextindex.read`); sessão do navegador (cookie `ContextIndex.Auth`); API keys need the scope `write`; OAuth access tokens get `403` |
 | Cabeçalho CSRF | `X-Requested-With: ContextIndex` com a sessão do navegador ([porquê](../authentication#the-csrf-header)) |
 | Limite de pedidos | [API](../versioning#rate-limits): por chave de API, caso contrário por utilizador, caso contrário por endereço do cliente |
 
@@ -366,7 +366,7 @@ Verificar agora a ligação à base de dados do projeto.
 
 ```bash
 curl -X POST \
-  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   -H "X-Requested-With: ContextIndex" \
   "http://127.0.0.1:5184/api/v1/manage/projects/shop-backend/storage/check"
 ```
@@ -377,8 +377,8 @@ Verificar o destino, estimar o tamanho e a duração e listar avisos antes de al
 
 | | |
 |---|---|
-| Acesso | Administrador: a função de administrador. |
-| Autenticação | Apenas sessão do navegador (cookie `ContextIndex.Auth`): as chaves de API e os tokens OAuth recebem `403` |
+| Acesso | Administrator: the administrator role (browser session, or an API key of an administrator with the `admin` scope). |
+| Autenticação | Chave de API em `X-Api-Key`; `Authorization: Bearer` com uma chave de API (`cix_…`) ou um token de acesso OAuth (âmbito `contextindex.read`); sessão do navegador (cookie `ContextIndex.Auth`); API keys need the scope `admin`; OAuth access tokens get `403` |
 | Cabeçalho CSRF | `X-Requested-With: ContextIndex` com a sessão do navegador ([porquê](../authentication#the-csrf-header)) |
 | Limite de pedidos | [API](../versioning#rate-limits): por chave de API, caso contrário por utilizador, caso contrário por endereço do cliente |
 
@@ -420,7 +420,7 @@ Exemplo (Copiar para o PostgreSQL):
 
 ```bash
 curl -X POST \
-  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   -H "X-Requested-With: ContextIndex" \
   -H "Content-Type: application/json" \
   -d '{"targetProvider":"postgresql","method":"copy"}' \
@@ -435,8 +435,8 @@ Requer confirmed=true e confirmProjectName igual ao nome do projeto. A base de d
 
 | | |
 |---|---|
-| Acesso | Administrador: a função de administrador. |
-| Autenticação | Apenas sessão do navegador (cookie `ContextIndex.Auth`): as chaves de API e os tokens OAuth recebem `403` |
+| Acesso | Administrator: the administrator role (browser session, or an API key of an administrator with the `admin` scope). |
+| Autenticação | Chave de API em `X-Api-Key`; `Authorization: Bearer` com uma chave de API (`cix_…`) ou um token de acesso OAuth (âmbito `contextindex.read`); sessão do navegador (cookie `ContextIndex.Auth`); API keys need the scope `admin`; OAuth access tokens get `403` |
 | Cabeçalho CSRF | `X-Requested-With: ContextIndex` com a sessão do navegador ([porquê](../authentication#the-csrf-header)) |
 | Limite de pedidos | [API](../versioning#rate-limits): por chave de API, caso contrário por utilizador, caso contrário por endereço do cliente |
 
@@ -480,7 +480,7 @@ Exemplo (Copiar os dados para o PostgreSQL):
 
 ```bash
 curl -X POST \
-  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   -H "X-Requested-With: ContextIndex" \
   -H "Content-Type: application/json" \
   -d '{"targetProvider":"postgresql","method":"copy","confirmed":true,"confirmProjectName":"Shop backend"}' \
@@ -493,8 +493,8 @@ Reverter para uma base de dados retirada do projeto (ou para a base de dados par
 
 | | |
 |---|---|
-| Acesso | Administrador: a função de administrador. |
-| Autenticação | Apenas sessão do navegador (cookie `ContextIndex.Auth`): as chaves de API e os tokens OAuth recebem `403` |
+| Acesso | Administrator: the administrator role (browser session, or an API key of an administrator with the `admin` scope). |
+| Autenticação | Chave de API em `X-Api-Key`; `Authorization: Bearer` com uma chave de API (`cix_…`) ou um token de acesso OAuth (âmbito `contextindex.read`); sessão do navegador (cookie `ContextIndex.Auth`); API keys need the scope `admin`; OAuth access tokens get `403` |
 | Cabeçalho CSRF | `X-Requested-With: ContextIndex` com a sessão do navegador ([porquê](../authentication#the-csrf-header)) |
 | Limite de pedidos | [API](../versioning#rate-limits): por chave de API, caso contrário por utilizador, caso contrário por endereço do cliente |
 
@@ -536,7 +536,7 @@ Exemplo (Regressar a uma base de dados retirada):
 
 ```bash
 curl -X POST \
-  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   -H "X-Requested-With: ContextIndex" \
   -H "Content-Type: application/json" \
   -d '{"storageId":"3f9c2a7e-5b1d-4c8e-9a6f-2d7b8e1c4a90","confirmProjectName":"Shop backend"}' \
@@ -549,8 +549,8 @@ Remover as linhas que um projeto deixou na base de dados partilhada depois de pa
 
 | | |
 |---|---|
-| Acesso | Administrador: a função de administrador. |
-| Autenticação | Apenas sessão do navegador (cookie `ContextIndex.Auth`): as chaves de API e os tokens OAuth recebem `403` |
+| Acesso | Administrator: the administrator role (browser session, or an API key of an administrator with the `admin` scope). |
+| Autenticação | Chave de API em `X-Api-Key`; `Authorization: Bearer` com uma chave de API (`cix_…`) ou um token de acesso OAuth (âmbito `contextindex.read`); sessão do navegador (cookie `ContextIndex.Auth`); API keys need the scope `admin`; OAuth access tokens get `403` |
 | Cabeçalho CSRF | `X-Requested-With: ContextIndex` com a sessão do navegador ([porquê](../authentication#the-csrf-header)) |
 | Limite de pedidos | [API](../versioning#rate-limits): por chave de API, caso contrário por utilizador, caso contrário por endereço do cliente |
 
@@ -591,7 +591,7 @@ Exemplo (Confirmar com o nome do projeto):
 
 ```bash
 curl -X POST \
-  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   -H "X-Requested-With: ContextIndex" \
   -H "Content-Type: application/json" \
   -d '{"confirmProjectName":"Shop backend"}' \

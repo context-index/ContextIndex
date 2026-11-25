@@ -40,6 +40,7 @@ Comment lire cette page et les exemples `curl` : [Référence de l'API](../refe
 | [`GET /api/v1/admin/chat/secrets`](#get-admin-chat-secrets) | Secrets stockés (les valeurs ne sont jamais renvoyées). | Administrateur |
 | [`PUT /api/v1/admin/chat/secrets/{name}`](#put-admin-chat-secrets-name) | Stocker un secret chiffré (huggingface-token pour les dépôts à accès restreint ; openai-api-key pour le point de terminaison compatible OpenAI) ; audité sans la valeur. | Administrateur |
 | [`DELETE /api/v1/admin/chat/secrets/{name}`](#delete-admin-chat-secrets-name) | Supprimer un secret stocké. | Administrateur |
+| [`GET /api/v1/admin/chat/model-events`](#get-admin-chat-model-events) | The stored chat model events (loads, unloads, failures, placement), newest first, filtered by model, kind and time (Administration → AI models → Events). | Administrateur |
 
 ## `GET /api/v1/admin/chat/models` {#get-admin-chat-models}
 
@@ -47,8 +48,8 @@ Catalogue (dépôts épinglés, révisions, SHA-256, licences, estimations de m�
 
 | | |
 |---|---|
-| Accès | Administrateur : le rôle administrateur. |
-| Authentification | Session du navigateur (cookie `ContextIndex.Auth`) uniquement : les clés d'API et les jetons OAuth reçoivent `403` |
+| Accès | Administrator: the administrator role (browser session, or an API key of an administrator with the `admin` scope). |
+| Authentification | Clé d'API dans `X-Api-Key` ; `Authorization: Bearer` avec une clé d'API (`cix_…`) ou un jeton d'accès OAuth (portée `contextindex.read`) ; session du navigateur (cookie `ContextIndex.Auth`) ; API keys need the scope `admin`; OAuth access tokens get `403` |
 | Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
 
 **Réponses**
@@ -65,7 +66,7 @@ Catalogue (dépôts épinglés, révisions, SHA-256, licences, estimations de m�
 **Exemple**
 
 ```bash
-curl -b "$CONTEXTINDEX_COOKIE" \
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   "http://127.0.0.1:5184/api/v1/admin/chat/models"
 ```
 
@@ -75,8 +76,8 @@ Runtime partagé : générations en cours et en file d'attente, modèle chargé
 
 | | |
 |---|---|
-| Accès | Administrateur : le rôle administrateur. |
-| Authentification | Session du navigateur (cookie `ContextIndex.Auth`) uniquement : les clés d'API et les jetons OAuth reçoivent `403` |
+| Accès | Administrator: the administrator role (browser session, or an API key of an administrator with the `admin` scope). |
+| Authentification | Clé d'API dans `X-Api-Key` ; `Authorization: Bearer` avec une clé d'API (`cix_…`) ou un jeton d'accès OAuth (portée `contextindex.read`) ; session du navigateur (cookie `ContextIndex.Auth`) ; API keys need the scope `admin`; OAuth access tokens get `403` |
 | Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
 
 **Réponses**
@@ -93,7 +94,7 @@ Runtime partagé : générations en cours et en file d'attente, modèle chargé
 **Exemple**
 
 ```bash
-curl -b "$CONTEXTINDEX_COOKIE" \
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   "http://127.0.0.1:5184/api/v1/admin/chat/health"
 ```
 
@@ -103,8 +104,8 @@ Réessayer le GPU : oublier un échec GPU mémorisé (échec d'initialisation, 
 
 | | |
 |---|---|
-| Accès | Administrateur : le rôle administrateur. |
-| Authentification | Session du navigateur (cookie `ContextIndex.Auth`) uniquement : les clés d'API et les jetons OAuth reçoivent `403` |
+| Accès | Administrator: the administrator role (browser session, or an API key of an administrator with the `admin` scope). |
+| Authentification | Clé d'API dans `X-Api-Key` ; `Authorization: Bearer` avec une clé d'API (`cix_…`) ou un jeton d'accès OAuth (portée `contextindex.read`) ; session du navigateur (cookie `ContextIndex.Auth`) ; API keys need the scope `admin`; OAuth access tokens get `403` |
 | En-tête CSRF | `X-Requested-With: ContextIndex` avec la session du navigateur ([pourquoi](../authentication#the-csrf-header)) |
 | Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
 
@@ -129,7 +130,7 @@ Réessayer le GPU : oublier un échec GPU mémorisé (échec d'initialisation, 
 
 ```bash
 curl -X POST \
-  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   -H "X-Requested-With: ContextIndex" \
   "http://127.0.0.1:5184/api/v1/admin/chat/gpu/retry"
 ```
@@ -140,8 +141,8 @@ Activer le chat ; modèles par défaut, activés et par projet ; valeurs de g�
 
 | | |
 |---|---|
-| Accès | Administrateur : le rôle administrateur. |
-| Authentification | Session du navigateur (cookie `ContextIndex.Auth`) uniquement : les clés d'API et les jetons OAuth reçoivent `403` |
+| Accès | Administrator: the administrator role (browser session, or an API key of an administrator with the `admin` scope). |
+| Authentification | Clé d'API dans `X-Api-Key` ; `Authorization: Bearer` avec une clé d'API (`cix_…`) ou un jeton d'accès OAuth (portée `contextindex.read`) ; session du navigateur (cookie `ContextIndex.Auth`) ; API keys need the scope `admin`; OAuth access tokens get `403` |
 | En-tête CSRF | `X-Requested-With: ContextIndex` avec la session du navigateur ([pourquoi](../authentication#the-csrf-header)) |
 | Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
 
@@ -253,7 +254,7 @@ Exemple (Valeurs par défaut) :
 
 ```bash
 curl -X PUT \
-  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   -H "X-Requested-With: ContextIndex" \
   -H "Content-Type: application/json" \
   -d '{"settings":{"enabled":false,"projectModels":{},"activeModels":[],"defaultProjectSearch":false,"defaultWebSearch":false,"defaultShowReasoning":false,"projectTools":true,"projectToolsReadDisk":true,"reasoningBudgetTokens":2048,"webSearch":{"enabled":false,"provider":"searxng","endpoint":"","maxResults":5,"fetchPages":3,"pageTimeoutSeconds":8,"maxPageKilobytes":1024,"budgetTokens":1500,"allowHttpPages":false,"safeSearch":true},"limits":{"maxOutputTokens":4096,"maxContextBudgetTokens":16384,"maxEvidence":20,"maxHistoryTurns":20},"conversationMemoryAllowed":true,"userMemoryAllowed":false,"memoryBudgetTokens":600,"temperature":0.2,"maxOutputTokens":1024,"contextBudgetTokens":3000,"maxEvidence":8,"relationshipExpansion":true,"historyTurns":6,"contextLength":8192,"threads":0,"gpuAcceleration":"auto","gpuLayers":0,"maxConcurrentGenerations":4,"maxQueueLength":8,"maxBackgroundAnswersPerUser":3,"generationTimeoutSeconds":300,"runtime":{"defaultParallelChats":1,"maxLoadedModels":2,"autoLoad":true,"memoryBudgetPercent":75,"unloadIdleForRoom":false,"energySaving":true,"idleUnloadMinutes":30,"schedules":[],"models":{}},"retentionDays":90,"modelEventRetentionDays":0,"ollama":{"enabled":false,"endpoint":"http://127.0.0.1:11434","models":[],"hasApiKey":false},"openAiCompatible":{"enabled":false,"endpoint":"http://127.0.0.1:8080","models":[],"hasApiKey":false},"allowRemoteEndpoints":false},"remoteEndpointsConsent":false,"webSearchConsent":false}' \
@@ -266,8 +267,8 @@ Résoudre un id du catalogue, un fichier de dépôt ou un lien Hugging Face en c
 
 | | |
 |---|---|
-| Accès | Administrateur : le rôle administrateur. |
-| Authentification | Session du navigateur (cookie `ContextIndex.Auth`) uniquement : les clés d'API et les jetons OAuth reçoivent `403` |
+| Accès | Administrator: the administrator role (browser session, or an API key of an administrator with the `admin` scope). |
+| Authentification | Clé d'API dans `X-Api-Key` ; `Authorization: Bearer` avec une clé d'API (`cix_…`) ou un jeton d'accès OAuth (portée `contextindex.read`) ; session du navigateur (cookie `ContextIndex.Auth`) ; API keys need the scope `admin`; OAuth access tokens get `403` |
 | En-tête CSRF | `X-Requested-With: ContextIndex` avec la session du navigateur ([pourquoi](../authentication#the-csrf-header)) |
 | Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
 
@@ -307,7 +308,7 @@ Exemple (Un modèle du catalogue intégré) :
 
 ```bash
 curl -X POST \
-  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   -H "X-Requested-With: ContextIndex" \
   -H "Content-Type: application/json" \
   -d '{"catalogId":"qwen2.5-7b-instruct-q4_k_m","licenseAccepted":true}' \
@@ -320,8 +321,8 @@ Téléchargements en cours, en pause (reprenables), en échec et terminés.
 
 | | |
 |---|---|
-| Accès | Administrateur : le rôle administrateur. |
-| Authentification | Session du navigateur (cookie `ContextIndex.Auth`) uniquement : les clés d'API et les jetons OAuth reçoivent `403` |
+| Accès | Administrator: the administrator role (browser session, or an API key of an administrator with the `admin` scope). |
+| Authentification | Clé d'API dans `X-Api-Key` ; `Authorization: Bearer` avec une clé d'API (`cix_…`) ou un jeton d'accès OAuth (portée `contextindex.read`) ; session du navigateur (cookie `ContextIndex.Auth`) ; API keys need the scope `admin`; OAuth access tokens get `403` |
 | Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
 
 **Réponses**
@@ -338,7 +339,7 @@ Téléchargements en cours, en pause (reprenables), en échec et terminés.
 **Exemple**
 
 ```bash
-curl -b "$CONTEXTINDEX_COOKIE" \
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   "http://127.0.0.1:5184/api/v1/admin/chat/downloads"
 ```
 
@@ -348,8 +349,8 @@ Démarrer ou reprendre un téléchargement (licenseAccepted=true requis ; audit
 
 | | |
 |---|---|
-| Accès | Administrateur : le rôle administrateur. |
-| Authentification | Session du navigateur (cookie `ContextIndex.Auth`) uniquement : les clés d'API et les jetons OAuth reçoivent `403` |
+| Accès | Administrator: the administrator role (browser session, or an API key of an administrator with the `admin` scope). |
+| Authentification | Clé d'API dans `X-Api-Key` ; `Authorization: Bearer` avec une clé d'API (`cix_…`) ou un jeton d'accès OAuth (portée `contextindex.read`) ; session du navigateur (cookie `ContextIndex.Auth`) ; API keys need the scope `admin`; OAuth access tokens get `403` |
 | En-tête CSRF | `X-Requested-With: ContextIndex` avec la session du navigateur ([pourquoi](../authentication#the-csrf-header)) |
 | Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
 
@@ -390,7 +391,7 @@ Exemple (Un modèle du catalogue intégré) :
 
 ```bash
 curl -X POST \
-  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   -H "X-Requested-With: ContextIndex" \
   -H "Content-Type: application/json" \
   -d '{"catalogId":"qwen2.5-7b-instruct-q4_k_m","licenseAccepted":true}' \
@@ -403,8 +404,8 @@ Annuler un téléchargement (le fichier partiel est conservé pour une reprise) 
 
 | | |
 |---|---|
-| Accès | Administrateur : le rôle administrateur. |
-| Authentification | Session du navigateur (cookie `ContextIndex.Auth`) uniquement : les clés d'API et les jetons OAuth reçoivent `403` |
+| Accès | Administrator: the administrator role (browser session, or an API key of an administrator with the `admin` scope). |
+| Authentification | Clé d'API dans `X-Api-Key` ; `Authorization: Bearer` avec une clé d'API (`cix_…`) ou un jeton d'accès OAuth (portée `contextindex.read`) ; session du navigateur (cookie `ContextIndex.Auth`) ; API keys need the scope `admin`; OAuth access tokens get `403` |
 | En-tête CSRF | `X-Requested-With: ContextIndex` avec la session du navigateur ([pourquoi](../authentication#the-csrf-header)) |
 | Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
 
@@ -431,7 +432,7 @@ Annuler un téléchargement (le fichier partiel est conservé pour une reprise) 
 
 ```bash
 curl -X DELETE \
-  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   -H "X-Requested-With: ContextIndex" \
   "http://127.0.0.1:5184/api/v1/admin/chat/downloads/qwen2.5-7b-instruct-q4_k_m"
 ```
@@ -442,8 +443,8 @@ Supprimer un modèle installé (déchargé d'abord ; refusé pendant une géné
 
 | | |
 |---|---|
-| Accès | Administrateur : le rôle administrateur. |
-| Authentification | Session du navigateur (cookie `ContextIndex.Auth`) uniquement : les clés d'API et les jetons OAuth reçoivent `403` |
+| Accès | Administrator: the administrator role (browser session, or an API key of an administrator with the `admin` scope). |
+| Authentification | Clé d'API dans `X-Api-Key` ; `Authorization: Bearer` avec une clé d'API (`cix_…`) ou un jeton d'accès OAuth (portée `contextindex.read`) ; session du navigateur (cookie `ContextIndex.Auth`) ; API keys need the scope `admin`; OAuth access tokens get `403` |
 | En-tête CSRF | `X-Requested-With: ContextIndex` avec la session du navigateur ([pourquoi](../authentication#the-csrf-header)) |
 | Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
 
@@ -469,7 +470,7 @@ Supprimer un modèle installé (déchargé d'abord ; refusé pendant une géné
 
 ```bash
 curl -X DELETE \
-  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   -H "X-Requested-With: ContextIndex" \
   "http://127.0.0.1:5184/api/v1/admin/chat/models/qwen2.5-7b-instruct-q4_k_m"
 ```
@@ -480,8 +481,8 @@ Calculer le SHA-256 d'un modèle installé ; un fichier du catalogue copié man
 
 | | |
 |---|---|
-| Accès | Administrateur : le rôle administrateur. |
-| Authentification | Session du navigateur (cookie `ContextIndex.Auth`) uniquement : les clés d'API et les jetons OAuth reçoivent `403` |
+| Accès | Administrator: the administrator role (browser session, or an API key of an administrator with the `admin` scope). |
+| Authentification | Clé d'API dans `X-Api-Key` ; `Authorization: Bearer` avec une clé d'API (`cix_…`) ou un jeton d'accès OAuth (portée `contextindex.read`) ; session du navigateur (cookie `ContextIndex.Auth`) ; API keys need the scope `admin`; OAuth access tokens get `403` |
 | En-tête CSRF | `X-Requested-With: ContextIndex` avec la session du navigateur ([pourquoi](../authentication#the-csrf-header)) |
 | Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
 
@@ -507,7 +508,7 @@ Calculer le SHA-256 d'un modèle installé ; un fichier du catalogue copié man
 
 ```bash
 curl -X POST \
-  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   -H "X-Requested-With: ContextIndex" \
   "http://127.0.0.1:5184/api/v1/admin/chat/models/qwen2.5-7b-instruct-q4_k_m/verify"
 ```
@@ -518,8 +519,8 @@ Définir l'appareil propre à un modèle : null (automatique : le GPU par déf
 
 | | |
 |---|---|
-| Accès | Administrateur : le rôle administrateur. |
-| Authentification | Session du navigateur (cookie `ContextIndex.Auth`) uniquement : les clés d'API et les jetons OAuth reçoivent `403` |
+| Accès | Administrator: the administrator role (browser session, or an API key of an administrator with the `admin` scope). |
+| Authentification | Clé d'API dans `X-Api-Key` ; `Authorization: Bearer` avec une clé d'API (`cix_…`) ou un jeton d'accès OAuth (portée `contextindex.read`) ; session du navigateur (cookie `ContextIndex.Auth`) ; API keys need the scope `admin`; OAuth access tokens get `403` |
 | En-tête CSRF | `X-Requested-With: ContextIndex` avec la session du navigateur ([pourquoi](../authentication#the-csrf-header)) |
 | Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
 
@@ -557,7 +558,7 @@ Exemple (Automatique (GPU par défaut)) :
 
 ```bash
 curl -X PUT \
-  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   -H "X-Requested-With: ContextIndex" \
   -H "Content-Type: application/json" \
   -d '{}' \
@@ -570,8 +571,8 @@ curl -X PUT \
 
 | | |
 |---|---|
-| Accès | Administrateur : le rôle administrateur. |
-| Authentification | Session du navigateur (cookie `ContextIndex.Auth`) uniquement : les clés d'API et les jetons OAuth reçoivent `403` |
+| Accès | Administrator: the administrator role (browser session, or an API key of an administrator with the `admin` scope). |
+| Authentification | Clé d'API dans `X-Api-Key` ; `Authorization: Bearer` avec une clé d'API (`cix_…`) ou un jeton d'accès OAuth (portée `contextindex.read`) ; session du navigateur (cookie `ContextIndex.Auth`) ; API keys need the scope `admin`; OAuth access tokens get `403` |
 | Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
 
 **Réponses**
@@ -588,7 +589,7 @@ curl -X PUT \
 **Exemple**
 
 ```bash
-curl -b "$CONTEXTINDEX_COOKIE" \
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   "http://127.0.0.1:5184/api/v1/admin/chat/runtime"
 ```
 
@@ -598,8 +599,8 @@ Charger un modèle en mémoire avant la première question, à côté des modèl
 
 | | |
 |---|---|
-| Accès | Administrateur : le rôle administrateur. |
-| Authentification | Session du navigateur (cookie `ContextIndex.Auth`) uniquement : les clés d'API et les jetons OAuth reçoivent `403` |
+| Accès | Administrator: the administrator role (browser session, or an API key of an administrator with the `admin` scope). |
+| Authentification | Clé d'API dans `X-Api-Key` ; `Authorization: Bearer` avec une clé d'API (`cix_…`) ou un jeton d'accès OAuth (portée `contextindex.read`) ; session du navigateur (cookie `ContextIndex.Auth`) ; API keys need the scope `admin`; OAuth access tokens get `403` |
 | En-tête CSRF | `X-Requested-With: ContextIndex` avec la session du navigateur ([pourquoi](../authentication#the-csrf-header)) |
 | Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
 
@@ -638,7 +639,7 @@ Exemple (Charger un modèle) :
 
 ```bash
 curl -X POST \
-  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   -H "X-Requested-With: ContextIndex" \
   -H "Content-Type: application/json" \
   -d '{"model":"qwen2.5-7b-instruct-q4_k_m"}' \
@@ -651,8 +652,8 @@ Recharger un modèle (nouveaux paramètres, nouveau plan GPU) ; refusé avec 40
 
 | | |
 |---|---|
-| Accès | Administrateur : le rôle administrateur. |
-| Authentification | Session du navigateur (cookie `ContextIndex.Auth`) uniquement : les clés d'API et les jetons OAuth reçoivent `403` |
+| Accès | Administrator: the administrator role (browser session, or an API key of an administrator with the `admin` scope). |
+| Authentification | Clé d'API dans `X-Api-Key` ; `Authorization: Bearer` avec une clé d'API (`cix_…`) ou un jeton d'accès OAuth (portée `contextindex.read`) ; session du navigateur (cookie `ContextIndex.Auth`) ; API keys need the scope `admin`; OAuth access tokens get `403` |
 | En-tête CSRF | `X-Requested-With: ContextIndex` avec la session du navigateur ([pourquoi](../authentication#the-csrf-header)) |
 | Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
 
@@ -691,7 +692,7 @@ Exemple (Charger un modèle) :
 
 ```bash
 curl -X POST \
-  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   -H "X-Requested-With: ContextIndex" \
   -H "Content-Type: application/json" \
   -d '{"model":"qwen2.5-7b-instruct-q4_k_m"}' \
@@ -704,8 +705,8 @@ Décharger un modèle. L'opération attend les réponses en cours du modèle (le
 
 | | |
 |---|---|
-| Accès | Administrateur : le rôle administrateur. |
-| Authentification | Session du navigateur (cookie `ContextIndex.Auth`) uniquement : les clés d'API et les jetons OAuth reçoivent `403` |
+| Accès | Administrator: the administrator role (browser session, or an API key of an administrator with the `admin` scope). |
+| Authentification | Clé d'API dans `X-Api-Key` ; `Authorization: Bearer` avec une clé d'API (`cix_…`) ou un jeton d'accès OAuth (portée `contextindex.read`) ; session du navigateur (cookie `ContextIndex.Auth`) ; API keys need the scope `admin`; OAuth access tokens get `403` |
 | En-tête CSRF | `X-Requested-With: ContextIndex` avec la session du navigateur ([pourquoi](../authentication#the-csrf-header)) |
 | Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
 
@@ -745,7 +746,7 @@ Exemple (Décharger après inactivité) :
 
 ```bash
 curl -X POST \
-  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   -H "X-Requested-With: ContextIndex" \
   -H "Content-Type: application/json" \
   -d '{"model":"qwen2.5-7b-instruct-q4_k_m","force":false}' \
@@ -758,8 +759,8 @@ Décharger tous les modèles chargés (chacun attend ses réponses en cours).
 
 | | |
 |---|---|
-| Accès | Administrateur : le rôle administrateur. |
-| Authentification | Session du navigateur (cookie `ContextIndex.Auth`) uniquement : les clés d'API et les jetons OAuth reçoivent `403` |
+| Accès | Administrator: the administrator role (browser session, or an API key of an administrator with the `admin` scope). |
+| Authentification | Clé d'API dans `X-Api-Key` ; `Authorization: Bearer` avec une clé d'API (`cix_…`) ou un jeton d'accès OAuth (portée `contextindex.read`) ; session du navigateur (cookie `ContextIndex.Auth`) ; API keys need the scope `admin`; OAuth access tokens get `403` |
 | En-tête CSRF | `X-Requested-With: ContextIndex` avec la session du navigateur ([pourquoi](../authentication#the-csrf-header)) |
 | Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
 
@@ -784,7 +785,7 @@ Décharger tous les modèles chargés (chacun attend ses réponses en cours).
 
 ```bash
 curl -X POST \
-  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   -H "X-Requested-With: ContextIndex" \
   "http://127.0.0.1:5184/api/v1/admin/chat/runtime/unload"
 ```
@@ -795,8 +796,8 @@ Rechercher des dépôts GGUF sur Hugging Face (une requête HTTPS sortante).
 
 | | |
 |---|---|
-| Accès | Administrateur : le rôle administrateur. |
-| Authentification | Session du navigateur (cookie `ContextIndex.Auth`) uniquement : les clés d'API et les jetons OAuth reçoivent `403` |
+| Accès | Administrator: the administrator role (browser session, or an API key of an administrator with the `admin` scope). |
+| Authentification | Clé d'API dans `X-Api-Key` ; `Authorization: Bearer` avec une clé d'API (`cix_…`) ou un jeton d'accès OAuth (portée `contextindex.read`) ; session du navigateur (cookie `ContextIndex.Auth`) ; API keys need the scope `admin`; OAuth access tokens get `403` |
 | Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
 
 **Paramètres**
@@ -819,7 +820,7 @@ Rechercher des dépôts GGUF sur Hugging Face (une requête HTTPS sortante).
 **Exemple**
 
 ```bash
-curl -b "$CONTEXTINDEX_COOKIE" \
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   "http://127.0.0.1:5184/api/v1/admin/chat/huggingface/search?q=qwen2.5%20instruct"
 ```
 
@@ -829,8 +830,8 @@ Rechercher des modèles GGUF sur Hugging Face avec des filtres : paramètres (m
 
 | | |
 |---|---|
-| Accès | Administrateur : le rôle administrateur. |
-| Authentification | Session du navigateur (cookie `ContextIndex.Auth`) uniquement : les clés d'API et les jetons OAuth reçoivent `403` |
+| Accès | Administrator: the administrator role (browser session, or an API key of an administrator with the `admin` scope). |
+| Authentification | Clé d'API dans `X-Api-Key` ; `Authorization: Bearer` avec une clé d'API (`cix_…`) ou un jeton d'accès OAuth (portée `contextindex.read`) ; session du navigateur (cookie `ContextIndex.Auth`) ; API keys need the scope `admin`; OAuth access tokens get `403` |
 | Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
 
 **Paramètres**
@@ -862,7 +863,7 @@ Rechercher des modèles GGUF sur Hugging Face avec des filtres : paramètres (m
 **Exemple**
 
 ```bash
-curl -b "$CONTEXTINDEX_COOKIE" \
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   "http://127.0.0.1:5184/api/v1/admin/chat/huggingface/models?q=qwen2.5%20instruct"
 ```
 
@@ -872,8 +873,8 @@ Tester le fournisseur de recherche web avec la requête "test" (les paramètres 
 
 | | |
 |---|---|
-| Accès | Administrateur : le rôle administrateur. |
-| Authentification | Session du navigateur (cookie `ContextIndex.Auth`) uniquement : les clés d'API et les jetons OAuth reçoivent `403` |
+| Accès | Administrator: the administrator role (browser session, or an API key of an administrator with the `admin` scope). |
+| Authentification | Clé d'API dans `X-Api-Key` ; `Authorization: Bearer` avec une clé d'API (`cix_…`) ou un jeton d'accès OAuth (portée `contextindex.read`) ; session du navigateur (cookie `ContextIndex.Auth`) ; API keys need the scope `admin`; OAuth access tokens get `403` |
 | En-tête CSRF | `X-Requested-With: ContextIndex` avec la session du navigateur ([pourquoi](../authentication#the-csrf-header)) |
 | Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
 
@@ -921,7 +922,7 @@ Exemple (Valeurs par défaut) :
 
 ```bash
 curl -X POST \
-  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   -H "X-Requested-With: ContextIndex" \
   -H "Content-Type: application/json" \
   -d '{"enabled":false,"provider":"searxng","endpoint":"","maxResults":5,"fetchPages":3,"pageTimeoutSeconds":8,"maxPageKilobytes":1024,"budgetTokens":1500,"allowHttpPages":false,"safeSearch":true}' \
@@ -934,8 +935,8 @@ Statistiques du chat de tous les utilisateurs : totaux, par utilisateur, par mo
 
 | | |
 |---|---|
-| Accès | Administrateur : le rôle administrateur. |
-| Authentification | Session du navigateur (cookie `ContextIndex.Auth`) uniquement : les clés d'API et les jetons OAuth reçoivent `403` |
+| Accès | Administrator: the administrator role (browser session, or an API key of an administrator with the `admin` scope). |
+| Authentification | Clé d'API dans `X-Api-Key` ; `Authorization: Bearer` avec une clé d'API (`cix_…`) ou un jeton d'accès OAuth (portée `contextindex.read`) ; session du navigateur (cookie `ContextIndex.Auth`) ; API keys need the scope `admin`; OAuth access tokens get `403` |
 | Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
 
 **Paramètres**
@@ -962,7 +963,7 @@ Statistiques du chat de tous les utilisateurs : totaux, par utilisateur, par mo
 **Exemple**
 
 ```bash
-curl -b "$CONTEXTINDEX_COOKIE" \
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   "http://127.0.0.1:5184/api/v1/admin/chat/analytics"
 ```
 
@@ -972,8 +973,8 @@ Utilisation du chat par jour, utilisateur et modèle au format CSV.
 
 | | |
 |---|---|
-| Accès | Administrateur : le rôle administrateur. |
-| Authentification | Session du navigateur (cookie `ContextIndex.Auth`) uniquement : les clés d'API et les jetons OAuth reçoivent `403` |
+| Accès | Administrator: the administrator role (browser session, or an API key of an administrator with the `admin` scope). |
+| Authentification | Clé d'API dans `X-Api-Key` ; `Authorization: Bearer` avec une clé d'API (`cix_…`) ou un jeton d'accès OAuth (portée `contextindex.read`) ; session du navigateur (cookie `ContextIndex.Auth`) ; API keys need the scope `admin`; OAuth access tokens get `403` |
 | Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
 
 **Paramètres**
@@ -1000,7 +1001,7 @@ Utilisation du chat par jour, utilisateur et modèle au format CSV.
 **Exemple**
 
 ```bash
-curl -b "$CONTEXTINDEX_COOKIE" \
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   "http://127.0.0.1:5184/api/v1/admin/chat/analytics.csv"
 ```
 
@@ -1010,8 +1011,8 @@ Commit, licence, restriction d'accès et fichiers GGUF d'un dépôt, avec taille
 
 | | |
 |---|---|
-| Accès | Administrateur : le rôle administrateur. |
-| Authentification | Session du navigateur (cookie `ContextIndex.Auth`) uniquement : les clés d'API et les jetons OAuth reçoivent `403` |
+| Accès | Administrator: the administrator role (browser session, or an API key of an administrator with the `admin` scope). |
+| Authentification | Clé d'API dans `X-Api-Key` ; `Authorization: Bearer` avec une clé d'API (`cix_…`) ou un jeton d'accès OAuth (portée `contextindex.read`) ; session du navigateur (cookie `ContextIndex.Auth`) ; API keys need the scope `admin`; OAuth access tokens get `403` |
 | Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
 
 **Paramètres**
@@ -1035,7 +1036,7 @@ Commit, licence, restriction d'accès et fichiers GGUF d'un dépôt, avec taille
 **Exemple**
 
 ```bash
-curl -b "$CONTEXTINDEX_COOKIE" \
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   "http://127.0.0.1:5184/api/v1/admin/chat/huggingface/repository?repository=Qwen%2FQwen2.5-7B-Instruct-GGUF"
 ```
 
@@ -1045,8 +1046,8 @@ Secrets stockés (les valeurs ne sont jamais renvoyées).
 
 | | |
 |---|---|
-| Accès | Administrateur : le rôle administrateur. |
-| Authentification | Session du navigateur (cookie `ContextIndex.Auth`) uniquement : les clés d'API et les jetons OAuth reçoivent `403` |
+| Accès | Administrator: the administrator role (browser session, or an API key of an administrator with the `admin` scope). |
+| Authentification | Clé d'API dans `X-Api-Key` ; `Authorization: Bearer` avec une clé d'API (`cix_…`) ou un jeton d'accès OAuth (portée `contextindex.read`) ; session du navigateur (cookie `ContextIndex.Auth`) ; API keys need the scope `admin`; OAuth access tokens get `403` |
 | Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
 
 **Réponses**
@@ -1063,7 +1064,7 @@ Secrets stockés (les valeurs ne sont jamais renvoyées).
 **Exemple**
 
 ```bash
-curl -b "$CONTEXTINDEX_COOKIE" \
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   "http://127.0.0.1:5184/api/v1/admin/chat/secrets"
 ```
 
@@ -1073,8 +1074,8 @@ Stocker un secret chiffré (huggingface-token pour les dépôts à accès restre
 
 | | |
 |---|---|
-| Accès | Administrateur : le rôle administrateur. |
-| Authentification | Session du navigateur (cookie `ContextIndex.Auth`) uniquement : les clés d'API et les jetons OAuth reçoivent `403` |
+| Accès | Administrator: the administrator role (browser session, or an API key of an administrator with the `admin` scope). |
+| Authentification | Clé d'API dans `X-Api-Key` ; `Authorization: Bearer` avec une clé d'API (`cix_…`) ou un jeton d'accès OAuth (portée `contextindex.read`) ; session du navigateur (cookie `ContextIndex.Auth`) ; API keys need the scope `admin`; OAuth access tokens get `403` |
 | En-tête CSRF | `X-Requested-With: ContextIndex` avec la session du navigateur ([pourquoi](../authentication#the-csrf-header)) |
 | Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
 
@@ -1114,7 +1115,7 @@ Exemple (Stocker un jeton) :
 
 ```bash
 curl -X PUT \
-  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   -H "X-Requested-With: ContextIndex" \
   -H "Content-Type: application/json" \
   -d '{"value":"hf_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"}' \
@@ -1127,8 +1128,8 @@ Supprimer un secret stocké.
 
 | | |
 |---|---|
-| Accès | Administrateur : le rôle administrateur. |
-| Authentification | Session du navigateur (cookie `ContextIndex.Auth`) uniquement : les clés d'API et les jetons OAuth reçoivent `403` |
+| Accès | Administrator: the administrator role (browser session, or an API key of an administrator with the `admin` scope). |
+| Authentification | Clé d'API dans `X-Api-Key` ; `Authorization: Bearer` avec une clé d'API (`cix_…`) ou un jeton d'accès OAuth (portée `contextindex.read`) ; session du navigateur (cookie `ContextIndex.Auth`) ; API keys need the scope `admin`; OAuth access tokens get `403` |
 | En-tête CSRF | `X-Requested-With: ContextIndex` avec la session du navigateur ([pourquoi](../authentication#the-csrf-header)) |
 | Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
 
@@ -1154,9 +1155,48 @@ Supprimer un secret stocké.
 
 ```bash
 curl -X DELETE \
-  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   -H "X-Requested-With: ContextIndex" \
   "http://127.0.0.1:5184/api/v1/admin/chat/secrets/huggingface-token"
+```
+
+## `GET /api/v1/admin/chat/model-events` {#get-admin-chat-model-events}
+
+The stored chat model events (loads, unloads, failures, placement), newest first, filtered by model, kind and time (Administration → AI models → Events).
+
+| | |
+|---|---|
+| Accès | Administrator: the administrator role (browser session, or an API key of an administrator with the `admin` scope). |
+| Authentification | Clé d'API dans `X-Api-Key` ; `Authorization: Bearer` avec une clé d'API (`cix_…`) ou un jeton d'accès OAuth (portée `contextindex.read`) ; session du navigateur (cookie `ContextIndex.Auth`) ; API keys need the scope `admin`; OAuth access tokens get `403` |
+| Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
+
+**Paramètres**
+
+| Nom | Emplacement | Type | Obligatoire | Valeur par défaut | Description |
+|---|---|---|---|---|---|
+| `model` | requête | chaîne | non |  | Uniquement ce modèle de chat (id du modèle). |
+| `kind` | requête | chaîne | non |  | Types de documents à inclure (répétez pour plusieurs), par exemple markdown, csharp, sql, typescript, yaml.<br/>Valeurs courantes :<br/>- `markdown`: Documentation Markdown<br/>- `csharp`: Fichiers source C#<br/>- `sql`: Scripts et schémas SQL<br/>- `typescript`: Fichiers source TypeScript |
+| `from` | requête | chaîne (date-time) | non |  | Début de la fenêtre temporelle (ISO 8601, UTC recommandé). |
+| `to` | requête | chaîne (date-time) | non |  | Fin de la fenêtre temporelle (ISO 8601) ; par défaut, maintenant. |
+| `page` | requête | entier (int32) | non | `1` | Page de résultats, à partir de 1.<br/>Plage : de 1 à la limite du serveur. |
+| `pageSize` | requête | entier (int32) | non | `10` | Résultats par page (10 par défaut, 50 au maximum par défaut). La limite du serveur (paramètres système) s'applique ; les valeurs supérieures y sont ramenées.<br/>Plage : de 1 à 50. |
+
+**Réponses**
+
+| Statut | Signification | Corps |
+|---|---|---|
+| `200` | OK | `application/json` : [`ModelEventPage`](#schema-modeleventpage) |
+| `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `401` | Non autorisé | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `403` | Interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `404` | Introuvable | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `429` | Trop de requêtes | `application/problem+json` : [détails du problème](../errors#the-format) |
+
+**Exemple**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/admin/chat/model-events"
 ```
 
 ## Schémas {#schemas}
@@ -1693,6 +1733,14 @@ Type : l'une des valeurs `Other`, `Integrated`, `Discrete`, `Virtual`, `Cpu`.
 | `changed` | booléen | non |  |
 | `applies` | chaîne | oui |  |
 
+### `ModelEventPage` {#schema-modeleventpage}
+
+| Propriété | Type | Obligatoire | Description |
+|---|---|---|---|
+| `items` | tableau de [`StoredModelEvent`](#schema-storedmodelevent) | oui |  |
+| `total` | entier (int32) | oui |  |
+| `models` | tableau de chaînes | oui |  |
+
 ### `ModelInstanceStatus` {#schema-modelinstancestatus}
 
 | Propriété | Type | Obligatoire | Description |
@@ -1994,6 +2042,14 @@ Champ de paramètre typé qu'une stratégie ajoute aux paramètres d'exécution 
 | Propriété | Type | Obligatoire | Description |
 |---|---|---|---|
 | `device` | chaîne, accepte null | oui |  |
+
+### `StoredModelEvent` {#schema-storedmodelevent}
+
+| Propriété | Type | Obligatoire | Description |
+|---|---|---|---|
+| `id` | entier (int64) | oui |  |
+| `model` | chaîne | oui |  |
+| `event` | [`ModelRuntimeEvent`](#schema-modelruntimeevent) | oui |  |
 
 ### `VerifyResult` {#schema-verifyresult}
 

@@ -110,7 +110,6 @@
   <data name="Branch_tag_or_commit_e61c6e42" xml:space="preserve"><value>Branch, Tag oder Commit, der in den Modi GitMode.Ref / GitMode.RemoteMirror indiziert wird.</value></data>
   <data name="Breadth_first_neighbourhood_of_b7b21eb4" xml:space="preserve"><value>Nachbarschaft einer Entität in Breitensuche (Features, Dokumente, Klassen, Methoden, Dienste, Tabellen, Spalten, Schlüssel, Trigger, Prozeduren, Endpunkte, Diagramme) mit Herkunftsangabe zu jeder Beziehung. Mehrdeutige Namen liefern 409 mit Kandidaten. Begrenzt: depth, maxNodes und maxEdges werden durch die Graph-Grenzen des Servers gedeckelt; completeness meldet Kürzungen, ausgelassene Knoten und Kanten, Scan-Grenzen, unaufgelöste Verweise, ausgeschlossene abgeleitete Beziehungen und Zyklen. Knoten haben stabile, projektqualifizierte IDs (Entitäten verschiedener Projekte werden nie zusammengeführt); übergib Knoten-IDs in expand, um bei Bedarf mehr nachzuladen. Kanten fassen Beziehungen zusammen (count) und tragen ihren stärksten Beleg (Dokument, Zeilen, Sicherheit, Auflösung, Herkunft). Projekte, deren Datenbank fehlschlägt, stehen in failedProjects (Teilergebnis).</value></data>
   <data name="Browser_session_ccf3756d" xml:space="preserve"><value>Browser-Sitzung</value></data>
-  <data name="Browser_session_from_account_86ec67e5" xml:space="preserve"><value>Browser-Sitzung von /account/login. Auf /api/docs musst du nichts eingeben: Der Browser sendet das HttpOnly-Sitzungscookie mit jeder Anfrage der Seite. Erforderlich für Verwaltungs- und Administrationsendpunkte; zustandsändernde Anfragen müssen zusätzlich X-Requested-With: ContextIndex senden.</value></data>
   <data name="Built_in_ONNX_model_a5fd90f7" xml:space="preserve"><value>Integriertes ONNX-Modell</value></data>
   <data name="Built_in_embedding_model_89f31910" xml:space="preserve"><value>Zu verwendendes integriertes Embedding-Modell (Katalog-ID); sein vordefiniertes Profil wird angelegt, wenn es noch kein Profil verwendet.</value></data>
   <data name="Built_in_embedding_model_eb8387d2" xml:space="preserve"><value>ID des integrierten Embedding-Modells (Katalog-ID aus GET /api/v1/admin/models).</value></data>
@@ -166,7 +165,6 @@
   <data name="Copy_to_PostgreSQL_18c1e292" xml:space="preserve"><value>Nach PostgreSQL kopieren</value></data>
   <data name="Create_a_conversation_with_42d22baa" xml:space="preserve"><value>Eine Unterhaltung anlegen mit einem Umfang (project: ein Projekt, projects: mehrere, all: alle lesbaren Projekte), den Antwortmodi (projectSearch, webSearch; null = Standardwerte des Administrators), einem optionalen (aktivierten) Modell und Optionen innerhalb der Grenzen des Administrators.</value></data>
   <data name="Create_a_project_and_c4e5f0a0" xml:space="preserve"><value>Ein Projekt und seine Wissensdatenbank anlegen.</value></data>
-  <data name="Create_a_read_only_3cab1352" xml:space="preserve"><value>Einen schreibgeschützten API-Schlüssel erstellen. Das Geheimnis wird nur einmal zurückgegeben.</value></data>
   <data name="Create_or_update_an_507eeba3" xml:space="preserve"><value>Ein Embedding-Profil anlegen oder aktualisieren (auditiert).</value></data>
   <data name="Create_the_connection_profile_b220cf02" xml:space="preserve"><value>Das Verbindungsprofil eines Konnektortyps anlegen (409, wenn bereits eines existiert: ein Profil pro Typ).</value></data>
   <data name="Created_d70b9e24" xml:space="preserve"><value>Erstellt</value></data>
@@ -516,8 +514,6 @@
   <data name="Re_scan_the_plugins_eca91cd4" xml:space="preserve"><value>Das Plugin-Verzeichnis erneut durchsuchen, freigegebene, nicht geladene Plugins aktivieren und Plugins ohne Freigabe deaktivieren.</value></data>
   <data name="Read_a_document_by_088077ad" xml:space="preserve"><value>Ein Dokument nach Projekt und Pfad lesen.</value></data>
   <data name="Read_a_document_line_c38018fc" xml:space="preserve"><value>Ein Dokument lesen (Paging nach Zeilenbereich).</value></data>
-  <data name="Read_only_API_key_251c36cd" xml:space="preserve"><value>Schreibgeschützter API-Schlüssel als 'Authorization: Bearer cix_...' (erstelle einen unter API-Zugriff in der Web-Oberfläche; das Geheimnis wird nur einmal angezeigt). Nur Wissens- und Graph-Explorer-Endpunkte; OAuth-Zugriffstokens von MCP-Clients verwenden denselben Header.</value></data>
-  <data name="Read_only_API_key_46dbcbda" xml:space="preserve"><value>Schreibgeschützter API-Schlüssel (cix_...) im Header X-Api-Key. Dieselben Schlüssel wie beim Bearer-Schema; nur Wissens- und Graph-Explorer-Endpunkte.</value></data>
   <data name="Read_only_knowledge_retrieval_fb957027" xml:space="preserve"><value>Schreibgeschützter Wissensabruf (Suche, Dokumente, Hierarchie, Entitäten, Graph-Traces, Auswirkungsanalyse, Tabellen, Graph-Explorer) für
 Tools und KI-Assistenten und — mit einer Browser-Sitzung — Projektverwaltung und Administration. JSON in camelCase, Enums als
 Strings, null-Werte werden weggelassen.
@@ -939,8 +935,6 @@ Server protokolliert und mit einer generischen **500** beantwortet.</value></dat
   <data name="problem_details_errors_the_39a1e3a3" xml:space="preserve"><value>[Problemdetails](../errors#the-format)</value></data>
   <data name="Public_no_credentials_needed_c7838f9e" xml:space="preserve"><value>Öffentlich: keine Anmeldedaten erforderlich.</value></data>
   <data name="Read_any_authenticated_caller_bcc9a5d6" xml:space="preserve"><value>Lesen: jeder authentifizierte Aufrufer. Nur Projekte, die der Aufrufer lesen darf, sind sichtbar; ein anderes Projekt antwortet mit `404`.</value></data>
-  <data name="Session_a_signed_in_90ce2e3d" xml:space="preserve"><value>Sitzung: ein angemeldeter Benutzer. Endpunkte eines Projekts prüfen zusätzlich die Berechtigung für dieses Projekt ([wer was aufrufen darf](../authentication#who-may-call-what)).</value></data>
-  <data name="Administrator_the_administrator_role_5182ddc1" xml:space="preserve"><value>Administrator: die Administratorrolle.</value></data>
   <data name="None_dc937b59" xml:space="preserve"><value>Keine</value></data>
   <data name="API_key_in_X_812a95b8" xml:space="preserve"><value>API-Schlüssel in `X-Api-Key`</value></data>
   <data name="Authorization_Bearer_with_an_8a25c3e4" xml:space="preserve"><value>`Authorization: Bearer` mit einem API-Schlüssel (`cix_…`) oder einem OAuth-Zugriffstoken (Scope `contextindex.read`)</value></data>

@@ -30,6 +30,7 @@ Bu sayfanın ve `curl` örneklerinin nasıl okunacağı: [API başvurusu](../ref
 | [`GET /api/v1/projects`](#get-projects) | Erişilebilir projeler ve istatistikleri. | Okuma |
 | [`GET /api/v1/projects/{projectId}`](#get-projects-projectid) | Proje ayrıntıları. | Okuma |
 | [`GET /api/v1/indexing/status`](#get-indexing-status) | Dizinleme durumu ve son çalışmalar. | Okuma |
+| [`GET /api/v1/projects/{projectId}/structure`](#get-projects-projectid-structure) | Sub-projects of a project (solutions, packages, modules) with their dependencies, entry points and test projects, and the folder tree. | Okuma |
 
 ## `GET /api/v1/search` {#get-search}
 
@@ -594,6 +595,45 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   "http://127.0.0.1:5184/api/v1/indexing/status"
 ```
 
+## `GET /api/v1/projects/{projectId}/structure` {#get-projects-projectid-structure}
+
+Sub-projects of a project (solutions, packages, modules) with their dependencies, entry points and test projects, and the folder tree.
+
+depth: folder tree depth (default 2, 0 omits it, at most 4); includePackages=true lists external packages; maxNodes (default 200, at most 1000).
+
+| | |
+|---|---|
+| Erişim | Okuma: kimliği doğrulanmış tüm çağıranlar. Yalnızca çağıranın okuyabildiği projeler görünür; diğer projeler için `404` döndürülür. |
+| Kimlik doğrulama | `X-Api-Key` içinde API anahtarı; API anahtarı (`cix_…`) veya OAuth erişim token'ı (`contextindex.read` kapsamı) ile `Authorization: Bearer`; tarayıcı oturumu (`ContextIndex.Auth` çerezi) |
+| Hız sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
+
+**Parametreler**
+
+| Ad | Konum | Tür | Zorunlu | Varsayılan | Açıklama |
+|---|---|---|---|---|---|
+| `projectId` | yol | dize | evet |  | Proje kimliği (küçük harfli slug, Projeler altında gösterilen kimlik). |
+| `depth` | sorgu | tam sayı (int32) | hayır |  | Başlangıçtan itibaren izlenecek ilişki düzeyi sayısı (izlerde varsayılan 3, gezginde 1-2). Sunucu sınırı (sistem ayarları) geçerlidir; daha büyük değerler bu sınıra düşürülür.<br/>Aralık: 1 ile 8 arası. |
+| `includePackages` | sorgu | mantıksal | hayır |  |  |
+| `maxNodes` | sorgu | tam sayı (int32) | hayır |  | Sonuçtaki en fazla düğüm sayısı. Sunucu sınırı (sistem ayarları) geçerlidir; daha büyük değerler bu sınıra düşürülür.<br/>Aralık: 1 ile 1000 arası. |
+
+**Yanıtlar**
+
+| Durum | Anlamı | Gövde |
+|---|---|---|
+| `200` | OK | `application/json`: [`ProjectStructureResponse`](#schema-projectstructureresponse) |
+| `400` | Hatalı İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `401` | Yetkisiz | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `403` | Yasak | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `404` | Bulunamadı | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `429` | Çok Fazla İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+
+**Örnek**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/projects/shop-backend/structure"
+```
+
 ## Şemalar {#schemas}
 
 Bu sayfadaki istek ve yanıtların JSON nesneleri. Özellik adları `camelCase` biçimindedir; değeri `null` olan özellikler yanıtlara dahil edilmez.
@@ -862,7 +902,25 @@ Bu sayfadaki istek ve yanıtların JSON nesneleri. Özellik adları `camelCase` 
 | `errors` | tam sayı (int32) | hayır |  |
 | `startedAt` | dize (date-time) | hayır |  |
 | `updatedAt` | dize (date-time) | hayır |  |
+| `counters` | [`IndexRunCounters`](#schema-indexruncounters), null olabilir | hayır |  |
 | `percent` | sayı (double) | hayır |  |
+
+### `IndexRunCounters` {#schema-indexruncounters}
+
+| Özellik | Tür | Zorunlu | Açıklama |
+|---|---|---|---|
+| `filesDiscovered` | tam sayı (int32) | evet |  |
+| `filesAdded` | tam sayı (int32) | evet |  |
+| `filesChanged` | tam sayı (int32) | evet |  |
+| `filesUnchanged` | tam sayı (int32) | evet |  |
+| `filesDeleted` | tam sayı (int32) | evet |  |
+| `filesRenamed` | tam sayı (int32) | evet |  |
+| `filesFailed` | tam sayı (int32) | evet |  |
+| `filesSkipped` | tam sayı (int32) | evet |  |
+| `chunksWritten` | tam sayı (int32) | evet |  |
+| `chunksEmbedded` | tam sayı (int32) | evet |  |
+| `entitiesExtracted` | tam sayı (int32) | evet |  |
+| `relationsExtracted` | tam sayı (int32) | evet |  |
 
 ### `IndexRunSummary` {#schema-indexrunsummary}
 
@@ -995,6 +1053,31 @@ Bu sayfadaki istek ve yanıtların JSON nesneleri. Özellik adları `camelCase` 
 | `storage` | dize, null olabilir | hayır |  |
 | `subProjects` | [`SubProjectsSummary`](#schema-subprojectssummary), null olabilir | hayır |  |
 
+### `ProjectStructure` {#schema-projectstructure}
+
+| Özellik | Tür | Zorunlu | Açıklama |
+|---|---|---|---|
+| `projectId` | dize | evet |  |
+| `projectName` | dize | evet |  |
+| `subProjectCount` | tam sayı (int32) | hayır |  |
+| `solutions` | [`StructureContainer`](#schema-structurecontainer) dizisi | hayır |  |
+| `subProjects` | [`SubProjectInfo`](#schema-subprojectinfo) dizisi | hayır |  |
+| `dependencies` | [`StructureDependency`](#schema-structuredependency) dizisi | hayır |  |
+| `entryPoints` | [`StructureEntryPoint`](#schema-structureentrypoint) dizisi | hayır |  |
+| `testProjects` | dize dizisi | hayır |  |
+| `folderTree` | [`StructureFolder`](#schema-structurefolder) dizisi | hayır |  |
+| `sourceFolders` | [`StructureSourceFolder`](#schema-structuresourcefolder) dizisi | hayır |  |
+| `indexedFiles` | tam sayı (int64) | hayır |  |
+| `truncated` | mantıksal | hayır |  |
+| `notes` | dize dizisi | hayır |  |
+
+### `ProjectStructureResponse` {#schema-projectstructureresponse}
+
+| Özellik | Tür | Zorunlu | Açıklama |
+|---|---|---|---|
+| `projects` | [`ProjectStructure`](#schema-projectstructure) dizisi | evet |  |
+| `notes` | dize dizisi | hayır |  |
+
 ### `RelatedEntitySummary` {#schema-relatedentitysummary}
 
 | Özellik | Tür | Zorunlu | Açıklama |
@@ -1083,6 +1166,64 @@ Bu sayfadaki istek ve yanıtların JSON nesneleri. Özellik adları `camelCase` 
 | `status` | dize | evet |  |
 | `error` | dize, null olabilir | hayır |  |
 
+### `StructureContainer` {#schema-structurecontainer}
+
+| Özellik | Tür | Zorunlu | Açıklama |
+|---|---|---|---|
+| `key` | dize | evet |  |
+| `name` | dize | evet |  |
+| `kind` | dize | evet |  |
+| `ecosystem` | dize | evet |  |
+| `manifest` | dize | evet |  |
+| `members` | dize dizisi | hayır |  |
+
+### `StructureDependency` {#schema-structuredependency}
+
+| Özellik | Tür | Zorunlu | Açıklama |
+|---|---|---|---|
+| `from` | dize | evet |  |
+| `to` | dize | evet |  |
+| `external` | mantıksal | hayır |  |
+
+### `StructureEntryPoint` {#schema-structureentrypoint}
+
+| Özellik | Tür | Zorunlu | Açıklama |
+|---|---|---|---|
+| `name` | dize | evet |  |
+| `type` | dize | evet |  |
+| `certainty` | dize | evet |  |
+| `location` | dize, null olabilir | hayır |  |
+
+### `StructureFolder` {#schema-structurefolder}
+
+| Özellik | Tür | Zorunlu | Açıklama |
+|---|---|---|---|
+| `path` | dize | evet |  |
+| `depth` | tam sayı (int32) | evet |  |
+| `files` | tam sayı (int32) | evet |  |
+| `kinds` | dize anahtarlardan tam sayı (int32) değerlerine eşleme | hayır |  |
+| `subProject` | dize, null olabilir | hayır |  |
+
+### `StructurePackage` {#schema-structurepackage}
+
+| Özellik | Tür | Zorunlu | Açıklama |
+|---|---|---|---|
+| `name` | dize | evet |  |
+| `version` | dize, null olabilir | evet |  |
+| `scope` | dize, null olabilir | evet |  |
+
+### `StructureSourceFolder` {#schema-structuresourcefolder}
+
+| Özellik | Tür | Zorunlu | Açıklama |
+|---|---|---|---|
+| `name` | dize | evet |  |
+| `kind` | dize | evet |  |
+| `enabled` | mantıksal | evet |  |
+| `gitMode` | dize | evet |  |
+| `gitRef` | dize, null olabilir | hayır |  |
+| `path` | dize, null olabilir | hayır |  |
+| `lastIndexedAt` | dize (date-time), null olabilir | hayır |  |
+
 ### `SubProjectBrief` {#schema-subprojectbrief}
 
 | Özellik | Tür | Zorunlu | Açıklama |
@@ -1090,6 +1231,32 @@ Bu sayfadaki istek ve yanıtların JSON nesneleri. Özellik adları `camelCase` 
 | `name` | dize | evet |  |
 | `type` | dize | evet |  |
 | `ecosystem` | dize | evet |  |
+
+### `SubProjectInfo` {#schema-subprojectinfo}
+
+| Özellik | Tür | Zorunlu | Açıklama |
+|---|---|---|---|
+| `key` | dize | evet |  |
+| `name` | dize | evet |  |
+| `ecosystem` | dize | evet |  |
+| `type` | dize | evet |  |
+| `frameworks` | dize, null olabilir | hayır |  |
+| `sdk` | dize, null olabilir | hayır |  |
+| `outputType` | dize, null olabilir | hayır |  |
+| `assemblyName` | dize, null olabilir | hayır |  |
+| `language` | dize, null olabilir | hayır |  |
+| `version` | dize, null olabilir | hayır |  |
+| `description` | dize, null olabilir | hayır |  |
+| `path` | dize | evet |  |
+| `manifest` | dize | evet |  |
+| `manifestLine` | tam sayı (int32) | hayır |  |
+| `certainty` | dize | hayır |  |
+| `files` | tam sayı (int32) | hayır |  |
+| `filesByKind` | dize anahtarlardan tam sayı (int32) değerlerine eşleme, null olabilir | hayır |  |
+| `dependsOn` | dize dizisi | hayır |  |
+| `usedBy` | dize dizisi | hayır |  |
+| `packageCount` | tam sayı (int32) | hayır |  |
+| `packages` | [`StructurePackage`](#schema-structurepackage) dizisi, null olabilir | hayır |  |
 
 ### `SubProjectsSummary` {#schema-subprojectssummary}
 

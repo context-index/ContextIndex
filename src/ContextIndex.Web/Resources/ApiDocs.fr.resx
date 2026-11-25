@@ -110,7 +110,6 @@
   <data name="Branch_tag_or_commit_e61c6e42" xml:space="preserve"><value>Branche, tag ou commit à indexer dans les modes GitMode.Ref / GitMode.RemoteMirror.</value></data>
   <data name="Breadth_first_neighbourhood_of_b7b21eb4" xml:space="preserve"><value>Voisinage en largeur d'abord d'une entité (fonctionnalités, documents, classes, méthodes, services, tables, colonnes, clés, déclencheurs, procédures, points de terminaison, diagrammes) avec la provenance de chaque relation. Les noms ambigus renvoient 409 avec des candidats (candidates). Borné : depth, maxNodes et maxEdges sont plafonnés par les limites de graphe du serveur ; completeness signale la troncature, les nœuds et arêtes omis, les limites d'analyse, les références non résolues, les relations déduites exclues et les cycles. Les nœuds ont des id stables, qualifiés par projet (les entités de projets différents ne sont jamais fusionnées) ; passez des id de nœuds dans expand pour charger la suite à la demande. Les arêtes agrègent les relations (count) et portent leur preuve la plus forte (document, lignes, certitude, résolution, provenance). Les projets dont la base de données est en échec sont listés dans failedProjects (résultat partiel).</value></data>
   <data name="Browser_session_ccf3756d" xml:space="preserve"><value>Session du navigateur</value></data>
-  <data name="Browser_session_from_account_86ec67e5" xml:space="preserve"><value>Session du navigateur issue de /account/login. Rien à saisir sur /api/docs : le navigateur envoie le cookie de session HttpOnly avec chaque requête de la page. Requise par les points de terminaison de gestion et d'administration ; les requêtes qui modifient l'état doivent aussi envoyer X-Requested-With: ContextIndex.</value></data>
   <data name="Built_in_ONNX_model_a5fd90f7" xml:space="preserve"><value>Modèle ONNX intégré</value></data>
   <data name="Built_in_embedding_model_89f31910" xml:space="preserve"><value>Modèle d'embedding intégré (id du catalogue) à utiliser ; son profil prédéfini est créé si aucun profil ne l'utilise encore.</value></data>
   <data name="Built_in_embedding_model_eb8387d2" xml:space="preserve"><value>Id du modèle d'embedding intégré (id du catalogue issu de GET /api/v1/admin/models).</value></data>
@@ -166,7 +165,6 @@
   <data name="Copy_to_PostgreSQL_18c1e292" xml:space="preserve"><value>Copier vers PostgreSQL</value></data>
   <data name="Create_a_conversation_with_42d22baa" xml:space="preserve"><value>Créer une conversation avec un périmètre (project : un projet, projects : plusieurs, all : tous les projets lisibles), les modes de réponse (projectSearch, webSearch ; null = valeurs par défaut de l'administrateur), un modèle (activé) facultatif et des options dans les limites fixées par l'administrateur.</value></data>
   <data name="Create_a_project_and_c4e5f0a0" xml:space="preserve"><value>Créer un projet et sa base de données de connaissances.</value></data>
-  <data name="Create_a_read_only_3cab1352" xml:space="preserve"><value>Créer une clé d'API en lecture seule. Le secret n'est renvoyé qu'une seule fois.</value></data>
   <data name="Create_or_update_an_507eeba3" xml:space="preserve"><value>Créer ou mettre à jour un profil d'embedding (audité).</value></data>
   <data name="Create_the_connection_profile_b220cf02" xml:space="preserve"><value>Créer le profil de connexion d'un type de connecteur (409 s'il en existe déjà un : un profil par type).</value></data>
   <data name="Created_d70b9e24" xml:space="preserve"><value>Créé</value></data>
@@ -516,8 +514,6 @@
   <data name="Re_scan_the_plugins_eca91cd4" xml:space="preserve"><value>Réanalyser le répertoire des plugins, activer les plugins approuvés qui ne sont pas chargés et désactiver les plugins sans approbation.</value></data>
   <data name="Read_a_document_by_088077ad" xml:space="preserve"><value>Lire un document par projet et chemin.</value></data>
   <data name="Read_a_document_line_c38018fc" xml:space="preserve"><value>Lire un document (pagination par plages de lignes).</value></data>
-  <data name="Read_only_API_key_251c36cd" xml:space="preserve"><value>Clé d'API en lecture seule sous la forme 'Authorization: Bearer cix_...' (créez-en une sous Accès API dans l'interface web ; le secret n'est affiché qu'une seule fois). Points de terminaison des connaissances et de l'explorateur de graphes uniquement ; les jetons d'accès OAuth des clients MCP utilisent le même en-tête.</value></data>
-  <data name="Read_only_API_key_46dbcbda" xml:space="preserve"><value>Clé d'API en lecture seule (cix_...) dans l'en-tête X-Api-Key. Mêmes clés que le schéma Bearer ; points de terminaison des connaissances et de l'explorateur de graphes uniquement.</value></data>
   <data name="Read_only_knowledge_retrieval_fb957027" xml:space="preserve"><value>Récupération des connaissances en lecture seule (recherche, documents, hiérarchie, entités, traces de graphe, analyse d'impact, tables, explorateur de graphes) pour
 les outils et assistants IA, et — avec une session du navigateur — gestion des projets et administration. JSON en camelCase, enums sous forme de
 chaînes, valeurs null omises.
@@ -939,8 +935,6 @@ serveur et reçoivent une réponse **500** générique.</value></data>
   <data name="problem_details_errors_the_39a1e3a3" xml:space="preserve"><value>[détails du problème](../errors#the-format)</value></data>
   <data name="Public_no_credentials_needed_c7838f9e" xml:space="preserve"><value>Public : aucun identifiant requis.</value></data>
   <data name="Read_any_authenticated_caller_bcc9a5d6" xml:space="preserve"><value>Lecture : tout appelant authentifié. Seuls les projets que l'appelant est autorisé à lire sont visibles ; un autre projet renvoie `404`.</value></data>
-  <data name="Session_a_signed_in_90ce2e3d" xml:space="preserve"><value>Session : un utilisateur connecté. Les points de terminaison d'un projet vérifient également l'autorisation sur ce projet ([qui peut appeler quoi](../authentication#who-may-call-what)).</value></data>
-  <data name="Administrator_the_administrator_role_5182ddc1" xml:space="preserve"><value>Administrateur : le rôle administrateur.</value></data>
   <data name="None_dc937b59" xml:space="preserve"><value>Aucune</value></data>
   <data name="API_key_in_X_812a95b8" xml:space="preserve"><value>Clé d'API dans `X-Api-Key`</value></data>
   <data name="Authorization_Bearer_with_an_8a25c3e4" xml:space="preserve"><value>`Authorization: Bearer` avec une clé d'API (`cix_…`) ou un jeton d'accès OAuth (portée `contextindex.read`)</value></data>
