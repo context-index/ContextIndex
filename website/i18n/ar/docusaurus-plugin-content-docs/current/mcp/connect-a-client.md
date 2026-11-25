@@ -17,7 +17,7 @@ description: صفحة عمليات التكامل وMCP وإعدادات MCP ج�
 | الجزء | ما يعرضه |
 |---|---|
 | شارة <span class="ci-ui">تقرأ جميع الأدوات المستودعات ولا تعدّلها</span> | تظهر عندما تحمل كل أداة مسجّلة توصيف القراءة فقط (وهذا هو الحال دائمًا في هذا الإصدار). |
-| علامتا التبويب <span class="ci-ui">محلي · stdio</span> و<span class="ci-ui">بعيد · HTTP</span> | طريقتا النقل، ولكل منهما ثلاث خطوات مرقّمة. |
+| علامتا التبويب <span class="ci-ui">محلي · stdio</span> و<span class="ci-ui">عن بُعد · HTTP</span> | طريقتا النقل، ولكل منهما ثلاث خطوات مرقّمة. |
 | <span class="ci-ui">العميل</span> | يحدد العميل الذي تعرض الخطوات إعداداته. محليًا: <span class="ci-ui">Claude Code</span>، <span class="ci-ui">Codex CLI</span>، <span class="ci-ui">أي عميل MCP (JSON)</span>، <span class="ci-ui">من المصدر (dotnet run)</span>. عن بُعد: <span class="ci-ui">Claude Code</span>، <span class="ci-ui">Codex CLI</span>، <span class="ci-ui">VS Code</span>، <span class="ci-ui">Cursor</span>. |
 | <span class="ci-ui">بيانات اعتمادك</span> | مفاتيح API النشطة التي تملكها (حتى خمسة، مرتبة بدءًا من الأحدث استخدامًا)، مع الاسم والبادئة العامة ونطاق المشاريع وآخر استخدام؛ وروابط إلى <span class="ci-ui">إدارة مفاتيح API</span>، وللمسؤولين إلى <span class="ci-ui">عملاء OAuth</span>. لا تظهر الأسرار هنا أبدًا. |
 | <span class="ci-ui">HTTP API</span> | <span class="ci-ui">عنوان URL الأساسي</span> لواجهة REST API (`…/api/v1`)، و<span class="ci-ui">التوثيق التفاعلي</span> (`…/api/docs`)، وزرّا <span class="ci-ui">توثيق API</span> و<span class="ci-ui">OpenAPI (JSON)</span>. |
@@ -42,12 +42,12 @@ description: صفحة عمليات التكامل وMCP وإعدادات MCP ج�
 تمرّر المقاطع دليل البيانات هذا إلى الخادم عبر `ContextIndex__DataDirectory`، ليقرأ الوكيل الفهرس نفسه الذي تقرؤه واجهة
 الويب.
 
-### بعيد · HTTP {#remote-http-tab}
+### عن بُعد · HTTP {#remote-http-tab}
 
 <span class="ci-ui">نقطة نهاية Streamable HTTP لمساعدي الذكاء الاصطناعي على أجهزة أخرى، وتجري المصادقة بمفتاح API شخصي.</span>
 
 - <span class="ci-ui">نقطة النهاية</span>: عنوان MCP، وهو `<base URL>/mcp`، مع <span class="ci-ui">نسخ URL</span>.
-- عند تعطيل نقطة النهاية، يظهر تحذير يقول <span class="ci-msg">نقطة نهاية MCP البعيدة معطَّلة
+- عند تعطيل نقطة النهاية، يظهر تحذير يقول <span class="ci-msg">نقطة نهاية MCP عن بُعد معطَّلة
   (ContextIndex:RemoteMcp:Enabled = false).</span>
 
 1. **<span class="ci-ui">إنشاء مفتاح API</span>**: <span class="ci-ui">استبدل cix_YOUR_API_KEY بمفتاح من صفحة مفاتيح API، أو احتفظ به في متغير بيئة.</span> يفتح زر <span class="ci-ui">إنشاء مفتاح API</span>
@@ -314,7 +314,7 @@ bearer_token_env_var = "CONTEXTINDEX_API_KEY"
    ```
 
    يُطبَع الخطأ في stderr وينتهي الأمر (راجع [المشكلات والحلول](#problems-and-solutions)). أوقفه باستخدام Ctrl+C.
-4. **اختبر نقطة النهاية البعيدة باستخدام curl.** لا يحتاج HTTP عديم الحالة إلى `initialize` لطلب واحد:
+4. **اختبر نقطة النهاية عن بُعد باستخدام curl.** لا يحتاج HTTP عديم الحالة إلى `initialize` لطلب واحد:
 
    ```bash
    curl -s https://contextindex.example.org/mcp \

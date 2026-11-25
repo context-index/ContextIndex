@@ -6,7 +6,7 @@ description: استدعاءات أدوات MCP من وكلاء البرمجة و
 import Screenshot from '@site/src/components/Screenshot';
 
 تُظهر **تحليلات MCP** ما يفعله عملاء MCP (وكلاء البرمجة ومساعدو IDE وتطبيقات المحادثة) باستخدام ContextIndex: الأدوات التي
-يستدعونها، وتكرار استدعائها، وسرعتها، والأخطاء التي تحدث، وكمية النص التي يتلقونها. وتحصي استدعاءات نقطة نهاية MCP البعيدة
+يستدعونها، وتكرار استدعائها، وسرعتها، والأخطاء التي تحدث، وكمية النص التي يتلقونها. وتحصي استدعاءات نقطة نهاية MCP عن بُعد
 (`/mcp`، عبر HTTP) وخوادم MCP المحلية التي تُشغَّل باستخدام `contextindex mcp` (stdio) وتستخدم قاعدة البيانات نفسها. لا يُحتفَظ إلا بالبيانات
 المجمّعة: أسماء الأدوات والنتائج الإجمالية والتوقيتات والأحجام، دون الوسيطات أو الموجّهات أو النتائج المُعادة.
 
@@ -57,7 +57,7 @@ import Screenshot from '@site/src/components/Screenshot';
 |---|---|---|---|
 | 1 | <span class="ci-ui">النطاق الزمني</span> | نطاقات مسبقة الضبط و<span class="ci-ui">مخصص</span> | الافتراضي <span class="ci-ui">24 ساعة</span>. انظر [النطاق الزمني](./api-analytics#the-time-range). |
 | 2 | <span class="ci-ui">التجميع حسب</span> | <span class="ci-ui">نقطة النهاية / الأداة</span> (الافتراضي: الأداة)، <span class="ci-ui">آلية النقل</span>، <span class="ci-ui">المستخدم</span>، <span class="ci-ui">مفتاح API</span>، <span class="ci-ui">عميل OAuth</span>، <span class="ci-ui">تسمية العميل (مُبلَّغ عنها ذاتيًا)</span>، <span class="ci-ui">المستدعي</span>، <span class="ci-ui">المشروع</span>، <span class="ci-ui">رمز الحالة</span>، <span class="ci-ui">فئة الحالة</span>، <span class="ci-ui">طريقة المصادقة</span> | بُعد التجميع في [الجدول](#tools). |
-| 3 | <span class="ci-ui">آلية النقل</span> | <span class="ci-ui">جميع آليات النقل</span>، <span class="ci-ui">HTTP</span>، <span class="ci-ui">stdio (محلي)</span> | نقطة النهاية البعيدة أو خوادم stdio المحلية. |
+| 3 | <span class="ci-ui">آلية النقل</span> | <span class="ci-ui">جميع آليات النقل</span>، <span class="ci-ui">HTTP</span>، <span class="ci-ui">stdio (محلي)</span> | نقطة النهاية عن بُعد أو خوادم stdio المحلية. |
 | 4 | <span class="ci-ui">المستخدم</span> | <span class="ci-ui">جميع المستخدمين</span> أو مستخدم واحد | |
 | 5 | <span class="ci-ui">المشروع</span> | <span class="ci-ui">جميع المشاريع</span> أو معرّف مشروع واحد | الاستدعاءات التي حددت هذا المشروع. |
 | 6 | <span class="ci-ui">مفتاح API</span> | <span class="ci-ui">جميع مفاتيح API</span> أو مفتاح واحد | |
@@ -177,5 +177,5 @@ API](./api-analytics) ضمن القناة <span class="ci-ui">نقطة نهاي�
 
 - [تحليلات API](./api-analytics): النطاق الزمني والمؤشرات والمخططات المشتركة، وطلبات HTTP لنقطة نهاية MCP.
 - [MCP](../mcp/) و[أدوات MCP](../mcp/tools).
-- [MCP البعيد](../mcp/remote-mcp).
+- [MCP عن بُعد](../mcp/remote-mcp).
 - [لوحة معلومات العمليات](./operations-dashboard).
