@@ -231,7 +231,7 @@ public static class Program
 /// <summary>Minimal argument parsing: a command, positional arguments and <c>--name value</c> / <c>--flag</c> options.</summary>
 public sealed class Arguments
 {
-    private static readonly HashSet<string> Flags = ["any-instance", "allow-inside-repository", "help", "force", "allow-hash-only"];
+    private static readonly HashSet<string> Flags = ["any-instance", "allow-inside-repository", "help", "force", "allow-hash-only", "no-end"];
     private readonly List<string> positional = [];
     private readonly List<(string Name, string? Value)> options = [];
 
