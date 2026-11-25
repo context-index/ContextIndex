@@ -13,7 +13,7 @@ page explique comment déterminer pourquoi une exécution n'a pas produit le ré
 | **Supervision → Tâches d'indexation** | <span class="ci-ui">Indexation en cours</span> (progression en direct : fichiers, embeddings, erreurs), <span class="ci-ui">Statut du projet</span>, <span class="ci-ui">File d'attente et historique des exécutions</span> (<span class="ci-ui">Cliquez sur une exécution pour afficher ses diagnostics.</span>) et <span class="ci-ui">Diagnostics d'indexation</span>. |
 | La page du projet | <span class="ci-ui">Exécutions récentes</span>, <span class="ci-ui">Indexer maintenant</span>, <span class="ci-ui">Reconstruction complète</span>, avertissements concernant les dossiers. |
 | La Vue d'ensemble | Éléments nécessitant votre attention, tels que <span class="ci-ui">Échec de la dernière exécution d'indexation · …</span>, <span class="ci-ui">… fichiers en échec · …</span>, <span class="ci-ui">… n'a pas encore été indexé</span>, <span class="ci-ui">… fragments sont en attente d'embeddings</span>, avec <span class="ci-ui">Ouvrir la tâche et réessayer</span>. |
-| Notifications | <span class="ci-ui">Échec de l'indexation de …</span>, <span class="ci-ui">… en échec</span>, <span class="ci-ui">L'index de … est obsolète</span>, <span class="ci-ui">Modèle d'embedding '…' indisponible</span>. |
+| Notifications | <span class="ci-ui">Échec de l'indexation de …</span>, <span class="ci-ui">Échec de … fichiers de …</span>, <span class="ci-ui">L'index de … est obsolète</span>, <span class="ci-ui">Modèle d'embedding '…' indisponible</span>. |
 | Le journal du serveur | Problèmes de surveillance des fichiers, disponibilité de Git et tout ce qui n'est pas lié à une exécution particulière. |
 
 :::tip[Les diagnostics de niveau Info sont masqués par défaut]
@@ -31,7 +31,7 @@ sélectionnez une exécution dans l'historique (la liste passe alors au niveau i
 | <span class="ci-ui">En file d'attente</span> | En attente : une autre exécution du même projet est en cours, trop d'exécutions ont lieu simultanément ou un autre processus indexe le projet. | Patientez. Consultez [Reste en file d'attente](#stays-queued). |
 | <span class="ci-ui">En cours</span> | En cours ; la phase indique l'étape : <span class="ci-ui">Analyse des dossiers</span>, <span class="ci-ui">Indexation des fichiers</span>, <span class="ci-ui">Analyse du code</span>, <span class="ci-ui">Liaison</span>, <span class="ci-ui">Calcul des embeddings</span>. | – |
 | <span class="ci-ui">Réussie</span> | Tout a été lu ; des avertissements restent possibles. | – |
-| <span class="ci-ui">Terminée avec des erreurs</span> | Le projet est consultable par la recherche, mais le traitement d'au moins un fichier ou dossier a échoué. Un dossier rejeté par la politique de sources ou absent du disque conduit également à ce statut, souvent avec *0 fichier en échec*. | Ouvrez les diagnostics de l'exécution ; les fichiers en échec seront retraités lors de la prochaine exécution. |
+| <span class="ci-ui">Terminée avec des erreurs</span> | Le projet est consultable par la recherche, mais le traitement d'au moins un fichier ou dossier a échoué. Un dossier rejeté par la politique de sources ou absent du disque conduit également à ce statut, souvent avec *0 failed*. | Ouvrez les diagnostics de l'exécution ; les fichiers en échec seront retraités lors de la prochaine exécution. |
 | <span class="ci-ui">Échec</span> | L'exécution s'est arrêtée sur une erreur (affichée comme erreur de l'exécution et comme diagnostic de l'étape *run*). | Lisez l'erreur ; corrigez-la ; sélectionnez <span class="ci-ui">Indexer maintenant</span>. |
 | <span class="ci-ui">Annulée</span> | Annulée par un utilisateur (*Cancelled.*, ou *Cancelled before start.* pour une exécution en file d'attente), ou parce que le projet a été supprimé. | – |
 | <span class="ci-ui">Interrompue</span> | ContextIndex s'est arrêté pendant l'exécution (*Interrupted by an application restart.*). | Aucune action : la prochaine exécution reprend de façon incrémentielle ; avec <span class="ci-ui">Indexer au démarrage</span>, elle démarre automatiquement. |
@@ -184,7 +184,7 @@ encore en cours, il la marque comme Interrompue.
   (ils suivent l'intervalle).
 - Les modifications sous `.git/` et les fichiers dont les extensions ne sont pas incluses sont ignorés.
 - Un dossier qui ne peut pas être surveillé est signalé sur la page du projet et déclenche une notification, voir [ci-dessous](#watch-failed).
-- Les lecteurs réseau et les montages bind Docker sous Windows et macOS peuvent ne pas transmettre les événements de modification. Utilisez le mode Intervalle dans ce cas.
+- Les lecteurs réseau et les montages de liaison Docker sous Windows et macOS peuvent ne pas transmettre les événements de modification. Utilisez le mode Intervalle dans ce cas.
 
 ### Échec de la surveillance des modifications {#watch-failed}
 

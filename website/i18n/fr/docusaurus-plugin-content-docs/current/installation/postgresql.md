@@ -116,7 +116,7 @@ ContextIndex__Database__ConnectionString="Host=db.example.org;Port=5432;Database
 ```
 
 La chaîne de connexion utilise le format Npgsql. Si la base de données n'existe pas, les migrations la créent au premier démarrage.
-La configuration prend alors le pas sur la page de configuration initiale et sur Administration → Base de données. Conservez le mot de passe dans des variables d'environnement ou dans un
+La configuration prend alors le pas sur la page de configuration au premier démarrage et sur Administration → Base de données. Conservez le mot de passe dans des variables d'environnement ou dans un
 magasin de secrets, pas dans un fichier du dépôt. La CLI lit les mêmes variables d'environnement.
 
 ### Bases de données de projet : Connexions aux bases de données {#project-databases-database-connections}
@@ -170,7 +170,7 @@ section *Connexions* (<span class="ci-ui">Le serveur peut manquer de connexions<
 - Par défaut, l'hôte web **refuse** de mettre à niveau le schéma d'une base de données PostgreSQL. Effectuez une sauvegarde, puis exécutez
   `contextindex migrate --confirm-backup` avec la nouvelle version. Consultez [Mise à niveau](./upgrading#postgresql-direct-installation-or-server).
 - La **version 2 du schéma de connaissances** (recherche par mots-clés qui trouve et classe les résultats exactement comme SQLite) nécessite également cette mise à niveau confirmée :
-  `contextindex migrate --confirm-backup`. Cette étape ajoute seulement deux colonnes ; les fragments existants sont complétés en arrière-plan, et
+  `contextindex migrate --confirm-backup`. Cette étape ajoute seulement deux colonnes ; les fragments existants sont renseignés en arrière-plan, et
   la recherche fonctionne pendant toute l'opération. Consultez [Recherche par mots-clés sur PostgreSQL](../administration/database#keyword-search-on-postgresql).
 - Le trousseau de clés du répertoire de données déchiffre les mots de passe enregistrés : sauvegardez-le avec les exports de base de données. Consultez
   [Sauvegarde et restauration](./backup-and-restore#postgresql).

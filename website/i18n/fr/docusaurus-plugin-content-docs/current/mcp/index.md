@@ -21,7 +21,7 @@ Git, l'index ou la configuration de ContextIndex.
 | Base de données | Ouvre l'index en lecture seule ; ne crée, ne met à niveau et ne modifie jamais de base de données | La connexion propre à l'hôte web |
 | Limitation du débit | Aucune | Seau de jetons par clé d'API, utilisateur ou adresse (`RemoteMcp:RequestsPerMinute`, valeur par défaut 240) |
 | Analyse | Les appels d'outils sont enregistrés avec le transport `stdio` et l'appelant `local` | Les appels d'outils sont enregistrés avec le transport `http` et l'utilisateur, l'identifiant de la clé d'API ou l'identifiant du client OAuth |
-| Utilisation courante | La machine personnelle d'un développeur avec ContextIndex installé localement | Un serveur d'équipe (mode central) ou un conteneur |
+| Utilisation courante | La machine personnelle d'un développeur avec ContextIndex installé localement | Un serveur d'équipe (mode Central) ou un conteneur |
 
 Les deux transports proposent les mêmes outils avec les mêmes arguments et résultats ; la [référence des outils](./tools.md) s'applique aux deux. Ils peuvent
 être utilisés simultanément : plusieurs agents peuvent exécuter leur propre serveur stdio pendant que l'hôte web dessert `/mcp`.
@@ -94,7 +94,7 @@ Chaque entité et chaque relation d'un résultat porte un **niveau de certitude*
 | Certitude | Signification | Inclus par défaut |
 |---|---|---|
 | `verified` | Prouvé par un analyseur ou un compilateur à partir d'un artefact source (une contrainte DDL, un symbole C# résolu, un manifeste de compilation) | Oui |
-| `documented` | Énoncé explicitement dans la documentation (tableaux structurés, diagrammes, en-tête de métadonnées, liens) | Oui |
+| `documented` | Énoncé explicitement dans la documentation (tableaux structurés, diagrammes, métadonnées d'en-tête, liens) | Oui |
 | `inferred` | Déduit par heuristique (correspondances de noms, mentions dans le texte, conventions de nommage) : une relation potentielle uniquement | Non : passez `includeInferred=true` ou `minimumCertainty=inferred` |
 | `unknown` | La cible n'a pas pu être déterminée (une référence non résolue ou ambiguë) | Non : signalé sous forme de références non résolues |
 

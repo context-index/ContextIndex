@@ -11,8 +11,8 @@ l'un d'eux. La procédure de mise à niveau destinée aux exploitants est décri
 | **Schéma de gestion** | La base de données de gestion (utilisateurs, projets, exécutions, paramètres, OAuth, audit, …) | Migrations EF Core, un ensemble par fournisseur | `src/ContextIndex.Infrastructure/Persistence` (`ContextIndexDbContext`), `src/ContextIndex.Infrastructure.Sqlite/Migrations`, `src/ContextIndex.Infrastructure.PostgreSql/Migrations` |
 | **Schéma de connaissances** | Chaque base de données de projet et les tables `kn_*` partagées de la base de données de gestion | `kn_meta.schema_version` et étapes de mise à niveau | `SqliteKnowledgeSchema`, `PostgresKnowledgeSchema`, leurs `…KnowledgeSchemaManager`, `KnowledgeSchemaVersion` (`src/ContextIndex.Infrastructure/Storage/ProjectStorageProvisioner.cs`) |
 
-La version actuelle du schéma de connaissances est la version 1 ; aucune étape de mise à niveau des connaissances n'existe encore. Le mécanisme est couvert par des tests utilisant une étape de test
-(`KnowledgeSchemaUpgradeTests`).
+La version actuelle du schéma de connaissances est la version 2. Son unique étape de mise à niveau (de la version 1 à la version 2) ajoute à PostgreSQL l'index de mots-clés avec la tokenisation et le BM25 du stockage SQLite
+(`kn_chunks.search_vector`) ; les bases SQLite se contentent d'enregistrer la nouvelle version, sans sauvegarde, car rien d'autre ne change. Le mécanisme est également couvert par des tests utilisant une étape de test (`KnowledgeSchemaUpgradeTests`).
 
 ## Qui applique les migrations {#who-applies-migrations}
 
