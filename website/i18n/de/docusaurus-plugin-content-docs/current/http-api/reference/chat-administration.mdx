@@ -15,35 +15,35 @@ So liest du diese Seite und die `curl`-Beispiele: [API-Referenz](../reference).
 
 | Endpunkt | Zusammenfassung | Zugriff |
 |---|---|---|
-| [`GET /api/v1/admin/chat/models`](#get-admin-chat-models) | Katalog (festgelegte Repositorys, Revisionen, SHA-256, Lizenzen, Speicherbedarfsschätzungen, Kompatibilität), installierte Modelle, Downloads, Zustand der Laufzeitumgebung und Einstellungen. | Administrator |
-| [`GET /api/v1/admin/chat/health`](#get-admin-chat-health) | Gemeinsame Laufzeitumgebung: laufende und eingereihte Generierungen, geladenes Modell, native Bibliothek, letzter Durchsatz und Fehler pro Anbieter. | Administrator |
-| [`POST /api/v1/admin/chat/gpu/retry`](#post-admin-chat-gpu-retry) | GPU erneut versuchen: einen gespeicherten GPU-Fehler vergessen (fehlgeschlagene Initialisierung, fehlgeschlagener oder langsamerer Selbsttest, verlorenes Gerät) und die Vulkan-Geräte erneut prüfen; beim nächsten Laden eines Modells wird erneut geplant (im Audit-Protokoll erfasst). | Administrator |
-| [`PUT /api/v1/admin/chat/settings`](#put-admin-chat-settings) | Chat aktivieren; Standardmodelle, aktivierte und projektspezifische Modelle; Standardwerte für Generierungen und Grenzen pro Unterhaltung, Kontext, CPU/GPU, Parallelität, Warteschlange, Zeitüberschreitung, Aufbewahrung, Gedächtnis, Websuche und Endpunkteinstellungen (im Audit-Protokoll erfasst). Das Zulassen entfernter Endpunkte erfordert remoteEndpointsConsent=true; das Aktivieren der Websuche erfordert webSearchConsent=true. | Administrator |
-| [`POST /api/v1/admin/chat/downloads/resolve`](#post-admin-chat-downloads-resolve) | Eine Katalog-ID, Repository-Datei oder einen Hugging-Face-Link zum festgelegten Commit, zur Grösse, zu SHA-256 und zur Lizenz auflösen (wird vor der Annahme der Lizenz angezeigt). | Administrator |
+| [`GET /api/v1/admin/chat/models`](#get-admin-chat-models) | Katalog (festgelegte Repositorys, Revisionen, SHA-256, Lizenzen, Speicherschätzungen, Kompatibilität), installierte Modelle, Downloads, Laufzeitzustand und Einstellungen. | Administrator |
+| [`GET /api/v1/admin/chat/health`](#get-admin-chat-health) | Gemeinsame Laufzeit: laufende und eingereihte Generierungen, geladenes Modell, native Bibliothek, letzter Durchsatz und Fehler pro Anbieter. | Administrator |
+| [`POST /api/v1/admin/chat/gpu/retry`](#post-admin-chat-gpu-retry) | GPU erneut versuchen: einen gemerkten GPU-Fehler vergessen (fehlgeschlagene Initialisierung, fehlgeschlagener oder langsamerer Selbsttest, Gerät verloren) und die Vulkan-Geräte erneut prüfen; das nächste Laden eines Modells plant neu (auditiert). | Administrator |
+| [`PUT /api/v1/admin/chat/settings`](#put-admin-chat-settings) | Den Chat aktivieren; Standard-, aktivierte und projektspezifische Modelle; Standardwerte für die Generierung und Grenzen pro Unterhaltung, Kontext, CPU/GPU, Parallelität, Warteschlange, Timeout, Aufbewahrung, Gedächtnis, Websuche und Endpunkteinstellungen (auditiert). Remote-Endpunkte zu erlauben erfordert remoteEndpointsConsent=true; die Websuche zu aktivieren erfordert webSearchConsent=true. | Administrator |
+| [`POST /api/v1/admin/chat/downloads/resolve`](#post-admin-chat-downloads-resolve) | Eine Katalog-ID, Repository-Datei oder einen Hugging-Face-Link zu festgelegtem Commit, Grösse, SHA-256 und Lizenz auflösen (wird vor dem Akzeptieren der Lizenz angezeigt). | Administrator |
 | [`GET /api/v1/admin/chat/downloads`](#get-admin-chat-downloads) | Laufende, pausierte (fortsetzbare), fehlgeschlagene und abgeschlossene Downloads. | Administrator |
-| [`POST /api/v1/admin/chat/downloads`](#post-admin-chat-downloads) | Einen Download starten oder fortsetzen (licenseAccepted=true erforderlich; im Audit-Protokoll erfasst). Nur HTTPS von Hugging Face, SHA-256-geprüft, atomare Installation. | Administrator |
+| [`POST /api/v1/admin/chat/downloads`](#post-admin-chat-downloads) | Einen Download starten oder fortsetzen (licenseAccepted=true erforderlich; auditiert). Nur HTTPS von Hugging Face, SHA-256 geprüft, atomare Installation. | Administrator |
 | [`DELETE /api/v1/admin/chat/downloads/{modelId}`](#delete-admin-chat-downloads-modelid) | Einen Download abbrechen (die Teildatei bleibt für eine Fortsetzung erhalten) oder verwerfen (discard=true). | Administrator |
-| [`DELETE /api/v1/admin/chat/models/{modelId}`](#delete-admin-chat-models-modelid) | Ein installiertes Modell entfernen (wird zuerst entladen; wird abgelehnt, während es generiert). | Administrator |
-| [`POST /api/v1/admin/chat/models/{modelId}/verify`](#post-admin-chat-models-modelid-verify) | SHA-256 eines installierten Modells berechnen; eine manuell kopierte Katalogdatei wird zu einer verifizierten Installation. | Administrator |
-| [`PUT /api/v1/admin/chat/models/{model}/device`](#put-admin-chat-models-model-device) | Das eigene Gerät eines Modells festlegen: null (automatisch: die Standard-GPU für alle Modelle), "cpu" oder "gpu:&lt;stable id>" einer erkannten, nutzbaren GPU. Nur das Gerät dieses Modells ändert sich (seine anderen Einstellungen und alle übrigen Einstellungen bleiben wie gespeichert, auch wenn gleichzeitig Einstellungen gespeichert werden). Validiert und im Audit-Protokoll erfasst (chat.model-device-pinned). Ein geladenes Modell behält sein Gerät bis zu Neu laden (oder seiner nächsten Nutzung nach einer Leerlaufphase); applies gibt an, wann die Änderung wirksam wird. | Administrator |
-| [`GET /api/v1/admin/chat/runtime`](#get-admin-chat-runtime) | Live-Zustand der gemeinsamen Laufzeitumgebung: Generierungen und Warteschlange (alle Modelle und pro Modell), geladene Modelle mit Zustand, Gerät und Schichten, Arbeitsspeicher (reserviert, Budget, Grafikspeicher), parallele Chats, aktuelle und letzte Token pro Sekunde, Betriebs- und Leerlaufzeit, die Zeit bis zum Entladen bei Leerlauf, Energiesparen mit der Serverzeitzone und dem nächsten Zeitplan, die CPU- und GPU-Auslastung des Rechners sowie die jüngsten Ereignisse jedes Modells. | Administrator |
-| [`POST /api/v1/admin/chat/runtime/load`](#post-admin-chat-runtime-load) | Ein Modell vor der ersten Frage zusätzlich zu den bereits geladenen Modellen in den Arbeitsspeicher laden (innerhalb der Anzahl geladener Modelle und des Speicherbudgets; untätige Modelle können entladen werden, um Platz zu schaffen). Im Audit-Protokoll erfasst. | Administrator |
-| [`POST /api/v1/admin/chat/runtime/reload`](#post-admin-chat-runtime-reload) | Ein Modell erneut laden (neue Einstellungen, neuer GPU-Plan); wird mit 409 abgelehnt, während es generiert. Im Audit-Protokoll erfasst. | Administrator |
-| [`POST /api/v1/admin/chat/runtime/eject`](#post-admin-chat-runtime-eject) | Ein Modell entladen. Wartet auf die laufenden Antworten des Modells (neue Fragen warten und laden es erneut, wenn automatisches Laden dies erlaubt); force=true stoppt diese sofort mit einer klaren Meldung. Im Audit-Protokoll erfasst. | Administrator |
+| [`DELETE /api/v1/admin/chat/models/{modelId}`](#delete-admin-chat-models-modelid) | Ein installiertes Modell entfernen (wird zuerst entladen; abgelehnt, solange es generiert). | Administrator |
+| [`POST /api/v1/admin/chat/models/{modelId}/verify`](#post-admin-chat-models-modelid-verify) | Den SHA-256 eines installierten Modells berechnen; eine manuell kopierte Katalogdatei wird so zu einer geprüften Installation. | Administrator |
+| [`PUT /api/v1/admin/chat/models/{model}/device`](#put-admin-chat-models-model-device) | Das eigene Gerät eines Modells festlegen: null (automatisch: die Standard-GPU für alle Modelle), "cpu" oder "gpu:&lt;stable id>" einer erkannten, nutzbaren GPU. Nur das Gerät dieses Modells ändert sich (seine übrigen Einstellungen und alle anderen Einstellungen bleiben wie gespeichert, auch bei einem gleichzeitigen Speichern der Einstellungen). Validiert und auditiert (chat.model-device-pinned). Ein geladenes Modell behält sein Gerät bis Reload (oder bis zu seiner nächsten Nutzung nach Leerlauf); applies gibt an, wann es wirksam wird. | Administrator |
+| [`GET /api/v1/admin/chat/runtime`](#get-admin-chat-runtime) | Live-Zustand der gemeinsamen Laufzeit: Generierungen und Warteschlange (alle Modelle und pro Modell), geladene Modelle mit Zustand, Gerät und Schichten, Speicher (reserviert, Budget, Videospeicher), parallele Chats, Tokens pro Sekunde aktuell und zuletzt, Betriebs- und Leerlaufzeit, die Leerlaufzeit bis zum Entladen, Energiesparen mit der Zeitzone des Servers und dem nächsten Zeitplan, die CPU- und GPU-Last des Rechners sowie die letzten Ereignisse jedes Modells. | Administrator |
+| [`POST /api/v1/admin/chat/runtime/load`](#post-admin-chat-runtime-load) | Ein Modell vor der ersten Frage in den Speicher laden, zusätzlich zu den bereits geladenen Modellen (innerhalb der Anzahl geladener Modelle und des Speicherbudgets; Modelle im Leerlauf können entladen werden, um Platz zu schaffen). Auditiert. | Administrator |
+| [`POST /api/v1/admin/chat/runtime/reload`](#post-admin-chat-runtime-reload) | Ein Modell neu laden (neue Einstellungen, ein frischer GPU-Plan); wird mit 409 abgelehnt, solange es generiert. Auditiert. | Administrator |
+| [`POST /api/v1/admin/chat/runtime/eject`](#post-admin-chat-runtime-eject) | Ein Modell entladen. Es wird auf die laufenden Antworten des Modells gewartet (neue Fragen warten und laden es erneut, wenn das automatische Laden es zulässt); force=true stoppt sie sofort mit einer klaren Meldung. Auditiert. | Administrator |
 | [`POST /api/v1/admin/chat/runtime/unload`](#post-admin-chat-runtime-unload) | Alle geladenen Modelle entladen (jedes wartet auf seine laufenden Antworten). | Administrator |
 | [`GET /api/v1/admin/chat/huggingface/search`](#get-admin-chat-huggingface-search) | Hugging Face nach GGUF-Repositorys durchsuchen (eine ausgehende HTTPS-Anfrage). | Administrator |
-| [`GET /api/v1/admin/chat/huggingface/models`](#get-admin-chat-huggingface-models) | Hugging Face nach GGUF-Modellen mit Filtern durchsuchen: Parameter (Milliarden), Quantisierung, Dateigrösse, passt in den Arbeitsspeicher dieses Rechners, permissive Lizenz, Sprache, Chat-/Instruct-Aufgabe; nach Downloads, Likes, Aktualisierung oder Trend sortieren (eine ausgehende HTTPS-Anfrage). | Administrator |
-| [`POST /api/v1/admin/chat/web-search/test`](#post-admin-chat-web-search-test) | Den Websuchanbieter mit der Suchanfrage „test“ testen (die Einstellungen müssen nicht gespeichert werden): JSON-Format deaktiviert, Anfragerate begrenzt, nicht erreichbar oder die Anzahl der Ergebnisse. | Administrator |
-| [`GET /api/v1/admin/chat/analytics`](#get-admin-chat-analytics) | Chat-Analyse aller Benutzer: Gesamtwerte, pro Benutzer, pro Modell und pro Tag (ohne Frage- oder Antworttext). | Administrator |
+| [`GET /api/v1/admin/chat/huggingface/models`](#get-admin-chat-huggingface-models) | Hugging Face nach GGUF-Modellen durchsuchen, mit Filtern: Parameter (Milliarden), Quantisierung, Dateigrösse, passt in den Speicher dieses Rechners, freizügige Lizenz, Sprache, Chat-/Instruct-Aufgabe; sortiert nach Downloads, Likes, Aktualisierung oder Trend (eine ausgehende HTTPS-Anfrage). | Administrator |
+| [`POST /api/v1/admin/chat/web-search/test`](#post-admin-chat-web-search-test) | Den Websuche-Anbieter mit der Abfrage "test" testen (die Einstellungen müssen nicht gespeichert sein): JSON-Format deaktiviert, Ratenbegrenzung, nicht erreichbar oder die Anzahl Ergebnisse. | Administrator |
+| [`GET /api/v1/admin/chat/analytics`](#get-admin-chat-analytics) | Chat-Auswertungen aller Benutzer: Summen, pro Benutzer, pro Modell und pro Tag (kein Frage- oder Antworttext). | Administrator |
 | [`GET /api/v1/admin/chat/analytics.csv`](#get-admin-chat-analytics-csv) | Chat-Nutzung pro Tag, Benutzer und Modell als CSV. | Administrator |
-| [`GET /api/v1/admin/chat/huggingface/repository`](#get-admin-chat-huggingface-repository) | Commit, Lizenz, Zugangsbeschränkungen und GGUF-Dateien eines Repositorys mit Grössen und SHA-256 (Split- und Projektordateien sind als nicht unterstützt markiert). | Administrator |
+| [`GET /api/v1/admin/chat/huggingface/repository`](#get-admin-chat-huggingface-repository) | Commit, Lizenz, Zugangsbeschränkung und GGUF-Dateien eines Repositorys mit Grössen und SHA-256 (geteilte Dateien und Projektor-Dateien sind als nicht unterstützt markiert). | Administrator |
 | [`GET /api/v1/admin/chat/secrets`](#get-admin-chat-secrets) | Welche Geheimnisse gespeichert sind (Werte werden nie zurückgegeben). | Administrator |
-| [`PUT /api/v1/admin/chat/secrets/{name}`](#put-admin-chat-secrets-name) | Ein Geheimnis verschlüsselt speichern (huggingface-token für zugangsbeschränkte Repositorys; openai-api-key für den OpenAI-kompatiblen Endpunkt); ohne den Wert im Audit-Protokoll erfasst. | Administrator |
+| [`PUT /api/v1/admin/chat/secrets/{name}`](#put-admin-chat-secrets-name) | Ein Geheimnis verschlüsselt speichern (huggingface-token für zugangsbeschränkte Repositorys; openai-api-key für den OpenAI-kompatiblen Endpunkt); auditiert ohne den Wert. | Administrator |
 | [`DELETE /api/v1/admin/chat/secrets/{name}`](#delete-admin-chat-secrets-name) | Ein gespeichertes Geheimnis entfernen. | Administrator |
 
 ## `GET /api/v1/admin/chat/models` {#get-admin-chat-models}
 
-Katalog (festgelegte Repositorys, Revisionen, SHA-256, Lizenzen, Speicherbedarfsschätzungen, Kompatibilität), installierte Modelle, Downloads, Zustand der Laufzeitumgebung und Einstellungen.
+Katalog (festgelegte Repositorys, Revisionen, SHA-256, Lizenzen, Speicherschätzungen, Kompatibilität), installierte Modelle, Downloads, Laufzeitzustand und Einstellungen.
 
 | | |
 |---|---|
@@ -57,7 +57,7 @@ Katalog (festgelegte Repositorys, Revisionen, SHA-256, Lizenzen, Speicherbedarfs
 |---|---|---|
 | `200` | OK | `application/json`: [`ChatModelsOverview`](#schema-chatmodelsoverview) |
 | `400` | Ungültige Anfrage | `application/problem+json`: [Problemdetails](../errors#the-format) |
-| `401` | Nicht authentifiziert | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `401` | Nicht autorisiert | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `403` | Verboten | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `404` | Nicht gefunden | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `429` | Zu viele Anfragen | `application/problem+json`: [Problemdetails](../errors#the-format) |
@@ -71,7 +71,7 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 ## `GET /api/v1/admin/chat/health` {#get-admin-chat-health}
 
-Gemeinsame Laufzeitumgebung: laufende und eingereihte Generierungen, geladenes Modell, native Bibliothek, letzter Durchsatz und Fehler pro Anbieter.
+Gemeinsame Laufzeit: laufende und eingereihte Generierungen, geladenes Modell, native Bibliothek, letzter Durchsatz und Fehler pro Anbieter.
 
 | | |
 |---|---|
@@ -85,7 +85,7 @@ Gemeinsame Laufzeitumgebung: laufende und eingereihte Generierungen, geladenes M
 |---|---|---|
 | `200` | OK | `application/json`: [`ChatRuntimeHealth`](#schema-chatruntimehealth) |
 | `400` | Ungültige Anfrage | `application/problem+json`: [Problemdetails](../errors#the-format) |
-| `401` | Nicht authentifiziert | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `401` | Nicht autorisiert | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `403` | Verboten | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `404` | Nicht gefunden | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `429` | Zu viele Anfragen | `application/problem+json`: [Problemdetails](../errors#the-format) |
@@ -99,20 +99,20 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 ## `POST /api/v1/admin/chat/gpu/retry` {#post-admin-chat-gpu-retry}
 
-GPU erneut versuchen: einen gespeicherten GPU-Fehler vergessen (fehlgeschlagene Initialisierung, fehlgeschlagener oder langsamerer Selbsttest, verlorenes Gerät) und die Vulkan-Geräte erneut prüfen; beim nächsten Laden eines Modells wird erneut geplant (im Audit-Protokoll erfasst).
+GPU erneut versuchen: einen gemerkten GPU-Fehler vergessen (fehlgeschlagene Initialisierung, fehlgeschlagener oder langsamerer Selbsttest, Gerät verloren) und die Vulkan-Geräte erneut prüfen; das nächste Laden eines Modells plant neu (auditiert).
 
 | | |
 |---|---|
 | Zugriff | Administrator: die Administratorrolle. |
 | Authentifizierung | Nur Browsersitzung (Cookie `ContextIndex.Auth`): API-Schlüssel und OAuth-Token erhalten `403` |
-| CSRF-Header | `X-Requested-With: ContextIndex` mit der Browsersitzung ([warum](../authentication#the-csrf-header)) |
+| CSRF-Header | `X-Requested-With: ContextIndex` bei der Browsersitzung ([warum](../authentication#the-csrf-header)) |
 | Ratenlimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
 
 **Parameter**
 
-| Name | In | Typ | Erforderlich | Standardwert | Beschreibung |
+| Name | Ort | Typ | Erforderlich | Standardwert | Beschreibung |
 |---|---|---|---|---|---|
-| `X-Requested-With` | Header | Zeichenfolge, einer der Werte `ContextIndex` | ja | `ContextIndex` | CSRF-Schutz der Browsersitzung: Zustandsändernde Anfragen müssen genau diesen Header und Wert senden (hier vorausgefüllt). |
+| `X-Requested-With` | Header | Zeichenfolge, einer der Werte `ContextIndex` | ja | `ContextIndex` | CSRF-Schutz der Browser-Sitzung: Zustandsändernde Anfragen müssen genau diesen Header mit diesem Wert senden (hier vorausgefüllt). |
 
 **Antworten**
 
@@ -120,7 +120,7 @@ GPU erneut versuchen: einen gespeicherten GPU-Fehler vergessen (fehlgeschlagene 
 |---|---|---|
 | `200` | OK | `application/json`: [`AccelerationStatus`](#schema-accelerationstatus) |
 | `400` | Ungültige Anfrage | `application/problem+json`: [Problemdetails](../errors#the-format) |
-| `401` | Nicht authentifiziert | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `401` | Nicht autorisiert | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `403` | Verboten | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `404` | Nicht gefunden | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `429` | Zu viele Anfragen | `application/problem+json`: [Problemdetails](../errors#the-format) |
@@ -136,20 +136,20 @@ curl -X POST \
 
 ## `PUT /api/v1/admin/chat/settings` {#put-admin-chat-settings}
 
-Chat aktivieren; Standardmodelle, aktivierte und projektspezifische Modelle; Standardwerte für Generierungen und Grenzen pro Unterhaltung, Kontext, CPU/GPU, Parallelität, Warteschlange, Zeitüberschreitung, Aufbewahrung, Gedächtnis, Websuche und Endpunkteinstellungen (im Audit-Protokoll erfasst). Das Zulassen entfernter Endpunkte erfordert remoteEndpointsConsent=true; das Aktivieren der Websuche erfordert webSearchConsent=true.
+Den Chat aktivieren; Standard-, aktivierte und projektspezifische Modelle; Standardwerte für die Generierung und Grenzen pro Unterhaltung, Kontext, CPU/GPU, Parallelität, Warteschlange, Timeout, Aufbewahrung, Gedächtnis, Websuche und Endpunkteinstellungen (auditiert). Remote-Endpunkte zu erlauben erfordert remoteEndpointsConsent=true; die Websuche zu aktivieren erfordert webSearchConsent=true.
 
 | | |
 |---|---|
 | Zugriff | Administrator: die Administratorrolle. |
 | Authentifizierung | Nur Browsersitzung (Cookie `ContextIndex.Auth`): API-Schlüssel und OAuth-Token erhalten `403` |
-| CSRF-Header | `X-Requested-With: ContextIndex` mit der Browsersitzung ([warum](../authentication#the-csrf-header)) |
+| CSRF-Header | `X-Requested-With: ContextIndex` bei der Browsersitzung ([warum](../authentication#the-csrf-header)) |
 | Ratenlimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
 
 **Parameter**
 
-| Name | In | Typ | Erforderlich | Standardwert | Beschreibung |
+| Name | Ort | Typ | Erforderlich | Standardwert | Beschreibung |
 |---|---|---|---|---|---|
-| `X-Requested-With` | Header | Zeichenfolge, einer der Werte `ContextIndex` | ja | `ContextIndex` | CSRF-Schutz der Browsersitzung: Zustandsändernde Anfragen müssen genau diesen Header und Wert senden (hier vorausgefüllt). |
+| `X-Requested-With` | Header | Zeichenfolge, einer der Werte `ContextIndex` | ja | `ContextIndex` | CSRF-Schutz der Browser-Sitzung: Zustandsändernde Anfragen müssen genau diesen Header mit diesem Wert senden (hier vorausgefüllt). |
 
 **Anfrageinhalt** (erforderlich)
 
@@ -244,7 +244,7 @@ Beispiel (Standardwerte):
 |---|---|---|
 | `200` | OK | `application/json`: [`ChatSettings`](#schema-chatsettings) |
 | `400` | Ungültige Anfrage | `application/problem+json`: [Problemdetails](../errors#the-format) |
-| `401` | Nicht authentifiziert | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `401` | Nicht autorisiert | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `403` | Verboten | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `404` | Nicht gefunden | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `429` | Zu viele Anfragen | `application/problem+json`: [Problemdetails](../errors#the-format) |
@@ -262,20 +262,20 @@ curl -X PUT \
 
 ## `POST /api/v1/admin/chat/downloads/resolve` {#post-admin-chat-downloads-resolve}
 
-Eine Katalog-ID, Repository-Datei oder einen Hugging-Face-Link zum festgelegten Commit, zur Grösse, zu SHA-256 und zur Lizenz auflösen (wird vor der Annahme der Lizenz angezeigt).
+Eine Katalog-ID, Repository-Datei oder einen Hugging-Face-Link zu festgelegtem Commit, Grösse, SHA-256 und Lizenz auflösen (wird vor dem Akzeptieren der Lizenz angezeigt).
 
 | | |
 |---|---|
 | Zugriff | Administrator: die Administratorrolle. |
 | Authentifizierung | Nur Browsersitzung (Cookie `ContextIndex.Auth`): API-Schlüssel und OAuth-Token erhalten `403` |
-| CSRF-Header | `X-Requested-With: ContextIndex` mit der Browsersitzung ([warum](../authentication#the-csrf-header)) |
+| CSRF-Header | `X-Requested-With: ContextIndex` bei der Browsersitzung ([warum](../authentication#the-csrf-header)) |
 | Ratenlimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
 
 **Parameter**
 
-| Name | In | Typ | Erforderlich | Standardwert | Beschreibung |
+| Name | Ort | Typ | Erforderlich | Standardwert | Beschreibung |
 |---|---|---|---|---|---|
-| `X-Requested-With` | Header | Zeichenfolge, einer der Werte `ContextIndex` | ja | `ContextIndex` | CSRF-Schutz der Browsersitzung: Zustandsändernde Anfragen müssen genau diesen Header und Wert senden (hier vorausgefüllt). |
+| `X-Requested-With` | Header | Zeichenfolge, einer der Werte `ContextIndex` | ja | `ContextIndex` | CSRF-Schutz der Browser-Sitzung: Zustandsändernde Anfragen müssen genau diesen Header mit diesem Wert senden (hier vorausgefüllt). |
 
 **Anfrageinhalt** (erforderlich)
 
@@ -298,7 +298,7 @@ Beispiel (Ein Modell aus dem integrierten Katalog):
 |---|---|---|
 | `200` | OK | `application/json`: [`ResolvedChatDownload`](#schema-resolvedchatdownload) |
 | `400` | Ungültige Anfrage | `application/problem+json`: [Problemdetails](../errors#the-format) |
-| `401` | Nicht authentifiziert | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `401` | Nicht autorisiert | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `403` | Verboten | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `404` | Nicht gefunden | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `429` | Zu viele Anfragen | `application/problem+json`: [Problemdetails](../errors#the-format) |
@@ -330,7 +330,7 @@ Laufende, pausierte (fortsetzbare), fehlgeschlagene und abgeschlossene Downloads
 |---|---|---|
 | `200` | OK | `application/json`: Array von [`ChatDownloadProgress`](#schema-chatdownloadprogress) |
 | `400` | Ungültige Anfrage | `application/problem+json`: [Problemdetails](../errors#the-format) |
-| `401` | Nicht authentifiziert | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `401` | Nicht autorisiert | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `403` | Verboten | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `404` | Nicht gefunden | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `429` | Zu viele Anfragen | `application/problem+json`: [Problemdetails](../errors#the-format) |
@@ -344,7 +344,7 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 ## `POST /api/v1/admin/chat/downloads` {#post-admin-chat-downloads}
 
-Einen Download starten oder fortsetzen (licenseAccepted=true erforderlich; im Audit-Protokoll erfasst). Nur HTTPS von Hugging Face, SHA-256-geprüft, atomare Installation.
+Einen Download starten oder fortsetzen (licenseAccepted=true erforderlich; auditiert). Nur HTTPS von Hugging Face, SHA-256 geprüft, atomare Installation.
 
 | | |
 |---|---|
@@ -355,9 +355,9 @@ Einen Download starten oder fortsetzen (licenseAccepted=true erforderlich; im Au
 
 **Parameter**
 
-| Name | In | Typ | Erforderlich | Standardwert | Beschreibung |
+| Name | Ort | Typ | Erforderlich | Standardwert | Beschreibung |
 |---|---|---|---|---|---|
-| `X-Requested-With` | Header | Zeichenfolge, einer der Werte `ContextIndex` | ja | `ContextIndex` | CSRF-Schutz der Browsersitzung: Zustandsändernde Anfragen müssen genau diesen Header und Wert senden (hier vorausgefüllt). |
+| `X-Requested-With` | Header | Zeichenfolge, einer der Werte `ContextIndex` | ja | `ContextIndex` | CSRF-Schutz der Browser-Sitzung: Zustandsändernde Anfragen müssen genau diesen Header mit diesem Wert senden (hier vorausgefüllt). |
 
 **Anfrageinhalt** (erforderlich)
 
@@ -365,7 +365,7 @@ Einen Download starten oder fortsetzen (licenseAccepted=true erforderlich; im Au
 |---|---|
 | `application/json` | [`ChatModelDownloadRequest`](#schema-chatmodeldownloadrequest) |
 
-Beispiel (ein Modell aus dem integrierten Katalog):
+Beispiel (Ein Modell aus dem integrierten Katalog):
 
 ```json
 {
@@ -380,7 +380,7 @@ Beispiel (ein Modell aus dem integrierten Katalog):
 |---|---|---|
 | `202` | Akzeptiert | `application/json`: [`ChatDownloadProgress`](#schema-chatdownloadprogress) |
 | `400` | Ungültige Anfrage | `application/problem+json`: [Problemdetails](../errors#the-format) |
-| `401` | Nicht authentifiziert | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `401` | Nicht autorisiert | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `403` | Verboten | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `404` | Nicht gefunden | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `409` | Konflikt | `application/problem+json`: [Problemdetails](../errors#the-format) |
@@ -410,19 +410,19 @@ Einen Download abbrechen (die Teildatei bleibt für eine Fortsetzung erhalten) o
 
 **Parameter**
 
-| Name | In | Typ | Erforderlich | Standardwert | Beschreibung |
+| Name | Ort | Typ | Erforderlich | Standardwert | Beschreibung |
 |---|---|---|---|---|---|
-| `modelId` | Pfad | Zeichenfolge | ja |  | ID des Chat-Modells (Katalog-ID oder ID eines installierten Modells). |
-| `discard` | Abfrage | boolesch | nein | `false` | Die unvollständige Datei löschen, statt sie zum Fortsetzen zu behalten. |
-| `X-Requested-With` | Header | Zeichenfolge, einer der Werte `ContextIndex` | ja | `ContextIndex` | CSRF-Schutz der Browsersitzung: Zustandsändernde Anfragen müssen genau diesen Header und Wert senden (hier vorausgefüllt). |
+| `modelId` | Pfad | Zeichenfolge | ja |  | Chat-Modell-ID (Katalog-ID oder die ID eines installierten Modells). |
+| `discard` | Abfrage | boolesch | nein | `false` | Die Teildatei löschen, statt sie für eine Fortsetzung aufzubewahren. |
+| `X-Requested-With` | Header | Zeichenfolge, einer der Werte `ContextIndex` | ja | `ContextIndex` | CSRF-Schutz der Browser-Sitzung: Zustandsändernde Anfragen müssen genau diesen Header mit diesem Wert senden (hier vorausgefüllt). |
 
 **Antworten**
 
 | Status | Bedeutung | Inhalt |
 |---|---|---|
-| `204` | Kein Inhalt | Kein Antwortinhalt |
+| `204` | Kein Inhalt | Kein Inhalt |
 | `400` | Ungültige Anfrage | `application/problem+json`: [Problemdetails](../errors#the-format) |
-| `401` | Nicht authentifiziert | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `401` | Nicht autorisiert | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `403` | Verboten | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `404` | Nicht gefunden | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `429` | Zu viele Anfragen | `application/problem+json`: [Problemdetails](../errors#the-format) |
@@ -438,7 +438,7 @@ curl -X DELETE \
 
 ## `DELETE /api/v1/admin/chat/models/{modelId}` {#delete-admin-chat-models-modelid}
 
-Ein installiertes Modell entfernen (wird zuerst entladen; wird abgelehnt, während es generiert).
+Ein installiertes Modell entfernen (wird zuerst entladen; abgelehnt, solange es generiert).
 
 | | |
 |---|---|
@@ -449,18 +449,18 @@ Ein installiertes Modell entfernen (wird zuerst entladen; wird abgelehnt, währe
 
 **Parameter**
 
-| Name | In | Typ | Erforderlich | Standardwert | Beschreibung |
+| Name | Ort | Typ | Erforderlich | Standardwert | Beschreibung |
 |---|---|---|---|---|---|
-| `modelId` | Pfad | Zeichenfolge | ja |  | ID des Chat-Modells (Katalog-ID oder ID eines installierten Modells). |
-| `X-Requested-With` | Header | Zeichenfolge, einer der Werte `ContextIndex` | ja | `ContextIndex` | CSRF-Schutz der Browsersitzung: Zustandsändernde Anfragen müssen genau diesen Header und Wert senden (hier vorausgefüllt). |
+| `modelId` | Pfad | Zeichenfolge | ja |  | Chat-Modell-ID (Katalog-ID oder die ID eines installierten Modells). |
+| `X-Requested-With` | Header | Zeichenfolge, einer der Werte `ContextIndex` | ja | `ContextIndex` | CSRF-Schutz der Browser-Sitzung: Zustandsändernde Anfragen müssen genau diesen Header mit diesem Wert senden (hier vorausgefüllt). |
 
 **Antworten**
 
 | Status | Bedeutung | Inhalt |
 |---|---|---|
-| `204` | Kein Inhalt | Kein Antwortinhalt |
+| `204` | Kein Inhalt | Kein Inhalt |
 | `400` | Ungültige Anfrage | `application/problem+json`: [Problemdetails](../errors#the-format) |
-| `401` | Nicht authentifiziert | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `401` | Nicht autorisiert | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `403` | Verboten | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `404` | Nicht gefunden | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `429` | Zu viele Anfragen | `application/problem+json`: [Problemdetails](../errors#the-format) |
@@ -476,7 +476,7 @@ curl -X DELETE \
 
 ## `POST /api/v1/admin/chat/models/{modelId}/verify` {#post-admin-chat-models-modelid-verify}
 
-SHA-256 eines installierten Modells berechnen; eine manuell kopierte Katalogdatei wird zu einer verifizierten Installation.
+Den SHA-256 eines installierten Modells berechnen; eine manuell kopierte Katalogdatei wird so zu einer geprüften Installation.
 
 | | |
 |---|---|
@@ -487,10 +487,10 @@ SHA-256 eines installierten Modells berechnen; eine manuell kopierte Katalogdate
 
 **Parameter**
 
-| Name | In | Typ | Erforderlich | Standardwert | Beschreibung |
+| Name | Ort | Typ | Erforderlich | Standardwert | Beschreibung |
 |---|---|---|---|---|---|
-| `modelId` | Pfad | Zeichenfolge | ja |  | ID des Chat-Modells (Katalog-ID oder ID eines installierten Modells). |
-| `X-Requested-With` | Header | Zeichenfolge, einer der Werte `ContextIndex` | ja | `ContextIndex` | CSRF-Schutz der Browsersitzung: Zustandsändernde Anfragen müssen genau diesen Header und Wert senden (hier vorausgefüllt). |
+| `modelId` | Pfad | Zeichenfolge | ja |  | Chat-Modell-ID (Katalog-ID oder die ID eines installierten Modells). |
+| `X-Requested-With` | Header | Zeichenfolge, einer der Werte `ContextIndex` | ja | `ContextIndex` | CSRF-Schutz der Browser-Sitzung: Zustandsändernde Anfragen müssen genau diesen Header mit diesem Wert senden (hier vorausgefüllt). |
 
 **Antworten**
 
@@ -498,7 +498,7 @@ SHA-256 eines installierten Modells berechnen; eine manuell kopierte Katalogdate
 |---|---|---|
 | `200` | OK | `application/json`: [`VerifyResult`](#schema-verifyresult) |
 | `400` | Ungültige Anfrage | `application/problem+json`: [Problemdetails](../errors#the-format) |
-| `401` | Nicht authentifiziert | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `401` | Nicht autorisiert | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `403` | Verboten | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `404` | Nicht gefunden | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `429` | Zu viele Anfragen | `application/problem+json`: [Problemdetails](../errors#the-format) |
@@ -514,7 +514,7 @@ curl -X POST \
 
 ## `PUT /api/v1/admin/chat/models/{model}/device` {#put-admin-chat-models-model-device}
 
-Das eigene Gerät eines Modells festlegen: null (automatisch: die Standard-GPU für alle Modelle), "cpu" oder "gpu:&lt;stable id>" einer erkannten, nutzbaren GPU. Nur das Gerät dieses Modells ändert sich (seine anderen Einstellungen und alle übrigen Einstellungen bleiben wie gespeichert, auch wenn gleichzeitig Einstellungen gespeichert werden). Validiert und im Audit-Protokoll erfasst (chat.model-device-pinned). Ein geladenes Modell behält sein Gerät bis zu Neu laden (oder seiner nächsten Nutzung nach einer Leerlaufphase); applies gibt an, wann die Änderung wirksam wird.
+Das eigene Gerät eines Modells festlegen: null (automatisch: die Standard-GPU für alle Modelle), "cpu" oder "gpu:&lt;stable id>" einer erkannten, nutzbaren GPU. Nur das Gerät dieses Modells ändert sich (seine übrigen Einstellungen und alle anderen Einstellungen bleiben wie gespeichert, auch bei einem gleichzeitigen Speichern der Einstellungen). Validiert und auditiert (chat.model-device-pinned). Ein geladenes Modell behält sein Gerät bis Reload (oder bis zu seiner nächsten Nutzung nach Leerlauf); applies gibt an, wann es wirksam wird.
 
 | | |
 |---|---|
@@ -525,10 +525,10 @@ Das eigene Gerät eines Modells festlegen: null (automatisch: die Standard-GPU f
 
 **Parameter**
 
-| Name | In | Typ | Erforderlich | Standardwert | Beschreibung |
+| Name | Ort | Typ | Erforderlich | Standardwert | Beschreibung |
 |---|---|---|---|---|---|
-| `model` | Pfad | Zeichenfolge | ja |  | ID des Chat-Modells. |
-| `X-Requested-With` | Header | Zeichenfolge, einer der Werte `ContextIndex` | ja | `ContextIndex` | CSRF-Schutz der Browsersitzung: Zustandsändernde Anfragen müssen genau diesen Header und Wert senden (hier vorausgefüllt). |
+| `model` | Pfad | Zeichenfolge | ja |  | Chat-Modell-ID. |
+| `X-Requested-With` | Header | Zeichenfolge, einer der Werte `ContextIndex` | ja | `ContextIndex` | CSRF-Schutz der Browser-Sitzung: Zustandsändernde Anfragen müssen genau diesen Header mit diesem Wert senden (hier vorausgefüllt). |
 
 **Anfrageinhalt** (erforderlich)
 
@@ -536,7 +536,7 @@ Das eigene Gerät eines Modells festlegen: null (automatisch: die Standard-GPU f
 |---|---|
 | `application/json` | [`SetModelDeviceRequest`](#schema-setmodeldevicerequest) |
 
-Beispiel (automatisch (Standard-GPU)):
+Beispiel (Automatisch (Standard-GPU)):
 
 ```json
 {}
@@ -548,7 +548,7 @@ Beispiel (automatisch (Standard-GPU)):
 |---|---|---|
 | `200` | OK | `application/json`: [`ModelDeviceResult`](#schema-modeldeviceresult) |
 | `400` | Ungültige Anfrage | `application/problem+json`: [Problemdetails](../errors#the-format) |
-| `401` | Nicht authentifiziert | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `401` | Nicht autorisiert | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `403` | Verboten | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `404` | Nicht gefunden | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `429` | Zu viele Anfragen | `application/problem+json`: [Problemdetails](../errors#the-format) |
@@ -566,7 +566,7 @@ curl -X PUT \
 
 ## `GET /api/v1/admin/chat/runtime` {#get-admin-chat-runtime}
 
-Live-Zustand der gemeinsamen Laufzeitumgebung: Generierungen und Warteschlange (alle Modelle und pro Modell), geladene Modelle mit Zustand, Gerät und Schichten, Arbeitsspeicher (reserviert, Budget, Grafikspeicher), parallele Chats, aktuelle und letzte Token pro Sekunde, Betriebs- und Leerlaufzeit, die Zeit bis zum Entladen bei Leerlauf, Energiesparen mit der Serverzeitzone und dem nächsten Zeitplan, die CPU- und GPU-Auslastung des Rechners sowie die jüngsten Ereignisse jedes Modells.
+Live-Zustand der gemeinsamen Laufzeit: Generierungen und Warteschlange (alle Modelle und pro Modell), geladene Modelle mit Zustand, Gerät und Schichten, Speicher (reserviert, Budget, Videospeicher), parallele Chats, Tokens pro Sekunde aktuell und zuletzt, Betriebs- und Leerlaufzeit, die Leerlaufzeit bis zum Entladen, Energiesparen mit der Zeitzone des Servers und dem nächsten Zeitplan, die CPU- und GPU-Last des Rechners sowie die letzten Ereignisse jedes Modells.
 
 | | |
 |---|---|
@@ -580,7 +580,7 @@ Live-Zustand der gemeinsamen Laufzeitumgebung: Generierungen und Warteschlange (
 |---|---|---|
 | `200` | OK | `application/json`: [`ChatRuntimeStatus`](#schema-chatruntimestatus) |
 | `400` | Ungültige Anfrage | `application/problem+json`: [Problemdetails](../errors#the-format) |
-| `401` | Nicht authentifiziert | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `401` | Nicht autorisiert | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `403` | Verboten | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `404` | Nicht gefunden | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `429` | Zu viele Anfragen | `application/problem+json`: [Problemdetails](../errors#the-format) |
@@ -594,7 +594,7 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 ## `POST /api/v1/admin/chat/runtime/load` {#post-admin-chat-runtime-load}
 
-Ein Modell vor der ersten Frage zusätzlich zu den bereits geladenen Modellen in den Arbeitsspeicher laden (innerhalb der Anzahl geladener Modelle und des Speicherbudgets; untätige Modelle können entladen werden, um Platz zu schaffen). Im Audit-Protokoll erfasst.
+Ein Modell vor der ersten Frage in den Speicher laden, zusätzlich zu den bereits geladenen Modellen (innerhalb der Anzahl geladener Modelle und des Speicherbudgets; Modelle im Leerlauf können entladen werden, um Platz zu schaffen). Auditiert.
 
 | | |
 |---|---|
@@ -605,9 +605,9 @@ Ein Modell vor der ersten Frage zusätzlich zu den bereits geladenen Modellen in
 
 **Parameter**
 
-| Name | In | Typ | Erforderlich | Standardwert | Beschreibung |
+| Name | Ort | Typ | Erforderlich | Standardwert | Beschreibung |
 |---|---|---|---|---|---|
-| `X-Requested-With` | Header | Zeichenfolge, einer der Werte `ContextIndex` | ja | `ContextIndex` | CSRF-Schutz der Browsersitzung: Zustandsändernde Anfragen müssen genau diesen Header und Wert senden (hier vorausgefüllt). |
+| `X-Requested-With` | Header | Zeichenfolge, einer der Werte `ContextIndex` | ja | `ContextIndex` | CSRF-Schutz der Browser-Sitzung: Zustandsändernde Anfragen müssen genau diesen Header mit diesem Wert senden (hier vorausgefüllt). |
 
 **Anfrageinhalt** (erforderlich)
 
@@ -615,7 +615,7 @@ Ein Modell vor der ersten Frage zusätzlich zu den bereits geladenen Modellen in
 |---|---|
 | `application/json` | [`LoadModelRequest`](#schema-loadmodelrequest) |
 
-Beispiel (ein Modell laden):
+Beispiel (Ein Modell laden):
 
 ```json
 {
@@ -629,7 +629,7 @@ Beispiel (ein Modell laden):
 |---|---|---|
 | `200` | OK | `application/json`: [`BackendStatus`](#schema-backendstatus) |
 | `400` | Ungültige Anfrage | `application/problem+json`: [Problemdetails](../errors#the-format) |
-| `401` | Nicht authentifiziert | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `401` | Nicht autorisiert | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `403` | Verboten | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `404` | Nicht gefunden | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `429` | Zu viele Anfragen | `application/problem+json`: [Problemdetails](../errors#the-format) |
@@ -647,7 +647,7 @@ curl -X POST \
 
 ## `POST /api/v1/admin/chat/runtime/reload` {#post-admin-chat-runtime-reload}
 
-Ein Modell erneut laden (neue Einstellungen, neuer GPU-Plan); wird mit 409 abgelehnt, während es generiert. Im Audit-Protokoll erfasst.
+Ein Modell neu laden (neue Einstellungen, ein frischer GPU-Plan); wird mit 409 abgelehnt, solange es generiert. Auditiert.
 
 | | |
 |---|---|
@@ -658,9 +658,9 @@ Ein Modell erneut laden (neue Einstellungen, neuer GPU-Plan); wird mit 409 abgel
 
 **Parameter**
 
-| Name | In | Typ | Erforderlich | Standardwert | Beschreibung |
+| Name | Ort | Typ | Erforderlich | Standardwert | Beschreibung |
 |---|---|---|---|---|---|
-| `X-Requested-With` | Header | Zeichenfolge, einer der Werte `ContextIndex` | ja | `ContextIndex` | CSRF-Schutz der Browsersitzung: Zustandsändernde Anfragen müssen genau diesen Header und Wert senden (hier vorausgefüllt). |
+| `X-Requested-With` | Header | Zeichenfolge, einer der Werte `ContextIndex` | ja | `ContextIndex` | CSRF-Schutz der Browser-Sitzung: Zustandsändernde Anfragen müssen genau diesen Header mit diesem Wert senden (hier vorausgefüllt). |
 
 **Anfrageinhalt** (erforderlich)
 
@@ -668,7 +668,7 @@ Ein Modell erneut laden (neue Einstellungen, neuer GPU-Plan); wird mit 409 abgel
 |---|---|
 | `application/json` | [`LoadModelRequest`](#schema-loadmodelrequest) |
 
-Beispiel (ein Modell laden):
+Beispiel (Ein Modell laden):
 
 ```json
 {
@@ -680,9 +680,9 @@ Beispiel (ein Modell laden):
 
 | Status | Bedeutung | Inhalt |
 |---|---|---|
-| `204` | Kein Inhalt | Kein Antwortinhalt |
+| `204` | Kein Inhalt | Kein Inhalt |
 | `400` | Ungültige Anfrage | `application/problem+json`: [Problemdetails](../errors#the-format) |
-| `401` | Nicht authentifiziert | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `401` | Nicht autorisiert | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `403` | Verboten | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `404` | Nicht gefunden | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `429` | Zu viele Anfragen | `application/problem+json`: [Problemdetails](../errors#the-format) |
@@ -700,7 +700,7 @@ curl -X POST \
 
 ## `POST /api/v1/admin/chat/runtime/eject` {#post-admin-chat-runtime-eject}
 
-Ein Modell entladen. Wartet auf die laufenden Antworten des Modells (neue Fragen warten und laden es erneut, wenn automatisches Laden dies erlaubt); force=true stoppt diese sofort mit einer klaren Meldung. Im Audit-Protokoll erfasst.
+Ein Modell entladen. Es wird auf die laufenden Antworten des Modells gewartet (neue Fragen warten und laden es erneut, wenn das automatische Laden es zulässt); force=true stoppt sie sofort mit einer klaren Meldung. Auditiert.
 
 | | |
 |---|---|
@@ -711,9 +711,9 @@ Ein Modell entladen. Wartet auf die laufenden Antworten des Modells (neue Fragen
 
 **Parameter**
 
-| Name | In | Typ | Erforderlich | Standardwert | Beschreibung |
+| Name | Ort | Typ | Erforderlich | Standardwert | Beschreibung |
 |---|---|---|---|---|---|
-| `X-Requested-With` | Header | Zeichenfolge, einer der Werte `ContextIndex` | ja | `ContextIndex` | CSRF-Schutz der Browsersitzung: Zustandsändernde Anfragen müssen genau diesen Header und Wert senden (hier vorausgefüllt). |
+| `X-Requested-With` | Header | Zeichenfolge, einer der Werte `ContextIndex` | ja | `ContextIndex` | CSRF-Schutz der Browser-Sitzung: Zustandsändernde Anfragen müssen genau diesen Header mit diesem Wert senden (hier vorausgefüllt). |
 
 **Anfrageinhalt** (erforderlich)
 
@@ -721,7 +721,7 @@ Ein Modell entladen. Wartet auf die laufenden Antworten des Modells (neue Fragen
 |---|---|
 | `application/json` | [`EjectModelRequest`](#schema-ejectmodelrequest) |
 
-Beispiel (im Leerlauf entladen):
+Beispiel (Bei Leerlauf entladen):
 
 ```json
 {
@@ -736,7 +736,7 @@ Beispiel (im Leerlauf entladen):
 |---|---|---|
 | `200` | OK | `application/json`: [`EjectResult`](#schema-ejectresult) |
 | `400` | Ungültige Anfrage | `application/problem+json`: [Problemdetails](../errors#the-format) |
-| `401` | Nicht authentifiziert | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `401` | Nicht autorisiert | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `403` | Verboten | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `404` | Nicht gefunden | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `429` | Zu viele Anfragen | `application/problem+json`: [Problemdetails](../errors#the-format) |
@@ -765,17 +765,17 @@ Alle geladenen Modelle entladen (jedes wartet auf seine laufenden Antworten).
 
 **Parameter**
 
-| Name | In | Typ | Erforderlich | Standardwert | Beschreibung |
+| Name | Ort | Typ | Erforderlich | Standardwert | Beschreibung |
 |---|---|---|---|---|---|
-| `X-Requested-With` | Header | Zeichenfolge, einer der Werte `ContextIndex` | ja | `ContextIndex` | CSRF-Schutz der Browsersitzung: Zustandsändernde Anfragen müssen genau diesen Header und Wert senden (hier vorausgefüllt). |
+| `X-Requested-With` | Header | Zeichenfolge, einer der Werte `ContextIndex` | ja | `ContextIndex` | CSRF-Schutz der Browser-Sitzung: Zustandsändernde Anfragen müssen genau diesen Header mit diesem Wert senden (hier vorausgefüllt). |
 
 **Antworten**
 
 | Status | Bedeutung | Inhalt |
 |---|---|---|
-| `204` | Kein Inhalt | Kein Antwortinhalt |
+| `204` | Kein Inhalt | Kein Inhalt |
 | `400` | Ungültige Anfrage | `application/problem+json`: [Problemdetails](../errors#the-format) |
-| `401` | Nicht authentifiziert | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `401` | Nicht autorisiert | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `403` | Verboten | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `404` | Nicht gefunden | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `429` | Zu viele Anfragen | `application/problem+json`: [Problemdetails](../errors#the-format) |
@@ -801,7 +801,7 @@ Hugging Face nach GGUF-Repositorys durchsuchen (eine ausgehende HTTPS-Anfrage).
 
 **Parameter**
 
-| Name | In | Typ | Erforderlich | Standardwert | Beschreibung |
+| Name | Ort | Typ | Erforderlich | Standardwert | Beschreibung |
 |---|---|---|---|---|---|
 | `q` | Abfrage | Zeichenfolge | ja |  | Suchtext für Hugging Face (Modellfamilie, Grösse, Autor). |
 
@@ -811,7 +811,7 @@ Hugging Face nach GGUF-Repositorys durchsuchen (eine ausgehende HTTPS-Anfrage).
 |---|---|---|
 | `200` | OK | `application/json`: Array von [`HfRepositoryHit`](#schema-hfrepositoryhit) |
 | `400` | Ungültige Anfrage | `application/problem+json`: [Problemdetails](../errors#the-format) |
-| `401` | Nicht authentifiziert | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `401` | Nicht autorisiert | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `403` | Verboten | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `404` | Nicht gefunden | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `429` | Zu viele Anfragen | `application/problem+json`: [Problemdetails](../errors#the-format) |
@@ -825,7 +825,7 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 ## `GET /api/v1/admin/chat/huggingface/models` {#get-admin-chat-huggingface-models}
 
-Hugging Face nach GGUF-Modellen mit Filtern durchsuchen: Parameter (Milliarden), Quantisierung, Dateigrösse, passt in den Arbeitsspeicher dieses Rechners, permissive Lizenz, Sprache, Chat-/Instruct-Aufgabe; nach Downloads, Likes, Aktualisierung oder Trend sortieren (eine ausgehende HTTPS-Anfrage).
+Hugging Face nach GGUF-Modellen durchsuchen, mit Filtern: Parameter (Milliarden), Quantisierung, Dateigrösse, passt in den Speicher dieses Rechners, freizügige Lizenz, Sprache, Chat-/Instruct-Aufgabe; sortiert nach Downloads, Likes, Aktualisierung oder Trend (eine ausgehende HTTPS-Anfrage).
 
 | | |
 |---|---|
@@ -835,17 +835,17 @@ Hugging Face nach GGUF-Modellen mit Filtern durchsuchen: Parameter (Milliarden),
 
 **Parameter**
 
-| Name | In | Typ | Erforderlich | Standard | Beschreibung |
+| Name | Ort | Typ | Erforderlich | Standardwert | Beschreibung |
 |---|---|---|---|---|---|
 | `q` | Abfrage | Zeichenfolge | ja |  | Suchtext für Hugging Face (Modellfamilie, Grösse, Autor). |
-| `sort` | Abfrage | Zeichenfolge | nein | `downloads` | Reihenfolge der Hugging-Face-Ergebnisse.<br/>Gängige Werte:<br/>- `downloads`: Meiste Downloads zuerst<br/>- `likes`: Meiste Likes zuerst<br/>- `updated`: Zuletzt aktualisierte zuerst |
+| `sort` | Abfrage | Zeichenfolge | nein | `downloads` | Reihenfolge der Hugging-Face-Ergebnisse.<br/>Übliche Werte:<br/>- `downloads`: Meiste Downloads zuerst<br/>- `likes`: Meiste Likes zuerst<br/>- `updated`: Zuletzt aktualisierte zuerst |
 | `minParams` | Abfrage | Zahl (double) | nein |  | Kleinste Modellgrösse in Milliarden Parametern.<br/>Bereich: 0 bis zum Serverlimit. |
 | `maxParams` | Abfrage | Zahl (double) | nein |  | Grösste Modellgrösse in Milliarden Parametern.<br/>Bereich: 0 bis zum Serverlimit. |
 | `quantization` | Abfrage | Zeichenfolge | nein |  | Nur Dateien mit dieser Quantisierung (GGUF-Typ). |
 | `fitsInMemory` | Abfrage | boolesch | nein | `false` | Nur Modelle, deren Datei in den freien Speicher (RAM oder VRAM) dieses Servers passt. |
 | `maxFileBytes` | Abfrage | Ganzzahl (int64) | nein |  | Grösste Dateigrösse in Bytes.<br/>Bereich: 1 bis zum Serverlimit. |
-| `permissiveOnly` | Abfrage | boolesch | nein | `false` | Nur Modelle mit einer freizügigen Lizenz (Apache-2.0, MIT, ...). |
-| `language` | Abfrage | Zeichenfolge | nein |  | Nur Modelle, die mit dieser Sprache gekennzeichnet sind (ISO 639-1). |
+| `permissiveOnly` | Abfrage | boolesch | nein | `false` | Nur Modelle mit freizügiger Lizenz (Apache-2.0, MIT, ...). |
+| `language` | Abfrage | Zeichenfolge | nein |  | Nur Modelle mit diesem Sprach-Tag (ISO 639-1). |
 | `task` | Abfrage | Zeichenfolge | nein |  | Nur Modelle für diese Hugging-Face-Aufgabe. |
 
 **Antworten**
@@ -854,7 +854,7 @@ Hugging Face nach GGUF-Modellen mit Filtern durchsuchen: Parameter (Milliarden),
 |---|---|---|
 | `200` | OK | `application/json`: [`HfSearchResult`](#schema-hfsearchresult) |
 | `400` | Ungültige Anfrage | `application/problem+json`: [Problemdetails](../errors#the-format) |
-| `401` | Nicht authentifiziert | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `401` | Nicht autorisiert | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `403` | Verboten | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `404` | Nicht gefunden | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `429` | Zu viele Anfragen | `application/problem+json`: [Problemdetails](../errors#the-format) |
@@ -868,7 +868,7 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 ## `POST /api/v1/admin/chat/web-search/test` {#post-admin-chat-web-search-test}
 
-Den Websuchanbieter mit der Suchanfrage „test“ testen (die Einstellungen müssen nicht gespeichert werden): JSON-Format deaktiviert, Anfragerate begrenzt, nicht erreichbar oder die Anzahl der Ergebnisse.
+Den Websuche-Anbieter mit der Abfrage "test" testen (die Einstellungen müssen nicht gespeichert sein): JSON-Format deaktiviert, Ratenbegrenzung, nicht erreichbar oder die Anzahl Ergebnisse.
 
 | | |
 |---|---|
@@ -879,9 +879,9 @@ Den Websuchanbieter mit der Suchanfrage „test“ testen (die Einstellungen mü
 
 **Parameter**
 
-| Name | In | Typ | Erforderlich | Standard | Beschreibung |
+| Name | Ort | Typ | Erforderlich | Standardwert | Beschreibung |
 |---|---|---|---|---|---|
-| `X-Requested-With` | Header | Zeichenfolge, einer der Werte `ContextIndex` | ja | `ContextIndex` | CSRF-Schutz der Browsersitzung: Zustandsändernde Anfragen müssen genau diesen Header und Wert senden (hier vorausgefüllt). |
+| `X-Requested-With` | Header | Zeichenfolge, einer der Werte `ContextIndex` | ja | `ContextIndex` | CSRF-Schutz der Browser-Sitzung: Zustandsändernde Anfragen müssen genau diesen Header mit diesem Wert senden (hier vorausgefüllt). |
 
 **Anfrageinhalt** (erforderlich)
 
@@ -912,7 +912,7 @@ Beispiel (Standardwerte):
 |---|---|---|
 | `200` | OK | `application/json`: [`WebSearchTestResult`](#schema-websearchtestresult) |
 | `400` | Ungültige Anfrage | `application/problem+json`: [Problemdetails](../errors#the-format) |
-| `401` | Nicht authentifiziert | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `401` | Nicht autorisiert | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `403` | Verboten | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `404` | Nicht gefunden | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `429` | Zu viele Anfragen | `application/problem+json`: [Problemdetails](../errors#the-format) |
@@ -930,7 +930,7 @@ curl -X POST \
 
 ## `GET /api/v1/admin/chat/analytics` {#get-admin-chat-analytics}
 
-Chat-Analyse aller Benutzer: Gesamtwerte, pro Benutzer, pro Modell und pro Tag (ohne Frage- oder Antworttext).
+Chat-Auswertungen aller Benutzer: Summen, pro Benutzer, pro Modell und pro Tag (kein Frage- oder Antworttext).
 
 | | |
 |---|---|
@@ -940,13 +940,13 @@ Chat-Analyse aller Benutzer: Gesamtwerte, pro Benutzer, pro Modell und pro Tag (
 
 **Parameter**
 
-| Name | In | Typ | Erforderlich | Standard | Beschreibung |
+| Name | Ort | Typ | Erforderlich | Standardwert | Beschreibung |
 |---|---|---|---|---|---|
-| `range` | Abfrage | Zeichenfolge | nein | `30d` | Zeitfenster, das jetzt endet (oder übergib stattdessen from und to).<br/>Gängige Werte:<br/>- `1h`: Letzte Stunde<br/>- `24h`: Letzte 24 Stunden<br/>- `7d`: Letzte 7 Tage<br/>- `30d`: Letzte 30 Tage<br/>- `90d`: Letzte 90 Tage<br/>- `365d`: Letztes Jahr |
+| `range` | Abfrage | Zeichenfolge | nein | `30d` | Zeitfenster bis jetzt (oder stattdessen from und to übergeben).<br/>Übliche Werte:<br/>- `1h`: Letzte Stunde<br/>- `24h`: Letzte 24 Stunden<br/>- `7d`: Letzte 7 Tage<br/>- `30d`: Letzte 30 Tage<br/>- `90d`: Letzte 90 Tage<br/>- `365d`: Letztes Jahr |
 | `userId` | Abfrage | Zeichenfolge | nein |  | Nur dieser Benutzer (Benutzer-ID). |
 | `model` | Abfrage | Zeichenfolge | nein |  | Nur dieses Chat-Modell (Modell-ID). |
 | `from` | Abfrage | Zeichenfolge (date-time) | nein |  | Beginn des Zeitfensters (ISO 8601, UTC empfohlen). |
-| `to` | Abfrage | Zeichenfolge (date-time) | nein |  | Ende des Zeitfensters (ISO 8601); standardmässig jetzt. |
+| `to` | Abfrage | Zeichenfolge (date-time) | nein |  | Ende des Zeitfensters (ISO 8601); Standard: jetzt. |
 
 **Antworten**
 
@@ -954,7 +954,7 @@ Chat-Analyse aller Benutzer: Gesamtwerte, pro Benutzer, pro Modell und pro Tag (
 |---|---|---|
 | `200` | OK | `application/json`: [`ChatUsageReport`](#schema-chatusagereport) |
 | `400` | Ungültige Anfrage | `application/problem+json`: [Problemdetails](../errors#the-format) |
-| `401` | Nicht authentifiziert | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `401` | Nicht autorisiert | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `403` | Verboten | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `404` | Nicht gefunden | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `429` | Zu viele Anfragen | `application/problem+json`: [Problemdetails](../errors#the-format) |
@@ -978,21 +978,21 @@ Chat-Nutzung pro Tag, Benutzer und Modell als CSV.
 
 **Parameter**
 
-| Name | In | Typ | Erforderlich | Standard | Beschreibung |
+| Name | Ort | Typ | Erforderlich | Standardwert | Beschreibung |
 |---|---|---|---|---|---|
-| `range` | Abfrage | Zeichenfolge | nein | `30d` | Zeitfenster, das jetzt endet (oder übergib stattdessen from und to).<br/>Gängige Werte:<br/>- `1h`: Letzte Stunde<br/>- `24h`: Letzte 24 Stunden<br/>- `7d`: Letzte 7 Tage<br/>- `30d`: Letzte 30 Tage<br/>- `90d`: Letzte 90 Tage<br/>- `365d`: Letztes Jahr |
+| `range` | Abfrage | Zeichenfolge | nein | `30d` | Zeitfenster bis jetzt (oder stattdessen from und to übergeben).<br/>Übliche Werte:<br/>- `1h`: Letzte Stunde<br/>- `24h`: Letzte 24 Stunden<br/>- `7d`: Letzte 7 Tage<br/>- `30d`: Letzte 30 Tage<br/>- `90d`: Letzte 90 Tage<br/>- `365d`: Letztes Jahr |
 | `userId` | Abfrage | Zeichenfolge | nein |  | Nur dieser Benutzer (Benutzer-ID). |
 | `model` | Abfrage | Zeichenfolge | nein |  | Nur dieses Chat-Modell (Modell-ID). |
 | `from` | Abfrage | Zeichenfolge (date-time) | nein |  | Beginn des Zeitfensters (ISO 8601, UTC empfohlen). |
-| `to` | Abfrage | Zeichenfolge (date-time) | nein |  | Ende des Zeitfensters (ISO 8601); standardmässig jetzt. |
+| `to` | Abfrage | Zeichenfolge (date-time) | nein |  | Ende des Zeitfensters (ISO 8601); Standard: jetzt. |
 
 **Antworten**
 
 | Status | Bedeutung | Inhalt |
 |---|---|---|
-| `200` | OK | `text/csv`: string |
+| `200` | OK | `text/csv`: Zeichenfolge |
 | `400` | Ungültige Anfrage | `application/problem+json`: [Problemdetails](../errors#the-format) |
-| `401` | Nicht authentifiziert | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `401` | Nicht autorisiert | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `403` | Verboten | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `404` | Nicht gefunden | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `429` | Zu viele Anfragen | `application/problem+json`: [Problemdetails](../errors#the-format) |
@@ -1006,7 +1006,7 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 ## `GET /api/v1/admin/chat/huggingface/repository` {#get-admin-chat-huggingface-repository}
 
-Commit, Lizenz, Zugangsbeschränkungen und GGUF-Dateien eines Repositorys mit Grössen und SHA-256 (Split- und Projektordateien sind als nicht unterstützt markiert).
+Commit, Lizenz, Zugangsbeschränkung und GGUF-Dateien eines Repositorys mit Grössen und SHA-256 (geteilte Dateien und Projektor-Dateien sind als nicht unterstützt markiert).
 
 | | |
 |---|---|
@@ -1016,7 +1016,7 @@ Commit, Lizenz, Zugangsbeschränkungen und GGUF-Dateien eines Repositorys mit Gr
 
 **Parameter**
 
-| Name | In | Typ | Erforderlich | Standard | Beschreibung |
+| Name | Ort | Typ | Erforderlich | Standardwert | Beschreibung |
 |---|---|---|---|---|---|
 | `repository` | Abfrage | Zeichenfolge | ja |  | Hugging-Face-Repository (owner/name). |
 | `revision` | Abfrage | Zeichenfolge | nein | `main` | Branch, Tag oder Commit des Repositorys. |
@@ -1027,7 +1027,7 @@ Commit, Lizenz, Zugangsbeschränkungen und GGUF-Dateien eines Repositorys mit Gr
 |---|---|---|
 | `200` | OK | `application/json`: [`HfRepository`](#schema-hfrepository) |
 | `400` | Ungültige Anfrage | `application/problem+json`: [Problemdetails](../errors#the-format) |
-| `401` | Nicht authentifiziert | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `401` | Nicht autorisiert | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `403` | Verboten | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `404` | Nicht gefunden | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `429` | Zu viele Anfragen | `application/problem+json`: [Problemdetails](../errors#the-format) |
@@ -1055,7 +1055,7 @@ Welche Geheimnisse gespeichert sind (Werte werden nie zurückgegeben).
 |---|---|---|
 | `200` | OK | `application/json`: [`SecretsStatus`](#schema-secretsstatus) |
 | `400` | Ungültige Anfrage | `application/problem+json`: [Problemdetails](../errors#the-format) |
-| `401` | Nicht authentifiziert | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `401` | Nicht autorisiert | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `403` | Verboten | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `404` | Nicht gefunden | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `429` | Zu viele Anfragen | `application/problem+json`: [Problemdetails](../errors#the-format) |
@@ -1069,7 +1069,7 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 ## `PUT /api/v1/admin/chat/secrets/{name}` {#put-admin-chat-secrets-name}
 
-Ein Geheimnis verschlüsselt speichern (huggingface-token für zugangsbeschränkte Repositorys; openai-api-key für den OpenAI-kompatiblen Endpunkt); ohne den Wert im Audit-Protokoll erfasst.
+Ein Geheimnis verschlüsselt speichern (huggingface-token für zugangsbeschränkte Repositorys; openai-api-key für den OpenAI-kompatiblen Endpunkt); auditiert ohne den Wert.
 
 | | |
 |---|---|
@@ -1080,10 +1080,10 @@ Ein Geheimnis verschlüsselt speichern (huggingface-token für zugangsbeschränk
 
 **Parameter**
 
-| Name | In | Typ | Erforderlich | Standard | Beschreibung |
+| Name | Ort | Typ | Erforderlich | Standardwert | Beschreibung |
 |---|---|---|---|---|---|
-| `name` | Pfad | Zeichenfolge | ja |  | Name des Geheimnisses.<br/>Gängige Werte:<br/>- `huggingface-token`: Zugriffstoken für zugriffsbeschränkte Hugging-Face-Repositorys<br/>- `openai-api-key`: API-Schlüssel des OpenAI-kompatiblen Endpunkts |
-| `X-Requested-With` | Header | Zeichenfolge, einer der Werte `ContextIndex` | ja | `ContextIndex` | CSRF-Schutz der Browsersitzung: Zustandsändernde Anfragen müssen genau diesen Header und Wert senden (hier vorausgefüllt). |
+| `name` | Pfad | Zeichenfolge | ja |  | Name des Geheimnisses.<br/>Übliche Werte:<br/>- `huggingface-token`: Zugriffstoken für zugangsbeschränkte Hugging-Face-Repositorys<br/>- `openai-api-key`: API-Schlüssel des OpenAI-kompatiblen Endpunkts |
+| `X-Requested-With` | Header | Zeichenfolge, einer der Werte `ContextIndex` | ja | `ContextIndex` | CSRF-Schutz der Browser-Sitzung: Zustandsändernde Anfragen müssen genau diesen Header mit diesem Wert senden (hier vorausgefüllt). |
 
 **Anfrageinhalt** (erforderlich)
 
@@ -1091,7 +1091,7 @@ Ein Geheimnis verschlüsselt speichern (huggingface-token für zugangsbeschränk
 |---|---|
 | `application/json` | [`SecretRequest`](#schema-secretrequest) |
 
-Beispiel (Token speichern):
+Beispiel (Ein Token speichern):
 
 ```json
 {
@@ -1103,9 +1103,9 @@ Beispiel (Token speichern):
 
 | Status | Bedeutung | Inhalt |
 |---|---|---|
-| `204` | Kein Inhalt | Kein Antwortinhalt |
+| `204` | Kein Inhalt | Kein Inhalt |
 | `400` | Ungültige Anfrage | `application/problem+json`: [Problemdetails](../errors#the-format) |
-| `401` | Nicht authentifiziert | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `401` | Nicht autorisiert | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `403` | Verboten | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `404` | Nicht gefunden | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `429` | Zu viele Anfragen | `application/problem+json`: [Problemdetails](../errors#the-format) |
@@ -1134,18 +1134,18 @@ Ein gespeichertes Geheimnis entfernen.
 
 **Parameter**
 
-| Name | In | Typ | Erforderlich | Standard | Beschreibung |
+| Name | Ort | Typ | Erforderlich | Standardwert | Beschreibung |
 |---|---|---|---|---|---|
-| `name` | Pfad | Zeichenfolge | ja |  | Name des Geheimnisses.<br/>Gängige Werte:<br/>- `huggingface-token`: Zugriffstoken für zugriffsbeschränkte Hugging-Face-Repositorys<br/>- `openai-api-key`: API-Schlüssel des OpenAI-kompatiblen Endpunkts |
-| `X-Requested-With` | Header | Zeichenfolge, einer der Werte `ContextIndex` | ja | `ContextIndex` | CSRF-Schutz der Browsersitzung: Zustandsändernde Anfragen müssen genau diesen Header und Wert senden (hier vorausgefüllt). |
+| `name` | Pfad | Zeichenfolge | ja |  | Name des Geheimnisses.<br/>Übliche Werte:<br/>- `huggingface-token`: Zugriffstoken für zugangsbeschränkte Hugging-Face-Repositorys<br/>- `openai-api-key`: API-Schlüssel des OpenAI-kompatiblen Endpunkts |
+| `X-Requested-With` | Header | Zeichenfolge, einer der Werte `ContextIndex` | ja | `ContextIndex` | CSRF-Schutz der Browser-Sitzung: Zustandsändernde Anfragen müssen genau diesen Header mit diesem Wert senden (hier vorausgefüllt). |
 
 **Antworten**
 
 | Status | Bedeutung | Inhalt |
 |---|---|---|
-| `204` | Kein Inhalt | Kein Antwortinhalt |
+| `204` | Kein Inhalt | Kein Inhalt |
 | `400` | Ungültige Anfrage | `application/problem+json`: [Problemdetails](../errors#the-format) |
-| `401` | Nicht authentifiziert | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `401` | Nicht autorisiert | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `403` | Verboten | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `404` | Nicht gefunden | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `429` | Zu viele Anfragen | `application/problem+json`: [Problemdetails](../errors#the-format) |
@@ -1159,7 +1159,7 @@ curl -X DELETE \
   "http://127.0.0.1:5184/api/v1/admin/chat/secrets/huggingface-token"
 ```
 
-## Schemata {#schemas}
+## Schemas {#schemas}
 
 Die JSON-Objekte der Anfragen und Antworten auf dieser Seite. Eigenschaftsnamen verwenden `camelCase`; Eigenschaften mit dem Wert `null` werden in Antworten weggelassen.
 
@@ -1321,7 +1321,7 @@ Die JSON-Objekte der Anfragen und Antworten auf dieser Seite. Eigenschaftsnamen 
 | `availableMemoryBytes` | Ganzzahl (int64) | nein |  |
 | `processorCount` | Ganzzahl (int32) | nein |  |
 | `acceleration` | [`AccelerationStatus`](#schema-accelerationstatus), null zulässig | nein |  |
-| `modelStates` | Zuordnung von Zeichenfolgen zu [`ModelLoadState`](#schema-modelloadstate) | nein |  |
+| `modelStates` | Zuordnung von Zeichenfolgen zu Werten vom Typ [`ModelLoadState`](#schema-modelloadstate) | nein |  |
 | `placementStrategies` | Array von [`PlacementStrategyView`](#schema-placementstrategyview) | nein |  |
 
 ### `ChatRuntimeHealth` {#schema-chatruntimehealth}
@@ -1345,7 +1345,7 @@ Die JSON-Objekte der Anfragen und Antworten auf dieser Seite. Eigenschaftsnamen 
 | `energySaving` | boolesch | nein |  |
 | `idleUnloadMinutes` | Ganzzahl (int32) | nein |  |
 | `schedules` | Array von [`EnergySchedule`](#schema-energyschedule) | nein |  |
-| `models` | Zuordnung von Zeichenfolgen zu [`ModelRuntimeOverride`](#schema-modelruntimeoverride) | nein |  |
+| `models` | Zuordnung von Zeichenfolgen zu Werten vom Typ [`ModelRuntimeOverride`](#schema-modelruntimeoverride) | nein |  |
 
 ### `ChatRuntimeStatus` {#schema-chatruntimestatus}
 
@@ -1383,7 +1383,7 @@ Die JSON-Objekte der Anfragen und Antworten auf dieser Seite. Eigenschaftsnamen 
 |---|---|---|---|
 | `enabled` | boolesch | nein |  |
 | `defaultModel` | Zeichenfolge, null zulässig | nein |  |
-| `projectModels` | Zuordnung von Zeichenfolgen zu Zeichenfolgen | nein |  |
+| `projectModels` | Zuordnung von Zeichenfolgen zu Werten vom Typ Zeichenfolge | nein |  |
 | `activeModels` | Array von Zeichenfolgen | nein |  |
 | `defaultProjectSearch` | boolesch | nein |  |
 | `defaultWebSearch` | boolesch | nein |  |
@@ -1501,7 +1501,7 @@ Typ: einer der Werte `Sunday`, `Monday`, `Tuesday`, `Wednesday`, `Thursday`, `Fr
 | Eigenschaft | Typ | Erforderlich | Beschreibung |
 |---|---|---|---|
 | `model` | Zeichenfolge | ja |  |
-| `force` | boolesch | nein | Standardwert: `false`. |
+| `force` | boolesch | nein | Standard: `false`. |
 
 ### `EjectResult` {#schema-ejectresult}
 
@@ -1819,7 +1819,7 @@ Typ: einer der Werte `Other`, `Integrated`, `Discrete`, `Virtual`, `Cpu`.
 | `device` | Zeichenfolge, null zulässig | nein |  |
 | `deviceName` | Zeichenfolge, null zulässig | nein |  |
 | `placementStrategy` | Zeichenfolge, null zulässig | nein |  |
-| `placementSettings` | Zuordnung von Zeichenfolgen zu Zeichenfolgen, null zulässig | nein |  |
+| `placementSettings` | Zuordnung von Zeichenfolgen zu Werten vom Typ Zeichenfolge, null zulässig | nein |  |
 | `isEmpty` | boolesch | nein |  |
 
 ### `ModelRuntimeStatus` {#schema-modelruntimestatus}
@@ -1886,7 +1886,7 @@ Typ: einer der Werte `Other`, `Integrated`, `Discrete`, `Virtual`, `Cpu`.
 
 ### `PlacementSettingField` {#schema-placementsettingfield}
 
-Ein typisiertes Einstellungsfeld, das eine Strategie den Laufzeiteinstellungen des Modells hinzufügt; der Host zeigt es an und validiert es.
+Ein typisiertes Einstellungsfeld, das eine Strategie zu den Laufzeiteinstellungen des Modells beiträgt; der Host stellt es dar und validiert es.
 
 | Eigenschaft | Typ | Erforderlich | Beschreibung |
 |---|---|---|---|

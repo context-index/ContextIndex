@@ -19,28 +19,28 @@ Bu sayfanın ve `curl` örneklerinin nasıl okunacağı: [API başvurusu](../ref
 | Uç nokta | Özet | Erişim |
 |---|---|---|
 | [`GET /api/v1/admin/monitoring/settings`](#get-admin-monitoring-settings) | İzleme ayarları (örnekleme, saklama, uyarı eşikleri). | Yönetici |
-| [`PUT /api/v1/admin/monitoring/settings`](#put-admin-monitoring-settings) | İzleme ayarlarını değiştirin (doğrulanır, denetim günlüğüne kaydedilir). | Yönetici |
-| [`GET /api/v1/admin/monitoring/dashboard`](#get-admin-monitoring-dashboard) | İşlemler panosu: projeler, bilgi, dizin sağlığı, API/MCP etkinliği, kaynaklar, depolama ve açık bildirimler. | Yönetici |
-| [`GET /api/v1/admin/monitoring/resource-indicator`](#get-admin-monitoring-resource-indicator) | Gezinti çubuğu için kompakt canlı kaynak göstergesi (CPU, RAM, mevcut olduğunda GPU). | Yönetici |
-| [`GET /api/v1/admin/monitoring/resources`](#get-admin-monitoring-resources) | Güncel ana makine, işlem, kapsayıcı, GPU, disk, ağ ve sensör kaynakları. | Yönetici |
-| [`GET /api/v1/admin/monitoring/resources/live`](#get-admin-monitoring-resources-live) | Bellekte tutulan örnekler (varsayılan olarak son 5 dakika, en fazla 15 dakika; her örnekleme aralığında bir örnek, en eskisi önce). | Yönetici |
-| [`GET /api/v1/admin/monitoring/resources/history`](#get-admin-monitoring-resources-history) | Kaynak zaman serileri: 1 saate kadar ham örnekler (bellekte), 2 güne kadar dakikalık gruplar, 60 güne kadar saatlik özetler, daha uzun süreler için günlük özetler (aralık 1h/24h/7d/30d/90d/1y veya from/to). | Yönetici |
-| [`GET /api/v1/admin/monitoring/storage`](#get-admin-monitoring-storage) | Saklanan her geçmiş türü için günlük satır sayısı, tahmini satır boyutu ve saklama süresi (saklama tercihlerinin depolama maliyeti). | Yönetici |
-| [`GET /api/v1/admin/monitoring/requests`](#get-admin-monitoring-requests) | Bir boyuta göre gruplandırılmış HTTP API (ve MCP) istek analizi: toplamlar, hız, durum kodları, gecikme yüzdelikleri, yük boyutları, hız sınırları ve kimlik doğrulama hataları. | Yönetici |
-| [`GET /api/v1/admin/monitoring/requests/export`](#get-admin-monitoring-requests-export) | Toplu istek analizini CSV veya JSON olarak dışa aktarın (yalnızca toplu veriler, tek tek istekler dahil değildir). | Yönetici |
-| [`GET /api/v1/admin/monitoring/mcp`](#get-admin-monitoring-mcp) | MCP analizi: araç, aktarım yöntemi (HTTP/stdio), istemci, kullanıcı ve proje başına araç çağrıları; uç noktadaki kimlik doğrulama hataları ve etkin oturumlar. | Yönetici |
+| [`PUT /api/v1/admin/monitoring/settings`](#put-admin-monitoring-settings) | İzleme ayarlarını değiştir (doğrulanır, denetim kaydına alınır). | Yönetici |
+| [`GET /api/v1/admin/monitoring/dashboard`](#get-admin-monitoring-dashboard) | İşlemler panosu: projeler, bilgi, dizin durumu, API/MCP etkinliği, kaynaklar, depolama ve açık bildirimler. | Yönetici |
+| [`GET /api/v1/admin/monitoring/resource-indicator`](#get-admin-monitoring-resource-indicator) | Gezinme çubuğu için kompakt canlı kaynak göstergesi (CPU, RAM, varsa GPU). | Yönetici |
+| [`GET /api/v1/admin/monitoring/resources`](#get-admin-monitoring-resources) | Ana bilgisayar, işlem, kapsayıcı, GPU, disk, ağ ve sensör kaynaklarının güncel durumu. | Yönetici |
+| [`GET /api/v1/admin/monitoring/resources/live`](#get-admin-monitoring-resources-live) | Bellekte tutulan örnekler (varsayılan son 5 dakika, en fazla 15; örnekleme aralığı başına bir örnek, en eskisi önce). | Yönetici |
+| [`GET /api/v1/admin/monitoring/resources/history`](#get-admin-monitoring-resources-history) | Kaynak zaman serileri: 1 saate kadar ham örnekler (bellekte), 2 güne kadar dakikalık dilimler, 60 güne kadar saatlik özetler, daha eskisi için günlük özetler (aralık 1h/24h/7d/30d/90d/1y veya from/to). | Yönetici |
+| [`GET /api/v1/admin/monitoring/storage`](#get-admin-monitoring-storage) | Saklanan her geçmiş türü için günlük satır sayısı, satır boyutu tahmini ve saklama süresi (saklama seçeneklerinin depolama maliyeti). | Yönetici |
+| [`GET /api/v1/admin/monitoring/requests`](#get-admin-monitoring-requests) | HTTP API (ve MCP) istek analizi: toplamlar, hız, durum kodları, gecikme yüzdelikleri, yük boyutları, hız sınırları ve kimlik doğrulama hataları; bir boyuta göre gruplanır. | Yönetici |
+| [`GET /api/v1/admin/monitoring/requests/export`](#get-admin-monitoring-requests-export) | Toplu istek analizlerini CSV veya JSON olarak dışa aktar (yalnızca toplu veriler, tek tek istekler yer almaz). | Yönetici |
+| [`GET /api/v1/admin/monitoring/mcp`](#get-admin-monitoring-mcp) | MCP analizi: araç, aktarım (HTTP/stdio), istemci, kullanıcı ve proje bazında araç çağrıları; uç nokta kimlik doğrulama hataları ve etkin oturumlar. | Yönetici |
 | [`GET /api/v1/admin/monitoring/indexing`](#get-admin-monitoring-indexing) | Her projenin dizinleme istatistikleri ve performansı. | Yönetici |
-| [`GET /api/v1/admin/monitoring/search-quality`](#get-admin-monitoring-search-quality) | Arama kalitesi göstergeleri (son günler veya from/to): sonuçsuz, düşük güven düzeyli ve kalitesi düşmüş aramalar, moda göre gecikme, dizinin güncelliği ve referans sorgu sonuçları. | Yönetici |
+| [`GET /api/v1/admin/monitoring/search-quality`](#get-admin-monitoring-search-quality) | Arama kalitesi sinyalleri (son günler veya from/to): sonuçsuz, düşük güvenilirlikli ve kısıtlı aramalar, moda göre gecikme, dizin güncelliği ve referans sorgusu sonuçları. | Yönetici |
 | [`GET /api/v1/admin/monitoring/reference-queries`](#get-admin-monitoring-reference-queries) | Arama kalitesi denetiminin referans sorguları. | Yönetici |
-| [`POST /api/v1/admin/monitoring/reference-queries`](#post-admin-monitoring-reference-queries) | Bir referans sorgu ekleyin (sorgu, beklenen belge yolu, isteğe bağlı proje ve mod). | Yönetici |
-| [`GET /api/v1/admin/monitoring/reference-queries/{id}`](#get-admin-monitoring-reference-queries-id) | Son değerlendirmesiyle birlikte tek bir referans sorgu; oluşturulan bir referans sorgunun Location konumu. | Yönetici |
-| [`DELETE /api/v1/admin/monitoring/reference-queries/{id}`](#delete-admin-monitoring-reference-queries-id) | Bir referans sorguyu silin. | Yönetici |
-| [`POST /api/v1/admin/monitoring/reference-queries/evaluate`](#post-admin-monitoring-reference-queries-evaluate) | Her referans sorguyu canlı dizinde çalıştırın (ilk 10 sonuç) ve sıralama ile gecikmeyi kaydedin. | Yönetici |
-| [`GET /api/v1/admin/monitoring/models`](#get-admin-monitoring-models) | Embedding modeli performansı: boyutlar, işlem hacmi, sorgu gecikmesi, bellek, kapsam ve yeniden dizinleme gereksinimleri (check=true kullanılabilirliği test eder). | Yönetici |
-| [`GET /api/v1/admin/monitoring/budgets`](#get-admin-monitoring-budgets) | Geçerli kullanım ve kaynak bütçeleri (eşzamanlı dizinleme sayısı ve CPU/bellek bütçeleri, embedding işçileri, hız sınırları, yanıt boyutları). | Yönetici |
-| [`GET /api/v1/admin/monitoring/diagnostics-package`](#get-admin-monitoring-diagnostics-package) | Hassas verilerden arındırılmış bir tanılama paketi indirin: format=zip (varsayılan: diagnostics.json ve CSV dosyaları), html (kendi başına kullanılabilen bir rapor) veya pdf (aynı rapor). Her biçimde aynı maskeleme uygulanır. | Yönetici |
-| [`POST /api/v1/admin/monitoring/alerts/evaluate`](#post-admin-monitoring-alerts-evaluate) | Uyarı eşiklerini şimdi değerlendirin ve açık bildirimleri döndürün. | Yönetici |
-| [`POST /api/v1/admin/monitoring/retention/run`](#post-admin-monitoring-retention-run) | İzleme verilerinin saklama kurallarını şimdi uygulayın (aksi takdirde günlük olarak uygulanır). | Yönetici |
+| [`POST /api/v1/admin/monitoring/reference-queries`](#post-admin-monitoring-reference-queries) | Bir referans sorgusu ekle (sorgu, beklenen belge yolu, isteğe bağlı proje ve mod). | Yönetici |
+| [`GET /api/v1/admin/monitoring/reference-queries/{id}`](#get-admin-monitoring-reference-queries-id) | Son değerlendirmesiyle tek bir referans sorgusu; oluşturulan bir referans sorgusunun Location değeri. | Yönetici |
+| [`DELETE /api/v1/admin/monitoring/reference-queries/{id}`](#delete-admin-monitoring-reference-queries-id) | Bir referans sorgusunu sil. | Yönetici |
+| [`POST /api/v1/admin/monitoring/reference-queries/evaluate`](#post-admin-monitoring-reference-queries-evaluate) | Her referans sorgusunu canlı dizine karşı çalıştır (ilk 10 sonuç) ve sırayı ve gecikmeyi kaydet. | Yönetici |
+| [`GET /api/v1/admin/monitoring/models`](#get-admin-monitoring-models) | Embedding modeli performansı: boyutlar, işlem hızı, sorgu gecikmesi, bellek, kapsam ve yeniden dizinleme gereksinimleri (check=true kullanılabilirliği test eder). | Yönetici |
+| [`GET /api/v1/admin/monitoring/budgets`](#get-admin-monitoring-budgets) | Geçerli kullanım ve kaynak bütçeleri (dizinleme eşzamanlılığı ve CPU/bellek bütçeleri, embedding çalışanları, hız sınırları, yanıt boyutları). | Yönetici |
+| [`GET /api/v1/admin/monitoring/diagnostics-package`](#get-admin-monitoring-diagnostics-package) | Arındırılmış bir tanılama paketi indir: format=zip (varsayılan: diagnostics.json ve CSV dosyaları), html (bağımsız bir rapor) veya pdf (aynı rapor). Her biçimde aynı gizleme uygulanır. | Yönetici |
+| [`POST /api/v1/admin/monitoring/alerts/evaluate`](#post-admin-monitoring-alerts-evaluate) | Uyarı eşiklerini şimdi değerlendir ve açık bildirimleri döndür. | Yönetici |
+| [`POST /api/v1/admin/monitoring/retention/run`](#post-admin-monitoring-retention-run) | İzleme verilerinin saklama kuralını şimdi uygula (aksi takdirde günde bir kez uygulanır). | Yönetici |
 
 ## `GET /api/v1/admin/monitoring/settings` {#get-admin-monitoring-settings}
 
@@ -56,8 +56,8 @@ Bu sayfanın ve `curl` örneklerinin nasıl okunacağı: [API başvurusu](../ref
 
 | Durum | Anlamı | Gövde |
 |---|---|---|
-| `200` | Tamam | `application/json`: [`MonitoringSettings`](#schema-monitoringsettings) |
-| `400` | Geçersiz İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `200` | OK | `application/json`: [`MonitoringSettings`](#schema-monitoringsettings) |
+| `400` | Hatalı İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `401` | Yetkisiz | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `403` | Yasak | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `404` | Bulunamadı | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
@@ -72,7 +72,7 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 ## `PUT /api/v1/admin/monitoring/settings` {#put-admin-monitoring-settings}
 
-İzleme ayarlarını değiştirin (doğrulanır, denetim günlüğüne kaydedilir).
+İzleme ayarlarını değiştir (doğrulanır, denetim kaydına alınır).
 
 | | |
 |---|---|
@@ -85,7 +85,7 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 | Ad | Konum | Tür | Zorunlu | Varsayılan | Açıklama |
 |---|---|---|---|---|---|
-| `X-Requested-With` | üst bilgi | dize, şu değerlerden biri: `ContextIndex` | evet | `ContextIndex` | Tarayıcı oturumunun CSRF koruması: durumu değiştiren istekler tam olarak bu üst bilgiyi ve değeri göndermelidir (burada önceden doldurulmuştur). |
+| `X-Requested-With` | üst bilgi | dize, şu değerlerden biri: `ContextIndex` | evet | `ContextIndex` | Tarayıcı oturumunun CSRF koruması: durum değiştiren istekler tam olarak bu başlığı ve değeri göndermelidir (burada önceden doldurulmuştur). |
 
 **İstek gövdesi** (zorunlu)
 
@@ -132,8 +132,8 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 | Durum | Anlamı | Gövde |
 |---|---|---|
-| `200` | Tamam | `application/json`: [`MonitoringSettings`](#schema-monitoringsettings) |
-| `400` | Geçersiz İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `200` | OK | `application/json`: [`MonitoringSettings`](#schema-monitoringsettings) |
+| `400` | Hatalı İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `401` | Yetkisiz | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `403` | Yasak | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `404` | Bulunamadı | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
@@ -152,7 +152,7 @@ curl -X PUT \
 
 ## `GET /api/v1/admin/monitoring/dashboard` {#get-admin-monitoring-dashboard}
 
-İşlemler panosu: projeler, bilgi, dizin sağlığı, API/MCP etkinliği, kaynaklar, depolama ve açık bildirimler.
+İşlemler panosu: projeler, bilgi, dizin durumu, API/MCP etkinliği, kaynaklar, depolama ve açık bildirimler.
 
 | | |
 |---|---|
@@ -164,8 +164,8 @@ curl -X PUT \
 
 | Durum | Anlamı | Gövde |
 |---|---|---|
-| `200` | Tamam | `application/json`: [`OperationsDashboard`](#schema-operationsdashboard) |
-| `400` | Geçersiz İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `200` | OK | `application/json`: [`OperationsDashboard`](#schema-operationsdashboard) |
+| `400` | Hatalı İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `401` | Yetkisiz | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `403` | Yasak | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `404` | Bulunamadı | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
@@ -180,7 +180,7 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 ## `GET /api/v1/admin/monitoring/resource-indicator` {#get-admin-monitoring-resource-indicator}
 
-Gezinti çubuğu için kompakt canlı kaynak göstergesi (CPU, RAM, mevcut olduğunda GPU).
+Gezinme çubuğu için kompakt canlı kaynak göstergesi (CPU, RAM, varsa GPU).
 
 | | |
 |---|---|
@@ -192,8 +192,8 @@ Gezinti çubuğu için kompakt canlı kaynak göstergesi (CPU, RAM, mevcut oldu�
 
 | Durum | Anlamı | Gövde |
 |---|---|---|
-| `200` | Tamam | `application/json`: [`ResourceIndicator`](#schema-resourceindicator) |
-| `400` | Geçersiz İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `200` | OK | `application/json`: [`ResourceIndicator`](#schema-resourceindicator) |
+| `400` | Hatalı İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `401` | Yetkisiz | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `403` | Yasak | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `404` | Bulunamadı | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
@@ -208,7 +208,7 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 ## `GET /api/v1/admin/monitoring/resources` {#get-admin-monitoring-resources}
 
-Güncel ana makine, işlem, kapsayıcı, GPU, disk, ağ ve sensör kaynakları.
+Ana bilgisayar, işlem, kapsayıcı, GPU, disk, ağ ve sensör kaynaklarının güncel durumu.
 
 | | |
 |---|---|
@@ -220,8 +220,8 @@ Güncel ana makine, işlem, kapsayıcı, GPU, disk, ağ ve sensör kaynakları.
 
 | Durum | Anlamı | Gövde |
 |---|---|---|
-| `200` | Tamam | `application/json`: [`ResourceSnapshot`](#schema-resourcesnapshot) |
-| `400` | Geçersiz İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `200` | OK | `application/json`: [`ResourceSnapshot`](#schema-resourcesnapshot) |
+| `400` | Hatalı İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `401` | Yetkisiz | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `403` | Yasak | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `404` | Bulunamadı | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
@@ -236,7 +236,7 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 ## `GET /api/v1/admin/monitoring/resources/live` {#get-admin-monitoring-resources-live}
 
-Bellekte tutulan örnekler (varsayılan olarak son 5 dakika, en fazla 15 dakika; her örnekleme aralığında bir örnek, en eskisi önce).
+Bellekte tutulan örnekler (varsayılan son 5 dakika, en fazla 15; örnekleme aralığı başına bir örnek, en eskisi önce).
 
 | | |
 |---|---|
@@ -248,14 +248,14 @@ Bellekte tutulan örnekler (varsayılan olarak son 5 dakika, en fazla 15 dakika;
 
 | Ad | Konum | Tür | Zorunlu | Varsayılan | Açıklama |
 |---|---|---|---|---|---|
-| `seconds` | sorgu | tam sayı (int32) | hayır | `300` | Bellekteki örneklerin kaç saniyelik bölümünün döndürüleceği (1-900).<br/>Aralık: 1 ile 900 arası. |
+| `seconds` | sorgu | tam sayı (int32) | hayır | `300` | Döndürülecek bellek içi örneklerin kaç saniyelik olacağı (1-900).<br/>Aralık: 1 ile 900 arası. |
 
 **Yanıtlar**
 
 | Durum | Anlamı | Gövde |
 |---|---|---|
-| `200` | Tamam | `application/json`: [`ResourceSnapshot`](#schema-resourcesnapshot) dizisi |
-| `400` | Geçersiz İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `200` | OK | `application/json`: [`ResourceSnapshot`](#schema-resourcesnapshot) dizisi |
+| `400` | Hatalı İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `401` | Yetkisiz | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `403` | Yasak | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `404` | Bulunamadı | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
@@ -270,7 +270,7 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 ## `GET /api/v1/admin/monitoring/resources/history` {#get-admin-monitoring-resources-history}
 
-Kaynak zaman serileri: 1 saate kadar ham örnekler (bellekte), 2 güne kadar dakikalık gruplar, 60 güne kadar saatlik özetler, daha uzun süreler için günlük özetler (aralık 1h/24h/7d/30d/90d/1y veya from/to).
+Kaynak zaman serileri: 1 saate kadar ham örnekler (bellekte), 2 güne kadar dakikalık dilimler, 60 güne kadar saatlik özetler, daha eskisi için günlük özetler (aralık 1h/24h/7d/30d/90d/1y veya from/to).
 
 | | |
 |---|---|
@@ -283,17 +283,17 @@ Kaynak zaman serileri: 1 saate kadar ham örnekler (bellekte), 2 güne kadar dak
 | Ad | Konum | Tür | Zorunlu | Varsayılan | Açıklama |
 |---|---|---|---|---|---|
 | `metric` | sorgu | dize dizisi | hayır |  | Döndürülecek metrikler (tekrarlayın), örneğin host.cpu.percent, process.cpu.percent, host.memory.used_percent. |
-| `range` | sorgu | dize | hayır | `24h` | Şu anda sona eren zaman aralığı (veya bunun yerine from ve to parametrelerini iletin).<br/>Yaygın değerler:<br/>- `15m`: Son 15 dakika<br/>- `1h`: Son bir saat<br/>- `6h`: Son 6 saat<br/>- `24h`: Son 24 saat<br/>- `7d`: Son 7 gün<br/>- `30d`: Son 30 gün<br/>- `90d`: Son 90 gün<br/>- `1y`: Son bir yıl |
+| `range` | sorgu | dize | hayır | `24h` | Şu anda biten zaman aralığı (veya bunun yerine from ve to gönderin).<br/>Yaygın değerler:<br/>- `15m`: Son 15 dakika<br/>- `1h`: Son bir saat<br/>- `6h`: Son 6 saat<br/>- `24h`: Son 24 saat<br/>- `7d`: Son 7 gün<br/>- `30d`: Son 30 gün<br/>- `90d`: Son 90 gün<br/>- `1y`: Son bir yıl |
 | `from` | sorgu | dize (date-time) | hayır |  | Zaman aralığının başlangıcı (ISO 8601, UTC önerilir). |
-| `to` | sorgu | dize (date-time) | hayır |  | Zaman aralığının sonu (ISO 8601); varsayılan olarak şu an. |
+| `to` | sorgu | dize (date-time) | hayır |  | Zaman aralığının sonu (ISO 8601); varsayılan şu an. |
 | `instance` | sorgu | dize | hayır |  | Yalnızca bu web sunucusu örneği (makine adı; merkezi modda birden fazla olabilir). |
 
 **Yanıtlar**
 
 | Durum | Anlamı | Gövde |
 |---|---|---|
-| `200` | Tamam | `application/json`: [`ResourceHistory`](#schema-resourcehistory) |
-| `400` | Geçersiz İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `200` | OK | `application/json`: [`ResourceHistory`](#schema-resourcehistory) |
+| `400` | Hatalı İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `401` | Yetkisiz | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `403` | Yasak | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `404` | Bulunamadı | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
@@ -308,7 +308,7 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 ## `GET /api/v1/admin/monitoring/storage` {#get-admin-monitoring-storage}
 
-Saklanan her geçmiş türü için günlük satır sayısı, tahmini satır boyutu ve saklama süresi (saklama tercihlerinin depolama maliyeti).
+Saklanan her geçmiş türü için günlük satır sayısı, satır boyutu tahmini ve saklama süresi (saklama seçeneklerinin depolama maliyeti).
 
 | | |
 |---|---|
@@ -320,8 +320,8 @@ Saklanan her geçmiş türü için günlük satır sayısı, tahmini satır boyu
 
 | Durum | Anlamı | Gövde |
 |---|---|---|
-| `200` | Tamam | `application/json`: [`StorageEstimate`](#schema-storageestimate) |
-| `400` | Geçersiz İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `200` | OK | `application/json`: [`StorageEstimate`](#schema-storageestimate) |
+| `400` | Hatalı İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `401` | Yetkisiz | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `403` | Yasak | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `404` | Bulunamadı | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
@@ -336,7 +336,7 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 ## `GET /api/v1/admin/monitoring/requests` {#get-admin-monitoring-requests}
 
-Bir boyuta göre gruplandırılmış HTTP API (ve MCP) istek analizi: toplamlar, hız, durum kodları, gecikme yüzdelikleri, yük boyutları, hız sınırları ve kimlik doğrulama hataları.
+HTTP API (ve MCP) istek analizi: toplamlar, hız, durum kodları, gecikme yüzdelikleri, yük boyutları, hız sınırları ve kimlik doğrulama hataları; bir boyuta göre gruplanır.
 
 | | |
 |---|---|
@@ -349,26 +349,26 @@ Bir boyuta göre gruplandırılmış HTTP API (ve MCP) istek analizi: toplamlar,
 | Ad | Konum | Tür | Zorunlu | Varsayılan | Açıklama |
 |---|---|---|---|---|---|
 | `channel` | sorgu | dize dizisi | hayır |  | Dahil edilecek istek kanalları (tekrarlayın).<br/>Yaygın değerler:<br/>- `api`: HTTP API<br/>- `mcp-http`: HTTP üzerinden uzak MCP<br/>- `mcp`: Yerel MCP (stdio) |
-| `range` | sorgu | dize | hayır | `24h` | Şu anda sona eren zaman aralığı (veya bunun yerine from ve to parametrelerini iletin).<br/>Yaygın değerler:<br/>- `15m`: Son 15 dakika<br/>- `1h`: Son bir saat<br/>- `6h`: Son 6 saat<br/>- `24h`: Son 24 saat<br/>- `7d`: Son 7 gün<br/>- `30d`: Son 30 gün<br/>- `90d`: Son 90 gün<br/>- `1y`: Son bir yıl |
+| `range` | sorgu | dize | hayır | `24h` | Şu anda biten zaman aralığı (veya bunun yerine from ve to gönderin).<br/>Yaygın değerler:<br/>- `15m`: Son 15 dakika<br/>- `1h`: Son bir saat<br/>- `6h`: Son 6 saat<br/>- `24h`: Son 24 saat<br/>- `7d`: Son 7 gün<br/>- `30d`: Son 30 gün<br/>- `90d`: Son 90 gün<br/>- `1y`: Son bir yıl |
 | `from` | sorgu | dize (date-time) | hayır |  | Zaman aralığının başlangıcı (ISO 8601, UTC önerilir). |
-| `to` | sorgu | dize (date-time) | hayır |  | Zaman aralığının sonu (ISO 8601); varsayılan olarak şu an. |
-| `groupBy` | sorgu | dize | hayır | `operation` | Gruplandırılacak boyut.<br/>Yaygın değerler:<br/>- `operation`: Uç nokta (yol şablonu) veya MCP aracı<br/>- `status`: HTTP durum kodu<br/>- `statusClass`: 2xx, 4xx, 5xx<br/>- `channel`: api, mcp-http, mcp<br/>- `transport`: HTTP veya stdio<br/>- `user`: Kullanıcı<br/>- `apiKey`: API anahtarı<br/>- `client`: OAuth/MCP istemcisi<br/>- `clientLabel`: İstemci adı<br/>- `caller`: Kullanıcı, anahtar veya istemci<br/>- `project`: Proje<br/>- `authMethod`: cookie, api_key, oauth, anonymous<br/>- `instance`: Web sunucusu örneği |
+| `to` | sorgu | dize (date-time) | hayır |  | Zaman aralığının sonu (ISO 8601); varsayılan şu an. |
+| `groupBy` | sorgu | dize | hayır | `operation` | Gruplama boyutu.<br/>Yaygın değerler:<br/>- `operation`: Uç nokta (rota şablonu) veya MCP aracı<br/>- `status`: HTTP durum kodu<br/>- `statusClass`: 2xx, 4xx, 5xx<br/>- `channel`: api, mcp-http, mcp<br/>- `transport`: HTTP veya stdio<br/>- `user`: Kullanıcı<br/>- `apiKey`: API anahtarı<br/>- `client`: OAuth/MCP istemcisi<br/>- `clientLabel`: İstemci adı<br/>- `caller`: Kullanıcı, anahtar veya istemci<br/>- `project`: Proje<br/>- `authMethod`: cookie, api_key, oauth, anonymous<br/>- `instance`: Web sunucusu örneği |
 | `projectId` | sorgu | dize | hayır |  | Yalnızca bu proje (proje kimliği). Erişebildiğiniz tüm projeler için boş bırakın. |
 | `userId` | sorgu | dize | hayır |  | Yalnızca bu kullanıcı (kullanıcı kimliği). |
 | `apiKeyId` | sorgu | dize | hayır |  | Yalnızca bu API anahtarı (anahtar kimliği). |
 | `clientId` | sorgu | dize | hayır |  | Yalnızca bu OAuth/MCP istemcisi (istemci kimliği). |
 | `authMethod` | sorgu | dize | hayır |  | Yalnızca bu yöntemle kimliği doğrulanan istekler.<br/>Yaygın değerler:<br/>- `cookie`: Tarayıcı oturumu<br/>- `api_key`: API anahtarı<br/>- `oauth`: OAuth erişim token'ı<br/>- `anonymous`: Kimliği doğrulanmamış |
 | `instance` | sorgu | dize | hayır |  | Yalnızca bu web sunucusu örneği (makine adı; merkezi modda birden fazla olabilir). |
-| `operation` | sorgu | dize | hayır |  | Yalnızca bu işlem: bir uç noktanın yol şablonu veya MCP aracının adı. |
-| `transport` | sorgu | dize | hayır |  | Yalnızca bu aktarım yöntemi.<br/>Yaygın değerler:<br/>- `http`: HTTP<br/>- `stdio`: stdio üzerinden yerel MCP |
-| `maxGroups` | sorgu | tam sayı (int32) | hayır | `100` | Döndürülecek en fazla grup sayısı (kalanlar diğer olarak toplanır).<br/>Aralık: 1 ile sunucu sınırı arası. |
+| `operation` | sorgu | dize | hayır |  | Yalnızca bu işlem: bir uç noktanın rota şablonu veya MCP aracı adı. |
+| `transport` | sorgu | dize | hayır |  | Yalnızca bu aktarım.<br/>Yaygın değerler:<br/>- `http`: HTTP<br/>- `stdio`: stdio üzerinden yerel MCP |
+| `maxGroups` | sorgu | tam sayı (int32) | hayır | `100` | Döndürülecek en fazla grup sayısı (kalanlar other olarak toplanır).<br/>Aralık: 1 ile sunucu sınırı arası. |
 
 **Yanıtlar**
 
 | Durum | Anlamı | Gövde |
 |---|---|---|
-| `200` | Tamam | `application/json`: [`RequestAnalytics`](#schema-requestanalytics) |
-| `400` | Geçersiz İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `200` | OK | `application/json`: [`RequestAnalytics`](#schema-requestanalytics) |
+| `400` | Hatalı İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `401` | Yetkisiz | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `403` | Yasak | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `404` | Bulunamadı | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
@@ -383,7 +383,7 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 ## `GET /api/v1/admin/monitoring/requests/export` {#get-admin-monitoring-requests-export}
 
-Toplu istek analizini CSV veya JSON olarak dışa aktarın (yalnızca toplu veriler, tek tek istekler dahil değildir).
+Toplu istek analizlerini CSV veya JSON olarak dışa aktar (yalnızca toplu veriler, tek tek istekler yer almaz).
 
 | | |
 |---|---|
@@ -396,26 +396,26 @@ Toplu istek analizini CSV veya JSON olarak dışa aktarın (yalnızca toplu veri
 | Ad | Konum | Tür | Zorunlu | Varsayılan | Açıklama |
 |---|---|---|---|---|---|
 | `channel` | sorgu | dize dizisi | hayır |  | Dahil edilecek istek kanalları (tekrarlayın).<br/>Yaygın değerler:<br/>- `api`: HTTP API<br/>- `mcp-http`: HTTP üzerinden uzak MCP<br/>- `mcp`: Yerel MCP (stdio) |
-| `range` | sorgu | dize | hayır | `24h` | Şu anda sona eren zaman aralığı (veya bunun yerine from ve to parametrelerini iletin).<br/>Yaygın değerler:<br/>- `15m`: Son 15 dakika<br/>- `1h`: Son bir saat<br/>- `6h`: Son 6 saat<br/>- `24h`: Son 24 saat<br/>- `7d`: Son 7 gün<br/>- `30d`: Son 30 gün<br/>- `90d`: Son 90 gün<br/>- `1y`: Son bir yıl |
+| `range` | sorgu | dize | hayır | `24h` | Şu anda biten zaman aralığı (veya bunun yerine from ve to gönderin).<br/>Yaygın değerler:<br/>- `15m`: Son 15 dakika<br/>- `1h`: Son bir saat<br/>- `6h`: Son 6 saat<br/>- `24h`: Son 24 saat<br/>- `7d`: Son 7 gün<br/>- `30d`: Son 30 gün<br/>- `90d`: Son 90 gün<br/>- `1y`: Son bir yıl |
 | `from` | sorgu | dize (date-time) | hayır |  | Zaman aralığının başlangıcı (ISO 8601, UTC önerilir). |
-| `to` | sorgu | dize (date-time) | hayır |  | Zaman aralığının sonu (ISO 8601); varsayılan olarak şu an. |
-| `groupBy` | sorgu | dize | hayır | `operation` | Gruplandırılacak boyut.<br/>Yaygın değerler:<br/>- `operation`: Uç nokta (yol şablonu) veya MCP aracı<br/>- `status`: HTTP durum kodu<br/>- `statusClass`: 2xx, 4xx, 5xx<br/>- `channel`: api, mcp-http, mcp<br/>- `transport`: HTTP veya stdio<br/>- `user`: Kullanıcı<br/>- `apiKey`: API anahtarı<br/>- `client`: OAuth/MCP istemcisi<br/>- `clientLabel`: İstemci adı<br/>- `caller`: Kullanıcı, anahtar veya istemci<br/>- `project`: Proje<br/>- `authMethod`: cookie, api_key, oauth, anonymous<br/>- `instance`: Web sunucusu örneği |
+| `to` | sorgu | dize (date-time) | hayır |  | Zaman aralığının sonu (ISO 8601); varsayılan şu an. |
+| `groupBy` | sorgu | dize | hayır | `operation` | Gruplama boyutu.<br/>Yaygın değerler:<br/>- `operation`: Uç nokta (rota şablonu) veya MCP aracı<br/>- `status`: HTTP durum kodu<br/>- `statusClass`: 2xx, 4xx, 5xx<br/>- `channel`: api, mcp-http, mcp<br/>- `transport`: HTTP veya stdio<br/>- `user`: Kullanıcı<br/>- `apiKey`: API anahtarı<br/>- `client`: OAuth/MCP istemcisi<br/>- `clientLabel`: İstemci adı<br/>- `caller`: Kullanıcı, anahtar veya istemci<br/>- `project`: Proje<br/>- `authMethod`: cookie, api_key, oauth, anonymous<br/>- `instance`: Web sunucusu örneği |
 | `projectId` | sorgu | dize | hayır |  | Yalnızca bu proje (proje kimliği). Erişebildiğiniz tüm projeler için boş bırakın. |
 | `userId` | sorgu | dize | hayır |  | Yalnızca bu kullanıcı (kullanıcı kimliği). |
 | `apiKeyId` | sorgu | dize | hayır |  | Yalnızca bu API anahtarı (anahtar kimliği). |
 | `clientId` | sorgu | dize | hayır |  | Yalnızca bu OAuth/MCP istemcisi (istemci kimliği). |
 | `authMethod` | sorgu | dize | hayır |  | Yalnızca bu yöntemle kimliği doğrulanan istekler.<br/>Yaygın değerler:<br/>- `cookie`: Tarayıcı oturumu<br/>- `api_key`: API anahtarı<br/>- `oauth`: OAuth erişim token'ı<br/>- `anonymous`: Kimliği doğrulanmamış |
 | `instance` | sorgu | dize | hayır |  | Yalnızca bu web sunucusu örneği (makine adı; merkezi modda birden fazla olabilir). |
-| `operation` | sorgu | dize | hayır |  | Yalnızca bu işlem: bir uç noktanın yol şablonu veya MCP aracının adı. |
-| `transport` | sorgu | dize | hayır |  | Yalnızca bu aktarım yöntemi.<br/>Yaygın değerler:<br/>- `http`: HTTP<br/>- `stdio`: stdio üzerinden yerel MCP |
+| `operation` | sorgu | dize | hayır |  | Yalnızca bu işlem: bir uç noktanın rota şablonu veya MCP aracı adı. |
+| `transport` | sorgu | dize | hayır |  | Yalnızca bu aktarım.<br/>Yaygın değerler:<br/>- `http`: HTTP<br/>- `stdio`: stdio üzerinden yerel MCP |
 | `format` | sorgu | dize, şu değerlerden biri: `csv`, `json` | hayır | `csv` | Dışa aktarma biçimi.<br/>İzin verilen değerler:<br/>- `csv`: Başlık satırı içeren CSV<br/>- `json`: JSON |
 
 **Yanıtlar**
 
 | Durum | Anlamı | Gövde |
 |---|---|---|
-| `200` | Tamam | `text/csv`: dize<br/>`application/json`: dize |
-| `400` | Geçersiz İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `200` | OK | `text/csv`: dize<br/>`application/json`: dize |
+| `400` | Hatalı İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `401` | Yetkisiz | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `403` | Yasak | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `404` | Bulunamadı | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
@@ -430,7 +430,7 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 ## `GET /api/v1/admin/monitoring/mcp` {#get-admin-monitoring-mcp}
 
-MCP analizi: araç, aktarım yöntemi (HTTP/stdio), istemci, kullanıcı ve proje başına araç çağrıları; uç noktadaki kimlik doğrulama hataları ve etkin oturumlar.
+MCP analizi: araç, aktarım (HTTP/stdio), istemci, kullanıcı ve proje bazında araç çağrıları; uç nokta kimlik doğrulama hataları ve etkin oturumlar.
 
 | | |
 |---|---|
@@ -442,23 +442,23 @@ MCP analizi: araç, aktarım yöntemi (HTTP/stdio), istemci, kullanıcı ve proj
 
 | Ad | Konum | Tür | Zorunlu | Varsayılan | Açıklama |
 |---|---|---|---|---|---|
-| `range` | sorgu | dize | hayır | `24h` | Şu anda sona eren zaman aralığı (veya bunun yerine from ve to parametrelerini iletin).<br/>Yaygın değerler:<br/>- `15m`: Son 15 dakika<br/>- `1h`: Son bir saat<br/>- `6h`: Son 6 saat<br/>- `24h`: Son 24 saat<br/>- `7d`: Son 7 gün<br/>- `30d`: Son 30 gün<br/>- `90d`: Son 90 gün<br/>- `1y`: Son bir yıl |
+| `range` | sorgu | dize | hayır | `24h` | Şu anda biten zaman aralığı (veya bunun yerine from ve to gönderin).<br/>Yaygın değerler:<br/>- `15m`: Son 15 dakika<br/>- `1h`: Son bir saat<br/>- `6h`: Son 6 saat<br/>- `24h`: Son 24 saat<br/>- `7d`: Son 7 gün<br/>- `30d`: Son 30 gün<br/>- `90d`: Son 90 gün<br/>- `1y`: Son bir yıl |
 | `from` | sorgu | dize (date-time) | hayır |  | Zaman aralığının başlangıcı (ISO 8601, UTC önerilir). |
-| `to` | sorgu | dize (date-time) | hayır |  | Zaman aralığının sonu (ISO 8601); varsayılan olarak şu an. |
-| `groupBy` | sorgu | dize | hayır | `operation` | Gruplandırılacak boyut.<br/>Yaygın değerler:<br/>- `operation`: Uç nokta (yol şablonu) veya MCP aracı<br/>- `status`: HTTP durum kodu<br/>- `statusClass`: 2xx, 4xx, 5xx<br/>- `channel`: api, mcp-http, mcp<br/>- `transport`: HTTP veya stdio<br/>- `user`: Kullanıcı<br/>- `apiKey`: API anahtarı<br/>- `client`: OAuth/MCP istemcisi<br/>- `clientLabel`: İstemci adı<br/>- `caller`: Kullanıcı, anahtar veya istemci<br/>- `project`: Proje<br/>- `authMethod`: cookie, api_key, oauth, anonymous<br/>- `instance`: Web sunucusu örneği |
+| `to` | sorgu | dize (date-time) | hayır |  | Zaman aralığının sonu (ISO 8601); varsayılan şu an. |
+| `groupBy` | sorgu | dize | hayır | `operation` | Gruplama boyutu.<br/>Yaygın değerler:<br/>- `operation`: Uç nokta (rota şablonu) veya MCP aracı<br/>- `status`: HTTP durum kodu<br/>- `statusClass`: 2xx, 4xx, 5xx<br/>- `channel`: api, mcp-http, mcp<br/>- `transport`: HTTP veya stdio<br/>- `user`: Kullanıcı<br/>- `apiKey`: API anahtarı<br/>- `client`: OAuth/MCP istemcisi<br/>- `clientLabel`: İstemci adı<br/>- `caller`: Kullanıcı, anahtar veya istemci<br/>- `project`: Proje<br/>- `authMethod`: cookie, api_key, oauth, anonymous<br/>- `instance`: Web sunucusu örneği |
 | `projectId` | sorgu | dize | hayır |  | Yalnızca bu proje (proje kimliği). Erişebildiğiniz tüm projeler için boş bırakın. |
 | `userId` | sorgu | dize | hayır |  | Yalnızca bu kullanıcı (kullanıcı kimliği). |
 | `apiKeyId` | sorgu | dize | hayır |  | Yalnızca bu API anahtarı (anahtar kimliği). |
 | `clientId` | sorgu | dize | hayır |  | Yalnızca bu OAuth/MCP istemcisi (istemci kimliği). |
-| `transport` | sorgu | dize | hayır |  | Yalnızca bu aktarım yöntemi.<br/>Yaygın değerler:<br/>- `http`: HTTP<br/>- `stdio`: stdio üzerinden yerel MCP |
-| `maxGroups` | sorgu | tam sayı (int32) | hayır | `100` | Döndürülecek en fazla grup sayısı (kalanlar diğer olarak toplanır).<br/>Aralık: 1 ile sunucu sınırı arası. |
+| `transport` | sorgu | dize | hayır |  | Yalnızca bu aktarım.<br/>Yaygın değerler:<br/>- `http`: HTTP<br/>- `stdio`: stdio üzerinden yerel MCP |
+| `maxGroups` | sorgu | tam sayı (int32) | hayır | `100` | Döndürülecek en fazla grup sayısı (kalanlar other olarak toplanır).<br/>Aralık: 1 ile sunucu sınırı arası. |
 
 **Yanıtlar**
 
 | Durum | Anlamı | Gövde |
 |---|---|---|
-| `200` | Tamam | `application/json`: [`McpAnalytics`](#schema-mcpanalytics) |
-| `400` | Geçersiz İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `200` | OK | `application/json`: [`McpAnalytics`](#schema-mcpanalytics) |
+| `400` | Hatalı İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `401` | Yetkisiz | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `403` | Yasak | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `404` | Bulunamadı | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
@@ -485,14 +485,14 @@ Her projenin dizinleme istatistikleri ve performansı.
 
 | Ad | Konum | Tür | Zorunlu | Varsayılan | Açıklama |
 |---|---|---|---|---|---|
-| `history` | sorgu | tam sayı (int32) | hayır | `10` | Performans geçmişinde proje başına yer alacak son dizinleme çalışmalarının sayısı.<br/>Aralık: 1 ile sunucu sınırı arası. |
+| `history` | sorgu | tam sayı (int32) | hayır | `10` | Performans geçmişinde proje başına son çalışma sayısı.<br/>Aralık: 1 ile sunucu sınırı arası. |
 
 **Yanıtlar**
 
 | Durum | Anlamı | Gövde |
 |---|---|---|
-| `200` | Tamam | `application/json`: [`ProjectIndexingAnalytics`](#schema-projectindexinganalytics) dizisi |
-| `400` | Geçersiz İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `200` | OK | `application/json`: [`ProjectIndexingAnalytics`](#schema-projectindexinganalytics) dizisi |
+| `400` | Hatalı İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `401` | Yetkisiz | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `403` | Yasak | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `404` | Bulunamadı | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
@@ -507,7 +507,7 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 ## `GET /api/v1/admin/monitoring/search-quality` {#get-admin-monitoring-search-quality}
 
-Arama kalitesi göstergeleri (son günler veya from/to): sonuçsuz, düşük güven düzeyli ve kalitesi düşmüş aramalar, moda göre gecikme, dizinin güncelliği ve referans sorgu sonuçları.
+Arama kalitesi sinyalleri (son günler veya from/to): sonuçsuz, düşük güvenilirlikli ve kısıtlı aramalar, moda göre gecikme, dizin güncelliği ve referans sorgusu sonuçları.
 
 | | |
 |---|---|
@@ -521,14 +521,14 @@ Arama kalitesi göstergeleri (son günler veya from/to): sonuçsuz, düşük gü
 |---|---|---|---|---|---|
 | `days` | sorgu | tam sayı (int32) | hayır | `30` | Şu andan geriye doğru gün sayısı.<br/>Aralık: 1 ile 3660 arası. |
 | `from` | sorgu | dize (date-time) | hayır |  | Zaman aralığının başlangıcı (ISO 8601, UTC önerilir). |
-| `to` | sorgu | dize (date-time) | hayır |  | Zaman aralığının sonu (ISO 8601); varsayılan olarak şu an. |
+| `to` | sorgu | dize (date-time) | hayır |  | Zaman aralığının sonu (ISO 8601); varsayılan şu an. |
 
 **Yanıtlar**
 
 | Durum | Anlamı | Gövde |
 |---|---|---|
-| `200` | Tamam | `application/json`: [`SearchQualityReport`](#schema-searchqualityreport) |
-| `400` | Geçersiz İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `200` | OK | `application/json`: [`SearchQualityReport`](#schema-searchqualityreport) |
+| `400` | Hatalı İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `401` | Yetkisiz | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `403` | Yasak | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `404` | Bulunamadı | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
@@ -555,8 +555,8 @@ Arama kalitesi denetiminin referans sorguları.
 
 | Durum | Anlamı | Gövde |
 |---|---|---|
-| `200` | Tamam | `application/json`: [`ReferenceQueryResult`](#schema-referencequeryresult) dizisi |
-| `400` | Geçersiz İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `200` | OK | `application/json`: [`ReferenceQueryResult`](#schema-referencequeryresult) dizisi |
+| `400` | Hatalı İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `401` | Yetkisiz | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `403` | Yasak | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `404` | Bulunamadı | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
@@ -571,7 +571,7 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 ## `POST /api/v1/admin/monitoring/reference-queries` {#post-admin-monitoring-reference-queries}
 
-Bir referans sorgu ekleyin (sorgu, beklenen belge yolu, isteğe bağlı proje ve mod).
+Bir referans sorgusu ekle (sorgu, beklenen belge yolu, isteğe bağlı proje ve mod).
 
 | | |
 |---|---|
@@ -584,7 +584,7 @@ Bir referans sorgu ekleyin (sorgu, beklenen belge yolu, isteğe bağlı proje ve
 
 | Ad | Konum | Tür | Zorunlu | Varsayılan | Açıklama |
 |---|---|---|---|---|---|
-| `X-Requested-With` | üst bilgi | dize, şu değerlerden biri: `ContextIndex` | evet | `ContextIndex` | Tarayıcı oturumunun CSRF koruması: durumu değiştiren istekler tam olarak bu üst bilgiyi ve değeri göndermelidir (burada önceden doldurulmuştur). |
+| `X-Requested-With` | üst bilgi | dize, şu değerlerden biri: `ContextIndex` | evet | `ContextIndex` | Tarayıcı oturumunun CSRF koruması: durum değiştiren istekler tam olarak bu başlığı ve değeri göndermelidir (burada önceden doldurulmuştur). |
 
 **İstek gövdesi** (zorunlu)
 
@@ -592,7 +592,7 @@ Bir referans sorgu ekleyin (sorgu, beklenen belge yolu, isteğe bağlı proje ve
 |---|---|
 | `application/json` | [`ReferenceQueryRequest`](#schema-referencequeryrequest) |
 
-Örnek (Bir soru için bir belge bekleme):
+Örnek (Bir soru için beklenen belge):
 
 ```json
 {
@@ -608,7 +608,7 @@ Bir referans sorgu ekleyin (sorgu, beklenen belge yolu, isteğe bağlı proje ve
 | Durum | Anlamı | Gövde |
 |---|---|---|
 | `201` | Oluşturuldu | `application/json`: [`ReferenceQueryResult`](#schema-referencequeryresult) |
-| `400` | Geçersiz İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `400` | Hatalı İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `401` | Yetkisiz | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `403` | Yasak | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `404` | Bulunamadı | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
@@ -627,7 +627,7 @@ curl -X POST \
 
 ## `GET /api/v1/admin/monitoring/reference-queries/{id}` {#get-admin-monitoring-reference-queries-id}
 
-Son değerlendirmesiyle birlikte tek bir referans sorgu; oluşturulan bir referans sorgunun Location konumu.
+Son değerlendirmesiyle tek bir referans sorgusu; oluşturulan bir referans sorgusunun Location değeri.
 
 | | |
 |---|---|
@@ -639,14 +639,14 @@ Son değerlendirmesiyle birlikte tek bir referans sorgu; oluşturulan bir refera
 
 | Ad | Konum | Tür | Zorunlu | Varsayılan | Açıklama |
 |---|---|---|---|---|---|
-| `id` | yol | tam sayı (int64) | evet |  | Referans sorgu kimliği.<br/>Aralık: 1 ile sunucu sınırı arası. |
+| `id` | yol | tam sayı (int64) | evet |  | Referans sorgusu kimliği.<br/>Aralık: 1 ile sunucu sınırı arası. |
 
 **Yanıtlar**
 
 | Durum | Anlamı | Gövde |
 |---|---|---|
-| `200` | Tamam | `application/json`: [`ReferenceQueryResult`](#schema-referencequeryresult) |
-| `400` | Geçersiz İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `200` | OK | `application/json`: [`ReferenceQueryResult`](#schema-referencequeryresult) |
+| `400` | Hatalı İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `401` | Yetkisiz | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `403` | Yasak | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `404` | Bulunamadı | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
@@ -661,7 +661,7 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 ## `DELETE /api/v1/admin/monitoring/reference-queries/{id}` {#delete-admin-monitoring-reference-queries-id}
 
-Bir referans sorguyu silin.
+Bir referans sorgusunu sil.
 
 | | |
 |---|---|
@@ -674,15 +674,15 @@ Bir referans sorguyu silin.
 
 | Ad | Konum | Tür | Zorunlu | Varsayılan | Açıklama |
 |---|---|---|---|---|---|
-| `id` | yol | tam sayı (int64) | evet |  | Referans sorgu kimliği.<br/>Aralık: 1 ile sunucu sınırı arası. |
-| `X-Requested-With` | üst bilgi | dize, şu değerlerden biri: `ContextIndex` | evet | `ContextIndex` | Tarayıcı oturumunun CSRF koruması: durumu değiştiren istekler tam olarak bu üst bilgiyi ve değeri göndermelidir (burada önceden doldurulmuştur). |
+| `id` | yol | tam sayı (int64) | evet |  | Referans sorgusu kimliği.<br/>Aralık: 1 ile sunucu sınırı arası. |
+| `X-Requested-With` | üst bilgi | dize, şu değerlerden biri: `ContextIndex` | evet | `ContextIndex` | Tarayıcı oturumunun CSRF koruması: durum değiştiren istekler tam olarak bu başlığı ve değeri göndermelidir (burada önceden doldurulmuştur). |
 
 **Yanıtlar**
 
 | Durum | Anlamı | Gövde |
 |---|---|---|
 | `204` | İçerik Yok | Gövde yok |
-| `400` | Geçersiz İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `400` | Hatalı İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `401` | Yetkisiz | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `403` | Yasak | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `404` | Bulunamadı | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
@@ -699,7 +699,7 @@ curl -X DELETE \
 
 ## `POST /api/v1/admin/monitoring/reference-queries/evaluate` {#post-admin-monitoring-reference-queries-evaluate}
 
-Her referans sorguyu canlı dizinde çalıştırın (ilk 10 sonuç) ve sıralama ile gecikmeyi kaydedin.
+Her referans sorgusunu canlı dizine karşı çalıştır (ilk 10 sonuç) ve sırayı ve gecikmeyi kaydet.
 
 | | |
 |---|---|
@@ -712,14 +712,14 @@ Her referans sorguyu canlı dizinde çalıştırın (ilk 10 sonuç) ve sıralama
 
 | Ad | Konum | Tür | Zorunlu | Varsayılan | Açıklama |
 |---|---|---|---|---|---|
-| `X-Requested-With` | üst bilgi | dize, şu değerlerden biri: `ContextIndex` | evet | `ContextIndex` | Tarayıcı oturumunun CSRF koruması: durumu değiştiren istekler tam olarak bu üst bilgiyi ve değeri göndermelidir (burada önceden doldurulmuştur). |
+| `X-Requested-With` | üst bilgi | dize, şu değerlerden biri: `ContextIndex` | evet | `ContextIndex` | Tarayıcı oturumunun CSRF koruması: durum değiştiren istekler tam olarak bu başlığı ve değeri göndermelidir (burada önceden doldurulmuştur). |
 
 **Yanıtlar**
 
 | Durum | Anlamı | Gövde |
 |---|---|---|
-| `200` | Tamam | `application/json`: [`ReferenceEvaluationSummary`](#schema-referenceevaluationsummary) |
-| `400` | Geçersiz İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `200` | OK | `application/json`: [`ReferenceEvaluationSummary`](#schema-referenceevaluationsummary) |
+| `400` | Hatalı İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `401` | Yetkisiz | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `403` | Yasak | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `404` | Bulunamadı | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
@@ -736,7 +736,7 @@ curl -X POST \
 
 ## `GET /api/v1/admin/monitoring/models` {#get-admin-monitoring-models}
 
-Embedding modeli performansı: boyutlar, işlem hacmi, sorgu gecikmesi, bellek, kapsam ve yeniden dizinleme gereksinimleri (check=true kullanılabilirliği test eder).
+Embedding modeli performansı: boyutlar, işlem hızı, sorgu gecikmesi, bellek, kapsam ve yeniden dizinleme gereksinimleri (check=true kullanılabilirliği test eder).
 
 | | |
 |---|---|
@@ -748,14 +748,14 @@ Embedding modeli performansı: boyutlar, işlem hacmi, sorgu gecikmesi, bellek, 
 
 | Ad | Konum | Tür | Zorunlu | Varsayılan | Açıklama |
 |---|---|---|---|---|---|
-| `check` | sorgu | mantıksal | hayır | `false` | Ayrıca her modelin yüklenebildiğini ve örnek bir metin için embedding oluşturabildiğini test edin. |
+| `check` | sorgu | mantıksal | hayır | `false` | Ayrıca her modelin yüklenebildiğini ve örnek bir metin için embedding oluşturabildiğini test et. |
 
 **Yanıtlar**
 
 | Durum | Anlamı | Gövde |
 |---|---|---|
-| `200` | Tamam | `application/json`: [`ModelPerformanceReport`](#schema-modelperformancereport) |
-| `400` | Geçersiz İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `200` | OK | `application/json`: [`ModelPerformanceReport`](#schema-modelperformancereport) |
+| `400` | Hatalı İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `401` | Yetkisiz | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `403` | Yasak | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `404` | Bulunamadı | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
@@ -770,7 +770,7 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 ## `GET /api/v1/admin/monitoring/budgets` {#get-admin-monitoring-budgets}
 
-Geçerli kullanım ve kaynak bütçeleri (eşzamanlı dizinleme sayısı ve CPU/bellek bütçeleri, embedding işçileri, hız sınırları, yanıt boyutları).
+Geçerli kullanım ve kaynak bütçeleri (dizinleme eşzamanlılığı ve CPU/bellek bütçeleri, embedding çalışanları, hız sınırları, yanıt boyutları).
 
 | | |
 |---|---|
@@ -782,8 +782,8 @@ Geçerli kullanım ve kaynak bütçeleri (eşzamanlı dizinleme sayısı ve CPU/
 
 | Durum | Anlamı | Gövde |
 |---|---|---|
-| `200` | Tamam | `application/json`: [`BudgetReport`](#schema-budgetreport) |
-| `400` | Geçersiz İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `200` | OK | `application/json`: [`BudgetReport`](#schema-budgetreport) |
+| `400` | Hatalı İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `401` | Yetkisiz | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `403` | Yasak | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `404` | Bulunamadı | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
@@ -798,7 +798,7 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 ## `GET /api/v1/admin/monitoring/diagnostics-package` {#get-admin-monitoring-diagnostics-package}
 
-Hassas verilerden arındırılmış bir tanılama paketi indirin: format=zip (varsayılan: diagnostics.json ve CSV dosyaları), html (kendi başına kullanılabilen bir rapor) veya pdf (aynı rapor). Her biçimde aynı maskeleme uygulanır.
+Arındırılmış bir tanılama paketi indir: format=zip (varsayılan: diagnostics.json ve CSV dosyaları), html (bağımsız bir rapor) veya pdf (aynı rapor). Her biçimde aynı gizleme uygulanır.
 
 | | |
 |---|---|
@@ -810,14 +810,14 @@ Hassas verilerden arındırılmış bir tanılama paketi indirin: format=zip (va
 
 | Ad | Konum | Tür | Zorunlu | Varsayılan | Açıklama |
 |---|---|---|---|---|---|
-| `format` | sorgu | dize, şu değerlerden biri: `zip`, `html`, `pdf` | hayır | `zip` | Paket biçimi.<br/>İzin verilen değerler:<br/>- `zip`: diagnostics.json ve CSV dosyaları<br/>- `html`: Kendi başına kullanılabilen bir HTML raporu<br/>- `pdf`: Aynı raporun PDF biçimi |
+| `format` | sorgu | dize, şu değerlerden biri: `zip`, `html`, `pdf` | hayır | `zip` | Paket biçimi.<br/>İzin verilen değerler:<br/>- `zip`: diagnostics.json ve CSV dosyaları<br/>- `html`: Tek dosyadan oluşan bağımsız bir HTML raporu<br/>- `pdf`: Aynı rapor, PDF olarak |
 
 **Yanıtlar**
 
 | Durum | Anlamı | Gövde |
 |---|---|---|
-| `200` | Tamam | `application/zip`: dize (bayt)<br/>`text/html`: dize (bayt)<br/>`application/pdf`: dize (bayt) |
-| `400` | Geçersiz İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `200` | OK | `application/zip`: dize (byte)<br/>`text/html`: dize (byte)<br/>`application/pdf`: dize (byte) |
+| `400` | Hatalı İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `401` | Yetkisiz | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `403` | Yasak | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `404` | Bulunamadı | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
@@ -833,7 +833,7 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 ## `POST /api/v1/admin/monitoring/alerts/evaluate` {#post-admin-monitoring-alerts-evaluate}
 
-Uyarı eşiklerini şimdi değerlendirin ve açık bildirimleri döndürün.
+Uyarı eşiklerini şimdi değerlendir ve açık bildirimleri döndür.
 
 | | |
 |---|---|
@@ -846,14 +846,14 @@ Uyarı eşiklerini şimdi değerlendirin ve açık bildirimleri döndürün.
 
 | Ad | Konum | Tür | Zorunlu | Varsayılan | Açıklama |
 |---|---|---|---|---|---|
-| `X-Requested-With` | üst bilgi | dize, şu değerlerden biri: `ContextIndex` | evet | `ContextIndex` | Tarayıcı oturumunun CSRF koruması: durumu değiştiren istekler tam olarak bu üst bilgiyi ve değeri göndermelidir (burada önceden doldurulmuştur). |
+| `X-Requested-With` | üst bilgi | dize, şu değerlerden biri: `ContextIndex` | evet | `ContextIndex` | Tarayıcı oturumunun CSRF koruması: durum değiştiren istekler tam olarak bu başlığı ve değeri göndermelidir (burada önceden doldurulmuştur). |
 
 **Yanıtlar**
 
 | Durum | Anlamı | Gövde |
 |---|---|---|
-| `200` | Tamam | `application/json`: [`NotificationList`](#schema-notificationlist) |
-| `400` | Geçersiz İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `200` | OK | `application/json`: [`NotificationList`](#schema-notificationlist) |
+| `400` | Hatalı İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `401` | Yetkisiz | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `403` | Yasak | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `404` | Bulunamadı | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
@@ -871,7 +871,7 @@ curl -X POST \
 
 ## `POST /api/v1/admin/monitoring/retention/run` {#post-admin-monitoring-retention-run}
 
-İzleme verilerinin saklama kurallarını şimdi uygulayın (aksi takdirde günlük olarak uygulanır).
+İzleme verilerinin saklama kuralını şimdi uygula (aksi takdirde günde bir kez uygulanır).
 
 | | |
 |---|---|
@@ -884,14 +884,14 @@ curl -X POST \
 
 | Ad | Konum | Tür | Zorunlu | Varsayılan | Açıklama |
 |---|---|---|---|---|---|
-| `X-Requested-With` | üst bilgi | dize, şu değerlerden biri: `ContextIndex` | evet | `ContextIndex` | Tarayıcı oturumunun CSRF koruması: durumu değiştiren istekler tam olarak bu üst bilgiyi ve değeri göndermelidir (burada önceden doldurulmuştur). |
+| `X-Requested-With` | üst bilgi | dize, şu değerlerden biri: `ContextIndex` | evet | `ContextIndex` | Tarayıcı oturumunun CSRF koruması: durum değiştiren istekler tam olarak bu başlığı ve değeri göndermelidir (burada önceden doldurulmuştur). |
 
 **Yanıtlar**
 
 | Durum | Anlamı | Gövde |
 |---|---|---|
-| `200` | Tamam | `application/json`: [`MonitoringCleanupResult`](#schema-monitoringcleanupresult) |
-| `400` | Geçersiz İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `200` | OK | `application/json`: [`MonitoringCleanupResult`](#schema-monitoringcleanupresult) |
+| `400` | Hatalı İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `401` | Yetkisiz | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `403` | Yasak | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `404` | Bulunamadı | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
@@ -1596,7 +1596,7 @@ Bu sayfadaki istek ve yanıtların JSON nesneleri. Özellik adları `camelCase` 
 | `network` | [`NetworkInterfaceMetrics`](#schema-networkinterfacemetrics) dizisi | hayır |  |
 | `temperatures` | [`TemperatureMetrics`](#schema-temperaturemetrics) dizisi | hayır |  |
 | `process` | [`ProcessMetrics`](#schema-processmetrics) | evet |  |
-| `unavailable` | dizeden dizeye eşleme | hayır |  |
+| `unavailable` | dize anahtarlardan dize değerlerine eşleme | hayır |  |
 | `collectionMilliseconds` | sayı (double) | hayır |  |
 | `gpuUtilizationPercent` | sayı (double), null olabilir | hayır |  |
 | `networkReceiveBytesPerSecond` | sayı (double), null olabilir | hayır |  |

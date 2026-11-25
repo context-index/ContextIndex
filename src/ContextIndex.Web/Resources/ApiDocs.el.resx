@@ -890,4 +890,95 @@ strings, οι τιμές null παραλείπονται.
   <data name="Accept_the_license_shown_ad18a06e" xml:space="preserve"><value>Αποδοχή της άδειας που εμφανίστηκε από τη λήψη</value></data>
   <data name="Unload_the_model_of_4c2e7382" xml:space="preserve"><value>Αποφόρτωση του μοντέλου ενός τοπικού προφίλ ενσωματώσεων και αποδέσμευση της μνήμης του (καταγράφεται)· φορτώνεται ξανά στην επόμενη χρήση.</value></data>
   <data name="Calls_that_run_now_988c762a" xml:space="preserve"><value>Οι κλήσεις που εκτελούνται ολοκληρώνονται πρώτα· οι συνεδρίες ONNX Runtime τους αποδεσμεύονται μετά. Το unloaded είναι false όταν το μοντέλο δεν ήταν φορτωμένο. Τα προφίλ διακομιστών ενσωματώσεων (Ollama, συμβατοί με OpenAI) απορρίπτονται.</value></data>
+  <data name="Groups_39bbb719" xml:space="preserve"><value>Ομάδες</value></data>
+  <data name="Group_34ca0e76" xml:space="preserve"><value>Ομάδα</value></data>
+  <data name="Endpoints_fce7fec2" xml:space="preserve"><value>Τελικά σημεία</value></data>
+  <data name="Access_ec5ba0ab" xml:space="preserve"><value>Πρόσβαση</value></data>
+  <data name="0_endpoints_in_1_9d2209a3" xml:space="preserve"><value>{0} τελικά σημεία σε {1} ομάδες.</value></data>
+  <data name="All_endpoints_bf0a2b33" xml:space="preserve"><value>Όλα τα τελικά σημεία</value></data>
+  <data name="Endpoint_3df9726c" xml:space="preserve"><value>Τελικό σημείο</value></data>
+  <data name="Summary_8e76a94a" xml:space="preserve"><value>Σύνοψη</value></data>
+  <data name="Public_591935b1" xml:space="preserve"><value>Δημόσια</value></data>
+  <data name="Read_9b9a8d05" xml:space="preserve"><value>Ανάγνωση</value></data>
+  <data name="Session_6959b415" xml:space="preserve"><value>Συνεδρία</value></data>
+  <data name="Administrator_e7d3e769" xml:space="preserve"><value>Διαχειριστής</value></data>
+  <data name="API_reference_484ee9bb" xml:space="preserve"><value>Αναφορά API</value></data>
+  <data name="Every_endpoint_of_the_7835ab76" xml:space="preserve"><value>Κάθε τελικό σημείο του HTTP API του ContextIndex με παραμέτρους, σώματα αιτημάτων και αποκρίσεων, κωδικούς κατάστασης και παραδείγματα curl.</value></data>
+  <data name="The_reference_of_every_16a41f33" xml:space="preserve"><value>Η αναφορά όλων των τελικών σημείων του HTTP API κάτω από το `/api/v1`.</value></data>
+  <data name="The_0_endpoints_of_785aaa69" xml:space="preserve"><value>Τα τελικά σημεία της ομάδας {0} του HTTP API του ContextIndex με παραμέτρους, σώματα αιτημάτων και αποκρίσεων, κωδικούς κατάστασης και παραδείγματα curl.</value></data>
+  <data name="The_endpoints_of_the_7601a05d" xml:space="preserve"><value>Τα τελικά σημεία της ομάδας *{0}*. Πώς διαβάζεται αυτή η σελίδα: [Αναφορά API](../reference).</value></data>
+  <data name="Authentication_66880d2d" xml:space="preserve"><value>Έλεγχος ταυτότητας</value></data>
+  <data name="CSRF_header_8692351a" xml:space="preserve"><value>Κεφαλίδα CSRF</value></data>
+  <data name="X_Requested_With_ContextIndex_5ab6c569" xml:space="preserve"><value>`X-Requested-With: ContextIndex` με τη συνεδρία προγράμματος περιήγησης ([γιατί](../authentication#the-csrf-header))</value></data>
+  <data name="Rate_limit_c70aef6b" xml:space="preserve"><value>Όριο ρυθμού αιτημάτων</value></data>
+  <data name="Parameters_e68b36b1" xml:space="preserve"><value>Παράμετροι</value></data>
+  <data name="Name_dcd1d522" xml:space="preserve"><value>Όνομα</value></data>
+  <data name="In_8bc1d53c" xml:space="preserve"><value>Θέση</value></data>
+  <data name="Type_baaddf70" xml:space="preserve"><value>Τύπος</value></data>
+  <data name="Required_4850b174" xml:space="preserve"><value>Υποχρεωτικό</value></data>
+  <data name="Default_21b111cb" xml:space="preserve"><value>Προεπιλογή</value></data>
+  <data name="Description_526e0087" xml:space="preserve"><value>Περιγραφή</value></data>
+  <data name="path_a0af9f86" xml:space="preserve"><value>διαδρομή</value></data>
+  <data name="query_a8b77192" xml:space="preserve"><value>ερώτημα</value></data>
+  <data name="header_1e0584a2" xml:space="preserve"><value>κεφαλίδα</value></data>
+  <data name="cookie_d7e83e28" xml:space="preserve"><value>cookie</value></data>
+  <data name="yes_8a798890" xml:space="preserve"><value>ναι</value></data>
+  <data name="no_9390298f" xml:space="preserve"><value>όχι</value></data>
+  <data name="Request_body_a9b31e37" xml:space="preserve"><value>Σώμα αιτήματος</value></data>
+  <data name="required_d0a36305" xml:space="preserve"><value>υποχρεωτικό</value></data>
+  <data name="optional_ec91fdd9" xml:space="preserve"><value>προαιρετικό</value></data>
+  <data name="Content_type_6f51cb04" xml:space="preserve"><value>Τύπος περιεχομένου</value></data>
+  <data name="Schema_07b091a3" xml:space="preserve"><value>Σχήμα</value></data>
+  <data name="Example_872887e5" xml:space="preserve"><value>Παράδειγμα:</value></data>
+  <data name="Example_0_ac23939f" xml:space="preserve"><value>Παράδειγμα ({0}):</value></data>
+  <data name="Responses_9b4c6d73" xml:space="preserve"><value>Αποκρίσεις</value></data>
+  <data name="Status_920e413c" xml:space="preserve"><value>Κατάσταση</value></data>
+  <data name="Meaning_1f5d64b9" xml:space="preserve"><value>Σημασία</value></data>
+  <data name="Body_6ccaa641" xml:space="preserve"><value>Σώμα</value></data>
+  <data name="No_body_e5c6c602" xml:space="preserve"><value>Χωρίς σώμα</value></data>
+  <data name="Example_d029f87e" xml:space="preserve"><value>Παράδειγμα</value></data>
+  <data name="problem_details_errors_the_39a1e3a3" xml:space="preserve"><value>[λεπτομέρειες προβλήματος](../errors#the-format)</value></data>
+  <data name="Public_no_credentials_needed_c7838f9e" xml:space="preserve"><value>Δημόσια: δεν απαιτούνται διαπιστευτήρια.</value></data>
+  <data name="Read_any_authenticated_caller_bcc9a5d6" xml:space="preserve"><value>Ανάγνωση: κάθε καλών με έλεγχο ταυτότητας. Είναι ορατά μόνο τα έργα που επιτρέπεται να διαβάσει ο καλών· για άλλο έργο επιστρέφεται `404`.</value></data>
+  <data name="Session_a_signed_in_90ce2e3d" xml:space="preserve"><value>Συνεδρία: συνδεδεμένος χρήστης. Τα τελικά σημεία ενός έργου ελέγχουν επίσης το δικαίωμα πρόσβασης σε αυτό το έργο ([ποιος μπορεί να καλέσει τι](../authentication#who-may-call-what)).</value></data>
+  <data name="Administrator_the_administrator_role_5182ddc1" xml:space="preserve"><value>Διαχειριστής: ο ρόλος διαχειριστή.</value></data>
+  <data name="None_dc937b59" xml:space="preserve"><value>Κανένας</value></data>
+  <data name="API_key_in_X_812a95b8" xml:space="preserve"><value>Κλειδί API στο `X-Api-Key`</value></data>
+  <data name="Authorization_Bearer_with_an_8a25c3e4" xml:space="preserve"><value>`Authorization: Bearer` με κλειδί API (`cix_…`) ή token πρόσβασης OAuth (εύρος `contextindex.read`)</value></data>
+  <data name="browser_session_cookie_ContextIndex_6d54193c" xml:space="preserve"><value>συνεδρία προγράμματος περιήγησης (cookie `ContextIndex.Auth`)</value></data>
+  <data name="0_only_API_keys_618b9d5c" xml:space="preserve"><value>Μόνο {0}: τα κλειδιά API και τα tokens OAuth λαμβάνουν `403`</value></data>
+  <data name="No_limit_f7fcff0d" xml:space="preserve"><value>Χωρίς όριο</value></data>
+  <data name="API_versioning_rate_limits_91d28c23" xml:space="preserve"><value>[API](../versioning#rate-limits): ανά κλειδί API, διαφορετικά ανά χρήστη, διαφορετικά ανά διεύθυνση πελάτη</value></data>
+  <data name="Plugin_administration_versioning_rate_6543b99d" xml:space="preserve"><value>[Διαχείριση πρόσθετων](../versioning#rate-limits): ανά κλειδί API, διαφορετικά ανά χρήστη, διαφορετικά ανά διεύθυνση πελάτη</value></data>
+  <data name="Policy_0_rate_limits_169370c7" xml:space="preserve"><value>Πολιτική `{0}` ([όρια ρυθμού αιτημάτων](../versioning#rate-limits))</value></data>
+  <data name="Schemas_bdae3cfc" xml:space="preserve"><value>Σχήματα</value></data>
+  <data name="The_JSON_objects_of_f61dbfb6" xml:space="preserve"><value>Τα αντικείμενα JSON των αιτημάτων και των αποκρίσεων αυτής της σελίδας. Τα ονόματα ιδιοτήτων είναι σε `camelCase`· οι ιδιότητες με τιμή `null` παραλείπονται από τις αποκρίσεις.</value></data>
+  <data name="Property_40040cb1" xml:space="preserve"><value>Ιδιότητα</value></data>
+  <data name="Type_0_288acb67" xml:space="preserve"><value>Τύπος: {0}.</value></data>
+  <data name="At_least_0_characters_f8f1b2a9" xml:space="preserve"><value>Τουλάχιστον {0} χαρακτήρες.</value></data>
+  <data name="At_most_0_characters_cd93cbb3" xml:space="preserve"><value>Το πολύ {0} χαρακτήρες.</value></data>
+  <data name="Minimum_0_b5f59342" xml:space="preserve"><value>Ελάχιστο: {0}.</value></data>
+  <data name="Maximum_0_53d698fc" xml:space="preserve"><value>Μέγιστο: {0}.</value></data>
+  <data name="Pattern_0_3cc7d3f5" xml:space="preserve"><value>Μοτίβο: `{0}`.</value></data>
+  <data name="any_d6a7cd2a" xml:space="preserve"><value>οποιοσδήποτε</value></data>
+  <data name="string_473287f8" xml:space="preserve"><value>συμβολοσειρά</value></data>
+  <data name="integer_2dba2454" xml:space="preserve"><value>ακέραιος</value></data>
+  <data name="number_12886f9d" xml:space="preserve"><value>αριθμός</value></data>
+  <data name="boolean_bf84d3d6" xml:space="preserve"><value>λογική τιμή</value></data>
+  <data name="object_2958d416" xml:space="preserve"><value>αντικείμενο</value></data>
+  <data name="array_of_0_f9188df5" xml:space="preserve"><value>πίνακας από {0}</value></data>
+  <data name="array_of_string_6b2a5d2d" xml:space="preserve"><value>πίνακας συμβολοσειρών</value></data>
+  <data name="array_of_integer_52faad59" xml:space="preserve"><value>πίνακας ακεραίων</value></data>
+  <data name="array_of_number_834d00fd" xml:space="preserve"><value>πίνακας αριθμών</value></data>
+  <data name="array_of_boolean_28ac7d99" xml:space="preserve"><value>πίνακας λογικών τιμών</value></data>
+  <data name="array_of_object_49c81dc1" xml:space="preserve"><value>πίνακας αντικειμένων</value></data>
+  <data name="map_of_string_to_1439f05b" xml:space="preserve"><value>αντιστοίχιση συμβολοσειρών σε τιμές τύπου {0}</value></data>
+  <data name="one_of_0_be67f95b" xml:space="preserve"><value>μία από τις τιμές {0}</value></data>
+  <data name="0_one_of_1_2476b952" xml:space="preserve"><value>{0}, μία από τις τιμές {1}</value></data>
+  <data name="0_nullable_92b4bc65" xml:space="preserve"><value>{0}, με δυνατότητα null</value></data>
+  <data name="0_or_1_e30be14f" xml:space="preserve"><value>{0} ή {1}</value></data>
+  <data name="0_and_1_8bfee721" xml:space="preserve"><value>{0} και {1}</value></data>
+  <data name="0_1_b5e7ec28" xml:space="preserve"><value>{0}, {1}</value></data>
+  <data name="0_1_d798c981" xml:space="preserve"><value>{0}· {1}</value></data>
+  <data name="0_1_fb62fe2a" xml:space="preserve"><value>{0}: {1}</value></data>
 </root>

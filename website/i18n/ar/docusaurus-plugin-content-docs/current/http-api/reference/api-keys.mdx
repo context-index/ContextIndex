@@ -28,9 +28,9 @@ toc_max_heading_level: 2
 
 **المعلمات**
 
-| الاسم | في | النوع | مطلوب | افتراضي | الوصف |
+| الاسم | الموضع | النوع | مطلوب | الافتراضي | الوصف |
 |---|---|---|---|---|---|
-| `all` | query | boolean | لا | `false` | للمسؤولين: سرد مفاتيح جميع المستخدمين بدلًا من مفاتيحك فقط. |
+| `all` | الاستعلام | قيمة منطقية | لا | `false` | للمسؤولين: سرد مفاتيح جميع المستخدمين بدلًا من مفاتيحك فقط. |
 
 **الاستجابات**
 
@@ -63,9 +63,9 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 **المعلمات**
 
-| الاسم | في | النوع | مطلوب | افتراضي | الوصف |
+| الاسم | الموضع | النوع | مطلوب | الافتراضي | الوصف |
 |---|---|---|---|---|---|
-| `X-Requested-With` | header | string، إحدى القيم `ContextIndex` | نعم | `ContextIndex` | حماية CSRF لجلسة المتصفح: يجب أن ترسل الطلبات التي تغيّر الحالة هذه الترويسة وهذه القيمة بالضبط (معبّأة مسبقًا هنا). |
+| `X-Requested-With` | الترويسة | سلسلة نصية، إحدى القيم `ContextIndex` | نعم | `ContextIndex` | حماية CSRF لجلسة المتصفح: يجب أن ترسل الطلبات التي تغيّر الحالة هذه الترويسة وهذه القيمة بالضبط (معبّأة مسبقًا هنا). |
 
 **متن الطلب** (مطلوب)
 
@@ -120,10 +120,10 @@ curl -X POST \
 
 **المعلمات**
 
-| الاسم | في | النوع | مطلوب | افتراضي | الوصف |
+| الاسم | الموضع | النوع | مطلوب | الافتراضي | الوصف |
 |---|---|---|---|---|---|
-| `id` | path | string (uuid) | نعم |  | معرّف مفتاح API (قيمة id في قائمة المفاتيح؛ وليس القيمة السرية). |
-| `X-Requested-With` | header | string، إحدى القيم `ContextIndex` | نعم | `ContextIndex` | حماية CSRF لجلسة المتصفح: يجب أن ترسل الطلبات التي تغيّر الحالة هذه الترويسة وهذه القيمة بالضبط (معبّأة مسبقًا هنا). |
+| `id` | المسار | سلسلة نصية (uuid) | نعم |  | معرّف مفتاح API (قيمة id في قائمة المفاتيح؛ وليس القيمة السرية). |
+| `X-Requested-With` | الترويسة | سلسلة نصية، إحدى القيم `ContextIndex` | نعم | `ContextIndex` | حماية CSRF لجلسة المتصفح: يجب أن ترسل الطلبات التي تغيّر الحالة هذه الترويسة وهذه القيمة بالضبط (معبّأة مسبقًا هنا). |
 
 **الاستجابات**
 
@@ -153,33 +153,33 @@ curl -X DELETE \
 
 | الخاصية | النوع | مطلوب | الوصف |
 |---|---|---|---|
-| `id` | string (uuid) | نعم |  |
-| `name` | string | نعم |  |
-| `prefix` | string | نعم |  |
-| `ownerUserId` | string | نعم |  |
-| `projectIds` | مصفوفة من string | نعم |  |
-| `createdAt` | string (date-time) | نعم |  |
-| `expiresAt` | string (date-time)، يقبل null | نعم |  |
-| `lastUsedAt` | string (date-time)، يقبل null | نعم |  |
-| `revokedAt` | string (date-time)، يقبل null | نعم |  |
+| `id` | سلسلة نصية (uuid) | نعم |  |
+| `name` | سلسلة نصية | نعم |  |
+| `prefix` | سلسلة نصية | نعم |  |
+| `ownerUserId` | سلسلة نصية | نعم |  |
+| `projectIds` | مصفوفة من السلاسل النصية | نعم |  |
+| `createdAt` | سلسلة نصية (date-time) | نعم |  |
+| `expiresAt` | سلسلة نصية (date-time)، يقبل null | نعم |  |
+| `lastUsedAt` | سلسلة نصية (date-time)، يقبل null | نعم |  |
+| `revokedAt` | سلسلة نصية (date-time)، يقبل null | نعم |  |
 
 ### `CreateApiKeyRequest` {#schema-createapikeyrequest}
 
 | الخاصية | النوع | مطلوب | الوصف |
 |---|---|---|---|
-| `name` | string | نعم |  |
-| `projectIds` | مصفوفة من string، يقبل null | نعم |  |
-| `expiresInDays` | integer (int32)، يقبل null | نعم |  |
+| `name` | سلسلة نصية | نعم |  |
+| `projectIds` | مصفوفة من السلاسل النصية، يقبل null | نعم |  |
+| `expiresInDays` | عدد صحيح (int32)، يقبل null | نعم |  |
 
 ### `CreatedApiKeyResponse` {#schema-createdapikeyresponse}
 
 | الخاصية | النوع | مطلوب | الوصف |
 |---|---|---|---|
-| `id` | string (uuid) | نعم |  |
-| `name` | string | نعم |  |
-| `prefix` | string | نعم |  |
-| `secret` | string | نعم |  |
-| `expiresAt` | string (date-time)، يقبل null | نعم |  |
-| `projectIds` | مصفوفة من string | نعم |  |
+| `id` | سلسلة نصية (uuid) | نعم |  |
+| `name` | سلسلة نصية | نعم |  |
+| `prefix` | سلسلة نصية | نعم |  |
+| `secret` | سلسلة نصية | نعم |  |
+| `expiresAt` | سلسلة نصية (date-time)، يقبل null | نعم |  |
+| `projectIds` | مصفوفة من السلاسل النصية | نعم |  |
 
 {/* END GENERATED API REFERENCE */}

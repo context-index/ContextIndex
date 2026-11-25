@@ -18,33 +18,33 @@ So liest du diese Seite und die `curl`-Beispiele: [API-Referenz](../reference).
 
 | Endpunkt | Zusammenfassung | Zugriff |
 |---|---|---|
-| [`GET /api/v1/admin/monitoring/settings`](#get-admin-monitoring-settings) | Überwachungseinstellungen (Abtastung, Aufbewahrung, Warnschwellen). | Administrator |
-| [`PUT /api/v1/admin/monitoring/settings`](#put-admin-monitoring-settings) | Die Überwachungseinstellungen ersetzen (validiert, im Audit-Protokoll erfasst). | Administrator |
-| [`GET /api/v1/admin/monitoring/dashboard`](#get-admin-monitoring-dashboard) | Betriebsübersicht: Projekte, Wissen, Indexzustand, API/MCP-Aktivität, Ressourcen, Speicher und offene Benachrichtigungen. | Administrator |
-| [`GET /api/v1/admin/monitoring/resource-indicator`](#get-admin-monitoring-resource-indicator) | Kompakte Live-Ressourcenanzeige (CPU, RAM, GPU, sofern verfügbar) für die Navigationsleiste. | Administrator |
-| [`GET /api/v1/admin/monitoring/resources`](#get-admin-monitoring-resources) | Aktuelle Host-, Prozess-, Container-, GPU-, Datenträger-, Netzwerk- und Sensorressourcen. | Administrator |
-| [`GET /api/v1/admin/monitoring/resources/live`](#get-admin-monitoring-resources-live) | Die im Arbeitsspeicher vorgehaltenen Messwerte (standardmässig die letzten 5 Minuten, höchstens 15; einer pro Abtastintervall, älteste zuerst). | Administrator |
-| [`GET /api/v1/admin/monitoring/resources/history`](#get-admin-monitoring-resources-history) | Ressourcenzeitreihen: Rohmesswerte bis zu 1 h (im Arbeitsspeicher), Minutenaggregate bis zu 2 Tagen, Stundenaggregate bis zu 60 Tagen, darüber hinaus Tagesaggregate (Zeitraum 1h/24h/7d/30d/90d/1y oder from/to). | Administrator |
-| [`GET /api/v1/admin/monitoring/storage`](#get-admin-monitoring-storage) | Zeilen pro Tag, geschätzte Zeilengrösse und Aufbewahrung jeder Art gespeicherter Verlaufsdaten (Speicherbedarf der gewählten Aufbewahrung). | Administrator |
-| [`GET /api/v1/admin/monitoring/requests`](#get-admin-monitoring-requests) | Analyse der HTTP-API-Anfragen (und MCP-Anfragen): Gesamtzahlen, Rate, Statuscodes, Latenzperzentile, Nutzdatengrössen, Ratenbegrenzungen und Authentifizierungsfehler, nach einer Dimension gruppiert. | Administrator |
-| [`GET /api/v1/admin/monitoring/requests/export`](#get-admin-monitoring-requests-export) | Aggregierte Anfrageanalyse als CSV oder JSON exportieren (nur Aggregate, keine einzelnen Anfragen). | Administrator |
-| [`GET /api/v1/admin/monitoring/mcp`](#get-admin-monitoring-mcp) | MCP-Analyse: Tool-Aufrufe nach Tool, Transport (HTTP/stdio), Client, Benutzer und Projekt; Authentifizierungsfehler am Endpunkt und aktive Sitzungen. | Administrator |
+| [`GET /api/v1/admin/monitoring/settings`](#get-admin-monitoring-settings) | Überwachungseinstellungen (Messintervall, Aufbewahrung, Warnschwellen). | Administrator |
+| [`PUT /api/v1/admin/monitoring/settings`](#put-admin-monitoring-settings) | Die Überwachungseinstellungen ersetzen (validiert, auditiert). | Administrator |
+| [`GET /api/v1/admin/monitoring/dashboard`](#get-admin-monitoring-dashboard) | Betriebs-Dashboard: Projekte, Wissen, Indexzustand, API/MCP-Aktivität, Ressourcen, Speicher und offene Benachrichtigungen. | Administrator |
+| [`GET /api/v1/admin/monitoring/resource-indicator`](#get-admin-monitoring-resource-indicator) | Kompakte Live-Ressourcenanzeige (CPU, RAM, GPU falls verfügbar) für die Navigationsleiste. | Administrator |
+| [`GET /api/v1/admin/monitoring/resources`](#get-admin-monitoring-resources) | Aktuelle Ressourcen von Host, Prozess, Container, GPU, Datenträgern, Netzwerk und Sensoren. | Administrator |
+| [`GET /api/v1/admin/monitoring/resources/live`](#get-admin-monitoring-resources-live) | Die im Arbeitsspeicher gehaltenen Messwerte (Standard: die letzten 5 Minuten, höchstens 15; einer pro Messintervall, älteste zuerst). | Administrator |
+| [`GET /api/v1/admin/monitoring/resources/history`](#get-admin-monitoring-resources-history) | Ressourcen-Zeitreihen: Rohwerte bis 1 h (im Arbeitsspeicher), Minutenwerte bis 2 Tage, Stundenwerte bis 60 Tage, darüber hinaus Tageswerte (Zeitraum 1h/24h/7d/30d/90d/1y oder from/to). | Administrator |
+| [`GET /api/v1/admin/monitoring/storage`](#get-admin-monitoring-storage) | Zeilen pro Tag, geschätzte Zeilengrösse und Aufbewahrung jeder Art gespeicherter Verläufe (Speicherkosten der gewählten Aufbewahrung). | Administrator |
+| [`GET /api/v1/admin/monitoring/requests`](#get-admin-monitoring-requests) | Anfrage-Auswertungen der HTTP-API (und von MCP): Summen, Rate, Statuscodes, Latenzperzentile, Nutzlastgrössen, Ratenbegrenzungen und Authentifizierungsfehler, gruppiert nach einer Dimension. | Administrator |
+| [`GET /api/v1/admin/monitoring/requests/export`](#get-admin-monitoring-requests-export) | Aggregierte Anfrage-Auswertungen als CSV oder JSON exportieren (nur Aggregate, keine einzelnen Anfragen). | Administrator |
+| [`GET /api/v1/admin/monitoring/mcp`](#get-admin-monitoring-mcp) | MCP-Auswertungen: Tool-Aufrufe pro Tool, Transport (HTTP/stdio), Client, Benutzer und Projekt; Authentifizierungsfehler am Endpunkt und aktive Sitzungen. | Administrator |
 | [`GET /api/v1/admin/monitoring/indexing`](#get-admin-monitoring-indexing) | Indizierungsstatistiken und Leistung aller Projekte. | Administrator |
-| [`GET /api/v1/admin/monitoring/search-quality`](#get-admin-monitoring-search-quality) | Signale zur Suchqualität (letzte Tage oder from/to): Suchen ohne Ergebnisse, mit geringer Sicherheit und mit eingeschränktem Suchmodus, Latenz nach Modus, Indexaktualität und Ergebnisse der Referenzanfragen. | Administrator |
+| [`GET /api/v1/admin/monitoring/search-quality`](#get-admin-monitoring-search-quality) | Signale zur Suchqualität (letzte Tage oder from/to): Suchen ohne Treffer, mit geringer Sicherheit und im eingeschränkten Modus, Latenz nach Modus, Aktualität des Index und Ergebnisse der Referenzanfragen. | Administrator |
 | [`GET /api/v1/admin/monitoring/reference-queries`](#get-admin-monitoring-reference-queries) | Referenzanfragen der Suchqualitätsprüfung. | Administrator |
-| [`POST /api/v1/admin/monitoring/reference-queries`](#post-admin-monitoring-reference-queries) | Eine Referenzanfrage hinzufügen (Abfrage, erwarteter Dokumentpfad, optional Projekt und Modus). | Administrator |
+| [`POST /api/v1/admin/monitoring/reference-queries`](#post-admin-monitoring-reference-queries) | Eine Referenzanfrage hinzufügen (Anfrage, erwarteter Dokumentpfad, optional Projekt und Modus). | Administrator |
 | [`GET /api/v1/admin/monitoring/reference-queries/{id}`](#get-admin-monitoring-reference-queries-id) | Eine Referenzanfrage mit ihrer letzten Auswertung; die Location einer erstellten Referenzanfrage. | Administrator |
 | [`DELETE /api/v1/admin/monitoring/reference-queries/{id}`](#delete-admin-monitoring-reference-queries-id) | Eine Referenzanfrage löschen. | Administrator |
-| [`POST /api/v1/admin/monitoring/reference-queries/evaluate`](#post-admin-monitoring-reference-queries-evaluate) | Alle Referenzanfragen gegen den aktuellen Index ausführen (Top 10) und Rang und Latenz speichern. | Administrator |
-| [`GET /api/v1/admin/monitoring/models`](#get-admin-monitoring-models) | Leistung der Embedding-Modelle: Dimensionen, Durchsatz, Abfragelatenz, Arbeitsspeicher, Abdeckung und Anforderungen an die Neuindizierung (check=true prüft die Verfügbarkeit). | Administrator |
-| [`GET /api/v1/admin/monitoring/budgets`](#get-admin-monitoring-budgets) | Wirksame Nutzungs- und Ressourcenbudgets (Parallelität der Indizierung und CPU-/Arbeitsspeicherbudgets, Embedding-Worker, Ratenbegrenzungen, Antwortgrössen). | Administrator |
+| [`POST /api/v1/admin/monitoring/reference-queries/evaluate`](#post-admin-monitoring-reference-queries-evaluate) | Jede Referenzanfrage gegen den aktuellen Index ausführen (Top 10) und Rang und Latenz speichern. | Administrator |
+| [`GET /api/v1/admin/monitoring/models`](#get-admin-monitoring-models) | Leistung der Embedding-Modelle: Dimensionen, Durchsatz, Abfragelatenz, Speicher, Abdeckung und Neuindizierungsbedarf (check=true prüft die Verfügbarkeit). | Administrator |
+| [`GET /api/v1/admin/monitoring/budgets`](#get-admin-monitoring-budgets) | Geltende Nutzungs- und Ressourcenbudgets (Parallelität der Indizierung und CPU-/Speicherbudgets, Embedding-Worker, Ratenbegrenzungen, Antwortgrössen). | Administrator |
 | [`GET /api/v1/admin/monitoring/diagnostics-package`](#get-admin-monitoring-diagnostics-package) | Ein bereinigtes Diagnosepaket herunterladen: format=zip (Standard: diagnostics.json und CSV-Dateien), html (ein eigenständiger Bericht) oder pdf (derselbe Bericht). Identische Schwärzung in jedem Format. | Administrator |
 | [`POST /api/v1/admin/monitoring/alerts/evaluate`](#post-admin-monitoring-alerts-evaluate) | Die Warnschwellen jetzt auswerten und die offenen Benachrichtigungen zurückgeben. | Administrator |
-| [`POST /api/v1/admin/monitoring/retention/run`](#post-admin-monitoring-retention-run) | Die Aufbewahrungsregeln der Überwachung jetzt anwenden (ansonsten täglich). | Administrator |
+| [`POST /api/v1/admin/monitoring/retention/run`](#post-admin-monitoring-retention-run) | Die Aufbewahrungsfristen der Überwachungsdaten jetzt anwenden (sonst täglich). | Administrator |
 
 ## `GET /api/v1/admin/monitoring/settings` {#get-admin-monitoring-settings}
 
-Überwachungseinstellungen (Abtastung, Aufbewahrung, Warnschwellen).
+Überwachungseinstellungen (Messintervall, Aufbewahrung, Warnschwellen).
 
 | | |
 |---|---|
@@ -58,7 +58,7 @@ So liest du diese Seite und die `curl`-Beispiele: [API-Referenz](../reference).
 |---|---|---|
 | `200` | OK | `application/json`: [`MonitoringSettings`](#schema-monitoringsettings) |
 | `400` | Ungültige Anfrage | `application/problem+json`: [Problemdetails](../errors#the-format) |
-| `401` | Nicht authentifiziert | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `401` | Nicht autorisiert | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `403` | Verboten | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `404` | Nicht gefunden | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `429` | Zu viele Anfragen | `application/problem+json`: [Problemdetails](../errors#the-format) |
@@ -72,7 +72,7 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 ## `PUT /api/v1/admin/monitoring/settings` {#put-admin-monitoring-settings}
 
-Die Überwachungseinstellungen ersetzen (validiert, im Audit-Protokoll erfasst).
+Die Überwachungseinstellungen ersetzen (validiert, auditiert).
 
 | | |
 |---|---|
@@ -83,9 +83,9 @@ Die Überwachungseinstellungen ersetzen (validiert, im Audit-Protokoll erfasst).
 
 **Parameter**
 
-| Name | In | Typ | Erforderlich | Standard | Beschreibung |
+| Name | Ort | Typ | Erforderlich | Standardwert | Beschreibung |
 |---|---|---|---|---|---|
-| `X-Requested-With` | Header | Zeichenfolge, einer der Werte `ContextIndex` | ja | `ContextIndex` | CSRF-Schutz der Browsersitzung: Zustandsändernde Anfragen müssen genau diesen Header und Wert senden (hier vorausgefüllt). |
+| `X-Requested-With` | Header | Zeichenfolge, einer der Werte `ContextIndex` | ja | `ContextIndex` | CSRF-Schutz der Browser-Sitzung: Zustandsändernde Anfragen müssen genau diesen Header mit diesem Wert senden (hier vorausgefüllt). |
 
 **Anfrageinhalt** (erforderlich)
 
@@ -134,7 +134,7 @@ Beispiel (Standardwerte):
 |---|---|---|
 | `200` | OK | `application/json`: [`MonitoringSettings`](#schema-monitoringsettings) |
 | `400` | Ungültige Anfrage | `application/problem+json`: [Problemdetails](../errors#the-format) |
-| `401` | Nicht authentifiziert | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `401` | Nicht autorisiert | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `403` | Verboten | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `404` | Nicht gefunden | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `429` | Zu viele Anfragen | `application/problem+json`: [Problemdetails](../errors#the-format) |
@@ -152,7 +152,7 @@ curl -X PUT \
 
 ## `GET /api/v1/admin/monitoring/dashboard` {#get-admin-monitoring-dashboard}
 
-Betriebsübersicht: Projekte, Wissen, Indexzustand, API/MCP-Aktivität, Ressourcen, Speicher und offene Benachrichtigungen.
+Betriebs-Dashboard: Projekte, Wissen, Indexzustand, API/MCP-Aktivität, Ressourcen, Speicher und offene Benachrichtigungen.
 
 | | |
 |---|---|
@@ -166,7 +166,7 @@ Betriebsübersicht: Projekte, Wissen, Indexzustand, API/MCP-Aktivität, Ressourc
 |---|---|---|
 | `200` | OK | `application/json`: [`OperationsDashboard`](#schema-operationsdashboard) |
 | `400` | Ungültige Anfrage | `application/problem+json`: [Problemdetails](../errors#the-format) |
-| `401` | Nicht authentifiziert | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `401` | Nicht autorisiert | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `403` | Verboten | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `404` | Nicht gefunden | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `429` | Zu viele Anfragen | `application/problem+json`: [Problemdetails](../errors#the-format) |
@@ -180,7 +180,7 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 ## `GET /api/v1/admin/monitoring/resource-indicator` {#get-admin-monitoring-resource-indicator}
 
-Kompakte Live-Ressourcenanzeige (CPU, RAM, GPU, sofern verfügbar) für die Navigationsleiste.
+Kompakte Live-Ressourcenanzeige (CPU, RAM, GPU falls verfügbar) für die Navigationsleiste.
 
 | | |
 |---|---|
@@ -194,7 +194,7 @@ Kompakte Live-Ressourcenanzeige (CPU, RAM, GPU, sofern verfügbar) für die Navi
 |---|---|---|
 | `200` | OK | `application/json`: [`ResourceIndicator`](#schema-resourceindicator) |
 | `400` | Ungültige Anfrage | `application/problem+json`: [Problemdetails](../errors#the-format) |
-| `401` | Nicht authentifiziert | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `401` | Nicht autorisiert | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `403` | Verboten | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `404` | Nicht gefunden | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `429` | Zu viele Anfragen | `application/problem+json`: [Problemdetails](../errors#the-format) |
@@ -208,7 +208,7 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 ## `GET /api/v1/admin/monitoring/resources` {#get-admin-monitoring-resources}
 
-Aktuelle Host-, Prozess-, Container-, GPU-, Datenträger-, Netzwerk- und Sensorressourcen.
+Aktuelle Ressourcen von Host, Prozess, Container, GPU, Datenträgern, Netzwerk und Sensoren.
 
 | | |
 |---|---|
@@ -222,7 +222,7 @@ Aktuelle Host-, Prozess-, Container-, GPU-, Datenträger-, Netzwerk- und Sensorr
 |---|---|---|
 | `200` | OK | `application/json`: [`ResourceSnapshot`](#schema-resourcesnapshot) |
 | `400` | Ungültige Anfrage | `application/problem+json`: [Problemdetails](../errors#the-format) |
-| `401` | Nicht authentifiziert | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `401` | Nicht autorisiert | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `403` | Verboten | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `404` | Nicht gefunden | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `429` | Zu viele Anfragen | `application/problem+json`: [Problemdetails](../errors#the-format) |
@@ -236,7 +236,7 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 ## `GET /api/v1/admin/monitoring/resources/live` {#get-admin-monitoring-resources-live}
 
-Die im Arbeitsspeicher vorgehaltenen Messwerte (standardmässig die letzten 5 Minuten, höchstens 15; einer pro Abtastintervall, älteste zuerst).
+Die im Arbeitsspeicher gehaltenen Messwerte (Standard: die letzten 5 Minuten, höchstens 15; einer pro Messintervall, älteste zuerst).
 
 | | |
 |---|---|
@@ -246,9 +246,9 @@ Die im Arbeitsspeicher vorgehaltenen Messwerte (standardmässig die letzten 5 Mi
 
 **Parameter**
 
-| Name | In | Typ | Erforderlich | Standard | Beschreibung |
+| Name | Ort | Typ | Erforderlich | Standardwert | Beschreibung |
 |---|---|---|---|---|---|
-| `seconds` | Abfrage | Ganzzahl (int32) | nein | `300` | Für wie viele Sekunden im Arbeitsspeicher vorgehaltene Messwerte zurückgegeben werden sollen (1-900).<br/>Bereich: 1 bis 900. |
+| `seconds` | Abfrage | Ganzzahl (int32) | nein | `300` | Wie viele Sekunden an Messwerten aus dem Arbeitsspeicher zurückgegeben werden (1-900).<br/>Bereich: 1 bis 900. |
 
 **Antworten**
 
@@ -256,7 +256,7 @@ Die im Arbeitsspeicher vorgehaltenen Messwerte (standardmässig die letzten 5 Mi
 |---|---|---|
 | `200` | OK | `application/json`: Array von [`ResourceSnapshot`](#schema-resourcesnapshot) |
 | `400` | Ungültige Anfrage | `application/problem+json`: [Problemdetails](../errors#the-format) |
-| `401` | Nicht authentifiziert | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `401` | Nicht autorisiert | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `403` | Verboten | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `404` | Nicht gefunden | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `429` | Zu viele Anfragen | `application/problem+json`: [Problemdetails](../errors#the-format) |
@@ -270,7 +270,7 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 ## `GET /api/v1/admin/monitoring/resources/history` {#get-admin-monitoring-resources-history}
 
-Ressourcenzeitreihen: Rohmesswerte bis zu 1 h (im Arbeitsspeicher), Minutenaggregate bis zu 2 Tagen, Stundenaggregate bis zu 60 Tagen, darüber hinaus Tagesaggregate (Zeitraum 1h/24h/7d/30d/90d/1y oder from/to).
+Ressourcen-Zeitreihen: Rohwerte bis 1 h (im Arbeitsspeicher), Minutenwerte bis 2 Tage, Stundenwerte bis 60 Tage, darüber hinaus Tageswerte (Zeitraum 1h/24h/7d/30d/90d/1y oder from/to).
 
 | | |
 |---|---|
@@ -280,13 +280,13 @@ Ressourcenzeitreihen: Rohmesswerte bis zu 1 h (im Arbeitsspeicher), Minutenaggre
 
 **Parameter**
 
-| Name | In | Typ | Erforderlich | Standard | Beschreibung |
+| Name | Ort | Typ | Erforderlich | Standardwert | Beschreibung |
 |---|---|---|---|---|---|
-| `metric` | Abfrage | Array von Zeichenfolgen | nein |  | Zurückzugebende Metriken (Parameter wiederholen), zum Beispiel host.cpu.percent, process.cpu.percent, host.memory.used_percent. |
-| `range` | Abfrage | Zeichenfolge | nein | `24h` | Zeitfenster, das jetzt endet (oder stattdessen from und to übergeben).<br/>Gängige Werte:<br/>- `15m`: Letzte 15 Minuten<br/>- `1h`: Letzte Stunde<br/>- `6h`: Letzte 6 Stunden<br/>- `24h`: Letzte 24 Stunden<br/>- `7d`: Letzte 7 Tage<br/>- `30d`: Letzte 30 Tage<br/>- `90d`: Letzte 90 Tage<br/>- `1y`: Letztes Jahr |
+| `metric` | Abfrage | Array von Zeichenfolgen | nein |  | Zurückzugebende Metriken (wiederholbar), zum Beispiel host.cpu.percent, process.cpu.percent, host.memory.used_percent. |
+| `range` | Abfrage | Zeichenfolge | nein | `24h` | Zeitfenster bis jetzt (oder stattdessen from und to übergeben).<br/>Übliche Werte:<br/>- `15m`: Letzte 15 Minuten<br/>- `1h`: Letzte Stunde<br/>- `6h`: Letzte 6 Stunden<br/>- `24h`: Letzte 24 Stunden<br/>- `7d`: Letzte 7 Tage<br/>- `30d`: Letzte 30 Tage<br/>- `90d`: Letzte 90 Tage<br/>- `1y`: Letztes Jahr |
 | `from` | Abfrage | Zeichenfolge (date-time) | nein |  | Beginn des Zeitfensters (ISO 8601, UTC empfohlen). |
-| `to` | Abfrage | Zeichenfolge (date-time) | nein |  | Ende des Zeitfensters (ISO 8601); standardmässig jetzt. |
-| `instance` | Abfrage | Zeichenfolge | nein |  | Nur diese Webhost-Instanz (Rechnername; mehrere im Central-Modus). |
+| `to` | Abfrage | Zeichenfolge (date-time) | nein |  | Ende des Zeitfensters (ISO 8601); Standard: jetzt. |
+| `instance` | Abfrage | Zeichenfolge | nein |  | Nur diese Web-Host-Instanz (Rechnername; im zentralen Modus mehrere). |
 
 **Antworten**
 
@@ -294,7 +294,7 @@ Ressourcenzeitreihen: Rohmesswerte bis zu 1 h (im Arbeitsspeicher), Minutenaggre
 |---|---|---|
 | `200` | OK | `application/json`: [`ResourceHistory`](#schema-resourcehistory) |
 | `400` | Ungültige Anfrage | `application/problem+json`: [Problemdetails](../errors#the-format) |
-| `401` | Nicht authentifiziert | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `401` | Nicht autorisiert | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `403` | Verboten | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `404` | Nicht gefunden | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `429` | Zu viele Anfragen | `application/problem+json`: [Problemdetails](../errors#the-format) |
@@ -308,7 +308,7 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 ## `GET /api/v1/admin/monitoring/storage` {#get-admin-monitoring-storage}
 
-Zeilen pro Tag, geschätzte Zeilengrösse und Aufbewahrung jeder Art gespeicherter Verlaufsdaten (Speicherbedarf der gewählten Aufbewahrung).
+Zeilen pro Tag, geschätzte Zeilengrösse und Aufbewahrung jeder Art gespeicherter Verläufe (Speicherkosten der gewählten Aufbewahrung).
 
 | | |
 |---|---|
@@ -322,7 +322,7 @@ Zeilen pro Tag, geschätzte Zeilengrösse und Aufbewahrung jeder Art gespeichert
 |---|---|---|
 | `200` | OK | `application/json`: [`StorageEstimate`](#schema-storageestimate) |
 | `400` | Ungültige Anfrage | `application/problem+json`: [Problemdetails](../errors#the-format) |
-| `401` | Nicht authentifiziert | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `401` | Nicht autorisiert | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `403` | Verboten | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `404` | Nicht gefunden | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `429` | Zu viele Anfragen | `application/problem+json`: [Problemdetails](../errors#the-format) |
@@ -336,7 +336,7 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 ## `GET /api/v1/admin/monitoring/requests` {#get-admin-monitoring-requests}
 
-Analyse der HTTP-API-Anfragen (und MCP-Anfragen): Gesamtzahlen, Rate, Statuscodes, Latenzperzentile, Nutzdatengrössen, Ratenbegrenzungen und Authentifizierungsfehler, nach einer Dimension gruppiert.
+Anfrage-Auswertungen der HTTP-API (und von MCP): Summen, Rate, Statuscodes, Latenzperzentile, Nutzlastgrössen, Ratenbegrenzungen und Authentifizierungsfehler, gruppiert nach einer Dimension.
 
 | | |
 |---|---|
@@ -346,22 +346,22 @@ Analyse der HTTP-API-Anfragen (und MCP-Anfragen): Gesamtzahlen, Rate, Statuscode
 
 **Parameter**
 
-| Name | In | Typ | Erforderlich | Standardwert | Beschreibung |
+| Name | Ort | Typ | Erforderlich | Standardwert | Beschreibung |
 |---|---|---|---|---|---|
-| `channel` | Abfrage | Array von Zeichenfolgen | nein |  | Einzubeziehende Anfragekanäle (Parameter wiederholen).<br/>Gängige Werte:<br/>- `api`: HTTP-API<br/>- `mcp-http`: Remote-MCP über HTTP<br/>- `mcp`: Lokales MCP (stdio) |
-| `range` | Abfrage | Zeichenfolge | nein | `24h` | Zeitfenster, das jetzt endet (oder übergib stattdessen from und to).<br/>Gängige Werte:<br/>- `15m`: Letzte 15 Minuten<br/>- `1h`: Letzte Stunde<br/>- `6h`: Letzte 6 Stunden<br/>- `24h`: Letzte 24 Stunden<br/>- `7d`: Letzte 7 Tage<br/>- `30d`: Letzte 30 Tage<br/>- `90d`: Letzte 90 Tage<br/>- `1y`: Letztes Jahr |
+| `channel` | Abfrage | Array von Zeichenfolgen | nein |  | Einzubeziehende Anfragekanäle (wiederholbar).<br/>Übliche Werte:<br/>- `api`: HTTP-API<br/>- `mcp-http`: Remote-MCP über HTTP<br/>- `mcp`: Lokales MCP (stdio) |
+| `range` | Abfrage | Zeichenfolge | nein | `24h` | Zeitfenster bis jetzt (oder stattdessen from und to übergeben).<br/>Übliche Werte:<br/>- `15m`: Letzte 15 Minuten<br/>- `1h`: Letzte Stunde<br/>- `6h`: Letzte 6 Stunden<br/>- `24h`: Letzte 24 Stunden<br/>- `7d`: Letzte 7 Tage<br/>- `30d`: Letzte 30 Tage<br/>- `90d`: Letzte 90 Tage<br/>- `1y`: Letztes Jahr |
 | `from` | Abfrage | Zeichenfolge (date-time) | nein |  | Beginn des Zeitfensters (ISO 8601, UTC empfohlen). |
-| `to` | Abfrage | Zeichenfolge (date-time) | nein |  | Ende des Zeitfensters (ISO 8601); standardmässig jetzt. |
-| `groupBy` | Abfrage | Zeichenfolge | nein | `operation` | Dimension für die Gruppierung.<br/>Gängige Werte:<br/>- `operation`: Endpunkt (Routenvorlage) oder MCP-Tool<br/>- `status`: HTTP-Statuscode<br/>- `statusClass`: 2xx, 4xx, 5xx<br/>- `channel`: api, mcp-http, mcp<br/>- `transport`: HTTP oder stdio<br/>- `user`: Benutzer<br/>- `apiKey`: API-Schlüssel<br/>- `client`: OAuth/MCP-Client<br/>- `clientLabel`: Clientname<br/>- `caller`: Benutzer, Schlüssel oder Client<br/>- `project`: Projekt<br/>- `authMethod`: cookie, api_key, oauth, anonymous<br/>- `instance`: Webhost-Instanz |
-| `projectId` | Abfrage | Zeichenfolge | nein |  | Nur dieses Projekt (Projekt-ID). Lass den Parameter weg, um alle Projekte einzubeziehen, auf die du Zugriff hast. |
+| `to` | Abfrage | Zeichenfolge (date-time) | nein |  | Ende des Zeitfensters (ISO 8601); Standard: jetzt. |
+| `groupBy` | Abfrage | Zeichenfolge | nein | `operation` | Dimension für die Gruppierung.<br/>Übliche Werte:<br/>- `operation`: Endpunkt (Routenvorlage) oder MCP-Tool<br/>- `status`: HTTP-Statuscode<br/>- `statusClass`: 2xx, 4xx, 5xx<br/>- `channel`: api, mcp-http, mcp<br/>- `transport`: HTTP oder stdio<br/>- `user`: Benutzer<br/>- `apiKey`: API-Schlüssel<br/>- `client`: OAuth/MCP-Client<br/>- `clientLabel`: Client-Name<br/>- `caller`: Benutzer, Schlüssel oder Client<br/>- `project`: Projekt<br/>- `authMethod`: cookie, api_key, oauth, anonymous<br/>- `instance`: Web-Host-Instanz |
+| `projectId` | Abfrage | Zeichenfolge | nein |  | Nur dieses Projekt (Projekt-ID). Weglassen für alle Projekte, auf die du Zugriff hast. |
 | `userId` | Abfrage | Zeichenfolge | nein |  | Nur dieser Benutzer (Benutzer-ID). |
 | `apiKeyId` | Abfrage | Zeichenfolge | nein |  | Nur dieser API-Schlüssel (Schlüssel-ID). |
 | `clientId` | Abfrage | Zeichenfolge | nein |  | Nur dieser OAuth/MCP-Client (Client-ID). |
-| `authMethod` | Abfrage | Zeichenfolge | nein |  | Nur Anfragen, die auf diese Weise authentifiziert wurden.<br/>Gängige Werte:<br/>- `cookie`: Browsersitzung<br/>- `api_key`: API-Schlüssel<br/>- `oauth`: OAuth-Zugriffstoken<br/>- `anonymous`: Nicht authentifiziert |
-| `instance` | Abfrage | Zeichenfolge | nein |  | Nur diese Webhost-Instanz (Rechnername; mehrere im Central-Modus). |
+| `authMethod` | Abfrage | Zeichenfolge | nein |  | Nur Anfragen, die auf diese Weise authentifiziert wurden.<br/>Übliche Werte:<br/>- `cookie`: Browser-Sitzung<br/>- `api_key`: API-Schlüssel<br/>- `oauth`: OAuth-Zugriffstoken<br/>- `anonymous`: Nicht authentifiziert |
+| `instance` | Abfrage | Zeichenfolge | nein |  | Nur diese Web-Host-Instanz (Rechnername; im zentralen Modus mehrere). |
 | `operation` | Abfrage | Zeichenfolge | nein |  | Nur diese Operation: Routenvorlage eines Endpunkts oder Name eines MCP-Tools. |
-| `transport` | Abfrage | Zeichenfolge | nein |  | Nur dieser Transport.<br/>Gängige Werte:<br/>- `http`: HTTP<br/>- `stdio`: Lokales MCP über stdio |
-| `maxGroups` | Abfrage | Ganzzahl (int32) | nein | `100` | Maximale Anzahl zurückzugebender Gruppen (der Rest wird als Sonstige zusammengefasst).<br/>Bereich: 1 bis zum Serverlimit. |
+| `transport` | Abfrage | Zeichenfolge | nein |  | Nur dieser Transport.<br/>Übliche Werte:<br/>- `http`: HTTP<br/>- `stdio`: Lokales MCP über stdio |
+| `maxGroups` | Abfrage | Ganzzahl (int32) | nein | `100` | Maximale Anzahl zurückzugebender Gruppen (der Rest wird als other zusammengefasst).<br/>Bereich: 1 bis zum Serverlimit. |
 
 **Antworten**
 
@@ -369,7 +369,7 @@ Analyse der HTTP-API-Anfragen (und MCP-Anfragen): Gesamtzahlen, Rate, Statuscode
 |---|---|---|
 | `200` | OK | `application/json`: [`RequestAnalytics`](#schema-requestanalytics) |
 | `400` | Ungültige Anfrage | `application/problem+json`: [Problemdetails](../errors#the-format) |
-| `401` | Nicht authentifiziert | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `401` | Nicht autorisiert | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `403` | Verboten | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `404` | Nicht gefunden | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `429` | Zu viele Anfragen | `application/problem+json`: [Problemdetails](../errors#the-format) |
@@ -383,7 +383,7 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 ## `GET /api/v1/admin/monitoring/requests/export` {#get-admin-monitoring-requests-export}
 
-Aggregierte Anfrageanalyse als CSV oder JSON exportieren (nur Aggregate, keine einzelnen Anfragen).
+Aggregierte Anfrage-Auswertungen als CSV oder JSON exportieren (nur Aggregate, keine einzelnen Anfragen).
 
 | | |
 |---|---|
@@ -393,22 +393,22 @@ Aggregierte Anfrageanalyse als CSV oder JSON exportieren (nur Aggregate, keine e
 
 **Parameter**
 
-| Name | In | Typ | Erforderlich | Standardwert | Beschreibung |
+| Name | Ort | Typ | Erforderlich | Standardwert | Beschreibung |
 |---|---|---|---|---|---|
-| `channel` | Abfrage | Array von Zeichenfolgen | nein |  | Einzubeziehende Anfragekanäle (Parameter wiederholen).<br/>Gängige Werte:<br/>- `api`: HTTP-API<br/>- `mcp-http`: Remote-MCP über HTTP<br/>- `mcp`: Lokales MCP (stdio) |
-| `range` | Abfrage | Zeichenfolge | nein | `24h` | Zeitfenster, das jetzt endet (oder übergib stattdessen from und to).<br/>Gängige Werte:<br/>- `15m`: Letzte 15 Minuten<br/>- `1h`: Letzte Stunde<br/>- `6h`: Letzte 6 Stunden<br/>- `24h`: Letzte 24 Stunden<br/>- `7d`: Letzte 7 Tage<br/>- `30d`: Letzte 30 Tage<br/>- `90d`: Letzte 90 Tage<br/>- `1y`: Letztes Jahr |
+| `channel` | Abfrage | Array von Zeichenfolgen | nein |  | Einzubeziehende Anfragekanäle (wiederholbar).<br/>Übliche Werte:<br/>- `api`: HTTP-API<br/>- `mcp-http`: Remote-MCP über HTTP<br/>- `mcp`: Lokales MCP (stdio) |
+| `range` | Abfrage | Zeichenfolge | nein | `24h` | Zeitfenster bis jetzt (oder stattdessen from und to übergeben).<br/>Übliche Werte:<br/>- `15m`: Letzte 15 Minuten<br/>- `1h`: Letzte Stunde<br/>- `6h`: Letzte 6 Stunden<br/>- `24h`: Letzte 24 Stunden<br/>- `7d`: Letzte 7 Tage<br/>- `30d`: Letzte 30 Tage<br/>- `90d`: Letzte 90 Tage<br/>- `1y`: Letztes Jahr |
 | `from` | Abfrage | Zeichenfolge (date-time) | nein |  | Beginn des Zeitfensters (ISO 8601, UTC empfohlen). |
-| `to` | Abfrage | Zeichenfolge (date-time) | nein |  | Ende des Zeitfensters (ISO 8601); standardmässig jetzt. |
-| `groupBy` | Abfrage | Zeichenfolge | nein | `operation` | Dimension für die Gruppierung.<br/>Gängige Werte:<br/>- `operation`: Endpunkt (Routenvorlage) oder MCP-Tool<br/>- `status`: HTTP-Statuscode<br/>- `statusClass`: 2xx, 4xx, 5xx<br/>- `channel`: api, mcp-http, mcp<br/>- `transport`: HTTP oder stdio<br/>- `user`: Benutzer<br/>- `apiKey`: API-Schlüssel<br/>- `client`: OAuth/MCP-Client<br/>- `clientLabel`: Clientname<br/>- `caller`: Benutzer, Schlüssel oder Client<br/>- `project`: Projekt<br/>- `authMethod`: cookie, api_key, oauth, anonymous<br/>- `instance`: Webhost-Instanz |
-| `projectId` | Abfrage | Zeichenfolge | nein |  | Nur dieses Projekt (Projekt-ID). Lass den Parameter weg, um alle Projekte einzubeziehen, auf die du Zugriff hast. |
+| `to` | Abfrage | Zeichenfolge (date-time) | nein |  | Ende des Zeitfensters (ISO 8601); Standard: jetzt. |
+| `groupBy` | Abfrage | Zeichenfolge | nein | `operation` | Dimension für die Gruppierung.<br/>Übliche Werte:<br/>- `operation`: Endpunkt (Routenvorlage) oder MCP-Tool<br/>- `status`: HTTP-Statuscode<br/>- `statusClass`: 2xx, 4xx, 5xx<br/>- `channel`: api, mcp-http, mcp<br/>- `transport`: HTTP oder stdio<br/>- `user`: Benutzer<br/>- `apiKey`: API-Schlüssel<br/>- `client`: OAuth/MCP-Client<br/>- `clientLabel`: Client-Name<br/>- `caller`: Benutzer, Schlüssel oder Client<br/>- `project`: Projekt<br/>- `authMethod`: cookie, api_key, oauth, anonymous<br/>- `instance`: Web-Host-Instanz |
+| `projectId` | Abfrage | Zeichenfolge | nein |  | Nur dieses Projekt (Projekt-ID). Weglassen für alle Projekte, auf die du Zugriff hast. |
 | `userId` | Abfrage | Zeichenfolge | nein |  | Nur dieser Benutzer (Benutzer-ID). |
 | `apiKeyId` | Abfrage | Zeichenfolge | nein |  | Nur dieser API-Schlüssel (Schlüssel-ID). |
 | `clientId` | Abfrage | Zeichenfolge | nein |  | Nur dieser OAuth/MCP-Client (Client-ID). |
-| `authMethod` | Abfrage | Zeichenfolge | nein |  | Nur Anfragen, die auf diese Weise authentifiziert wurden.<br/>Gängige Werte:<br/>- `cookie`: Browsersitzung<br/>- `api_key`: API-Schlüssel<br/>- `oauth`: OAuth-Zugriffstoken<br/>- `anonymous`: Nicht authentifiziert |
-| `instance` | Abfrage | Zeichenfolge | nein |  | Nur diese Webhost-Instanz (Rechnername; mehrere im Central-Modus). |
+| `authMethod` | Abfrage | Zeichenfolge | nein |  | Nur Anfragen, die auf diese Weise authentifiziert wurden.<br/>Übliche Werte:<br/>- `cookie`: Browser-Sitzung<br/>- `api_key`: API-Schlüssel<br/>- `oauth`: OAuth-Zugriffstoken<br/>- `anonymous`: Nicht authentifiziert |
+| `instance` | Abfrage | Zeichenfolge | nein |  | Nur diese Web-Host-Instanz (Rechnername; im zentralen Modus mehrere). |
 | `operation` | Abfrage | Zeichenfolge | nein |  | Nur diese Operation: Routenvorlage eines Endpunkts oder Name eines MCP-Tools. |
-| `transport` | Abfrage | Zeichenfolge | nein |  | Nur dieser Transport.<br/>Gängige Werte:<br/>- `http`: HTTP<br/>- `stdio`: Lokales MCP über stdio |
-| `format` | Abfrage | Zeichenfolge, einer der Werte `csv`, `json` | nein | `csv` | Exportformat.<br/>Zulässige Werte:<br/>- `csv`: CSV mit Kopfzeile<br/>- `json`: JSON |
+| `transport` | Abfrage | Zeichenfolge | nein |  | Nur dieser Transport.<br/>Übliche Werte:<br/>- `http`: HTTP<br/>- `stdio`: Lokales MCP über stdio |
+| `format` | Abfrage | Zeichenfolge, einer der Werte `csv`, `json` | nein | `csv` | Exportformat.<br/>Erlaubte Werte:<br/>- `csv`: CSV mit Kopfzeile<br/>- `json`: JSON |
 
 **Antworten**
 
@@ -416,7 +416,7 @@ Aggregierte Anfrageanalyse als CSV oder JSON exportieren (nur Aggregate, keine e
 |---|---|---|
 | `200` | OK | `text/csv`: Zeichenfolge<br/>`application/json`: Zeichenfolge |
 | `400` | Ungültige Anfrage | `application/problem+json`: [Problemdetails](../errors#the-format) |
-| `401` | Nicht authentifiziert | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `401` | Nicht autorisiert | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `403` | Verboten | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `404` | Nicht gefunden | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `429` | Zu viele Anfragen | `application/problem+json`: [Problemdetails](../errors#the-format) |
@@ -430,7 +430,7 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 ## `GET /api/v1/admin/monitoring/mcp` {#get-admin-monitoring-mcp}
 
-MCP-Analyse: Tool-Aufrufe nach Tool, Transport (HTTP/stdio), Client, Benutzer und Projekt; Authentifizierungsfehler am Endpunkt und aktive Sitzungen.
+MCP-Auswertungen: Tool-Aufrufe pro Tool, Transport (HTTP/stdio), Client, Benutzer und Projekt; Authentifizierungsfehler am Endpunkt und aktive Sitzungen.
 
 | | |
 |---|---|
@@ -440,18 +440,18 @@ MCP-Analyse: Tool-Aufrufe nach Tool, Transport (HTTP/stdio), Client, Benutzer un
 
 **Parameter**
 
-| Name | In | Typ | Erforderlich | Standardwert | Beschreibung |
+| Name | Ort | Typ | Erforderlich | Standardwert | Beschreibung |
 |---|---|---|---|---|---|
-| `range` | Abfrage | Zeichenfolge | nein | `24h` | Zeitfenster, das jetzt endet (oder übergib stattdessen from und to).<br/>Gängige Werte:<br/>- `15m`: Letzte 15 Minuten<br/>- `1h`: Letzte Stunde<br/>- `6h`: Letzte 6 Stunden<br/>- `24h`: Letzte 24 Stunden<br/>- `7d`: Letzte 7 Tage<br/>- `30d`: Letzte 30 Tage<br/>- `90d`: Letzte 90 Tage<br/>- `1y`: Letztes Jahr |
+| `range` | Abfrage | Zeichenfolge | nein | `24h` | Zeitfenster bis jetzt (oder stattdessen from und to übergeben).<br/>Übliche Werte:<br/>- `15m`: Letzte 15 Minuten<br/>- `1h`: Letzte Stunde<br/>- `6h`: Letzte 6 Stunden<br/>- `24h`: Letzte 24 Stunden<br/>- `7d`: Letzte 7 Tage<br/>- `30d`: Letzte 30 Tage<br/>- `90d`: Letzte 90 Tage<br/>- `1y`: Letztes Jahr |
 | `from` | Abfrage | Zeichenfolge (date-time) | nein |  | Beginn des Zeitfensters (ISO 8601, UTC empfohlen). |
-| `to` | Abfrage | Zeichenfolge (date-time) | nein |  | Ende des Zeitfensters (ISO 8601); standardmässig jetzt. |
-| `groupBy` | Abfrage | Zeichenfolge | nein | `operation` | Dimension für die Gruppierung.<br/>Gängige Werte:<br/>- `operation`: Endpunkt (Routenvorlage) oder MCP-Tool<br/>- `status`: HTTP-Statuscode<br/>- `statusClass`: 2xx, 4xx, 5xx<br/>- `channel`: api, mcp-http, mcp<br/>- `transport`: HTTP oder stdio<br/>- `user`: Benutzer<br/>- `apiKey`: API-Schlüssel<br/>- `client`: OAuth/MCP-Client<br/>- `clientLabel`: Clientname<br/>- `caller`: Benutzer, Schlüssel oder Client<br/>- `project`: Projekt<br/>- `authMethod`: cookie, api_key, oauth, anonymous<br/>- `instance`: Webhost-Instanz |
-| `projectId` | Abfrage | Zeichenfolge | nein |  | Nur dieses Projekt (Projekt-ID). Lass den Parameter weg, um alle Projekte einzubeziehen, auf die du Zugriff hast. |
+| `to` | Abfrage | Zeichenfolge (date-time) | nein |  | Ende des Zeitfensters (ISO 8601); Standard: jetzt. |
+| `groupBy` | Abfrage | Zeichenfolge | nein | `operation` | Dimension für die Gruppierung.<br/>Übliche Werte:<br/>- `operation`: Endpunkt (Routenvorlage) oder MCP-Tool<br/>- `status`: HTTP-Statuscode<br/>- `statusClass`: 2xx, 4xx, 5xx<br/>- `channel`: api, mcp-http, mcp<br/>- `transport`: HTTP oder stdio<br/>- `user`: Benutzer<br/>- `apiKey`: API-Schlüssel<br/>- `client`: OAuth/MCP-Client<br/>- `clientLabel`: Client-Name<br/>- `caller`: Benutzer, Schlüssel oder Client<br/>- `project`: Projekt<br/>- `authMethod`: cookie, api_key, oauth, anonymous<br/>- `instance`: Web-Host-Instanz |
+| `projectId` | Abfrage | Zeichenfolge | nein |  | Nur dieses Projekt (Projekt-ID). Weglassen für alle Projekte, auf die du Zugriff hast. |
 | `userId` | Abfrage | Zeichenfolge | nein |  | Nur dieser Benutzer (Benutzer-ID). |
 | `apiKeyId` | Abfrage | Zeichenfolge | nein |  | Nur dieser API-Schlüssel (Schlüssel-ID). |
 | `clientId` | Abfrage | Zeichenfolge | nein |  | Nur dieser OAuth/MCP-Client (Client-ID). |
-| `transport` | Abfrage | Zeichenfolge | nein |  | Nur dieser Transport.<br/>Gängige Werte:<br/>- `http`: HTTP<br/>- `stdio`: Lokales MCP über stdio |
-| `maxGroups` | Abfrage | Ganzzahl (int32) | nein | `100` | Maximale Anzahl zurückzugebender Gruppen (der Rest wird als Sonstige zusammengefasst).<br/>Bereich: 1 bis zum Serverlimit. |
+| `transport` | Abfrage | Zeichenfolge | nein |  | Nur dieser Transport.<br/>Übliche Werte:<br/>- `http`: HTTP<br/>- `stdio`: Lokales MCP über stdio |
+| `maxGroups` | Abfrage | Ganzzahl (int32) | nein | `100` | Maximale Anzahl zurückzugebender Gruppen (der Rest wird als other zusammengefasst).<br/>Bereich: 1 bis zum Serverlimit. |
 
 **Antworten**
 
@@ -459,7 +459,7 @@ MCP-Analyse: Tool-Aufrufe nach Tool, Transport (HTTP/stdio), Client, Benutzer un
 |---|---|---|
 | `200` | OK | `application/json`: [`McpAnalytics`](#schema-mcpanalytics) |
 | `400` | Ungültige Anfrage | `application/problem+json`: [Problemdetails](../errors#the-format) |
-| `401` | Nicht authentifiziert | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `401` | Nicht autorisiert | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `403` | Verboten | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `404` | Nicht gefunden | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `429` | Zu viele Anfragen | `application/problem+json`: [Problemdetails](../errors#the-format) |
@@ -483,9 +483,9 @@ Indizierungsstatistiken und Leistung aller Projekte.
 
 **Parameter**
 
-| Name | In | Typ | Erforderlich | Standardwert | Beschreibung |
+| Name | Ort | Typ | Erforderlich | Standardwert | Beschreibung |
 |---|---|---|---|---|---|
-| `history` | Abfrage | Ganzzahl (int32) | nein | `10` | Anzahl der letzten Indizierungsläufe pro Projekt im Leistungsverlauf.<br/>Bereich: 1 bis zum Serverlimit. |
+| `history` | Abfrage | Ganzzahl (int32) | nein | `10` | Anzahl der letzten Läufe pro Projekt im Leistungsverlauf.<br/>Bereich: 1 bis zum Serverlimit. |
 
 **Antworten**
 
@@ -493,7 +493,7 @@ Indizierungsstatistiken und Leistung aller Projekte.
 |---|---|---|
 | `200` | OK | `application/json`: Array von [`ProjectIndexingAnalytics`](#schema-projectindexinganalytics) |
 | `400` | Ungültige Anfrage | `application/problem+json`: [Problemdetails](../errors#the-format) |
-| `401` | Nicht authentifiziert | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `401` | Nicht autorisiert | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `403` | Verboten | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `404` | Nicht gefunden | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `429` | Zu viele Anfragen | `application/problem+json`: [Problemdetails](../errors#the-format) |
@@ -507,7 +507,7 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 ## `GET /api/v1/admin/monitoring/search-quality` {#get-admin-monitoring-search-quality}
 
-Signale zur Suchqualität (letzte Tage oder from/to): Suchen ohne Ergebnisse, mit geringer Sicherheit und mit eingeschränktem Suchmodus, Latenz nach Modus, Indexaktualität und Ergebnisse der Referenzanfragen.
+Signale zur Suchqualität (letzte Tage oder from/to): Suchen ohne Treffer, mit geringer Sicherheit und im eingeschränkten Modus, Latenz nach Modus, Aktualität des Index und Ergebnisse der Referenzanfragen.
 
 | | |
 |---|---|
@@ -517,11 +517,11 @@ Signale zur Suchqualität (letzte Tage oder from/to): Suchen ohne Ergebnisse, mi
 
 **Parameter**
 
-| Name | In | Typ | Erforderlich | Standardwert | Beschreibung |
+| Name | Ort | Typ | Erforderlich | Standardwert | Beschreibung |
 |---|---|---|---|---|---|
-| `days` | Abfrage | Ganzzahl (int32) | nein | `30` | Anzahl der Tage rückwärts ab jetzt.<br/>Bereich: 1 bis 3660. |
+| `days` | Abfrage | Ganzzahl (int32) | nein | `30` | Anzahl Tage zurück ab jetzt.<br/>Bereich: 1 bis 3660. |
 | `from` | Abfrage | Zeichenfolge (date-time) | nein |  | Beginn des Zeitfensters (ISO 8601, UTC empfohlen). |
-| `to` | Abfrage | Zeichenfolge (date-time) | nein |  | Ende des Zeitfensters (ISO 8601); standardmässig jetzt. |
+| `to` | Abfrage | Zeichenfolge (date-time) | nein |  | Ende des Zeitfensters (ISO 8601); Standard: jetzt. |
 
 **Antworten**
 
@@ -529,7 +529,7 @@ Signale zur Suchqualität (letzte Tage oder from/to): Suchen ohne Ergebnisse, mi
 |---|---|---|
 | `200` | OK | `application/json`: [`SearchQualityReport`](#schema-searchqualityreport) |
 | `400` | Ungültige Anfrage | `application/problem+json`: [Problemdetails](../errors#the-format) |
-| `401` | Nicht authentifiziert | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `401` | Nicht autorisiert | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `403` | Verboten | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `404` | Nicht gefunden | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `429` | Zu viele Anfragen | `application/problem+json`: [Problemdetails](../errors#the-format) |
@@ -557,7 +557,7 @@ Referenzanfragen der Suchqualitätsprüfung.
 |---|---|---|
 | `200` | OK | `application/json`: Array von [`ReferenceQueryResult`](#schema-referencequeryresult) |
 | `400` | Ungültige Anfrage | `application/problem+json`: [Problemdetails](../errors#the-format) |
-| `401` | Nicht authentifiziert | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `401` | Nicht autorisiert | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `403` | Verboten | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `404` | Nicht gefunden | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `429` | Zu viele Anfragen | `application/problem+json`: [Problemdetails](../errors#the-format) |
@@ -571,7 +571,7 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 ## `POST /api/v1/admin/monitoring/reference-queries` {#post-admin-monitoring-reference-queries}
 
-Eine Referenzanfrage hinzufügen (Abfrage, erwarteter Dokumentpfad, optional Projekt und Modus).
+Eine Referenzanfrage hinzufügen (Anfrage, erwarteter Dokumentpfad, optional Projekt und Modus).
 
 | | |
 |---|---|
@@ -582,9 +582,9 @@ Eine Referenzanfrage hinzufügen (Abfrage, erwarteter Dokumentpfad, optional Pro
 
 **Parameter**
 
-| Name | In | Typ | Erforderlich | Standardwert | Beschreibung |
+| Name | Ort | Typ | Erforderlich | Standardwert | Beschreibung |
 |---|---|---|---|---|---|
-| `X-Requested-With` | Header | Zeichenfolge, einer der Werte `ContextIndex` | ja | `ContextIndex` | CSRF-Schutz der Browsersitzung: Zustandsändernde Anfragen müssen genau diesen Header und Wert senden (hier vorausgefüllt). |
+| `X-Requested-With` | Header | Zeichenfolge, einer der Werte `ContextIndex` | ja | `ContextIndex` | CSRF-Schutz der Browser-Sitzung: Zustandsändernde Anfragen müssen genau diesen Header mit diesem Wert senden (hier vorausgefüllt). |
 
 **Anfrageinhalt** (erforderlich)
 
@@ -592,7 +592,7 @@ Eine Referenzanfrage hinzufügen (Abfrage, erwarteter Dokumentpfad, optional Pro
 |---|---|
 | `application/json` | [`ReferenceQueryRequest`](#schema-referencequeryrequest) |
 
-Beispiel (ein Dokument für eine Frage erwarten):
+Beispiel (Ein Dokument für eine Frage erwarten):
 
 ```json
 {
@@ -609,7 +609,7 @@ Beispiel (ein Dokument für eine Frage erwarten):
 |---|---|---|
 | `201` | Erstellt | `application/json`: [`ReferenceQueryResult`](#schema-referencequeryresult) |
 | `400` | Ungültige Anfrage | `application/problem+json`: [Problemdetails](../errors#the-format) |
-| `401` | Nicht authentifiziert | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `401` | Nicht autorisiert | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `403` | Verboten | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `404` | Nicht gefunden | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `429` | Zu viele Anfragen | `application/problem+json`: [Problemdetails](../errors#the-format) |
@@ -637,7 +637,7 @@ Eine Referenzanfrage mit ihrer letzten Auswertung; die Location einer erstellten
 
 **Parameter**
 
-| Name | In | Typ | Erforderlich | Standardwert | Beschreibung |
+| Name | Ort | Typ | Erforderlich | Standardwert | Beschreibung |
 |---|---|---|---|---|---|
 | `id` | Pfad | Ganzzahl (int64) | ja |  | ID der Referenzanfrage.<br/>Bereich: 1 bis zum Serverlimit. |
 
@@ -647,7 +647,7 @@ Eine Referenzanfrage mit ihrer letzten Auswertung; die Location einer erstellten
 |---|---|---|
 | `200` | OK | `application/json`: [`ReferenceQueryResult`](#schema-referencequeryresult) |
 | `400` | Ungültige Anfrage | `application/problem+json`: [Problemdetails](../errors#the-format) |
-| `401` | Nicht authentifiziert | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `401` | Nicht autorisiert | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `403` | Verboten | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `404` | Nicht gefunden | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `429` | Zu viele Anfragen | `application/problem+json`: [Problemdetails](../errors#the-format) |
@@ -672,18 +672,18 @@ Eine Referenzanfrage löschen.
 
 **Parameter**
 
-| Name | In | Typ | Erforderlich | Standardwert | Beschreibung |
+| Name | Ort | Typ | Erforderlich | Standardwert | Beschreibung |
 |---|---|---|---|---|---|
 | `id` | Pfad | Ganzzahl (int64) | ja |  | ID der Referenzanfrage.<br/>Bereich: 1 bis zum Serverlimit. |
-| `X-Requested-With` | Header | Zeichenfolge, einer der Werte `ContextIndex` | ja | `ContextIndex` | CSRF-Schutz der Browsersitzung: Zustandsändernde Anfragen müssen genau diesen Header und Wert senden (hier vorausgefüllt). |
+| `X-Requested-With` | Header | Zeichenfolge, einer der Werte `ContextIndex` | ja | `ContextIndex` | CSRF-Schutz der Browser-Sitzung: Zustandsändernde Anfragen müssen genau diesen Header mit diesem Wert senden (hier vorausgefüllt). |
 
 **Antworten**
 
 | Status | Bedeutung | Inhalt |
 |---|---|---|
-| `204` | Kein Inhalt | Kein Antwortinhalt |
+| `204` | Kein Inhalt | Kein Inhalt |
 | `400` | Ungültige Anfrage | `application/problem+json`: [Problemdetails](../errors#the-format) |
-| `401` | Nicht authentifiziert | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `401` | Nicht autorisiert | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `403` | Verboten | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `404` | Nicht gefunden | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `429` | Zu viele Anfragen | `application/problem+json`: [Problemdetails](../errors#the-format) |
@@ -699,7 +699,7 @@ curl -X DELETE \
 
 ## `POST /api/v1/admin/monitoring/reference-queries/evaluate` {#post-admin-monitoring-reference-queries-evaluate}
 
-Alle Referenzanfragen gegen den aktuellen Index ausführen (Top 10) und Rang und Latenz speichern.
+Jede Referenzanfrage gegen den aktuellen Index ausführen (Top 10) und Rang und Latenz speichern.
 
 | | |
 |---|---|
@@ -710,9 +710,9 @@ Alle Referenzanfragen gegen den aktuellen Index ausführen (Top 10) und Rang und
 
 **Parameter**
 
-| Name | In | Typ | Erforderlich | Standardwert | Beschreibung |
+| Name | Ort | Typ | Erforderlich | Standardwert | Beschreibung |
 |---|---|---|---|---|---|
-| `X-Requested-With` | Header | Zeichenfolge, einer der Werte `ContextIndex` | ja | `ContextIndex` | CSRF-Schutz der Browsersitzung: Zustandsändernde Anfragen müssen genau diesen Header und Wert senden (hier vorausgefüllt). |
+| `X-Requested-With` | Header | Zeichenfolge, einer der Werte `ContextIndex` | ja | `ContextIndex` | CSRF-Schutz der Browser-Sitzung: Zustandsändernde Anfragen müssen genau diesen Header mit diesem Wert senden (hier vorausgefüllt). |
 
 **Antworten**
 
@@ -720,7 +720,7 @@ Alle Referenzanfragen gegen den aktuellen Index ausführen (Top 10) und Rang und
 |---|---|---|
 | `200` | OK | `application/json`: [`ReferenceEvaluationSummary`](#schema-referenceevaluationsummary) |
 | `400` | Ungültige Anfrage | `application/problem+json`: [Problemdetails](../errors#the-format) |
-| `401` | Nicht authentifiziert | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `401` | Nicht autorisiert | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `403` | Verboten | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `404` | Nicht gefunden | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `429` | Zu viele Anfragen | `application/problem+json`: [Problemdetails](../errors#the-format) |
@@ -736,7 +736,7 @@ curl -X POST \
 
 ## `GET /api/v1/admin/monitoring/models` {#get-admin-monitoring-models}
 
-Leistung der Embedding-Modelle: Dimensionen, Durchsatz, Abfragelatenz, Arbeitsspeicher, Abdeckung und Anforderungen an die Neuindizierung (check=true prüft die Verfügbarkeit).
+Leistung der Embedding-Modelle: Dimensionen, Durchsatz, Abfragelatenz, Speicher, Abdeckung und Neuindizierungsbedarf (check=true prüft die Verfügbarkeit).
 
 | | |
 |---|---|
@@ -746,9 +746,9 @@ Leistung der Embedding-Modelle: Dimensionen, Durchsatz, Abfragelatenz, Arbeitssp
 
 **Parameter**
 
-| Name | In | Typ | Erforderlich | Standardwert | Beschreibung |
+| Name | Ort | Typ | Erforderlich | Standardwert | Beschreibung |
 |---|---|---|---|---|---|
-| `check` | Abfrage | boolesch | nein | `false` | Prüft zusätzlich, ob jedes Modell geladen werden kann und für einen Beispieltext ein Embedding erzeugt. |
+| `check` | Abfrage | boolesch | nein | `false` | Zusätzlich prüfen, ob sich jedes Modell laden lässt und einen Beispieltext einbettet. |
 
 **Antworten**
 
@@ -756,7 +756,7 @@ Leistung der Embedding-Modelle: Dimensionen, Durchsatz, Abfragelatenz, Arbeitssp
 |---|---|---|
 | `200` | OK | `application/json`: [`ModelPerformanceReport`](#schema-modelperformancereport) |
 | `400` | Ungültige Anfrage | `application/problem+json`: [Problemdetails](../errors#the-format) |
-| `401` | Nicht authentifiziert | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `401` | Nicht autorisiert | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `403` | Verboten | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `404` | Nicht gefunden | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `429` | Zu viele Anfragen | `application/problem+json`: [Problemdetails](../errors#the-format) |
@@ -770,7 +770,7 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 ## `GET /api/v1/admin/monitoring/budgets` {#get-admin-monitoring-budgets}
 
-Wirksame Nutzungs- und Ressourcenbudgets (Parallelität der Indizierung und CPU-/Arbeitsspeicherbudgets, Embedding-Worker, Ratenbegrenzungen, Antwortgrössen).
+Geltende Nutzungs- und Ressourcenbudgets (Parallelität der Indizierung und CPU-/Speicherbudgets, Embedding-Worker, Ratenbegrenzungen, Antwortgrössen).
 
 | | |
 |---|---|
@@ -784,7 +784,7 @@ Wirksame Nutzungs- und Ressourcenbudgets (Parallelität der Indizierung und CPU-
 |---|---|---|
 | `200` | OK | `application/json`: [`BudgetReport`](#schema-budgetreport) |
 | `400` | Ungültige Anfrage | `application/problem+json`: [Problemdetails](../errors#the-format) |
-| `401` | Nicht authentifiziert | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `401` | Nicht autorisiert | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `403` | Verboten | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `404` | Nicht gefunden | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `429` | Zu viele Anfragen | `application/problem+json`: [Problemdetails](../errors#the-format) |
@@ -808,17 +808,17 @@ Ein bereinigtes Diagnosepaket herunterladen: format=zip (Standard: diagnostics.j
 
 **Parameter**
 
-| Name | In | Typ | Erforderlich | Standardwert | Beschreibung |
+| Name | Ort | Typ | Erforderlich | Standardwert | Beschreibung |
 |---|---|---|---|---|---|
-| `format` | Abfrage | Zeichenfolge, einer der Werte `zip`, `html`, `pdf` | nein | `zip` | Paketformat.<br/>Zulässige Werte:<br/>- `zip`: diagnostics.json und CSV-Dateien<br/>- `html`: Ein eigenständiger HTML-Bericht<br/>- `pdf`: Derselbe Bericht als PDF |
+| `format` | Abfrage | Zeichenfolge, einer der Werte `zip`, `html`, `pdf` | nein | `zip` | Paketformat.<br/>Erlaubte Werte:<br/>- `zip`: diagnostics.json und CSV-Dateien<br/>- `html`: Ein eigenständiger HTML-Bericht<br/>- `pdf`: Derselbe Bericht als PDF |
 
 **Antworten**
 
 | Status | Bedeutung | Inhalt |
 |---|---|---|
-| `200` | OK | `application/zip`: string (byte)<br/>`text/html`: string (byte)<br/>`application/pdf`: string (byte) |
+| `200` | OK | `application/zip`: Zeichenfolge (byte)<br/>`text/html`: Zeichenfolge (byte)<br/>`application/pdf`: Zeichenfolge (byte) |
 | `400` | Ungültige Anfrage | `application/problem+json`: [Problemdetails](../errors#the-format) |
-| `401` | Nicht authentifiziert | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `401` | Nicht autorisiert | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `403` | Verboten | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `404` | Nicht gefunden | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `429` | Zu viele Anfragen | `application/problem+json`: [Problemdetails](../errors#the-format) |
@@ -844,9 +844,9 @@ Die Warnschwellen jetzt auswerten und die offenen Benachrichtigungen zurückgebe
 
 **Parameter**
 
-| Name | In | Typ | Erforderlich | Standardwert | Beschreibung |
+| Name | Ort | Typ | Erforderlich | Standardwert | Beschreibung |
 |---|---|---|---|---|---|
-| `X-Requested-With` | Header | Zeichenfolge, einer der Werte `ContextIndex` | ja | `ContextIndex` | CSRF-Schutz der Browsersitzung: Zustandsändernde Anfragen müssen genau diesen Header und Wert senden (hier vorausgefüllt). |
+| `X-Requested-With` | Header | Zeichenfolge, einer der Werte `ContextIndex` | ja | `ContextIndex` | CSRF-Schutz der Browser-Sitzung: Zustandsändernde Anfragen müssen genau diesen Header mit diesem Wert senden (hier vorausgefüllt). |
 
 **Antworten**
 
@@ -854,7 +854,7 @@ Die Warnschwellen jetzt auswerten und die offenen Benachrichtigungen zurückgebe
 |---|---|---|
 | `200` | OK | `application/json`: [`NotificationList`](#schema-notificationlist) |
 | `400` | Ungültige Anfrage | `application/problem+json`: [Problemdetails](../errors#the-format) |
-| `401` | Nicht authentifiziert | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `401` | Nicht autorisiert | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `403` | Verboten | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `404` | Nicht gefunden | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `409` | Konflikt | `application/problem+json`: [Problemdetails](../errors#the-format) |
@@ -871,7 +871,7 @@ curl -X POST \
 
 ## `POST /api/v1/admin/monitoring/retention/run` {#post-admin-monitoring-retention-run}
 
-Die Aufbewahrungsregeln der Überwachung jetzt anwenden (ansonsten täglich).
+Die Aufbewahrungsfristen der Überwachungsdaten jetzt anwenden (sonst täglich).
 
 | | |
 |---|---|
@@ -882,9 +882,9 @@ Die Aufbewahrungsregeln der Überwachung jetzt anwenden (ansonsten täglich).
 
 **Parameter**
 
-| Name | In | Typ | Erforderlich | Standardwert | Beschreibung |
+| Name | Ort | Typ | Erforderlich | Standardwert | Beschreibung |
 |---|---|---|---|---|---|
-| `X-Requested-With` | Header | Zeichenfolge, einer der Werte `ContextIndex` | ja | `ContextIndex` | CSRF-Schutz der Browsersitzung: Zustandsändernde Anfragen müssen genau diesen Header und Wert senden (hier vorausgefüllt). |
+| `X-Requested-With` | Header | Zeichenfolge, einer der Werte `ContextIndex` | ja | `ContextIndex` | CSRF-Schutz der Browser-Sitzung: Zustandsändernde Anfragen müssen genau diesen Header mit diesem Wert senden (hier vorausgefüllt). |
 
 **Antworten**
 
@@ -892,7 +892,7 @@ Die Aufbewahrungsregeln der Überwachung jetzt anwenden (ansonsten täglich).
 |---|---|---|
 | `200` | OK | `application/json`: [`MonitoringCleanupResult`](#schema-monitoringcleanupresult) |
 | `400` | Ungültige Anfrage | `application/problem+json`: [Problemdetails](../errors#the-format) |
-| `401` | Nicht authentifiziert | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `401` | Nicht autorisiert | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `403` | Verboten | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `404` | Nicht gefunden | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `429` | Zu viele Anfragen | `application/problem+json`: [Problemdetails](../errors#the-format) |
@@ -906,7 +906,7 @@ curl -X POST \
   "http://127.0.0.1:5184/api/v1/admin/monitoring/retention/run"
 ```
 
-## Schemata {#schemas}
+## Schemas {#schemas}
 
 Die JSON-Objekte der Anfragen und Antworten auf dieser Seite. Eigenschaftsnamen verwenden `camelCase`; Eigenschaften mit dem Wert `null` werden in Antworten weggelassen.
 
@@ -1209,9 +1209,9 @@ Die JSON-Objekte der Anfragen und Antworten auf dieser Seite. Eigenschaftsnamen 
 | `notifications` | Ganzzahl (int32) | ja |  |
 | `indexRuns` | Ganzzahl (int32) | ja |  |
 | `queryTexts` | Ganzzahl (int32) | ja |  |
-| `dailyBuckets` | Ganzzahl (int32) | nein | Standardwert: `0`. |
-| `requestDailyBuckets` | Ganzzahl (int32) | nein | Standardwert: `0`. |
-| `searchRollups` | Ganzzahl (int32) | nein | Standardwert: `0`. |
+| `dailyBuckets` | Ganzzahl (int32) | nein | Standard: `0`. |
+| `requestDailyBuckets` | Ganzzahl (int32) | nein | Standard: `0`. |
+| `searchRollups` | Ganzzahl (int32) | nein | Standard: `0`. |
 
 ### `MonitoringSettings` {#schema-monitoringsettings}
 
@@ -1596,7 +1596,7 @@ Die JSON-Objekte der Anfragen und Antworten auf dieser Seite. Eigenschaftsnamen 
 | `network` | Array von [`NetworkInterfaceMetrics`](#schema-networkinterfacemetrics) | nein |  |
 | `temperatures` | Array von [`TemperatureMetrics`](#schema-temperaturemetrics) | nein |  |
 | `process` | [`ProcessMetrics`](#schema-processmetrics) | ja |  |
-| `unavailable` | Zuordnung von Zeichenfolgen zu Zeichenfolgen | nein |  |
+| `unavailable` | Zuordnung von Zeichenfolgen zu Werten vom Typ Zeichenfolge | nein |  |
 | `collectionMilliseconds` | Zahl (double) | nein |  |
 | `gpuUtilizationPercent` | Zahl (double), null zulässig | nein |  |
 | `networkReceiveBytesPerSecond` | Zahl (double), null zulässig | nein |  |

@@ -13,19 +13,19 @@ günlüğünün hash zincirinin bütünlük denetimi. Yalnızca yönetici oturum
 
 | Uç nokta | Özet | Erişim |
 |---|---|---|
-| [`GET /api/v1/admin/logs`](#get-admin-logs) | Saklanan günlük kayıtlarında en yeni kayıtlar önce gelecek şekilde arama yapın (next: sonraki sayfanın imleci). | Yönetici |
-| [`GET /api/v1/admin/logs/newer`](#get-admin-logs-newer) | Canlı takip: 'after' imlecinden sonraki kayıtlar (en yeni kayıtlar önce) ve en yeni kaydın imleci. | Yönetici |
+| [`GET /api/v1/admin/logs`](#get-admin-logs) | Saklanan günlük kayıtlarında ara, en yenisi önce (next: sonraki sayfanın imleci). | Yönetici |
+| [`GET /api/v1/admin/logs/newer`](#get-admin-logs-newer) | Canlı izleme: 'after' imlecinden sonraki kayıtlar (en yenisi önce) ve en yeni kaydın imleci. | Yönetici |
 | [`GET /api/v1/admin/logs/status`](#get-admin-logs-status) | Günlük deposunun klasörü, boyutları, dosyaları, en eski günü, boş alanı ve uyarıları. | Yönetici |
 | [`GET /api/v1/admin/logs/folder-check`](#get-admin-logs-folder-check) | Bir klasörün (yerel, eşlenmiş sürücü veya UNC paylaşımı) yazılabilir olup olmadığı ve boş alanı. | Yönetici |
-| [`GET /api/v1/admin/logs/export`](#get-admin-logs-export) | Filtrelenen kayıtları JSON Lines (format=jsonl) veya elektronik tablolar için CSV (format=csv) biçiminde indirin; denetim günlüğüne kaydedilir. | Yönetici |
-| [`GET /api/v1/admin/logs/files`](#get-admin-logs-files) | Bir akışa ve gün aralığına ait günlük dosyalarının tamamını ZIP olarak indirin; denetim günlüğüne kaydedilir. | Yönetici |
-| [`POST /api/v1/admin/logs/email`](#post-admin-logs-email) | Filtrelenen kayıtları veya dosyaların tamamını ZIP olarak e-posta ile gönderin (Yönetim → Bildirimler bölümündeki SMTP, en fazla 10 MB); denetim günlüğüne kaydedilir. | Yönetici |
-| [`POST /api/v1/admin/logs/delete`](#post-admin-logs-delete) | "DELETE" yazılarak verilen onayın ardından günlük dosyalarını silin (tümü veya olderThan ile belirtilen tarihten önceki günler); denetim günlüğüne kaydedilir. | Yönetici |
-| [`GET /api/v1/admin/logs/security/verify`](#get-admin-logs-security-verify) | Güvenlik günlüğünün hash zincirini doğrulayın (kopukluklar için dosya ve satır belirtilir). | Yönetici |
+| [`GET /api/v1/admin/logs/export`](#get-admin-logs-export) | Filtrelenen kayıtları JSON Lines (format=jsonl) veya elektronik tablolar için CSV (format=csv) olarak indir; denetim kaydına alınır. | Yönetici |
+| [`GET /api/v1/admin/logs/files`](#get-admin-logs-files) | Bir akışın ve gün aralığının günlük dosyalarının tamamını ZIP olarak indir; denetim kaydına alınır. | Yönetici |
+| [`POST /api/v1/admin/logs/email`](#post-admin-logs-email) | Filtrelenen kayıtları veya dosyaların tamamını ZIP olarak e-postayla gönder (Yönetim → Bildirimler'deki SMTP, en fazla 10 MB); denetim kaydına alınır. | Yönetici |
+| [`POST /api/v1/admin/logs/delete`](#post-admin-logs-delete) | Yazılan "DELETE" onayından sonra günlük dosyalarını sil (tümünü veya olderThan öncesindeki günleri); denetim günlüğüne kaydedilir. | Yönetici |
+| [`GET /api/v1/admin/logs/security/verify`](#get-admin-logs-security-verify) | Güvenlik günlüğünün hash zincirini doğrula (kopukluklar dosyayı ve satırı belirtir). | Yönetici |
 
 ## `GET /api/v1/admin/logs` {#get-admin-logs}
 
-Saklanan günlük kayıtlarında en yeni kayıtlar önce gelecek şekilde arama yapın (next: sonraki sayfanın imleci).
+Saklanan günlük kayıtlarında ara, en yenisi önce (next: sonraki sayfanın imleci).
 
 | | |
 |---|---|
@@ -37,26 +37,26 @@ Saklanan günlük kayıtlarında en yeni kayıtlar önce gelecek şekilde arama 
 
 | Ad | Konum | Tür | Zorunlu | Varsayılan | Açıklama |
 |---|---|---|---|---|---|
-| `stream` | sorgu | dize, şu değerlerden biri: `app`, `security` | hayır | `app` | Hangi günlük: uygulama günlüğü veya güvenlik günlüğü.<br/>İzin verilen değerler:<br/>- `app`: Uygulama günlüğü<br/>- `security`: Güvenlik günlüğü (denetim olayları, oturum açma işlemleri) |
-| `text` | sorgu | dize | hayır |  | Tam metin: mesajı, özel durumu, kategorisi veya değerleri bu metni içeren kayıtlar (büyük/küçük harfe duyarsız). |
-| `minLevel` | sorgu | dize, şu değerlerden biri: `Trace`, `Debug`, `Information`, `Warning`, `Error`, `Critical` | hayır |  | Kayıtların en düşük düzeyi.<br/>İzin verilen değerler:<br/>- `Trace`: Her şey<br/>- `Debug`: Hata ayıklama ve üzeri<br/>- `Information`: Bilgi ve üzeri<br/>- `Warning`: Uyarılar ve hatalar<br/>- `Error`: Hatalar<br/>- `Critical`: Yalnızca kritik hatalar |
+| `stream` | sorgu | dize, şu değerlerden biri: `app`, `security` | hayır | `app` | Hangi günlük: uygulama günlüğü veya güvenlik günlüğü.<br/>İzin verilen değerler:<br/>- `app`: Uygulama günlüğü<br/>- `security`: Güvenlik günlüğü (denetim olayları, oturum açmalar) |
+| `text` | sorgu | dize | hayır |  | Tam metin: iletisi, özel durumu, kategorisi veya değerleri bu metni içeren kayıtlar (büyük/küçük harf duyarsız). |
+| `minLevel` | sorgu | dize, şu değerlerden biri: `Trace`, `Debug`, `Information`, `Warning`, `Error`, `Critical` | hayır |  | Kayıtların en düşük düzeyi.<br/>İzin verilen değerler:<br/>- `Trace`: Her şey<br/>- `Debug`: Hata ayıklama ve üzeri<br/>- `Information`: Information ve üzeri<br/>- `Warning`: Uyarılar ve hatalar<br/>- `Error`: Hatalar<br/>- `Critical`: Yalnızca kritik hatalar |
 | `from` | sorgu | dize (date-time) | hayır |  | Zaman aralığının başlangıcı (ISO 8601, UTC önerilir). |
-| `to` | sorgu | dize (date-time) | hayır |  | Zaman aralığının sonu (ISO 8601); varsayılan olarak şu an. |
+| `to` | sorgu | dize (date-time) | hayır |  | Zaman aralığının sonu (ISO 8601); varsayılan şu an. |
 | `category` | sorgu | dize | hayır |  | Yalnızca kategorisi bu metinle başlayan kayıtlar. |
-| `traceId` | sorgu | dize | hayır |  | Yalnızca bu ize ait kayıtlar (W3C iz kimliği): bir isteğin günlüğe kaydettiği her şey. |
-| `requestId` | sorgu | dize | hayır |  | Yalnızca bu ASP.NET Core istek kimliğine ait kayıtlar. |
-| `userId` | sorgu | dize | hayır |  | Yalnızca bu kullanıcıya ait kayıtlar (kullanıcı kimliği; güvenlik günlüğünde ayrıca işlemi yapanın adı). |
+| `traceId` | sorgu | dize | hayır |  | Yalnızca bu izin kayıtları (W3C iz kimliği): bir isteğin günlüğe yazdığı her şey. |
+| `requestId` | sorgu | dize | hayır |  | Yalnızca bu ASP.NET Core istek kimliğinin kayıtları. |
+| `userId` | sorgu | dize | hayır |  | Yalnızca bu kullanıcının kayıtları (kullanıcı kimliği; güvenlik günlüğünde aktörün adı da). |
 | `projectId` | sorgu | dize | hayır |  | Yalnızca bu proje (proje kimliği). Erişebildiğiniz tüm projeler için boş bırakın. |
-| `channel` | sorgu | dize | hayır |  | Yalnızca bu kanaldaki isteklere ait kayıtlar.<br/>Yaygın değerler:<br/>- `ui`: Web arayüzü<br/>- `api`: HTTP API<br/>- `mcp`: MCP<br/>- `oauth`: OAuth<br/>- `background`: Arka plan işleri |
-| `cursor` | sorgu | dize | hayır |  | Sayfalama imleci: bu imleci next olarak döndüren sayfadan sonraki daha eski kayıtlar. |
-| `pageSize` | sorgu | tam sayı (int32) | hayır | `100` | Sayfa başına kayıt sayısı.<br/>Aralık: 1 ile 500 arası. |
+| `channel` | sorgu | dize | hayır |  | Yalnızca bu kanaldaki isteklerin kayıtları.<br/>Yaygın değerler:<br/>- `ui`: Web arayüzü<br/>- `api`: HTTP API<br/>- `mcp`: MCP<br/>- `oauth`: OAuth<br/>- `background`: Arka plan işleri |
+| `cursor` | sorgu | dize | hayır |  | Sayfalama imleci: imleci next olarak döndüren sayfadan sonraki daha eski kayıtlar. |
+| `pageSize` | sorgu | tam sayı (int32) | hayır | `100` | Sayfa başına kayıt.<br/>Aralık: 1 ile 500 arası. |
 
 **Yanıtlar**
 
 | Durum | Anlamı | Gövde |
 |---|---|---|
-| `200` | Tamam | `application/json`: [`LogPage`](#schema-logpage) |
-| `400` | Geçersiz İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `200` | OK | `application/json`: [`LogPage`](#schema-logpage) |
+| `400` | Hatalı İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `401` | Yetkisiz | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `403` | Yasak | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `404` | Bulunamadı | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
@@ -71,7 +71,7 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 ## `GET /api/v1/admin/logs/newer` {#get-admin-logs-newer}
 
-Canlı takip: 'after' imlecinden sonraki kayıtlar (en yeni kayıtlar önce) ve en yeni kaydın imleci.
+Canlı izleme: 'after' imlecinden sonraki kayıtlar (en yenisi önce) ve en yeni kaydın imleci.
 
 | | |
 |---|---|
@@ -83,25 +83,25 @@ Canlı takip: 'after' imlecinden sonraki kayıtlar (en yeni kayıtlar önce) ve 
 
 | Ad | Konum | Tür | Zorunlu | Varsayılan | Açıklama |
 |---|---|---|---|---|---|
-| `stream` | sorgu | dize, şu değerlerden biri: `app`, `security` | hayır | `app` | Hangi günlük: uygulama günlüğü veya güvenlik günlüğü.<br/>İzin verilen değerler:<br/>- `app`: Uygulama günlüğü<br/>- `security`: Güvenlik günlüğü (denetim olayları, oturum açma işlemleri) |
-| `text` | sorgu | dize | hayır |  | Tam metin: mesajı, özel durumu, kategorisi veya değerleri bu metni içeren kayıtlar (büyük/küçük harfe duyarsız). |
-| `minLevel` | sorgu | dize, şu değerlerden biri: `Trace`, `Debug`, `Information`, `Warning`, `Error`, `Critical` | hayır |  | Kayıtların en düşük düzeyi.<br/>İzin verilen değerler:<br/>- `Trace`: Her şey<br/>- `Debug`: Hata ayıklama ve üzeri<br/>- `Information`: Bilgi ve üzeri<br/>- `Warning`: Uyarılar ve hatalar<br/>- `Error`: Hatalar<br/>- `Critical`: Yalnızca kritik hatalar |
+| `stream` | sorgu | dize, şu değerlerden biri: `app`, `security` | hayır | `app` | Hangi günlük: uygulama günlüğü veya güvenlik günlüğü.<br/>İzin verilen değerler:<br/>- `app`: Uygulama günlüğü<br/>- `security`: Güvenlik günlüğü (denetim olayları, oturum açmalar) |
+| `text` | sorgu | dize | hayır |  | Tam metin: iletisi, özel durumu, kategorisi veya değerleri bu metni içeren kayıtlar (büyük/küçük harf duyarsız). |
+| `minLevel` | sorgu | dize, şu değerlerden biri: `Trace`, `Debug`, `Information`, `Warning`, `Error`, `Critical` | hayır |  | Kayıtların en düşük düzeyi.<br/>İzin verilen değerler:<br/>- `Trace`: Her şey<br/>- `Debug`: Hata ayıklama ve üzeri<br/>- `Information`: Information ve üzeri<br/>- `Warning`: Uyarılar ve hatalar<br/>- `Error`: Hatalar<br/>- `Critical`: Yalnızca kritik hatalar |
 | `from` | sorgu | dize (date-time) | hayır |  | Zaman aralığının başlangıcı (ISO 8601, UTC önerilir). |
-| `to` | sorgu | dize (date-time) | hayır |  | Zaman aralığının sonu (ISO 8601); varsayılan olarak şu an. |
+| `to` | sorgu | dize (date-time) | hayır |  | Zaman aralığının sonu (ISO 8601); varsayılan şu an. |
 | `category` | sorgu | dize | hayır |  | Yalnızca kategorisi bu metinle başlayan kayıtlar. |
-| `traceId` | sorgu | dize | hayır |  | Yalnızca bu ize ait kayıtlar (W3C iz kimliği): bir isteğin günlüğe kaydettiği her şey. |
-| `requestId` | sorgu | dize | hayır |  | Yalnızca bu ASP.NET Core istek kimliğine ait kayıtlar. |
-| `userId` | sorgu | dize | hayır |  | Yalnızca bu kullanıcıya ait kayıtlar (kullanıcı kimliği; güvenlik günlüğünde ayrıca işlemi yapanın adı). |
+| `traceId` | sorgu | dize | hayır |  | Yalnızca bu izin kayıtları (W3C iz kimliği): bir isteğin günlüğe yazdığı her şey. |
+| `requestId` | sorgu | dize | hayır |  | Yalnızca bu ASP.NET Core istek kimliğinin kayıtları. |
+| `userId` | sorgu | dize | hayır |  | Yalnızca bu kullanıcının kayıtları (kullanıcı kimliği; güvenlik günlüğünde aktörün adı da). |
 | `projectId` | sorgu | dize | hayır |  | Yalnızca bu proje (proje kimliği). Erişebildiğiniz tüm projeler için boş bırakın. |
-| `channel` | sorgu | dize | hayır |  | Yalnızca bu kanaldaki isteklere ait kayıtlar.<br/>Yaygın değerler:<br/>- `ui`: Web arayüzü<br/>- `api`: HTTP API<br/>- `mcp`: MCP<br/>- `oauth`: OAuth<br/>- `background`: Arka plan işleri |
-| `after` | sorgu | dize | hayır |  | Daha önce gösterilen en yeni kaydın imleci (önceki çağrının en yeni kaydı); en yeni dosya için boş bırakın. |
+| `channel` | sorgu | dize | hayır |  | Yalnızca bu kanaldaki isteklerin kayıtları.<br/>Yaygın değerler:<br/>- `ui`: Web arayüzü<br/>- `api`: HTTP API<br/>- `mcp`: MCP<br/>- `oauth`: OAuth<br/>- `background`: Arka plan işleri |
+| `after` | sorgu | dize | hayır |  | Zaten gösterilmiş en yeni kaydın imleci (önceki çağrının latest değeri); en yeni dosya için belirtmeyin. |
 
 **Yanıtlar**
 
 | Durum | Anlamı | Gövde |
 |---|---|---|
-| `200` | Tamam | `application/json`: [`LogTail`](#schema-logtail) |
-| `400` | Geçersiz İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `200` | OK | `application/json`: [`LogTail`](#schema-logtail) |
+| `400` | Hatalı İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `401` | Yetkisiz | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `403` | Yasak | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `404` | Bulunamadı | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
@@ -128,8 +128,8 @@ Günlük deposunun klasörü, boyutları, dosyaları, en eski günü, boş alan�
 
 | Durum | Anlamı | Gövde |
 |---|---|---|
-| `200` | Tamam | `application/json`: [`LogStoreStatus`](#schema-logstorestatus) |
-| `400` | Geçersiz İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `200` | OK | `application/json`: [`LogStoreStatus`](#schema-logstorestatus) |
+| `400` | Hatalı İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `401` | Yetkisiz | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `403` | Yasak | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `404` | Bulunamadı | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
@@ -156,14 +156,14 @@ Bir klasörün (yerel, eşlenmiş sürücü veya UNC paylaşımı) yazılabilir 
 
 | Ad | Konum | Tür | Zorunlu | Varsayılan | Açıklama |
 |---|---|---|---|---|---|
-| `folder` | sorgu | dize | hayır |  | Mutlak klasör yolu (yerel, eşlenmiş sürücü veya UNC paylaşımı); varsayılan klasör için boş bırakın. |
+| `folder` | sorgu | dize | hayır |  | Mutlak klasör yolu (yerel, eşlenmiş sürücü veya UNC paylaşımı); varsayılan klasör için belirtmeyin. |
 
 **Yanıtlar**
 
 | Durum | Anlamı | Gövde |
 |---|---|---|
-| `200` | Tamam | `application/json`: [`LogFolderCheck`](#schema-logfoldercheck) |
-| `400` | Geçersiz İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `200` | OK | `application/json`: [`LogFolderCheck`](#schema-logfoldercheck) |
+| `400` | Hatalı İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `401` | Yetkisiz | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `403` | Yasak | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `404` | Bulunamadı | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
@@ -178,7 +178,7 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 ## `GET /api/v1/admin/logs/export` {#get-admin-logs-export}
 
-Filtrelenen kayıtları JSON Lines (format=jsonl) veya elektronik tablolar için CSV (format=csv) biçiminde indirin; denetim günlüğüne kaydedilir.
+Filtrelenen kayıtları JSON Lines (format=jsonl) veya elektronik tablolar için CSV (format=csv) olarak indir; denetim kaydına alınır.
 
 | | |
 |---|---|
@@ -190,25 +190,25 @@ Filtrelenen kayıtları JSON Lines (format=jsonl) veya elektronik tablolar için
 
 | Ad | Konum | Tür | Zorunlu | Varsayılan | Açıklama |
 |---|---|---|---|---|---|
-| `stream` | sorgu | dize, şu değerlerden biri: `app`, `security` | hayır | `app` | Hangi günlük: uygulama günlüğü veya güvenlik günlüğü.<br/>İzin verilen değerler:<br/>- `app`: Uygulama günlüğü<br/>- `security`: Güvenlik günlüğü (denetim olayları, oturum açma işlemleri) |
-| `text` | sorgu | dize | hayır |  | Tam metin: mesajı, özel durumu, kategorisi veya değerleri bu metni içeren kayıtlar (büyük/küçük harfe duyarsız). |
-| `minLevel` | sorgu | dize, şu değerlerden biri: `Trace`, `Debug`, `Information`, `Warning`, `Error`, `Critical` | hayır |  | Kayıtların en düşük düzeyi.<br/>İzin verilen değerler:<br/>- `Trace`: Her şey<br/>- `Debug`: Hata ayıklama ve üzeri<br/>- `Information`: Bilgi ve üzeri<br/>- `Warning`: Uyarılar ve hatalar<br/>- `Error`: Hatalar<br/>- `Critical`: Yalnızca kritik hatalar |
+| `stream` | sorgu | dize, şu değerlerden biri: `app`, `security` | hayır | `app` | Hangi günlük: uygulama günlüğü veya güvenlik günlüğü.<br/>İzin verilen değerler:<br/>- `app`: Uygulama günlüğü<br/>- `security`: Güvenlik günlüğü (denetim olayları, oturum açmalar) |
+| `text` | sorgu | dize | hayır |  | Tam metin: iletisi, özel durumu, kategorisi veya değerleri bu metni içeren kayıtlar (büyük/küçük harf duyarsız). |
+| `minLevel` | sorgu | dize, şu değerlerden biri: `Trace`, `Debug`, `Information`, `Warning`, `Error`, `Critical` | hayır |  | Kayıtların en düşük düzeyi.<br/>İzin verilen değerler:<br/>- `Trace`: Her şey<br/>- `Debug`: Hata ayıklama ve üzeri<br/>- `Information`: Information ve üzeri<br/>- `Warning`: Uyarılar ve hatalar<br/>- `Error`: Hatalar<br/>- `Critical`: Yalnızca kritik hatalar |
 | `from` | sorgu | dize (date-time) | hayır |  | Zaman aralığının başlangıcı (ISO 8601, UTC önerilir). |
-| `to` | sorgu | dize (date-time) | hayır |  | Zaman aralığının sonu (ISO 8601); varsayılan olarak şu an. |
+| `to` | sorgu | dize (date-time) | hayır |  | Zaman aralığının sonu (ISO 8601); varsayılan şu an. |
 | `category` | sorgu | dize | hayır |  | Yalnızca kategorisi bu metinle başlayan kayıtlar. |
-| `traceId` | sorgu | dize | hayır |  | Yalnızca bu ize ait kayıtlar (W3C iz kimliği): bir isteğin günlüğe kaydettiği her şey. |
-| `requestId` | sorgu | dize | hayır |  | Yalnızca bu ASP.NET Core istek kimliğine ait kayıtlar. |
-| `userId` | sorgu | dize | hayır |  | Yalnızca bu kullanıcıya ait kayıtlar (kullanıcı kimliği; güvenlik günlüğünde ayrıca işlemi yapanın adı). |
+| `traceId` | sorgu | dize | hayır |  | Yalnızca bu izin kayıtları (W3C iz kimliği): bir isteğin günlüğe yazdığı her şey. |
+| `requestId` | sorgu | dize | hayır |  | Yalnızca bu ASP.NET Core istek kimliğinin kayıtları. |
+| `userId` | sorgu | dize | hayır |  | Yalnızca bu kullanıcının kayıtları (kullanıcı kimliği; güvenlik günlüğünde aktörün adı da). |
 | `projectId` | sorgu | dize | hayır |  | Yalnızca bu proje (proje kimliği). Erişebildiğiniz tüm projeler için boş bırakın. |
-| `channel` | sorgu | dize | hayır |  | Yalnızca bu kanaldaki isteklere ait kayıtlar.<br/>Yaygın değerler:<br/>- `ui`: Web arayüzü<br/>- `api`: HTTP API<br/>- `mcp`: MCP<br/>- `oauth`: OAuth<br/>- `background`: Arka plan işleri |
+| `channel` | sorgu | dize | hayır |  | Yalnızca bu kanaldaki isteklerin kayıtları.<br/>Yaygın değerler:<br/>- `ui`: Web arayüzü<br/>- `api`: HTTP API<br/>- `mcp`: MCP<br/>- `oauth`: OAuth<br/>- `background`: Arka plan işleri |
 | `format` | sorgu | dize, şu değerlerden biri: `jsonl`, `csv` | hayır | `jsonl` | Dışa aktarma biçimi.<br/>İzin verilen değerler:<br/>- `jsonl`: JSON Lines (satır başına bir kayıt)<br/>- `csv`: Elektronik tablolar için CSV |
 
 **Yanıtlar**
 
 | Durum | Anlamı | Gövde |
 |---|---|---|
-| `200` | Tamam | Gövde yok |
-| `400` | Geçersiz İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `200` | OK | Gövde yok |
+| `400` | Hatalı İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `401` | Yetkisiz | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `403` | Yasak | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `404` | Bulunamadı | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
@@ -223,7 +223,7 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 ## `GET /api/v1/admin/logs/files` {#get-admin-logs-files}
 
-Bir akışa ve gün aralığına ait günlük dosyalarının tamamını ZIP olarak indirin; denetim günlüğüne kaydedilir.
+Bir akışın ve gün aralığının günlük dosyalarının tamamını ZIP olarak indir; denetim kaydına alınır.
 
 | | |
 |---|---|
@@ -235,7 +235,7 @@ Bir akışa ve gün aralığına ait günlük dosyalarının tamamını ZIP olar
 
 | Ad | Konum | Tür | Zorunlu | Varsayılan | Açıklama |
 |---|---|---|---|---|---|
-| `stream` | sorgu | dize, şu değerlerden biri: `app`, `security` | hayır | `app` | Hangi günlük: uygulama günlüğü veya güvenlik günlüğü.<br/>İzin verilen değerler:<br/>- `app`: Uygulama günlüğü<br/>- `security`: Güvenlik günlüğü (denetim olayları, oturum açma işlemleri) |
+| `stream` | sorgu | dize, şu değerlerden biri: `app`, `security` | hayır | `app` | Hangi günlük: uygulama günlüğü veya güvenlik günlüğü.<br/>İzin verilen değerler:<br/>- `app`: Uygulama günlüğü<br/>- `security`: Güvenlik günlüğü (denetim olayları, oturum açmalar) |
 | `from` | sorgu | dize (date) | hayır |  | Dosyaların ilk günü (yyyy-MM-dd, UTC). |
 | `to` | sorgu | dize (date) | hayır |  | Dosyaların son günü (yyyy-MM-dd, UTC). |
 
@@ -243,8 +243,8 @@ Bir akışa ve gün aralığına ait günlük dosyalarının tamamını ZIP olar
 
 | Durum | Anlamı | Gövde |
 |---|---|---|
-| `200` | Tamam | Gövde yok |
-| `400` | Geçersiz İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `200` | OK | Gövde yok |
+| `400` | Hatalı İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `401` | Yetkisiz | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `403` | Yasak | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `404` | Bulunamadı | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
@@ -259,7 +259,7 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 ## `POST /api/v1/admin/logs/email` {#post-admin-logs-email}
 
-Filtrelenen kayıtları veya dosyaların tamamını ZIP olarak e-posta ile gönderin (Yönetim → Bildirimler bölümündeki SMTP, en fazla 10 MB); denetim günlüğüne kaydedilir.
+Filtrelenen kayıtları veya dosyaların tamamını ZIP olarak e-postayla gönder (Yönetim → Bildirimler'deki SMTP, en fazla 10 MB); denetim kaydına alınır.
 
 | | |
 |---|---|
@@ -272,7 +272,7 @@ Filtrelenen kayıtları veya dosyaların tamamını ZIP olarak e-posta ile gönd
 
 | Ad | Konum | Tür | Zorunlu | Varsayılan | Açıklama |
 |---|---|---|---|---|---|
-| `X-Requested-With` | üst bilgi | dize, şu değerlerden biri: `ContextIndex` | evet | `ContextIndex` | Tarayıcı oturumunun CSRF koruması: durumu değiştiren istekler tam olarak bu üst bilgiyi ve değeri göndermelidir (burada önceden doldurulmuştur). |
+| `X-Requested-With` | üst bilgi | dize, şu değerlerden biri: `ContextIndex` | evet | `ContextIndex` | Tarayıcı oturumunun CSRF koruması: durum değiştiren istekler tam olarak bu başlığı ve değeri göndermelidir (burada önceden doldurulmuştur). |
 
 **İstek gövdesi** (zorunlu)
 
@@ -297,8 +297,8 @@ Filtrelenen kayıtları veya dosyaların tamamını ZIP olarak e-posta ile gönd
 
 | Durum | Anlamı | Gövde |
 |---|---|---|
-| `200` | Tamam | `application/json`: [`LogMailResult`](#schema-logmailresult) |
-| `400` | Geçersiz İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `200` | OK | `application/json`: [`LogMailResult`](#schema-logmailresult) |
+| `400` | Hatalı İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `401` | Yetkisiz | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `403` | Yasak | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `404` | Bulunamadı | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
@@ -317,7 +317,7 @@ curl -X POST \
 
 ## `POST /api/v1/admin/logs/delete` {#post-admin-logs-delete}
 
-"DELETE" yazılarak verilen onayın ardından günlük dosyalarını silin (tümü veya olderThan ile belirtilen tarihten önceki günler); denetim günlüğüne kaydedilir.
+Yazılan "DELETE" onayından sonra günlük dosyalarını sil (tümünü veya olderThan öncesindeki günleri); denetim günlüğüne kaydedilir.
 
 | | |
 |---|---|
@@ -330,7 +330,7 @@ curl -X POST \
 
 | Ad | Konum | Tür | Zorunlu | Varsayılan | Açıklama |
 |---|---|---|---|---|---|
-| `X-Requested-With` | üst bilgi | dize, şu değerlerden biri: `ContextIndex` | evet | `ContextIndex` | Tarayıcı oturumunun CSRF koruması: durumu değiştiren istekler tam olarak bu üst bilgiyi ve değeri göndermelidir (burada önceden doldurulmuştur). |
+| `X-Requested-With` | üst bilgi | dize, şu değerlerden biri: `ContextIndex` | evet | `ContextIndex` | Tarayıcı oturumunun CSRF koruması: durum değiştiren istekler tam olarak bu başlığı ve değeri göndermelidir (burada önceden doldurulmuştur). |
 
 **İstek gövdesi** (zorunlu)
 
@@ -352,8 +352,8 @@ curl -X POST \
 
 | Durum | Anlamı | Gövde |
 |---|---|---|
-| `200` | Tamam | `application/json`: [`LogDeletionResult`](#schema-logdeletionresult) |
-| `400` | Geçersiz İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `200` | OK | `application/json`: [`LogDeletionResult`](#schema-logdeletionresult) |
+| `400` | Hatalı İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `401` | Yetkisiz | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `403` | Yasak | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `404` | Bulunamadı | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
@@ -372,7 +372,7 @@ curl -X POST \
 
 ## `GET /api/v1/admin/logs/security/verify` {#get-admin-logs-security-verify}
 
-Güvenlik günlüğünün hash zincirini doğrulayın (kopukluklar için dosya ve satır belirtilir).
+Güvenlik günlüğünün hash zincirini doğrula (kopukluklar dosyayı ve satırı belirtir).
 
 | | |
 |---|---|
@@ -384,8 +384,8 @@ Güvenlik günlüğünün hash zincirini doğrulayın (kopukluklar için dosya v
 
 | Durum | Anlamı | Gövde |
 |---|---|---|
-| `200` | Tamam | `application/json`: [`SecurityChainReport`](#schema-securitychainreport) |
-| `400` | Geçersiz İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `200` | OK | `application/json`: [`SecurityChainReport`](#schema-securitychainreport) |
+| `400` | Hatalı İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `401` | Yetkisiz | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `403` | Yasak | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `404` | Bulunamadı | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
@@ -411,7 +411,7 @@ Bu sayfadaki istek ve yanıtların JSON nesneleri. Özellik adları `camelCase` 
 | `status` | tam sayı (int32), null olabilir | hayır |  |
 | `detail` | dize, null olabilir | hayır |  |
 | `instance` | dize, null olabilir | hayır |  |
-| `errors` | dizeden dize dizisine eşleme | hayır |  |
+| `errors` | dize anahtarlardan dize dizisi değerlerine eşleme | hayır |  |
 
 ### `LogDeleteRequest` {#schema-logdeleterequest}
 
@@ -449,7 +449,7 @@ Bu sayfadaki istek ve yanıtların JSON nesneleri. Özellik adları `camelCase` 
 | `userId` | dize, null olabilir | hayır |  |
 | `projectId` | dize, null olabilir | hayır |  |
 | `channel` | dize, null olabilir | hayır |  |
-| `scope` | dizeden dizeye eşleme | hayır |  |
+| `scope` | dize anahtarlardan dize değerlerine eşleme | hayır |  |
 | `action` | dize, null olabilir | hayır |  |
 | `actor` | dize, null olabilir | hayır |  |
 | `target` | dize, null olabilir | hayır |  |

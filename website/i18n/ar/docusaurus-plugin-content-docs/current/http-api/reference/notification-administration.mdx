@@ -22,7 +22,7 @@ toc_max_heading_level: 2
 | [`PUT /api/v1/admin/notifications/webhooks/{id}`](#put-admin-notifications-webhooks-id) | تغيير Webhook نظام (url بقيمة null يُبقي عنوان URL؛ secrets: القيمة null تُبقيها، و"" تزيلها). | مسؤول |
 | [`DELETE /api/v1/admin/notifications/webhooks/{id}`](#delete-admin-notifications-webhooks-id) | إزالة Webhook نظام. | مسؤول |
 | [`POST /api/v1/admin/notifications/webhooks/{id}/test`](#post-admin-notifications-webhooks-id-test) | إرسال رسالة تجريبية إلى Webhook نظام الآن. | مسؤول |
-| [`GET /api/v1/admin/notifications/deliveries`](#get-admin-notifications-deliveries) | سجل التسليم، الأحدث أولًا (الحالة، والمحاولات، والخطأ بعد تنقيحه؛ دون أي أسرار للرسائل مطلقًا). استخدم ?before=&lt;nextBeforeId> للتنقل بين الصفحات. | مسؤول |
+| [`GET /api/v1/admin/notifications/deliveries`](#get-admin-notifications-deliveries) | سجل التسليم، الأحدث أولًا (الحالة، والمحاولات، والخطأ بعد تنقيحه؛ دون أسرار الرسائل أبدًا). انتقل بين الصفحات باستخدام ?before=&lt;nextBeforeId>. | مسؤول |
 | [`POST /api/v1/admin/notifications/deliveries/{id}/retry`](#post-admin-notifications-deliveries-id-retry) | إعادة تسليم فاشل أو مكبوت إلى قائمة الانتظار (يُسجَّل في سجل التدقيق). | مسؤول |
 | [`GET /api/v1/admin/notifications/telegram`](#get-admin-notifications-telegram) | المستخدمون الذين لديهم محادثة Telegram متصلة. | مسؤول |
 | [`PUT /api/v1/admin/notifications/users/{userId}/telegram`](#put-admin-notifications-users-userid-telegram) | تعيين معرّف محادثة Telegram لمستخدم (أو إزالته بـ null)، بعد أن يتحقق منه المسؤول (يُسجَّل في سجل التدقيق). | مسؤول |
@@ -68,9 +68,9 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 **المعلمات**
 
-| الاسم | في | النوع | مطلوب | افتراضي | الوصف |
+| الاسم | الموضع | النوع | مطلوب | الافتراضي | الوصف |
 |---|---|---|---|---|---|
-| `X-Requested-With` | header | string، إحدى القيم `ContextIndex` | نعم | `ContextIndex` | حماية CSRF لجلسة المتصفح: يجب أن ترسل الطلبات التي تغيّر الحالة هذه الترويسة وهذه القيمة بالضبط (معبّأة مسبقًا هنا). |
+| `X-Requested-With` | الترويسة | سلسلة نصية، إحدى القيم `ContextIndex` | نعم | `ContextIndex` | حماية CSRF لجلسة المتصفح: يجب أن ترسل الطلبات التي تغيّر الحالة هذه الترويسة وهذه القيمة بالضبط (معبّأة مسبقًا هنا). |
 
 **متن الطلب** (مطلوب)
 
@@ -147,9 +147,9 @@ curl -X PUT \
 
 **المعلمات**
 
-| الاسم | في | النوع | مطلوب | افتراضي | الوصف |
+| الاسم | الموضع | النوع | مطلوب | الافتراضي | الوصف |
 |---|---|---|---|---|---|
-| `X-Requested-With` | header | string، إحدى القيم `ContextIndex` | نعم | `ContextIndex` | حماية CSRF لجلسة المتصفح: يجب أن ترسل الطلبات التي تغيّر الحالة هذه الترويسة وهذه القيمة بالضبط (معبّأة مسبقًا هنا). |
+| `X-Requested-With` | الترويسة | سلسلة نصية، إحدى القيم `ContextIndex` | نعم | `ContextIndex` | حماية CSRF لجلسة المتصفح: يجب أن ترسل الطلبات التي تغيّر الحالة هذه الترويسة وهذه القيمة بالضبط (معبّأة مسبقًا هنا). |
 
 **متن الطلب** (اختياري)
 
@@ -201,9 +201,9 @@ curl -X POST \
 
 **المعلمات**
 
-| الاسم | في | النوع | مطلوب | افتراضي | الوصف |
+| الاسم | الموضع | النوع | مطلوب | الافتراضي | الوصف |
 |---|---|---|---|---|---|
-| `X-Requested-With` | header | string، إحدى القيم `ContextIndex` | نعم | `ContextIndex` | حماية CSRF لجلسة المتصفح: يجب أن ترسل الطلبات التي تغيّر الحالة هذه الترويسة وهذه القيمة بالضبط (معبّأة مسبقًا هنا). |
+| `X-Requested-With` | الترويسة | سلسلة نصية، إحدى القيم `ContextIndex` | نعم | `ContextIndex` | حماية CSRF لجلسة المتصفح: يجب أن ترسل الطلبات التي تغيّر الحالة هذه الترويسة وهذه القيمة بالضبط (معبّأة مسبقًا هنا). |
 
 **متن الطلب** (اختياري)
 
@@ -283,9 +283,9 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 **المعلمات**
 
-| الاسم | في | النوع | مطلوب | افتراضي | الوصف |
+| الاسم | الموضع | النوع | مطلوب | الافتراضي | الوصف |
 |---|---|---|---|---|---|
-| `X-Requested-With` | header | string، إحدى القيم `ContextIndex` | نعم | `ContextIndex` | حماية CSRF لجلسة المتصفح: يجب أن ترسل الطلبات التي تغيّر الحالة هذه الترويسة وهذه القيمة بالضبط (معبّأة مسبقًا هنا). |
+| `X-Requested-With` | الترويسة | سلسلة نصية، إحدى القيم `ContextIndex` | نعم | `ContextIndex` | حماية CSRF لجلسة المتصفح: يجب أن ترسل الطلبات التي تغيّر الحالة هذه الترويسة وهذه القيمة بالضبط (معبّأة مسبقًا هنا). |
 
 **متن الطلب** (مطلوب)
 
@@ -343,9 +343,9 @@ Webhook نظام واحد (دون عنوان URL أو الأسرار أبدًا)
 
 **المعلمات**
 
-| الاسم | في | النوع | مطلوب | افتراضي | الوصف |
+| الاسم | الموضع | النوع | مطلوب | الافتراضي | الوصف |
 |---|---|---|---|---|---|
-| `id` | path | string (uuid) | نعم |  | معرّف Webhook النظام. |
+| `id` | المسار | سلسلة نصية (uuid) | نعم |  | معرّف Webhook النظام. |
 
 **الاستجابات**
 
@@ -378,10 +378,10 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 **المعلمات**
 
-| الاسم | في | النوع | مطلوب | افتراضي | الوصف |
+| الاسم | الموضع | النوع | مطلوب | الافتراضي | الوصف |
 |---|---|---|---|---|---|
-| `id` | path | string (uuid) | نعم |  | معرّف Webhook النظام. |
-| `X-Requested-With` | header | string، إحدى القيم `ContextIndex` | نعم | `ContextIndex` | حماية CSRF لجلسة المتصفح: يجب أن ترسل الطلبات التي تغيّر الحالة هذه الترويسة وهذه القيمة بالضبط (معبّأة مسبقًا هنا). |
+| `id` | المسار | سلسلة نصية (uuid) | نعم |  | معرّف Webhook النظام. |
+| `X-Requested-With` | الترويسة | سلسلة نصية، إحدى القيم `ContextIndex` | نعم | `ContextIndex` | حماية CSRF لجلسة المتصفح: يجب أن ترسل الطلبات التي تغيّر الحالة هذه الترويسة وهذه القيمة بالضبط (معبّأة مسبقًا هنا). |
 
 **متن الطلب** (مطلوب)
 
@@ -440,10 +440,10 @@ curl -X PUT \
 
 **المعلمات**
 
-| الاسم | في | النوع | مطلوب | افتراضي | الوصف |
+| الاسم | الموضع | النوع | مطلوب | الافتراضي | الوصف |
 |---|---|---|---|---|---|
-| `id` | path | string (uuid) | نعم |  | معرّف Webhook النظام. |
-| `X-Requested-With` | header | string، إحدى القيم `ContextIndex` | نعم | `ContextIndex` | حماية CSRF لجلسة المتصفح: يجب أن ترسل الطلبات التي تغيّر الحالة هذه الترويسة وهذه القيمة بالضبط (معبّأة مسبقًا هنا). |
+| `id` | المسار | سلسلة نصية (uuid) | نعم |  | معرّف Webhook النظام. |
+| `X-Requested-With` | الترويسة | سلسلة نصية، إحدى القيم `ContextIndex` | نعم | `ContextIndex` | حماية CSRF لجلسة المتصفح: يجب أن ترسل الطلبات التي تغيّر الحالة هذه الترويسة وهذه القيمة بالضبط (معبّأة مسبقًا هنا). |
 
 **الاستجابات**
 
@@ -478,10 +478,10 @@ curl -X DELETE \
 
 **المعلمات**
 
-| الاسم | في | النوع | مطلوب | افتراضي | الوصف |
+| الاسم | الموضع | النوع | مطلوب | الافتراضي | الوصف |
 |---|---|---|---|---|---|
-| `id` | path | string (uuid) | نعم |  | معرّف Webhook النظام. |
-| `X-Requested-With` | header | string، إحدى القيم `ContextIndex` | نعم | `ContextIndex` | حماية CSRF لجلسة المتصفح: يجب أن ترسل الطلبات التي تغيّر الحالة هذه الترويسة وهذه القيمة بالضبط (معبّأة مسبقًا هنا). |
+| `id` | المسار | سلسلة نصية (uuid) | نعم |  | معرّف Webhook النظام. |
+| `X-Requested-With` | الترويسة | سلسلة نصية، إحدى القيم `ContextIndex` | نعم | `ContextIndex` | حماية CSRF لجلسة المتصفح: يجب أن ترسل الطلبات التي تغيّر الحالة هذه الترويسة وهذه القيمة بالضبط (معبّأة مسبقًا هنا). |
 
 **الاستجابات**
 
@@ -505,7 +505,7 @@ curl -X POST \
 
 ## `GET /api/v1/admin/notifications/deliveries` {#get-admin-notifications-deliveries}
 
-سجل التسليم، الأحدث أولًا (الحالة، والمحاولات، والخطأ بعد تنقيحه؛ دون أي أسرار للرسائل مطلقًا). استخدم ?before=&lt;nextBeforeId> للتنقل بين الصفحات.
+سجل التسليم، الأحدث أولًا (الحالة، والمحاولات، والخطأ بعد تنقيحه؛ دون أسرار الرسائل أبدًا). انتقل بين الصفحات باستخدام ?before=&lt;nextBeforeId>.
 
 | | |
 |---|---|
@@ -515,14 +515,14 @@ curl -X POST \
 
 **المعلمات**
 
-| الاسم | في | النوع | مطلوب | افتراضي | الوصف |
+| الاسم | الموضع | النوع | مطلوب | الافتراضي | الوصف |
 |---|---|---|---|---|---|
-| `status` | query | string | لا |  | عمليات التسليم ذات هذه الحالة فقط.<br/>القيم الشائعة:<br/>- `pending`: في انتظار الإرسال<br/>- `sending`: قيد الإرسال<br/>- `retrying`: فشل، وستُعاد المحاولة لاحقًا<br/>- `sent`: تم التسليم<br/>- `failed`: توقفت المحاولات<br/>- `suppressed`: لم يُرسَل (ساعات الهدوء، قناة معطَّلة) |
-| `channel` | query | string | لا |  | عمليات التسليم عبر هذه القناة فقط.<br/>القيم الشائعة:<br/>- `inapp`: في واجهة الويب<br/>- `email`: البريد الإلكتروني<br/>- `telegram`: Telegram<br/>- `webhook`: Webhook |
-| `type` | query | string | لا |  | عمليات التسليم لنوع الإشعار هذا فقط. |
-| `userId` | query | string | لا |  | هذا المستخدم فقط (معرّف المستخدم). |
-| `limit` | query | integer (int32) | لا |  | الحد الأقصى لعدد العناصر المُرجَعة.<br/>النطاق: من 1 إلى حد الخادم. |
-| `before` | query | integer (int64) | لا |  | مؤشر التقسيم إلى صفحات: عمليات التسليم الأقدم من هذا المعرّف فقط (nextBefore من الصفحة السابقة).<br/>النطاق: من 1 إلى حد الخادم. |
+| `status` | الاستعلام | سلسلة نصية | لا |  | عمليات التسليم ذات هذه الحالة فقط.<br/>القيم الشائعة:<br/>- `pending`: في انتظار الإرسال<br/>- `sending`: قيد الإرسال<br/>- `retrying`: فشل، وستُعاد المحاولة لاحقًا<br/>- `sent`: تم التسليم<br/>- `failed`: توقفت المحاولات<br/>- `suppressed`: لم يُرسَل (ساعات الهدوء، قناة معطَّلة) |
+| `channel` | الاستعلام | سلسلة نصية | لا |  | عمليات التسليم عبر هذه القناة فقط.<br/>القيم الشائعة:<br/>- `inapp`: في واجهة الويب<br/>- `email`: البريد الإلكتروني<br/>- `telegram`: Telegram<br/>- `webhook`: Webhook |
+| `type` | الاستعلام | سلسلة نصية | لا |  | عمليات التسليم لنوع الإشعار هذا فقط. |
+| `userId` | الاستعلام | سلسلة نصية | لا |  | هذا المستخدم فقط (معرّف المستخدم). |
+| `limit` | الاستعلام | عدد صحيح (int32) | لا |  | الحد الأقصى لعدد العناصر المُرجَعة.<br/>النطاق: من 1 إلى حد الخادم. |
+| `before` | الاستعلام | عدد صحيح (int64) | لا |  | مؤشر التقسيم إلى صفحات: عمليات التسليم الأقدم من هذا المعرّف فقط (nextBefore من الصفحة السابقة).<br/>النطاق: من 1 إلى حد الخادم. |
 
 **الاستجابات**
 
@@ -555,10 +555,10 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 **المعلمات**
 
-| الاسم | في | النوع | مطلوب | افتراضي | الوصف |
+| الاسم | الموضع | النوع | مطلوب | الافتراضي | الوصف |
 |---|---|---|---|---|---|
-| `id` | path | integer (int64) | نعم |  | معرّف التسليم.<br/>النطاق: من 1 إلى حد الخادم. |
-| `X-Requested-With` | header | string، إحدى القيم `ContextIndex` | نعم | `ContextIndex` | حماية CSRF لجلسة المتصفح: يجب أن ترسل الطلبات التي تغيّر الحالة هذه الترويسة وهذه القيمة بالضبط (معبّأة مسبقًا هنا). |
+| `id` | المسار | عدد صحيح (int64) | نعم |  | معرّف التسليم.<br/>النطاق: من 1 إلى حد الخادم. |
+| `X-Requested-With` | الترويسة | سلسلة نصية، إحدى القيم `ContextIndex` | نعم | `ContextIndex` | حماية CSRF لجلسة المتصفح: يجب أن ترسل الطلبات التي تغيّر الحالة هذه الترويسة وهذه القيمة بالضبط (معبّأة مسبقًا هنا). |
 
 **الاستجابات**
 
@@ -621,10 +621,10 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 **المعلمات**
 
-| الاسم | في | النوع | مطلوب | افتراضي | الوصف |
+| الاسم | الموضع | النوع | مطلوب | الافتراضي | الوصف |
 |---|---|---|---|---|---|
-| `userId` | path | string | نعم |  | معرّف المستخدم. |
-| `X-Requested-With` | header | string، إحدى القيم `ContextIndex` | نعم | `ContextIndex` | حماية CSRF لجلسة المتصفح: يجب أن ترسل الطلبات التي تغيّر الحالة هذه الترويسة وهذه القيمة بالضبط (معبّأة مسبقًا هنا). |
+| `userId` | المسار | سلسلة نصية | نعم |  | معرّف المستخدم. |
+| `X-Requested-With` | الترويسة | سلسلة نصية، إحدى القيم `ContextIndex` | نعم | `ContextIndex` | حماية CSRF لجلسة المتصفح: يجب أن ترسل الطلبات التي تغيّر الحالة هذه الترويسة وهذه القيمة بالضبط (معبّأة مسبقًا هنا). |
 
 **متن الطلب** (مطلوب)
 
@@ -670,199 +670,199 @@ curl -X PUT \
 
 | الخاصية | النوع | مطلوب | الوصف |
 |---|---|---|---|
-| `chatId` | string، يقبل null | نعم |  |
+| `chatId` | سلسلة نصية، يقبل null | نعم |  |
 
 ### `ChannelPolicy` {#schema-channelpolicy}
 
 | الخاصية | النوع | مطلوب | الوصف |
 |---|---|---|---|
-| `allowUsers` | boolean | لا |  |
-| `minSeverity` | string | لا |  |
+| `allowUsers` | قيمة منطقية | لا |  |
+| `minSeverity` | سلسلة نصية | لا |  |
 
 ### `DeliveryPage` {#schema-deliverypage}
 
 | الخاصية | النوع | مطلوب | الوصف |
 |---|---|---|---|
 | `items` | مصفوفة من [`DeliveryView`](#schema-deliveryview) | نعم |  |
-| `nextBeforeId` | integer (int64)، يقبل null | نعم |  |
-| `statusCounts` | خريطة من string إلى integer (int32) | نعم |  |
+| `nextBeforeId` | عدد صحيح (int64)، يقبل null | نعم |  |
+| `statusCounts` | خريطة من السلاسل النصية إلى قيم من النوع عدد صحيح (int32) | نعم |  |
 
 ### `DeliverySettings` {#schema-deliverysettings}
 
 | الخاصية | النوع | مطلوب | الوصف |
 |---|---|---|---|
-| `dedupWindowMinutes` | integer (int32) | لا |  |
-| `maxPerRecipientPerHour` | integer (int32) | لا |  |
-| `maxAttempts` | integer (int32) | لا |  |
-| `retentionDays` | integer (int32) | لا |  |
+| `dedupWindowMinutes` | عدد صحيح (int32) | لا |  |
+| `maxPerRecipientPerHour` | عدد صحيح (int32) | لا |  |
+| `maxAttempts` | عدد صحيح (int32) | لا |  |
+| `retentionDays` | عدد صحيح (int32) | لا |  |
 
 ### `DeliveryView` {#schema-deliveryview}
 
 | الخاصية | النوع | مطلوب | الوصف |
 |---|---|---|---|
-| `id` | integer (int64) | لا |  |
-| `eventId` | string (uuid) | لا |  |
-| `eventType` | string | نعم |  |
-| `severity` | string | نعم |  |
-| `channel` | string | نعم |  |
-| `userId` | string، يقبل null | لا |  |
-| `userName` | string، يقبل null | لا |  |
-| `target` | string | نعم |  |
-| `title` | string | نعم |  |
-| `status` | string | نعم |  |
-| `attempts` | integer (int32) | لا |  |
-| `lastError` | string، يقبل null | لا |  |
-| `createdAt` | string (date-time) | لا |  |
-| `updatedAt` | string (date-time) | لا |  |
-| `sentAt` | string (date-time)، يقبل null | لا |  |
-| `nextAttemptAt` | string (date-time) | لا |  |
-| `culture` | string | لا |  |
+| `id` | عدد صحيح (int64) | لا |  |
+| `eventId` | سلسلة نصية (uuid) | لا |  |
+| `eventType` | سلسلة نصية | نعم |  |
+| `severity` | سلسلة نصية | نعم |  |
+| `channel` | سلسلة نصية | نعم |  |
+| `userId` | سلسلة نصية، يقبل null | لا |  |
+| `userName` | سلسلة نصية، يقبل null | لا |  |
+| `target` | سلسلة نصية | نعم |  |
+| `title` | سلسلة نصية | نعم |  |
+| `status` | سلسلة نصية | نعم |  |
+| `attempts` | عدد صحيح (int32) | لا |  |
+| `lastError` | سلسلة نصية، يقبل null | لا |  |
+| `createdAt` | سلسلة نصية (date-time) | لا |  |
+| `updatedAt` | سلسلة نصية (date-time) | لا |  |
+| `sentAt` | سلسلة نصية (date-time)، يقبل null | لا |  |
+| `nextAttemptAt` | سلسلة نصية (date-time) | لا |  |
+| `culture` | سلسلة نصية | لا |  |
 
 ### `EmailChannelSettings` {#schema-emailchannelsettings}
 
 | الخاصية | النوع | مطلوب | الوصف |
 |---|---|---|---|
-| `enabled` | boolean | لا |  |
-| `host` | string، يقبل null | لا |  |
-| `port` | integer (int32) | لا |  |
-| `security` | string | لا |  |
-| `userName` | string، يقبل null | لا |  |
-| `fromAddress` | string، يقبل null | لا |  |
-| `fromName` | string | لا |  |
-| `allowPasswordReset` | boolean | لا |  |
+| `enabled` | قيمة منطقية | لا |  |
+| `host` | سلسلة نصية، يقبل null | لا |  |
+| `port` | عدد صحيح (int32) | لا |  |
+| `security` | سلسلة نصية | لا |  |
+| `userName` | سلسلة نصية، يقبل null | لا |  |
+| `fromAddress` | سلسلة نصية، يقبل null | لا |  |
+| `fromName` | سلسلة نصية | لا |  |
+| `allowPasswordReset` | قيمة منطقية | لا |  |
 
 ### `NotificationAdminView` {#schema-notificationadminview}
 
 | الخاصية | النوع | مطلوب | الوصف |
 |---|---|---|---|
 | `settings` | [`NotificationSettings`](#schema-notificationsettings) | نعم |  |
-| `hasSmtpPassword` | boolean | لا |  |
-| `hasTelegramToken` | boolean | لا |  |
-| `configuredBaseUrl` | string، يقبل null | لا |  |
+| `hasSmtpPassword` | قيمة منطقية | لا |  |
+| `hasTelegramToken` | قيمة منطقية | لا |  |
+| `configuredBaseUrl` | سلسلة نصية، يقبل null | لا |  |
 | `types` | مصفوفة من [`NotificationTypeView`](#schema-notificationtypeview) | لا |  |
 | `webhooks` | مصفوفة من [`WebhookView`](#schema-webhookview) | لا |  |
-| `pendingDeliveries` | integer (int32) | لا |  |
-| `failedDeliveries24h` | integer (int32) | لا |  |
+| `pendingDeliveries` | عدد صحيح (int32) | لا |  |
+| `failedDeliveries24h` | عدد صحيح (int32) | لا |  |
 
 ### `NotificationSettings` {#schema-notificationsettings}
 
 | الخاصية | النوع | مطلوب | الوصف |
 |---|---|---|---|
-| `enabled` | boolean | لا |  |
-| `publicBaseUrl` | string، يقبل null | لا |  |
+| `enabled` | قيمة منطقية | لا |  |
+| `publicBaseUrl` | سلسلة نصية، يقبل null | لا |  |
 | `email` | [`EmailChannelSettings`](#schema-emailchannelsettings) | لا |  |
 | `telegram` | [`TelegramChannelSettings`](#schema-telegramchannelsettings) | لا |  |
 | `webhooks` | [`WebhookPolicySettings`](#schema-webhookpolicysettings) | لا |  |
 | `delivery` | [`DeliverySettings`](#schema-deliverysettings) | لا |  |
-| `channels` | خريطة من string إلى [`ChannelPolicy`](#schema-channelpolicy) | لا |  |
-| `types` | خريطة من string إلى [`TypePolicy`](#schema-typepolicy) | لا |  |
+| `channels` | خريطة من السلاسل النصية إلى قيم من النوع [`ChannelPolicy`](#schema-channelpolicy) | لا |  |
+| `types` | خريطة من السلاسل النصية إلى قيم من النوع [`TypePolicy`](#schema-typepolicy) | لا |  |
 
 ### `NotificationSettingsUpdate` {#schema-notificationsettingsupdate}
 
 | الخاصية | النوع | مطلوب | الوصف |
 |---|---|---|---|
 | `settings` | [`NotificationSettings`](#schema-notificationsettings) | نعم |  |
-| `smtpPassword` | string، يقبل null | لا |  |
-| `telegramBotToken` | string، يقبل null | لا |  |
+| `smtpPassword` | سلسلة نصية، يقبل null | لا |  |
+| `telegramBotToken` | سلسلة نصية، يقبل null | لا |  |
 
 ### `NotificationTestResult` {#schema-notificationtestresult}
 
 | الخاصية | النوع | مطلوب | الوصف |
 |---|---|---|---|
-| `success` | boolean | نعم |  |
-| `error` | string، يقبل null | نعم |  |
-| `deliveryId` | integer (int64)، يقبل null | نعم |  |
-| `detail` | string، يقبل null | لا |  |
+| `success` | قيمة منطقية | نعم |  |
+| `error` | سلسلة نصية، يقبل null | نعم |  |
+| `deliveryId` | عدد صحيح (int64)، يقبل null | نعم |  |
+| `detail` | سلسلة نصية، يقبل null | لا |  |
 
 ### `NotificationTypeView` {#schema-notificationtypeview}
 
 | الخاصية | النوع | مطلوب | الوصف |
 |---|---|---|---|
-| `id` | string | نعم |  |
-| `group` | string | نعم |  |
-| `typicalSeverity` | string | نعم |  |
-| `administratorsOnly` | boolean | نعم |  |
-| `administratorsOnlyByDefault` | boolean | نعم |  |
-| `mandatory` | boolean | نعم |  |
-| `defaultChannels` | مصفوفة من string | نعم |  |
-| `catalogDefaultChannels` | مصفوفة من string | نعم |  |
-| `scope` | string | نعم |  |
+| `id` | سلسلة نصية | نعم |  |
+| `group` | سلسلة نصية | نعم |  |
+| `typicalSeverity` | سلسلة نصية | نعم |  |
+| `administratorsOnly` | قيمة منطقية | نعم |  |
+| `administratorsOnlyByDefault` | قيمة منطقية | نعم |  |
+| `mandatory` | قيمة منطقية | نعم |  |
+| `defaultChannels` | مصفوفة من السلاسل النصية | نعم |  |
+| `catalogDefaultChannels` | مصفوفة من السلاسل النصية | نعم |  |
+| `scope` | سلسلة نصية | نعم |  |
 
 ### `TelegramChannelSettings` {#schema-telegramchannelsettings}
 
 | الخاصية | النوع | مطلوب | الوصف |
 |---|---|---|---|
-| `enabled` | boolean | لا |  |
-| `botUsername` | string، يقبل null | لا |  |
+| `enabled` | قيمة منطقية | لا |  |
+| `botUsername` | سلسلة نصية، يقبل null | لا |  |
 
 ### `TelegramRecipientView` {#schema-telegramrecipientview}
 
 | الخاصية | النوع | مطلوب | الوصف |
 |---|---|---|---|
-| `userId` | string | نعم |  |
-| `userName` | string | نعم |  |
-| `chatId` | string | نعم |  |
-| `verifiedAt` | string (date-time)، يقبل null | نعم |  |
-| `verifiedBy` | string، يقبل null | نعم |  |
+| `userId` | سلسلة نصية | نعم |  |
+| `userName` | سلسلة نصية | نعم |  |
+| `chatId` | سلسلة نصية | نعم |  |
+| `verifiedAt` | سلسلة نصية (date-time)، يقبل null | نعم |  |
+| `verifiedBy` | سلسلة نصية، يقبل null | نعم |  |
 
 ### `TestRequest` {#schema-testrequest}
 
 | الخاصية | النوع | مطلوب | الوصف |
 |---|---|---|---|
-| `channel` | string، يقبل null | لا |  |
-| `to` | string، يقبل null | لا |  |
+| `channel` | سلسلة نصية، يقبل null | لا |  |
+| `to` | سلسلة نصية، يقبل null | لا |  |
 
 ### `TypePolicy` {#schema-typepolicy}
 
 | الخاصية | النوع | مطلوب | الوصف |
 |---|---|---|---|
-| `administratorsOnly` | boolean، يقبل null | لا |  |
-| `mandatory` | boolean | لا |  |
-| `channels` | مصفوفة من string، يقبل null | لا |  |
+| `administratorsOnly` | قيمة منطقية، يقبل null | لا |  |
+| `mandatory` | قيمة منطقية | لا |  |
+| `channels` | مصفوفة من السلاسل النصية، يقبل null | لا |  |
 
 ### `WebhookPolicySettings` {#schema-webhookpolicysettings}
 
 | الخاصية | النوع | مطلوب | الوصف |
 |---|---|---|---|
-| `allowInternalTargets` | boolean | لا |  |
-| `allowHttp` | boolean | لا |  |
-| `allowPersonalWebhooks` | boolean | لا |  |
-| `timeoutSeconds` | integer (int32) | لا |  |
+| `allowInternalTargets` | قيمة منطقية | لا |  |
+| `allowHttp` | قيمة منطقية | لا |  |
+| `allowPersonalWebhooks` | قيمة منطقية | لا |  |
+| `timeoutSeconds` | عدد صحيح (int32) | لا |  |
 
 ### `WebhookRequest` {#schema-webhookrequest}
 
 | الخاصية | النوع | مطلوب | الوصف |
 |---|---|---|---|
-| `name` | string، يقبل null | لا |  |
-| `url` | string، يقبل null | لا |  |
-| `format` | string | لا |  |
-| `secretHeaderName` | string، يقبل null | لا |  |
-| `secretHeaderValue` | string، يقبل null | لا |  |
-| `signingKey` | string، يقبل null | لا |  |
-| `eventTypes` | مصفوفة من string، يقبل null | لا |  |
-| `minSeverity` | string | لا |  |
-| `language` | string | لا |  |
-| `enabled` | boolean | لا |  |
+| `name` | سلسلة نصية، يقبل null | لا |  |
+| `url` | سلسلة نصية، يقبل null | لا |  |
+| `format` | سلسلة نصية | لا |  |
+| `secretHeaderName` | سلسلة نصية، يقبل null | لا |  |
+| `secretHeaderValue` | سلسلة نصية، يقبل null | لا |  |
+| `signingKey` | سلسلة نصية، يقبل null | لا |  |
+| `eventTypes` | مصفوفة من السلاسل النصية، يقبل null | لا |  |
+| `minSeverity` | سلسلة نصية | لا |  |
+| `language` | سلسلة نصية | لا |  |
+| `enabled` | قيمة منطقية | لا |  |
 
 ### `WebhookView` {#schema-webhookview}
 
 | الخاصية | النوع | مطلوب | الوصف |
 |---|---|---|---|
-| `id` | string (uuid) | نعم |  |
-| `name` | string | نعم |  |
-| `display` | string | نعم |  |
-| `format` | string | نعم |  |
-| `secretHeaderName` | string، يقبل null | لا |  |
-| `hasSecretHeader` | boolean | لا |  |
-| `hasSigningKey` | boolean | لا |  |
-| `eventTypes` | مصفوفة من string | لا |  |
-| `minSeverity` | string | لا |  |
-| `language` | string | لا |  |
-| `enabled` | boolean | لا |  |
-| `personal` | boolean | لا |  |
-| `createdAt` | string (date-time) | لا |  |
-| `lastSuccessAt` | string (date-time)، يقبل null | لا |  |
-| `lastFailureAt` | string (date-time)، يقبل null | لا |  |
-| `lastError` | string، يقبل null | لا |  |
+| `id` | سلسلة نصية (uuid) | نعم |  |
+| `name` | سلسلة نصية | نعم |  |
+| `display` | سلسلة نصية | نعم |  |
+| `format` | سلسلة نصية | نعم |  |
+| `secretHeaderName` | سلسلة نصية، يقبل null | لا |  |
+| `hasSecretHeader` | قيمة منطقية | لا |  |
+| `hasSigningKey` | قيمة منطقية | لا |  |
+| `eventTypes` | مصفوفة من السلاسل النصية | لا |  |
+| `minSeverity` | سلسلة نصية | لا |  |
+| `language` | سلسلة نصية | لا |  |
+| `enabled` | قيمة منطقية | لا |  |
+| `personal` | قيمة منطقية | لا |  |
+| `createdAt` | سلسلة نصية (date-time) | لا |  |
+| `lastSuccessAt` | سلسلة نصية (date-time)، يقبل null | لا |  |
+| `lastFailureAt` | سلسلة نصية (date-time)، يقبل null | لا |  |
+| `lastError` | سلسلة نصية، يقبل null | لا |  |
 
 {/* END GENERATED API REFERENCE */}

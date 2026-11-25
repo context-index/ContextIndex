@@ -30,7 +30,7 @@ Execuções de indexação recentes dos projetos que o autor do pedido pode geri
 
 **Parâmetros**
 
-| Nome | Em | Tipo | Obrigatório | Predefinição | Descrição |
+| Nome | Localização | Tipo | Obrigatório | Predefinição | Descrição |
 |---|---|---|---|---|---|
 | `projectId` | consulta | cadeia de caracteres | não |  | Apenas este projeto (ID do projeto). Omita para todos os projetos a que pode aceder. |
 | `limit` | consulta | inteiro (int32) | não |  | Número máximo de itens a devolver.<br/>Intervalo: de 1 até ao limite do servidor. |
@@ -39,7 +39,7 @@ Execuções de indexação recentes dos projetos que o autor do pedido pode geri
 
 | Estado | Significado | Corpo |
 |---|---|---|
-| `200` | OK | `application/json`: lista de [`IndexRunSummary`](#schema-indexrunsummary) |
+| `200` | OK | `application/json`: array de [`IndexRunSummary`](#schema-indexrunsummary) |
 | `400` | Pedido inválido | `application/problem+json`: [detalhes do problema](../errors#the-format) |
 | `401` | Não autorizado | `application/problem+json`: [detalhes do problema](../errors#the-format) |
 | `403` | Proibido | `application/problem+json`: [detalhes do problema](../errors#the-format) |
@@ -66,10 +66,10 @@ Cancelar uma execução de indexação em fila ou em curso.
 
 **Parâmetros**
 
-| Nome | Em | Tipo | Obrigatório | Predefinição | Descrição |
+| Nome | Localização | Tipo | Obrigatório | Predefinição | Descrição |
 |---|---|---|---|---|---|
 | `runId` | caminho | cadeia de caracteres (uuid) | sim |  | ID da execução de indexação. |
-| `X-Requested-With` | cabeçalho | cadeia de caracteres, um de `ContextIndex` | sim | `ContextIndex` | Proteção CSRF da sessão do navegador: os pedidos que alteram o estado têm de enviar exatamente este cabeçalho e este valor (pré-preenchido aqui). |
+| `X-Requested-With` | cabeçalho | cadeia de caracteres, um dos valores `ContextIndex` | sim | `ContextIndex` | Proteção CSRF da sessão do navegador: os pedidos que alteram o estado têm de enviar exatamente este cabeçalho e este valor (pré-preenchido aqui). |
 
 **Respostas**
 
@@ -104,7 +104,7 @@ Diagnósticos de indexação (por ficheiro e fase) dos projetos que o autor do p
 
 **Parâmetros**
 
-| Nome | Em | Tipo | Obrigatório | Predefinição | Descrição |
+| Nome | Localização | Tipo | Obrigatório | Predefinição | Descrição |
 |---|---|---|---|---|---|
 | `projectId` | consulta | cadeia de caracteres | não |  | Apenas este projeto (ID do projeto). Omita para todos os projetos a que pode aceder. |
 | `runId` | consulta | cadeia de caracteres (uuid) | não |  | ID da execução de indexação. |

@@ -25,7 +25,7 @@ Come leggere questa pagina e gli esempi `curl`: [Riferimento API](../reference).
 | [`GET /api/v1/entities/details`](#get-entities-details) | Definizioni delle entità e relazioni dirette. | Lettura |
 | [`GET /api/v1/tables/{name}`](#get-tables-name) | Dettagli consolidati di tabella/vista. | Lettura |
 | [`GET /api/v1/graph/trace`](#get-graph-trace) | Attraversamento delle dipendenze su più livelli. | Lettura |
-| [`GET /api/v1/graph/impact`](#get-graph-impact) | Analisi d'impatto (elementi dipendenti a monte con percorsi, certezza e completezza). | Lettura |
+| [`GET /api/v1/graph/impact`](#get-graph-impact) | Analisi dell'impatto (dipendenti a monte con percorsi, certezza e completezza). | Lettura |
 | [`GET /api/v1/graph/mermaid`](#get-graph-mermaid) | Diagramma Mermaid delle relazioni. | Lettura |
 | [`GET /api/v1/projects`](#get-projects) | Progetti accessibili con statistiche. | Lettura |
 | [`GET /api/v1/projects/{projectId}`](#get-projects-projectid) | Dettagli del progetto. | Lettura |
@@ -35,7 +35,7 @@ Come leggere questa pagina e gli esempi `curl`: [Riferimento API](../reference).
 
 Ricerca ibrida, per parole chiave o semantica in uno, più (project=a&project=b) o tutti i progetti accessibili.
 
-Modalità predefinita ibrida, 10 risultati per pagina (massimo 50). Per ogni progetto viene verificata l'autorizzazione e la ricerca viene eseguita nel relativo database (SQLite o PostgreSQL); le graduatorie dei diversi database vengono unite senza confrontare punteggi incompatibili. I risultati includono progetto, archiviazione, citazione, percorso, intervallo di righe e un breve estratto; recupera il testo completo tramite /documents. failedProjects elenca i progetti nei cui database non è stato possibile eseguire la ricerca (risultato parziale). collapseDuplicates=true unisce i passaggi identici di progetti diversi.
+Modalità predefinita hybrid, 10 risultati per pagina (max 50). Ogni progetto viene autorizzato e cercato nel proprio database (SQLite o PostgreSQL); le classifiche di database diversi vengono unite senza confrontare punteggi incompatibili. I risultati riportano progetto, archiviazione, citazione, percorso, intervallo di righe e un estratto compatto; il testo completo si ottiene tramite /documents. failedProjects elenca i progetti il cui database non è stato possibile interrogare (risultato parziale). collapseDuplicates=true unisce i passaggi identici di progetti diversi.
 
 | | |
 |---|---|
@@ -47,18 +47,18 @@ Modalità predefinita ibrida, 10 risultati per pagina (massimo 50). Per ogni pro
 
 | Nome | Posizione | Tipo | Obbligatorio | Valore predefinito | Descrizione |
 |---|---|---|---|---|---|
-| `q` | query | stringa | sì |  | Testo da cercare: parole, una frase, un identificatore o un codice di errore. La ricerca ibrida combina le corrispondenze per parole chiave (testo completo) e semantiche (embedding). |
-| `mode` | query | stringa, uno tra `hybrid`, `keyword`, `semantic` | no | `hybrid` | Come vengono trovati i risultati.<br/>Valori consentiti:<br/>- `hybrid`: Ricerca per parole chiave e semantica combinate (reciprocal rank fusion); ricorre alla ricerca per parole chiave come ripiego quando non è disponibile alcun modello di embedding.<br/>- `keyword`: Solo ricerca a testo completo (parole esatte, identificatori, codici di errore); non richiede un modello di embedding.<br/>- `semantic`: Solo similarità degli embedding (significato, parafrasi, altre lingue). |
-| `project` | query | array di stringhe | no |  | Id del progetto (slug in minuscolo). Ripeti il parametro per specificare più progetti (project=a&project=b); omettilo per includere tutti i progetti per cui hai il permesso di lettura. |
-| `kind` | query | array di stringhe | no |  | Tipi di documento da includere (ripeti per più tipi), ad esempio markdown, csharp, sql, typescript, yaml.<br/>Valori comuni:<br/>- `markdown`: Documentazione Markdown<br/>- `csharp`: File sorgente C#<br/>- `sql`: Script e schemi SQL<br/>- `typescript`: File sorgente TypeScript |
-| `branch` | query | stringa | no |  | Solo contenuti indicizzati da questo branch Git (i fatti vengono inclusi quando almeno un documento di evidenza proviene dal branch). |
+| `q` | query | stringa | sì |  | Testo di ricerca: parole, una frase, un identificatore o un codice di errore. La ricerca ibrida combina corrispondenze per parole chiave (full-text) e semantiche (embedding). |
+| `mode` | query | stringa, uno dei valori `hybrid`, `keyword`, `semantic` | no | `hybrid` | Come vengono trovati i risultati.<br/>Valori consentiti:<br/>- `hybrid`: Ricerca per parole chiave e semantica combinate (reciprocal rank fusion); ripiega sulle parole chiave quando non è disponibile alcun modello di embedding.<br/>- `keyword`: Solo ricerca full-text (parole esatte, identificatori, codici di errore); non serve alcun modello di embedding.<br/>- `semantic`: Solo similarità degli embedding (significato, parafrasi, altre lingue). |
+| `project` | query | array di stringhe | no |  | Id del progetto (slug in minuscolo). Ripetere per più progetti (project=a&project=b); omettere per tutti i progetti leggibili. |
+| `kind` | query | array di stringhe | no |  | Tipi di documento da includere (ripetere per più valori), ad esempio markdown, csharp, sql, typescript, yaml.<br/>Valori comuni:<br/>- `markdown`: Documentazione Markdown<br/>- `csharp`: File sorgente C#<br/>- `sql`: Script e schemi SQL<br/>- `typescript`: File sorgente TypeScript |
+| `branch` | query | stringa | no |  | Solo contenuto indicizzato da questo branch Git (un fatto conta se almeno un documento di evidenza proviene dal branch). |
 | `pathPrefix` | query | stringa | no |  | Solo documenti il cui percorso (source/relative/path) inizia con questo prefisso. |
-| `includeLinked` | query | booleano | no | `false` | Cerca anche nei progetti collegati dai progetti richiesti (dipendenze documentate tra progetti). |
-| `approvedOnly` | query | booleano | no | `false` | Solo evidenze provenienti da cartelle sorgente approvate (gestite centralmente); le copie di lavoro locali vengono ignorate. |
-| `committedOnly` | query | booleano | no | `false` | Solo evidenze provenienti da contenuti Git inclusi in un commit; le modifiche delle copie di lavoro non incluse in un commit vengono ignorate. |
-| `page` | query | intero (int32) | no | `1` | Pagina dei risultati, a partire da 1.<br/>Intervallo: da 1 al limite del server. |
-| `pageSize` | query | intero (int32) | no | `10` | Risultati per pagina (valore predefinito 10, massimo predefinito 50). Si applica il limite del server (impostazioni di sistema); i valori superiori vengono ridotti a tale limite.<br/>Intervallo: da 1 a 50. |
-| `collapseDuplicates` | query | booleano | no | `false` | Unisci i passaggi identici trovati in più progetti in un unico risultato. |
+| `includeLinked` | query | booleano | no | `false` | Cercare anche nei progetti collegati ai progetti richiesti (dipendenze di progetto documentate). |
+| `approvedOnly` | query | booleano | no | `false` | Solo evidenze da cartelle sorgente approvate (gestite centralmente); le copie di lavoro locali vengono ignorate. |
+| `committedOnly` | query | booleano | no | `false` | Solo evidenze da contenuto Git sottoposto a commit; le modifiche non sottoposte a commit delle copie di lavoro vengono ignorate. |
+| `page` | query | intero (int32) | no | `1` | Pagina dei risultati, a partire da 1.<br/>Intervallo: minimo 1, massimo il limite del server. |
+| `pageSize` | query | intero (int32) | no | `10` | Risultati per pagina (predefinito 10, al massimo 50 per impostazione predefinita). Si applica il limite del server (impostazioni di sistema); i valori maggiori vengono ridotti a tale limite.<br/>Intervallo: minimo 1, massimo 50. |
+| `collapseDuplicates` | query | booleano | no | `false` | Unire in un unico risultato i passaggi identici trovati in più progetti. |
 
 **Risposte**
 
@@ -92,11 +92,11 @@ Leggere un documento (paginazione per intervallo di righe).
 
 | Nome | Posizione | Tipo | Obbligatorio | Valore predefinito | Descrizione |
 |---|---|---|---|---|---|
-| `id` | percorso | intero (int64) | sì |  | Id del documento (documentId nei risultati di ricerca).<br/>Intervallo: da 1 al limite del server. |
-| `startLine` | query | intero (int32) | no | `1` | Prima riga da restituire (a partire da 1).<br/>Intervallo: da 1 al limite del server. |
-| `endLine` | query | intero (int32) | no |  | Ultima riga da restituire (inclusa). Ometti per leggere maxLines righe a partire da startLine.<br/>Intervallo: da 1 al limite del server. |
-| `maxLines` | query | intero (int32) | no | `400` | Righe per pagina quando endLine è omesso (valore predefinito 400, massimo 2000).<br/>Intervallo: da 1 a 2000. |
-| `outline` | query | booleano | no | `false` | Includi la struttura del documento (titoli con numeri di riga). |
+| `id` | percorso | intero (int64) | sì |  | Id del documento (documentId nei risultati di ricerca).<br/>Intervallo: minimo 1, massimo il limite del server. |
+| `startLine` | query | intero (int32) | no | `1` | Prima riga da restituire (a partire da 1).<br/>Intervallo: minimo 1, massimo il limite del server. |
+| `endLine` | query | intero (int32) | no |  | Ultima riga da restituire (inclusa). Omettere per leggere maxLines righe a partire da startLine.<br/>Intervallo: minimo 1, massimo il limite del server. |
+| `maxLines` | query | intero (int32) | no | `400` | Righe per pagina se endLine viene omesso (predefinito 400, al massimo 2000).<br/>Intervallo: minimo 1, massimo 2000. |
+| `outline` | query | booleano | no | `false` | Includere la struttura del documento (intestazioni con numeri di riga). |
 
 **Risposte**
 
@@ -130,12 +130,12 @@ Leggere un documento tramite progetto e percorso.
 
 | Nome | Posizione | Tipo | Obbligatorio | Valore predefinito | Descrizione |
 |---|---|---|---|---|---|
-| `projectId` | percorso | stringa | sì |  | Id del progetto (slug in minuscolo, l'id visualizzato in Progetti). |
+| `projectId` | percorso | stringa | sì |  | Id del progetto (slug in minuscolo, l'id mostrato in Progetti). |
 | `path` | query | stringa | sì |  | Percorso del documento: source/relative/path o relative/path all'interno del progetto. |
-| `startLine` | query | intero (int32) | no | `1` | Prima riga da restituire (a partire da 1).<br/>Intervallo: da 1 al limite del server. |
-| `endLine` | query | intero (int32) | no |  | Ultima riga da restituire (inclusa). Ometti per leggere maxLines righe a partire da startLine.<br/>Intervallo: da 1 al limite del server. |
-| `maxLines` | query | intero (int32) | no | `400` | Righe per pagina quando endLine è omesso (valore predefinito 400, massimo 2000).<br/>Intervallo: da 1 a 2000. |
-| `outline` | query | booleano | no | `false` | Includi la struttura del documento (titoli con numeri di riga). |
+| `startLine` | query | intero (int32) | no | `1` | Prima riga da restituire (a partire da 1).<br/>Intervallo: minimo 1, massimo il limite del server. |
+| `endLine` | query | intero (int32) | no |  | Ultima riga da restituire (inclusa). Omettere per leggere maxLines righe a partire da startLine.<br/>Intervallo: minimo 1, massimo il limite del server. |
+| `maxLines` | query | intero (int32) | no | `400` | Righe per pagina se endLine viene omesso (predefinito 400, al massimo 2000).<br/>Intervallo: minimo 1, massimo 2000. |
+| `outline` | query | booleano | no | `false` | Includere la struttura del documento (intestazioni con numeri di riga). |
 
 **Risposte**
 
@@ -169,12 +169,12 @@ Elencare i documenti indicizzati di un progetto.
 
 | Nome | Posizione | Tipo | Obbligatorio | Valore predefinito | Descrizione |
 |---|---|---|---|---|---|
-| `projectId` | percorso | stringa | sì |  | Id del progetto (slug in minuscolo, l'id visualizzato in Progetti). |
+| `projectId` | percorso | stringa | sì |  | Id del progetto (slug in minuscolo, l'id mostrato in Progetti). |
 | `sourceId` | query | stringa (uuid) | no |  | Solo documenti di questa cartella sorgente (id della cartella nella configurazione del progetto). |
 | `pathPrefix` | query | stringa | no |  | Solo documenti il cui percorso (source/relative/path) inizia con questo prefisso. |
 | `kind` | query | stringa | no |  | Solo documenti di questo tipo, ad esempio markdown, csharp o sql. |
-| `offset` | query | intero (int32) | no | `0` | Numero di elementi da saltare (paginazione).<br/>Intervallo: da 0 al limite del server. |
-| `limit` | query | intero (int32) | no | `100` | Documenti per pagina (al massimo 500).<br/>Intervallo: da 1 a 500. |
+| `offset` | query | intero (int32) | no | `0` | Numero di elementi da saltare (paginazione).<br/>Intervallo: minimo 0, massimo il limite del server. |
+| `limit` | query | intero (int32) | no | `100` | Documenti per pagina (al massimo 500).<br/>Intervallo: minimo 1, massimo 500. |
 
 **Risposte**
 
@@ -208,12 +208,12 @@ Gerarchia della documentazione con rilevamento di genitori mancanti o ambigui.
 
 | Nome | Posizione | Tipo | Obbligatorio | Valore predefinito | Descrizione |
 |---|---|---|---|---|---|
-| `projectId` | percorso | stringa | sì |  | Id del progetto (slug in minuscolo, l'id visualizzato in Progetti). |
-| `documentId` | query | intero (int64) | no |  | Solo la gerarchia sotto questo documento.<br/>Intervallo: da 1 al limite del server. |
-| `numberingPrefix` | query | stringa | no |  | Solo sezioni la cui numerazione inizia con questo prefisso (ad esempio 3.2 per il capitolo 3.2 e le relative sottosezioni). |
+| `projectId` | percorso | stringa | sì |  | Id del progetto (slug in minuscolo, l'id mostrato in Progetti). |
+| `documentId` | query | intero (int64) | no |  | Solo la gerarchia sotto questo documento.<br/>Intervallo: minimo 1, massimo il limite del server. |
+| `numberingPrefix` | query | stringa | no |  | Solo le sezioni la cui numerazione inizia con questo prefisso (ad esempio 3.2 per il capitolo 3.2 e i sottocapitoli). |
 | `includeUnnumbered` | query | booleano | no | `false` | Includere anche le sezioni senza numerazione. |
-| `maxDepth` | query | intero (int32) | no | `6` | Livello di gerarchia più profondo da restituire.<br/>Intervallo: da 1 al limite del server. |
-| `maxNodes` | query | intero (int32) | no | `500` | Numero massimo di sezioni nella gerarchia.<br/>Intervallo: da 1 al limite del server. |
+| `maxDepth` | query | intero (int32) | no | `6` | Livello di gerarchia più profondo da restituire.<br/>Intervallo: minimo 1, massimo il limite del server. |
+| `maxNodes` | query | intero (int32) | no | `500` | Numero massimo di sezioni nella gerarchia.<br/>Intervallo: minimo 1, massimo il limite del server. |
 
 **Risposte**
 
@@ -237,7 +237,7 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 
 Trovare entità per nome e tipo.
 
-branch, approvedOnly e committedOnly mantengono solo le entità con almeno una definizione proveniente da un documento che soddisfa i filtri (branch Git, cartella sorgente approvata, contenuto incluso in un commit). Le posizioni riportano scope, branch, commit e uncommitted.
+branch, approvedOnly e committedOnly mantengono solo le entità con almeno una definizione proveniente da un documento corrispondente (branch Git, cartella sorgente approvata, contenuto sottoposto a commit). Le posizioni riportano scope, branch, commit e uncommitted.
 
 | | |
 |---|---|
@@ -250,14 +250,14 @@ branch, approvedOnly e committedOnly mantengono solo le entità con almeno una d
 | Nome | Posizione | Tipo | Obbligatorio | Valore predefinito | Descrizione |
 |---|---|---|---|---|---|
 | `name` | query | stringa | no |  | Nome dell'entità o parte di esso (exact=true: il nome completo). |
-| `kind` | query | array di stringhe | no |  | Tipi di entità da includere (ripeti il parametro per specificarne diversi), ad esempio table, view, class, interface, method, endpoint, feature.<br/>Valori comuni:<br/>- `table`: Tabelle del database<br/>- `class`: Classi<br/>- `method`: Metodi e funzioni<br/>- `endpoint`: Endpoint HTTP<br/>- `feature`: Funzionalità documentate |
-| `project` | query | array di stringhe | no |  | Id del progetto (slug in minuscolo). Ripeti il parametro per specificare più progetti (project=a&project=b); omettilo per includere tutti i progetti per cui hai il permesso di lettura. |
-| `exact` | query | booleano | no | `false` | Cerca una corrispondenza con il nome completo anziché con una sua parte. |
-| `page` | query | intero (int32) | no | `1` | Pagina dei risultati, a partire da 1.<br/>Intervallo: da 1 al limite del server. |
-| `pageSize` | query | intero (int32) | no | `25` | Entità per pagina.<br/>Intervallo: da 1 a 100. |
-| `branch` | query | stringa | no |  | Solo contenuti indicizzati da questo branch Git (i fatti vengono inclusi quando almeno un documento di evidenza proviene dal branch). |
-| `approvedOnly` | query | booleano | no | `false` | Solo evidenze provenienti da cartelle sorgente approvate (gestite centralmente); le copie di lavoro locali vengono ignorate. |
-| `committedOnly` | query | booleano | no | `false` | Solo evidenze provenienti da contenuti Git inclusi in un commit; le modifiche delle copie di lavoro non incluse in un commit vengono ignorate. |
+| `kind` | query | array di stringhe | no |  | Tipi di entità da includere (ripetere per più valori), ad esempio table, view, class, interface, method, endpoint, feature.<br/>Valori comuni:<br/>- `table`: Tabelle del database<br/>- `class`: Classi<br/>- `method`: Metodi e funzioni<br/>- `endpoint`: Endpoint HTTP<br/>- `feature`: Funzionalità documentate |
+| `project` | query | array di stringhe | no |  | Id del progetto (slug in minuscolo). Ripetere per più progetti (project=a&project=b); omettere per tutti i progetti leggibili. |
+| `exact` | query | booleano | no | `false` | Far corrispondere il nome completo invece di una sua parte. |
+| `page` | query | intero (int32) | no | `1` | Pagina dei risultati, a partire da 1.<br/>Intervallo: minimo 1, massimo il limite del server. |
+| `pageSize` | query | intero (int32) | no | `25` | Entità per pagina.<br/>Intervallo: minimo 1, massimo 100. |
+| `branch` | query | stringa | no |  | Solo contenuto indicizzato da questo branch Git (un fatto conta se almeno un documento di evidenza proviene dal branch). |
+| `approvedOnly` | query | booleano | no | `false` | Solo evidenze da cartelle sorgente approvate (gestite centralmente); le copie di lavoro locali vengono ignorate. |
+| `committedOnly` | query | booleano | no | `false` | Solo evidenze da contenuto Git sottoposto a commit; le modifiche non sottoposte a commit delle copie di lavoro vengono ignorate. |
 
 **Risposte**
 
@@ -281,7 +281,7 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 
 Definizioni delle entità e relazioni dirette.
 
-Per impostazione predefinita vengono usati fatti verificati e documentati; minimumCertainty=verified|documented|inferred (o includeInferred=true) modifica questo comportamento. branch, approvedOnly e committedOnly filtrano i fatti in base ai relativi documenti di evidenza: un fatto viene incluso quando almeno un documento di evidenza soddisfa i filtri e vengono restituite solo le evidenze che li soddisfano. Le posizioni delle evidenze riportano scope (local/approved), branch, commit e uncommitted; i risultati supportati esclusivamente da evidenze non incluse in un commit o locali sono contrassegnati come uncommittedOnly / localOnly.
+Per impostazione predefinita vengono usati i fatti verificati e documentati; minimumCertainty=verified|documented|inferred (o includeInferred=true) modifica questo comportamento. branch, approvedOnly e committedOnly filtrano i fatti in base ai documenti di evidenza: un fatto conta se almeno un documento di evidenza supera il filtro, e vengono restituite solo le evidenze che lo superano. Le posizioni delle evidenze riportano scope (local/approved), branch, commit e uncommitted; i risultati supportati solo da evidenze locali o non sottoposte a commit sono contrassegnati come uncommittedOnly / localOnly.
 
 | | |
 |---|---|
@@ -293,14 +293,14 @@ Per impostazione predefinita vengono usati fatti verificati e documentati; minim
 
 | Nome | Posizione | Tipo | Obbligatorio | Valore predefinito | Descrizione |
 |---|---|---|---|---|---|
-| `key` | query | stringa | sì |  | Chiave dell'entità (key nei risultati di /entities, ad esempio table:sales.orders) o nome univoco dell'entità. |
-| `project` | query | array di stringhe | no |  | Id del progetto (slug in minuscolo). Ripeti il parametro per specificare più progetti (project=a&project=b); omettilo per includere tutti i progetti per cui hai il permesso di lettura. |
-| `includeInferred` | query | booleano | no | `false` | Usa anche i fatti dedotti (convenzioni di denominazione, corrispondenze non risolte). Equivale a minimumCertainty=inferred. |
-| `limit` | query | intero (int32) | no | `50` | Numero massimo di relazioni per direzione.<br/>Intervallo: da 1 al limite del server. |
-| `branch` | query | stringa | no |  | Solo contenuti indicizzati da questo branch Git (i fatti vengono inclusi quando almeno un documento di evidenza proviene dal branch). |
-| `approvedOnly` | query | booleano | no | `false` | Solo evidenze provenienti da cartelle sorgente approvate (gestite centralmente); le copie di lavoro locali vengono ignorate. |
-| `committedOnly` | query | booleano | no | `false` | Solo evidenze provenienti da contenuti Git inclusi in un commit; le modifiche delle copie di lavoro non incluse in un commit vengono ignorate. |
-| `minimumCertainty` | query | stringa, uno tra `verified`, `documented`, `inferred` | no | `documented` | Fatti meno certi da usare.<br/>Valori consentiti:<br/>- `verified`: Solo fatti verificati dal codice o dallo schema (simboli risolti, chiavi esterne).<br/>- `documented`: Fatti verificati e fatti riportati nella documentazione (valore predefinito).<br/>- `inferred`: Anche fatti dedotti (convenzioni di denominazione, euristiche); ha la precedenza su includeInferred. |
+| `key` | query | stringa | sì |  | Chiave dell'entità (key nei risultati di /entities, ad esempio table:sales.orders) o un nome di entità non ambiguo. |
+| `project` | query | array di stringhe | no |  | Id del progetto (slug in minuscolo). Ripetere per più progetti (project=a&project=b); omettere per tutti i progetti leggibili. |
+| `includeInferred` | query | booleano | no | `false` | Usare anche i fatti dedotti (convenzioni di denominazione, corrispondenze non risolte). Equivale a minimumCertainty=inferred. |
+| `limit` | query | intero (int32) | no | `50` | Numero massimo di relazioni per direzione.<br/>Intervallo: minimo 1, massimo il limite del server. |
+| `branch` | query | stringa | no |  | Solo contenuto indicizzato da questo branch Git (un fatto conta se almeno un documento di evidenza proviene dal branch). |
+| `approvedOnly` | query | booleano | no | `false` | Solo evidenze da cartelle sorgente approvate (gestite centralmente); le copie di lavoro locali vengono ignorate. |
+| `committedOnly` | query | booleano | no | `false` | Solo evidenze da contenuto Git sottoposto a commit; le modifiche non sottoposte a commit delle copie di lavoro vengono ignorate. |
+| `minimumCertainty` | query | stringa, uno dei valori `verified`, `documented`, `inferred` | no | `documented` | Fatti meno certi da usare.<br/>Valori consentiti:<br/>- `verified`: Solo fatti verificati dal codice o dallo schema (simboli risolti, chiavi esterne).<br/>- `documented`: Fatti verificati e fatti riportati nella documentazione (predefinito).<br/>- `inferred`: Anche i fatti dedotti (convenzioni di denominazione, euristiche); sostituisce includeInferred. |
 
 **Risposte**
 
@@ -324,7 +324,7 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 
 Dettagli consolidati di tabella/vista.
 
-Per impostazione predefinita vengono usati fatti verificati e documentati; minimumCertainty=verified|documented|inferred (o includeInferred=true) modifica questo comportamento. branch, approvedOnly e committedOnly filtrano i fatti in base ai relativi documenti di evidenza: un fatto viene incluso quando almeno un documento di evidenza soddisfa i filtri e vengono restituite solo le evidenze che li soddisfano. Le posizioni delle evidenze riportano scope (local/approved), branch, commit e uncommitted; i risultati supportati esclusivamente da evidenze non incluse in un commit o locali sono contrassegnati come uncommittedOnly / localOnly.
+Per impostazione predefinita vengono usati i fatti verificati e documentati; minimumCertainty=verified|documented|inferred (o includeInferred=true) modifica questo comportamento. branch, approvedOnly e committedOnly filtrano i fatti in base ai documenti di evidenza: un fatto conta se almeno un documento di evidenza supera il filtro, e vengono restituite solo le evidenze che lo superano. Le posizioni delle evidenze riportano scope (local/approved), branch, commit e uncommitted; i risultati supportati solo da evidenze locali o non sottoposte a commit sono contrassegnati come uncommittedOnly / localOnly.
 
 | | |
 |---|---|
@@ -337,12 +337,12 @@ Per impostazione predefinita vengono usati fatti verificati e documentati; minim
 | Nome | Posizione | Tipo | Obbligatorio | Valore predefinito | Descrizione |
 |---|---|---|---|---|---|
 | `name` | percorso | stringa | sì |  | Nome della tabella o della vista, facoltativamente con lo schema. |
-| `project` | query | array di stringhe | no |  | Id del progetto (slug in minuscolo). Ripeti il parametro per specificare più progetti (project=a&project=b); omettilo per includere tutti i progetti per cui hai il permesso di lettura. |
-| `includeInferred` | query | booleano | no | `false` | Usa anche i fatti dedotti (convenzioni di denominazione, corrispondenze non risolte). Equivale a minimumCertainty=inferred. |
-| `branch` | query | stringa | no |  | Solo contenuti indicizzati da questo branch Git (i fatti vengono inclusi quando almeno un documento di evidenza proviene dal branch). |
-| `approvedOnly` | query | booleano | no | `false` | Solo evidenze provenienti da cartelle sorgente approvate (gestite centralmente); le copie di lavoro locali vengono ignorate. |
-| `committedOnly` | query | booleano | no | `false` | Solo evidenze provenienti da contenuti Git inclusi in un commit; le modifiche delle copie di lavoro non incluse in un commit vengono ignorate. |
-| `minimumCertainty` | query | stringa, uno tra `verified`, `documented`, `inferred` | no | `documented` | Fatti meno certi da usare.<br/>Valori consentiti:<br/>- `verified`: Solo fatti verificati dal codice o dallo schema (simboli risolti, chiavi esterne).<br/>- `documented`: Fatti verificati e fatti riportati nella documentazione (valore predefinito).<br/>- `inferred`: Anche fatti dedotti (convenzioni di denominazione, euristiche); ha la precedenza su includeInferred. |
+| `project` | query | array di stringhe | no |  | Id del progetto (slug in minuscolo). Ripetere per più progetti (project=a&project=b); omettere per tutti i progetti leggibili. |
+| `includeInferred` | query | booleano | no | `false` | Usare anche i fatti dedotti (convenzioni di denominazione, corrispondenze non risolte). Equivale a minimumCertainty=inferred. |
+| `branch` | query | stringa | no |  | Solo contenuto indicizzato da questo branch Git (un fatto conta se almeno un documento di evidenza proviene dal branch). |
+| `approvedOnly` | query | booleano | no | `false` | Solo evidenze da cartelle sorgente approvate (gestite centralmente); le copie di lavoro locali vengono ignorate. |
+| `committedOnly` | query | booleano | no | `false` | Solo evidenze da contenuto Git sottoposto a commit; le modifiche non sottoposte a commit delle copie di lavoro vengono ignorate. |
+| `minimumCertainty` | query | stringa, uno dei valori `verified`, `documented`, `inferred` | no | `documented` | Fatti meno certi da usare.<br/>Valori consentiti:<br/>- `verified`: Solo fatti verificati dal codice o dallo schema (simboli risolti, chiavi esterne).<br/>- `documented`: Fatti verificati e fatti riportati nella documentazione (predefinito).<br/>- `inferred`: Anche i fatti dedotti (convenzioni di denominazione, euristiche); sostituisce includeInferred. |
 
 **Risposte**
 
@@ -366,7 +366,7 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 
 Attraversamento delle dipendenze su più livelli.
 
-Per impostazione predefinita vengono usati fatti verificati e documentati; minimumCertainty=verified|documented|inferred (o includeInferred=true) modifica questo comportamento. branch, approvedOnly e committedOnly filtrano i fatti in base ai relativi documenti di evidenza: un fatto viene incluso quando almeno un documento di evidenza soddisfa i filtri e vengono restituite solo le evidenze che li soddisfano. Le posizioni delle evidenze riportano scope (local/approved), branch, commit e uncommitted; i risultati supportati esclusivamente da evidenze non incluse in un commit o locali sono contrassegnati come uncommittedOnly / localOnly.
+Per impostazione predefinita vengono usati i fatti verificati e documentati; minimumCertainty=verified|documented|inferred (o includeInferred=true) modifica questo comportamento. branch, approvedOnly e committedOnly filtrano i fatti in base ai documenti di evidenza: un fatto conta se almeno un documento di evidenza supera il filtro, e vengono restituite solo le evidenze che lo superano. Le posizioni delle evidenze riportano scope (local/approved), branch, commit e uncommitted; i risultati supportati solo da evidenze locali o non sottoposte a commit sono contrassegnati come uncommittedOnly / localOnly.
 
 | | |
 |---|---|
@@ -378,18 +378,18 @@ Per impostazione predefinita vengono usati fatti verificati e documentati; minim
 
 | Nome | Posizione | Tipo | Obbligatorio | Valore predefinito | Descrizione |
 |---|---|---|---|---|---|
-| `key` | query | stringa | sì |  | Chiave dell'entità (key nei risultati di /entities, ad esempio table:sales.orders) o nome univoco dell'entità. |
-| `direction` | query | stringa, uno tra `downstream`, `upstream`, `both` | no | `downstream` | In quale direzione attraversare le relazioni.<br/>Valori consentiti:<br/>- `downstream`: Ciò da cui dipende l'entità (chiamate, letture, riferimenti).<br/>- `upstream`: Ciò che dipende dall'entità (chiamanti, lettori).<br/>- `both`: Entrambe le direzioni. |
-| `depth` | query | intero (int32) | no |  | Livelli di relazione da seguire dal punto di partenza (valore predefinito: 3 per le tracce, 1-2 nell'esploratore). Si applica il limite del server (impostazioni di sistema); i valori superiori vengono ridotti a tale limite.<br/>Intervallo: da 1 a 8. |
-| `relationKind` | query | array di stringhe | no |  | Solo relazioni di questi tipi (ripeti), ad esempio calls, reads, writes, references, foreign_key, depends_on.<br/>Valori comuni:<br/>- `calls`: Chiamate di metodi<br/>- `reads`: Letture di tabelle o viste<br/>- `writes`: Scritture su tabelle<br/>- `references`: Riferimenti a tipi e simboli<br/>- `foreign_key`: Chiavi esterne tra tabelle<br/>- `depends_on`: Dipendenze dichiarate |
-| `includeInferred` | query | booleano | no | `false` | Usa anche i fatti dedotti (convenzioni di denominazione, corrispondenze non risolte). Equivale a minimumCertainty=inferred. |
-| `includeUnresolved` | query | booleano | no | `false` | Segui anche le relazioni per cui non è stato possibile ricondurre la destinazione a un'entità. |
-| `maxNodes` | query | intero (int32) | no |  | Numero massimo di nodi nel risultato. Si applica il limite del server (impostazioni di sistema); i valori superiori vengono ridotti a tale limite.<br/>Intervallo: da 1 a 1000. |
-| `project` | query | array di stringhe | no |  | Id del progetto (slug in minuscolo). Ripeti il parametro per specificare più progetti (project=a&project=b); omettilo per includere tutti i progetti per cui hai il permesso di lettura. |
-| `branch` | query | stringa | no |  | Solo contenuti indicizzati da questo branch Git (i fatti vengono inclusi quando almeno un documento di evidenza proviene dal branch). |
-| `approvedOnly` | query | booleano | no | `false` | Solo evidenze provenienti da cartelle sorgente approvate (gestite centralmente); le copie di lavoro locali vengono ignorate. |
-| `committedOnly` | query | booleano | no | `false` | Solo evidenze provenienti da contenuti Git inclusi in un commit; le modifiche delle copie di lavoro non incluse in un commit vengono ignorate. |
-| `minimumCertainty` | query | stringa, uno tra `verified`, `documented`, `inferred` | no | `documented` | Fatti meno certi da usare.<br/>Valori consentiti:<br/>- `verified`: Solo fatti verificati dal codice o dallo schema (simboli risolti, chiavi esterne).<br/>- `documented`: Fatti verificati e fatti riportati nella documentazione (valore predefinito).<br/>- `inferred`: Anche fatti dedotti (convenzioni di denominazione, euristiche); ha la precedenza su includeInferred. |
+| `key` | query | stringa | sì |  | Chiave dell'entità (key nei risultati di /entities, ad esempio table:sales.orders) o un nome di entità non ambiguo. |
+| `direction` | query | stringa, uno dei valori `downstream`, `upstream`, `both` | no | `downstream` | In quale direzione attraversare le relazioni.<br/>Valori consentiti:<br/>- `downstream`: Ciò da cui dipende l'entità (chiamate, letture, riferimenti).<br/>- `upstream`: Ciò che dipende dall'entità (chiamanti, lettori).<br/>- `both`: Entrambe le direzioni. |
+| `depth` | query | intero (int32) | no |  | Livelli di relazione da seguire a partire dall'inizio (predefinito 3 per le tracce, 1-2 nell'esploratore). Si applica il limite del server (impostazioni di sistema); i valori maggiori vengono ridotti a tale limite.<br/>Intervallo: minimo 1, massimo 8. |
+| `relationKind` | query | array di stringhe | no |  | Solo relazioni di questi tipi (ripetere), ad esempio calls, reads, writes, references, foreign_key, depends_on.<br/>Valori comuni:<br/>- `calls`: Chiamate di metodi<br/>- `reads`: Letture di tabelle o viste<br/>- `writes`: Scritture su tabelle<br/>- `references`: Riferimenti a tipi e simboli<br/>- `foreign_key`: Chiavi esterne tra tabelle<br/>- `depends_on`: Dipendenze dichiarate |
+| `includeInferred` | query | booleano | no | `false` | Usare anche i fatti dedotti (convenzioni di denominazione, corrispondenze non risolte). Equivale a minimumCertainty=inferred. |
+| `includeUnresolved` | query | booleano | no | `false` | Seguire anche le relazioni la cui destinazione non è stata risolta in un'entità. |
+| `maxNodes` | query | intero (int32) | no |  | Numero massimo di nodi nel risultato. Si applica il limite del server (impostazioni di sistema); i valori maggiori vengono ridotti a tale limite.<br/>Intervallo: minimo 1, massimo 1000. |
+| `project` | query | array di stringhe | no |  | Id del progetto (slug in minuscolo). Ripetere per più progetti (project=a&project=b); omettere per tutti i progetti leggibili. |
+| `branch` | query | stringa | no |  | Solo contenuto indicizzato da questo branch Git (un fatto conta se almeno un documento di evidenza proviene dal branch). |
+| `approvedOnly` | query | booleano | no | `false` | Solo evidenze da cartelle sorgente approvate (gestite centralmente); le copie di lavoro locali vengono ignorate. |
+| `committedOnly` | query | booleano | no | `false` | Solo evidenze da contenuto Git sottoposto a commit; le modifiche non sottoposte a commit delle copie di lavoro vengono ignorate. |
+| `minimumCertainty` | query | stringa, uno dei valori `verified`, `documented`, `inferred` | no | `documented` | Fatti meno certi da usare.<br/>Valori consentiti:<br/>- `verified`: Solo fatti verificati dal codice o dallo schema (simboli risolti, chiavi esterne).<br/>- `documented`: Fatti verificati e fatti riportati nella documentazione (predefinito).<br/>- `inferred`: Anche i fatti dedotti (convenzioni di denominazione, euristiche); sostituisce includeInferred. |
 
 **Risposte**
 
@@ -411,9 +411,9 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 
 ## `GET /api/v1/graph/impact` {#get-graph-impact}
 
-Analisi d'impatto (elementi dipendenti a monte con percorsi, certezza e completezza).
+Analisi dell'impatto (dipendenti a monte con percorsi, certezza e completezza).
 
-Per impostazione predefinita vengono usati i fatti verificati e documentati; minimumCertainty=verified|documented|inferred (o includeInferred=true) modifica questo comportamento. branch, approvedOnly e committedOnly filtrano i fatti in base ai documenti che forniscono le evidenze: un fatto viene incluso quando almeno un documento soddisfa i filtri e vengono restituite solo le evidenze che li soddisfano. Le posizioni delle evidenze riportano ambito (local/approved), branch, commit e uncommitted; i risultati supportati esclusivamente da evidenze relative a modifiche non incluse in un commit o da evidenze locali sono contrassegnati rispettivamente con uncommittedOnly / localOnly.
+Per impostazione predefinita vengono usati i fatti verificati e documentati; minimumCertainty=verified|documented|inferred (o includeInferred=true) modifica questo comportamento. branch, approvedOnly e committedOnly filtrano i fatti in base ai documenti di evidenza: un fatto conta se almeno un documento di evidenza supera il filtro, e vengono restituite solo le evidenze che lo superano. Le posizioni delle evidenze riportano scope (local/approved), branch, commit e uncommitted; i risultati supportati solo da evidenze locali o non sottoposte a commit sono contrassegnati come uncommittedOnly / localOnly.
 
 | | |
 |---|---|
@@ -425,16 +425,16 @@ Per impostazione predefinita vengono usati i fatti verificati e documentati; min
 
 | Nome | Posizione | Tipo | Obbligatorio | Valore predefinito | Descrizione |
 |---|---|---|---|---|---|
-| `key` | query | stringa | sì |  | Chiave dell'entità (key nei risultati di /entities, ad esempio table:sales.orders) o nome univoco dell'entità. |
-| `depth` | query | intero (int32) | no |  | Livelli di relazione da seguire dal punto di partenza (valore predefinito: 3 per le tracce, 1-2 nell'esploratore). Si applica il limite del server (impostazioni di sistema); i valori superiori vengono ridotti a tale limite.<br/>Intervallo: da 1 a 8. |
-| `includeInferred` | query | booleano | no | `false` | Usa anche i fatti dedotti (convenzioni di denominazione, corrispondenze non risolte). Equivale a minimumCertainty=inferred. |
-| `maxNodes` | query | intero (int32) | no |  | Numero massimo di nodi nel risultato. Si applica il limite del server (impostazioni di sistema); i valori superiori vengono ridotti a tale limite.<br/>Intervallo: da 1 a 1000. |
-| `diagram` | query | booleano | no | `false` | Restituisce anche un diagramma Mermaid dell'impatto. |
-| `project` | query | array di stringhe | no |  | Id del progetto (slug in minuscolo). Ripeti il parametro per specificare più progetti (project=a&project=b); omettilo per includere tutti i progetti per cui hai il permesso di lettura. |
-| `branch` | query | stringa | no |  | Solo contenuti indicizzati da questo branch Git (i fatti vengono inclusi quando almeno un documento di evidenza proviene dal branch). |
-| `approvedOnly` | query | booleano | no | `false` | Solo evidenze provenienti da cartelle sorgente approvate (gestite centralmente); le copie di lavoro locali vengono ignorate. |
-| `committedOnly` | query | booleano | no | `false` | Solo evidenze provenienti da contenuti Git inclusi in un commit; le modifiche delle copie di lavoro non incluse in un commit vengono ignorate. |
-| `minimumCertainty` | query | stringa, uno tra `verified`, `documented`, `inferred` | no | `documented` | Fatti meno certi da usare.<br/>Valori consentiti:<br/>- `verified`: Solo fatti verificati dal codice o dallo schema (simboli risolti, chiavi esterne).<br/>- `documented`: Fatti verificati e fatti riportati nella documentazione (valore predefinito).<br/>- `inferred`: Anche fatti dedotti (convenzioni di denominazione, euristiche); ha la precedenza su includeInferred. |
+| `key` | query | stringa | sì |  | Chiave dell'entità (key nei risultati di /entities, ad esempio table:sales.orders) o un nome di entità non ambiguo. |
+| `depth` | query | intero (int32) | no |  | Livelli di relazione da seguire a partire dall'inizio (predefinito 3 per le tracce, 1-2 nell'esploratore). Si applica il limite del server (impostazioni di sistema); i valori maggiori vengono ridotti a tale limite.<br/>Intervallo: minimo 1, massimo 8. |
+| `includeInferred` | query | booleano | no | `false` | Usare anche i fatti dedotti (convenzioni di denominazione, corrispondenze non risolte). Equivale a minimumCertainty=inferred. |
+| `maxNodes` | query | intero (int32) | no |  | Numero massimo di nodi nel risultato. Si applica il limite del server (impostazioni di sistema); i valori maggiori vengono ridotti a tale limite.<br/>Intervallo: minimo 1, massimo 1000. |
+| `diagram` | query | booleano | no | `false` | Restituire anche un diagramma Mermaid dell'impatto. |
+| `project` | query | array di stringhe | no |  | Id del progetto (slug in minuscolo). Ripetere per più progetti (project=a&project=b); omettere per tutti i progetti leggibili. |
+| `branch` | query | stringa | no |  | Solo contenuto indicizzato da questo branch Git (un fatto conta se almeno un documento di evidenza proviene dal branch). |
+| `approvedOnly` | query | booleano | no | `false` | Solo evidenze da cartelle sorgente approvate (gestite centralmente); le copie di lavoro locali vengono ignorate. |
+| `committedOnly` | query | booleano | no | `false` | Solo evidenze da contenuto Git sottoposto a commit; le modifiche non sottoposte a commit delle copie di lavoro vengono ignorate. |
+| `minimumCertainty` | query | stringa, uno dei valori `verified`, `documented`, `inferred` | no | `documented` | Fatti meno certi da usare.<br/>Valori consentiti:<br/>- `verified`: Solo fatti verificati dal codice o dallo schema (simboli risolti, chiavi esterne).<br/>- `documented`: Fatti verificati e fatti riportati nella documentazione (predefinito).<br/>- `inferred`: Anche i fatti dedotti (convenzioni di denominazione, euristiche); sostituisce includeInferred. |
 
 **Risposte**
 
@@ -458,7 +458,7 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 
 Diagramma Mermaid delle relazioni.
 
-Per impostazione predefinita vengono usati i fatti verificati e documentati; minimumCertainty=verified|documented|inferred (o includeInferred=true) modifica questo comportamento. branch, approvedOnly e committedOnly filtrano i fatti in base ai documenti che forniscono le evidenze: un fatto viene incluso quando almeno un documento soddisfa i filtri e vengono restituite solo le evidenze che li soddisfano. Le posizioni delle evidenze riportano ambito (local/approved), branch, commit e uncommitted; i risultati supportati esclusivamente da evidenze relative a modifiche non incluse in un commit o da evidenze locali sono contrassegnati rispettivamente con uncommittedOnly / localOnly.
+Per impostazione predefinita vengono usati i fatti verificati e documentati; minimumCertainty=verified|documented|inferred (o includeInferred=true) modifica questo comportamento. branch, approvedOnly e committedOnly filtrano i fatti in base ai documenti di evidenza: un fatto conta se almeno un documento di evidenza supera il filtro, e vengono restituite solo le evidenze che lo superano. Le posizioni delle evidenze riportano scope (local/approved), branch, commit e uncommitted; i risultati supportati solo da evidenze locali o non sottoposte a commit sono contrassegnati come uncommittedOnly / localOnly.
 
 | | |
 |---|---|
@@ -470,15 +470,15 @@ Per impostazione predefinita vengono usati i fatti verificati e documentati; min
 
 | Nome | Posizione | Tipo | Obbligatorio | Valore predefinito | Descrizione |
 |---|---|---|---|---|---|
-| `key` | query | stringa | sì |  | Chiave dell'entità (key nei risultati di /entities, ad esempio table:sales.orders) o nome univoco dell'entità. |
-| `direction` | query | stringa, uno tra `upstream`, `downstream`, `both` | no | `upstream` | In quale direzione attraversare le relazioni.<br/>Valori consentiti:<br/>- `upstream`: Ciò che dipende dall'entità (predefinito).<br/>- `downstream`: Ciò da cui dipende l'entità.<br/>- `both`: Entrambe le direzioni. |
-| `depth` | query | intero (int32) | no |  | Livelli di relazione da seguire dal punto di partenza (valore predefinito: 3 per le tracce, 1-2 nell'esploratore). Si applica il limite del server (impostazioni di sistema); i valori superiori vengono ridotti a tale limite.<br/>Intervallo: da 1 a 8. |
-| `includeInferred` | query | booleano | no | `false` | Usa anche i fatti dedotti (convenzioni di denominazione, corrispondenze non risolte). Equivale a minimumCertainty=inferred. |
-| `project` | query | array di stringhe | no |  | Id del progetto (slug in minuscolo). Ripeti il parametro per specificare più progetti (project=a&project=b); omettilo per includere tutti i progetti per cui hai il permesso di lettura. |
-| `branch` | query | stringa | no |  | Solo contenuti indicizzati da questo branch Git (i fatti vengono inclusi quando almeno un documento di evidenza proviene dal branch). |
-| `approvedOnly` | query | booleano | no | `false` | Solo evidenze provenienti da cartelle sorgente approvate (gestite centralmente); le copie di lavoro locali vengono ignorate. |
-| `committedOnly` | query | booleano | no | `false` | Solo evidenze provenienti da contenuti Git inclusi in un commit; le modifiche delle copie di lavoro non incluse in un commit vengono ignorate. |
-| `minimumCertainty` | query | stringa, uno tra `verified`, `documented`, `inferred` | no | `documented` | Fatti meno certi da usare.<br/>Valori consentiti:<br/>- `verified`: Solo fatti verificati dal codice o dallo schema (simboli risolti, chiavi esterne).<br/>- `documented`: Fatti verificati e fatti riportati nella documentazione (valore predefinito).<br/>- `inferred`: Anche fatti dedotti (convenzioni di denominazione, euristiche); ha la precedenza su includeInferred. |
+| `key` | query | stringa | sì |  | Chiave dell'entità (key nei risultati di /entities, ad esempio table:sales.orders) o un nome di entità non ambiguo. |
+| `direction` | query | stringa, uno dei valori `upstream`, `downstream`, `both` | no | `upstream` | In quale direzione attraversare le relazioni.<br/>Valori consentiti:<br/>- `upstream`: Ciò che dipende dall'entità (predefinito).<br/>- `downstream`: Ciò da cui dipende l'entità.<br/>- `both`: Entrambe le direzioni. |
+| `depth` | query | intero (int32) | no |  | Livelli di relazione da seguire a partire dall'inizio (predefinito 3 per le tracce, 1-2 nell'esploratore). Si applica il limite del server (impostazioni di sistema); i valori maggiori vengono ridotti a tale limite.<br/>Intervallo: minimo 1, massimo 8. |
+| `includeInferred` | query | booleano | no | `false` | Usare anche i fatti dedotti (convenzioni di denominazione, corrispondenze non risolte). Equivale a minimumCertainty=inferred. |
+| `project` | query | array di stringhe | no |  | Id del progetto (slug in minuscolo). Ripetere per più progetti (project=a&project=b); omettere per tutti i progetti leggibili. |
+| `branch` | query | stringa | no |  | Solo contenuto indicizzato da questo branch Git (un fatto conta se almeno un documento di evidenza proviene dal branch). |
+| `approvedOnly` | query | booleano | no | `false` | Solo evidenze da cartelle sorgente approvate (gestite centralmente); le copie di lavoro locali vengono ignorate. |
+| `committedOnly` | query | booleano | no | `false` | Solo evidenze da contenuto Git sottoposto a commit; le modifiche non sottoposte a commit delle copie di lavoro vengono ignorate. |
+| `minimumCertainty` | query | stringa, uno dei valori `verified`, `documented`, `inferred` | no | `documented` | Fatti meno certi da usare.<br/>Valori consentiti:<br/>- `verified`: Solo fatti verificati dal codice o dallo schema (simboli risolti, chiavi esterne).<br/>- `documented`: Fatti verificati e fatti riportati nella documentazione (predefinito).<br/>- `inferred`: Anche i fatti dedotti (convenzioni di denominazione, euristiche); sostituisce includeInferred. |
 
 **Risposte**
 
@@ -540,7 +540,7 @@ Dettagli del progetto.
 
 | Nome | Posizione | Tipo | Obbligatorio | Valore predefinito | Descrizione |
 |---|---|---|---|---|---|
-| `projectId` | percorso | stringa | sì |  | Id del progetto (slug in minuscolo, l'id visualizzato in Progetti). |
+| `projectId` | percorso | stringa | sì |  | Id del progetto (slug in minuscolo, l'id mostrato in Progetti). |
 
 **Risposte**
 
@@ -574,7 +574,7 @@ Stato dell'indicizzazione ed esecuzioni recenti.
 
 | Nome | Posizione | Tipo | Obbligatorio | Valore predefinito | Descrizione |
 |---|---|---|---|---|---|
-| `projectId` | query | stringa | no |  | Solo questo progetto (id del progetto). Ometti per includere tutti i progetti a cui puoi accedere. |
+| `projectId` | query | stringa | no |  | Solo questo progetto (id del progetto). Omettere per tutti i progetti accessibili. |
 
 **Risposte**
 
@@ -666,7 +666,7 @@ Gli oggetti JSON delle richieste e delle risposte di questa pagina. I nomi delle
 | `location` | [`EntityLocation`](#schema-entitylocation) | sì |  |
 | `signature` | stringa, ammette null | no |  |
 | `description` | stringa, ammette null | no |  |
-| `properties` | mappa da stringa a stringa, ammette null | no |  |
+| `properties` | mappa da stringhe a valori di tipo stringa, ammette null | no |  |
 | `origin` | stringa | no |  |
 
 ### `EntityDetails` {#schema-entitydetails}
@@ -692,10 +692,10 @@ Gli oggetti JSON delle richieste e delle risposte di questa pagina. I nomi delle
 | `startLine` | intero (int32) | sì |  |
 | `endLine` | intero (int32) | sì |  |
 | `certainty` | stringa | sì |  |
-| `scope` | stringa | no | Valore predefinito: `local`. |
+| `scope` | stringa | no | Predefinito: `local`. |
 | `branch` | stringa, ammette null | no |  |
 | `commit` | stringa, ammette null | no |  |
-| `uncommitted` | booleano | no | Valore predefinito: `false`. |
+| `uncommitted` | booleano | no | Predefinito: `false`. |
 
 ### `EntitySearchResponse` {#schema-entitysearchresponse}
 
@@ -986,9 +986,9 @@ Gli oggetti JSON delle richieste e delle risposte di questa pagina. I nomi delle
 | `relations` | intero (int64) | no |  |
 | `unresolvedRelations` | intero (int64) | no |  |
 | `embeddedChunks` | intero (int64) | no |  |
-| `documentsByKind` | mappa da stringa a intero (int64) | no |  |
-| `entitiesByKind` | mappa da stringa a intero (int64) | no |  |
-| `relationsByCertainty` | mappa da stringa a intero (int64) | no |  |
+| `documentsByKind` | mappa da stringhe a valori di tipo intero (int64) | no |  |
+| `entitiesByKind` | mappa da stringhe a valori di tipo intero (int64) | no |  |
+| `relationsByCertainty` | mappa da stringhe a valori di tipo intero (int64) | no |  |
 | `lastIndexedAt` | stringa (date-time), ammette null | no |  |
 | `lastRunStatus` | stringa, ammette null | no |  |
 | `embeddingModel` | stringa, ammette null | no |  |

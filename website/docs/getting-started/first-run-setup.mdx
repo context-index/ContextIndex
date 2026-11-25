@@ -83,7 +83,7 @@ with an **empty** database there: users, settings and projects are not copied. I
 2. <span class="ci-ui">Use PostgreSQL instead</span> opens the PostgreSQL form. It is shown only when this build includes the
    PostgreSQL provider.
 
-With SQLite there is nothing to do in step 1: continue with [the administrator](#step-2--administrator).
+With SQLite there is nothing to do for the database: continue with [the administrator](#step-1--administrator).
 
 :::note[Use SQLite (default)]
 
@@ -242,7 +242,7 @@ When every check passes, <span class="ci-ui">Test and use PostgreSQL</span>:
 4. after the restart, the migrations create the management database (named in field 5) and its tables, and the connection is saved
    under **Administration → Database connections**, so project databases can be created without entering the server again.
 
-Then the setup page opens again with PostgreSQL as the current database: continue with [the administrator](#step-2--administrator).
+Then the setup page opens again with PostgreSQL as the current database: continue with [the administrator](#step-1--administrator).
 
 :::note[If the page does not continue]
 
@@ -270,7 +270,7 @@ step is then read-only:
 To use another database, change the configuration and restart ContextIndex. This is the usual setup for Docker Compose and for
 managed deployments, where the database is part of the deployment.
 
-## Step 2 · Administrator {#step-2--administrator}
+## Step 1 · Administrator {#step-1--administrator}
 
 <Screenshot
   name="setup/administrator"
@@ -297,7 +297,9 @@ Two more parts of the form are not marked in the image above:
 - <span class="ci-ui">Setup token</span> (required): <span class="ci-ui">The setup token from the console or the log of the server (see
   "Setup token" above).</span> Format `XXXXX-XXXXX-XXXXX-XXXXX`.
 - <span class="ci-ui">Anonymous usage statistics</span>: <span class="ci-ui">Share anonymous usage statistics</span> and
-  <span class="ci-ui">Include feature usage</span>, both preselected (<span class="ci-ui">Recommended.</span>), with an explanation and
+  <span class="ci-ui">Include feature usage</span>, both preselected (<span class="ci-ui">Recommended. You can change this at any time under Administration → Usage statistics.</span>
+  and <span class="ci-ui">Recommended. Counts which pages and features are used; no clicks and no content. Applies only when usage
+  statistics are shared.</span>), with an explanation and
   <span class="ci-ui">Preview the next report</span>, which opens the real report that would be sent (<span class="ci-ui">Next report
   (preview)</span>, `/account/setup/usage-statistics`) in a new tab. Both can be changed later under Administration → Usage statistics
   ([Anonymous usage statistics](../administration/usage-statistics)).
@@ -423,7 +425,7 @@ page; the setup page only says where to find it.
   ]}
 />
 
-1. <span class="ci-ui">Every first-run setup needs the one-time setup token. It is never shown on this page. You find it:</span> in the
+1. <span class="ci-ui">Every first-run setup needs the one-time setup token. It is never shown on this page. You can find it:</span> in the
    console window or terminal that started ContextIndex (a framed banner); in the log of the service (`journalctl -u contextindex`,
    <span class="ci-ui">Windows Event Viewer → Application → ContextIndex</span>, `docker logs <container>`); or issue a new one on the
    server with `contextindex setup-token --new`.

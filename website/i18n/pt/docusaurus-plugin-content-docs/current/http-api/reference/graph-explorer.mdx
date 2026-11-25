@@ -34,23 +34,23 @@ Pastas de origem e diretórios (grupos, abertos de forma diferida através de ex
 
 **Parâmetros**
 
-| Nome | Em | Tipo | Obrigatório | Predefinição | Descrição |
+| Nome | Localização | Tipo | Obrigatório | Predefinição | Descrição |
 |---|---|---|---|---|---|
 | `project` | consulta | array de cadeias de caracteres | não |  | ID do projeto (repita para vários: project=a&project=b). O grafo de ficheiros requer exatamente um projeto; as outras vistas abrangem por predefinição todos os projetos que pode ler. |
 | `focus` | consulta | cadeia de caracteres | não |  | files: um ficheiro (caminho, source/path ou chave do documento); knowledge: uma chave ou nome de entidade; cross-project: um ID de projeto. |
 | `path` | consulta | cadeia de caracteres | não |  | Grafo de ficheiros: o diretório (source/path) mostrado como raiz da árvore. |
-| `expand` | consulta | array de cadeias de caracteres | não |  | Identificadores dos nós a expandir (repita): diretórios e grupos, ficheiros, entidades (knowledge: prefixo out: ou in: para uma direção), projetos (p:\{id\}). No máximo 40. |
-| `depth` | consulta | inteiro (int32) | não |  | Níveis de relações a seguir a partir do início (predefinição de 3 para percursos, 1-2 no explorador). Aplica-se o limite do servidor (definições do sistema); os valores superiores são reduzidos a esse limite.<br/>Intervalo: 1 a 8. |
-| `direction` | consulta | cadeia de caracteres, um de `both`, `outgoing`, `incoming` | não | `both` | Quais as relações do foco a seguir.<br/>Valores permitidos:<br/>- `both`: De saída e de entrada (predefinição).<br/>- `outgoing`: O que o foco utiliza.<br/>- `incoming`: O que utiliza o foco. |
+| `expand` | consulta | array de cadeias de caracteres | não |  | IDs de nós a expandir (repita): diretórios e grupos, ficheiros, entidades (knowledge: prefixo out: ou in: para uma direção), projetos (p:\{id\}). No máximo 40. |
+| `depth` | consulta | inteiro (int32) | não |  | Níveis de relações a seguir a partir do início (predefinição 3 para rastreios, 1-2 no explorador). Aplica-se o limite do servidor (definições do sistema); valores maiores são reduzidos a esse limite.<br/>Intervalo: de 1 até 8. |
+| `direction` | consulta | cadeia de caracteres, um dos valores `both`, `outgoing`, `incoming` | não | `both` | Que relações do foco seguir.<br/>Valores permitidos:<br/>- `both`: De saída e de entrada (predefinição).<br/>- `outgoing`: O que o foco utiliza.<br/>- `incoming`: O que utiliza o foco. |
 | `kind` | consulta | array de cadeias de caracteres | não |  | Apenas nós destes tipos (repita): tipos de entidade (table, class, service, endpoint, ...) ou, no grafo de ficheiros, tipos de ficheiro (csharp, markdown, ...). O foco é sempre mantido. |
-| `relationKind` | consulta | array de cadeias de caracteres | não |  | Apenas relações destes tipos (repita), por exemplo calls, reads, writes, references, foreign_key, depends_on.<br/>Valores comuns:<br/>- `calls`: Chamadas de métodos<br/>- `reads`: Leituras de tabelas ou vistas<br/>- `writes`: Escritas em tabelas<br/>- `references`: Referências a tipos e símbolos<br/>- `foreign_key`: Chaves estrangeiras entre tabelas<br/>- `depends_on`: Dependências declaradas |
-| `minimumCertainty` | consulta | cadeia de caracteres, um de `verified`, `documented`, `inferred` | não | `documented` | Nível mínimo de certeza dos factos a usar.<br/>Valores permitidos:<br/>- `verified`: Apenas factos verificados a partir do código ou do esquema (símbolos resolvidos, chaves estrangeiras).<br/>- `documented`: Factos verificados e factos indicados na documentação (predefinição).<br/>- `inferred`: Também factos inferidos (convenções de nomenclatura, heurísticas); prevalece sobre includeInferred. |
+| `relationKind` | consulta | array de cadeias de caracteres | não |  | Apenas relações destes tipos (repita), por exemplo calls, reads, writes, references, foreign_key, depends_on.<br/>Valores comuns:<br/>- `calls`: Chamadas de métodos<br/>- `reads`: Leituras de tabelas ou vistas<br/>- `writes`: Escritas em tabelas<br/>- `references`: Referências de tipos e símbolos<br/>- `foreign_key`: Chaves estrangeiras entre tabelas<br/>- `depends_on`: Dependências declaradas |
+| `minimumCertainty` | consulta | cadeia de caracteres, um dos valores `verified`, `documented`, `inferred` | não | `documented` | Factos menos certos a utilizar.<br/>Valores permitidos:<br/>- `verified`: Apenas factos verificados a partir do código ou do esquema (símbolos resolvidos, chaves estrangeiras).<br/>- `documented`: Factos verificados e factos indicados na documentação (predefinição).<br/>- `inferred`: Também factos inferidos (convenções de nomenclatura, heurísticas); substitui includeInferred. |
 | `branch` | consulta | cadeia de caracteres | não |  | Apenas conteúdo indexado a partir deste branch Git (os factos contam quando pelo menos um documento de evidência provém do branch). |
 | `approvedOnly` | consulta | booleano | não | `false` | Apenas evidências de pastas de origem aprovadas (geridas centralmente); as cópias de trabalho locais são ignoradas. |
 | `committedOnly` | consulta | booleano | não | `false` | Apenas evidências de conteúdo Git com commit; as alterações sem commit das cópias de trabalho são ignoradas. |
 | `includeStructure` | consulta | booleano | não | `false` | vista knowledge: seguir também a contenção (tabela para colunas, classe para membros, documento para secções). |
-| `maxNodes` | consulta | inteiro (int32) | não |  | Número máximo de nós no resultado. Aplica-se o limite do servidor (definições do sistema); os valores superiores são reduzidos a esse limite.<br/>Intervalo: 1 a 1000. |
-| `maxEdges` | consulta | inteiro (int32) | não |  | Número máximo de arestas no resultado (predefinição de quatro por nó). Aplica-se o limite do servidor (definições do sistema); os valores superiores são reduzidos a esse limite.<br/>Intervalo: 1 até ao limite do servidor. |
+| `maxNodes` | consulta | inteiro (int32) | não |  | Número máximo de nós no resultado. Aplica-se o limite do servidor (definições do sistema); valores maiores são reduzidos a esse limite.<br/>Intervalo: de 1 até 1000. |
+| `maxEdges` | consulta | inteiro (int32) | não |  | Número máximo de arestas no resultado (predefinição: quatro por nó). Aplica-se o limite do servidor (definições do sistema); valores maiores são reduzidos a esse limite.<br/>Intervalo: de 1 até ao limite do servidor. |
 
 **Respostas**
 
@@ -84,23 +84,23 @@ Componentes agrupados por projeto e módulo (pasta de nível superior), com fun�
 
 **Parâmetros**
 
-| Nome | Em | Tipo | Obrigatório | Predefinição | Descrição |
+| Nome | Localização | Tipo | Obrigatório | Predefinição | Descrição |
 |---|---|---|---|---|---|
 | `project` | consulta | array de cadeias de caracteres | não |  | ID do projeto (repita para vários: project=a&project=b). O grafo de ficheiros requer exatamente um projeto; as outras vistas abrangem por predefinição todos os projetos que pode ler. |
 | `focus` | consulta | cadeia de caracteres | não |  | files: um ficheiro (caminho, source/path ou chave do documento); knowledge: uma chave ou nome de entidade; cross-project: um ID de projeto. |
 | `path` | consulta | cadeia de caracteres | não |  | Grafo de ficheiros: o diretório (source/path) mostrado como raiz da árvore. |
-| `expand` | consulta | array de cadeias de caracteres | não |  | Identificadores dos nós a expandir (repita): diretórios e grupos, ficheiros, entidades (knowledge: prefixo out: ou in: para uma direção), projetos (p:\{id\}). No máximo 40. |
-| `depth` | consulta | inteiro (int32) | não |  | Níveis de relações a seguir a partir do início (predefinição de 3 para percursos, 1-2 no explorador). Aplica-se o limite do servidor (definições do sistema); os valores superiores são reduzidos a esse limite.<br/>Intervalo: 1 a 8. |
-| `direction` | consulta | cadeia de caracteres, um de `both`, `outgoing`, `incoming` | não | `both` | Quais as relações do foco a seguir.<br/>Valores permitidos:<br/>- `both`: De saída e de entrada (predefinição).<br/>- `outgoing`: O que o foco utiliza.<br/>- `incoming`: O que utiliza o foco. |
+| `expand` | consulta | array de cadeias de caracteres | não |  | IDs de nós a expandir (repita): diretórios e grupos, ficheiros, entidades (knowledge: prefixo out: ou in: para uma direção), projetos (p:\{id\}). No máximo 40. |
+| `depth` | consulta | inteiro (int32) | não |  | Níveis de relações a seguir a partir do início (predefinição 3 para rastreios, 1-2 no explorador). Aplica-se o limite do servidor (definições do sistema); valores maiores são reduzidos a esse limite.<br/>Intervalo: de 1 até 8. |
+| `direction` | consulta | cadeia de caracteres, um dos valores `both`, `outgoing`, `incoming` | não | `both` | Que relações do foco seguir.<br/>Valores permitidos:<br/>- `both`: De saída e de entrada (predefinição).<br/>- `outgoing`: O que o foco utiliza.<br/>- `incoming`: O que utiliza o foco. |
 | `kind` | consulta | array de cadeias de caracteres | não |  | Apenas nós destes tipos (repita): tipos de entidade (table, class, service, endpoint, ...) ou, no grafo de ficheiros, tipos de ficheiro (csharp, markdown, ...). O foco é sempre mantido. |
-| `relationKind` | consulta | array de cadeias de caracteres | não |  | Apenas relações destes tipos (repita), por exemplo calls, reads, writes, references, foreign_key, depends_on.<br/>Valores comuns:<br/>- `calls`: Chamadas de métodos<br/>- `reads`: Leituras de tabelas ou vistas<br/>- `writes`: Escritas em tabelas<br/>- `references`: Referências a tipos e símbolos<br/>- `foreign_key`: Chaves estrangeiras entre tabelas<br/>- `depends_on`: Dependências declaradas |
-| `minimumCertainty` | consulta | cadeia de caracteres, um de `verified`, `documented`, `inferred` | não | `documented` | Nível mínimo de certeza dos factos a usar.<br/>Valores permitidos:<br/>- `verified`: Apenas factos verificados a partir do código ou do esquema (símbolos resolvidos, chaves estrangeiras).<br/>- `documented`: Factos verificados e factos indicados na documentação (predefinição).<br/>- `inferred`: Também factos inferidos (convenções de nomenclatura, heurísticas); prevalece sobre includeInferred. |
+| `relationKind` | consulta | array de cadeias de caracteres | não |  | Apenas relações destes tipos (repita), por exemplo calls, reads, writes, references, foreign_key, depends_on.<br/>Valores comuns:<br/>- `calls`: Chamadas de métodos<br/>- `reads`: Leituras de tabelas ou vistas<br/>- `writes`: Escritas em tabelas<br/>- `references`: Referências de tipos e símbolos<br/>- `foreign_key`: Chaves estrangeiras entre tabelas<br/>- `depends_on`: Dependências declaradas |
+| `minimumCertainty` | consulta | cadeia de caracteres, um dos valores `verified`, `documented`, `inferred` | não | `documented` | Factos menos certos a utilizar.<br/>Valores permitidos:<br/>- `verified`: Apenas factos verificados a partir do código ou do esquema (símbolos resolvidos, chaves estrangeiras).<br/>- `documented`: Factos verificados e factos indicados na documentação (predefinição).<br/>- `inferred`: Também factos inferidos (convenções de nomenclatura, heurísticas); substitui includeInferred. |
 | `branch` | consulta | cadeia de caracteres | não |  | Apenas conteúdo indexado a partir deste branch Git (os factos contam quando pelo menos um documento de evidência provém do branch). |
 | `approvedOnly` | consulta | booleano | não | `false` | Apenas evidências de pastas de origem aprovadas (geridas centralmente); as cópias de trabalho locais são ignoradas. |
 | `committedOnly` | consulta | booleano | não | `false` | Apenas evidências de conteúdo Git com commit; as alterações sem commit das cópias de trabalho são ignoradas. |
 | `includeStructure` | consulta | booleano | não | `false` | vista knowledge: seguir também a contenção (tabela para colunas, classe para membros, documento para secções). |
-| `maxNodes` | consulta | inteiro (int32) | não |  | Número máximo de nós no resultado. Aplica-se o limite do servidor (definições do sistema); os valores superiores são reduzidos a esse limite.<br/>Intervalo: 1 a 1000. |
-| `maxEdges` | consulta | inteiro (int32) | não |  | Número máximo de arestas no resultado (predefinição de quatro por nó). Aplica-se o limite do servidor (definições do sistema); os valores superiores são reduzidos a esse limite.<br/>Intervalo: 1 até ao limite do servidor. |
+| `maxNodes` | consulta | inteiro (int32) | não |  | Número máximo de nós no resultado. Aplica-se o limite do servidor (definições do sistema); valores maiores são reduzidos a esse limite.<br/>Intervalo: de 1 até 1000. |
+| `maxEdges` | consulta | inteiro (int32) | não |  | Número máximo de arestas no resultado (predefinição: quatro por nó). Aplica-se o limite do servidor (definições do sistema); valores maiores são reduzidos a esse limite.<br/>Intervalo: de 1 até ao limite do servidor. |
 
 **Respostas**
 
@@ -134,23 +134,23 @@ Vizinhança em largura de uma entidade (funcionalidades, documentos, classes, m�
 
 **Parâmetros**
 
-| Nome | Em | Tipo | Obrigatório | Predefinição | Descrição |
+| Nome | Localização | Tipo | Obrigatório | Predefinição | Descrição |
 |---|---|---|---|---|---|
 | `project` | consulta | array de cadeias de caracteres | não |  | ID do projeto (repita para vários: project=a&project=b). O grafo de ficheiros requer exatamente um projeto; as outras vistas abrangem por predefinição todos os projetos que pode ler. |
 | `focus` | consulta | cadeia de caracteres | não |  | files: um ficheiro (caminho, source/path ou chave do documento); knowledge: uma chave ou nome de entidade; cross-project: um ID de projeto. |
 | `path` | consulta | cadeia de caracteres | não |  | Grafo de ficheiros: o diretório (source/path) mostrado como raiz da árvore. |
-| `expand` | consulta | array de cadeias de caracteres | não |  | Identificadores dos nós a expandir (repita): diretórios e grupos, ficheiros, entidades (knowledge: prefixo out: ou in: para uma direção), projetos (p:\{id\}). No máximo 40. |
-| `depth` | consulta | inteiro (int32) | não |  | Níveis de relações a seguir a partir do início (predefinição de 3 para percursos, 1-2 no explorador). Aplica-se o limite do servidor (definições do sistema); os valores superiores são reduzidos a esse limite.<br/>Intervalo: 1 a 8. |
-| `direction` | consulta | cadeia de caracteres, um de `both`, `outgoing`, `incoming` | não | `both` | Quais as relações do foco a seguir.<br/>Valores permitidos:<br/>- `both`: De saída e de entrada (predefinição).<br/>- `outgoing`: O que o foco utiliza.<br/>- `incoming`: O que utiliza o foco. |
+| `expand` | consulta | array de cadeias de caracteres | não |  | IDs de nós a expandir (repita): diretórios e grupos, ficheiros, entidades (knowledge: prefixo out: ou in: para uma direção), projetos (p:\{id\}). No máximo 40. |
+| `depth` | consulta | inteiro (int32) | não |  | Níveis de relações a seguir a partir do início (predefinição 3 para rastreios, 1-2 no explorador). Aplica-se o limite do servidor (definições do sistema); valores maiores são reduzidos a esse limite.<br/>Intervalo: de 1 até 8. |
+| `direction` | consulta | cadeia de caracteres, um dos valores `both`, `outgoing`, `incoming` | não | `both` | Que relações do foco seguir.<br/>Valores permitidos:<br/>- `both`: De saída e de entrada (predefinição).<br/>- `outgoing`: O que o foco utiliza.<br/>- `incoming`: O que utiliza o foco. |
 | `kind` | consulta | array de cadeias de caracteres | não |  | Apenas nós destes tipos (repita): tipos de entidade (table, class, service, endpoint, ...) ou, no grafo de ficheiros, tipos de ficheiro (csharp, markdown, ...). O foco é sempre mantido. |
-| `relationKind` | consulta | array de cadeias de caracteres | não |  | Apenas relações destes tipos (repita), por exemplo calls, reads, writes, references, foreign_key, depends_on.<br/>Valores comuns:<br/>- `calls`: Chamadas de métodos<br/>- `reads`: Leituras de tabelas ou vistas<br/>- `writes`: Escritas em tabelas<br/>- `references`: Referências a tipos e símbolos<br/>- `foreign_key`: Chaves estrangeiras entre tabelas<br/>- `depends_on`: Dependências declaradas |
-| `minimumCertainty` | consulta | cadeia de caracteres, um de `verified`, `documented`, `inferred` | não | `documented` | Nível mínimo de certeza dos factos a usar.<br/>Valores permitidos:<br/>- `verified`: Apenas factos verificados a partir do código ou do esquema (símbolos resolvidos, chaves estrangeiras).<br/>- `documented`: Factos verificados e factos indicados na documentação (predefinição).<br/>- `inferred`: Também factos inferidos (convenções de nomenclatura, heurísticas); prevalece sobre includeInferred. |
+| `relationKind` | consulta | array de cadeias de caracteres | não |  | Apenas relações destes tipos (repita), por exemplo calls, reads, writes, references, foreign_key, depends_on.<br/>Valores comuns:<br/>- `calls`: Chamadas de métodos<br/>- `reads`: Leituras de tabelas ou vistas<br/>- `writes`: Escritas em tabelas<br/>- `references`: Referências de tipos e símbolos<br/>- `foreign_key`: Chaves estrangeiras entre tabelas<br/>- `depends_on`: Dependências declaradas |
+| `minimumCertainty` | consulta | cadeia de caracteres, um dos valores `verified`, `documented`, `inferred` | não | `documented` | Factos menos certos a utilizar.<br/>Valores permitidos:<br/>- `verified`: Apenas factos verificados a partir do código ou do esquema (símbolos resolvidos, chaves estrangeiras).<br/>- `documented`: Factos verificados e factos indicados na documentação (predefinição).<br/>- `inferred`: Também factos inferidos (convenções de nomenclatura, heurísticas); substitui includeInferred. |
 | `branch` | consulta | cadeia de caracteres | não |  | Apenas conteúdo indexado a partir deste branch Git (os factos contam quando pelo menos um documento de evidência provém do branch). |
 | `approvedOnly` | consulta | booleano | não | `false` | Apenas evidências de pastas de origem aprovadas (geridas centralmente); as cópias de trabalho locais são ignoradas. |
 | `committedOnly` | consulta | booleano | não | `false` | Apenas evidências de conteúdo Git com commit; as alterações sem commit das cópias de trabalho são ignoradas. |
 | `includeStructure` | consulta | booleano | não | `false` | vista knowledge: seguir também a contenção (tabela para colunas, classe para membros, documento para secções). |
-| `maxNodes` | consulta | inteiro (int32) | não |  | Número máximo de nós no resultado. Aplica-se o limite do servidor (definições do sistema); os valores superiores são reduzidos a esse limite.<br/>Intervalo: 1 a 1000. |
-| `maxEdges` | consulta | inteiro (int32) | não |  | Número máximo de arestas no resultado (predefinição de quatro por nó). Aplica-se o limite do servidor (definições do sistema); os valores superiores são reduzidos a esse limite.<br/>Intervalo: 1 até ao limite do servidor. |
+| `maxNodes` | consulta | inteiro (int32) | não |  | Número máximo de nós no resultado. Aplica-se o limite do servidor (definições do sistema); valores maiores são reduzidos a esse limite.<br/>Intervalo: de 1 até 1000. |
+| `maxEdges` | consulta | inteiro (int32) | não |  | Número máximo de arestas no resultado (predefinição: quatro por nó). Aplica-se o limite do servidor (definições do sistema); valores maiores são reduzidos a esse limite.<br/>Intervalo: de 1 até ao limite do servidor. |
 
 **Respostas**
 
@@ -174,7 +174,7 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 
 Mapa entre projetos: projetos, as respetivas bases de dados, ligações entre projetos e relações entre projetos resolvidas.
 
-Um nó por projeto acessível para leitura, com a respetiva base de dados (sqlite, postgresql, shared-*). Arestas: ligações configuradas entre projetos (declaradas) e relações que o mecanismo de ligação resolveu de um projeto para outro, agregadas por par de projetos; focus ou expand=p:\{id\} mostra-as entidade a entidade. As relações resolvidas apenas pelo nome e as correspondências de contratos de endpoints entre projetos ligados são apresentadas como inferidas. Com limites: depth, maxNodes e maxEdges estão sujeitos aos limites de grafos do servidor; a informação de completude indica truncagem, nós e arestas omitidos, limites de análise, referências não resolvidas, relações inferidas excluídas e ciclos. Os nós têm identificadores estáveis, qualificados pelo projeto (as entidades de projetos diferentes nunca são fundidas); passe identificadores de nós em expand para carregar mais nós a pedido. As arestas agregam relações (count) e incluem as evidências mais fortes (documento, linhas, grau de certeza, resolução, proveniência). Os projetos cuja base de dados falha são listados em failedProjects (resultado parcial).
+Um nó por projeto legível com a respetiva base de dados (sqlite, postgresql, shared-*). Arestas: ligações de projeto configuradas (declaradas) e relações que o linker resolveu de um projeto para outro, agregadas por par de projetos; focus ou expand=p:\{id\} mostra-as entidade a entidade. As relações resolvidas apenas pelo nome e as correspondências de contratos de endpoints entre projetos ligados são indicadas como inferidas. Limitado: depth, maxNodes e maxEdges estão limitados pelos limites de grafo do servidor; completeness indica truncagem, nós e arestas omitidos, limites de análise, referências não resolvidas, relações inferidas excluídas e ciclos. Os nós têm IDs estáveis e qualificados pelo projeto (entidades de projetos diferentes nunca são fundidas); indique IDs de nós em expand para carregar mais de forma diferida. As arestas agregam relações (count) e contêm a sua evidência mais forte (documento, linhas, certeza, resolução, proveniência). Os projetos cuja base de dados falha são listados em failedProjects (resultado parcial).
 
 | | |
 |---|---|
@@ -184,23 +184,23 @@ Um nó por projeto acessível para leitura, com a respetiva base de dados (sqlit
 
 **Parâmetros**
 
-| Nome | Em | Tipo | Obrigatório | Predefinição | Descrição |
+| Nome | Localização | Tipo | Obrigatório | Predefinição | Descrição |
 |---|---|---|---|---|---|
 | `project` | consulta | array de cadeias de caracteres | não |  | ID do projeto (repita para vários: project=a&project=b). O grafo de ficheiros requer exatamente um projeto; as outras vistas abrangem por predefinição todos os projetos que pode ler. |
 | `focus` | consulta | cadeia de caracteres | não |  | files: um ficheiro (caminho, source/path ou chave do documento); knowledge: uma chave ou nome de entidade; cross-project: um ID de projeto. |
 | `path` | consulta | cadeia de caracteres | não |  | Grafo de ficheiros: o diretório (source/path) mostrado como raiz da árvore. |
-| `expand` | consulta | array de cadeias de caracteres | não |  | Identificadores dos nós a expandir (repita): diretórios e grupos, ficheiros, entidades (knowledge: prefixo out: ou in: para uma direção), projetos (p:\{id\}). No máximo 40. |
-| `depth` | consulta | inteiro (int32) | não |  | Níveis de relações a seguir a partir do início (predefinição de 3 para percursos, 1-2 no explorador). Aplica-se o limite do servidor (definições do sistema); os valores superiores são reduzidos a esse limite.<br/>Intervalo: 1 a 8. |
-| `direction` | consulta | cadeia de caracteres, um de `both`, `outgoing`, `incoming` | não | `both` | Quais as relações do foco a seguir.<br/>Valores permitidos:<br/>- `both`: De saída e de entrada (predefinição).<br/>- `outgoing`: O que o foco utiliza.<br/>- `incoming`: O que utiliza o foco. |
+| `expand` | consulta | array de cadeias de caracteres | não |  | IDs de nós a expandir (repita): diretórios e grupos, ficheiros, entidades (knowledge: prefixo out: ou in: para uma direção), projetos (p:\{id\}). No máximo 40. |
+| `depth` | consulta | inteiro (int32) | não |  | Níveis de relações a seguir a partir do início (predefinição 3 para rastreios, 1-2 no explorador). Aplica-se o limite do servidor (definições do sistema); valores maiores são reduzidos a esse limite.<br/>Intervalo: de 1 até 8. |
+| `direction` | consulta | cadeia de caracteres, um dos valores `both`, `outgoing`, `incoming` | não | `both` | Que relações do foco seguir.<br/>Valores permitidos:<br/>- `both`: De saída e de entrada (predefinição).<br/>- `outgoing`: O que o foco utiliza.<br/>- `incoming`: O que utiliza o foco. |
 | `kind` | consulta | array de cadeias de caracteres | não |  | Apenas nós destes tipos (repita): tipos de entidade (table, class, service, endpoint, ...) ou, no grafo de ficheiros, tipos de ficheiro (csharp, markdown, ...). O foco é sempre mantido. |
-| `relationKind` | consulta | array de cadeias de caracteres | não |  | Apenas relações destes tipos (repita), por exemplo calls, reads, writes, references, foreign_key, depends_on.<br/>Valores comuns:<br/>- `calls`: Chamadas de métodos<br/>- `reads`: Leituras de tabelas ou vistas<br/>- `writes`: Escritas em tabelas<br/>- `references`: Referências a tipos e símbolos<br/>- `foreign_key`: Chaves estrangeiras entre tabelas<br/>- `depends_on`: Dependências declaradas |
-| `minimumCertainty` | consulta | cadeia de caracteres, um de `verified`, `documented`, `inferred` | não | `documented` | Nível mínimo de certeza dos factos a usar.<br/>Valores permitidos:<br/>- `verified`: Apenas factos verificados a partir do código ou do esquema (símbolos resolvidos, chaves estrangeiras).<br/>- `documented`: Factos verificados e factos indicados na documentação (predefinição).<br/>- `inferred`: Também factos inferidos (convenções de nomenclatura, heurísticas); prevalece sobre includeInferred. |
+| `relationKind` | consulta | array de cadeias de caracteres | não |  | Apenas relações destes tipos (repita), por exemplo calls, reads, writes, references, foreign_key, depends_on.<br/>Valores comuns:<br/>- `calls`: Chamadas de métodos<br/>- `reads`: Leituras de tabelas ou vistas<br/>- `writes`: Escritas em tabelas<br/>- `references`: Referências de tipos e símbolos<br/>- `foreign_key`: Chaves estrangeiras entre tabelas<br/>- `depends_on`: Dependências declaradas |
+| `minimumCertainty` | consulta | cadeia de caracteres, um dos valores `verified`, `documented`, `inferred` | não | `documented` | Factos menos certos a utilizar.<br/>Valores permitidos:<br/>- `verified`: Apenas factos verificados a partir do código ou do esquema (símbolos resolvidos, chaves estrangeiras).<br/>- `documented`: Factos verificados e factos indicados na documentação (predefinição).<br/>- `inferred`: Também factos inferidos (convenções de nomenclatura, heurísticas); substitui includeInferred. |
 | `branch` | consulta | cadeia de caracteres | não |  | Apenas conteúdo indexado a partir deste branch Git (os factos contam quando pelo menos um documento de evidência provém do branch). |
 | `approvedOnly` | consulta | booleano | não | `false` | Apenas evidências de pastas de origem aprovadas (geridas centralmente); as cópias de trabalho locais são ignoradas. |
 | `committedOnly` | consulta | booleano | não | `false` | Apenas evidências de conteúdo Git com commit; as alterações sem commit das cópias de trabalho são ignoradas. |
 | `includeStructure` | consulta | booleano | não | `false` | vista knowledge: seguir também a contenção (tabela para colunas, classe para membros, documento para secções). |
-| `maxNodes` | consulta | inteiro (int32) | não |  | Número máximo de nós no resultado. Aplica-se o limite do servidor (definições do sistema); os valores superiores são reduzidos a esse limite.<br/>Intervalo: 1 a 1000. |
-| `maxEdges` | consulta | inteiro (int32) | não |  | Número máximo de arestas no resultado (predefinição de quatro por nó). Aplica-se o limite do servidor (definições do sistema); os valores superiores são reduzidos a esse limite.<br/>Intervalo: 1 até ao limite do servidor. |
+| `maxNodes` | consulta | inteiro (int32) | não |  | Número máximo de nós no resultado. Aplica-se o limite do servidor (definições do sistema); valores maiores são reduzidos a esse limite.<br/>Intervalo: de 1 até 1000. |
+| `maxEdges` | consulta | inteiro (int32) | não |  | Número máximo de arestas no resultado (predefinição: quatro por nó). Aplica-se o limite do servidor (definições do sistema); valores maiores são reduzidos a esse limite.<br/>Intervalo: de 1 até ao limite do servidor. |
 
 **Respostas**
 
@@ -234,24 +234,24 @@ Os mesmos parâmetros da vista; os grupos tornam-se subgrafos. Setas contínuas:
 
 **Parâmetros**
 
-| Nome | Em | Tipo | Obrigatório | Predefinição | Descrição |
+| Nome | Localização | Tipo | Obrigatório | Predefinição | Descrição |
 |---|---|---|---|---|---|
-| `view` | caminho | cadeia de caracteres, um de `files`, `architecture`, `knowledge`, `cross-project` | sim |  | Vista do explorador a representar.<br/>Valores permitidos:<br/>- `files`: Diretórios, ficheiros e as respetivas dependências (um projeto).<br/>- `architecture`: Módulos, serviços, endpoints, workers e bases de dados.<br/>- `knowledge`: A vizinhança de uma entidade (elemento em foco).<br/>- `cross-project`: Projetos e as relações entre eles. |
+| `view` | caminho | cadeia de caracteres, um dos valores `files`, `architecture`, `knowledge`, `cross-project` | sim |  | Vista do explorador a apresentar.<br/>Valores permitidos:<br/>- `files`: Diretórios, ficheiros e as respetivas dependências (um projeto).<br/>- `architecture`: Módulos, serviços, endpoints, workers e bases de dados.<br/>- `knowledge`: A vizinhança de uma entidade (focus).<br/>- `cross-project`: Projetos e as relações entre eles. |
 | `project` | consulta | array de cadeias de caracteres | não |  | ID do projeto (repita para vários: project=a&project=b). O grafo de ficheiros requer exatamente um projeto; as outras vistas abrangem por predefinição todos os projetos que pode ler. |
 | `focus` | consulta | cadeia de caracteres | não |  | files: um ficheiro (caminho, source/path ou chave do documento); knowledge: uma chave ou nome de entidade; cross-project: um ID de projeto. |
 | `path` | consulta | cadeia de caracteres | não |  | Grafo de ficheiros: o diretório (source/path) mostrado como raiz da árvore. |
-| `expand` | consulta | array de cadeias de caracteres | não |  | Identificadores dos nós a expandir (repita): diretórios e grupos, ficheiros, entidades (knowledge: prefixo out: ou in: para uma direção), projetos (p:\{id\}). No máximo 40. |
-| `depth` | consulta | inteiro (int32) | não |  | Níveis de relações a seguir a partir do início (predefinição de 3 para percursos, 1-2 no explorador). Aplica-se o limite do servidor (definições do sistema); os valores superiores são reduzidos a esse limite.<br/>Intervalo: 1 a 8. |
-| `direction` | consulta | cadeia de caracteres, um de `both`, `outgoing`, `incoming` | não | `both` | Quais as relações do foco a seguir.<br/>Valores permitidos:<br/>- `both`: De saída e de entrada (predefinição).<br/>- `outgoing`: O que o foco utiliza.<br/>- `incoming`: O que utiliza o foco. |
+| `expand` | consulta | array de cadeias de caracteres | não |  | IDs de nós a expandir (repita): diretórios e grupos, ficheiros, entidades (knowledge: prefixo out: ou in: para uma direção), projetos (p:\{id\}). No máximo 40. |
+| `depth` | consulta | inteiro (int32) | não |  | Níveis de relações a seguir a partir do início (predefinição 3 para rastreios, 1-2 no explorador). Aplica-se o limite do servidor (definições do sistema); valores maiores são reduzidos a esse limite.<br/>Intervalo: de 1 até 8. |
+| `direction` | consulta | cadeia de caracteres, um dos valores `both`, `outgoing`, `incoming` | não | `both` | Que relações do foco seguir.<br/>Valores permitidos:<br/>- `both`: De saída e de entrada (predefinição).<br/>- `outgoing`: O que o foco utiliza.<br/>- `incoming`: O que utiliza o foco. |
 | `kind` | consulta | array de cadeias de caracteres | não |  | Apenas nós destes tipos (repita): tipos de entidade (table, class, service, endpoint, ...) ou, no grafo de ficheiros, tipos de ficheiro (csharp, markdown, ...). O foco é sempre mantido. |
-| `relationKind` | consulta | array de cadeias de caracteres | não |  | Apenas relações destes tipos (repita), por exemplo calls, reads, writes, references, foreign_key, depends_on.<br/>Valores comuns:<br/>- `calls`: Chamadas de métodos<br/>- `reads`: Leituras de tabelas ou vistas<br/>- `writes`: Escritas em tabelas<br/>- `references`: Referências a tipos e símbolos<br/>- `foreign_key`: Chaves estrangeiras entre tabelas<br/>- `depends_on`: Dependências declaradas |
-| `minimumCertainty` | consulta | cadeia de caracteres, um de `verified`, `documented`, `inferred` | não | `documented` | Nível mínimo de certeza dos factos a usar.<br/>Valores permitidos:<br/>- `verified`: Apenas factos verificados a partir do código ou do esquema (símbolos resolvidos, chaves estrangeiras).<br/>- `documented`: Factos verificados e factos indicados na documentação (predefinição).<br/>- `inferred`: Também factos inferidos (convenções de nomenclatura, heurísticas); prevalece sobre includeInferred. |
+| `relationKind` | consulta | array de cadeias de caracteres | não |  | Apenas relações destes tipos (repita), por exemplo calls, reads, writes, references, foreign_key, depends_on.<br/>Valores comuns:<br/>- `calls`: Chamadas de métodos<br/>- `reads`: Leituras de tabelas ou vistas<br/>- `writes`: Escritas em tabelas<br/>- `references`: Referências de tipos e símbolos<br/>- `foreign_key`: Chaves estrangeiras entre tabelas<br/>- `depends_on`: Dependências declaradas |
+| `minimumCertainty` | consulta | cadeia de caracteres, um dos valores `verified`, `documented`, `inferred` | não | `documented` | Factos menos certos a utilizar.<br/>Valores permitidos:<br/>- `verified`: Apenas factos verificados a partir do código ou do esquema (símbolos resolvidos, chaves estrangeiras).<br/>- `documented`: Factos verificados e factos indicados na documentação (predefinição).<br/>- `inferred`: Também factos inferidos (convenções de nomenclatura, heurísticas); substitui includeInferred. |
 | `branch` | consulta | cadeia de caracteres | não |  | Apenas conteúdo indexado a partir deste branch Git (os factos contam quando pelo menos um documento de evidência provém do branch). |
 | `approvedOnly` | consulta | booleano | não | `false` | Apenas evidências de pastas de origem aprovadas (geridas centralmente); as cópias de trabalho locais são ignoradas. |
 | `committedOnly` | consulta | booleano | não | `false` | Apenas evidências de conteúdo Git com commit; as alterações sem commit das cópias de trabalho são ignoradas. |
 | `includeStructure` | consulta | booleano | não | `false` | vista knowledge: seguir também a contenção (tabela para colunas, classe para membros, documento para secções). |
-| `maxNodes` | consulta | inteiro (int32) | não |  | Número máximo de nós no resultado. Aplica-se o limite do servidor (definições do sistema); os valores superiores são reduzidos a esse limite.<br/>Intervalo: 1 a 1000. |
-| `maxEdges` | consulta | inteiro (int32) | não |  | Número máximo de arestas no resultado (predefinição de quatro por nó). Aplica-se o limite do servidor (definições do sistema); os valores superiores são reduzidos a esse limite.<br/>Intervalo: 1 até ao limite do servidor. |
+| `maxNodes` | consulta | inteiro (int32) | não |  | Número máximo de nós no resultado. Aplica-se o limite do servidor (definições do sistema); valores maiores são reduzidos a esse limite.<br/>Intervalo: de 1 até 1000. |
+| `maxEdges` | consulta | inteiro (int32) | não |  | Número máximo de arestas no resultado (predefinição: quatro por nó). Aplica-se o limite do servidor (definições do sistema); valores maiores são reduzidos a esse limite.<br/>Intervalo: de 1 até ao limite do servidor. |
 
 **Respostas**
 
@@ -354,7 +354,7 @@ Os objetos JSON dos pedidos e das respostas desta página. Os nomes das propried
 | `nodes` | array de [`ExplorerNode`](#schema-explorernode) | não |  |
 | `edges` | array de [`ExplorerEdge`](#schema-exploreredge) | não |  |
 | `focusId` | cadeia de caracteres, anulável | não |  |
-| `cycles` | array de arrays de cadeias de caracteres | não |  |
+| `cycles` | array de array de cadeias de caracteres | não |  |
 | `completeness` | [`ExplorerCompleteness`](#schema-explorercompleteness) | sim |  |
 | `includedCertainty` | cadeia de caracteres | não |  |
 | `projects` | array de [`SearchedProject`](#schema-searchedproject) | não |  |
@@ -380,7 +380,7 @@ Os objetos JSON dos pedidos e das respostas desta página. Os nomes das propried
 | `isGroup` | booleano | não |  |
 | `collapsed` | booleano | não |  |
 | `memberCount` | inteiro (int32) | não |  |
-| `counts` | mapa de cadeias de caracteres para inteiros (int32), anulável | não |  |
+| `counts` | mapa de cadeias de caracteres para valores do tipo inteiro (int32), anulável | não |  |
 | `summary` | cadeia de caracteres, anulável | não |  |
 | `role` | cadeia de caracteres, anulável | não |  |
 | `roleCertainty` | cadeia de caracteres, anulável | não |  |
@@ -394,7 +394,7 @@ Os objetos JSON dos pedidos e das respostas desta página. Os nomes das propried
 | `status` | cadeia de caracteres, anulável | não |  |
 | `uncommittedOnly` | booleano | não |  |
 | `localOnly` | booleano | não |  |
-| `properties` | mapa de cadeias de caracteres para cadeias de caracteres, anulável | não |  |
+| `properties` | mapa de cadeias de caracteres para valores do tipo cadeia de caracteres, anulável | não |  |
 
 ### `ProjectFailure` {#schema-projectfailure}
 

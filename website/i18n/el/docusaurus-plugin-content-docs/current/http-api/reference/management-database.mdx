@@ -14,7 +14,7 @@ toc_max_heading_level: 2
 | Τελικό σημείο | Σύνοψη | Πρόσβαση |
 |---|---|---|
 | [`GET /api/v1/admin/database`](#get-admin-database) | Η βάση δεδομένων διαχείρισης που χρησιμοποιείται και μια αποθηκευμένη επιλογή που περιμένει επανεκκίνηση (ποτέ συμβολοσειρά σύνδεσης). | Διαχειριστής |
-| [`POST /api/v1/admin/database/test`](#post-admin-database-test) | Δοκιμή μιας βάσης δεδομένων διαχείρισης: δυνατότητα πρόσβασης, υποστήριξη, pgvector και, για την PostgreSQL, αν ο ρόλος μπορεί να δημιουργεί βάσεις δεδομένων (CREATEDB). | Διαχειριστής |
+| [`POST /api/v1/admin/database/test`](#post-admin-database-test) | Έλεγχος μιας βάσης δεδομένων διαχείρισης: προσβασιμότητα, υποστήριξη, pgvector και, για PostgreSQL, αν ο ρόλος μπορεί να δημιουργεί βάσεις δεδομένων (CREATEDB). | Διαχειριστής |
 | [`PUT /api/v1/admin/database/selection`](#put-admin-database-selection) | Επιλογή της βάσης δεδομένων διαχείρισης (ισχύει μετά από επανεκκίνηση· η νέα βάση δεδομένων ξεκινά κενή και δεν μεταφέρεται τίποτα). | Διαχειριστής |
 
 ## `GET /api/v1/admin/database` {#get-admin-database}
@@ -31,7 +31,7 @@ toc_max_heading_level: 2
 
 | Κατάσταση | Σημασία | Σώμα |
 |---|---|---|
-| `200` | Εντάξει | `application/json`: [`ManagementDatabaseView`](#schema-managementdatabaseview) |
+| `200` | OK | `application/json`: [`ManagementDatabaseView`](#schema-managementdatabaseview) |
 | `400` | Μη έγκυρο αίτημα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
 | `401` | Μη εξουσιοδοτημένο | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
 | `403` | Απαγορεύεται | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
@@ -48,22 +48,22 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 ## `POST /api/v1/admin/database/test` {#post-admin-database-test}
 
-Δοκιμή μιας βάσης δεδομένων διαχείρισης: δυνατότητα πρόσβασης, υποστήριξη, pgvector και, για την PostgreSQL, αν ο ρόλος μπορεί να δημιουργεί βάσεις δεδομένων (CREATEDB).
+Έλεγχος μιας βάσης δεδομένων διαχείρισης: προσβασιμότητα, υποστήριξη, pgvector και, για PostgreSQL, αν ο ρόλος μπορεί να δημιουργεί βάσεις δεδομένων (CREATEDB).
 
-success=false με canCreateDatabases=false και privilege (η διόρθωση ALTER ROLE ... CREATEDB;) όταν ο ρόλος της PostgreSQL δεν μπορεί να δημιουργεί βάσεις δεδομένων: κάθε έργο μπορεί να αποκτήσει τη δική του βάση δεδομένων. Το useSavedConnection=true δημιουργεί τη σύνδεση από την αποθηκευμένη Σύνδεση PostgreSQL στον διακομιστή (ο κωδικός πρόσβασης δεν επιστρέφεται ποτέ).
+success=false με canCreateDatabases=false και privilege (η διόρθωση ALTER ROLE ... CREATEDB;) όταν ο ρόλος PostgreSQL δεν μπορεί να δημιουργεί βάσεις δεδομένων: κάθε έργο μπορεί να έχει τη δική του βάση δεδομένων. Το useSavedConnection=true δημιουργεί τη σύνδεση στον διακομιστή από την αποθηκευμένη σύνδεση PostgreSQL (ο κωδικός πρόσβασης δεν επιστρέφεται ποτέ).
 
 | | |
 |---|---|
 | Πρόσβαση | Διαχειριστής: ο ρόλος διαχειριστή. |
 | Έλεγχος ταυτότητας | Μόνο συνεδρία προγράμματος περιήγησης (cookie `ContextIndex.Auth`): τα κλειδιά API και τα tokens OAuth λαμβάνουν `403` |
-| Κεφαλίδα CSRF | `X-Requested-With: ContextIndex` με τη συνεδρία προγράμματος περιήγησης ([Γιατί](../authentication#the-csrf-header)) |
+| Κεφαλίδα CSRF | `X-Requested-With: ContextIndex` με τη συνεδρία προγράμματος περιήγησης ([γιατί](../authentication#the-csrf-header)) |
 | Όριο ρυθμού αιτημάτων | [API](../versioning#rate-limits): ανά κλειδί API, διαφορετικά ανά χρήστη, διαφορετικά ανά διεύθυνση πελάτη |
 
 **Παράμετροι**
 
 | Όνομα | Θέση | Τύπος | Υποχρεωτικό | Προεπιλογή | Περιγραφή |
 |---|---|---|---|---|---|
-| `X-Requested-With` | κεφαλίδα | συμβολοσειρά, μία από τις τιμές `ContextIndex` | ναι | `ContextIndex` | Προστασία CSRF της συνεδρίας προγράμματος περιήγησης: τα αιτήματα που αλλάζουν την κατάσταση πρέπει να στέλνουν ακριβώς αυτή την κεφαλίδα και τιμή (προσυμπληρωμένες εδώ). |
+| `X-Requested-With` | κεφαλίδα | συμβολοσειρά, μία από τις τιμές `ContextIndex` | ναι | `ContextIndex` | Προστασία CSRF της συνεδρίας προγράμματος περιήγησης: τα αιτήματα που αλλάζουν κατάσταση πρέπει να στέλνουν ακριβώς αυτή την κεφαλίδα και αυτή την τιμή (προσυμπληρωμένη εδώ). |
 
 **Σώμα αιτήματος** (υποχρεωτικό)
 
@@ -85,7 +85,7 @@ success=false με canCreateDatabases=false και privilege (η διόρθωσ�
 
 | Κατάσταση | Σημασία | Σώμα |
 |---|---|---|
-| `200` | Εντάξει | `application/json`: [`ManagementDatabaseTestResult`](#schema-managementdatabasetestresult) |
+| `200` | OK | `application/json`: [`ManagementDatabaseTestResult`](#schema-managementdatabasetestresult) |
 | `400` | Μη έγκυρο αίτημα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
 | `401` | Μη εξουσιοδοτημένο | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
 | `403` | Απαγορεύεται | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
@@ -108,20 +108,20 @@ curl -X POST \
 
 Επιλογή της βάσης δεδομένων διαχείρισης (ισχύει μετά από επανεκκίνηση· η νέα βάση δεδομένων ξεκινά κενή και δεν μεταφέρεται τίποτα).
 
-Οι χρήστες, οι ρυθμίσεις, τα κλειδιά API, τα έργα και το ιστορικό δεν μεταφέρονται. Ένας ρόλος της PostgreSQL που δεν μπορεί να δημιουργεί βάσεις δεδομένων απορρίπτεται με 409 και κωδικό create-database-privilege-missing· επιστρέφεται επίσης 409 όταν η βάση δεδομένων ορίζεται μέσω ρυθμίσεων παραμέτρων.
+Οι χρήστες, οι ρυθμίσεις, τα κλειδιά API, τα έργα και το ιστορικό δεν μεταφέρονται. Ένας ρόλος PostgreSQL που δεν μπορεί να δημιουργεί βάσεις δεδομένων απορρίπτεται με 409 και τον κωδικό create-database-privilege-missing· επίσης 409 όταν η βάση δεδομένων ορίζεται από τη διαμόρφωση.
 
 | | |
 |---|---|
 | Πρόσβαση | Διαχειριστής: ο ρόλος διαχειριστή. |
 | Έλεγχος ταυτότητας | Μόνο συνεδρία προγράμματος περιήγησης (cookie `ContextIndex.Auth`): τα κλειδιά API και τα tokens OAuth λαμβάνουν `403` |
-| Κεφαλίδα CSRF | `X-Requested-With: ContextIndex` με τη συνεδρία προγράμματος περιήγησης ([Γιατί](../authentication#the-csrf-header)) |
+| Κεφαλίδα CSRF | `X-Requested-With: ContextIndex` με τη συνεδρία προγράμματος περιήγησης ([γιατί](../authentication#the-csrf-header)) |
 | Όριο ρυθμού αιτημάτων | [API](../versioning#rate-limits): ανά κλειδί API, διαφορετικά ανά χρήστη, διαφορετικά ανά διεύθυνση πελάτη |
 
 **Παράμετροι**
 
 | Όνομα | Θέση | Τύπος | Υποχρεωτικό | Προεπιλογή | Περιγραφή |
 |---|---|---|---|---|---|
-| `X-Requested-With` | κεφαλίδα | συμβολοσειρά, μία από τις τιμές `ContextIndex` | ναι | `ContextIndex` | Προστασία CSRF της συνεδρίας προγράμματος περιήγησης: τα αιτήματα που αλλάζουν την κατάσταση πρέπει να στέλνουν ακριβώς αυτή την κεφαλίδα και τιμή (προσυμπληρωμένες εδώ). |
+| `X-Requested-With` | κεφαλίδα | συμβολοσειρά, μία από τις τιμές `ContextIndex` | ναι | `ContextIndex` | Προστασία CSRF της συνεδρίας προγράμματος περιήγησης: τα αιτήματα που αλλάζουν κατάσταση πρέπει να στέλνουν ακριβώς αυτή την κεφαλίδα και αυτή την τιμή (προσυμπληρωμένη εδώ). |
 
 **Σώμα αιτήματος** (υποχρεωτικό)
 
@@ -143,7 +143,7 @@ curl -X POST \
 
 | Κατάσταση | Σημασία | Σώμα |
 |---|---|---|
-| `200` | Εντάξει | `application/json`: [`ManagementDatabaseView`](#schema-managementdatabaseview) |
+| `200` | OK | `application/json`: [`ManagementDatabaseView`](#schema-managementdatabaseview) |
 | `400` | Μη έγκυρο αίτημα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
 | `401` | Μη εξουσιοδοτημένο | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
 | `403` | Απαγορεύεται | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
@@ -164,16 +164,16 @@ curl -X PUT \
 
 ## Σχήματα {#schemas}
 
-Τα αντικείμενα JSON των αιτημάτων και των αποκρίσεων σε αυτή τη σελίδα. Τα ονόματα ιδιοτήτων ακολουθούν τη γραφή `camelCase`· οι ιδιότητες των οποίων η τιμή είναι `null` παραλείπονται από τις αποκρίσεις.
+Τα αντικείμενα JSON των αιτημάτων και των αποκρίσεων αυτής της σελίδας. Τα ονόματα ιδιοτήτων είναι σε `camelCase`· οι ιδιότητες με τιμή `null` παραλείπονται από τις αποκρίσεις.
 
 ### `ManagementDatabaseRequest` {#schema-managementdatabaserequest}
 
 | Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
 |---|---|---|---|
-| `provider` | συμβολοσειρά, επιτρέπει null | όχι |  |
+| `provider` | συμβολοσειρά, με δυνατότητα null | όχι |  |
 | `useSavedConnection` | λογική τιμή | όχι |  |
-| `databaseName` | συμβολοσειρά, επιτρέπει null | όχι |  |
-| `connectionString` | συμβολοσειρά, επιτρέπει null | όχι |  |
+| `databaseName` | συμβολοσειρά, με δυνατότητα null | όχι |  |
+| `connectionString` | συμβολοσειρά, με δυνατότητα null | όχι |  |
 
 ### `ManagementDatabaseTestResult` {#schema-managementdatabasetestresult}
 
@@ -181,10 +181,10 @@ curl -X PUT \
 |---|---|---|---|
 | `success` | λογική τιμή | ναι |  |
 | `message` | συμβολοσειρά | ναι |  |
-| `canCreateDatabases` | λογική τιμή, επιτρέπει null | ναι |  |
-| `privilege` | συμβολοσειρά, επιτρέπει null | ναι |  |
-| `setupFacts` | [`PostgresSetupFacts`](#schema-postgressetupfacts), επιτρέπει null | όχι |  |
-| `pgvectorIssue` | συμβολοσειρά, επιτρέπει null | όχι |  |
+| `canCreateDatabases` | λογική τιμή, με δυνατότητα null | ναι |  |
+| `privilege` | συμβολοσειρά, με δυνατότητα null | ναι |  |
+| `setupFacts` | [`PostgresSetupFacts`](#schema-postgressetupfacts), με δυνατότητα null | όχι |  |
+| `pgvectorIssue` | συμβολοσειρά, με δυνατότητα null | όχι |  |
 
 ### `ManagementDatabaseView` {#schema-managementdatabaseview}
 
@@ -193,9 +193,9 @@ curl -X PUT \
 | `provider` | συμβολοσειρά | ναι |  |
 | `source` | συμβολοσειρά | ναι |  |
 | `lockedByConfiguration` | λογική τιμή | όχι |  |
-| `pendingProvider` | συμβολοσειρά, επιτρέπει null | όχι |  |
-| `pendingSavedAt` | συμβολοσειρά (date-time), επιτρέπει null | όχι |  |
-| `pendingSavedBy` | συμβολοσειρά, επιτρέπει null | όχι |  |
+| `pendingProvider` | συμβολοσειρά, με δυνατότητα null | όχι |  |
+| `pendingSavedAt` | συμβολοσειρά (date-time), με δυνατότητα null | όχι |  |
+| `pendingSavedBy` | συμβολοσειρά, με δυνατότητα null | όχι |  |
 | `restartRequired` | λογική τιμή | όχι |  |
 
 ### `PostgresSetupFacts` {#schema-postgressetupfacts}
@@ -204,18 +204,18 @@ curl -X PUT \
 |---|---|---|---|
 | `majorVersion` | ακέραιος (int32) | όχι |  |
 | `version` | συμβολοσειρά | όχι |  |
-| `versionText` | συμβολοσειρά, επιτρέπει null | όχι |  |
-| `platform` | συμβολοσειρά, επιτρέπει null | όχι |  |
+| `versionText` | συμβολοσειρά, με δυνατότητα null | όχι |  |
+| `platform` | συμβολοσειρά, με δυνατότητα null | όχι |  |
 | `operatingSystem` | συμβολοσειρά | όχι |  |
-| `distribution` | συμβολοσειρά, επιτρέπει null | όχι |  |
-| `managedService` | συμβολοσειρά, επιτρέπει null | όχι |  |
-| `role` | συμβολοσειρά, επιτρέπει null | όχι |  |
+| `distribution` | συμβολοσειρά, με δυνατότητα null | όχι |  |
+| `managedService` | συμβολοσειρά, με δυνατότητα null | όχι |  |
+| `role` | συμβολοσειρά, με δυνατότητα null | όχι |  |
 | `superuser` | λογική τιμή | όχι |  |
 | `pgvectorStatus` | συμβολοσειρά | όχι |  |
-| `pgvectorVersion` | συμβολοσειρά, επιτρέπει null | όχι |  |
-| `pgvectorTrusted` | λογική τιμή, επιτρέπει null | όχι |  |
-| `pgvectorInTemplate1` | λογική τιμή, επιτρέπει null | όχι |  |
-| `host` | συμβολοσειρά, επιτρέπει null | όχι |  |
+| `pgvectorVersion` | συμβολοσειρά, με δυνατότητα null | όχι |  |
+| `pgvectorTrusted` | λογική τιμή, με δυνατότητα null | όχι |  |
+| `pgvectorInTemplate1` | λογική τιμή, με δυνατότητα null | όχι |  |
+| `host` | συμβολοσειρά, με δυνατότητα null | όχι |  |
 | `port` | ακέραιος (int32) | όχι |  |
 
 {/* END GENERATED API REFERENCE */}

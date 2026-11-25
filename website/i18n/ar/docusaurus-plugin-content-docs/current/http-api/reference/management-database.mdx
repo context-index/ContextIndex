@@ -60,9 +60,9 @@ success=false مع canCreateDatabases=false وprivilege (الإصلاح ALTER RO
 
 **المعلمات**
 
-| الاسم | في | النوع | مطلوب | افتراضي | الوصف |
+| الاسم | الموضع | النوع | مطلوب | الافتراضي | الوصف |
 |---|---|---|---|---|---|
-| `X-Requested-With` | header | string، إحدى القيم `ContextIndex` | نعم | `ContextIndex` | حماية CSRF لجلسة المتصفح: يجب أن ترسل الطلبات التي تغيّر الحالة هذه الترويسة وهذه القيمة بالضبط (معبّأة مسبقًا هنا). |
+| `X-Requested-With` | الترويسة | سلسلة نصية، إحدى القيم `ContextIndex` | نعم | `ContextIndex` | حماية CSRF لجلسة المتصفح: يجب أن ترسل الطلبات التي تغيّر الحالة هذه الترويسة وهذه القيمة بالضبط (معبّأة مسبقًا هنا). |
 
 **متن الطلب** (مطلوب)
 
@@ -118,9 +118,9 @@ curl -X POST \
 
 **المعلمات**
 
-| الاسم | في | النوع | مطلوب | افتراضي | الوصف |
+| الاسم | الموضع | النوع | مطلوب | الافتراضي | الوصف |
 |---|---|---|---|---|---|
-| `X-Requested-With` | header | string، إحدى القيم `ContextIndex` | نعم | `ContextIndex` | حماية CSRF لجلسة المتصفح: يجب أن ترسل الطلبات التي تغيّر الحالة هذه الترويسة وهذه القيمة بالضبط (معبّأة مسبقًا هنا). |
+| `X-Requested-With` | الترويسة | سلسلة نصية، إحدى القيم `ContextIndex` | نعم | `ContextIndex` | حماية CSRF لجلسة المتصفح: يجب أن ترسل الطلبات التي تغيّر الحالة هذه الترويسة وهذه القيمة بالضبط (معبّأة مسبقًا هنا). |
 
 **متن الطلب** (مطلوب)
 
@@ -169,52 +169,52 @@ curl -X PUT \
 
 | الخاصية | النوع | مطلوب | الوصف |
 |---|---|---|---|
-| `provider` | string، يقبل null | لا |  |
-| `useSavedConnection` | boolean | لا |  |
-| `databaseName` | string، يقبل null | لا |  |
-| `connectionString` | string، يقبل null | لا |  |
+| `provider` | سلسلة نصية، يقبل null | لا |  |
+| `useSavedConnection` | قيمة منطقية | لا |  |
+| `databaseName` | سلسلة نصية، يقبل null | لا |  |
+| `connectionString` | سلسلة نصية، يقبل null | لا |  |
 
 ### `ManagementDatabaseTestResult` {#schema-managementdatabasetestresult}
 
 | الخاصية | النوع | مطلوب | الوصف |
 |---|---|---|---|
-| `success` | boolean | نعم |  |
-| `message` | string | نعم |  |
-| `canCreateDatabases` | boolean، يقبل null | نعم |  |
-| `privilege` | string، يقبل null | نعم |  |
+| `success` | قيمة منطقية | نعم |  |
+| `message` | سلسلة نصية | نعم |  |
+| `canCreateDatabases` | قيمة منطقية، يقبل null | نعم |  |
+| `privilege` | سلسلة نصية، يقبل null | نعم |  |
 | `setupFacts` | [`PostgresSetupFacts`](#schema-postgressetupfacts)، يقبل null | لا |  |
-| `pgvectorIssue` | string، يقبل null | لا |  |
+| `pgvectorIssue` | سلسلة نصية، يقبل null | لا |  |
 
 ### `ManagementDatabaseView` {#schema-managementdatabaseview}
 
 | الخاصية | النوع | مطلوب | الوصف |
 |---|---|---|---|
-| `provider` | string | نعم |  |
-| `source` | string | نعم |  |
-| `lockedByConfiguration` | boolean | لا |  |
-| `pendingProvider` | string، يقبل null | لا |  |
-| `pendingSavedAt` | string (date-time)، يقبل null | لا |  |
-| `pendingSavedBy` | string، يقبل null | لا |  |
-| `restartRequired` | boolean | لا |  |
+| `provider` | سلسلة نصية | نعم |  |
+| `source` | سلسلة نصية | نعم |  |
+| `lockedByConfiguration` | قيمة منطقية | لا |  |
+| `pendingProvider` | سلسلة نصية، يقبل null | لا |  |
+| `pendingSavedAt` | سلسلة نصية (date-time)، يقبل null | لا |  |
+| `pendingSavedBy` | سلسلة نصية، يقبل null | لا |  |
+| `restartRequired` | قيمة منطقية | لا |  |
 
 ### `PostgresSetupFacts` {#schema-postgressetupfacts}
 
 | الخاصية | النوع | مطلوب | الوصف |
 |---|---|---|---|
-| `majorVersion` | integer (int32) | لا |  |
-| `version` | string | لا |  |
-| `versionText` | string، يقبل null | لا |  |
-| `platform` | string، يقبل null | لا |  |
-| `operatingSystem` | string | لا |  |
-| `distribution` | string، يقبل null | لا |  |
-| `managedService` | string، يقبل null | لا |  |
-| `role` | string، يقبل null | لا |  |
-| `superuser` | boolean | لا |  |
-| `pgvectorStatus` | string | لا |  |
-| `pgvectorVersion` | string، يقبل null | لا |  |
-| `pgvectorTrusted` | boolean، يقبل null | لا |  |
-| `pgvectorInTemplate1` | boolean، يقبل null | لا |  |
-| `host` | string، يقبل null | لا |  |
-| `port` | integer (int32) | لا |  |
+| `majorVersion` | عدد صحيح (int32) | لا |  |
+| `version` | سلسلة نصية | لا |  |
+| `versionText` | سلسلة نصية، يقبل null | لا |  |
+| `platform` | سلسلة نصية، يقبل null | لا |  |
+| `operatingSystem` | سلسلة نصية | لا |  |
+| `distribution` | سلسلة نصية، يقبل null | لا |  |
+| `managedService` | سلسلة نصية، يقبل null | لا |  |
+| `role` | سلسلة نصية، يقبل null | لا |  |
+| `superuser` | قيمة منطقية | لا |  |
+| `pgvectorStatus` | سلسلة نصية | لا |  |
+| `pgvectorVersion` | سلسلة نصية، يقبل null | لا |  |
+| `pgvectorTrusted` | قيمة منطقية، يقبل null | لا |  |
+| `pgvectorInTemplate1` | قيمة منطقية، يقبل null | لا |  |
+| `host` | سلسلة نصية، يقبل null | لا |  |
+| `port` | عدد صحيح (int32) | لا |  |
 
 {/* END GENERATED API REFERENCE */}

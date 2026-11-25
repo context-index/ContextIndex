@@ -13,19 +13,19 @@ di hash del log di sicurezza. Solo con una sessione di amministratore. Esportazi
 
 | Endpoint | Riepilogo | Accesso |
 |---|---|---|
-| [`GET /api/v1/admin/logs`](#get-admin-logs) | Cercare nelle voci di log archiviate, dalla più recente (next: il cursore della pagina successiva). | Amministratore |
-| [`GET /api/v1/admin/logs/newer`](#get-admin-logs-newer) | Seguire in tempo reale: voci successive al cursore «after» (dalla più recente) e cursore della voce più recente. | Amministratore |
-| [`GET /api/v1/admin/logs/status`](#get-admin-logs-status) | Cartella, dimensioni, file, giorno meno recente, spazio libero e avvisi dell'archivio dei log. | Amministratore |
-| [`GET /api/v1/admin/logs/folder-check`](#get-admin-logs-folder-check) | Indicare se una cartella (locale, su unità mappata o condivisione UNC) è scrivibile e quanto spazio libero ha. | Amministratore |
-| [`GET /api/v1/admin/logs/export`](#get-admin-logs-export) | Scaricare le voci filtrate in formato JSON Lines (format=jsonl) o CSV per fogli di calcolo (format=csv); operazione registrata nel registro di audit. | Amministratore |
-| [`GET /api/v1/admin/logs/files`](#get-admin-logs-files) | Scaricare in formato ZIP i file di log completi di un flusso e di un intervallo di giorni; operazione registrata nel registro di audit. | Amministratore |
-| [`POST /api/v1/admin/logs/email`](#post-admin-logs-email) | Inviare tramite e-mail le voci filtrate o i file completi in formato ZIP (SMTP di Amministrazione → Notifiche, massimo 10 MB); operazione registrata nel registro di audit. | Amministratore |
-| [`POST /api/v1/admin/logs/delete`](#post-admin-logs-delete) | Eliminare i file di log (tutti o quelli dei giorni precedenti a olderThan) dopo aver digitato la conferma «DELETE»; operazione registrata nel registro di audit. | Amministratore |
-| [`GET /api/v1/admin/logs/security/verify`](#get-admin-logs-security-verify) | Verificare la catena di hash del log di sicurezza (in caso di interruzioni vengono indicati file e riga). | Amministratore |
+| [`GET /api/v1/admin/logs`](#get-admin-logs) | Cercare nelle voci di log memorizzate, dalla più recente (next: il cursore della pagina successiva). | Amministratore |
+| [`GET /api/v1/admin/logs/newer`](#get-admin-logs-newer) | Monitoraggio in tempo reale: voci successive al cursore 'after' (dalla più recente) e cursore della voce più recente. | Amministratore |
+| [`GET /api/v1/admin/logs/status`](#get-admin-logs-status) | Cartella, dimensioni, file, giorno più vecchio, spazio libero e avvisi dell'archivio dei log. | Amministratore |
+| [`GET /api/v1/admin/logs/folder-check`](#get-admin-logs-folder-check) | Se una cartella (locale, unità mappata o condivisione UNC) è scrivibile e il relativo spazio libero. | Amministratore |
+| [`GET /api/v1/admin/logs/export`](#get-admin-logs-export) | Scaricare le voci filtrate come JSON Lines (format=jsonl) o CSV per fogli di calcolo (format=csv); registrato nell'audit. | Amministratore |
+| [`GET /api/v1/admin/logs/files`](#get-admin-logs-files) | Scaricare come ZIP i file di log completi di un flusso e di un intervallo di giorni; registrato nell'audit. | Amministratore |
+| [`POST /api/v1/admin/logs/email`](#post-admin-logs-email) | Inviare per e-mail voci filtrate o file completi come ZIP (SMTP di Amministrazione → Notifiche, al massimo 10 MB); registrato nell'audit. | Amministratore |
+| [`POST /api/v1/admin/logs/delete`](#post-admin-logs-delete) | Eliminare file di log (tutti o quelli dei giorni precedenti a olderThan) dopo la conferma digitata "DELETE"; l'operazione viene registrata nel registro di audit. | Amministratore |
+| [`GET /api/v1/admin/logs/security/verify`](#get-admin-logs-security-verify) | Verificare la catena di hash del log di sicurezza (le interruzioni indicano file e riga). | Amministratore |
 
 ## `GET /api/v1/admin/logs` {#get-admin-logs}
 
-Cercare nelle voci di log archiviate, dalla più recente (next: il cursore della pagina successiva).
+Cercare nelle voci di log memorizzate, dalla più recente (next: il cursore della pagina successiva).
 
 | | |
 |---|---|
@@ -37,19 +37,19 @@ Cercare nelle voci di log archiviate, dalla più recente (next: il cursore della
 
 | Nome | Posizione | Tipo | Obbligatorio | Valore predefinito | Descrizione |
 |---|---|---|---|---|---|
-| `stream` | query | string, uno tra `app`, `security` | no | `app` | Quale log: il log dell'applicazione o il log di sicurezza.<br/>Valori consentiti:<br/>- `app`: Log dell'applicazione<br/>- `security`: Log di sicurezza (eventi di audit, accessi) |
+| `stream` | query | stringa, uno dei valori `app`, `security` | no | `app` | Quale log: il log dell'applicazione o il log di sicurezza.<br/>Valori consentiti:<br/>- `app`: Log dell'applicazione<br/>- `security`: Log di sicurezza (eventi di audit, accessi) |
 | `text` | query | stringa | no |  | Testo completo: voci il cui messaggio, eccezione, categoria o valori contengono questo testo (senza distinzione tra maiuscole e minuscole). |
-| `minLevel` | query | string, uno tra `Trace`, `Debug`, `Information`, `Warning`, `Error`, `Critical` | no |  | Livello più basso delle voci.<br/>Valori consentiti:<br/>- `Trace`: Tutto<br/>- `Debug`: Debug e superiori<br/>- `Information`: Information e superiori<br/>- `Warning`: Avvisi ed errori<br/>- `Error`: Errori<br/>- `Critical`: Solo errori critici |
-| `from` | query | stringa (date-time) | no |  | Inizio dell'intervallo temporale (ISO 8601, UTC consigliato). |
-| `to` | query | stringa (date-time) | no |  | Fine dell'intervallo temporale (ISO 8601); valore predefinito: adesso. |
+| `minLevel` | query | stringa, uno dei valori `Trace`, `Debug`, `Information`, `Warning`, `Error`, `Critical` | no |  | Livello più basso delle voci.<br/>Valori consentiti:<br/>- `Trace`: Tutto<br/>- `Debug`: Debug e superiori<br/>- `Information`: Information e superiori<br/>- `Warning`: Avvisi ed errori<br/>- `Error`: Errori<br/>- `Critical`: Solo errori critici |
+| `from` | query | stringa (date-time) | no |  | Inizio dell'intervallo di tempo (ISO 8601, UTC consigliato). |
+| `to` | query | stringa (date-time) | no |  | Fine dell'intervallo di tempo (ISO 8601); predefinito: ora. |
 | `category` | query | stringa | no |  | Solo le voci la cui categoria inizia con questo testo. |
-| `traceId` | query | stringa | no |  | Solo le voci di questa traccia (ID traccia W3C): tutto ciò che è stato registrato per una singola richiesta. |
-| `requestId` | query | stringa | no |  | Solo le voci con questo ID richiesta ASP.NET Core. |
-| `userId` | query | stringa | no |  | Solo le voci di questo utente (ID utente; nel log di sicurezza anche il nome dell'autore dell'azione). |
-| `projectId` | query | stringa | no |  | Solo questo progetto (id del progetto). Ometti per includere tutti i progetti a cui puoi accedere. |
+| `traceId` | query | stringa | no |  | Solo le voci di questa traccia (id di traccia W3C): tutto ciò che una richiesta ha registrato. |
+| `requestId` | query | stringa | no |  | Solo le voci di questo id di richiesta ASP.NET Core. |
+| `userId` | query | stringa | no |  | Solo le voci di questo utente (id utente; nel log di sicurezza anche il nome dell'attore). |
+| `projectId` | query | stringa | no |  | Solo questo progetto (id del progetto). Omettere per tutti i progetti accessibili. |
 | `channel` | query | stringa | no |  | Solo le voci delle richieste di questo canale.<br/>Valori comuni:<br/>- `ui`: Interfaccia web<br/>- `api`: API HTTP<br/>- `mcp`: MCP<br/>- `oauth`: OAuth<br/>- `background`: Attività in background |
-| `cursor` | query | stringa | no |  | Cursore di paginazione: voci meno recenti successive alla pagina che lo ha restituito come next. |
-| `pageSize` | query | intero (int32) | no | `100` | Voci per pagina.<br/>Intervallo: da 1 a 500. |
+| `cursor` | query | stringa | no |  | Cursore di paginazione: voci più vecchie dopo la pagina che lo ha restituito come next. |
+| `pageSize` | query | intero (int32) | no | `100` | Voci per pagina.<br/>Intervallo: minimo 1, massimo 500. |
 
 **Risposte**
 
@@ -71,7 +71,7 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 ## `GET /api/v1/admin/logs/newer` {#get-admin-logs-newer}
 
-Seguire in tempo reale: voci successive al cursore «after» (dalla più recente) e cursore della voce più recente.
+Monitoraggio in tempo reale: voci successive al cursore 'after' (dalla più recente) e cursore della voce più recente.
 
 | | |
 |---|---|
@@ -83,18 +83,18 @@ Seguire in tempo reale: voci successive al cursore «after» (dalla più recente
 
 | Nome | Posizione | Tipo | Obbligatorio | Valore predefinito | Descrizione |
 |---|---|---|---|---|---|
-| `stream` | query | string, uno tra `app`, `security` | no | `app` | Quale log: il log dell'applicazione o il log di sicurezza.<br/>Valori consentiti:<br/>- `app`: Log dell'applicazione<br/>- `security`: Log di sicurezza (eventi di audit, accessi) |
+| `stream` | query | stringa, uno dei valori `app`, `security` | no | `app` | Quale log: il log dell'applicazione o il log di sicurezza.<br/>Valori consentiti:<br/>- `app`: Log dell'applicazione<br/>- `security`: Log di sicurezza (eventi di audit, accessi) |
 | `text` | query | stringa | no |  | Testo completo: voci il cui messaggio, eccezione, categoria o valori contengono questo testo (senza distinzione tra maiuscole e minuscole). |
-| `minLevel` | query | string, uno tra `Trace`, `Debug`, `Information`, `Warning`, `Error`, `Critical` | no |  | Livello più basso delle voci.<br/>Valori consentiti:<br/>- `Trace`: Tutto<br/>- `Debug`: Debug e superiori<br/>- `Information`: Information e superiori<br/>- `Warning`: Avvisi ed errori<br/>- `Error`: Errori<br/>- `Critical`: Solo errori critici |
-| `from` | query | stringa (date-time) | no |  | Inizio dell'intervallo temporale (ISO 8601, UTC consigliato). |
-| `to` | query | stringa (date-time) | no |  | Fine dell'intervallo temporale (ISO 8601); valore predefinito: adesso. |
+| `minLevel` | query | stringa, uno dei valori `Trace`, `Debug`, `Information`, `Warning`, `Error`, `Critical` | no |  | Livello più basso delle voci.<br/>Valori consentiti:<br/>- `Trace`: Tutto<br/>- `Debug`: Debug e superiori<br/>- `Information`: Information e superiori<br/>- `Warning`: Avvisi ed errori<br/>- `Error`: Errori<br/>- `Critical`: Solo errori critici |
+| `from` | query | stringa (date-time) | no |  | Inizio dell'intervallo di tempo (ISO 8601, UTC consigliato). |
+| `to` | query | stringa (date-time) | no |  | Fine dell'intervallo di tempo (ISO 8601); predefinito: ora. |
 | `category` | query | stringa | no |  | Solo le voci la cui categoria inizia con questo testo. |
-| `traceId` | query | stringa | no |  | Solo le voci di questa traccia (ID traccia W3C): tutto ciò che è stato registrato per una singola richiesta. |
-| `requestId` | query | stringa | no |  | Solo le voci con questo ID richiesta ASP.NET Core. |
-| `userId` | query | stringa | no |  | Solo le voci di questo utente (ID utente; nel log di sicurezza anche il nome dell'autore dell'azione). |
-| `projectId` | query | stringa | no |  | Solo questo progetto (id del progetto). Ometti per includere tutti i progetti a cui puoi accedere. |
+| `traceId` | query | stringa | no |  | Solo le voci di questa traccia (id di traccia W3C): tutto ciò che una richiesta ha registrato. |
+| `requestId` | query | stringa | no |  | Solo le voci di questo id di richiesta ASP.NET Core. |
+| `userId` | query | stringa | no |  | Solo le voci di questo utente (id utente; nel log di sicurezza anche il nome dell'attore). |
+| `projectId` | query | stringa | no |  | Solo questo progetto (id del progetto). Omettere per tutti i progetti accessibili. |
 | `channel` | query | stringa | no |  | Solo le voci delle richieste di questo canale.<br/>Valori comuni:<br/>- `ui`: Interfaccia web<br/>- `api`: API HTTP<br/>- `mcp`: MCP<br/>- `oauth`: OAuth<br/>- `background`: Attività in background |
-| `after` | query | stringa | no |  | Cursore della voce più recente già visualizzata (latest della chiamata precedente); ometti per il file più recente. |
+| `after` | query | stringa | no |  | Cursore della voce più recente già mostrata (latest della chiamata precedente); omettere per il file più recente. |
 
 **Risposte**
 
@@ -116,7 +116,7 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 ## `GET /api/v1/admin/logs/status` {#get-admin-logs-status}
 
-Cartella, dimensioni, file, giorno meno recente, spazio libero e avvisi dell'archivio dei log.
+Cartella, dimensioni, file, giorno più vecchio, spazio libero e avvisi dell'archivio dei log.
 
 | | |
 |---|---|
@@ -144,7 +144,7 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 ## `GET /api/v1/admin/logs/folder-check` {#get-admin-logs-folder-check}
 
-Indicare se una cartella (locale, su unità mappata o condivisione UNC) è scrivibile e quanto spazio libero ha.
+Se una cartella (locale, unità mappata o condivisione UNC) è scrivibile e il relativo spazio libero.
 
 | | |
 |---|---|
@@ -156,7 +156,7 @@ Indicare se una cartella (locale, su unità mappata o condivisione UNC) è scriv
 
 | Nome | Posizione | Tipo | Obbligatorio | Valore predefinito | Descrizione |
 |---|---|---|---|---|---|
-| `folder` | query | stringa | no |  | Percorso assoluto della cartella (locale, su unità mappata o condivisione UNC); ometti per la cartella predefinita. |
+| `folder` | query | stringa | no |  | Percorso assoluto della cartella (locale, unità mappata o condivisione UNC); omettere per la cartella predefinita. |
 
 **Risposte**
 
@@ -178,7 +178,7 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 ## `GET /api/v1/admin/logs/export` {#get-admin-logs-export}
 
-Scaricare le voci filtrate in formato JSON Lines (format=jsonl) o CSV per fogli di calcolo (format=csv); operazione registrata nel registro di audit.
+Scaricare le voci filtrate come JSON Lines (format=jsonl) o CSV per fogli di calcolo (format=csv); registrato nell'audit.
 
 | | |
 |---|---|
@@ -190,18 +190,18 @@ Scaricare le voci filtrate in formato JSON Lines (format=jsonl) o CSV per fogli 
 
 | Nome | Posizione | Tipo | Obbligatorio | Valore predefinito | Descrizione |
 |---|---|---|---|---|---|
-| `stream` | query | string, uno tra `app`, `security` | no | `app` | Quale log: il log dell'applicazione o il log di sicurezza.<br/>Valori consentiti:<br/>- `app`: Log dell'applicazione<br/>- `security`: Log di sicurezza (eventi di audit, accessi) |
+| `stream` | query | stringa, uno dei valori `app`, `security` | no | `app` | Quale log: il log dell'applicazione o il log di sicurezza.<br/>Valori consentiti:<br/>- `app`: Log dell'applicazione<br/>- `security`: Log di sicurezza (eventi di audit, accessi) |
 | `text` | query | stringa | no |  | Testo completo: voci il cui messaggio, eccezione, categoria o valori contengono questo testo (senza distinzione tra maiuscole e minuscole). |
-| `minLevel` | query | string, uno tra `Trace`, `Debug`, `Information`, `Warning`, `Error`, `Critical` | no |  | Livello più basso delle voci.<br/>Valori consentiti:<br/>- `Trace`: Tutto<br/>- `Debug`: Debug e superiori<br/>- `Information`: Information e superiori<br/>- `Warning`: Avvisi ed errori<br/>- `Error`: Errori<br/>- `Critical`: Solo errori critici |
-| `from` | query | stringa (date-time) | no |  | Inizio dell'intervallo temporale (ISO 8601, UTC consigliato). |
-| `to` | query | stringa (date-time) | no |  | Fine dell'intervallo temporale (ISO 8601); valore predefinito: adesso. |
+| `minLevel` | query | stringa, uno dei valori `Trace`, `Debug`, `Information`, `Warning`, `Error`, `Critical` | no |  | Livello più basso delle voci.<br/>Valori consentiti:<br/>- `Trace`: Tutto<br/>- `Debug`: Debug e superiori<br/>- `Information`: Information e superiori<br/>- `Warning`: Avvisi ed errori<br/>- `Error`: Errori<br/>- `Critical`: Solo errori critici |
+| `from` | query | stringa (date-time) | no |  | Inizio dell'intervallo di tempo (ISO 8601, UTC consigliato). |
+| `to` | query | stringa (date-time) | no |  | Fine dell'intervallo di tempo (ISO 8601); predefinito: ora. |
 | `category` | query | stringa | no |  | Solo le voci la cui categoria inizia con questo testo. |
-| `traceId` | query | stringa | no |  | Solo le voci di questa traccia (ID traccia W3C): tutto ciò che è stato registrato per una singola richiesta. |
-| `requestId` | query | stringa | no |  | Solo le voci con questo ID richiesta ASP.NET Core. |
-| `userId` | query | stringa | no |  | Solo le voci di questo utente (ID utente; nel log di sicurezza anche il nome dell'autore dell'azione). |
-| `projectId` | query | stringa | no |  | Solo questo progetto (id del progetto). Ometti per includere tutti i progetti a cui puoi accedere. |
+| `traceId` | query | stringa | no |  | Solo le voci di questa traccia (id di traccia W3C): tutto ciò che una richiesta ha registrato. |
+| `requestId` | query | stringa | no |  | Solo le voci di questo id di richiesta ASP.NET Core. |
+| `userId` | query | stringa | no |  | Solo le voci di questo utente (id utente; nel log di sicurezza anche il nome dell'attore). |
+| `projectId` | query | stringa | no |  | Solo questo progetto (id del progetto). Omettere per tutti i progetti accessibili. |
 | `channel` | query | stringa | no |  | Solo le voci delle richieste di questo canale.<br/>Valori comuni:<br/>- `ui`: Interfaccia web<br/>- `api`: API HTTP<br/>- `mcp`: MCP<br/>- `oauth`: OAuth<br/>- `background`: Attività in background |
-| `format` | query | string, uno tra `jsonl`, `csv` | no | `jsonl` | Formato di esportazione.<br/>Valori consentiti:<br/>- `jsonl`: JSON Lines (una voce per riga)<br/>- `csv`: CSV per fogli di calcolo |
+| `format` | query | stringa, uno dei valori `jsonl`, `csv` | no | `jsonl` | Formato di esportazione.<br/>Valori consentiti:<br/>- `jsonl`: JSON Lines (una voce per riga)<br/>- `csv`: CSV per fogli di calcolo |
 
 **Risposte**
 
@@ -223,7 +223,7 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 ## `GET /api/v1/admin/logs/files` {#get-admin-logs-files}
 
-Scaricare in formato ZIP i file di log completi di un flusso e di un intervallo di giorni; operazione registrata nel registro di audit.
+Scaricare come ZIP i file di log completi di un flusso e di un intervallo di giorni; registrato nell'audit.
 
 | | |
 |---|---|
@@ -235,9 +235,9 @@ Scaricare in formato ZIP i file di log completi di un flusso e di un intervallo 
 
 | Nome | Posizione | Tipo | Obbligatorio | Valore predefinito | Descrizione |
 |---|---|---|---|---|---|
-| `stream` | query | string, uno tra `app`, `security` | no | `app` | Quale log: il log dell'applicazione o il log di sicurezza.<br/>Valori consentiti:<br/>- `app`: Log dell'applicazione<br/>- `security`: Log di sicurezza (eventi di audit, accessi) |
-| `from` | query | string (date) | no |  | Primo giorno (yyyy-MM-dd, UTC) dei file. |
-| `to` | query | string (date) | no |  | Ultimo giorno (yyyy-MM-dd, UTC) dei file. |
+| `stream` | query | stringa, uno dei valori `app`, `security` | no | `app` | Quale log: il log dell'applicazione o il log di sicurezza.<br/>Valori consentiti:<br/>- `app`: Log dell'applicazione<br/>- `security`: Log di sicurezza (eventi di audit, accessi) |
+| `from` | query | stringa (date) | no |  | Primo giorno (yyyy-MM-dd, UTC) dei file. |
+| `to` | query | stringa (date) | no |  | Ultimo giorno (yyyy-MM-dd, UTC) dei file. |
 
 **Risposte**
 
@@ -259,7 +259,7 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 ## `POST /api/v1/admin/logs/email` {#post-admin-logs-email}
 
-Inviare tramite e-mail le voci filtrate o i file completi in formato ZIP (SMTP di Amministrazione → Notifiche, massimo 10 MB); operazione registrata nel registro di audit.
+Inviare per e-mail voci filtrate o file completi come ZIP (SMTP di Amministrazione → Notifiche, al massimo 10 MB); registrato nell'audit.
 
 | | |
 |---|---|
@@ -272,7 +272,7 @@ Inviare tramite e-mail le voci filtrate o i file completi in formato ZIP (SMTP d
 
 | Nome | Posizione | Tipo | Obbligatorio | Valore predefinito | Descrizione |
 |---|---|---|---|---|---|
-| `X-Requested-With` | intestazione | stringa, uno tra `ContextIndex` | sì | `ContextIndex` | Protezione CSRF della sessione del browser: le richieste che modificano lo stato devono inviare esattamente questa intestazione e questo valore (già compilati qui). |
+| `X-Requested-With` | intestazione | stringa, uno dei valori `ContextIndex` | sì | `ContextIndex` | Protezione CSRF della sessione del browser: le richieste che modificano lo stato devono inviare esattamente questo header con questo valore (precompilato qui). |
 
 **Corpo della richiesta** (obbligatorio)
 
@@ -317,10 +317,10 @@ curl -X POST \
 
 ## `POST /api/v1/admin/logs/delete` {#post-admin-logs-delete}
 
-Eliminare i file di log (tutti o quelli dei giorni precedenti a olderThan) dopo aver digitato la conferma «DELETE»; operazione registrata nel registro di audit.
+Eliminare file di log (tutti o quelli dei giorni precedenti a olderThan) dopo la conferma digitata "DELETE"; l'operazione viene registrata nel registro di audit.
 
 | | |
-|---|---|---|
+|---|---|
 | Accesso | Amministratore: il ruolo di amministratore. |
 | Autenticazione | Solo sessione del browser (cookie `ContextIndex.Auth`): le chiavi API e i token OAuth ricevono `403` |
 | Intestazione CSRF | `X-Requested-With: ContextIndex` con la sessione del browser ([perché](../authentication#the-csrf-header)) |
@@ -330,7 +330,7 @@ Eliminare i file di log (tutti o quelli dei giorni precedenti a olderThan) dopo 
 
 | Nome | Posizione | Tipo | Obbligatorio | Valore predefinito | Descrizione |
 |---|---|---|---|---|---|
-| `X-Requested-With` | intestazione | stringa, uno tra `ContextIndex` | sì | `ContextIndex` | Protezione CSRF della sessione del browser: le richieste che modificano lo stato devono inviare esattamente questa intestazione e questo valore (già compilati qui). |
+| `X-Requested-With` | intestazione | stringa, uno dei valori `ContextIndex` | sì | `ContextIndex` | Protezione CSRF della sessione del browser: le richieste che modificano lo stato devono inviare esattamente questo header con questo valore (precompilato qui). |
 
 **Corpo della richiesta** (obbligatorio)
 
@@ -372,7 +372,7 @@ curl -X POST \
 
 ## `GET /api/v1/admin/logs/security/verify` {#get-admin-logs-security-verify}
 
-Verificare la catena di hash del log di sicurezza (in caso di interruzioni vengono indicati file e riga).
+Verificare la catena di hash del log di sicurezza (le interruzioni indicano file e riga).
 
 | | |
 |---|---|
@@ -411,14 +411,14 @@ Gli oggetti JSON delle richieste e delle risposte di questa pagina. I nomi delle
 | `status` | intero (int32), ammette null | no |  |
 | `detail` | stringa, ammette null | no |  |
 | `instance` | stringa, ammette null | no |  |
-| `errors` | mappa da stringa ad array di stringhe | no |  |
+| `errors` | mappa da stringhe a valori di tipo array di stringhe | no |  |
 
 ### `LogDeleteRequest` {#schema-logdeleterequest}
 
 | Proprietà | Tipo | Obbligatorio | Descrizione |
 |---|---|---|---|
 | `stream` | stringa | sì |  |
-| `olderThan` | stringa (data), ammette null | sì |  |
+| `olderThan` | stringa (date), ammette null | sì |  |
 | `confirmation` | stringa | sì |  |
 
 ### `LogDeletionResult` {#schema-logdeletionresult}
@@ -428,8 +428,8 @@ Gli oggetti JSON delle richieste e delle risposte di questa pagina. I nomi delle
 | `stream` | stringa | sì |  |
 | `files` | intero (int32) | sì |  |
 | `entries` | intero (int64) | sì |  |
-| `firstDay` | stringa (data), ammette null | sì |  |
-| `lastDay` | stringa (data), ammette null | sì |  |
+| `firstDay` | stringa (date), ammette null | sì |  |
+| `lastDay` | stringa (date), ammette null | sì |  |
 | `lastDeletedHash` | stringa, ammette null | sì |  |
 
 ### `LogEntry` {#schema-logentry}
@@ -449,7 +449,7 @@ Gli oggetti JSON delle richieste e delle risposte di questa pagina. I nomi delle
 | `userId` | stringa, ammette null | no |  |
 | `projectId` | stringa, ammette null | no |  |
 | `channel` | stringa, ammette null | no |  |
-| `scope` | mappa da stringa a stringa | no |  |
+| `scope` | mappa da stringhe a valori di tipo stringa | no |  |
 | `action` | stringa, ammette null | no |  |
 | `actor` | stringa, ammette null | no |  |
 | `target` | stringa, ammette null | no |  |
@@ -477,8 +477,8 @@ Gli oggetti JSON delle richieste e delle risposte di questa pagina. I nomi delle
 | `to` | stringa | sì |  |
 | `query` | [`LogQuery`](#schema-logquery), ammette null | no |  |
 | `filesStream` | stringa, ammette null | no |  |
-| `filesFrom` | stringa (data), ammette null | no |  |
-| `filesTo` | stringa (data), ammette null | no |  |
+| `filesFrom` | stringa (date), ammette null | no |  |
+| `filesTo` | stringa (date), ammette null | no |  |
 
 ### `LogMailResult` {#schema-logmailresult}
 
@@ -536,7 +536,7 @@ Gli oggetti JSON delle richieste e delle risposte di questa pagina. I nomi delle
 | `activeFile` | stringa, ammette null | no |  |
 | `totalBytes` | intero (int64) | no |  |
 | `files` | intero (int32) | no |  |
-| `oldestDay` | stringa (data), ammette null | no |  |
+| `oldestDay` | stringa (date), ammette null | no |  |
 | `capReached` | booleano | no |  |
 | `dropped` | intero (int64) | no |  |
 

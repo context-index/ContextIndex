@@ -24,27 +24,27 @@ Exécutions d'indexation récentes des projets que l'appelant peut gérer.
 
 | | |
 |---|---|
-| Accès | Session : un utilisateur connecté. Les points de terminaison d'un projet vérifient également l'autorisation sur ce projet ([qui peut appeler quoi](../authentication#who-may-call-what)). |
-| Authentification | Session du navigateur (cookie `ContextIndex.Auth`) uniquement : les clés d'API et les jetons OAuth reçoivent `403` |
-| Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
+| Accès | Session : un utilisateur connecté. Les points de terminaison d'un projet vérifient également l'autorisation sur ce projet ([qui peut appeler quoi](../authentication#who-may-call-what)). |
+| Authentification | Session du navigateur (cookie `ContextIndex.Auth`) uniquement : les clés d'API et les jetons OAuth reçoivent `403` |
+| Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
 
 **Paramètres**
 
 | Nom | Emplacement | Type | Obligatoire | Valeur par défaut | Description |
 |---|---|---|---|---|---|
-| `projectId` | requête | chaîne | non |  | Uniquement ce projet (identifiant du projet). Omettez ce paramètre pour inclure tous les projets auxquels vous avez accès. |
-| `limit` | requête | entier (int32) | non |  | Nombre maximal d'éléments à renvoyer.<br/>Plage : de 1 à la limite du serveur. |
+| `projectId` | requête | chaîne | non |  | Uniquement ce projet (id du projet). Omettez-le pour tous les projets auxquels vous avez accès. |
+| `limit` | requête | entier (int32) | non |  | Nombre maximal d'éléments à renvoyer.<br/>Plage : de 1 à la limite du serveur. |
 
 **Réponses**
 
 | Statut | Signification | Corps |
 |---|---|---|
-| `200` | OK | `application/json` : tableau de [`IndexRunSummary`](#schema-indexrunsummary) |
-| `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `401` | Non authentifié | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `403` | Accès interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `404` | Introuvable | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `429` | Trop de requêtes | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `200` | OK | `application/json` : tableau de [`IndexRunSummary`](#schema-indexrunsummary) |
+| `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `401` | Non autorisé | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `403` | Interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `404` | Introuvable | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `429` | Trop de requêtes | `application/problem+json` : [détails du problème](../errors#the-format) |
 
 **Exemple**
 
@@ -59,29 +59,29 @@ Annuler une exécution d'indexation en file d'attente ou en cours.
 
 | | |
 |---|---|
-| Accès | Session : un utilisateur connecté. Les points de terminaison d'un projet vérifient également l'autorisation sur ce projet ([qui peut appeler quoi](../authentication#who-may-call-what)). |
-| Authentification | Session du navigateur (cookie `ContextIndex.Auth`) uniquement : les clés d'API et les jetons OAuth reçoivent `403` |
+| Accès | Session : un utilisateur connecté. Les points de terminaison d'un projet vérifient également l'autorisation sur ce projet ([qui peut appeler quoi](../authentication#who-may-call-what)). |
+| Authentification | Session du navigateur (cookie `ContextIndex.Auth`) uniquement : les clés d'API et les jetons OAuth reçoivent `403` |
 | En-tête CSRF | `X-Requested-With: ContextIndex` avec la session du navigateur ([pourquoi](../authentication#the-csrf-header)) |
-| Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
+| Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
 
 **Paramètres**
 
 | Nom | Emplacement | Type | Obligatoire | Valeur par défaut | Description |
 |---|---|---|---|---|---|
-| `runId` | chemin | chaîne (uuid) | oui |  | Identifiant de l'exécution d'indexation. |
-| `X-Requested-With` | en-tête | chaîne, parmi `ContextIndex` | oui | `ContextIndex` | Protection CSRF de la session du navigateur : les requêtes qui modifient l'état doivent envoyer exactement cet en-tête et cette valeur (préremplis ici). |
+| `runId` | chemin | chaîne (uuid) | oui |  | Id de l'exécution d'indexation. |
+| `X-Requested-With` | en-tête | chaîne, l'une des valeurs `ContextIndex` | oui | `ContextIndex` | Protection CSRF de la session du navigateur : les requêtes qui modifient l'état doivent envoyer exactement cet en-tête et cette valeur (prérempli ici). |
 
 **Réponses**
 
 | Statut | Signification | Corps |
 |---|---|---|
 | `202` | Accepté | Aucun corps |
-| `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `401` | Non authentifié | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `403` | Accès interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `404` | Introuvable | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `409` | Conflit | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `429` | Trop de requêtes | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `401` | Non autorisé | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `403` | Interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `404` | Introuvable | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `409` | Conflit | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `429` | Trop de requêtes | `application/problem+json` : [détails du problème](../errors#the-format) |
 
 **Exemple**
 
@@ -98,30 +98,30 @@ Diagnostics d'indexation (par fichier et par étape) des projets que l'appelant 
 
 | | |
 |---|---|
-| Accès | Session : un utilisateur connecté. Les points de terminaison d'un projet vérifient également l'autorisation sur ce projet ([qui peut appeler quoi](../authentication#who-may-call-what)). |
-| Authentification | Session du navigateur (cookie `ContextIndex.Auth`) uniquement : les clés d'API et les jetons OAuth reçoivent `403` |
-| Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
+| Accès | Session : un utilisateur connecté. Les points de terminaison d'un projet vérifient également l'autorisation sur ce projet ([qui peut appeler quoi](../authentication#who-may-call-what)). |
+| Authentification | Session du navigateur (cookie `ContextIndex.Auth`) uniquement : les clés d'API et les jetons OAuth reçoivent `403` |
+| Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
 
 **Paramètres**
 
 | Nom | Emplacement | Type | Obligatoire | Valeur par défaut | Description |
 |---|---|---|---|---|---|
-| `projectId` | requête | chaîne | non |  | Uniquement ce projet (identifiant du projet). Omettez ce paramètre pour inclure tous les projets auxquels vous avez accès. |
-| `runId` | requête | chaîne (uuid) | non |  | Identifiant de l'exécution d'indexation. |
-| `severity` | requête | chaîne | non |  | Gravité minimale des diagnostics à renvoyer.<br/>Valeurs courantes :<br/>- `info` : tous les diagnostics.<br/>- `warning` : avertissements et erreurs.<br/>- `error` : erreurs uniquement. |
-| `offset` | requête | entier (int32) | non | `0` | Nombre d'éléments à ignorer (pagination).<br/>Plage : de 0 à la limite du serveur. |
-| `limit` | requête | entier (int32) | non |  | Nombre maximal d'éléments à renvoyer.<br/>Plage : de 1 à la limite du serveur. |
+| `projectId` | requête | chaîne | non |  | Uniquement ce projet (id du projet). Omettez-le pour tous les projets auxquels vous avez accès. |
+| `runId` | requête | chaîne (uuid) | non |  | Id de l'exécution d'indexation. |
+| `severity` | requête | chaîne | non |  | Gravité minimale des diagnostics à renvoyer.<br/>Valeurs courantes :<br/>- `info`: Tous les diagnostics.<br/>- `warning`: Avertissements et erreurs.<br/>- `error`: Erreurs uniquement. |
+| `offset` | requête | entier (int32) | non | `0` | Nombre d'éléments à ignorer (pagination).<br/>Plage : de 0 à la limite du serveur. |
+| `limit` | requête | entier (int32) | non |  | Nombre maximal d'éléments à renvoyer.<br/>Plage : de 1 à la limite du serveur. |
 
 **Réponses**
 
 | Statut | Signification | Corps |
 |---|---|---|
-| `200` | OK | `application/json` : [`DiagnosticsResponse`](#schema-diagnosticsresponse) |
-| `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `401` | Non authentifié | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `403` | Accès interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `404` | Introuvable | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `429` | Trop de requêtes | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `200` | OK | `application/json` : [`DiagnosticsResponse`](#schema-diagnosticsresponse) |
+| `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `401` | Non autorisé | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `403` | Interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `404` | Introuvable | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `429` | Trop de requêtes | `application/problem+json` : [détails du problème](../errors#the-format) |
 
 **Exemple**
 
@@ -132,7 +132,7 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 ## Schémas {#schemas}
 
-Les objets JSON des requêtes et des réponses de cette page. Les noms des propriétés sont en `camelCase` ; les propriétés dont la valeur est `null` sont omises des réponses.
+Les objets JSON des requêtes et des réponses de cette page. Les noms des propriétés sont en `camelCase` ; les propriétés dont la valeur est `null` sont omises des réponses.
 
 ### `DiagnosticSummary` {#schema-diagnosticsummary}
 
@@ -141,12 +141,12 @@ Les objets JSON des requêtes et des réponses de cette page. Les noms des propr
 | `id` | entier (int64) | oui |  |
 | `runId` | chaîne (uuid) | oui |  |
 | `projectId` | chaîne | oui |  |
-| `path` | chaîne, nullable | oui |  |
+| `path` | chaîne, accepte null | oui |  |
 | `stage` | chaîne | oui |  |
-| `component` | chaîne, nullable | oui |  |
+| `component` | chaîne, accepte null | oui |  |
 | `severity` | chaîne | oui |  |
 | `message` | chaîne | oui |  |
-| `line` | entier (int32), nullable | oui |  |
+| `line` | entier (int32), accepte null | oui |  |
 | `attempts` | entier (int32) | oui |  |
 | `createdAt` | chaîne (date-time) | oui |  |
 
@@ -167,9 +167,9 @@ Les objets JSON des requêtes et des réponses de cette page. Les noms des propr
 | `trigger` | chaîne | oui |  |
 | `fullRebuild` | booléen | non |  |
 | `queuedAt` | chaîne (date-time) | non |  |
-| `startedAt` | chaîne (date-time), nullable | non |  |
-| `finishedAt` | chaîne (date-time), nullable | non |  |
-| `durationSeconds` | nombre (double), nullable | non |  |
+| `startedAt` | chaîne (date-time), accepte null | non |  |
+| `finishedAt` | chaîne (date-time), accepte null | non |  |
+| `durationSeconds` | nombre (double), accepte null | non |  |
 | `filesDiscovered` | entier (int32) | non |  |
 | `filesAdded` | entier (int32) | non |  |
 | `filesChanged` | entier (int32) | non |  |
@@ -182,16 +182,16 @@ Les objets JSON des requêtes et des réponses de cette page. Les noms des propr
 | `embeddingsPending` | entier (int32) | non |  |
 | `entitiesExtracted` | entier (int32) | non |  |
 | `relationsExtracted` | entier (int32) | non |  |
-| `summary` | chaîne, nullable | non |  |
-| `error` | chaîne, nullable | non |  |
-| `requestedBy` | chaîne, nullable | non |  |
-| `timings` | [`IndexRunTimings`](#schema-indexruntimings), nullable | non |  |
+| `summary` | chaîne, accepte null | non |  |
+| `error` | chaîne, accepte null | non |  |
+| `requestedBy` | chaîne, accepte null | non |  |
+| `timings` | [`IndexRunTimings`](#schema-indexruntimings), accepte null | non |  |
 
 ### `IndexRunTimings` {#schema-indexruntimings}
 
 | Propriété | Type | Obligatoire | Description |
 |---|---|---|---|
-| `queueWaitMs` | nombre (double), nullable | non |  |
+| `queueWaitMs` | nombre (double), accepte null | non |  |
 | `scanMs` | entier (int64) | non |  |
 | `readMs` | entier (int64) | non |  |
 | `parseMs` | entier (int64) | non |  |
@@ -201,9 +201,9 @@ Les objets JSON des requêtes et des réponses de cette page. Les noms des propr
 | `embedMs` | entier (int64) | non |  |
 | `bytesRead` | entier (int64) | non |  |
 | `cpuTimeMs` | entier (int64) | non |  |
-| `cpuPercent` | nombre (double), nullable | non |  |
+| `cpuPercent` | nombre (double), accepte null | non |  |
 | `peakWorkingSetBytes` | entier (int64) | non |  |
-| `filesPerSecond` | nombre (double), nullable | non |  |
-| `embeddingsPerSecond` | nombre (double), nullable | non |  |
+| `filesPerSecond` | nombre (double), accepte null | non |  |
+| `embeddingsPerSecond` | nombre (double), accepte null | non |  |
 
 {/* END GENERATED API REFERENCE */}

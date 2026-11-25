@@ -83,9 +83,9 @@ Substituir as definições de monitorização (validadas, auditado).
 
 **Parâmetros**
 
-| Nome | Em | Tipo | Obrigatório | Predefinição | Descrição |
+| Nome | Localização | Tipo | Obrigatório | Predefinição | Descrição |
 |---|---|---|---|---|---|
-| `X-Requested-With` | cabeçalho | cadeia de caracteres, um de `ContextIndex` | sim | `ContextIndex` | Proteção CSRF da sessão do navegador: os pedidos que alteram o estado têm de enviar exatamente este cabeçalho e este valor (pré-preenchido aqui). |
+| `X-Requested-With` | cabeçalho | cadeia de caracteres, um dos valores `ContextIndex` | sim | `ContextIndex` | Proteção CSRF da sessão do navegador: os pedidos que alteram o estado têm de enviar exatamente este cabeçalho e este valor (pré-preenchido aqui). |
 
 **Corpo do pedido** (obrigatório)
 
@@ -246,15 +246,15 @@ As amostras mantidas em memória (predefinição: os últimos 5 minutos, no máx
 
 **Parâmetros**
 
-| Nome | Em | Tipo | Obrigatório | Predefinição | Descrição |
+| Nome | Localização | Tipo | Obrigatório | Predefinição | Descrição |
 |---|---|---|---|---|---|
-| `seconds` | consulta | inteiro (int32) | não | `300` | Quantos segundos de amostras em memória devolver (1-900).<br/>Intervalo: 1 a 900. |
+| `seconds` | consulta | inteiro (int32) | não | `300` | Quantos segundos de amostras em memória devolver (1-900).<br/>Intervalo: de 1 até 900. |
 
 **Respostas**
 
 | Estado | Significado | Corpo |
 |---|---|---|
-| `200` | OK | `application/json`: matriz de [`ResourceSnapshot`](#schema-resourcesnapshot) |
+| `200` | OK | `application/json`: array de [`ResourceSnapshot`](#schema-resourcesnapshot) |
 | `400` | Pedido inválido | `application/problem+json`: [detalhes do problema](../errors#the-format) |
 | `401` | Não autorizado | `application/problem+json`: [detalhes do problema](../errors#the-format) |
 | `403` | Proibido | `application/problem+json`: [detalhes do problema](../errors#the-format) |
@@ -280,7 +280,7 @@ Séries temporais de recursos: amostras em bruto até 1 h (em memória), interva
 
 **Parâmetros**
 
-| Nome | Em | Tipo | Obrigatório | Predefinição | Descrição |
+| Nome | Localização | Tipo | Obrigatório | Predefinição | Descrição |
 |---|---|---|---|---|---|
 | `metric` | consulta | array de cadeias de caracteres | não |  | Métricas a devolver (repita), por exemplo host.cpu.percent, process.cpu.percent, host.memory.used_percent. |
 | `range` | consulta | cadeia de caracteres | não | `24h` | Intervalo de tempo que termina agora (ou indique from e to em alternativa).<br/>Valores comuns:<br/>- `15m`: Últimos 15 minutos<br/>- `1h`: Última hora<br/>- `6h`: Últimas 6 horas<br/>- `24h`: Últimas 24 horas<br/>- `7d`: Últimos 7 dias<br/>- `30d`: Últimos 30 dias<br/>- `90d`: Últimos 90 dias<br/>- `1y`: Último ano |
@@ -346,22 +346,22 @@ Análise de pedidos da API HTTP (e MCP): totais, taxa, códigos de estado, perce
 
 **Parâmetros**
 
-| Nome | Em | Tipo | Obrigatório | Predefinição | Descrição |
+| Nome | Localização | Tipo | Obrigatório | Predefinição | Descrição |
 |---|---|---|---|---|---|
-| `channel` | consulta | array de cadeias de caracteres | não |  | Canais de pedidos a incluir (repetir).<br/>Valores comuns:<br/>- `api`: HTTP API<br/>- `mcp-http`: MCP remoto por HTTP<br/>- `mcp`: MCP local (stdio) |
+| `channel` | consulta | array de cadeias de caracteres | não |  | Canais de pedido a incluir (repita).<br/>Valores comuns:<br/>- `api`: API HTTP<br/>- `mcp-http`: MCP remoto através de HTTP<br/>- `mcp`: MCP local (stdio) |
 | `range` | consulta | cadeia de caracteres | não | `24h` | Intervalo de tempo que termina agora (ou indique from e to em alternativa).<br/>Valores comuns:<br/>- `15m`: Últimos 15 minutos<br/>- `1h`: Última hora<br/>- `6h`: Últimas 6 horas<br/>- `24h`: Últimas 24 horas<br/>- `7d`: Últimos 7 dias<br/>- `30d`: Últimos 30 dias<br/>- `90d`: Últimos 90 dias<br/>- `1y`: Último ano |
 | `from` | consulta | cadeia de caracteres (date-time) | não |  | Início do intervalo de tempo (ISO 8601, UTC recomendado). |
 | `to` | consulta | cadeia de caracteres (date-time) | não |  | Fim do intervalo de tempo (ISO 8601); predefinição: agora. |
-| `groupBy` | consulta | cadeia de caracteres | não | `operation` | Dimensão pela qual agrupar.<br/>Valores comuns:<br/>- `operation`: Endpoint (modelo de rota) ou ferramenta MCP<br/>- `status`: Código de estado HTTP<br/>- `statusClass`: 2xx, 4xx, 5xx<br/>- `channel`: api, mcp-http, mcp<br/>- `transport`: HTTP ou stdio<br/>- `user`: Utilizador<br/>- `apiKey`: Chave de API<br/>- `client`: Cliente OAuth/MCP<br/>- `clientLabel`: Nome do cliente<br/>- `caller`: Utilizador, chave ou cliente<br/>- `project`: Projeto<br/>- `authMethod`: cookie, api_key, oauth, anonymous<br/>- `instance`: Instância do anfitrião web |
+| `groupBy` | consulta | cadeia de caracteres | não | `operation` | Dimensão de agrupamento.<br/>Valores comuns:<br/>- `operation`: Endpoint (modelo de rota) ou ferramenta MCP<br/>- `status`: Código de estado HTTP<br/>- `statusClass`: 2xx, 4xx, 5xx<br/>- `channel`: api, mcp-http, mcp<br/>- `transport`: HTTP ou stdio<br/>- `user`: Utilizador<br/>- `apiKey`: Chave de API<br/>- `client`: Cliente OAuth/MCP<br/>- `clientLabel`: Nome do cliente<br/>- `caller`: Utilizador, chave ou cliente<br/>- `project`: Projeto<br/>- `authMethod`: cookie, api_key, oauth, anonymous<br/>- `instance`: Instância de anfitrião web |
 | `projectId` | consulta | cadeia de caracteres | não |  | Apenas este projeto (ID do projeto). Omita para todos os projetos a que pode aceder. |
 | `userId` | consulta | cadeia de caracteres | não |  | Apenas este utilizador (ID do utilizador). |
 | `apiKeyId` | consulta | cadeia de caracteres | não |  | Apenas esta chave de API (ID da chave). |
 | `clientId` | consulta | cadeia de caracteres | não |  | Apenas este cliente OAuth/MCP (ID do cliente). |
-| `authMethod` | consulta | cadeia de caracteres | não |  | Apenas pedidos autenticados desta forma.<br/>Valores comuns:<br/>- `cookie`: Sessão do navegador<br/>- `api_key`: Chave de API<br/>- `oauth`: Token de acesso OAuth<br/>- `anonymous`: Sem autenticação |
+| `authMethod` | consulta | cadeia de caracteres | não |  | Apenas pedidos autenticados desta forma.<br/>Valores comuns:<br/>- `cookie`: Sessão do navegador<br/>- `api_key`: Chave de API<br/>- `oauth`: Token de acesso OAuth<br/>- `anonymous`: Não autenticado |
 | `instance` | consulta | cadeia de caracteres | não |  | Apenas esta instância de anfitrião web (nome da máquina; várias no modo central). |
 | `operation` | consulta | cadeia de caracteres | não |  | Apenas esta operação: modelo de rota de um endpoint ou nome de uma ferramenta MCP. |
-| `transport` | consulta | cadeia de caracteres | não |  | Apenas este transporte.<br/>Valores comuns:<br/>- `http`: HTTP<br/>- `stdio`: MCP local por stdio |
-| `maxGroups` | consulta | inteiro (int32) | não | `100` | Número máximo de grupos a devolver (os restantes são somados como outros).<br/>Intervalo: de 1 até ao limite do servidor. |
+| `transport` | consulta | cadeia de caracteres | não |  | Apenas este transporte.<br/>Valores comuns:<br/>- `http`: HTTP<br/>- `stdio`: MCP local através de stdio |
+| `maxGroups` | consulta | inteiro (int32) | não | `100` | Número máximo de grupos a devolver (os restantes são somados como other).<br/>Intervalo: de 1 até ao limite do servidor. |
 
 **Respostas**
 
@@ -393,28 +393,28 @@ Exportar a análise agregada de pedidos em CSV ou JSON (apenas agregados, sem pe
 
 **Parâmetros**
 
-| Nome | Em | Tipo | Obrigatório | Predefinição | Descrição |
+| Nome | Localização | Tipo | Obrigatório | Predefinição | Descrição |
 |---|---|---|---|---|---|
-| `channel` | consulta | array de cadeias de caracteres | não |  | Canais de pedidos a incluir (repetir).<br/>Valores comuns:<br/>- `api`: HTTP API<br/>- `mcp-http`: MCP remoto por HTTP<br/>- `mcp`: MCP local (stdio) |
+| `channel` | consulta | array de cadeias de caracteres | não |  | Canais de pedido a incluir (repita).<br/>Valores comuns:<br/>- `api`: API HTTP<br/>- `mcp-http`: MCP remoto através de HTTP<br/>- `mcp`: MCP local (stdio) |
 | `range` | consulta | cadeia de caracteres | não | `24h` | Intervalo de tempo que termina agora (ou indique from e to em alternativa).<br/>Valores comuns:<br/>- `15m`: Últimos 15 minutos<br/>- `1h`: Última hora<br/>- `6h`: Últimas 6 horas<br/>- `24h`: Últimas 24 horas<br/>- `7d`: Últimos 7 dias<br/>- `30d`: Últimos 30 dias<br/>- `90d`: Últimos 90 dias<br/>- `1y`: Último ano |
 | `from` | consulta | cadeia de caracteres (date-time) | não |  | Início do intervalo de tempo (ISO 8601, UTC recomendado). |
 | `to` | consulta | cadeia de caracteres (date-time) | não |  | Fim do intervalo de tempo (ISO 8601); predefinição: agora. |
-| `groupBy` | consulta | cadeia de caracteres | não | `operation` | Dimensão pela qual agrupar.<br/>Valores comuns:<br/>- `operation`: Endpoint (modelo de rota) ou ferramenta MCP<br/>- `status`: Código de estado HTTP<br/>- `statusClass`: 2xx, 4xx, 5xx<br/>- `channel`: api, mcp-http, mcp<br/>- `transport`: HTTP ou stdio<br/>- `user`: Utilizador<br/>- `apiKey`: Chave de API<br/>- `client`: Cliente OAuth/MCP<br/>- `clientLabel`: Nome do cliente<br/>- `caller`: Utilizador, chave ou cliente<br/>- `project`: Projeto<br/>- `authMethod`: cookie, api_key, oauth, anonymous<br/>- `instance`: Instância do anfitrião web |
+| `groupBy` | consulta | cadeia de caracteres | não | `operation` | Dimensão de agrupamento.<br/>Valores comuns:<br/>- `operation`: Endpoint (modelo de rota) ou ferramenta MCP<br/>- `status`: Código de estado HTTP<br/>- `statusClass`: 2xx, 4xx, 5xx<br/>- `channel`: api, mcp-http, mcp<br/>- `transport`: HTTP ou stdio<br/>- `user`: Utilizador<br/>- `apiKey`: Chave de API<br/>- `client`: Cliente OAuth/MCP<br/>- `clientLabel`: Nome do cliente<br/>- `caller`: Utilizador, chave ou cliente<br/>- `project`: Projeto<br/>- `authMethod`: cookie, api_key, oauth, anonymous<br/>- `instance`: Instância de anfitrião web |
 | `projectId` | consulta | cadeia de caracteres | não |  | Apenas este projeto (ID do projeto). Omita para todos os projetos a que pode aceder. |
 | `userId` | consulta | cadeia de caracteres | não |  | Apenas este utilizador (ID do utilizador). |
 | `apiKeyId` | consulta | cadeia de caracteres | não |  | Apenas esta chave de API (ID da chave). |
 | `clientId` | consulta | cadeia de caracteres | não |  | Apenas este cliente OAuth/MCP (ID do cliente). |
-| `authMethod` | consulta | cadeia de caracteres | não |  | Apenas pedidos autenticados desta forma.<br/>Valores comuns:<br/>- `cookie`: Sessão do navegador<br/>- `api_key`: Chave de API<br/>- `oauth`: Token de acesso OAuth<br/>- `anonymous`: Sem autenticação |
+| `authMethod` | consulta | cadeia de caracteres | não |  | Apenas pedidos autenticados desta forma.<br/>Valores comuns:<br/>- `cookie`: Sessão do navegador<br/>- `api_key`: Chave de API<br/>- `oauth`: Token de acesso OAuth<br/>- `anonymous`: Não autenticado |
 | `instance` | consulta | cadeia de caracteres | não |  | Apenas esta instância de anfitrião web (nome da máquina; várias no modo central). |
 | `operation` | consulta | cadeia de caracteres | não |  | Apenas esta operação: modelo de rota de um endpoint ou nome de uma ferramenta MCP. |
-| `transport` | consulta | cadeia de caracteres | não |  | Apenas este transporte.<br/>Valores comuns:<br/>- `http`: HTTP<br/>- `stdio`: MCP local por stdio |
-| `format` | consulta | cadeia de caracteres, um de `csv`, `json` | não | `csv` | Formato de exportação.<br/>Valores permitidos:<br/>- `csv`: CSV com uma linha de cabeçalho<br/>- `json`: JSON |
+| `transport` | consulta | cadeia de caracteres | não |  | Apenas este transporte.<br/>Valores comuns:<br/>- `http`: HTTP<br/>- `stdio`: MCP local através de stdio |
+| `format` | consulta | cadeia de caracteres, um dos valores `csv`, `json` | não | `csv` | Formato de exportação.<br/>Valores permitidos:<br/>- `csv`: CSV com uma linha de cabeçalho<br/>- `json`: JSON |
 
 **Respostas**
 
 | Estado | Significado | Corpo |
 |---|---|---|
-| `200` | OK | `text/csv`: string<br/>`application/json`: string |
+| `200` | OK | `text/csv`: cadeia de caracteres<br/>`application/json`: cadeia de caracteres |
 | `400` | Pedido inválido | `application/problem+json`: [detalhes do problema](../errors#the-format) |
 | `401` | Não autorizado | `application/problem+json`: [detalhes do problema](../errors#the-format) |
 | `403` | Proibido | `application/problem+json`: [detalhes do problema](../errors#the-format) |
@@ -440,18 +440,18 @@ Análise do MCP: chamadas de ferramentas por ferramenta, transporte (HTTP/stdio)
 
 **Parâmetros**
 
-| Nome | Em | Tipo | Obrigatório | Predefinição | Descrição |
+| Nome | Localização | Tipo | Obrigatório | Predefinição | Descrição |
 |---|---|---|---|---|---|
 | `range` | consulta | cadeia de caracteres | não | `24h` | Intervalo de tempo que termina agora (ou indique from e to em alternativa).<br/>Valores comuns:<br/>- `15m`: Últimos 15 minutos<br/>- `1h`: Última hora<br/>- `6h`: Últimas 6 horas<br/>- `24h`: Últimas 24 horas<br/>- `7d`: Últimos 7 dias<br/>- `30d`: Últimos 30 dias<br/>- `90d`: Últimos 90 dias<br/>- `1y`: Último ano |
 | `from` | consulta | cadeia de caracteres (date-time) | não |  | Início do intervalo de tempo (ISO 8601, UTC recomendado). |
 | `to` | consulta | cadeia de caracteres (date-time) | não |  | Fim do intervalo de tempo (ISO 8601); predefinição: agora. |
-| `groupBy` | consulta | cadeia de caracteres | não | `operation` | Dimensão pela qual agrupar.<br/>Valores comuns:<br/>- `operation`: Endpoint (modelo de rota) ou ferramenta MCP<br/>- `status`: Código de estado HTTP<br/>- `statusClass`: 2xx, 4xx, 5xx<br/>- `channel`: api, mcp-http, mcp<br/>- `transport`: HTTP ou stdio<br/>- `user`: Utilizador<br/>- `apiKey`: Chave de API<br/>- `client`: Cliente OAuth/MCP<br/>- `clientLabel`: Nome do cliente<br/>- `caller`: Utilizador, chave ou cliente<br/>- `project`: Projeto<br/>- `authMethod`: cookie, api_key, oauth, anonymous<br/>- `instance`: Instância do anfitrião web |
+| `groupBy` | consulta | cadeia de caracteres | não | `operation` | Dimensão de agrupamento.<br/>Valores comuns:<br/>- `operation`: Endpoint (modelo de rota) ou ferramenta MCP<br/>- `status`: Código de estado HTTP<br/>- `statusClass`: 2xx, 4xx, 5xx<br/>- `channel`: api, mcp-http, mcp<br/>- `transport`: HTTP ou stdio<br/>- `user`: Utilizador<br/>- `apiKey`: Chave de API<br/>- `client`: Cliente OAuth/MCP<br/>- `clientLabel`: Nome do cliente<br/>- `caller`: Utilizador, chave ou cliente<br/>- `project`: Projeto<br/>- `authMethod`: cookie, api_key, oauth, anonymous<br/>- `instance`: Instância de anfitrião web |
 | `projectId` | consulta | cadeia de caracteres | não |  | Apenas este projeto (ID do projeto). Omita para todos os projetos a que pode aceder. |
 | `userId` | consulta | cadeia de caracteres | não |  | Apenas este utilizador (ID do utilizador). |
 | `apiKeyId` | consulta | cadeia de caracteres | não |  | Apenas esta chave de API (ID da chave). |
 | `clientId` | consulta | cadeia de caracteres | não |  | Apenas este cliente OAuth/MCP (ID do cliente). |
-| `transport` | consulta | cadeia de caracteres | não |  | Apenas este transporte.<br/>Valores comuns:<br/>- `http`: HTTP<br/>- `stdio`: MCP local por stdio |
-| `maxGroups` | consulta | inteiro (int32) | não | `100` | Número máximo de grupos a devolver (os restantes são somados como outros).<br/>Intervalo: de 1 até ao limite do servidor. |
+| `transport` | consulta | cadeia de caracteres | não |  | Apenas este transporte.<br/>Valores comuns:<br/>- `http`: HTTP<br/>- `stdio`: MCP local através de stdio |
+| `maxGroups` | consulta | inteiro (int32) | não | `100` | Número máximo de grupos a devolver (os restantes são somados como other).<br/>Intervalo: de 1 até ao limite do servidor. |
 
 **Respostas**
 
@@ -483,7 +483,7 @@ Estatísticas e desempenho da indexação de cada projeto.
 
 **Parâmetros**
 
-| Nome | Em | Tipo | Obrigatório | Predefinição | Descrição |
+| Nome | Localização | Tipo | Obrigatório | Predefinição | Descrição |
 |---|---|---|---|---|---|
 | `history` | consulta | inteiro (int32) | não | `10` | Número de execuções recentes por projeto no histórico de desempenho.<br/>Intervalo: de 1 até ao limite do servidor. |
 
@@ -491,7 +491,7 @@ Estatísticas e desempenho da indexação de cada projeto.
 
 | Estado | Significado | Corpo |
 |---|---|---|
-| `200` | OK | `application/json`: matriz de [`ProjectIndexingAnalytics`](#schema-projectindexinganalytics) |
+| `200` | OK | `application/json`: array de [`ProjectIndexingAnalytics`](#schema-projectindexinganalytics) |
 | `400` | Pedido inválido | `application/problem+json`: [detalhes do problema](../errors#the-format) |
 | `401` | Não autorizado | `application/problem+json`: [detalhes do problema](../errors#the-format) |
 | `403` | Proibido | `application/problem+json`: [detalhes do problema](../errors#the-format) |
@@ -517,9 +517,9 @@ Sinais de qualidade da pesquisa (últimos dias, ou from/to): pesquisas sem resul
 
 **Parâmetros**
 
-| Nome | Em | Tipo | Obrigatório | Predefinição | Descrição |
+| Nome | Localização | Tipo | Obrigatório | Predefinição | Descrição |
 |---|---|---|---|---|---|
-| `days` | consulta | inteiro (int32) | não | `30` | Número de dias anteriores ao momento atual.<br/>Intervalo: 1 a 3660. |
+| `days` | consulta | inteiro (int32) | não | `30` | Número de dias para trás a partir de agora.<br/>Intervalo: de 1 até 3660. |
 | `from` | consulta | cadeia de caracteres (date-time) | não |  | Início do intervalo de tempo (ISO 8601, UTC recomendado). |
 | `to` | consulta | cadeia de caracteres (date-time) | não |  | Fim do intervalo de tempo (ISO 8601); predefinição: agora. |
 
@@ -555,7 +555,7 @@ Consultas de referência da verificação da qualidade da pesquisa.
 
 | Estado | Significado | Corpo |
 |---|---|---|
-| `200` | OK | `application/json`: matriz de [`ReferenceQueryResult`](#schema-referencequeryresult) |
+| `200` | OK | `application/json`: array de [`ReferenceQueryResult`](#schema-referencequeryresult) |
 | `400` | Pedido inválido | `application/problem+json`: [detalhes do problema](../errors#the-format) |
 | `401` | Não autorizado | `application/problem+json`: [detalhes do problema](../errors#the-format) |
 | `403` | Proibido | `application/problem+json`: [detalhes do problema](../errors#the-format) |
@@ -582,9 +582,9 @@ Adicionar uma consulta de referência (consulta, caminho do documento esperado, 
 
 **Parâmetros**
 
-| Nome | Em | Tipo | Obrigatório | Predefinição | Descrição |
+| Nome | Localização | Tipo | Obrigatório | Predefinição | Descrição |
 |---|---|---|---|---|---|
-| `X-Requested-With` | cabeçalho | cadeia de caracteres, um de `ContextIndex` | sim | `ContextIndex` | Proteção CSRF da sessão do navegador: os pedidos que alteram o estado têm de enviar exatamente este cabeçalho e este valor (pré-preenchido aqui). |
+| `X-Requested-With` | cabeçalho | cadeia de caracteres, um dos valores `ContextIndex` | sim | `ContextIndex` | Proteção CSRF da sessão do navegador: os pedidos que alteram o estado têm de enviar exatamente este cabeçalho e este valor (pré-preenchido aqui). |
 
 **Corpo do pedido** (obrigatório)
 
@@ -637,7 +637,7 @@ Uma consulta de referência com a sua última avaliação; a Location de uma con
 
 **Parâmetros**
 
-| Nome | Em | Tipo | Obrigatório | Predefinição | Descrição |
+| Nome | Localização | Tipo | Obrigatório | Predefinição | Descrição |
 |---|---|---|---|---|---|
 | `id` | caminho | inteiro (int64) | sim |  | ID da consulta de referência.<br/>Intervalo: de 1 até ao limite do servidor. |
 
@@ -672,10 +672,10 @@ Eliminar uma consulta de referência.
 
 **Parâmetros**
 
-| Nome | Em | Tipo | Obrigatório | Predefinição | Descrição |
+| Nome | Localização | Tipo | Obrigatório | Predefinição | Descrição |
 |---|---|---|---|---|---|
 | `id` | caminho | inteiro (int64) | sim |  | ID da consulta de referência.<br/>Intervalo: de 1 até ao limite do servidor. |
-| `X-Requested-With` | cabeçalho | cadeia de caracteres, um de `ContextIndex` | sim | `ContextIndex` | Proteção CSRF da sessão do navegador: os pedidos que alteram o estado têm de enviar exatamente este cabeçalho e este valor (pré-preenchido aqui). |
+| `X-Requested-With` | cabeçalho | cadeia de caracteres, um dos valores `ContextIndex` | sim | `ContextIndex` | Proteção CSRF da sessão do navegador: os pedidos que alteram o estado têm de enviar exatamente este cabeçalho e este valor (pré-preenchido aqui). |
 
 **Respostas**
 
@@ -710,9 +710,9 @@ Executar cada consulta de referência no índice em direto (top 10) e guardar a 
 
 **Parâmetros**
 
-| Nome | Em | Tipo | Obrigatório | Predefinição | Descrição |
+| Nome | Localização | Tipo | Obrigatório | Predefinição | Descrição |
 |---|---|---|---|---|---|
-| `X-Requested-With` | cabeçalho | cadeia de caracteres, um de `ContextIndex` | sim | `ContextIndex` | Proteção CSRF da sessão do navegador: os pedidos que alteram o estado têm de enviar exatamente este cabeçalho e este valor (pré-preenchido aqui). |
+| `X-Requested-With` | cabeçalho | cadeia de caracteres, um dos valores `ContextIndex` | sim | `ContextIndex` | Proteção CSRF da sessão do navegador: os pedidos que alteram o estado têm de enviar exatamente este cabeçalho e este valor (pré-preenchido aqui). |
 
 **Respostas**
 
@@ -746,7 +746,7 @@ Desempenho dos modelos de embedding: dimensões, débito, latência de consulta,
 
 **Parâmetros**
 
-| Nome | Em | Tipo | Obrigatório | Predefinição | Descrição |
+| Nome | Localização | Tipo | Obrigatório | Predefinição | Descrição |
 |---|---|---|---|---|---|
 | `check` | consulta | booleano | não | `false` | Testar também se cada modelo pode ser carregado e gera o embedding de um texto de exemplo. |
 
@@ -808,15 +808,15 @@ Transferir um pacote de diagnóstico sanitizado: format=zip (predefinição: dia
 
 **Parâmetros**
 
-| Nome | Em | Tipo | Obrigatório | Predefinição | Descrição |
+| Nome | Localização | Tipo | Obrigatório | Predefinição | Descrição |
 |---|---|---|---|---|---|
-| `format` | consulta | cadeia de caracteres, um de `zip`, `html`, `pdf` | não | `zip` | Formato do pacote.<br/>Valores permitidos:<br/>- `zip`: diagnostics.json e ficheiros CSV<br/>- `html`: Um relatório HTML autónomo<br/>- `pdf`: O mesmo relatório em PDF |
+| `format` | consulta | cadeia de caracteres, um dos valores `zip`, `html`, `pdf` | não | `zip` | Formato do pacote.<br/>Valores permitidos:<br/>- `zip`: diagnostics.json e ficheiros CSV<br/>- `html`: Um relatório HTML autónomo<br/>- `pdf`: O mesmo relatório em PDF |
 
 **Respostas**
 
 | Estado | Significado | Corpo |
 |---|---|---|
-| `200` | OK | `application/zip`: string (byte)<br/>`text/html`: string (byte)<br/>`application/pdf`: string (byte) |
+| `200` | OK | `application/zip`: cadeia de caracteres (byte)<br/>`text/html`: cadeia de caracteres (byte)<br/>`application/pdf`: cadeia de caracteres (byte) |
 | `400` | Pedido inválido | `application/problem+json`: [detalhes do problema](../errors#the-format) |
 | `401` | Não autorizado | `application/problem+json`: [detalhes do problema](../errors#the-format) |
 | `403` | Proibido | `application/problem+json`: [detalhes do problema](../errors#the-format) |
@@ -844,9 +844,9 @@ Avaliar agora os limiares de alerta e devolver as notificações em aberto.
 
 **Parâmetros**
 
-| Nome | Em | Tipo | Obrigatório | Predefinição | Descrição |
+| Nome | Localização | Tipo | Obrigatório | Predefinição | Descrição |
 |---|---|---|---|---|---|
-| `X-Requested-With` | cabeçalho | cadeia de caracteres, um de `ContextIndex` | sim | `ContextIndex` | Proteção CSRF da sessão do navegador: os pedidos que alteram o estado têm de enviar exatamente este cabeçalho e este valor (pré-preenchido aqui). |
+| `X-Requested-With` | cabeçalho | cadeia de caracteres, um dos valores `ContextIndex` | sim | `ContextIndex` | Proteção CSRF da sessão do navegador: os pedidos que alteram o estado têm de enviar exatamente este cabeçalho e este valor (pré-preenchido aqui). |
 
 **Respostas**
 
@@ -882,9 +882,9 @@ Aplicar agora a retenção da monitorização (caso contrário, diariamente).
 
 **Parâmetros**
 
-| Nome | Em | Tipo | Obrigatório | Predefinição | Descrição |
+| Nome | Localização | Tipo | Obrigatório | Predefinição | Descrição |
 |---|---|---|---|---|---|
-| `X-Requested-With` | cabeçalho | cadeia de caracteres, um de `ContextIndex` | sim | `ContextIndex` | Proteção CSRF da sessão do navegador: os pedidos que alteram o estado têm de enviar exatamente este cabeçalho e este valor (pré-preenchido aqui). |
+| `X-Requested-With` | cabeçalho | cadeia de caracteres, um dos valores `ContextIndex` | sim | `ContextIndex` | Proteção CSRF da sessão do navegador: os pedidos que alteram o estado têm de enviar exatamente este cabeçalho e este valor (pré-preenchido aqui). |
 
 **Respostas**
 
@@ -1596,7 +1596,7 @@ Os objetos JSON dos pedidos e das respostas desta página. Os nomes das propried
 | `network` | array de [`NetworkInterfaceMetrics`](#schema-networkinterfacemetrics) | não |  |
 | `temperatures` | array de [`TemperatureMetrics`](#schema-temperaturemetrics) | não |  |
 | `process` | [`ProcessMetrics`](#schema-processmetrics) | sim |  |
-| `unavailable` | mapa de cadeias de caracteres para cadeias de caracteres | não |  |
+| `unavailable` | mapa de cadeias de caracteres para valores do tipo cadeia de caracteres | não |  |
 | `collectionMilliseconds` | número (double) | não |  |
 | `gpuUtilizationPercent` | número (double), anulável | não |  |
 | `networkReceiveBytesPerSecond` | número (double), anulável | não |  |

@@ -15,49 +15,49 @@ Comment lire cette page et les exemples `curl` : [Référence de l'API](../refe
 
 | Point de terminaison | Résumé | Accès |
 |---|---|---|
-| [`GET /api/v1/admin/storage/connections`](#get-admin-storage-connections) | Connexions aux bases de données : paramètres effectifs des pools (jamais les mots de passe), connexions utilisées, limites du serveur et budget de connexions dans le pire des cas. | Administrateur |
-| [`GET /api/v1/admin/storage/defaults`](#get-admin-storage-defaults) | Le fournisseur de base de données des nouveaux projets. | Administrateur |
-| [`PUT /api/v1/admin/storage/defaults`](#put-admin-storage-defaults) | Définissez le fournisseur de base de données des nouveaux projets (sqlite, postgresql ou shared en mode de compatibilité). | Administrateur |
-| [`GET /api/v1/admin/storage/databases`](#get-admin-storage-databases) | Bases de données des projets (actives, retirées après une migration, en échec) avec leur fournisseur, leur emplacement et leur état de santé. | Administrateur |
-| [`DELETE /api/v1/admin/storage/databases/{id}`](#delete-admin-storage-databases-id) | Supprimez définitivement une base de données de projet retirée ou en échec (confirmProjectName doit être égal au nom du projet). | Administrateur |
+| [`GET /api/v1/admin/storage/connections`](#get-admin-storage-connections) | Connexions aux bases de données : paramètres de pool effectifs (jamais de mots de passe), connexions utilisées, limites du serveur et budget de connexions dans le pire des cas. | Administrateur |
+| [`GET /api/v1/admin/storage/defaults`](#get-admin-storage-defaults) | Fournisseur de base de données des nouveaux projets. | Administrateur |
+| [`PUT /api/v1/admin/storage/defaults`](#put-admin-storage-defaults) | Définir le fournisseur de base de données des nouveaux projets (sqlite, postgresql, ou shared en mode de compatibilité). | Administrateur |
+| [`GET /api/v1/admin/storage/databases`](#get-admin-storage-databases) | Bases de données de projet (actives, retirées après une migration, en échec) avec fournisseur, emplacement et état de santé. | Administrateur |
+| [`DELETE /api/v1/admin/storage/databases/{id}`](#delete-admin-storage-databases-id) | Supprimer définitivement une base de données de projet retirée ou en échec (confirmProjectName doit être égal au nom du projet). | Administrateur |
 | [`GET /api/v1/admin/storage/jobs`](#get-admin-storage-jobs) | Migrations de bases de données et tâches de réindexation (les plus récentes en premier). | Administrateur |
 | [`GET /api/v1/admin/storage/jobs/{id}`](#get-admin-storage-jobs-id) | Progression, rapport de validation et erreurs d'un changement de base de données. | Administrateur |
-| [`GET /api/v1/manage/projects/{projectId}/storage`](#get-manage-projects-projectid-storage) | Fournisseur de base de données, état de santé, taille, dernière vérification de connexion, état de l'indexation et de la migration d'un projet (emplacement : administrateurs uniquement). | Session |
-| [`POST /api/v1/manage/projects/{projectId}/storage/check`](#post-manage-projects-projectid-storage-check) | Vérifiez maintenant la connexion à la base de données du projet. | Session |
-| [`POST /api/v1/manage/projects/{projectId}/storage/plan`](#post-manage-projects-projectid-storage-plan) | Vérifiez la cible, estimez la taille et la durée et répertoriez les avertissements avant de changer la base de données du projet. | Administrateur |
-| [`POST /api/v1/manage/projects/{projectId}/storage/change`](#post-manage-projects-projectid-storage-change) | Déplacez le projet vers une nouvelle base de données : copie (migration des données) ou réindexation (reconstruction à partir des sources), sous forme de tâche en arrière-plan. | Administrateur |
-| [`POST /api/v1/manage/projects/{projectId}/storage/revert`](#post-manage-projects-projectid-storage-revert) | Revenez à une base de données retirée du projet (ou à la base de données partagée lorsque storageId est null) ; une exécution d'indexation rattrape les changements. | Administrateur |
-| [`POST /api/v1/manage/projects/{projectId}/storage/purge-shared-copy`](#post-manage-projects-projectid-storage-purge-shared-copy) | Supprimez les lignes qu'un projet a laissées dans la base de données partagée après son déplacement vers sa propre base de données. | Administrateur |
+| [`GET /api/v1/manage/projects/{projectId}/storage`](#get-manage-projects-projectid-storage) | Fournisseur de base de données, état de santé, taille, dernière vérification de connexion, état de l'indexation et de la migration d'un projet (location : administrateurs uniquement). | Session |
+| [`POST /api/v1/manage/projects/{projectId}/storage/check`](#post-manage-projects-projectid-storage-check) | Vérifier maintenant la connexion à la base de données du projet. | Session |
+| [`POST /api/v1/manage/projects/{projectId}/storage/plan`](#post-manage-projects-projectid-storage-plan) | Vérifier la cible, estimer la taille et la durée et lister les avertissements avant de changer la base de données du projet. | Administrateur |
+| [`POST /api/v1/manage/projects/{projectId}/storage/change`](#post-manage-projects-projectid-storage-change) | Déplacer le projet vers une nouvelle base de données : copy (migration des données) ou reindex (reconstruction à partir des sources), sous forme de tâche d'arrière-plan. | Administrateur |
+| [`POST /api/v1/manage/projects/{projectId}/storage/revert`](#post-manage-projects-projectid-storage-revert) | Revenir à une base de données retirée du projet (ou à la base de données partagée lorsque storageId est null) ; une exécution d'indexation rattrape le retard. | Administrateur |
+| [`POST /api/v1/manage/projects/{projectId}/storage/purge-shared-copy`](#post-manage-projects-projectid-storage-purge-shared-copy) | Supprimer les lignes qu'un projet a laissées dans la base de données partagée après son passage à sa propre base de données. | Administrateur |
 
 ## `GET /api/v1/admin/storage/connections` {#get-admin-storage-connections}
 
-Connexions aux bases de données : paramètres effectifs des pools (jamais les mots de passe), connexions utilisées, limites du serveur et budget de connexions dans le pire des cas.
+Connexions aux bases de données : paramètres de pool effectifs (jamais de mots de passe), connexions utilisées, limites du serveur et budget de connexions dans le pire des cas.
 
-PostgreSQL : pour chaque serveur, les pools de ce processus (base de données de gestion, tables de connaissances partagées, bases de données des projets, propriétaire du schéma) avec Max/Min Pool Size, les délais d'expiration, le multiplexage et les connexions utilisées et inactives (statistiques des pools Npgsql), max_connections, superuser_reserved_connections et reserved_connections, ainsi que les sessions des bases de données de ContextIndex par application et par état (pg_stat_activity). budgets compare le pire des cas (tailles des pools x processus) aux connexions disponibles ; canExceed=true signifie que le serveur peut manquer de connexions. SQLite : le fichier de la base de données de gestion, le mode de journalisation et le délai d'attente en cas de verrouillage.
+PostgreSQL : par serveur, les pools de ce processus (base de données de gestion, tables de connaissances partagées, bases de données de projet, propriétaire du schéma) avec Max/Min Pool Size, délais d'expiration, multiplexage et connexions utilisées et inactives (statistiques de pool Npgsql), max_connections, superuser_reserved_connections et reserved_connections, ainsi que les sessions des bases de données de ContextIndex par application et par état (pg_stat_activity). budgets compare le pire des cas (tailles des pools x processus) aux connexions disponibles ; canExceed=true signifie que le serveur peut manquer de connexions. SQLite : fichier de la base de données de gestion, mode de journalisation (journal mode) et délai d'attente en cas de verrou (busy timeout).
 
 | | |
 |---|---|
-| Accès | Administrateur : le rôle d'administrateur. |
-| Authentification | Session du navigateur (cookie `ContextIndex.Auth`) uniquement : les clés d'API et les jetons OAuth reçoivent `403` |
-| Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
+| Accès | Administrateur : le rôle administrateur. |
+| Authentification | Session du navigateur (cookie `ContextIndex.Auth`) uniquement : les clés d'API et les jetons OAuth reçoivent `403` |
+| Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
 
 **Paramètres**
 
 | Nom | Emplacement | Type | Obligatoire | Valeur par défaut | Description |
 |---|---|---|---|---|---|
-| `processes` | requête | entier (int32) | non | `2` | Processus ContextIndex qui se connectent aux mêmes serveurs (hôtes web, commandes CLI en arrière-plan, serveurs MCP stdio) ; chacun possède ses propres pools.<br/>Plage : de 1 à 1000. |
+| `processes` | requête | entier (int32) | non | `2` | Processus ContextIndex qui se connectent aux mêmes serveurs (hôtes web, commandes CLI en arrière-plan, serveurs MCP stdio) ; chacun a ses propres pools.<br/>Plage : de 1 à 1000. |
 
 **Réponses**
 
-| Code d'état | Signification | Corps |
+| Statut | Signification | Corps |
 |---|---|---|
-| `200` | OK | `application/json` : [`DatabaseConnectionsResponse`](#schema-databaseconnectionsresponse) |
-| `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `401` | Non authentifié | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `403` | Interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `404` | Introuvable | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `409` | Conflit | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `429` | Trop de requêtes | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `200` | OK | `application/json` : [`DatabaseConnectionsResponse`](#schema-databaseconnectionsresponse) |
+| `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `401` | Non autorisé | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `403` | Interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `404` | Introuvable | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `409` | Conflit | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `429` | Trop de requêtes | `application/problem+json` : [détails du problème](../errors#the-format) |
 
 **Exemple**
 
@@ -68,25 +68,25 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 ## `GET /api/v1/admin/storage/defaults` {#get-admin-storage-defaults}
 
-Le fournisseur de base de données des nouveaux projets.
+Fournisseur de base de données des nouveaux projets.
 
 | | |
 |---|---|
-| Accès | Administrateur : le rôle d'administrateur. |
-| Authentification | Session du navigateur (cookie `ContextIndex.Auth`) uniquement : les clés d'API et les jetons OAuth reçoivent `403` |
-| Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
+| Accès | Administrateur : le rôle administrateur. |
+| Authentification | Session du navigateur (cookie `ContextIndex.Auth`) uniquement : les clés d'API et les jetons OAuth reçoivent `403` |
+| Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
 
 **Réponses**
 
-| Code d'état | Signification | Corps |
+| Statut | Signification | Corps |
 |---|---|---|
-| `200` | OK | `application/json` : [`StorageDefaultsResponse`](#schema-storagedefaultsresponse) |
-| `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `401` | Non authentifié | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `403` | Interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `404` | Introuvable | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `409` | Conflit | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `429` | Trop de requêtes | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `200` | OK | `application/json` : [`StorageDefaultsResponse`](#schema-storagedefaultsresponse) |
+| `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `401` | Non autorisé | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `403` | Interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `404` | Introuvable | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `409` | Conflit | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `429` | Trop de requêtes | `application/problem+json` : [détails du problème](../errors#the-format) |
 
 **Exemple**
 
@@ -97,22 +97,22 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 ## `PUT /api/v1/admin/storage/defaults` {#put-admin-storage-defaults}
 
-Définissez le fournisseur de base de données des nouveaux projets (sqlite, postgresql ou shared en mode de compatibilité).
+Définir le fournisseur de base de données des nouveaux projets (sqlite, postgresql, ou shared en mode de compatibilité).
 
-postgresql nécessite la connexion PostgreSQL enregistrée ; lorsque son rôle de provisionnement ne peut pas créer de bases de données (absence de CREATEDB), la requête est refusée avec 409 et le code create-database-privilege-missing (chaque projet peut disposer de sa propre base de données).
+postgresql nécessite la connexion PostgreSQL enregistrée ; si son rôle de provisionnement ne peut pas créer de bases de données (pas de CREATEDB), la requête est refusée avec 409 et le code create-database-privilege-missing (chaque projet peut obtenir sa propre base de données).
 
 | | |
 |---|---|
-| Accès | Administrateur : le rôle d'administrateur. |
-| Authentification | Session du navigateur (cookie `ContextIndex.Auth`) uniquement : les clés d'API et les jetons OAuth reçoivent `403` |
+| Accès | Administrateur : le rôle administrateur. |
+| Authentification | Session du navigateur (cookie `ContextIndex.Auth`) uniquement : les clés d'API et les jetons OAuth reçoivent `403` |
 | En-tête CSRF | `X-Requested-With: ContextIndex` avec la session du navigateur ([pourquoi](../authentication#the-csrf-header)) |
-| Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
+| Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
 
 **Paramètres**
 
 | Nom | Emplacement | Type | Obligatoire | Valeur par défaut | Description |
 |---|---|---|---|---|---|
-| `X-Requested-With` | en-tête | chaîne, parmi `ContextIndex` | oui | `ContextIndex` | Protection CSRF de la session du navigateur : les requêtes qui modifient l'état doivent envoyer exactement cet en-tête et cette valeur (préremplis ici). |
+| `X-Requested-With` | en-tête | chaîne, l'une des valeurs `ContextIndex` | oui | `ContextIndex` | Protection CSRF de la session du navigateur : les requêtes qui modifient l'état doivent envoyer exactement cet en-tête et cette valeur (prérempli ici). |
 
 **Corps de la requête** (obligatoire)
 
@@ -120,7 +120,7 @@ postgresql nécessite la connexion PostgreSQL enregistrée ; lorsque son rôle 
 |---|---|
 | `application/json` | [`ProjectStorageDefaults`](#schema-projectstoragedefaults) |
 
-Exemple (les nouveaux projets utilisent SQLite) :
+Exemple (Les nouveaux projets utilisent SQLite) :
 
 ```json
 {
@@ -130,15 +130,15 @@ Exemple (les nouveaux projets utilisent SQLite) :
 
 **Réponses**
 
-| Code d'état | Signification | Corps |
+| Statut | Signification | Corps |
 |---|---|---|
-| `200` | OK | `application/json` : [`StorageDefaultsResponse`](#schema-storagedefaultsresponse) |
-| `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `401` | Non authentifié | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `403` | Interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `404` | Introuvable | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `409` | Conflit | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `429` | Trop de requêtes | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `200` | OK | `application/json` : [`StorageDefaultsResponse`](#schema-storagedefaultsresponse) |
+| `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `401` | Non autorisé | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `403` | Interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `404` | Introuvable | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `409` | Conflit | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `429` | Trop de requêtes | `application/problem+json` : [détails du problème](../errors#the-format) |
 
 **Exemple**
 
@@ -153,31 +153,31 @@ curl -X PUT \
 
 ## `GET /api/v1/admin/storage/databases` {#get-admin-storage-databases}
 
-Bases de données des projets (actives, retirées après une migration, en échec) avec leur fournisseur, leur emplacement et leur état de santé.
+Bases de données de projet (actives, retirées après une migration, en échec) avec fournisseur, emplacement et état de santé.
 
 | | |
 |---|---|
-| Accès | Administrateur : le rôle d'administrateur. |
-| Authentification | Session du navigateur (cookie `ContextIndex.Auth`) uniquement : les clés d'API et les jetons OAuth reçoivent `403` |
-| Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
+| Accès | Administrateur : le rôle administrateur. |
+| Authentification | Session du navigateur (cookie `ContextIndex.Auth`) uniquement : les clés d'API et les jetons OAuth reçoivent `403` |
+| Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
 
 **Paramètres**
 
 | Nom | Emplacement | Type | Obligatoire | Valeur par défaut | Description |
 |---|---|---|---|---|---|
-| `projectId` | requête | chaîne | non |  | Uniquement ce projet (identifiant du projet). Omettez ce paramètre pour obtenir tous les projets auxquels vous avez accès. |
+| `projectId` | requête | chaîne | non |  | Uniquement ce projet (id du projet). Omettez-le pour tous les projets auxquels vous avez accès. |
 
 **Réponses**
 
-| Code d'état | Signification | Corps |
+| Statut | Signification | Corps |
 |---|---|---|
-| `200` | OK | `application/json` : tableau de [`ProjectDatabaseView`](#schema-projectdatabaseview) |
-| `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `401` | Non authentifié | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `403` | Interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `404` | Introuvable | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `409` | Conflit | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `429` | Trop de requêtes | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `200` | OK | `application/json` : tableau de [`ProjectDatabaseView`](#schema-projectdatabaseview) |
+| `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `401` | Non autorisé | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `403` | Interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `404` | Introuvable | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `409` | Conflit | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `429` | Trop de requêtes | `application/problem+json` : [détails du problème](../errors#the-format) |
 
 **Exemple**
 
@@ -188,34 +188,34 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 ## `DELETE /api/v1/admin/storage/databases/{id}` {#delete-admin-storage-databases-id}
 
-Supprimez définitivement une base de données de projet retirée ou en échec (confirmProjectName doit être égal au nom du projet).
+Supprimer définitivement une base de données de projet retirée ou en échec (confirmProjectName doit être égal au nom du projet).
 
 | | |
 |---|---|
-| Accès | Administrateur : le rôle d'administrateur. |
-| Authentification | Session du navigateur (cookie `ContextIndex.Auth`) uniquement : les clés d'API et les jetons OAuth reçoivent `403` |
+| Accès | Administrateur : le rôle administrateur. |
+| Authentification | Session du navigateur (cookie `ContextIndex.Auth`) uniquement : les clés d'API et les jetons OAuth reçoivent `403` |
 | En-tête CSRF | `X-Requested-With: ContextIndex` avec la session du navigateur ([pourquoi](../authentication#the-csrf-header)) |
-| Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
+| Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
 
 **Paramètres**
 
 | Nom | Emplacement | Type | Obligatoire | Valeur par défaut | Description |
 |---|---|---|---|---|---|
-| `id` | chemin | chaîne (uuid) | oui |  | Identifiant de la base de données du projet (id dans GET /api/v1/admin/storage/databases). |
-| `confirmProjectName` | requête | chaîne | non |  | Le nom du projet, saisi à nouveau pour confirmer la suppression définitive. |
-| `X-Requested-With` | en-tête | chaîne, parmi `ContextIndex` | oui | `ContextIndex` | Protection CSRF de la session du navigateur : les requêtes qui modifient l'état doivent envoyer exactement cet en-tête et cette valeur (préremplis ici). |
+| `id` | chemin | chaîne (uuid) | oui |  | Id de la base de données de projet (id dans GET /api/v1/admin/storage/databases). |
+| `confirmProjectName` | requête | chaîne | non |  | Nom du projet, saisi à nouveau pour confirmer la suppression définitive. |
+| `X-Requested-With` | en-tête | chaîne, l'une des valeurs `ContextIndex` | oui | `ContextIndex` | Protection CSRF de la session du navigateur : les requêtes qui modifient l'état doivent envoyer exactement cet en-tête et cette valeur (prérempli ici). |
 
 **Réponses**
 
-| Code d'état | Signification | Corps |
+| Statut | Signification | Corps |
 |---|---|---|
 | `204` | Aucun contenu | Aucun corps |
-| `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `401` | Non authentifié | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `403` | Interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `404` | Introuvable | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `409` | Conflit | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `429` | Trop de requêtes | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `401` | Non autorisé | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `403` | Interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `404` | Introuvable | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `409` | Conflit | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `429` | Trop de requêtes | `application/problem+json` : [détails du problème](../errors#the-format) |
 
 **Exemple**
 
@@ -232,28 +232,28 @@ Migrations de bases de données et tâches de réindexation (les plus récentes 
 
 | | |
 |---|---|
-| Accès | Administrateur : le rôle d'administrateur. |
-| Authentification | Session du navigateur (cookie `ContextIndex.Auth`) uniquement : les clés d'API et les jetons OAuth reçoivent `403` |
-| Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
+| Accès | Administrateur : le rôle administrateur. |
+| Authentification | Session du navigateur (cookie `ContextIndex.Auth`) uniquement : les clés d'API et les jetons OAuth reçoivent `403` |
+| Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
 
 **Paramètres**
 
 | Nom | Emplacement | Type | Obligatoire | Valeur par défaut | Description |
 |---|---|---|---|---|---|
-| `projectId` | requête | chaîne | non |  | Uniquement ce projet (identifiant du projet). Omettez ce paramètre pour obtenir tous les projets auxquels vous avez accès. |
-| `limit` | requête | entier (int32) | non |  | Nombre maximal d'éléments à renvoyer.<br/>Plage : de 1 à la limite du serveur. |
+| `projectId` | requête | chaîne | non |  | Uniquement ce projet (id du projet). Omettez-le pour tous les projets auxquels vous avez accès. |
+| `limit` | requête | entier (int32) | non |  | Nombre maximal d'éléments à renvoyer.<br/>Plage : de 1 à la limite du serveur. |
 
 **Réponses**
 
-| Code d'état | Signification | Corps |
+| Statut | Signification | Corps |
 |---|---|---|
-| `200` | OK | `application/json` : tableau de [`StorageJobView`](#schema-storagejobview) |
-| `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `401` | Non authentifié | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `403` | Interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `404` | Introuvable | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `409` | Conflit | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `429` | Trop de requêtes | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `200` | OK | `application/json` : tableau de [`StorageJobView`](#schema-storagejobview) |
+| `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `401` | Non autorisé | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `403` | Interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `404` | Introuvable | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `409` | Conflit | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `429` | Trop de requêtes | `application/problem+json` : [détails du problème](../errors#the-format) |
 
 **Exemple**
 
@@ -268,27 +268,27 @@ Progression, rapport de validation et erreurs d'un changement de base de donnée
 
 | | |
 |---|---|
-| Accès | Administrateur : le rôle d'administrateur. |
-| Authentification | Session du navigateur (cookie `ContextIndex.Auth`) uniquement : les clés d'API et les jetons OAuth reçoivent `403` |
-| Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
+| Accès | Administrateur : le rôle administrateur. |
+| Authentification | Session du navigateur (cookie `ContextIndex.Auth`) uniquement : les clés d'API et les jetons OAuth reçoivent `403` |
+| Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
 
 **Paramètres**
 
 | Nom | Emplacement | Type | Obligatoire | Valeur par défaut | Description |
 |---|---|---|---|---|---|
-| `id` | chemin | chaîne (uuid) | oui |  | Identifiant de la tâche de stockage (changement de base de données ou réindexation). |
+| `id` | chemin | chaîne (uuid) | oui |  | Id de la tâche de stockage (changement de base de données ou réindexation). |
 
 **Réponses**
 
-| Code d'état | Signification | Corps |
+| Statut | Signification | Corps |
 |---|---|---|
-| `200` | OK | `application/json` : [`StorageJobView`](#schema-storagejobview) |
-| `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `401` | Non authentifié | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `403` | Interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `404` | Introuvable | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `409` | Conflit | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `429` | Trop de requêtes | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `200` | OK | `application/json` : [`StorageJobView`](#schema-storagejobview) |
+| `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `401` | Non autorisé | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `403` | Interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `404` | Introuvable | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `409` | Conflit | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `429` | Trop de requêtes | `application/problem+json` : [détails du problème](../errors#the-format) |
 
 **Exemple**
 
@@ -299,31 +299,31 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 ## `GET /api/v1/manage/projects/{projectId}/storage` {#get-manage-projects-projectid-storage}
 
-Fournisseur de base de données, état de santé, taille, dernière vérification de connexion, état de l'indexation et de la migration d'un projet (emplacement : administrateurs uniquement).
+Fournisseur de base de données, état de santé, taille, dernière vérification de connexion, état de l'indexation et de la migration d'un projet (location : administrateurs uniquement).
 
 | | |
 |---|---|
-| Accès | Session : un utilisateur connecté. Les points de terminaison d'un projet vérifient également l'autorisation sur ce projet ([qui peut appeler quoi](../authentication#who-may-call-what)). |
-| Authentification | Session du navigateur (cookie `ContextIndex.Auth`) uniquement : les clés d'API et les jetons OAuth reçoivent `403` |
-| Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
+| Accès | Session : un utilisateur connecté. Les points de terminaison d'un projet vérifient également l'autorisation sur ce projet ([qui peut appeler quoi](../authentication#who-may-call-what)). |
+| Authentification | Session du navigateur (cookie `ContextIndex.Auth`) uniquement : les clés d'API et les jetons OAuth reçoivent `403` |
+| Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
 
 **Paramètres**
 
 | Nom | Emplacement | Type | Obligatoire | Valeur par défaut | Description |
 |---|---|---|---|---|---|
-| `projectId` | chemin | chaîne | oui |  | Identifiant du projet (slug en minuscules, l'identifiant affiché sous Projets). |
+| `projectId` | chemin | chaîne | oui |  | Id du projet (slug en minuscules, l'id affiché sous Projets). |
 
 **Réponses**
 
-| Code d'état | Signification | Corps |
+| Statut | Signification | Corps |
 |---|---|---|
-| `200` | OK | `application/json` : [`ProjectStorageStatus`](#schema-projectstoragestatus) |
-| `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `401` | Non authentifié | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `403` | Interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `404` | Introuvable | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `409` | Conflit | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `429` | Trop de requêtes | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `200` | OK | `application/json` : [`ProjectStorageStatus`](#schema-projectstoragestatus) |
+| `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `401` | Non autorisé | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `403` | Interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `404` | Introuvable | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `409` | Conflit | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `429` | Trop de requêtes | `application/problem+json` : [détails du problème](../errors#the-format) |
 
 **Exemple**
 
@@ -334,33 +334,33 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 ## `POST /api/v1/manage/projects/{projectId}/storage/check` {#post-manage-projects-projectid-storage-check}
 
-Vérifiez maintenant la connexion à la base de données du projet.
+Vérifier maintenant la connexion à la base de données du projet.
 
 | | |
 |---|---|
-| Accès | Session : un utilisateur connecté. Les points de terminaison d'un projet vérifient également l'autorisation sur ce projet ([qui peut appeler quoi](../authentication#who-may-call-what)). |
-| Authentification | Session du navigateur (cookie `ContextIndex.Auth`) uniquement : les clés d'API et les jetons OAuth reçoivent `403` |
+| Accès | Session : un utilisateur connecté. Les points de terminaison d'un projet vérifient également l'autorisation sur ce projet ([qui peut appeler quoi](../authentication#who-may-call-what)). |
+| Authentification | Session du navigateur (cookie `ContextIndex.Auth`) uniquement : les clés d'API et les jetons OAuth reçoivent `403` |
 | En-tête CSRF | `X-Requested-With: ContextIndex` avec la session du navigateur ([pourquoi](../authentication#the-csrf-header)) |
-| Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
+| Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
 
 **Paramètres**
 
 | Nom | Emplacement | Type | Obligatoire | Valeur par défaut | Description |
 |---|---|---|---|---|---|
-| `projectId` | chemin | chaîne | oui |  | Identifiant du projet (slug en minuscules, l'identifiant affiché sous Projets). |
-| `X-Requested-With` | en-tête | chaîne, parmi `ContextIndex` | oui | `ContextIndex` | Protection CSRF de la session du navigateur : les requêtes qui modifient l'état doivent envoyer exactement cet en-tête et cette valeur (préremplis ici). |
+| `projectId` | chemin | chaîne | oui |  | Id du projet (slug en minuscules, l'id affiché sous Projets). |
+| `X-Requested-With` | en-tête | chaîne, l'une des valeurs `ContextIndex` | oui | `ContextIndex` | Protection CSRF de la session du navigateur : les requêtes qui modifient l'état doivent envoyer exactement cet en-tête et cette valeur (prérempli ici). |
 
 **Réponses**
 
-| Code d'état | Signification | Corps |
+| Statut | Signification | Corps |
 |---|---|---|
-| `200` | OK | `application/json` : [`ProjectStorageStatus`](#schema-projectstoragestatus) |
-| `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `401` | Non authentifié | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `403` | Interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `404` | Introuvable | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `409` | Conflit | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `429` | Trop de requêtes | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `200` | OK | `application/json` : [`ProjectStorageStatus`](#schema-projectstoragestatus) |
+| `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `401` | Non autorisé | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `403` | Interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `404` | Introuvable | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `409` | Conflit | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `429` | Trop de requêtes | `application/problem+json` : [détails du problème](../errors#the-format) |
 
 **Exemple**
 
@@ -373,21 +373,21 @@ curl -X POST \
 
 ## `POST /api/v1/manage/projects/{projectId}/storage/plan` {#post-manage-projects-projectid-storage-plan}
 
-Vérifiez la cible, estimez la taille et la durée et répertoriez les avertissements avant de changer la base de données du projet.
+Vérifier la cible, estimer la taille et la durée et lister les avertissements avant de changer la base de données du projet.
 
 | | |
 |---|---|
-| Accès | Administrateur : le rôle d'administrateur. |
-| Authentification | Session du navigateur (cookie `ContextIndex.Auth`) uniquement : les clés d'API et les jetons OAuth reçoivent `403` |
+| Accès | Administrateur : le rôle administrateur. |
+| Authentification | Session du navigateur (cookie `ContextIndex.Auth`) uniquement : les clés d'API et les jetons OAuth reçoivent `403` |
 | En-tête CSRF | `X-Requested-With: ContextIndex` avec la session du navigateur ([pourquoi](../authentication#the-csrf-header)) |
-| Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
+| Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
 
 **Paramètres**
 
 | Nom | Emplacement | Type | Obligatoire | Valeur par défaut | Description |
 |---|---|---|---|---|---|
-| `projectId` | chemin | chaîne | oui |  | Identifiant du projet (slug en minuscules, l'identifiant affiché sous Projets). |
-| `X-Requested-With` | en-tête | chaîne, parmi `ContextIndex` | oui | `ContextIndex` | Protection CSRF de la session du navigateur : les requêtes qui modifient l'état doivent envoyer exactement cet en-tête et cette valeur (préremplis ici). |
+| `projectId` | chemin | chaîne | oui |  | Id du projet (slug en minuscules, l'id affiché sous Projets). |
+| `X-Requested-With` | en-tête | chaîne, l'une des valeurs `ContextIndex` | oui | `ContextIndex` | Protection CSRF de la session du navigateur : les requêtes qui modifient l'état doivent envoyer exactement cet en-tête et cette valeur (prérempli ici). |
 
 **Corps de la requête** (obligatoire)
 
@@ -395,7 +395,7 @@ Vérifiez la cible, estimez la taille et la durée et répertoriez les avertisse
 |---|---|
 | `application/json` | [`StoragePlanRequest`](#schema-storageplanrequest) |
 
-Exemple (copie vers PostgreSQL) :
+Exemple (Copier vers PostgreSQL) :
 
 ```json
 {
@@ -406,15 +406,15 @@ Exemple (copie vers PostgreSQL) :
 
 **Réponses**
 
-| Code d'état | Signification | Corps |
+| Statut | Signification | Corps |
 |---|---|---|
-| `200` | OK | `application/json` : [`StorageChangePlan`](#schema-storagechangeplan) |
-| `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `401` | Non authentifié | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `403` | Interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `404` | Introuvable | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `409` | Conflit | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `429` | Trop de requêtes | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `200` | OK | `application/json` : [`StorageChangePlan`](#schema-storagechangeplan) |
+| `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `401` | Non autorisé | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `403` | Interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `404` | Introuvable | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `409` | Conflit | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `429` | Trop de requêtes | `application/problem+json` : [détails du problème](../errors#the-format) |
 
 **Exemple**
 
@@ -429,23 +429,23 @@ curl -X POST \
 
 ## `POST /api/v1/manage/projects/{projectId}/storage/change` {#post-manage-projects-projectid-storage-change}
 
-Déplacez le projet vers une nouvelle base de données : copie (migration des données) ou réindexation (reconstruction à partir des sources), sous forme de tâche en arrière-plan.
+Déplacer le projet vers une nouvelle base de données : copy (migration des données) ou reindex (reconstruction à partir des sources), sous forme de tâche d'arrière-plan.
 
-Nécessite confirmed=true et confirmProjectName égal au nom du projet. La base de données d'origine reste active jusqu'à la validation de la nouvelle, la bascule est atomique, les échecs entraînent un retour à l'état précédent et la base de données d'origine n'est jamais supprimée automatiquement.
+Nécessite confirmed=true et confirmProjectName égal au nom du projet. La base de données d'origine reste active jusqu'à la validation de la nouvelle, la bascule est atomique, les échecs sont annulés et la base de données d'origine n'est jamais supprimée automatiquement.
 
 | | |
 |---|---|
-| Accès | Administrateur : le rôle administrateur. |
-| Authentification | Session du navigateur (cookie `ContextIndex.Auth`) uniquement : les clés d'API et les jetons OAuth reçoivent `403` |
+| Accès | Administrateur : le rôle administrateur. |
+| Authentification | Session du navigateur (cookie `ContextIndex.Auth`) uniquement : les clés d'API et les jetons OAuth reçoivent `403` |
 | En-tête CSRF | `X-Requested-With: ContextIndex` avec la session du navigateur ([pourquoi](../authentication#the-csrf-header)) |
-| Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
+| Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
 
 **Paramètres**
 
 | Nom | Emplacement | Type | Obligatoire | Valeur par défaut | Description |
 |---|---|---|---|---|---|
-| `projectId` | chemin | chaîne | oui |  | Identifiant du projet (slug en minuscules, l'identifiant affiché sous Projets). |
-| `X-Requested-With` | en-tête | chaîne, parmi `ContextIndex` | oui | `ContextIndex` | Protection CSRF de la session du navigateur : les requêtes qui modifient l'état doivent envoyer exactement cet en-tête avec cette valeur (préremplis ici). |
+| `projectId` | chemin | chaîne | oui |  | Id du projet (slug en minuscules, l'id affiché sous Projets). |
+| `X-Requested-With` | en-tête | chaîne, l'une des valeurs `ContextIndex` | oui | `ContextIndex` | Protection CSRF de la session du navigateur : les requêtes qui modifient l'état doivent envoyer exactement cet en-tête et cette valeur (prérempli ici). |
 
 **Corps de la requête** (obligatoire)
 
@@ -453,7 +453,7 @@ Nécessite confirmed=true et confirmProjectName égal au nom du projet. La base 
 |---|---|
 | `application/json` | [`StorageChangeRequest`](#schema-storagechangerequest) |
 
-Exemple (copie des données vers PostgreSQL) :
+Exemple (Copier les données vers PostgreSQL) :
 
 ```json
 {
@@ -468,13 +468,13 @@ Exemple (copie des données vers PostgreSQL) :
 
 | Statut | Signification | Corps |
 |---|---|---|
-| `202` | Acceptée | `application/json` : [`StorageJobView`](#schema-storagejobview) |
-| `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `401` | Non authentifié | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `403` | Accès interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `404` | Introuvable | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `409` | Conflit | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `429` | Trop de requêtes | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `202` | Accepté | `application/json` : [`StorageJobView`](#schema-storagejobview) |
+| `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `401` | Non autorisé | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `403` | Interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `404` | Introuvable | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `409` | Conflit | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `429` | Trop de requêtes | `application/problem+json` : [détails du problème](../errors#the-format) |
 
 **Exemple**
 
@@ -489,21 +489,21 @@ curl -X POST \
 
 ## `POST /api/v1/manage/projects/{projectId}/storage/revert` {#post-manage-projects-projectid-storage-revert}
 
-Revenez à une ancienne base de données du projet (ou à la base de données partagée lorsque storageId vaut null) ; une exécution d'indexation la met à jour.
+Revenir à une base de données retirée du projet (ou à la base de données partagée lorsque storageId est null) ; une exécution d'indexation rattrape le retard.
 
 | | |
 |---|---|
-| Accès | Administrateur : le rôle administrateur. |
-| Authentification | Session du navigateur (cookie `ContextIndex.Auth`) uniquement : les clés d'API et les jetons OAuth reçoivent `403` |
+| Accès | Administrateur : le rôle administrateur. |
+| Authentification | Session du navigateur (cookie `ContextIndex.Auth`) uniquement : les clés d'API et les jetons OAuth reçoivent `403` |
 | En-tête CSRF | `X-Requested-With: ContextIndex` avec la session du navigateur ([pourquoi](../authentication#the-csrf-header)) |
-| Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
+| Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
 
 **Paramètres**
 
 | Nom | Emplacement | Type | Obligatoire | Valeur par défaut | Description |
 |---|---|---|---|---|---|
-| `projectId` | chemin | chaîne | oui |  | Identifiant du projet (slug en minuscules, l'identifiant affiché sous Projets). |
-| `X-Requested-With` | en-tête | chaîne, parmi `ContextIndex` | oui | `ContextIndex` | Protection CSRF de la session du navigateur : les requêtes qui modifient l'état doivent envoyer exactement cet en-tête avec cette valeur (préremplis ici). |
+| `projectId` | chemin | chaîne | oui |  | Id du projet (slug en minuscules, l'id affiché sous Projets). |
+| `X-Requested-With` | en-tête | chaîne, l'une des valeurs `ContextIndex` | oui | `ContextIndex` | Protection CSRF de la session du navigateur : les requêtes qui modifient l'état doivent envoyer exactement cet en-tête et cette valeur (prérempli ici). |
 
 **Corps de la requête** (obligatoire)
 
@@ -511,7 +511,7 @@ Revenez à une ancienne base de données du projet (ou à la base de données pa
 |---|---|
 | `application/json` | [`StorageRevertRequest`](#schema-storagerevertrequest) |
 
-Exemple (retour à une ancienne base de données) :
+Exemple (Retour à une base de données retirée) :
 
 ```json
 {
@@ -525,12 +525,12 @@ Exemple (retour à une ancienne base de données) :
 | Statut | Signification | Corps |
 |---|---|---|
 | `204` | Aucun contenu | Aucun corps |
-| `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `401` | Non authentifié | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `403` | Accès interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `404` | Introuvable | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `409` | Conflit | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `429` | Trop de requêtes | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `401` | Non autorisé | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `403` | Interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `404` | Introuvable | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `409` | Conflit | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `429` | Trop de requêtes | `application/problem+json` : [détails du problème](../errors#the-format) |
 
 **Exemple**
 
@@ -545,21 +545,21 @@ curl -X POST \
 
 ## `POST /api/v1/manage/projects/{projectId}/storage/purge-shared-copy` {#post-manage-projects-projectid-storage-purge-shared-copy}
 
-Retirez les lignes qu'un projet a laissées dans la base de données partagée après son déplacement vers sa propre base de données.
+Supprimer les lignes qu'un projet a laissées dans la base de données partagée après son passage à sa propre base de données.
 
 | | |
 |---|---|
-| Accès | Administrateur : le rôle administrateur. |
-| Authentification | Session du navigateur (cookie `ContextIndex.Auth`) uniquement : les clés d'API et les jetons OAuth reçoivent `403` |
+| Accès | Administrateur : le rôle administrateur. |
+| Authentification | Session du navigateur (cookie `ContextIndex.Auth`) uniquement : les clés d'API et les jetons OAuth reçoivent `403` |
 | En-tête CSRF | `X-Requested-With: ContextIndex` avec la session du navigateur ([pourquoi](../authentication#the-csrf-header)) |
-| Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
+| Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
 
 **Paramètres**
 
 | Nom | Emplacement | Type | Obligatoire | Valeur par défaut | Description |
 |---|---|---|---|---|---|
-| `projectId` | chemin | chaîne | oui |  | Identifiant du projet (slug en minuscules, l'identifiant affiché sous Projets). |
-| `X-Requested-With` | en-tête | chaîne, parmi `ContextIndex` | oui | `ContextIndex` | Protection CSRF de la session du navigateur : les requêtes qui modifient l'état doivent envoyer exactement cet en-tête avec cette valeur (préremplis ici). |
+| `projectId` | chemin | chaîne | oui |  | Id du projet (slug en minuscules, l'id affiché sous Projets). |
+| `X-Requested-With` | en-tête | chaîne, l'une des valeurs `ContextIndex` | oui | `ContextIndex` | Protection CSRF de la session du navigateur : les requêtes qui modifient l'état doivent envoyer exactement cet en-tête et cette valeur (prérempli ici). |
 
 **Corps de la requête** (obligatoire)
 
@@ -567,7 +567,7 @@ Retirez les lignes qu'un projet a laissées dans la base de données partagée a
 |---|---|
 | `application/json` | [`StorageConfirmationRequest`](#schema-storageconfirmationrequest) |
 
-Exemple (confirmation avec le nom du projet) :
+Exemple (Confirmer avec le nom du projet) :
 
 ```json
 {
@@ -580,12 +580,12 @@ Exemple (confirmation avec le nom du projet) :
 | Statut | Signification | Corps |
 |---|---|---|
 | `204` | Aucun contenu | Aucun corps |
-| `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `401` | Non authentifié | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `403` | Accès interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `404` | Introuvable | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `409` | Conflit | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `429` | Trop de requêtes | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `401` | Non autorisé | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `403` | Interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `404` | Introuvable | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `409` | Conflit | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `429` | Trop de requêtes | `application/problem+json` : [détails du problème](../errors#the-format) |
 
 **Exemple**
 
@@ -600,7 +600,7 @@ curl -X POST \
 
 ## Schémas {#schemas}
 
-Les objets JSON des requêtes et des réponses de cette page. Les noms des propriétés sont en `camelCase` ; les propriétés dont la valeur est `null` sont omises des réponses.
+Les objets JSON des requêtes et des réponses de cette page. Les noms des propriétés sont en `camelCase` ; les propriétés dont la valeur est `null` sont omises des réponses.
 
 ### `ConnectionBudget` {#schema-connectionbudget}
 
@@ -609,7 +609,7 @@ Les objets JSON des requêtes et des réponses de cette page. Les noms des propr
 | `processes` | entier (int32) | oui |  |
 | `worstCasePerProcess` | entier (int32) | oui |  |
 | `worstCase` | entier (int32) | oui |  |
-| `available` | entier (int32), nullable | oui |  |
+| `available` | entier (int32), accepte null | oui |  |
 | `canExceed` | booléen | oui |  |
 
 ### `ConnectionPoolView` {#schema-connectionpoolview}
@@ -617,19 +617,19 @@ Les objets JSON des requêtes et des réponses de cette page. Les noms des propr
 | Propriété | Type | Obligatoire | Description |
 |---|---|---|---|
 | `kind` | chaîne | oui |  |
-| `database` | chaîne, nullable | non |  |
+| `database` | chaîne, accepte null | non |  |
 | `settings` | [`PoolSettingsView`](#schema-poolsettingsview) | oui |  |
 | `pools` | entier (int32) | non |  |
 | `worstCase` | entier (int32) | non |  |
-| `inUse` | entier (int32), nullable | non |  |
-| `idle` | entier (int32), nullable | non |  |
+| `inUse` | entier (int32), accepte null | non |  |
+| `idle` | entier (int32), accepte null | non |  |
 
 ### `DatabaseConnectionsReport` {#schema-databaseconnectionsreport}
 
 | Propriété | Type | Obligatoire | Description |
 |---|---|---|---|
 | `managementProvider` | chaîne | oui |  |
-| `sqlite` | [`SqliteDatabaseView`](#schema-sqlitedatabaseview), nullable | non |  |
+| `sqlite` | [`SqliteDatabaseView`](#schema-sqlitedatabaseview), accepte null | non |  |
 | `servers` | tableau de [`PostgresServerConnections`](#schema-postgresserverconnections) | non |  |
 | `postgresProjectDatabases` | entier (int32) | non |  |
 | `postgresMaxOpenDatabases` | entier (int32) | non |  |
@@ -642,7 +642,7 @@ Les objets JSON des requêtes et des réponses de cette page. Les noms des propr
 | Propriété | Type | Obligatoire | Description |
 |---|---|---|---|
 | `connections` | [`DatabaseConnectionsReport`](#schema-databaseconnectionsreport) | oui |  |
-| `budgets` | dictionnaire de chaînes vers [`ConnectionBudget`](#schema-connectionbudget) | oui |  |
+| `budgets` | dictionnaire de chaînes vers des valeurs de type [`ConnectionBudget`](#schema-connectionbudget) | oui |  |
 
 ### `KnowledgeCounts` {#schema-knowledgecounts}
 
@@ -654,7 +654,7 @@ Les objets JSON des requêtes et des réponses de cette page. Les noms des propr
 | `entities` | entier (int64) | non |  |
 | `relations` | entier (int64) | non |  |
 | `resolvedRelations` | entier (int64) | non |  |
-| `embeddingsByModel` | dictionnaire de chaînes vers des entiers (int64) | non |  |
+| `embeddingsByModel` | dictionnaire de chaînes vers des valeurs de type entier (int64) | non |  |
 | `contentBytes` | entier (int64) | non |  |
 | `documentFingerprint` | chaîne | non |  |
 
@@ -670,7 +670,7 @@ Les objets JSON des requêtes et des réponses de cette page. Les noms des propr
 | `connectionIdleLifetimeSeconds` | entier (int32) | non |  |
 | `connectionLifetimeSeconds` | entier (int32) | non |  |
 | `multiplexing` | booléen | non |  |
-| `applicationName` | chaîne, nullable | non |  |
+| `applicationName` | chaîne, accepte null | non |  |
 
 ### `PostgresServerConnections` {#schema-postgresserverconnections}
 
@@ -678,11 +678,11 @@ Les objets JSON des requêtes et des réponses de cette page. Les noms des propr
 |---|---|---|---|
 | `server` | chaîne | oui |  |
 | `pools` | tableau de [`ConnectionPoolView`](#schema-connectionpoolview) | non |  |
-| `facts` | [`PostgresServerFacts`](#schema-postgresserverfacts), nullable | non |  |
-| `error` | chaîne, nullable | non |  |
-| `available` | entier (int32), nullable | non |  |
+| `facts` | [`PostgresServerFacts`](#schema-postgresserverfacts), accepte null | non |  |
+| `error` | chaîne, accepte null | non |  |
+| `available` | entier (int32), accepte null | non |  |
 | `worstCasePerProcess` | entier (int32) | non |  |
-| `contextIndexConnections` | entier (int32), nullable | non |  |
+| `contextIndexConnections` | entier (int32), accepte null | non |  |
 | `statesHidden` | booléen | non |  |
 
 ### `PostgresServerFacts` {#schema-postgresserverfacts}
@@ -694,7 +694,7 @@ Les objets JSON des requêtes et des réponses de cette page. Les noms des propr
 | `reservedConnections` | entier (int32) | non |  |
 | `clientConnections` | entier (int32) | non |  |
 | `activity` | tableau de [`ServerActivityRow`](#schema-serveractivityrow) | non |  |
-| `version` | chaîne, nullable | non |  |
+| `version` | chaîne, accepte null | non |  |
 
 ### `ProjectDatabaseView` {#schema-projectdatabaseview}
 
@@ -706,14 +706,14 @@ Les objets JSON des requêtes et des réponses de cette page. Les noms des propr
 | `state` | chaîne | oui |  |
 | `location` | chaîne | oui |  |
 | `slot` | entier (int32) | non |  |
-| `fallbackReason` | chaîne, nullable | non |  |
+| `fallbackReason` | chaîne, accepte null | non |  |
 | `createdAt` | chaîne (date-time) | non |  |
-| `activatedAt` | chaîne (date-time), nullable | non |  |
-| `retiredAt` | chaîne (date-time), nullable | non |  |
-| `retiredReason` | chaîne, nullable | non |  |
-| `lastCheckedAt` | chaîne (date-time), nullable | non |  |
-| `lastCheckHealthy` | booléen, nullable | non |  |
-| `lastCheckMessage` | chaîne, nullable | non |  |
+| `activatedAt` | chaîne (date-time), accepte null | non |  |
+| `retiredAt` | chaîne (date-time), accepte null | non |  |
+| `retiredReason` | chaîne, accepte null | non |  |
+| `lastCheckedAt` | chaîne (date-time), accepte null | non |  |
+| `lastCheckHealthy` | booléen, accepte null | non |  |
+| `lastCheckMessage` | chaîne, accepte null | non |  |
 
 ### `ProjectStorageDefaults` {#schema-projectstoragedefaults}
 
@@ -728,9 +728,9 @@ Les objets JSON des requêtes et des réponses de cette page. Les noms des propr
 | `projectId` | chaîne | oui |  |
 | `provider` | [`StorageProviderKind`](#schema-storageproviderkind) | non |  |
 | `layout` | [`StorageLayout`](#schema-storagelayout) | non |  |
-| `storageId` | chaîne (uuid), nullable | non |  |
+| `storageId` | chaîne (uuid), accepte null | non |  |
 | `state` | chaîne | non |  |
-| `fallbackReason` | chaîne, nullable | non |  |
+| `fallbackReason` | chaîne, accepte null | non |  |
 | `label` | chaîne | non |  |
 
 ### `ProjectStorageStatus` {#schema-projectstoragestatus}
@@ -742,21 +742,21 @@ Les objets JSON des requêtes et des réponses de cette page. Les noms des propr
 | `provider` | chaîne | oui |  |
 | `layout` | chaîne | oui |  |
 | `state` | chaîne | oui |  |
-| `healthy` | booléen, nullable | non |  |
-| `healthMessage` | chaîne, nullable | non |  |
-| `lastCheckedAt` | chaîne (date-time), nullable | non |  |
-| `sizeBytes` | entier (int64), nullable | non |  |
-| `location` | chaîne, nullable | non |  |
-| `databaseId` | chaîne (uuid), nullable | non |  |
-| `fallbackReason` | chaîne, nullable | non |  |
-| `activatedAt` | chaîne (date-time), nullable | non |  |
+| `healthy` | booléen, accepte null | non |  |
+| `healthMessage` | chaîne, accepte null | non |  |
+| `lastCheckedAt` | chaîne (date-time), accepte null | non |  |
+| `sizeBytes` | entier (int64), accepte null | non |  |
+| `location` | chaîne, accepte null | non |  |
+| `databaseId` | chaîne (uuid), accepte null | non |  |
+| `fallbackReason` | chaîne, accepte null | non |  |
+| `activatedAt` | chaîne (date-time), accepte null | non |  |
 | `schemaVersion` | entier (int32) | non |  |
 | `indexingRunning` | booléen | non |  |
-| `lastIndexStatus` | chaîne, nullable | non |  |
-| `lastIndexedAt` | chaîne (date-time), nullable | non |  |
-| `migration` | [`StorageJobView`](#schema-storagejobview), nullable | non |  |
-| `sharedCopyDocuments` | entier (int64), nullable | non |  |
-| `chunks` | entier (int64), nullable | non |  |
+| `lastIndexStatus` | chaîne, accepte null | non |  |
+| `lastIndexedAt` | chaîne (date-time), accepte null | non |  |
+| `migration` | [`StorageJobView`](#schema-storagejobview), accepte null | non |  |
+| `sharedCopyDocuments` | entier (int64), accepte null | non |  |
+| `chunks` | entier (int64), accepte null | non |  |
 | `largeSqliteTier` | entier (int32) | non |  |
 
 ### `ServerActivityRow` {#schema-serveractivityrow}
@@ -772,13 +772,13 @@ Les objets JSON des requêtes et des réponses de cette page. Les noms des propr
 
 | Propriété | Type | Obligatoire | Description |
 |---|---|---|---|
-| `file` | chaîne, nullable | non |  |
-| `sizeBytes` | entier (int64), nullable | non |  |
-| `journalMode` | chaîne, nullable | non |  |
-| `busyTimeoutMilliseconds` | entier (int32), nullable | non |  |
+| `file` | chaîne, accepte null | non |  |
+| `sizeBytes` | entier (int64), accepte null | non |  |
+| `journalMode` | chaîne, accepte null | non |  |
+| `busyTimeoutMilliseconds` | entier (int32), accepte null | non |  |
 | `commandTimeoutSeconds` | entier (int32) | non |  |
 | `projectDatabases` | entier (int32) | non |  |
-| `projectDirectory` | chaîne, nullable | non |  |
+| `projectDirectory` | chaîne, accepte null | non |  |
 
 ### `StorageChangePlan` {#schema-storagechangeplan}
 
@@ -794,7 +794,7 @@ Les objets JSON des requêtes et des réponses de cette page. Les noms des propr
 | `warnings` | tableau de chaînes | non |  |
 | `source` | [`KnowledgeCounts`](#schema-knowledgecounts) | oui |  |
 | `estimatedBytes` | entier (int64) | non |  |
-| `freeBytes` | entier (int64), nullable | non |  |
+| `freeBytes` | entier (int64), accepte null | non |  |
 | `estimatedSeconds` | entier (int32) | non |  |
 | `embeddingModels` | tableau de chaînes | non |  |
 
@@ -802,16 +802,16 @@ Les objets JSON des requêtes et des réponses de cette page. Les noms des propr
 
 | Propriété | Type | Obligatoire | Description |
 |---|---|---|---|
-| `targetProvider` | chaîne, nullable | non |  |
-| `method` | chaîne, nullable | non |  |
+| `targetProvider` | chaîne, accepte null | non |  |
+| `method` | chaîne, accepte null | non |  |
 | `confirmed` | booléen | non |  |
-| `confirmProjectName` | chaîne, nullable | non |  |
+| `confirmProjectName` | chaîne, accepte null | non |  |
 
 ### `StorageConfirmationRequest` {#schema-storageconfirmationrequest}
 
 | Propriété | Type | Obligatoire | Description |
 |---|---|---|---|
-| `confirmProjectName` | chaîne, nullable | oui |  |
+| `confirmProjectName` | chaîne, accepte null | oui |  |
 
 ### `StorageDefaultsResponse` {#schema-storagedefaultsresponse}
 
@@ -830,39 +830,39 @@ Les objets JSON des requêtes et des réponses de cette page. Les noms des propr
 | `method` | chaîne | oui |  |
 | `status` | chaîne | oui |  |
 | `targetProvider` | chaîne | oui |  |
-| `sourceStorageId` | chaîne (uuid), nullable | non |  |
+| `sourceStorageId` | chaîne (uuid), accepte null | non |  |
 | `targetStorageId` | chaîne (uuid) | non |  |
 | `progress` | entier (int32) | non |  |
-| `phase` | chaîne, nullable | non |  |
-| `message` | chaîne, nullable | non |  |
-| `error` | chaîne, nullable | non |  |
+| `phase` | chaîne, accepte null | non |  |
+| `message` | chaîne, accepte null | non |  |
+| `error` | chaîne, accepte null | non |  |
 | `requestedBy` | chaîne | oui |  |
 | `createdAt` | chaîne (date-time) | non |  |
-| `startedAt` | chaîne (date-time), nullable | non |  |
-| `finishedAt` | chaîne (date-time), nullable | non |  |
-| `validation` | [`StorageValidationReport`](#schema-storagevalidationreport), nullable | non |  |
+| `startedAt` | chaîne (date-time), accepte null | non |  |
+| `finishedAt` | chaîne (date-time), accepte null | non |  |
+| `validation` | [`StorageValidationReport`](#schema-storagevalidationreport), accepte null | non |  |
 
 ### `StorageLayout` {#schema-storagelayout}
 
-Type : parmi `Shared`, `Dedicated`.
+Type : l'une des valeurs `Shared`, `Dedicated`.
 
 ### `StoragePlanRequest` {#schema-storageplanrequest}
 
 | Propriété | Type | Obligatoire | Description |
 |---|---|---|---|
-| `targetProvider` | chaîne, nullable | oui |  |
-| `method` | chaîne, nullable | oui |  |
+| `targetProvider` | chaîne, accepte null | oui |  |
+| `method` | chaîne, accepte null | oui |  |
 
 ### `StorageProviderKind` {#schema-storageproviderkind}
 
-Type : parmi `Sqlite`, `PostgreSql`.
+Type : l'une des valeurs `Sqlite`, `PostgreSql`.
 
 ### `StorageRevertRequest` {#schema-storagerevertrequest}
 
 | Propriété | Type | Obligatoire | Description |
 |---|---|---|---|
-| `storageId` | chaîne (uuid), nullable | oui |  |
-| `confirmProjectName` | chaîne, nullable | oui |  |
+| `storageId` | chaîne (uuid), accepte null | oui |  |
+| `confirmProjectName` | chaîne, accepte null | oui |  |
 
 ### `StorageValidationCheck` {#schema-storagevalidationcheck}
 

@@ -23,7 +23,7 @@ toc_max_heading_level: 2
 
 | | |
 |---|---|
-| Πρόσβαση | Συνεδρία: συνδεδεμένος χρήστης. Τα τελικά σημεία ενός έργου ελέγχουν επίσης το δικαίωμα σε αυτό το έργο ([ποιος μπορεί να καλεί τι](../authentication#who-may-call-what)). |
+| Πρόσβαση | Συνεδρία: συνδεδεμένος χρήστης. Τα τελικά σημεία ενός έργου ελέγχουν επίσης το δικαίωμα πρόσβασης σε αυτό το έργο ([ποιος μπορεί να καλέσει τι](../authentication#who-may-call-what)). |
 | Έλεγχος ταυτότητας | Μόνο συνεδρία προγράμματος περιήγησης (cookie `ContextIndex.Auth`): τα κλειδιά API και τα tokens OAuth λαμβάνουν `403` |
 | Όριο ρυθμού αιτημάτων | [API](../versioning#rate-limits): ανά κλειδί API, διαφορετικά ανά χρήστη, διαφορετικά ανά διεύθυνση πελάτη |
 
@@ -31,8 +31,8 @@ toc_max_heading_level: 2
 
 | Όνομα | Θέση | Τύπος | Υποχρεωτικό | Προεπιλογή | Περιγραφή |
 |---|---|---|---|---|---|
-| `projectId` | query | string | όχι |  | Μόνο αυτό το έργο (id έργου). Παραλείψτε το για κάθε έργο στο οποίο έχετε πρόσβαση. |
-| `days` | query | integer (int32) | όχι | `30` | Αριθμός ημερών πίσω από σήμερα.<br/>Εύρος: 1 έως 3660. |
+| `projectId` | ερώτημα | συμβολοσειρά | όχι |  | Μόνο αυτό το έργο (id έργου). Παραλείψτε το για κάθε έργο στο οποίο έχετε πρόσβαση. |
+| `days` | ερώτημα | ακέραιος (int32) | όχι | `30` | Αριθμός ημερών πίσω από σήμερα.<br/>Εύρος: 1 έως 3660. |
 
 **Αποκρίσεις**
 
@@ -58,7 +58,7 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 | | |
 |---|---|
-| Πρόσβαση | Συνεδρία: συνδεδεμένος χρήστης. Τα τελικά σημεία ενός έργου ελέγχουν επίσης το δικαίωμα σε αυτό το έργο ([ποιος μπορεί να καλεί τι](../authentication#who-may-call-what)). |
+| Πρόσβαση | Συνεδρία: συνδεδεμένος χρήστης. Τα τελικά σημεία ενός έργου ελέγχουν επίσης το δικαίωμα πρόσβασης σε αυτό το έργο ([ποιος μπορεί να καλέσει τι](../authentication#who-may-call-what)). |
 | Έλεγχος ταυτότητας | Μόνο συνεδρία προγράμματος περιήγησης (cookie `ContextIndex.Auth`): τα κλειδιά API και τα tokens OAuth λαμβάνουν `403` |
 | Όριο ρυθμού αιτημάτων | [API](../versioning#rate-limits): ανά κλειδί API, διαφορετικά ανά χρήστη, διαφορετικά ανά διεύθυνση πελάτη |
 
@@ -66,14 +66,14 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 | Όνομα | Θέση | Τύπος | Υποχρεωτικό | Προεπιλογή | Περιγραφή |
 |---|---|---|---|---|---|
-| `projectId` | query | string | όχι |  | Μόνο αυτό το έργο (id έργου). Παραλείψτε το για κάθε έργο στο οποίο έχετε πρόσβαση. |
-| `days` | query | integer (int32) | όχι | `30` | Αριθμός ημερών πίσω από σήμερα.<br/>Εύρος: 1 έως 3660. |
+| `projectId` | ερώτημα | συμβολοσειρά | όχι |  | Μόνο αυτό το έργο (id έργου). Παραλείψτε το για κάθε έργο στο οποίο έχετε πρόσβαση. |
+| `days` | ερώτημα | ακέραιος (int32) | όχι | `30` | Αριθμός ημερών πίσω από σήμερα.<br/>Εύρος: 1 έως 3660. |
 
 **Αποκρίσεις**
 
 | Κατάσταση | Σημασία | Σώμα |
 |---|---|---|
-| `200` | OK | `text/html`: string |
+| `200` | OK | `text/html`: συμβολοσειρά |
 | `400` | Μη έγκυρο αίτημα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
 | `401` | Μη εξουσιοδοτημένο | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
 | `403` | Απαγορεύεται | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
@@ -93,7 +93,7 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 | | |
 |---|---|
-| Πρόσβαση | Συνεδρία: συνδεδεμένος χρήστης. Τα τελικά σημεία ενός έργου ελέγχουν επίσης το δικαίωμα σε αυτό το έργο ([ποιος μπορεί να καλεί τι](../authentication#who-may-call-what)). |
+| Πρόσβαση | Συνεδρία: συνδεδεμένος χρήστης. Τα τελικά σημεία ενός έργου ελέγχουν επίσης το δικαίωμα πρόσβασης σε αυτό το έργο ([ποιος μπορεί να καλέσει τι](../authentication#who-may-call-what)). |
 | Έλεγχος ταυτότητας | Μόνο συνεδρία προγράμματος περιήγησης (cookie `ContextIndex.Auth`): τα κλειδιά API και τα tokens OAuth λαμβάνουν `403` |
 | Όριο ρυθμού αιτημάτων | [API](../versioning#rate-limits): ανά κλειδί API, διαφορετικά ανά χρήστη, διαφορετικά ανά διεύθυνση πελάτη |
 
@@ -101,14 +101,14 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 | Όνομα | Θέση | Τύπος | Υποχρεωτικό | Προεπιλογή | Περιγραφή |
 |---|---|---|---|---|---|
-| `projectId` | query | string | όχι |  | Μόνο αυτό το έργο (id έργου). Παραλείψτε το για κάθε έργο στο οποίο έχετε πρόσβαση. |
-| `days` | query | integer (int32) | όχι | `30` | Αριθμός ημερών πίσω από σήμερα.<br/>Εύρος: 1 έως 3660. |
+| `projectId` | ερώτημα | συμβολοσειρά | όχι |  | Μόνο αυτό το έργο (id έργου). Παραλείψτε το για κάθε έργο στο οποίο έχετε πρόσβαση. |
+| `days` | ερώτημα | ακέραιος (int32) | όχι | `30` | Αριθμός ημερών πίσω από σήμερα.<br/>Εύρος: 1 έως 3660. |
 
 **Αποκρίσεις**
 
 | Κατάσταση | Σημασία | Σώμα |
 |---|---|---|
-| `200` | OK | `application/pdf`: string (byte) |
+| `200` | OK | `application/pdf`: συμβολοσειρά (byte) |
 | `400` | Μη έγκυρο αίτημα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
 | `401` | Μη εξουσιοδοτημένο | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
 | `403` | Απαγορεύεται | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
@@ -131,75 +131,75 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 | Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
 |---|---|---|---|
-| `name` | string | ναι |  |
-| `count` | integer (int64) | ναι |  |
+| `name` | συμβολοσειρά | ναι |  |
+| `count` | ακέραιος (int64) | ναι |  |
 
 ### `DailyPoint` {#schema-dailypoint}
 
 | Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
 |---|---|---|---|
-| `day` | string (date) | ναι |  |
-| `count` | integer (int64) | ναι |  |
-| `averageMs` | number (double) | ναι |  |
+| `day` | συμβολοσειρά (date) | ναι |  |
+| `count` | ακέραιος (int64) | ναι |  |
+| `averageMs` | αριθμός (double) | ναι |  |
 
 ### `DashboardStatistics` {#schema-dashboardstatistics}
 
 | Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
 |---|---|---|---|
-| `generatedAt` | string (date-time) | όχι |  |
-| `periodDays` | integer (int32) | όχι |  |
-| `projectFilter` | string, με δυνατότητα τιμής null | όχι |  |
-| `projects` | integer (int32) | όχι |  |
-| `documents` | integer (int64) | όχι |  |
-| `markdownDocuments` | integer (int64) | όχι |  |
-| `sourceCodeFiles` | integer (int64) | όχι |  |
-| `chunks` | integer (int64) | όχι |  |
-| `entities` | integer (int64) | όχι |  |
-| `relations` | integer (int64) | όχι |  |
-| `unresolvedRelations` | integer (int64) | όχι |  |
-| `embeddedChunks` | integer (int64) | όχι |  |
-| `sections` | integer (int64) | όχι |  |
+| `generatedAt` | συμβολοσειρά (date-time) | όχι |  |
+| `periodDays` | ακέραιος (int32) | όχι |  |
+| `projectFilter` | συμβολοσειρά, με δυνατότητα null | όχι |  |
+| `projects` | ακέραιος (int32) | όχι |  |
+| `documents` | ακέραιος (int64) | όχι |  |
+| `markdownDocuments` | ακέραιος (int64) | όχι |  |
+| `sourceCodeFiles` | ακέραιος (int64) | όχι |  |
+| `chunks` | ακέραιος (int64) | όχι |  |
+| `entities` | ακέραιος (int64) | όχι |  |
+| `relations` | ακέραιος (int64) | όχι |  |
+| `unresolvedRelations` | ακέραιος (int64) | όχι |  |
+| `embeddedChunks` | ακέραιος (int64) | όχι |  |
+| `sections` | ακέραιος (int64) | όχι |  |
 | `documentsByKind` | πίνακας από [`CountItem`](#schema-countitem) | όχι |  |
 | `entitiesByKind` | πίνακας από [`CountItem`](#schema-countitem) | όχι |  |
 | `relationsByCertainty` | πίνακας από [`CountItem`](#schema-countitem) | όχι |  |
 | `embeddingsByModel` | πίνακας από [`CountItem`](#schema-countitem) | όχι |  |
 | `perProject` | πίνακας από [`ProjectStatisticsRow`](#schema-projectstatisticsrow) | όχι |  |
-| `runsInPeriod` | integer (int32) | όχι |  |
-| `failedRunsInPeriod` | integer (int32) | όχι |  |
-| `fileErrorsInPeriod` | integer (int32) | όχι |  |
+| `runsInPeriod` | ακέραιος (int32) | όχι |  |
+| `failedRunsInPeriod` | ακέραιος (int32) | όχι |  |
+| `fileErrorsInPeriod` | ακέραιος (int32) | όχι |  |
 | `runsByStatus` | πίνακας από [`CountItem`](#schema-countitem) | όχι |  |
-| `lastSuccessfulIndex` | string (date-time), με δυνατότητα τιμής null | όχι |  |
-| `searchRequests` | integer (int64) | όχι |  |
-| `searchAverageMs` | number (double) | όχι |  |
-| `searchP95Ms` | number (double) | όχι |  |
-| `mcpRequests` | integer (int64) | όχι |  |
+| `lastSuccessfulIndex` | συμβολοσειρά (date-time), με δυνατότητα null | όχι |  |
+| `searchRequests` | ακέραιος (int64) | όχι |  |
+| `searchAverageMs` | αριθμός (double) | όχι |  |
+| `searchP95Ms` | αριθμός (double) | όχι |  |
+| `mcpRequests` | ακέραιος (int64) | όχι |  |
 | `mcpByOperation` | πίνακας από [`CountItem`](#schema-countitem) | όχι |  |
 | `requestsByChannel` | πίνακας από [`CountItem`](#schema-countitem) | όχι |  |
 | `searchesPerDay` | πίνακας από [`DailyPoint`](#schema-dailypoint) | όχι |  |
-| `databaseSizeBytes` | integer (int64), με δυνατότητα τιμής null | όχι |  |
-| `storageProvider` | string | όχι |  |
-| `storageDescription` | string | όχι |  |
+| `databaseSizeBytes` | ακέραιος (int64), με δυνατότητα null | όχι |  |
+| `storageProvider` | συμβολοσειρά | όχι |  |
+| `storageDescription` | συμβολοσειρά | όχι |  |
 
 ### `ProjectStatisticsRow` {#schema-projectstatisticsrow}
 
 | Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
 |---|---|---|---|
-| `projectId` | string | ναι |  |
-| `name` | string | ναι |  |
-| `enabled` | boolean | όχι |  |
-| `documents` | integer (int64) | όχι |  |
-| `markdownDocuments` | integer (int64) | όχι |  |
-| `sourceCodeFiles` | integer (int64) | όχι |  |
-| `chunks` | integer (int64) | όχι |  |
-| `entities` | integer (int64) | όχι |  |
-| `relations` | integer (int64) | όχι |  |
-| `unresolvedRelations` | integer (int64) | όχι |  |
-| `embeddedChunks` | integer (int64) | όχι |  |
-| `embeddingCoverage` | number (double) | όχι |  |
-| `contentBytes` | integer (int64) | όχι |  |
-| `lastSuccessfulIndex` | string (date-time), με δυνατότητα τιμής null | όχι |  |
-| `lastRunStatus` | string, με δυνατότητα τιμής null | όχι |  |
-| `failedRuns` | integer (int32) | όχι |  |
-| `fileErrors` | integer (int32) | όχι |  |
+| `projectId` | συμβολοσειρά | ναι |  |
+| `name` | συμβολοσειρά | ναι |  |
+| `enabled` | λογική τιμή | όχι |  |
+| `documents` | ακέραιος (int64) | όχι |  |
+| `markdownDocuments` | ακέραιος (int64) | όχι |  |
+| `sourceCodeFiles` | ακέραιος (int64) | όχι |  |
+| `chunks` | ακέραιος (int64) | όχι |  |
+| `entities` | ακέραιος (int64) | όχι |  |
+| `relations` | ακέραιος (int64) | όχι |  |
+| `unresolvedRelations` | ακέραιος (int64) | όχι |  |
+| `embeddedChunks` | ακέραιος (int64) | όχι |  |
+| `embeddingCoverage` | αριθμός (double) | όχι |  |
+| `contentBytes` | ακέραιος (int64) | όχι |  |
+| `lastSuccessfulIndex` | συμβολοσειρά (date-time), με δυνατότητα null | όχι |  |
+| `lastRunStatus` | συμβολοσειρά, με δυνατότητα null | όχι |  |
+| `failedRuns` | ακέραιος (int32) | όχι |  |
+| `fileErrors` | ακέραιος (int32) | όχι |  |
 
 {/* END GENERATED API REFERENCE */}

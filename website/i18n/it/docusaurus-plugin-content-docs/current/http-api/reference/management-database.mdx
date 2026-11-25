@@ -14,8 +14,8 @@ Come leggere questa pagina e gli esempi `curl`: [Riferimento API](../reference).
 | Endpoint | Riepilogo | Accesso |
 |---|---|---|
 | [`GET /api/v1/admin/database`](#get-admin-database) | Il database di gestione in uso e una selezione salvata in attesa di un riavvio (mai una stringa di connessione). | Amministratore |
-| [`POST /api/v1/admin/database/test`](#post-admin-database-test) | Verificare un database di gestione: raggiungibilità, compatibilità, pgvector e, per PostgreSQL, se il ruolo può creare database (CREATEDB). | Amministratore |
-| [`PUT /api/v1/admin/database/selection`](#put-admin-database-selection) | Selezionare il database di gestione (diventa effettivo dopo un riavvio; il nuovo database è inizialmente vuoto, non viene migrato nulla). | Amministratore |
+| [`POST /api/v1/admin/database/test`](#post-admin-database-test) | Verificare un database di gestione: raggiungibile, supportato, pgvector e, per PostgreSQL, se il ruolo può creare database (CREATEDB). | Amministratore |
+| [`PUT /api/v1/admin/database/selection`](#put-admin-database-selection) | Selezionare il database di gestione (ha effetto dopo un riavvio; il nuovo database parte vuoto, non viene migrato nulla). | Amministratore |
 
 ## `GET /api/v1/admin/database` {#get-admin-database}
 
@@ -48,9 +48,9 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 ## `POST /api/v1/admin/database/test` {#post-admin-database-test}
 
-Verificare un database di gestione: raggiungibilità, compatibilità, pgvector e, per PostgreSQL, se il ruolo può creare database (CREATEDB).
+Verificare un database di gestione: raggiungibile, supportato, pgvector e, per PostgreSQL, se il ruolo può creare database (CREATEDB).
 
-Restituisce success=false con canCreateDatabases=false e privilege (la correzione ALTER ROLE ... CREATEDB;) quando il ruolo PostgreSQL non può creare database: ogni progetto può avere un proprio database. useSavedConnection=true costruisce la connessione a partire dalla Connessione PostgreSQL salvata sul server (la password non viene mai restituita).
+success=false con canCreateDatabases=false e privilege (la correzione ALTER ROLE ... CREATEDB;) quando il ruolo PostgreSQL non può creare database: ogni progetto può avere un proprio database. useSavedConnection=true costruisce la connessione sul server a partire dalla connessione PostgreSQL salvata (la password non viene mai restituita).
 
 | | |
 |---|---|
@@ -63,7 +63,7 @@ Restituisce success=false con canCreateDatabases=false e privilege (la correzion
 
 | Nome | Posizione | Tipo | Obbligatorio | Valore predefinito | Descrizione |
 |---|---|---|---|---|---|
-| `X-Requested-With` | intestazione | stringa, uno tra `ContextIndex` | sì | `ContextIndex` | Protezione CSRF della sessione del browser: le richieste che modificano lo stato devono inviare esattamente questa intestazione e questo valore (già compilati qui). |
+| `X-Requested-With` | intestazione | stringa, uno dei valori `ContextIndex` | sì | `ContextIndex` | Protezione CSRF della sessione del browser: le richieste che modificano lo stato devono inviare esattamente questo header con questo valore (precompilato qui). |
 
 **Corpo della richiesta** (obbligatorio)
 
@@ -106,9 +106,9 @@ curl -X POST \
 
 ## `PUT /api/v1/admin/database/selection` {#put-admin-database-selection}
 
-Selezionare il database di gestione (diventa effettivo dopo un riavvio; il nuovo database è inizialmente vuoto, non viene migrato nulla).
+Selezionare il database di gestione (ha effetto dopo un riavvio; il nuovo database parte vuoto, non viene migrato nulla).
 
-Utenti, impostazioni, chiavi API, progetti e cronologia non vengono trasferiti. Un ruolo PostgreSQL che non può creare database viene rifiutato con 409 e il codice create-database-privilege-missing; viene restituito 409 anche quando il database è impostato tramite configurazione.
+Utenti, impostazioni, chiavi API, progetti e cronologia non vengono spostati. Un ruolo PostgreSQL che non può creare database viene rifiutato con 409 e il codice create-database-privilege-missing; 409 anche quando il database è impostato dalla configurazione.
 
 | | |
 |---|---|
@@ -121,7 +121,7 @@ Utenti, impostazioni, chiavi API, progetti e cronologia non vengono trasferiti. 
 
 | Nome | Posizione | Tipo | Obbligatorio | Valore predefinito | Descrizione |
 |---|---|---|---|---|---|
-| `X-Requested-With` | intestazione | stringa, uno tra `ContextIndex` | sì | `ContextIndex` | Protezione CSRF della sessione del browser: le richieste che modificano lo stato devono inviare esattamente questa intestazione e questo valore (già compilati qui). |
+| `X-Requested-With` | intestazione | stringa, uno dei valori `ContextIndex` | sì | `ContextIndex` | Protezione CSRF della sessione del browser: le richieste che modificano lo stato devono inviare esattamente questo header con questo valore (precompilato qui). |
 
 **Corpo della richiesta** (obbligatorio)
 
