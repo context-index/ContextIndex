@@ -19,8 +19,6 @@ public static class PluginCommands
     public static async Task<int> RunAsync(IServiceProvider services, ParsedCommand parsed)
     {
         var sub = parsed.Arguments.FirstOrDefault() ?? "list";
-        // The extension points of plugin API 1.3 and the plugin catalog (ExtensionPointCommands).
-        if (ExtensionPointCommands.Subcommands.Contains(sub)) return await ExtensionPointCommands.RunAsync(services, parsed);
         using var scope = services.CreateScope();
         switch (sub)
         {

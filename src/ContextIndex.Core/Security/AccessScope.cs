@@ -58,7 +58,13 @@ public static class ApiKeyScopes
     /// <summary>Administration over the HTTP API (channel api only); the owner must be an administrator (checked at every request). Implies write.</summary>
     public const string Admin = "admin";
 
-    public static readonly IReadOnlyList<string> All = [Read, Write, Admin];
+    /// <summary>
+    /// The MCP tools of plugins that change data (extension point <c>mcp-tools</c>, plugin API 1.3; <c>McpToolScopes.Write</c>): counts on MCP only and is
+    /// independent of write and admin (the built-in MCP tools stay read-only).
+    /// </summary>
+    public const string McpWrite = "mcp:write";
+
+    public static readonly IReadOnlyList<string> All = [Read, Write, Admin, McpWrite];
 
     /// <summary>The normalized scopes of a request (lower case, known values, admin implies write, read always); unknown values throw.</summary>
     public static IReadOnlyList<string> Normalize(IEnumerable<string>? scopes)
@@ -119,10 +125,12 @@ public sealed record AccessScope
     public IReadOnlyList<string> ApiKeyScopes { get; init; } = [];
 
     /// <summary>
-    /// True for requests with an API key that only reads (no write or admin scope, or one used outside the HTTP API such as MCP):
-    /// such requests never change anything, whatever the owner may do in the user interface.
+    /// True for requests with an API key that only reads (no write or admin scope, or one used outside the HTTP API such as MCP, except a key
+    /// with <see cref="ApiKeyScopes.McpWrite"/> on MCP, whose plugin MCP tools may change data): such requests never change anything, whatever
+    /// the owner may do in the user interface.
     /// </summary>
-    public bool IsReadOnlyApiKey => ApiKeyId is not null && !ApiKeyScopes.Contains(Security.ApiKeyScopes.Write);
+    public bool IsReadOnlyApiKey => ApiKeyId is not null && !ApiKeyScopes.Contains(Security.ApiKeyScopes.Write)
+                                    && !(Channel == "mcp" && ApiKeyScopes.Contains(Security.ApiKeyScopes.McpWrite));
 
     public bool CanRead(string projectId) => IsAuthenticated && (ReadableProjects is null || ReadableProjects.Contains(projectId));
     public bool CanManage(string projectId) =>

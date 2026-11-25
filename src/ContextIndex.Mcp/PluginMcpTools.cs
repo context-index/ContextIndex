@@ -152,7 +152,7 @@ public static class PluginMcpTools
         if (access is null) return null;
         var scope = await access.GetScopeAsync(cancellationToken);
         if (!scope.IsAuthenticated) return null;
-        var scopes = new List<string>();
+        var scopes = new List<string>(scope.ApiKeyScopes);
         if (user is not null)
         {
             scopes.AddRange(user.FindAll(ApiKeyScopeClaim).Select(c => c.Value));
