@@ -1,0 +1,75 @@
+{
+  "voice": "af_heart",
+  "lang": "en-us",
+  "speed": 0.94,
+  "fps": 30,
+  "overlap": 20,
+  "sentencePause": 0.4,
+  "scenes": [
+    {
+      "id": "opening",
+      "lead": 36,
+      "tail": 30,
+      "minFrames": 150,
+      "anim": 76,
+      "lines": [
+        {"text": "This is ContextIndex.", "say": "This is Context Index."},
+        {"text": "Your code and docs, understood."}
+      ]
+    },
+    {
+      "id": "overview",
+      "lead": 16,
+      "tail": 40,
+      "minFrames": 210,
+      "anim": 90,
+      "lines": [
+        {"text": "Add your projects, and ContextIndex indexes code, documentation and database schemas.", "say": "Add your projects, and Context Index indexes code, documentation, and database schemas."},
+        {"text": "It works offline, on your own machine."}
+      ]
+    },
+    {
+      "id": "search",
+      "lead": 16,
+      "tail": 44,
+      "minFrames": 240,
+      "anim": 120,
+      "lines": [
+        {"text": "Hybrid search combines keywords and meaning in one query."},
+        {"text": "The knowledge graph shows how files and symbols connect."}
+      ]
+    },
+    {
+      "id": "chat",
+      "lead": 16,
+      "tail": 44,
+      "minFrames": 270,
+      "anim": 136,
+      "lines": [
+        {"text": "Ask a question in plain language."},
+        {"text": "A local model answers from your index and cites the files it used."}
+      ]
+    },
+    {
+      "id": "models",
+      "lead": 16,
+      "tail": 44,
+      "minFrames": 240,
+      "anim": 80,
+      "lines": [
+        {"text": "Models run on your GPU, your CPU, or both: the layers go where your hardware has room."},
+        {"text": "And through MCP, your coding agent can use the same index."}
+      ]
+    },
+    {
+      "id": "end",
+      "lead": 26,
+      "tail": 84,
+      "minFrames": 150,
+      "anim": 46,
+      "lines": [
+        {"text": "ContextIndex. Source-available and self-hosted.", "say": "Context Index. Source available, and self-hosted."}
+      ]
+    }
+  ]
+}

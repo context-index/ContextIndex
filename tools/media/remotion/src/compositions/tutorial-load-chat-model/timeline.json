@@ -1,0 +1,55 @@
+{
+  "fps": 30,
+  "pre": 54,
+  "totalFrames": 2239,
+  "lines": [
+    {
+      "id": "intro",
+      "text": "Here's how to load a local chat model in ContextIndex, and choose the hardware it runs on.",
+      "start": 3.254,
+      "end": 8.434
+    },
+    {
+      "id": "open",
+      "text": "As an administrator, open Local AI models in the sidebar.",
+      "start": 9.348,
+      "end": 13.359
+    },
+    {
+      "id": "pick",
+      "text": "Scroll down to the curated models. Installed models are marked; we'll use IBM Granite 3.3 2B.",
+      "start": 14.266,
+      "end": 21.857
+    },
+    {
+      "id": "device",
+      "text": "Every model has its own device. Automatic follows the global setting, CPU only keeps it off the graphics card, or you can pin one GPU. Let's pick the NVIDIA RTX 5080.",
+      "start": 22.765,
+      "end": 35.567
+    },
+    {
+      "id": "load",
+      "text": "Click Load, and the model warms up. The progress shows each phase: reading the file, moving its layers onto the GPU, and on the first load, a short GPU test.",
+      "start": 36.523,
+      "end": 48.862
+    },
+    {
+      "id": "running",
+      "text": "Once it's ready, the card shows the device and its layers, the memory it reserves, and its speed in tokens per second while it answers.",
+      "start": 49.771,
+      "end": 58.748
+    },
+    {
+      "id": "unload",
+      "text": "When you no longer need it, click Eject to free the memory.",
+      "start": 59.648,
+      "end": 63.01
+    },
+    {
+      "id": "close",
+      "text": "That's it: your model runs locally, on the hardware you chose.",
+      "start": 63.914,
+      "end": 67.772
+    }
+  ]
+}

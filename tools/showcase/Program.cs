@@ -10,15 +10,17 @@ namespace ContextIndex.Showcase
     //       [--steps dashboard,search,graph,developers,models,chat,arabic] [--compose-only] [--only hero,bento] [--hash-embeddings]
     // Documentation screenshots (website/):
     //   dotnet run --project tools/showcase -c Release -- --scenario docs [--work <dir>] [--cache <dir>] [--site <dir>] [--screenshots <dir>]
-    //       [--langs en,de,fr,es,it,pt,tr,el,ar]
+    //       [--langs en,de,fr,es,it,pt,tr,el,ar] [--themes light,dark] [--compare-with <dir of the previous images>]
     //       [--postgres-admin <connection string>] [--chat-models id,id] [--docs-steps setup,models,troubleshooting] [--hash-embeddings]
     //       [--compose-only | --check-markers] [--only setup/,ai-models/card]
     //       [--docs-style classic|aurora|studio|spotlight] [--docs-insets projects/list,…] [--docs-format webp|png]
     //       [--docs-highlights <highlights.json> --out <dir>]
     public static class ShowcaseProgram
     {
-        public static async Task Main(string[] args)
+        public static async Task<int> Main(string[] args)
         {
+            // The media tool (tools/media): `dotnet run --project tools/showcase -- media status|affected|regenerate …`.
+            if (args.Length > 0 && args[0] == "media") return ContextIndex.Media.Cli.MediaCli.Execute(args[1..]);
             var options = ShowcaseOptions.Parse(args);
             var stopwatch = Stopwatch.StartNew();
             void Log(string message) => Console.WriteLine($"[{stopwatch.Elapsed:mm\\:ss}] {message}");
@@ -30,7 +32,7 @@ namespace ContextIndex.Showcase
             {
                 await new Docs.DocsScenario(options, Log).RunAsync();
                 Log("Done");
-                return;
+                return 0;
             }
 
             if (!options.ComposeOnly)
@@ -54,6 +56,7 @@ namespace ContextIndex.Showcase
 
             await new Composer(options, Log).RunAsync();
             Log("Done");
+            return 0;
         }
     }
 
@@ -83,6 +86,14 @@ namespace ContextIndex.Showcase
         public string ScreenshotsDirectory { get; init; } = "";
         /// <summary>Docs scenario: the UI languages of this run (<c>--langs de,fr</c>); null: all nine. Other languages' images are kept.</summary>
         public IReadOnlyList<string>? Languages { get; init; }
+        /// <summary>Docs scenario: the themes of this run (<c>--themes dark</c>); null: light and dark. Other themes' captures are kept.</summary>
+        public IReadOnlyList<string>? Themes { get; init; }
+        /// <summary>
+        /// Docs scenario: a folder with the previous images (same relative paths, <c>img/docs/…</c>). Every composed image is compared
+        /// with its previous one pixel by pixel in the browser; the result goes to <c>&lt;screenshots&gt;/compare.json</c> (tools/media keeps
+        /// the previous file when nothing visible changed).
+        /// </summary>
+        public string? CompareWith { get; init; }
         /// <summary>Superuser connection string of a PostgreSQL server for the failing setup checks (temporary roles, dropped afterwards).</summary>
         public string? PostgresAdmin { get; init; }
         /// <summary>Catalog ids of the chat models of the docs scenario (default Docs.DocsScenario.DefaultChatModels).</summary>
@@ -130,6 +141,8 @@ namespace ContextIndex.Showcase
                 SiteDirectory = Path.GetFullPath(Value("--site") ?? Path.Combine(repo, "website")),
                 ScreenshotsDirectory = Path.GetFullPath(Value("--screenshots") ?? Path.Combine(Value("--site") ?? Path.Combine(repo, "website"), "screenshots")),
                 Languages = Value("--langs")?.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries),
+                Themes = Value("--themes")?.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries),
+                CompareWith = Value("--compare-with") is { } compare ? Path.GetFullPath(compare) : null,
                 PostgresAdmin = Value("--postgres-admin"),
                 ChatModels = Value("--chat-models")?.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries),
                 DocsSteps = Value("--docs-steps")?.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).ToHashSet(),

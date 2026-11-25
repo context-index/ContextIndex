@@ -1,0 +1,52 @@
+{
+  "lines": [
+    {
+      "id": "intro",
+      "text": "Here's how to load a local chat model in ContextIndex, and choose the hardware it runs on.",
+      "duration": 5.18,
+      "file": "voice-trim/intro.wav"
+    },
+    {
+      "id": "open",
+      "text": "As an administrator, open Local AI models in the sidebar.",
+      "duration": 4.011,
+      "file": "voice-trim/open.wav"
+    },
+    {
+      "id": "pick",
+      "text": "Scroll down to the curated models. Installed models are marked; we'll use IBM Granite 3.3 2B.",
+      "duration": 7.591,
+      "file": "voice-trim/pick.wav"
+    },
+    {
+      "id": "device",
+      "text": "Every model has its own device. Automatic follows the global setting, CPU only keeps it off the graphics card, or you can pin one GPU. Let's pick the NVIDIA RTX 5080.",
+      "duration": 12.802,
+      "file": "voice-trim/device.wav"
+    },
+    {
+      "id": "load",
+      "text": "Click Load, and the model warms up. The progress shows each phase: reading the file, moving its layers onto the GPU, and on the first load, a short GPU test.",
+      "duration": 12.339,
+      "file": "voice-trim/load.wav"
+    },
+    {
+      "id": "running",
+      "text": "Once it's ready, the card shows the device and its layers, the memory it reserves, and its speed in tokens per second while it answers.",
+      "duration": 8.977,
+      "file": "voice-trim/running.wav"
+    },
+    {
+      "id": "unload",
+      "text": "When you no longer need it, click Eject to free the memory.",
+      "duration": 3.362,
+      "file": "voice-trim/unload.wav"
+    },
+    {
+      "id": "close",
+      "text": "That's it: your model runs locally, on the hardware you chose.",
+      "duration": 3.858,
+      "file": "voice-trim/close.wav"
+    }
+  ]
+}

@@ -8,6 +8,35 @@ public static class UiIds
     public static string Next(string prefix) => $"{prefix}-{System.Threading.Interlocked.Increment(ref counter):x}";
 }
 
+/// <summary>
+/// Stable UI ids of the feature catalog (tools/media/catalog, AGENTS.md "Stable UI ids"): an element that is a page, section, element,
+/// setting, dialog or action of the catalog carries <c>data-ui-id="&lt;catalog id&gt;"</c> (never the HTML <c>id</c>, which stays for
+/// labels and ARIA references); a repeated item adds its key in <c>data-ui-key</c>. A page's id is its route
+/// (<see cref="PageId"/>); sections and elements nest below it with dots: <c>admin.ai-models.loaded-card.eject</c>. Shared components
+/// pass both attributes through (<c>@attributes</c>). Screenshot capture code selects by <c>[data-ui-id=…]</c>.
+/// </summary>
+public static class UiCatalog
+{
+    public const string IdAttribute = "data-ui-id";
+    public const string KeyAttribute = "data-ui-key";
+
+    /// <summary>The catalog id of a page: its route's segments joined by dots, a parameter as its name in kebab case
+    /// (<c>/admin/ai-models</c> → <c>admin.ai-models</c>, <c>/indexing/runs/{runId}</c> → <c>indexing.runs.run-id</c>); the root route is
+    /// <c>home</c>.</summary>
+    public static string PageId(string route)
+    {
+        var segments = route.Split('?', '#')[0].Split('/', StringSplitOptions.RemoveEmptyEntries).Select(Segment).ToArray();
+        return segments.Length == 0 ? "home" : string.Join('.', segments);
+    }
+
+    private static string Segment(string segment)
+    {
+        if (!segment.StartsWith('{')) return segment.ToLowerInvariant();
+        var name = segment.Trim('{', '}', '*').Split(':', '=')[0].TrimEnd('?');
+        return System.Text.RegularExpressions.Regex.Replace(name, "([a-z0-9])([A-Z])", "$1-$2").ToLowerInvariant();
+    }
+}
+
 public enum ButtonVariant { Primary, Secondary, Ghost, Danger, Inverse, Link }
 
 public enum ControlSize { Small, Medium, Large }

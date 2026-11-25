@@ -12,6 +12,11 @@ public sealed record DocsVariant(string Language, string Theme)
     /// </summary>
     public static readonly IReadOnlyList<string> Languages = ["en", "de", "fr", "es", "it", "pt", "tr", "el", "ar"];
 
+    /// <summary>The themes of the documentation screenshots.</summary>
+    public static readonly IReadOnlyList<string> Themes = ["light", "dark"];
+
+    private static IReadOnlyList<string> themes = Themes;
+
     private static IReadOnlyList<DocsVariant> all = Of(Languages);
 
     /// <summary>The variants of this run: every language (or the <c>--langs</c> of the run) in light and dark.</summary>
@@ -28,7 +33,16 @@ public sealed record DocsVariant(string Language, string Theme)
         all = Of(Languages.Where(languages.Contains));
     }
 
-    private static DocsVariant[] Of(IEnumerable<string> languages) => languages.SelectMany(l => new[] { new DocsVariant(l, "light"), new DocsVariant(l, "dark") }).ToArray();
+    /// <summary>Limits the run to some themes (<c>--themes dark</c>); the captures of the other theme are kept.</summary>
+    public static void LimitThemes(IReadOnlyCollection<string> selected)
+    {
+        var unknown = selected.Where(t => !Themes.Contains(t)).ToArray();
+        if (unknown.Length > 0) throw new ArgumentException($"--themes: unknown theme(s) {string.Join(", ", unknown)}; known: {string.Join(", ", Themes)}.");
+        themes = Themes.Where(selected.Contains).ToArray();
+        all = Of(all.Select(v => v.Language).Distinct());
+    }
+
+    private static DocsVariant[] Of(IEnumerable<string> languages) => languages.SelectMany(l => themes.Select(t => new DocsVariant(l, t))).ToArray();
 
     /// <summary>Right-to-left (Arabic): the page has <c>dir="rtl"</c>, the composition mirrors the markers.</summary>
     public bool RightToLeft => Language == "ar";
@@ -59,6 +73,16 @@ public sealed class DocsShots
     private readonly string[] forbidden;
     private readonly ShownPaths paths;
     private readonly List<string> problems = [];
+    private readonly string[]? only;
+
+    /// <summary>
+    /// The screenshot names (prefixes) of <c>--only</c>: the capture calls of other screenshots return without capturing (their entries
+    /// stay as they are), so a run of one step re-captures only the screenshots asked for. Null: every screenshot.
+    /// </summary>
+    public string[]? Only { get => only; init => only = value; }
+
+    /// <summary>Whether this run captures the screenshot <paramref name="name"/> (<see cref="Only"/>).</summary>
+    public bool Wanted(string name) => only is null || only.Any(o => name.StartsWith(o, StringComparison.Ordinal));
 
     /// <summary>
     /// Captures refused because a marked region is not on the picture (missing, hidden, zero-size, scrolled out of view or outside the
@@ -130,6 +154,7 @@ public sealed class DocsShots
     public async Task DetailAsync(IPage page, DocsVariant variant, string name, string selector, Regions? regions = null, string[]? marks = null,
         double pad = 0, bool focus = false)
     {
+        if (!Wanted(name)) return;
         var element = page.Locator(selector).First;
         await element.WaitForAsync(new() { State = WaitForSelectorState.Visible });
         // A table in the element wider than its box: a wider window for this capture only (restored afterwards).
@@ -243,6 +268,7 @@ public sealed class DocsShots
     public async Task PageAsync(IPage page, DocsVariant variant, string name, string url, Regions? regions = null, string[]? marks = null,
         string? until = null, double below = 0, bool fade = false)
     {
+        if (!Wanted(name)) return;
         // A table wider than the page at 1200 px would scroll sideways and hide its last columns: a window just wide enough for it.
         // The composition scales every window to the same 1100 px.
         var width = await WidenForTablesAsync(page, page.Locator("body"), ViewportHeight, name, until is null ? null : page.Locator(until).First, below);
@@ -526,6 +552,10 @@ public sealed class DocsShots
         // The text alone, for the marker check of the composition (templates/docs/markers.js): no badge may cover any of it.
         var texts = await (scope ?? page.Locator("body")).EvaluateAsync<double[][]>(TextBoxesScript, new[] { crop.X, crop.Y, crop.Width, crop.Height });
 
+        // Runtime evidence for the dependency tracking of tools/media: what is really in the picture (test ids, classes, data attributes,
+        // the visible texts, which `media ingest` maps to resource keys of the language).
+        var evidence = await (scope ?? page.Locator("body")).EvaluateAsync<JsonElement>(EvidenceScript, new[] { crop.X, crop.Y, crop.Width, crop.Height });
+
         var png = await page.ScreenshotAsync(new PageScreenshotOptions
         {
             FullPage = fullPage, Animations = ScreenshotAnimations.Disabled, Type = ScreenshotType.Png,
@@ -548,6 +578,7 @@ public sealed class DocsShots
         entry["marks"] = new JsonArray(numbered.Select(m => (JsonNode)m).ToArray());
         entry["obstacles"] = new JsonArray(obstacles.Select(o => (JsonNode)new JsonArray(o.Select(v => (JsonNode)v).ToArray())).ToArray());
         entry["texts"] = new JsonArray(texts.Select(o => (JsonNode)new JsonArray(o.Select(v => (JsonNode)v).ToArray())).ToArray());
+        entry["evidence"] = JsonNode.Parse(evidence.GetRawText());
         lock (manifest) manifest[$"{name}.{variant.Language}.{variant.Theme}"] = entry;
         log($"    captured {file} ({crop.Width:0} x {crop.Height:0}, {numbered.Length} marks)");
     }
@@ -719,6 +750,43 @@ public sealed class DocsShots
                 add(x, (t + bottom - h) / 2, w, h, el);
             }
             return out;
+        }
+        """;
+
+    /// <summary>
+    /// What is in the picture, for the dependency tracking of tools/media (<c>media ingest</c>): the test ids, classes and data attribute
+    /// names of the elements in the crop, and the visible texts (text runs, field values and placeholders), sorted and de-duplicated.
+    /// </summary>
+    internal const string EvidenceScript = """
+        (root, crop) => {
+            const inCrop = r => r.width > 0 && r.height > 0 && r.right > crop[0] && r.left < crop[0] + crop[2] && r.bottom > crop[1] && r.top < crop[1] + crop[3];
+            const testIds = new Set(), uiIds = new Set(), classes = new Set(), data = new Set(), texts = new Set();
+            const all = [...(root.matches('*') ? [root] : []), ...root.querySelectorAll('*')];
+            for (const el of all) {
+                if (!el.checkVisibility || !el.checkVisibility({ opacityProperty: true, visibilityProperty: true })) continue;
+                if (!inCrop(el.getBoundingClientRect())) continue;
+                const id = el.getAttribute('data-testid');
+                if (id) testIds.add(id);
+                const ui = el.getAttribute('data-ui-id');
+                if (ui) uiIds.add(ui);
+                for (const c of el.classList) classes.add(c);
+                for (const a of el.getAttributeNames()) if (a.startsWith('data-') && a !== 'data-testid') data.add(a);
+                if (el.matches('input, textarea')) { if (el.value) texts.add(el.value.trim()); if (el.placeholder) texts.add(el.placeholder.trim()); }
+                if (el.matches('select') && el.selectedOptions[0]) texts.add(el.selectedOptions[0].text.trim());
+            }
+            const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+            const range = document.createRange();
+            while (walker.nextNode()) {
+                const node = walker.currentNode, text = node.textContent.trim();
+                if (!text || !node.parentElement || !node.parentElement.checkVisibility({ opacityProperty: true, visibilityProperty: true })) continue;
+                range.selectNodeContents(node);
+                if ([...range.getClientRects()].some(inCrop)) texts.add(text.replace(/\s+/g, ' '));
+                // The whole text of a parent with several runs (a string with a link or emphasis inside it).
+                const parent = node.parentElement.closest('p, li, label, span, button, a, h1, h2, h3, h4, td, th, dt, dd, div');
+                if (parent && parent.childElementCount <= 3) { const whole = parent.innerText?.trim(); if (whole && whole.length < 400) texts.add(whole.replace(/\s+/g, ' ')); }
+            }
+            const sorted = s => [...s].sort();
+            return { testIds: sorted(testIds), uiIds: sorted(uiIds), classes: sorted(classes), dataAttributes: sorted(data), texts: sorted(texts) };
         }
         """;
 

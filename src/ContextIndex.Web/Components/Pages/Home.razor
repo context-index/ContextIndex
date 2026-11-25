@@ -11,7 +11,7 @@
 
 <PageTitle>@L["NavOverview"] · ContextIndex</PageTitle>
 
-<PageHeader Title="@L["NavOverview"]" Id="dashboard-title">
+<PageHeader Title="@L["NavOverview"]" Id="dashboard-title" data-ui-id="home">
     <Description>
         @if (stats is not null)
         {
@@ -112,7 +112,7 @@ else
                 <BarChart Bars="throughput" Title="@L["IndexingThroughput"]" CategoryLabel="@L["Run"]" ValueLabel="@L["FilesChangedShort"]" SecondaryLabel="@L["FilesFailed"]" />
             </ChildContent>
         </Section>
-        <Section Title="@L["SystemHealth"]" Class="ci-overview-side" data-testid="system-health">
+        <Section Title="@L["SystemHealth"]" Class="ci-overview-side" data-testid="system-health" data-ui-id="home.health">
             <ChildContent>
                 <ul class="ci-health" role="list">
                     @foreach (var item in health)

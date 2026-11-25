@@ -12,3 +12,7 @@ src/ContextIndex.Web/wwwroot/lib/** -text
 docker/postgres/** text eol=lf
 # Service manager files (systemd unit, launchd property list): read on Linux/macOS and embedded in the CLI, always LF.
 contrib/** text eol=lf
+# The media catalog database (tools/media/README.md): binary; after a merge conflict rebuild it from the JSON Lines (media catalog build).
+tools/media/catalog/*.sqlite binary
+tools/media/**/*.jsonl text eol=lf
+tools/media/**/*.md text eol=lf

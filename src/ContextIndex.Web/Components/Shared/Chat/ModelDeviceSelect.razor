@@ -7,7 +7,7 @@
    PUT /api/v1/admin/chat/models/{ref}/device (the same validation and audit as the settings form). For a loaded model it then offers
    Reload (idle) or says that the change applies after the running answers; and when the model runs elsewhere than its pin it says where and
    why, prominently (on a model card the card's single banner says it, ShowMismatch false). *@
-<div class="ci-mds" data-testid="model-device" data-model="@Model" data-value="@(Device ?? "")">
+<div class="ci-mds" data-testid="model-device" data-model="@Model" data-value="@(Device ?? "")" data-ui-id="admin.ai-models.catalog.device" data-ui-key="@Model">
     <Select TValue="string" Label="@(HideLabel ? L["AiDevFor", ModelName ?? Model].Value : L["AiPlDevice"].Value)" HideLabel="HideLabel" Value="@SelectedValue"
             ValueChanged="ChangeAsync" Disabled="Busy" Id="@selectId" Class="ci-mds-field" data-testid="model-device-select">
         <SelectOption Value="@("")">@L["AiDevAutomaticFollows", DefaultChoice]</SelectOption>

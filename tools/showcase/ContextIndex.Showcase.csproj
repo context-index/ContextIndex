@@ -20,6 +20,8 @@
     <ProjectReference Include="..\..\src\ContextIndex.Infrastructure.Sqlite\ContextIndex.Infrastructure.Sqlite.csproj" />
     <ProjectReference Include="..\..\src\ContextIndex.Infrastructure.PostgreSql\ContextIndex.Infrastructure.PostgreSql.csproj" />
     <ProjectReference Include="..\..\src\ContextIndex.Web\ContextIndex.Web.csproj" />
+    <!-- The media tool (registries, dependency tracking, regeneration planner): `showcase media <command>`. -->
+    <ProjectReference Include="..\media\ContextIndex.Media\ContextIndex.Media.csproj" />
   </ItemGroup>
   <ItemGroup>
     <Using Include="Microsoft.Playwright" />

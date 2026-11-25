@@ -6,7 +6,7 @@
    aria-valuenow, aria-valuetext with the same words). Screen readers hear the load only at 25, 50, 75 and 100 % (a polite live region), not
    at every update. Row (a model card's fixed-height row) and Compact (an instance row) keep one line plus a thin layer row of the same
    height whether or not the placement is known, so nothing moves. Numbers stay left to right in Arabic. *@
-<div class="ci-load @(Compact ? "ci-load-compact" : null) @(Row ? "ci-load-row" : null) @Class" data-testid="@TestId" data-phase="@Progress.Phase" data-percent="@Progress.Percent"
+<div class="ci-load @(Compact ? "ci-load-compact" : null) @(Row ? "ci-load-row" : null) @Class" data-testid="@TestId" data-ui-id="admin.ai-models.loaded-card.warm-up" data-phase="@Progress.Phase" data-percent="@Progress.Percent"
      data-estimated="@(Progress.Estimated ? "true" : "false")" data-layers="@Progress.TotalLayers">
     @if (Compact || Row)
     {
