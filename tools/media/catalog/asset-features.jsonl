@@ -2927,6 +2927,7 @@
 {"asset": "screenshot:indexing/all-running", "feature": "indexing.project-status", "relation": "shows", "origin": "auto", "rule": "string ProjectStatus"}
 {"asset": "screenshot:indexing/all-running", "feature": "indexing.project-status.empty", "relation": "shows", "origin": "auto", "rule": "string NoProjectsYet"}
 {"asset": "screenshot:indexing/all-running", "feature": "indexing.project-status.index-now", "relation": "shows", "origin": "auto", "rule": "string IndexNow"}
+{"asset": "screenshot:indexing/all-running", "feature": "indexing.project-status.loading", "relation": "shows", "origin": "auto", "rule": "string Loading"}
 {"asset": "screenshot:indexing/all-running", "feature": "indexing.project-status.problems", "relation": "shows", "origin": "auto", "rule": "string RecentProblems"}
 {"asset": "screenshot:indexing/all-running", "feature": "indexing.project-status.status", "relation": "shows", "origin": "auto", "rule": "string Status"}
 {"asset": "screenshot:indexing/all-running", "feature": "indexing.refresh", "relation": "shows", "origin": "auto", "rule": "string Refresh"}
@@ -2939,6 +2940,7 @@
 {"asset": "screenshot:indexing/all-running", "feature": "indexing.runs.filters.run-kind", "relation": "shows", "origin": "auto", "rule": "string RunKind"}
 {"asset": "screenshot:indexing/all-running", "feature": "indexing.runs.filters.status", "relation": "shows", "origin": "auto", "rule": "string Status"}
 {"asset": "screenshot:indexing/all-running", "feature": "indexing.runs.filters.trigger", "relation": "shows", "origin": "auto", "rule": "string Trigger"}
+{"asset": "screenshot:indexing/all-running", "feature": "indexing.runs.loading", "relation": "shows", "origin": "auto", "rule": "string Loading"}
 {"asset": "screenshot:indexing/all-running", "feature": "indexing.runs.table", "relation": "shows", "origin": "auto", "rule": "string RecentRuns"}
 {"asset": "screenshot:indexing/all-running", "feature": "indexing.runs.table.show-diagnostics", "relation": "shows", "origin": "auto", "rule": "string ShowDiagnostics"}
 {"asset": "screenshot:indexing/all-running", "feature": "indexing.visibility", "relation": "shows", "origin": "auto", "rule": "subject component"}
@@ -2957,6 +2959,7 @@
 {"asset": "screenshot:indexing/diagnostics", "feature": "indexing.project-status", "relation": "shows", "origin": "auto", "rule": "string ProjectStatus"}
 {"asset": "screenshot:indexing/diagnostics", "feature": "indexing.project-status.empty", "relation": "shows", "origin": "auto", "rule": "string NoProjectsYet"}
 {"asset": "screenshot:indexing/diagnostics", "feature": "indexing.project-status.index-now", "relation": "shows", "origin": "auto", "rule": "string IndexNow"}
+{"asset": "screenshot:indexing/diagnostics", "feature": "indexing.project-status.loading", "relation": "shows", "origin": "auto", "rule": "string Loading"}
 {"asset": "screenshot:indexing/diagnostics", "feature": "indexing.project-status.problems", "relation": "shows", "origin": "auto", "rule": "string RecentProblems"}
 {"asset": "screenshot:indexing/diagnostics", "feature": "indexing.project-status.status", "relation": "shows", "origin": "auto", "rule": "string Status"}
 {"asset": "screenshot:indexing/diagnostics", "feature": "indexing.refresh", "relation": "shows", "origin": "auto", "rule": "string Refresh"}
@@ -2969,6 +2972,7 @@
 {"asset": "screenshot:indexing/diagnostics", "feature": "indexing.runs.filters.run-kind", "relation": "shows", "origin": "auto", "rule": "string RunKind"}
 {"asset": "screenshot:indexing/diagnostics", "feature": "indexing.runs.filters.status", "relation": "shows", "origin": "auto", "rule": "string Status"}
 {"asset": "screenshot:indexing/diagnostics", "feature": "indexing.runs.filters.trigger", "relation": "shows", "origin": "auto", "rule": "string Trigger"}
+{"asset": "screenshot:indexing/diagnostics", "feature": "indexing.runs.loading", "relation": "shows", "origin": "auto", "rule": "string Loading"}
 {"asset": "screenshot:indexing/diagnostics", "feature": "indexing.runs.table", "relation": "shows", "origin": "auto", "rule": "string RecentRuns"}
 {"asset": "screenshot:indexing/diagnostics", "feature": "indexing.runs.table.show-diagnostics", "relation": "shows", "origin": "auto", "rule": "string ShowDiagnostics"}
 {"asset": "screenshot:indexing/diagnostics", "feature": "indexing.visibility", "relation": "shows", "origin": "auto", "rule": "subject component"}
@@ -2985,6 +2989,7 @@
 {"asset": "screenshot:indexing/page", "feature": "indexing.project-status", "relation": "shows", "origin": "auto", "rule": "string ProjectStatus"}
 {"asset": "screenshot:indexing/page", "feature": "indexing.project-status.empty", "relation": "shows", "origin": "auto", "rule": "string NoProjectsYet"}
 {"asset": "screenshot:indexing/page", "feature": "indexing.project-status.index-now", "relation": "shows", "origin": "auto", "rule": "string IndexNow"}
+{"asset": "screenshot:indexing/page", "feature": "indexing.project-status.loading", "relation": "shows", "origin": "auto", "rule": "string Loading"}
 {"asset": "screenshot:indexing/page", "feature": "indexing.project-status.problems", "relation": "shows", "origin": "auto", "rule": "string RecentProblems"}
 {"asset": "screenshot:indexing/page", "feature": "indexing.project-status.status", "relation": "shows", "origin": "auto", "rule": "string Status"}
 {"asset": "screenshot:indexing/page", "feature": "indexing.refresh", "relation": "shows", "origin": "auto", "rule": "string Refresh"}
@@ -2997,6 +3002,7 @@
 {"asset": "screenshot:indexing/page", "feature": "indexing.runs.filters.run-kind", "relation": "shows", "origin": "auto", "rule": "string RunKind"}
 {"asset": "screenshot:indexing/page", "feature": "indexing.runs.filters.status", "relation": "shows", "origin": "auto", "rule": "string Status"}
 {"asset": "screenshot:indexing/page", "feature": "indexing.runs.filters.trigger", "relation": "shows", "origin": "auto", "rule": "string Trigger"}
+{"asset": "screenshot:indexing/page", "feature": "indexing.runs.loading", "relation": "shows", "origin": "auto", "rule": "string Loading"}
 {"asset": "screenshot:indexing/page", "feature": "indexing.runs.table", "relation": "shows", "origin": "auto", "rule": "string RecentRuns"}
 {"asset": "screenshot:indexing/page", "feature": "indexing.runs.table.show-diagnostics", "relation": "shows", "origin": "auto", "rule": "string ShowDiagnostics"}
 {"asset": "screenshot:indexing/run-filters", "feature": "indexing", "relation": "shows", "origin": "auto", "rule": "route /indexing"}
@@ -3014,6 +3020,7 @@
 {"asset": "screenshot:indexing/run-filters", "feature": "indexing.project-status", "relation": "shows", "origin": "auto", "rule": "string ProjectStatus"}
 {"asset": "screenshot:indexing/run-filters", "feature": "indexing.project-status.empty", "relation": "shows", "origin": "auto", "rule": "string NoProjectsYet"}
 {"asset": "screenshot:indexing/run-filters", "feature": "indexing.project-status.index-now", "relation": "shows", "origin": "auto", "rule": "string IndexNow"}
+{"asset": "screenshot:indexing/run-filters", "feature": "indexing.project-status.loading", "relation": "shows", "origin": "auto", "rule": "string Loading"}
 {"asset": "screenshot:indexing/run-filters", "feature": "indexing.project-status.problems", "relation": "shows", "origin": "auto", "rule": "string RecentProblems"}
 {"asset": "screenshot:indexing/run-filters", "feature": "indexing.project-status.status", "relation": "shows", "origin": "auto", "rule": "string Status"}
 {"asset": "screenshot:indexing/run-filters", "feature": "indexing.refresh", "relation": "shows", "origin": "auto", "rule": "string Refresh"}
@@ -3026,6 +3033,7 @@
 {"asset": "screenshot:indexing/run-filters", "feature": "indexing.runs.filters.run-kind", "relation": "shows", "origin": "auto", "rule": "string RunKind"}
 {"asset": "screenshot:indexing/run-filters", "feature": "indexing.runs.filters.status", "relation": "shows", "origin": "auto", "rule": "string Status"}
 {"asset": "screenshot:indexing/run-filters", "feature": "indexing.runs.filters.trigger", "relation": "shows", "origin": "auto", "rule": "string Trigger"}
+{"asset": "screenshot:indexing/run-filters", "feature": "indexing.runs.loading", "relation": "shows", "origin": "auto", "rule": "string Loading"}
 {"asset": "screenshot:indexing/run-filters", "feature": "indexing.runs.table", "relation": "shows", "origin": "auto", "rule": "string RecentRuns"}
 {"asset": "screenshot:indexing/run-filters", "feature": "indexing.runs.table.show-diagnostics", "relation": "shows", "origin": "auto", "rule": "string ShowDiagnostics"}
 {"asset": "screenshot:indexing/run-filters", "feature": "indexing.visibility", "relation": "shows", "origin": "auto", "rule": "subject component"}
@@ -7185,6 +7193,7 @@
 {"asset": "video:intro-animated", "feature": "indexing.project-status", "relation": "shows", "origin": "auto", "rule": "via screenshot:indexing/page"}
 {"asset": "video:intro-animated", "feature": "indexing.project-status.empty", "relation": "shows", "origin": "auto", "rule": "via screenshot:indexing/page"}
 {"asset": "video:intro-animated", "feature": "indexing.project-status.index-now", "relation": "shows", "origin": "auto", "rule": "via screenshot:indexing/page"}
+{"asset": "video:intro-animated", "feature": "indexing.project-status.loading", "relation": "shows", "origin": "auto", "rule": "via screenshot:indexing/page"}
 {"asset": "video:intro-animated", "feature": "indexing.project-status.problems", "relation": "shows", "origin": "auto", "rule": "via screenshot:indexing/page"}
 {"asset": "video:intro-animated", "feature": "indexing.project-status.status", "relation": "shows", "origin": "auto", "rule": "via screenshot:indexing/page"}
 {"asset": "video:intro-animated", "feature": "indexing.refresh", "relation": "shows", "origin": "auto", "rule": "via screenshot:indexing/page"}
@@ -7197,6 +7206,7 @@
 {"asset": "video:intro-animated", "feature": "indexing.runs.filters.run-kind", "relation": "shows", "origin": "auto", "rule": "via screenshot:indexing/page"}
 {"asset": "video:intro-animated", "feature": "indexing.runs.filters.status", "relation": "shows", "origin": "auto", "rule": "via screenshot:indexing/page"}
 {"asset": "video:intro-animated", "feature": "indexing.runs.filters.trigger", "relation": "shows", "origin": "auto", "rule": "via screenshot:indexing/page"}
+{"asset": "video:intro-animated", "feature": "indexing.runs.loading", "relation": "shows", "origin": "auto", "rule": "via screenshot:indexing/page"}
 {"asset": "video:intro-animated", "feature": "indexing.runs.run-id.progress", "relation": "shows", "origin": "auto", "rule": "records or recreates src/ContextIndex.Web/Components/Shared/IndexProgressView.razor"}
 {"asset": "video:intro-animated", "feature": "indexing.runs.table", "relation": "shows", "origin": "auto", "rule": "via screenshot:indexing/page"}
 {"asset": "video:intro-animated", "feature": "indexing.runs.table.show-diagnostics", "relation": "shows", "origin": "auto", "rule": "via screenshot:indexing/page"}
@@ -7667,6 +7677,7 @@
 {"asset": "video:intro-footage", "feature": "indexing.project-status", "relation": "shows", "origin": "auto", "rule": "records or recreates src/ContextIndex.Web/Components/Pages/IndexingPage.razor"}
 {"asset": "video:intro-footage", "feature": "indexing.project-status.empty", "relation": "shows", "origin": "auto", "rule": "records or recreates src/ContextIndex.Web/Components/Pages/IndexingPage.razor"}
 {"asset": "video:intro-footage", "feature": "indexing.project-status.index-now", "relation": "shows", "origin": "auto", "rule": "records or recreates src/ContextIndex.Web/Components/Pages/IndexingPage.razor"}
+{"asset": "video:intro-footage", "feature": "indexing.project-status.loading", "relation": "shows", "origin": "auto", "rule": "records or recreates src/ContextIndex.Web/Components/Pages/IndexingPage.razor"}
 {"asset": "video:intro-footage", "feature": "indexing.project-status.problems", "relation": "shows", "origin": "auto", "rule": "records or recreates src/ContextIndex.Web/Components/Pages/IndexingPage.razor"}
 {"asset": "video:intro-footage", "feature": "indexing.project-status.status", "relation": "shows", "origin": "auto", "rule": "records or recreates src/ContextIndex.Web/Components/Pages/IndexingPage.razor"}
 {"asset": "video:intro-footage", "feature": "indexing.refresh", "relation": "shows", "origin": "auto", "rule": "records or recreates src/ContextIndex.Web/Components/Pages/IndexingPage.razor"}
@@ -7679,6 +7690,7 @@
 {"asset": "video:intro-footage", "feature": "indexing.runs.filters.run-kind", "relation": "shows", "origin": "auto", "rule": "records or recreates src/ContextIndex.Web/Components/Pages/IndexingPage.razor"}
 {"asset": "video:intro-footage", "feature": "indexing.runs.filters.status", "relation": "shows", "origin": "auto", "rule": "records or recreates src/ContextIndex.Web/Components/Pages/IndexingPage.razor"}
 {"asset": "video:intro-footage", "feature": "indexing.runs.filters.trigger", "relation": "shows", "origin": "auto", "rule": "records or recreates src/ContextIndex.Web/Components/Pages/IndexingPage.razor"}
+{"asset": "video:intro-footage", "feature": "indexing.runs.loading", "relation": "shows", "origin": "auto", "rule": "records or recreates src/ContextIndex.Web/Components/Pages/IndexingPage.razor"}
 {"asset": "video:intro-footage", "feature": "indexing.runs.table", "relation": "shows", "origin": "auto", "rule": "records or recreates src/ContextIndex.Web/Components/Pages/IndexingPage.razor"}
 {"asset": "video:intro-footage", "feature": "indexing.runs.table.show-diagnostics", "relation": "shows", "origin": "auto", "rule": "records or recreates src/ContextIndex.Web/Components/Pages/IndexingPage.razor"}
 {"asset": "video:intro-footage", "feature": "indexing.visibility", "relation": "shows", "origin": "auto", "rule": "records or recreates src/ContextIndex.Web/Components/Pages/IndexingPage.razor"}
