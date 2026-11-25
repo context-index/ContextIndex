@@ -5983,8 +5983,8 @@
   <data name="ApiKeyAccessRead" xml:space="preserve"><value>Solo lectura</value></data>
   <data name="ApiKeyAccessWrite" xml:space="preserve"><value>Lectura y escritura</value></data>
   <data name="ApiKeyAccessAdmin" xml:space="preserve"><value>Administración</value></data>
-  <data name="ApiKeyAccessHint" xml:space="preserve"><value>Escritura: tu gestión de proyectos, la indexación, el chat y la configuración de notificaciones mediante la API HTTP. Administración: además, todo lo que hace un administrador, para todos los proyectos. Ninguno funciona por MCP ni puede cambiar tu contraseña ni tus métodos de inicio de sesión.</value></data>
-  <data name="Svc_ApiKeyScopeUnknown" xml:space="preserve"><value>Ámbito desconocido: usa read, write o admin.</value></data>
+  <data name="ApiKeyAccessHint" xml:space="preserve"><value>Escritura: su gestión de proyectos, la indexación, el chat y la configuración de notificaciones mediante la API HTTP. Administración: además, todo lo que hace un administrador, para todos los proyectos. Ninguno funciona por MCP ni puede cambiar su contraseña ni sus métodos de inicio de sesión.</value></data>
+  <data name="Svc_ApiKeyScopeUnknown" xml:space="preserve"><value>Ámbito desconocido: use read, write o admin.</value></data>
   <data name="Svc_ApiKeyScopeExceedsCaller" xml:space="preserve"><value>Una clave de API no puede crear una clave con más ámbitos de los que tiene ella misma.</value></data>
   <data name="Svc_ApiKeyAdminScopeNeedsAdministrator" xml:space="preserve"><value>Solo las claves de administradores pueden tener el ámbito admin.</value></data>
   <data name="Svc_ApiKeyAdminScopeAllProjects" xml:space="preserve"><value>Las claves con el ámbito admin no pueden limitarse a proyectos.</value></data>
