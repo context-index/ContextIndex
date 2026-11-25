@@ -21,7 +21,7 @@
     <div class="visually-hidden" role="status" aria-live="polite" aria-atomic="true" data-testid="notification-announcer">@announcement</div>
     <div class="visually-hidden" role="alert" aria-atomic="true">@criticalAnnouncement</div>
 
-    <Drawer Open="open" OpenChanged="v => open = v" Title="@L["Notifications"]" TestId="notification-drawer">
+    <Drawer Open="open" OpenChanged="v => open = v" Title="@L["Notifications"]" TestId="notification-drawer" LightDismiss="true">
         <ChildContent>
             <div class="ci-stack ci-stack-sm">
                 <div class="ci-cluster ci-cluster-between">

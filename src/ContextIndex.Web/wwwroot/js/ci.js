@@ -68,6 +68,21 @@ const dialog = {
             element.addEventListener("cancel", event => {
                 if (element.dataset.dismissible === "false") event.preventDefault();
             });
+            // Side sheets with data-ci-light-dismiss (the notifications of the top bar) also close on a click or tap on the scrim around
+            // them, like the other popups of the top bar (popup, below). Both the press and the release must be on the scrim: a text
+            // selection dragged out of the sheet does not close it. The close event tells the component (Components/UI/Drawer).
+            const onScrim = (event) => {
+                if (event.target !== element) return false;
+                const box = element.getBoundingClientRect();
+                return event.clientX < box.left || event.clientX > box.right || event.clientY < box.top || event.clientY > box.bottom;
+            };
+            element.addEventListener("pointerdown", event => { element.__ciScrimPress = onScrim(event); });
+            element.addEventListener("click", event => {
+                const pressed = element.__ciScrimPress;
+                element.__ciScrimPress = false;
+                if (!pressed || !onScrim(event) || element.dataset.ciLightDismiss !== "true" || element.dataset.dismissible === "false") return;
+                if (typeof element.close === "function") element.close();
+            });
             element.__ciCancelGuard = true;
         }
         if (typeof element.showModal === "function") element.showModal();
@@ -232,7 +247,7 @@ document.addEventListener("pointerdown", (event) => {
 
 // Language picker (<details data-ci-langpick>, also on static pages): ArrowDown/ArrowUp/Home/End move between the languages
 // (ArrowDown on the closed button opens the list at the current language), Escape closes and returns to the button, and a
-// click or focus outside closes the list. The languages are plain links (/culture/set), so the picker works without script.
+// click, tap or focus outside closes the list (popup, below). The languages are plain links (/culture/set), so the picker works without script.
 function langItems(picker) {
     return Array.from(picker.querySelectorAll("[data-ci-langpick-item]"));
 }
@@ -269,19 +284,7 @@ document.addEventListener("keydown", (event) => {
     next.focus();
 });
 
-document.addEventListener("click", (event) => {
-    const target = event.target instanceof Element ? event.target : null;
-    for (const picker of document.querySelectorAll("details[data-ci-langpick][open]")) {
-        if (!target || !picker.contains(target)) closeLangPicker(picker, false);
-    }
-});
-
-document.addEventListener("focusin", (event) => {
-    const target = event.target instanceof Element ? event.target : null;
-    for (const picker of document.querySelectorAll("details[data-ci-langpick][open]")) {
-        if (!target || !picker.contains(target)) closeLangPicker(picker, false);
-    }
-});
+// A click or focus outside the picker and Escape outside it close the list: see the shared popup closing (popup, below).
 
 // Switching the language keeps the current page: the link returns to the address the page has now (an interactive page may have changed it
 // after the picker was rendered, e.g. a new chat that became /chat/{id}), and an unsent chat question survives the reload.
@@ -690,29 +693,67 @@ const palette = {
 
 window.ci = { theme, copyText, dialog, focus: focusElement, scrollToId, goToFragment, downloadText, printElement, measure, visibility, chat, form, palette, media };
 
-// Listbox popups (the chat's model picker, Components/Shared/Chat/ChatModelPicker): the component handles the keys; this suppresses the
-// browser's default actions of those keys (scrolling the page or the list, Space and Enter) and closes the popup on a click or focus outside.
-const listbox = {
+// Popups of the page (menus such as the user menu, Components/UI/Menu; listboxes such as the chat's model picker; the language picker):
+// one shared way to close them. A component registers its open popup with ci.popup.bind(root, owner, trigger); a press (mouse, pen or
+// touch) or a focus outside the root closes it (owner.CloseFromOutside()), and so does Escape pressed outside it, which also returns the
+// focus to the trigger (Escape inside is handled by the component itself). The language picker (<details data-ci-langpick>) closes the same
+// way without registering. A position: fixed backdrop is not used: the top bar's backdrop filter makes it the containing block of fixed
+// descendants, so such a backdrop only covered the top bar and clicks on the page did not close the user menu.
+const popup = {
     open: new Map(),
-    bound: false,
-    bind(root, reference) {
+    bind(root, reference, trigger) {
         if (!root || !reference) return;
-        listbox.open.set(root, reference);
-        if (listbox.bound) return;
-        listbox.bound = true;
-        const outside = (event) => {
-            const target = event.target instanceof Node ? event.target : null;
-            for (const [element, owner] of Array.from(listbox.open)) {
-                if (target && element.contains(target)) continue;
-                listbox.open.delete(element);
-                if (element.isConnected) owner.invokeMethodAsync("CloseFromOutside").catch(() => { /* circuit gone */ });
-            }
-        };
-        document.addEventListener("pointerdown", outside, true);
-        document.addEventListener("focusin", outside, true);
+        popup.open.set(root, { owner: reference, trigger: trigger || null });
     },
     unbind(root) {
-        listbox.open.delete(root);
+        popup.open.delete(root);
+    },
+    /** Closes every registered popup and open language picker that does not contain the target; returns the closed triggers. */
+    closeOutside(target, viaKeyboard) {
+        const triggers = [];
+        for (const [element, entry] of Array.from(popup.open)) {
+            if (target && element.contains(target)) continue;
+            popup.open.delete(element);
+            if (!element.isConnected) continue;
+            entry.owner.invokeMethodAsync("CloseFromOutside").catch(() => { /* circuit gone */ });
+            if (entry.trigger) triggers.push(entry.trigger);
+        }
+        for (const picker of document.querySelectorAll("details[data-ci-langpick][open]")) {
+            if (target && picker.contains(target)) continue;
+            closeLangPicker(picker, false);
+            const summary = picker.querySelector("summary");
+            if (summary) triggers.push(summary);
+        }
+        if (viaKeyboard && triggers.length > 0 && typeof triggers[0].focus === "function") triggers[0].focus();
+        return triggers;
+    },
+};
+
+{
+    const outside = (event) => popup.closeOutside(event.target instanceof Node ? event.target : null, false);
+    document.addEventListener("pointerdown", outside, true);
+    document.addEventListener("focusin", outside, true);
+    document.addEventListener("keydown", (event) => {
+        if (event.key !== "Escape" || event.defaultPrevented || event.isComposing) return;
+        // An open modal dialog handles its own Escape (popups outside it are already closed: the focus moved into the dialog).
+        if (document.querySelector("dialog[open]")) return;
+        const target = event.target instanceof Node ? event.target : null;
+        // Escape inside a popup is the component's (it closes and returns the focus itself).
+        const inside = Array.from(popup.open.keys()).some((element) => target && element.contains(target))
+            || Array.from(document.querySelectorAll("details[data-ci-langpick][open]")).some((picker) => target && picker.contains(target));
+        if (inside) return;
+        if (popup.closeOutside(null, true).length > 0) event.preventDefault();
+    });
+}
+
+// Listbox popups (the chat's model picker, Components/Shared/Chat/ChatModelPicker): the component handles the keys; this suppresses the
+// browser's default actions of those keys (scrolling the page or the list, Space and Enter). Closing on a click or focus outside: popup.
+const listbox = {
+    bind(root, reference) {
+        popup.bind(root, reference, null);
+    },
+    unbind(root) {
+        popup.unbind(root);
     },
     /** Scrolls the active option into view inside the list. */
     reveal(id) {
@@ -730,5 +771,6 @@ document.addEventListener("keydown", (event) => {
 });
 
 window.ci.listbox = listbox;
+window.ci.popup = popup;
 
 export { theme, copyText, dialog, focusElement, scrollToId, goToFragment, downloadText, measure, visibility, chat, form, palette, media };
