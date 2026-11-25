@@ -96,7 +96,7 @@ et après le téléchargement d'un modèle d'embedding.
 Supervision → Tâches d'indexation.
 
 **Analyseur.** Le composant qui comprend un type de fichier : Roslyn pour C#, un analyseur syntaxique T-SQL et DDL pour SQL, un analyseur syntaxique Dart, des analyseurs Markdown,
-Mermaid et de diagrammes HTML/SVG, un analyseur structurel pour 25+ autres langages et un analyseur tenant compte des chemins de clés pour les fichiers de
+Mermaid et de diagrammes HTML/SVG, un analyseur structurel pour plus de 25 autres langages et un analyseur tenant compte des chemins de clés pour les fichiers de
 configuration. Les plugins peuvent ajouter des analyseurs.
 
 ## Documents, fragments et embeddings {#documents-chunks-and-embeddings}
@@ -193,7 +193,7 @@ fichier de verrouillage par projet garantit qu'un seul des deux indexe un projet
 |---|---|
 | <span class="ci-ui">Administrateur</span> | Accès complet, y compris aux utilisateurs, aux paramètres et à tous les projets. |
 | <span class="ci-ui">Mainteneur</span> | Gère les projets pour lesquels une autorisation de gestion lui a été accordée ; consulte les projets auxquels il a accès. |
-| <span class="ci-ui">Lecteur</span> | Consulte les projets auxquels il a accès ; gère un projet uniquement grâce à une autorisation de gestion accordée à l'un de ses groupes du fournisseur d'identité. |
+| <span class="ci-ui">Lecteur</span> | Consulte les projets auxquels il a accès et n'en gère jamais aucun : le rôle plafonne chaque autorisation, y compris les autorisations de gestion accordées à ses groupes du fournisseur d'identité. |
 
 **Autorisation de projet** (droit accordé). Accès en lecture ou en gestion à un projet (ou `*` pour tous les projets), accordé à un utilisateur, un rôle ou un groupe du
 fournisseur d'identité.
@@ -204,7 +204,7 @@ fournisseur d'identité.
 
 ## IA {#ai}
 
-**MCP (Model Context Protocol).** L'interface standard que les agents de programmation utilisent pour appeler des outils. ContextIndex propose 16 outils en lecture seule,
+**MCP (Model Context Protocol).** L'interface standard que les agents de programmation utilisent pour appeler des outils. ContextIndex propose 15 outils en lecture seule,
 localement via **stdio** (`contextindex mcp`, démarré par l'agent) et à distance via **Streamable HTTP** sur `/mcp` (clé d'API ou OAuth).
 
 **Chat IA.** Facultatif, désactivé par défaut. Un modèle de langage local répond aux questions sur vos projets à partir des preuves trouvées par la
@@ -213,7 +213,7 @@ recherche, avec des citations validées.
 **Modèle de chat.** Un fichier de modèle de langage au format GGUF, téléchargé depuis le catalogue de modèles sélectionnés (Qwen3, Gemma 3, Phi-4-mini, IBM
 Granite) et exécuté par **llama.cpp** dans ContextIndex, sur le CPU ou sur un GPU via **Vulkan**.
 
-**Épinglage.** L'affectation d'un modèle de chat à un périphérique (un GPU ou uniquement le CPU) à la place du placement automatique.
+**Épinglage.** L'affectation d'un modèle de chat à un appareil (un GPU ou uniquement le CPU) à la place du placement automatique.
 
 ## Glossaire {#glossary}
 

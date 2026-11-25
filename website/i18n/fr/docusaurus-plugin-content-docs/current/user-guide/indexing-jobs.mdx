@@ -9,7 +9,7 @@ import Screenshot from '@site/src/components/Screenshot';
 l'historique de toutes les exécutions, ainsi que les problèmes enregistrés par l'indexeur. Chaque exécution dispose de sa propre page avec ses durées et son journal complet.
 
 Ouvrez cette page dans la barre latérale sous **Supervision → Tâches d'indexation** (adresse `/indexing`). Tous les utilisateurs connectés y ont accès, mais uniquement pour les
-projets qu'ils sont autorisés à lire. Les boutons permettant de lancer ou d'annuler une exécution apparaissent uniquement pour les projets que l'utilisateur est autorisé à gérer (responsables du
+projets qu'ils sont autorisés à lire. Les boutons permettant de lancer ou d'annuler une exécution apparaissent uniquement pour les projets que l'utilisateur est autorisé à gérer (mainteneurs du
 projet et administrateurs).
 
 :::info[Ce qu'est une exécution]
@@ -327,7 +327,7 @@ des erreurs d'analyse.</span> avec le lien <span class="ci-ui">Ouvrir l'exécuti
 
 | Message | Cause | Solution |
 |---|---|---|
-| <span class="ci-msg">Vous ne pouvez pas gérer ce projet.</span> | Indexer maintenant, annuler ou réessayer pour un projet que vous êtes uniquement autorisé à lire. | Demandez à un responsable du projet ou à un administrateur. |
+| <span class="ci-msg">Vous ne pouvez pas gérer ce projet.</span> | Indexer maintenant, annuler ou réessayer pour un projet que vous êtes uniquement autorisé à lire. | Demandez à un mainteneur du projet ou à un administrateur. |
 | <span class="ci-msg">L'exécution n'est plus en cours ni en file d'attente.</span> | L'exécution s'est terminée avant l'arrivée de la demande d'annulation. | Aucune action nécessaire. |
 | <span class="ci-ui">Exécution introuvable</span> — <span class="ci-ui">L'exécution n'existe pas (ou plus) ou appartient à un projet que vous ne pouvez pas lire.</span> | Un ancien lien (l'exécution a été supprimée avec son historique) ou un projet auquel vous n'avez pas accès. | <span class="ci-ui">Tâches d'indexation</span> permet de revenir à la liste. |
 | <span class="ci-msg">L'exécution n'a pas pu être chargée.</span> | La base de données n'a pas pu être lue. | Réessayez ; consultez le journal du serveur. |

@@ -91,7 +91,7 @@ Le formulaire de connexion de la page ne peut envoyer de données qu'à ContextI
 5. Le **rôle est défini à chaque connexion** à partir des groupes : un groupe de `AdministratorGroups` → Administrateur, sinon un groupe de
    `MaintainerGroups` → Mainteneur, sinon Lecteur. Les noms des groupes sont comparés sans tenir compte de la casse.
 6. Les groupes de l'utilisateur sont conservés dans la session, ce qui permet d'appliquer les [attributions aux groupes](./users-and-access#project-permissions). Le rôle les plafonne :
-   une attribution Gérer à un groupe permet uniquement aux membres ayant le rôle Mainteneur (ou Administrateur) de gérer ; les membres ayant le rôle Lecteur peuvent lire
+   une attribution Gérer à un groupe permet uniquement aux membres ayant le rôle Mainteneur (ou Administrateur) de gérer ; les membres ayant le rôle Lecteur n'obtiennent qu'un accès en lecture
    ([Le rôle plafonne chaque attribution](./users-and-access#the-role-caps-every-grant)). Pour permettre à une personne de gérer, ajoutez-la à un groupe de
    `MaintainerGroups`.
 
@@ -110,7 +110,7 @@ bouton <span class="ci-ui">Réinitialiser le mot de passe</span>.
 
 | Session | Durée de vie |
 |---|---|
-| Compte local | 8 heures, renouvelées pendant l'utilisation de l'interface. |
+| Compte local | 8 heures, délai renouvelé tant que vous utilisez l'interface. |
 | Authentification unique | Identique, mais au maximum `MaxSessionLifetime` (par défaut 24 heures) après la connexion auprès du fournisseur. L'utilisateur doit ensuite se reconnecter, ce qui permet de prendre en compte les appartenances aux groupes supprimées et les comptes désactivés chez le fournisseur. |
 
 Chaque session est revérifiée toutes les minutes (`ContextIndex:Security:SessionRevalidationInterval`, par défaut `00:01:00`) : la désactivation d'un

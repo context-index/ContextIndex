@@ -82,13 +82,13 @@ continuent donc de fonctionner sans passer par cette page : les métriques et l
 4. <span class="ci-ui">Dernier export réussi</span>.
 5. <span class="ci-ui">Dernière erreur</span> : le message de l'exportateur (connexion refusée, 401, TLS, délai d'attente dépassé), affiché tant que l'export échoue.
 
-Lorsque tous les exports des cinq dernières minutes ont échoué, un avertissement *Échec de l'export de télémétrie* apparaît également dans la
+Lorsque tous les exports des cinq dernières minutes ont échoué, un avertissement *Telemetry export failing* apparaît également dans la
 [cloche de notification](../user-guide/interface) ; il disparaît au prochain export réussi.
 
 La carte <span class="ci-ui">Stockage des journaux</span> affiche <span class="ci-ui">Journaux stockés</span>, <span class="ci-ui">Le stockage des journaux est
 désactivé.</span> ou <span class="ci-ui">Le dossier des journaux n'est pas accessible en écriture</span>, le <span class="ci-ui">Dossier des journaux</span>, pour chaque journal
-(<span class="ci-ui">Journal de l'application</span>, <span class="ci-ui">Journal de sécurité</span>) sa taille, son nombre de fichiers et sa date la plus ancienne, ainsi que l'
-<span class="ci-ui">Espace libre</span>. Avertissements :
+(<span class="ci-ui">Journal de l'application</span>, <span class="ci-ui">Journal de sécurité</span>) sa taille, son nombre de fichiers et sa date la plus ancienne, ainsi que
+l'<span class="ci-ui">Espace libre</span>. Avertissements :
 
 | Message | Cause | Solution |
 |---|---|---|
@@ -231,7 +231,7 @@ Collector ou d'Alloy).
 Le « direct » correspond à l'intervalle d'export auquel s'ajoute le délai d'actualisation du tableau de bord : avec l'intervalle par défaut de 10 s et une actualisation toutes les 10 s dans Grafana, une valeur date
 au plus d'environ 20 s (plus le temps d'ingestion du backend). Des intervalles plus courts entraînent davantage de trafic réseau, davantage d'échantillons stockés dans Prometheus
 ou Grafana Cloud (qui facture par série active et fréquence d'échantillonnage) et davantage de CPU pour la collecte et l'envoi ; un intervalle de 1–4 s nécessite la seconde
-confirmation ci-dessus. Par défaut, Grafana actualise un tableau de bord au plus toutes les 5 s ; une actualisation toutes les 1 s nécessite `min_refresh_interval = 1s` dans
+confirmation ci-dessus. Par défaut, Grafana actualise un tableau de bord au plus toutes les 5 s ; une actualisation toutes les secondes nécessite `min_refresh_interval = 1s` dans
 `grafana.ini` (`GF_DASHBOARDS_MIN_REFRESH_INTERVAL=1s`, défini dans l'exemple docker-compose), et Grafana Cloud peut ne pas autoriser les intervalles
 inférieurs à 5 s.
 
@@ -241,7 +241,7 @@ Le dépôt contient une configuration Grafana prête à l'emploi dans `deploy/gr
 
 | Fichier | Contenu |
 |---|---|
-| `contextindex-dashboard.json` | Le tableau de bord : une ligne par groupe de métriques (vue d'ensemble, HTTP, API, MCP, connexion, recherche, chat, indexation, taille des connaissances, embeddings, notifications/plugins/opérations, base de données, ressources système, runtime .NET, journaux), des variables de source de données pour les métriques (Prometheus, métriques Grafana Cloud ou Mimir) et les journaux (Loki), des filtres par service (`job`), instance et projet, un rafraîchissement de 10 s avec un choix entre 1 s, 5 s et 10 s. |
+| `contextindex-dashboard.json` | Le tableau de bord : une ligne par groupe de métriques (vue d'ensemble, HTTP, API, MCP, connexion, recherche, chat, indexation, volume des connaissances, embeddings, notifications/plugins/exploitation, base de données, ressources système, runtime .NET, journaux), des variables de source de données pour les métriques (Prometheus, métriques Grafana Cloud ou Mimir) et les journaux (Loki), des filtres par service (`job`), instance et projet, un rafraîchissement de 10 s avec un choix entre 1 s, 5 s et 10 s. |
 | `docker-compose.yaml` | Un OpenTelemetry Collector, Prometheus, Loki, Tempo et Grafana avec les sources de données et le tableau de bord préconfigurés. |
 | `otel-collector.yaml`, `prometheus.yaml`, `loki.yaml`, `tempo.yaml` | Leurs fichiers de configuration (Loki peut conserver ses données sur S3 ou MinIO, voir `loki.yaml`). |
 | `alloy/config.alloy` | Une configuration Grafana Alloy qui remplace le Collector. |
@@ -250,7 +250,7 @@ Importez le tableau de bord dans n'importe quelle instance Grafana via **Tableau
 
 ### Grafana Cloud (offre gratuite) {#grafana-cloud}
 
-1. Dans le portail Grafana Cloud, ouvrez votre stack → **OpenTelemetry** → *Configurer* : relevez le point de terminaison OTLP
+1. Dans le portail Grafana Cloud, ouvrez votre stack → **OpenTelemetry** → *Configure* : relevez le point de terminaison OTLP
    (`https://otlp-gateway-<region>.grafana.net/otlp`) et l'identifiant de l'instance, puis créez un jeton d'accès.
 2. Dans **Administration → Observabilité** : <span class="ci-ui">Point de terminaison OTLP</span> = cette URL, <span class="ci-ui">Protocole</span>
    <span class="ci-ui">HTTP (protobuf)</span>, <span class="ci-ui">Nouveaux en-têtes</span> `Authorization=Basic <base64 of "instanceId:token">`,
