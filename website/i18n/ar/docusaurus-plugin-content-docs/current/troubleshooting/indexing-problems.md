@@ -26,11 +26,11 @@ description: "تشغيلات الفهرسة التي تفشل أو تكتمل م
 | الحالة | المعنى | ما عليك فعله |
 |---|---|---|
 | <span class="ci-ui">في قائمة الانتظار</span> | بانتظار انتهاء تشغيل آخر للمشروع نفسه، أو بسبب كثرة التشغيلات المتزامنة، أو لأن عملية أخرى تفهرس المشروع. | انتظر. راجع [يبقى في قائمة الانتظار](#stays-queued). |
-| <span class="ci-ui">قيد التشغيل</span> | قيد التنفيذ؛ وتبيّن المرحلة موضع التقدّم: <span class="ci-ui">الفحص</span>، أو <span class="ci-ui">فهرسة الملفات</span>، أو <span class="ci-ui">تحليل الشيفرة</span>، أو <span class="ci-ui">الربط</span>، أو <span class="ci-ui">التضمين</span>. | – |
+| <span class="ci-ui">قيد التشغيل</span> | قيد التنفيذ؛ وتبيّن المرحلة موضع التقدّم: <span class="ci-ui">الفحص</span>، أو <span class="ci-ui">فهرسة الملفات</span>، أو <span class="ci-ui">تحليل الكود</span>، أو <span class="ci-ui">الربط</span>، أو <span class="ci-ui">التضمين</span>. | – |
 | <span class="ci-ui">نجح</span> | قُرئ كل شيء؛ وقد توجد تحذيرات. | – |
-| <span class="ci-ui">اكتمل مع أخطاء</span> | يمكن البحث في المشروع، لكن تعذّرت معالجة ملف أو مجلد واحد على الأقل. تنتهي بهذه الحالة أيضًا التشغيلات التي تتضمن مجلدًا رفضته سياسة المصادر أو مجلدًا مفقودًا على القرص، وغالبًا ما تعرض *0 ملفات فشلت معالجتها*. | افتح تشخيصات التشغيل؛ تُعاد محاولة معالجة الملفات التي فشلت في التشغيل التالي. |
-| <span class="ci-ui">فشل</span> | توقف التشغيل بسبب خطأ (يُعرض بوصفه خطأ التشغيل، وكتشخيص للمرحلة *تشغيل*). | اقرأ الخطأ؛ أصلحه؛ ثم اختر <span class="ci-ui">الفهرسة الآن</span>. |
-| <span class="ci-ui">أُلغي</span> | ألغاه مستخدم (*أُلغي.* أو *Cancelled before start.* لتشغيل في قائمة الانتظار)، أو أُلغي بسبب حذف المشروع. | – |
+| <span class="ci-ui">اكتمل مع أخطاء</span> | يمكن البحث في المشروع، لكن تعذّرت معالجة ملف أو مجلد واحد على الأقل. تنتهي بهذه الحالة أيضًا التشغيلات التي تتضمن مجلدًا رفضته سياسة المصادر أو مجلدًا مفقودًا على القرص، وغالبًا ما يعرض ملخّصها *0 failed*. | افتح تشخيصات التشغيل؛ تُعاد محاولة معالجة الملفات التي فشلت في التشغيل التالي. |
+| <span class="ci-ui">فشل</span> | توقف التشغيل بسبب خطأ (يُعرض بوصفه خطأ التشغيل، وكتشخيص للمرحلة *run*). | اقرأ الخطأ؛ أصلحه؛ ثم اختر <span class="ci-ui">الفهرسة الآن</span>. |
+| <span class="ci-ui">أُلغي</span> | ألغاه مستخدم (*Cancelled.* أو *Cancelled before start.* لتشغيل في قائمة الانتظار)، أو أُلغي بسبب حذف المشروع. | – |
 | <span class="ci-ui">انقطع</span> | توقف ContextIndex أثناء التشغيل (*Interrupted by an application restart.*). | لا يلزم إجراء: يتابع التشغيل التالي بصورة تزايدية؛ ومع تفعيل <span class="ci-ui">الفهرسة عند بدء التشغيل</span> يبدأ تلقائيًا. |
 
 يظهر ملخّص التشغيل، على سبيل المثال، بالشكل `12 added, 3 changed, 0 renamed, 1 deleted, 5,402 unchanged, 0 failed; 17 unresolved
@@ -44,7 +44,7 @@ relations; 340 chunks embedded` (مع `, … pending` عندما تظل بعض �
 
 `Folder '<name>' is not indexed: <reason>`
 
-| السبب | ما يسبّبه | الحل |
+| السبب | الحالة | الحل |
 |---|---|---|
 | *the folder overlaps the ContextIndex data directory, which is never indexed.* | المجلد هو دليل البيانات نفسه، أو يقع داخله، أو يحتوي عليه. | اختر مجلدًا خارج دليل البيانات. |
 | *the folder overlaps a protected location of the ContextIndex installation, which is never indexed.* | مجلد البرنامج، أو قاعدة بيانات خارج دليل البيانات، أو النسخ الاحتياطية، أو الشهادات. | اختر مجلدًا آخر. |
@@ -53,11 +53,11 @@ relations; 340 chunks embedded` (مع `, … pending` عندما تظل بعض �
 | *the folder is a link whose target is outside the allowed source roots (ContextIndex:AllowedSourceRoots).* | يشير رابط رمزي أو نقطة وصل إلى موقع خارج الجذور. | سجّل الهدف داخل جذر، أو أضف الهدف بوصفه جذرًا. |
 | *network (UNC) paths are only accepted under an explicitly allowed UNC root (ContextIndex:AllowedSourceRoots).* | `\\server\share\…` دون جذر مطابق. | أضف المجلد المشترك بوصفه جذرًا (`ContextIndex__AllowedSourceRoots__2=\\fileserver\docs`). |
 | *the folder is not on a local fixed drive and no source roots (ContextIndex:AllowedSourceRoots) are configured.* | Windows، الوضع المحلي: محرك أقراص شبكي أو ضوئي أو غير معروف. | أضف محرك الأقراص أو المجلد بوصفه جذرًا، أو انسخ المصادر إلى محرك أقراص محلي. |
-| *the remote host is not allowed (ContextIndex:Git:AllowedRemoteHosts).* | نسخة مرآة بعيدة على مضيف غير مُدرج. | أضف المضيف إلى `ContextIndex:Git:AllowedRemoteHosts`. |
+| *the remote host is not allowed (ContextIndex:Git:AllowedRemoteHosts).* | نسخة مرآتية بعيدة على مضيف غير مُدرج. | أضف المضيف إلى `ContextIndex:Git:AllowedRemoteHosts`. |
 | *device paths (\\?\…, \\.\…) are not accepted. …* | مسار جهاز في Windows. | أدخل مسار محرك أقراص (`C:\…`) أو مسار UNC. |
 | *the path cannot be resolved by the server: a symbolic link or junction in it is broken or not accessible. …* | رابط معطّل في المسار. | أصلح الرابط أو سجّل هدفه مباشرةً. |
 
-تُقرأ الجذور عند بدء التشغيل: أعد التشغيل بعد تغييرها. تعرض **الإدارة ← التشخيص ← سياسة مجلدات المصادر** كل مجلد مسجّل يخالف السياسة (<span class="ci-ui">… مجلدات مسجّلة تخالف سياسة المصادر ولا تُفهرس</span>)، مع إدخال الإعدادات الذي يسمح به. أما المواقع التي لا يمكن السماح بها بأي إعداد فتظهر لها الرسالة <span class="ci-ui">لا يمكن للإعدادات السماح بهذا الموقع: غيّر مسار المجلد أو أزل المجلد.</span>
+تُقرأ الجذور عند بدء التشغيل: أعد التشغيل بعد تغييرها. تعرض **الإدارة ← التشخيص ← سياسة مجلدات المصادر** كل مجلد مسجّل يخالف السياسة (<span class="ci-ui">… مجلدات مسجّلة تخالف سياسة المصادر ولا تُفهرس</span>)، مع مفتاح الإعداد الذي يسمح به. أما المواقع التي لا يمكن السماح بها بأي إعداد فتظهر لها الرسالة <span class="ci-ui">لا يمكن للإعدادات السماح بهذا الموقع: غيّر مسار المجلد أو أزل المجلد.</span>
 
 ### المجلد مفقود أو يتعذّر قراءته {#the-folder-is-missing-or-unreadable}
 
@@ -76,7 +76,7 @@ relations; 340 chunks embedded` (مع `, … pending` عندما تظل بعض �
 
 | الرسالة | السبب | الحل |
 |---|---|---|
-| `Git is not installed or not on PATH.`، أو في السجل `Git is not available; Git-aware indexing falls back to file-system enumeration.` | Git غير موجود. تُقرأ مجلدات أشجار العمل كمجلدات عادية؛ ولا يمكن قراءة المجلدات ذات مرجع Git أو نسخة مرآة بعيدة. | ثبّت Git وأضفه إلى `PATH` للحساب الذي يشغّل ContextIndex (ويشمل ذلك الخدمات ووكلاء التشغيل). |
+| `Git is not installed or not on PATH.`، أو في السجل `Git is not available; Git-aware indexing falls back to file-system enumeration.` | Git غير موجود. تُقرأ مجلدات أشجار العمل كمجلدات عادية؛ ولا يمكن قراءة المجلدات ذات مرجع Git أو نسخة مرآتية بعيدة. | ثبّت Git وأضفه إلى `PATH` للحساب الذي يشغّل ContextIndex (ويشمل ذلك الخدمات ووكلاء التشغيل (launch agents)). |
 | لا تظهر مؤشرات الفرع أو الإيداع أو التغييرات غير المودَعة للمستودع | يرفض Git المستودع لأنه مملوك لمستخدم آخر (*dubious ownership*)؛ ويُقرأ المجلد كملفات عادية. | شغّل ContextIndex بحساب المالك، أو اضبط `CONTEXTINDEX_GIT_TRUST_ALL_REPOSITORIES=true` للمستودعات الموثوقة. |
 | `Git ref '<ref>' was not found: …` | الفرع أو الوسم أو الإيداع غير موجود (أو رفض Git المستودع، راجع أعلاه). | صحّح المرجع؛ واجلبه إلى المستودع. |
 | `'<path>' is no longer a Git working tree.` | أُزيل مجلد `.git` أو نُقل. | أصلح المستودع، أو اضبط وضع Git على <span class="ci-ui">نظام الملفات فقط</span>. |
@@ -91,7 +91,7 @@ relations; 340 chunks embedded` (مع `, … pending` عندما تظل بعض �
 
 | السبب | التفاصيل | ما عليك تغييره |
 |---|---|---|
-| الامتداد غير مضمَّن | مجلدات التوثيق: `.md .markdown .txt .html .htm .mmd .mermaid .svg` و`.sql`. مجلدات الشيفرة: امتدادات الشيفرة والإعدادات للغات المدعومة، إضافةً إلى `.md .markdown .txt`. لا تُضمَّن `.xml` و`.pdf` و`.docx` و`.rst` و`.adoc` افتراضيًا. تحل قائمة <span class="ci-ui">الامتدادات المضمَّنة</span> الخاصة بالمجلد محل القيم الافتراضية بالكامل. | الإدارة ← الإعدادات: <span class="ci-ui">امتدادات ملفات التوثيق</span>، و<span class="ci-ui">امتدادات ملفات الشيفرة</span>؛ أو قائمة المجلد؛ أو نوع المجلد <span class="ci-ui">مختلط</span>. |
+| الامتداد غير مضمَّن | مجلدات التوثيق: `.md .markdown .txt .html .htm .mmd .mermaid .svg` و`.sql`. مجلدات الكود: امتدادات ملفات الكود البرمجي والإعدادات للغات المدعومة، إضافةً إلى `.md .markdown .txt`. لا تُضمَّن `.xml` و`.pdf` و`.docx` و`.rst` و`.adoc` افتراضيًا. تحل قائمة <span class="ci-ui">الامتدادات المضمَّنة</span> الخاصة بالمجلد محل القيم الافتراضية بالكامل. | الإدارة ← الإعدادات: <span class="ci-ui">امتدادات ملفات التوثيق</span>، و<span class="ci-ui">امتدادات ملفات الكود</span>؛ أو قائمة المجلد؛ أو نوع المجلد <span class="ci-ui">مختلط</span>. |
 | يوجد نمط استثناء مطابق | تستثني <span class="ci-ui">أنماط الاستثناء العامة</span> المجلدات `.git/ .vs/ .idea/ .vscode/ bin/ obj/ node_modules/ build/ dist/ out/ target/ coverage/ vendor/ .venv/ __pycache__/` وغيرها، إضافةً إلى الملفات المولّدة وملفات القفل (`*.min.js`، و`*.g.cs`، و`*.Designer.cs`، و`*.lock`، و`package-lock.json`، و`go.sum`، …). | أزل النمط ضمن الإعدادات، أو تحقّق من <span class="ci-ui">أنماط الاستثناء</span> الخاصة بالمجلد. |
 | `.gitignore` | عند تفعيل <span class="ci-ui">احترام .gitignore</span> (مفعَّل افتراضيًا)، لا تُفهرس الملفات التي يتجاهلها Git. تُفهرس الملفات المتتبَّعة حتى إن طابقت `.gitignore`. | عطّل هذا الإعداد للمجلد إذا كنت بحاجة إلى الملفات المتجاهَلة. |
 | كبير جدًا | تُتخطّى الملفات التي يتجاوز حجمها <span class="ci-ui">الحد الأقصى لحجم الملف (KB)</span> الخاص بالمجلد (2,048 KB افتراضيًا، وبحد أقصى 100 MB) دون تشخيص. يُزال الملف الذي ينمو حجمه ليتجاوز الحد من الفهرس في التشغيل التالي. | ارفع الحد للمجلد. |
@@ -121,7 +121,7 @@ relations; 340 chunks embedded` (مع `, … pending` عندما تظل بعض �
 
 | السبب | كيفية التعرّف عليه | الحل |
 |---|---|---|
-| عملية أخرى تفهرس المشروع | تحتفظ CLI (`contextindex index`) أو مضيف ويب آخر يستخدم دليل البيانات نفسه بقفل المشروع. ينتظر التشغيل ويعيد المحاولة كل 15 ثانية (السجل: `Project … is being indexed by another process; run … waits`). | انتظر انتهاء العملية الأخرى، أو أوقفها. |
+| عملية أخرى تفهرس المشروع | يحتفظ CLI (`contextindex index`) أو مضيف ويب آخر يستخدم دليل البيانات نفسه بقفل المشروع. ينتظر التشغيل ويعيد المحاولة كل 15 ثانية (السجل: `Project … is being indexed by another process; run … waits`). | انتظر انتهاء العملية الأخرى، أو أوقفها. |
 | تشغيلات كثيرة في آن واحد | تُفهرس المشاريع بالتوازي ضمن عدد محدود فقط (`ContextIndex:Monitoring:Budgets:MaxConcurrentIndexingRuns`). | انتظر، أو ارفع الحد. |
 | لا يمكن الكتابة في مجلد `locks` | يظل التشغيل في الانتظار إلى أجل غير مسمى، كما لو أن عملية أخرى تحتفظ بالقفل. | امنح الحساب إذن الكتابة في `<data>/locks`. |
 
@@ -129,7 +129,7 @@ relations; 340 chunks embedded` (مع `, … pending` عندما تظل بعض �
 
 ## يستغرق التشغيل وقتًا طويلًا جدًا أو يبدو متوقفًا عن الاستجابة {#a-run-takes-very-long-or-seems-to-hang}
 
-لا يوجد حد زمني للتشغيل بأكمله، لكن لأجزائه حدودًا: يتوقف المحلّل بعد 60 ثانية لكل ملف
+لا يوجد حد زمني للتشغيل بأكمله، لكنّ لأجزائه حدودًا: يتوقف المحلّل بعد 60 ثانية لكل ملف
 (`Analyzer '<id>' timed out after 60 s.`)، ويُوقف مؤقتًا لبقية التشغيل بعد 25 إخفاقًا متتاليًا
 (`Analyzer '<id>' is disabled for this run after repeated failures.`، ويظهر بالحالة <span class="ci-ui">متوقف مؤقتًا (إخفاقات متكررة)</span>)؛
 وتتوقف أوامر Git بعد 5 أو 30 دقيقة.
@@ -150,27 +150,27 @@ relations; 340 chunks embedded` (مع `, … pending` عندما تظل بعض �
 | `The PostgreSQL database of project '<id>' cannot be opened: no PostgreSQL connection profile is configured.` | أُزيل الاتصال من اتصالات قواعد البيانات. | احفظه من جديد. |
 | `Too many PostgreSQL project databases are in use at the same time; try again shortly (ContextIndex:Storage:PostgresMaxOpenDatabases).` | ظلت جميع خانات قواعد البيانات مشغولة لمدة دقيقة. | أعد المحاولة؛ وارفع الحد ضمن [ميزانية الاتصالات](../installation/postgresql#the-connection-budget). |
 | `The knowledge database <db> has schema version <n>, written by a newer ContextIndex version; …` | رقّى إصدار أحدث قاعدة بيانات المشروع. | استخدم الإصدار الأحدث مجددًا، أو استعد النسخة الاحتياطية. |
-| `… needs an upgrade to version <n>. This process does not upgrade databases: start the web host or run 'contextindex migrate'.` | عثرت CLI على قاعدة بيانات مشروع قديمة. | شغّل مضيف الويب مرة واحدة، أو نفّذ `contextindex migrate`. |
+| `… needs an upgrade to version <n>. This process does not upgrade databases: start the web host or run 'contextindex migrate'.` | عثر CLI على قاعدة بيانات مشروع قديمة. | شغّل مضيف الويب مرة واحدة، أو نفّذ `contextindex migrate`. |
 
 ## CLI: `contextindex index` {#the-cli-contextindex-index}
 
 | المخرجات | رمز الخروج | المعنى |
 |---|---|---|
-| `Indexing <id>...` ثم `<id>: Succeeded — …` | 0 | تم (تخرج الحالة `CompletedWithErrors` بالرمز 0 أيضًا). |
+| `Indexing <id>...` ثم `<id>: Succeeded — …` | 0 | اكتمل (تخرج الحالة `CompletedWithErrors` بالرمز 0 أيضًا). |
 | `<id>: the project is being indexed by another process (e.g. the ContextIndex web host); try again later.` | 1 | يفهرس مضيف الويب المشروع حاليًا؛ وتستمر المشاريع الأخرى. |
 | `<id>: Failed — …` أو `Cancelled` | 1 | راجع الرسالة. |
 | `error: No projects to index. Create one with 'contextindex projects add'.` | 2 | لا يوجد مشروع (مفعَّل) في دليل البيانات هذا: تحقّق من `--data` / `ContextIndex__DataDirectory`. |
 | `error: …` | 2 | خطأ في الإعدادات أو قاعدة البيانات، مثل مخطط قديم (نفّذ `contextindex migrate`). |
 
-تظهر تشغيلات CLI في سجل التشغيلات بواجهة الويب، لكن دون عرض مباشر للتقدم. عندما يبدأ مضيف الويب بينما لا يزال تشغيل CLI جاريًا، يعيّن حالة ذلك التشغيل إلى انقطع.
+تظهر تشغيلات CLI في سجل التشغيلات بواجهة الويب، لكن دون عرض مباشر للتقدم. عندما يبدأ مضيف الويب بينما لا يزال تشغيل CLI جاريًا، يعيّن حالة ذلك التشغيل إلى «انقطع».
 
 ## وضع المراقبة لا يستجيب {#watch-mode-does-not-react}
 
-- تُراقَب المجلدات فقط إذا كان وضع Git فيها تلقائي أو شجرة العمل أو نظام الملفات فقط؛ **لا تُراقَب مراجع Git والمرايا البعيدة أبدًا**
+- تُراقَب المجلدات فقط إذا كان وضع Git فيها «تلقائي» أو «شجرة العمل» أو «نظام الملفات فقط»؛ **لا تُراقَب مراجع Git والنسخ المرآتية البعيدة أبدًا**
   (فهي تتبع الفاصل الزمني).
 - تُتجاهَل التغييرات ضمن `.git/` والملفات ذات الامتدادات غير المشمولة.
-- يظهر المجلد الذي تتعذر مراقبته على صفحة المشروع ويؤدي إلى إصدار إشعار، انظر [أدناه](#watch-failed).
-- قد لا تُرسِل محركات أقراص الشبكة وعمليات ربط المجلدات في Docker على Windows وmacOS أحداث التغيير. استخدم وضع فاصل زمني في هذه الحالات.
+- يظهر المجلد الذي تتعذر مراقبته على صفحة المشروع ويؤدي إلى إصدار إشعار، راجع [أدناه](#watch-failed).
+- قد لا تُرسِل محركات أقراص الشبكة وعمليات ربط المجلدات في Docker على Windows وmacOS أحداث التغيير. استخدم وضع «فاصل زمني» في هذه الحالات.
 
 ### فشل مراقبة التغييرات {#watch-failed}
 
@@ -199,7 +199,7 @@ printf 'fs.inotify.max_user_watches=524288\nfs.inotify.max_user_instances=512\n'
 
 ## فهرس قديم {#a-stale-index}
 
-<span class="ci-ui">فهرس … قديم</span>: لم ينجح أي تشغيل منذ أكثر من 72 ساعة (قابلة للإعداد) لمشروع لا يستخدم الوضع يدوي.
+<span class="ci-ui">فهرس … قديم</span>: لم ينجح أي تشغيل منذ أكثر من 72 ساعة (قابلة للإعداد) لمشروع لا يستخدم الوضع «يدوي».
 تعني اللافتة <span class="ci-ui">قد يكون … قديمًا</span> أن المصادر تغيّرت بعد آخر فهرسة ناجحة. راجع التشغيلات الأخيرة للمشروع لمعرفة السبب.
 
 ## صفحات ذات صلة {#related-pages}
