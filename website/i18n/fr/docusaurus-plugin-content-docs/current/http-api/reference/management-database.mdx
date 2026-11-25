@@ -23,8 +23,8 @@ La base de données de gestion utilisée et une sélection enregistrée en atten
 
 | | |
 |---|---|
-| Accès | Administrator: the administrator role (browser session, or an API key of an administrator with the `admin` scope). |
-| Authentification | Clé d'API dans `X-Api-Key` ; `Authorization: Bearer` avec une clé d'API (`cix_…`) ou un jeton d'accès OAuth (portée `contextindex.read`) ; session du navigateur (cookie `ContextIndex.Auth`) ; API keys need the scope `admin`; OAuth access tokens get `403` |
+| Accès | Administrateur : le rôle administrateur (session du navigateur, ou clé d'API d'un administrateur avec la portée `admin`). |
+| Authentification | Clé d'API dans `X-Api-Key` ; `Authorization: Bearer` avec une clé d'API (`cix_…`) ou un jeton d'accès OAuth (portée `contextindex.read`) ; session du navigateur (cookie `ContextIndex.Auth`) ; Les clés d'API nécessitent la portée `admin` ; les jetons d'accès OAuth reçoivent `403` |
 | Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
 
 **Réponses**
@@ -54,8 +54,8 @@ success=false avec canCreateDatabases=false et privilege (la correction ALTER RO
 
 | | |
 |---|---|
-| Accès | Administrator: the administrator role (browser session, or an API key of an administrator with the `admin` scope). |
-| Authentification | Clé d'API dans `X-Api-Key` ; `Authorization: Bearer` avec une clé d'API (`cix_…`) ou un jeton d'accès OAuth (portée `contextindex.read`) ; session du navigateur (cookie `ContextIndex.Auth`) ; API keys need the scope `admin`; OAuth access tokens get `403` |
+| Accès | Administrateur : le rôle administrateur (session du navigateur, ou clé d'API d'un administrateur avec la portée `admin`). |
+| Authentification | Clé d'API dans `X-Api-Key` ; `Authorization: Bearer` avec une clé d'API (`cix_…`) ou un jeton d'accès OAuth (portée `contextindex.read`) ; session du navigateur (cookie `ContextIndex.Auth`) ; Les clés d'API nécessitent la portée `admin` ; les jetons d'accès OAuth reçoivent `403` |
 | En-tête CSRF | `X-Requested-With: ContextIndex` avec la session du navigateur ([pourquoi](../authentication#the-csrf-header)) |
 | Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
 
@@ -112,8 +112,8 @@ Les utilisateurs, les paramètres, les clés d'API, les projets et l'historique 
 
 | | |
 |---|---|
-| Accès | Administrator: the administrator role (browser session, or an API key of an administrator with the `admin` scope). |
-| Authentification | Clé d'API dans `X-Api-Key` ; `Authorization: Bearer` avec une clé d'API (`cix_…`) ou un jeton d'accès OAuth (portée `contextindex.read`) ; session du navigateur (cookie `ContextIndex.Auth`) ; API keys need the scope `admin`; OAuth access tokens get `403` |
+| Accès | Administrateur : le rôle administrateur (session du navigateur, ou clé d'API d'un administrateur avec la portée `admin`). |
+| Authentification | Clé d'API dans `X-Api-Key` ; `Authorization: Bearer` avec une clé d'API (`cix_…`) ou un jeton d'accès OAuth (portée `contextindex.read`) ; session du navigateur (cookie `ContextIndex.Auth`) ; Les clés d'API nécessitent la portée `admin` ; les jetons d'accès OAuth reçoivent `403` |
 | En-tête CSRF | `X-Requested-With: ContextIndex` avec la session du navigateur ([pourquoi](../authentication#the-csrf-header)) |
 | Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
 

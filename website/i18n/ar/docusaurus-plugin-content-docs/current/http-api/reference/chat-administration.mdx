@@ -40,7 +40,7 @@ toc_max_heading_level: 2
 | [`GET /api/v1/admin/chat/secrets`](#get-admin-chat-secrets) | الأسرار المخزَّنة (لا تُرجَع القيم أبدًا). | مسؤول |
 | [`PUT /api/v1/admin/chat/secrets/{name}`](#put-admin-chat-secrets-name) | تخزين سر (huggingface-token للمستودعات مقيَّدة الوصول؛ وopenai-api-key لنقطة النهاية المتوافقة مع OpenAI) مشفَّرًا؛ ويُسجَّل في سجل التدقيق دون القيمة. | مسؤول |
 | [`DELETE /api/v1/admin/chat/secrets/{name}`](#delete-admin-chat-secrets-name) | إزالة سر مخزَّن. | مسؤول |
-| [`GET /api/v1/admin/chat/model-events`](#get-admin-chat-model-events) | The stored chat model events (loads, unloads, failures, placement), newest first, filtered by model, kind and time (Administration → AI models → Events). | مسؤول |
+| [`GET /api/v1/admin/chat/model-events`](#get-admin-chat-model-events) | أحداث نماذج المحادثة المخزَّنة (عمليات التحميل وإلغاء التحميل والإخفاقات والتوزيع)، الأحدث أولًا، مع التصفية حسب النموذج والنوع والوقت (الإدارة ← نماذج الذكاء الاصطناعي ← الأحداث). | مسؤول |
 
 ## `GET /api/v1/admin/chat/models` {#get-admin-chat-models}
 
@@ -48,8 +48,8 @@ toc_max_heading_level: 2
 
 | | |
 |---|---|
-| الوصول | Administrator: the administrator role (browser session, or an API key of an administrator with the `admin` scope). |
-| المصادقة | مفتاح API في `X-Api-Key`؛ `Authorization: Bearer` مع مفتاح API (`cix_…`) أو رمز وصول OAuth (النطاق `contextindex.read`)؛ جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`)؛ API keys need the scope `admin`; OAuth access tokens get `403` |
+| الوصول | المسؤول: دور المسؤول (جلسة متصفح، أو مفتاح API لمسؤول بالنطاق `admin`). |
+| المصادقة | مفتاح API في `X-Api-Key`؛ `Authorization: Bearer` مع مفتاح API (`cix_…`) أو رمز وصول OAuth (النطاق `contextindex.read`)؛ جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`)؛ تحتاج مفاتيح API إلى النطاق `admin`؛ وتتلقى رموز وصول OAuth الاستجابة `403` |
 | حد المعدل | [API](../versioning#rate-limits): لكل مفتاح API، وإلا فلكل مستخدم، وإلا فلكل عنوان عميل |
 
 **الاستجابات**
@@ -76,8 +76,8 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 
 | | |
 |---|---|
-| الوصول | Administrator: the administrator role (browser session, or an API key of an administrator with the `admin` scope). |
-| المصادقة | مفتاح API في `X-Api-Key`؛ `Authorization: Bearer` مع مفتاح API (`cix_…`) أو رمز وصول OAuth (النطاق `contextindex.read`)؛ جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`)؛ API keys need the scope `admin`; OAuth access tokens get `403` |
+| الوصول | المسؤول: دور المسؤول (جلسة متصفح، أو مفتاح API لمسؤول بالنطاق `admin`). |
+| المصادقة | مفتاح API في `X-Api-Key`؛ `Authorization: Bearer` مع مفتاح API (`cix_…`) أو رمز وصول OAuth (النطاق `contextindex.read`)؛ جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`)؛ تحتاج مفاتيح API إلى النطاق `admin`؛ وتتلقى رموز وصول OAuth الاستجابة `403` |
 | حد المعدل | [API](../versioning#rate-limits): لكل مفتاح API، وإلا فلكل مستخدم، وإلا فلكل عنوان عميل |
 
 **الاستجابات**
@@ -104,8 +104,8 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 
 | | |
 |---|---|
-| الوصول | Administrator: the administrator role (browser session, or an API key of an administrator with the `admin` scope). |
-| المصادقة | مفتاح API في `X-Api-Key`؛ `Authorization: Bearer` مع مفتاح API (`cix_…`) أو رمز وصول OAuth (النطاق `contextindex.read`)؛ جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`)؛ API keys need the scope `admin`; OAuth access tokens get `403` |
+| الوصول | المسؤول: دور المسؤول (جلسة متصفح، أو مفتاح API لمسؤول بالنطاق `admin`). |
+| المصادقة | مفتاح API في `X-Api-Key`؛ `Authorization: Bearer` مع مفتاح API (`cix_…`) أو رمز وصول OAuth (النطاق `contextindex.read`)؛ جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`)؛ تحتاج مفاتيح API إلى النطاق `admin`؛ وتتلقى رموز وصول OAuth الاستجابة `403` |
 | ترويسة CSRF | `X-Requested-With: ContextIndex` مع جلسة المتصفح ([السبب](../authentication#the-csrf-header)) |
 | حد المعدل | [API](../versioning#rate-limits): لكل مفتاح API، وإلا فلكل مستخدم، وإلا فلكل عنوان عميل |
 
@@ -141,8 +141,8 @@ curl -X POST \
 
 | | |
 |---|---|
-| الوصول | Administrator: the administrator role (browser session, or an API key of an administrator with the `admin` scope). |
-| المصادقة | مفتاح API في `X-Api-Key`؛ `Authorization: Bearer` مع مفتاح API (`cix_…`) أو رمز وصول OAuth (النطاق `contextindex.read`)؛ جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`)؛ API keys need the scope `admin`; OAuth access tokens get `403` |
+| الوصول | المسؤول: دور المسؤول (جلسة متصفح، أو مفتاح API لمسؤول بالنطاق `admin`). |
+| المصادقة | مفتاح API في `X-Api-Key`؛ `Authorization: Bearer` مع مفتاح API (`cix_…`) أو رمز وصول OAuth (النطاق `contextindex.read`)؛ جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`)؛ تحتاج مفاتيح API إلى النطاق `admin`؛ وتتلقى رموز وصول OAuth الاستجابة `403` |
 | ترويسة CSRF | `X-Requested-With: ContextIndex` مع جلسة المتصفح ([السبب](../authentication#the-csrf-header)) |
 | حد المعدل | [API](../versioning#rate-limits): لكل مفتاح API، وإلا فلكل مستخدم، وإلا فلكل عنوان عميل |
 
@@ -267,8 +267,8 @@ curl -X PUT \
 
 | | |
 |---|---|
-| الوصول | Administrator: the administrator role (browser session, or an API key of an administrator with the `admin` scope). |
-| المصادقة | مفتاح API في `X-Api-Key`؛ `Authorization: Bearer` مع مفتاح API (`cix_…`) أو رمز وصول OAuth (النطاق `contextindex.read`)؛ جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`)؛ API keys need the scope `admin`; OAuth access tokens get `403` |
+| الوصول | المسؤول: دور المسؤول (جلسة متصفح، أو مفتاح API لمسؤول بالنطاق `admin`). |
+| المصادقة | مفتاح API في `X-Api-Key`؛ `Authorization: Bearer` مع مفتاح API (`cix_…`) أو رمز وصول OAuth (النطاق `contextindex.read`)؛ جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`)؛ تحتاج مفاتيح API إلى النطاق `admin`؛ وتتلقى رموز وصول OAuth الاستجابة `403` |
 | ترويسة CSRF | `X-Requested-With: ContextIndex` مع جلسة المتصفح ([السبب](../authentication#the-csrf-header)) |
 | حد المعدل | [API](../versioning#rate-limits): لكل مفتاح API، وإلا فلكل مستخدم، وإلا فلكل عنوان عميل |
 
@@ -321,8 +321,8 @@ curl -X POST \
 
 | | |
 |---|---|
-| الوصول | Administrator: the administrator role (browser session, or an API key of an administrator with the `admin` scope). |
-| المصادقة | مفتاح API في `X-Api-Key`؛ `Authorization: Bearer` مع مفتاح API (`cix_…`) أو رمز وصول OAuth (النطاق `contextindex.read`)؛ جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`)؛ API keys need the scope `admin`; OAuth access tokens get `403` |
+| الوصول | المسؤول: دور المسؤول (جلسة متصفح، أو مفتاح API لمسؤول بالنطاق `admin`). |
+| المصادقة | مفتاح API في `X-Api-Key`؛ `Authorization: Bearer` مع مفتاح API (`cix_…`) أو رمز وصول OAuth (النطاق `contextindex.read`)؛ جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`)؛ تحتاج مفاتيح API إلى النطاق `admin`؛ وتتلقى رموز وصول OAuth الاستجابة `403` |
 | حد المعدل | [API](../versioning#rate-limits): لكل مفتاح API، وإلا فلكل مستخدم، وإلا فلكل عنوان عميل |
 
 **الاستجابات**
@@ -349,8 +349,8 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 
 | | |
 |---|---|
-| الوصول | Administrator: the administrator role (browser session, or an API key of an administrator with the `admin` scope). |
-| المصادقة | مفتاح API في `X-Api-Key`؛ `Authorization: Bearer` مع مفتاح API (`cix_…`) أو رمز وصول OAuth (النطاق `contextindex.read`)؛ جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`)؛ API keys need the scope `admin`; OAuth access tokens get `403` |
+| الوصول | المسؤول: دور المسؤول (جلسة متصفح، أو مفتاح API لمسؤول بالنطاق `admin`). |
+| المصادقة | مفتاح API في `X-Api-Key`؛ `Authorization: Bearer` مع مفتاح API (`cix_…`) أو رمز وصول OAuth (النطاق `contextindex.read`)؛ جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`)؛ تحتاج مفاتيح API إلى النطاق `admin`؛ وتتلقى رموز وصول OAuth الاستجابة `403` |
 | ترويسة CSRF | `X-Requested-With: ContextIndex` مع جلسة المتصفح ([السبب](../authentication#the-csrf-header)) |
 | حد المعدل | [API](../versioning#rate-limits): لكل مفتاح API، وإلا فلكل مستخدم، وإلا فلكل عنوان عميل |
 
@@ -404,8 +404,8 @@ curl -X POST \
 
 | | |
 |---|---|
-| الوصول | Administrator: the administrator role (browser session, or an API key of an administrator with the `admin` scope). |
-| المصادقة | مفتاح API في `X-Api-Key`؛ `Authorization: Bearer` مع مفتاح API (`cix_…`) أو رمز وصول OAuth (النطاق `contextindex.read`)؛ جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`)؛ API keys need the scope `admin`; OAuth access tokens get `403` |
+| الوصول | المسؤول: دور المسؤول (جلسة متصفح، أو مفتاح API لمسؤول بالنطاق `admin`). |
+| المصادقة | مفتاح API في `X-Api-Key`؛ `Authorization: Bearer` مع مفتاح API (`cix_…`) أو رمز وصول OAuth (النطاق `contextindex.read`)؛ جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`)؛ تحتاج مفاتيح API إلى النطاق `admin`؛ وتتلقى رموز وصول OAuth الاستجابة `403` |
 | ترويسة CSRF | `X-Requested-With: ContextIndex` مع جلسة المتصفح ([السبب](../authentication#the-csrf-header)) |
 | حد المعدل | [API](../versioning#rate-limits): لكل مفتاح API، وإلا فلكل مستخدم، وإلا فلكل عنوان عميل |
 
@@ -443,8 +443,8 @@ curl -X DELETE \
 
 | | |
 |---|---|
-| الوصول | Administrator: the administrator role (browser session, or an API key of an administrator with the `admin` scope). |
-| المصادقة | مفتاح API في `X-Api-Key`؛ `Authorization: Bearer` مع مفتاح API (`cix_…`) أو رمز وصول OAuth (النطاق `contextindex.read`)؛ جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`)؛ API keys need the scope `admin`; OAuth access tokens get `403` |
+| الوصول | المسؤول: دور المسؤول (جلسة متصفح، أو مفتاح API لمسؤول بالنطاق `admin`). |
+| المصادقة | مفتاح API في `X-Api-Key`؛ `Authorization: Bearer` مع مفتاح API (`cix_…`) أو رمز وصول OAuth (النطاق `contextindex.read`)؛ جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`)؛ تحتاج مفاتيح API إلى النطاق `admin`؛ وتتلقى رموز وصول OAuth الاستجابة `403` |
 | ترويسة CSRF | `X-Requested-With: ContextIndex` مع جلسة المتصفح ([السبب](../authentication#the-csrf-header)) |
 | حد المعدل | [API](../versioning#rate-limits): لكل مفتاح API، وإلا فلكل مستخدم، وإلا فلكل عنوان عميل |
 
@@ -481,8 +481,8 @@ curl -X DELETE \
 
 | | |
 |---|---|
-| الوصول | Administrator: the administrator role (browser session, or an API key of an administrator with the `admin` scope). |
-| المصادقة | مفتاح API في `X-Api-Key`؛ `Authorization: Bearer` مع مفتاح API (`cix_…`) أو رمز وصول OAuth (النطاق `contextindex.read`)؛ جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`)؛ API keys need the scope `admin`; OAuth access tokens get `403` |
+| الوصول | المسؤول: دور المسؤول (جلسة متصفح، أو مفتاح API لمسؤول بالنطاق `admin`). |
+| المصادقة | مفتاح API في `X-Api-Key`؛ `Authorization: Bearer` مع مفتاح API (`cix_…`) أو رمز وصول OAuth (النطاق `contextindex.read`)؛ جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`)؛ تحتاج مفاتيح API إلى النطاق `admin`؛ وتتلقى رموز وصول OAuth الاستجابة `403` |
 | ترويسة CSRF | `X-Requested-With: ContextIndex` مع جلسة المتصفح ([السبب](../authentication#the-csrf-header)) |
 | حد المعدل | [API](../versioning#rate-limits): لكل مفتاح API، وإلا فلكل مستخدم، وإلا فلكل عنوان عميل |
 
@@ -519,8 +519,8 @@ curl -X POST \
 
 | | |
 |---|---|
-| الوصول | Administrator: the administrator role (browser session, or an API key of an administrator with the `admin` scope). |
-| المصادقة | مفتاح API في `X-Api-Key`؛ `Authorization: Bearer` مع مفتاح API (`cix_…`) أو رمز وصول OAuth (النطاق `contextindex.read`)؛ جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`)؛ API keys need the scope `admin`; OAuth access tokens get `403` |
+| الوصول | المسؤول: دور المسؤول (جلسة متصفح، أو مفتاح API لمسؤول بالنطاق `admin`). |
+| المصادقة | مفتاح API في `X-Api-Key`؛ `Authorization: Bearer` مع مفتاح API (`cix_…`) أو رمز وصول OAuth (النطاق `contextindex.read`)؛ جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`)؛ تحتاج مفاتيح API إلى النطاق `admin`؛ وتتلقى رموز وصول OAuth الاستجابة `403` |
 | ترويسة CSRF | `X-Requested-With: ContextIndex` مع جلسة المتصفح ([السبب](../authentication#the-csrf-header)) |
 | حد المعدل | [API](../versioning#rate-limits): لكل مفتاح API، وإلا فلكل مستخدم، وإلا فلكل عنوان عميل |
 
@@ -571,8 +571,8 @@ curl -X PUT \
 
 | | |
 |---|---|
-| الوصول | Administrator: the administrator role (browser session, or an API key of an administrator with the `admin` scope). |
-| المصادقة | مفتاح API في `X-Api-Key`؛ `Authorization: Bearer` مع مفتاح API (`cix_…`) أو رمز وصول OAuth (النطاق `contextindex.read`)؛ جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`)؛ API keys need the scope `admin`; OAuth access tokens get `403` |
+| الوصول | المسؤول: دور المسؤول (جلسة متصفح، أو مفتاح API لمسؤول بالنطاق `admin`). |
+| المصادقة | مفتاح API في `X-Api-Key`؛ `Authorization: Bearer` مع مفتاح API (`cix_…`) أو رمز وصول OAuth (النطاق `contextindex.read`)؛ جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`)؛ تحتاج مفاتيح API إلى النطاق `admin`؛ وتتلقى رموز وصول OAuth الاستجابة `403` |
 | حد المعدل | [API](../versioning#rate-limits): لكل مفتاح API، وإلا فلكل مستخدم، وإلا فلكل عنوان عميل |
 
 **الاستجابات**
@@ -599,8 +599,8 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 
 | | |
 |---|---|
-| الوصول | Administrator: the administrator role (browser session, or an API key of an administrator with the `admin` scope). |
-| المصادقة | مفتاح API في `X-Api-Key`؛ `Authorization: Bearer` مع مفتاح API (`cix_…`) أو رمز وصول OAuth (النطاق `contextindex.read`)؛ جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`)؛ API keys need the scope `admin`; OAuth access tokens get `403` |
+| الوصول | المسؤول: دور المسؤول (جلسة متصفح، أو مفتاح API لمسؤول بالنطاق `admin`). |
+| المصادقة | مفتاح API في `X-Api-Key`؛ `Authorization: Bearer` مع مفتاح API (`cix_…`) أو رمز وصول OAuth (النطاق `contextindex.read`)؛ جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`)؛ تحتاج مفاتيح API إلى النطاق `admin`؛ وتتلقى رموز وصول OAuth الاستجابة `403` |
 | ترويسة CSRF | `X-Requested-With: ContextIndex` مع جلسة المتصفح ([السبب](../authentication#the-csrf-header)) |
 | حد المعدل | [API](../versioning#rate-limits): لكل مفتاح API، وإلا فلكل مستخدم، وإلا فلكل عنوان عميل |
 
@@ -652,8 +652,8 @@ curl -X POST \
 
 | | |
 |---|---|
-| الوصول | Administrator: the administrator role (browser session, or an API key of an administrator with the `admin` scope). |
-| المصادقة | مفتاح API في `X-Api-Key`؛ `Authorization: Bearer` مع مفتاح API (`cix_…`) أو رمز وصول OAuth (النطاق `contextindex.read`)؛ جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`)؛ API keys need the scope `admin`; OAuth access tokens get `403` |
+| الوصول | المسؤول: دور المسؤول (جلسة متصفح، أو مفتاح API لمسؤول بالنطاق `admin`). |
+| المصادقة | مفتاح API في `X-Api-Key`؛ `Authorization: Bearer` مع مفتاح API (`cix_…`) أو رمز وصول OAuth (النطاق `contextindex.read`)؛ جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`)؛ تحتاج مفاتيح API إلى النطاق `admin`؛ وتتلقى رموز وصول OAuth الاستجابة `403` |
 | ترويسة CSRF | `X-Requested-With: ContextIndex` مع جلسة المتصفح ([السبب](../authentication#the-csrf-header)) |
 | حد المعدل | [API](../versioning#rate-limits): لكل مفتاح API، وإلا فلكل مستخدم، وإلا فلكل عنوان عميل |
 
@@ -705,8 +705,8 @@ curl -X POST \
 
 | | |
 |---|---|
-| الوصول | Administrator: the administrator role (browser session, or an API key of an administrator with the `admin` scope). |
-| المصادقة | مفتاح API في `X-Api-Key`؛ `Authorization: Bearer` مع مفتاح API (`cix_…`) أو رمز وصول OAuth (النطاق `contextindex.read`)؛ جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`)؛ API keys need the scope `admin`; OAuth access tokens get `403` |
+| الوصول | المسؤول: دور المسؤول (جلسة متصفح، أو مفتاح API لمسؤول بالنطاق `admin`). |
+| المصادقة | مفتاح API في `X-Api-Key`؛ `Authorization: Bearer` مع مفتاح API (`cix_…`) أو رمز وصول OAuth (النطاق `contextindex.read`)؛ جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`)؛ تحتاج مفاتيح API إلى النطاق `admin`؛ وتتلقى رموز وصول OAuth الاستجابة `403` |
 | ترويسة CSRF | `X-Requested-With: ContextIndex` مع جلسة المتصفح ([السبب](../authentication#the-csrf-header)) |
 | حد المعدل | [API](../versioning#rate-limits): لكل مفتاح API، وإلا فلكل مستخدم، وإلا فلكل عنوان عميل |
 
@@ -759,8 +759,8 @@ curl -X POST \
 
 | | |
 |---|---|
-| الوصول | Administrator: the administrator role (browser session, or an API key of an administrator with the `admin` scope). |
-| المصادقة | مفتاح API في `X-Api-Key`؛ `Authorization: Bearer` مع مفتاح API (`cix_…`) أو رمز وصول OAuth (النطاق `contextindex.read`)؛ جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`)؛ API keys need the scope `admin`; OAuth access tokens get `403` |
+| الوصول | المسؤول: دور المسؤول (جلسة متصفح، أو مفتاح API لمسؤول بالنطاق `admin`). |
+| المصادقة | مفتاح API في `X-Api-Key`؛ `Authorization: Bearer` مع مفتاح API (`cix_…`) أو رمز وصول OAuth (النطاق `contextindex.read`)؛ جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`)؛ تحتاج مفاتيح API إلى النطاق `admin`؛ وتتلقى رموز وصول OAuth الاستجابة `403` |
 | ترويسة CSRF | `X-Requested-With: ContextIndex` مع جلسة المتصفح ([السبب](../authentication#the-csrf-header)) |
 | حد المعدل | [API](../versioning#rate-limits): لكل مفتاح API، وإلا فلكل مستخدم، وإلا فلكل عنوان عميل |
 
@@ -796,8 +796,8 @@ curl -X POST \
 
 | | |
 |---|---|
-| الوصول | Administrator: the administrator role (browser session, or an API key of an administrator with the `admin` scope). |
-| المصادقة | مفتاح API في `X-Api-Key`؛ `Authorization: Bearer` مع مفتاح API (`cix_…`) أو رمز وصول OAuth (النطاق `contextindex.read`)؛ جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`)؛ API keys need the scope `admin`; OAuth access tokens get `403` |
+| الوصول | المسؤول: دور المسؤول (جلسة متصفح، أو مفتاح API لمسؤول بالنطاق `admin`). |
+| المصادقة | مفتاح API في `X-Api-Key`؛ `Authorization: Bearer` مع مفتاح API (`cix_…`) أو رمز وصول OAuth (النطاق `contextindex.read`)؛ جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`)؛ تحتاج مفاتيح API إلى النطاق `admin`؛ وتتلقى رموز وصول OAuth الاستجابة `403` |
 | حد المعدل | [API](../versioning#rate-limits): لكل مفتاح API، وإلا فلكل مستخدم، وإلا فلكل عنوان عميل |
 
 **المعلمات**
@@ -830,8 +830,8 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 
 | | |
 |---|---|
-| الوصول | Administrator: the administrator role (browser session, or an API key of an administrator with the `admin` scope). |
-| المصادقة | مفتاح API في `X-Api-Key`؛ `Authorization: Bearer` مع مفتاح API (`cix_…`) أو رمز وصول OAuth (النطاق `contextindex.read`)؛ جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`)؛ API keys need the scope `admin`; OAuth access tokens get `403` |
+| الوصول | المسؤول: دور المسؤول (جلسة متصفح، أو مفتاح API لمسؤول بالنطاق `admin`). |
+| المصادقة | مفتاح API في `X-Api-Key`؛ `Authorization: Bearer` مع مفتاح API (`cix_…`) أو رمز وصول OAuth (النطاق `contextindex.read`)؛ جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`)؛ تحتاج مفاتيح API إلى النطاق `admin`؛ وتتلقى رموز وصول OAuth الاستجابة `403` |
 | حد المعدل | [API](../versioning#rate-limits): لكل مفتاح API، وإلا فلكل مستخدم، وإلا فلكل عنوان عميل |
 
 **المعلمات**
@@ -873,8 +873,8 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 
 | | |
 |---|---|
-| الوصول | Administrator: the administrator role (browser session, or an API key of an administrator with the `admin` scope). |
-| المصادقة | مفتاح API في `X-Api-Key`؛ `Authorization: Bearer` مع مفتاح API (`cix_…`) أو رمز وصول OAuth (النطاق `contextindex.read`)؛ جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`)؛ API keys need the scope `admin`; OAuth access tokens get `403` |
+| الوصول | المسؤول: دور المسؤول (جلسة متصفح، أو مفتاح API لمسؤول بالنطاق `admin`). |
+| المصادقة | مفتاح API في `X-Api-Key`؛ `Authorization: Bearer` مع مفتاح API (`cix_…`) أو رمز وصول OAuth (النطاق `contextindex.read`)؛ جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`)؛ تحتاج مفاتيح API إلى النطاق `admin`؛ وتتلقى رموز وصول OAuth الاستجابة `403` |
 | ترويسة CSRF | `X-Requested-With: ContextIndex` مع جلسة المتصفح ([السبب](../authentication#the-csrf-header)) |
 | حد المعدل | [API](../versioning#rate-limits): لكل مفتاح API، وإلا فلكل مستخدم، وإلا فلكل عنوان عميل |
 
@@ -935,8 +935,8 @@ curl -X POST \
 
 | | |
 |---|---|
-| الوصول | Administrator: the administrator role (browser session, or an API key of an administrator with the `admin` scope). |
-| المصادقة | مفتاح API في `X-Api-Key`؛ `Authorization: Bearer` مع مفتاح API (`cix_…`) أو رمز وصول OAuth (النطاق `contextindex.read`)؛ جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`)؛ API keys need the scope `admin`; OAuth access tokens get `403` |
+| الوصول | المسؤول: دور المسؤول (جلسة متصفح، أو مفتاح API لمسؤول بالنطاق `admin`). |
+| المصادقة | مفتاح API في `X-Api-Key`؛ `Authorization: Bearer` مع مفتاح API (`cix_…`) أو رمز وصول OAuth (النطاق `contextindex.read`)؛ جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`)؛ تحتاج مفاتيح API إلى النطاق `admin`؛ وتتلقى رموز وصول OAuth الاستجابة `403` |
 | حد المعدل | [API](../versioning#rate-limits): لكل مفتاح API، وإلا فلكل مستخدم، وإلا فلكل عنوان عميل |
 
 **المعلمات**
@@ -973,8 +973,8 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 
 | | |
 |---|---|
-| الوصول | Administrator: the administrator role (browser session, or an API key of an administrator with the `admin` scope). |
-| المصادقة | مفتاح API في `X-Api-Key`؛ `Authorization: Bearer` مع مفتاح API (`cix_…`) أو رمز وصول OAuth (النطاق `contextindex.read`)؛ جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`)؛ API keys need the scope `admin`; OAuth access tokens get `403` |
+| الوصول | المسؤول: دور المسؤول (جلسة متصفح، أو مفتاح API لمسؤول بالنطاق `admin`). |
+| المصادقة | مفتاح API في `X-Api-Key`؛ `Authorization: Bearer` مع مفتاح API (`cix_…`) أو رمز وصول OAuth (النطاق `contextindex.read`)؛ جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`)؛ تحتاج مفاتيح API إلى النطاق `admin`؛ وتتلقى رموز وصول OAuth الاستجابة `403` |
 | حد المعدل | [API](../versioning#rate-limits): لكل مفتاح API، وإلا فلكل مستخدم، وإلا فلكل عنوان عميل |
 
 **المعلمات**
@@ -1011,8 +1011,8 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 
 | | |
 |---|---|
-| الوصول | Administrator: the administrator role (browser session, or an API key of an administrator with the `admin` scope). |
-| المصادقة | مفتاح API في `X-Api-Key`؛ `Authorization: Bearer` مع مفتاح API (`cix_…`) أو رمز وصول OAuth (النطاق `contextindex.read`)؛ جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`)؛ API keys need the scope `admin`; OAuth access tokens get `403` |
+| الوصول | المسؤول: دور المسؤول (جلسة متصفح، أو مفتاح API لمسؤول بالنطاق `admin`). |
+| المصادقة | مفتاح API في `X-Api-Key`؛ `Authorization: Bearer` مع مفتاح API (`cix_…`) أو رمز وصول OAuth (النطاق `contextindex.read`)؛ جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`)؛ تحتاج مفاتيح API إلى النطاق `admin`؛ وتتلقى رموز وصول OAuth الاستجابة `403` |
 | حد المعدل | [API](../versioning#rate-limits): لكل مفتاح API، وإلا فلكل مستخدم، وإلا فلكل عنوان عميل |
 
 **المعلمات**
@@ -1046,8 +1046,8 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 
 | | |
 |---|---|
-| الوصول | Administrator: the administrator role (browser session, or an API key of an administrator with the `admin` scope). |
-| المصادقة | مفتاح API في `X-Api-Key`؛ `Authorization: Bearer` مع مفتاح API (`cix_…`) أو رمز وصول OAuth (النطاق `contextindex.read`)؛ جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`)؛ API keys need the scope `admin`; OAuth access tokens get `403` |
+| الوصول | المسؤول: دور المسؤول (جلسة متصفح، أو مفتاح API لمسؤول بالنطاق `admin`). |
+| المصادقة | مفتاح API في `X-Api-Key`؛ `Authorization: Bearer` مع مفتاح API (`cix_…`) أو رمز وصول OAuth (النطاق `contextindex.read`)؛ جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`)؛ تحتاج مفاتيح API إلى النطاق `admin`؛ وتتلقى رموز وصول OAuth الاستجابة `403` |
 | حد المعدل | [API](../versioning#rate-limits): لكل مفتاح API، وإلا فلكل مستخدم، وإلا فلكل عنوان عميل |
 
 **الاستجابات**
@@ -1074,8 +1074,8 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 
 | | |
 |---|---|
-| الوصول | Administrator: the administrator role (browser session, or an API key of an administrator with the `admin` scope). |
-| المصادقة | مفتاح API في `X-Api-Key`؛ `Authorization: Bearer` مع مفتاح API (`cix_…`) أو رمز وصول OAuth (النطاق `contextindex.read`)؛ جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`)؛ API keys need the scope `admin`; OAuth access tokens get `403` |
+| الوصول | المسؤول: دور المسؤول (جلسة متصفح، أو مفتاح API لمسؤول بالنطاق `admin`). |
+| المصادقة | مفتاح API في `X-Api-Key`؛ `Authorization: Bearer` مع مفتاح API (`cix_…`) أو رمز وصول OAuth (النطاق `contextindex.read`)؛ جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`)؛ تحتاج مفاتيح API إلى النطاق `admin`؛ وتتلقى رموز وصول OAuth الاستجابة `403` |
 | ترويسة CSRF | `X-Requested-With: ContextIndex` مع جلسة المتصفح ([السبب](../authentication#the-csrf-header)) |
 | حد المعدل | [API](../versioning#rate-limits): لكل مفتاح API، وإلا فلكل مستخدم، وإلا فلكل عنوان عميل |
 
@@ -1128,8 +1128,8 @@ curl -X PUT \
 
 | | |
 |---|---|
-| الوصول | Administrator: the administrator role (browser session, or an API key of an administrator with the `admin` scope). |
-| المصادقة | مفتاح API في `X-Api-Key`؛ `Authorization: Bearer` مع مفتاح API (`cix_…`) أو رمز وصول OAuth (النطاق `contextindex.read`)؛ جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`)؛ API keys need the scope `admin`; OAuth access tokens get `403` |
+| الوصول | المسؤول: دور المسؤول (جلسة متصفح، أو مفتاح API لمسؤول بالنطاق `admin`). |
+| المصادقة | مفتاح API في `X-Api-Key`؛ `Authorization: Bearer` مع مفتاح API (`cix_…`) أو رمز وصول OAuth (النطاق `contextindex.read`)؛ جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`)؛ تحتاج مفاتيح API إلى النطاق `admin`؛ وتتلقى رموز وصول OAuth الاستجابة `403` |
 | ترويسة CSRF | `X-Requested-With: ContextIndex` مع جلسة المتصفح ([السبب](../authentication#the-csrf-header)) |
 | حد المعدل | [API](../versioning#rate-limits): لكل مفتاح API، وإلا فلكل مستخدم، وإلا فلكل عنوان عميل |
 
@@ -1162,12 +1162,12 @@ curl -X DELETE \
 
 ## `GET /api/v1/admin/chat/model-events` {#get-admin-chat-model-events}
 
-The stored chat model events (loads, unloads, failures, placement), newest first, filtered by model, kind and time (Administration → AI models → Events).
+أحداث نماذج المحادثة المخزَّنة (عمليات التحميل وإلغاء التحميل والإخفاقات والتوزيع)، الأحدث أولًا، مع التصفية حسب النموذج والنوع والوقت (الإدارة ← نماذج الذكاء الاصطناعي ← الأحداث).
 
 | | |
 |---|---|
-| الوصول | Administrator: the administrator role (browser session, or an API key of an administrator with the `admin` scope). |
-| المصادقة | مفتاح API في `X-Api-Key`؛ `Authorization: Bearer` مع مفتاح API (`cix_…`) أو رمز وصول OAuth (النطاق `contextindex.read`)؛ جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`)؛ API keys need the scope `admin`; OAuth access tokens get `403` |
+| الوصول | المسؤول: دور المسؤول (جلسة متصفح، أو مفتاح API لمسؤول بالنطاق `admin`). |
+| المصادقة | مفتاح API في `X-Api-Key`؛ `Authorization: Bearer` مع مفتاح API (`cix_…`) أو رمز وصول OAuth (النطاق `contextindex.read`)؛ جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`)؛ تحتاج مفاتيح API إلى النطاق `admin`؛ وتتلقى رموز وصول OAuth الاستجابة `403` |
 | حد المعدل | [API](../versioning#rate-limits): لكل مفتاح API، وإلا فلكل مستخدم، وإلا فلكل عنوان عميل |
 
 **المعلمات**

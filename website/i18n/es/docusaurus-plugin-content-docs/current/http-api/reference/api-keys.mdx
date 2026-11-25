@@ -14,7 +14,7 @@ Cómo interpretar esta página y los ejemplos de `curl`: [referencia de la API](
 | Endpoint | Resumen | Acceso |
 |---|---|---|
 | [`GET /api/v1/account/api-keys`](#get-account-api-keys) | Enumerar las claves de API del autor de la llamada (administradores: todas las claves con all=true). | Sesión |
-| [`POST /api/v1/account/api-keys`](#post-account-api-keys) | Create an API key (read-only by default; scopes write and admin). The secret is returned once. | Sesión |
+| [`POST /api/v1/account/api-keys`](#post-account-api-keys) | Crear una clave de API (de solo lectura de forma predeterminada; ámbitos write y admin). El secreto se devuelve una sola vez. | Sesión |
 | [`DELETE /api/v1/account/api-keys/{id}`](#delete-account-api-keys-id) | Revocar una clave de API de inmediato. | Sesión |
 
 ## `GET /api/v1/account/api-keys` {#get-account-api-keys}
@@ -23,8 +23,8 @@ Enumerar las claves de API del autor de la llamada (administradores: todas las c
 
 | | |
 |---|---|
-| Acceso | Session: a signed-in user, or an API key with the `write` scope. Endpoints of a project also check the permission on that project ([who may call what](../authentication#who-may-call-what)). |
-| Autenticación | Clave de API en `X-Api-Key`; `Authorization: Bearer` con una clave de API (`cix_…`) o un token de acceso OAuth (ámbito `contextindex.read`); sesión del navegador (cookie `ContextIndex.Auth`); API keys need the scope `write`; OAuth access tokens get `403` |
+| Acceso | Sesión: un usuario que ha iniciado sesión o una clave de API con el ámbito `write`. Los endpoints de un proyecto también comprueban el permiso sobre ese proyecto ([quién puede llamar a qué](../authentication#who-may-call-what)). |
+| Autenticación | Clave de API en `X-Api-Key`; `Authorization: Bearer` con una clave de API (`cix_…`) o un token de acceso OAuth (ámbito `contextindex.read`); sesión del navegador (cookie `ContextIndex.Auth`); Las claves de API necesitan el ámbito `write`; los tokens de acceso OAuth reciben `403` |
 | Límite de solicitudes | [API](../versioning#rate-limits): por clave de API; en su defecto, por usuario; en su defecto, por dirección del cliente |
 
 **Parámetros**
@@ -53,14 +53,14 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 
 ## `POST /api/v1/account/api-keys` {#post-account-api-keys}
 
-Create an API key (read-only by default; scopes write and admin). The secret is returned once.
+Crear una clave de API (de solo lectura de forma predeterminada; ámbitos write y admin). El secreto se devuelve una sola vez.
 
-scopes: read is always included; write lets the key do the owner's non-administrative actions over the HTTP API (project management, indexing, chat, own notifications), admin also administration (owner must be an administrator; no projectIds). Elevated scopes never apply on MCP. ownerUserId (administrators) issues the key for another user. A request with an API key may create keys only when the key has the admin scope, and never with more scopes than it has.
+scopes: read se incluye siempre; write permite a la clave realizar las acciones no administrativas del propietario a través de la API HTTP (gestión de proyectos, indexación, chat, notificaciones propias); admin, también la administración (el propietario debe ser administrador; sin projectIds). Los ámbitos ampliados nunca se aplican en MCP. ownerUserId (administradores) emite la clave para otro usuario. Una solicitud con una clave de API solo puede crear claves si la clave tiene el ámbito admin, y nunca con más ámbitos de los que tiene.
 
 | | |
 |---|---|
-| Acceso | Session: a signed-in user, or an API key with the `write` scope. Endpoints of a project also check the permission on that project ([who may call what](../authentication#who-may-call-what)). |
-| Autenticación | Clave de API en `X-Api-Key`; `Authorization: Bearer` con una clave de API (`cix_…`) o un token de acceso OAuth (ámbito `contextindex.read`); sesión del navegador (cookie `ContextIndex.Auth`); API keys need the scope `write`; OAuth access tokens get `403` |
+| Acceso | Sesión: un usuario que ha iniciado sesión o una clave de API con el ámbito `write`. Los endpoints de un proyecto también comprueban el permiso sobre ese proyecto ([quién puede llamar a qué](../authentication#who-may-call-what)). |
+| Autenticación | Clave de API en `X-Api-Key`; `Authorization: Bearer` con una clave de API (`cix_…`) o un token de acceso OAuth (ámbito `contextindex.read`); sesión del navegador (cookie `ContextIndex.Auth`); Las claves de API necesitan el ámbito `write`; los tokens de acceso OAuth reciben `403` |
 | Encabezado CSRF | `X-Requested-With: ContextIndex` con la sesión del navegador ([por qué](../authentication#the-csrf-header)) |
 | Límite de solicitudes | [API](../versioning#rate-limits): por clave de API; en su defecto, por usuario; en su defecto, por dirección del cliente |
 
@@ -116,8 +116,8 @@ Revocar una clave de API de inmediato.
 
 | | |
 |---|---|
-| Acceso | Session: a signed-in user, or an API key with the `write` scope. Endpoints of a project also check the permission on that project ([who may call what](../authentication#who-may-call-what)). |
-| Autenticación | Clave de API en `X-Api-Key`; `Authorization: Bearer` con una clave de API (`cix_…`) o un token de acceso OAuth (ámbito `contextindex.read`); sesión del navegador (cookie `ContextIndex.Auth`); API keys need the scope `write`; OAuth access tokens get `403` |
+| Acceso | Sesión: un usuario que ha iniciado sesión o una clave de API con el ámbito `write`. Los endpoints de un proyecto también comprueban el permiso sobre ese proyecto ([quién puede llamar a qué](../authentication#who-may-call-what)). |
+| Autenticación | Clave de API en `X-Api-Key`; `Authorization: Bearer` con una clave de API (`cix_…`) o un token de acceso OAuth (ámbito `contextindex.read`); sesión del navegador (cookie `ContextIndex.Auth`); Las claves de API necesitan el ámbito `write`; los tokens de acceso OAuth reciben `403` |
 | Encabezado CSRF | `X-Requested-With: ContextIndex` con la sesión del navegador ([por qué](../authentication#the-csrf-header)) |
 | Límite de solicitudes | [API](../versioning#rate-limits): por clave de API; en su defecto, por usuario; en su defecto, por dirección del cliente |
 

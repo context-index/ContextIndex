@@ -37,8 +37,8 @@ PostgreSQL: por servidor, los pools de este proceso (base de datos de gestión, 
 
 | | |
 |---|---|
-| Acceso | Administrator: the administrator role (browser session, or an API key of an administrator with the `admin` scope). |
-| Autenticación | Clave de API en `X-Api-Key`; `Authorization: Bearer` con una clave de API (`cix_…`) o un token de acceso OAuth (ámbito `contextindex.read`); sesión del navegador (cookie `ContextIndex.Auth`); API keys need the scope `admin`; OAuth access tokens get `403` |
+| Acceso | Administrador: el rol de administrador (sesión del navegador o una clave de API de un administrador con el ámbito `admin`). |
+| Autenticación | Clave de API en `X-Api-Key`; `Authorization: Bearer` con una clave de API (`cix_…`) o un token de acceso OAuth (ámbito `contextindex.read`); sesión del navegador (cookie `ContextIndex.Auth`); Las claves de API necesitan el ámbito `admin`; los tokens de acceso OAuth reciben `403` |
 | Límite de solicitudes | [API](../versioning#rate-limits): por clave de API; en su defecto, por usuario; en su defecto, por dirección del cliente |
 
 **Parámetros**
@@ -72,8 +72,8 @@ El proveedor de base de datos de los proyectos nuevos.
 
 | | |
 |---|---|
-| Acceso | Administrator: the administrator role (browser session, or an API key of an administrator with the `admin` scope). |
-| Autenticación | Clave de API en `X-Api-Key`; `Authorization: Bearer` con una clave de API (`cix_…`) o un token de acceso OAuth (ámbito `contextindex.read`); sesión del navegador (cookie `ContextIndex.Auth`); API keys need the scope `admin`; OAuth access tokens get `403` |
+| Acceso | Administrador: el rol de administrador (sesión del navegador o una clave de API de un administrador con el ámbito `admin`). |
+| Autenticación | Clave de API en `X-Api-Key`; `Authorization: Bearer` con una clave de API (`cix_…`) o un token de acceso OAuth (ámbito `contextindex.read`); sesión del navegador (cookie `ContextIndex.Auth`); Las claves de API necesitan el ámbito `admin`; los tokens de acceso OAuth reciben `403` |
 | Límite de solicitudes | [API](../versioning#rate-limits): por clave de API; en su defecto, por usuario; en su defecto, por dirección del cliente |
 
 **Respuestas**
@@ -103,8 +103,8 @@ postgresql requiere la conexión de PostgreSQL guardada; si su rol de aprovision
 
 | | |
 |---|---|
-| Acceso | Administrator: the administrator role (browser session, or an API key of an administrator with the `admin` scope). |
-| Autenticación | Clave de API en `X-Api-Key`; `Authorization: Bearer` con una clave de API (`cix_…`) o un token de acceso OAuth (ámbito `contextindex.read`); sesión del navegador (cookie `ContextIndex.Auth`); API keys need the scope `admin`; OAuth access tokens get `403` |
+| Acceso | Administrador: el rol de administrador (sesión del navegador o una clave de API de un administrador con el ámbito `admin`). |
+| Autenticación | Clave de API en `X-Api-Key`; `Authorization: Bearer` con una clave de API (`cix_…`) o un token de acceso OAuth (ámbito `contextindex.read`); sesión del navegador (cookie `ContextIndex.Auth`); Las claves de API necesitan el ámbito `admin`; los tokens de acceso OAuth reciben `403` |
 | Encabezado CSRF | `X-Requested-With: ContextIndex` con la sesión del navegador ([por qué](../authentication#the-csrf-header)) |
 | Límite de solicitudes | [API](../versioning#rate-limits): por clave de API; en su defecto, por usuario; en su defecto, por dirección del cliente |
 
@@ -157,8 +157,8 @@ Bases de datos de proyectos (activas, retiradas tras una migración, con error) 
 
 | | |
 |---|---|
-| Acceso | Administrator: the administrator role (browser session, or an API key of an administrator with the `admin` scope). |
-| Autenticación | Clave de API en `X-Api-Key`; `Authorization: Bearer` con una clave de API (`cix_…`) o un token de acceso OAuth (ámbito `contextindex.read`); sesión del navegador (cookie `ContextIndex.Auth`); API keys need the scope `admin`; OAuth access tokens get `403` |
+| Acceso | Administrador: el rol de administrador (sesión del navegador o una clave de API de un administrador con el ámbito `admin`). |
+| Autenticación | Clave de API en `X-Api-Key`; `Authorization: Bearer` con una clave de API (`cix_…`) o un token de acceso OAuth (ámbito `contextindex.read`); sesión del navegador (cookie `ContextIndex.Auth`); Las claves de API necesitan el ámbito `admin`; los tokens de acceso OAuth reciben `403` |
 | Límite de solicitudes | [API](../versioning#rate-limits): por clave de API; en su defecto, por usuario; en su defecto, por dirección del cliente |
 
 **Parámetros**
@@ -192,8 +192,8 @@ Eliminar definitivamente una base de datos de proyecto retirada o con error (con
 
 | | |
 |---|---|
-| Acceso | Administrator: the administrator role (browser session, or an API key of an administrator with the `admin` scope). |
-| Autenticación | Clave de API en `X-Api-Key`; `Authorization: Bearer` con una clave de API (`cix_…`) o un token de acceso OAuth (ámbito `contextindex.read`); sesión del navegador (cookie `ContextIndex.Auth`); API keys need the scope `admin`; OAuth access tokens get `403` |
+| Acceso | Administrador: el rol de administrador (sesión del navegador o una clave de API de un administrador con el ámbito `admin`). |
+| Autenticación | Clave de API en `X-Api-Key`; `Authorization: Bearer` con una clave de API (`cix_…`) o un token de acceso OAuth (ámbito `contextindex.read`); sesión del navegador (cookie `ContextIndex.Auth`); Las claves de API necesitan el ámbito `admin`; los tokens de acceso OAuth reciben `403` |
 | Encabezado CSRF | `X-Requested-With: ContextIndex` con la sesión del navegador ([por qué](../authentication#the-csrf-header)) |
 | Límite de solicitudes | [API](../versioning#rate-limits): por clave de API; en su defecto, por usuario; en su defecto, por dirección del cliente |
 
@@ -232,8 +232,8 @@ Migraciones de bases de datos y trabajos de reindexación (primero los más reci
 
 | | |
 |---|---|
-| Acceso | Administrator: the administrator role (browser session, or an API key of an administrator with the `admin` scope). |
-| Autenticación | Clave de API en `X-Api-Key`; `Authorization: Bearer` con una clave de API (`cix_…`) o un token de acceso OAuth (ámbito `contextindex.read`); sesión del navegador (cookie `ContextIndex.Auth`); API keys need the scope `admin`; OAuth access tokens get `403` |
+| Acceso | Administrador: el rol de administrador (sesión del navegador o una clave de API de un administrador con el ámbito `admin`). |
+| Autenticación | Clave de API en `X-Api-Key`; `Authorization: Bearer` con una clave de API (`cix_…`) o un token de acceso OAuth (ámbito `contextindex.read`); sesión del navegador (cookie `ContextIndex.Auth`); Las claves de API necesitan el ámbito `admin`; los tokens de acceso OAuth reciben `403` |
 | Límite de solicitudes | [API](../versioning#rate-limits): por clave de API; en su defecto, por usuario; en su defecto, por dirección del cliente |
 
 **Parámetros**
@@ -268,8 +268,8 @@ Progreso, informe de validación y errores de un cambio de base de datos.
 
 | | |
 |---|---|
-| Acceso | Administrator: the administrator role (browser session, or an API key of an administrator with the `admin` scope). |
-| Autenticación | Clave de API en `X-Api-Key`; `Authorization: Bearer` con una clave de API (`cix_…`) o un token de acceso OAuth (ámbito `contextindex.read`); sesión del navegador (cookie `ContextIndex.Auth`); API keys need the scope `admin`; OAuth access tokens get `403` |
+| Acceso | Administrador: el rol de administrador (sesión del navegador o una clave de API de un administrador con el ámbito `admin`). |
+| Autenticación | Clave de API en `X-Api-Key`; `Authorization: Bearer` con una clave de API (`cix_…`) o un token de acceso OAuth (ámbito `contextindex.read`); sesión del navegador (cookie `ContextIndex.Auth`); Las claves de API necesitan el ámbito `admin`; los tokens de acceso OAuth reciben `403` |
 | Límite de solicitudes | [API](../versioning#rate-limits): por clave de API; en su defecto, por usuario; en su defecto, por dirección del cliente |
 
 **Parámetros**
@@ -303,8 +303,8 @@ Proveedor de base de datos, estado, tamaño, última comprobación de conexión,
 
 | | |
 |---|---|
-| Acceso | Session: a signed-in user, or an API key with the `write` scope. Endpoints of a project also check the permission on that project ([who may call what](../authentication#who-may-call-what)). |
-| Autenticación | Clave de API en `X-Api-Key`; `Authorization: Bearer` con una clave de API (`cix_…`) o un token de acceso OAuth (ámbito `contextindex.read`); sesión del navegador (cookie `ContextIndex.Auth`); API keys need the scope `write`; OAuth access tokens get `403` |
+| Acceso | Sesión: un usuario que ha iniciado sesión o una clave de API con el ámbito `write`. Los endpoints de un proyecto también comprueban el permiso sobre ese proyecto ([quién puede llamar a qué](../authentication#who-may-call-what)). |
+| Autenticación | Clave de API en `X-Api-Key`; `Authorization: Bearer` con una clave de API (`cix_…`) o un token de acceso OAuth (ámbito `contextindex.read`); sesión del navegador (cookie `ContextIndex.Auth`); Las claves de API necesitan el ámbito `write`; los tokens de acceso OAuth reciben `403` |
 | Límite de solicitudes | [API](../versioning#rate-limits): por clave de API; en su defecto, por usuario; en su defecto, por dirección del cliente |
 
 **Parámetros**
@@ -338,8 +338,8 @@ Comprobar ahora la conexión con la base de datos del proyecto.
 
 | | |
 |---|---|
-| Acceso | Session: a signed-in user, or an API key with the `write` scope. Endpoints of a project also check the permission on that project ([who may call what](../authentication#who-may-call-what)). |
-| Autenticación | Clave de API en `X-Api-Key`; `Authorization: Bearer` con una clave de API (`cix_…`) o un token de acceso OAuth (ámbito `contextindex.read`); sesión del navegador (cookie `ContextIndex.Auth`); API keys need the scope `write`; OAuth access tokens get `403` |
+| Acceso | Sesión: un usuario que ha iniciado sesión o una clave de API con el ámbito `write`. Los endpoints de un proyecto también comprueban el permiso sobre ese proyecto ([quién puede llamar a qué](../authentication#who-may-call-what)). |
+| Autenticación | Clave de API en `X-Api-Key`; `Authorization: Bearer` con una clave de API (`cix_…`) o un token de acceso OAuth (ámbito `contextindex.read`); sesión del navegador (cookie `ContextIndex.Auth`); Las claves de API necesitan el ámbito `write`; los tokens de acceso OAuth reciben `403` |
 | Encabezado CSRF | `X-Requested-With: ContextIndex` con la sesión del navegador ([por qué](../authentication#the-csrf-header)) |
 | Límite de solicitudes | [API](../versioning#rate-limits): por clave de API; en su defecto, por usuario; en su defecto, por dirección del cliente |
 
@@ -377,8 +377,8 @@ Comprobar el destino, estimar el tamaño y la duración y enumerar las advertenc
 
 | | |
 |---|---|
-| Acceso | Administrator: the administrator role (browser session, or an API key of an administrator with the `admin` scope). |
-| Autenticación | Clave de API en `X-Api-Key`; `Authorization: Bearer` con una clave de API (`cix_…`) o un token de acceso OAuth (ámbito `contextindex.read`); sesión del navegador (cookie `ContextIndex.Auth`); API keys need the scope `admin`; OAuth access tokens get `403` |
+| Acceso | Administrador: el rol de administrador (sesión del navegador o una clave de API de un administrador con el ámbito `admin`). |
+| Autenticación | Clave de API en `X-Api-Key`; `Authorization: Bearer` con una clave de API (`cix_…`) o un token de acceso OAuth (ámbito `contextindex.read`); sesión del navegador (cookie `ContextIndex.Auth`); Las claves de API necesitan el ámbito `admin`; los tokens de acceso OAuth reciben `403` |
 | Encabezado CSRF | `X-Requested-With: ContextIndex` con la sesión del navegador ([por qué](../authentication#the-csrf-header)) |
 | Límite de solicitudes | [API](../versioning#rate-limits): por clave de API; en su defecto, por usuario; en su defecto, por dirección del cliente |
 
@@ -435,8 +435,8 @@ Requiere confirmed=true y que confirmProjectName coincida con el nombre del proy
 
 | | |
 |---|---|
-| Acceso | Administrator: the administrator role (browser session, or an API key of an administrator with the `admin` scope). |
-| Autenticación | Clave de API en `X-Api-Key`; `Authorization: Bearer` con una clave de API (`cix_…`) o un token de acceso OAuth (ámbito `contextindex.read`); sesión del navegador (cookie `ContextIndex.Auth`); API keys need the scope `admin`; OAuth access tokens get `403` |
+| Acceso | Administrador: el rol de administrador (sesión del navegador o una clave de API de un administrador con el ámbito `admin`). |
+| Autenticación | Clave de API en `X-Api-Key`; `Authorization: Bearer` con una clave de API (`cix_…`) o un token de acceso OAuth (ámbito `contextindex.read`); sesión del navegador (cookie `ContextIndex.Auth`); Las claves de API necesitan el ámbito `admin`; los tokens de acceso OAuth reciben `403` |
 | Encabezado CSRF | `X-Requested-With: ContextIndex` con la sesión del navegador ([por qué](../authentication#the-csrf-header)) |
 | Límite de solicitudes | [API](../versioning#rate-limits): por clave de API; en su defecto, por usuario; en su defecto, por dirección del cliente |
 
@@ -493,8 +493,8 @@ Volver a una base de datos retirada del proyecto (o a la base de datos compartid
 
 | | |
 |---|---|
-| Acceso | Administrator: the administrator role (browser session, or an API key of an administrator with the `admin` scope). |
-| Autenticación | Clave de API en `X-Api-Key`; `Authorization: Bearer` con una clave de API (`cix_…`) o un token de acceso OAuth (ámbito `contextindex.read`); sesión del navegador (cookie `ContextIndex.Auth`); API keys need the scope `admin`; OAuth access tokens get `403` |
+| Acceso | Administrador: el rol de administrador (sesión del navegador o una clave de API de un administrador con el ámbito `admin`). |
+| Autenticación | Clave de API en `X-Api-Key`; `Authorization: Bearer` con una clave de API (`cix_…`) o un token de acceso OAuth (ámbito `contextindex.read`); sesión del navegador (cookie `ContextIndex.Auth`); Las claves de API necesitan el ámbito `admin`; los tokens de acceso OAuth reciben `403` |
 | Encabezado CSRF | `X-Requested-With: ContextIndex` con la sesión del navegador ([por qué](../authentication#the-csrf-header)) |
 | Límite de solicitudes | [API](../versioning#rate-limits): por clave de API; en su defecto, por usuario; en su defecto, por dirección del cliente |
 
@@ -549,8 +549,8 @@ Eliminar las filas que un proyecto dejó en la base de datos compartida tras tra
 
 | | |
 |---|---|
-| Acceso | Administrator: the administrator role (browser session, or an API key of an administrator with the `admin` scope). |
-| Autenticación | Clave de API en `X-Api-Key`; `Authorization: Bearer` con una clave de API (`cix_…`) o un token de acceso OAuth (ámbito `contextindex.read`); sesión del navegador (cookie `ContextIndex.Auth`); API keys need the scope `admin`; OAuth access tokens get `403` |
+| Acceso | Administrador: el rol de administrador (sesión del navegador o una clave de API de un administrador con el ámbito `admin`). |
+| Autenticación | Clave de API en `X-Api-Key`; `Authorization: Bearer` con una clave de API (`cix_…`) o un token de acceso OAuth (ámbito `contextindex.read`); sesión del navegador (cookie `ContextIndex.Auth`); Las claves de API necesitan el ámbito `admin`; los tokens de acceso OAuth reciben `403` |
 | Encabezado CSRF | `X-Requested-With: ContextIndex` con la sesión del navegador ([por qué](../authentication#the-csrf-header)) |
 | Límite de solicitudes | [API](../versioning#rate-limits): por clave de API; en su defecto, por usuario; en su defecto, por dirección del cliente |
 

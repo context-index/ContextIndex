@@ -28,8 +28,8 @@ Configuraciones de proyecto visibles para el autor de la llamada (rutas de carpe
 
 | | |
 |---|---|
-| Acceso | Session: a signed-in user, or an API key with the `write` scope. Endpoints of a project also check the permission on that project ([who may call what](../authentication#who-may-call-what)). |
-| Autenticación | Clave de API en `X-Api-Key`; `Authorization: Bearer` con una clave de API (`cix_…`) o un token de acceso OAuth (ámbito `contextindex.read`); sesión del navegador (cookie `ContextIndex.Auth`); API keys need the scope `write`; OAuth access tokens get `403` |
+| Acceso | Sesión: un usuario que ha iniciado sesión o una clave de API con el ámbito `write`. Los endpoints de un proyecto también comprueban el permiso sobre ese proyecto ([quién puede llamar a qué](../authentication#who-may-call-what)). |
+| Autenticación | Clave de API en `X-Api-Key`; `Authorization: Bearer` con una clave de API (`cix_…`) o un token de acceso OAuth (ámbito `contextindex.read`); sesión del navegador (cookie `ContextIndex.Auth`); Las claves de API necesitan el ámbito `write`; los tokens de acceso OAuth reciben `403` |
 | Límite de solicitudes | [API](../versioning#rate-limits): por clave de API; en su defecto, por usuario; en su defecto, por dirección del cliente |
 
 **Respuestas**
@@ -58,8 +58,8 @@ storage=sqlite|postgresql|shared selecciona la base de datos (predeterminada: la
 
 | | |
 |---|---|
-| Acceso | Administrator: the administrator role (browser session, or an API key of an administrator with the `admin` scope). |
-| Autenticación | Clave de API en `X-Api-Key`; `Authorization: Bearer` con una clave de API (`cix_…`) o un token de acceso OAuth (ámbito `contextindex.read`); sesión del navegador (cookie `ContextIndex.Auth`); API keys need the scope `admin`; OAuth access tokens get `403` |
+| Acceso | Administrador: el rol de administrador (sesión del navegador o una clave de API de un administrador con el ámbito `admin`). |
+| Autenticación | Clave de API en `X-Api-Key`; `Authorization: Bearer` con una clave de API (`cix_…`) o un token de acceso OAuth (ámbito `contextindex.read`); sesión del navegador (cookie `ContextIndex.Auth`); Las claves de API necesitan el ámbito `admin`; los tokens de acceso OAuth reciben `403` |
 | Encabezado CSRF | `X-Requested-With: ContextIndex` con la sesión del navegador ([por qué](../authentication#the-csrf-header)) |
 | Límite de solicitudes | [API](../versioning#rate-limits): por clave de API; en su defecto, por usuario; en su defecto, por dirección del cliente |
 
@@ -140,8 +140,8 @@ Una configuración de proyecto (rutas de carpetas solo si el autor de la llamada
 
 | | |
 |---|---|
-| Acceso | Session: a signed-in user, or an API key with the `write` scope. Endpoints of a project also check the permission on that project ([who may call what](../authentication#who-may-call-what)). |
-| Autenticación | Clave de API en `X-Api-Key`; `Authorization: Bearer` con una clave de API (`cix_…`) o un token de acceso OAuth (ámbito `contextindex.read`); sesión del navegador (cookie `ContextIndex.Auth`); API keys need the scope `write`; OAuth access tokens get `403` |
+| Acceso | Sesión: un usuario que ha iniciado sesión o una clave de API con el ámbito `write`. Los endpoints de un proyecto también comprueban el permiso sobre ese proyecto ([quién puede llamar a qué](../authentication#who-may-call-what)). |
+| Autenticación | Clave de API en `X-Api-Key`; `Authorization: Bearer` con una clave de API (`cix_…`) o un token de acceso OAuth (ámbito `contextindex.read`); sesión del navegador (cookie `ContextIndex.Auth`); Las claves de API necesitan el ámbito `write`; los tokens de acceso OAuth reciben `403` |
 | Límite de solicitudes | [API](../versioning#rate-limits): por clave de API; en su defecto, por usuario; en su defecto, por dirección del cliente |
 
 **Parámetros**
@@ -176,8 +176,8 @@ embeddingProfileId selecciona el perfil de embeddings del proyecto (null: el pre
 
 | | |
 |---|---|
-| Acceso | Session: a signed-in user, or an API key with the `write` scope. Endpoints of a project also check the permission on that project ([who may call what](../authentication#who-may-call-what)). |
-| Autenticación | Clave de API en `X-Api-Key`; `Authorization: Bearer` con una clave de API (`cix_…`) o un token de acceso OAuth (ámbito `contextindex.read`); sesión del navegador (cookie `ContextIndex.Auth`); API keys need the scope `write`; OAuth access tokens get `403` |
+| Acceso | Sesión: un usuario que ha iniciado sesión o una clave de API con el ámbito `write`. Los endpoints de un proyecto también comprueban el permiso sobre ese proyecto ([quién puede llamar a qué](../authentication#who-may-call-what)). |
+| Autenticación | Clave de API en `X-Api-Key`; `Authorization: Bearer` con una clave de API (`cix_…`) o un token de acceso OAuth (ámbito `contextindex.read`); sesión del navegador (cookie `ContextIndex.Auth`); Las claves de API necesitan el ámbito `write`; los tokens de acceso OAuth reciben `403` |
 | Encabezado CSRF | `X-Requested-With: ContextIndex` con la sesión del navegador ([por qué](../authentication#the-csrf-header)) |
 | Límite de solicitudes | [API](../versioning#rate-limits): por clave de API; en su defecto, por usuario; en su defecto, por dirección del cliente |
 
@@ -255,8 +255,8 @@ Eliminar un proyecto y sus datos de índice (los archivos de origen nunca se mod
 
 | | |
 |---|---|
-| Acceso | Administrator: the administrator role (browser session, or an API key of an administrator with the `admin` scope). |
-| Autenticación | Clave de API en `X-Api-Key`; `Authorization: Bearer` con una clave de API (`cix_…`) o un token de acceso OAuth (ámbito `contextindex.read`); sesión del navegador (cookie `ContextIndex.Auth`); API keys need the scope `admin`; OAuth access tokens get `403` |
+| Acceso | Administrador: el rol de administrador (sesión del navegador o una clave de API de un administrador con el ámbito `admin`). |
+| Autenticación | Clave de API en `X-Api-Key`; `Authorization: Bearer` con una clave de API (`cix_…`) o un token de acceso OAuth (ámbito `contextindex.read`); sesión del navegador (cookie `ContextIndex.Auth`); Las claves de API necesitan el ámbito `admin`; los tokens de acceso OAuth reciben `403` |
 | Encabezado CSRF | `X-Requested-With: ContextIndex` con la sesión del navegador ([por qué](../authentication#the-csrf-header)) |
 | Límite de solicitudes | [API](../versioning#rate-limits): por clave de API; en su defecto, por usuario; en su defecto, por dirección del cliente |
 
@@ -295,8 +295,8 @@ El encabezado Location apunta a GET /api/v1/monitoring/indexing/runs/\{runId\}: 
 
 | | |
 |---|---|
-| Acceso | Session: a signed-in user, or an API key with the `write` scope. Endpoints of a project also check the permission on that project ([who may call what](../authentication#who-may-call-what)). |
-| Autenticación | Clave de API en `X-Api-Key`; `Authorization: Bearer` con una clave de API (`cix_…`) o un token de acceso OAuth (ámbito `contextindex.read`); sesión del navegador (cookie `ContextIndex.Auth`); API keys need the scope `write`; OAuth access tokens get `403` |
+| Acceso | Sesión: un usuario que ha iniciado sesión o una clave de API con el ámbito `write`. Los endpoints de un proyecto también comprueban el permiso sobre ese proyecto ([quién puede llamar a qué](../authentication#who-may-call-what)). |
+| Autenticación | Clave de API en `X-Api-Key`; `Authorization: Bearer` con una clave de API (`cix_…`) o un token de acceso OAuth (ámbito `contextindex.read`); sesión del navegador (cookie `ContextIndex.Auth`); Las claves de API necesitan el ámbito `write`; los tokens de acceso OAuth reciben `403` |
 | Encabezado CSRF | `X-Requested-With: ContextIndex` con la sesión del navegador ([por qué](../authentication#the-csrf-header)) |
 | Límite de solicitudes | [API](../versioning#rate-limits): por clave de API; en su defecto, por usuario; en su defecto, por dirección del cliente |
 
@@ -349,8 +349,8 @@ Rama de Git, commit, worktrees y cambios sin confirmar de las carpetas del proye
 
 | | |
 |---|---|
-| Acceso | Session: a signed-in user, or an API key with the `write` scope. Endpoints of a project also check the permission on that project ([who may call what](../authentication#who-may-call-what)). |
-| Autenticación | Clave de API en `X-Api-Key`; `Authorization: Bearer` con una clave de API (`cix_…`) o un token de acceso OAuth (ámbito `contextindex.read`); sesión del navegador (cookie `ContextIndex.Auth`); API keys need the scope `write`; OAuth access tokens get `403` |
+| Acceso | Sesión: un usuario que ha iniciado sesión o una clave de API con el ámbito `write`. Los endpoints de un proyecto también comprueban el permiso sobre ese proyecto ([quién puede llamar a qué](../authentication#who-may-call-what)). |
+| Autenticación | Clave de API en `X-Api-Key`; `Authorization: Bearer` con una clave de API (`cix_…`) o un token de acceso OAuth (ámbito `contextindex.read`); sesión del navegador (cookie `ContextIndex.Auth`); Las claves de API necesitan el ámbito `write`; los tokens de acceso OAuth reciben `403` |
 | Límite de solicitudes | [API](../versioning#rate-limits): por clave de API; en su defecto, por usuario; en su defecto, por dirección del cliente |
 
 **Parámetros**

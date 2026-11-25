@@ -10,20 +10,20 @@ toc_max_heading_level: 2
 
 | نقطة النهاية | الملخص | الوصول |
 |---|---|---|
-| [`GET /api/v1/admin/sign-in-policy`](#get-admin-sign-in-policy) | The sign-in policy, how many local accounts have a second factor it accepts, which SMS secrets are stored and the last SMS test. | مسؤول |
-| [`PUT /api/v1/admin/sign-in-policy`](#put-admin-sign-in-policy) | Replace the sign-in policy (validated; audited old → new). SMS codes can be allowed only after a successful test SMS with the same provider settings. | مسؤول |
-| [`PUT /api/v1/admin/sign-in-policy/secrets/{name}`](#put-admin-sign-in-policy-secrets-name) | Store an SMS provider secret encrypted (the value is never returned or recorded; audited). | مسؤول |
-| [`DELETE /api/v1/admin/sign-in-policy/secrets/{name}`](#delete-admin-sign-in-policy-secrets-name) | Remove an SMS provider secret (audited). | مسؤول |
-| [`POST /api/v1/admin/sign-in-policy/sms-test`](#post-admin-sign-in-policy-sms-test) | Send a test SMS with the saved provider settings and record the result (the condition for allowing SMS codes; audited, number masked). | مسؤول |
+| [`GET /api/v1/admin/sign-in-policy`](#get-admin-sign-in-policy) | سياسة تسجيل الدخول، وعدد الحسابات المحلية التي لديها عامل ثانٍ تقبله، وأسرار SMS المخزَّنة، وآخر اختبار SMS. | مسؤول |
+| [`PUT /api/v1/admin/sign-in-policy`](#put-admin-sign-in-policy) | استبدال سياسة تسجيل الدخول (يُتحقَّق منها؛ ويُسجَّل في سجل التدقيق القديم ← الجديد). لا يمكن السماح برموز SMS إلا بعد نجاح رسالة SMS تجريبية بإعدادات الموفّر نفسها. | مسؤول |
+| [`PUT /api/v1/admin/sign-in-policy/secrets/{name}`](#put-admin-sign-in-policy-secrets-name) | تخزين سر موفّر SMS مشفَّرًا (لا تُعاد القيمة ولا تُسجَّل أبدًا؛ يُسجَّل الإجراء في سجل التدقيق). | مسؤول |
+| [`DELETE /api/v1/admin/sign-in-policy/secrets/{name}`](#delete-admin-sign-in-policy-secrets-name) | إزالة سر موفّر SMS (يُسجَّل في سجل التدقيق). | مسؤول |
+| [`POST /api/v1/admin/sign-in-policy/sms-test`](#post-admin-sign-in-policy-sms-test) | إرسال رسالة SMS تجريبية بإعدادات الموفّر المحفوظة وتسجيل النتيجة (شرط السماح برموز SMS؛ يُسجَّل في سجل التدقيق مع إخفاء الرقم). | مسؤول |
 
 ## `GET /api/v1/admin/sign-in-policy` {#get-admin-sign-in-policy}
 
-The sign-in policy, how many local accounts have a second factor it accepts, which SMS secrets are stored and the last SMS test.
+سياسة تسجيل الدخول، وعدد الحسابات المحلية التي لديها عامل ثانٍ تقبله، وأسرار SMS المخزَّنة، وآخر اختبار SMS.
 
 | | |
 |---|---|
-| الوصول | Administrator: the administrator role (browser session, or an API key of an administrator with the `admin` scope). |
-| المصادقة | مفتاح API في `X-Api-Key`؛ `Authorization: Bearer` مع مفتاح API (`cix_…`) أو رمز وصول OAuth (النطاق `contextindex.read`)؛ جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`)؛ API keys need the scope `admin`; OAuth access tokens get `403` |
+| الوصول | المسؤول: دور المسؤول (جلسة متصفح، أو مفتاح API لمسؤول بالنطاق `admin`). |
+| المصادقة | مفتاح API في `X-Api-Key`؛ `Authorization: Bearer` مع مفتاح API (`cix_…`) أو رمز وصول OAuth (النطاق `contextindex.read`)؛ جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`)؛ تحتاج مفاتيح API إلى النطاق `admin`؛ وتتلقى رموز وصول OAuth الاستجابة `403` |
 | حد المعدل | [API](../versioning#rate-limits): لكل مفتاح API، وإلا فلكل مستخدم، وإلا فلكل عنوان عميل |
 
 **الاستجابات**
@@ -46,12 +46,12 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 
 ## `PUT /api/v1/admin/sign-in-policy` {#put-admin-sign-in-policy}
 
-Replace the sign-in policy (validated; audited old → new). SMS codes can be allowed only after a successful test SMS with the same provider settings.
+استبدال سياسة تسجيل الدخول (يُتحقَّق منها؛ ويُسجَّل في سجل التدقيق القديم ← الجديد). لا يمكن السماح برموز SMS إلا بعد نجاح رسالة SMS تجريبية بإعدادات الموفّر نفسها.
 
 | | |
 |---|---|
-| الوصول | Administrator: the administrator role (browser session, or an API key of an administrator with the `admin` scope). |
-| المصادقة | مفتاح API في `X-Api-Key`؛ `Authorization: Bearer` مع مفتاح API (`cix_…`) أو رمز وصول OAuth (النطاق `contextindex.read`)؛ جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`)؛ API keys need the scope `admin`; OAuth access tokens get `403` |
+| الوصول | المسؤول: دور المسؤول (جلسة متصفح، أو مفتاح API لمسؤول بالنطاق `admin`). |
+| المصادقة | مفتاح API في `X-Api-Key`؛ `Authorization: Bearer` مع مفتاح API (`cix_…`) أو رمز وصول OAuth (النطاق `contextindex.read`)؛ جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`)؛ تحتاج مفاتيح API إلى النطاق `admin`؛ وتتلقى رموز وصول OAuth الاستجابة `403` |
 | ترويسة CSRF | `X-Requested-With: ContextIndex` مع جلسة المتصفح ([السبب](../authentication#the-csrf-header)) |
 | حد المعدل | [API](../versioning#rate-limits): لكل مفتاح API، وإلا فلكل مستخدم، وإلا فلكل عنوان عميل |
 
@@ -91,12 +91,12 @@ curl -X PUT \
 
 ## `PUT /api/v1/admin/sign-in-policy/secrets/{name}` {#put-admin-sign-in-policy-secrets-name}
 
-Store an SMS provider secret encrypted (the value is never returned or recorded; audited).
+تخزين سر موفّر SMS مشفَّرًا (لا تُعاد القيمة ولا تُسجَّل أبدًا؛ يُسجَّل الإجراء في سجل التدقيق).
 
 | | |
 |---|---|
-| الوصول | Administrator: the administrator role (browser session, or an API key of an administrator with the `admin` scope). |
-| المصادقة | مفتاح API في `X-Api-Key`؛ `Authorization: Bearer` مع مفتاح API (`cix_…`) أو رمز وصول OAuth (النطاق `contextindex.read`)؛ جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`)؛ API keys need the scope `admin`; OAuth access tokens get `403` |
+| الوصول | المسؤول: دور المسؤول (جلسة متصفح، أو مفتاح API لمسؤول بالنطاق `admin`). |
+| المصادقة | مفتاح API في `X-Api-Key`؛ `Authorization: Bearer` مع مفتاح API (`cix_…`) أو رمز وصول OAuth (النطاق `contextindex.read`)؛ جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`)؛ تحتاج مفاتيح API إلى النطاق `admin`؛ وتتلقى رموز وصول OAuth الاستجابة `403` |
 | ترويسة CSRF | `X-Requested-With: ContextIndex` مع جلسة المتصفح ([السبب](../authentication#the-csrf-header)) |
 | حد المعدل | [API](../versioning#rate-limits): لكل مفتاح API، وإلا فلكل مستخدم، وإلا فلكل عنوان عميل |
 
@@ -137,12 +137,12 @@ curl -X PUT \
 
 ## `DELETE /api/v1/admin/sign-in-policy/secrets/{name}` {#delete-admin-sign-in-policy-secrets-name}
 
-Remove an SMS provider secret (audited).
+إزالة سر موفّر SMS (يُسجَّل في سجل التدقيق).
 
 | | |
 |---|---|
-| الوصول | Administrator: the administrator role (browser session, or an API key of an administrator with the `admin` scope). |
-| المصادقة | مفتاح API في `X-Api-Key`؛ `Authorization: Bearer` مع مفتاح API (`cix_…`) أو رمز وصول OAuth (النطاق `contextindex.read`)؛ جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`)؛ API keys need the scope `admin`; OAuth access tokens get `403` |
+| الوصول | المسؤول: دور المسؤول (جلسة متصفح، أو مفتاح API لمسؤول بالنطاق `admin`). |
+| المصادقة | مفتاح API في `X-Api-Key`؛ `Authorization: Bearer` مع مفتاح API (`cix_…`) أو رمز وصول OAuth (النطاق `contextindex.read`)؛ جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`)؛ تحتاج مفاتيح API إلى النطاق `admin`؛ وتتلقى رموز وصول OAuth الاستجابة `403` |
 | ترويسة CSRF | `X-Requested-With: ContextIndex` مع جلسة المتصفح ([السبب](../authentication#the-csrf-header)) |
 | حد المعدل | [API](../versioning#rate-limits): لكل مفتاح API، وإلا فلكل مستخدم، وإلا فلكل عنوان عميل |
 
@@ -175,12 +175,12 @@ curl -X DELETE \
 
 ## `POST /api/v1/admin/sign-in-policy/sms-test` {#post-admin-sign-in-policy-sms-test}
 
-Send a test SMS with the saved provider settings and record the result (the condition for allowing SMS codes; audited, number masked).
+إرسال رسالة SMS تجريبية بإعدادات الموفّر المحفوظة وتسجيل النتيجة (شرط السماح برموز SMS؛ يُسجَّل في سجل التدقيق مع إخفاء الرقم).
 
 | | |
 |---|---|
-| الوصول | Administrator: the administrator role (browser session, or an API key of an administrator with the `admin` scope). |
-| المصادقة | مفتاح API في `X-Api-Key`؛ `Authorization: Bearer` مع مفتاح API (`cix_…`) أو رمز وصول OAuth (النطاق `contextindex.read`)؛ جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`)؛ API keys need the scope `admin`; OAuth access tokens get `403` |
+| الوصول | المسؤول: دور المسؤول (جلسة متصفح، أو مفتاح API لمسؤول بالنطاق `admin`). |
+| المصادقة | مفتاح API في `X-Api-Key`؛ `Authorization: Bearer` مع مفتاح API (`cix_…`) أو رمز وصول OAuth (النطاق `contextindex.read`)؛ جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`)؛ تحتاج مفاتيح API إلى النطاق `admin`؛ وتتلقى رموز وصول OAuth الاستجابة `403` |
 | ترويسة CSRF | `X-Requested-With: ContextIndex` مع جلسة المتصفح ([السبب](../authentication#the-csrf-header)) |
 | حد المعدل | [API](../versioning#rate-limits): لكل مفتاح API، وإلا فلكل مستخدم، وإلا فلكل عنوان عميل |
 

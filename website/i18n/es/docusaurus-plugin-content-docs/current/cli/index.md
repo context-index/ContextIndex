@@ -3,31 +3,43 @@ title: "Referencia de la CLI"
 description: "El comando contextindex: de dónde procede, cómo localiza el directorio de datos y la base de datos, sus opciones, su salida y sus códigos de salida."
 ---
 
-`contextindex` es la herramienta de línea de comandos de ContextIndex. Ejecuta el servidor MCP local para agentes de programación, indexa y busca en
-proyectos, crea el primer administrador, recupera cuentas, administra modelos de embeddings y plugins, migra las bases de datos y
-realiza copias de seguridad verificadas.
+`contextindex` es la herramienta de línea de comandos de ContextIndex. Todo lo que un administrador o un usuario puede hacer en la interfaz web también se puede hacer
+con ella: proyectos y sus carpetas, ejecuciones de indexación, la búsqueda y las vistas de conocimiento, usuarios, permisos y claves de API, modelos de embeddings y
+de chat con su hardware, supervisión, registros, el registro de auditoría, configuración, notificaciones, actualizaciones y plugins. Además, ejecuta el servidor
+MCP local para agentes de programación, crea el primer administrador, recupera cuentas, migra las bases de datos y realiza copias de seguridad verificadas.
 
-La CLI funciona **en el propio proceso, directamente sobre el directorio de datos y la base de datos**. No se comunica por HTTP con una aplicación web en ejecución y
-no necesita una clave de API ni un inicio de sesión: cualquier persona que pueda ejecutarla con acceso al directorio de datos actúa como administrador local. Una aplicación web que se ejecute
-al mismo tiempo sobre el mismo directorio de datos verá los cambios (proyectos, modelos, plugins), y ambas nunca indexarán el mismo proyecto
-a la vez (consulte [Ejecución junto con la aplicación web](#running-next-to-the-web-app)).
+Funciona en dos modos:
+
+- **Modo local** (el predeterminado): en el propio proceso, **directamente sobre el directorio de datos y la base de datos**. No necesita servidor, clave de API
+  ni inicio de sesión: cualquier persona que pueda ejecutarla con acceso al directorio de datos actúa como administrador local. Una aplicación web que se ejecute al mismo tiempo
+  sobre el mismo directorio de datos verá los cambios (consulte [Ejecución junto con la aplicación web](#running-next-to-the-web-app)).
+- **Modo remoto**: con `--server <url>` (o `CONTEXTINDEX_SERVER`), el comando llama a la API HTTP de un servidor en ejecución con una clave de API
+  ([Modo remoto](./remote-mode.md)). Los comandos que modifican lo que un servidor en ejecución mantiene en memoria (dispositivos, modelos cargados, ejecuciones de indexación,
+  registros, la directiva de inicio de sesión, canales de notificación, supervisión) solo funcionan de este modo.
+
+Todos los comandos, con sus opciones, modo, endpoint y entradas de auditoría, figuran en la [referencia de comandos](./reference.mdx), generada a partir
+de la propia herramienta.
 
 ## Comandos {#commands}
 
-| Comando | Qué hace | Página |
-|---|---|---|
-| `mcp` | El servidor MCP local de solo lectura mediante stdin/stdout para agentes de programación | [contextindex mcp](./mcp.md) |
-| `index [project ...] [--full]` | Indexa proyectos en este proceso | [contextindex index](./index-command.md) |
-| `search <query> [--project id] [--mode …] [--limit n]` | Busca en el índice | [contextindex search](./search.md) |
-| `projects list`, `projects add`, `projects remove` | Enumera, crea y quita proyectos | [contextindex projects](./projects.md) |
-| `setup-admin`, `reset-password`, `unlock` | Crea el primer administrador, restablece una contraseña y elimina un bloqueo de acceso | [Usuarios](./users.md) |
-| `models list`, `download`, `verify`, `delete` | Administra los modelos de embeddings locales | [contextindex models](./models.md) |
-| `plugins list`, `install`, `uninstall` | Administra paquetes de plugins | [contextindex plugins](./plugins.md) |
-| `migrate [status]` | Muestra o aplica migraciones del esquema | [contextindex migrate](./migrate.md) |
-| `backup`, `backup verify` | Realiza y comprueba copias de seguridad verificadas | [contextindex backup](./backup.md) |
-| `info`, `version`, `--version` | Muestra los detalles de la instalación y la versión | [info y version](./info.md) |
-| `service install`, `uninstall`, `status` | Ejecuta el host web como servicio de Windows o servicio de systemd | [contextindex service](./service.md) |
-| `help`, `--help`, `-h` | Muestra el texto de uso | [más abajo](#usage-text) |
+Los comandos tienen la forma `contextindex <noun> <verb> [arguments] [options]`. Los grupos (todos los comandos: [referencia de comandos](./reference.mdx)):
+
+| Grupo | Qué abarca | Modo | Página |
+|---|---|---|---|
+| `mcp` | El servidor MCP local de solo lectura mediante stdin/stdout para agentes de programación | local | [contextindex mcp](./mcp.md) |
+| `index`, `indexing status`, `runs …` | Indexar proyectos (en este proceso, o poniendo ejecuciones en cola en el servidor); estado de las ejecuciones con progreso en directo, registro, diagnósticos, cancelación, reintento | ambos / remoto | [contextindex index](./index-command.md) |
+| `search`, `documents …`, `entities …`, `tables show`, `graph …`, `reports …` | La búsqueda y las vistas de conocimiento | ambos / remoto | [contextindex search](./search.md) |
+| `projects …` | Crear, mostrar, actualizar, habilitar, deshabilitar y quitar proyectos; carpetas, reglas de archivos, enlaces, Git, estructura, modelo de embeddings, base de datos | ambos / remoto | [contextindex projects](./projects.md) |
+| `api-keys …` | Crear (usuario, ámbitos, caducidad), enumerar y revocar claves de API | ambos | [Modo remoto](./remote-mode.md#api-keys) |
+| `users …`, `permissions …`, `sign-in …`, `oauth-clients …` | Usuarios, permisos de proyecto, la directiva de inicio de sesión, clientes OAuth; `setup-admin`, `reset-password`, `unlock`, `reset-sign-in-methods` | ambos / remoto | [Usuarios](./users.md) |
+| `account …`, `alerts …` | Sus propias notificaciones, idioma y uso; la campana de notificaciones | remoto | [referencia de comandos](./reference.mdx#account) |
+| `models …`, `embedding …` | Modelos de embeddings (catálogo y Hugging Face), perfiles, hardware (dispositivos, fijación, descarga de memoria por inactividad, carga y descarga de memoria), DirectML | ambos / remoto | [contextindex models](./models.md) |
+| `chat …` | Conversaciones y los modelos de chat (descarga, carga, expulsión, dispositivos, configuración, secretos) | remoto | [referencia de comandos](./reference.mdx#chat) |
+| `monitoring …`, `logs …`, `observability …`, `audit …` | Supervisión, el almacén de registros, la exportación de telemetría, el registro de auditoría | remoto (audit: ambos) | [referencia de comandos](./reference.mdx#monitoring) |
+| `settings …`, `notifications …`, `updates …`, `usage-statistics …`, `database …`, `connectors …`, `storage …`, `source-policy …`, `support` | Administración | ambos / remoto | [referencia de comandos](./reference.mdx#settings) |
+| `plugins …` | Paquetes de plugins, aprobaciones, licencias, claves de editores | ambos / remoto | [contextindex plugins](./plugins.md) |
+| `setup-token`, `migrate`, `backup`, `info`, `version`, `service …` | Configuración inicial, migraciones del esquema, copias de seguridad, detalles de la instalación, el servicio | local | [contextindex migrate](./migrate.md), [backup](./backup.md), [info](./info.md), [service](./service.md) |
+| `help`, `--help`, `-h` | Muestra el texto de uso | – | [más abajo](#usage-text) |
 
 ## Dónde obtenerla {#where-to-get-it}
 
@@ -85,42 +97,28 @@ docker compose exec contextindex contextindex models download
 ## Uso {#usage}
 
 ```text
-contextindex <command> [arguments] [--data <data-directory>]
+contextindex <command> [arguments] [options]
 ```
 
 ### Argumentos y opciones {#arguments-and-options}
 
-El analizador es deliberadamente sencillo y no tiene dependencias:
-
-- La **primera** palabra que no empieza por `--` es el comando; cada palabra posterior que cumpla esa condición es un argumento posicional (por ejemplo,
-  los identificadores de proyecto de `index` o las palabras de una consulta de `search`).
-- `--name value` y `--name=value` establecen una opción. Una opción es un **indicador** (sin valor) únicamente si es una de las siguientes: `--full`, `--help`,
-  `--accept-license`, `--version`, `--status`, `--confirm-backup`, `--skip-backup`, `--management-only`, `--allow-unverified`,
-  `--json` y `--no-start`. Cualquier otra opción toma la palabra siguiente como valor, salvo que esa palabra empiece por `--`.
-- Si una opción se especifica dos veces, conserva su **último** valor. `--folder` de `projects add` es la excepción: puede repetirse.
-- **Las opciones desconocidas son errores.** Cada comando acepta únicamente sus propias opciones (además de `--data` y `--help`). Cualquier otra opción, así como una
-  opción sin su valor (`--project` al final, `--data` sin un directorio), detiene el comando antes de que realice ninguna acción y muestra
-  el texto de uso con el código de salida `2`:
-  <span class="ci-msg">error: Unknown option '--projct' for 'search'. Its options: --project, --mode, --limit.</span>,
+- Un comando consta de una a tres palabras (`index`, `projects add`, `embedding hardware pin`); prevalece el comando más largo que coincida con las primeras palabras.
+  Cada palabra posterior que no empieza por `--` es un argumento posicional (por ejemplo, los identificadores de proyecto de `index` o las
+  palabras de una consulta de `search`).
+- `--name value` y `--name=value` establecen una opción. Cada comando sabe cuáles de sus opciones son **indicadores** (sin valor), por lo que un indicador nunca
+  consume la palabra siguiente. `--flag=value` es un error (<span class="ci-msg">error: The option '--json' takes no value.</span>).
+- Si una opción se especifica dos veces, conserva su **último** valor, salvo las opciones marcadas como *repetibles* en la referencia (por ejemplo, `--folder`).
+- **Las opciones desconocidas son errores.** Cada comando acepta únicamente sus propias opciones y las globales. Cualquier otra opción, así como una opción
+  sin su valor, detiene el comando antes de que realice ninguna acción y muestra la ayuda del comando con el código de salida `2`:
+  <span class="ci-msg">error: Unknown option '--projct' for 'search'. Its options: --project, --mode, --limit, ….</span>,
   <span class="ci-msg">error: Unknown option '--full': 'mcp' has no options.</span> o
-  <span class="ci-msg">error: The option '--project' needs a value.</span> Las versiones anteriores ignoraban las opciones desconocidas, por lo que
-  `contextindex index --project shop` indexaba todos los proyectos.
-- `--help` (o `-h`) después de un comando también muestra el texto de uso, con el código de salida `0`.
-- Las opciones pueden aparecer en cualquier posición, antes o después del comando y de sus argumentos.
-
-| Comando | Sus opciones |
-|---|---|
-| `mcp`, `reset-password`, `unlock`, `version` | ninguna |
-| `index` | `--full` |
-| `search` | `--project`, `--mode`, `--limit` |
-| `projects` | `--name`, `--schedule`, `--folder` |
-| `setup-admin` | `--display-name`, `--email` |
-| `models` | `--accept-license` |
-| `plugins` | `--allow-unverified` |
-| `migrate` | `--status`, `--confirm-backup`, `--skip-backup` |
-| `backup` | `--output`, `--management-only` |
-| `info` | `--json` |
-| `service` | `--web`, `--name`, `--account`, `--user`, `--no-start` |
+  <span class="ci-msg">error: The option '--project' needs a value.</span>
+- `contextindex <command> --help` muestra el uso, el modo, el endpoint, las entradas de auditoría y las opciones del comando (código de salida `0`);
+  `contextindex <noun>` por sí solo ejecuta `<noun> list` cuando existe (`projects`, `models`, `plugins`) y, si no, enumera los comandos del sustantivo.
+- Las opciones pueden aparecer en cualquier posición después del comando; `--data`, `--server` y `--api-key-file`, también antes de él.
+- Los comandos destructivos piden confirmación antes de actuar, como los cuadros de diálogo de confirmación de la interfaz web. Sin terminal (scripts, entrada
+  redirigida) necesitan `--yes`; las confirmaciones escritas de la interfaz (un id de proyecto, `DELETE`, `CHANGE ALL`, un id de plugin) se escriben en la solicitud
+  o se dan con `--yes`.
 
 :::warning[Entrecomille las rutas y las consultas]
 
@@ -129,66 +127,37 @@ PowerShell y bash, un `;` sin entrecomillar finaliza el comando.
 
 :::
 
-### Opción global {#global-option}
+### Opciones globales {#global-option}
 
 | Opción | Efecto |
 |---|---|
-| `--data <dir>` | El directorio de datos para esta invocación. Tiene prioridad sobre `ContextIndex__DataDirectory` y `CONTEXTINDEX_DATA`. |
+| `--data <dir>` | Modo local: el directorio de datos para esta invocación. Tiene prioridad sobre `ContextIndex__DataDirectory` y `CONTEXTINDEX_DATA`. |
+| `--server <url>` | Modo remoto: la dirección del servidor (valor predeterminado: `CONTEXTINDEX_SERVER`). No se puede combinar con `--data`. |
+| `--api-key-file <file>` | Modo remoto: un archivo con la clave de API (valor predeterminado: `CONTEXTINDEX_API_KEY`). La clave nunca es una opción de la línea de comandos. |
+| `--json` | Muestra el resultado como JSON (en modo remoto, el JSON de la API). Todos los comandos de lectura la tienen. |
+| `--yes` | Confirma una acción destructiva sin preguntar (scripts). |
+| `--help` | Muestra la ayuda del comando. |
 
 ### Texto de uso {#usage-text}
 
-`contextindex help`, `contextindex --help` y `contextindex -h` muestran el texto de uso que aparece a continuación y terminan con el código de salida `0`.
-`contextindex` sin un comando también lo muestra, pero termina con el código de salida `1`. Un comando desconocido muestra
+`contextindex help`, `contextindex --help` y `contextindex -h` muestran el texto de uso y terminan con el código de salida `0`; `contextindex`
+sin un comando también lo muestra, pero termina con el código de salida `1`. Enumera todos los comandos con su modo (`L` local, `R` remoto, `LR` ambos)
+y su resumen, generados a partir de las mismas definiciones que la [referencia de comandos](./reference.mdx). Un comando desconocido muestra
 <span class="ci-msg">error: Unknown command '&lt;command&gt;'.</span> seguido del texto de uso, con el código de salida `2`.
 
 ```text
 ContextIndex command-line tool
 
-Usage: contextindex <command> [arguments] [--data <data-directory>]
+Usage: contextindex <command> [arguments] [options]
 
-Commands:
-  mcp                                   Run the local read-only MCP server on stdio (for coding agents).
-  index [project ...] [--full]          Index projects in-process (all enabled projects by default).
-  search <query> [--project id] [--mode hybrid|keyword|semantic] [--limit n]
-  projects list
-  projects add <id> [--name N] [--schedule Manual|Interval|Watch|Inherit]
-               --folder name=path[;kind=documentation|code|mixed][;ref=branch][;remote=url][;scope=local|approved][;git=mode]
-                                        Repeat --folder for more folders. After name=path the parts may come in any
-                                        order: ref= indexes a branch, tag or commit; remote= (with ref=) a mirror of a
-                                        remote repository (path empty: name=); git= sets the Git mode explicitly
-                                        (Auto|WorkingTree|Ref|RemoteMirror|None).
-  projects remove <id>                  Remove a project and its index data (source files are never touched).
-  setup-admin [user] [--display-name N] [--email E]   Create the first administrator (password via prompt
-                                        or CONTEXTINDEX_ADMIN_PASSWORD).
-  reset-password <user>                 Reset a user's password (also unlocks the account).
-  unlock <user>                         Clear a sign-in lockout.
-  models list|download|verify|delete [model] [--accept-license]
-                                        Manage local embedding models (default: multilingual-e5-small). Models with
-                                        license terms (EmbeddingGemma: Gemma Terms of Use) need --accept-license.
-  plugins list                          List plugin packages with status and publisher verification.
-  plugins install <package.cipkg> [--allow-unverified]
-                                        Install or update a plugin package (validated and signature-checked like an
-                                        upload in the UI; a running server picks it up without a restart). It runs
-                                        only after an administrator approved it (Administration > Plugins).
-  plugins uninstall <plugin-id>         Revoke, deactivate and remove an installed plugin package.
-  migrate [status] [--confirm-backup] [--skip-backup]
-                                        Show or apply pending schema migrations of the management database and the
-                                        project databases (SQLite: verified backup first; PostgreSQL: back up with
-                                        pg_dump, then confirm with --confirm-backup). See docs/UPGRADING.md.
-  backup [--output dir] [--management-only]
-                                        Verified backup of the SQLite databases, the key ring and database.json.
-  backup verify <dir>                   Check a backup against its manifest (hashes, SQLite integrity).
-  info [--json]                         Show version, build, runtime, data directory, database and model status as
-                                        JSON (the only format; --json may be given explicitly).
-  service install|uninstall|status      Run the web host as a Windows service or systemd service ('contextindex service'
-                                        shows the options). See docs/DEPLOYMENT.md, "Running as a service".
-  version | --version                   Show the version (--version prints only the version number).
+Commands (contextindex <command> --help shows the options of a command; L = local, R = remote mode):
 
-Configuration: --data or ContextIndex__DataDirectory; database: ContextIndex__Database__Provider (Sqlite|PostgreSql)
-and ContextIndex__Database__ConnectionString.
+  mcp                                          L   Run the local read-only MCP server on stdio (for coding agents).
 
-Exit codes: 0 success; 1 see the command (e.g. a project failed to index); 2 the command could not run (an "error:" line
-says why); 3 a server could not be reached or did not answer in time (database server, model download host).
+  index [project ...]                          LR  Index projects: in this process (local), or queue runs on the server (remote; --wait follows them).
+
+  search <query>                               LR  Search the index (hybrid, keyword or semantic).
+  …
 ```
 
 ## Configuración {#configuration}
@@ -214,6 +183,9 @@ la CLI son:
 | `ContextIndex__AllowedSourceRoots__0`, `__1`, … | Las raíces de origen permitidas con las que `projects add` contrasta las carpetas. |
 | `ContextIndex__Models__DownloadBaseUrl` | Una réplica para `models download`. |
 | `CONTEXTINDEX_ADMIN_PASSWORD` | La contraseña para `setup-admin` y `reset-password`, sin solicitarla de forma interactiva. |
+| `CONTEXTINDEX_USER_PASSWORD` | La contraseña de `users create`, sin solicitarla de forma interactiva. |
+| `CONTEXTINDEX_SECRET` | El valor de `sign-in secret-set`, `chat secrets set` y `notifications set --smtp-password`, sin solicitarlo de forma interactiva. |
+| `CONTEXTINDEX_SERVER`, `CONTEXTINDEX_API_KEY` | Modo remoto: el servidor y la clave de API ([Modo remoto](./remote-mode.md)). |
 | `Logging__LogLevel__ContextIndex` | Una salida de registros más detallada, por ejemplo, `Information` o `Debug` (de forma predeterminada: solo advertencias y errores). |
 
 ### El directorio de datos {#the-data-directory}
@@ -260,9 +232,10 @@ en [contextindex migrate](./migrate.md).
 
 ## Salida {#output}
 
-- Los resultados se envían a la **salida estándar**: texto sin formato, un elemento por línea, y JSON para `info`.
-- Las **advertencias** (líneas que empiezan por `warning: `), los **errores** (`error: `), el progreso (`models download`), las solicitudes de entrada y todos los registros se envían a la
-  **salida de error estándar**. Por tanto, al redirigir la salida estándar se capturan únicamente los resultados.
+- Los resultados se envían a la **salida estándar**: texto sin formato (tablas y líneas `name: value`) o JSON con `--json` (todos los comandos de lectura; en modo
+  remoto, el JSON de la API). `info` siempre muestra JSON.
+- Las **advertencias** (líneas que empiezan por `warning: `), los **errores** (`error: `), las notas (`note: `), el progreso, las solicitudes de entrada y todos los registros se envían a la
+  **salida de error estándar**. Por tanto, al redirigir la salida estándar se capturan únicamente los resultados; `api-keys create` solo escribe allí el secreto.
 - Nivel de registro: advertencias y errores de forma predeterminada. Más detalle: `Logging__LogLevel__ContextIndex=Information`.
 - Los textos están en inglés; la CLI no utiliza los idiomas de la interfaz de usuario.
 
@@ -271,24 +244,32 @@ en [contextindex migrate](./migrate.md).
 | Código | Significado |
 |---|---|
 | `0` | Correcto. También: `help`, `--help`, `-h`; una búsqueda sin resultados; `index` cuando todos los proyectos terminaron con el estado *Succeeded* o *CompletedWithErrors*. |
-| `1` | No se ha indicado ningún comando (se muestra el texto de uso). `index`: al menos un proyecto falló, se canceló o estaba siendo indexado por otro proceso. `models verify`: falta un archivo o su suma de comprobación es incorrecta. `models delete`: el modelo no está instalado. `migrate`: no se ha podido comprobar o actualizar la base de datos de un proyecto. |
-| `2` | El comando no se ha podido ejecutar; una línea `error: …` explica el motivo (comando desconocido, opción desconocida u opción sin su valor, argumento ausente, error de validación, usuario o modelo desconocido, migración rechazada, copia de seguridad fallida, otro error de base de datos, un estado de error HTTP de un servidor de descargas, …). `migrate status`: la base de datos es de una versión más reciente. |
-| `3` | **No se ha podido conectar con un servidor** o este no ha respondido a tiempo: el servidor de base de datos PostgreSQL o el servidor de descarga de modelos. Una línea `error:` indica con qué no se ha podido conectar y qué debe comprobar, por ejemplo, <span class="ci-msg">error: Cannot reach the database server: …. Check that the server is running and reachable and the connection settings (ContextIndex__Database__ConnectionString, or database.json in the data directory), then try again.</span> o <span class="ci-msg">error: Network error: …. Check the network connection and the proxy settings (HTTPS_PROXY), then try again.</span> Volver a intentarlo más tarde puede ayudar. |
+| `1` | No se ha indicado ningún comando (se muestra el texto de uso). `index`: al menos un proyecto falló, se canceló o estaba siendo indexado por otro proceso. `runs show --watch`: la ejecución no se ha completado correctamente. `models verify`: falta un archivo o su suma de comprobación es incorrecta. `models delete`: el modelo no está instalado. `migrate`: no se ha podido comprobar o actualizar la base de datos de un proyecto. Se ha respondido que no a una confirmación. |
+| `2` | El comando no se ha podido ejecutar; una línea `error: …` explica el motivo (comando desconocido, opción desconocida u opción sin su valor, argumento ausente, error de validación, elemento no encontrado, conflicto, migración rechazada, copia de seguridad fallida, otro error de base de datos, falta `--yes` sin terminal, …). `migrate status`: la base de datos es de una versión más reciente. |
+| `3` | **No se ha podido conectar con un servidor** o este no ha respondido a tiempo: el servidor de base de datos PostgreSQL, el servidor de descarga de modelos o, en modo remoto, el servidor de ContextIndex (también sus respuestas `5xx` y `429`). Una línea `error:` indica con qué no se ha podido conectar y qué debe comprobar, por ejemplo, <span class="ci-msg">error: Cannot reach the database server: …. Check that the server is running and reachable and the connection settings (ContextIndex__Database__ConnectionString, or database.json in the data directory), then try again.</span> Volver a intentarlo más tarde puede ayudar. |
+| `4` | Modo remoto: el servidor ha rechazado la clave de API (`401`: clave desconocida, caducada o revocada, o propietario deshabilitado) o su permiso (`403`: por ejemplo, una clave sin el ámbito `write` o `admin`). |
 | `service status` | `3`: instalado pero sin ejecutar; `4`: no instalado (consulte [contextindex service](./service.md#exit-codes)). |
 
-Los errores de red ya no terminan en una excepción no controlada con una traza de pila. Los scripts pueden interpretar `0` como éxito, volver a intentarlo con `3` y leer
-la salida para cualquier otro código.
+Los scripts pueden interpretar `0` como éxito, volver a intentarlo con `3`, comprobar la clave con `4` y leer la salida para cualquier otro código.
 
 ## Ejecución junto con la aplicación web {#running-next-to-the-web-app}
 
 - La **indexación** utiliza el mismo bloqueo por proyecto que la aplicación web (un archivo en `<data>/locks`), por lo que un proyecto nunca se indexa mediante dos
-  procesos a la vez. `contextindex index` omite los proyectos que la aplicación web está indexando y lo indica.
-- Los cambios que la CLI realiza en **proyectos, modelos y plugins** son visibles para la aplicación web en ejecución: un modelo descargado se utiliza en su siguiente
-  ejecución de indexación, y un paquete de plugin instalado aparece en *Administración → Plugins* sin necesidad de reiniciar.
+  procesos a la vez. `contextindex index` omite los proyectos que la aplicación web está indexando y lo indica; `contextindex index --server …`
+  pone en cola la ejecución en el servidor en su lugar.
+- Los cambios en **proyectos y configuración** realizados en modo local se **notifican** a una aplicación web sobre el mismo directorio de datos: la CLI escribe un pequeño archivo
+  en `<data>/signals`, la aplicación web lo lee en dos segundos y reacciona como si el cambio se hubiera hecho en su interfaz (actualiza sus
+  observadores de carpetas, pone en cola una ejecución por cambio de configuración, cancela las ejecuciones de un proyecto quitado, vuelve a cargar la configuración del sistema). Los usuarios,
+  los permisos y las claves de API se leen de la base de datos en cada solicitud (los permisos se almacenan en caché durante unos 20 segundos).
+- Los cambios que la CLI realiza en **modelos y plugins** son visibles para la aplicación web en ejecución: un modelo descargado se utiliza en su siguiente ejecución de indexación, y un
+  paquete de plugin instalado aparece en *Administración → Plugins* sin necesidad de reiniciar.
+- Lo que un servidor en ejecución mantiene **en memoria** (dispositivos de los modelos cargados, el entorno de ejecución del chat, la indexación en curso, el almacén de registros, la directiva
+  de inicio de sesión, los canales de notificación, la supervisión) no se puede cambiar desde otro proceso: esos comandos son solo remotos y lo indican
+  si se ejecutan sin `--server`.
 - Los **cambios del esquema** se ejecutan de forma secuencial mediante un bloqueo (SQLite: `<database file>.schema.lock`; PostgreSQL: un bloqueo consultivo).
 - Con **PostgreSQL**, cada proceso de la CLI tiene sus propios pools de conexiones. Deje capacidad para ellos en el valor `max_connections` del servidor.
-- Los cambios en las cuentas (`unlock`, `reset-password`), las aceptaciones de licencias de modelos y los cambios en los paquetes de plugins se escriben en el registro de auditoría
-  con el actor `cli`.
+- Todos los cambios en modo local se escriben en el registro de auditoría con el actor `cli:<operating-system user>` en el canal `cli`; en modo
+  remoto, el actor es el propietario de la clave de API, en el canal `api`.
 
 ## Páginas relacionadas {#related-pages}
 

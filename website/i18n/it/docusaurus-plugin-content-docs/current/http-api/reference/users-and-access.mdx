@@ -10,28 +10,28 @@ Gli endpoint del gruppo *Users and access*. Come leggere questa pagina: [Riferim
 
 | Endpoint | Riepilogo | Accesso |
 |---|---|---|
-| [`POST /api/v1/admin/users`](#post-admin-users) | Create a local user with a role (audited). | Amministratore |
-| [`POST /api/v1/admin/permissions`](#post-admin-permissions) | Grant (or change) a project permission to a user, a role or an identity-provider group (audited old → new level). | Amministratore |
-| [`GET /api/v1/admin/users/{user}`](#get-admin-users-user) | One user (by id or user name) with roles, lockout, recovery codes and the counts of their sign-in methods. | Amministratore |
-| [`PUT /api/v1/admin/users/{user}`](#put-admin-users-user) | Change a user's display name, e-mail, role or enabled state (omitted values stay; audited old → new). | Amministratore |
-| [`DELETE /api/v1/admin/users/{user}`](#delete-admin-users-user) | Delete a user, their API keys and permission grants (not your own account; audited). | Amministratore |
-| [`POST /api/v1/admin/users/{user}/password`](#post-admin-users-user-password) | Set a new password for a local user (unlocks the account, ends its sessions; new recovery codes at the next sign-in; audited). | Amministratore |
-| [`POST /api/v1/admin/users/{user}/unlock`](#post-admin-users-user-unlock) | Clear a sign-in lockout (audited). | Amministratore |
-| [`POST /api/v1/admin/users/{user}/recovery-codes`](#post-admin-users-user-recovery-codes) | Invalidate a local user's recovery codes; the user sees a new set at the next sign-in (audited). | Amministratore |
-| [`POST /api/v1/admin/users/{user}/sign-in-methods/reset`](#post-admin-users-user-sign-in-methods-reset) | Remove every second factor and passkey of a local user and end their sessions (audited with the methods before and after). | Amministratore |
-| [`GET /api/v1/admin/users/{user}/sign-in-methods`](#get-admin-users-user-sign-in-methods) | The sign-in methods of a user as an administrator sees them (kind, name, masked target; never a key). | Amministratore |
-| [`DELETE /api/v1/admin/permissions/{id}`](#delete-admin-permissions-id) | Revoke a project permission (audited). | Amministratore |
+| [`POST /api/v1/admin/users`](#post-admin-users) | Creare un utente locale con un ruolo (registrato nell'audit). | Amministratore |
+| [`POST /api/v1/admin/permissions`](#post-admin-permissions) | Concedere (o modificare) un permesso di progetto a un utente, a un ruolo o a un gruppo del provider di identità (registrato nell'audit con livello vecchio → nuovo). | Amministratore |
+| [`GET /api/v1/admin/users/{user}`](#get-admin-users-user) | Un utente (per id o nome utente) con ruoli, blocco, codici di recupero e il numero dei suoi metodi di accesso. | Amministratore |
+| [`PUT /api/v1/admin/users/{user}`](#put-admin-users-user) | Modificare il nome visualizzato, l'e-mail, il ruolo o lo stato di abilitazione di un utente (i valori omessi restano invariati; registrato nell'audit con vecchio → nuovo). | Amministratore |
+| [`DELETE /api/v1/admin/users/{user}`](#delete-admin-users-user) | Eliminare un utente, le sue chiavi API e le sue concessioni di permessi (non il proprio account; registrato nell'audit). | Amministratore |
+| [`POST /api/v1/admin/users/{user}/password`](#post-admin-users-user-password) | Impostare una nuova password per un utente locale (sblocca l'account, ne termina le sessioni; nuovi codici di recupero al prossimo accesso; registrato nell'audit). | Amministratore |
+| [`POST /api/v1/admin/users/{user}/unlock`](#post-admin-users-user-unlock) | Rimuovere un blocco di accesso (registrato nell'audit). | Amministratore |
+| [`POST /api/v1/admin/users/{user}/recovery-codes`](#post-admin-users-user-recovery-codes) | Invalidare i codici di recupero di un utente locale; l'utente vede un nuovo set al prossimo accesso (registrato nell'audit). | Amministratore |
+| [`POST /api/v1/admin/users/{user}/sign-in-methods/reset`](#post-admin-users-user-sign-in-methods-reset) | Rimuovere ogni secondo fattore e passkey di un utente locale e terminarne le sessioni (registrato nell'audit con i metodi prima e dopo). | Amministratore |
+| [`GET /api/v1/admin/users/{user}/sign-in-methods`](#get-admin-users-user-sign-in-methods) | I metodi di accesso di un utente come li vede un amministratore (tipo, nome, destinazione mascherata; mai una chiave). | Amministratore |
+| [`DELETE /api/v1/admin/permissions/{id}`](#delete-admin-permissions-id) | Revocare un permesso di progetto (registrato nell'audit). | Amministratore |
 
 ## `POST /api/v1/admin/users` {#post-admin-users}
 
-Create a local user with a role (audited).
+Creare un utente locale con un ruolo (registrato nell'audit).
 
-The password must meet the password policy (at least 12 characters). The user saves recovery codes at the first sign-in and sets up a second factor when the sign-in policy requires one.
+La password deve rispettare il criterio delle password (almeno 12 caratteri). L'utente salva i codici di recupero al primo accesso e configura un secondo fattore quando il criterio di accesso lo richiede.
 
 | | |
 |---|---|
-| Accesso | Administrator: the administrator role (browser session, or an API key of an administrator with the `admin` scope). |
-| Autenticazione | Chiave API in `X-Api-Key`; `Authorization: Bearer` con una chiave API (`cix_…`) o un token di accesso OAuth (ambito `contextindex.read`); sessione del browser (cookie `ContextIndex.Auth`); API keys need the scope `admin`; OAuth access tokens get `403` |
+| Accesso | Amministratore: il ruolo di amministratore (sessione del browser, oppure una chiave API di un amministratore con l'ambito `admin`). |
+| Autenticazione | Chiave API in `X-Api-Key`; `Authorization: Bearer` con una chiave API (`cix_…`) o un token di accesso OAuth (ambito `contextindex.read`); sessione del browser (cookie `ContextIndex.Auth`); Le chiavi API richiedono l'ambito `admin`; i token di accesso OAuth ricevono `403` |
 | Intestazione CSRF | `X-Requested-With: ContextIndex` con la sessione del browser ([perché](../authentication#the-csrf-header)) |
 | Limite di frequenza | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
 
@@ -71,14 +71,14 @@ curl -X POST \
 
 ## `POST /api/v1/admin/permissions` {#post-admin-permissions}
 
-Grant (or change) a project permission to a user, a role or an identity-provider group (audited old → new level).
+Concedere (o modificare) un permesso di progetto a un utente, a un ruolo o a un gruppo del provider di identità (registrato nell'audit con livello vecchio → nuovo).
 
-projectId * grants every project. The user's role caps the grant: a Manage grant to a Reader reads only (effectiveLevel).
+projectId * concede ogni progetto. Il ruolo dell'utente limita la concessione: una concessione Manage a un Reader consente solo la lettura (effectiveLevel).
 
 | | |
 |---|---|
-| Accesso | Administrator: the administrator role (browser session, or an API key of an administrator with the `admin` scope). |
-| Autenticazione | Chiave API in `X-Api-Key`; `Authorization: Bearer` con una chiave API (`cix_…`) o un token di accesso OAuth (ambito `contextindex.read`); sessione del browser (cookie `ContextIndex.Auth`); API keys need the scope `admin`; OAuth access tokens get `403` |
+| Accesso | Amministratore: il ruolo di amministratore (sessione del browser, oppure una chiave API di un amministratore con l'ambito `admin`). |
+| Autenticazione | Chiave API in `X-Api-Key`; `Authorization: Bearer` con una chiave API (`cix_…`) o un token di accesso OAuth (ambito `contextindex.read`); sessione del browser (cookie `ContextIndex.Auth`); Le chiavi API richiedono l'ambito `admin`; i token di accesso OAuth ricevono `403` |
 | Intestazione CSRF | `X-Requested-With: ContextIndex` con la sessione del browser ([perché](../authentication#the-csrf-header)) |
 | Limite di frequenza | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
 
@@ -118,12 +118,12 @@ curl -X POST \
 
 ## `GET /api/v1/admin/users/{user}` {#get-admin-users-user}
 
-One user (by id or user name) with roles, lockout, recovery codes and the counts of their sign-in methods.
+Un utente (per id o nome utente) con ruoli, blocco, codici di recupero e il numero dei suoi metodi di accesso.
 
 | | |
 |---|---|
-| Accesso | Administrator: the administrator role (browser session, or an API key of an administrator with the `admin` scope). |
-| Autenticazione | Chiave API in `X-Api-Key`; `Authorization: Bearer` con una chiave API (`cix_…`) o un token di accesso OAuth (ambito `contextindex.read`); sessione del browser (cookie `ContextIndex.Auth`); API keys need the scope `admin`; OAuth access tokens get `403` |
+| Accesso | Amministratore: il ruolo di amministratore (sessione del browser, oppure una chiave API di un amministratore con l'ambito `admin`). |
+| Autenticazione | Chiave API in `X-Api-Key`; `Authorization: Bearer` con una chiave API (`cix_…`) o un token di accesso OAuth (ambito `contextindex.read`); sessione del browser (cookie `ContextIndex.Auth`); Le chiavi API richiedono l'ambito `admin`; i token di accesso OAuth ricevono `403` |
 | Limite di frequenza | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
 
 **Parametri**
@@ -152,14 +152,14 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 
 ## `PUT /api/v1/admin/users/{user}` {#put-admin-users-user}
 
-Change a user's display name, e-mail, role or enabled state (omitted values stay; audited old → new).
+Modificare il nome visualizzato, l'e-mail, il ruolo o lo stato di abilitazione di un utente (i valori omessi restano invariati; registrato nell'audit con vecchio → nuovo).
 
-Administrators cannot remove their own administrator role or disable themselves, and the last administrator stays one.
+Gli amministratori non possono rimuovere il proprio ruolo di amministratore né disabilitare sé stessi, e l'ultimo amministratore resta tale.
 
 | | |
 |---|---|
-| Accesso | Administrator: the administrator role (browser session, or an API key of an administrator with the `admin` scope). |
-| Autenticazione | Chiave API in `X-Api-Key`; `Authorization: Bearer` con una chiave API (`cix_…`) o un token di accesso OAuth (ambito `contextindex.read`); sessione del browser (cookie `ContextIndex.Auth`); API keys need the scope `admin`; OAuth access tokens get `403` |
+| Accesso | Amministratore: il ruolo di amministratore (sessione del browser, oppure una chiave API di un amministratore con l'ambito `admin`). |
+| Autenticazione | Chiave API in `X-Api-Key`; `Authorization: Bearer` con una chiave API (`cix_…`) o un token di accesso OAuth (ambito `contextindex.read`); sessione del browser (cookie `ContextIndex.Auth`); Le chiavi API richiedono l'ambito `admin`; i token di accesso OAuth ricevono `403` |
 | Intestazione CSRF | `X-Requested-With: ContextIndex` con la sessione del browser ([perché](../authentication#the-csrf-header)) |
 | Limite di frequenza | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
 
@@ -200,12 +200,12 @@ curl -X PUT \
 
 ## `DELETE /api/v1/admin/users/{user}` {#delete-admin-users-user}
 
-Delete a user, their API keys and permission grants (not your own account; audited).
+Eliminare un utente, le sue chiavi API e le sue concessioni di permessi (non il proprio account; registrato nell'audit).
 
 | | |
 |---|---|
-| Accesso | Administrator: the administrator role (browser session, or an API key of an administrator with the `admin` scope). |
-| Autenticazione | Chiave API in `X-Api-Key`; `Authorization: Bearer` con una chiave API (`cix_…`) o un token di accesso OAuth (ambito `contextindex.read`); sessione del browser (cookie `ContextIndex.Auth`); API keys need the scope `admin`; OAuth access tokens get `403` |
+| Accesso | Amministratore: il ruolo di amministratore (sessione del browser, oppure una chiave API di un amministratore con l'ambito `admin`). |
+| Autenticazione | Chiave API in `X-Api-Key`; `Authorization: Bearer` con una chiave API (`cix_…`) o un token di accesso OAuth (ambito `contextindex.read`); sessione del browser (cookie `ContextIndex.Auth`); Le chiavi API richiedono l'ambito `admin`; i token di accesso OAuth ricevono `403` |
 | Intestazione CSRF | `X-Requested-With: ContextIndex` con la sessione del browser ([perché](../authentication#the-csrf-header)) |
 | Limite di frequenza | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
 
@@ -238,12 +238,12 @@ curl -X DELETE \
 
 ## `POST /api/v1/admin/users/{user}/password` {#post-admin-users-user-password}
 
-Set a new password for a local user (unlocks the account, ends its sessions; new recovery codes at the next sign-in; audited).
+Impostare una nuova password per un utente locale (sblocca l'account, ne termina le sessioni; nuovi codici di recupero al prossimo accesso; registrato nell'audit).
 
 | | |
 |---|---|
-| Accesso | Administrator: the administrator role (browser session, or an API key of an administrator with the `admin` scope). |
-| Autenticazione | Chiave API in `X-Api-Key`; `Authorization: Bearer` con una chiave API (`cix_…`) o un token di accesso OAuth (ambito `contextindex.read`); sessione del browser (cookie `ContextIndex.Auth`); API keys need the scope `admin`; OAuth access tokens get `403` |
+| Accesso | Amministratore: il ruolo di amministratore (sessione del browser, oppure una chiave API di un amministratore con l'ambito `admin`). |
+| Autenticazione | Chiave API in `X-Api-Key`; `Authorization: Bearer` con una chiave API (`cix_…`) o un token di accesso OAuth (ambito `contextindex.read`); sessione del browser (cookie `ContextIndex.Auth`); Le chiavi API richiedono l'ambito `admin`; i token di accesso OAuth ricevono `403` |
 | Intestazione CSRF | `X-Requested-With: ContextIndex` con la sessione del browser ([perché](../authentication#the-csrf-header)) |
 | Limite di frequenza | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
 
@@ -284,12 +284,12 @@ curl -X POST \
 
 ## `POST /api/v1/admin/users/{user}/unlock` {#post-admin-users-user-unlock}
 
-Clear a sign-in lockout (audited).
+Rimuovere un blocco di accesso (registrato nell'audit).
 
 | | |
 |---|---|
-| Accesso | Administrator: the administrator role (browser session, or an API key of an administrator with the `admin` scope). |
-| Autenticazione | Chiave API in `X-Api-Key`; `Authorization: Bearer` con una chiave API (`cix_…`) o un token di accesso OAuth (ambito `contextindex.read`); sessione del browser (cookie `ContextIndex.Auth`); API keys need the scope `admin`; OAuth access tokens get `403` |
+| Accesso | Amministratore: il ruolo di amministratore (sessione del browser, oppure una chiave API di un amministratore con l'ambito `admin`). |
+| Autenticazione | Chiave API in `X-Api-Key`; `Authorization: Bearer` con una chiave API (`cix_…`) o un token di accesso OAuth (ambito `contextindex.read`); sessione del browser (cookie `ContextIndex.Auth`); Le chiavi API richiedono l'ambito `admin`; i token di accesso OAuth ricevono `403` |
 | Intestazione CSRF | `X-Requested-With: ContextIndex` con la sessione del browser ([perché](../authentication#the-csrf-header)) |
 | Limite di frequenza | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
 
@@ -322,12 +322,12 @@ curl -X POST \
 
 ## `POST /api/v1/admin/users/{user}/recovery-codes` {#post-admin-users-user-recovery-codes}
 
-Invalidate a local user's recovery codes; the user sees a new set at the next sign-in (audited).
+Invalidare i codici di recupero di un utente locale; l'utente vede un nuovo set al prossimo accesso (registrato nell'audit).
 
 | | |
 |---|---|
-| Accesso | Administrator: the administrator role (browser session, or an API key of an administrator with the `admin` scope). |
-| Autenticazione | Chiave API in `X-Api-Key`; `Authorization: Bearer` con una chiave API (`cix_…`) o un token di accesso OAuth (ambito `contextindex.read`); sessione del browser (cookie `ContextIndex.Auth`); API keys need the scope `admin`; OAuth access tokens get `403` |
+| Accesso | Amministratore: il ruolo di amministratore (sessione del browser, oppure una chiave API di un amministratore con l'ambito `admin`). |
+| Autenticazione | Chiave API in `X-Api-Key`; `Authorization: Bearer` con una chiave API (`cix_…`) o un token di accesso OAuth (ambito `contextindex.read`); sessione del browser (cookie `ContextIndex.Auth`); Le chiavi API richiedono l'ambito `admin`; i token di accesso OAuth ricevono `403` |
 | Intestazione CSRF | `X-Requested-With: ContextIndex` con la sessione del browser ([perché](../authentication#the-csrf-header)) |
 | Limite di frequenza | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
 
@@ -360,12 +360,12 @@ curl -X POST \
 
 ## `POST /api/v1/admin/users/{user}/sign-in-methods/reset` {#post-admin-users-user-sign-in-methods-reset}
 
-Remove every second factor and passkey of a local user and end their sessions (audited with the methods before and after).
+Rimuovere ogni secondo fattore e passkey di un utente locale e terminarne le sessioni (registrato nell'audit con i metodi prima e dopo).
 
 | | |
 |---|---|
-| Accesso | Administrator: the administrator role (browser session, or an API key of an administrator with the `admin` scope). |
-| Autenticazione | Chiave API in `X-Api-Key`; `Authorization: Bearer` con una chiave API (`cix_…`) o un token di accesso OAuth (ambito `contextindex.read`); sessione del browser (cookie `ContextIndex.Auth`); API keys need the scope `admin`; OAuth access tokens get `403` |
+| Accesso | Amministratore: il ruolo di amministratore (sessione del browser, oppure una chiave API di un amministratore con l'ambito `admin`). |
+| Autenticazione | Chiave API in `X-Api-Key`; `Authorization: Bearer` con una chiave API (`cix_…`) o un token di accesso OAuth (ambito `contextindex.read`); sessione del browser (cookie `ContextIndex.Auth`); Le chiavi API richiedono l'ambito `admin`; i token di accesso OAuth ricevono `403` |
 | Intestazione CSRF | `X-Requested-With: ContextIndex` con la sessione del browser ([perché](../authentication#the-csrf-header)) |
 | Limite di frequenza | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
 
@@ -398,12 +398,12 @@ curl -X POST \
 
 ## `GET /api/v1/admin/users/{user}/sign-in-methods` {#get-admin-users-user-sign-in-methods}
 
-The sign-in methods of a user as an administrator sees them (kind, name, masked target; never a key).
+I metodi di accesso di un utente come li vede un amministratore (tipo, nome, destinazione mascherata; mai una chiave).
 
 | | |
 |---|---|
-| Accesso | Administrator: the administrator role (browser session, or an API key of an administrator with the `admin` scope). |
-| Autenticazione | Chiave API in `X-Api-Key`; `Authorization: Bearer` con una chiave API (`cix_…`) o un token di accesso OAuth (ambito `contextindex.read`); sessione del browser (cookie `ContextIndex.Auth`); API keys need the scope `admin`; OAuth access tokens get `403` |
+| Accesso | Amministratore: il ruolo di amministratore (sessione del browser, oppure una chiave API di un amministratore con l'ambito `admin`). |
+| Autenticazione | Chiave API in `X-Api-Key`; `Authorization: Bearer` con una chiave API (`cix_…`) o un token di accesso OAuth (ambito `contextindex.read`); sessione del browser (cookie `ContextIndex.Auth`); Le chiavi API richiedono l'ambito `admin`; i token di accesso OAuth ricevono `403` |
 | Limite di frequenza | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
 
 **Parametri**
@@ -432,12 +432,12 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 
 ## `DELETE /api/v1/admin/permissions/{id}` {#delete-admin-permissions-id}
 
-Revoke a project permission (audited).
+Revocare un permesso di progetto (registrato nell'audit).
 
 | | |
 |---|---|
-| Accesso | Administrator: the administrator role (browser session, or an API key of an administrator with the `admin` scope). |
-| Autenticazione | Chiave API in `X-Api-Key`; `Authorization: Bearer` con una chiave API (`cix_…`) o un token di accesso OAuth (ambito `contextindex.read`); sessione del browser (cookie `ContextIndex.Auth`); API keys need the scope `admin`; OAuth access tokens get `403` |
+| Accesso | Amministratore: il ruolo di amministratore (sessione del browser, oppure una chiave API di un amministratore con l'ambito `admin`). |
+| Autenticazione | Chiave API in `X-Api-Key`; `Authorization: Bearer` con una chiave API (`cix_…`) o un token di accesso OAuth (ambito `contextindex.read`); sessione del browser (cookie `ContextIndex.Auth`); Le chiavi API richiedono l'ambito `admin`; i token di accesso OAuth ricevono `403` |
 | Intestazione CSRF | `X-Requested-With: ContextIndex` con la sessione del browser ([perché](../authentication#the-csrf-header)) |
 | Limite di frequenza | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
 

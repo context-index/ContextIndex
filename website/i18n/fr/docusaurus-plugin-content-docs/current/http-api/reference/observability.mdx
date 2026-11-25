@@ -23,8 +23,8 @@ Paramètres de l'export de télémétrie et du stockage des journaux, avec leur 
 
 | | |
 |---|---|
-| Accès | Administrator: the administrator role (browser session, or an API key of an administrator with the `admin` scope). |
-| Authentification | Clé d'API dans `X-Api-Key` ; `Authorization: Bearer` avec une clé d'API (`cix_…`) ou un jeton d'accès OAuth (portée `contextindex.read`) ; session du navigateur (cookie `ContextIndex.Auth`) ; API keys need the scope `admin`; OAuth access tokens get `403` |
+| Accès | Administrateur : le rôle administrateur (session du navigateur, ou clé d'API d'un administrateur avec la portée `admin`). |
+| Authentification | Clé d'API dans `X-Api-Key` ; `Authorization: Bearer` avec une clé d'API (`cix_…`) ou un jeton d'accès OAuth (portée `contextindex.read`) ; session du navigateur (cookie `ContextIndex.Auth`) ; Les clés d'API nécessitent la portée `admin` ; les jetons d'accès OAuth reçoivent `403` |
 | Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
 
 **Réponses**
@@ -49,12 +49,12 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 
 Enregistrer les paramètres ; ils s'appliquent immédiatement (audité, valeurs des en-têtes masquées). headers : null conserve, "" supprime, des paires name=value remplacent.
 
-Like the page's second confirmations: an export interval below 5 seconds needs confirmShortInterval=true, turning on automatic deletion of log files (retention or delete-oldest at a size cap) needs confirmAutoDelete=true; without them: 400.
+Comme les secondes confirmations de la page : un intervalle d'export inférieur à 5 secondes nécessite confirmShortInterval=true, l'activation de la suppression automatique des fichiers journaux (conservation ou suppression des plus anciens au-delà d'une taille maximale) nécessite confirmAutoDelete=true ; sans eux : 400.
 
 | | |
 |---|---|
-| Accès | Administrator: the administrator role (browser session, or an API key of an administrator with the `admin` scope). |
-| Authentification | Clé d'API dans `X-Api-Key` ; `Authorization: Bearer` avec une clé d'API (`cix_…`) ou un jeton d'accès OAuth (portée `contextindex.read`) ; session du navigateur (cookie `ContextIndex.Auth`) ; API keys need the scope `admin`; OAuth access tokens get `403` |
+| Accès | Administrateur : le rôle administrateur (session du navigateur, ou clé d'API d'un administrateur avec la portée `admin`). |
+| Authentification | Clé d'API dans `X-Api-Key` ; `Authorization: Bearer` avec une clé d'API (`cix_…`) ou un jeton d'accès OAuth (portée `contextindex.read`) ; session du navigateur (cookie `ContextIndex.Auth`) ; Les clés d'API nécessitent la portée `admin` ; les jetons d'accès OAuth reçoivent `403` |
 | En-tête CSRF | `X-Requested-With: ContextIndex` avec la session du navigateur ([pourquoi](../authentication#the-csrf-header)) |
 | Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
 
@@ -140,8 +140,8 @@ Envoyer un signal de test par signal sélectionné au point de terminaison des p
 
 | | |
 |---|---|
-| Accès | Administrator: the administrator role (browser session, or an API key of an administrator with the `admin` scope). |
-| Authentification | Clé d'API dans `X-Api-Key` ; `Authorization: Bearer` avec une clé d'API (`cix_…`) ou un jeton d'accès OAuth (portée `contextindex.read`) ; session du navigateur (cookie `ContextIndex.Auth`) ; API keys need the scope `admin`; OAuth access tokens get `403` |
+| Accès | Administrateur : le rôle administrateur (session du navigateur, ou clé d'API d'un administrateur avec la portée `admin`). |
+| Authentification | Clé d'API dans `X-Api-Key` ; `Authorization: Bearer` avec une clé d'API (`cix_…`) ou un jeton d'accès OAuth (portée `contextindex.read`) ; session du navigateur (cookie `ContextIndex.Auth`) ; Les clés d'API nécessitent la portée `admin` ; les jetons d'accès OAuth reçoivent `403` |
 | En-tête CSRF | `X-Requested-With: ContextIndex` avec la session du navigateur ([pourquoi](../authentication#the-csrf-header)) |
 | Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
 

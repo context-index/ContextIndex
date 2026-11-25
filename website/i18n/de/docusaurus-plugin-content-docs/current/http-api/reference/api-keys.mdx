@@ -14,7 +14,7 @@ So liest du diese Seite und die `curl`-Beispiele: [API-Referenz](../reference).
 | Endpunkt | Zusammenfassung | Zugriff |
 |---|---|---|
 | [`GET /api/v1/account/api-keys`](#get-account-api-keys) | Die API-Schlüssel des Aufrufers auflisten (Administratoren: alle Schlüssel mit all=true). | Sitzung |
-| [`POST /api/v1/account/api-keys`](#post-account-api-keys) | Create an API key (read-only by default; scopes write and admin). The secret is returned once. | Sitzung |
+| [`POST /api/v1/account/api-keys`](#post-account-api-keys) | Einen API-Schlüssel erstellen (standardmässig nur Lesezugriff; Scopes write und admin). Der geheime Wert wird einmalig zurückgegeben. | Sitzung |
 | [`DELETE /api/v1/account/api-keys/{id}`](#delete-account-api-keys-id) | Einen API-Schlüssel sofort widerrufen. | Sitzung |
 
 ## `GET /api/v1/account/api-keys` {#get-account-api-keys}
@@ -23,8 +23,8 @@ Die API-Schlüssel des Aufrufers auflisten (Administratoren: alle Schlüssel mit
 
 | | |
 |---|---|
-| Zugriff | Session: a signed-in user, or an API key with the `write` scope. Endpoints of a project also check the permission on that project ([who may call what](../authentication#who-may-call-what)). |
-| Authentifizierung | API-Schlüssel in `X-Api-Key`; `Authorization: Bearer` mit einem API-Schlüssel (`cix_…`) oder einem OAuth-Zugriffstoken (Scope `contextindex.read`); Browsersitzung (Cookie `ContextIndex.Auth`); API keys need the scope `write`; OAuth access tokens get `403` |
+| Zugriff | Sitzung: ein angemeldeter Benutzer oder ein API-Schlüssel mit dem Scope `write`. Endpunkte eines Projekts prüfen zusätzlich die Berechtigung für dieses Projekt ([wer was aufrufen darf](../authentication#who-may-call-what)). |
+| Authentifizierung | API-Schlüssel in `X-Api-Key`; `Authorization: Bearer` mit einem API-Schlüssel (`cix_…`) oder einem OAuth-Zugriffstoken (Scope `contextindex.read`); Browsersitzung (Cookie `ContextIndex.Auth`); API-Schlüssel benötigen den Scope `write`; OAuth-Zugriffstoken erhalten `403` |
 | Ratenlimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
 
 **Parameter**
@@ -53,14 +53,14 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 
 ## `POST /api/v1/account/api-keys` {#post-account-api-keys}
 
-Create an API key (read-only by default; scopes write and admin). The secret is returned once.
+Einen API-Schlüssel erstellen (standardmässig nur Lesezugriff; Scopes write und admin). Der geheime Wert wird einmalig zurückgegeben.
 
-scopes: read is always included; write lets the key do the owner's non-administrative actions over the HTTP API (project management, indexing, chat, own notifications), admin also administration (owner must be an administrator; no projectIds). Elevated scopes never apply on MCP. ownerUserId (administrators) issues the key for another user. A request with an API key may create keys only when the key has the admin scope, and never with more scopes than it has.
+scopes: read ist immer enthalten; write erlaubt dem Schlüssel die nicht administrativen Aktionen des Eigentümers über die HTTP-API (Projektverwaltung, Indizierung, Chat, eigene Benachrichtigungen), admin zusätzlich die Administration (der Eigentümer muss Administrator sein; keine projectIds). Erweiterte Scopes gelten nie für MCP. ownerUserId (Administratoren) stellt den Schlüssel für einen anderen Benutzer aus. Eine Anfrage mit einem API-Schlüssel darf nur dann Schlüssel erstellen, wenn der Schlüssel den Scope admin hat, und nie mit mehr Scopes, als er selbst hat.
 
 | | |
 |---|---|
-| Zugriff | Session: a signed-in user, or an API key with the `write` scope. Endpoints of a project also check the permission on that project ([who may call what](../authentication#who-may-call-what)). |
-| Authentifizierung | API-Schlüssel in `X-Api-Key`; `Authorization: Bearer` mit einem API-Schlüssel (`cix_…`) oder einem OAuth-Zugriffstoken (Scope `contextindex.read`); Browsersitzung (Cookie `ContextIndex.Auth`); API keys need the scope `write`; OAuth access tokens get `403` |
+| Zugriff | Sitzung: ein angemeldeter Benutzer oder ein API-Schlüssel mit dem Scope `write`. Endpunkte eines Projekts prüfen zusätzlich die Berechtigung für dieses Projekt ([wer was aufrufen darf](../authentication#who-may-call-what)). |
+| Authentifizierung | API-Schlüssel in `X-Api-Key`; `Authorization: Bearer` mit einem API-Schlüssel (`cix_…`) oder einem OAuth-Zugriffstoken (Scope `contextindex.read`); Browsersitzung (Cookie `ContextIndex.Auth`); API-Schlüssel benötigen den Scope `write`; OAuth-Zugriffstoken erhalten `403` |
 | CSRF-Header | `X-Requested-With: ContextIndex` bei der Browsersitzung ([warum](../authentication#the-csrf-header)) |
 | Ratenlimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
 
@@ -116,8 +116,8 @@ Einen API-Schlüssel sofort widerrufen.
 
 | | |
 |---|---|
-| Zugriff | Session: a signed-in user, or an API key with the `write` scope. Endpoints of a project also check the permission on that project ([who may call what](../authentication#who-may-call-what)). |
-| Authentifizierung | API-Schlüssel in `X-Api-Key`; `Authorization: Bearer` mit einem API-Schlüssel (`cix_…`) oder einem OAuth-Zugriffstoken (Scope `contextindex.read`); Browsersitzung (Cookie `ContextIndex.Auth`); API keys need the scope `write`; OAuth access tokens get `403` |
+| Zugriff | Sitzung: ein angemeldeter Benutzer oder ein API-Schlüssel mit dem Scope `write`. Endpunkte eines Projekts prüfen zusätzlich die Berechtigung für dieses Projekt ([wer was aufrufen darf](../authentication#who-may-call-what)). |
+| Authentifizierung | API-Schlüssel in `X-Api-Key`; `Authorization: Bearer` mit einem API-Schlüssel (`cix_…`) oder einem OAuth-Zugriffstoken (Scope `contextindex.read`); Browsersitzung (Cookie `ContextIndex.Auth`); API-Schlüssel benötigen den Scope `write`; OAuth-Zugriffstoken erhalten `403` |
 | CSRF-Header | `X-Requested-With: ContextIndex` bei der Browsersitzung ([warum](../authentication#the-csrf-header)) |
 | Ratenlimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
 

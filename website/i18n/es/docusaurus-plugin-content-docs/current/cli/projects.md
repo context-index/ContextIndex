@@ -1,20 +1,26 @@
 ---
 title: "contextindex projects"
-description: "Enumere, cree y quite proyectos desde la línea de comandos: la especificación de carpetas, las programaciones, los mensajes de validación y los ejemplos."
+description: "Cree, muestre, actualice y quite proyectos desde la línea de comandos: la especificación de carpetas y la detección de su tipo, las carpetas, los enlaces, las programaciones, los mensajes de validación y los ejemplos."
 ---
 
-`contextindex projects` permite gestionar proyectos sin la aplicación web: para configuraciones mediante scripts, contenedores y servidores sin navegador. La
-aplicación web muestra de inmediato los proyectos creados aquí y ofrece todas las opciones de configuración que no están disponibles en la CLI (descripciones, enlaces, extensiones,
-exclusiones, almacenamiento, permisos).
+`contextindex projects` permite gestionar proyectos sin la aplicación web: para configuraciones mediante scripts, contenedores y servidores sin navegador. Dispone
+de todas las opciones de configuración de las páginas de proyectos: nombre, descripción, programación, estado de habilitación, carpetas con sus reglas de archivos, enlaces, el modelo
+de embeddings y la base de datos del proyecto. En modo local trabaja sobre el directorio de datos (una aplicación web en ejecución recibe el aviso del cambio de inmediato); con
+`--server` utiliza la API HTTP ([Modo remoto](./remote-mode.md)).
 
 ```text
-contextindex projects list
-contextindex projects add <id> [--name <name>] [--schedule Manual|Interval|Watch|Inherit] --folder <spec> [--folder <spec> ...]
-contextindex projects remove <id>
+contextindex projects list | show <id> | stats <id>
+contextindex projects add <id> [--name <name>] [--description <text>] [--schedule Manual|Interval|Watch|Inherit] [--interval-minutes <n>]
+                         [--folder <spec> ...] [--storage sqlite|postgresql|shared] [--embedding-model <id>] [--index]
+contextindex projects update <id> [--name …] [--description …] [--schedule …] [--interval-minutes …] [--enabled true|false]
+                         [--embedding-profile <id>|default] [--embedding-model <id>]
+contextindex projects enable <id> | disable <id> | remove <id>
+contextindex projects folders list|add|update|remove …    contextindex projects links list|add|remove …
+contextindex projects git <id> | structure <id>            contextindex projects embedding … | storage …   (remote)
 ```
 
-`contextindex projects` sin subcomando equivale a `projects list`. Cualquier otro subcomando falla con
-<span class="ci-msg">error: Unknown projects sub-command. Use list, add or remove.</span> (código de salida `2`).
+`contextindex projects` sin subcomando equivale a `projects list`. Todos los subcomandos con sus opciones:
+[referencia de comandos](./reference.mdx#projects).
 
 ## projects list {#projects-list}
 
@@ -50,7 +56,7 @@ name=path[;kind=documentation|code|mixed][;ref=branch][;remote=url][;scope=local
 | Parte | Valor predeterminado | Significado |
 |---|---|---|
 | `name=path` | obligatoria, en primer lugar | El nombre de la carpeta (de 1 a 63 letras minúsculas, dígitos, `-` o `_`, único en el proyecto; las mayúsculas se convierten en minúsculas) y su ruta **absoluta** tal como la ve este equipo (o el contenedor). Para una réplica remota, deje la ruta vacía: `mirror=`. |
-| `kind=` | `documentation` | `documentation`, `code` o `mixed`. |
+| `kind=` | según los archivos, véase más abajo | `documentation`, `code` o `mixed`. |
 | `ref=` | – | Una rama, una etiqueta o un commit: indexa esa referencia a partir de los objetos de Git (modo Git `Ref`), nunca el árbol de trabajo. |
 | `remote=` | – | Una URL de repositorio remoto (`https://`, `ssh://` o `git@host:path`, sin credenciales): ContextIndex mantiene una réplica privada en el directorio de datos e indexa la referencia (modo Git `RemoteMirror`). Requiere un `ref=` (antes o después). |
 | `scope=` | `local` | `local` o `approved`. Los orígenes aprobados son los que obtienen los agentes con `approvedOnly=true`. |
@@ -71,6 +77,24 @@ conservan sus valores predeterminados; cámbielos en la aplicación web.
 
 Si se completa correctamente: <span class="ci-msg">Project '&lt;id&gt;' created with &lt;n&gt; folder(s).</span> El proyecto aún no está indexado: ejecute
 [`contextindex index <id>`](./index-command.md), o deje que su programación lo haga en la aplicación web.
+
+### El tipo de carpeta {#the-folder-kind}
+
+El tipo determina qué archivos se indexan: una carpeta de documentación indexa las extensiones de documentación (y `.sql`); una carpeta de código, las
+extensiones de código (y los archivos README); una carpeta mixta, ambas. Sin `kind=`, la CLI examina la carpeta (hasta 5.000 archivos, omitiendo las
+carpetas ocultas, `node_modules`, `bin`, `obj`, `build` y similares) y elige:
+
+| Contenido encontrado | Tipo |
+|---|---|
+| Mayoría de archivos de código (archivos de documentación por debajo del 20 %) | `code` |
+| Mayoría de archivos de documentación (archivos de código por debajo del 20 %) | `documentation` |
+| Una proporción real de ambos, o de ninguno | `mixed` |
+| Una réplica remota (`remote=`) | `mixed` |
+
+Indica lo que ha elegido en la salida de error estándar, por ejemplo <span class="ci-msg">note: Folder 'src': kind=code (412 code files, 9
+documentation files; add ;kind=... to choose).</span> Una carpeta que no se puede leer en este equipo (por ejemplo, una ruta del servidor en modo
+remoto) necesita `kind=`: <span class="ci-msg">error: Folder 'docs': '/srv/docs' cannot be read here to choose its kind; add ;kind=code,
+;kind=documentation or ;kind=mixed.</span>
 
 ### Mensajes de validación {#validation-messages}
 
@@ -97,7 +121,7 @@ Otros errores:
 
 | Mensaje | Causa |
 |---|---|
-| <span class="ci-msg">error: Usage: contextindex projects add &lt;id&gt; [--name N] [--schedule Manual\|Interval\|Watch\|Inherit] --folder name=path[;kind=documentation\|code\|mixed][;ref=branch][;remote=url][;scope=local\|approved][;git=mode] ...</span> | Falta el id. |
+| <span class="ci-msg">error: Missing project id. Usage: contextindex projects add &lt;id&gt; [--name &lt;text&gt;] …</span> | Falta el id. |
 | <span class="ci-msg">error: Folder '&lt;spec&gt;' must start with name=path (name=path[;kind=documentation\|code\|mixed][;ref=branch][;remote=url][;scope=local\|approved][;git=mode]).</span> | La primera parte de un valor de `--folder` no tiene `=` o no tiene nombre. |
 | <span class="ci-msg">error: Folder '&lt;spec&gt;': '&lt;part&gt;' must look like key=value (…).</span> | Una parte posterior sin `=` o sin valor (las versiones anteriores fallaban en este punto). |
 | <span class="ci-msg">error: Folder '&lt;spec&gt;': '&lt;key&gt;=' is given twice.</span> | Una parte aparece dos veces. |
@@ -114,12 +138,14 @@ contextindex projects remove <id>
 Elimina el proyecto y los datos de su índice, y lo quita de los permisos, los ámbitos de las claves de API, los enlaces entre proyectos, las ejecuciones y los diagnósticos. Su
 base de datos de proyecto se **retira**, no se elimina: el archivo o la base de datos de PostgreSQL se conserva hasta que un administrador lo quite en
 *Administración → Conexiones de base de datos*. **Los archivos de origen y los repositorios nunca se modifican.** Salida:
-<span class="ci-msg">Removed (index data deleted; source files untouched).</span> No se solicita confirmación; la eliminación se
-registra en el registro de auditoría.
+<span class="ci-msg">Removed (index data deleted; source files untouched).</span> Al igual que la interfaz web, primero pide confirmación
+(<span class="ci-msg">Delete project '&lt;id&gt;' and its index data (the source files stay)? [y/N]</span>); los scripts sin terminal
+añaden `--yes`. La eliminación se registra en el registro de auditoría.
 
 | Mensaje | Causa |
 |---|---|
-| <span class="ci-msg">error: Usage: contextindex projects remove &lt;id&gt;</span> | Falta el id. |
+| <span class="ci-msg">error: Missing project id. Usage: contextindex projects remove &lt;id&gt;</span> | Falta el id. |
+| <span class="ci-msg">error: Delete project '&lt;id&gt;' and its index data (the source files stay)? Repeat with --yes to confirm (no terminal to ask on).</span> | No hay terminal ni `--yes`. |
 | <span class="ci-msg">error: Project '&lt;id&gt;' was not found.</span> | Id incorrecto. |
 
 ## Ejemplos {#examples}
@@ -133,7 +159,9 @@ contextindex projects add shop --name "Shop system" \
 contextindex projects add platform --schedule Interval \
   --folder "mirror=;kind=mixed;ref=main;remote=https://git.example.org/platform.git"
 contextindex projects list
-contextindex projects remove shop
+contextindex projects update shop --description "Shop system: docs and API" --schedule Watch
+contextindex projects folders update shop api --exclude "**/generated/**"
+contextindex projects remove shop --yes
 ```
 
 PowerShell (acento grave para los saltos de línea):
