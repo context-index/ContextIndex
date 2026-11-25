@@ -447,6 +447,8 @@ Chat-Modell braucht sie, sie fehlt) folgt <span class="ci-ui">Wenn das Gerät, d
 - <span class="ci-ui">Vektorraum wechseln und alles neu einbetten</span>: Das Profil wechselt in einen Vektorraum des verfügbaren Geräts;
   die bisherigen Vektoren bleiben 30 Tage erhalten, ein Zurückwechseln nutzt sie wieder.
 
+**Die Schwelle.** Der Standard 0,999 behandelt Geräte, deren Vektoren zu mindestens 0,999 übereinstimmen (minimaler Kosinus über die Prüftexte), als gleich: fp32- und fp16-Modelle erreichen 0,99999 und mehr, das 4-Bit-EmbeddingGemma erreicht mit echtem Text etwa 0,9995 (auf der RTX 5080) und wechselt daher mit dem Standard nahtlos zwischen CPU und GPU; int8-Modelle (etwa 0,998) nicht. Für eine strikte Trennung erhöhe <span class="ci-ui">Konsistenzschwelle (minimaler Kosinus)</span> auf **0,9999**: Dann gelten nur fp32- und fp16-Modelle als konsistent, und 4-Bit- und int8-Modelle behalten das Gerät, das ihre Vektoren erzeugt hat (oder folgen der Richtlinie oben). Werte unter 0,999 lassen mehr Abweichung zwischen den Vektoren zu; erlaubt sind 0,9 bis 0,999999. API: `PUT /api/v1/admin/embedding-hardware/consistency` mit `{"threshold": 0.9999}`.
+
 Vektoren verschiedener Geräte werden nie gemischt. Jede Profilzeile zeigt, wo ihre Vektoren erzeugt wurden, die gemessene Konsistenz jedes
 Geräts und den Zustand (pausiert, markiert, wechselt); <span class="ci-ui">Auf … neu einbetten</span> im Menü "⋯" verschiebt einen
 Vektorraum bewusst. Die Seite des Indexierungslaufs zeigt <span class="ci-ui">Einbetten pausiert, damit die Vektoren konsistent
