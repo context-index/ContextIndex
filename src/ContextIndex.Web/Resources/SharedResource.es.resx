@@ -2695,7 +2695,7 @@
   <data name="AiSettingsHint" xml:space="preserve"><value>Valores predeterminados para todas las conversaciones; los usuarios pueden cambiar la temperatura, la longitud de la respuesta y el presupuesto de evidencias en cada conversación.</value></data>
   <data name="AiHistoryTurns" xml:space="preserve"><value>Turnos anteriores en el prompt</value></data>
   <data name="AiThreads" xml:space="preserve"><value>Hilos de CPU</value></data>
-  <data name="AiThreadsHint" xml:space="preserve"><value>0 = automático (aproximadamente la mitad {0, plural, one {del # procesador lógico} other {de los # procesadores lógicos}}).</value></data>
+  <data name="AiThreadsHint" xml:space="preserve"><value>0 = automático: {0, plural, one {# hilo} other {# hilos}} en este servidor (la mitad de los procesadores lógicos, aproximadamente los núcleos físicos; todos con 4 o menos; como máximo 32). Como máximo 4 cuando todo el modelo se ejecuta en la GPU.</value></data>
   <data name="AiGpuLayers" xml:space="preserve"><value>Capas en GPU</value></data>
   <data name="AiMaxConcurrent" xml:space="preserve"><value>Generaciones simultáneas</value></data>
   <data name="AiMaxQueue" xml:space="preserve"><value>Preguntas en espera (cola)</value></data>

@@ -2695,7 +2695,7 @@
   <data name="AiSettingsHint" xml:space="preserve"><value>Προεπιλογές για όλες τις συνομιλίες· οι χρήστες μπορούν να παρακάμψουν τη θερμοκρασία, το μήκος απάντησης και τον προϋπολογισμό τεκμηρίων ανά συνομιλία.</value></data>
   <data name="AiHistoryTurns" xml:space="preserve"><value>Προηγούμενοι γύροι στην προτροπή</value></data>
   <data name="AiThreads" xml:space="preserve"><value>Νήματα CPU</value></data>
-  <data name="AiThreadsHint" xml:space="preserve"><value>0 = αυτόματα (περίπου το μισό {0, plural, one {του # λογικού επεξεργαστή} other {των # λογικών επεξεργαστών}}).</value></data>
+  <data name="AiThreadsHint" xml:space="preserve"><value>0 = αυτόματα: {0, plural, one {# νήμα} other {# νήματα}} σε αυτόν τον διακομιστή (το μισό των λογικών επεξεργαστών, περίπου οι φυσικοί πυρήνες· όλοι με 4 ή λιγότερους· το πολύ 32). Το πολύ 4 όταν ολόκληρο το μοντέλο εκτελείται στη GPU.</value></data>
   <data name="AiGpuLayers" xml:space="preserve"><value>Επίπεδα GPU</value></data>
   <data name="AiMaxConcurrent" xml:space="preserve"><value>Ταυτόχρονες παραγωγές</value></data>
   <data name="AiMaxQueue" xml:space="preserve"><value>Ερωτήσεις σε αναμονή (ουρά)</value></data>

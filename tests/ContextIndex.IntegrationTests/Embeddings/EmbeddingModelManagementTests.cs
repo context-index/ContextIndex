@@ -42,6 +42,33 @@ public sealed class EmbeddingModelManagementTests
         await Assert.ThrowsAnyAsync<HttpRequestException>(() => downloads.DownloadAsync(ModelCatalog.Find(ModelCatalog.Qwen3EmbeddingId)!, Ct));
     }
 
+    private sealed class CapturedNotifications : ContextIndex.Core.Notifications.INotificationPublisher
+    {
+        public List<ContextIndex.Core.Notifications.NotificationEvent> Events { get; } = [];
+
+        public Task PublishAsync(ContextIndex.Core.Notifications.NotificationEvent notification, CancellationToken cancellationToken = default)
+        {
+            lock (Events) Events.Add(notification);
+            return Task.CompletedTask;
+        }
+    }
+
+    /// <summary>Regression: the notification of a failed embedding model download linked to the chat models (/admin/ai-models).</summary>
+    [Fact]
+    public async Task A_failed_download_notifies_with_a_link_to_the_embedding_models()
+    {
+        await using var env = await TestEnvironment.CreateAsync();
+        var capture = new CapturedNotifications();
+        var downloads = new ModelDownloadService(
+            env.Services.GetRequiredService<IHttpClientFactory>(), env.Services.GetRequiredService<IDataPaths>(),
+            env.Services.GetRequiredService<IEmbeddingService>(), new ContextIndexOptions { Models = new ModelOptions { DownloadBaseUrl = "http://127.0.0.1:9" } },
+            NullLogger<ModelDownloadService>.Instance, notifications: new ContextIndex.Core.Notifications.AiModelNotifications(capture));
+        await Assert.ThrowsAnyAsync<HttpRequestException>(() => downloads.DownloadAsync(ModelCatalog.Find(ModelCatalog.Qwen3EmbeddingId)!, Ct));
+        var failed = Assert.Single(capture.Events);
+        Assert.Equal(ContextIndex.Core.Notifications.NotificationEventTypes.AiModelDownloadFailed, failed.Type);
+        Assert.Equal("/admin/models", failed.Link);
+    }
+
     [Fact]
     public async Task Installed_models_can_be_deleted()
     {
