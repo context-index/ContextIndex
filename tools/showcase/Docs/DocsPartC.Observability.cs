@@ -218,13 +218,20 @@ public sealed partial class DocsPartC
         await page.Locator("[data-testid=logs-count]").WaitForAsync(new() { Timeout = 60_000 });
         await SettleAsync(page);
 
-        // The page with a short list: the warnings of the last 24 hours (else the errors). The full list holds hundreds of entries.
-        var rows = 0;
-        foreach (var level in new[] { "Warning", "Error" })
+        // The page with a short list: the warnings of the last 24 hours (the full list holds hundreds of entries). The errors only when
+        // there are fewer than 3 warnings and at least as many errors: never an empty list (a long one is cut below).
+        await SearchLogsAsync(page, "Warning", null);
+        var rows = await page.Locator("[data-testid=logs-row]").CountAsync();
+        if (rows < 3)
         {
-            await SearchLogsAsync(page, level, null);
-            rows = await page.Locator("[data-testid=logs-row]").CountAsync();
-            if (rows is >= 3 and <= 14) break;
+            await SearchLogsAsync(page, "Error", null);
+            var errors = await page.Locator("[data-testid=logs-row]").CountAsync();
+            if (errors >= rows) rows = errors;
+            else
+            {
+                await SearchLogsAsync(page, "Warning", null);
+                rows = await page.Locator("[data-testid=logs-row]").CountAsync();
+            }
         }
         if (rows > 14)
         {
