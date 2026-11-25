@@ -110,6 +110,7 @@ I due header sono equivalenti. In `Authorization`, scrivi `Bearer` esattamente c
 | `admin` | Amministrazione (`/api/v1/admin/…`, creazione ed eliminazione di progetti, creazione di chiavi per altri utenti). Implica `write`. | Chiavi di amministratori, senza elenco di progetti |
 
 - Gli ambiti valgono **solo sull'API HTTP**: su `/mcp` ogni chiave legge, qualunque siano i suoi ambiti.
+- Le modifiche all'infrastruttura dei database (connessioni, database di gestione, database dei progetti) richiedono, oltre all'ambito `admin`, `ContextIndex:Api:AllowInfrastructureWithApiKeys=true` sul server (disattivato per impostazione predefinita); altrimenti rispondono `403`.
 - Una chiave non fa mai più di ciò che il suo proprietario può fare **ora**: la chiave `admin` di un amministratore declassato perde subito l'amministrazione, e
   le chiavi di un proprietario disabilitato smettono di funzionare.
 - Le credenziali del proprietario non sono mai raggiungibili con una chiave: la modifica della password, dei codici di recupero e dei metodi di accesso richiede una

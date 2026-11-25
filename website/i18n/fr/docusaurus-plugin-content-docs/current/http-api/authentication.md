@@ -110,6 +110,7 @@ Les deux en-têtes sont équivalents. Dans `Authorization`, écrivez `Bearer` ex
 | `admin` | L'administration (`/api/v1/admin/…`, création et suppression de projets, création de clés pour d'autres utilisateurs). Implique `write`. | Clés d'administrateurs, sans liste de projets |
 
 - Les portées s'appliquent **uniquement à l'API HTTP** : sur `/mcp`, toute clé lit, quelles que soient ses portées.
+- Les modifications de l'infrastructure de bases de données (connexions, base de données de gestion, bases de données des projets) exigent, outre la portée `admin`, `ContextIndex:Api:AllowInfrastructureWithApiKeys=true` sur le serveur (désactivé par défaut) ; sinon elles répondent `403`.
 - Une clé ne fait jamais plus que ce que son propriétaire peut faire **actuellement** : la clé `admin` d'un administrateur rétrogradé perd immédiatement l'administration, et les
   clés d'un propriétaire désactivé cessent de fonctionner.
 - Les identifiants du propriétaire ne sont jamais accessibles avec une clé : changer le mot de passe, les codes de récupération et les méthodes de connexion nécessite une session

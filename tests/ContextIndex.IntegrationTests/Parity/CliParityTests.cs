@@ -279,4 +279,24 @@ public sealed class CliParityTests(CliParityTests.Fixture fixture) : IClassFixtu
         Assert.Equal(2, missing.ExitCode);
         Assert.Contains("--bytes", missing.Error, StringComparison.Ordinal);
     }
+
+    [Fact]
+    public async Task Database_infrastructure_works_locally_and_is_signalled_to_a_running_server()
+    {
+        Environment.SetEnvironmentVariable("CONTEXTINDEX_ADMIN_PASSWORD", "Local-Cli-Password-1");
+        try { await LocalAsync("setup-admin", "infraadmin"); }
+        finally { Environment.SetEnvironmentVariable("CONTEXTINDEX_ADMIN_PASSWORD", null); }
+        var signals = Path.Combine(fixture.LocalData, "signals");
+        var before = Directory.Exists(signals) ? Directory.EnumerateFiles(signals, "*.json").Count() : 0;
+        var set = await LocalAsync("storage", "set-default", "sqlite");
+        Assert.True(set.ExitCode == 0, set.Error);
+        Assert.Equal("sqlite", JsonDocument.Parse((await LocalAsync("storage", "defaults", "--json")).Output).RootElement.GetProperty("defaultProvider").GetString());
+        Assert.True(Directory.EnumerateFiles(signals, "*.json").Count() > before);
+        var audit = JsonDocument.Parse((await LocalAsync("audit", "query", "--action", "storage.defaults-updated", "--json")).Output).RootElement.EnumerateArray().First();
+        Assert.Equal("cli", audit.GetProperty("channel").GetString());
+        // Remote with an admin key: refused while the server does not allow infrastructure changes with API keys.
+        var remote = await RemoteAsync("storage", "set-default", "sqlite");
+        Assert.Equal(4, remote.ExitCode);
+        Assert.Contains("AllowInfrastructureWithApiKeys", remote.Error, StringComparison.Ordinal);
+    }
 }

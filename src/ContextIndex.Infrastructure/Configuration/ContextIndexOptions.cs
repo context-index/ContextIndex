@@ -19,6 +19,8 @@ public sealed class ContextIndexOptions
     /// <summary>Search behavior of the web host (<c>ContextIndex:Search</c>): the startup warm-up.</summary>
     public SearchOptions Search { get; set; } = new();
     public RemoteMcpOptions RemoteMcp { get; set; } = new();
+    /// <summary>The HTTP API (<c>ContextIndex:Api</c>): whether API keys may change database infrastructure.</summary>
+    public ApiOptions Api { get; set; } = new();
     public ExternalOidcOptions Oidc { get; set; } = new();
     public OAuthServerOptions OAuth { get; set; } = new();
     /// <summary>Public base URL in central deployments (used for OAuth metadata), e.g. https://contextindex.example.org.</summary>

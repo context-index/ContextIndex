@@ -47,6 +47,8 @@ public static class ParityCatalog
     private const string Read = "reader of the project";
     private const string User = "signed-in user (own data)";
     private const string Anyone = "anonymous (sign-in pages)";
+    private const string InfraNote = "Changes with an API key need ContextIndex:Api:AllowInfrastructureWithApiKeys=true (off by default, owner decision pending); " +
+                                     "browser sessions and the CLI in local mode on the server are not affected.";
 
     private static ParityRow R(string area, string ui, string action, bool write, string service, string? api, string? cli, string permission, string audit,
         string before, ParityStatus status = ParityStatus.Complete, string? Note = null) =>
@@ -185,12 +187,12 @@ public static class ParityCatalog
             "projects storage show, projects storage check, storage databases, storage job", Manage, "", "api"),
         R("Projects", "ProjectDatabasePanel", "Plan and start a database change (typed confirmation)", true, "StorageJobService.PlanAsync / StartAsync",
             "POST /api/v1/manage/projects/{projectId}/storage/plan, POST /api/v1/manage/projects/{projectId}/storage/change", "projects storage plan, projects storage change", Admin,
-            "project.storage.change-started project.storage.changed project.storage.change-failed", "api"),
+            "project.storage.change-started project.storage.changed project.storage.change-failed", "api", Note: InfraNote),
         R("Projects", "ProjectDatabasePanel", "Revert to the previous database, remove a retired database, remove the shared copy", true,
             "StorageJobService.RevertAsync / DeleteDatabaseAsync / PurgeSharedCopyAsync",
             "POST /api/v1/manage/projects/{projectId}/storage/revert, DELETE /api/v1/admin/storage/databases/{id}, POST /api/v1/manage/projects/{projectId}/storage/purge-shared-copy",
             "projects storage revert, storage database-delete, projects storage purge-shared-copy", Admin,
-            "project.storage.reverted project.storage.database-deleted project.storage.shared-copy-removed project.storage.retired", "api"),
+            "project.storage.reverted project.storage.database-deleted project.storage.shared-copy-removed project.storage.retired", "api", Note: InfraNote),
 
         // ------------------------------------------------------------------------------------------------ Indexing
         R("Indexing", "IndexingPage, ProjectDetailPage, ProjectListPage", "Index now, full rebuild", true, "IIndexingCoordinator.EnqueueAsync",
@@ -431,15 +433,15 @@ public static class ParityCatalog
             "plugin.publisher-key.added plugin.publisher-key.removed plugin.package-policy.changed", "api"),
         R("Administration", "DatabasePage", "Management database: show, test, select", true, "ManagementDatabaseService",
             "GET /api/v1/admin/database, POST /api/v1/admin/database/test, PUT /api/v1/admin/database/selection", "database show, database test, database select", Admin,
-            "database.connection-tested database.selection-saved database.selection-refused", "api"),
+            "database.connection-tested database.selection-saved database.selection-refused", "api", Note: InfraNote),
         R("Administration", "DatabaseConnectionsPage", "PostgreSQL connector: show, root certificates, test (probe), save, remove", true, "DatabaseConnectorService",
             "GET /api/v1/admin/database-connectors, GET /api/v1/admin/database-connectors/{type}, GET /api/v1/admin/database-connectors/root-certificates, POST /api/v1/admin/database-connectors/{type}/test, POST /api/v1/admin/database-connectors/{type}, PUT /api/v1/admin/database-connectors/{type}, DELETE /api/v1/admin/database-connectors/{type}",
             "connectors list, connectors show, connectors root-certificates, connectors test, connectors save, connectors delete", Admin,
             "database-connector.created database-connector.updated database-connector.removed database-connector.save-refused database-connector.tested database-connector.tested-with-probe",
-            "api"),
+            "api", Note: InfraNote),
         R("Administration", "DatabaseConnectionsPage, DatabaseConnectionUsage", "Default database of new projects; databases, jobs, connection pools", true, "ProjectStorageSettings, StorageJobService, DatabaseConnectionsService",
             "GET /api/v1/admin/storage/defaults, PUT /api/v1/admin/storage/defaults, GET /api/v1/admin/storage/jobs, GET /api/v1/admin/storage/connections",
-            "storage defaults, storage set-default, storage jobs, storage connections", Admin, "storage.defaults-updated", "api"),
+            "storage defaults, storage set-default, storage jobs, storage connections", Admin, "storage.defaults-updated", "api", Note: InfraNote),
         R("Administration", "Home, SourcePolicyPanel", "Source policy report", false, "SourcePolicyService.GetReportAsync", "GET /api/v1/admin/source-policy", "source-policy show", Admin,
             "", "api"),
         R("Administration", "SupportPage", "Support links", false, "ContextIndexOptions.Support", null, "support", User, "", "none", ParityStatus.NotApplicable, "Configuration only (ContextIndex:Support); nothing changes at run time, so no endpoint is needed."),
@@ -455,6 +457,7 @@ public static class ParityCatalog
     public static IReadOnlyDictionary<string, string> SystemActions { get; } = new Dictionary<string, string>(StringComparer.Ordinal)
     {
         ["access.denied"] = "Written when a caller without permission is refused.",
+        ["settings.infrastructure-api-keys-changed"] = "Written at startup when ContextIndex:Api:AllowInfrastructureWithApiKeys changed in the configuration.",
         ["user.provisioned-external"] = "Written at the first external (OIDC) sign-in.",
         ["user.external-issuer-bound"] = "Written at an external sign-in of an existing account.",
         ["user.email-changed"] = "Written by user and notification setting changes (part of users update and the e-mail setup).",

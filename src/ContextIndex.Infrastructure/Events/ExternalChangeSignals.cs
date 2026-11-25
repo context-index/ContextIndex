@@ -28,7 +28,18 @@ public static class ExternalChangeSignals
             SettingsChanged settings => new Signal("settings", settings.Section, "changed", DateTimeOffset.UtcNow),
             _ => null,
         };
-        if (signal is null) return false;
+        return signal is not null && TryWrite(paths, signal);
+    }
+
+    /// <summary>
+    /// Database infrastructure changed (kind "storage": connectors, defaults, project databases; the server reloads its routes) or a
+    /// database change job was queued (kind "storage-job", id = the job: the server runs it).
+    /// </summary>
+    public static bool TryWrite(IDataPaths paths, string kind, string id, string change) =>
+        TryWrite(paths, new Signal(kind, id, change, DateTimeOffset.UtcNow));
+
+    private static bool TryWrite(IDataPaths paths, Signal signal)
+    {
         try
         {
             var directory = Directory(paths);
@@ -90,7 +101,7 @@ public sealed class SignallingDomainEventPublisher(DomainEventPublisher inner, I
 /// settings cache reloads.
 /// </summary>
 public sealed class ExternalChangeSignalWatcher(IDataPaths paths, IDomainEventPublisher publisher, ISettingsStore settings,
-    ILogger<ExternalChangeSignalWatcher> logger) : BackgroundService
+    ILogger<ExternalChangeSignalWatcher> logger, IServiceProvider services) : BackgroundService
 {
     public static readonly TimeSpan Interval = TimeSpan.FromSeconds(2);
 
@@ -105,6 +116,12 @@ public sealed class ExternalChangeSignalWatcher(IDataPaths paths, IDomainEventPu
                 {
                     logger.LogInformation("Change signalled by another process: {Kind} {Id} {Change}", signal.Kind, signal.Id, signal.Change);
                     if (signal.Kind == "project") await publisher.PublishAsync(new ProjectChanged(signal.Id, signal.Change), stoppingToken);
+                    else if (signal.Kind is "storage" or "storage-job")
+                    {
+                        (services.GetService(typeof(Storage.StorageCatalog)) as Storage.StorageCatalog)?.Invalidate();
+                        if (signal.Kind == "storage-job" && Guid.TryParse(signal.Id, out var job))
+                            (services.GetService(typeof(Storage.StorageJobRunner)) as Storage.StorageJobRunner)?.Enqueue(job);
+                    }
                     else if (signal.Kind == "settings")
                     {
                         (settings as Settings.SettingsStore)?.Invalidate();

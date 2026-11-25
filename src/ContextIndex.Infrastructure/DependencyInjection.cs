@@ -154,6 +154,7 @@ public static class DependencyInjection
             services.AddSingleton<IDomainEventPublisher>(sp => new SignallingDomainEventPublisher(sp.GetRequiredService<DomainEventPublisher>(), paths));
         else services.AddSingleton<IDomainEventPublisher>(sp => sp.GetRequiredService<DomainEventPublisher>());
         if (host == ContextIndexHostKind.Web) services.AddHostedService<ExternalChangeSignalWatcher>();
+        if (host == ContextIndexHostKind.Web) services.AddHostedService<InfrastructureApiKeyOptionAudit>();
         // Embedding endpoints are loopback-only unless explicitly allowed per profile: never follow redirects (a redirect
         // could leave the validated host).
         services.AddHttpClient("embeddings", c => c.Timeout = TimeSpan.FromMinutes(2))

@@ -588,5 +588,6 @@
   "A precision made for GPUs (fp16).": "دقة مصمَّمة لوحدات GPU (fp16).",
   "A name for the model in the answer.": "اسم للنموذج في الإجابة.",
   "The knowledge storage of the shared database: provider and size (the System monitor).": "مساحة تخزين المعرفة في قاعدة البيانات المشتركة: الموفّر والحجم (مراقب النظام).",
-  "Administration → Diagnostics: version, uptime, database health and latency, counts, configuration, folders, Git, runs, errors, source policy.": "الإدارة ← التشخيص: الإصدار، ومدة التشغيل، وسلامة قاعدة البيانات وزمن استجابتها، والأعداد، والإعدادات، والمجلدات، وGit، والتشغيلات، والأخطاء، وسياسة المصادر."
+  "Administration → Diagnostics: version, uptime, database health and latency, counts, configuration, folders, Git, runs, errors, source policy.": "الإدارة ← التشخيص: الإصدار، ومدة التشغيل، وسلامة قاعدة البيانات وزمن استجابتها، والأعداد، والإعدادات، والمجلدات، وGit، والتشغيلات، والأخطاء، وسياسة المصادر.",
+  "Locally (on the server) it works without an API key; with --server it needs an admin key and ContextIndex:Api:AllowInfrastructureWithApiKeys.": "يعمل محليًا (على الخادم) دون مفتاح API، أما مع --server فيحتاج إلى مفتاح admin وإلى ContextIndex:Api:AllowInfrastructureWithApiKeys."
 }

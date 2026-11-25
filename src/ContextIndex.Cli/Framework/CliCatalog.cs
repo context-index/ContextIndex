@@ -10,6 +10,7 @@ public static class CliCatalog
     private static readonly Lazy<IReadOnlyList<CliCommand>> Commands = new(() =>
     {
         var all = new List<CliCommand>();
+        // Database infrastructure commands also run locally (InfrastructureCommands): applied after the definitions below.
         all.AddRange(CoreCommands.All());
         all.AddRange(ProjectCommands.All());
         all.AddRange(IndexingCommands.All());
@@ -20,6 +21,7 @@ public static class CliCatalog
         all.AddRange(ChatCommands.All());
         all.AddRange(MonitoringCommands.All());
         all.AddRange(SystemCommands.All());
+        all = InfrastructureCommands.Localize(all).ToList();
         var duplicates = all.GroupBy(c => c.Name).Where(g => g.Count() > 1).Select(g => g.Key).ToList();
         if (duplicates.Count > 0) throw new InvalidOperationException("Duplicate commands: " + string.Join(", ", duplicates));
         return all;
