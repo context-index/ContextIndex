@@ -62,9 +62,21 @@ I **database di progetto** seguono le stesse regole all'apertura: uno schema del
 `AutomaticUpgrade=Always`), ciascuno in un'unica transazione. Un database di progetto di una versione più recente rende indisponibile solo quel progetto; non viene
 mai modificato.
 
+### Versione 3 dello schema della conoscenza: statistiche dei progetti più rapide {#knowledge-schema-version-3}
+
+La versione attuale dello schema della conoscenza è la 3. Aggiunge due indici a ogni database di progetto (e alle tabelle condivise della
+conoscenza del database di gestione), e le statistiche dei progetti (documenti per tipo con la loro dimensione, relazioni per grado di
+certezza) vengono lette da questi indici invece che dalle righe delle tabelle: in un progetto con un milione di relazioni la pagina
+*Indicizzazione*, la Panoramica e gli elenchi dei progetti non attendono più decine di secondi questi conteggi.
+
+- Il passaggio **aggiunge solo indici** e non modifica alcun dato: i database SQLite vengono aggiornati senza copia di backup, i database di
+  progetto PostgreSQL senza `--confirm-backup` (anche con l'impostazione predefinita `AutomaticUpgrade=Safe`).
+- Gli indici vengono creati una sola volta, quando la nuova versione apre un database di progetto: pochi secondi per i progetti piccoli,
+  circa mezzo minuto per un progetto con un milione di relazioni. Nel frattempo le ricerche e le statistiche di quel progetto attendono.
+
 ### Versione 2 dello schema della conoscenza: ricerca per parole chiave su PostgreSQL {#knowledge-schema-version-2}
 
-La versione attuale dello schema della conoscenza è la 2. Modifica solo i database di progetto **PostgreSQL** (e le tabelle condivise della conoscenza di un
+La versione 2 dello schema della conoscenza modifica solo i database di progetto **PostgreSQL** (e le tabelle condivise della conoscenza di un
 database di gestione PostgreSQL): la ricerca per parole chiave ora usa la stessa tokenizzazione e lo stesso ordinamento per rilevanza di SQLite (token di FTS5 e BM25), vedi
 [Ricerca per parole chiave su PostgreSQL](../administration/database#keyword-search-on-postgresql).
 

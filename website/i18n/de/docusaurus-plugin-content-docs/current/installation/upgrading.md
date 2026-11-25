@@ -62,9 +62,21 @@ Der Schlüssel lautet `ContextIndex:Database:Migrations:AutomaticUpgrade` (Umgeb
 `AutomaticUpgrade=Always`), jeweils in einer Transaktion. Eine Projektdatenbank einer neueren Version macht nur dieses Projekt nicht verfügbar; die Datenbank
 wird nie verändert.
 
+### Wissensschema-Version 3: schnellere Projektstatistiken {#knowledge-schema-version-3}
+
+Version 3 des Wissensschemas ist aktuell. Sie legt in jeder Projektdatenbank (und in den gemeinsamen Wissenstabellen der
+Verwaltungsdatenbank) zwei Indizes an, aus denen die Projektstatistiken (Dokumente je Art mit ihrer Größe, Beziehungen je Gewissheit)
+gelesen werden statt aus den Tabellenzeilen: Bei einem Projekt mit einer Million Beziehungen warten die Seite *Indizierung*, die
+Übersicht und die Projektlisten nicht mehr Dutzende Sekunden auf diese Zahlen.
+
+- Der Schritt **legt nur Indizes an** und ändert keine Daten: SQLite-Datenbanken werden ohne Backup-Kopie aktualisiert,
+  PostgreSQL-Projektdatenbanken ohne `--confirm-backup` (auch mit der Voreinstellung `AutomaticUpgrade=Safe`).
+- Die Indizes werden einmal aufgebaut, wenn die neue Version eine Projektdatenbank öffnet: Sekunden bei kleinen Projekten, etwa eine
+  halbe Minute bei einem Projekt mit einer Million Beziehungen. Suchen und Statistiken dieses Projekts warten so lange.
+
 ### Wissensschema-Version 2: Stichwortsuche auf PostgreSQL {#knowledge-schema-version-2}
 
-Version 2 des Wissensschemas ist aktuell. Diese Version ändert nur **PostgreSQL**-Projektdatenbanken (und die gemeinsamen Wissenstabellen einer
+Version 2 des Wissensschemas ändert nur **PostgreSQL**-Projektdatenbanken (und die gemeinsamen Wissenstabellen einer
 PostgreSQL-Verwaltungsdatenbank): Die Stichwortsuche tokenisiert und gewichtet dort jetzt genau wie SQLite (Tokens von FTS5 und BM25), siehe
 [Stichwortsuche auf PostgreSQL](../administration/database#keyword-search-on-postgresql).
 

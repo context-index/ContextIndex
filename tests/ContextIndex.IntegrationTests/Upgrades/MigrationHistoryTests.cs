@@ -27,6 +27,9 @@ public sealed partial class MigrationHistoryTests
     // SHA-256 of the version-2 knowledge steps (line endings normalized to \n).
     private const string SqliteV2Hash = "17db4fd369edb9244b9f91d9aeed145c3d04ad8ba6e95d06247f07a63527d11a";
     private const string PostgresV2Hash = "9c7704b89390de797fca36bf7af7d8dca601b8b31e90a21a64cf65d48a41fc36";
+    // SHA-256 of the version-3 knowledge steps (covering indexes of the project statistics).
+    private const string SqliteV3Hash = "2312a818e013657a9be871ce8e6bdb6f7542bd406dcfa4f4278ca55af946ad45";
+    private const string PostgresV3Hash = "84be94cf0d0a065a1c12158e1a4e1639e69f0e7bebd24defdbe85bb9c4b80901";
     private const string RecordVariable = "CONTEXTINDEX_RECORD_MIGRATION_HISTORY";
 
     /// <summary>
@@ -117,13 +120,30 @@ public sealed partial class MigrationHistoryTests
     {
         Assert.Equal(SqliteV2Hash, Hash(SqliteKnowledgeSchema.V2));
         Assert.Equal(PostgresV2Hash, Hash(PostgresKnowledgeSchema.V2));
-        Assert.Equal(PostgresKnowledgeSchema.V2, Assert.Single(PostgresKnowledgeSchema.Steps).Sql);
-        Assert.Equal(SqliteKnowledgeSchema.V2, Assert.Single(SqliteKnowledgeSchema.Steps).Sql);
+        Assert.Equal(PostgresKnowledgeSchema.V2, PostgresKnowledgeSchema.Steps[0].Sql);
+        Assert.Equal(SqliteKnowledgeSchema.V2, SqliteKnowledgeSchema.Steps[0].Sql);
         // The shared knowledge tables of the management database get the step from an EF Core migration (frozen copy plus the version).
         const string version = "UPDATE kn_meta SET value = '2' WHERE key = 'schema_version' AND value = '1';";
         Assert.Equal(Normalize(PostgresKnowledgeSchema.V2) + "\n" + version,
             Normalize(Assert.IsType<SqlOperation>(Assert.Single(UpOperations("postgresql", "_KnowledgeSchemaV2"))).Sql));
         Assert.Equal(version, Assert.IsType<SqlOperation>(Assert.Single(UpOperations("sqlite", "_KnowledgeSchemaV2"))).Sql);
+    }
+
+    [Fact]
+    public void Version_3_knowledge_steps_are_frozen_index_only_and_the_management_migrations_run_the_same_sql()
+    {
+        Assert.Equal(SqliteV3Hash, Hash(SqliteKnowledgeSchema.V3));
+        Assert.Equal(PostgresV3Hash, Hash(PostgresKnowledgeSchema.V3));
+        Assert.Equal(SqliteKnowledgeSchema.V3, SqliteKnowledgeSchema.Steps[1].Sql);
+        Assert.Equal(PostgresKnowledgeSchema.V3, PostgresKnowledgeSchema.Steps[1].Sql);
+        // Indexes only: no backup copy (SQLite) and no operator-confirmed backup (PostgreSQL) is needed.
+        Assert.False(SqliteKnowledgeSchema.Steps[1].RequiresBackup);
+        Assert.False(PostgresKnowledgeSchema.Steps[1].RequiresBackup);
+        const string version = "UPDATE kn_meta SET value = '3' WHERE key = 'schema_version' AND value = '2';";
+        Assert.Equal(Normalize(SqliteKnowledgeSchema.V3) + "\n" + version,
+            Normalize(Assert.IsType<SqlOperation>(Assert.Single(UpOperations("sqlite", "_KnowledgeSchemaV3"))).Sql));
+        Assert.Equal(Normalize(PostgresKnowledgeSchema.V3) + "\n" + version,
+            Normalize(Assert.IsType<SqlOperation>(Assert.Single(UpOperations("postgresql", "_KnowledgeSchemaV3"))).Sql));
     }
 
     [Fact]

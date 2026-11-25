@@ -11,9 +11,10 @@ description: "Τα δύο σχήματα (διαχείρισης και γνώσ
 | **Σχήμα διαχείρισης** | Η βάση δεδομένων διαχείρισης (χρήστες, έργα, εκτελέσεις, ρυθμίσεις, OAuth, έλεγχος, …) | Μετεγκαταστάσεις EF Core, ένα σύνολο ανά πάροχο | `src/ContextIndex.Infrastructure/Persistence` (`ContextIndexDbContext`), `src/ContextIndex.Infrastructure.Sqlite/Migrations`, `src/ContextIndex.Infrastructure.PostgreSql/Migrations` |
 | **Σχήμα γνώσης** | Κάθε βάση δεδομένων έργου και οι κοινόχρηστοι πίνακες `kn_*` της βάσης δεδομένων διαχείρισης | `kn_meta.schema_version` και βήματα αναβάθμισης | `SqliteKnowledgeSchema`, `PostgresKnowledgeSchema`, οι αντίστοιχες κλάσεις `…KnowledgeSchemaManager`, `KnowledgeSchemaVersion` (`src/ContextIndex.Infrastructure/Storage/ProjectStorageProvisioner.cs`) |
 
-Η τρέχουσα έκδοση του σχήματος γνώσης είναι η 2. Το μοναδικό της βήμα αναβάθμισης (από την έκδοση 1 στην 2) προσθέτει στο PostgreSQL το ευρετήριο λέξεων-κλειδιών με τον διαχωρισμό σε token και τη BM25
+Η τρέχουσα έκδοση του σχήματος γνώσης είναι η 3. Το βήμα από την έκδοση 1 στην 2 προσθέτει στο PostgreSQL το ευρετήριο λέξεων-κλειδιών με τον διαχωρισμό σε token και τη BM25
 του χώρου αποθήκευσης SQLite (`kn_chunks.search_vector`)· οι βάσεις δεδομένων SQLite καταγράφουν μόνο τη νέα έκδοση, χωρίς αντίγραφο ασφαλείας, επειδή δεν αλλάζει
-τίποτε άλλο. Ο μηχανισμός ελέγχεται επίσης από δοκιμές με ένα δοκιμαστικό βήμα (`KnowledgeSchemaUpgradeTests`).
+τίποτε άλλο. Το βήμα από την έκδοση 2 στην 3 προσθέτει και στους δύο παρόχους δύο ευρετήρια κάλυψης για τα στατιστικά των έργων· ένα βήμα που προσθέτει μόνο ευρετήρια
+δηλώνει `RequiresBackup: false`, οπότε το SQLite δεν δημιουργεί αντίγραφο ασφαλείας και το PostgreSQL δεν χρειάζεται επιβεβαιωμένο αντίγραφο ασφαλείας γι' αυτό. Ο μηχανισμός ελέγχεται επίσης από δοκιμές με ένα δοκιμαστικό βήμα (`KnowledgeSchemaUpgradeTests`).
 
 ## Ποιος εφαρμόζει τις μετεγκαταστάσεις {#who-applies-migrations}
 

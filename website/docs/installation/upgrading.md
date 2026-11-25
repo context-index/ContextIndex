@@ -62,9 +62,21 @@ The key is `ContextIndex:Database:Migrations:AutomaticUpgrade` (environment vari
 `AutomaticUpgrade=Always`), each in one transaction. A project database of a newer version makes only that project unavailable; it is
 never modified.
 
+### Knowledge schema version 3: faster project statistics {#knowledge-schema-version-3}
+
+Version 3 of the knowledge schema is current. It adds two indexes to every project database (and to the shared knowledge tables of the
+management database), and the project statistics (documents per kind with their size, relations per certainty) are read from them instead
+of the table rows: on a project with a million relations the *Indexing* page, the Overview and the project lists no longer wait tens of
+seconds for these counts.
+
+- The step **only adds indexes** and changes no data: SQLite databases are upgraded without a backup copy, PostgreSQL project databases
+  without `--confirm-backup` (also with the default `AutomaticUpgrade=Safe`).
+- The indexes are built once, when the new version opens a project database: seconds on small projects, about half a minute on a
+  project with a million relations. Searches and statistics of that project wait for it meanwhile.
+
 ### Knowledge schema version 2: keyword search on PostgreSQL {#knowledge-schema-version-2}
 
-Version 2 of the knowledge schema is current. It changes only **PostgreSQL** project databases (and the shared knowledge tables of a
+Version 2 of the knowledge schema changes only **PostgreSQL** project databases (and the shared knowledge tables of a
 PostgreSQL management database): keyword search there now tokenizes and ranks exactly like SQLite (FTS5's tokens and BM25), see
 [Keyword search on PostgreSQL](../administration/database#keyword-search-on-postgresql).
 

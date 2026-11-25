@@ -62,9 +62,21 @@ Las **bases de datos de proyecto** siguen las mismas reglas al abrirse: solo el 
 `AutomaticUpgrade=Always`), cada una en una única transacción. Una base de datos de proyecto de una versión más reciente solo hace que ese proyecto deje de estar disponible; nunca
 se modifica.
 
+### Versión 3 del esquema de conocimiento: estadísticas de proyecto más rápidas {#knowledge-schema-version-3}
+
+La versión 3 del esquema de conocimiento es la actual. Añade dos índices a cada base de datos de proyecto (y a las tablas de conocimiento
+compartidas de la base de datos de administración), y las estadísticas de los proyectos (documentos por tipo con su tamaño, relaciones por
+certeza) se leen de ellos en lugar de las filas de las tablas: en un proyecto con un millón de relaciones, la página *Indexación*, la vista
+general y las listas de proyectos ya no esperan decenas de segundos por estos recuentos.
+
+- El paso **solo añade índices** y no modifica datos: las bases de datos SQLite se actualizan sin copia de seguridad y las bases de datos de
+  proyecto PostgreSQL sin `--confirm-backup` (también con el valor predeterminado `AutomaticUpgrade=Safe`).
+- Los índices se crean una sola vez, cuando la nueva versión abre una base de datos de proyecto: segundos en proyectos pequeños, alrededor
+  de medio minuto en un proyecto con un millón de relaciones. Mientras tanto, las búsquedas y las estadísticas de ese proyecto esperan.
+
 ### Versión 2 del esquema de conocimiento: búsqueda por palabras clave en PostgreSQL {#knowledge-schema-version-2}
 
-La versión 2 del esquema de conocimiento es la actual. Solo modifica las bases de datos de proyecto **PostgreSQL** (y las tablas de conocimiento compartidas de una
+La versión 2 del esquema de conocimiento solo modifica las bases de datos de proyecto **PostgreSQL** (y las tablas de conocimiento compartidas de una
 base de datos de gestión PostgreSQL): la búsqueda por palabras clave ahora tokeniza y clasifica los resultados exactamente igual que SQLite (tokens de FTS5 y BM25); consulte
 [Búsqueda por palabras clave en PostgreSQL](../administration/database#keyword-search-on-postgresql).
 

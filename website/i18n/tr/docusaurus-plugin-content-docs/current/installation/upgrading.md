@@ -61,9 +61,20 @@ Ayar anahtarı `ContextIndex:Database:Migrations:AutomaticUpgrade` (ortam deği�
 `AutomaticUpgrade=Always` ile); her veritabanı tek bir işlem içinde yükseltilir. Daha yeni bir sürümün proje veritabanı yalnızca o projeyi kullanılamaz duruma getirir;
 hiçbir zaman değiştirilmez.
 
+### Bilgi şeması sürüm 3: daha hızlı proje istatistikleri {#knowledge-schema-version-3}
+
+Bilgi şemasının güncel sürümü 3'tür. Her proje veritabanına (ve yönetim veritabanının paylaşılan bilgi tablolarına) iki dizin ekler; proje
+istatistikleri (türe göre belgeler ve boyutları, kesinlik derecesine göre ilişkiler) artık tablo satırlarından değil bu dizinlerden okunur:
+bir milyon ilişkisi olan bir projede *Dizinleme* sayfası, Genel Bakış ve proje listeleri bu sayılar için artık onlarca saniye beklemez.
+
+- Bu adım **yalnızca dizin ekler** ve hiçbir veriyi değiştirmez: SQLite veritabanları yedek kopya olmadan, PostgreSQL proje veritabanları
+  `--confirm-backup` olmadan yükseltilir (varsayılan `AutomaticUpgrade=Safe` ayarıyla da).
+- Dizinler, yeni sürüm bir proje veritabanını açtığında bir kez oluşturulur: küçük projelerde saniyeler, bir milyon ilişkisi olan bir
+  projede yaklaşık yarım dakika sürer. Bu sırada o projenin aramaları ve istatistikleri bekler.
+
 ### Bilgi şeması sürüm 2: PostgreSQL'de anahtar kelime araması {#knowledge-schema-version-2}
 
-Bilgi şemasının güncel sürümü 2'dir. Yalnızca **PostgreSQL** proje veritabanlarını (ve bir
+Bilgi şemasının sürüm 2'si yalnızca **PostgreSQL** proje veritabanlarını (ve bir
 PostgreSQL yönetim veritabanının paylaşılan bilgi tablolarını) değiştirir: buradaki anahtar kelime araması artık tam olarak SQLite gibi metni token'lara ayırır ve sonuçları sıralar (FTS5 token'ları ve BM25); bkz.
 [PostgreSQL'de anahtar kelime araması](../administration/database#keyword-search-on-postgresql).
 

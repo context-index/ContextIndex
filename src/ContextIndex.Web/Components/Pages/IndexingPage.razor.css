@@ -6,3 +6,6 @@
 /* Project status table: the status text wraps between words when the column is squeezed ("never indexed" is long in some languages:
    the table fits a full-width section at 1200 px, css/tables.css); the "Index now" label shows from the xl tier (1440 px) on. */
 .ci-indexing-status ::deep .ci-status-line { white-space: normal; }
+/* Placeholders of the knowledge counts while the project databases are read (the rest of the status table is already there). */
+.ci-count-pending { display: inline-block; width: 4em; height: 12px; vertical-align: middle; }
+.ci-section-loading { padding: 16px 20px; }

@@ -10,13 +10,26 @@ namespace ContextIndex.Infrastructure.Sqlite;
 public static class SqliteKnowledgeSchema
 {
     /// <summary>Upgrade steps after version 1, in order (the step at index i upgrades version i+1 to i+2).</summary>
-    public static IReadOnlyList<Storage.KnowledgeSchemaStep> Steps { get; } = [new(1, V2, RequiresBackup: false)];
+    public static IReadOnlyList<Storage.KnowledgeSchemaStep> Steps { get; } = [new(1, V2, RequiresBackup: false), new(2, V3, RequiresBackup: false)];
 
     /// <summary>
     /// FROZEN version-2 step: no change. Version 2 adds PostgreSQL's FTS5-equivalent keyword index (<c>PostgresKnowledgeSchema.V2</c>);
     /// the version is shared by both providers, so SQLite databases only record it (without a backup: nothing is modified).
     /// </summary>
     public const string V2 = "SELECT 1;";
+
+    /// <summary>
+    /// FROZEN version-3 step: covering indexes for the project statistics (dashboards, project lists, the Indexing page). Documents per
+    /// kind with their size and newest indexing time, and relations per certainty, were counted from the table rows: SQLite reads a
+    /// document's whole content to reach the columns after it, and every relation row, which took 15 to 40 seconds on a project with
+    /// 47 000 documents and a million relations. From the indexes the same counts take milliseconds (documents) and well under a
+    /// second (relations). Only indexes are added (no data changes, so no backup copy); building them on such a project takes about
+    /// half a minute once.
+    /// </summary>
+    public const string V3 = """
+        CREATE INDEX IF NOT EXISTS ix_kn_documents_project_kind_stats ON kn_documents(project_id, kind, size_bytes, indexed_at);
+        CREATE INDEX IF NOT EXISTS ix_kn_relations_project_kind_certainty ON kn_relations(project_id, kind, certainty);
+        """;
 
     /// <summary>FROZEN version-1 schema (idempotent statements; also used to repair a partially created version-1 database).</summary>
     public const string V1 = """
