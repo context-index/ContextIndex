@@ -262,6 +262,7 @@
     <TabPanel Key="@HardwareTab" Title="@L["EmbeddingTabHardware"]" Icon="@Icons.Chip">
         <EmbeddingHardwarePanel Overview="hardware" Speeds="speeds" Error="@hardwareError" Refreshing="hardwareRefreshing" Busy="hardwareBusy" LoadResults="hardwareLoads"
                                 OnDefaultChange="DefaultDeviceChangedAsync" OnProfileChange="ProfileDeviceChangedAsync" OnLoad="LoadNowAsync" OnUnload="UnloadAsync"
+                                OnIdleUnloadChange="IdleUnloadChangedAsync"
                                 OnRefresh="() => LoadHardwareAsync(refresh: true)" DirectMlDownload="directMlDownload" DirectMlBusy="directMlBusy"
                                 OnDirectMlDownload="DownloadDirectMlAsync" OnDirectMlInstall="InstallDirectMlAsync" OnDirectMlRemove="RemoveDirectMlAsync"
                                 OnDirectMlCloseLicense="() => directMlDownload = null" />
@@ -803,6 +804,17 @@
 
     private Task ProfileDeviceChangedAsync((string ProfileId, string? Device) change) =>
         ChangeHardwareAsync(change.ProfileId, (sp, scope, ct) => sp.Get<EmbeddingHardwareService>().SetProfileAsync(scope, change.ProfileId, change.Device, ct));
+
+    /// <summary>Sets the idle time of all local models (audited by the service, embedding-hardware.idle-unload-changed).</summary>
+    private async Task IdleUnloadChangedAsync(int? minutes)
+    {
+        hardwareBusy.Add(EmbeddingHardwarePanel.IdleKey);
+        EmbeddingIdleUnloadResult? result = null;
+        await TryAsync(async () => result = await QueryAdminAsync((sp, scope, ct) => sp.Get<EmbeddingHardwareService>().SetIdleUnloadAsync(scope, minutes, ct)));
+        hardwareBusy.Remove(EmbeddingHardwarePanel.IdleKey);
+        if (result is { Changed: true }) Toast.Success(result.Minutes == 0 ? L["EmbHwIdleSavedNever"] : L["EmbHwIdleSaved", result.Minutes]);
+        await LoadHardwareAsync(refresh: false);
+    }
 
     private async Task ChangeHardwareAsync(string key, Func<IServiceProvider, AccessScope, CancellationToken, Task<EmbeddingHardwareChangeResult>> change)
     {

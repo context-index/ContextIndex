@@ -389,6 +389,13 @@ O que o separador contém, de cima para baixo:
   <span class="ci-ui">Previsto</span> (onde o modelo será executado, com o motivo quando não for numa GPU) e <span class="ci-ui">Em execução</span>
   (onde o modelo carregado é executado). <span class="ci-ui">Carregar agora</span> carrega-o. Os perfis de servidores de embedding indicam
   <span class="ci-ui">É executado no seu servidor (…); o seu hardware é escolhido aí.</span>
+- <span class="ci-ui">Descarregar quando inativo</span>: após quantos minutos sem utilização um modelo local carregado é
+  descarregado ([mais abaixo](#idle-unload)). No menu "⋯" de uma linha de perfil, <span class="ci-ui">Descarregar da memória</span>
+  liberta a memória de imediato (as chamadas em curso terminam primeiro; a utilização seguinte volta a carregá-lo; auditado como
+  `embedding-profile.model-unloaded`, também `POST /api/v1/admin/embedding-hardware/profiles/{id}/unload`). Quando um modelo não está
+  carregado, <span class="ci-ui">Em execução</span> indica porquê, por exemplo <span class="ci-ui">Descarregado após 15 min de
+  inatividade</span>; um modelo carregado e sem utilização mostra <span class="ci-ui">Descarrega dentro de … se continuar inativo (após …
+  min)</span>.
 - <span class="ci-ui">Velocidade de indexação</span> ([abaixo](#expected-indexing-speed)) e <span class="ci-ui">Utilização em tempo real</span>
   ([abaixo](#live-usage)).
 
@@ -414,6 +421,37 @@ não está presente, tem memória insuficiente, o carregamento falha ou a própr
 esse modelo até a escolha de hardware mudar. O modelo fp16 produz os mesmos vetores na GPU e na CPU, pelo que a passagem para a CPU nunca mistura
 espaços vetoriais. Todas as alterações são auditadas (`embedding-hardware.default-changed`, `embedding-hardware.profile-changed`,
 `embedding-hardware.fell-back`).
+
+### Descarregar quando inativo, e GPU partilhadas com os modelos de chat {#idle-unload}
+
+Um modelo local carregado ocupa a sua memória (no CPU cerca do dobro dos seus ficheiros, numa GPU a sua memória de vídeo) até ser
+descarregado. O ContextIndex descarrega-o automaticamente após <span class="ci-ui">Descarregar após</span> minutos sem chamadas de
+embedding: predefinição **15**, `0` nunca, no máximo 10080 (uma semana); um campo vazio usa `ContextIndex:Embeddings:IdleUnloadMinutes`.
+As chamadas em curso terminam primeiro, um modelo em que uma chamada está a ser executada nunca é descarregado, e a pesquisa ou indexação
+seguinte volta a carregá-lo (alguns segundos). A verificação é feita a cada 30 segundos no anfitrião web e no servidor MCP stdio. Cada
+descarga automática é auditada como `embedding-profile.model-unloaded` com o ator `system` e o motivo nos detalhes
+(`… → not loaded; reason: idle (15 min without use)`); uma alteração do tempo de inatividade como `embedding-hardware.idle-unload-changed`
+(anterior → novo; também `PUT /api/v1/admin/embedding-hardware/idle-unload`).
+
+**Uma GPU é partilhada com os modelos de chat locais.** Os modelos de chat têm prioridade numa GPU: são grandes, demoram a carregar e são
+muito mais lentos no CPU, enquanto um modelo de embedding carrega em segundos e os modelos int8 são rápidos no CPU.
+
+- Antes de um modelo de chat ser carregado numa GPU (a sua GPU fixada, a GPU de um plugin de colocação ou a GPU que a colocação automática
+  vai usar) cuja memória livre é demasiado pequena para ele, um modelo de embedding **inativo** nessa GPU é descarregado primeiro; nunca um
+  em que uma chamada está a ser executada. Os eventos do modelo de chat mostram
+  <span class="ci-ui">GPU libertada: o modelo de embedding inativo … foi descarregado</span>, a linha em tempo real do modelo de embedding
+  <span class="ci-ui">Descarregado para libertar a GPU para …</span>, e o registo de auditoria `embedding-profile.model-unloaded` com o
+  motivo `GPU memory for the chat model …`. Isto não depende da definição do chat que descarrega modelos de chat inativos para dar lugar.
+- Um modelo de embedding nunca empurra um modelo de chat para fora da GPU. Quando os modelos de chat carregados na sua GPU lhe deixam pouco
+  espaço, é carregado no CPU: <span class="ci-ui">Os modelos de chat carregados nesta GPU precisam da sua memória: o modelo é executado no
+  CPU e passa para a GPU quando voltar a ser carregado e houver espaço nela.</span> A sua linha em tempo real indica
+  <span class="ci-ui">No CPU: os modelos de chat precisam da GPU</span>. A decisão é tomada ao carregar: o modelo passa para a GPU num
+  carregamento posterior (após a sua descarga por inatividade ou uma descarga manual) se houver espaço.
+
+Ambos os sentidos usam as mesmas estimativas (a memória de vídeo que os modelos de chat reservam, a memória de que o modelo de embedding
+precisa), pelo que não se podem anular mutuamente. Os dois ambientes de execução reconhecem uma GPU pelo seu identificador estável (no
+Windows pelo LUID do adaptador). Máquinas apenas com CPU, uma GPU que o ambiente do chat não lista e o dispositivo CoreML de um Mac nunca
+são afetados. `ContextIndex:Embeddings:ShareGpuWithChat = false` desativa a partilha; o separador Hardware indica-o então.
 
 ### DirectML no Windows 10 {#directml-on-windows-10}
 
@@ -520,6 +558,11 @@ Os cartões dos modelos mostram o que um modelo faz **neste momento**: a secçã
 perfil de embedding e <span class="ci-ui">Toda a indexação em curso</span>), cada cartão do catálogo de um modelo utilizado por um perfil, os
 cartões <span class="ci-ui">Modelos carregados</span> de [Modelos de IA locais](./local-ai-models#loaded-models) e
 <span class="ci-ui">Toda a indexação em curso</span> na página [Tarefas de indexação](./indexing-jobs).
+
+Quando um modelo local não está carregado, a sua linha indica porquê: <span class="ci-ui">Descarregado após 15 min de
+inatividade</span>, <span class="ci-ui">Descarregado para libertar a GPU para …</span> ou <span class="ci-ui">Descarregado por …</span>. Um
+modelo que deixou a sua GPU aos modelos de chat indica <span class="ci-ui">No CPU: os modelos de chat precisam da GPU</span>
+([GPU partilhadas com os modelos de chat](#idle-unload)).
 
 <Screenshot
   name="embeddings/live-usage"
@@ -712,6 +755,8 @@ com `ContextIndex:Models:DownloadBaseUrl`; os ficheiros são verificados por SHA
 | `ContextIndex:Embeddings:Acceleration` | `Auto` | A predefinição e o limite da implementação; o hardware por modelo é escolhido no separador [Hardware](#hardware). `Auto`: *Automático* utiliza uma GPU dedicada para os modelos concebidos para ela (o modelo fp16) e a CPU para os restantes. `Cpu`: apenas a CPU, independentemente da escolha na interface (as opções de GPU são desativadas). `DirectML`: *Automático* utiliza a GPU para todos os modelos (num Mac com Apple Silicon, o dispositivo CoreML). Recorre sempre à CPU como alternativa. |
 | `ContextIndex:Embeddings:DirectMlFeed` | nuget.org | Feed NuGet v3 (URL do índice do serviço) a partir do qual o [redistribuível DirectML](#directml-on-windows-10) é transferido no Windows 10: vazio para nuget.org, o URL de um espelho interno ou `off` para não disponibilizar a transferência. O pacote tem de corresponder à soma SHA-512 do catálogo do feed. |
 | `ContextIndex:Embeddings:DeviceId` | vazio | O adaptador DirectML que *Automático* utiliza (`0` = o adaptador do ecrã principal); vazio: a GPU dedicada com mais memória de vídeo. Uma GPU escolhida na interface tem prioridade. |
+| `ContextIndex:Embeddings:IdleUnloadMinutes` | `15` | Minutos sem utilização após os quais um modelo local carregado é descarregado ([Descarregar quando inativo](#idle-unload)); `0`: nunca, no máximo 10080. Um valor definido no separador Hardware tem prioridade. |
+| `ContextIndex:Embeddings:ShareGpuWithChat` | `true` | Os modelos de embedding inativos dão lugar aos modelos de chat numa GPU partilhada, e os modelos de embedding são carregados no CPU enquanto os modelos de chat precisarem da memória da GPU. `false`: nenhuma das duas coisas. |
 
 Todas as chaves: [Referência de configuração](../administration/configuration-reference).
 

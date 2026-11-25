@@ -232,6 +232,64 @@ public sealed class EmbeddingHardwareUiTests : IAsyncDisposable
         Assert.True(One(cut, "[data-testid=embedding-unload]").HasAttribute("disabled"));
     }
 
+    /// <summary>
+    /// "Unload when idle": the own value (empty: the configured default as placeholder), what applies now, a change reported to the page (null for
+    /// empty); a row says why its model is not loaded and when an idle loaded model will be unloaded.
+    /// </summary>
+    [Fact]
+    public void The_idle_time_can_be_set_and_the_rows_say_why_a_model_is_not_loaded_and_when_it_will_be_unloaded()
+    {
+        var at = new DateTimeOffset(2026, 11, 25, 9, 0, 0, TimeSpan.Zero);
+        var running = new EmbeddingExecution { Loaded = true, Threads = 12, Status = "CPU (12 threads)", Reason = EmbeddingHardwareReasons.AutoCpu };
+        var overview = Overview(Machine(), running: running) with { IdleUnloadMinutes = 15, IdleUnloadConfigured = 15, ShareGpuWithChat = true };
+        overview = overview with
+        {
+            Profiles =
+            [
+                overview.Profiles[0] with { UnloadsAt = at + TimeSpan.FromMinutes(12) },
+                overview.Profiles[1] with
+                {
+                    LastUnload = new EmbeddingUnloadInfo { Kind = EmbeddingUnloadKinds.GpuForChat, At = at, ForModel = "local:qwen3-14b", DeviceName = Rtx.Name },
+                },
+                overview.Profiles[2],
+            ],
+        };
+        var changes = new List<int?>();
+        var cut = context.Render<EmbeddingHardwarePanel>(p => p.Add(s => s.Overview, overview).Add(s => s.At, at)
+            .Add(s => s.OnIdleUnloadChange, (int? minutes) => changes.Add(minutes)));
+        var input = One(cut, "[data-testid=embedding-idle-minutes]");
+        Assert.Equal("Default: 15 min", input.GetAttribute("placeholder"));
+        Assert.Equal(("0", "10080"), (input.GetAttribute("min"), input.GetAttribute("max")));
+        Assert.Contains("Loaded models are unloaded after 15 min without use.", One(cut, "[data-testid=embedding-idle]").TextContent, StringComparison.Ordinal);
+        Assert.Empty(All(cut, "[data-testid=embedding-gpu-sharing-off]"));
+        input.Change("0");
+        input.Change("");
+        Assert.Equal([0, null], changes);
+
+        Assert.Equal("Unloads in 12m 00s if idle (after 15 min)", One(cut, "[data-testid=embedding-unloads-at]").TextContent.Trim());
+        var note = One(cut, "[data-testid=embedding-unload-note]");
+        Assert.Equal((EmbeddingUnloadKinds.GpuForChat, "Unloaded to free the GPU for qwen3-14b"), (note.GetAttribute("data-kind"), note.TextContent.Trim()));
+
+        // Never, and GPU sharing switched off in the configuration.
+        cut = context.Render<EmbeddingHardwarePanel>(p => p.Add(s => s.Overview, overview with { IdleUnloadMinutes = 0, IdleUnloadOwn = 0, ShareGpuWithChat = false }).Add(s => s.At, at));
+        Assert.Contains("Loaded models stay in memory until an administrator unloads them.", One(cut, "[data-testid=embedding-idle]").TextContent, StringComparison.Ordinal);
+        Assert.Equal("0", One(cut, "[data-testid=embedding-idle-minutes]").GetAttribute("value"));
+        Assert.Contains("ShareGpuWithChat", One(cut, "[data-testid=embedding-gpu-sharing-off]").TextContent, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void A_model_that_gave_the_gpu_to_the_chat_models_says_why_it_runs_on_the_cpu()
+    {
+        var running = new EmbeddingExecution
+        {
+            Loaded = true, Threads = 12, Status = "CPU (12 threads); GPU unavailable: …", Reason = EmbeddingHardwareReasons.GpuChatMemory,
+            Detail = "NVIDIA GeForce RTX 5080 Laptop GPU: the chat models local:qwen3-14b use about 14.0 GB of 16.0 GB",
+        };
+        var cut = context.Render<EmbeddingPlacement>(p => p.Add(s => s.Execution, running).Add(s => s.Threads, 12));
+        Assert.Contains("The chat models loaded on this GPU need its memory", cut.Markup, StringComparison.Ordinal);
+        Assert.Contains("local:qwen3-14b", cut.Markup, StringComparison.Ordinal);
+    }
+
     [Fact]
     public void A_gpu_fallback_is_shown_as_a_warning_with_the_detail()
     {
