@@ -11,13 +11,16 @@ namespace ContextIndex.Cli;
 /// </summary>
 public static class PluginCommands
 {
-    public const string Usage = "Usage: contextindex plugins list | install <package.cipkg> [--allow-unverified] | uninstall <plugin-id>";
+    public const string Usage = "Usage: contextindex plugins list | install <package.cipkg> [--allow-unverified] | uninstall <plugin-id> | licenses | license <plugin-id> | " +
+                                "license-set | license-remove | license-settings | seat-claim | seat-request | seat-activate-online | seat-import | seat-deactivate | seat-receipt " +
+                                "(contextindex plugins license --help)";
 
     private static AccessScope Scope => CliIdentity.Administrator;
 
     public static async Task<int> RunAsync(IServiceProvider services, ParsedCommand parsed)
     {
         var sub = parsed.Arguments.FirstOrDefault() ?? "list";
+        if (LicenseCommands.Commands.Contains(sub)) return await LicenseCommands.RunAsync(services, parsed);
         using var scope = services.CreateScope();
         switch (sub)
         {

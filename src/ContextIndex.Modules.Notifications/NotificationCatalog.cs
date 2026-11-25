@@ -91,6 +91,8 @@ public static class NotificationCatalog
         new(NotificationEventTypes.AiModelDownloadFailed, NotificationGroups.AiModels, NotificationSeverity.Warning, true, InApp, ScopeUser),
         // Updates (from the opt-in update check)
         new(NotificationEventTypes.UpdateAvailable, NotificationGroups.Updates, NotificationSeverity.Info, true, InAppEmail, ScopeSystem),
+        new(NotificationEventTypes.PluginLicenseExpiring, NotificationGroups.Updates, NotificationSeverity.Warning, true, InAppEmail, ScopeSystem),
+        new(NotificationEventTypes.PluginLicenseProblem, NotificationGroups.Updates, NotificationSeverity.Critical, true, InAppEmail, ScopeSystem),
         // Security
         new(NotificationEventTypes.SignInLockout, NotificationGroups.Security, NotificationSeverity.Warning, true, InAppEmail, ScopeUser),
         new(NotificationEventTypes.ApiKeyCreated, NotificationGroups.Security, NotificationSeverity.Info, true, InApp, ScopeUser),

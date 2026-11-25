@@ -27,6 +27,10 @@ public static class Program
                         --out <license.cilic> [--expires yyyy-MM-dd] [--not-before yyyy-MM-dd] [--grace-days n] [--features a,b]
                         [--license-id id] [--refresh-url https://... --max-offline-days n] [--password-env VAR]
           inspect-license <license.cilic> [--public-key <public-key-file>] [--plugin <id>] [--instance <id>]
+              issue-license and inspect-license handle format-1 licenses (one installation); new licenses use 'license'.
+
+        Licenses with customer e-mail and seats (format 2):
+        """ + LicenseTool.Usage + """
 
         Passwords of encrypted private keys are read from the environment variable named by --password-env.
         """;
@@ -47,11 +51,13 @@ public static class Program
                 "verify" => Verify(parsed),
                 "issue-license" => IssueLicense(parsed),
                 "inspect-license" => InspectLicense(parsed),
+                "license" => LicenseTool.License(parsed),
+                "seat" => LicenseTool.Seat(parsed),
                 null or "help" => Help(parsed.Command is null ? 1 : 0),
                 _ => Fail($"Unknown command '{parsed.Command}'.\n\n{Usage}"),
             };
         }
-        catch (Exception ex) when (ex is ArgumentException or FormatException or IOException or UnauthorizedAccessException or PluginPackageException or InvalidOperationException)
+        catch (Exception ex) when (ex is ArgumentException or FormatException or IOException or System.Text.Json.JsonException or UnauthorizedAccessException or PluginPackageException or InvalidOperationException)
         {
             return Fail(ex.Message);
         }
@@ -223,9 +229,9 @@ public static class Program
 }
 
 /// <summary>Minimal argument parsing: a command, positional arguments and <c>--name value</c> / <c>--flag</c> options.</summary>
-internal sealed class Arguments
+public sealed class Arguments
 {
-    private static readonly HashSet<string> Flags = ["any-instance", "allow-inside-repository", "help"];
+    private static readonly HashSet<string> Flags = ["any-instance", "allow-inside-repository", "help", "force", "allow-hash-only"];
     private readonly List<string> positional = [];
     private readonly List<(string Name, string? Value)> options = [];
 

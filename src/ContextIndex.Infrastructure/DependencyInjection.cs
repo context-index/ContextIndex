@@ -88,6 +88,11 @@ public static class DependencyInjection
         services.AddSingleton<InstanceIdentity>();
         services.AddScoped<PluginTrustStore>();
         services.AddScoped<PluginLicenseService>();
+        services.AddSingleton<InstallationKey>();
+        services.AddScoped<ILicenseAccountProvider, LocalLicenseAccountProvider>();
+        services.AddHttpClient(PluginLicenseService.HttpClientName, c => c.Timeout = TimeSpan.FromSeconds(30));
+        services.AddSingleton<PluginLicenseMonitor>();
+        if (host == ContextIndexHostKind.Web) services.AddHostedService(sp => sp.GetRequiredService<PluginLicenseMonitor>());
         services.AddScoped<PluginPackageInstaller>();
         services.AddScoped<PluginAdministrationService>();
         if (host == ContextIndexHostKind.Web) services.AddHostedService<PluginAuditFlushService>();
