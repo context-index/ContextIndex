@@ -66,6 +66,7 @@ public sealed class SeededTemplate
                 await server.DisposeAsync();
                 return null;
             }
+            Checkpoint(server.Root);
             return new SeededTemplate(server.Root, shopRun.Id);
         }
         catch
@@ -75,27 +76,112 @@ public sealed class SeededTemplate
         }
     }
 
-    /// <summary>Copies the template into a new server root (which must not exist yet) and makes the copy an installation of its own.</summary>
+    /// <summary>
+    /// Copies the template into a new server root (which must not exist yet) and makes the copy an installation of its own. Only the files
+    /// an installation needs are copied: the databases are complete without their transient companions (<see cref="Checkpoint"/>), so the
+    /// SQLite <c>-wal</c>, <c>-shm</c> and <c>-journal</c> files and temporary files, which may appear and vanish while the template is
+    /// listed (a <c>CONTEXTINDEX.DB-SHM.tmp</c> did, and failed every class of a fixture at 0 ms), are never read.
+    /// </summary>
     public void CopyTo(string root)
     {
-        foreach (var file in Directory.EnumerateFiles(Root, "*", SearchOption.AllDirectories))
+        foreach (var file in Files())
         {
             var relative = Path.GetRelativePath(Root, file);
             if (Skipped(relative)) continue;
             var target = Path.Combine(root, relative);
             Directory.CreateDirectory(Path.GetDirectoryName(target)!);
-            File.Copy(file, target);
+            if (!CopyFile(file, target)) continue;
             // Unchanged sources stay unchanged for an incremental re-index.
             File.SetLastWriteTimeUtc(target, File.GetLastWriteTimeUtc(file));
         }
         Rebase(Path.Combine(root, "data", "contextindex.db"), root);
     }
 
-    /// <summary>The key ring and OAuth keys (per installation) and lock files (held by a running process) are not copied.</summary>
+    /// <summary>The files of the template; listed again when a folder vanishes while it is listed.</summary>
+    private List<string> Files()
+    {
+        for (var attempt = 1; ; attempt++)
+        {
+            try
+            {
+                return Directory.EnumerateFiles(Root, "*", SearchOption.AllDirectories).ToList();
+            }
+            catch (DirectoryNotFoundException) when (attempt < CopyAttempts)
+            {
+                Thread.Sleep(CopyRetryDelay);
+            }
+        }
+    }
+
+    private const int CopyAttempts = 5;
+    private static readonly TimeSpan CopyRetryDelay = TimeSpan.FromMilliseconds(200);
+
+    /// <summary>
+    /// Copies one file, retrying a transient failure (another process holds it briefly: a virus scanner, the search indexer). False when the
+    /// file no longer exists: nothing that vanishes on its own belongs to the installation (the databases and sources never do).
+    /// </summary>
+    private static bool CopyFile(string source, string target)
+    {
+        for (var attempt = 1; ; attempt++)
+        {
+            try
+            {
+                File.Copy(source, target, overwrite: true);
+                return true;
+            }
+            catch (Exception ex) when (ex is FileNotFoundException or DirectoryNotFoundException && !File.Exists(source))
+            {
+                return false;
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException && attempt < CopyAttempts)
+            {
+                Thread.Sleep(CopyRetryDelay * attempt);
+            }
+        }
+    }
+
+    /// <summary>
+    /// The key ring and OAuth keys (per installation), lock files (held by a running process), and the transient files of SQLite and of
+    /// atomic writes (whatever they hold is in the database after <see cref="Checkpoint"/>, or is not written yet).
+    /// </summary>
     private static bool Skipped(string relative)
     {
         var parts = relative.Split(Path.DirectorySeparatorChar);
-        return parts is ["data", "keys" or "locks", ..] || relative.EndsWith(".lock", StringComparison.Ordinal);
+        return parts is ["data", "keys" or "locks", ..] || TransientSuffixes.Any(s => relative.EndsWith(s, StringComparison.OrdinalIgnoreCase));
+    }
+
+    private static readonly string[] TransientSuffixes = [".lock", "-wal", "-shm", "-journal", ".tmp"];
+
+    /// <summary>
+    /// Writes the write-ahead log of every SQLite database of the stopped template into the database file and empties it, so that the
+    /// database files alone hold the seeded state and a copy never needs the <c>-wal</c> or <c>-shm</c> files. Fails if a log cannot be
+    /// emptied (a connection is still open).
+    /// </summary>
+    private static void Checkpoint(string root)
+    {
+        foreach (var file in Directory.EnumerateFiles(root, "*", SearchOption.AllDirectories).Where(f => !Skipped(Path.GetRelativePath(root, f)) && IsSqlite(f)))
+        {
+            using (var connection = new SqliteConnection(new SqliteConnectionStringBuilder { DataSource = file, Pooling = false }.ToString()))
+            {
+                connection.Open();
+                using var command = connection.CreateCommand();
+                command.CommandText = "PRAGMA wal_checkpoint(TRUNCATE)";
+                using var reader = command.ExecuteReader();
+                if (reader.Read() && reader.GetInt64(0) != 0)
+                    throw new InvalidOperationException($"The write-ahead log of the seeded template database {file} could not be emptied: a connection is still open.");
+            }
+            var wal = new FileInfo(file + "-wal");
+            if (wal.Exists && wal.Length > 0)
+                throw new InvalidOperationException($"The write-ahead log of the seeded template database {file} is not empty after the checkpoint.");
+        }
+    }
+
+    private static bool IsSqlite(string file)
+    {
+        // The first 16 bytes of every SQLite database file.
+        Span<byte> header = stackalloc byte[16];
+        using var stream = new FileStream(file, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
+        return stream.ReadAtLeast(header, header.Length, throwOnEndOfStream: false) == header.Length && header.SequenceEqual("SQLite format 3\0"u8);
     }
 
     /// <summary>
