@@ -17,7 +17,7 @@ ContextIndex متاح المصدر بموجب ContextIndex Source Available Lice
 | Dapper | Apache-2.0 | الوصول إلى البيانات |
 | ModelContextProtocol (حزمة SDK لـ C#) | Apache-2.0 (ترخيص الحزمة؛ تظل المساهمات التي لم يُعَد ترخيصها بعد خاضعة لترخيص MIT) | خادم MCP |
 | Scalar.AspNetCore | MIT | توثيق API تفاعلي |
-| OpenIddict (AspNetCore، EntityFrameworkCore) | Apache-2.0 | خادم تفويض OAuth 2.1 لعملاء MCP البعيدين، ونموذج بيانات الهوية |
+| OpenIddict (AspNetCore، EntityFrameworkCore) | Apache-2.0 | خادم تفويض OAuth 2.1 لعملاء MCP عن بُعد، ونموذج بيانات الهوية |
 | Markdig | BSD-2-Clause | التحليل النحوي لـ Markdown |
 | ZXing.Net 0.16.11 (Michael Jahn، https://github.com/micjahn/ZXing.Net) | Apache-2.0 | رموز QR لروابط التبرع في صفحة *دعم ContextIndex*، تُرمَّز محليًا |
 | Otp.NET 1.4.1 (Kyle Spearrin، https://github.com/kspearrin/Otp.NET) | MIT | رموز تطبيقات المصادقة القائمة على الوقت والمخصّصة للاستخدام مرة واحدة (RFC 6238)، تُحتسب محليًا |

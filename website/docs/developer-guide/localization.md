@@ -207,12 +207,14 @@ The Arabic interface must read as if it was written in Arabic, not translated wo
   that agree with what they describe ("ناجح"، "فاشل"، "ملغى"; a job or a database: "مكتملة"، "فاشلة"). Do not add words a
   button does not need.
 - **Modern Standard Arabic** only, no colloquial forms; the masculine singular second person when the user is addressed.
-- **Consistent terms**: "الرسم البياني للمعرفة / للملفات" (not "رسم المعرفة البياني")، "الملف التعريفي" for a profile (never
-  "الملف الشخصي" for an embedding profile)، "تشغيل الفهرسة" / "تشغيلات الفهرسة" for index runs، "متقاعدة" for a retired
-  database، "الوحدات النصية" for LLM and embedding tokens ("وحدة نصية" with a number, "وحدة نصية/ث"; "الرموز" stays for code
+- **Consistent terms**: "الرسم البياني للمعرفة / للملفات" (not "رسم المعرفة البياني")، "الملف التعريفي" for every profile, the user's own
+  included (never "الملف الشخصي" or "ملفك الشخصي")، "دلو الرموز (token bucket)" at the first mention of the rate limit and "دلو الرموز"
+  after it، "حلقة المفاتيح" for the Data Protection key ring، "عن بُعد" for remote MCP and HTTP access ("MCP عن بُعد"، "عن بُعد · HTTP")، "تشغيل الفهرسة" / "تشغيلات الفهرسة" for index runs، "متقاعدة" for a retired
+  database، "الوحدات النصية" for LLM and embedding tokens (counts are plural texts, "وحدة نصية/ث" for rates; "الرموز" stays for code
   symbols, "رمز الوصول" / "رمز الإعداد" for security tokens)، "البناء" for a build and "الإصدار" for a release، "عوامل التصفية" for filters، "الإحصاءات"، "المعلمات" for parameters.
 - Keep every plural form grammatical (one and two as words, the counted noun in the case the sentence needs) and reorder the
-  placeholders for natural word order.
+  placeholders for natural word order. A count in a service message (`Svc_…`) or the diagnostics report (`DiagRpt…`) cannot be a
+  plural text: phrase it so that any number reads correctly ("المهلة المحددة (بالثواني: {0})"، "إجابات قيد الكتابة عددها {0}").
 
 ## Adding or changing a text {#adding-or-changing-a-text}
 

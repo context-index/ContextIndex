@@ -288,7 +288,7 @@ import Screenshot from '@site/src/components/Screenshot';
    الافتراضي، و<span class="ci-ui">غير مثبَّت</span> أو <span class="ci-ui">معطَّل</span>، وأسفلها المزوّد والنموذج.
    تظهر <span class="ci-ui">لا يوجد نموذج (البحث الدلالي معطَّل)</span> عندما لا ينطبق أي ملف تعريفي. يعرض العمود التالي
    <span class="ci-ui">الأبعاد</span>.
-5. <span class="ci-ui">تقدم التضمين</span>: <span class="ci-ui">… / … مقطع لها متجهات</span> و<span class="ci-ui">… معلّق · ≈ …</span>،
+5. <span class="ci-ui">تقدم التضمين</span>: <span class="ci-ui">مقاطع لها متجهات: … / …</span> و<span class="ci-ui">… معلّق · ≈ …</span>،
    أو <span class="ci-ui">لم يُفهرَس بعد</span>. يليه عمود <span class="ci-ui">آخر فهرسة</span>، مع
    <span class="ci-ui">الفهرسة في قائمة الانتظار</span> أثناء انتظار تشغيل، و<span class="ci-ui">تغيير النموذج</span> لكل صف.
 
@@ -376,7 +376,7 @@ import Screenshot from '@site/src/components/Screenshot';
   ([أدناه](#idle-unload)). وفي القائمة "⋯" لصف الملف التعريفي، يحرِّر <span class="ci-ui">إلغاء التحميل</span> الذاكرة فورًا (تكتمل
   الطلبات الجارية أولًا، ويُحمَّل النموذج مجددًا عند استخدامه التالي، ويُسجَّل ذلك في سجل التدقيق باسم `embedding-profile.model-unloaded`،
   ويتوفر أيضًا عبر `POST /api/v1/admin/embedding-hardware/profiles/{id}/unload`). وإذا لم يكن النموذج محمَّلًا، يوضّح العمود
-  <span class="ci-ui">يعمل الآن</span> السبب، مثل <span class="ci-ui">أُلغي تحميله بعد 15 دقيقة من الخمول</span>؛ ويعرض النموذج المحمَّل
+  <span class="ci-ui">يعمل الآن</span> السبب، مثل <span class="ci-ui">أُلغي تحميله بعد 15 دقيقةً من الخمول</span>؛ ويعرض النموذج المحمَّل
   غير المستخدم <span class="ci-ui">يُلغى تحميله خلال … إن بقي خاملًا (بعد … دقيقة)</span>.
 - <span class="ci-ui">سرعة الفهرسة</span> ([أدناه](#expected-indexing-speed)) و<span class="ci-ui">الاستخدام المباشر</span>
   ([أدناه](#live-usage)).
@@ -532,7 +532,7 @@ Face تقريبيًا حتى تقيسه الفهرسة هنا.
 
 عندما يكون كل شيء خاملًا، يظهر القسم صفًا ملخّصًا واحدًا مطويًا (<span class="ci-ui">خاملة: … · لا فهرسة الآن</span>)، ويظهر كل ملف تعريفي في سطر واحد (<span class="ci-ui">خامل</span>، ومكان تشغيله، و<span class="ci-ui">النموذج ≈ … (تقدير)</span> أو <span class="ci-ui">غير محمَّل</span>). وعندما يبدأ ملف تعريفي العمل، يُفتح القسم تلقائيًا ويعرض ذلك الملف التعريفي القسم الكامل أدناه.
 
-وإذا لم يكن النموذج المحلي محمَّلًا، يوضّح سطره السبب: <span class="ci-ui">أُلغي تحميله بعد 15 دقيقة من الخمول</span>، أو
+وإذا لم يكن النموذج المحلي محمَّلًا، يوضّح سطره السبب: <span class="ci-ui">أُلغي تحميله بعد 15 دقيقةً من الخمول</span>، أو
 <span class="ci-ui">أُلغي تحميله لتحرير وحدة GPU من أجل …</span>، أو <span class="ci-ui">ألغى … تحميله</span>. أما النموذج الذي ترك وحدة
 GPU الخاصة به لنماذج المحادثة فيعرض <span class="ci-ui">يعمل على المعالج المركزي CPU: تحتاج نماذج المحادثة إلى وحدة GPU</span>
 ([وحدات GPU المشتركة مع نماذج المحادثة](#idle-unload)).

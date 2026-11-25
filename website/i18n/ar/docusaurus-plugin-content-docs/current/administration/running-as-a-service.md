@@ -55,7 +55,7 @@ docker compose exec contextindex contextindex setup-token --new                 
 
 **حسابك:**
 
-- **Windows:** شغّل `contextindex service install --data "$env:LOCALAPPDATA\ContextIndex" --no-start` (في PowerShell بصلاحيات المسؤول)، ثم عيّن حسابك في علامة التبويب *تسجيل الدخول* الخاصة بالخدمة في `services.msc` (يمنح هذا أيضًا حق *تسجيل الدخول كخدمة*) وابدأ تشغيلها. ولا تبدأ تشغيلها قبل ذلك، فلا يستطيع قراءة مجموعة مفاتيح ذلك المجلد إلا حسابك.
+- **Windows:** شغّل `contextindex service install --data "$env:LOCALAPPDATA\ContextIndex" --no-start` (في PowerShell بصلاحيات المسؤول)، ثم عيّن حسابك في علامة التبويب *تسجيل الدخول* الخاصة بالخدمة في `services.msc` (يمنح هذا أيضًا حق *تسجيل الدخول كخدمة*) وابدأ تشغيلها. ولا تبدأ تشغيلها قبل ذلك، فلا يستطيع قراءة حلقة مفاتيح ذلك المجلد إلا حسابك.
 - **Linux:** شغّل `sudo contextindex service install --user <you> --data /home/<you>/.local/share/contextindex --web …`. تُبقي الوحدة ذلك المجلد قابلًا للكتابة رغم `ProtectHome=read-only`.
 - **macOS:** يعمل وكيل launchd باسمك أصلًا ([أدناه](#macos-launchd)).
 
@@ -65,7 +65,7 @@ docker compose exec contextindex contextindex setup-token --new                 
 sudo cp -a ~/.local/share/contextindex/. /var/lib/contextindex/ && sudo chown -R contextindex: /var/lib/contextindex
 ```
 
-على Windows، تُشفَّر مجموعة المفاتيح (`keys\`) باستخدام DPAPI للحساب الذي أنشأها، لذا يسجّل المستخدمون الدخول مجددًا بعد نسخها إلى حساب آخر، ويجب إدخال كلمات المرور المحفوظة لموصّلات قواعد البيانات مجددًا. وعند استخدام شهادة Data Protection (`ContextIndex__DataProtection__CertificatePath`)، تنتقل مجموعة المفاتيح مع المجلد على جميع المنصات.
+على Windows، تُشفَّر حلقة المفاتيح (`keys\`) باستخدام DPAPI للحساب الذي أنشأها، لذا يسجّل المستخدمون الدخول مجددًا بعد نسخها إلى حساب آخر، ويجب إدخال كلمات المرور المحفوظة لموصّلات قواعد البيانات مجددًا. وعند استخدام شهادة Data Protection (`ContextIndex__DataProtection__CertificatePath`)، تنتقل حلقة المفاتيح مع المجلد على جميع المنصات.
 
 ### استخدام CLI إلى جانب الخدمة {#the-cli-next-to-a-service}
 
@@ -75,7 +75,7 @@ sudo cp -a ~/.local/share/contextindex/. /var/lib/contextindex/ && sudo chown -R
 sudo -u contextindex /opt/contextindex/current/cli/contextindex --data /var/lib/contextindex info
 ```
 
-على Windows، تنتمي مجموعة المفاتيح إلى حساب الخدمة، فاستخدم واجهة الويب لكل ما يتضمن أسرارًا مخزّنة. راجع [مرجع CLI](../cli/index.md#the-data-directory).
+على Windows، تنتمي حلقة المفاتيح إلى حساب الخدمة، فاستخدم واجهة الويب لكل ما يتضمن أسرارًا مخزّنة. راجع [مرجع CLI](../cli/index.md#the-data-directory).
 
 ## خدمة Windows {#windows-service}
 

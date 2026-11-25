@@ -5,7 +5,7 @@ description: "خادم MCP المحلي للقراءة فقط عبر stdio: وظ
 
 يشغّل `contextindex mcp` **خادم MCP المحلي**: فهو يتواصل ببروتوكول Model Context Protocol عبر **stdin وstdout**، ليتمكن وكيل برمجة
 (Claude Code وCodex CLI وVS Code وCursor وغيرها) من تشغيله عمليةً فرعية وطرح أسئلة على الفهرس المحلي. وهو يوفّر
-مجموعة الأدوات نفسها التي توفّرها نقطة النهاية البعيدة `/mcp` في تطبيق الويب، دون اتصال بالشبكة أو مفتاح API أو تسجيل دخول.
+مجموعة الأدوات نفسها التي توفّرها نقطة النهاية عن بُعد `/mcp` في تطبيق الويب، دون اتصال بالشبكة أو مفتاح API أو تسجيل دخول.
 
 ```text
 contextindex mcp [--data <data-directory>]
@@ -103,7 +103,7 @@ contextindex mcp [--data <data-directory>]
 
 ## صفحات ذات صلة {#related-pages}
 
-- [MCP](../mcp/index.md): مقارنة بين MCP المحلي والبعيد.
+- [MCP](../mcp/index.md): مقارنة بين MCP المحلي وMCP عن بُعد.
 - [ربط وكيل برمجة](../mcp/connect-a-client.md) و[مرجع الأدوات](../mcp/tools.md).
 - [MCP عن بُعد عبر HTTP](../mcp/remote-mcp.md): نقطة النهاية `/mcp` في تطبيق الويب.
 - [مرجع CLI](./index.md): الإعداد ودليل البيانات ورموز الخروج.
