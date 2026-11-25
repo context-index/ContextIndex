@@ -10,7 +10,7 @@ namespace ContextIndex.Infrastructure.PostgreSql;
 public static class PostgresKnowledgeSchema
 {
     /// <summary>Upgrade steps after version 1, in order (the step at index i upgrades version i+1 to i+2).</summary>
-    public static IReadOnlyList<Storage.KnowledgeSchemaStep> Steps { get; } = [new(1, V2)];
+    public static IReadOnlyList<Storage.KnowledgeSchemaStep> Steps { get; } = [new(1, V2), new(2, V3, RequiresBackup: false)];
 
     /// <summary>
     /// FROZEN version-2 step: keyword search reads <c>kn_chunks.search_vector</c>, a tsvector the store builds with the SQLite
@@ -32,6 +32,16 @@ public static class PostgresKnowledgeSchema
                 INSERT INTO kn_meta(key, value) VALUES ('search_vector_backfill', 'done') ON CONFLICT (key) DO NOTHING;
             END IF;
         END $$;
+        """;
+
+    /// <summary>
+    /// FROZEN version-3 step: covering indexes for the project statistics, as in SQLite's version 3 (documents per kind with size and newest
+    /// indexing time, relations per kind and certainty), so the counts are read from the indexes (index-only scans) instead of the rows.
+    /// Only indexes are added: the step needs no operator-confirmed backup.
+    /// </summary>
+    public const string V3 = """
+        CREATE INDEX IF NOT EXISTS ix_kn_documents_project_kind_stats ON kn_documents(project_id, kind) INCLUDE (size_bytes, indexed_at);
+        CREATE INDEX IF NOT EXISTS ix_kn_relations_project_kind_certainty ON kn_relations(project_id, kind, certainty);
         """;
 
     /// <summary>DDL that creates a new database at the current version (version 1 plus every step).</summary>
