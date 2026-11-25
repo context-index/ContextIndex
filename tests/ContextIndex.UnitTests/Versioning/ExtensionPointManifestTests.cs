@@ -1,0 +1,72 @@
+using System.Text;
+using ContextIndex.Core.Plugins;
+
+namespace ContextIndex.UnitTests.Versioning;
+
+/// <summary>
+/// The generic extension points of plugin API 1.3 in the manifest: every point is a known capability of revision 1.3, older revisions refuse
+/// it, the contracts map to their points and the revision constants agree.
+/// </summary>
+public sealed class ExtensionPointManifestTests
+{
+    private static PluginManifest Manifest(string capabilities, int minor) =>
+        PluginManifestReader.Parse(Encoding.UTF8.GetBytes($$"""
+            {
+              "schemaVersion": 1, "id": "acme.premium", "name": "Premium", "version": "1.0.0", "publisher": { "name": "Acme" }, "license": "MIT",
+              "pluginApiVersion": 1, "pluginApiMinorVersion": {{minor}}, "host": { "minVersion": "0.1.0" }, "capabilities": [{{capabilities}}]
+            }
+            """), out _)!;
+
+    [Fact]
+    public void Every_extension_point_is_a_capability_of_plugin_api_1_3()
+    {
+        Assert.Equal(PluginApiRevisions.Current, PluginSdk.ApiMinorVersion);
+        Assert.Equal(3, PluginApiRevisions.ExtensionPoints);
+        Assert.True(PluginApiRevisions.RepositoryConnectors > PluginApiRevisions.Current);
+        Assert.Equal(11, PluginExtensionPoints.All.Count);
+        Assert.Equal(PluginExtensionPoints.All.Count, PluginExtensionPoints.All.Select(p => p.Name).Distinct().Count());
+        foreach (var point in PluginExtensionPoints.All)
+        {
+            Assert.True(PluginCapabilities.IsKnown(point.Name), point.Name);
+            Assert.Equal(PluginApiRevisions.ExtensionPoints, PluginCapabilities.RevisionOf(point.Name));
+            Assert.False(PluginCapabilities.RequiresRestart(point.Name));
+            Assert.True(typeof(IPluginExtension).IsAssignableFrom(point.Contract), point.Name);
+            Assert.False(string.IsNullOrWhiteSpace(point.LicenseFeature));
+            Assert.Empty(PluginManifestReader.Validate(Manifest($"\"{point.Name}\"", 3)));
+            Assert.Contains(PluginManifestReader.Validate(Manifest($"\"{point.Name}\"", 2)), e => e.Contains("needs plugin API 1.3", StringComparison.Ordinal));
+        }
+        Assert.Equal(PluginApiRevisions.ModelPlacement, PluginCapabilities.RevisionOf(PluginCapabilities.ModelPlacement));
+        Assert.Equal(0, PluginCapabilities.RevisionOf(PluginCapabilities.ContentAnalyzer));
+        Assert.Contains(PluginManifestReader.Validate(Manifest("\"no-such-point\"", 3)), e => e.Contains("mcp-tools", StringComparison.Ordinal));
+        Assert.Contains("needs plugin API 1.3", PluginManifestReader.CheckCompatibility(Manifest("\"mcp-tools\"", 3), Core.Versioning.SemanticVersion.Parse("1.0.0"),
+            false, 1, 2), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void A_contribution_is_filed_under_every_point_whose_contract_it_implements()
+    {
+        Assert.Equal([PluginExtensionPoints.McpTools, PluginExtensionPoints.SavingsReport], PluginExtensionPoints.Of(new Both()).Select(p => p.Name));
+        Assert.Empty(PluginExtensionPoints.Of(new Neither()));
+        Assert.True(PluginExtensionPoints.IsValidExtensionId("write-tools"));
+        Assert.True(PluginExtensionPoints.IsValidExtensionId("gpu/ann.v2"));
+        Assert.False(PluginExtensionPoints.IsValidExtensionId("Write Tools"));
+        Assert.Equal("acme.premium/write-tools", PluginExtensionPoints.ContributionKey("acme.premium", "write-tools"));
+        Assert.True(McpToolDefinition.IsValidName("create_project"));
+        Assert.False(McpToolDefinition.IsValidName("Create-Project"));
+    }
+
+    private sealed class Neither : IPluginExtension
+    {
+        public string Id => "neither";
+        public string DisplayName => "Neither";
+    }
+
+    private sealed class Both : IMcpToolProvider, ISavingsReportProvider
+    {
+        public string Id => "both";
+        public string DisplayName => "Both";
+        public IReadOnlyList<McpToolDefinition> Tools => [];
+        public Task<McpToolOutcome> InvokeAsync(McpToolCall call, CancellationToken cancellationToken) => Task.FromResult(McpToolOutcome.Failure("no"));
+        public Task OnFactsAsync(IReadOnlyList<SavingsFact> facts, CancellationToken cancellationToken) => Task.CompletedTask;
+    }
+}

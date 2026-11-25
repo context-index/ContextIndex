@@ -63,7 +63,7 @@ public sealed record PluginManifestFile(string? Path, string? Sha256);
 public sealed record PluginActivation(bool RequiresRestart);
 
 /// <summary>Capability names used in manifests (they match the contribution kinds the host reports).</summary>
-public static class PluginCapabilities
+public static partial class PluginCapabilities
 {
     public const string ContentAnalyzer = "content-analyzer";
     public const string CorpusAnalyzer = "corpus-analyzer";
@@ -152,13 +152,13 @@ public static partial class PluginManifestReader
         else if (manifest.Host.MaxVersion is { } maxText && (!SemanticVersion.TryParse(maxText, out var max) || max <= min))
             errors.Add("host.maxVersion must be a semantic version greater than host.minVersion (exclusive upper bound).");
         if (manifest.Capabilities.Count == 0) errors.Add("capabilities must list what the plugin registers.");
-        foreach (var capability in manifest.Capabilities.Where(c => !PluginCapabilities.All.Contains(c)))
-            errors.Add($"Unknown capability '{Clip(capability)}' (known: {string.Join(", ", PluginCapabilities.All)}).");
+        foreach (var capability in manifest.Capabilities.Where(c => !PluginCapabilities.IsKnown(c)))
+            errors.Add($"Unknown capability '{Clip(capability)}' (known: {string.Join(", ", PluginCapabilities.Known)}).");
         if (manifest.Capabilities.Any(PluginCapabilities.RequiresRestart) && manifest.Activation?.RequiresRestart != true)
             errors.Add("activation.requiresRestart must be true for source-connector and embedding-provider plugins.");
         if (manifest.PluginApiMinorVersion < 0) errors.Add("pluginApiMinorVersion must not be negative.");
-        foreach (var capability in manifest.Capabilities.Where(c => PluginCapabilities.All.Contains(c) && PluginCapabilities.MinorVersionOf(c) > manifest.PluginApiMinorVersion))
-            errors.Add($"The capability '{capability}' needs plugin API {manifest.PluginApiVersion}.{PluginCapabilities.MinorVersionOf(capability)}: set pluginApiMinorVersion to {PluginCapabilities.MinorVersionOf(capability)} or higher.");
+        foreach (var capability in manifest.Capabilities.Where(c => PluginCapabilities.IsKnown(c) && PluginCapabilities.RevisionOf(c) > manifest.PluginApiMinorVersion))
+            errors.Add($"The capability '{capability}' needs plugin API {manifest.PluginApiVersion}.{PluginCapabilities.RevisionOf(capability)}: set pluginApiMinorVersion to {PluginCapabilities.RevisionOf(capability)} or higher.");
         foreach (var dependency in manifest.Dependencies)
         {
             if (dependency.Id is null || !IdPattern().IsMatch(dependency.Id)) errors.Add("dependencies[].id must be a plugin id.");
