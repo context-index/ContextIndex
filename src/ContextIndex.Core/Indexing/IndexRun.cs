@@ -109,6 +109,8 @@ public sealed record IndexProgress
     public int Errors { get; init; }
     public DateTimeOffset StartedAt { get; init; }
     public DateTimeOffset UpdatedAt { get; init; } = DateTimeOffset.UtcNow;
+    /// <summary>The run's counters so far (files discovered, changed, chunks written, ...); stored with the run when it finishes.</summary>
+    public IndexRunCounters? Counters { get; init; }
 
     public double Percent
     {
@@ -118,4 +120,12 @@ public sealed record IndexProgress
             return total == 0 ? 0 : Math.Clamp(100.0 * (FilesProcessed + EmbeddingsDone) / total, 0, 100);
         }
     }
+}
+
+/// <summary>The counters of a running indexing run at the moment of a progress report (the same values the run stores when it finishes).</summary>
+public sealed record IndexRunCounters(int FilesDiscovered, int FilesAdded, int FilesChanged, int FilesUnchanged, int FilesDeleted, int FilesRenamed,
+    int FilesFailed, int FilesSkipped, int ChunksWritten, int ChunksEmbedded, int EntitiesExtracted, int RelationsExtracted)
+{
+    public static IndexRunCounters Of(IndexRun run) => new(run.FilesDiscovered, run.FilesAdded, run.FilesChanged, run.FilesUnchanged, run.FilesDeleted,
+        run.FilesRenamed, run.FilesFailed, run.FilesSkipped, run.ChunksWritten, run.ChunksEmbedded, run.EntitiesExtracted, run.RelationsExtracted);
 }

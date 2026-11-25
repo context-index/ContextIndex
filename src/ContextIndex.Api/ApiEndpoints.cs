@@ -72,6 +72,8 @@ public static class ApiEndpoints
         app.MapMonitoringApi();
         app.MapChatApi();
         app.MapNotificationApi();
+        app.MapIdentityAdministration();
+        app.MapParityApi();
         return app;
     }
 

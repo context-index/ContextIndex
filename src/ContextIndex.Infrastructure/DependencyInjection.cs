@@ -149,7 +149,11 @@ public static class DependencyInjection
         services.AddSingleton<ISettingsStore, SettingsStore>();
         services.AddScoped<IEmbeddingProfileStore, EmbeddingProfileStore>();
         services.AddSingleton<DomainEventPublisher>();
-        services.AddSingleton<IDomainEventPublisher>(sp => sp.GetRequiredService<DomainEventPublisher>());
+        // The command-line tool also signals project and settings changes to a running web host on the same data directory.
+        if (host == ContextIndexHostKind.Cli)
+            services.AddSingleton<IDomainEventPublisher>(sp => new SignallingDomainEventPublisher(sp.GetRequiredService<DomainEventPublisher>(), paths));
+        else services.AddSingleton<IDomainEventPublisher>(sp => sp.GetRequiredService<DomainEventPublisher>());
+        if (host == ContextIndexHostKind.Web) services.AddHostedService<ExternalChangeSignalWatcher>();
         // Embedding endpoints are loopback-only unless explicitly allowed per profile: never follow redirects (a redirect
         // could leave the validated host).
         services.AddHttpClient("embeddings", c => c.Timeout = TimeSpan.FromMinutes(2))
@@ -240,6 +244,7 @@ public static class DependencyInjection
         services.AddSingleton<HfEmbeddingClient>();
         services.AddSingleton<HfEmbeddingDownloadService>();
         services.AddScoped<ProjectEmbeddingService>();
+        services.AddScoped<EmbeddingProfileAdministration>();
 
         // Modules
         VectorCacheSettings.IdleEviction = TimeSpan.FromMinutes(Math.Max(0, options.Storage.VectorCacheIdleMinutes));

@@ -628,7 +628,7 @@ public sealed class IndexingPipeline(
         {
             RunId = Run.Id, ProjectId = Run.ProjectId, Phase = currentPhase, CurrentSource = source, CurrentFile = file,
             FilesTotal = filesTotal, FilesProcessed = filesProcessed, EmbeddingsTotal = embeddingsTotal, EmbeddingsDone = embeddingsDone,
-            Errors = ErrorCount, StartedAt = startedAt,
+            Errors = ErrorCount, StartedAt = startedAt, Counters = IndexRunCounters.Of(Run),
         };
 
         public void Diagnostic(Guid? sourceId, string? path, string stage, string? component, DiagnosticSeverity severity, string message,
