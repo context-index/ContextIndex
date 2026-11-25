@@ -192,6 +192,7 @@ tabelle. L'indirizzo `/indexing?project=eshop` apre la pagina filtrata per un pr
 | <span class="ci-ui">Non riuscito</span> | L'esecuzione si è interrotta con un errore (mostrato come <span class="ci-ui">Errore dell'esecuzione</span> nella pagina dell'esecuzione). |
 | <span class="ci-ui">Annullato</span> | Interrotta da un utente. |
 | <span class="ci-ui">Interrotta</span> | ContextIndex si è arrestato o è stato riavviato durante l'esecuzione («Interrupted by an application restart.»). Le esecuzioni in coda vengono avviate nuovamente dopo un riavvio. |
+| <span class="ci-ui">In pausa</span> | Messa in pausa da un utente dopo la scrittura del lavoro in corso; conserva il suo stato anche dopo un riavvio e, quando viene ripresa, continua da dove si era fermata (vedi [Fasi, worker, pausa e ripresa](#stages-workers-pause)). |
 
 ### Trigger {#triggers}
 
@@ -277,6 +278,18 @@ Le fasi sono `scan` (elenco delle cartelle), `read`, `parse`/`analyze`, `store`,
 Mentre l'esecuzione è attiva, la sezione <span class="ci-ui">Indicizzazione in corso</span> in questa pagina ne mostra l'avanzamento in tempo reale. Un'esecuzione non riuscita mostra
 l'errore in un riquadro rosso <span class="ci-ui">Errore dell'esecuzione</span>.
 
+### Fasi, worker, pausa e ripresa {#stages-workers-pause}
+
+Mentre un'esecuzione lavora, <span class="ci-ui">Indicizzazione in corso</span> nella pagina dell'esecuzione mostra una barra per l'intera esecuzione
+(<span class="ci-ui">Esecuzione completa</span>, con il tempo rimanente stimato), una barra per ogni fase (scansione, lettura e analisi, scrittura dei documenti,
+analisi del codice, collegamento, embedding, indice vettoriale) con conteggi, throughput e stima, e sotto ogni fase una barra per ogni worker (ogni worker di
+analisi con il file che sta leggendo, ogni sessione di embedding con il suo dispositivo e il suo lotto). Le fasi si sovrappongono: l'embedding lavora mentre i
+file vengono ancora salvati. La pagina di indicizzazione e la pagina del progetto mostrano la barra dell'intera esecuzione e le fasi attive in quel momento.
+
+<span class="ci-ui">Metti in pausa</span> ferma un'esecuzione in corso o in coda dopo la scrittura del lavoro in corso; il suo stato diventa
+<span class="ci-ui">In pausa</span>. <span class="ci-ui">Riprendi</span> continua la stessa esecuzione senza rifare il lavoro già completato. Dettagli,
+impostazioni e cosa succede dopo un arresto anomalo: [Prestazioni dell'indicizzazione](../administration/indexing-performance#pause-resume).
+
 ### Il log dell'esecuzione {#the-run-log}
 
 <Screenshot
@@ -346,6 +359,8 @@ Le esecuzioni e la relativa diagnostica vengono conservate per 365 giorni per im
 - **Un report per un incidente.** Filtra la cronologia per stato <span class="ci-ui">Non riuscito</span> ed esporta il log dell'esecuzione in formato CSV.
 
 ## Pagine correlate {#related-pages}
+
+- [Prestazioni dell'indicizzazione](../administration/indexing-performance): fasi, impostazioni del parallelismo, pausa e ripresa.
 
 - [Progetti](./projects): cartelle, modalità di indicizzazione, ricostruzione completa.
 - [Modelli ed embedding](./models-and-embeddings): il modello di embedding e la rigenerazione degli embedding.

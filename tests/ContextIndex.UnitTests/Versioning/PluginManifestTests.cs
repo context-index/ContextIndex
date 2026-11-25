@@ -79,6 +79,27 @@ public sealed class PluginManifestTests
     }
 
     [Fact]
+    public void The_indexing_engine_capability_needs_plugin_api_1_2()
+    {
+        Assert.Contains(PluginCapabilities.IndexingEngine, PluginCapabilities.All);
+        Assert.Equal(2, PluginCapabilities.MinorVersionOf(PluginCapabilities.IndexingEngine));
+        Assert.False(PluginCapabilities.RequiresRestart(PluginCapabilities.IndexingEngine));
+        var host = SemanticVersion.Parse("1.5.0");
+        var engine = Valid.Replace("[\"content-analyzer\", \"source-connector\"]", "[\"indexing-engine\"]", StringComparison.Ordinal);
+        // Revision 1 is not enough for the capability.
+        Assert.Contains(PluginManifestReader.Validate(Parse(engine.Replace("\"pluginApiVersion\": 1,", "\"pluginApiVersion\": 1, \"pluginApiMinorVersion\": 1,",
+            StringComparison.Ordinal))), e => e.Contains("pluginApiMinorVersion", StringComparison.Ordinal));
+        var valid = Parse(engine.Replace("\"pluginApiVersion\": 1,", "\"pluginApiVersion\": 1, \"pluginApiMinorVersion\": 2,", StringComparison.Ordinal));
+        Assert.Empty(PluginManifestReader.Validate(valid));
+        Assert.Null(PluginManifestReader.CheckCompatibility(valid, host, false, PluginSdk.ApiVersion));
+        Assert.Equal("The plugin needs plugin API 1.2; this ContextIndex supports plugin API 1.1.",
+            PluginManifestReader.CheckCompatibility(valid, host, false, PluginSdk.ApiVersion, 1));
+        Assert.True(IndexingEngineApi.IsValidSchedulerId("acme.indexing/multi-gpu"));
+        Assert.False(IndexingEngineApi.IsValidSchedulerId("Acme GPU"));
+        Assert.Equal(1, IndexingEngineApi.Version);
+    }
+
+    [Fact]
     public void A_complete_manifest_is_valid()
     {
         var manifest = Parse(Valid);

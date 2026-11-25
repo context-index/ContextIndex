@@ -55,9 +55,9 @@ public static class IndexingUsage
         else if (plugin) Count(services, "indexing.embedding-scheduler.plugin");
     }
 
-    internal static string WorkerBucket(int workers) => workers switch { <= 1 => "1", <= 4 => "2-4", <= 8 => "5-8", <= 16 => "9-16", _ => "17+" };
+    internal static string WorkerBucket(int workers) => workers switch { <= 1 => "1", <= 4 => "2-4", <= 8 => "5-8", <= 16 => "9-16", _ => "17-plus" };
 
-    internal static string SessionBucket(int sessions) => sessions switch { <= 1 => "1", 2 => "2", <= 4 => "3-4", _ => "5+" };
+    internal static string SessionBucket(int sessions) => sessions switch { <= 1 => "1", 2 => "2", <= 4 => "3-4", _ => "5-plus" };
 
     internal static string RateBucket(double perSecond) => perSecond switch
     {
@@ -65,7 +65,7 @@ public static class IndexingUsage
         < 10 => "1-10",
         < 100 => "10-100",
         < 1000 => "100-1000",
-        _ => "1000+",
+        _ => "1000-plus",
     };
 
     /// <summary>Every key this class may count (the allow-list test checks that feature-usage-keys.json lists them).</summary>
@@ -78,9 +78,9 @@ public static class IndexingUsage
             "indexing.embedding-sessions.auto", "indexing.embedding-sessions.manual", "indexing.vector-index.built",
             "indexing.vector-index.failed", "indexing.embedding-scheduler.plugin", "indexing.embedding-scheduler.fallback",
         };
-        string[] rates = ["lt1", "1-10", "10-100", "100-1000", "1000+"];
-        names.AddRange(new[] { "1", "2-4", "5-8", "9-16", "17+" }.Select(b => "indexing.parse-workers." + b));
-        names.AddRange(new[] { "1", "2", "3-4", "5+" }.Select(b => "indexing.embedding-sessions." + b));
+        string[] rates = ["lt1", "1-10", "10-100", "100-1000", "1000-plus"];
+        names.AddRange(new[] { "1", "2-4", "5-8", "9-16", "17-plus" }.Select(b => "indexing.parse-workers." + b));
+        names.AddRange(new[] { "1", "2", "3-4", "5-plus" }.Select(b => "indexing.embedding-sessions." + b));
         names.AddRange(rates.Select(r => "indexing.throughput.parse." + r));
         foreach (var device in new[] { EmbeddingDeviceKinds.Cpu, EmbeddingDeviceKinds.Gpu, EmbeddingDeviceKinds.Remote, EmbeddingDeviceKinds.Unknown })
             names.AddRange(rates.Select(r => $"indexing.throughput.embed.{device}.{r}"));

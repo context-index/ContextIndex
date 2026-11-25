@@ -478,8 +478,13 @@ public sealed class ParallelPipelineTests
     {
         var slow = new SlowMarkdownAnalyzer(TimeSpan.FromMilliseconds(15));
         await using var env = await TestEnvironment.CreateAsync(configureServices: s => s.AddSingleton<IContentAnalyzer>(slow));
-        await SettingsAsync(env, s => s.IndexingParseWorkers = 2);
+        await SettingsAsync(env, s =>
+        {
+            s.IndexingParseWorkers = 2;
+            s.IndexingWriteBatchSize = 4;
+        });
         await ProjectAsync(env, "cr", await DocsAsync(env, "cr", files: 80));
+        var reader = env.Services.GetRequiredService<IKnowledgeIndexReader>();
 
         // "Crash": the run is stopped after some documents were stored, before linking.
         using (var scope = env.Services.CreateScope())
@@ -491,7 +496,7 @@ public sealed class ParallelPipelineTests
             using var cts = new CancellationTokenSource();
             var pipeline = scope.ServiceProvider.GetRequiredService<IndexingPipeline>();
             var task = pipeline.ExecuteAsync(run, cts.Token);
-            await WaitForAsync(() => Task.FromResult(slow.Files >= 20 ? "some" : null), "some stored files");
+            await WaitForAsync(async () => (await reader.GetStatisticsAsync(["cr"], Ct)).SingleOrDefault()?.Documents >= 20 ? "some" : null, "some stored files");
             await cts.CancelAsync();
             await Assert.ThrowsAnyAsync<OperationCanceledException>(() => task);
         }

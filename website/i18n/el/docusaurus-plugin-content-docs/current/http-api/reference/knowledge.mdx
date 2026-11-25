@@ -951,6 +951,10 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 | `error` | συμβολοσειρά, με δυνατότητα null | όχι |  |
 | `requestedBy` | συμβολοσειρά, με δυνατότητα null | όχι |  |
 | `timings` | [`IndexRunTimings`](#schema-indexruntimings), με δυνατότητα null | όχι |  |
+| `phase` | συμβολοσειρά, με δυνατότητα null | όχι |  |
+| `filesProcessed` | ακέραιος (int32) | όχι |  |
+| `embeddingsTotal` | ακέραιος (int32) | όχι |  |
+| `progressUpdatedAt` | συμβολοσειρά (date-time), με δυνατότητα null | όχι |  |
 
 ### `IndexRunTimings` {#schema-indexruntimings}
 
@@ -970,6 +974,32 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 | `peakWorkingSetBytes` | ακέραιος (int64) | όχι |  |
 | `filesPerSecond` | αριθμός (double), με δυνατότητα null | όχι |  |
 | `embeddingsPerSecond` | αριθμός (double), με δυνατότητα null | όχι |  |
+
+### `IndexStageProgress` {#schema-indexstageprogress}
+
+| Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
+|---|---|---|---|
+| `stage` | συμβολοσειρά | ναι |  |
+| `state` | συμβολοσειρά | ναι |  |
+| `done` | ακέραιος (int64) | ναι |  |
+| `total` | ακέραιος (int64), με δυνατότητα null | ναι |  |
+| `perSecond` | αριθμός (double), με δυνατότητα null | ναι |  |
+| `etaSeconds` | αριθμός (double), με δυνατότητα null | ναι |  |
+| `queueDepth` | ακέραιος (int32) | όχι | Προεπιλογή: `0`. |
+| `unit` | συμβολοσειρά | όχι | Προεπιλογή: `items`. |
+| `workers` | πίνακας από [`IndexWorkerProgress`](#schema-indexworkerprogress) | όχι |  |
+
+### `IndexWorkerProgress` {#schema-indexworkerprogress}
+
+| Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
+|---|---|---|---|
+| `id` | συμβολοσειρά | ναι |  |
+| `label` | συμβολοσειρά | ναι |  |
+| `state` | συμβολοσειρά | ναι |  |
+| `done` | ακέραιος (int64) | ναι |  |
+| `perSecond` | αριθμός (double), με δυνατότητα null | ναι |  |
+| `current` | συμβολοσειρά, με δυνατότητα null | όχι |  |
+| `device` | συμβολοσειρά, με δυνατότητα null | όχι |  |
 
 ### `IndexingStatus` {#schema-indexingstatus}
 
@@ -1026,6 +1056,9 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 | `chunks` | ακέραιος (int64) | όχι |  |
 | `unresolvedRelations` | ακέραιος (int64) | όχι |  |
 | `recentProblems` | πίνακας από [`DiagnosticSummary`](#schema-diagnosticsummary) | όχι |  |
+| `pausedRun` | [`IndexRunSummary`](#schema-indexrunsummary), με δυνατότητα null | όχι |  |
+| `upToDate` | λογική τιμή | όχι |  |
+| `vectorIndexes` | πίνακας από [`VectorIndexStatus`](#schema-vectorindexstatus) | όχι |  |
 
 ### `ProjectInformation` {#schema-projectinformation}
 
@@ -1293,5 +1326,15 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 | `usedBy` | πίνακας από [`RelationshipItem`](#schema-relationshipitem) | όχι |  |
 | `documentation` | πίνακας από [`RelationshipItem`](#schema-relationshipitem) | όχι |  |
 | `notes` | πίνακας συμβολοσειρών | όχι |  |
+
+### `VectorIndexStatus` {#schema-vectorindexstatus}
+
+| Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
+|---|---|---|---|
+| `modelKey` | συμβολοσειρά | ναι |  |
+| `dimensions` | ακέραιος (int32) | ναι |  |
+| `state` | συμβολοσειρά | ναι |  |
+| `vectors` | ακέραιος (int64) | ναι |  |
+| `detail` | συμβολοσειρά, με δυνατότητα null | όχι |  |
 
 {/* END GENERATED API REFERENCE */}

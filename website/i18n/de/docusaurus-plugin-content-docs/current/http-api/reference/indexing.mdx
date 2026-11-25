@@ -16,6 +16,8 @@ So liest du diese Seite und die `curl`-Beispiele: [API-Referenz](../reference).
 |---|---|---|
 | [`GET /api/v1/manage/runs`](#get-manage-runs) | Letzte Indizierungsläufe der Projekte, die der Aufrufer verwalten darf. | Sitzung |
 | [`POST /api/v1/manage/runs/{runId}/cancel`](#post-manage-runs-runid-cancel) | Einen eingereihten oder laufenden Indizierungslauf abbrechen. | Sitzung |
+| [`POST /api/v1/manage/runs/{runId}/pause`](#post-manage-runs-runid-pause) | Einen laufenden oder eingereihten Indizierungslauf pausieren. | Sitzung |
+| [`POST /api/v1/manage/runs/{runId}/resume`](#post-manage-runs-runid-resume) | Einen pausierten Indizierungslauf fortsetzen (er macht dort weiter, wo er aufgehört hat). | Sitzung |
 | [`GET /api/v1/manage/runs/diagnostics`](#get-manage-runs-diagnostics) | Indizierungsdiagnosen (pro Datei und Phase) der Projekte, die der Aufrufer verwalten darf, filterbar nach Projekt, Lauf und Schweregrad. | Sitzung |
 | [`GET /api/v1/indexing/watch`](#get-indexing-watch) | Ob Git auf dem Server verfügbar ist, und der Überwachungsstatus der lesbaren Projekte mit den Ordnern, die gerade nicht überwacht werden. | Lesen |
 
@@ -91,6 +93,86 @@ curl -X POST \
   -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   -H "X-Requested-With: ContextIndex" \
   "http://127.0.0.1:5184/api/v1/manage/runs/3f9c2a7e-5b1d-4c8e-9a6f-2d7b8e1c4a90/cancel"
+```
+
+## `POST /api/v1/manage/runs/{runId}/pause` {#post-manage-runs-runid-pause}
+
+Einen laufenden oder eingereihten Indizierungslauf pausieren.
+
+Der Lauf verteilt keine Arbeit mehr, schreibt, was gerade verarbeitet wird (Dokumente, Vektoren), und behält seine Checkpoints; sein Status wird „Pausiert“. Fortsetzen macht mit demselben Lauf weiter, ohne erledigte Arbeit zu wiederholen. Eine neue Indizierungsanfrage für das Projekt (UI, API, CLI) setzt ihn ebenfalls fort; Scheduler, Dateiüberwachung und Start lassen ihn pausiert.
+
+| | |
+|---|---|
+| Zugriff | Sitzung: ein angemeldeter Benutzer. Endpunkte eines Projekts prüfen zusätzlich die Berechtigung für dieses Projekt ([wer was aufrufen darf](../authentication#who-may-call-what)). |
+| Authentifizierung | Nur Browsersitzung (Cookie `ContextIndex.Auth`): API-Schlüssel und OAuth-Token erhalten `403` |
+| CSRF-Header | `X-Requested-With: ContextIndex` bei der Browsersitzung ([warum](../authentication#the-csrf-header)) |
+| Ratenlimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
+
+**Parameter**
+
+| Name | Ort | Typ | Erforderlich | Standardwert | Beschreibung |
+|---|---|---|---|---|---|
+| `runId` | Pfad | Zeichenfolge (uuid) | ja |  | ID des Indizierungslaufs. |
+| `X-Requested-With` | Header | Zeichenfolge, einer der Werte `ContextIndex` | ja | `ContextIndex` | CSRF-Schutz der Browser-Sitzung: Zustandsändernde Anfragen müssen genau diesen Header mit diesem Wert senden (hier vorausgefüllt). |
+
+**Antworten**
+
+| Status | Bedeutung | Inhalt |
+|---|---|---|
+| `202` | Akzeptiert | Kein Inhalt |
+| `400` | Ungültige Anfrage | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `401` | Nicht autorisiert | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `403` | Verboten | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `404` | Nicht gefunden | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `409` | Konflikt | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `429` | Zu viele Anfragen | `application/problem+json`: [Problemdetails](../errors#the-format) |
+
+**Beispiel**
+
+```bash
+curl -X POST \
+  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Requested-With: ContextIndex" \
+  "http://127.0.0.1:5184/api/v1/manage/runs/3f9c2a7e-5b1d-4c8e-9a6f-2d7b8e1c4a90/pause"
+```
+
+## `POST /api/v1/manage/runs/{runId}/resume` {#post-manage-runs-runid-resume}
+
+Einen pausierten Indizierungslauf fortsetzen (er macht dort weiter, wo er aufgehört hat).
+
+| | |
+|---|---|
+| Zugriff | Sitzung: ein angemeldeter Benutzer. Endpunkte eines Projekts prüfen zusätzlich die Berechtigung für dieses Projekt ([wer was aufrufen darf](../authentication#who-may-call-what)). |
+| Authentifizierung | Nur Browsersitzung (Cookie `ContextIndex.Auth`): API-Schlüssel und OAuth-Token erhalten `403` |
+| CSRF-Header | `X-Requested-With: ContextIndex` bei der Browsersitzung ([warum](../authentication#the-csrf-header)) |
+| Ratenlimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
+
+**Parameter**
+
+| Name | Ort | Typ | Erforderlich | Standardwert | Beschreibung |
+|---|---|---|---|---|---|
+| `runId` | Pfad | Zeichenfolge (uuid) | ja |  | ID des Indizierungslaufs. |
+| `X-Requested-With` | Header | Zeichenfolge, einer der Werte `ContextIndex` | ja | `ContextIndex` | CSRF-Schutz der Browser-Sitzung: Zustandsändernde Anfragen müssen genau diesen Header mit diesem Wert senden (hier vorausgefüllt). |
+
+**Antworten**
+
+| Status | Bedeutung | Inhalt |
+|---|---|---|
+| `202` | Akzeptiert | `application/json`: [`IndexRunSummary`](#schema-indexrunsummary) |
+| `400` | Ungültige Anfrage | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `401` | Nicht autorisiert | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `403` | Verboten | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `404` | Nicht gefunden | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `409` | Konflikt | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `429` | Zu viele Anfragen | `application/problem+json`: [Problemdetails](../errors#the-format) |
+
+**Beispiel**
+
+```bash
+curl -X POST \
+  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Requested-With: ContextIndex" \
+  "http://127.0.0.1:5184/api/v1/manage/runs/3f9c2a7e-5b1d-4c8e-9a6f-2d7b8e1c4a90/resume"
 ```
 
 ## `GET /api/v1/manage/runs/diagnostics` {#get-manage-runs-diagnostics}
@@ -215,6 +297,10 @@ Die JSON-Objekte der Anfragen und Antworten auf dieser Seite. Eigenschaftsnamen 
 | `error` | Zeichenfolge, null zulässig | nein |  |
 | `requestedBy` | Zeichenfolge, null zulässig | nein |  |
 | `timings` | [`IndexRunTimings`](#schema-indexruntimings), null zulässig | nein |  |
+| `phase` | Zeichenfolge, null zulässig | nein |  |
+| `filesProcessed` | Ganzzahl (int32) | nein |  |
+| `embeddingsTotal` | Ganzzahl (int32) | nein |  |
+| `progressUpdatedAt` | Zeichenfolge (date-time), null zulässig | nein |  |
 
 ### `IndexRunTimings` {#schema-indexruntimings}
 

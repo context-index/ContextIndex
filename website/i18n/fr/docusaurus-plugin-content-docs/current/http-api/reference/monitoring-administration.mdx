@@ -1133,6 +1133,32 @@ Les objets JSON des requêtes et des réponses de cette page. Les noms des propr
 | `filesPerSecond` | nombre (double), accepte null | non |  |
 | `embeddingsPerSecond` | nombre (double), accepte null | non |  |
 
+### `IndexStageProgress` {#schema-indexstageprogress}
+
+| Propriété | Type | Obligatoire | Description |
+|---|---|---|---|
+| `stage` | chaîne | oui |  |
+| `state` | chaîne | oui |  |
+| `done` | entier (int64) | oui |  |
+| `total` | entier (int64), accepte null | oui |  |
+| `perSecond` | nombre (double), accepte null | oui |  |
+| `etaSeconds` | nombre (double), accepte null | oui |  |
+| `queueDepth` | entier (int32) | non | Par défaut : `0`. |
+| `unit` | chaîne | non | Par défaut : `items`. |
+| `workers` | tableau de [`IndexWorkerProgress`](#schema-indexworkerprogress) | non |  |
+
+### `IndexWorkerProgress` {#schema-indexworkerprogress}
+
+| Propriété | Type | Obligatoire | Description |
+|---|---|---|---|
+| `id` | chaîne | oui |  |
+| `label` | chaîne | oui |  |
+| `state` | chaîne | oui |  |
+| `done` | entier (int64) | oui |  |
+| `perSecond` | nombre (double), accepte null | oui |  |
+| `current` | chaîne, accepte null | non |  |
+| `device` | chaîne, accepte null | non |  |
+
 ### `KnowledgeTotals` {#schema-knowledgetotals}
 
 | Propriété | Type | Obligatoire | Description |

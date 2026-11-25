@@ -1133,6 +1133,32 @@ Los objetos JSON de las solicitudes y respuestas de esta página. Los nombres de
 | `filesPerSecond` | número (double), admite null | no |  |
 | `embeddingsPerSecond` | número (double), admite null | no |  |
 
+### `IndexStageProgress` {#schema-indexstageprogress}
+
+| Propiedad | Tipo | Obligatorio | Descripción |
+|---|---|---|---|
+| `stage` | cadena | sí |  |
+| `state` | cadena | sí |  |
+| `done` | entero (int64) | sí |  |
+| `total` | entero (int64), admite null | sí |  |
+| `perSecond` | número (double), admite null | sí |  |
+| `etaSeconds` | número (double), admite null | sí |  |
+| `queueDepth` | entero (int32) | no | Predeterminado: `0`. |
+| `unit` | cadena | no | Predeterminado: `items`. |
+| `workers` | matriz de [`IndexWorkerProgress`](#schema-indexworkerprogress) | no |  |
+
+### `IndexWorkerProgress` {#schema-indexworkerprogress}
+
+| Propiedad | Tipo | Obligatorio | Descripción |
+|---|---|---|---|
+| `id` | cadena | sí |  |
+| `label` | cadena | sí |  |
+| `state` | cadena | sí |  |
+| `done` | entero (int64) | sí |  |
+| `perSecond` | número (double), admite null | sí |  |
+| `current` | cadena, admite null | no |  |
+| `device` | cadena, admite null | no |  |
+
 ### `KnowledgeTotals` {#schema-knowledgetotals}
 
 | Propiedad | Tipo | Obligatorio | Descripción |

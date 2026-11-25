@@ -23,7 +23,7 @@ agents receive in `tools/list`.
 | [`get_impact_diagram`](#get_impact_diagram) | A Mermaid flowchart of the relationships | "Draw what uses Orders." |
 | [`get_project_structure`](#get_project_structure) | Sub-projects, solutions, dependencies, entry points, tests, folder tree | "Which projects are in the solution?" |
 | [`get_project_information`](#get_project_information) | Projects, source folders, Git state, links, statistics | "Which projects are indexed?" |
-| [`get_indexing_status`](#get_indexing_status) | Running and recent indexing runs, pending embeddings, problems | "Is the index up to date?" |
+| [`get_indexing_status`](#get_indexing_status) | Whether the index is up to date, the running run per stage and worker with ETA, paused and recent runs, vector index state, problems | "Is the index up to date?" |
 | [`get_architecture_map`](#get_architecture_map) | Modules, services, controllers, data access and their communication | "Show the architecture of the backend." |
 | [`get_file_dependencies`](#get_file_dependencies) | What one file depends on and what depends on it | "Who uses Orders.cs?" |
 | [`get_cross_project_map`](#get_cross_project_map) | Relations between projects | "How do the mobile app and the API connect?" |
@@ -424,18 +424,25 @@ graph together with services, controllers and data access.
 
 ## get_indexing_status {#get_indexing_status}
 
-> Indexing state: running jobs with progress, last (successful) runs, pending embeddings, unresolved relationships and recent problems.
+> Indexing state (read-only): whether each project's index is up to date; the running run with an overall progress and ETA, its concurrent
+> stages (scan, parse, write, corpus, link, embed, vector-index) each with counts, throughput, ETA and per-worker progress; paused runs;
+> last (successful) runs; pending embeddings; unresolved relationships; recent problems; with projectId also the vector index state
+> (PostgreSQL: deferred/building/ready, searches are exact until ready).
 
 | Argument | Type | Default | Rules |
 |---|---|---|---|
 | `projectId` | string | all readable projects | |
 
-**Result.** `projects[]` with `projectId`, `running`, `lastRun`, `lastSuccessfulRun`, `queuedRuns`, `documents`, `chunks`,
+**Result.** `projects[]` with `projectId`, `running`, `upToDate` (nothing running, queued or paused, the last run finished and every
+chunk has a vector), `progress` (the running run: `phase`, `overallPercent`, `etaSeconds`, `filesProcessed`/`filesTotal`,
+`embeddingsDone`/`embeddingsTotal` and `stages[]` with `stage`, `state`, `done`, `total`, `perSecond`, `etaSeconds`, `queueDepth`,
+`unit` and `workers[]` (`id`, `label`, `state`, `done`, `perSecond`, `current`, `device`)), `pausedRun`, `vectorIndexes[]` (with a
+`projectId` only: `modelKey`, `dimensions`, `state`, `vectors`), `lastRun`, `lastSuccessfulRun`, `queuedRuns`, `documents`, `chunks`,
 `embeddedChunks`, `unresolvedRelations` and `recentProblems[]` (`id`, `runId`, `stage`, `component`, `severity`, `message`, `attempts`,
 `createdAt`), and `recentRuns[]` (the last 10). A run: `id`, `projectId`, `status`, `trigger`, `fullRebuild`, `queuedAt`, `startedAt`,
 `finishedAt`, `durationSeconds`, `filesDiscovered`, `filesAdded`, `filesChanged`, `filesUnchanged`, `filesDeleted`, `filesRenamed`,
-`filesFailed`, `filesSkipped`, `chunksEmbedded`, `embeddingsPending`, `entitiesExtracted`, `relationsExtracted`, `summary`, `requestedBy`
-and `timings` (stage durations in milliseconds, bytes read, CPU time and percentage, peak working set, files and embeddings per second).
+`filesFailed`, `filesSkipped`, `chunksEmbedded`, `embeddingsPending`, `entitiesExtracted`, `relationsExtracted`, `summary`, `requestedBy`,
+`phase`, `filesProcessed`, `embeddingsTotal`, `progressUpdatedAt` (the progress the run persisted while it worked) and `timings` (stage durations in milliseconds, bytes read, CPU time and percentage, peak working set, files and embeddings per second).
 
 ## get_architecture_map {#get_architecture_map}
 

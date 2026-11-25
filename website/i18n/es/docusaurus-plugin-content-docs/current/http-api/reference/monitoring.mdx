@@ -529,6 +529,10 @@ Los objetos JSON de las solicitudes y respuestas de esta página. Los nombres de
 | `error` | cadena, admite null | no |  |
 | `requestedBy` | cadena, admite null | no |  |
 | `timings` | [`IndexRunTimings`](#schema-indexruntimings), admite null | no |  |
+| `phase` | cadena, admite null | no |  |
+| `filesProcessed` | entero (int32) | no |  |
+| `embeddingsTotal` | entero (int32) | no |  |
+| `progressUpdatedAt` | cadena (date-time), admite null | no |  |
 
 ### `IndexRunTimings` {#schema-indexruntimings}
 
@@ -548,6 +552,32 @@ Los objetos JSON de las solicitudes y respuestas de esta página. Los nombres de
 | `peakWorkingSetBytes` | entero (int64) | no |  |
 | `filesPerSecond` | número (double), admite null | no |  |
 | `embeddingsPerSecond` | número (double), admite null | no |  |
+
+### `IndexStageProgress` {#schema-indexstageprogress}
+
+| Propiedad | Tipo | Obligatorio | Descripción |
+|---|---|---|---|
+| `stage` | cadena | sí |  |
+| `state` | cadena | sí |  |
+| `done` | entero (int64) | sí |  |
+| `total` | entero (int64), admite null | sí |  |
+| `perSecond` | número (double), admite null | sí |  |
+| `etaSeconds` | número (double), admite null | sí |  |
+| `queueDepth` | entero (int32) | no | Predeterminado: `0`. |
+| `unit` | cadena | no | Predeterminado: `items`. |
+| `workers` | matriz de [`IndexWorkerProgress`](#schema-indexworkerprogress) | no |  |
+
+### `IndexWorkerProgress` {#schema-indexworkerprogress}
+
+| Propiedad | Tipo | Obligatorio | Descripción |
+|---|---|---|---|
+| `id` | cadena | sí |  |
+| `label` | cadena | sí |  |
+| `state` | cadena | sí |  |
+| `done` | entero (int64) | sí |  |
+| `perSecond` | número (double), admite null | sí |  |
+| `current` | cadena, admite null | no |  |
+| `device` | cadena, admite null | no |  |
 
 ### `KnowledgeQualityReport` {#schema-knowledgequalityreport}
 

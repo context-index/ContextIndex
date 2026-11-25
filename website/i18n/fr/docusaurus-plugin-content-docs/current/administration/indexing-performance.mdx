@@ -1,0 +1,230 @@
+---
+title: Performances de l'indexation
+description: "Comment une exécution d'indexation utilise la machine (processus d'analyse parallèles, un écrivain par base de données, embeddings en parallèle des autres étapes, lots d'embeddings simultanés), chaque paramètre avec sa valeur automatique, les remplacements par projet, la pause et la reprise, la progression en direct par étape et par processus, l'index vectoriel PostgreSQL et le périmètre facultatif des embeddings pour les très grands dépôts."
+---
+{/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
+{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+
+import Screenshot from '@site/src/components/Screenshot';
+
+Une exécution d'indexation est un **pipeline d'étapes** qui travaillent en même temps. Cette page explique les étapes, les paramètres qui déterminent la
+part de la machine qu'elles utilisent et ce que vous voyez pendant qu'une exécution travaille. Les valeurs par défaut sont automatiques et sûres sur toutes
+les machines ; ne les modifiez que si vous savez pourquoi (par exemple un grand serveur, un ordinateur portable qui doit rester silencieux ou un projet de
+plusieurs centaines de milliers de fragments).
+
+## Les étapes d'une exécution {#stages}
+
+| Étape | Ce qu'elle fait | S'exécute en parallèle avec |
+|---|---|---|
+| <span class="ci-ui" data-key="Phase_scanning">Analyse des dossiers</span> | Liste les fichiers des dossiers sources et détermine lesquels ont changé (taille et date, identifiants de blobs Git, empreinte du contenu). | — |
+| <span class="ci-ui" data-key="Stage_parse">Lecture et analyse</span> | Lit les fichiers modifiés, les décode, exécute les analyseurs et découpe le texte en fragments. Plusieurs **processus d'analyse** le font en même temps. | Écriture, embeddings |
+| <span class="ci-ui" data-key="Stage_write">Écriture des documents</span> | **Un seul écrivain par base de données de projet** enregistre les documents, les fragments et les faits par lots (une transaction par lot), strictement dans l'ordre des fichiers. | Lecture et analyse, embeddings |
+| <span class="ci-ui" data-key="Stage_corpus">Analyse du code</span> | Les analyseurs de corpus (modèle sémantique C#, graphes d'appels, manifestes). | Embeddings |
+| <span class="ci-ui" data-key="Stage_link">Liaison (graphe)</span> | Résout les relations entre entités et déduit les mentions. | Embeddings |
+| <span class="ci-ui" data-key="LuEmbedding">Calcul des vecteurs</span> | Calcule les vecteurs des fragments enregistrés pour la recherche sémantique. | Toutes les étapes ci-dessus |
+| <span class="ci-ui" data-key="Stage_vector-index">Index vectoriel</span> | PostgreSQL uniquement : construit l'index vectoriel approximatif après un premier chargement volumineux ([ci-dessous](#postgresql-vector-index)). | — |
+
+L'exécution se termine lorsque **toutes** les étapes sont terminées. Le résultat ne dépend en rien du parallélisme : l'écrivain reprend les résultats des
+processus dans l'ordre des fichiers, de sorte que les identifiants des documents et des fragments, la détection des renommages et les faits enregistrés sont
+exactement ceux d'une exécution séquentielle (un test automatisé compare les deux).
+
+### Embeddings en parallèle des autres étapes {#overlap}
+
+Les embeddings n'ont besoin que des fragments enregistrés ; ils n'attendent donc ni l'analyse du code ni la liaison. Le moment où ils commencent est défini
+par le paramètre <span class="ci-ui" data-key="EmbeddingOverlap">Début du calcul des embeddings</span> :
+
+- <span class="ci-ui" data-key="EmbeddingOverlapAutomatic">Automatique</span> (par défaut) : les embeddings se chevauchent toujours avec l'analyse du code et la liaison. Ils se chevauchent aussi
+  avec l'étape des fichiers lorsque le modèle s'exécute sur un GPU ou sur un serveur ; sur le CPU, les fichiers passent d'abord, si bien que la recherche par
+  mots-clés et le graphe de connaissances sont prêts tôt, puis les embeddings disposent de tout le budget CPU.
+- <span class="ci-ui" data-key="EmbeddingOverlapOverlap">Dès que des fragments sont enregistrés</span> : les embeddings commencent avec le premier lot enregistré.
+- <span class="ci-ui" data-key="EmbeddingOverlapAfterFiles">Après l'étape des fichiers</span> : les embeddings commencent lorsque tous les fichiers sont enregistrés (toujours en parallèle de
+  l'analyse du code et de la liaison).
+
+L'étape des embeddings lit les fragments en attente **page par page, dans l'ordre de leurs identifiants** (pagination par clé) : chaque page ne coûte que ses
+propres fragments, quel que soit le nombre de vecteurs déjà présents, et les fragments enregistrés pendant son travail sont trouvés par les pages suivantes.
+Une passe de vérification finale garantit qu'aucun fragment ne reste sans vecteur. Les textes sont envoyés au modèle par **lots triés par longueur** (moins
+de remplissage sur les GPU) et quelques lots sont toujours **préparés à l'avance**, de sorte que le modèle n'attend jamais la base de données ; un seul
+écrivain de vecteurs enregistre les résultats dans des transactions groupées.
+
+## Paramètres {#settings}
+
+**Administration → Paramètres → Performances de l'indexation.** `0` signifie *automatique* pour chaque nombre ; le champ indique ce que le mode automatique
+choisit actuellement sur ce serveur. La <span class="ci-ui" data-key="IndexingMaxCpuPercent">Limite CPU de l'indexation</span> existante s'applique toujours en plus : les processus d'analyse,
+les processus d'embedding et l'analyse du code prennent tous leurs créneaux sur cette limite.
+
+| Paramètre | Valeur par défaut | Plage | Effet |
+|---|---|---|---|
+| <span class="ci-ui" data-key="IndexingParseWorkers">Processus d'analyse</span> | 0 (automatique : les threads de la limite CPU, 8 au maximum) | 0–64 | Fichiers lus, analysés et découpés en fragments en même temps. |
+| <span class="ci-ui" data-key="IndexingWriteBatchSize">Documents par transaction d'écriture</span> | 0 (automatique : 64) | 0–1000 | Taille des lots de l'écrivain. La recherche voit toujours des documents complets. |
+| <span class="ci-ui" data-key="IndexingProgressPersistSeconds">Enregistrer la progression toutes les (secondes)</span> | 10 | 2–300 | Fréquence à laquelle une exécution en cours écrit ses compteurs dans sa ligne, afin que les pages, l'API et la CLI les affichent aussi après un redémarrage. |
+| <span class="ci-ui" data-key="EmbeddingOverlap">Début du calcul des embeddings</span> | Automatique | voir [ci-dessus](#overlap) | Chevauchement des embeddings avec l'étape des fichiers. |
+| <span class="ci-ui" data-key="EmbeddingBatchSize">Textes par lot d'embeddings</span> | 0 (la taille préférée du modèle) | 0–1024 | Textes par appel au modèle. |
+| <span class="ci-ui" data-key="EmbeddingQueueDepth">Lots préparés à l'avance</span> | 0 (automatique : 4) | 0–64 | Profondeur de préchargement de l'étape des embeddings. |
+| <span class="ci-ui" data-key="EmbeddingSessionsPerDevice">Lots d'embeddings simultanés</span> | 0 (automatique : autant que le modèle a de sessions ; sur le CPU, 1) | 0–16 | Lots confiés en même temps au modèle d'embeddings. Les sessions du modèle elles-mêmes (chacune avec sa propre copie du modèle en mémoire vidéo) se règlent dans son onglet <span class="ci-ui" data-key="EmbHwColHardware">Matériel</span> ([Cohérence des vecteurs, variantes GPU et sessions GPU](../user-guide/models-and-embeddings#vector-consistency)). Les serveurs et les fournisseurs de plugins reçoivent toujours un lot à la fois. |
+| <span class="ci-ui" data-key="EmbeddingSessionsMin">Minimum en automatique</span> / <span class="ci-ui" data-key="EmbeddingSessionsMax">Maximum en automatique</span> | 1 / 4 | 1–16 | Bornes du nombre automatique de lots simultanés. |
+| <span class="ci-ui" data-key="EmbeddingScheduler">Planificateur des embeddings</span> | `core.default` | un identifiant | Manière dont les lots sont répartis entre les sessions et les appareils. Un plugin *indexing-engine* sous licence apporte le sien ; un planificateur inconnu, inactif ou sans licence est remplacé par le planificateur intégré (avec audit). |
+| <span class="ci-ui" data-key="VectorIndexDeferredBuild">Construire l'index vectoriel PostgreSQL après le chargement en masse</span> | activé | activé / désactivé | Voir [Index vectoriel PostgreSQL](#postgresql-vector-index). |
+| <span class="ci-ui" data-key="VectorIndexDeferMinVectors">Différer à partir de (nouveaux vecteurs)</span> | 20 000 | 0–10 000 000 | Les chargements plus petits créent l'index immédiatement. |
+| <span class="ci-ui" data-key="VectorIndexBuildMemoryMb">Mémoire pour la construction de l'index</span> | 512 Mo | 64–65 536 Mo | `maintenance_work_mem` de PostgreSQL pendant la construction de l'index. |
+| <span class="ci-ui" data-key="EmbeddingSkipTestAndGeneratedFolders" data-quote="partial">Projets très volumineux : pas de vecteurs pour les dossiers de tests et générés</span> | **désactivé** | activé / désactivé | Voir [Périmètre des embeddings](#embedding-scope). |
+
+Un nombre fixe supérieur aux sessions du modèle affiche un avertissement : <span class="ci-ui">… lots simultanés, c'est plus que ce que le modèle
+calcule à la fois actuellement …</span>. Il s'agit d'un avertissement, pas d'une erreur : les lots en trop attendent une session libre et gardent leurs
+textes en mémoire en attendant ; rien n'est perdu. Davantage de sessions (et la mémoire vidéo qu'elles occupent) relèvent d'un paramètre du modèle, pas de
+l'exécution d'indexation.
+
+Chaque modification est validée (le champ indique la plage autorisée) et consignée dans le journal d'audit sous `settings.updated` avec l'ancienne et la
+nouvelle valeur. L'API HTTP définit les mêmes valeurs avec `PUT /api/v1/admin/settings` (les champs `indexingParseWorkers`, `indexingWriteBatchSize`,
+`indexingProgressPersistSeconds`, `embeddingOverlap` (0 automatique, 1 chevauchement, 2 après les fichiers), `embeddingBatchSize`,
+`embeddingQueueDepth`, `embeddingSessionsPerDevice`, `embeddingSessionsMin`, `embeddingSessionsMax`, `embeddingScheduler`,
+`embeddingSkipTestAndGeneratedFolders`, `embeddingSkipMinChunks`, `embeddingSkipFolders`, `vectorIndexDeferredBuild`,
+`vectorIndexDeferMinVectors`, `vectorIndexBuildMemoryMb`).
+
+### Remplacements par projet {#per-project}
+
+Un très grand dépôt et un petit dépôt ont rarement besoin du même parallélisme. Sur la page du projet, la section
+<span class="ci-ui" data-key="ProjectIndexingPerformance">Performances de l'indexation (ce projet)</span> remplace <span class="ci-ui" data-key="IndexingParseWorkers">Processus d'analyse</span>,
+<span class="ci-ui" data-key="EmbeddingSessionsPerDevice">Lots d'embeddings simultanés</span>, <span class="ci-ui" data-key="EmbeddingBatchSize">Textes par lot d'embeddings</span> et
+<span class="ci-ui" data-key="EmbeddingQueueDepth">Lots préparés à l'avance</span> pour ce projet. Un champ vide utilise le paramètre global, `0` le mode automatique. La modification fait
+partie de l'entrée d'audit du projet (`project.updated`) ; les noms des champs de l'API sont les mêmes que ci-dessus, sur le projet
+(`PUT /api/v1/manage/projects/{id}`).
+
+### Exemples de configuration {#examples}
+
+- **Un ordinateur portable qui doit rester silencieux :** *Limite CPU de l'indexation* 25 %, tout le reste en automatique.
+- **Une station de travail avec un GPU et un très grand dépôt :** un modèle adapté aux GPU, *Début du calcul des embeddings* en automatique (les embeddings
+  chevauchent alors l'étape des fichiers sur le GPU), *Lots d'embeddings simultanés* en automatique (ils suivent les sessions GPU du modèle), et, sur la page du projet, davantage de
+  processus d'analyse (8).
+- **Un serveur partagé qui indexe de nombreux petits projets :** conservez les valeurs par défaut ; plusieurs exécutions se partagent la limite CPU.
+
+## Progression en direct {#progress}
+
+Pendant qu'une exécution travaille, sa page (**Indexation → exécution**) affiche :
+
+1. **Une barre pour l'ensemble de l'exécution** (<span class="ci-ui" data-key="OverallProgress">Exécution complète</span>) avec son pourcentage et le temps restant
+   estimé. Chaque étape compte avec le temps qu'elle prend réellement (une étape terminée avec sa durée, une étape en cours avec son temps
+   écoulé plus son temps restant) ; sur un grand dépôt, l'étape des embeddings domine donc, et la barre n'est presque pleine que lorsque les
+   embeddings sont presque terminés. Les étapes s'exécutent simultanément ; l'estimation de l'exécution correspond donc à la fin la plus
+   tardive d'une étape encore en cours.
+2. **Une barre pour chaque étape**, toujours toutes, dans l'ordre du pipeline, du début de l'exécution à sa fin et au-delà : pas encore commencée, en
+   cours, <span class="ci-ui" data-key="StageState_waiting">en attente de travail</span> d'une étape précédente, terminée (une coche et sa durée), ignorée (l'exécution n'en avait pas
+   besoin, par exemple l'index vectoriel sur SQLite ou les embeddings sans modèle), en échec ou arrêtée (l'exécution a été annulée ou mise en pause).
+   Chaque barre affiche son compteur avec son unité et son pourcentage du total réel (par exemple <span class="ci-ui">1 250 / 47 119 fichiers</span> ;
+   l'étape des embeddings compte chaque texte qui a encore besoin d'un vecteur, et recompte tant que des fichiers sont encore enregistrés), son débit par
+   seconde et sa propre estimation (les éléments restants au rythme des dernières minutes ; <span class="ci-ui" data-key="EstimatingTimeLeft">estimation du temps restant…</span> tant
+   que ce rythme n'est pas stable) lorsqu'un total est connu, ainsi qu'un détail : les lots préparés en amont
+   (<span class="ci-ui">4 lots prêts pour le GPU (≈ 768 textes)</span>), la raison de son état ou l'opération en cours. L'analyse des dossiers compte les
+   fichiers trouvés jusqu'ici (<span class="ci-ui" data-key="StageStep_discovering">recherche des fichiers en cours…</span> jusqu'à ce que le dernier dossier soit listé), l'écriture compte
+   les documents écrits parmi ceux analysés jusqu'ici, et la liaison lit d'abord les documents pour y trouver les mentions
+   (<span class="ci-ui" data-key="StageStep_mentions">recherche des mentions dans les documents…</span>, sans débit ni temps restant), puis compte les références résolues parmi toutes
+   les références (<span class="ci-ui">120 000 / 480 000 références</span>).
+3. **Une barre par processus** sous son étape : chaque processus d'analyse (<span class="ci-ui">Processus 3</span>) avec le fichier qu'il lit en ce moment,
+   et chaque session d'embedding (<span class="ci-ui">gpu: NVIDIA … · session 2</span>) avec le lot qu'elle calcule. Les processus qu'un plugin ajoute
+   (d'autres appareils) apparaissent de la même manière.
+
+Lorsque le modèle d'embeddings **se met en pause** parce que l'appareil disponible produirait d'autres vecteurs que ceux déjà enregistrés (la règle
+de repli *suspendre* de la [cohérence des vecteurs](../user-guide/models-and-embeddings#vector-consistency)), la barre des embeddings affiche
+<span class="ci-ui" data-key="StageState_paused">en pause — en attente de son appareil</span> avec la raison donnée par le modèle. Ce n'est pas une erreur : l'exécution se termine
+avec l'état <span class="ci-ui" data-key="RunStatus_Succeeded">Réussie</span>, les vecteurs déjà calculés sont conservés, les fragments restants restent en attente (la recherche par
+mots-clés les trouve déjà) et reçoivent leurs vecteurs dès le retour de l'appareil ; le modèle met alors une indexation en file d'attente.
+
+La page du projet et la page d'indexation affichent la forme compacte : la barre de l'exécution complète et toutes les étapes, sans les processus.
+La vue ne change pas de taille pendant que l'exécution travaille (chaque ligne a une hauteur fixe, les textes plus longs se terminent par des points
+de suspension et s'affichent en entier dans une infobulle, les nombres utilisent le séparateur de milliers de votre langue), et ses barres bougent
+calmement : un lent miroitement sur les étapes en cours, une lente pulsation là où aucun compteur n'existe encore, en pause tant que l'onglet du
+navigateur est masqué et immobiles lorsque le système demande des animations réduites. Quand l'exécution se termine, sa vue reste affichée avec
+chaque étape dans son état final : sur la page d'indexation sous <span class="ci-ui" data-key="RecentlyFinishedRuns">Terminées récemment</span> (ouvrez la section et dépliez la
+ligne de l'exécution), sur la page de l'exécution sous le
+titre <span class="ci-ui" data-key="IndexingStages">Étapes de l'exécution</span> et sur la page du projet et ses statistiques sous le titre <span class="ci-ui" data-key="LastRun">Dernière
+exécution</span>. Les étapes sont enregistrées avec l'exécution (état, compteur avec son unité, opération, durée, début et fin) : tout cela reste
+donc disponible après un redémarrage du serveur ; une exécution enregistrée avant que ContextIndex ne les stocke affiche chaque étape comme
+<span class="ci-ui" data-key="StageState_not-recorded">non enregistrée</span>. Les mêmes données se trouvent dans l'API HTTP (`GET /api/v1/monitoring/indexing/runs/{runId}` :
+`progress.stages[]` avec chaque étape, son `state` (`pending`, `running`, `waiting`, `paused`, `done`, `skipped`, `failed`, `stopped`,
+`not-recorded`), son `step`, `startedAt`, `finishedAt` et ses `workers[]`, `progress.overallPercent`, `progress.etaSeconds` et, une fois l'exécution
+terminée, `progress.outcome` et `progress.finishedAt` ; chaque résumé d'exécution contient aussi ses `stages[]` enregistrées), dans l'outil MCP
+[`get_indexing_status`](../mcp/tools#get_indexing_status) et dans la CLI (`contextindex runs show <run>`, avec `--watch` une ligne par mise à jour
+avec chaque étape). Toutes les quelques secondes, l'exécution écrit aussi sa phase et ses compteurs dans sa ligne (<span class="ci-ui">Enregistrer
+la progression toutes les</span>), afin qu'ils survivent à un redémarrage.
+
+## <span class="ci-ui" data-key="MonPause">Pause</span>, reprise, annulation {#pause-resume}
+
+- <span class="ci-ui" data-key="PauseRun">Mettre en pause</span> (page de l'exécution, page d'indexation, page du projet ; `POST /api/v1/manage/runs/{runId}/pause`) :
+  l'exécution cesse de distribuer du travail, écrit ce qui est en cours (documents et vecteurs) et conserve son état. Son statut devient
+  <span class="ci-ui" data-key="AiPaused">En pause</span>.
+- <span class="ci-ui" data-key="AiResume">Reprendre</span> (page de l'exécution ; `POST /api/v1/manage/runs/{runId}/resume`) : la même exécution continue là où elle s'était
+  arrêtée. Les fichiers enregistrés avant la pause ne sont pas relus (ils n'ont pas changé) et les vecteurs déjà enregistrés ne sont pas recalculés.
+- Une nouvelle demande d'indexation d'un utilisateur (interface, API, CLI) reprend aussi une exécution en pause. La planification, la surveillance des
+  fichiers et le démarrage la laissent en pause.
+- <span class="ci-ui" data-key="Cancel">Annuler</span> fonctionne pour les exécutions en cours, en file d'attente et en pause. La prochaine exécution repart de ce
+  qui a été enregistré.
+
+La mise en pause et la reprise sont consignées dans l'audit (`indexing.run-paused`, `indexing.run-resumed`). Seuls les utilisateurs autorisés à gérer le
+projet peuvent les effectuer.
+
+### Après un plantage ou un redémarrage {#recovery}
+
+Tout ce qu'une exécution enregistre est idempotent (les documents par chemin, les vecteurs par l'empreinte de leur texte) ; une exécution ultérieure ne
+refait donc jamais un travail terminé. Deux points de contrôle dans la base de données du projet couvrent ce que seule l'exécution interrompue savait :
+
+- les documents enregistrés depuis le début de l'exécution mais pas encore liés : la prochaine exécution les lie (déduction des mentions comprise) ;
+- les analyseurs de code dont les fichiers ont changé mais dont l'analyse ne s'est pas terminée : la prochaine exécution les exécute entièrement.
+
+## Index vectoriel PostgreSQL {#postgresql-vector-index}
+
+Sur PostgreSQL, la recherche vectorielle approximative utilise un index HNSW par modèle d'embedding. Le maintenir pendant l'insertion de centaines de
+milliers de vecteurs est beaucoup plus lent que de le construire une seule fois. Avec
+<span class="ci-ui" data-key="VectorIndexDeferredBuild">Construire l'index vectoriel PostgreSQL après le chargement en masse</span> (activé par défaut), un chargement d'au moins
+<span class="ci-ui">Différer à partir de</span> nouveaux vecteurs :
+
+1. enregistre les vecteurs **sans** l'index ; pendant ce temps, la recherche sémantique est **exacte** : correcte et complète, seulement plus lente sur les
+   grands projets ;
+2. construit l'index **en parallèle** à la fin de l'étape des embeddings (les recherches et les écritures continuent). L'exécution affiche
+   <span class="ci-ui" data-key="Phase_building-vector-index">Construction de l'index vectoriel</span> ;
+3. n'utilise l'index qu'une fois qu'il est valide. Par la suite, les exécutions incrémentielles ajoutent leurs vecteurs à l'index existant.
+
+Si la construction échoue ou si l'exécution est mise en pause ou annulée, aucun index invalide ne subsiste et les recherches restent exactes ; la prochaine
+exécution le construit de nouveau. L'état figure dans l'outil MCP `get_indexing_status` (`vectorIndexes[]` : `deferred`, `building`, `ready`). SQLite
+recherche toujours de manière exacte et n'est pas concerné.
+
+## Périmètre des embeddings pour les très grands dépôts (facultatif) {#embedding-scope}
+
+<span class="ci-ui" data-key="EmbeddingSkipTestAndGeneratedFolders" data-quote="partial">Projets très volumineux : pas de vecteurs pour les dossiers de tests et générés</span> est **désactivé par défaut**. Lorsque vous
+l'activez :
+
+- l'option ne s'applique qu'aux projets d'au moins <span class="ci-ui" data-key="EmbeddingSkipMinChunks">Seulement les projets d'au moins (fragments)</span> fragments (100 000 par défaut) ;
+- les fragments des fichiers situés dans les dossiers listés (<span class="ci-ui" data-key="EmbeddingSkipFolders">Noms de dossiers sans vecteurs</span> ; par défaut `test`, `tests`,
+  `testing`, `__tests__`, `spec`, `specs`, `testdata`, `TestData`, `generated`, `Generated` ; à toute profondeur, nom exact) ne reçoivent **aucun
+  vecteur** ;
+- **rien n'est supprimé** : ces fichiers restent entièrement indexés, trouvables par mots-clés, présents dans le graphe de connaissances et dans l'analyse
+  d'impact, et lisibles via MCP. Seule la recherche sémantique ne les trouve pas ; la recherche hybride les trouve toujours par leurs mots-clés. Le résumé de
+  l'exécution indique combien de textes sont restés accessibles uniquement par mots-clés ;
+- pour les rendre de nouveau accessibles à la recherche sémantique, désactivez l'option et enregistrez : la prochaine exécution (planifiée ou
+  <span class="ci-ui" data-key="IndexNow">Indexer maintenant</span>) calcule les embeddings des textes ignorés. Rien ne doit être relu ni analysé de nouveau.
+
+Le seuil et la liste des dossiers n'apparaissent sur la page des paramètres que lorsque l'option est activée.
+
+<Screenshot
+  name="settings/embedding-scope"
+  pending
+  alt="Le périmètre des embeddings activé, avec le seuil de fragments et la liste des dossiers"
+/>
+
+Sur dotnet/runtime, environ la moitié de tous les textes sont des tests ; le premier index nécessite donc environ la moitié du temps de calcul des
+embeddings.
+
+## Statistiques d'utilisation {#usage-statistics}
+
+Lorsque les statistiques d'utilisation anonymes avec l'utilisation des fonctionnalités sont activées ([Statistiques d'utilisation](./usage-statistics)), les
+exécutions comptabilisent, sans noms, chemins ni nombres exacts : les tranches de processus d'analyse et de sessions et le fait qu'elles soient automatiques
+ou définies, le mode de chevauchement, le périmètre facultatif des embeddings, les pauses, reprises et annulations, les reprises depuis un point de contrôle,
+les constructions d'index vectoriel PostgreSQL, le planificateur des embeddings (plugin ou repli) et le débit des étapes d'analyse et d'embeddings par
+plages, par classe d'appareil (`feature:indexing.*`).
+
+## Pages connexes {#related-pages}
+
+- [Paramètres](./settings) : les autres valeurs par défaut de l'installation, dont la *Limite CPU de l'indexation*.
+- [Tâches d'indexation](../user-guide/indexing-jobs) : l'historique des exécutions, la page d'une exécution et les diagnostics.
+- [Modèles et embeddings](../user-guide/models-and-embeddings) : quel modèle s'exécute sur quel appareil.
+  appareils.

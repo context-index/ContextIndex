@@ -443,6 +443,10 @@ Typ: einer der Werte `Auto`, `WorkingTree`, `Ref`, `RemoteMirror`, `None`.
 | `error` | Zeichenfolge, null zulässig | nein |  |
 | `requestedBy` | Zeichenfolge, null zulässig | nein |  |
 | `timings` | [`IndexRunTimings`](#schema-indexruntimings), null zulässig | nein |  |
+| `phase` | Zeichenfolge, null zulässig | nein |  |
+| `filesProcessed` | Ganzzahl (int32) | nein |  |
+| `embeddingsTotal` | Ganzzahl (int32) | nein |  |
+| `progressUpdatedAt` | Zeichenfolge (date-time), null zulässig | nein |  |
 
 ### `IndexRunTimings` {#schema-indexruntimings}
 
@@ -484,6 +488,10 @@ Typ: einer der Werte `Local`, `Approved`.
 | `indexingMode` | [`IndexingMode`](#schema-indexingmode) | nein |  |
 | `intervalMinutes` | Ganzzahl (int32), null zulässig | nein |  |
 | `embeddingProfileId` | Zeichenfolge, null zulässig | nein |  |
+| `indexingParseWorkers` | Ganzzahl (int32), null zulässig | nein |  |
+| `embeddingSessionsPerDevice` | Ganzzahl (int32), null zulässig | nein |  |
+| `embeddingBatchSize` | Ganzzahl (int32), null zulässig | nein |  |
+| `embeddingQueueDepth` | Ganzzahl (int32), null zulässig | nein |  |
 | `createdAt` | Zeichenfolge (date-time) | nein |  |
 | `updatedAt` | Zeichenfolge (date-time) | nein |  |
 | `folders` | Array von [`SourceFolder`](#schema-sourcefolder) | nein |  |

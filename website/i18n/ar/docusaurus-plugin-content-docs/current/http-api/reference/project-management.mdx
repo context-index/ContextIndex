@@ -441,6 +441,10 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 | `error` | سلسلة نصية، يقبل null | لا |  |
 | `requestedBy` | سلسلة نصية، يقبل null | لا |  |
 | `timings` | [`IndexRunTimings`](#schema-indexruntimings)، يقبل null | لا |  |
+| `phase` | سلسلة نصية، يقبل null | لا |  |
+| `filesProcessed` | عدد صحيح (int32) | لا |  |
+| `embeddingsTotal` | عدد صحيح (int32) | لا |  |
+| `progressUpdatedAt` | سلسلة نصية (date-time)، يقبل null | لا |  |
 
 ### `IndexRunTimings` {#schema-indexruntimings}
 
@@ -482,6 +486,10 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 | `indexingMode` | [`IndexingMode`](#schema-indexingmode) | لا |  |
 | `intervalMinutes` | عدد صحيح (int32)، يقبل null | لا |  |
 | `embeddingProfileId` | سلسلة نصية، يقبل null | لا |  |
+| `indexingParseWorkers` | عدد صحيح (int32)، يقبل null | لا |  |
+| `embeddingSessionsPerDevice` | عدد صحيح (int32)، يقبل null | لا |  |
+| `embeddingBatchSize` | عدد صحيح (int32)، يقبل null | لا |  |
+| `embeddingQueueDepth` | عدد صحيح (int32)، يقبل null | لا |  |
 | `createdAt` | سلسلة نصية (date-time) | لا |  |
 | `updatedAt` | سلسلة نصية (date-time) | لا |  |
 | `folders` | مصفوفة من [`SourceFolder`](#schema-sourcefolder) | لا |  |
