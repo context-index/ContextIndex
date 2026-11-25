@@ -653,9 +653,11 @@ public sealed class MediaCli
         set.Screenshots = registry;
         set.Videos = videos;
         CatalogPropagation.LinkAutomatically(set, id => shots.Deps.TryGetValue(id, out var d) ? d.Keys : new SortedSet<string>());
-        var report = CatalogPropagation.Check(set, files, model.Resx, model.Languages.Select(l => l.Code).ToList(), new SettingsIndex(files),
+        var settings = new SettingsIndex(files);
+        var report = CatalogPropagation.Check(set, files, model.Resx, model.Languages.Select(l => l.Code).ToList(), settings,
             Git.CurrentCommit(root)?[..12], DateTime.UtcNow);
         output($"catalog: {report.Changed.Count} feature(s) changed, {report.New.Count} new, {report.Unchanged} unchanged; flags raised {report.Raised.Count}, open {set.Flags.Count}");
+        ReportUnresolvedSettings(set, settings);
         foreach (var c in report.Changed.Take(Has("--all") ? int.MaxValue : 30)) output($"  changed {c.Feature}: {string.Join(", ", c.Parts)}");
         foreach (var asset in report.Raised.GroupBy(f => f.Asset).Take(Has("--all") ? int.MaxValue : 30))
             output($"  needs regeneration: {asset.Key} ({asset.Count()} feature(s); {asset.First().Chain})");
@@ -674,6 +676,14 @@ public sealed class MediaCli
                       || Has("--strict") && (gaps.ComponentsWithoutFeature.Count > 0 || gaps.ComponentsWithoutUiId.Count > 0 || gaps.MissingTranslations.Count > 0);
         output(failing ? "sync: gaps to fix (see above)" : "sync: done");
         return failing ? 1 : 0;
+    }
+
+    /// <summary>Settings keys of the catalog that name no definition: their changes cannot be detected (a renamed property, a typo).</summary>
+    private void ReportUnresolvedSettings(CatalogSet set, SettingsIndex settings)
+    {
+        var unresolved = settings.Unresolved(set.Features.SelectMany(f => f.Settings));
+        if (unresolved.Count > 0)
+            output($"  warning: {unresolved.Count} settings key(s) without a definition in src/: {string.Join(", ", unresolved.Take(Has("--all") ? int.MaxValue : 10))}{(unresolved.Count > 10 && !Has("--all") ? " ..." : "")}");
     }
 
     // ------------------------------------------------------------------ catalog
@@ -772,9 +782,11 @@ public sealed class MediaCli
             case "check":
             {
                 var languages = LanguageCatalog.Discover(files, config);
-                var report = CatalogPropagation.Check(set, files, new ResxIndex(files, config, languages), languages.Select(l => l.Code).ToList(), new SettingsIndex(files),
+                var settings = new SettingsIndex(files);
+                var report = CatalogPropagation.Check(set, files, new ResxIndex(files, config, languages), languages.Select(l => l.Code).ToList(), settings,
                     Git.CurrentCommit(root)?[..12], DateTime.UtcNow);
                 output($"features: {report.Changed.Count} changed, {report.New.Count} new (fingerprint recorded), {report.Unchanged} unchanged");
+                ReportUnresolvedSettings(set, settings);
                 foreach (var c in report.Changed) output($"  changed {c.Feature}: {string.Join(", ", c.Parts)}");
                 output($"flags raised: {report.Raised.Count}; open flags: {set.Flags.Count}");
                 foreach (var f in report.Raised.Take(Has("--all") ? int.MaxValue : 40)) output($"  {f.Asset}: {f.Chain}");

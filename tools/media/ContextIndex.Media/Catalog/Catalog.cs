@@ -361,7 +361,7 @@ public sealed class CatalogCheckReport
 
 /// <summary>
 /// Change propagation over the catalog: every feature's fingerprint covers its source files, the values of its UI strings in every
-/// language and the lines that define or read its settings. A feature whose fingerprint changed is <c>changed</c>; the change reaches the
+/// language and the exact definitions and reads of its settings (<see cref="SettingsIndex"/>). A feature whose fingerprint changed is <c>changed</c>; the change reaches the
 /// features it is shown in (its parents up to the page) and the features related to it (in either direction); every asset that shows or
 /// explains one of them gets a persistent flag with the reason chain, kept until the asset is regenerated and confirmed.
 /// </summary>
@@ -371,7 +371,7 @@ public static class CatalogPropagation
     /// recorded again instead of being reported as a change of the product.</summary>
     public static string Fingerprint(Feature f, IRepoFiles files, ResxIndex resx, IReadOnlyList<string> languages, SettingsIndex settings) =>
         string.Join('.', SourcesHash(f, files), Hashing.Combine(languages.Select(l => KeyValuePair.Create(l, resx.HashOf(l, f.Resx)))),
-            Hashing.Combine(f.Settings.Select(s => KeyValuePair.Create(s, settings.HashOf(s)))),
+            SettingsIndex.Version + Hashing.Combine(f.Settings.Select(s => KeyValuePair.Create(s, settings.HashOf(s)))),
             Hashing.Short(string.Join('\u0001', f.Sources) + '\u0002' + string.Join('\u0001', f.Resx) + '\u0002' + string.Join('\u0001', f.Settings)));
 
     private static string SourcesHash(Feature f, IRepoFiles files) =>
@@ -404,13 +404,14 @@ public static class CatalogPropagation
             var parts = new List<string>();
             if (a[0] != b[0]) parts.Add("sources");
             if (a[1] != b[1]) parts.Add("strings");
-            if (a[2] != b[2]) parts.Add("settings");
+            // A settings part of an older rule (no version mark) is recorded again: the rule changed, not the product.
+            if (a[2] != b[2] && a[2].StartsWith(SettingsIndex.Version, StringComparison.Ordinal)) parts.Add("settings");
             if (parts.Count == 0)
             {
                 report.Unchanged++;
                 // "changed" stays while an asset flag that this change raised is open (not yet regenerated and confirmed).
                 var open = old.Status == "changed" && set.Flags.Any(x => x.Chain.StartsWith(f.Id + " changed", StringComparison.Ordinal));
-                newStates.Add(old with { Status = open ? "changed" : "unchanged" });
+                newStates.Add(old with { Fingerprint = fp, Status = open ? "changed" : "unchanged" });
                 continue;
             }
             report.Changed.Add(new FeatureChange(f.Id, parts, parts.Contains("sources") ? f.Sources : []));
@@ -502,21 +503,5 @@ public static class CatalogPropagation
             }
         }
         set.Links = links;
-    }
-}
-
-/// <summary>Where settings are defined and read: for <c>ContextIndex:Embeddings:IdleUnloadMinutes</c> every line of the C# and JSON
-/// sources under <c>src/</c> that names its last segment (the options property, the configuration key).</summary>
-public sealed class SettingsIndex(IRepoFiles files, string prefix = "src/")
-{
-    private List<(string Path, string[] Lines)>? sources;
-
-    public string HashOf(string key)
-    {
-        sources ??= files.List(prefix).Where(p => p.EndsWith(".cs", StringComparison.Ordinal) || p.EndsWith(".json", StringComparison.Ordinal))
-            .Select(p => (p, (IRepoFiles.Decode(files.ReadBytes(p) ?? [])).Split('\n'))).ToList();
-        var token = key.Split(':', '.')[^1];
-        if (token.Length < 3) return "short";
-        return Hashing.Combine(sources.SelectMany(s => s.Lines.Where(l => l.Contains(token, StringComparison.Ordinal)).Select((l, i) => KeyValuePair.Create($"{s.Path}#{i}", l.Trim()))));
     }
 }

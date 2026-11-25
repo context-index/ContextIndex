@@ -193,8 +193,11 @@ of the published renders and voice notes; this repository is the source of truth
 
 **Tutorials** (production guide: [docs/TUTORIAL-PLAN.md](docs/TUTORIAL-PLAN.md), 73 planned tutorials) are the third asset type: narrated how-to videos, recorded from the running app (the first one is
 `tutorial-load-chat-model`). They are re-recorded by hand or semi-automatically, so their status does not come from a fingerprint
-alone: `media catalog check` computes every feature's fingerprint (its source files, its strings in every language, the lines that
-define or read its settings), and for each changed feature it flags every asset that shows or explains that feature, the features it is
+alone: `media catalog check` computes every feature's fingerprint (its source files, its strings in every language by exact resource
+key, and the exact definition of each settings key it lists: the options property a configuration path binds to with its type,
+attributes and default, the reads through its parent property, the configured value at that path in the JSON files, and for a
+`runtime:` key the property of that settings class; never every line that merely contains the key's last word, so an unrelated
+`Enabled` or `Email` property elsewhere changes nothing; keys that resolve to no definition are reported as warnings), and for each changed feature it flags every asset that shows or explains that feature, the features it is
 shown in (its parents up to the page) and the features related to it (both directions), with the reason chain
 (`… changed (sources: …) -> shown in … -> explained by tutorial:…`). Flags stay until the asset is regenerated and confirmed with
 `media catalog confirm <asset>`; meanwhile the asset's status in the database is `needs-regeneration` and the feature stays `changed`.
