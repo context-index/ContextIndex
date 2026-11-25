@@ -5857,6 +5857,85 @@
   <data name="EmbHwReasonVectorSpace" xml:space="preserve"><value>Les vecteurs de ce profil ont été produits sur un autre appareil dont les vecteurs diffèrent : le mode automatique garde cet appareil. Pour le déplacer, recalculez sur cet appareil depuis le menu de la ligne.</value></data>
   <data name="EmbRunPausedTitle" xml:space="preserve"><value>Embeddings suspendus pour garder des vecteurs cohérents</value></data>
   <data name="EmbRunPausedText" xml:space="preserve"><value>Les fragments restants demeurent en attente et seront traités par une nouvelle exécution au retour de l’appareil qui a produit les vecteurs. Détails : Administration › Modèles d’embedding › Matériel.</value></data>
+  <data name="EmbHwSpotCheck" xml:space="preserve"><value>Contrôle ponctuel toutes les</value></data>
+  <data name="EmbHwHoursShort" xml:space="preserve"><value>h</value></data>
+  <data name="EmbHwDaysShort" xml:space="preserve"><value>jours</value></data>
+  <data name="EmbHwSpotCheckDefault" xml:space="preserve"><value>{0} (une fois par semaine)</value></data>
+  <data name="EmbHwSpotCheckHelp" xml:space="preserve"><value>Un modèle chargé recalcule les textes de sonde toutes les {0, plural, one {# heure} other {# heures}} et les compare à ses vecteurs. 0 désactive ce contrôle ; un nouveau pilote, une nouvelle version d’ONNX Runtime, un nouveau système d’exploitation ou une autre machine déclenche toujours une nouvelle vérification.</value></data>
+  <data name="EmbHwSpotCheckOff" xml:space="preserve"><value>Désactivé : seuls un nouveau pilote, une nouvelle version d’ONNX Runtime, un nouveau système d’exploitation ou une autre machine font vérifier à nouveau les vecteurs.</value></data>
+  <data name="EmbHwDeviceGone" xml:space="preserve"><value>Demander quand un appareil manque depuis</value></data>
+  <data name="EmbHwDeviceGoneDefault" xml:space="preserve"><value>{0} (par défaut)</value></data>
+  <data name="EmbHwDeviceGoneHelp" xml:space="preserve"><value>Lorsque l’appareil qui a produit les vecteurs d’un profil manque depuis {0, plural, one {# jour} other {# jours}}, vous décidez de la suite. Sur une autre machine, la question est posée immédiatement.</value></data>
+  <data name="EmbHwChecksSaved" xml:space="preserve"><value>Les contrôles des vecteurs ont été enregistrés.</value></data>
+  <data name="EmbHwConsistencyNow" xml:space="preserve"><value>En vigueur : ONNX Runtime {0} · seuil {1} · {2}</value></data>
+  <data name="EmbHwWhenReembed" xml:space="preserve"><value>Quand les vecteurs sont-ils recalculés ?</value></data>
+  <data name="EmbHwWhenNewSpace" xml:space="preserve"><value>Un autre modèle, une autre variante, précision ou taille de vecteur forme un nouvel espace vectoriel : chaque fragment est recalculé.</value></data>
+  <data name="EmbHwWhenReprobe" xml:space="preserve"><value>Un nouveau pilote GPU, une nouvelle version d’ONNX Runtime, un nouveau système d’exploitation ou une autre machine ne font que recalculer les textes de sonde : tant que les vecteurs concordent, rien n’est recalculé.</value></data>
+  <data name="EmbHwWhenPolicy" xml:space="preserve"><value>S’ils diffèrent (sous le seuil), la politique de repli décide : suspendre, continuer en marquant ou changer d’espace vectoriel.</value></data>
+  <data name="EmbHwWhenDeviceGone" xml:space="preserve"><value>Si l’appareil qui a produit les vecteurs manque depuis {0, plural, one {# jour} other {# jours}} ou n’est pas sur cette machine, vous choisissez : recalculer ici, continuer en marquant ou attendre encore.</value></data>
+  <data name="EmbHwWhenNeverMixed" xml:space="preserve"><value>Les vecteurs d’appareils qui diffèrent ne sont jamais mélangés dans un espace vectoriel ; un espace vectoriel quitté conserve ses vecteurs 30 jours.</value></data>
+  <data name="EmbHwCheckNow" xml:space="preserve"><value>Vérifier les vecteurs maintenant</value></data>
+  <data name="EmbHwCheckNowNamed" xml:space="preserve"><value>Vérifier maintenant les vecteurs de {0}</value></data>
+  <data name="EmbHwCheckDone" xml:space="preserve"><value>Les vecteurs de {0} concordent (cosinus minimal {1}).</value></data>
+  <data name="EmbHwCheckDrift" xml:space="preserve"><value>Les vecteurs de {0} diffèrent (cosinus minimal {1}) ; la politique de repli s’applique.</value></data>
+  <data name="EmbHwCheckNotLoaded" xml:space="preserve"><value>{0} n’est pas chargé ; ses vecteurs seront vérifiés au prochain chargement.</value></data>
+  <data name="EmbHwDecided" xml:space="preserve"><value>La décision a été enregistrée.</value></data>
+  <data name="EmbHwCheckedOk" xml:space="preserve"><value>vérifié le {0} : les vecteurs concordent</value></data>
+  <data name="EmbHwCheckedDiffers" xml:space="preserve"><value>vérifié le {0} : les vecteurs diffèrent</value></data>
+  <data name="EmbHwDrifted" xml:space="preserve"><value>Embeddings suspendus : {0} produit désormais d’autres vecteurs que ceux de cet espace vectoriel ({1}). Recalculez sur cet appareil ou choisissez une autre politique de repli.</value></data>
+  <data name="EmbHwDecisionTitle" xml:space="preserve"><value>L’appareil qui a produit ces vecteurs n’est pas disponible sur cette machine</value></data>
+  <data name="EmbHwDecisionMachine" xml:space="preserve"><value>{0} a produit ces vecteurs sur une autre machine.</value></data>
+  <data name="EmbHwDecisionDeviceGone" xml:space="preserve"><value>{0} a produit ces vecteurs et manque depuis le {1}.</value></data>
+  <data name="EmbHwDecisionHint" xml:space="preserve"><value>Rien n’est mélangé entre-temps. Recalculer ici : chaque fragment est recalculé sur {0}, les anciens vecteurs sont conservés 30 jours. Continuer en marquant : calculer sur l’appareil disponible et recalculer ces vecteurs si {1} revient. Attendre encore : la question est reposée dans {2, plural, one {# jour} other {# jours}}.</value></data>
+  <data name="EmbHwDecideHere" xml:space="preserve"><value>Recalculer ici sur {0}</value></data>
+  <data name="EmbHwDecideMark" xml:space="preserve"><value>Continuer en marquant</value></data>
+  <data name="EmbHwDecideWait" xml:space="preserve"><value>Attendre encore</value></data>
+  <data name="EmbHwWaiting" xml:space="preserve"><value>En attente de {0} jusqu’au {1}.</value></data>
+  <data name="EmbHwMissingSince" xml:space="preserve"><value>{0} manque depuis le {1} ; la question est posée après {2, plural, one {# jour} other {# jours}}.</value></data>
+  <data name="EmbHwOtherMachine" xml:space="preserve"><value>Ces vecteurs ont été produits sur une autre machine : ils sont comparés à l’appareil de cette machine au chargement du modèle.</value></data>
+  <data name="EmbHwSpaceDetails" xml:space="preserve"><value>Détails de l’espace vectoriel</value></data>
+  <data name="EmbHwSpaceModel" xml:space="preserve"><value>Modèle</value></data>
+  <data name="EmbHwSpaceKey" xml:space="preserve"><value>Clé du modèle</value></data>
+  <data name="EmbHwSpaceMadeBy" xml:space="preserve"><value>Vecteurs produits par</value></data>
+  <data name="EmbHwSpaceSince" xml:space="preserve"><value>depuis le {0}</value></data>
+  <data name="EmbHwSpaceDriver" xml:space="preserve"><value>Pilote</value></data>
+  <data name="EmbHwSpaceRuntime" xml:space="preserve"><value>ONNX Runtime</value></data>
+  <data name="EmbHwSpaceOs" xml:space="preserve"><value>Système d’exploitation</value></data>
+  <data name="EmbHwSpaceLastCheck" xml:space="preserve"><value>Dernière vérification</value></data>
+  <data name="EmbHwSpaceNextCheck" xml:space="preserve"><value>Prochain contrôle ponctuel</value></data>
+  <data name="EmbHwSpaceThreshold" xml:space="preserve"><value>Seuil</value></data>
+  <data name="EmbHwSpacePolicy" xml:space="preserve"><value>Politique de repli</value></data>
+  <data name="EmbHwSpacePolicyOwn" xml:space="preserve"><value>{0} (choisie pour cet espace vectoriel)</value></data>
+  <data name="EmbHwSpaceCheckOff" xml:space="preserve"><value>désactivé</value></data>
+  <data name="EmbHwSpaceNotMeasured" xml:space="preserve"><value>pas encore mesuré</value></data>
+  <data name="EmbHwSpaceDevices" xml:space="preserve"><value>Chaque appareil comparé à ces vecteurs</value></data>
+  <data name="EmbHwCheckOk" xml:space="preserve"><value>{0} : les vecteurs concordent (cosinus minimal {1})</value></data>
+  <data name="EmbHwCheckDiffers" xml:space="preserve"><value>{0} : les vecteurs diffèrent (cosinus minimal {1})</value></data>
+  <data name="EmbHwCheckUnmeasured" xml:space="preserve"><value>{0} : comparaison impossible</value></data>
+  <data name="EmbHwDeviceDriver" xml:space="preserve"><value>pilote {0}</value></data>
+  <data name="EmbHwTriggerLoad" xml:space="preserve"><value>au chargement</value></data>
+  <data name="EmbHwTriggerReprobe" xml:space="preserve"><value>après un changement</value></data>
+  <data name="EmbHwTriggerSpotCheck" xml:space="preserve"><value>contrôle ponctuel</value></data>
+  <data name="EmbHwTriggerManual" xml:space="preserve"><value>vérifié par un administrateur</value></data>
+  <data name="EmbHwChangeMachine" xml:space="preserve"><value>autre machine</value></data>
+  <data name="EmbHwChangeOs" xml:space="preserve"><value>système d’exploitation mis à jour</value></data>
+  <data name="EmbHwChangeDriver" xml:space="preserve"><value>pilote GPU modifié</value></data>
+  <data name="EmbHwChangeRuntime" xml:space="preserve"><value>ONNX Runtime mis à jour</value></data>
+  <data name="EmbHwChangeProbes" xml:space="preserve"><value>nouveaux textes de sonde</value></data>
+  <data name="EmbHwChangeUnknown" xml:space="preserve"><value>ses vecteurs ont changé</value></data>
+  <data name="EmbProfileVectors" xml:space="preserve"><value>Vecteurs : {0}</value></data>
+  <data name="EmbProfileVectorsDecision" xml:space="preserve"><value>décision requise</value></data>
+  <data name="EmbRunPausedLink" xml:space="preserve"><value>Afficher l’espace vectoriel</value></data>
+  <data name="LuUnloadedDriverChanged" xml:space="preserve"><value>Déchargé, car le pilote GPU a changé ; ses vecteurs sont revérifiés au chargement</value></data>
+  <data name="NtfType_embedding_vectors_drifted" xml:space="preserve"><value>Vecteurs modifiés sur un appareil (cohérence des vecteurs)</value></data>
+  <data name="NtfTitle_embedding_vectors_drifted" xml:space="preserve"><value>Autres vecteurs sur {1} pour « {0} »</value></data>
+  <data name="NtfBody_embedding_vectors_drifted" xml:space="preserve"><value>{1} produit désormais d’autres vecteurs que ceux de l’espace vectoriel (cosinus minimal {2}). La politique de repli s’applique ; les vecteurs ne sont jamais mélangés. Recalculez sur cet appareil depuis l’onglet « Matériel » pour y continuer.</value></data>
+  <data name="NtfType_embedding_decision_needed" xml:space="preserve"><value>Espace vectoriel en attente de décision</value></data>
+  <data name="NtfTitle_embedding_decision_needed" xml:space="preserve"><value>L’appareil qui a produit les vecteurs de « {0} » n’est pas disponible</value></data>
+  <data name="NtfBody_embedding_decision_needed" xml:space="preserve"><value>{1} a produit ces vecteurs et n’est pas disponible sur cette machine. Décidez dans l’onglet « Matériel » : recalculer ici (les anciens vecteurs sont conservés 30 jours), continuer en marquant ou attendre encore.</value></data>
+  <data name="Svc_EmbeddingSpotCheckHoursRange" xml:space="preserve"><value>L’intervalle du contrôle ponctuel doit être compris entre 0 (désactivé) et 8760 heures (vide : 168, une fois par semaine).</value></data>
+  <data name="Svc_EmbeddingDeviceGoneDaysRange" xml:space="preserve"><value>Le nombre de jours d’absence d’un appareil doit être compris entre 1 et 365 (vide : 7).</value></data>
+  <data name="Svc_EmbeddingVectorSpaceDecisionInvalid" xml:space="preserve"><value>Choisissez "re-embed-here", "continue-mark" ou "keep-waiting".</value></data>
   <data name="NtfType_embedding_paused" xml:space="preserve"><value>Embeddings suspendus (cohérence des vecteurs)</value></data>
   <data name="NtfTitle_embedding_paused" xml:space="preserve"><value>Embeddings suspendus pour « {0} »</value></data>
   <data name="NtfBody_embedding_paused" xml:space="preserve"><value>L’appareil disponible produirait d’autres vecteurs que ceux enregistrés. Rien n’est perdu ; les embeddings reprennent au retour de cet appareil, ou choisissez une autre politique dans l’onglet Matériel.</value></data>

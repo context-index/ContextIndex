@@ -80,6 +80,8 @@ public static class NotificationCatalog
         new(NotificationEventTypes.EmbeddingUnavailable, NotificationGroups.AiModels, NotificationSeverity.Warning, true, InApp, ScopeSystem),
         new(NotificationEventTypes.EmbeddingPaused, NotificationGroups.AiModels, NotificationSeverity.Warning, true, InApp, ScopeSystem),
         new(NotificationEventTypes.EmbeddingResumed, NotificationGroups.AiModels, NotificationSeverity.Info, true, InApp, ScopeSystem),
+        new(NotificationEventTypes.EmbeddingVectorsDrifted, NotificationGroups.AiModels, NotificationSeverity.Warning, true, InApp, ScopeSystem),
+        new(NotificationEventTypes.EmbeddingDecisionNeeded, NotificationGroups.AiModels, NotificationSeverity.Warning, true, InApp, ScopeSystem),
         new(NotificationEventTypes.AiModelLoaded, NotificationGroups.AiModels, NotificationSeverity.Info, true, [], ScopeSystem),
         new(NotificationEventTypes.AiModelUnloaded, NotificationGroups.AiModels, NotificationSeverity.Info, true, [], ScopeSystem),
         new(NotificationEventTypes.AiModelLoadFailed, NotificationGroups.AiModels, NotificationSeverity.Warning, true, InApp, ScopeSystem),

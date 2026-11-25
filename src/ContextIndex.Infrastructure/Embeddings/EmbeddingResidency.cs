@@ -11,8 +11,13 @@ public static class EmbeddingUnloadKinds
     public const string Idle = "idle";
     /// <summary>It was idle on a GPU a chat model needed: unloaded so that the chat model gets the GPU's memory.</summary>
     public const string GpuForChat = "gpu-for-chat";
+    /// <summary>
+    /// The driver of the GPU it ran on changed while it was loaded: unloaded so that its next use loads it with the new driver, which embeds
+    /// the probe texts again and compares them with the vectors its space holds.
+    /// </summary>
+    public const string DriverChanged = "driver-changed";
 
-    public static readonly IReadOnlyList<string> All = [Manual, Idle, GpuForChat];
+    public static readonly IReadOnlyList<string> All = [Manual, Idle, GpuForChat, DriverChanged];
 }
 
 /// <summary>The last unload of a profile's model: why, when, by whom, where it ran, and for which chat model it made room.</summary>
@@ -37,6 +42,7 @@ public sealed record EmbeddingUnloadInfo
     {
         EmbeddingUnloadKinds.Idle => $"idle ({IdleMinutes} min without use)",
         EmbeddingUnloadKinds.GpuForChat => $"GPU memory for the chat model {ForModel}" + (DeviceName is { Length: > 0 } device ? $" on {device}" : ""),
+        EmbeddingUnloadKinds.DriverChanged => "the driver of " + (DeviceName is { Length: > 0 } gpu ? gpu : "its GPU") + " changed",
         _ => "unloaded by " + Actor,
     };
 }

@@ -467,6 +467,28 @@ ağırlıkların bir kopyasını video belleğinde tutar; paylaşılan bir GPU'd
 çalışabilir (<span class="ci-ui">Yerleşim eklentileri</span>, `PUT /api/v1/admin/embedding-hardware/profiles/{id}/placement`). Geçerli
 bir lisans yoksa ya da eklenti başarısız olursa yerleşik yerleşim kullanılır (`embedding-hardware.placement-fell-back`).
 
+### Vektörler ne zaman yeniden gömülür {#vector-checks}
+
+<span class="ci-ui">Vektörler ne zaman yeniden gömülür?</span> (Donanım sekmesi, *Vektör tutarlılığı*):
+
+- Başka bir model, varyant, duyarlık ya da vektör boyutu yeni bir vektör uzayıdır: her parça yeniden gömülür.
+- Yeni bir GPU sürücüsü, ONNX Runtime, işletim sistemi ya da başka bir makine yalnızca sınama metinlerini yeniden çalıştırır: vektörler eşleştiği sürece hiçbir şey yeniden gömülmez.
+- Farklıysalar (eşiğin altında) yedek ilke karar verir: duraklat, işaretleyerek devam et ya da vektör uzayını değiştir.
+- Vektörleri üreten cihaz ayarlanan gün sayısı boyunca eksik kalırsa ya da bu makinede değilse siz seçersiniz: burada yeniden göm, işaretleyerek devam et ya da beklemeyi sürdür.
+- Farklı cihazların vektörleri bir vektör uzayında asla karıştırılmaz; bırakılan bir vektör uzayı vektörlerini 30 gün saklar.
+
+**Vektörlerin neyle üretildiği.** Her sınama GPU sürücüsünü (DirectML: bağdaştırıcının kullanıcı modu sürücüsü; CoreML: macOS sürümü), işletim sistemini ve makinenin karma değerli bir parmak izini kaydeder; her vektör uzayı da vektörlerini üreten cihazın sınamasını saklar. Sonraki her karşılaştırma (başka bir cihaz, yeni bir sürücü, örnek denetim) bu vektörlerin üretildiği hâliyle yapılır. Donanım sekmesindeki her profil satırında <span class="ci-ui">Vektör uzayı ayrıntıları</span> bulunur: model ve duyarlık, model anahtarı, sürücüsü, ONNX Runtime ve işletim sistemiyle birlikte cihaz, son denetim (<span class="ci-ui">yüklenirken</span>, <span class="ci-ui">bir değişiklikten sonra</span>, <span class="ci-ui">örnek denetim</span>, <span class="ci-ui">bir yönetici tarafından denetlendi</span>) ve sonraki örnek denetim, kullanılan eşik ve yedek ilke ile bu vektörlerle karşılaştırılan her cihaz. Modeller sekmesindeki profil tablosu her yerel profil için bir satır gösterir (<span class="ci-ui">Vektörler: …</span>); duraklatılmış bir dizinleme çalıştırması <span class="ci-ui">Vektör uzayını göster</span> bağlantısını sunar.
+
+**Sürücü güncellemeleri ve örnek denetimler.** Yeni bir sürücü, model bir sonraki yüklemede sınama metinlerini yeniden çalıştırır; GPU sürücüsü değişirken yüklü olan bir model yeniden yüklenir (saatte bir denetlenir). <span class="ci-ui">Örnek denetim aralığı</span> (varsayılan 168 saat; 0 kapatır) yüklü bir modelin cihazında sınama metinlerini yeniden gömer; satırın "⋯" menüsündeki <span class="ci-ui">Vektörleri şimdi denetle</span> bunu hemen yapar. Cihazın kendi vektörleri eşiğin altına kaydıysa yedek ilke uygulanır ve yöneticiler *Bir cihazda vektörler değişti* bildirimini alır. *… üzerinde yeniden göm* profili bu cihazın yeni bir vektör uzayına taşır (model anahtarı yeni bir işaret alır; eski vektörler 30 gün saklanır).
+
+**Geri gelmeyen bir cihaz ya da başka bir makinedeki veri klasörü.** Bir profilin vektörlerini üreten cihaz <span class="ci-ui">Bir cihaz şu süre eksik olunca sor</span> (varsayılan 7 gün) eksik kalırsa ya da veri klasörü, cihazları aynı vektörleri üretmeyen başka bir makinede çalışıyorsa, satır <span class="ci-ui">Bu vektörleri üreten cihaz bu makinede kullanılamıyor</span> sorusunu gösterir ve yöneticiler *Vektör uzayı karar bekliyor* bildirimini alır:
+
+- <span class="ci-ui">Burada … üzerinde yeniden göm</span>: her parça, modelin şu anda planlandığı cihazda yeniden gömülür; eski vektörler 30 gün saklanır.
+- <span class="ci-ui">İşaretleyerek devam et</span>: vektör uzayı *işaretleyerek devam et* ilkesini alır: eldeki cihazda göm ve özgün cihaz geri gelirse bu vektörleri yeniden göm.
+- <span class="ci-ui">Beklemeyi sürdür</span>: aynı gün sayısından sonra yeniden sorulur.
+
+Cihazı aynı vektörleri üreten başka bir makinede (örneğin başka bir işlemcide fp32 model) bu cihaz vektör uzayını sormadan devralır. Bu arada hiçbir şey karıştırılmaz. API: `PUT /api/v1/admin/embedding-hardware/vector-checks` (`spotCheckHours` 0–8760, `deviceGoneDays` 1–365), `POST /api/v1/admin/embedding-hardware/profiles/{id}/vector-space/decision` (`re-embed-here`, `continue-mark`, `keep-waiting`), `POST /api/v1/admin/embedding-hardware/profiles/{id}/vector-space/check`; genel bakış her profilin `vectorSpace` kimliğini listeler. Denetim kaydına yazılır: `embedding-hardware.vector-checks-changed`, `embedding-hardware.reprobed`, `embedding-hardware.spot-checked`, `embedding-hardware.machine-changed`, `embedding-hardware.device-gone`, `embedding-profile.vector-space-decided`.
+
 ### Boşta kalınca bellekten kaldırma ve sohbet modelleriyle paylaşılan GPU'lar {#idle-unload}
 
 Yüklü bir yerel model, bellekten kaldırılana kadar belleğini tutar (CPU'da dosyalarının yaklaşık iki katı, bir GPU'da video belleği).

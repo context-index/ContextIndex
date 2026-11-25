@@ -244,6 +244,16 @@ public static class ApiRequestExamples
             new("pause", "Pause and notify (the default)", new SetEmbeddingConsistencyRequest("pause", null)),
             new("switch", "Switch the vector space, stricter threshold", new SetEmbeddingConsistencyRequest("switch-space", 0.9999)),
         ],
+        [typeof(SetEmbeddingVectorChecksRequest)] =
+        [
+            new("defaults", "Weekly spot checks, a decision after 7 days", new SetEmbeddingVectorChecksRequest(null, null)),
+            new("daily", "Daily spot checks, a decision after 3 days", new SetEmbeddingVectorChecksRequest(24, 3)),
+        ],
+        [typeof(DecideEmbeddingVectorSpaceRequest)] =
+        [
+            new("here", "Re-embed on this machine's device", new DecideEmbeddingVectorSpaceRequest("re-embed-here")),
+            new("wait", "Keep waiting for the device", new DecideEmbeddingVectorSpaceRequest("keep-waiting")),
+        ],
         [typeof(SetEmbeddingSessionsRequest)] =
         [
             new("automatic", "Automatic", new SetEmbeddingSessionsRequest(null)),

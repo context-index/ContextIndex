@@ -254,4 +254,94 @@ public sealed class EmbeddingHardwareApiTests(EmbeddingHardwareApiTests.Fixture 
             await admin.GetAsync(Url + "?refresh=true", Ct);
         }
     }
+
+    [Fact]
+    public async Task The_vector_checks_are_validated_stored_audited_and_shown()
+    {
+        var admin = await fixture.AdminAsync();
+        var reader = await fixture.LoginAsync("eh-reader", WebTestFactory.UserPassword);
+        Assert.Equal(HttpStatusCode.Forbidden, (await reader.PutAsJsonAsync(Url + "/vector-checks", new { spotCheckHours = 24 }, Ct)).StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, (await admin.PutAsJsonAsync(Url + "/vector-checks", new { spotCheckHours = 9000 }, Ct)).StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, (await admin.PutAsJsonAsync(Url + "/vector-checks", new { deviceGoneDays = 0 }, Ct)).StatusCode);
+        try
+        {
+            var result = await JsonAsync(await admin.PutAsJsonAsync(Url + "/vector-checks", new { spotCheckHours = 24, deviceGoneDays = 3 }, Ct));
+            Assert.True(result.GetProperty("changed").GetBoolean());
+            Assert.Equal("24|3", result.GetProperty("value").GetString());
+            var overview = await JsonAsync(await admin.GetAsync(Url, Ct));
+            Assert.Equal(24, overview.GetProperty("spotCheckHours").GetInt32());
+            Assert.Equal(3, overview.GetProperty("deviceGoneDaysOwn").GetInt32());
+            Assert.Equal(EmbeddingConsistency.Runtime, overview.GetProperty("onnxRuntime").GetString());
+            Assert.Contains(await AuditAsync("embedding-hardware.vector-checks-changed"),
+                a => a.Actor == "admin" && a.Details == "spot check default (every 168 h), decision after default (7 days) → spot check every 24 h, decision after 3 days");
+        }
+        finally
+        {
+            await JsonAsync(await admin.PutAsJsonAsync(Url + "/vector-checks", new { spotCheckHours = (int?)null, deviceGoneDays = (int?)null }, Ct));
+        }
+    }
+
+    [Fact]
+    public async Task A_pending_decision_is_shown_answered_and_audited()
+    {
+        var admin = await fixture.AdminAsync();
+        using (var scope = fixture.Services.CreateScope())
+            await scope.ServiceProvider.GetRequiredService<IEmbeddingProfileStore>()
+                .SaveAsync(ModelCatalog.CreateProfile(ModelCatalog.Find(ModelCatalog.DefaultModelId)!, "eh-vs", "Vector space"));
+        var guard = fixture.Services.GetRequiredService<EmbeddingVectorGuard>();
+        await guard.Store.GetAsync(Ct);
+        EmbeddingProfile profile;
+        using (var scope = fixture.Services.CreateScope())
+            profile = (await scope.ServiceProvider.GetRequiredService<IEmbeddingProfileStore>().GetAsync("eh-vs", Ct))!;
+        // The space was made on the NVIDIA GPU of another machine: a decision is pending.
+        guard.Establish(profile, Nvidia, "NVIDIA GeForce RTX 5080 Laptop GPU", EmbeddingVectorSpaceOrigins.Established);
+        guard.Store.Update(data => data with
+        {
+            Spaces = data.Spaces.Select(s => s.ModelKey == profile.ModelKey ? s with
+            {
+                Machine = "another-machine", Decision = new EmbeddingVectorSpaceDecision { Kind = EmbeddingVectorSpaceDecisionKinds.MachineChanged, Since = DateTimeOffset.UtcNow, Device = Nvidia },
+            } : s).ToList(),
+        });
+
+        JsonElement Space(JsonElement overview) =>
+            overview.GetProperty("profiles").EnumerateArray().Single(p => p.GetProperty("profileId").GetString() == "eh-vs").GetProperty("vectorSpace");
+        var space = Space(await JsonAsync(await admin.GetAsync(Url, Ct)));
+        Assert.Equal(EmbeddingVectorSpaceDecisionKinds.MachineChanged, space.GetProperty("decision").GetProperty("kind").GetString());
+        Assert.True(space.GetProperty("otherMachine").GetBoolean());
+        Assert.Equal("int8", space.GetProperty("precision").GetString());
+        Assert.Equal(EmbeddingDevices.Cpu, space.GetProperty("hereDevice").GetString());
+
+        Assert.Equal(HttpStatusCode.BadRequest, (await admin.PostAsJsonAsync(Url + "/profiles/eh-vs/vector-space/decision", new { decision = "explode" }, Ct)).StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, (await admin.PostAsJsonAsync(Url + "/profiles/eh-ollama/vector-space/decision", new { decision = "keep-waiting" }, Ct)).StatusCode);
+
+        var wait = await JsonAsync(await admin.PostAsJsonAsync(Url + "/profiles/eh-vs/vector-space/decision", new { decision = "keep-waiting" }, Ct));
+        Assert.Equal("keep-waiting", wait.GetProperty("decision").GetString());
+        space = Space(await JsonAsync(await admin.GetAsync(Url, Ct)));
+        Assert.False(space.TryGetProperty("decision", out var none) && none.ValueKind != JsonValueKind.Null);
+        Assert.True(space.TryGetProperty("waitUntil", out var until) && until.ValueKind == JsonValueKind.String);
+
+        await JsonAsync(await admin.PostAsJsonAsync(Url + "/profiles/eh-vs/vector-space/decision", new { decision = "continue-mark" }, Ct));
+        space = Space(await JsonAsync(await admin.GetAsync(Url, Ct)));
+        Assert.Equal(EmbeddingFallbackPolicies.ContinueAndMark, space.GetProperty("policyOwn").GetString());
+        Assert.Equal(EmbeddingFallbackPolicies.ContinueAndMark, space.GetProperty("policy").GetString());
+
+        // Re-embed here: the space moves to this machine's device (the CPU for the int8 model), the old one is kept.
+        var here = await JsonAsync(await admin.PostAsJsonAsync(Url + "/profiles/eh-vs/vector-space/decision", new { decision = "re-embed-here" }, Ct));
+        Assert.True(here.GetProperty("changed").GetBoolean());
+        Assert.NotEqual(profile.ModelKey, here.GetProperty("modelKey").GetString());
+        Assert.Contains(profile.ModelKey, guard.RetainedKeys());
+        Assert.Equal(EmbeddingDevices.Cpu, guard.Space(here.GetProperty("modelKey").GetString()!)!.ReferenceDevice);
+
+        var decided = (await AuditAsync("embedding-profile.vector-space-decided")).Where(a => a.Target == "eh-vs" && a.Success).ToList();
+        Assert.Equal(3, decided.Count);
+        Assert.Contains("decision machine-changed, policy global → keep-waiting", decided[0].Details, StringComparison.Ordinal);
+        Assert.Contains("→ continue-mark", decided[1].Details, StringComparison.Ordinal);
+        Assert.Contains("→ re-embed-here (new vector space", decided[2].Details, StringComparison.Ordinal);
+        Assert.Contains(await AuditAsync("embedding-profile.vector-space-switched"), a => a.Target == "eh-vs" && a.Actor == "admin");
+
+        // A model that is not loaded is checked when it loads next.
+        var check = await JsonAsync(await admin.PostAsync(Url + "/profiles/eh-vs/vector-space/check", null, Ct));
+        Assert.False(check.GetProperty("checked").GetBoolean());
+        Assert.Contains(await AuditAsync("embedding-hardware.spot-checked"), a => a.Target == "eh-vs" && a.Details!.Contains("not loaded", StringComparison.Ordinal));
+    }
 }

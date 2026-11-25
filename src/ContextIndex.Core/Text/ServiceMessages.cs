@@ -144,6 +144,9 @@ public static class ServiceMessages
     public const string EmbeddingPlacementStrategyUnknown = "The placement strategy '{0}' is not offered by an active plugin.";
     public const string EmbeddingPlacementSettingsInvalid = "The settings of the placement strategy are invalid: {0}";
     public const string EmbeddingVectorSpaceDeviceInvalid = "Choose \"cpu\" or \"gpu:<id>\" of a GPU that can run this model now.";
+    public const string EmbeddingSpotCheckHoursRange = "The spot check interval must be between 0 (off) and 8760 hours (empty: 168, once a week).";
+    public const string EmbeddingDeviceGoneDaysRange = "The days a device may be missing must be between 1 and 365 (empty: 7).";
+    public const string EmbeddingVectorSpaceDecisionInvalid = "Choose \"re-embed-here\", \"continue-mark\" or \"keep-waiting\".";
     public const string DirectMlAdminOnly = "Only administrators can install or remove the DirectML redistributable.";
     public const string DirectMlNotNeeded = "The DirectML redistributable is not needed here: this system's DirectML is recent enough, it is installed already, or this build or system does not use DirectML.";
     public const string DirectMlUnsupportedArchitecture = "There is no DirectML redistributable for this processor architecture.";

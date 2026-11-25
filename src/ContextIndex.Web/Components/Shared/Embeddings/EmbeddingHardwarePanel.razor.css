@@ -9,3 +9,4 @@
 .ci-ehp-default { max-width: 520px; }
 .ci-ehp-title { display: inline-flex; align-items: center; gap: 4px; }
 ::deep th.ci-ehp-col-hardware, ::deep td.ci-ehp-col-hardware { min-width: min(17rem, 60vw); }
+.ci-ehp-rules { display: flex; flex-direction: column; gap: 4px; padding-inline-start: 18px; }
