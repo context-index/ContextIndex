@@ -570,6 +570,11 @@ curl -X POST \
 | `unit` | سلسلة نصية | لا | القيمة الافتراضية: `items`. |
 | `workers` | مصفوفة من [`IndexWorkerProgress`](#schema-indexworkerprogress) | لا |  |
 | `note` | سلسلة نصية، يقبل null | لا |  |
+| `queuedItems` | عدد صحيح (int64) | لا |  |
+| `queueDevice` | سلسلة نصية، يقبل null | لا |  |
+| `elapsedSeconds` | عدد (double)، يقبل null | لا |  |
+| `percent` | عدد (double)، يقبل null | لا |  |
+| `estimating` | قيمة منطقية | لا |  |
 
 ### `IndexWorkerProgress` {#schema-indexworkerprogress}
 
