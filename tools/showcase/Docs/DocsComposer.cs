@@ -54,6 +54,7 @@ public sealed class DocsComposer(ShowcaseOptions options, string captureDirector
         page.PageError += (_, error) => log($"  page error: {error}");
 
         var data = new JsonObject();
+        var comparisons = new SortedDictionary<string, Comparison>(StringComparer.Ordinal);
         long bytes = 0;
         var failures = new List<string>();
         var checkedImages = 0;
@@ -71,10 +72,13 @@ public sealed class DocsComposer(ShowcaseOptions options, string captureDirector
             written.Add(Path.GetFullPath(file));
 
             if (options.CheckMarkers && only is not null && !only.Any(o => name.StartsWith(o, StringComparison.Ordinal))) continue;
+            if (options.Themes is { } themes && !themes.Contains(theme)) continue;
             JsonObject entry;
-            if (only is not null && !only.Any(o => name.StartsWith(o, StringComparison.Ordinal))
-                && existing[name]?[language]?[theme] is JsonObject kept && File.Exists(file))
+            if (only is not null && !only.Any(o => name.StartsWith(o, StringComparison.Ordinal)))
             {
+                // --only: the other screenshots are neither composed nor touched; their metadata stays (also when the image is not in
+                // this checkout, as in a staging folder of tools/media).
+                if (existing[name]?[language]?[theme] is not JsonObject kept) continue;
                 entry = (JsonObject)kept.DeepClone();
             }
             else
@@ -128,6 +132,8 @@ public sealed class DocsComposer(ShowcaseOptions options, string captureDirector
                     }
                     """, Convert.ToBase64String(png)));
                 Directory.CreateDirectory(Path.GetDirectoryName(file)!);
+                if (options.CompareWith is { } compareRoot)
+                    comparisons[relative] = await CompareAsync(page, optimized, Path.Combine(compareRoot, relative.Replace('/', Path.DirectorySeparatorChar)));
                 await File.WriteAllBytesAsync(file, optimized);
                 bytes += optimized.Length;
                 var width = double.Parse((await page.Locator("body").GetAttributeAsync("data-width"))!, System.Globalization.CultureInfo.InvariantCulture);
@@ -148,6 +154,10 @@ public sealed class DocsComposer(ShowcaseOptions options, string captureDirector
             byName[language] = byLanguage;
             byLanguage[theme] = entry;
         }
+
+        if (options.CompareWith is not null)
+            await File.WriteAllTextAsync(Path.Combine(options.ScreenshotsDirectory, "compare.json"),
+                JsonSerializer.Serialize(comparisons, new JsonSerializerOptions(JsonSerializerDefaults.Web) { WriteIndented = true }) + "\n");
 
         if (options.CheckMarkers)
         {
@@ -193,6 +203,34 @@ public sealed class DocsComposer(ShowcaseOptions options, string captureDirector
             await File.WriteAllTextAsync(dataFile, merged.ToJsonString(new JsonSerializerOptions { WriteIndented = true }) + "\n");
         }
         log($"Documentation screenshots: {bytes / 1024} KB written to {imageRoot}");
+    }
+
+    /// <summary>How a newly composed image differs from the previous one (tools/media keeps the previous file when nothing visible changed).</summary>
+    public sealed record Comparison(bool Previous, bool SameSize, long Different, long Pixels);
+
+    /// <summary>
+    /// Compares a new image with the previous one in the browser (both decoded by Chromium, which reads WebP): the number of pixels whose
+    /// colour differs by more than 10 of 255 in a channel (encoder and anti-aliasing noise stays below).
+    /// </summary>
+    private static async Task<Comparison> CompareAsync(IPage page, byte[] image, string previous)
+    {
+        if (!File.Exists(previous)) return new Comparison(false, false, 0, 0);
+        var mime = previous.EndsWith(".png", StringComparison.OrdinalIgnoreCase) ? "image/png" : "image/webp";
+        var result = await page.EvaluateAsync<double[]>("""
+            async ([a, b, mime]) => {
+                const load = async data => { const i = new Image(); i.src = `data:${mime};base64,` + data; await i.decode(); return i; };
+                const [x, y] = [await load(a), await load(b)];
+                if (x.naturalWidth !== y.naturalWidth || x.naturalHeight !== y.naturalHeight) return [0, 0, x.naturalWidth * x.naturalHeight];
+                const pixels = c => { const k = document.createElement('canvas'); k.width = c.naturalWidth; k.height = c.naturalHeight;
+                    const g = k.getContext('2d'); g.drawImage(c, 0, 0); return g.getImageData(0, 0, k.width, k.height).data; };
+                const [p, q] = [pixels(x), pixels(y)];
+                let different = 0;
+                for (let i = 0; i < p.length; i += 4)
+                    if (Math.abs(p[i] - q[i]) > 10 || Math.abs(p[i + 1] - q[i + 1]) > 10 || Math.abs(p[i + 2] - q[i + 2]) > 10 || Math.abs(p[i + 3] - q[i + 3]) > 10) different++;
+                return [1, different, p.length / 4];
+            }
+            """, new object[] { Convert.ToBase64String(image), Convert.ToBase64String(await File.ReadAllBytesAsync(previous)), mime });
+        return new Comparison(true, result[0] > 0, (long)result[1], (long)result[2]);
     }
 
     /// <summary>A lock between generator processes: the file is held open exclusively (and deleted when closed).</summary>

@@ -1,0 +1,92 @@
+using ContextIndex.Media;
+using ContextIndex.Media.Analysis;
+using ContextIndex.Media.Changes;
+using ContextIndex.Media.Infrastructure;
+using ContextIndex.Media.Screenshots;
+
+namespace ContextIndex.UnitTests.Media;
+
+/// <summary>
+/// The dependency tracking on this repository's real UI and registry: changes applied in memory (the working tree is not touched)
+/// to a real dashboard component, a shared component of the layout and a real Arabic translation.
+/// </summary>
+public sealed class RealRepositoryMediaTests
+{
+    private static readonly Lazy<(string Root, MediaConfig Config, ScreenshotRegistry Registry, ShotSet Current)> State = new(() =>
+    {
+        var root = FindRoot();
+        var config = MediaConfig.LoadFrom(root);
+        var registry = ScreenshotRegistry.Load(Path.Combine(root, config.Screenshots.Registry));
+        var files = new WorkingTreeFiles(root);
+        return (root, config, registry, new ShotSet(new UiModel(files, config, registry.Shots.Select(s => s.Id)), registry));
+    });
+
+    private static string FindRoot()
+    {
+        for (var dir = new DirectoryInfo(AppContext.BaseDirectory); dir is not null; dir = dir.Parent)
+            if (File.Exists(Path.Combine(dir.FullName, "ContextIndex.sln"))) return dir.FullName;
+        throw new InvalidOperationException("repository root not found");
+    }
+
+    private static ImpactReport Change(string path, string from, string to)
+    {
+        var (root, config, registry, current) = State.Value;
+        var files = new WorkingTreeFiles(root);
+        var text = ((IRepoFiles)files).ReadText(path)!;
+        Assert.Contains(from, text, StringComparison.Ordinal);
+        var changed = new OverlayFiles(files, new Dictionary<string, string?> { [path] = text.Replace(from, to, StringComparison.Ordinal) });
+        return ImpactAnalyzer.Analyze(registry, [path], () => current,
+            () => new ShotSet(new UiModel(changed, config, registry.Shots.Select(s => s.Id)), registry), new FileClassifier(config));
+    }
+
+    [Fact]
+    public void The_registry_covers_every_captured_screenshot_of_the_real_generator()
+    {
+        var (_, _, registry, current) = State.Value;
+        Assert.True(registry.Shots.Count >= 250, $"{registry.Shots.Count} screenshots registered");
+        Assert.All(registry.Shots, s => Assert.True(current.Model.Captures.Calls.ContainsKey(s.Id), s.Id + " is not captured"));
+        Assert.Equal(["en", "de", "ar", "tr", "fr", "es", "it", "pt", "el"], current.Model.Languages.Select(l => l.Code));
+        Assert.Equal(["TopBar"], current.Deps["interface/topbar"].Primary.Select(u => u.Name));
+        Assert.Equal("MainLayout", current.Deps["overview/page"].Layout);
+        Assert.Contains(current.Deps["overview/page"].Components, u => u.Name == "TopBar");
+        Assert.DoesNotContain(current.Deps["setup/token"].Components, u => u.Name == "TopBar");
+    }
+
+    [Fact]
+    public void A_change_to_the_real_dashboard_affects_only_the_screenshots_that_show_it()
+    {
+        var (_, _, registry, current) = State.Value;
+        var report = Change("src/ContextIndex.Web/Components/Pages/Home.razor", "<PageHeader Title=\"@L[\"NavOverview\"]\"", "<PageHeader Class=\"ci-dashboard-header\" Title=\"@L[\"NavOverview\"]\"");
+        var shots = report.Variants.Select(v => v.Id).Distinct().ToList();
+        Assert.Contains("overview/page", shots);
+        Assert.All(shots, id => Assert.Contains(current.Deps[id].Components, u => u.Name == "Home"));
+        Assert.DoesNotContain("setup/token", shots);
+        Assert.True(shots.Count < registry.Shots.Count / 5, $"{shots.Count} screenshots affected");
+        Assert.All(report.Variants, v => Assert.Equal(["code"], v.Parts));
+    }
+
+    [Fact]
+    public void A_change_to_the_real_top_bar_propagates_to_every_page_view_with_the_main_layout()
+    {
+        var (_, _, _, current) = State.Value;
+        var report = Change("src/ContextIndex.Web/Components/UI/TopBar.razor", "<header class=\"ci-topbar\">", "<header class=\"ci-topbar\" data-x>");
+        var shots = report.Variants.Select(v => v.Id).ToHashSet();
+        var pagesWithLayout = current.Deps.Values.Where(d => d.Kind == "page" && d.Layout == "MainLayout").Select(d => d.Id).ToList();
+        Assert.NotEmpty(pagesWithLayout);
+        Assert.All(pagesWithLayout, id => Assert.Contains(id, shots));
+        Assert.Contains("interface/topbar", shots);
+        Assert.DoesNotContain("setup/page", shots);
+    }
+
+    [Fact]
+    public void A_real_arabic_translation_change_affects_only_arabic_variants()
+    {
+        var report = Change("src/ContextIndex.Web/Resources/SharedResource.ar.resx",
+            "<data name=\"NavOverview\" xml:space=\"preserve\"><value>نظرة عامة</value></data>",
+            "<data name=\"NavOverview\" xml:space=\"preserve\"><value>لوحة المعلومات</value></data>");
+        Assert.NotEmpty(report.Variants);
+        Assert.All(report.Variants, v => Assert.Equal("ar", v.Language));
+        Assert.Contains(report.Variants, v => v.Id == "overview/page" && v.Theme == "dark");
+        Assert.All(report.Variants, v => Assert.Equal(["text"], v.Parts));
+    }
+}

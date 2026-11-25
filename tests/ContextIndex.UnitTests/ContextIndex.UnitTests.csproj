@@ -16,6 +16,8 @@
     <ProjectReference Include="..\..\src\ContextIndex.Modules.Notifications\ContextIndex.Modules.Notifications.csproj" />
     <ProjectReference Include="..\..\src\ContextIndex.Analyzers\ContextIndex.Analyzers.csproj" />
     <ProjectReference Include="..\..\src\ContextIndex.Plugins.Licensing\ContextIndex.Plugins.Licensing.csproj" />
+    <!-- The media tool (tools/media): registries, dependency tracking, change detection, regeneration planning (Media/). -->
+    <ProjectReference Include="..\..\tools\media\ContextIndex.Media\ContextIndex.Media.csproj" />
   </ItemGroup>
   <ItemGroup>
     <!-- The notification module brings EF Core and ASP.NET Core Identity's EF store with it; the C# analyzer tests resolve types against

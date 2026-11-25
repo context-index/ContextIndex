@@ -120,6 +120,14 @@ small marked controls of those page views under the window; `--docs-format png` 
 dotnet run --project tools/showcase -c Release -- --scenario docs --compose-only --work <work> --site <sample-site> --docs-style aurora --docs-format png
 ```
 
+**Selective runs for the media tool** (`tools/media`, which plans and starts these runs; see its README): `--only <names>` also skips the
+capture calls of the other screenshots (their captures and metadata stay as they are; the composer neither composes nor removes them),
+`--themes dark` limits a run to one theme like `--langs` to languages, and `--compare-with <dir>` compares every composed image with the
+previous one at the same path in that folder (pixel by pixel in the browser) and writes the result to `<screenshots>/compare.json`.
+Every capture also records the test ids, classes, data attributes and visible texts inside the picture (`evidence` in
+`docs-captures/manifest.json`), which `media ingest` turns into the screenshot's runtime dependencies. `dotnet run --project
+tools/showcase -- media <command>` runs the media tool.
+
 **Highlights for explainer videos** (`--docs-highlights <file.json> --out <dir>`, `Docs/DocsHighlights.cs`, `templates/docs/highlight.html`):
 one element of a capture emphasised by a spotlight, a drawn ring, pulsing rings, a glow, a clicking cursor, a camera zoom and its
 number, as 1920 × 1080 frames rendered deterministically (the template draws the frame for a given time; the generator steps the time)

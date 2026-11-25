@@ -54,6 +54,7 @@ public sealed partial class DocsScenario(ShowcaseOptions options, Action<string>
         };
         var captures = Path.Combine(options.WorkDirectory, "docs-captures");
         if (options.Languages is { } languages) DocsVariant.Limit(languages);
+        if (options.Themes is { } themes) DocsVariant.LimitThemes(themes);
         // The generating machine's own disk, CPU and memory raise no alerts in the documented installation (QuietResourceAlerts).
         DemoHost.AfterStart = QuietResourceAlerts.For(log);
         log($"Languages: {string.Join(", ", DocsVariant.All.Select(v => v.Language).Distinct())}");
@@ -68,7 +69,10 @@ public sealed partial class DocsScenario(ShowcaseOptions options, Action<string>
             return;
         }
         // Every step's captures show the data directories and the clones as ShownPaths' neutral paths; the forbidden texts catch the rest.
-        shots = new DocsShots(captures, log, new ShownPaths(options.WorkDirectory, options.RepositoryRoot, options.CacheDirectory), forbidden);
+        shots = new DocsShots(captures, log, new ShownPaths(options.WorkDirectory, options.RepositoryRoot, options.CacheDirectory), forbidden)
+        {
+            Only = options.Only?.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries),
+        };
 
         log("Installing Chromium for Playwright (no-op when present)");
         if (Microsoft.Playwright.Program.Main(["install", "chromium"]) != 0) throw new InvalidOperationException("playwright install chromium failed");
