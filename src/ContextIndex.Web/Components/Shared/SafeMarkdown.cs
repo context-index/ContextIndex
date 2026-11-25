@@ -25,10 +25,11 @@ public static class SafeMarkdown
 
     public const int MaxInputCharacters = 50_000;
 
-    public static string ToHtml(string? markdown, int headingOffset = 2, string? highlight = null)
+    /// <param name="maxCharacters">Longer input is cut off; only text compiled into the build (the license) may pass a larger bound.</param>
+    public static string ToHtml(string? markdown, int headingOffset = 2, string? highlight = null, int maxCharacters = MaxInputCharacters)
     {
         if (string.IsNullOrWhiteSpace(markdown)) return "";
-        var text = markdown.Length > MaxInputCharacters ? markdown[..MaxInputCharacters] : markdown;
+        var text = markdown.Length > maxCharacters ? markdown[..maxCharacters] : markdown;
         var document = Markdown.Parse(text, Pipeline);
         foreach (var node in document.Descendants().ToList())
         {

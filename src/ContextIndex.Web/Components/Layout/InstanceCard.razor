@@ -1,0 +1,34 @@
+@inject IStringLocalizer<SharedResource> L
+@* Footer of the expanded sidebar (and of the phone drawer; hidden while the sidebar is collapsed, where the license stays in the user
+   menu): remote MCP state, the MCP transports and a quiet "ContextIndex <version> · License" line. The version opens the release
+   notes, "License" the license page. *@
+<div class="ci-instance-card" data-testid="instance-card">
+    <div class="ci-instance-line">
+        <span class="ci-instance-dot @(RemoteMcpEnabled ? "ci-instance-dot-on" : "")" aria-hidden="true"></span>
+        @(RemoteMcpEnabled ? L["RemoteMcpEnabled"] : L["RemoteMcpOff"])
+    </div>
+    <div class="ci-instance-meta">
+        <span>@L["McpStdioAvailable"]</span>
+        <span>@(RemoteMcpEnabled ? (OAuthEnabled ? L["McpHttpOAuth"] : L["McpHttpKeys"]) : L["McpHttpOff"])</span>
+        @* The "·" between the parts is drawn by the stylesheet and hidden when the license wraps to a line of its own. *@
+        <span class="ci-instance-product" data-testid="instance-product">
+            <span class="ci-instance-part">
+                <span class="ci-instance-release" dir="ltr">
+                    <span>ContextIndex</span>
+                    <a href="/release-notes" class="ci-instance-link" data-testid="instance-version" title="@L["RnVersionLinkTitle"]"
+                       aria-label="@L["RnVersionLinkLabel", Version]">@Version</a>
+                </span>
+            </span>
+            <span class="ci-instance-part">
+                <a href="/license" class="ci-instance-link" data-testid="instance-license" title="@L["LicLinkTitle"]">@L["LicTitle"]</a>
+            </span>
+        </span>
+    </div>
+</div>
+
+@code {
+    [Parameter] public bool RemoteMcpEnabled { get; set; }
+    [Parameter] public bool OAuthEnabled { get; set; }
+    /// <summary>The running build's version (<c>ProductInfo.Current.Version</c>).</summary>
+    [Parameter] public string Version { get; set; } = ContextIndex.Core.Versioning.ProductInfo.Current.Version;
+}
