@@ -501,7 +501,7 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
           - Settings for {model} `admin.ai-models.settings.runtime.per-model.editor` (dialog): 2 / 2 / 1 — **changed**
             - Load automatically `admin.ai-models.settings.runtime.per-model.editor.auto-load` (setting): 0 / 0 / 1
             - Memory cost `admin.ai-models.settings.runtime.per-model.editor.cost` (element): 0 / 0 / 1
-            - Device `admin.ai-models.settings.runtime.per-model.editor.device` (setting): 0 / 0 / 1 — **changed**
+            - Device `admin.ai-models.settings.runtime.per-model.editor.device` (setting): 0 / 0 / 1
             - Own idle time `admin.ai-models.settings.runtime.per-model.editor.idle` (setting): 0 / 0 / 1
             - Not unloaded by schedules `admin.ai-models.settings.runtime.per-model.editor.ignore-schedules` (setting): 0 / 0 / 1
             - Never unload `admin.ai-models.settings.runtime.per-model.editor.never-unload` (setting): 0 / 0 / 1
@@ -536,7 +536,7 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
       - Backend error `admin.ai-models.status.backend-errors` (element): 0 / 1 / 1 — **changed**
       - Default model `admin.ai-models.status.default-model` (element): 1 / 2 / 1 — **changed**
       - Eject all `admin.ai-models.status.eject-all` (action): 1 / 2 / 1 — **changed**
-      - Enable the AI chat `admin.ai-models.status.enable-chat` (setting): 1 / 2 / 1 — **changed**
+      - Enable the AI chat `admin.ai-models.status.enable-chat` (setting): 1 / 2 / 1
       - GPU acceleration status `admin.ai-models.status.gpu` (section): 2 / 1 / 1
         - GPU (Vulkan) / CPU `admin.ai-models.status.gpu.backend` (element): 2 / 0 / 1
         - Crashed GPU initialization guard `admin.ai-models.status.gpu.crash-guard` (behavior): 0 / 0 / 1 — **changed**
@@ -984,7 +984,7 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
         - Attempts `admin.notifications.channels.delivery.max-attempts` (setting): 8 / 0 / 1
         - Messages per recipient and hour `admin.notifications.channels.delivery.rate-limit` (setting): 8 / 0 / 1
         - Keep the delivery log `admin.notifications.channels.delivery.retention` (setting): 8 / 0 / 1 — **changed**
-      - E-mail (SMTP) `admin.notifications.channels.email` (section): 8 / 0 / 1 — **changed**
+      - E-mail (SMTP) `admin.notifications.channels.email` (section): 8 / 0 / 1
         - Send e-mail `admin.notifications.channels.email.enabled` (setting): 8 / 0 / 1 — **changed**
         - Sender address `admin.notifications.channels.email.from-address` (setting): 8 / 0 / 1
         - Sender name `admin.notifications.channels.email.from-name` (setting): 8 / 0 / 1
@@ -1039,9 +1039,9 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
       - Delivery log table `admin.notifications.delivery-log.table` (element): 8 / 0 / 1
         - Send again `admin.notifications.delivery-log.table.retry` (action): 8 / 0 / 1
         - Delivery status `admin.notifications.delivery-log.table.status` (element): 8 / 0 / 1
-    - Notifications are turned off `admin.notifications.disabled-banner` (element): 8 / 0 / 1 — **changed**
+    - Notifications are turned off `admin.notifications.disabled-banner` (element): 8 / 0 / 1
     - Event types `admin.notifications.event-types` (section): 8 / 0 / 1
-      - Channel rules `admin.notifications.event-types.channel-policies` (section): 8 / 0 / 1 — **changed**
+      - Channel rules `admin.notifications.event-types.channel-policies` (section): 8 / 0 / 1
         - Users may use it `admin.notifications.event-types.channel-policies.allow-users` (setting): 8 / 0 / 1
         - Minimum severity `admin.notifications.event-types.channel-policies.min-severity` (setting): 8 / 0 / 1 — **changed**
       - Reset to defaults `admin.notifications.event-types.reset-defaults` (action): 8 / 0 / 1
@@ -1149,7 +1149,7 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
       - Log store warnings `admin.observability.log-store-status.warnings` (element): 5 / 0 / 1
     - Metrics `admin.observability.metrics` (section): 5 / 0 / 1
       - Send metrics `admin.observability.metrics.enabled` (setting): 5 / 0 / 1
-      - Metric groups `admin.observability.metrics.groups` (setting): 5 / 0 / 1 — **changed**
+      - Metric groups `admin.observability.metrics.groups` (setting): 5 / 0 / 1
     - Logs to OpenTelemetry `admin.observability.otlp-logs` (section): 5 / 0 / 1
       - Send logs `admin.observability.otlp-logs.enabled` (setting): 5 / 0 / 1
       - Minimum level `admin.observability.otlp-logs.minimum-level` (setting): 5 / 0 / 1
@@ -1300,7 +1300,7 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
       - Passkey `admin.sign-in.methods.passkeys` (setting): 2 / 0 / 1
       - Sign-in links by e-mail `admin.sign-in.methods.sign-in-links` (setting): 2 / 0 / 1 — **changed**
       - Code by SMS `admin.sign-in.methods.sms` (setting): 2 / 0 / 1
-    - Who needs a second factor `admin.sign-in.requirement` (section): 2 / 0 / 1 — **changed**
+    - Who needs a second factor `admin.sign-in.requirement` (section): 2 / 0 / 1
       - Local accounts with a second factor `admin.sign-in.requirement.coverage` (element): 2 / 0 / 1
       - Who needs a second factor `admin.sign-in.requirement.option` (setting): 2 / 0 / 1 — **changed**
       - Remember devices (days) `admin.sign-in.requirement.remember-days` (setting): 2 / 0 / 1
@@ -1416,7 +1416,7 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
       - Enter sends, Shift+Enter adds a line. `chat.composer.input.keyboard` (behavior): 5 / 3 / 1 — **changed**
     - General `chat.composer.mode-general` (setting): 5 / 3 / 1 — **changed**
     - My projects `chat.composer.mode-projects` (setting): 5 / 3 / 1 — **changed**
-    - Web `chat.composer.mode-web` (setting): 5 / 3 / 1 — **changed**
+    - Web `chat.composer.mode-web` (setting): 5 / 3 / 1
       - Web search is on: your question is sent to {0} ({1}). `chat.composer.mode-web.privacy-notice` (element): 5 / 3 / 1 — **changed**
       - Set up web search `chat.composer.mode-web.setup` (action): 5 / 3 / 1
     - Model `chat.composer.model-picker` (setting): 6 / 3 / 1
@@ -1598,14 +1598,14 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
     - Database: Migrations:BackupDirectory `config.database.backup-directory` (setting): 0 / 0 / 1
     - Database: ConnectionString `config.database.connection-string` (setting): 0 / 0 / 1
     - Database: Migrations:LockTimeoutSeconds `config.database.lock-timeout` (setting): 0 / 0 / 1
-    - Database: Provider `config.database.provider` (setting): 0 / 0 / 1 — **changed**
+    - Database: Provider `config.database.provider` (setting): 0 / 0 / 1
   - Configuration: documentation `config.documentation` (section): 0 / 0 / 2 — **changed**
     - ContextIndex:Documentation:BaseUrl `config.documentation.base-url` (setting): 1 / 0 / 1 — **changed**
   - Configuration: embeddings `config.embeddings` (section): 0 / 0 / 2 — **changed**
     - Configuration: embeddings `config.embeddings.acceleration` (setting): 0 / 0 / 1
     - Configuration: embeddings `config.embeddings.device-id` (setting): 0 / 0 / 1
     - Configuration: embeddings `config.embeddings.directml-feed` (setting): 0 / 0 / 1
-    - Configuration: embeddings `config.embeddings.hardware-store` (behavior): 0 / 0 / 1 — **changed**
+    - Configuration: embeddings `config.embeddings.hardware-store` (behavior): 0 / 0 / 1
     - Configuration: embeddings `config.embeddings.idle-unload-minutes` (setting): 0 / 0 / 1
     - Configuration: embeddings `config.embeddings.share-gpu-with-chat` (setting): 0 / 0 / 1
   - Configuration: general `config.general` (section): 0 / 0 / 2 — **changed**
@@ -1628,7 +1628,7 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
     - ContextIndex:Monitoring:Budgets:MaxThrottleDelayMs `config.monitoring.budget-throttle-delay` (setting): 0 / 0 / 1
     - ContextIndex:Monitoring:SystemMonitor:CollectGpu `config.monitoring.collect-gpu` (setting): 0 / 0 / 1
     - ContextIndex:Monitoring:SystemMonitor:CollectSensors `config.monitoring.collect-sensors` (setting): 0 / 0 / 1
-    - ContextIndex:Monitoring:Enabled `config.monitoring.enabled` (setting): 0 / 0 / 1 — **changed**
+    - ContextIndex:Monitoring:Enabled `config.monitoring.enabled` (setting): 0 / 0 / 1
     - ContextIndex:Monitoring:SystemMonitor:ExcludedNetworkInterfaces `config.monitoring.excluded-nics` (setting): 0 / 0 / 1
     - ContextIndex:Monitoring:InstanceName `config.monitoring.instance-name` (setting): 0 / 0 / 1
     - ContextIndex:Monitoring:MaxSeriesPerMinute `config.monitoring.max-series` (setting): 0 / 0 / 1
@@ -1636,28 +1636,28 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
     - OpenTelemetry environment variables `config.monitoring.otlp-env` (behavior): 0 / 0 / 1
     - Runtime monitoring settings `config.monitoring.runtime-settings` (behavior): 0 / 0 / 1
     - ContextIndex:Monitoring:SystemMonitor:IncludeVirtualNetworkInterfaces `config.monitoring.virtual-nics` (setting): 0 / 0 / 1
-  - Configuration: notifications `config.notifications` (section): 0 / 0 / 2 — **changed**
+  - Configuration: notifications `config.notifications` (section): 0 / 0 / 2
     - Notifications: DispatchIntervalSeconds `config.notifications.dispatch-interval` (setting): 0 / 0 / 1
-    - Notifications: Enabled `config.notifications.enabled` (setting): 0 / 0 / 1 — **changed**
+    - Notifications: Enabled `config.notifications.enabled` (setting): 0 / 0 / 1
     - Notifications: TelegramApiBaseUrl `config.notifications.telegram-api-base-url` (setting): 0 / 0 / 1
   - Configuration: oauth `config.oauth` (section): 0 / 0 / 2
     - ContextIndex:OAuth:SigningCertificatePath `config.oauth.certificates` (setting): 0 / 0 / 1
-    - ContextIndex:OAuth:Enabled `config.oauth.enabled` (setting): 0 / 0 / 1 — **changed**
+    - ContextIndex:OAuth:Enabled `config.oauth.enabled` (setting): 0 / 0 / 1
     - ContextIndex:OAuth:AccessTokenLifetimeMinutes `config.oauth.token-lifetimes` (setting): 0 / 0 / 1
   - Configuration: oidc `config.oidc` (section): 0 / 0 / 2 — **changed**
     - ContextIndex:Oidc:Authority `config.oidc.authority` (setting): 0 / 0 / 1
     - ContextIndex:Oidc:AutoProvisionUsers `config.oidc.auto-provision` (setting): 0 / 0 / 1
-    - ContextIndex:Oidc:ClientId `config.oidc.client` (setting): 0 / 0 / 1 — **changed**
-    - ContextIndex:Oidc:DisplayName `config.oidc.display-name` (setting): 0 / 0 / 1 — **changed**
-    - ContextIndex:Oidc:Enabled `config.oidc.enabled` (setting): 0 / 0 / 1 — **changed**
+    - ContextIndex:Oidc:ClientId `config.oidc.client` (setting): 0 / 0 / 1
+    - ContextIndex:Oidc:DisplayName `config.oidc.display-name` (setting): 0 / 0 / 1
+    - ContextIndex:Oidc:Enabled `config.oidc.enabled` (setting): 0 / 0 / 1
     - ContextIndex:Oidc:GroupsClaim `config.oidc.groups` (setting): 0 / 0 / 1
     - ContextIndex:Oidc:MaxSessionLifetime `config.oidc.max-session` (setting): 0 / 0 / 1
-    - ContextIndex:Oidc:Scopes `config.oidc.scopes` (setting): 0 / 0 / 1 — **changed**
+    - ContextIndex:Oidc:Scopes `config.oidc.scopes` (setting): 0 / 0 / 1
   - Configuration: passkeys `config.passkeys` (section): 0 / 0 / 2 — **changed**
     - Where passkeys work `config.passkeys.environment` (behavior): 0 / 0 / 1
-    - ContextIndex:Passkeys:Origins `config.passkeys.origins` (setting): 0 / 0 / 1 — **changed**
+    - ContextIndex:Passkeys:Origins `config.passkeys.origins` (setting): 0 / 0 / 1
     - ContextIndex:Passkeys:ServerDomain `config.passkeys.server-domain` (setting): 0 / 0 / 1
-  - Configuration: plugins `config.plugins` (section): 0 / 0 / 2 — **changed**
+  - Configuration: plugins `config.plugins` (section): 0 / 0 / 2
     - Plugins: ApprovedSha256 `config.plugins.approved-sha256` (setting): 0 / 0 / 1
     - Plugins: Directory `config.plugins.directory` (setting): 0 / 0 / 1
     - Plugins: Enabled `config.plugins.enabled` (setting): 0 / 0 / 1 — **changed**
@@ -1712,8 +1712,8 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
     - Updates: DownloadDirectory `config.updates.download-directory` (setting): 0 / 0 / 1
     - Updates: MaxDownloadBytes `config.updates.max-download-bytes` (setting): 0 / 0 / 1
     - Updates: Repository `config.updates.repository` (setting): 0 / 0 / 1
-  - Configuration: usage-statistics `config.usage-statistics` (section): 0 / 0 / 2 — **changed**
-    - ContextIndex:UsageStatistics:Endpoint `config.usage-statistics.endpoint` (setting): 0 / 0 / 1 — **changed**
+  - Configuration: usage-statistics `config.usage-statistics` (section): 0 / 0 / 2
+    - ContextIndex:UsageStatistics:Endpoint `config.usage-statistics.endpoint` (setting): 0 / 0 / 1
     - ContextIndex:UsageStatistics:MaxBatchesPerSend `config.usage-statistics.max-batches` (setting): 0 / 0 / 1
     - ContextIndex:UsageStatistics:MaxBucketsPerBatch `config.usage-statistics.max-buckets` (setting): 0 / 0 / 1
     - ContextIndex:UsageStatistics:RetentionDays `config.usage-statistics.retention` (setting): 0 / 0 / 1
@@ -2145,10 +2145,10 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
       - Integrations & MCP `layout.sidebar.developers.integrations` (element): 1 / 2 / 1
       - OAuth clients `layout.sidebar.developers.oauth-clients` (element): 1 / 2 / 1
       - Plugins `layout.sidebar.developers.plugins` (element): 1 / 2 / 1
-    - Local instance `layout.sidebar.instance-card` (element): 0 / 0 / 1 — **changed**
+    - Local instance `layout.sidebar.instance-card` (element): 0 / 0 / 1
       - License `layout.sidebar.instance-card.license` (action): 0 / 0 / 1
-      - Remote MCP endpoint enabled `layout.sidebar.instance-card.remote-mcp` (element): 6 / 2 / 1 — **changed**
-      - stdio · local CLI `layout.sidebar.instance-card.transports` (element): 0 / 0 / 1 — **changed**
+      - Remote MCP endpoint enabled `layout.sidebar.instance-card.remote-mcp` (element): 6 / 2 / 1
+      - stdio · local CLI `layout.sidebar.instance-card.transports` (element): 0 / 0 / 1
       - Version {0}, open the release notes `layout.sidebar.instance-card.version` (action): 0 / 0 / 1
     - Monitoring `layout.sidebar.monitoring` (section): 1 / 2 / 1
       - API analytics `layout.sidebar.monitoring.api-analytics` (element): 1 / 2 / 1
@@ -2166,7 +2166,7 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
       - Switch project `layout.sidebar.project-switcher.list` (element): 0 / 0 / 1
       - Switch project `layout.sidebar.project-switcher.load` (behavior): 0 / 0 / 1
       - Switch project `layout.sidebar.project-switcher.trigger` (element): 0 / 0 / 1
-    - Primary `layout.sidebar.visibility` (behavior): 7 / 2 / 1 — **changed**
+    - Primary `layout.sidebar.visibility` (behavior): 7 / 2 / 1
     - Workspace `layout.sidebar.workspace` (section): 1 / 2 / 1
       - AI chat `layout.sidebar.workspace.ai-chat` (element): 1 / 2 / 1
       - Architecture & graph explorer `layout.sidebar.workspace.graph-explorer` (element): 1 / 2 / 1
@@ -2396,7 +2396,7 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
       - Whole computer / ContextIndex / Other programs / Clock `monitoring.system.cpu.figures` (element): 2 / 2 / 1
       - How CPU % is measured (matches the OS monitor) `monitoring.system.cpu.host-cpu-calculation` (behavior): 0 / 0 / 1
       - CPU use `monitoring.system.cpu.share-bar` (element): 2 / 2 / 1
-    - Monitoring is disabled `monitoring.system.disabled` (element): 1 / 2 / 1 — **changed**
+    - Monitoring is disabled `monitoring.system.disabled` (element): 1 / 2 / 1
     - Disks `monitoring.system.disks` (section): 2 / 2 / 1
       - Active time of the busiest disk `monitoring.system.disks.active-chart` (element): 2 / 2 / 1
       - Disk facts `monitoring.system.disks.facts` (element): 2 / 2 / 1
@@ -2437,7 +2437,7 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
       - Process facts `monitoring.system.process.facts` (element): 2 / 2 / 1
       - ContextIndex memory `monitoring.system.process.memory-chart` (element): 2 / 2 / 1
     - The last automatic refresh failed; the values shown may be outdated. `monitoring.system.refresh-failed` (element): 1 / 2 / 1
-    - Resource sampler `monitoring.system.sampler` (behavior): 0 / 0 / 1 — **changed**
+    - Resource sampler `monitoring.system.sampler` (behavior): 0 / 0 / 1
     - Sections `monitoring.system.section-nav` (element): 1 / 2 / 1
     - Temperatures `monitoring.system.sensors` (section): 2 / 2 / 1
       - Hottest sensor `monitoring.system.sensors.chart` (element): 2 / 2 / 1
@@ -2790,7 +2790,7 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
     - Result types `search.results.type-tabs` (element): 2 / 3 / 1
     - Search warnings `search.results.warnings` (element): 0 / 1 / 1
 - Support ContextIndex `support` (page, /support): 1 / 0 / 1 — **changed**
-  - Donation links will be published here soon. Thank you for your interest in supporting the project! `support.disabled` (element): 1 / 0 / 1 — **changed**
+  - Donation links will be published here soon. Thank you for your interest in supporting the project! `support.disabled` (element): 1 / 0 / 1
   - Other ways to help `support.other-ways` (element): 1 / 0 / 1
   - Sponsors `support.sponsors` (section): 1 / 0 / 1
   - Ways to support `support.ways` (section): 1 / 0 / 1
