@@ -670,10 +670,11 @@ GPU-Zugriff, eine GPU ohne Zähler oder eine GPU, die sich nicht von den anderen
 aus</span> oder <span class="ci-ui">Seine Hardware ist von hier aus nicht sichtbar.</span> für ein Modell auf einem anderen Server. Jede Zeile wird immer angezeigt,
 damit nichts springt, wenn ein Lauf beginnt oder endet.
 
-**Gemeinsamer Fortschritt und verbleibende Zeit.** Alle laufenden Indizierungen (oder die Läufe eines Modells) werden zusammengefasst: die erledigten Dateien und Embeddings im Verhältnis zu allen
-bisher bekannten. Die verbleibende Zeit richtet sich nach dem bisherigen Tempo jedes Laufs; der langsamste Lauf entscheidet. Die Anzeige lautet <span class="ci-ui">Restzeit noch unbekannt</span>,
-solange für einen Lauf noch kein Tempo vorliegt, und <span class="ci-ui">weniger als eine Minute übrig</span> bei weniger als einer Minute. Die Gesamtzahlen steigen, während die Läufe Dateien entdecken, sodass
-sich die Schätzung im weiteren Verlauf stabilisiert.
+**Gemeinsamer Fortschritt und verbleibende Zeit.** Alle laufenden Indizierungen (oder die Läufe eines Modells) werden zusammengefasst: der
+Prozentsatz jedes ganzen Laufs, gewichtet mit der Arbeit, die der Lauf wirklich braucht (seine bisherige Zeit plus seine Restzeit). Ein Lauf
+mit Stunden an Embedding hält den Balken deshalb niedrig, egal wie viele kleine Läufe fertig werden. Die verbleibende Zeit ist die eigene
+Schätzung jedes Laufs; der langsamste Lauf entscheidet. Die Anzeige lautet <span class="ci-ui">Restzeit noch unbekannt</span>, solange ein
+Lauf noch schätzt, und <span class="ci-ui">weniger als eine Minute übrig</span> bei weniger als einer Minute.
 
 **Woher die Werte stammen.** Es werden keine neuen Messungen vorgenommen: Die Karten lesen den neuesten Messwert des [Systemmonitors](./system-monitor) und
 Zähler im Arbeitsspeicher. GPU-Last und Speicherbelegung stammen aus den Zählern des Betriebssystems (Windows, alle Hersteller), NVML (NVIDIA) oder der Linux-DRM-Schnittstelle

@@ -6125,7 +6125,11 @@
   <data name="OverallProgress" xml:space="preserve"><value>Whole run</value></data>
   <data name="TimeLeft" xml:space="preserve"><value>about {0} left</value></data>
   <data name="StageRate" xml:space="preserve"><value>{0}/s</value></data>
-  <data name="QueuedItems" xml:space="preserve"><value>{0} queued</value></data>
+  <data name="QueueReadyGpu" xml:space="preserve"><value>{0, plural, one {# batch} other {# batches}} (≈ {1, plural, one {# text} other {# texts}}) ready for the GPU</value></data>
+  <data name="QueueReadyCpu" xml:space="preserve"><value>{0, plural, one {# batch} other {# batches}} (≈ {1, plural, one {# text} other {# texts}}) ready for the CPU</value></data>
+  <data name="QueueReadyRemote" xml:space="preserve"><value>{0, plural, one {# batch} other {# batches}} (≈ {1, plural, one {# text} other {# texts}}) ready for the embedding server</value></data>
+  <data name="QueueReady" xml:space="preserve"><value>{0, plural, one {# batch} other {# batches}} (≈ {1, plural, one {# text} other {# texts}}) ready for the embedding model</value></data>
+  <data name="EstimatingTimeLeft" xml:space="preserve"><value>estimating time left…</value></data>
   <data name="ParseWorkerLabel" xml:space="preserve"><value>Worker {0}</value></data>
   <data name="EmbeddingSessionLabel" xml:space="preserve"><value>{0} · session {1}</value></data>
   <data name="Stage_scan" xml:space="preserve"><value>Scanning</value></data>

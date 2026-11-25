@@ -6112,7 +6112,11 @@
   <data name="OverallProgress" xml:space="preserve"><value>التشغيل كاملًا</value></data>
   <data name="TimeLeft" xml:space="preserve"><value>يتبقى نحو {0}</value></data>
   <data name="StageRate" xml:space="preserve"><value>{0}/ث</value></data>
-  <data name="QueuedItems" xml:space="preserve"><value>{0} في الانتظار</value></data>
+  <data name="QueueReadyGpu" xml:space="preserve"><value>{0, plural, zero {لا دفعات جاهزة} one {دفعة واحدة جاهزة} two {دفعتان جاهزتان} few {# دفعات جاهزة} many {# دفعةً جاهزة} other {# دفعة جاهزة}} للمعالجة على GPU (نحو {1, plural, zero {# نص} one {نص واحد} two {نصان} few {# نصوص} many {# نصًا} other {# نص}})</value></data>
+  <data name="QueueReadyCpu" xml:space="preserve"><value>{0, plural, zero {لا دفعات جاهزة} one {دفعة واحدة جاهزة} two {دفعتان جاهزتان} few {# دفعات جاهزة} many {# دفعةً جاهزة} other {# دفعة جاهزة}} للمعالجة على CPU (نحو {1, plural, zero {# نص} one {نص واحد} two {نصان} few {# نصوص} many {# نصًا} other {# نص}})</value></data>
+  <data name="QueueReadyRemote" xml:space="preserve"><value>{0, plural, zero {لا دفعات جاهزة} one {دفعة واحدة جاهزة} two {دفعتان جاهزتان} few {# دفعات جاهزة} many {# دفعةً جاهزة} other {# دفعة جاهزة}} للإرسال إلى خادم التضمين (نحو {1, plural, zero {# نص} one {نص واحد} two {نصان} few {# نصوص} many {# نصًا} other {# نص}})</value></data>
+  <data name="QueueReady" xml:space="preserve"><value>{0, plural, zero {لا دفعات جاهزة} one {دفعة واحدة جاهزة} two {دفعتان جاهزتان} few {# دفعات جاهزة} many {# دفعةً جاهزة} other {# دفعة جاهزة}} لنموذج التضمين (نحو {1, plural, zero {# نص} one {نص واحد} two {نصان} few {# نصوص} many {# نصًا} other {# نص}})</value></data>
+  <data name="EstimatingTimeLeft" xml:space="preserve"><value>جارٍ تقدير الوقت المتبقي…</value></data>
   <data name="ParseWorkerLabel" xml:space="preserve"><value>العامل {0}</value></data>
   <data name="EmbeddingSessionLabel" xml:space="preserve"><value>{0} · الجلسة {1}</value></data>
   <data name="Stage_scan" xml:space="preserve"><value>المسح</value></data>

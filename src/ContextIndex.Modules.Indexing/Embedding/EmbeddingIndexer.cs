@@ -56,6 +56,12 @@ public sealed record EmbeddingStageOptions
     public int VectorWriteBatch { get; init; } = 512;
     /// <summary>Delay before a failed batch is retried once.</summary>
     public TimeSpan RetryDelay { get; init; } = TimeSpan.FromSeconds(1);
+    /// <summary>
+    /// Shortest pause between two recounts of the texts that need a vector while the stage runs (the stage's total). The pause is at least
+    /// <see cref="RecountCostFactor"/> times the last count's duration, so counting stays a small share of one database connection.
+    /// </summary>
+    public TimeSpan RecountInterval { get; init; } = TimeSpan.FromSeconds(10);
+    internal const int RecountCostFactor = 20;
 
     internal const int DefaultQueueDepth = 4;
 
@@ -137,6 +143,8 @@ public sealed class EmbeddingStageContext
 /// decides which executor takes a batch) → a single vector writer (batched transactions). Vectors are cached by (model, text hash), so unchanged
 /// content is never embedded twice and switching models never mixes vector spaces. The stage may start while the file stage still stores
 /// chunks (<see cref="EmbeddingWorkSignal"/>): it follows new chunks by id and ends with a verification pass once no more chunks come.
+/// The stage's total is the number of texts that need a vector (distinct text hashes without a vector of the model, an index-only count),
+/// counted when the stage starts and recounted while it runs (the file stage keeps storing chunks), never only the texts fetched so far.
 /// </summary>
 public sealed class EmbeddingIndexer(IKnowledgeIndexWriter writer, IEmbeddingService embeddingService, ILogger<EmbeddingIndexer> logger,
     IEnumerable<IEmbeddingExecutorFactory>? executorFactories = null, IIndexingEngineSource? engine = null)
@@ -429,6 +437,7 @@ public sealed class EmbeddingIndexer(IKnowledgeIndexWriter writer, IEmbeddingSer
         private TaskCompletionSource stored = new(TaskCreationOptions.RunContinuationsAsynchronously);
         private Exception? failure;
         private long done;
+        private long queuedTexts;
         private long tokens;
         private int dimensions;
         private bool bulkLoadStarted;
@@ -438,11 +447,16 @@ public sealed class EmbeddingIndexer(IKnowledgeIndexWriter writer, IEmbeddingSer
         public async Task<EmbeddingRunResult> ExecuteAsync(CancellationToken cancellationToken)
         {
             using var work = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, failed.Token, paused.Token);
+            using var fetching = CancellationTokenSource.CreateLinkedTokenSource(work.Token);
             var fetch = Task.Run(() => FetchAsync(work.Token), CancellationToken.None);
             var dispatch = Task.Run(() => DispatchAsync(work.Token), CancellationToken.None);
             // The writer stores every computed vector even after a cancellation (a pause keeps the in-flight work); only a failure stops it.
             var store = Task.Run(() => StoreAsync(failed.Token), CancellationToken.None);
-            await Task.WhenAll(Observe(fetch), Observe(dispatch), Observe(store));
+            // The total follows the database while the fetcher still finds work (it stops recounting once everything is fetched).
+            var recount = Task.Run(() => RecountLoopAsync(fetching.Token), CancellationToken.None);
+            await Observe(fetch);
+            await fetching.CancelAsync();
+            await Task.WhenAll(Observe(dispatch), Observe(store), ObserveQuietly(recount));
             if (failure is not null)
             {
                 var remaining = await writer.CountPendingEmbeddingsAsync(provider.ModelKey, [projectId], CancellationToken.None);
@@ -455,6 +469,8 @@ public sealed class EmbeddingIndexer(IKnowledgeIndexWriter writer, IEmbeddingSer
                 var waiting = await writer.CountPendingEmbeddingsAsync(provider.ModelKey, [projectId], CancellationToken.None);
                 return new EmbeddingRunResult((int)Math.Min(int.MaxValue, done), waiting, reason, false, tokens) { Paused = true };
             }
+            // Everything that needed a vector has one: the total is what was stored.
+            context.Embed.SetTotal(Interlocked.Read(ref done));
             return new EmbeddingRunResult((int)Math.Min(int.MaxValue, done), 0, null, false, tokens);
         }
 
@@ -464,6 +480,60 @@ public sealed class EmbeddingIndexer(IKnowledgeIndexWriter writer, IEmbeddingSer
             catch (OperationCanceledException) { }
             catch (Exception ex) { Fail(ex); }
         }
+
+        /// <summary>A failing recount only costs the total's accuracy, never the stage.</summary>
+        private async Task ObserveQuietly(Task task)
+        {
+            try { await task; }
+            catch (OperationCanceledException) { }
+            catch (Exception ex) { logger.LogDebug(ex, "Recounting the pending embeddings of {Project} failed", projectId); }
+        }
+
+        // ------------------------------------------------------------------ total
+
+        /// <summary>Recounts the texts that need a vector at a low, measured cost until the fetcher has found all work.</summary>
+        private async Task RecountLoopAsync(CancellationToken token)
+        {
+            var pause = options.RecountInterval;
+            while (!token.IsCancellationRequested)
+            {
+                await Task.Delay(pause, token);
+                var started = Stopwatch.GetTimestamp();
+                try
+                {
+                    await RecountAsync(token);
+                }
+                catch (Exception ex) when (ex is not OperationCanceledException)
+                {
+                    logger.LogDebug(ex, "Recounting the pending embeddings of {Project} failed; retrying later", projectId);
+                }
+                var took = Stopwatch.GetElapsedTime(started);
+                pause = TimeSpan.FromTicks(Math.Max(options.RecountInterval.Ticks, took.Ticks * EmbeddingStageOptions.RecountCostFactor));
+            }
+        }
+
+        /// <summary>
+        /// The stage's total from the database: the vectors stored so far in this run plus the distinct texts still without a vector (in flight
+        /// or not fetched yet), minus those the embedding scope leaves keyword-only. Never below what was stored and fetched already.
+        /// </summary>
+        private async Task RecountAsync(CancellationToken token)
+        {
+            // Vectors stored while the count runs are in neither number when the count is taken before they commit: read what was stored
+            // before counting (never counting a text twice), and keep at least what is stored and fetched after it.
+            var storedBefore = Interlocked.Read(ref done);
+            var pending = await writer.CountPendingEmbeddingsAsync(provider.ModelKey, [projectId], token);
+            var keywordOnly = excluded is null ? 0 : await writer.CountExcludedPendingEmbeddingsAsync(provider.ModelKey, [projectId], excluded, token);
+            var stored = Interlocked.Read(ref done);
+            var total = Math.Max(storedBefore + Math.Max(0, pending - keywordOnly), stored + inFlight.Count);
+            context.Embed.SetTotal(total);
+            context.OnProgress?.Invoke((int)Math.Min(int.MaxValue, stored), (int)Math.Min(int.MaxValue, total));
+        }
+
+        private void ReportQueue() =>
+            context.Embed.SetQueue(batches.Reader.Count, Math.Max(0, Interlocked.Read(ref queuedTexts)), QueueDevice);
+
+        /// <summary>The device kind the prepared batches wait for: the executors' common kind (null when they differ).</summary>
+        private string? QueueDevice => executors.Select(e => e.Executor.Capacity.DeviceKind).Distinct(StringComparer.Ordinal).ToList() is [var only] ? only : null;
 
         private void Fail(Exception ex)
         {
@@ -504,8 +574,10 @@ public sealed class EmbeddingIndexer(IKnowledgeIndexWriter writer, IEmbeddingSer
                         // Length-sorted batches: texts of similar length share a batch (less padding on GPUs, even work per CPU worker).
                         foreach (var batch in fresh.OrderByDescending(i => i.Text.Length).ThenBy(i => i.ChunkId).Chunk(batchSize))
                         {
+                            // Counted before it is queued: the dispatcher may take it before this line returns.
+                            Interlocked.Add(ref queuedTexts, batch.Length);
                             await batches.Writer.WriteAsync(new WorkBatch(batch, batch.Sum(i => (long)i.Text.Length)), token);
-                            context.Embed.SetQueueDepth(batches.Reader.Count);
+                            ReportQueue();
                         }
                         continue;
                     }
@@ -520,9 +592,7 @@ public sealed class EmbeddingIndexer(IKnowledgeIndexWriter writer, IEmbeddingSer
                         if (!recounted)
                         {
                             recounted = true;
-                            var pending = await writer.CountPendingEmbeddingsAsync(provider.ModelKey, [projectId], token);
-                            var keywordOnly = excluded is null ? 0 : await writer.CountExcludedPendingEmbeddingsAsync(provider.ModelKey, [projectId], excluded, token);
-                            context.Embed.SetTotal(Interlocked.Read(ref done) + Math.Max(0, pending - keywordOnly));
+                            await RecountAsync(token);
                         }
                         if (completePass) break;
                         // Verification: once the vectors in flight are stored, the hash index says whether any chunk is still pending.
@@ -533,9 +603,8 @@ public sealed class EmbeddingIndexer(IKnowledgeIndexWriter writer, IEmbeddingSer
                         cursor = Math.Max(0, missed - 1);
                         continue;
                     }
-                    // The file stage still stores chunks: wait for the next ones.
+                    // The file stage still stores chunks: wait for the next ones (the recount keeps the total current meanwhile).
                     context.Embed.Wait();
-                    if (context.Embed.Total is { } total) context.Embed.SetTotal(Math.Max(total, initialTotal + signal.ChunksWritten));
                     await signal.WaitAsync(IdlePoll, token);
                 }
             }
@@ -561,7 +630,8 @@ public sealed class EmbeddingIndexer(IKnowledgeIndexWriter writer, IEmbeddingSer
             {
                 await foreach (var batch in batches.Reader.ReadAllAsync(token))
                 {
-                    context.Embed.SetQueueDepth(batches.Reader.Count);
+                    Interlocked.Add(ref queuedTexts, -batch.Items.Count);
+                    ReportQueue();
                     await slots.WaitAsync(token);
                     var executor = Choose(batch);
                     var slot = executor.Take();
@@ -573,7 +643,12 @@ public sealed class EmbeddingIndexer(IKnowledgeIndexWriter writer, IEmbeddingSer
             {
                 await Task.WhenAll(running);
                 // Batches fetched but never dispatched (cancellation) are no longer in flight.
-                while (batches.Reader.TryRead(out var left)) Release(left);
+                while (batches.Reader.TryRead(out var left))
+                {
+                    Interlocked.Add(ref queuedTexts, -left.Items.Count);
+                    Release(left);
+                }
+                ReportQueue();
                 results.Writer.TryComplete();
             }
         }

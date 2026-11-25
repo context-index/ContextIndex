@@ -4,9 +4,11 @@ namespace ContextIndex.Infrastructure.LiveUsage;
 
 /// <summary>
 /// The indexing runs of a moment taken together (all of them, or those of one embedding model): how many, which projects, the combined percent
-/// and the estimated time until all are done. The percent is the one the indexing page shows per run (files and embeddings done of all known
-/// files and embeddings), summed over the runs; the estimate is each run's pace so far (work done ÷ time since it started) applied to its work
-/// left, and the slowest run decides (runs proceed side by side). Unknown while a run has no measurable pace yet (still scanning, just started).
+/// and the estimated time until all are done. Each run's percent and time left are the ones the indexing page shows (the whole run weighted
+/// over its stages, <see cref="IndexProgress.OverallPercent"/>, and its ETA from the smoothed stage rates); runs without stage progress fall
+/// back to files and embeddings done of all known, at their pace so far. The combined percent weights each run by the work it really takes
+/// (its time so far plus its time left), so a run with hours of embedding left keeps the bar low however many short runs finish; the slowest
+/// run decides the time left (runs proceed side by side). Unknown while a run has no estimate yet (still scanning, just started).
 /// </summary>
 public sealed record LiveIndexing
 {
@@ -20,7 +22,10 @@ public sealed record LiveIndexing
     /// <summary>Files and embeddings done, of all known (the units of <see cref="IndexProgress.Percent"/>).</summary>
     public long Done { get; init; }
     public long Total { get; init; }
-    public double Percent => Total == 0 ? 0 : Math.Clamp(100.0 * Done / Total, 0, 100);
+    /// <summary>The combined percent (each run weighted by its real work, see the type); without it, files and embeddings done of all known.</summary>
+    public double Percent => WeightedPercent is { } weighted ? Math.Clamp(weighted, 0, 100) : Total == 0 ? 0 : Math.Clamp(100.0 * Done / Total, 0, 100);
+    /// <summary>The runs' own percents weighted by their work (null: no run reported a percent; then <see cref="Done"/> of <see cref="Total"/>).</summary>
+    public double? WeightedPercent { get; init; }
     /// <summary>Estimated time until the slowest run is done; null while unknown.</summary>
     public TimeSpan? Remaining { get; init; }
 
@@ -32,18 +37,26 @@ public sealed record LiveIndexing
         if (list.Count == 0) return None;
         long done = 0, total = 0;
         TimeSpan? remaining = TimeSpan.Zero;
+        var weights = new List<(double Percent, double? Seconds, long Units)>();
         foreach (var run in list)
         {
             var runDone = (long)run.FilesProcessed + run.EmbeddingsDone;
             var runTotal = (long)run.FilesTotal + run.EmbeddingsTotal;
             done += Math.Min(runDone, runTotal);
             total += runTotal;
-            remaining = Max(remaining, RemainingOf(runDone, runTotal, now - run.StartedAt));
+            var elapsed = now - run.StartedAt;
+            // The run's own estimate (smoothed stage rates over its real totals); a run with stage progress but no estimate yet is still
+            // estimating (unknown, like on its page); runs without stage progress at their pace so far.
+            var left = run.EtaSeconds is { } eta ? TimeSpan.FromSeconds(Math.Ceiling(eta))
+                : run.Stages.Count > 0 ? null
+                : RemainingOf(runDone, runTotal, elapsed);
+            remaining = Max(remaining, left);
+            weights.Add((run.OverallPercent ?? run.Percent, left is { } l ? Math.Max(1, elapsed.TotalSeconds + l.TotalSeconds) : null, runTotal));
         }
         return new LiveIndexing
         {
             Runs = list.Count, ProjectIds = list.Select(r => r.ProjectId).Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal).ToList(),
-            Done = done, Total = total, Remaining = remaining,
+            Done = done, Total = total, Remaining = remaining, WeightedPercent = Weighted(weights),
         };
     }
 
@@ -54,6 +67,18 @@ public sealed record LiveIndexing
         if (done >= total) return TimeSpan.Zero;
         var seconds = (total - done) * elapsed.TotalSeconds / done;
         return seconds > TimeSpan.FromDays(30).TotalSeconds ? null : TimeSpan.FromSeconds(Math.Ceiling(seconds));
+    }
+
+    /// <summary>
+    /// The runs' percents weighted by the seconds each takes in all (time so far + time left); while a run has no estimate, by the files and
+    /// embeddings each run knows (null when no run knows any).
+    /// </summary>
+    private static double? Weighted(IReadOnlyList<(double Percent, double? Seconds, long Units)> runs)
+    {
+        if (runs.All(r => r.Seconds is not null))
+            return runs.Sum(r => r.Percent * r.Seconds!.Value) / runs.Sum(r => r.Seconds!.Value);
+        var units = runs.Sum(r => r.Units);
+        return units <= 0 ? null : runs.Sum(r => r.Percent * r.Units) / units;
     }
 
     private static TimeSpan? Max(TimeSpan? a, TimeSpan? b) => a is null || b is null ? null : a > b ? a : b;

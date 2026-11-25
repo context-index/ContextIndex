@@ -83,7 +83,7 @@ public sealed class ModelLiveUsageTests
     };
 
     [Fact]
-    public void All_running_indexing_is_combined_in_the_indexing_pages_units_and_the_slowest_run_decides_the_time_left()
+    public void All_running_indexing_weights_each_runs_percent_by_its_work_and_the_slowest_run_decides_the_time_left()
     {
         Assert.Same(LiveIndexing.None, LiveIndexing.Of([], Start));
         var alpha = Run("alpha", IndexPhases.Embedding, 100, 100, 50, 100, TimeSpan.FromSeconds(60));   // 150 of 200 in 60 s: 20 s left
@@ -94,7 +94,8 @@ public sealed class ModelLiveUsageTests
         Assert.Equal(["alpha", "beta"], combined.ProjectIds);
         Assert.Equal(160, combined.Done);
         Assert.Equal(300, combined.Total);
-        Assert.Equal(100.0 * 160 / 300, combined.Percent, 6);
+        // Each run's percent weighted by the seconds it takes in all (60 + 20 s and 10 + 90 s), not one share per run.
+        Assert.Equal((75.0 * 80 + 10.0 * 100) / 180, combined.Percent, 6);
         Assert.Equal(TimeSpan.FromSeconds(90), combined.Remaining);
         // Each run's own percent is the indexing page's; one run combined is that run.
         Assert.Equal(alpha.Percent, LiveIndexing.Of([alpha], Start).Percent, 6);
