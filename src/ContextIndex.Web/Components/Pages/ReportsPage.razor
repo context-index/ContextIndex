@@ -151,6 +151,12 @@
         periods = Periods.Select(p => new UiOption<int>(p, L["LastDays", p])).ToList();
         projectId = string.IsNullOrWhiteSpace(ProjectParameter) ? null : ProjectParameter;
         days = DaysParameter is { } d && Periods.Contains(d) ? d : 30;
+        // Prerendering sends the skeleton at once; the interactive circuit loads the data (the project statistics can take seconds).
+        if (Prerendering)
+        {
+            loading = true;
+            return;
+        }
         await TryAsync(async () => projects = await QueryAsync((sp, scope, ct) => sp.Get<ProjectService>().ListAsync(scope, ct)));
         await LoadAsync();
     }

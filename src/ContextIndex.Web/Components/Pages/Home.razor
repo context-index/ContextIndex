@@ -233,6 +233,13 @@ else
     {
         Progress.Changed += OnProgress;
         Progress.Completed += OnCompleted;
+        if (Prerendering)
+        {
+            // Prerendering sends the overview's skeleton at once (with the header actions of the caller's role); the interactive circuit
+            // loads the statistics (seconds on large projects, which kept a reload or a language switch on the previous page until then).
+            await TryAsync(async () => await GetScopeAsync());
+            return;
+        }
         await LoadAsync();
     }
 

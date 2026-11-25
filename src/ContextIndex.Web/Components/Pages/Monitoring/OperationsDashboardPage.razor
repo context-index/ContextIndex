@@ -161,6 +161,12 @@
     protected override async Task OnInitializedAsync()
     {
         Shell.SetCrumbs(null);
+        // Prerendering sends the skeleton at once; the interactive circuit loads the data (the project statistics can take seconds).
+        if (Prerendering)
+        {
+            loading = true;
+            return;
+        }
         await LoadAsync();
     }
 
