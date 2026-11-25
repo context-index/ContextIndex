@@ -121,6 +121,8 @@ public sealed class HfEmbeddingDownloadService(
     IAiModelNotifications? notifications = null)
 {
     public const string StagingFolder = ".hf-downloads";
+    /// <summary>The resolved download in its staging folder: the folder is a paused (resumable) download while it is there.</summary>
+    private const string MarkerFile = "download.json";
     /// <summary>Feature usage keys (allow-listed in feature-usage-keys.json): searches and repository checks, no names.</summary>
     public const string SearchFeature = "huggingface.embedding-search";
     private const int MaxRedirects = 5;
@@ -128,6 +130,8 @@ public sealed class HfEmbeddingDownloadService(
     private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web) { Converters = { new System.Text.Json.Serialization.JsonStringEnumConverter() } };
     private readonly ConcurrentDictionary<string, HfEmbeddingDownloadProgress> progress = new(StringComparer.Ordinal);
     private readonly ConcurrentDictionary<string, CancellationTokenSource> running = new(StringComparer.Ordinal);
+    /// <summary>Orders the start of a download (its staging folder and marker) against the removal of a stale staging folder.</summary>
+    private readonly Lock stagingLock = new();
 
     public event Action<HfEmbeddingDownloadProgress>? Changed;
 
@@ -202,7 +206,7 @@ public sealed class HfEmbeddingDownloadService(
                 foreach (var directory in Directory.EnumerateDirectories(StagingRoot))
                 {
                     var id = Path.GetFileName(directory);
-                    if (result.ContainsKey(id) || ReadResolved(directory) is not { } resolved) continue;
+                    if (RemoveIfLeftOver(id, directory) || result.ContainsKey(id) || ReadResolved(directory) is not { } resolved) continue;
                     result[id] = new HfEmbeddingDownloadProgress
                     {
                         ModelId = id, DisplayName = resolved.DisplayName, State = HfEmbeddingDownloadStates.Paused, Repository = resolved.Repository,
@@ -314,11 +318,14 @@ public sealed class HfEmbeddingDownloadService(
         if (!progress.TryGetValue(resolved.ModelId, out var initial) || initial.State != HfEmbeddingDownloadStates.Downloading) Set(Initial(resolved));
         try
         {
-            Directory.CreateDirectory(staging);
-            var previous = ReadResolved(staging);
-            if (previous is not null && (previous.Revision != resolved.Revision || previous.OnnxPath != resolved.OnnxPath))
-                foreach (var file in Directory.EnumerateFiles(staging)) File.Delete(file);
-            await File.WriteAllTextAsync(Path.Combine(staging, "download.json"), JsonSerializer.Serialize(resolved, Json), CancellationToken.None);
+            lock (stagingLock)
+            {
+                Directory.CreateDirectory(staging);
+                var previous = ReadResolved(staging);
+                if (previous is not null && (previous.Revision != resolved.Revision || previous.OnnxPath != resolved.OnnxPath))
+                    foreach (var file in Directory.EnumerateFiles(staging)) File.Delete(file);
+                File.WriteAllText(Path.Combine(staging, MarkerFile), JsonSerializer.Serialize(resolved, Json));
+            }
             EnsureFreeSpace(paths.ModelsDirectory, resolved.TotalBytes - StagedBytes(staging, resolved));
             long done = 0;
             var resumedAny = false;
@@ -572,7 +579,7 @@ public sealed class HfEmbeddingDownloadService(
             TryDeleteDirectory(old);
         }
         else Directory.Move(install, target);
-        TryDeleteDirectory(staging);
+        RemoveStaging(staging);
         HfEmbeddingModels.Register(manifest);
         embeddings.Invalidate();
         return Task.FromResult(manifest);
@@ -660,7 +667,7 @@ public sealed class HfEmbeddingDownloadService(
 
     private static ResolvedHfEmbeddingDownload? ReadResolved(string staging)
     {
-        var file = Path.Combine(staging, "download.json");
+        var file = Path.Combine(staging, MarkerFile);
         if (!File.Exists(file)) return null;
         try
         {
@@ -705,6 +712,46 @@ public sealed class HfEmbeddingDownloadService(
                 if (attempt == 9) logger.LogWarning(ex, "Could not delete {Directory}", directory);
                 else Thread.Sleep(100 * (attempt + 1));
             }
+        }
+    }
+
+    /// <summary>
+    /// Removes the staging folder of an installed download: its marker first, so that a folder another process still holds open (a virus
+    /// scanner reading a file that was just written, for longer than the retries wait) is never taken for a paused download; what is left
+    /// is removed by the next <see cref="List"/>.
+    /// </summary>
+    private void RemoveStaging(string staging)
+    {
+        try
+        {
+            File.Delete(Path.Combine(staging, MarkerFile));
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            // The folder is removed below, or by the next listing.
+        }
+        TryDeleteDirectory(staging);
+    }
+
+    /// <summary>
+    /// Removes a staging folder without a marker that no download uses: what remained of an installed download whose folder could not be
+    /// removed at once. True when it was such a folder (removed or not).
+    /// </summary>
+    private bool RemoveIfLeftOver(string id, string directory)
+    {
+        lock (stagingLock)
+        {
+            if (running.ContainsKey(id) || File.Exists(Path.Combine(directory, MarkerFile))) return false;
+            try
+            {
+                Directory.Delete(directory, recursive: true);
+                logger.LogInformation("Removed the left-over staging folder of {Model}", id);
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                logger.LogDebug(ex, "The left-over staging folder {Directory} is still in use", directory);
+            }
+            return true;
         }
     }
 

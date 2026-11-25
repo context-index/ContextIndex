@@ -32,6 +32,23 @@ public sealed class HfEmbeddingDownloadTests : IAsyncLifetime
         await factory.DisposeAsync();
     }
 
+    private string StagingDirectory(string modelId) =>
+        Path.Combine(factory.Services.GetRequiredService<IDataPaths>().ModelsDirectory, HfEmbeddingDownloadService.StagingFolder, modelId);
+
+    /// <summary>
+    /// Whether the staging folder of an installed download is gone: at once, or by the next listings when another process (a virus scanner
+    /// reading a file that was just written) held it open while the download finished.
+    /// </summary>
+    private async Task<bool> StagingRemovedAsync(string modelId)
+    {
+        for (var i = 0; i < 200 && Directory.Exists(StagingDirectory(modelId)); i++)
+        {
+            _ = Downloads.List();
+            await Task.Delay(50);
+        }
+        return !Directory.Exists(StagingDirectory(modelId));
+    }
+
     private async Task<List<string>> AuditAsync(string target)
     {
         using var scope = factory.Services.CreateScope();
@@ -146,7 +163,7 @@ public sealed class HfEmbeddingDownloadTests : IAsyncLifetime
         Assert.Equal(8, manifest.SmokeTest.Dimensions);
         Assert.Equal(EmbeddingPooling.Mean, manifest.Pooling);
         Assert.Equal("query: ", manifest.QueryPrefix);
-        Assert.False(Directory.Exists(Path.Combine(paths.ModelsDirectory, HfEmbeddingDownloadService.StagingFolder, started.ModelId)));
+        Assert.True(await StagingRemovedAsync(started.ModelId), "staging folder removed");
         var model = ModelCatalog.Find(started.ModelId)!;
         Assert.Equal(8, model.Dimensions);
         Assert.Contains(ModelCatalog.Available, m => m.Id == started.ModelId);
@@ -196,6 +213,36 @@ public sealed class HfEmbeddingDownloadTests : IAsyncLifetime
         Assert.Null(ModelCatalog.Find(started.ModelId));
         Assert.Contains("model.hf-deleted", await AuditAsync(started.ModelId));
         Assert.False(await Downloads.DeleteAsync(started.ModelId, "admin", null));
+    }
+
+    [Fact]
+    public async Task A_staging_folder_held_open_by_another_process_is_never_a_paused_download_and_is_removed_later()
+    {
+        // Another process holds a file in the staging folder (a scanner) while the download runs and installs: the folder cannot be removed.
+        var modelId = HfEmbeddingFactory.ModelId("onnx/model.onnx");
+        var staging = StagingDirectory(modelId);
+        Directory.CreateDirectory(staging);
+        var held = new FileStream(Path.Combine(staging, "scanner.tmp"), FileMode.Create, FileAccess.ReadWrite, FileShare.None);
+        try
+        {
+            var started = await Downloads.StartAsync(Request, "admin", null, CancellationToken.None);
+            var done = await factory.WaitAsync(started.ModelId, HfEmbeddingDownloadStates.Completed, HfEmbeddingDownloadStates.Failed);
+            Assert.True(done.State == HfEmbeddingDownloadStates.Completed, done.Error);
+            Assert.NotNull(ModelCatalog.Find(modelId));
+            Assert.True(Directory.Exists(staging));
+            Assert.False(File.Exists(Path.Combine(staging, "download.json")), "the marker of a resumable download is gone");
+
+            // Without its progress in memory (as after a restart) the remaining folder is not listed as a paused download.
+            Assert.True(await Downloads.DeleteAsync(modelId, "admin", null));
+            Assert.Null(Downloads.Get(modelId));
+            Assert.True(Directory.Exists(staging));
+        }
+        finally
+        {
+            await held.DisposeAsync();
+        }
+        Assert.True(await StagingRemovedAsync(modelId), "left-over staging folder removed by a later listing");
+        Assert.Null(Downloads.Get(modelId));
     }
 
     [Fact]

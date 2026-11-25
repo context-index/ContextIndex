@@ -9,13 +9,15 @@ namespace ContextIndex.Cli.Framework;
 public sealed class CliContext : IAsyncDisposable
 {
     private readonly IConfiguration configuration;
+    private readonly IReadOnlyDictionary<string, string>? secrets;
     private ServiceProvider? services;
     private RemoteApi? remote;
     private bool initialized;
 
     public CliContext(CliCommand command, IReadOnlyList<string> arguments, IReadOnlyList<(string Name, string? Value)> options, IConfiguration configuration,
-        TextWriter output, TextWriter error, TextReader input, bool inputRedirected, string? server)
+        TextWriter output, TextWriter error, TextReader input, bool inputRedirected, string? server, IReadOnlyDictionary<string, string>? secrets = null)
     {
+        this.secrets = secrets;
         Command = command;
         Arguments = arguments;
         Options = options;
@@ -105,9 +107,10 @@ public sealed class CliContext : IAsyncDisposable
         if (answer is not ("y" or "yes")) throw new CliException("Cancelled.", CliExitCodes.Negative);
     }
 
-    /// <summary>Reads a secret (password, token): from <paramref name="variable"/>, else from a prompt without echo.</summary>
+    /// <summary>Reads a secret (password, token): from <paramref name="variable"/> (the run's own values first), else from a prompt without echo.</summary>
     public string ReadSecret(string prompt, string variable)
     {
+        if (secrets?.GetValueOrDefault(variable) is { Length: > 0 } given) return given;
         if (Environment.GetEnvironmentVariable(variable) is { Length: > 0 } fromEnvironment) return fromEnvironment;
         if (InputRedirected) throw new CliException($"Set {variable} when input is redirected.");
         Error.Write(prompt);

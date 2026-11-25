@@ -182,22 +182,28 @@ public sealed class ApplicationMetricsExportTests(TelemetryExportFactory factory
         await using var receiver = await OtlpTestReceiver.StartAsync();
         await factory.EnsureAdminAsync();
         var store = factory.Services.GetRequiredService<ObservabilitySettingsStore>();
+        var manager = factory.Services.GetRequiredService<TelemetryExportManager>();
+        var wait = TimeSpan.FromSeconds(45);
+        var saved = DateTimeOffset.UtcNow;
         await store.SaveAsync(new ObservabilitySettings
         {
             Endpoint = receiver.HttpEndpoint, Protocol = OtlpProtocols.HttpProtobuf, ExportIntervalSeconds = 1, TracesEnabled = false,
         }, null, "admin", null);
+        // The saved settings are applied in the background. Counters are exported only for measurements made while the export listens:
+        // an indexing run that finishes before it is active (a slow machine, a loaded test run) is never exported.
+        Assert.True(await receiver.WaitForAsync(() => manager.Status is { Active: true, ActiveSince: { } since } && since >= saved, wait),
+            "export active before the indexing run: " + manager.Status.InactiveReason + " " + manager.Status.LastError);
         await factory.CreateIndexedProjectAsync("exported-metrics", new Dictionary<string, string>
         {
             ["readme.md"] = "# Orders\nThe order service stores orders.", ["src/Order.cs"] = "public class Order { public int Id { get; set; } }",
         });
-        var wait = TimeSpan.FromSeconds(45);
         foreach (var name in new[]
                  {
                      "contextindex.indexing.runs", "contextindex.indexing.run.duration", "contextindex.indexing.files.processed", "contextindex.indexing.chunks",
                      "contextindex.knowledge.chunks", "contextindex.indexing.runs.queued", "process.uptime", "contextindex.build.info", "contextindex.health.status",
                  })
             Assert.True(await receiver.WaitForAsync(() => receiver.Contains("metrics", name), wait), name);
-        Assert.True(receiver.Contains("metrics", "exported-metrics"), "project label");
+        Assert.True(await receiver.WaitForAsync(() => receiver.Contains("metrics", "exported-metrics"), wait), "project label");
         var off = store.Snapshot.Clone();
         off.ExportEnabled = false;
         await store.SaveAsync(off, null, "admin", null);
