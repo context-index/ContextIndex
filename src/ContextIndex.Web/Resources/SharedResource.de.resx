@@ -5869,7 +5869,7 @@
   <data name="EmbHwChecksSaved" xml:space="preserve"><value>Die Prüfungen der Vektoren wurden gespeichert.</value></data>
   <data name="EmbHwConsistencyNow" xml:space="preserve"><value>Aktiv: ONNX Runtime {0} · Schwellenwert {1} · {2}</value></data>
   <data name="EmbHwWhenReembed" xml:space="preserve"><value>Wann werden Vektoren neu eingebettet?</value></data>
-  <data name="EmbHwWhenNewSpace" xml:space="preserve"><value>Ein anderes Modell, eine andere Variante, Genauigkeit oder Vektorgröße ist ein neuer Vektorraum: Jeder Chunk wird neu eingebettet.</value></data>
+  <data name="EmbHwWhenNewSpace" xml:space="preserve"><value>Ein anderes Modell, eine andere Variante, Genauigkeit oder Vektorgrösse ist ein neuer Vektorraum: Jeder Chunk wird neu eingebettet.</value></data>
   <data name="EmbHwWhenReprobe" xml:space="preserve"><value>Ein neuer GPU-Treiber, eine neue ONNX Runtime, ein neues Betriebssystem oder ein anderer Rechner führt nur die Prüftexte erneut aus: Solange die Vektoren übereinstimmen, wird nichts neu eingebettet.</value></data>
   <data name="EmbHwWhenPolicy" xml:space="preserve"><value>Weichen sie ab (unter dem Schwellenwert), entscheidet die Ausweichrichtlinie: pausieren, weitermachen und markieren oder den Vektorraum wechseln.</value></data>
   <data name="EmbHwWhenDeviceGone" xml:space="preserve"><value>Fehlt das Gerät, das die Vektoren erzeugt hat, {0, plural, one {# Tag} other {# Tage}} lang oder ist es nicht auf diesem Rechner, wählst du: hier neu einbetten, weitermachen und markieren oder weiter warten.</value></data>
