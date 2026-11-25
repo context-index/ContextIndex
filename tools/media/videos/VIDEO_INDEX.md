@@ -39,7 +39,7 @@ About 64 s: the real UI captures animated in a browser window with brand motion,
 
 | Language | File | Status | SHA-256 | Rendered | Location |
 |---|---|---|---|---|---|
-| en | `contextindex-intro-animated.en.mp4` | outdated (screenshots not valid: overview/page en.dark, system-monitor/page en.dark, indexing/page en.dark, search/page en.dark, graph/knowledge en.dark, impact/page en.dark, chat/page en.dark, developers/page en.dark, embeddings/hardware en.dark) | `781ed613b133…` | 2026-11-25 | local, not yet a release asset: C:\Users\husam\Videos\ContextIndex\intro-v4\contextindex-intro-animated.mp4 |
+| en | `contextindex-intro-animated.en.mp4` | outdated (changed: ui; screenshots not valid: overview/page en.dark, system-monitor/page en.dark, indexing/page en.dark, search/page en.dark, graph/knowledge en.dark, impact/page en.dark, chat/page en.dark, developers/page en.dark, embeddings/hardware en.dark) | `781ed613b133…` | 2026-11-25 | local, not yet a release asset: C:\Users\husam\Videos\ContextIndex\intro-v4\contextindex-intro-animated.mp4 |
 
 ## intro-footage: ContextIndex intro (recorded)
 
