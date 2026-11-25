@@ -2,7 +2,7 @@ import React, {type ReactNode} from 'react';
 import useBaseUrl from '@docusaurus/useBaseUrl';
 import useDocusaurusContext from '@docusaurus/useDocusaurusContext';
 import clsx from 'clsx';
-import shots from '@site/src/data/screenshots.json';
+import {usePluginData} from '@docusaurus/useGlobalData';
 import styles from './Screenshot.module.css';
 
 /**
@@ -11,7 +11,8 @@ import styles from './Screenshot.module.css';
  * The images are finished compositions of the screenshot generator (tools/showcase, `--scenario docs`): the page in a browser window
  * or a component floated on a backdrop, with the numbered highlights drawn in. The generator writes the images to the branch
  * docs-screenshots (img/docs/<name>.<lang>.<theme>.webp; `npm run fetch-screenshots` puts it into website/screenshots) and their CSS size
- * and numbered marks to src/data/screenshots.json. Both theme variants are rendered; CSS shows the one that matches the site's colour
+ * and numbered marks to src/data/screenshots.json, which the plugin ci-screenshots (docusaurus.config.ts) hands to this component as
+ * global data: the English entries and those of the page's language. The marks are checked in every language's build. Both theme variants are rendered; CSS shows the one that matches the site's colour
  * mode (like @theme/ThemedImage). Every page gets the capture in its own language; a language without this screenshot (or without one
  * of its themes) gets the English one. English is required for every screenshot.
  *
@@ -49,7 +50,6 @@ type Props = {
   pending?: boolean;
 };
 
-const data = shots as unknown as Record<string, Shot>;
 
 function checkMarks(name: string, marks: Mark[], shot: Shot): void {
   const expected = marks
@@ -94,6 +94,7 @@ function Image({variant, theme, alt, width}: {variant: Variant; theme: string; a
 
 export default function Screenshot({name, alt, caption, marks = [], width, pending = false}: Props): ReactNode {
   const {i18n} = useDocusaurusContext();
+  const data = usePluginData('ci-screenshots') as Record<string, Shot>;
   const shot = data[name];
   if (!shot?.en && pending) {
     return process.env.NODE_ENV === 'development' ? (
