@@ -104,8 +104,21 @@ public sealed record ProjectIndexingStatus
     public long EmbeddedChunks { get; init; }
     public long Chunks { get; init; }
     public long UnresolvedRelations { get; init; }
+    /// <summary>False when the status was read without the knowledge counts (they are 0 then, not known). Not part of the API and MCP output.</summary>
+    [System.Text.Json.Serialization.JsonIgnore]
+    public bool HasCounts { get; init; } = true;
     public IReadOnlyList<DiagnosticSummary> RecentProblems { get; init; } = [];
+
+    /// <summary>This status with the counts of <paramref name="counts"/> (the project's databases read separately).</summary>
+    public ProjectIndexingStatus WithCounts(ProjectIndexCounts counts) => this with
+    {
+        Documents = counts.Documents, Chunks = counts.Chunks, EmbeddedChunks = counts.EmbeddedChunks, UnresolvedRelations = counts.UnresolvedRelations,
+        HasCounts = true,
+    };
 }
+
+/// <summary>The knowledge counts of a project shown next to its indexing status.</summary>
+public sealed record ProjectIndexCounts(string ProjectId, long Documents, long Chunks, long EmbeddedChunks, long UnresolvedRelations);
 
 public sealed record IndexingStatus
 {
@@ -121,12 +134,20 @@ public sealed record IndexingStatus
 public sealed class IndexStatusService(IIndexingDb db, IProjectsDb projectsDb, IKnowledgeIndexReader reader,
     IIndexProgressTracker progress, IIndexingCoordinator? coordinator = null)
 {
-    public async Task<IndexingStatus> GetAsync(AccessScope scope, string? projectId, int recentRuns, CancellationToken cancellationToken)
+    public Task<IndexingStatus> GetAsync(AccessScope scope, string? projectId, int recentRuns, CancellationToken cancellationToken) =>
+        GetAsync(scope, projectId, recentRuns, includeCounts: true, cancellationToken);
+
+    /// <param name="includeCounts">
+    /// False: the knowledge counts (documents, chunks, embeddings, unresolved relations) stay 0 and the project databases are not read; the
+    /// management database alone answers in milliseconds. Pages that must not wait for the counts of a large project (computing them reads
+    /// its indexes: seconds on a project with half a million chunks) load them separately with <see cref="GetCountsAsync"/>.
+    /// </param>
+    public async Task<IndexingStatus> GetAsync(AccessScope scope, string? projectId, int recentRuns, bool includeCounts, CancellationToken cancellationToken)
     {
-        var all = await projectsDb.Projects.AsNoTracking().Select(p => p.Id).ToListAsync(cancellationToken);
-        var ids = all.Where(scope.CanRead).Where(p => projectId is null || p == projectId.Trim().ToLowerInvariant()).ToList();
-        if (projectId is not null && ids.Count == 0) throw new NotFoundException($"Project '{projectId}' was not found or you do not have access to it.");
-        var stats = (await reader.GetStatisticsAsync(ids, cancellationToken)).ToDictionary(s => s.ProjectId);
+        var ids = await ReadableAsync(scope, projectId, cancellationToken);
+        var stats = includeCounts
+            ? (await reader.GetStatisticsAsync(ids, cancellationToken)).ToDictionary(s => s.ProjectId)
+            : new Dictionary<string, ProjectKnowledgeStatistics>();
         // Only what is shown is read (the run history can hold a year of runs per project): queued/running counts, and per
         // project the latest completed and the latest successful run (one row each, picked in the database).
         var runs = db.IndexRuns.AsNoTracking().Where(r => ids.Contains(r.ProjectId));
@@ -159,7 +180,7 @@ public sealed class IndexStatusService(IIndexingDb db, IProjectsDb projectsDb, I
                 LastSuccessfulRun = lastOk is null ? null : IndexRunSummary.From(lastOk),
                 QueuedRuns = active.Where(r => r.ProjectId == id && r.Status == IndexRunStatus.Queued).Sum(r => r.Count),
                 Documents = s?.Documents ?? 0, Chunks = s?.Chunks ?? 0, EmbeddedChunks = s?.EmbeddedChunks ?? 0,
-                UnresolvedRelations = s?.UnresolvedRelations ?? 0,
+                UnresolvedRelations = s?.UnresolvedRelations ?? 0, HasCounts = includeCounts,
                 RecentProblems = problems.Where(p => p.ProjectId == id && (last is null || p.RunId == last.Id || p.CreatedAt > since)).Take(20).Select(ToSummary).ToList(),
             };
         }).ToList();
@@ -169,6 +190,26 @@ public sealed class IndexStatusService(IIndexingDb db, IProjectsDb projectsDb, I
             Projects = await redaction.ProjectsAsync(projects, cancellationToken),
             RecentRuns = await redaction.RunsAsync(recent.Select(IndexRunSummary.From), cancellationToken),
         };
+    }
+
+    /// <summary>
+    /// The knowledge counts of the readable projects (documents, chunks, embedded chunks, unresolved relations): the part of
+    /// <see cref="GetAsync(AccessScope, string?, int, CancellationToken)"/> that reads the project databases.
+    /// </summary>
+    public async Task<IReadOnlyList<ProjectIndexCounts>> GetCountsAsync(AccessScope scope, string? projectId, CancellationToken cancellationToken)
+    {
+        var ids = await ReadableAsync(scope, projectId, cancellationToken);
+        if (ids.Count == 0) return [];
+        return (await reader.GetStatisticsAsync(ids, cancellationToken))
+            .Select(s => new ProjectIndexCounts(s.ProjectId, s.Documents, s.Chunks, s.EmbeddedChunks, s.UnresolvedRelations)).ToList();
+    }
+
+    private async Task<List<string>> ReadableAsync(AccessScope scope, string? projectId, CancellationToken cancellationToken)
+    {
+        var all = await projectsDb.Projects.AsNoTracking().Select(p => p.Id).ToListAsync(cancellationToken);
+        var ids = all.Where(scope.CanRead).Where(p => projectId is null || p == projectId.Trim().ToLowerInvariant()).ToList();
+        if (projectId is not null && ids.Count == 0) throw new NotFoundException($"Project '{projectId}' was not found or you do not have access to it.");
+        return ids;
     }
 
     /// <param name="manageableOnly">Only projects the caller can manage (the management API); otherwise readable projects, redacted.</param>
