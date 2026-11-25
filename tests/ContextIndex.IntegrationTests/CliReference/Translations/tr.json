@@ -589,5 +589,13 @@
   "A name for the model in the answer.": "Yanıtta model için kullanılacak ad.",
   "The knowledge storage of the shared database: provider and size (the System monitor).": "Paylaşılan veritabanının bilgi depolaması: sağlayıcı ve boyut (Sistem izleyicisi).",
   "Administration → Diagnostics: version, uptime, database health and latency, counts, configuration, folders, Git, runs, errors, source policy.": "Yönetim → Tanılama: sürüm, çalışma süresi, veritabanı sağlığı ve gecikmesi, sayılar, yapılandırma, klasörler, Git, çalışmalar, hatalar, kaynak politikası.",
-  "Locally (on the server) it works without an API key; with --server it needs an admin key and ContextIndex:Api:AllowInfrastructureWithApiKeys.": "Yerelde (sunucuda) API anahtarı olmadan çalışır; --server ile bir admin anahtarı ve ContextIndex:Api:AllowInfrastructureWithApiKeys gerekir."
+  "Locally (on the server) it works without an API key; with --server it needs an admin key and ContextIndex:Api:AllowInfrastructureWithApiKeys.": "Yerelde (sunucuda) API anahtarı olmadan çalışır; --server ile bir admin anahtarı ve ContextIndex:Api:AllowInfrastructureWithApiKeys gerekir.",
+  "Set what happens when a model must embed on a device whose vectors differ (pause, continue-mark, switch-space) and the threshold.": "Bir modelin vektörleri farklı olan bir cihazda embedding üretmesi gerektiğinde ne olacağını (pause, continue-mark, switch-space) ve eşiği ayarlar.",
+  "An option that is not given keeps its current value. Applies when a model loads next.": "Verilmeyen bir seçenek mevcut değerini korur. Bir model bir sonraki yüklenişinde geçerli olur.",
+  "The fallback policy (default: the configuration's, pause).": "Yedek politika (varsayılan: yapılandırmanınki, pause).",
+  "The minimum cosine of the probe texts at which two devices count as the same (default: 0.999).": "İki cihazın aynı sayıldığı, test metinlerinin en düşük kosinüsü (varsayılan: 0.999).",
+  "Set the ONNX Runtime sessions per GPU of the local embedding models (auto: by model size and memory).": "Yerel embedding modellerinin GPU başına ONNX Runtime oturum sayısını ayarlar (auto: model boyutuna ve belleğe göre).",
+  "Set a profile's embedding placement strategy: default (core.automatic) or an active embedding-placement plugin's strategy.": "Bir profilin embedding yerleşim stratejisini ayarlar: default (core.automatic) veya etkin bir embedding-placement eklentisinin stratejisi.",
+  "A setting of the strategy (repeatable; embedding hardware show lists the strategies and their settings).": "Stratejinin bir ayarı (tekrarlanabilir; embedding hardware show stratejileri ve ayarlarını listeler).",
+  "Move a profile's vectors to a vector space of another device (cpu or gpu:<id>); every project of the profile is embedded again.": "Bir profilin vektörlerini başka bir cihazın vektör uzayına taşır (cpu veya gpu:<id>); profilin her projesi yeniden işlenir."
 }

@@ -98,6 +98,37 @@ public static class EmbeddingCommands
                 ["minutes"] = c.Argument(0, "minutes") is "default" ? null
                     : int.TryParse(c.Argument(0, "minutes"), out var minutes) ? minutes : throw new CliException("Give minutes (0-10080) or default."),
             });
+        yield return new("embedding hardware consistency", "",
+            "Set what happens when a model must embed on a device whose vectors differ (pause, continue-mark, switch-space) and the threshold.",
+            CliModes.Remote,
+            [CliOption.Text("policy", "pause|continue-mark|switch-space|default", "The fallback policy (default: the configuration's, pause)."),
+             CliOption.Text("threshold", "0.9-0.999999|default", "The minimum cosine of the probe texts at which two devices count as the same (default: 0.999).")],
+            "PUT /api/v1/admin/embedding-hardware/consistency", ["embedding-hardware.consistency-changed"], SetConsistencyAsync,
+            Details: "An option that is not given keeps its current value. Applies when a model loads next.");
+        yield return Api.Send("embedding hardware sessions", "<1-4|auto>", "Set the ONNX Runtime sessions per GPU of the local embedding models (auto: by model size and memory).",
+            "PUT /api/v1/admin/embedding-hardware/sessions", ["embedding-hardware.sessions-changed"], _ => "api/v1/admin/embedding-hardware/sessions",
+            c => new JsonObject
+            {
+                ["sessionsPerGpu"] = c.Argument(0, "sessions") is "auto" ? null
+                    : int.TryParse(c.Argument(0, "sessions"), out var sessions) ? sessions : throw new CliException("Give 1-4 or auto."),
+            });
+        yield return Api.Send("embedding hardware placement", "<profile> <strategy|default>",
+            "Set a profile's embedding placement strategy: default (core.automatic) or an active embedding-placement plugin's strategy.",
+            "PUT /api/v1/admin/embedding-hardware/profiles/{id}/placement", ["embedding-hardware.placement-strategy-changed"],
+            c => $"api/v1/admin/embedding-hardware/profiles/{E(c.Argument(0, "profile id"))}/placement",
+            c => new JsonObject
+            {
+                ["strategy"] = c.Argument(1, "strategy") is "default" ? null : c.Argument(1, "strategy"),
+                ["settings"] = StrategySettings(c.Values("setting")),
+            },
+            [CliOption.Text("setting", "key=value", "A setting of the strategy (repeatable; embedding hardware show lists the strategies and their settings).", repeatable: true)]);
+        yield return Api.Send("embedding hardware vector-space", "<profile> <device>",
+            "Move a profile's vectors to a vector space of another device (cpu or gpu:<id>); every project of the profile is embedded again.",
+            "POST /api/v1/admin/embedding-hardware/profiles/{id}/vector-space", ["embedding-profile.vector-space-switched"],
+            c => $"api/v1/admin/embedding-hardware/profiles/{E(c.Argument(0, "profile id"))}/vector-space",
+            c => new JsonObject { ["device"] = c.Argument(1, "device") },
+            confirm: c => $"Switch the vector space of {c.Argument(0, "profile id")} to {c.Argument(1, "device")}? Every chunk of its projects is embedded again " +
+                          "(the previous vector space is kept for 30 days).");
         yield return Api.Send("embedding hardware load", "<profile>", "Load a profile's model now (a test embedding) and show where it runs.",
             "POST /api/v1/admin/embedding-profiles/{id}/test", ["embedding-profile.tested"], c => $"api/v1/admin/embedding-profiles/{E(c.Argument(0, "profile id"))}/test");
         yield return Api.Send("embedding hardware unload", "<profile>", "Unload a profile's model and free its memory (loaded again at the next use).",
@@ -247,4 +278,38 @@ public static class EmbeddingCommands
         return 0;
     }
 
+    private static async Task<int> SetConsistencyAsync(CliContext c)
+    {
+        if (!c.Has("policy") && !c.Has("threshold")) throw new CliException("Give --policy, --threshold or both.");
+        var current = await c.Remote.GetAsync("api/v1/admin/embedding-hardware");
+        JsonNode? policy = c.Value("policy") switch
+        {
+            null => current?["fallbackPolicyOwn"]?.DeepClone(),
+            "default" => null,
+            var value => value,
+        };
+        JsonNode? threshold = c.Value("threshold") switch
+        {
+            null => current?["consistencyThresholdOwn"]?.DeepClone(),
+            "default" => null,
+            var value => double.TryParse(value, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var number)
+                ? number : throw new CliException("Give a threshold between 0.9 and 0.999999, or default."),
+        };
+        c.PrintNode(await c.Remote.PutAsync("api/v1/admin/embedding-hardware/consistency",
+            new JsonObject { ["fallbackPolicy"] = policy, ["threshold"] = threshold }));
+        return 0;
+    }
+
+    private static JsonObject? StrategySettings(IReadOnlyList<string> settings)
+    {
+        if (settings.Count == 0) return null;
+        var result = new JsonObject();
+        foreach (var setting in settings)
+        {
+            var separator = setting.IndexOf('=');
+            if (separator <= 0) throw new CliException($"'{setting}' is not key=value.");
+            result[setting[..separator].Trim()] = setting[(separator + 1)..];
+        }
+        return result;
+    }
 }

@@ -281,6 +281,32 @@ public sealed class CliParityTests(CliParityTests.Fixture fixture) : IClassFixtu
     }
 
     [Fact]
+    public async Task Remote_embedding_consistency_sessions_placement_and_vector_space()
+    {
+        var threshold = await RemoteAsync("embedding", "hardware", "consistency", "--threshold", "0.9995");
+        Assert.True(threshold.ExitCode == 0, threshold.Error);
+        Assert.Equal("api", (await AuditedAsync("embedding-hardware.consistency-changed")).Channel);
+        var policy = await RemoteAsync("embedding", "hardware", "consistency", "--policy", "continue-mark");
+        Assert.True(policy.ExitCode == 0, policy.Error);
+        var overview = JsonDocument.Parse((await RemoteAsync("embedding", "hardware", "show", "--json")).Output).RootElement;
+        Assert.Equal(0.9995, overview.GetProperty("consistencyThresholdOwn").GetDouble());   // kept when only the policy changes
+        Assert.Equal("continue-mark", overview.GetProperty("fallbackPolicyOwn").GetString());
+        Assert.Equal(0, (await RemoteAsync("embedding", "hardware", "consistency", "--policy", "default", "--threshold", "default")).ExitCode);
+        Assert.Equal(2, (await RemoteAsync("embedding", "hardware", "consistency")).ExitCode);
+
+        var sessions = await RemoteAsync("embedding", "hardware", "sessions", "2");
+        Assert.True(sessions.ExitCode == 0, sessions.Error);
+        Assert.Equal("api", (await AuditedAsync("embedding-hardware.sessions-changed")).Channel);
+        Assert.Equal(0, (await RemoteAsync("embedding", "hardware", "sessions", "auto")).ExitCode);
+        Assert.Equal(2, (await RemoteAsync("embedding", "hardware", "sessions", "9")).ExitCode);
+
+        Assert.Equal(2, (await RemoteAsync("embedding", "hardware", "placement", "default", "no.such.strategy", "--setting", "a=b")).ExitCode);
+        var unconfirmed = await RemoteAsync("embedding", "hardware", "vector-space", "default", "cpu");
+        Assert.NotEqual(0, unconfirmed.ExitCode);
+        Assert.Contains("--yes", unconfirmed.Error, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public async Task Database_infrastructure_works_locally_and_is_signalled_to_a_running_server()
     {
         Environment.SetEnvironmentVariable("CONTEXTINDEX_ADMIN_PASSWORD", "Local-Cli-Password-1");
