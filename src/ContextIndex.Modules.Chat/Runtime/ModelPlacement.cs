@@ -136,6 +136,8 @@ public sealed record ResolvedPlacement
     public string? Note { get; init; }
     public IInstanceRouter? Router { get; init; }
     public IPlacementStatusProvider? StatusProvider { get; init; }
+    /// <summary>The strategy's observer of instance events (plugin API 1.3), or null.</summary>
+    public IInstanceLifecycleObserver? Observer { get; init; }
     public IReadOnlyDictionary<string, string> Settings { get; init; } = new Dictionary<string, string>(StringComparer.Ordinal);
     /// <summary>The device budgets the plan was made with (the runtime sets them; for the load's <see cref="ModelLoadSignal"/>).</summary>
     public IReadOnlyList<DeviceBudget> Budgets { get; init; } = [];
@@ -278,7 +280,7 @@ public sealed class ModelPlacementResolver(IModelPlacementStrategySource? strate
         {
             Instances = instances, StrategyId = strategyId, StrategyName = SafeName(registration), PluginId = registration.PluginId, PluginName = plugin,
             PinNotice = notice, Note = plan.Note is { Length: > 0 } note ? Clip(note) : null, Router = registration.Strategy as IInstanceRouter,
-            StatusProvider = registration.Strategy as IPlacementStatusProvider, Settings = own.PlacementSettings ?? new Dictionary<string, string>(StringComparer.Ordinal),
+            StatusProvider = registration.Strategy as IPlacementStatusProvider, Observer = registration.Strategy as IInstanceLifecycleObserver, Settings = own.PlacementSettings ?? new Dictionary<string, string>(StringComparer.Ordinal),
         };
     }
 

@@ -31,13 +31,13 @@ public static class IndexingCpuBudget
     /// <summary>Current share of the logical processors (10–100).</summary>
     public static int Percent
     {
-        get { lock (Gate) return percent; }
+        get { lock (Gate) return EffectiveLocked(); }
     }
 
     /// <summary>Indexing threads that may be busy at the same time (at least 1).</summary>
     public static int MaxThreads
     {
-        get { lock (Gate) return ThreadsFor(percent, processors); }
+        get { lock (Gate) return ThreadsFor(EffectiveLocked(), processors); }
     }
 
     /// <summary>Permits currently held.</summary>
@@ -76,6 +76,31 @@ public static class IndexingCpuBudget
         Complete(granted);
     }
 
+    private static int? policyCap;
+
+    /// <summary>
+    /// A lower share requested by the indexing schedule plugin while a run it admitted is in progress (null: none). The effective share is
+    /// the lower of <see cref="Configure"/>d share and the cap.
+    /// </summary>
+    public static void SetPolicyCap(int? capPercent)
+    {
+        List<TaskCompletionSource<Permit>> granted;
+        lock (Gate)
+        {
+            policyCap = capPercent is { } cap ? Math.Clamp(cap, MinPercent, MaxPercent) : null;
+            granted = GrantLocked();
+        }
+        Complete(granted);
+    }
+
+    /// <summary>The configured share (without the cap of a schedule plugin).</summary>
+    public static int ConfiguredPercent
+    {
+        get { lock (Gate) return percent; }
+    }
+
+    private static int EffectiveLocked() => policyCap is { } cap ? Math.Min(percent, cap) : percent;
+
     /// <summary>Overrides the processor count the budget is computed from (tests only; null restores the real count).</summary>
     public static void SetProcessorCountForTesting(int? count)
     {
@@ -96,7 +121,7 @@ public static class IndexingCpuBudget
         LinkedListNode<TaskCompletionSource<Permit>> node;
         lock (Gate)
         {
-            if (Waiters.Count == 0 && active < ThreadsFor(percent, processors)) return ValueTask.FromResult(TakeLocked());
+            if (Waiters.Count == 0 && active < ThreadsFor(EffectiveLocked(), processors)) return ValueTask.FromResult(TakeLocked());
             waiter = new TaskCompletionSource<Permit>(TaskCreationOptions.RunContinuationsAsynchronously);
             node = Waiters.AddLast(waiter);
         }
@@ -180,7 +205,7 @@ public static class IndexingCpuBudget
     private static List<TaskCompletionSource<Permit>> GrantLocked()
     {
         var granted = new List<TaskCompletionSource<Permit>>();
-        var limit = ThreadsFor(percent, processors);
+        var limit = ThreadsFor(EffectiveLocked(), processors);
         while (active < limit && Waiters.First is { } first)
         {
             Waiters.RemoveFirst();

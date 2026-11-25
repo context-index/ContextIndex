@@ -10,7 +10,8 @@ namespace ContextIndex.Infrastructure.Embeddings;
 /// (<see cref="EmbeddingActivity"/>); everything else is passed through, including the token
 /// count of the usage statistics (<see cref="EmbeddingTokenCount"/>: the inner provider's own count, else the estimate).
 /// </summary>
-internal sealed class MeteredEmbeddingProvider(IEmbeddingProvider inner, string? profileId = null, EmbeddingActivity? activity = null)
+internal sealed class MeteredEmbeddingProvider(IEmbeddingProvider inner, string? profileId = null, EmbeddingActivity? activity = null,
+    Extensions.EmbeddingCacheGate? cache = null)
     : ITokenCountingEmbeddingProvider, IEmbeddingCapacity, IDisposable
 {
     public IEmbeddingProvider Inner => inner;
@@ -26,11 +27,19 @@ internal sealed class MeteredEmbeddingProvider(IEmbeddingProvider inner, string?
 
     public Task<EmbeddingAvailability> CheckAvailabilityAsync(CancellationToken cancellationToken) => inner.CheckAvailabilityAsync(cancellationToken);
 
-    public Task<IReadOnlyList<float[]>> EmbedAsync(IReadOnlyList<string> inputs, EmbeddingPurpose purpose, CancellationToken cancellationToken) =>
-        MeasureAsync(inputs, purpose, () => inner.EmbedAsync(inputs, purpose, cancellationToken), cancellationToken);
+    public async Task<IReadOnlyList<float[]>> EmbedAsync(IReadOnlyList<string> inputs, EmbeddingPurpose purpose, CancellationToken cancellationToken) =>
+        Cached(purpose)
+            ? (await EmbedCountingTokensAsync(inputs, purpose, cancellationToken)).Vectors
+            : await MeasureAsync(inputs, purpose, () => inner.EmbedAsync(inputs, purpose, cancellationToken), cancellationToken);
 
     public Task<EmbeddingCallResult> EmbedCountingTokensAsync(IReadOnlyList<string> inputs, EmbeddingPurpose purpose, CancellationToken cancellationToken) =>
-        MeasureAsync(inputs, purpose, () => EmbeddingTokenCount.EmbedAsync(inner, inputs, purpose, cancellationToken), cancellationToken);
+        Cached(purpose)
+            // Passages through the embedding cache plugin (embedding-cache extension point): only the misses reach the model.
+            ? cache!.EmbedAsync(inner.ModelKey, inner.Dimensions, inputs, misses =>
+                MeasureAsync(misses, purpose, () => EmbeddingTokenCount.EmbedAsync(inner, misses, purpose, cancellationToken), cancellationToken), cancellationToken)
+            : MeasureAsync(inputs, purpose, () => EmbeddingTokenCount.EmbedAsync(inner, inputs, purpose, cancellationToken), cancellationToken);
+
+    private bool Cached(EmbeddingPurpose purpose) => purpose == EmbeddingPurpose.Passage && cache is { Active: true };
 
     private async Task<T> MeasureAsync<T>(IReadOnlyList<string> inputs, EmbeddingPurpose purpose, Func<Task<T>> embed, CancellationToken cancellationToken)
     {

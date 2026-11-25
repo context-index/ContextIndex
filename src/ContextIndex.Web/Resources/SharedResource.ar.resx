@@ -2849,6 +2849,47 @@
   <data name="PluginUninstallConfirm" xml:space="preserve"><value>هل تريد إزالة المكوّن الإضافي {0}؟ يُبطَل اعتماده ويُعطَّل دون إعادة تشغيل وتُحذف ملفاته. يُحتفظ بترخيصه وبياناته.</value></data>
   <data name="PluginUninstalled" xml:space="preserve"><value>أُزيل {0} دون إعادة تشغيل.</value></data>
   <data name="PluginUninstalledRestart" xml:space="preserve"><value>أُزيل {0}، لكنه يقدّم خدمات فيبقى نشطًا حتى إعادة تشغيل ContextIndex.</value></data>
+  <data name="ExtensionPointsTitle" xml:space="preserve"><value>نقاط التوسيع</value></data>
+  <data name="ExtensionPointsHint" xml:space="preserve"><value>يمكن للإضافات أن تستبدل هذه الأجزاء من ContextIndex أو توسّعها. لا يتغير شيء حتى تختار مساهمة، ومن دون ترخيص صالح يبقى السلوك المدمج كما هو.</value></data>
+  <data name="ExtensionPointsMcpWarning" xml:space="preserve"><value>أدوات MCP الخاصة بالإضافات مفعّلة. الأدوات التي تغيّر البيانات متاحة فقط لمفاتيح API والرموز التي تملك النطاق mcp:write، ويُسجَّل كل استدعاء في سجل التدقيق.</value></data>
+  <data name="ExtensionPointsMcpConfirm" xml:space="preserve"><value>هل تريد تفعيل أدوات MCP لهذه الإضافة؟ سيتمكن وكلاء البرمجة الذين يملكون مفتاحًا أو رمزًا بالنطاق mcp:write من تغيير البيانات عبرها.</value></data>
+  <data name="ExtensionPointColumn" xml:space="preserve"><value>نقطة التوسيع</value></data>
+  <data name="ExtensionPointInUse" xml:space="preserve"><value>قيد الاستخدام</value></data>
+  <data name="ExtensionPointSelection" xml:space="preserve"><value>الاختيار</value></data>
+  <data name="ExtensionPointBuiltIn" xml:space="preserve"><value>مدمج</value></data>
+  <data name="ExtensionPointNoContributions" xml:space="preserve"><value>لا توجد إضافة نشطة تساهم فيها.</value></data>
+  <data name="ExtensionPointLicenceProblem" xml:space="preserve"><value>لا يُستخدم {0}: {1}</value></data>
+  <data name="ExtensionPointEnable" xml:space="preserve"><value>تفعيل</value></data>
+  <data name="ExtensionPointSaved" xml:space="preserve"><value>حُفظ الاختيار.</value></data>
+  <data name="ExtensionPoint_mcp-tools" xml:space="preserve"><value>أدوات MCP (بما فيها أدوات الكتابة)</value></data>
+  <data name="ExtensionPoint_vector-space-builder" xml:space="preserve"><value>تبديل نموذج التضمين دون توقف</value></data>
+  <data name="ExtensionPoint_embedding-cache" xml:space="preserve"><value>ذاكرة تخزين مؤقت مشتركة للتضمينات</value></data>
+  <data name="ExtensionPoint_vector-search" xml:space="preserve"><value>محرك البحث المتجهي</value></data>
+  <data name="ExtensionPoint_execution-providers" xml:space="preserve"><value>التسريع العتادي (مزوّدو التنفيذ)</value></data>
+  <data name="ExtensionPoint_branding" xml:space="preserve"><value>العلامة التجارية والسمة</value></data>
+  <data name="ExtensionPoint_indexing-schedule" xml:space="preserve"><value>جدولة الفهرسة وميزانيات الموارد</value></data>
+  <data name="ExtensionPoint_indexing-analytics" xml:space="preserve"><value>تحليل أداء الفهرسة</value></data>
+  <data name="ExtensionPoint_project-partitioning" xml:space="preserve"><value>تقسيم المستودع الأحادي</value></data>
+  <data name="ExtensionPoint_feature-map" xml:space="preserve"><value>خريطة ميزات المشروع</value></data>
+  <data name="ExtensionPoint_savings-report" xml:space="preserve"><value>تقرير التوفير</value></data>
+  <data name="PluginCatalogTitle" xml:space="preserve"><value>دليل الإضافات</value></data>
+  <data name="PluginCatalogRefresh" xml:space="preserve"><value>تحقق من الدليل</value></data>
+  <data name="PluginCatalogHint" xml:space="preserve"><value>معطّل افتراضيًا. عند تفعيله ينزّل ContextIndex الدليل من العنوان أدناه ولا يعرضه إلا إذا وقّعه ناشر موثوق. لا يُثبَّت أي شيء من هنا.</value></data>
+  <data name="PluginCatalogEnable" xml:space="preserve"><value>استخدام دليل الإضافات</value></data>
+  <data name="PluginCatalogUrl" xml:space="preserve"><value>عنوان الدليل (https)</value></data>
+  <data name="PluginCatalogVerified" xml:space="preserve"><value>موقّع من {0}، وجرى التحقق منه في {1}.</value></data>
+  <data name="PluginCatalogCapabilities" xml:space="preserve"><value>القدرات</value></data>
+  <data name="PluginCatalogPremium" xml:space="preserve"><value>مميّزة</value></data>
+  <data name="PluginCatalogIncompatible" xml:space="preserve"><value>يتطلب إصدارًا أحدث من ContextIndex</value></data>
+  <data name="PluginCatalogDetails" xml:space="preserve"><value>التفاصيل</value></data>
+  <data name="PluginCatalogSaved" xml:space="preserve"><value>حُفظت إعدادات الدليل.</value></data>
+  <data name="FeatureMapTitle" xml:space="preserve"><value>خريطة الميزات</value></data>
+  <data name="FeatureMapUnavailable" xml:space="preserve"><value>لا تتوفر خريطة ميزات: يلزم اختيار إضافة feature-map من الإدارة ← الإضافات.</value></data>
+  <data name="FeatureMapSearch" xml:space="preserve"><value>البحث في الميزات</value></data>
+  <data name="FeatureMapKind_feature" xml:space="preserve"><value>ميزة</value></data>
+  <data name="FeatureMapKind_structure" xml:space="preserve"><value>البنية</value></data>
+  <data name="FeatureMapKind_infrastructure" xml:space="preserve"><value>البنية التحتية</value></data>
+  <data name="FeatureMapProvidedBy" xml:space="preserve"><value>مقدَّمة من {0}.</value></data>
   <data name="PluginPublishersTitle" xml:space="preserve"><value>الناشرون الموثوقون</value></data>
   <data name="PluginPublishersEmpty" xml:space="preserve"><value>لا توجد مفاتيح ناشرين موثوقة بعد.</value></data>
   <data name="PluginPublisherOfficialEmpty" xml:space="preserve"><value>لا يتضمن هذا الإصدار مفتاح ناشر رسميًا مدمجًا (راجع docs/PLUGINS.md).</value></data>

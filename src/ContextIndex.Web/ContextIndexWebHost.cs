@@ -224,7 +224,9 @@ public static class ContextIndexWebHost
             })
             .WithHttpTransport(o => o.Stateless = true)
             .WithTools<KnowledgeTools>(KnowledgeTools.Json)
-            .WithContextIndexToolCalls("http");
+            .WithContextIndexToolCalls("http")
+            // Tools of mcp-tools plugins (plugin API 1.3): none unless an administrator enabled a licensed provider.
+            .WithPluginTools("http");
 
         // ---------------------------------------------------------------- UI, API docs, localization, health, telemetry
         // Plural-aware: counts in the resources select their form by the UI language's plural rules (docs/LOCALIZATION.md).

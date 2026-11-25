@@ -55,7 +55,8 @@ public sealed class ChatService(
     IReleaseNotesSource? releaseNotes = null,
     ChatAnswerManager? answers = null,
     ContextIndex.Core.Usage.FeatureUsageCounters? featureUsage = null,
-    IAuditLog? audit = null)
+    IAuditLog? audit = null,
+    ContextIndex.Core.Extensions.ISavingsMeter? savings = null)
 {
     /// <summary>
     /// Audits a change of the caller's chat data: which conversation and which settings (old → new), never the text of questions,
@@ -1057,6 +1058,9 @@ public sealed class ChatService(
                 ToolCalls = projectData.Count(d => d.Trigger != ChatToolTriggers.Context), WebSearches = web ? 1 : 0,
             });
             Record(scope, projects, stopwatch, evidence.Count + webSources.Count, success: status != ChatMessageStatus.Error);
+            if (status != ChatMessageStatus.Error)
+                savings?.Record(new ContextIndex.Core.Extensions.SavingsObservation("chat", "answer", projects.Count == 1 ? projects[0] : null, conversation.UserId,
+                    message.PromptTokens, null, message.DurationMs));
             ContextIndex.Core.Diagnostics.ProductMetrics.ChatAnswer(modelText, scope.Channel is { Length: > 0 and <= 16 } metricChannel ? metricChannel : "ui", status, message.PromptTokens,
                 message.CompletionTokens, message.DurationMs, firstTokenMs, firstAnswer, evidence.Count + webSources.Count, projectData.Count(d => d.Trigger != ChatToolTriggers.Context), web ? 1 : 0);
             // The model answered that it cannot see the user's projects although the question was about them: offer access after the answer.

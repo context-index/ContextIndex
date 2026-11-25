@@ -100,8 +100,23 @@ public static class EmailLayout
         return memory.ToArray();
     });
 
-    /// <summary>The logo (PNG, 128 px) embedded in every HTML e-mail.</summary>
-    public static byte[] Logo => LogoBytes.Value;
+    /// <summary>The logo (PNG, 128 px) embedded in every HTML e-mail (the branding plugin's when one is selected).</summary>
+    public static byte[] Logo => CurrentBrand()?.LogoPng ?? LogoBytes.Value;
+
+    /// <summary>
+    /// The e-mail branding of the <c>branding</c> extension point (set by the host; null or a null result: the ContextIndex brand). Values are
+    /// validated by the host (PNG logo, #rrggbb accent, plain-text name).
+    /// </summary>
+    public static Func<EmailBrandOverride?>? Branding { get; set; }
+
+    /// <summary>The brand name in the e-mail header and alt texts.</summary>
+    public static string BrandName => CurrentBrand()?.Name ?? Brand;
+
+    private static EmailBrandOverride? CurrentBrand()
+    {
+        try { return Branding?.Invoke(); }
+        catch (Exception ex) when (ex is not OutOfMemoryException) { return null; }
+    }
 
     public static bool IsRightToLeft(string culture) => culture.StartsWith("ar", StringComparison.OrdinalIgnoreCase);
 
@@ -113,14 +128,14 @@ public static class EmailLayout
         var values = new Dictionary<string, string?>
         {
             ["lang"] = content.Culture, ["dir"] = rtl ? "rtl" : "ltr", ["align"] = align, ["start"] = rtl ? "right" : "left",
-            ["subject"] = content.Subject, ["preheader"] = content.Preheader ?? content.Paragraphs.FirstOrDefault() ?? content.Title, ["brand"] = Brand,
-            ["logoSrc"] = logoSource, ["title"] = content.Title, ["accent"] = SafeColor(content.Accent),
+            ["subject"] = content.Subject, ["preheader"] = content.Preheader ?? content.Paragraphs.FirstOrDefault() ?? content.Title, ["brand"] = BrandName,
+            ["logoSrc"] = logoSource, ["title"] = content.Title, ["accent"] = SafeColor(Accent(content)),
         };
         var fragments = new Dictionary<string, SafeHtml>
         {
             ["eyebrow"] = string.IsNullOrEmpty(content.Eyebrow) ? SafeHtml.Empty : MailTemplate.Render(
                 "<p class=\"ci-muted\" style=\"margin:0 0 8px 0;" + Font + "font-size:12px;line-height:1.4;font-weight:600;letter-spacing:0.4px;text-transform:uppercase;color:{{accent}};\">{{text}}</p>",
-                new Dictionary<string, string?> { ["text"] = content.Eyebrow, ["accent"] = SafeColor(content.Accent) }),
+                new Dictionary<string, string?> { ["text"] = content.Eyebrow, ["accent"] = SafeColor(Accent(content)) }),
             ["body"] = SafeHtml.Join(content.Paragraphs.Where(p => !string.IsNullOrWhiteSpace(p)).Select(p => MailTemplate.Render(
                 "<p class=\"ci-text\" style=\"margin:0 0 16px 0;" + Font + "font-size:15px;line-height:1.6;color:#1b2330;\">{{{text}}}</p>",
                 fragments: new Dictionary<string, SafeHtml> { ["text"] = Lines(p) }))),
@@ -133,6 +148,10 @@ public static class EmailLayout
         };
         return MailTemplate.Render(Layout.Value, values, fragments).Value;
     }
+
+    /// <summary>The accent of the content: the branding's accent replaces the informational one.</summary>
+    private static string Accent(EmailContent content) =>
+        content.Accent == AccentInfo && CurrentBrand()?.AccentColor is { Length: 7 } accent ? accent : content.Accent;
 
     /// <summary>The plain-text part (the same content without markup).</summary>
     public static string Text(EmailContent content)
@@ -189,7 +208,7 @@ public static class EmailLayout
             "<a href=\"{{url}}\" class=\"ci-button-link\" target=\"_blank\" rel=\"noopener\" style=\"display:inline-block;padding:13px 26px;" + Font +
             "font-size:15px;font-weight:600;line-height:1.2;color:#ffffff;text-decoration:none;border-radius:8px;\">{{label}}</a></td></tr></table>" +
             "<div style=\"clear:both;line-height:0;font-size:0;\">&nbsp;</div>",
-            new Dictionary<string, string?> { ["url"] = content.ActionUrl, ["label"] = content.ActionLabel ?? content.ActionUrl, ["accent"] = SafeColor(content.Accent),
+            new Dictionary<string, string?> { ["url"] = content.ActionUrl, ["label"] = content.ActionLabel ?? content.ActionUrl, ["accent"] = SafeColor(Accent(content)),
                 ["align"] = rtl ? "right" : "left" });
         var fallback = string.IsNullOrEmpty(content.ActionFallback) ? SafeHtml.Empty : MailTemplate.Render(
             "<p class=\"ci-muted\" style=\"margin:0 0 16px 0;" + Font + "font-size:12px;line-height:1.5;color:#5b6675;\">{{text}}<br>" +
@@ -229,3 +248,6 @@ public static class EmailLayout
     internal static string MessageId(string? fromAddress) =>
         MimeUtils.GenerateMessageId(fromAddress is { } from && from.Contains('@', StringComparison.Ordinal) ? from[(from.LastIndexOf('@') + 1)..] : "contextindex.local");
 }
+
+/// <summary>E-mail branding of the branding extension point: brand name, PNG logo, accent colour (#rrggbb); null members keep the defaults.</summary>
+public sealed record EmailBrandOverride(string? Name, byte[]? LogoPng, string? AccentColor);

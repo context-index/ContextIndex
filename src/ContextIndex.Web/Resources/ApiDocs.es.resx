@@ -1101,4 +1101,77 @@ servidor y se responden con un **500** genérico.</value></data>
   <data name="Pause_a_running_or_f4cd7086" xml:space="preserve"><value>Pausar una ejecución de indexación en curso o en cola.</value></data>
   <data name="Resume_a_paused_indexing_0f5aeb52" xml:space="preserve"><value>Reanudar una ejecución de indexación en pausa (continúa donde se detuvo).</value></data>
   <data name="The_run_stops_handing_db15a717" xml:space="preserve"><value>La ejecución deja de repartir trabajo, guarda lo que está en curso (documentos, vectores) y conserva sus puntos de control; su estado pasa a «En pausa». Reanudar continúa la misma ejecución sin repetir el trabajo terminado. Una nueva solicitud de indexación del proyecto (UI, API, CLI) también la reanuda; el planificador, la vigilancia de archivos y el arranque la dejan en pausa.</value></data>
+  <data name="1_2_per_project_a4f46f28" xml:space="preserve"><value>1, 2, ... por proyecto.</value></data>
+  <data name="A_GPU_as_the_6401fce3" xml:space="preserve"><value>Una GPU tal como la ve el host.</value></data>
+  <data name="A_contribution_is_used_ddd4fec9" xml:space="preserve"><value>Una contribución solo se usa mientras su plugin está activo, está seleccionada y su licencia lo permite; 'effective' indica lo que se usa (vacío: el comportamiento integrado).</value></data>
+  <data name="A_feature_or_a_1e027890" xml:space="preserve"><value>Una funcionalidad (o un elemento de estructura o infraestructura) con las entidades y documentos que la componen.</value></data>
+  <data name="A_feature_map_groups_3f864ee0" xml:space="preserve"><value>Un mapa de funcionalidades: grupos (funcionalidades, estructura, infraestructura) de elementos con referencias al índice.</value></data>
+  <data name="A_project_composition_one_cd76e681" xml:space="preserve"><value>Una composición de proyectos: un proyecto lógico formado por proyectos miembros (particiones) que se buscan juntos.</value></data>
+  <data name="A_reference_an_entity_0f3b4ef3" xml:space="preserve"><value>Una referencia: una entidad (por clave) o un documento (por id o ruta), opcionalmente una línea.</value></data>
+  <data name="A_vector_search_backend_d3fc87df" xml:space="preserve"><value>Un motor de búsqueda vectorial para un proyecto</value></data>
+  <data name="A_version_of_a_49104466" xml:space="preserve"><value>Una versión del espacio vectorial de un proyecto: un perfil de embeddings (modelo) y los vectores creados con él.</value></data>
+  <data name="An_aggregate_of_measured_1ec375c4" xml:space="preserve"><value>Un agregado de llamadas medidas.</value></data>
+  <data name="Back_to_the_built_9123d5b6" xml:space="preserve"><value>Volver al comportamiento integrado</value></data>
+  <data name="Branding_d417aa16" xml:space="preserve"><value>Marca</value></data>
+  <data name="Build_a_new_vector_79ba605a" xml:space="preserve"><value>Crear en segundo plano un nuevo espacio vectorial del proyecto con otro perfil de embeddings (requiere un plugin vector-space-builder).</value></data>
+  <data name="Build_with_another_embedding_a3e974b2" xml:space="preserve"><value>Crear con otro perfil de embeddings</value></data>
+  <data name="Calls_whose_naive_cost_6b591d81" xml:space="preserve"><value>Llamadas cuyo coste ingenuo se pudo calcular.</value></data>
+  <data name="Cancel_the_build_of_d0872e2e" xml:space="preserve"><value>Cancelar la creación de una versión del espacio vectorial.</value></data>
+  <data name="Composition_id_the_id_358ccc14" xml:space="preserve"><value>Id de la composición: el id que usan las búsquedas para la composición (como un id de proyecto, pero no lo es).</value></data>
+  <data name="Create_or_replace_a_32a024e5" xml:space="preserve"><value>Crear o sustituir una composición de proyectos (requiere un plugin project-partitioning).</value></data>
+  <data name="Delete_a_project_composition_d5a7caab" xml:space="preserve"><value>Eliminar una composición de proyectos (los proyectos miembros se mantienen).</value></data>
+  <data name="Estimated_tokens_of_reading_b7557969" xml:space="preserve"><value>Tokens estimados de leer los documentos completos de los que proceden los resultados (0 si no se puede calcular).</value></data>
+  <data name="Estimated_tokens_of_the_d90cbcd1" xml:space="preserve"><value>Tokens estimados del contexto devuelto (caracteres / 4).</value></data>
+  <data name="Extension_point_name_the_97c1a058" xml:space="preserve"><value>Nombre del punto de extensión (la capacidad en los manifiestos de plugins).</value></data>
+  <data name="Fetch_the_catalog_and_f9811f67" xml:space="preserve"><value>Descargar el catálogo y su firma y verificarlos con las claves de editores de confianza (no se instala nada).</value></data>
+  <data name="First_UTC_day_yyyy_49b28be7" xml:space="preserve"><value>Primer día UTC (yyyy-MM-dd); por defecto hace 30 días.</value></data>
+  <data name="Keys_are_plugin_id_4fb506ca" xml:space="preserve"><value>Las claves son '&lt;plugin id&gt;/&lt;extension id&gt;'. Los puntos de una sola contribución aceptan como máximo una clave; projectId solo lo aceptan los puntos por proyecto (vector-search).</value></data>
+  <data name="Last_UTC_day_yyyy_39e0833a" xml:space="preserve"><value>Último día UTC (yyyy-MM-dd); por defecto hoy. Como máximo 400 días después de from.</value></data>
+  <data name="MCP_tools_1a32c98e" xml:space="preserve"><value>Herramientas MCP</value></data>
+  <data name="Make_a_ready_version_636b6e27" xml:space="preserve"><value>Convertir una versión lista en el espacio vectorial activo del proyecto (atómico; la anterior se conserva para revertir).</value></data>
+  <data name="One_fact_per_user_dc0bef1f" xml:space="preserve"><value>Un dato por usuario en lugar de totales (los ids de usuario permanecen en esta instalación).</value></data>
+  <data name="One_proposed_partition_a_6768ff98" xml:space="preserve"><value>Una partición propuesta: un id de proyecto, un nombre y las rutas dentro de una carpeta de origen del proyecto.</value></data>
+  <data name="Only_runs_that_finished_b95bb153" xml:space="preserve"><value>Solo las ejecuciones que terminaron en o después de este momento (ISO 8601).</value></data>
+  <data name="Per_user_95acfecb" xml:space="preserve"><value>Por usuario</value></data>
+  <data name="Remove_a_retired_or_8e68e7b6" xml:space="preserve"><value>Eliminar una versión del espacio vectorial retirada o fallida (sus vectores los borra el siguiente mantenimiento).</value></data>
+  <data name="Return_the_project_to_5f12474d" xml:space="preserve"><value>Devolver el proyecto a su versión anterior del espacio vectorial.</value></data>
+  <data name="Search_the_features_of_2e7d91e2" xml:space="preserve"><value>Buscar las funcionalidades de un proyecto (requiere un plugin feature-map).</value></data>
+  <data name="Select_the_contributions_of_c634ba26" xml:space="preserve"><value>Seleccionar las contribuciones de un punto de extensión (claves vacías: el comportamiento integrado), de forma global o para un proyecto.</value></data>
+  <data name="Stable_id_of_the_80f95a4a" xml:space="preserve"><value>Id estable de la versión.</value></data>
+  <data name="Stage_times_in_milliseconds_f5101dce" xml:space="preserve"><value>Tiempos de las etapas en milisegundos: scan, read, parse, store, corpus, link, embed.</value></data>
+  <data name="Switch_the_catalog_off_97fc2632" xml:space="preserve"><value>Desactivar el catálogo</value></data>
+  <data name="Switch_the_signed_plugin_3771566e" xml:space="preserve"><value>Activar o desactivar el catálogo firmado de plugins y establecer su dirección https (desactivado de forma predeterminada).</value></data>
+  <data name="Texts_of_the_project_7a26074c" xml:space="preserve"><value>Textos del proyecto (último informe).</value></data>
+  <data name="Texts_with_a_vector_3919804a" xml:space="preserve"><value>Textos con un vector (último informe).</value></data>
+  <data name="The_DXGI_adapter_index_a40a00a7" xml:space="preserve"><value>El índice del adaptador DXGI (Windows) o -1.</value></data>
+  <data name="The_GPUs_and_what_d60618d8" xml:space="preserve"><value>Las GPU y lo que el paquete de proveedores de ejecución seleccionado puede usar en ellas (si no, la ejecución integrada).</value></data>
+  <data name="The_branding_in_use_76a087a6" xml:space="preserve"><value>La marca en uso: su origen, lo que sustituye y lo que la validación descartó.</value></data>
+  <data name="The_caller_s_user_2d2299c2" xml:space="preserve"><value>El id de usuario de quien llama (solo local) o null.</value></data>
+  <data name="The_embedding_profile_whose_8a27d94c" xml:space="preserve"><value>El perfil de embeddings cuyo modelo crea los vectores.</value></data>
+  <data name="The_extension_points_of_6aeb9cfe" xml:space="preserve"><value>Los puntos de extensión de la API de plugins 1.3 con las contribuciones de los plugins activos, sus licencias y las selecciones.</value></data>
+  <data name="The_feature_map_of_c4761f6f" xml:space="preserve"><value>El mapa de funcionalidades de un proyecto (funcionalidades, estructura, infraestructura) del plugin feature-map; sin él 'available' es false.</value></data>
+  <data name="The_host_s_stable_b6325e1f" xml:space="preserve"><value>El id estable del dispositivo según el host.</value></data>
+  <data name="The_id_searches_use_8f832791" xml:space="preserve"><value>El id que usan las búsquedas (un id de proyecto que no pertenece a ningún proyecto).</value></data>
+  <data name="The_measured_savings_facts_60f8a58b" xml:space="preserve"><value>Los datos de ahorro medidos por día, canal y operación (opcionalmente por usuario): llamadas, tokens de contexto, tokens ingenuos de archivos completos, tiempo.</value></data>
+  <data name="The_member_project_ids_d5307618" xml:space="preserve"><value>Los ids de los proyectos miembros.</value></data>
+  <data name="The_metrics_of_a_ad0d833b" xml:space="preserve"><value>Las métricas de una ejecución de indexación terminada (esquema versionado; los miembros solo se añaden).</value></data>
+  <data name="The_metrics_of_finished_b90d830b" xml:space="preserve"><value>Las métricas de las ejecuciones de indexación terminadas (esquema estable, las más recientes primero; como máximo 500).</value></data>
+  <data name="The_partitioning_plugin_s_87d70938" xml:space="preserve"><value>La propuesta de particiones del plugin de partición para un proyecto (solo lectura; no se crea nada).</value></data>
+  <data name="The_plugin_catalog_settings_1f9ff52b" xml:space="preserve"><value>La configuración del catálogo de plugins y el último catálogo verificado.</value></data>
+  <data name="The_project_compositions_members_4d7918b8" xml:space="preserve"><value>Las composiciones de proyectos (miembros buscados juntos con el id de la composición).</value></data>
+  <data name="The_project_or_null_586bbca9" xml:space="preserve"><value>El proyecto, o null para varios.</value></data>
+  <data name="The_search_mode_the_e3da7f72" xml:space="preserve"><value>El modo de búsqueda, el nombre de la herramienta MCP o `answer` para las respuestas del chat.</value></data>
+  <data name="The_vector_space_versions_136c697c" xml:space="preserve"><value>Las versiones del espacio vectorial de un proyecto, las más recientes primero.</value></data>
+  <data name="The_vector_space_identity_5f7f3c15" xml:space="preserve"><value>La identidad del espacio vectorial de ese modelo (los vectores de claves distintas nunca se comparan).</value></data>
+  <data name="Totals_6bd6df68" xml:space="preserve"><value>Totales</value></data>
+  <data name="Two_partitions_searched_together_6fb5a58a" xml:space="preserve"><value>Dos particiones buscadas juntas</value></data>
+  <data name="UTC_day_yyyy_MM_a921f5f2" xml:space="preserve"><value>Día UTC (yyyy-MM-dd).</value></data>
+  <data name="Use_a_plugin_s_593313fb" xml:space="preserve"><value>Usar la contribución de un plugin</value></data>
+  <data name="Use_the_signed_catalog_77e005d2" xml:space="preserve"><value>Usar el catálogo firmado</value></data>
+  <data name="Vector_space_version_id_ef8156cf" xml:space="preserve"><value>Id de la versión del espacio vectorial (id en la lista de versiones).</value></data>
+  <data name="Vendor_name_when_known_d229458c" xml:space="preserve"><value>Nombre del fabricante si se conoce (`NVIDIA`, `AMD`, `Intel`, `Apple`).</value></data>
+  <data name="Waiting_time_in_the_193182cd" xml:space="preserve"><value>Tiempo de espera en la cola (inicio - encolado).</value></data>
+  <data name="feature_structure_or_infrastructure_364e5631" xml:space="preserve"><value>feature, structure o infrastructure.</value></data>
+  <data name="succeeded_completed_with_errors_09001f78" xml:space="preserve"><value>succeeded, completed-with-errors, failed, cancelled o interrupted.</value></data>
+  <data name="ui_api_mcp_or_c675e1e9" xml:space="preserve"><value>ui, api, mcp o chat.</value></data>
 </root>

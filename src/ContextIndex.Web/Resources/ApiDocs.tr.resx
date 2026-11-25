@@ -1101,4 +1101,77 @@ sunucuda günlüğe kaydedilir ve genel bir **500** ile yanıtlanır.</value></d
   <data name="Pause_a_running_or_f4cd7086" xml:space="preserve"><value>Süren veya kuyruktaki bir dizinleme çalışmasını duraklatır.</value></data>
   <data name="Resume_a_paused_indexing_0f5aeb52" xml:space="preserve"><value>Duraklatılmış bir dizinleme çalışmasını sürdürür (kaldığı yerden devam eder).</value></data>
   <data name="The_run_stops_handing_db15a717" xml:space="preserve"><value>Çalışma iş dağıtmayı bırakır, işlenmekte olanı (belgeler, vektörler) yazar ve denetim noktalarını korur; durumu "Duraklatıldı" olur. Devam et, aynı çalışmayı tamamlanmış işi yinelemeden sürdürür. Proje için yeni bir dizinleme isteği (UI, API, CLI) da onu sürdürür; zamanlayıcı, dosya izleyici ve başlangıç onu duraklatılmış bırakır.</value></data>
+  <data name="1_2_per_project_a4f46f28" xml:space="preserve"><value>Proje başına 1, 2, ...</value></data>
+  <data name="A_GPU_as_the_6401fce3" xml:space="preserve"><value>Ana makinenin gördüğü haliyle bir GPU.</value></data>
+  <data name="A_contribution_is_used_ddd4fec9" xml:space="preserve"><value>Bir katkı yalnızca eklentisi etkin olduğu, seçili olduğu ve lisansı izin verdiği sürece kullanılır; 'effective' kullanımda olanı listeler (boş: yerleşik davranış).</value></data>
+  <data name="A_feature_or_a_1e027890" xml:space="preserve"><value>Oluştuğu varlıklar ve belgelerle birlikte bir özellik (veya bir yapı ya da altyapı öğesi).</value></data>
+  <data name="A_feature_map_groups_3f864ee0" xml:space="preserve"><value>Bir özellik haritası: dizine başvurular içeren öğe grupları (özellikler, yapı, altyapı).</value></data>
+  <data name="A_project_composition_one_cd76e681" xml:space="preserve"><value>Bir proje bileşimi: birlikte aranan üye projelerden (bölümlerden) oluşan tek bir mantıksal proje.</value></data>
+  <data name="A_reference_an_entity_0f3b4ef3" xml:space="preserve"><value>Bir başvuru: bir varlık (anahtarla) veya bir belge (kimlik ya da yolla), isteğe bağlı olarak bir satır.</value></data>
+  <data name="A_vector_search_backend_d3fc87df" xml:space="preserve"><value>Tek bir proje için vektör arama altyapısı</value></data>
+  <data name="A_version_of_a_49104466" xml:space="preserve"><value>Bir projenin vektör uzayının bir sürümü: bir gömme profili (model) ve onunla üretilen vektörler.</value></data>
+  <data name="An_aggregate_of_measured_1ec375c4" xml:space="preserve"><value>Ölçülen çağrıların bir toplamı.</value></data>
+  <data name="Back_to_the_built_9123d5b6" xml:space="preserve"><value>Yerleşik davranışa dön</value></data>
+  <data name="Branding_d417aa16" xml:space="preserve"><value>Marka</value></data>
+  <data name="Build_a_new_vector_79ba605a" xml:space="preserve"><value>Projenin yeni bir vektör uzayını başka bir gömme profiliyle arka planda oluştur (vector-space-builder eklentisi gerekir).</value></data>
+  <data name="Build_with_another_embedding_a3e974b2" xml:space="preserve"><value>Başka bir gömme profiliyle oluştur</value></data>
+  <data name="Calls_whose_naive_cost_6b591d81" xml:space="preserve"><value>Saf maliyeti hesaplanabilen çağrılar.</value></data>
+  <data name="Cancel_the_build_of_d0872e2e" xml:space="preserve"><value>Bir vektör uzayı sürümünün oluşturulmasını iptal et.</value></data>
+  <data name="Composition_id_the_id_358ccc14" xml:space="preserve"><value>Bileşim kimliği: aramaların bileşim için kullandığı kimlik (proje kimliğine benzer ama değildir).</value></data>
+  <data name="Create_or_replace_a_32a024e5" xml:space="preserve"><value>Bir proje bileşimi oluştur veya değiştir (project-partitioning eklentisi gerekir).</value></data>
+  <data name="Delete_a_project_composition_d5a7caab" xml:space="preserve"><value>Bir proje bileşimini sil (üye projeler kalır).</value></data>
+  <data name="Estimated_tokens_of_reading_b7557969" xml:space="preserve"><value>Sonuçların geldiği belgelerin tamamını okumanın tahmini belirteç sayısı (hesaplanamıyorsa 0).</value></data>
+  <data name="Estimated_tokens_of_the_d90cbcd1" xml:space="preserve"><value>Döndürülen bağlamın tahmini belirteç sayısı (karakter / 4).</value></data>
+  <data name="Extension_point_name_the_97c1a058" xml:space="preserve"><value>Genişletme noktasının adı (eklenti bildirimlerindeki yetenek).</value></data>
+  <data name="Fetch_the_catalog_and_f9811f67" xml:space="preserve"><value>Kataloğu ve imzasını indir ve güvenilen yayıncı anahtarlarıyla doğrula (hiçbir şey kurulmaz).</value></data>
+  <data name="First_UTC_day_yyyy_49b28be7" xml:space="preserve"><value>İlk UTC günü (yyyy-MM-dd); varsayılan 30 gün önce.</value></data>
+  <data name="Keys_are_plugin_id_4fb506ca" xml:space="preserve"><value>Anahtarlar '&lt;plugin id&gt;/&lt;extension id&gt;' biçimindedir. Tek katkılı noktalar en fazla bir anahtar alır; projectId yalnızca proje kapsamlı noktalarca kabul edilir (vector-search).</value></data>
+  <data name="Last_UTC_day_yyyy_39e0833a" xml:space="preserve"><value>Son UTC günü (yyyy-MM-dd); varsayılan bugün. from değerinden en fazla 400 gün sonra.</value></data>
+  <data name="MCP_tools_1a32c98e" xml:space="preserve"><value>MCP araçları</value></data>
+  <data name="Make_a_ready_version_636b6e27" xml:space="preserve"><value>Hazır bir sürümü projenin etkin vektör uzayı yap (atomik; önceki sürüm geri alma için saklanır).</value></data>
+  <data name="One_fact_per_user_dc0bef1f" xml:space="preserve"><value>Toplamlar yerine kullanıcı başına bir kayıt (kullanıcı kimlikleri bu kurulumda kalır).</value></data>
+  <data name="One_proposed_partition_a_6768ff98" xml:space="preserve"><value>Önerilen bir bölüm: bir proje kimliği, bir ad ve projenin bir kaynak klasöründeki yollar.</value></data>
+  <data name="Only_runs_that_finished_b95bb153" xml:space="preserve"><value>Yalnızca bu zamanda veya sonrasında biten çalıştırmalar (ISO 8601).</value></data>
+  <data name="Per_user_95acfecb" xml:space="preserve"><value>Kullanıcı başına</value></data>
+  <data name="Remove_a_retired_or_8e68e7b6" xml:space="preserve"><value>Emekliye ayrılmış veya başarısız bir vektör uzayı sürümünü kaldır (vektörleri sonraki bakımda silinir).</value></data>
+  <data name="Return_the_project_to_5f12474d" xml:space="preserve"><value>Projeyi önceki vektör uzayı sürümüne döndür.</value></data>
+  <data name="Search_the_features_of_2e7d91e2" xml:space="preserve"><value>Bir projenin özelliklerinde ara (feature-map eklentisi gerekir).</value></data>
+  <data name="Select_the_contributions_of_c634ba26" xml:space="preserve"><value>Bir genişletme noktasının katkılarını seç (boş anahtarlar: yerleşik davranış), genel olarak veya tek bir proje için.</value></data>
+  <data name="Stable_id_of_the_80f95a4a" xml:space="preserve"><value>Sürümün kalıcı kimliği.</value></data>
+  <data name="Stage_times_in_milliseconds_f5101dce" xml:space="preserve"><value>Milisaniye cinsinden aşama süreleri: scan, read, parse, store, corpus, link, embed.</value></data>
+  <data name="Switch_the_catalog_off_97fc2632" xml:space="preserve"><value>Kataloğu kapat</value></data>
+  <data name="Switch_the_signed_plugin_3771566e" xml:space="preserve"><value>İmzalı eklenti kataloğunu aç veya kapat ve https adresini ayarla (varsayılan olarak kapalı).</value></data>
+  <data name="Texts_of_the_project_7a26074c" xml:space="preserve"><value>Projenin metinleri (son rapor).</value></data>
+  <data name="Texts_with_a_vector_3919804a" xml:space="preserve"><value>Vektörü olan metinler (son rapor).</value></data>
+  <data name="The_DXGI_adapter_index_a40a00a7" xml:space="preserve"><value>DXGI bağdaştırıcı dizini (Windows) veya -1.</value></data>
+  <data name="The_GPUs_and_what_d60618d8" xml:space="preserve"><value>GPU'lar ve seçili yürütme sağlayıcı paketinin bunlarda neyi kullanabileceği (aksi halde yerleşik yürütme).</value></data>
+  <data name="The_branding_in_use_76a087a6" xml:space="preserve"><value>Kullanımdaki marka: kaynağı, neyin yerini aldığı ve doğrulamanın neyi bıraktığı.</value></data>
+  <data name="The_caller_s_user_2d2299c2" xml:space="preserve"><value>Çağıranın kullanıcı kimliği (yalnızca yerel) veya null.</value></data>
+  <data name="The_embedding_profile_whose_8a27d94c" xml:space="preserve"><value>Modeli vektörleri üreten gömme profili.</value></data>
+  <data name="The_extension_points_of_6aeb9cfe" xml:space="preserve"><value>Eklenti API 1.3'ün genişletme noktaları; etkin eklentilerin katkıları, lisansları ve seçimlerle birlikte.</value></data>
+  <data name="The_feature_map_of_c4761f6f" xml:space="preserve"><value>feature-map eklentisinden bir projenin özellik haritası (özellikler, yapı, altyapı); eklenti yoksa 'available' false olur.</value></data>
+  <data name="The_host_s_stable_b6325e1f" xml:space="preserve"><value>Ana makinenin kalıcı aygıt kimliği.</value></data>
+  <data name="The_id_searches_use_8f832791" xml:space="preserve"><value>Aramaların kullandığı kimlik (hiçbir projeye ait olmayan bir proje kimliği).</value></data>
+  <data name="The_measured_savings_facts_60f8a58b" xml:space="preserve"><value>Gün, kanal ve işlem başına ölçülen tasarruf verileri (isteğe bağlı olarak kullanıcı başına): çağrılar, bağlam belirteçleri, saf tüm dosya belirteçleri, süre.</value></data>
+  <data name="The_member_project_ids_d5307618" xml:space="preserve"><value>Üye projelerin kimlikleri.</value></data>
+  <data name="The_metrics_of_a_ad0d833b" xml:space="preserve"><value>Biten bir dizinleme çalıştırmasının ölçümleri (sürümlü şema; alanlar yalnızca eklenir).</value></data>
+  <data name="The_metrics_of_finished_b90d830b" xml:space="preserve"><value>Biten dizinleme çalıştırmalarının ölçümleri (kararlı şema, en yeniler önce; en fazla 500).</value></data>
+  <data name="The_partitioning_plugin_s_87d70938" xml:space="preserve"><value>Bölümleme eklentisinin bir proje için bölüm önerisi (salt okunur; hiçbir şey oluşturulmaz).</value></data>
+  <data name="The_plugin_catalog_settings_1f9ff52b" xml:space="preserve"><value>Eklenti kataloğu ayarları ve son doğrulanan katalog.</value></data>
+  <data name="The_project_compositions_members_4d7918b8" xml:space="preserve"><value>Proje bileşimleri (bileşim kimliğiyle birlikte aranan üyeler).</value></data>
+  <data name="The_project_or_null_586bbca9" xml:space="preserve"><value>Proje veya birden fazlası için null.</value></data>
+  <data name="The_search_mode_the_e3da7f72" xml:space="preserve"><value>Arama modu, MCP aracının adı veya sohbet yanıtları için `answer`.</value></data>
+  <data name="The_vector_space_versions_136c697c" xml:space="preserve"><value>Bir projenin vektör uzayı sürümleri, en yeniler önce.</value></data>
+  <data name="The_vector_space_identity_5f7f3c15" xml:space="preserve"><value>O modelin vektör uzayı kimliği (farklı anahtarların vektörleri asla karşılaştırılmaz).</value></data>
+  <data name="Totals_6bd6df68" xml:space="preserve"><value>Toplamlar</value></data>
+  <data name="Two_partitions_searched_together_6fb5a58a" xml:space="preserve"><value>Birlikte aranan iki bölüm</value></data>
+  <data name="UTC_day_yyyy_MM_a921f5f2" xml:space="preserve"><value>UTC günü (yyyy-MM-dd).</value></data>
+  <data name="Use_a_plugin_s_593313fb" xml:space="preserve"><value>Bir eklentinin katkısını kullan</value></data>
+  <data name="Use_the_signed_catalog_77e005d2" xml:space="preserve"><value>İmzalı kataloğu kullan</value></data>
+  <data name="Vector_space_version_id_ef8156cf" xml:space="preserve"><value>Vektör uzayı sürüm kimliği (sürüm listesindeki id).</value></data>
+  <data name="Vendor_name_when_known_d229458c" xml:space="preserve"><value>Biliniyorsa üretici adı (`NVIDIA`, `AMD`, `Intel`, `Apple`).</value></data>
+  <data name="Waiting_time_in_the_193182cd" xml:space="preserve"><value>Kuyrukta bekleme süresi (başlangıç - kuyruğa alınma).</value></data>
+  <data name="feature_structure_or_infrastructure_364e5631" xml:space="preserve"><value>feature, structure veya infrastructure.</value></data>
+  <data name="succeeded_completed_with_errors_09001f78" xml:space="preserve"><value>succeeded, completed-with-errors, failed, cancelled veya interrupted.</value></data>
+  <data name="ui_api_mcp_or_c675e1e9" xml:space="preserve"><value>ui, api, mcp veya chat.</value></data>
 </root>

@@ -258,6 +258,10 @@
 
     <PluginPublisherKeys Publishers="publishers" Policy="policy" OnChanged="LoadAsync" />
 
+    @* Extension points of plugin API 1.3 (premium plugins) and the signed plugin catalog (opt-in). *@
+    <PluginExtensionPointsSection />
+    <PluginCatalogSection />
+
     <div class="ci-page-grid">
         <Section Flush="true" data-testid="analyzer-registry">
             <TitleContent>@L["AnalyzerRegistry"] <Badge>@analyzers.Count</Badge></TitleContent>

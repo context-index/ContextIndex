@@ -74,7 +74,7 @@ public sealed record PluginRuntimeEvent(string Action, string Target, bool Succe
 /// activated and deactivated by a restart. No plugin code runs unless the plugin package is approved (by configuration or
 /// in the database) and unchanged since the approval.
 /// </summary>
-public sealed class PluginRuntime : IPluginAnalyzerSource
+public sealed partial class PluginRuntime : IPluginAnalyzerSource
 {
     private readonly Lock sync = new();
     private readonly Dictionary<string, Entry> entries = new(StringComparer.Ordinal);
@@ -451,6 +451,7 @@ public sealed class PluginRuntime : IPluginAnalyzerSource
 
     private void Publish()
     {
+        PublishExtensions();
         var contributions = entries.Values
             .Where(e => e.State == PluginRuntimeState.Active && e.Loaded is not null)
             .OrderBy(e => e.RelativePath, StringComparer.Ordinal)
