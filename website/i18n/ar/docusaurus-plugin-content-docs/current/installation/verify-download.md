@@ -11,14 +11,14 @@ description: "تحقّق من أن ملف ContextIndex المنزَّل هو ب�
 | `SHA256SUMS.txt` | المجموع الاختباري SHA-256 لكل ملف في الإصدار (الأرشيفات، وحزم `.nupkg`، وقوائم مكونات البرمجيات SBOM). |
 | `SHA256SUMS.txt.sigstore.json` | توقيع [Sigstore](https://www.sigstore.dev/) بلا مفتاح لملف `SHA256SUMS.txt`، أنشأه مسار إصدار `context-index/ContextIndex`. |
 | بيانات منشأ البناء (`gh attestation verify`) | المستودع وسير العمل والإيداع التي أُنشئ منها كل ملف. |
-| توقيع صورة الحاوية (`cosign verify`) | أن الصورة `ghcr.io/context-index/contextindex` دُفعت ووُقّعت بواسطة مسار الإصدار نفسه، بحسب بصمتها. |
+| توقيع صورة الحاوية (`cosign verify`) | أن مسار الإصدار نفسه دفع الصورة `ghcr.io/context-index/contextindex` ووقّعها، بحسب بصمتها. |
 
-برامج ContextIndex **غير موقَّعة بشهادة مدفوعة لتوقيع البرامج** (لا توقيع Windows Authenticode ولا Apple Developer ID
+برامج ContextIndex **غير موقَّعة بشهادة مدفوعة لتوقيع الكود البرمجي** (لا توقيع Windows Authenticode ولا Apple Developer ID
 ولا توثيق من Apple). هذا خيار مقصود لمنتج مجاني؛ ويعمل البرنامج بالطريقة نفسها في الحالتين. والأثر الظاهر هو
 تحذير من Windows SmartScreen أو macOS Gatekeeper عند تشغيل برنامج من أرشيف منزَّل لأول مرة
 ([أدناه](#windows-smartscreen)). تحلّ عمليات التحقق في هذه الصفحة محل الثقة التي تمنحك إياها الشهادة.
 
-تستخدم الأوامر الإصدار `0.9.0` كمثال؛ استخدم الإصدار الذي نزّلته.
+تستخدم الأوامر الإصدار `0.9.0` مثالًا؛ استخدم الإصدار الذي نزّلته.
 
 ## 1. التنزيل من صفحة الإصدارات فقط {#download}
 
@@ -67,10 +67,10 @@ sha256sum -c SHA256SUMS.txt --ignore-missing
 
 ## 3. التحقق من توقيع SHA256SUMS.txt (موصى به) {#signature}
 
-لا يثبت المجموع الاختباري وحده إلا أن الملف يطابق `SHA256SUMS.txt`. أما التوقيع فيثبت أن `SHA256SUMS.txt` نفسه أُنشئ بواسطة
-مسار إصدار المستودع، وبذلك يشمل الاثنان معًا كل ملف في الإصدار. التوقيع *بلا مفتاح*: أُنشئ باستخدام
+لا يثبت المجموع الاختباري وحده إلا أن الملف يطابق `SHA256SUMS.txt`. أما التوقيع فيثبت أن مسار إصدار المستودع هو الذي أنشأ
+`SHA256SUMS.txt` نفسه، وبذلك يشمل الاثنان معًا كل ملف في الإصدار. التوقيع *بلا مفتاح*: أُنشئ باستخدام
 شهادة قصيرة الصلاحية صادرة لتشغيل سير عمل GitHub Actions، وهو مسجَّل في سجل الشفافية العام لدى Sigstore
-([Rekor](https://search.sigstore.dev/)). لا يوجد مفتاح خاص بالمشروع تحتاج إلى تنزيله أو الوثوق به.
+([Rekor](https://search.sigstore.dev/)). لا يوجد مفتاح للمشروع تحتاج إلى تنزيله أو الوثوق به.
 
 ثبّت [cosign](https://docs.sigstore.dev/cosign/system_config/installation/) بالإصدار 3.0 أو أحدث (مثلًا باستخدام `brew install cosign`، أو
 الملف التنفيذي المناسب لمنصتك من [إصدارات cosign](https://github.com/sigstore/cosign/releases))، ثم نفّذ ما يلي في مجلد التنزيل:
@@ -91,7 +91,7 @@ cosign verify-blob SHA256SUMS.txt --bundle SHA256SUMS.txt.sigstore.json `
 ```
 
 ما تعنيه الهوية: لا يُقبل إلا سير العمل `.github/workflows/release.yml` في المستودع `context-index/ContextIndex`، عند تشغيله من
-`main`، أو من فرع صيانة `release/X.Y`، أو بواسطة وسم إصدار تمهيدي `vX.Y.Z-…`، وبتوقيع GitHub Actions (جهة إصدار OIDC). يفشل
+`main`، أو من فرع صيانة `release/X.Y`، أو بوسم إصدار تمهيدي `vX.Y.Z-…`، وبتوقيع GitHub Actions (جهة إصدار OIDC). يفشل
 التحقق من أي توقيع صادر عن مستودع أو نسخة متفرعة أو سير عمل أو فرع آخر. ثم نفّذ [الخطوة 2](#checksum): فالملف الذي يطابق
 `SHA256SUMS.txt` ذا التوقيع الصحيح هو الملف الذي أنشأه مسار الإصدار.
 
@@ -145,7 +145,7 @@ xattr -dr com.apple.quarantine ~/Applications/contextindex-0.9.0-osx-arm64
 
 ## أداة .NET {#net-tool}
 
-لا يخضع CLI عند استخدامه كأداة .NET (`ContextIndex.Cli*.nupkg`، [تثبيت CLI](../cli/index.md#net-tool)) لفحص SmartScreen أو
+لا يخضع CLI عند استخدامه بوصفه أداة .NET (`ContextIndex.Cli*.nupkg`، [تثبيت CLI](../cli/index.md#net-tool)) لفحص SmartScreen أو
 Gatekeeper ولا يعرض أي تحذير: فهو يعمل عبر `dotnet` (دون ملف تنفيذي مستقل غير موقَّع)، والحزم لا تحمل توقيع NuGet.
 تحقّق من ملفات `.nupkg` التي نزّلتها باستخدام [الخطوة 2](#checksum) و[الخطوة 3](#signature) (فهي مدرجة في `SHA256SUMS.txt`)، ثم
 ثبّتها من ذلك المجلد **فقط**:
@@ -177,7 +177,7 @@ docker image inspect --format '{{index .RepoDigests 0}}' ghcr.io/context-index/c
 ## ما لا تخبرك به عمليات التحقق {#limits}
 
 تثبت هذه العمليات أن الملف أو الصورة لم يتغير، وأن مسار إصدار `context-index/ContextIndex` أنشأه من إيداع في
-المستودع. وهي لا تشكّل مراجعة أمنية للشيفرة. لمعرفة كيفية إنشاء الإصدارات واعتمادها:
+المستودع. وهي لا تشكّل مراجعة أمنية للكود البرمجي. لمعرفة كيفية إنشاء الإصدارات واعتمادها:
 [المساهمة والإصدارات](../developer-guide/contributing#checksums-and-signatures).
 
 ## صفحات ذات صلة {#related-pages}

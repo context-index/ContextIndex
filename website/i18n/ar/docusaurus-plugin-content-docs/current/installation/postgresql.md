@@ -19,8 +19,8 @@ description: "استخدم خادم PostgreSQL لقاعدة بيانات الإ�
 | المتطلب | السبب | الفحص الذي يتحقق منه |
 |---|---|---|
 | PostgreSQL **13 أو أحدث** | الميزات التي يتطلبها المخطط | <span class="ci-ui">إصدار PostgreSQL</span> |
-| تثبيت امتداد **pgvector** على الخادم | المتجهات وفهرس HNSW الخاص بها | <span class="ci-ui">pgvector متاح</span> |
-| تفعيل pgvector في `template1` (أو استخدام مستخدم فائق، أو تعيين pgvector كامتداد موثوق) | يجب أن تتمكن قاعدة بيانات المشروع الجديدة من تفعيل pgvector؛ وpgvector ليس امتدادًا موثوقًا | <span class="ci-ui">pgvector في قواعد البيانات الجديدة</span> |
+| تثبيت امتداد **pgvector** على الخادم | المتجهات وفهرس HNSW لها | <span class="ci-ui">pgvector متاح</span> |
+| تفعيل pgvector في `template1` (أو استخدام مستخدم فائق، أو تعيين pgvector امتدادًا موثوقًا) | يجب أن تتمكن قاعدة بيانات المشروع الجديدة من تفعيل pgvector؛ وpgvector ليس امتدادًا موثوقًا | <span class="ci-ui">pgvector في قواعد البيانات الجديدة</span> |
 | دور بصلاحية **CREATEDB** (مستخدم التهيئة) | يحصل كل مشروع على قاعدة بيانات خاصة به، ينشئها هذا الدور ويملكها | <span class="ci-ui">صلاحية إنشاء قاعدة بيانات</span> |
 | عدد كافٍ من الاتصالات (`max_connections`) | تحتفظ كل عملية ContextIndex بمجمّعات اتصالات | قسم *الاتصالات* في اتصالات قواعد البيانات |
 
@@ -34,14 +34,14 @@ description: "استخدم خادم PostgreSQL لقاعدة بيانات الإ�
 | Red Hat، Rocky، Alma، Fedora | [مستودع PostgreSQL Yum](https://www.postgresql.org/download/linux/redhat/) | `sudo dnf install pgvector_17` |
 | Windows | برنامج تثبيت EDB | ابنِه باستخدام أدوات Visual Studio C++ ([الخطوات](../troubleshooting/pgvector-not-available#windows-edb-installer)) |
 | macOS | Homebrew أو Postgres.app | `brew install pgvector`؛ يتضمنه Postgres.app |
-| Docker | الصورة `pgvector/pgvector:pg17` (أو إصدار رئيسي آخر) | مضمّن؛ يجهّز ملف Compose التكميلي الخاص بـ ContextIndex كل شيء ([Docker](./docker#postgresql-composereleasepostgresyaml)) |
+| Docker | الصورة `pgvector/pgvector:pg17` (أو إصدار رئيسي آخر) | مضمّن؛ وتجهّز طبقة Compose الإضافية في ContextIndex كل شيء ([Docker](./docker#postgresql-composereleasepostgresyaml)) |
 | خدمة سحابة مُدارة | PostgreSQL 13+ لدى المزوّد | فعّل الامتداد `vector` في إعدادات المزوّد |
 
 استبدل `17` برقم الإصدار الرئيسي الذي تستخدمه. يعمل أي إصدار بدءًا من 13؛ استخدم إصدارًا حديثًا.
 
 ## 2. إنشاء الأدوار {#2-create-the-roles}
 
-اتصل بصفتك مستخدمًا فائقًا (مثلًا باستخدام `sudo -u postgres psql`) ونفّذ:
+اتصل باسم مستخدم فائق (مثلًا باستخدام `sudo -u postgres psql`) ونفّذ:
 
 ```sql
 -- The provisioning user: creates and owns the project databases and their schema. Not a superuser.
@@ -58,9 +58,9 @@ CREATE EXTENSION IF NOT EXISTS vector;
 | الدور | الصلاحيات | الاستخدام |
 |---|---|---|
 | مستخدم التهيئة (`contextindex`) | `LOGIN CREATEDB` | إنشاء قواعد بيانات المشاريع، وامتلاكها، وترحيل مخططاتها (مخطط المعرفة، وفهرس HNSW لكل نموذج تضمين). عند استخدام PostgreSQL لقاعدة بيانات الإدارة، يملك هذا الدور قاعدة البيانات تلك أيضًا. |
-| مستخدم وقت التشغيل (`contextindex_runtime`، اختياري) | `LOGIN` فقط | جميع عمليات القراءة والكتابة في قواعد بيانات المشاريع. يمنحه ContextIndex، لكل قاعدة بيانات مشروع جديدة، صلاحية `CONNECT` (المسحوبة من `PUBLIC`)، وصلاحيات `SELECT, INSERT, UPDATE, DELETE` على الجداول، و`USAGE, SELECT` على التسلسلات، ويضبطها أيضًا كصلاحيات افتراضية. لا يملك صلاحيات DDL. |
+| مستخدم وقت التشغيل (`contextindex_runtime`، اختياري) | `LOGIN` فقط | جميع عمليات القراءة والكتابة في قواعد بيانات المشاريع. يمنحه ContextIndex، لكل قاعدة بيانات مشروع جديدة، صلاحية `CONNECT` (المسحوبة من `PUBLIC`)، وصلاحيات `SELECT, INSERT, UPDATE, DELETE` على الجداول، و`USAGE, SELECT` على التسلسلات، ويضبطها أيضًا بوصفها صلاحيات افتراضية. لا يملك صلاحيات DDL. |
 
-عند عدم تحديد مستخدم وقت التشغيل، يتولى مستخدم التهيئة كل شيء. يمكن أيضًا استخدام مستخدم فائق كمستخدم تهيئة، لكن الفحص يعرض حينها <span class="ci-ui">'postgres' مستخدم فائق (superuser) (يكفي دور يملك CREATEDB فقط وهو أكثر أمانًا).</span> لا يمنح ContextIndex صلاحية `CREATEDB` أو صلاحيات المستخدم الفائق لأي أحد مطلقًا.
+عند عدم تحديد مستخدم وقت التشغيل، يتولى مستخدم التهيئة كل شيء. يمكن أيضًا استخدام مستخدم فائق بوصفه مستخدم تهيئة، لكن الفحص يعرض حينها <span class="ci-ui">'postgres' مستخدم فائق (superuser)، ويكفي دور يملك CREATEDB فقط، وهو أكثر أمانًا.</span> لا يمنح ContextIndex صلاحية `CREATEDB` أو صلاحيات المستخدم الفائق لأي أحد مطلقًا.
 
 ## 3. السماح بالاتصال {#3-allow-the-connection}
 
@@ -86,7 +86,7 @@ hostssl  all       contextindex,contextindex_runtime  10.0.0.20/32     scram-sha
 | <span class="ci-ui">تفضيل (TLS عند توفره)</span> | اتصال مشفّر عندما يوفّر الخادم TLS؛ لا تُفحص الشهادة. |
 | <span class="ci-ui">تعطيل (غير مشفّر)</span> | دون TLS. استخدمه على الجهاز نفسه أو داخل شبكة Docker فقط. |
 
-إذا كانت شهادة الخادم صادرة عن جهة إصدار شهادات خاصة بك، فضع شهادة الجذر (`.crt` أو `.pem` أو `.cer`) في مجلد `certificates` داخل [دليل البيانات](../administration/data-directory)، واخترها بوصفها <span class="ci-ui">شهادة الجذر</span>. بخلاف ذلك، يُستخدم مخزن الثقة في نظام التشغيل. يوفّر إعداد التشغيل الأول الأوضاع الثلاثة مع التحقق الكامل باستخدام مخزن الثقة في نظام التشغيل؛ ويمكنك اختيار شهادة جذر لاحقًا ضمن اتصالات قواعد البيانات.
+إذا كانت شهادة الخادم صادرة عن جهة إصدار شهادات داخلية، فضع شهادة الجذر (`.crt` أو `.pem` أو `.cer`) في مجلد `certificates` داخل [دليل البيانات](../administration/data-directory)، واخترها بوصفها <span class="ci-ui">شهادة الجذر</span>. بخلاف ذلك، يُستخدم مخزن الثقة في نظام التشغيل. يوفّر إعداد التشغيل الأول الأوضاع الثلاثة مع التحقق الكامل باستخدام مخزن الثقة في نظام التشغيل؛ ويمكنك اختيار شهادة جذر لاحقًا ضمن اتصالات قواعد البيانات.
 
 ## 5. توصيل ContextIndex {#5-connect-contextindex}
 
@@ -117,15 +117,15 @@ ContextIndex__Database__ConnectionString="Host=db.example.org;Port=5432;Database
 | <span class="ci-ui">كلمة المرور</span> | – | <span class="ci-ui">تُخزَّن مشفّرة؛ ولا تُعرض مرة أخرى أبدًا.</span> إذا تركتها فارغة عند التعديل، يُحتفَظ بكلمة المرور المخزّنة. |
 | <span class="ci-ui">مستخدم وقت التشغيل (موصى به)</span> | فارغ | <span class="ci-ui">دور مقيَّد دون CREATEDB لجميع عمليات القراءة والكتابة؛ فارغ = مستخدم التهيئة.</span> |
 | <span class="ci-ui">كلمة مرور وقت التشغيل</span> | – | مفعَّل عند إدخال مستخدم وقت التشغيل |
-| <span class="ci-ui">وضع SSL/TLS</span> | اشتراط | <span class="ci-ui">اشترط TLS للخوادم التي يُوصل إليها عبر شبكة.</span> |
+| <span class="ci-ui">وضع SSL/TLS</span> | اشتراط | <span class="ci-ui">اشترط TLS للخوادم التي تتصل بها عبر الشبكة.</span> |
 | <span class="ci-ui">التحقق من الشهادة</span> | جهة إصدار الشهادات واسم المضيف | مع وضع اشتراط فقط |
 | <span class="ci-ui">شهادة الجذر</span> | مخزن الثقة في نظام التشغيل | ملفات مجلد `certificates` |
 | <span class="ci-ui">مهلة الاتصال</span> | 15 s | من 1 إلى 300 s |
 | <span class="ci-ui">قاعدة بيانات الصيانة</span> | `postgres` | <span class="ci-ui">تُستخدم للفحوصات على مستوى الخادم ولـ CREATE DATABASE (عادةً postgres).</span> |
 
-ينفّذ <span class="ci-ui">اختبار الاتصال</span> أحد عشر فحصًا دون تغيير أي شيء على الخادم. ويضيف <span class="ci-ui">السماح باختبار التهيئة</span> إنشاء قاعدة بيانات مؤقتة باسم `ci_probe_…`، وتفعيل pgvector، واستخدام جدول (بصفة مستخدم وقت التشغيل)، ثم إزالة قاعدة البيانات المؤقتة. ويُجري الزر <span class="ci-ui">حفظ التغييرات</span> الاختبار أولًا، ويرفض حفظ مستخدم تهيئة لا يملك صلاحية CREATEDB. تجد كل فحص ورسالة مع الحل في [فشل فحوص اتصال PostgreSQL](../troubleshooting/postgresql-connection). والصفحة نفسها: [اتصالات قواعد البيانات](../administration/database-connections).
+ينفّذ <span class="ci-ui">اختبار الاتصال</span> أحد عشر فحصًا دون تغيير أي شيء على الخادم. ويضيف <span class="ci-ui">السماح باختبار التهيئة</span> إنشاء قاعدة بيانات مؤقتة باسم `ci_probe_…`، وتفعيل pgvector، واستخدام جدول (باسم مستخدم وقت التشغيل)، ثم إزالة قاعدة البيانات المؤقتة. ويُجري الزر <span class="ci-ui">حفظ التغييرات</span> الاختبار أولًا، ويرفض حفظ مستخدم تهيئة لا يملك صلاحية CREATEDB. تجد كل فحص ورسالة مع الحل في [فشل فحوص اتصال PostgreSQL](../troubleshooting/postgresql-connection). والصفحة نفسها: [اتصالات قواعد البيانات](../administration/database-connections).
 
-بعد ذلك، اختر PostgreSQL كخيار افتراضي للمشاريع الجديدة في قسم *المشاريع الجديدة* من الصفحة نفسها، أو لكل مشروع في معالج المشروع (<span class="ci-ui">قاعدة بيانات المعرفة</span>).
+بعد ذلك، اختر PostgreSQL خيارًا افتراضيًا للمشاريع الجديدة في قسم *المشاريع الجديدة* من الصفحة نفسها، أو لكل مشروع في معالج المشروع (<span class="ci-ui">قاعدة بيانات المعرفة</span>).
 
 ## ميزانية الاتصالات {#the-connection-budget}
 
@@ -136,11 +136,11 @@ ContextIndex__Database__ConnectionString="Host=db.example.org;Port=5432;Database
 | قاعدة بيانات الإدارة | **الحد الأقصى الافتراضي لحجم المجمّع في Npgsql هو 100**، ما لم تحدّد سلسلة الاتصال قيمة أخرى |
 | قواعد بيانات المشاريع | `PostgresMaxOpenDatabases` (14) × (`PostgresMaxPoolSizePerDatabase` (5) + 1 لمالك المخطط عند استخدام مستخدم وقت التشغيل) = **84** لكل عملية (70 دون مستخدم وقت التشغيل) |
 
-يقبل PostgreSQL افتراضيًا 100 اتصال (`max_connections`)، منها 3 محجوزة للمستخدمين الفائقين. قد تتجاوز عدة عمليات هذا الحد؛ فتفشل الاتصالات الجديدة عندئذٍ بالرسالة `sorry, too many clients already`. تعرض صفحة اتصالات قواعد البيانات أسوأ حالة لإعدادك في قسم *الاتصالات* (<span class="ci-ui">قد تنفد اتصالات الخادم</span>)، مع التغييرات التي يمكنك إجراؤها:
+يقبل PostgreSQL افتراضيًا 100 اتصال (`max_connections`)، منها 3 محجوزة للمستخدمين الفائقين. قد تتجاوز عدة عمليات هذا الحد؛ فتفشل الاتصالات الجديدة عندئذٍ بالرسالة `sorry, too many clients already`. تعرض صفحة اتصالات قواعد البيانات أسوأ حالة لإعداداتك الحالية في قسم *الاتصالات* (<span class="ci-ui">قد تنفد اتصالات الخادم</span>)، مع التغييرات التي يمكنك إجراؤها:
 
 - اضبط `Maximum Pool Size=20` (أو قيمة مشابهة) في سلسلة اتصال قاعدة بيانات الإدارة؛
 - خفّض `ContextIndex:Storage:PostgresMaxPoolSizePerDatabase` أو `ContextIndex:Storage:PostgresMaxOpenDatabases`؛
-- ارفع `max_connections` على الخادم (يضبطه ملف Docker Compose التكميلي على 200)، أو ضع أمامه وسيطًا لتجميع الاتصالات مثل PgBouncer؛
+- ارفع `max_connections` على الخادم (تضبطه طبقة Docker Compose الإضافية على 200)، أو ضع أمامه وسيطًا لتجميع الاتصالات مثل PgBouncer؛
 - شغّل عددًا أقل من عمليات ContextIndex المتصلة بالخادم في الوقت نفسه.
 
 ## الترقيات والنسخ الاحتياطية {#upgrades-and-backups}

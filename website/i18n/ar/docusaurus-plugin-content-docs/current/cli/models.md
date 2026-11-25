@@ -16,7 +16,7 @@ contextindex models delete [model]
 
 :::note[نماذج التضمين فقط]
 
-لا تُدار نماذج المحادثة الخاصة بمحادثة الذكاء الاصطناعي (ملفات GGUF المخصّصة لـ llama.cpp) عبر CLI: نزّلها وعيّنها في تطبيق الويب ضمن
+لا يدير CLI نماذج محادثة الذكاء الاصطناعي (ملفات GGUF المخصّصة لـ llama.cpp): نزّلها وعيّنها في تطبيق الويب ضمن
 [نماذج الذكاء الاصطناعي المحلية](../user-guide/local-ai-models).
 
 :::
@@ -32,12 +32,12 @@ bge-m3  not installed  2178 MB  BGE-M3 (fp32, 1024 dimensions)  [Large; MIT]
 snowflake-arctic-embed-l-v2.0  not installed  559 MB  Snowflake Arctic Embed L v2.0 (int8, 1024 dimensions)  [Large; Apache-2.0]
 ```
 
-يعرض كل سطر: المعرّف، والحالة `installed` أو `not installed` (في دليل البيانات هذا)، وحجم التنزيل بوحدة MB، واسم العرض، ثم التوصية والترخيص بين قوسين. التوصيات هي `Fast` (الأصغر والأسرع، وهو الافتراضي)، و`BestQuality` (أعلى جودة مقاسة، بما في ذلك للشيفرة المصدرية)، و`Large` (جودة عالية، وتنزيل كبير الحجم، وأداء بطيء على CPU)، و`None`. تخضع النماذج التي تحمل العلامة `needs --accept-license` لشروط ترخيص يجب قبولها قبل التنزيل. لمعرفة النموذج المناسب لكل مشروع، راجع [النماذج والتضمينات](../user-guide/models-and-embeddings.mdx).
+يعرض كل سطر: المعرّف، والحالة `installed` أو `not installed` (في دليل البيانات هذا)، وحجم التنزيل بوحدة MB، واسم العرض، ثم التوصية والترخيص بين قوسين. التوصيات هي `Fast` (الأصغر والأسرع، وهو الافتراضي)، و`BestQuality` (أعلى جودة مقاسة، وللكود المصدري أيضًا)، و`Large` (جودة عالية، وتنزيل كبير الحجم، وأداء بطيء على CPU)، و`None`. تخضع النماذج التي تحمل العلامة `needs --accept-license` لشروط ترخيص يجب قبولها قبل التنزيل. لمعرفة النموذج المناسب لكل مشروع، راجع [النماذج والتضمينات](../user-guide/models-and-embeddings.mdx).
 
 ## models download {#models-download}
 
 ينزّل ملفات النموذج، ويتحقق من مطابقة كل ملف لقيمة **SHA-256** والحجم المثبّتين في الكتالوج، ثم يثبّتها في
-`<data>/models/<model>`. يُعرض التقدم كنسبة مئوية على stderr. عند النجاح:
+`<data>/models/<model>`. ويُعرض التقدم بالنسبة المئوية على stderr. عند النجاح:
 <span class="ci-msg">Model '&lt;model&gt;' installed and verified. A running server embeds pending chunks with its next indexing run.</span>
 
 - تُكتب الملفات في مجلد مؤقت بجوار المجلد الهدف، ولا تُنقل إلى موضعها إلا بعد التحقق منها جميعًا. إذا فشل التنزيل أو انقطع، يبقى الإصدار المثبّت (إن وُجد) دون تغيير؛ ويزيل التنزيل التالي بقايا المحاولات السابقة.
@@ -47,12 +47,12 @@ snowflake-arctic-embed-l-v2.0  not installed  559 MB  Snowflake Arctic Embed L v
 
 ### قبول الترخيص {#license-acceptance}
 
-تتطلب النماذج الخاضعة لشروط ترخيص (حاليًا **EmbeddingGemma**، بشروط استخدام Gemma) الخيار `--accept-license`. وبدونه:
+تتطلب النماذج الخاضعة لشروط ترخيص (حاليًا **EmbeddingGemma**، بشروط استخدام Gemma) الخيار `--accept-license`. ودونه تظهر الرسالة:
 
 <span class="ci-msg">error: 'embeddinggemma-300m' is licensed under the Gemma Terms of Use (https://ai.google.dev/gemma/terms). Read the
 terms and repeat with --accept-license to accept them.</span> (رمز الخروج `2`)
 
-عند استخدام `--accept-license`، يُسجَّل القبول في سجل التدقيق (`model.license-accepted`، والجهة المنفّذة `cli`، مع الترخيص وعنوان URL الخاص به) قبل بدء التنزيل.
+عند استخدام `--accept-license`، يُسجَّل القبول في سجل التدقيق (`model.license-accepted`، والجهة المنفّذة `cli`، مع الترخيص وعنوان URL له) قبل بدء التنزيل.
 
 ### المرايا والتثبيت دون اتصال {#mirrors-and-offline-installation}
 
@@ -93,7 +93,7 @@ terms and repeat with --accept-license to accept them.</span> (رمز الخرو
 | <span class="ci-msg">Model '&lt;model&gt;' is not installed.</span> | `1` |
 | <span class="ci-msg">error: Unknown model '&lt;model&gt;'.</span> | `2` |
 
-تعود المشاريع التي يستخدم ملف التضمين التعريفي الخاص بها نموذجًا محذوفًا إلى البحث بالكلمات المفتاحية (مع تحذير) حتى يُثبَّت النموذج مجددًا. ويُحتفَظ بالمتجهات المخزّنة حتى لا يعود أي ملف تضمين تعريفي يستخدم النموذج.
+تعود المشاريع التي يستخدم ملف التضمين التعريفي لها نموذجًا محذوفًا إلى البحث بالكلمات المفتاحية (مع تحذير) حتى يُثبَّت النموذج مجددًا. ويُحتفَظ بالمتجهات المخزّنة حتى لا يعود أي ملف تضمين تعريفي يستخدم النموذج.
 
 ## أمثلة {#examples}
 

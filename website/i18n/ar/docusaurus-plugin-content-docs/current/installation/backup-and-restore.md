@@ -35,7 +35,7 @@ contextindex backup [--output <folder>] [--management-only]
 ```
 
 ينشئ الأمر **نسخة متسقة أثناء التشغيل**: يمكن لمضيف الويب الاستمرار في العمل. تُنسخ قواعد بيانات SQLite باستخدام `VACUUM INTO` (نسخة نظيفة من
-قاعدة بيانات قيد الاستخدام)، وتُنسخ حلقة المفاتيح و`database.json`، ويُسجَّل كل ملف مع قيمة SHA-256 الخاصة به وحجمه في `manifest.json`،
+قاعدة بيانات قيد الاستخدام)، وتُنسخ حلقة المفاتيح و`database.json`، ويُسجَّل كل ملف مع قيمة SHA-256 وحجمه في `manifest.json`،
 إلى جانب إصدار المنتج وعمليات ترحيل قاعدة البيانات المطبّقة وملاحظات مثل *قواعد بيانات PostgreSQL غير مشمولة*. تُكتب النسخة الاحتياطية
 باسم `<name>.partial` ولا يُغيَّر اسمها إلا بعد التحقق منها.
 
@@ -125,7 +125,7 @@ docker compose -f compose.release.yaml exec contextindex contextindex backup
 docker compose -f compose.release.yaml cp contextindex:/data/backups ./contextindex-backups
 ```
 
-**ملف التراكب الخاص بـ PostgreSQL:** أنشئ تفريغات لقواعد البيانات من حاوية `postgres` (المستخدم الفائق هو `postgres` في وحدات التخزين المنشأة باستخدام
+**طبقة PostgreSQL الإضافية:** أنشئ تفريغات لقواعد البيانات من حاوية `postgres` (المستخدم الفائق هو `postgres` في وحدات التخزين المنشأة باستخدام
 الملفات الحالية، و`contextindex` في الوحدات الأقدم)، وانسخ حلقة المفاتيح الموجودة في وحدة تخزين البيانات احتياطيًا:
 
 ```bash
@@ -149,7 +149,7 @@ docker compose -f compose.release.yaml start
 
 ### على الجهاز نفسه (SQLite) {#on-the-same-machine-sqlite}
 
-1. أوقف كل عمليات ContextIndex (مضيف الويب وCLI وخوادم MCP الخاصة بوكلاء البرمجة لديك).
+1. أوقف كل عمليات ContextIndex (مضيف الويب وCLI وخوادم MCP التي يشغّلها وكلاء البرمجة).
 2. تحقّق من النسخة الاحتياطية: `contextindex backup verify <backup-folder>`.
 3. انسخ الملفات إلى مواقعها الأصلية واحذف ملفات WAL القديمة:
 
@@ -197,7 +197,7 @@ pg_restore -U contextindex --clean --if-exists -d ci_orders_3f2a9c1b07 ci_orders
 
 :::
 
-## اختبار نسخك الاحتياطية {#test-your-backups}
+## اختبار النسخ الاحتياطية {#test-your-backups}
 
 استعد نسخة احتياطية على جهاز اختبار (أو في دليل بيانات مؤقت باستخدام `--data`) من حين إلى آخر، ثم سجّل الدخول. النسخة الاحتياطية التي
 لم تُستعد مطلقًا ليست سوى أمل، وليست نسخة احتياطية.

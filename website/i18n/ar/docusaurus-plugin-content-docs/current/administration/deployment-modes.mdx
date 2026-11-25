@@ -5,11 +5,11 @@ description: "تثبيت شخصي على جهاز واحد أو خادم مشت�
 
 import Screenshot from '@site/src/components/Screenshot';
 
-يعمل ContextIndex بأحد **وضعَي النشر**. يُحدَّد الوضع من خلال الإعدادات فقط، ولا يمكن تحديده من الواجهة، ويسري عند بدء التشغيل التالي:
+يعمل ContextIndex بأحد **وضعَي النشر**. ولا يُحدَّد الوضع إلا في الإعدادات، فلا يمكن تحديده من الواجهة أبدًا، ويسري عند بدء التشغيل التالي:
 
 | الوضع | الاستخدام | الإعدادات |
 |---|---|---|
-| **محلي** (الافتراضي) | شخص واحد على حاسوبه الخاص: يستمع الخادم على هذا الجهاز فقط، ويُوثَق بالشخص الذي يستخدمه مباشرةً. | `ContextIndex:DeploymentMode=Local` أو دون إعداد |
+| **محلي** (الافتراضي) | شخص واحد على حاسوبه: لا يستمع الخادم إلا على هذا الجهاز، ويُوثَق بالشخص الذي يستخدمه مباشرةً. | `ContextIndex:DeploymentMode=Local` أو دون إعداد |
 | **مركزي** | خادم للفريق تصل إليه الحواسيب الأخرى عبر الشبكة، وعادةً ما يكون خلف وكيل عكسي يستخدم HTTPS. | `ContextIndex:DeploymentMode=Central` |
 
 ```json title="appsettings.json"
@@ -22,8 +22,8 @@ import Screenshot from '@site/src/components/Screenshot';
 }
 ```
 
-يمكن ضبط الإعدادات نفسها باستخدام متغيرات البيئة (في Docker والخدمات): `ContextIndex__DeploymentMode=Central`،
-`ContextIndex__PublicBaseUrl=https://contextindex.example.org`، `ContextIndex__AllowedSourceRoots__0=/srv/sources`. تجد جميع المفاتيح
+ويمكن ضبط الإعدادات نفسها باستخدام متغيرات البيئة (في Docker والخدمات): `ContextIndex__DeploymentMode=Central`،
+`ContextIndex__PublicBaseUrl=https://contextindex.example.org`، `ContextIndex__AllowedSourceRoots__0=/srv/sources`. وتجد جميع المفاتيح
 في [مرجع الإعدادات](./configuration-reference).
 
 ## أين يظهر الوضع {#where-you-see-the-mode}
@@ -48,7 +48,7 @@ import Screenshot from '@site/src/components/Screenshot';
 
 1. <span class="ci-ui">وضع النشر</span>: `Local` أو `Central`.
 2. <span class="ci-ui">عنوان URL الأساسي العام</span>: `ContextIndex:PublicBaseUrl`، أو `–` إذا لم يُضبَط.
-3. <span class="ci-ui">MCP بعيد (Streamable HTTP)</span>: ما إذا كانت الخدمة متاحة على `/mcp` (`ContextIndex:RemoteMcp:Enabled`) وحدّ الطلبات الخاص بها،
+3. <span class="ci-ui">MCP بعيد (Streamable HTTP)</span>: ما إذا كانت الخدمة متاحة على `/mcp` (`ContextIndex:RemoteMcp:Enabled`) وحدّ الطلبات المطبَّق عليها،
    مثل <span class="ci-ui">مفعَّل · 240 طلب/دقيقة</span>.
 4. <span class="ci-ui">تسجيل الدخول الخارجي (OIDC)</span>: <span class="ci-ui">معطَّل</span>، أو <span class="ci-ui">مفعَّل</span>
    مع نص الزر وموفّر الهوية (راجع [تسجيل الدخول الموحّد](./single-sign-on)).
@@ -60,14 +60,14 @@ import Screenshot from '@site/src/components/Screenshot';
 
 | المجال | محلي | مركزي |
 |---|---|---|
-| عنوان الاستماع | `http://127.0.0.1:5184` ما لم يُضبَط عنوان (`urls` أو `ASPNETCORE_URLS` أو `Kestrel:Endpoints:Http:Url`). لا يُتاح الوصول إلى الخادم من حواسيب أخرى عن طريق الخطأ. | العناوين المضبوطة. |
+| عنوان الاستماع | `http://127.0.0.1:5184` ما لم يُضبَط عنوان (`urls` أو `ASPNETCORE_URLS` أو `Kestrel:Endpoints:Http:Url`)، فلا يصبح الخادم متاحًا من حواسيب أخرى عن طريق الخطأ أبدًا. | العناوين المضبوطة. |
 | أسماء المضيفين المقبولة | `localhost` و`127.0.0.1` و`[::1]` عندما تكون قيمة `AllowedHosts` فارغة أو `*` (للحماية من إعادة ربط DNS). | `AllowedHosts` وفقًا للإعدادات. |
-| إعداد التشغيل الأول | يلزم [رمز الإعداد](../getting-started/first-run-setup#the-setup-token)، حتى في متصفح على الجهاز نفسه. | الأمر نفسه. |
+| إعداد التشغيل الأول | يلزم [رمز الإعداد](../getting-started/first-run-setup#the-setup-token)، حتى في متصفح على الجهاز نفسه. | كذلك. |
 | محاولات تسجيل الدخول الفاشلة | لا تؤدي الطلبات المباشرة من الجهاز نفسه إلى قفل الحساب أبدًا (لا يمكن للشخص الذي يستخدم الجهاز مباشرةً أن يقفل حسابه على نفسه). أما الطلبات من الحواسيب الأخرى فتؤدي إلى قفله. | تؤدي 5 كلمات مرور خاطئة إلى قفل حساب محلي لمدة 15 دقيقة. |
 | ملف تعريف ارتباط تسجيل الدخول | يُرسَل عبر HTTP وHTTPS. | يحمل السمة *Secure* (HTTPS فقط)، ما لم يكن `ContextIndex:AllowInsecureHttp=true`. |
 | HSTS | لا. | ترويسة `Strict-Transport-Security` في استجابات HTTPS. |
 | ترويسات الوكيل العكسي | تُتجاهَل. | `X-Forwarded-For` و`X-Forwarded-Proto` و`X-Forwarded-Host` من الوكلاء الموثوق بهم (راجع أدناه). |
-| مجلدات المصادر | دون `AllowedSourceRoots`: أي مجلد على محرك أقراص محلي ثابت في الجهاز (باستثناء دليل البيانات). | المجلدات الموجودة ضمن `AllowedSourceRoots` فقط. دون تحديد جذور، لا يمكن فهرسة أي مجلد محلي. |
+| مجلدات المصادر | دون `AllowedSourceRoots`: أي مجلد على محرك أقراص محلي ثابت في الجهاز (باستثناء دليل البيانات). | المجلدات الموجودة ضمن `AllowedSourceRoots` فقط. ودون تحديد جذور لا يمكن فهرسة أي مجلد محلي. |
 | الجمع بين أشجار عمل Git في مشروع واحد («تلقائي») | السماح مع التحذير. | حظر. راجع [الإعدادات](./settings). |
 | معالج إنشاء المشروع | <span class="ci-ui">الوضع المحلي: مجلدات على هذا الجهاز</span> | <span class="ci-ui">الوضع المركزي: مسارات على الخادم</span> (<span class="ci-ui">المسارات هي مجلدات على خادم ContextIndex، وليست على حاسوبك. لا يمكن إضافة إلا المجلدات الموجودة داخل AllowedSourceRoots.</span>) |
 | حدود معدل طلبات API وMCP | <span class="ci-ui">Local mode: the server listens on loopback only; rate limits protect against runaway local clients.</span> | <span class="ci-ui">Central mode: API and MCP limits apply per API key, then per user, then per client address.</span> |
@@ -78,7 +78,7 @@ import Screenshot from '@site/src/components/Screenshot';
 :::tip[الوضع المركزي مع SQLite]
 
 يعمل الوضع المركزي مع SQLite، لكن حزمة التشخيص تعرض عندئذٍ الرسالة <span class="ci-msg">Central mode on SQLite: PostgreSQL is
-recommended for concurrent users and indexing.</span> تسمح SQLite بتشغيل فهرسة واحد في كل مرة؛ وتسمح PostgreSQL بتشغيلين افتراضيًا. راجع
+recommended for concurrent users and indexing.</span> إذ لا تسمح SQLite إلا بتشغيل فهرسة واحد في كل مرة، بينما تسمح PostgreSQL بتشغيلين افتراضيًا. راجع
 [قاعدة البيانات](./database) و[PostgreSQL](../installation/postgresql).
 
 :::
@@ -99,16 +99,16 @@ recommended for concurrent users and indexing.</span> تسمح SQLite بتشغي
 تعرض صفحة **الإدارة ← التشخيص ← سياسة مجلدات المصادر** ما يُسمح لهذا الخادم بفهرسته:
 
 1. <span class="ci-ui">وضع النشر</span>.
-2. <span class="ci-ui">جذور المصادر المسموح بها</span>: `ContextIndex:AllowedSourceRoots`. دون تحديد جذور، يظهر النص
+2. <span class="ci-ui">جذور المصادر المسموح بها</span>: `ContextIndex:AllowedSourceRoots`. وعند عدم تحديد جذور يظهر النص
    <span class="ci-ui">أي مسار محلي ثابت (الوضع المحلي، ContextIndex:AllowedSourceRoots فارغ)</span> في الوضع المحلي، والنص
-   <span class="ci-msg">لا شيء مُعدّ: لا يفهرس الخادم المركزي أي مجلد محلي حتى يُضبط ContextIndex:AllowedSourceRoots.</span>
+   <span class="ci-msg">لم يُعدّ أي جذر: لا يفهرس الخادم المركزي أي مجلد محلي حتى يُضبط ContextIndex:AllowedSourceRoots.</span>
    في الوضع المركزي.
 3. <span class="ci-ui">لا يُفهرس أبدًا</span>: دليل البيانات، مع الملاحظة <span class="ci-ui">دليل البيانات والمجلدات الأصل له ومجلداته الفرعية</span>.
 4. <span class="ci-ui">المضيفون البعيدون المسموح بهم</span>: `ContextIndex:Git:AllowedRemoteHosts` لنسخ Git المرآتية البعيدة، أو
    <span class="ci-ui">أي مضيف</span>.
 
 لا تُقبَل مسارات الشبكة (UNC) إلا ضمن جذر يكون هو نفسه مسار UNC. وتُعرَض المجلدات المسجّلة قبل تطبيق السياسة
-في الصفحة نفسها مع الإعدادات التي من شأنها السماح بها؛ راجع [التشخيص](./diagnostics#source-folder-policy).
+في الصفحة نفسها مع الإعدادات التي تسمح بها، وراجع [التشخيص](./diagnostics#source-folder-policy).
 
 ## الوضع المركزي خلف وكيل عكسي {#central-mode-behind-a-reverse-proxy}
 
@@ -118,15 +118,15 @@ recommended for concurrent users and indexing.</span> تسمح SQLite بتشغي
 | المفتاح | القيمة المطلوب ضبطها |
 |---|---|
 | `ContextIndex:DeploymentMode` | `Central` |
-| `ContextIndex:PublicBaseUrl` | العنوان الذي يكتبه المستخدمون، مثل `https://contextindex.example.org`. يُستخدَم لبيانات OAuth الوصفية الخاصة بعملاء MCP البعيدين، وكعنوان افتراضي للروابط في الإشعارات. |
+| `ContextIndex:PublicBaseUrl` | العنوان الذي يكتبه المستخدمون، مثل `https://contextindex.example.org`. ويُستخدَم في بيانات OAuth الوصفية لعملاء MCP البعيدين، وعنوانًا افتراضيًا للروابط في الإشعارات. |
 | `ContextIndex:AllowInsecureHttp` | `true` فقط عندما ينتهي اتصال TLS عند الوكيل ويكون الوصول إلى ContextIndex نفسه عبر HTTP غير المشفّر. |
-| `ContextIndex:TrustedProxies` | عناوين IP للوكلاء الذين يُوثَق بترويسات إعادة التوجيه الخاصة بهم، مثل `[ "10.0.0.5" ]`. |
+| `ContextIndex:TrustedProxies` | عناوين IP للوكلاء الذين يُوثَق بترويسات إعادة التوجيه الواردة منهم، مثل `[ "10.0.0.5" ]`. |
 | `ContextIndex:TrustedNetworks` | شبكات الوكلاء الموثوق بهم بصيغة CIDR، مثل `[ "10.0.0.0/8" ]`. |
 | `AllowedHosts` | اسم المضيف العام، مثل `contextindex.example.org` (تصفية المضيفين في ASP.NET Core). |
 | `urls` أو `ASPNETCORE_URLS` | العنوان الداخلي الذي يستمع عليه ContextIndex، مثل `http://0.0.0.0:8080`. |
 
 لا تُطبَّق إلا ترويسات إعادة التوجيه الواردة من الوكلاء الموثوق بهم: عندئذٍ يشير عنوان العميل في سجل التدقيق إلى العميل الفعلي، وتُطبَّق عليه حدود المعدل
-وقفل تسجيل الدخول، بدلًا من الوكيل. يمنع أي إدخال غير صالح بدء التشغيل مع الرسالة
+وقفل تسجيل الدخول، بدلًا من الوكيل. ويمنع أي إدخال غير صالح بدء التشغيل مع الرسالة
 <span class="ci-msg">ContextIndex:TrustedProxies: '…' is not an IP address.</span> أو <span class="ci-msg">ContextIndex:TrustedNetworks:
 '…' is not a CIDR network (e.g. 10.0.0.0/8).</span>
 
@@ -144,14 +144,14 @@ recommended for concurrent users and indexing.</span> تسمح SQLite بتشغي
 
 ## حالات الاستخدام {#use-cases}
 
-- **حاسوب محمول لمطوّر.** أبقِ الإعداد الافتراضي. لا تحتاج إلى ضبط أي شيء؛ لا يمكن الوصول إلى الخادم إلا من هذا الجهاز، وتعمل محادثة الذكاء الاصطناعي
+- **حاسوب محمول لمطوّر.** أبقِ الإعداد الافتراضي، فلا تحتاج إلى ضبط أي شيء، ولا يمكن الوصول إلى الخادم إلا من هذا الجهاز، وتعمل محادثة الذكاء الاصطناعي
   والبحث وعملاء MCP على الجهاز نفسه مباشرةً.
 - **فريق صغير على خادم واحد.** استخدم الوضع المركزي وPostgreSQL ووكيلًا عكسيًا مع HTTPS، واضبط `PublicBaseUrl`
-  و`AllowedSourceRoots` على المجلد الذي تُستخرَج فيه نسخ العمل من المستودعات. أضف المستخدمين في
-  [المستخدمون والوصول](./users-and-access)، أو اربط موفّر الهوية الخاص بالشركة باستخدام [تسجيل الدخول الموحّد](./single-sign-on).
+  و`AllowedSourceRoots` على المجلد الذي تُستخرَج فيه نسخ العمل من المستودعات. وأضف المستخدمين في
+  [المستخدمون والوصول](./users-and-access)، أو اربط موفّر الهوية في الشركة باستخدام [تسجيل الدخول الموحّد](./single-sign-on).
 - **Docker.** تعمل صورة الحاوية في الوضع المحلي وتستمع على المنفذ 8080 للحاوية (`ASPNETCORE_URLS=http://+:8080`).
-  يحتاج المسؤول الأول إلى رمز الإعداد من سجل الحاوية (`docker compose logs contextindex`)، كما هو الحال في كل إعداد للتشغيل الأول.
-  لاستخدامه مع فريق، اضبط `ContextIndex__DeploymentMode=Central`. راجع [Docker](../installation/docker).
+  ويحتاج المسؤول الأول إلى رمز الإعداد من سجل الحاوية (`docker compose logs contextindex`)، كما في كل إعداد للتشغيل الأول.
+  ولاستخدامها مع فريق، اضبط `ContextIndex__DeploymentMode=Central`. راجع [Docker](../installation/docker).
 
 ## صفحات ذات صلة {#related-pages}
 
@@ -159,4 +159,4 @@ recommended for concurrent users and indexing.</span> تسمح SQLite بتشغي
 - [تسجيل الدخول الموحّد](./single-sign-on).
 - [تعزيز الأمان](./security-hardening).
 - [مرجع الإعدادات](./configuration-reference).
-- [التشغيل كخدمة](./running-as-a-service): تشغيل مضيف الويب كخدمة Windows أو خدمة systemd أو وكيل launchd.
+- [التشغيل بوصفه خدمة](./running-as-a-service): تشغيل مضيف الويب بوصفه خدمة Windows أو خدمة systemd أو وكيل launchd.

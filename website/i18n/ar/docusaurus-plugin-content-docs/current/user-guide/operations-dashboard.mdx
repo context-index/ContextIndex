@@ -34,7 +34,7 @@ import Screenshot from '@site/src/components/Screenshot';
 2. <span class="ci-ui">استخدام الموارد</span> (<span class="ci-ui">الساعة الأخيرة</span>): <span class="ci-ui">CPU المضيف</span>،
    و<span class="ci-ui">CPU لـ ContextIndex</span> و<span class="ci-ui">ذاكرة المضيف</span> بالنسب المئوية. يفتح <span class="ci-ui">مراقب النظام</span>
    [مراقب النظام](./system-monitor).
-3. <span class="ci-ui">نشاط الفهرسة</span> (<span class="ci-ui">الملفات المتغيرة لكل تشغيل · آخر … تشغيلات · جميع المشاريع التي يمكنك
+3. <span class="ci-ui">نشاط الفهرسة</span> (<span class="ci-ui">الملفات المتغيرة في كل تشغيل · آخر … تشغيلات · جميع المشاريع التي يمكنك
    قراءتها</span>): شريط لكل تشغيل من آخر 24 تشغيلًا، يعرض الملفات <span class="ci-ui">المتغيرة</span> (الملفات المضافة والمعدَّلة والمحذوفة والمعاد تسميتها)
    والملفات <span class="ci-ui">الفاشلة</span>؛ ويُميَّز التشغيل الجاري. يفتح <span class="ci-ui">مهام الفهرسة</span>
    [مهام الفهرسة](./indexing-jobs).
@@ -48,12 +48,12 @@ import Screenshot from '@site/src/components/Screenshot';
    [مهام الفهرسة](./indexing-jobs).
 7. <span class="ci-ui">الأحداث الأخيرة</span>: التنبيهات الخمسة التي حُدِّثت مؤخرًا ولم تُحل بعد (مستوى الخطورة والعنوان والوقت؛
    وتبقى التنبيهات التي أُقرّ باستلامها هنا حتى تُحل)، ثم آخر ستة تشغيلات منتهية:
-   <span class="ci-ui">… · …</span> (الحالة والمشروع) مع <span class="ci-ui">… ملفات متغيرة · … مقاطع ضُمِّنت ·
+   <span class="ci-ui">… · …</span> (الحالة والمشروع) مع <span class="ci-ui">… ملفات متغيرة · … مقاطع مضمَّنة ·
    …</span> (المدة). يفتح كل تشغيل تفاصيله. تظهر <span class="ci-ui">لا توجد تشغيلات منتهية بعد.</span> في التثبيت الجديد.
 8. <span class="ci-ui">التخزين</span>: <span class="ci-ui">مزوّد قاعدة البيانات</span>، و<span class="ci-ui">حجم قاعدة البيانات والفهرس</span>،
    و<span class="ci-ui">النماذج</span> (حجم مجلد النماذج)، و<span class="ci-ui">المساحة الحرة على وحدة تخزين البيانات</span>
-   و<span class="ci-ui">حجم المحتوى</span> (نص جميع المستندات المفهرسة، مع <span class="ci-ui">… من …
-   المقاطع ضُمِّنت</span>).
+   و<span class="ci-ui">حجم المحتوى</span> (نص جميع المستندات المفهرسة، مع <span class="ci-ui">… مضمَّن من …
+   مقاطع</span>).
 
 يعرض السطر أسفل العنوان <span class="ci-ui">الإصدار … · الوضع … · يعمل منذ … · حُدّث …</span>: إصدار ContextIndex،
 و[وضع النشر](../administration/deployment-modes) (محلي أو مركزي)، والمدة التي تعمل فيها العملية، ووقت
@@ -78,11 +78,11 @@ import Screenshot from '@site/src/components/Screenshot';
 | # | البطاقة | القيمة | أسفلها | تفتح |
 |---|---|---|---|---|
 | 1 | <span class="ci-ui">المشاريع</span> | جميع المشاريع | <span class="ci-ui">… مفهرس · … قديم · … فاشل</span> | [المشاريع](./projects) |
-| 2 | <span class="ci-ui">المستندات</span> | المستندات المفهرسة في جميع المشاريع | <span class="ci-ui">… كيان · … علاقة</span> (في رسم المعرفة البياني) | |
-| 3 | <span class="ci-ui">صحة الفهرس (24 ساعة)</span> | تشغيلات <span class="ci-ui">… فاشل</span> خلال آخر 24 ساعة | <span class="ci-ui">… تشغيلات · … أخطاء ملفات · … تضمينات معلّقة</span> | [مهام الفهرسة](./indexing-jobs) |
-| 4 | <span class="ci-ui">استدعاءات MCP (ساعة واحدة)</span> | استدعاءات أدوات MCP خلال الساعة الأخيرة | <span class="ci-ui">… خلال 24 ساعة · … عملاء HTTP · … جلسات stdio نشطة</span> | [تحليلات MCP](./mcp-analytics) |
-| 5 | <span class="ci-ui">طلبات API (ساعة واحدة)</span> | طلبات HTTP API خلال الساعة الأخيرة | <span class="ci-ui">… خلال 24 ساعة · معدل الأخطاء …</span> | [تحليلات API](./api-analytics) |
-| 6 | <span class="ci-ui">CPU · RAM</span> | CPU وذاكرة الحاسوب، بالنسب المئوية | <span class="ci-ui">… من … من الذاكرة قيد الاستخدام</span> | [مراقب النظام](./system-monitor) |
+| 2 | <span class="ci-ui">المستندات</span> | المستندات المفهرسة في جميع المشاريع | <span class="ci-ui">… كيان · … علاقة</span> (في الرسم البياني للمعرفة) | |
+| 3 | <span class="ci-ui">صحة الفهرس (24 ساعة)</span> | تشغيلات <span class="ci-ui">… فاشل</span> خلال آخر 24 ساعة | <span class="ci-ui">… تشغيلات · … أخطاء في الملفات · … تضمينات معلّقة</span> | [مهام الفهرسة](./indexing-jobs) |
+| 4 | <span class="ci-ui">استدعاءات MCP (آخر ساعة)</span> | استدعاءات أدوات MCP خلال الساعة الأخيرة | <span class="ci-ui">… خلال 24 ساعة · … عملاء HTTP · … جلسات stdio نشطة</span> | [تحليلات MCP](./mcp-analytics) |
+| 5 | <span class="ci-ui">طلبات API (آخر ساعة)</span> | طلبات HTTP API خلال الساعة الأخيرة | <span class="ci-ui">… خلال 24 ساعة · معدل الأخطاء …</span> | [تحليلات API](./api-analytics) |
+| 6 | <span class="ci-ui">CPU · RAM</span> | CPU وذاكرة الحاسوب، بالنسب المئوية | <span class="ci-ui">الذاكرة المستخدمة … من …</span> | [مراقب النظام](./system-monitor) |
 
 معاني أعداد المشاريع:
 
@@ -102,13 +102,13 @@ import Screenshot from '@site/src/components/Screenshot';
 | الصف | الحالة | التفاصيل | يفتح |
 |---|---|---|---|
 | <span class="ci-ui">قاعدة البيانات</span> | <span class="ci-ui">قابل للوصول</span> | المزوّد (SQLite أو PostgreSQL) | [قاعدة البيانات](../administration/database) |
-| <span class="ci-ui">المراقبة</span> | <span class="ci-ui">مفعَّل</span> أو <span class="ci-ui">معطَّل</span> | <span class="ci-ui">الموارد: …</span> — <span class="ci-ui">ضمن العتبات</span>، أو <span class="ci-ui">تم تجاوز العتبة</span> (تحذير)، أو <span class="ci-ui">لا توجد عينة بعد</span> | [إعدادات المراقبة](../administration/monitoring) |
+| <span class="ci-ui">المراقبة</span> | <span class="ci-ui">مفعَّل</span> أو <span class="ci-ui">معطَّل</span> | <span class="ci-ui">الموارد: …</span> — <span class="ci-ui">ضمن العتبات</span>، أو <span class="ci-ui">فوق العتبة</span> (تحذير)، أو <span class="ci-ui">لا توجد عينة بعد</span> | [إعدادات المراقبة](../administration/monitoring) |
 | <span class="ci-ui">تشغيلات الفهرسة</span> | <span class="ci-ui">سليم</span> أو <span class="ci-ui">… فاشل</span> (المشاريع التي فشل آخر تشغيل لها) | <span class="ci-ui">… قيد التشغيل · … في قائمة الانتظار</span> | [مهام الفهرسة](./indexing-jobs) |
 | <span class="ci-ui">حداثة الفهرس</span> | <span class="ci-ui">محدَّث</span> أو <span class="ci-ui">… قديم</span> | <span class="ci-ui">آخر فهرسة ناجحة …</span> | [المشاريع](./projects) |
-| <span class="ci-ui">التضمينات المتأخرة</span> | <span class="ci-ui">فارغة</span> أو <span class="ci-ui">… مقاطع</span> | <span class="ci-ui">… من … المقاطع ضُمِّنت</span> | [أداء النماذج](./model-performance) |
-| <span class="ci-ui">التنبيهات المفتوحة</span> | <span class="ci-ui">لا يوجد مفتوح</span> أو <span class="ci-ui">… مفتوح</span>: التنبيهات التي لم تُحل بعد، سواء أُقرّ باستلامها أم لا (باللون الأحمر عندما يكون أحدها حرجًا) | <span class="ci-ui">… حرجة · … تحذيرات</span> | |
+| <span class="ci-ui">التضمينات المتأخرة</span> | <span class="ci-ui">فارغة</span> أو <span class="ci-ui">… مقاطع</span> | <span class="ci-ui">… مضمَّن من … مقاطع</span> | [أداء النماذج](./model-performance) |
+| <span class="ci-ui">التنبيهات المفتوحة</span> | <span class="ci-ui">لا تنبيهات مفتوحة</span> أو <span class="ci-ui">… مفتوح</span>: التنبيهات التي لم تُحل بعد، سواء أُقرّ باستلامها أم لا (باللون الأحمر عندما يكون أحدها حرجًا) | <span class="ci-ui">… حرجة · … تحذيرات</span> | |
 
-تعني حالة *تم تجاوز العتبة* أن العينة الحالية تساوي إحدى عتبات التنبيه في إعدادات المراقبة أو تتجاوزها (CPU،
+تعني حالة *فوق العتبة* أن العينة الحالية تساوي إحدى عتبات التنبيه في إعدادات المراقبة أو تتجاوزها (CPU،
 والذاكرة، والمساحة الحرة على القرص، وعتبتا درجة الحرارة وذاكرة GPU عند تعيينهما). وتُلوَّن قيمة CPU في
 الشريط العلوي وفق الحالة نفسها.
 
@@ -123,7 +123,7 @@ import Screenshot from '@site/src/components/Screenshot';
 ## حالات الاستخدام {#use-cases}
 
 - **الفحص الصباحي.** *صحة الفهرس* عند <span class="ci-ui">0 فاشل</span>، و*حداثة الفهرس* <span class="ci-ui">محدَّث</span>،
-  و*التنبيهات المفتوحة* <span class="ci-ui">لا يوجد مفتوح</span>: لا يلزم إجراء أي شيء.
+  و*التنبيهات المفتوحة* <span class="ci-ui">لا تنبيهات مفتوحة</span>: لا يلزم إجراء أي شيء.
 - **فشل مشروع.** انقر على *المشاريع* أو صف *تشغيلات الفهرسة*، وافتح التشغيل الفاشل واقرأ تشخيصه (راجع
   [مشكلات الفهرسة](../troubleshooting/indexing-problems)).
 - **البحث لا يعثر على مستندات جديدة.** إذا لم تكن *التضمينات المتأخرة* فارغة، فلا يزال حساب التضمينات جاريًا؛ راقبها في [أداء
