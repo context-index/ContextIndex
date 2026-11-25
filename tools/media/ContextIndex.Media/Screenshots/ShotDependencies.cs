@@ -21,6 +21,8 @@ public sealed class ShotDeps
     public HashSet<string> ClassPrefixes { get; } = new(StringComparer.Ordinal);
     public HashSet<string> DataAttributes { get; } = new(StringComparer.Ordinal);
     public HashSet<string> Interop { get; } = new(StringComparer.Ordinal);
+    /// <summary>Stable catalog ids rendered in the picture (static: the components' <c>data-ui-id</c>; runtime: those really shown).</summary>
+    public SortedSet<string> UiIds { get; } = new(StringComparer.Ordinal);
     public SortedSet<string> Keys { get; } = new(StringComparer.Ordinal);
     /// <summary>Static files of wwwroot the components reference (images, flags, script modules, extra style sheets).</summary>
     public SortedSet<string> Assets { get; } = new(StringComparer.Ordinal);
@@ -122,6 +124,7 @@ public static class ShotResolver
             deps.ClassPrefixes.UnionWith(unit.ClassPrefixes);
             deps.DataAttributes.UnionWith(unit.DataAttributes);
             deps.Interop.UnionWith(unit.InteropApis);
+            if (evidence is not { UiIds.Count: > 0 }) deps.UiIds.UnionWith(unit.UiIds);
             foreach (var reference in unit.AssetRefs)
             {
                 var path = model.Config.Web.WwwRoot + reference;
@@ -131,6 +134,7 @@ public static class ShotResolver
         }
         if (evidence is not null)
         {
+            deps.UiIds.UnionWith(evidence.UiIds);
             deps.Classes.UnionWith(evidence.Classes);
             deps.DataAttributes.UnionWith(evidence.DataAttributes);
         }

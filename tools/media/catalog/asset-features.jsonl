@@ -1,54 +1,86 @@
 {"asset": "screenshot:ai-models/card-generating", "feature": "admin.ai-models", "relation": "shows", "origin": "auto", "rule": "route /admin/ai-models"}
-{"asset": "screenshot:ai-models/card-generating", "feature": "admin.ai-models.loaded-card", "relation": "shows", "origin": "auto", "rule": "primary component src/ContextIndex.Web/Components/Shared/Chat/ModelRuntimePanel.razor"}
-{"asset": "screenshot:ai-models/card-generating", "feature": "admin.ai-models.loaded-card.eject", "relation": "shows", "origin": "auto", "rule": "primary component src/ContextIndex.Web/Components/Shared/Chat/ModelRuntimePanel.razor"}
+{"asset": "screenshot:ai-models/card-generating", "feature": "admin.ai-models.catalog.device", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/card-generating", "feature": "admin.ai-models.loaded-card", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/card-generating", "feature": "admin.ai-models.loaded-card.eject", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/card-generating", "feature": "admin.ai-models.loaded-card.warm-up", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:ai-models/card-idle", "feature": "admin.ai-models", "relation": "shows", "origin": "auto", "rule": "route /admin/ai-models"}
-{"asset": "screenshot:ai-models/card-idle", "feature": "admin.ai-models.loaded-card", "relation": "shows", "origin": "auto", "rule": "primary component src/ContextIndex.Web/Components/Shared/Chat/ModelRuntimePanel.razor"}
-{"asset": "screenshot:ai-models/card-idle", "feature": "admin.ai-models.loaded-card.eject", "relation": "shows", "origin": "auto", "rule": "primary component src/ContextIndex.Web/Components/Shared/Chat/ModelRuntimePanel.razor"}
+{"asset": "screenshot:ai-models/card-idle", "feature": "admin.ai-models.catalog.device", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/card-idle", "feature": "admin.ai-models.loaded-card", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/card-idle", "feature": "admin.ai-models.loaded-card.eject", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/card-idle", "feature": "admin.ai-models.loaded-card.warm-up", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:ai-models/card-loading", "feature": "admin.ai-models", "relation": "shows", "origin": "auto", "rule": "route /admin/ai-models"}
-{"asset": "screenshot:ai-models/card-loading", "feature": "admin.ai-models.loaded-card", "relation": "shows", "origin": "auto", "rule": "primary component src/ContextIndex.Web/Components/Shared/Chat/ModelRuntimePanel.razor"}
-{"asset": "screenshot:ai-models/card-loading", "feature": "admin.ai-models.loaded-card.eject", "relation": "shows", "origin": "auto", "rule": "primary component src/ContextIndex.Web/Components/Shared/Chat/ModelRuntimePanel.razor"}
+{"asset": "screenshot:ai-models/card-loading", "feature": "admin.ai-models.loaded-card", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/card-loading", "feature": "admin.ai-models.loaded-card.eject", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/card-loading", "feature": "admin.ai-models.loaded-card.warm-up", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:ai-models/card-pinned", "feature": "admin.ai-models", "relation": "shows", "origin": "auto", "rule": "route /admin/ai-models"}
-{"asset": "screenshot:ai-models/card-pinned", "feature": "admin.ai-models.loaded-card", "relation": "shows", "origin": "auto", "rule": "primary component src/ContextIndex.Web/Components/Shared/Chat/ModelRuntimePanel.razor"}
-{"asset": "screenshot:ai-models/card-pinned", "feature": "admin.ai-models.loaded-card.eject", "relation": "shows", "origin": "auto", "rule": "primary component src/ContextIndex.Web/Components/Shared/Chat/ModelRuntimePanel.razor"}
+{"asset": "screenshot:ai-models/card-pinned", "feature": "admin.ai-models.catalog.device", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/card-pinned", "feature": "admin.ai-models.loaded-card", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/card-pinned", "feature": "admin.ai-models.loaded-card.eject", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/card-pinned", "feature": "admin.ai-models.loaded-card.warm-up", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:ai-models/gpu-panel", "feature": "admin.ai-models", "relation": "shows", "origin": "auto", "rule": "route /admin/ai-models"}
 {"asset": "screenshot:ai-models/model-editor", "feature": "admin.ai-models", "relation": "shows", "origin": "auto", "rule": "route /admin/ai-models"}
-{"asset": "screenshot:ai-models/status", "feature": "admin.ai-models", "relation": "shows", "origin": "auto", "rule": "route /admin/ai-models"}
+{"asset": "screenshot:ai-models/status", "feature": "admin.ai-models", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/status", "feature": "admin.ai-models.catalog.device", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/status", "feature": "admin.ai-models.loaded-card", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/status", "feature": "admin.ai-models.loaded-card.eject", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/status", "feature": "admin.ai-models.loaded-card.warm-up", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:ai-models/totals", "feature": "admin.ai-models", "relation": "shows", "origin": "auto", "rule": "route /admin/ai-models"}
-{"asset": "screenshot:ai-models/totals", "feature": "admin.ai-models.loaded-card", "relation": "shows", "origin": "auto", "rule": "primary component src/ContextIndex.Web/Components/Shared/Chat/ModelRuntimePanel.razor"}
-{"asset": "screenshot:ai-models/totals", "feature": "admin.ai-models.loaded-card.eject", "relation": "shows", "origin": "auto", "rule": "primary component src/ContextIndex.Web/Components/Shared/Chat/ModelRuntimePanel.razor"}
-{"asset": "screenshot:interface/collapsed", "feature": "overview", "relation": "shows", "origin": "auto", "rule": "route /"}
-{"asset": "screenshot:interface/collapsed", "feature": "overview.health", "relation": "shows", "origin": "auto", "rule": "primary component src/ContextIndex.Web/Components/Pages/Home.razor"}
-{"asset": "screenshot:interface/language", "feature": "overview", "relation": "shows", "origin": "auto", "rule": "route /"}
-{"asset": "screenshot:interface/notifications", "feature": "overview", "relation": "shows", "origin": "auto", "rule": "route /"}
-{"asset": "screenshot:interface/phone", "feature": "overview", "relation": "shows", "origin": "auto", "rule": "route /"}
-{"asset": "screenshot:interface/phone", "feature": "overview.health", "relation": "shows", "origin": "auto", "rule": "primary component src/ContextIndex.Web/Components/Pages/Home.razor"}
-{"asset": "screenshot:interface/phone-menu", "feature": "overview", "relation": "shows", "origin": "auto", "rule": "route /"}
-{"asset": "screenshot:interface/phone-menu", "feature": "overview.health", "relation": "shows", "origin": "auto", "rule": "primary component src/ContextIndex.Web/Components/Pages/Home.razor"}
-{"asset": "screenshot:interface/search", "feature": "overview", "relation": "shows", "origin": "auto", "rule": "route /"}
-{"asset": "screenshot:interface/search", "feature": "overview.health", "relation": "shows", "origin": "auto", "rule": "primary component src/ContextIndex.Web/Components/Pages/Home.razor"}
-{"asset": "screenshot:interface/shell", "feature": "overview", "relation": "shows", "origin": "auto", "rule": "route /"}
-{"asset": "screenshot:interface/shell", "feature": "overview.health", "relation": "shows", "origin": "auto", "rule": "primary component src/ContextIndex.Web/Components/Pages/Home.razor"}
-{"asset": "screenshot:interface/sidenav", "feature": "overview", "relation": "shows", "origin": "auto", "rule": "route /"}
-{"asset": "screenshot:interface/switcher", "feature": "overview", "relation": "shows", "origin": "auto", "rule": "route /"}
-{"asset": "screenshot:interface/topbar", "feature": "overview", "relation": "shows", "origin": "auto", "rule": "route /"}
-{"asset": "screenshot:interface/user-menu", "feature": "overview", "relation": "shows", "origin": "auto", "rule": "route /"}
-{"asset": "screenshot:overview/health", "feature": "overview", "relation": "shows", "origin": "auto", "rule": "route /"}
-{"asset": "screenshot:overview/health", "feature": "overview.health", "relation": "shows", "origin": "auto", "rule": "primary component src/ContextIndex.Web/Components/Pages/Home.razor"}
-{"asset": "screenshot:overview/page", "feature": "overview", "relation": "shows", "origin": "auto", "rule": "route /"}
-{"asset": "screenshot:overview/page", "feature": "overview.health", "relation": "shows", "origin": "auto", "rule": "primary component src/ContextIndex.Web/Components/Pages/Home.razor"}
+{"asset": "screenshot:ai-models/totals", "feature": "admin.ai-models.loaded-card", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/totals", "feature": "admin.ai-models.loaded-card.eject", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/totals", "feature": "admin.ai-models.loaded-card.warm-up", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:chat/background", "feature": "admin.ai-models.loaded-card.warm-up", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:chat/composer", "feature": "admin.ai-models.loaded-card.warm-up", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:chat/header", "feature": "admin.ai-models.loaded-card.warm-up", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:chat/memory", "feature": "admin.ai-models.loaded-card.warm-up", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:chat/model-issue", "feature": "admin.ai-models.loaded-card.warm-up", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:chat/options", "feature": "admin.ai-models.loaded-card.warm-up", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:chat/page", "feature": "admin.ai-models.loaded-card.warm-up", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:chat/scope", "feature": "admin.ai-models.loaded-card.warm-up", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:chat/sidebar", "feature": "admin.ai-models.loaded-card.warm-up", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:chat/sources", "feature": "admin.ai-models.loaded-card.warm-up", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:chat/stop", "feature": "admin.ai-models.loaded-card.warm-up", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:chat/think-hint", "feature": "admin.ai-models.loaded-card.warm-up", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:chat/unseen", "feature": "admin.ai-models.loaded-card.warm-up", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:chat/warmup", "feature": "admin.ai-models.loaded-card.warm-up", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:chat/welcome", "feature": "admin.ai-models.loaded-card.warm-up", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:interface/collapsed", "feature": "home", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:interface/collapsed", "feature": "home.health", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:interface/language", "feature": "home", "relation": "shows", "origin": "auto", "rule": "route /"}
+{"asset": "screenshot:interface/notifications", "feature": "home", "relation": "shows", "origin": "auto", "rule": "route /"}
+{"asset": "screenshot:interface/phone", "feature": "home", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:interface/phone", "feature": "home.health", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:interface/phone-menu", "feature": "home", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:interface/phone-menu", "feature": "home.health", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:interface/search", "feature": "home", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:interface/search", "feature": "home.health", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:interface/shell", "feature": "home", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:interface/shell", "feature": "home.health", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:interface/sidenav", "feature": "home", "relation": "shows", "origin": "auto", "rule": "route /"}
+{"asset": "screenshot:interface/switcher", "feature": "home", "relation": "shows", "origin": "auto", "rule": "route /"}
+{"asset": "screenshot:interface/topbar", "feature": "home", "relation": "shows", "origin": "auto", "rule": "route /"}
+{"asset": "screenshot:interface/user-menu", "feature": "home", "relation": "shows", "origin": "auto", "rule": "route /"}
+{"asset": "screenshot:overview/health", "feature": "home", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:overview/health", "feature": "home.health", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:overview/page", "feature": "home", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:overview/page", "feature": "home.health", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:troubleshooting/checks-auth-failed", "feature": "admin.ai-models", "relation": "shows", "origin": "auto", "rule": "route /admin/ai-models"}
 {"asset": "screenshot:troubleshooting/checks-ready", "feature": "admin.ai-models", "relation": "shows", "origin": "auto", "rule": "route /admin/ai-models"}
 {"asset": "screenshot:troubleshooting/checks-refused", "feature": "admin.ai-models", "relation": "shows", "origin": "auto", "rule": "route /admin/ai-models"}
 {"asset": "screenshot:troubleshooting/gpu-off", "feature": "admin.ai-models", "relation": "shows", "origin": "auto", "rule": "route /admin/ai-models"}
-{"asset": "video:feature-clip", "feature": "overview", "relation": "shows", "origin": "auto", "rule": "via screenshot:overview/health"}
-{"asset": "video:feature-clip", "feature": "overview.health", "relation": "shows", "origin": "auto", "rule": "via screenshot:overview/health"}
-{"asset": "video:intro-animated", "feature": "overview", "relation": "shows", "origin": "auto", "rule": "via screenshot:overview/page"}
-{"asset": "video:intro-animated", "feature": "overview.health", "relation": "shows", "origin": "auto", "rule": "via screenshot:overview/page"}
-{"asset": "video:intro-footage", "feature": "overview", "relation": "shows", "origin": "auto", "rule": "records or recreates src/ContextIndex.Web/Components/Pages/Home.razor"}
-{"asset": "video:intro-footage", "feature": "overview.health", "relation": "shows", "origin": "auto", "rule": "records or recreates src/ContextIndex.Web/Components/Pages/Home.razor"}
+{"asset": "video:feature-clip", "feature": "home", "relation": "shows", "origin": "auto", "rule": "via screenshot:overview/health"}
+{"asset": "video:feature-clip", "feature": "home.health", "relation": "shows", "origin": "auto", "rule": "via screenshot:overview/health"}
+{"asset": "video:intro-animated", "feature": "admin.ai-models.loaded-card.warm-up", "relation": "shows", "origin": "auto", "rule": "via screenshot:chat/page"}
+{"asset": "video:intro-animated", "feature": "home", "relation": "shows", "origin": "auto", "rule": "via screenshot:overview/page"}
+{"asset": "video:intro-animated", "feature": "home.health", "relation": "shows", "origin": "auto", "rule": "via screenshot:overview/page"}
+{"asset": "video:intro-footage", "feature": "home", "relation": "shows", "origin": "auto", "rule": "records or recreates src/ContextIndex.Web/Components/Pages/Home.razor"}
+{"asset": "video:intro-footage", "feature": "home.health", "relation": "shows", "origin": "auto", "rule": "records or recreates src/ContextIndex.Web/Components/Pages/Home.razor"}
 {"asset": "video:intro-narrated", "feature": "admin.ai-models", "relation": "shows", "origin": "auto", "rule": "via screenshot:ai-models/status"}
-{"asset": "video:intro-narrated", "feature": "overview", "relation": "shows", "origin": "auto", "rule": "via screenshot:overview/page"}
-{"asset": "video:intro-narrated", "feature": "overview.health", "relation": "shows", "origin": "auto", "rule": "via screenshot:overview/page"}
+{"asset": "video:intro-narrated", "feature": "admin.ai-models.catalog.device", "relation": "shows", "origin": "auto", "rule": "via screenshot:ai-models/status"}
+{"asset": "video:intro-narrated", "feature": "admin.ai-models.loaded-card", "relation": "shows", "origin": "auto", "rule": "via screenshot:ai-models/status"}
+{"asset": "video:intro-narrated", "feature": "admin.ai-models.loaded-card.eject", "relation": "shows", "origin": "auto", "rule": "via screenshot:ai-models/status"}
+{"asset": "video:intro-narrated", "feature": "admin.ai-models.loaded-card.warm-up", "relation": "shows", "origin": "auto", "rule": "via screenshot:ai-models/status"}
+{"asset": "video:intro-narrated", "feature": "home", "relation": "shows", "origin": "auto", "rule": "via screenshot:overview/page"}
+{"asset": "video:intro-narrated", "feature": "home.health", "relation": "shows", "origin": "auto", "rule": "via screenshot:overview/page"}
 {"asset": "video:tutorial-load-chat-model", "feature": "admin.ai-models", "relation": "shows", "origin": "auto", "rule": "records or recreates src/ContextIndex.Web/Components/Pages/Admin/AiModelsPage.razor"}
 {"asset": "video:tutorial-load-chat-model", "feature": "admin.ai-models.catalog.device", "relation": "shows", "origin": "auto", "rule": "records or recreates src/ContextIndex.Web/Components/Shared/Chat/ModelDeviceSelect.razor"}
 {"asset": "video:tutorial-load-chat-model", "feature": "admin.ai-models.loaded-card", "relation": "shows", "origin": "auto", "rule": "records or recreates src/ContextIndex.Web/Components/Shared/Chat/ModelRuntimePanel.razor"}

@@ -2027,7 +2027,7 @@
       "routes": null,
       "layout": null,
       "children": [],
-      "types": [],
+      "types": ["src/ContextIndex.Web/Components/UI/UiIds.cs"],
       "icons": null,
       "testIds": [],
       "keys": [],
@@ -3548,7 +3548,7 @@
       "memberLevel": false
     },
     "src/ContextIndex.Web/Components/UI/UiIds.cs": {
-      "declares": ["ActivityEntry", "BadgeVariant", "ButtonVariant", "ChartBar", "ControlSize", "Crumb", "DialogSize", "PathState", "RowActionMode", "StatusKind", "TabItem", "ToastLevel", "Tone", "ToneClass", "UiIds", "UiOption"],
+      "declares": ["ActivityEntry", "BadgeVariant", "ButtonVariant", "ChartBar", "ControlSize", "Crumb", "DialogSize", "PathState", "RowActionMode", "StatusKind", "TabItem", "ToastLevel", "Tone", "ToneClass", "UiCatalog", "UiIds", "UiOption"],
       "memberLevel": false
     },
     "src/ContextIndex.Web/Components/UI/ValidationIssue.cs": {

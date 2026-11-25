@@ -45,7 +45,8 @@ CREATE TABLE feature_state (
     checked_commit  TEXT
 );
 
--- Screenshots, videos and tutorials. `doc` is the asset's full registry entry (JSON), so the export is lossless.
+-- Screenshots, videos and tutorials. `doc` is the asset's registry entry (JSON) without its variants or outputs (those are the rows of
+-- asset_variants), so the export is lossless and nothing is stored twice.
 CREATE TABLE assets (
     id      TEXT PRIMARY KEY,                        -- screenshot:overview/page, video:feature-clip, tutorial:load-chat-model
     type    TEXT NOT NULL CHECK (type IN ('screenshot', 'video', 'tutorial')),
@@ -65,6 +66,11 @@ CREATE TABLE asset_variants (
     commit_sha  TEXT,
     status      TEXT NOT NULL,
     reason      TEXT,
+    direction   TEXT,                                -- screenshots: ltr or rtl
+    width       REAL,                                -- screenshots: CSS size of the published image
+    height      REAL,
+    same_as     TEXT,                                -- screenshots: a byte-identical variant of the same screenshot
+    location    TEXT,                                -- videos: where the rendered file is published
     PRIMARY KEY (asset_id, variant)
 );
 -- Which features an asset shows (a screenshot, a video scene) or explains (a tutorial step).

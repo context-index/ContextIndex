@@ -27,6 +27,8 @@ public sealed class UiUnit
     public HashSet<string> ClassPrefixes { get; } = new(StringComparer.Ordinal);
     public HashSet<string> DataAttributes { get; } = new(StringComparer.Ordinal);
     public HashSet<string> TestIds { get; } = new(StringComparer.Ordinal);
+    /// <summary>Stable catalog ids the component renders (<c>data-ui-id="…"</c>, AGENTS.md "Stable UI ids").</summary>
+    public HashSet<string> UiIds { get; } = new(StringComparer.Ordinal);
     public HashSet<string> TestIdPrefixes { get; } = new(StringComparer.Ordinal);
     public HashSet<string> Ids { get; } = new(StringComparer.Ordinal);
     public HashSet<string> InteropApis { get; } = new(StringComparer.Ordinal);
@@ -163,6 +165,7 @@ public sealed partial class RazorGraph
         // Test ids passed as a parameter (TestId="x") or built in code ("data-testid", "x").
         foreach (Match m in TestIdParameter().Matches(text)) unit.TestIds.Add(m.Groups[1].Value);
         foreach (Match m in ElementId().Matches(text)) unit.Ids.Add(m.Groups[1].Value);
+        foreach (Match m in UiIdAttribute().Matches(text)) unit.UiIds.Add(m.Groups[1].Value);
         foreach (Match m in Interop().Matches(text)) unit.InteropApis.Add(m.Groups[1].Value);
         // A path at the end of a sentence in a comment ("… js/passkeys.js.") without its full stop.
         foreach (Match m in AssetRef().Matches(text)) unit.AssetRefs.Add(m.Value.TrimEnd('.'));
@@ -211,6 +214,12 @@ public sealed partial class RazorGraph
     public (IReadOnlyList<UiUnit> Units, string Resolution) Resolve(string selector)
     {
         var plain = selector.StartsWith("union:", StringComparison.Ordinal) ? selector[6..] : selector;
+        var uiIds = UiIdSelector().Matches(plain).Select(m => m.Groups[1].Value.Trim('"', '\'')).ToList();
+        if (uiIds.Count > 0)
+        {
+            var found = Units.Values.Where(u => u.IsComponent && uiIds.Any(u.UiIds.Contains)).ToList();
+            if (found.Count > 0) return (found, "ui-id");
+        }
         var testIds = TestIdSelector().Matches(plain).Select(m => m.Groups[1].Value.Trim('"', '\'')).ToList();
         if (testIds.Count > 0)
         {
@@ -302,6 +311,12 @@ public sealed partial class RazorGraph
 
     [GeneratedRegex(@"(?<![\w/])(?:img|lib|js|css|fonts)/[\w./@-]+")]
     private static partial Regex AssetRef();
+
+    [GeneratedRegex(@"\bdata-ui-id=""([a-z0-9][a-z0-9.-]*)""")]
+    private static partial Regex UiIdAttribute();
+
+    [GeneratedRegex(@"\[data-ui-id=([^\]\s]+)\]")]
+    private static partial Regex UiIdSelector();
 
     [GeneratedRegex(@"\[data-testid=([^\]\s]+)\]")]
     private static partial Regex TestIdSelector();

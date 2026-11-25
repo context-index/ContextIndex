@@ -1,5 +1,5 @@
 @* Page title (the page's only H1), description and primary actions. *@
-<div class="ci-page-header @Class">
+<div class="ci-page-header @Class" @attributes="AdditionalAttributes">
     <div class="ci-page-header-text">
         @if (Eyebrow is not null)
         {
@@ -29,4 +29,6 @@
     [Parameter] public RenderFragment? ChildContent { get; set; }
     [Parameter] public string? Id { get; set; }
     [Parameter] public string? Class { get; set; }
+    /// <summary>Further attributes of the header element, e.g. the stable catalog id <c>data-ui-id</c> (UiCatalog).</summary>
+    [Parameter(CaptureUnmatchedValues = true)] public IReadOnlyDictionary<string, object>? AdditionalAttributes { get; set; }
 }

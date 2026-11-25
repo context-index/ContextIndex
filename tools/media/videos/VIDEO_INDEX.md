@@ -108,9 +108,9 @@ About 50 s: animated real UI captures with a caption column and the Kokoro voice
 
 | Language | File | Status | SHA-256 | Rendered | Location |
 |---|---|---|---|---|---|
-| ar | `feature-clip-overview.ar.mp4` | outdated (screenshots not valid: overview/page ar.dark) | `af123fdc69cf…` | 2026-11-25 | release media-renders (local: artifacts/media/renders/feature-clip-overview.ar.mp4) |
-| de | `feature-clip-overview.de.mp4` | outdated (screenshots not valid: overview/page de.dark) | `508246c1ad88…` | 2026-11-25 | release media-renders (local: artifacts/media/renders/feature-clip-overview.de.mp4) |
-| en | `feature-clip-overview.en.mp4` | outdated (screenshots not valid: overview/page en.dark) | `3dbbfe43e9cf…` | 2026-11-25 | release media-renders (local: artifacts/media/renders/feature-clip-overview.en.mp4) |
+| ar | `feature-clip-overview.ar.mp4` | outdated (screenshots not valid: overview/page ar.dark, overview/health ar.dark) | `af123fdc69cf…` | 2026-11-25 | release media-renders (local: artifacts/media/renders/feature-clip-overview.ar.mp4) |
+| de | `feature-clip-overview.de.mp4` | outdated (screenshots not valid: overview/page de.dark, overview/health de.dark) | `508246c1ad88…` | 2026-11-25 | release media-renders (local: artifacts/media/renders/feature-clip-overview.de.mp4) |
+| en | `feature-clip-overview.en.mp4` | outdated (screenshots not valid: overview/page en.dark, overview/health en.dark) | `3dbbfe43e9cf…` | 2026-11-25 | release media-renders (local: artifacts/media/renders/feature-clip-overview.en.mp4) |
 
 ## tutorial-load-chat-model: Tutorial: how to load a chat model
 

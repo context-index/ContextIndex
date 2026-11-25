@@ -2,12 +2,12 @@
 
 <!-- Generated from screenshots.registry.json by `dotnet run --project tools/media/ContextIndex.Media -- index`. Do not edit. -->
 
-263 screenshots, 4734 variants (9 languages: en, de, ar (RTL), tr, fr, es, it, pt, el; themes: light, dark). Images: branch `docs-screenshots`, `img/docs/{name}.{lang}.{theme}.webp`; metadata: `website/src/data/screenshots.json`. Sources scanned at `e4bd5f3c`.
+263 screenshots, 4734 variants (9 languages: en, de, ar (RTL), tr, fr, es, it, pt, el; themes: light, dark). Images: branch `docs-screenshots`, `img/docs/{name}.{lang}.{theme}.webp`; metadata: `website/src/data/screenshots.json`. Sources scanned at `fa567c16`.
 
 | Status | Variants |
 |---|---|
-| valid | 1692 |
-| outdated | 3042 |
+| valid | 0 |
+| outdated | 4734 |
 | missing | 0 |
 | failed | 0 |
 
@@ -19,15 +19,15 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 
 | Id | Kind | Route | Primary components | In picture | Keys | Step | Valid | Docs |
 |---|---|---|---|---|---|---|---|---|
-| `ai-models/card-generating` | detail | `/admin/ai-models` | ModelRuntimePanel | 23 | 220 | models | 18/18 | user-guide/local-ai-models.mdx |
-| `ai-models/card-idle` | detail | `/admin/ai-models` | ModelRuntimePanel | 23 | 220 | models | 18/18 | user-guide/local-ai-models.mdx |
-| `ai-models/card-loading` | detail | `/admin/ai-models` | ModelRuntimePanel | 20 | 199 | models | 18/18 | user-guide/local-ai-models.mdx |
-| `ai-models/card-pinned` | detail | `/admin/ai-models` | ModelRuntimePanel | 23 | 220 | models | 18/18 | developer-guide/documentation.md, user-guide/local-ai-models.mdx |
+| `ai-models/card-generating` | detail | `/admin/ai-models` | ModelRuntimePanel | 23 | 220 | models | 0/18 | user-guide/local-ai-models.mdx |
+| `ai-models/card-idle` | detail | `/admin/ai-models` | ModelRuntimePanel | 23 | 220 | models | 0/18 | user-guide/local-ai-models.mdx |
+| `ai-models/card-loading` | detail | `/admin/ai-models` | ModelRuntimePanel | 20 | 199 | models | 0/18 | user-guide/local-ai-models.mdx |
+| `ai-models/card-pinned` | detail | `/admin/ai-models` | ModelRuntimePanel | 23 | 220 | models | 0/18 | developer-guide/documentation.md, user-guide/local-ai-models.mdx |
 | `ai-models/events` | page | `/admin/ai-models/events` | AiModelEventsPage | 53 | 358 | models | 0/18 | user-guide/local-ai-models.mdx |
-| `ai-models/gpu-panel` | detail | `/admin/ai-models` | GpuAccelerationStatus | 10 | 50 | models | 18/18 | troubleshooting/gpu-not-used.mdx, user-guide/local-ai-models.mdx |
+| `ai-models/gpu-panel` | detail | `/admin/ai-models` | GpuAccelerationStatus | 10 | 50 | models | 0/18 | troubleshooting/gpu-not-used.mdx, user-guide/local-ai-models.mdx |
 | `ai-models/model-editor` | detail | `/admin/ai-models` | RuntimeSettingsFields | 21 | 129 | models | 0/18 | user-guide/local-ai-models.mdx |
 | `ai-models/status` | page | `/admin/ai-models` | AiModelsPage | 77 | 905 | models | 0/18 | user-guide/local-ai-models.mdx |
-| `ai-models/totals` | detail | `/admin/ai-models` | ModelRuntimePanel | 20 | 199 | models | 18/18 | user-guide/local-ai-models.mdx |
+| `ai-models/totals` | detail | `/admin/ai-models` | ModelRuntimePanel | 20 | 199 | models | 0/18 | user-guide/local-ai-models.mdx |
 
 ### api-access
 
@@ -42,34 +42,34 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 
 | Id | Kind | Route | Primary components | In picture | Keys | Step | Valid | Docs |
 |---|---|---|---|---|---|---|---|---|
-| `api-analytics/charts` | detail | `/monitoring/api?range=1h` | RequestAnalyticsView | 18 | 78 | admin | 18/18 | user-guide/api-analytics.mdx |
-| `api-analytics/custom-range` | detail | `/monitoring/api?range=1h` | SystemMonitorPage | 38 | 279 | admin | 18/18 | user-guide/api-analytics.mdx |
-| `api-analytics/filters` | detail | `/monitoring/api?range=1h` | ApiAnalyticsPage | 26 | 146 | admin | 18/18 | user-guide/api-analytics.mdx |
-| `api-analytics/groups` | detail | `/monitoring/api?range=1h` | RequestAnalyticsView | 18 | 78 | admin | 18/18 | user-guide/api-analytics.mdx |
+| `api-analytics/charts` | detail | `/monitoring/api?range=1h` | RequestAnalyticsView | 18 | 78 | admin | 0/18 | user-guide/api-analytics.mdx |
+| `api-analytics/custom-range` | detail | `/monitoring/api?range=1h` | SystemMonitorPage | 38 | 279 | admin | 0/18 | user-guide/api-analytics.mdx |
+| `api-analytics/filters` | detail | `/monitoring/api?range=1h` | ApiAnalyticsPage | 26 | 146 | admin | 0/18 | user-guide/api-analytics.mdx |
+| `api-analytics/groups` | detail | `/monitoring/api?range=1h` | RequestAnalyticsView | 18 | 78 | admin | 0/18 | user-guide/api-analytics.mdx |
 | `api-analytics/page` | page | `/monitoring/api?range=1h` | ApiAnalyticsPage | 59 | 433 | admin | 0/18 | user-guide/api-analytics.mdx |
-| `api-analytics/totals` | detail | `/monitoring/api?range=1h` | RequestAnalyticsView | 18 | 78 | admin | 18/18 | user-guide/api-analytics.mdx |
+| `api-analytics/totals` | detail | `/monitoring/api?range=1h` | RequestAnalyticsView | 18 | 78 | admin | 0/18 | user-guide/api-analytics.mdx |
 
 ### api-docs
 
 | Id | Kind | Route | Primary components | In picture | Keys | Step | Valid | Docs |
 |---|---|---|---|---|---|---|---|---|
-| `api-docs/page` | page | `/api/docs` |  | 2 | 4 | admin | 18/18 | user-guide/api-docs.mdx |
+| `api-docs/page` | page | `/api/docs` |  | 2 | 4 | admin | 0/18 | user-guide/api-docs.mdx |
 
 ### audit
 
 | Id | Kind | Route | Primary components | In picture | Keys | Step | Valid | Docs |
 |---|---|---|---|---|---|---|---|---|
-| `audit/failures` | detail | `/admin/audit` | AuditPage | 23 | 75 | admin | 18/18 | administration/security-and-audit.mdx |
+| `audit/failures` | detail | `/admin/audit` | AuditPage | 23 | 75 | admin | 0/18 | administration/security-and-audit.mdx |
 | `audit/page` | page | `/admin/audit` | AuditPage | 51 | 330 | admin | 0/18 | administration/security-and-audit.mdx |
 
 ### chat
 
 | Id | Kind | Route | Primary components | In picture | Keys | Step | Valid | Docs |
 |---|---|---|---|---|---|---|---|---|
-| `chat/answer` | detail | `/chat/{…}` | ChatAnswer | 20 | 102 | workspace | 18/18 | user-guide/ai-chat.mdx |
+| `chat/answer` | detail | `/chat/{…}` | ChatAnswer | 20 | 102 | workspace | 0/18 | user-guide/ai-chat.mdx |
 | `chat/background` | detail | `/chat` | ChatPage | 51 | 415 | workspace | 0/18 | user-guide/ai-chat.mdx |
 | `chat/composer` | detail | `/chat/{…}` | ChatPage | 51 | 415 | workspace | 0/18 | user-guide/ai-chat.mdx |
-| `chat/consent` | detail | `/chat/{…}` | ChatConsentCard | 13 | 50 | workspace | 18/18 | user-guide/ai-chat.mdx |
+| `chat/consent` | detail | `/chat/{…}` | ChatConsentCard | 13 | 50 | workspace | 0/18 | user-guide/ai-chat.mdx |
 | `chat/header` | detail | `/chat/{…}` | ChatPage | 51 | 415 | workspace | 0/18 | user-guide/ai-chat.mdx |
 | `chat/memory` | detail | `/chat/{…}` | ChatPage | 51 | 415 | workspace | 0/18 | user-guide/ai-chat.mdx |
 | `chat/model-issue` | detail | `/chat/{…}` | ChatPage | 51 | 415 | workspace | 0/18 | user-guide/ai-chat.mdx |
@@ -77,7 +77,7 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 | `chat/page` | page | `/chat` | ChatPage | 78 | 662 | workspace | 0/18 | user-guide/ai-chat.mdx |
 | `chat/picker` | detail | `/chat/{…}` | ChatModelPicker | 9 | 59 | workspace | 0/18 | user-guide/ai-chat.mdx |
 | `chat/picker-busy` | detail | `/chat` | ChatModelPicker | 9 | 59 | workspace | 0/18 | user-guide/ai-chat.mdx |
-| `chat/queued` | detail | `/chat/{…}` | ChatAnswer | 21 | 105 | workspace | 18/18 | user-guide/ai-chat.mdx |
+| `chat/queued` | detail | `/chat/{…}` | ChatAnswer | 21 | 105 | workspace | 0/18 | user-guide/ai-chat.mdx |
 | `chat/scope` | detail | `/chat/{…}` | ChatPage | 51 | 415 | workspace | 0/18 | user-guide/ai-chat.mdx |
 | `chat/sidebar` | detail | `/chat/{…}` | ChatPage | 51 | 415 | workspace | 0/18 | user-guide/ai-chat.mdx |
 | `chat/sources` | detail | `/chat/{…}` | ChatPage | 51 | 415 | workspace | 0/18 | user-guide/ai-chat.mdx |
@@ -91,45 +91,45 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 
 | Id | Kind | Route | Primary components | In picture | Keys | Step | Valid | Docs |
 |---|---|---|---|---|---|---|---|---|
-| `chat-analytics/by-model` | detail | `/monitoring/chat` | ChatUsageView | 19 | 62 | admin | 18/18 | user-guide/chat-analytics.mdx |
-| `chat-analytics/by-user` | detail | `/monitoring/chat` | ChatAnalyticsPage | 26 | 118 | admin | 18/18 | user-guide/chat-analytics.mdx |
+| `chat-analytics/by-model` | detail | `/monitoring/chat` | ChatUsageView | 19 | 62 | admin | 0/18 | user-guide/chat-analytics.mdx |
+| `chat-analytics/by-user` | detail | `/monitoring/chat` | ChatAnalyticsPage | 26 | 118 | admin | 0/18 | user-guide/chat-analytics.mdx |
 | `chat-analytics/page` | page | `/monitoring/chat` | ChatAnalyticsPage | 58 | 384 | admin | 0/18 | user-guide/chat-analytics.mdx |
-| `chat-analytics/totals` | detail | `/monitoring/chat` | ChatUsageView | 19 | 62 | admin | 18/18 | user-guide/chat-analytics.mdx |
+| `chat-analytics/totals` | detail | `/monitoring/chat` | ChatUsageView | 19 | 62 | admin | 0/18 | user-guide/chat-analytics.mdx |
 
 ### database
 
 | Id | Kind | Route | Primary components | In picture | Keys | Step | Valid | Docs |
 |---|---|---|---|---|---|---|---|---|
 | `database/page` | page | `/admin/database` | DatabasePage | 53 | 382 | admin | 0/18 | administration/database.mdx |
-| `database/postgres-selected` | detail | `/admin/database` | DatabasePage | 20 | 112 | admin | 18/18 | administration/database.mdx |
+| `database/postgres-selected` | detail | `/admin/database` | DatabasePage | 20 | 112 | admin | 0/18 | administration/database.mdx |
 
 ### database-connections
 
 | Id | Kind | Route | Primary components | In picture | Keys | Step | Valid | Docs |
 |---|---|---|---|---|---|---|---|---|
-| `database-connections/checks` | detail | `/admin/database-connections` | ConnectorChecks | 16 | 93 | admin | 18/18 | administration/database-connections.mdx |
-| `database-connections/form` | detail | `/admin/database-connections` | DatabaseConnectionsPage | 35 | 264 | admin | 18/18 | administration/database-connections.mdx |
+| `database-connections/checks` | detail | `/admin/database-connections` | ConnectorChecks | 16 | 93 | admin | 0/18 | administration/database-connections.mdx |
+| `database-connections/form` | detail | `/admin/database-connections` | DatabaseConnectionsPage | 35 | 264 | admin | 0/18 | administration/database-connections.mdx |
 | `database-connections/page` | page | `/admin/database-connections` | DatabaseConnectionsPage | 64 | 515 | admin | 0/18 | administration/database-connections.mdx |
-| `database-connections/project-databases` | detail | `/admin/database-connections` | DatabaseConnectionsPage | 35 | 264 | admin | 18/18 | administration/database-connections.mdx |
-| `database-connections/usage` | detail | `/admin/database-connections` | DatabaseConnectionUsage | 16 | 80 | admin | 18/18 | administration/database-connections.mdx |
+| `database-connections/project-databases` | detail | `/admin/database-connections` | DatabaseConnectionsPage | 35 | 264 | admin | 0/18 | administration/database-connections.mdx |
+| `database-connections/usage` | detail | `/admin/database-connections` | DatabaseConnectionUsage | 16 | 80 | admin | 0/18 | administration/database-connections.mdx |
 
 ### deployment
 
 | Id | Kind | Route | Primary components | In picture | Keys | Step | Valid | Docs |
 |---|---|---|---|---|---|---|---|---|
-| `deployment/central-brand` | detail | `/admin/diagnostics` | SideNav | 7 | 55 | admin | 18/18 | administration/deployment-modes.mdx |
-| `deployment/central-policy` | detail | `/admin/diagnostics` | DiagnosticsPage | 24 | 121 | admin | 18/18 | administration/deployment-modes.mdx |
-| `deployment/central-system` | detail | `/admin/diagnostics` | DiagnosticsPage, SourcePolicyPanel | 24 | 121 | admin | 18/18 | administration/deployment-modes.mdx |
+| `deployment/central-brand` | detail | `/admin/diagnostics` | SideNav | 7 | 55 | admin | 0/18 | administration/deployment-modes.mdx |
+| `deployment/central-policy` | detail | `/admin/diagnostics` | DiagnosticsPage | 24 | 121 | admin | 0/18 | administration/deployment-modes.mdx |
+| `deployment/central-system` | detail | `/admin/diagnostics` | DiagnosticsPage, SourcePolicyPanel | 24 | 121 | admin | 0/18 | administration/deployment-modes.mdx |
 
 ### developers
 
 | Id | Kind | Route | Primary components | In picture | Keys | Step | Valid | Docs |
 |---|---|---|---|---|---|---|---|---|
-| `developers/credentials` | detail | `/developers` | McpCredentialsPanel | 10 | 26 | admin | 18/18 | user-guide/integrations.mdx |
-| `developers/http-api` | detail | `/developers` | DevelopersPage | 21 | 73 | admin | 18/18 | user-guide/integrations.mdx |
-| `developers/local` | detail | `/developers` | DevelopersPage | 21 | 73 | admin | 18/18 | user-guide/integrations.mdx |
+| `developers/credentials` | detail | `/developers` | McpCredentialsPanel | 10 | 26 | admin | 0/18 | user-guide/integrations.mdx |
+| `developers/http-api` | detail | `/developers` | DevelopersPage | 21 | 73 | admin | 0/18 | user-guide/integrations.mdx |
+| `developers/local` | detail | `/developers` | DevelopersPage | 21 | 73 | admin | 0/18 | user-guide/integrations.mdx |
 | `developers/page` | page | `/developers` | DevelopersPage | 54 | 341 | admin | 0/18 | user-guide/integrations.mdx |
-| `developers/remote` | detail | `/developers` | DevelopersPage | 21 | 73 | admin | 18/18 | user-guide/integrations.mdx |
+| `developers/remote` | detail | `/developers` | DevelopersPage | 21 | 73 | admin | 0/18 | user-guide/integrations.mdx |
 
 ### diagnostics
 
@@ -172,7 +172,7 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 | Id | Kind | Route | Primary components | In picture | Keys | Step | Valid | Docs |
 |---|---|---|---|---|---|---|---|---|
 | `graph/architecture` | page | `/graph/architecture` | GraphExplorerPage | 72 | 474 | workspace | 0/18 | user-guide/graph-explorer.mdx |
-| `graph/canvas-toolbar` | detail |  | GraphCanvas | 8 | 17 | workspace | 18/18 | user-guide/graph-explorer.mdx |
+| `graph/canvas-toolbar` | detail |  | GraphCanvas | 8 | 17 | workspace | 0/18 | user-guide/graph-explorer.mdx |
 | `graph/cross-project` | page | `/graph/cross-project` | GraphExplorerPage | 72 | 474 | workspace | 0/18 |  |
 | `graph/evidence` | detail |  | GraphExplorerView | 36 | 150 | workspace | 0/18 | user-guide/graph-explorer.mdx |
 | `graph/files` | page | `/graph/files` | GraphExplorerPage | 72 | 474 | workspace | 0/18 | user-guide/graph-explorer.mdx |
@@ -187,7 +187,7 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 | Id | Kind | Route | Primary components | In picture | Keys | Step | Valid | Docs |
 |---|---|---|---|---|---|---|---|---|
 | `impact/page` | page | `/impact` | ImpactPage | 68 | 412 | workspace | 0/18 | user-guide/impact-analysis.mdx |
-| `impact/report` | detail | `/impact?key=` | ImpactReportView | 22 | 83 | workspace | 18/18 | user-guide/impact-analysis.mdx |
+| `impact/report` | detail | `/impact?key=` | ImpactReportView | 22 | 83 | workspace | 0/18 | user-guide/impact-analysis.mdx |
 
 ### indexing
 
@@ -199,7 +199,7 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 | `indexing/page` | page | `/indexing` | IndexingPage | 61 | 395 | admin | 0/18 | user-guide/indexing-jobs.mdx |
 | `indexing/run` | page | `/indexing/runs/…` | IndexRunPage | 56 | 385 | admin | 0/18 | user-guide/indexing-jobs.mdx |
 | `indexing/run-filters` | detail | `/indexing` | IndexingPage | 34 | 147 | admin | 0/18 | user-guide/indexing-jobs.mdx |
-| `indexing/run-log` | detail | `/indexing/runs/{…}` | IndexRunPage | 27 | 134 | admin | 18/18 | user-guide/indexing-jobs.mdx |
+| `indexing/run-log` | detail | `/indexing/runs/{…}` | IndexRunPage | 27 | 134 | admin | 0/18 | user-guide/indexing-jobs.mdx |
 | `indexing/runs` | detail | `/indexing` | RunsTable | 23 | 68 | admin | 0/18 | user-guide/indexing-jobs.mdx |
 
 ### interface
@@ -209,8 +209,8 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 | `interface/collapsed` | page | `/` | Home | 56 | 416 | workspace | 0/18 | user-guide/interface.mdx |
 | `interface/language` | detail | `/` | LanguageSwitch | 4 | 11 | workspace | 0/18 | user-guide/interface.mdx |
 | `interface/notifications` | detail | `/` | NotificationBell | 15 | 58 | workspace | 0/18 | user-guide/interface.mdx |
-| `interface/phone` | detail | `/` | Home | 28 | 308 | workspace | 18/18 | user-guide/interface.mdx |
-| `interface/phone-menu` | detail | `/` | Home | 28 | 308 | workspace | 18/18 | user-guide/interface.mdx |
+| `interface/phone` | detail | `/` | Home | 28 | 308 | workspace | 0/18 | user-guide/interface.mdx |
+| `interface/phone-menu` | detail | `/` | Home | 28 | 308 | workspace | 0/18 | user-guide/interface.mdx |
 | `interface/search` | page | `/` | Home | 56 | 416 | workspace | 0/18 | user-guide/interface.mdx |
 | `interface/shell` | page | `/` | Home | 59 | 417 | workspace | 0/18 | user-guide/interface.mdx |
 | `interface/sidenav` | detail | `/` | AppShell | 9 | 68 | workspace | 0/18 | user-guide/interface.mdx |
@@ -233,12 +233,12 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 
 | Id | Kind | Route | Primary components | In picture | Keys | Step | Valid | Docs |
 |---|---|---|---|---|---|---|---|---|
-| `mcp-analytics/breakdowns` | detail | `/monitoring/mcp?range=1h` | McpAnalyticsPage, RequestAnalyticsView | 26 | 160 | admin | 18/18 | user-guide/mcp-analytics.mdx |
-| `mcp-analytics/filters` | detail | `/monitoring/mcp?range=1h` | McpAnalyticsPage | 26 | 160 | admin | 18/18 | user-guide/mcp-analytics.mdx |
+| `mcp-analytics/breakdowns` | detail | `/monitoring/mcp?range=1h` | McpAnalyticsPage, RequestAnalyticsView | 26 | 160 | admin | 0/18 | user-guide/mcp-analytics.mdx |
+| `mcp-analytics/filters` | detail | `/monitoring/mcp?range=1h` | McpAnalyticsPage | 26 | 160 | admin | 0/18 | user-guide/mcp-analytics.mdx |
 | `mcp-analytics/page` | page | `/monitoring/mcp?range=1h` | McpAnalyticsPage | 59 | 433 | admin | 0/18 | user-guide/mcp-analytics.mdx |
-| `mcp-analytics/sessions` | detail | `/monitoring/mcp?range=1h` | McpAnalyticsPage | 26 | 160 | admin | 18/18 | user-guide/mcp-analytics.mdx |
-| `mcp-analytics/tools` | detail | `/monitoring/mcp?range=1h` | RequestAnalyticsView | 18 | 78 | admin | 18/18 | user-guide/mcp-analytics.mdx |
-| `mcp-analytics/totals` | detail | `/monitoring/mcp?range=1h` | RequestAnalyticsView | 18 | 78 | admin | 18/18 | user-guide/mcp-analytics.mdx |
+| `mcp-analytics/sessions` | detail | `/monitoring/mcp?range=1h` | McpAnalyticsPage | 26 | 160 | admin | 0/18 | user-guide/mcp-analytics.mdx |
+| `mcp-analytics/tools` | detail | `/monitoring/mcp?range=1h` | RequestAnalyticsView | 18 | 78 | admin | 0/18 | user-guide/mcp-analytics.mdx |
+| `mcp-analytics/totals` | detail | `/monitoring/mcp?range=1h` | RequestAnalyticsView | 18 | 78 | admin | 0/18 | user-guide/mcp-analytics.mdx |
 
 ### model-performance
 
@@ -259,10 +259,10 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 
 | Id | Kind | Route | Primary components | In picture | Keys | Step | Valid | Docs |
 |---|---|---|---|---|---|---|---|---|
-| `my-notifications/matrix` | detail | `/account/notifications` | Section | 7 | 16 | admin | 18/18 | user-guide/my-notifications.mdx |
+| `my-notifications/matrix` | detail | `/account/notifications` | Section | 7 | 16 | admin | 0/18 | user-guide/my-notifications.mdx |
 | `my-notifications/page` | page | `/account/notifications` | MyNotificationsPage | 53 | 353 | admin | 0/18 | user-guide/my-notifications.mdx |
-| `my-notifications/quiet-hours` | detail | `/account/notifications` | Section | 5 | 6 | admin | 18/18 | user-guide/my-notifications.mdx |
-| `my-notifications/targets` | detail | `/account/notifications` | Section | 25 | 103 | admin | 18/18 | user-guide/my-notifications.mdx |
+| `my-notifications/quiet-hours` | detail | `/account/notifications` | Section | 5 | 6 | admin | 0/18 | user-guide/my-notifications.mdx |
+| `my-notifications/targets` | detail | `/account/notifications` | Section | 25 | 103 | admin | 0/18 | user-guide/my-notifications.mdx |
 
 ### my-usage
 
@@ -270,7 +270,7 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 |---|---|---|---|---|---|---|---|---|
 | `my-usage/mcp` | page | `/account/usage` | MyUsagePage | 61 | 424 | admin | 0/18 | user-guide/my-usage.mdx |
 | `my-usage/page` | page | `/account/usage` | MyUsagePage | 61 | 424 | admin | 0/18 | user-guide/my-usage.mdx |
-| `my-usage/range` | detail | `/account/usage` | MyUsagePage | 29 | 158 | admin | 18/18 | user-guide/my-usage.mdx |
+| `my-usage/range` | detail | `/account/usage` | MyUsagePage | 29 | 158 | admin | 0/18 | user-guide/my-usage.mdx |
 
 ### notifications
 
@@ -279,11 +279,11 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 | `notifications/channel-rules` | detail | `/admin/notifications` | NotificationsPage | 37 | 208 | admin | 0/18 | administration/notifications.mdx |
 | `notifications/delivery` | detail | `/admin/notifications` | NotificationsPage | 37 | 208 | admin | 0/18 | administration/notifications.mdx |
 | `notifications/email` | detail | `/admin/notifications` | NotificationsPage | 37 | 208 | admin | 0/18 | administration/notifications.mdx |
-| `notifications/email-layout` | detail |  |  | 2 | 4 | admin | 18/18 | administration/notifications.mdx |
+| `notifications/email-layout` | detail |  |  | 2 | 4 | admin | 0/18 | administration/notifications.mdx |
 | `notifications/log` | detail | `/admin/notifications` | NotificationsPage | 37 | 208 | admin | 0/18 | administration/notifications.mdx |
 | `notifications/page` | page | `/admin/notifications` | NotificationsPage | 62 | 454 | admin | 0/18 | administration/notifications.mdx |
 | `notifications/telegram` | detail | `/admin/notifications` | NotificationsPage | 37 | 208 | admin | 0/18 | administration/notifications.mdx |
-| `notifications/types` | detail | `/admin/notifications` | NotificationTypeMatrix | 5 | 15 | admin | 18/18 | administration/notifications.mdx |
+| `notifications/types` | detail | `/admin/notifications` | NotificationTypeMatrix | 5 | 15 | admin | 0/18 | administration/notifications.mdx |
 | `notifications/webhook-editor` | detail | `/admin/notifications` | NotificationsPage | 37 | 208 | admin | 0/18 | administration/notifications.mdx |
 | `notifications/webhooks` | detail | `/admin/notifications` | NotificationsPage | 37 | 208 | admin | 0/18 | administration/notifications.mdx |
 
@@ -291,36 +291,36 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 
 | Id | Kind | Route | Primary components | In picture | Keys | Step | Valid | Docs |
 |---|---|---|---|---|---|---|---|---|
-| `oauth-clients/connection` | detail | `/admin/oauth-clients` | OAuthClientsPage | 21 | 66 | admin | 18/18 | administration/oauth-clients.mdx |
+| `oauth-clients/connection` | detail | `/admin/oauth-clients` | OAuthClientsPage | 21 | 66 | admin | 0/18 | administration/oauth-clients.mdx |
 | `oauth-clients/consent` | detail | `/account/consent?client_id=vscode-mcp&redirect_uri=` | AuthLayout, MainLayout | 44 | 289 | admin | 0/18 | administration/oauth-clients.mdx |
 | `oauth-clients/consent-dynamic` | detail | `/account/consent?client_id=` | AuthLayout, MainLayout | 44 | 289 | admin | 0/18 | administration/oauth-clients.mdx |
-| `oauth-clients/form` | detail | `/admin/oauth-clients` | OAuthClientsPage | 21 | 66 | admin | 18/18 | administration/oauth-clients.mdx |
-| `oauth-clients/list` | detail | `/admin/oauth-clients` | OAuthClientsPage | 21 | 66 | admin | 18/18 | administration/oauth-clients.mdx |
+| `oauth-clients/form` | detail | `/admin/oauth-clients` | OAuthClientsPage | 21 | 66 | admin | 0/18 | administration/oauth-clients.mdx |
+| `oauth-clients/list` | detail | `/admin/oauth-clients` | OAuthClientsPage | 21 | 66 | admin | 0/18 | administration/oauth-clients.mdx |
 | `oauth-clients/page` | page | `/admin/oauth-clients` | OAuthClientsPage | 53 | 333 | admin | 0/18 | administration/oauth-clients.mdx |
 
 ### observability
 
 | Id | Kind | Route | Primary components | In picture | Keys | Step | Valid | Docs |
 |---|---|---|---|---|---|---|---|---|
-| `observability/export` | detail | `/admin/observability` | ObservabilityPage | 23 | 158 | admin | 18/18 | administration/observability.mdx |
-| `observability/log-store` | detail | `/admin/observability` | ObservabilityPage | 23 | 158 | admin | 18/18 | administration/observability.mdx |
-| `observability/metrics` | detail | `/admin/observability` | ObservabilityPage | 23 | 158 | admin | 18/18 | administration/observability.mdx |
+| `observability/export` | detail | `/admin/observability` | ObservabilityPage | 23 | 158 | admin | 0/18 | administration/observability.mdx |
+| `observability/log-store` | detail | `/admin/observability` | ObservabilityPage | 23 | 158 | admin | 0/18 | administration/observability.mdx |
+| `observability/metrics` | detail | `/admin/observability` | ObservabilityPage | 23 | 158 | admin | 0/18 | administration/observability.mdx |
 | `observability/page` | page | `/admin/observability` | ObservabilityPage | 51 | 399 | admin | 0/18 | administration/observability.mdx |
-| `observability/status-failing` | detail | `/admin/observability` | ObservabilityPage | 23 | 158 | admin | 18/18 | administration/observability.mdx |
+| `observability/status-failing` | detail | `/admin/observability` | ObservabilityPage | 23 | 158 | admin | 0/18 | administration/observability.mdx |
 
 ### operations
 
 | Id | Kind | Route | Primary components | In picture | Keys | Step | Valid | Docs |
 |---|---|---|---|---|---|---|---|---|
-| `operations/health` | detail | `/operations` | OperationsDashboardPage | 23 | 145 | admin | 18/18 | user-guide/operations-dashboard.mdx |
-| `operations/kpis` | detail | `/operations` | OperationsDashboardPage | 23 | 145 | admin | 18/18 | user-guide/operations-dashboard.mdx |
+| `operations/health` | detail | `/operations` | OperationsDashboardPage | 23 | 145 | admin | 0/18 | user-guide/operations-dashboard.mdx |
+| `operations/kpis` | detail | `/operations` | OperationsDashboardPage | 23 | 145 | admin | 0/18 | user-guide/operations-dashboard.mdx |
 | `operations/page` | page | `/operations` | OperationsDashboardPage | 52 | 389 | admin | 0/18 | user-guide/operations-dashboard.mdx |
 
 ### overview
 
 | Id | Kind | Route | Primary components | In picture | Keys | Step | Valid | Docs |
 |---|---|---|---|---|---|---|---|---|
-| `overview/health` | detail | `/` | Home | 28 | 308 | workspace | 18/18 | user-guide/overview.mdx |
+| `overview/health` | detail | `/` | Home | 28 | 308 | workspace | 0/18 | user-guide/overview.mdx |
 | `overview/page` | page | `/` | Home | 56 | 416 | workspace | 0/18 | user-guide/overview.mdx |
 
 ### plugins
@@ -349,20 +349,20 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 | `projects/change-database` | detail | `/projects/gin` | ProjectDatabasePanel | 19 | 115 | workspace | 0/18 | user-guide/projects.mdx |
 | `projects/database` | detail | `/projects/gin` | ProjectDatabasePanel | 19 | 115 | workspace | 0/18 | user-guide/projects.mdx |
 | `projects/detail` | page | `/projects/fastapi` | ProjectDetailPage | 72 | 608 | workspace | 0/18 | user-guide/projects.mdx |
-| `projects/folder` | detail | `/projects/fastapi` | FolderEditor | 16 | 83 | workspace | 18/18 | user-guide/projects.mdx |
+| `projects/folder` | detail | `/projects/fastapi` | FolderEditor | 16 | 83 | workspace | 0/18 | user-guide/projects.mdx |
 | `projects/links` | detail | `/projects/fastapi` | ProjectDetailPage | 48 | 364 | workspace | 0/18 | user-guide/projects.mdx |
 | `projects/list` | page | `/projects` | ProjectListPage | 53 | 331 | workspace | 0/18 | user-guide/projects.mdx |
-| `projects/quality` | detail | `/projects/eshop/statistics?tab=quality` | ProjectStatisticsPage | 35 | 227 | workspace | 18/18 | user-guide/projects.mdx |
-| `projects/range-custom` | detail | `/projects/eshop/statistics?tab=usage&range=24h` | ProjectUsagePanel | 22 | 116 | workspace | 18/18 | user-guide/projects.mdx |
+| `projects/quality` | detail | `/projects/eshop/statistics?tab=quality` | ProjectStatisticsPage | 35 | 227 | workspace | 0/18 | user-guide/projects.mdx |
+| `projects/range-custom` | detail | `/projects/eshop/statistics?tab=usage&range=24h` | ProjectUsagePanel | 22 | 116 | workspace | 0/18 | user-guide/projects.mdx |
 | `projects/savebar` | detail | `/projects/fastapi` | ProjectDetailPage | 48 | 364 | workspace | 0/18 |  |
 | `projects/savebar-dirty` | detail | `/projects/fastapi` | ProjectDetailPage | 48 | 364 | workspace | 0/18 | user-guide/projects.mdx |
 | `projects/statistics` | page | `/projects/eshop/statistics` | ProjectStatisticsPage | 64 | 478 | workspace | 0/18 | user-guide/projects.mdx |
-| `projects/structure` | detail | `/projects/eshop` | ProjectStructurePanel | 10 | 32 | workspace | 18/18 | user-guide/projects.mdx |
-| `projects/usage` | detail | `/projects/eshop/statistics?tab=usage&range=24h` | ProjectUsagePanel | 22 | 116 | workspace | 18/18 | user-guide/projects.mdx |
+| `projects/structure` | detail | `/projects/eshop` | ProjectStructurePanel | 10 | 32 | workspace | 0/18 | user-guide/projects.mdx |
+| `projects/usage` | detail | `/projects/eshop/statistics?tab=usage&range=24h` | ProjectUsagePanel | 22 | 116 | workspace | 0/18 | user-guide/projects.mdx |
 | `projects/wizard-details` | page | `/projects/new` | ProjectCreatePage | 75 | 685 | workspace | 0/18 | user-guide/projects.mdx |
 | `projects/wizard-errors` | page | `/projects/new` | ProjectCreatePage | 75 | 685 | workspace | 0/18 | user-guide/projects.mdx |
-| `projects/wizard-filetypes` | detail | `/projects/new` | ProjectCreatePage | 29 | 244 | workspace | 18/18 | user-guide/projects.mdx |
-| `projects/wizard-folder` | detail | `/projects/new` | SourceFolderRow | 17 | 85 | workspace | 18/18 | user-guide/projects.mdx |
+| `projects/wizard-filetypes` | detail | `/projects/new` | ProjectCreatePage | 29 | 244 | workspace | 0/18 | user-guide/projects.mdx |
+| `projects/wizard-folder` | detail | `/projects/new` | SourceFolderRow | 17 | 85 | workspace | 0/18 | user-guide/projects.mdx |
 | `projects/wizard-indexing` | page | `/projects/new` | ProjectCreatePage | 59 | 495 | workspace | 0/18 | user-guide/projects.mdx |
 | `projects/wizard-review` | page | `/projects/new` | ProjectCreatePage | 59 | 495 | workspace | 0/18 | user-guide/projects.mdx |
 | `projects/wizard-sources` | page | `/projects/new` | ProjectCreatePage | 59 | 495 | workspace | 0/18 | user-guide/projects.mdx |
@@ -379,7 +379,7 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 | Id | Kind | Route | Primary components | In picture | Keys | Step | Valid | Docs |
 |---|---|---|---|---|---|---|---|---|
 | `reports/page` | page | `/reports` | ReportsPage | 55 | 356 | admin | 0/18 | user-guide/reports.mdx |
-| `reports/tiles` | detail | `/reports` | ReportsPage | 23 | 91 | admin | 18/18 | user-guide/reports.mdx |
+| `reports/tiles` | detail | `/reports` | ReportsPage | 23 | 91 | admin | 0/18 | user-guide/reports.mdx |
 
 ### search
 
@@ -387,30 +387,30 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 |---|---|---|---|---|---|---|---|---|
 | `search/document` | page | `/documents` | DocumentPage | 47 | 323 | workspace | 0/18 | user-guide/search.mdx |
 | `search/empty` | page | `/search` | SearchPage | 59 | 382 | workspace | 0/18 | user-guide/search.mdx |
-| `search/filters` | detail |  | SearchPage | 30 | 117 | workspace | 18/18 | user-guide/search.mdx |
+| `search/filters` | detail |  | SearchPage | 30 | 117 | workspace | 0/18 | user-guide/search.mdx |
 | `search/page` | page | `/search` | SearchPage | 59 | 382 | workspace | 0/18 | user-guide/search.mdx |
-| `search/result` | detail |  | SearchResultCard | 4 | 4 | workspace | 18/18 | user-guide/search.mdx |
+| `search/result` | detail |  | SearchResultCard | 4 | 4 | workspace | 0/18 | user-guide/search.mdx |
 
 ### search-quality
 
 | Id | Kind | Route | Primary components | In picture | Keys | Step | Valid | Docs |
 |---|---|---|---|---|---|---|---|---|
-| `search-quality/kpis` | detail | `/monitoring/search` | SearchQualityPage | 29 | 154 | admin | 18/18 | user-guide/search-quality.mdx |
+| `search-quality/kpis` | detail | `/monitoring/search` | SearchQualityPage | 29 | 154 | admin | 0/18 | user-guide/search-quality.mdx |
 | `search-quality/page` | page | `/monitoring/search` | SearchQualityPage | 74 | 607 | admin | 0/18 | user-guide/search-quality.mdx |
-| `search-quality/reference` | detail | `/monitoring/search` | SearchQualityPage | 29 | 154 | admin | 18/18 | user-guide/search-quality.mdx |
+| `search-quality/reference` | detail | `/monitoring/search` | SearchQualityPage | 29 | 154 | admin | 0/18 | user-guide/search-quality.mdx |
 
 ### settings
 
 | Id | Kind | Route | Primary components | In picture | Keys | Step | Valid | Docs |
 |---|---|---|---|---|---|---|---|---|
-| `settings/file-types` | detail | `/admin/settings` | SettingsPage | 18 | 85 | admin | 18/18 | administration/settings.mdx |
-| `settings/graph` | detail | `/admin/settings` | SettingsPage | 18 | 85 | admin | 18/18 | administration/settings.mdx |
-| `settings/indexing` | detail | `/admin/settings` | SettingsPage | 18 | 85 | admin | 18/18 | administration/settings.mdx |
+| `settings/file-types` | detail | `/admin/settings` | SettingsPage | 18 | 85 | admin | 0/18 | administration/settings.mdx |
+| `settings/graph` | detail | `/admin/settings` | SettingsPage | 18 | 85 | admin | 0/18 | administration/settings.mdx |
+| `settings/indexing` | detail | `/admin/settings` | SettingsPage | 18 | 85 | admin | 0/18 | administration/settings.mdx |
 | `settings/page` | page | `/admin/settings` | SettingsPage | 50 | 316 | admin | 0/18 | administration/settings.mdx |
-| `settings/privacy` | detail | `/admin/settings` | SettingsPage | 18 | 85 | admin | 18/18 | administration/settings.mdx |
-| `settings/search` | detail | `/admin/settings` | SettingsPage | 18 | 85 | admin | 18/18 | administration/settings.mdx |
-| `settings/validation` | detail | `/admin/settings` | SettingsPage | 18 | 85 | admin | 18/18 | administration/settings.mdx |
-| `settings/validation-summary` | detail | `/admin/settings` | ErrorSummary | 5 | 6 | admin | 18/18 | administration/settings.mdx |
+| `settings/privacy` | detail | `/admin/settings` | SettingsPage | 18 | 85 | admin | 0/18 | administration/settings.mdx |
+| `settings/search` | detail | `/admin/settings` | SettingsPage | 18 | 85 | admin | 0/18 | administration/settings.mdx |
+| `settings/validation` | detail | `/admin/settings` | SettingsPage | 18 | 85 | admin | 0/18 | administration/settings.mdx |
+| `settings/validation-summary` | detail | `/admin/settings` | ErrorSummary | 5 | 6 | admin | 0/18 | administration/settings.mdx |
 
 ### setup
 
@@ -421,8 +421,8 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 | `setup/administrator-token` | detail | `/account/setup` | Setup | 20 | 168 | setup | 0/18 | getting-started/first-run-setup.mdx |
 | `setup/central-administrator` | detail | `/account/setup` | Setup | 20 | 168 | setup | 0/18 | getting-started/first-run-setup.mdx |
 | `setup/central-database` | detail | `/account/setup` | Setup | 20 | 168 | setup | 0/18 | getting-started/first-run-setup.mdx |
-| `setup/checks-no-createdb` | detail | `/account/setup?database=postgresql` | ConnectorChecks | 16 | 93 | setup | 18/18 | getting-started/first-run-setup.mdx |
-| `setup/checks-no-pgvector` | detail | `/account/setup?database=postgresql` | ConnectorChecks | 16 | 93 | setup | 18/18 | troubleshooting/pgvector-not-available.mdx |
+| `setup/checks-no-createdb` | detail | `/account/setup?database=postgresql` | ConnectorChecks | 16 | 93 | setup | 0/18 | getting-started/first-run-setup.mdx |
+| `setup/checks-no-pgvector` | detail | `/account/setup?database=postgresql` | ConnectorChecks | 16 | 93 | setup | 0/18 | troubleshooting/pgvector-not-available.mdx |
 | `setup/database-sqlite` | detail | `/account/setup` | Setup | 20 | 168 | setup | 0/18 | getting-started/first-run-setup.mdx |
 | `setup/email` | page | `/account/setup/email` | SetupEmail | 28 | 199 | setup | 0/18 | getting-started/first-run-setup.mdx |
 | `setup/page` | page | `/account/setup` | Setup | 27 | 175 | setup | 0/18 | getting-started/first-run-setup.mdx, getting-started/quick-start.mdx |
@@ -448,7 +448,7 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 | Id | Kind | Route | Primary components | In picture | Keys | Step | Valid | Docs |
 |---|---|---|---|---|---|---|---|---|
 | `sign-in-methods/page` | page | `/admin/sign-in` | SignInPolicyPage | 51 | 347 | admin | 0/18 | administration/sign-in-methods.mdx |
-| `sign-in-methods/sms` | detail | `/admin/sign-in` | SignInPolicyPage | 19 | 76 | admin | 18/18 | administration/sign-in-methods.mdx |
+| `sign-in-methods/sms` | detail | `/admin/sign-in` | SignInPolicyPage | 19 | 76 | admin | 0/18 | administration/sign-in-methods.mdx |
 
 ### sso
 
@@ -466,23 +466,23 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 
 | Id | Kind | Route | Primary components | In picture | Keys | Step | Valid | Docs |
 |---|---|---|---|---|---|---|---|---|
-| `system-monitor/cpu` | detail | `/monitoring/system` | CpuPanel | 9 | 71 | admin | 18/18 | user-guide/system-monitor.mdx |
-| `system-monitor/disks` | detail | `/monitoring/system` | DisksPanel | 18 | 88 | admin | 18/18 | user-guide/system-monitor.mdx |
-| `system-monitor/gpu` | detail | `/monitoring/system` | GpuPanel | 10 | 52 | admin | 18/18 | user-guide/system-monitor.mdx |
-| `system-monitor/memory` | detail | `/monitoring/system` | MemoryPanel | 10 | 56 | admin | 18/18 | user-guide/system-monitor.mdx |
-| `system-monitor/network` | detail | `/monitoring/system` | NetworkPanel | 17 | 60 | admin | 18/18 | user-guide/system-monitor.mdx |
+| `system-monitor/cpu` | detail | `/monitoring/system` | CpuPanel | 9 | 71 | admin | 0/18 | user-guide/system-monitor.mdx |
+| `system-monitor/disks` | detail | `/monitoring/system` | DisksPanel | 18 | 88 | admin | 0/18 | user-guide/system-monitor.mdx |
+| `system-monitor/gpu` | detail | `/monitoring/system` | GpuPanel | 10 | 52 | admin | 0/18 | user-guide/system-monitor.mdx |
+| `system-monitor/memory` | detail | `/monitoring/system` | MemoryPanel | 10 | 56 | admin | 0/18 | user-guide/system-monitor.mdx |
+| `system-monitor/network` | detail | `/monitoring/system` | NetworkPanel | 17 | 60 | admin | 0/18 | user-guide/system-monitor.mdx |
 | `system-monitor/page` | page | `/monitoring/system` | SystemMonitorPage | 70 | 544 | admin | 0/18 | user-guide/system-monitor.mdx |
-| `system-monitor/process` | detail | `/monitoring/system` | ProcessPanel | 7 | 53 | admin | 18/18 | user-guide/system-monitor.mdx |
-| `system-monitor/sensors` | detail | `/monitoring/system` | SensorsPanel | 16 | 54 | admin | 18/18 | user-guide/system-monitor.mdx |
+| `system-monitor/process` | detail | `/monitoring/system` | ProcessPanel | 7 | 53 | admin | 0/18 | user-guide/system-monitor.mdx |
+| `system-monitor/sensors` | detail | `/monitoring/system` | SensorsPanel | 16 | 54 | admin | 0/18 | user-guide/system-monitor.mdx |
 
 ### troubleshooting
 
 | Id | Kind | Route | Primary components | In picture | Keys | Step | Valid | Docs |
 |---|---|---|---|---|---|---|---|---|
-| `troubleshooting/checks-auth-failed` | detail | `/admin/ai-models` | ConnectorChecks | 16 | 93 | troubleshooting | 18/18 | troubleshooting/postgresql-connection.mdx |
-| `troubleshooting/checks-ready` | detail | `/admin/ai-models` | ConnectorChecks | 16 | 93 | troubleshooting | 18/18 | troubleshooting/postgresql-connection.mdx |
-| `troubleshooting/checks-refused` | detail | `/admin/ai-models` | ConnectorChecks | 16 | 93 | troubleshooting | 18/18 | troubleshooting/postgresql-connection.mdx |
-| `troubleshooting/gpu-off` | detail | `/admin/ai-models` | GpuAccelerationStatus | 10 | 50 | troubleshooting | 18/18 | troubleshooting/gpu-not-used.mdx |
+| `troubleshooting/checks-auth-failed` | detail | `/admin/ai-models` | ConnectorChecks | 16 | 93 | troubleshooting | 0/18 | troubleshooting/postgresql-connection.mdx |
+| `troubleshooting/checks-ready` | detail | `/admin/ai-models` | ConnectorChecks | 16 | 93 | troubleshooting | 0/18 | troubleshooting/postgresql-connection.mdx |
+| `troubleshooting/checks-refused` | detail | `/admin/ai-models` | ConnectorChecks | 16 | 93 | troubleshooting | 0/18 | troubleshooting/postgresql-connection.mdx |
+| `troubleshooting/gpu-off` | detail | `/admin/ai-models` | GpuAccelerationStatus | 10 | 50 | troubleshooting | 0/18 | troubleshooting/gpu-not-used.mdx |
 | `troubleshooting/sign-in-locked` | detail | `/account/login?error=locked` | AuthLayout, MainLayout | 59 | 462 | troubleshooting | 0/18 | troubleshooting/sign-in-problems.mdx |
 
 ### updates
@@ -497,16 +497,16 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 
 | Id | Kind | Route | Primary components | In picture | Keys | Step | Valid | Docs |
 |---|---|---|---|---|---|---|---|---|
-| `usage-statistics/feature-usage` | detail | `/admin/usage-statistics` | UsageStatisticsPage | 18 | 83 | admin | 18/18 | administration/usage-statistics.mdx |
+| `usage-statistics/feature-usage` | detail | `/admin/usage-statistics` | UsageStatisticsPage | 18 | 83 | admin | 0/18 | administration/usage-statistics.mdx |
 | `usage-statistics/page` | page | `/admin/usage-statistics` | UsageStatisticsPage | 50 | 353 | admin | 0/18 | administration/usage-statistics.mdx |
-| `usage-statistics/settings` | detail | `/admin/usage-statistics` | UsageStatisticsExplanation | 14 | 72 | admin | 18/18 | administration/usage-statistics.mdx |
-| `usage-statistics/status` | detail | `/admin/usage-statistics` | UsageStatisticsPanel | 14 | 72 | admin | 18/18 | administration/usage-statistics.mdx |
+| `usage-statistics/settings` | detail | `/admin/usage-statistics` | UsageStatisticsExplanation | 14 | 72 | admin | 0/18 | administration/usage-statistics.mdx |
+| `usage-statistics/status` | detail | `/admin/usage-statistics` | UsageStatisticsPanel | 14 | 72 | admin | 0/18 | administration/usage-statistics.mdx |
 
 ### users
 
 | Id | Kind | Route | Primary components | In picture | Keys | Step | Valid | Docs |
 |---|---|---|---|---|---|---|---|---|
-| `users/accounts` | detail | `/admin/users` | Section | 5 | 6 | admin | 18/18 | administration/users-and-access.mdx |
+| `users/accounts` | detail | `/admin/users` | Section | 5 | 6 | admin | 0/18 | administration/users-and-access.mdx |
 | `users/edit-user` | detail | `/admin/users` | UsersPage | 31 | 136 | admin | 0/18 | administration/users-and-access.mdx |
 | `users/new-user` | detail | `/admin/users` | UsersPage | 31 | 136 | admin | 0/18 | administration/users-and-access.mdx |
 | `users/page` | page | `/admin/users` | UsersPage | 56 | 386 | admin | 0/18 | administration/users-and-access.mdx |
@@ -778,172 +778,266 @@ Components rendered in many screenshots: a change to one of them propagates to a
 
 | Screenshot | Variants | Status | Reason |
 |---|---|---|---|
-| `ai-models/events` | all | outdated | changed: code, style, text |
-| `ai-models/model-editor` | all | outdated | changed: code |
-| `ai-models/status` | all | outdated | changed: code, style, text |
-| `api-access/create` | all | outdated | changed: code, style |
-| `api-access/list` | all | outdated | changed: code, style |
-| `api-access/page` | all | outdated | changed: code, style, text |
-| `api-access/secret` | all | outdated | changed: code, style |
-| `api-analytics/page` | all | outdated | changed: code, style, text |
-| `audit/page` | all | outdated | changed: code, style, text |
-| `chat-analytics/page` | all | outdated | changed: code, style, text |
-| `chat/background` | all | outdated | changed: code |
-| `chat/composer` | all | outdated | changed: code |
-| `chat/header` | all | outdated | changed: code |
-| `chat/memory` | all | outdated | changed: code |
-| `chat/model-issue` | all | outdated | changed: code |
-| `chat/options` | all | outdated | changed: code |
-| `chat/page` | all | outdated | changed: code, style, text |
-| `chat/picker` | all | outdated | changed: code |
-| `chat/picker-busy` | all | outdated | changed: code |
-| `chat/scope` | all | outdated | changed: code |
-| `chat/sidebar` | all | outdated | changed: code |
-| `chat/sources` | all | outdated | changed: code |
-| `chat/stop` | all | outdated | changed: code |
-| `chat/think-hint` | all | outdated | changed: code |
-| `chat/unseen` | all | outdated | changed: code |
-| `chat/warmup` | all | outdated | changed: code |
-| `chat/welcome` | all | outdated | changed: code, style, text |
-| `database-connections/page` | all | outdated | changed: code, style, text |
-| `database/page` | all | outdated | changed: code, style, text |
-| `developers/page` | all | outdated | changed: code, style, text |
-| `diagnostics/page` | all | outdated | changed: code, style, text |
-| `embeddings/catalog-compatibility` | all | outdated | changed: code, style |
-| `embeddings/change-model` | all | outdated | changed: code, style |
-| `embeddings/downloading` | all | outdated | changed: code, style |
-| `embeddings/hardware` | all | outdated | changed: code, style, text |
-| `embeddings/hf-check-incompatible` | all | outdated | changed: code |
-| `embeddings/hf-check-ok` | all | outdated | changed: code |
-| `embeddings/hf-installed` | all | outdated | changed: code |
-| `embeddings/hf-search` | all | outdated | changed: code |
-| `embeddings/license` | all | outdated | changed: code, style |
-| `embeddings/live-usage` | all | outdated | changed: code, style |
-| `embeddings/model-card` | all | outdated | changed: code, style |
-| `embeddings/page` | all | outdated | changed: code, style, text |
-| `embeddings/profile-editor` | all | outdated | changed: code, style |
-| `embeddings/profiles` | all | outdated | changed: code, style |
-| `embeddings/projects` | all | outdated | changed: code, style |
-| `embeddings/use-model` | all | outdated | changed: code, style |
-| `explorer/entity` | all | outdated | changed: code, style, text |
-| `explorer/hierarchy` | all | outdated | changed: code, style, text |
-| `explorer/page` | all | outdated | changed: code, style, text |
-| `explorer/table` | all | outdated | changed: code, style, text |
-| `graph/architecture` | all | outdated | changed: code, style, text |
-| `graph/cross-project` | all | outdated | changed: code, style, text |
-| `graph/evidence` | all | outdated | changed: code |
-| `graph/files` | all | outdated | changed: code, style, text |
-| `graph/knowledge` | all | outdated | changed: code, style, text |
-| `graph/landing` | all | outdated | changed: code, style, text |
-| `graph/mermaid` | all | outdated | changed: code |
-| `graph/table` | all | outdated | changed: code, style, text |
-| `graph/toolbar` | all | outdated | changed: code |
-| `impact/page` | all | outdated | changed: code, style, text |
-| `indexing/all-running` | all | outdated | changed: code, style |
-| `indexing/diagnostics` | all | outdated | changed: code, style |
-| `indexing/now` | all | outdated | changed: code, style |
-| `indexing/page` | all | outdated | changed: code, style, text |
-| `indexing/run` | all | outdated | changed: code, style, text |
-| `indexing/run-filters` | all | outdated | changed: code, style |
-| `indexing/runs` | all | outdated | changed: code, style |
-| `interface/collapsed` | all | outdated | changed: code, style, text |
-| `interface/language` | all | outdated | changed: code |
-| `interface/notifications` | all | outdated | changed: code |
-| `interface/search` | all | outdated | changed: code, style, text |
-| `interface/shell` | all | outdated | changed: code, style, text |
-| `interface/sidenav` | all | outdated | changed: code, style, text |
-| `interface/switcher` | all | outdated | changed: code, style |
-| `interface/topbar` | all | outdated | changed: code, style, text |
-| `interface/user-menu` | all | outdated | changed: code, style, text |
-| `logs/delete-dialog` | all | outdated | changed: code, style |
-| `logs/email-dialog` | all | outdated | changed: code, style |
-| `logs/entry` | all | outdated | changed: code, style |
-| `logs/filters` | all | outdated | changed: code, style |
-| `logs/page` | all | outdated | changed: code, style, text |
-| `logs/security` | all | outdated | changed: code, style, text |
-| `mcp-analytics/page` | all | outdated | changed: code, style, text |
-| `model-performance/page` | all | outdated | changed: code, style, text |
-| `monitoring-settings/maintenance` | all | outdated | changed: code, style |
-| `monitoring-settings/page` | all | outdated | changed: code, style, text |
-| `monitoring-settings/retention` | all | outdated | changed: code, style |
-| `monitoring-settings/thresholds` | all | outdated | changed: code, style |
-| `my-notifications/page` | all | outdated | changed: code, style, text |
-| `my-usage/mcp` | all | outdated | changed: code, style, text |
-| `my-usage/page` | all | outdated | changed: code, style, text |
-| `notifications/channel-rules` | all | outdated | changed: code, style |
-| `notifications/delivery` | all | outdated | changed: code, style |
-| `notifications/email` | all | outdated | changed: code, style |
-| `notifications/log` | all | outdated | changed: code, style |
-| `notifications/page` | all | outdated | changed: code, style, text |
-| `notifications/telegram` | all | outdated | changed: code, style |
-| `notifications/webhook-editor` | all | outdated | changed: code, style |
-| `notifications/webhooks` | all | outdated | changed: code, style |
-| `oauth-clients/consent` | all | outdated | changed: code, style, text |
-| `oauth-clients/consent-dynamic` | all | outdated | changed: code, style, text |
-| `oauth-clients/page` | all | outdated | changed: code, style, text |
-| `observability/page` | all | outdated | changed: code, style, text |
-| `operations/page` | all | outdated | changed: code, style, text |
-| `overview/page` | all | outdated | changed: code, style, text |
-| `plugins/analyzers` | all | outdated | changed: code |
-| `plugins/install-unavailable` | all | outdated | changed: code |
-| `plugins/languages` | all | outdated | changed: code |
-| `plugins/loading` | all | outdated | changed: code |
-| `plugins/page` | all | outdated | changed: code, style, text |
-| `plugins/publisher-dialog` | all | outdated | changed: code |
-| `plugins/publishers` | all | outdated | changed: code |
-| `profile/recovery-codes` | all | outdated | changed: code |
-| `profile/security` | all | outdated | changed: code |
-| `projects/change-database` | all | outdated | changed: code |
-| `projects/database` | all | outdated | changed: code |
-| `projects/detail` | all | outdated | changed: code, style, text |
-| `projects/links` | all | outdated | changed: code, style |
-| `projects/list` | all | outdated | changed: code, style, text |
-| `projects/savebar` | all | outdated | changed: code, style |
-| `projects/savebar-dirty` | all | outdated | changed: code, style |
-| `projects/statistics` | all | outdated | changed: code, style, text |
-| `projects/wizard-details` | all | outdated | changed: code, style, text |
-| `projects/wizard-errors` | all | outdated | changed: code, style, text |
-| `projects/wizard-indexing` | all | outdated | changed: code, style, text |
-| `projects/wizard-review` | all | outdated | changed: code, style, text |
-| `projects/wizard-sources` | all | outdated | changed: code, style, text |
-| `release-notes/new-for-you` | all | outdated | changed: code, style, text |
-| `release-notes/page` | all | outdated | changed: code, style, text |
-| `reports/page` | all | outdated | changed: code, style, text |
-| `search-quality/page` | all | outdated | changed: code, style, text |
-| `search/document` | all | outdated | changed: code, style, text |
-| `search/empty` | all | outdated | changed: code, style, text |
-| `search/page` | all | outdated | changed: code, style, text |
-| `settings/page` | all | outdated | changed: code, style, text |
-| `setup/administrator` | all | outdated | changed: code |
-| `setup/administrator-create` | all | outdated | changed: code |
-| `setup/administrator-token` | all | outdated | changed: code |
-| `setup/central-administrator` | all | outdated | changed: code |
-| `setup/central-database` | all | outdated | changed: code |
-| `setup/database-sqlite` | all | outdated | changed: code |
-| `setup/email` | all | outdated | changed: code |
-| `setup/page` | all | outdated | changed: code |
-| `setup/postgres-form` | all | outdated | changed: code |
-| `setup/postgres-invalid-name` | all | outdated | changed: code |
-| `setup/postgres-refused` | all | outdated | changed: code |
-| `setup/recovery-codes` | all | outdated | changed: code |
-| `setup/token` | all | outdated | changed: code |
-| `sign-in-methods/page` | all | outdated | changed: code, style, text |
-| `sign-in/forgot-password` | all | outdated | changed: code, style, text |
-| `sign-in/page` | all | outdated | changed: code |
-| `sign-in/recover` | all | outdated | changed: code, style, text |
-| `sign-in/recovery-codes` | all | outdated | changed: code |
-| `sign-in/two-factor` | all | outdated | changed: code, style, text |
-| `sign-in/two-factor-setup` | all | outdated | changed: code |
-| `sso/login` | all | outdated | changed: code |
-| `support/page` | all | outdated | changed: code, style, text |
-| `system-monitor/page` | all | outdated | changed: code, style, text |
-| `troubleshooting/sign-in-locked` | all | outdated | changed: code, style, text |
-| `updates/page` | all | outdated | changed: code, style, text |
-| `updates/security-release` | all | outdated | changed: code, style, text |
-| `updates/settings` | all | outdated | changed: code |
-| `usage-statistics/page` | all | outdated | changed: code, style, text |
-| `users/edit-user` | all | outdated | changed: code, style |
-| `users/new-user` | all | outdated | changed: code, style |
-| `users/page` | all | outdated | changed: code, style, text |
-| `users/permissions` | all | outdated | changed: code, style |
-| `users/sign-in-methods` | all | outdated | changed: code, style |
+| `ai-models/card-generating` | all | outdated | changed: code, data |
+| `ai-models/card-idle` | all | outdated | changed: code, data |
+| `ai-models/card-loading` | all | outdated | changed: code, data |
+| `ai-models/card-pinned` | all | outdated | changed: code, data |
+| `ai-models/events` | all | outdated | changed: code, style, text, data |
+| `ai-models/gpu-panel` | all | outdated | changed: code, data |
+| `ai-models/model-editor` | all | outdated | changed: code, data |
+| `ai-models/status` | all | outdated | changed: code, style, text, data |
+| `ai-models/totals` | all | outdated | changed: code, data |
+| `api-access/create` | all | outdated | changed: code, style, data |
+| `api-access/list` | all | outdated | changed: code, style, data |
+| `api-access/page` | all | outdated | changed: code, style, text, data |
+| `api-access/secret` | all | outdated | changed: code, style, data |
+| `api-analytics/charts` | all | outdated | changed: code, data |
+| `api-analytics/custom-range` | all | outdated | changed: code, data |
+| `api-analytics/filters` | all | outdated | changed: code, data |
+| `api-analytics/groups` | all | outdated | changed: code, data |
+| `api-analytics/page` | all | outdated | changed: code, style, text, data |
+| `api-analytics/totals` | all | outdated | changed: code, data |
+| `api-docs/page` | all | outdated | changed: data |
+| `audit/failures` | all | outdated | changed: code, data |
+| `audit/page` | all | outdated | changed: code, style, text, data |
+| `chat-analytics/by-model` | all | outdated | changed: code, data |
+| `chat-analytics/by-user` | all | outdated | changed: code, data |
+| `chat-analytics/page` | all | outdated | changed: code, style, text, data |
+| `chat-analytics/totals` | all | outdated | changed: code, data |
+| `chat/answer` | all | outdated | changed: code, data |
+| `chat/background` | all | outdated | changed: code, data |
+| `chat/composer` | all | outdated | changed: code, data |
+| `chat/consent` | all | outdated | changed: code, data |
+| `chat/header` | all | outdated | changed: code, data |
+| `chat/memory` | all | outdated | changed: code, data |
+| `chat/model-issue` | all | outdated | changed: code, data |
+| `chat/options` | all | outdated | changed: code, data |
+| `chat/page` | all | outdated | changed: code, style, text, data |
+| `chat/picker` | all | outdated | changed: code, data |
+| `chat/picker-busy` | all | outdated | changed: code, data |
+| `chat/queued` | all | outdated | changed: code, data |
+| `chat/scope` | all | outdated | changed: code, data |
+| `chat/sidebar` | all | outdated | changed: code, data |
+| `chat/sources` | all | outdated | changed: code, data |
+| `chat/stop` | all | outdated | changed: code, data |
+| `chat/think-hint` | all | outdated | changed: code, data |
+| `chat/unseen` | all | outdated | changed: code, data |
+| `chat/warmup` | all | outdated | changed: code, data |
+| `chat/welcome` | all | outdated | changed: code, style, text, data |
+| `database-connections/checks` | all | outdated | changed: code, data |
+| `database-connections/form` | all | outdated | changed: code, data |
+| `database-connections/page` | all | outdated | changed: code, style, text, data |
+| `database-connections/project-databases` | all | outdated | changed: code, data |
+| `database-connections/usage` | all | outdated | changed: code, data |
+| `database/page` | all | outdated | changed: code, style, text, data |
+| `database/postgres-selected` | all | outdated | changed: code, data |
+| `deployment/central-brand` | all | outdated | changed: data |
+| `deployment/central-policy` | all | outdated | changed: code, data |
+| `deployment/central-system` | all | outdated | changed: code, data |
+| `developers/credentials` | all | outdated | changed: code, data |
+| `developers/http-api` | all | outdated | changed: code, data |
+| `developers/local` | all | outdated | changed: code, data |
+| `developers/page` | all | outdated | changed: code, style, text, data |
+| `developers/remote` | all | outdated | changed: code, data |
+| `diagnostics/page` | all | outdated | changed: code, style, text, data |
+| `embeddings/catalog-compatibility` | all | outdated | changed: code, style, data |
+| `embeddings/change-model` | all | outdated | changed: code, style, data |
+| `embeddings/downloading` | all | outdated | changed: code, style, data |
+| `embeddings/hardware` | all | outdated | changed: code, style, text, data |
+| `embeddings/hf-check-incompatible` | all | outdated | changed: code, data |
+| `embeddings/hf-check-ok` | all | outdated | changed: code, data |
+| `embeddings/hf-installed` | all | outdated | changed: code, data |
+| `embeddings/hf-search` | all | outdated | changed: code, data |
+| `embeddings/license` | all | outdated | changed: code, style, data |
+| `embeddings/live-usage` | all | outdated | changed: code, style, data |
+| `embeddings/model-card` | all | outdated | changed: code, style, data |
+| `embeddings/page` | all | outdated | changed: code, style, text, data |
+| `embeddings/profile-editor` | all | outdated | changed: code, style, data |
+| `embeddings/profiles` | all | outdated | changed: code, style, data |
+| `embeddings/projects` | all | outdated | changed: code, style, data |
+| `embeddings/use-model` | all | outdated | changed: code, style, data |
+| `explorer/entity` | all | outdated | changed: code, style, text, data |
+| `explorer/hierarchy` | all | outdated | changed: code, style, text, data |
+| `explorer/page` | all | outdated | changed: code, style, text, data |
+| `explorer/table` | all | outdated | changed: code, style, text, data |
+| `graph/architecture` | all | outdated | changed: code, style, text, data |
+| `graph/canvas-toolbar` | all | outdated | changed: code, data |
+| `graph/cross-project` | all | outdated | changed: code, style, text, data |
+| `graph/evidence` | all | outdated | changed: code, data |
+| `graph/files` | all | outdated | changed: code, style, text, data |
+| `graph/knowledge` | all | outdated | changed: code, style, text, data |
+| `graph/landing` | all | outdated | changed: code, style, text, data |
+| `graph/mermaid` | all | outdated | changed: code, data |
+| `graph/table` | all | outdated | changed: code, style, text, data |
+| `graph/toolbar` | all | outdated | changed: code, data |
+| `impact/page` | all | outdated | changed: code, style, text, data |
+| `impact/report` | all | outdated | changed: code, data |
+| `indexing/all-running` | all | outdated | changed: code, style, data |
+| `indexing/diagnostics` | all | outdated | changed: code, style, data |
+| `indexing/now` | all | outdated | changed: code, style, data |
+| `indexing/page` | all | outdated | changed: code, style, text, data |
+| `indexing/run` | all | outdated | changed: code, style, text, data |
+| `indexing/run-filters` | all | outdated | changed: code, style, data |
+| `indexing/run-log` | all | outdated | changed: code, data |
+| `indexing/runs` | all | outdated | changed: code, style, data |
+| `interface/collapsed` | all | outdated | changed: code, style, text, data |
+| `interface/language` | all | outdated | changed: code, data |
+| `interface/notifications` | all | outdated | changed: code, data |
+| `interface/phone` | all | outdated | changed: code, data |
+| `interface/phone-menu` | all | outdated | changed: code, data |
+| `interface/search` | all | outdated | changed: code, style, text, data |
+| `interface/shell` | all | outdated | changed: code, style, text, data |
+| `interface/sidenav` | all | outdated | changed: code, style, text, data |
+| `interface/switcher` | all | outdated | changed: code, style, data |
+| `interface/topbar` | all | outdated | changed: code, style, text, data |
+| `interface/user-menu` | all | outdated | changed: code, style, text, data |
+| `logs/delete-dialog` | all | outdated | changed: code, style, data |
+| `logs/email-dialog` | all | outdated | changed: code, style, data |
+| `logs/entry` | all | outdated | changed: code, style, data |
+| `logs/filters` | all | outdated | changed: code, style, data |
+| `logs/page` | all | outdated | changed: code, style, text, data |
+| `logs/security` | all | outdated | changed: code, style, text, data |
+| `mcp-analytics/breakdowns` | all | outdated | changed: code, data |
+| `mcp-analytics/filters` | all | outdated | changed: code, data |
+| `mcp-analytics/page` | all | outdated | changed: code, style, text, data |
+| `mcp-analytics/sessions` | all | outdated | changed: code, data |
+| `mcp-analytics/tools` | all | outdated | changed: code, data |
+| `mcp-analytics/totals` | all | outdated | changed: code, data |
+| `model-performance/page` | all | outdated | changed: code, style, text, data |
+| `monitoring-settings/maintenance` | all | outdated | changed: code, style, data |
+| `monitoring-settings/page` | all | outdated | changed: code, style, text, data |
+| `monitoring-settings/retention` | all | outdated | changed: code, style, data |
+| `monitoring-settings/thresholds` | all | outdated | changed: code, style, data |
+| `my-notifications/matrix` | all | outdated | changed: code, data |
+| `my-notifications/page` | all | outdated | changed: code, style, text, data |
+| `my-notifications/quiet-hours` | all | outdated | changed: code, data |
+| `my-notifications/targets` | all | outdated | changed: code, data |
+| `my-usage/mcp` | all | outdated | changed: code, style, text, data |
+| `my-usage/page` | all | outdated | changed: code, style, text, data |
+| `my-usage/range` | all | outdated | changed: code, data |
+| `notifications/channel-rules` | all | outdated | changed: code, style, data |
+| `notifications/delivery` | all | outdated | changed: code, style, data |
+| `notifications/email` | all | outdated | changed: code, style, data |
+| `notifications/email-layout` | all | outdated | changed: data |
+| `notifications/log` | all | outdated | changed: code, style, data |
+| `notifications/page` | all | outdated | changed: code, style, text, data |
+| `notifications/telegram` | all | outdated | changed: code, style, data |
+| `notifications/types` | all | outdated | changed: code, data |
+| `notifications/webhook-editor` | all | outdated | changed: code, style, data |
+| `notifications/webhooks` | all | outdated | changed: code, style, data |
+| `oauth-clients/connection` | all | outdated | changed: code, data |
+| `oauth-clients/consent` | all | outdated | changed: code, style, text, data |
+| `oauth-clients/consent-dynamic` | all | outdated | changed: code, style, text, data |
+| `oauth-clients/form` | all | outdated | changed: code, data |
+| `oauth-clients/list` | all | outdated | changed: code, data |
+| `oauth-clients/page` | all | outdated | changed: code, style, text, data |
+| `observability/export` | all | outdated | changed: code, data |
+| `observability/log-store` | all | outdated | changed: code, data |
+| `observability/metrics` | all | outdated | changed: code, data |
+| `observability/page` | all | outdated | changed: code, style, text, data |
+| `observability/status-failing` | all | outdated | changed: code, data |
+| `operations/health` | all | outdated | changed: code, data |
+| `operations/kpis` | all | outdated | changed: code, data |
+| `operations/page` | all | outdated | changed: code, style, text, data |
+| `overview/health` | all | outdated | changed: code, data, capture |
+| `overview/page` | all | outdated | changed: code, style, text, data |
+| `plugins/analyzers` | all | outdated | changed: code, data |
+| `plugins/install-unavailable` | all | outdated | changed: code, data |
+| `plugins/languages` | all | outdated | changed: code, data |
+| `plugins/loading` | all | outdated | changed: code, data |
+| `plugins/page` | all | outdated | changed: code, style, text, data |
+| `plugins/publisher-dialog` | all | outdated | changed: code, data |
+| `plugins/publishers` | all | outdated | changed: code, data |
+| `profile/recovery-codes` | all | outdated | changed: code, data |
+| `profile/security` | all | outdated | changed: code, data |
+| `projects/change-database` | all | outdated | changed: code, data |
+| `projects/database` | all | outdated | changed: code, data |
+| `projects/detail` | all | outdated | changed: code, style, text, data |
+| `projects/folder` | all | outdated | changed: code, data |
+| `projects/links` | all | outdated | changed: code, style, data |
+| `projects/list` | all | outdated | changed: code, style, text, data |
+| `projects/quality` | all | outdated | changed: code, data |
+| `projects/range-custom` | all | outdated | changed: code, data |
+| `projects/savebar` | all | outdated | changed: code, style, data |
+| `projects/savebar-dirty` | all | outdated | changed: code, style, data |
+| `projects/statistics` | all | outdated | changed: code, style, text, data |
+| `projects/structure` | all | outdated | changed: code, data |
+| `projects/usage` | all | outdated | changed: code, data |
+| `projects/wizard-details` | all | outdated | changed: code, style, text, data |
+| `projects/wizard-errors` | all | outdated | changed: code, style, text, data |
+| `projects/wizard-filetypes` | all | outdated | changed: code, data |
+| `projects/wizard-folder` | all | outdated | changed: code, data |
+| `projects/wizard-indexing` | all | outdated | changed: code, style, text, data |
+| `projects/wizard-review` | all | outdated | changed: code, style, text, data |
+| `projects/wizard-sources` | all | outdated | changed: code, style, text, data |
+| `release-notes/new-for-you` | all | outdated | changed: code, style, text, data |
+| `release-notes/page` | all | outdated | changed: code, style, text, data |
+| `reports/page` | all | outdated | changed: code, style, text, data |
+| `reports/tiles` | all | outdated | changed: code, data |
+| `search-quality/kpis` | all | outdated | changed: code, data |
+| `search-quality/page` | all | outdated | changed: code, style, text, data |
+| `search-quality/reference` | all | outdated | changed: code, data |
+| `search/document` | all | outdated | changed: code, style, text, data |
+| `search/empty` | all | outdated | changed: code, style, text, data |
+| `search/filters` | all | outdated | changed: code, data |
+| `search/page` | all | outdated | changed: code, style, text, data |
+| `search/result` | all | outdated | changed: code, data |
+| `settings/file-types` | all | outdated | changed: code, data |
+| `settings/graph` | all | outdated | changed: code, data |
+| `settings/indexing` | all | outdated | changed: code, data |
+| `settings/page` | all | outdated | changed: code, style, text, data |
+| `settings/privacy` | all | outdated | changed: code, data |
+| `settings/search` | all | outdated | changed: code, data |
+| `settings/validation` | all | outdated | changed: code, data |
+| `settings/validation-summary` | all | outdated | changed: code, data |
+| `setup/administrator` | all | outdated | changed: code, data |
+| `setup/administrator-create` | all | outdated | changed: code, data |
+| `setup/administrator-token` | all | outdated | changed: code, data |
+| `setup/central-administrator` | all | outdated | changed: code, data |
+| `setup/central-database` | all | outdated | changed: code, data |
+| `setup/checks-no-createdb` | all | outdated | changed: code, data |
+| `setup/checks-no-pgvector` | all | outdated | changed: code, data |
+| `setup/database-sqlite` | all | outdated | changed: code, data |
+| `setup/email` | all | outdated | changed: code, data |
+| `setup/page` | all | outdated | changed: code, data |
+| `setup/postgres-form` | all | outdated | changed: code, data |
+| `setup/postgres-invalid-name` | all | outdated | changed: code, data |
+| `setup/postgres-refused` | all | outdated | changed: code, data |
+| `setup/recovery-codes` | all | outdated | changed: code, data |
+| `setup/token` | all | outdated | changed: code, data |
+| `sign-in-methods/page` | all | outdated | changed: code, style, text, data |
+| `sign-in-methods/sms` | all | outdated | changed: code, data |
+| `sign-in/forgot-password` | all | outdated | changed: code, style, text, data |
+| `sign-in/page` | all | outdated | changed: code, data |
+| `sign-in/recover` | all | outdated | changed: code, style, text, data |
+| `sign-in/recovery-codes` | all | outdated | changed: code, data |
+| `sign-in/two-factor` | all | outdated | changed: code, style, text, data |
+| `sign-in/two-factor-setup` | all | outdated | changed: code, data |
+| `sso/login` | all | outdated | changed: code, data |
+| `support/page` | all | outdated | changed: code, style, text, data |
+| `system-monitor/cpu` | all | outdated | changed: code, data |
+| `system-monitor/disks` | all | outdated | changed: code, data |
+| `system-monitor/gpu` | all | outdated | changed: code, data |
+| `system-monitor/memory` | all | outdated | changed: code, data |
+| `system-monitor/network` | all | outdated | changed: code, data |
+| `system-monitor/page` | all | outdated | changed: code, style, text, data |
+| `system-monitor/process` | all | outdated | changed: code, data |
+| `system-monitor/sensors` | all | outdated | changed: code, data |
+| `troubleshooting/checks-auth-failed` | all | outdated | changed: code, data |
+| `troubleshooting/checks-ready` | all | outdated | changed: code, data |
+| `troubleshooting/checks-refused` | all | outdated | changed: code, data |
+| `troubleshooting/gpu-off` | all | outdated | changed: code, data |
+| `troubleshooting/sign-in-locked` | all | outdated | changed: code, style, text, data |
+| `updates/page` | all | outdated | changed: code, style, text, data |
+| `updates/security-release` | all | outdated | changed: code, style, text, data |
+| `updates/settings` | all | outdated | changed: code, data |
+| `usage-statistics/feature-usage` | all | outdated | changed: code, data |
+| `usage-statistics/page` | all | outdated | changed: code, style, text, data |
+| `usage-statistics/settings` | all | outdated | changed: code, data |
+| `usage-statistics/status` | all | outdated | changed: code, data |
+| `users/accounts` | all | outdated | changed: code, data |
+| `users/edit-user` | all | outdated | changed: code, style, data |
+| `users/new-user` | all | outdated | changed: code, style, data |
+| `users/page` | all | outdated | changed: code, style, text, data |
+| `users/permissions` | all | outdated | changed: code, style, data |
+| `users/sign-in-methods` | all | outdated | changed: code, style, data |

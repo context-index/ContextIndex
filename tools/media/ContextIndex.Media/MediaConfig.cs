@@ -137,8 +137,11 @@ public sealed class CatalogConfig
 {
     /// <summary>The committed text of the catalog (JSON Lines; tools/media/catalog/schema.sql).</summary>
     public string Directory { get; init; } = "tools/media/catalog/";
-    /// <summary>The SQLite working and query store built from it (ignored by Git, never committed).</summary>
-    public string Database { get; init; } = "artifacts/media/catalog.sqlite";
+    /// <summary>
+    /// The SQLite database: the main data and query store, committed (binary). Rebuilt from the text after every write and after a merge
+    /// conflict (<c>media catalog build</c>); <c>media validate</c> fails when it differs from the text.
+    /// </summary>
+    public string Database { get; init; } = "tools/media/catalog/media-catalog.sqlite";
 }
 
 public sealed class StepRule
