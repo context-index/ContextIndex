@@ -1384,7 +1384,7 @@ public sealed class ChatService(
     private static string RequireUser(AccessScope scope)
     {
         if (!scope.IsAuthenticated || string.IsNullOrEmpty(scope.UserId)) throw new AccessDeniedException("Authentication is required.");
-        if (scope.ApiKeyId is not null) throw new AccessDeniedException("API keys are read-only and cannot use the chat.");
+        if (scope.IsReadOnlyApiKey) throw new AccessDeniedException("Read-only API keys cannot use the chat (a key with the write scope can).");
         return scope.UserId;
     }
 

@@ -35,6 +35,14 @@
                 <SelectOption Value="365">@L["ExpiresInDays", 365]</SelectOption>
                 <SelectOption Value="0">@L["NeverExpires"]</SelectOption>
             </Select>
+            <Select TValue="string" @bind-Value="access" Label="@L["ApiKeyAccess"]" Id="key-scopes" Error="@ErrorFor("scopes")" HelperText="@L["ApiKeyAccessHint"]">
+                <SelectOption Value="@ApiKeyScopes.Read">@L["ApiKeyAccessRead"]</SelectOption>
+                <SelectOption Value="@ApiKeyScopes.Write">@L["ApiKeyAccessWrite"]</SelectOption>
+                @if (CurrentScope?.IsAdministrator == true)
+                {
+                    <SelectOption Value="@ApiKeyScopes.Admin">@L["ApiKeyAccessAdmin"]</SelectOption>
+                }
+            </Select>
             <Button Variant="ButtonVariant.Primary" Icon="@Icons.Plus" FullWidth="true" OnClick="CreateAsync" Loading="creating" Disabled="@string.IsNullOrWhiteSpace(name)">@L["CreateApiKey"]</Button>
         </Section>
 
@@ -56,6 +64,7 @@
                             <th scope="col" class="ci-col-lg">@L["Owner"]</th>
                         }
                         <th scope="col" class="ci-col-sm">@L["Projects"]</th>
+                        <th scope="col" class="ci-col-md">@L["ApiKeyAccess"]</th>
                         <SortHeader Title="@L["Created"]" SortBy="k => k.CreatedAt" Class="ci-col-xl" />
                         <SortHeader Title="@L["LastUsed"]" SortBy="k => k.LastUsedAt" Class="ci-col-lg" />
                         <SortHeader Title="@L["Expires"]" SortBy="k => k.ExpiresAt" Class="ci-col-md" />
@@ -88,6 +97,7 @@
                                 }
                             </div>
                         </td>
+                        <td class="ci-col-md" data-testid="api-key-access">@AccessLabel(context)</td>
                         <td class="ci-nowrap ci-col-xl">@Ui.Date(context.CreatedAt)</td>
                         <td class="ci-nowrap ci-col-lg">@(context.LastUsedAt is null ? L["NeverUsed"] : Ui.Relative(L, context.LastUsedAt))</td>
                         <td class="ci-nowrap ci-col-md">@(context.ExpiresAt is null ? L["Never"] : Ui.Date(context.ExpiresAt))</td>
@@ -138,7 +148,8 @@
     private IReadOnlyList<ValidationIssue> Issues => IssuesFor(
         new("name", L["Name"], "key-name"),
         new("projectIds", L["Projects"], "key-project-ids"),
-        new("expiresInDays", L["Expiry"], "key-expires-in-days"));
+        new("expiresInDays", L["Expiry"], "key-expires-in-days"),
+        new("scopes", L["ApiKeyAccess"], "key-scopes"));
 
     private IReadOnlyList<Project> projects = [];
     private IReadOnlyList<ApiKey> keys = [];
@@ -146,6 +157,7 @@
     private string? name;
     private List<string> selectedProjects = [];
     private int expiryDays = 90;
+    private string access = ApiKeyScopes.Read;
     private bool showAll;
     private bool showInactive;
     private bool loading;
@@ -187,17 +199,22 @@
         var keyName = name ?? "";
         var scopeProjects = selectedProjects.Count > 0 ? selectedProjects.ToList() : null;
         int? expiry = expiryDays > 0 ? expiryDays : null;
+        var keyAccess = access;
         CreatedApiKey? created = null;
         var ok = await TryAsync(async () =>
-            created = await QueryAsync((sp, scope, ct) => sp.Get<ApiKeyService>().CreateAsync(scope, keyName, scopeProjects, expiry, null, ct)));
+            created = await QueryAsync((sp, scope, ct) => sp.Get<ApiKeyService>().CreateAsync(scope, keyName, scopeProjects, expiry, null, [keyAccess], ct)));
         creating = false;
         if (!ok || created is null) return;
         secret = created.Secret;
         secretOpen = true;
         name = null;
         selectedProjects = [];
+        access = ApiKeyScopes.Read;
         await LoadAsync();
     }
+
+    private string AccessLabel(ApiKey key) =>
+        key.Scopes.Contains(ApiKeyScopes.Admin) ? L["ApiKeyAccessAdmin"] : key.Scopes.Contains(ApiKeyScopes.Write) ? L["ApiKeyAccessWrite"] : L["ApiKeyAccessRead"];
 
     private void ToggleProject(string id, bool on)
     {

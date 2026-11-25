@@ -178,7 +178,7 @@ public static class StorageEndpoints
             .WithSummary("Progress, validation report and errors of a database change.").Produces<StorageJobView>();
 
         // Project database of one project: status for managers, changes for administrators.
-        var project = app.MapGroup("/api/v1/manage/projects/{projectId}/storage").RequireAuthorization(Policies.Interactive)
+        var project = app.MapGroup("/api/v1/manage/projects/{projectId}/storage").RequireAuthorization(Policies.Write)
             .AddEndpointFilter<DomainExceptionFilter>().AddEndpointFilter<CsrfHeaderFilter>().WithMetadata(new CsrfHeaderFilter.Metadata()).RequireRateLimiting("api")
             .WithTags("Project databases").WithProblemResponses().ProducesProblem(StatusCodes.Status409Conflict);
 

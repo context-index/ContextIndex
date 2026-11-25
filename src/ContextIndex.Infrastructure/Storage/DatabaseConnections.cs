@@ -173,7 +173,7 @@ public sealed class DatabaseConnectionsService(EffectiveDatabase database, Conte
 
     public async Task<DatabaseConnectionsReport> GetAsync(AccessScope scope, CancellationToken cancellationToken)
     {
-        if (!scope.IsAdministrator || scope.ApiKeyId is not null) throw new AccessDeniedException(ServiceMessages.ConnectorAdministratorRequired);
+        if (!scope.IsAdministrator || scope.IsReadOnlyApiKey) throw new AccessDeniedException(ServiceMessages.ConnectorAdministratorRequired);
         var storage = options.Storage;
         var maxPool = Math.Clamp(storage.PostgresMaxPoolSizePerDatabase, 1, 100);
         var maxOpen = Math.Clamp(storage.PostgresMaxOpenDatabases, 1, 1000);

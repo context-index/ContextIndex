@@ -29,7 +29,7 @@ public sealed class AdministratorScopeFilter : IEndpointFilter
     public async ValueTask<object?> InvokeAsync(EndpointFilterInvocationContext context, EndpointFilterDelegate next)
     {
         var scope = await context.HttpContext.GetAccessScopeAsync();
-        if (!scope.IsAdministrator || scope.ApiKeyId is not null)
+        if (!scope.IsAdministrator || scope.IsReadOnlyApiKey)
         {
             // A refused administrative request is security-relevant (a demoted administrator, a probing account): audited with the route.
             if (context.HttpContext.RequestServices.GetService<Core.Auditing.IAuditLog>() is { } audit)
