@@ -184,12 +184,11 @@ Anlamsal arama için embedding'ler ONNX çalışma zamanı tarafından hesaplan�
 platformlarda **CPU'da** çalışırlar; varsayılan model (multilingual-e5-small, int8) zaten en hızlı CPU'da çalışır (12 çekirdekli
 bir dizüstü bilgisayarda saniyede yaklaşık 56 parça).
 
-Windows sürüm arşivleri (ve `-p:ContextIndexDirectML=true` ile oluşturulan derlemeler), katalogdaki fp16 modeli için DirectML üzerinden GPU kullanabilir
-(`multilingual-e5-small-fp16`, *Yalnızca GPU hızlandırması (DirectML) için*): RTX 5080 dizüstü bilgisayar GPU'sunda saniyede yaklaşık 240 parça. Ayarlar:
+Windows sürüm arşivleri ve Windows'ta kaynak koddan derlenen sürümler DirectML üzerinden GPU kullanır: *Otomatik* her fp32, fp16 ve 4 bit modeli ayrık bir GPU'ya koyar, örneğin varsayılan modelin ve EmbeddingGemma'nın GPU varyantları olan `multilingual-e5-small-fp16` ve `embeddinggemma-300m-fp32` (RTX 5080 dizüstü GPU'sunda saniyede yaklaşık 450 ve 74 parça), int8 modelleri ise CPU'da tutar. Vektörleri başka bir cihazda üretilmiş bir model o cihazı korur ([vektör tutarlılığı](../user-guide/models-and-embeddings#vector-consistency)). Ayarlar:
 
 | Anahtar | Varsayılan | Anlamı |
 |---|---|---|
-| `ContextIndex:Embeddings:Acceleration` | `Auto` | Dağıtımın varsayılanı ve sınırı. `Auto`: *Otomatik*, fp16 modeli için harici GPU'yu, diğerleri için CPU'yu kullanır. `Cpu`: yalnızca CPU (Donanım sekmesinin GPU seçenekleri devre dışıdır). `DirectML`: *Otomatik*, her model için GPU'yu kullanır. Her durumda CPU'ya geri döner. |
+| `ContextIndex:Embeddings:Acceleration` | `Auto` | Dağıtımın varsayılanı ve sınırı. `Auto`: *Otomatik* her fp32, fp16 ve 4 bit model için ayrık bir GPU, int8 modeller için CPU kullanır (vektörleri başka bir cihazda üretilmiş bir profil o cihazı korur). `Cpu`: yalnızca CPU (Donanım sekmesinin GPU seçenekleri devre dışıdır). `DirectML`: *Otomatik*, her model için GPU'yu kullanır. Her durumda CPU'ya geri döner. |
 | `ContextIndex:Embeddings:DeviceId` | boş | *Otomatik* seçeneğinin kullandığı DirectML bağdaştırıcısı; boş: en fazla video belleğine sahip harici GPU. *Otomatik* hiçbir zaman tümleşik GPU kullanmaz (ölçülen: Radeon 890M ≈ 12–17 parça/s, CPU'dan daha yavaş); tümleşik GPU açıkça seçilebilir. |
 
 Her yerel embedding modelinin donanımı [Modeller ve Embedding'ler → Donanım](../user-guide/models-and-embeddings#hardware) altında seçilir ve GPU'da çalışmamasının nedeni burada gösterilir.

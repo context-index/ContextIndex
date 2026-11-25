@@ -185,12 +185,11 @@ Os embeddings para pesquisa semântica são calculados pelo runtime ONNX. Nos ar
 todas as plataformas; o modelo predefinido (multilingual-e5-small, int8) é, de qualquer forma, mais rápido aí (cerca de 56 fragmentos por segundo num portátil
 com 12 núcleos).
 
-Os arquivos das versões para Windows (e as compilações feitas com `-p:ContextIndexDirectML=true`) podem utilizar uma GPU através de DirectML para o modelo fp16 do catálogo
-(`multilingual-e5-small-fp16`, *Apenas para aceleração por GPU (DirectML)*): cerca de 240 fragmentos por segundo numa GPU RTX 5080 para portátil. Definições:
+Os arquivos de versão para Windows e as compilações a partir do código-fonte no Windows usam uma GPU através do DirectML: *Automático* coloca cada modelo fp32, fp16 e de 4 bits numa GPU dedicada, por exemplo `multilingual-e5-small-fp16` e `embeddinggemma-300m-fp32`, as variantes para GPU do modelo predefinido e do EmbeddingGemma (cerca de 450 e 74 fragmentos por segundo numa GPU de portátil RTX 5080), e mantém os modelos int8 no CPU. Um modelo cujos vetores foram criados noutro dispositivo mantém esse dispositivo ([coerência dos vetores](../user-guide/models-and-embeddings#vector-consistency)). Definições:
 
 | Chave | Predefinição | Significado |
 |---|---|---|
-| `ContextIndex:Embeddings:Acceleration` | `Auto` | A predefinição e o limite da implementação. `Auto`: *Automático* utiliza uma GPU dedicada para o modelo fp16 e a CPU para os restantes. `Cpu`: apenas a CPU (as opções de GPU do separador Hardware ficam desativadas). `DirectML`: *Automático* utiliza a GPU para todos os modelos. Recorre sempre à CPU se necessário. |
+| `ContextIndex:Embeddings:Acceleration` | `Auto` | A predefinição e o limite da implementação. `Auto`: *Automático* usa uma GPU dedicada para cada modelo fp32, fp16 e de 4 bits e o CPU para os modelos int8 (um perfil cujos vetores foram criados noutro dispositivo mantém esse dispositivo). `Cpu`: apenas a CPU (as opções de GPU do separador Hardware ficam desativadas). `DirectML`: *Automático* utiliza a GPU para todos os modelos. Recorre sempre à CPU se necessário. |
 | `ContextIndex:Embeddings:DeviceId` | vazio | O adaptador DirectML que *Automático* utiliza; vazio: a GPU dedicada com mais memória de vídeo. *Automático* nunca utiliza uma GPU integrada (medido: Radeon 890M ≈ 12–17 fragmentos/s, mais lenta do que a CPU); esta pode ser escolhida explicitamente. |
 
 O hardware de cada modelo de embedding local é escolhido, e o motivo pelo qual não é executado numa GPU é apresentado, em [Modelos e embeddings → Hardware](../user-guide/models-and-embeddings#hardware).

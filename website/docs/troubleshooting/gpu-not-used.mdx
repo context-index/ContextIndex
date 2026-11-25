@@ -186,12 +186,11 @@ The embeddings for semantic search are computed by the ONNX runtime. In the rele
 every platform; the default model (multilingual-e5-small, int8) is fastest there anyway (about 56 chunks per second on a 12-core
 laptop).
 
-The Windows release archives and builds from source on Windows can use a GPU through DirectML for the fp16 model of the catalog
-(`multilingual-e5-small-fp16`, *Only for GPU acceleration (DirectML)*): about 240 chunks per second on an RTX 5080 laptop GPU. Settings:
+The Windows release archives and builds from source on Windows use a GPU through DirectML: *Automatic* puts every fp32, fp16 and 4-bit model on a discrete GPU, for example `multilingual-e5-small-fp16` and `embeddinggemma-300m-fp32`, the GPU variants of the default model and of EmbeddingGemma (about 450 and 74 chunks per second on an RTX 5080 laptop GPU), and keeps int8 models on the CPU. A model whose vectors were made on another device keeps that device ([vector consistency](../user-guide/models-and-embeddings#vector-consistency)). Settings:
 
 | Key | Default | Meaning |
 |---|---|---|
-| `ContextIndex:Embeddings:Acceleration` | `Auto` | The deployment's default and limit. `Auto`: *Automatic* uses a discrete GPU for every fp32, fp16 and 4-bit model and the CPU for int8 models. `Cpu`: only the CPU (the GPU options of the Hardware tab are disabled). `DirectML`: *Automatic* uses the GPU for every model. Always falls back to the CPU. |
+| `ContextIndex:Embeddings:Acceleration` | `Auto` | The deployment's default and limit. `Auto`: *Automatic* uses a discrete GPU for every fp32, fp16 and 4-bit model and the CPU for int8 models (a profile whose vectors were made on another device keeps that device). `Cpu`: only the CPU (the GPU options of the Hardware tab are disabled). `DirectML`: *Automatic* uses the GPU for every model. Always falls back to the CPU. |
 | `ContextIndex:Embeddings:DeviceId` | empty | The DirectML adapter *Automatic* uses; empty: the discrete GPU with the most video memory. *Automatic* never uses an integrated GPU (measured: Radeon 890M ≈ 12–17 chunks/s, slower than the CPU); it can be chosen explicitly. |
 
 The hardware of every local embedding model is chosen, and the reason it does not run on a GPU is shown, under [Models & Embeddings → Hardware](../user-guide/models-and-embeddings#hardware).
