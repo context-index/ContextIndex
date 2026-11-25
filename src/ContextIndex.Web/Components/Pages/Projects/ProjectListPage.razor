@@ -149,6 +149,8 @@ else if (projects is not null)
     private async Task LoadAsync()
     {
         loading = true;
+        // Prerendering sends the skeleton at once; the interactive circuit loads the data (the project statistics can take seconds).
+        if (Prerendering) return;
         await TryAsync(async () => projects = await QueryAsync((sp, scope, ct) => sp.Get<ProjectInfoService>().ListAsync(scope, ct)));
         loading = false;
     }

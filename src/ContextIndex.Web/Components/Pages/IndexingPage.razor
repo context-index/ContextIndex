@@ -11,7 +11,7 @@
 
 <div class="ci-page">
     <PageHeader Title="@L["Indexing"]" Subtitle="@L["IndexingSubtitle"]">
-        <Button Variant="ButtonVariant.Secondary" Icon="@Icons.Refresh" OnClick="RefreshAsync" Loading="loading">@L["Refresh"]</Button>
+        <Button Variant="ButtonVariant.Secondary" Icon="@Icons.Refresh" OnClick="RefreshAsync" Loading="refreshing" data-ui-id="indexing.refresh">@L["Refresh"]</Button>
     </PageHeader>
 
     <Section Title="@L["IndexingNow"]" data-testid="indexing-now" data-ui-id="indexing.indexing-now">
@@ -39,10 +39,17 @@
         </div>
     </Section>
 
-    @if (status is not null)
-    {
-        <Section Title="@L["ProjectStatus"]" Flush="true">
-            <DataTable Items="status.Projects" Caption="@L["ProjectStatus"]" MinWidth="320px" TestId="project-status-table" Key="p => p.ProjectId">
+    @* Every section loads on its own (OnInitializedAsync): none waits for another, and the knowledge counts of the project status, which
+       read the project databases (seconds on a project with half a million chunks), fill in after the rest of the table. *@
+    <Section Title="@L["ProjectStatus"]" Flush="true" data-testid="project-status" data-ui-id="indexing.project-status">
+        @if (status is null)
+        {
+            <div class="ci-section-loading" data-ui-id="indexing.project-status.loading"><Skeleton Lines="4" Height="16" /></div>
+        }
+        else
+        {
+            <DataTable Items="status.Projects" Caption="@L["ProjectStatus"]" MinWidth="320px" TestId="project-status-table" Key="p => p.ProjectId"
+                       Loading="countsPending">
                 <HeaderContent>
                     <SortHeader Title="@L["Project"]" SortBy="p => p.ProjectId" />
                     <th scope="col">@L["Status"]</th>
@@ -77,9 +84,18 @@
                         <div class="ci-cell-sub ci-merge-sm">@Ui.Date(context.LastSuccessfulRun?.FinishedAt)</div>
                     </td>
                     <td class="ci-nowrap ci-col-sm">@Ui.Date(context.LastSuccessfulRun?.FinishedAt)</td>
-                    <td class="ci-num ci-col-md">@context.Documents.ToString("N0")</td>
-                    <td class="ci-num ci-nowrap ci-col-lg">@($"{context.EmbeddedChunks:N0} / {context.Chunks:N0}")</td>
-                    <td class="ci-num ci-col-xl">@context.UnresolvedRelations.ToString("N0")</td>
+                    @if (context.HasCounts)
+                    {
+                        <td class="ci-num ci-col-md">@context.Documents.ToString("N0")</td>
+                        <td class="ci-num ci-nowrap ci-col-lg">@($"{context.EmbeddedChunks:N0} / {context.Chunks:N0}")</td>
+                        <td class="ci-num ci-col-xl">@context.UnresolvedRelations.ToString("N0")</td>
+                    }
+                    else
+                    {
+                        <td class="ci-num ci-col-md"><span class="ci-skeleton-line ci-count-pending" aria-hidden="true" data-testid="count-pending"></span></td>
+                        <td class="ci-num ci-col-lg"><span class="ci-skeleton-line ci-count-pending" aria-hidden="true"></span></td>
+                        <td class="ci-num ci-col-xl"><span class="ci-skeleton-line ci-count-pending" aria-hidden="true"></span></td>
+                    }
                     <td class="ci-num">
                         @if (context.RecentProblems.Count > 0)
                         {
@@ -102,55 +118,61 @@
                 </RowTemplate>
                 <EmptyContent><EmptyState Compact="true" Icon="@Icons.Folder" Title="@L["NoProjectsYet"]" /></EmptyContent>
             </DataTable>
-        </Section>
+        }
+    </Section>
 
-        <Section Title="@L["RunHistory"]" Description="@L["RunHistoryHint"]" Flush="true" data-testid="run-history">
-            <ChildContent>
-                <form class="ci-run-filters" role="search" aria-label="@L["RunFilters"]" data-testid="run-filters" @onsubmit="ApplyRunFiltersAsync" @onsubmit:preventDefault>
-                    <Select TValue="string" Value="statusFilter" ValueChanged="v => SetRunFilterAsync(() => statusFilter = v)" Label="@L["Status"]">
-                        <SelectOption Value="@((string?)null)">@L["AllStatuses"]</SelectOption>
-                        @foreach (var value in RunStatuses)
-                        {
-                            <SelectOption Value="@value">@RunStatusText(value)</SelectOption>
-                        }
-                    </Select>
-                    <Select TValue="string" Value="triggerFilter" ValueChanged="v => SetRunFilterAsync(() => triggerFilter = v)" Label="@L["Trigger"]">
-                        <SelectOption Value="@((string?)null)">@L["AllTriggers"]</SelectOption>
-                        @foreach (var value in Enum.GetNames<IndexTrigger>())
-                        {
-                            <SelectOption Value="@value">@MonitoringUi.TriggerName(L, value)</SelectOption>
-                        }
-                    </Select>
-                    <Select TValue="string" Value="rebuildFilter" ValueChanged="v => SetRunFilterAsync(() => rebuildFilter = v)" Label="@L["RunKind"]">
-                        <SelectOption Value="@((string?)null)">@L["AllRunKinds"]</SelectOption>
-                        <SelectOption Value="@("full")">@L["FullRebuild"]</SelectOption>
-                        <SelectOption Value="@("incremental")">@L["Incremental"]</SelectOption>
-                    </Select>
-                    <TextField Type="date" Label="@L["FromDate"]" Value="@fromFilter" ValueChanged="v => SetRunFilterAsync(() => fromFilter = v)" />
-                    <TextField Type="date" Label="@L["ToDate"]" Value="@toFilter" ValueChanged="v => SetRunFilterAsync(() => toFilter = v)" />
-                    <TextField Label="@L["FileContains"]" Value="@fileFilter" ValueChanged="v => fileFilter = v" Placeholder="@L["FileContainsPlaceholder"]" />
-                    <div class="ci-run-filter-actions">
-                        <Button Type="submit" Variant="ButtonVariant.Secondary" Icon="@Icons.Filter">@L["ApplyFilters"]</Button>
-                        @if (HasRunFilters)
-                        {
-                            <Button Variant="ButtonVariant.Ghost" OnClick="ClearRunFiltersAsync">@L["ClearFilters"]</Button>
-                        }
-                    </div>
-                </form>
+    <Section Title="@L["RunHistory"]" Description="@L["RunHistoryHint"]" Flush="true" data-testid="run-history" data-ui-id="indexing.runs">
+        <ChildContent>
+            <form class="ci-run-filters" role="search" aria-label="@L["RunFilters"]" data-testid="run-filters" @onsubmit="ApplyRunFiltersAsync" @onsubmit:preventDefault>
+                <Select TValue="string" Value="statusFilter" ValueChanged="v => SetRunFilterAsync(() => statusFilter = v)" Label="@L["Status"]">
+                    <SelectOption Value="@((string?)null)">@L["AllStatuses"]</SelectOption>
+                    @foreach (var value in RunStatuses)
+                    {
+                        <SelectOption Value="@value">@RunStatusText(value)</SelectOption>
+                    }
+                </Select>
+                <Select TValue="string" Value="triggerFilter" ValueChanged="v => SetRunFilterAsync(() => triggerFilter = v)" Label="@L["Trigger"]">
+                    <SelectOption Value="@((string?)null)">@L["AllTriggers"]</SelectOption>
+                    @foreach (var value in Enum.GetNames<IndexTrigger>())
+                    {
+                        <SelectOption Value="@value">@MonitoringUi.TriggerName(L, value)</SelectOption>
+                    }
+                </Select>
+                <Select TValue="string" Value="rebuildFilter" ValueChanged="v => SetRunFilterAsync(() => rebuildFilter = v)" Label="@L["RunKind"]">
+                    <SelectOption Value="@((string?)null)">@L["AllRunKinds"]</SelectOption>
+                    <SelectOption Value="@("full")">@L["FullRebuild"]</SelectOption>
+                    <SelectOption Value="@("incremental")">@L["Incremental"]</SelectOption>
+                </Select>
+                <TextField Type="date" Label="@L["FromDate"]" Value="@fromFilter" ValueChanged="v => SetRunFilterAsync(() => fromFilter = v)" />
+                <TextField Type="date" Label="@L["ToDate"]" Value="@toFilter" ValueChanged="v => SetRunFilterAsync(() => toFilter = v)" />
+                <TextField Label="@L["FileContains"]" Value="@fileFilter" ValueChanged="v => fileFilter = v" Placeholder="@L["FileContainsPlaceholder"]" />
+                <div class="ci-run-filter-actions">
+                    <Button Type="submit" Variant="ButtonVariant.Secondary" Icon="@Icons.Filter">@L["ApplyFilters"]</Button>
+                    @if (HasRunFilters)
+                    {
+                        <Button Variant="ButtonVariant.Ghost" OnClick="ClearRunFiltersAsync">@L["ClearFilters"]</Button>
+                    }
+                </div>
+            </form>
+            @if (runsLoaded)
+            {
                 <RunsTable Items="runs" ShowProject="true" OnCancel="run => CancelAsync(run.Id)" CanCancel="run => CurrentScope?.CanManage(run.ProjectId) == true"
                            OnSelect="SelectRunAsync" SelectedRunId="runFilter" />
-            </ChildContent>
-            <Footer>
+            }
+            else
+            {
+                <div class="ci-section-loading" data-ui-id="indexing.runs.loading"><Skeleton Lines="4" Height="16" /></div>
+            }
+        </ChildContent>
+        <Footer>
+            @if (runsLoaded)
+            {
                 <span class="ci-help" data-testid="run-history-total">@L["RunsShownOfTotal", runs.Count, runsTotal]</span>
-            </Footer>
-        </Section>
-    }
-    else if (loading)
-    {
-        <Card><Skeleton Lines="6" /></Card>
-    }
+            }
+        </Footer>
+    </Section>
 
-    <Section Title="@L["DiagnosticsTitle"]" Flush="true" data-testid="diagnostics-section">
+    <Section Title="@L["DiagnosticsTitle"]" Flush="true" data-testid="diagnostics-section" data-ui-id="indexing.diagnostics">
         <Actions>
             <div class="ci-form-row ci-diag-filters">
                 <Select TValue="string" Value="projectFilter" ValueChanged="FilterProjectAsync" Label="@L["Project"]">
@@ -220,14 +242,23 @@
 
 @code {
     private const int DiagnosticsPageSize = 25;
+    private const int RunHistoryLimit = 100;
+    /// <summary>While runs are active, the run table, the project status and the diagnostics are re-read at most this often (silently).</summary>
+    internal static readonly TimeSpan LiveRefreshInterval = TimeSpan.FromSeconds(5);
+    /// <summary>
+    /// While runs are active, the knowledge counts are re-read at most this often: they change with every stored file, and reading them on a
+    /// large project costs seconds of database work, so they follow the runs at a slower pace (a completed run refreshes them at once).
+    /// </summary>
+    internal static readonly TimeSpan LiveCountsInterval = TimeSpan.FromSeconds(30);
 
     [SupplyParameterFromQuery(Name = "project")] private string? ProjectParameter { get; set; }
 
     private IndexingStatus? status;
-    private const int RunHistoryLimit = 100;
+    private IReadOnlyList<ProjectIndexCounts>? counts;
     private static readonly IReadOnlyList<string> RunStatuses = Enum.GetNames<IndexRunStatus>();
     private IReadOnlyList<IndexRunSummary> runs = [];
     private int runsTotal;
+    private bool runsLoaded;
     private string? statusFilter;
     private string? triggerFilter;
     private string? rebuildFilter;
@@ -240,36 +271,143 @@
     private string? projectFilter;
     private string severityFilter = "warning";
     private Guid? runFilter;
-    private bool loading;
+    private bool refreshing;
     private bool loadingDiagnostics;
-    private DateTime lastRefresh;
+    // Each section loads on its own; its newest request wins (an older, slower answer after a filter change is dropped).
+    private readonly SectionLoad statusLoad = new(), countsLoad = new(), runsLoad = new(), diagnosticsLoad = new();
+    private DateTime lastLiveRefresh, lastCountsRefresh;
 
     private int DiagnosticPages => (int)Math.Ceiling(diagnosticsTotal / (double)DiagnosticsPageSize);
 
+    /// <summary>The status is shown, its knowledge counts are not there yet (placeholders in the count columns).</summary>
+    private bool countsPending => status is not null && status.Projects.Any(p => !p.HasCounts);
+
     protected override async Task OnInitializedAsync()
     {
-        Progress.Changed += OnProgress;
-        Progress.Completed += OnCompleted;
         projectFilter = string.IsNullOrWhiteSpace(ProjectParameter) ? null : ProjectParameter;
         Shell.SetCrumbs(null);
-        await RefreshAsync();
+        // Prerendering sends the page at once with its skeletons and reads nothing; the interactive circuit loads the sections. Before, the
+        // prerender waited for every query (the counts of a large project: tens of seconds), so opening the page, a reload or a language
+        // switch kept the previous page on screen until then.
+        if (Prerendering) return;
+        Progress.Changed += OnProgress;
+        Progress.Completed += OnCompleted;
+        lastLiveRefresh = lastCountsRefresh = DateTime.UtcNow;
+        await LoadAsync(silent: false);
     }
 
     private async Task RefreshAsync()
     {
-        loading = true;
-        await TryAsync(async () =>
+        refreshing = true;
+        try
         {
-            var scope = await GetScopeAsync();
-            var query = RunQuery();
-            status = await WithServicesAsync((sp, ct) => sp.Get<IndexStatusService>().GetAsync(scope, null, 0, ct));
-            var page = await WithServicesAsync((sp, ct) => sp.Get<IndexingLogService>().ListRunsAsync(scope, query, ct));
-            runs = page.Items;
-            runsTotal = page.Total;
+            await LoadAsync(silent: false);
+        }
+        finally
+        {
+            refreshing = false;
+        }
+    }
+
+    /// <summary>Loads every section at the same time; each one renders as soon as its own data is there.</summary>
+    private Task LoadAsync(bool silent) =>
+        Task.WhenAll(LoadStatusAsync(silent), LoadCountsAsync(silent), LoadRunsAsync(silent), LoadDiagnosticsAsync(silent));
+
+    private Task LoadStatusAsync(bool silent) => statusLoad.RunAsync(this, silent,
+        scope => WithServicesAsync((sp, ct) => sp.Get<IndexStatusService>().GetAsync(scope, null, 0, includeCounts: false, ct)),
+        loaded => status = loaded with { Projects = Merge(loaded.Projects, counts) });
+
+    private Task LoadCountsAsync(bool silent) => countsLoad.RunAsync(this, silent,
+        scope => WithServicesAsync((sp, ct) => sp.Get<IndexStatusService>().GetCountsAsync(scope, null, ct)),
+        loaded =>
+        {
+            counts = loaded;
+            if (status is not null) status = status with { Projects = Merge(status.Projects, loaded) };
         });
-        loading = false;
-        lastRefresh = DateTime.UtcNow;
-        await LoadDiagnosticsAsync();
+
+    private Task LoadRunsAsync(bool silent)
+    {
+        var query = RunQuery();
+        return runsLoad.RunAsync(this, silent,
+            scope => WithServicesAsync((sp, ct) => sp.Get<IndexingLogService>().ListRunsAsync(scope, query, ct)),
+            page =>
+            {
+                runs = page.Items;
+                runsTotal = page.Total;
+                runsLoaded = true;
+            });
+    }
+
+    private Task LoadDiagnosticsAsync(bool silent = false)
+    {
+        var (project, run, severity, offset) = (projectFilter, runFilter, severityFilter, (diagnosticsPage - 1) * DiagnosticsPageSize);
+        if (!silent) loadingDiagnostics = true;
+        return diagnosticsLoad.RunAsync(this, silent,
+            scope => WithServicesAsync((sp, ct) => sp.Get<IndexStatusService>().GetDiagnosticsAsync(scope, project, run, severity, offset, DiagnosticsPageSize, ct)),
+            page =>
+            {
+                diagnostics = page.Items;
+                diagnosticsTotal = page.Total;
+            },
+            finished: () => loadingDiagnostics = false);
+    }
+
+    private static IReadOnlyList<ProjectIndexingStatus> Merge(IReadOnlyList<ProjectIndexingStatus> projects, IReadOnlyList<ProjectIndexCounts>? known)
+    {
+        if (known is null) return projects;
+        var byId = known.ToDictionary(c => c.ProjectId, StringComparer.Ordinal);
+        return projects.Select(p => byId.TryGetValue(p.ProjectId, out var c) ? p.WithCounts(c) : p).ToList();
+    }
+
+    /// <summary>
+    /// The loading of one section: requests are numbered and only the newest one's answer is applied and rendered (the other sections keep
+    /// loading meanwhile). Failures are toasts, except for silent live refreshes, which keep the data shown and are retried with the next
+    /// progress event; a live refresh is skipped while the section is still loading, so slow queries never pile up.
+    /// </summary>
+    private sealed class SectionLoad
+    {
+        private int latest;
+        private bool inFlight;
+
+        public async Task RunAsync<T>(IndexingPage page, bool silent, Func<AccessScope, Task<T>> load, Action<T> apply, Action? finished = null)
+        {
+            if (silent && inFlight) return;
+            var id = ++latest;
+            inFlight = true;
+            async Task Load()
+            {
+                var result = await load(await page.GetScopeAsync());
+                if (id == latest) apply(result);
+            }
+            try
+            {
+                if (!silent) await page.TryAsync(Load);
+                else
+                {
+                    try
+                    {
+                        await Load();
+                    }
+                    catch (Exception ex) when (ex is not OperationCanceledException)
+                    {
+                        // The shown data stays; the next progress event or Refresh tries again.
+                    }
+                }
+            }
+            catch (OperationCanceledException) when (page.Aborted.IsCancellationRequested)
+            {
+                return;
+            }
+            finally
+            {
+                if (id == latest)
+                {
+                    inFlight = false;
+                    finished?.Invoke();
+                }
+            }
+            if (id == latest && !page.Aborted.IsCancellationRequested) page.StateHasChanged();
+        }
     }
 
     private bool HasRunFilters => statusFilter is not null || triggerFilter is not null || rebuildFilter is not null || !string.IsNullOrEmpty(fromFilter)
@@ -291,15 +429,15 @@
     private async Task SetRunFilterAsync(Action apply)
     {
         apply();
-        await RefreshAsync();
+        await LoadRunsAsync(silent: false);
     }
 
-    private Task ApplyRunFiltersAsync() => RefreshAsync();
+    private Task ApplyRunFiltersAsync() => LoadRunsAsync(silent: false);
 
     private async Task ClearRunFiltersAsync()
     {
         statusFilter = triggerFilter = rebuildFilter = fromFilter = toFilter = fileFilter = null;
-        await RefreshAsync();
+        await LoadRunsAsync(silent: false);
     }
 
     private string RunStatusText(string value)
@@ -308,26 +446,12 @@
         return text.ResourceNotFound ? value : text.Value;
     }
 
-    private async Task LoadDiagnosticsAsync()
-    {
-        loadingDiagnostics = true;
-        var offset = (diagnosticsPage - 1) * DiagnosticsPageSize;
-        await TryAsync(async () =>
-        {
-            var (items, total) = await QueryAsync((sp, scope, ct) =>
-                sp.Get<IndexStatusService>().GetDiagnosticsAsync(scope, projectFilter, runFilter, severityFilter, offset, DiagnosticsPageSize, ct));
-            diagnostics = items;
-            diagnosticsTotal = total;
-        });
-        loadingDiagnostics = false;
-    }
-
     private async Task FilterProjectAsync(string? projectId)
     {
         projectFilter = string.IsNullOrWhiteSpace(projectId) ? null : projectId;
         runFilter = null;
         diagnosticsPage = 1;
-        await RefreshAsync();
+        await Task.WhenAll(LoadRunsAsync(silent: false), LoadDiagnosticsAsync());
     }
 
     private async Task FilterSeverityAsync(string? severity)
@@ -366,7 +490,7 @@
             if (!scope.CanManage(projectId)) throw new AccessDeniedException(L["CannotManageProject"]);
             await InBackgroundAsync(ct => Coordinator.EnqueueAsync(projectId, IndexTrigger.Manual, false, scope.DisplayName, ct));
         }, L["IndexingQueued", projectId]);
-        if (ok) await RefreshAsync();
+        if (ok) await Task.WhenAll(LoadStatusAsync(silent: false), LoadRunsAsync(silent: false));
     }
 
     private async Task CancelAsync(Guid runId)
@@ -378,7 +502,7 @@
             if (projectId is null || !scope.CanManage(projectId)) throw new AccessDeniedException(L["CannotManageProject"]);
             if (!await InBackgroundAsync(ct => Coordinator.CancelAsync(runId, ct))) throw new InvalidOperationException(L["RunNotCancellable"]);
         }, L["RunCancelRequested"]);
-        if (ok) await RefreshAsync();
+        if (ok) await Task.WhenAll(LoadStatusAsync(silent: false), LoadRunsAsync(silent: false));
     }
 
     private async Task PauseAsync(Guid runId)
@@ -407,17 +531,28 @@
         _ => L["SeverityInfo"],
     };
 
+    /// <summary>
+    /// A progress event (at most about four per second and run) re-renders the live cards. At most every <see cref="LiveRefreshInterval"/>
+    /// the project status, the run table and the diagnostics are re-read in the background, without skeletons and without the Refresh
+    /// button's spinner (before, both showed every five seconds while a run was active: the flicker), and the counts every
+    /// <see cref="LiveCountsInterval"/>.
+    /// </summary>
     private void OnProgress(IndexProgress progress) => _ = InvokeAsync(async () =>
     {
-        // Keep the run table reasonably fresh while a run is active (at most every 5 seconds).
-        if (DateTime.UtcNow - lastRefresh > TimeSpan.FromSeconds(5) && !loading) await RefreshAsync();
         StateHasChanged();
+        var now = DateTime.UtcNow;
+        if (now - lastLiveRefresh < LiveRefreshInterval) return;
+        lastLiveRefresh = now;
+        var withCounts = now - lastCountsRefresh >= LiveCountsInterval;
+        if (withCounts) lastCountsRefresh = now;
+        await Task.WhenAll(LoadStatusAsync(silent: true), LoadRunsAsync(silent: true), LoadDiagnosticsAsync(silent: true),
+            withCounts ? LoadCountsAsync(silent: true) : Task.CompletedTask);
     });
 
     private void OnCompleted(string projectId) => _ = InvokeAsync(async () =>
     {
-        await RefreshAsync();
-        StateHasChanged();
+        lastLiveRefresh = lastCountsRefresh = DateTime.UtcNow;
+        await LoadAsync(silent: true);
     });
 
     protected override void OnDispose()

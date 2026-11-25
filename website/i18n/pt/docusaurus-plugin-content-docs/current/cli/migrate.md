@@ -77,7 +77,7 @@ Saída:
 ```text
 Verified backup: /srv/contextindex/backups/20261122T211956Z-pre-upgrade-0.9.0
 Applied 2 migration(s): 20261122005153_SearchQualityDays, 20261122170304_UsageBuckets
-All project databases are at knowledge schema version 1.
+All project databases are at knowledge schema version 3.
 ```
 
 ou, quando não há nada pendente, <span class="ci-msg">The management database is up to date.</span> Os avisos são enviados para stderr como

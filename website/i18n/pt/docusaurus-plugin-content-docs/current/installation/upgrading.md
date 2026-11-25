@@ -62,9 +62,21 @@ As **bases de dados de projetos** seguem as mesmas regras quando são abertas: u
 `AutomaticUpgrade=Always`), cada uma numa única transação. Uma base de dados de projeto de uma versão mais recente torna indisponível apenas esse projeto; nunca
 é modificada.
 
+### Versão 3 do esquema de conhecimento: estatísticas de projetos mais rápidas {#knowledge-schema-version-3}
+
+A versão 3 do esquema de conhecimento é a atual. Acrescenta dois índices a cada base de dados de projeto (e às tabelas de conhecimento
+partilhadas da base de dados de gestão), e as estatísticas dos projetos (documentos por tipo com o respetivo tamanho, relações por grau de
+certeza) passam a ser lidas destes índices em vez das linhas das tabelas: num projeto com um milhão de relações, a página *Indexação*, a
+Vista geral e as listas de projetos deixam de esperar dezenas de segundos por estas contagens.
+
+- O passo **apenas acrescenta índices** e não altera dados: as bases de dados SQLite são atualizadas sem cópia de segurança e as bases de
+  dados de projetos PostgreSQL sem `--confirm-backup` (também com a predefinição `AutomaticUpgrade=Safe`).
+- Os índices são criados uma única vez, quando a nova versão abre uma base de dados de projeto: segundos em projetos pequenos, cerca de meio
+  minuto num projeto com um milhão de relações. Entretanto, as pesquisas e as estatísticas desse projeto aguardam.
+
 ### Versão 2 do esquema de conhecimento: pesquisa por palavras-chave no PostgreSQL {#knowledge-schema-version-2}
 
-A versão 2 do esquema de conhecimento é a atual. Altera apenas as bases de dados de projetos **PostgreSQL** (e as tabelas de conhecimento partilhadas de uma
+A versão 2 do esquema de conhecimento altera apenas as bases de dados de projetos **PostgreSQL** (e as tabelas de conhecimento partilhadas de uma
 base de dados de gestão PostgreSQL): a pesquisa por palavras-chave passa a dividir o texto em tokens e a ordenar os resultados exatamente como no SQLite (tokens do FTS5 e BM25); consulte
 [Pesquisa por palavras-chave no PostgreSQL](../administration/database#keyword-search-on-postgresql).
 

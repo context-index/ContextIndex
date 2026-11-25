@@ -9,7 +9,8 @@ namespace ContextIndex.Infrastructure.PostgreSql;
 /// <summary>
 /// Version check and upgrades of PostgreSQL knowledge databases (<c>kn_meta.schema_version</c>). Same rules as SQLite, except that
 /// ContextIndex cannot back up a PostgreSQL database: an older schema is upgraded only with
-/// <see cref="KnowledgeSchemaPolicy.AllowUpgradeWithoutBackup"/> (operator-confirmed backup). Upgrades run in one transaction under
+/// <see cref="KnowledgeSchemaPolicy.AllowUpgradeWithoutBackup"/> (operator-confirmed backup), unless every pending step is one that cannot
+/// lose data (<see cref="KnowledgeSchemaStep.RequiresBackup"/> false: indexes only). Upgrades run in one transaction under
 /// a transaction-level advisory lock, so concurrent processes serialize and an interrupted upgrade leaves the old version intact.
 /// </summary>
 public sealed class PostgresKnowledgeSchemaManager
@@ -46,7 +47,9 @@ public sealed class PostgresKnowledgeSchemaManager
         }
         if (version == CurrentVersion) return;
         if (!policy.AllowUpgrade) throw new KnowledgeSchemaException(KnowledgeSchemaMessages.UpgradeNotAllowed(label, version.Value, CurrentVersion));
-        if (!policy.AllowUpgradeWithoutBackup) throw new KnowledgeSchemaException(KnowledgeSchemaMessages.UpgradeNeedsBackup(label, version.Value, CurrentVersion));
+        // Steps that cannot lose data (indexes only) need no backup; any other pending step needs the operator's confirmation.
+        var needsBackup = Steps.Skip(version.Value - 1).Any(s => s.RequiresBackup);
+        if (needsBackup && !policy.AllowUpgradeWithoutBackup) throw new KnowledgeSchemaException(KnowledgeSchemaMessages.UpgradeNeedsBackup(label, version.Value, CurrentVersion));
         await ApplyStepsAsync(connection, label, cancellationToken);
     }
 

@@ -232,6 +232,12 @@
     protected override async Task OnParametersSetAsync()
     {
         if (TabParameter is "indexing" or "quality" or "usage") tab = TabParameter;
+        // Prerendering sends the skeleton at once; the interactive circuit loads the data (the project statistics can take seconds).
+        if (Prerendering)
+        {
+            loading = true;
+            return;
+        }
         if (loadedId == Id) return;
         loadedId = Id;
         stats = null;

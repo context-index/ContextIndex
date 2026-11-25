@@ -11,9 +11,10 @@ one of them. How operators apply an upgrade is in [Upgrading](../installation/up
 | **Management schema** | The management database (users, projects, runs, settings, OAuth, audit, …) | EF Core migrations, one set per provider | `src/ContextIndex.Infrastructure/Persistence` (`ContextIndexDbContext`), `src/ContextIndex.Infrastructure.Sqlite/Migrations`, `src/ContextIndex.Infrastructure.PostgreSql/Migrations` |
 | **Knowledge schema** | Every project database and the shared `kn_*` tables of the management database | `kn_meta.schema_version` and upgrade steps | `SqliteKnowledgeSchema`, `PostgresKnowledgeSchema`, their `…KnowledgeSchemaManager`, `KnowledgeSchemaVersion` (`src/ContextIndex.Infrastructure/Storage/ProjectStorageProvisioner.cs`) |
 
-The knowledge schema version 2 is current. Its one upgrade step (version 1 to 2) adds PostgreSQL's keyword index with the SQLite
-store's tokenization and BM25 (`kn_chunks.search_vector`); SQLite databases only record the new version, without a backup, because
-nothing else changes. The mechanism is also exercised by tests with a test step (`KnowledgeSchemaUpgradeTests`).
+The knowledge schema version 3 is current. The step from version 1 to 2 adds PostgreSQL's keyword index with the SQLite store's
+tokenization and BM25 (`kn_chunks.search_vector`); SQLite databases only record the new version, without a backup, because nothing else
+changes. The step from version 2 to 3 adds two covering indexes for the project statistics on both providers; a step that adds only
+indexes declares `RequiresBackup: false`, so SQLite makes no backup copy and PostgreSQL needs no confirmed backup for it. The mechanism is also exercised by tests with a test step (`KnowledgeSchemaUpgradeTests`).
 
 ## Who applies migrations {#who-applies-migrations}
 

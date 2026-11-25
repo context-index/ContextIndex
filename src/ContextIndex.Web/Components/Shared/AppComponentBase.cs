@@ -38,6 +38,14 @@ public abstract class AppComponentBase : CultureAwareComponentBase, IDisposable
     /// <summary>Cancelled when the component is disposed (navigation away, circuit closed).</summary>
     protected CancellationToken Aborted => aborted;
 
+    /// <summary>
+    /// True while the page is prerendered for an interactive render mode: the HTML is sent before the circuit starts, and the circuit
+    /// initializes the page again. Pages whose data takes noticeable time render their skeletons then and load nothing: the prerender
+    /// waits for <c>OnInitializedAsync</c>, so slow queries there hold back the whole response (opening the page, a reload, a language
+    /// switch) and run twice.
+    /// </summary>
+    protected bool Prerendering => AssignedRenderMode is not null && !RendererInfo.IsInteractive;
+
     /// <summary>The caller's permissions as of the last service call.</summary>
     protected AccessScope? CurrentScope { get; private set; }
 
