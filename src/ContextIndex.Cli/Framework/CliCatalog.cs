@@ -148,6 +148,25 @@ public static class Api
         return result;
     }
 
+    /// <summary>The settable names of a settings document (dotted paths of its scalar and list values) with their JSON type and value.</summary>
+    public static JsonArray Keys(JsonNode? node, string prefix = "")
+    {
+        var keys = new JsonArray();
+        if (node is JsonObject obj)
+        {
+            foreach (var (key, value) in obj)
+            {
+                var path = prefix.Length == 0 ? key : prefix + "." + key;
+                if (value is JsonObject) foreach (var child in Keys(value, path)) keys.Add(child?.DeepClone());
+                else keys.Add(new JsonObject
+                {
+                    ["name"] = path, ["type"] = value?.GetValueKind().ToString().ToLowerInvariant() ?? "null", ["value"] = value?.DeepClone(),
+                });
+            }
+        }
+        return keys;
+    }
+
     /// <summary>The changed properties between two JSON documents ("path: old → new"), for the confirmation and the output.</summary>
     public static IReadOnlyList<string> Changes(JsonNode? before, JsonNode? after, string prefix = "")
     {

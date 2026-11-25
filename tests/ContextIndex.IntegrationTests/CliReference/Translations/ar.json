@@ -577,5 +577,7 @@
   "Remote mode: the server's address (default: CONTEXTINDEX_SERVER). The API key comes from CONTEXTINDEX_API_KEY or --api-key-file.": "الوضع البعيد: عنوان الخادم (الافتراضي: CONTEXTINDEX_SERVER). يُؤخذ مفتاح API من CONTEXTINDEX_API_KEY أو --api-key-file.",
   "Remote mode: a file that contains the API key (instead of CONTEXTINDEX_API_KEY).": "الوضع البعيد: ملف يحتوي على مفتاح API (بدلًا من CONTEXTINDEX_API_KEY).",
   "Print the result as JSON (the API's JSON in remote mode).": "طباعة النتيجة بصيغة JSON (وفي الوضع البعيد، JSON كما يعيده API).",
-  "Show the help of the command.": "عرض تعليمات الأمر."
+  "Show the help of the command.": "عرض تعليمات الأمر.",
+  "Every system setting as a flat name with its type and current value (the names --set takes).": "كل إعداد من إعدادات النظام باسم مسطّح مع نوعه وقيمته الحالية (الأسماء التي يقبلها --set).",
+  "Generated from the settings themselves: a setting added in a new version is listed and settable without a change of the CLI.": "يُولَّد من الإعدادات نفسها: أي إعداد يُضاف في إصدار جديد يظهر في القائمة ويمكن ضبطه دون أي تغيير في أداة سطر الأوامر."
 }

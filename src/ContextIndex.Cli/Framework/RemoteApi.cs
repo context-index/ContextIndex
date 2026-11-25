@@ -26,7 +26,12 @@ public sealed class RemoteApi : IDisposable
     /// <summary>Test hook: a handler instead of the network (the integration tests point it at an in-memory test server).</summary>
     public static Func<HttpMessageHandler>? HandlerFactory { get; set; }
 
-    public static RemoteApi Create(string server, string? apiKeyFile)
+    /// <summary>The header that tells the server which CLI command made the request (feature usage; sent with the first request only).</summary>
+    public const string CommandHeader = "X-ContextIndex-Cli";
+
+    private string? usageKey;
+
+    public static RemoteApi Create(string server, string? apiKeyFile, string? usageKey = null)
     {
         if (!Uri.TryCreate(server.TrimEnd('/') + "/", UriKind.Absolute, out var baseAddress) || baseAddress.Scheme is not ("http" or "https"))
             throw new CliException($"--server must be an http or https address, not '{server}'.");
@@ -36,7 +41,7 @@ public sealed class RemoteApi : IDisposable
         http.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", key);
         http.DefaultRequestHeaders.UserAgent.Add(new ProductInfoHeaderValue("contextindex-cli", Core.Versioning.ProductInfo.Current.Version.Split('+')[0]));
         http.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
-        return new RemoteApi(http);
+        return new RemoteApi(http) { usageKey = usageKey };
     }
 
     private static string ReadKey(string? file)
@@ -84,6 +89,8 @@ public sealed class RemoteApi : IDisposable
     public async Task<HttpResponseMessage> SendRawAsync(HttpMethod method, string path, HttpContent? content, CancellationToken cancellationToken = default)
     {
         using var request = new HttpRequestMessage(method, path.TrimStart('/')) { Content = content };
+        // The command (never its arguments) for the server's feature usage, once per command run.
+        if (Interlocked.Exchange(ref usageKey, null) is { } key) request.Headers.TryAddWithoutValidation(CommandHeader, key);
         HttpResponseMessage response;
         try
         {

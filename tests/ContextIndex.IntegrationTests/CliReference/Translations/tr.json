@@ -577,5 +577,7 @@
   "Remote mode: the server's address (default: CONTEXTINDEX_SERVER). The API key comes from CONTEXTINDEX_API_KEY or --api-key-file.": "Uzak mod: sunucunun adresi (varsayılan: CONTEXTINDEX_SERVER). API anahtarı CONTEXTINDEX_API_KEY değişkeninden veya --api-key-file seçeneğinden alınır.",
   "Remote mode: a file that contains the API key (instead of CONTEXTINDEX_API_KEY).": "Uzak mod: API anahtarını içeren bir dosya (CONTEXTINDEX_API_KEY yerine).",
   "Print the result as JSON (the API's JSON in remote mode).": "Sonucu JSON olarak yazdırır (uzak modda API'nin JSON'u).",
-  "Show the help of the command.": "Komutun yardımını gösterir."
+  "Show the help of the command.": "Komutun yardımını gösterir.",
+  "Every system setting as a flat name with its type and current value (the names --set takes).": "Her sistem ayarı, türü ve geçerli değeriyle düz bir ad olarak (--set'in kabul ettiği adlar).",
+  "Generated from the settings themselves: a setting added in a new version is listed and settable without a change of the CLI.": "Ayarların kendisinden üretilir: yeni bir sürümde eklenen bir ayar, CLI değiştirilmeden listelenir ve ayarlanabilir."
 }

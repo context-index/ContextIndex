@@ -19,6 +19,16 @@ public static class SystemCommands
     {
         yield return new("settings show", "", "The system settings (indexing defaults, file types, limits, retention).", CliModes.Both, [], "GET /api/v1/admin/settings", [],
             SettingsShowAsync);
+        yield return new("settings keys", "", "Every system setting as a flat name with its type and current value (the names --set takes).", CliModes.Both, [],
+            "GET /api/v1/admin/settings", [], async c =>
+            {
+                JsonNode current = c.IsRemote
+                    ? await c.Remote.GetAsync("api/v1/admin/settings") ?? new JsonObject()
+                    : JsonSerializer.SerializeToNode(await c.Services.GetRequiredService<ISettingsStore>().GetAsync(), CliOutput.Web)!;
+                c.PrintNode(Keys(current), "name", "type", "value");
+                return 0;
+            },
+            Details: "Generated from the settings themselves: a setting added in a new version is listed and settable without a change of the CLI.");
         yield return new("settings set", "", "Change system settings (--set name=value or --file); shortening the audit retention asks once more.", CliModes.Both,
             SetOptions, "PUT /api/v1/admin/settings", ["settings.updated"], SettingsSetAsync,
             Details: "Local mode saves directly; a running server on the same data directory reloads the settings within two seconds (change signal).");

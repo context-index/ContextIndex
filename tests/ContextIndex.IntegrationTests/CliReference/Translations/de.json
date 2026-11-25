@@ -577,5 +577,7 @@
   "Remote mode: the server's address (default: CONTEXTINDEX_SERVER). The API key comes from CONTEXTINDEX_API_KEY or --api-key-file.": "Remote-Modus: die Adresse des Servers (Standard: CONTEXTINDEX_SERVER). Der API-Schlüssel stammt aus CONTEXTINDEX_API_KEY oder --api-key-file.",
   "Remote mode: a file that contains the API key (instead of CONTEXTINDEX_API_KEY).": "Remote-Modus: eine Datei, die den API-Schlüssel enthält (statt CONTEXTINDEX_API_KEY).",
   "Print the result as JSON (the API's JSON in remote mode).": "Das Ergebnis als JSON ausgeben (im Remote-Modus das JSON der API).",
-  "Show the help of the command.": "Die Hilfe des Befehls anzeigen."
+  "Show the help of the command.": "Die Hilfe des Befehls anzeigen.",
+  "Every system setting as a flat name with its type and current value (the names --set takes).": "Jede Systemeinstellung als flacher Name mit Typ und aktuellem Wert (die Namen, die --set annimmt).",
+  "Generated from the settings themselves: a setting added in a new version is listed and settable without a change of the CLI.": "Aus den Einstellungen selbst erzeugt: Eine in einer neuen Version hinzugekommene Einstellung wird ohne Änderung der CLI aufgelistet und lässt sich setzen."
 }

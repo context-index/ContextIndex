@@ -16,7 +16,7 @@ namespace ContextIndex.Modules.Identity;
 public sealed record CreatedApiKey(ApiKey Key, string Secret);
 
 /// <summary>Creates, lists, validates and revokes API keys. The secret is only ever shown once at creation.</summary>
-public sealed class ApiKeyService(IIdentityDb db, IProjectsDb projects, IAuditLog audit)
+public sealed class ApiKeyService(IIdentityDb db, IProjectsDb projects, IAuditLog audit, Core.Usage.FeatureUsageCounters? featureUsage = null)
 {
     public const string SecretPrefix = "cix_";
     private static readonly TimeSpan LastUsedResolution = TimeSpan.FromMinutes(5);
@@ -76,6 +76,8 @@ public sealed class ApiKeyService(IIdentityDb db, IProjectsDb projects, IAuditLo
                       (requested.Count > 0 ? "projects: " + string.Join(",", requested) : "projects: owner's access") +
                       $"; expires: {(key.ExpiresAt is { } expires ? expires.UtcDateTime.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture) : "never")}; key id: {key.Id}",
         }, cancellationToken);
+        // Feature usage: which access new keys get (feature:api-key.read|write|admin), nothing else.
+        featureUsage?.Count(Core.Usage.FeatureUsageKeys.Feature, "api-key." + normalized[^1]);
         return new CreatedApiKey(key, secret);
     }
 
