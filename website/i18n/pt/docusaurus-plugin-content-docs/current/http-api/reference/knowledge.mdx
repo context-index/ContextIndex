@@ -30,6 +30,7 @@ Como ler esta página e os exemplos de `curl`: [Referência da API](../reference
 | [`GET /api/v1/projects`](#get-projects) | Projetos acessíveis com estatísticas. | Leitura |
 | [`GET /api/v1/projects/{projectId}`](#get-projects-projectid) | Detalhes do projeto. | Leitura |
 | [`GET /api/v1/indexing/status`](#get-indexing-status) | Estado da indexação e execuções recentes. | Leitura |
+| [`GET /api/v1/projects/{projectId}/structure`](#get-projects-projectid-structure) | Sub-projects of a project (solutions, packages, modules) with their dependencies, entry points and test projects, and the folder tree. | Leitura |
 
 ## `GET /api/v1/search` {#get-search}
 
@@ -594,6 +595,45 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   "http://127.0.0.1:5184/api/v1/indexing/status"
 ```
 
+## `GET /api/v1/projects/{projectId}/structure` {#get-projects-projectid-structure}
+
+Sub-projects of a project (solutions, packages, modules) with their dependencies, entry points and test projects, and the folder tree.
+
+depth: folder tree depth (default 2, 0 omits it, at most 4); includePackages=true lists external packages; maxNodes (default 200, at most 1000).
+
+| | |
+|---|---|
+| Acesso | Leitura: qualquer cliente autenticado. Só são visíveis os projetos que o cliente pode ler; qualquer outro projeto devolve `404`. |
+| Autenticação | Chave de API em `X-Api-Key`; `Authorization: Bearer` com uma chave de API (`cix_…`) ou um token de acesso OAuth (âmbito `contextindex.read`); sessão do navegador (cookie `ContextIndex.Auth`) |
+| Limite de pedidos | [API](../versioning#rate-limits): por chave de API, caso contrário por utilizador, caso contrário por endereço do cliente |
+
+**Parâmetros**
+
+| Nome | Localização | Tipo | Obrigatório | Predefinição | Descrição |
+|---|---|---|---|---|---|
+| `projectId` | caminho | cadeia de caracteres | sim |  | ID do projeto (slug em minúsculas, o ID mostrado em Projetos). |
+| `depth` | consulta | inteiro (int32) | não |  | Níveis de relações a seguir a partir do início (predefinição 3 para rastreios, 1-2 no explorador). Aplica-se o limite do servidor (definições do sistema); valores maiores são reduzidos a esse limite.<br/>Intervalo: de 1 até 8. |
+| `includePackages` | consulta | booleano | não |  |  |
+| `maxNodes` | consulta | inteiro (int32) | não |  | Número máximo de nós no resultado. Aplica-se o limite do servidor (definições do sistema); valores maiores são reduzidos a esse limite.<br/>Intervalo: de 1 até 1000. |
+
+**Respostas**
+
+| Estado | Significado | Corpo |
+|---|---|---|
+| `200` | OK | `application/json`: [`ProjectStructureResponse`](#schema-projectstructureresponse) |
+| `400` | Pedido inválido | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `401` | Não autorizado | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `403` | Proibido | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `404` | Não encontrado | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `429` | Demasiados pedidos | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+
+**Exemplo**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/projects/shop-backend/structure"
+```
+
 ## Esquemas {#schemas}
 
 Os objetos JSON dos pedidos e das respostas desta página. Os nomes das propriedades usam `camelCase`; as propriedades cujo valor é `null` são omitidas das respostas.
@@ -862,7 +902,25 @@ Os objetos JSON dos pedidos e das respostas desta página. Os nomes das propried
 | `errors` | inteiro (int32) | não |  |
 | `startedAt` | cadeia de caracteres (date-time) | não |  |
 | `updatedAt` | cadeia de caracteres (date-time) | não |  |
+| `counters` | [`IndexRunCounters`](#schema-indexruncounters), anulável | não |  |
 | `percent` | número (double) | não |  |
+
+### `IndexRunCounters` {#schema-indexruncounters}
+
+| Propriedade | Tipo | Obrigatório | Descrição |
+|---|---|---|---|
+| `filesDiscovered` | inteiro (int32) | sim |  |
+| `filesAdded` | inteiro (int32) | sim |  |
+| `filesChanged` | inteiro (int32) | sim |  |
+| `filesUnchanged` | inteiro (int32) | sim |  |
+| `filesDeleted` | inteiro (int32) | sim |  |
+| `filesRenamed` | inteiro (int32) | sim |  |
+| `filesFailed` | inteiro (int32) | sim |  |
+| `filesSkipped` | inteiro (int32) | sim |  |
+| `chunksWritten` | inteiro (int32) | sim |  |
+| `chunksEmbedded` | inteiro (int32) | sim |  |
+| `entitiesExtracted` | inteiro (int32) | sim |  |
+| `relationsExtracted` | inteiro (int32) | sim |  |
 
 ### `IndexRunSummary` {#schema-indexrunsummary}
 
@@ -995,6 +1053,31 @@ Os objetos JSON dos pedidos e das respostas desta página. Os nomes das propried
 | `storage` | cadeia de caracteres, anulável | não |  |
 | `subProjects` | [`SubProjectsSummary`](#schema-subprojectssummary), anulável | não |  |
 
+### `ProjectStructure` {#schema-projectstructure}
+
+| Propriedade | Tipo | Obrigatório | Descrição |
+|---|---|---|---|
+| `projectId` | cadeia de caracteres | sim |  |
+| `projectName` | cadeia de caracteres | sim |  |
+| `subProjectCount` | inteiro (int32) | não |  |
+| `solutions` | array de [`StructureContainer`](#schema-structurecontainer) | não |  |
+| `subProjects` | array de [`SubProjectInfo`](#schema-subprojectinfo) | não |  |
+| `dependencies` | array de [`StructureDependency`](#schema-structuredependency) | não |  |
+| `entryPoints` | array de [`StructureEntryPoint`](#schema-structureentrypoint) | não |  |
+| `testProjects` | array de cadeias de caracteres | não |  |
+| `folderTree` | array de [`StructureFolder`](#schema-structurefolder) | não |  |
+| `sourceFolders` | array de [`StructureSourceFolder`](#schema-structuresourcefolder) | não |  |
+| `indexedFiles` | inteiro (int64) | não |  |
+| `truncated` | booleano | não |  |
+| `notes` | array de cadeias de caracteres | não |  |
+
+### `ProjectStructureResponse` {#schema-projectstructureresponse}
+
+| Propriedade | Tipo | Obrigatório | Descrição |
+|---|---|---|---|
+| `projects` | array de [`ProjectStructure`](#schema-projectstructure) | sim |  |
+| `notes` | array de cadeias de caracteres | não |  |
+
 ### `RelatedEntitySummary` {#schema-relatedentitysummary}
 
 | Propriedade | Tipo | Obrigatório | Descrição |
@@ -1083,6 +1166,64 @@ Os objetos JSON dos pedidos e das respostas desta página. Os nomes das propried
 | `status` | cadeia de caracteres | sim |  |
 | `error` | cadeia de caracteres, anulável | não |  |
 
+### `StructureContainer` {#schema-structurecontainer}
+
+| Propriedade | Tipo | Obrigatório | Descrição |
+|---|---|---|---|
+| `key` | cadeia de caracteres | sim |  |
+| `name` | cadeia de caracteres | sim |  |
+| `kind` | cadeia de caracteres | sim |  |
+| `ecosystem` | cadeia de caracteres | sim |  |
+| `manifest` | cadeia de caracteres | sim |  |
+| `members` | array de cadeias de caracteres | não |  |
+
+### `StructureDependency` {#schema-structuredependency}
+
+| Propriedade | Tipo | Obrigatório | Descrição |
+|---|---|---|---|
+| `from` | cadeia de caracteres | sim |  |
+| `to` | cadeia de caracteres | sim |  |
+| `external` | booleano | não |  |
+
+### `StructureEntryPoint` {#schema-structureentrypoint}
+
+| Propriedade | Tipo | Obrigatório | Descrição |
+|---|---|---|---|
+| `name` | cadeia de caracteres | sim |  |
+| `type` | cadeia de caracteres | sim |  |
+| `certainty` | cadeia de caracteres | sim |  |
+| `location` | cadeia de caracteres, anulável | não |  |
+
+### `StructureFolder` {#schema-structurefolder}
+
+| Propriedade | Tipo | Obrigatório | Descrição |
+|---|---|---|---|
+| `path` | cadeia de caracteres | sim |  |
+| `depth` | inteiro (int32) | sim |  |
+| `files` | inteiro (int32) | sim |  |
+| `kinds` | mapa de cadeias de caracteres para valores do tipo inteiro (int32) | não |  |
+| `subProject` | cadeia de caracteres, anulável | não |  |
+
+### `StructurePackage` {#schema-structurepackage}
+
+| Propriedade | Tipo | Obrigatório | Descrição |
+|---|---|---|---|
+| `name` | cadeia de caracteres | sim |  |
+| `version` | cadeia de caracteres, anulável | sim |  |
+| `scope` | cadeia de caracteres, anulável | sim |  |
+
+### `StructureSourceFolder` {#schema-structuresourcefolder}
+
+| Propriedade | Tipo | Obrigatório | Descrição |
+|---|---|---|---|
+| `name` | cadeia de caracteres | sim |  |
+| `kind` | cadeia de caracteres | sim |  |
+| `enabled` | booleano | sim |  |
+| `gitMode` | cadeia de caracteres | sim |  |
+| `gitRef` | cadeia de caracteres, anulável | não |  |
+| `path` | cadeia de caracteres, anulável | não |  |
+| `lastIndexedAt` | cadeia de caracteres (date-time), anulável | não |  |
+
 ### `SubProjectBrief` {#schema-subprojectbrief}
 
 | Propriedade | Tipo | Obrigatório | Descrição |
@@ -1090,6 +1231,32 @@ Os objetos JSON dos pedidos e das respostas desta página. Os nomes das propried
 | `name` | cadeia de caracteres | sim |  |
 | `type` | cadeia de caracteres | sim |  |
 | `ecosystem` | cadeia de caracteres | sim |  |
+
+### `SubProjectInfo` {#schema-subprojectinfo}
+
+| Propriedade | Tipo | Obrigatório | Descrição |
+|---|---|---|---|
+| `key` | cadeia de caracteres | sim |  |
+| `name` | cadeia de caracteres | sim |  |
+| `ecosystem` | cadeia de caracteres | sim |  |
+| `type` | cadeia de caracteres | sim |  |
+| `frameworks` | cadeia de caracteres, anulável | não |  |
+| `sdk` | cadeia de caracteres, anulável | não |  |
+| `outputType` | cadeia de caracteres, anulável | não |  |
+| `assemblyName` | cadeia de caracteres, anulável | não |  |
+| `language` | cadeia de caracteres, anulável | não |  |
+| `version` | cadeia de caracteres, anulável | não |  |
+| `description` | cadeia de caracteres, anulável | não |  |
+| `path` | cadeia de caracteres | sim |  |
+| `manifest` | cadeia de caracteres | sim |  |
+| `manifestLine` | inteiro (int32) | não |  |
+| `certainty` | cadeia de caracteres | não |  |
+| `files` | inteiro (int32) | não |  |
+| `filesByKind` | mapa de cadeias de caracteres para valores do tipo inteiro (int32), anulável | não |  |
+| `dependsOn` | array de cadeias de caracteres | não |  |
+| `usedBy` | array de cadeias de caracteres | não |  |
+| `packageCount` | inteiro (int32) | não |  |
+| `packages` | array de [`StructurePackage`](#schema-structurepackage), anulável | não |  |
 
 ### `SubProjectsSummary` {#schema-subprojectssummary}
 

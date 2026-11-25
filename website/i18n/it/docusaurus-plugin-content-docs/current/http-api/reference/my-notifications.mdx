@@ -31,8 +31,8 @@ La matrice delle sottoscrizioni del chiamante (solo i tipi di evento che il chia
 
 | | |
 |---|---|
-| Accesso | Sessione: un utente che ha effettuato l'accesso. Gli endpoint di un progetto verificano anche il permesso su quel progetto ([chi può chiamare cosa](../authentication#who-may-call-what)). |
-| Autenticazione | Solo sessione del browser (cookie `ContextIndex.Auth`): le chiavi API e i token OAuth ricevono `403` |
+| Accesso | Session: a signed-in user, or an API key with the `write` scope. Endpoints of a project also check the permission on that project ([who may call what](../authentication#who-may-call-what)). |
+| Autenticazione | Chiave API in `X-Api-Key`; `Authorization: Bearer` con una chiave API (`cix_…`) o un token di accesso OAuth (ambito `contextindex.read`); sessione del browser (cookie `ContextIndex.Auth`); API keys need the scope `write`; OAuth access tokens get `403` |
 | Limite di frequenza | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
 
 **Risposte**
@@ -49,7 +49,7 @@ La matrice delle sottoscrizioni del chiamante (solo i tipi di evento che il chia
 **Esempio**
 
 ```bash
-curl -b "$CONTEXTINDEX_COOKIE" \
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   "http://127.0.0.1:5184/api/v1/account/notifications"
 ```
 
@@ -59,8 +59,8 @@ Attivare o disattivare i tipi di evento per canale. 403 per i tipi riservati agl
 
 | | |
 |---|---|
-| Accesso | Sessione: un utente che ha effettuato l'accesso. Gli endpoint di un progetto verificano anche il permesso su quel progetto ([chi può chiamare cosa](../authentication#who-may-call-what)). |
-| Autenticazione | Solo sessione del browser (cookie `ContextIndex.Auth`): le chiavi API e i token OAuth ricevono `403` |
+| Accesso | Session: a signed-in user, or an API key with the `write` scope. Endpoints of a project also check the permission on that project ([who may call what](../authentication#who-may-call-what)). |
+| Autenticazione | Chiave API in `X-Api-Key`; `Authorization: Bearer` con una chiave API (`cix_…`) o un token di accesso OAuth (ambito `contextindex.read`); sessione del browser (cookie `ContextIndex.Auth`); API keys need the scope `write`; OAuth access tokens get `403` |
 | Intestazione CSRF | `X-Requested-With: ContextIndex` con la sessione del browser ([perché](../authentication#the-csrf-header)) |
 | Limite di frequenza | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
 
@@ -103,7 +103,7 @@ Esempio (Esecuzioni di indicizzazione non riuscite via e-mail):
 
 ```bash
 curl -X PUT \
-  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   -H "X-Requested-With: ContextIndex" \
   -H "Content-Type: application/json" \
   -d '[{"type":"indexing.failed","channel":"email","enabled":true}]' \
@@ -116,8 +116,8 @@ Ripristinare i valori predefiniti dell'amministratore.
 
 | | |
 |---|---|
-| Accesso | Sessione: un utente che ha effettuato l'accesso. Gli endpoint di un progetto verificano anche il permesso su quel progetto ([chi può chiamare cosa](../authentication#who-may-call-what)). |
-| Autenticazione | Solo sessione del browser (cookie `ContextIndex.Auth`): le chiavi API e i token OAuth ricevono `403` |
+| Accesso | Session: a signed-in user, or an API key with the `write` scope. Endpoints of a project also check the permission on that project ([who may call what](../authentication#who-may-call-what)). |
+| Autenticazione | Chiave API in `X-Api-Key`; `Authorization: Bearer` con una chiave API (`cix_…`) o un token di accesso OAuth (ambito `contextindex.read`); sessione del browser (cookie `ContextIndex.Auth`); API keys need the scope `write`; OAuth access tokens get `403` |
 | Intestazione CSRF | `X-Requested-With: ContextIndex` con la sessione del browser ([perché](../authentication#the-csrf-header)) |
 | Limite di frequenza | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
 
@@ -142,7 +142,7 @@ Ripristinare i valori predefiniti dell'amministratore.
 
 ```bash
 curl -X DELETE \
-  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   -H "X-Requested-With: ContextIndex" \
   "http://127.0.0.1:5184/api/v1/account/notifications/preferences"
 ```
@@ -153,8 +153,8 @@ Ore di silenzio (minuti dopo la mezzanotte, fuso orario) e lingua dei messaggi.
 
 | | |
 |---|---|
-| Accesso | Sessione: un utente che ha effettuato l'accesso. Gli endpoint di un progetto verificano anche il permesso su quel progetto ([chi può chiamare cosa](../authentication#who-may-call-what)). |
-| Autenticazione | Solo sessione del browser (cookie `ContextIndex.Auth`): le chiavi API e i token OAuth ricevono `403` |
+| Accesso | Session: a signed-in user, or an API key with the `write` scope. Endpoints of a project also check the permission on that project ([who may call what](../authentication#who-may-call-what)). |
+| Autenticazione | Chiave API in `X-Api-Key`; `Authorization: Bearer` con una chiave API (`cix_…`) o un token di accesso OAuth (ambito `contextindex.read`); sessione del browser (cookie `ContextIndex.Auth`); API keys need the scope `write`; OAuth access tokens get `403` |
 | Intestazione CSRF | `X-Requested-With: ContextIndex` con la sessione del browser ([perché](../authentication#the-csrf-header)) |
 | Limite di frequenza | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
 
@@ -196,7 +196,7 @@ Esempio (Ore di silenzio 22:00-07:00 a Berlino):
 
 ```bash
 curl -X PUT \
-  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   -H "X-Requested-With: ContextIndex" \
   -H "Content-Type: application/json" \
   -d '{"quietHoursStart":22,"quietHoursEnd":7,"timeZoneId":"Europe/Berlin","language":"de"}' \
@@ -209,8 +209,8 @@ Un codice monouso (15 minuti) da inviare al bot; la risposta contiene il link t.
 
 | | |
 |---|---|
-| Accesso | Sessione: un utente che ha effettuato l'accesso. Gli endpoint di un progetto verificano anche il permesso su quel progetto ([chi può chiamare cosa](../authentication#who-may-call-what)). |
-| Autenticazione | Solo sessione del browser (cookie `ContextIndex.Auth`): le chiavi API e i token OAuth ricevono `403` |
+| Accesso | Session: a signed-in user, or an API key with the `write` scope. Endpoints of a project also check the permission on that project ([who may call what](../authentication#who-may-call-what)). |
+| Autenticazione | Chiave API in `X-Api-Key`; `Authorization: Bearer` con una chiave API (`cix_…`) o un token di accesso OAuth (ambito `contextindex.read`); sessione del browser (cookie `ContextIndex.Auth`); API keys need the scope `write`; OAuth access tokens get `403` |
 | Intestazione CSRF | `X-Requested-With: ContextIndex` con la sessione del browser ([perché](../authentication#the-csrf-header)) |
 | Limite di frequenza | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
 
@@ -235,7 +235,7 @@ Un codice monouso (15 minuti) da inviare al bot; la risposta contiene il link t.
 
 ```bash
 curl -X POST \
-  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   -H "X-Requested-With: ContextIndex" \
   "http://127.0.0.1:5184/api/v1/account/notifications/telegram/code"
 ```
@@ -246,8 +246,8 @@ Cercare ora il codice tra i messaggi recenti del bot (avviene anche in backgroun
 
 | | |
 |---|---|
-| Accesso | Sessione: un utente che ha effettuato l'accesso. Gli endpoint di un progetto verificano anche il permesso su quel progetto ([chi può chiamare cosa](../authentication#who-may-call-what)). |
-| Autenticazione | Solo sessione del browser (cookie `ContextIndex.Auth`): le chiavi API e i token OAuth ricevono `403` |
+| Accesso | Session: a signed-in user, or an API key with the `write` scope. Endpoints of a project also check the permission on that project ([who may call what](../authentication#who-may-call-what)). |
+| Autenticazione | Chiave API in `X-Api-Key`; `Authorization: Bearer` con una chiave API (`cix_…`) o un token di accesso OAuth (ambito `contextindex.read`); sessione del browser (cookie `ContextIndex.Auth`); API keys need the scope `write`; OAuth access tokens get `403` |
 | Intestazione CSRF | `X-Requested-With: ContextIndex` con la sessione del browser ([perché](../authentication#the-csrf-header)) |
 | Limite di frequenza | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
 
@@ -272,7 +272,7 @@ Cercare ora il codice tra i messaggi recenti del bot (avviene anche in backgroun
 
 ```bash
 curl -X POST \
-  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   -H "X-Requested-With: ContextIndex" \
   "http://127.0.0.1:5184/api/v1/account/notifications/telegram/verify"
 ```
@@ -283,8 +283,8 @@ Scollegare la chat Telegram.
 
 | | |
 |---|---|
-| Accesso | Sessione: un utente che ha effettuato l'accesso. Gli endpoint di un progetto verificano anche il permesso su quel progetto ([chi può chiamare cosa](../authentication#who-may-call-what)). |
-| Autenticazione | Solo sessione del browser (cookie `ContextIndex.Auth`): le chiavi API e i token OAuth ricevono `403` |
+| Accesso | Session: a signed-in user, or an API key with the `write` scope. Endpoints of a project also check the permission on that project ([who may call what](../authentication#who-may-call-what)). |
+| Autenticazione | Chiave API in `X-Api-Key`; `Authorization: Bearer` con una chiave API (`cix_…`) o un token di accesso OAuth (ambito `contextindex.read`); sessione del browser (cookie `ContextIndex.Auth`); API keys need the scope `write`; OAuth access tokens get `403` |
 | Intestazione CSRF | `X-Requested-With: ContextIndex` con la sessione del browser ([perché](../authentication#the-csrf-header)) |
 | Limite di frequenza | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
 
@@ -309,7 +309,7 @@ Scollegare la chat Telegram.
 
 ```bash
 curl -X DELETE \
-  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   -H "X-Requested-With: ContextIndex" \
   "http://127.0.0.1:5184/api/v1/account/notifications/telegram"
 ```
@@ -320,8 +320,8 @@ Impostare il webhook personale (solo se un amministratore consente i webhook per
 
 | | |
 |---|---|
-| Accesso | Sessione: un utente che ha effettuato l'accesso. Gli endpoint di un progetto verificano anche il permesso su quel progetto ([chi può chiamare cosa](../authentication#who-may-call-what)). |
-| Autenticazione | Solo sessione del browser (cookie `ContextIndex.Auth`): le chiavi API e i token OAuth ricevono `403` |
+| Accesso | Session: a signed-in user, or an API key with the `write` scope. Endpoints of a project also check the permission on that project ([who may call what](../authentication#who-may-call-what)). |
+| Autenticazione | Chiave API in `X-Api-Key`; `Authorization: Bearer` con una chiave API (`cix_…`) o un token di accesso OAuth (ambito `contextindex.read`); sessione del browser (cookie `ContextIndex.Auth`); API keys need the scope `write`; OAuth access tokens get `403` |
 | Intestazione CSRF | `X-Requested-With: ContextIndex` con la sessione del browser ([perché](../authentication#the-csrf-header)) |
 | Limite di frequenza | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
 
@@ -368,7 +368,7 @@ Esempio (Canale Microsoft Teams, avvisi ed errori):
 
 ```bash
 curl -X PUT \
-  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   -H "X-Requested-With: ContextIndex" \
   -H "Content-Type: application/json" \
   -d '{"name":"Ops channel","url":"https://example.webhook.office.com/webhookb2/abc","format":"teams","eventTypes":["indexing.failed"],"minSeverity":"warning","language":"en","enabled":true}' \
@@ -381,8 +381,8 @@ Rimuovere il webhook personale.
 
 | | |
 |---|---|
-| Accesso | Sessione: un utente che ha effettuato l'accesso. Gli endpoint di un progetto verificano anche il permesso su quel progetto ([chi può chiamare cosa](../authentication#who-may-call-what)). |
-| Autenticazione | Solo sessione del browser (cookie `ContextIndex.Auth`): le chiavi API e i token OAuth ricevono `403` |
+| Accesso | Session: a signed-in user, or an API key with the `write` scope. Endpoints of a project also check the permission on that project ([who may call what](../authentication#who-may-call-what)). |
+| Autenticazione | Chiave API in `X-Api-Key`; `Authorization: Bearer` con una chiave API (`cix_…`) o un token di accesso OAuth (ambito `contextindex.read`); sessione del browser (cookie `ContextIndex.Auth`); API keys need the scope `write`; OAuth access tokens get `403` |
 | Intestazione CSRF | `X-Requested-With: ContextIndex` con la sessione del browser ([perché](../authentication#the-csrf-header)) |
 | Limite di frequenza | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
 
@@ -407,7 +407,7 @@ Rimuovere il webhook personale.
 
 ```bash
 curl -X DELETE \
-  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   -H "X-Requested-With: ContextIndex" \
   "http://127.0.0.1:5184/api/v1/account/notifications/webhook"
 ```
@@ -418,8 +418,8 @@ Inviare un messaggio di prova alla destinazione del chiamante su un canale.
 
 | | |
 |---|---|
-| Accesso | Sessione: un utente che ha effettuato l'accesso. Gli endpoint di un progetto verificano anche il permesso su quel progetto ([chi può chiamare cosa](../authentication#who-may-call-what)). |
-| Autenticazione | Solo sessione del browser (cookie `ContextIndex.Auth`): le chiavi API e i token OAuth ricevono `403` |
+| Accesso | Session: a signed-in user, or an API key with the `write` scope. Endpoints of a project also check the permission on that project ([who may call what](../authentication#who-may-call-what)). |
+| Autenticazione | Chiave API in `X-Api-Key`; `Authorization: Bearer` con una chiave API (`cix_…`) o un token di accesso OAuth (ambito `contextindex.read`); sessione del browser (cookie `ContextIndex.Auth`); API keys need the scope `write`; OAuth access tokens get `403` |
 | Intestazione CSRF | `X-Requested-With: ContextIndex` con la sessione del browser ([perché](../authentication#the-csrf-header)) |
 | Limite di frequenza | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
 
@@ -459,7 +459,7 @@ Esempio (E-mail di prova a un indirizzo):
 
 ```bash
 curl -X POST \
-  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   -H "X-Requested-With: ContextIndex" \
   -H "Content-Type: application/json" \
   -d '{"channel":"email","to":"ops@example.com"}' \

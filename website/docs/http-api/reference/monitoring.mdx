@@ -32,8 +32,8 @@ In-app notifications (health alerts) visible to the caller: project alerts for r
 
 | | |
 |---|---|
-| Access | Session: a signed-in user. Endpoints of a project also check the permission on that project ([who may call what](../authentication#who-may-call-what)). |
-| Authentication | Browser session (cookie `ContextIndex.Auth`) only: API keys and OAuth tokens get `403` |
+| Access | Session: a signed-in user, or an API key with the `write` scope. Endpoints of a project also check the permission on that project ([who may call what](../authentication#who-may-call-what)). |
+| Authentication | API key in `X-Api-Key`; `Authorization: Bearer` with an API key (`cix_…`) or an OAuth access token (scope `contextindex.read`); browser session (cookie `ContextIndex.Auth`); API keys need the scope `write`; OAuth access tokens get `403` |
 | Rate limit | [API](../versioning#rate-limits): per API key, else per user, else per client address |
 
 **Parameters**
@@ -58,7 +58,7 @@ In-app notifications (health alerts) visible to the caller: project alerts for r
 **Example**
 
 ```bash
-curl -b "$CONTEXTINDEX_COOKIE" \
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   "http://127.0.0.1:5184/api/v1/monitoring/notifications"
 ```
 
@@ -68,8 +68,8 @@ Acknowledge a notification (project alerts: project managers; system alerts: adm
 
 | | |
 |---|---|
-| Access | Session: a signed-in user. Endpoints of a project also check the permission on that project ([who may call what](../authentication#who-may-call-what)). |
-| Authentication | Browser session (cookie `ContextIndex.Auth`) only: API keys and OAuth tokens get `403` |
+| Access | Session: a signed-in user, or an API key with the `write` scope. Endpoints of a project also check the permission on that project ([who may call what](../authentication#who-may-call-what)). |
+| Authentication | API key in `X-Api-Key`; `Authorization: Bearer` with an API key (`cix_…`) or an OAuth access token (scope `contextindex.read`); browser session (cookie `ContextIndex.Auth`); API keys need the scope `write`; OAuth access tokens get `403` |
 | CSRF header | `X-Requested-With: ContextIndex` with the browser session ([why](../authentication#the-csrf-header)) |
 | Rate limit | [API](../versioning#rate-limits): per API key, else per user, else per client address |
 
@@ -95,7 +95,7 @@ Acknowledge a notification (project alerts: project managers; system alerts: adm
 
 ```bash
 curl -X POST \
-  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   -H "X-Requested-With: ContextIndex" \
   "http://127.0.0.1:5184/api/v1/monitoring/notifications/87/acknowledge"
 ```
@@ -106,8 +106,8 @@ Indexing statistics of a project: files, content, durations, throughput, freshne
 
 | | |
 |---|---|
-| Access | Session: a signed-in user. Endpoints of a project also check the permission on that project ([who may call what](../authentication#who-may-call-what)). |
-| Authentication | Browser session (cookie `ContextIndex.Auth`) only: API keys and OAuth tokens get `403` |
+| Access | Session: a signed-in user, or an API key with the `write` scope. Endpoints of a project also check the permission on that project ([who may call what](../authentication#who-may-call-what)). |
+| Authentication | API key in `X-Api-Key`; `Authorization: Bearer` with an API key (`cix_…`) or an OAuth access token (scope `contextindex.read`); browser session (cookie `ContextIndex.Auth`); API keys need the scope `write`; OAuth access tokens get `403` |
 | Rate limit | [API](../versioning#rate-limits): per API key, else per user, else per client address |
 
 **Parameters**
@@ -131,7 +131,7 @@ Indexing statistics of a project: files, content, durations, throughput, freshne
 **Example**
 
 ```bash
-curl -b "$CONTEXTINDEX_COOKIE" \
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   "http://127.0.0.1:5184/api/v1/monitoring/projects/shop-backend/indexing"
 ```
 
@@ -141,8 +141,8 @@ Knowledge quality report: unresolved relations, broken document references, hier
 
 | | |
 |---|---|
-| Access | Session: a signed-in user. Endpoints of a project also check the permission on that project ([who may call what](../authentication#who-may-call-what)). |
-| Authentication | Browser session (cookie `ContextIndex.Auth`) only: API keys and OAuth tokens get `403` |
+| Access | Session: a signed-in user, or an API key with the `write` scope. Endpoints of a project also check the permission on that project ([who may call what](../authentication#who-may-call-what)). |
+| Authentication | API key in `X-Api-Key`; `Authorization: Bearer` with an API key (`cix_…`) or an OAuth access token (scope `contextindex.read`); browser session (cookie `ContextIndex.Auth`); API keys need the scope `write`; OAuth access tokens get `403` |
 | Rate limit | [API](../versioning#rate-limits): per API key, else per user, else per client address |
 
 **Parameters**
@@ -165,7 +165,7 @@ Knowledge quality report: unresolved relations, broken document references, hier
 **Example**
 
 ```bash
-curl -b "$CONTEXTINDEX_COOKIE" \
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   "http://127.0.0.1:5184/api/v1/monitoring/projects/shop-backend/quality"
 ```
 
@@ -175,8 +175,8 @@ HTTP API and MCP usage of a project (range 15m … 1y, or from/to; operations an
 
 | | |
 |---|---|
-| Access | Session: a signed-in user. Endpoints of a project also check the permission on that project ([who may call what](../authentication#who-may-call-what)). |
-| Authentication | Browser session (cookie `ContextIndex.Auth`) only: API keys and OAuth tokens get `403` |
+| Access | Session: a signed-in user, or an API key with the `write` scope. Endpoints of a project also check the permission on that project ([who may call what](../authentication#who-may-call-what)). |
+| Authentication | API key in `X-Api-Key`; `Authorization: Bearer` with an API key (`cix_…`) or an OAuth access token (scope `contextindex.read`); browser session (cookie `ContextIndex.Auth`); API keys need the scope `write`; OAuth access tokens get `403` |
 | Rate limit | [API](../versioning#rate-limits): per API key, else per user, else per client address |
 
 **Parameters**
@@ -203,7 +203,7 @@ HTTP API and MCP usage of a project (range 15m … 1y, or from/to; operations an
 **Example**
 
 ```bash
-curl -b "$CONTEXTINDEX_COOKIE" \
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   "http://127.0.0.1:5184/api/v1/monitoring/projects/shop-backend/usage"
 ```
 
@@ -213,8 +213,8 @@ Indexing runs of readable projects with phase timings, filterable by project, st
 
 | | |
 |---|---|
-| Access | Session: a signed-in user. Endpoints of a project also check the permission on that project ([who may call what](../authentication#who-may-call-what)). |
-| Authentication | Browser session (cookie `ContextIndex.Auth`) only: API keys and OAuth tokens get `403` |
+| Access | Session: a signed-in user, or an API key with the `write` scope. Endpoints of a project also check the permission on that project ([who may call what](../authentication#who-may-call-what)). |
+| Authentication | API key in `X-Api-Key`; `Authorization: Bearer` with an API key (`cix_…`) or an OAuth access token (scope `contextindex.read`); browser session (cookie `ContextIndex.Auth`); API keys need the scope `write`; OAuth access tokens get `403` |
 | Rate limit | [API](../versioning#rate-limits): per API key, else per user, else per client address |
 
 **Parameters**
@@ -245,7 +245,7 @@ Indexing runs of readable projects with phase timings, filterable by project, st
 **Example**
 
 ```bash
-curl -b "$CONTEXTINDEX_COOKIE" \
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   "http://127.0.0.1:5184/api/v1/monitoring/indexing/runs"
 ```
 
@@ -255,8 +255,8 @@ One indexing run: metrics, timings, live progress and diagnostic counts.
 
 | | |
 |---|---|
-| Access | Session: a signed-in user. Endpoints of a project also check the permission on that project ([who may call what](../authentication#who-may-call-what)). |
-| Authentication | Browser session (cookie `ContextIndex.Auth`) only: API keys and OAuth tokens get `403` |
+| Access | Session: a signed-in user, or an API key with the `write` scope. Endpoints of a project also check the permission on that project ([who may call what](../authentication#who-may-call-what)). |
+| Authentication | API key in `X-Api-Key`; `Authorization: Bearer` with an API key (`cix_…`) or an OAuth access token (scope `contextindex.read`); browser session (cookie `ContextIndex.Auth`); API keys need the scope `write`; OAuth access tokens get `403` |
 | Rate limit | [API](../versioning#rate-limits): per API key, else per user, else per client address |
 
 **Parameters**
@@ -279,7 +279,7 @@ One indexing run: metrics, timings, live progress and diagnostic counts.
 **Example**
 
 ```bash
-curl -b "$CONTEXTINDEX_COOKIE" \
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   "http://127.0.0.1:5184/api/v1/monitoring/indexing/runs/3f9c2a7e-5b1d-4c8e-9a6f-2d7b8e1c4a90"
 ```
 
@@ -289,8 +289,8 @@ Chronological, searchable log of an indexing run (Debug/Information/Warning/Erro
 
 | | |
 |---|---|
-| Access | Session: a signed-in user. Endpoints of a project also check the permission on that project ([who may call what](../authentication#who-may-call-what)). |
-| Authentication | Browser session (cookie `ContextIndex.Auth`) only: API keys and OAuth tokens get `403` |
+| Access | Session: a signed-in user, or an API key with the `write` scope. Endpoints of a project also check the permission on that project ([who may call what](../authentication#who-may-call-what)). |
+| Authentication | API key in `X-Api-Key`; `Authorization: Bearer` with an API key (`cix_…`) or an OAuth access token (scope `contextindex.read`); browser session (cookie `ContextIndex.Auth`); API keys need the scope `write`; OAuth access tokens get `403` |
 | Rate limit | [API](../versioning#rate-limits): per API key, else per user, else per client address |
 
 **Parameters**
@@ -320,7 +320,7 @@ Chronological, searchable log of an indexing run (Debug/Information/Warning/Erro
 **Example**
 
 ```bash
-curl -b "$CONTEXTINDEX_COOKIE" \
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   "http://127.0.0.1:5184/api/v1/monitoring/indexing/runs/3f9c2a7e-5b1d-4c8e-9a6f-2d7b8e1c4a90/log"
 ```
 
@@ -330,8 +330,8 @@ Export the log of an indexing run as JSON or CSV (server paths redacted).
 
 | | |
 |---|---|
-| Access | Session: a signed-in user. Endpoints of a project also check the permission on that project ([who may call what](../authentication#who-may-call-what)). |
-| Authentication | Browser session (cookie `ContextIndex.Auth`) only: API keys and OAuth tokens get `403` |
+| Access | Session: a signed-in user, or an API key with the `write` scope. Endpoints of a project also check the permission on that project ([who may call what](../authentication#who-may-call-what)). |
+| Authentication | API key in `X-Api-Key`; `Authorization: Bearer` with an API key (`cix_…`) or an OAuth access token (scope `contextindex.read`); browser session (cookie `ContextIndex.Auth`); API keys need the scope `write`; OAuth access tokens get `403` |
 | Rate limit | [API](../versioning#rate-limits): per API key, else per user, else per client address |
 
 **Parameters**
@@ -359,7 +359,7 @@ Export the log of an indexing run as JSON or CSV (server paths redacted).
 **Example**
 
 ```bash
-curl -b "$CONTEXTINDEX_COOKIE" \
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   "http://127.0.0.1:5184/api/v1/monitoring/indexing/runs/3f9c2a7e-5b1d-4c8e-9a6f-2d7b8e1c4a90/log/export"
 ```
 
@@ -369,8 +369,8 @@ Queue a run that retries the failed files of a run (project managers).
 
 | | |
 |---|---|
-| Access | Session: a signed-in user. Endpoints of a project also check the permission on that project ([who may call what](../authentication#who-may-call-what)). |
-| Authentication | Browser session (cookie `ContextIndex.Auth`) only: API keys and OAuth tokens get `403` |
+| Access | Session: a signed-in user, or an API key with the `write` scope. Endpoints of a project also check the permission on that project ([who may call what](../authentication#who-may-call-what)). |
+| Authentication | API key in `X-Api-Key`; `Authorization: Bearer` with an API key (`cix_…`) or an OAuth access token (scope `contextindex.read`); browser session (cookie `ContextIndex.Auth`); API keys need the scope `write`; OAuth access tokens get `403` |
 | CSRF header | `X-Requested-With: ContextIndex` with the browser session ([why](../authentication#the-csrf-header)) |
 | Rate limit | [API](../versioning#rate-limits): per API key, else per user, else per client address |
 
@@ -398,7 +398,7 @@ Queue a run that retries the failed files of a run (project managers).
 
 ```bash
 curl -X POST \
-  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   -H "X-Requested-With: ContextIndex" \
   "http://127.0.0.1:5184/api/v1/monitoring/indexing/runs/3f9c2a7e-5b1d-4c8e-9a6f-2d7b8e1c4a90/retry-failed"
 ```
@@ -462,7 +462,25 @@ The JSON objects of the requests and responses on this page. Property names are 
 | `errors` | integer (int32) | no |  |
 | `startedAt` | string (date-time) | no |  |
 | `updatedAt` | string (date-time) | no |  |
+| `counters` | [`IndexRunCounters`](#schema-indexruncounters), nullable | no |  |
 | `percent` | number (double) | no |  |
+
+### `IndexRunCounters` {#schema-indexruncounters}
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `filesDiscovered` | integer (int32) | yes |  |
+| `filesAdded` | integer (int32) | yes |  |
+| `filesChanged` | integer (int32) | yes |  |
+| `filesUnchanged` | integer (int32) | yes |  |
+| `filesDeleted` | integer (int32) | yes |  |
+| `filesRenamed` | integer (int32) | yes |  |
+| `filesFailed` | integer (int32) | yes |  |
+| `filesSkipped` | integer (int32) | yes |  |
+| `chunksWritten` | integer (int32) | yes |  |
+| `chunksEmbedded` | integer (int32) | yes |  |
+| `entitiesExtracted` | integer (int32) | yes |  |
+| `relationsExtracted` | integer (int32) | yes |  |
 
 ### `IndexRunDetail` {#schema-indexrundetail}
 

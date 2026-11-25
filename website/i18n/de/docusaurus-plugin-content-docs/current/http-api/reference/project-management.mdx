@@ -28,8 +28,8 @@ Für den Aufrufer sichtbare Projektkonfigurationen (Ordnerpfade nur für Projekt
 
 | | |
 |---|---|
-| Zugriff | Sitzung: ein angemeldeter Benutzer. Endpunkte eines Projekts prüfen zusätzlich die Berechtigung für dieses Projekt ([wer was aufrufen darf](../authentication#who-may-call-what)). |
-| Authentifizierung | Nur Browsersitzung (Cookie `ContextIndex.Auth`): API-Schlüssel und OAuth-Token erhalten `403` |
+| Zugriff | Session: a signed-in user, or an API key with the `write` scope. Endpoints of a project also check the permission on that project ([who may call what](../authentication#who-may-call-what)). |
+| Authentifizierung | API-Schlüssel in `X-Api-Key`; `Authorization: Bearer` mit einem API-Schlüssel (`cix_…`) oder einem OAuth-Zugriffstoken (Scope `contextindex.read`); Browsersitzung (Cookie `ContextIndex.Auth`); API keys need the scope `write`; OAuth access tokens get `403` |
 | Ratenlimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
 
 **Antworten**
@@ -46,7 +46,7 @@ Für den Aufrufer sichtbare Projektkonfigurationen (Ordnerpfade nur für Projekt
 **Beispiel**
 
 ```bash
-curl -b "$CONTEXTINDEX_COOKIE" \
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   "http://127.0.0.1:5184/api/v1/manage/projects"
 ```
 
@@ -58,8 +58,8 @@ storage=sqlite|postgresql|shared wählt die Datenbank (Standard: die Vorgabe der
 
 | | |
 |---|---|
-| Zugriff | Administrator: die Administratorrolle. |
-| Authentifizierung | Nur Browsersitzung (Cookie `ContextIndex.Auth`): API-Schlüssel und OAuth-Token erhalten `403` |
+| Zugriff | Administrator: the administrator role (browser session, or an API key of an administrator with the `admin` scope). |
+| Authentifizierung | API-Schlüssel in `X-Api-Key`; `Authorization: Bearer` mit einem API-Schlüssel (`cix_…`) oder einem OAuth-Zugriffstoken (Scope `contextindex.read`); Browsersitzung (Cookie `ContextIndex.Auth`); API keys need the scope `admin`; OAuth access tokens get `403` |
 | CSRF-Header | `X-Requested-With: ContextIndex` bei der Browsersitzung ([warum](../authentication#the-csrf-header)) |
 | Ratenlimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
 
@@ -127,7 +127,7 @@ Beispiel (Dokumentationsordner, stündlich indiziert):
 
 ```bash
 curl -X POST \
-  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   -H "X-Requested-With: ContextIndex" \
   -H "Content-Type: application/json" \
   -d '{"id":"shop-docs","name":"Shop documentation","description":"Architecture and operations handbook of the shop.","enabled":true,"indexingMode":"Interval","intervalMinutes":60,"createdAt":"2026-11-01T09:00:00+00:00","updatedAt":"2026-11-01T09:00:00+00:00","folders":[{"id":"3f9c2a7e-5b1d-4c8e-9a6f-2d7b8e1c4a90","projectId":"shop-docs","name":"docs","path":"/srv/repos/shop/docs","kind":"Documentation","enabled":true,"includeExtensions":[],"excludePatterns":[],"gitMode":"Auto","scope":"Local","respectGitIgnore":true,"maxFileSizeKb":2048}],"links":[]}' \
@@ -140,8 +140,8 @@ Eine Projektkonfiguration (Ordnerpfade nur, wenn der Aufrufer das Projekt verwal
 
 | | |
 |---|---|
-| Zugriff | Sitzung: ein angemeldeter Benutzer. Endpunkte eines Projekts prüfen zusätzlich die Berechtigung für dieses Projekt ([wer was aufrufen darf](../authentication#who-may-call-what)). |
-| Authentifizierung | Nur Browsersitzung (Cookie `ContextIndex.Auth`): API-Schlüssel und OAuth-Token erhalten `403` |
+| Zugriff | Session: a signed-in user, or an API key with the `write` scope. Endpoints of a project also check the permission on that project ([who may call what](../authentication#who-may-call-what)). |
+| Authentifizierung | API-Schlüssel in `X-Api-Key`; `Authorization: Bearer` mit einem API-Schlüssel (`cix_…`) oder einem OAuth-Zugriffstoken (Scope `contextindex.read`); Browsersitzung (Cookie `ContextIndex.Auth`); API keys need the scope `write`; OAuth access tokens get `403` |
 | Ratenlimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
 
 **Parameter**
@@ -164,7 +164,7 @@ Eine Projektkonfiguration (Ordnerpfade nur, wenn der Aufrufer das Projekt verwal
 **Beispiel**
 
 ```bash
-curl -b "$CONTEXTINDEX_COOKIE" \
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   "http://127.0.0.1:5184/api/v1/manage/projects/shop-backend"
 ```
 
@@ -176,8 +176,8 @@ embeddingProfileId wählt das Embedding-Profil des Projekts (null: der Systemsta
 
 | | |
 |---|---|
-| Zugriff | Sitzung: ein angemeldeter Benutzer. Endpunkte eines Projekts prüfen zusätzlich die Berechtigung für dieses Projekt ([wer was aufrufen darf](../authentication#who-may-call-what)). |
-| Authentifizierung | Nur Browsersitzung (Cookie `ContextIndex.Auth`): API-Schlüssel und OAuth-Token erhalten `403` |
+| Zugriff | Session: a signed-in user, or an API key with the `write` scope. Endpoints of a project also check the permission on that project ([who may call what](../authentication#who-may-call-what)). |
+| Authentifizierung | API-Schlüssel in `X-Api-Key`; `Authorization: Bearer` mit einem API-Schlüssel (`cix_…`) oder einem OAuth-Zugriffstoken (Scope `contextindex.read`); Browsersitzung (Cookie `ContextIndex.Auth`); API keys need the scope `write`; OAuth access tokens get `403` |
 | CSRF-Header | `X-Requested-With: ContextIndex` bei der Browsersitzung ([warum](../authentication#the-csrf-header)) |
 | Ratenlimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
 
@@ -242,7 +242,7 @@ Beispiel (Dokumentationsordner, stündlich indiziert):
 
 ```bash
 curl -X PUT \
-  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   -H "X-Requested-With: ContextIndex" \
   -H "Content-Type: application/json" \
   -d '{"id":"shop-docs","name":"Shop documentation","description":"Architecture and operations handbook of the shop.","enabled":true,"indexingMode":"Interval","intervalMinutes":60,"createdAt":"2026-11-01T09:00:00+00:00","updatedAt":"2026-11-01T09:00:00+00:00","folders":[{"id":"3f9c2a7e-5b1d-4c8e-9a6f-2d7b8e1c4a90","projectId":"shop-docs","name":"docs","path":"/srv/repos/shop/docs","kind":"Documentation","enabled":true,"includeExtensions":[],"excludePatterns":[],"gitMode":"Auto","scope":"Local","respectGitIgnore":true,"maxFileSizeKb":2048}],"links":[]}' \
@@ -255,8 +255,8 @@ Ein Projekt und seine Indexdaten löschen (Quelldateien werden nie angetastet).
 
 | | |
 |---|---|
-| Zugriff | Administrator: die Administratorrolle. |
-| Authentifizierung | Nur Browsersitzung (Cookie `ContextIndex.Auth`): API-Schlüssel und OAuth-Token erhalten `403` |
+| Zugriff | Administrator: the administrator role (browser session, or an API key of an administrator with the `admin` scope). |
+| Authentifizierung | API-Schlüssel in `X-Api-Key`; `Authorization: Bearer` mit einem API-Schlüssel (`cix_…`) oder einem OAuth-Zugriffstoken (Scope `contextindex.read`); Browsersitzung (Cookie `ContextIndex.Auth`); API keys need the scope `admin`; OAuth access tokens get `403` |
 | CSRF-Header | `X-Requested-With: ContextIndex` bei der Browsersitzung ([warum](../authentication#the-csrf-header)) |
 | Ratenlimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
 
@@ -282,7 +282,7 @@ Ein Projekt und seine Indexdaten löschen (Quelldateien werden nie angetastet).
 
 ```bash
 curl -X DELETE \
-  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   -H "X-Requested-With: ContextIndex" \
   "http://127.0.0.1:5184/api/v1/manage/projects/shop-backend"
 ```
@@ -295,8 +295,8 @@ Der Location-Header verweist auf GET /api/v1/monitoring/indexing/runs/\{runId\}:
 
 | | |
 |---|---|
-| Zugriff | Sitzung: ein angemeldeter Benutzer. Endpunkte eines Projekts prüfen zusätzlich die Berechtigung für dieses Projekt ([wer was aufrufen darf](../authentication#who-may-call-what)). |
-| Authentifizierung | Nur Browsersitzung (Cookie `ContextIndex.Auth`): API-Schlüssel und OAuth-Token erhalten `403` |
+| Zugriff | Session: a signed-in user, or an API key with the `write` scope. Endpoints of a project also check the permission on that project ([who may call what](../authentication#who-may-call-what)). |
+| Authentifizierung | API-Schlüssel in `X-Api-Key`; `Authorization: Bearer` mit einem API-Schlüssel (`cix_…`) oder einem OAuth-Zugriffstoken (Scope `contextindex.read`); Browsersitzung (Cookie `ContextIndex.Auth`); API keys need the scope `write`; OAuth access tokens get `403` |
 | CSRF-Header | `X-Requested-With: ContextIndex` bei der Browsersitzung ([warum](../authentication#the-csrf-header)) |
 | Ratenlimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
 
@@ -336,7 +336,7 @@ Beispiel (Nur geänderte Dateien indizieren):
 
 ```bash
 curl -X POST \
-  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   -H "X-Requested-With: ContextIndex" \
   -H "Content-Type: application/json" \
   -d '{"fullRebuild":false}' \
@@ -349,8 +349,8 @@ Git-Branch, Commit, Worktrees und nicht committete Änderungen der Projektordner
 
 | | |
 |---|---|
-| Zugriff | Sitzung: ein angemeldeter Benutzer. Endpunkte eines Projekts prüfen zusätzlich die Berechtigung für dieses Projekt ([wer was aufrufen darf](../authentication#who-may-call-what)). |
-| Authentifizierung | Nur Browsersitzung (Cookie `ContextIndex.Auth`): API-Schlüssel und OAuth-Token erhalten `403` |
+| Zugriff | Session: a signed-in user, or an API key with the `write` scope. Endpoints of a project also check the permission on that project ([who may call what](../authentication#who-may-call-what)). |
+| Authentifizierung | API-Schlüssel in `X-Api-Key`; `Authorization: Bearer` mit einem API-Schlüssel (`cix_…`) oder einem OAuth-Zugriffstoken (Scope `contextindex.read`); Browsersitzung (Cookie `ContextIndex.Auth`); API keys need the scope `write`; OAuth access tokens get `403` |
 | Ratenlimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
 
 **Parameter**
@@ -373,7 +373,7 @@ Git-Branch, Commit, Worktrees und nicht committete Änderungen der Projektordner
 **Beispiel**
 
 ```bash
-curl -b "$CONTEXTINDEX_COOKIE" \
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   "http://127.0.0.1:5184/api/v1/manage/projects/shop-backend/git"
 ```
 

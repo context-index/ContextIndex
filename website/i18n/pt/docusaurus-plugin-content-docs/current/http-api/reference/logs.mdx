@@ -29,8 +29,8 @@ Pesquisar as entradas de registo armazenadas, mais recentes primeiro (next: o cu
 
 | | |
 |---|---|
-| Acesso | Administrador: a função de administrador. |
-| Autenticação | Apenas sessão do navegador (cookie `ContextIndex.Auth`): as chaves de API e os tokens OAuth recebem `403` |
+| Acesso | Administrator: the administrator role (browser session, or an API key of an administrator with the `admin` scope). |
+| Autenticação | Chave de API em `X-Api-Key`; `Authorization: Bearer` com uma chave de API (`cix_…`) ou um token de acesso OAuth (âmbito `contextindex.read`); sessão do navegador (cookie `ContextIndex.Auth`); API keys need the scope `admin`; OAuth access tokens get `403` |
 | Limite de pedidos | [API](../versioning#rate-limits): por chave de API, caso contrário por utilizador, caso contrário por endereço do cliente |
 
 **Parâmetros**
@@ -65,7 +65,7 @@ Pesquisar as entradas de registo armazenadas, mais recentes primeiro (next: o cu
 **Exemplo**
 
 ```bash
-curl -b "$CONTEXTINDEX_COOKIE" \
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   "http://127.0.0.1:5184/api/v1/admin/logs"
 ```
 
@@ -75,8 +75,8 @@ Acompanhamento em tempo real: entradas posteriores ao cursor 'after' (mais recen
 
 | | |
 |---|---|
-| Acesso | Administrador: a função de administrador. |
-| Autenticação | Apenas sessão do navegador (cookie `ContextIndex.Auth`): as chaves de API e os tokens OAuth recebem `403` |
+| Acesso | Administrator: the administrator role (browser session, or an API key of an administrator with the `admin` scope). |
+| Autenticação | Chave de API em `X-Api-Key`; `Authorization: Bearer` com uma chave de API (`cix_…`) ou um token de acesso OAuth (âmbito `contextindex.read`); sessão do navegador (cookie `ContextIndex.Auth`); API keys need the scope `admin`; OAuth access tokens get `403` |
 | Limite de pedidos | [API](../versioning#rate-limits): por chave de API, caso contrário por utilizador, caso contrário por endereço do cliente |
 
 **Parâmetros**
@@ -110,7 +110,7 @@ Acompanhamento em tempo real: entradas posteriores ao cursor 'after' (mais recen
 **Exemplo**
 
 ```bash
-curl -b "$CONTEXTINDEX_COOKIE" \
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   "http://127.0.0.1:5184/api/v1/admin/logs/newer"
 ```
 
@@ -120,8 +120,8 @@ Pasta, tamanhos, ficheiros, dia mais antigo, espaço livre e avisos do armazenam
 
 | | |
 |---|---|
-| Acesso | Administrador: a função de administrador. |
-| Autenticação | Apenas sessão do navegador (cookie `ContextIndex.Auth`): as chaves de API e os tokens OAuth recebem `403` |
+| Acesso | Administrator: the administrator role (browser session, or an API key of an administrator with the `admin` scope). |
+| Autenticação | Chave de API em `X-Api-Key`; `Authorization: Bearer` com uma chave de API (`cix_…`) ou um token de acesso OAuth (âmbito `contextindex.read`); sessão do navegador (cookie `ContextIndex.Auth`); API keys need the scope `admin`; OAuth access tokens get `403` |
 | Limite de pedidos | [API](../versioning#rate-limits): por chave de API, caso contrário por utilizador, caso contrário por endereço do cliente |
 
 **Respostas**
@@ -138,7 +138,7 @@ Pasta, tamanhos, ficheiros, dia mais antigo, espaço livre e avisos do armazenam
 **Exemplo**
 
 ```bash
-curl -b "$CONTEXTINDEX_COOKIE" \
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   "http://127.0.0.1:5184/api/v1/admin/logs/status"
 ```
 
@@ -148,8 +148,8 @@ Se é possível escrever numa pasta (local, unidade mapeada ou partilha UNC) e o
 
 | | |
 |---|---|
-| Acesso | Administrador: a função de administrador. |
-| Autenticação | Apenas sessão do navegador (cookie `ContextIndex.Auth`): as chaves de API e os tokens OAuth recebem `403` |
+| Acesso | Administrator: the administrator role (browser session, or an API key of an administrator with the `admin` scope). |
+| Autenticação | Chave de API em `X-Api-Key`; `Authorization: Bearer` com uma chave de API (`cix_…`) ou um token de acesso OAuth (âmbito `contextindex.read`); sessão do navegador (cookie `ContextIndex.Auth`); API keys need the scope `admin`; OAuth access tokens get `403` |
 | Limite de pedidos | [API](../versioning#rate-limits): por chave de API, caso contrário por utilizador, caso contrário por endereço do cliente |
 
 **Parâmetros**
@@ -172,7 +172,7 @@ Se é possível escrever numa pasta (local, unidade mapeada ou partilha UNC) e o
 **Exemplo**
 
 ```bash
-curl -b "$CONTEXTINDEX_COOKIE" \
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   "http://127.0.0.1:5184/api/v1/admin/logs/folder-check"
 ```
 
@@ -182,8 +182,8 @@ Transferir as entradas filtradas como JSON Lines (format=jsonl) ou CSV para folh
 
 | | |
 |---|---|
-| Acesso | Administrador: a função de administrador. |
-| Autenticação | Apenas sessão do navegador (cookie `ContextIndex.Auth`): as chaves de API e os tokens OAuth recebem `403` |
+| Acesso | Administrator: the administrator role (browser session, or an API key of an administrator with the `admin` scope). |
+| Autenticação | Chave de API em `X-Api-Key`; `Authorization: Bearer` com uma chave de API (`cix_…`) ou um token de acesso OAuth (âmbito `contextindex.read`); sessão do navegador (cookie `ContextIndex.Auth`); API keys need the scope `admin`; OAuth access tokens get `403` |
 | Limite de pedidos | [API](../versioning#rate-limits): por chave de API, caso contrário por utilizador, caso contrário por endereço do cliente |
 
 **Parâmetros**
@@ -217,7 +217,7 @@ Transferir as entradas filtradas como JSON Lines (format=jsonl) ou CSV para folh
 **Exemplo**
 
 ```bash
-curl -b "$CONTEXTINDEX_COOKIE" \
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   "http://127.0.0.1:5184/api/v1/admin/logs/export"
 ```
 
@@ -227,8 +227,8 @@ Transferir em ZIP os ficheiros de registo completos de um fluxo e de um interval
 
 | | |
 |---|---|
-| Acesso | Administrador: a função de administrador. |
-| Autenticação | Apenas sessão do navegador (cookie `ContextIndex.Auth`): as chaves de API e os tokens OAuth recebem `403` |
+| Acesso | Administrator: the administrator role (browser session, or an API key of an administrator with the `admin` scope). |
+| Autenticação | Chave de API em `X-Api-Key`; `Authorization: Bearer` com uma chave de API (`cix_…`) ou um token de acesso OAuth (âmbito `contextindex.read`); sessão do navegador (cookie `ContextIndex.Auth`); API keys need the scope `admin`; OAuth access tokens get `403` |
 | Limite de pedidos | [API](../versioning#rate-limits): por chave de API, caso contrário por utilizador, caso contrário por endereço do cliente |
 
 **Parâmetros**
@@ -253,7 +253,7 @@ Transferir em ZIP os ficheiros de registo completos de um fluxo e de um interval
 **Exemplo**
 
 ```bash
-curl -b "$CONTEXTINDEX_COOKIE" \
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   "http://127.0.0.1:5184/api/v1/admin/logs/files"
 ```
 
@@ -263,8 +263,8 @@ Enviar por e-mail entradas filtradas ou ficheiros completos em ZIP (SMTP de Admi
 
 | | |
 |---|---|
-| Acesso | Administrador: a função de administrador. |
-| Autenticação | Apenas sessão do navegador (cookie `ContextIndex.Auth`): as chaves de API e os tokens OAuth recebem `403` |
+| Acesso | Administrator: the administrator role (browser session, or an API key of an administrator with the `admin` scope). |
+| Autenticação | Chave de API em `X-Api-Key`; `Authorization: Bearer` com uma chave de API (`cix_…`) ou um token de acesso OAuth (âmbito `contextindex.read`); sessão do navegador (cookie `ContextIndex.Auth`); API keys need the scope `admin`; OAuth access tokens get `403` |
 | Cabeçalho CSRF | `X-Requested-With: ContextIndex` com a sessão do navegador ([porquê](../authentication#the-csrf-header)) |
 | Limite de pedidos | [API](../versioning#rate-limits): por chave de API, caso contrário por utilizador, caso contrário por endereço do cliente |
 
@@ -308,7 +308,7 @@ Exemplo (Erros de hoje):
 
 ```bash
 curl -X POST \
-  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   -H "X-Requested-With: ContextIndex" \
   -H "Content-Type: application/json" \
   -d '{"to":"ops@example.org","query":{"stream":"app","minLevel":"Error","from":"2026-11-22T00:00:00+00:00"}}' \
@@ -321,8 +321,8 @@ Eliminar ficheiros de registo (todos ou os dos dias anteriores a olderThan) apó
 
 | | |
 |---|---|
-| Acesso | Administrador: a função de administrador. |
-| Autenticação | Apenas sessão do navegador (cookie `ContextIndex.Auth`): as chaves de API e os tokens OAuth recebem `403` |
+| Acesso | Administrator: the administrator role (browser session, or an API key of an administrator with the `admin` scope). |
+| Autenticação | Chave de API em `X-Api-Key`; `Authorization: Bearer` com uma chave de API (`cix_…`) ou um token de acesso OAuth (âmbito `contextindex.read`); sessão do navegador (cookie `ContextIndex.Auth`); API keys need the scope `admin`; OAuth access tokens get `403` |
 | Cabeçalho CSRF | `X-Requested-With: ContextIndex` com a sessão do navegador ([porquê](../authentication#the-csrf-header)) |
 | Limite de pedidos | [API](../versioning#rate-limits): por chave de API, caso contrário por utilizador, caso contrário por endereço do cliente |
 
@@ -363,7 +363,7 @@ Exemplo (Ficheiros do registo da aplicação anteriores a um dia):
 
 ```bash
 curl -X POST \
-  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   -H "X-Requested-With: ContextIndex" \
   -H "Content-Type: application/json" \
   -d '{"stream":"app","olderThan":"2026-01-01","confirmation":"DELETE"}' \
@@ -376,8 +376,8 @@ Verificar a cadeia de hashes do registo de segurança (as quebras indicam o fich
 
 | | |
 |---|---|
-| Acesso | Administrador: a função de administrador. |
-| Autenticação | Apenas sessão do navegador (cookie `ContextIndex.Auth`): as chaves de API e os tokens OAuth recebem `403` |
+| Acesso | Administrator: the administrator role (browser session, or an API key of an administrator with the `admin` scope). |
+| Autenticação | Chave de API em `X-Api-Key`; `Authorization: Bearer` com uma chave de API (`cix_…`) ou um token de acesso OAuth (âmbito `contextindex.read`); sessão do navegador (cookie `ContextIndex.Auth`); API keys need the scope `admin`; OAuth access tokens get `403` |
 | Limite de pedidos | [API](../versioning#rate-limits): por chave de API, caso contrário por utilizador, caso contrário por endereço do cliente |
 
 **Respostas**
@@ -394,7 +394,7 @@ Verificar a cadeia de hashes do registo de segurança (as quebras indicam o fich
 **Exemplo**
 
 ```bash
-curl -b "$CONTEXTINDEX_COOKIE" \
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   "http://127.0.0.1:5184/api/v1/admin/logs/security/verify"
 ```
 

@@ -1,0 +1,70 @@
+---
+title: Account
+description: Los endpoints del grupo Account de la API HTTP de ContextIndex con sus parámetros, cuerpos de solicitud y respuesta, códigos de estado y ejemplos de curl.
+toc_max_heading_level: 2
+---
+
+Los endpoints del grupo *Account*. Cómo leer esta página: [Referencia de la API](../reference).
+
+{/* BEGIN GENERATED API REFERENCE: written by ApiReferencePagesTests from the OpenAPI document. Do not edit by hand; edit the prose outside the markers. */}
+
+| Endpoint | Resumen | Acceso |
+|---|---|---|
+| [`PUT /api/v1/account/language`](#put-account-language) | Set the caller's language of the interface and of their notifications (audited). The browser keeps its own language cookie. | Sesión |
+
+## `PUT /api/v1/account/language` {#put-account-language}
+
+Set the caller's language of the interface and of their notifications (audited). The browser keeps its own language cookie.
+
+| | |
+|---|---|
+| Acceso | Session: a signed-in user, or an API key with the `write` scope. Endpoints of a project also check the permission on that project ([who may call what](../authentication#who-may-call-what)). |
+| Autenticación | Clave de API en `X-Api-Key`; `Authorization: Bearer` con una clave de API (`cix_…`) o un token de acceso OAuth (ámbito `contextindex.read`); sesión del navegador (cookie `ContextIndex.Auth`); API keys need the scope `write`; OAuth access tokens get `403` |
+| Encabezado CSRF | `X-Requested-With: ContextIndex` con la sesión del navegador ([por qué](../authentication#the-csrf-header)) |
+| Límite de solicitudes | [API](../versioning#rate-limits): por clave de API; en su defecto, por usuario; en su defecto, por dirección del cliente |
+
+**Parámetros**
+
+| Nombre | Ubicación | Tipo | Obligatorio | Predeterminado | Descripción |
+|---|---|---|---|---|---|
+| `X-Requested-With` | encabezado | cadena, uno de los valores `ContextIndex` | sí | `ContextIndex` | Protección CSRF de la sesión del navegador: las solicitudes que modifican el estado deben enviar exactamente este encabezado y este valor (ya rellenados aquí). |
+
+**Cuerpo de la solicitud** (obligatorio)
+
+| Tipo de contenido | Esquema |
+|---|---|
+| `application/json` | [`SetLanguageRequest`](#schema-setlanguagerequest) |
+
+**Respuestas**
+
+| Estado | Significado | Cuerpo |
+|---|---|---|
+| `204` | Sin contenido | Sin cuerpo |
+| `400` | Solicitud incorrecta | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `401` | No autorizado | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `403` | Prohibido | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `404` | No encontrado | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `429` | Demasiadas solicitudes | `application/problem+json`: [detalles del problema](../errors#the-format) |
+
+**Ejemplo**
+
+```bash
+curl -X PUT \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  -H "X-Requested-With: ContextIndex" \
+  -H "Content-Type: application/json" \
+  --data-binary "@file.bin" \
+  "http://127.0.0.1:5184/api/v1/account/language"
+```
+
+## Esquemas {#schemas}
+
+Los objetos JSON de las solicitudes y respuestas de esta página. Los nombres de las propiedades usan `camelCase`; las propiedades cuyo valor es `null` se omiten en las respuestas.
+
+### `SetLanguageRequest` {#schema-setlanguagerequest}
+
+| Propiedad | Tipo | Obligatorio | Descripción |
+|---|---|---|---|
+| `language` | cadena | sí |  |
+
+{/* END GENERATED API REFERENCE */}

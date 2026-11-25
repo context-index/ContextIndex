@@ -30,6 +30,7 @@ Cómo interpretar esta página y los ejemplos de `curl`: [referencia de la API](
 | [`GET /api/v1/projects`](#get-projects) | Proyectos accesibles con estadísticas. | Lectura |
 | [`GET /api/v1/projects/{projectId}`](#get-projects-projectid) | Detalles del proyecto. | Lectura |
 | [`GET /api/v1/indexing/status`](#get-indexing-status) | Estado de la indexación y ejecuciones recientes. | Lectura |
+| [`GET /api/v1/projects/{projectId}/structure`](#get-projects-projectid-structure) | Sub-projects of a project (solutions, packages, modules) with their dependencies, entry points and test projects, and the folder tree. | Lectura |
 
 ## `GET /api/v1/search` {#get-search}
 
@@ -594,6 +595,45 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   "http://127.0.0.1:5184/api/v1/indexing/status"
 ```
 
+## `GET /api/v1/projects/{projectId}/structure` {#get-projects-projectid-structure}
+
+Sub-projects of a project (solutions, packages, modules) with their dependencies, entry points and test projects, and the folder tree.
+
+depth: folder tree depth (default 2, 0 omits it, at most 4); includePackages=true lists external packages; maxNodes (default 200, at most 1000).
+
+| | |
+|---|---|
+| Acceso | Lectura: cualquier solicitante autenticado. Solo son visibles los proyectos que el solicitante puede leer; cualquier otro proyecto devuelve `404`. |
+| Autenticación | Clave de API en `X-Api-Key`; `Authorization: Bearer` con una clave de API (`cix_…`) o un token de acceso OAuth (ámbito `contextindex.read`); sesión del navegador (cookie `ContextIndex.Auth`) |
+| Límite de solicitudes | [API](../versioning#rate-limits): por clave de API; en su defecto, por usuario; en su defecto, por dirección del cliente |
+
+**Parámetros**
+
+| Nombre | Ubicación | Tipo | Obligatorio | Predeterminado | Descripción |
+|---|---|---|---|---|---|
+| `projectId` | ruta | cadena | sí |  | Id del proyecto (slug en minúsculas, el id que se muestra en Proyectos). |
+| `depth` | consulta | entero (int32) | no |  | Niveles de relación que se siguen desde el inicio (predeterminado: 3 para trazas, 1-2 en el explorador). Se aplica el límite del servidor (configuración del sistema); los valores mayores se reducen a él.<br/>Intervalo: de 1 hasta 8. |
+| `includePackages` | consulta | booleano | no |  |  |
+| `maxNodes` | consulta | entero (int32) | no |  | Número máximo de nodos en el resultado. Se aplica el límite del servidor (configuración del sistema); los valores mayores se reducen a él.<br/>Intervalo: de 1 hasta 1000. |
+
+**Respuestas**
+
+| Estado | Significado | Cuerpo |
+|---|---|---|
+| `200` | OK | `application/json`: [`ProjectStructureResponse`](#schema-projectstructureresponse) |
+| `400` | Solicitud incorrecta | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `401` | No autorizado | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `403` | Prohibido | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `404` | No encontrado | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `429` | Demasiadas solicitudes | `application/problem+json`: [detalles del problema](../errors#the-format) |
+
+**Ejemplo**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/projects/shop-backend/structure"
+```
+
 ## Esquemas {#schemas}
 
 Los objetos JSON de las solicitudes y respuestas de esta página. Los nombres de las propiedades usan `camelCase`; las propiedades cuyo valor es `null` se omiten en las respuestas.
@@ -862,7 +902,25 @@ Los objetos JSON de las solicitudes y respuestas de esta página. Los nombres de
 | `errors` | entero (int32) | no |  |
 | `startedAt` | cadena (date-time) | no |  |
 | `updatedAt` | cadena (date-time) | no |  |
+| `counters` | [`IndexRunCounters`](#schema-indexruncounters), admite null | no |  |
 | `percent` | número (double) | no |  |
+
+### `IndexRunCounters` {#schema-indexruncounters}
+
+| Propiedad | Tipo | Obligatorio | Descripción |
+|---|---|---|---|
+| `filesDiscovered` | entero (int32) | sí |  |
+| `filesAdded` | entero (int32) | sí |  |
+| `filesChanged` | entero (int32) | sí |  |
+| `filesUnchanged` | entero (int32) | sí |  |
+| `filesDeleted` | entero (int32) | sí |  |
+| `filesRenamed` | entero (int32) | sí |  |
+| `filesFailed` | entero (int32) | sí |  |
+| `filesSkipped` | entero (int32) | sí |  |
+| `chunksWritten` | entero (int32) | sí |  |
+| `chunksEmbedded` | entero (int32) | sí |  |
+| `entitiesExtracted` | entero (int32) | sí |  |
+| `relationsExtracted` | entero (int32) | sí |  |
 
 ### `IndexRunSummary` {#schema-indexrunsummary}
 
@@ -995,6 +1053,31 @@ Los objetos JSON de las solicitudes y respuestas de esta página. Los nombres de
 | `storage` | cadena, admite null | no |  |
 | `subProjects` | [`SubProjectsSummary`](#schema-subprojectssummary), admite null | no |  |
 
+### `ProjectStructure` {#schema-projectstructure}
+
+| Propiedad | Tipo | Obligatorio | Descripción |
+|---|---|---|---|
+| `projectId` | cadena | sí |  |
+| `projectName` | cadena | sí |  |
+| `subProjectCount` | entero (int32) | no |  |
+| `solutions` | matriz de [`StructureContainer`](#schema-structurecontainer) | no |  |
+| `subProjects` | matriz de [`SubProjectInfo`](#schema-subprojectinfo) | no |  |
+| `dependencies` | matriz de [`StructureDependency`](#schema-structuredependency) | no |  |
+| `entryPoints` | matriz de [`StructureEntryPoint`](#schema-structureentrypoint) | no |  |
+| `testProjects` | matriz de cadenas | no |  |
+| `folderTree` | matriz de [`StructureFolder`](#schema-structurefolder) | no |  |
+| `sourceFolders` | matriz de [`StructureSourceFolder`](#schema-structuresourcefolder) | no |  |
+| `indexedFiles` | entero (int64) | no |  |
+| `truncated` | booleano | no |  |
+| `notes` | matriz de cadenas | no |  |
+
+### `ProjectStructureResponse` {#schema-projectstructureresponse}
+
+| Propiedad | Tipo | Obligatorio | Descripción |
+|---|---|---|---|
+| `projects` | matriz de [`ProjectStructure`](#schema-projectstructure) | sí |  |
+| `notes` | matriz de cadenas | no |  |
+
 ### `RelatedEntitySummary` {#schema-relatedentitysummary}
 
 | Propiedad | Tipo | Obligatorio | Descripción |
@@ -1083,6 +1166,64 @@ Los objetos JSON de las solicitudes y respuestas de esta página. Los nombres de
 | `status` | cadena | sí |  |
 | `error` | cadena, admite null | no |  |
 
+### `StructureContainer` {#schema-structurecontainer}
+
+| Propiedad | Tipo | Obligatorio | Descripción |
+|---|---|---|---|
+| `key` | cadena | sí |  |
+| `name` | cadena | sí |  |
+| `kind` | cadena | sí |  |
+| `ecosystem` | cadena | sí |  |
+| `manifest` | cadena | sí |  |
+| `members` | matriz de cadenas | no |  |
+
+### `StructureDependency` {#schema-structuredependency}
+
+| Propiedad | Tipo | Obligatorio | Descripción |
+|---|---|---|---|
+| `from` | cadena | sí |  |
+| `to` | cadena | sí |  |
+| `external` | booleano | no |  |
+
+### `StructureEntryPoint` {#schema-structureentrypoint}
+
+| Propiedad | Tipo | Obligatorio | Descripción |
+|---|---|---|---|
+| `name` | cadena | sí |  |
+| `type` | cadena | sí |  |
+| `certainty` | cadena | sí |  |
+| `location` | cadena, admite null | no |  |
+
+### `StructureFolder` {#schema-structurefolder}
+
+| Propiedad | Tipo | Obligatorio | Descripción |
+|---|---|---|---|
+| `path` | cadena | sí |  |
+| `depth` | entero (int32) | sí |  |
+| `files` | entero (int32) | sí |  |
+| `kinds` | mapa de cadenas a valores de tipo entero (int32) | no |  |
+| `subProject` | cadena, admite null | no |  |
+
+### `StructurePackage` {#schema-structurepackage}
+
+| Propiedad | Tipo | Obligatorio | Descripción |
+|---|---|---|---|
+| `name` | cadena | sí |  |
+| `version` | cadena, admite null | sí |  |
+| `scope` | cadena, admite null | sí |  |
+
+### `StructureSourceFolder` {#schema-structuresourcefolder}
+
+| Propiedad | Tipo | Obligatorio | Descripción |
+|---|---|---|---|
+| `name` | cadena | sí |  |
+| `kind` | cadena | sí |  |
+| `enabled` | booleano | sí |  |
+| `gitMode` | cadena | sí |  |
+| `gitRef` | cadena, admite null | no |  |
+| `path` | cadena, admite null | no |  |
+| `lastIndexedAt` | cadena (date-time), admite null | no |  |
+
 ### `SubProjectBrief` {#schema-subprojectbrief}
 
 | Propiedad | Tipo | Obligatorio | Descripción |
@@ -1090,6 +1231,32 @@ Los objetos JSON de las solicitudes y respuestas de esta página. Los nombres de
 | `name` | cadena | sí |  |
 | `type` | cadena | sí |  |
 | `ecosystem` | cadena | sí |  |
+
+### `SubProjectInfo` {#schema-subprojectinfo}
+
+| Propiedad | Tipo | Obligatorio | Descripción |
+|---|---|---|---|
+| `key` | cadena | sí |  |
+| `name` | cadena | sí |  |
+| `ecosystem` | cadena | sí |  |
+| `type` | cadena | sí |  |
+| `frameworks` | cadena, admite null | no |  |
+| `sdk` | cadena, admite null | no |  |
+| `outputType` | cadena, admite null | no |  |
+| `assemblyName` | cadena, admite null | no |  |
+| `language` | cadena, admite null | no |  |
+| `version` | cadena, admite null | no |  |
+| `description` | cadena, admite null | no |  |
+| `path` | cadena | sí |  |
+| `manifest` | cadena | sí |  |
+| `manifestLine` | entero (int32) | no |  |
+| `certainty` | cadena | no |  |
+| `files` | entero (int32) | no |  |
+| `filesByKind` | mapa de cadenas a valores de tipo entero (int32), admite null | no |  |
+| `dependsOn` | matriz de cadenas | no |  |
+| `usedBy` | matriz de cadenas | no |  |
+| `packageCount` | entero (int32) | no |  |
+| `packages` | matriz de [`StructurePackage`](#schema-structurepackage), admite null | no |  |
 
 ### `SubProjectsSummary` {#schema-subprojectssummary}
 

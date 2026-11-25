@@ -35,8 +35,8 @@ Impostazioni dei canali (segreti solo come hasSmtpPassword/hasTelegramToken), la
 
 | | |
 |---|---|
-| Accesso | Amministratore: il ruolo di amministratore. |
-| Autenticazione | Solo sessione del browser (cookie `ContextIndex.Auth`): le chiavi API e i token OAuth ricevono `403` |
+| Accesso | Administrator: the administrator role (browser session, or an API key of an administrator with the `admin` scope). |
+| Autenticazione | Chiave API in `X-Api-Key`; `Authorization: Bearer` con una chiave API (`cix_…`) o un token di accesso OAuth (ambito `contextindex.read`); sessione del browser (cookie `ContextIndex.Auth`); API keys need the scope `admin`; OAuth access tokens get `403` |
 | Limite di frequenza | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
 
 **Risposte**
@@ -53,7 +53,7 @@ Impostazioni dei canali (segreti solo come hasSmtpPassword/hasTelegramToken), la
 **Esempio**
 
 ```bash
-curl -b "$CONTEXTINDEX_COOKIE" \
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   "http://127.0.0.1:5184/api/v1/admin/notifications"
 ```
 
@@ -63,8 +63,8 @@ Salvare canali, regole di consegna, criteri dei canali e la matrice dei tipi di 
 
 | | |
 |---|---|
-| Accesso | Amministratore: il ruolo di amministratore. |
-| Autenticazione | Solo sessione del browser (cookie `ContextIndex.Auth`): le chiavi API e i token OAuth ricevono `403` |
+| Accesso | Administrator: the administrator role (browser session, or an API key of an administrator with the `admin` scope). |
+| Autenticazione | Chiave API in `X-Api-Key`; `Authorization: Bearer` con una chiave API (`cix_…`) o un token di accesso OAuth (ambito `contextindex.read`); sessione del browser (cookie `ContextIndex.Auth`); API keys need the scope `admin`; OAuth access tokens get `403` |
 | Intestazione CSRF | `X-Requested-With: ContextIndex` con la sessione del browser ([perché](../authentication#the-csrf-header)) |
 | Limite di frequenza | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
 
@@ -129,7 +129,7 @@ Esempio (Valori predefiniti (i segreti memorizzati vengono mantenuti)):
 
 ```bash
 curl -X PUT \
-  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   -H "X-Requested-With: ContextIndex" \
   -H "Content-Type: application/json" \
   -d '{"settings":{"enabled":true,"email":{"enabled":false,"port":587,"security":"starttls","fromName":"ContextIndex","allowPasswordReset":true},"telegram":{"enabled":false},"webhooks":{"allowInternalTargets":false,"allowHttp":false,"allowPersonalWebhooks":false,"timeoutSeconds":10},"delivery":{"dedupWindowMinutes":30,"maxPerRecipientPerHour":30,"maxAttempts":6,"retentionDays":30},"channels":{},"types":{}}}' \
@@ -142,8 +142,8 @@ Inviare un'e-mail di prova con le impostazioni SMTP salvate (destinatario predef
 
 | | |
 |---|---|
-| Accesso | Amministratore: il ruolo di amministratore. |
-| Autenticazione | Solo sessione del browser (cookie `ContextIndex.Auth`): le chiavi API e i token OAuth ricevono `403` |
+| Accesso | Administrator: the administrator role (browser session, or an API key of an administrator with the `admin` scope). |
+| Autenticazione | Chiave API in `X-Api-Key`; `Authorization: Bearer` con una chiave API (`cix_…`) o un token di accesso OAuth (ambito `contextindex.read`); sessione del browser (cookie `ContextIndex.Auth`); API keys need the scope `admin`; OAuth access tokens get `403` |
 | Intestazione CSRF | `X-Requested-With: ContextIndex` con la sessione del browser ([perché](../authentication#the-csrf-header)) |
 | Limite di frequenza | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
 
@@ -183,7 +183,7 @@ Esempio (E-mail di prova a un indirizzo):
 
 ```bash
 curl -X POST \
-  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   -H "X-Requested-With: ContextIndex" \
   -H "Content-Type: application/json" \
   -d '{"channel":"email","to":"ops@example.com"}' \
@@ -196,8 +196,8 @@ Verificare il token del bot (getMe) e inviare un messaggio di prova a un id chat
 
 | | |
 |---|---|
-| Accesso | Amministratore: il ruolo di amministratore. |
-| Autenticazione | Solo sessione del browser (cookie `ContextIndex.Auth`): le chiavi API e i token OAuth ricevono `403` |
+| Accesso | Administrator: the administrator role (browser session, or an API key of an administrator with the `admin` scope). |
+| Autenticazione | Chiave API in `X-Api-Key`; `Authorization: Bearer` con una chiave API (`cix_…`) o un token di accesso OAuth (ambito `contextindex.read`); sessione del browser (cookie `ContextIndex.Auth`); API keys need the scope `admin`; OAuth access tokens get `403` |
 | Intestazione CSRF | `X-Requested-With: ContextIndex` con la sessione del browser ([perché](../authentication#the-csrf-header)) |
 | Limite di frequenza | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
 
@@ -237,7 +237,7 @@ Esempio (E-mail di prova a un indirizzo):
 
 ```bash
 curl -X POST \
-  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   -H "X-Requested-With: ContextIndex" \
   -H "Content-Type: application/json" \
   -d '{"channel":"email","to":"ops@example.com"}' \
@@ -250,8 +250,8 @@ Webhook di sistema (mai l'URL o i segreti).
 
 | | |
 |---|---|
-| Accesso | Amministratore: il ruolo di amministratore. |
-| Autenticazione | Solo sessione del browser (cookie `ContextIndex.Auth`): le chiavi API e i token OAuth ricevono `403` |
+| Accesso | Administrator: the administrator role (browser session, or an API key of an administrator with the `admin` scope). |
+| Autenticazione | Chiave API in `X-Api-Key`; `Authorization: Bearer` con una chiave API (`cix_…`) o un token di accesso OAuth (ambito `contextindex.read`); sessione del browser (cookie `ContextIndex.Auth`); API keys need the scope `admin`; OAuth access tokens get `403` |
 | Limite di frequenza | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
 
 **Risposte**
@@ -268,7 +268,7 @@ Webhook di sistema (mai l'URL o i segreti).
 **Esempio**
 
 ```bash
-curl -b "$CONTEXTINDEX_COOKIE" \
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   "http://127.0.0.1:5184/api/v1/admin/notifications/webhooks"
 ```
 
@@ -278,8 +278,8 @@ Aggiungere un webhook di sistema (URL verificato rispetto alle regole SSRF; URL 
 
 | | |
 |---|---|
-| Accesso | Amministratore: il ruolo di amministratore. |
-| Autenticazione | Solo sessione del browser (cookie `ContextIndex.Auth`): le chiavi API e i token OAuth ricevono `403` |
+| Accesso | Administrator: the administrator role (browser session, or an API key of an administrator with the `admin` scope). |
+| Autenticazione | Chiave API in `X-Api-Key`; `Authorization: Bearer` con una chiave API (`cix_…`) o un token di accesso OAuth (ambito `contextindex.read`); sessione del browser (cookie `ContextIndex.Auth`); API keys need the scope `admin`; OAuth access tokens get `403` |
 | Intestazione CSRF | `X-Requested-With: ContextIndex` con la sessione del browser ([perché](../authentication#the-csrf-header)) |
 | Limite di frequenza | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
 
@@ -326,7 +326,7 @@ Esempio (Canale Microsoft Teams, avvisi ed errori):
 
 ```bash
 curl -X POST \
-  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   -H "X-Requested-With: ContextIndex" \
   -H "Content-Type: application/json" \
   -d '{"name":"Ops channel","url":"https://example.webhook.office.com/webhookb2/abc","format":"teams","eventTypes":["indexing.failed"],"minSeverity":"warning","language":"en","enabled":true}' \
@@ -339,8 +339,8 @@ Un webhook di sistema (mai l'URL o i segreti); la Location di un webhook creato.
 
 | | |
 |---|---|
-| Accesso | Amministratore: il ruolo di amministratore. |
-| Autenticazione | Solo sessione del browser (cookie `ContextIndex.Auth`): le chiavi API e i token OAuth ricevono `403` |
+| Accesso | Administrator: the administrator role (browser session, or an API key of an administrator with the `admin` scope). |
+| Autenticazione | Chiave API in `X-Api-Key`; `Authorization: Bearer` con una chiave API (`cix_…`) o un token di accesso OAuth (ambito `contextindex.read`); sessione del browser (cookie `ContextIndex.Auth`); API keys need the scope `admin`; OAuth access tokens get `403` |
 | Limite di frequenza | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
 
 **Parametri**
@@ -363,7 +363,7 @@ Un webhook di sistema (mai l'URL o i segreti); la Location di un webhook creato.
 **Esempio**
 
 ```bash
-curl -b "$CONTEXTINDEX_COOKIE" \
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   "http://127.0.0.1:5184/api/v1/admin/notifications/webhooks/3f9c2a7e-5b1d-4c8e-9a6f-2d7b8e1c4a90"
 ```
 
@@ -373,8 +373,8 @@ Modificare un webhook di sistema (url null mantiene l'URL; segreti: null mantien
 
 | | |
 |---|---|
-| Accesso | Amministratore: il ruolo di amministratore. |
-| Autenticazione | Solo sessione del browser (cookie `ContextIndex.Auth`): le chiavi API e i token OAuth ricevono `403` |
+| Accesso | Administrator: the administrator role (browser session, or an API key of an administrator with the `admin` scope). |
+| Autenticazione | Chiave API in `X-Api-Key`; `Authorization: Bearer` con una chiave API (`cix_…`) o un token di accesso OAuth (ambito `contextindex.read`); sessione del browser (cookie `ContextIndex.Auth`); API keys need the scope `admin`; OAuth access tokens get `403` |
 | Intestazione CSRF | `X-Requested-With: ContextIndex` con la sessione del browser ([perché](../authentication#the-csrf-header)) |
 | Limite di frequenza | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
 
@@ -422,7 +422,7 @@ Esempio (Canale Microsoft Teams, avvisi ed errori):
 
 ```bash
 curl -X PUT \
-  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   -H "X-Requested-With: ContextIndex" \
   -H "Content-Type: application/json" \
   -d '{"name":"Ops channel","url":"https://example.webhook.office.com/webhookb2/abc","format":"teams","eventTypes":["indexing.failed"],"minSeverity":"warning","language":"en","enabled":true}' \
@@ -435,8 +435,8 @@ Rimuovere un webhook di sistema.
 
 | | |
 |---|---|
-| Accesso | Amministratore: il ruolo di amministratore. |
-| Autenticazione | Solo sessione del browser (cookie `ContextIndex.Auth`): le chiavi API e i token OAuth ricevono `403` |
+| Accesso | Administrator: the administrator role (browser session, or an API key of an administrator with the `admin` scope). |
+| Autenticazione | Chiave API in `X-Api-Key`; `Authorization: Bearer` con una chiave API (`cix_…`) o un token di accesso OAuth (ambito `contextindex.read`); sessione del browser (cookie `ContextIndex.Auth`); API keys need the scope `admin`; OAuth access tokens get `403` |
 | Intestazione CSRF | `X-Requested-With: ContextIndex` con la sessione del browser ([perché](../authentication#the-csrf-header)) |
 | Limite di frequenza | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
 
@@ -462,7 +462,7 @@ Rimuovere un webhook di sistema.
 
 ```bash
 curl -X DELETE \
-  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   -H "X-Requested-With: ContextIndex" \
   "http://127.0.0.1:5184/api/v1/admin/notifications/webhooks/3f9c2a7e-5b1d-4c8e-9a6f-2d7b8e1c4a90"
 ```
@@ -473,8 +473,8 @@ Inviare ora un messaggio di prova a un webhook di sistema.
 
 | | |
 |---|---|
-| Accesso | Amministratore: il ruolo di amministratore. |
-| Autenticazione | Solo sessione del browser (cookie `ContextIndex.Auth`): le chiavi API e i token OAuth ricevono `403` |
+| Accesso | Administrator: the administrator role (browser session, or an API key of an administrator with the `admin` scope). |
+| Autenticazione | Chiave API in `X-Api-Key`; `Authorization: Bearer` con una chiave API (`cix_…`) o un token di accesso OAuth (ambito `contextindex.read`); sessione del browser (cookie `ContextIndex.Auth`); API keys need the scope `admin`; OAuth access tokens get `403` |
 | Intestazione CSRF | `X-Requested-With: ContextIndex` con la sessione del browser ([perché](../authentication#the-csrf-header)) |
 | Limite di frequenza | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
 
@@ -500,7 +500,7 @@ Inviare ora un messaggio di prova a un webhook di sistema.
 
 ```bash
 curl -X POST \
-  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   -H "X-Requested-With: ContextIndex" \
   "http://127.0.0.1:5184/api/v1/admin/notifications/webhooks/3f9c2a7e-5b1d-4c8e-9a6f-2d7b8e1c4a90/test"
 ```
@@ -511,8 +511,8 @@ Registro delle consegne, dal più recente (stato, tentativi, errore ripulito; ma
 
 | | |
 |---|---|
-| Accesso | Amministratore: il ruolo di amministratore. |
-| Autenticazione | Solo sessione del browser (cookie `ContextIndex.Auth`): le chiavi API e i token OAuth ricevono `403` |
+| Accesso | Administrator: the administrator role (browser session, or an API key of an administrator with the `admin` scope). |
+| Autenticazione | Chiave API in `X-Api-Key`; `Authorization: Bearer` con una chiave API (`cix_…`) o un token di accesso OAuth (ambito `contextindex.read`); sessione del browser (cookie `ContextIndex.Auth`); API keys need the scope `admin`; OAuth access tokens get `403` |
 | Limite di frequenza | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
 
 **Parametri**
@@ -540,7 +540,7 @@ Registro delle consegne, dal più recente (stato, tentativi, errore ripulito; ma
 **Esempio**
 
 ```bash
-curl -b "$CONTEXTINDEX_COOKIE" \
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   "http://127.0.0.1:5184/api/v1/admin/notifications/deliveries"
 ```
 
@@ -550,8 +550,8 @@ Rimettere in coda una consegna non riuscita o soppressa (registrato nell'audit).
 
 | | |
 |---|---|
-| Accesso | Amministratore: il ruolo di amministratore. |
-| Autenticazione | Solo sessione del browser (cookie `ContextIndex.Auth`): le chiavi API e i token OAuth ricevono `403` |
+| Accesso | Administrator: the administrator role (browser session, or an API key of an administrator with the `admin` scope). |
+| Autenticazione | Chiave API in `X-Api-Key`; `Authorization: Bearer` con una chiave API (`cix_…`) o un token di accesso OAuth (ambito `contextindex.read`); sessione del browser (cookie `ContextIndex.Auth`); API keys need the scope `admin`; OAuth access tokens get `403` |
 | Intestazione CSRF | `X-Requested-With: ContextIndex` con la sessione del browser ([perché](../authentication#the-csrf-header)) |
 | Limite di frequenza | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
 
@@ -577,7 +577,7 @@ Rimettere in coda una consegna non riuscita o soppressa (registrato nell'audit).
 
 ```bash
 curl -X POST \
-  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   -H "X-Requested-With: ContextIndex" \
   "http://127.0.0.1:5184/api/v1/admin/notifications/deliveries/5120/retry"
 ```
@@ -588,8 +588,8 @@ Utenti con una chat Telegram collegata.
 
 | | |
 |---|---|
-| Accesso | Amministratore: il ruolo di amministratore. |
-| Autenticazione | Solo sessione del browser (cookie `ContextIndex.Auth`): le chiavi API e i token OAuth ricevono `403` |
+| Accesso | Administrator: the administrator role (browser session, or an API key of an administrator with the `admin` scope). |
+| Autenticazione | Chiave API in `X-Api-Key`; `Authorization: Bearer` con una chiave API (`cix_…`) o un token di accesso OAuth (ambito `contextindex.read`); sessione del browser (cookie `ContextIndex.Auth`); API keys need the scope `admin`; OAuth access tokens get `403` |
 | Limite di frequenza | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
 
 **Risposte**
@@ -606,7 +606,7 @@ Utenti con una chat Telegram collegata.
 **Esempio**
 
 ```bash
-curl -b "$CONTEXTINDEX_COOKIE" \
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   "http://127.0.0.1:5184/api/v1/admin/notifications/telegram"
 ```
 
@@ -616,8 +616,8 @@ Impostare (o rimuovere con null) l'id chat Telegram di un utente, verificato dal
 
 | | |
 |---|---|
-| Accesso | Amministratore: il ruolo di amministratore. |
-| Autenticazione | Solo sessione del browser (cookie `ContextIndex.Auth`): le chiavi API e i token OAuth ricevono `403` |
+| Accesso | Administrator: the administrator role (browser session, or an API key of an administrator with the `admin` scope). |
+| Autenticazione | Chiave API in `X-Api-Key`; `Authorization: Bearer` con una chiave API (`cix_…`) o un token di accesso OAuth (ambito `contextindex.read`); sessione del browser (cookie `ContextIndex.Auth`); API keys need the scope `admin`; OAuth access tokens get `403` |
 | Intestazione CSRF | `X-Requested-With: ContextIndex` con la sessione del browser ([perché](../authentication#the-csrf-header)) |
 | Limite di frequenza | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
 
@@ -657,7 +657,7 @@ Esempio (Impostare l'id chat):
 
 ```bash
 curl -X PUT \
-  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   -H "X-Requested-With: ContextIndex" \
   -H "Content-Type: application/json" \
   -d '{"chatId":"123456789"}' \

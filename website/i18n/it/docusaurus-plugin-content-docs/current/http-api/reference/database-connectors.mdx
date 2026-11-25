@@ -28,8 +28,8 @@ Tipi di connettore con il relativo profilo di connessione unico (le password non
 
 | | |
 |---|---|
-| Accesso | Amministratore: il ruolo di amministratore. |
-| Autenticazione | Solo sessione del browser (cookie `ContextIndex.Auth`): le chiavi API e i token OAuth ricevono `403` |
+| Accesso | Administrator: the administrator role (browser session, or an API key of an administrator with the `admin` scope). |
+| Autenticazione | Chiave API in `X-Api-Key`; `Authorization: Bearer` con una chiave API (`cix_…`) o un token di accesso OAuth (ambito `contextindex.read`); sessione del browser (cookie `ContextIndex.Auth`); API keys need the scope `admin`; OAuth access tokens get `403` |
 | Limite di frequenza | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
 
 **Risposte**
@@ -47,7 +47,7 @@ Tipi di connettore con il relativo profilo di connessione unico (le password non
 **Esempio**
 
 ```bash
-curl -b "$CONTEXTINDEX_COOKIE" \
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   "http://127.0.0.1:5184/api/v1/admin/database-connectors"
 ```
 
@@ -57,8 +57,8 @@ File di certificati radice attendibili a cui un profilo può fare riferimento (d
 
 | | |
 |---|---|
-| Accesso | Amministratore: il ruolo di amministratore. |
-| Autenticazione | Solo sessione del browser (cookie `ContextIndex.Auth`): le chiavi API e i token OAuth ricevono `403` |
+| Accesso | Administrator: the administrator role (browser session, or an API key of an administrator with the `admin` scope). |
+| Autenticazione | Chiave API in `X-Api-Key`; `Authorization: Bearer` con una chiave API (`cix_…`) o un token di accesso OAuth (ambito `contextindex.read`); sessione del browser (cookie `ContextIndex.Auth`); API keys need the scope `admin`; OAuth access tokens get `403` |
 | Limite di frequenza | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
 
 **Risposte**
@@ -76,7 +76,7 @@ File di certificati radice attendibili a cui un profilo può fare riferimento (d
 **Esempio**
 
 ```bash
-curl -b "$CONTEXTINDEX_COOKIE" \
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   "http://127.0.0.1:5184/api/v1/admin/database-connectors/root-certificates"
 ```
 
@@ -86,8 +86,8 @@ Il profilo di connessione di un tipo di connettore.
 
 | | |
 |---|---|
-| Accesso | Amministratore: il ruolo di amministratore. |
-| Autenticazione | Solo sessione del browser (cookie `ContextIndex.Auth`): le chiavi API e i token OAuth ricevono `403` |
+| Accesso | Administrator: the administrator role (browser session, or an API key of an administrator with the `admin` scope). |
+| Autenticazione | Chiave API in `X-Api-Key`; `Authorization: Bearer` con una chiave API (`cix_…`) o un token di accesso OAuth (ambito `contextindex.read`); sessione del browser (cookie `ContextIndex.Auth`); API keys need the scope `admin`; OAuth access tokens get `403` |
 | Limite di frequenza | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
 
 **Parametri**
@@ -111,7 +111,7 @@ Il profilo di connessione di un tipo di connettore.
 **Esempio**
 
 ```bash
-curl -b "$CONTEXTINDEX_COOKIE" \
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   "http://127.0.0.1:5184/api/v1/admin/database-connectors/postgresql"
 ```
 
@@ -123,8 +123,8 @@ La password viene cifrata con ASP.NET Core Data Protection. Un ruolo di runtime 
 
 | | |
 |---|---|
-| Accesso | Amministratore: il ruolo di amministratore. |
-| Autenticazione | Solo sessione del browser (cookie `ContextIndex.Auth`): le chiavi API e i token OAuth ricevono `403` |
+| Accesso | Administrator: the administrator role (browser session, or an API key of an administrator with the `admin` scope). |
+| Autenticazione | Chiave API in `X-Api-Key`; `Authorization: Bearer` con una chiave API (`cix_…`) o un token di accesso OAuth (ambito `contextindex.read`); sessione del browser (cookie `ContextIndex.Auth`); API keys need the scope `admin`; OAuth access tokens get `403` |
 | Intestazione CSRF | `X-Requested-With: ContextIndex` con la sessione del browser ([perché](../authentication#the-csrf-header)) |
 | Limite di frequenza | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
 
@@ -177,7 +177,7 @@ Esempio (PostgreSQL con TLS e un ruolo di runtime separato):
 
 ```bash
 curl -X POST \
-  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   -H "X-Requested-With: ContextIndex" \
   -H "Content-Type: application/json" \
   -d '{"name":"PostgreSQL","host":"db.example.internal","port":5432,"username":"contextindex_admin","password":"change-me","runtimeUsername":"contextindex_app","runtimePassword":"change-me-too","clearRuntimeRole":false,"sslMode":"require","certificateValidation":"full","connectTimeoutSeconds":15,"commandTimeoutSeconds":120,"maintenanceDatabase":"postgres"}' \
@@ -192,8 +192,8 @@ Verificato prima del salvataggio come con POST: un ruolo di provisioning senza C
 
 | | |
 |---|---|
-| Accesso | Amministratore: il ruolo di amministratore. |
-| Autenticazione | Solo sessione del browser (cookie `ContextIndex.Auth`): le chiavi API e i token OAuth ricevono `403` |
+| Accesso | Administrator: the administrator role (browser session, or an API key of an administrator with the `admin` scope). |
+| Autenticazione | Chiave API in `X-Api-Key`; `Authorization: Bearer` con una chiave API (`cix_…`) o un token di accesso OAuth (ambito `contextindex.read`); sessione del browser (cookie `ContextIndex.Auth`); API keys need the scope `admin`; OAuth access tokens get `403` |
 | Intestazione CSRF | `X-Requested-With: ContextIndex` con la sessione del browser ([perché](../authentication#the-csrf-header)) |
 | Limite di frequenza | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
 
@@ -246,7 +246,7 @@ Esempio (PostgreSQL con TLS e un ruolo di runtime separato):
 
 ```bash
 curl -X PUT \
-  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   -H "X-Requested-With: ContextIndex" \
   -H "Content-Type: application/json" \
   -d '{"name":"PostgreSQL","host":"db.example.internal","port":5432,"username":"contextindex_admin","password":"change-me","runtimeUsername":"contextindex_app","runtimePassword":"change-me-too","clearRuntimeRole":false,"sslMode":"require","certificateValidation":"full","connectTimeoutSeconds":15,"commandTimeoutSeconds":120,"maintenanceDatabase":"postgres"}' \
@@ -259,8 +259,8 @@ Rimuovere il profilo di connessione (409 se i database di progetto sul server so
 
 | | |
 |---|---|
-| Accesso | Amministratore: il ruolo di amministratore. |
-| Autenticazione | Solo sessione del browser (cookie `ContextIndex.Auth`): le chiavi API e i token OAuth ricevono `403` |
+| Accesso | Administrator: the administrator role (browser session, or an API key of an administrator with the `admin` scope). |
+| Autenticazione | Chiave API in `X-Api-Key`; `Authorization: Bearer` con una chiave API (`cix_…`) o un token di accesso OAuth (ambito `contextindex.read`); sessione del browser (cookie `ContextIndex.Auth`); API keys need the scope `admin`; OAuth access tokens get `403` |
 | Intestazione CSRF | `X-Requested-With: ContextIndex` con la sessione del browser ([perché](../authentication#the-csrf-header)) |
 | Limite di frequenza | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
 
@@ -287,7 +287,7 @@ Rimuovere il profilo di connessione (409 se i database di progetto sul server so
 
 ```bash
 curl -X DELETE \
-  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   -H "X-Requested-With: ContextIndex" \
   "http://127.0.0.1:5184/api/v1/admin/database-connectors/postgresql"
 ```
@@ -300,8 +300,8 @@ Ogni controllo è verified, notPermitted, unknown o failed. Il server non viene 
 
 | | |
 |---|---|
-| Accesso | Amministratore: il ruolo di amministratore. |
-| Autenticazione | Solo sessione del browser (cookie `ContextIndex.Auth`): le chiavi API e i token OAuth ricevono `403` |
+| Accesso | Administrator: the administrator role (browser session, or an API key of an administrator with the `admin` scope). |
+| Autenticazione | Chiave API in `X-Api-Key`; `Authorization: Bearer` con una chiave API (`cix_…`) o un token di accesso OAuth (ambito `contextindex.read`); sessione del browser (cookie `ContextIndex.Auth`); API keys need the scope `admin`; OAuth access tokens get `403` |
 | Intestazione CSRF | `X-Requested-With: ContextIndex` con la sessione del browser ([perché](../authentication#the-csrf-header)) |
 | Limite di frequenza | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
 
@@ -342,7 +342,7 @@ Esempio (Verificare il profilo salvato (controlli in sola lettura)):
 
 ```bash
 curl -X POST \
-  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   -H "X-Requested-With: ContextIndex" \
   -H "Content-Type: application/json" \
   -d '{"allowProvisioningProbe":false}' \

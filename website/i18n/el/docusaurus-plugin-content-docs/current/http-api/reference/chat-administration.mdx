@@ -40,6 +40,7 @@ toc_max_heading_level: 2
 | [`GET /api/v1/admin/chat/secrets`](#get-admin-chat-secrets) | Ποια μυστικά είναι αποθηκευμένα (οι τιμές δεν επιστρέφονται ποτέ). | Διαχειριστής |
 | [`PUT /api/v1/admin/chat/secrets/{name}`](#put-admin-chat-secrets-name) | Αποθήκευση ενός μυστικού (huggingface-token για αποθετήρια περιορισμένης πρόσβασης· openai-api-key για το τελικό σημείο που είναι συμβατό με OpenAI), κρυπτογραφημένου· καταγράφεται στο αρχείο ελέγχου χωρίς την τιμή. | Διαχειριστής |
 | [`DELETE /api/v1/admin/chat/secrets/{name}`](#delete-admin-chat-secrets-name) | Αφαίρεση ενός αποθηκευμένου μυστικού. | Διαχειριστής |
+| [`GET /api/v1/admin/chat/model-events`](#get-admin-chat-model-events) | The stored chat model events (loads, unloads, failures, placement), newest first, filtered by model, kind and time (Administration → AI models → Events). | Διαχειριστής |
 
 ## `GET /api/v1/admin/chat/models` {#get-admin-chat-models}
 
@@ -47,8 +48,8 @@ toc_max_heading_level: 2
 
 | | |
 |---|---|
-| Πρόσβαση | Διαχειριστής: ο ρόλος διαχειριστή. |
-| Έλεγχος ταυτότητας | Μόνο συνεδρία προγράμματος περιήγησης (cookie `ContextIndex.Auth`): τα κλειδιά API και τα tokens OAuth λαμβάνουν `403` |
+| Πρόσβαση | Administrator: the administrator role (browser session, or an API key of an administrator with the `admin` scope). |
+| Έλεγχος ταυτότητας | Κλειδί API στο `X-Api-Key`· `Authorization: Bearer` με κλειδί API (`cix_…`) ή token πρόσβασης OAuth (εύρος `contextindex.read`)· συνεδρία προγράμματος περιήγησης (cookie `ContextIndex.Auth`)· API keys need the scope `admin`; OAuth access tokens get `403` |
 | Όριο ρυθμού αιτημάτων | [API](../versioning#rate-limits): ανά κλειδί API, διαφορετικά ανά χρήστη, διαφορετικά ανά διεύθυνση πελάτη |
 
 **Αποκρίσεις**
@@ -65,7 +66,7 @@ toc_max_heading_level: 2
 **Παράδειγμα**
 
 ```bash
-curl -b "$CONTEXTINDEX_COOKIE" \
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   "http://127.0.0.1:5184/api/v1/admin/chat/models"
 ```
 
@@ -75,8 +76,8 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 | | |
 |---|---|
-| Πρόσβαση | Διαχειριστής: ο ρόλος διαχειριστή. |
-| Έλεγχος ταυτότητας | Μόνο συνεδρία προγράμματος περιήγησης (cookie `ContextIndex.Auth`): τα κλειδιά API και τα tokens OAuth λαμβάνουν `403` |
+| Πρόσβαση | Administrator: the administrator role (browser session, or an API key of an administrator with the `admin` scope). |
+| Έλεγχος ταυτότητας | Κλειδί API στο `X-Api-Key`· `Authorization: Bearer` με κλειδί API (`cix_…`) ή token πρόσβασης OAuth (εύρος `contextindex.read`)· συνεδρία προγράμματος περιήγησης (cookie `ContextIndex.Auth`)· API keys need the scope `admin`; OAuth access tokens get `403` |
 | Όριο ρυθμού αιτημάτων | [API](../versioning#rate-limits): ανά κλειδί API, διαφορετικά ανά χρήστη, διαφορετικά ανά διεύθυνση πελάτη |
 
 **Αποκρίσεις**
@@ -93,7 +94,7 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 **Παράδειγμα**
 
 ```bash
-curl -b "$CONTEXTINDEX_COOKIE" \
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   "http://127.0.0.1:5184/api/v1/admin/chat/health"
 ```
 
@@ -103,8 +104,8 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 | | |
 |---|---|
-| Πρόσβαση | Διαχειριστής: ο ρόλος διαχειριστή. |
-| Έλεγχος ταυτότητας | Μόνο συνεδρία προγράμματος περιήγησης (cookie `ContextIndex.Auth`): τα κλειδιά API και τα tokens OAuth λαμβάνουν `403` |
+| Πρόσβαση | Administrator: the administrator role (browser session, or an API key of an administrator with the `admin` scope). |
+| Έλεγχος ταυτότητας | Κλειδί API στο `X-Api-Key`· `Authorization: Bearer` με κλειδί API (`cix_…`) ή token πρόσβασης OAuth (εύρος `contextindex.read`)· συνεδρία προγράμματος περιήγησης (cookie `ContextIndex.Auth`)· API keys need the scope `admin`; OAuth access tokens get `403` |
 | Κεφαλίδα CSRF | `X-Requested-With: ContextIndex` με τη συνεδρία προγράμματος περιήγησης ([γιατί](../authentication#the-csrf-header)) |
 | Όριο ρυθμού αιτημάτων | [API](../versioning#rate-limits): ανά κλειδί API, διαφορετικά ανά χρήστη, διαφορετικά ανά διεύθυνση πελάτη |
 
@@ -129,7 +130,7 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 ```bash
 curl -X POST \
-  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   -H "X-Requested-With: ContextIndex" \
   "http://127.0.0.1:5184/api/v1/admin/chat/gpu/retry"
 ```
@@ -140,8 +141,8 @@ curl -X POST \
 
 | | |
 |---|---|
-| Πρόσβαση | Διαχειριστής: ο ρόλος διαχειριστή. |
-| Έλεγχος ταυτότητας | Μόνο συνεδρία προγράμματος περιήγησης (cookie `ContextIndex.Auth`): τα κλειδιά API και τα tokens OAuth λαμβάνουν `403` |
+| Πρόσβαση | Administrator: the administrator role (browser session, or an API key of an administrator with the `admin` scope). |
+| Έλεγχος ταυτότητας | Κλειδί API στο `X-Api-Key`· `Authorization: Bearer` με κλειδί API (`cix_…`) ή token πρόσβασης OAuth (εύρος `contextindex.read`)· συνεδρία προγράμματος περιήγησης (cookie `ContextIndex.Auth`)· API keys need the scope `admin`; OAuth access tokens get `403` |
 | Κεφαλίδα CSRF | `X-Requested-With: ContextIndex` με τη συνεδρία προγράμματος περιήγησης ([γιατί](../authentication#the-csrf-header)) |
 | Όριο ρυθμού αιτημάτων | [API](../versioning#rate-limits): ανά κλειδί API, διαφορετικά ανά χρήστη, διαφορετικά ανά διεύθυνση πελάτη |
 
@@ -253,7 +254,7 @@ curl -X POST \
 
 ```bash
 curl -X PUT \
-  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   -H "X-Requested-With: ContextIndex" \
   -H "Content-Type: application/json" \
   -d '{"settings":{"enabled":false,"projectModels":{},"activeModels":[],"defaultProjectSearch":false,"defaultWebSearch":false,"defaultShowReasoning":false,"projectTools":true,"projectToolsReadDisk":true,"reasoningBudgetTokens":2048,"webSearch":{"enabled":false,"provider":"searxng","endpoint":"","maxResults":5,"fetchPages":3,"pageTimeoutSeconds":8,"maxPageKilobytes":1024,"budgetTokens":1500,"allowHttpPages":false,"safeSearch":true},"limits":{"maxOutputTokens":4096,"maxContextBudgetTokens":16384,"maxEvidence":20,"maxHistoryTurns":20},"conversationMemoryAllowed":true,"userMemoryAllowed":false,"memoryBudgetTokens":600,"temperature":0.2,"maxOutputTokens":1024,"contextBudgetTokens":3000,"maxEvidence":8,"relationshipExpansion":true,"historyTurns":6,"contextLength":8192,"threads":0,"gpuAcceleration":"auto","gpuLayers":0,"maxConcurrentGenerations":4,"maxQueueLength":8,"maxBackgroundAnswersPerUser":3,"generationTimeoutSeconds":300,"runtime":{"defaultParallelChats":1,"maxLoadedModels":2,"autoLoad":true,"memoryBudgetPercent":75,"unloadIdleForRoom":false,"energySaving":true,"idleUnloadMinutes":30,"schedules":[],"models":{}},"retentionDays":90,"modelEventRetentionDays":0,"ollama":{"enabled":false,"endpoint":"http://127.0.0.1:11434","models":[],"hasApiKey":false},"openAiCompatible":{"enabled":false,"endpoint":"http://127.0.0.1:8080","models":[],"hasApiKey":false},"allowRemoteEndpoints":false},"remoteEndpointsConsent":false,"webSearchConsent":false}' \
@@ -266,8 +267,8 @@ curl -X PUT \
 
 | | |
 |---|---|
-| Πρόσβαση | Διαχειριστής: ο ρόλος διαχειριστή. |
-| Έλεγχος ταυτότητας | Μόνο συνεδρία προγράμματος περιήγησης (cookie `ContextIndex.Auth`): τα κλειδιά API και τα tokens OAuth λαμβάνουν `403` |
+| Πρόσβαση | Administrator: the administrator role (browser session, or an API key of an administrator with the `admin` scope). |
+| Έλεγχος ταυτότητας | Κλειδί API στο `X-Api-Key`· `Authorization: Bearer` με κλειδί API (`cix_…`) ή token πρόσβασης OAuth (εύρος `contextindex.read`)· συνεδρία προγράμματος περιήγησης (cookie `ContextIndex.Auth`)· API keys need the scope `admin`; OAuth access tokens get `403` |
 | Κεφαλίδα CSRF | `X-Requested-With: ContextIndex` με τη συνεδρία προγράμματος περιήγησης ([γιατί](../authentication#the-csrf-header)) |
 | Όριο ρυθμού αιτημάτων | [API](../versioning#rate-limits): ανά κλειδί API, διαφορετικά ανά χρήστη, διαφορετικά ανά διεύθυνση πελάτη |
 
@@ -307,7 +308,7 @@ curl -X PUT \
 
 ```bash
 curl -X POST \
-  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   -H "X-Requested-With: ContextIndex" \
   -H "Content-Type: application/json" \
   -d '{"catalogId":"qwen2.5-7b-instruct-q4_k_m","licenseAccepted":true}' \
@@ -320,8 +321,8 @@ curl -X POST \
 
 | | |
 |---|---|
-| Πρόσβαση | Διαχειριστής: ο ρόλος διαχειριστή. |
-| Έλεγχος ταυτότητας | Μόνο συνεδρία προγράμματος περιήγησης (cookie `ContextIndex.Auth`): τα κλειδιά API και τα tokens OAuth λαμβάνουν `403` |
+| Πρόσβαση | Administrator: the administrator role (browser session, or an API key of an administrator with the `admin` scope). |
+| Έλεγχος ταυτότητας | Κλειδί API στο `X-Api-Key`· `Authorization: Bearer` με κλειδί API (`cix_…`) ή token πρόσβασης OAuth (εύρος `contextindex.read`)· συνεδρία προγράμματος περιήγησης (cookie `ContextIndex.Auth`)· API keys need the scope `admin`; OAuth access tokens get `403` |
 | Όριο ρυθμού αιτημάτων | [API](../versioning#rate-limits): ανά κλειδί API, διαφορετικά ανά χρήστη, διαφορετικά ανά διεύθυνση πελάτη |
 
 **Αποκρίσεις**
@@ -338,7 +339,7 @@ curl -X POST \
 **Παράδειγμα**
 
 ```bash
-curl -b "$CONTEXTINDEX_COOKIE" \
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   "http://127.0.0.1:5184/api/v1/admin/chat/downloads"
 ```
 
@@ -348,8 +349,8 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 | | |
 |---|---|
-| Πρόσβαση | Διαχειριστής: ο ρόλος διαχειριστή. |
-| Έλεγχος ταυτότητας | Μόνο συνεδρία προγράμματος περιήγησης (cookie `ContextIndex.Auth`): τα κλειδιά API και τα tokens OAuth λαμβάνουν `403` |
+| Πρόσβαση | Administrator: the administrator role (browser session, or an API key of an administrator with the `admin` scope). |
+| Έλεγχος ταυτότητας | Κλειδί API στο `X-Api-Key`· `Authorization: Bearer` με κλειδί API (`cix_…`) ή token πρόσβασης OAuth (εύρος `contextindex.read`)· συνεδρία προγράμματος περιήγησης (cookie `ContextIndex.Auth`)· API keys need the scope `admin`; OAuth access tokens get `403` |
 | Κεφαλίδα CSRF | `X-Requested-With: ContextIndex` με τη συνεδρία προγράμματος περιήγησης ([γιατί](../authentication#the-csrf-header)) |
 | Όριο ρυθμού αιτημάτων | [API](../versioning#rate-limits): ανά κλειδί API, διαφορετικά ανά χρήστη, διαφορετικά ανά διεύθυνση πελάτη |
 
@@ -390,7 +391,7 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 ```bash
 curl -X POST \
-  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   -H "X-Requested-With: ContextIndex" \
   -H "Content-Type: application/json" \
   -d '{"catalogId":"qwen2.5-7b-instruct-q4_k_m","licenseAccepted":true}' \
@@ -403,8 +404,8 @@ curl -X POST \
 
 | | |
 |---|---|
-| Πρόσβαση | Διαχειριστής: ο ρόλος διαχειριστή. |
-| Έλεγχος ταυτότητας | Μόνο συνεδρία προγράμματος περιήγησης (cookie `ContextIndex.Auth`): τα κλειδιά API και τα tokens OAuth λαμβάνουν `403` |
+| Πρόσβαση | Administrator: the administrator role (browser session, or an API key of an administrator with the `admin` scope). |
+| Έλεγχος ταυτότητας | Κλειδί API στο `X-Api-Key`· `Authorization: Bearer` με κλειδί API (`cix_…`) ή token πρόσβασης OAuth (εύρος `contextindex.read`)· συνεδρία προγράμματος περιήγησης (cookie `ContextIndex.Auth`)· API keys need the scope `admin`; OAuth access tokens get `403` |
 | Κεφαλίδα CSRF | `X-Requested-With: ContextIndex` με τη συνεδρία προγράμματος περιήγησης ([γιατί](../authentication#the-csrf-header)) |
 | Όριο ρυθμού αιτημάτων | [API](../versioning#rate-limits): ανά κλειδί API, διαφορετικά ανά χρήστη, διαφορετικά ανά διεύθυνση πελάτη |
 
@@ -431,7 +432,7 @@ curl -X POST \
 
 ```bash
 curl -X DELETE \
-  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   -H "X-Requested-With: ContextIndex" \
   "http://127.0.0.1:5184/api/v1/admin/chat/downloads/qwen2.5-7b-instruct-q4_k_m"
 ```
@@ -442,8 +443,8 @@ curl -X DELETE \
 
 | | |
 |---|---|
-| Πρόσβαση | Διαχειριστής: ο ρόλος διαχειριστή. |
-| Έλεγχος ταυτότητας | Μόνο συνεδρία προγράμματος περιήγησης (cookie `ContextIndex.Auth`): τα κλειδιά API και τα tokens OAuth λαμβάνουν `403` |
+| Πρόσβαση | Administrator: the administrator role (browser session, or an API key of an administrator with the `admin` scope). |
+| Έλεγχος ταυτότητας | Κλειδί API στο `X-Api-Key`· `Authorization: Bearer` με κλειδί API (`cix_…`) ή token πρόσβασης OAuth (εύρος `contextindex.read`)· συνεδρία προγράμματος περιήγησης (cookie `ContextIndex.Auth`)· API keys need the scope `admin`; OAuth access tokens get `403` |
 | Κεφαλίδα CSRF | `X-Requested-With: ContextIndex` με τη συνεδρία προγράμματος περιήγησης ([γιατί](../authentication#the-csrf-header)) |
 | Όριο ρυθμού αιτημάτων | [API](../versioning#rate-limits): ανά κλειδί API, διαφορετικά ανά χρήστη, διαφορετικά ανά διεύθυνση πελάτη |
 
@@ -469,7 +470,7 @@ curl -X DELETE \
 
 ```bash
 curl -X DELETE \
-  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   -H "X-Requested-With: ContextIndex" \
   "http://127.0.0.1:5184/api/v1/admin/chat/models/qwen2.5-7b-instruct-q4_k_m"
 ```
@@ -480,8 +481,8 @@ curl -X DELETE \
 
 | | |
 |---|---|
-| Πρόσβαση | Διαχειριστής: ο ρόλος διαχειριστή. |
-| Έλεγχος ταυτότητας | Μόνο συνεδρία προγράμματος περιήγησης (cookie `ContextIndex.Auth`): τα κλειδιά API και τα tokens OAuth λαμβάνουν `403` |
+| Πρόσβαση | Administrator: the administrator role (browser session, or an API key of an administrator with the `admin` scope). |
+| Έλεγχος ταυτότητας | Κλειδί API στο `X-Api-Key`· `Authorization: Bearer` με κλειδί API (`cix_…`) ή token πρόσβασης OAuth (εύρος `contextindex.read`)· συνεδρία προγράμματος περιήγησης (cookie `ContextIndex.Auth`)· API keys need the scope `admin`; OAuth access tokens get `403` |
 | Κεφαλίδα CSRF | `X-Requested-With: ContextIndex` με τη συνεδρία προγράμματος περιήγησης ([γιατί](../authentication#the-csrf-header)) |
 | Όριο ρυθμού αιτημάτων | [API](../versioning#rate-limits): ανά κλειδί API, διαφορετικά ανά χρήστη, διαφορετικά ανά διεύθυνση πελάτη |
 
@@ -507,7 +508,7 @@ curl -X DELETE \
 
 ```bash
 curl -X POST \
-  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   -H "X-Requested-With: ContextIndex" \
   "http://127.0.0.1:5184/api/v1/admin/chat/models/qwen2.5-7b-instruct-q4_k_m/verify"
 ```
@@ -518,8 +519,8 @@ curl -X POST \
 
 | | |
 |---|---|
-| Πρόσβαση | Διαχειριστής: ο ρόλος διαχειριστή. |
-| Έλεγχος ταυτότητας | Μόνο συνεδρία προγράμματος περιήγησης (cookie `ContextIndex.Auth`): τα κλειδιά API και τα tokens OAuth λαμβάνουν `403` |
+| Πρόσβαση | Administrator: the administrator role (browser session, or an API key of an administrator with the `admin` scope). |
+| Έλεγχος ταυτότητας | Κλειδί API στο `X-Api-Key`· `Authorization: Bearer` με κλειδί API (`cix_…`) ή token πρόσβασης OAuth (εύρος `contextindex.read`)· συνεδρία προγράμματος περιήγησης (cookie `ContextIndex.Auth`)· API keys need the scope `admin`; OAuth access tokens get `403` |
 | Κεφαλίδα CSRF | `X-Requested-With: ContextIndex` με τη συνεδρία προγράμματος περιήγησης ([γιατί](../authentication#the-csrf-header)) |
 | Όριο ρυθμού αιτημάτων | [API](../versioning#rate-limits): ανά κλειδί API, διαφορετικά ανά χρήστη, διαφορετικά ανά διεύθυνση πελάτη |
 
@@ -557,7 +558,7 @@ curl -X POST \
 
 ```bash
 curl -X PUT \
-  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   -H "X-Requested-With: ContextIndex" \
   -H "Content-Type: application/json" \
   -d '{}' \
@@ -570,8 +571,8 @@ curl -X PUT \
 
 | | |
 |---|---|
-| Πρόσβαση | Διαχειριστής: ο ρόλος διαχειριστή. |
-| Έλεγχος ταυτότητας | Μόνο συνεδρία προγράμματος περιήγησης (cookie `ContextIndex.Auth`): τα κλειδιά API και τα tokens OAuth λαμβάνουν `403` |
+| Πρόσβαση | Administrator: the administrator role (browser session, or an API key of an administrator with the `admin` scope). |
+| Έλεγχος ταυτότητας | Κλειδί API στο `X-Api-Key`· `Authorization: Bearer` με κλειδί API (`cix_…`) ή token πρόσβασης OAuth (εύρος `contextindex.read`)· συνεδρία προγράμματος περιήγησης (cookie `ContextIndex.Auth`)· API keys need the scope `admin`; OAuth access tokens get `403` |
 | Όριο ρυθμού αιτημάτων | [API](../versioning#rate-limits): ανά κλειδί API, διαφορετικά ανά χρήστη, διαφορετικά ανά διεύθυνση πελάτη |
 
 **Αποκρίσεις**
@@ -588,7 +589,7 @@ curl -X PUT \
 **Παράδειγμα**
 
 ```bash
-curl -b "$CONTEXTINDEX_COOKIE" \
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   "http://127.0.0.1:5184/api/v1/admin/chat/runtime"
 ```
 
@@ -598,8 +599,8 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 | | |
 |---|---|
-| Πρόσβαση | Διαχειριστής: ο ρόλος διαχειριστή. |
-| Έλεγχος ταυτότητας | Μόνο συνεδρία προγράμματος περιήγησης (cookie `ContextIndex.Auth`): τα κλειδιά API και τα tokens OAuth λαμβάνουν `403` |
+| Πρόσβαση | Administrator: the administrator role (browser session, or an API key of an administrator with the `admin` scope). |
+| Έλεγχος ταυτότητας | Κλειδί API στο `X-Api-Key`· `Authorization: Bearer` με κλειδί API (`cix_…`) ή token πρόσβασης OAuth (εύρος `contextindex.read`)· συνεδρία προγράμματος περιήγησης (cookie `ContextIndex.Auth`)· API keys need the scope `admin`; OAuth access tokens get `403` |
 | Κεφαλίδα CSRF | `X-Requested-With: ContextIndex` με τη συνεδρία προγράμματος περιήγησης ([γιατί](../authentication#the-csrf-header)) |
 | Όριο ρυθμού αιτημάτων | [API](../versioning#rate-limits): ανά κλειδί API, διαφορετικά ανά χρήστη, διαφορετικά ανά διεύθυνση πελάτη |
 
@@ -638,7 +639,7 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 ```bash
 curl -X POST \
-  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   -H "X-Requested-With: ContextIndex" \
   -H "Content-Type: application/json" \
   -d '{"model":"qwen2.5-7b-instruct-q4_k_m"}' \
@@ -651,8 +652,8 @@ curl -X POST \
 
 | | |
 |---|---|
-| Πρόσβαση | Διαχειριστής: ο ρόλος διαχειριστή. |
-| Έλεγχος ταυτότητας | Μόνο συνεδρία προγράμματος περιήγησης (cookie `ContextIndex.Auth`): τα κλειδιά API και τα tokens OAuth λαμβάνουν `403` |
+| Πρόσβαση | Administrator: the administrator role (browser session, or an API key of an administrator with the `admin` scope). |
+| Έλεγχος ταυτότητας | Κλειδί API στο `X-Api-Key`· `Authorization: Bearer` με κλειδί API (`cix_…`) ή token πρόσβασης OAuth (εύρος `contextindex.read`)· συνεδρία προγράμματος περιήγησης (cookie `ContextIndex.Auth`)· API keys need the scope `admin`; OAuth access tokens get `403` |
 | Κεφαλίδα CSRF | `X-Requested-With: ContextIndex` με τη συνεδρία προγράμματος περιήγησης ([γιατί](../authentication#the-csrf-header)) |
 | Όριο ρυθμού αιτημάτων | [API](../versioning#rate-limits): ανά κλειδί API, διαφορετικά ανά χρήστη, διαφορετικά ανά διεύθυνση πελάτη |
 
@@ -691,7 +692,7 @@ curl -X POST \
 
 ```bash
 curl -X POST \
-  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   -H "X-Requested-With: ContextIndex" \
   -H "Content-Type: application/json" \
   -d '{"model":"qwen2.5-7b-instruct-q4_k_m"}' \
@@ -704,8 +705,8 @@ curl -X POST \
 
 | | |
 |---|---|
-| Πρόσβαση | Διαχειριστής: ο ρόλος διαχειριστή. |
-| Έλεγχος ταυτότητας | Μόνο συνεδρία προγράμματος περιήγησης (cookie `ContextIndex.Auth`): τα κλειδιά API και τα tokens OAuth λαμβάνουν `403` |
+| Πρόσβαση | Administrator: the administrator role (browser session, or an API key of an administrator with the `admin` scope). |
+| Έλεγχος ταυτότητας | Κλειδί API στο `X-Api-Key`· `Authorization: Bearer` με κλειδί API (`cix_…`) ή token πρόσβασης OAuth (εύρος `contextindex.read`)· συνεδρία προγράμματος περιήγησης (cookie `ContextIndex.Auth`)· API keys need the scope `admin`; OAuth access tokens get `403` |
 | Κεφαλίδα CSRF | `X-Requested-With: ContextIndex` με τη συνεδρία προγράμματος περιήγησης ([γιατί](../authentication#the-csrf-header)) |
 | Όριο ρυθμού αιτημάτων | [API](../versioning#rate-limits): ανά κλειδί API, διαφορετικά ανά χρήστη, διαφορετικά ανά διεύθυνση πελάτη |
 
@@ -745,7 +746,7 @@ curl -X POST \
 
 ```bash
 curl -X POST \
-  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   -H "X-Requested-With: ContextIndex" \
   -H "Content-Type: application/json" \
   -d '{"model":"qwen2.5-7b-instruct-q4_k_m","force":false}' \
@@ -758,8 +759,8 @@ curl -X POST \
 
 | | |
 |---|---|
-| Πρόσβαση | Διαχειριστής: ο ρόλος διαχειριστή. |
-| Έλεγχος ταυτότητας | Μόνο συνεδρία προγράμματος περιήγησης (cookie `ContextIndex.Auth`): τα κλειδιά API και τα tokens OAuth λαμβάνουν `403` |
+| Πρόσβαση | Administrator: the administrator role (browser session, or an API key of an administrator with the `admin` scope). |
+| Έλεγχος ταυτότητας | Κλειδί API στο `X-Api-Key`· `Authorization: Bearer` με κλειδί API (`cix_…`) ή token πρόσβασης OAuth (εύρος `contextindex.read`)· συνεδρία προγράμματος περιήγησης (cookie `ContextIndex.Auth`)· API keys need the scope `admin`; OAuth access tokens get `403` |
 | Κεφαλίδα CSRF | `X-Requested-With: ContextIndex` με τη συνεδρία προγράμματος περιήγησης ([γιατί](../authentication#the-csrf-header)) |
 | Όριο ρυθμού αιτημάτων | [API](../versioning#rate-limits): ανά κλειδί API, διαφορετικά ανά χρήστη, διαφορετικά ανά διεύθυνση πελάτη |
 
@@ -784,7 +785,7 @@ curl -X POST \
 
 ```bash
 curl -X POST \
-  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   -H "X-Requested-With: ContextIndex" \
   "http://127.0.0.1:5184/api/v1/admin/chat/runtime/unload"
 ```
@@ -795,8 +796,8 @@ curl -X POST \
 
 | | |
 |---|---|
-| Πρόσβαση | Διαχειριστής: ο ρόλος διαχειριστή. |
-| Έλεγχος ταυτότητας | Μόνο συνεδρία προγράμματος περιήγησης (cookie `ContextIndex.Auth`): τα κλειδιά API και τα tokens OAuth λαμβάνουν `403` |
+| Πρόσβαση | Administrator: the administrator role (browser session, or an API key of an administrator with the `admin` scope). |
+| Έλεγχος ταυτότητας | Κλειδί API στο `X-Api-Key`· `Authorization: Bearer` με κλειδί API (`cix_…`) ή token πρόσβασης OAuth (εύρος `contextindex.read`)· συνεδρία προγράμματος περιήγησης (cookie `ContextIndex.Auth`)· API keys need the scope `admin`; OAuth access tokens get `403` |
 | Όριο ρυθμού αιτημάτων | [API](../versioning#rate-limits): ανά κλειδί API, διαφορετικά ανά χρήστη, διαφορετικά ανά διεύθυνση πελάτη |
 
 **Παράμετροι**
@@ -819,7 +820,7 @@ curl -X POST \
 **Παράδειγμα**
 
 ```bash
-curl -b "$CONTEXTINDEX_COOKIE" \
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   "http://127.0.0.1:5184/api/v1/admin/chat/huggingface/search?q=qwen2.5%20instruct"
 ```
 
@@ -829,8 +830,8 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 | | |
 |---|---|
-| Πρόσβαση | Διαχειριστής: ο ρόλος διαχειριστή. |
-| Έλεγχος ταυτότητας | Μόνο συνεδρία προγράμματος περιήγησης (cookie `ContextIndex.Auth`): τα κλειδιά API και τα tokens OAuth λαμβάνουν `403` |
+| Πρόσβαση | Administrator: the administrator role (browser session, or an API key of an administrator with the `admin` scope). |
+| Έλεγχος ταυτότητας | Κλειδί API στο `X-Api-Key`· `Authorization: Bearer` με κλειδί API (`cix_…`) ή token πρόσβασης OAuth (εύρος `contextindex.read`)· συνεδρία προγράμματος περιήγησης (cookie `ContextIndex.Auth`)· API keys need the scope `admin`; OAuth access tokens get `403` |
 | Όριο ρυθμού αιτημάτων | [API](../versioning#rate-limits): ανά κλειδί API, διαφορετικά ανά χρήστη, διαφορετικά ανά διεύθυνση πελάτη |
 
 **Παράμετροι**
@@ -862,7 +863,7 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 **Παράδειγμα**
 
 ```bash
-curl -b "$CONTEXTINDEX_COOKIE" \
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   "http://127.0.0.1:5184/api/v1/admin/chat/huggingface/models?q=qwen2.5%20instruct"
 ```
 
@@ -872,8 +873,8 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 | | |
 |---|---|
-| Πρόσβαση | Διαχειριστής: ο ρόλος διαχειριστή. |
-| Έλεγχος ταυτότητας | Μόνο συνεδρία προγράμματος περιήγησης (cookie `ContextIndex.Auth`): τα κλειδιά API και τα tokens OAuth λαμβάνουν `403` |
+| Πρόσβαση | Administrator: the administrator role (browser session, or an API key of an administrator with the `admin` scope). |
+| Έλεγχος ταυτότητας | Κλειδί API στο `X-Api-Key`· `Authorization: Bearer` με κλειδί API (`cix_…`) ή token πρόσβασης OAuth (εύρος `contextindex.read`)· συνεδρία προγράμματος περιήγησης (cookie `ContextIndex.Auth`)· API keys need the scope `admin`; OAuth access tokens get `403` |
 | Κεφαλίδα CSRF | `X-Requested-With: ContextIndex` με τη συνεδρία προγράμματος περιήγησης ([γιατί](../authentication#the-csrf-header)) |
 | Όριο ρυθμού αιτημάτων | [API](../versioning#rate-limits): ανά κλειδί API, διαφορετικά ανά χρήστη, διαφορετικά ανά διεύθυνση πελάτη |
 
@@ -921,7 +922,7 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 ```bash
 curl -X POST \
-  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   -H "X-Requested-With: ContextIndex" \
   -H "Content-Type: application/json" \
   -d '{"enabled":false,"provider":"searxng","endpoint":"","maxResults":5,"fetchPages":3,"pageTimeoutSeconds":8,"maxPageKilobytes":1024,"budgetTokens":1500,"allowHttpPages":false,"safeSearch":true}' \
@@ -934,8 +935,8 @@ curl -X POST \
 
 | | |
 |---|---|
-| Πρόσβαση | Διαχειριστής: ο ρόλος διαχειριστή. |
-| Έλεγχος ταυτότητας | Μόνο συνεδρία προγράμματος περιήγησης (cookie `ContextIndex.Auth`): τα κλειδιά API και τα tokens OAuth λαμβάνουν `403` |
+| Πρόσβαση | Administrator: the administrator role (browser session, or an API key of an administrator with the `admin` scope). |
+| Έλεγχος ταυτότητας | Κλειδί API στο `X-Api-Key`· `Authorization: Bearer` με κλειδί API (`cix_…`) ή token πρόσβασης OAuth (εύρος `contextindex.read`)· συνεδρία προγράμματος περιήγησης (cookie `ContextIndex.Auth`)· API keys need the scope `admin`; OAuth access tokens get `403` |
 | Όριο ρυθμού αιτημάτων | [API](../versioning#rate-limits): ανά κλειδί API, διαφορετικά ανά χρήστη, διαφορετικά ανά διεύθυνση πελάτη |
 
 **Παράμετροι**
@@ -962,7 +963,7 @@ curl -X POST \
 **Παράδειγμα**
 
 ```bash
-curl -b "$CONTEXTINDEX_COOKIE" \
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   "http://127.0.0.1:5184/api/v1/admin/chat/analytics"
 ```
 
@@ -972,8 +973,8 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 | | |
 |---|---|
-| Πρόσβαση | Διαχειριστής: ο ρόλος διαχειριστή. |
-| Έλεγχος ταυτότητας | Μόνο συνεδρία προγράμματος περιήγησης (cookie `ContextIndex.Auth`): τα κλειδιά API και τα tokens OAuth λαμβάνουν `403` |
+| Πρόσβαση | Administrator: the administrator role (browser session, or an API key of an administrator with the `admin` scope). |
+| Έλεγχος ταυτότητας | Κλειδί API στο `X-Api-Key`· `Authorization: Bearer` με κλειδί API (`cix_…`) ή token πρόσβασης OAuth (εύρος `contextindex.read`)· συνεδρία προγράμματος περιήγησης (cookie `ContextIndex.Auth`)· API keys need the scope `admin`; OAuth access tokens get `403` |
 | Όριο ρυθμού αιτημάτων | [API](../versioning#rate-limits): ανά κλειδί API, διαφορετικά ανά χρήστη, διαφορετικά ανά διεύθυνση πελάτη |
 
 **Παράμετροι**
@@ -1000,7 +1001,7 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 **Παράδειγμα**
 
 ```bash
-curl -b "$CONTEXTINDEX_COOKIE" \
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   "http://127.0.0.1:5184/api/v1/admin/chat/analytics.csv"
 ```
 
@@ -1010,8 +1011,8 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 | | |
 |---|---|
-| Πρόσβαση | Διαχειριστής: ο ρόλος διαχειριστή. |
-| Έλεγχος ταυτότητας | Μόνο συνεδρία προγράμματος περιήγησης (cookie `ContextIndex.Auth`): τα κλειδιά API και τα tokens OAuth λαμβάνουν `403` |
+| Πρόσβαση | Administrator: the administrator role (browser session, or an API key of an administrator with the `admin` scope). |
+| Έλεγχος ταυτότητας | Κλειδί API στο `X-Api-Key`· `Authorization: Bearer` με κλειδί API (`cix_…`) ή token πρόσβασης OAuth (εύρος `contextindex.read`)· συνεδρία προγράμματος περιήγησης (cookie `ContextIndex.Auth`)· API keys need the scope `admin`; OAuth access tokens get `403` |
 | Όριο ρυθμού αιτημάτων | [API](../versioning#rate-limits): ανά κλειδί API, διαφορετικά ανά χρήστη, διαφορετικά ανά διεύθυνση πελάτη |
 
 **Παράμετροι**
@@ -1035,7 +1036,7 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 **Παράδειγμα**
 
 ```bash
-curl -b "$CONTEXTINDEX_COOKIE" \
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   "http://127.0.0.1:5184/api/v1/admin/chat/huggingface/repository?repository=Qwen%2FQwen2.5-7B-Instruct-GGUF"
 ```
 
@@ -1045,8 +1046,8 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 | | |
 |---|---|
-| Πρόσβαση | Διαχειριστής: ο ρόλος διαχειριστή. |
-| Έλεγχος ταυτότητας | Μόνο συνεδρία προγράμματος περιήγησης (cookie `ContextIndex.Auth`): τα κλειδιά API και τα tokens OAuth λαμβάνουν `403` |
+| Πρόσβαση | Administrator: the administrator role (browser session, or an API key of an administrator with the `admin` scope). |
+| Έλεγχος ταυτότητας | Κλειδί API στο `X-Api-Key`· `Authorization: Bearer` με κλειδί API (`cix_…`) ή token πρόσβασης OAuth (εύρος `contextindex.read`)· συνεδρία προγράμματος περιήγησης (cookie `ContextIndex.Auth`)· API keys need the scope `admin`; OAuth access tokens get `403` |
 | Όριο ρυθμού αιτημάτων | [API](../versioning#rate-limits): ανά κλειδί API, διαφορετικά ανά χρήστη, διαφορετικά ανά διεύθυνση πελάτη |
 
 **Αποκρίσεις**
@@ -1063,7 +1064,7 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 **Παράδειγμα**
 
 ```bash
-curl -b "$CONTEXTINDEX_COOKIE" \
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   "http://127.0.0.1:5184/api/v1/admin/chat/secrets"
 ```
 
@@ -1073,8 +1074,8 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 | | |
 |---|---|
-| Πρόσβαση | Διαχειριστής: ο ρόλος διαχειριστή. |
-| Έλεγχος ταυτότητας | Μόνο συνεδρία προγράμματος περιήγησης (cookie `ContextIndex.Auth`): τα κλειδιά API και τα tokens OAuth λαμβάνουν `403` |
+| Πρόσβαση | Administrator: the administrator role (browser session, or an API key of an administrator with the `admin` scope). |
+| Έλεγχος ταυτότητας | Κλειδί API στο `X-Api-Key`· `Authorization: Bearer` με κλειδί API (`cix_…`) ή token πρόσβασης OAuth (εύρος `contextindex.read`)· συνεδρία προγράμματος περιήγησης (cookie `ContextIndex.Auth`)· API keys need the scope `admin`; OAuth access tokens get `403` |
 | Κεφαλίδα CSRF | `X-Requested-With: ContextIndex` με τη συνεδρία προγράμματος περιήγησης ([γιατί](../authentication#the-csrf-header)) |
 | Όριο ρυθμού αιτημάτων | [API](../versioning#rate-limits): ανά κλειδί API, διαφορετικά ανά χρήστη, διαφορετικά ανά διεύθυνση πελάτη |
 
@@ -1114,7 +1115,7 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 ```bash
 curl -X PUT \
-  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   -H "X-Requested-With: ContextIndex" \
   -H "Content-Type: application/json" \
   -d '{"value":"hf_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"}' \
@@ -1127,8 +1128,8 @@ curl -X PUT \
 
 | | |
 |---|---|
-| Πρόσβαση | Διαχειριστής: ο ρόλος διαχειριστή. |
-| Έλεγχος ταυτότητας | Μόνο συνεδρία προγράμματος περιήγησης (cookie `ContextIndex.Auth`): τα κλειδιά API και τα tokens OAuth λαμβάνουν `403` |
+| Πρόσβαση | Administrator: the administrator role (browser session, or an API key of an administrator with the `admin` scope). |
+| Έλεγχος ταυτότητας | Κλειδί API στο `X-Api-Key`· `Authorization: Bearer` με κλειδί API (`cix_…`) ή token πρόσβασης OAuth (εύρος `contextindex.read`)· συνεδρία προγράμματος περιήγησης (cookie `ContextIndex.Auth`)· API keys need the scope `admin`; OAuth access tokens get `403` |
 | Κεφαλίδα CSRF | `X-Requested-With: ContextIndex` με τη συνεδρία προγράμματος περιήγησης ([γιατί](../authentication#the-csrf-header)) |
 | Όριο ρυθμού αιτημάτων | [API](../versioning#rate-limits): ανά κλειδί API, διαφορετικά ανά χρήστη, διαφορετικά ανά διεύθυνση πελάτη |
 
@@ -1154,9 +1155,48 @@ curl -X PUT \
 
 ```bash
 curl -X DELETE \
-  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   -H "X-Requested-With: ContextIndex" \
   "http://127.0.0.1:5184/api/v1/admin/chat/secrets/huggingface-token"
+```
+
+## `GET /api/v1/admin/chat/model-events` {#get-admin-chat-model-events}
+
+The stored chat model events (loads, unloads, failures, placement), newest first, filtered by model, kind and time (Administration → AI models → Events).
+
+| | |
+|---|---|
+| Πρόσβαση | Administrator: the administrator role (browser session, or an API key of an administrator with the `admin` scope). |
+| Έλεγχος ταυτότητας | Κλειδί API στο `X-Api-Key`· `Authorization: Bearer` με κλειδί API (`cix_…`) ή token πρόσβασης OAuth (εύρος `contextindex.read`)· συνεδρία προγράμματος περιήγησης (cookie `ContextIndex.Auth`)· API keys need the scope `admin`; OAuth access tokens get `403` |
+| Όριο ρυθμού αιτημάτων | [API](../versioning#rate-limits): ανά κλειδί API, διαφορετικά ανά χρήστη, διαφορετικά ανά διεύθυνση πελάτη |
+
+**Παράμετροι**
+
+| Όνομα | Θέση | Τύπος | Υποχρεωτικό | Προεπιλογή | Περιγραφή |
+|---|---|---|---|---|---|
+| `model` | ερώτημα | συμβολοσειρά | όχι |  | Μόνο αυτό το μοντέλο συνομιλίας (id μοντέλου). |
+| `kind` | ερώτημα | συμβολοσειρά | όχι |  | Είδη εγγράφων που περιλαμβάνονται (επαναλάβετε για περισσότερα), για παράδειγμα markdown, csharp, sql, typescript, yaml.<br/>Συνήθεις τιμές:<br/>- `markdown`: Τεκμηρίωση Markdown<br/>- `csharp`: Αρχεία πηγαίου κώδικα C#<br/>- `sql`: Σενάρια SQL και σχήματα<br/>- `typescript`: Αρχεία πηγαίου κώδικα TypeScript |
+| `from` | ερώτημα | συμβολοσειρά (date-time) | όχι |  | Αρχή του χρονικού παραθύρου (ISO 8601, συνιστάται UTC). |
+| `to` | ερώτημα | συμβολοσειρά (date-time) | όχι |  | Τέλος του χρονικού παραθύρου (ISO 8601)· προεπιλογή τώρα. |
+| `page` | ερώτημα | ακέραιος (int32) | όχι | `1` | Σελίδα αποτελεσμάτων, αρχίζοντας από το 1.<br/>Εύρος: 1 έως το όριο του διακομιστή. |
+| `pageSize` | ερώτημα | ακέραιος (int32) | όχι | `10` | Αποτελέσματα ανά σελίδα (προεπιλογή 10, έως 50 από προεπιλογή). Ισχύει το όριο του διακομιστή (ρυθμίσεις συστήματος)· μεγαλύτερες τιμές μειώνονται σε αυτό.<br/>Εύρος: 1 έως 50. |
+
+**Αποκρίσεις**
+
+| Κατάσταση | Σημασία | Σώμα |
+|---|---|---|
+| `200` | OK | `application/json`: [`ModelEventPage`](#schema-modeleventpage) |
+| `400` | Μη έγκυρο αίτημα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `401` | Μη εξουσιοδοτημένο | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `403` | Απαγορεύεται | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `404` | Δεν βρέθηκε | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `429` | Πάρα πολλά αιτήματα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+
+**Παράδειγμα**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/admin/chat/model-events"
 ```
 
 ## Σχήματα {#schemas}
@@ -1693,6 +1733,14 @@ curl -X DELETE \
 | `changed` | λογική τιμή | όχι |  |
 | `applies` | συμβολοσειρά | ναι |  |
 
+### `ModelEventPage` {#schema-modeleventpage}
+
+| Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
+|---|---|---|---|
+| `items` | πίνακας από [`StoredModelEvent`](#schema-storedmodelevent) | ναι |  |
+| `total` | ακέραιος (int32) | ναι |  |
+| `models` | πίνακας συμβολοσειρών | ναι |  |
+
 ### `ModelInstanceStatus` {#schema-modelinstancestatus}
 
 | Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
@@ -1994,6 +2042,14 @@ curl -X DELETE \
 | Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
 |---|---|---|---|
 | `device` | συμβολοσειρά, με δυνατότητα null | ναι |  |
+
+### `StoredModelEvent` {#schema-storedmodelevent}
+
+| Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
+|---|---|---|---|
+| `id` | ακέραιος (int64) | ναι |  |
+| `model` | συμβολοσειρά | ναι |  |
+| `event` | [`ModelRuntimeEvent`](#schema-modelruntimeevent) | ναι |  |
 
 ### `VerifyResult` {#schema-verifyresult}
 

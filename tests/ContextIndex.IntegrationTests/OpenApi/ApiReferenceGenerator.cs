@@ -43,7 +43,7 @@ internal static partial class ApiReferenceGenerator
     private static readonly string[] TagOrder =
     [
         "System", "Knowledge", "Graph explorer", "Project management", "Indexing", "Project databases", "API keys", "Reports", "Chat", "Monitoring",
-        "My notifications", "Administration", "Chat administration", "Monitoring administration", "Notification administration", "Database connectors",
+        "My notifications", "Account", "Administration", "Users and access", "Sign-in methods", "Chat administration", "Monitoring administration", "Notification administration", "Database connectors",
         "Management database",
     ];
 

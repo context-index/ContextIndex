@@ -23,8 +23,8 @@ Die verwendete Verwaltungsdatenbank und eine gespeicherte Auswahl, die auf einen
 
 | | |
 |---|---|
-| Zugriff | Administrator: die Administratorrolle. |
-| Authentifizierung | Nur Browsersitzung (Cookie `ContextIndex.Auth`): API-Schlüssel und OAuth-Token erhalten `403` |
+| Zugriff | Administrator: the administrator role (browser session, or an API key of an administrator with the `admin` scope). |
+| Authentifizierung | API-Schlüssel in `X-Api-Key`; `Authorization: Bearer` mit einem API-Schlüssel (`cix_…`) oder einem OAuth-Zugriffstoken (Scope `contextindex.read`); Browsersitzung (Cookie `ContextIndex.Auth`); API keys need the scope `admin`; OAuth access tokens get `403` |
 | Ratenlimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
 
 **Antworten**
@@ -42,7 +42,7 @@ Die verwendete Verwaltungsdatenbank und eine gespeicherte Auswahl, die auf einen
 **Beispiel**
 
 ```bash
-curl -b "$CONTEXTINDEX_COOKIE" \
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   "http://127.0.0.1:5184/api/v1/admin/database"
 ```
 
@@ -54,8 +54,8 @@ success=false mit canCreateDatabases=false und privilege (die Korrektur ALTER RO
 
 | | |
 |---|---|
-| Zugriff | Administrator: die Administratorrolle. |
-| Authentifizierung | Nur Browsersitzung (Cookie `ContextIndex.Auth`): API-Schlüssel und OAuth-Token erhalten `403` |
+| Zugriff | Administrator: the administrator role (browser session, or an API key of an administrator with the `admin` scope). |
+| Authentifizierung | API-Schlüssel in `X-Api-Key`; `Authorization: Bearer` mit einem API-Schlüssel (`cix_…`) oder einem OAuth-Zugriffstoken (Scope `contextindex.read`); Browsersitzung (Cookie `ContextIndex.Auth`); API keys need the scope `admin`; OAuth access tokens get `403` |
 | CSRF-Header | `X-Requested-With: ContextIndex` bei der Browsersitzung ([warum](../authentication#the-csrf-header)) |
 | Ratenlimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
 
@@ -97,7 +97,7 @@ Beispiel (PostgreSQL über die gespeicherte Verbindung):
 
 ```bash
 curl -X POST \
-  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   -H "X-Requested-With: ContextIndex" \
   -H "Content-Type: application/json" \
   -d '{"provider":"postgresql","useSavedConnection":true,"databaseName":"contextindex"}' \
@@ -112,8 +112,8 @@ Benutzer, Einstellungen, API-Schlüssel, Projekte und Verlauf werden nicht über
 
 | | |
 |---|---|
-| Zugriff | Administrator: die Administratorrolle. |
-| Authentifizierung | Nur Browsersitzung (Cookie `ContextIndex.Auth`): API-Schlüssel und OAuth-Token erhalten `403` |
+| Zugriff | Administrator: the administrator role (browser session, or an API key of an administrator with the `admin` scope). |
+| Authentifizierung | API-Schlüssel in `X-Api-Key`; `Authorization: Bearer` mit einem API-Schlüssel (`cix_…`) oder einem OAuth-Zugriffstoken (Scope `contextindex.read`); Browsersitzung (Cookie `ContextIndex.Auth`); API keys need the scope `admin`; OAuth access tokens get `403` |
 | CSRF-Header | `X-Requested-With: ContextIndex` bei der Browsersitzung ([warum](../authentication#the-csrf-header)) |
 | Ratenlimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
 
@@ -155,7 +155,7 @@ Beispiel (PostgreSQL über die gespeicherte Verbindung):
 
 ```bash
 curl -X PUT \
-  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   -H "X-Requested-With: ContextIndex" \
   -H "Content-Type: application/json" \
   -d '{"provider":"postgresql","useSavedConnection":true,"databaseName":"contextindex"}' \

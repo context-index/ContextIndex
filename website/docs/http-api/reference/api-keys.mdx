@@ -14,7 +14,7 @@ How to read this page and the `curl` examples: [API reference](../reference).
 | Endpoint | Summary | Access |
 |---|---|---|
 | [`GET /api/v1/account/api-keys`](#get-account-api-keys) | List the caller's API keys (administrators: all keys with all=true). | Session |
-| [`POST /api/v1/account/api-keys`](#post-account-api-keys) | Create a read-only API key. The secret is returned once. | Session |
+| [`POST /api/v1/account/api-keys`](#post-account-api-keys) | Create an API key (read-only by default; scopes write and admin). The secret is returned once. | Session |
 | [`DELETE /api/v1/account/api-keys/{id}`](#delete-account-api-keys-id) | Revoke an API key immediately. | Session |
 
 ## `GET /api/v1/account/api-keys` {#get-account-api-keys}
@@ -23,8 +23,8 @@ List the caller's API keys (administrators: all keys with all=true).
 
 | | |
 |---|---|
-| Access | Session: a signed-in user. Endpoints of a project also check the permission on that project ([who may call what](../authentication#who-may-call-what)). |
-| Authentication | Browser session (cookie `ContextIndex.Auth`) only: API keys and OAuth tokens get `403` |
+| Access | Session: a signed-in user, or an API key with the `write` scope. Endpoints of a project also check the permission on that project ([who may call what](../authentication#who-may-call-what)). |
+| Authentication | API key in `X-Api-Key`; `Authorization: Bearer` with an API key (`cix_…`) or an OAuth access token (scope `contextindex.read`); browser session (cookie `ContextIndex.Auth`); API keys need the scope `write`; OAuth access tokens get `403` |
 | Rate limit | [API](../versioning#rate-limits): per API key, else per user, else per client address |
 
 **Parameters**
@@ -47,18 +47,20 @@ List the caller's API keys (administrators: all keys with all=true).
 **Example**
 
 ```bash
-curl -b "$CONTEXTINDEX_COOKIE" \
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   "http://127.0.0.1:5184/api/v1/account/api-keys"
 ```
 
 ## `POST /api/v1/account/api-keys` {#post-account-api-keys}
 
-Create a read-only API key. The secret is returned once.
+Create an API key (read-only by default; scopes write and admin). The secret is returned once.
+
+scopes: read is always included; write lets the key do the owner's non-administrative actions over the HTTP API (project management, indexing, chat, own notifications), admin also administration (owner must be an administrator; no projectIds). Elevated scopes never apply on MCP. ownerUserId (administrators) issues the key for another user. A request with an API key may create keys only when the key has the admin scope, and never with more scopes than it has.
 
 | | |
 |---|---|
-| Access | Session: a signed-in user. Endpoints of a project also check the permission on that project ([who may call what](../authentication#who-may-call-what)). |
-| Authentication | Browser session (cookie `ContextIndex.Auth`) only: API keys and OAuth tokens get `403` |
+| Access | Session: a signed-in user, or an API key with the `write` scope. Endpoints of a project also check the permission on that project ([who may call what](../authentication#who-may-call-what)). |
+| Authentication | API key in `X-Api-Key`; `Authorization: Bearer` with an API key (`cix_…`) or an OAuth access token (scope `contextindex.read`); browser session (cookie `ContextIndex.Auth`); API keys need the scope `write`; OAuth access tokens get `403` |
 | CSRF header | `X-Requested-With: ContextIndex` with the browser session ([why](../authentication#the-csrf-header)) |
 | Rate limit | [API](../versioning#rate-limits): per API key, else per user, else per client address |
 
@@ -101,7 +103,7 @@ Example (Key for a CI pipeline, one project, 90 days):
 
 ```bash
 curl -X POST \
-  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   -H "X-Requested-With: ContextIndex" \
   -H "Content-Type: application/json" \
   -d '{"name":"CI pipeline","projectIds":["shop-backend"],"expiresInDays":90}' \
@@ -114,8 +116,8 @@ Revoke an API key immediately.
 
 | | |
 |---|---|
-| Access | Session: a signed-in user. Endpoints of a project also check the permission on that project ([who may call what](../authentication#who-may-call-what)). |
-| Authentication | Browser session (cookie `ContextIndex.Auth`) only: API keys and OAuth tokens get `403` |
+| Access | Session: a signed-in user, or an API key with the `write` scope. Endpoints of a project also check the permission on that project ([who may call what](../authentication#who-may-call-what)). |
+| Authentication | API key in `X-Api-Key`; `Authorization: Bearer` with an API key (`cix_…`) or an OAuth access token (scope `contextindex.read`); browser session (cookie `ContextIndex.Auth`); API keys need the scope `write`; OAuth access tokens get `403` |
 | CSRF header | `X-Requested-With: ContextIndex` with the browser session ([why](../authentication#the-csrf-header)) |
 | Rate limit | [API](../versioning#rate-limits): per API key, else per user, else per client address |
 
@@ -141,7 +143,7 @@ Revoke an API key immediately.
 
 ```bash
 curl -X DELETE \
-  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   -H "X-Requested-With: ContextIndex" \
   "http://127.0.0.1:5184/api/v1/account/api-keys/3f9c2a7e-5b1d-4c8e-9a6f-2d7b8e1c4a90"
 ```
@@ -163,6 +165,7 @@ The JSON objects of the requests and responses on this page. Property names are 
 | `expiresAt` | string (date-time), nullable | yes |  |
 | `lastUsedAt` | string (date-time), nullable | yes |  |
 | `revokedAt` | string (date-time), nullable | yes |  |
+| `scopes` | array of string | yes |  |
 
 ### `CreateApiKeyRequest` {#schema-createapikeyrequest}
 
@@ -171,6 +174,8 @@ The JSON objects of the requests and responses on this page. Property names are 
 | `name` | string | yes |  |
 | `projectIds` | array of string, nullable | yes |  |
 | `expiresInDays` | integer (int32), nullable | yes |  |
+| `scopes` | array of string, nullable | no |  |
+| `ownerUserId` | string, nullable | no |  |
 
 ### `CreatedApiKeyResponse` {#schema-createdapikeyresponse}
 
@@ -182,5 +187,7 @@ The JSON objects of the requests and responses on this page. Property names are 
 | `secret` | string | yes |  |
 | `expiresAt` | string (date-time), nullable | yes |  |
 | `projectIds` | array of string | yes |  |
+| `scopes` | array of string | yes |  |
+| `ownerUserId` | string | yes |  |
 
 {/* END GENERATED API REFERENCE */}

@@ -30,6 +30,7 @@ Hinweise zum Lesen dieser Seite und der `curl`-Beispiele: [API-Referenz](../refe
 | [`GET /api/v1/projects`](#get-projects) | Zugängliche Projekte mit Statistiken. | Lesen |
 | [`GET /api/v1/projects/{projectId}`](#get-projects-projectid) | Projektdetails. | Lesen |
 | [`GET /api/v1/indexing/status`](#get-indexing-status) | Indizierungsstatus und letzte Läufe. | Lesen |
+| [`GET /api/v1/projects/{projectId}/structure`](#get-projects-projectid-structure) | Sub-projects of a project (solutions, packages, modules) with their dependencies, entry points and test projects, and the folder tree. | Lesen |
 
 ## `GET /api/v1/search` {#get-search}
 
@@ -594,6 +595,45 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   "http://127.0.0.1:5184/api/v1/indexing/status"
 ```
 
+## `GET /api/v1/projects/{projectId}/structure` {#get-projects-projectid-structure}
+
+Sub-projects of a project (solutions, packages, modules) with their dependencies, entry points and test projects, and the folder tree.
+
+depth: folder tree depth (default 2, 0 omits it, at most 4); includePackages=true lists external packages; maxNodes (default 200, at most 1000).
+
+| | |
+|---|---|
+| Zugriff | Lesen: jeder authentifizierte Aufrufer. Nur Projekte, die der Aufrufer lesen darf, sind sichtbar; ein anderes Projekt antwortet mit `404`. |
+| Authentifizierung | API-Schlüssel in `X-Api-Key`; `Authorization: Bearer` mit einem API-Schlüssel (`cix_…`) oder einem OAuth-Zugriffstoken (Scope `contextindex.read`); Browsersitzung (Cookie `ContextIndex.Auth`) |
+| Ratenlimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
+
+**Parameter**
+
+| Name | Ort | Typ | Erforderlich | Standardwert | Beschreibung |
+|---|---|---|---|---|---|
+| `projectId` | Pfad | Zeichenfolge | ja |  | Projekt-ID (Slug in Kleinbuchstaben, die unter Projekte angezeigte ID). |
+| `depth` | Abfrage | Ganzzahl (int32) | nein |  | Zu verfolgende Beziehungsebenen ab dem Start (Standard 3 für Traces, 1-2 im Explorer). Es gilt die Servergrenze (Systemeinstellungen); grössere Werte werden darauf reduziert.<br/>Bereich: 1 bis 8. |
+| `includePackages` | Abfrage | boolesch | nein |  |  |
+| `maxNodes` | Abfrage | Ganzzahl (int32) | nein |  | Maximale Anzahl Knoten im Ergebnis. Es gilt die Servergrenze (Systemeinstellungen); grössere Werte werden darauf reduziert.<br/>Bereich: 1 bis 1000. |
+
+**Antworten**
+
+| Status | Bedeutung | Inhalt |
+|---|---|---|
+| `200` | OK | `application/json`: [`ProjectStructureResponse`](#schema-projectstructureresponse) |
+| `400` | Ungültige Anfrage | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `401` | Nicht autorisiert | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `403` | Verboten | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `404` | Nicht gefunden | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `429` | Zu viele Anfragen | `application/problem+json`: [Problemdetails](../errors#the-format) |
+
+**Beispiel**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/projects/shop-backend/structure"
+```
+
 ## Schemas {#schemas}
 
 Die JSON-Objekte der Anfragen und Antworten auf dieser Seite. Eigenschaftsnamen verwenden `camelCase`; Eigenschaften mit dem Wert `null` werden in Antworten weggelassen.
@@ -862,7 +902,25 @@ Die JSON-Objekte der Anfragen und Antworten auf dieser Seite. Eigenschaftsnamen 
 | `errors` | Ganzzahl (int32) | nein |  |
 | `startedAt` | Zeichenfolge (date-time) | nein |  |
 | `updatedAt` | Zeichenfolge (date-time) | nein |  |
+| `counters` | [`IndexRunCounters`](#schema-indexruncounters), null zulässig | nein |  |
 | `percent` | Zahl (double) | nein |  |
+
+### `IndexRunCounters` {#schema-indexruncounters}
+
+| Eigenschaft | Typ | Erforderlich | Beschreibung |
+|---|---|---|---|
+| `filesDiscovered` | Ganzzahl (int32) | ja |  |
+| `filesAdded` | Ganzzahl (int32) | ja |  |
+| `filesChanged` | Ganzzahl (int32) | ja |  |
+| `filesUnchanged` | Ganzzahl (int32) | ja |  |
+| `filesDeleted` | Ganzzahl (int32) | ja |  |
+| `filesRenamed` | Ganzzahl (int32) | ja |  |
+| `filesFailed` | Ganzzahl (int32) | ja |  |
+| `filesSkipped` | Ganzzahl (int32) | ja |  |
+| `chunksWritten` | Ganzzahl (int32) | ja |  |
+| `chunksEmbedded` | Ganzzahl (int32) | ja |  |
+| `entitiesExtracted` | Ganzzahl (int32) | ja |  |
+| `relationsExtracted` | Ganzzahl (int32) | ja |  |
 
 ### `IndexRunSummary` {#schema-indexrunsummary}
 
@@ -995,6 +1053,31 @@ Die JSON-Objekte der Anfragen und Antworten auf dieser Seite. Eigenschaftsnamen 
 | `storage` | Zeichenfolge, null zulässig | nein |  |
 | `subProjects` | [`SubProjectsSummary`](#schema-subprojectssummary), null zulässig | nein |  |
 
+### `ProjectStructure` {#schema-projectstructure}
+
+| Eigenschaft | Typ | Erforderlich | Beschreibung |
+|---|---|---|---|
+| `projectId` | Zeichenfolge | ja |  |
+| `projectName` | Zeichenfolge | ja |  |
+| `subProjectCount` | Ganzzahl (int32) | nein |  |
+| `solutions` | Array von [`StructureContainer`](#schema-structurecontainer) | nein |  |
+| `subProjects` | Array von [`SubProjectInfo`](#schema-subprojectinfo) | nein |  |
+| `dependencies` | Array von [`StructureDependency`](#schema-structuredependency) | nein |  |
+| `entryPoints` | Array von [`StructureEntryPoint`](#schema-structureentrypoint) | nein |  |
+| `testProjects` | Array von Zeichenfolgen | nein |  |
+| `folderTree` | Array von [`StructureFolder`](#schema-structurefolder) | nein |  |
+| `sourceFolders` | Array von [`StructureSourceFolder`](#schema-structuresourcefolder) | nein |  |
+| `indexedFiles` | Ganzzahl (int64) | nein |  |
+| `truncated` | boolesch | nein |  |
+| `notes` | Array von Zeichenfolgen | nein |  |
+
+### `ProjectStructureResponse` {#schema-projectstructureresponse}
+
+| Eigenschaft | Typ | Erforderlich | Beschreibung |
+|---|---|---|---|
+| `projects` | Array von [`ProjectStructure`](#schema-projectstructure) | ja |  |
+| `notes` | Array von Zeichenfolgen | nein |  |
+
 ### `RelatedEntitySummary` {#schema-relatedentitysummary}
 
 | Eigenschaft | Typ | Erforderlich | Beschreibung |
@@ -1083,6 +1166,64 @@ Die JSON-Objekte der Anfragen und Antworten auf dieser Seite. Eigenschaftsnamen 
 | `status` | Zeichenfolge | ja |  |
 | `error` | Zeichenfolge, null zulässig | nein |  |
 
+### `StructureContainer` {#schema-structurecontainer}
+
+| Eigenschaft | Typ | Erforderlich | Beschreibung |
+|---|---|---|---|
+| `key` | Zeichenfolge | ja |  |
+| `name` | Zeichenfolge | ja |  |
+| `kind` | Zeichenfolge | ja |  |
+| `ecosystem` | Zeichenfolge | ja |  |
+| `manifest` | Zeichenfolge | ja |  |
+| `members` | Array von Zeichenfolgen | nein |  |
+
+### `StructureDependency` {#schema-structuredependency}
+
+| Eigenschaft | Typ | Erforderlich | Beschreibung |
+|---|---|---|---|
+| `from` | Zeichenfolge | ja |  |
+| `to` | Zeichenfolge | ja |  |
+| `external` | boolesch | nein |  |
+
+### `StructureEntryPoint` {#schema-structureentrypoint}
+
+| Eigenschaft | Typ | Erforderlich | Beschreibung |
+|---|---|---|---|
+| `name` | Zeichenfolge | ja |  |
+| `type` | Zeichenfolge | ja |  |
+| `certainty` | Zeichenfolge | ja |  |
+| `location` | Zeichenfolge, null zulässig | nein |  |
+
+### `StructureFolder` {#schema-structurefolder}
+
+| Eigenschaft | Typ | Erforderlich | Beschreibung |
+|---|---|---|---|
+| `path` | Zeichenfolge | ja |  |
+| `depth` | Ganzzahl (int32) | ja |  |
+| `files` | Ganzzahl (int32) | ja |  |
+| `kinds` | Zuordnung von Zeichenfolgen zu Werten vom Typ Ganzzahl (int32) | nein |  |
+| `subProject` | Zeichenfolge, null zulässig | nein |  |
+
+### `StructurePackage` {#schema-structurepackage}
+
+| Eigenschaft | Typ | Erforderlich | Beschreibung |
+|---|---|---|---|
+| `name` | Zeichenfolge | ja |  |
+| `version` | Zeichenfolge, null zulässig | ja |  |
+| `scope` | Zeichenfolge, null zulässig | ja |  |
+
+### `StructureSourceFolder` {#schema-structuresourcefolder}
+
+| Eigenschaft | Typ | Erforderlich | Beschreibung |
+|---|---|---|---|
+| `name` | Zeichenfolge | ja |  |
+| `kind` | Zeichenfolge | ja |  |
+| `enabled` | boolesch | ja |  |
+| `gitMode` | Zeichenfolge | ja |  |
+| `gitRef` | Zeichenfolge, null zulässig | nein |  |
+| `path` | Zeichenfolge, null zulässig | nein |  |
+| `lastIndexedAt` | Zeichenfolge (date-time), null zulässig | nein |  |
+
 ### `SubProjectBrief` {#schema-subprojectbrief}
 
 | Eigenschaft | Typ | Erforderlich | Beschreibung |
@@ -1090,6 +1231,32 @@ Die JSON-Objekte der Anfragen und Antworten auf dieser Seite. Eigenschaftsnamen 
 | `name` | Zeichenfolge | ja |  |
 | `type` | Zeichenfolge | ja |  |
 | `ecosystem` | Zeichenfolge | ja |  |
+
+### `SubProjectInfo` {#schema-subprojectinfo}
+
+| Eigenschaft | Typ | Erforderlich | Beschreibung |
+|---|---|---|---|
+| `key` | Zeichenfolge | ja |  |
+| `name` | Zeichenfolge | ja |  |
+| `ecosystem` | Zeichenfolge | ja |  |
+| `type` | Zeichenfolge | ja |  |
+| `frameworks` | Zeichenfolge, null zulässig | nein |  |
+| `sdk` | Zeichenfolge, null zulässig | nein |  |
+| `outputType` | Zeichenfolge, null zulässig | nein |  |
+| `assemblyName` | Zeichenfolge, null zulässig | nein |  |
+| `language` | Zeichenfolge, null zulässig | nein |  |
+| `version` | Zeichenfolge, null zulässig | nein |  |
+| `description` | Zeichenfolge, null zulässig | nein |  |
+| `path` | Zeichenfolge | ja |  |
+| `manifest` | Zeichenfolge | ja |  |
+| `manifestLine` | Ganzzahl (int32) | nein |  |
+| `certainty` | Zeichenfolge | nein |  |
+| `files` | Ganzzahl (int32) | nein |  |
+| `filesByKind` | Zuordnung von Zeichenfolgen zu Werten vom Typ Ganzzahl (int32), null zulässig | nein |  |
+| `dependsOn` | Array von Zeichenfolgen | nein |  |
+| `usedBy` | Array von Zeichenfolgen | nein |  |
+| `packageCount` | Ganzzahl (int32) | nein |  |
+| `packages` | Array von [`StructurePackage`](#schema-structurepackage), null zulässig | nein |  |
 
 ### `SubProjectsSummary` {#schema-subprojectssummary}
 

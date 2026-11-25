@@ -110,7 +110,6 @@
   <data name="Branch_tag_or_commit_e61c6e42" xml:space="preserve"><value>Κλάδος, ετικέτα ή commit προς ευρετηρίαση στις λειτουργίες GitMode.Ref / GitMode.RemoteMirror.</value></data>
   <data name="Breadth_first_neighbourhood_of_b7b21eb4" xml:space="preserve"><value>Γειτονιά μιας οντότητας κατά πλάτος (λειτουργίες, έγγραφα, κλάσεις, μέθοδοι, υπηρεσίες, πίνακες, στήλες, κλειδιά, triggers, διαδικασίες, τελικά σημεία, διαγράμματα) με την προέλευση κάθε σχέσης. Τα αμφίσημα ονόματα επιστρέφουν 409 με υποψήφιους. Περιορισμένο: τα depth, maxNodes και maxEdges περιορίζονται από τα όρια γράφων του διακομιστή· το completeness αναφέρει περικοπή, κόμβους και ακμές που παραλείφθηκαν, όρια σάρωσης, ανεπίλυτες αναφορές, εξαιρεμένες συναγόμενες σχέσεις και κύκλους. Οι κόμβοι έχουν σταθερά αναγνωριστικά που περιλαμβάνουν το έργο (οντότητες διαφορετικών έργων δεν συγχωνεύονται ποτέ)· δώστε αναγνωριστικά κόμβων στο expand για σταδιακή φόρτωση περισσότερων. Οι ακμές συγκεντρώνουν σχέσεις (count) και φέρουν το ισχυρότερο τεκμήριό τους (document, lines, certainty, resolution, provenance). Τα έργα των οποίων η βάση δεδομένων αποτυγχάνει αναφέρονται στο failedProjects (μερικό αποτέλεσμα).</value></data>
   <data name="Browser_session_ccf3756d" xml:space="preserve"><value>Συνεδρία προγράμματος περιήγησης</value></data>
-  <data name="Browser_session_from_account_86ec67e5" xml:space="preserve"><value>Συνεδρία προγράμματος περιήγησης από το /account/login. Στο /api/docs δεν χρειάζεται να εισαγάγετε τίποτα: το πρόγραμμα περιήγησης στέλνει το cookie συνεδρίας HttpOnly με κάθε αίτημα της σελίδας. Απαιτείται από τα τελικά σημεία διαχείρισης έργων και διαχείρισης συστήματος· τα αιτήματα που αλλάζουν κατάσταση πρέπει επίσης να στέλνουν X-Requested-With: ContextIndex.</value></data>
   <data name="Built_in_ONNX_model_a5fd90f7" xml:space="preserve"><value>Ενσωματωμένο μοντέλο ONNX</value></data>
   <data name="Built_in_embedding_model_89f31910" xml:space="preserve"><value>Ενσωματωμένο μοντέλο ενσωματώσεων (id καταλόγου) προς χρήση· το προκαθορισμένο προφίλ του δημιουργείται όταν δεν το χρησιμοποιεί ακόμη κανένα προφίλ.</value></data>
   <data name="Built_in_embedding_model_eb8387d2" xml:space="preserve"><value>Αναγνωριστικό ενσωματωμένου μοντέλου ενσωματώσεων (id καταλόγου από το GET /api/v1/admin/models).</value></data>
@@ -166,7 +165,6 @@
   <data name="Copy_to_PostgreSQL_18c1e292" xml:space="preserve"><value>Αντιγραφή στο PostgreSQL</value></data>
   <data name="Create_a_conversation_with_42d22baa" xml:space="preserve"><value>Δημιουργία συνομιλίας με εύρος (project: ένα έργο, projects: πολλά, all: κάθε αναγνώσιμο έργο), τις λειτουργίες απάντησης (projectSearch, webSearch· null = οι προεπιλογές του διαχειριστή), ένα προαιρετικό (ενεργοποιημένο) μοντέλο και επιλογές εντός των ορίων του διαχειριστή.</value></data>
   <data name="Create_a_project_and_c4e5f0a0" xml:space="preserve"><value>Δημιουργία ενός έργου και της βάσης δεδομένων γνώσης του.</value></data>
-  <data name="Create_a_read_only_3cab1352" xml:space="preserve"><value>Δημιουργία κλειδιού API μόνο για ανάγνωση. Το μυστικό επιστρέφεται μία φορά.</value></data>
   <data name="Create_or_update_an_507eeba3" xml:space="preserve"><value>Δημιουργία ή ενημέρωση ενός προφίλ ενσωματώσεων (με καταγραφή ελέγχου).</value></data>
   <data name="Create_the_connection_profile_b220cf02" xml:space="preserve"><value>Δημιουργία του προφίλ σύνδεσης ενός τύπου συνδέσμου (409 όταν υπάρχει ήδη: ένα προφίλ ανά τύπο).</value></data>
   <data name="Created_d70b9e24" xml:space="preserve"><value>Δημιουργήθηκε</value></data>
@@ -516,8 +514,6 @@
   <data name="Re_scan_the_plugins_eca91cd4" xml:space="preserve"><value>Νέα σάρωση του καταλόγου προσθέτων, ενεργοποίηση εγκεκριμένων προσθέτων που δεν έχουν φορτωθεί και απενεργοποίηση προσθέτων χωρίς έγκριση.</value></data>
   <data name="Read_a_document_by_088077ad" xml:space="preserve"><value>Ανάγνωση εγγράφου βάσει έργου και διαδρομής.</value></data>
   <data name="Read_a_document_line_c38018fc" xml:space="preserve"><value>Ανάγνωση εγγράφου (σελιδοποίηση ανά εύρος γραμμών).</value></data>
-  <data name="Read_only_API_key_251c36cd" xml:space="preserve"><value>Κλειδί API μόνο για ανάγνωση ως 'Authorization: Bearer cix_...' (δημιουργήστε ένα στην Πρόσβαση API στη διεπαφή web· το μυστικό εμφανίζεται μία φορά). Μόνο τελικά σημεία γνώσης και εξερευνητή γράφων· τα tokens πρόσβασης OAuth των πελατών MCP χρησιμοποιούν την ίδια κεφαλίδα.</value></data>
-  <data name="Read_only_API_key_46dbcbda" xml:space="preserve"><value>Κλειδί API μόνο για ανάγνωση (cix_...) στην κεφαλίδα X-Api-Key. Τα ίδια κλειδιά με το σχήμα Bearer· μόνο τελικά σημεία γνώσης και εξερευνητή γράφων.</value></data>
   <data name="Read_only_knowledge_retrieval_fb957027" xml:space="preserve"><value>Ανάκτηση γνώσης μόνο για ανάγνωση (αναζήτηση, έγγραφα, ιεραρχία, οντότητες, ιχνηλατήσεις γράφου, ανάλυση επιπτώσεων, πίνακες, εξερευνητής γράφων) για
 εργαλεία και βοηθούς AI και — με συνεδρία προγράμματος περιήγησης — διαχείριση έργων και διαχείριση συστήματος. JSON σε camelCase, enums ως
 strings, οι τιμές null παραλείπονται.
@@ -939,8 +935,6 @@ strings, οι τιμές null παραλείπονται.
   <data name="problem_details_errors_the_39a1e3a3" xml:space="preserve"><value>[λεπτομέρειες προβλήματος](../errors#the-format)</value></data>
   <data name="Public_no_credentials_needed_c7838f9e" xml:space="preserve"><value>Δημόσια: δεν απαιτούνται διαπιστευτήρια.</value></data>
   <data name="Read_any_authenticated_caller_bcc9a5d6" xml:space="preserve"><value>Ανάγνωση: κάθε καλών με έλεγχο ταυτότητας. Είναι ορατά μόνο τα έργα που επιτρέπεται να διαβάσει ο καλών· για άλλο έργο επιστρέφεται `404`.</value></data>
-  <data name="Session_a_signed_in_90ce2e3d" xml:space="preserve"><value>Συνεδρία: συνδεδεμένος χρήστης. Τα τελικά σημεία ενός έργου ελέγχουν επίσης το δικαίωμα πρόσβασης σε αυτό το έργο ([ποιος μπορεί να καλέσει τι](../authentication#who-may-call-what)).</value></data>
-  <data name="Administrator_the_administrator_role_5182ddc1" xml:space="preserve"><value>Διαχειριστής: ο ρόλος διαχειριστή.</value></data>
   <data name="None_dc937b59" xml:space="preserve"><value>Κανένας</value></data>
   <data name="API_key_in_X_812a95b8" xml:space="preserve"><value>Κλειδί API στο `X-Api-Key`</value></data>
   <data name="Authorization_Bearer_with_an_8a25c3e4" xml:space="preserve"><value>`Authorization: Bearer` με κλειδί API (`cix_…`) ή token πρόσβασης OAuth (εύρος `contextindex.read`)</value></data>
