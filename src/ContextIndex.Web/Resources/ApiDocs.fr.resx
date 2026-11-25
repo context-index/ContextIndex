@@ -1074,4 +1074,25 @@ serveur et reçoivent une réponse **500** générique.</value></data>
   <data name="range_24h_7d_default_2b0bc41d" xml:space="preserve"><value>range : 24h, 7d (par défaut), 30d ou 365d ; ou from et to.</value></data>
   <data name="Second_confirmation_for_an_b1942347" xml:space="preserve"><value>Seconde confirmation pour un intervalle d'export inférieur à 5 secondes (beaucoup de données et de CPU).</value></data>
   <data name="Second_confirmation_for_turning_56f0ac27" xml:space="preserve"><value>Seconde confirmation pour activer la suppression automatique des fichiers journaux (durée de conservation ou suppression des plus anciens au-delà d'une taille maximale).</value></data>
+  <data name="A_seat_for_a_eb3757f3" xml:space="preserve"><value>Un poste pour un collègue</value></data>
+  <data name="A_specific_seat_6569b81d" xml:space="preserve"><value>Un poste précis</value></data>
+  <data name="Activate_a_reserved_seat_07b63e7a" xml:space="preserve"><value>Activer localement un poste réservé d'une licence au format 2 (un poste attribué à un e-mail sans installation).</value></data>
+  <data name="Activate_a_seat_online_684af1ca" xml:space="preserve"><value>Activer un poste en ligne via le service de licences indiqué par la licence (serviceUrl) : la demande part, le certificat de poste revient.</value></data>
+  <data name="Activate_reserved_seat_2_64a94fa2" xml:space="preserve"><value>Activer ici le poste réservé 2</value></data>
+  <data name="Change_the_license_settings_93c96cae" xml:space="preserve"><value>Modifier les paramètres des licences (expiryWarningDays 1-365, emailRule any-administrator ou specific-user avec userId).</value></data>
+  <data name="Download_a_deactivation_receipt_3da27386" xml:space="preserve"><value>Télécharger un reçu de libération créé précédemment (pour le renvoyer à l'éditeur).</value></data>
+  <data name="Every_installed_plugin_license_90a29565" xml:space="preserve"><value>Toutes les licences de plugins installées avec leur état de cycle de vie (valid, expiring-soon, grace, expired, seat-not-activated, email-mismatch, ...).</value></data>
+  <data name="Export_a_seat_activation_7b20a46b" xml:space="preserve"><value>Exporter une demande d'activation de poste (.ciseatreq) signée avec la clé d'installation, pour l'éditeur.</value></data>
+  <data name="For_offline_installations_send_da82b2d6" xml:space="preserve"><value>Pour les installations hors ligne : envoyez le fichier à l'éditeur, puis importez le certificat de poste (.ciseat) reçu. Remplacement de poste : joignez le reçu de libération en Base64 du poste libéré (replacesReceipt).</value></data>
+  <data name="Id_of_a_seat_355fa6f2" xml:space="preserve"><value>Identifiant d'un reçu de libération de poste (tel que listé dans les postes de GET /api/v1/admin/plugins/licenses/{pluginId}).</value></data>
+  <data name="Import_a_seat_certificate_8864a8f1" xml:space="preserve"><value>Importer un certificat de poste (.ciseat) de l'éditeur ; le plugin revérifie aussitôt sa licence.</value></data>
+  <data name="License_settings_the_expiry_4e481176" xml:space="preserve"><value>Paramètres des licences : le délai d'avertissement avant l'expiration et la règle de correspondance des e-mails de licence avec les comptes, avec les comptes sélectionnables.</value></data>
+  <data name="Refused_when_the_certificate_6417308f" xml:space="preserve"><value>Refusé lorsque le certificat concerne une autre installation, dépasse les postes de la licence, est révoqué ou que sa signature ne se vérifie avec aucune clé d'éditeur de confiance. Un certificat plus récent remplace l'ancien de la même installation (ou du même serveur).</value></data>
+  <data name="Release_and_report_it_ca6de987" xml:space="preserve"><value>Libérer et le signaler au service de licences</value></data>
+  <data name="Release_the_seat_of_57a56467" xml:space="preserve"><value>Libérer le poste de ce serveur</value></data>
+  <data name="Release_this_installation_s_75a069f5" xml:space="preserve"><value>Libérer le poste de cette installation et télécharger le reçu de libération signé (.ciseatrcpt) pour l'éditeur.</value></data>
+  <data name="The_buyer_s_e_13b51114" xml:space="preserve"><value>L'e-mail de l'acheteur (obligatoire) : comparé aux comptes ContextIndex de l'installation.</value></data>
+  <data name="The_plugin_stops_using_f9485e3f" xml:space="preserve"><value>Le plugin cesse aussitôt d'utiliser le poste ; ses données sont conservées. online=true signale aussi la libération au service de licences.</value></data>
+  <data name="The_seat_e_mail_97c0310a" xml:space="preserve"><value>L'e-mail du poste doit appartenir à un compte actif de cette installation. Hors ligne, l'éditeur n'apprend l'activation que par une demande d'activation ou le prochain renouvellement ; voir le modèle de postes dans la documentation du SDK des plugins.</value></data>
+  <data name="Warn_60_days_ahead_8dc0791e" xml:space="preserve"><value>Avertir 60 jours avant ; l'e-mail de la licence doit être celui du compte choisi</value></data>
 </root>
