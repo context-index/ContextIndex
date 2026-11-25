@@ -13,7 +13,8 @@
         }
         else
         {
-            <DataTable Items="Licenses" Caption="@L["PluginLicensesTitle"]" MinWidth="720px" data-ui-id="admin.plugins.licenses.table">
+            <div data-ui-id="admin.plugins.licenses.table" data-testid="plugin-licenses-table">
+            <DataTable Items="Licenses" Caption="@L["PluginLicensesTitle"]" MinWidth="720px">
                 <HeaderContent>
                     <th scope="col">@L["Plugin"]</th>
                     <th scope="col">@L["PluginLicenseTitle"]</th>
@@ -49,6 +50,7 @@
                     </td>
                 </RowTemplate>
             </DataTable>
+            </div>
         }
         <div class="ci-stack ci-pad" data-testid="plugin-license-settings" data-ui-id="admin.plugins.licenses.settings">
             <h3 class="ci-h4">@L["PluginLicenseSettings"]</h3>
