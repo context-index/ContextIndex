@@ -67,7 +67,8 @@ public static class KnowledgeCommands
         yield return Api.Get("graph mermaid", "<key>", "A Mermaid diagram of an entity's relationships.", "GET /api/v1/graph/mermaid",
             c => RemoteApi.Query("api/v1/graph/mermaid", [("key", c.Argument(0, "entity key")), ("direction", c.Value("direction")), ("depth", c.IntValue("depth")), .. Filter(c)]),
             null, [CliOption.Text("direction", "direction", "upstream (default), downstream or both."), CliOption.Text("depth", "n", "Depth."), .. GraphFilter]);
-        yield return Api.Get("graph explore", "<view>", "A view of the graph explorer: files, architecture, knowledge or cross-project.", "GET /api/v1/graph/explorer/{view}",
+        yield return Api.Get("graph explore", "<view>", "A view of the graph explorer: files, architecture, knowledge or cross-project.",
+            "GET /api/v1/graph/explorer/files, GET /api/v1/graph/explorer/architecture, GET /api/v1/graph/explorer/knowledge, GET /api/v1/graph/explorer/cross-project",
             c => RemoteApi.Query($"api/v1/graph/explorer/{E(c.Argument(0, "view"))}", ("project", c.Values("project")), ("expand", c.Values("expand")),
                 ("depth", c.IntValue("depth")), ("kind", c.Values("kind")), ("maxNodes", c.IntValue("max-nodes"))), null, ExplorerOptions);
         yield return Api.Get("graph explore-mermaid", "<view>", "A graph explorer view as a Mermaid diagram.", "GET /api/v1/graph/explorer/{view}/mermaid",
