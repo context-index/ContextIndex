@@ -3,6 +3,9 @@ title: "ما هو ContextIndex؟"
 description: "محرك معرفة يعمل محليًا في المقام الأول، يفهرس شيفرتك ووثائقك ويجيب وكلاء البرمجة لديك بأدلة مستندة إلى المصادر."
 ---
 
+import ThemedImage from '@theme/ThemedImage';
+import useBaseUrl from '@docusaurus/useBaseUrl';
+
 ContextIndex هو **محرك للمعرفة والسياق في مشاريع البرمجيات**. يقرأ الشيفرة المصدرية والوثائق وملفات التكوين
 من المجلدات ومستودعات Git، ويبني منها فهرسًا قابلًا للبحث ورسم المعرفة البياني، ويجيب عن الأسئلة المتعلقة بها:
 عبر واجهة الويب وHTTP API وسطر الأوامر و**بروتوكول سياق النموذج (MCP)**، وهو الواجهة التي يستخدمها
@@ -46,20 +49,13 @@ ContextIndex هو **محرك للمعرفة والسياق في مشاريع ا�
 
 ## كيف تتكامل الأجزاء {#how-the-parts-fit-together}
 
-```text
- Folders and Git repositories (read-only)
-            |  indexing: scan, analyze, chunk, embed
-            v
- +-------------------------------------------------------------+
- | ContextIndex                                                |
- |  management database: users, settings, projects, runs       |
- |  one knowledge database per project: documents, chunks,     |
- |  vectors, entities, relationships (SQLite or PostgreSQL)    |
- +-------------------------------------------------------------+
-      |              |                |                 |
-  web interface   HTTP API     MCP (stdio, HTTP)       CLI
-   (browser)      (/api)       (coding agents)    (contextindex)
-```
+<ThemedImage
+  alt="كيف يعمل ContextIndex: يُحلَّل الكود البرمجي والتوثيق ومخططات قواعد البيانات على جهازك، ثم تُحوَّل إلى تضمينات وتُفهرَس في رسم معرفي بياني؛ فتحصل أنت ووكلاء البرمجة بالذكاء الاصطناعي (عبر MCP وHTTP API) على إجابات تُذكر مصادرها بالملف والسطر."
+  sources={{
+    light: useBaseUrl('/img/diagrams/how-it-works-light.svg'),
+    dark: useBaseUrl('/img/diagrams/how-it-works-dark.svg'),
+  }}
+/>
 
 يتكوّن ContextIndex من برنامجين:
 

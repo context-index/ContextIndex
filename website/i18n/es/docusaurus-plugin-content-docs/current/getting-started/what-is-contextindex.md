@@ -3,6 +3,9 @@ title: "¿Qué es ContextIndex?"
 description: "Un motor de conocimiento diseñado para funcionar principalmente sin conexión que indexa su código y documentación y responde a sus agentes de programación con evidencia respaldada por las fuentes."
 ---
 
+import ThemedImage from '@theme/ThemedImage';
+import useBaseUrl from '@docusaurus/useBaseUrl';
+
 ContextIndex es un **motor de conocimiento y contexto para proyectos de software**. Lee su código fuente, documentación y configuración
 de carpetas y repositorios Git, crea a partir de ellos un índice que permite realizar búsquedas y un grafo de conocimiento, y responde a preguntas sobre su contenido:
 en la interfaz web, a través de una API HTTP, en la línea de comandos y mediante el **Model Context Protocol (MCP)**, la interfaz que utilizan los agentes
@@ -46,20 +49,13 @@ con un tema claro y otro oscuro.
 
 ## Cómo encajan los componentes {#how-the-parts-fit-together}
 
-```text
- Folders and Git repositories (read-only)
-            |  indexing: scan, analyze, chunk, embed
-            v
- +-------------------------------------------------------------+
- | ContextIndex                                                |
- |  management database: users, settings, projects, runs       |
- |  one knowledge database per project: documents, chunks,     |
- |  vectors, entities, relationships (SQLite or PostgreSQL)    |
- +-------------------------------------------------------------+
-      |              |                |                 |
-  web interface   HTTP API     MCP (stdio, HTTP)       CLI
-   (browser)      (/api)       (coding agents)    (contextindex)
-```
+<ThemedImage
+  alt="Cómo funciona ContextIndex: su código, su documentación y sus esquemas de base de datos se analizan, se convierten en embeddings y se indexan en un grafo de conocimiento en su equipo; usted y los agentes de programación con IA (a través de MCP y de la API HTTP) obtienen respuestas con las fuentes citadas por archivo y línea."
+  sources={{
+    light: useBaseUrl('/img/diagrams/how-it-works-light.svg'),
+    dark: useBaseUrl('/img/diagrams/how-it-works-dark.svg'),
+  }}
+/>
 
 ContextIndex consta de dos programas:
 

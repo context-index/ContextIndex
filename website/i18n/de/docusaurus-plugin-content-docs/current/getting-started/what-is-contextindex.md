@@ -3,6 +3,9 @@ title: "Was ist ContextIndex?"
 description: "Eine Offline-First-Wissensengine, die deinen Code und deine Dokumentation indiziert und deinen Coding-Agenten Antworten mit quellenbasierten Belegen liefert."
 ---
 
+import ThemedImage from '@theme/ThemedImage';
+import useBaseUrl from '@docusaurus/useBaseUrl';
+
 ContextIndex ist eine **Wissens- und Kontextengine für Softwareprojekte**. Es liest deinen Quellcode, deine Dokumentation und deine Konfiguration
 aus Ordnern und Git-Repositorys, erstellt daraus einen durchsuchbaren Index und einen Wissensgraphen und beantwortet Fragen dazu: in
 der Weboberfläche, über eine HTTP-API, auf der Kommandozeile und über das **Model Context Protocol (MCP)**, die Schnittstelle, über die Coding-Agenten
@@ -46,20 +49,13 @@ und bietet ein helles und ein dunkles Design.
 
 ## Wie die Teile zusammenspielen {#how-the-parts-fit-together}
 
-```text
- Folders and Git repositories (read-only)
-            |  indexing: scan, analyze, chunk, embed
-            v
- +-------------------------------------------------------------+
- | ContextIndex                                                |
- |  management database: users, settings, projects, runs       |
- |  one knowledge database per project: documents, chunks,     |
- |  vectors, entities, relationships (SQLite or PostgreSQL)    |
- +-------------------------------------------------------------+
-      |              |                |                 |
-  web interface   HTTP API     MCP (stdio, HTTP)       CLI
-   (browser)      (/api)       (coding agents)    (contextindex)
-```
+<ThemedImage
+  alt="So funktioniert ContextIndex: Dein Code, deine Dokumentation und deine Datenbankschemas werden auf deinem Rechner analysiert, eingebettet und in einen Wissensgraphen indexiert; du und KI-Coding-Agenten (über MCP und die HTTP-API) erhalten Antworten mit Quellen bis auf Datei und Zeile."
+  sources={{
+    light: useBaseUrl('/img/diagrams/how-it-works-light.svg'),
+    dark: useBaseUrl('/img/diagrams/how-it-works-dark.svg'),
+  }}
+/>
 
 ContextIndex besteht aus zwei Programmen:
 
