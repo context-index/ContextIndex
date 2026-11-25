@@ -156,7 +156,7 @@ docker compose $F logs contextindex          # the setup token
 ```
 
 ينتظر ContextIndex حتى يجتاز PostgreSQL فحص السلامة. يعرض إعداد التشغيل الأول خطوة قاعدة البيانات للقراءة فقط:
-<span class="ci-msg">قاعدة البيانات محددة عبر الإعدادات (appsettings أو متغيرات البيئة): PostgreSQL + pgvector.</span>
+<span class="ci-msg">تُحدَّد قاعدة البيانات في الإعدادات (appsettings أو متغيرات البيئة): PostgreSQL + pgvector.</span>
 (راجع [إعداد التشغيل الأول](../getting-started/first-run-setup#when-the-database-is-set-by-configuration)).
 
 ### ما ينشئه برنامج التهيئة النصي {#what-the-init-script-creates}
