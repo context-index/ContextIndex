@@ -6112,7 +6112,11 @@
   <data name="OverallProgress" xml:space="preserve"><value>Tüm çalışma</value></data>
   <data name="TimeLeft" xml:space="preserve"><value>yaklaşık {0} kaldı</value></data>
   <data name="StageRate" xml:space="preserve"><value>{0}/sn</value></data>
-  <data name="QueuedItems" xml:space="preserve"><value>{0} kuyrukta</value></data>
+  <data name="QueueReadyGpu" xml:space="preserve"><value>GPU için {0, plural, one {# toplu iş} other {# toplu iş}} hazır (≈ {1, plural, one {# metin} other {# metin}})</value></data>
+  <data name="QueueReadyCpu" xml:space="preserve"><value>CPU için {0, plural, one {# toplu iş} other {# toplu iş}} hazır (≈ {1, plural, one {# metin} other {# metin}})</value></data>
+  <data name="QueueReadyRemote" xml:space="preserve"><value>Embedding sunucusu için {0, plural, one {# toplu iş} other {# toplu iş}} hazır (≈ {1, plural, one {# metin} other {# metin}})</value></data>
+  <data name="QueueReady" xml:space="preserve"><value>Embedding modeli için {0, plural, one {# toplu iş} other {# toplu iş}} hazır (≈ {1, plural, one {# metin} other {# metin}})</value></data>
+  <data name="EstimatingTimeLeft" xml:space="preserve"><value>kalan süre hesaplanıyor…</value></data>
   <data name="ParseWorkerLabel" xml:space="preserve"><value>İşçi {0}</value></data>
   <data name="EmbeddingSessionLabel" xml:space="preserve"><value>{0} · oturum {1}</value></data>
   <data name="Stage_scan" xml:space="preserve"><value>Tarama</value></data>

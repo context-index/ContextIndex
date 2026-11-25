@@ -4,19 +4,36 @@ using ContextIndex.Core.Indexing;
 namespace ContextIndex.Modules.Indexing.Pipeline;
 
 /// <summary>
-/// Thread-safe counters of one stage of a run (<see cref="IndexStages"/>): items done and known, state, queue depth, and the throughput
-/// over the last <see cref="Window"/> (for the ETA). Stages run concurrently, so every member may be called from any thread.
+/// Thread-safe counters of one stage of a run (<see cref="IndexStages"/>): items done and known, state, queue depth, and the throughput.
+/// The ETA is the items left at a rate smoothed over the last minutes (<see cref="SmoothingTime"/>: an exponentially weighted average over
+/// the running time, not the rate of the last batches); until that rate has been measured for <see cref="WarmUp"/> there is no ETA (the UI
+/// says it is estimating). Stages run concurrently, so every member may be called from any thread.
 /// </summary>
-public sealed class StageMeter(string stage, string unit)
+public sealed class StageMeter(string stage, string unit, TimeProvider? clock = null)
 {
-    /// <summary>The throughput is measured over this window (long enough to smooth batches, short enough to follow changes).</summary>
+    /// <summary>The recent throughput is measured over this window (shown until the smoothed rate is stable).</summary>
     public static readonly TimeSpan Window = TimeSpan.FromSeconds(30);
+
+    /// <summary>Time constant of the smoothed rate the ETA uses: the last few minutes count, older throughput fades out.</summary>
+    public static readonly TimeSpan SmoothingTime = TimeSpan.FromMinutes(2);
+
+    /// <summary>Running time with progress the smoothed rate needs before it gives an ETA (the first batches include warm-up).</summary>
+    public static readonly TimeSpan WarmUp = TimeSpan.FromSeconds(30);
+
+    private readonly TimeProvider time = clock ?? TimeProvider.System;
 
     private readonly Lock gate = new();
     private readonly Queue<(long Ticks, long Done)> samples = new();
     private long done;
     private long total = -1;
     private int queueDepth;
+    private long queuedItems;
+    private string? queueDevice;
+    // The smoothed rate: exponentially weighted over the running time since the first progress (bias-corrected in SmoothedRate).
+    private double smoothed;
+    private double observedSeconds;
+    private long lastSampleTicks;
+    private long lastSampleDone = -1;
     private string state = IndexStageStates.Pending;
     private readonly System.Collections.Concurrent.ConcurrentDictionary<string, WorkerMeter> workers = new(StringComparer.Ordinal);
     private long startedAt;
@@ -36,7 +53,7 @@ public sealed class StageMeter(string stage, string unit)
             lock (gate)
             {
                 if (startedAt == 0) return TimeSpan.Zero;
-                return Stopwatch.GetElapsedTime(startedAt, finishedAt == 0 ? Stopwatch.GetTimestamp() : finishedAt);
+                return time.GetElapsedTime(startedAt, finishedAt == 0 ? time.GetTimestamp() : finishedAt);
             }
         }
     }
@@ -45,7 +62,7 @@ public sealed class StageMeter(string stage, string unit)
     {
         lock (gate)
         {
-            if (startedAt == 0) startedAt = Stopwatch.GetTimestamp();
+            if (startedAt == 0) startedAt = time.GetTimestamp();
             finishedAt = 0;
             state = IndexStageStates.Running;
         }
@@ -66,8 +83,8 @@ public sealed class StageMeter(string stage, string unit)
     {
         lock (gate)
         {
-            if (startedAt == 0) startedAt = Stopwatch.GetTimestamp();
-            finishedAt = Stopwatch.GetTimestamp();
+            if (startedAt == 0) startedAt = time.GetTimestamp();
+            finishedAt = time.GetTimestamp();
             state = finalState;
         }
     }
@@ -92,6 +109,14 @@ public sealed class StageMeter(string stage, string unit)
 
     public void SetQueueDepth(int depth) => Volatile.Write(ref queueDepth, depth);
 
+    /// <summary>Prepared batches waiting for a worker, the items in them, and the device kind they wait for (null: mixed or unknown).</summary>
+    public void SetQueue(int batches, long items, string? device)
+    {
+        Volatile.Write(ref queueDepth, batches);
+        Interlocked.Exchange(ref queuedItems, items);
+        Volatile.Write(ref queueDevice, device);
+    }
+
     private string? note;
 
     /// <summary>Why the stage is in its state (shown with its bar).</summary>
@@ -100,17 +125,18 @@ public sealed class StageMeter(string stage, string unit)
     /// <summary>Items per second over the recent window (null until two samples a second apart exist).</summary>
     public double? PerSecond()
     {
-        var now = Stopwatch.GetTimestamp();
+        var now = time.GetTimestamp();
         var current = Done;
         lock (gate)
         {
+            Smooth(now, current);
             samples.Enqueue((now, current));
-            var horizon = now - (long)(Window.TotalSeconds * Stopwatch.Frequency);
+            var horizon = now - (long)(Window.TotalSeconds * time.TimestampFrequency);
             // Keep one sample older than the window, so the rate always spans the whole window once it is full.
             while (samples.Count > 2 && samples.ElementAt(1).Ticks < horizon) samples.Dequeue();
             if (samples.Count > 512) samples.Dequeue();
             var (firstTicks, firstDone) = samples.Peek();
-            var seconds = (now - firstTicks) / (double)Stopwatch.Frequency;
+            var seconds = (now - firstTicks) / (double)time.TimestampFrequency;
             if (seconds < 1 || state is not (IndexStageStates.Running or IndexStageStates.Waiting)) return OverallRate();
             return Math.Max(0, (current - firstDone) / seconds);
         }
@@ -118,26 +144,74 @@ public sealed class StageMeter(string stage, string unit)
         double? OverallRate()
         {
             if (startedAt == 0) return null;
-            var seconds = Stopwatch.GetElapsedTime(startedAt, finishedAt == 0 ? now : finishedAt).TotalSeconds;
+            var seconds = time.GetElapsedTime(startedAt, finishedAt == 0 ? now : finishedAt).TotalSeconds;
             return seconds < 1 ? null : current / seconds;
         }
     }
 
+    /// <summary>
+    /// Adds the time since the last sample to the smoothed rate, only while the stage runs (waiting for an earlier stage and pauses do not
+    /// drag the rate down) and only from the first progress on (loading the model before the first batch is not throughput).
+    /// </summary>
+    private void Smooth(long now, long current)
+    {
+        if (state is not IndexStageStates.Running || lastSampleDone < 0 || (observedSeconds == 0 && current == lastSampleDone))
+        {
+            // Not measuring now (waiting, paused, done), the first sample, or no progress yet: the next measured interval starts here.
+            MarkSample(now, current);
+            return;
+        }
+        var seconds = (now - lastSampleTicks) / (double)time.TimestampFrequency;
+        if (seconds <= 0) return;
+        var alpha = 1 - Math.Exp(-seconds / SmoothingTime.TotalSeconds);
+        smoothed += alpha * ((current - lastSampleDone) / seconds - smoothed);
+        observedSeconds += seconds;
+        MarkSample(now, current);
+    }
+
+    private void MarkSample(long now, long current)
+    {
+        lastSampleTicks = now;
+        lastSampleDone = current;
+    }
+
+    /// <summary>The smoothed items per second once measured for <see cref="WarmUp"/> (null before).</summary>
+    private double? SmoothedRate()
+    {
+        if (observedSeconds < WarmUp.TotalSeconds) return null;
+        // The average starts at zero: dividing by the weight the measured time has gives the exact mean over a short observation.
+        var weight = 1 - Math.Exp(-observedSeconds / SmoothingTime.TotalSeconds);
+        return weight <= 0 ? null : smoothed / weight;
+    }
+
     public IndexStageProgress Snapshot()
     {
-        var rate = PerSecond();
+        var windowRate = PerSecond();
         var known = Total;
         var current = Done;
         string currentState;
-        lock (gate) currentState = state;
-        double? eta = currentState is IndexStageStates.Running or IndexStageStates.Waiting && known is { } t && rate is > 0.01
-            ? Math.Max(0, (t - current) / rate.Value)
+        double? stable;
+        bool started;
+        lock (gate)
+        {
+            currentState = state;
+            stable = SmoothedRate();
+            started = startedAt != 0;
+        }
+        var running = currentState is IndexStageStates.Running or IndexStageStates.Waiting;
+        var rate = running && stable is { } smoothedRate ? smoothedRate : windowRate;
+        double? eta = !running || known is not { } t || stable is not { } perSecond ? null
+            : current >= t ? 0
+            : perSecond > 0.0001 ? (t - current) / perSecond
             : null;
         return new IndexStageProgress(Stage, currentState, current, known, rate is { } r ? Math.Round(r, 2) : null, eta is { } e ? Math.Round(e) : null,
             Volatile.Read(ref queueDepth), Unit)
         {
             Workers = workers.Values.OrderBy(w => w.Order).Select(w => w.Snapshot(currentState)).ToList(),
             Note = Volatile.Read(ref note),
+            QueuedItems = Interlocked.Read(ref queuedItems),
+            QueueDevice = Volatile.Read(ref queueDevice),
+            ElapsedSeconds = started ? Math.Round(Elapsed.TotalSeconds, 1) : null,
         };
     }
 }

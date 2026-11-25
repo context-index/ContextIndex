@@ -185,9 +185,15 @@ public static class IndexStages
     public static IReadOnlyList<string> All { get; } = [Scan, Parse, Write, Corpus, Link, Embed, VectorIndex];
 }
 
-/// <summary>The weights of the stages in the run's overall progress (their typical share of a first full index of a large repository).</summary>
+/// <summary>
+/// The whole run's progress from its stages. Each stage counts with the work it really takes: a stage that is done with the time it took, a
+/// running stage with an estimate (<see cref="IndexStageProgress.EtaSeconds"/>) with its time so far plus its time left; stages without a
+/// measured duration (pending, still estimating) with their typical share (<see cref="Of"/>) scaled to the measured ones. On a large repository
+/// the embedding stage takes most of the time, so the whole run is only nearly done once the embedding is nearly done.
+/// </summary>
 public static class IndexStageWeights
 {
+    /// <summary>The typical share of a stage in a first full index of a large repository (used until its duration is measured).</summary>
     public static double Of(string stage) => stage switch
     {
         IndexStages.Scan => 0.02,
@@ -203,17 +209,44 @@ public static class IndexStageWeights
     /// <summary>Weighted completion of the stages that take part (skipped ones are left out), 0-100.</summary>
     public static double? Overall(IReadOnlyList<IndexStageProgress> stages)
     {
-        double weight = 0, done = 0;
-        foreach (var stage in stages)
+        var taking = stages.Where(s => s.State != IndexStageStates.Skipped).ToList();
+        if (taking.Count == 0) return null;
+        // Seconds each stage takes, where measured; the typical shares are scaled to the measured stages (seconds per unit of share).
+        var seconds = taking.Select(MeasuredSeconds).ToList();
+        double measuredShare = 0, measuredSeconds = 0;
+        for (var i = 0; i < taking.Count; i++)
         {
-            if (stage.State == IndexStageStates.Skipped) continue;
-            var w = Of(stage.Stage);
+            if (seconds[i] is not { } s) continue;
+            measuredShare += Of(taking[i].Stage);
+            measuredSeconds += s;
+        }
+        var scale = measuredShare > 0 && measuredSeconds > 0 ? measuredSeconds / measuredShare : 1;
+        double weight = 0, done = 0;
+        for (var i = 0; i < taking.Count; i++)
+        {
+            var stage = taking[i];
+            var w = measuredSeconds > 0 ? seconds[i] ?? Of(stage.Stage) * scale : Of(stage.Stage);
             weight += w;
-            done += w * (stage.State == IndexStageStates.Done ? 1
-                : stage.Total is > 0 and var total ? Math.Clamp((double)stage.Done / total, 0, 1)
-                : 0);
+            done += w * Completion(stage);
         }
         return weight <= 0 ? null : Math.Round(100 * done / weight, 1);
+    }
+
+    /// <summary>Share of a stage's items done, 0-1 (the fill of its bar).</summary>
+    public static double Completion(IndexStageProgress stage) => stage.State == IndexStageStates.Done ? 1
+        : stage.Total is > 0 and var total ? Math.Clamp((double)stage.Done / total, 0, 1)
+        : 0;
+
+    /// <summary>The seconds a stage takes in all: done (the time it took) or running with an estimate (time so far + time left); null otherwise.</summary>
+    private static double? MeasuredSeconds(IndexStageProgress stage)
+    {
+        if (stage.ElapsedSeconds is not { } elapsed) return null;
+        return stage.State switch
+        {
+            IndexStageStates.Done => Math.Max(elapsed, 0.001),
+            IndexStageStates.Running or IndexStageStates.Waiting when stage.EtaSeconds is { } eta => Math.Max(elapsed + eta, 0.001),
+            _ => null,
+        };
     }
 
     /// <summary>The run's ETA: the latest end of a stage that is not done (null when a running stage has no estimate yet).</summary>
@@ -246,10 +279,13 @@ public static class IndexStageStates
 /// <param name="Stage"><see cref="IndexStages"/>.</param>
 /// <param name="State"><see cref="IndexStageStates"/>.</param>
 /// <param name="Done">Items finished (files, documents, analyzers, texts).</param>
-/// <param name="Total">Items known so far (null: unknown); may grow while earlier stages still produce work.</param>
-/// <param name="PerSecond">Items per second over the recent window (null until measured).</param>
-/// <param name="EtaSeconds">Estimated seconds left at the current rate (null: unknown).</param>
-/// <param name="QueueDepth">Items waiting in front of the stage (bounded channels).</param>
+/// <param name="Total">
+/// Items of the stage (null: unknown); may grow while earlier stages still produce work. For the embedding stage: the texts that need a vector in
+/// this run (distinct texts without a vector of the model, counted in the database and recounted while the file stage stores chunks).
+/// </param>
+/// <param name="PerSecond">Items per second, smoothed over the last minutes once stable (before that the recent window's rate; null until measured).</param>
+/// <param name="EtaSeconds">Estimated seconds left: the items left at the smoothed rate (null: unknown, or still estimating).</param>
+/// <param name="QueueDepth">Batches prepared in front of the stage's workers (bounded channels), see <see cref="IndexStageProgress.QueuedItems"/>.</param>
 /// <param name="Unit">What is counted: files, documents, analyzers, texts, vectors.</param>
 public sealed record IndexStageProgress(string Stage, string State, long Done, long? Total, double? PerSecond, double? EtaSeconds, int QueueDepth = 0,
     string Unit = "items")
@@ -262,6 +298,21 @@ public sealed record IndexStageProgress(string Stage, string State, long Done, l
 
     /// <summary>Why the stage is in its state (for example what a paused embedding stage waits for); null for none.</summary>
     public string? Note { get; init; }
+
+    /// <summary>Items in the <see cref="QueueDepth"/> prepared batches (texts of the embedding stage).</summary>
+    public long QueuedItems { get; init; }
+
+    /// <summary>The device kind the prepared batches wait for (<see cref="EmbeddingDeviceKinds"/>; null: mixed or not reported).</summary>
+    public string? QueueDevice { get; init; }
+
+    /// <summary>Seconds the stage has run so far (or took, once done); null when it has not started.</summary>
+    public double? ElapsedSeconds { get; init; }
+
+    /// <summary>Items done in percent of <see cref="Total"/> (100 when done; null while the total is unknown).</summary>
+    public double? Percent => State == IndexStageStates.Done ? 100 : Total is > 0 ? Math.Round(100 * IndexStageWeights.Completion(this), 1) : null;
+
+    /// <summary>A running stage whose time left is not known yet although its total is (the rate is still being measured).</summary>
+    public bool Estimating => State is IndexStageStates.Running or IndexStageStates.Waiting && EtaSeconds is null && Total is > 0 && Done < Total;
 }
 
 /// <summary>One worker of a stage: what it finished, how fast, and what it works on now.</summary>
