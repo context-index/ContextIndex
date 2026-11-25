@@ -421,7 +421,9 @@ public static class CatalogPropagation
         // Propagation: the changed feature, the features it is shown in (parents), the related ones (both directions).
         var byId = set.Features.ToDictionary(f => f.Id, StringComparer.Ordinal);
         var reverseRelated = set.Features.SelectMany(f => f.Related.Select(r => (r, f.Id))).ToLookup(p => p.r, p => p.Id, StringComparer.Ordinal);
-        var links = set.AllLinks().ToLookup(l => l.Feature, StringComparer.Ordinal);
+        // A planned tutorial is not made yet: nothing to regenerate.
+        var planned = set.Tutorials.Where(t => t.Status == "planned").Select(t => CatalogSet.TutorialAsset(t.Id)).ToHashSet(StringComparer.Ordinal);
+        var links = set.AllLinks().Where(l => !planned.Contains(l.Asset)).ToLookup(l => l.Feature, StringComparer.Ordinal);
         var flags = set.Flags.ToDictionary(f => (f.Asset, f.Feature));
         foreach (var change in report.Changed)
         {
