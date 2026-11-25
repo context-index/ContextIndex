@@ -813,7 +813,7 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
         - A download mirror is configured `admin.models.models-tab.huggingface.mirror-note` (element): 4 / 0 / 1
         - No model from Hugging Face is installed yet. `admin.models.models-tab.huggingface.none` (element): 4 / 0 / 1 — **changed**
         - Find a model on Hugging Face `admin.models.models-tab.huggingface.open-search` (action): 4 / 0 / 1 — **changed**
-        - Embedding models from Hugging Face `admin.models.models-tab.huggingface.pipeline` (behavior): 0 / 0 / 1 — **changed**
+        - Embedding models from Hugging Face `admin.models.models-tab.huggingface.pipeline` (behavior): 0 / 0 / 1
         - Find a model on Hugging Face `admin.models.models-tab.huggingface.search-dialog` (dialog): 4 / 0 / 1
           - Of {1} results, {0} match the filters `admin.models.models-tab.huggingface.search-dialog.count` (element): 4 / 0 / 1 — **changed**
           - Compatibility on this server `admin.models.models-tab.huggingface.search-dialog.details` (section): 4 / 0 / 1
@@ -1601,7 +1601,7 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
     - SshCommand `config.git.ssh-command` (setting): 0 / 0 / 1
   - Configuration: models `config.models` (section): 0 / 0 / 2 — **changed**
     - Configuration: models `config.models.cli` (behavior): 0 / 0 / 1
-    - Configuration: models `config.models.download-base-url` (setting): 0 / 0 / 1 — **changed**
+    - Configuration: models `config.models.download-base-url` (setting): 0 / 0 / 1
   - Configuration: monitoring `config.monitoring` (section): 0 / 0 / 2 — **changed**
     - ContextIndex:Monitoring:Budgets:MaxConcurrentIndexingRuns `config.monitoring.budget-concurrent-runs` (setting): 0 / 0 / 1
     - ContextIndex:Monitoring:Budgets:IndexingCpuLimitPercent `config.monitoring.budget-indexing-cpu` (setting): 0 / 0 / 1

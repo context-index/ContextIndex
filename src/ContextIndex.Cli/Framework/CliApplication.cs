@@ -12,7 +12,12 @@ public static class CliApplication
 {
     private static readonly HashSet<string> GlobalValueOptions = new(StringComparer.Ordinal) { "data", "server", "api-key-file" };
 
-    public static async Task<int> RunAsync(string[] args, TextWriter? output = null, TextWriter? error = null, TextReader? input = null, bool? inputRedirected = null)
+    /// <param name="secrets">
+    /// Values of the secret variables (<c>CONTEXTINDEX_ADMIN_PASSWORD</c>, ...) for this run, read before the process environment: a host that
+    /// runs the tool in its own process (the tests) passes them without changing the environment of every other caller.
+    /// </param>
+    public static async Task<int> RunAsync(string[] args, TextWriter? output = null, TextWriter? error = null, TextReader? input = null, bool? inputRedirected = null,
+        IReadOnlyDictionary<string, string>? secrets = null)
     {
         output ??= Console.Out;
         error ??= Console.Error;
@@ -122,7 +127,7 @@ public static class CliApplication
         CliFeatureUsage.Command = UsageKey(command, remote: server is not null);
         // Every audited action of a local command is attributed to the operating-system user who ran the CLI (cli:<user>, channel cli).
         using var actor = Core.Auditing.AuditContext.Begin(Core.Auditing.AuditActor.Cli(Environment.UserName));
-        await using var context = new CliContext(command, arguments, options, configuration, output, error, input, redirected, server);
+        await using var context = new CliContext(command, arguments, options, configuration, output, error, input, redirected, server, secrets);
         try
         {
             return await command.Run(context);
