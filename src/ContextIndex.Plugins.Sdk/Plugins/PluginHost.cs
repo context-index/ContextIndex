@@ -91,6 +91,12 @@ public static class PluginLicenseStates
     public const string TamperingSuspected = "tampering-suspected";
     /// <summary>The license must be refreshed online (its offline period has ended).</summary>
     public const string RefreshRequired = "refresh-required";
+    /// <summary>Plugin API 1.3, license format 2: this installation (or server) holds no seat of the license.</summary>
+    public const string SeatNotActivated = "seat-not-activated";
+    /// <summary>Plugin API 1.3, license format 2: the license or seat e-mail does not match an account of the installation.</summary>
+    public const string EmailMismatch = "email-mismatch";
+    /// <summary>Plugin API 1.3: the license is signed by an accepted key, but the signature does not verify (the file was modified).</summary>
+    public const string SignatureInvalid = "signature-invalid";
 
     /// <summary>States in which a licensed plugin does its work.</summary>
     public static bool IsUsable(string state) => state is Valid or Grace;
