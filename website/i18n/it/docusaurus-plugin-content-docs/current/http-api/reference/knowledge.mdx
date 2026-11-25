@@ -613,7 +613,7 @@ depth: profondità dell'albero delle cartelle (predefinito 2, 0 lo omette, al ma
 |---|---|---|---|---|---|
 | `projectId` | percorso | stringa | sì |  | Id del progetto (slug in minuscolo, l'id mostrato in Progetti). |
 | `depth` | query | intero (int32) | no |  | Livelli di relazione da seguire a partire dall'inizio (predefinito 3 per le tracce, 1-2 nell'esploratore). Si applica il limite del server (impostazioni di sistema); i valori maggiori vengono ridotti a tale limite.<br/>Intervallo: minimo 1, massimo 8. |
-| `includePackages` | query | booleano | no |  |  |
+| `includePackages` | query | booleano | no |  | Elencare i pacchetti esterni a cui fa riferimento ogni sottoprogetto (predefinito: solo i conteggi). |
 | `maxNodes` | query | intero (int32) | no |  | Numero massimo di nodi nel risultato. Si applica il limite del server (impostazioni di sistema); i valori maggiori vengono ridotti a tale limite.<br/>Intervallo: minimo 1, massimo 1000. |
 
 **Risposte**

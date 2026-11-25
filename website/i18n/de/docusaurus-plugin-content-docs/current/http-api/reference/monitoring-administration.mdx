@@ -41,6 +41,7 @@ So liest du diese Seite und die `curl`-Beispiele: [API-Referenz](../reference).
 | [`GET /api/v1/admin/monitoring/diagnostics-package`](#get-admin-monitoring-diagnostics-package) | Ein bereinigtes Diagnosepaket herunterladen: format=zip (Standard: diagnostics.json und CSV-Dateien), html (ein eigenständiger Bericht) oder pdf (derselbe Bericht). Identische Schwärzung in jedem Format. | Administrator |
 | [`POST /api/v1/admin/monitoring/alerts/evaluate`](#post-admin-monitoring-alerts-evaluate) | Die Warnschwellen jetzt auswerten und die offenen Benachrichtigungen zurückgeben. | Administrator |
 | [`POST /api/v1/admin/monitoring/retention/run`](#post-admin-monitoring-retention-run) | Die Aufbewahrungsfristen der Überwachungsdaten jetzt anwenden (sonst täglich). | Administrator |
+| [`GET /api/v1/admin/monitoring/knowledge-storage`](#get-admin-monitoring-knowledge-storage) | Der Wissensspeicher der gemeinsamen Datenbank: Anbieter, Grösse in Bytes und eine Beschreibung (Systemmonitor). | Administrator |
 
 ## `GET /api/v1/admin/monitoring/settings` {#get-admin-monitoring-settings}
 
@@ -906,6 +907,34 @@ curl -X POST \
   "http://127.0.0.1:5184/api/v1/admin/monitoring/retention/run"
 ```
 
+## `GET /api/v1/admin/monitoring/knowledge-storage` {#get-admin-monitoring-knowledge-storage}
+
+Der Wissensspeicher der gemeinsamen Datenbank: Anbieter, Grösse in Bytes und eine Beschreibung (Systemmonitor).
+
+| | |
+|---|---|
+| Zugriff | Administrator: die Administratorrolle (Browser-Sitzung oder ein API-Schlüssel eines Administrators mit dem Scope `admin`). |
+| Authentifizierung | API-Schlüssel in `X-Api-Key`; `Authorization: Bearer` mit einem API-Schlüssel (`cix_…`) oder einem OAuth-Zugriffstoken (Scope `contextindex.read`); Browsersitzung (Cookie `ContextIndex.Auth`); API-Schlüssel benötigen den Scope `admin`; OAuth-Zugriffstoken erhalten `403` |
+| Ratenlimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
+
+**Antworten**
+
+| Status | Bedeutung | Inhalt |
+|---|---|---|
+| `200` | OK | `application/json`: [`StorageInfo`](#schema-storageinfo) |
+| `400` | Ungültige Anfrage | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `401` | Nicht autorisiert | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `403` | Verboten | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `404` | Nicht gefunden | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `429` | Zu viele Anfragen | `application/problem+json`: [Problemdetails](../errors#the-format) |
+
+**Beispiel**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/admin/monitoring/knowledge-storage"
+```
+
 ## Schemas {#schemas}
 
 Die JSON-Objekte der Anfragen und Antworten auf dieser Seite. Eigenschaftsnamen verwenden `camelCase`; Eigenschaften mit dem Wert `null` werden in Antworten weggelassen.
@@ -1691,6 +1720,14 @@ Die JSON-Objekte der Anfragen und Antworten auf dieser Seite. Eigenschaftsnamen 
 | `databaseProvider` | Zeichenfolge | ja |  |
 | `items` | Array von [`RetentionItem`](#schema-retentionitem) | nein |  |
 | `measuredAt` | Zeichenfolge (date-time) | nein |  |
+
+### `StorageInfo` {#schema-storageinfo}
+
+| Eigenschaft | Typ | Erforderlich | Beschreibung |
+|---|---|---|---|
+| `provider` | Zeichenfolge | ja |  |
+| `databaseSizeBytes` | Ganzzahl (int64), null zulässig | ja |  |
+| `description` | Zeichenfolge | ja |  |
 
 ### `StorageSummary` {#schema-storagesummary}
 

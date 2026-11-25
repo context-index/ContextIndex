@@ -47,6 +47,18 @@ La contraseña debe cumplir la directiva de contraseñas (al menos 12 caracteres
 |---|---|
 | `application/json` | [`CreateUserRequest`](#schema-createuserrequest) |
 
+Ejemplo (Un lector):
+
+```json
+{
+  "userName": "alice",
+  "displayName": "Alice Example",
+  "email": "alice@example.org",
+  "password": "Choose-A-Long-Password-1",
+  "role": "Reader"
+}
+```
+
 **Respuestas**
 
 | Estado | Significado | Cuerpo |
@@ -65,7 +77,7 @@ curl -X POST \
   -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   -H "X-Requested-With: ContextIndex" \
   -H "Content-Type: application/json" \
-  --data-binary "@file.bin" \
+  -d '{"userName":"alice","displayName":"Alice Example","email":"alice@example.org","password":"Choose-A-Long-Password-1","role":"Reader"}' \
   "http://127.0.0.1:5184/api/v1/admin/users"
 ```
 
@@ -94,6 +106,17 @@ projectId * concede todos los proyectos. El rol del usuario limita la concesión
 |---|---|
 | `application/json` | [`GrantPermissionRequest`](#schema-grantpermissionrequest) |
 
+Ejemplo (Un usuario gestiona un proyecto):
+
+```json
+{
+  "projectId": "shop-docs",
+  "principalType": "User",
+  "principalId": "alice",
+  "level": "Manage"
+}
+```
+
 **Respuestas**
 
 | Estado | Significado | Cuerpo |
@@ -112,7 +135,7 @@ curl -X POST \
   -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   -H "X-Requested-With: ContextIndex" \
   -H "Content-Type: application/json" \
-  --data-binary "@file.bin" \
+  -d '{"projectId":"shop-docs","principalType":"User","principalId":"alice","level":"Manage"}' \
   "http://127.0.0.1:5184/api/v1/admin/permissions"
 ```
 
@@ -130,7 +153,7 @@ Un usuario (por id o nombre de usuario) con roles, bloqueo, códigos de recupera
 
 | Nombre | Ubicación | Tipo | Obligatorio | Predeterminado | Descripción |
 |---|---|---|---|---|---|
-| `user` | ruta | cadena | sí |  |  |
+| `user` | ruta | cadena | sí |  | El usuario: id o nombre de usuario. |
 
 **Respuestas**
 
@@ -147,7 +170,7 @@ Un usuario (por id o nombre de usuario) con roles, bloqueo, códigos de recupera
 
 ```bash
 curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
-  "http://127.0.0.1:5184/api/v1/admin/users/%3Cuser%3E"
+  "http://127.0.0.1:5184/api/v1/admin/users/alice"
 ```
 
 ## `PUT /api/v1/admin/users/{user}` {#put-admin-users-user}
@@ -167,7 +190,7 @@ Los administradores no pueden quitarse su propio rol de administrador ni deshabi
 
 | Nombre | Ubicación | Tipo | Obligatorio | Predeterminado | Descripción |
 |---|---|---|---|---|---|
-| `user` | ruta | cadena | sí |  |  |
+| `user` | ruta | cadena | sí |  | El usuario: id o nombre de usuario. |
 | `X-Requested-With` | encabezado | cadena, uno de los valores `ContextIndex` | sí | `ContextIndex` | Protección CSRF de la sesión del navegador: las solicitudes que modifican el estado deben enviar exactamente este encabezado y este valor (ya rellenados aquí). |
 
 **Cuerpo de la solicitud** (obligatorio)
@@ -175,6 +198,14 @@ Los administradores no pueden quitarse su propio rol de administrador ni deshabi
 | Tipo de contenido | Esquema |
 |---|---|
 | `application/json` | [`UpdateUserRequest`](#schema-updateuserrequest) |
+
+Ejemplo (Convertir al usuario en mantenedor):
+
+```json
+{
+  "role": "Maintainer"
+}
+```
 
 **Respuestas**
 
@@ -194,8 +225,8 @@ curl -X PUT \
   -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   -H "X-Requested-With: ContextIndex" \
   -H "Content-Type: application/json" \
-  --data-binary "@file.bin" \
-  "http://127.0.0.1:5184/api/v1/admin/users/%3Cuser%3E"
+  -d '{"role":"Maintainer"}' \
+  "http://127.0.0.1:5184/api/v1/admin/users/alice"
 ```
 
 ## `DELETE /api/v1/admin/users/{user}` {#delete-admin-users-user}
@@ -213,7 +244,7 @@ Eliminar un usuario, sus claves de API y sus concesiones de permisos (no su prop
 
 | Nombre | Ubicación | Tipo | Obligatorio | Predeterminado | Descripción |
 |---|---|---|---|---|---|
-| `user` | ruta | cadena | sí |  |  |
+| `user` | ruta | cadena | sí |  | El usuario: id o nombre de usuario. |
 | `X-Requested-With` | encabezado | cadena, uno de los valores `ContextIndex` | sí | `ContextIndex` | Protección CSRF de la sesión del navegador: las solicitudes que modifican el estado deben enviar exactamente este encabezado y este valor (ya rellenados aquí). |
 
 **Respuestas**
@@ -233,7 +264,7 @@ Eliminar un usuario, sus claves de API y sus concesiones de permisos (no su prop
 curl -X DELETE \
   -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   -H "X-Requested-With: ContextIndex" \
-  "http://127.0.0.1:5184/api/v1/admin/users/%3Cuser%3E"
+  "http://127.0.0.1:5184/api/v1/admin/users/alice"
 ```
 
 ## `POST /api/v1/admin/users/{user}/password` {#post-admin-users-user-password}
@@ -251,7 +282,7 @@ Establecer una nueva contraseña para un usuario local (desbloquea la cuenta y c
 
 | Nombre | Ubicación | Tipo | Obligatorio | Predeterminado | Descripción |
 |---|---|---|---|---|---|
-| `user` | ruta | cadena | sí |  |  |
+| `user` | ruta | cadena | sí |  | El usuario: id o nombre de usuario. |
 | `X-Requested-With` | encabezado | cadena, uno de los valores `ContextIndex` | sí | `ContextIndex` | Protección CSRF de la sesión del navegador: las solicitudes que modifican el estado deben enviar exactamente este encabezado y este valor (ya rellenados aquí). |
 
 **Cuerpo de la solicitud** (obligatorio)
@@ -259,6 +290,14 @@ Establecer una nueva contraseña para un usuario local (desbloquea la cuenta y c
 | Tipo de contenido | Esquema |
 |---|---|
 | `application/json` | [`ResetUserPasswordRequest`](#schema-resetuserpasswordrequest) |
+
+Ejemplo (Una nueva contraseña):
+
+```json
+{
+  "password": "Choose-A-Long-Password-2"
+}
+```
 
 **Respuestas**
 
@@ -278,8 +317,8 @@ curl -X POST \
   -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   -H "X-Requested-With: ContextIndex" \
   -H "Content-Type: application/json" \
-  --data-binary "@file.bin" \
-  "http://127.0.0.1:5184/api/v1/admin/users/%3Cuser%3E/password"
+  -d '{"password":"Choose-A-Long-Password-2"}' \
+  "http://127.0.0.1:5184/api/v1/admin/users/alice/password"
 ```
 
 ## `POST /api/v1/admin/users/{user}/unlock` {#post-admin-users-user-unlock}
@@ -297,7 +336,7 @@ Eliminar un bloqueo de inicio de sesión (auditado).
 
 | Nombre | Ubicación | Tipo | Obligatorio | Predeterminado | Descripción |
 |---|---|---|---|---|---|
-| `user` | ruta | cadena | sí |  |  |
+| `user` | ruta | cadena | sí |  | El usuario: id o nombre de usuario. |
 | `X-Requested-With` | encabezado | cadena, uno de los valores `ContextIndex` | sí | `ContextIndex` | Protección CSRF de la sesión del navegador: las solicitudes que modifican el estado deben enviar exactamente este encabezado y este valor (ya rellenados aquí). |
 
 **Respuestas**
@@ -317,7 +356,7 @@ Eliminar un bloqueo de inicio de sesión (auditado).
 curl -X POST \
   -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   -H "X-Requested-With: ContextIndex" \
-  "http://127.0.0.1:5184/api/v1/admin/users/%3Cuser%3E/unlock"
+  "http://127.0.0.1:5184/api/v1/admin/users/alice/unlock"
 ```
 
 ## `POST /api/v1/admin/users/{user}/recovery-codes` {#post-admin-users-user-recovery-codes}
@@ -335,7 +374,7 @@ Invalidar los códigos de recuperación de un usuario local; el usuario ve un nu
 
 | Nombre | Ubicación | Tipo | Obligatorio | Predeterminado | Descripción |
 |---|---|---|---|---|---|
-| `user` | ruta | cadena | sí |  |  |
+| `user` | ruta | cadena | sí |  | El usuario: id o nombre de usuario. |
 | `X-Requested-With` | encabezado | cadena, uno de los valores `ContextIndex` | sí | `ContextIndex` | Protección CSRF de la sesión del navegador: las solicitudes que modifican el estado deben enviar exactamente este encabezado y este valor (ya rellenados aquí). |
 
 **Respuestas**
@@ -355,7 +394,7 @@ Invalidar los códigos de recuperación de un usuario local; el usuario ve un nu
 curl -X POST \
   -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   -H "X-Requested-With: ContextIndex" \
-  "http://127.0.0.1:5184/api/v1/admin/users/%3Cuser%3E/recovery-codes"
+  "http://127.0.0.1:5184/api/v1/admin/users/alice/recovery-codes"
 ```
 
 ## `POST /api/v1/admin/users/{user}/sign-in-methods/reset` {#post-admin-users-user-sign-in-methods-reset}
@@ -373,7 +412,7 @@ Quitar todos los segundos factores y claves de acceso (passkeys) de un usuario l
 
 | Nombre | Ubicación | Tipo | Obligatorio | Predeterminado | Descripción |
 |---|---|---|---|---|---|
-| `user` | ruta | cadena | sí |  |  |
+| `user` | ruta | cadena | sí |  | El usuario: id o nombre de usuario. |
 | `X-Requested-With` | encabezado | cadena, uno de los valores `ContextIndex` | sí | `ContextIndex` | Protección CSRF de la sesión del navegador: las solicitudes que modifican el estado deben enviar exactamente este encabezado y este valor (ya rellenados aquí). |
 
 **Respuestas**
@@ -393,7 +432,7 @@ Quitar todos los segundos factores y claves de acceso (passkeys) de un usuario l
 curl -X POST \
   -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   -H "X-Requested-With: ContextIndex" \
-  "http://127.0.0.1:5184/api/v1/admin/users/%3Cuser%3E/sign-in-methods/reset"
+  "http://127.0.0.1:5184/api/v1/admin/users/alice/sign-in-methods/reset"
 ```
 
 ## `GET /api/v1/admin/users/{user}/sign-in-methods` {#get-admin-users-user-sign-in-methods}
@@ -410,7 +449,7 @@ Los métodos de inicio de sesión de un usuario tal como los ve un administrador
 
 | Nombre | Ubicación | Tipo | Obligatorio | Predeterminado | Descripción |
 |---|---|---|---|---|---|
-| `user` | ruta | cadena | sí |  |  |
+| `user` | ruta | cadena | sí |  | El usuario: id o nombre de usuario. |
 
 **Respuestas**
 
@@ -427,7 +466,7 @@ Los métodos de inicio de sesión de un usuario tal como los ve un administrador
 
 ```bash
 curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
-  "http://127.0.0.1:5184/api/v1/admin/users/%3Cuser%3E/sign-in-methods"
+  "http://127.0.0.1:5184/api/v1/admin/users/alice/sign-in-methods"
 ```
 
 ## `DELETE /api/v1/admin/permissions/{id}` {#delete-admin-permissions-id}
@@ -445,7 +484,7 @@ Revocar un permiso de proyecto (auditado).
 
 | Nombre | Ubicación | Tipo | Obligatorio | Predeterminado | Descripción |
 |---|---|---|---|---|---|
-| `id` | ruta | entero (int64) | sí |  |  |
+| `id` | ruta | entero (int64) | sí |  | Id de la concesión de permiso (de GET /api/v1/admin/permissions).<br/>Intervalo: de 1 hasta el límite del servidor. |
 | `X-Requested-With` | encabezado | cadena, uno de los valores `ContextIndex` | sí | `ContextIndex` | Protección CSRF de la sesión del navegador: las solicitudes que modifican el estado deben enviar exactamente este encabezado y este valor (ya rellenados aquí). |
 
 **Respuestas**
@@ -465,7 +504,7 @@ Revocar un permiso de proyecto (auditado).
 curl -X DELETE \
   -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   -H "X-Requested-With: ContextIndex" \
-  "http://127.0.0.1:5184/api/v1/admin/permissions/%3Cid%3E"
+  "http://127.0.0.1:5184/api/v1/admin/permissions/42"
 ```
 
 ## Esquemas {#schemas}

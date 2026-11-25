@@ -81,6 +81,9 @@ public static class AccountCommands
             [CliOption.Text("from", "time", "From (ISO 8601)."), CliOption.Text("to", "time", "To (ISO 8601)."), Api.Output], "GET /api/v1/chat/usage.csv", ["chat.usage-exported"],
             c => DownloadAsync(c, RemoteApi.Query("api/v1/chat/usage.csv", ("from", c.Value("from")), ("to", c.Value("to"))), "contextindex-chat-usage.csv"));
 
+        yield return Api.Get("account mcp-usage", "", "Your own MCP usage: tools, clients, errors and latency (the My usage page).", "GET /api/v1/account/usage/mcp",
+            c => RemoteApi.Query("api/v1/account/usage/mcp", ("range", c.Value("range")), ("from", c.Value("from")), ("to", c.Value("to"))), null,
+            [CliOption.Text("range", "range", "24h, 7d (default), 30d or 365d."), CliOption.Text("from", "time", "From (ISO 8601)."), CliOption.Text("to", "time", "To (ISO 8601).")]);
         yield return Api.Get("alerts list", "", "The notifications of the bell (alerts of your projects and the system).", "GET /api/v1/monitoring/notifications",
             c => RemoteApi.Query("api/v1/monitoring/notifications", ("includeResolved", c.Has("resolved") ? true : null), ("projectId", c.Value("project")),
                 ("limit", c.IntValue("limit"))),

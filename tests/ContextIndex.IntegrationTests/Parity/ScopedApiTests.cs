@@ -253,4 +253,33 @@ public sealed class ScopedApiTests(ScopedApiTests.Fixture fixture) : IClassFixtu
         Assert.Equal(5, json.GetProperty("counters").GetProperty("chunksWritten").GetInt32());
         await Task.CompletedTask;
     }
+
+    [Fact]
+    public async Task The_read_views_that_had_no_endpoint_answer_with_the_pages_permissions()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        using var reader = fixture.CreateKeyClient(fixture.ReadKey);
+        using var writer = fixture.CreateKeyClient(fixture.WriteKey);
+        using var admin = fixture.CreateKeyClient(fixture.AdminKey);
+        // Watch state and Git availability: every reader, only readable projects.
+        var watch = await reader.GetFromJsonAsync<JsonElement>("/api/v1/indexing/watch", ct);
+        Assert.Contains(watch.GetProperty("gitAvailable").ValueKind, new[] { JsonValueKind.True, JsonValueKind.False });
+        var projects = watch.GetProperty("projects").EnumerateArray().Select(p => p.GetProperty("projectId").GetString()).ToList();
+        Assert.Contains("alpha", projects);
+        Assert.DoesNotContain("beta", projects);
+        // Own MCP usage: the owner's data, with a key of the owner.
+        Assert.Equal(HttpStatusCode.OK, (await writer.GetAsync("/api/v1/account/usage/mcp?range=7d", ct)).StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, (await reader.GetAsync("/api/v1/account/usage/mcp", ct)).StatusCode);
+        // Administration: diagnostics, knowledge storage, the hardware fit of a model that is not installed.
+        var diagnostics = await admin.GetFromJsonAsync<JsonElement>("/api/v1/admin/diagnostics", ct);
+        Assert.True(diagnostics.GetProperty("databaseOk").GetBoolean());
+        Assert.True(diagnostics.GetProperty("counts").GetProperty("projects").GetInt32() >= 2);
+        Assert.DoesNotContain("Password=", diagnostics.GetProperty("configuration").GetProperty("connectionString").GetString() ?? "", StringComparison.OrdinalIgnoreCase);
+        Assert.Equal(HttpStatusCode.OK, (await admin.GetAsync("/api/v1/admin/monitoring/knowledge-storage", ct)).StatusCode);
+        var fit = await admin.GetFromJsonAsync<JsonElement>("/api/v1/admin/embedding-hardware/compatibility?model=candidate&bytes=120000000", ct);
+        Assert.False(fit.GetProperty("installed").GetBoolean());
+        Assert.Equal(HttpStatusCode.BadRequest, (await admin.GetAsync("/api/v1/admin/embedding-hardware/compatibility", ct)).StatusCode);
+        foreach (var path in new[] { "/api/v1/admin/diagnostics", "/api/v1/admin/monitoring/knowledge-storage", "/api/v1/admin/embedding-hardware/compatibility?bytes=1" })
+            Assert.Equal(HttpStatusCode.Forbidden, (await writer.GetAsync(path, ct)).StatusCode);
+    }
 }

@@ -11,7 +11,7 @@ public sealed class PluginOpenApiTests(OpenApiFixture fixture) : IClassFixture<O
         .ToDictionary(o => o.Key, o => o.Value, StringComparer.Ordinal);
 
     [Fact]
-    public void Plugin_package_trust_and_license_operations_are_session_only_and_documented()
+    public void Plugin_package_trust_and_license_operations_need_an_administrator_and_are_documented()
     {
         var operations = Operations();
         string[] keys =
@@ -24,8 +24,7 @@ public sealed class PluginOpenApiTests(OpenApiFixture fixture) : IClassFixture<O
         foreach (var key in keys)
         {
             Assert.True(operations.TryGetValue(key, out var operation), key + " is missing");
-            var schemes = operation.GetProperty("security").EnumerateArray().SelectMany(r => r.EnumerateObject().Select(p => p.Name)).ToList();
-            Assert.Equal(["Cookie"], schemes);
+            OpenApiDocumentTests.AssertScoped(operation, "admin", key);
             Assert.False(string.IsNullOrWhiteSpace(operation.GetProperty("summary").GetString()), key);
             Assert.True(operation.GetProperty("responses").TryGetProperty("403", out _), key + " documents 403");
         }

@@ -103,6 +103,12 @@ public static class EmbeddingCommands
         yield return Api.Send("embedding hardware unload", "<profile>", "Unload a profile's model and free its memory (loaded again at the next use).",
             "POST /api/v1/admin/embedding-hardware/profiles/{id}/unload", ["embedding-profile.model-unloaded"],
             c => $"api/v1/admin/embedding-hardware/profiles/{E(c.Argument(0, "profile id"))}/unload");
+        yield return Api.Get("embedding hardware fit", "", "Where a model that is not installed yet could run here (memory per device, the default's choice, every option).",
+            "GET /api/v1/admin/embedding-hardware/compatibility",
+            c => RemoteApi.Query("api/v1/admin/embedding-hardware/compatibility", ("model", c.Value("model")),
+                ("bytes", c.Value("bytes") ?? throw new CliException("--bytes <size of the model files> is required.")), ("gpuRecommended", c.Has("gpu") ? true : null)),
+            null, [CliOption.Text("bytes", "n", "The size of the model's files (required)."), CliOption.Flag("gpu", "A precision made for GPUs (fp16)."),
+                   CliOption.Text("model", "name", "A name for the model in the answer.")]);
         yield return Api.Get("embedding live", "", "Live use of the models: device, loaded, indexing and searching now, process CPU and memory.", "GET /api/v1/admin/live-usage",
             _ => "api/v1/admin/live-usage");
         yield return Api.Send("embedding directml download", "", "Download the DirectML redistributable (Windows 10 GPUs) and show its license.",

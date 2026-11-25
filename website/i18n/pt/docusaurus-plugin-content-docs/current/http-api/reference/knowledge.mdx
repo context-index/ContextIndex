@@ -613,7 +613,7 @@ depth: profundidade da árvore de pastas (predefinição 2, 0 omite-a, no máxim
 |---|---|---|---|---|---|
 | `projectId` | caminho | cadeia de caracteres | sim |  | ID do projeto (slug em minúsculas, o ID mostrado em Projetos). |
 | `depth` | consulta | inteiro (int32) | não |  | Níveis de relações a seguir a partir do início (predefinição 3 para rastreios, 1-2 no explorador). Aplica-se o limite do servidor (definições do sistema); valores maiores são reduzidos a esse limite.<br/>Intervalo: de 1 até 8. |
-| `includePackages` | consulta | booleano | não |  |  |
+| `includePackages` | consulta | booleano | não |  | Listar os pacotes externos referenciados por cada subprojeto (predefinição: apenas contagens). |
 | `maxNodes` | consulta | inteiro (int32) | não |  | Número máximo de nós no resultado. Aplica-se o limite do servidor (definições do sistema); valores maiores são reduzidos a esse limite.<br/>Intervalo: de 1 até 1000. |
 
 **Respostas**

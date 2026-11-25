@@ -62,8 +62,8 @@ Tal como as segundas confirmações da página: um intervalo de exportação inf
 
 | Nome | Localização | Tipo | Obrigatório | Predefinição | Descrição |
 |---|---|---|---|---|---|
-| `confirmShortInterval` | consulta | booleano | não |  |  |
-| `confirmAutoDelete` | consulta | booleano | não |  |  |
+| `confirmShortInterval` | consulta | booleano | não |  | Segunda confirmação para um intervalo de exportação inferior a 5 segundos (muitos dados e muita CPU). |
+| `confirmAutoDelete` | consulta | booleano | não |  | Segunda confirmação para ativar a eliminação automática dos ficheiros de registo (retenção ou eliminação dos mais antigos ao atingir um limite de tamanho). |
 | `X-Requested-With` | cabeçalho | cadeia de caracteres, um dos valores `ContextIndex` | sim | `ContextIndex` | Proteção CSRF da sessão do navegador: os pedidos que alteram o estado têm de enviar exatamente este cabeçalho e este valor (pré-preenchido aqui). |
 
 **Corpo do pedido** (obrigatório)

@@ -62,8 +62,8 @@ Wie die zweiten Bestätigungen der Seite: Ein Exportintervall unter 5 Sekunden e
 
 | Name | Ort | Typ | Erforderlich | Standardwert | Beschreibung |
 |---|---|---|---|---|---|
-| `confirmShortInterval` | Abfrage | boolesch | nein |  |  |
-| `confirmAutoDelete` | Abfrage | boolesch | nein |  |  |
+| `confirmShortInterval` | Abfrage | boolesch | nein |  | Zweite Bestätigung für ein Exportintervall unter 5 Sekunden (viele Daten und viel CPU). |
+| `confirmAutoDelete` | Abfrage | boolesch | nein |  | Zweite Bestätigung für das Einschalten des automatischen Löschens von Logdateien (Aufbewahrung oder Löschen der ältesten bei einer Grössenobergrenze). |
 | `X-Requested-With` | Header | Zeichenfolge, einer der Werte `ContextIndex` | ja | `ContextIndex` | CSRF-Schutz der Browser-Sitzung: Zustandsändernde Anfragen müssen genau diesen Header mit diesem Wert senden (hier vorausgefüllt). |
 
 **Anfrageinhalt** (erforderlich)

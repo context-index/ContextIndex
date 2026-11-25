@@ -613,7 +613,7 @@ depth : profondeur de l'arborescence des dossiers (2 par défaut, 0 l'omet, 4 a
 |---|---|---|---|---|---|
 | `projectId` | chemin | chaîne | oui |  | Id du projet (slug en minuscules, l'id affiché sous Projets). |
 | `depth` | requête | entier (int32) | non |  | Niveaux de relations à suivre depuis le point de départ (3 par défaut pour les traces, 1-2 dans l'explorateur). La limite du serveur (paramètres système) s'applique ; les valeurs supérieures y sont ramenées.<br/>Plage : de 1 à 8. |
-| `includePackages` | requête | booléen | non |  |  |
+| `includePackages` | requête | booléen | non |  | Lister les paquets externes référencés par chaque sous-projet (par défaut : nombres uniquement). |
 | `maxNodes` | requête | entier (int32) | non |  | Nombre maximal de nœuds dans le résultat. La limite du serveur (paramètres système) s'applique ; les valeurs supérieures y sont ramenées.<br/>Plage : de 1 à 1000. |
 
 **Réponses**

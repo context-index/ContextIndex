@@ -38,6 +38,13 @@ public sealed partial class OpenApiDocumentTests(OpenApiFixture fixture) : IClas
     private static IReadOnlyList<string> Schemes(JsonElement operation) => operation.TryGetProperty("security", out var security)
         ? security.EnumerateArray().SelectMany(r => r.EnumerateObject().Select(p => p.Name)).ToList() : [];
 
+    /// <summary>A management or administration operation: the browser session or an API key with <paramref name="scope"/> (never a read-only key).</summary>
+    internal static void AssertScoped(JsonElement operation, string scope, string? key = null)
+    {
+        Assert.Equal(["ApiKey", "Bearer", "Cookie"], Schemes(operation).Order(StringComparer.Ordinal));
+        Assert.True(operation.TryGetProperty("x-contextindex-api-key-scope", out var needed) && needed.GetString() == scope, key);
+    }
+
     [Fact]
     public void Security_schemes_are_declared()
     {
@@ -66,36 +73,37 @@ public sealed partial class OpenApiDocumentTests(OpenApiFixture fixture) : IClas
     }
 
     [Fact]
-    public void Knowledge_endpoints_accept_api_keys_and_management_endpoints_only_sessions()
+    public void Knowledge_endpoints_accept_every_key_and_management_endpoints_only_scoped_keys()
     {
         var operations = Operations().ToDictionary(o => o.Key, o => o.Operation);
         Assert.Equal(["ApiKey", "Bearer", "Cookie"], Schemes(operations["GET /api/v1/search"]).Order(StringComparer.Ordinal));
         Assert.Equal(["ApiKey", "Bearer", "Cookie"], Schemes(operations["GET /api/v1/graph/impact"]).Order(StringComparer.Ordinal));
         foreach (var view in new[] { "files", "architecture", "knowledge", "cross-project", "{view}/mermaid" })
             Assert.Equal(["ApiKey", "Bearer", "Cookie"], Schemes(operations["GET /api/v1/graph/explorer/" + view]).Order(StringComparer.Ordinal));
-        Assert.Equal(["Cookie"], Schemes(operations["PUT /api/v1/admin/settings"]));
-        Assert.Equal(["Cookie"], Schemes(operations["POST /api/v1/manage/projects"]));
-        Assert.Equal(["Cookie"], Schemes(operations["POST /api/v1/account/api-keys"]));
-        // Database connectors, provisioning and migrations are never reachable with API keys or OAuth tokens.
+        AssertScoped(operations["PUT /api/v1/admin/settings"], "admin");
+        AssertScoped(operations["POST /api/v1/manage/projects"], "admin");
+        AssertScoped(operations["POST /api/v1/account/api-keys"], "write");
+        AssertScoped(operations["PUT /api/v1/manage/projects/{id}"], "write");
+        // Database connectors, provisioning and migrations: browser sessions of administrators or API keys with the admin scope only.
         foreach (var key in new[] { "GET /api/v1/admin/database-connectors", "POST /api/v1/admin/database-connectors/{type}",
                      "POST /api/v1/admin/database-connectors/{type}/test", "DELETE /api/v1/admin/database-connectors/{type}", "PUT /api/v1/admin/storage/defaults",
                      "POST /api/v1/manage/projects/{projectId}/storage/change", "POST /api/v1/manage/projects/{projectId}/storage/revert",
                      "DELETE /api/v1/admin/storage/databases/{id}" })
-            Assert.Equal(["Cookie"], Schemes(operations[key]));
+            AssertScoped(operations[key], "admin", key);
         var test = operations["POST /api/v1/admin/database-connectors/{type}/test"].GetProperty("responses").GetProperty("200");
         Assert.Contains("ConnectorTestReport", test.GetProperty("content").GetProperty("application/json").GetProperty("schema").GetProperty("$ref").GetString());
         Assert.True(operations["POST /api/v1/manage/projects"].GetProperty("responses").TryGetProperty("409", out _));
     }
 
     [Fact]
-    public void Chat_and_model_administration_need_a_browser_session_and_are_documented()
+    public void Chat_and_model_administration_need_a_session_or_a_scoped_key_and_are_documented()
     {
         var operations = Operations().ToList();
         var chat = operations.Where(o => o.Path.StartsWith("/api/v1/chat", StringComparison.Ordinal) || o.Path.StartsWith("/api/v1/admin/chat", StringComparison.Ordinal)).ToList();
         Assert.True(chat.Count >= 20, $"only {chat.Count} chat operations");
         foreach (var (key, _, operation) in chat)
         {
-            Assert.Equal(["Cookie"], Schemes(operation));
+            AssertScoped(operation, key.Contains("/api/v1/admin/", StringComparison.Ordinal) ? "admin" : "write", key);
             Assert.True(operation.TryGetProperty("summary", out _), key);
         }
         var stream = operations.Single(o => o.Key == "POST /api/v1/chat/conversations/{id}/messages").Operation.GetProperty("responses").GetProperty("200");

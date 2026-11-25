@@ -62,8 +62,8 @@ Comme les secondes confirmations de la page : un intervalle d'export inférieur
 
 | Nom | Emplacement | Type | Obligatoire | Valeur par défaut | Description |
 |---|---|---|---|---|---|
-| `confirmShortInterval` | requête | booléen | non |  |  |
-| `confirmAutoDelete` | requête | booléen | non |  |  |
+| `confirmShortInterval` | requête | booléen | non |  | Seconde confirmation pour un intervalle d'export inférieur à 5 secondes (beaucoup de données et de CPU). |
+| `confirmAutoDelete` | requête | booléen | non |  | Seconde confirmation pour activer la suppression automatique des fichiers journaux (durée de conservation ou suppression des plus anciens au-delà d'une taille maximale). |
 | `X-Requested-With` | en-tête | chaîne, l'une des valeurs `ContextIndex` | oui | `ContextIndex` | Protection CSRF de la session du navigateur : les requêtes qui modifient l'état doivent envoyer exactement cet en-tête et cette valeur (prérempli ici). |
 
 **Corps de la requête** (obligatoire)

@@ -17,6 +17,7 @@ Cómo interpretar esta página y los ejemplos de `curl`: [referencia de la API](
 | [`GET /api/v1/manage/runs`](#get-manage-runs) | Ejecuciones de indexación recientes de los proyectos que el autor de la llamada puede gestionar. | Sesión |
 | [`POST /api/v1/manage/runs/{runId}/cancel`](#post-manage-runs-runid-cancel) | Cancelar una ejecución de indexación en cola o en curso. | Sesión |
 | [`GET /api/v1/manage/runs/diagnostics`](#get-manage-runs-diagnostics) | Diagnóstico de indexación (por archivo y etapa) de los proyectos que el autor de la llamada puede gestionar, filtrable por proyecto, ejecución y gravedad. | Sesión |
+| [`GET /api/v1/indexing/watch`](#get-indexing-watch) | Si Git está disponible en el servidor, y el estado de supervisión de los proyectos legibles con las carpetas que ahora no se supervisan. | Lectura |
 
 ## `GET /api/v1/manage/runs` {#get-manage-runs}
 
@@ -130,6 +131,34 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   "http://127.0.0.1:5184/api/v1/manage/runs/diagnostics"
 ```
 
+## `GET /api/v1/indexing/watch` {#get-indexing-watch}
+
+Si Git está disponible en el servidor, y el estado de supervisión de los proyectos legibles con las carpetas que ahora no se supervisan.
+
+| | |
+|---|---|
+| Acceso | Lectura: cualquier solicitante autenticado. Solo son visibles los proyectos que el solicitante puede leer; cualquier otro proyecto devuelve `404`. |
+| Autenticación | Clave de API en `X-Api-Key`; `Authorization: Bearer` con una clave de API (`cix_…`) o un token de acceso OAuth (ámbito `contextindex.read`); sesión del navegador (cookie `ContextIndex.Auth`) |
+| Límite de solicitudes | [API](../versioning#rate-limits): por clave de API; en su defecto, por usuario; en su defecto, por dirección del cliente |
+
+**Respuestas**
+
+| Estado | Significado | Cuerpo |
+|---|---|---|
+| `200` | OK | `application/json`: [`IndexingWatchStatus`](#schema-indexingwatchstatus) |
+| `400` | Solicitud incorrecta | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `401` | No autorizado | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `403` | Prohibido | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `404` | No encontrado | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `429` | Demasiadas solicitudes | `application/problem+json`: [detalles del problema](../errors#the-format) |
+
+**Ejemplo**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/indexing/watch"
+```
+
 ## Esquemas {#schemas}
 
 Los objetos JSON de las solicitudes y respuestas de esta página. Los nombres de las propiedades usan `camelCase`; las propiedades cuyo valor es `null` se omiten en las respuestas.
@@ -205,5 +234,30 @@ Los objetos JSON de las solicitudes y respuestas de esta página. Los nombres de
 | `peakWorkingSetBytes` | entero (int64) | no |  |
 | `filesPerSecond` | número (double), admite null | no |  |
 | `embeddingsPerSecond` | número (double), admite null | no |  |
+
+### `IndexingWatchStatus` {#schema-indexingwatchstatus}
+
+| Propiedad | Tipo | Obligatorio | Descripción |
+|---|---|---|---|
+| `gitAvailable` | booleano | sí |  |
+| `projects` | matriz de [`ProjectWatchState`](#schema-projectwatchstate) | sí |  |
+
+### `ProjectWatchState` {#schema-projectwatchstate}
+
+| Propiedad | Tipo | Obligatorio | Descripción |
+|---|---|---|---|
+| `projectId` | cadena | sí |  |
+| `mode` | cadena | sí |  |
+| `watched` | booleano | sí |  |
+| `problems` | matriz de [`WatchProblem`](#schema-watchproblem) | sí |  |
+
+### `WatchProblem` {#schema-watchproblem}
+
+| Propiedad | Tipo | Obligatorio | Descripción |
+|---|---|---|---|
+| `projectId` | cadena | sí |  |
+| `folder` | cadena | sí |  |
+| `message` | cadena | sí |  |
+| `at` | cadena (date-time) | sí |  |
 
 {/* END GENERATED API REFERENCE */}

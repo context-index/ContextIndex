@@ -1047,4 +1047,32 @@ server and answered with a generic **500**.</value></data>
   <data name="depth_folder_tree_depth_db59d213" xml:space="preserve"><value>depth: folder tree depth (default 2, 0 omits it, at most 4); includePackages=true lists external packages; maxNodes (default 200, at most 1000).</value></data>
   <data name="projectId_grants_every_project_6e646a8f" xml:space="preserve"><value>projectId * grants every project. The user's role caps the grant: a Manage grant to a Reader reads only (effectiveLevel).</value></data>
   <data name="scopes_read_is_always_296322bb" xml:space="preserve"><value>scopes: read is always included; write lets the key do the owner's non-administrative actions over the HTTP API (project management, indexing, chat, own notifications), admin also administration (owner must be an administrator; no projectIds). Elevated scopes never apply on MCP. ownerUserId (administrators) issues the key for another user. A request with an API key may create keys only when the key has the admin scope, and never with more scopes than it has.</value></data>
+  <data name="A_Twilio_auth_token_60987423" xml:space="preserve"><value>A Twilio auth token</value></data>
+  <data name="A_name_for_the_2aa7e9e7" xml:space="preserve"><value>A name for the model in the answer (for example its Hugging Face repository).</value></data>
+  <data name="A_new_password_f1bdef3a" xml:space="preserve"><value>A new password</value></data>
+  <data name="A_phone_number_E_7265871c" xml:space="preserve"><value>A phone number (E.164)</value></data>
+  <data name="A_reader_6352afe3" xml:space="preserve"><value>A reader</value></data>
+  <data name="A_user_id_8e3ca058" xml:space="preserve"><value>A user id</value></data>
+  <data name="A_user_manages_a_d1e8b710" xml:space="preserve"><value>A user manages a project</value></data>
+  <data name="A_user_name_bdd56cc3" xml:space="preserve"><value>A user name</value></data>
+  <data name="Administration_Diagnostics_as_one_39d7d575" xml:space="preserve"><value>Administration → Diagnostics as one document: version, uptime, database health and latency, counts, configuration (secrets redacted), folders, Git, running runs, watch problems, recent indexing errors and the source policy.</value></data>
+  <data name="Disable_the_account_04b038d1" xml:space="preserve"><value>Disable the account</value></data>
+  <data name="Every_reader_reads_every_9cba2dec" xml:space="preserve"><value>Every reader reads every project</value></data>
+  <data name="German_a659b60d" xml:space="preserve"><value>German</value></data>
+  <data name="List_the_external_packages_1af21334" xml:space="preserve"><value>List the external packages each sub-project references (default: counts only).</value></data>
+  <data name="Make_the_user_a_c0d6b045" xml:space="preserve"><value>Make the user a maintainer</value></data>
+  <data name="Permission_grant_id_from_803fda40" xml:space="preserve"><value>Permission grant id (from GET /api/v1/admin/permissions).</value></data>
+  <data name="Size_of_the_model_33aebf30" xml:space="preserve"><value>Size of the model's files in bytes.</value></data>
+  <data name="The_caller_s_own_2b87d7f1" xml:space="preserve"><value>The caller's own MCP usage (tools, clients, errors, latency) in a range, like My usage (API keys and OAuth tokens count for their owner).</value></data>
+  <data name="The_knowledge_storage_of_e90cebb8" xml:space="preserve"><value>The knowledge storage of the shared database: provider, size in bytes and a description (System monitor).</value></data>
+  <data name="The_user_id_or_3e51e60a" xml:space="preserve"><value>The user: id or user name.</value></data>
+  <data name="True_for_a_precision_a71ddac5" xml:space="preserve"><value>True for a precision made for GPUs (fp16); false for int8 or fp32.</value></data>
+  <data name="Twilio_auth_token_3273c391" xml:space="preserve"><value>Twilio auth token</value></data>
+  <data name="Value_of_the_authentication_dc9a5487" xml:space="preserve"><value>Value of the authentication header of the HTTP SMS gateway</value></data>
+  <data name="Where_a_model_that_2d950f13" xml:space="preserve"><value>Where a model that is not installed yet could run here: memory it needs on the CPU and a GPU, the device the default would give it and every option with the reason it cannot work.</value></data>
+  <data name="Whether_Git_is_available_2891ad83" xml:space="preserve"><value>Whether Git is available on the server, and the watch state of the readable projects with the folders that are not watched now.</value></data>
+  <data name="bytes_the_size_of_fb1a842e" xml:space="preserve"><value>bytes: the size of its files; gpuRecommended=true for a precision made for GPUs (fp16). model names it in the answer. Nothing is downloaded.</value></data>
+  <data name="range_24h_7d_default_2b0bc41d" xml:space="preserve"><value>range: 24h, 7d (default), 30d or 365d; or from and to.</value></data>
+  <data name="Second_confirmation_for_an_b1942347" xml:space="preserve"><value>Second confirmation for an export interval below 5 seconds (a lot of data and CPU).</value></data>
+  <data name="Second_confirmation_for_turning_56f0ac27" xml:space="preserve"><value>Second confirmation for turning on the automatic deletion of log files (retention or delete-oldest at a size cap).</value></data>
 </root>

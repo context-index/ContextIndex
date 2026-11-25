@@ -62,8 +62,8 @@ Come le seconde conferme della pagina: un intervallo di esportazione inferiore a
 
 | Nome | Posizione | Tipo | Obbligatorio | Valore predefinito | Descrizione |
 |---|---|---|---|---|---|
-| `confirmShortInterval` | query | booleano | no |  |  |
-| `confirmAutoDelete` | query | booleano | no |  |  |
+| `confirmShortInterval` | query | booleano | no |  | Seconda conferma per un intervallo di esportazione inferiore a 5 secondi (molti dati e molta CPU). |
+| `confirmAutoDelete` | query | booleano | no |  | Seconda conferma per attivare l'eliminazione automatica dei file di log (conservazione o eliminazione dei più vecchi al raggiungimento di un limite di dimensione). |
 | `X-Requested-With` | intestazione | stringa, uno dei valori `ContextIndex` | sì | `ContextIndex` | Protezione CSRF della sessione del browser: le richieste che modificano lo stato devono inviare esattamente questo header con questo valore (precompilato qui). |
 
 **Corpo della richiesta** (obbligatorio)

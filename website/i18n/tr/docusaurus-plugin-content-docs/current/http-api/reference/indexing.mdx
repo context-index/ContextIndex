@@ -17,6 +17,7 @@ Bu sayfanın ve `curl` örneklerinin nasıl okunacağı: [API başvurusu](../ref
 | [`GET /api/v1/manage/runs`](#get-manage-runs) | Çağıranın yönetebildiği projelerin son dizinleme çalışmaları. | Oturum |
 | [`POST /api/v1/manage/runs/{runId}/cancel`](#post-manage-runs-runid-cancel) | Kuyruktaki veya çalışan bir dizinleme çalışmasını iptal et. | Oturum |
 | [`GET /api/v1/manage/runs/diagnostics`](#get-manage-runs-diagnostics) | Çağıranın yönetebildiği projelerin dizinleme tanılama kayıtları (dosya ve aşama bazında); projeye, çalışmaya ve önem düzeyine göre filtrelenebilir. | Oturum |
+| [`GET /api/v1/indexing/watch`](#get-indexing-watch) | Git'in sunucuda kullanılabilir olup olmadığı ve okunabilir projelerin izleme durumu, şu anda izlenmeyen klasörlerle birlikte. | Okuma |
 
 ## `GET /api/v1/manage/runs` {#get-manage-runs}
 
@@ -130,6 +131,34 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   "http://127.0.0.1:5184/api/v1/manage/runs/diagnostics"
 ```
 
+## `GET /api/v1/indexing/watch` {#get-indexing-watch}
+
+Git'in sunucuda kullanılabilir olup olmadığı ve okunabilir projelerin izleme durumu, şu anda izlenmeyen klasörlerle birlikte.
+
+| | |
+|---|---|
+| Erişim | Okuma: kimliği doğrulanmış tüm çağıranlar. Yalnızca çağıranın okuyabildiği projeler görünür; diğer projeler için `404` döndürülür. |
+| Kimlik doğrulama | `X-Api-Key` içinde API anahtarı; API anahtarı (`cix_…`) veya OAuth erişim token'ı (`contextindex.read` kapsamı) ile `Authorization: Bearer`; tarayıcı oturumu (`ContextIndex.Auth` çerezi) |
+| Hız sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
+
+**Yanıtlar**
+
+| Durum | Anlamı | Gövde |
+|---|---|---|
+| `200` | OK | `application/json`: [`IndexingWatchStatus`](#schema-indexingwatchstatus) |
+| `400` | Hatalı İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `401` | Yetkisiz | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `403` | Yasak | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `404` | Bulunamadı | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `429` | Çok Fazla İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+
+**Örnek**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/indexing/watch"
+```
+
 ## Şemalar {#schemas}
 
 Bu sayfadaki istek ve yanıtların JSON nesneleri. Özellik adları `camelCase` biçimindedir; değeri `null` olan özellikler yanıtlara dahil edilmez.
@@ -205,5 +234,30 @@ Bu sayfadaki istek ve yanıtların JSON nesneleri. Özellik adları `camelCase` 
 | `peakWorkingSetBytes` | tam sayı (int64) | hayır |  |
 | `filesPerSecond` | sayı (double), null olabilir | hayır |  |
 | `embeddingsPerSecond` | sayı (double), null olabilir | hayır |  |
+
+### `IndexingWatchStatus` {#schema-indexingwatchstatus}
+
+| Özellik | Tür | Zorunlu | Açıklama |
+|---|---|---|---|
+| `gitAvailable` | mantıksal | evet |  |
+| `projects` | [`ProjectWatchState`](#schema-projectwatchstate) dizisi | evet |  |
+
+### `ProjectWatchState` {#schema-projectwatchstate}
+
+| Özellik | Tür | Zorunlu | Açıklama |
+|---|---|---|---|
+| `projectId` | dize | evet |  |
+| `mode` | dize | evet |  |
+| `watched` | mantıksal | evet |  |
+| `problems` | [`WatchProblem`](#schema-watchproblem) dizisi | evet |  |
+
+### `WatchProblem` {#schema-watchproblem}
+
+| Özellik | Tür | Zorunlu | Açıklama |
+|---|---|---|---|
+| `projectId` | dize | evet |  |
+| `folder` | dize | evet |  |
+| `message` | dize | evet |  |
+| `at` | dize (date-time) | evet |  |
 
 {/* END GENERATED API REFERENCE */}

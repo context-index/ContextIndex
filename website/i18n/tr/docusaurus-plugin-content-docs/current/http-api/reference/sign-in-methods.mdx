@@ -67,6 +67,25 @@ Oturum açma politikasını değiştir (doğrulanır; eski → yeni olarak denet
 |---|---|
 | `application/json` | [`SignInPolicy`](#schema-signinpolicy) |
 
+Örnek (Varsayılanlar):
+
+```json
+{
+  "requirement": "Optional",
+  "allowAuthenticatorApp": true,
+  "allowPasskeys": true,
+  "allowEmailCodes": true,
+  "allowSms": false,
+  "allowSignInLinks": false,
+  "rememberDeviceDays": 0,
+  "sms": {
+    "provider": "none",
+    "httpMethod": "POST",
+    "httpContentType": "application/json"
+  }
+}
+```
+
 **Yanıtlar**
 
 | Durum | Anlamı | Gövde |
@@ -85,7 +104,7 @@ curl -X PUT \
   -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   -H "X-Requested-With: ContextIndex" \
   -H "Content-Type: application/json" \
-  --data-binary "@file.bin" \
+  -d '{"requirement":"Optional","allowAuthenticatorApp":true,"allowPasskeys":true,"allowEmailCodes":true,"allowSms":false,"allowSignInLinks":false,"rememberDeviceDays":0,"sms":{"provider":"none","httpMethod":"POST","httpContentType":"application/json"}}' \
   "http://127.0.0.1:5184/api/v1/admin/sign-in-policy"
 ```
 
@@ -104,7 +123,7 @@ Bir SMS sağlayıcısı gizli değerini şifrelenmiş olarak sakla (değer hiçb
 
 | Ad | Konum | Tür | Zorunlu | Varsayılan | Açıklama |
 |---|---|---|---|---|---|
-| `name` | yol | dize | evet |  |  |
+| `name` | yol | dize | evet |  | Gizli değerin adı.<br/>Yaygın değerler:<br/>- `sms-twilio-auth-token`: Twilio kimlik doğrulama token'ı<br/>- `sms-http-auth-value`: HTTP SMS ağ geçidinin kimlik doğrulama başlığının değeri |
 | `X-Requested-With` | üst bilgi | dize, şu değerlerden biri: `ContextIndex` | evet | `ContextIndex` | Tarayıcı oturumunun CSRF koruması: durum değiştiren istekler tam olarak bu başlığı ve değeri göndermelidir (burada önceden doldurulmuştur). |
 
 **İstek gövdesi** (zorunlu)
@@ -112,6 +131,14 @@ Bir SMS sağlayıcısı gizli değerini şifrelenmiş olarak sakla (değer hiçb
 | İçerik türü | Şema |
 |---|---|
 | `application/json` | [`SignInSecretRequest`](#schema-signinsecretrequest) |
+
+Örnek (Bir Twilio kimlik doğrulama token'ı):
+
+```json
+{
+  "value": "0123456789abcdef0123456789abcdef"
+}
+```
 
 **Yanıtlar**
 
@@ -131,8 +158,8 @@ curl -X PUT \
   -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   -H "X-Requested-With: ContextIndex" \
   -H "Content-Type: application/json" \
-  --data-binary "@file.bin" \
-  "http://127.0.0.1:5184/api/v1/admin/sign-in-policy/secrets/%3Cname%3E"
+  -d '{"value":"0123456789abcdef0123456789abcdef"}' \
+  "http://127.0.0.1:5184/api/v1/admin/sign-in-policy/secrets/sms-twilio-auth-token"
 ```
 
 ## `DELETE /api/v1/admin/sign-in-policy/secrets/{name}` {#delete-admin-sign-in-policy-secrets-name}
@@ -150,7 +177,7 @@ Bir SMS sağlayıcısı gizli değerini kaldır (denetim kaydına alınır).
 
 | Ad | Konum | Tür | Zorunlu | Varsayılan | Açıklama |
 |---|---|---|---|---|---|
-| `name` | yol | dize | evet |  |  |
+| `name` | yol | dize | evet |  | Gizli değerin adı.<br/>Yaygın değerler:<br/>- `sms-twilio-auth-token`: Twilio kimlik doğrulama token'ı<br/>- `sms-http-auth-value`: HTTP SMS ağ geçidinin kimlik doğrulama başlığının değeri |
 | `X-Requested-With` | üst bilgi | dize, şu değerlerden biri: `ContextIndex` | evet | `ContextIndex` | Tarayıcı oturumunun CSRF koruması: durum değiştiren istekler tam olarak bu başlığı ve değeri göndermelidir (burada önceden doldurulmuştur). |
 
 **Yanıtlar**
@@ -170,7 +197,7 @@ Bir SMS sağlayıcısı gizli değerini kaldır (denetim kaydına alınır).
 curl -X DELETE \
   -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   -H "X-Requested-With: ContextIndex" \
-  "http://127.0.0.1:5184/api/v1/admin/sign-in-policy/secrets/%3Cname%3E"
+  "http://127.0.0.1:5184/api/v1/admin/sign-in-policy/secrets/sms-twilio-auth-token"
 ```
 
 ## `POST /api/v1/admin/sign-in-policy/sms-test` {#post-admin-sign-in-policy-sms-test}
@@ -196,6 +223,14 @@ Kaydedilmiş sağlayıcı ayarlarıyla bir test SMS'i gönder ve sonucu kaydet (
 |---|---|
 | `application/json` | [`SmsTestRequest`](#schema-smstestrequest) |
 
+Örnek (Bir telefon numarası (E.164)):
+
+```json
+{
+  "phoneNumber": "+41791234567"
+}
+```
+
 **Yanıtlar**
 
 | Durum | Anlamı | Gövde |
@@ -214,7 +249,7 @@ curl -X POST \
   -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   -H "X-Requested-With: ContextIndex" \
   -H "Content-Type: application/json" \
-  --data-binary "@file.bin" \
+  -d '{"phoneNumber":"+41791234567"}' \
   "http://127.0.0.1:5184/api/v1/admin/sign-in-policy/sms-test"
 ```
 

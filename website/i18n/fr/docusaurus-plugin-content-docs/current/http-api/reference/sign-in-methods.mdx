@@ -67,6 +67,25 @@ Remplacer la politique de connexion (validée ; audité ancien → nouveau). Le
 |---|---|
 | `application/json` | [`SignInPolicy`](#schema-signinpolicy) |
 
+Exemple (Valeurs par défaut) :
+
+```json
+{
+  "requirement": "Optional",
+  "allowAuthenticatorApp": true,
+  "allowPasskeys": true,
+  "allowEmailCodes": true,
+  "allowSms": false,
+  "allowSignInLinks": false,
+  "rememberDeviceDays": 0,
+  "sms": {
+    "provider": "none",
+    "httpMethod": "POST",
+    "httpContentType": "application/json"
+  }
+}
+```
+
 **Réponses**
 
 | Statut | Signification | Corps |
@@ -85,7 +104,7 @@ curl -X PUT \
   -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   -H "X-Requested-With: ContextIndex" \
   -H "Content-Type: application/json" \
-  --data-binary "@file.bin" \
+  -d '{"requirement":"Optional","allowAuthenticatorApp":true,"allowPasskeys":true,"allowEmailCodes":true,"allowSms":false,"allowSignInLinks":false,"rememberDeviceDays":0,"sms":{"provider":"none","httpMethod":"POST","httpContentType":"application/json"}}' \
   "http://127.0.0.1:5184/api/v1/admin/sign-in-policy"
 ```
 
@@ -104,7 +123,7 @@ Enregistrer un secret du fournisseur SMS sous forme chiffrée (la valeur n'est j
 
 | Nom | Emplacement | Type | Obligatoire | Valeur par défaut | Description |
 |---|---|---|---|---|---|
-| `name` | chemin | chaîne | oui |  |  |
+| `name` | chemin | chaîne | oui |  | Nom du secret.<br/>Valeurs courantes :<br/>- `sms-twilio-auth-token`: Jeton d'authentification Twilio<br/>- `sms-http-auth-value`: Valeur de l'en-tête d'authentification de la passerelle SMS HTTP |
 | `X-Requested-With` | en-tête | chaîne, l'une des valeurs `ContextIndex` | oui | `ContextIndex` | Protection CSRF de la session du navigateur : les requêtes qui modifient l'état doivent envoyer exactement cet en-tête et cette valeur (prérempli ici). |
 
 **Corps de la requête** (obligatoire)
@@ -112,6 +131,14 @@ Enregistrer un secret du fournisseur SMS sous forme chiffrée (la valeur n'est j
 | Type de contenu | Schéma |
 |---|---|
 | `application/json` | [`SignInSecretRequest`](#schema-signinsecretrequest) |
+
+Exemple (Un jeton d'authentification Twilio) :
+
+```json
+{
+  "value": "0123456789abcdef0123456789abcdef"
+}
+```
 
 **Réponses**
 
@@ -131,8 +158,8 @@ curl -X PUT \
   -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   -H "X-Requested-With: ContextIndex" \
   -H "Content-Type: application/json" \
-  --data-binary "@file.bin" \
-  "http://127.0.0.1:5184/api/v1/admin/sign-in-policy/secrets/%3Cname%3E"
+  -d '{"value":"0123456789abcdef0123456789abcdef"}' \
+  "http://127.0.0.1:5184/api/v1/admin/sign-in-policy/secrets/sms-twilio-auth-token"
 ```
 
 ## `DELETE /api/v1/admin/sign-in-policy/secrets/{name}` {#delete-admin-sign-in-policy-secrets-name}
@@ -150,7 +177,7 @@ Supprimer un secret du fournisseur SMS (audité).
 
 | Nom | Emplacement | Type | Obligatoire | Valeur par défaut | Description |
 |---|---|---|---|---|---|
-| `name` | chemin | chaîne | oui |  |  |
+| `name` | chemin | chaîne | oui |  | Nom du secret.<br/>Valeurs courantes :<br/>- `sms-twilio-auth-token`: Jeton d'authentification Twilio<br/>- `sms-http-auth-value`: Valeur de l'en-tête d'authentification de la passerelle SMS HTTP |
 | `X-Requested-With` | en-tête | chaîne, l'une des valeurs `ContextIndex` | oui | `ContextIndex` | Protection CSRF de la session du navigateur : les requêtes qui modifient l'état doivent envoyer exactement cet en-tête et cette valeur (prérempli ici). |
 
 **Réponses**
@@ -170,7 +197,7 @@ Supprimer un secret du fournisseur SMS (audité).
 curl -X DELETE \
   -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   -H "X-Requested-With: ContextIndex" \
-  "http://127.0.0.1:5184/api/v1/admin/sign-in-policy/secrets/%3Cname%3E"
+  "http://127.0.0.1:5184/api/v1/admin/sign-in-policy/secrets/sms-twilio-auth-token"
 ```
 
 ## `POST /api/v1/admin/sign-in-policy/sms-test` {#post-admin-sign-in-policy-sms-test}
@@ -196,6 +223,14 @@ Envoyer un SMS de test avec les paramètres du fournisseur enregistrés et consi
 |---|---|
 | `application/json` | [`SmsTestRequest`](#schema-smstestrequest) |
 
+Exemple (Un numéro de téléphone (E.164)) :
+
+```json
+{
+  "phoneNumber": "+41791234567"
+}
+```
+
 **Réponses**
 
 | Statut | Signification | Corps |
@@ -214,7 +249,7 @@ curl -X POST \
   -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   -H "X-Requested-With: ContextIndex" \
   -H "Content-Type: application/json" \
-  --data-binary "@file.bin" \
+  -d '{"phoneNumber":"+41791234567"}' \
   "http://127.0.0.1:5184/api/v1/admin/sign-in-policy/sms-test"
 ```
 

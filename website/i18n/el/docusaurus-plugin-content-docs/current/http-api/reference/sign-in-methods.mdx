@@ -67,6 +67,25 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 |---|---|
 | `application/json` | [`SignInPolicy`](#schema-signinpolicy) |
 
+Παράδειγμα (Προεπιλογές):
+
+```json
+{
+  "requirement": "Optional",
+  "allowAuthenticatorApp": true,
+  "allowPasskeys": true,
+  "allowEmailCodes": true,
+  "allowSms": false,
+  "allowSignInLinks": false,
+  "rememberDeviceDays": 0,
+  "sms": {
+    "provider": "none",
+    "httpMethod": "POST",
+    "httpContentType": "application/json"
+  }
+}
+```
+
 **Αποκρίσεις**
 
 | Κατάσταση | Σημασία | Σώμα |
@@ -85,7 +104,7 @@ curl -X PUT \
   -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   -H "X-Requested-With: ContextIndex" \
   -H "Content-Type: application/json" \
-  --data-binary "@file.bin" \
+  -d '{"requirement":"Optional","allowAuthenticatorApp":true,"allowPasskeys":true,"allowEmailCodes":true,"allowSms":false,"allowSignInLinks":false,"rememberDeviceDays":0,"sms":{"provider":"none","httpMethod":"POST","httpContentType":"application/json"}}' \
   "http://127.0.0.1:5184/api/v1/admin/sign-in-policy"
 ```
 
@@ -104,7 +123,7 @@ curl -X PUT \
 
 | Όνομα | Θέση | Τύπος | Υποχρεωτικό | Προεπιλογή | Περιγραφή |
 |---|---|---|---|---|---|
-| `name` | διαδρομή | συμβολοσειρά | ναι |  |  |
+| `name` | διαδρομή | συμβολοσειρά | ναι |  | Όνομα μυστικού.<br/>Συνήθεις τιμές:<br/>- `sms-twilio-auth-token`: Auth token του Twilio<br/>- `sms-http-auth-value`: Τιμή της κεφαλίδας ελέγχου ταυτότητας της πύλης HTTP SMS |
 | `X-Requested-With` | κεφαλίδα | συμβολοσειρά, μία από τις τιμές `ContextIndex` | ναι | `ContextIndex` | Προστασία CSRF της συνεδρίας προγράμματος περιήγησης: τα αιτήματα που αλλάζουν κατάσταση πρέπει να στέλνουν ακριβώς αυτή την κεφαλίδα και αυτή την τιμή (προσυμπληρωμένη εδώ). |
 
 **Σώμα αιτήματος** (υποχρεωτικό)
@@ -112,6 +131,14 @@ curl -X PUT \
 | Τύπος περιεχομένου | Σχήμα |
 |---|---|
 | `application/json` | [`SignInSecretRequest`](#schema-signinsecretrequest) |
+
+Παράδειγμα (Ένα auth token του Twilio):
+
+```json
+{
+  "value": "0123456789abcdef0123456789abcdef"
+}
+```
 
 **Αποκρίσεις**
 
@@ -131,8 +158,8 @@ curl -X PUT \
   -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   -H "X-Requested-With: ContextIndex" \
   -H "Content-Type: application/json" \
-  --data-binary "@file.bin" \
-  "http://127.0.0.1:5184/api/v1/admin/sign-in-policy/secrets/%3Cname%3E"
+  -d '{"value":"0123456789abcdef0123456789abcdef"}' \
+  "http://127.0.0.1:5184/api/v1/admin/sign-in-policy/secrets/sms-twilio-auth-token"
 ```
 
 ## `DELETE /api/v1/admin/sign-in-policy/secrets/{name}` {#delete-admin-sign-in-policy-secrets-name}
@@ -150,7 +177,7 @@ curl -X PUT \
 
 | Όνομα | Θέση | Τύπος | Υποχρεωτικό | Προεπιλογή | Περιγραφή |
 |---|---|---|---|---|---|
-| `name` | διαδρομή | συμβολοσειρά | ναι |  |  |
+| `name` | διαδρομή | συμβολοσειρά | ναι |  | Όνομα μυστικού.<br/>Συνήθεις τιμές:<br/>- `sms-twilio-auth-token`: Auth token του Twilio<br/>- `sms-http-auth-value`: Τιμή της κεφαλίδας ελέγχου ταυτότητας της πύλης HTTP SMS |
 | `X-Requested-With` | κεφαλίδα | συμβολοσειρά, μία από τις τιμές `ContextIndex` | ναι | `ContextIndex` | Προστασία CSRF της συνεδρίας προγράμματος περιήγησης: τα αιτήματα που αλλάζουν κατάσταση πρέπει να στέλνουν ακριβώς αυτή την κεφαλίδα και αυτή την τιμή (προσυμπληρωμένη εδώ). |
 
 **Αποκρίσεις**
@@ -170,7 +197,7 @@ curl -X PUT \
 curl -X DELETE \
   -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   -H "X-Requested-With: ContextIndex" \
-  "http://127.0.0.1:5184/api/v1/admin/sign-in-policy/secrets/%3Cname%3E"
+  "http://127.0.0.1:5184/api/v1/admin/sign-in-policy/secrets/sms-twilio-auth-token"
 ```
 
 ## `POST /api/v1/admin/sign-in-policy/sms-test` {#post-admin-sign-in-policy-sms-test}
@@ -196,6 +223,14 @@ curl -X DELETE \
 |---|---|
 | `application/json` | [`SmsTestRequest`](#schema-smstestrequest) |
 
+Παράδειγμα (Ένας αριθμός τηλεφώνου (E.164)):
+
+```json
+{
+  "phoneNumber": "+41791234567"
+}
+```
+
 **Αποκρίσεις**
 
 | Κατάσταση | Σημασία | Σώμα |
@@ -214,7 +249,7 @@ curl -X POST \
   -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   -H "X-Requested-With: ContextIndex" \
   -H "Content-Type: application/json" \
-  --data-binary "@file.bin" \
+  -d '{"phoneNumber":"+41791234567"}' \
   "http://127.0.0.1:5184/api/v1/admin/sign-in-policy/sms-test"
 ```
 

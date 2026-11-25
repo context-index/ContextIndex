@@ -1046,4 +1046,32 @@ servidor y se responden con un **500** genérico.</value></data>
   <data name="depth_folder_tree_depth_db59d213" xml:space="preserve"><value>depth: profundidad del árbol de carpetas (predeterminado 2, 0 lo omite, como máximo 4); includePackages=true enumera los paquetes externos; maxNodes (predeterminado 200, como máximo 1000).</value></data>
   <data name="projectId_grants_every_project_6e646a8f" xml:space="preserve"><value>projectId * concede todos los proyectos. El rol del usuario limita la concesión: una concesión Manage a un Reader solo permite leer (effectiveLevel).</value></data>
   <data name="scopes_read_is_always_296322bb" xml:space="preserve"><value>scopes: read se incluye siempre; write permite a la clave realizar las acciones no administrativas del propietario a través de la API HTTP (gestión de proyectos, indexación, chat, notificaciones propias); admin, también la administración (el propietario debe ser administrador; sin projectIds). Los ámbitos ampliados nunca se aplican en MCP. ownerUserId (administradores) emite la clave para otro usuario. Una solicitud con una clave de API solo puede crear claves si la clave tiene el ámbito admin, y nunca con más ámbitos de los que tiene.</value></data>
+  <data name="A_Twilio_auth_token_60987423" xml:space="preserve"><value>Un token de autenticación de Twilio</value></data>
+  <data name="A_name_for_the_2aa7e9e7" xml:space="preserve"><value>Un nombre para el modelo en la respuesta (por ejemplo, su repositorio de Hugging Face).</value></data>
+  <data name="A_new_password_f1bdef3a" xml:space="preserve"><value>Una nueva contraseña</value></data>
+  <data name="A_phone_number_E_7265871c" xml:space="preserve"><value>Un número de teléfono (E.164)</value></data>
+  <data name="A_reader_6352afe3" xml:space="preserve"><value>Un lector</value></data>
+  <data name="A_user_id_8e3ca058" xml:space="preserve"><value>Un id de usuario</value></data>
+  <data name="A_user_manages_a_d1e8b710" xml:space="preserve"><value>Un usuario gestiona un proyecto</value></data>
+  <data name="A_user_name_bdd56cc3" xml:space="preserve"><value>Un nombre de usuario</value></data>
+  <data name="Administration_Diagnostics_as_one_39d7d575" xml:space="preserve"><value>Administración → Diagnóstico en un solo documento: versión, tiempo de actividad, estado y latencia de la base de datos, recuentos, configuración (secretos ocultos), carpetas, Git, ejecuciones en curso, problemas de supervisión, errores de indexación recientes y la directiva de orígenes.</value></data>
+  <data name="Disable_the_account_04b038d1" xml:space="preserve"><value>Desactivar la cuenta</value></data>
+  <data name="Every_reader_reads_every_9cba2dec" xml:space="preserve"><value>Todo lector lee todos los proyectos</value></data>
+  <data name="German_a659b60d" xml:space="preserve"><value>Alemán</value></data>
+  <data name="List_the_external_packages_1af21334" xml:space="preserve"><value>Enumerar los paquetes externos a los que hace referencia cada subproyecto (predeterminado: solo recuentos).</value></data>
+  <data name="Make_the_user_a_c0d6b045" xml:space="preserve"><value>Convertir al usuario en mantenedor</value></data>
+  <data name="Permission_grant_id_from_803fda40" xml:space="preserve"><value>Id de la concesión de permiso (de GET /api/v1/admin/permissions).</value></data>
+  <data name="Size_of_the_model_33aebf30" xml:space="preserve"><value>Tamaño de los archivos del modelo en bytes.</value></data>
+  <data name="The_caller_s_own_2b87d7f1" xml:space="preserve"><value>El uso propio de MCP del autor de la llamada (herramientas, clientes, errores, latencia) en un intervalo, como en Mi uso (las claves de API y los tokens OAuth cuentan para su propietario).</value></data>
+  <data name="The_knowledge_storage_of_e90cebb8" xml:space="preserve"><value>El almacenamiento de conocimiento de la base de datos compartida: proveedor, tamaño en bytes y una descripción (Monitor del sistema).</value></data>
+  <data name="The_user_id_or_3e51e60a" xml:space="preserve"><value>El usuario: id o nombre de usuario.</value></data>
+  <data name="True_for_a_precision_a71ddac5" xml:space="preserve"><value>true para una precisión pensada para GPU (fp16); false para int8 o fp32.</value></data>
+  <data name="Twilio_auth_token_3273c391" xml:space="preserve"><value>Token de autenticación de Twilio</value></data>
+  <data name="Value_of_the_authentication_dc9a5487" xml:space="preserve"><value>Valor del encabezado de autenticación de la pasarela SMS HTTP</value></data>
+  <data name="Where_a_model_that_2d950f13" xml:space="preserve"><value>Dónde podría ejecutarse aquí un modelo que aún no está instalado: la memoria que necesita en la CPU y en una GPU, el dispositivo que le asignaría el valor predeterminado y cada opción con el motivo por el que no puede funcionar.</value></data>
+  <data name="Whether_Git_is_available_2891ad83" xml:space="preserve"><value>Si Git está disponible en el servidor, y el estado de supervisión de los proyectos legibles con las carpetas que ahora no se supervisan.</value></data>
+  <data name="bytes_the_size_of_fb1a842e" xml:space="preserve"><value>bytes: el tamaño de sus archivos; gpuRecommended=true para una precisión pensada para GPU (fp16). model le da nombre en la respuesta. No se descarga nada.</value></data>
+  <data name="range_24h_7d_default_2b0bc41d" xml:space="preserve"><value>range: 24h, 7d (predeterminado), 30d o 365d; o from y to.</value></data>
+  <data name="Second_confirmation_for_an_b1942347" xml:space="preserve"><value>Segunda confirmación para un intervalo de exportación inferior a 5 segundos (muchos datos y mucha CPU).</value></data>
+  <data name="Second_confirmation_for_turning_56f0ac27" xml:space="preserve"><value>Segunda confirmación para activar la eliminación automática de los archivos de registro (conservación o eliminación de los más antiguos al alcanzar un límite de tamaño).</value></data>
 </root>

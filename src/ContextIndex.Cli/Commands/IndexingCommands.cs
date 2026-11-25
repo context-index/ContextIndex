@@ -14,6 +14,8 @@ public static class IndexingCommands
     {
         yield return Api.Get("indexing status", "", "Indexing status of the projects with the live progress of running runs.", "GET /api/v1/indexing/status",
             c => RemoteApi.Query("api/v1/indexing/status", ("projectId", c.Value("project"))), null, [CliOption.Text("project", "id", "One project.")]);
+        yield return Api.Get("indexing watch", "", "Whether Git is available on the server and which projects are watched, with the folders that are not watched now.",
+            "GET /api/v1/indexing/watch", _ => "api/v1/indexing/watch");
         yield return Api.Get("runs list", "", "Indexing runs, newest first, with filters.", "GET /api/v1/monitoring/indexing/runs",
             c => RemoteApi.Query("api/v1/monitoring/indexing/runs", ("projectId", c.Value("project")), ("status", c.Value("status")), ("trigger", c.Value("trigger")),
                 ("from", c.Value("from")), ("to", c.Value("to")), ("file", c.Value("file")), ("limit", c.IntValue("limit"))),

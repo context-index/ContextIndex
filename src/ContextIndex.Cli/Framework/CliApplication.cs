@@ -47,10 +47,16 @@ public static class CliApplication
                 if (words.Count == 1 && commands.FirstOrDefault(c => c.Name == words[0] + " list") is { } list && !args.Contains("--help")) command = list;
                 else if (words.Count > 1)
                     return Fail(error, $"Unknown command '{words[0]} {words[1]}'.", CliUsage.Noun(words[0], commands));
-                else
+                else if (args.Contains("--help"))
                 {
                     output.WriteLine(CliUsage.Noun(words[0], commands));
                     return CliExitCodes.Success;
+                }
+                else
+                {
+                    // A noun without its verb (contextindex service): which commands it has, with their options.
+                    return Fail(error, $"'{words[0]}' needs a command: {string.Join(", ", commands.Select(c => c.Name[(words[0].Length + 1)..]))}.",
+                        string.Join("\n\n", commands.Select(CliUsage.Command)));
                 }
                 consumed = 1;
             }

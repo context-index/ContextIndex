@@ -67,6 +67,25 @@ Die Anmelderichtlinie ersetzen (validiert; auditiert alt → neu). SMS-Codes kö
 |---|---|
 | `application/json` | [`SignInPolicy`](#schema-signinpolicy) |
 
+Beispiel (Standardwerte):
+
+```json
+{
+  "requirement": "Optional",
+  "allowAuthenticatorApp": true,
+  "allowPasskeys": true,
+  "allowEmailCodes": true,
+  "allowSms": false,
+  "allowSignInLinks": false,
+  "rememberDeviceDays": 0,
+  "sms": {
+    "provider": "none",
+    "httpMethod": "POST",
+    "httpContentType": "application/json"
+  }
+}
+```
+
 **Antworten**
 
 | Status | Bedeutung | Inhalt |
@@ -85,7 +104,7 @@ curl -X PUT \
   -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   -H "X-Requested-With: ContextIndex" \
   -H "Content-Type: application/json" \
-  --data-binary "@file.bin" \
+  -d '{"requirement":"Optional","allowAuthenticatorApp":true,"allowPasskeys":true,"allowEmailCodes":true,"allowSms":false,"allowSignInLinks":false,"rememberDeviceDays":0,"sms":{"provider":"none","httpMethod":"POST","httpContentType":"application/json"}}' \
   "http://127.0.0.1:5184/api/v1/admin/sign-in-policy"
 ```
 
@@ -104,7 +123,7 @@ Ein Geheimnis des SMS-Anbieters verschlüsselt speichern (der Wert wird nie zur�
 
 | Name | Ort | Typ | Erforderlich | Standardwert | Beschreibung |
 |---|---|---|---|---|---|
-| `name` | Pfad | Zeichenfolge | ja |  |  |
+| `name` | Pfad | Zeichenfolge | ja |  | Name des Geheimnisses.<br/>Übliche Werte:<br/>- `sms-twilio-auth-token`: Twilio-Auth-Token<br/>- `sms-http-auth-value`: Wert des Authentifizierungs-Headers des HTTP-SMS-Gateways |
 | `X-Requested-With` | Header | Zeichenfolge, einer der Werte `ContextIndex` | ja | `ContextIndex` | CSRF-Schutz der Browser-Sitzung: Zustandsändernde Anfragen müssen genau diesen Header mit diesem Wert senden (hier vorausgefüllt). |
 
 **Anfrageinhalt** (erforderlich)
@@ -112,6 +131,14 @@ Ein Geheimnis des SMS-Anbieters verschlüsselt speichern (der Wert wird nie zur�
 | Inhaltstyp | Schema |
 |---|---|
 | `application/json` | [`SignInSecretRequest`](#schema-signinsecretrequest) |
+
+Beispiel (Ein Twilio-Auth-Token):
+
+```json
+{
+  "value": "0123456789abcdef0123456789abcdef"
+}
+```
 
 **Antworten**
 
@@ -131,8 +158,8 @@ curl -X PUT \
   -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   -H "X-Requested-With: ContextIndex" \
   -H "Content-Type: application/json" \
-  --data-binary "@file.bin" \
-  "http://127.0.0.1:5184/api/v1/admin/sign-in-policy/secrets/%3Cname%3E"
+  -d '{"value":"0123456789abcdef0123456789abcdef"}' \
+  "http://127.0.0.1:5184/api/v1/admin/sign-in-policy/secrets/sms-twilio-auth-token"
 ```
 
 ## `DELETE /api/v1/admin/sign-in-policy/secrets/{name}` {#delete-admin-sign-in-policy-secrets-name}
@@ -150,7 +177,7 @@ Ein Geheimnis des SMS-Anbieters entfernen (auditiert).
 
 | Name | Ort | Typ | Erforderlich | Standardwert | Beschreibung |
 |---|---|---|---|---|---|
-| `name` | Pfad | Zeichenfolge | ja |  |  |
+| `name` | Pfad | Zeichenfolge | ja |  | Name des Geheimnisses.<br/>Übliche Werte:<br/>- `sms-twilio-auth-token`: Twilio-Auth-Token<br/>- `sms-http-auth-value`: Wert des Authentifizierungs-Headers des HTTP-SMS-Gateways |
 | `X-Requested-With` | Header | Zeichenfolge, einer der Werte `ContextIndex` | ja | `ContextIndex` | CSRF-Schutz der Browser-Sitzung: Zustandsändernde Anfragen müssen genau diesen Header mit diesem Wert senden (hier vorausgefüllt). |
 
 **Antworten**
@@ -170,7 +197,7 @@ Ein Geheimnis des SMS-Anbieters entfernen (auditiert).
 curl -X DELETE \
   -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   -H "X-Requested-With: ContextIndex" \
-  "http://127.0.0.1:5184/api/v1/admin/sign-in-policy/secrets/%3Cname%3E"
+  "http://127.0.0.1:5184/api/v1/admin/sign-in-policy/secrets/sms-twilio-auth-token"
 ```
 
 ## `POST /api/v1/admin/sign-in-policy/sms-test` {#post-admin-sign-in-policy-sms-test}
@@ -196,6 +223,14 @@ Eine Test-SMS mit den gespeicherten Anbietereinstellungen senden und das Ergebni
 |---|---|
 | `application/json` | [`SmsTestRequest`](#schema-smstestrequest) |
 
+Beispiel (Eine Telefonnummer (E.164)):
+
+```json
+{
+  "phoneNumber": "+41791234567"
+}
+```
+
 **Antworten**
 
 | Status | Bedeutung | Inhalt |
@@ -214,7 +249,7 @@ curl -X POST \
   -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   -H "X-Requested-With: ContextIndex" \
   -H "Content-Type: application/json" \
-  --data-binary "@file.bin" \
+  -d '{"phoneNumber":"+41791234567"}' \
   "http://127.0.0.1:5184/api/v1/admin/sign-in-policy/sms-test"
 ```
 
