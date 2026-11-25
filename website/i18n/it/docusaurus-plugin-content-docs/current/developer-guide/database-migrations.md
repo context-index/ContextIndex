@@ -11,7 +11,7 @@ uno dei due. Le istruzioni per applicare un aggiornamento sono in [Aggiornamento
 | **Schema di gestione** | Il database di gestione (utenti, progetti, esecuzioni, impostazioni, OAuth, audit, …) | Migrazioni EF Core, un insieme per provider | `src/ContextIndex.Infrastructure/Persistence` (`ContextIndexDbContext`), `src/ContextIndex.Infrastructure.Sqlite/Migrations`, `src/ContextIndex.Infrastructure.PostgreSql/Migrations` |
 | **Schema della conoscenza** | Ogni database di progetto e le tabelle `kn_*` condivise del database di gestione | `kn_meta.schema_version` e passaggi di aggiornamento | `SqliteKnowledgeSchema`, `PostgresKnowledgeSchema`, i rispettivi `…KnowledgeSchemaManager`, `KnowledgeSchemaVersion` (`src/ContextIndex.Infrastructure/Storage/ProjectStorageProvisioner.cs`) |
 
-La versione attuale dello schema della conoscenza è la 2; esiste un solo passaggio di aggiornamento della conoscenza (dalla versione 1 alla 2). Il meccanismo viene verificato dai test con un passaggio di prova
+La versione attuale dello schema della conoscenza è la 3: il passaggio dalla versione 1 alla 2 aggiunge a PostgreSQL l'indice delle parole chiave, quello dalla 2 alla 3 aggiunge per entrambi i provider due indici di copertura per le statistiche dei progetti. Un passaggio che aggiunge solo indici dichiara `RequiresBackup: false`: SQLite non crea una copia di backup e PostgreSQL non richiede un backup confermato. Il meccanismo viene verificato dai test con un passaggio di prova
 (`KnowledgeSchemaUpgradeTests`).
 
 ## Chi applica le migrazioni {#who-applies-migrations}

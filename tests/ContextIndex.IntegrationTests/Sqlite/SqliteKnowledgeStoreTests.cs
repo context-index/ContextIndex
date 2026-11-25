@@ -561,6 +561,35 @@ public sealed class SqliteKnowledgeStoreTests(SqliteTestDatabase database) : ICl
     }
 
     [Fact]
+    public async Task Document_and_relation_statistics_are_read_from_covering_indexes_not_from_the_rows()
+    {
+        // Regression: on a project with 47 000 documents and a million relations these two counts read every document's content and every
+        // relation row (15 to 40 seconds each, not cancellable), so every page with project statistics waited for them.
+        var store = await database.CreateStoreAsync();
+        var project = NewProject();
+        await store.UpsertDocumentAsync(Document(project, Guid.NewGuid(), "a.md", [("alpha", "a1")]), Ct);
+        await using var connection = Open();
+        foreach (var (sql, index) in new[]
+                 {
+                     (SqliteKnowledgeStore.DocumentsByKindSql, "ix_kn_documents_project_kind_stats"),
+                     (SqliteKnowledgeStore.RelationsByCertaintySql, "ix_kn_relations_project_kind_certainty"),
+                 })
+        {
+            await using var plan = connection.CreateCommand();
+            plan.CommandText = "EXPLAIN QUERY PLAN " + sql.Replace("IN @projectIds", "IN ($p)", StringComparison.Ordinal);
+            plan.Parameters.AddWithValue("$p", project);
+            var steps = new List<string>();
+            await using (var reader = await plan.ExecuteReaderAsync(Ct))
+                while (await reader.ReadAsync(Ct)) steps.Add(reader.GetString(3));
+            Assert.Contains(steps, s => s.Contains("USING COVERING INDEX " + index, StringComparison.Ordinal));
+        }
+        var statistics = (await store.GetStatisticsAsync([project], Ct))[0];
+        Assert.Equal(1, statistics.Documents);
+        Assert.True(statistics.ContentBytes > 0);
+        Assert.NotNull(statistics.LastIndexedAt);
+    }
+
+    [Fact]
     public async Task Pending_embeddings_are_distinct_per_model_and_prune_removes_stale_vectors()
     {
         var store = await database.CreateStoreAsync();

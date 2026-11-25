@@ -62,9 +62,22 @@ Les **bases de données de projet** suivent les mêmes règles à leur ouverture
 `AutomaticUpgrade=Always`), chacune dans une seule transaction. Une base de données de projet d'une version plus récente rend uniquement ce projet indisponible ; elle
 n'est jamais modifiée.
 
+### Version 3 du schéma de connaissances : statistiques de projet plus rapides {#knowledge-schema-version-3}
+
+La version actuelle du schéma de connaissances est la version 3. Elle ajoute deux index à chaque base de données de projet (et aux tables
+de connaissances partagées de la base de données de gestion), et les statistiques des projets (documents par type avec leur taille,
+relations par degré de certitude) sont lues dans ces index au lieu des lignes des tables : sur un projet comptant un million de relations,
+la page *Indexation*, la vue d'ensemble et les listes de projets n'attendent plus des dizaines de secondes ces décomptes.
+
+- L'étape **ajoute uniquement des index** et ne modifie aucune donnée : les bases SQLite sont mises à niveau sans copie de sauvegarde, les
+  bases de données de projet PostgreSQL sans `--confirm-backup` (y compris avec la valeur par défaut `AutomaticUpgrade=Safe`).
+- Les index sont construits une seule fois, lorsque la nouvelle version ouvre une base de données de projet : quelques secondes pour les
+  petits projets, environ une demi-minute pour un projet comptant un million de relations. Pendant ce temps, les recherches et les
+  statistiques de ce projet attendent.
+
 ### Version 2 du schéma de connaissances : recherche par mots-clés sur PostgreSQL {#knowledge-schema-version-2}
 
-La version actuelle du schéma de connaissances est la version 2. Elle modifie uniquement les bases de données de projet **PostgreSQL** (et les tables de connaissances partagées d'une
+La version 2 du schéma de connaissances modifie uniquement les bases de données de projet **PostgreSQL** (et les tables de connaissances partagées d'une
 base de données de gestion PostgreSQL) : la recherche par mots-clés y effectue désormais la segmentation en tokens et le classement exactement comme SQLite (tokens de FTS5 et BM25), consultez
 [Recherche par mots-clés sur PostgreSQL](../administration/database#keyword-search-on-postgresql).
 

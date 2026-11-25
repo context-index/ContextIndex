@@ -77,7 +77,7 @@ Project databases: 1 active, knowledge schema version of this build: 1
 ```text
 Verified backup: /srv/contextindex/backups/20261122T211956Z-pre-upgrade-0.9.0
 Applied 2 migration(s): 20261122005153_SearchQualityDays, 20261122170304_UsageBuckets
-All project databases are at knowledge schema version 1.
+All project databases are at knowledge schema version 3.
 ```
 
 ή, όταν δεν εκκρεμεί τίποτα, <span class="ci-msg">The management database is up to date.</span> Οι προειδοποιήσεις εμφανίζονται στο stderr ως
