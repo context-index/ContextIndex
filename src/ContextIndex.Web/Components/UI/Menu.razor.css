@@ -9,7 +9,6 @@
     padding: 0;
     border-radius: var(--ci-radius-md);
 }
-.ci-menu-backdrop { position: fixed; inset: 0; z-index: 40; border: 0; background: transparent; cursor: default; }
 .ci-menu-list {
     position: absolute;
     top: calc(100% + 6px);

@@ -1,13 +1,16 @@
+@inject IJSRuntime JS
+@inject NavigationManager Navigation
+@implements IAsyncDisposable
 @* Menu button with a popup list (role=menu). Enter/Space/ArrowDown open it and focus the first item, arrow keys move
-   (js/ci.js), Escape closes and returns focus to the button, a click outside closes it. *@
-<div class="ci-menu @Class" @onkeydown="OnKeyDown">
+   (js/ci.js), Escape closes and returns focus to the button. A click, tap or focus outside, Escape pressed elsewhere on the page
+   (ci.popup in js/ci.js, shared with the other popups), choosing an item and a navigation close it as well. *@
+<div @ref="root" class="ci-menu @Class" @onkeydown="OnKeyDown">
     <button @ref="trigger" type="button" class="ci-menu-trigger @TriggerClass" aria-haspopup="menu" aria-expanded="@(open ? "true" : "false")"
             aria-controls="@menuId" aria-label="@AriaLabel" title="@Title" @onclick="ToggleAsync" data-testid="@TestId">
         @Trigger
     </button>
     @if (open)
     {
-        <button type="button" class="ci-menu-backdrop" tabindex="-1" aria-hidden="true" @onclick="() => CloseAsync(false)"></button>
         <div id="@menuId" class="ci-menu-list ci-menu-@Align" role="menu" aria-label="@(AriaLabel ?? Title)" data-ci-roving="vertical" data-ci-roving-select="false">
             @if (Header is not null)
             {
@@ -20,9 +23,13 @@
 
 @code {
     private readonly string menuId = UiIds.Next("menu");
+    private ElementReference root;
     private ElementReference trigger;
+    private DotNetObjectReference<Menu>? reference;
     private bool open;
     private bool focusFirst;
+    private bool bound;
+    private bool disposed;
     private readonly List<MenuItem> items = [];
 
     [Parameter, EditorRequired] public RenderFragment Trigger { get; set; } = default!;
@@ -54,10 +61,29 @@
         focusFirst = true;
     }
 
+    protected override void OnInitialized() => Navigation.LocationChanged += OnLocationChanged;
+
+    // An item that navigates closes the menu on its click; this also covers navigations the click did not see (keyboard, history).
+    private void OnLocationChanged(object? sender, LocationChangedEventArgs e)
+    {
+        if (open) _ = InvokeAsync(() => CloseAsync(false));
+    }
+
+    /// <summary>A press or focus outside the menu, or Escape pressed outside it (js/ci.js, <c>ci.popup</c>; the script returns the focus).</summary>
+    [JSInvokable]
+    public Task CloseFromOutside() => InvokeAsync(() =>
+    {
+        bound = false;
+        return CloseAsync(false);
+    });
+
     internal async Task CloseAsync(bool returnFocus)
     {
+        if (disposed) return;
+        var wasOpen = open;
         open = false;
         StateHasChanged();
+        if (wasOpen) await UnbindAsync();
         if (returnFocus)
         {
             try
@@ -85,9 +111,44 @@
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
+        if (open && !bound) await BindAsync();
         if (!focusFirst || !open) return;
         focusFirst = false;
         var first = items.FirstOrDefault(i => !i.Disabled);
         if (first is not null) await first.FocusAsync();
+    }
+
+    private async Task BindAsync()
+    {
+        bound = true;
+        try
+        {
+            reference ??= DotNetObjectReference.Create(this);
+            await JS.InvokeVoidAsync("ci.popup.bind", root, reference, trigger);
+        }
+        catch (Exception ex) when (ex is JSException or JSDisconnectedException or InvalidOperationException or TaskCanceledException)
+        {
+        }
+    }
+
+    private async Task UnbindAsync()
+    {
+        if (!bound) return;
+        bound = false;
+        try
+        {
+            await JS.InvokeVoidAsync("ci.popup.unbind", root);
+        }
+        catch (Exception ex) when (ex is JSException or JSDisconnectedException or InvalidOperationException or TaskCanceledException)
+        {
+        }
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        Navigation.LocationChanged -= OnLocationChanged;
+        await UnbindAsync();
+        disposed = true;
+        reference?.Dispose();
     }
 }
