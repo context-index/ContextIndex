@@ -437,8 +437,7 @@ Instalar o pacote redistribuível a partir do separador:
    (<span class="ci-ui">Reinicie o ContextIndex para que a alteração tenha efeito.</span>).
 
 <span class="ci-ui">Remover o DirectML</span> elimina-o (quando está em uso, no próximo arranque). Com a origem de pacotes definida como `off`, ou sem um
-pacote para este processador, o separador indica <span class="ci-ui">O pacote redistribuível não pode ser instalado aqui (a sua transferência está desligada ou
-não existe pacote para este processador). Os embeddings em GPU requerem o Windows 11 atual.</span> A transferência requer ligações HTTPS de saída para
+pacote para este processador, o separador indica <span class="ci-ui">O pacote redistribuível não pode ser instalado aqui (a sua transferência está desativada ou não existe pacote para este processador). Os embeddings em GPU requerem o Windows 11 atual.</span> A transferência requer ligações HTTPS de saída para
 `api.nuget.org` (ou o espelho). Cada passo é auditado (`embedding-hardware.directml-downloaded`, `-installed`, `-removed`); os mesmos
 passos existem na HTTP API (`/api/v1/admin/embedding-hardware/directml/...`).
 
@@ -553,7 +552,7 @@ cartões <span class="ci-ui">Modelos carregados</span> de [Modelos de IA locais]
 | <span class="ci-ui">Projetos a indexar com ele</span> | Quantos e quais os projetos, o seu progresso combinado e o tempo restante. | – |
 
 Um valor em falta é indicado por palavras, nunca apresentado como 0: <span class="ci-ui">Não disponível neste sistema</span> (macOS, um contentor sem
-acesso à GPU, uma GPU sem contadores ou uma GPU que não pode ser distinguida das restantes), <span class="ci-ui">A monitorização do sistema está desligada</span>
+acesso à GPU, uma GPU sem contadores ou uma GPU que não pode ser distinguida das restantes), <span class="ci-ui">A monitorização do sistema está desativada</span>
 ou <span class="ci-ui">O seu hardware não é visível a partir daqui.</span> para um modelo noutro servidor. Todas as linhas são sempre apresentadas,
 pelo que nada muda de posição quando uma execução começa ou termina.
 

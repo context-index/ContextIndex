@@ -1,10 +1,10 @@
 ---
 title: "contextindex plugins"
-description: "Yönetim → Eklentiler ile aynı doğrulama, imza ilkesi ve denetim günlüğünü kullanarak eklenti paketlerini komut satırından listeleyin, kurun, güncelleyin ve kaldırın."
+description: "Yönetim → Eklentiler ile aynı doğrulama, imza politikası ve denetim günlüğünü kullanarak eklenti paketlerini komut satırından listeleyin, kurun, güncelleyin ve kaldırın."
 ---
 
 `contextindex plugins`, sunucuya erişimi olan operatörler için *Yönetim → Eklentiler* bölümündeki paket işlemlerini gerçekleştirir:
-aynı doğrulama, aynı imza ilkesi ve aynı denetim günlüğü kullanılır. Paketler betiklerle dağıtıldığında veya tarayıcı üzerinden
+aynı doğrulama, aynı imza politikası ve aynı denetim günlüğü kullanılır. Paketler betiklerle dağıtıldığında veya tarayıcı üzerinden
 karşıya yükleme tercih edilmediğinde kullanışlıdır.
 
 ```text

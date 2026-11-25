@@ -25,7 +25,7 @@ alır; aksi takdirde terminalde, girilen karakterleri göstermeden parolayı ist
 
 - İstemler: <span class="ci-msg">Administrator password (min. 12 characters):</span> ve <span class="ci-msg">New password (min. 12
   characters):</span>. Parola **bir kez** istenir; onay istenmez, bu nedenle dikkatli yazın.
-- Girdi yönlendirildiğinde (betik, boru hattı, `docker compose exec -T`) istem gösterilmez ve komut şu iletiyle durur:
+- Girdi yönlendirildiğinde (betik, boru hattı, `docker compose exec -T`) istem gösterilmez ve komut şu mesajla durur:
   <span class="ci-msg">error: Set CONTEXTINDEX_ADMIN_PASSWORD when input is redirected.</span>
 - Parola kuralları web uygulamasındakiyle aynıdır: en az **4 farklı karakter** içeren en az **12 karakter**; belirli
   karakter sınıfları zorunlu değildir. Uzun bir parola ifadesi uygundur.

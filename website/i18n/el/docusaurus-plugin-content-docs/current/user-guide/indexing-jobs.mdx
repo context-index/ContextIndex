@@ -183,7 +183,7 @@ import Screenshot from '@site/src/components/Screenshot';
 
 | Κατάσταση | Σημασία |
 |---|---|
-| <span class="ci-ui">Σε αναμονή</span> | Αναμονή για ελεύθερη θέση. Από προεπιλογή, δύο εκτελέσεις διαφορετικών έργων είναι ενεργές ταυτόχρονα, τόσο με τη SQLite όσο και με την PostgreSQL (`ContextIndex:Monitoring:Budgets:MaxConcurrentIndexingRuns`, βλ. την [αναφορά διαμόρφωσης](../administration/configuration-reference)). Η ακύρωση μιας εκτέλεσης που βρίσκεται στην ουρά την τερματίζει αμέσως με τη σύνοψη «Cancelled before start.» |
+| <span class="ci-ui">Σε αναμονή</span> | Αναμονή για ελεύθερη θέση. Από προεπιλογή, δύο εκτελέσεις διαφορετικών έργων είναι ενεργές ταυτόχρονα, τόσο με το SQLite όσο και με το PostgreSQL (`ContextIndex:Monitoring:Budgets:MaxConcurrentIndexingRuns`, βλ. την [αναφορά διαμόρφωσης](../administration/configuration-reference)). Η ακύρωση μιας εκτέλεσης που βρίσκεται στην ουρά την τερματίζει αμέσως με τη σύνοψη «Cancelled before start.» |
 | <span class="ci-ui">Σε εκτέλεση</span> | Ενεργή· βλ. [Ευρετηρίαση σε εξέλιξη](#indexing-now). |
 | <span class="ci-ui">Ολοκληρώθηκε</span> | Τελείωσε χωρίς σφάλματα. |
 | <span class="ci-ui">Ολοκληρώθηκε με σφάλματα</span> | Τελείωσε, αλλά παρουσιάστηκαν σφάλματα σε ορισμένα αρχεία ή βήματα. Το ευρετήριο μπορεί να χρησιμοποιηθεί· τα αρχεία που απέτυχαν παρατίθενται στα διαγνωστικά και στο αρχείο καταγραφής της εκτέλεσης. |

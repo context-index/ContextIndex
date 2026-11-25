@@ -1286,7 +1286,7 @@
   <data name="WorktreeMixingAutomatic" xml:space="preserve"><value>Automático (atualmente: {0})</value></data>
   <data name="WorktreeMixingWarn" xml:space="preserve"><value>Permitir e avisar</value></data>
   <data name="WorktreeMixingBlock" xml:space="preserve"><value>Bloquear</value></data>
-  <data name="WorktreeMixingBlocked" xml:space="preserve"><value>As pastas {0} são worktrees ou branches diferentes ({1}) do mesmo repositório Git. Este servidor bloqueia a mistura das mesmas num projeto: o projeto não pode ser guardado e não é indexado. Utilize projetos separados, indexe o outro branch com o modo Git "Ref" ou desative uma das pastas.</value></data>
+  <data name="WorktreeMixingBlocked" xml:space="preserve"><value>As pastas {0} são worktrees ou branches diferentes ({1}) do mesmo repositório Git. Este servidor bloqueia a mistura das mesmas num projeto: o projeto não pode ser guardado e não é indexado. Utilize projetos separados, indexe o outro branch com o modo Git «Ref» ou desative uma das pastas.</value></data>
   <data name="Svc_ProjectIdInvalid" xml:space="preserve"><value>Utilize 1-63 letras minúsculas, dígitos, '-' ou '_' (a começar por uma letra ou um dígito).</value></data>
   <data name="Svc_ProjectNameRequired" xml:space="preserve"><value>É necessário um nome com 1-120 caracteres.</value></data>
   <data name="Svc_ProjectDescriptionTooLong" xml:space="preserve"><value>A descrição está limitada a 2000 caracteres.</value></data>
@@ -1313,7 +1313,7 @@
   <data name="Svc_ProjectNotFound" xml:space="preserve"><value>O projeto '{0}' não foi encontrado.</value></data>
   <data name="Svc_ProjectLocationAdminOnly" xml:space="preserve"><value>Só os administradores podem adicionar pastas ou alterar caminhos de pastas, modos Git, URLs remotos, referências Git, tipos, extensões de ficheiro, o tratamento do .gitignore ou âmbitos do conhecimento.</value></data>
   <data name="Svc_ProjectLinkRejected" xml:space="preserve"><value>Projeto desconhecido ou sem permissão para o ligar: {0}</value></data>
-  <data name="Svc_WorktreeMixingBlocked" xml:space="preserve"><value>As pastas {0} são worktrees ou branches diferentes ({1}) do mesmo repositório Git e este servidor bloqueia a mistura das mesmas num projeto (definição 'Mistura de worktrees'). Coloque cada worktree/branch no seu próprio projeto, indexe o outro branch como snapshot com commit (modo Git 'Ref' com o nome do branch) ou desative uma das pastas.</value></data>
+  <data name="Svc_WorktreeMixingBlocked" xml:space="preserve"><value>As pastas {0} são worktrees ou branches diferentes ({1}) do mesmo repositório Git e este servidor bloqueia a mistura das mesmas num projeto (definição «Mistura de worktrees»). Coloque cada worktree/branch no seu próprio projeto, indexe o outro branch como snapshot com commit (modo Git «Ref» com o nome do branch) ou desative uma das pastas.</value></data>
   <data name="Svc_RoleUnknown" xml:space="preserve"><value>Função desconhecida.</value></data>
   <data name="Svc_UserNotFound" xml:space="preserve"><value>Utilizador não encontrado.</value></data>
   <data name="Svc_UserCannotDemoteSelf" xml:space="preserve"><value>Não pode desativar nem despromover a sua própria conta.</value></data>
@@ -1419,7 +1419,7 @@
   <data name="NoRequestsInPeriod" xml:space="preserve"><value>Sem pedidos neste período.</value></data>
   <data name="HistoryEmpty" xml:space="preserve"><value>Ainda não há amostras neste período.</value></data>
   <data name="MonitoringDisabledTitle" xml:space="preserve"><value>A monitorização está desativada</value></data>
-  <data name="MonitoringDisabledText" xml:space="preserve"><value>A monitorização de recursos está desligada pela configuração (ContextIndex:Monitoring:Enabled).</value></data>
+  <data name="MonitoringDisabledText" xml:space="preserve"><value>A monitorização de recursos está desativada pela configuração (ContextIndex:Monitoring:Enabled).</value></data>
   <data name="MonitoringCollectionOffText" xml:space="preserve"><value>Não são registadas novas métricas. Ative a recolha nas definições de monitorização.</value></data>
   <data name="Examples" xml:space="preserve"><value>Exemplos</value></data>
   <data name="Summary" xml:space="preserve"><value>Resumo</value></data>
@@ -3372,8 +3372,8 @@
   <data name="ChatOptionReset" xml:space="preserve"><value>Repor a predefinição</value></data>
   <data name="ChatOptionsResetAll" xml:space="preserve"><value>Repor todas as predefinições</value></data>
   <data name="ChatOptionsContext" xml:space="preserve"><value>Janela de contexto do modelo: {0} tokens (prompt e resposta).</value></data>
-  <data name="ChatOptionOn" xml:space="preserve"><value>Ligado</value></data>
-  <data name="ChatOptionOff" xml:space="preserve"><value>Desligado</value></data>
+  <data name="ChatOptionOn" xml:space="preserve"><value>Ativado</value></data>
+  <data name="ChatOptionOff" xml:space="preserve"><value>Desativado</value></data>
   <data name="NavChatAnalytics" xml:space="preserve"><value>Análise do chat de IA</value></data>
   <data name="ChatAnalyticsSubtitle" xml:space="preserve"><value>Conversas, perguntas e tokens de todos os utilizadores por modelo e dia, sem nenhum texto de pergunta ou resposta.</value></data>
   <data name="NavMyUsage" xml:space="preserve"><value>A minha utilização</value></data>
@@ -3465,7 +3465,7 @@
   <data name="AiWebTestJsonHint" xml:space="preserve"><value>A maioria das instâncias públicas bloqueia o formato JSON; execute uma instância local (veja o guia acima).</value></data>
   <data name="AiWebGuideTitle" xml:space="preserve"><value>Configurar uma instância local do SearXNG</value></data>
   <data name="AiWebGuidePublic" xml:space="preserve"><value>As instâncias públicas do SearXNG geralmente bloqueiam a API JSON (HTTP 403) e limitam pedidos automáticos. Uma instância privada nesta máquina funciona de forma fiável e mantém as perguntas locais até que o SearXNG as encaminhe para os motores de pesquisa.</value></data>
-  <data name="AiWebGuideStep1" xml:space="preserve"><value>Crie searxng/settings.yml com o formato JSON ativado, o limitador desligado e a sua própria chave secreta:</value></data>
+  <data name="AiWebGuideStep1" xml:space="preserve"><value>Crie searxng/settings.yml com o formato JSON ativado, o limitador desativado e a sua própria chave secreta:</value></data>
   <data name="AiWebGuideStep2" xml:space="preserve"><value>Inicie o SearXNG vinculado apenas a esta máquina (Docker; qualquer outra instalação também serve):</value></data>
   <data name="AiWebGuideStep3" xml:space="preserve"><value>Verifique se a API JSON responde:</value></data>
   <data name="AiWebGuideStep4" xml:space="preserve"><value>Introduza http://127.0.0.1:8888 como URL abaixo, clique em «Testar SearXNG», depois ative a pesquisa na web e guarde.</value></data>
@@ -3521,7 +3521,7 @@
   <data name="GsFailed" xml:space="preserve"><value>Falhou</value></data>
   <data name="ModelCapabilities" xml:space="preserve"><value>Capacidades</value></data>
   <data name="ModelCanThinkSwitchable" xml:space="preserve"><value>Pode pensar (alternável)</value></data>
-  <data name="ModelCanThinkSwitchableHint" xml:space="preserve"><value>Pensa passo a passo quando Pensar está ligado (mais lento, num painel próprio); caso contrário, responde diretamente.</value></data>
+  <data name="ModelCanThinkSwitchableHint" xml:space="preserve"><value>Pensa passo a passo quando Pensar está ativado (mais lento, num painel próprio); caso contrário, responde diretamente.</value></data>
   <data name="ModelThinks" xml:space="preserve"><value>Pensa</value></data>
   <data name="ModelThinksHint" xml:space="preserve"><value>Pensa sempre passo a passo antes de responder; Pensar mostra esse raciocínio.</value></data>
   <data name="ModelNoReasoning" xml:space="preserve"><value>Não pensa</value></data>
@@ -3623,7 +3623,7 @@
   <data name="AiGpuReason_device_init_failed" xml:space="preserve"><value>O backend Vulkan do llama.cpp não conseguiu inicializar a GPU.</value></data>
   <data name="AiGpuReason_load_failed" xml:space="preserve"><value>O carregamento do modelo na GPU falhou (muitas vezes pouca memória de vídeo); corre na CPU.</value></data>
   <data name="AiGpuReason_restart_required" xml:space="preserve"><value>O ContextIndex iniciou sem uma GPU utilizável e executa a versão para CPU do llama.cpp. Reinicie o ContextIndex para usar a GPU.</value></data>
-  <data name="AiGpuReason_previous_attempt_failed" xml:space="preserve"><value>Um passo anterior da GPU não terminou (o processo terminou durante ele). A GPU fica desligada até tentar novamente.</value></data>
+  <data name="AiGpuReason_previous_attempt_failed" xml:space="preserve"><value>Um passo anterior da GPU não terminou (o processo terminou durante ele). A GPU fica desativada até tentar novamente.</value></data>
   <data name="AiGpuReason_probe_timeout" xml:space="preserve"><value>O controlador Vulkan não respondeu a tempo.</value></data>
   <data name="AiGpuReason_few_layers" xml:space="preserve"><value>Menos de metade do modelo cabe na memória de vídeo livre; isso raramente é mais rápido do que a CPU.</value></data>
   <data name="AiGpuReason_self_test_failed" xml:space="preserve"><value>O autoteste da GPU falhou neste dispositivo.</value></data>
@@ -3784,7 +3784,7 @@
   <data name="AiRtAutoLoad" xml:space="preserve"><value>Carregar modelos automaticamente quando necessário</value></data>
   <data name="AiRtAutoLoadHint" xml:space="preserve"><value>Um modelo não carregado é carregado para a pergunta que precisa dele. Desativado: as pessoas são informadas de que devem contactar um administrador.</value></data>
   <data name="AiRtMakeRoom" xml:space="preserve"><value>Descarregar modelos inativos para dar lugar</value></data>
-  <data name="AiRtMakeRoomHint" xml:space="preserve"><value>Desligado: um modelo que não cabe ao lado dos carregados é recusado, e os modelos carregados ficam. Ligue-o se alterna entre mais modelos do que cabem na memória: o modelo inativo usado há mais tempo é então descarregado. Um modelo que está a responder ou tem perguntas em espera nunca é descarregado.</value></data>
+  <data name="AiRtMakeRoomHint" xml:space="preserve"><value>Desativado: um modelo que não cabe ao lado dos carregados é recusado, e os modelos carregados ficam. Ative-o se alterna entre mais modelos do que cabem na memória: o modelo inativo usado há mais tempo é então descarregado. Um modelo que está a responder ou tem perguntas em espera nunca é descarregado.</value></data>
   <data name="AiRtEnergySettings" xml:space="preserve"><value>Poupança de energia</value></data>
   <data name="AiRtEnergySettingsHint" xml:space="preserve"><value>Os modelos inativos são descarregados para libertar memória e energia; um modelo que responde nunca é descarregado. Os agendamentos usam o fuso horário do servidor: {0}.</value></data>
   <data name="AiRtEnergyEnable" xml:space="preserve"><value>Descarregar modelos inativos</value></data>
@@ -4231,11 +4231,11 @@
   <data name="LanguageFeatureChunksOnly" xml:space="preserve"><value>Apenas fragmentos</value></data>
   <data name="TreeSitterActive" xml:space="preserve"><value>Tree-sitter ativo</value></data>
   <data name="TreeSitterActiveHint" xml:space="preserve"><value>A biblioteca nativa e as suas {0} gramáticas foram carregadas neste computador: as linguagens do nível sintático são analisadas com árvores sintáticas.</value></data>
-  <data name="TreeSitterOff" xml:space="preserve"><value>Tree-sitter desligado</value></data>
+  <data name="TreeSitterOff" xml:space="preserve"><value>Tree-sitter desativado</value></data>
   <data name="TreeSitterOffHint" xml:space="preserve"><value>{0}=0 está definido: as linguagens suportadas pelo Tree-sitter são analisadas de forma estrutural.</value></data>
   <data name="TreeSitterUnavailable" xml:space="preserve"><value>Tree-sitter parcialmente indisponível</value></data>
   <data name="TreeSitterUnavailableHint" xml:space="preserve"><value>Foram carregadas {0} de {1} gramáticas neste computador; as linguagens cuja gramática não foi carregada são analisadas de forma estrutural (o motivo aparece na respetiva linha).</value></data>
-  <data name="TreeSitterFallbackOff" xml:space="preserve"><value>O Tree-sitter está desligado</value></data>
+  <data name="TreeSitterFallbackOff" xml:space="preserve"><value>O Tree-sitter está desativado</value></data>
   <data name="TreeSitterFallbackUnavailable" xml:space="preserve"><value>O Tree-sitter não foi carregado</value></data>
   <!-- Runtime follow-ups: one-slot and energy-saving hints, queue and loading reasons in the chat, release notes in the chat -->
   <data name="AiRtEnergyOffHint" xml:space="preserve"><value>A poupança de energia descarrega os modelos que ninguém usou durante algum tempo para libertar memória e energia; voltam a carregar automaticamente quando são necessários.</value></data>
@@ -4275,7 +4275,7 @@
   <data name="ModelPickerFailedNoReason" xml:space="preserve"><value>Falha ao carregar</value></data>
   <data name="ModelPickerEndpoint" xml:space="preserve"><value>Executa num endpoint externo ({0})</value></data>
   <data name="ModelPickerNotLoadedAuto" xml:space="preserve"><value>Não carregado — carrega automaticamente quando envia</value></data>
-  <data name="ModelPickerNotLoadedManual" xml:space="preserve"><value>Não carregado — o carregamento automático está desligado</value></data>
+  <data name="ModelPickerNotLoadedManual" xml:space="preserve"><value>Não carregado — o carregamento automático está desativado</value></data>
   <data name="ModelPickerAbout" xml:space="preserve"><value>cerca de {0}</value></data>
   <data name="ModelPickerSingleSlot" xml:space="preserve"><value>1 chat de cada vez</value></data>
   <data name="ModelPickerSlotsAfterLoad" xml:space="preserve"><value>{0, plural, one {# chat} other {# chats}} ao mesmo tempo depois de carregado</value></data>
@@ -4297,13 +4297,13 @@
   <data name="ModelPickerUnavailable" xml:space="preserve"><value>Não disponível</value></data>
   <data name="ModelPickerFreeNow" xml:space="preserve"><value>Livre agora: {0}</value></data>
   <data name="ModelPickerFreeNowHint" xml:space="preserve"><value>Este modelo responde imediatamente — mude para ele</value></data>
-  <data name="ModelIconThinkOn" xml:space="preserve"><value>Pensa passo a passo — Pensar está ligado</value></data>
-  <data name="ModelIconThinkOff" xml:space="preserve"><value>Pode pensar passo a passo — Pensar está desligado</value></data>
+  <data name="ModelIconThinkOn" xml:space="preserve"><value>Pensa passo a passo — Pensar está ativado</value></data>
+  <data name="ModelIconThinkOff" xml:space="preserve"><value>Pode pensar passo a passo — Pensar está desativado</value></data>
   <data name="ModelIconNoThink" xml:space="preserve"><value>Não pensa passo a passo</value></data>
   <!-- GPU placement: per-model device pinning, placement plugins, instances -->
   <data name="AiPlDevice" xml:space="preserve"><value>Dispositivo</value></data>
   <data name="AiPlDeviceAutomatic" xml:space="preserve"><value>Automático (escolha global)</value></data>
-  <data name="AiPlDeviceAutomaticCpu" xml:space="preserve"><value>Automático (CPU: aceleração por GPU desligada)</value></data>
+  <data name="AiPlDeviceAutomaticCpu" xml:space="preserve"><value>Automático (CPU: aceleração por GPU desativada)</value></data>
   <data name="AiPlDeviceAutomaticOf" xml:space="preserve"><value>Automático ({0})</value></data>
   <data name="AiPlCpuOnly" xml:space="preserve"><value>Apenas CPU</value></data>
   <data name="AiPlDeviceMissingOption" xml:space="preserve"><value>{0} (não detetado)</value></data>
@@ -4497,7 +4497,7 @@
   <data name="Svc_ChatTooManyAnswers" xml:space="preserve"><value>Já tem {0} resposta(s) a ser escrita(s). Aguarde até que uma termine ou pare uma e pergunte novamente.</value></data>
   <data name="Svc_ChatAnswerInterrupted" xml:space="preserve"><value>O servidor foi reiniciado enquanto esta resposta estava a ser escrita. A parte escrita até então é mantida; regenere a resposta para obter uma completa.</value></data>
   <data name="AiDevAutomaticFollows" xml:space="preserve"><value>Automático (segue a definição global: {0})</value></data>
-  <data name="AiDevDefaultCpuOff" xml:space="preserve"><value>CPU, a aceleração por GPU está desligada</value></data>
+  <data name="AiDevDefaultCpuOff" xml:space="preserve"><value>CPU, a aceleração por GPU está desativada</value></data>
   <data name="AiDevDefaultCpu" xml:space="preserve"><value>CPU</value></data>
   <data name="AiDevFor" xml:space="preserve"><value>Dispositivo de {0}</value></data>
   <data name="AiDevUnusableSoftware" xml:space="preserve"><value>não utilizável: renderizador por software</value></data>
@@ -4544,7 +4544,7 @@
   <data name="AiPinReason_no_device" xml:space="preserve"><value>O llama.cpp não pode usar esta GPU (um renderizador por software ou anterior ao Vulkan 1.2).</value></data>
   <data name="AiRtTechnicalDetails" xml:space="preserve"><value>Detalhes técnicos</value></data>
   <data name="AiRtMakeRoomSuggest" xml:space="preserve"><value>Não havia espaço para este modelo. Com «Descarregar modelos inativos para dar lugar», os modelos inativos são descarregados automaticamente para ele.</value></data>
-  <data name="AiRtMakeRoomTurnOn" xml:space="preserve"><value>Ligar</value></data>
+  <data name="AiRtMakeRoomTurnOn" xml:space="preserve"><value>Ativar</value></data>
   <data name="AiEventsTitle" xml:space="preserve"><value>Eventos dos modelos</value></data>
   <data name="AiEventsSubtitle" xml:space="preserve"><value>Cada carregamento, descarregamento, falha e alternativa dos modelos locais, do mais recente para o mais antigo. {0}</value></data>
   <data name="AiEventsKeptDays" xml:space="preserve"><value>Os eventos com mais de {0, plural, one {# dia} other {# dias}} são eliminados.</value></data>
@@ -4638,7 +4638,7 @@
   <data name="ConnectorLastCheckPassed" xml:space="preserve"><value>pronto para aprovisionar bases de dados de projetos</value></data>
   <data name="ConnectorLastCheckFailed" xml:space="preserve"><value>não está pronto (veja as verificações)</value></data>
   <data name="ConnectorCheckSchedule" xml:space="preserve"><value>Verificada automaticamente a cada {0, plural, one {# minuto} other {# minutos}}; os administradores são notificados quando uma verificação falha.</value></data>
-  <data name="ConnectorCheckScheduleOff" xml:space="preserve"><value>As verificações automáticas estão desligadas (ContextIndex:Storage:ConnectorCheckIntervalMinutes = 0).</value></data>
+  <data name="ConnectorCheckScheduleOff" xml:space="preserve"><value>As verificações automáticas estão desativadas (ContextIndex:Storage:ConnectorCheckIntervalMinutes = 0).</value></data>
   <data name="ConnectorTriggerScheduled" xml:space="preserve"><value>automática</value></data>
   <data name="ConnectorTriggerSave" xml:space="preserve"><value>ao guardar</value></data>
   <data name="ConnectorTriggerManual" xml:space="preserve"><value>teste manual</value></data>
@@ -5730,7 +5730,7 @@
   <data name="LuNotAvailable" xml:space="preserve"><value>Não disponível neste sistema</value></data>
   <data name="LuNotMatchedHint" xml:space="preserve"><value>A monitorização do sistema indica as GPU desta máquina, mas nenhuma pode ser identificada como esta.</value></data>
   <data name="LuNoGpuMetricsHint" xml:space="preserve"><value>Este sistema operativo ou controlador não indica aqui a carga da GPU (por exemplo, macOS ou um contentor).</value></data>
-  <data name="LuMonitoringOff" xml:space="preserve"><value>A monitorização do sistema está desligada</value></data>
+  <data name="LuMonitoringOff" xml:space="preserve"><value>A monitorização do sistema está desativada</value></data>
   <data name="LuRemoteHint" xml:space="preserve"><value>O seu hardware não é visível a partir daqui.</value></data>
   <data name="LuProcessCpu" xml:space="preserve"><value>CPU (processo)</value></data>
   <data name="LuProcessCpuHint" xml:space="preserve"><value>Todo o processo do ContextIndex: todos os modelos, a indexação e os pedidos em conjunto.</value></data>
@@ -5765,7 +5765,7 @@
   <data name="EmbHwDirectMlNeeded" xml:space="preserve"><value>Este Windows fornece o DirectML {0}; os embeddings em GPU requerem {1} ou mais recente. Atualize para o Windows 11 atual ou instale o pacote redistribuível do DirectML da Microsoft.</value></data>
   <data name="EmbHwDirectMlHow" xml:space="preserve"><value>O ContextIndex transfere o pacote NuGet oficial {0} {1} ({2}) de nuget.org, verifica-o com o SHA-512 do catálogo NuGet e mostra a sua licença. Só depois de a aceitar é que o DirectML.dll é guardado no diretório de dados; nada mais muda no sistema.</value></data>
   <data name="EmbHwDirectMlWaiting" xml:space="preserve"><value>Uma transferência verificada aguarda a aceitação da sua licença.</value></data>
-  <data name="EmbHwDirectMlCannotInstall" xml:space="preserve"><value>O pacote redistribuível não pode ser instalado aqui (a sua transferência está desligada ou não existe pacote para este processador). Os embeddings em GPU requerem o Windows 11 atual.</value></data>
+  <data name="EmbHwDirectMlCannotInstall" xml:space="preserve"><value>O pacote redistribuível não pode ser instalado aqui (a sua transferência está desativada ou não existe pacote para este processador). Os embeddings em GPU requerem o Windows 11 atual.</value></data>
   <data name="EmbHwDirectMlDownload" xml:space="preserve"><value>Transferir o DirectML…</value></data>
   <data name="EmbHwDirectMlDiscard" xml:space="preserve"><value>Descartar a transferência</value></data>
   <data name="EmbHwDirectMlInUse" xml:space="preserve"><value>DirectML em uso: {0} ({1})</value></data>

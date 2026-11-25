@@ -29,7 +29,7 @@ Kullanıcıların gördükleri ve yaptıkları (ikinci adım, profillerine yönt
   ]}
 />
 
-1. <span class="ci-ui">Kaydet</span> ve <span class="ci-ui">Değişiklikleri at</span>. Değişiklikler kaydedildiğinde uygulanır: <span class="ci-ui">Oturum açma ilkesi kaydedildi.</span>
+1. <span class="ci-ui">Kaydet</span> ve <span class="ci-ui">Değişiklikleri at</span>. Değişiklikler kaydedildiğinde uygulanır: <span class="ci-ui">Oturum açma politikası kaydedildi.</span>
 2. <span class="ci-ui">Kimin ikinci faktöre ihtiyacı var</span> ve hatırlanan cihazlar ([aşağıda](#who-needs-a-second-factor)).
 3. <span class="ci-ui">İzin verilen yöntemler</span> ([aşağıda](#allowed-methods)).
 4. <span class="ci-ui">SMS sağlayıcısı</span> ([aşağıda](#sms-provider)).
@@ -182,7 +182,7 @@ Bu sayfada kaydedilen her değişiklik `sign-in.policy-updated` olarak, her bir 
 SMS gizli bilgisinin saklanması veya kaldırılması `sign-in.secret-stored` / `sign-in.secret-removed` olarak (değer hiçbir zaman kaydedilmez);
 test SMS'i ise maskelenmiş numara ve sonuçla birlikte `sign-in.sms-tested` olarak kaydedilir. Oturum açma işlemleri faktörlerini kaydeder
 (`login.succeeded`, örneğin `password + totp`, `passkey`, `sign-in link + sms`, `password + remembered device`) ve kullanıcının yöntemlerindeki
-her değişiklik `user.sign-in-method-*` olarak denetim günlüğüne kaydedilir; hiçbir zaman kod, anahtar veya token içermez. İlke değişiklikleri,
+her değişiklik `user.sign-in-method-*` olarak denetim günlüğüne kaydedilir; hiçbir zaman kod, anahtar veya token içermez. Politika değişiklikleri,
 sağlayıcı gizli bilgileri ve sıfırlama işlemleri, diğer yönetim değişiklikleri gibi yöneticilere bildirilir. Tam liste:
 [Güvenlik ve Denetim](./security-and-audit).
 

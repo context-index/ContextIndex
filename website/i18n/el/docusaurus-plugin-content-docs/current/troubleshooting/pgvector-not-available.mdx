@@ -6,7 +6,7 @@ description: "Ο διακομιστής PostgreSQL δεν διαθέτει τη�
 import Screenshot from '@site/src/components/Screenshot';
 
 Το ContextIndex μπορεί να χρησιμοποιήσει μόνο διακομιστή PostgreSQL που διαθέτει την επέκταση **pgvector**. Όταν αυτή λείπει ή όταν οι νέες βάσεις δεδομένων
-δεν μπορούν να την ενεργοποιήσουν, οι έλεγχοι σύνδεσης αποτυγχάνουν και η PostgreSQL δεν μπορεί να επιλεγεί. Η SQLite δεν επηρεάζεται: δεν χρειάζεται τίποτε από αυτά.
+δεν μπορούν να την ενεργοποιήσουν, οι έλεγχοι σύνδεσης αποτυγχάνουν και το PostgreSQL δεν μπορεί να επιλεγεί. Το SQLite δεν επηρεάζεται: δεν χρειάζεται τίποτε από αυτά.
 
 ## Τι βλέπετε {#what-you-see}
 
@@ -29,7 +29,7 @@ import Screenshot from '@site/src/components/Screenshot';
 
 | Έλεγχος | Κατάσταση | Μήνυμα | Σημασία |
 |---|---|---|---|
-| Το pgvector είναι διαθέσιμο | <span class="ci-ui">Απέτυχε</span> | <span class="ci-msg">Η επέκταση pgvector δεν είναι εγκατεστημένη στον διακομιστή. Εγκαταστήστε το πακέτο pgvector για αυτήν την έκδοση της PostgreSQL.</span> | Ο διακομιστής δεν διαθέτει τα αρχεία του pgvector. [Εγκαταστήστε το pgvector](#install-pgvector). |
+| Το pgvector είναι διαθέσιμο | <span class="ci-ui">Απέτυχε</span> | <span class="ci-msg">Η επέκταση pgvector δεν είναι εγκατεστημένη στον διακομιστή. Εγκαταστήστε το πακέτο pgvector για αυτήν την έκδοση του PostgreSQL.</span> | Ο διακομιστής δεν διαθέτει τα αρχεία του pgvector. [Εγκαταστήστε το pgvector](#install-pgvector). |
 | pgvector σε νέες βάσεις δεδομένων | <span class="ci-ui">Άγνωστο – δεν δοκιμάστηκε</span> | <span class="ci-msg">Δεν δοκιμάστηκε (το pgvector δεν είναι διαθέσιμο).</span> | Προκύπτει από την παραπάνω γραμμή. |
 | Το pgvector είναι διαθέσιμο | <span class="ci-ui">Επαληθεύτηκε</span> | <span class="ci-msg">Το pgvector 0.8.7 είναι διαθέσιμο.</span> | Είναι εγκατεστημένο (η έκδοση που υπάρχει στον διακομιστή). |
 | pgvector σε νέες βάσεις δεδομένων | <span class="ci-ui">Επαληθεύτηκε</span> | <span class="ci-msg">Το pgvector 0.8.7 είναι εγκατεστημένο στην template1: οι νέες βάσεις δεδομένων έργων το κληρονομούν.</span> | Η συνιστώμενη κατάσταση για έναν ρόλο με CREATEDB. |
@@ -46,26 +46,26 @@ EXTENSION vector;</span>
 ## Γιατί το ContextIndex χρειάζεται το pgvector {#why-contextindex-needs-pgvector}
 
 Το ContextIndex αποθηκεύει μια **ενσωμάτωση** (ένα διάνυσμα αριθμών που περιγράφει το νόημα ενός κειμένου) για κάθε τμήμα κώδικα και
-τεκμηρίωσης που ευρετηριάζει. Η σημασιολογική και η υβριδική αναζήτηση βρίσκουν τα τμήματα των οποίων τα διανύσματα είναι πιο κοντά στο διάνυσμα της ερώτησής σας. Στην
+τεκμηρίωσης που ευρετηριάζει. Η σημασιολογική και η υβριδική αναζήτηση βρίσκουν τα τμήματα των οποίων τα διανύσματα είναι πιο κοντά στο διάνυσμα της ερώτησής σας. Στο
 PostgreSQL, αυτά τα διανύσματα αποθηκεύονται σε στήλες τύπου `vector` και αναζητούνται μέσω ενός ευρετηρίου HNSW· και τα δύο παρέχονται από το pgvector. Κάθε βάση δεδομένων
 έργου εκτελεί την εντολή `CREATE EXTENSION IF NOT EXISTS vector` κατά τη δημιουργία της, επομένως η επέκταση πρέπει να είναι **εγκατεστημένη στον διακομιστή** και
 **να επιτρέπεται στις νέες βάσεις δεδομένων**.
 
 ## Εγκατάσταση του pgvector {#install-pgvector}
 
-Το pgvector εγκαθίσταται στον **διακομιστή βάσεων δεδομένων**, για την **ίδια κύρια έκδοση** με την PostgreSQL που εκτελείται. Βρείτε πρώτα την έκδοση:
+Το pgvector εγκαθίσταται στον **διακομιστή βάσεων δεδομένων**, για την **ίδια κύρια έκδοση** με το PostgreSQL που εκτελείται. Βρείτε πρώτα την έκδοση:
 
 ```sql
 SELECT version();
 SHOW server_version;
 ```
 
-Αντικαταστήστε το `19` στις παρακάτω εντολές με τη δική σας κύρια έκδοση (για παράδειγμα `17` ή `18`). Δεν χρειάζεται επανεκκίνηση της PostgreSQL μετά την
+Αντικαταστήστε το `19` στις παρακάτω εντολές με τη δική σας κύρια έκδοση (για παράδειγμα `17` ή `18`). Δεν χρειάζεται επανεκκίνηση του PostgreSQL μετά την
 εγκατάσταση. Οι εντολές ακολουθούν το [README του pgvector](https://github.com/pgvector/pgvector#installation) (έκδοση 0.8.7).
 
 ### Windows (πρόγραμμα εγκατάστασης EDB) {#windows-edb-installer}
 
-Το πρόγραμμα εγκατάστασης EDB της PostgreSQL δεν περιλαμβάνει το pgvector· μεταγλωττίστε το από τον πηγαίο κώδικα με τα εργαλεία C++ της Microsoft.
+Το πρόγραμμα εγκατάστασης EDB του PostgreSQL δεν περιλαμβάνει το pgvector· μεταγλωττίστε το από τον πηγαίο κώδικα με τα εργαλεία C++ της Microsoft.
 
 1. Εγκαταστήστε τα [εργαλεία δόμησης C++ του Visual Studio](https://learn.microsoft.com/en-us/cpp/build/building-on-the-command-line?view=msvc-170#download-and-install-the-tools)
    (τον φόρτο εργασίας **Ανάπτυξη εφαρμογών επιφάνειας εργασίας με C++**) και το [Git](https://git-scm.com/).
@@ -83,14 +83,14 @@ SHOW server_version;
 
 | Πρόβλημα (από το README του pgvector) | Λύση |
 |---|---|
-| `Cannot open include file: 'postgres.h': No such file or directory` | Το `PGROOT` είναι λανθασμένο: πρέπει να είναι ο φάκελος της δικής σας έκδοσης της PostgreSQL. |
+| `Cannot open include file: 'postgres.h': No such file or directory` | Το `PGROOT` είναι λανθασμένο: πρέπει να είναι ο φάκελος της δικής σας έκδοσης του PostgreSQL. |
 | `error C2196: case value '4' already used` | Χρησιμοποιήστε το **x64** Native Tools Command Prompt, εκτελέστε την εντολή `nmake /F Makefile.win clean` και έπειτα μεταγλωττίστε ξανά. |
 | `unresolved external symbol float_to_shortest_decimal_bufn` | PostgreSQL 17.0 έως 17.2: αναβαθμίστε στην έκδοση 17.3 ή νεότερη. |
 | `Access is denied` | Εκτελέστε τη γραμμή εντολών ως διαχειριστής. |
 
 ### Debian και Ubuntu (APT) {#debian-and-ubuntu-apt}
 
-Αφού ρυθμίσετε το [αποθετήριο APT της PostgreSQL](https://wiki.postgresql.org/wiki/Apt):
+Αφού ρυθμίσετε το [αποθετήριο APT του PostgreSQL](https://wiki.postgresql.org/wiki/Apt):
 
 ```bash
 sudo apt install postgresql-19-pgvector
@@ -98,7 +98,7 @@ sudo apt install postgresql-19-pgvector
 
 ### Red Hat, Rocky, Alma, Fedora (DNF / Yum) {#red-hat-rocky-alma-fedora-dnf--yum}
 
-Αφού ρυθμίσετε το [αποθετήριο Yum της PostgreSQL](https://www.postgresql.org/download/linux/redhat/):
+Αφού ρυθμίσετε το [αποθετήριο Yum του PostgreSQL](https://www.postgresql.org/download/linux/redhat/):
 
 ```bash
 sudo dnf install pgvector_19
@@ -124,13 +124,13 @@ make
 make install # may need sudo
 ```
 
-Αν είναι εγκατεστημένες πολλές εκδόσεις της PostgreSQL, υποδείξτε στη διαδικασία μεταγλώττισης τη σωστή έκδοση με την εντολή `export PG_CONFIG=/path/to/pg_config` (για
+Αν είναι εγκατεστημένες πολλές εκδόσεις του PostgreSQL, υποδείξτε στη διαδικασία μεταγλώττισης τη σωστή έκδοση με την εντολή `export PG_CONFIG=/path/to/pg_config` (για
 παράδειγμα `/usr/lib/postgresql/19/bin/pg_config`) και χρησιμοποιήστε την εντολή `sudo --preserve-env=PG_CONFIG make install`. Αν λείπει το `postgres.h`,
 σημαίνει ότι λείπουν τα αρχεία ανάπτυξης του διακομιστή: `sudo apt install postgresql-server-dev-19`.
 
 ### Docker {#docker}
 
-Χρησιμοποιήστε την επίσημη εικόνα του pgvector αντί για την απλή εικόνα `postgres`· πρόκειται για την ίδια PostgreSQL με την προσθήκη του pgvector:
+Χρησιμοποιήστε την επίσημη εικόνα του pgvector αντί για την απλή εικόνα `postgres`· πρόκειται για το ίδιο PostgreSQL με την προσθήκη του pgvector:
 
 ```bash
 docker pull pgvector/pgvector:pg19
@@ -140,7 +140,7 @@ docker pull pgvector/pgvector:pg19
 `pgvector/pgvector:0.8.7-pg17`, με σταθερό προσδιορισμό μέσω digest. Διατηρήστε τον
 τόμο δεδομένων όταν αλλάζετε την εικόνα ενός υπάρχοντος κοντέινερ σε αυτήν και χρησιμοποιήστε την ίδια κύρια έκδοση.
 
-### Διαχειριζόμενη PostgreSQL στο cloud {#managed-postgresql-in-the-cloud}
+### Διαχειριζόμενο PostgreSQL στο cloud {#managed-postgresql-in-the-cloud}
 
 Οι περισσότεροι πάροχοι προσφέρουν το pgvector με το όνομα επέκτασης `vector`. Συνήθως πρέπει να ενεργοποιηθεί για κάθε βάση δεδομένων από τον
 ρόλο διαχειριστή του παρόχου, επειδή αυτός ο ρόλος δεν είναι πραγματικός υπερχρήστης:
@@ -251,7 +251,7 @@ Do not suggest disabling authentication or making the role a superuser.
 
 | Σύμπτωμα | Αιτία | Λύση |
 |---|---|---|
-| Έχει εγκατασταθεί, αλλά ο έλεγχος <span class="ci-ui">Το pgvector είναι διαθέσιμο</span> εξακολουθεί να αποτυγχάνει | Το pgvector μεταγλωττίστηκε ή εγκαταστάθηκε για **άλλη** έκδοση της PostgreSQL (πολλές εκδόσεις στο σύστημα). | Εγκαταστήστε το για την έκδοση που αναφέρει η εντολή `SELECT version();` (`PGROOT` στα Windows, `PG_CONFIG` σε Linux και macOS, το πακέτο με τον σωστό αριθμό). |
+| Έχει εγκατασταθεί, αλλά ο έλεγχος <span class="ci-ui">Το pgvector είναι διαθέσιμο</span> εξακολουθεί να αποτυγχάνει | Το pgvector μεταγλωττίστηκε ή εγκαταστάθηκε για **άλλη** έκδοση του PostgreSQL (πολλές εκδόσεις στο σύστημα). | Εγκαταστήστε το για την έκδοση που αναφέρει η εντολή `SELECT version();` (`PGROOT` στα Windows, `PG_CONFIG` σε Linux και macOS, το πακέτο με τον σωστό αριθμό). |
 | `could not open extension control file ".../vector.control"` κατά την εκτέλεση της εντολής `CREATE EXTENSION` | Όπως παραπάνω: τα αρχεία δεν βρίσκονται στον φάκελο επεκτάσεων αυτού του διακομιστή. | Όπως παραπάνω. |
 | `permission denied to create extension "vector"` | Ο ρόλος δεν είναι υπερχρήστης και το pgvector δεν είναι αξιόπιστο. | [Ενεργοποιήστε το στην template1](#enable-pgvector-for-new-databases-template1) ως υπερχρήστης. |
 | Docker: το pgvector εξακολουθεί να λείπει μετά την αλλαγή της εικόνας | Το κοντέινερ εξακολουθεί να εκτελεί την παλιά εικόνα. | Δημιουργήστε ξανά το κοντέινερ (`docker compose up -d --force-recreate`), διατηρώντας τον τόμο δεδομένων. |

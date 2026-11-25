@@ -119,7 +119,7 @@ Yaptıkları:
 ## Ekran görüntüsü oluşturucusu {#the-screenshot-generator}
 
 Tüm ekran görüntüleri **gerçek uygulamadan** alınır: `tools/showcase` (çözümün bir parçası değildir), bu deponun derlemesindeki gerçek web
-uygulamasını yeni veri dizinleriyle, kullanılmayan bir geri döngü (loopback) bağlantı noktasında barındırır, Playwright (Chromium) ile çalıştırır ve görselleri birleştirir.
+uygulamasını yeni veri dizinleriyle, kullanılmayan bir geri döngü (loopback) portunda barındırır, Playwright (Chromium) ile çalıştırır ve görselleri birleştirir.
 İki senaryosu vardır.
 
 ### Belge ekran görüntüleri (`--scenario docs`) {#documentation-screenshots}
