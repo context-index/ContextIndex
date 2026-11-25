@@ -25,8 +25,8 @@
   <data name="ThemeDark" xml:space="preserve"><value>Tema escuro</value></data>
   <data name="UiKitSubtitle" xml:space="preserve"><value>Todos os componentes e estados em ambos os temas, para revisão de design. Apenas valores de exemplo.</value></data>
   <data name="UiKit" xml:space="preserve"><value>Kit de IU</value></data>
-  <data name="PathNestedHint" xml:space="preserve"><value>Dentro da pasta '{0}' ({1}): os seus ficheiros já são abrangidos aí.</value></data>
-  <data name="PathDuplicateHint" xml:space="preserve"><value>Mesma pasta que '{0}': remova uma delas.</value></data>
+  <data name="PathNestedHint" xml:space="preserve"><value>Dentro da pasta «{0}» ({1}): os seus ficheiros já são abrangidos aí.</value></data>
+  <data name="PathDuplicateHint" xml:space="preserve"><value>Mesma pasta que «{0}»: remova uma delas.</value></data>
   <data name="LastUsedAgo" xml:space="preserve"><value>utilizada {0}</value></data>
   <data name="ZoomOut" xml:space="preserve"><value>Reduzir zoom</value></data>
   <data name="ZoomIn" xml:space="preserve"><value>Aumentar zoom</value></data>
@@ -583,12 +583,12 @@
   <data name="DefaultSearchMode" xml:space="preserve"><value>Modo de pesquisa predefinido</value></data>
   <data name="Definitions" xml:space="preserve"><value>Definições de código</value></data>
   <data name="DeleteNamed" xml:space="preserve"><value>Eliminar {0}</value></data>
-  <data name="DeleteProfileConfirm" xml:space="preserve"><value>Eliminar o perfil de embedding "{0}"? Os respetivos vetores são removidos na próxima execução de indexação.</value></data>
+  <data name="DeleteProfileConfirm" xml:space="preserve"><value>Eliminar o perfil de embedding «{0}»? Os respetivos vetores são removidos na próxima execução de indexação.</value></data>
   <data name="DeleteProject" xml:space="preserve"><value>Eliminar projeto</value></data>
-  <data name="DeleteProjectConfirm" xml:space="preserve"><value>Eliminar o projeto "{0}" e todos os respetivos dados de índice? Os ficheiros de origem e os repositórios originais nunca são alterados.</value></data>
+  <data name="DeleteProjectConfirm" xml:space="preserve"><value>Eliminar o projeto «{0}» e todos os respetivos dados de índice? Os ficheiros de origem e os repositórios originais nunca são alterados.</value></data>
   <data name="DeleteProjectHint" xml:space="preserve"><value>Remove a configuração do projeto e os respetivos dados indexados. As pastas de origem e os repositórios são só de leitura para o ContextIndex e nunca são modificados nem eliminados.</value></data>
   <data name="DeleteProjectNamed" xml:space="preserve"><value>Eliminar o projeto {0}</value></data>
-  <data name="DeleteUserConfirm" xml:space="preserve"><value>Eliminar o utilizador "{0}"? As respetivas chaves de API são revogadas.</value></data>
+  <data name="DeleteUserConfirm" xml:space="preserve"><value>Eliminar o utilizador «{0}»? As respetivas chaves de API são revogadas.</value></data>
   <data name="DependencyGraphOf" xml:space="preserve"><value>Grafo de dependências de {0}</value></data>
   <data name="DeploymentMode" xml:space="preserve"><value>Modo de implementação</value></data>
   <data name="Depth" xml:space="preserve"><value>Profundidade</value></data>
@@ -784,7 +784,7 @@
   <data name="IntervalMinutes" xml:space="preserve"><value>Intervalo (minutos)</value></data>
   <data name="IntervalMinutesHint" xml:space="preserve"><value>Vazio = predefinição do sistema</value></data>
   <data name="IpAddress" xml:space="preserve"><value>Endereço IP</value></data>
-  <data name="KeyRevoked" xml:space="preserve"><value>Chave de API "{0}" revogada.</value></data>
+  <data name="KeyRevoked" xml:space="preserve"><value>Chave de API «{0}» revogada.</value></data>
   <data name="Keys" xml:space="preserve"><value>Chaves</value></data>
   <data name="KindCode" xml:space="preserve"><value>Código</value></data>
   <data name="KindDocumentation" xml:space="preserve"><value>Documentação</value></data>
@@ -930,11 +930,11 @@
   <data name="ProcessUptime" xml:space="preserve"><value>Tempo de atividade</value></data>
   <data name="Processors" xml:space="preserve"><value>Processadores</value></data>
   <data name="Profile" xml:space="preserve"><value>Perfil</value></data>
-  <data name="ProfileDeleted" xml:space="preserve"><value>Perfil "{0}" eliminado.</value></data>
+  <data name="ProfileDeleted" xml:space="preserve"><value>Perfil «{0}» eliminado.</value></data>
   <data name="ProfileDisabledOrMissing" xml:space="preserve"><value>O perfil está desativado ou não existe.</value></data>
   <data name="ProfileFacts" xml:space="preserve"><value>{0} dimensões · {1} tokens · lote {2}</value></data>
   <data name="ProfileId" xml:space="preserve"><value>Id do perfil</value></data>
-  <data name="ProfileIdExists" xml:space="preserve"><value>Já existe um perfil com o id "{0}".</value></data>
+  <data name="ProfileIdExists" xml:space="preserve"><value>Já existe um perfil com o id «{0}».</value></data>
   <data name="ProfileIdHint" xml:space="preserve"><value>Letras minúsculas, dígitos, '-', '_' ou '.'</value></data>
   <data name="ProfileIdInvalid" xml:space="preserve"><value>O id do perfil só pode conter letras, dígitos, '-', '_' e '.'.</value></data>
   <data name="ProfileSaved" xml:space="preserve"><value>Perfil de embedding guardado.</value></data>
@@ -942,11 +942,11 @@
   <data name="ProfileTestResult" xml:space="preserve"><value>{0} · embedding de exemplo com {1} dimensões</value></data>
   <data name="ProjectAccess" xml:space="preserve"><value>Acesso a projetos</value></data>
   <data name="ProjectCreated" xml:space="preserve"><value>Projeto criado. Adicione, a seguir, as pastas de origem.</value></data>
-  <data name="ProjectDeleted" xml:space="preserve"><value>Projeto "{0}" eliminado. Os ficheiros de origem não foram alterados.</value></data>
+  <data name="ProjectDeleted" xml:space="preserve"><value>Projeto «{0}» eliminado. Os ficheiros de origem não foram alterados.</value></data>
   <data name="ProjectId" xml:space="preserve"><value>Id do projeto</value></data>
   <data name="ProjectIdHint" xml:space="preserve"><value>Letras minúsculas, dígitos, '-' ou '_'. Não pode ser alterado posteriormente.</value></data>
   <data name="ProjectIdImmutable" xml:space="preserve"><value>O id não pode ser alterado.</value></data>
-  <data name="ProjectNotFound" xml:space="preserve"><value>O projeto "{0}" não foi encontrado ou não tem acesso ao mesmo.</value></data>
+  <data name="ProjectNotFound" xml:space="preserve"><value>O projeto «{0}» não foi encontrado ou não tem acesso ao mesmo.</value></data>
   <data name="ProjectPermissions" xml:space="preserve"><value>Permissões de projeto</value></data>
   <data name="ProjectPermissionsHint" xml:space="preserve"><value>Conceda acesso de leitura ou de gestão por projeto (ou * para todos os projetos) a utilizadores, funções ou grupos do fornecedor de identidade. A função de um utilizador limita cada concessão: Gerir só tem efeito para responsáveis de manutenção e conta como Ler para leitores, também através de grupos.</value></data>
   <data name="ProjectReadOnly" xml:space="preserve"><value>Pode ler este projeto, mas não alterar a respetiva configuração.</value></data>
@@ -987,7 +987,7 @@
   <data name="RemoteUrlHint" xml:space="preserve"><value>https://, ssh://, git@host:path ou file://</value></data>
   <data name="Remove" xml:space="preserve"><value>Remover</value></data>
   <data name="RemoveFolder" xml:space="preserve"><value>Remover pasta</value></data>
-  <data name="RemoveFolderConfirm" xml:space="preserve"><value>Remover a pasta "{0}"? Os respetivos dados indexados são eliminados ao guardar. A pasta em si não é alterada.</value></data>
+  <data name="RemoveFolderConfirm" xml:space="preserve"><value>Remover a pasta «{0}»? Os respetivos dados indexados são eliminados ao guardar. A pasta em si não é alterada.</value></data>
   <data name="RemoveLink" xml:space="preserve"><value>Remover ligação</value></data>
   <data name="RenderDiagram" xml:space="preserve"><value>Renderizar diagrama</value></data>
   <data name="ReportsSubtitle" xml:space="preserve"><value>Estatísticas de conhecimento, indexação e utilização; exportar como HTML ou PDF.</value></data>
@@ -1001,12 +1001,12 @@
   <data name="RestoreDefaults" xml:space="preserve"><value>Restaurar predefinições</value></data>
   <data name="RestoreDefaultsConfirm" xml:space="preserve"><value>Carregar os valores predefinidos no formulário? Nada é guardado até clicar em Guardar.</value></data>
   <data name="Result" xml:space="preserve"><value>Resultado</value></data>
-  <data name="ResultsSummary" xml:space="preserve"><value>{0, plural, one {# resultado} other {# resultados}} para "{1}"</value></data>
+  <data name="ResultsSummary" xml:space="preserve"><value>{0, plural, one {# resultado} other {# resultados}} para «{1}»</value></data>
   <data name="ReviewedPluginHash" xml:space="preserve"><value>&lt;SHA-256 do assembly do plugin revisto&gt;</value></data>
   <data name="Revision" xml:space="preserve"><value>Revisão</value></data>
   <data name="RevisionHint" xml:space="preserve"><value>Faz parte da identidade do espaço vetorial</value></data>
   <data name="Revoke" xml:space="preserve"><value>Revogar</value></data>
-  <data name="RevokeKeyConfirm" xml:space="preserve"><value>Revogar a chave de API "{0}" ({1}…)? Os clientes que a utilizam perdem o acesso imediatamente.</value></data>
+  <data name="RevokeKeyConfirm" xml:space="preserve"><value>Revogar a chave de API «{0}» ({1}…)? Os clientes que a utilizam perdem o acesso imediatamente.</value></data>
   <data name="RevokeKeyNamed" xml:space="preserve"><value>Revogar {0}</value></data>
   <data name="RevokePermissionConfirm" xml:space="preserve"><value>Revogar a permissão de {0} em {1}?</value></data>
   <data name="Revoked" xml:space="preserve"><value>Revogada</value></data>
@@ -1234,7 +1234,7 @@
   <data name="PluginApprovalNoFile" xml:space="preserve"><value>Nenhum ficheiro correspondente no diretório de plugins.</value></data>
   <data name="PluginNoApprovals" xml:space="preserve"><value>Nenhum plugin está aprovado.</value></data>
   <data name="PluginApproveTitle" xml:space="preserve"><value>Aprovar plugin</value></data>
-  <data name="PluginConfirmIdLabel" xml:space="preserve"><value>Escreva o id do plugin "{0}" para confirmar</value></data>
+  <data name="PluginConfirmIdLabel" xml:space="preserve"><value>Escreva o id do plugin «{0}» para confirmar</value></data>
   <data name="PluginConfirmIdHint" xml:space="preserve"><value>A aprovação abrange exatamente os hashes mostrados acima.</value></data>
   <data name="PluginApprovalNote" xml:space="preserve"><value>Nota (opcional, p. ex. referência da revisão)</value></data>
   <data name="PluginApproveAndActivate" xml:space="preserve"><value>Aprovar e ativar</value></data>
@@ -1292,9 +1292,9 @@
   <data name="Svc_ProjectDescriptionTooLong" xml:space="preserve"><value>A descrição está limitada a 2000 caracteres.</value></data>
   <data name="Svc_ProjectIntervalRange" xml:space="preserve"><value>O intervalo tem de estar entre 1 e 10080 minutos.</value></data>
   <data name="Svc_ProjectTooManyFolders" xml:space="preserve"><value>Um projeto pode ter, no máximo, 64 pastas de origem.</value></data>
-  <data name="Svc_FolderNameDuplicate" xml:space="preserve"><value>O nome de pasta '{0}' é utilizado duas vezes.</value></data>
-  <data name="Svc_FolderConfiguredTwice" xml:space="preserve"><value>A pasta '{0}' está configurada mais do que uma vez com o mesmo modo.</value></data>
-  <data name="Svc_LinkInvalidProjectId" xml:space="preserve"><value>Id de projeto ligado inválido '{0}'.</value></data>
+  <data name="Svc_FolderNameDuplicate" xml:space="preserve"><value>O nome de pasta «{0}» é utilizado duas vezes.</value></data>
+  <data name="Svc_FolderConfiguredTwice" xml:space="preserve"><value>A pasta «{0}» está configurada mais do que uma vez com o mesmo modo.</value></data>
+  <data name="Svc_LinkInvalidProjectId" xml:space="preserve"><value>Id de projeto ligado inválido «{0}».</value></data>
   <data name="Svc_LinkToItself" xml:space="preserve"><value>Um projeto não pode ligar-se a si próprio.</value></data>
   <data name="Svc_FolderNameInvalid" xml:space="preserve"><value>Utilize 1-63 letras minúsculas, dígitos, '-' ou '_'.</value></data>
   <data name="Svc_RemoteRefRequired" xml:space="preserve"><value>É necessário um branch, tag ou commit para espelhos remotos.</value></data>
@@ -1304,13 +1304,13 @@
   <data name="Svc_GitRefRequired" xml:space="preserve"><value>É necessário um branch, tag ou commit ao indexar uma ref Git.</value></data>
   <data name="Svc_GitRefInvalid" xml:space="preserve"><value>A ref Git contém caracteres não suportados.</value></data>
   <data name="Svc_FolderMaxFileSizeRange" xml:space="preserve"><value>O tamanho máximo de ficheiro tem de estar entre 1 KB e 100 MB.</value></data>
-  <data name="Svc_FolderExtensionInvalid" xml:space="preserve"><value>'{0}' não é uma extensão de ficheiro válida (p. ex. .md).</value></data>
+  <data name="Svc_FolderExtensionInvalid" xml:space="preserve"><value>«{0}» não é uma extensão de ficheiro válida (p. ex. .md).</value></data>
   <data name="Svc_FolderExcludesTooMany" xml:space="preserve"><value>Demasiados padrões de exclusão ou padrões demasiado longos.</value></data>
-  <data name="Svc_ProjectIdExists" xml:space="preserve"><value>Já existe um projeto com o id '{0}'.</value></data>
+  <data name="Svc_ProjectIdExists" xml:space="preserve"><value>Já existe um projeto com o id «{0}».</value></data>
   <data name="Svc_ProjectCreateAdminOnly" xml:space="preserve"><value>Só os administradores podem criar projetos.</value></data>
   <data name="Svc_ProjectDeleteAdminOnly" xml:space="preserve"><value>Só os administradores podem eliminar projetos.</value></data>
-  <data name="Svc_ProjectCannotManage" xml:space="preserve"><value>Não pode gerir o projeto '{0}'.</value></data>
-  <data name="Svc_ProjectNotFound" xml:space="preserve"><value>O projeto '{0}' não foi encontrado.</value></data>
+  <data name="Svc_ProjectCannotManage" xml:space="preserve"><value>Não pode gerir o projeto «{0}».</value></data>
+  <data name="Svc_ProjectNotFound" xml:space="preserve"><value>O projeto «{0}» não foi encontrado.</value></data>
   <data name="Svc_ProjectLocationAdminOnly" xml:space="preserve"><value>Só os administradores podem adicionar pastas ou alterar caminhos de pastas, modos Git, URLs remotos, referências Git, tipos, extensões de ficheiro, o tratamento do .gitignore ou âmbitos do conhecimento.</value></data>
   <data name="Svc_ProjectLinkRejected" xml:space="preserve"><value>Projeto desconhecido ou sem permissão para o ligar: {0}</value></data>
   <data name="Svc_WorktreeMixingBlocked" xml:space="preserve"><value>As pastas {0} são worktrees ou branches diferentes ({1}) do mesmo repositório Git e este servidor bloqueia a mistura das mesmas num projeto (definição «Mistura de worktrees»). Coloque cada worktree/branch no seu próprio projeto, indexe o outro branch como snapshot com commit (modo Git «Ref» com o nome do branch) ou desative uma das pastas.</value></data>
@@ -1346,16 +1346,16 @@
   <data name="Svc_SettingsGraphDepthInvalid" xml:space="preserve"><value>Os limites de profundidade do grafo são inválidos.</value></data>
   <data name="Svc_SettingsGraphNodesInvalid" xml:space="preserve"><value>Os limites de nós do grafo são inválidos.</value></data>
   <data name="Svc_SettingsRetentionRange" xml:space="preserve"><value>Os períodos de retenção estão fora do intervalo permitido.</value></data>
-  <data name="Svc_SettingsExtensionInvalid" xml:space="preserve"><value>'{0}' não é uma extensão válida.</value></data>
+  <data name="Svc_SettingsExtensionInvalid" xml:space="preserve"><value>«{0}» não é uma extensão válida.</value></data>
   <data name="Svc_SettingsTooManyExcludes" xml:space="preserve"><value>Demasiados padrões de exclusão.</value></data>
   <data name="Svc_ProfileIdRequired" xml:space="preserve"><value>É necessário um id de perfil com 1-64 caracteres.</value></data>
   <data name="Svc_ProfileProviderModelRequired" xml:space="preserve"><value>O fornecedor e o modelo são obrigatórios.</value></data>
   <data name="Svc_ProfileBatchSizeRange" xml:space="preserve"><value>O tamanho do lote tem de estar entre 1 e 256.</value></data>
   <data name="Svc_ProfileMaxTokensRange" xml:space="preserve"><value>O máximo de tokens de entrada tem de estar entre 16 e 8192.</value></data>
   <data name="Svc_ProfileInUse" xml:space="preserve"><value>O perfil é utilizado por, pelo menos, um projeto.</value></data>
-  <data name="Svc_EntityNotFound" xml:space="preserve"><value>Nenhuma entidade indexada corresponde a '{0}'.</value></data>
-  <data name="Svc_EntityAmbiguous" xml:space="preserve"><value>'{0}' corresponde a {1} entidades. Utilize uma das chaves.</value></data>
-  <data name="Svc_EntityNotATable" xml:space="preserve"><value>'{0}' corresponde a um elemento do tipo {1}, não a uma tabela ou vista.</value></data>
+  <data name="Svc_EntityNotFound" xml:space="preserve"><value>Nenhuma entidade indexada corresponde a «{0}».</value></data>
+  <data name="Svc_EntityAmbiguous" xml:space="preserve"><value>«{0}» corresponde a {1} entidades. Utilize uma das chaves.</value></data>
+  <data name="Svc_EntityNotATable" xml:space="preserve"><value>«{0}» corresponde a um elemento do tipo {1}, não a uma tabela ou vista.</value></data>
   <data name="Svc_MinimumCertaintyInvalid" xml:space="preserve"><value>minimumCertainty tem de ser verified, documented ou inferred.</value></data>
   <data name="NavOperationsDashboard" xml:space="preserve"><value>Painel de operações</value></data>
   <data name="NavSystemMonitor" xml:space="preserve"><value>Monitor do sistema</value></data>
@@ -1813,7 +1813,7 @@
   <data name="ReferenceEvaluationDone" xml:space="preserve"><value>Consultas de referência avaliadas.</value></data>
   <data name="DeleteReferenceQuery" xml:space="preserve"><value>Eliminar a consulta de referência {0}</value></data>
   <data name="DeleteReferenceQueryTitle" xml:space="preserve"><value>Eliminar consulta de referência</value></data>
-  <data name="DeleteReferenceQueryConfirm" xml:space="preserve"><value>Eliminar a consulta de referência "{0}"?</value></data>
+  <data name="DeleteReferenceQueryConfirm" xml:space="preserve"><value>Eliminar a consulta de referência «{0}»?</value></data>
   <data name="LastRank" xml:space="preserve"><value>Última posição</value></data>
   <data name="LastLatency" xml:space="preserve"><value>Última latência</value></data>
   <data name="LastEvaluated" xml:space="preserve"><value>Última avaliação</value></data>
@@ -1948,7 +1948,7 @@
   <data name="ReembedProfileNamed" xml:space="preserve"><value>Gerar novamente agora os embeddings dos projetos de {0}</value></data>
   <data name="ReembedQueued" xml:space="preserve"><value>{0, plural, one {# execução de indexação} other {# execuções de indexação}} em fila.</value></data>
   <data name="UseModelTitle" xml:space="preserve"><value>Utilizar {0}</value></data>
-  <data name="UseModelProfileNote" xml:space="preserve"><value>Cria ou atualiza o perfil de embedding "{0}" com as definições do modelo (prompts de tarefa, pooling, comprimento de entrada). Os projetos utilizam-no quando é a predefinição ou quando é selecionado na página do projeto.</value></data>
+  <data name="UseModelProfileNote" xml:space="preserve"><value>Cria ou atualiza o perfil de embedding «{0}» com as definições do modelo (prompts de tarefa, pooling, comprimento de entrada). Os projetos utilizam-no quando é a predefinição ou quando é selecionado na página do projeto.</value></data>
   <data name="UseModelDimensions" xml:space="preserve"><value>Tamanho do vetor</value></data>
   <data name="UseModelDimensionsHint" xml:space="preserve"><value>Vetores mais pequenos ocupam menos armazenamento e pesquisam mais depressa, com uma qualidade ligeiramente inferior; cada tamanho é um espaço vetorial próprio.</value></data>
   <data name="UseModelSetDefault" xml:space="preserve"><value>Torná-lo a predefinição do sistema (todos os projetos sem perfil próprio)</value></data>
@@ -2048,7 +2048,7 @@
   <data name="MigrationDowntimeHint" xml:space="preserve"><value>As pesquisas continuam a utilizar a base de dados atual durante a mudança; a indexação deste projeto aguarda até à sua conclusão.</value></data>
   <data name="MigrationFirstConfirmation" xml:space="preserve"><value>Li o aviso e quero mover este projeto para uma nova base de dados.</value></data>
   <data name="MigrationMethod" xml:space="preserve"><value>Método</value></data>
-  <data name="MigrationSecondConfirmation" xml:space="preserve"><value>Escreva o nome do projeto "{0}" para iniciar a mudança. Só os administradores o podem fazer; fica registado no registo de auditoria.</value></data>
+  <data name="MigrationSecondConfirmation" xml:space="preserve"><value>Escreva o nome do projeto «{0}» para iniciar a mudança. Só os administradores o podem fazer; fica registado no registo de auditoria.</value></data>
   <data name="MigrationSecondConfirmationTitle" xml:space="preserve"><value>Segunda confirmação</value></data>
   <data name="MigrationStatus" xml:space="preserve"><value>Estado da migração</value></data>
   <data name="MigrationWarningTitle" xml:space="preserve"><value>Antes de mudar a base de dados</value></data>
@@ -2132,7 +2132,7 @@
   <data name="ValidateNone" xml:space="preserve"><value>Nenhuma (apenas encriptar)</value></data>
   <data name="EstimatedChangeDuration" xml:space="preserve"><value>Duração estimada</value></data>
   <data name="Svc_ConnectorExists" xml:space="preserve"><value>Já existe um perfil de ligação {0}. Edite-o ou substitua-o; não é permitido um segundo perfil.</value></data>
-  <data name="Svc_ConnectorTypeUnavailable" xml:space="preserve"><value>O tipo de conector '{0}' não está disponível nesta compilação.</value></data>
+  <data name="Svc_ConnectorTypeUnavailable" xml:space="preserve"><value>O tipo de conector «{0}» não está disponível nesta compilação.</value></data>
   <data name="Svc_ConnectorProfileMissing" xml:space="preserve"><value>Não existe nenhum perfil de ligação {0}.</value></data>
   <data name="Svc_ConnectorChangedConcurrently" xml:space="preserve"><value>O perfil de ligação foi alterado por outra pessoa. Recarregue-o e aplique novamente as suas alterações.</value></data>
   <data name="Svc_ConnectorInUse" xml:space="preserve"><value>O perfil de ligação é utilizado por {0} projeto(s) ({1}). Mova-os primeiro para outra base de dados.</value></data>
@@ -2212,25 +2212,25 @@
   <data name="Svc_JobRolledBack" xml:space="preserve"><value>O projeto continua a utilizar a base de dados original.</value></data>
   <data name="Svc_JobDatabaseError" xml:space="preserve"><value>Ocorreu um erro de base de dados: {0}</value></data>
   <data name="Svc_JobUnexpectedError" xml:space="preserve"><value>Ocorreu um erro inesperado ({0}); consulte o registo do servidor.</value></data>
-  <data name="Svc_StorageBeingProvisioned" xml:space="preserve"><value>A base de dados de conhecimento do projeto '{0}' ainda está a ser aprovisionada.</value></data>
-  <data name="Svc_StorageDatabaseUnavailable" xml:space="preserve"><value>A base de dados de conhecimento {0} do projeto '{1}' não está disponível. Não foi substituída por outra base de dados; verifique o servidor de base de dados e o perfil de ligação.</value></data>
+  <data name="Svc_StorageBeingProvisioned" xml:space="preserve"><value>A base de dados de conhecimento do projeto «{0}» ainda está a ser aprovisionada.</value></data>
+  <data name="Svc_StorageDatabaseUnavailable" xml:space="preserve"><value>A base de dados de conhecimento {0} do projeto «{1}» não está disponível. Não foi substituída por outra base de dados; verifique o servidor de base de dados e o perfil de ligação.</value></data>
   <data name="Svc_StorageQueryTimeout" xml:space="preserve"><value>A base de dados de conhecimento do projeto não respondeu dentro de {0} segundos.</value></data>
   <data name="Svc_StorageQueryError" xml:space="preserve"><value>A base de dados de conhecimento do projeto devolveu um erro.</value></data>
-  <data name="Svc_StorageProjectNotManageable" xml:space="preserve"><value>O projeto '{0}' não foi encontrado ou não o pode gerir.</value></data>
+  <data name="Svc_StorageProjectNotManageable" xml:space="preserve"><value>O projeto «{0}» não foi encontrado ou não o pode gerir.</value></data>
   <data name="Svc_StorageHealthy" xml:space="preserve"><value>Ligada; o esquema de conhecimento foi lido em {0} ms.</value></data>
   <data name="Svc_StorageHealthTimeout" xml:space="preserve"><value>A base de dados não respondeu dentro de 30 segundos.</value></data>
   <data name="Svc_StorageHealthError" xml:space="preserve"><value>Não foi possível abrir ou ler a base de dados; consulte o registo do servidor.</value></data>
   <data name="Svc_StorageProviderNotInBuild" xml:space="preserve"><value>O fornecedor {0} não está disponível nesta compilação.</value></data>
-  <data name="Svc_StorageNoConnectorForProject" xml:space="preserve"><value>Não é possível abrir a base de dados PostgreSQL do projeto '{0}': não está configurado nenhum perfil de ligação PostgreSQL.</value></data>
+  <data name="Svc_StorageNoConnectorForProject" xml:space="preserve"><value>Não é possível abrir a base de dados PostgreSQL do projeto «{0}»: não está configurado nenhum perfil de ligação PostgreSQL.</value></data>
   <data name="Svc_StoragePostgresBusy" xml:space="preserve"><value>Estão em utilização demasiadas bases de dados PostgreSQL de projetos ao mesmo tempo; tente novamente dentro de instantes (ContextIndex:Storage:PostgresMaxOpenDatabases).</value></data>
   <data name="Svc_PgAccepted" xml:space="preserve"><value>O servidor {0} aceitou a ligação.</value></data>
-  <data name="Svc_PgSignedIn" xml:space="preserve"><value>Sessão iniciada como '{0}'.</value></data>
+  <data name="Svc_PgSignedIn" xml:space="preserve"><value>Sessão iniciada como «{0}».</value></data>
   <data name="Svc_PgReachable" xml:space="preserve"><value>O servidor {0} está acessível.</value></data>
   <data name="Svc_PgNotTestedUnreachable" xml:space="preserve"><value>Não testado (não foi possível aceder ao servidor).</value></data>
   <data name="Svc_PgVersionUnsupported" xml:space="preserve"><value>O PostgreSQL {0} não é suportado; é necessária a versão {1} ou posterior.</value></data>
-  <data name="Svc_PgSuperuser" xml:space="preserve"><value>'{0}' é um superutilizador (uma função apenas com CREATEDB é suficiente e mais segura).</value></data>
-  <data name="Svc_PgCreateDb" xml:space="preserve"><value>'{0}' tem o privilégio CREATEDB.</value></data>
-  <data name="Svc_PgNoCreateDb" xml:space="preserve"><value>'{0}' não pode criar bases de dados. Conceda o privilégio com: ALTER ROLE {1} CREATEDB;</value></data>
+  <data name="Svc_PgSuperuser" xml:space="preserve"><value>«{0}» é um superutilizador (uma função apenas com CREATEDB é suficiente e mais segura).</value></data>
+  <data name="Svc_PgCreateDb" xml:space="preserve"><value>«{0}» tem o privilégio CREATEDB.</value></data>
+  <data name="Svc_PgNoCreateDb" xml:space="preserve"><value>«{0}» não pode criar bases de dados. Conceda o privilégio com: ALTER ROLE {1} CREATEDB;</value></data>
   <data name="Svc_PgVectorMissing" xml:space="preserve"><value>A extensão pgvector não está instalada no servidor. Instale o pacote pgvector para esta versão do PostgreSQL.</value></data>
   <data name="Svc_PgVectorNotTested" xml:space="preserve"><value>Não testado (o pgvector não está disponível).</value></data>
   <data name="Svc_PgVectorAvailable" xml:space="preserve"><value>O pgvector {0} está disponível.</value></data>
@@ -2245,13 +2245,13 @@
   <data name="Svc_PgProbeNoCreateDb" xml:space="preserve"><value>Não executado (esta função não pode criar bases de dados).</value></data>
   <data name="Svc_PgProbeNotAuthorized" xml:space="preserve"><value>Não executado. Autorize o teste de aprovisionamento para criar e remover uma base de dados temporária.</value></data>
   <data name="Svc_PgTimeoutPlain" xml:space="preserve"><value>O servidor não respondeu dentro de {0} segundos.</value></data>
-  <data name="Svc_PgAuthFailed" xml:space="preserve"><value>A autenticação falhou para '{0}': verifique o nome de utilizador e a palavra-passe (e o pg_hba.conf para este endereço de cliente).</value></data>
-  <data name="Svc_PgMaintenanceMissing" xml:space="preserve"><value>A base de dados de manutenção '{0}' não existe em {1}.</value></data>
+  <data name="Svc_PgAuthFailed" xml:space="preserve"><value>A autenticação falhou para «{0}»: verifique o nome de utilizador e a palavra-passe (e o pg_hba.conf para este endereço de cliente).</value></data>
+  <data name="Svc_PgMaintenanceMissing" xml:space="preserve"><value>A base de dados de manutenção «{0}» não existe em {1}.</value></data>
   <data name="Svc_PgRefusesConnections" xml:space="preserve"><value>O servidor {0} recusou novas ligações ({1}). Tente novamente mais tarde.</value></data>
   <data name="Svc_PgRejected" xml:space="preserve"><value>O servidor rejeitou a ligação: {0}</value></data>
   <data name="Svc_PgTimeoutListen" xml:space="preserve"><value>{0} não respondeu dentro de {1} segundos. Verifique o nome do anfitrião, a porta, a firewall e se o PostgreSQL está à escuta neste endereço.</value></data>
   <data name="Svc_PgTlsHandshake" xml:space="preserve"><value>O handshake TLS com {0} falhou: não foi possível validar o certificado do servidor ({1}). Selecione o certificado de raiz emissor, utilize um nome de anfitrião que corresponda ao certificado ou flexibilize a validação.</value></data>
-  <data name="Svc_PgHostUnknown" xml:space="preserve"><value>Não foi possível resolver o nome de anfitrião '{0}'.</value></data>
+  <data name="Svc_PgHostUnknown" xml:space="preserve"><value>Não foi possível resolver o nome de anfitrião «{0}».</value></data>
   <data name="Svc_PgRefused" xml:space="preserve"><value>A ligação a {0} foi recusada: nenhum servidor PostgreSQL está à escuta nesta porta.</value></data>
   <data name="Svc_PgTimedOut" xml:space="preserve"><value>A ligação a {0} excedeu o tempo limite. Verifique a firewall e a rota de rede.</value></data>
   <data name="Svc_PgTimeoutShort" xml:space="preserve"><value>{0} não respondeu dentro de {1} segundos. Verifique o nome do anfitrião, a porta e a firewall.</value></data>
@@ -2265,15 +2265,15 @@
   <data name="Svc_PgTlsDisabled" xml:space="preserve"><value>O TLS está desativado para este perfil: as credenciais e os dados circulam sem encriptação.</value></data>
   <data name="Svc_PgTlsMissing" xml:space="preserve"><value>O servidor não negociou TLS: a ligação não está encriptada. Ative o ssl no servidor ou utilize o modo TLS require.</value></data>
   <data name="Svc_PgNoRuntimeRole" xml:space="preserve"><value>Não está configurada uma função de execução separada: a função de aprovisionamento também lê e escreve nas bases de dados de projetos.</value></data>
-  <data name="Svc_PgRuntimeCanCreate" xml:space="preserve"><value>'{0}' iniciou sessão, mas pode criar bases de dados; uma função de execução não deve ter CREATEDB nem ser superutilizador.</value></data>
-  <data name="Svc_PgRuntimeLeastPrivilege" xml:space="preserve"><value>'{0}' iniciou sessão e não tem privilégios de criação de bases de dados (privilégio mínimo).</value></data>
+  <data name="Svc_PgRuntimeCanCreate" xml:space="preserve"><value>«{0}» iniciou sessão, mas pode criar bases de dados; uma função de execução não deve ter CREATEDB nem ser superutilizador.</value></data>
+  <data name="Svc_PgRuntimeLeastPrivilege" xml:space="preserve"><value>«{0}» iniciou sessão e não tem privilégios de criação de bases de dados (privilégio mínimo).</value></data>
   <data name="Svc_PgNoProjectDatabases" xml:space="preserve"><value>Ainda nenhuma base de dados de projeto utiliza este conector.</value></data>
   <data name="Svc_PgProjectDatabasesOk" xml:space="preserve"><value>Todas as {0} base(s) de dados de projetos estão acessíveis.</value></data>
   <data name="Svc_PgProjectDatabasesFailed" xml:space="preserve"><value>{0} de {1} base(s) de dados de projetos não estão acessíveis: {2}.</value></data>
   <data name="Svc_PgProbeOk" xml:space="preserve"><value>Foi criada uma base de dados temporária, ativado o pgvector, criada e utilizada uma tabela e a base de dados foi novamente removida.</value></data>
   <data name="Svc_PgProbeOkRuntime" xml:space="preserve"><value>Foi criada uma base de dados temporária, ativado o pgvector, criada uma tabela utilizada pela função de execução e a base de dados foi novamente removida.</value></data>
   <data name="Svc_PgProbeFailed" xml:space="preserve"><value>O aprovisionamento falhou: {0}</value></data>
-  <data name="Svc_PgDatabaseExists" xml:space="preserve"><value>Já existe uma base de dados com o nome '{0}' no servidor.</value></data>
+  <data name="Svc_PgDatabaseExists" xml:space="preserve"><value>Já existe uma base de dados com o nome «{0}» no servidor.</value></data>
   <data name="NavUpdates" xml:space="preserve"><value>Atualizações</value></data>
   <data name="NotifyUpdateAvailable" xml:space="preserve"><value>Atualização disponível: {0}</value></data>
   <data name="NotifySecurityUpdateAvailable" xml:space="preserve"><value>Atualização de segurança disponível: {0}</value></data>
@@ -2364,7 +2364,7 @@
   <data name="Svc_UpdateChannelInvalid" xml:space="preserve"><value>O canal de atualização tem de ser stable ou prerelease.</value></data>
   <data name="Svc_UpdateIntervalRange" xml:space="preserve"><value>O intervalo de verificação tem de estar entre {0} e {1} horas.</value></data>
   <data name="Svc_UpdatesDisabledByConfiguration" xml:space="preserve"><value>As verificações de atualizações estão desativadas pela configuração do servidor (ContextIndex:Updates:Allowed=false).</value></data>
-  <data name="Svc_UpdateUnknownRelease" xml:space="preserve"><value>A versão '{0}' não consta das versões da última verificação de atualizações.</value></data>
+  <data name="Svc_UpdateUnknownRelease" xml:space="preserve"><value>A versão «{0}» não consta das versões da última verificação de atualizações.</value></data>
   <data name="Svc_UpdateNoAssetForPlatform" xml:space="preserve"><value>A versão {0} não tem um arquivo para esta plataforma ({1}).</value></data>
   <data name="Svc_UpdateNoChecksums" xml:space="preserve"><value>A versão {0} não publica nenhum ficheiro SHA256SUMS; a transferência não pode ser verificada e não foi iniciada.</value></data>
   <data name="Svc_UpdateContainerDownload" xml:space="preserve"><value>Esta instância é executada num contentor: atualize-a alterando a versão da imagem (consulte as instruções), não transferindo um arquivo.</value></data>
@@ -2511,7 +2511,7 @@
   <data name="Svc_ExplorerProjectRequired" xml:space="preserve"><value>Escolha exatamente um projeto para o grafo de ficheiros.</value></data>
   <data name="Svc_ExplorerFocusRequired" xml:space="preserve"><value>É necessária uma chave ou um nome de entidade para o grafo de conhecimento.</value></data>
   <data name="Svc_ExplorerDirectionInvalid" xml:space="preserve"><value>direction tem de ser both, outgoing ou incoming.</value></data>
-  <data name="Svc_ExplorerFileNotFound" xml:space="preserve"><value>Nenhum ficheiro indexado corresponde a '{0}'.</value></data>
+  <data name="Svc_ExplorerFileNotFound" xml:space="preserve"><value>Nenhum ficheiro indexado corresponde a «{0}».</value></data>
   <data name="Svc_ExplorerTooManyExpansions" xml:space="preserve"><value>São suportados, no máximo, {0} nós expandidos por pedido.</value></data>
   <data name="NavChat" xml:space="preserve"><value>Chat de IA</value></data>
   <data name="NavAiModels" xml:space="preserve"><value>Modelos de IA locais</value></data>
@@ -2526,7 +2526,7 @@
   <data name="ChatDelete" xml:space="preserve"><value>Eliminar conversa</value></data>
   <data name="ChatDeleteAll" xml:space="preserve"><value>Eliminar todas as conversas</value></data>
   <data name="ChatDeleteTitle" xml:space="preserve"><value>Eliminar esta conversa?</value></data>
-  <data name="ChatDeleteMessage" xml:space="preserve"><value>'{0}' e todas as respetivas mensagens, evidências e citações são eliminadas permanentemente.</value></data>
+  <data name="ChatDeleteMessage" xml:space="preserve"><value>«{0}» e todas as respetivas mensagens, evidências e citações são eliminadas permanentemente.</value></data>
   <data name="ChatDeleteAllTitle" xml:space="preserve"><value>Eliminar todas as conversas?</value></data>
   <data name="ChatDeleteAllMessage" xml:space="preserve"><value>{0, plural, one {A sua # conversa é eliminada permanentemente.} other {Todas as suas # conversas são eliminadas permanentemente.}}</value></data>
   <data name="ChatDeleted" xml:space="preserve"><value>Eliminado.</value></data>
@@ -2746,10 +2746,10 @@
   <data name="Svc_ChatDisabled" xml:space="preserve"><value>O chat de IA está desativado. Um administrador pode ativá-lo em Administração &gt; Modelos de IA locais.</value></data>
   <data name="Svc_ChatDisabledByConfiguration" xml:space="preserve"><value>O chat de IA está desativado pela configuração do servidor (ContextIndex:Chat:Allowed=false).</value></data>
   <data name="Svc_ChatNoModel" xml:space="preserve"><value>Não está selecionado nenhum modelo de chat. Um administrador pode instalar um modelo e escolher um predefinido em Administração &gt; Modelos de IA locais.</value></data>
-  <data name="Svc_ChatModelUnavailable" xml:space="preserve"><value>O modelo '{0}' não está disponível: {1}</value></data>
-  <data name="Svc_ChatModelNotInstalled" xml:space="preserve"><value>O modelo '{0}' não está instalado.</value></data>
-  <data name="Svc_ChatProviderUnknown" xml:space="preserve"><value>Nenhum fornecedor trata o modelo '{0}'.</value></data>
-  <data name="Svc_ChatProviderDisabled" xml:space="preserve"><value>O fornecedor do modelo '{0}' não está ativado.</value></data>
+  <data name="Svc_ChatModelUnavailable" xml:space="preserve"><value>O modelo «{0}» não está disponível: {1}</value></data>
+  <data name="Svc_ChatModelNotInstalled" xml:space="preserve"><value>O modelo «{0}» não está instalado.</value></data>
+  <data name="Svc_ChatProviderUnknown" xml:space="preserve"><value>Nenhum fornecedor trata o modelo «{0}».</value></data>
+  <data name="Svc_ChatProviderDisabled" xml:space="preserve"><value>O fornecedor do modelo «{0}» não está ativado.</value></data>
   <data name="Svc_ChatBusy" xml:space="preserve"><value>O modelo está ocupado: {0} pergunta(s) já estão em espera. Tente novamente dentro de momentos.</value></data>
   <data name="Svc_ChatTimeout" xml:space="preserve"><value>A resposta demorou mais de {0} segundos e foi interrompida.</value></data>
   <data name="Svc_ChatQuestionLength" xml:space="preserve"><value>A pergunta tem de conter 1-4000 caracteres.</value></data>
@@ -2760,23 +2760,23 @@
   <data name="Svc_ChatScopeProjectsRequired" xml:space="preserve"><value>Escolha, pelo menos, um projeto para este âmbito.</value></data>
   <data name="Svc_ChatGenerationRunning" xml:space="preserve"><value>Já está a ser gerada uma resposta nesta conversa.</value></data>
   <data name="Svc_ChatNoGenerationRunning" xml:space="preserve"><value>Não está a ser gerada nenhuma resposta nesta conversa.</value></data>
-  <data name="Svc_ChatModelUnknown" xml:space="preserve"><value>Modelo desconhecido '{0}'.</value></data>
-  <data name="Svc_ChatModelInUse" xml:space="preserve"><value>O modelo '{0}' está a gerar uma resposta; tente novamente quando terminar.</value></data>
-  <data name="Svc_ChatModelLicenseNotAccepted" xml:space="preserve"><value>A transferência de '{0}' requer a aceitação da respetiva licença ({1}).</value></data>
-  <data name="Svc_ChatDownloadRunning" xml:space="preserve"><value>Já está em curso uma transferência de '{0}'.</value></data>
+  <data name="Svc_ChatModelUnknown" xml:space="preserve"><value>Modelo desconhecido «{0}».</value></data>
+  <data name="Svc_ChatModelInUse" xml:space="preserve"><value>O modelo «{0}» está a gerar uma resposta; tente novamente quando terminar.</value></data>
+  <data name="Svc_ChatModelLicenseNotAccepted" xml:space="preserve"><value>A transferência de «{0}» requer a aceitação da respetiva licença ({1}).</value></data>
+  <data name="Svc_ChatDownloadRunning" xml:space="preserve"><value>Já está em curso uma transferência de «{0}».</value></data>
   <data name="Svc_ChatDownloadNotFound" xml:space="preserve"><value>Não existe nenhuma transferência com este id.</value></data>
   <data name="Svc_ChatDownloadHostNotAllowed" xml:space="preserve"><value>Transferência a partir de {0} recusada: só é permitido HTTPS a partir de {1}.</value></data>
   <data name="Svc_ChatDownloadNotGguf" xml:space="preserve"><value>Só podem ser transferidos ficheiros de modelo .gguf.</value></data>
-  <data name="Svc_ChatDownloadInvalidName" xml:space="preserve"><value>'{0}' não é um nome de ficheiro de modelo aceitável.</value></data>
+  <data name="Svc_ChatDownloadInvalidName" xml:space="preserve"><value>«{0}» não é um nome de ficheiro de modelo aceitável.</value></data>
   <data name="Svc_ChatDownloadTooLarge" xml:space="preserve"><value>O ficheiro tem {0} bytes; são permitidos, no máximo, {1} bytes.</value></data>
-  <data name="Svc_ChatDownloadNoChecksum" xml:space="preserve"><value>O Hugging Face não indica nenhuma soma de verificação SHA-256 para '{0}'; o ficheiro não pode ser verificado e não foi transferido.</value></data>
-  <data name="Svc_ChatDownloadChecksumMismatch" xml:space="preserve"><value>Soma de verificação não correspondente para '{0}': esperado {1}, recebido {2}. O ficheiro foi descartado.</value></data>
-  <data name="Svc_ChatDownloadSizeMismatch" xml:space="preserve"><value>'{0}' tem {1} bytes em vez dos {2} esperados. O ficheiro foi descartado.</value></data>
+  <data name="Svc_ChatDownloadNoChecksum" xml:space="preserve"><value>O Hugging Face não indica nenhuma soma de verificação SHA-256 para «{0}»; o ficheiro não pode ser verificado e não foi transferido.</value></data>
+  <data name="Svc_ChatDownloadChecksumMismatch" xml:space="preserve"><value>Soma de verificação não correspondente para «{0}»: esperado {1}, recebido {2}. O ficheiro foi descartado.</value></data>
+  <data name="Svc_ChatDownloadSizeMismatch" xml:space="preserve"><value>«{0}» tem {1} bytes em vez dos {2} esperados. O ficheiro foi descartado.</value></data>
   <data name="Svc_ChatDownloadDiskSpace" xml:space="preserve"><value>Espaço livre em disco insuficiente: são necessários {0} MB, estão disponíveis {1} MB.</value></data>
-  <data name="Svc_ChatDownloadGated" xml:space="preserve"><value>O repositório '{0}' tem acesso restrito: aceite os respetivos termos no Hugging Face e armazene um token de acesso do Hugging Face, ou transfira o ficheiro manualmente.</value></data>
+  <data name="Svc_ChatDownloadGated" xml:space="preserve"><value>O repositório «{0}» tem acesso restrito: aceite os respetivos termos no Hugging Face e armazene um token de acesso do Hugging Face, ou transfira o ficheiro manualmente.</value></data>
   <data name="Svc_ChatDownloadRepoInvalid" xml:space="preserve"><value>Introduza um repositório Hugging Face no formato organização/nome ou https://huggingface.co/organization/name.</value></data>
-  <data name="Svc_ChatDownloadRepoNotFound" xml:space="preserve"><value>O repositório '{0}' não foi encontrado no Hugging Face (ou é privado).</value></data>
-  <data name="Svc_ChatDownloadFileNotFound" xml:space="preserve"><value>O repositório não tem nenhum ficheiro '{0}' nesta revisão.</value></data>
+  <data name="Svc_ChatDownloadRepoNotFound" xml:space="preserve"><value>O repositório «{0}» não foi encontrado no Hugging Face (ou é privado).</value></data>
+  <data name="Svc_ChatDownloadFileNotFound" xml:space="preserve"><value>O repositório não tem nenhum ficheiro «{0}» nesta revisão.</value></data>
   <data name="Svc_ChatDownloadUrlInvalid" xml:space="preserve"><value>Introduza uma ligação HTTPS para um ficheiro .gguf em huggingface.co (.../resolve/&lt;revision&gt;/&lt;file&gt;.gguf).</value></data>
   <data name="Svc_ChatDownloadSplitUnsupported" xml:space="preserve"><value>Os ficheiros GGUF divididos (...-00001-of-0000N.gguf) não são suportados; escolha uma quantização num único ficheiro.</value></data>
   <data name="Svc_ChatDownloadProjectorUnsupported" xml:space="preserve"><value>Os ficheiros de projetor multimodal (mmproj) não são modelos de chat.</value></data>
@@ -2907,15 +2907,15 @@
   <data name="PluginLicenseTooLarge" xml:space="preserve"><value>Um ficheiro de licença tem, no máximo, 64 KB.</value></data>
   <data name="PluginLicenseUploaded" xml:space="preserve"><value>O ficheiro de licença foi instalado.</value></data>
   <data name="PluginLicenseRemoved" xml:space="preserve"><value>A licença foi removida.</value></data>
-  <data name="Svc_ProjectEmbeddingProfileUnknown" xml:space="preserve"><value>O perfil de embedding '{0}' não existe.</value></data>
+  <data name="Svc_ProjectEmbeddingProfileUnknown" xml:space="preserve"><value>O perfil de embedding «{0}» não existe.</value></data>
   <data name="Svc_EmbeddingTargetAmbiguous" xml:space="preserve"><value>Escolha exatamente um destino: um perfil de embedding, um modelo do catálogo ou o perfil predefinido.</value></data>
-  <data name="Svc_EmbeddingModelUnknown" xml:space="preserve"><value>Modelo de embedding desconhecido: '{0}'.</value></data>
-  <data name="Svc_EmbeddingModelNotInstalled" xml:space="preserve"><value>O modelo de embedding '{0}' não está instalado. Transfira-o primeiro (Administração &gt; Modelos de embedding).</value></data>
+  <data name="Svc_EmbeddingModelUnknown" xml:space="preserve"><value>Modelo de embedding desconhecido: «{0}».</value></data>
+  <data name="Svc_EmbeddingModelNotInstalled" xml:space="preserve"><value>O modelo de embedding «{0}» não está instalado. Transfira-o primeiro (Administração &gt; Modelos de embedding).</value></data>
   <data name="Svc_EmbeddingModelAdminOnly" xml:space="preserve"><value>Só os administradores podem adicionar um modelo do catálogo como perfil de embedding.</value></data>
   <data name="Svc_EmbeddingChangeAdminOnly" xml:space="preserve"><value>Só os administradores podem alterar aqui os modelos de embedding dos projetos.</value></data>
   <data name="Svc_EmbeddingChangeNoProjects" xml:space="preserve"><value>Selecione pelo menos um projeto.</value></data>
   <data name="Svc_EmbeddingChangeSelectionConflict" xml:space="preserve"><value>Selecione projetos ou altere todos os projetos, mas não ambos.</value></data>
-  <data name="Svc_EmbeddingChangeConfirmationRequired" xml:space="preserve"><value>Alterar todos os projetos requer a frase de confirmação '{0}'.</value></data>
+  <data name="Svc_EmbeddingChangeConfirmationRequired" xml:space="preserve"><value>Alterar todos os projetos requer a frase de confirmação «{0}».</value></data>
   <data name="EmbeddingTabModels" xml:space="preserve"><value>Modelos</value></data>
   <data name="EmbeddingTabProjects" xml:space="preserve"><value>Projetos</value></data>
   <data name="EmbeddingChoiceDefault" xml:space="preserve"><value>Predefinição (atualmente: {0})</value></data>
@@ -2971,7 +2971,7 @@
   <data name="ProjectEmbeddingsNothingChanges" xml:space="preserve"><value>Nada muda: os projetos já utilizam este modelo.</value></data>
   <data name="ProjectEmbeddingsReembedEstimate" xml:space="preserve"><value>{0, plural, one {# fragmento precisa} other {# fragmentos precisam}} de novos vetores – estimativa ≈ {1} nesta máquina, cerca de {2} de armazenamento vetorial adicional.</value></data>
   <data name="ProjectEmbeddingsUpToDate" xml:space="preserve"><value>Todos os fragmentos destes projetos já têm vetores deste modelo; não é necessário gerar novos embeddings.</value></data>
-  <data name="ProjectEmbeddingsProfileCreated" xml:space="preserve"><value>O perfil "{0}" é criado a partir da configuração predefinida do modelo.</value></data>
+  <data name="ProjectEmbeddingsProfileCreated" xml:space="preserve"><value>O perfil «{0}» é criado a partir da configuração predefinida do modelo.</value></data>
   <data name="ProjectEmbeddingsApply" xml:space="preserve"><value>Alterar modelo</value></data>
   <data name="ProjectEmbeddingsConfirmTitle" xml:space="preserve"><value>Confirmar: alterar todos os projetos</value></data>
   <data name="ProjectEmbeddingsConfirmText" xml:space="preserve"><value>{0, plural, one {# projeto muda} other {# projetos mudam}} para {1}. São gerados novos embeddings para {2, plural, one {# fragmento} other {# fragmentos}} (≈ {3}). Até lá, a pesquisa semântica destes projetos está incompleta.</value></data>
@@ -3101,8 +3101,8 @@
   <data name="Svc_ChatWebSearchSkipped" xml:space="preserve"><value>A pesquisa na web está ativada para esta conversa, mas um administrador desativou-a; a resposta não utiliza a web.</value></data>
   <data name="Svc_ChatWebSearchFailed" xml:space="preserve"><value>A pesquisa na web falhou: {0}</value></data>
   <data name="Svc_ChatNoWebResults" xml:space="preserve"><value>A pesquisa na web não devolveu resultados utilizáveis.</value></data>
-  <data name="Svc_ChatModelNotActive" xml:space="preserve"><value>O modelo '{0}' não está ativado para o chat.</value></data>
-  <data name="Svc_ChatModelFallback" xml:space="preserve"><value>O modelo '{0}' desta conversa já não está disponível; esta resposta foi gerada por '{1}'.</value></data>
+  <data name="Svc_ChatModelNotActive" xml:space="preserve"><value>O modelo «{0}» não está ativado para o chat.</value></data>
+  <data name="Svc_ChatModelFallback" xml:space="preserve"><value>O modelo «{0}» desta conversa já não está disponível; esta resposta foi gerada por «{1}».</value></data>
   <data name="Svc_ChatNoProjectEvidence" xml:space="preserve"><value>Não foi encontrado nada relevante nos projetos selecionados; a resposta baseia-se no conhecimento geral do modelo.</value></data>
   <data name="Svc_ChatRetrievalFailed" xml:space="preserve"><value>A pesquisa nos projetos falhou: {0}</value></data>
   <data name="Svc_ChatInvalidCitationsWarning" xml:space="preserve"><value>A resposta cita fontes que não foram recuperadas: {0}. Estão assinaladas como não verificadas.</value></data>
@@ -3347,8 +3347,8 @@
   <data name="ChatToolStatistics" xml:space="preserve"><value>Estatísticas de {0} consultadas</value></data>
   <data name="ChatToolEntities" xml:space="preserve"><value>{0} consultados em {1}</value></data>
   <data name="ChatToolEntitiesAll" xml:space="preserve"><value>{0} consultados em todos os projetos</value></data>
-  <data name="ChatToolFiles" xml:space="preserve"><value>Ficheiros "{0}" pesquisados em {1}</value></data>
-  <data name="ChatToolFilesAll" xml:space="preserve"><value>Ficheiros "{0}" pesquisados em todos os projetos</value></data>
+  <data name="ChatToolFiles" xml:space="preserve"><value>Ficheiros «{0}» pesquisados em {1}</value></data>
+  <data name="ChatToolFilesAll" xml:space="preserve"><value>Ficheiros «{0}» pesquisados em todos os projetos</value></data>
   <data name="ChatToolRead" xml:space="preserve"><value>{0} lido em {1}</value></data>
   <data name="ChatToolReadAll" xml:space="preserve"><value>{0} lido</value></data>
   <data name="ChatToolUnknown" xml:space="preserve"><value>{0} chamado</value></data>
@@ -3492,14 +3492,14 @@
   <data name="GsRecentItems" xml:space="preserve"><value>Abertos recentemente</value></data>
   <data name="GsClearRecent" xml:space="preserve"><value>Limpar o histórico</value></data>
   <data name="GsEmptyHint" xml:space="preserve"><value>Pesquise em páginas, definições, projetos, código, símbolos e nas suas conversas.</value></data>
-  <data name="GsNoResults" xml:space="preserve"><value>Sem resultados para "{0}"</value></data>
+  <data name="GsNoResults" xml:space="preserve"><value>Sem resultados para «{0}»</value></data>
   <data name="GsNoResultsHint" xml:space="preserve"><value>Verifique a ortografia ou experimente menos palavras. A página de pesquisa também encontra passagens pelo significado.</value></data>
   <data name="GsSearching" xml:space="preserve"><value>A pesquisar…</value></data>
   <data name="GsResultCount" xml:space="preserve"><value>{0, plural, one {# resultado} other {# resultados}}</value></data>
   <data name="GsResultCountOne" xml:space="preserve"><value>1 resultado</value></data>
   <data name="GsShowAll" xml:space="preserve"><value>Mostrar tudo em {0}</value></data>
   <data name="GsBackToAll" xml:space="preserve"><value>Voltar a todos os resultados</value></data>
-  <data name="GsSeeAllResults" xml:space="preserve"><value>Ver todos os resultados de "{0}"</value></data>
+  <data name="GsSeeAllResults" xml:space="preserve"><value>Ver todos os resultados de «{0}»</value></data>
   <data name="GsKeyMove" xml:space="preserve"><value>mover</value></data>
   <data name="GsKeyOpen" xml:space="preserve"><value>abrir</value></data>
   <data name="GsKeyGroup" xml:space="preserve"><value>grupo seguinte</value></data>
@@ -3543,7 +3543,7 @@
   <data name="AiHfOpenSearch" xml:space="preserve"><value>Encontrar um modelo no Hugging Face</value></data>
   <data name="AiHfDownloadVariant" xml:space="preserve"><value>Transferir {0} · {1}</value></data>
   <data name="AiHfNoGguf" xml:space="preserve"><value>Nenhum ficheiro GGUF — este repositório não pode ser executado localmente.</value></data>
-  <data name="AiHfSearchGguf" xml:space="preserve"><value>Pesquisar "{0}"</value></data>
+  <data name="AiHfSearchGguf" xml:space="preserve"><value>Pesquisar «{0}»</value></data>
   <data name="AiHfExactRam" xml:space="preserve"><value>Ficheiro de {0} (do repositório), ≈ {1} de memória</value></data>
   <data name="AiHfSelectHint" xml:space="preserve"><value>Selecione um resultado para ver os seus ficheiros e detalhes.</value></data>
   <data name="AiHfBack" xml:space="preserve"><value>Voltar aos resultados</value></data>
@@ -3834,14 +3834,14 @@
   <data name="AiRtEjectWaiting" xml:space="preserve"><value>{0} é descarregado quando {1, plural, one {a sua # resposta em curso terminar} other {as suas # respostas em curso terminarem}}.</value></data>
   <data name="AiRtReloaded" xml:space="preserve"><value>{0} foi carregado de novo.</value></data>
   <data name="ChatPhaseLoadingModel" xml:space="preserve"><value>A carregar o modelo …</value></data>
-  <data name="Svc_ChatModelNotLoaded" xml:space="preserve"><value>O modelo '{0}' não está carregado e o carregamento automático está desativado. Contacte o seu administrador.</value></data>
-  <data name="Svc_ChatModelNoRoom" xml:space="preserve"><value>Não há memória suficiente para carregar o modelo '{0}': precisa de cerca de {1}, mas só estão livres {2} do orçamento de memória para modelos. Escolha outro modelo ou tente mais tarde.</value></data>
-  <data name="Svc_ChatModelTooManyLoaded" xml:space="preserve"><value>O modelo '{0}' não pode ser carregado agora: estão carregados {1} modelos (o limite) e nenhum está inativo. Escolha outro modelo ou tente mais tarde.</value></data>
-  <data name="Svc_ChatModelLoadFailed" xml:space="preserve"><value>Não foi possível carregar o modelo '{0}': {1}</value></data>
-  <data name="Svc_ChatModelEjected" xml:space="preserve"><value>Um administrador descarregou o modelo '{0}' durante esta resposta.</value></data>
-  <data name="Svc_ChatModelNotLoadedNow" xml:space="preserve"><value>O modelo '{0}' não está carregado.</value></data>
+  <data name="Svc_ChatModelNotLoaded" xml:space="preserve"><value>O modelo «{0}» não está carregado e o carregamento automático está desativado. Contacte o seu administrador.</value></data>
+  <data name="Svc_ChatModelNoRoom" xml:space="preserve"><value>Não há memória suficiente para carregar o modelo «{0}»: precisa de cerca de {1}, mas só estão livres {2} do orçamento de memória para modelos. Escolha outro modelo ou tente mais tarde.</value></data>
+  <data name="Svc_ChatModelTooManyLoaded" xml:space="preserve"><value>O modelo «{0}» não pode ser carregado agora: estão carregados {1} modelos (o limite) e nenhum está inativo. Escolha outro modelo ou tente mais tarde.</value></data>
+  <data name="Svc_ChatModelLoadFailed" xml:space="preserve"><value>Não foi possível carregar o modelo «{0}»: {1}</value></data>
+  <data name="Svc_ChatModelEjected" xml:space="preserve"><value>Um administrador descarregou o modelo «{0}» durante esta resposta.</value></data>
+  <data name="Svc_ChatModelNotLoadedNow" xml:space="preserve"><value>O modelo «{0}» não está carregado.</value></data>
   <data name="Svc_ChatScheduleInvalid" xml:space="preserve"><value>Um agendamento precisa de um nome com 1-60 caracteres, pelo menos um dia, horas como HH:mm e uma inatividade mínima de 0-1440 minutos.</value></data>
-  <data name="Svc_ChatParallelTooMuchMemory" xml:space="preserve"><value>O modelo '{0}' precisa de cerca de {1} com {2} conversa(s) paralela(s) e um contexto de {3} tokens, mas o orçamento de memória para modelos é de {4}. Reduza as suas conversas paralelas ou o comprimento do contexto.</value></data>
+  <data name="Svc_ChatParallelTooMuchMemory" xml:space="preserve"><value>O modelo «{0}» precisa de cerca de {1} com {2} conversa(s) paralela(s) e um contexto de {3} tokens, mas o orçamento de memória para modelos é de {4}. Reduza as suas conversas paralelas ou o comprimento do contexto.</value></data>
   <data name="NavNotifications" xml:space="preserve"><value>Notificações</value></data>
   <data name="NavMyNotifications" xml:space="preserve"><value>As minhas notificações</value></data>
   <data name="NtfAll" xml:space="preserve"><value>Todas</value></data>
@@ -4106,7 +4106,7 @@
   <data name="NtfTitle_usage_rate_limited" xml:space="preserve"><value>Pedidos rejeitados pelos limites de pedidos</value></data>
   <data name="NtfBody_usage_rate_limited" xml:space="preserve"><value>{0, plural, one {# pedido de API ou MCP foi rejeitado} other {# pedidos de API e MCP foram rejeitados}} pelos limites de pedidos nos últimos 15 minutos (limiar {1}).</value></data>
   <data name="NtfType_embedding_unavailable" xml:space="preserve"><value>Modelo de embedding indisponível</value></data>
-  <data name="NtfTitle_embedding_unavailable" xml:space="preserve"><value>Modelo de embedding '{0}' indisponível</value></data>
+  <data name="NtfTitle_embedding_unavailable" xml:space="preserve"><value>Modelo de embedding «{0}» indisponível</value></data>
   <data name="NtfBody_embedding_unavailable" xml:space="preserve"><value>A pesquisa semântica recorre à pesquisa por palavras-chave e os novos fragmentos não recebem embeddings.</value></data>
   <data name="NtfType_ai_model_loaded" xml:space="preserve"><value>Modelo de IA carregado</value></data>
   <data name="NtfTitle_ai_model_loaded" xml:space="preserve"><value>Modelo de IA {0} carregado</value></data>
@@ -4154,8 +4154,8 @@
   <data name="Svc_NtfTelegramChatIdInvalid" xml:space="preserve"><value>Um ID de chat do Telegram é um número (grupos e canais começam por -) ou o @nome de um canal público.</value></data>
   <data name="Svc_NtfTelegramNotConnected" xml:space="preserve"><value>O Telegram ainda não está ligado.</value></data>
   <data name="Svc_NtfTelegramCodeNotFound" xml:space="preserve"><value>O código ainda não foi encontrado nas mensagens recentes do bot. Envie-o ao bot e verifique novamente.</value></data>
-  <data name="Svc_NtfUnknownChannel" xml:space="preserve"><value>Canal desconhecido '{0}'.</value></data>
-  <data name="Svc_NtfUnknownType" xml:space="preserve"><value>Tipo de evento desconhecido '{0}'.</value></data>
+  <data name="Svc_NtfUnknownChannel" xml:space="preserve"><value>Canal desconhecido «{0}».</value></data>
+  <data name="Svc_NtfUnknownType" xml:space="preserve"><value>Tipo de evento desconhecido «{0}».</value></data>
   <data name="Svc_NtfSeverityInvalid" xml:space="preserve"><value>A gravidade tem de ser info, warning ou critical.</value></data>
   <data name="Svc_NtfSecretTooLong" xml:space="preserve"><value>Os segredos estão limitados a 512 caracteres.</value></data>
   <data name="Svc_NtfSettingsRequired" xml:space="preserve"><value>Faltam as definições.</value></data>
@@ -4169,13 +4169,13 @@
   <data name="Svc_NtfPersonalWebhooksDisabled" xml:space="preserve"><value>Os webhooks pessoais não são permitidos por um administrador.</value></data>
   <data name="Svc_NtfHeaderNameInvalid" xml:space="preserve"><value>O nome do cabeçalho só pode conter letras, dígitos e '-' e não pode ser um cabeçalho padrão.</value></data>
   <data name="Svc_NtfHeaderValueInvalid" xml:space="preserve"><value>O valor do cabeçalho não pode conter quebras de linha nem caracteres de controlo.</value></data>
-  <data name="Svc_NtfLanguageInvalid" xml:space="preserve"><value>Idioma desconhecido '{0}'.</value></data>
+  <data name="Svc_NtfLanguageInvalid" xml:space="preserve"><value>Idioma desconhecido «{0}».</value></data>
   <data name="Svc_NtfChannelNotConfigured" xml:space="preserve"><value>O canal {0} não está configurado por um administrador.</value></data>
-  <data name="Svc_NtfChannelNotAllowed" xml:space="preserve"><value>O canal '{0}' não está disponível para si.</value></data>
-  <data name="Svc_NtfTypeNotAllowed" xml:space="preserve"><value>Não pode receber notificações do tipo '{0}'.</value></data>
-  <data name="Svc_NtfMandatory" xml:space="preserve"><value>As notificações do tipo '{0}' foram definidas como obrigatórias neste canal por um administrador.</value></data>
+  <data name="Svc_NtfChannelNotAllowed" xml:space="preserve"><value>O canal «{0}» não está disponível para si.</value></data>
+  <data name="Svc_NtfTypeNotAllowed" xml:space="preserve"><value>Não pode receber notificações do tipo «{0}».</value></data>
+  <data name="Svc_NtfMandatory" xml:space="preserve"><value>As notificações do tipo «{0}» foram definidas como obrigatórias neste canal por um administrador.</value></data>
   <data name="Svc_NtfQuietHoursInvalid" xml:space="preserve"><value>As horas de silêncio precisam de um início e de um fim entre 00:00 e 23:59.</value></data>
-  <data name="Svc_NtfTimeZoneInvalid" xml:space="preserve"><value>Fuso horário desconhecido '{0}'.</value></data>
+  <data name="Svc_NtfTimeZoneInvalid" xml:space="preserve"><value>Fuso horário desconhecido «{0}».</value></data>
   <data name="Svc_NtfNoEmailAddress" xml:space="preserve"><value>O seu perfil não tem endereço de e-mail; peça a um administrador que adicione um.</value></data>
   <data name="Svc_NtfTestFailed" xml:space="preserve"><value>Não foi possível enviar a mensagem de teste: {0}</value></data>
   <data name="Svc_NtfDeliveryNotFound" xml:space="preserve"><value>A entrega não foi encontrada.</value></data>
@@ -4514,8 +4514,8 @@
   <data name="AiGpuDefaultsLegend" xml:space="preserve"><value>Predefinições para todos os modelos: aceleração por GPU</value></data>
   <data name="AiGpuDefaultDevice" xml:space="preserve"><value>GPU predefinida para modelos em Automático</value></data>
   <data name="AiGpuDefaultDeviceHint" xml:space="preserve"><value>Para usar outra GPU num modelo, escolha-a no cartão desse modelo.</value></data>
-  <data name="Svc_ChatDeviceNotDetected" xml:space="preserve"><value>A GPU '{0}' não é detetada neste servidor: escolha Automático, Apenas CPU ou uma GPU detetada.</value></data>
-  <data name="Svc_ChatDeviceUnusable" xml:space="preserve"><value>A GPU '{0}' não consegue executar modelos ({1}): escolha outro dispositivo.</value></data>
+  <data name="Svc_ChatDeviceNotDetected" xml:space="preserve"><value>A GPU «{0}» não é detetada neste servidor: escolha Automático, Apenas CPU ou uma GPU detetada.</value></data>
+  <data name="Svc_ChatDeviceUnusable" xml:space="preserve"><value>A GPU «{0}» não consegue executar modelos ({1}): escolha outro dispositivo.</value></data>
   <data name="AiGpuReason_no_system_memory" xml:space="preserve"><value>GPU integrada: pouca memória do sistema livre (usa a memória do sistema; o limite é a memória do sistema livre, não a memória visível para a GPU).</value></data>
   <data name="AiRtModelSearch" xml:space="preserve"><value>Pesquisar modelos</value></data>
   <data name="AiRtModelFilter" xml:space="preserve"><value>Mostrar modelos</value></data>
@@ -4661,13 +4661,13 @@
   <data name="SetupRestartingTitle" xml:space="preserve"><value>A reiniciar com a nova base de dados</value></data>
   <data name="SetupRestarting" xml:space="preserve"><value>O ContextIndex reinicia e cria a base de dados de gestão. Esta página continua com a conta de administrador assim que estiver pronta.</value></data>
   <data name="SetupRestartingContinue" xml:space="preserve"><value>Continuar</value></data>
-  <data name="Svc_PgCreateDbRequired" xml:space="preserve"><value>'{0}' não pode criar bases de dados. Cada projeto pode ter a sua própria base de dados PostgreSQL, por isso esta função precisa de CREATEDB. Conceda-o com: ALTER ROLE {1} CREATEDB;</value></data>
-  <data name="Svc_PgCreateDbConfirmed" xml:space="preserve"><value>'{0}' pode criar bases de dados (CREATEDB), como exigem as bases de dados de projetos.</value></data>
+  <data name="Svc_PgCreateDbRequired" xml:space="preserve"><value>«{0}» não pode criar bases de dados. Cada projeto pode ter a sua própria base de dados PostgreSQL, por isso esta função precisa de CREATEDB. Conceda-o com: ALTER ROLE {1} CREATEDB;</value></data>
+  <data name="Svc_PgCreateDbConfirmed" xml:space="preserve"><value>«{0}» pode criar bases de dados (CREATEDB), como exigem as bases de dados de projetos.</value></data>
   <data name="Svc_ConnectorNotSaved" xml:space="preserve"><value>A ligação PostgreSQL não foi guardada. {0}</value></data>
   <data name="Svc_StorageDefaultPostgresRefused" xml:space="preserve"><value>O PostgreSQL não pode ser a predefinição para novos projetos. {0}</value></data>
   <data name="Svc_ManagementDatabaseNotSaved" xml:space="preserve"><value>A base de dados de gestão não foi alterada. {0}</value></data>
   <data name="Svc_ManagementDatabaseLocked" xml:space="preserve"><value>A base de dados de gestão é definida pela configuração (appsettings ou variáveis de ambiente) e não pode ser alterada aqui.</value></data>
-  <data name="Svc_ManagementDatabaseProviderUnknown" xml:space="preserve"><value>Fornecedor de base de dados desconhecido '{0}'. Use sqlite ou postgresql.</value></data>
+  <data name="Svc_ManagementDatabaseProviderUnknown" xml:space="preserve"><value>Fornecedor de base de dados desconhecido «{0}». Use sqlite ou postgresql.</value></data>
   <data name="Svc_ManagementConnectionStringRequired" xml:space="preserve"><value>Introduza uma cadeia de ligação ou use a ligação PostgreSQL guardada com um nome de base de dados.</value></data>
   <data name="Svc_ManagementSavedConnectionPostgresOnly" xml:space="preserve"><value>A ligação guardada só pode ser usada para PostgreSQL.</value></data>
   <data name="PgvGuideTitle" xml:space="preserve"><value>Como corrigir</value></data>
@@ -4813,7 +4813,7 @@
   <data name="Svc_DbPgVectorNotInstalled" xml:space="preserve"><value>O PostgreSQL {0} está acessível, mas a extensão pgvector não está instalada no servidor.</value></data>
   <data name="Svc_DbPgVectorNotPermitted" xml:space="preserve"><value>O PostgreSQL {0} tem o pgvector {1} disponível, mas esta função não o pode ativar. Peça a um administrador da base de dados que execute: CREATE EXTENSION vector;</value></data>
   <data name="Svc_DbPgVectorWillBeEnabled" xml:space="preserve"><value>PostgreSQL {0}; o pgvector {1} está disponível e será ativado quando a base de dados for inicializada.</value></data>
-  <data name="Svc_DbDatabaseCreatedOnStart" xml:space="preserve"><value>A base de dados '{0}' ainda não existe e será criada quando o ContextIndex iniciar. {1}</value></data>
+  <data name="Svc_DbDatabaseCreatedOnStart" xml:space="preserve"><value>A base de dados «{0}» ainda não existe e será criada quando o ContextIndex iniciar. {1}</value></data>
   <data name="Svc_DbConnectionStringInvalid" xml:space="preserve"><value>A cadeia de ligação é inválida: {0}</value></data>
   <data name="Svc_DbSqliteReady" xml:space="preserve"><value>SQLite {0} com FTS5.</value></data>
   <data name="Svc_DbSqliteNoFts5" xml:space="preserve"><value>O SQLite {0} não tem FTS5 (pesquisa de texto completo), que o ContextIndex requer.</value></data>
@@ -4824,9 +4824,9 @@
   <data name="NtfType_indexing_watch_failed" xml:space="preserve"><value>Falha na monitorização de alterações</value></data>
   <data name="NtfTitle_indexing_watch_failed" xml:space="preserve"><value>Falha ao monitorizar as alterações de {0}</value></data>
   <data name="NtfBody_indexing_watch_failed" xml:space="preserve"><value>{1} O projeto está em modo de monitorização: inicie a indexação manualmente para incluir as alterações até a monitorização voltar a funcionar.</value></data>
-  <data name="Svc_WatchLimitReached" xml:space="preserve"><value>A pasta '{0}' não pode ser monitorizada: foi atingido o limite de monitorizações de ficheiros do sistema operativo (Linux: aumente fs.inotify.max_user_watches e fs.inotify.max_user_instances). Até ser monitorizada, as alterações são indexadas com execuções manuais.</value></data>
-  <data name="Svc_WatchSetupFailed" xml:space="preserve"><value>A pasta '{0}' não pode ser monitorizada: {1}</value></data>
-  <data name="Svc_WatchStopped" xml:space="preserve"><value>A monitorização de alterações da pasta '{0}' parou: {1}</value></data>
+  <data name="Svc_WatchLimitReached" xml:space="preserve"><value>A pasta «{0}» não pode ser monitorizada: foi atingido o limite de monitorizações de ficheiros do sistema operativo (Linux: aumente fs.inotify.max_user_watches e fs.inotify.max_user_instances). Até ser monitorizada, as alterações são indexadas com execuções manuais.</value></data>
+  <data name="Svc_WatchSetupFailed" xml:space="preserve"><value>A pasta «{0}» não pode ser monitorizada: {1}</value></data>
+  <data name="Svc_WatchStopped" xml:space="preserve"><value>A monitorização de alterações da pasta «{0}» parou: {1}</value></data>
   <data name="TestFilePenalty" xml:space="preserve"><value>Penalização de ficheiros de teste</value></data>
   <data name="TestFilePenaltyHint" xml:space="preserve"><value>Quando uma pesquisa refere um símbolo definido num ficheiro de código-fonte, os resultados em ficheiros de teste (tests/, *Tests.cs, *_test.go, test_*.py, *.spec.ts …) pontuam esta percentagem a menos, para que a definição apareça primeiro. As pesquisas sobre testes não são afetadas. 0 desativa-a.</value></data>
   <data name="Svc_SettingsTestFilePenaltyRange" xml:space="preserve"><value>A penalização de ficheiros de teste tem de estar entre 0 e 50 por cento.</value></data>
@@ -5497,7 +5497,7 @@
   <data name="MailLinkNote" xml:space="preserve"><value>A ligação só funciona no navegador onde foi pedida. Se não a pediu, ignore este e-mail.</value></data>
   <data name="MailLinkReason" xml:space="preserve"><value>Recebe este e-mail porque foi pedida uma ligação de início de sessão para a sua conta. Os e-mails de segurança não podem ser desativados.</value></data>
   <data name="Svc_HfEmbeddingNotOnnxFile" xml:space="preserve"><value>Escolha uma exportação ONNX do repositório (model*.onnx na raiz do repositório ou na pasta onnx/).</value></data>
-  <data name="Svc_HfEmbeddingIncompatible" xml:space="preserve"><value>"{0}" não pode ser executado com o fornecedor ONNX integrado: {1}</value></data>
+  <data name="Svc_HfEmbeddingIncompatible" xml:space="preserve"><value>«{0}» não pode ser executado com o fornecedor ONNX integrado: {1}</value></data>
   <data name="Svc_HfEmbeddingTrialFailed" xml:space="preserve"><value>Os ficheiros foram verificados, mas a inferência de teste falhou, pelo que o modelo foi removido novamente: {0}</value></data>
   <data name="HfEmbTitle" xml:space="preserve"><value>Modelos de embedding do Hugging Face</value></data>
   <data name="HfEmbHint" xml:space="preserve"><value>Mais modelos de embedding: exportações ONNX do Hugging Face que o fornecedor integrado consegue executar. O Hugging Face só é contactado quando pesquisa. Cada ficheiro é verificado antes da transferência, fixado no seu commit e validado pela soma de verificação; após a instalação, uma inferência de teste tem de ser bem-sucedida.</value></data>
@@ -5557,8 +5557,8 @@
   <data name="HfEmbLevelWarning" xml:space="preserve"><value>Aviso</value></data>
   <data name="HfEmbLevelBlocked" xml:space="preserve"><value>Impede a transferência</value></data>
   <data name="HfEmbCheck_access_Blocked" xml:space="preserve"><value>O repositório tem acesso restrito: aceite os termos no Hugging Face e guarde um token de acesso.</value></data>
-  <data name="HfEmbCheck_file_Blocked" xml:space="preserve"><value>"{0}" não é uma exportação de embeddings de frases (esperado: model*.onnx na raiz do repositório ou em onnx/).</value></data>
-  <data name="HfEmbCheck_file_name_Blocked" xml:space="preserve"><value>Um ficheiro de dados externo de "{0}" tem um nome que não pode ser guardado com segurança.</value></data>
+  <data name="HfEmbCheck_file_Blocked" xml:space="preserve"><value>«{0}» não é uma exportação de embeddings de frases (esperado: model*.onnx na raiz do repositório ou em onnx/).</value></data>
+  <data name="HfEmbCheck_file_name_Blocked" xml:space="preserve"><value>Um ficheiro de dados externo de «{0}» tem um nome que não pode ser guardado com segurança.</value></data>
   <data name="HfEmbCheck_checksum_Blocked" xml:space="preserve"><value>O Hugging Face não indica nenhuma soma de verificação para um ficheiro: não pode ser verificado.</value></data>
   <data name="HfEmbCheck_checksum_Ok" xml:space="preserve"><value>SHA-256 de cada ficheiro a partir dos metadados LFS do Hugging Face; verificado após a transferência.</value></data>
   <data name="HfEmbCheck_checksum_git_Ok" xml:space="preserve"><value>Os ficheiros pequenos fora do LFS são verificados pelo SHA-1 do blob git; os ficheiros LFS, por SHA-256.</value></data>
@@ -5702,7 +5702,7 @@
   <data name="Svc_EmbeddingHardwareAdminOnly" xml:space="preserve"><value>Só os administradores podem alterar o hardware dos modelos de embedding.</value></data>
   <data name="Svc_EmbeddingDeviceInvalid" xml:space="preserve"><value>Escolha "auto", "cpu" ou "gpu:&lt;id&gt;" de uma GPU detetada.</value></data>
   <data name="Svc_EmbeddingDeviceNotLocal" xml:space="preserve"><value>Só os modelos de embedding locais (ONNX) são executados no hardware desta máquina; os modelos de um servidor usam o hardware escolhido nesse servidor.</value></data>
-  <data name="Svc_EmbeddingDeviceNotDetected" xml:space="preserve"><value>A GPU '{0}' não foi detetada nesta máquina.</value></data>
+  <data name="Svc_EmbeddingDeviceNotDetected" xml:space="preserve"><value>A GPU «{0}» não foi detetada nesta máquina.</value></data>
   <data name="Svc_EmbeddingGpuUnavailable" xml:space="preserve"><value>Os embeddings em GPU não estão disponíveis: {0}.</value></data>
   <data name="Svc_EmbeddingSpeedAdminOnly" xml:space="preserve"><value>Apenas os administradores podem ver a velocidade de indexação prevista dos modelos de embedding.</value></data>
   <data name="Svc_EmbeddingSpeedModelInvalid" xml:space="preserve"><value>Descreva o modelo com um id de no máximo 200 caracteres, até 1 bilião de pesos, até 4 TB de ficheiros e até 65 536 dimensões.</value></data>

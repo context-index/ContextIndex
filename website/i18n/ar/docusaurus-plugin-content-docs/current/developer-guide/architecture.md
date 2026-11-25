@@ -31,7 +31,7 @@ ContextIndex هو **تطبيق موحّد ذو وحدات** يتّبع أسلو�
 | `ContextIndex.Infrastructure.LlamaCpp` | البنية التحتية | نماذج محادثة GGUF محلية باستخدام llama.cpp عبر LLamaSharp؛ تُحمَّل بيئة التشغيل الأصلية عند أول توليد، ولا تُحمَّل مطلقًا عند بدء التشغيل. |
 | `ContextIndex.Api` | جزء من المضيف | HTTP API ذات الإصدارات (واجهات API مختصرة) ومستند OpenAPI الخاص بها ([HTTP API](../http-api/index.md)). |
 | `ContextIndex.Mcp` | جزء من المضيف | أدوات MCP للقراءة فقط (`KnowledgeTools`)، وتستخدمها كلتا وسيلتَي النقل ([MCP](../mcp/index.md)). |
-| `ContextIndex.Web` | المضيف | واجهة Blazor Server، وAPI، ونقطة نهاية MCP البعيدة، والمصادقة، والعمل في الخلفية. |
+| `ContextIndex.Web` | المضيف | واجهة Blazor Server، وAPI، ونقطة نهاية MCP عن بُعد، والمصادقة، والعمل في الخلفية. |
 | `ContextIndex.Cli` | المضيف | أداة سطر الأوامر: خادم MCP عبر stdio، والفهرسة دون واجهة، والإدارة ([مرجع CLI](../cli/index.md)). |
 | `ContextIndex.AppHost` | المضيف | تنسيق اختياري باستخدام .NET Aspire ([التشغيل من Visual Studio](./visual-studio#contextindexapphost-net-aspire)). |
 

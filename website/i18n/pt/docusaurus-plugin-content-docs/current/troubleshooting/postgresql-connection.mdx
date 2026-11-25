@@ -114,7 +114,7 @@ psql "host=db.example.org port=5432 dbname=postgres user=contextindex" -c "selec
 
 | Mensagem | Causa | Solução |
 |---|---|---|
-| <span class="ci-msg">Sessão iniciada como '…'.</span> | Verificado. | – |
+| <span class="ci-msg">Sessão iniciada como «…».</span> | Verificado. | – |
 | <span class="ci-msg">A autenticação falhou para '…': verifique o nome de utilizador e a palavra-passe (e o pg_hba.conf para este endereço de cliente).</span> | Palavra-passe incorreta (SQLSTATE `28P01`), a função não existe ou `pg_hba.conf` não tem uma linha para este endereço de cliente, base de dados ou utilizador (`28000`). | Verifique a palavra-passe (`ALTER ROLE contextindex PASSWORD '…';`); verifique se a função existe e tem `LOGIN`; adicione uma linha em `pg_hba.conf` para a máquina do ContextIndex e **todas** as bases de dados (cada projeto tem a sua própria), e execute depois `SELECT pg_reload_conf();`. |
 | <span class="ci-msg">A base de dados de manutenção '…' não existe em ….</span> | O campo <span class="ci-ui">Base de dados de manutenção</span> indica uma base de dados que não existe. | Utilize `postgres` (existe em todos os servidores) ou uma base de dados existente à qual a função se possa ligar. |
 | <span class="ci-msg">O servidor rejeitou a ligação: …</span> | Outro erro do servidor, com o seu próprio texto, por exemplo, uma função sem `LOGIN` ou uma base de dados sem o privilégio `CONNECT`. | Leia o texto do servidor; corrija a função (`ALTER ROLE … LOGIN;`) ou o privilégio (`GRANT CONNECT ON DATABASE postgres TO …;`). |
@@ -170,7 +170,7 @@ Cada projeto tem a sua própria base de dados, criada pelo utilizador de aprovis
 
 | Estado | Mensagem | Solução |
 |---|---|---|
-| Verificado | <span class="ci-msg">'…' tem o privilégio CREATEDB.</span> | – |
+| Verificado | <span class="ci-msg">«…» tem o privilégio CREATEDB.</span> | – |
 | Verificado | <span class="ci-msg">'…' é um superutilizador (uma função apenas com CREATEDB é suficiente e mais segura).</span> | Funciona. Num servidor também utilizado por outras aplicações, crie uma função apenas com CREATEDB (`CREATE ROLE contextindex LOGIN CREATEDB PASSWORD '…';`) e utilize-a em alternativa. Os volumes Docker criados com ficheiros Compose mais antigos estão neste estado: consulte [a transferência de função](../installation/upgrading#postgresql-in-docker-switch-to-a-dedicated-application-role). |
 | Não permitido | <span class="ci-msg">'…' não pode criar bases de dados. Conceda o privilégio com: ALTER ROLE "…" CREATEDB;</span> | Execute a instrução como superutilizador e teste novamente. |
 

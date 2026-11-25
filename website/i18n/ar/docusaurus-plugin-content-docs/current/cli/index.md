@@ -182,7 +182,7 @@ says why); 3 a server could not be reached or did not answer in time (database s
 | `ContextIndex__Database__ConnectionString` | قاعدة بيانات الإدارة. مطلوب لـ`PostgreSql`؛ ومن دونه يتوقف CLI مع الرسالة <span class="ci-msg">A connection string is required for PostgreSQL (ContextIndex__Database__ConnectionString).</span> |
 | `ContextIndex__Database__Migrations__BackupDirectory` | موضع حفظ نسخ `backup` الاحتياطية والنسخ الاحتياطية التي ينشئها `migrate` قبل الترقية (الافتراضي `<data>/backups`). |
 | `ContextIndex__Database__Migrations__LockTimeoutSeconds` | مدة انتظار `migrate` لعملية أخرى تغيّر المخطط (الافتراضي `120`). |
-| `ContextIndex__DataProtection__CertificatePath`, `ContextIndex__DataProtection__CertificatePassword` | شهادة PFX التي تشفّر مجموعة المفاتيح عند تخزينها. يجب أن تكون الشهادة نفسها التي يستخدمها تطبيق الويب. |
+| `ContextIndex__DataProtection__CertificatePath`, `ContextIndex__DataProtection__CertificatePassword` | شهادة PFX التي تشفّر حلقة المفاتيح عند تخزينها. يجب أن تكون الشهادة نفسها التي يستخدمها تطبيق الويب. |
 | `ContextIndex__Plugins__Enabled` | يجب أن تكون قيمته `true` لاستخدام `plugins install`. |
 | `ContextIndex__AllowedSourceRoots__0`, `__1`, … | جذور المصادر المسموح بها التي يتحقّق `projects add` من المجلدات بمقارنتها بها. |
 | `ContextIndex__Models__DownloadBaseUrl` | مرآة لتنزيلات `models download`. |
@@ -207,14 +207,14 @@ says why); 3 a server could not be reached or did not answer in time (database s
 يستخدم CLI قاعدة البيانات نفسها التي يستخدمها تطبيق الويب، وتُختار بهذا الترتيب:
 
 1. **الإعدادات**: عند ضبط `ContextIndex__Database__Provider` و/أو `ContextIndex__Database__ConnectionString`؛
-2. **`database.json`** في دليل البيانات: الاختيار المحفوظ أثناء إعداد التشغيل الأول أو ضمن *الإدارة ← قاعدة البيانات*. وتُشفَّر سلسلة الاتصال فيه باستخدام مجموعة المفاتيح في `<data>/keys`؛
+2. **`database.json`** في دليل البيانات: الاختيار المحفوظ أثناء إعداد التشغيل الأول أو ضمن *الإدارة ← قاعدة البيانات*. وتُشفَّر سلسلة الاتصال فيه باستخدام حلقة المفاتيح في `<data>/keys`؛
 3. **الافتراضي**: SQLite في `<data>/contextindex.db`.
 
 يعرض `contextindex info` أيًّا من هذه المصادر الثلاثة هو المستخدَم (`databaseSource`: `configuration` أو `database.json` أو `default`).
 
 :::warning[الحساب نفسه والمفاتيح نفسها]
 
-يفك CLI تشفير `database.json` باستخدام مجموعة مفاتيح التثبيت. في Windows، تُحمى المفاتيح باستخدام DPAPI لحساب **المستخدم** الذي أنشأها (ما لم تُضبط شهادة): شغّل CLI بحساب خدمة تطبيق الويب، وإلا فلن يمكن قراءة مجموعة المفاتيح. في Linux وmacOS، اضبط `ContextIndex__DataProtection__CertificatePath` بالقيمة نفسها المستخدَمة لتطبيق الويب.
+يفك CLI تشفير `database.json` باستخدام حلقة مفاتيح التثبيت. في Windows، تُحمى المفاتيح باستخدام DPAPI لحساب **المستخدم** الذي أنشأها (ما لم تُضبط شهادة): شغّل CLI بحساب خدمة تطبيق الويب، وإلا فلن يمكن قراءة حلقة المفاتيح. في Linux وmacOS، اضبط `ContextIndex__DataProtection__CertificatePath` بالقيمة نفسها المستخدَمة لتطبيق الويب.
 
 :::
 
