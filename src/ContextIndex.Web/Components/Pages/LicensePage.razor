@@ -1,0 +1,61 @@
+@page "/license"
+@attribute [Authorize(Policy = Policies.Interactive)]
+@using System.Globalization
+@using ContextIndex.Core.Versioning
+@using ContextIndex.Web.About
+@inject IStringLocalizer<SharedResource> L
+@inject LicenseDocuments Documents
+@inject ShellState Shell
+@* License (sidebar footer and user menu): ContextIndex is source-available under CISAL 1.0. The LICENSE.md and THIRD-PARTY-NOTICES.md
+   compiled into this build (no network), rendered by SafeMarkdown; the texts stay English (lang="en", left to right also in Arabic) and
+   the other languages say that the English text is the binding one. Read-only: nothing to audit. *@
+
+<PageTitle>@L["LicTitle"] · ContextIndex</PageTitle>
+
+<div class="ci-page ci-lic" data-testid="license-page">
+    <PageHeader Title="@L["LicTitle"]" Subtitle="@L["LicSubtitle"]" />
+
+    <Card Class="ci-lic-summary" data-testid="lic-summary">
+        <div class="ci-lic-summary-body">
+            <span class="ci-lic-summary-icon" aria-hidden="true"><Icon Path="@Icons.FileText" Size="20" /></span>
+            <div class="ci-stack ci-stack-xs ci-grow">
+                <h2 class="ci-lic-summary-title" data-testid="lic-heading">@L["LicSummaryTitle"]</h2>
+                <p class="ci-m0 ci-text-2 ci-small">@L["LicSummaryText"]</p>
+                <div class="ci-cluster ci-lic-summary-meta">
+                    <Badge Tone="Tone.Accent" Variant="BadgeVariant.Outline" Icon="@Icons.ShieldCheck" data-testid="lic-badge">@L["LicBadge"]</Badge>
+                    <span class="ci-mono ci-xs ci-muted" dir="ltr" data-testid="lic-version">@L["LicProductVersion", ProductInfo.Current.Version]</span>
+                </div>
+            </div>
+        </div>
+    </Card>
+
+    @if (!IsEnglishUi)
+    {
+        <Callout Tone="Tone.Neutral" Dense="true" Icon="@Icons.Language" data-testid="lic-english-note">@L["LicEnglishBinding"]</Callout>
+    }
+
+    <Section Title="@L["LicTextHeading"]" data-testid="lic-text-section">
+        @if (Documents.Available)
+        {
+            <div class="ci-lic-doc" lang="en" dir="ltr" data-testid="lic-text">@Documents.LicenseHtml</div>
+        }
+        else
+        {
+            <EmptyState Compact="true" Icon="@Icons.FileText" Title="@L["LicNotEmbeddedTitle"]" Description="@L["LicNotEmbedded"]" data-testid="lic-missing" />
+        }
+    </Section>
+
+    @if (Documents.HasNotices)
+    {
+        <Section Title="@L["LicNoticesHeading"]" Description="@L["LicNoticesDescription"]" data-testid="lic-notices-section">
+            <div class="ci-lic-doc" lang="en" dir="ltr" data-testid="lic-notices">@Documents.NoticesHtml</div>
+        </Section>
+    }
+</div>
+
+@code {
+    private static bool IsEnglishUi => CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "en";
+
+    // Not an entry of the side navigation: the breadcrumb names the page ("Workspace › License").
+    protected override void OnInitialized() => Shell.SetCrumbs(L["LicTitle"]);
+}

@@ -45,6 +45,7 @@ public sealed class PageSmokeTests(SeededServerFixture fixture, PlaywrightFixtur
         { "/chat", "AI chat" },
         { "/support", "Support ContextIndex" },
         { "/release-notes", "Release notes" },
+        { "/license", "License" },
         { "/operations", "Operations dashboard" },
         { "/monitoring/system", "System monitor" },
         { "/monitoring/api", "API analytics" },
