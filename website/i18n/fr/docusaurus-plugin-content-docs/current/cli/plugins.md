@@ -123,7 +123,9 @@ conservées, de sorte qu'une réinstallation restaure un plugin sous licence.
 ## Licences et postes {#licenses-and-seats}
 
 Les actions de licence d'*Administration → Plugins* ([Licences](../administration/plugins.mdx#licenses)), avec les mêmes contrôles et le
-même journal d'audit (l'acteur est `cli:<utilisateur du système>`) 
+même journal d'audit (l'acteur est `cli:<utilisateur du système>`). Elles s'exécutent localement sur le répertoire de données ou, avec
+`--server`, sur un serveur en cours d'exécution ([référence de la CLI](./reference.mdx#plugins)). Les postes sont activés en ligne : la
+machine qui active a besoin d'une connexion Internet (le serveur en mode distant).
 
 ```text
 contextindex plugins licenses
@@ -131,29 +133,30 @@ contextindex plugins license <plugin-id> [--json]
 contextindex plugins license-set <plugin-id> <license.cilic>
 contextindex plugins license-remove <plugin-id>
 contextindex plugins license-settings [--warning-days n] [--email-rule any-administrator|specific-user] [--user <user-id>]
+contextindex plugins seat-activate-online <plugin-id> --email <e-mail> [--seat n]
+contextindex plugins seat-transfer <plugin-id> --email <e-mail>
+contextindex plugins seat-deactivate <plugin-id> --out <file.ciseatrcpt> [--certificate <id>] [--reason <text>] [--online | --no-online] [--yes]
+contextindex plugins seat-receipt <plugin-id> <receipt-id> --out <file.ciseatrcpt>
+# Activation hors ligne uniquement (ContextIndex:Plugins:Licensing:AllowOfflineActivation et une licence émise pour un usage hors ligne) :
 contextindex plugins seat-claim <plugin-id> <seat>
 contextindex plugins seat-request <plugin-id> --email <e-mail> --out <file.ciseatreq> [--seat n] [--replaces <receipt.ciseatrcpt>]
-contextindex plugins seat-activate-online <plugin-id> --email <e-mail> [--seat n]
 contextindex plugins seat-import <plugin-id> <seat.ciseat>
-contextindex plugins seat-deactivate <plugin-id> --out <file.ciseatrcpt> [--certificate <id>] [--reason <text>] [--online]
-contextindex plugins seat-receipt <plugin-id> <receipt-id> --out <file.ciseatrcpt>
 ```
 
 | Commande | Ce qu'elle fait |
 |---|---|
-| `licenses` | Une ligne par licence installée  plugin, état (`valid`, `expiring-soon`, `grace`, `expired`, `seat-not-activated`, `email-mismatch`, …), identifiant de licence, titulaire, expiration avec les jours restants, postes et poste de cette installation. |
-| `license` | Une licence  état et motif, durée, e-mail du client et sa correspondance avec un compte (`MISMATCH: …` avec le motif), plugins, filiation, postes, ce poste, certificats et reçus. `--json` affiche le même document que l'API HTTP. |
-| `license-set` | Installe, remplace ou **renouvelle** une licence  un renouvellement s'applique sans réinstaller le plugin. |
-| `license-settings` | Affiche ou modifie l'avertissement d'expiration (jours) et la règle de correspondance des e-mails. |
-| `seat-claim` | Active un poste que la licence réserve à un e-mail. |
-| `seat-request` | Écrit une demande d'activation signée avec la clé d'installation  `--replaces` joint le reçu d'un poste libéré (transfert de poste). |
-| `seat-activate-online` | Demande et importe un certificat de poste via le service de licences indiqué par la licence. |
-| `seat-import` | Importe le certificat de poste de l'éditeur. |
-| `seat-deactivate` | Libère le poste de ce serveur et écrit le reçu signé pour l'éditeur  `--online` le signale aussi au service de licences. |
+| `licenses` | Une ligne par licence installée : plugin, état (`valid`, `expiring-soon`, `grace`, `expired`, `seat-not-activated`, `email-mismatch`, `hardware-changed`, …), identifiant de licence, titulaire, expiration avec les jours restants, postes et poste de cette installation. |
+| `license` | Une licence : état et motif, durée, e-mail du client et sa correspondance avec un compte (`MISMATCH: …` avec le motif), plugins, filiation, mode d'activation des postes, postes, ce poste, la liaison matérielle (`HARDWARE CHANGED` lorsque le poste est lié à un autre matériel), certificats et reçus. `--json` affiche le même document que l'API HTTP. |
+| `license-set` | Installe, remplace ou **renouvelle** une licence ; un renouvellement s'applique sans réinstaller le plugin. |
+| `license-settings` | Affiche ou modifie l'avertissement d'expiration (jours) et la règle de correspondance des e-mails ; indique si l'activation hors ligne est autorisée sur ce serveur (un paramètre serveur, qui ne se modifie pas ici). |
+| `seat-activate-online` | Active un poste via le service de licences indiqué par la licence (un poste réservé avec `--seat`) : la demande ne contient que des empreintes des composants matériels de cette machine ; le certificat de poste est vérifié puis importé. Sans connexion : `error: No connection to the license service …` après les nouvelles tentatives. |
+| `seat-transfer` | Transfère en ligne vers cette machine le poste de cette installation lié à un autre matériel (`hardware-changed`) ; l'éditeur limite les transferts par période. |
+| `seat-deactivate` | Libère le poste de cette machine (demande d'abord confirmation ; `--yes` pour les scripts), écrit le reçu signé et le signale au service de licences si la licence en indique un (`--no-online` : non). |
 | `seat-receipt` | Réécrit un reçu créé précédemment. |
+| `seat-claim`, `seat-request`, `seat-import` | Activation hors ligne uniquement, en accord avec l'éditeur : activer localement un poste réservé, écrire une demande d'activation signée avec la clé d'installation (`--replaces` joint le reçu d'un poste libéré), importer le certificat de poste. Refusé sinon : `error: Offline activation is switched off on this server: …`. |
 
-Les erreurs (aucune licence, un e-mail sans compte, un certificat pour une autre installation) s'affichent sous la forme `error: …` avec un
-code de sortie non nul.
+Les erreurs (aucune licence, un e-mail sans compte, un certificat pour une autre installation, un refus du service de licences avec son
+code) s'affichent sous la forme `error: …` avec un code de sortie non nul.
 
 ## Exemples {#examples}
 

@@ -123,7 +123,9 @@ plugins directory (&lt;path&gt;); remove it so that only one version can be appr
 ## Άδειες και θέσεις {#licenses-and-seats}
 
 Οι ενέργειες αδειών της *Διαχείρισης → Πρόσθετα* ([Άδειες](../administration/plugins.mdx#licenses)), με τους ίδιους ελέγχους και το ίδιο
-αρχείο ελέγχου (ο φορέας είναι `cli:<χρήστης λειτουργικού συστήματος>`):
+αρχείο ελέγχου (ο φορέας είναι `cli:<χρήστης λειτουργικού συστήματος>`). Εκτελούνται τοπικά στον κατάλογο δεδομένων ή, με το `--server`,
+σε διακομιστή που εκτελείται ([Αναφορά CLI](./reference.mdx#plugins)). Οι θέσεις ενεργοποιούνται online: το μηχάνημα που κάνει την
+ενεργοποίηση χρειάζεται σύνδεση στο Διαδίκτυο (στην απομακρυσμένη λειτουργία, ο διακομιστής).
 
 ```text
 contextindex plugins licenses
@@ -131,29 +133,30 @@ contextindex plugins license <plugin-id> [--json]
 contextindex plugins license-set <plugin-id> <license.cilic>
 contextindex plugins license-remove <plugin-id>
 contextindex plugins license-settings [--warning-days n] [--email-rule any-administrator|specific-user] [--user <user-id>]
+contextindex plugins seat-activate-online <plugin-id> --email <e-mail> [--seat n]
+contextindex plugins seat-transfer <plugin-id> --email <e-mail>
+contextindex plugins seat-deactivate <plugin-id> --out <file.ciseatrcpt> [--certificate <id>] [--reason <text>] [--online | --no-online] [--yes]
+contextindex plugins seat-receipt <plugin-id> <receipt-id> --out <file.ciseatrcpt>
+# Μόνο για ενεργοποίηση χωρίς σύνδεση (ContextIndex:Plugins:Licensing:AllowOfflineActivation και άδεια που εκδόθηκε για χρήση χωρίς σύνδεση):
 contextindex plugins seat-claim <plugin-id> <seat>
 contextindex plugins seat-request <plugin-id> --email <e-mail> --out <file.ciseatreq> [--seat n] [--replaces <receipt.ciseatrcpt>]
-contextindex plugins seat-activate-online <plugin-id> --email <e-mail> [--seat n]
 contextindex plugins seat-import <plugin-id> <seat.ciseat>
-contextindex plugins seat-deactivate <plugin-id> --out <file.ciseatrcpt> [--certificate <id>] [--reason <text>] [--online]
-contextindex plugins seat-receipt <plugin-id> <receipt-id> --out <file.ciseatrcpt>
 ```
 
 | Εντολή | Τι κάνει |
 |---|---|
-| `licenses` | Μία γραμμή ανά εγκατεστημένη άδεια: πρόσθετο, κατάσταση (`valid`, `expiring-soon`, `grace`, `expired`, `seat-not-activated`, `email-mismatch`, …), αναγνωριστικό άδειας, κάτοχος, λήξη με τις ημέρες που απομένουν, θέσεις και η θέση αυτής της εγκατάστασης. |
-| `license` | Μία άδεια: κατάσταση και αιτία, διάρκεια, e-mail πελάτη και αν αντιστοιχεί σε λογαριασμό (`MISMATCH: …` με την αιτία), πρόσθετα, γενεαλογία, θέσεις, αυτή η θέση, πιστοποιητικά και αποδείξεις. Το `--json` τυπώνει το ίδιο έγγραφο με το HTTP API. |
+| `licenses` | Μία γραμμή ανά εγκατεστημένη άδεια: πρόσθετο, κατάσταση (`valid`, `expiring-soon`, `grace`, `expired`, `seat-not-activated`, `email-mismatch`, `hardware-changed`, …), αναγνωριστικό άδειας, κάτοχος, λήξη με τις ημέρες που απομένουν, θέσεις και η θέση αυτής της εγκατάστασης. |
+| `license` | Μία άδεια: κατάσταση και αιτία, διάρκεια, e-mail πελάτη και αν αντιστοιχεί σε λογαριασμό (`MISMATCH: …` με την αιτία), πρόσθετα, γενεαλογία, πώς ενεργοποιούνται οι θέσεις, θέσεις, αυτή η θέση, η δέσμευση υλικού (`HARDWARE CHANGED` όταν η θέση είναι δεσμευμένη σε άλλο υλικό), πιστοποιητικά και αποδείξεις. Το `--json` τυπώνει το ίδιο έγγραφο με το HTTP API. |
 | `license-set` | Εγκαθιστά, αντικαθιστά ή **ανανεώνει** μια άδεια· μια ανανέωση εφαρμόζεται χωρίς επανεγκατάσταση του πρόσθετου. |
-| `license-settings` | Εμφανίζει ή αλλάζει την προειδοποίηση λήξης (ημέρες) και τον κανόνα αντιστοίχισης e-mail. |
-| `seat-claim` | Ενεργοποιεί μια θέση που η άδεια δεσμεύει για ένα e-mail. |
-| `seat-request` | Γράφει αίτημα ενεργοποίησης υπογεγραμμένο με το κλειδί της εγκατάστασης· το `--replaces` επισυνάπτει την απόδειξη μιας αποδεσμευμένης θέσης (μεταφορά θέσης). |
-| `seat-activate-online` | Ζητά και εισάγει πιστοποιητικό θέσης μέσω της υπηρεσίας αδειών που ορίζει η άδεια. |
-| `seat-import` | Εισάγει το πιστοποιητικό θέσης του εκδότη. |
-| `seat-deactivate` | Αποδεσμεύει τη θέση αυτού του διακομιστή και γράφει την υπογεγραμμένη απόδειξη για τον εκδότη· το `--online` την αναφέρει και στην υπηρεσία αδειών. |
+| `license-settings` | Εμφανίζει ή αλλάζει την προειδοποίηση λήξης (ημέρες) και τον κανόνα αντιστοίχισης e-mail· δείχνει αν η ενεργοποίηση χωρίς σύνδεση επιτρέπεται σε αυτόν τον διακομιστή (ρύθμιση διακομιστή που δεν αλλάζει από εδώ). |
+| `seat-activate-online` | Ενεργοποιεί μια θέση μέσω της υπηρεσίας αδειών που ορίζει η άδεια (μια δεσμευμένη θέση με `--seat`): το αίτημα περιέχει μόνο κατακερματισμούς των εξαρτημάτων υλικού αυτού του μηχανήματος· το πιστοποιητικό θέσης ελέγχεται και εισάγεται. Χωρίς σύνδεση: `error: No connection to the license service …` μετά τις επαναλήψεις. |
+| `seat-transfer` | Μεταφέρει online σε αυτό το μηχάνημα τη θέση αυτής της εγκατάστασης που είναι δεσμευμένη σε άλλο υλικό (`hardware-changed`)· ο εκδότης περιορίζει τις μεταφορές ανά περίοδο. |
+| `seat-deactivate` | Αποδεσμεύει τη θέση αυτού του μηχανήματος (ζητά πρώτα επιβεβαίωση· `--yes` για σενάρια), γράφει την υπογεγραμμένη απόδειξη και την αναφέρει στην υπηρεσία αδειών όταν η άδεια ορίζει μία (`--no-online`: όχι). |
 | `seat-receipt` | Γράφει ξανά μια απόδειξη που δημιουργήθηκε νωρίτερα. |
+| `seat-claim`, `seat-request`, `seat-import` | Μόνο για ενεργοποίηση χωρίς σύνδεση, κατόπιν συμφωνίας με τον εκδότη: ενεργοποιούν τοπικά μια δεσμευμένη θέση, γράφουν αίτημα ενεργοποίησης υπογεγραμμένο με το κλειδί της εγκατάστασης (το `--replaces` επισυνάπτει την απόδειξη μιας αποδεσμευμένης θέσης) και εισάγουν το πιστοποιητικό θέσης. Διαφορετικά απορρίπτονται: `error: Offline activation is switched off on this server: …`. |
 
-Τα σφάλματα (καμία άδεια, ένα e-mail χωρίς λογαριασμό, ένα πιστοποιητικό για άλλη εγκατάσταση) εμφανίζονται ως `error: …` με μη μηδενικό
-κωδικό εξόδου.
+Τα σφάλματα (καμία άδεια, ένα e-mail χωρίς λογαριασμό, ένα πιστοποιητικό για άλλη εγκατάσταση, μια απόρριψη της υπηρεσίας αδειών με τον
+κωδικό της) εμφανίζονται ως `error: …` με μη μηδενικό κωδικό εξόδου.
 
 ## Παραδείγματα {#examples}
 
