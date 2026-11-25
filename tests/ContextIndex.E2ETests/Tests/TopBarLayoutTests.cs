@@ -224,6 +224,8 @@ public sealed class TopBarLayoutTests(SeededServerFixture fixture, PlaywrightFix
         await OpenAsync("/projects");
         var help = Page.GetByTestId("help-link");
         await Expect(help).ToBeVisibleAsync();
+        // The support heart makes room on small phones (the navigation drawer has the support page).
+        await Expect(Page.GetByTestId("support-heart")).ToBeHiddenAsync();
         var fit = await Page.EvaluateAsync<double[]>("""
             () => {
                 const tools = [...document.querySelectorAll('.ci-topbar-tools > *')].map(e => e.getBoundingClientRect()).filter(r => r.width > 0);
@@ -234,6 +236,161 @@ public sealed class TopBarLayoutTests(SeededServerFixture fixture, PlaywrightFix
         Assert.True(fit[1] >= 0 && fit[2] <= 360, string.Join(", ", fit));
         Assert.Equal(360, fit[3]);
         await ShootTopBarAsync($"topbar-help-phone-{language}");
+        await AssertHealthyAsync();
+    }
+
+    [Theory]
+    [InlineData("en")]
+    [InlineData("ar")]
+    public async Task On_a_large_phone_the_support_heart_fits_beside_the_other_tools(string language)
+    {
+        await Page.SetViewportSizeAsync(430, 932);
+        await UseLanguageAsync(language);
+        await OpenAsync("/projects");
+        await Expect(Page.GetByTestId("support-heart")).ToBeVisibleAsync();
+        var fit = await Page.EvaluateAsync<double[]>("""
+            () => {
+                const tools = [...document.querySelectorAll('.ci-topbar-tools > *')].map(e => e.getBoundingClientRect()).filter(r => r.width > 0);
+                return [new Set(tools.map(r => Math.round(r.top))).size, Math.min(...tools.map(r => r.left)), Math.max(...tools.map(r => r.right)), document.documentElement.scrollWidth];
+            }
+            """);
+        Assert.Equal(1, fit[0]);
+        Assert.True(fit[1] >= 0 && fit[2] <= 430, string.Join(", ", fit));
+        Assert.Equal(430, fit[3]);
+        await AssertHealthyAsync();
+    }
+
+    // ------------------------------------------------------------------ the support heart and closing the popups
+
+    [Theory]
+    [InlineData("en", "Do you like ContextIndex? Support the project")]
+    [InlineData("ar", "هل أعجبك ContextIndex؟ ادعم المشروع")]
+    public async Task The_support_heart_sits_between_the_notifications_and_the_language_and_opens_the_support_page(string language, string name)
+    {
+        await Page.SetViewportSizeAsync(1440, 900);
+        await UseLanguageAsync(language);
+        await OpenAsync("/projects");
+        var heart = Page.GetByTestId("support-heart");
+        await Expect(heart).ToBeVisibleAsync();
+        await Expect(heart).ToHaveAccessibleNameAsync(name);
+        await Expect(heart).ToHaveAttributeAsync("title", name);
+        await Expect(heart).ToHaveAttributeAsync("href", "/support");
+
+        // In the reading order after the notifications and before the language; on screen from the start side (the right in Arabic).
+        var order = await Page.Locator(".ci-topbar-tools > *").EvaluateAllAsync<string[]>("es => es.map(e => e.dataset.testid ?? e.className)");
+        var index = Array.IndexOf(order, "support-heart");
+        Assert.True(index > 0 && order[index - 1].Contains("ci-bell", StringComparison.Ordinal) && order[index + 1] == "language-picker", string.Join(", ", order));
+        var x = await Page.EvaluateAsync<double[]>("""
+            () => ['.ci-bell', '[data-testid=support-heart]', '[data-testid=language-picker]'].map(s => document.querySelector(s).getBoundingClientRect().left)
+            """);
+        if (language == "ar") Assert.True(x[0] > x[1] && x[1] > x[2], string.Join(", ", x));
+        else Assert.True(x[0] < x[1] && x[1] < x[2], string.Join(", ", x));
+        // The same size as the theme toggle.
+        var sizes = await Page.EvaluateAsync<double[]>("""
+            () => ['support-heart', 'theme-toggle'].flatMap(id => { const r = document.querySelector(`[data-testid=${id}]`).getBoundingClientRect(); return [r.width, r.height]; })
+            """);
+        Assert.Equal(sizes[2], sizes[0], 0.5);
+        Assert.Equal(sizes[3], sizes[1], 0.5);
+
+        await heart.ClickAsync();
+        await Expect(Page).ToHaveURLAsync(new System.Text.RegularExpressions.Regex("/support$"));
+        await Expect(Page.GetByTestId("support-page")).ToBeVisibleAsync();
+        await AssertHealthyAsync();
+    }
+
+    [Fact]
+    public async Task The_user_menu_closes_on_a_click_outside_on_escape_and_after_choosing_an_entry()
+    {
+        await Page.SetViewportSizeAsync(1440, 900);
+        await UseLanguageAsync("en");
+        await OpenAsync("/projects");
+        var trigger = Page.GetByTestId("user-menu");
+        var menu = Page.GetByRole(AriaRole.Menu);
+        var heading = Page.GetByRole(AriaRole.Heading, new() { Level = 1 });
+
+        // A click on the page below the top bar (before, the menu's backdrop only covered the top bar).
+        await trigger.ClickAsync();
+        await Expect(menu).ToBeVisibleAsync();
+        await Expect(trigger).ToHaveAttributeAsync("aria-expanded", "true");
+        await heading.ClickAsync();
+        await Expect(menu).ToHaveCountAsync(0);
+        await Expect(trigger).ToHaveAttributeAsync("aria-expanded", "false");
+
+        // A tap in the top bar outside the menu (the breadcrumbs) closes it too.
+        await trigger.ClickAsync();
+        await Expect(menu).ToBeVisibleAsync();
+        await Page.Locator(".ci-breadcrumbs").ClickAsync();
+        await Expect(menu).ToHaveCountAsync(0);
+
+        // Escape in the menu: closed, the focus back on the button.
+        await trigger.ClickAsync();
+        await Expect(Page.GetByRole(AriaRole.Menuitem).First).ToBeFocusedAsync();
+        await Page.Keyboard.PressAsync("Escape");
+        await Expect(menu).ToHaveCountAsync(0);
+        await Expect(trigger).ToBeFocusedAsync();
+
+        // Escape while the focus is elsewhere on the page (a mouse user whose browser does not focus clicked buttons).
+        await trigger.ClickAsync();
+        await Expect(menu).ToBeVisibleAsync();
+        await Page.EvaluateAsync("() => document.activeElement?.blur()");
+        await Page.Keyboard.PressAsync("Escape");
+        await Expect(menu).ToHaveCountAsync(0);
+        await Expect(trigger).ToBeFocusedAsync();
+
+        // Choosing an entry: the page opens and the menu is closed.
+        await trigger.ClickAsync();
+        await Page.GetByRole(AriaRole.Menuitem, new() { Name = "Profile" }).ClickAsync();
+        await Expect(Page).ToHaveURLAsync(new System.Text.RegularExpressions.Regex("/account/profile$"));
+        await Expect(menu).ToHaveCountAsync(0);
+        await Expect(trigger).ToHaveAttributeAsync("aria-expanded", "false");
+        await AssertHealthyAsync();
+    }
+
+    [Fact]
+    public async Task The_language_list_and_the_notifications_close_on_a_click_outside_and_on_escape()
+    {
+        await Page.SetViewportSizeAsync(1440, 900);
+        await UseLanguageAsync("en");
+        await OpenAsync("/projects");
+        var picker = Page.GetByTestId("language-picker");
+        var pickerTrigger = Page.GetByTestId("language-picker-trigger");
+        var heading = Page.GetByRole(AriaRole.Heading, new() { Level = 1 });
+
+        await pickerTrigger.ClickAsync();
+        await Expect(picker).ToHaveAttributeAsync("open", "");
+        await heading.ClickAsync();
+        await Expect(picker).Not.ToHaveAttributeAsync("open", "");
+
+        await pickerTrigger.ClickAsync();
+        await Expect(picker).ToHaveAttributeAsync("open", "");
+        await Page.EvaluateAsync("() => document.activeElement?.blur()");
+        await Page.Keyboard.PressAsync("Escape");
+        await Expect(picker).Not.ToHaveAttributeAsync("open", "");
+        await Expect(pickerTrigger).ToBeFocusedAsync();
+
+        // Opening the user menu closes the language list (one popup at a time).
+        await pickerTrigger.ClickAsync();
+        await Expect(picker).ToHaveAttributeAsync("open", "");
+        await Page.GetByTestId("user-menu").ClickAsync();
+        await Expect(picker).Not.ToHaveAttributeAsync("open", "");
+        await Expect(Page.GetByRole(AriaRole.Menu)).ToBeVisibleAsync();
+        await Page.Keyboard.PressAsync("Escape");
+
+        // The notifications sheet: a click on the scrim beside it closes it; Escape as well.
+        var bell = Page.GetByTestId("notification-bell");
+        var sheet = Page.GetByTestId("notification-drawer");
+        await bell.ClickAsync();
+        await Expect(sheet).ToBeVisibleAsync();
+        await Page.Mouse.ClickAsync(200, 450);
+        await Expect(sheet).Not.ToBeVisibleAsync();
+        await Expect(bell).ToHaveAttributeAsync("aria-expanded", "false");
+        await bell.ClickAsync();
+        await Expect(sheet).ToBeVisibleAsync();
+        // A click inside the sheet keeps it open.
+        await sheet.Locator(".ci-drawer-title").ClickAsync();
+        await Expect(sheet).ToBeVisibleAsync();
+        await Page.Keyboard.PressAsync("Escape");
+        await Expect(sheet).Not.ToBeVisibleAsync();
         await AssertHealthyAsync();
     }
 }
