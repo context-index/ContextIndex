@@ -128,6 +128,27 @@ public sealed class PluginLicenseV2UiTests : IAsyncDisposable
     }
 
     [Fact]
+    public void Without_licenses_the_table_shows_the_empty_state_and_the_settings_are_a_section_of_their_own()
+    {
+        var cut = context.Render<PluginLicensesSection>(p => p.Add(c => c.Licenses, []));
+        // The empty state is the shared EmptyState in the table's empty row (like the other admin tables), not a bare paragraph.
+        var empty = Dom.One(cut, "[data-testid=plugin-licenses-empty]");
+        Assert.Contains("ci-empty", empty.ClassList);
+        Assert.NotNull(empty.Closest(".ci-table-empty-row"));
+        Assert.Equal("No plugin license is installed.", empty.TextContent.Trim());
+        // The settings are a regular (padded) section with its heading, a form grid and the action row, not a block inside the flush table section.
+        var settings = Dom.One(cut, "[data-ui-id='admin.plugins.licenses.settings']");
+        Assert.Equal("SECTION", settings.TagName);
+        Assert.DoesNotContain("ci-section-flush", settings.ClassList);
+        Assert.Null(settings.ParentElement?.Closest("[data-ui-id='admin.plugins.licenses']"));
+        Assert.Equal("License settings", settings.QuerySelector(".ci-section-title")!.TextContent.Trim());
+        Assert.NotNull(settings.QuerySelector(".ci-form-grid [data-ui-id='admin.plugins.licenses.settings.warning-days']"));
+        Assert.NotNull(settings.QuerySelector(".ci-cluster [data-ui-id='admin.plugins.licenses.settings.save']"));
+        // The section description is the Section's own (muted, small) description line.
+        Assert.Contains("Licenses are checked offline", Dom.One(cut, "[data-ui-id='admin.plugins.licenses'] .ci-section-desc").TextContent, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void The_licenses_section_lists_every_license_with_state_expiry_and_seat()
     {
         var entries = new List<PluginLicenseEntry>
