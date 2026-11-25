@@ -2,7 +2,7 @@
 
 <!-- Generated from videos.registry.json by `dotnet run --project tools/media/ContextIndex.Media -- index`. Do not edit. -->
 
-4 compositions in 1 project(s), 6 language outputs (0 valid, 6 outdated, 0 missing).
+5 compositions in 1 project(s), 7 language outputs (0 valid, 7 outdated, 0 missing).
 
 - Project `remotion`: renderer `remotion` 4.0.546, `tools/media/remotion/` (entry `src/index.ts`). Remotion licence: free for individuals and for-profit organisations of up to 3 people; larger organisations need a Company License (tools/media/README.md).
 
@@ -12,6 +12,7 @@
 | `intro-footage` | ContextIndex intro (recorded) | product intro | en | 1920×1080 @ 30 | 63.7 s | – | – | en: outdated |
 | `intro-narrated` | ContextIndex intro v2 (narrated, Kokoro) | product intro | en | 1920×1080 @ 30 | 50 s | `overview/page`, `system-monitor/page`, `search/page`, `ai-models/status`, `chat/page` | ChatAnswer | en: outdated |
 | `feature-clip` | Feature clip: Overview (multilingual) | feature explanation | en, de, ar | 1920×1080 @ 30 | 10 s | `overview/page`, `overview/health` | – | ar: outdated, de: outdated, en: outdated |
+| `tutorial-load-chat-model` | Tutorial: how to load a chat model | tutorial | en | 1920×1080 @ 30 | 74.6 s | – | ModelDeviceSelect: the device list of its native <select> | en: outdated |
 
 ## intro-animated: ContextIndex intro (animated)
 
@@ -110,3 +111,28 @@ About 50 s: animated real UI captures with a caption column and the Kokoro voice
 | ar | `feature-clip-overview.ar.mp4` | outdated (screenshots not valid: overview/page ar.dark) | `af123fdc69cf…` | 2026-11-25 | release media-renders (local: artifacts/media/renders/feature-clip-overview.ar.mp4) |
 | de | `feature-clip-overview.de.mp4` | outdated (screenshots not valid: overview/page de.dark) | `508246c1ad88…` | 2026-11-25 | release media-renders (local: artifacts/media/renders/feature-clip-overview.de.mp4) |
 | en | `feature-clip-overview.en.mp4` | outdated (screenshots not valid: overview/page en.dark) | `3dbbfe43e9cf…` | 2026-11-25 | release media-renders (local: artifacts/media/renders/feature-clip-overview.en.mp4) |
+
+## tutorial-load-chat-model: Tutorial: how to load a chat model
+
+Real recording of the running app (Local AI models): pick a model, choose its device, load it, check that it runs, eject it; drawn pointer, click ripples, highlights, camera zoom, step labels and the Jesse voice-over. No narration text on the picture.
+
+- Composition `TutorialLoadChatModel` of project `remotion`, entry `tools/media/remotion/src/compositions/tutorial-load-chat-model/index.tsx`, inputs in `public/tutorial-load-chat-model`.
+- Render: h264 CRF 18, voice `voice.wav` muxed after a muted render; output `tutorial-load-chat-model.{lang}.mp4`.
+- Source files (9): `tools/media/remotion/package-lock.json`, `tools/media/remotion/package.json`, `tools/media/remotion/remotion.config.ts`, `tools/media/remotion/src/compositions/tutorial-load-chat-model/Tutorial.tsx`, `tools/media/remotion/src/compositions/tutorial-load-chat-model/events.json`, `tools/media/remotion/src/compositions/tutorial-load-chat-model/index.tsx`, `tools/media/remotion/src/compositions/tutorial-load-chat-model/timeline.json`, `tools/media/remotion/src/shared/fonts.ts`, `tools/media/remotion/tsconfig.json`.
+- Narration: ElevenLabs "Jesse" (4N8zjn9tVNuDEBFWVHAq), eleven_multilingual_v2, stability 0.5, similarity 0.75, style 0, speaker boost, speed 1.0, levelled to -16 LUFS; text `tools/media/remotion/narration/tutorial-load-chat-model/narration.json`, `tools/media/remotion/narration/tutorial-load-chat-model/README.md`; voices and settings: voice-over/README.md of the private repository context-index/ContextIndex-Media-Production.
+- Notes: Imported from the scratchpad project media-tutorial-chat-model (recorded from main at 906546a1). Headless Chrome draws no popup for a native <select>: the recorder draws the device list from the select's own options (texts and disabled states read from the element) and then sets the value with selectOption (the real, audited change); that list is a recreation of ModelDeviceSelect.
+
+| Scene | Screenshots | Footage / audio | Components |
+|---|---|---|---|
+| intro: Here's how to load a local chat model in ContextIndex, and choose the hardware it runs on. |  |  |  |
+| open: As an administrator, open Local AI models in the sidebar. |  | `clip.mp4` | AiModelsPage (Local AI models, with the main layout) |
+| pick: Scroll down to the curated models. Installed models are marked; we'll use IBM Granite 3.3 2B. |  | `clip.mp4` | AiModelsPage (Local AI models, with the main layout) |
+| device: Every model has its own device. Automatic follows the global setting, CPU only keeps it off the graphics card, or you can pin one GPU. Let's pick the NVIDIA RTX 5080. |  | `clip.mp4` | AiModelsPage (Local AI models, with the main layout), ModelDeviceSelect: the device list of its native <select> (recreated) |
+| load: Click Load, and the model warms up. The progress shows each phase: reading the file, moving its layers onto the GPU, and on the first load, a short GPU test. |  | `clip.mp4` | AiModelsPage (Local AI models, with the main layout), ModelRuntimePanel and ModelLoadProgressBar (warm-up, loaded card, eject) |
+| running: Once it's ready, the card shows the device and its layers, the memory it reserves, and its speed in tokens per second while it answers. |  | `clip.mp4` | AiModelsPage (Local AI models, with the main layout), ModelRuntimePanel and ModelLoadProgressBar (warm-up, loaded card, eject) |
+| unload: When you no longer need it, click Eject to free the memory. |  | `clip.mp4` | AiModelsPage (Local AI models, with the main layout), ModelRuntimePanel and ModelLoadProgressBar (warm-up, loaded card, eject) |
+| close: That's it: your model runs locally, on the hardware you chose. |  |  |  |
+
+| Language | File | Status | SHA-256 | Rendered | Location |
+|---|---|---|---|---|---|
+| en | `tutorial-load-chat-model.en.mp4` | outdated (changed: ui) | `2c2bac518a69…` | 2026-11-25 | local, not yet a release asset: C:\Users\husam\Videos\ContextIndex\intro-v4\tutorial-load-chat-model.mp4 |

@@ -164,7 +164,8 @@ public sealed partial class RazorGraph
         foreach (Match m in TestIdParameter().Matches(text)) unit.TestIds.Add(m.Groups[1].Value);
         foreach (Match m in ElementId().Matches(text)) unit.Ids.Add(m.Groups[1].Value);
         foreach (Match m in Interop().Matches(text)) unit.InteropApis.Add(m.Groups[1].Value);
-        foreach (Match m in AssetRef().Matches(text)) unit.AssetRefs.Add(m.Value);
+        // A path at the end of a sentence in a comment ("… js/passkeys.js.") without its full stop.
+        foreach (Match m in AssetRef().Matches(text)) unit.AssetRefs.Add(m.Value.TrimEnd('.'));
     }
 
     /// <summary>The page components of a route (<c>/admin/ai-models</c>; parameters and the query are ignored).</summary>

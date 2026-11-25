@@ -29,8 +29,11 @@ from pathlib import Path
 import numpy as np
 import soundfile as sf
 
-ROOT = Path(__file__).resolve().parent.parent
-VOICE_DIR = ROOT / "public" / "voice"
+PROJECT = Path(__file__).resolve().parents[2]  # tools/media/remotion
+ID = "intro-narrated"
+ROOT = PROJECT / "out" / ID  # work folder (trimmed takes, intermediate mixes); not in Git
+ROOT.mkdir(parents=True, exist_ok=True)
+VOICE_DIR = PROJECT / "public" / ID / "voice"
 RATE = 24000
 HOLD = 30  # frames the finished animation is held before the fade-out starts
 MAX_PACE = 2.0
@@ -167,9 +170,9 @@ def timeline(cfg: dict) -> None:
         c["lines"] = wrap(c["text"])
 
     out = {"fps": fps, "overlap": overlap, "totalFrames": total, "scenes": scenes, "cues": cues}
-    (ROOT / "src" / "timeline.json").write_text(json.dumps(out, indent=2) + "\n", encoding="utf-8")
+    (PROJECT / "src" / "compositions" / ID / "timeline.json").write_text(json.dumps(out, indent=2) + "\n", encoding="utf-8")
 
-    subs = ROOT / "subtitles"
+    subs = PROJECT / "narration" / ID / "subtitles"
     subs.mkdir(exist_ok=True)
     srt = "".join(f"{i}\n{stamp(c['start'], ',')} --> {stamp(c['end'], ',')}\n" + "\n".join(c["lines"]) + "\n\n" for i, c in enumerate(cues, 1))
     vtt = "WEBVTT\n\n" + "".join(f"{i}\n{stamp(c['start'], '.')} --> {stamp(c['end'], '.')}\n" + "\n".join(c["lines"]) + "\n\n" for i, c in enumerate(cues, 1))
@@ -186,7 +189,7 @@ def main() -> None:
     p.add_argument("--models", type=Path, help="folder with kokoro-v1.0.onnx and voices-v1.0.bin")
     p.add_argument("--timeline-only", action="store_true")
     a = p.parse_args()
-    cfg = json.loads((ROOT / "scripts" / "narration.json").read_text(encoding="utf-8"))
+    cfg = json.loads((PROJECT / "narration" / ID / "narration.json").read_text(encoding="utf-8"))
     if not a.timeline_only:
         if not a.models:
             p.error("--models is required unless --timeline-only")

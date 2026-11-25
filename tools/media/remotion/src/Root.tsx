@@ -3,6 +3,7 @@ import {FeatureClipCompositions} from './compositions/feature-clip';
 import {IntroAnimatedComposition} from './compositions/intro-animated';
 import {IntroFootageComposition} from './compositions/intro-footage';
 import {IntroNarratedCompositions} from './compositions/intro-narrated';
+import {TutorialLoadChatModelComposition} from './compositions/tutorial-load-chat-model';
 
 /**
  * Every composition of the project. Each one lives in src/compositions/<id>/ with its own registration (index.tsx) and reads its inputs
@@ -15,5 +16,6 @@ export const RemotionRoot: React.FC = () => (
     <IntroFootageComposition />
     <IntroNarratedCompositions />
     <FeatureClipCompositions />
+    <TutorialLoadChatModelComposition />
   </>
 );

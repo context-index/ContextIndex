@@ -14,7 +14,7 @@ composition). AI agents and people follow [AGENTS.md](../../AGENTS.md) when they
 | `videos/videos.registry.json` | every video composition: project and renderer, scenes, screenshots/footage/audio/strings it uses, UI it recreates, inputs with checksums, render settings, outputs per language |
 | `videos/VIDEO_INDEX.md` | generated from the video registry |
 | `ContextIndex.Media/` | the tool (C#, no dependencies): analysis, registries, change detection, planner, regeneration, renderer adapters, commands |
-| `remotion/` | the video project: `src/compositions/<id>/` (one folder per composition), `src/shared/`, narration texts, helper scripts, the screencast recorder, `package.json` and lockfile |
+| `remotion/` | the video project: `src/compositions/<id>/` (one folder per composition), `src/shared/`, `narration/<id>/` (texts), `scripts/<id>/` (voice, timeline, stills), `recorder/<id>/` (screencast recorders), `package.json` and lockfile; `public/<id>/` (inputs) and `out/<id>/` (work files) are not in Git |
 
 The screenshot generator itself stays in [tools/showcase](../showcase/README.md) (Playwright for .NET, the real app with demo data);
 this tool drives it.
@@ -154,6 +154,7 @@ inputs with checksums, its render settings and its outputs per language.
 | `intro-footage` | the recorded intro (v4): screencast footage of the running app, Jesse voice-over | en |
 | `intro-narrated` | the first narrated intro (v2), Kokoro voice-over; kept for reference | en |
 | `feature-clip` | a 10 s visual-only feature clip of the Overview: the page's strings and published screenshots of the language | en, de, ar |
+| `tutorial-load-chat-model` | tutorial (74.6 s): a real recording of *Local AI models* with a drawn pointer, highlights, camera zoom and the Jesse voice-over; the device list of the native `<select>` is drawn by the recorder (headless Chrome draws no popup) and registered as a recreation of `ModelDeviceSelect` | en |
 
 **Change detection:** a composition's source is the import closure of its entry (shared code reaches every composition that imports it;
 files that only register compositions reach none); its inputs part covers the binary inputs' checksums, the checksums and fingerprints of
@@ -173,7 +174,8 @@ language). Checksums are compared with the registry.
 `eleven_multilingual_v2`, stability 0.5, similarity 0.75, style 0, speaker boost, speed 1.0, levelled to −16 LUFS); the voices and their
 settings are documented in `voice-over/README.md` of the private media production repository. `scripts/intro-footage/eleven.py` reads the
 API key from the environment variable `ELEVENLABS_API_KEY` (never stored); the monthly character budget is limited, so reuse the takes on
-`media-assets` (`voice-raw/`) whenever the text has not changed.
+`media-assets` (`voice-raw/`, fetched into `public/<id>/voice-raw/` with the other inputs) whenever the text has not changed. The
+helper scripts read and write `public/<id>/`, `src/compositions/<id>/` and the work folder `out/<id>/`.
 
 **Adding a composition:** a folder `src/compositions/<id>/` with `index.tsx` (registration) and the composition, listed in `src/Root.tsx`;
 an entry in `videos/videos.registry.json` (scenes, screenshots, inputs, render settings, languages); `npm run fetch-inputs -- <id>`,
@@ -204,6 +206,9 @@ The rendered videos contain no Remotion code.
 | Documentation screenshots (WebP) | orphan branch `docs-screenshots`, `img/docs/…`, one commit per language | binaries off main; the site fetches them (`npm run fetch-screenshots`); history per language stays small |
 | Video inputs (voice, footage, prepared stills) | orphan branch `media-assets` | binaries off main, versioned with their checksums in the registry, fetched by `npm run fetch-inputs` |
 | Rendered videos | GitHub release `media-renders` of the private repository (assets replaced on every render), locally `artifacts/media/renders` | large files that change on every render: release assets do not grow the Git history; free on GitHub |
+
+The private media production repository (`context-index/ContextIndex-Media-Production`) holds copies of the published renders and the
+voice-over notes (`voice-over/README.md`); the sources, registries and checksums in this repository are the source of truth.
 
 Publishing (the owner, after review): `git push origin media-assets` (new inputs) and
 `gh release upload media-renders artifacts/media/renders/<file> --clobber` (renders; the first time `gh release create media-renders
