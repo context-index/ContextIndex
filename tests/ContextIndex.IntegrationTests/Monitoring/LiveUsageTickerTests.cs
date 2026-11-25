@@ -65,9 +65,11 @@ public sealed class LiveUsageTickerTests
         // An indexing run starts: the progress wakes the clock, which keeps ticking about once a second.
         progress.Report(new IndexProgress { RunId = Guid.NewGuid(), ProjectId = "alpha", Phase = IndexPhases.Indexing, FilesTotal = 10, FilesProcessed = 1, StartedAt = DateTimeOffset.UtcNow });
         await EventuallyAsync(() => ticker.Current?.Active == true && ticker.Running, "the clock runs while indexing");
+        // Measured against the time that really passed: a loaded machine delays the ticks, it must not fail the test.
         var running = ticker.Ticks;
-        await Task.Delay(2600);
-        Assert.InRange(ticker.Ticks - running, 1, 4);
+        var elapsed = System.Diagnostics.Stopwatch.StartNew();
+        await EventuallyAsync(() => ticker.Ticks - running >= 2, "the clock keeps ticking while indexing");
+        Assert.True(ticker.Ticks - running <= elapsed.Elapsed.TotalSeconds + 2, $"about once a second: {ticker.Ticks - running} ticks in {elapsed.Elapsed.TotalSeconds:0.0} s");
         Assert.True(Assert.Single(ticker.Current!.Embeddings).Indexing.Running);
 
         // The tab is hidden: the clock stops; visible again: it runs at once.
