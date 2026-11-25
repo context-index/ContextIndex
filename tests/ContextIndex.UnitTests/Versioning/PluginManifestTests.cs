@@ -36,7 +36,7 @@ public sealed class PluginManifestTests
     [Fact]
     public void The_model_placement_capability_needs_plugin_api_1_1_and_older_plugins_keep_loading()
     {
-        Assert.Equal((1, 1), (PluginSdk.ApiVersion, PluginSdk.ApiMinorVersion));
+        Assert.Equal((1, 2), (PluginSdk.ApiVersion, PluginSdk.ApiMinorVersion));
         Assert.Contains(PluginCapabilities.ModelPlacement, PluginCapabilities.All);
         Assert.False(PluginCapabilities.RequiresRestart(PluginCapabilities.ModelPlacement));
         var host = SemanticVersion.Parse("1.5.0");
@@ -56,6 +56,24 @@ public sealed class PluginManifestTests
         Assert.Contains(PluginManifestReader.Validate(Parse(Valid.Replace("\"pluginApiVersion\": 1,", "\"pluginApiVersion\": 1, \"pluginApiMinorVersion\": -1,",
             StringComparison.Ordinal))), e => e.Contains("negative", StringComparison.Ordinal));
         Assert.Equal(1, ModelPlacementApi.Version);
+    }
+
+    [Fact]
+    public void The_embedding_placement_capability_needs_plugin_api_1_2()
+    {
+        Assert.Contains(PluginCapabilities.EmbeddingPlacement, PluginCapabilities.All);
+        Assert.False(PluginCapabilities.RequiresRestart(PluginCapabilities.EmbeddingPlacement));
+        var host = SemanticVersion.Parse("1.5.0");
+        var needs11 = Parse(Valid.Replace("\"pluginApiVersion\": 1,", "\"pluginApiVersion\": 1, \"pluginApiMinorVersion\": 1,", StringComparison.Ordinal)
+            .Replace("[\"content-analyzer\", \"source-connector\"]", "[\"embedding-placement\"]", StringComparison.Ordinal));
+        Assert.Contains(PluginManifestReader.Validate(needs11), e => e.Contains("pluginApiMinorVersion", StringComparison.Ordinal));
+        var placement = Parse(Valid.Replace("\"pluginApiVersion\": 1,", "\"pluginApiVersion\": 1, \"pluginApiMinorVersion\": 2,", StringComparison.Ordinal)
+            .Replace("[\"content-analyzer\", \"source-connector\"]", "[\"embedding-placement\", \"model-placement\"]", StringComparison.Ordinal));
+        Assert.Empty(PluginManifestReader.Validate(placement));
+        Assert.Null(PluginManifestReader.CheckCompatibility(placement, host, false, PluginSdk.ApiVersion));
+        Assert.Equal("The plugin needs plugin API 1.2; this ContextIndex supports plugin API 1.1.",
+            PluginManifestReader.CheckCompatibility(placement, host, false, PluginSdk.ApiVersion, 1));
+        Assert.Equal(1, EmbeddingPlacementApi.Version);
     }
 
     [Fact]
