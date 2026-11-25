@@ -30,7 +30,7 @@ public static class ChatEndpoints
 {
     public static IEndpointRouteBuilder MapChatApi(this IEndpointRouteBuilder app)
     {
-        var chat = app.MapGroup("/api/v1/chat").RequireAuthorization(Policies.Interactive)
+        var chat = app.MapGroup("/api/v1/chat").RequireAuthorization(Policies.Write)
             .AddEndpointFilter<DomainExceptionFilter>().AddEndpointFilter<CsrfHeaderFilter>().WithMetadata(new CsrfHeaderFilter.Metadata()).RequireRateLimiting("api").WithTags("Chat").WithProblemResponses();
 
         chat.MapGet("/status", async (HttpContext http, ChatService service) => Results.Ok(await service.GetStatusAsync(await http.GetAccessScopeAsync(), http.RequestAborted)))

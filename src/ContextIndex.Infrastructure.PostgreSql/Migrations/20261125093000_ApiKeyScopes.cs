@@ -1,0 +1,28 @@
+using System.Collections.Generic;
+using Microsoft.EntityFrameworkCore.Migrations;
+
+#nullable disable
+
+namespace ContextIndex.Infrastructure.PostgreSql.Migrations;
+
+/// <inheritdoc />
+public partial class _20261125093000_ApiKeyScopes : Migration
+{
+    /// <inheritdoc />
+    protected override void Up(MigrationBuilder migrationBuilder)
+    {
+        migrationBuilder.AddColumn<List<string>>(
+            name: "Scopes",
+            table: "ci_api_keys",
+            type: "text[]",
+            nullable: false);
+    }
+
+    /// <inheritdoc />
+    protected override void Down(MigrationBuilder migrationBuilder)
+    {
+        migrationBuilder.DropColumn(
+            name: "Scopes",
+            table: "ci_api_keys");
+    }
+}

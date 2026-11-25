@@ -318,7 +318,7 @@ public sealed class MyNotificationsService(
 
     private static string RequireUser(AccessScope scope)
     {
-        if (!scope.IsAuthenticated || string.IsNullOrEmpty(scope.UserId) || scope.UserId == "local" || scope.ApiKeyId is not null)
+        if (!scope.IsAuthenticated || string.IsNullOrEmpty(scope.UserId) || scope.UserId == "local" || scope.IsReadOnlyApiKey)
             throw new AccessDeniedException(ServiceMessages.NtfSignInRequired);
         return scope.UserId;
     }

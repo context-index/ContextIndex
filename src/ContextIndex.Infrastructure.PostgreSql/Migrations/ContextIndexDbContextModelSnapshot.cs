@@ -17,7 +17,7 @@ partial class ContextIndexDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261124135352_EmbeddingPrefixLength";
+    public override string LastMigrationId => "20261125093000_ApiKeyScopes";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -1542,6 +1542,10 @@ partial class ContextIndexDbContextModelSnapshot : ModelSnapshot
 
                 b.Property<DateTimeOffset?>("RevokedAt")
                     .HasColumnType("timestamp with time zone");
+
+                b.PrimitiveCollection<List<string>>("Scopes")
+                    .IsRequired()
+                    .HasColumnType("text[]");
 
                 b.HasKey("Id");
 

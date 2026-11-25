@@ -9,10 +9,16 @@ public static class Policies
 {
     /// <summary>Any authenticated principal with knowledge read access (cookie, API key or OAuth token).</summary>
     public const string KnowledgeRead = "knowledge.read";
-    /// <summary>Signed-in users (cookie or delegated token), excluding API keys.</summary>
+    /// <summary>Browser sessions only (cookie): the account's own credentials and sign-in methods. Never API keys or delegated tokens.</summary>
     public const string Interactive = "interactive";
-    /// <summary>Administrators or maintainers (per-project checks happen in the services).</summary>
+    /// <summary>
+    /// Browser sessions, or API keys with the write scope on the HTTP API: the owner's non-administrative actions (project management,
+    /// indexing, chat, own notifications). The services check the rights of each project.
+    /// </summary>
+    public const string Write = "write";
+    /// <summary>Administrators or maintainers (per-project checks happen in the services); browser sessions or API keys with the write scope.</summary>
     public const string Manage = "manage";
+    /// <summary>Administrators in a browser session, or API keys with the admin scope (re-checked against the database per request).</summary>
     public const string Administrator = "administrator";
 }
 

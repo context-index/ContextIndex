@@ -496,7 +496,7 @@
   <data name="ApiKeyCreated" xml:space="preserve"><value>Clé d'API créée</value></data>
   <data name="ApiKeyNamePlaceholder" xml:space="preserve"><value>p. ex. Claude Code sur mon portable</value></data>
   <data name="ApiKeyProjectsHint" xml:space="preserve"><value>Vide = les mêmes projets que ceux que vous pouvez lire (évalué à chaque requête).</value></data>
-  <data name="ApiKeyReadOnlyHint" xml:space="preserve"><value>Les clés d'API sont en lecture seule. Elles authentifient les outils, les scripts et les clients MCP (X-Api-Key ou Authorization: Bearer).</value></data>
+  <data name="ApiKeyReadOnlyHint" xml:space="preserve"><value>Les clés d'API authentifient les outils, les scripts, l'outil en ligne de commande et les clients MCP (X-Api-Key ou Authorization: Bearer). Les clés en lecture seule ne font que lire les connaissances ; les clés avec un accès en écriture ou d'administration peuvent aussi modifier des éléments par l'API HTTP, jamais plus que ce que leur propriétaire peut faire.</value></data>
   <data name="ApiKeySecret" xml:space="preserve"><value>Secret de la clé d'API</value></data>
   <data name="ApiKeySecretOnce" xml:space="preserve"><value>Copiez la clé maintenant. Elle n'est affichée qu'une seule fois et ne peut pas être récupérée.</value></data>
   <data name="ApiKeyUsageHint" xml:space="preserve"><value>Envoyez-la dans l'en-tête X-Api-Key ou Authorization: Bearer &lt;key&gt;. Conservez-la dans un coffre de secrets ou une variable d'environnement.</value></data>
@@ -5979,4 +5979,13 @@
   <data name="LicNotEmbeddedTitle" xml:space="preserve"><value>Texte de la licence absent</value></data>
   <data name="LicNotEmbedded" xml:space="preserve"><value>Cette version ne contient pas le texte de la licence. Vous le trouverez dans le fichier LICENSE.md du code source de ContextIndex.</value></data>
   <data name="LicLinkTitle" xml:space="preserve"><value>Lire la licence (CISAL 1.0)</value></data>
+  <data name="ApiKeyAccess" xml:space="preserve"><value>Accès</value></data>
+  <data name="ApiKeyAccessRead" xml:space="preserve"><value>Lecture seule</value></data>
+  <data name="ApiKeyAccessWrite" xml:space="preserve"><value>Lecture et écriture</value></data>
+  <data name="ApiKeyAccessAdmin" xml:space="preserve"><value>Administration</value></data>
+  <data name="ApiKeyAccessHint" xml:space="preserve"><value>Écriture : votre gestion des projets, l'indexation, le chat et les paramètres de notification par l'API HTTP. Administration : en plus, tout ce que fait un administrateur, pour tous les projets. Aucun des deux ne fonctionne par MCP ni ne peut modifier votre mot de passe ou vos méthodes de connexion.</value></data>
+  <data name="Svc_ApiKeyScopeUnknown" xml:space="preserve"><value>Portée inconnue : utilisez read, write ou admin.</value></data>
+  <data name="Svc_ApiKeyScopeExceedsCaller" xml:space="preserve"><value>Une clé d'API ne peut pas créer une clé ayant plus de portées qu'elle-même.</value></data>
+  <data name="Svc_ApiKeyAdminScopeNeedsAdministrator" xml:space="preserve"><value>Seules les clés des administrateurs peuvent avoir la portée admin.</value></data>
+  <data name="Svc_ApiKeyAdminScopeAllProjects" xml:space="preserve"><value>Les clés avec la portée admin ne peuvent pas être limitées à des projets.</value></data>
 </root>

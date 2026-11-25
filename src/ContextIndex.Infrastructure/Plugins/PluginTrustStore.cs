@@ -220,7 +220,7 @@ internal static class PluginAccess
     /// <summary>Interactive administrators only: API keys (MCP and API clients) never administer plugins.</summary>
     public static void EnsureAdministrator(AccessScope scope)
     {
-        if (!scope.IsAuthenticated || !scope.IsAdministrator || scope.ApiKeyId is not null)
+        if (!scope.IsAuthenticated || !scope.IsAdministrator || scope.IsReadOnlyApiKey)
             throw new AccessDeniedException("Administrator permission is required.");
     }
 

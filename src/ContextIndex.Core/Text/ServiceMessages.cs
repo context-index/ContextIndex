@@ -101,6 +101,10 @@ public static class ServiceMessages
     public const string ApiKeyManageSignIn = "Sign in to manage API keys.";
     public const string ApiKeyNotFound = "API key not found.";
     public const string ApiKeyCannotRevoke = "You cannot revoke this key.";
+    public const string ApiKeyScopeUnknown = "Unknown scope: use read, write or admin.";
+    public const string ApiKeyScopeExceedsCaller = "An API key cannot create a key with more scopes than it has itself.";
+    public const string ApiKeyAdminScopeNeedsAdministrator = "Only keys of administrators can have the admin scope.";
+    public const string ApiKeyAdminScopeAllProjects = "Keys with the admin scope cannot be limited to projects.";
 
     // ------------------------------------------------------------------ settings and embedding profiles
     public const string SettingsIntervalRange = "The default interval must be between 1 and 10080 minutes.";

@@ -317,7 +317,7 @@ public sealed class ProjectEmbeddingService(
     /// </summary>
     public async Task<ProjectEmbeddingChangeResult> ChangeAsync(AccessScope scope, ProjectEmbeddingChangeRequest request, CancellationToken cancellationToken)
     {
-        if (!scope.IsAdministrator || scope.ApiKeyId is not null) throw new AccessDeniedException(ServiceMessages.EmbeddingChangeAdminOnly);
+        if (!scope.IsAdministrator || scope.IsReadOnlyApiKey) throw new AccessDeniedException(ServiceMessages.EmbeddingChangeAdminOnly);
         if (request.AllProjects && !string.Equals(request.Confirmation?.Trim(), ChangeAllConfirmation, StringComparison.Ordinal))
             throw ValidationException.For(nameof(request.Confirmation), ServiceMessages.Format(ServiceMessages.EmbeddingChangeConfirmationRequired, ChangeAllConfirmation));
         var target = await ResolveTargetAsync(request, "Target", cancellationToken);

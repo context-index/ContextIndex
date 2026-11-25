@@ -496,7 +496,7 @@
   <data name="ApiKeyCreated" xml:space="preserve"><value>API key created</value></data>
   <data name="ApiKeyNamePlaceholder" xml:space="preserve"><value>e.g. Claude Code on my laptop</value></data>
   <data name="ApiKeyProjectsHint" xml:space="preserve"><value>Empty = the same projects you can read (evaluated on every request).</value></data>
-  <data name="ApiKeyReadOnlyHint" xml:space="preserve"><value>API keys are read-only. They authenticate tools, scripts and MCP clients (X-Api-Key or Authorization: Bearer).</value></data>
+  <data name="ApiKeyReadOnlyHint" xml:space="preserve"><value>API keys authenticate tools, scripts, the command-line tool and MCP clients (X-Api-Key or Authorization: Bearer). Read-only keys only read knowledge; keys with write or admin access can also change things over the HTTP API, never more than their owner may.</value></data>
   <data name="ApiKeySecret" xml:space="preserve"><value>API key secret</value></data>
   <data name="ApiKeySecretOnce" xml:space="preserve"><value>Copy the key now. It is shown only once and cannot be recovered.</value></data>
   <data name="ApiKeyUsageHint" xml:space="preserve"><value>Send it as header X-Api-Key or Authorization: Bearer &lt;key&gt;. Store it in a secret store or environment variable.</value></data>
@@ -5992,4 +5992,13 @@
   <data name="LicNotEmbeddedTitle" xml:space="preserve"><value>License text not included</value></data>
   <data name="LicNotEmbedded" xml:space="preserve"><value>This build does not include the license text. You can find it in the LICENSE.md file of the ContextIndex source code.</value></data>
   <data name="LicLinkTitle" xml:space="preserve"><value>Read the license (CISAL 1.0)</value></data>
+  <data name="ApiKeyAccess" xml:space="preserve"><value>Access</value></data>
+  <data name="ApiKeyAccessRead" xml:space="preserve"><value>Read only</value></data>
+  <data name="ApiKeyAccessWrite" xml:space="preserve"><value>Read and write</value></data>
+  <data name="ApiKeyAccessAdmin" xml:space="preserve"><value>Administration</value></data>
+  <data name="ApiKeyAccessHint" xml:space="preserve"><value>Write: your project management, indexing, chat and notification settings over the HTTP API. Administration: also everything an administrator does, for all projects. Neither works over MCP, and neither can change your password or sign-in methods.</value></data>
+  <data name="Svc_ApiKeyScopeUnknown" xml:space="preserve"><value>Unknown scope: use read, write or admin.</value></data>
+  <data name="Svc_ApiKeyScopeExceedsCaller" xml:space="preserve"><value>An API key cannot create a key with more scopes than it has itself.</value></data>
+  <data name="Svc_ApiKeyAdminScopeNeedsAdministrator" xml:space="preserve"><value>Only keys of administrators can have the admin scope.</value></data>
+  <data name="Svc_ApiKeyAdminScopeAllProjects" xml:space="preserve"><value>Keys with the admin scope cannot be limited to projects.</value></data>
 </root>
