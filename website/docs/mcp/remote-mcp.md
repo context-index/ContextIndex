@@ -1,6 +1,6 @@
 ---
 title: Remote MCP over HTTP
-description: The /mcp endpoint of the web host - API keys, the embedded OAuth 2.1 authorization server with discovery, PKCE, consent and dynamic client registration, rate limits, analytics, configuration and every error.
+description: The /mcp endpoint of the web host – API keys, the embedded OAuth 2.1 authorization server with discovery, PKCE, consent and dynamic client registration, rate limits, analytics, configuration and every error.
 ---
 
 A running ContextIndex web host serves MCP over **Streamable HTTP** at `/mcp`, for agents on other machines, in containers or for a
@@ -29,8 +29,8 @@ The base URL is `ContextIndex:PublicBaseUrl` when it is set, otherwise the schem
 | **OAuth access token** | `Authorization: Bearer <token>` | The signed-in user's read access, after consent |
 | Browser session | The session cookie of the web interface | The user's read access (useful only for browser-based tools on the same origin) |
 
-All of them are **read-only** on `/mcp`: there are no write tools, and API keys and OAuth tokens never carry administrator or manager
-rights, not even when they belong to an administrator. Permission changes (grants, roles, a disabled account) take effect within 20
+All of them are **read-only** on `/mcp`: there are no write tools, and API keys and OAuth tokens never carry administrator rights or the
+right to manage a project (a Manage grant), not even when they belong to an administrator. Permission changes (grants, roles, a disabled account) take effect within 20
 seconds.
 
 ### API keys {#api-keys}

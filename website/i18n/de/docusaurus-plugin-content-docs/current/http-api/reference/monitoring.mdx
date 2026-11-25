@@ -15,34 +15,34 @@ So liest du diese Seite und die `curl`-Beispiele: [API-Referenz](../reference).
 
 | Endpunkt | Zusammenfassung | Zugriff |
 |---|---|---|
-| [`GET /api/v1/monitoring/notifications`](#get-monitoring-notifications) | Für den Aufrufer sichtbare Benachrichtigungen in der Anwendung (Zustandswarnungen): Projektwarnungen für Benutzer mit Lesezugriff auf das Projekt, Systemwarnungen für Administratoren. | Sitzung |
-| [`POST /api/v1/monitoring/notifications/{id}/acknowledge`](#post-monitoring-notifications-id-acknowledge) | Eine Benachrichtigung bestätigen (Projektwarnungen: Benutzer mit Verwaltungsberechtigung; Systemwarnungen: Administratoren). | Sitzung |
-| [`GET /api/v1/monitoring/projects/{projectId}/indexing`](#get-monitoring-projects-projectid-indexing) | Indizierungsstatistiken eines Projekts: Dateien, Inhalte, Dauer, Durchsatz, Aktualität, Embedding-Modell, Schätzung für die Neuindizierung und Leistungsverlauf der Indizierungsläufe. | Sitzung |
-| [`GET /api/v1/monitoring/projects/{projectId}/quality`](#get-monitoring-projects-projectid-quality) | Bericht zur Wissensqualität: nicht aufgelöste Beziehungen, ungültige Dokumentverweise, Hierarchieprobleme, doppelte und undokumentierte Entitäten. | Sitzung |
-| [`GET /api/v1/monitoring/projects/{projectId}/usage`](#get-monitoring-projects-projectid-usage) | HTTP-API- und MCP-Nutzung eines Projekts (Zeitraum 15m … 1y oder from/to; Operationen und Statuscodes, keine Aufschlüsselung nach Benutzer oder Schlüssel). | Sitzung |
-| [`GET /api/v1/monitoring/indexing/runs`](#get-monitoring-indexing-runs) | Indizierungsläufe von Projekten mit Lesezugriff samt Phasenlaufzeiten, filterbar nach Projekt, Status, Auslöser, Datumsbereich und Datei. | Sitzung |
-| [`GET /api/v1/monitoring/indexing/runs/{runId}`](#get-monitoring-indexing-runs-runid) | Ein einzelner Indizierungslauf: Metriken, Laufzeiten, Live-Fortschritt und Diagnosezähler. | Sitzung |
-| [`GET /api/v1/monitoring/indexing/runs/{runId}/log`](#get-monitoring-indexing-runs-runid-log) | Chronologisches, durchsuchbares Protokoll eines Indizierungslaufs (Debug/Information/Warning/Error; Filter nach Stufe, Phase, Datei und Text). | Sitzung |
-| [`GET /api/v1/monitoring/indexing/runs/{runId}/log/export`](#get-monitoring-indexing-runs-runid-log-export) | Das Protokoll eines Indizierungslaufs als JSON oder CSV exportieren (Serverpfade unkenntlich gemacht). | Sitzung |
-| [`POST /api/v1/monitoring/indexing/runs/{runId}/retry-failed`](#post-monitoring-indexing-runs-runid-retry-failed) | Einen Lauf einreihen, der die fehlgeschlagenen Dateien eines Laufs erneut verarbeitet (Benutzer mit Verwaltungsberechtigung). | Sitzung |
+| [`GET /api/v1/monitoring/notifications`](#get-monitoring-notifications) | In-App-Benachrichtigungen (Zustandswarnungen), die der Aufrufer sehen darf: Projektwarnungen für Leser des Projekts, Systemwarnungen für Administratoren. | Sitzung |
+| [`POST /api/v1/monitoring/notifications/{id}/acknowledge`](#post-monitoring-notifications-id-acknowledge) | Eine Benachrichtigung bestätigen (Projektwarnungen: Projektverwalter; Systemwarnungen: Administratoren). | Sitzung |
+| [`GET /api/v1/monitoring/projects/{projectId}/indexing`](#get-monitoring-projects-projectid-indexing) | Indizierungsstatistiken eines Projekts: Dateien, Inhalt, Dauern, Durchsatz, Aktualität, Embedding-Modell, Schätzung für die Neuindizierung und Leistungsverlauf der Läufe. | Sitzung |
+| [`GET /api/v1/monitoring/projects/{projectId}/quality`](#get-monitoring-projects-projectid-quality) | Bericht zur Wissensqualität: unaufgelöste Beziehungen, defekte Dokumentverweise, Hierarchieprobleme, doppelte und undokumentierte Entitäten. | Sitzung |
+| [`GET /api/v1/monitoring/projects/{projectId}/usage`](#get-monitoring-projects-projectid-usage) | Nutzung von HTTP-API und MCP für ein Projekt (Zeitraum 15m … 1y oder from/to; Operationen und Statuscodes, keine Aufschlüsselung pro Benutzer oder Schlüssel). | Sitzung |
+| [`GET /api/v1/monitoring/indexing/runs`](#get-monitoring-indexing-runs) | Indizierungsläufe lesbarer Projekte mit Phasendauern, filterbar nach Projekt, Status, Auslöser, Zeitraum und Datei. | Sitzung |
+| [`GET /api/v1/monitoring/indexing/runs/{runId}`](#get-monitoring-indexing-runs-runid) | Ein Indizierungslauf: Metriken, Zeiten, Live-Fortschritt und Anzahl der Diagnosen. | Sitzung |
+| [`GET /api/v1/monitoring/indexing/runs/{runId}/log`](#get-monitoring-indexing-runs-runid-log) | Chronologisches, durchsuchbares Protokoll eines Indizierungslaufs (Debug/Information/Warning/Error; filterbar nach Schweregrad, Phase, Datei und Text). | Sitzung |
+| [`GET /api/v1/monitoring/indexing/runs/{runId}/log/export`](#get-monitoring-indexing-runs-runid-log-export) | Das Protokoll eines Indizierungslaufs als JSON oder CSV exportieren (Serverpfade geschwärzt). | Sitzung |
+| [`POST /api/v1/monitoring/indexing/runs/{runId}/retry-failed`](#post-monitoring-indexing-runs-runid-retry-failed) | Einen Lauf einreihen, der die fehlgeschlagenen Dateien eines Laufs wiederholt (Projektverwalter). | Sitzung |
 
 ## `GET /api/v1/monitoring/notifications` {#get-monitoring-notifications}
 
-Für den Aufrufer sichtbare Benachrichtigungen in der Anwendung (Zustandswarnungen): Projektwarnungen für Benutzer mit Lesezugriff auf das Projekt, Systemwarnungen für Administratoren.
+In-App-Benachrichtigungen (Zustandswarnungen), die der Aufrufer sehen darf: Projektwarnungen für Leser des Projekts, Systemwarnungen für Administratoren.
 
 | | |
 |---|---|
 | Zugriff | Sitzung: ein angemeldeter Benutzer. Endpunkte eines Projekts prüfen zusätzlich die Berechtigung für dieses Projekt ([wer was aufrufen darf](../authentication#who-may-call-what)). |
-| Authentifizierung | Nur mit Browsersitzung (Cookie `ContextIndex.Auth`): API-Schlüssel und OAuth-Token erhalten `403` |
+| Authentifizierung | Nur Browsersitzung (Cookie `ContextIndex.Auth`): API-Schlüssel und OAuth-Token erhalten `403` |
 | Ratenlimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
 
 **Parameter**
 
-| Name | In | Typ | Erforderlich | Standardwert | Beschreibung |
+| Name | Ort | Typ | Erforderlich | Standardwert | Beschreibung |
 |---|---|---|---|---|---|
-| `projectId` | Abfrage | Zeichenfolge | nein |  | Nur dieses Projekt (Projekt-ID). Für alle Projekte, auf die du Zugriff hast, weglassen. |
-| `includeResolved` | Abfrage | boolesch | nein | `false` | Auch erledigte Benachrichtigungen zurückgeben. |
-| `limit` | Abfrage | Ganzzahl (int32) | nein |  | Maximale Anzahl zurückzugebender Einträge.<br/>Bereich: 1 bis zum Serverlimit. |
+| `projectId` | Abfrage | Zeichenfolge | nein |  | Nur dieses Projekt (Projekt-ID). Weglassen für alle Projekte, auf die du Zugriff hast. |
+| `includeResolved` | Abfrage | boolesch | nein | `false` | Auch behobene Benachrichtigungen zurückgeben. |
+| `limit` | Abfrage | Ganzzahl (int32) | nein |  | Maximale Anzahl zurückzugebender Elemente.<br/>Bereich: 1 bis zum Serverlimit. |
 
 **Antworten**
 
@@ -50,7 +50,7 @@ Für den Aufrufer sichtbare Benachrichtigungen in der Anwendung (Zustandswarnung
 |---|---|---|
 | `200` | OK | `application/json`: [`NotificationList`](#schema-notificationlist) |
 | `400` | Ungültige Anfrage | `application/problem+json`: [Problemdetails](../errors#the-format) |
-| `401` | Nicht authentifiziert | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `401` | Nicht autorisiert | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `403` | Verboten | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `404` | Nicht gefunden | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `429` | Zu viele Anfragen | `application/problem+json`: [Problemdetails](../errors#the-format) |
@@ -64,21 +64,21 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 ## `POST /api/v1/monitoring/notifications/{id}/acknowledge` {#post-monitoring-notifications-id-acknowledge}
 
-Eine Benachrichtigung bestätigen (Projektwarnungen: Benutzer mit Verwaltungsberechtigung; Systemwarnungen: Administratoren).
+Eine Benachrichtigung bestätigen (Projektwarnungen: Projektverwalter; Systemwarnungen: Administratoren).
 
 | | |
 |---|---|
 | Zugriff | Sitzung: ein angemeldeter Benutzer. Endpunkte eines Projekts prüfen zusätzlich die Berechtigung für dieses Projekt ([wer was aufrufen darf](../authentication#who-may-call-what)). |
-| Authentifizierung | Nur mit Browsersitzung (Cookie `ContextIndex.Auth`): API-Schlüssel und OAuth-Token erhalten `403` |
-| CSRF-Header | `X-Requested-With: ContextIndex` bei Verwendung der Browsersitzung ([warum](../authentication#the-csrf-header)) |
+| Authentifizierung | Nur Browsersitzung (Cookie `ContextIndex.Auth`): API-Schlüssel und OAuth-Token erhalten `403` |
+| CSRF-Header | `X-Requested-With: ContextIndex` bei der Browsersitzung ([warum](../authentication#the-csrf-header)) |
 | Ratenlimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
 
 **Parameter**
 
-| Name | In | Typ | Erforderlich | Standardwert | Beschreibung |
+| Name | Ort | Typ | Erforderlich | Standardwert | Beschreibung |
 |---|---|---|---|---|---|
 | `id` | Pfad | Ganzzahl (int64) | ja |  | Benachrichtigungs-ID.<br/>Bereich: 1 bis zum Serverlimit. |
-| `X-Requested-With` | Header | Zeichenfolge, einer der Werte `ContextIndex` | ja | `ContextIndex` | CSRF-Schutz der Browsersitzung: Zustandsändernde Anfragen müssen genau diesen Header und Wert senden (hier vorausgefüllt). |
+| `X-Requested-With` | Header | Zeichenfolge, einer der Werte `ContextIndex` | ja | `ContextIndex` | CSRF-Schutz der Browser-Sitzung: Zustandsändernde Anfragen müssen genau diesen Header mit diesem Wert senden (hier vorausgefüllt). |
 
 **Antworten**
 
@@ -86,7 +86,7 @@ Eine Benachrichtigung bestätigen (Projektwarnungen: Benutzer mit Verwaltungsber
 |---|---|---|
 | `200` | OK | `application/json`: [`NotificationItem`](#schema-notificationitem) |
 | `400` | Ungültige Anfrage | `application/problem+json`: [Problemdetails](../errors#the-format) |
-| `401` | Nicht authentifiziert | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `401` | Nicht autorisiert | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `403` | Verboten | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `404` | Nicht gefunden | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `429` | Zu viele Anfragen | `application/problem+json`: [Problemdetails](../errors#the-format) |
@@ -102,17 +102,17 @@ curl -X POST \
 
 ## `GET /api/v1/monitoring/projects/{projectId}/indexing` {#get-monitoring-projects-projectid-indexing}
 
-Indizierungsstatistiken eines Projekts: Dateien, Inhalte, Dauer, Durchsatz, Aktualität, Embedding-Modell, Schätzung für die Neuindizierung und Leistungsverlauf der Indizierungsläufe.
+Indizierungsstatistiken eines Projekts: Dateien, Inhalt, Dauern, Durchsatz, Aktualität, Embedding-Modell, Schätzung für die Neuindizierung und Leistungsverlauf der Läufe.
 
 | | |
 |---|---|
 | Zugriff | Sitzung: ein angemeldeter Benutzer. Endpunkte eines Projekts prüfen zusätzlich die Berechtigung für dieses Projekt ([wer was aufrufen darf](../authentication#who-may-call-what)). |
-| Authentifizierung | Nur mit Browsersitzung (Cookie `ContextIndex.Auth`): API-Schlüssel und OAuth-Token erhalten `403` |
+| Authentifizierung | Nur Browsersitzung (Cookie `ContextIndex.Auth`): API-Schlüssel und OAuth-Token erhalten `403` |
 | Ratenlimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
 
 **Parameter**
 
-| Name | In | Typ | Erforderlich | Standardwert | Beschreibung |
+| Name | Ort | Typ | Erforderlich | Standardwert | Beschreibung |
 |---|---|---|---|---|---|
 | `projectId` | Pfad | Zeichenfolge | ja |  | Projekt-ID (Slug in Kleinbuchstaben, die unter Projekte angezeigte ID). |
 | `history` | Abfrage | Ganzzahl (int32) | nein | `50` | Anzahl der letzten Läufe im Leistungsverlauf.<br/>Bereich: 1 bis zum Serverlimit. |
@@ -123,7 +123,7 @@ Indizierungsstatistiken eines Projekts: Dateien, Inhalte, Dauer, Durchsatz, Aktu
 |---|---|---|
 | `200` | OK | `application/json`: [`ProjectIndexingAnalytics`](#schema-projectindexinganalytics) |
 | `400` | Ungültige Anfrage | `application/problem+json`: [Problemdetails](../errors#the-format) |
-| `401` | Nicht authentifiziert | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `401` | Nicht autorisiert | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `403` | Verboten | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `404` | Nicht gefunden | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `429` | Zu viele Anfragen | `application/problem+json`: [Problemdetails](../errors#the-format) |
@@ -137,17 +137,17 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 ## `GET /api/v1/monitoring/projects/{projectId}/quality` {#get-monitoring-projects-projectid-quality}
 
-Bericht zur Wissensqualität: nicht aufgelöste Beziehungen, ungültige Dokumentverweise, Hierarchieprobleme, doppelte und undokumentierte Entitäten.
+Bericht zur Wissensqualität: unaufgelöste Beziehungen, defekte Dokumentverweise, Hierarchieprobleme, doppelte und undokumentierte Entitäten.
 
 | | |
 |---|---|
 | Zugriff | Sitzung: ein angemeldeter Benutzer. Endpunkte eines Projekts prüfen zusätzlich die Berechtigung für dieses Projekt ([wer was aufrufen darf](../authentication#who-may-call-what)). |
-| Authentifizierung | Nur mit Browsersitzung (Cookie `ContextIndex.Auth`): API-Schlüssel und OAuth-Token erhalten `403` |
+| Authentifizierung | Nur Browsersitzung (Cookie `ContextIndex.Auth`): API-Schlüssel und OAuth-Token erhalten `403` |
 | Ratenlimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
 
 **Parameter**
 
-| Name | In | Typ | Erforderlich | Standardwert | Beschreibung |
+| Name | Ort | Typ | Erforderlich | Standardwert | Beschreibung |
 |---|---|---|---|---|---|
 | `projectId` | Pfad | Zeichenfolge | ja |  | Projekt-ID (Slug in Kleinbuchstaben, die unter Projekte angezeigte ID). |
 
@@ -157,7 +157,7 @@ Bericht zur Wissensqualität: nicht aufgelöste Beziehungen, ungültige Dokument
 |---|---|---|
 | `200` | OK | `application/json`: [`KnowledgeQualityReport`](#schema-knowledgequalityreport) |
 | `400` | Ungültige Anfrage | `application/problem+json`: [Problemdetails](../errors#the-format) |
-| `401` | Nicht authentifiziert | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `401` | Nicht autorisiert | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `403` | Verboten | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `404` | Nicht gefunden | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `429` | Zu viele Anfragen | `application/problem+json`: [Problemdetails](../errors#the-format) |
@@ -171,23 +171,23 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 ## `GET /api/v1/monitoring/projects/{projectId}/usage` {#get-monitoring-projects-projectid-usage}
 
-HTTP-API- und MCP-Nutzung eines Projekts (Zeitraum 15m … 1y oder from/to; Operationen und Statuscodes, keine Aufschlüsselung nach Benutzer oder Schlüssel).
+Nutzung von HTTP-API und MCP für ein Projekt (Zeitraum 15m … 1y oder from/to; Operationen und Statuscodes, keine Aufschlüsselung pro Benutzer oder Schlüssel).
 
 | | |
 |---|---|
 | Zugriff | Sitzung: ein angemeldeter Benutzer. Endpunkte eines Projekts prüfen zusätzlich die Berechtigung für dieses Projekt ([wer was aufrufen darf](../authentication#who-may-call-what)). |
-| Authentifizierung | Nur mit Browsersitzung (Cookie `ContextIndex.Auth`): API-Schlüssel und OAuth-Token erhalten `403` |
+| Authentifizierung | Nur Browsersitzung (Cookie `ContextIndex.Auth`): API-Schlüssel und OAuth-Token erhalten `403` |
 | Ratenlimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
 
 **Parameter**
 
-| Name | In | Typ | Erforderlich | Standardwert | Beschreibung |
+| Name | Ort | Typ | Erforderlich | Standardwert | Beschreibung |
 |---|---|---|---|---|---|
 | `projectId` | Pfad | Zeichenfolge | ja |  | Projekt-ID (Slug in Kleinbuchstaben, die unter Projekte angezeigte ID). |
-| `range` | Abfrage | Zeichenfolge | nein | `24h` | Zeitfenster, das jetzt endet (oder stattdessen from und to übergeben).<br/>Übliche Werte:<br/>- `15m`: Letzte 15 Minuten<br/>- `1h`: Letzte Stunde<br/>- `6h`: Letzte 6 Stunden<br/>- `24h`: Letzte 24 Stunden<br/>- `7d`: Letzte 7 Tage<br/>- `30d`: Letzte 30 Tage<br/>- `90d`: Letzte 90 Tage<br/>- `1y`: Letztes Jahr |
+| `range` | Abfrage | Zeichenfolge | nein | `24h` | Zeitfenster bis jetzt (oder stattdessen from und to übergeben).<br/>Übliche Werte:<br/>- `15m`: Letzte 15 Minuten<br/>- `1h`: Letzte Stunde<br/>- `6h`: Letzte 6 Stunden<br/>- `24h`: Letzte 24 Stunden<br/>- `7d`: Letzte 7 Tage<br/>- `30d`: Letzte 30 Tage<br/>- `90d`: Letzte 90 Tage<br/>- `1y`: Letztes Jahr |
 | `groupBy` | Abfrage | Zeichenfolge | nein | `operation` | Dimension für die Gruppierung (keine Daten pro Benutzer oder Schlüssel).<br/>Übliche Werte:<br/>- `operation`: Endpunkt oder MCP-Tool<br/>- `status`: HTTP-Statuscode<br/>- `statusClass`: 2xx, 4xx, 5xx<br/>- `channel`: api, mcp-http, mcp<br/>- `transport`: HTTP oder stdio |
 | `from` | Abfrage | Zeichenfolge (date-time) | nein |  | Beginn des Zeitfensters (ISO 8601, UTC empfohlen). |
-| `to` | Abfrage | Zeichenfolge (date-time) | nein |  | Ende des Zeitfensters (ISO 8601); standardmässig jetzt. |
+| `to` | Abfrage | Zeichenfolge (date-time) | nein |  | Ende des Zeitfensters (ISO 8601); Standard: jetzt. |
 
 **Antworten**
 
@@ -195,7 +195,7 @@ HTTP-API- und MCP-Nutzung eines Projekts (Zeitraum 15m … 1y oder from/to; Oper
 |---|---|---|
 | `200` | OK | `application/json`: [`RequestAnalytics`](#schema-requestanalytics) |
 | `400` | Ungültige Anfrage | `application/problem+json`: [Problemdetails](../errors#the-format) |
-| `401` | Nicht authentifiziert | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `401` | Nicht autorisiert | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `403` | Verboten | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `404` | Nicht gefunden | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `429` | Zu viele Anfragen | `application/problem+json`: [Problemdetails](../errors#the-format) |
@@ -209,27 +209,27 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 ## `GET /api/v1/monitoring/indexing/runs` {#get-monitoring-indexing-runs}
 
-Indizierungsläufe von Projekten mit Lesezugriff samt Phasenlaufzeiten, filterbar nach Projekt, Status, Auslöser, Datumsbereich und Datei.
+Indizierungsläufe lesbarer Projekte mit Phasendauern, filterbar nach Projekt, Status, Auslöser, Zeitraum und Datei.
 
 | | |
 |---|---|
 | Zugriff | Sitzung: ein angemeldeter Benutzer. Endpunkte eines Projekts prüfen zusätzlich die Berechtigung für dieses Projekt ([wer was aufrufen darf](../authentication#who-may-call-what)). |
-| Authentifizierung | Nur mit Browsersitzung (Cookie `ContextIndex.Auth`): API-Schlüssel und OAuth-Token erhalten `403` |
+| Authentifizierung | Nur Browsersitzung (Cookie `ContextIndex.Auth`): API-Schlüssel und OAuth-Token erhalten `403` |
 | Ratenlimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
 
 **Parameter**
 
-| Name | In | Typ | Erforderlich | Standardwert | Beschreibung |
+| Name | Ort | Typ | Erforderlich | Standardwert | Beschreibung |
 |---|---|---|---|---|---|
-| `projectId` | Abfrage | Zeichenfolge | nein |  | Nur dieses Projekt (Projekt-ID). Für alle Projekte, auf die du Zugriff hast, weglassen. |
-| `status` | Abfrage | Zeichenfolge | nein |  | Nur Läufe mit diesem Status.<br/>Übliche Werte:<br/>- `Queued`: Wartend<br/>- `Running`: In Bearbeitung<br/>- `Succeeded`: Abgeschlossen<br/>- `CompletedWithErrors`: Mit Dateifehlern abgeschlossen<br/>- `Failed`: Fehlgeschlagen<br/>- `Cancelled`: Abgebrochen<br/>- `Interrupted`: Durch einen Neustart unterbrochen |
-| `trigger` | Abfrage | Zeichenfolge | nein |  | Nur Läufe, die auf diese Weise gestartet wurden.<br/>Übliche Werte:<br/>- `Manual`: Benutzeroberfläche<br/>- `Schedule`: Intervall<br/>- `Watch`: Dateiüberwachung<br/>- `Startup`: Start des Servers<br/>- `Api`: HTTP-API<br/>- `Cli`: Befehlszeile<br/>- `ConfigurationChange`: Änderung der Projektkonfiguration<br/>- `StorageMigration`: Datenbankwechsel |
+| `projectId` | Abfrage | Zeichenfolge | nein |  | Nur dieses Projekt (Projekt-ID). Weglassen für alle Projekte, auf die du Zugriff hast. |
+| `status` | Abfrage | Zeichenfolge | nein |  | Nur Läufe mit diesem Status.<br/>Übliche Werte:<br/>- `Queued`: Wartet<br/>- `Running`: In Bearbeitung<br/>- `Succeeded`: Beendet<br/>- `CompletedWithErrors`: Mit Dateifehlern beendet<br/>- `Failed`: Fehlgeschlagen<br/>- `Cancelled`: Abgebrochen<br/>- `Interrupted`: Durch einen Neustart unterbrochen |
+| `trigger` | Abfrage | Zeichenfolge | nein |  | Nur Läufe, die auf diese Weise gestartet wurden.<br/>Übliche Werte:<br/>- `Manual`: UI<br/>- `Schedule`: Intervall<br/>- `Watch`: Dateiüberwachung<br/>- `Startup`: Start des Servers<br/>- `Api`: HTTP-API<br/>- `Cli`: Kommandozeile<br/>- `ConfigurationChange`: Änderung der Projektkonfiguration<br/>- `StorageMigration`: Datenbankwechsel |
 | `from` | Abfrage | Zeichenfolge (date-time) | nein |  | Beginn des Zeitfensters (ISO 8601, UTC empfohlen). |
-| `to` | Abfrage | Zeichenfolge (date-time) | nein |  | Ende des Zeitfensters (ISO 8601); standardmässig jetzt. |
-| `file` | Abfrage | Zeichenfolge | nein |  | Nur Einträge dieser Datei (Pfad oder Teil davon). |
-| `fullRebuild` | Abfrage | boolesch | nein | `false` | Jede Datei erneut lesen, statt nur geänderte Dateien. |
-| `offset` | Abfrage | Ganzzahl (int32) | nein | `0` | Anzahl der zu überspringenden Einträge (Seitennavigation).<br/>Bereich: 0 bis zum Serverlimit. |
-| `limit` | Abfrage | Ganzzahl (int32) | nein |  | Maximale Anzahl zurückzugebender Einträge.<br/>Bereich: 1 bis zum Serverlimit. |
+| `to` | Abfrage | Zeichenfolge (date-time) | nein |  | Ende des Zeitfensters (ISO 8601); Standard: jetzt. |
+| `file` | Abfrage | Zeichenfolge | nein |  | Nur Einträge dieser Datei (Pfad oder ein Teil davon). |
+| `fullRebuild` | Abfrage | boolesch | nein | `false` | Jede Datei neu lesen statt nur der geänderten. |
+| `offset` | Abfrage | Ganzzahl (int32) | nein | `0` | Anzahl zu überspringender Elemente (Paging).<br/>Bereich: 0 bis zum Serverlimit. |
+| `limit` | Abfrage | Ganzzahl (int32) | nein |  | Maximale Anzahl zurückzugebender Elemente.<br/>Bereich: 1 bis zum Serverlimit. |
 
 **Antworten**
 
@@ -237,7 +237,7 @@ Indizierungsläufe von Projekten mit Lesezugriff samt Phasenlaufzeiten, filterba
 |---|---|---|
 | `200` | OK | `application/json`: [`IndexRunPage`](#schema-indexrunpage) |
 | `400` | Ungültige Anfrage | `application/problem+json`: [Problemdetails](../errors#the-format) |
-| `401` | Nicht authentifiziert | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `401` | Nicht autorisiert | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `403` | Verboten | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `404` | Nicht gefunden | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `429` | Zu viele Anfragen | `application/problem+json`: [Problemdetails](../errors#the-format) |
@@ -251,17 +251,17 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 ## `GET /api/v1/monitoring/indexing/runs/{runId}` {#get-monitoring-indexing-runs-runid}
 
-Ein einzelner Indizierungslauf: Metriken, Laufzeiten, Live-Fortschritt und Diagnosezähler.
+Ein Indizierungslauf: Metriken, Zeiten, Live-Fortschritt und Anzahl der Diagnosen.
 
 | | |
 |---|---|
 | Zugriff | Sitzung: ein angemeldeter Benutzer. Endpunkte eines Projekts prüfen zusätzlich die Berechtigung für dieses Projekt ([wer was aufrufen darf](../authentication#who-may-call-what)). |
-| Authentifizierung | Nur mit Browsersitzung (Cookie `ContextIndex.Auth`): API-Schlüssel und OAuth-Token erhalten `403` |
+| Authentifizierung | Nur Browsersitzung (Cookie `ContextIndex.Auth`): API-Schlüssel und OAuth-Token erhalten `403` |
 | Ratenlimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
 
 **Parameter**
 
-| Name | In | Typ | Erforderlich | Standardwert | Beschreibung |
+| Name | Ort | Typ | Erforderlich | Standardwert | Beschreibung |
 |---|---|---|---|---|---|
 | `runId` | Pfad | Zeichenfolge (uuid) | ja |  | ID des Indizierungslaufs. |
 
@@ -271,7 +271,7 @@ Ein einzelner Indizierungslauf: Metriken, Laufzeiten, Live-Fortschritt und Diagn
 |---|---|---|
 | `200` | OK | `application/json`: [`IndexRunDetail`](#schema-indexrundetail) |
 | `400` | Ungültige Anfrage | `application/problem+json`: [Problemdetails](../errors#the-format) |
-| `401` | Nicht authentifiziert | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `401` | Nicht autorisiert | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `403` | Verboten | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `404` | Nicht gefunden | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `429` | Zu viele Anfragen | `application/problem+json`: [Problemdetails](../errors#the-format) |
@@ -285,26 +285,26 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 ## `GET /api/v1/monitoring/indexing/runs/{runId}/log` {#get-monitoring-indexing-runs-runid-log}
 
-Chronologisches, durchsuchbares Protokoll eines Indizierungslaufs (Debug/Information/Warning/Error; Filter nach Stufe, Phase, Datei und Text).
+Chronologisches, durchsuchbares Protokoll eines Indizierungslaufs (Debug/Information/Warning/Error; filterbar nach Schweregrad, Phase, Datei und Text).
 
 | | |
 |---|---|
 | Zugriff | Sitzung: ein angemeldeter Benutzer. Endpunkte eines Projekts prüfen zusätzlich die Berechtigung für dieses Projekt ([wer was aufrufen darf](../authentication#who-may-call-what)). |
-| Authentifizierung | Nur mit Browsersitzung (Cookie `ContextIndex.Auth`): API-Schlüssel und OAuth-Token erhalten `403` |
+| Authentifizierung | Nur Browsersitzung (Cookie `ContextIndex.Auth`): API-Schlüssel und OAuth-Token erhalten `403` |
 | Ratenlimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
 
 **Parameter**
 
-| Name | In | Typ | Erforderlich | Standardwert | Beschreibung |
+| Name | Ort | Typ | Erforderlich | Standardwert | Beschreibung |
 |---|---|---|---|---|---|
 | `runId` | Pfad | Zeichenfolge (uuid) | ja |  | ID des Indizierungslaufs. |
-| `level` | Abfrage | Zeichenfolge | nein |  | Mindestprotokollstufe.<br/>Übliche Werte:<br/>- `debug`: Alles<br/>- `information`: Informationen und höhere Stufen<br/>- `warning`: Warnungen und Fehler<br/>- `error`: Nur Fehler |
+| `level` | Abfrage | Zeichenfolge | nein |  | Minimale Protokollstufe.<br/>Übliche Werte:<br/>- `debug`: Alles<br/>- `information`: Information und höher<br/>- `warning`: Warnungen und Fehler<br/>- `error`: Nur Fehler |
 | `stage` | Abfrage | Zeichenfolge | nein |  | Nur Einträge dieser Indizierungsphase, zum Beispiel read, analyze, embed oder store. |
-| `file` | Abfrage | Zeichenfolge | nein |  | Nur Einträge dieser Datei (Pfad oder Teil davon). |
-| `q` | Abfrage | Zeichenfolge | nein |  | Nur Einträge, deren Nachricht oder Pfad diesen Text enthält (ohne Berücksichtigung der Gross- und Kleinschreibung). |
+| `file` | Abfrage | Zeichenfolge | nein |  | Nur Einträge dieser Datei (Pfad oder ein Teil davon). |
+| `q` | Abfrage | Zeichenfolge | nein |  | Nur Einträge, deren Meldung oder Pfad diesen Text enthält (ohne Beachtung der Gross-/Kleinschreibung). |
 | `descending` | Abfrage | boolesch | nein | `false` | Neueste Einträge zuerst. |
-| `offset` | Abfrage | Ganzzahl (int32) | nein | `0` | Anzahl der zu überspringenden Einträge (Seitennavigation).<br/>Bereich: 0 bis zum Serverlimit. |
-| `limit` | Abfrage | Ganzzahl (int32) | nein |  | Maximale Anzahl zurückzugebender Einträge.<br/>Bereich: 1 bis zum Serverlimit. |
+| `offset` | Abfrage | Ganzzahl (int32) | nein | `0` | Anzahl zu überspringender Elemente (Paging).<br/>Bereich: 0 bis zum Serverlimit. |
+| `limit` | Abfrage | Ganzzahl (int32) | nein |  | Maximale Anzahl zurückzugebender Elemente.<br/>Bereich: 1 bis zum Serverlimit. |
 
 **Antworten**
 
@@ -312,7 +312,7 @@ Chronologisches, durchsuchbares Protokoll eines Indizierungslaufs (Debug/Informa
 |---|---|---|
 | `200` | OK | `application/json`: [`IndexLogPage`](#schema-indexlogpage) |
 | `400` | Ungültige Anfrage | `application/problem+json`: [Problemdetails](../errors#the-format) |
-| `401` | Nicht authentifiziert | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `401` | Nicht autorisiert | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `403` | Verboten | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `404` | Nicht gefunden | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `429` | Zu viele Anfragen | `application/problem+json`: [Problemdetails](../errors#the-format) |
@@ -326,32 +326,32 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 ## `GET /api/v1/monitoring/indexing/runs/{runId}/log/export` {#get-monitoring-indexing-runs-runid-log-export}
 
-Das Protokoll eines Indizierungslaufs als JSON oder CSV exportieren (Serverpfade unkenntlich gemacht).
+Das Protokoll eines Indizierungslaufs als JSON oder CSV exportieren (Serverpfade geschwärzt).
 
 | | |
 |---|---|
 | Zugriff | Sitzung: ein angemeldeter Benutzer. Endpunkte eines Projekts prüfen zusätzlich die Berechtigung für dieses Projekt ([wer was aufrufen darf](../authentication#who-may-call-what)). |
-| Authentifizierung | Nur mit Browsersitzung (Cookie `ContextIndex.Auth`): API-Schlüssel und OAuth-Token erhalten `403` |
+| Authentifizierung | Nur Browsersitzung (Cookie `ContextIndex.Auth`): API-Schlüssel und OAuth-Token erhalten `403` |
 | Ratenlimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
 
 **Parameter**
 
-| Name | In | Typ | Erforderlich | Standardwert | Beschreibung |
+| Name | Ort | Typ | Erforderlich | Standardwert | Beschreibung |
 |---|---|---|---|---|---|
 | `runId` | Pfad | Zeichenfolge (uuid) | ja |  | ID des Indizierungslaufs. |
-| `format` | Abfrage | Zeichenfolge, einer der Werte `json`, `csv` | nein | `json` | Exportformat.<br/>Zulässige Werte:<br/>- `json`: JSON-Array<br/>- `csv`: CSV mit einer Kopfzeile |
-| `level` | Abfrage | Zeichenfolge | nein |  | Mindestprotokollstufe.<br/>Übliche Werte:<br/>- `debug`: Alles<br/>- `information`: Informationen und höhere Stufen<br/>- `warning`: Warnungen und Fehler<br/>- `error`: Nur Fehler |
+| `format` | Abfrage | Zeichenfolge, einer der Werte `json`, `csv` | nein | `json` | Exportformat.<br/>Erlaubte Werte:<br/>- `json`: JSON-Array<br/>- `csv`: CSV mit Kopfzeile |
+| `level` | Abfrage | Zeichenfolge | nein |  | Minimale Protokollstufe.<br/>Übliche Werte:<br/>- `debug`: Alles<br/>- `information`: Information und höher<br/>- `warning`: Warnungen und Fehler<br/>- `error`: Nur Fehler |
 | `stage` | Abfrage | Zeichenfolge | nein |  | Nur Einträge dieser Indizierungsphase, zum Beispiel read, analyze, embed oder store. |
-| `file` | Abfrage | Zeichenfolge | nein |  | Nur Einträge dieser Datei (Pfad oder Teil davon). |
-| `q` | Abfrage | Zeichenfolge | nein |  | Nur Einträge, deren Nachricht oder Pfad diesen Text enthält (ohne Berücksichtigung der Gross- und Kleinschreibung). |
+| `file` | Abfrage | Zeichenfolge | nein |  | Nur Einträge dieser Datei (Pfad oder ein Teil davon). |
+| `q` | Abfrage | Zeichenfolge | nein |  | Nur Einträge, deren Meldung oder Pfad diesen Text enthält (ohne Beachtung der Gross-/Kleinschreibung). |
 
 **Antworten**
 
 | Status | Bedeutung | Inhalt |
 |---|---|---|
-| `200` | OK | `application/json`: string<br/>`text/csv`: string |
+| `200` | OK | `application/json`: Zeichenfolge<br/>`text/csv`: Zeichenfolge |
 | `400` | Ungültige Anfrage | `application/problem+json`: [Problemdetails](../errors#the-format) |
-| `401` | Nicht authentifiziert | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `401` | Nicht autorisiert | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `403` | Verboten | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `404` | Nicht gefunden | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `429` | Zu viele Anfragen | `application/problem+json`: [Problemdetails](../errors#the-format) |
@@ -365,22 +365,22 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 ## `POST /api/v1/monitoring/indexing/runs/{runId}/retry-failed` {#post-monitoring-indexing-runs-runid-retry-failed}
 
-Einen Lauf einreihen, der die fehlgeschlagenen Dateien eines Laufs erneut verarbeitet (Benutzer mit Verwaltungsberechtigung).
+Einen Lauf einreihen, der die fehlgeschlagenen Dateien eines Laufs wiederholt (Projektverwalter).
 
 | | |
 |---|---|
-| Zugriff | Sitzung: ein angemeldeter Benutzer. Endpunkte eines Projekts prüfen auch die Berechtigung für dieses Projekt ([wer was aufrufen darf](../authentication#who-may-call-what)). |
+| Zugriff | Sitzung: ein angemeldeter Benutzer. Endpunkte eines Projekts prüfen zusätzlich die Berechtigung für dieses Projekt ([wer was aufrufen darf](../authentication#who-may-call-what)). |
 | Authentifizierung | Nur Browsersitzung (Cookie `ContextIndex.Auth`): API-Schlüssel und OAuth-Token erhalten `403` |
-| CSRF-Header | `X-Requested-With: ContextIndex` mit der Browsersitzung ([warum](../authentication#the-csrf-header)) |
+| CSRF-Header | `X-Requested-With: ContextIndex` bei der Browsersitzung ([warum](../authentication#the-csrf-header)) |
 | Ratenlimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
 
 **Parameter**
 
-| Name | In | Typ | Erforderlich | Standardwert | Beschreibung |
+| Name | Ort | Typ | Erforderlich | Standardwert | Beschreibung |
 |---|---|---|---|---|---|
 | `runId` | Pfad | Zeichenfolge (uuid) | ja |  | ID des Indizierungslaufs. |
-| `fullRebuild` | Abfrage | boolesch | nein | `false` | Jede Datei erneut lesen statt nur geänderter Dateien. |
-| `X-Requested-With` | Header | Zeichenfolge, einer der Werte `ContextIndex` | ja | `ContextIndex` | CSRF-Schutz der Browsersitzung: Zustandsändernde Anfragen müssen genau diesen Header und Wert senden (hier vorausgefüllt). |
+| `fullRebuild` | Abfrage | boolesch | nein | `false` | Jede Datei neu lesen statt nur der geänderten. |
+| `X-Requested-With` | Header | Zeichenfolge, einer der Werte `ContextIndex` | ja | `ContextIndex` | CSRF-Schutz der Browser-Sitzung: Zustandsändernde Anfragen müssen genau diesen Header mit diesem Wert senden (hier vorausgefüllt). |
 
 **Antworten**
 
@@ -388,7 +388,7 @@ Einen Lauf einreihen, der die fehlgeschlagenen Dateien eines Laufs erneut verarb
 |---|---|---|
 | `202` | Akzeptiert | `application/json`: [`RetryFailedResult`](#schema-retryfailedresult) |
 | `400` | Ungültige Anfrage | `application/problem+json`: [Problemdetails](../errors#the-format) |
-| `401` | Nicht authentifiziert | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `401` | Nicht autorisiert | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `403` | Verboten | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `404` | Nicht gefunden | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `409` | Konflikt | `application/problem+json`: [Problemdetails](../errors#the-format) |
@@ -403,7 +403,7 @@ curl -X POST \
   "http://127.0.0.1:5184/api/v1/monitoring/indexing/runs/3f9c2a7e-5b1d-4c8e-9a6f-2d7b8e1c4a90/retry-failed"
 ```
 
-## Schemata {#schemas}
+## Schemas {#schemas}
 
 Die JSON-Objekte der Anfragen und Antworten auf dieser Seite. Eigenschaftsnamen verwenden `camelCase`; Eigenschaften mit dem Wert `null` werden in Antworten weggelassen.
 

@@ -40,11 +40,11 @@ La matriz de suscripciones del autor de la llamada (solo los tipos de evento que
 | Estado | Significado | Cuerpo |
 |---|---|---|
 | `200` | OK | `application/json`: [`MyNotificationsView`](#schema-mynotificationsview) |
-| `400` | Bad Request | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `401` | Unauthorized | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `403` | Forbidden | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `404` | Not Found | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `429` | Too Many Requests | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `400` | Solicitud incorrecta | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `401` | No autorizado | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `403` | Prohibido | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `404` | No encontrado | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `429` | Demasiadas solicitudes | `application/problem+json`: [detalles del problema](../errors#the-format) |
 
 **Ejemplo**
 
@@ -66,15 +66,15 @@ Activar o desactivar tipos de evento por canal. 403 para los tipos reservados a 
 
 **Parámetros**
 
-| Nombre | En | Tipo | Obligatorio | Predeterminado | Descripción |
+| Nombre | Ubicación | Tipo | Obligatorio | Predeterminado | Descripción |
 |---|---|---|---|---|---|
-| `X-Requested-With` | encabezado | string, one of `ContextIndex` | sí | `ContextIndex` | Protección CSRF de la sesión del navegador: las solicitudes que modifican el estado deben enviar exactamente este encabezado y este valor (ya rellenados aquí). |
+| `X-Requested-With` | encabezado | cadena, uno de los valores `ContextIndex` | sí | `ContextIndex` | Protección CSRF de la sesión del navegador: las solicitudes que modifican el estado deben enviar exactamente este encabezado y este valor (ya rellenados aquí). |
 
 **Cuerpo de la solicitud** (obligatorio)
 
 | Tipo de contenido | Esquema |
 |---|---|
-| `application/json` | array de [`PreferenceChange`](#schema-preferencechange) |
+| `application/json` | matriz de [`PreferenceChange`](#schema-preferencechange) |
 
 Ejemplo (Ejecuciones de indexación con error por correo electrónico):
 
@@ -93,11 +93,11 @@ Ejemplo (Ejecuciones de indexación con error por correo electrónico):
 | Estado | Significado | Cuerpo |
 |---|---|---|
 | `200` | OK | `application/json`: [`MyNotificationsView`](#schema-mynotificationsview) |
-| `400` | Bad Request | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `401` | Unauthorized | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `403` | Forbidden | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `404` | Not Found | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `429` | Too Many Requests | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `400` | Solicitud incorrecta | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `401` | No autorizado | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `403` | Prohibido | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `404` | No encontrado | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `429` | Demasiadas solicitudes | `application/problem+json`: [detalles del problema](../errors#the-format) |
 
 **Ejemplo**
 
@@ -123,20 +123,20 @@ Volver a los valores predeterminados del administrador.
 
 **Parámetros**
 
-| Nombre | En | Tipo | Obligatorio | Predeterminado | Descripción |
+| Nombre | Ubicación | Tipo | Obligatorio | Predeterminado | Descripción |
 |---|---|---|---|---|---|
-| `X-Requested-With` | encabezado | string, one of `ContextIndex` | sí | `ContextIndex` | Protección CSRF de la sesión del navegador: las solicitudes que modifican el estado deben enviar exactamente este encabezado y este valor (ya rellenados aquí). |
+| `X-Requested-With` | encabezado | cadena, uno de los valores `ContextIndex` | sí | `ContextIndex` | Protección CSRF de la sesión del navegador: las solicitudes que modifican el estado deben enviar exactamente este encabezado y este valor (ya rellenados aquí). |
 
 **Respuestas**
 
 | Estado | Significado | Cuerpo |
 |---|---|---|
 | `200` | OK | `application/json`: [`MyNotificationsView`](#schema-mynotificationsview) |
-| `400` | Bad Request | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `401` | Unauthorized | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `403` | Forbidden | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `404` | Not Found | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `429` | Too Many Requests | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `400` | Solicitud incorrecta | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `401` | No autorizado | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `403` | Prohibido | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `404` | No encontrado | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `429` | Demasiadas solicitudes | `application/problem+json`: [detalles del problema](../errors#the-format) |
 
 **Ejemplo**
 
@@ -160,9 +160,9 @@ Horas de silencio (minutos tras la medianoche, zona horaria) e idioma de los men
 
 **Parámetros**
 
-| Nombre | En | Tipo | Obligatorio | Predeterminado | Descripción |
+| Nombre | Ubicación | Tipo | Obligatorio | Predeterminado | Descripción |
 |---|---|---|---|---|---|
-| `X-Requested-With` | encabezado | string, one of `ContextIndex` | sí | `ContextIndex` | Protección CSRF de la sesión del navegador: las solicitudes que modifican el estado deben enviar exactamente este encabezado y este valor (ya rellenados aquí). |
+| `X-Requested-With` | encabezado | cadena, uno de los valores `ContextIndex` | sí | `ContextIndex` | Protección CSRF de la sesión del navegador: las solicitudes que modifican el estado deben enviar exactamente este encabezado y este valor (ya rellenados aquí). |
 
 **Cuerpo de la solicitud** (obligatorio)
 
@@ -186,11 +186,11 @@ Ejemplo (Horas de silencio de 22:00 a 07:00 en Berlín):
 | Estado | Significado | Cuerpo |
 |---|---|---|
 | `200` | OK | `application/json`: [`MyNotificationsView`](#schema-mynotificationsview) |
-| `400` | Bad Request | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `401` | Unauthorized | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `403` | Forbidden | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `404` | Not Found | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `429` | Too Many Requests | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `400` | Solicitud incorrecta | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `401` | No autorizado | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `403` | Prohibido | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `404` | No encontrado | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `429` | Demasiadas solicitudes | `application/problem+json`: [detalles del problema](../errors#the-format) |
 
 **Ejemplo**
 
@@ -216,20 +216,20 @@ Un código de un solo uso (15 minutos) que se envía al bot; la respuesta contie
 
 **Parámetros**
 
-| Nombre | En | Tipo | Obligatorio | Predeterminado | Descripción |
+| Nombre | Ubicación | Tipo | Obligatorio | Predeterminado | Descripción |
 |---|---|---|---|---|---|
-| `X-Requested-With` | encabezado | string, one of `ContextIndex` | sí | `ContextIndex` | Protección CSRF de la sesión del navegador: las solicitudes que modifican el estado deben enviar exactamente este encabezado y este valor (ya rellenados aquí). |
+| `X-Requested-With` | encabezado | cadena, uno de los valores `ContextIndex` | sí | `ContextIndex` | Protección CSRF de la sesión del navegador: las solicitudes que modifican el estado deben enviar exactamente este encabezado y este valor (ya rellenados aquí). |
 
 **Respuestas**
 
 | Estado | Significado | Cuerpo |
 |---|---|---|
 | `200` | OK | `application/json`: [`TelegramCode`](#schema-telegramcode) |
-| `400` | Bad Request | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `401` | Unauthorized | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `403` | Forbidden | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `404` | Not Found | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `429` | Too Many Requests | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `400` | Solicitud incorrecta | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `401` | No autorizado | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `403` | Prohibido | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `404` | No encontrado | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `429` | Demasiadas solicitudes | `application/problem+json`: [detalles del problema](../errors#the-format) |
 
 **Ejemplo**
 
@@ -253,20 +253,20 @@ Buscar ahora el código entre los mensajes recientes del bot (también se hace e
 
 **Parámetros**
 
-| Nombre | En | Tipo | Obligatorio | Predeterminado | Descripción |
+| Nombre | Ubicación | Tipo | Obligatorio | Predeterminado | Descripción |
 |---|---|---|---|---|---|
-| `X-Requested-With` | encabezado | string, one of `ContextIndex` | sí | `ContextIndex` | Protección CSRF de la sesión del navegador: las solicitudes que modifican el estado deben enviar exactamente este encabezado y este valor (ya rellenados aquí). |
+| `X-Requested-With` | encabezado | cadena, uno de los valores `ContextIndex` | sí | `ContextIndex` | Protección CSRF de la sesión del navegador: las solicitudes que modifican el estado deben enviar exactamente este encabezado y este valor (ya rellenados aquí). |
 
 **Respuestas**
 
 | Estado | Significado | Cuerpo |
 |---|---|---|
 | `200` | OK | `application/json`: [`TelegramVerifyResult`](#schema-telegramverifyresult) |
-| `400` | Bad Request | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `401` | Unauthorized | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `403` | Forbidden | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `404` | Not Found | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `429` | Too Many Requests | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `400` | Solicitud incorrecta | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `401` | No autorizado | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `403` | Prohibido | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `404` | No encontrado | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `429` | Demasiadas solicitudes | `application/problem+json`: [detalles del problema](../errors#the-format) |
 
 **Ejemplo**
 
@@ -290,20 +290,20 @@ Desconectar el chat de Telegram.
 
 **Parámetros**
 
-| Nombre | En | Tipo | Obligatorio | Predeterminado | Descripción |
+| Nombre | Ubicación | Tipo | Obligatorio | Predeterminado | Descripción |
 |---|---|---|---|---|---|
-| `X-Requested-With` | encabezado | string, one of `ContextIndex` | sí | `ContextIndex` | Protección CSRF de la sesión del navegador: las solicitudes que modifican el estado deben enviar exactamente este encabezado y este valor (ya rellenados aquí). |
+| `X-Requested-With` | encabezado | cadena, uno de los valores `ContextIndex` | sí | `ContextIndex` | Protección CSRF de la sesión del navegador: las solicitudes que modifican el estado deben enviar exactamente este encabezado y este valor (ya rellenados aquí). |
 
 **Respuestas**
 
 | Estado | Significado | Cuerpo |
 |---|---|---|
 | `200` | OK | `application/json`: [`MyNotificationsView`](#schema-mynotificationsview) |
-| `400` | Bad Request | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `401` | Unauthorized | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `403` | Forbidden | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `404` | Not Found | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `429` | Too Many Requests | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `400` | Solicitud incorrecta | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `401` | No autorizado | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `403` | Prohibido | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `404` | No encontrado | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `429` | Demasiadas solicitudes | `application/problem+json`: [detalles del problema](../errors#the-format) |
 
 **Ejemplo**
 
@@ -327,9 +327,9 @@ Establecer el webhook personal (solo cuando un administrador permite webhooks pe
 
 **Parámetros**
 
-| Nombre | En | Tipo | Obligatorio | Predeterminado | Descripción |
+| Nombre | Ubicación | Tipo | Obligatorio | Predeterminado | Descripción |
 |---|---|---|---|---|---|
-| `X-Requested-With` | encabezado | string, one of `ContextIndex` | sí | `ContextIndex` | Protección CSRF de la sesión del navegador: las solicitudes que modifican el estado deben enviar exactamente este encabezado y este valor (ya rellenados aquí). |
+| `X-Requested-With` | encabezado | cadena, uno de los valores `ContextIndex` | sí | `ContextIndex` | Protección CSRF de la sesión del navegador: las solicitudes que modifican el estado deben enviar exactamente este encabezado y este valor (ya rellenados aquí). |
 
 **Cuerpo de la solicitud** (obligatorio)
 
@@ -358,11 +358,11 @@ Ejemplo (Canal de Microsoft Teams, advertencias y errores):
 | Estado | Significado | Cuerpo |
 |---|---|---|
 | `200` | OK | `application/json`: [`MyNotificationsView`](#schema-mynotificationsview) |
-| `400` | Bad Request | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `401` | Unauthorized | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `403` | Forbidden | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `404` | Not Found | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `429` | Too Many Requests | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `400` | Solicitud incorrecta | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `401` | No autorizado | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `403` | Prohibido | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `404` | No encontrado | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `429` | Demasiadas solicitudes | `application/problem+json`: [detalles del problema](../errors#the-format) |
 
 **Ejemplo**
 
@@ -388,20 +388,20 @@ Eliminar el webhook personal.
 
 **Parámetros**
 
-| Nombre | En | Tipo | Obligatorio | Predeterminado | Descripción |
+| Nombre | Ubicación | Tipo | Obligatorio | Predeterminado | Descripción |
 |---|---|---|---|---|---|
-| `X-Requested-With` | encabezado | string, one of `ContextIndex` | sí | `ContextIndex` | Protección CSRF de la sesión del navegador: las solicitudes que modifican el estado deben enviar exactamente este encabezado y este valor (ya rellenados aquí). |
+| `X-Requested-With` | encabezado | cadena, uno de los valores `ContextIndex` | sí | `ContextIndex` | Protección CSRF de la sesión del navegador: las solicitudes que modifican el estado deben enviar exactamente este encabezado y este valor (ya rellenados aquí). |
 
 **Respuestas**
 
 | Estado | Significado | Cuerpo |
 |---|---|---|
 | `200` | OK | `application/json`: [`MyNotificationsView`](#schema-mynotificationsview) |
-| `400` | Bad Request | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `401` | Unauthorized | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `403` | Forbidden | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `404` | Not Found | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `429` | Too Many Requests | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `400` | Solicitud incorrecta | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `401` | No autorizado | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `403` | Prohibido | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `404` | No encontrado | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `429` | Demasiadas solicitudes | `application/problem+json`: [detalles del problema](../errors#the-format) |
 
 **Ejemplo**
 
@@ -425,9 +425,9 @@ Enviar un mensaje de prueba al destino propio del autor de la llamada en un cana
 
 **Parámetros**
 
-| Nombre | En | Tipo | Obligatorio | Predeterminado | Descripción |
+| Nombre | Ubicación | Tipo | Obligatorio | Predeterminado | Descripción |
 |---|---|---|---|---|---|
-| `X-Requested-With` | encabezado | string, one of `ContextIndex` | sí | `ContextIndex` | Protección CSRF de la sesión del navegador: las solicitudes que modifican el estado deben enviar exactamente este encabezado y este valor (ya rellenados aquí). |
+| `X-Requested-With` | encabezado | cadena, uno de los valores `ContextIndex` | sí | `ContextIndex` | Protección CSRF de la sesión del navegador: las solicitudes que modifican el estado deben enviar exactamente este encabezado y este valor (ya rellenados aquí). |
 
 **Cuerpo de la solicitud** (obligatorio)
 
@@ -449,11 +449,11 @@ Ejemplo (Correo electrónico de prueba a una dirección):
 | Estado | Significado | Cuerpo |
 |---|---|---|
 | `200` | OK | `application/json`: [`NotificationTestResult`](#schema-notificationtestresult) |
-| `400` | Bad Request | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `401` | Unauthorized | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `403` | Forbidden | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `404` | Not Found | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `429` | Too Many Requests | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `400` | Solicitud incorrecta | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `401` | No autorizado | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `403` | Prohibido | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `404` | No encontrado | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `429` | Demasiadas solicitudes | `application/problem+json`: [detalles del problema](../errors#the-format) |
 
 **Ejemplo**
 
@@ -474,143 +474,143 @@ Los objetos JSON de las solicitudes y respuestas de esta página. Los nombres de
 
 | Propiedad | Tipo | Obligatorio | Descripción |
 |---|---|---|---|
-| `channel` | string | sí |  |
-| `allowed` | boolean | sí |  |
-| `configured` | boolean | sí |  |
-| `hasTarget` | boolean | sí |  |
-| `minSeverity` | string | sí |  |
+| `channel` | cadena | sí |  |
+| `allowed` | booleano | sí |  |
+| `configured` | booleano | sí |  |
+| `hasTarget` | booleano | sí |  |
+| `minSeverity` | cadena | sí |  |
 
 ### `MyNotificationsView` {#schema-mynotificationsview}
 
 | Propiedad | Tipo | Obligatorio | Descripción |
 |---|---|---|---|
-| `userId` | string | sí |  |
-| `email` | string, nullable | no |  |
-| `isAdministrator` | boolean | no |  |
+| `userId` | cadena | sí |  |
+| `email` | cadena, admite null | no |  |
+| `isAdministrator` | booleano | no |  |
 | `telegram` | [`MyTelegramView`](#schema-mytelegramview) | sí |  |
-| `personalWebhooksAllowed` | boolean | no |  |
-| `webhook` | [`WebhookView`](#schema-webhookview), nullable | no |  |
-| `quietHoursStart` | integer (int32), nullable | no |  |
-| `quietHoursEnd` | integer (int32), nullable | no |  |
-| `timeZoneId` | string, nullable | no |  |
-| `language` | string, nullable | no |  |
-| `channels` | array of [`MyChannelView`](#schema-mychannelview) | no |  |
-| `types` | array of [`SubscriptionRow`](#schema-subscriptionrow) | no |  |
+| `personalWebhooksAllowed` | booleano | no |  |
+| `webhook` | [`WebhookView`](#schema-webhookview), admite null | no |  |
+| `quietHoursStart` | entero (int32), admite null | no |  |
+| `quietHoursEnd` | entero (int32), admite null | no |  |
+| `timeZoneId` | cadena, admite null | no |  |
+| `language` | cadena, admite null | no |  |
+| `channels` | matriz de [`MyChannelView`](#schema-mychannelview) | no |  |
+| `types` | matriz de [`SubscriptionRow`](#schema-subscriptionrow) | no |  |
 
 ### `MySettingsUpdate` {#schema-mysettingsupdate}
 
 | Propiedad | Tipo | Obligatorio | Descripción |
 |---|---|---|---|
-| `quietHoursStart` | integer (int32), nullable | no |  |
-| `quietHoursEnd` | integer (int32), nullable | no |  |
-| `timeZoneId` | string, nullable | no |  |
-| `language` | string, nullable | no |  |
+| `quietHoursStart` | entero (int32), admite null | no |  |
+| `quietHoursEnd` | entero (int32), admite null | no |  |
+| `timeZoneId` | cadena, admite null | no |  |
+| `language` | cadena, admite null | no |  |
 
 ### `MyTelegramView` {#schema-mytelegramview}
 
 | Propiedad | Tipo | Obligatorio | Descripción |
 |---|---|---|---|
-| `available` | boolean | sí |  |
-| `botUsername` | string, nullable | sí |  |
-| `connected` | boolean | sí |  |
-| `chatId` | string, nullable | sí |  |
-| `verifiedAt` | string (date-time), nullable | sí |  |
-| `verifiedBy` | string, nullable | sí |  |
-| `codeExpiresAt` | string (date-time), nullable | sí |  |
+| `available` | booleano | sí |  |
+| `botUsername` | cadena, admite null | sí |  |
+| `connected` | booleano | sí |  |
+| `chatId` | cadena, admite null | sí |  |
+| `verifiedAt` | cadena (date-time), admite null | sí |  |
+| `verifiedBy` | cadena, admite null | sí |  |
+| `codeExpiresAt` | cadena (date-time), admite null | sí |  |
 
 ### `NotificationTestResult` {#schema-notificationtestresult}
 
 | Propiedad | Tipo | Obligatorio | Descripción |
 |---|---|---|---|
-| `success` | boolean | sí |  |
-| `error` | string, nullable | sí |  |
-| `deliveryId` | integer (int64), nullable | sí |  |
-| `detail` | string, nullable | no |  |
+| `success` | booleano | sí |  |
+| `error` | cadena, admite null | sí |  |
+| `deliveryId` | entero (int64), admite null | sí |  |
+| `detail` | cadena, admite null | no |  |
 
 ### `PreferenceChange` {#schema-preferencechange}
 
 | Propiedad | Tipo | Obligatorio | Descripción |
 |---|---|---|---|
-| `type` | string | sí |  |
-| `channel` | string | sí |  |
-| `enabled` | boolean | sí |  |
+| `type` | cadena | sí |  |
+| `channel` | cadena | sí |  |
+| `enabled` | booleano | sí |  |
 
 ### `SubscriptionCell` {#schema-subscriptioncell}
 
 | Propiedad | Tipo | Obligatorio | Descripción |
 |---|---|---|---|
-| `channel` | string | sí |  |
-| `subscribed` | boolean | sí |  |
-| `default` | boolean | sí |  |
-| `lock` | string, nullable | sí |  |
+| `channel` | cadena | sí |  |
+| `subscribed` | booleano | sí |  |
+| `default` | booleano | sí |  |
+| `lock` | cadena, admite null | sí |  |
 
 ### `SubscriptionRow` {#schema-subscriptionrow}
 
 | Propiedad | Tipo | Obligatorio | Descripción |
 |---|---|---|---|
-| `type` | string | sí |  |
-| `group` | string | sí |  |
-| `typicalSeverity` | string | sí |  |
-| `scope` | string | sí |  |
-| `cells` | array of [`SubscriptionCell`](#schema-subscriptioncell) | sí |  |
+| `type` | cadena | sí |  |
+| `group` | cadena | sí |  |
+| `typicalSeverity` | cadena | sí |  |
+| `scope` | cadena | sí |  |
+| `cells` | matriz de [`SubscriptionCell`](#schema-subscriptioncell) | sí |  |
 
 ### `TelegramCode` {#schema-telegramcode}
 
 | Propiedad | Tipo | Obligatorio | Descripción |
 |---|---|---|---|
-| `code` | string | sí |  |
-| `botUsername` | string | sí |  |
-| `link` | string | sí |  |
-| `expiresAt` | string (date-time) | sí |  |
+| `code` | cadena | sí |  |
+| `botUsername` | cadena | sí |  |
+| `link` | cadena | sí |  |
+| `expiresAt` | cadena (date-time) | sí |  |
 
 ### `TelegramVerifyResult` {#schema-telegramverifyresult}
 
 | Propiedad | Tipo | Obligatorio | Descripción |
 |---|---|---|---|
 | `view` | [`MyNotificationsView`](#schema-mynotificationsview) | sí |  |
-| `error` | string, nullable | sí |  |
+| `error` | cadena, admite null | sí |  |
 
 ### `TestRequest` {#schema-testrequest}
 
 | Propiedad | Tipo | Obligatorio | Descripción |
 |---|---|---|---|
-| `channel` | string, nullable | no |  |
-| `to` | string, nullable | no |  |
+| `channel` | cadena, admite null | no |  |
+| `to` | cadena, admite null | no |  |
 
 ### `WebhookRequest` {#schema-webhookrequest}
 
 | Propiedad | Tipo | Obligatorio | Descripción |
 |---|---|---|---|
-| `name` | string, nullable | no |  |
-| `url` | string, nullable | no |  |
-| `format` | string | no |  |
-| `secretHeaderName` | string, nullable | no |  |
-| `secretHeaderValue` | string, nullable | no |  |
-| `signingKey` | string, nullable | no |  |
-| `eventTypes` | array of string, nullable | no |  |
-| `minSeverity` | string | no |  |
-| `language` | string | no |  |
-| `enabled` | boolean | no |  |
+| `name` | cadena, admite null | no |  |
+| `url` | cadena, admite null | no |  |
+| `format` | cadena | no |  |
+| `secretHeaderName` | cadena, admite null | no |  |
+| `secretHeaderValue` | cadena, admite null | no |  |
+| `signingKey` | cadena, admite null | no |  |
+| `eventTypes` | matriz de cadenas, admite null | no |  |
+| `minSeverity` | cadena | no |  |
+| `language` | cadena | no |  |
+| `enabled` | booleano | no |  |
 
 ### `WebhookView` {#schema-webhookview}
 
 | Propiedad | Tipo | Obligatorio | Descripción |
 |---|---|---|---|
-| `id` | string (uuid) | sí |  |
-| `name` | string | sí |  |
-| `display` | string | sí |  |
-| `format` | string | sí |  |
-| `secretHeaderName` | string, nullable | no |  |
-| `hasSecretHeader` | boolean | no |  |
-| `hasSigningKey` | boolean | no |  |
-| `eventTypes` | array of string | no |  |
-| `minSeverity` | string | no |  |
-| `language` | string | no |  |
-| `enabled` | boolean | no |  |
-| `personal` | boolean | no |  |
-| `createdAt` | string (date-time) | no |  |
-| `lastSuccessAt` | string (date-time), nullable | no |  |
-| `lastFailureAt` | string (date-time), nullable | no |  |
-| `lastError` | string, nullable | no |  |
+| `id` | cadena (uuid) | sí |  |
+| `name` | cadena | sí |  |
+| `display` | cadena | sí |  |
+| `format` | cadena | sí |  |
+| `secretHeaderName` | cadena, admite null | no |  |
+| `hasSecretHeader` | booleano | no |  |
+| `hasSigningKey` | booleano | no |  |
+| `eventTypes` | matriz de cadenas | no |  |
+| `minSeverity` | cadena | no |  |
+| `language` | cadena | no |  |
+| `enabled` | booleano | no |  |
+| `personal` | booleano | no |  |
+| `createdAt` | cadena (date-time) | no |  |
+| `lastSuccessAt` | cadena (date-time), admite null | no |  |
+| `lastFailureAt` | cadena (date-time), admite null | no |  |
+| `lastError` | cadena, admite null | no |  |
 
 {/* END GENERATED API REFERENCE */}

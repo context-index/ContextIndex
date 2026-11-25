@@ -35,11 +35,11 @@ Pesquisar as entradas de registo armazenadas, mais recentes primeiro (next: o cu
 
 **Parâmetros**
 
-| Nome | Em | Tipo | Obrigatório | Predefinição | Descrição |
+| Nome | Localização | Tipo | Obrigatório | Predefinição | Descrição |
 |---|---|---|---|---|---|
-| `stream` | consulta | cadeia de caracteres, um de `app`, `security` | não | `app` | Qual o registo: o registo da aplicação ou o registo de segurança.<br/>Valores permitidos:<br/>- `app`: Registo da aplicação<br/>- `security`: Registo de segurança (eventos de auditoria, inícios de sessão) |
+| `stream` | consulta | cadeia de caracteres, um dos valores `app`, `security` | não | `app` | Que registo: o registo da aplicação ou o registo de segurança.<br/>Valores permitidos:<br/>- `app`: Registo da aplicação<br/>- `security`: Registo de segurança (eventos de auditoria, inícios de sessão) |
 | `text` | consulta | cadeia de caracteres | não |  | Texto integral: entradas cuja mensagem, exceção, categoria ou valores contêm este texto (sem distinção entre maiúsculas e minúsculas). |
-| `minLevel` | consulta | cadeia de caracteres, um de `Trace`, `Debug`, `Information`, `Warning`, `Error`, `Critical` | não |  | Nível mínimo das entradas.<br/>Valores permitidos:<br/>- `Trace`: Tudo<br/>- `Debug`: Depuração e níveis superiores<br/>- `Information`: Informação e níveis superiores<br/>- `Warning`: Avisos e erros<br/>- `Error`: Erros<br/>- `Critical`: Apenas erros críticos |
+| `minLevel` | consulta | cadeia de caracteres, um dos valores `Trace`, `Debug`, `Information`, `Warning`, `Error`, `Critical` | não |  | Nível mais baixo das entradas.<br/>Valores permitidos:<br/>- `Trace`: Tudo<br/>- `Debug`: Depuração e superior<br/>- `Information`: Informação e superior<br/>- `Warning`: Avisos e erros<br/>- `Error`: Erros<br/>- `Critical`: Apenas erros críticos |
 | `from` | consulta | cadeia de caracteres (date-time) | não |  | Início do intervalo de tempo (ISO 8601, UTC recomendado). |
 | `to` | consulta | cadeia de caracteres (date-time) | não |  | Fim do intervalo de tempo (ISO 8601); predefinição: agora. |
 | `category` | consulta | cadeia de caracteres | não |  | Apenas entradas cuja categoria começa por este texto. |
@@ -47,9 +47,9 @@ Pesquisar as entradas de registo armazenadas, mais recentes primeiro (next: o cu
 | `requestId` | consulta | cadeia de caracteres | não |  | Apenas entradas deste ID de pedido do ASP.NET Core. |
 | `userId` | consulta | cadeia de caracteres | não |  | Apenas entradas deste utilizador (ID de utilizador; no registo de segurança, também o nome do ator). |
 | `projectId` | consulta | cadeia de caracteres | não |  | Apenas este projeto (ID do projeto). Omita para todos os projetos a que pode aceder. |
-| `channel` | consulta | cadeia de caracteres | não |  | Apenas entradas de pedidos deste canal.<br/>Valores comuns:<br/>- `ui`: Interface web<br/>- `api`: HTTP API<br/>- `mcp`: MCP<br/>- `oauth`: OAuth<br/>- `background`: Trabalho em segundo plano |
+| `channel` | consulta | cadeia de caracteres | não |  | Apenas entradas de pedidos deste canal.<br/>Valores comuns:<br/>- `ui`: Interface web<br/>- `api`: API HTTP<br/>- `mcp`: MCP<br/>- `oauth`: OAuth<br/>- `background`: Trabalho em segundo plano |
 | `cursor` | consulta | cadeia de caracteres | não |  | Cursor de paginação: entradas mais antigas após a página que o devolveu como next. |
-| `pageSize` | consulta | inteiro (int32) | não | `100` | Entradas por página.<br/>Intervalo: 1 a 500. |
+| `pageSize` | consulta | inteiro (int32) | não | `100` | Entradas por página.<br/>Intervalo: de 1 até 500. |
 
 **Respostas**
 
@@ -81,11 +81,11 @@ Acompanhamento em tempo real: entradas posteriores ao cursor 'after' (mais recen
 
 **Parâmetros**
 
-| Nome | Em | Tipo | Obrigatório | Predefinição | Descrição |
+| Nome | Localização | Tipo | Obrigatório | Predefinição | Descrição |
 |---|---|---|---|---|---|
-| `stream` | consulta | cadeia de caracteres, um de `app`, `security` | não | `app` | Qual o registo: o registo da aplicação ou o registo de segurança.<br/>Valores permitidos:<br/>- `app`: Registo da aplicação<br/>- `security`: Registo de segurança (eventos de auditoria, inícios de sessão) |
+| `stream` | consulta | cadeia de caracteres, um dos valores `app`, `security` | não | `app` | Que registo: o registo da aplicação ou o registo de segurança.<br/>Valores permitidos:<br/>- `app`: Registo da aplicação<br/>- `security`: Registo de segurança (eventos de auditoria, inícios de sessão) |
 | `text` | consulta | cadeia de caracteres | não |  | Texto integral: entradas cuja mensagem, exceção, categoria ou valores contêm este texto (sem distinção entre maiúsculas e minúsculas). |
-| `minLevel` | consulta | cadeia de caracteres, um de `Trace`, `Debug`, `Information`, `Warning`, `Error`, `Critical` | não |  | Nível mínimo das entradas.<br/>Valores permitidos:<br/>- `Trace`: Tudo<br/>- `Debug`: Depuração e níveis superiores<br/>- `Information`: Informação e níveis superiores<br/>- `Warning`: Avisos e erros<br/>- `Error`: Erros<br/>- `Critical`: Apenas erros críticos |
+| `minLevel` | consulta | cadeia de caracteres, um dos valores `Trace`, `Debug`, `Information`, `Warning`, `Error`, `Critical` | não |  | Nível mais baixo das entradas.<br/>Valores permitidos:<br/>- `Trace`: Tudo<br/>- `Debug`: Depuração e superior<br/>- `Information`: Informação e superior<br/>- `Warning`: Avisos e erros<br/>- `Error`: Erros<br/>- `Critical`: Apenas erros críticos |
 | `from` | consulta | cadeia de caracteres (date-time) | não |  | Início do intervalo de tempo (ISO 8601, UTC recomendado). |
 | `to` | consulta | cadeia de caracteres (date-time) | não |  | Fim do intervalo de tempo (ISO 8601); predefinição: agora. |
 | `category` | consulta | cadeia de caracteres | não |  | Apenas entradas cuja categoria começa por este texto. |
@@ -93,7 +93,7 @@ Acompanhamento em tempo real: entradas posteriores ao cursor 'after' (mais recen
 | `requestId` | consulta | cadeia de caracteres | não |  | Apenas entradas deste ID de pedido do ASP.NET Core. |
 | `userId` | consulta | cadeia de caracteres | não |  | Apenas entradas deste utilizador (ID de utilizador; no registo de segurança, também o nome do ator). |
 | `projectId` | consulta | cadeia de caracteres | não |  | Apenas este projeto (ID do projeto). Omita para todos os projetos a que pode aceder. |
-| `channel` | consulta | cadeia de caracteres | não |  | Apenas entradas de pedidos deste canal.<br/>Valores comuns:<br/>- `ui`: Interface web<br/>- `api`: HTTP API<br/>- `mcp`: MCP<br/>- `oauth`: OAuth<br/>- `background`: Trabalho em segundo plano |
+| `channel` | consulta | cadeia de caracteres | não |  | Apenas entradas de pedidos deste canal.<br/>Valores comuns:<br/>- `ui`: Interface web<br/>- `api`: API HTTP<br/>- `mcp`: MCP<br/>- `oauth`: OAuth<br/>- `background`: Trabalho em segundo plano |
 | `after` | consulta | cadeia de caracteres | não |  | Cursor da entrada mais recente já mostrada (latest da chamada anterior); omita para o ficheiro mais recente. |
 
 **Respostas**
@@ -154,7 +154,7 @@ Se é possível escrever numa pasta (local, unidade mapeada ou partilha UNC) e o
 
 **Parâmetros**
 
-| Nome | Em | Tipo | Obrigatório | Predefinição | Descrição |
+| Nome | Localização | Tipo | Obrigatório | Predefinição | Descrição |
 |---|---|---|---|---|---|
 | `folder` | consulta | cadeia de caracteres | não |  | Caminho absoluto da pasta (local, unidade mapeada ou partilha UNC); omita para a pasta predefinida. |
 
@@ -188,11 +188,11 @@ Transferir as entradas filtradas como JSON Lines (format=jsonl) ou CSV para folh
 
 **Parâmetros**
 
-| Nome | Em | Tipo | Obrigatório | Predefinição | Descrição |
+| Nome | Localização | Tipo | Obrigatório | Predefinição | Descrição |
 |---|---|---|---|---|---|
-| `stream` | consulta | cadeia de caracteres, um de `app`, `security` | não | `app` | Qual o registo: o registo da aplicação ou o registo de segurança.<br/>Valores permitidos:<br/>- `app`: Registo da aplicação<br/>- `security`: Registo de segurança (eventos de auditoria, inícios de sessão) |
+| `stream` | consulta | cadeia de caracteres, um dos valores `app`, `security` | não | `app` | Que registo: o registo da aplicação ou o registo de segurança.<br/>Valores permitidos:<br/>- `app`: Registo da aplicação<br/>- `security`: Registo de segurança (eventos de auditoria, inícios de sessão) |
 | `text` | consulta | cadeia de caracteres | não |  | Texto integral: entradas cuja mensagem, exceção, categoria ou valores contêm este texto (sem distinção entre maiúsculas e minúsculas). |
-| `minLevel` | consulta | cadeia de caracteres, um de `Trace`, `Debug`, `Information`, `Warning`, `Error`, `Critical` | não |  | Nível mínimo das entradas.<br/>Valores permitidos:<br/>- `Trace`: Tudo<br/>- `Debug`: Depuração e níveis superiores<br/>- `Information`: Informação e níveis superiores<br/>- `Warning`: Avisos e erros<br/>- `Error`: Erros<br/>- `Critical`: Apenas erros críticos |
+| `minLevel` | consulta | cadeia de caracteres, um dos valores `Trace`, `Debug`, `Information`, `Warning`, `Error`, `Critical` | não |  | Nível mais baixo das entradas.<br/>Valores permitidos:<br/>- `Trace`: Tudo<br/>- `Debug`: Depuração e superior<br/>- `Information`: Informação e superior<br/>- `Warning`: Avisos e erros<br/>- `Error`: Erros<br/>- `Critical`: Apenas erros críticos |
 | `from` | consulta | cadeia de caracteres (date-time) | não |  | Início do intervalo de tempo (ISO 8601, UTC recomendado). |
 | `to` | consulta | cadeia de caracteres (date-time) | não |  | Fim do intervalo de tempo (ISO 8601); predefinição: agora. |
 | `category` | consulta | cadeia de caracteres | não |  | Apenas entradas cuja categoria começa por este texto. |
@@ -200,8 +200,8 @@ Transferir as entradas filtradas como JSON Lines (format=jsonl) ou CSV para folh
 | `requestId` | consulta | cadeia de caracteres | não |  | Apenas entradas deste ID de pedido do ASP.NET Core. |
 | `userId` | consulta | cadeia de caracteres | não |  | Apenas entradas deste utilizador (ID de utilizador; no registo de segurança, também o nome do ator). |
 | `projectId` | consulta | cadeia de caracteres | não |  | Apenas este projeto (ID do projeto). Omita para todos os projetos a que pode aceder. |
-| `channel` | consulta | cadeia de caracteres | não |  | Apenas entradas de pedidos deste canal.<br/>Valores comuns:<br/>- `ui`: Interface web<br/>- `api`: HTTP API<br/>- `mcp`: MCP<br/>- `oauth`: OAuth<br/>- `background`: Trabalho em segundo plano |
-| `format` | consulta | cadeia de caracteres, um de `jsonl`, `csv` | não | `jsonl` | Formato de exportação.<br/>Valores permitidos:<br/>- `jsonl`: JSON Lines (uma entrada por linha)<br/>- `csv`: CSV para folhas de cálculo |
+| `channel` | consulta | cadeia de caracteres | não |  | Apenas entradas de pedidos deste canal.<br/>Valores comuns:<br/>- `ui`: Interface web<br/>- `api`: API HTTP<br/>- `mcp`: MCP<br/>- `oauth`: OAuth<br/>- `background`: Trabalho em segundo plano |
+| `format` | consulta | cadeia de caracteres, um dos valores `jsonl`, `csv` | não | `jsonl` | Formato de exportação.<br/>Valores permitidos:<br/>- `jsonl`: JSON Lines (uma entrada por linha)<br/>- `csv`: CSV para folhas de cálculo |
 
 **Respostas**
 
@@ -233,9 +233,9 @@ Transferir em ZIP os ficheiros de registo completos de um fluxo e de um interval
 
 **Parâmetros**
 
-| Nome | Em | Tipo | Obrigatório | Predefinição | Descrição |
+| Nome | Localização | Tipo | Obrigatório | Predefinição | Descrição |
 |---|---|---|---|---|---|
-| `stream` | consulta | cadeia de caracteres, um de `app`, `security` | não | `app` | Qual o registo: o registo da aplicação ou o registo de segurança.<br/>Valores permitidos:<br/>- `app`: Registo da aplicação<br/>- `security`: Registo de segurança (eventos de auditoria, inícios de sessão) |
+| `stream` | consulta | cadeia de caracteres, um dos valores `app`, `security` | não | `app` | Que registo: o registo da aplicação ou o registo de segurança.<br/>Valores permitidos:<br/>- `app`: Registo da aplicação<br/>- `security`: Registo de segurança (eventos de auditoria, inícios de sessão) |
 | `from` | consulta | cadeia de caracteres (date) | não |  | Primeiro dia (yyyy-MM-dd, UTC) dos ficheiros. |
 | `to` | consulta | cadeia de caracteres (date) | não |  | Último dia (yyyy-MM-dd, UTC) dos ficheiros. |
 
@@ -270,9 +270,9 @@ Enviar por e-mail entradas filtradas ou ficheiros completos em ZIP (SMTP de Admi
 
 **Parâmetros**
 
-| Nome | Em | Tipo | Obrigatório | Predefinição | Descrição |
+| Nome | Localização | Tipo | Obrigatório | Predefinição | Descrição |
 |---|---|---|---|---|---|
-| `X-Requested-With` | cabeçalho | cadeia de caracteres, um de `ContextIndex` | sim | `ContextIndex` | Proteção CSRF da sessão do navegador: os pedidos que alteram o estado têm de enviar exatamente este cabeçalho e este valor (pré-preenchido aqui). |
+| `X-Requested-With` | cabeçalho | cadeia de caracteres, um dos valores `ContextIndex` | sim | `ContextIndex` | Proteção CSRF da sessão do navegador: os pedidos que alteram o estado têm de enviar exatamente este cabeçalho e este valor (pré-preenchido aqui). |
 
 **Corpo do pedido** (obrigatório)
 
@@ -328,9 +328,9 @@ Eliminar ficheiros de registo (todos ou os dos dias anteriores a olderThan) apó
 
 **Parâmetros**
 
-| Nome | Em | Tipo | Obrigatório | Predefinição | Descrição |
+| Nome | Localização | Tipo | Obrigatório | Predefinição | Descrição |
 |---|---|---|---|---|---|
-| `X-Requested-With` | cabeçalho | cadeia de caracteres, um de `ContextIndex` | sim | `ContextIndex` | Proteção CSRF da sessão do navegador: os pedidos que alteram o estado têm de enviar exatamente este cabeçalho e este valor (pré-preenchido aqui). |
+| `X-Requested-With` | cabeçalho | cadeia de caracteres, um dos valores `ContextIndex` | sim | `ContextIndex` | Proteção CSRF da sessão do navegador: os pedidos que alteram o estado têm de enviar exatamente este cabeçalho e este valor (pré-preenchido aqui). |
 
 **Corpo do pedido** (obrigatório)
 
@@ -338,7 +338,7 @@ Eliminar ficheiros de registo (todos ou os dos dias anteriores a olderThan) apó
 |---|---|
 | `application/json` | [`LogDeleteRequest`](#schema-logdeleterequest) |
 
-Exemplo (Ficheiros de registo da aplicação anteriores a um dia):
+Exemplo (Ficheiros do registo da aplicação anteriores a um dia):
 
 ```json
 {
@@ -411,7 +411,7 @@ Os objetos JSON dos pedidos e das respostas desta página. Os nomes das propried
 | `status` | inteiro (int32), anulável | não |  |
 | `detail` | cadeia de caracteres, anulável | não |  |
 | `instance` | cadeia de caracteres, anulável | não |  |
-| `errors` | mapa de cadeias de caracteres para arrays de cadeias de caracteres | não |  |
+| `errors` | mapa de cadeias de caracteres para valores do tipo array de cadeias de caracteres | não |  |
 
 ### `LogDeleteRequest` {#schema-logdeleterequest}
 
@@ -449,7 +449,7 @@ Os objetos JSON dos pedidos e das respostas desta página. Os nomes das propried
 | `userId` | cadeia de caracteres, anulável | não |  |
 | `projectId` | cadeia de caracteres, anulável | não |  |
 | `channel` | cadeia de caracteres, anulável | não |  |
-| `scope` | mapa de cadeias de caracteres para cadeias de caracteres | não |  |
+| `scope` | mapa de cadeias de caracteres para valores do tipo cadeia de caracteres | não |  |
 | `action` | cadeia de caracteres, anulável | não |  |
 | `actor` | cadeia de caracteres, anulável | não |  |
 | `target` | cadeia de caracteres, anulável | não |  |

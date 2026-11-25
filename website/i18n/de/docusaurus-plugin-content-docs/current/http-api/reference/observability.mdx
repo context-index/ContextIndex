@@ -13,13 +13,13 @@ Jede Änderung und jeder Test wird im [Audit-Protokoll](../../administration/sec
 
 | Endpunkt | Zusammenfassung | Zugriff |
 |---|---|---|
-| [`GET /api/v1/admin/observability`](#get-admin-observability) | Einstellungen für Telemetrieexport und Protokollspeicher mit ihrem Zustand (Header-Werte werden nie zurückgegeben). | Administrator |
-| [`PUT /api/v1/admin/observability`](#put-admin-observability) | Speichere die Einstellungen; sie gelten sofort (im Audit-Protokoll aufgezeichnet, Header-Werte maskiert). headers: null behält sie bei, "" entfernt sie, name=value-Paare ersetzen sie. | Administrator |
-| [`POST /api/v1/admin/observability/test`](#post-admin-observability-test) | Sende für jedes ausgewählte Signal ein Testsignal an den Endpunkt der angegebenen Einstellungen und melde den Erfolg oder den Fehler (im Audit-Protokoll aufgezeichnet). | Administrator |
+| [`GET /api/v1/admin/observability`](#get-admin-observability) | Einstellungen für Telemetrie-Export und Protokollspeicher mit ihrem Zustand (Header-Werte werden nie zurückgegeben). | Administrator |
+| [`PUT /api/v1/admin/observability`](#put-admin-observability) | Die Einstellungen speichern; sie gelten sofort (auditiert, Header-Werte maskiert). headers: null behält bei, "" entfernt, name=value-Paare ersetzen. | Administrator |
+| [`POST /api/v1/admin/observability/test`](#post-admin-observability-test) | Pro ausgewähltem Signal ein Testsignal an den Endpunkt der übergebenen Einstellungen senden und Erfolg oder Fehler melden (auditiert). | Administrator |
 
 ## `GET /api/v1/admin/observability` {#get-admin-observability}
 
-Einstellungen für Telemetrieexport und Protokollspeicher mit ihrem Zustand (Header-Werte werden nie zurückgegeben).
+Einstellungen für Telemetrie-Export und Protokollspeicher mit ihrem Zustand (Header-Werte werden nie zurückgegeben).
 
 | | |
 |---|---|
@@ -33,7 +33,7 @@ Einstellungen für Telemetrieexport und Protokollspeicher mit ihrem Zustand (Hea
 |---|---|---|
 | `200` | OK | `application/json`: [`ObservabilityView`](#schema-observabilityview) |
 | `400` | Ungültige Anfrage | `application/problem+json`: [Problemdetails](../errors#the-format) |
-| `401` | Nicht authentifiziert | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `401` | Nicht autorisiert | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `403` | Verboten | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `404` | Nicht gefunden | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `429` | Zu viele Anfragen | `application/problem+json`: [Problemdetails](../errors#the-format) |
@@ -47,7 +47,7 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 ## `PUT /api/v1/admin/observability` {#put-admin-observability}
 
-Speichere die Einstellungen; sie gelten sofort (im Audit-Protokoll aufgezeichnet, Header-Werte maskiert). headers: null behält sie bei, "" entfernt sie, name=value-Paare ersetzen sie.
+Die Einstellungen speichern; sie gelten sofort (auditiert, Header-Werte maskiert). headers: null behält bei, "" entfernt, name=value-Paare ersetzen.
 
 | | |
 |---|---|
@@ -58,9 +58,9 @@ Speichere die Einstellungen; sie gelten sofort (im Audit-Protokoll aufgezeichnet
 
 **Parameter**
 
-| Name | In | Typ | Erforderlich | Standardwert | Beschreibung |
+| Name | Ort | Typ | Erforderlich | Standardwert | Beschreibung |
 |---|---|---|---|---|---|
-| `X-Requested-With` | Header | Zeichenfolge, einer der Werte `ContextIndex` | ja | `ContextIndex` | CSRF-Schutz der Browsersitzung: Zustandsändernde Anfragen müssen genau diesen Header und Wert senden (hier vorausgefüllt). |
+| `X-Requested-With` | Header | Zeichenfolge, einer der Werte `ContextIndex` | ja | `ContextIndex` | CSRF-Schutz der Browser-Sitzung: Zustandsändernde Anfragen müssen genau diesen Header mit diesem Wert senden (hier vorausgefüllt). |
 
 **Anfrageinhalt** (erforderlich)
 
@@ -114,7 +114,7 @@ Beispiel (Grafana Cloud mit einem Zugriffstoken):
 |---|---|---|
 | `200` | OK | `application/json`: [`ObservabilityView`](#schema-observabilityview) |
 | `400` | Ungültige Anfrage | `application/problem+json`: [Problemdetails](../errors#the-format) |
-| `401` | Nicht authentifiziert | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `401` | Nicht autorisiert | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `403` | Verboten | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `404` | Nicht gefunden | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `429` | Zu viele Anfragen | `application/problem+json`: [Problemdetails](../errors#the-format) |
@@ -132,7 +132,7 @@ curl -X PUT \
 
 ## `POST /api/v1/admin/observability/test` {#post-admin-observability-test}
 
-Sende für jedes ausgewählte Signal ein Testsignal an den Endpunkt der angegebenen Einstellungen und melde den Erfolg oder den Fehler (im Audit-Protokoll aufgezeichnet).
+Pro ausgewähltem Signal ein Testsignal an den Endpunkt der übergebenen Einstellungen senden und Erfolg oder Fehler melden (auditiert).
 
 | | |
 |---|---|
@@ -143,9 +143,9 @@ Sende für jedes ausgewählte Signal ein Testsignal an den Endpunkt der angegebe
 
 **Parameter**
 
-| Name | In | Typ | Erforderlich | Standardwert | Beschreibung |
+| Name | Ort | Typ | Erforderlich | Standardwert | Beschreibung |
 |---|---|---|---|---|---|
-| `X-Requested-With` | Header | Zeichenfolge, einer der Werte `ContextIndex` | ja | `ContextIndex` | CSRF-Schutz der Browsersitzung: Zustandsändernde Anfragen müssen genau diesen Header und Wert senden (hier vorausgefüllt). |
+| `X-Requested-With` | Header | Zeichenfolge, einer der Werte `ContextIndex` | ja | `ContextIndex` | CSRF-Schutz der Browser-Sitzung: Zustandsändernde Anfragen müssen genau diesen Header mit diesem Wert senden (hier vorausgefüllt). |
 
 **Anfrageinhalt** (erforderlich)
 
@@ -153,7 +153,7 @@ Sende für jedes ausgewählte Signal ein Testsignal an den Endpunkt der angegebe
 |---|---|
 | `application/json` | [`ObservabilityViewTestRequest`](#schema-observabilityviewtestrequest) |
 
-Beispiel (einen lokalen Collector testen):
+Beispiel (Einen lokalen Collector testen):
 
 ```json
 {
@@ -198,7 +198,7 @@ Beispiel (einen lokalen Collector testen):
 |---|---|---|
 | `200` | OK | `application/json`: [`TelemetryConnectionTest`](#schema-telemetryconnectiontest) |
 | `400` | Ungültige Anfrage | `application/problem+json`: [Problemdetails](../errors#the-format) |
-| `401` | Nicht authentifiziert | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `401` | Nicht autorisiert | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `403` | Verboten | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `404` | Nicht gefunden | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `429` | Zu viele Anfragen | `application/problem+json`: [Problemdetails](../errors#the-format) |
@@ -227,7 +227,7 @@ Die JSON-Objekte der Anfragen und Antworten auf dieser Seite. Eigenschaftsnamen 
 | `status` | Ganzzahl (int32), null zulässig | nein |  |
 | `detail` | Zeichenfolge, null zulässig | nein |  |
 | `instance` | Zeichenfolge, null zulässig | nein |  |
-| `errors` | Zuordnung von Zeichenfolgen zu Arrays von Zeichenfolgen | nein |  |
+| `errors` | Zuordnung von Zeichenfolgen zu Werten vom Typ Array von Zeichenfolgen | nein |  |
 
 ### `LocalLogSettings` {#schema-locallogsettings}
 
@@ -294,7 +294,7 @@ Die JSON-Objekte der Anfragen und Antworten auf dieser Seite. Eigenschaftsnamen 
 | `headerNames` | Array von Zeichenfolgen | nein |  |
 | `exportIntervalSeconds` | Ganzzahl (int32) | nein |  |
 | `metricsEnabled` | boolesch | nein |  |
-| `metrics` | Zuordnung von Zeichenfolgen zu booleschen Werten | nein |  |
+| `metrics` | Zuordnung von Zeichenfolgen zu Werten vom Typ boolesch | nein |  |
 | `tracesEnabled` | boolesch | nein |  |
 | `traceSampleRatio` | Zahl (double) | nein |  |
 | `logsEnabled` | boolesch | nein |  |

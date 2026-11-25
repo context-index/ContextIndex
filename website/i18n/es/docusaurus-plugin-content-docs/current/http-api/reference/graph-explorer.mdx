@@ -34,34 +34,34 @@ Carpetas de origen y directorios (grupos, abiertos de forma diferida mediante ex
 
 **Parámetros**
 
-| Nombre | En | Tipo | Obligatorio | Predeterminado | Descripción |
+| Nombre | Ubicación | Tipo | Obligatorio | Predeterminado | Descripción |
 |---|---|---|---|---|---|
-| `project` | consulta | array of string | no |  | Id del proyecto (repita el parámetro para varios: project=a&project=b). El grafo de archivos necesita exactamente un proyecto; las demás vistas usan de forma predeterminada todos los proyectos que puede leer. |
-| `focus` | consulta | string | no |  | files: un archivo (ruta, source/path o clave de documento); knowledge: una clave o un nombre de entidad; cross-project: un id de proyecto. |
-| `path` | consulta | string | no |  | Grafo de archivos: el directorio (source/path) que se muestra como raíz del árbol. |
-| `expand` | consulta | array of string | no |  | Id de los nodos que se expanden (repita el parámetro): directorios y grupos, archivos, entidades (knowledge: prefijo out: o in: para una dirección), proyectos (p:\{id\}). Como máximo 40. |
-| `depth` | consulta | integer (int32) | no |  | Niveles de relaciones que se siguen desde el inicio (predeterminado: 3 para los rastreos, 1-2 en el explorador). Se aplica el límite del servidor (configuración del sistema); los valores mayores se reducen a él.<br/>Intervalo: 1 a 8. |
-| `direction` | consulta | string, one of `both`, `outgoing`, `incoming` | no | `both` | Qué relaciones del foco se siguen.<br/>Valores permitidos:<br/>- `both`: Salientes y entrantes (predeterminado).<br/>- `outgoing`: Lo que usa el foco.<br/>- `incoming`: Lo que usa al foco. |
-| `kind` | consulta | array of string | no |  | Solo nodos de estos tipos (repita el parámetro): tipos de entidad (table, class, service, endpoint, ...) o, en el grafo de archivos, tipos de archivo (csharp, markdown, ...). El foco siempre se conserva. |
-| `relationKind` | consulta | array of string | no |  | Solo relaciones de estos tipos (repita el parámetro), por ejemplo calls, reads, writes, references, foreign_key, depends_on.<br/>Valores habituales:<br/>- `calls`: Llamadas a métodos<br/>- `reads`: Lecturas de tablas o vistas<br/>- `writes`: Escrituras en tablas<br/>- `references`: Referencias a tipos y símbolos<br/>- `foreign_key`: Claves externas entre tablas<br/>- `depends_on`: Dependencias declaradas |
-| `minimumCertainty` | consulta | string, one of `verified`, `documented`, `inferred` | no | `documented` | Certeza mínima de los hechos que se usan.<br/>Valores permitidos:<br/>- `verified`: Solo hechos verificados a partir del código o del esquema (símbolos resueltos, claves externas).<br/>- `documented`: Hechos verificados y hechos indicados en la documentación (predeterminado).<br/>- `inferred`: Incluir también hechos inferidos (convenciones de nomenclatura, heurísticas); prevalece sobre includeInferred. |
-| `branch` | consulta | string | no |  | Solo contenido indexado desde esta rama de Git (los hechos cuentan cuando al menos un documento de evidencia procede de la rama). |
-| `approvedOnly` | consulta | boolean | no | `false` | Solo evidencias de carpetas de origen aprobadas (gestionadas de forma central); las copias de trabajo locales se ignoran. |
-| `committedOnly` | consulta | boolean | no | `false` | Solo evidencias de contenido de Git confirmado; los cambios sin confirmar de las copias de trabajo se ignoran. |
-| `includeStructure` | consulta | boolean | no | `false` | vista knowledge: seguir también la contención (de tabla a columnas, de clase a miembros, de documento a secciones). |
-| `maxNodes` | consulta | integer (int32) | no |  | Número máximo de nodos en el resultado. Se aplica el límite del servidor (configuración del sistema); los valores mayores se reducen a él.<br/>Intervalo: 1 a 1000. |
-| `maxEdges` | consulta | integer (int32) | no |  | Número máximo de aristas en el resultado (predeterminado: cuatro por nodo). Se aplica el límite del servidor (configuración del sistema); los valores mayores se reducen a él.<br/>Intervalo: 1 al límite del servidor. |
+| `project` | consulta | matriz de cadenas | no |  | Id del proyecto (repita el parámetro para varios: project=a&project=b). El grafo de archivos necesita exactamente un proyecto; las demás vistas usan de forma predeterminada todos los proyectos que puede leer. |
+| `focus` | consulta | cadena | no |  | files: un archivo (ruta, source/path o clave de documento); knowledge: una clave o un nombre de entidad; cross-project: un id de proyecto. |
+| `path` | consulta | cadena | no |  | Grafo de archivos: el directorio (source/path) que se muestra como raíz del árbol. |
+| `expand` | consulta | matriz de cadenas | no |  | Ids de nodo que se expanden (repita el parámetro): directorios y grupos, archivos, entidades (knowledge: prefijo out: o in: para una sola dirección), proyectos (p:\{id\}). Como máximo 40. |
+| `depth` | consulta | entero (int32) | no |  | Niveles de relación que se siguen desde el inicio (predeterminado: 3 para trazas, 1-2 en el explorador). Se aplica el límite del servidor (configuración del sistema); los valores mayores se reducen a él.<br/>Intervalo: de 1 hasta 8. |
+| `direction` | consulta | cadena, uno de los valores `both`, `outgoing`, `incoming` | no | `both` | Qué relaciones del foco se siguen.<br/>Valores permitidos:<br/>- `both`: Salientes y entrantes (predeterminado).<br/>- `outgoing`: Lo que usa el foco.<br/>- `incoming`: Lo que usa al foco. |
+| `kind` | consulta | matriz de cadenas | no |  | Solo nodos de estos tipos (repita el parámetro): tipos de entidad (table, class, service, endpoint, ...) o, en el grafo de archivos, tipos de archivo (csharp, markdown, ...). El foco siempre se conserva. |
+| `relationKind` | consulta | matriz de cadenas | no |  | Solo relaciones de estos tipos (repita el parámetro), por ejemplo calls, reads, writes, references, foreign_key, depends_on.<br/>Valores habituales:<br/>- `calls`: Llamadas a métodos<br/>- `reads`: Lecturas de tablas o vistas<br/>- `writes`: Escrituras en tablas<br/>- `references`: Referencias a tipos y símbolos<br/>- `foreign_key`: Claves externas entre tablas<br/>- `depends_on`: Dependencias declaradas |
+| `minimumCertainty` | consulta | cadena, uno de los valores `verified`, `documented`, `inferred` | no | `documented` | Certeza mínima de los hechos que se usan.<br/>Valores permitidos:<br/>- `verified`: Solo hechos verificados a partir del código o del esquema (símbolos resueltos, claves externas).<br/>- `documented`: Hechos verificados y hechos indicados en la documentación (predeterminado).<br/>- `inferred`: Incluir también hechos inferidos (convenciones de nomenclatura, heurísticas); prevalece sobre includeInferred. |
+| `branch` | consulta | cadena | no |  | Solo contenido indexado desde esta rama de Git (los hechos cuentan cuando al menos un documento de evidencia procede de la rama). |
+| `approvedOnly` | consulta | booleano | no | `false` | Solo evidencias de carpetas de origen aprobadas (gestionadas de forma central); las copias de trabajo locales se ignoran. |
+| `committedOnly` | consulta | booleano | no | `false` | Solo evidencias de contenido de Git confirmado; los cambios sin confirmar de las copias de trabajo se ignoran. |
+| `includeStructure` | consulta | booleano | no | `false` | vista knowledge: seguir también la contención (de tabla a columnas, de clase a miembros, de documento a secciones). |
+| `maxNodes` | consulta | entero (int32) | no |  | Número máximo de nodos en el resultado. Se aplica el límite del servidor (configuración del sistema); los valores mayores se reducen a él.<br/>Intervalo: de 1 hasta 1000. |
+| `maxEdges` | consulta | entero (int32) | no |  | Número máximo de aristas en el resultado (predeterminado: cuatro por nodo). Se aplica el límite del servidor (configuración del sistema); los valores mayores se reducen a él.<br/>Intervalo: de 1 hasta el límite del servidor. |
 
 **Respuestas**
 
 | Estado | Significado | Cuerpo |
 |---|---|---|
 | `200` | OK | `application/json`: [`ExplorerGraph`](#schema-explorergraph) |
-| `400` | Bad Request | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `401` | Unauthorized | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `403` | Forbidden | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `404` | Not Found | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `429` | Too Many Requests | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `400` | Solicitud incorrecta | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `401` | No autorizado | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `403` | Prohibido | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `404` | No encontrado | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `429` | Demasiadas solicitudes | `application/problem+json`: [detalles del problema](../errors#the-format) |
 
 **Ejemplo**
 
@@ -84,34 +84,34 @@ Componentes agrupados por proyecto y módulo (carpeta de nivel superior), con ro
 
 **Parámetros**
 
-| Nombre | En | Tipo | Obligatorio | Predeterminado | Descripción |
+| Nombre | Ubicación | Tipo | Obligatorio | Predeterminado | Descripción |
 |---|---|---|---|---|---|
-| `project` | consulta | array of string | no |  | Id del proyecto (repita el parámetro para varios: project=a&project=b). El grafo de archivos necesita exactamente un proyecto; las demás vistas usan de forma predeterminada todos los proyectos que puede leer. |
-| `focus` | consulta | string | no |  | files: un archivo (ruta, source/path o clave de documento); knowledge: una clave o un nombre de entidad; cross-project: un id de proyecto. |
-| `path` | consulta | string | no |  | Grafo de archivos: el directorio (source/path) que se muestra como raíz del árbol. |
-| `expand` | consulta | array of string | no |  | Id de los nodos que se expanden (repita el parámetro): directorios y grupos, archivos, entidades (knowledge: prefijo out: o in: para una dirección), proyectos (p:\{id\}). Como máximo 40. |
-| `depth` | consulta | integer (int32) | no |  | Niveles de relaciones que se siguen desde el inicio (predeterminado: 3 para los rastreos, 1-2 en el explorador). Se aplica el límite del servidor (configuración del sistema); los valores mayores se reducen a él.<br/>Intervalo: 1 a 8. |
-| `direction` | consulta | string, one of `both`, `outgoing`, `incoming` | no | `both` | Qué relaciones del foco se siguen.<br/>Valores permitidos:<br/>- `both`: Salientes y entrantes (predeterminado).<br/>- `outgoing`: Lo que usa el foco.<br/>- `incoming`: Lo que usa al foco. |
-| `kind` | consulta | array of string | no |  | Solo nodos de estos tipos (repita el parámetro): tipos de entidad (table, class, service, endpoint, ...) o, en el grafo de archivos, tipos de archivo (csharp, markdown, ...). El foco siempre se conserva. |
-| `relationKind` | consulta | array of string | no |  | Solo relaciones de estos tipos (repita el parámetro), por ejemplo calls, reads, writes, references, foreign_key, depends_on.<br/>Valores habituales:<br/>- `calls`: Llamadas a métodos<br/>- `reads`: Lecturas de tablas o vistas<br/>- `writes`: Escrituras en tablas<br/>- `references`: Referencias a tipos y símbolos<br/>- `foreign_key`: Claves externas entre tablas<br/>- `depends_on`: Dependencias declaradas |
-| `minimumCertainty` | consulta | string, one of `verified`, `documented`, `inferred` | no | `documented` | Certeza mínima de los hechos que se usan.<br/>Valores permitidos:<br/>- `verified`: Solo hechos verificados a partir del código o del esquema (símbolos resueltos, claves externas).<br/>- `documented`: Hechos verificados y hechos indicados en la documentación (predeterminado).<br/>- `inferred`: Incluir también hechos inferidos (convenciones de nomenclatura, heurísticas); prevalece sobre includeInferred. |
-| `branch` | consulta | string | no |  | Solo contenido indexado desde esta rama de Git (los hechos cuentan cuando al menos un documento de evidencia procede de la rama). |
-| `approvedOnly` | consulta | boolean | no | `false` | Solo evidencias de carpetas de origen aprobadas (gestionadas de forma central); las copias de trabajo locales se ignoran. |
-| `committedOnly` | consulta | boolean | no | `false` | Solo evidencias de contenido de Git confirmado; los cambios sin confirmar de las copias de trabajo se ignoran. |
-| `includeStructure` | consulta | boolean | no | `false` | vista knowledge: seguir también la contención (de tabla a columnas, de clase a miembros, de documento a secciones). |
-| `maxNodes` | consulta | integer (int32) | no |  | Número máximo de nodos en el resultado. Se aplica el límite del servidor (configuración del sistema); los valores mayores se reducen a él.<br/>Intervalo: 1 a 1000. |
-| `maxEdges` | consulta | integer (int32) | no |  | Número máximo de aristas en el resultado (predeterminado: cuatro por nodo). Se aplica el límite del servidor (configuración del sistema); los valores mayores se reducen a él.<br/>Intervalo: 1 al límite del servidor. |
+| `project` | consulta | matriz de cadenas | no |  | Id del proyecto (repita el parámetro para varios: project=a&project=b). El grafo de archivos necesita exactamente un proyecto; las demás vistas usan de forma predeterminada todos los proyectos que puede leer. |
+| `focus` | consulta | cadena | no |  | files: un archivo (ruta, source/path o clave de documento); knowledge: una clave o un nombre de entidad; cross-project: un id de proyecto. |
+| `path` | consulta | cadena | no |  | Grafo de archivos: el directorio (source/path) que se muestra como raíz del árbol. |
+| `expand` | consulta | matriz de cadenas | no |  | Ids de nodo que se expanden (repita el parámetro): directorios y grupos, archivos, entidades (knowledge: prefijo out: o in: para una sola dirección), proyectos (p:\{id\}). Como máximo 40. |
+| `depth` | consulta | entero (int32) | no |  | Niveles de relación que se siguen desde el inicio (predeterminado: 3 para trazas, 1-2 en el explorador). Se aplica el límite del servidor (configuración del sistema); los valores mayores se reducen a él.<br/>Intervalo: de 1 hasta 8. |
+| `direction` | consulta | cadena, uno de los valores `both`, `outgoing`, `incoming` | no | `both` | Qué relaciones del foco se siguen.<br/>Valores permitidos:<br/>- `both`: Salientes y entrantes (predeterminado).<br/>- `outgoing`: Lo que usa el foco.<br/>- `incoming`: Lo que usa al foco. |
+| `kind` | consulta | matriz de cadenas | no |  | Solo nodos de estos tipos (repita el parámetro): tipos de entidad (table, class, service, endpoint, ...) o, en el grafo de archivos, tipos de archivo (csharp, markdown, ...). El foco siempre se conserva. |
+| `relationKind` | consulta | matriz de cadenas | no |  | Solo relaciones de estos tipos (repita el parámetro), por ejemplo calls, reads, writes, references, foreign_key, depends_on.<br/>Valores habituales:<br/>- `calls`: Llamadas a métodos<br/>- `reads`: Lecturas de tablas o vistas<br/>- `writes`: Escrituras en tablas<br/>- `references`: Referencias a tipos y símbolos<br/>- `foreign_key`: Claves externas entre tablas<br/>- `depends_on`: Dependencias declaradas |
+| `minimumCertainty` | consulta | cadena, uno de los valores `verified`, `documented`, `inferred` | no | `documented` | Certeza mínima de los hechos que se usan.<br/>Valores permitidos:<br/>- `verified`: Solo hechos verificados a partir del código o del esquema (símbolos resueltos, claves externas).<br/>- `documented`: Hechos verificados y hechos indicados en la documentación (predeterminado).<br/>- `inferred`: Incluir también hechos inferidos (convenciones de nomenclatura, heurísticas); prevalece sobre includeInferred. |
+| `branch` | consulta | cadena | no |  | Solo contenido indexado desde esta rama de Git (los hechos cuentan cuando al menos un documento de evidencia procede de la rama). |
+| `approvedOnly` | consulta | booleano | no | `false` | Solo evidencias de carpetas de origen aprobadas (gestionadas de forma central); las copias de trabajo locales se ignoran. |
+| `committedOnly` | consulta | booleano | no | `false` | Solo evidencias de contenido de Git confirmado; los cambios sin confirmar de las copias de trabajo se ignoran. |
+| `includeStructure` | consulta | booleano | no | `false` | vista knowledge: seguir también la contención (de tabla a columnas, de clase a miembros, de documento a secciones). |
+| `maxNodes` | consulta | entero (int32) | no |  | Número máximo de nodos en el resultado. Se aplica el límite del servidor (configuración del sistema); los valores mayores se reducen a él.<br/>Intervalo: de 1 hasta 1000. |
+| `maxEdges` | consulta | entero (int32) | no |  | Número máximo de aristas en el resultado (predeterminado: cuatro por nodo). Se aplica el límite del servidor (configuración del sistema); los valores mayores se reducen a él.<br/>Intervalo: de 1 hasta el límite del servidor. |
 
 **Respuestas**
 
 | Estado | Significado | Cuerpo |
 |---|---|---|
 | `200` | OK | `application/json`: [`ExplorerGraph`](#schema-explorergraph) |
-| `400` | Bad Request | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `401` | Unauthorized | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `403` | Forbidden | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `404` | Not Found | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `429` | Too Many Requests | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `400` | Solicitud incorrecta | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `401` | No autorizado | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `403` | Prohibido | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `404` | No encontrado | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `429` | Demasiadas solicitudes | `application/problem+json`: [detalles del problema](../errors#the-format) |
 
 **Ejemplo**
 
@@ -134,34 +134,34 @@ Vecindario (recorrido en anchura) de una entidad (funcionalidades, documentos, c
 
 **Parámetros**
 
-| Nombre | En | Tipo | Obligatorio | Predeterminado | Descripción |
+| Nombre | Ubicación | Tipo | Obligatorio | Predeterminado | Descripción |
 |---|---|---|---|---|---|
-| `project` | consulta | array of string | no |  | Id del proyecto (repita el parámetro para varios: project=a&project=b). El grafo de archivos necesita exactamente un proyecto; las demás vistas usan de forma predeterminada todos los proyectos que puede leer. |
-| `focus` | consulta | string | no |  | files: un archivo (ruta, source/path o clave de documento); knowledge: una clave o un nombre de entidad; cross-project: un id de proyecto. |
-| `path` | consulta | string | no |  | Grafo de archivos: el directorio (source/path) que se muestra como raíz del árbol. |
-| `expand` | consulta | array of string | no |  | Id de los nodos que se expanden (repita el parámetro): directorios y grupos, archivos, entidades (knowledge: prefijo out: o in: para una dirección), proyectos (p:\{id\}). Como máximo 40. |
-| `depth` | consulta | integer (int32) | no |  | Niveles de relaciones que se siguen desde el inicio (predeterminado: 3 para los rastreos, 1-2 en el explorador). Se aplica el límite del servidor (configuración del sistema); los valores mayores se reducen a él.<br/>Intervalo: 1 a 8. |
-| `direction` | consulta | string, one of `both`, `outgoing`, `incoming` | no | `both` | Qué relaciones del foco se siguen.<br/>Valores permitidos:<br/>- `both`: Salientes y entrantes (predeterminado).<br/>- `outgoing`: Lo que usa el foco.<br/>- `incoming`: Lo que usa al foco. |
-| `kind` | consulta | array of string | no |  | Solo nodos de estos tipos (repita el parámetro): tipos de entidad (table, class, service, endpoint, ...) o, en el grafo de archivos, tipos de archivo (csharp, markdown, ...). El foco siempre se conserva. |
-| `relationKind` | consulta | array of string | no |  | Solo relaciones de estos tipos (repita el parámetro), por ejemplo calls, reads, writes, references, foreign_key, depends_on.<br/>Valores habituales:<br/>- `calls`: Llamadas a métodos<br/>- `reads`: Lecturas de tablas o vistas<br/>- `writes`: Escrituras en tablas<br/>- `references`: Referencias a tipos y símbolos<br/>- `foreign_key`: Claves externas entre tablas<br/>- `depends_on`: Dependencias declaradas |
-| `minimumCertainty` | consulta | string, one of `verified`, `documented`, `inferred` | no | `documented` | Certeza mínima de los hechos que se usan.<br/>Valores permitidos:<br/>- `verified`: Solo hechos verificados a partir del código o del esquema (símbolos resueltos, claves externas).<br/>- `documented`: Hechos verificados y hechos indicados en la documentación (predeterminado).<br/>- `inferred`: Incluir también hechos inferidos (convenciones de nomenclatura, heurísticas); prevalece sobre includeInferred. |
-| `branch` | consulta | string | no |  | Solo contenido indexado desde esta rama de Git (los hechos cuentan cuando al menos un documento de evidencia procede de la rama). |
-| `approvedOnly` | consulta | boolean | no | `false` | Solo evidencias de carpetas de origen aprobadas (gestionadas de forma central); las copias de trabajo locales se ignoran. |
-| `committedOnly` | consulta | boolean | no | `false` | Solo evidencias de contenido de Git confirmado; los cambios sin confirmar de las copias de trabajo se ignoran. |
-| `includeStructure` | consulta | boolean | no | `false` | vista knowledge: seguir también la contención (de tabla a columnas, de clase a miembros, de documento a secciones). |
-| `maxNodes` | consulta | integer (int32) | no |  | Número máximo de nodos en el resultado. Se aplica el límite del servidor (configuración del sistema); los valores mayores se reducen a él.<br/>Intervalo: 1 a 1000. |
-| `maxEdges` | consulta | integer (int32) | no |  | Número máximo de aristas en el resultado (predeterminado: cuatro por nodo). Se aplica el límite del servidor (configuración del sistema); los valores mayores se reducen a él.<br/>Intervalo: 1 al límite del servidor. |
+| `project` | consulta | matriz de cadenas | no |  | Id del proyecto (repita el parámetro para varios: project=a&project=b). El grafo de archivos necesita exactamente un proyecto; las demás vistas usan de forma predeterminada todos los proyectos que puede leer. |
+| `focus` | consulta | cadena | no |  | files: un archivo (ruta, source/path o clave de documento); knowledge: una clave o un nombre de entidad; cross-project: un id de proyecto. |
+| `path` | consulta | cadena | no |  | Grafo de archivos: el directorio (source/path) que se muestra como raíz del árbol. |
+| `expand` | consulta | matriz de cadenas | no |  | Ids de nodo que se expanden (repita el parámetro): directorios y grupos, archivos, entidades (knowledge: prefijo out: o in: para una sola dirección), proyectos (p:\{id\}). Como máximo 40. |
+| `depth` | consulta | entero (int32) | no |  | Niveles de relación que se siguen desde el inicio (predeterminado: 3 para trazas, 1-2 en el explorador). Se aplica el límite del servidor (configuración del sistema); los valores mayores se reducen a él.<br/>Intervalo: de 1 hasta 8. |
+| `direction` | consulta | cadena, uno de los valores `both`, `outgoing`, `incoming` | no | `both` | Qué relaciones del foco se siguen.<br/>Valores permitidos:<br/>- `both`: Salientes y entrantes (predeterminado).<br/>- `outgoing`: Lo que usa el foco.<br/>- `incoming`: Lo que usa al foco. |
+| `kind` | consulta | matriz de cadenas | no |  | Solo nodos de estos tipos (repita el parámetro): tipos de entidad (table, class, service, endpoint, ...) o, en el grafo de archivos, tipos de archivo (csharp, markdown, ...). El foco siempre se conserva. |
+| `relationKind` | consulta | matriz de cadenas | no |  | Solo relaciones de estos tipos (repita el parámetro), por ejemplo calls, reads, writes, references, foreign_key, depends_on.<br/>Valores habituales:<br/>- `calls`: Llamadas a métodos<br/>- `reads`: Lecturas de tablas o vistas<br/>- `writes`: Escrituras en tablas<br/>- `references`: Referencias a tipos y símbolos<br/>- `foreign_key`: Claves externas entre tablas<br/>- `depends_on`: Dependencias declaradas |
+| `minimumCertainty` | consulta | cadena, uno de los valores `verified`, `documented`, `inferred` | no | `documented` | Certeza mínima de los hechos que se usan.<br/>Valores permitidos:<br/>- `verified`: Solo hechos verificados a partir del código o del esquema (símbolos resueltos, claves externas).<br/>- `documented`: Hechos verificados y hechos indicados en la documentación (predeterminado).<br/>- `inferred`: Incluir también hechos inferidos (convenciones de nomenclatura, heurísticas); prevalece sobre includeInferred. |
+| `branch` | consulta | cadena | no |  | Solo contenido indexado desde esta rama de Git (los hechos cuentan cuando al menos un documento de evidencia procede de la rama). |
+| `approvedOnly` | consulta | booleano | no | `false` | Solo evidencias de carpetas de origen aprobadas (gestionadas de forma central); las copias de trabajo locales se ignoran. |
+| `committedOnly` | consulta | booleano | no | `false` | Solo evidencias de contenido de Git confirmado; los cambios sin confirmar de las copias de trabajo se ignoran. |
+| `includeStructure` | consulta | booleano | no | `false` | vista knowledge: seguir también la contención (de tabla a columnas, de clase a miembros, de documento a secciones). |
+| `maxNodes` | consulta | entero (int32) | no |  | Número máximo de nodos en el resultado. Se aplica el límite del servidor (configuración del sistema); los valores mayores se reducen a él.<br/>Intervalo: de 1 hasta 1000. |
+| `maxEdges` | consulta | entero (int32) | no |  | Número máximo de aristas en el resultado (predeterminado: cuatro por nodo). Se aplica el límite del servidor (configuración del sistema); los valores mayores se reducen a él.<br/>Intervalo: de 1 hasta el límite del servidor. |
 
 **Respuestas**
 
 | Estado | Significado | Cuerpo |
 |---|---|---|
 | `200` | OK | `application/json`: [`ExplorerGraph`](#schema-explorergraph) |
-| `400` | Bad Request | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `401` | Unauthorized | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `403` | Forbidden | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `404` | Not Found | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `429` | Too Many Requests | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `400` | Solicitud incorrecta | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `401` | No autorizado | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `403` | Prohibido | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `404` | No encontrado | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `429` | Demasiadas solicitudes | `application/problem+json`: [detalles del problema](../errors#the-format) |
 
 **Ejemplo**
 
@@ -174,7 +174,7 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 
 Mapa entre proyectos: proyectos, sus bases de datos, vínculos entre proyectos y relaciones resueltas entre proyectos.
 
-Un nodo por cada proyecto al que se tiene acceso de lectura, con su base de datos (sqlite, postgresql, shared-*). Aristas: vínculos configurados entre proyectos (declarados) y relaciones que el enlazador ha resuelto de un proyecto a otro, agregados por par de proyectos; focus o expand=p:\{id\} los muestra entidad por entidad. Las relaciones resueltas solo por nombre y las coincidencias de contratos de endpoints entre proyectos vinculados se indican como inferidas. El grafo está acotado: depth, maxNodes y maxEdges están sujetos a los límites de grafos del servidor; completeness informa de los truncamientos, los nodos y las aristas omitidos, los límites de exploración, las referencias sin resolver, las relaciones inferidas excluidas y los ciclos. Los nodos tienen identificadores estables que incluyen el proyecto (las entidades de distintos proyectos nunca se fusionan); pase los identificadores de nodo en expand para cargar más elementos bajo demanda. Las aristas agrupan relaciones (count) e incluyen su evidencia más sólida (documento, líneas, certeza, resolución, procedencia). Los proyectos cuya base de datos falla se enumeran en failedProjects (resultado parcial).
+Un nodo por cada proyecto legible con su base de datos (sqlite, postgresql, shared-*). Aristas: vínculos de proyecto configurados (declarados) y relaciones que el enlazador resolvió de un proyecto a otro, agregadas por par de proyectos; focus o expand=p:\{id\} las muestra entidad por entidad. Las relaciones resueltas solo por nombre y las coincidencias de contratos de endpoints entre proyectos vinculados se notifican como inferidas. Acotado: depth, maxNodes y maxEdges están limitados por los límites de grafo del servidor; completeness informa del truncamiento, los nodos y aristas omitidos, los límites de exploración, las referencias no resueltas, las relaciones inferidas excluidas y los ciclos. Los nodos tienen ids estables y cualificados por proyecto (las entidades de proyectos distintos nunca se fusionan); pase ids de nodo en expand para cargar más de forma diferida. Las aristas agregan relaciones (count) y llevan su evidencia más sólida (documento, líneas, certeza, resolución, procedencia). Los proyectos cuya base de datos falla se enumeran en failedProjects (resultado parcial).
 
 | | |
 |---|---|
@@ -184,34 +184,34 @@ Un nodo por cada proyecto al que se tiene acceso de lectura, con su base de dato
 
 **Parámetros**
 
-| Nombre | En | Tipo | Obligatorio | Predeterminado | Descripción |
+| Nombre | Ubicación | Tipo | Obligatorio | Predeterminado | Descripción |
 |---|---|---|---|---|---|
-| `project` | consulta | array of string | no |  | Id del proyecto (repita el parámetro para varios: project=a&project=b). El grafo de archivos necesita exactamente un proyecto; las demás vistas usan de forma predeterminada todos los proyectos que puede leer. |
-| `focus` | consulta | string | no |  | files: un archivo (ruta, source/path o clave de documento); knowledge: una clave o un nombre de entidad; cross-project: un id de proyecto. |
-| `path` | consulta | string | no |  | Grafo de archivos: el directorio (source/path) que se muestra como raíz del árbol. |
-| `expand` | consulta | array of string | no |  | Id de los nodos que se expanden (repita el parámetro): directorios y grupos, archivos, entidades (knowledge: prefijo out: o in: para una dirección), proyectos (p:\{id\}). Como máximo 40. |
-| `depth` | consulta | integer (int32) | no |  | Niveles de relaciones que se siguen desde el inicio (predeterminado: 3 para los rastreos, 1-2 en el explorador). Se aplica el límite del servidor (configuración del sistema); los valores mayores se reducen a él.<br/>Intervalo: 1 a 8. |
-| `direction` | consulta | string, one of `both`, `outgoing`, `incoming` | no | `both` | Qué relaciones del foco se siguen.<br/>Valores permitidos:<br/>- `both`: Salientes y entrantes (predeterminado).<br/>- `outgoing`: Lo que usa el foco.<br/>- `incoming`: Lo que usa al foco. |
-| `kind` | consulta | array of string | no |  | Solo nodos de estos tipos (repita el parámetro): tipos de entidad (table, class, service, endpoint, ...) o, en el grafo de archivos, tipos de archivo (csharp, markdown, ...). El foco siempre se conserva. |
-| `relationKind` | consulta | array of string | no |  | Solo relaciones de estos tipos (repita el parámetro), por ejemplo calls, reads, writes, references, foreign_key, depends_on.<br/>Valores habituales:<br/>- `calls`: Llamadas a métodos<br/>- `reads`: Lecturas de tablas o vistas<br/>- `writes`: Escrituras en tablas<br/>- `references`: Referencias a tipos y símbolos<br/>- `foreign_key`: Claves externas entre tablas<br/>- `depends_on`: Dependencias declaradas |
-| `minimumCertainty` | consulta | string, one of `verified`, `documented`, `inferred` | no | `documented` | Certeza mínima de los hechos que se usan.<br/>Valores permitidos:<br/>- `verified`: Solo hechos verificados a partir del código o del esquema (símbolos resueltos, claves externas).<br/>- `documented`: Hechos verificados y hechos indicados en la documentación (predeterminado).<br/>- `inferred`: Incluir también hechos inferidos (convenciones de nomenclatura, heurísticas); prevalece sobre includeInferred. |
-| `branch` | consulta | string | no |  | Solo contenido indexado desde esta rama de Git (los hechos cuentan cuando al menos un documento de evidencia procede de la rama). |
-| `approvedOnly` | consulta | boolean | no | `false` | Solo evidencias de carpetas de origen aprobadas (gestionadas de forma central); las copias de trabajo locales se ignoran. |
-| `committedOnly` | consulta | boolean | no | `false` | Solo evidencias de contenido de Git confirmado; los cambios sin confirmar de las copias de trabajo se ignoran. |
-| `includeStructure` | consulta | boolean | no | `false` | vista knowledge: seguir también la contención (de tabla a columnas, de clase a miembros, de documento a secciones). |
-| `maxNodes` | consulta | integer (int32) | no |  | Número máximo de nodos en el resultado. Se aplica el límite del servidor (configuración del sistema); los valores mayores se reducen a él.<br/>Intervalo: 1 a 1000. |
-| `maxEdges` | consulta | integer (int32) | no |  | Número máximo de aristas en el resultado (predeterminado: cuatro por nodo). Se aplica el límite del servidor (configuración del sistema); los valores mayores se reducen a él.<br/>Intervalo: 1 al límite del servidor. |
+| `project` | consulta | matriz de cadenas | no |  | Id del proyecto (repita el parámetro para varios: project=a&project=b). El grafo de archivos necesita exactamente un proyecto; las demás vistas usan de forma predeterminada todos los proyectos que puede leer. |
+| `focus` | consulta | cadena | no |  | files: un archivo (ruta, source/path o clave de documento); knowledge: una clave o un nombre de entidad; cross-project: un id de proyecto. |
+| `path` | consulta | cadena | no |  | Grafo de archivos: el directorio (source/path) que se muestra como raíz del árbol. |
+| `expand` | consulta | matriz de cadenas | no |  | Ids de nodo que se expanden (repita el parámetro): directorios y grupos, archivos, entidades (knowledge: prefijo out: o in: para una sola dirección), proyectos (p:\{id\}). Como máximo 40. |
+| `depth` | consulta | entero (int32) | no |  | Niveles de relación que se siguen desde el inicio (predeterminado: 3 para trazas, 1-2 en el explorador). Se aplica el límite del servidor (configuración del sistema); los valores mayores se reducen a él.<br/>Intervalo: de 1 hasta 8. |
+| `direction` | consulta | cadena, uno de los valores `both`, `outgoing`, `incoming` | no | `both` | Qué relaciones del foco se siguen.<br/>Valores permitidos:<br/>- `both`: Salientes y entrantes (predeterminado).<br/>- `outgoing`: Lo que usa el foco.<br/>- `incoming`: Lo que usa al foco. |
+| `kind` | consulta | matriz de cadenas | no |  | Solo nodos de estos tipos (repita el parámetro): tipos de entidad (table, class, service, endpoint, ...) o, en el grafo de archivos, tipos de archivo (csharp, markdown, ...). El foco siempre se conserva. |
+| `relationKind` | consulta | matriz de cadenas | no |  | Solo relaciones de estos tipos (repita el parámetro), por ejemplo calls, reads, writes, references, foreign_key, depends_on.<br/>Valores habituales:<br/>- `calls`: Llamadas a métodos<br/>- `reads`: Lecturas de tablas o vistas<br/>- `writes`: Escrituras en tablas<br/>- `references`: Referencias a tipos y símbolos<br/>- `foreign_key`: Claves externas entre tablas<br/>- `depends_on`: Dependencias declaradas |
+| `minimumCertainty` | consulta | cadena, uno de los valores `verified`, `documented`, `inferred` | no | `documented` | Certeza mínima de los hechos que se usan.<br/>Valores permitidos:<br/>- `verified`: Solo hechos verificados a partir del código o del esquema (símbolos resueltos, claves externas).<br/>- `documented`: Hechos verificados y hechos indicados en la documentación (predeterminado).<br/>- `inferred`: Incluir también hechos inferidos (convenciones de nomenclatura, heurísticas); prevalece sobre includeInferred. |
+| `branch` | consulta | cadena | no |  | Solo contenido indexado desde esta rama de Git (los hechos cuentan cuando al menos un documento de evidencia procede de la rama). |
+| `approvedOnly` | consulta | booleano | no | `false` | Solo evidencias de carpetas de origen aprobadas (gestionadas de forma central); las copias de trabajo locales se ignoran. |
+| `committedOnly` | consulta | booleano | no | `false` | Solo evidencias de contenido de Git confirmado; los cambios sin confirmar de las copias de trabajo se ignoran. |
+| `includeStructure` | consulta | booleano | no | `false` | vista knowledge: seguir también la contención (de tabla a columnas, de clase a miembros, de documento a secciones). |
+| `maxNodes` | consulta | entero (int32) | no |  | Número máximo de nodos en el resultado. Se aplica el límite del servidor (configuración del sistema); los valores mayores se reducen a él.<br/>Intervalo: de 1 hasta 1000. |
+| `maxEdges` | consulta | entero (int32) | no |  | Número máximo de aristas en el resultado (predeterminado: cuatro por nodo). Se aplica el límite del servidor (configuración del sistema); los valores mayores se reducen a él.<br/>Intervalo: de 1 hasta el límite del servidor. |
 
 **Respuestas**
 
 | Estado | Significado | Cuerpo |
 |---|---|---|
 | `200` | OK | `application/json`: [`ExplorerGraph`](#schema-explorergraph) |
-| `400` | Bad Request | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `401` | Unauthorized | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `403` | Forbidden | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `404` | Not Found | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `429` | Too Many Requests | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `400` | Solicitud incorrecta | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `401` | No autorizado | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `403` | Prohibido | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `404` | No encontrado | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `429` | Demasiadas solicitudes | `application/problem+json`: [detalles del problema](../errors#the-format) |
 
 **Ejemplo**
 
@@ -234,35 +234,35 @@ Los mismos parámetros que la vista; los grupos se convierten en subgrafos. Flec
 
 **Parámetros**
 
-| Nombre | En | Tipo | Obligatorio | Predeterminado | Descripción |
+| Nombre | Ubicación | Tipo | Obligatorio | Predeterminado | Descripción |
 |---|---|---|---|---|---|
-| `view` | ruta | string, one of `files`, `architecture`, `knowledge`, `cross-project` | sí |  | Vista del explorador que se representa.<br/>Valores permitidos:<br/>- `files`: Directorios, archivos y sus dependencias (un proyecto).<br/>- `architecture`: Módulos, servicios, endpoints, trabajos en segundo plano y bases de datos.<br/>- `knowledge`: El vecindario de una entidad (focus).<br/>- `cross-project`: Proyectos y las relaciones entre ellos. |
-| `project` | consulta | array of string | no |  | Id del proyecto (repita el parámetro para varios: project=a&project=b). El grafo de archivos necesita exactamente un proyecto; las demás vistas usan de forma predeterminada todos los proyectos que puede leer. |
-| `focus` | consulta | string | no |  | files: un archivo (ruta, source/path o clave de documento); knowledge: una clave o un nombre de entidad; cross-project: un id de proyecto. |
-| `path` | consulta | string | no |  | Grafo de archivos: el directorio (source/path) que se muestra como raíz del árbol. |
-| `expand` | consulta | array of string | no |  | Id de los nodos que se expanden (repita el parámetro): directorios y grupos, archivos, entidades (knowledge: prefijo out: o in: para una dirección), proyectos (p:\{id\}). Como máximo 40. |
-| `depth` | consulta | integer (int32) | no |  | Niveles de relaciones que se siguen desde el inicio (predeterminado: 3 para los rastreos, 1-2 en el explorador). Se aplica el límite del servidor (configuración del sistema); los valores mayores se reducen a él.<br/>Intervalo: 1 a 8. |
-| `direction` | consulta | string, one of `both`, `outgoing`, `incoming` | no | `both` | Qué relaciones del foco se siguen.<br/>Valores permitidos:<br/>- `both`: Salientes y entrantes (predeterminado).<br/>- `outgoing`: Lo que usa el foco.<br/>- `incoming`: Lo que usa al foco. |
-| `kind` | consulta | array of string | no |  | Solo nodos de estos tipos (repita el parámetro): tipos de entidad (table, class, service, endpoint, ...) o, en el grafo de archivos, tipos de archivo (csharp, markdown, ...). El foco siempre se conserva. |
-| `relationKind` | consulta | array of string | no |  | Solo relaciones de estos tipos (repita el parámetro), por ejemplo calls, reads, writes, references, foreign_key, depends_on.<br/>Valores habituales:<br/>- `calls`: Llamadas a métodos<br/>- `reads`: Lecturas de tablas o vistas<br/>- `writes`: Escrituras en tablas<br/>- `references`: Referencias a tipos y símbolos<br/>- `foreign_key`: Claves externas entre tablas<br/>- `depends_on`: Dependencias declaradas |
-| `minimumCertainty` | consulta | string, one of `verified`, `documented`, `inferred` | no | `documented` | Certeza mínima de los hechos que se usan.<br/>Valores permitidos:<br/>- `verified`: Solo hechos verificados a partir del código o del esquema (símbolos resueltos, claves externas).<br/>- `documented`: Hechos verificados y hechos indicados en la documentación (predeterminado).<br/>- `inferred`: Incluir también hechos inferidos (convenciones de nomenclatura, heurísticas); prevalece sobre includeInferred. |
-| `branch` | consulta | string | no |  | Solo contenido indexado desde esta rama de Git (los hechos cuentan cuando al menos un documento de evidencia procede de la rama). |
-| `approvedOnly` | consulta | boolean | no | `false` | Solo evidencias de carpetas de origen aprobadas (gestionadas de forma central); las copias de trabajo locales se ignoran. |
-| `committedOnly` | consulta | boolean | no | `false` | Solo evidencias de contenido de Git confirmado; los cambios sin confirmar de las copias de trabajo se ignoran. |
-| `includeStructure` | consulta | boolean | no | `false` | vista knowledge: seguir también la contención (de tabla a columnas, de clase a miembros, de documento a secciones). |
-| `maxNodes` | consulta | integer (int32) | no |  | Número máximo de nodos en el resultado. Se aplica el límite del servidor (configuración del sistema); los valores mayores se reducen a él.<br/>Intervalo: 1 a 1000. |
-| `maxEdges` | consulta | integer (int32) | no |  | Número máximo de aristas en el resultado (predeterminado: cuatro por nodo). Se aplica el límite del servidor (configuración del sistema); los valores mayores se reducen a él.<br/>Intervalo: 1 al límite del servidor. |
+| `view` | ruta | cadena, uno de los valores `files`, `architecture`, `knowledge`, `cross-project` | sí |  | Vista del explorador que se representa.<br/>Valores permitidos:<br/>- `files`: Directorios, archivos y sus dependencias (un proyecto).<br/>- `architecture`: Módulos, servicios, endpoints, trabajos en segundo plano y bases de datos.<br/>- `knowledge`: El vecindario de una entidad (focus).<br/>- `cross-project`: Proyectos y las relaciones entre ellos. |
+| `project` | consulta | matriz de cadenas | no |  | Id del proyecto (repita el parámetro para varios: project=a&project=b). El grafo de archivos necesita exactamente un proyecto; las demás vistas usan de forma predeterminada todos los proyectos que puede leer. |
+| `focus` | consulta | cadena | no |  | files: un archivo (ruta, source/path o clave de documento); knowledge: una clave o un nombre de entidad; cross-project: un id de proyecto. |
+| `path` | consulta | cadena | no |  | Grafo de archivos: el directorio (source/path) que se muestra como raíz del árbol. |
+| `expand` | consulta | matriz de cadenas | no |  | Ids de nodo que se expanden (repita el parámetro): directorios y grupos, archivos, entidades (knowledge: prefijo out: o in: para una sola dirección), proyectos (p:\{id\}). Como máximo 40. |
+| `depth` | consulta | entero (int32) | no |  | Niveles de relación que se siguen desde el inicio (predeterminado: 3 para trazas, 1-2 en el explorador). Se aplica el límite del servidor (configuración del sistema); los valores mayores se reducen a él.<br/>Intervalo: de 1 hasta 8. |
+| `direction` | consulta | cadena, uno de los valores `both`, `outgoing`, `incoming` | no | `both` | Qué relaciones del foco se siguen.<br/>Valores permitidos:<br/>- `both`: Salientes y entrantes (predeterminado).<br/>- `outgoing`: Lo que usa el foco.<br/>- `incoming`: Lo que usa al foco. |
+| `kind` | consulta | matriz de cadenas | no |  | Solo nodos de estos tipos (repita el parámetro): tipos de entidad (table, class, service, endpoint, ...) o, en el grafo de archivos, tipos de archivo (csharp, markdown, ...). El foco siempre se conserva. |
+| `relationKind` | consulta | matriz de cadenas | no |  | Solo relaciones de estos tipos (repita el parámetro), por ejemplo calls, reads, writes, references, foreign_key, depends_on.<br/>Valores habituales:<br/>- `calls`: Llamadas a métodos<br/>- `reads`: Lecturas de tablas o vistas<br/>- `writes`: Escrituras en tablas<br/>- `references`: Referencias a tipos y símbolos<br/>- `foreign_key`: Claves externas entre tablas<br/>- `depends_on`: Dependencias declaradas |
+| `minimumCertainty` | consulta | cadena, uno de los valores `verified`, `documented`, `inferred` | no | `documented` | Certeza mínima de los hechos que se usan.<br/>Valores permitidos:<br/>- `verified`: Solo hechos verificados a partir del código o del esquema (símbolos resueltos, claves externas).<br/>- `documented`: Hechos verificados y hechos indicados en la documentación (predeterminado).<br/>- `inferred`: Incluir también hechos inferidos (convenciones de nomenclatura, heurísticas); prevalece sobre includeInferred. |
+| `branch` | consulta | cadena | no |  | Solo contenido indexado desde esta rama de Git (los hechos cuentan cuando al menos un documento de evidencia procede de la rama). |
+| `approvedOnly` | consulta | booleano | no | `false` | Solo evidencias de carpetas de origen aprobadas (gestionadas de forma central); las copias de trabajo locales se ignoran. |
+| `committedOnly` | consulta | booleano | no | `false` | Solo evidencias de contenido de Git confirmado; los cambios sin confirmar de las copias de trabajo se ignoran. |
+| `includeStructure` | consulta | booleano | no | `false` | vista knowledge: seguir también la contención (de tabla a columnas, de clase a miembros, de documento a secciones). |
+| `maxNodes` | consulta | entero (int32) | no |  | Número máximo de nodos en el resultado. Se aplica el límite del servidor (configuración del sistema); los valores mayores se reducen a él.<br/>Intervalo: de 1 hasta 1000. |
+| `maxEdges` | consulta | entero (int32) | no |  | Número máximo de aristas en el resultado (predeterminado: cuatro por nodo). Se aplica el límite del servidor (configuración del sistema); los valores mayores se reducen a él.<br/>Intervalo: de 1 hasta el límite del servidor. |
 
 **Respuestas**
 
 | Estado | Significado | Cuerpo |
 |---|---|---|
-| `200` | OK | `text/plain`: string |
-| `400` | Bad Request | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `401` | Unauthorized | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `403` | Forbidden | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `404` | Not Found | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `429` | Too Many Requests | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `200` | OK | `text/plain`: cadena |
+| `400` | Solicitud incorrecta | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `401` | No autorizado | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `403` | Prohibido | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `404` | No encontrado | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `429` | Demasiadas solicitudes | `application/problem+json`: [detalles del problema](../errors#the-format) |
 
 **Ejemplo**
 
@@ -279,138 +279,138 @@ Los objetos JSON de las solicitudes y respuestas de esta página. Los nombres de
 
 | Propiedad | Tipo | Obligatorio | Descripción |
 |---|---|---|---|
-| `documentId` | integer (int64) | sí |  |
-| `projectId` | string | sí |  |
-| `source` | string | sí |  |
-| `path` | string | sí |  |
-| `startLine` | integer (int32) | sí |  |
-| `endLine` | integer (int32) | sí |  |
-| `certainty` | string | sí |  |
-| `scope` | string | no | Predeterminado: `local`. |
-| `branch` | string, nullable | no |  |
-| `commit` | string, nullable | no |  |
-| `uncommitted` | boolean | no | Predeterminado: `false`. |
+| `documentId` | entero (int64) | sí |  |
+| `projectId` | cadena | sí |  |
+| `source` | cadena | sí |  |
+| `path` | cadena | sí |  |
+| `startLine` | entero (int32) | sí |  |
+| `endLine` | entero (int32) | sí |  |
+| `certainty` | cadena | sí |  |
+| `scope` | cadena | no | Predeterminado: `local`. |
+| `branch` | cadena, admite null | no |  |
+| `commit` | cadena, admite null | no |  |
+| `uncommitted` | booleano | no | Predeterminado: `false`. |
 
 ### `ExplorerCompleteness` {#schema-explorercompleteness}
 
 | Propiedad | Tipo | Obligatorio | Descripción |
 |---|---|---|---|
-| `truncated` | boolean | no |  |
-| `nodeLimit` | integer (int32) | no |  |
-| `edgeLimit` | integer (int32) | no |  |
-| `omittedNodes` | integer (int32) | no |  |
-| `omittedEdges` | integer (int32) | no |  |
-| `filteredNodes` | integer (int32) | no |  |
-| `depthLimitReached` | boolean | no |  |
-| `scanLimitReached` | boolean | no |  |
-| `unresolvedReferences` | integer (int32) | no |  |
-| `excludedInferred` | integer (int32) | no |  |
-| `cyclesDetected` | boolean | no |  |
-| `notes` | array of string | no |  |
-| `isComplete` | boolean | no |  |
+| `truncated` | booleano | no |  |
+| `nodeLimit` | entero (int32) | no |  |
+| `edgeLimit` | entero (int32) | no |  |
+| `omittedNodes` | entero (int32) | no |  |
+| `omittedEdges` | entero (int32) | no |  |
+| `filteredNodes` | entero (int32) | no |  |
+| `depthLimitReached` | booleano | no |  |
+| `scanLimitReached` | booleano | no |  |
+| `unresolvedReferences` | entero (int32) | no |  |
+| `excludedInferred` | entero (int32) | no |  |
+| `cyclesDetected` | booleano | no |  |
+| `notes` | matriz de cadenas | no |  |
+| `isComplete` | booleano | no |  |
 
 ### `ExplorerEdge` {#schema-exploreredge}
 
 | Propiedad | Tipo | Obligatorio | Descripción |
 |---|---|---|---|
-| `id` | string | sí |  |
-| `source` | string | sí |  |
-| `target` | string | sí |  |
-| `kind` | string | sí |  |
-| `certainty` | string | sí |  |
-| `verified` | boolean | no |  |
-| `inferredOnly` | boolean | no |  |
-| `resolution` | string | no |  |
-| `count` | integer (int32) | no |  |
-| `aggregated` | boolean | no |  |
-| `crossProject` | boolean | no |  |
-| `crossBoundary` | boolean | no |  |
-| `inCycle` | boolean | no |  |
-| `declared` | boolean | no |  |
-| `uncommittedOnly` | boolean | no |  |
-| `localOnly` | boolean | no |  |
-| `evidence` | array of [`ExplorerEvidence`](#schema-explorerevidence) | no |  |
+| `id` | cadena | sí |  |
+| `source` | cadena | sí |  |
+| `target` | cadena | sí |  |
+| `kind` | cadena | sí |  |
+| `certainty` | cadena | sí |  |
+| `verified` | booleano | no |  |
+| `inferredOnly` | booleano | no |  |
+| `resolution` | cadena | no |  |
+| `count` | entero (int32) | no |  |
+| `aggregated` | booleano | no |  |
+| `crossProject` | booleano | no |  |
+| `crossBoundary` | booleano | no |  |
+| `inCycle` | booleano | no |  |
+| `declared` | booleano | no |  |
+| `uncommittedOnly` | booleano | no |  |
+| `localOnly` | booleano | no |  |
+| `evidence` | matriz de [`ExplorerEvidence`](#schema-explorerevidence) | no |  |
 
 ### `ExplorerEvidence` {#schema-explorerevidence}
 
 | Propiedad | Tipo | Obligatorio | Descripción |
 |---|---|---|---|
 | `location` | [`EntityLocation`](#schema-entitylocation) | sí |  |
-| `fromKey` | string | sí |  |
-| `toKey` | string | sí |  |
-| `fromName` | string, nullable | no |  |
-| `toName` | string, nullable | no |  |
-| `kind` | string | sí |  |
-| `certainty` | string | sí |  |
-| `resolution` | string | sí |  |
-| `origin` | string, nullable | no |  |
-| `description` | string, nullable | no |  |
+| `fromKey` | cadena | sí |  |
+| `toKey` | cadena | sí |  |
+| `fromName` | cadena, admite null | no |  |
+| `toName` | cadena, admite null | no |  |
+| `kind` | cadena | sí |  |
+| `certainty` | cadena | sí |  |
+| `resolution` | cadena | sí |  |
+| `origin` | cadena, admite null | no |  |
+| `description` | cadena, admite null | no |  |
 
 ### `ExplorerGraph` {#schema-explorergraph}
 
 | Propiedad | Tipo | Obligatorio | Descripción |
 |---|---|---|---|
-| `view` | string | sí |  |
-| `nodes` | array of [`ExplorerNode`](#schema-explorernode) | no |  |
-| `edges` | array of [`ExplorerEdge`](#schema-exploreredge) | no |  |
-| `focusId` | string, nullable | no |  |
-| `cycles` | array of array of string | no |  |
+| `view` | cadena | sí |  |
+| `nodes` | matriz de [`ExplorerNode`](#schema-explorernode) | no |  |
+| `edges` | matriz de [`ExplorerEdge`](#schema-exploreredge) | no |  |
+| `focusId` | cadena, admite null | no |  |
+| `cycles` | matriz de matriz de cadenas | no |  |
 | `completeness` | [`ExplorerCompleteness`](#schema-explorercompleteness) | sí |  |
-| `includedCertainty` | string | no |  |
-| `projects` | array of [`SearchedProject`](#schema-searchedproject) | no |  |
-| `failedProjects` | array of [`ProjectFailure`](#schema-projectfailure) | no |  |
-| `partial` | boolean | no |  |
-| `nodeKinds` | array of string | no |  |
-| `relationKinds` | array of string | no |  |
-| `branches` | array of string | no |  |
-| `elapsedMs` | integer (int64) | no |  |
-| `generation` | integer (int64) | no |  |
+| `includedCertainty` | cadena | no |  |
+| `projects` | matriz de [`SearchedProject`](#schema-searchedproject) | no |  |
+| `failedProjects` | matriz de [`ProjectFailure`](#schema-projectfailure) | no |  |
+| `partial` | booleano | no |  |
+| `nodeKinds` | matriz de cadenas | no |  |
+| `relationKinds` | matriz de cadenas | no |  |
+| `branches` | matriz de cadenas | no |  |
+| `elapsedMs` | entero (int64) | no |  |
+| `generation` | entero (int64) | no |  |
 
 ### `ExplorerNode` {#schema-explorernode}
 
 | Propiedad | Tipo | Obligatorio | Descripción |
 |---|---|---|---|
-| `id` | string | sí |  |
-| `kind` | string | sí |  |
-| `category` | string | sí |  |
-| `label` | string | sí |  |
-| `key` | string, nullable | no |  |
-| `projectId` | string, nullable | no |  |
-| `parent` | string, nullable | no |  |
-| `isGroup` | boolean | no |  |
-| `collapsed` | boolean | no |  |
-| `memberCount` | integer (int32) | no |  |
-| `counts` | map of string to integer (int32), nullable | no |  |
-| `summary` | string, nullable | no |  |
-| `role` | string, nullable | no |  |
-| `roleCertainty` | string, nullable | no |  |
-| `certainty` | string, nullable | no |  |
-| `location` | [`EntityLocation`](#schema-entitylocation), nullable | no |  |
-| `resolved` | boolean | no |  |
-| `focus` | boolean | no |  |
-| `distance` | integer (int32) | no |  |
-| `expandable` | boolean | no |  |
-| `storage` | string, nullable | no |  |
-| `status` | string, nullable | no |  |
-| `uncommittedOnly` | boolean | no |  |
-| `localOnly` | boolean | no |  |
-| `properties` | map of string to string, nullable | no |  |
+| `id` | cadena | sí |  |
+| `kind` | cadena | sí |  |
+| `category` | cadena | sí |  |
+| `label` | cadena | sí |  |
+| `key` | cadena, admite null | no |  |
+| `projectId` | cadena, admite null | no |  |
+| `parent` | cadena, admite null | no |  |
+| `isGroup` | booleano | no |  |
+| `collapsed` | booleano | no |  |
+| `memberCount` | entero (int32) | no |  |
+| `counts` | mapa de cadenas a valores de tipo entero (int32), admite null | no |  |
+| `summary` | cadena, admite null | no |  |
+| `role` | cadena, admite null | no |  |
+| `roleCertainty` | cadena, admite null | no |  |
+| `certainty` | cadena, admite null | no |  |
+| `location` | [`EntityLocation`](#schema-entitylocation), admite null | no |  |
+| `resolved` | booleano | no |  |
+| `focus` | booleano | no |  |
+| `distance` | entero (int32) | no |  |
+| `expandable` | booleano | no |  |
+| `storage` | cadena, admite null | no |  |
+| `status` | cadena, admite null | no |  |
+| `uncommittedOnly` | booleano | no |  |
+| `localOnly` | booleano | no |  |
+| `properties` | mapa de cadenas a valores de tipo cadena, admite null | no |  |
 
 ### `ProjectFailure` {#schema-projectfailure}
 
 | Propiedad | Tipo | Obligatorio | Descripción |
 |---|---|---|---|
-| `projectId` | string | sí |  |
-| `reason` | string | sí |  |
+| `projectId` | cadena | sí |  |
+| `reason` | cadena | sí |  |
 
 ### `SearchedProject` {#schema-searchedproject}
 
 | Propiedad | Tipo | Obligatorio | Descripción |
 |---|---|---|---|
-| `id` | string | sí |  |
-| `name` | string, nullable | no |  |
-| `storage` | string, nullable | no |  |
-| `status` | string | sí |  |
-| `error` | string, nullable | no |  |
+| `id` | cadena | sí |  |
+| `name` | cadena, admite null | no |  |
+| `storage` | cadena, admite null | no |  |
+| `status` | cadena | sí |  |
+| `error` | cadena, admite null | no |  |
 
 {/* END GENERATED API REFERENCE */}

@@ -13,19 +13,19 @@ Sicherheitsprotokolls. Nur mit Administratorsitzung. Exporte, Downloads, E-Mails
 
 | Endpunkt | Zusammenfassung | Zugriff |
 |---|---|---|
-| [`GET /api/v1/admin/logs`](#get-admin-logs) | Gespeicherte Protokolleinträge durchsuchen, neueste zuerst (next: der Cursor der folgenden Seite). | Administrator |
-| [`GET /api/v1/admin/logs/newer`](#get-admin-logs-newer) | Live-Verfolgung: Einträge nach dem Cursor „after“ (neueste zuerst) und der Cursor des neuesten Eintrags. | Administrator |
+| [`GET /api/v1/admin/logs`](#get-admin-logs) | Die gespeicherten Protokolleinträge durchsuchen, neueste zuerst (next: der Cursor der folgenden Seite). | Administrator |
+| [`GET /api/v1/admin/logs/newer`](#get-admin-logs-newer) | Live-Verfolgung: Einträge nach dem Cursor 'after' (neueste zuerst) und der Cursor des neuesten Eintrags. | Administrator |
 | [`GET /api/v1/admin/logs/status`](#get-admin-logs-status) | Ordner, Grössen, Dateien, ältester Tag, freier Speicherplatz und Warnungen des Protokollspeichers. | Administrator |
-| [`GET /api/v1/admin/logs/folder-check`](#get-admin-logs-folder-check) | Ob ein Ordner (lokal, verbundenes Netzlaufwerk oder UNC-Freigabe) beschreibbar ist, und sein freier Speicherplatz. | Administrator |
-| [`GET /api/v1/admin/logs/export`](#get-admin-logs-export) | Gefilterte Einträge als JSON Lines (format=jsonl) oder CSV für Tabellenkalkulationen (format=csv) herunterladen; wird im Audit-Protokoll aufgezeichnet. | Administrator |
-| [`GET /api/v1/admin/logs/files`](#get-admin-logs-files) | Vollständige Protokolldateien eines Streams und Tagesbereichs als ZIP herunterladen; wird im Audit-Protokoll aufgezeichnet. | Administrator |
-| [`POST /api/v1/admin/logs/email`](#post-admin-logs-email) | Gefilterte Einträge oder vollständige Dateien per E-Mail als ZIP senden (SMTP unter Administration → Benachrichtigungen, höchstens 10 MB); wird im Audit-Protokoll aufgezeichnet. | Administrator |
-| [`POST /api/v1/admin/logs/delete`](#post-admin-logs-delete) | Protokolldateien (alle oder Tage vor olderThan) nach der eingegebenen Bestätigung „DELETE“ löschen; wird im Audit-Protokoll aufgezeichnet. | Administrator |
-| [`GET /api/v1/admin/logs/security/verify`](#get-admin-logs-security-verify) | Hash-Kette des Sicherheitsprotokolls prüfen (bei Unterbrechungen werden Datei und Zeile genannt). | Administrator |
+| [`GET /api/v1/admin/logs/folder-check`](#get-admin-logs-folder-check) | Ob ein Ordner (lokal, verbundenes Laufwerk oder UNC-Freigabe) beschreibbar ist, und sein freier Speicherplatz. | Administrator |
+| [`GET /api/v1/admin/logs/export`](#get-admin-logs-export) | Die gefilterten Einträge als JSON Lines (format=jsonl) oder als CSV für Tabellenkalkulationen (format=csv) herunterladen; auditiert. | Administrator |
+| [`GET /api/v1/admin/logs/files`](#get-admin-logs-files) | Die vollständigen Protokolldateien eines Streams und Tagesbereichs als ZIP herunterladen; auditiert. | Administrator |
+| [`POST /api/v1/admin/logs/email`](#post-admin-logs-email) | Gefilterte Einträge oder vollständige Dateien als ZIP per E-Mail senden (SMTP aus Administration → Benachrichtigungen, höchstens 10 MB); auditiert. | Administrator |
+| [`POST /api/v1/admin/logs/delete`](#post-admin-logs-delete) | Protokolldateien löschen (alle oder die Tage vor olderThan) nach der eingegebenen Bestätigung "DELETE"; wird im Audit-Protokoll festgehalten. | Administrator |
+| [`GET /api/v1/admin/logs/security/verify`](#get-admin-logs-security-verify) | Die Hash-Kette des Sicherheitsprotokolls prüfen (Brüche nennen Datei und Zeile). | Administrator |
 
 ## `GET /api/v1/admin/logs` {#get-admin-logs}
 
-Gespeicherte Protokolleinträge durchsuchen, neueste zuerst (next: der Cursor der folgenden Seite).
+Die gespeicherten Protokolleinträge durchsuchen, neueste zuerst (next: der Cursor der folgenden Seite).
 
 | | |
 |---|---|
@@ -35,20 +35,20 @@ Gespeicherte Protokolleinträge durchsuchen, neueste zuerst (next: der Cursor de
 
 **Parameter**
 
-| Name | In | Typ | Erforderlich | Standardwert | Beschreibung |
+| Name | Ort | Typ | Erforderlich | Standardwert | Beschreibung |
 |---|---|---|---|---|---|
-| `stream` | Abfrage | Zeichenfolge, einer der Werte `app`, `security` | nein | `app` | Welches Protokoll: das Anwendungsprotokoll oder das Sicherheitsprotokoll.<br/>Zulässige Werte:<br/>- `app`: Anwendungsprotokoll<br/>- `security`: Sicherheitsprotokoll (Audit-Ereignisse, Anmeldungen) |
+| `stream` | Abfrage | Zeichenfolge, einer der Werte `app`, `security` | nein | `app` | Welches Protokoll: das Anwendungsprotokoll oder das Sicherheitsprotokoll.<br/>Erlaubte Werte:<br/>- `app`: Anwendungsprotokoll<br/>- `security`: Sicherheitsprotokoll (Audit-Ereignisse, Anmeldungen) |
 | `text` | Abfrage | Zeichenfolge | nein |  | Volltext: Einträge, deren Meldung, Ausnahme, Kategorie oder Werte diesen Text enthalten (ohne Beachtung der Gross-/Kleinschreibung). |
-| `minLevel` | Abfrage | Zeichenfolge, einer der Werte `Trace`, `Debug`, `Information`, `Warning`, `Error`, `Critical` | nein |  | Niedrigste Stufe der Einträge.<br/>Zulässige Werte:<br/>- `Trace`: Alles<br/>- `Debug`: Debug und höher<br/>- `Information`: Information und höher<br/>- `Warning`: Warnungen und Fehler<br/>- `Error`: Fehler<br/>- `Critical`: Nur kritische Fehler |
+| `minLevel` | Abfrage | Zeichenfolge, einer der Werte `Trace`, `Debug`, `Information`, `Warning`, `Error`, `Critical` | nein |  | Niedrigste Stufe der Einträge.<br/>Erlaubte Werte:<br/>- `Trace`: Alles<br/>- `Debug`: Debug und höher<br/>- `Information`: Information und höher<br/>- `Warning`: Warnungen und Fehler<br/>- `Error`: Fehler<br/>- `Critical`: Nur kritische Fehler |
 | `from` | Abfrage | Zeichenfolge (date-time) | nein |  | Beginn des Zeitfensters (ISO 8601, UTC empfohlen). |
-| `to` | Abfrage | Zeichenfolge (date-time) | nein |  | Ende des Zeitfensters (ISO 8601); standardmässig jetzt. |
+| `to` | Abfrage | Zeichenfolge (date-time) | nein |  | Ende des Zeitfensters (ISO 8601); Standard: jetzt. |
 | `category` | Abfrage | Zeichenfolge | nein |  | Nur Einträge, deren Kategorie mit diesem Text beginnt. |
 | `traceId` | Abfrage | Zeichenfolge | nein |  | Nur Einträge dieses Traces (W3C-Trace-ID): alles, was eine Anfrage protokolliert hat. |
-| `requestId` | Abfrage | Zeichenfolge | nein |  | Nur Einträge mit dieser ASP.NET-Core-Anfrage-ID. |
+| `requestId` | Abfrage | Zeichenfolge | nein |  | Nur Einträge dieser ASP.NET Core-Anforderungs-ID. |
 | `userId` | Abfrage | Zeichenfolge | nein |  | Nur Einträge dieses Benutzers (Benutzer-ID; im Sicherheitsprotokoll auch der Name des Akteurs). |
-| `projectId` | Abfrage | Zeichenfolge | nein |  | Nur dieses Projekt (Projekt-ID). Für alle Projekte, auf die du zugreifen kannst, weglassen. |
-| `channel` | Abfrage | Zeichenfolge | nein |  | Nur Einträge von Anfragen dieses Kanals.<br/>Übliche Werte:<br/>- `ui`: Weboberfläche<br/>- `api`: HTTP-API<br/>- `mcp`: MCP<br/>- `oauth`: OAuth<br/>- `background`: Hintergrundarbeit |
-| `cursor` | Abfrage | Zeichenfolge | nein |  | Seitencursor: ältere Einträge nach der Seite, die ihn als next zurückgegeben hat. |
+| `projectId` | Abfrage | Zeichenfolge | nein |  | Nur dieses Projekt (Projekt-ID). Weglassen für alle Projekte, auf die du Zugriff hast. |
+| `channel` | Abfrage | Zeichenfolge | nein |  | Nur Einträge von Anfragen dieses Kanals.<br/>Übliche Werte:<br/>- `ui`: Web-Oberfläche<br/>- `api`: HTTP-API<br/>- `mcp`: MCP<br/>- `oauth`: OAuth<br/>- `background`: Hintergrundarbeit |
+| `cursor` | Abfrage | Zeichenfolge | nein |  | Paging-Cursor: ältere Einträge nach der Seite, die ihn als next zurückgegeben hat. |
 | `pageSize` | Abfrage | Ganzzahl (int32) | nein | `100` | Einträge pro Seite.<br/>Bereich: 1 bis 500. |
 
 **Antworten**
@@ -57,7 +57,7 @@ Gespeicherte Protokolleinträge durchsuchen, neueste zuerst (next: der Cursor de
 |---|---|---|
 | `200` | OK | `application/json`: [`LogPage`](#schema-logpage) |
 | `400` | Ungültige Anfrage | `application/problem+json`: [Problemdetails](../errors#the-format) |
-| `401` | Nicht authentifiziert | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `401` | Nicht autorisiert | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `403` | Verboten | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `404` | Nicht gefunden | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `429` | Zu viele Anfragen | `application/problem+json`: [Problemdetails](../errors#the-format) |
@@ -71,7 +71,7 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 ## `GET /api/v1/admin/logs/newer` {#get-admin-logs-newer}
 
-Live-Verfolgung: Einträge nach dem Cursor „after“ (neueste zuerst) und der Cursor des neuesten Eintrags.
+Live-Verfolgung: Einträge nach dem Cursor 'after' (neueste zuerst) und der Cursor des neuesten Eintrags.
 
 | | |
 |---|---|
@@ -81,20 +81,20 @@ Live-Verfolgung: Einträge nach dem Cursor „after“ (neueste zuerst) und der 
 
 **Parameter**
 
-| Name | In | Typ | Erforderlich | Standardwert | Beschreibung |
+| Name | Ort | Typ | Erforderlich | Standardwert | Beschreibung |
 |---|---|---|---|---|---|
-| `stream` | Abfrage | Zeichenfolge, einer der Werte `app`, `security` | nein | `app` | Welches Protokoll: das Anwendungsprotokoll oder das Sicherheitsprotokoll.<br/>Zulässige Werte:<br/>- `app`: Anwendungsprotokoll<br/>- `security`: Sicherheitsprotokoll (Audit-Ereignisse, Anmeldungen) |
+| `stream` | Abfrage | Zeichenfolge, einer der Werte `app`, `security` | nein | `app` | Welches Protokoll: das Anwendungsprotokoll oder das Sicherheitsprotokoll.<br/>Erlaubte Werte:<br/>- `app`: Anwendungsprotokoll<br/>- `security`: Sicherheitsprotokoll (Audit-Ereignisse, Anmeldungen) |
 | `text` | Abfrage | Zeichenfolge | nein |  | Volltext: Einträge, deren Meldung, Ausnahme, Kategorie oder Werte diesen Text enthalten (ohne Beachtung der Gross-/Kleinschreibung). |
-| `minLevel` | Abfrage | Zeichenfolge, einer der Werte `Trace`, `Debug`, `Information`, `Warning`, `Error`, `Critical` | nein |  | Niedrigste Stufe der Einträge.<br/>Zulässige Werte:<br/>- `Trace`: Alles<br/>- `Debug`: Debug und höher<br/>- `Information`: Information und höher<br/>- `Warning`: Warnungen und Fehler<br/>- `Error`: Fehler<br/>- `Critical`: Nur kritische Fehler |
+| `minLevel` | Abfrage | Zeichenfolge, einer der Werte `Trace`, `Debug`, `Information`, `Warning`, `Error`, `Critical` | nein |  | Niedrigste Stufe der Einträge.<br/>Erlaubte Werte:<br/>- `Trace`: Alles<br/>- `Debug`: Debug und höher<br/>- `Information`: Information und höher<br/>- `Warning`: Warnungen und Fehler<br/>- `Error`: Fehler<br/>- `Critical`: Nur kritische Fehler |
 | `from` | Abfrage | Zeichenfolge (date-time) | nein |  | Beginn des Zeitfensters (ISO 8601, UTC empfohlen). |
-| `to` | Abfrage | Zeichenfolge (date-time) | nein |  | Ende des Zeitfensters (ISO 8601); standardmässig jetzt. |
+| `to` | Abfrage | Zeichenfolge (date-time) | nein |  | Ende des Zeitfensters (ISO 8601); Standard: jetzt. |
 | `category` | Abfrage | Zeichenfolge | nein |  | Nur Einträge, deren Kategorie mit diesem Text beginnt. |
 | `traceId` | Abfrage | Zeichenfolge | nein |  | Nur Einträge dieses Traces (W3C-Trace-ID): alles, was eine Anfrage protokolliert hat. |
-| `requestId` | Abfrage | Zeichenfolge | nein |  | Nur Einträge mit dieser ASP.NET-Core-Anfrage-ID. |
+| `requestId` | Abfrage | Zeichenfolge | nein |  | Nur Einträge dieser ASP.NET Core-Anforderungs-ID. |
 | `userId` | Abfrage | Zeichenfolge | nein |  | Nur Einträge dieses Benutzers (Benutzer-ID; im Sicherheitsprotokoll auch der Name des Akteurs). |
-| `projectId` | Abfrage | Zeichenfolge | nein |  | Nur dieses Projekt (Projekt-ID). Für alle Projekte, auf die du zugreifen kannst, weglassen. |
-| `channel` | Abfrage | Zeichenfolge | nein |  | Nur Einträge von Anfragen dieses Kanals.<br/>Übliche Werte:<br/>- `ui`: Weboberfläche<br/>- `api`: HTTP-API<br/>- `mcp`: MCP<br/>- `oauth`: OAuth<br/>- `background`: Hintergrundarbeit |
-| `after` | Abfrage | Zeichenfolge | nein |  | Cursor des neuesten bereits angezeigten Eintrags (latest des vorherigen Aufrufs); für die neueste Datei weglassen. |
+| `projectId` | Abfrage | Zeichenfolge | nein |  | Nur dieses Projekt (Projekt-ID). Weglassen für alle Projekte, auf die du Zugriff hast. |
+| `channel` | Abfrage | Zeichenfolge | nein |  | Nur Einträge von Anfragen dieses Kanals.<br/>Übliche Werte:<br/>- `ui`: Web-Oberfläche<br/>- `api`: HTTP-API<br/>- `mcp`: MCP<br/>- `oauth`: OAuth<br/>- `background`: Hintergrundarbeit |
+| `after` | Abfrage | Zeichenfolge | nein |  | Cursor des neuesten bereits angezeigten Eintrags (latest des vorherigen Aufrufs); weglassen für die neueste Datei. |
 
 **Antworten**
 
@@ -102,7 +102,7 @@ Live-Verfolgung: Einträge nach dem Cursor „after“ (neueste zuerst) und der 
 |---|---|---|
 | `200` | OK | `application/json`: [`LogTail`](#schema-logtail) |
 | `400` | Ungültige Anfrage | `application/problem+json`: [Problemdetails](../errors#the-format) |
-| `401` | Nicht authentifiziert | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `401` | Nicht autorisiert | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `403` | Verboten | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `404` | Nicht gefunden | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `429` | Zu viele Anfragen | `application/problem+json`: [Problemdetails](../errors#the-format) |
@@ -130,7 +130,7 @@ Ordner, Grössen, Dateien, ältester Tag, freier Speicherplatz und Warnungen des
 |---|---|---|
 | `200` | OK | `application/json`: [`LogStoreStatus`](#schema-logstorestatus) |
 | `400` | Ungültige Anfrage | `application/problem+json`: [Problemdetails](../errors#the-format) |
-| `401` | Nicht authentifiziert | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `401` | Nicht autorisiert | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `403` | Verboten | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `404` | Nicht gefunden | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `429` | Zu viele Anfragen | `application/problem+json`: [Problemdetails](../errors#the-format) |
@@ -144,7 +144,7 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 ## `GET /api/v1/admin/logs/folder-check` {#get-admin-logs-folder-check}
 
-Ob ein Ordner (lokal, verbundenes Netzlaufwerk oder UNC-Freigabe) beschreibbar ist, und sein freier Speicherplatz.
+Ob ein Ordner (lokal, verbundenes Laufwerk oder UNC-Freigabe) beschreibbar ist, und sein freier Speicherplatz.
 
 | | |
 |---|---|
@@ -154,9 +154,9 @@ Ob ein Ordner (lokal, verbundenes Netzlaufwerk oder UNC-Freigabe) beschreibbar i
 
 **Parameter**
 
-| Name | In | Typ | Erforderlich | Standardwert | Beschreibung |
+| Name | Ort | Typ | Erforderlich | Standardwert | Beschreibung |
 |---|---|---|---|---|---|
-| `folder` | Abfrage | Zeichenfolge | nein |  | Absoluter Ordnerpfad (lokal, verbundenes Netzlaufwerk oder UNC-Freigabe); für den Standardordner weglassen. |
+| `folder` | Abfrage | Zeichenfolge | nein |  | Absoluter Ordnerpfad (lokal, verbundenes Laufwerk oder UNC-Freigabe); weglassen für den Standardordner. |
 
 **Antworten**
 
@@ -164,7 +164,7 @@ Ob ein Ordner (lokal, verbundenes Netzlaufwerk oder UNC-Freigabe) beschreibbar i
 |---|---|---|
 | `200` | OK | `application/json`: [`LogFolderCheck`](#schema-logfoldercheck) |
 | `400` | Ungültige Anfrage | `application/problem+json`: [Problemdetails](../errors#the-format) |
-| `401` | Nicht authentifiziert | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `401` | Nicht autorisiert | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `403` | Verboten | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `404` | Nicht gefunden | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `429` | Zu viele Anfragen | `application/problem+json`: [Problemdetails](../errors#the-format) |
@@ -178,7 +178,7 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 ## `GET /api/v1/admin/logs/export` {#get-admin-logs-export}
 
-Gefilterte Einträge als JSON Lines (format=jsonl) oder CSV für Tabellenkalkulationen (format=csv) herunterladen; wird im Audit-Protokoll aufgezeichnet.
+Die gefilterten Einträge als JSON Lines (format=jsonl) oder als CSV für Tabellenkalkulationen (format=csv) herunterladen; auditiert.
 
 | | |
 |---|---|
@@ -188,28 +188,28 @@ Gefilterte Einträge als JSON Lines (format=jsonl) oder CSV für Tabellenkalkula
 
 **Parameter**
 
-| Name | In | Typ | Erforderlich | Standardwert | Beschreibung |
+| Name | Ort | Typ | Erforderlich | Standardwert | Beschreibung |
 |---|---|---|---|---|---|
-| `stream` | Abfrage | Zeichenfolge, einer der Werte `app`, `security` | nein | `app` | Welches Protokoll: das Anwendungsprotokoll oder das Sicherheitsprotokoll.<br/>Zulässige Werte:<br/>- `app`: Anwendungsprotokoll<br/>- `security`: Sicherheitsprotokoll (Audit-Ereignisse, Anmeldungen) |
+| `stream` | Abfrage | Zeichenfolge, einer der Werte `app`, `security` | nein | `app` | Welches Protokoll: das Anwendungsprotokoll oder das Sicherheitsprotokoll.<br/>Erlaubte Werte:<br/>- `app`: Anwendungsprotokoll<br/>- `security`: Sicherheitsprotokoll (Audit-Ereignisse, Anmeldungen) |
 | `text` | Abfrage | Zeichenfolge | nein |  | Volltext: Einträge, deren Meldung, Ausnahme, Kategorie oder Werte diesen Text enthalten (ohne Beachtung der Gross-/Kleinschreibung). |
-| `minLevel` | Abfrage | Zeichenfolge, einer der Werte `Trace`, `Debug`, `Information`, `Warning`, `Error`, `Critical` | nein |  | Niedrigste Stufe der Einträge.<br/>Zulässige Werte:<br/>- `Trace`: Alles<br/>- `Debug`: Debug und höher<br/>- `Information`: Information und höher<br/>- `Warning`: Warnungen und Fehler<br/>- `Error`: Fehler<br/>- `Critical`: Nur kritische Fehler |
+| `minLevel` | Abfrage | Zeichenfolge, einer der Werte `Trace`, `Debug`, `Information`, `Warning`, `Error`, `Critical` | nein |  | Niedrigste Stufe der Einträge.<br/>Erlaubte Werte:<br/>- `Trace`: Alles<br/>- `Debug`: Debug und höher<br/>- `Information`: Information und höher<br/>- `Warning`: Warnungen und Fehler<br/>- `Error`: Fehler<br/>- `Critical`: Nur kritische Fehler |
 | `from` | Abfrage | Zeichenfolge (date-time) | nein |  | Beginn des Zeitfensters (ISO 8601, UTC empfohlen). |
-| `to` | Abfrage | Zeichenfolge (date-time) | nein |  | Ende des Zeitfensters (ISO 8601); standardmässig jetzt. |
+| `to` | Abfrage | Zeichenfolge (date-time) | nein |  | Ende des Zeitfensters (ISO 8601); Standard: jetzt. |
 | `category` | Abfrage | Zeichenfolge | nein |  | Nur Einträge, deren Kategorie mit diesem Text beginnt. |
 | `traceId` | Abfrage | Zeichenfolge | nein |  | Nur Einträge dieses Traces (W3C-Trace-ID): alles, was eine Anfrage protokolliert hat. |
-| `requestId` | Abfrage | Zeichenfolge | nein |  | Nur Einträge mit dieser ASP.NET-Core-Anfrage-ID. |
+| `requestId` | Abfrage | Zeichenfolge | nein |  | Nur Einträge dieser ASP.NET Core-Anforderungs-ID. |
 | `userId` | Abfrage | Zeichenfolge | nein |  | Nur Einträge dieses Benutzers (Benutzer-ID; im Sicherheitsprotokoll auch der Name des Akteurs). |
-| `projectId` | Abfrage | Zeichenfolge | nein |  | Nur dieses Projekt (Projekt-ID). Für alle Projekte, auf die du zugreifen kannst, weglassen. |
-| `channel` | Abfrage | Zeichenfolge | nein |  | Nur Einträge von Anfragen dieses Kanals.<br/>Übliche Werte:<br/>- `ui`: Weboberfläche<br/>- `api`: HTTP-API<br/>- `mcp`: MCP<br/>- `oauth`: OAuth<br/>- `background`: Hintergrundarbeit |
-| `format` | Abfrage | Zeichenfolge, einer der Werte `jsonl`, `csv` | nein | `jsonl` | Exportformat.<br/>Zulässige Werte:<br/>- `jsonl`: JSON Lines (ein Eintrag pro Zeile)<br/>- `csv`: CSV für Tabellenkalkulationen |
+| `projectId` | Abfrage | Zeichenfolge | nein |  | Nur dieses Projekt (Projekt-ID). Weglassen für alle Projekte, auf die du Zugriff hast. |
+| `channel` | Abfrage | Zeichenfolge | nein |  | Nur Einträge von Anfragen dieses Kanals.<br/>Übliche Werte:<br/>- `ui`: Web-Oberfläche<br/>- `api`: HTTP-API<br/>- `mcp`: MCP<br/>- `oauth`: OAuth<br/>- `background`: Hintergrundarbeit |
+| `format` | Abfrage | Zeichenfolge, einer der Werte `jsonl`, `csv` | nein | `jsonl` | Exportformat.<br/>Erlaubte Werte:<br/>- `jsonl`: JSON Lines (ein Eintrag pro Zeile)<br/>- `csv`: CSV für Tabellenkalkulationen |
 
 **Antworten**
 
 | Status | Bedeutung | Inhalt |
 |---|---|---|
-| `200` | OK | Kein Antwortinhalt |
+| `200` | OK | Kein Inhalt |
 | `400` | Ungültige Anfrage | `application/problem+json`: [Problemdetails](../errors#the-format) |
-| `401` | Nicht authentifiziert | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `401` | Nicht autorisiert | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `403` | Verboten | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `404` | Nicht gefunden | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `429` | Zu viele Anfragen | `application/problem+json`: [Problemdetails](../errors#the-format) |
@@ -223,7 +223,7 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 ## `GET /api/v1/admin/logs/files` {#get-admin-logs-files}
 
-Vollständige Protokolldateien eines Streams und Tagesbereichs als ZIP herunterladen; wird im Audit-Protokoll aufgezeichnet.
+Die vollständigen Protokolldateien eines Streams und Tagesbereichs als ZIP herunterladen; auditiert.
 
 | | |
 |---|---|
@@ -233,9 +233,9 @@ Vollständige Protokolldateien eines Streams und Tagesbereichs als ZIP herunterl
 
 **Parameter**
 
-| Name | In | Typ | Erforderlich | Standardwert | Beschreibung |
+| Name | Ort | Typ | Erforderlich | Standardwert | Beschreibung |
 |---|---|---|---|---|---|
-| `stream` | Abfrage | Zeichenfolge, einer der Werte `app`, `security` | nein | `app` | Welches Protokoll: das Anwendungsprotokoll oder das Sicherheitsprotokoll.<br/>Zulässige Werte:<br/>- `app`: Anwendungsprotokoll<br/>- `security`: Sicherheitsprotokoll (Audit-Ereignisse, Anmeldungen) |
+| `stream` | Abfrage | Zeichenfolge, einer der Werte `app`, `security` | nein | `app` | Welches Protokoll: das Anwendungsprotokoll oder das Sicherheitsprotokoll.<br/>Erlaubte Werte:<br/>- `app`: Anwendungsprotokoll<br/>- `security`: Sicherheitsprotokoll (Audit-Ereignisse, Anmeldungen) |
 | `from` | Abfrage | Zeichenfolge (date) | nein |  | Erster Tag (yyyy-MM-dd, UTC) der Dateien. |
 | `to` | Abfrage | Zeichenfolge (date) | nein |  | Letzter Tag (yyyy-MM-dd, UTC) der Dateien. |
 
@@ -243,9 +243,9 @@ Vollständige Protokolldateien eines Streams und Tagesbereichs als ZIP herunterl
 
 | Status | Bedeutung | Inhalt |
 |---|---|---|
-| `200` | OK | Kein Antwortinhalt |
+| `200` | OK | Kein Inhalt |
 | `400` | Ungültige Anfrage | `application/problem+json`: [Problemdetails](../errors#the-format) |
-| `401` | Nicht authentifiziert | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `401` | Nicht autorisiert | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `403` | Verboten | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `404` | Nicht gefunden | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `429` | Zu viele Anfragen | `application/problem+json`: [Problemdetails](../errors#the-format) |
@@ -259,7 +259,7 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 ## `POST /api/v1/admin/logs/email` {#post-admin-logs-email}
 
-Gefilterte Einträge oder vollständige Dateien per E-Mail als ZIP senden (SMTP unter Administration → Benachrichtigungen, höchstens 10 MB); wird im Audit-Protokoll aufgezeichnet.
+Gefilterte Einträge oder vollständige Dateien als ZIP per E-Mail senden (SMTP aus Administration → Benachrichtigungen, höchstens 10 MB); auditiert.
 
 | | |
 |---|---|
@@ -270,9 +270,9 @@ Gefilterte Einträge oder vollständige Dateien per E-Mail als ZIP senden (SMTP 
 
 **Parameter**
 
-| Name | In | Typ | Erforderlich | Standardwert | Beschreibung |
+| Name | Ort | Typ | Erforderlich | Standardwert | Beschreibung |
 |---|---|---|---|---|---|
-| `X-Requested-With` | Header | Zeichenfolge, einer der Werte `ContextIndex` | ja | `ContextIndex` | CSRF-Schutz der Browsersitzung: Zustandsändernde Anfragen müssen genau diesen Header und Wert senden (hier vorausgefüllt). |
+| `X-Requested-With` | Header | Zeichenfolge, einer der Werte `ContextIndex` | ja | `ContextIndex` | CSRF-Schutz der Browser-Sitzung: Zustandsändernde Anfragen müssen genau diesen Header mit diesem Wert senden (hier vorausgefüllt). |
 
 **Anfrageinhalt** (erforderlich)
 
@@ -299,7 +299,7 @@ Beispiel (Heutige Fehler):
 |---|---|---|
 | `200` | OK | `application/json`: [`LogMailResult`](#schema-logmailresult) |
 | `400` | Ungültige Anfrage | `application/problem+json`: [Problemdetails](../errors#the-format) |
-| `401` | Nicht authentifiziert | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `401` | Nicht autorisiert | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `403` | Verboten | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `404` | Nicht gefunden | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `429` | Zu viele Anfragen | `application/problem+json`: [Problemdetails](../errors#the-format) |
@@ -317,7 +317,7 @@ curl -X POST \
 
 ## `POST /api/v1/admin/logs/delete` {#post-admin-logs-delete}
 
-Protokolldateien (alle oder Tage vor olderThan) nach der eingegebenen Bestätigung „DELETE“ löschen; wird im Audit-Protokoll aufgezeichnet.
+Protokolldateien löschen (alle oder die Tage vor olderThan) nach der eingegebenen Bestätigung "DELETE"; wird im Audit-Protokoll festgehalten.
 
 | | |
 |---|---|
@@ -328,9 +328,9 @@ Protokolldateien (alle oder Tage vor olderThan) nach der eingegebenen Bestätigu
 
 **Parameter**
 
-| Name | In | Typ | Erforderlich | Standardwert | Beschreibung |
+| Name | Ort | Typ | Erforderlich | Standardwert | Beschreibung |
 |---|---|---|---|---|---|
-| `X-Requested-With` | Header | Zeichenfolge, einer der Werte `ContextIndex` | ja | `ContextIndex` | CSRF-Schutz der Browsersitzung: Zustandsändernde Anfragen müssen genau diesen Header und Wert senden (hier vorausgefüllt). |
+| `X-Requested-With` | Header | Zeichenfolge, einer der Werte `ContextIndex` | ja | `ContextIndex` | CSRF-Schutz der Browser-Sitzung: Zustandsändernde Anfragen müssen genau diesen Header mit diesem Wert senden (hier vorausgefüllt). |
 
 **Anfrageinhalt** (erforderlich)
 
@@ -354,7 +354,7 @@ Beispiel (Anwendungsprotokolldateien vor einem Tag):
 |---|---|---|
 | `200` | OK | `application/json`: [`LogDeletionResult`](#schema-logdeletionresult) |
 | `400` | Ungültige Anfrage | `application/problem+json`: [Problemdetails](../errors#the-format) |
-| `401` | Nicht authentifiziert | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `401` | Nicht autorisiert | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `403` | Verboten | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `404` | Nicht gefunden | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `429` | Zu viele Anfragen | `application/problem+json`: [Problemdetails](../errors#the-format) |
@@ -372,7 +372,7 @@ curl -X POST \
 
 ## `GET /api/v1/admin/logs/security/verify` {#get-admin-logs-security-verify}
 
-Hash-Kette des Sicherheitsprotokolls prüfen (bei Unterbrechungen werden Datei und Zeile genannt).
+Die Hash-Kette des Sicherheitsprotokolls prüfen (Brüche nennen Datei und Zeile).
 
 | | |
 |---|---|
@@ -386,7 +386,7 @@ Hash-Kette des Sicherheitsprotokolls prüfen (bei Unterbrechungen werden Datei u
 |---|---|---|
 | `200` | OK | `application/json`: [`SecurityChainReport`](#schema-securitychainreport) |
 | `400` | Ungültige Anfrage | `application/problem+json`: [Problemdetails](../errors#the-format) |
-| `401` | Nicht authentifiziert | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `401` | Nicht autorisiert | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `403` | Verboten | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `404` | Nicht gefunden | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `429` | Zu viele Anfragen | `application/problem+json`: [Problemdetails](../errors#the-format) |
@@ -398,7 +398,7 @@ curl -b "$CONTEXTINDEX_COOKIE" \
   "http://127.0.0.1:5184/api/v1/admin/logs/security/verify"
 ```
 
-## Schemata {#schemas}
+## Schemas {#schemas}
 
 Die JSON-Objekte der Anfragen und Antworten auf dieser Seite. Eigenschaftsnamen verwenden `camelCase`; Eigenschaften mit dem Wert `null` werden in Antworten weggelassen.
 
@@ -411,7 +411,7 @@ Die JSON-Objekte der Anfragen und Antworten auf dieser Seite. Eigenschaftsnamen 
 | `status` | Ganzzahl (int32), null zulässig | nein |  |
 | `detail` | Zeichenfolge, null zulässig | nein |  |
 | `instance` | Zeichenfolge, null zulässig | nein |  |
-| `errors` | Zuordnung von Zeichenfolgen zu Arrays von Zeichenfolgen | nein |  |
+| `errors` | Zuordnung von Zeichenfolgen zu Werten vom Typ Array von Zeichenfolgen | nein |  |
 
 ### `LogDeleteRequest` {#schema-logdeleterequest}
 
@@ -449,7 +449,7 @@ Die JSON-Objekte der Anfragen und Antworten auf dieser Seite. Eigenschaftsnamen 
 | `userId` | Zeichenfolge, null zulässig | nein |  |
 | `projectId` | Zeichenfolge, null zulässig | nein |  |
 | `channel` | Zeichenfolge, null zulässig | nein |  |
-| `scope` | Zuordnung von Zeichenfolgen zu Zeichenfolgen | nein |  |
+| `scope` | Zuordnung von Zeichenfolgen zu Werten vom Typ Zeichenfolge | nein |  |
 | `action` | Zeichenfolge, null zulässig | nein |  |
 | `actor` | Zeichenfolge, null zulässig | nein |  |
 | `target` | Zeichenfolge, null zulässig | nein |  |

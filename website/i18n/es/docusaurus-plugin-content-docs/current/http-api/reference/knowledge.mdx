@@ -45,31 +45,31 @@ Modo predeterminado hybrid, 10 resultados por página (máx. 50). Cada proyecto 
 
 **Parámetros**
 
-| Nombre | En | Tipo | Obligatorio | Predeterminado | Descripción |
+| Nombre | Ubicación | Tipo | Obligatorio | Predeterminado | Descripción |
 |---|---|---|---|---|---|
-| `q` | consulta | string | sí |  | Texto de búsqueda: palabras, una frase, un identificador o un código de error. La búsqueda híbrida combina coincidencias por palabras clave (texto completo) y semánticas (embeddings). |
-| `mode` | consulta | string, one of `hybrid`, `keyword`, `semantic` | no | `hybrid` | Cómo se encuentran los resultados.<br/>Valores permitidos:<br/>- `hybrid`: Búsqueda por palabras clave y semántica combinadas (reciprocal rank fusion); recurre a palabras clave cuando no hay ningún modelo de embeddings disponible.<br/>- `keyword`: Solo búsqueda de texto completo (palabras exactas, identificadores, códigos de error); no requiere modelo de embeddings.<br/>- `semantic`: Solo similitud de embeddings (significado, paráfrasis, otros idiomas). |
-| `project` | consulta | array of string | no |  | Id del proyecto (slug en minúsculas). Repita el parámetro para varios proyectos (project=a&project=b); omítalo para todos los proyectos que puede leer. |
-| `kind` | consulta | array of string | no |  | Tipos de documento que se incluyen (repita el parámetro para varios), por ejemplo markdown, csharp, sql, typescript, yaml.<br/>Valores habituales:<br/>- `markdown`: Documentación Markdown<br/>- `csharp`: Archivos de código fuente C#<br/>- `sql`: Scripts y esquemas SQL<br/>- `typescript`: Archivos de código fuente TypeScript |
-| `branch` | consulta | string | no |  | Solo contenido indexado desde esta rama de Git (los hechos cuentan cuando al menos un documento de evidencia procede de la rama). |
-| `pathPrefix` | consulta | string | no |  | Solo documentos cuya ruta (source/relative/path) empieza por este prefijo. |
-| `includeLinked` | consulta | boolean | no | `false` | Buscar también en los proyectos vinculados desde los proyectos solicitados (dependencias de proyecto documentadas). |
-| `approvedOnly` | consulta | boolean | no | `false` | Solo evidencias de carpetas de origen aprobadas (gestionadas de forma central); las copias de trabajo locales se ignoran. |
-| `committedOnly` | consulta | boolean | no | `false` | Solo evidencias de contenido de Git confirmado; los cambios sin confirmar de las copias de trabajo se ignoran. |
-| `page` | consulta | integer (int32) | no | `1` | Página de resultados, empezando por 1.<br/>Intervalo: 1 al límite del servidor. |
-| `pageSize` | consulta | integer (int32) | no | `10` | Resultados por página (predeterminado 10, como máximo 50 de forma predeterminada). Se aplica el límite del servidor (configuración del sistema); los valores mayores se reducen a él.<br/>Intervalo: 1 a 50. |
-| `collapseDuplicates` | consulta | boolean | no | `false` | Fusionar en un solo resultado los pasajes idénticos encontrados en varios proyectos. |
+| `q` | consulta | cadena | sí |  | Texto de búsqueda: palabras, una frase, un identificador o un código de error. La búsqueda híbrida combina coincidencias por palabras clave (texto completo) y semánticas (embeddings). |
+| `mode` | consulta | cadena, uno de los valores `hybrid`, `keyword`, `semantic` | no | `hybrid` | Cómo se encuentran los resultados.<br/>Valores permitidos:<br/>- `hybrid`: Búsqueda por palabras clave y semántica combinadas (reciprocal rank fusion); recurre a palabras clave cuando no hay ningún modelo de embeddings disponible.<br/>- `keyword`: Solo búsqueda de texto completo (palabras exactas, identificadores, códigos de error); no requiere modelo de embeddings.<br/>- `semantic`: Solo similitud de embeddings (significado, paráfrasis, otros idiomas). |
+| `project` | consulta | matriz de cadenas | no |  | Id del proyecto (slug en minúsculas). Repita el parámetro para varios proyectos (project=a&project=b); omítalo para todos los proyectos que puede leer. |
+| `kind` | consulta | matriz de cadenas | no |  | Tipos de documento que se incluyen (repita el parámetro para varios), por ejemplo markdown, csharp, sql, typescript, yaml.<br/>Valores habituales:<br/>- `markdown`: Documentación Markdown<br/>- `csharp`: Archivos de código fuente C#<br/>- `sql`: Scripts y esquemas SQL<br/>- `typescript`: Archivos de código fuente TypeScript |
+| `branch` | consulta | cadena | no |  | Solo contenido indexado desde esta rama de Git (los hechos cuentan cuando al menos un documento de evidencia procede de la rama). |
+| `pathPrefix` | consulta | cadena | no |  | Solo documentos cuya ruta (source/relative/path) empieza por este prefijo. |
+| `includeLinked` | consulta | booleano | no | `false` | Buscar también en los proyectos vinculados desde los proyectos solicitados (dependencias de proyecto documentadas). |
+| `approvedOnly` | consulta | booleano | no | `false` | Solo evidencias de carpetas de origen aprobadas (gestionadas de forma central); las copias de trabajo locales se ignoran. |
+| `committedOnly` | consulta | booleano | no | `false` | Solo evidencias de contenido de Git confirmado; los cambios sin confirmar de las copias de trabajo se ignoran. |
+| `page` | consulta | entero (int32) | no | `1` | Página de resultados, empezando por 1.<br/>Intervalo: de 1 hasta el límite del servidor. |
+| `pageSize` | consulta | entero (int32) | no | `10` | Resultados por página (predeterminado 10, como máximo 50 de forma predeterminada). Se aplica el límite del servidor (configuración del sistema); los valores mayores se reducen a él.<br/>Intervalo: de 1 hasta 50. |
+| `collapseDuplicates` | consulta | booleano | no | `false` | Fusionar en un solo resultado los pasajes idénticos encontrados en varios proyectos. |
 
 **Respuestas**
 
 | Estado | Significado | Cuerpo |
 |---|---|---|
 | `200` | OK | `application/json`: [`SearchResponse`](#schema-searchresponse) |
-| `400` | Bad Request | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `401` | Unauthorized | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `403` | Forbidden | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `404` | Not Found | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `429` | Too Many Requests | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `400` | Solicitud incorrecta | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `401` | No autorizado | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `403` | Prohibido | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `404` | No encontrado | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `429` | Demasiadas solicitudes | `application/problem+json`: [detalles del problema](../errors#the-format) |
 
 **Ejemplo**
 
@@ -90,24 +90,24 @@ Leer un documento (paginación por rango de líneas).
 
 **Parámetros**
 
-| Nombre | En | Tipo | Obligatorio | Predeterminado | Descripción |
+| Nombre | Ubicación | Tipo | Obligatorio | Predeterminado | Descripción |
 |---|---|---|---|---|---|
-| `id` | ruta | integer (int64) | sí |  | Id del documento (documentId en los resultados de búsqueda).<br/>Intervalo: 1 al límite del servidor. |
-| `startLine` | consulta | integer (int32) | no | `1` | Primera línea que se devuelve (empezando por 1).<br/>Intervalo: 1 al límite del servidor. |
-| `endLine` | consulta | integer (int32) | no |  | Última línea que se devuelve (incluida). Omítala para leer maxLines líneas desde startLine.<br/>Intervalo: 1 al límite del servidor. |
-| `maxLines` | consulta | integer (int32) | no | `400` | Líneas por página cuando se omite endLine (predeterminado 400, como máximo 2000).<br/>Intervalo: 1 a 2000. |
-| `outline` | consulta | boolean | no | `false` | Incluir el esquema del documento (encabezados con números de línea). |
+| `id` | ruta | entero (int64) | sí |  | Id del documento (documentId en los resultados de búsqueda).<br/>Intervalo: de 1 hasta el límite del servidor. |
+| `startLine` | consulta | entero (int32) | no | `1` | Primera línea que se devuelve (empezando por 1).<br/>Intervalo: de 1 hasta el límite del servidor. |
+| `endLine` | consulta | entero (int32) | no |  | Última línea que se devuelve (incluida). Omítala para leer maxLines líneas desde startLine.<br/>Intervalo: de 1 hasta el límite del servidor. |
+| `maxLines` | consulta | entero (int32) | no | `400` | Líneas por página cuando se omite endLine (predeterminado 400, como máximo 2000).<br/>Intervalo: de 1 hasta 2000. |
+| `outline` | consulta | booleano | no | `false` | Incluir el esquema del documento (encabezados con números de línea). |
 
 **Respuestas**
 
 | Estado | Significado | Cuerpo |
 |---|---|---|
 | `200` | OK | `application/json`: [`DocumentContent`](#schema-documentcontent) |
-| `400` | Bad Request | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `401` | Unauthorized | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `403` | Forbidden | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `404` | Not Found | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `429` | Too Many Requests | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `400` | Solicitud incorrecta | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `401` | No autorizado | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `403` | Prohibido | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `404` | No encontrado | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `429` | Demasiadas solicitudes | `application/problem+json`: [detalles del problema](../errors#the-format) |
 
 **Ejemplo**
 
@@ -128,25 +128,25 @@ Leer un documento por proyecto y ruta.
 
 **Parámetros**
 
-| Nombre | En | Tipo | Obligatorio | Predeterminado | Descripción |
+| Nombre | Ubicación | Tipo | Obligatorio | Predeterminado | Descripción |
 |---|---|---|---|---|---|
-| `projectId` | ruta | string | sí |  | Id del proyecto (slug en minúsculas, el id que se muestra en Proyectos). |
-| `path` | consulta | string | sí |  | Ruta del documento: source/relative/path o relative/path dentro del proyecto. |
-| `startLine` | consulta | integer (int32) | no | `1` | Primera línea que se devuelve (empezando por 1).<br/>Intervalo: 1 al límite del servidor. |
-| `endLine` | consulta | integer (int32) | no |  | Última línea que se devuelve (incluida). Omítala para leer maxLines líneas desde startLine.<br/>Intervalo: 1 al límite del servidor. |
-| `maxLines` | consulta | integer (int32) | no | `400` | Líneas por página cuando se omite endLine (predeterminado 400, como máximo 2000).<br/>Intervalo: 1 a 2000. |
-| `outline` | consulta | boolean | no | `false` | Incluir el esquema del documento (encabezados con números de línea). |
+| `projectId` | ruta | cadena | sí |  | Id del proyecto (slug en minúsculas, el id que se muestra en Proyectos). |
+| `path` | consulta | cadena | sí |  | Ruta del documento: source/relative/path o relative/path dentro del proyecto. |
+| `startLine` | consulta | entero (int32) | no | `1` | Primera línea que se devuelve (empezando por 1).<br/>Intervalo: de 1 hasta el límite del servidor. |
+| `endLine` | consulta | entero (int32) | no |  | Última línea que se devuelve (incluida). Omítala para leer maxLines líneas desde startLine.<br/>Intervalo: de 1 hasta el límite del servidor. |
+| `maxLines` | consulta | entero (int32) | no | `400` | Líneas por página cuando se omite endLine (predeterminado 400, como máximo 2000).<br/>Intervalo: de 1 hasta 2000. |
+| `outline` | consulta | booleano | no | `false` | Incluir el esquema del documento (encabezados con números de línea). |
 
 **Respuestas**
 
 | Estado | Significado | Cuerpo |
 |---|---|---|
 | `200` | OK | `application/json`: [`DocumentContent`](#schema-documentcontent) |
-| `400` | Bad Request | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `401` | Unauthorized | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `403` | Forbidden | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `404` | Not Found | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `429` | Too Many Requests | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `400` | Solicitud incorrecta | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `401` | No autorizado | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `403` | Prohibido | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `404` | No encontrado | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `429` | Demasiadas solicitudes | `application/problem+json`: [detalles del problema](../errors#the-format) |
 
 **Ejemplo**
 
@@ -167,25 +167,25 @@ Enumerar los documentos indexados de un proyecto.
 
 **Parámetros**
 
-| Nombre | En | Tipo | Obligatorio | Predeterminado | Descripción |
+| Nombre | Ubicación | Tipo | Obligatorio | Predeterminado | Descripción |
 |---|---|---|---|---|---|
-| `projectId` | ruta | string | sí |  | Id del proyecto (slug en minúsculas, el id que se muestra en Proyectos). |
-| `sourceId` | consulta | string (uuid) | no |  | Solo documentos de esta carpeta de origen (id de la carpeta en la configuración del proyecto). |
-| `pathPrefix` | consulta | string | no |  | Solo documentos cuya ruta (source/relative/path) empieza por este prefijo. |
-| `kind` | consulta | string | no |  | Solo documentos de este tipo, por ejemplo markdown, csharp o sql. |
-| `offset` | consulta | integer (int32) | no | `0` | Número de elementos que se omiten (paginación).<br/>Intervalo: 0 al límite del servidor. |
-| `limit` | consulta | integer (int32) | no | `100` | Documentos por página (como máximo 500).<br/>Intervalo: 1 a 500. |
+| `projectId` | ruta | cadena | sí |  | Id del proyecto (slug en minúsculas, el id que se muestra en Proyectos). |
+| `sourceId` | consulta | cadena (uuid) | no |  | Solo documentos de esta carpeta de origen (id de la carpeta en la configuración del proyecto). |
+| `pathPrefix` | consulta | cadena | no |  | Solo documentos cuya ruta (source/relative/path) empieza por este prefijo. |
+| `kind` | consulta | cadena | no |  | Solo documentos de este tipo, por ejemplo markdown, csharp o sql. |
+| `offset` | consulta | entero (int32) | no | `0` | Número de elementos que se omiten (paginación).<br/>Intervalo: de 0 hasta el límite del servidor. |
+| `limit` | consulta | entero (int32) | no | `100` | Documentos por página (como máximo 500).<br/>Intervalo: de 1 hasta 500. |
 
 **Respuestas**
 
 | Estado | Significado | Cuerpo |
 |---|---|---|
-| `200` | OK | `application/json`: array de [`DocumentSummary`](#schema-documentsummary) |
-| `400` | Bad Request | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `401` | Unauthorized | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `403` | Forbidden | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `404` | Not Found | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `429` | Too Many Requests | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `200` | OK | `application/json`: matriz de [`DocumentSummary`](#schema-documentsummary) |
+| `400` | Solicitud incorrecta | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `401` | No autorizado | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `403` | Prohibido | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `404` | No encontrado | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `429` | Demasiadas solicitudes | `application/problem+json`: [detalles del problema](../errors#the-format) |
 
 **Ejemplo**
 
@@ -206,25 +206,25 @@ Jerarquía de la documentación con detección de capítulos superiores ausentes
 
 **Parámetros**
 
-| Nombre | En | Tipo | Obligatorio | Predeterminado | Descripción |
+| Nombre | Ubicación | Tipo | Obligatorio | Predeterminado | Descripción |
 |---|---|---|---|---|---|
-| `projectId` | ruta | string | sí |  | Id del proyecto (slug en minúsculas, el id que se muestra en Proyectos). |
-| `documentId` | consulta | integer (int64) | no |  | Solo la jerarquía por debajo de este documento.<br/>Intervalo: 1 al límite del servidor. |
-| `numberingPrefix` | consulta | string | no |  | Solo secciones cuya numeración empieza por este prefijo (por ejemplo 3.2 para el capítulo 3.2 y los inferiores). |
-| `includeUnnumbered` | consulta | boolean | no | `false` | Incluir también las secciones sin numeración. |
-| `maxDepth` | consulta | integer (int32) | no | `6` | Nivel de jerarquía más profundo que se devuelve.<br/>Intervalo: 1 al límite del servidor. |
-| `maxNodes` | consulta | integer (int32) | no | `500` | Número máximo de secciones en la jerarquía.<br/>Intervalo: 1 al límite del servidor. |
+| `projectId` | ruta | cadena | sí |  | Id del proyecto (slug en minúsculas, el id que se muestra en Proyectos). |
+| `documentId` | consulta | entero (int64) | no |  | Solo la jerarquía por debajo de este documento.<br/>Intervalo: de 1 hasta el límite del servidor. |
+| `numberingPrefix` | consulta | cadena | no |  | Solo secciones cuya numeración empieza por este prefijo (por ejemplo 3.2 para el capítulo 3.2 y los inferiores). |
+| `includeUnnumbered` | consulta | booleano | no | `false` | Incluir también las secciones sin numeración. |
+| `maxDepth` | consulta | entero (int32) | no | `6` | Nivel de jerarquía más profundo que se devuelve.<br/>Intervalo: de 1 hasta el límite del servidor. |
+| `maxNodes` | consulta | entero (int32) | no | `500` | Número máximo de secciones en la jerarquía.<br/>Intervalo: de 1 hasta el límite del servidor. |
 
 **Respuestas**
 
 | Estado | Significado | Cuerpo |
 |---|---|---|
 | `200` | OK | `application/json`: [`HierarchyResponse`](#schema-hierarchyresponse) |
-| `400` | Bad Request | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `401` | Unauthorized | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `403` | Forbidden | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `404` | Not Found | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `429` | Too Many Requests | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `400` | Solicitud incorrecta | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `401` | No autorizado | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `403` | Prohibido | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `404` | No encontrado | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `429` | Demasiadas solicitudes | `application/problem+json`: [detalles del problema](../errors#the-format) |
 
 **Ejemplo**
 
@@ -247,28 +247,28 @@ branch, approvedOnly y committedOnly conservan solo las entidades con al menos u
 
 **Parámetros**
 
-| Nombre | En | Tipo | Obligatorio | Predeterminado | Descripción |
+| Nombre | Ubicación | Tipo | Obligatorio | Predeterminado | Descripción |
 |---|---|---|---|---|---|
-| `name` | consulta | string | no |  | Nombre de la entidad o parte de él (exact=true: el nombre completo). |
-| `kind` | consulta | array of string | no |  | Tipos de entidad que se incluyen (repita el parámetro para varios), por ejemplo table, view, class, interface, method, endpoint, feature.<br/>Valores habituales:<br/>- `table`: Tablas de base de datos<br/>- `class`: Clases<br/>- `method`: Métodos y funciones<br/>- `endpoint`: Endpoints HTTP<br/>- `feature`: Funcionalidades documentadas |
-| `project` | consulta | array of string | no |  | Id del proyecto (slug en minúsculas). Repita el parámetro para varios proyectos (project=a&project=b); omítalo para todos los proyectos que puede leer. |
-| `exact` | consulta | boolean | no | `false` | Buscar coincidencias con el nombre completo en lugar de con una parte. |
-| `page` | consulta | integer (int32) | no | `1` | Página de resultados, empezando por 1.<br/>Intervalo: 1 al límite del servidor. |
-| `pageSize` | consulta | integer (int32) | no | `25` | Entidades por página.<br/>Intervalo: 1 a 100. |
-| `branch` | consulta | string | no |  | Solo contenido indexado desde esta rama de Git (los hechos cuentan cuando al menos un documento de evidencia procede de la rama). |
-| `approvedOnly` | consulta | boolean | no | `false` | Solo evidencias de carpetas de origen aprobadas (gestionadas de forma central); las copias de trabajo locales se ignoran. |
-| `committedOnly` | consulta | boolean | no | `false` | Solo evidencias de contenido de Git confirmado; los cambios sin confirmar de las copias de trabajo se ignoran. |
+| `name` | consulta | cadena | no |  | Nombre de la entidad o parte de él (exact=true: el nombre completo). |
+| `kind` | consulta | matriz de cadenas | no |  | Tipos de entidad que se incluyen (repita el parámetro para varios), por ejemplo table, view, class, interface, method, endpoint, feature.<br/>Valores habituales:<br/>- `table`: Tablas de base de datos<br/>- `class`: Clases<br/>- `method`: Métodos y funciones<br/>- `endpoint`: Endpoints HTTP<br/>- `feature`: Funcionalidades documentadas |
+| `project` | consulta | matriz de cadenas | no |  | Id del proyecto (slug en minúsculas). Repita el parámetro para varios proyectos (project=a&project=b); omítalo para todos los proyectos que puede leer. |
+| `exact` | consulta | booleano | no | `false` | Buscar coincidencias con el nombre completo en lugar de con una parte. |
+| `page` | consulta | entero (int32) | no | `1` | Página de resultados, empezando por 1.<br/>Intervalo: de 1 hasta el límite del servidor. |
+| `pageSize` | consulta | entero (int32) | no | `25` | Entidades por página.<br/>Intervalo: de 1 hasta 100. |
+| `branch` | consulta | cadena | no |  | Solo contenido indexado desde esta rama de Git (los hechos cuentan cuando al menos un documento de evidencia procede de la rama). |
+| `approvedOnly` | consulta | booleano | no | `false` | Solo evidencias de carpetas de origen aprobadas (gestionadas de forma central); las copias de trabajo locales se ignoran. |
+| `committedOnly` | consulta | booleano | no | `false` | Solo evidencias de contenido de Git confirmado; los cambios sin confirmar de las copias de trabajo se ignoran. |
 
 **Respuestas**
 
 | Estado | Significado | Cuerpo |
 |---|---|---|
 | `200` | OK | `application/json`: [`EntitySearchResponse`](#schema-entitysearchresponse) |
-| `400` | Bad Request | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `401` | Unauthorized | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `403` | Forbidden | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `404` | Not Found | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `429` | Too Many Requests | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `400` | Solicitud incorrecta | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `401` | No autorizado | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `403` | Prohibido | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `404` | No encontrado | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `429` | Demasiadas solicitudes | `application/problem+json`: [detalles del problema](../errors#the-format) |
 
 **Ejemplo**
 
@@ -291,27 +291,27 @@ De forma predeterminada se usan hechos verificados y documentados; minimumCertai
 
 **Parámetros**
 
-| Nombre | En | Tipo | Obligatorio | Predeterminado | Descripción |
+| Nombre | Ubicación | Tipo | Obligatorio | Predeterminado | Descripción |
 |---|---|---|---|---|---|
-| `key` | consulta | string | sí |  | Clave de la entidad (key en los resultados de /entities, como table:sales.orders) o un nombre de entidad inequívoco. |
-| `project` | consulta | array of string | no |  | Id del proyecto (slug en minúsculas). Repita el parámetro para varios proyectos (project=a&project=b); omítalo para todos los proyectos que puede leer. |
-| `includeInferred` | consulta | boolean | no | `false` | Usar también hechos inferidos (convenciones de nomenclatura, coincidencias no resueltas). Equivale a minimumCertainty=inferred. |
-| `limit` | consulta | integer (int32) | no | `50` | Número máximo de relaciones por dirección.<br/>Intervalo: 1 al límite del servidor. |
-| `branch` | consulta | string | no |  | Solo contenido indexado desde esta rama de Git (los hechos cuentan cuando al menos un documento de evidencia procede de la rama). |
-| `approvedOnly` | consulta | boolean | no | `false` | Solo evidencias de carpetas de origen aprobadas (gestionadas de forma central); las copias de trabajo locales se ignoran. |
-| `committedOnly` | consulta | boolean | no | `false` | Solo evidencias de contenido de Git confirmado; los cambios sin confirmar de las copias de trabajo se ignoran. |
-| `minimumCertainty` | consulta | string, one of `verified`, `documented`, `inferred` | no | `documented` | Certeza mínima de los hechos que se usan.<br/>Valores permitidos:<br/>- `verified`: Solo hechos verificados a partir del código o del esquema (símbolos resueltos, claves externas).<br/>- `documented`: Hechos verificados y hechos indicados en la documentación (predeterminado).<br/>- `inferred`: Incluir también hechos inferidos (convenciones de nomenclatura, heurísticas); prevalece sobre includeInferred. |
+| `key` | consulta | cadena | sí |  | Clave de la entidad (key en los resultados de /entities, como table:sales.orders) o un nombre de entidad inequívoco. |
+| `project` | consulta | matriz de cadenas | no |  | Id del proyecto (slug en minúsculas). Repita el parámetro para varios proyectos (project=a&project=b); omítalo para todos los proyectos que puede leer. |
+| `includeInferred` | consulta | booleano | no | `false` | Usar también hechos inferidos (convenciones de nomenclatura, coincidencias no resueltas). Equivale a minimumCertainty=inferred. |
+| `limit` | consulta | entero (int32) | no | `50` | Número máximo de relaciones por dirección.<br/>Intervalo: de 1 hasta el límite del servidor. |
+| `branch` | consulta | cadena | no |  | Solo contenido indexado desde esta rama de Git (los hechos cuentan cuando al menos un documento de evidencia procede de la rama). |
+| `approvedOnly` | consulta | booleano | no | `false` | Solo evidencias de carpetas de origen aprobadas (gestionadas de forma central); las copias de trabajo locales se ignoran. |
+| `committedOnly` | consulta | booleano | no | `false` | Solo evidencias de contenido de Git confirmado; los cambios sin confirmar de las copias de trabajo se ignoran. |
+| `minimumCertainty` | consulta | cadena, uno de los valores `verified`, `documented`, `inferred` | no | `documented` | Certeza mínima de los hechos que se usan.<br/>Valores permitidos:<br/>- `verified`: Solo hechos verificados a partir del código o del esquema (símbolos resueltos, claves externas).<br/>- `documented`: Hechos verificados y hechos indicados en la documentación (predeterminado).<br/>- `inferred`: Incluir también hechos inferidos (convenciones de nomenclatura, heurísticas); prevalece sobre includeInferred. |
 
 **Respuestas**
 
 | Estado | Significado | Cuerpo |
 |---|---|---|
 | `200` | OK | `application/json`: [`EntityDetails`](#schema-entitydetails) |
-| `400` | Bad Request | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `401` | Unauthorized | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `403` | Forbidden | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `404` | Not Found | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `429` | Too Many Requests | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `400` | Solicitud incorrecta | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `401` | No autorizado | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `403` | Prohibido | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `404` | No encontrado | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `429` | Demasiadas solicitudes | `application/problem+json`: [detalles del problema](../errors#the-format) |
 
 **Ejemplo**
 
@@ -334,26 +334,26 @@ De forma predeterminada se usan hechos verificados y documentados; minimumCertai
 
 **Parámetros**
 
-| Nombre | En | Tipo | Obligatorio | Predeterminado | Descripción |
+| Nombre | Ubicación | Tipo | Obligatorio | Predeterminado | Descripción |
 |---|---|---|---|---|---|
-| `name` | ruta | string | sí |  | Nombre de la tabla o vista, opcionalmente con el esquema. |
-| `project` | consulta | array of string | no |  | Id del proyecto (slug en minúsculas). Repita el parámetro para varios proyectos (project=a&project=b); omítalo para todos los proyectos que puede leer. |
-| `includeInferred` | consulta | boolean | no | `false` | Usar también hechos inferidos (convenciones de nomenclatura, coincidencias no resueltas). Equivale a minimumCertainty=inferred. |
-| `branch` | consulta | string | no |  | Solo contenido indexado desde esta rama de Git (los hechos cuentan cuando al menos un documento de evidencia procede de la rama). |
-| `approvedOnly` | consulta | boolean | no | `false` | Solo evidencias de carpetas de origen aprobadas (gestionadas de forma central); las copias de trabajo locales se ignoran. |
-| `committedOnly` | consulta | boolean | no | `false` | Solo evidencias de contenido de Git confirmado; los cambios sin confirmar de las copias de trabajo se ignoran. |
-| `minimumCertainty` | consulta | string, one of `verified`, `documented`, `inferred` | no | `documented` | Certeza mínima de los hechos que se usan.<br/>Valores permitidos:<br/>- `verified`: Solo hechos verificados a partir del código o del esquema (símbolos resueltos, claves externas).<br/>- `documented`: Hechos verificados y hechos indicados en la documentación (predeterminado).<br/>- `inferred`: Incluir también hechos inferidos (convenciones de nomenclatura, heurísticas); prevalece sobre includeInferred. |
+| `name` | ruta | cadena | sí |  | Nombre de la tabla o vista, opcionalmente con el esquema. |
+| `project` | consulta | matriz de cadenas | no |  | Id del proyecto (slug en minúsculas). Repita el parámetro para varios proyectos (project=a&project=b); omítalo para todos los proyectos que puede leer. |
+| `includeInferred` | consulta | booleano | no | `false` | Usar también hechos inferidos (convenciones de nomenclatura, coincidencias no resueltas). Equivale a minimumCertainty=inferred. |
+| `branch` | consulta | cadena | no |  | Solo contenido indexado desde esta rama de Git (los hechos cuentan cuando al menos un documento de evidencia procede de la rama). |
+| `approvedOnly` | consulta | booleano | no | `false` | Solo evidencias de carpetas de origen aprobadas (gestionadas de forma central); las copias de trabajo locales se ignoran. |
+| `committedOnly` | consulta | booleano | no | `false` | Solo evidencias de contenido de Git confirmado; los cambios sin confirmar de las copias de trabajo se ignoran. |
+| `minimumCertainty` | consulta | cadena, uno de los valores `verified`, `documented`, `inferred` | no | `documented` | Certeza mínima de los hechos que se usan.<br/>Valores permitidos:<br/>- `verified`: Solo hechos verificados a partir del código o del esquema (símbolos resueltos, claves externas).<br/>- `documented`: Hechos verificados y hechos indicados en la documentación (predeterminado).<br/>- `inferred`: Incluir también hechos inferidos (convenciones de nomenclatura, heurísticas); prevalece sobre includeInferred. |
 
 **Respuestas**
 
 | Estado | Significado | Cuerpo |
 |---|---|---|
 | `200` | OK | `application/json`: [`TableDetails`](#schema-tabledetails) |
-| `400` | Bad Request | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `401` | Unauthorized | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `403` | Forbidden | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `404` | Not Found | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `429` | Too Many Requests | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `400` | Solicitud incorrecta | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `401` | No autorizado | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `403` | Prohibido | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `404` | No encontrado | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `429` | Demasiadas solicitudes | `application/problem+json`: [detalles del problema](../errors#the-format) |
 
 **Ejemplo**
 
@@ -376,31 +376,31 @@ De forma predeterminada se usan hechos verificados y documentados; minimumCertai
 
 **Parámetros**
 
-| Nombre | En | Tipo | Obligatorio | Predeterminado | Descripción |
+| Nombre | Ubicación | Tipo | Obligatorio | Predeterminado | Descripción |
 |---|---|---|---|---|---|
-| `key` | consulta | string | sí |  | Clave de la entidad (key en los resultados de /entities, como table:sales.orders) o un nombre de entidad inequívoco. |
-| `direction` | consulta | string, one of `downstream`, `upstream`, `both` | no | `downstream` | En qué dirección se recorren las relaciones.<br/>Valores permitidos:<br/>- `downstream`: Aquello de lo que depende la entidad (llamadas, lecturas, referencias).<br/>- `upstream`: Lo que depende de la entidad (quién la llama, quién la lee).<br/>- `both`: Ambas direcciones. |
-| `depth` | consulta | integer (int32) | no |  | Niveles de relaciones que se siguen desde el inicio (predeterminado: 3 para los rastreos, 1-2 en el explorador). Se aplica el límite del servidor (configuración del sistema); los valores mayores se reducen a él.<br/>Intervalo: 1 a 8. |
-| `relationKind` | consulta | array of string | no |  | Solo relaciones de estos tipos (repita el parámetro), por ejemplo calls, reads, writes, references, foreign_key, depends_on.<br/>Valores habituales:<br/>- `calls`: Llamadas a métodos<br/>- `reads`: Lecturas de tablas o vistas<br/>- `writes`: Escrituras en tablas<br/>- `references`: Referencias a tipos y símbolos<br/>- `foreign_key`: Claves externas entre tablas<br/>- `depends_on`: Dependencias declaradas |
-| `includeInferred` | consulta | boolean | no | `false` | Usar también hechos inferidos (convenciones de nomenclatura, coincidencias no resueltas). Equivale a minimumCertainty=inferred. |
-| `includeUnresolved` | consulta | boolean | no | `false` | Seguir también las relaciones cuyo destino no se pudo resolver como entidad. |
-| `maxNodes` | consulta | integer (int32) | no |  | Número máximo de nodos en el resultado. Se aplica el límite del servidor (configuración del sistema); los valores mayores se reducen a él.<br/>Intervalo: 1 a 1000. |
-| `project` | consulta | array of string | no |  | Id del proyecto (slug en minúsculas). Repita el parámetro para varios proyectos (project=a&project=b); omítalo para todos los proyectos que puede leer. |
-| `branch` | consulta | string | no |  | Solo contenido indexado desde esta rama de Git (los hechos cuentan cuando al menos un documento de evidencia procede de la rama). |
-| `approvedOnly` | consulta | boolean | no | `false` | Solo evidencias de carpetas de origen aprobadas (gestionadas de forma central); las copias de trabajo locales se ignoran. |
-| `committedOnly` | consulta | boolean | no | `false` | Solo evidencias de contenido de Git confirmado; los cambios sin confirmar de las copias de trabajo se ignoran. |
-| `minimumCertainty` | consulta | string, one of `verified`, `documented`, `inferred` | no | `documented` | Certeza mínima de los hechos que se usan.<br/>Valores permitidos:<br/>- `verified`: Solo hechos verificados a partir del código o del esquema (símbolos resueltos, claves externas).<br/>- `documented`: Hechos verificados y hechos indicados en la documentación (predeterminado).<br/>- `inferred`: Incluir también hechos inferidos (convenciones de nomenclatura, heurísticas); prevalece sobre includeInferred. |
+| `key` | consulta | cadena | sí |  | Clave de la entidad (key en los resultados de /entities, como table:sales.orders) o un nombre de entidad inequívoco. |
+| `direction` | consulta | cadena, uno de los valores `downstream`, `upstream`, `both` | no | `downstream` | En qué dirección se recorren las relaciones.<br/>Valores permitidos:<br/>- `downstream`: Aquello de lo que depende la entidad (llamadas, lecturas, referencias).<br/>- `upstream`: Lo que depende de la entidad (quién la llama, quién la lee).<br/>- `both`: Ambas direcciones. |
+| `depth` | consulta | entero (int32) | no |  | Niveles de relación que se siguen desde el inicio (predeterminado: 3 para trazas, 1-2 en el explorador). Se aplica el límite del servidor (configuración del sistema); los valores mayores se reducen a él.<br/>Intervalo: de 1 hasta 8. |
+| `relationKind` | consulta | matriz de cadenas | no |  | Solo relaciones de estos tipos (repita el parámetro), por ejemplo calls, reads, writes, references, foreign_key, depends_on.<br/>Valores habituales:<br/>- `calls`: Llamadas a métodos<br/>- `reads`: Lecturas de tablas o vistas<br/>- `writes`: Escrituras en tablas<br/>- `references`: Referencias a tipos y símbolos<br/>- `foreign_key`: Claves externas entre tablas<br/>- `depends_on`: Dependencias declaradas |
+| `includeInferred` | consulta | booleano | no | `false` | Usar también hechos inferidos (convenciones de nomenclatura, coincidencias no resueltas). Equivale a minimumCertainty=inferred. |
+| `includeUnresolved` | consulta | booleano | no | `false` | Seguir también las relaciones cuyo destino no se pudo resolver como entidad. |
+| `maxNodes` | consulta | entero (int32) | no |  | Número máximo de nodos en el resultado. Se aplica el límite del servidor (configuración del sistema); los valores mayores se reducen a él.<br/>Intervalo: de 1 hasta 1000. |
+| `project` | consulta | matriz de cadenas | no |  | Id del proyecto (slug en minúsculas). Repita el parámetro para varios proyectos (project=a&project=b); omítalo para todos los proyectos que puede leer. |
+| `branch` | consulta | cadena | no |  | Solo contenido indexado desde esta rama de Git (los hechos cuentan cuando al menos un documento de evidencia procede de la rama). |
+| `approvedOnly` | consulta | booleano | no | `false` | Solo evidencias de carpetas de origen aprobadas (gestionadas de forma central); las copias de trabajo locales se ignoran. |
+| `committedOnly` | consulta | booleano | no | `false` | Solo evidencias de contenido de Git confirmado; los cambios sin confirmar de las copias de trabajo se ignoran. |
+| `minimumCertainty` | consulta | cadena, uno de los valores `verified`, `documented`, `inferred` | no | `documented` | Certeza mínima de los hechos que se usan.<br/>Valores permitidos:<br/>- `verified`: Solo hechos verificados a partir del código o del esquema (símbolos resueltos, claves externas).<br/>- `documented`: Hechos verificados y hechos indicados en la documentación (predeterminado).<br/>- `inferred`: Incluir también hechos inferidos (convenciones de nomenclatura, heurísticas); prevalece sobre includeInferred. |
 
 **Respuestas**
 
 | Estado | Significado | Cuerpo |
 |---|---|---|
 | `200` | OK | `application/json`: [`GraphResult`](#schema-graphresult) |
-| `400` | Bad Request | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `401` | Unauthorized | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `403` | Forbidden | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `404` | Not Found | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `429` | Too Many Requests | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `400` | Solicitud incorrecta | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `401` | No autorizado | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `403` | Prohibido | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `404` | No encontrado | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `429` | Demasiadas solicitudes | `application/problem+json`: [detalles del problema](../errors#the-format) |
 
 **Ejemplo**
 
@@ -423,29 +423,29 @@ De forma predeterminada se usan hechos verificados y documentados; minimumCertai
 
 **Parámetros**
 
-| Nombre | En | Tipo | Obligatorio | Predeterminado | Descripción |
+| Nombre | Ubicación | Tipo | Obligatorio | Predeterminado | Descripción |
 |---|---|---|---|---|---|
-| `key` | consulta | string | sí |  | Clave de la entidad (key en los resultados de /entities, como table:sales.orders) o un nombre de entidad inequívoco. |
-| `depth` | consulta | integer (int32) | no |  | Niveles de relaciones que se siguen desde el inicio (predeterminado: 3 para los rastreos, 1-2 en el explorador). Se aplica el límite del servidor (configuración del sistema); los valores mayores se reducen a él.<br/>Intervalo: 1 a 8. |
-| `includeInferred` | consulta | boolean | no | `false` | Usar también hechos inferidos (convenciones de nomenclatura, coincidencias no resueltas). Equivale a minimumCertainty=inferred. |
-| `maxNodes` | consulta | integer (int32) | no |  | Número máximo de nodos en el resultado. Se aplica el límite del servidor (configuración del sistema); los valores mayores se reducen a él.<br/>Intervalo: 1 a 1000. |
-| `diagram` | consulta | boolean | no | `false` | Devolver también un diagrama Mermaid del impacto. |
-| `project` | consulta | array of string | no |  | Id del proyecto (slug en minúsculas). Repita el parámetro para varios proyectos (project=a&project=b); omítalo para todos los proyectos que puede leer. |
-| `branch` | consulta | string | no |  | Solo contenido indexado desde esta rama de Git (los hechos cuentan cuando al menos un documento de evidencia procede de la rama). |
-| `approvedOnly` | consulta | boolean | no | `false` | Solo evidencias de carpetas de origen aprobadas (gestionadas de forma central); las copias de trabajo locales se ignoran. |
-| `committedOnly` | consulta | boolean | no | `false` | Solo evidencias de contenido de Git confirmado; los cambios sin confirmar de las copias de trabajo se ignoran. |
-| `minimumCertainty` | consulta | string, one of `verified`, `documented`, `inferred` | no | `documented` | Certeza mínima de los hechos que se usan.<br/>Valores permitidos:<br/>- `verified`: Solo hechos verificados a partir del código o del esquema (símbolos resueltos, claves externas).<br/>- `documented`: Hechos verificados y hechos indicados en la documentación (predeterminado).<br/>- `inferred`: Incluir también hechos inferidos (convenciones de nomenclatura, heurísticas); prevalece sobre includeInferred. |
+| `key` | consulta | cadena | sí |  | Clave de la entidad (key en los resultados de /entities, como table:sales.orders) o un nombre de entidad inequívoco. |
+| `depth` | consulta | entero (int32) | no |  | Niveles de relación que se siguen desde el inicio (predeterminado: 3 para trazas, 1-2 en el explorador). Se aplica el límite del servidor (configuración del sistema); los valores mayores se reducen a él.<br/>Intervalo: de 1 hasta 8. |
+| `includeInferred` | consulta | booleano | no | `false` | Usar también hechos inferidos (convenciones de nomenclatura, coincidencias no resueltas). Equivale a minimumCertainty=inferred. |
+| `maxNodes` | consulta | entero (int32) | no |  | Número máximo de nodos en el resultado. Se aplica el límite del servidor (configuración del sistema); los valores mayores se reducen a él.<br/>Intervalo: de 1 hasta 1000. |
+| `diagram` | consulta | booleano | no | `false` | Devolver también un diagrama Mermaid del impacto. |
+| `project` | consulta | matriz de cadenas | no |  | Id del proyecto (slug en minúsculas). Repita el parámetro para varios proyectos (project=a&project=b); omítalo para todos los proyectos que puede leer. |
+| `branch` | consulta | cadena | no |  | Solo contenido indexado desde esta rama de Git (los hechos cuentan cuando al menos un documento de evidencia procede de la rama). |
+| `approvedOnly` | consulta | booleano | no | `false` | Solo evidencias de carpetas de origen aprobadas (gestionadas de forma central); las copias de trabajo locales se ignoran. |
+| `committedOnly` | consulta | booleano | no | `false` | Solo evidencias de contenido de Git confirmado; los cambios sin confirmar de las copias de trabajo se ignoran. |
+| `minimumCertainty` | consulta | cadena, uno de los valores `verified`, `documented`, `inferred` | no | `documented` | Certeza mínima de los hechos que se usan.<br/>Valores permitidos:<br/>- `verified`: Solo hechos verificados a partir del código o del esquema (símbolos resueltos, claves externas).<br/>- `documented`: Hechos verificados y hechos indicados en la documentación (predeterminado).<br/>- `inferred`: Incluir también hechos inferidos (convenciones de nomenclatura, heurísticas); prevalece sobre includeInferred. |
 
 **Respuestas**
 
 | Estado | Significado | Cuerpo |
 |---|---|---|
 | `200` | OK | `application/json`: [`ImpactReport`](#schema-impactreport) |
-| `400` | Bad Request | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `401` | Unauthorized | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `403` | Forbidden | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `404` | Not Found | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `429` | Too Many Requests | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `400` | Solicitud incorrecta | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `401` | No autorizado | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `403` | Prohibido | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `404` | No encontrado | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `429` | Demasiadas solicitudes | `application/problem+json`: [detalles del problema](../errors#the-format) |
 
 **Ejemplo**
 
@@ -468,28 +468,28 @@ De forma predeterminada se usan hechos verificados y documentados; minimumCertai
 
 **Parámetros**
 
-| Nombre | En | Tipo | Obligatorio | Predeterminado | Descripción |
+| Nombre | Ubicación | Tipo | Obligatorio | Predeterminado | Descripción |
 |---|---|---|---|---|---|
-| `key` | consulta | string | sí |  | Clave de la entidad (key en los resultados de /entities, como table:sales.orders) o un nombre de entidad inequívoco. |
-| `direction` | consulta | string, one of `upstream`, `downstream`, `both` | no | `upstream` | En qué dirección se recorren las relaciones.<br/>Valores permitidos:<br/>- `upstream`: Lo que depende de la entidad (predeterminado).<br/>- `downstream`: Aquello de lo que depende la entidad.<br/>- `both`: Ambas direcciones. |
-| `depth` | consulta | integer (int32) | no |  | Niveles de relaciones que se siguen desde el inicio (predeterminado: 3 para los rastreos, 1-2 en el explorador). Se aplica el límite del servidor (configuración del sistema); los valores mayores se reducen a él.<br/>Intervalo: 1 a 8. |
-| `includeInferred` | consulta | boolean | no | `false` | Usar también hechos inferidos (convenciones de nomenclatura, coincidencias no resueltas). Equivale a minimumCertainty=inferred. |
-| `project` | consulta | array of string | no |  | Id del proyecto (slug en minúsculas). Repita el parámetro para varios proyectos (project=a&project=b); omítalo para todos los proyectos que puede leer. |
-| `branch` | consulta | string | no |  | Solo contenido indexado desde esta rama de Git (los hechos cuentan cuando al menos un documento de evidencia procede de la rama). |
-| `approvedOnly` | consulta | boolean | no | `false` | Solo evidencias de carpetas de origen aprobadas (gestionadas de forma central); las copias de trabajo locales se ignoran. |
-| `committedOnly` | consulta | boolean | no | `false` | Solo evidencias de contenido de Git confirmado; los cambios sin confirmar de las copias de trabajo se ignoran. |
-| `minimumCertainty` | consulta | string, one of `verified`, `documented`, `inferred` | no | `documented` | Certeza mínima de los hechos que se usan.<br/>Valores permitidos:<br/>- `verified`: Solo hechos verificados a partir del código o del esquema (símbolos resueltos, claves externas).<br/>- `documented`: Hechos verificados y hechos indicados en la documentación (predeterminado).<br/>- `inferred`: Incluir también hechos inferidos (convenciones de nomenclatura, heurísticas); prevalece sobre includeInferred. |
+| `key` | consulta | cadena | sí |  | Clave de la entidad (key en los resultados de /entities, como table:sales.orders) o un nombre de entidad inequívoco. |
+| `direction` | consulta | cadena, uno de los valores `upstream`, `downstream`, `both` | no | `upstream` | En qué dirección se recorren las relaciones.<br/>Valores permitidos:<br/>- `upstream`: Lo que depende de la entidad (predeterminado).<br/>- `downstream`: Aquello de lo que depende la entidad.<br/>- `both`: Ambas direcciones. |
+| `depth` | consulta | entero (int32) | no |  | Niveles de relación que se siguen desde el inicio (predeterminado: 3 para trazas, 1-2 en el explorador). Se aplica el límite del servidor (configuración del sistema); los valores mayores se reducen a él.<br/>Intervalo: de 1 hasta 8. |
+| `includeInferred` | consulta | booleano | no | `false` | Usar también hechos inferidos (convenciones de nomenclatura, coincidencias no resueltas). Equivale a minimumCertainty=inferred. |
+| `project` | consulta | matriz de cadenas | no |  | Id del proyecto (slug en minúsculas). Repita el parámetro para varios proyectos (project=a&project=b); omítalo para todos los proyectos que puede leer. |
+| `branch` | consulta | cadena | no |  | Solo contenido indexado desde esta rama de Git (los hechos cuentan cuando al menos un documento de evidencia procede de la rama). |
+| `approvedOnly` | consulta | booleano | no | `false` | Solo evidencias de carpetas de origen aprobadas (gestionadas de forma central); las copias de trabajo locales se ignoran. |
+| `committedOnly` | consulta | booleano | no | `false` | Solo evidencias de contenido de Git confirmado; los cambios sin confirmar de las copias de trabajo se ignoran. |
+| `minimumCertainty` | consulta | cadena, uno de los valores `verified`, `documented`, `inferred` | no | `documented` | Certeza mínima de los hechos que se usan.<br/>Valores permitidos:<br/>- `verified`: Solo hechos verificados a partir del código o del esquema (símbolos resueltos, claves externas).<br/>- `documented`: Hechos verificados y hechos indicados en la documentación (predeterminado).<br/>- `inferred`: Incluir también hechos inferidos (convenciones de nomenclatura, heurísticas); prevalece sobre includeInferred. |
 
 **Respuestas**
 
 | Estado | Significado | Cuerpo |
 |---|---|---|
-| `200` | OK | `text/plain`: string |
-| `400` | Bad Request | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `401` | Unauthorized | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `403` | Forbidden | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `404` | Not Found | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `429` | Too Many Requests | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `200` | OK | `text/plain`: cadena |
+| `400` | Solicitud incorrecta | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `401` | No autorizado | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `403` | Prohibido | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `404` | No encontrado | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `429` | Demasiadas solicitudes | `application/problem+json`: [detalles del problema](../errors#the-format) |
 
 **Ejemplo**
 
@@ -512,12 +512,12 @@ Proyectos accesibles con estadísticas.
 
 | Estado | Significado | Cuerpo |
 |---|---|---|
-| `200` | OK | `application/json`: array de [`ProjectInformation`](#schema-projectinformation) |
-| `400` | Bad Request | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `401` | Unauthorized | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `403` | Forbidden | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `404` | Not Found | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `429` | Too Many Requests | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `200` | OK | `application/json`: matriz de [`ProjectInformation`](#schema-projectinformation) |
+| `400` | Solicitud incorrecta | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `401` | No autorizado | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `403` | Prohibido | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `404` | No encontrado | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `429` | Demasiadas solicitudes | `application/problem+json`: [detalles del problema](../errors#the-format) |
 
 **Ejemplo**
 
@@ -538,20 +538,20 @@ Detalles del proyecto.
 
 **Parámetros**
 
-| Nombre | En | Tipo | Obligatorio | Predeterminado | Descripción |
+| Nombre | Ubicación | Tipo | Obligatorio | Predeterminado | Descripción |
 |---|---|---|---|---|---|
-| `projectId` | ruta | string | sí |  | Id del proyecto (slug en minúsculas, el id que se muestra en Proyectos). |
+| `projectId` | ruta | cadena | sí |  | Id del proyecto (slug en minúsculas, el id que se muestra en Proyectos). |
 
 **Respuestas**
 
 | Estado | Significado | Cuerpo |
 |---|---|---|
 | `200` | OK | `application/json`: [`ProjectInformation`](#schema-projectinformation) |
-| `400` | Bad Request | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `401` | Unauthorized | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `403` | Forbidden | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `404` | Not Found | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `429` | Too Many Requests | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `400` | Solicitud incorrecta | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `401` | No autorizado | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `403` | Prohibido | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `404` | No encontrado | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `429` | Demasiadas solicitudes | `application/problem+json`: [detalles del problema](../errors#the-format) |
 
 **Ejemplo**
 
@@ -572,20 +572,20 @@ Estado de la indexación y ejecuciones recientes.
 
 **Parámetros**
 
-| Nombre | En | Tipo | Obligatorio | Predeterminado | Descripción |
+| Nombre | Ubicación | Tipo | Obligatorio | Predeterminado | Descripción |
 |---|---|---|---|---|---|
-| `projectId` | consulta | string | no |  | Solo este proyecto (id del proyecto). Omítalo para todos los proyectos a los que tiene acceso. |
+| `projectId` | consulta | cadena | no |  | Solo este proyecto (id del proyecto). Omítalo para todos los proyectos a los que tiene acceso. |
 
 **Respuestas**
 
 | Estado | Significado | Cuerpo |
 |---|---|---|
 | `200` | OK | `application/json`: [`IndexingStatus`](#schema-indexingstatus) |
-| `400` | Bad Request | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `401` | Unauthorized | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `403` | Forbidden | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `404` | Not Found | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `429` | Too Many Requests | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `400` | Solicitud incorrecta | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `401` | No autorizado | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `403` | Prohibido | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `404` | No encontrado | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `429` | Demasiadas solicitudes | `application/problem+json`: [detalles del problema](../errors#the-format) |
 
 **Ejemplo**
 
@@ -602,529 +602,529 @@ Los objetos JSON de las solicitudes y respuestas de esta página. Los nombres de
 
 | Propiedad | Tipo | Obligatorio | Descripción |
 |---|---|---|---|
-| `id` | integer (int64) | sí |  |
-| `runId` | string (uuid) | sí |  |
-| `projectId` | string | sí |  |
-| `path` | string, nullable | sí |  |
-| `stage` | string | sí |  |
-| `component` | string, nullable | sí |  |
-| `severity` | string | sí |  |
-| `message` | string | sí |  |
-| `line` | integer (int32), nullable | sí |  |
-| `attempts` | integer (int32) | sí |  |
-| `createdAt` | string (date-time) | sí |  |
+| `id` | entero (int64) | sí |  |
+| `runId` | cadena (uuid) | sí |  |
+| `projectId` | cadena | sí |  |
+| `path` | cadena, admite null | sí |  |
+| `stage` | cadena | sí |  |
+| `component` | cadena, admite null | sí |  |
+| `severity` | cadena | sí |  |
+| `message` | cadena | sí |  |
+| `line` | entero (int32), admite null | sí |  |
+| `attempts` | entero (int32) | sí |  |
+| `createdAt` | cadena (date-time) | sí |  |
 
 ### `DocumentContent` {#schema-documentcontent}
 
 | Propiedad | Tipo | Obligatorio | Descripción |
 |---|---|---|---|
 | `document` | [`DocumentSummary`](#schema-documentsummary) | sí |  |
-| `startLine` | integer (int32) | no |  |
-| `endLine` | integer (int32) | no |  |
-| `totalLines` | integer (int32) | no |  |
-| `truncated` | boolean | no |  |
-| `nextStartLine` | integer (int32), nullable | no |  |
-| `content` | string | sí |  |
-| `outline` | array of [`OutlineItem`](#schema-outlineitem), nullable | no |  |
+| `startLine` | entero (int32) | no |  |
+| `endLine` | entero (int32) | no |  |
+| `totalLines` | entero (int32) | no |  |
+| `truncated` | booleano | no |  |
+| `nextStartLine` | entero (int32), admite null | no |  |
+| `content` | cadena | sí |  |
+| `outline` | matriz de [`OutlineItem`](#schema-outlineitem), admite null | no |  |
 
 ### `DocumentSummary` {#schema-documentsummary}
 
 | Propiedad | Tipo | Obligatorio | Descripción |
 |---|---|---|---|
-| `documentId` | integer (int64) | sí |  |
-| `projectId` | string | sí |  |
-| `source` | string | sí |  |
-| `path` | string | sí |  |
-| `title` | string | sí |  |
-| `kind` | string | sí |  |
-| `numbering` | string, nullable | no |  |
-| `language` | string, nullable | no |  |
-| `lineCount` | integer (int32) | no |  |
-| `sizeBytes` | integer (int64) | no |  |
-| `branch` | string, nullable | no |  |
-| `commit` | string, nullable | no |  |
-| `uncommitted` | boolean | no |  |
-| `scope` | string | no |  |
-| `indexedAt` | string (date-time) | no |  |
-| `modifiedAt` | string (date-time), nullable | no |  |
-| `analysisStatus` | string | no |  |
+| `documentId` | entero (int64) | sí |  |
+| `projectId` | cadena | sí |  |
+| `source` | cadena | sí |  |
+| `path` | cadena | sí |  |
+| `title` | cadena | sí |  |
+| `kind` | cadena | sí |  |
+| `numbering` | cadena, admite null | no |  |
+| `language` | cadena, admite null | no |  |
+| `lineCount` | entero (int32) | no |  |
+| `sizeBytes` | entero (int64) | no |  |
+| `branch` | cadena, admite null | no |  |
+| `commit` | cadena, admite null | no |  |
+| `uncommitted` | booleano | no |  |
+| `scope` | cadena | no |  |
+| `indexedAt` | cadena (date-time) | no |  |
+| `modifiedAt` | cadena (date-time), admite null | no |  |
+| `analysisStatus` | cadena | no |  |
 
 ### `DuplicateLocation` {#schema-duplicatelocation}
 
 | Propiedad | Tipo | Obligatorio | Descripción |
 |---|---|---|---|
-| `projectId` | string | sí |  |
-| `source` | string | sí |  |
-| `path` | string | sí |  |
-| `startLine` | integer (int32) | sí |  |
-| `documentId` | integer (int64) | sí |  |
+| `projectId` | cadena | sí |  |
+| `source` | cadena | sí |  |
+| `path` | cadena | sí |  |
+| `startLine` | entero (int32) | sí |  |
+| `documentId` | entero (int64) | sí |  |
 
 ### `EntityDefinition` {#schema-entitydefinition}
 
 | Propiedad | Tipo | Obligatorio | Descripción |
 |---|---|---|---|
 | `location` | [`EntityLocation`](#schema-entitylocation) | sí |  |
-| `signature` | string, nullable | no |  |
-| `description` | string, nullable | no |  |
-| `properties` | map of string to string, nullable | no |  |
-| `origin` | string | no |  |
+| `signature` | cadena, admite null | no |  |
+| `description` | cadena, admite null | no |  |
+| `properties` | mapa de cadenas a valores de tipo cadena, admite null | no |  |
+| `origin` | cadena | no |  |
 
 ### `EntityDetails` {#schema-entitydetails}
 
 | Propiedad | Tipo | Obligatorio | Descripción |
 |---|---|---|---|
 | `entity` | [`EntitySummary`](#schema-entitysummary) | sí |  |
-| `definitions` | array of [`EntityDefinition`](#schema-entitydefinition) | no |  |
-| `outgoing` | array of [`RelationshipItem`](#schema-relationshipitem) | no |  |
-| `incoming` | array of [`RelationshipItem`](#schema-relationshipitem) | no |  |
-| `children` | array of [`EntitySummary`](#schema-entitysummary) | no |  |
-| `truncated` | boolean | no |  |
-| `notes` | array of string | no |  |
+| `definitions` | matriz de [`EntityDefinition`](#schema-entitydefinition) | no |  |
+| `outgoing` | matriz de [`RelationshipItem`](#schema-relationshipitem) | no |  |
+| `incoming` | matriz de [`RelationshipItem`](#schema-relationshipitem) | no |  |
+| `children` | matriz de [`EntitySummary`](#schema-entitysummary) | no |  |
+| `truncated` | booleano | no |  |
+| `notes` | matriz de cadenas | no |  |
 
 ### `EntityLocation` {#schema-entitylocation}
 
 | Propiedad | Tipo | Obligatorio | Descripción |
 |---|---|---|---|
-| `documentId` | integer (int64) | sí |  |
-| `projectId` | string | sí |  |
-| `source` | string | sí |  |
-| `path` | string | sí |  |
-| `startLine` | integer (int32) | sí |  |
-| `endLine` | integer (int32) | sí |  |
-| `certainty` | string | sí |  |
-| `scope` | string | no | Predeterminado: `local`. |
-| `branch` | string, nullable | no |  |
-| `commit` | string, nullable | no |  |
-| `uncommitted` | boolean | no | Predeterminado: `false`. |
+| `documentId` | entero (int64) | sí |  |
+| `projectId` | cadena | sí |  |
+| `source` | cadena | sí |  |
+| `path` | cadena | sí |  |
+| `startLine` | entero (int32) | sí |  |
+| `endLine` | entero (int32) | sí |  |
+| `certainty` | cadena | sí |  |
+| `scope` | cadena | no | Predeterminado: `local`. |
+| `branch` | cadena, admite null | no |  |
+| `commit` | cadena, admite null | no |  |
+| `uncommitted` | booleano | no | Predeterminado: `false`. |
 
 ### `EntitySearchResponse` {#schema-entitysearchresponse}
 
 | Propiedad | Tipo | Obligatorio | Descripción |
 |---|---|---|---|
-| `items` | array of [`EntitySummary`](#schema-entitysummary) | sí |  |
-| `hasMore` | boolean | sí |  |
+| `items` | matriz de [`EntitySummary`](#schema-entitysummary) | sí |  |
+| `hasMore` | booleano | sí |  |
 
 ### `EntitySummary` {#schema-entitysummary}
 
 | Propiedad | Tipo | Obligatorio | Descripción |
 |---|---|---|---|
-| `key` | string | sí |  |
-| `kind` | string | sí |  |
-| `name` | string | sí |  |
-| `qualifiedName` | string, nullable | no |  |
-| `projects` | array of string | sí |  |
+| `key` | cadena | sí |  |
+| `kind` | cadena | sí |  |
+| `name` | cadena | sí |  |
+| `qualifiedName` | cadena, admite null | no |  |
+| `projects` | matriz de cadenas | sí |  |
 | `primaryLocation` | [`EntityLocation`](#schema-entitylocation) | sí |  |
-| `definitions` | integer (int32) | no |  |
-| `certainty` | string | sí |  |
-| `uncommittedOnly` | boolean | no |  |
-| `localOnly` | boolean | no |  |
+| `definitions` | entero (int32) | no |  |
+| `certainty` | cadena | sí |  |
+| `uncommittedOnly` | booleano | no |  |
+| `localOnly` | booleano | no |  |
 
 ### `GraphCompleteness` {#schema-graphcompleteness}
 
 | Propiedad | Tipo | Obligatorio | Descripción |
 |---|---|---|---|
-| `truncated` | boolean | no |  |
-| `unresolvedReferences` | integer (int32) | no |  |
-| `ambiguousReferences` | integer (int32) | no |  |
-| `excludedInferredEdges` | integer (int32) | no |  |
-| `cyclesDetected` | boolean | no |  |
-| `notes` | array of string | no |  |
-| `isComplete` | boolean | no |  |
+| `truncated` | booleano | no |  |
+| `unresolvedReferences` | entero (int32) | no |  |
+| `ambiguousReferences` | entero (int32) | no |  |
+| `excludedInferredEdges` | entero (int32) | no |  |
+| `cyclesDetected` | booleano | no |  |
+| `notes` | matriz de cadenas | no |  |
+| `isComplete` | booleano | no |  |
 
 ### `GraphEdge` {#schema-graphedge}
 
 | Propiedad | Tipo | Obligatorio | Descripción |
 |---|---|---|---|
-| `from` | string | sí |  |
-| `to` | string | sí |  |
-| `kind` | string | sí |  |
-| `certainty` | string | sí |  |
-| `resolution` | string | sí |  |
+| `from` | cadena | sí |  |
+| `to` | cadena | sí |  |
+| `kind` | cadena | sí |  |
+| `certainty` | cadena | sí |  |
+| `resolution` | cadena | sí |  |
 | `evidence` | [`EntityLocation`](#schema-entitylocation) | sí |  |
-| `crossProject` | boolean | no |  |
-| `uncommittedOnly` | boolean | no |  |
-| `localOnly` | boolean | no |  |
+| `crossProject` | booleano | no |  |
+| `uncommittedOnly` | booleano | no |  |
+| `localOnly` | booleano | no |  |
 
 ### `GraphNode` {#schema-graphnode}
 
 | Propiedad | Tipo | Obligatorio | Descripción |
 |---|---|---|---|
-| `key` | string | sí |  |
-| `kind` | string | sí |  |
-| `name` | string | sí |  |
-| `projects` | array of string | no |  |
-| `distance` | integer (int32) | no |  |
-| `resolved` | boolean | no |  |
-| `location` | [`EntityLocation`](#schema-entitylocation), nullable | no |  |
-| `uncommittedOnly` | boolean | no |  |
-| `localOnly` | boolean | no |  |
+| `key` | cadena | sí |  |
+| `kind` | cadena | sí |  |
+| `name` | cadena | sí |  |
+| `projects` | matriz de cadenas | no |  |
+| `distance` | entero (int32) | no |  |
+| `resolved` | booleano | no |  |
+| `location` | [`EntityLocation`](#schema-entitylocation), admite null | no |  |
+| `uncommittedOnly` | booleano | no |  |
+| `localOnly` | booleano | no |  |
 
 ### `GraphResult` {#schema-graphresult}
 
 | Propiedad | Tipo | Obligatorio | Descripción |
 |---|---|---|---|
 | `root` | [`GraphNode`](#schema-graphnode) | sí |  |
-| `direction` | string | sí |  |
-| `depth` | integer (int32) | no |  |
-| `nodes` | array of [`GraphNode`](#schema-graphnode) | no |  |
-| `edges` | array of [`GraphEdge`](#schema-graphedge) | no |  |
-| `cycles` | array of array of string | no |  |
-| `unresolvedEdges` | array of [`GraphEdge`](#schema-graphedge) | no |  |
+| `direction` | cadena | sí |  |
+| `depth` | entero (int32) | no |  |
+| `nodes` | matriz de [`GraphNode`](#schema-graphnode) | no |  |
+| `edges` | matriz de [`GraphEdge`](#schema-graphedge) | no |  |
+| `cycles` | matriz de matriz de cadenas | no |  |
+| `unresolvedEdges` | matriz de [`GraphEdge`](#schema-graphedge) | no |  |
 | `completeness` | [`GraphCompleteness`](#schema-graphcompleteness) | sí |  |
-| `includedCertainty` | string | no |  |
+| `includedCertainty` | cadena | no |  |
 
 ### `HierarchyIssue` {#schema-hierarchyissue}
 
 | Propiedad | Tipo | Obligatorio | Descripción |
 |---|---|---|---|
-| `type` | string | sí |  |
-| `sectionId` | integer (int64) | sí |  |
-| `path` | string | sí |  |
-| `numbering` | string, nullable | sí |  |
-| `message` | string | sí |  |
-| `candidates` | array of string | sí |  |
+| `type` | cadena | sí |  |
+| `sectionId` | entero (int64) | sí |  |
+| `path` | cadena | sí |  |
+| `numbering` | cadena, admite null | sí |  |
+| `message` | cadena | sí |  |
+| `candidates` | matriz de cadenas | sí |  |
 
 ### `HierarchyNode` {#schema-hierarchynode}
 
 | Propiedad | Tipo | Obligatorio | Descripción |
 |---|---|---|---|
-| `sectionId` | integer (int64) | sí |  |
-| `documentId` | integer (int64) | sí |  |
-| `path` | string | sí |  |
-| `numbering` | string, nullable | no |  |
-| `title` | string | sí |  |
-| `level` | integer (int32) | no |  |
-| `startLine` | integer (int32) | no |  |
-| `endLine` | integer (int32) | no |  |
-| `parentResolution` | string | no |  |
-| `issues` | array of string | no |  |
-| `children` | array of [`HierarchyNode`](#schema-hierarchynode) | no |  |
+| `sectionId` | entero (int64) | sí |  |
+| `documentId` | entero (int64) | sí |  |
+| `path` | cadena | sí |  |
+| `numbering` | cadena, admite null | no |  |
+| `title` | cadena | sí |  |
+| `level` | entero (int32) | no |  |
+| `startLine` | entero (int32) | no |  |
+| `endLine` | entero (int32) | no |  |
+| `parentResolution` | cadena | no |  |
+| `issues` | matriz de cadenas | no |  |
+| `children` | matriz de [`HierarchyNode`](#schema-hierarchynode) | no |  |
 
 ### `HierarchyResponse` {#schema-hierarchyresponse}
 
 | Propiedad | Tipo | Obligatorio | Descripción |
 |---|---|---|---|
-| `projectId` | string | sí |  |
-| `roots` | array of [`HierarchyNode`](#schema-hierarchynode) | no |  |
-| `issues` | array of [`HierarchyIssue`](#schema-hierarchyissue) | no |  |
-| `totalSections` | integer (int32) | no |  |
-| `returnedNodes` | integer (int32) | no |  |
-| `truncated` | boolean | no |  |
-| `note` | string | no |  |
+| `projectId` | cadena | sí |  |
+| `roots` | matriz de [`HierarchyNode`](#schema-hierarchynode) | no |  |
+| `issues` | matriz de [`HierarchyIssue`](#schema-hierarchyissue) | no |  |
+| `totalSections` | entero (int32) | no |  |
+| `returnedNodes` | entero (int32) | no |  |
+| `truncated` | booleano | no |  |
+| `note` | cadena | no |  |
 
 ### `ImpactGroup` {#schema-impactgroup}
 
 | Propiedad | Tipo | Obligatorio | Descripción |
 |---|---|---|---|
-| `kind` | string | sí |  |
-| `count` | integer (int32) | sí |  |
-| `items` | array of [`ImpactItem`](#schema-impactitem) | sí |  |
+| `kind` | cadena | sí |  |
+| `count` | entero (int32) | sí |  |
+| `items` | matriz de [`ImpactItem`](#schema-impactitem) | sí |  |
 
 ### `ImpactItem` {#schema-impactitem}
 
 | Propiedad | Tipo | Obligatorio | Descripción |
 |---|---|---|---|
 | `entity` | [`GraphNode`](#schema-graphnode) | sí |  |
-| `distance` | integer (int32) | no |  |
-| `pathCertainty` | string | sí |  |
-| `pathUncommitted` | boolean | no |  |
-| `explanation` | string | sí |  |
-| `path` | array of [`GraphEdge`](#schema-graphedge) | no |  |
+| `distance` | entero (int32) | no |  |
+| `pathCertainty` | cadena | sí |  |
+| `pathUncommitted` | booleano | no |  |
+| `explanation` | cadena | sí |  |
+| `path` | matriz de [`GraphEdge`](#schema-graphedge) | no |  |
 
 ### `ImpactReport` {#schema-impactreport}
 
 | Propiedad | Tipo | Obligatorio | Descripción |
 |---|---|---|---|
 | `target` | [`GraphNode`](#schema-graphnode) | sí |  |
-| `includedParts` | array of [`GraphNode`](#schema-graphnode) | no |  |
-| `affectedProjects` | array of string | no |  |
-| `groups` | array of [`ImpactGroup`](#schema-impactgroup) | no |  |
-| `unresolvedEdges` | array of [`GraphEdge`](#schema-graphedge) | no |  |
-| `cycles` | array of array of string | no |  |
+| `includedParts` | matriz de [`GraphNode`](#schema-graphnode) | no |  |
+| `affectedProjects` | matriz de cadenas | no |  |
+| `groups` | matriz de [`ImpactGroup`](#schema-impactgroup) | no |  |
+| `unresolvedEdges` | matriz de [`GraphEdge`](#schema-graphedge) | no |  |
+| `cycles` | matriz de matriz de cadenas | no |  |
 | `completeness` | [`GraphCompleteness`](#schema-graphcompleteness) | sí |  |
-| `includedCertainty` | string | no |  |
-| `mermaid` | string, nullable | no |  |
-| `disclaimer` | string | no |  |
+| `includedCertainty` | cadena | no |  |
+| `mermaid` | cadena, admite null | no |  |
+| `disclaimer` | cadena | no |  |
 
 ### `IndexProgress` {#schema-indexprogress}
 
 | Propiedad | Tipo | Obligatorio | Descripción |
 |---|---|---|---|
-| `runId` | string (uuid) | sí |  |
-| `projectId` | string | sí |  |
-| `phase` | string | sí |  |
-| `currentSource` | string, nullable | no |  |
-| `currentFile` | string, nullable | no |  |
-| `filesTotal` | integer (int32) | no |  |
-| `filesProcessed` | integer (int32) | no |  |
-| `embeddingsTotal` | integer (int32) | no |  |
-| `embeddingsDone` | integer (int32) | no |  |
-| `errors` | integer (int32) | no |  |
-| `startedAt` | string (date-time) | no |  |
-| `updatedAt` | string (date-time) | no |  |
-| `percent` | number (double) | no |  |
+| `runId` | cadena (uuid) | sí |  |
+| `projectId` | cadena | sí |  |
+| `phase` | cadena | sí |  |
+| `currentSource` | cadena, admite null | no |  |
+| `currentFile` | cadena, admite null | no |  |
+| `filesTotal` | entero (int32) | no |  |
+| `filesProcessed` | entero (int32) | no |  |
+| `embeddingsTotal` | entero (int32) | no |  |
+| `embeddingsDone` | entero (int32) | no |  |
+| `errors` | entero (int32) | no |  |
+| `startedAt` | cadena (date-time) | no |  |
+| `updatedAt` | cadena (date-time) | no |  |
+| `percent` | número (double) | no |  |
 
 ### `IndexRunSummary` {#schema-indexrunsummary}
 
 | Propiedad | Tipo | Obligatorio | Descripción |
 |---|---|---|---|
-| `id` | string (uuid) | sí |  |
-| `projectId` | string | sí |  |
-| `status` | string | sí |  |
-| `trigger` | string | sí |  |
-| `fullRebuild` | boolean | no |  |
-| `queuedAt` | string (date-time) | no |  |
-| `startedAt` | string (date-time), nullable | no |  |
-| `finishedAt` | string (date-time), nullable | no |  |
-| `durationSeconds` | number (double), nullable | no |  |
-| `filesDiscovered` | integer (int32) | no |  |
-| `filesAdded` | integer (int32) | no |  |
-| `filesChanged` | integer (int32) | no |  |
-| `filesUnchanged` | integer (int32) | no |  |
-| `filesDeleted` | integer (int32) | no |  |
-| `filesRenamed` | integer (int32) | no |  |
-| `filesFailed` | integer (int32) | no |  |
-| `filesSkipped` | integer (int32) | no |  |
-| `chunksEmbedded` | integer (int32) | no |  |
-| `embeddingsPending` | integer (int32) | no |  |
-| `entitiesExtracted` | integer (int32) | no |  |
-| `relationsExtracted` | integer (int32) | no |  |
-| `summary` | string, nullable | no |  |
-| `error` | string, nullable | no |  |
-| `requestedBy` | string, nullable | no |  |
-| `timings` | [`IndexRunTimings`](#schema-indexruntimings), nullable | no |  |
+| `id` | cadena (uuid) | sí |  |
+| `projectId` | cadena | sí |  |
+| `status` | cadena | sí |  |
+| `trigger` | cadena | sí |  |
+| `fullRebuild` | booleano | no |  |
+| `queuedAt` | cadena (date-time) | no |  |
+| `startedAt` | cadena (date-time), admite null | no |  |
+| `finishedAt` | cadena (date-time), admite null | no |  |
+| `durationSeconds` | número (double), admite null | no |  |
+| `filesDiscovered` | entero (int32) | no |  |
+| `filesAdded` | entero (int32) | no |  |
+| `filesChanged` | entero (int32) | no |  |
+| `filesUnchanged` | entero (int32) | no |  |
+| `filesDeleted` | entero (int32) | no |  |
+| `filesRenamed` | entero (int32) | no |  |
+| `filesFailed` | entero (int32) | no |  |
+| `filesSkipped` | entero (int32) | no |  |
+| `chunksEmbedded` | entero (int32) | no |  |
+| `embeddingsPending` | entero (int32) | no |  |
+| `entitiesExtracted` | entero (int32) | no |  |
+| `relationsExtracted` | entero (int32) | no |  |
+| `summary` | cadena, admite null | no |  |
+| `error` | cadena, admite null | no |  |
+| `requestedBy` | cadena, admite null | no |  |
+| `timings` | [`IndexRunTimings`](#schema-indexruntimings), admite null | no |  |
 
 ### `IndexRunTimings` {#schema-indexruntimings}
 
 | Propiedad | Tipo | Obligatorio | Descripción |
 |---|---|---|---|
-| `queueWaitMs` | number (double), nullable | no |  |
-| `scanMs` | integer (int64) | no |  |
-| `readMs` | integer (int64) | no |  |
-| `parseMs` | integer (int64) | no |  |
-| `storeMs` | integer (int64) | no |  |
-| `corpusMs` | integer (int64) | no |  |
-| `linkMs` | integer (int64) | no |  |
-| `embedMs` | integer (int64) | no |  |
-| `bytesRead` | integer (int64) | no |  |
-| `cpuTimeMs` | integer (int64) | no |  |
-| `cpuPercent` | number (double), nullable | no |  |
-| `peakWorkingSetBytes` | integer (int64) | no |  |
-| `filesPerSecond` | number (double), nullable | no |  |
-| `embeddingsPerSecond` | number (double), nullable | no |  |
+| `queueWaitMs` | número (double), admite null | no |  |
+| `scanMs` | entero (int64) | no |  |
+| `readMs` | entero (int64) | no |  |
+| `parseMs` | entero (int64) | no |  |
+| `storeMs` | entero (int64) | no |  |
+| `corpusMs` | entero (int64) | no |  |
+| `linkMs` | entero (int64) | no |  |
+| `embedMs` | entero (int64) | no |  |
+| `bytesRead` | entero (int64) | no |  |
+| `cpuTimeMs` | entero (int64) | no |  |
+| `cpuPercent` | número (double), admite null | no |  |
+| `peakWorkingSetBytes` | entero (int64) | no |  |
+| `filesPerSecond` | número (double), admite null | no |  |
+| `embeddingsPerSecond` | número (double), admite null | no |  |
 
 ### `IndexingStatus` {#schema-indexingstatus}
 
 | Propiedad | Tipo | Obligatorio | Descripción |
 |---|---|---|---|
-| `projects` | array of [`ProjectIndexingStatus`](#schema-projectindexingstatus) | no |  |
-| `recentRuns` | array of [`IndexRunSummary`](#schema-indexrunsummary) | no |  |
+| `projects` | matriz de [`ProjectIndexingStatus`](#schema-projectindexingstatus) | no |  |
+| `recentRuns` | matriz de [`IndexRunSummary`](#schema-indexrunsummary) | no |  |
 
 ### `OutlineItem` {#schema-outlineitem}
 
 | Propiedad | Tipo | Obligatorio | Descripción |
 |---|---|---|---|
-| `numbering` | string, nullable | sí |  |
-| `title` | string | sí |  |
-| `level` | integer (int32) | sí |  |
-| `startLine` | integer (int32) | sí |  |
-| `endLine` | integer (int32) | sí |  |
+| `numbering` | cadena, admite null | sí |  |
+| `title` | cadena | sí |  |
+| `level` | entero (int32) | sí |  |
+| `startLine` | entero (int32) | sí |  |
+| `endLine` | entero (int32) | sí |  |
 
 ### `ProjectFailure` {#schema-projectfailure}
 
 | Propiedad | Tipo | Obligatorio | Descripción |
 |---|---|---|---|
-| `projectId` | string | sí |  |
-| `reason` | string | sí |  |
+| `projectId` | cadena | sí |  |
+| `reason` | cadena | sí |  |
 
 ### `ProjectFolderInfo` {#schema-projectfolderinfo}
 
 | Propiedad | Tipo | Obligatorio | Descripción |
 |---|---|---|---|
-| `id` | string (uuid) | sí |  |
-| `name` | string | sí |  |
-| `kind` | string | sí |  |
-| `enabled` | boolean | no |  |
-| `path` | string, nullable | no |  |
-| `gitMode` | string | sí |  |
-| `gitRef` | string, nullable | no |  |
-| `scope` | string | no |  |
-| `lastIndexedAt` | string (date-time), nullable | no |  |
-| `lastIndexedBranch` | string, nullable | no |  |
-| `lastIndexedCommit` | string, nullable | no |  |
+| `id` | cadena (uuid) | sí |  |
+| `name` | cadena | sí |  |
+| `kind` | cadena | sí |  |
+| `enabled` | booleano | no |  |
+| `path` | cadena, admite null | no |  |
+| `gitMode` | cadena | sí |  |
+| `gitRef` | cadena, admite null | no |  |
+| `scope` | cadena | no |  |
+| `lastIndexedAt` | cadena (date-time), admite null | no |  |
+| `lastIndexedBranch` | cadena, admite null | no |  |
+| `lastIndexedCommit` | cadena, admite null | no |  |
 
 ### `ProjectIndexingStatus` {#schema-projectindexingstatus}
 
 | Propiedad | Tipo | Obligatorio | Descripción |
 |---|---|---|---|
-| `projectId` | string | sí |  |
-| `running` | boolean | no |  |
-| `progress` | [`IndexProgress`](#schema-indexprogress), nullable | no |  |
-| `lastRun` | [`IndexRunSummary`](#schema-indexrunsummary), nullable | no |  |
-| `lastSuccessfulRun` | [`IndexRunSummary`](#schema-indexrunsummary), nullable | no |  |
-| `queuedRuns` | integer (int32) | no |  |
-| `documents` | integer (int64) | no |  |
-| `embeddedChunks` | integer (int64) | no |  |
-| `chunks` | integer (int64) | no |  |
-| `unresolvedRelations` | integer (int64) | no |  |
-| `recentProblems` | array of [`DiagnosticSummary`](#schema-diagnosticsummary) | no |  |
+| `projectId` | cadena | sí |  |
+| `running` | booleano | no |  |
+| `progress` | [`IndexProgress`](#schema-indexprogress), admite null | no |  |
+| `lastRun` | [`IndexRunSummary`](#schema-indexrunsummary), admite null | no |  |
+| `lastSuccessfulRun` | [`IndexRunSummary`](#schema-indexrunsummary), admite null | no |  |
+| `queuedRuns` | entero (int32) | no |  |
+| `documents` | entero (int64) | no |  |
+| `embeddedChunks` | entero (int64) | no |  |
+| `chunks` | entero (int64) | no |  |
+| `unresolvedRelations` | entero (int64) | no |  |
+| `recentProblems` | matriz de [`DiagnosticSummary`](#schema-diagnosticsummary) | no |  |
 
 ### `ProjectInformation` {#schema-projectinformation}
 
 | Propiedad | Tipo | Obligatorio | Descripción |
 |---|---|---|---|
-| `id` | string | sí |  |
-| `name` | string | sí |  |
-| `description` | string, nullable | no |  |
-| `enabled` | boolean | no |  |
-| `indexingMode` | string | no |  |
-| `folders` | array of [`ProjectFolderInfo`](#schema-projectfolderinfo) | no |  |
-| `linkedProjects` | array of string | no |  |
-| `documents` | integer (int64) | no |  |
-| `chunks` | integer (int64) | no |  |
-| `entities` | integer (int64) | no |  |
-| `relations` | integer (int64) | no |  |
-| `unresolvedRelations` | integer (int64) | no |  |
-| `embeddedChunks` | integer (int64) | no |  |
-| `documentsByKind` | map of string to integer (int64) | no |  |
-| `entitiesByKind` | map of string to integer (int64) | no |  |
-| `relationsByCertainty` | map of string to integer (int64) | no |  |
-| `lastIndexedAt` | string (date-time), nullable | no |  |
-| `lastRunStatus` | string, nullable | no |  |
-| `embeddingModel` | string, nullable | no |  |
-| `storage` | string, nullable | no |  |
-| `subProjects` | [`SubProjectsSummary`](#schema-subprojectssummary), nullable | no |  |
+| `id` | cadena | sí |  |
+| `name` | cadena | sí |  |
+| `description` | cadena, admite null | no |  |
+| `enabled` | booleano | no |  |
+| `indexingMode` | cadena | no |  |
+| `folders` | matriz de [`ProjectFolderInfo`](#schema-projectfolderinfo) | no |  |
+| `linkedProjects` | matriz de cadenas | no |  |
+| `documents` | entero (int64) | no |  |
+| `chunks` | entero (int64) | no |  |
+| `entities` | entero (int64) | no |  |
+| `relations` | entero (int64) | no |  |
+| `unresolvedRelations` | entero (int64) | no |  |
+| `embeddedChunks` | entero (int64) | no |  |
+| `documentsByKind` | mapa de cadenas a valores de tipo entero (int64) | no |  |
+| `entitiesByKind` | mapa de cadenas a valores de tipo entero (int64) | no |  |
+| `relationsByCertainty` | mapa de cadenas a valores de tipo entero (int64) | no |  |
+| `lastIndexedAt` | cadena (date-time), admite null | no |  |
+| `lastRunStatus` | cadena, admite null | no |  |
+| `embeddingModel` | cadena, admite null | no |  |
+| `storage` | cadena, admite null | no |  |
+| `subProjects` | [`SubProjectsSummary`](#schema-subprojectssummary), admite null | no |  |
 
 ### `RelatedEntitySummary` {#schema-relatedentitysummary}
 
 | Propiedad | Tipo | Obligatorio | Descripción |
 |---|---|---|---|
-| `key` | string | sí |  |
-| `kind` | string | sí |  |
-| `name` | string | sí |  |
-| `projectId` | string | sí |  |
-| `documentId` | integer (int64) | sí |  |
-| `location` | string | sí |  |
-| `relations` | array of string | sí |  |
+| `key` | cadena | sí |  |
+| `kind` | cadena | sí |  |
+| `name` | cadena | sí |  |
+| `projectId` | cadena | sí |  |
+| `documentId` | entero (int64) | sí |  |
+| `location` | cadena | sí |  |
+| `relations` | matriz de cadenas | sí |  |
 
 ### `RelationshipItem` {#schema-relationshipitem}
 
 | Propiedad | Tipo | Obligatorio | Descripción |
 |---|---|---|---|
-| `kind` | string | sí |  |
-| `direction` | string | sí |  |
-| `otherKey` | string | sí |  |
-| `otherName` | string, nullable | no |  |
-| `otherKind` | string, nullable | no |  |
-| `certainty` | string | sí |  |
-| `resolution` | string | sí |  |
+| `kind` | cadena | sí |  |
+| `direction` | cadena | sí |  |
+| `otherKey` | cadena | sí |  |
+| `otherName` | cadena, admite null | no |  |
+| `otherKind` | cadena, admite null | no |  |
+| `certainty` | cadena | sí |  |
+| `resolution` | cadena | sí |  |
 | `evidence` | [`EntityLocation`](#schema-entitylocation) | sí |  |
-| `description` | string, nullable | no |  |
-| `crossProject` | boolean | no |  |
-| `uncommittedOnly` | boolean | no |  |
-| `localOnly` | boolean | no |  |
+| `description` | cadena, admite null | no |  |
+| `crossProject` | booleano | no |  |
+| `uncommittedOnly` | booleano | no |  |
+| `localOnly` | booleano | no |  |
 
 ### `SearchResponse` {#schema-searchresponse}
 
 | Propiedad | Tipo | Obligatorio | Descripción |
 |---|---|---|---|
-| `query` | string | sí |  |
-| `modeRequested` | string | sí |  |
-| `modeUsed` | string | sí |  |
-| `page` | integer (int32) | no |  |
-| `pageSize` | integer (int32) | no |  |
-| `totalResults` | integer (int32) | no |  |
-| `hasMore` | boolean | no |  |
-| `projectsSearched` | array of string | no |  |
-| `results` | array of [`SearchResultItem`](#schema-searchresultitem) | no |  |
-| `relatedEntities` | array of [`RelatedEntitySummary`](#schema-relatedentitysummary) | no |  |
-| `warnings` | array of string | no |  |
-| `elapsedMs` | integer (int64) | no |  |
-| `projects` | array of [`SearchedProject`](#schema-searchedproject) | no |  |
-| `failedProjects` | array of [`ProjectFailure`](#schema-projectfailure) | no |  |
-| `partial` | boolean | no |  |
+| `query` | cadena | sí |  |
+| `modeRequested` | cadena | sí |  |
+| `modeUsed` | cadena | sí |  |
+| `page` | entero (int32) | no |  |
+| `pageSize` | entero (int32) | no |  |
+| `totalResults` | entero (int32) | no |  |
+| `hasMore` | booleano | no |  |
+| `projectsSearched` | matriz de cadenas | no |  |
+| `results` | matriz de [`SearchResultItem`](#schema-searchresultitem) | no |  |
+| `relatedEntities` | matriz de [`RelatedEntitySummary`](#schema-relatedentitysummary) | no |  |
+| `warnings` | matriz de cadenas | no |  |
+| `elapsedMs` | entero (int64) | no |  |
+| `projects` | matriz de [`SearchedProject`](#schema-searchedproject) | no |  |
+| `failedProjects` | matriz de [`ProjectFailure`](#schema-projectfailure) | no |  |
+| `partial` | booleano | no |  |
 
 ### `SearchResultItem` {#schema-searchresultitem}
 
 | Propiedad | Tipo | Obligatorio | Descripción |
 |---|---|---|---|
-| `documentId` | integer (int64) | sí |  |
-| `chunkId` | integer (int64) | sí |  |
-| `projectId` | string | sí |  |
-| `source` | string | sí |  |
-| `path` | string | sí |  |
-| `title` | string | sí |  |
-| `kind` | string | sí |  |
-| `headingPath` | string, nullable | no |  |
-| `startLine` | integer (int32) | no |  |
-| `endLine` | integer (int32) | no |  |
-| `excerpt` | string | sí |  |
-| `excerptStartLine` | integer (int32) | no |  |
-| `excerptEndLine` | integer (int32) | no |  |
-| `score` | number (double) | no |  |
-| `matchedBy` | string | sí |  |
-| `branch` | string, nullable | no |  |
-| `commit` | string, nullable | no |  |
-| `uncommitted` | boolean | no |  |
-| `scope` | string | no |  |
-| `otherMatchesInDocument` | integer (int32) | no |  |
-| `projectName` | string, nullable | no |  |
-| `storage` | string, nullable | no |  |
-| `citation` | string, nullable | no |  |
-| `alsoFoundIn` | array of [`DuplicateLocation`](#schema-duplicatelocation) | no |  |
+| `documentId` | entero (int64) | sí |  |
+| `chunkId` | entero (int64) | sí |  |
+| `projectId` | cadena | sí |  |
+| `source` | cadena | sí |  |
+| `path` | cadena | sí |  |
+| `title` | cadena | sí |  |
+| `kind` | cadena | sí |  |
+| `headingPath` | cadena, admite null | no |  |
+| `startLine` | entero (int32) | no |  |
+| `endLine` | entero (int32) | no |  |
+| `excerpt` | cadena | sí |  |
+| `excerptStartLine` | entero (int32) | no |  |
+| `excerptEndLine` | entero (int32) | no |  |
+| `score` | número (double) | no |  |
+| `matchedBy` | cadena | sí |  |
+| `branch` | cadena, admite null | no |  |
+| `commit` | cadena, admite null | no |  |
+| `uncommitted` | booleano | no |  |
+| `scope` | cadena | no |  |
+| `otherMatchesInDocument` | entero (int32) | no |  |
+| `projectName` | cadena, admite null | no |  |
+| `storage` | cadena, admite null | no |  |
+| `citation` | cadena, admite null | no |  |
+| `alsoFoundIn` | matriz de [`DuplicateLocation`](#schema-duplicatelocation) | no |  |
 
 ### `SearchedProject` {#schema-searchedproject}
 
 | Propiedad | Tipo | Obligatorio | Descripción |
 |---|---|---|---|
-| `id` | string | sí |  |
-| `name` | string, nullable | no |  |
-| `storage` | string, nullable | no |  |
-| `status` | string | sí |  |
-| `error` | string, nullable | no |  |
+| `id` | cadena | sí |  |
+| `name` | cadena, admite null | no |  |
+| `storage` | cadena, admite null | no |  |
+| `status` | cadena | sí |  |
+| `error` | cadena, admite null | no |  |
 
 ### `SubProjectBrief` {#schema-subprojectbrief}
 
 | Propiedad | Tipo | Obligatorio | Descripción |
 |---|---|---|---|
-| `name` | string | sí |  |
-| `type` | string | sí |  |
-| `ecosystem` | string | sí |  |
+| `name` | cadena | sí |  |
+| `type` | cadena | sí |  |
+| `ecosystem` | cadena | sí |  |
 
 ### `SubProjectsSummary` {#schema-subprojectssummary}
 
 | Propiedad | Tipo | Obligatorio | Descripción |
 |---|---|---|---|
-| `count` | integer (int32) | no |  |
-| `items` | array of [`SubProjectBrief`](#schema-subprojectbrief) | no |  |
-| `hint` | string | no |  |
+| `count` | entero (int32) | no |  |
+| `items` | matriz de [`SubProjectBrief`](#schema-subprojectbrief) | no |  |
+| `hint` | cadena | no |  |
 
 ### `TableColumnInfo` {#schema-tablecolumninfo}
 
 | Propiedad | Tipo | Obligatorio | Descripción |
 |---|---|---|---|
-| `name` | string | sí |  |
-| `dataType` | string, nullable | no |  |
-| `nullable` | boolean, nullable | no |  |
-| `primaryKey` | boolean | no |  |
-| `foreignKey` | boolean | no |  |
-| `references` | string, nullable | no |  |
-| `description` | string, nullable | no |  |
-| `sources` | array of string | no |  |
+| `name` | cadena | sí |  |
+| `dataType` | cadena, admite null | no |  |
+| `nullable` | booleano, admite null | no |  |
+| `primaryKey` | booleano | no |  |
+| `foreignKey` | booleano | no |  |
+| `references` | cadena, admite null | no |  |
+| `description` | cadena, admite null | no |  |
+| `sources` | matriz de cadenas | no |  |
 
 ### `TableDetails` {#schema-tabledetails}
 
 | Propiedad | Tipo | Obligatorio | Descripción |
 |---|---|---|---|
 | `table` | [`EntitySummary`](#schema-entitysummary) | sí |  |
-| `definitions` | array of [`EntityDefinition`](#schema-entitydefinition) | no |  |
-| `columns` | array of [`TableColumnInfo`](#schema-tablecolumninfo) | no |  |
-| `foreignKeys` | array of [`RelationshipItem`](#schema-relationshipitem) | no |  |
-| `referencedBy` | array of [`RelationshipItem`](#schema-relationshipitem) | no |  |
-| `indexes` | array of [`RelationshipItem`](#schema-relationshipitem) | no |  |
-| `triggers` | array of [`RelationshipItem`](#schema-relationshipitem) | no |  |
-| `usedBy` | array of [`RelationshipItem`](#schema-relationshipitem) | no |  |
-| `documentation` | array of [`RelationshipItem`](#schema-relationshipitem) | no |  |
-| `notes` | array of string | no |  |
+| `definitions` | matriz de [`EntityDefinition`](#schema-entitydefinition) | no |  |
+| `columns` | matriz de [`TableColumnInfo`](#schema-tablecolumninfo) | no |  |
+| `foreignKeys` | matriz de [`RelationshipItem`](#schema-relationshipitem) | no |  |
+| `referencedBy` | matriz de [`RelationshipItem`](#schema-relationshipitem) | no |  |
+| `indexes` | matriz de [`RelationshipItem`](#schema-relationshipitem) | no |  |
+| `triggers` | matriz de [`RelationshipItem`](#schema-relationshipitem) | no |  |
+| `usedBy` | matriz de [`RelationshipItem`](#schema-relationshipitem) | no |  |
+| `documentation` | matriz de [`RelationshipItem`](#schema-relationshipitem) | no |  |
+| `notes` | matriz de cadenas | no |  |
 
 {/* END GENERATED API REFERENCE */}

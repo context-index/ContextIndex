@@ -43,9 +43,9 @@ PostgreSQL: por servidor, os pools deste processo (base de dados de gestão, tab
 
 **Parâmetros**
 
-| Nome | Em | Tipo | Obrigatório | Predefinição | Descrição |
+| Nome | Localização | Tipo | Obrigatório | Predefinição | Descrição |
 |---|---|---|---|---|---|
-| `processes` | consulta | inteiro (int32) | não | `2` | Processos do ContextIndex que se ligam aos mesmos servidores (anfitriões web, comandos da CLI em segundo plano, servidores MCP stdio); cada um tem os seus próprios pools.<br/>Intervalo: 1 a 1000. |
+| `processes` | consulta | inteiro (int32) | não | `2` | Processos do ContextIndex que se ligam aos mesmos servidores (anfitriões web, comandos CLI em segundo plano, servidores MCP stdio); cada um tem os seus próprios pools.<br/>Intervalo: de 1 até 1000. |
 
 **Respostas**
 
@@ -110,9 +110,9 @@ postgresql requer a ligação do PostgreSQL guardada; se a respetiva função de
 
 **Parâmetros**
 
-| Nome | Em | Tipo | Obrigatório | Predefinição | Descrição |
+| Nome | Localização | Tipo | Obrigatório | Predefinição | Descrição |
 |---|---|---|---|---|---|
-| `X-Requested-With` | cabeçalho | cadeia de caracteres, um de `ContextIndex` | sim | `ContextIndex` | Proteção CSRF da sessão do navegador: os pedidos que alteram o estado têm de enviar exatamente este cabeçalho e este valor (pré-preenchido aqui). |
+| `X-Requested-With` | cabeçalho | cadeia de caracteres, um dos valores `ContextIndex` | sim | `ContextIndex` | Proteção CSRF da sessão do navegador: os pedidos que alteram o estado têm de enviar exatamente este cabeçalho e este valor (pré-preenchido aqui). |
 
 **Corpo do pedido** (obrigatório)
 
@@ -120,7 +120,7 @@ postgresql requer a ligação do PostgreSQL guardada; se a respetiva função de
 |---|---|
 | `application/json` | [`ProjectStorageDefaults`](#schema-projectstoragedefaults) |
 
-Exemplo (os novos projetos utilizam SQLite):
+Exemplo (Os novos projetos utilizam SQLite):
 
 ```json
 {
@@ -163,7 +163,7 @@ Bases de dados de projeto (ativas, retiradas após uma migração, com falha) co
 
 **Parâmetros**
 
-| Nome | Em | Tipo | Obrigatório | Predefinição | Descrição |
+| Nome | Localização | Tipo | Obrigatório | Predefinição | Descrição |
 |---|---|---|---|---|---|
 | `projectId` | consulta | cadeia de caracteres | não |  | Apenas este projeto (ID do projeto). Omita para todos os projetos a que pode aceder. |
 
@@ -171,7 +171,7 @@ Bases de dados de projeto (ativas, retiradas após uma migração, com falha) co
 
 | Estado | Significado | Corpo |
 |---|---|---|
-| `200` | OK | `application/json`: matriz de [`ProjectDatabaseView`](#schema-projectdatabaseview) |
+| `200` | OK | `application/json`: array de [`ProjectDatabaseView`](#schema-projectdatabaseview) |
 | `400` | Pedido inválido | `application/problem+json`: [detalhes do problema](../errors#the-format) |
 | `401` | Não autorizado | `application/problem+json`: [detalhes do problema](../errors#the-format) |
 | `403` | Proibido | `application/problem+json`: [detalhes do problema](../errors#the-format) |
@@ -199,11 +199,11 @@ Remover permanentemente uma base de dados de projeto retirada ou com falha (conf
 
 **Parâmetros**
 
-| Nome | Em | Tipo | Obrigatório | Predefinição | Descrição |
+| Nome | Localização | Tipo | Obrigatório | Predefinição | Descrição |
 |---|---|---|---|---|---|
 | `id` | caminho | cadeia de caracteres (uuid) | sim |  | ID da base de dados do projeto (id em GET /api/v1/admin/storage/databases). |
 | `confirmProjectName` | consulta | cadeia de caracteres | não |  | O nome do projeto, introduzido novamente para confirmar a remoção permanente. |
-| `X-Requested-With` | cabeçalho | cadeia de caracteres, um de `ContextIndex` | sim | `ContextIndex` | Proteção CSRF da sessão do navegador: os pedidos que alteram o estado têm de enviar exatamente este cabeçalho e este valor (pré-preenchido aqui). |
+| `X-Requested-With` | cabeçalho | cadeia de caracteres, um dos valores `ContextIndex` | sim | `ContextIndex` | Proteção CSRF da sessão do navegador: os pedidos que alteram o estado têm de enviar exatamente este cabeçalho e este valor (pré-preenchido aqui). |
 
 **Respostas**
 
@@ -238,7 +238,7 @@ Migrações de bases de dados e tarefas de reindexação (mais recentes primeiro
 
 **Parâmetros**
 
-| Nome | Em | Tipo | Obrigatório | Predefinição | Descrição |
+| Nome | Localização | Tipo | Obrigatório | Predefinição | Descrição |
 |---|---|---|---|---|---|
 | `projectId` | consulta | cadeia de caracteres | não |  | Apenas este projeto (ID do projeto). Omita para todos os projetos a que pode aceder. |
 | `limit` | consulta | inteiro (int32) | não |  | Número máximo de itens a devolver.<br/>Intervalo: de 1 até ao limite do servidor. |
@@ -247,7 +247,7 @@ Migrações de bases de dados e tarefas de reindexação (mais recentes primeiro
 
 | Estado | Significado | Corpo |
 |---|---|---|
-| `200` | OK | `application/json`: matriz de [`StorageJobView`](#schema-storagejobview) |
+| `200` | OK | `application/json`: array de [`StorageJobView`](#schema-storagejobview) |
 | `400` | Pedido inválido | `application/problem+json`: [detalhes do problema](../errors#the-format) |
 | `401` | Não autorizado | `application/problem+json`: [detalhes do problema](../errors#the-format) |
 | `403` | Proibido | `application/problem+json`: [detalhes do problema](../errors#the-format) |
@@ -274,7 +274,7 @@ Progresso, relatório de validação e erros de uma alteração da base de dados
 
 **Parâmetros**
 
-| Nome | Em | Tipo | Obrigatório | Predefinição | Descrição |
+| Nome | Localização | Tipo | Obrigatório | Predefinição | Descrição |
 |---|---|---|---|---|---|
 | `id` | caminho | cadeia de caracteres (uuid) | sim |  | ID da tarefa de armazenamento (alteração da base de dados ou reindexação). |
 
@@ -309,7 +309,7 @@ Fornecedor da base de dados, estado, tamanho, última verificação de ligação
 
 **Parâmetros**
 
-| Nome | Em | Tipo | Obrigatório | Predefinição | Descrição |
+| Nome | Localização | Tipo | Obrigatório | Predefinição | Descrição |
 |---|---|---|---|---|---|
 | `projectId` | caminho | cadeia de caracteres | sim |  | ID do projeto (slug em minúsculas, o ID mostrado em Projetos). |
 
@@ -345,10 +345,10 @@ Verificar agora a ligação à base de dados do projeto.
 
 **Parâmetros**
 
-| Nome | Em | Tipo | Obrigatório | Predefinição | Descrição |
+| Nome | Localização | Tipo | Obrigatório | Predefinição | Descrição |
 |---|---|---|---|---|---|
 | `projectId` | caminho | cadeia de caracteres | sim |  | ID do projeto (slug em minúsculas, o ID mostrado em Projetos). |
-| `X-Requested-With` | cabeçalho | cadeia de caracteres, um de `ContextIndex` | sim | `ContextIndex` | Proteção CSRF da sessão do navegador: os pedidos que alteram o estado têm de enviar exatamente este cabeçalho e este valor (pré-preenchido aqui). |
+| `X-Requested-With` | cabeçalho | cadeia de caracteres, um dos valores `ContextIndex` | sim | `ContextIndex` | Proteção CSRF da sessão do navegador: os pedidos que alteram o estado têm de enviar exatamente este cabeçalho e este valor (pré-preenchido aqui). |
 
 **Respostas**
 
@@ -384,10 +384,10 @@ Verificar o destino, estimar o tamanho e a duração e listar avisos antes de al
 
 **Parâmetros**
 
-| Nome | Em | Tipo | Obrigatório | Predefinição | Descrição |
+| Nome | Localização | Tipo | Obrigatório | Predefinição | Descrição |
 |---|---|---|---|---|---|
 | `projectId` | caminho | cadeia de caracteres | sim |  | ID do projeto (slug em minúsculas, o ID mostrado em Projetos). |
-| `X-Requested-With` | cabeçalho | cadeia de caracteres, um de `ContextIndex` | sim | `ContextIndex` | Proteção CSRF da sessão do navegador: os pedidos que alteram o estado têm de enviar exatamente este cabeçalho e este valor (pré-preenchido aqui). |
+| `X-Requested-With` | cabeçalho | cadeia de caracteres, um dos valores `ContextIndex` | sim | `ContextIndex` | Proteção CSRF da sessão do navegador: os pedidos que alteram o estado têm de enviar exatamente este cabeçalho e este valor (pré-preenchido aqui). |
 
 **Corpo do pedido** (obrigatório)
 
@@ -395,7 +395,7 @@ Verificar o destino, estimar o tamanho e a duração e listar avisos antes de al
 |---|---|
 | `application/json` | [`StoragePlanRequest`](#schema-storageplanrequest) |
 
-Exemplo (copiar para PostgreSQL):
+Exemplo (Copiar para o PostgreSQL):
 
 ```json
 {
@@ -442,10 +442,10 @@ Requer confirmed=true e confirmProjectName igual ao nome do projeto. A base de d
 
 **Parâmetros**
 
-| Nome | Em | Tipo | Obrigatório | Predefinição | Descrição |
+| Nome | Localização | Tipo | Obrigatório | Predefinição | Descrição |
 |---|---|---|---|---|---|
 | `projectId` | caminho | cadeia de caracteres | sim |  | ID do projeto (slug em minúsculas, o ID mostrado em Projetos). |
-| `X-Requested-With` | cabeçalho | cadeia de caracteres, um de `ContextIndex` | sim | `ContextIndex` | Proteção CSRF da sessão do navegador: os pedidos que alteram o estado têm de enviar exatamente este cabeçalho e este valor (pré-preenchido aqui). |
+| `X-Requested-With` | cabeçalho | cadeia de caracteres, um dos valores `ContextIndex` | sim | `ContextIndex` | Proteção CSRF da sessão do navegador: os pedidos que alteram o estado têm de enviar exatamente este cabeçalho e este valor (pré-preenchido aqui). |
 
 **Corpo do pedido** (obrigatório)
 
@@ -453,7 +453,7 @@ Requer confirmed=true e confirmProjectName igual ao nome do projeto. A base de d
 |---|---|
 | `application/json` | [`StorageChangeRequest`](#schema-storagechangerequest) |
 
-Exemplo (Copiar os dados para PostgreSQL):
+Exemplo (Copiar os dados para o PostgreSQL):
 
 ```json
 {
@@ -500,10 +500,10 @@ Reverter para uma base de dados retirada do projeto (ou para a base de dados par
 
 **Parâmetros**
 
-| Nome | Em | Tipo | Obrigatório | Predefinição | Descrição |
+| Nome | Localização | Tipo | Obrigatório | Predefinição | Descrição |
 |---|---|---|---|---|---|
 | `projectId` | caminho | cadeia de caracteres | sim |  | ID do projeto (slug em minúsculas, o ID mostrado em Projetos). |
-| `X-Requested-With` | cabeçalho | cadeia de caracteres, um de `ContextIndex` | sim | `ContextIndex` | Proteção CSRF da sessão do navegador: os pedidos que alteram o estado têm de enviar exatamente este cabeçalho e este valor (pré-preenchido aqui). |
+| `X-Requested-With` | cabeçalho | cadeia de caracteres, um dos valores `ContextIndex` | sim | `ContextIndex` | Proteção CSRF da sessão do navegador: os pedidos que alteram o estado têm de enviar exatamente este cabeçalho e este valor (pré-preenchido aqui). |
 
 **Corpo do pedido** (obrigatório)
 
@@ -511,7 +511,7 @@ Reverter para uma base de dados retirada do projeto (ou para a base de dados par
 |---|---|
 | `application/json` | [`StorageRevertRequest`](#schema-storagerevertrequest) |
 
-Exemplo (Voltar a uma base de dados desativada):
+Exemplo (Regressar a uma base de dados retirada):
 
 ```json
 {
@@ -556,10 +556,10 @@ Remover as linhas que um projeto deixou na base de dados partilhada depois de pa
 
 **Parâmetros**
 
-| Nome | Em | Tipo | Obrigatório | Predefinição | Descrição |
+| Nome | Localização | Tipo | Obrigatório | Predefinição | Descrição |
 |---|---|---|---|---|---|
 | `projectId` | caminho | cadeia de caracteres | sim |  | ID do projeto (slug em minúsculas, o ID mostrado em Projetos). |
-| `X-Requested-With` | cabeçalho | cadeia de caracteres, um de `ContextIndex` | sim | `ContextIndex` | Proteção CSRF da sessão do navegador: os pedidos que alteram o estado têm de enviar exatamente este cabeçalho e este valor (pré-preenchido aqui). |
+| `X-Requested-With` | cabeçalho | cadeia de caracteres, um dos valores `ContextIndex` | sim | `ContextIndex` | Proteção CSRF da sessão do navegador: os pedidos que alteram o estado têm de enviar exatamente este cabeçalho e este valor (pré-preenchido aqui). |
 
 **Corpo do pedido** (obrigatório)
 
@@ -642,7 +642,7 @@ Os objetos JSON dos pedidos e das respostas desta página. Os nomes das propried
 | Propriedade | Tipo | Obrigatório | Descrição |
 |---|---|---|---|
 | `connections` | [`DatabaseConnectionsReport`](#schema-databaseconnectionsreport) | sim |  |
-| `budgets` | mapa de cadeias de caracteres para [`ConnectionBudget`](#schema-connectionbudget) | sim |  |
+| `budgets` | mapa de cadeias de caracteres para valores do tipo [`ConnectionBudget`](#schema-connectionbudget) | sim |  |
 
 ### `KnowledgeCounts` {#schema-knowledgecounts}
 
@@ -654,7 +654,7 @@ Os objetos JSON dos pedidos e das respostas desta página. Os nomes das propried
 | `entities` | inteiro (int64) | não |  |
 | `relations` | inteiro (int64) | não |  |
 | `resolvedRelations` | inteiro (int64) | não |  |
-| `embeddingsByModel` | mapa de cadeias de caracteres para inteiros (int64) | não |  |
+| `embeddingsByModel` | mapa de cadeias de caracteres para valores do tipo inteiro (int64) | não |  |
 | `contentBytes` | inteiro (int64) | não |  |
 | `documentFingerprint` | cadeia de caracteres | não |  |
 
@@ -844,7 +844,7 @@ Os objetos JSON dos pedidos e das respostas desta página. Os nomes das propried
 
 ### `StorageLayout` {#schema-storagelayout}
 
-Tipo: um de `Shared`, `Dedicated`.
+Tipo: um dos valores `Shared`, `Dedicated`.
 
 ### `StoragePlanRequest` {#schema-storageplanrequest}
 
@@ -855,7 +855,7 @@ Tipo: um de `Shared`, `Dedicated`.
 
 ### `StorageProviderKind` {#schema-storageproviderkind}
 
-Tipo: um de `Sqlite`, `PostgreSql`.
+Tipo: um dos valores `Sqlite`, `PostgreSql`.
 
 ### `StorageRevertRequest` {#schema-storagerevertrequest}
 

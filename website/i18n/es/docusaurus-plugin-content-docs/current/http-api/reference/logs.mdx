@@ -35,32 +35,32 @@ Buscar en las entradas de registro almacenadas, primero las más recientes (next
 
 **Parámetros**
 
-| Nombre | En | Tipo | Obligatorio | Predeterminado | Descripción |
+| Nombre | Ubicación | Tipo | Obligatorio | Predeterminado | Descripción |
 |---|---|---|---|---|---|
-| `stream` | consulta | string, one of `app`, `security` | no | `app` | Qué registro: el registro de la aplicación o el registro de seguridad.<br/>Valores permitidos:<br/>- `app`: Registro de la aplicación<br/>- `security`: Registro de seguridad (eventos de auditoría, inicios de sesión) |
-| `text` | consulta | string | no |  | Texto completo: entradas cuyo mensaje, excepción, categoría o valores contienen este texto (sin distinguir mayúsculas y minúsculas). |
-| `minLevel` | consulta | string, one of `Trace`, `Debug`, `Information`, `Warning`, `Error`, `Critical` | no |  | Nivel más bajo de las entradas.<br/>Valores permitidos:<br/>- `Trace`: Todo<br/>- `Debug`: Depuración y niveles superiores<br/>- `Information`: Información y niveles superiores<br/>- `Warning`: Advertencias y errores<br/>- `Error`: Errores<br/>- `Critical`: Solo errores críticos |
-| `from` | consulta | string (date-time) | no |  | Inicio del intervalo de tiempo (ISO 8601; se recomienda UTC). |
-| `to` | consulta | string (date-time) | no |  | Fin del intervalo de tiempo (ISO 8601); predeterminado: ahora. |
-| `category` | consulta | string | no |  | Solo entradas cuya categoría empieza por este texto. |
-| `traceId` | consulta | string | no |  | Solo entradas de esta traza (id de traza W3C): todo lo que registró una solicitud. |
-| `requestId` | consulta | string | no |  | Solo entradas de este id de solicitud de ASP.NET Core. |
-| `userId` | consulta | string | no |  | Solo entradas de este usuario (id de usuario; en el registro de seguridad, también el nombre del actor). |
-| `projectId` | consulta | string | no |  | Solo este proyecto (id del proyecto). Omítalo para todos los proyectos a los que tiene acceso. |
-| `channel` | consulta | string | no |  | Solo entradas de solicitudes de este canal.<br/>Valores habituales:<br/>- `ui`: Interfaz web<br/>- `api`: API HTTP<br/>- `mcp`: MCP<br/>- `oauth`: OAuth<br/>- `background`: Trabajo en segundo plano |
-| `cursor` | consulta | string | no |  | Cursor de paginación: entradas más antiguas tras la página que lo devolvió como next. |
-| `pageSize` | consulta | integer (int32) | no | `100` | Entradas por página.<br/>Intervalo: 1 a 500. |
+| `stream` | consulta | cadena, uno de los valores `app`, `security` | no | `app` | Qué registro: el registro de la aplicación o el registro de seguridad.<br/>Valores permitidos:<br/>- `app`: Registro de la aplicación<br/>- `security`: Registro de seguridad (eventos de auditoría, inicios de sesión) |
+| `text` | consulta | cadena | no |  | Texto completo: entradas cuyo mensaje, excepción, categoría o valores contienen este texto (sin distinguir mayúsculas y minúsculas). |
+| `minLevel` | consulta | cadena, uno de los valores `Trace`, `Debug`, `Information`, `Warning`, `Error`, `Critical` | no |  | Nivel más bajo de las entradas.<br/>Valores permitidos:<br/>- `Trace`: Todo<br/>- `Debug`: Depuración y niveles superiores<br/>- `Information`: Información y niveles superiores<br/>- `Warning`: Advertencias y errores<br/>- `Error`: Errores<br/>- `Critical`: Solo errores críticos |
+| `from` | consulta | cadena (date-time) | no |  | Inicio del intervalo de tiempo (ISO 8601; se recomienda UTC). |
+| `to` | consulta | cadena (date-time) | no |  | Fin del intervalo de tiempo (ISO 8601); predeterminado: ahora. |
+| `category` | consulta | cadena | no |  | Solo entradas cuya categoría empieza por este texto. |
+| `traceId` | consulta | cadena | no |  | Solo entradas de esta traza (id de traza W3C): todo lo que registró una solicitud. |
+| `requestId` | consulta | cadena | no |  | Solo entradas de este id de solicitud de ASP.NET Core. |
+| `userId` | consulta | cadena | no |  | Solo entradas de este usuario (id de usuario; en el registro de seguridad, también el nombre del actor). |
+| `projectId` | consulta | cadena | no |  | Solo este proyecto (id del proyecto). Omítalo para todos los proyectos a los que tiene acceso. |
+| `channel` | consulta | cadena | no |  | Solo entradas de solicitudes de este canal.<br/>Valores habituales:<br/>- `ui`: Interfaz web<br/>- `api`: API HTTP<br/>- `mcp`: MCP<br/>- `oauth`: OAuth<br/>- `background`: Trabajo en segundo plano |
+| `cursor` | consulta | cadena | no |  | Cursor de paginación: entradas más antiguas tras la página que lo devolvió como next. |
+| `pageSize` | consulta | entero (int32) | no | `100` | Entradas por página.<br/>Intervalo: de 1 hasta 500. |
 
 **Respuestas**
 
 | Estado | Significado | Cuerpo |
 |---|---|---|
 | `200` | OK | `application/json`: [`LogPage`](#schema-logpage) |
-| `400` | Bad Request | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `401` | Unauthorized | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `403` | Forbidden | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `404` | Not Found | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `429` | Too Many Requests | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `400` | Solicitud incorrecta | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `401` | No autorizado | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `403` | Prohibido | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `404` | No encontrado | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `429` | Demasiadas solicitudes | `application/problem+json`: [detalles del problema](../errors#the-format) |
 
 **Ejemplo**
 
@@ -81,31 +81,31 @@ Seguimiento en directo: entradas posteriores al cursor 'after' (primero las más
 
 **Parámetros**
 
-| Nombre | En | Tipo | Obligatorio | Predeterminado | Descripción |
+| Nombre | Ubicación | Tipo | Obligatorio | Predeterminado | Descripción |
 |---|---|---|---|---|---|
-| `stream` | consulta | string, one of `app`, `security` | no | `app` | Qué registro: el registro de la aplicación o el registro de seguridad.<br/>Valores permitidos:<br/>- `app`: Registro de la aplicación<br/>- `security`: Registro de seguridad (eventos de auditoría, inicios de sesión) |
-| `text` | consulta | string | no |  | Texto completo: entradas cuyo mensaje, excepción, categoría o valores contienen este texto (sin distinguir mayúsculas y minúsculas). |
-| `minLevel` | consulta | string, one of `Trace`, `Debug`, `Information`, `Warning`, `Error`, `Critical` | no |  | Nivel más bajo de las entradas.<br/>Valores permitidos:<br/>- `Trace`: Todo<br/>- `Debug`: Depuración y niveles superiores<br/>- `Information`: Información y niveles superiores<br/>- `Warning`: Advertencias y errores<br/>- `Error`: Errores<br/>- `Critical`: Solo errores críticos |
-| `from` | consulta | string (date-time) | no |  | Inicio del intervalo de tiempo (ISO 8601; se recomienda UTC). |
-| `to` | consulta | string (date-time) | no |  | Fin del intervalo de tiempo (ISO 8601); predeterminado: ahora. |
-| `category` | consulta | string | no |  | Solo entradas cuya categoría empieza por este texto. |
-| `traceId` | consulta | string | no |  | Solo entradas de esta traza (id de traza W3C): todo lo que registró una solicitud. |
-| `requestId` | consulta | string | no |  | Solo entradas de este id de solicitud de ASP.NET Core. |
-| `userId` | consulta | string | no |  | Solo entradas de este usuario (id de usuario; en el registro de seguridad, también el nombre del actor). |
-| `projectId` | consulta | string | no |  | Solo este proyecto (id del proyecto). Omítalo para todos los proyectos a los que tiene acceso. |
-| `channel` | consulta | string | no |  | Solo entradas de solicitudes de este canal.<br/>Valores habituales:<br/>- `ui`: Interfaz web<br/>- `api`: API HTTP<br/>- `mcp`: MCP<br/>- `oauth`: OAuth<br/>- `background`: Trabajo en segundo plano |
-| `after` | consulta | string | no |  | Cursor de la entrada más reciente ya mostrada (latest de la llamada anterior); omítalo para el archivo más reciente. |
+| `stream` | consulta | cadena, uno de los valores `app`, `security` | no | `app` | Qué registro: el registro de la aplicación o el registro de seguridad.<br/>Valores permitidos:<br/>- `app`: Registro de la aplicación<br/>- `security`: Registro de seguridad (eventos de auditoría, inicios de sesión) |
+| `text` | consulta | cadena | no |  | Texto completo: entradas cuyo mensaje, excepción, categoría o valores contienen este texto (sin distinguir mayúsculas y minúsculas). |
+| `minLevel` | consulta | cadena, uno de los valores `Trace`, `Debug`, `Information`, `Warning`, `Error`, `Critical` | no |  | Nivel más bajo de las entradas.<br/>Valores permitidos:<br/>- `Trace`: Todo<br/>- `Debug`: Depuración y niveles superiores<br/>- `Information`: Información y niveles superiores<br/>- `Warning`: Advertencias y errores<br/>- `Error`: Errores<br/>- `Critical`: Solo errores críticos |
+| `from` | consulta | cadena (date-time) | no |  | Inicio del intervalo de tiempo (ISO 8601; se recomienda UTC). |
+| `to` | consulta | cadena (date-time) | no |  | Fin del intervalo de tiempo (ISO 8601); predeterminado: ahora. |
+| `category` | consulta | cadena | no |  | Solo entradas cuya categoría empieza por este texto. |
+| `traceId` | consulta | cadena | no |  | Solo entradas de esta traza (id de traza W3C): todo lo que registró una solicitud. |
+| `requestId` | consulta | cadena | no |  | Solo entradas de este id de solicitud de ASP.NET Core. |
+| `userId` | consulta | cadena | no |  | Solo entradas de este usuario (id de usuario; en el registro de seguridad, también el nombre del actor). |
+| `projectId` | consulta | cadena | no |  | Solo este proyecto (id del proyecto). Omítalo para todos los proyectos a los que tiene acceso. |
+| `channel` | consulta | cadena | no |  | Solo entradas de solicitudes de este canal.<br/>Valores habituales:<br/>- `ui`: Interfaz web<br/>- `api`: API HTTP<br/>- `mcp`: MCP<br/>- `oauth`: OAuth<br/>- `background`: Trabajo en segundo plano |
+| `after` | consulta | cadena | no |  | Cursor de la entrada más reciente ya mostrada (latest de la llamada anterior); omítalo para el archivo más reciente. |
 
 **Respuestas**
 
 | Estado | Significado | Cuerpo |
 |---|---|---|
 | `200` | OK | `application/json`: [`LogTail`](#schema-logtail) |
-| `400` | Bad Request | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `401` | Unauthorized | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `403` | Forbidden | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `404` | Not Found | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `429` | Too Many Requests | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `400` | Solicitud incorrecta | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `401` | No autorizado | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `403` | Prohibido | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `404` | No encontrado | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `429` | Demasiadas solicitudes | `application/problem+json`: [detalles del problema](../errors#the-format) |
 
 **Ejemplo**
 
@@ -129,11 +129,11 @@ Carpeta, tamaños, archivos, día más antiguo, espacio libre y advertencias del
 | Estado | Significado | Cuerpo |
 |---|---|---|
 | `200` | OK | `application/json`: [`LogStoreStatus`](#schema-logstorestatus) |
-| `400` | Bad Request | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `401` | Unauthorized | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `403` | Forbidden | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `404` | Not Found | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `429` | Too Many Requests | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `400` | Solicitud incorrecta | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `401` | No autorizado | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `403` | Prohibido | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `404` | No encontrado | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `429` | Demasiadas solicitudes | `application/problem+json`: [detalles del problema](../errors#the-format) |
 
 **Ejemplo**
 
@@ -154,20 +154,20 @@ Si se puede escribir en una carpeta (local, unidad asignada o recurso compartido
 
 **Parámetros**
 
-| Nombre | En | Tipo | Obligatorio | Predeterminado | Descripción |
+| Nombre | Ubicación | Tipo | Obligatorio | Predeterminado | Descripción |
 |---|---|---|---|---|---|
-| `folder` | consulta | string | no |  | Ruta absoluta de la carpeta (local, unidad asignada o recurso compartido UNC); omítala para usar la carpeta predeterminada. |
+| `folder` | consulta | cadena | no |  | Ruta absoluta de la carpeta (local, unidad asignada o recurso compartido UNC); omítala para usar la carpeta predeterminada. |
 
 **Respuestas**
 
 | Estado | Significado | Cuerpo |
 |---|---|---|
 | `200` | OK | `application/json`: [`LogFolderCheck`](#schema-logfoldercheck) |
-| `400` | Bad Request | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `401` | Unauthorized | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `403` | Forbidden | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `404` | Not Found | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `429` | Too Many Requests | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `400` | Solicitud incorrecta | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `401` | No autorizado | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `403` | Prohibido | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `404` | No encontrado | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `429` | Demasiadas solicitudes | `application/problem+json`: [detalles del problema](../errors#the-format) |
 
 **Ejemplo**
 
@@ -188,31 +188,31 @@ Descargar las entradas filtradas como JSON Lines (format=jsonl) o CSV para hojas
 
 **Parámetros**
 
-| Nombre | En | Tipo | Obligatorio | Predeterminado | Descripción |
+| Nombre | Ubicación | Tipo | Obligatorio | Predeterminado | Descripción |
 |---|---|---|---|---|---|
-| `stream` | consulta | string, one of `app`, `security` | no | `app` | Qué registro: el registro de la aplicación o el registro de seguridad.<br/>Valores permitidos:<br/>- `app`: Registro de la aplicación<br/>- `security`: Registro de seguridad (eventos de auditoría, inicios de sesión) |
-| `text` | consulta | string | no |  | Texto completo: entradas cuyo mensaje, excepción, categoría o valores contienen este texto (sin distinguir mayúsculas y minúsculas). |
-| `minLevel` | consulta | string, one of `Trace`, `Debug`, `Information`, `Warning`, `Error`, `Critical` | no |  | Nivel más bajo de las entradas.<br/>Valores permitidos:<br/>- `Trace`: Todo<br/>- `Debug`: Depuración y niveles superiores<br/>- `Information`: Información y niveles superiores<br/>- `Warning`: Advertencias y errores<br/>- `Error`: Errores<br/>- `Critical`: Solo errores críticos |
-| `from` | consulta | string (date-time) | no |  | Inicio del intervalo de tiempo (ISO 8601; se recomienda UTC). |
-| `to` | consulta | string (date-time) | no |  | Fin del intervalo de tiempo (ISO 8601); predeterminado: ahora. |
-| `category` | consulta | string | no |  | Solo entradas cuya categoría empieza por este texto. |
-| `traceId` | consulta | string | no |  | Solo entradas de esta traza (id de traza W3C): todo lo que registró una solicitud. |
-| `requestId` | consulta | string | no |  | Solo entradas de este id de solicitud de ASP.NET Core. |
-| `userId` | consulta | string | no |  | Solo entradas de este usuario (id de usuario; en el registro de seguridad, también el nombre del actor). |
-| `projectId` | consulta | string | no |  | Solo este proyecto (id del proyecto). Omítalo para todos los proyectos a los que tiene acceso. |
-| `channel` | consulta | string | no |  | Solo entradas de solicitudes de este canal.<br/>Valores habituales:<br/>- `ui`: Interfaz web<br/>- `api`: API HTTP<br/>- `mcp`: MCP<br/>- `oauth`: OAuth<br/>- `background`: Trabajo en segundo plano |
-| `format` | consulta | string, one of `jsonl`, `csv` | no | `jsonl` | Formato de exportación.<br/>Valores permitidos:<br/>- `jsonl`: JSON Lines (una entrada por línea)<br/>- `csv`: CSV para hojas de cálculo |
+| `stream` | consulta | cadena, uno de los valores `app`, `security` | no | `app` | Qué registro: el registro de la aplicación o el registro de seguridad.<br/>Valores permitidos:<br/>- `app`: Registro de la aplicación<br/>- `security`: Registro de seguridad (eventos de auditoría, inicios de sesión) |
+| `text` | consulta | cadena | no |  | Texto completo: entradas cuyo mensaje, excepción, categoría o valores contienen este texto (sin distinguir mayúsculas y minúsculas). |
+| `minLevel` | consulta | cadena, uno de los valores `Trace`, `Debug`, `Information`, `Warning`, `Error`, `Critical` | no |  | Nivel más bajo de las entradas.<br/>Valores permitidos:<br/>- `Trace`: Todo<br/>- `Debug`: Depuración y niveles superiores<br/>- `Information`: Información y niveles superiores<br/>- `Warning`: Advertencias y errores<br/>- `Error`: Errores<br/>- `Critical`: Solo errores críticos |
+| `from` | consulta | cadena (date-time) | no |  | Inicio del intervalo de tiempo (ISO 8601; se recomienda UTC). |
+| `to` | consulta | cadena (date-time) | no |  | Fin del intervalo de tiempo (ISO 8601); predeterminado: ahora. |
+| `category` | consulta | cadena | no |  | Solo entradas cuya categoría empieza por este texto. |
+| `traceId` | consulta | cadena | no |  | Solo entradas de esta traza (id de traza W3C): todo lo que registró una solicitud. |
+| `requestId` | consulta | cadena | no |  | Solo entradas de este id de solicitud de ASP.NET Core. |
+| `userId` | consulta | cadena | no |  | Solo entradas de este usuario (id de usuario; en el registro de seguridad, también el nombre del actor). |
+| `projectId` | consulta | cadena | no |  | Solo este proyecto (id del proyecto). Omítalo para todos los proyectos a los que tiene acceso. |
+| `channel` | consulta | cadena | no |  | Solo entradas de solicitudes de este canal.<br/>Valores habituales:<br/>- `ui`: Interfaz web<br/>- `api`: API HTTP<br/>- `mcp`: MCP<br/>- `oauth`: OAuth<br/>- `background`: Trabajo en segundo plano |
+| `format` | consulta | cadena, uno de los valores `jsonl`, `csv` | no | `jsonl` | Formato de exportación.<br/>Valores permitidos:<br/>- `jsonl`: JSON Lines (una entrada por línea)<br/>- `csv`: CSV para hojas de cálculo |
 
 **Respuestas**
 
 | Estado | Significado | Cuerpo |
 |---|---|---|
 | `200` | OK | Sin cuerpo |
-| `400` | Bad Request | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `401` | Unauthorized | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `403` | Forbidden | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `404` | Not Found | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `429` | Too Many Requests | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `400` | Solicitud incorrecta | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `401` | No autorizado | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `403` | Prohibido | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `404` | No encontrado | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `429` | Demasiadas solicitudes | `application/problem+json`: [detalles del problema](../errors#the-format) |
 
 **Ejemplo**
 
@@ -233,22 +233,22 @@ Descargar en ZIP los archivos de registro completos de un flujo y un intervalo d
 
 **Parámetros**
 
-| Nombre | En | Tipo | Obligatorio | Predeterminado | Descripción |
+| Nombre | Ubicación | Tipo | Obligatorio | Predeterminado | Descripción |
 |---|---|---|---|---|---|
-| `stream` | consulta | string, one of `app`, `security` | no | `app` | Qué registro: el registro de la aplicación o el registro de seguridad.<br/>Valores permitidos:<br/>- `app`: Registro de la aplicación<br/>- `security`: Registro de seguridad (eventos de auditoría, inicios de sesión) |
-| `from` | consulta | string (date) | no |  | Primer día (yyyy-MM-dd, UTC) de los archivos. |
-| `to` | consulta | string (date) | no |  | Último día (yyyy-MM-dd, UTC) de los archivos. |
+| `stream` | consulta | cadena, uno de los valores `app`, `security` | no | `app` | Qué registro: el registro de la aplicación o el registro de seguridad.<br/>Valores permitidos:<br/>- `app`: Registro de la aplicación<br/>- `security`: Registro de seguridad (eventos de auditoría, inicios de sesión) |
+| `from` | consulta | cadena (date) | no |  | Primer día (yyyy-MM-dd, UTC) de los archivos. |
+| `to` | consulta | cadena (date) | no |  | Último día (yyyy-MM-dd, UTC) de los archivos. |
 
 **Respuestas**
 
 | Estado | Significado | Cuerpo |
 |---|---|---|
 | `200` | OK | Sin cuerpo |
-| `400` | Bad Request | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `401` | Unauthorized | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `403` | Forbidden | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `404` | Not Found | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `429` | Too Many Requests | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `400` | Solicitud incorrecta | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `401` | No autorizado | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `403` | Prohibido | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `404` | No encontrado | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `429` | Demasiadas solicitudes | `application/problem+json`: [detalles del problema](../errors#the-format) |
 
 **Ejemplo**
 
@@ -270,9 +270,9 @@ Enviar por correo electrónico entradas filtradas o archivos completos en un ZIP
 
 **Parámetros**
 
-| Nombre | En | Tipo | Obligatorio | Predeterminado | Descripción |
+| Nombre | Ubicación | Tipo | Obligatorio | Predeterminado | Descripción |
 |---|---|---|---|---|---|
-| `X-Requested-With` | encabezado | string, one of `ContextIndex` | sí | `ContextIndex` | Protección CSRF de la sesión del navegador: las solicitudes que modifican el estado deben enviar exactamente este encabezado y este valor (ya rellenados aquí). |
+| `X-Requested-With` | encabezado | cadena, uno de los valores `ContextIndex` | sí | `ContextIndex` | Protección CSRF de la sesión del navegador: las solicitudes que modifican el estado deben enviar exactamente este encabezado y este valor (ya rellenados aquí). |
 
 **Cuerpo de la solicitud** (obligatorio)
 
@@ -298,11 +298,11 @@ Ejemplo (Errores de hoy):
 | Estado | Significado | Cuerpo |
 |---|---|---|
 | `200` | OK | `application/json`: [`LogMailResult`](#schema-logmailresult) |
-| `400` | Bad Request | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `401` | Unauthorized | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `403` | Forbidden | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `404` | Not Found | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `429` | Too Many Requests | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `400` | Solicitud incorrecta | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `401` | No autorizado | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `403` | Prohibido | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `404` | No encontrado | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `429` | Demasiadas solicitudes | `application/problem+json`: [detalles del problema](../errors#the-format) |
 
 **Ejemplo**
 
@@ -328,9 +328,9 @@ Eliminar archivos de registro (todos o los de los días anteriores a olderThan) 
 
 **Parámetros**
 
-| Nombre | En | Tipo | Obligatorio | Predeterminado | Descripción |
+| Nombre | Ubicación | Tipo | Obligatorio | Predeterminado | Descripción |
 |---|---|---|---|---|---|
-| `X-Requested-With` | encabezado | string, one of `ContextIndex` | sí | `ContextIndex` | Protección CSRF de la sesión del navegador: las solicitudes que modifican el estado deben enviar exactamente este encabezado y este valor (ya rellenados aquí). |
+| `X-Requested-With` | encabezado | cadena, uno de los valores `ContextIndex` | sí | `ContextIndex` | Protección CSRF de la sesión del navegador: las solicitudes que modifican el estado deben enviar exactamente este encabezado y este valor (ya rellenados aquí). |
 
 **Cuerpo de la solicitud** (obligatorio)
 
@@ -353,11 +353,11 @@ Ejemplo (Archivos del registro de la aplicación anteriores a un día):
 | Estado | Significado | Cuerpo |
 |---|---|---|
 | `200` | OK | `application/json`: [`LogDeletionResult`](#schema-logdeletionresult) |
-| `400` | Bad Request | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `401` | Unauthorized | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `403` | Forbidden | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `404` | Not Found | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `429` | Too Many Requests | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `400` | Solicitud incorrecta | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `401` | No autorizado | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `403` | Prohibido | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `404` | No encontrado | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `429` | Demasiadas solicitudes | `application/problem+json`: [detalles del problema](../errors#the-format) |
 
 **Ejemplo**
 
@@ -385,11 +385,11 @@ Verificar la cadena de hashes del registro de seguridad (las roturas indican el 
 | Estado | Significado | Cuerpo |
 |---|---|---|
 | `200` | OK | `application/json`: [`SecurityChainReport`](#schema-securitychainreport) |
-| `400` | Bad Request | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `401` | Unauthorized | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `403` | Forbidden | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `404` | Not Found | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `429` | Too Many Requests | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `400` | Solicitud incorrecta | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `401` | No autorizado | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `403` | Prohibido | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `404` | No encontrado | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `429` | Demasiadas solicitudes | `application/problem+json`: [detalles del problema](../errors#the-format) |
 
 **Ejemplo**
 
@@ -406,154 +406,154 @@ Los objetos JSON de las solicitudes y respuestas de esta página. Los nombres de
 
 | Propiedad | Tipo | Obligatorio | Descripción |
 |---|---|---|---|
-| `type` | string, nullable | no |  |
-| `title` | string, nullable | no |  |
-| `status` | integer (int32), nullable | no |  |
-| `detail` | string, nullable | no |  |
-| `instance` | string, nullable | no |  |
-| `errors` | map of string to array of string | no |  |
+| `type` | cadena, admite null | no |  |
+| `title` | cadena, admite null | no |  |
+| `status` | entero (int32), admite null | no |  |
+| `detail` | cadena, admite null | no |  |
+| `instance` | cadena, admite null | no |  |
+| `errors` | mapa de cadenas a valores de tipo matriz de cadenas | no |  |
 
 ### `LogDeleteRequest` {#schema-logdeleterequest}
 
 | Propiedad | Tipo | Obligatorio | Descripción |
 |---|---|---|---|
-| `stream` | string | sí |  |
-| `olderThan` | string (date), nullable | sí |  |
-| `confirmation` | string | sí |  |
+| `stream` | cadena | sí |  |
+| `olderThan` | cadena (date), admite null | sí |  |
+| `confirmation` | cadena | sí |  |
 
 ### `LogDeletionResult` {#schema-logdeletionresult}
 
 | Propiedad | Tipo | Obligatorio | Descripción |
 |---|---|---|---|
-| `stream` | string | sí |  |
-| `files` | integer (int32) | sí |  |
-| `entries` | integer (int64) | sí |  |
-| `firstDay` | string (date), nullable | sí |  |
-| `lastDay` | string (date), nullable | sí |  |
-| `lastDeletedHash` | string, nullable | sí |  |
+| `stream` | cadena | sí |  |
+| `files` | entero (int32) | sí |  |
+| `entries` | entero (int64) | sí |  |
+| `firstDay` | cadena (date), admite null | sí |  |
+| `lastDay` | cadena (date), admite null | sí |  |
+| `lastDeletedHash` | cadena, admite null | sí |  |
 
 ### `LogEntry` {#schema-logentry}
 
 | Propiedad | Tipo | Obligatorio | Descripción |
 |---|---|---|---|
-| `timestamp` | string (date-time) | no |  |
-| `level` | string | no |  |
-| `category` | string | no |  |
-| `message` | string | no |  |
-| `exception` | string, nullable | no |  |
-| `eventId` | integer (int32) | no |  |
-| `eventName` | string, nullable | no |  |
-| `traceId` | string, nullable | no |  |
-| `spanId` | string, nullable | no |  |
-| `requestId` | string, nullable | no |  |
-| `userId` | string, nullable | no |  |
-| `projectId` | string, nullable | no |  |
-| `channel` | string, nullable | no |  |
-| `scope` | map of string to string | no |  |
-| `action` | string, nullable | no |  |
-| `actor` | string, nullable | no |  |
-| `target` | string, nullable | no |  |
-| `success` | boolean, nullable | no |  |
-| `ipAddress` | string, nullable | no |  |
-| `credential` | string, nullable | no |  |
-| `hash` | string, nullable | no |  |
-| `previousHash` | string, nullable | no |  |
-| `file` | string | no |  |
-| `line` | integer (int64) | no |  |
+| `timestamp` | cadena (date-time) | no |  |
+| `level` | cadena | no |  |
+| `category` | cadena | no |  |
+| `message` | cadena | no |  |
+| `exception` | cadena, admite null | no |  |
+| `eventId` | entero (int32) | no |  |
+| `eventName` | cadena, admite null | no |  |
+| `traceId` | cadena, admite null | no |  |
+| `spanId` | cadena, admite null | no |  |
+| `requestId` | cadena, admite null | no |  |
+| `userId` | cadena, admite null | no |  |
+| `projectId` | cadena, admite null | no |  |
+| `channel` | cadena, admite null | no |  |
+| `scope` | mapa de cadenas a valores de tipo cadena | no |  |
+| `action` | cadena, admite null | no |  |
+| `actor` | cadena, admite null | no |  |
+| `target` | cadena, admite null | no |  |
+| `success` | booleano, admite null | no |  |
+| `ipAddress` | cadena, admite null | no |  |
+| `credential` | cadena, admite null | no |  |
+| `hash` | cadena, admite null | no |  |
+| `previousHash` | cadena, admite null | no |  |
+| `file` | cadena | no |  |
+| `line` | entero (int64) | no |  |
 
 ### `LogFolderCheck` {#schema-logfoldercheck}
 
 | Propiedad | Tipo | Obligatorio | Descripción |
 |---|---|---|---|
-| `folder` | string | sí |  |
-| `writable` | boolean | sí |  |
-| `problem` | string, nullable | sí |  |
-| `freeBytes` | integer (int64), nullable | sí |  |
+| `folder` | cadena | sí |  |
+| `writable` | booleano | sí |  |
+| `problem` | cadena, admite null | sí |  |
+| `freeBytes` | entero (int64), admite null | sí |  |
 
 ### `LogMailRequest` {#schema-logmailrequest}
 
 | Propiedad | Tipo | Obligatorio | Descripción |
 |---|---|---|---|
-| `to` | string | sí |  |
-| `query` | [`LogQuery`](#schema-logquery), nullable | no |  |
-| `filesStream` | string, nullable | no |  |
-| `filesFrom` | string (date), nullable | no |  |
-| `filesTo` | string (date), nullable | no |  |
+| `to` | cadena | sí |  |
+| `query` | [`LogQuery`](#schema-logquery), admite null | no |  |
+| `filesStream` | cadena, admite null | no |  |
+| `filesFrom` | cadena (date), admite null | no |  |
+| `filesTo` | cadena (date), admite null | no |  |
 
 ### `LogMailResult` {#schema-logmailresult}
 
 | Propiedad | Tipo | Obligatorio | Descripción |
 |---|---|---|---|
-| `sent` | boolean | sí |  |
-| `error` | string, nullable | sí |  |
-| `attachmentBytes` | integer (int64) | sí |  |
+| `sent` | booleano | sí |  |
+| `error` | cadena, admite null | sí |  |
+| `attachmentBytes` | entero (int64) | sí |  |
 
 ### `LogPage` {#schema-logpage}
 
 | Propiedad | Tipo | Obligatorio | Descripción |
 |---|---|---|---|
-| `entries` | array of [`LogEntry`](#schema-logentry) | sí |  |
-| `next` | string, nullable | sí |  |
-| `truncated` | boolean | sí |  |
-| `scannedLines` | integer (int64) | sí |  |
+| `entries` | matriz de [`LogEntry`](#schema-logentry) | sí |  |
+| `next` | cadena, admite null | sí |  |
+| `truncated` | booleano | sí |  |
+| `scannedLines` | entero (int64) | sí |  |
 
 ### `LogQuery` {#schema-logquery}
 
 | Propiedad | Tipo | Obligatorio | Descripción |
 |---|---|---|---|
-| `stream` | string | no |  |
-| `text` | string, nullable | no |  |
-| `minLevel` | string, nullable | no |  |
-| `from` | string (date-time), nullable | no |  |
-| `to` | string (date-time), nullable | no |  |
-| `category` | string, nullable | no |  |
-| `traceId` | string, nullable | no |  |
-| `requestId` | string, nullable | no |  |
-| `userId` | string, nullable | no |  |
-| `projectId` | string, nullable | no |  |
-| `channel` | string, nullable | no |  |
+| `stream` | cadena | no |  |
+| `text` | cadena, admite null | no |  |
+| `minLevel` | cadena, admite null | no |  |
+| `from` | cadena (date-time), admite null | no |  |
+| `to` | cadena (date-time), admite null | no |  |
+| `category` | cadena, admite null | no |  |
+| `traceId` | cadena, admite null | no |  |
+| `requestId` | cadena, admite null | no |  |
+| `userId` | cadena, admite null | no |  |
+| `projectId` | cadena, admite null | no |  |
+| `channel` | cadena, admite null | no |  |
 
 ### `LogStoreStatus` {#schema-logstorestatus}
 
 | Propiedad | Tipo | Obligatorio | Descripción |
 |---|---|---|---|
-| `enabled` | boolean | no |  |
-| `folder` | string | sí |  |
-| `configuredFolder` | string | sí |  |
-| `fallbackActive` | boolean | no |  |
-| `writable` | boolean | no |  |
-| `error` | string, nullable | no |  |
-| `freeBytes` | integer (int64), nullable | no |  |
-| `diskLow` | boolean | no |  |
-| `streams` | array of [`LogStreamStatus`](#schema-logstreamstatus) | sí |  |
+| `enabled` | booleano | no |  |
+| `folder` | cadena | sí |  |
+| `configuredFolder` | cadena | sí |  |
+| `fallbackActive` | booleano | no |  |
+| `writable` | booleano | no |  |
+| `error` | cadena, admite null | no |  |
+| `freeBytes` | entero (int64), admite null | no |  |
+| `diskLow` | booleano | no |  |
+| `streams` | matriz de [`LogStreamStatus`](#schema-logstreamstatus) | sí |  |
 
 ### `LogStreamStatus` {#schema-logstreamstatus}
 
 | Propiedad | Tipo | Obligatorio | Descripción |
 |---|---|---|---|
-| `stream` | string | sí |  |
-| `folder` | string | sí |  |
-| `activeFile` | string, nullable | no |  |
-| `totalBytes` | integer (int64) | no |  |
-| `files` | integer (int32) | no |  |
-| `oldestDay` | string (date), nullable | no |  |
-| `capReached` | boolean | no |  |
-| `dropped` | integer (int64) | no |  |
+| `stream` | cadena | sí |  |
+| `folder` | cadena | sí |  |
+| `activeFile` | cadena, admite null | no |  |
+| `totalBytes` | entero (int64) | no |  |
+| `files` | entero (int32) | no |  |
+| `oldestDay` | cadena (date), admite null | no |  |
+| `capReached` | booleano | no |  |
+| `dropped` | entero (int64) | no |  |
 
 ### `LogTail` {#schema-logtail}
 
 | Propiedad | Tipo | Obligatorio | Descripción |
 |---|---|---|---|
-| `entries` | array of [`LogEntry`](#schema-logentry) | sí |  |
-| `latest` | string, nullable | sí |  |
+| `entries` | matriz de [`LogEntry`](#schema-logentry) | sí |  |
+| `latest` | cadena, admite null | sí |  |
 
 ### `SecurityChainReport` {#schema-securitychainreport}
 
 | Propiedad | Tipo | Obligatorio | Descripción |
 |---|---|---|---|
-| `entries` | integer (int64) | sí |  |
-| `breaks` | array of string | sí |  |
-| `anchorHash` | string, nullable | sí |  |
-| `intact` | boolean | no |  |
+| `entries` | entero (int64) | sí |  |
+| `breaks` | matriz de cadenas | sí |  |
+| `anchorHash` | cadena, admite null | sí |  |
+| `intact` | booleano | no |  |
 
 {/* END GENERATED API REFERENCE */}

@@ -13,13 +13,13 @@ Come leggere questa pagina e gli esempi `curl`: [Riferimento API](../reference).
 
 | Endpoint | Riepilogo | Accesso |
 |---|---|---|
-| [`GET /api/v1/reports/statistics`](#get-reports-statistics) | Statistiche dell'indice e di utilizzo per i progetti dell'utente che effettua la chiamata. | Sessione |
+| [`GET /api/v1/reports/statistics`](#get-reports-statistics) | Statistiche di indice e di utilizzo per i progetti del chiamante. | Sessione |
 | [`GET /api/v1/reports/summary.html`](#get-reports-summary-html) | Report di riepilogo in HTML. | Sessione |
 | [`GET /api/v1/reports/summary.pdf`](#get-reports-summary-pdf) | Report di riepilogo in PDF. | Sessione |
 
 ## `GET /api/v1/reports/statistics` {#get-reports-statistics}
 
-Statistiche dell'indice e di utilizzo per i progetti dell'utente che effettua la chiamata.
+Statistiche di indice e di utilizzo per i progetti del chiamante.
 
 | | |
 |---|---|
@@ -31,8 +31,8 @@ Statistiche dell'indice e di utilizzo per i progetti dell'utente che effettua la
 
 | Nome | Posizione | Tipo | Obbligatorio | Valore predefinito | Descrizione |
 |---|---|---|---|---|---|
-| `projectId` | query | stringa | no |  | Solo questo progetto (id del progetto). Ometti per includere tutti i progetti a cui puoi accedere. |
-| `days` | query | intero (int32) | no | `30` | Numero di giorni a ritroso da ora.<br/>Intervallo: da 1 a 3660. |
+| `projectId` | query | stringa | no |  | Solo questo progetto (id del progetto). Omettere per tutti i progetti accessibili. |
+| `days` | query | intero (int32) | no | `30` | Numero di giorni a ritroso da ora.<br/>Intervallo: minimo 1, massimo 3660. |
 
 **Risposte**
 
@@ -66,8 +66,8 @@ Report di riepilogo in HTML.
 
 | Nome | Posizione | Tipo | Obbligatorio | Valore predefinito | Descrizione |
 |---|---|---|---|---|---|
-| `projectId` | query | stringa | no |  | Solo questo progetto (id del progetto). Ometti per includere tutti i progetti a cui puoi accedere. |
-| `days` | query | intero (int32) | no | `30` | Numero di giorni a ritroso da ora.<br/>Intervallo: da 1 a 3660. |
+| `projectId` | query | stringa | no |  | Solo questo progetto (id del progetto). Omettere per tutti i progetti accessibili. |
+| `days` | query | intero (int32) | no | `30` | Numero di giorni a ritroso da ora.<br/>Intervallo: minimo 1, massimo 3660. |
 
 **Risposte**
 
@@ -101,8 +101,8 @@ Report di riepilogo in PDF.
 
 | Nome | Posizione | Tipo | Obbligatorio | Valore predefinito | Descrizione |
 |---|---|---|---|---|---|
-| `projectId` | query | stringa | no |  | Solo questo progetto (id del progetto). Ometti per includere tutti i progetti a cui puoi accedere. |
-| `days` | query | intero (int32) | no | `30` | Numero di giorni a ritroso da ora.<br/>Intervallo: da 1 a 3660. |
+| `projectId` | query | stringa | no |  | Solo questo progetto (id del progetto). Omettere per tutti i progetti accessibili. |
+| `days` | query | intero (int32) | no | `30` | Numero di giorni a ritroso da ora.<br/>Intervallo: minimo 1, massimo 3660. |
 
 **Risposte**
 

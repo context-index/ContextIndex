@@ -38,7 +38,7 @@ Notificações na aplicação (alertas de estado) visíveis para o autor do pedi
 
 **Parâmetros**
 
-| Nome | Em | Tipo | Obrigatório | Predefinição | Descrição |
+| Nome | Localização | Tipo | Obrigatório | Predefinição | Descrição |
 |---|---|---|---|---|---|
 | `projectId` | consulta | cadeia de caracteres | não |  | Apenas este projeto (ID do projeto). Omita para todos os projetos a que pode aceder. |
 | `includeResolved` | consulta | booleano | não | `false` | Devolver também as notificações resolvidas. |
@@ -75,10 +75,10 @@ Confirmar uma notificação (alertas de projeto: gestores do projeto; alertas do
 
 **Parâmetros**
 
-| Nome | Em | Tipo | Obrigatório | Predefinição | Descrição |
+| Nome | Localização | Tipo | Obrigatório | Predefinição | Descrição |
 |---|---|---|---|---|---|
 | `id` | caminho | inteiro (int64) | sim |  | ID da notificação.<br/>Intervalo: de 1 até ao limite do servidor. |
-| `X-Requested-With` | cabeçalho | cadeia de caracteres, um de `ContextIndex` | sim | `ContextIndex` | Proteção CSRF da sessão do navegador: os pedidos que alteram o estado têm de enviar exatamente este cabeçalho e este valor (pré-preenchido aqui). |
+| `X-Requested-With` | cabeçalho | cadeia de caracteres, um dos valores `ContextIndex` | sim | `ContextIndex` | Proteção CSRF da sessão do navegador: os pedidos que alteram o estado têm de enviar exatamente este cabeçalho e este valor (pré-preenchido aqui). |
 
 **Respostas**
 
@@ -112,7 +112,7 @@ Estatísticas de indexação de um projeto: ficheiros, conteúdo, durações, d�
 
 **Parâmetros**
 
-| Nome | Em | Tipo | Obrigatório | Predefinição | Descrição |
+| Nome | Localização | Tipo | Obrigatório | Predefinição | Descrição |
 |---|---|---|---|---|---|
 | `projectId` | caminho | cadeia de caracteres | sim |  | ID do projeto (slug em minúsculas, o ID mostrado em Projetos). |
 | `history` | consulta | inteiro (int32) | não | `50` | Número de execuções recentes no histórico de desempenho.<br/>Intervalo: de 1 até ao limite do servidor. |
@@ -147,7 +147,7 @@ Relatório de qualidade do conhecimento: relações não resolvidas, referência
 
 **Parâmetros**
 
-| Nome | Em | Tipo | Obrigatório | Predefinição | Descrição |
+| Nome | Localização | Tipo | Obrigatório | Predefinição | Descrição |
 |---|---|---|---|---|---|
 | `projectId` | caminho | cadeia de caracteres | sim |  | ID do projeto (slug em minúsculas, o ID mostrado em Projetos). |
 
@@ -181,11 +181,11 @@ Utilização da API HTTP e do MCP de um projeto (intervalo 15m … 1y, ou from/t
 
 **Parâmetros**
 
-| Nome | Em | Tipo | Obrigatório | Predefinição | Descrição |
+| Nome | Localização | Tipo | Obrigatório | Predefinição | Descrição |
 |---|---|---|---|---|---|
 | `projectId` | caminho | cadeia de caracteres | sim |  | ID do projeto (slug em minúsculas, o ID mostrado em Projetos). |
 | `range` | consulta | cadeia de caracteres | não | `24h` | Intervalo de tempo que termina agora (ou indique from e to em alternativa).<br/>Valores comuns:<br/>- `15m`: Últimos 15 minutos<br/>- `1h`: Última hora<br/>- `6h`: Últimas 6 horas<br/>- `24h`: Últimas 24 horas<br/>- `7d`: Últimos 7 dias<br/>- `30d`: Últimos 30 dias<br/>- `90d`: Últimos 90 dias<br/>- `1y`: Último ano |
-| `groupBy` | consulta | cadeia de caracteres | não | `operation` | Dimensão pela qual agrupar (sem dados por utilizador ou por chave).<br/>Valores comuns:<br/>- `operation`: Endpoint ou ferramenta MCP<br/>- `status`: Código de estado HTTP<br/>- `statusClass`: 2xx, 4xx, 5xx<br/>- `channel`: api, mcp-http, mcp<br/>- `transport`: HTTP ou stdio |
+| `groupBy` | consulta | cadeia de caracteres | não | `operation` | Dimensão de agrupamento (sem dados por utilizador ou por chave).<br/>Valores comuns:<br/>- `operation`: Endpoint ou ferramenta MCP<br/>- `status`: Código de estado HTTP<br/>- `statusClass`: 2xx, 4xx, 5xx<br/>- `channel`: api, mcp-http, mcp<br/>- `transport`: HTTP ou stdio |
 | `from` | consulta | cadeia de caracteres (date-time) | não |  | Início do intervalo de tempo (ISO 8601, UTC recomendado). |
 | `to` | consulta | cadeia de caracteres (date-time) | não |  | Fim do intervalo de tempo (ISO 8601); predefinição: agora. |
 
@@ -219,11 +219,11 @@ Execuções de indexação de projetos legíveis com tempos por fase, filtrávei
 
 **Parâmetros**
 
-| Nome | Em | Tipo | Obrigatório | Predefinição | Descrição |
+| Nome | Localização | Tipo | Obrigatório | Predefinição | Descrição |
 |---|---|---|---|---|---|
 | `projectId` | consulta | cadeia de caracteres | não |  | Apenas este projeto (ID do projeto). Omita para todos os projetos a que pode aceder. |
-| `status` | consulta | cadeia de caracteres | não |  | Apenas execuções com este estado.<br/>Valores comuns:<br/>- `Queued`: Em espera<br/>- `Running`: Em curso<br/>- `Succeeded`: Concluída<br/>- `CompletedWithErrors`: Concluída com erros nos ficheiros<br/>- `Failed`: Falhou<br/>- `Cancelled`: Cancelada<br/>- `Interrupted`: Interrompida por um reinício |
-| `trigger` | consulta | cadeia de caracteres | não |  | Apenas execuções iniciadas desta forma.<br/>Valores comuns:<br/>- `Manual`: Interface de utilizador<br/>- `Schedule`: Intervalo<br/>- `Watch`: Monitor de ficheiros<br/>- `Startup`: Arranque do servidor<br/>- `Api`: HTTP API<br/>- `Cli`: Linha de comandos<br/>- `ConfigurationChange`: Alteração da configuração do projeto<br/>- `StorageMigration`: Alteração da base de dados |
+| `status` | consulta | cadeia de caracteres | não |  | Apenas execuções com este estado.<br/>Valores comuns:<br/>- `Queued`: Em espera<br/>- `Running`: Em curso<br/>- `Succeeded`: Concluída<br/>- `CompletedWithErrors`: Concluída com erros de ficheiro<br/>- `Failed`: Falhou<br/>- `Cancelled`: Cancelada<br/>- `Interrupted`: Interrompida por um reinício |
+| `trigger` | consulta | cadeia de caracteres | não |  | Apenas execuções iniciadas desta forma.<br/>Valores comuns:<br/>- `Manual`: Interface<br/>- `Schedule`: Intervalo<br/>- `Watch`: Monitorização de ficheiros<br/>- `Startup`: Arranque do servidor<br/>- `Api`: API HTTP<br/>- `Cli`: Linha de comandos<br/>- `ConfigurationChange`: Alteração da configuração do projeto<br/>- `StorageMigration`: Alteração da base de dados |
 | `from` | consulta | cadeia de caracteres (date-time) | não |  | Início do intervalo de tempo (ISO 8601, UTC recomendado). |
 | `to` | consulta | cadeia de caracteres (date-time) | não |  | Fim do intervalo de tempo (ISO 8601); predefinição: agora. |
 | `file` | consulta | cadeia de caracteres | não |  | Apenas entradas deste ficheiro (caminho, ou parte dele). |
@@ -261,7 +261,7 @@ Uma execução de indexação: métricas, tempos, progresso em direto e contagen
 
 **Parâmetros**
 
-| Nome | Em | Tipo | Obrigatório | Predefinição | Descrição |
+| Nome | Localização | Tipo | Obrigatório | Predefinição | Descrição |
 |---|---|---|---|---|---|
 | `runId` | caminho | cadeia de caracteres (uuid) | sim |  | ID da execução de indexação. |
 
@@ -295,10 +295,10 @@ Registo cronológico e pesquisável de uma execução de indexação (Debug/Info
 
 **Parâmetros**
 
-| Nome | Em | Tipo | Obrigatório | Predefinição | Descrição |
+| Nome | Localização | Tipo | Obrigatório | Predefinição | Descrição |
 |---|---|---|---|---|---|
 | `runId` | caminho | cadeia de caracteres (uuid) | sim |  | ID da execução de indexação. |
-| `level` | consulta | cadeia de caracteres | não |  | Nível mínimo de registo.<br/>Valores comuns:<br/>- `debug`: Tudo<br/>- `information`: Informação e níveis superiores<br/>- `warning`: Avisos e erros<br/>- `error`: Apenas erros |
+| `level` | consulta | cadeia de caracteres | não |  | Nível mínimo de registo.<br/>Valores comuns:<br/>- `debug`: Tudo<br/>- `information`: Informação e superior<br/>- `warning`: Avisos e erros<br/>- `error`: Apenas erros |
 | `stage` | consulta | cadeia de caracteres | não |  | Apenas entradas desta fase de indexação, por exemplo read, analyze, embed ou store. |
 | `file` | consulta | cadeia de caracteres | não |  | Apenas entradas deste ficheiro (caminho, ou parte dele). |
 | `q` | consulta | cadeia de caracteres | não |  | Apenas entradas cuja mensagem ou caminho contém este texto (sem distinção entre maiúsculas e minúsculas). |
@@ -336,11 +336,11 @@ Exportar o registo de uma execução de indexação em JSON ou CSV (caminhos do 
 
 **Parâmetros**
 
-| Nome | Em | Tipo | Obrigatório | Predefinição | Descrição |
+| Nome | Localização | Tipo | Obrigatório | Predefinição | Descrição |
 |---|---|---|---|---|---|
 | `runId` | caminho | cadeia de caracteres (uuid) | sim |  | ID da execução de indexação. |
-| `format` | consulta | cadeia de caracteres, um de `json`, `csv` | não | `json` | Formato de exportação.<br/>Valores permitidos:<br/>- `json`: Array JSON<br/>- `csv`: CSV com uma linha de cabeçalho |
-| `level` | consulta | cadeia de caracteres | não |  | Nível mínimo de registo.<br/>Valores comuns:<br/>- `debug`: Tudo<br/>- `information`: Informação e níveis superiores<br/>- `warning`: Avisos e erros<br/>- `error`: Apenas erros |
+| `format` | consulta | cadeia de caracteres, um dos valores `json`, `csv` | não | `json` | Formato de exportação.<br/>Valores permitidos:<br/>- `json`: Array JSON<br/>- `csv`: CSV com uma linha de cabeçalho |
+| `level` | consulta | cadeia de caracteres | não |  | Nível mínimo de registo.<br/>Valores comuns:<br/>- `debug`: Tudo<br/>- `information`: Informação e superior<br/>- `warning`: Avisos e erros<br/>- `error`: Apenas erros |
 | `stage` | consulta | cadeia de caracteres | não |  | Apenas entradas desta fase de indexação, por exemplo read, analyze, embed ou store. |
 | `file` | consulta | cadeia de caracteres | não |  | Apenas entradas deste ficheiro (caminho, ou parte dele). |
 | `q` | consulta | cadeia de caracteres | não |  | Apenas entradas cuja mensagem ou caminho contém este texto (sem distinção entre maiúsculas e minúsculas). |
@@ -349,7 +349,7 @@ Exportar o registo de uma execução de indexação em JSON ou CSV (caminhos do 
 
 | Estado | Significado | Corpo |
 |---|---|---|
-| `200` | OK | `application/json`: string<br/>`text/csv`: string |
+| `200` | OK | `application/json`: cadeia de caracteres<br/>`text/csv`: cadeia de caracteres |
 | `400` | Pedido inválido | `application/problem+json`: [detalhes do problema](../errors#the-format) |
 | `401` | Não autorizado | `application/problem+json`: [detalhes do problema](../errors#the-format) |
 | `403` | Proibido | `application/problem+json`: [detalhes do problema](../errors#the-format) |
@@ -376,11 +376,11 @@ Colocar em fila uma execução que volta a tentar os ficheiros com falha de uma 
 
 **Parâmetros**
 
-| Nome | Em | Tipo | Obrigatório | Predefinição | Descrição |
+| Nome | Localização | Tipo | Obrigatório | Predefinição | Descrição |
 |---|---|---|---|---|---|
 | `runId` | caminho | cadeia de caracteres (uuid) | sim |  | ID da execução de indexação. |
 | `fullRebuild` | consulta | booleano | não | `false` | Voltar a ler todos os ficheiros em vez de apenas os alterados. |
-| `X-Requested-With` | cabeçalho | cadeia de caracteres, um de `ContextIndex` | sim | `ContextIndex` | Proteção CSRF da sessão do navegador: os pedidos que alteram o estado têm de enviar exatamente este cabeçalho e este valor (pré-preenchido aqui). |
+| `X-Requested-With` | cabeçalho | cadeia de caracteres, um dos valores `ContextIndex` | sim | `ContextIndex` | Proteção CSRF da sessão do navegador: os pedidos que alteram o estado têm de enviar exatamente este cabeçalho e este valor (pré-preenchido aqui). |
 
 **Respostas**
 

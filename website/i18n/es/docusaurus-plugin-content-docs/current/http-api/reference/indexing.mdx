@@ -30,21 +30,21 @@ Ejecuciones de indexación recientes de los proyectos que el autor de la llamada
 
 **Parámetros**
 
-| Nombre | En | Tipo | Obligatorio | Predeterminado | Descripción |
+| Nombre | Ubicación | Tipo | Obligatorio | Predeterminado | Descripción |
 |---|---|---|---|---|---|
-| `projectId` | consulta | string | no |  | Solo este proyecto (id del proyecto). Omítalo para todos los proyectos a los que tiene acceso. |
-| `limit` | consulta | integer (int32) | no |  | Número máximo de elementos que se devuelven.<br/>Intervalo: 1 al límite del servidor. |
+| `projectId` | consulta | cadena | no |  | Solo este proyecto (id del proyecto). Omítalo para todos los proyectos a los que tiene acceso. |
+| `limit` | consulta | entero (int32) | no |  | Número máximo de elementos que se devuelven.<br/>Intervalo: de 1 hasta el límite del servidor. |
 
 **Respuestas**
 
 | Estado | Significado | Cuerpo |
 |---|---|---|
-| `200` | OK | `application/json`: array of [`IndexRunSummary`](#schema-indexrunsummary) |
-| `400` | Bad Request | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `401` | Unauthorized | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `403` | Forbidden | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `404` | Not Found | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `429` | Too Many Requests | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `200` | OK | `application/json`: matriz de [`IndexRunSummary`](#schema-indexrunsummary) |
+| `400` | Solicitud incorrecta | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `401` | No autorizado | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `403` | Prohibido | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `404` | No encontrado | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `429` | Demasiadas solicitudes | `application/problem+json`: [detalles del problema](../errors#the-format) |
 
 **Ejemplo**
 
@@ -66,22 +66,22 @@ Cancelar una ejecución de indexación en cola o en curso.
 
 **Parámetros**
 
-| Nombre | En | Tipo | Obligatorio | Predeterminado | Descripción |
+| Nombre | Ubicación | Tipo | Obligatorio | Predeterminado | Descripción |
 |---|---|---|---|---|---|
-| `runId` | ruta | string (uuid) | sí |  | Id de la ejecución de indexación. |
-| `X-Requested-With` | encabezado | string, one of `ContextIndex` | sí | `ContextIndex` | Protección CSRF de la sesión del navegador: las solicitudes que modifican el estado deben enviar exactamente este encabezado y este valor (ya rellenados aquí). |
+| `runId` | ruta | cadena (uuid) | sí |  | Id de la ejecución de indexación. |
+| `X-Requested-With` | encabezado | cadena, uno de los valores `ContextIndex` | sí | `ContextIndex` | Protección CSRF de la sesión del navegador: las solicitudes que modifican el estado deben enviar exactamente este encabezado y este valor (ya rellenados aquí). |
 
 **Respuestas**
 
 | Estado | Significado | Cuerpo |
 |---|---|---|
-| `202` | Accepted | Sin cuerpo |
-| `400` | Bad Request | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `401` | Unauthorized | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `403` | Forbidden | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `404` | Not Found | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `409` | Conflict | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `429` | Too Many Requests | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `202` | Aceptado | Sin cuerpo |
+| `400` | Solicitud incorrecta | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `401` | No autorizado | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `403` | Prohibido | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `404` | No encontrado | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `409` | Conflicto | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `429` | Demasiadas solicitudes | `application/problem+json`: [detalles del problema](../errors#the-format) |
 
 **Ejemplo**
 
@@ -104,24 +104,24 @@ Diagnóstico de indexación (por archivo y etapa) de los proyectos que el autor 
 
 **Parámetros**
 
-| Nombre | En | Tipo | Obligatorio | Predeterminado | Descripción |
+| Nombre | Ubicación | Tipo | Obligatorio | Predeterminado | Descripción |
 |---|---|---|---|---|---|
-| `projectId` | consulta | string | no |  | Solo este proyecto (id del proyecto). Omítalo para todos los proyectos a los que tiene acceso. |
-| `runId` | consulta | string (uuid) | no |  | Id de la ejecución de indexación. |
-| `severity` | consulta | string | no |  | Gravedad mínima de los diagnósticos que se devuelven.<br/>Valores habituales:<br/>- `info`: Todos los diagnósticos.<br/>- `warning`: Advertencias y errores.<br/>- `error`: Solo errores. |
-| `offset` | consulta | integer (int32) | no | `0` | Número de elementos que se omiten (paginación).<br/>Intervalo: 0 al límite del servidor. |
-| `limit` | consulta | integer (int32) | no |  | Número máximo de elementos que se devuelven.<br/>Intervalo: 1 al límite del servidor. |
+| `projectId` | consulta | cadena | no |  | Solo este proyecto (id del proyecto). Omítalo para todos los proyectos a los que tiene acceso. |
+| `runId` | consulta | cadena (uuid) | no |  | Id de la ejecución de indexación. |
+| `severity` | consulta | cadena | no |  | Gravedad mínima de los diagnósticos que se devuelven.<br/>Valores habituales:<br/>- `info`: Todos los diagnósticos.<br/>- `warning`: Advertencias y errores.<br/>- `error`: Solo errores. |
+| `offset` | consulta | entero (int32) | no | `0` | Número de elementos que se omiten (paginación).<br/>Intervalo: de 0 hasta el límite del servidor. |
+| `limit` | consulta | entero (int32) | no |  | Número máximo de elementos que se devuelven.<br/>Intervalo: de 1 hasta el límite del servidor. |
 
 **Respuestas**
 
 | Estado | Significado | Cuerpo |
 |---|---|---|
 | `200` | OK | `application/json`: [`DiagnosticsResponse`](#schema-diagnosticsresponse) |
-| `400` | Bad Request | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `401` | Unauthorized | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `403` | Forbidden | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `404` | Not Found | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `429` | Too Many Requests | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `400` | Solicitud incorrecta | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `401` | No autorizado | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `403` | Prohibido | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `404` | No encontrado | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `429` | Demasiadas solicitudes | `application/problem+json`: [detalles del problema](../errors#the-format) |
 
 **Ejemplo**
 
@@ -138,72 +138,72 @@ Los objetos JSON de las solicitudes y respuestas de esta página. Los nombres de
 
 | Propiedad | Tipo | Obligatorio | Descripción |
 |---|---|---|---|
-| `id` | integer (int64) | sí |  |
-| `runId` | string (uuid) | sí |  |
-| `projectId` | string | sí |  |
-| `path` | string, nullable | sí |  |
-| `stage` | string | sí |  |
-| `component` | string, nullable | sí |  |
-| `severity` | string | sí |  |
-| `message` | string | sí |  |
-| `line` | integer (int32), nullable | sí |  |
-| `attempts` | integer (int32) | sí |  |
-| `createdAt` | string (date-time) | sí |  |
+| `id` | entero (int64) | sí |  |
+| `runId` | cadena (uuid) | sí |  |
+| `projectId` | cadena | sí |  |
+| `path` | cadena, admite null | sí |  |
+| `stage` | cadena | sí |  |
+| `component` | cadena, admite null | sí |  |
+| `severity` | cadena | sí |  |
+| `message` | cadena | sí |  |
+| `line` | entero (int32), admite null | sí |  |
+| `attempts` | entero (int32) | sí |  |
+| `createdAt` | cadena (date-time) | sí |  |
 
 ### `DiagnosticsResponse` {#schema-diagnosticsresponse}
 
 | Propiedad | Tipo | Obligatorio | Descripción |
 |---|---|---|---|
-| `total` | integer (int32) | sí |  |
-| `items` | array of [`DiagnosticSummary`](#schema-diagnosticsummary) | sí |  |
+| `total` | entero (int32) | sí |  |
+| `items` | matriz de [`DiagnosticSummary`](#schema-diagnosticsummary) | sí |  |
 
 ### `IndexRunSummary` {#schema-indexrunsummary}
 
 | Propiedad | Tipo | Obligatorio | Descripción |
 |---|---|---|---|
-| `id` | string (uuid) | sí |  |
-| `projectId` | string | sí |  |
-| `status` | string | sí |  |
-| `trigger` | string | sí |  |
-| `fullRebuild` | boolean | no |  |
-| `queuedAt` | string (date-time) | no |  |
-| `startedAt` | string (date-time), nullable | no |  |
-| `finishedAt` | string (date-time), nullable | no |  |
-| `durationSeconds` | number (double), nullable | no |  |
-| `filesDiscovered` | integer (int32) | no |  |
-| `filesAdded` | integer (int32) | no |  |
-| `filesChanged` | integer (int32) | no |  |
-| `filesUnchanged` | integer (int32) | no |  |
-| `filesDeleted` | integer (int32) | no |  |
-| `filesRenamed` | integer (int32) | no |  |
-| `filesFailed` | integer (int32) | no |  |
-| `filesSkipped` | integer (int32) | no |  |
-| `chunksEmbedded` | integer (int32) | no |  |
-| `embeddingsPending` | integer (int32) | no |  |
-| `entitiesExtracted` | integer (int32) | no |  |
-| `relationsExtracted` | integer (int32) | no |  |
-| `summary` | string, nullable | no |  |
-| `error` | string, nullable | no |  |
-| `requestedBy` | string, nullable | no |  |
-| `timings` | [`IndexRunTimings`](#schema-indexruntimings), nullable | no |  |
+| `id` | cadena (uuid) | sí |  |
+| `projectId` | cadena | sí |  |
+| `status` | cadena | sí |  |
+| `trigger` | cadena | sí |  |
+| `fullRebuild` | booleano | no |  |
+| `queuedAt` | cadena (date-time) | no |  |
+| `startedAt` | cadena (date-time), admite null | no |  |
+| `finishedAt` | cadena (date-time), admite null | no |  |
+| `durationSeconds` | número (double), admite null | no |  |
+| `filesDiscovered` | entero (int32) | no |  |
+| `filesAdded` | entero (int32) | no |  |
+| `filesChanged` | entero (int32) | no |  |
+| `filesUnchanged` | entero (int32) | no |  |
+| `filesDeleted` | entero (int32) | no |  |
+| `filesRenamed` | entero (int32) | no |  |
+| `filesFailed` | entero (int32) | no |  |
+| `filesSkipped` | entero (int32) | no |  |
+| `chunksEmbedded` | entero (int32) | no |  |
+| `embeddingsPending` | entero (int32) | no |  |
+| `entitiesExtracted` | entero (int32) | no |  |
+| `relationsExtracted` | entero (int32) | no |  |
+| `summary` | cadena, admite null | no |  |
+| `error` | cadena, admite null | no |  |
+| `requestedBy` | cadena, admite null | no |  |
+| `timings` | [`IndexRunTimings`](#schema-indexruntimings), admite null | no |  |
 
 ### `IndexRunTimings` {#schema-indexruntimings}
 
 | Propiedad | Tipo | Obligatorio | Descripción |
 |---|---|---|---|
-| `queueWaitMs` | number (double), nullable | no |  |
-| `scanMs` | integer (int64) | no |  |
-| `readMs` | integer (int64) | no |  |
-| `parseMs` | integer (int64) | no |  |
-| `storeMs` | integer (int64) | no |  |
-| `corpusMs` | integer (int64) | no |  |
-| `linkMs` | integer (int64) | no |  |
-| `embedMs` | integer (int64) | no |  |
-| `bytesRead` | integer (int64) | no |  |
-| `cpuTimeMs` | integer (int64) | no |  |
-| `cpuPercent` | number (double), nullable | no |  |
-| `peakWorkingSetBytes` | integer (int64) | no |  |
-| `filesPerSecond` | number (double), nullable | no |  |
-| `embeddingsPerSecond` | number (double), nullable | no |  |
+| `queueWaitMs` | número (double), admite null | no |  |
+| `scanMs` | entero (int64) | no |  |
+| `readMs` | entero (int64) | no |  |
+| `parseMs` | entero (int64) | no |  |
+| `storeMs` | entero (int64) | no |  |
+| `corpusMs` | entero (int64) | no |  |
+| `linkMs` | entero (int64) | no |  |
+| `embedMs` | entero (int64) | no |  |
+| `bytesRead` | entero (int64) | no |  |
+| `cpuTimeMs` | entero (int64) | no |  |
+| `cpuPercent` | número (double), admite null | no |  |
+| `peakWorkingSetBytes` | entero (int64) | no |  |
+| `filesPerSecond` | número (double), admite null | no |  |
+| `embeddingsPerSecond` | número (double), admite null | no |  |
 
 {/* END GENERATED API REFERENCE */}

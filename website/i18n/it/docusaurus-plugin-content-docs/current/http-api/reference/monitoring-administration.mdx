@@ -22,23 +22,23 @@ Come leggere questa pagina e gli esempi `curl`: [Riferimento API](../reference).
 | [`PUT /api/v1/admin/monitoring/settings`](#put-admin-monitoring-settings) | Sostituire le impostazioni di monitoraggio (convalidate, registrate nell'audit). | Amministratore |
 | [`GET /api/v1/admin/monitoring/dashboard`](#get-admin-monitoring-dashboard) | Dashboard operativa: progetti, conoscenza, stato dell'indice, attività API/MCP, risorse, archiviazione e notifiche aperte. | Amministratore |
 | [`GET /api/v1/admin/monitoring/resource-indicator`](#get-admin-monitoring-resource-indicator) | Indicatore compatto delle risorse in tempo reale (CPU, RAM, GPU se disponibile) per la barra di navigazione. | Amministratore |
-| [`GET /api/v1/admin/monitoring/resources`](#get-admin-monitoring-resources) | Risorse attuali di host, processo, container, GPU, disco, rete e sensori. | Amministratore |
-| [`GET /api/v1/admin/monitoring/resources/live`](#get-admin-monitoring-resources-live) | I campioni conservati in memoria (per impostazione predefinita gli ultimi 5 minuti, al massimo 15; uno per intervallo di campionamento, dal più vecchio al più recente). | Amministratore |
-| [`GET /api/v1/admin/monitoring/resources/history`](#get-admin-monitoring-resources-history) | Serie temporali delle risorse: campioni grezzi fino a 1 h (in memoria), aggregazioni al minuto fino a 2 giorni, aggregazioni orarie fino a 60 giorni, aggregazioni giornaliere oltre tale periodo (intervallo 1h/24h/7d/30d/90d/1y oppure from/to). | Amministratore |
-| [`GET /api/v1/admin/monitoring/storage`](#get-admin-monitoring-storage) | Righe al giorno, stima delle dimensioni delle righe e conservazione di ogni tipo di cronologia salvata (costo di archiviazione delle opzioni di conservazione). | Amministratore |
-| [`GET /api/v1/admin/monitoring/requests`](#get-admin-monitoring-requests) | Analisi delle richieste all'API HTTP (e MCP): totali, frequenza, codici di stato, percentili di latenza, dimensioni dei payload, limiti di frequenza ed errori di autenticazione, raggruppati per una dimensione. | Amministratore |
-| [`GET /api/v1/admin/monitoring/requests/export`](#get-admin-monitoring-requests-export) | Esportare le analisi aggregate delle richieste in formato CSV o JSON (solo aggregati, senza singole richieste). | Amministratore |
-| [`GET /api/v1/admin/monitoring/mcp`](#get-admin-monitoring-mcp) | Analisi MCP: chiamate agli strumenti per strumento, trasporto (HTTP/stdio), client, utente e progetto; errori di autenticazione degli endpoint e sessioni attive. | Amministratore |
+| [`GET /api/v1/admin/monitoring/resources`](#get-admin-monitoring-resources) | Risorse correnti di host, processo, container, GPU, disco, rete e sensori. | Amministratore |
+| [`GET /api/v1/admin/monitoring/resources/live`](#get-admin-monitoring-resources-live) | I campioni conservati in memoria (predefinito: gli ultimi 5 minuti, al massimo 15; uno per intervallo di campionamento, dal più vecchio). | Amministratore |
+| [`GET /api/v1/admin/monitoring/resources/history`](#get-admin-monitoring-resources-history) | Serie temporali delle risorse: campioni grezzi fino a 1 h (in memoria), intervalli di un minuto fino a 2 giorni, aggregazioni orarie fino a 60 giorni, aggregazioni giornaliere oltre (intervallo 1h/24h/7d/30d/90d/1y oppure from/to). | Amministratore |
+| [`GET /api/v1/admin/monitoring/storage`](#get-admin-monitoring-storage) | Righe al giorno, stima della dimensione delle righe e conservazione di ogni tipo di cronologia memorizzata (costo di archiviazione delle scelte di conservazione). | Amministratore |
+| [`GET /api/v1/admin/monitoring/requests`](#get-admin-monitoring-requests) | Statistiche delle richieste dell'API HTTP (e MCP): totali, frequenza, codici di stato, percentili di latenza, dimensioni dei payload, limiti di frequenza ed errori di autenticazione, raggruppati per una dimensione. | Amministratore |
+| [`GET /api/v1/admin/monitoring/requests/export`](#get-admin-monitoring-requests-export) | Esportare le statistiche aggregate delle richieste in CSV o JSON (solo aggregati, nessuna richiesta singola). | Amministratore |
+| [`GET /api/v1/admin/monitoring/mcp`](#get-admin-monitoring-mcp) | Statistiche MCP: chiamate agli strumenti per strumento, trasporto (HTTP/stdio), client, utente e progetto; errori di autenticazione dell'endpoint e sessioni attive. | Amministratore |
 | [`GET /api/v1/admin/monitoring/indexing`](#get-admin-monitoring-indexing) | Statistiche e prestazioni di indicizzazione di ogni progetto. | Amministratore |
-| [`GET /api/v1/admin/monitoring/search-quality`](#get-admin-monitoring-search-quality) | Indicatori della qualità della ricerca (ultimi giorni oppure from/to): ricerche senza risultati, con bassa confidenza e degradate, latenza per modalità, aggiornamento dell'indice e risultati delle query di riferimento. | Amministratore |
+| [`GET /api/v1/admin/monitoring/search-quality`](#get-admin-monitoring-search-quality) | Indicatori della qualità della ricerca (ultimi giorni, oppure from/to): ricerche senza risultati, a bassa confidenza e degradate, latenza per modalità, aggiornamento dell'indice e risultati delle query di riferimento. | Amministratore |
 | [`GET /api/v1/admin/monitoring/reference-queries`](#get-admin-monitoring-reference-queries) | Query di riferimento del controllo della qualità della ricerca. | Amministratore |
 | [`POST /api/v1/admin/monitoring/reference-queries`](#post-admin-monitoring-reference-queries) | Aggiungere una query di riferimento (query, percorso del documento atteso, progetto e modalità facoltativi). | Amministratore |
-| [`GET /api/v1/admin/monitoring/reference-queries/{id}`](#get-admin-monitoring-reference-queries-id) | Una query di riferimento con la sua ultima valutazione; il valore di Location di una query di riferimento creata. | Amministratore |
+| [`GET /api/v1/admin/monitoring/reference-queries/{id}`](#get-admin-monitoring-reference-queries-id) | Una query di riferimento con la sua ultima valutazione; la Location di una query di riferimento creata. | Amministratore |
 | [`DELETE /api/v1/admin/monitoring/reference-queries/{id}`](#delete-admin-monitoring-reference-queries-id) | Eliminare una query di riferimento. | Amministratore |
-| [`POST /api/v1/admin/monitoring/reference-queries/evaluate`](#post-admin-monitoring-reference-queries-evaluate) | Eseguire ogni query di riferimento sull'indice attuale (primi 10 risultati) e salvare posizione e latenza. | Amministratore |
-| [`GET /api/v1/admin/monitoring/models`](#get-admin-monitoring-models) | Prestazioni dei modelli di embedding: dimensioni, velocità di elaborazione, latenza delle query, memoria, copertura e requisiti di reindicizzazione (check=true verifica la disponibilità). | Amministratore |
-| [`GET /api/v1/admin/monitoring/budgets`](#get-admin-monitoring-budgets) | Budget di utilizzo e risorse in vigore (concorrenza dell'indicizzazione e budget di CPU/memoria, worker di embedding, limiti di frequenza, dimensioni delle risposte). | Amministratore |
-| [`GET /api/v1/admin/monitoring/diagnostics-package`](#get-admin-monitoring-diagnostics-package) | Scaricare un pacchetto diagnostico privo di dati sensibili: format=zip (predefinito: diagnostics.json e file CSV), html (un report autonomo) o pdf (lo stesso report). Gli stessi dati vengono oscurati in ogni formato. | Amministratore |
+| [`POST /api/v1/admin/monitoring/reference-queries/evaluate`](#post-admin-monitoring-reference-queries-evaluate) | Eseguire ogni query di riferimento sull'indice attivo (primi 10) e memorizzare posizione e latenza. | Amministratore |
+| [`GET /api/v1/admin/monitoring/models`](#get-admin-monitoring-models) | Prestazioni dei modelli di embedding: dimensioni, throughput, latenza delle query, memoria, copertura e requisiti di reindicizzazione (check=true verifica la disponibilità). | Amministratore |
+| [`GET /api/v1/admin/monitoring/budgets`](#get-admin-monitoring-budgets) | Budget di utilizzo e di risorse in vigore (concorrenza dell'indicizzazione e budget di CPU/memoria, worker di embedding, limiti di frequenza, dimensioni delle risposte). | Amministratore |
+| [`GET /api/v1/admin/monitoring/diagnostics-package`](#get-admin-monitoring-diagnostics-package) | Scaricare un pacchetto di diagnostica ripulito: format=zip (predefinito: diagnostics.json e file CSV), html (un report autonomo) o pdf (lo stesso report). Oscuramento identico in ogni formato. | Amministratore |
 | [`POST /api/v1/admin/monitoring/alerts/evaluate`](#post-admin-monitoring-alerts-evaluate) | Valutare ora le soglie di avviso e restituire le notifiche aperte. | Amministratore |
 | [`POST /api/v1/admin/monitoring/retention/run`](#post-admin-monitoring-retention-run) | Applicare ora la conservazione dei dati di monitoraggio (altrimenti avviene ogni giorno). | Amministratore |
 
@@ -85,7 +85,7 @@ Sostituire le impostazioni di monitoraggio (convalidate, registrate nell'audit).
 
 | Nome | Posizione | Tipo | Obbligatorio | Valore predefinito | Descrizione |
 |---|---|---|---|---|---|
-| `X-Requested-With` | intestazione | stringa, uno tra `ContextIndex` | sì | `ContextIndex` | Protezione CSRF della sessione del browser: le richieste che modificano lo stato devono inviare esattamente questa intestazione e questo valore (già compilati qui). |
+| `X-Requested-With` | intestazione | stringa, uno dei valori `ContextIndex` | sì | `ContextIndex` | Protezione CSRF della sessione del browser: le richieste che modificano lo stato devono inviare esattamente questo header con questo valore (precompilato qui). |
 
 **Corpo della richiesta** (obbligatorio)
 
@@ -208,7 +208,7 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 ## `GET /api/v1/admin/monitoring/resources` {#get-admin-monitoring-resources}
 
-Risorse attuali di host, processo, container, GPU, disco, rete e sensori.
+Risorse correnti di host, processo, container, GPU, disco, rete e sensori.
 
 | | |
 |---|---|
@@ -236,7 +236,7 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 ## `GET /api/v1/admin/monitoring/resources/live` {#get-admin-monitoring-resources-live}
 
-I campioni conservati in memoria (per impostazione predefinita gli ultimi 5 minuti, al massimo 15; uno per intervallo di campionamento, dal più vecchio al più recente).
+I campioni conservati in memoria (predefinito: gli ultimi 5 minuti, al massimo 15; uno per intervallo di campionamento, dal più vecchio).
 
 | | |
 |---|---|
@@ -248,7 +248,7 @@ I campioni conservati in memoria (per impostazione predefinita gli ultimi 5 minu
 
 | Nome | Posizione | Tipo | Obbligatorio | Valore predefinito | Descrizione |
 |---|---|---|---|---|---|
-| `seconds` | query | intero (int32) | no | `300` | Il numero di secondi di campioni in memoria da restituire (1-900).<br/>Intervallo: da 1 a 900. |
+| `seconds` | query | intero (int32) | no | `300` | Quanti secondi di campioni in memoria restituire (1-900).<br/>Intervallo: minimo 1, massimo 900. |
 
 **Risposte**
 
@@ -270,7 +270,7 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 ## `GET /api/v1/admin/monitoring/resources/history` {#get-admin-monitoring-resources-history}
 
-Serie temporali delle risorse: campioni grezzi fino a 1 h (in memoria), aggregazioni al minuto fino a 2 giorni, aggregazioni orarie fino a 60 giorni, aggregazioni giornaliere oltre tale periodo (intervallo 1h/24h/7d/30d/90d/1y oppure from/to).
+Serie temporali delle risorse: campioni grezzi fino a 1 h (in memoria), intervalli di un minuto fino a 2 giorni, aggregazioni orarie fino a 60 giorni, aggregazioni giornaliere oltre (intervallo 1h/24h/7d/30d/90d/1y oppure from/to).
 
 | | |
 |---|---|
@@ -283,10 +283,10 @@ Serie temporali delle risorse: campioni grezzi fino a 1 h (in memoria), aggregaz
 | Nome | Posizione | Tipo | Obbligatorio | Valore predefinito | Descrizione |
 |---|---|---|---|---|---|
 | `metric` | query | array di stringhe | no |  | Metriche da restituire (ripetere), ad esempio host.cpu.percent, process.cpu.percent, host.memory.used_percent. |
-| `range` | query | stringa | no | `24h` | Intervallo temporale che termina adesso (in alternativa, passa from e to).<br/>Valori comuni:<br/>- `15m`: Ultimi 15 minuti<br/>- `1h`: Ultima ora<br/>- `6h`: Ultime 6 ore<br/>- `24h`: Ultime 24 ore<br/>- `7d`: Ultimi 7 giorni<br/>- `30d`: Ultimi 30 giorni<br/>- `90d`: Ultimi 90 giorni<br/>- `1y`: Ultimo anno |
-| `from` | query | stringa (date-time) | no |  | Inizio dell'intervallo temporale (ISO 8601, UTC consigliato). |
-| `to` | query | stringa (date-time) | no |  | Fine dell'intervallo temporale (ISO 8601); valore predefinito: adesso. |
-| `instance` | query | stringa | no |  | Solo questa istanza dell'host web (nome della macchina; più istanze in modalità centralizzata). |
+| `range` | query | stringa | no | `24h` | Intervallo di tempo che termina ora (oppure passare from e to).<br/>Valori comuni:<br/>- `15m`: Ultimi 15 minuti<br/>- `1h`: Ultima ora<br/>- `6h`: Ultime 6 ore<br/>- `24h`: Ultime 24 ore<br/>- `7d`: Ultimi 7 giorni<br/>- `30d`: Ultimi 30 giorni<br/>- `90d`: Ultimi 90 giorni<br/>- `1y`: Ultimo anno |
+| `from` | query | stringa (date-time) | no |  | Inizio dell'intervallo di tempo (ISO 8601, UTC consigliato). |
+| `to` | query | stringa (date-time) | no |  | Fine dell'intervallo di tempo (ISO 8601); predefinito: ora. |
+| `instance` | query | stringa | no |  | Solo questa istanza dell'host web (nome della macchina; più istanze in modalità centrale). |
 
 **Risposte**
 
@@ -308,7 +308,7 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 ## `GET /api/v1/admin/monitoring/storage` {#get-admin-monitoring-storage}
 
-Righe al giorno, stima delle dimensioni delle righe e conservazione di ogni tipo di cronologia salvata (costo di archiviazione delle opzioni di conservazione).
+Righe al giorno, stima della dimensione delle righe e conservazione di ogni tipo di cronologia memorizzata (costo di archiviazione delle scelte di conservazione).
 
 | | |
 |---|---|
@@ -336,7 +336,7 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 ## `GET /api/v1/admin/monitoring/requests` {#get-admin-monitoring-requests}
 
-Analisi delle richieste all'API HTTP (e MCP): totali, frequenza, codici di stato, percentili di latenza, dimensioni dei payload, limiti di frequenza ed errori di autenticazione, raggruppati per una dimensione.
+Statistiche delle richieste dell'API HTTP (e MCP): totali, frequenza, codici di stato, percentili di latenza, dimensioni dei payload, limiti di frequenza ed errori di autenticazione, raggruppati per una dimensione.
 
 | | |
 |---|---|
@@ -349,19 +349,19 @@ Analisi delle richieste all'API HTTP (e MCP): totali, frequenza, codici di stato
 | Nome | Posizione | Tipo | Obbligatorio | Valore predefinito | Descrizione |
 |---|---|---|---|---|---|
 | `channel` | query | array di stringhe | no |  | Canali di richiesta da includere (ripetere).<br/>Valori comuni:<br/>- `api`: API HTTP<br/>- `mcp-http`: MCP remoto tramite HTTP<br/>- `mcp`: MCP locale (stdio) |
-| `range` | query | stringa | no | `24h` | Intervallo temporale che termina adesso (in alternativa, passa from e to).<br/>Valori comuni:<br/>- `15m`: Ultimi 15 minuti<br/>- `1h`: Ultima ora<br/>- `6h`: Ultime 6 ore<br/>- `24h`: Ultime 24 ore<br/>- `7d`: Ultimi 7 giorni<br/>- `30d`: Ultimi 30 giorni<br/>- `90d`: Ultimi 90 giorni<br/>- `1y`: Ultimo anno |
-| `from` | query | stringa (date-time) | no |  | Inizio dell'intervallo temporale (ISO 8601, UTC consigliato). |
-| `to` | query | stringa (date-time) | no |  | Fine dell'intervallo temporale (ISO 8601); valore predefinito: adesso. |
+| `range` | query | stringa | no | `24h` | Intervallo di tempo che termina ora (oppure passare from e to).<br/>Valori comuni:<br/>- `15m`: Ultimi 15 minuti<br/>- `1h`: Ultima ora<br/>- `6h`: Ultime 6 ore<br/>- `24h`: Ultime 24 ore<br/>- `7d`: Ultimi 7 giorni<br/>- `30d`: Ultimi 30 giorni<br/>- `90d`: Ultimi 90 giorni<br/>- `1y`: Ultimo anno |
+| `from` | query | stringa (date-time) | no |  | Inizio dell'intervallo di tempo (ISO 8601, UTC consigliato). |
+| `to` | query | stringa (date-time) | no |  | Fine dell'intervallo di tempo (ISO 8601); predefinito: ora. |
 | `groupBy` | query | stringa | no | `operation` | Dimensione per cui raggruppare.<br/>Valori comuni:<br/>- `operation`: Endpoint (template di route) o strumento MCP<br/>- `status`: Codice di stato HTTP<br/>- `statusClass`: 2xx, 4xx, 5xx<br/>- `channel`: api, mcp-http, mcp<br/>- `transport`: HTTP o stdio<br/>- `user`: Utente<br/>- `apiKey`: Chiave API<br/>- `client`: Client OAuth/MCP<br/>- `clientLabel`: Nome del client<br/>- `caller`: Utente, chiave o client<br/>- `project`: Progetto<br/>- `authMethod`: cookie, api_key, oauth, anonymous<br/>- `instance`: Istanza dell'host web |
-| `projectId` | query | stringa | no |  | Solo questo progetto (id del progetto). Ometti per includere tutti i progetti a cui puoi accedere. |
+| `projectId` | query | stringa | no |  | Solo questo progetto (id del progetto). Omettere per tutti i progetti accessibili. |
 | `userId` | query | stringa | no |  | Solo questo utente (id dell'utente). |
 | `apiKeyId` | query | stringa | no |  | Solo questa chiave API (id della chiave). |
 | `clientId` | query | stringa | no |  | Solo questo client OAuth/MCP (id del client). |
 | `authMethod` | query | stringa | no |  | Solo le richieste autenticate in questo modo.<br/>Valori comuni:<br/>- `cookie`: Sessione del browser<br/>- `api_key`: Chiave API<br/>- `oauth`: Token di accesso OAuth<br/>- `anonymous`: Non autenticato |
-| `instance` | query | stringa | no |  | Solo questa istanza dell'host web (nome della macchina; più istanze in modalità centralizzata). |
-| `operation` | query | stringa | no |  | Solo questa operazione: modello di route di un endpoint o nome di uno strumento MCP. |
+| `instance` | query | stringa | no |  | Solo questa istanza dell'host web (nome della macchina; più istanze in modalità centrale). |
+| `operation` | query | stringa | no |  | Solo questa operazione: template di route di un endpoint o nome di uno strumento MCP. |
 | `transport` | query | stringa | no |  | Solo questo trasporto.<br/>Valori comuni:<br/>- `http`: HTTP<br/>- `stdio`: MCP locale tramite stdio |
-| `maxGroups` | query | intero (int32) | no | `100` | Numero massimo di gruppi da restituire (i restanti vengono sommati nella voce «altro»).<br/>Intervallo: da 1 al limite del server. |
+| `maxGroups` | query | intero (int32) | no | `100` | Numero massimo di gruppi da restituire (il resto viene sommato come other).<br/>Intervallo: minimo 1, massimo il limite del server. |
 
 **Risposte**
 
@@ -383,7 +383,7 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 ## `GET /api/v1/admin/monitoring/requests/export` {#get-admin-monitoring-requests-export}
 
-Esportare le analisi aggregate delle richieste in formato CSV o JSON (solo aggregati, senza singole richieste).
+Esportare le statistiche aggregate delle richieste in CSV o JSON (solo aggregati, nessuna richiesta singola).
 
 | | |
 |---|---|
@@ -396,19 +396,19 @@ Esportare le analisi aggregate delle richieste in formato CSV o JSON (solo aggre
 | Nome | Posizione | Tipo | Obbligatorio | Valore predefinito | Descrizione |
 |---|---|---|---|---|---|
 | `channel` | query | array di stringhe | no |  | Canali di richiesta da includere (ripetere).<br/>Valori comuni:<br/>- `api`: API HTTP<br/>- `mcp-http`: MCP remoto tramite HTTP<br/>- `mcp`: MCP locale (stdio) |
-| `range` | query | stringa | no | `24h` | Intervallo temporale che termina adesso (in alternativa, passa from e to).<br/>Valori comuni:<br/>- `15m`: Ultimi 15 minuti<br/>- `1h`: Ultima ora<br/>- `6h`: Ultime 6 ore<br/>- `24h`: Ultime 24 ore<br/>- `7d`: Ultimi 7 giorni<br/>- `30d`: Ultimi 30 giorni<br/>- `90d`: Ultimi 90 giorni<br/>- `1y`: Ultimo anno |
-| `from` | query | stringa (date-time) | no |  | Inizio dell'intervallo temporale (ISO 8601, UTC consigliato). |
-| `to` | query | stringa (date-time) | no |  | Fine dell'intervallo temporale (ISO 8601); valore predefinito: adesso. |
+| `range` | query | stringa | no | `24h` | Intervallo di tempo che termina ora (oppure passare from e to).<br/>Valori comuni:<br/>- `15m`: Ultimi 15 minuti<br/>- `1h`: Ultima ora<br/>- `6h`: Ultime 6 ore<br/>- `24h`: Ultime 24 ore<br/>- `7d`: Ultimi 7 giorni<br/>- `30d`: Ultimi 30 giorni<br/>- `90d`: Ultimi 90 giorni<br/>- `1y`: Ultimo anno |
+| `from` | query | stringa (date-time) | no |  | Inizio dell'intervallo di tempo (ISO 8601, UTC consigliato). |
+| `to` | query | stringa (date-time) | no |  | Fine dell'intervallo di tempo (ISO 8601); predefinito: ora. |
 | `groupBy` | query | stringa | no | `operation` | Dimensione per cui raggruppare.<br/>Valori comuni:<br/>- `operation`: Endpoint (template di route) o strumento MCP<br/>- `status`: Codice di stato HTTP<br/>- `statusClass`: 2xx, 4xx, 5xx<br/>- `channel`: api, mcp-http, mcp<br/>- `transport`: HTTP o stdio<br/>- `user`: Utente<br/>- `apiKey`: Chiave API<br/>- `client`: Client OAuth/MCP<br/>- `clientLabel`: Nome del client<br/>- `caller`: Utente, chiave o client<br/>- `project`: Progetto<br/>- `authMethod`: cookie, api_key, oauth, anonymous<br/>- `instance`: Istanza dell'host web |
-| `projectId` | query | stringa | no |  | Solo questo progetto (id del progetto). Ometti per includere tutti i progetti a cui puoi accedere. |
+| `projectId` | query | stringa | no |  | Solo questo progetto (id del progetto). Omettere per tutti i progetti accessibili. |
 | `userId` | query | stringa | no |  | Solo questo utente (id dell'utente). |
 | `apiKeyId` | query | stringa | no |  | Solo questa chiave API (id della chiave). |
 | `clientId` | query | stringa | no |  | Solo questo client OAuth/MCP (id del client). |
 | `authMethod` | query | stringa | no |  | Solo le richieste autenticate in questo modo.<br/>Valori comuni:<br/>- `cookie`: Sessione del browser<br/>- `api_key`: Chiave API<br/>- `oauth`: Token di accesso OAuth<br/>- `anonymous`: Non autenticato |
-| `instance` | query | stringa | no |  | Solo questa istanza dell'host web (nome della macchina; più istanze in modalità centralizzata). |
-| `operation` | query | stringa | no |  | Solo questa operazione: modello di route di un endpoint o nome di uno strumento MCP. |
+| `instance` | query | stringa | no |  | Solo questa istanza dell'host web (nome della macchina; più istanze in modalità centrale). |
+| `operation` | query | stringa | no |  | Solo questa operazione: template di route di un endpoint o nome di uno strumento MCP. |
 | `transport` | query | stringa | no |  | Solo questo trasporto.<br/>Valori comuni:<br/>- `http`: HTTP<br/>- `stdio`: MCP locale tramite stdio |
-| `format` | query | stringa, uno tra `csv`, `json` | no | `csv` | Formato di esportazione.<br/>Valori consentiti:<br/>- `csv`: CSV con riga di intestazione<br/>- `json`: JSON |
+| `format` | query | stringa, uno dei valori `csv`, `json` | no | `csv` | Formato di esportazione.<br/>Valori consentiti:<br/>- `csv`: CSV con riga di intestazione<br/>- `json`: JSON |
 
 **Risposte**
 
@@ -430,7 +430,7 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 ## `GET /api/v1/admin/monitoring/mcp` {#get-admin-monitoring-mcp}
 
-Analisi MCP: chiamate agli strumenti per strumento, trasporto (HTTP/stdio), client, utente e progetto; errori di autenticazione degli endpoint e sessioni attive.
+Statistiche MCP: chiamate agli strumenti per strumento, trasporto (HTTP/stdio), client, utente e progetto; errori di autenticazione dell'endpoint e sessioni attive.
 
 | | |
 |---|---|
@@ -442,16 +442,16 @@ Analisi MCP: chiamate agli strumenti per strumento, trasporto (HTTP/stdio), clie
 
 | Nome | Posizione | Tipo | Obbligatorio | Valore predefinito | Descrizione |
 |---|---|---|---|---|---|
-| `range` | query | stringa | no | `24h` | Intervallo temporale che termina adesso (in alternativa, passa from e to).<br/>Valori comuni:<br/>- `15m`: Ultimi 15 minuti<br/>- `1h`: Ultima ora<br/>- `6h`: Ultime 6 ore<br/>- `24h`: Ultime 24 ore<br/>- `7d`: Ultimi 7 giorni<br/>- `30d`: Ultimi 30 giorni<br/>- `90d`: Ultimi 90 giorni<br/>- `1y`: Ultimo anno |
-| `from` | query | stringa (date-time) | no |  | Inizio dell'intervallo temporale (ISO 8601, UTC consigliato). |
-| `to` | query | stringa (date-time) | no |  | Fine dell'intervallo temporale (ISO 8601); valore predefinito: adesso. |
+| `range` | query | stringa | no | `24h` | Intervallo di tempo che termina ora (oppure passare from e to).<br/>Valori comuni:<br/>- `15m`: Ultimi 15 minuti<br/>- `1h`: Ultima ora<br/>- `6h`: Ultime 6 ore<br/>- `24h`: Ultime 24 ore<br/>- `7d`: Ultimi 7 giorni<br/>- `30d`: Ultimi 30 giorni<br/>- `90d`: Ultimi 90 giorni<br/>- `1y`: Ultimo anno |
+| `from` | query | stringa (date-time) | no |  | Inizio dell'intervallo di tempo (ISO 8601, UTC consigliato). |
+| `to` | query | stringa (date-time) | no |  | Fine dell'intervallo di tempo (ISO 8601); predefinito: ora. |
 | `groupBy` | query | stringa | no | `operation` | Dimensione per cui raggruppare.<br/>Valori comuni:<br/>- `operation`: Endpoint (template di route) o strumento MCP<br/>- `status`: Codice di stato HTTP<br/>- `statusClass`: 2xx, 4xx, 5xx<br/>- `channel`: api, mcp-http, mcp<br/>- `transport`: HTTP o stdio<br/>- `user`: Utente<br/>- `apiKey`: Chiave API<br/>- `client`: Client OAuth/MCP<br/>- `clientLabel`: Nome del client<br/>- `caller`: Utente, chiave o client<br/>- `project`: Progetto<br/>- `authMethod`: cookie, api_key, oauth, anonymous<br/>- `instance`: Istanza dell'host web |
-| `projectId` | query | stringa | no |  | Solo questo progetto (id del progetto). Ometti per includere tutti i progetti a cui puoi accedere. |
+| `projectId` | query | stringa | no |  | Solo questo progetto (id del progetto). Omettere per tutti i progetti accessibili. |
 | `userId` | query | stringa | no |  | Solo questo utente (id dell'utente). |
 | `apiKeyId` | query | stringa | no |  | Solo questa chiave API (id della chiave). |
 | `clientId` | query | stringa | no |  | Solo questo client OAuth/MCP (id del client). |
 | `transport` | query | stringa | no |  | Solo questo trasporto.<br/>Valori comuni:<br/>- `http`: HTTP<br/>- `stdio`: MCP locale tramite stdio |
-| `maxGroups` | query | intero (int32) | no | `100` | Numero massimo di gruppi da restituire (i restanti vengono sommati nella voce «altro»).<br/>Intervallo: da 1 al limite del server. |
+| `maxGroups` | query | intero (int32) | no | `100` | Numero massimo di gruppi da restituire (il resto viene sommato come other).<br/>Intervallo: minimo 1, massimo il limite del server. |
 
 **Risposte**
 
@@ -485,7 +485,7 @@ Statistiche e prestazioni di indicizzazione di ogni progetto.
 
 | Nome | Posizione | Tipo | Obbligatorio | Valore predefinito | Descrizione |
 |---|---|---|---|---|---|
-| `history` | query | intero (int32) | no | `10` | Numero di esecuzioni di indicizzazione recenti per progetto nella cronologia delle prestazioni.<br/>Intervallo: da 1 al limite del server. |
+| `history` | query | intero (int32) | no | `10` | Numero di esecuzioni recenti per progetto nella cronologia delle prestazioni.<br/>Intervallo: minimo 1, massimo il limite del server. |
 
 **Risposte**
 
@@ -507,7 +507,7 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 ## `GET /api/v1/admin/monitoring/search-quality` {#get-admin-monitoring-search-quality}
 
-Indicatori della qualità della ricerca (ultimi giorni oppure from/to): ricerche senza risultati, con bassa confidenza e degradate, latenza per modalità, aggiornamento dell'indice e risultati delle query di riferimento.
+Indicatori della qualità della ricerca (ultimi giorni, oppure from/to): ricerche senza risultati, a bassa confidenza e degradate, latenza per modalità, aggiornamento dell'indice e risultati delle query di riferimento.
 
 | | |
 |---|---|
@@ -519,9 +519,9 @@ Indicatori della qualità della ricerca (ultimi giorni oppure from/to): ricerche
 
 | Nome | Posizione | Tipo | Obbligatorio | Valore predefinito | Descrizione |
 |---|---|---|---|---|---|
-| `days` | query | intero (int32) | no | `30` | Numero di giorni a ritroso da ora.<br/>Intervallo: da 1 a 3660. |
-| `from` | query | stringa (date-time) | no |  | Inizio dell'intervallo temporale (ISO 8601, UTC consigliato). |
-| `to` | query | stringa (date-time) | no |  | Fine dell'intervallo temporale (ISO 8601); valore predefinito: adesso. |
+| `days` | query | intero (int32) | no | `30` | Numero di giorni a ritroso da ora.<br/>Intervallo: minimo 1, massimo 3660. |
+| `from` | query | stringa (date-time) | no |  | Inizio dell'intervallo di tempo (ISO 8601, UTC consigliato). |
+| `to` | query | stringa (date-time) | no |  | Fine dell'intervallo di tempo (ISO 8601); predefinito: ora. |
 
 **Risposte**
 
@@ -584,7 +584,7 @@ Aggiungere una query di riferimento (query, percorso del documento atteso, proge
 
 | Nome | Posizione | Tipo | Obbligatorio | Valore predefinito | Descrizione |
 |---|---|---|---|---|---|
-| `X-Requested-With` | intestazione | stringa, uno tra `ContextIndex` | sì | `ContextIndex` | Protezione CSRF della sessione del browser: le richieste che modificano lo stato devono inviare esattamente questa intestazione e questo valore (già compilati qui). |
+| `X-Requested-With` | intestazione | stringa, uno dei valori `ContextIndex` | sì | `ContextIndex` | Protezione CSRF della sessione del browser: le richieste che modificano lo stato devono inviare esattamente questo header con questo valore (precompilato qui). |
 
 **Corpo della richiesta** (obbligatorio)
 
@@ -627,7 +627,7 @@ curl -X POST \
 
 ## `GET /api/v1/admin/monitoring/reference-queries/{id}` {#get-admin-monitoring-reference-queries-id}
 
-Una query di riferimento con la sua ultima valutazione; il valore di Location di una query di riferimento creata.
+Una query di riferimento con la sua ultima valutazione; la Location di una query di riferimento creata.
 
 | | |
 |---|---|
@@ -639,7 +639,7 @@ Una query di riferimento con la sua ultima valutazione; il valore di Location di
 
 | Nome | Posizione | Tipo | Obbligatorio | Valore predefinito | Descrizione |
 |---|---|---|---|---|---|
-| `id` | percorso | intero (int64) | sì |  | Id della query di riferimento.<br/>Intervallo: da 1 al limite del server. |
+| `id` | percorso | intero (int64) | sì |  | Id della query di riferimento.<br/>Intervallo: minimo 1, massimo il limite del server. |
 
 **Risposte**
 
@@ -674,8 +674,8 @@ Eliminare una query di riferimento.
 
 | Nome | Posizione | Tipo | Obbligatorio | Valore predefinito | Descrizione |
 |---|---|---|---|---|---|
-| `id` | percorso | intero (int64) | sì |  | Id della query di riferimento.<br/>Intervallo: da 1 al limite del server. |
-| `X-Requested-With` | intestazione | stringa, uno tra `ContextIndex` | sì | `ContextIndex` | Protezione CSRF della sessione del browser: le richieste che modificano lo stato devono inviare esattamente questa intestazione e questo valore (già compilati qui). |
+| `id` | percorso | intero (int64) | sì |  | Id della query di riferimento.<br/>Intervallo: minimo 1, massimo il limite del server. |
+| `X-Requested-With` | intestazione | stringa, uno dei valori `ContextIndex` | sì | `ContextIndex` | Protezione CSRF della sessione del browser: le richieste che modificano lo stato devono inviare esattamente questo header con questo valore (precompilato qui). |
 
 **Risposte**
 
@@ -699,7 +699,7 @@ curl -X DELETE \
 
 ## `POST /api/v1/admin/monitoring/reference-queries/evaluate` {#post-admin-monitoring-reference-queries-evaluate}
 
-Eseguire ogni query di riferimento sull'indice attuale (primi 10 risultati) e salvare posizione e latenza.
+Eseguire ogni query di riferimento sull'indice attivo (primi 10) e memorizzare posizione e latenza.
 
 | | |
 |---|---|
@@ -712,7 +712,7 @@ Eseguire ogni query di riferimento sull'indice attuale (primi 10 risultati) e sa
 
 | Nome | Posizione | Tipo | Obbligatorio | Valore predefinito | Descrizione |
 |---|---|---|---|---|---|
-| `X-Requested-With` | intestazione | stringa, uno tra `ContextIndex` | sì | `ContextIndex` | Protezione CSRF della sessione del browser: le richieste che modificano lo stato devono inviare esattamente questa intestazione e questo valore (già compilati qui). |
+| `X-Requested-With` | intestazione | stringa, uno dei valori `ContextIndex` | sì | `ContextIndex` | Protezione CSRF della sessione del browser: le richieste che modificano lo stato devono inviare esattamente questo header con questo valore (precompilato qui). |
 
 **Risposte**
 
@@ -736,7 +736,7 @@ curl -X POST \
 
 ## `GET /api/v1/admin/monitoring/models` {#get-admin-monitoring-models}
 
-Prestazioni dei modelli di embedding: dimensioni, velocità di elaborazione, latenza delle query, memoria, copertura e requisiti di reindicizzazione (check=true verifica la disponibilità).
+Prestazioni dei modelli di embedding: dimensioni, throughput, latenza delle query, memoria, copertura e requisiti di reindicizzazione (check=true verifica la disponibilità).
 
 | | |
 |---|---|
@@ -748,7 +748,7 @@ Prestazioni dei modelli di embedding: dimensioni, velocità di elaborazione, lat
 
 | Nome | Posizione | Tipo | Obbligatorio | Valore predefinito | Descrizione |
 |---|---|---|---|---|---|
-| `check` | query | booleano | no | `false` | Verifica anche che ogni modello possa essere caricato e generi l'embedding di un testo di esempio. |
+| `check` | query | booleano | no | `false` | Verificare anche che ogni modello possa essere caricato e calcoli l'embedding di un testo di esempio. |
 
 **Risposte**
 
@@ -770,7 +770,7 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 ## `GET /api/v1/admin/monitoring/budgets` {#get-admin-monitoring-budgets}
 
-Budget di utilizzo e risorse in vigore (concorrenza dell'indicizzazione e budget di CPU/memoria, worker di embedding, limiti di frequenza, dimensioni delle risposte).
+Budget di utilizzo e di risorse in vigore (concorrenza dell'indicizzazione e budget di CPU/memoria, worker di embedding, limiti di frequenza, dimensioni delle risposte).
 
 | | |
 |---|---|
@@ -798,7 +798,7 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 ## `GET /api/v1/admin/monitoring/diagnostics-package` {#get-admin-monitoring-diagnostics-package}
 
-Scaricare un pacchetto diagnostico privo di dati sensibili: format=zip (predefinito: diagnostics.json e file CSV), html (un report autonomo) o pdf (lo stesso report). Gli stessi dati vengono oscurati in ogni formato.
+Scaricare un pacchetto di diagnostica ripulito: format=zip (predefinito: diagnostics.json e file CSV), html (un report autonomo) o pdf (lo stesso report). Oscuramento identico in ogni formato.
 
 | | |
 |---|---|
@@ -810,7 +810,7 @@ Scaricare un pacchetto diagnostico privo di dati sensibili: format=zip (predefin
 
 | Nome | Posizione | Tipo | Obbligatorio | Valore predefinito | Descrizione |
 |---|---|---|---|---|---|
-| `format` | query | stringa, uno tra `zip`, `html`, `pdf` | no | `zip` | Formato del pacchetto.<br/>Valori consentiti:<br/>- `zip`: diagnostics.json e file CSV<br/>- `html`: Un report HTML autonomo<br/>- `pdf`: Lo stesso report in PDF |
+| `format` | query | stringa, uno dei valori `zip`, `html`, `pdf` | no | `zip` | Formato del pacchetto.<br/>Valori consentiti:<br/>- `zip`: diagnostics.json e file CSV<br/>- `html`: Un report HTML autonomo<br/>- `pdf`: Lo stesso report in PDF |
 
 **Risposte**
 
@@ -846,7 +846,7 @@ Valutare ora le soglie di avviso e restituire le notifiche aperte.
 
 | Nome | Posizione | Tipo | Obbligatorio | Valore predefinito | Descrizione |
 |---|---|---|---|---|---|
-| `X-Requested-With` | intestazione | stringa, uno tra `ContextIndex` | sì | `ContextIndex` | Protezione CSRF della sessione del browser: le richieste che modificano lo stato devono inviare esattamente questa intestazione e questo valore (già compilati qui). |
+| `X-Requested-With` | intestazione | stringa, uno dei valori `ContextIndex` | sì | `ContextIndex` | Protezione CSRF della sessione del browser: le richieste che modificano lo stato devono inviare esattamente questo header con questo valore (precompilato qui). |
 
 **Risposte**
 
@@ -884,7 +884,7 @@ Applicare ora la conservazione dei dati di monitoraggio (altrimenti avviene ogni
 
 | Nome | Posizione | Tipo | Obbligatorio | Valore predefinito | Descrizione |
 |---|---|---|---|---|---|
-| `X-Requested-With` | intestazione | stringa, uno tra `ContextIndex` | sì | `ContextIndex` | Protezione CSRF della sessione del browser: le richieste che modificano lo stato devono inviare esattamente questa intestazione e questo valore (già compilati qui). |
+| `X-Requested-With` | intestazione | stringa, uno dei valori `ContextIndex` | sì | `ContextIndex` | Protezione CSRF della sessione del browser: le richieste che modificano lo stato devono inviare esattamente questo header con questo valore (precompilato qui). |
 
 **Risposte**
 
@@ -1209,9 +1209,9 @@ Gli oggetti JSON delle richieste e delle risposte di questa pagina. I nomi delle
 | `notifications` | intero (int32) | sì |  |
 | `indexRuns` | intero (int32) | sì |  |
 | `queryTexts` | intero (int32) | sì |  |
-| `dailyBuckets` | intero (int32) | no | Valore predefinito: `0`. |
-| `requestDailyBuckets` | intero (int32) | no | Valore predefinito: `0`. |
-| `searchRollups` | intero (int32) | no | Valore predefinito: `0`. |
+| `dailyBuckets` | intero (int32) | no | Predefinito: `0`. |
+| `requestDailyBuckets` | intero (int32) | no | Predefinito: `0`. |
+| `searchRollups` | intero (int32) | no | Predefinito: `0`. |
 
 ### `MonitoringSettings` {#schema-monitoringsettings}
 
@@ -1596,7 +1596,7 @@ Gli oggetti JSON delle richieste e delle risposte di questa pagina. I nomi delle
 | `network` | array di [`NetworkInterfaceMetrics`](#schema-networkinterfacemetrics) | no |  |
 | `temperatures` | array di [`TemperatureMetrics`](#schema-temperaturemetrics) | no |  |
 | `process` | [`ProcessMetrics`](#schema-processmetrics) | sì |  |
-| `unavailable` | mappa da stringa a stringa | no |  |
+| `unavailable` | mappa da stringhe a valori di tipo stringa | no |  |
 | `collectionMilliseconds` | numero (double) | no |  |
 | `gpuUtilizationPercent` | numero (double), ammette null | no |  |
 | `networkReceiveBytesPerSecond` | numero (double), ammette null | no |  |

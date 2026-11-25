@@ -83,9 +83,9 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 **المعلمات**
 
-| الاسم | في | النوع | مطلوب | افتراضي | الوصف |
+| الاسم | الموضع | النوع | مطلوب | الافتراضي | الوصف |
 |---|---|---|---|---|---|
-| `X-Requested-With` | header | string، إحدى القيم `ContextIndex` | نعم | `ContextIndex` | حماية CSRF لجلسة المتصفح: يجب أن ترسل الطلبات التي تغيّر الحالة هذه الترويسة وهذه القيمة بالضبط (معبّأة مسبقًا هنا). |
+| `X-Requested-With` | الترويسة | سلسلة نصية، إحدى القيم `ContextIndex` | نعم | `ContextIndex` | حماية CSRF لجلسة المتصفح: يجب أن ترسل الطلبات التي تغيّر الحالة هذه الترويسة وهذه القيمة بالضبط (معبّأة مسبقًا هنا). |
 
 **متن الطلب** (مطلوب)
 
@@ -246,9 +246,9 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 **المعلمات**
 
-| الاسم | في | النوع | مطلوب | افتراضي | الوصف |
+| الاسم | الموضع | النوع | مطلوب | الافتراضي | الوصف |
 |---|---|---|---|---|---|
-| `seconds` | query | integer (int32) | لا | `300` | عدد ثواني العينات المحفوظة في الذاكرة المطلوب إرجاعها (1-900).<br/>النطاق: من 1 إلى 900. |
+| `seconds` | الاستعلام | عدد صحيح (int32) | لا | `300` | عدد ثواني العينات المحفوظة في الذاكرة المطلوب إرجاعها (1-900).<br/>النطاق: من 1 إلى 900. |
 
 **الاستجابات**
 
@@ -280,13 +280,13 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 **المعلمات**
 
-| الاسم | في | النوع | مطلوب | افتراضي | الوصف |
+| الاسم | الموضع | النوع | مطلوب | الافتراضي | الوصف |
 |---|---|---|---|---|---|
-| `metric` | query | مصفوفة من string | لا |  | المقاييس المطلوب إرجاعها (كرّر المعلمة)، مثل host.cpu.percent وprocess.cpu.percent وhost.memory.used_percent. |
-| `range` | query | string | لا | `24h` | نافذة زمنية تنتهي الآن (أو مرّر from وto بدلًا من ذلك).<br/>القيم الشائعة:<br/>- `15m`: آخر 15 دقيقة<br/>- `1h`: الساعة الأخيرة<br/>- `6h`: آخر 6 ساعات<br/>- `24h`: آخر 24 ساعة<br/>- `7d`: آخر 7 أيام<br/>- `30d`: آخر 30 يومًا<br/>- `90d`: آخر 90 يومًا<br/>- `1y`: السنة الأخيرة |
-| `from` | query | string (date-time) | لا |  | بداية النافذة الزمنية (ISO 8601، ويوصى بـ UTC). |
-| `to` | query | string (date-time) | لا |  | نهاية النافذة الزمنية (ISO 8601)؛ الافتراضي الآن. |
-| `instance` | query | string | لا |  | مثيل مضيف الويب هذا فقط (اسم الجهاز؛ قد تتعدد المثيلات في الوضع المركزي). |
+| `metric` | الاستعلام | مصفوفة من السلاسل النصية | لا |  | المقاييس المطلوب إرجاعها (كرّر المعلمة)، مثل host.cpu.percent وprocess.cpu.percent وhost.memory.used_percent. |
+| `range` | الاستعلام | سلسلة نصية | لا | `24h` | نافذة زمنية تنتهي الآن (أو مرّر from وto بدلًا من ذلك).<br/>القيم الشائعة:<br/>- `15m`: آخر 15 دقيقة<br/>- `1h`: الساعة الأخيرة<br/>- `6h`: آخر 6 ساعات<br/>- `24h`: آخر 24 ساعة<br/>- `7d`: آخر 7 أيام<br/>- `30d`: آخر 30 يومًا<br/>- `90d`: آخر 90 يومًا<br/>- `1y`: السنة الأخيرة |
+| `from` | الاستعلام | سلسلة نصية (date-time) | لا |  | بداية النافذة الزمنية (ISO 8601، ويوصى بـ UTC). |
+| `to` | الاستعلام | سلسلة نصية (date-time) | لا |  | نهاية النافذة الزمنية (ISO 8601)؛ الافتراضي الآن. |
+| `instance` | الاستعلام | سلسلة نصية | لا |  | مثيل مضيف الويب هذا فقط (اسم الجهاز؛ قد تتعدد المثيلات في الوضع المركزي). |
 
 **الاستجابات**
 
@@ -346,22 +346,22 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 **المعلمات**
 
-| الاسم | في | النوع | مطلوب | افتراضي | الوصف |
+| الاسم | الموضع | النوع | مطلوب | الافتراضي | الوصف |
 |---|---|---|---|---|---|
-| `channel` | query | مصفوفة من string | لا |  | قنوات الطلبات المراد تضمينها (كرّر المعلمة).<br/>القيم الشائعة:<br/>- `api`: HTTP API<br/>- `mcp-http`: MCP بعيد عبر HTTP<br/>- `mcp`: MCP محلي (stdio) |
-| `range` | query | string | لا | `24h` | نافذة زمنية تنتهي الآن (أو مرّر from وto بدلًا من ذلك).<br/>القيم الشائعة:<br/>- `15m`: آخر 15 دقيقة<br/>- `1h`: الساعة الأخيرة<br/>- `6h`: آخر 6 ساعات<br/>- `24h`: آخر 24 ساعة<br/>- `7d`: آخر 7 أيام<br/>- `30d`: آخر 30 يومًا<br/>- `90d`: آخر 90 يومًا<br/>- `1y`: السنة الأخيرة |
-| `from` | query | string (date-time) | لا |  | بداية النافذة الزمنية (ISO 8601، ويوصى بـ UTC). |
-| `to` | query | string (date-time) | لا |  | نهاية النافذة الزمنية (ISO 8601)؛ الافتراضي الآن. |
-| `groupBy` | query | string | لا | `operation` | البُعد المستخدم للتجميع.<br/>القيم الشائعة:<br/>- `operation`: نقطة النهاية (قالب المسار) أو أداة MCP<br/>- `status`: رمز حالة HTTP<br/>- `statusClass`: 2xx, 4xx, 5xx<br/>- `channel`: api, mcp-http, mcp<br/>- `transport`: HTTP أو stdio<br/>- `user`: المستخدم<br/>- `apiKey`: مفتاح API<br/>- `client`: عميل OAuth/MCP<br/>- `clientLabel`: اسم العميل<br/>- `caller`: مستخدم أو مفتاح أو عميل<br/>- `project`: المشروع<br/>- `authMethod`: cookie, api_key, oauth, anonymous<br/>- `instance`: مثيل مضيف الويب |
-| `projectId` | query | string | لا |  | هذا المشروع فقط (معرّف المشروع). احذفه لتشمل كل مشروع يمكنك الوصول إليه. |
-| `userId` | query | string | لا |  | هذا المستخدم فقط (معرّف المستخدم). |
-| `apiKeyId` | query | string | لا |  | مفتاح API هذا فقط (معرّف المفتاح). |
-| `clientId` | query | string | لا |  | عميل OAuth/MCP هذا فقط (معرّف العميل). |
-| `authMethod` | query | string | لا |  | الطلبات المصادَق عليها بهذه الطريقة فقط.<br/>القيم الشائعة:<br/>- `cookie`: جلسة المتصفح<br/>- `api_key`: مفتاح API<br/>- `oauth`: رمز وصول OAuth<br/>- `anonymous`: غير مصادَق عليه |
-| `instance` | query | string | لا |  | مثيل مضيف الويب هذا فقط (اسم الجهاز؛ قد تتعدد المثيلات في الوضع المركزي). |
-| `operation` | query | string | لا |  | هذه العملية فقط: قالب مسار نقطة نهاية أو اسم أداة MCP. |
-| `transport` | query | string | لا |  | وسيلة النقل هذه فقط.<br/>القيم الشائعة:<br/>- `http`: HTTP<br/>- `stdio`: MCP محلي عبر stdio |
-| `maxGroups` | query | integer (int32) | لا | `100` | الحد الأقصى للمجموعات المُرجَعة (يُجمَع الباقي تحت other).<br/>النطاق: من 1 إلى حد الخادم. |
+| `channel` | الاستعلام | مصفوفة من السلاسل النصية | لا |  | قنوات الطلبات المراد تضمينها (كرّر المعلمة).<br/>القيم الشائعة:<br/>- `api`: واجهة HTTP API<br/>- `mcp-http`: MCP بعيد عبر HTTP<br/>- `mcp`: MCP محلي (stdio) |
+| `range` | الاستعلام | سلسلة نصية | لا | `24h` | نافذة زمنية تنتهي الآن (أو مرّر from وto بدلًا من ذلك).<br/>القيم الشائعة:<br/>- `15m`: آخر 15 دقيقة<br/>- `1h`: الساعة الأخيرة<br/>- `6h`: آخر 6 ساعات<br/>- `24h`: آخر 24 ساعة<br/>- `7d`: آخر 7 أيام<br/>- `30d`: آخر 30 يومًا<br/>- `90d`: آخر 90 يومًا<br/>- `1y`: السنة الأخيرة |
+| `from` | الاستعلام | سلسلة نصية (date-time) | لا |  | بداية النافذة الزمنية (ISO 8601، ويوصى بـ UTC). |
+| `to` | الاستعلام | سلسلة نصية (date-time) | لا |  | نهاية النافذة الزمنية (ISO 8601)؛ الافتراضي الآن. |
+| `groupBy` | الاستعلام | سلسلة نصية | لا | `operation` | البُعد المستخدم للتجميع.<br/>القيم الشائعة:<br/>- `operation`: نقطة النهاية (قالب المسار) أو أداة MCP<br/>- `status`: رمز حالة HTTP<br/>- `statusClass`: 2xx, 4xx, 5xx<br/>- `channel`: api, mcp-http, mcp<br/>- `transport`: HTTP أو stdio<br/>- `user`: المستخدم<br/>- `apiKey`: مفتاح API<br/>- `client`: عميل OAuth/MCP<br/>- `clientLabel`: اسم العميل<br/>- `caller`: المستخدم أو المفتاح أو العميل<br/>- `project`: المشروع<br/>- `authMethod`: cookie, api_key, oauth, anonymous<br/>- `instance`: مثيل مضيف الويب |
+| `projectId` | الاستعلام | سلسلة نصية | لا |  | هذا المشروع فقط (معرّف المشروع). احذفه لتشمل كل مشروع يمكنك الوصول إليه. |
+| `userId` | الاستعلام | سلسلة نصية | لا |  | هذا المستخدم فقط (معرّف المستخدم). |
+| `apiKeyId` | الاستعلام | سلسلة نصية | لا |  | مفتاح API هذا فقط (معرّف المفتاح). |
+| `clientId` | الاستعلام | سلسلة نصية | لا |  | عميل OAuth/MCP هذا فقط (معرّف العميل). |
+| `authMethod` | الاستعلام | سلسلة نصية | لا |  | الطلبات المصادَق عليها بهذه الطريقة فقط.<br/>القيم الشائعة:<br/>- `cookie`: جلسة المتصفح<br/>- `api_key`: مفتاح API<br/>- `oauth`: رمز وصول OAuth<br/>- `anonymous`: غير مصادَق عليه |
+| `instance` | الاستعلام | سلسلة نصية | لا |  | مثيل مضيف الويب هذا فقط (اسم الجهاز؛ قد تتعدد المثيلات في الوضع المركزي). |
+| `operation` | الاستعلام | سلسلة نصية | لا |  | هذه العملية فقط: قالب مسار نقطة نهاية أو اسم أداة MCP. |
+| `transport` | الاستعلام | سلسلة نصية | لا |  | وسيلة النقل هذه فقط.<br/>القيم الشائعة:<br/>- `http`: HTTP<br/>- `stdio`: MCP محلي عبر stdio |
+| `maxGroups` | الاستعلام | عدد صحيح (int32) | لا | `100` | الحد الأقصى للمجموعات المُرجَعة (يُجمَع الباقي تحت other).<br/>النطاق: من 1 إلى حد الخادم. |
 
 **الاستجابات**
 
@@ -393,28 +393,28 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 **المعلمات**
 
-| الاسم | في | النوع | مطلوب | افتراضي | الوصف |
+| الاسم | الموضع | النوع | مطلوب | الافتراضي | الوصف |
 |---|---|---|---|---|---|
-| `channel` | query | مصفوفة من string | لا |  | قنوات الطلبات المراد تضمينها (كرّر المعلمة).<br/>القيم الشائعة:<br/>- `api`: HTTP API<br/>- `mcp-http`: MCP بعيد عبر HTTP<br/>- `mcp`: MCP محلي (stdio) |
-| `range` | query | string | لا | `24h` | نافذة زمنية تنتهي الآن (أو مرّر from وto بدلًا من ذلك).<br/>القيم الشائعة:<br/>- `15m`: آخر 15 دقيقة<br/>- `1h`: الساعة الأخيرة<br/>- `6h`: آخر 6 ساعات<br/>- `24h`: آخر 24 ساعة<br/>- `7d`: آخر 7 أيام<br/>- `30d`: آخر 30 يومًا<br/>- `90d`: آخر 90 يومًا<br/>- `1y`: السنة الأخيرة |
-| `from` | query | string (date-time) | لا |  | بداية النافذة الزمنية (ISO 8601، ويوصى بـ UTC). |
-| `to` | query | string (date-time) | لا |  | نهاية النافذة الزمنية (ISO 8601)؛ الافتراضي الآن. |
-| `groupBy` | query | string | لا | `operation` | البُعد المستخدم للتجميع.<br/>القيم الشائعة:<br/>- `operation`: نقطة النهاية (قالب المسار) أو أداة MCP<br/>- `status`: رمز حالة HTTP<br/>- `statusClass`: 2xx, 4xx, 5xx<br/>- `channel`: api, mcp-http, mcp<br/>- `transport`: HTTP أو stdio<br/>- `user`: المستخدم<br/>- `apiKey`: مفتاح API<br/>- `client`: عميل OAuth/MCP<br/>- `clientLabel`: اسم العميل<br/>- `caller`: مستخدم أو مفتاح أو عميل<br/>- `project`: المشروع<br/>- `authMethod`: cookie, api_key, oauth, anonymous<br/>- `instance`: مثيل مضيف الويب |
-| `projectId` | query | string | لا |  | هذا المشروع فقط (معرّف المشروع). احذفه لتشمل كل مشروع يمكنك الوصول إليه. |
-| `userId` | query | string | لا |  | هذا المستخدم فقط (معرّف المستخدم). |
-| `apiKeyId` | query | string | لا |  | مفتاح API هذا فقط (معرّف المفتاح). |
-| `clientId` | query | string | لا |  | عميل OAuth/MCP هذا فقط (معرّف العميل). |
-| `authMethod` | query | string | لا |  | الطلبات المصادَق عليها بهذه الطريقة فقط.<br/>القيم الشائعة:<br/>- `cookie`: جلسة المتصفح<br/>- `api_key`: مفتاح API<br/>- `oauth`: رمز وصول OAuth<br/>- `anonymous`: غير مصادَق عليه |
-| `instance` | query | string | لا |  | مثيل مضيف الويب هذا فقط (اسم الجهاز؛ قد تتعدد المثيلات في الوضع المركزي). |
-| `operation` | query | string | لا |  | هذه العملية فقط: قالب مسار نقطة نهاية أو اسم أداة MCP. |
-| `transport` | query | string | لا |  | وسيلة النقل هذه فقط.<br/>القيم الشائعة:<br/>- `http`: HTTP<br/>- `stdio`: MCP محلي عبر stdio |
-| `format` | query | string، إحدى القيم `csv`، `json` | لا | `csv` | تنسيق التصدير.<br/>القيم المسموح بها:<br/>- `csv`: CSV مع صف ترويسة<br/>- `json`: JSON |
+| `channel` | الاستعلام | مصفوفة من السلاسل النصية | لا |  | قنوات الطلبات المراد تضمينها (كرّر المعلمة).<br/>القيم الشائعة:<br/>- `api`: واجهة HTTP API<br/>- `mcp-http`: MCP بعيد عبر HTTP<br/>- `mcp`: MCP محلي (stdio) |
+| `range` | الاستعلام | سلسلة نصية | لا | `24h` | نافذة زمنية تنتهي الآن (أو مرّر from وto بدلًا من ذلك).<br/>القيم الشائعة:<br/>- `15m`: آخر 15 دقيقة<br/>- `1h`: الساعة الأخيرة<br/>- `6h`: آخر 6 ساعات<br/>- `24h`: آخر 24 ساعة<br/>- `7d`: آخر 7 أيام<br/>- `30d`: آخر 30 يومًا<br/>- `90d`: آخر 90 يومًا<br/>- `1y`: السنة الأخيرة |
+| `from` | الاستعلام | سلسلة نصية (date-time) | لا |  | بداية النافذة الزمنية (ISO 8601، ويوصى بـ UTC). |
+| `to` | الاستعلام | سلسلة نصية (date-time) | لا |  | نهاية النافذة الزمنية (ISO 8601)؛ الافتراضي الآن. |
+| `groupBy` | الاستعلام | سلسلة نصية | لا | `operation` | البُعد المستخدم للتجميع.<br/>القيم الشائعة:<br/>- `operation`: نقطة النهاية (قالب المسار) أو أداة MCP<br/>- `status`: رمز حالة HTTP<br/>- `statusClass`: 2xx, 4xx, 5xx<br/>- `channel`: api, mcp-http, mcp<br/>- `transport`: HTTP أو stdio<br/>- `user`: المستخدم<br/>- `apiKey`: مفتاح API<br/>- `client`: عميل OAuth/MCP<br/>- `clientLabel`: اسم العميل<br/>- `caller`: المستخدم أو المفتاح أو العميل<br/>- `project`: المشروع<br/>- `authMethod`: cookie, api_key, oauth, anonymous<br/>- `instance`: مثيل مضيف الويب |
+| `projectId` | الاستعلام | سلسلة نصية | لا |  | هذا المشروع فقط (معرّف المشروع). احذفه لتشمل كل مشروع يمكنك الوصول إليه. |
+| `userId` | الاستعلام | سلسلة نصية | لا |  | هذا المستخدم فقط (معرّف المستخدم). |
+| `apiKeyId` | الاستعلام | سلسلة نصية | لا |  | مفتاح API هذا فقط (معرّف المفتاح). |
+| `clientId` | الاستعلام | سلسلة نصية | لا |  | عميل OAuth/MCP هذا فقط (معرّف العميل). |
+| `authMethod` | الاستعلام | سلسلة نصية | لا |  | الطلبات المصادَق عليها بهذه الطريقة فقط.<br/>القيم الشائعة:<br/>- `cookie`: جلسة المتصفح<br/>- `api_key`: مفتاح API<br/>- `oauth`: رمز وصول OAuth<br/>- `anonymous`: غير مصادَق عليه |
+| `instance` | الاستعلام | سلسلة نصية | لا |  | مثيل مضيف الويب هذا فقط (اسم الجهاز؛ قد تتعدد المثيلات في الوضع المركزي). |
+| `operation` | الاستعلام | سلسلة نصية | لا |  | هذه العملية فقط: قالب مسار نقطة نهاية أو اسم أداة MCP. |
+| `transport` | الاستعلام | سلسلة نصية | لا |  | وسيلة النقل هذه فقط.<br/>القيم الشائعة:<br/>- `http`: HTTP<br/>- `stdio`: MCP محلي عبر stdio |
+| `format` | الاستعلام | سلسلة نصية، إحدى القيم `csv`، `json` | لا | `csv` | تنسيق التصدير.<br/>القيم المسموح بها:<br/>- `csv`: CSV مع صف ترويسة<br/>- `json`: JSON |
 
 **الاستجابات**
 
 | الحالة | المعنى | المتن |
 |---|---|---|
-| `200` | تم بنجاح | `text/csv`: string<br/>`application/json`: string |
+| `200` | تم بنجاح | `text/csv`: سلسلة نصية<br/>`application/json`: سلسلة نصية |
 | `400` | طلب غير صالح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
 | `401` | غير مصرَّح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
 | `403` | محظور | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
@@ -440,18 +440,18 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 **المعلمات**
 
-| الاسم | في | النوع | مطلوب | افتراضي | الوصف |
+| الاسم | الموضع | النوع | مطلوب | الافتراضي | الوصف |
 |---|---|---|---|---|---|
-| `range` | query | string | لا | `24h` | نافذة زمنية تنتهي الآن (أو مرّر from وto بدلًا من ذلك).<br/>القيم الشائعة:<br/>- `15m`: آخر 15 دقيقة<br/>- `1h`: الساعة الأخيرة<br/>- `6h`: آخر 6 ساعات<br/>- `24h`: آخر 24 ساعة<br/>- `7d`: آخر 7 أيام<br/>- `30d`: آخر 30 يومًا<br/>- `90d`: آخر 90 يومًا<br/>- `1y`: السنة الأخيرة |
-| `from` | query | string (date-time) | لا |  | بداية النافذة الزمنية (ISO 8601، ويوصى بـ UTC). |
-| `to` | query | string (date-time) | لا |  | نهاية النافذة الزمنية (ISO 8601)؛ الافتراضي الآن. |
-| `groupBy` | query | string | لا | `operation` | البُعد المستخدم للتجميع.<br/>القيم الشائعة:<br/>- `operation`: نقطة النهاية (قالب المسار) أو أداة MCP<br/>- `status`: رمز حالة HTTP<br/>- `statusClass`: 2xx, 4xx, 5xx<br/>- `channel`: api, mcp-http, mcp<br/>- `transport`: HTTP أو stdio<br/>- `user`: المستخدم<br/>- `apiKey`: مفتاح API<br/>- `client`: عميل OAuth/MCP<br/>- `clientLabel`: اسم العميل<br/>- `caller`: مستخدم أو مفتاح أو عميل<br/>- `project`: المشروع<br/>- `authMethod`: cookie, api_key, oauth, anonymous<br/>- `instance`: مثيل مضيف الويب |
-| `projectId` | query | string | لا |  | هذا المشروع فقط (معرّف المشروع). احذفه لتشمل كل مشروع يمكنك الوصول إليه. |
-| `userId` | query | string | لا |  | هذا المستخدم فقط (معرّف المستخدم). |
-| `apiKeyId` | query | string | لا |  | مفتاح API هذا فقط (معرّف المفتاح). |
-| `clientId` | query | string | لا |  | عميل OAuth/MCP هذا فقط (معرّف العميل). |
-| `transport` | query | string | لا |  | وسيلة النقل هذه فقط.<br/>القيم الشائعة:<br/>- `http`: HTTP<br/>- `stdio`: MCP محلي عبر stdio |
-| `maxGroups` | query | integer (int32) | لا | `100` | الحد الأقصى للمجموعات المُرجَعة (يُجمَع الباقي تحت other).<br/>النطاق: من 1 إلى حد الخادم. |
+| `range` | الاستعلام | سلسلة نصية | لا | `24h` | نافذة زمنية تنتهي الآن (أو مرّر from وto بدلًا من ذلك).<br/>القيم الشائعة:<br/>- `15m`: آخر 15 دقيقة<br/>- `1h`: الساعة الأخيرة<br/>- `6h`: آخر 6 ساعات<br/>- `24h`: آخر 24 ساعة<br/>- `7d`: آخر 7 أيام<br/>- `30d`: آخر 30 يومًا<br/>- `90d`: آخر 90 يومًا<br/>- `1y`: السنة الأخيرة |
+| `from` | الاستعلام | سلسلة نصية (date-time) | لا |  | بداية النافذة الزمنية (ISO 8601، ويوصى بـ UTC). |
+| `to` | الاستعلام | سلسلة نصية (date-time) | لا |  | نهاية النافذة الزمنية (ISO 8601)؛ الافتراضي الآن. |
+| `groupBy` | الاستعلام | سلسلة نصية | لا | `operation` | البُعد المستخدم للتجميع.<br/>القيم الشائعة:<br/>- `operation`: نقطة النهاية (قالب المسار) أو أداة MCP<br/>- `status`: رمز حالة HTTP<br/>- `statusClass`: 2xx, 4xx, 5xx<br/>- `channel`: api, mcp-http, mcp<br/>- `transport`: HTTP أو stdio<br/>- `user`: المستخدم<br/>- `apiKey`: مفتاح API<br/>- `client`: عميل OAuth/MCP<br/>- `clientLabel`: اسم العميل<br/>- `caller`: المستخدم أو المفتاح أو العميل<br/>- `project`: المشروع<br/>- `authMethod`: cookie, api_key, oauth, anonymous<br/>- `instance`: مثيل مضيف الويب |
+| `projectId` | الاستعلام | سلسلة نصية | لا |  | هذا المشروع فقط (معرّف المشروع). احذفه لتشمل كل مشروع يمكنك الوصول إليه. |
+| `userId` | الاستعلام | سلسلة نصية | لا |  | هذا المستخدم فقط (معرّف المستخدم). |
+| `apiKeyId` | الاستعلام | سلسلة نصية | لا |  | مفتاح API هذا فقط (معرّف المفتاح). |
+| `clientId` | الاستعلام | سلسلة نصية | لا |  | عميل OAuth/MCP هذا فقط (معرّف العميل). |
+| `transport` | الاستعلام | سلسلة نصية | لا |  | وسيلة النقل هذه فقط.<br/>القيم الشائعة:<br/>- `http`: HTTP<br/>- `stdio`: MCP محلي عبر stdio |
+| `maxGroups` | الاستعلام | عدد صحيح (int32) | لا | `100` | الحد الأقصى للمجموعات المُرجَعة (يُجمَع الباقي تحت other).<br/>النطاق: من 1 إلى حد الخادم. |
 
 **الاستجابات**
 
@@ -483,9 +483,9 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 **المعلمات**
 
-| الاسم | في | النوع | مطلوب | افتراضي | الوصف |
+| الاسم | الموضع | النوع | مطلوب | الافتراضي | الوصف |
 |---|---|---|---|---|---|
-| `history` | query | integer (int32) | لا | `10` | عدد التشغيلات الأخيرة لكل مشروع في سجل الأداء.<br/>النطاق: من 1 إلى حد الخادم. |
+| `history` | الاستعلام | عدد صحيح (int32) | لا | `10` | عدد التشغيلات الأخيرة لكل مشروع في سجل الأداء.<br/>النطاق: من 1 إلى حد الخادم. |
 
 **الاستجابات**
 
@@ -517,11 +517,11 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 **المعلمات**
 
-| الاسم | في | النوع | مطلوب | افتراضي | الوصف |
+| الاسم | الموضع | النوع | مطلوب | الافتراضي | الوصف |
 |---|---|---|---|---|---|
-| `days` | query | integer (int32) | لا | `30` | عدد الأيام السابقة بدءًا من الآن.<br/>النطاق: من 1 إلى 3660. |
-| `from` | query | string (date-time) | لا |  | بداية النافذة الزمنية (ISO 8601، ويوصى بـ UTC). |
-| `to` | query | string (date-time) | لا |  | نهاية النافذة الزمنية (ISO 8601)؛ الافتراضي الآن. |
+| `days` | الاستعلام | عدد صحيح (int32) | لا | `30` | عدد الأيام السابقة بدءًا من الآن.<br/>النطاق: من 1 إلى 3660. |
+| `from` | الاستعلام | سلسلة نصية (date-time) | لا |  | بداية النافذة الزمنية (ISO 8601، ويوصى بـ UTC). |
+| `to` | الاستعلام | سلسلة نصية (date-time) | لا |  | نهاية النافذة الزمنية (ISO 8601)؛ الافتراضي الآن. |
 
 **الاستجابات**
 
@@ -582,9 +582,9 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 **المعلمات**
 
-| الاسم | في | النوع | مطلوب | افتراضي | الوصف |
+| الاسم | الموضع | النوع | مطلوب | الافتراضي | الوصف |
 |---|---|---|---|---|---|
-| `X-Requested-With` | header | string، إحدى القيم `ContextIndex` | نعم | `ContextIndex` | حماية CSRF لجلسة المتصفح: يجب أن ترسل الطلبات التي تغيّر الحالة هذه الترويسة وهذه القيمة بالضبط (معبّأة مسبقًا هنا). |
+| `X-Requested-With` | الترويسة | سلسلة نصية، إحدى القيم `ContextIndex` | نعم | `ContextIndex` | حماية CSRF لجلسة المتصفح: يجب أن ترسل الطلبات التي تغيّر الحالة هذه الترويسة وهذه القيمة بالضبط (معبّأة مسبقًا هنا). |
 
 **متن الطلب** (مطلوب)
 
@@ -637,9 +637,9 @@ curl -X POST \
 
 **المعلمات**
 
-| الاسم | في | النوع | مطلوب | افتراضي | الوصف |
+| الاسم | الموضع | النوع | مطلوب | الافتراضي | الوصف |
 |---|---|---|---|---|---|
-| `id` | path | integer (int64) | نعم |  | معرّف الاستعلام المرجعي.<br/>النطاق: من 1 إلى حد الخادم. |
+| `id` | المسار | عدد صحيح (int64) | نعم |  | معرّف الاستعلام المرجعي.<br/>النطاق: من 1 إلى حد الخادم. |
 
 **الاستجابات**
 
@@ -672,10 +672,10 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 **المعلمات**
 
-| الاسم | في | النوع | مطلوب | افتراضي | الوصف |
+| الاسم | الموضع | النوع | مطلوب | الافتراضي | الوصف |
 |---|---|---|---|---|---|
-| `id` | path | integer (int64) | نعم |  | معرّف الاستعلام المرجعي.<br/>النطاق: من 1 إلى حد الخادم. |
-| `X-Requested-With` | header | string، إحدى القيم `ContextIndex` | نعم | `ContextIndex` | حماية CSRF لجلسة المتصفح: يجب أن ترسل الطلبات التي تغيّر الحالة هذه الترويسة وهذه القيمة بالضبط (معبّأة مسبقًا هنا). |
+| `id` | المسار | عدد صحيح (int64) | نعم |  | معرّف الاستعلام المرجعي.<br/>النطاق: من 1 إلى حد الخادم. |
+| `X-Requested-With` | الترويسة | سلسلة نصية، إحدى القيم `ContextIndex` | نعم | `ContextIndex` | حماية CSRF لجلسة المتصفح: يجب أن ترسل الطلبات التي تغيّر الحالة هذه الترويسة وهذه القيمة بالضبط (معبّأة مسبقًا هنا). |
 
 **الاستجابات**
 
@@ -710,9 +710,9 @@ curl -X DELETE \
 
 **المعلمات**
 
-| الاسم | في | النوع | مطلوب | افتراضي | الوصف |
+| الاسم | الموضع | النوع | مطلوب | الافتراضي | الوصف |
 |---|---|---|---|---|---|
-| `X-Requested-With` | header | string، إحدى القيم `ContextIndex` | نعم | `ContextIndex` | حماية CSRF لجلسة المتصفح: يجب أن ترسل الطلبات التي تغيّر الحالة هذه الترويسة وهذه القيمة بالضبط (معبّأة مسبقًا هنا). |
+| `X-Requested-With` | الترويسة | سلسلة نصية، إحدى القيم `ContextIndex` | نعم | `ContextIndex` | حماية CSRF لجلسة المتصفح: يجب أن ترسل الطلبات التي تغيّر الحالة هذه الترويسة وهذه القيمة بالضبط (معبّأة مسبقًا هنا). |
 
 **الاستجابات**
 
@@ -746,9 +746,9 @@ curl -X POST \
 
 **المعلمات**
 
-| الاسم | في | النوع | مطلوب | افتراضي | الوصف |
+| الاسم | الموضع | النوع | مطلوب | الافتراضي | الوصف |
 |---|---|---|---|---|---|
-| `check` | query | boolean | لا | `false` | اختبار إمكانية تحميل كل نموذج وقدرته على تضمين نص تجريبي أيضًا. |
+| `check` | الاستعلام | قيمة منطقية | لا | `false` | اختبار إمكانية تحميل كل نموذج وقدرته على تضمين نص تجريبي أيضًا. |
 
 **الاستجابات**
 
@@ -808,15 +808,15 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 **المعلمات**
 
-| الاسم | في | النوع | مطلوب | افتراضي | الوصف |
+| الاسم | الموضع | النوع | مطلوب | الافتراضي | الوصف |
 |---|---|---|---|---|---|
-| `format` | query | string، إحدى القيم `zip`، `html`، `pdf` | لا | `zip` | تنسيق الحزمة.<br/>القيم المسموح بها:<br/>- `zip`: diagnostics.json وملفات CSV<br/>- `html`: تقرير HTML مستقل بذاته<br/>- `pdf`: التقرير نفسه بتنسيق PDF |
+| `format` | الاستعلام | سلسلة نصية، إحدى القيم `zip`، `html`، `pdf` | لا | `zip` | تنسيق الحزمة.<br/>القيم المسموح بها:<br/>- `zip`: diagnostics.json وملفات CSV<br/>- `html`: تقرير HTML مستقل بذاته<br/>- `pdf`: التقرير نفسه بتنسيق PDF |
 
 **الاستجابات**
 
 | الحالة | المعنى | المتن |
 |---|---|---|
-| `200` | تم بنجاح | `application/zip`: string (byte)<br/>`text/html`: string (byte)<br/>`application/pdf`: string (byte) |
+| `200` | تم بنجاح | `application/zip`: سلسلة نصية (byte)<br/>`text/html`: سلسلة نصية (byte)<br/>`application/pdf`: سلسلة نصية (byte) |
 | `400` | طلب غير صالح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
 | `401` | غير مصرَّح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
 | `403` | محظور | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
@@ -844,9 +844,9 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 **المعلمات**
 
-| الاسم | في | النوع | مطلوب | افتراضي | الوصف |
+| الاسم | الموضع | النوع | مطلوب | الافتراضي | الوصف |
 |---|---|---|---|---|---|
-| `X-Requested-With` | header | string، إحدى القيم `ContextIndex` | نعم | `ContextIndex` | حماية CSRF لجلسة المتصفح: يجب أن ترسل الطلبات التي تغيّر الحالة هذه الترويسة وهذه القيمة بالضبط (معبّأة مسبقًا هنا). |
+| `X-Requested-With` | الترويسة | سلسلة نصية، إحدى القيم `ContextIndex` | نعم | `ContextIndex` | حماية CSRF لجلسة المتصفح: يجب أن ترسل الطلبات التي تغيّر الحالة هذه الترويسة وهذه القيمة بالضبط (معبّأة مسبقًا هنا). |
 
 **الاستجابات**
 
@@ -882,9 +882,9 @@ curl -X POST \
 
 **المعلمات**
 
-| الاسم | في | النوع | مطلوب | افتراضي | الوصف |
+| الاسم | الموضع | النوع | مطلوب | الافتراضي | الوصف |
 |---|---|---|---|---|---|
-| `X-Requested-With` | header | string، إحدى القيم `ContextIndex` | نعم | `ContextIndex` | حماية CSRF لجلسة المتصفح: يجب أن ترسل الطلبات التي تغيّر الحالة هذه الترويسة وهذه القيمة بالضبط (معبّأة مسبقًا هنا). |
+| `X-Requested-With` | الترويسة | سلسلة نصية، إحدى القيم `ContextIndex` | نعم | `ContextIndex` | حماية CSRF لجلسة المتصفح: يجب أن ترسل الطلبات التي تغيّر الحالة هذه الترويسة وهذه القيمة بالضبط (معبّأة مسبقًا هنا). |
 
 **الاستجابات**
 
@@ -918,195 +918,195 @@ curl -X POST \
 | `mcpLastHour` | [`RequestStats`](#schema-requeststats) | نعم |  |
 | `apiLast24h` | [`RequestStats`](#schema-requeststats) | نعم |  |
 | `mcpLast24h` | [`RequestStats`](#schema-requeststats) | نعم |  |
-| `mcpActiveStdioSessions` | integer (int32) | نعم |  |
-| `mcpActiveHttpClients` | integer (int32) | نعم |  |
+| `mcpActiveStdioSessions` | عدد صحيح (int32) | نعم |  |
+| `mcpActiveHttpClients` | عدد صحيح (int32) | نعم |  |
 
 ### `BudgetItem` {#schema-budgetitem}
 
 | الخاصية | النوع | مطلوب | الوصف |
 |---|---|---|---|
-| `category` | string | نعم |  |
-| `name` | string | نعم |  |
-| `value` | string | نعم |  |
-| `unit` | string، يقبل null | نعم |  |
-| `configuredBy` | string | نعم |  |
-| `description` | string، يقبل null | لا |  |
+| `category` | سلسلة نصية | نعم |  |
+| `name` | سلسلة نصية | نعم |  |
+| `value` | سلسلة نصية | نعم |  |
+| `unit` | سلسلة نصية، يقبل null | نعم |  |
+| `configuredBy` | سلسلة نصية | نعم |  |
+| `description` | سلسلة نصية، يقبل null | لا |  |
 
 ### `BudgetReport` {#schema-budgetreport}
 
 | الخاصية | النوع | مطلوب | الوصف |
 |---|---|---|---|
-| `deploymentMode` | string | نعم |  |
+| `deploymentMode` | سلسلة نصية | نعم |  |
 | `items` | مصفوفة من [`BudgetItem`](#schema-budgetitem) | لا |  |
-| `indexingThrottleWaits` | integer (int64) | لا |  |
-| `processWorkingSetBytes` | integer (int64) | لا |  |
-| `processCpuPercent` | number (double)، يقبل null | لا |  |
-| `notes` | مصفوفة من string | لا |  |
+| `indexingThrottleWaits` | عدد صحيح (int64) | لا |  |
+| `processWorkingSetBytes` | عدد صحيح (int64) | لا |  |
+| `processCpuPercent` | عدد (double)، يقبل null | لا |  |
+| `notes` | مصفوفة من السلاسل النصية | لا |  |
 
 ### `ContainerMetrics` {#schema-containermetrics}
 
 | الخاصية | النوع | مطلوب | الوصف |
 |---|---|---|---|
-| `inContainer` | boolean | لا |  |
-| `cgroupVersion` | integer (int32)، يقبل null | لا |  |
-| `cpuLimitCores` | number (double)، يقبل null | لا |  |
-| `cpuUsageCores` | number (double)، يقبل null | لا |  |
-| `memoryLimitBytes` | integer (int64)، يقبل null | لا |  |
-| `memoryUsageBytes` | integer (int64)، يقبل null | لا |  |
-| `pidsCurrent` | integer (int64)، يقبل null | لا |  |
-| `pidsLimit` | integer (int64)، يقبل null | لا |  |
-| `hostLogicalCores` | integer (int32) | لا |  |
-| `hostMemoryBytes` | integer (int64)، يقبل null | لا |  |
+| `inContainer` | قيمة منطقية | لا |  |
+| `cgroupVersion` | عدد صحيح (int32)، يقبل null | لا |  |
+| `cpuLimitCores` | عدد (double)، يقبل null | لا |  |
+| `cpuUsageCores` | عدد (double)، يقبل null | لا |  |
+| `memoryLimitBytes` | عدد صحيح (int64)، يقبل null | لا |  |
+| `memoryUsageBytes` | عدد صحيح (int64)، يقبل null | لا |  |
+| `pidsCurrent` | عدد صحيح (int64)، يقبل null | لا |  |
+| `pidsLimit` | عدد صحيح (int64)، يقبل null | لا |  |
+| `hostLogicalCores` | عدد صحيح (int32) | لا |  |
+| `hostMemoryBytes` | عدد صحيح (int64)، يقبل null | لا |  |
 
 ### `CoreMetrics` {#schema-coremetrics}
 
 | الخاصية | النوع | مطلوب | الوصف |
 |---|---|---|---|
-| `index` | integer (int32) | نعم |  |
-| `percent` | number (double) | نعم |  |
-| `frequencyMhz` | number (double)، يقبل null | لا |  |
+| `index` | عدد صحيح (int32) | نعم |  |
+| `percent` | عدد (double) | نعم |  |
+| `frequencyMhz` | عدد (double)، يقبل null | لا |  |
 
 ### `CpuMetrics` {#schema-cpumetrics}
 
 | الخاصية | النوع | مطلوب | الوصف |
 |---|---|---|---|
-| `model` | string، يقبل null | لا |  |
-| `physicalCores` | integer (int32)، يقبل null | لا |  |
-| `logicalCores` | integer (int32) | لا |  |
-| `hostPercent` | number (double)، يقبل null | لا |  |
-| `processPercent` | number (double)، يقبل null | لا |  |
+| `model` | سلسلة نصية، يقبل null | لا |  |
+| `physicalCores` | عدد صحيح (int32)، يقبل null | لا |  |
+| `logicalCores` | عدد صحيح (int32) | لا |  |
+| `hostPercent` | عدد (double)، يقبل null | لا |  |
+| `processPercent` | عدد (double)، يقبل null | لا |  |
 | `cores` | مصفوفة من [`CoreMetrics`](#schema-coremetrics) | لا |  |
-| `userPercent` | number (double)، يقبل null | لا |  |
-| `kernelPercent` | number (double)، يقبل null | لا |  |
-| `interruptPercent` | number (double)، يقبل null | لا |  |
-| `ioWaitPercent` | number (double)، يقبل null | لا |  |
-| `stealPercent` | number (double)، يقبل null | لا |  |
-| `frequencyMhz` | number (double)، يقبل null | لا |  |
-| `baseFrequencyMhz` | number (double)، يقبل null | لا |  |
-| `maxFrequencyMhz` | number (double)، يقبل null | لا |  |
+| `userPercent` | عدد (double)، يقبل null | لا |  |
+| `kernelPercent` | عدد (double)، يقبل null | لا |  |
+| `interruptPercent` | عدد (double)، يقبل null | لا |  |
+| `ioWaitPercent` | عدد (double)، يقبل null | لا |  |
+| `stealPercent` | عدد (double)، يقبل null | لا |  |
+| `frequencyMhz` | عدد (double)، يقبل null | لا |  |
+| `baseFrequencyMhz` | عدد (double)، يقبل null | لا |  |
+| `maxFrequencyMhz` | عدد (double)، يقبل null | لا |  |
 
 ### `DiskDeviceMetrics` {#schema-diskdevicemetrics}
 
 | الخاصية | النوع | مطلوب | الوصف |
 |---|---|---|---|
-| `name` | string | نعم |  |
-| `readBytesPerSecond` | number (double)، يقبل null | لا |  |
-| `writeBytesPerSecond` | number (double)، يقبل null | لا |  |
-| `readsPerSecond` | number (double)، يقبل null | لا |  |
-| `writesPerSecond` | number (double)، يقبل null | لا |  |
-| `activePercent` | number (double)، يقبل null | لا |  |
-| `queueLength` | number (double)، يقبل null | لا |  |
-| `latencyMilliseconds` | number (double)، يقبل null | لا |  |
-| `holdsDataDirectory` | boolean | لا |  |
+| `name` | سلسلة نصية | نعم |  |
+| `readBytesPerSecond` | عدد (double)، يقبل null | لا |  |
+| `writeBytesPerSecond` | عدد (double)، يقبل null | لا |  |
+| `readsPerSecond` | عدد (double)، يقبل null | لا |  |
+| `writesPerSecond` | عدد (double)، يقبل null | لا |  |
+| `activePercent` | عدد (double)، يقبل null | لا |  |
+| `queueLength` | عدد (double)، يقبل null | لا |  |
+| `latencyMilliseconds` | عدد (double)، يقبل null | لا |  |
+| `holdsDataDirectory` | قيمة منطقية | لا |  |
 
 ### `DiskMetrics` {#schema-diskmetrics}
 
 | الخاصية | النوع | مطلوب | الوصف |
 |---|---|---|---|
-| `volume` | string | نعم |  |
-| `totalBytes` | integer (int64)، يقبل null | لا |  |
-| `freeBytes` | integer (int64)، يقبل null | لا |  |
-| `freePercent` | number (double)، يقبل null | لا |  |
-| `readBytesPerSecond` | number (double)، يقبل null | لا |  |
-| `writeBytesPerSecond` | number (double)، يقبل null | لا |  |
-| `processReadBytesPerSecond` | number (double)، يقبل null | لا |  |
-| `processWriteBytesPerSecond` | number (double)، يقبل null | لا |  |
+| `volume` | سلسلة نصية | نعم |  |
+| `totalBytes` | عدد صحيح (int64)، يقبل null | لا |  |
+| `freeBytes` | عدد صحيح (int64)، يقبل null | لا |  |
+| `freePercent` | عدد (double)، يقبل null | لا |  |
+| `readBytesPerSecond` | عدد (double)، يقبل null | لا |  |
+| `writeBytesPerSecond` | عدد (double)، يقبل null | لا |  |
+| `processReadBytesPerSecond` | عدد (double)، يقبل null | لا |  |
+| `processWriteBytesPerSecond` | عدد (double)، يقبل null | لا |  |
 
 ### `GpuEngineMetrics` {#schema-gpuenginemetrics}
 
 | الخاصية | النوع | مطلوب | الوصف |
 |---|---|---|---|
-| `type` | string | نعم |  |
-| `percent` | number (double) | نعم |  |
+| `type` | سلسلة نصية | نعم |  |
+| `percent` | عدد (double) | نعم |  |
 
 ### `GpuMetrics` {#schema-gpumetrics}
 
 | الخاصية | النوع | مطلوب | الوصف |
 |---|---|---|---|
-| `name` | string | نعم |  |
-| `source` | string | نعم |  |
-| `kind` | string | لا |  |
-| `utilizationPercent` | number (double)، يقبل null | لا |  |
+| `name` | سلسلة نصية | نعم |  |
+| `source` | سلسلة نصية | نعم |  |
+| `kind` | سلسلة نصية | لا |  |
+| `utilizationPercent` | عدد (double)، يقبل null | لا |  |
 | `engines` | مصفوفة من [`GpuEngineMetrics`](#schema-gpuenginemetrics) | لا |  |
-| `memoryUsedBytes` | integer (int64)، يقبل null | لا |  |
-| `memoryTotalBytes` | integer (int64)، يقبل null | لا |  |
-| `memoryUsedPercent` | number (double)، يقبل null | لا |  |
-| `sharedMemoryUsedBytes` | integer (int64)، يقبل null | لا |  |
-| `sharedMemoryTotalBytes` | integer (int64)، يقبل null | لا |  |
-| `temperatureCelsius` | number (double)، يقبل null | لا |  |
-| `powerWatts` | number (double)، يقبل null | لا |  |
-| `luid` | string، يقبل null | لا |  |
-| `uuid` | string، يقبل null | لا |  |
-| `pciAddress` | string، يقبل null | لا |  |
+| `memoryUsedBytes` | عدد صحيح (int64)، يقبل null | لا |  |
+| `memoryTotalBytes` | عدد صحيح (int64)، يقبل null | لا |  |
+| `memoryUsedPercent` | عدد (double)، يقبل null | لا |  |
+| `sharedMemoryUsedBytes` | عدد صحيح (int64)، يقبل null | لا |  |
+| `sharedMemoryTotalBytes` | عدد صحيح (int64)، يقبل null | لا |  |
+| `temperatureCelsius` | عدد (double)، يقبل null | لا |  |
+| `powerWatts` | عدد (double)، يقبل null | لا |  |
+| `luid` | سلسلة نصية، يقبل null | لا |  |
+| `uuid` | سلسلة نصية، يقبل null | لا |  |
+| `pciAddress` | سلسلة نصية، يقبل null | لا |  |
 
 ### `IndexHealth` {#schema-indexhealth}
 
 | الخاصية | النوع | مطلوب | الوصف |
 |---|---|---|---|
-| `runsLast24h` | integer (int32) | نعم |  |
-| `failedRunsLast24h` | integer (int32) | نعم |  |
-| `fileErrorsLast24h` | integer (int32) | نعم |  |
-| `pendingEmbeddings` | integer (int64) | نعم |  |
-| `lastSuccessfulIndex` | string (date-time)، يقبل null | نعم |  |
+| `runsLast24h` | عدد صحيح (int32) | نعم |  |
+| `failedRunsLast24h` | عدد صحيح (int32) | نعم |  |
+| `fileErrorsLast24h` | عدد صحيح (int32) | نعم |  |
+| `pendingEmbeddings` | عدد صحيح (int64) | نعم |  |
+| `lastSuccessfulIndex` | سلسلة نصية (date-time)، يقبل null | نعم |  |
 
 ### `IndexProgress` {#schema-indexprogress}
 
 | الخاصية | النوع | مطلوب | الوصف |
 |---|---|---|---|
-| `runId` | string (uuid) | نعم |  |
-| `projectId` | string | نعم |  |
-| `phase` | string | نعم |  |
-| `currentSource` | string، يقبل null | لا |  |
-| `currentFile` | string، يقبل null | لا |  |
-| `filesTotal` | integer (int32) | لا |  |
-| `filesProcessed` | integer (int32) | لا |  |
-| `embeddingsTotal` | integer (int32) | لا |  |
-| `embeddingsDone` | integer (int32) | لا |  |
-| `errors` | integer (int32) | لا |  |
-| `startedAt` | string (date-time) | لا |  |
-| `updatedAt` | string (date-time) | لا |  |
-| `percent` | number (double) | لا |  |
+| `runId` | سلسلة نصية (uuid) | نعم |  |
+| `projectId` | سلسلة نصية | نعم |  |
+| `phase` | سلسلة نصية | نعم |  |
+| `currentSource` | سلسلة نصية، يقبل null | لا |  |
+| `currentFile` | سلسلة نصية، يقبل null | لا |  |
+| `filesTotal` | عدد صحيح (int32) | لا |  |
+| `filesProcessed` | عدد صحيح (int32) | لا |  |
+| `embeddingsTotal` | عدد صحيح (int32) | لا |  |
+| `embeddingsDone` | عدد صحيح (int32) | لا |  |
+| `errors` | عدد صحيح (int32) | لا |  |
+| `startedAt` | سلسلة نصية (date-time) | لا |  |
+| `updatedAt` | سلسلة نصية (date-time) | لا |  |
+| `percent` | عدد (double) | لا |  |
 
 ### `IndexRunTimings` {#schema-indexruntimings}
 
 | الخاصية | النوع | مطلوب | الوصف |
 |---|---|---|---|
-| `queueWaitMs` | number (double)، يقبل null | لا |  |
-| `scanMs` | integer (int64) | لا |  |
-| `readMs` | integer (int64) | لا |  |
-| `parseMs` | integer (int64) | لا |  |
-| `storeMs` | integer (int64) | لا |  |
-| `corpusMs` | integer (int64) | لا |  |
-| `linkMs` | integer (int64) | لا |  |
-| `embedMs` | integer (int64) | لا |  |
-| `bytesRead` | integer (int64) | لا |  |
-| `cpuTimeMs` | integer (int64) | لا |  |
-| `cpuPercent` | number (double)، يقبل null | لا |  |
-| `peakWorkingSetBytes` | integer (int64) | لا |  |
-| `filesPerSecond` | number (double)، يقبل null | لا |  |
-| `embeddingsPerSecond` | number (double)، يقبل null | لا |  |
+| `queueWaitMs` | عدد (double)، يقبل null | لا |  |
+| `scanMs` | عدد صحيح (int64) | لا |  |
+| `readMs` | عدد صحيح (int64) | لا |  |
+| `parseMs` | عدد صحيح (int64) | لا |  |
+| `storeMs` | عدد صحيح (int64) | لا |  |
+| `corpusMs` | عدد صحيح (int64) | لا |  |
+| `linkMs` | عدد صحيح (int64) | لا |  |
+| `embedMs` | عدد صحيح (int64) | لا |  |
+| `bytesRead` | عدد صحيح (int64) | لا |  |
+| `cpuTimeMs` | عدد صحيح (int64) | لا |  |
+| `cpuPercent` | عدد (double)، يقبل null | لا |  |
+| `peakWorkingSetBytes` | عدد صحيح (int64) | لا |  |
+| `filesPerSecond` | عدد (double)، يقبل null | لا |  |
+| `embeddingsPerSecond` | عدد (double)، يقبل null | لا |  |
 
 ### `KnowledgeTotals` {#schema-knowledgetotals}
 
 | الخاصية | النوع | مطلوب | الوصف |
 |---|---|---|---|
-| `documents` | integer (int64) | نعم |  |
-| `chunks` | integer (int64) | نعم |  |
-| `embeddedChunks` | integer (int64) | نعم |  |
-| `entities` | integer (int64) | نعم |  |
-| `relations` | integer (int64) | نعم |  |
-| `unresolvedRelations` | integer (int64) | نعم |  |
-| `contentBytes` | integer (int64) | نعم |  |
+| `documents` | عدد صحيح (int64) | نعم |  |
+| `chunks` | عدد صحيح (int64) | نعم |  |
+| `embeddedChunks` | عدد صحيح (int64) | نعم |  |
+| `entities` | عدد صحيح (int64) | نعم |  |
+| `relations` | عدد صحيح (int64) | نعم |  |
+| `unresolvedRelations` | عدد صحيح (int64) | نعم |  |
+| `contentBytes` | عدد صحيح (int64) | نعم |  |
 
 ### `LatencySummary` {#schema-latencysummary}
 
 | الخاصية | النوع | مطلوب | الوصف |
 |---|---|---|---|
-| `name` | string | نعم |  |
-| `requests` | integer (int64) | نعم |  |
-| `averageMs` | number (double) | نعم |  |
-| `p50Ms` | number (double) | نعم |  |
-| `p95Ms` | number (double) | نعم |  |
+| `name` | سلسلة نصية | نعم |  |
+| `requests` | عدد صحيح (int64) | نعم |  |
+| `averageMs` | عدد (double) | نعم |  |
+| `p50Ms` | عدد (double) | نعم |  |
+| `p95Ms` | عدد (double) | نعم |  |
 
 ### `McpAnalytics` {#schema-mcpanalytics}
 
@@ -1119,72 +1119,72 @@ curl -X POST \
 | `byClientLabel` | مصفوفة من [`RequestGroup`](#schema-requestgroup) | لا |  |
 | `byUser` | مصفوفة من [`RequestGroup`](#schema-requestgroup) | لا |  |
 | `byProject` | مصفوفة من [`RequestGroup`](#schema-requestgroup) | لا |  |
-| `activeStdioSessions` | integer (int32) | لا |  |
-| `activeHttpClients` | integer (int32) | لا |  |
+| `activeStdioSessions` | عدد صحيح (int32) | لا |  |
+| `activeHttpClients` | عدد صحيح (int32) | لا |  |
 
 ### `MemoryMetrics` {#schema-memorymetrics}
 
 | الخاصية | النوع | مطلوب | الوصف |
 |---|---|---|---|
-| `hostTotalBytes` | integer (int64)، يقبل null | لا |  |
-| `hostAvailableBytes` | integer (int64)، يقبل null | لا |  |
-| `hostUsedBytes` | integer (int64)، يقبل null | لا |  |
-| `hostUsedPercent` | number (double)، يقبل null | لا |  |
-| `hostFreeBytes` | integer (int64)، يقبل null | لا |  |
-| `hostCachedBytes` | integer (int64)، يقبل null | لا |  |
-| `hostReclaimableBytes` | integer (int64)، يقبل null | لا |  |
-| `committedBytes` | integer (int64)، يقبل null | لا |  |
-| `commitLimitBytes` | integer (int64)، يقبل null | لا |  |
-| `swapTotalBytes` | integer (int64)، يقبل null | لا |  |
-| `swapUsedBytes` | integer (int64)، يقبل null | لا |  |
-| `swapUsedPercent` | number (double)، يقبل null | لا |  |
-| `processWorkingSetBytes` | integer (int64) | لا |  |
-| `processPrivateBytes` | integer (int64)، يقبل null | لا |  |
-| `gcHeapBytes` | integer (int64) | لا |  |
-| `gcCommittedBytes` | integer (int64) | لا |  |
+| `hostTotalBytes` | عدد صحيح (int64)، يقبل null | لا |  |
+| `hostAvailableBytes` | عدد صحيح (int64)، يقبل null | لا |  |
+| `hostUsedBytes` | عدد صحيح (int64)، يقبل null | لا |  |
+| `hostUsedPercent` | عدد (double)، يقبل null | لا |  |
+| `hostFreeBytes` | عدد صحيح (int64)، يقبل null | لا |  |
+| `hostCachedBytes` | عدد صحيح (int64)، يقبل null | لا |  |
+| `hostReclaimableBytes` | عدد صحيح (int64)، يقبل null | لا |  |
+| `committedBytes` | عدد صحيح (int64)، يقبل null | لا |  |
+| `commitLimitBytes` | عدد صحيح (int64)، يقبل null | لا |  |
+| `swapTotalBytes` | عدد صحيح (int64)، يقبل null | لا |  |
+| `swapUsedBytes` | عدد صحيح (int64)، يقبل null | لا |  |
+| `swapUsedPercent` | عدد (double)، يقبل null | لا |  |
+| `processWorkingSetBytes` | عدد صحيح (int64) | لا |  |
+| `processPrivateBytes` | عدد صحيح (int64)، يقبل null | لا |  |
+| `gcHeapBytes` | عدد صحيح (int64) | لا |  |
+| `gcCommittedBytes` | عدد صحيح (int64) | لا |  |
 
 ### `MetricPoint` {#schema-metricpoint}
 
 | الخاصية | النوع | مطلوب | الوصف |
 |---|---|---|---|
-| `start` | string (date-time) | نعم |  |
-| `average` | number (double) | نعم |  |
-| `min` | number (double) | نعم |  |
-| `max` | number (double) | نعم |  |
-| `samples` | integer (int32) | نعم |  |
-| `p95` | number (double)، يقبل null | لا |  |
+| `start` | سلسلة نصية (date-time) | نعم |  |
+| `average` | عدد (double) | نعم |  |
+| `min` | عدد (double) | نعم |  |
+| `max` | عدد (double) | نعم |  |
+| `samples` | عدد صحيح (int32) | نعم |  |
+| `p95` | عدد (double)، يقبل null | لا |  |
 
 ### `MetricSeries` {#schema-metricseries}
 
 | الخاصية | النوع | مطلوب | الوصف |
 |---|---|---|---|
-| `metric` | string | نعم |  |
+| `metric` | سلسلة نصية | نعم |  |
 | `points` | مصفوفة من [`MetricPoint`](#schema-metricpoint) | نعم |  |
 
 ### `ModelPerformance` {#schema-modelperformance}
 
 | الخاصية | النوع | مطلوب | الوصف |
 |---|---|---|---|
-| `profileId` | string | نعم |  |
-| `displayName` | string | نعم |  |
-| `provider` | string | نعم |  |
-| `model` | string | نعم |  |
-| `modelKey` | string | نعم |  |
-| `dimensions` | integer (int32)، يقبل null | لا |  |
-| `enabled` | boolean | لا |  |
-| `isDefault` | boolean | لا |  |
-| `projects` | مصفوفة من string | لا |  |
-| `available` | boolean، يقبل null | لا |  |
-| `availabilityMessage` | string، يقبل null | لا |  |
-| `chunks` | integer (int64) | لا |  |
-| `embeddedChunks` | integer (int64) | لا |  |
-| `pendingChunks` | integer (int64) | لا |  |
-| `reindexRequired` | boolean | لا |  |
-| `embeddingsPerSecond` | number (double)، يقبل null | لا |  |
-| `queryAverageMs` | number (double)، يقبل null | لا |  |
-| `queryP95Ms` | number (double)، يقبل null | لا |  |
-| `queries` | integer (int64) | لا |  |
-| `modelFilesBytes` | integer (int64)، يقبل null | لا |  |
+| `profileId` | سلسلة نصية | نعم |  |
+| `displayName` | سلسلة نصية | نعم |  |
+| `provider` | سلسلة نصية | نعم |  |
+| `model` | سلسلة نصية | نعم |  |
+| `modelKey` | سلسلة نصية | نعم |  |
+| `dimensions` | عدد صحيح (int32)، يقبل null | لا |  |
+| `enabled` | قيمة منطقية | لا |  |
+| `isDefault` | قيمة منطقية | لا |  |
+| `projects` | مصفوفة من السلاسل النصية | لا |  |
+| `available` | قيمة منطقية، يقبل null | لا |  |
+| `availabilityMessage` | سلسلة نصية، يقبل null | لا |  |
+| `chunks` | عدد صحيح (int64) | لا |  |
+| `embeddedChunks` | عدد صحيح (int64) | لا |  |
+| `pendingChunks` | عدد صحيح (int64) | لا |  |
+| `reindexRequired` | قيمة منطقية | لا |  |
+| `embeddingsPerSecond` | عدد (double)، يقبل null | لا |  |
+| `queryAverageMs` | عدد (double)، يقبل null | لا |  |
+| `queryP95Ms` | عدد (double)، يقبل null | لا |  |
+| `queries` | عدد صحيح (int64) | لا |  |
+| `modelFilesBytes` | عدد صحيح (int64)، يقبل null | لا |  |
 
 ### `ModelPerformanceReport` {#schema-modelperformancereport}
 
@@ -1192,121 +1192,121 @@ curl -X POST \
 |---|---|---|---|
 | `profiles` | مصفوفة من [`ModelPerformance`](#schema-modelperformance) | لا |  |
 | `inactiveModelVectors` | مصفوفة من [`NamedCount`](#schema-namedcount) | لا |  |
-| `processWorkingSetBytes` | integer (int64) | لا |  |
-| `embeddingParallelism` | integer (int32) | لا |  |
-| `embeddingAcceleration` | string | لا |  |
-| `modelsDirectoryBytes` | integer (int64) | لا |  |
-| `note` | string | لا |  |
+| `processWorkingSetBytes` | عدد صحيح (int64) | لا |  |
+| `embeddingParallelism` | عدد صحيح (int32) | لا |  |
+| `embeddingAcceleration` | سلسلة نصية | لا |  |
+| `modelsDirectoryBytes` | عدد صحيح (int64) | لا |  |
+| `note` | سلسلة نصية | لا |  |
 
 ### `MonitoringCleanupResult` {#schema-monitoringcleanupresult}
 
 | الخاصية | النوع | مطلوب | الوصف |
 |---|---|---|---|
-| `minuteBuckets` | integer (int32) | نعم |  |
-| `hourlyBuckets` | integer (int32) | نعم |  |
-| `requestMinuteBuckets` | integer (int32) | نعم |  |
-| `requestHourlyBuckets` | integer (int32) | نعم |  |
-| `notifications` | integer (int32) | نعم |  |
-| `indexRuns` | integer (int32) | نعم |  |
-| `queryTexts` | integer (int32) | نعم |  |
-| `dailyBuckets` | integer (int32) | لا | القيمة الافتراضية: `0`. |
-| `requestDailyBuckets` | integer (int32) | لا | القيمة الافتراضية: `0`. |
-| `searchRollups` | integer (int32) | لا | القيمة الافتراضية: `0`. |
+| `minuteBuckets` | عدد صحيح (int32) | نعم |  |
+| `hourlyBuckets` | عدد صحيح (int32) | نعم |  |
+| `requestMinuteBuckets` | عدد صحيح (int32) | نعم |  |
+| `requestHourlyBuckets` | عدد صحيح (int32) | نعم |  |
+| `notifications` | عدد صحيح (int32) | نعم |  |
+| `indexRuns` | عدد صحيح (int32) | نعم |  |
+| `queryTexts` | عدد صحيح (int32) | نعم |  |
+| `dailyBuckets` | عدد صحيح (int32) | لا | القيمة الافتراضية: `0`. |
+| `requestDailyBuckets` | عدد صحيح (int32) | لا | القيمة الافتراضية: `0`. |
+| `searchRollups` | عدد صحيح (int32) | لا | القيمة الافتراضية: `0`. |
 
 ### `MonitoringSettings` {#schema-monitoringsettings}
 
 | الخاصية | النوع | مطلوب | الوصف |
 |---|---|---|---|
-| `collectionEnabled` | boolean | لا |  |
-| `resourceSampleIntervalSeconds` | integer (int32) | لا |  |
-| `rawMetricsRetentionDays` | integer (int32) | لا |  |
-| `rollupRetentionDays` | integer (int32) | لا |  |
-| `dayRollupRetentionDays` | integer (int32) | لا |  |
-| `requestMinuteRetentionDays` | integer (int32) | لا |  |
-| `requestHourRetentionDays` | integer (int32) | لا |  |
-| `requestDayRetentionDays` | integer (int32) | لا |  |
-| `indexRunRetentionDays` | integer (int32) | لا |  |
-| `notificationRetentionDays` | integer (int32) | لا |  |
-| `queryTextRetentionDays` | integer (int32) | لا |  |
-| `storeMcpClientLabels` | boolean | لا |  |
-| `alertsEnabled` | boolean | لا |  |
-| `cpuWarningPercent` | number (double) | لا |  |
-| `memoryWarningPercent` | number (double) | لا |  |
-| `diskFreeWarningPercent` | number (double) | لا |  |
-| `diskFreeAllVolumes` | boolean | لا |  |
-| `diskActiveWarningPercent` | number (double) | لا |  |
-| `networkErrorsWarningPerMinute` | number (double) | لا |  |
-| `gpuMemoryWarningPercent` | number (double) | لا |  |
-| `temperatureWarningCelsius` | number (double) | لا |  |
-| `apiErrorRateWarningPercent` | number (double) | لا |  |
-| `apiErrorMinimumRequests` | integer (int32) | لا |  |
-| `mcpAuthFailureWarningCount` | integer (int32) | لا |  |
-| `rateLimitedWarningCount` | integer (int32) | لا |  |
-| `slowRequestWarningMs` | number (double) | لا |  |
-| `staleIndexHours` | integer (int32) | لا |  |
-| `longestHistoryDays` | integer (int32) | لا |  |
+| `collectionEnabled` | قيمة منطقية | لا |  |
+| `resourceSampleIntervalSeconds` | عدد صحيح (int32) | لا |  |
+| `rawMetricsRetentionDays` | عدد صحيح (int32) | لا |  |
+| `rollupRetentionDays` | عدد صحيح (int32) | لا |  |
+| `dayRollupRetentionDays` | عدد صحيح (int32) | لا |  |
+| `requestMinuteRetentionDays` | عدد صحيح (int32) | لا |  |
+| `requestHourRetentionDays` | عدد صحيح (int32) | لا |  |
+| `requestDayRetentionDays` | عدد صحيح (int32) | لا |  |
+| `indexRunRetentionDays` | عدد صحيح (int32) | لا |  |
+| `notificationRetentionDays` | عدد صحيح (int32) | لا |  |
+| `queryTextRetentionDays` | عدد صحيح (int32) | لا |  |
+| `storeMcpClientLabels` | قيمة منطقية | لا |  |
+| `alertsEnabled` | قيمة منطقية | لا |  |
+| `cpuWarningPercent` | عدد (double) | لا |  |
+| `memoryWarningPercent` | عدد (double) | لا |  |
+| `diskFreeWarningPercent` | عدد (double) | لا |  |
+| `diskFreeAllVolumes` | قيمة منطقية | لا |  |
+| `diskActiveWarningPercent` | عدد (double) | لا |  |
+| `networkErrorsWarningPerMinute` | عدد (double) | لا |  |
+| `gpuMemoryWarningPercent` | عدد (double) | لا |  |
+| `temperatureWarningCelsius` | عدد (double) | لا |  |
+| `apiErrorRateWarningPercent` | عدد (double) | لا |  |
+| `apiErrorMinimumRequests` | عدد صحيح (int32) | لا |  |
+| `mcpAuthFailureWarningCount` | عدد صحيح (int32) | لا |  |
+| `rateLimitedWarningCount` | عدد صحيح (int32) | لا |  |
+| `slowRequestWarningMs` | عدد (double) | لا |  |
+| `staleIndexHours` | عدد صحيح (int32) | لا |  |
+| `longestHistoryDays` | عدد صحيح (int32) | لا |  |
 
 ### `NamedCount` {#schema-namedcount}
 
 | الخاصية | النوع | مطلوب | الوصف |
 |---|---|---|---|
-| `name` | string | نعم |  |
-| `count` | integer (int64) | نعم |  |
+| `name` | سلسلة نصية | نعم |  |
+| `count` | عدد صحيح (int64) | نعم |  |
 
 ### `NetworkInterfaceMetrics` {#schema-networkinterfacemetrics}
 
 | الخاصية | النوع | مطلوب | الوصف |
 |---|---|---|---|
-| `name` | string | نعم |  |
-| `description` | string، يقبل null | لا |  |
-| `kind` | string | لا |  |
-| `up` | boolean | لا |  |
-| `receiveBytesPerSecond` | number (double)، يقبل null | لا |  |
-| `sendBytesPerSecond` | number (double)، يقبل null | لا |  |
-| `receivePacketsPerSecond` | number (double)، يقبل null | لا |  |
-| `sendPacketsPerSecond` | number (double)، يقبل null | لا |  |
-| `errorsPerSecond` | number (double)، يقبل null | لا |  |
-| `discardsPerSecond` | number (double)، يقبل null | لا |  |
-| `linkSpeedBitsPerSecond` | integer (int64)، يقبل null | لا |  |
+| `name` | سلسلة نصية | نعم |  |
+| `description` | سلسلة نصية، يقبل null | لا |  |
+| `kind` | سلسلة نصية | لا |  |
+| `up` | قيمة منطقية | لا |  |
+| `receiveBytesPerSecond` | عدد (double)، يقبل null | لا |  |
+| `sendBytesPerSecond` | عدد (double)، يقبل null | لا |  |
+| `receivePacketsPerSecond` | عدد (double)، يقبل null | لا |  |
+| `sendPacketsPerSecond` | عدد (double)، يقبل null | لا |  |
+| `errorsPerSecond` | عدد (double)، يقبل null | لا |  |
+| `discardsPerSecond` | عدد (double)، يقبل null | لا |  |
+| `linkSpeedBitsPerSecond` | عدد صحيح (int64)، يقبل null | لا |  |
 
 ### `NotificationItem` {#schema-notificationitem}
 
 | الخاصية | النوع | مطلوب | الوصف |
 |---|---|---|---|
-| `id` | integer (int64) | لا |  |
-| `kind` | string | نعم |  |
-| `severity` | string | نعم |  |
-| `title` | string | نعم |  |
-| `message` | string | نعم |  |
-| `projectId` | string، يقبل null | لا |  |
-| `createdAt` | string (date-time) | لا |  |
-| `updatedAt` | string (date-time) | لا |  |
-| `occurrences` | integer (int32) | لا |  |
-| `resolvedAt` | string (date-time)، يقبل null | لا |  |
-| `acknowledgedAt` | string (date-time)، يقبل null | لا |  |
-| `acknowledgedBy` | string، يقبل null | لا |  |
-| `transient` | boolean | لا |  |
-| `personal` | boolean | لا |  |
-| `link` | string، يقبل null | لا |  |
+| `id` | عدد صحيح (int64) | لا |  |
+| `kind` | سلسلة نصية | نعم |  |
+| `severity` | سلسلة نصية | نعم |  |
+| `title` | سلسلة نصية | نعم |  |
+| `message` | سلسلة نصية | نعم |  |
+| `projectId` | سلسلة نصية، يقبل null | لا |  |
+| `createdAt` | سلسلة نصية (date-time) | لا |  |
+| `updatedAt` | سلسلة نصية (date-time) | لا |  |
+| `occurrences` | عدد صحيح (int32) | لا |  |
+| `resolvedAt` | سلسلة نصية (date-time)، يقبل null | لا |  |
+| `acknowledgedAt` | سلسلة نصية (date-time)، يقبل null | لا |  |
+| `acknowledgedBy` | سلسلة نصية، يقبل null | لا |  |
+| `transient` | قيمة منطقية | لا |  |
+| `personal` | قيمة منطقية | لا |  |
+| `link` | سلسلة نصية، يقبل null | لا |  |
 
 ### `NotificationList` {#schema-notificationlist}
 
 | الخاصية | النوع | مطلوب | الوصف |
 |---|---|---|---|
-| `open` | integer (int32) | نعم |  |
-| `critical` | integer (int32) | نعم |  |
-| `warning` | integer (int32) | نعم |  |
+| `open` | عدد صحيح (int32) | نعم |  |
+| `critical` | عدد صحيح (int32) | نعم |  |
+| `warning` | عدد صحيح (int32) | نعم |  |
 | `items` | مصفوفة من [`NotificationItem`](#schema-notificationitem) | نعم |  |
 
 ### `OperationsDashboard` {#schema-operationsdashboard}
 
 | الخاصية | النوع | مطلوب | الوصف |
 |---|---|---|---|
-| `generatedAt` | string (date-time) | لا |  |
-| `version` | string | نعم |  |
-| `deploymentMode` | string | نعم |  |
-| `uptimeSeconds` | number (double) | لا |  |
-| `monitoringEnabled` | boolean | لا |  |
+| `generatedAt` | سلسلة نصية (date-time) | لا |  |
+| `version` | سلسلة نصية | نعم |  |
+| `deploymentMode` | سلسلة نصية | نعم |  |
+| `uptimeSeconds` | عدد (double) | لا |  |
+| `monitoringEnabled` | قيمة منطقية | لا |  |
 | `projects` | [`ProjectsOverview`](#schema-projectsoverview) | نعم |  |
 | `knowledge` | [`KnowledgeTotals`](#schema-knowledgetotals) | نعم |  |
 | `indexing` | [`IndexHealth`](#schema-indexhealth) | نعم |  |
@@ -1320,32 +1320,32 @@ curl -X POST \
 
 | الخاصية | النوع | مطلوب | الوصف |
 |---|---|---|---|
-| `id` | integer (int32) | لا |  |
-| `startedAt` | string (date-time) | لا |  |
-| `uptimeSeconds` | number (double) | لا |  |
-| `threads` | integer (int32) | لا |  |
-| `handles` | integer (int32)، يقبل null | لا |  |
-| `threadPoolThreads` | integer (int32) | لا |  |
-| `threadPoolPendingWorkItems` | integer (int64) | لا |  |
-| `gen0Collections` | integer (int32) | لا |  |
-| `gen1Collections` | integer (int32) | لا |  |
-| `gen2Collections` | integer (int32) | لا |  |
-| `gcPausePercent` | number (double)، يقبل null | لا |  |
-| `allocatedBytesPerSecond` | number (double)، يقبل null | لا |  |
-| `version` | string | لا |  |
+| `id` | عدد صحيح (int32) | لا |  |
+| `startedAt` | سلسلة نصية (date-time) | لا |  |
+| `uptimeSeconds` | عدد (double) | لا |  |
+| `threads` | عدد صحيح (int32) | لا |  |
+| `handles` | عدد صحيح (int32)، يقبل null | لا |  |
+| `threadPoolThreads` | عدد صحيح (int32) | لا |  |
+| `threadPoolPendingWorkItems` | عدد صحيح (int64) | لا |  |
+| `gen0Collections` | عدد صحيح (int32) | لا |  |
+| `gen1Collections` | عدد صحيح (int32) | لا |  |
+| `gen2Collections` | عدد صحيح (int32) | لا |  |
+| `gcPausePercent` | عدد (double)، يقبل null | لا |  |
+| `allocatedBytesPerSecond` | عدد (double)، يقبل null | لا |  |
+| `version` | سلسلة نصية | لا |  |
 
 ### `ProjectContentStatistics` {#schema-projectcontentstatistics}
 
 | الخاصية | النوع | مطلوب | الوصف |
 |---|---|---|---|
-| `contentBytes` | integer (int64) | لا |  |
-| `chunks` | integer (int64) | لا |  |
-| `embeddedChunks` | integer (int64) | لا |  |
-| `embeddingCoveragePercent` | number (double) | لا |  |
-| `entities` | integer (int64) | لا |  |
-| `relations` | integer (int64) | لا |  |
-| `unresolvedRelations` | integer (int64) | لا |  |
-| `sections` | integer (int64) | لا |  |
+| `contentBytes` | عدد صحيح (int64) | لا |  |
+| `chunks` | عدد صحيح (int64) | لا |  |
+| `embeddedChunks` | عدد صحيح (int64) | لا |  |
+| `embeddingCoveragePercent` | عدد (double) | لا |  |
+| `entities` | عدد صحيح (int64) | لا |  |
+| `relations` | عدد صحيح (int64) | لا |  |
+| `unresolvedRelations` | عدد صحيح (int64) | لا |  |
+| `sections` | عدد صحيح (int64) | لا |  |
 | `documentsByKind` | مصفوفة من [`NamedCount`](#schema-namedcount) | لا |  |
 | `entitiesByKind` | مصفوفة من [`NamedCount`](#schema-namedcount) | لا |  |
 
@@ -1353,69 +1353,69 @@ curl -X POST \
 
 | الخاصية | النوع | مطلوب | الوصف |
 |---|---|---|---|
-| `lastRunSeconds` | number (double)، يقبل null | لا |  |
-| `lastFullRebuildSeconds` | number (double)، يقبل null | لا |  |
-| `averageFullRebuildSeconds` | number (double)، يقبل null | لا |  |
-| `averageIncrementalSeconds` | number (double)، يقبل null | لا |  |
-| `averageQueueWaitSeconds` | number (double)، يقبل null | لا |  |
-| `filesPerSecond` | number (double)، يقبل null | لا |  |
-| `readMegabytesPerSecond` | number (double)، يقبل null | لا |  |
-| `embeddingsPerSecond` | number (double)، يقبل null | لا |  |
+| `lastRunSeconds` | عدد (double)، يقبل null | لا |  |
+| `lastFullRebuildSeconds` | عدد (double)، يقبل null | لا |  |
+| `averageFullRebuildSeconds` | عدد (double)، يقبل null | لا |  |
+| `averageIncrementalSeconds` | عدد (double)، يقبل null | لا |  |
+| `averageQueueWaitSeconds` | عدد (double)، يقبل null | لا |  |
+| `filesPerSecond` | عدد (double)، يقبل null | لا |  |
+| `readMegabytesPerSecond` | عدد (double)، يقبل null | لا |  |
+| `embeddingsPerSecond` | عدد (double)، يقبل null | لا |  |
 
 ### `ProjectEmbeddingInfo` {#schema-projectembeddinginfo}
 
 | الخاصية | النوع | مطلوب | الوصف |
 |---|---|---|---|
-| `profileId` | string، يقبل null | نعم |  |
-| `provider` | string، يقبل null | نعم |  |
-| `model` | string، يقبل null | نعم |  |
-| `dimensions` | integer (int32)، يقبل null | نعم |  |
-| `modelKey` | string، يقبل null | نعم |  |
-| `usesDefault` | boolean | نعم |  |
-| `enabled` | boolean | نعم |  |
+| `profileId` | سلسلة نصية، يقبل null | نعم |  |
+| `provider` | سلسلة نصية، يقبل null | نعم |  |
+| `model` | سلسلة نصية، يقبل null | نعم |  |
+| `dimensions` | عدد صحيح (int32)، يقبل null | نعم |  |
+| `modelKey` | سلسلة نصية، يقبل null | نعم |  |
+| `usesDefault` | قيمة منطقية | نعم |  |
+| `enabled` | قيمة منطقية | نعم |  |
 
 ### `ProjectFileCounts` {#schema-projectfilecounts}
 
 | الخاصية | النوع | مطلوب | الوصف |
 |---|---|---|---|
-| `registered` | integer (int32) | لا |  |
-| `indexed` | integer (int64) | لا |  |
-| `documentationFiles` | integer (int64) | لا |  |
-| `codeFiles` | integer (int64) | لا |  |
-| `otherFiles` | integer (int64) | لا |  |
-| `unsupported` | integer (int32) | لا |  |
-| `failed` | integer (int32) | لا |  |
-| `pendingEmbeddings` | integer (int64) | لا |  |
+| `registered` | عدد صحيح (int32) | لا |  |
+| `indexed` | عدد صحيح (int64) | لا |  |
+| `documentationFiles` | عدد صحيح (int64) | لا |  |
+| `codeFiles` | عدد صحيح (int64) | لا |  |
+| `otherFiles` | عدد صحيح (int64) | لا |  |
+| `unsupported` | عدد صحيح (int32) | لا |  |
+| `failed` | عدد صحيح (int32) | لا |  |
+| `pendingEmbeddings` | عدد صحيح (int64) | لا |  |
 
 ### `ProjectFreshness` {#schema-projectfreshness}
 
 | الخاصية | النوع | مطلوب | الوصف |
 |---|---|---|---|
-| `lastSuccessfulIndex` | string (date-time)، يقبل null | لا |  |
-| `ageHours` | number (double)، يقبل null | لا |  |
-| `stale` | boolean | لا |  |
-| `lastRunStatus` | string، يقبل null | لا |  |
-| `running` | boolean | لا |  |
-| `queuedRuns` | integer (int32) | لا |  |
+| `lastSuccessfulIndex` | سلسلة نصية (date-time)، يقبل null | لا |  |
+| `ageHours` | عدد (double)، يقبل null | لا |  |
+| `stale` | قيمة منطقية | لا |  |
+| `lastRunStatus` | سلسلة نصية، يقبل null | لا |  |
+| `running` | قيمة منطقية | لا |  |
+| `queuedRuns` | عدد صحيح (int32) | لا |  |
 | `progress` | [`IndexProgress`](#schema-indexprogress)، يقبل null | لا |  |
-| `effectiveIndexingMode` | string | لا |  |
+| `effectiveIndexingMode` | سلسلة نصية | لا |  |
 
 ### `ProjectFreshnessItem` {#schema-projectfreshnessitem}
 
 | الخاصية | النوع | مطلوب | الوصف |
 |---|---|---|---|
-| `projectId` | string | نعم |  |
-| `lastSuccessfulIndex` | string (date-time)، يقبل null | نعم |  |
-| `ageHours` | number (double)، يقبل null | نعم |  |
-| `stale` | boolean | نعم |  |
+| `projectId` | سلسلة نصية | نعم |  |
+| `lastSuccessfulIndex` | سلسلة نصية (date-time)، يقبل null | نعم |  |
+| `ageHours` | عدد (double)، يقبل null | نعم |  |
+| `stale` | قيمة منطقية | نعم |  |
 
 ### `ProjectIndexingAnalytics` {#schema-projectindexinganalytics}
 
 | الخاصية | النوع | مطلوب | الوصف |
 |---|---|---|---|
-| `projectId` | string | نعم |  |
-| `name` | string | نعم |  |
-| `enabled` | boolean | لا |  |
+| `projectId` | سلسلة نصية | نعم |  |
+| `name` | سلسلة نصية | نعم |  |
+| `enabled` | قيمة منطقية | لا |  |
 | `files` | [`ProjectFileCounts`](#schema-projectfilecounts) | نعم |  |
 | `content` | [`ProjectContentStatistics`](#schema-projectcontentstatistics) | نعم |  |
 | `durations` | [`ProjectDurations`](#schema-projectdurations) | نعم |  |
@@ -1428,241 +1428,241 @@ curl -X POST \
 
 | الخاصية | النوع | مطلوب | الوصف |
 |---|---|---|---|
-| `total` | integer (int32) | نعم |  |
-| `enabled` | integer (int32) | نعم |  |
-| `indexed` | integer (int32) | نعم |  |
-| `stale` | integer (int32) | نعم |  |
-| `failing` | integer (int32) | نعم |  |
-| `running` | integer (int32) | نعم |  |
-| `queued` | integer (int32) | نعم |  |
+| `total` | عدد صحيح (int32) | نعم |  |
+| `enabled` | عدد صحيح (int32) | نعم |  |
+| `indexed` | عدد صحيح (int32) | نعم |  |
+| `stale` | عدد صحيح (int32) | نعم |  |
+| `failing` | عدد صحيح (int32) | نعم |  |
+| `running` | عدد صحيح (int32) | نعم |  |
+| `queued` | عدد صحيح (int32) | نعم |  |
 
 ### `ReferenceEvaluationSummary` {#schema-referenceevaluationsummary}
 
 | الخاصية | النوع | مطلوب | الوصف |
 |---|---|---|---|
-| `queries` | integer (int32) | لا |  |
-| `evaluated` | integer (int32) | لا |  |
-| `hitAt1Percent` | number (double) | لا |  |
-| `hitAt3Percent` | number (double) | لا |  |
-| `hitAt10Percent` | number (double) | لا |  |
-| `meanReciprocalRank` | number (double) | لا |  |
-| `averageLatencyMs` | number (double) | لا |  |
+| `queries` | عدد صحيح (int32) | لا |  |
+| `evaluated` | عدد صحيح (int32) | لا |  |
+| `hitAt1Percent` | عدد (double) | لا |  |
+| `hitAt3Percent` | عدد (double) | لا |  |
+| `hitAt10Percent` | عدد (double) | لا |  |
+| `meanReciprocalRank` | عدد (double) | لا |  |
+| `averageLatencyMs` | عدد (double) | لا |  |
 | `items` | مصفوفة من [`ReferenceQueryResult`](#schema-referencequeryresult) | لا |  |
 
 ### `ReferenceQueryRequest` {#schema-referencequeryrequest}
 
 | الخاصية | النوع | مطلوب | الوصف |
 |---|---|---|---|
-| `query` | string | نعم |  |
-| `expectedPath` | string | نعم |  |
-| `projectId` | string، يقبل null | نعم |  |
-| `mode` | string، يقبل null | نعم |  |
+| `query` | سلسلة نصية | نعم |  |
+| `expectedPath` | سلسلة نصية | نعم |  |
+| `projectId` | سلسلة نصية، يقبل null | نعم |  |
+| `mode` | سلسلة نصية، يقبل null | نعم |  |
 
 ### `ReferenceQueryResult` {#schema-referencequeryresult}
 
 | الخاصية | النوع | مطلوب | الوصف |
 |---|---|---|---|
-| `id` | integer (int64) | نعم |  |
-| `query` | string | نعم |  |
-| `projectId` | string، يقبل null | نعم |  |
-| `expectedPath` | string | نعم |  |
-| `mode` | string | نعم |  |
-| `lastEvaluatedAt` | string (date-time)، يقبل null | نعم |  |
-| `lastRank` | integer (int32)، يقبل null | نعم |  |
-| `lastLatencyMs` | integer (int32)، يقبل null | نعم |  |
+| `id` | عدد صحيح (int64) | نعم |  |
+| `query` | سلسلة نصية | نعم |  |
+| `projectId` | سلسلة نصية، يقبل null | نعم |  |
+| `expectedPath` | سلسلة نصية | نعم |  |
+| `mode` | سلسلة نصية | نعم |  |
+| `lastEvaluatedAt` | سلسلة نصية (date-time)، يقبل null | نعم |  |
+| `lastRank` | عدد صحيح (int32)، يقبل null | نعم |  |
+| `lastLatencyMs` | عدد صحيح (int32)، يقبل null | نعم |  |
 
 ### `ReindexEstimate` {#schema-reindexestimate}
 
 | الخاصية | النوع | مطلوب | الوصف |
 |---|---|---|---|
-| `documents` | integer (int64) | نعم |  |
-| `chunks` | integer (int64) | نعم |  |
-| `contentBytes` | integer (int64) | نعم |  |
-| `estimatedSeconds` | number (double)، يقبل null | نعم |  |
-| `basis` | string | نعم |  |
+| `documents` | عدد صحيح (int64) | نعم |  |
+| `chunks` | عدد صحيح (int64) | نعم |  |
+| `contentBytes` | عدد صحيح (int64) | نعم |  |
+| `estimatedSeconds` | عدد (double)، يقبل null | نعم |  |
+| `basis` | سلسلة نصية | نعم |  |
 
 ### `RequestAnalytics` {#schema-requestanalytics}
 
 | الخاصية | النوع | مطلوب | الوصف |
 |---|---|---|---|
-| `channels` | مصفوفة من string | نعم |  |
-| `range` | string | نعم |  |
-| `from` | string (date-time) | لا |  |
-| `to` | string (date-time) | لا |  |
-| `resolutionMinutes` | integer (int32) | لا |  |
-| `groupBy` | string | لا |  |
+| `channels` | مصفوفة من السلاسل النصية | نعم |  |
+| `range` | سلسلة نصية | نعم |  |
+| `from` | سلسلة نصية (date-time) | لا |  |
+| `to` | سلسلة نصية (date-time) | لا |  |
+| `resolutionMinutes` | عدد صحيح (int32) | لا |  |
+| `groupBy` | سلسلة نصية | لا |  |
 | `totals` | [`RequestStats`](#schema-requeststats) | نعم |  |
 | `statusCodes` | مصفوفة من [`NamedCount`](#schema-namedcount) | لا |  |
 | `groups` | مصفوفة من [`RequestGroup`](#schema-requestgroup) | لا |  |
 | `series` | مصفوفة من [`RequestTimePoint`](#schema-requesttimepoint) | لا |  |
-| `distinctCallers` | integer (int32) | لا |  |
-| `warnings` | مصفوفة من string | لا |  |
-| `truncated` | boolean | لا |  |
+| `distinctCallers` | عدد صحيح (int32) | لا |  |
+| `warnings` | مصفوفة من السلاسل النصية | لا |  |
+| `truncated` | قيمة منطقية | لا |  |
 
 ### `RequestGroup` {#schema-requestgroup}
 
 | الخاصية | النوع | مطلوب | الوصف |
 |---|---|---|---|
-| `key` | string | نعم |  |
+| `key` | سلسلة نصية | نعم |  |
 | `stats` | [`RequestStats`](#schema-requeststats) | نعم |  |
 
 ### `RequestStats` {#schema-requeststats}
 
 | الخاصية | النوع | مطلوب | الوصف |
 |---|---|---|---|
-| `requests` | integer (int64) | لا |  |
-| `requestsPerSecond` | number (double) | لا |  |
-| `failures` | integer (int64) | لا |  |
-| `errorRatePercent` | number (double) | لا |  |
-| `timeouts` | integer (int64) | لا |  |
-| `timeoutRatePercent` | number (double) | لا |  |
-| `cancellations` | integer (int64) | لا |  |
-| `rateLimited` | integer (int64) | لا |  |
-| `authFailures` | integer (int64) | لا |  |
-| `averageMs` | number (double) | لا |  |
-| `p50Ms` | number (double) | لا |  |
-| `p95Ms` | number (double) | لا |  |
-| `p99Ms` | number (double) | لا |  |
-| `maxMs` | number (double) | لا |  |
-| `requestBytes` | integer (int64) | لا |  |
-| `responseBytes` | integer (int64) | لا |  |
-| `averageResponseBytes` | number (double) | لا |  |
-| `estimatedTokens` | integer (int64) | لا |  |
+| `requests` | عدد صحيح (int64) | لا |  |
+| `requestsPerSecond` | عدد (double) | لا |  |
+| `failures` | عدد صحيح (int64) | لا |  |
+| `errorRatePercent` | عدد (double) | لا |  |
+| `timeouts` | عدد صحيح (int64) | لا |  |
+| `timeoutRatePercent` | عدد (double) | لا |  |
+| `cancellations` | عدد صحيح (int64) | لا |  |
+| `rateLimited` | عدد صحيح (int64) | لا |  |
+| `authFailures` | عدد صحيح (int64) | لا |  |
+| `averageMs` | عدد (double) | لا |  |
+| `p50Ms` | عدد (double) | لا |  |
+| `p95Ms` | عدد (double) | لا |  |
+| `p99Ms` | عدد (double) | لا |  |
+| `maxMs` | عدد (double) | لا |  |
+| `requestBytes` | عدد صحيح (int64) | لا |  |
+| `responseBytes` | عدد صحيح (int64) | لا |  |
+| `averageResponseBytes` | عدد (double) | لا |  |
+| `estimatedTokens` | عدد صحيح (int64) | لا |  |
 
 ### `RequestTimePoint` {#schema-requesttimepoint}
 
 | الخاصية | النوع | مطلوب | الوصف |
 |---|---|---|---|
-| `start` | string (date-time) | نعم |  |
-| `requests` | integer (int64) | نعم |  |
-| `failures` | integer (int64) | نعم |  |
-| `rateLimited` | integer (int64) | نعم |  |
-| `authFailures` | integer (int64) | نعم |  |
-| `averageMs` | number (double) | نعم |  |
-| `p95Ms` | number (double) | نعم |  |
+| `start` | سلسلة نصية (date-time) | نعم |  |
+| `requests` | عدد صحيح (int64) | نعم |  |
+| `failures` | عدد صحيح (int64) | نعم |  |
+| `rateLimited` | عدد صحيح (int64) | نعم |  |
+| `authFailures` | عدد صحيح (int64) | نعم |  |
+| `averageMs` | عدد (double) | نعم |  |
+| `p95Ms` | عدد (double) | نعم |  |
 
 ### `ResourceHistory` {#schema-resourcehistory}
 
 | الخاصية | النوع | مطلوب | الوصف |
 |---|---|---|---|
-| `range` | string | نعم |  |
-| `from` | string (date-time) | لا |  |
-| `to` | string (date-time) | لا |  |
-| `resolutionMinutes` | integer (int32) | لا |  |
-| `resolution` | string | لا |  |
-| `instance` | string | نعم |  |
-| `instances` | مصفوفة من string | لا |  |
+| `range` | سلسلة نصية | نعم |  |
+| `from` | سلسلة نصية (date-time) | لا |  |
+| `to` | سلسلة نصية (date-time) | لا |  |
+| `resolutionMinutes` | عدد صحيح (int32) | لا |  |
+| `resolution` | سلسلة نصية | لا |  |
+| `instance` | سلسلة نصية | نعم |  |
+| `instances` | مصفوفة من السلاسل النصية | لا |  |
 | `series` | مصفوفة من [`MetricSeries`](#schema-metricseries) | لا |  |
-| `rowsRead` | integer (int32) | لا |  |
+| `rowsRead` | عدد صحيح (int32) | لا |  |
 
 ### `ResourceIndicator` {#schema-resourceindicator}
 
 | الخاصية | النوع | مطلوب | الوصف |
 |---|---|---|---|
-| `timestamp` | string (date-time) | لا |  |
-| `cpuPercent` | number (double)، يقبل null | لا |  |
-| `processCpuPercent` | number (double)، يقبل null | لا |  |
-| `memoryUsedPercent` | number (double)، يقبل null | لا |  |
-| `memoryUsedBytes` | integer (int64)، يقبل null | لا |  |
-| `memoryTotalBytes` | integer (int64)، يقبل null | لا |  |
-| `processMemoryBytes` | integer (int64) | لا |  |
-| `gpuPercent` | number (double)، يقبل null | لا |  |
-| `gpuAvailable` | boolean | لا |  |
-| `networkReceiveBytesPerSecond` | number (double)، يقبل null | لا |  |
-| `networkSendBytesPerSecond` | number (double)، يقبل null | لا |  |
-| `diskActivePercent` | number (double)، يقبل null | لا |  |
-| `sampleIntervalSeconds` | integer (int32) | لا |  |
-| `activeIndexingRuns` | integer (int32) | لا |  |
-| `status` | string | لا |  |
+| `timestamp` | سلسلة نصية (date-time) | لا |  |
+| `cpuPercent` | عدد (double)، يقبل null | لا |  |
+| `processCpuPercent` | عدد (double)، يقبل null | لا |  |
+| `memoryUsedPercent` | عدد (double)، يقبل null | لا |  |
+| `memoryUsedBytes` | عدد صحيح (int64)، يقبل null | لا |  |
+| `memoryTotalBytes` | عدد صحيح (int64)، يقبل null | لا |  |
+| `processMemoryBytes` | عدد صحيح (int64) | لا |  |
+| `gpuPercent` | عدد (double)، يقبل null | لا |  |
+| `gpuAvailable` | قيمة منطقية | لا |  |
+| `networkReceiveBytesPerSecond` | عدد (double)، يقبل null | لا |  |
+| `networkSendBytesPerSecond` | عدد (double)، يقبل null | لا |  |
+| `diskActivePercent` | عدد (double)، يقبل null | لا |  |
+| `sampleIntervalSeconds` | عدد صحيح (int32) | لا |  |
+| `activeIndexingRuns` | عدد صحيح (int32) | لا |  |
+| `status` | سلسلة نصية | لا |  |
 
 ### `ResourceSnapshot` {#schema-resourcesnapshot}
 
 | الخاصية | النوع | مطلوب | الوصف |
 |---|---|---|---|
-| `timestamp` | string (date-time) | لا |  |
-| `platform` | string | نعم |  |
-| `architecture` | string | نعم |  |
-| `operatingSystem` | string | نعم |  |
-| `runtime` | string | نعم |  |
+| `timestamp` | سلسلة نصية (date-time) | لا |  |
+| `platform` | سلسلة نصية | نعم |  |
+| `architecture` | سلسلة نصية | نعم |  |
+| `operatingSystem` | سلسلة نصية | نعم |  |
+| `runtime` | سلسلة نصية | نعم |  |
 | `cpu` | [`CpuMetrics`](#schema-cpumetrics) | نعم |  |
 | `memory` | [`MemoryMetrics`](#schema-memorymetrics) | نعم |  |
 | `system` | [`SystemMetrics`](#schema-systemmetrics) | لا |  |
 | `container` | [`ContainerMetrics`](#schema-containermetrics)، يقبل null | لا |  |
 | `gpus` | مصفوفة من [`GpuMetrics`](#schema-gpumetrics) | لا |  |
-| `gpuStatus` | string | لا |  |
+| `gpuStatus` | سلسلة نصية | لا |  |
 | `disk` | [`DiskMetrics`](#schema-diskmetrics)، يقبل null | لا |  |
 | `disks` | مصفوفة من [`DiskDeviceMetrics`](#schema-diskdevicemetrics) | لا |  |
 | `volumes` | مصفوفة من [`VolumeMetrics`](#schema-volumemetrics) | لا |  |
 | `network` | مصفوفة من [`NetworkInterfaceMetrics`](#schema-networkinterfacemetrics) | لا |  |
 | `temperatures` | مصفوفة من [`TemperatureMetrics`](#schema-temperaturemetrics) | لا |  |
 | `process` | [`ProcessMetrics`](#schema-processmetrics) | نعم |  |
-| `unavailable` | خريطة من string إلى string | لا |  |
-| `collectionMilliseconds` | number (double) | لا |  |
-| `gpuUtilizationPercent` | number (double)، يقبل null | لا |  |
-| `networkReceiveBytesPerSecond` | number (double)، يقبل null | لا |  |
-| `networkSendBytesPerSecond` | number (double)، يقبل null | لا |  |
-| `networkErrorsPerSecond` | number (double)، يقبل null | لا |  |
-| `diskActivePercent` | number (double)، يقبل null | لا |  |
-| `temperatureMaxCelsius` | number (double)، يقبل null | لا |  |
+| `unavailable` | خريطة من السلاسل النصية إلى قيم من النوع سلسلة نصية | لا |  |
+| `collectionMilliseconds` | عدد (double) | لا |  |
+| `gpuUtilizationPercent` | عدد (double)، يقبل null | لا |  |
+| `networkReceiveBytesPerSecond` | عدد (double)، يقبل null | لا |  |
+| `networkSendBytesPerSecond` | عدد (double)، يقبل null | لا |  |
+| `networkErrorsPerSecond` | عدد (double)، يقبل null | لا |  |
+| `diskActivePercent` | عدد (double)، يقبل null | لا |  |
+| `temperatureMaxCelsius` | عدد (double)، يقبل null | لا |  |
 
 ### `RetentionItem` {#schema-retentionitem}
 
 | الخاصية | النوع | مطلوب | الوصف |
 |---|---|---|---|
-| `key` | string | نعم |  |
-| `rowsPerDay` | number (double) | لا |  |
-| `bytesPerRow` | integer (int32) | لا |  |
-| `retentionDays` | integer (int32) | لا |  |
-| `measured` | boolean | لا |  |
-| `settingsUrl` | string، يقبل null | لا |  |
-| `rows` | integer (int64) | لا |  |
+| `key` | سلسلة نصية | نعم |  |
+| `rowsPerDay` | عدد (double) | لا |  |
+| `bytesPerRow` | عدد صحيح (int32) | لا |  |
+| `retentionDays` | عدد صحيح (int32) | لا |  |
+| `measured` | قيمة منطقية | لا |  |
+| `settingsUrl` | سلسلة نصية، يقبل null | لا |  |
+| `rows` | عدد صحيح (int64) | لا |  |
 
 ### `RunPerformancePoint` {#schema-runperformancepoint}
 
 | الخاصية | النوع | مطلوب | الوصف |
 |---|---|---|---|
-| `runId` | string (uuid) | نعم |  |
-| `queuedAt` | string (date-time) | نعم |  |
-| `startedAt` | string (date-time)، يقبل null | نعم |  |
-| `durationSeconds` | number (double)، يقبل null | نعم |  |
-| `fullRebuild` | boolean | نعم |  |
-| `status` | string | نعم |  |
-| `trigger` | string | نعم |  |
-| `filesDiscovered` | integer (int32) | نعم |  |
-| `filesChanged` | integer (int32) | نعم |  |
-| `filesFailed` | integer (int32) | نعم |  |
-| `chunksEmbedded` | integer (int32) | نعم |  |
+| `runId` | سلسلة نصية (uuid) | نعم |  |
+| `queuedAt` | سلسلة نصية (date-time) | نعم |  |
+| `startedAt` | سلسلة نصية (date-time)، يقبل null | نعم |  |
+| `durationSeconds` | عدد (double)، يقبل null | نعم |  |
+| `fullRebuild` | قيمة منطقية | نعم |  |
+| `status` | سلسلة نصية | نعم |  |
+| `trigger` | سلسلة نصية | نعم |  |
+| `filesDiscovered` | عدد صحيح (int32) | نعم |  |
+| `filesChanged` | عدد صحيح (int32) | نعم |  |
+| `filesFailed` | عدد صحيح (int32) | نعم |  |
+| `chunksEmbedded` | عدد صحيح (int32) | نعم |  |
 | `timings` | [`IndexRunTimings`](#schema-indexruntimings)، يقبل null | نعم |  |
 
 ### `SearchQualityDay` {#schema-searchqualityday}
 
 | الخاصية | النوع | مطلوب | الوصف |
 |---|---|---|---|
-| `day` | string (date) | نعم |  |
-| `searches` | integer (int64) | نعم |  |
-| `zeroResults` | integer (int64) | نعم |  |
-| `lowConfidence` | integer (int64) | نعم |  |
-| `degraded` | integer (int64) | نعم |  |
-| `p95Ms` | number (double) | نعم |  |
+| `day` | سلسلة نصية (date) | نعم |  |
+| `searches` | عدد صحيح (int64) | نعم |  |
+| `zeroResults` | عدد صحيح (int64) | نعم |  |
+| `lowConfidence` | عدد صحيح (int64) | نعم |  |
+| `degraded` | عدد صحيح (int64) | نعم |  |
+| `p95Ms` | عدد (double) | نعم |  |
 
 ### `SearchQualityReport` {#schema-searchqualityreport}
 
 | الخاصية | النوع | مطلوب | الوصف |
 |---|---|---|---|
-| `periodDays` | integer (int32) | لا |  |
-| `searches` | integer (int64) | لا |  |
-| `failures` | integer (int64) | لا |  |
-| `zeroResults` | integer (int64) | لا |  |
-| `zeroResultPercent` | number (double) | لا |  |
-| `lowConfidence` | integer (int64) | لا |  |
-| `lowConfidencePercent` | number (double) | لا |  |
-| `degraded` | integer (int64) | لا |  |
+| `periodDays` | عدد صحيح (int32) | لا |  |
+| `searches` | عدد صحيح (int64) | لا |  |
+| `failures` | عدد صحيح (int64) | لا |  |
+| `zeroResults` | عدد صحيح (int64) | لا |  |
+| `zeroResultPercent` | عدد (double) | لا |  |
+| `lowConfidence` | عدد صحيح (int64) | لا |  |
+| `lowConfidencePercent` | عدد (double) | لا |  |
+| `degraded` | عدد صحيح (int64) | لا |  |
 | `latencyByMode` | مصفوفة من [`LatencySummary`](#schema-latencysummary) | لا |  |
 | `latencyByChannel` | مصفوفة من [`LatencySummary`](#schema-latencysummary) | لا |  |
 | `days` | مصفوفة من [`SearchQualityDay`](#schema-searchqualityday) | لا |  |
-| `rollupDays` | integer (int32) | لا |  |
+| `rollupDays` | عدد صحيح (int32) | لا |  |
 | `topZeroResultQueries` | مصفوفة من [`NamedCount`](#schema-namedcount) | لا |  |
-| `queryTextRecorded` | boolean | لا |  |
+| `queryTextRecorded` | قيمة منطقية | لا |  |
 | `freshness` | مصفوفة من [`ProjectFreshnessItem`](#schema-projectfreshnessitem) | لا |  |
 | `referenceQueries` | [`ReferenceEvaluationSummary`](#schema-referenceevaluationsummary)، يقبل null | لا |  |
 
@@ -1670,52 +1670,52 @@ curl -X POST \
 
 | الخاصية | النوع | مطلوب | الوصف |
 |---|---|---|---|
-| `databaseProvider` | string | نعم |  |
+| `databaseProvider` | سلسلة نصية | نعم |  |
 | `items` | مصفوفة من [`RetentionItem`](#schema-retentionitem) | لا |  |
-| `measuredAt` | string (date-time) | لا |  |
+| `measuredAt` | سلسلة نصية (date-time) | لا |  |
 
 ### `StorageSummary` {#schema-storagesummary}
 
 | الخاصية | النوع | مطلوب | الوصف |
 |---|---|---|---|
-| `provider` | string | نعم |  |
-| `databaseSizeBytes` | integer (int64)، يقبل null | نعم |  |
-| `modelsBytes` | integer (int64)، يقبل null | نعم |  |
-| `dataDirectoryFreeBytes` | integer (int64)، يقبل null | نعم |  |
+| `provider` | سلسلة نصية | نعم |  |
+| `databaseSizeBytes` | عدد صحيح (int64)، يقبل null | نعم |  |
+| `modelsBytes` | عدد صحيح (int64)، يقبل null | نعم |  |
+| `dataDirectoryFreeBytes` | عدد صحيح (int64)، يقبل null | نعم |  |
 
 ### `SystemMetrics` {#schema-systemmetrics}
 
 | الخاصية | النوع | مطلوب | الوصف |
 |---|---|---|---|
-| `uptimeSeconds` | number (double)، يقبل null | لا |  |
-| `bootTime` | string (date-time)، يقبل null | لا |  |
-| `processes` | integer (int32)، يقبل null | لا |  |
-| `threads` | integer (int32)، يقبل null | لا |  |
-| `handles` | integer (int32)، يقبل null | لا |  |
-| `loadAverage1` | number (double)، يقبل null | لا |  |
-| `loadAverage5` | number (double)، يقبل null | لا |  |
-| `loadAverage15` | number (double)، يقبل null | لا |  |
+| `uptimeSeconds` | عدد (double)، يقبل null | لا |  |
+| `bootTime` | سلسلة نصية (date-time)، يقبل null | لا |  |
+| `processes` | عدد صحيح (int32)، يقبل null | لا |  |
+| `threads` | عدد صحيح (int32)، يقبل null | لا |  |
+| `handles` | عدد صحيح (int32)، يقبل null | لا |  |
+| `loadAverage1` | عدد (double)، يقبل null | لا |  |
+| `loadAverage5` | عدد (double)، يقبل null | لا |  |
+| `loadAverage15` | عدد (double)، يقبل null | لا |  |
 
 ### `TemperatureMetrics` {#schema-temperaturemetrics}
 
 | الخاصية | النوع | مطلوب | الوصف |
 |---|---|---|---|
-| `name` | string | نعم |  |
-| `source` | string | نعم |  |
-| `celsius` | number (double) | لا |  |
-| `criticalCelsius` | number (double)، يقبل null | لا |  |
+| `name` | سلسلة نصية | نعم |  |
+| `source` | سلسلة نصية | نعم |  |
+| `celsius` | عدد (double) | لا |  |
+| `criticalCelsius` | عدد (double)، يقبل null | لا |  |
 
 ### `VolumeMetrics` {#schema-volumemetrics}
 
 | الخاصية | النوع | مطلوب | الوصف |
 |---|---|---|---|
-| `name` | string | نعم |  |
-| `label` | string، يقبل null | لا |  |
-| `format` | string، يقبل null | لا |  |
-| `totalBytes` | integer (int64) | لا |  |
-| `freeBytes` | integer (int64) | لا |  |
-| `usedBytes` | integer (int64) | لا |  |
-| `usedPercent` | number (double) | لا |  |
-| `isDataVolume` | boolean | لا |  |
+| `name` | سلسلة نصية | نعم |  |
+| `label` | سلسلة نصية، يقبل null | لا |  |
+| `format` | سلسلة نصية، يقبل null | لا |  |
+| `totalBytes` | عدد صحيح (int64) | لا |  |
+| `freeBytes` | عدد صحيح (int64) | لا |  |
+| `usedBytes` | عدد صحيح (int64) | لا |  |
+| `usedPercent` | عدد (double) | لا |  |
+| `isDataVolume` | قيمة منطقية | لا |  |
 
 {/* END GENERATED API REFERENCE */}

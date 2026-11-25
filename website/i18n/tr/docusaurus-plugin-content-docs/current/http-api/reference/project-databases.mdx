@@ -15,25 +15,25 @@ Bu sayfanın ve `curl` örneklerinin nasıl okunacağı: [API başvurusu](../ref
 
 | Uç nokta | Özet | Erişim |
 |---|---|---|
-| [`GET /api/v1/admin/storage/connections`](#get-admin-storage-connections) | Veritabanı bağlantıları: geçerli havuz ayarları (parolalar asla gösterilmez), kullanılan bağlantılar, sunucunun sınırları ve en kötü durum bağlantı bütçesi. | Yönetici |
+| [`GET /api/v1/admin/storage/connections`](#get-admin-storage-connections) | Veritabanı bağlantıları: geçerli havuz ayarları (parolalar asla gösterilmez), kullanımdaki bağlantılar, sunucunun sınırları ve en kötü durumdaki bağlantı bütçesi. | Yönetici |
 | [`GET /api/v1/admin/storage/defaults`](#get-admin-storage-defaults) | Yeni projelerin veritabanı sağlayıcısı. | Yönetici |
-| [`PUT /api/v1/admin/storage/defaults`](#put-admin-storage-defaults) | Yeni projelerin veritabanı sağlayıcısını ayarlayın (sqlite, postgresql veya uyumluluk modunda shared). | Yönetici |
-| [`GET /api/v1/admin/storage/databases`](#get-admin-storage-databases) | Sağlayıcı, konum ve sağlık bilgileriyle proje veritabanları (etkin, taşıma sonrasında kullanımdan kaldırılmış, başarısız). | Yönetici |
-| [`DELETE /api/v1/admin/storage/databases/{id}`](#delete-admin-storage-databases-id) | Kullanımdan kaldırılmış veya başarısız bir proje veritabanını kalıcı olarak kaldırın (confirmProjectName proje adıyla aynı olmalıdır). | Yönetici |
-| [`GET /api/v1/admin/storage/jobs`](#get-admin-storage-jobs) | Veritabanı taşıma ve yeniden dizinleme işleri (en yeniler önce). | Yönetici |
+| [`PUT /api/v1/admin/storage/defaults`](#put-admin-storage-defaults) | Yeni projelerin veritabanı sağlayıcısını ayarla (sqlite, postgresql veya uyumluluk modunda shared). | Yönetici |
+| [`GET /api/v1/admin/storage/databases`](#get-admin-storage-databases) | Sağlayıcı, konum ve durum bilgileriyle proje veritabanları (etkin, taşımadan sonra kullanımdan kaldırılmış, başarısız). | Yönetici |
+| [`DELETE /api/v1/admin/storage/databases/{id}`](#delete-admin-storage-databases-id) | Kullanımdan kaldırılmış veya başarısız bir proje veritabanını kalıcı olarak kaldır (confirmProjectName proje adıyla aynı olmalıdır). | Yönetici |
+| [`GET /api/v1/admin/storage/jobs`](#get-admin-storage-jobs) | Veritabanı taşımaları ve yeniden dizinleme işleri (en yenisi önce). | Yönetici |
 | [`GET /api/v1/admin/storage/jobs/{id}`](#get-admin-storage-jobs-id) | Bir veritabanı değişikliğinin ilerlemesi, doğrulama raporu ve hataları. | Yönetici |
-| [`GET /api/v1/manage/projects/{projectId}/storage`](#get-manage-projects-projectid-storage) | Bir projenin veritabanı sağlayıcısı, sağlığı, boyutu, son bağlantı kontrolü, dizinleme ve taşıma durumu (konum: yalnızca yöneticiler). | Oturum |
-| [`POST /api/v1/manage/projects/{projectId}/storage/check`](#post-manage-projects-projectid-storage-check) | Projenin veritabanına bağlantıyı şimdi kontrol edin. | Oturum |
-| [`POST /api/v1/manage/projects/{projectId}/storage/plan`](#post-manage-projects-projectid-storage-plan) | Projenin veritabanını değiştirmeden önce hedefi kontrol edin, boyutu ve süreyi tahmin edin ve uyarıları listeleyin. | Yönetici |
-| [`POST /api/v1/manage/projects/{projectId}/storage/change`](#post-manage-projects-projectid-storage-change) | Projeyi arka plan işi olarak yeni bir veritabanına taşıyın: kopyalayın (verileri aktarın) veya yeniden dizinleyin (kaynaklardan yeniden oluşturun). | Yönetici |
-| [`POST /api/v1/manage/projects/{projectId}/storage/revert`](#post-manage-projects-projectid-storage-revert) | Projenin kullanımdan kaldırılmış bir veritabanına (veya storageId null olduğunda paylaşılan veritabanına) geri dönün; bir dizinleme çalışması eksik güncellemeleri tamamlar. | Yönetici |
-| [`POST /api/v1/manage/projects/{projectId}/storage/purge-shared-copy`](#post-manage-projects-projectid-storage-purge-shared-copy) | Bir projenin kendi veritabanına taşındıktan sonra paylaşılan veritabanında bıraktığı satırları kaldırın. | Yönetici |
+| [`GET /api/v1/manage/projects/{projectId}/storage`](#get-manage-projects-projectid-storage) | Bir projenin veritabanı sağlayıcısı, durumu, boyutu, son bağlantı denetimi, dizinleme ve taşıma durumu (konum: yalnızca yöneticiler). | Oturum |
+| [`POST /api/v1/manage/projects/{projectId}/storage/check`](#post-manage-projects-projectid-storage-check) | Projenin veritabanı bağlantısını şimdi denetle. | Oturum |
+| [`POST /api/v1/manage/projects/{projectId}/storage/plan`](#post-manage-projects-projectid-storage-plan) | Projenin veritabanını değiştirmeden önce hedefi denetle, boyutu ve süreyi tahmin et ve uyarıları listele. | Yönetici |
+| [`POST /api/v1/manage/projects/{projectId}/storage/change`](#post-manage-projects-projectid-storage-change) | Projeyi yeni bir veritabanına taşı: copy (verileri taşı) veya reindex (kaynaklardan yeniden oluştur); arka plan işi olarak çalışır. | Yönetici |
+| [`POST /api/v1/manage/projects/{projectId}/storage/revert`](#post-manage-projects-projectid-storage-revert) | Projenin kullanımdan kaldırılmış bir veritabanına (veya storageId null ise paylaşılan veritabanına) geri dön; ardından bir dizinleme çalışması aradaki farkı kapatır. | Yönetici |
+| [`POST /api/v1/manage/projects/{projectId}/storage/purge-shared-copy`](#post-manage-projects-projectid-storage-purge-shared-copy) | Bir projenin kendi veritabanına taşındıktan sonra paylaşılan veritabanında bıraktığı satırları kaldır. | Yönetici |
 
 ## `GET /api/v1/admin/storage/connections` {#get-admin-storage-connections}
 
-Veritabanı bağlantıları: geçerli havuz ayarları (parolalar asla gösterilmez), kullanılan bağlantılar, sunucunun sınırları ve en kötü durum bağlantı bütçesi.
+Veritabanı bağlantıları: geçerli havuz ayarları (parolalar asla gösterilmez), kullanımdaki bağlantılar, sunucunun sınırları ve en kötü durumdaki bağlantı bütçesi.
 
-PostgreSQL: her sunucu için bu sürecin havuzları (yönetim veritabanı, paylaşılan bilgi tabloları, proje veritabanları, şema sahibi); Max/Min Pool Size, zaman aşımları, çoklama, kullanılan ve boşta olan bağlantılar (Npgsql havuz istatistikleri), max_connections, superuser_reserved_connections ve reserved_connections ile ContextIndex veritabanlarının uygulama ve duruma göre oturumları (pg_stat_activity). budgets, en kötü durumu (havuz boyutları x süreçler) kullanılabilir bağlantılarla karşılaştırır; canExceed=true, sunucuda bağlantıların tükenebileceği anlamına gelir. SQLite: yönetim veritabanı dosyası, günlük modu ve meşguliyet zaman aşımı.
+PostgreSQL: sunucu başına bu işlemin havuzları (yönetim veritabanı, paylaşılan bilgi tabloları, proje veritabanları, şema sahibi); Max/Min Pool Size, zaman aşımları, multiplexing ile kullanımdaki ve boştaki bağlantılar (Npgsql havuz istatistikleri), max_connections, superuser_reserved_connections ve reserved_connections, ayrıca ContextIndex veritabanlarının oturumları, uygulamaya ve duruma göre (pg_stat_activity). budgets en kötü durumu (havuz boyutları x işlemler) kullanılabilir bağlantılarla karşılaştırır; canExceed=true sunucunun bağlantılarının tükenebileceği anlamına gelir. SQLite: yönetim veritabanı dosyası, günlük modu (journal mode) ve meşgul zaman aşımı (busy timeout).
 
 | | |
 |---|---|
@@ -45,14 +45,14 @@ PostgreSQL: her sunucu için bu sürecin havuzları (yönetim veritabanı, payla
 
 | Ad | Konum | Tür | Zorunlu | Varsayılan | Açıklama |
 |---|---|---|---|---|---|
-| `processes` | sorgu | tam sayı (int32) | hayır | `2` | Aynı sunuculara bağlanan ContextIndex süreçleri (web sunucuları, arka plandaki CLI komutları, stdio MCP sunucuları); her birinin kendi havuzları vardır.<br/>Aralık: 1 ile 1000 arası. |
+| `processes` | sorgu | tam sayı (int32) | hayır | `2` | Aynı sunuculara bağlanan ContextIndex işlemleri (web sunucuları, arka plan CLI komutları, stdio MCP sunucuları); her birinin kendi havuzları vardır.<br/>Aralık: 1 ile 1000 arası. |
 
 **Yanıtlar**
 
 | Durum | Anlamı | Gövde |
 |---|---|---|
-| `200` | Tamam | `application/json`: [`DatabaseConnectionsResponse`](#schema-databaseconnectionsresponse) |
-| `400` | Geçersiz İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `200` | OK | `application/json`: [`DatabaseConnectionsResponse`](#schema-databaseconnectionsresponse) |
+| `400` | Hatalı İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `401` | Yetkisiz | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `403` | Yasak | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `404` | Bulunamadı | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
@@ -80,8 +80,8 @@ Yeni projelerin veritabanı sağlayıcısı.
 
 | Durum | Anlamı | Gövde |
 |---|---|---|
-| `200` | Tamam | `application/json`: [`StorageDefaultsResponse`](#schema-storagedefaultsresponse) |
-| `400` | Geçersiz İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `200` | OK | `application/json`: [`StorageDefaultsResponse`](#schema-storagedefaultsresponse) |
+| `400` | Hatalı İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `401` | Yetkisiz | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `403` | Yasak | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `404` | Bulunamadı | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
@@ -97,9 +97,9 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 ## `PUT /api/v1/admin/storage/defaults` {#put-admin-storage-defaults}
 
-Yeni projelerin veritabanı sağlayıcısını ayarlayın (sqlite, postgresql veya uyumluluk modunda shared).
+Yeni projelerin veritabanı sağlayıcısını ayarla (sqlite, postgresql veya uyumluluk modunda shared).
 
-postgresql, kaydedilmiş PostgreSQL bağlantısını gerektirir; hazırlık rolü veritabanı oluşturamıyorsa (CREATEDB yoksa) istek 409 ve create-database-privilege-missing koduyla reddedilir (her proje kendi veritabanına sahip olabilir).
+postgresql değeri kayıtlı PostgreSQL bağlantısını gerektirir; bu bağlantının hazırlama rolü veritabanı oluşturamıyorsa (CREATEDB yoksa) istek 409 ve create-database-privilege-missing koduyla reddedilir (her proje kendi veritabanını alabilir).
 
 | | |
 |---|---|
@@ -112,7 +112,7 @@ postgresql, kaydedilmiş PostgreSQL bağlantısını gerektirir; hazırlık rol�
 
 | Ad | Konum | Tür | Zorunlu | Varsayılan | Açıklama |
 |---|---|---|---|---|---|
-| `X-Requested-With` | üst bilgi | dize, şu değerlerden biri: `ContextIndex` | evet | `ContextIndex` | Tarayıcı oturumunun CSRF koruması: durumu değiştiren istekler tam olarak bu üst bilgiyi ve değeri göndermelidir (burada önceden doldurulmuştur). |
+| `X-Requested-With` | üst bilgi | dize, şu değerlerden biri: `ContextIndex` | evet | `ContextIndex` | Tarayıcı oturumunun CSRF koruması: durum değiştiren istekler tam olarak bu başlığı ve değeri göndermelidir (burada önceden doldurulmuştur). |
 
 **İstek gövdesi** (zorunlu)
 
@@ -132,8 +132,8 @@ postgresql, kaydedilmiş PostgreSQL bağlantısını gerektirir; hazırlık rol�
 
 | Durum | Anlamı | Gövde |
 |---|---|---|
-| `200` | Tamam | `application/json`: [`StorageDefaultsResponse`](#schema-storagedefaultsresponse) |
-| `400` | Geçersiz İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `200` | OK | `application/json`: [`StorageDefaultsResponse`](#schema-storagedefaultsresponse) |
+| `400` | Hatalı İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `401` | Yetkisiz | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `403` | Yasak | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `404` | Bulunamadı | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
@@ -153,7 +153,7 @@ curl -X PUT \
 
 ## `GET /api/v1/admin/storage/databases` {#get-admin-storage-databases}
 
-Sağlayıcı, konum ve sağlık bilgileriyle proje veritabanları (etkin, taşıma sonrasında kullanımdan kaldırılmış, başarısız).
+Sağlayıcı, konum ve durum bilgileriyle proje veritabanları (etkin, taşımadan sonra kullanımdan kaldırılmış, başarısız).
 
 | | |
 |---|---|
@@ -171,8 +171,8 @@ Sağlayıcı, konum ve sağlık bilgileriyle proje veritabanları (etkin, taşı
 
 | Durum | Anlamı | Gövde |
 |---|---|---|
-| `200` | Tamam | `application/json`: [`ProjectDatabaseView`](#schema-projectdatabaseview) dizisi |
-| `400` | Geçersiz İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `200` | OK | `application/json`: [`ProjectDatabaseView`](#schema-projectdatabaseview) dizisi |
+| `400` | Hatalı İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `401` | Yetkisiz | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `403` | Yasak | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `404` | Bulunamadı | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
@@ -188,7 +188,7 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 ## `DELETE /api/v1/admin/storage/databases/{id}` {#delete-admin-storage-databases-id}
 
-Kullanımdan kaldırılmış veya başarısız bir proje veritabanını kalıcı olarak kaldırın (confirmProjectName proje adıyla aynı olmalıdır).
+Kullanımdan kaldırılmış veya başarısız bir proje veritabanını kalıcı olarak kaldır (confirmProjectName proje adıyla aynı olmalıdır).
 
 | | |
 |---|---|
@@ -201,16 +201,16 @@ Kullanımdan kaldırılmış veya başarısız bir proje veritabanını kalıcı
 
 | Ad | Konum | Tür | Zorunlu | Varsayılan | Açıklama |
 |---|---|---|---|---|---|
-| `id` | yol | dize (uuid) | evet |  | Proje veritabanı kimliği (GET /api/v1/admin/storage/databases içindeki id). |
+| `id` | yol | dize (uuid) | evet |  | Proje veritabanı kimliği (GET /api/v1/admin/storage/databases yanıtındaki id). |
 | `confirmProjectName` | sorgu | dize | hayır |  | Kalıcı kaldırmayı onaylamak için yeniden yazılan proje adı. |
-| `X-Requested-With` | üst bilgi | dize, şu değerlerden biri: `ContextIndex` | evet | `ContextIndex` | Tarayıcı oturumunun CSRF koruması: durumu değiştiren istekler tam olarak bu üst bilgiyi ve değeri göndermelidir (burada önceden doldurulmuştur). |
+| `X-Requested-With` | üst bilgi | dize, şu değerlerden biri: `ContextIndex` | evet | `ContextIndex` | Tarayıcı oturumunun CSRF koruması: durum değiştiren istekler tam olarak bu başlığı ve değeri göndermelidir (burada önceden doldurulmuştur). |
 
 **Yanıtlar**
 
 | Durum | Anlamı | Gövde |
 |---|---|---|
 | `204` | İçerik Yok | Gövde yok |
-| `400` | Geçersiz İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `400` | Hatalı İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `401` | Yetkisiz | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `403` | Yasak | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `404` | Bulunamadı | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
@@ -228,7 +228,7 @@ curl -X DELETE \
 
 ## `GET /api/v1/admin/storage/jobs` {#get-admin-storage-jobs}
 
-Veritabanı taşıma ve yeniden dizinleme işleri (en yeniler önce).
+Veritabanı taşımaları ve yeniden dizinleme işleri (en yenisi önce).
 
 | | |
 |---|---|
@@ -247,8 +247,8 @@ Veritabanı taşıma ve yeniden dizinleme işleri (en yeniler önce).
 
 | Durum | Anlamı | Gövde |
 |---|---|---|
-| `200` | Tamam | `application/json`: [`StorageJobView`](#schema-storagejobview) dizisi |
-| `400` | Geçersiz İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `200` | OK | `application/json`: [`StorageJobView`](#schema-storagejobview) dizisi |
+| `400` | Hatalı İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `401` | Yetkisiz | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `403` | Yasak | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `404` | Bulunamadı | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
@@ -282,8 +282,8 @@ Bir veritabanı değişikliğinin ilerlemesi, doğrulama raporu ve hataları.
 
 | Durum | Anlamı | Gövde |
 |---|---|---|
-| `200` | Tamam | `application/json`: [`StorageJobView`](#schema-storagejobview) |
-| `400` | Geçersiz İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `200` | OK | `application/json`: [`StorageJobView`](#schema-storagejobview) |
+| `400` | Hatalı İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `401` | Yetkisiz | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `403` | Yasak | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `404` | Bulunamadı | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
@@ -299,7 +299,7 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 ## `GET /api/v1/manage/projects/{projectId}/storage` {#get-manage-projects-projectid-storage}
 
-Bir projenin veritabanı sağlayıcısı, sağlığı, boyutu, son bağlantı kontrolü, dizinleme ve taşıma durumu (konum: yalnızca yöneticiler).
+Bir projenin veritabanı sağlayıcısı, durumu, boyutu, son bağlantı denetimi, dizinleme ve taşıma durumu (konum: yalnızca yöneticiler).
 
 | | |
 |---|---|
@@ -311,14 +311,14 @@ Bir projenin veritabanı sağlayıcısı, sağlığı, boyutu, son bağlantı ko
 
 | Ad | Konum | Tür | Zorunlu | Varsayılan | Açıklama |
 |---|---|---|---|---|---|
-| `projectId` | yol | dize | evet |  | Proje kimliği (küçük harfli kısa ad, Projeler altında gösterilen kimlik). |
+| `projectId` | yol | dize | evet |  | Proje kimliği (küçük harfli slug, Projeler altında gösterilen kimlik). |
 
 **Yanıtlar**
 
 | Durum | Anlamı | Gövde |
 |---|---|---|
-| `200` | Tamam | `application/json`: [`ProjectStorageStatus`](#schema-projectstoragestatus) |
-| `400` | Geçersiz İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `200` | OK | `application/json`: [`ProjectStorageStatus`](#schema-projectstoragestatus) |
+| `400` | Hatalı İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `401` | Yetkisiz | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `403` | Yasak | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `404` | Bulunamadı | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
@@ -334,7 +334,7 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 ## `POST /api/v1/manage/projects/{projectId}/storage/check` {#post-manage-projects-projectid-storage-check}
 
-Projenin veritabanına bağlantıyı şimdi kontrol edin.
+Projenin veritabanı bağlantısını şimdi denetle.
 
 | | |
 |---|---|
@@ -347,15 +347,15 @@ Projenin veritabanına bağlantıyı şimdi kontrol edin.
 
 | Ad | Konum | Tür | Zorunlu | Varsayılan | Açıklama |
 |---|---|---|---|---|---|
-| `projectId` | yol | dize | evet |  | Proje kimliği (küçük harfli kısa ad, Projeler altında gösterilen kimlik). |
-| `X-Requested-With` | üst bilgi | dize, şu değerlerden biri: `ContextIndex` | evet | `ContextIndex` | Tarayıcı oturumunun CSRF koruması: durumu değiştiren istekler tam olarak bu üst bilgiyi ve değeri göndermelidir (burada önceden doldurulmuştur). |
+| `projectId` | yol | dize | evet |  | Proje kimliği (küçük harfli slug, Projeler altında gösterilen kimlik). |
+| `X-Requested-With` | üst bilgi | dize, şu değerlerden biri: `ContextIndex` | evet | `ContextIndex` | Tarayıcı oturumunun CSRF koruması: durum değiştiren istekler tam olarak bu başlığı ve değeri göndermelidir (burada önceden doldurulmuştur). |
 
 **Yanıtlar**
 
 | Durum | Anlamı | Gövde |
 |---|---|---|
-| `200` | Tamam | `application/json`: [`ProjectStorageStatus`](#schema-projectstoragestatus) |
-| `400` | Geçersiz İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `200` | OK | `application/json`: [`ProjectStorageStatus`](#schema-projectstoragestatus) |
+| `400` | Hatalı İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `401` | Yetkisiz | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `403` | Yasak | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `404` | Bulunamadı | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
@@ -373,7 +373,7 @@ curl -X POST \
 
 ## `POST /api/v1/manage/projects/{projectId}/storage/plan` {#post-manage-projects-projectid-storage-plan}
 
-Projenin veritabanını değiştirmeden önce hedefi kontrol edin, boyutu ve süreyi tahmin edin ve uyarıları listeleyin.
+Projenin veritabanını değiştirmeden önce hedefi denetle, boyutu ve süreyi tahmin et ve uyarıları listele.
 
 | | |
 |---|---|
@@ -386,8 +386,8 @@ Projenin veritabanını değiştirmeden önce hedefi kontrol edin, boyutu ve sü
 
 | Ad | Konum | Tür | Zorunlu | Varsayılan | Açıklama |
 |---|---|---|---|---|---|
-| `projectId` | yol | dize | evet |  | Proje kimliği (küçük harfli kısa ad, Projeler altında gösterilen kimlik). |
-| `X-Requested-With` | üst bilgi | dize, şu değerlerden biri: `ContextIndex` | evet | `ContextIndex` | Tarayıcı oturumunun CSRF koruması: durumu değiştiren istekler tam olarak bu üst bilgiyi ve değeri göndermelidir (burada önceden doldurulmuştur). |
+| `projectId` | yol | dize | evet |  | Proje kimliği (küçük harfli slug, Projeler altında gösterilen kimlik). |
+| `X-Requested-With` | üst bilgi | dize, şu değerlerden biri: `ContextIndex` | evet | `ContextIndex` | Tarayıcı oturumunun CSRF koruması: durum değiştiren istekler tam olarak bu başlığı ve değeri göndermelidir (burada önceden doldurulmuştur). |
 
 **İstek gövdesi** (zorunlu)
 
@@ -395,7 +395,7 @@ Projenin veritabanını değiştirmeden önce hedefi kontrol edin, boyutu ve sü
 |---|---|
 | `application/json` | [`StoragePlanRequest`](#schema-storageplanrequest) |
 
-Örnek (PostgreSQL'e kopyalama):
+Örnek (PostgreSQL veritabanına kopyala):
 
 ```json
 {
@@ -408,8 +408,8 @@ Projenin veritabanını değiştirmeden önce hedefi kontrol edin, boyutu ve sü
 
 | Durum | Anlamı | Gövde |
 |---|---|---|
-| `200` | Tamam | `application/json`: [`StorageChangePlan`](#schema-storagechangeplan) |
-| `400` | Geçersiz İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `200` | OK | `application/json`: [`StorageChangePlan`](#schema-storagechangeplan) |
+| `400` | Hatalı İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `401` | Yetkisiz | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `403` | Yasak | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `404` | Bulunamadı | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
@@ -429,9 +429,9 @@ curl -X POST \
 
 ## `POST /api/v1/manage/projects/{projectId}/storage/change` {#post-manage-projects-projectid-storage-change}
 
-Projeyi arka plan işi olarak yeni bir veritabanına taşıyın: kopyalayın (verileri aktarın) veya yeniden dizinleyin (kaynaklardan yeniden oluşturun).
+Projeyi yeni bir veritabanına taşı: copy (verileri taşı) veya reindex (kaynaklardan yeniden oluştur); arka plan işi olarak çalışır.
 
-confirmed=true olmalı ve confirmProjectName proje adına eşit olmalıdır. Yeni veritabanı doğrulanana kadar mevcut veritabanı etkin kalır, geçiş atomiktir, başarısız işlemler geri alınır ve mevcut veritabanı hiçbir zaman otomatik olarak silinmez.
+confirmed=true ve proje adıyla aynı bir confirmProjectName gerektirir. Özgün veritabanı yenisi doğrulanana kadar etkin kalır, geçiş atomiktir, hatalarda değişiklikler geri alınır ve özgün veritabanı asla otomatik olarak silinmez.
 
 | | |
 |---|---|
@@ -444,8 +444,8 @@ confirmed=true olmalı ve confirmProjectName proje adına eşit olmalıdır. Yen
 
 | Ad | Konum | Tür | Zorunlu | Varsayılan | Açıklama |
 |---|---|---|---|---|---|
-| `projectId` | yol | dize | evet |  | Proje kimliği (küçük harfli kısa ad, Projeler altında gösterilen kimlik). |
-| `X-Requested-With` | üst bilgi | dize, şu değerlerden biri: `ContextIndex` | evet | `ContextIndex` | Tarayıcı oturumunun CSRF koruması: durumu değiştiren istekler tam olarak bu üst bilgiyi ve değeri göndermelidir (burada önceden doldurulmuştur). |
+| `projectId` | yol | dize | evet |  | Proje kimliği (küçük harfli slug, Projeler altında gösterilen kimlik). |
+| `X-Requested-With` | üst bilgi | dize, şu değerlerden biri: `ContextIndex` | evet | `ContextIndex` | Tarayıcı oturumunun CSRF koruması: durum değiştiren istekler tam olarak bu başlığı ve değeri göndermelidir (burada önceden doldurulmuştur). |
 
 **İstek gövdesi** (zorunlu)
 
@@ -453,7 +453,7 @@ confirmed=true olmalı ve confirmProjectName proje adına eşit olmalıdır. Yen
 |---|---|
 | `application/json` | [`StorageChangeRequest`](#schema-storagechangerequest) |
 
-Örnek (Verileri PostgreSQL'e kopyalama):
+Örnek (Verileri PostgreSQL veritabanına kopyala):
 
 ```json
 {
@@ -468,8 +468,8 @@ confirmed=true olmalı ve confirmProjectName proje adına eşit olmalıdır. Yen
 
 | Durum | Anlamı | Gövde |
 |---|---|---|
-| `202` | Kabul Edildi | `application/json`: [`StorageJobView`](#schema-storagejobview) |
-| `400` | Geçersiz İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `202` | Kabul edildi | `application/json`: [`StorageJobView`](#schema-storagejobview) |
+| `400` | Hatalı İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `401` | Yetkisiz | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `403` | Yasak | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `404` | Bulunamadı | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
@@ -489,7 +489,7 @@ curl -X POST \
 
 ## `POST /api/v1/manage/projects/{projectId}/storage/revert` {#post-manage-projects-projectid-storage-revert}
 
-Projenin kullanımdan kaldırılmış bir veritabanına (veya storageId null olduğunda paylaşılan veritabanına) geri dönün; bir dizinleme çalışması eksik güncellemeleri tamamlar.
+Projenin kullanımdan kaldırılmış bir veritabanına (veya storageId null ise paylaşılan veritabanına) geri dön; ardından bir dizinleme çalışması aradaki farkı kapatır.
 
 | | |
 |---|---|
@@ -502,8 +502,8 @@ Projenin kullanımdan kaldırılmış bir veritabanına (veya storageId null old
 
 | Ad | Konum | Tür | Zorunlu | Varsayılan | Açıklama |
 |---|---|---|---|---|---|
-| `projectId` | yol | dize | evet |  | Proje kimliği (küçük harfli kısa ad, Projeler altında gösterilen kimlik). |
-| `X-Requested-With` | üst bilgi | dize, şu değerlerden biri: `ContextIndex` | evet | `ContextIndex` | Tarayıcı oturumunun CSRF koruması: durumu değiştiren istekler tam olarak bu üst bilgiyi ve değeri göndermelidir (burada önceden doldurulmuştur). |
+| `projectId` | yol | dize | evet |  | Proje kimliği (küçük harfli slug, Projeler altında gösterilen kimlik). |
+| `X-Requested-With` | üst bilgi | dize, şu değerlerden biri: `ContextIndex` | evet | `ContextIndex` | Tarayıcı oturumunun CSRF koruması: durum değiştiren istekler tam olarak bu başlığı ve değeri göndermelidir (burada önceden doldurulmuştur). |
 
 **İstek gövdesi** (zorunlu)
 
@@ -511,7 +511,7 @@ Projenin kullanımdan kaldırılmış bir veritabanına (veya storageId null old
 |---|---|
 | `application/json` | [`StorageRevertRequest`](#schema-storagerevertrequest) |
 
-Örnek (Kullanımdan kaldırılmış bir veritabanına geri dönme):
+Örnek (Kullanımdan kaldırılmış bir veritabanına geri dön):
 
 ```json
 {
@@ -525,7 +525,7 @@ Projenin kullanımdan kaldırılmış bir veritabanına (veya storageId null old
 | Durum | Anlamı | Gövde |
 |---|---|---|
 | `204` | İçerik Yok | Gövde yok |
-| `400` | Geçersiz İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `400` | Hatalı İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `401` | Yetkisiz | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `403` | Yasak | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `404` | Bulunamadı | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
@@ -545,7 +545,7 @@ curl -X POST \
 
 ## `POST /api/v1/manage/projects/{projectId}/storage/purge-shared-copy` {#post-manage-projects-projectid-storage-purge-shared-copy}
 
-Bir projenin kendi veritabanına taşındıktan sonra paylaşılan veritabanında bıraktığı satırları kaldırın.
+Bir projenin kendi veritabanına taşındıktan sonra paylaşılan veritabanında bıraktığı satırları kaldır.
 
 | | |
 |---|---|
@@ -558,8 +558,8 @@ Bir projenin kendi veritabanına taşındıktan sonra paylaşılan veritabanınd
 
 | Ad | Konum | Tür | Zorunlu | Varsayılan | Açıklama |
 |---|---|---|---|---|---|
-| `projectId` | yol | dize | evet |  | Proje kimliği (küçük harfli kısa ad, Projeler altında gösterilen kimlik). |
-| `X-Requested-With` | üst bilgi | dize, şu değerlerden biri: `ContextIndex` | evet | `ContextIndex` | Tarayıcı oturumunun CSRF koruması: durumu değiştiren istekler tam olarak bu üst bilgiyi ve değeri göndermelidir (burada önceden doldurulmuştur). |
+| `projectId` | yol | dize | evet |  | Proje kimliği (küçük harfli slug, Projeler altında gösterilen kimlik). |
+| `X-Requested-With` | üst bilgi | dize, şu değerlerden biri: `ContextIndex` | evet | `ContextIndex` | Tarayıcı oturumunun CSRF koruması: durum değiştiren istekler tam olarak bu başlığı ve değeri göndermelidir (burada önceden doldurulmuştur). |
 
 **İstek gövdesi** (zorunlu)
 
@@ -567,7 +567,7 @@ Bir projenin kendi veritabanına taşındıktan sonra paylaşılan veritabanınd
 |---|---|
 | `application/json` | [`StorageConfirmationRequest`](#schema-storageconfirmationrequest) |
 
-Örnek (Proje adıyla onaylama):
+Örnek (Proje adıyla onayla):
 
 ```json
 {
@@ -580,7 +580,7 @@ Bir projenin kendi veritabanına taşındıktan sonra paylaşılan veritabanınd
 | Durum | Anlamı | Gövde |
 |---|---|---|
 | `204` | İçerik Yok | Gövde yok |
-| `400` | Geçersiz İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `400` | Hatalı İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `401` | Yetkisiz | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `403` | Yasak | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `404` | Bulunamadı | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
