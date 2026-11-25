@@ -53,6 +53,8 @@ internal sealed class RunState
     }
 
     public IndexRun Run { get; }
+    /// <summary>Vectors the run stored before it was resumed (0 for a new run).</summary>
+    public int ChunksEmbeddedBefore => baseline.ChunksEmbedded;
     public DateTimeOffset StartedAt { get; }
     public TimeSpan PersistInterval { get; set; } = TimeSpan.FromSeconds(10);
     public int ErrorCount => Volatile.Read(ref errorCount);

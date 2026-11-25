@@ -207,7 +207,8 @@ public sealed class IndexingPipeline(
             var embedding = await embedTask!;
             state.Embedding = state.Embed.Elapsed + state.VectorIndex.Elapsed;
             state.EmbeddingTail = System.Diagnostics.Stopwatch.GetElapsedTime(embedStarted);
-            run.ChunksEmbedded += embedding.Embedded;
+            // The live progress already copied the vectors stored so far to the run: the total is the earlier part (a resumed run) plus this stage's.
+            run.ChunksEmbedded = state.ChunksEmbeddedBefore + embedding.Embedded;
             run.TokensEmbedded += embedding.Tokens;
             run.EmbeddingsPending = (int)Math.Min(int.MaxValue, embedding.Pending);
             if (embedding.Message is not null)
@@ -257,7 +258,7 @@ public sealed class IndexingPipeline(
                 {
                     var late = await embedTask;
                     // A failed run still counts the vectors its embedding stage stored.
-                    if (run.Status is IndexRunStatus.Failed) run.ChunksEmbedded += late.Embedded;
+                    if (run.Status is IndexRunStatus.Failed) run.ChunksEmbedded = Math.Max(run.ChunksEmbedded, state.ChunksEmbeddedBefore + late.Embedded);
                 }
                 catch (Exception) { /* cancelled with the run */ }
             }
