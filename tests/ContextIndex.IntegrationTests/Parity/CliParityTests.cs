@@ -223,4 +223,43 @@ public sealed class CliParityTests(CliParityTests.Fixture fixture) : IClassFixtu
             await Task.Delay(200, TestContext.Current.CancellationToken);
         Assert.Empty(Directory.EnumerateFiles(directory, "*.json"));
     }
+
+    private sealed class Recording(HttpMessageHandler inner, List<string?> commands) : DelegatingHandler(inner)
+    {
+        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+        {
+            commands.Add(request.Headers.TryGetValues(RemoteApi.CommandHeader, out var values) ? values.Single() : null);
+            return base.SendAsync(request, cancellationToken);
+        }
+    }
+
+    [Fact]
+    public async Task A_remote_run_names_its_command_once_for_the_feature_usage_and_the_key_is_allow_listed()
+    {
+        var commands = new List<string?>();
+        RemoteApi.HandlerFactory = () => new Recording(fixture.Server.CreateHandler(), commands);
+        try
+        {
+            // settings set: a GET and a PUT; only the first request names the command.
+            var result = await RemoteAsync("settings", "set", "--set", "defaultIntervalMinutes=60");
+            Assert.True(result.ExitCode == 0, result.Error);
+        }
+        finally
+        {
+            RemoteApi.HandlerFactory = () => fixture.Server.CreateHandler();
+        }
+        Assert.Equal(["settings.set.remote", null], commands);
+        Assert.True(Core.Usage.FeatureUsageKeys.IsAllowed("cli:settings.set.remote"));
+        Assert.True(Core.Usage.FeatureUsageKeys.IsAllowed("cli:projects.add.local"));
+        Assert.False(Core.Usage.FeatureUsageKeys.IsAllowed("cli:embedding.hardware.pin.local"));
+    }
+
+    [Fact]
+    public async Task Every_system_setting_is_listed_and_settable_by_name_without_a_change_of_the_cli()
+    {
+        var keys = JsonDocument.Parse((await LocalAsync("settings", "keys", "--json")).Output).RootElement.EnumerateArray()
+            .Select(k => k.GetProperty("name").GetString()!).ToList();
+        var properties = JsonSerializer.SerializeToNode(new Core.Settings.SystemSettings(), CliOutput.Web)!.AsObject().Select(p => p.Key);
+        Assert.All(properties, p => Assert.Contains(keys, k => k == p || k.StartsWith(p + ".", StringComparison.Ordinal)));
+    }
 }

@@ -95,7 +95,7 @@ public static class CoreCommands
         builder.Services.AddContextIndexMcpStdio();
         using var host = builder.Build();
         // Stored with the tool calls by the feature usage flush service of this host (every five minutes and at the end).
-        host.Services.GetRequiredService<Core.Usage.FeatureUsageCounters>().Count(Core.Usage.FeatureUsageKeys.Cli, "mcp");
+        host.Services.GetRequiredService<Core.Usage.FeatureUsageCounters>().Count(Core.Usage.FeatureUsageKeys.Cli, CliApplication.UsageKey(c.Command, remote: false));
         // The stdio MCP server is read-only: it never creates or upgrades a schema and refuses newer ones.
         await host.Services.GetRequiredService<DatabaseInitializer>().InitializeAsync(SchemaOwner.McpStdio, CancellationToken.None);
         await host.RunAsync();

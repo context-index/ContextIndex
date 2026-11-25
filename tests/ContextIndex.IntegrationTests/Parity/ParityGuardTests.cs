@@ -176,7 +176,8 @@ public sealed partial class ParityGuardTests(ParityGuardTests.Fixture fixture) :
         foreach (var (endpoint, reason) in EndpointsWithoutCommand) text.Append($"- `{endpoint}`: {reason}\n");
         text.Append("\n## Audited actions written by the server itself\n\n");
         foreach (var (action, reason) in ParityCatalog.SystemActions) text.Append($"- `{action}`: {reason}\n");
-        return text.ToString();
+        // The raw string literal has the line endings of this file's checkout: normalized like the file it is compared with.
+        return text.ToString().ReplaceLineEndings("\n");
     }
 
     private static string Code(IEnumerable<string> items)

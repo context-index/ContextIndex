@@ -92,7 +92,7 @@ public sealed class CliContext : IAsyncDisposable
 
     /// <summary>The HTTP API of remote mode.</summary>
     public RemoteApi Remote => remote ??= RemoteApi.Create(Server ?? throw new CliException("No server: pass --server <url> or set CONTEXTINDEX_SERVER."),
-        Value("api-key-file"));
+        Value("api-key-file"), CliApplication.UsageKey(Command, remote: true));
 
     /// <summary>Asks before a destructive action (like the confirmation dialog of the user interface); --yes answers yes.</summary>
     public void Confirm(string question)

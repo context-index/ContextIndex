@@ -113,7 +113,7 @@ public static class CliApplication
             .AddInMemoryCollection(data is null ? [] : [new KeyValuePair<string, string?>("ContextIndex:DataDirectory", data)])
             .Build();
         // Anonymous usage statistics (feature usage): the command's name only, counted by the commands that open the database.
-        CliFeatureUsage.Command = command.Name;
+        CliFeatureUsage.Command = UsageKey(command, remote: server is not null);
         // Every audited action of a local command is attributed to the operating-system user who ran the CLI (cli:<user>, channel cli).
         using var actor = Core.Auditing.AuditContext.Begin(Core.Auditing.AuditActor.Cli(Environment.UserName));
         await using var context = new CliContext(command, arguments, options, configuration, output, error, input, redirected, server);
@@ -179,6 +179,19 @@ public static class CliApplication
         }
         return exitCode;
     }
+
+    /// <summary>
+    /// The feature usage key of a command run (cli:&lt;words joined by dots&gt;.&lt;local|remote&gt;): the command and the mode, never its
+    /// arguments. Local runs are stored with the local database's counts; remote runs send it once to the server (X-ContextIndex-Cli),
+    /// which counts it like its own (only allow-listed keys are counted).
+    /// </summary>
+    public static string UsageKey(CliCommand command, bool remote) => command.Name.Replace(' ', '.') + (remote ? ".remote" : ".local");
+
+    /// <summary>Every feature usage key a command run can produce (the allow-list of the cli category is this list).</summary>
+    public static IEnumerable<string> UsageKeys() => CliCatalog.All
+        .Where(c => c.Noun is not ("version" or "service"))
+        .SelectMany(c => new[] { c.Modes.HasFlag(CliModes.Local) ? UsageKey(c, false) : null, c.Modes.HasFlag(CliModes.Remote) ? UsageKey(c, true) : null })
+        .OfType<string>();
 
     public static int Version(TextWriter output, bool verbose) => AdminCommands.PrintVersion(output, verbose);
 }
