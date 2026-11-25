@@ -42,7 +42,7 @@
                                           OnCloseLicense="() => OnDirectMlCloseLicense.InvokeAsync()" />
         }
 
-        <Section TitleContent="@Titled(L["EmbHwGpus"], L["EmbHwGpusHint"], "embedding-gpus-hint")">
+        <Section data-ui-id="admin.models.hardware-tab.gpus" TitleContent="@Titled(L["EmbHwGpus"], L["EmbHwGpusHint"], "embedding-gpus-hint")">
             <Actions>
                 <Button Size="ControlSize.Small" Variant="ButtonVariant.Ghost" Icon="@Icons.Refresh" OnClick="() => OnRefresh.InvokeAsync()" Disabled="Refreshing"
                         Loading="Refreshing" data-testid="embedding-hardware-refresh">@L["EmbHwDetectAgain"]</Button>
@@ -198,7 +198,7 @@
             </Section>
         }
 
-        <Section TitleContent="@Titled(L["EmbHwProfiles"], L["EmbHwProfilesHint"], "embedding-profiles-hint")" Flush="true">
+        <Section data-ui-id="admin.models.hardware-tab.profiles" TitleContent="@Titled(L["EmbHwProfiles"], L["EmbHwProfilesHint"], "embedding-profiles-hint")" Flush="true">
             <DataTable Items="overview.Profiles" Caption="@L["EmbHwProfiles"]" MinWidth="320px" Key="p => p.ProfileId" TestId="embedding-hardware-profiles" Paginate="false">
                 <HeaderContent>
                     <th scope="col">@L["EmbHwColProfile"]</th>
