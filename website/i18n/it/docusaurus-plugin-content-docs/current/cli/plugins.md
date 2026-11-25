@@ -120,6 +120,41 @@ conservati, quindi la reinstallazione ripristina un plugin con licenza.
 | <span class="ci-msg">error: This plugin lies directly in the plugins directory (not in its own folder); remove its files manually.</span> | Un plugin copiato a mano nella radice della cartella. |
 | <span class="ci-msg">error: The folder '&lt;folder&gt;' also contains other plugins (&lt;path&gt;); remove the files manually.</span> | Più plugin condividono una cartella. |
 
+## Licenze e postazioni {#licenses-and-seats}
+
+Le azioni di licenza di *Amministrazione → Plugin* ([Licenze](../administration/plugins.mdx#licenses)), con gli stessi controlli e lo stesso
+registro di audit (l'attore è `cli:<utente del sistema operativo>`):
+
+```text
+contextindex plugins licenses
+contextindex plugins license <plugin-id> [--json]
+contextindex plugins license-set <plugin-id> <license.cilic>
+contextindex plugins license-remove <plugin-id>
+contextindex plugins license-settings [--warning-days n] [--email-rule any-administrator|specific-user] [--user <user-id>]
+contextindex plugins seat-claim <plugin-id> <seat>
+contextindex plugins seat-request <plugin-id> --email <e-mail> --out <file.ciseatreq> [--seat n] [--replaces <receipt.ciseatrcpt>]
+contextindex plugins seat-activate-online <plugin-id> --email <e-mail> [--seat n]
+contextindex plugins seat-import <plugin-id> <seat.ciseat>
+contextindex plugins seat-deactivate <plugin-id> --out <file.ciseatrcpt> [--certificate <id>] [--reason <text>] [--online]
+contextindex plugins seat-receipt <plugin-id> <receipt-id> --out <file.ciseatrcpt>
+```
+
+| Comando | Cosa fa |
+|---|---|
+| `licenses` | Una riga per licenza installata: plugin, stato (`valid`, `expiring-soon`, `grace`, `expired`, `seat-not-activated`, `email-mismatch`, …), id della licenza, licenziatario, scadenza con i giorni rimanenti, postazioni e la postazione di questa installazione. |
+| `license` | Una licenza: stato e motivo, durata, e-mail del cliente e se corrisponde a un account (`MISMATCH: …` con il motivo), plugin, discendenza, postazioni, questa postazione, certificati e ricevute. `--json` stampa lo stesso documento dell'API HTTP. |
+| `license-set` | Installa, sostituisce o **rinnova** una licenza; un rinnovo si applica senza reinstallare il plugin. |
+| `license-settings` | Mostra o modifica il preavviso di scadenza (giorni) e la regola di corrispondenza delle e-mail. |
+| `seat-claim` | Attiva una postazione che la licenza riserva a un'e-mail. |
+| `seat-request` | Scrive una richiesta di attivazione firmata con la chiave dell'installazione; `--replaces` allega la ricevuta di una postazione rilasciata (spostamento della postazione). |
+| `seat-activate-online` | Richiede e importa un certificato di postazione tramite il servizio licenze indicato dalla licenza. |
+| `seat-import` | Importa il certificato di postazione dell'editore. |
+| `seat-deactivate` | Rilascia la postazione di questo server e scrive la ricevuta firmata per l'editore; `--online` la segnala anche al servizio licenze. |
+| `seat-receipt` | Riscrive una ricevuta creata in precedenza. |
+
+Gli errori (nessuna licenza, un'e-mail senza account, un certificato per un'altra installazione) vengono stampati come `error: …` con un
+codice di uscita diverso da zero.
+
 ## Esempi {#examples}
 
 ```bash

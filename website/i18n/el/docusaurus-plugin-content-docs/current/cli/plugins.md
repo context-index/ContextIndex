@@ -120,6 +120,41 @@ plugins directory (&lt;path&gt;); remove it so that only one version can be appr
 | <span class="ci-msg">error: This plugin lies directly in the plugins directory (not in its own folder); remove its files manually.</span> | Πρόσθετο που αντιγράφηκε χειροκίνητα στη ρίζα του καταλόγου. |
 | <span class="ci-msg">error: The folder '&lt;folder&gt;' also contains other plugins (&lt;path&gt;); remove the files manually.</span> | Πολλά πρόσθετα μοιράζονται έναν φάκελο. |
 
+## Άδειες και θέσεις {#licenses-and-seats}
+
+Οι ενέργειες αδειών της *Διαχείρισης → Πρόσθετα* ([Άδειες](../administration/plugins.mdx#licenses)), με τους ίδιους ελέγχους και το ίδιο
+αρχείο ελέγχου (ο φορέας είναι `cli:<χρήστης λειτουργικού συστήματος>`):
+
+```text
+contextindex plugins licenses
+contextindex plugins license <plugin-id> [--json]
+contextindex plugins license-set <plugin-id> <license.cilic>
+contextindex plugins license-remove <plugin-id>
+contextindex plugins license-settings [--warning-days n] [--email-rule any-administrator|specific-user] [--user <user-id>]
+contextindex plugins seat-claim <plugin-id> <seat>
+contextindex plugins seat-request <plugin-id> --email <e-mail> --out <file.ciseatreq> [--seat n] [--replaces <receipt.ciseatrcpt>]
+contextindex plugins seat-activate-online <plugin-id> --email <e-mail> [--seat n]
+contextindex plugins seat-import <plugin-id> <seat.ciseat>
+contextindex plugins seat-deactivate <plugin-id> --out <file.ciseatrcpt> [--certificate <id>] [--reason <text>] [--online]
+contextindex plugins seat-receipt <plugin-id> <receipt-id> --out <file.ciseatrcpt>
+```
+
+| Εντολή | Τι κάνει |
+|---|---|
+| `licenses` | Μία γραμμή ανά εγκατεστημένη άδεια: πρόσθετο, κατάσταση (`valid`, `expiring-soon`, `grace`, `expired`, `seat-not-activated`, `email-mismatch`, …), αναγνωριστικό άδειας, κάτοχος, λήξη με τις ημέρες που απομένουν, θέσεις και η θέση αυτής της εγκατάστασης. |
+| `license` | Μία άδεια: κατάσταση και αιτία, διάρκεια, e-mail πελάτη και αν αντιστοιχεί σε λογαριασμό (`MISMATCH: …` με την αιτία), πρόσθετα, γενεαλογία, θέσεις, αυτή η θέση, πιστοποιητικά και αποδείξεις. Το `--json` τυπώνει το ίδιο έγγραφο με το HTTP API. |
+| `license-set` | Εγκαθιστά, αντικαθιστά ή **ανανεώνει** μια άδεια· μια ανανέωση εφαρμόζεται χωρίς επανεγκατάσταση του πρόσθετου. |
+| `license-settings` | Εμφανίζει ή αλλάζει την προειδοποίηση λήξης (ημέρες) και τον κανόνα αντιστοίχισης e-mail. |
+| `seat-claim` | Ενεργοποιεί μια θέση που η άδεια δεσμεύει για ένα e-mail. |
+| `seat-request` | Γράφει αίτημα ενεργοποίησης υπογεγραμμένο με το κλειδί της εγκατάστασης· το `--replaces` επισυνάπτει την απόδειξη μιας αποδεσμευμένης θέσης (μεταφορά θέσης). |
+| `seat-activate-online` | Ζητά και εισάγει πιστοποιητικό θέσης μέσω της υπηρεσίας αδειών που ορίζει η άδεια. |
+| `seat-import` | Εισάγει το πιστοποιητικό θέσης του εκδότη. |
+| `seat-deactivate` | Αποδεσμεύει τη θέση αυτού του διακομιστή και γράφει την υπογεγραμμένη απόδειξη για τον εκδότη· το `--online` την αναφέρει και στην υπηρεσία αδειών. |
+| `seat-receipt` | Γράφει ξανά μια απόδειξη που δημιουργήθηκε νωρίτερα. |
+
+Τα σφάλματα (καμία άδεια, ένα e-mail χωρίς λογαριασμό, ένα πιστοποιητικό για άλλη εγκατάσταση) εμφανίζονται ως `error: …` με μη μηδενικό
+κωδικό εξόδου.
+
 ## Παραδείγματα {#examples}
 
 ```bash

@@ -120,6 +120,41 @@ kept, so reinstalling restores a licensed plugin.
 | <span class="ci-msg">error: This plugin lies directly in the plugins directory (not in its own folder); remove its files manually.</span> | A plugin copied by hand into the directory root. |
 | <span class="ci-msg">error: The folder '&lt;folder&gt;' also contains other plugins (&lt;path&gt;); remove the files manually.</span> | Several plugins share a folder. |
 
+## Licenses and seats {#licenses-and-seats}
+
+The license actions of *Administration → Plugins* ([Licenses](../administration/plugins.mdx#licenses)), with the same checks and the
+same audit log (the actor is `cli:<operating-system user>`):
+
+```text
+contextindex plugins licenses
+contextindex plugins license <plugin-id> [--json]
+contextindex plugins license-set <plugin-id> <license.cilic>
+contextindex plugins license-remove <plugin-id>
+contextindex plugins license-settings [--warning-days n] [--email-rule any-administrator|specific-user] [--user <user-id>]
+contextindex plugins seat-claim <plugin-id> <seat>
+contextindex plugins seat-request <plugin-id> --email <e-mail> --out <file.ciseatreq> [--seat n] [--replaces <receipt.ciseatrcpt>]
+contextindex plugins seat-activate-online <plugin-id> --email <e-mail> [--seat n]
+contextindex plugins seat-import <plugin-id> <seat.ciseat>
+contextindex plugins seat-deactivate <plugin-id> --out <file.ciseatrcpt> [--certificate <id>] [--reason <text>] [--online]
+contextindex plugins seat-receipt <plugin-id> <receipt-id> --out <file.ciseatrcpt>
+```
+
+| Command | What it does |
+|---|---|
+| `licenses` | One line per installed license: plugin, state (`valid`, `expiring-soon`, `grace`, `expired`, `seat-not-activated`, `email-mismatch`, …), license id, licensee, expiry with the days left, seats and the seat of this installation. |
+| `license` | One license: state and reason, term, customer e-mail and whether it matches an account (`MISMATCH: …` with the reason), plugins, lineage, seats, this seat, certificates and receipts. `--json` prints the same document as the HTTP API. |
+| `license-set` | Installs, replaces or **renews** a license; a renewal applies without reinstalling the plugin. |
+| `license-settings` | Shows or changes the expiry warning (days) and the e-mail matching rule. |
+| `seat-claim` | Activates a seat the license reserves for an e-mail. |
+| `seat-request` | Writes an activation request signed with the installation key; `--replaces` attaches the receipt of a released seat (moving a seat). |
+| `seat-activate-online` | Requests and imports a seat certificate through the license service the license names. |
+| `seat-import` | Imports the seat certificate from the publisher. |
+| `seat-deactivate` | Releases the seat of this server and writes the signed receipt for the publisher; `--online` also reports it to the license service. |
+| `seat-receipt` | Writes a receipt created earlier again. |
+
+Errors (no license, an e-mail without an account, a certificate for another installation) are printed as `error: …` with a non-zero
+exit code.
+
 ## Examples {#examples}
 
 ```bash

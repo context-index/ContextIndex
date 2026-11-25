@@ -7,6 +7,9 @@ no other dependencies:
 - **Plugin packages** (`PluginPackageBuilder`, `PluginPackageArchive`, `PackageSigner`): build, validate and sign `.cipkg` packages.
 - **Licenses** (`LicenseIssuer`, `LicenseVerifier`): signed license files bound to a plugin and a ContextIndex installation, with
   validity period, grace period, features and optional online refresh.
+- **License format 2** (plugin API 1.3): the customer e-mail, plugin bundles, seats, the renewal lineage; seat files
+  (`SeatFiles`: activation requests and deactivation receipts signed by the installation, seat certificates signed by the publisher)
+  and the license bundle the host hands to plugins (`LicenseBundle`) with the account confirmation.
 - **Enforcement** (`LicenseGuard`, `TamperEvidentClock`): verification inside the plugin with the embedded publisher key, a
   monotonic high-water mark against clock rollback, status reporting to the host.
 

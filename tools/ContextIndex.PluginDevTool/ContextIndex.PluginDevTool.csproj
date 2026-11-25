@@ -5,7 +5,7 @@
     <TargetFramework></TargetFramework>
     <TargetFrameworks>$(ContextIndexPluginTargetFrameworks)</TargetFrameworks>
     <RootNamespace>ContextIndex.PluginDevTool</RootNamespace>
-    <!-- The command name publishers type: contextindex-plugin-dev keygen | pack | sign | verify | issue-license | inspect-license -->
+    <!-- The command name publishers type: contextindex-plugin-dev keygen | pack | sign | verify | issue-license | inspect-license | license | seat -->
     <AssemblyName>contextindex-plugin-dev</AssemblyName>
     <Description>Developer tool for ContextIndex plugin publishers: publisher key pairs, .cipkg packages and signatures, and license files. Runs on the publisher's machine; private keys never leave it.</Description>
     <IsPackable>true</IsPackable>
