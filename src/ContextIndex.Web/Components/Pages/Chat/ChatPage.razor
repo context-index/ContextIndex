@@ -1162,7 +1162,7 @@
         if (stopRequested)
         {
             stopRequested = false;
-            Answers.Stop(CurrentScope?.UserId, id);
+            await StopAnswerAsync(id);
         }
         // The user may have opened another conversation meanwhile: the answer continues there, in the background.
         if (details?.Conversation.Id != id || run is not null) return;
@@ -1255,17 +1255,29 @@
     }
 
     /// <summary>Stops the answer of the open conversation (also one started on another page or tab); the partial answer is stored as stopped.</summary>
-    private Task StopAsync()
+    private async Task StopAsync()
     {
         // This page is still starting the answer (the question is not stored yet, the run may not exist): the start stops it once it has
         // returned, so the answer is stored as stopped.
         if (generating && run is null)
         {
             stopRequested = true;
-            return Task.CompletedTask;
+            return;
         }
-        if (details is { } current) Answers.Stop(CurrentScope?.UserId, current.Conversation.Id);
-        return Task.CompletedTask;
+        if (details is { } current) await StopAnswerAsync(current.Conversation.Id);
+    }
+
+    /// <summary>
+    /// Stops the answer through the service, like the API's stop: it stops the background answer and writes the audit event
+    /// (chat.answer-stopped). An answer that ended meanwhile is not worth a message.
+    /// </summary>
+    private async Task StopAnswerAsync(Guid id)
+    {
+        try { await ExecuteAsync((sp, scope, ct) => sp.Get<ChatService>().StopAsync(scope, id, ct)); }
+        catch (Exception ex) when (ex is not OutOfMemoryException)
+        {
+            // Nothing runs any more (finished, failed, deleted): the page shows the stored answer as usual.
+        }
     }
 
     /// <summary>Removes what follows the last question (the answer being replaced); decided access requests stay in the history.</summary>

@@ -397,6 +397,14 @@ public sealed class ChatTests(ChatServerFixture fixture, PlaywrightFixture playw
         await AnsweredAsync("stopped");
         await Expect(Page.GetByTestId("chat-answer")).ToHaveCountAsync(1);
         await Expect(Page.GetByTestId("chat-question")).ToHaveCountAsync(1);
+
+        // Every stop on the page is audited, once (the same service and event as the API's stop).
+        var conversation = Regex.Match(Page.Url, "/chat/([0-9a-fA-F-]{36})").Groups[1].Value.ToLowerInvariant();
+        Assert.NotEmpty(conversation);
+        await EventuallyAsync(() => Server.WithScopeAsync(sp => Microsoft.EntityFrameworkCore.EntityFrameworkQueryableExtensions.CountAsync(
+                sp.GetRequiredService<ContextIndex.Infrastructure.Persistence.ContextIndexDbContext>().AuditEvents
+                    .Where(a => a.Action == "chat.answer-stopped" && a.Target == conversation))),
+            count => count == 2, "one audit event per stop");
         await AssertHealthyAsync();
     }
 

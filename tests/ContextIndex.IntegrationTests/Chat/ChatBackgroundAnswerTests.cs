@@ -262,6 +262,60 @@ public sealed class ChatBackgroundAnswerTests(ChatBackgroundFixture fixture) : I
         Assert.Equal(ChatMessageStatus.Stopped, (await SummaryAsync(alice, id)).LastAnswerStatus);
     }
 
+    private async Task<List<ContextIndex.Core.Auditing.AuditEvent>> StopEventsAsync(Guid id)
+    {
+        var target = id.ToString();
+        using var scope = fixture.Factory.Services.CreateScope();
+        return await scope.ServiceProvider.GetRequiredService<ContextIndex.Infrastructure.Persistence.ContextIndexDbContext>().AuditEvents.AsNoTracking()
+            .Where(a => a.Action == "chat.answer-stopped" && a.Target == target).ToListAsync();
+    }
+
+    /// <summary>
+    /// Regression: the chat page's stop stopped its background answer directly and wrote no audit event (only the API's stop did). Both
+    /// now stop through <see cref="ChatService.StopAsync"/>, which audits once: the chat page (its stop button calls the service), and the
+    /// API (the endpoint filter writes nothing more).
+    /// </summary>
+    [Fact]
+    public async Task Stopping_on_the_chat_page_and_over_the_api_writes_exactly_one_audit_event_each()
+    {
+        var alice = await fixture.ScopeAsync(fixture.AliceId);
+
+        // The chat page: a background answer, stopped by the page's stop button (the service, in the page's DI scope).
+        var fromPage = await fixture.CreateAsync(alice);
+        var run = await Answers.StartAsync(alice, fromPage, Ask(Slow));
+        await WaitUntilAsync(() => run.Phase == ChatAnswerPhases.Generating, "the answer to generate");
+        await fixture.WithChatAsync(async c =>
+        {
+            await c.StopAsync(alice, fromPage, CancellationToken.None);
+            return 0;
+        });
+        await run.Completion.WaitAsync(Timeout);
+        Assert.Equal(ChatMessageStatus.Stopped, (await SummaryAsync(alice, fromPage)).LastAnswerStatus);
+        var pageEvent = Assert.Single(await StopEventsAsync(fromPage));
+        Assert.Equal(fixture.AliceId, pageEvent.ActorId);
+        Assert.True(pageEvent.Success);
+
+        // Nothing runs any more: refused, and not audited as a stop.
+        await Assert.ThrowsAsync<InvalidOperationException>(() => fixture.WithChatAsync(async c =>
+        {
+            await c.StopAsync(alice, fromPage, CancellationToken.None);
+            return 0;
+        }));
+        Assert.Single(await StopEventsAsync(fromPage));
+
+        // The API (signed in first: the answer runs for about two seconds).
+        using var client = await fixture.Factory.LoginAsync("alice", WebTestFactory.UserPassword);
+        var fromApi = await fixture.CreateAsync(alice);
+        var next = await Answers.StartAsync(alice, fromApi, Ask(Slow));
+        await WaitUntilAsync(() => next.Phase == ChatAnswerPhases.Generating, "the next answer to generate");
+        Assert.Equal(System.Net.HttpStatusCode.NoContent, (await client.PostAsync($"/api/v1/chat/conversations/{fromApi}/stop", null)).StatusCode);
+        await next.Completion.WaitAsync(Timeout);
+        Assert.Equal(ChatMessageStatus.Stopped, (await SummaryAsync(alice, fromApi)).LastAnswerStatus);
+        var apiEvent = Assert.Single(await StopEventsAsync(fromApi));
+        Assert.Equal(fixture.AliceId, apiEvent.ActorId);
+        Assert.True(apiEvent.Success);
+    }
+
     /// <summary>
     /// Regression: Stop right after the start - while the answer was still being prepared (history, memory, search), before the model was
     /// asked - ended the background answer as a failure ("The request could not be completed"): no answer was stored, the conversation's
