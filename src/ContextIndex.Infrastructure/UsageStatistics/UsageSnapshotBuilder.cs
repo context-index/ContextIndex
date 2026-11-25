@@ -134,6 +134,10 @@ public sealed class UsageSnapshotBuilder(IServiceProvider services, ILogger<Usag
             EmbeddingDeviceChoices = hardware.Choices,
             EmbeddingDevices = hardware.Devices,
             EmbeddingFallbacks = hardware.Fallbacks,
+            EmbeddingFallbackPolicy = hardware.FallbackPolicy,
+            EmbeddingSessionsPerGpu = hardware.SessionsPerGpu,
+            EmbeddingConsistency = hardware.Consistency,
+            EmbeddingBatchIndependence = hardware.BatchIndependence,
             ApprovedPlugins = await db.PluginApprovals.AsNoTracking().CountAsync(p => p.RevokedAt == null, cancellationToken),
             RequestAnalytics = services.GetService<RequestTelemetry>()?.Enabled ?? false,
         };

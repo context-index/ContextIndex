@@ -33,6 +33,14 @@ public interface IPluginRegistration
         throw new NotSupportedException("This ContextIndex version does not support model-placement plugins (plugin API 1.1 or later is needed).");
 
     /// <summary>
+    /// Adds a strategy for where local embedding models run (capability <c>embedding-placement</c>, plugin API 1.2): one device, or replicas on
+    /// several GPUs. The host checks <see cref="IEmbeddingPlacementStrategy.ContractVersion"/> and the settings schema at registration. Hosts
+    /// before plugin API 1.2 do not offer it (they also refuse the manifest's capability).
+    /// </summary>
+    void AddEmbeddingPlacementStrategy(IEmbeddingPlacementStrategy strategy) =>
+        throw new NotSupportedException("This ContextIndex version does not support embedding-placement plugins (plugin API 1.2 or later is needed).");
+
+    /// <summary>
     /// Host services for this plugin (instance id, protected storage, license file, clock evidence, license status), or null on
     /// hosts that do not offer them. Keep the reference; use the services from analyzer code, not from <c>Register</c>.
     /// </summary>

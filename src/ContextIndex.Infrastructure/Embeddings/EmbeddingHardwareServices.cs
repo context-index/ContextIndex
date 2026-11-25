@@ -1,5 +1,7 @@
 using System.Text.Json;
 using ContextIndex.Core.Auditing;
+using ContextIndex.Core.Notifications;
+using ContextIndex.Core.Usage;
 using ContextIndex.Core.Plugins;
 using ContextIndex.Core.Security;
 using ContextIndex.Core.Settings;
@@ -38,6 +40,29 @@ public interface IEmbeddingDevicePlanner
     /// the plan, or the CPU with <see cref="EmbeddingHardwareReasons.GpuChatMemory"/> when the chat models on that GPU need its memory.
     /// </summary>
     EmbeddingDevicePlan Admit(EmbeddingProfile profile, EmbeddingDevicePlan plan) => plan;
+
+    /// <summary>The vector-space guard (null: none, e.g. tools without a management database; every device then embeds).</summary>
+    EmbeddingVectorGuard? Guard => null;
+
+    /// <summary>Where vectors embedded on a fallback device are remembered (policy <see cref="EmbeddingFallbackPolicies.ContinueAndMark"/>).</summary>
+    EmbeddingVectorMarks? Marks => null;
+
+    /// <summary>The devices that can run a model now: the CPU and the usable GPUs (<see cref="EmbeddingDevices"/>).</summary>
+    IReadOnlyCollection<string> AvailableDevices() => [EmbeddingDevices.Cpu];
+
+    /// <summary>A usable GPU by its device id (<c>gpu:&lt;stable id&gt;</c>), else null.</summary>
+    EmbeddingGpu? FindGpu(string device) => null;
+
+    /// <summary>The administrators' sessions per GPU (null: automatic).</summary>
+    int? SessionsPerGpu => null;
+
+    /// <summary>The consistency threshold that applies.</summary>
+    double ConsistencyThreshold => EmbeddingConsistency.DefaultThreshold;
+
+    /// <summary>The guard decided about a profile's passages on a device (audit, notification, usage statistics, the switch of a vector space).</summary>
+    void GuardDecided(EmbeddingProfile profile, EmbeddingDevicePlan plan, EmbeddingGuardVerdict verdict, EmbeddingGuardState state)
+    {
+    }
 }
 
 /// <summary>The hardware choices in <c>ci_settings</c> (key <c>embedding-hardware</c>), cached; one write at a time.</summary>
@@ -51,6 +76,9 @@ public sealed class EmbeddingHardwareStore(IServiceScopeFactory scopeFactory)
 
     /// <summary>Incremented by every save.</summary>
     public long Version => Interlocked.Read(ref version);
+
+    /// <summary>The cached choices (the defaults before the first read).</summary>
+    public EmbeddingHardwareSettings Current => cached ?? new EmbeddingHardwareSettings();
 
     public async Task<EmbeddingHardwareSettings> GetAsync(CancellationToken cancellationToken = default)
     {
@@ -106,6 +134,12 @@ public sealed class EmbeddingHardwareStore(IServiceScopeFactory scopeFactory)
             {
                 Default = EmbeddingDeviceChoices.IsValid(read.Default) ? read.Default : EmbeddingDeviceChoices.Auto,
                 IdleUnloadMinutes = read.IdleUnloadMinutes is { } minutes && !EmbeddingIdlePolicy.IsValid(minutes) ? null : read.IdleUnloadMinutes,
+                FallbackPolicy = EmbeddingFallbackPolicies.IsValid(read.FallbackPolicy) ? read.FallbackPolicy : null,
+                ConsistencyThreshold = read.ConsistencyThreshold is { } threshold && EmbeddingConsistency.IsValidThreshold(threshold) ? threshold : null,
+                SessionsPerGpu = EmbeddingSessionPolicy.IsValid(read.SessionsPerGpu) ? read.SessionsPerGpu : null,
+                Placement = (read.Placement ?? new Dictionary<string, EmbeddingPlacementSetting>())
+                    .Where(p => p.Value is { Strategy.Length: > 0 } && ModelPlacementApi.IsValidStrategyId(p.Value.Strategy))
+                    .ToDictionary(p => p.Key, p => p.Value with { Settings = p.Value.Settings ?? new Dictionary<string, string>(StringComparer.Ordinal) }, StringComparer.Ordinal),
                 Profiles = (read.Profiles ?? new Dictionary<string, EmbeddingDeviceSetting>())
                     .Where(p => EmbeddingDeviceChoices.IsValid(p.Value?.Device))
                     .ToDictionary(p => p.Key, p => p.Value, StringComparer.Ordinal),
@@ -257,21 +291,130 @@ public sealed class EmbeddingHardwareProbe(ContextIndexOptions options, IService
 /// Plans from the administrators' choices (<see cref="EmbeddingHardwareStore"/>) and the detected hardware; audits a model that could not
 /// use the GPU it was given (<c>embedding-hardware.fell-back</c>) and remembers where each profile's model runs (usage statistics). At load
 /// time a GPU plan gives way to the chat models loaded on that GPU (<see cref="EmbeddingGpuArbitration"/>, unless
-/// <c>ContextIndex:Embeddings:ShareGpuWithChat</c> is false).
+/// <c>ContextIndex:Embeddings:ShareGpuWithChat</c> is false). Automatic keeps the device that made a profile's vector space when another
+/// device's vectors are known to differ (<see cref="EmbeddingVectorGuard"/>); a profile's <c>embedding-placement</c> plugin strategy is applied
+/// last (<see cref="EmbeddingPlacementHost"/>). The guard's decisions are audited (<c>embedding-hardware.vector-fallback</c>, …), notified and
+/// counted for the usage statistics; the policy <see cref="EmbeddingFallbackPolicies.SwitchSpace"/> switches the profile's vector space here.
 /// </summary>
 public sealed class EmbeddingDevicePlanner(EmbeddingHardwareStore store, EmbeddingHardwareProbe probe, IServiceScopeFactory scopes, ILogger<EmbeddingDevicePlanner> logger,
     EmbeddingSpeedRecorder? speeds = null, ContextIndexOptions? options = null, IServiceProvider? services = null)
     : IEmbeddingDevicePlanner
 {
     private readonly System.Collections.Concurrent.ConcurrentDictionary<string, EmbeddingExecution> executions = new(StringComparer.Ordinal);
+    private readonly System.Collections.Concurrent.ConcurrentDictionary<string, string> auditedFallbacks = new(StringComparer.Ordinal);
+    private readonly SemaphoreSlim initializeGate = new(1, 1);
 
     public long Version => store.Version * 1_000_000 + probe.Version;
 
     /// <summary>Where each profile's model ran when it was last loaded in this process.</summary>
     public IReadOnlyDictionary<string, EmbeddingExecution> Executions => executions;
 
-    public async ValueTask<EmbeddingDevicePlan> PlanAsync(EmbeddingProfile profile, CancellationToken cancellationToken) =>
-        EmbeddingHardwareResolver.Resolve(await probe.GetAsync(false, cancellationToken), await store.GetAsync(cancellationToken), profile.Id, profile.Model);
+    public EmbeddingVectorGuard? Guard => services?.GetService<EmbeddingVectorGuard>();
+
+    public EmbeddingVectorMarks? Marks => services?.GetService<EmbeddingVectorMarks>();
+
+    public int? SessionsPerGpu => store.Current.SessionsPerGpu;
+
+    public double ConsistencyThreshold => store.Current.Threshold;
+
+    public IReadOnlyCollection<string> AvailableDevices() =>
+        probe.Last is { GpuSelectable: true } environment ? [EmbeddingDevices.Cpu, .. environment.Gpus.Select(EmbeddingDevices.Of)] : [EmbeddingDevices.Cpu];
+
+    public EmbeddingGpu? FindGpu(string device) =>
+        probe.Last is { GpuSelectable: true } environment ? environment.Gpus.FirstOrDefault(g => EmbeddingDevices.Of(g) == device) : null;
+
+    public async ValueTask<EmbeddingDevicePlan> PlanAsync(EmbeddingProfile profile, CancellationToken cancellationToken)
+    {
+        var environment = await probe.GetAsync(false, cancellationToken);
+        var settings = await store.GetAsync(cancellationToken);
+        await EnsureVectorSpacesAsync(environment, settings, cancellationToken);
+        var plan = Plan(environment, settings, profile);
+        if (services?.GetService<EmbeddingPlacementHost>() is { } placement && settings.Placement.ContainsKey(profile.Id))
+        {
+            plan = await placement.ApplyAsync(plan, profile, environment, settings, Guard, await SpeedsAsync(profile, cancellationToken), cancellationToken);
+            if (plan.StrategyFallback is { } fallback) AuditPlacementFallback(profile, fallback);
+            else auditedFallbacks.TryRemove(profile.Id, out _);
+        }
+        return plan;
+    }
+
+    /// <summary>
+    /// The core plan of a profile: the administrators' choice resolved against the hardware, and - for automatic - the device that made the
+    /// profile's vector space instead of one whose vectors are known to differ (<see cref="EmbeddingHardwareReasons.VectorSpace"/>).
+    /// </summary>
+    public EmbeddingDevicePlan Plan(EmbeddingHardwareEnvironment environment, EmbeddingHardwareSettings settings, EmbeddingProfile profile)
+    {
+        var plan = EmbeddingHardwareResolver.Resolve(environment, settings, profile.Id, profile.Model);
+        if (plan.Choice != EmbeddingDeviceChoices.Auto || Guard is not { } guard || guard.AutomaticKeeps(profile, plan.Device) is not { } reference) return plan;
+        if (EmbeddingDevices.IsCpu(reference))
+            return plan with { Gpu = null, Replicas = [], Reason = EmbeddingHardwareReasons.VectorSpace, Sessions = EmbeddingSessionPolicy.DefaultSessions };
+        if (environment.GpuSelectable && environment.Gpus.FirstOrDefault(g => EmbeddingDevices.Of(g) == reference) is { } gpu)
+        {
+            var pinned = EmbeddingHardwareResolver.Resolve(environment, EmbeddingDeviceChoices.Gpu(gpu), plan.Source, profile.Model, sessionsPerGpu: settings.SessionsPerGpu);
+            if (pinned.Gpu is not null) return pinned with { Choice = plan.Choice, Reason = EmbeddingHardwareReasons.VectorSpace };
+        }
+        return plan;
+    }
+
+    private async Task<IReadOnlyList<Core.Plugins.EmbeddingPlacementSpeed>> SpeedsAsync(EmbeddingProfile profile, CancellationToken cancellationToken)
+    {
+        if (speeds is null) return [];
+        try
+        {
+            return (await speeds.MeasurementsAsync(cancellationToken)).Where(m => string.Equals(m.Model, profile.Model, StringComparison.OrdinalIgnoreCase) && m.ChunksPerSecond > 0)
+                .Select(m => new Core.Plugins.EmbeddingPlacementSpeed(EmbeddingDevices.StableIdOf(m.Device) ?? EmbeddingDevices.Cpu, m.ChunksPerSecond, true)).ToList();
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException and not OutOfMemoryException)
+        {
+            logger.LogDebug(ex, "The measured speeds of {Model} are unavailable", profile.Model);
+            return [];
+        }
+    }
+
+    /// <summary>
+    /// Records the vector spaces that existed before they were tracked (once): each local profile's space with the device the rules of that
+    /// time used - automatic on the CPU except for models made for the GPU, a chosen GPU, the CPU.
+    /// </summary>
+    private async Task EnsureVectorSpacesAsync(EmbeddingHardwareEnvironment environment, EmbeddingHardwareSettings settings, CancellationToken cancellationToken)
+    {
+        if (Guard is not { } guard) return;
+        var data = await guard.Store.GetAsync(cancellationToken);
+        if (data.Initialized) return;
+        await initializeGate.WaitAsync(cancellationToken);
+        try
+        {
+            if (guard.Store.Current.Initialized) return;
+            await using var scope = scopes.CreateAsyncScope();
+            var profiles = scope.ServiceProvider.GetService<IEmbeddingProfileStore>() is { } profileStore ? await profileStore.ListAsync(cancellationToken) : [];
+            var details = new List<string>();
+            foreach (var profile in profiles.Where(p => string.Equals(p.Provider, "onnx", StringComparison.OrdinalIgnoreCase)))
+            {
+                var (device, name) = LegacyDevice(environment, settings, profile);
+                guard.Establish(profile, device, name, EmbeddingVectorSpaceOrigins.Inferred);
+                details.Add($"{profile.ModelKey}: {EmbeddingVectorSpaceService.Describe(device, name)}");
+            }
+            guard.Store.Update(current => current with { Initialized = true });
+            if (details.Count > 0) await AuditAsync("embedding-hardware.vector-spaces-recorded", "embeddings", string.Join("; ", details), success: true);
+        }
+        finally
+        {
+            initializeGate.Release();
+        }
+    }
+
+    /// <summary>The device a profile embedded on before vector spaces were tracked.</summary>
+    internal static (string Device, string? Name) LegacyDevice(EmbeddingHardwareEnvironment environment, EmbeddingHardwareSettings settings, EmbeddingProfile profile)
+    {
+        var choice = settings.For(profile.Id) ?? settings.Default;
+        if (choice == EmbeddingDeviceChoices.Cpu || environment.Configured == EmbeddingAcceleration.Cpu) return (EmbeddingDevices.Cpu, null);
+        if (EmbeddingDeviceChoices.DeviceIdOf(choice) is { } id)
+            return (EmbeddingDevices.GpuPrefix + id, environment.Gpus.FirstOrDefault(g => g.StableId == id)?.Name ?? settings.Profiles.GetValueOrDefault(profile.Id)?.DeviceName
+                                                     ?? settings.DefaultDeviceName);
+        var recommended = ModelCatalog.Find(profile.Model)?.PreferGpu == true;
+        if ((recommended || environment.Configured == EmbeddingAcceleration.DirectML) && environment.GpuSelectable && environment.AutomaticGpu is { } gpu)
+            return (EmbeddingDevices.Of(gpu), gpu.Name);
+        return (EmbeddingDevices.Cpu, null);
+    }
 
     public void Measured(EmbeddingProfile profile, EmbeddingSpeedSample sample) => speeds?.Record(sample);
 
@@ -287,30 +430,131 @@ public sealed class EmbeddingDevicePlanner(EmbeddingHardwareStore store, Embeddi
     public void Loaded(EmbeddingProfile profile, EmbeddingDevicePlan plan, EmbeddingExecution execution)
     {
         executions[profile.Id] = execution;
+        if (plan.Choice == EmbeddingDeviceChoices.Auto)
+            Count(execution.OnGpu ? "embedding.automatic.gpu" : execution.Reason == EmbeddingHardwareReasons.VectorSpace ? "embedding.automatic.vector-space" : "embedding.automatic.cpu");
+        if (execution.OnGpu) Count(SessionsPerGpu is null ? "embedding.sessions.auto" : "embedding.sessions.manual");
+        if (execution is { OnGpu: true, BatchIndependent: false }) Count("embedding.batch-one-text");
         if (execution.Reason is not (EmbeddingHardwareReasons.LoadFailed or EmbeddingHardwareReasons.DeviceLost or EmbeddingHardwareReasons.DeviceMissing
             or EmbeddingHardwareReasons.GpuMemory or EmbeddingHardwareReasons.GpuChatMemory)) return;
         var details = $"{plan.Choice} ({plan.Source.ToString().ToLowerInvariant()}): {EmbeddingHardwareReasons.Describe(execution.Reason)}" +
                       (execution.Detail is { Length: > 0 } detail ? $" ({detail})" : "") + $"; runs on {execution.Status}";
         // The provider loads under its lock: the audit entry is written in the background.
-        _ = Task.Run(async () =>
+        _ = AuditAsync("embedding-hardware.fell-back", profile.Id, details, success: false);
+    }
+
+    public void GuardDecided(EmbeddingProfile profile, EmbeddingDevicePlan plan, EmbeddingGuardVerdict verdict, EmbeddingGuardState state)
+    {
+        var cosine = verdict.MinCosine?.ToString("0.000000", System.Globalization.CultureInfo.InvariantCulture) ?? "not measured";
+        var where = $"{EmbeddingVectorSpaceService.Describe(state.Device, state.DeviceName)} (vector space of {EmbeddingVectorSpaceService.Describe(verdict.ReferenceDevice, verdict.ReferenceDeviceName)}, minimum cosine {cosine})";
+        switch (verdict.Action)
         {
-            try
-            {
-                await using var scope = scopes.CreateAsyncScope();
-                if (scope.ServiceProvider.GetService<IAuditLog>() is { } audit)
-                    await audit.WriteAsync(new AuditEvent
-                    {
-                        Actor = "system", Action = "embedding-hardware.fell-back", Target = profile.Id, Success = false,
-                        Details = details.Length > 1000 ? details[..1000] : details,
-                    }, CancellationToken.None);
-            }
-            catch (Exception ex) when (ex is not OutOfMemoryException)
-            {
-                logger.LogWarning(ex, "The embedding hardware fallback of {Profile} could not be audited", profile.Id);
-            }
-        });
+            case EmbeddingGuardAction.Proceed when verdict.Reason == EmbeddingGuardReasons.Established:
+                _ = AuditAsync("embedding-hardware.vector-space-established", profile.Id, $"{profile.ModelKey}: none → {EmbeddingVectorSpaceService.Describe(state.Device, state.DeviceName)}", true);
+                return;
+            case EmbeddingGuardAction.Proceed when verdict.Reason == EmbeddingGuardReasons.Consistent:
+                Count("embedding.fallback.consistent");
+                return;
+            case EmbeddingGuardAction.Proceed or EmbeddingGuardAction.UseReference:
+                return;
+        }
+        Count("embedding.fallback." + (verdict.Policy ?? EmbeddingFallbackPolicies.Pause));
+        var action = verdict.Action switch
+        {
+            EmbeddingGuardAction.Pause => "passages paused until the vector space's device is back",
+            EmbeddingGuardAction.ProceedAndMark => "passages embedded and marked for re-embedding on the vector space's device",
+            _ => "switching the vector space to this device (everything is embedded again)",
+        };
+        _ = AuditAsync("embedding-hardware.vector-fallback", profile.Id,
+            $"{profile.ModelKey} on {where}: vectors {verdict.Reason}; policy {verdict.Policy}: {action}", success: false);
+        if (verdict.Action is EmbeddingGuardAction.Pause or EmbeddingGuardAction.SwitchSpace) _ = NotifyPausedAsync(profile, where);
+        if (verdict.Action == EmbeddingGuardAction.SwitchSpace) _ = Task.Run(() => SwitchVectorSpaceAsync(profile.Id, state.Device, state.DeviceName, "system", CancellationToken.None));
+    }
+
+    /// <summary>
+    /// Switches a profile to a vector space of <paramref name="device"/>: its revision gets the device marker (or the revision of an earlier
+    /// space whose vectors match, which is reused), so its model key changes and every project of the profile embeds again there; the previous
+    /// space is kept for <see cref="EmbeddingVectorSpaceStore.RetentionDays"/> days. Audited <c>embedding-profile.vector-space-switched</c>.
+    /// Returns the new model key, or null when nothing changed.
+    /// </summary>
+    public async Task<string?> SwitchVectorSpaceAsync(string profileId, string device, string? deviceName, string actor, CancellationToken cancellationToken, string? actorId = null)
+    {
+        if (Guard is not { } guard) return null;
+        try
+        {
+            await using var scope = scopes.CreateAsyncScope();
+            var profiles = scope.ServiceProvider.GetRequiredService<IEmbeddingProfileStore>();
+            if (await profiles.GetAsync(profileId, cancellationToken) is not { } stored) return null;
+            var previousKey = stored.ModelKey;
+            var revision = guard.RevisionFor(stored, device);
+            if (revision == stored.Revision) return null;
+            stored.Revision = revision;
+            await profiles.SaveAsync(stored, cancellationToken);
+            guard.Switched(stored, previousKey, device, deviceName);
+            if (scope.ServiceProvider.GetService<IAuditLog>() is { } audit)
+                await audit.WriteAsync(new AuditEvent
+                {
+                    Actor = actor, ActorId = actorId, Action = "embedding-profile.vector-space-switched", Target = profileId,
+                    Details = $"{previousKey} → {stored.ModelKey} on {EmbeddingVectorSpaceService.Describe(device, deviceName)} (every chunk is embedded again)",
+                }, cancellationToken);
+            if (services?.GetService<EmbeddingVectorSpaceService>() is { } spaces) await spaces.QueueProjectsAsync(profileId, cancellationToken);
+            return stored.ModelKey;
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException and not OutOfMemoryException)
+        {
+            logger.LogWarning(ex, "Switching the vector space of {Profile} failed", profileId);
+            return null;
+        }
+    }
+
+    private void Count(string feature) => services?.GetService<FeatureUsageCounters>()?.Count(FeatureUsageKeys.Feature, feature);
+
+    private void AuditPlacementFallback(EmbeddingProfile profile, EmbeddingPlacementFallback fallback)
+    {
+        var key = fallback.Reason + "|" + fallback.StrategyId;
+        if (auditedFallbacks.TryGetValue(profile.Id, out var last) && last == key) return;
+        auditedFallbacks[profile.Id] = key;
+        _ = AuditAsync("embedding-hardware.placement-fell-back", profile.Id, fallback.Describe(), success: false);
+    }
+
+    private async Task NotifyPausedAsync(EmbeddingProfile profile, string where)
+    {
+        try
+        {
+            await using var scope = scopes.CreateAsyncScope();
+            if (scope.ServiceProvider.GetService<INotificationPublisher>() is { } publisher)
+                await publisher.PublishAsync(new NotificationEvent
+                {
+                    Type = NotificationEventTypes.EmbeddingPaused, Severity = NotificationSeverity.Warning,
+                    Title = $"Embedding paused for '{profile.DisplayName}'", Body = "The device at hand would produce other vectors than the ones already stored. " +
+                        "Nothing is lost; embedding resumes when that device is back, or choose another fallback policy on the Hardware tab.",
+                    Arguments = [profile.DisplayName], Link = "/admin/models", DedupKey = $"{NotificationEventTypes.EmbeddingPaused}|{profile.Id}",
+                    Data = new Dictionary<string, string>(StringComparer.Ordinal) { ["model"] = profile.Model },
+                });
+        }
+        catch (Exception ex) when (ex is not OutOfMemoryException)
+        {
+            logger.LogWarning(ex, "The paused embedding of {Profile} could not be notified ({Where})", profile.Id, where);
+        }
+    }
+
+    private async Task AuditAsync(string action, string target, string details, bool success)
+    {
+        try
+        {
+            await using var scope = scopes.CreateAsyncScope();
+            if (scope.ServiceProvider.GetService<IAuditLog>() is { } audit)
+                await audit.WriteAsync(new AuditEvent
+                {
+                    Actor = "system", Action = action, Target = target, Success = success, Details = details.Length > 1000 ? details[..1000] : details,
+                }, CancellationToken.None);
+        }
+        catch (Exception ex) when (ex is not OutOfMemoryException)
+        {
+            logger.LogWarning(ex, "The embedding hardware event {Action} of {Target} could not be audited", action, target);
+        }
     }
 }
+
 
 /// <summary>
 /// Plans from <c>ContextIndex:Embeddings</c> alone (no management database; the CLI, tools and tests that create a provider directly):
@@ -350,7 +594,41 @@ public sealed record EmbeddingExecution
     public string? Detail { get; init; }
     /// <summary>"CPU (12 threads)", "DirectML (GPU 1: …)", "CoreML (…)", with the reason of a fallback; English, as in the log.</summary>
     public string Status { get; init; } = "not loaded";
+    /// <summary>GPU sessions over all devices (0 on the CPU).</summary>
+    public int Sessions { get; init; }
+    /// <summary>On a GPU: padded batches leave every text's vector unchanged (false: one text per call).</summary>
+    public bool BatchIndependent { get; init; } = true;
+    /// <summary>Further GPUs with sessions (replicas of a placement plugin), by name.</summary>
+    public IReadOnlyList<string> Replicas { get; init; } = [];
 }
+
+/// <summary>A device's vectors compared with those of the device that made a profile's vector space (the probe texts).</summary>
+/// <param name="Device"><see cref="EmbeddingDevices"/>.</param>
+/// <param name="MinCosine">Null: not measured yet (measured when the model loads there).</param>
+/// <param name="Consistent">Null: not measured yet.</param>
+/// <param name="BatchIndependent">Null: not measured, or the CPU.</param>
+public sealed record EmbeddingDeviceConsistencyInfo(string Device, string? DeviceName, double? MinCosine, double? MeanCosine, bool? Consistent, bool? BatchIndependent,
+    DateTimeOffset? MeasuredAt);
+
+/// <summary>A profile's vector space on the hardware page: the device that made it, the guard's state and the consistency of every device.</summary>
+public sealed record EmbeddingVectorSpaceInfo
+{
+    public required string ModelKey { get; init; }
+    /// <summary>Null: no vectors were made yet (the next embedding establishes it).</summary>
+    public string? ReferenceDevice { get; init; }
+    public string? ReferenceDeviceName { get; init; }
+    /// <summary><see cref="EmbeddingVectorSpaceOrigins"/>.</summary>
+    public string? Origin { get; init; }
+    public DateTimeOffset? EstablishedAt { get; init; }
+    /// <summary>The loaded model's state (paused, marking, ...), else null.</summary>
+    public EmbeddingGuardState? State { get; init; }
+    /// <summary>Vectors made on a fallback device and waiting to be embedded again on the reference device.</summary>
+    public int Marked { get; init; }
+    public IReadOnlyList<EmbeddingDeviceConsistencyInfo> Devices { get; init; } = [];
+}
+
+/// <summary>An embedding placement strategy an administrator can choose for a profile (the built-in one, or an active plugin's).</summary>
+public sealed record EmbeddingPlacementStrategyInfo(string Id, string Name, string? PluginId, string? PluginName, IReadOnlyList<PlacementSettingField> Settings);
 
 /// <summary>One embedding profile on the hardware page.</summary>
 public sealed record EmbeddingProfileHardware
@@ -377,6 +655,13 @@ public sealed record EmbeddingProfileHardware
     public DateTimeOffset? UnloadsAt { get; init; }
     /// <summary>The options of the profile's own choice (besides following the default), each enabled only where it can work.</summary>
     public IReadOnlyList<EmbeddingDeviceOption> Options { get; init; } = [];
+    /// <summary>The profile's vector space (local profiles; null without a guard).</summary>
+    public EmbeddingVectorSpaceInfo? VectorSpace { get; init; }
+    /// <summary>The profile's placement strategy (<c>core.automatic</c> unless an administrator chose a plugin's) and its settings values.</summary>
+    public string PlacementStrategy { get; init; } = EmbeddingPlacementHost.CoreStrategyId;
+    public IReadOnlyDictionary<string, string> PlacementSettings { get; init; } = new Dictionary<string, string>(StringComparer.Ordinal);
+    /// <summary>The model's GPU variant (another catalog id, another vector space), when it has one.</summary>
+    public string? GpuVariant { get; init; }
 }
 
 /// <summary>Where a catalog model can run on this machine (also before it is downloaded): its sizes and every device option.</summary>
@@ -439,6 +724,48 @@ public sealed record EmbeddingHardwareOverview
     public int IdleUnloadConfigured { get; init; }
     /// <summary><c>ContextIndex:Embeddings:ShareGpuWithChat</c>: idle embedding models make room for chat models on a shared GPU.</summary>
     public bool ShareGpuWithChat { get; init; }
+    /// <summary>The fallback policy that applies (<see cref="EmbeddingFallbackPolicies"/>) and the administrators' own (null: the default, pause).</summary>
+    public string FallbackPolicy { get; init; } = EmbeddingFallbackPolicies.Default;
+    public string? FallbackPolicyOwn { get; init; }
+    /// <summary>The consistency threshold that applies and the administrators' own (null: 0.999).</summary>
+    public double ConsistencyThreshold { get; init; } = EmbeddingConsistency.DefaultThreshold;
+    public double? ConsistencyThresholdOwn { get; init; }
+    /// <summary>The administrators' sessions per GPU (null: automatic).</summary>
+    public int? SessionsPerGpu { get; init; }
+    /// <summary>What automatic gives on the automatic GPU for a small (250 MB) and a large (1.2 GB) model; null without a usable GPU.</summary>
+    public int? SessionsAutomaticSmall { get; init; }
+    public int? SessionsAutomaticLarge { get; init; }
+    /// <summary>The placement strategies an administrator can choose per profile (the built-in one first).</summary>
+    public IReadOnlyList<EmbeddingPlacementStrategyInfo> PlacementStrategies { get; init; } = [];
+}
+
+/// <summary>The vector-space consistency settings in a request: the fallback policy and the threshold (null: their defaults).</summary>
+public sealed record SetEmbeddingConsistencyRequest(string? FallbackPolicy, double? Threshold);
+
+/// <summary>The sessions per GPU in a request (null: automatic).</summary>
+public sealed record SetEmbeddingSessionsRequest(int? SessionsPerGpu);
+
+/// <summary>A profile's placement strategy in a request (null or <c>core.automatic</c>: the built-in one) and its settings values.</summary>
+public sealed record SetEmbeddingPlacementRequest(string? Strategy, IReadOnlyDictionary<string, string>? Settings);
+
+/// <summary>The device a profile's vector space moves to in a request (<c>cpu</c> or <c>gpu:&lt;stable id&gt;</c>).</summary>
+public sealed record SwitchEmbeddingVectorSpaceRequest(string Device);
+
+/// <summary>The result of a change of the vector-space consistency, the sessions or the placement strategy.</summary>
+public sealed record EmbeddingSettingResult
+{
+    public bool Changed { get; init; }
+    /// <summary>The value that applies now, as text ("pause|0.999", "auto", "3", "core.automatic").</summary>
+    public string? Value { get; init; }
+}
+
+/// <summary>The result of switching a profile's vector space.</summary>
+public sealed record EmbeddingVectorSpaceSwitchResult
+{
+    public required string ProfileId { get; init; }
+    public bool Changed { get; init; }
+    /// <summary>The profile's model key now (every project of the profile embeds again under it).</summary>
+    public string? ModelKey { get; init; }
 }
 
 /// <summary>The idle time of the local embedding models in a request: minutes (0: never), or null for the configured default.</summary>
@@ -495,13 +822,18 @@ public sealed record SetEmbeddingDeviceRequest(string? Device);
 /// </summary>
 public sealed class EmbeddingHardwareService(
     EmbeddingHardwareStore store, EmbeddingHardwareProbe probe, IEmbeddingProfileStore profiles, EmbeddingService embeddings, IAuditLog audit,
-    ModelDownloadService downloads, IDataPaths paths, ContextIndexOptions options)
+    ModelDownloadService downloads, IDataPaths paths, ContextIndexOptions options, IServiceProvider? services = null)
 {
+    private EmbeddingDevicePlanner? Planner => services?.GetService<IEmbeddingDevicePlanner>() as EmbeddingDevicePlanner;
+    private EmbeddingVectorGuard? Guard => services?.GetService<EmbeddingVectorGuard>();
+    private EmbeddingPlacementHost? PlacementHost => services?.GetService<EmbeddingPlacementHost>();
+
     public async Task<EmbeddingHardwareOverview> GetOverviewAsync(AccessScope scope, bool refresh, CancellationToken cancellationToken)
     {
         RequireAdministrator(scope);
         var environment = await probe.GetAsync(refresh, cancellationToken);
         var settings = await store.GetAsync(cancellationToken);
+        if (Guard is { } guard) await guard.Store.GetAsync(cancellationToken);
         var rows = new List<EmbeddingProfileHardware>();
         foreach (var profile in await profiles.ListAsync(cancellationToken))
         {
@@ -515,13 +847,19 @@ public sealed class EmbeddingHardwareService(
                 ProfileId = profile.Id, DisplayName = profile.DisplayName, Provider = profile.Provider, Model = profile.Model, Local = local,
                 Enabled = profile.Enabled, IsDefault = profile.IsDefault, Endpoint = local ? null : profile.Endpoint,
                 Device = own?.Device, DeviceName = own?.DeviceName,
-                Plan = local ? EmbeddingHardwareResolver.Resolve(environment, settings, profile.Id, profile.Model) : null, Running = running,
+                Plan = local ? Planner?.Plan(environment, settings, profile) ?? EmbeddingHardwareResolver.Resolve(environment, settings, profile.Id, profile.Model) : null,
+                Running = running,
                 LastUnload = residency.LastUnload, UnloadsAt = residency.UnloadsAt(settings.IdleMinutes(options.Embeddings)),
                 Options = local ? EmbeddingHardwareResolver.Options(environment, profile.Model) : [],
+                VectorSpace = local ? VectorSpaceOf(profile, environment, settings, model as OnnxEmbeddingProvider) : null,
+                PlacementStrategy = settings.Placement.TryGetValue(profile.Id, out var placement) ? placement.Strategy : EmbeddingPlacementHost.CoreStrategyId,
+                PlacementSettings = placement?.Settings ?? new Dictionary<string, string>(StringComparer.Ordinal),
+                GpuVariant = local ? ModelCatalog.Find(profile.Model)?.GpuVariantId : null,
             });
         }
+        var automaticGpu = environment.GpuSelectable ? environment.AutomaticGpu : null;
         // The built-in models and those installed from Hugging Face.
-        var catalog = ModelCatalog.Available.Select(model => Compatibility(environment, settings, model.Id, new EmbeddingModelTraits(model.PreferGpu, model.TotalBytes),
+        var catalog = ModelCatalog.Available.Select(model => Compatibility(environment, settings, model.Id, new EmbeddingModelTraits(model.PreferGpu, model.TotalBytes, model.Precision),
             Installed(model.Id))).ToList();
         return new EmbeddingHardwareOverview
         {
@@ -537,7 +875,156 @@ public sealed class EmbeddingHardwareService(
             DefaultOptions = EmbeddingHardwareResolver.Options(environment, null), Catalog = catalog,
             IdleUnloadMinutes = settings.IdleMinutes(options.Embeddings), IdleUnloadOwn = settings.IdleUnloadMinutes,
             IdleUnloadConfigured = EmbeddingIdlePolicy.Clamp(options.Embeddings.IdleUnloadMinutes), ShareGpuWithChat = options.Embeddings.ShareGpuWithChat,
+            FallbackPolicy = settings.Policy, FallbackPolicyOwn = settings.FallbackPolicy, ConsistencyThreshold = settings.Threshold,
+            ConsistencyThresholdOwn = settings.ConsistencyThreshold, SessionsPerGpu = settings.SessionsPerGpu,
+            SessionsAutomaticSmall = automaticGpu is null ? null : EmbeddingSessionPolicy.Sessions(automaticGpu, 250L << 20),
+            SessionsAutomaticLarge = automaticGpu is null ? null : EmbeddingSessionPolicy.Sessions(automaticGpu, 1200L << 20),
+            PlacementStrategies = PlacementStrategies(),
         };
+    }
+
+    /// <summary>The built-in placement strategy and those of the active <c>embedding-placement</c> plugins.</summary>
+    private IReadOnlyList<EmbeddingPlacementStrategyInfo> PlacementStrategies() =>
+    [
+        new EmbeddingPlacementStrategyInfo(EmbeddingPlacementHost.CoreStrategyId, "Automatic", null, null, []),
+        .. (PlacementHost?.Available ?? []).Select(r => new EmbeddingPlacementStrategyInfo(EmbeddingPlacementHost.SafeId(r) ?? "", EmbeddingPlacementHost.SafeName(r),
+            r.PluginId, r.PluginName, EmbeddingPlacementHost.SafeSchema(r))).Where(s => s.Id.Length > 0),
+    ];
+
+    /// <summary>A profile's vector space: its device, the loaded model's guard state, the marks and every device's measured consistency.</summary>
+    private EmbeddingVectorSpaceInfo? VectorSpaceOf(EmbeddingProfile profile, EmbeddingHardwareEnvironment environment, EmbeddingHardwareSettings settings,
+        OnnxEmbeddingProvider? provider)
+    {
+        if (Guard is not { } guard) return null;
+        var space = guard.Space(profile.ModelKey);
+        var devices = new List<EmbeddingDeviceConsistencyInfo>();
+        foreach (var (device, name) in new[] { (EmbeddingDevices.Cpu, (string?)null) }.Concat(environment.Gpus.Select(g => (EmbeddingDevices.Of(g), (string?)g.Name))))
+        {
+            var probe = guard.Probe(profile.Model, device);
+            var reference = space?.ReferenceDevice ?? EmbeddingDevices.Cpu;
+            var cosine = guard.Compare(profile.Model, device, reference);
+            devices.Add(new EmbeddingDeviceConsistencyInfo(device, name, cosine?.Min, cosine?.Mean, cosine is null ? null : cosine.Value.Min >= settings.Threshold,
+                EmbeddingDevices.IsCpu(device) ? null : probe?.BatchIndependent, probe?.MeasuredAt));
+        }
+        return new EmbeddingVectorSpaceInfo
+        {
+            ModelKey = profile.ModelKey, ReferenceDevice = space?.ReferenceDevice, ReferenceDeviceName = space?.ReferenceDeviceName, Origin = space?.Origin,
+            EstablishedAt = space?.EstablishedAt, State = provider?.Residency.Loaded == true ? provider.GuardState : null,
+            Marked = services?.GetService<EmbeddingVectorMarks>()?.Count(profile.ModelKey) ?? 0, Devices = devices,
+        };
+    }
+
+    /// <summary>
+    /// Sets the fallback policy (<see cref="EmbeddingFallbackPolicies"/>; null: pause) and the consistency threshold (null: 0.999) of all local
+    /// models. Audited <c>embedding-hardware.consistency-changed</c> (old → new); applies when a model loads next.
+    /// </summary>
+    public async Task<EmbeddingSettingResult> SetConsistencyAsync(AccessScope scope, SetEmbeddingConsistencyRequest request, CancellationToken cancellationToken)
+    {
+        RequireAdministrator(scope);
+        var policy = string.IsNullOrWhiteSpace(request.FallbackPolicy) ? null : request.FallbackPolicy.Trim().ToLowerInvariant();
+        if (policy is not null && !EmbeddingFallbackPolicies.IsValid(policy)) throw Invalid("fallbackPolicy", ServiceMessages.EmbeddingFallbackPolicyInvalid);
+        if (request.Threshold is { } threshold && !EmbeddingConsistency.IsValidThreshold(threshold)) throw Invalid("threshold", ServiceMessages.EmbeddingConsistencyThresholdRange);
+        var (previous, saved) = await store.UpdateAsync(current => current with { FallbackPolicy = policy, ConsistencyThreshold = request.Threshold }, scope.DisplayName,
+            cancellationToken);
+        var changed = previous.FallbackPolicy != saved.FallbackPolicy || previous.ConsistencyThreshold != saved.ConsistencyThreshold;
+        if (changed)
+        {
+            await audit.WriteAsync(new AuditEvent
+            {
+                Actor = scope.DisplayName, ActorId = scope.UserId, Action = "embedding-hardware.consistency-changed", Target = "embeddings",
+                Details = $"{DescribeConsistency(previous)} → {DescribeConsistency(saved)}",
+            }, cancellationToken);
+        }
+        return new EmbeddingSettingResult { Changed = changed, Value = $"{saved.Policy}|{saved.Threshold.ToString(System.Globalization.CultureInfo.InvariantCulture)}" };
+    }
+
+    private static string DescribeConsistency(EmbeddingHardwareSettings settings) =>
+        $"policy {(settings.FallbackPolicy ?? "default (" + EmbeddingFallbackPolicies.Default + ")")}, threshold " +
+        (settings.ConsistencyThreshold?.ToString(System.Globalization.CultureInfo.InvariantCulture) ?? "default (" + EmbeddingConsistency.DefaultThreshold.ToString(System.Globalization.CultureInfo.InvariantCulture) + ")");
+
+    /// <summary>Sets the ONNX Runtime sessions per GPU of all local models (1-4; null: automatic). Audited <c>embedding-hardware.sessions-changed</c>; a loaded model reloads at its next call.</summary>
+    public async Task<EmbeddingSettingResult> SetSessionsAsync(AccessScope scope, int? sessions, CancellationToken cancellationToken)
+    {
+        RequireAdministrator(scope);
+        if (!EmbeddingSessionPolicy.IsValid(sessions)) throw Invalid("sessionsPerGpu", ServiceMessages.EmbeddingSessionsRange);
+        var (previous, saved) = await store.UpdateAsync(current => current with { SessionsPerGpu = sessions }, scope.DisplayName, cancellationToken);
+        var changed = previous.SessionsPerGpu != saved.SessionsPerGpu;
+        if (changed)
+        {
+            await audit.WriteAsync(new AuditEvent
+            {
+                Actor = scope.DisplayName, ActorId = scope.UserId, Action = "embedding-hardware.sessions-changed", Target = "embeddings",
+                Details = $"{previous.SessionsPerGpu?.ToString(System.Globalization.CultureInfo.InvariantCulture) ?? "auto"} → {saved.SessionsPerGpu?.ToString(System.Globalization.CultureInfo.InvariantCulture) ?? "auto"}",
+            }, cancellationToken);
+        }
+        return new EmbeddingSettingResult { Changed = changed, Value = saved.SessionsPerGpu?.ToString(System.Globalization.CultureInfo.InvariantCulture) ?? "auto" };
+    }
+
+    /// <summary>
+    /// Sets a local profile's embedding placement strategy (an active <c>embedding-placement</c> plugin's; null or <c>core.automatic</c>: the
+    /// built-in one) with its settings values, validated against the strategy's schema. Audited <c>embedding-hardware.placement-strategy-changed</c>.
+    /// </summary>
+    public async Task<EmbeddingSettingResult> SetPlacementAsync(AccessScope scope, string profileId, SetEmbeddingPlacementRequest request, CancellationToken cancellationToken)
+    {
+        RequireAdministrator(scope);
+        var profile = await profiles.GetAsync(profileId, cancellationToken)
+                      ?? throw new NotFoundException(ServiceMessages.Format(ServiceMessages.ProjectEmbeddingProfileUnknown, profileId));
+        if (!IsLocal(profile)) throw Invalid("profileId", ServiceMessages.EmbeddingDeviceNotLocal);
+        var strategy = string.IsNullOrWhiteSpace(request.Strategy) ? EmbeddingPlacementHost.CoreStrategyId : request.Strategy.Trim();
+        var values = request.Settings ?? new Dictionary<string, string>(StringComparer.Ordinal);
+        if (strategy != EmbeddingPlacementHost.CoreStrategyId)
+        {
+            var registration = (PlacementHost?.Available ?? []).FirstOrDefault(r => EmbeddingPlacementHost.SafeId(r) == strategy)
+                               ?? throw Invalid("strategy", ServiceMessages.Format(ServiceMessages.EmbeddingPlacementStrategyUnknown, strategy));
+            var environment = await probe.GetAsync(false, cancellationToken);
+            var problems = PlacementPlanValidator.ValidateSettings(EmbeddingPlacementHost.SafeSchema(registration), values, environment.Gpus.Select(g => g.StableId).ToList());
+            if (problems.Count > 0)
+                throw Invalid("settings", ServiceMessages.Format(ServiceMessages.EmbeddingPlacementSettingsInvalid, string.Join(" ", problems.Select(p => $"{p.Key}: {p.Value}"))));
+        }
+        else values = new Dictionary<string, string>(StringComparer.Ordinal);
+        var (previous, saved) = await store.UpdateAsync(current =>
+        {
+            var own = new Dictionary<string, EmbeddingPlacementSetting>(current.Placement, StringComparer.Ordinal);
+            if (strategy == EmbeddingPlacementHost.CoreStrategyId) own.Remove(profile.Id);
+            else own[profile.Id] = new EmbeddingPlacementSetting { Strategy = strategy, Settings = new Dictionary<string, string>(values, StringComparer.Ordinal) };
+            return current with { Placement = own };
+        }, scope.DisplayName, cancellationToken);
+        static string Text(EmbeddingPlacementSetting? s) => s is null ? EmbeddingPlacementHost.CoreStrategyId
+            : s.Strategy + (s.Settings.Count == 0 ? "" : " (" + string.Join(", ", s.Settings.OrderBy(v => v.Key, StringComparer.Ordinal).Select(v => $"{v.Key}={v.Value}")) + ")");
+        var before = Text(previous.Placement.GetValueOrDefault(profile.Id));
+        var after = Text(saved.Placement.GetValueOrDefault(profile.Id));
+        var changed = before != after;
+        if (changed)
+        {
+            await audit.WriteAsync(new AuditEvent
+            {
+                Actor = scope.DisplayName, ActorId = scope.UserId, Action = "embedding-hardware.placement-strategy-changed", Target = profile.Id,
+                Details = $"{before} → {after}",
+            }, cancellationToken);
+        }
+        return new EmbeddingSettingResult { Changed = changed, Value = strategy };
+    }
+
+    /// <summary>
+    /// Switches a local profile's vector space to a device (<c>cpu</c> or a usable <c>gpu:&lt;id&gt;</c>): its model key changes and every project
+    /// of the profile embeds again on that device; an earlier space of that device is reused, the previous one kept for 30 days. Audited
+    /// <c>embedding-profile.vector-space-switched</c>. Use it to move a model whose devices produce different vectors (4-bit, int8) to another device.
+    /// </summary>
+    public async Task<EmbeddingVectorSpaceSwitchResult> SwitchVectorSpaceAsync(AccessScope scope, string profileId, string? device, CancellationToken cancellationToken)
+    {
+        RequireAdministrator(scope);
+        var profile = await profiles.GetAsync(profileId, cancellationToken)
+                      ?? throw new NotFoundException(ServiceMessages.Format(ServiceMessages.ProjectEmbeddingProfileUnknown, profileId));
+        if (!IsLocal(profile)) throw Invalid("profileId", ServiceMessages.EmbeddingDeviceNotLocal);
+        var environment = await probe.GetAsync(false, cancellationToken);
+        var target = device?.Trim();
+        string? name = null;
+        if (target == EmbeddingDevices.Cpu) { }
+        else if (target is not null && environment.GpuSelectable && environment.Gpus.FirstOrDefault(g => EmbeddingDevices.Of(g) == target) is { } gpu) name = gpu.Name;
+        else throw Invalid("device", ServiceMessages.EmbeddingVectorSpaceDeviceInvalid);
+        if (Planner is not { } planner) return new EmbeddingVectorSpaceSwitchResult { ProfileId = profile.Id, ModelKey = profile.ModelKey };
+        var key = await planner.SwitchVectorSpaceAsync(profile.Id, target, name, scope.DisplayName, cancellationToken, scope.UserId);
+        return new EmbeddingVectorSpaceSwitchResult { ProfileId = profile.Id, Changed = key is not null, ModelKey = key ?? profile.ModelKey };
     }
 
     /// <summary>

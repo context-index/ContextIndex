@@ -1,0 +1,28 @@
+using ContextIndex.Core.Plugins;
+
+namespace ContextIndex.Core.Indexing;
+
+/// <summary>
+/// What a local embedding provider can run at once (the built-in ONNX provider; for the indexing pipeline's consumer side). Calls of
+/// <see cref="IEmbeddingProvider.EmbedAsync"/> are thread-safe: up to <see cref="MaxConcurrentCalls"/> concurrent passage calls keep every
+/// session busy (on a GPU each session takes one batch at a time; more calls wait for a free session). Providers without this interface are
+/// called one batch at a time.
+/// </summary>
+public interface IEmbeddingCapacity
+{
+    /// <summary>Concurrent passage calls that still add throughput (GPU: the sessions of all devices; CPU: 1, a call already uses every worker).</summary>
+    int MaxConcurrentCalls { get; }
+
+    /// <summary>The model runs on a GPU now (false: the CPU, or not loaded yet).</summary>
+    bool OnGpu { get; }
+
+    /// <summary>Padded tokens per GPU batch (the batch budget of the smallest device); 0 on the CPU.</summary>
+    int BatchTokens { get; }
+}
+
+/// <summary>
+/// Passages are not embedded now because the device at hand would produce other vectors than the ones in the profile's vector space
+/// (fallback policy "pause", or a switch of the vector space in progress). Nothing is lost: the chunks stay pending and are embedded when the
+/// device is back (a new indexing run is queued then). Queries are not affected.
+/// </summary>
+public sealed class EmbeddingPausedException(string message) : InvalidOperationException(message);

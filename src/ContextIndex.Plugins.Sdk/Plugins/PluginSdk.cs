@@ -14,13 +14,13 @@ public static class PluginSdk
 
     /// <summary>
     /// Additive revision of the plugin API within <see cref="ApiVersion"/>: <c>1.0</c> (analyzers, connectors, embedding providers, host
-    /// services), <c>1.1</c> (the <c>model-placement</c> capability). A manifest declares the revision it needs
+    /// services), <c>1.1</c> (the <c>model-placement</c> capability), <c>1.2</c> (the <c>embedding-placement</c> capability). A manifest declares the revision it needs
     /// (<c>pluginApiMinorVersion</c>); a host refuses plugins that need a newer revision than it offers. Plugins built for an older
     /// revision keep loading.
     /// </summary>
-    public const int ApiMinorVersion = 1;
+    public const int ApiMinorVersion = 2;
 
-    /// <summary>"1.1".</summary>
+    /// <summary>"1.2".</summary>
     public static string ApiVersionText => $"{ApiVersion}.{ApiMinorVersion}";
 
     /// <summary>Version of the plugin manifest format (<c>contextindex-plugin.json</c>, property <c>schemaVersion</c>).</summary>

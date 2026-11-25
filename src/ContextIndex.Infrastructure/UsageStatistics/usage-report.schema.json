@@ -90,6 +90,30 @@
           "propertyNames": { "enum": ["unsupported-os", "no-directml", "no-device", "device-missing", "load-failed", "device-lost", "gpu-memory"] },
           "additionalProperties": { "type": "integer", "minimum": 0 }
         },
+        "embeddingFallbackPolicy": {
+          "type": "object",
+          "description": "Optional (added within schema 2): the vector-space fallback policy chosen (1 for the one that applies).",
+          "propertyNames": { "enum": ["pause", "continue-mark", "switch-space"] },
+          "additionalProperties": { "type": "integer", "minimum": 0, "maximum": 1 }
+        },
+        "embeddingSessionsPerGpu": {
+          "type": "object",
+          "description": "Optional (added within schema 2): the ONNX Runtime sessions per GPU chosen (1 for auto or 1-4).",
+          "propertyNames": { "enum": ["auto", "1", "2", "3", "4"] },
+          "additionalProperties": { "type": "integer", "minimum": 0, "maximum": 1 }
+        },
+        "embeddingConsistency": {
+          "type": "object",
+          "description": "Optional (added within schema 2): consistency checks of catalog embedding models on GPUs against the CPU, per precision, GPU vendor and bucket of the minimum cosine. Counts only.",
+          "propertyNames": { "pattern": "^(fp32|fp16|q4|int8)\\.(nvidia|amd|intel|other)\\.(ge-0\\.99999|ge-0\\.9999|ge-0\\.999|ge-0\\.99|lt-0\\.99)$" },
+          "additionalProperties": { "type": "integer", "minimum": 0 }
+        },
+        "embeddingBatchIndependence": {
+          "type": "object",
+          "description": "Optional (added within schema 2): batch independence of catalog embedding models on GPUs, per precision and GPU vendor. Counts only.",
+          "propertyNames": { "pattern": "^(fp32|fp16|q4|int8)\\.(nvidia|amd|intel|other)\\.(independent|dependent)$" },
+          "additionalProperties": { "type": "integer", "minimum": 0 }
+        },
         "approvedPlugins": { "type": "integer", "minimum": 0 },
         "requestAnalytics": { "type": "boolean" }
       }

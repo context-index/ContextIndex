@@ -138,6 +138,12 @@ public static class ServiceMessages
     public const string EmbeddingDeviceNotDetected = "The GPU '{0}' was not detected on this machine.";
     public const string EmbeddingGpuUnavailable = "GPU embeddings are not available: {0}.";
     public const string EmbeddingIdleUnloadRange = "The idle time must be between 0 (never) and 10080 minutes (a week).";
+    public const string EmbeddingFallbackPolicyInvalid = "Choose \"pause\", \"continue-mark\" or \"switch-space\" (empty: pause).";
+    public const string EmbeddingConsistencyThresholdRange = "The consistency threshold must be between 0.9 and 0.999999 (empty: 0.999).";
+    public const string EmbeddingSessionsRange = "The sessions per GPU must be between 1 and 4 (empty: automatic).";
+    public const string EmbeddingPlacementStrategyUnknown = "The placement strategy '{0}' is not offered by an active plugin.";
+    public const string EmbeddingPlacementSettingsInvalid = "The settings of the placement strategy are invalid: {0}";
+    public const string EmbeddingVectorSpaceDeviceInvalid = "Choose \"cpu\" or \"gpu:<id>\" of a GPU that can run this model now.";
     public const string DirectMlAdminOnly = "Only administrators can install or remove the DirectML redistributable.";
     public const string DirectMlNotNeeded = "The DirectML redistributable is not needed here: this system's DirectML is recent enough, it is installed already, or this build or system does not use DirectML.";
     public const string DirectMlUnsupportedArchitecture = "There is no DirectML redistributable for this processor architecture.";

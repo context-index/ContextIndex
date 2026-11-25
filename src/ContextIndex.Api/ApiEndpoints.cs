@@ -318,8 +318,10 @@ public static class ApiEndpoints
                 Results.Ok(await service.SetDefaultAsync(await http.GetAccessScopeAsync(), request.Device, http.RequestAborted)))
             .Audited("embedding-hardware.default-changed")
             .WithSummary("Set the default hardware of all local embedding models: \"auto\", \"cpu\" or \"gpu:<stable id>\" of a detected GPU (validated and audited).")
-            .WithDescription("Automatic uses a discrete GPU for models made for it (the fp16 model) and the CPU otherwise. With a GPU as default, models that cannot use " +
-                             "it run on the CPU. A loaded model moves at its next embedding call without a restart; applies says when the change takes effect.")
+            .WithDescription("Automatic uses the best device: a discrete GPU for every model that runs well there (fp32, fp16 and 4-bit models) and the CPU for int8 " +
+                             "models and when no GPU is usable; a vector space whose vectors were made on another device keeps that device (reason vector-space). With " +
+                             "a GPU as default, models that cannot use it run on the CPU. A loaded model moves at its next embedding call without a restart; applies " +
+                             "says when the change takes effect.")
             .Produces<EmbeddingHardwareChangeResult>();
         admin.MapPut("/embedding-hardware/profiles/{id}", async (HttpContext http, EmbeddingHardwareService service, string id, SetEmbeddingDeviceRequest request) =>
                 Results.Ok(await service.SetProfileAsync(await http.GetAccessScopeAsync(), id, request.Device, http.RequestAborted)))
@@ -335,6 +337,38 @@ public static class ApiEndpoints
             .WithDescription("At most 10080 minutes (a week). null uses ContextIndex:Embeddings:IdleUnloadMinutes (default 15). Applies within a minute, without a restart; " +
                              "a model a call runs on is never unloaded, and the next use loads it again.")
             .Produces<EmbeddingIdleUnloadResult>();
+        admin.MapPut("/embedding-hardware/consistency", async (HttpContext http, EmbeddingHardwareService service, SetEmbeddingConsistencyRequest request) =>
+                Results.Ok(await service.SetConsistencyAsync(await http.GetAccessScopeAsync(), request, http.RequestAborted)))
+            .Audited("embedding-hardware.consistency-changed")
+            .WithSummary("Set what happens when a local model must embed on a device whose vectors differ from its vector space's (fallback policy), and the threshold (audited).")
+            .WithDescription("fallbackPolicy: \"pause\" (default: passages wait until the device that made the vectors is back, administrators are notified, embedding " +
+                             "resumes by itself), \"continue-mark\" (embed on the device at hand and embed those vectors again on the original device when it is back) or " +
+                             "\"switch-space\" (the profile moves to a vector space of the device at hand and every chunk is embedded again); null: pause. threshold: the " +
+                             "minimum cosine of the probe texts at which two devices count as producing the same vectors, 0.9-0.999999 (null: 0.999). Devices that " +
+                             "produce the same vectors (fp32 and fp16 models) always continue seamlessly. Applies when a model loads next.")
+            .Produces<EmbeddingSettingResult>();
+        admin.MapPut("/embedding-hardware/sessions", async (HttpContext http, EmbeddingHardwareService service, SetEmbeddingSessionsRequest request) =>
+                Results.Ok(await service.SetSessionsAsync(await http.GetAccessScopeAsync(), request.SessionsPerGpu, http.RequestAborted)))
+            .Audited("embedding-hardware.sessions-changed")
+            .WithSummary("Set the ONNX Runtime sessions per GPU of the local embedding models: 1-4, or null for automatic (audited).")
+            .WithDescription("Automatic: 1 on integrated GPUs; on discrete GPUs 4, 3 or 2 - as many as fit with the weights in at most a quarter of the GPU's memory " +
+                             "and twice the weights in at most a quarter of the system memory. Each session holds its own copy of the weights. A loaded model is loaded " +
+                             "again at its next call; the chat models keep priority on a shared GPU.")
+            .Produces<EmbeddingSettingResult>();
+        admin.MapPut("/embedding-hardware/profiles/{id}/placement", async (HttpContext http, EmbeddingHardwareService service, string id, SetEmbeddingPlacementRequest request) =>
+                Results.Ok(await service.SetPlacementAsync(await http.GetAccessScopeAsync(), id, request, http.RequestAborted)))
+            .Audited("embedding-hardware.placement-strategy-changed")
+            .WithSummary("Set a local profile's embedding placement strategy: null or \"core.automatic\" (built in) or the id of an active embedding-placement plugin's strategy, with its settings (audited).")
+            .WithDescription("The settings are validated against the strategy's schema (overview: placementStrategies). A plugin strategy that is missing, unlicensed, " +
+                             "slow or returns an invalid plan falls back to the built-in placement (audited as embedding-hardware.placement-fell-back).")
+            .Produces<EmbeddingSettingResult>();
+        admin.MapPost("/embedding-hardware/profiles/{id}/vector-space", async (HttpContext http, EmbeddingHardwareService service, string id, SwitchEmbeddingVectorSpaceRequest request) =>
+                Results.Ok(await service.SwitchVectorSpaceAsync(await http.GetAccessScopeAsync(), id, request.Device, http.RequestAborted)))
+            .Audited("embedding-profile.vector-space-switched")
+            .WithSummary("Switch a local profile's vector space to a device (\"cpu\" or \"gpu:<stable id>\"): its model key changes and every project of the profile is embedded again there (audited).")
+            .WithDescription("For models whose devices produce different vectors (4-bit, int8): move them to another device without mixing vectors. An earlier " +
+                             "space of that device is reused; the previous one is kept for 30 days. Indexing runs are queued for the profile's projects.")
+            .Produces<EmbeddingVectorSpaceSwitchResult>();
         admin.MapPost("/embedding-hardware/profiles/{id}/unload", async (HttpContext http, EmbeddingHardwareService service, string id) =>
                 Results.Ok(await service.UnloadAsync(await http.GetAccessScopeAsync(), id, http.RequestAborted)))
             .Audited("embedding-profile.model-unloaded")
