@@ -589,5 +589,13 @@
   "A name for the model in the answer.": "اسم للنموذج في الإجابة.",
   "The knowledge storage of the shared database: provider and size (the System monitor).": "مساحة تخزين المعرفة في قاعدة البيانات المشتركة: الموفّر والحجم (مراقب النظام).",
   "Administration → Diagnostics: version, uptime, database health and latency, counts, configuration, folders, Git, runs, errors, source policy.": "الإدارة ← التشخيص: الإصدار، ومدة التشغيل، وسلامة قاعدة البيانات وزمن استجابتها، والأعداد، والإعدادات، والمجلدات، وGit، والتشغيلات، والأخطاء، وسياسة المصادر.",
-  "Locally (on the server) it works without an API key; with --server it needs an admin key and ContextIndex:Api:AllowInfrastructureWithApiKeys.": "يعمل محليًا (على الخادم) دون مفتاح API، أما مع --server فيحتاج إلى مفتاح admin وإلى ContextIndex:Api:AllowInfrastructureWithApiKeys."
+  "Locally (on the server) it works without an API key; with --server it needs an admin key and ContextIndex:Api:AllowInfrastructureWithApiKeys.": "يعمل محليًا (على الخادم) دون مفتاح API، أما مع --server فيحتاج إلى مفتاح admin وإلى ContextIndex:Api:AllowInfrastructureWithApiKeys.",
+  "Set what happens when a model must embed on a device whose vectors differ (pause, continue-mark, switch-space) and the threshold.": "تحديد ما يحدث عندما يضطر نموذج إلى التضمين على جهاز تختلف متجهاته (pause أو continue-mark أو switch-space)، وتحديد العتبة.",
+  "An option that is not given keeps its current value. Applies when a model loads next.": "يحتفظ الخيار غير المحدد بقيمته الحالية. يسري التغيير عند تحميل النموذج في المرة التالية.",
+  "The fallback policy (default: the configuration's, pause).": "سياسة البديل (الافتراضي: سياسة الإعدادات، أي pause).",
+  "The minimum cosine of the probe texts at which two devices count as the same (default: 0.999).": "أدنى جيب تمام لنصوص الاختبار يُعَدّ عنده جهازان متطابقين (الافتراضي: 0.999).",
+  "Set the ONNX Runtime sessions per GPU of the local embedding models (auto: by model size and memory).": "تحديد عدد جلسات ONNX Runtime لكل وحدة GPU لنماذج التضمين المحلية (auto: حسب حجم النموذج والذاكرة).",
+  "Set a profile's embedding placement strategy: default (core.automatic) or an active embedding-placement plugin's strategy.": "تحديد استراتيجية توزيع التضمين لملف تعريف: default (core.automatic) أو استراتيجية إضافة embedding-placement مفعّلة.",
+  "A setting of the strategy (repeatable; embedding hardware show lists the strategies and their settings).": "إعداد من إعدادات الاستراتيجية (قابل للتكرار؛ يعرض الأمر embedding hardware show الاستراتيجيات وإعداداتها).",
+  "Move a profile's vectors to a vector space of another device (cpu or gpu:<id>); every project of the profile is embedded again.": "نقل متجهات ملف تعريف إلى فضاء متجهات جهاز آخر (cpu أو gpu:<id>)؛ ويُعاد تضمين كل مشروع يستخدم ملف التعريف."
 }
