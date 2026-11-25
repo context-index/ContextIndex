@@ -787,10 +787,10 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | `ai-models/model-editor` | all | outdated | changed: code |
 | `ai-models/status` | all | outdated | changed: code, style, text |
 | `ai-models/totals` | all | outdated | changed: code |
-| `api-access/create` | all | outdated | changed: code, style |
-| `api-access/list` | all | outdated | changed: code, style |
+| `api-access/create` | all | outdated | changed: code, style, text |
+| `api-access/list` | all | outdated | changed: code, style, text |
 | `api-access/page` | all | outdated | changed: code, style, text |
-| `api-access/secret` | all | outdated | changed: code, style |
+| `api-access/secret` | all | outdated | changed: code, style, text |
 | `api-analytics/charts` | all | outdated | changed: code |
 | `api-analytics/custom-range` | all | outdated | changed: code |
 | `api-analytics/filters` | all | outdated | changed: code |

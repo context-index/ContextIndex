@@ -58,7 +58,7 @@
 
         @if (LiveProgress is { } live)
         {
-            <Section Title="@L["IndexingNow"]" data-testid="run-progress">
+            <Section data-ui-id="indexing.runs.run-id.progress" Title="@L["IndexingNow"]" data-testid="run-progress">
                 <div role="status" aria-live="polite">
                     @if (detail.CanManage)
                     {
@@ -164,7 +164,7 @@
             </Section>
         </div>
 
-        <Section Title="@L["RunLogTitle"]" Description="@L["RunLogHint"]" Flush="true" data-testid="run-log">
+        <Section data-ui-id="indexing.runs.run-id.log" Title="@L["RunLogTitle"]" Description="@L["RunLogHint"]" Flush="true" data-testid="run-log">
             <Actions>
                 <Button Variant="ButtonVariant.Secondary" Size="ControlSize.Small" Icon="@Icons.Download" Href="@ExportUrl("json")" Download="" data-testid="export-json">@L["ExportJson"]</Button>
                 <Button Variant="ButtonVariant.Secondary" Size="ControlSize.Small" Icon="@Icons.Download" Href="@ExportUrl("csv")" Download="" data-testid="export-csv">@L["ExportCsv"]</Button>

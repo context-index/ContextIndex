@@ -5,15 +5,15 @@
 
 <PageTitle>@L["ApiKeys"] · ContextIndex</PageTitle>
 
-<div class="ci-page">
+<div class="ci-page" data-ui-id="account.api-keys">
     <PageHeader Title="@L["ApiKeys"]" Subtitle="@L["ApiKeysSubtitle"]">
         <Button Variant="ButtonVariant.Secondary" Icon="@Icons.Link" Href="/developers">@L["NavIntegrations"]</Button>
     </PageHeader>
 
     <div class="ci-page-grid ci-keys-grid">
-        <Section Title="@L["CreateApiKey"]" Description="@L["ApiKeyReadOnlyHint"]" Class="ci-keys-create" data-testid="create-api-key" ErrorCount="@Issues.Count">
+        <Section Title="@L["CreateApiKey"]" Description="@L["ApiKeyReadOnlyHint"]" Class="ci-keys-create" data-testid="create-api-key" data-ui-id="account.api-keys.create" ErrorCount="@Issues.Count">
             <ErrorSummary Issues="Issues" Attempt="ValidationAttempt" />
-            <TextField @bind-Value="name" Label="@L["Name"]" MaxLength="100" Required="true" Immediate="true" Placeholder="@L["ApiKeyNamePlaceholder"]" Id="key-name" Error="@ErrorFor("name")" />
+            <TextField @bind-Value="name" Label="@L["Name"]" MaxLength="100" Required="true" Immediate="true" Placeholder="@L["ApiKeyNamePlaceholder"]" Id="key-name" Error="@ErrorFor("name")" data-ui-id="account.api-keys.create.name" />
             <fieldset class="ci-fieldset @(HasError("projectIds") ? "ci-fieldset-invalid" : null)" id="key-project-ids"
                       aria-describedby="@(HasError("projectIds") ? "key-project-ids-error" : null)">
                 <legend>@L["Projects"] <span class="ci-muted">· @L["ApiKeyProjectsHint"]</span></legend>
@@ -28,14 +28,14 @@
                     <div class="ci-field-error" id="key-project-ids-error"><Icon Path="@Icons.ErrorCircle" Size="14" />@projectError</div>
                 }
             </fieldset>
-            <Select TValue="int" @bind-Value="expiryDays" Label="@L["Expiry"]" Id="key-expires-in-days" Error="@ErrorFor("expiresInDays")">
+            <Select TValue="int" @bind-Value="expiryDays" Label="@L["Expiry"]" Id="key-expires-in-days" Error="@ErrorFor("expiresInDays")" data-ui-id="account.api-keys.create.expiry">
                 <SelectOption Value="30">@L["ExpiresInDays", 30]</SelectOption>
                 <SelectOption Value="90">@L["ExpiresInDays", 90]</SelectOption>
                 <SelectOption Value="180">@L["ExpiresInDays", 180]</SelectOption>
                 <SelectOption Value="365">@L["ExpiresInDays", 365]</SelectOption>
                 <SelectOption Value="0">@L["NeverExpires"]</SelectOption>
             </Select>
-            <Select TValue="string" @bind-Value="access" Label="@L["ApiKeyAccess"]" Id="key-scopes" Error="@ErrorFor("scopes")" HelperText="@L["ApiKeyAccessHint"]">
+            <Select TValue="string" @bind-Value="access" Label="@L["ApiKeyAccess"]" Id="key-scopes" Error="@ErrorFor("scopes")" HelperText="@L["ApiKeyAccessHint"]" data-ui-id="account.api-keys.create.access">
                 <SelectOption Value="@ApiKeyScopes.Read">@L["ApiKeyAccessRead"]</SelectOption>
                 <SelectOption Value="@ApiKeyScopes.Write">@L["ApiKeyAccessWrite"]</SelectOption>
                 @if (CurrentScope?.IsAdministrator == true)
@@ -43,10 +43,10 @@
                     <SelectOption Value="@ApiKeyScopes.Admin">@L["ApiKeyAccessAdmin"]</SelectOption>
                 }
             </Select>
-            <Button Variant="ButtonVariant.Primary" Icon="@Icons.Plus" FullWidth="true" OnClick="CreateAsync" Loading="creating" Disabled="@string.IsNullOrWhiteSpace(name)">@L["CreateApiKey"]</Button>
+            <Button Variant="ButtonVariant.Primary" Icon="@Icons.Plus" FullWidth="true" OnClick="CreateAsync" data-ui-id="account.api-keys.create.submit" Loading="creating" Disabled="@string.IsNullOrWhiteSpace(name)">@L["CreateApiKey"]</Button>
         </Section>
 
-        <Section Title="@L["YourApiKeys"]" Flush="true" data-testid="api-key-list">
+        <Section Title="@L["YourApiKeys"]" Flush="true" data-testid="api-key-list" data-ui-id="account.api-keys.list">
             <Actions>
                 @if (CurrentScope?.IsAdministrator == true)
                 {
@@ -97,7 +97,7 @@
                                 }
                             </div>
                         </td>
-                        <td class="ci-col-md" data-testid="api-key-access">@AccessLabel(context)</td>
+                        <td class="ci-col-md" data-testid="api-key-access" data-ui-id="account.api-keys.list.access">@AccessLabel(context)</td>
                         <td class="ci-nowrap ci-col-xl">@Ui.Date(context.CreatedAt)</td>
                         <td class="ci-nowrap ci-col-lg">@(context.LastUsedAt is null ? L["NeverUsed"] : Ui.Relative(L, context.LastUsedAt))</td>
                         <td class="ci-nowrap ci-col-md">@(context.ExpiresAt is null ? L["Never"] : Ui.Date(context.ExpiresAt))</td>
