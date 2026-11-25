@@ -35,41 +35,41 @@ Pour comprendre cette page et les exemples `curl` : [Référence de l'API](../r
 
 Recherche hybride, par mots-clés ou sémantique dans un, plusieurs (project=a&project=b) ou tous les projets accessibles.
 
-Mode par défaut hybrid, 10 résultats par page (50 au maximum). Chaque projet est autorisé et interrogé dans sa propre base de données (SQLite ou PostgreSQL) ; les classements de bases différentes sont fusionnés sans comparer des scores incompatibles. Les résultats indiquent le projet, le stockage, la citation, le chemin, la plage de lignes et un extrait compact ; récupérez le texte intégral via /documents. failedProjects liste les projets dont la base de données n'a pas pu être interrogée (résultat partiel). collapseDuplicates=true fusionne les passages identiques de projets différents.
+Mode par défaut hybrid, 10 résultats par page (50 au maximum). Chaque projet est autorisé et interrogé dans sa propre base de données (SQLite ou PostgreSQL) ; les classements de bases différentes sont fusionnés sans comparer des scores incompatibles. Les résultats indiquent le projet, le stockage, la citation, le chemin, la plage de lignes et un extrait compact ; récupérez le texte intégral via /documents. failedProjects liste les projets dont la base de données n'a pas pu être interrogée (résultat partiel). collapseDuplicates=true fusionne les passages identiques de projets différents.
 
 | | |
 |---|---|
-| Accès | Lecture : tout appelant authentifié. Seuls les projets que l'appelant est autorisé à lire sont visibles ; un autre projet renvoie `404`. |
-| Authentification | Clé d'API dans `X-Api-Key` ; `Authorization: Bearer` avec une clé d'API (`cix_…`) ou un jeton d'accès OAuth (portée `contextindex.read`) ; session du navigateur (cookie `ContextIndex.Auth`) |
-| Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
+| Accès | Lecture : tout appelant authentifié. Seuls les projets que l'appelant est autorisé à lire sont visibles ; un autre projet renvoie `404`. |
+| Authentification | Clé d'API dans `X-Api-Key` ; `Authorization: Bearer` avec une clé d'API (`cix_…`) ou un jeton d'accès OAuth (portée `contextindex.read`) ; session du navigateur (cookie `ContextIndex.Auth`) |
+| Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
 
 **Paramètres**
 
 | Nom | Emplacement | Type | Obligatoire | Valeur par défaut | Description |
 |---|---|---|---|---|---|
-| `q` | requête | chaîne | oui |  | Texte de recherche : des mots, une expression, un identifiant ou un code d'erreur. La recherche hybride combine les correspondances par mots-clés (plein texte) et sémantiques (embedding). |
-| `mode` | requête | chaîne, l'une des valeurs `hybrid`, `keyword`, `semantic` | non | `hybrid` | Mode de recherche des résultats.<br/>Valeurs autorisées :<br/>- `hybrid`: Recherche par mots-clés et sémantique combinée (reciprocal rank fusion) ; repli sur la recherche par mots-clés si aucun modèle d'embedding n'est disponible.<br/>- `keyword`: Recherche plein texte uniquement (mots exacts, identifiants, codes d'erreur) ; aucun modèle d'embedding requis.<br/>- `semantic`: Similarité d'embedding uniquement (sens, paraphrases, autres langues). |
-| `project` | requête | tableau de chaînes | non |  | Id du projet (slug en minuscules). Répétez pour plusieurs projets (project=a&project=b) ; omettez-le pour tous les projets que vous pouvez lire. |
-| `kind` | requête | tableau de chaînes | non |  | Types de documents à inclure (répétez pour plusieurs), par exemple markdown, csharp, sql, typescript, yaml.<br/>Valeurs courantes :<br/>- `markdown`: Documentation Markdown<br/>- `csharp`: Fichiers source C#<br/>- `sql`: Scripts et schémas SQL<br/>- `typescript`: Fichiers source TypeScript |
+| `q` | requête | chaîne | oui |  | Texte de recherche : des mots, une expression, un identifiant ou un code d'erreur. La recherche hybride combine les correspondances par mots-clés (plein texte) et sémantiques (embedding). |
+| `mode` | requête | chaîne, l'une des valeurs `hybrid`, `keyword`, `semantic` | non | `hybrid` | Mode de recherche des résultats.<br/>Valeurs autorisées :<br/>- `hybrid`: Recherche par mots-clés et sémantique combinée (reciprocal rank fusion) ; repli sur la recherche par mots-clés si aucun modèle d'embedding n'est disponible.<br/>- `keyword`: Recherche plein texte uniquement (mots exacts, identifiants, codes d'erreur) ; aucun modèle d'embedding requis.<br/>- `semantic`: Similarité d'embedding uniquement (sens, paraphrases, autres langues). |
+| `project` | requête | tableau de chaînes | non |  | Id du projet (slug en minuscules). Répétez pour plusieurs projets (project=a&project=b) ; omettez-le pour tous les projets que vous pouvez lire. |
+| `kind` | requête | tableau de chaînes | non |  | Types de documents à inclure (répétez pour plusieurs), par exemple markdown, csharp, sql, typescript, yaml.<br/>Valeurs courantes :<br/>- `markdown`: Documentation Markdown<br/>- `csharp`: Fichiers source C#<br/>- `sql`: Scripts et schémas SQL<br/>- `typescript`: Fichiers source TypeScript |
 | `branch` | requête | chaîne | non |  | Uniquement le contenu indexé depuis cette branche Git (un fait est retenu si au moins un document de preuve provient de la branche). |
 | `pathPrefix` | requête | chaîne | non |  | Uniquement les documents dont le chemin (source/relative/path) commence par ce préfixe. |
 | `includeLinked` | requête | booléen | non | `false` | Rechercher aussi dans les projets liés aux projets demandés (dépendances de projet documentées). |
-| `approvedOnly` | requête | booléen | non | `false` | Uniquement les preuves issues de dossiers sources approuvés (gérés de façon centralisée) ; les copies de travail locales sont ignorées. |
-| `committedOnly` | requête | booléen | non | `false` | Uniquement les preuves issues de contenu Git commité ; les modifications non commitées des copies de travail sont ignorées. |
-| `page` | requête | entier (int32) | non | `1` | Page de résultats, à partir de 1.<br/>Plage : de 1 à la limite du serveur. |
-| `pageSize` | requête | entier (int32) | non | `10` | Résultats par page (10 par défaut, 50 au maximum par défaut). La limite du serveur (paramètres système) s'applique ; les valeurs supérieures y sont ramenées.<br/>Plage : de 1 à 50. |
+| `approvedOnly` | requête | booléen | non | `false` | Uniquement les preuves issues de dossiers sources approuvés (gérés de façon centralisée) ; les copies de travail locales sont ignorées. |
+| `committedOnly` | requête | booléen | non | `false` | Uniquement les preuves issues de contenu Git commité ; les modifications non commitées des copies de travail sont ignorées. |
+| `page` | requête | entier (int32) | non | `1` | Page de résultats, à partir de 1.<br/>Plage : de 1 à la limite du serveur. |
+| `pageSize` | requête | entier (int32) | non | `10` | Résultats par page (10 par défaut, 50 au maximum par défaut). La limite du serveur (paramètres système) s'applique ; les valeurs supérieures y sont ramenées.<br/>Plage : de 1 à 50. |
 | `collapseDuplicates` | requête | booléen | non | `false` | Fusionner en un seul résultat les passages identiques trouvés dans plusieurs projets. |
 
 **Réponses**
 
 | Statut | Signification | Corps |
 |---|---|---|
-| `200` | OK | `application/json` : [`SearchResponse`](#schema-searchresponse) |
-| `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `401` | Non autorisé | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `403` | Interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `404` | Introuvable | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `429` | Trop de requêtes | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `200` | OK | `application/json` : [`SearchResponse`](#schema-searchresponse) |
+| `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `401` | Non autorisé | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `403` | Interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `404` | Introuvable | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `429` | Trop de requêtes | `application/problem+json` : [détails du problème](../errors#the-format) |
 
 **Exemple**
 
@@ -84,30 +84,30 @@ Lire un document (pagination par plages de lignes).
 
 | | |
 |---|---|
-| Accès | Lecture : tout appelant authentifié. Seuls les projets que l'appelant est autorisé à lire sont visibles ; un autre projet renvoie `404`. |
-| Authentification | Clé d'API dans `X-Api-Key` ; `Authorization: Bearer` avec une clé d'API (`cix_…`) ou un jeton d'accès OAuth (portée `contextindex.read`) ; session du navigateur (cookie `ContextIndex.Auth`) |
-| Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
+| Accès | Lecture : tout appelant authentifié. Seuls les projets que l'appelant est autorisé à lire sont visibles ; un autre projet renvoie `404`. |
+| Authentification | Clé d'API dans `X-Api-Key` ; `Authorization: Bearer` avec une clé d'API (`cix_…`) ou un jeton d'accès OAuth (portée `contextindex.read`) ; session du navigateur (cookie `ContextIndex.Auth`) |
+| Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
 
 **Paramètres**
 
 | Nom | Emplacement | Type | Obligatoire | Valeur par défaut | Description |
 |---|---|---|---|---|---|
-| `id` | chemin | entier (int64) | oui |  | Id du document (documentId dans les résultats de recherche).<br/>Plage : de 1 à la limite du serveur. |
-| `startLine` | requête | entier (int32) | non | `1` | Première ligne à renvoyer (à partir de 1).<br/>Plage : de 1 à la limite du serveur. |
-| `endLine` | requête | entier (int32) | non |  | Dernière ligne à renvoyer (incluse). Omettez-la pour lire maxLines lignes à partir de startLine.<br/>Plage : de 1 à la limite du serveur. |
-| `maxLines` | requête | entier (int32) | non | `400` | Lignes par page lorsque endLine est omis (400 par défaut, 2000 au maximum).<br/>Plage : de 1 à 2000. |
+| `id` | chemin | entier (int64) | oui |  | Id du document (documentId dans les résultats de recherche).<br/>Plage : de 1 à la limite du serveur. |
+| `startLine` | requête | entier (int32) | non | `1` | Première ligne à renvoyer (à partir de 1).<br/>Plage : de 1 à la limite du serveur. |
+| `endLine` | requête | entier (int32) | non |  | Dernière ligne à renvoyer (incluse). Omettez-la pour lire maxLines lignes à partir de startLine.<br/>Plage : de 1 à la limite du serveur. |
+| `maxLines` | requête | entier (int32) | non | `400` | Lignes par page lorsque endLine est omis (400 par défaut, 2000 au maximum).<br/>Plage : de 1 à 2000. |
 | `outline` | requête | booléen | non | `false` | Inclure le plan du document (titres avec numéros de ligne). |
 
 **Réponses**
 
 | Statut | Signification | Corps |
 |---|---|---|
-| `200` | OK | `application/json` : [`DocumentContent`](#schema-documentcontent) |
-| `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `401` | Non autorisé | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `403` | Interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `404` | Introuvable | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `429` | Trop de requêtes | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `200` | OK | `application/json` : [`DocumentContent`](#schema-documentcontent) |
+| `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `401` | Non autorisé | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `403` | Interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `404` | Introuvable | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `429` | Trop de requêtes | `application/problem+json` : [détails du problème](../errors#the-format) |
 
 **Exemple**
 
@@ -122,31 +122,31 @@ Lire un document par projet et chemin.
 
 | | |
 |---|---|
-| Accès | Lecture : tout appelant authentifié. Seuls les projets que l'appelant est autorisé à lire sont visibles ; un autre projet renvoie `404`. |
-| Authentification | Clé d'API dans `X-Api-Key` ; `Authorization: Bearer` avec une clé d'API (`cix_…`) ou un jeton d'accès OAuth (portée `contextindex.read`) ; session du navigateur (cookie `ContextIndex.Auth`) |
-| Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
+| Accès | Lecture : tout appelant authentifié. Seuls les projets que l'appelant est autorisé à lire sont visibles ; un autre projet renvoie `404`. |
+| Authentification | Clé d'API dans `X-Api-Key` ; `Authorization: Bearer` avec une clé d'API (`cix_…`) ou un jeton d'accès OAuth (portée `contextindex.read`) ; session du navigateur (cookie `ContextIndex.Auth`) |
+| Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
 
 **Paramètres**
 
 | Nom | Emplacement | Type | Obligatoire | Valeur par défaut | Description |
 |---|---|---|---|---|---|
 | `projectId` | chemin | chaîne | oui |  | Id du projet (slug en minuscules, l'id affiché sous Projets). |
-| `path` | requête | chaîne | oui |  | Chemin du document : source/relative/path ou relative/path au sein du projet. |
-| `startLine` | requête | entier (int32) | non | `1` | Première ligne à renvoyer (à partir de 1).<br/>Plage : de 1 à la limite du serveur. |
-| `endLine` | requête | entier (int32) | non |  | Dernière ligne à renvoyer (incluse). Omettez-la pour lire maxLines lignes à partir de startLine.<br/>Plage : de 1 à la limite du serveur. |
-| `maxLines` | requête | entier (int32) | non | `400` | Lignes par page lorsque endLine est omis (400 par défaut, 2000 au maximum).<br/>Plage : de 1 à 2000. |
+| `path` | requête | chaîne | oui |  | Chemin du document : source/relative/path ou relative/path au sein du projet. |
+| `startLine` | requête | entier (int32) | non | `1` | Première ligne à renvoyer (à partir de 1).<br/>Plage : de 1 à la limite du serveur. |
+| `endLine` | requête | entier (int32) | non |  | Dernière ligne à renvoyer (incluse). Omettez-la pour lire maxLines lignes à partir de startLine.<br/>Plage : de 1 à la limite du serveur. |
+| `maxLines` | requête | entier (int32) | non | `400` | Lignes par page lorsque endLine est omis (400 par défaut, 2000 au maximum).<br/>Plage : de 1 à 2000. |
 | `outline` | requête | booléen | non | `false` | Inclure le plan du document (titres avec numéros de ligne). |
 
 **Réponses**
 
 | Statut | Signification | Corps |
 |---|---|---|
-| `200` | OK | `application/json` : [`DocumentContent`](#schema-documentcontent) |
-| `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `401` | Non autorisé | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `403` | Interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `404` | Introuvable | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `429` | Trop de requêtes | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `200` | OK | `application/json` : [`DocumentContent`](#schema-documentcontent) |
+| `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `401` | Non autorisé | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `403` | Interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `404` | Introuvable | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `429` | Trop de requêtes | `application/problem+json` : [détails du problème](../errors#the-format) |
 
 **Exemple**
 
@@ -161,9 +161,9 @@ Lister les documents indexés d'un projet.
 
 | | |
 |---|---|
-| Accès | Lecture : tout appelant authentifié. Seuls les projets que l'appelant est autorisé à lire sont visibles ; un autre projet renvoie `404`. |
-| Authentification | Clé d'API dans `X-Api-Key` ; `Authorization: Bearer` avec une clé d'API (`cix_…`) ou un jeton d'accès OAuth (portée `contextindex.read`) ; session du navigateur (cookie `ContextIndex.Auth`) |
-| Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
+| Accès | Lecture : tout appelant authentifié. Seuls les projets que l'appelant est autorisé à lire sont visibles ; un autre projet renvoie `404`. |
+| Authentification | Clé d'API dans `X-Api-Key` ; `Authorization: Bearer` avec une clé d'API (`cix_…`) ou un jeton d'accès OAuth (portée `contextindex.read`) ; session du navigateur (cookie `ContextIndex.Auth`) |
+| Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
 
 **Paramètres**
 
@@ -173,19 +173,19 @@ Lister les documents indexés d'un projet.
 | `sourceId` | requête | chaîne (uuid) | non |  | Uniquement les documents de ce dossier source (id du dossier dans la configuration du projet). |
 | `pathPrefix` | requête | chaîne | non |  | Uniquement les documents dont le chemin (source/relative/path) commence par ce préfixe. |
 | `kind` | requête | chaîne | non |  | Uniquement les documents de ce type, par exemple markdown, csharp ou sql. |
-| `offset` | requête | entier (int32) | non | `0` | Nombre d'éléments à ignorer (pagination).<br/>Plage : de 0 à la limite du serveur. |
-| `limit` | requête | entier (int32) | non | `100` | Documents par page (500 au maximum).<br/>Plage : de 1 à 500. |
+| `offset` | requête | entier (int32) | non | `0` | Nombre d'éléments à ignorer (pagination).<br/>Plage : de 0 à la limite du serveur. |
+| `limit` | requête | entier (int32) | non | `100` | Documents par page (500 au maximum).<br/>Plage : de 1 à 500. |
 
 **Réponses**
 
 | Statut | Signification | Corps |
 |---|---|---|
-| `200` | OK | `application/json` : tableau de [`DocumentSummary`](#schema-documentsummary) |
-| `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `401` | Non autorisé | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `403` | Interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `404` | Introuvable | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `429` | Trop de requêtes | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `200` | OK | `application/json` : tableau de [`DocumentSummary`](#schema-documentsummary) |
+| `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `401` | Non autorisé | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `403` | Interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `404` | Introuvable | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `429` | Trop de requêtes | `application/problem+json` : [détails du problème](../errors#the-format) |
 
 **Exemple**
 
@@ -200,31 +200,31 @@ Hiérarchie de la documentation avec détection des parents manquants/ambigus.
 
 | | |
 |---|---|
-| Accès | Lecture : tout appelant authentifié. Seuls les projets que l'appelant est autorisé à lire sont visibles ; un autre projet renvoie `404`. |
-| Authentification | Clé d'API dans `X-Api-Key` ; `Authorization: Bearer` avec une clé d'API (`cix_…`) ou un jeton d'accès OAuth (portée `contextindex.read`) ; session du navigateur (cookie `ContextIndex.Auth`) |
-| Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
+| Accès | Lecture : tout appelant authentifié. Seuls les projets que l'appelant est autorisé à lire sont visibles ; un autre projet renvoie `404`. |
+| Authentification | Clé d'API dans `X-Api-Key` ; `Authorization: Bearer` avec une clé d'API (`cix_…`) ou un jeton d'accès OAuth (portée `contextindex.read`) ; session du navigateur (cookie `ContextIndex.Auth`) |
+| Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
 
 **Paramètres**
 
 | Nom | Emplacement | Type | Obligatoire | Valeur par défaut | Description |
 |---|---|---|---|---|---|
 | `projectId` | chemin | chaîne | oui |  | Id du projet (slug en minuscules, l'id affiché sous Projets). |
-| `documentId` | requête | entier (int64) | non |  | Uniquement la hiérarchie sous ce document.<br/>Plage : de 1 à la limite du serveur. |
+| `documentId` | requête | entier (int64) | non |  | Uniquement la hiérarchie sous ce document.<br/>Plage : de 1 à la limite du serveur. |
 | `numberingPrefix` | requête | chaîne | non |  | Uniquement les sections dont la numérotation commence par ce préfixe (par exemple 3.2 pour le chapitre 3.2 et ses sous-chapitres). |
 | `includeUnnumbered` | requête | booléen | non | `false` | Inclure aussi les sections sans numérotation. |
-| `maxDepth` | requête | entier (int32) | non | `6` | Niveau de hiérarchie le plus profond à renvoyer.<br/>Plage : de 1 à la limite du serveur. |
-| `maxNodes` | requête | entier (int32) | non | `500` | Nombre maximal de sections dans la hiérarchie.<br/>Plage : de 1 à la limite du serveur. |
+| `maxDepth` | requête | entier (int32) | non | `6` | Niveau de hiérarchie le plus profond à renvoyer.<br/>Plage : de 1 à la limite du serveur. |
+| `maxNodes` | requête | entier (int32) | non | `500` | Nombre maximal de sections dans la hiérarchie.<br/>Plage : de 1 à la limite du serveur. |
 
 **Réponses**
 
 | Statut | Signification | Corps |
 |---|---|---|
-| `200` | OK | `application/json` : [`HierarchyResponse`](#schema-hierarchyresponse) |
-| `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `401` | Non autorisé | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `403` | Interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `404` | Introuvable | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `429` | Trop de requêtes | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `200` | OK | `application/json` : [`HierarchyResponse`](#schema-hierarchyresponse) |
+| `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `401` | Non autorisé | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `403` | Interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `404` | Introuvable | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `429` | Trop de requêtes | `application/problem+json` : [détails du problème](../errors#the-format) |
 
 **Exemple**
 
@@ -241,34 +241,34 @@ branch, approvedOnly et committedOnly ne conservent que les entités ayant au mo
 
 | | |
 |---|---|
-| Accès | Lecture : tout appelant authentifié. Seuls les projets que l'appelant est autorisé à lire sont visibles ; un autre projet renvoie `404`. |
-| Authentification | Clé d'API dans `X-Api-Key` ; `Authorization: Bearer` avec une clé d'API (`cix_…`) ou un jeton d'accès OAuth (portée `contextindex.read`) ; session du navigateur (cookie `ContextIndex.Auth`) |
-| Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
+| Accès | Lecture : tout appelant authentifié. Seuls les projets que l'appelant est autorisé à lire sont visibles ; un autre projet renvoie `404`. |
+| Authentification | Clé d'API dans `X-Api-Key` ; `Authorization: Bearer` avec une clé d'API (`cix_…`) ou un jeton d'accès OAuth (portée `contextindex.read`) ; session du navigateur (cookie `ContextIndex.Auth`) |
+| Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
 
 **Paramètres**
 
 | Nom | Emplacement | Type | Obligatoire | Valeur par défaut | Description |
 |---|---|---|---|---|---|
-| `name` | requête | chaîne | non |  | Nom d'entité ou partie de celui-ci (exact=true : le nom complet). |
-| `kind` | requête | tableau de chaînes | non |  | Types d'entités à inclure (répétez pour plusieurs), par exemple table, view, class, interface, method, endpoint, feature.<br/>Valeurs courantes :<br/>- `table`: Tables de base de données<br/>- `class`: Classes<br/>- `method`: Méthodes et fonctions<br/>- `endpoint`: Points de terminaison HTTP<br/>- `feature`: Fonctionnalités documentées |
-| `project` | requête | tableau de chaînes | non |  | Id du projet (slug en minuscules). Répétez pour plusieurs projets (project=a&project=b) ; omettez-le pour tous les projets que vous pouvez lire. |
+| `name` | requête | chaîne | non |  | Nom d'entité ou partie de celui-ci (exact=true : le nom complet). |
+| `kind` | requête | tableau de chaînes | non |  | Types d'entités à inclure (répétez pour plusieurs), par exemple table, view, class, interface, method, endpoint, feature.<br/>Valeurs courantes :<br/>- `table`: Tables de base de données<br/>- `class`: Classes<br/>- `method`: Méthodes et fonctions<br/>- `endpoint`: Points de terminaison HTTP<br/>- `feature`: Fonctionnalités documentées |
+| `project` | requête | tableau de chaînes | non |  | Id du projet (slug en minuscules). Répétez pour plusieurs projets (project=a&project=b) ; omettez-le pour tous les projets que vous pouvez lire. |
 | `exact` | requête | booléen | non | `false` | Correspondance sur le nom complet plutôt que sur une partie. |
-| `page` | requête | entier (int32) | non | `1` | Page de résultats, à partir de 1.<br/>Plage : de 1 à la limite du serveur. |
-| `pageSize` | requête | entier (int32) | non | `25` | Entités par page.<br/>Plage : de 1 à 100. |
+| `page` | requête | entier (int32) | non | `1` | Page de résultats, à partir de 1.<br/>Plage : de 1 à la limite du serveur. |
+| `pageSize` | requête | entier (int32) | non | `25` | Entités par page.<br/>Plage : de 1 à 100. |
 | `branch` | requête | chaîne | non |  | Uniquement le contenu indexé depuis cette branche Git (un fait est retenu si au moins un document de preuve provient de la branche). |
-| `approvedOnly` | requête | booléen | non | `false` | Uniquement les preuves issues de dossiers sources approuvés (gérés de façon centralisée) ; les copies de travail locales sont ignorées. |
-| `committedOnly` | requête | booléen | non | `false` | Uniquement les preuves issues de contenu Git commité ; les modifications non commitées des copies de travail sont ignorées. |
+| `approvedOnly` | requête | booléen | non | `false` | Uniquement les preuves issues de dossiers sources approuvés (gérés de façon centralisée) ; les copies de travail locales sont ignorées. |
+| `committedOnly` | requête | booléen | non | `false` | Uniquement les preuves issues de contenu Git commité ; les modifications non commitées des copies de travail sont ignorées. |
 
 **Réponses**
 
 | Statut | Signification | Corps |
 |---|---|---|
-| `200` | OK | `application/json` : [`EntitySearchResponse`](#schema-entitysearchresponse) |
-| `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `401` | Non autorisé | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `403` | Interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `404` | Introuvable | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `429` | Trop de requêtes | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `200` | OK | `application/json` : [`EntitySearchResponse`](#schema-entitysearchresponse) |
+| `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `401` | Non autorisé | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `403` | Interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `404` | Introuvable | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `429` | Trop de requêtes | `application/problem+json` : [détails du problème](../errors#the-format) |
 
 **Exemple**
 
@@ -281,37 +281,37 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 
 Définitions de l'entité et relations directes.
 
-Par défaut, les faits vérifiés et documentés sont utilisés ; minimumCertainty=verified|documented|inferred (ou includeInferred=true) modifie ce comportement. branch, approvedOnly et committedOnly filtrent les faits selon leurs documents de preuve : un fait est retenu si au moins un document de preuve passe le filtre, et seules les preuves retenues sont renvoyées. Les emplacements de preuve portent scope (local/approved), branch, commit et uncommitted ; les résultats étayés uniquement par des preuves non commitées ou locales sont marqués uncommittedOnly / localOnly.
+Par défaut, les faits vérifiés et documentés sont utilisés ; minimumCertainty=verified|documented|inferred (ou includeInferred=true) modifie ce comportement. branch, approvedOnly et committedOnly filtrent les faits selon leurs documents de preuve : un fait est retenu si au moins un document de preuve passe le filtre, et seules les preuves retenues sont renvoyées. Les emplacements de preuve portent scope (local/approved), branch, commit et uncommitted ; les résultats étayés uniquement par des preuves non commitées ou locales sont marqués uncommittedOnly / localOnly.
 
 | | |
 |---|---|
-| Accès | Lecture : tout appelant authentifié. Seuls les projets que l'appelant est autorisé à lire sont visibles ; un autre projet renvoie `404`. |
-| Authentification | Clé d'API dans `X-Api-Key` ; `Authorization: Bearer` avec une clé d'API (`cix_…`) ou un jeton d'accès OAuth (portée `contextindex.read`) ; session du navigateur (cookie `ContextIndex.Auth`) |
-| Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
+| Accès | Lecture : tout appelant authentifié. Seuls les projets que l'appelant est autorisé à lire sont visibles ; un autre projet renvoie `404`. |
+| Authentification | Clé d'API dans `X-Api-Key` ; `Authorization: Bearer` avec une clé d'API (`cix_…`) ou un jeton d'accès OAuth (portée `contextindex.read`) ; session du navigateur (cookie `ContextIndex.Auth`) |
+| Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
 
 **Paramètres**
 
 | Nom | Emplacement | Type | Obligatoire | Valeur par défaut | Description |
 |---|---|---|---|---|---|
 | `key` | requête | chaîne | oui |  | Clé d'entité (key dans les résultats de /entities, par exemple table:sales.orders) ou nom d'entité non ambigu. |
-| `project` | requête | tableau de chaînes | non |  | Id du projet (slug en minuscules). Répétez pour plusieurs projets (project=a&project=b) ; omettez-le pour tous les projets que vous pouvez lire. |
+| `project` | requête | tableau de chaînes | non |  | Id du projet (slug en minuscules). Répétez pour plusieurs projets (project=a&project=b) ; omettez-le pour tous les projets que vous pouvez lire. |
 | `includeInferred` | requête | booléen | non | `false` | Utiliser aussi les faits déduits (conventions de nommage, correspondances non résolues). Équivaut à minimumCertainty=inferred. |
-| `limit` | requête | entier (int32) | non | `50` | Nombre maximal de relations par sens.<br/>Plage : de 1 à la limite du serveur. |
+| `limit` | requête | entier (int32) | non | `50` | Nombre maximal de relations par sens.<br/>Plage : de 1 à la limite du serveur. |
 | `branch` | requête | chaîne | non |  | Uniquement le contenu indexé depuis cette branche Git (un fait est retenu si au moins un document de preuve provient de la branche). |
-| `approvedOnly` | requête | booléen | non | `false` | Uniquement les preuves issues de dossiers sources approuvés (gérés de façon centralisée) ; les copies de travail locales sont ignorées. |
-| `committedOnly` | requête | booléen | non | `false` | Uniquement les preuves issues de contenu Git commité ; les modifications non commitées des copies de travail sont ignorées. |
-| `minimumCertainty` | requête | chaîne, l'une des valeurs `verified`, `documented`, `inferred` | non | `documented` | Niveau de certitude minimal des faits à utiliser.<br/>Valeurs autorisées :<br/>- `verified`: Uniquement les faits vérifiés à partir du code ou du schéma (symboles résolus, clés étrangères).<br/>- `documented`: Faits vérifiés et faits énoncés dans la documentation (par défaut).<br/>- `inferred`: Également les faits déduits (conventions de nommage, heuristiques) ; remplace includeInferred. |
+| `approvedOnly` | requête | booléen | non | `false` | Uniquement les preuves issues de dossiers sources approuvés (gérés de façon centralisée) ; les copies de travail locales sont ignorées. |
+| `committedOnly` | requête | booléen | non | `false` | Uniquement les preuves issues de contenu Git commité ; les modifications non commitées des copies de travail sont ignorées. |
+| `minimumCertainty` | requête | chaîne, l'une des valeurs `verified`, `documented`, `inferred` | non | `documented` | Niveau de certitude minimal des faits à utiliser.<br/>Valeurs autorisées :<br/>- `verified`: Uniquement les faits vérifiés à partir du code ou du schéma (symboles résolus, clés étrangères).<br/>- `documented`: Faits vérifiés et faits énoncés dans la documentation (par défaut).<br/>- `inferred`: Également les faits déduits (conventions de nommage, heuristiques) ; remplace includeInferred. |
 
 **Réponses**
 
 | Statut | Signification | Corps |
 |---|---|---|
-| `200` | OK | `application/json` : [`EntityDetails`](#schema-entitydetails) |
-| `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `401` | Non autorisé | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `403` | Interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `404` | Introuvable | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `429` | Trop de requêtes | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `200` | OK | `application/json` : [`EntityDetails`](#schema-entitydetails) |
+| `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `401` | Non autorisé | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `403` | Interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `404` | Introuvable | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `429` | Trop de requêtes | `application/problem+json` : [détails du problème](../errors#the-format) |
 
 **Exemple**
 
@@ -324,36 +324,36 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 
 Détails consolidés de la table/vue.
 
-Par défaut, les faits vérifiés et documentés sont utilisés ; minimumCertainty=verified|documented|inferred (ou includeInferred=true) modifie ce comportement. branch, approvedOnly et committedOnly filtrent les faits selon leurs documents de preuve : un fait est retenu si au moins un document de preuve passe le filtre, et seules les preuves retenues sont renvoyées. Les emplacements de preuve portent scope (local/approved), branch, commit et uncommitted ; les résultats étayés uniquement par des preuves non commitées ou locales sont marqués uncommittedOnly / localOnly.
+Par défaut, les faits vérifiés et documentés sont utilisés ; minimumCertainty=verified|documented|inferred (ou includeInferred=true) modifie ce comportement. branch, approvedOnly et committedOnly filtrent les faits selon leurs documents de preuve : un fait est retenu si au moins un document de preuve passe le filtre, et seules les preuves retenues sont renvoyées. Les emplacements de preuve portent scope (local/approved), branch, commit et uncommitted ; les résultats étayés uniquement par des preuves non commitées ou locales sont marqués uncommittedOnly / localOnly.
 
 | | |
 |---|---|
-| Accès | Lecture : tout appelant authentifié. Seuls les projets que l'appelant est autorisé à lire sont visibles ; un autre projet renvoie `404`. |
-| Authentification | Clé d'API dans `X-Api-Key` ; `Authorization: Bearer` avec une clé d'API (`cix_…`) ou un jeton d'accès OAuth (portée `contextindex.read`) ; session du navigateur (cookie `ContextIndex.Auth`) |
-| Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
+| Accès | Lecture : tout appelant authentifié. Seuls les projets que l'appelant est autorisé à lire sont visibles ; un autre projet renvoie `404`. |
+| Authentification | Clé d'API dans `X-Api-Key` ; `Authorization: Bearer` avec une clé d'API (`cix_…`) ou un jeton d'accès OAuth (portée `contextindex.read`) ; session du navigateur (cookie `ContextIndex.Auth`) |
+| Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
 
 **Paramètres**
 
 | Nom | Emplacement | Type | Obligatoire | Valeur par défaut | Description |
 |---|---|---|---|---|---|
 | `name` | chemin | chaîne | oui |  | Nom de la table ou de la vue, éventuellement avec le schéma. |
-| `project` | requête | tableau de chaînes | non |  | Id du projet (slug en minuscules). Répétez pour plusieurs projets (project=a&project=b) ; omettez-le pour tous les projets que vous pouvez lire. |
+| `project` | requête | tableau de chaînes | non |  | Id du projet (slug en minuscules). Répétez pour plusieurs projets (project=a&project=b) ; omettez-le pour tous les projets que vous pouvez lire. |
 | `includeInferred` | requête | booléen | non | `false` | Utiliser aussi les faits déduits (conventions de nommage, correspondances non résolues). Équivaut à minimumCertainty=inferred. |
 | `branch` | requête | chaîne | non |  | Uniquement le contenu indexé depuis cette branche Git (un fait est retenu si au moins un document de preuve provient de la branche). |
-| `approvedOnly` | requête | booléen | non | `false` | Uniquement les preuves issues de dossiers sources approuvés (gérés de façon centralisée) ; les copies de travail locales sont ignorées. |
-| `committedOnly` | requête | booléen | non | `false` | Uniquement les preuves issues de contenu Git commité ; les modifications non commitées des copies de travail sont ignorées. |
-| `minimumCertainty` | requête | chaîne, l'une des valeurs `verified`, `documented`, `inferred` | non | `documented` | Niveau de certitude minimal des faits à utiliser.<br/>Valeurs autorisées :<br/>- `verified`: Uniquement les faits vérifiés à partir du code ou du schéma (symboles résolus, clés étrangères).<br/>- `documented`: Faits vérifiés et faits énoncés dans la documentation (par défaut).<br/>- `inferred`: Également les faits déduits (conventions de nommage, heuristiques) ; remplace includeInferred. |
+| `approvedOnly` | requête | booléen | non | `false` | Uniquement les preuves issues de dossiers sources approuvés (gérés de façon centralisée) ; les copies de travail locales sont ignorées. |
+| `committedOnly` | requête | booléen | non | `false` | Uniquement les preuves issues de contenu Git commité ; les modifications non commitées des copies de travail sont ignorées. |
+| `minimumCertainty` | requête | chaîne, l'une des valeurs `verified`, `documented`, `inferred` | non | `documented` | Niveau de certitude minimal des faits à utiliser.<br/>Valeurs autorisées :<br/>- `verified`: Uniquement les faits vérifiés à partir du code ou du schéma (symboles résolus, clés étrangères).<br/>- `documented`: Faits vérifiés et faits énoncés dans la documentation (par défaut).<br/>- `inferred`: Également les faits déduits (conventions de nommage, heuristiques) ; remplace includeInferred. |
 
 **Réponses**
 
 | Statut | Signification | Corps |
 |---|---|---|
-| `200` | OK | `application/json` : [`TableDetails`](#schema-tabledetails) |
-| `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `401` | Non autorisé | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `403` | Interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `404` | Introuvable | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `429` | Trop de requêtes | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `200` | OK | `application/json` : [`TableDetails`](#schema-tabledetails) |
+| `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `401` | Non autorisé | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `403` | Interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `404` | Introuvable | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `429` | Trop de requêtes | `application/problem+json` : [détails du problème](../errors#the-format) |
 
 **Exemple**
 
@@ -366,41 +366,41 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 
 Parcours des dépendances sur plusieurs niveaux.
 
-Par défaut, les faits vérifiés et documentés sont utilisés ; minimumCertainty=verified|documented|inferred (ou includeInferred=true) modifie ce comportement. branch, approvedOnly et committedOnly filtrent les faits selon leurs documents de preuve : un fait est retenu si au moins un document de preuve passe le filtre, et seules les preuves retenues sont renvoyées. Les emplacements de preuve portent scope (local/approved), branch, commit et uncommitted ; les résultats étayés uniquement par des preuves non commitées ou locales sont marqués uncommittedOnly / localOnly.
+Par défaut, les faits vérifiés et documentés sont utilisés ; minimumCertainty=verified|documented|inferred (ou includeInferred=true) modifie ce comportement. branch, approvedOnly et committedOnly filtrent les faits selon leurs documents de preuve : un fait est retenu si au moins un document de preuve passe le filtre, et seules les preuves retenues sont renvoyées. Les emplacements de preuve portent scope (local/approved), branch, commit et uncommitted ; les résultats étayés uniquement par des preuves non commitées ou locales sont marqués uncommittedOnly / localOnly.
 
 | | |
 |---|---|
-| Accès | Lecture : tout appelant authentifié. Seuls les projets que l'appelant est autorisé à lire sont visibles ; un autre projet renvoie `404`. |
-| Authentification | Clé d'API dans `X-Api-Key` ; `Authorization: Bearer` avec une clé d'API (`cix_…`) ou un jeton d'accès OAuth (portée `contextindex.read`) ; session du navigateur (cookie `ContextIndex.Auth`) |
-| Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
+| Accès | Lecture : tout appelant authentifié. Seuls les projets que l'appelant est autorisé à lire sont visibles ; un autre projet renvoie `404`. |
+| Authentification | Clé d'API dans `X-Api-Key` ; `Authorization: Bearer` avec une clé d'API (`cix_…`) ou un jeton d'accès OAuth (portée `contextindex.read`) ; session du navigateur (cookie `ContextIndex.Auth`) |
+| Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
 
 **Paramètres**
 
 | Nom | Emplacement | Type | Obligatoire | Valeur par défaut | Description |
 |---|---|---|---|---|---|
 | `key` | requête | chaîne | oui |  | Clé d'entité (key dans les résultats de /entities, par exemple table:sales.orders) ou nom d'entité non ambigu. |
-| `direction` | requête | chaîne, l'une des valeurs `downstream`, `upstream`, `both` | non | `downstream` | Sens de parcours des relations.<br/>Valeurs autorisées :<br/>- `downstream`: Ce dont dépend l'entité (appels, lectures, références).<br/>- `upstream`: Ce qui dépend de l'entité (appelants, lecteurs).<br/>- `both`: Les deux sens. |
-| `depth` | requête | entier (int32) | non |  | Niveaux de relations à suivre depuis le point de départ (3 par défaut pour les traces, 1-2 dans l'explorateur). La limite du serveur (paramètres système) s'applique ; les valeurs supérieures y sont ramenées.<br/>Plage : de 1 à 8. |
-| `relationKind` | requête | tableau de chaînes | non |  | Uniquement les relations de ces types (répétez), par exemple calls, reads, writes, references, foreign_key, depends_on.<br/>Valeurs courantes :<br/>- `calls`: Appels de méthodes<br/>- `reads`: Lectures de tables ou de vues<br/>- `writes`: Écritures dans des tables<br/>- `references`: Références de types et de symboles<br/>- `foreign_key`: Clés étrangères entre tables<br/>- `depends_on`: Dépendances déclarées |
+| `direction` | requête | chaîne, l'une des valeurs `downstream`, `upstream`, `both` | non | `downstream` | Sens de parcours des relations.<br/>Valeurs autorisées :<br/>- `downstream`: Ce dont dépend l'entité (appels, lectures, références).<br/>- `upstream`: Ce qui dépend de l'entité (appelants, lecteurs).<br/>- `both`: Les deux sens. |
+| `depth` | requête | entier (int32) | non |  | Niveaux de relations à suivre depuis le point de départ (3 par défaut pour les traces, 1-2 dans l'explorateur). La limite du serveur (paramètres système) s'applique ; les valeurs supérieures y sont ramenées.<br/>Plage : de 1 à 8. |
+| `relationKind` | requête | tableau de chaînes | non |  | Uniquement les relations de ces types (répétez), par exemple calls, reads, writes, references, foreign_key, depends_on.<br/>Valeurs courantes :<br/>- `calls`: Appels de méthodes<br/>- `reads`: Lectures de tables ou de vues<br/>- `writes`: Écritures dans des tables<br/>- `references`: Références de types et de symboles<br/>- `foreign_key`: Clés étrangères entre tables<br/>- `depends_on`: Dépendances déclarées |
 | `includeInferred` | requête | booléen | non | `false` | Utiliser aussi les faits déduits (conventions de nommage, correspondances non résolues). Équivaut à minimumCertainty=inferred. |
 | `includeUnresolved` | requête | booléen | non | `false` | Suivre aussi les relations dont la cible n'a pas pu être résolue en entité. |
-| `maxNodes` | requête | entier (int32) | non |  | Nombre maximal de nœuds dans le résultat. La limite du serveur (paramètres système) s'applique ; les valeurs supérieures y sont ramenées.<br/>Plage : de 1 à 1000. |
-| `project` | requête | tableau de chaînes | non |  | Id du projet (slug en minuscules). Répétez pour plusieurs projets (project=a&project=b) ; omettez-le pour tous les projets que vous pouvez lire. |
+| `maxNodes` | requête | entier (int32) | non |  | Nombre maximal de nœuds dans le résultat. La limite du serveur (paramètres système) s'applique ; les valeurs supérieures y sont ramenées.<br/>Plage : de 1 à 1000. |
+| `project` | requête | tableau de chaînes | non |  | Id du projet (slug en minuscules). Répétez pour plusieurs projets (project=a&project=b) ; omettez-le pour tous les projets que vous pouvez lire. |
 | `branch` | requête | chaîne | non |  | Uniquement le contenu indexé depuis cette branche Git (un fait est retenu si au moins un document de preuve provient de la branche). |
-| `approvedOnly` | requête | booléen | non | `false` | Uniquement les preuves issues de dossiers sources approuvés (gérés de façon centralisée) ; les copies de travail locales sont ignorées. |
-| `committedOnly` | requête | booléen | non | `false` | Uniquement les preuves issues de contenu Git commité ; les modifications non commitées des copies de travail sont ignorées. |
-| `minimumCertainty` | requête | chaîne, l'une des valeurs `verified`, `documented`, `inferred` | non | `documented` | Niveau de certitude minimal des faits à utiliser.<br/>Valeurs autorisées :<br/>- `verified`: Uniquement les faits vérifiés à partir du code ou du schéma (symboles résolus, clés étrangères).<br/>- `documented`: Faits vérifiés et faits énoncés dans la documentation (par défaut).<br/>- `inferred`: Également les faits déduits (conventions de nommage, heuristiques) ; remplace includeInferred. |
+| `approvedOnly` | requête | booléen | non | `false` | Uniquement les preuves issues de dossiers sources approuvés (gérés de façon centralisée) ; les copies de travail locales sont ignorées. |
+| `committedOnly` | requête | booléen | non | `false` | Uniquement les preuves issues de contenu Git commité ; les modifications non commitées des copies de travail sont ignorées. |
+| `minimumCertainty` | requête | chaîne, l'une des valeurs `verified`, `documented`, `inferred` | non | `documented` | Niveau de certitude minimal des faits à utiliser.<br/>Valeurs autorisées :<br/>- `verified`: Uniquement les faits vérifiés à partir du code ou du schéma (symboles résolus, clés étrangères).<br/>- `documented`: Faits vérifiés et faits énoncés dans la documentation (par défaut).<br/>- `inferred`: Également les faits déduits (conventions de nommage, heuristiques) ; remplace includeInferred. |
 
 **Réponses**
 
 | Statut | Signification | Corps |
 |---|---|---|
-| `200` | OK | `application/json` : [`GraphResult`](#schema-graphresult) |
-| `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `401` | Non autorisé | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `403` | Interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `404` | Introuvable | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `429` | Trop de requêtes | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `200` | OK | `application/json` : [`GraphResult`](#schema-graphresult) |
+| `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `401` | Non autorisé | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `403` | Interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `404` | Introuvable | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `429` | Trop de requêtes | `application/problem+json` : [détails du problème](../errors#the-format) |
 
 **Exemple**
 
@@ -413,39 +413,39 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 
 Analyse d'impact (dépendants en amont avec chemins, certitude et complétude).
 
-Par défaut, les faits vérifiés et documentés sont utilisés ; minimumCertainty=verified|documented|inferred (ou includeInferred=true) modifie ce comportement. branch, approvedOnly et committedOnly filtrent les faits selon leurs documents de preuve : un fait est retenu si au moins un document de preuve passe le filtre, et seules les preuves retenues sont renvoyées. Les emplacements de preuve portent scope (local/approved), branch, commit et uncommitted ; les résultats étayés uniquement par des preuves non commitées ou locales sont marqués uncommittedOnly / localOnly.
+Par défaut, les faits vérifiés et documentés sont utilisés ; minimumCertainty=verified|documented|inferred (ou includeInferred=true) modifie ce comportement. branch, approvedOnly et committedOnly filtrent les faits selon leurs documents de preuve : un fait est retenu si au moins un document de preuve passe le filtre, et seules les preuves retenues sont renvoyées. Les emplacements de preuve portent scope (local/approved), branch, commit et uncommitted ; les résultats étayés uniquement par des preuves non commitées ou locales sont marqués uncommittedOnly / localOnly.
 
 | | |
 |---|---|
-| Accès | Lecture : tout appelant authentifié. Seuls les projets que l'appelant est autorisé à lire sont visibles ; un autre projet renvoie `404`. |
-| Authentification | Clé d'API dans `X-Api-Key` ; `Authorization: Bearer` avec une clé d'API (`cix_…`) ou un jeton d'accès OAuth (portée `contextindex.read`) ; session du navigateur (cookie `ContextIndex.Auth`) |
-| Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
+| Accès | Lecture : tout appelant authentifié. Seuls les projets que l'appelant est autorisé à lire sont visibles ; un autre projet renvoie `404`. |
+| Authentification | Clé d'API dans `X-Api-Key` ; `Authorization: Bearer` avec une clé d'API (`cix_…`) ou un jeton d'accès OAuth (portée `contextindex.read`) ; session du navigateur (cookie `ContextIndex.Auth`) |
+| Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
 
 **Paramètres**
 
 | Nom | Emplacement | Type | Obligatoire | Valeur par défaut | Description |
 |---|---|---|---|---|---|
 | `key` | requête | chaîne | oui |  | Clé d'entité (key dans les résultats de /entities, par exemple table:sales.orders) ou nom d'entité non ambigu. |
-| `depth` | requête | entier (int32) | non |  | Niveaux de relations à suivre depuis le point de départ (3 par défaut pour les traces, 1-2 dans l'explorateur). La limite du serveur (paramètres système) s'applique ; les valeurs supérieures y sont ramenées.<br/>Plage : de 1 à 8. |
+| `depth` | requête | entier (int32) | non |  | Niveaux de relations à suivre depuis le point de départ (3 par défaut pour les traces, 1-2 dans l'explorateur). La limite du serveur (paramètres système) s'applique ; les valeurs supérieures y sont ramenées.<br/>Plage : de 1 à 8. |
 | `includeInferred` | requête | booléen | non | `false` | Utiliser aussi les faits déduits (conventions de nommage, correspondances non résolues). Équivaut à minimumCertainty=inferred. |
-| `maxNodes` | requête | entier (int32) | non |  | Nombre maximal de nœuds dans le résultat. La limite du serveur (paramètres système) s'applique ; les valeurs supérieures y sont ramenées.<br/>Plage : de 1 à 1000. |
+| `maxNodes` | requête | entier (int32) | non |  | Nombre maximal de nœuds dans le résultat. La limite du serveur (paramètres système) s'applique ; les valeurs supérieures y sont ramenées.<br/>Plage : de 1 à 1000. |
 | `diagram` | requête | booléen | non | `false` | Renvoyer aussi un diagramme Mermaid de l'impact. |
-| `project` | requête | tableau de chaînes | non |  | Id du projet (slug en minuscules). Répétez pour plusieurs projets (project=a&project=b) ; omettez-le pour tous les projets que vous pouvez lire. |
+| `project` | requête | tableau de chaînes | non |  | Id du projet (slug en minuscules). Répétez pour plusieurs projets (project=a&project=b) ; omettez-le pour tous les projets que vous pouvez lire. |
 | `branch` | requête | chaîne | non |  | Uniquement le contenu indexé depuis cette branche Git (un fait est retenu si au moins un document de preuve provient de la branche). |
-| `approvedOnly` | requête | booléen | non | `false` | Uniquement les preuves issues de dossiers sources approuvés (gérés de façon centralisée) ; les copies de travail locales sont ignorées. |
-| `committedOnly` | requête | booléen | non | `false` | Uniquement les preuves issues de contenu Git commité ; les modifications non commitées des copies de travail sont ignorées. |
-| `minimumCertainty` | requête | chaîne, l'une des valeurs `verified`, `documented`, `inferred` | non | `documented` | Niveau de certitude minimal des faits à utiliser.<br/>Valeurs autorisées :<br/>- `verified`: Uniquement les faits vérifiés à partir du code ou du schéma (symboles résolus, clés étrangères).<br/>- `documented`: Faits vérifiés et faits énoncés dans la documentation (par défaut).<br/>- `inferred`: Également les faits déduits (conventions de nommage, heuristiques) ; remplace includeInferred. |
+| `approvedOnly` | requête | booléen | non | `false` | Uniquement les preuves issues de dossiers sources approuvés (gérés de façon centralisée) ; les copies de travail locales sont ignorées. |
+| `committedOnly` | requête | booléen | non | `false` | Uniquement les preuves issues de contenu Git commité ; les modifications non commitées des copies de travail sont ignorées. |
+| `minimumCertainty` | requête | chaîne, l'une des valeurs `verified`, `documented`, `inferred` | non | `documented` | Niveau de certitude minimal des faits à utiliser.<br/>Valeurs autorisées :<br/>- `verified`: Uniquement les faits vérifiés à partir du code ou du schéma (symboles résolus, clés étrangères).<br/>- `documented`: Faits vérifiés et faits énoncés dans la documentation (par défaut).<br/>- `inferred`: Également les faits déduits (conventions de nommage, heuristiques) ; remplace includeInferred. |
 
 **Réponses**
 
 | Statut | Signification | Corps |
 |---|---|---|
-| `200` | OK | `application/json` : [`ImpactReport`](#schema-impactreport) |
-| `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `401` | Non autorisé | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `403` | Interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `404` | Introuvable | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `429` | Trop de requêtes | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `200` | OK | `application/json` : [`ImpactReport`](#schema-impactreport) |
+| `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `401` | Non autorisé | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `403` | Interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `404` | Introuvable | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `429` | Trop de requêtes | `application/problem+json` : [détails du problème](../errors#the-format) |
 
 **Exemple**
 
@@ -458,38 +458,38 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 
 Diagramme Mermaid des relations.
 
-Par défaut, les faits vérifiés et documentés sont utilisés ; minimumCertainty=verified|documented|inferred (ou includeInferred=true) modifie ce comportement. branch, approvedOnly et committedOnly filtrent les faits selon leurs documents de preuve : un fait est retenu si au moins un document de preuve passe le filtre, et seules les preuves retenues sont renvoyées. Les emplacements de preuve portent scope (local/approved), branch, commit et uncommitted ; les résultats étayés uniquement par des preuves non commitées ou locales sont marqués uncommittedOnly / localOnly.
+Par défaut, les faits vérifiés et documentés sont utilisés ; minimumCertainty=verified|documented|inferred (ou includeInferred=true) modifie ce comportement. branch, approvedOnly et committedOnly filtrent les faits selon leurs documents de preuve : un fait est retenu si au moins un document de preuve passe le filtre, et seules les preuves retenues sont renvoyées. Les emplacements de preuve portent scope (local/approved), branch, commit et uncommitted ; les résultats étayés uniquement par des preuves non commitées ou locales sont marqués uncommittedOnly / localOnly.
 
 | | |
 |---|---|
-| Accès | Lecture : tout appelant authentifié. Seuls les projets que l'appelant est autorisé à lire sont visibles ; un autre projet renvoie `404`. |
-| Authentification | Clé d'API dans `X-Api-Key` ; `Authorization: Bearer` avec une clé d'API (`cix_…`) ou un jeton d'accès OAuth (portée `contextindex.read`) ; session du navigateur (cookie `ContextIndex.Auth`) |
-| Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
+| Accès | Lecture : tout appelant authentifié. Seuls les projets que l'appelant est autorisé à lire sont visibles ; un autre projet renvoie `404`. |
+| Authentification | Clé d'API dans `X-Api-Key` ; `Authorization: Bearer` avec une clé d'API (`cix_…`) ou un jeton d'accès OAuth (portée `contextindex.read`) ; session du navigateur (cookie `ContextIndex.Auth`) |
+| Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
 
 **Paramètres**
 
 | Nom | Emplacement | Type | Obligatoire | Valeur par défaut | Description |
 |---|---|---|---|---|---|
 | `key` | requête | chaîne | oui |  | Clé d'entité (key dans les résultats de /entities, par exemple table:sales.orders) ou nom d'entité non ambigu. |
-| `direction` | requête | chaîne, l'une des valeurs `upstream`, `downstream`, `both` | non | `upstream` | Sens de parcours des relations.<br/>Valeurs autorisées :<br/>- `upstream`: Ce qui dépend de l'entité (par défaut).<br/>- `downstream`: Ce dont dépend l'entité.<br/>- `both`: Les deux sens. |
-| `depth` | requête | entier (int32) | non |  | Niveaux de relations à suivre depuis le point de départ (3 par défaut pour les traces, 1-2 dans l'explorateur). La limite du serveur (paramètres système) s'applique ; les valeurs supérieures y sont ramenées.<br/>Plage : de 1 à 8. |
+| `direction` | requête | chaîne, l'une des valeurs `upstream`, `downstream`, `both` | non | `upstream` | Sens de parcours des relations.<br/>Valeurs autorisées :<br/>- `upstream`: Ce qui dépend de l'entité (par défaut).<br/>- `downstream`: Ce dont dépend l'entité.<br/>- `both`: Les deux sens. |
+| `depth` | requête | entier (int32) | non |  | Niveaux de relations à suivre depuis le point de départ (3 par défaut pour les traces, 1-2 dans l'explorateur). La limite du serveur (paramètres système) s'applique ; les valeurs supérieures y sont ramenées.<br/>Plage : de 1 à 8. |
 | `includeInferred` | requête | booléen | non | `false` | Utiliser aussi les faits déduits (conventions de nommage, correspondances non résolues). Équivaut à minimumCertainty=inferred. |
-| `project` | requête | tableau de chaînes | non |  | Id du projet (slug en minuscules). Répétez pour plusieurs projets (project=a&project=b) ; omettez-le pour tous les projets que vous pouvez lire. |
+| `project` | requête | tableau de chaînes | non |  | Id du projet (slug en minuscules). Répétez pour plusieurs projets (project=a&project=b) ; omettez-le pour tous les projets que vous pouvez lire. |
 | `branch` | requête | chaîne | non |  | Uniquement le contenu indexé depuis cette branche Git (un fait est retenu si au moins un document de preuve provient de la branche). |
-| `approvedOnly` | requête | booléen | non | `false` | Uniquement les preuves issues de dossiers sources approuvés (gérés de façon centralisée) ; les copies de travail locales sont ignorées. |
-| `committedOnly` | requête | booléen | non | `false` | Uniquement les preuves issues de contenu Git commité ; les modifications non commitées des copies de travail sont ignorées. |
-| `minimumCertainty` | requête | chaîne, l'une des valeurs `verified`, `documented`, `inferred` | non | `documented` | Niveau de certitude minimal des faits à utiliser.<br/>Valeurs autorisées :<br/>- `verified`: Uniquement les faits vérifiés à partir du code ou du schéma (symboles résolus, clés étrangères).<br/>- `documented`: Faits vérifiés et faits énoncés dans la documentation (par défaut).<br/>- `inferred`: Également les faits déduits (conventions de nommage, heuristiques) ; remplace includeInferred. |
+| `approvedOnly` | requête | booléen | non | `false` | Uniquement les preuves issues de dossiers sources approuvés (gérés de façon centralisée) ; les copies de travail locales sont ignorées. |
+| `committedOnly` | requête | booléen | non | `false` | Uniquement les preuves issues de contenu Git commité ; les modifications non commitées des copies de travail sont ignorées. |
+| `minimumCertainty` | requête | chaîne, l'une des valeurs `verified`, `documented`, `inferred` | non | `documented` | Niveau de certitude minimal des faits à utiliser.<br/>Valeurs autorisées :<br/>- `verified`: Uniquement les faits vérifiés à partir du code ou du schéma (symboles résolus, clés étrangères).<br/>- `documented`: Faits vérifiés et faits énoncés dans la documentation (par défaut).<br/>- `inferred`: Également les faits déduits (conventions de nommage, heuristiques) ; remplace includeInferred. |
 
 **Réponses**
 
 | Statut | Signification | Corps |
 |---|---|---|
-| `200` | OK | `text/plain` : chaîne |
-| `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `401` | Non autorisé | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `403` | Interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `404` | Introuvable | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `429` | Trop de requêtes | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `200` | OK | `text/plain` : chaîne |
+| `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `401` | Non autorisé | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `403` | Interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `404` | Introuvable | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `429` | Trop de requêtes | `application/problem+json` : [détails du problème](../errors#the-format) |
 
 **Exemple**
 
@@ -504,20 +504,20 @@ Projets accessibles avec leurs statistiques.
 
 | | |
 |---|---|
-| Accès | Lecture : tout appelant authentifié. Seuls les projets que l'appelant est autorisé à lire sont visibles ; un autre projet renvoie `404`. |
-| Authentification | Clé d'API dans `X-Api-Key` ; `Authorization: Bearer` avec une clé d'API (`cix_…`) ou un jeton d'accès OAuth (portée `contextindex.read`) ; session du navigateur (cookie `ContextIndex.Auth`) |
-| Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
+| Accès | Lecture : tout appelant authentifié. Seuls les projets que l'appelant est autorisé à lire sont visibles ; un autre projet renvoie `404`. |
+| Authentification | Clé d'API dans `X-Api-Key` ; `Authorization: Bearer` avec une clé d'API (`cix_…`) ou un jeton d'accès OAuth (portée `contextindex.read`) ; session du navigateur (cookie `ContextIndex.Auth`) |
+| Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
 
 **Réponses**
 
 | Statut | Signification | Corps |
 |---|---|---|
-| `200` | OK | `application/json` : tableau de [`ProjectInformation`](#schema-projectinformation) |
-| `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `401` | Non autorisé | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `403` | Interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `404` | Introuvable | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `429` | Trop de requêtes | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `200` | OK | `application/json` : tableau de [`ProjectInformation`](#schema-projectinformation) |
+| `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `401` | Non autorisé | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `403` | Interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `404` | Introuvable | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `429` | Trop de requêtes | `application/problem+json` : [détails du problème](../errors#the-format) |
 
 **Exemple**
 
@@ -532,9 +532,9 @@ Détails du projet.
 
 | | |
 |---|---|
-| Accès | Lecture : tout appelant authentifié. Seuls les projets que l'appelant est autorisé à lire sont visibles ; un autre projet renvoie `404`. |
-| Authentification | Clé d'API dans `X-Api-Key` ; `Authorization: Bearer` avec une clé d'API (`cix_…`) ou un jeton d'accès OAuth (portée `contextindex.read`) ; session du navigateur (cookie `ContextIndex.Auth`) |
-| Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
+| Accès | Lecture : tout appelant authentifié. Seuls les projets que l'appelant est autorisé à lire sont visibles ; un autre projet renvoie `404`. |
+| Authentification | Clé d'API dans `X-Api-Key` ; `Authorization: Bearer` avec une clé d'API (`cix_…`) ou un jeton d'accès OAuth (portée `contextindex.read`) ; session du navigateur (cookie `ContextIndex.Auth`) |
+| Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
 
 **Paramètres**
 
@@ -546,12 +546,12 @@ Détails du projet.
 
 | Statut | Signification | Corps |
 |---|---|---|
-| `200` | OK | `application/json` : [`ProjectInformation`](#schema-projectinformation) |
-| `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `401` | Non autorisé | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `403` | Interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `404` | Introuvable | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `429` | Trop de requêtes | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `200` | OK | `application/json` : [`ProjectInformation`](#schema-projectinformation) |
+| `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `401` | Non autorisé | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `403` | Interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `404` | Introuvable | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `429` | Trop de requêtes | `application/problem+json` : [détails du problème](../errors#the-format) |
 
 **Exemple**
 
@@ -566,9 +566,9 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 
 | | |
 |---|---|
-| Accès | Lecture : tout appelant authentifié. Seuls les projets que l'appelant est autorisé à lire sont visibles ; un autre projet renvoie `404`. |
-| Authentification | Clé d'API dans `X-Api-Key` ; `Authorization: Bearer` avec une clé d'API (`cix_…`) ou un jeton d'accès OAuth (portée `contextindex.read`) ; session du navigateur (cookie `ContextIndex.Auth`) |
-| Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
+| Accès | Lecture : tout appelant authentifié. Seuls les projets que l'appelant est autorisé à lire sont visibles ; un autre projet renvoie `404`. |
+| Authentification | Clé d'API dans `X-Api-Key` ; `Authorization: Bearer` avec une clé d'API (`cix_…`) ou un jeton d'accès OAuth (portée `contextindex.read`) ; session du navigateur (cookie `ContextIndex.Auth`) |
+| Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
 
 **Paramètres**
 
@@ -580,12 +580,12 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 
 | Statut | Signification | Corps |
 |---|---|---|
-| `200` | OK | `application/json` : [`IndexingStatus`](#schema-indexingstatus) |
-| `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `401` | Non autorisé | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `403` | Interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `404` | Introuvable | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `429` | Trop de requêtes | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `200` | OK | `application/json` : [`IndexingStatus`](#schema-indexingstatus) |
+| `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `401` | Non autorisé | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `403` | Interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `404` | Introuvable | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `429` | Trop de requêtes | `application/problem+json` : [détails du problème](../errors#the-format) |
 
 **Exemple**
 
@@ -692,10 +692,10 @@ Les objets JSON des requêtes et des réponses de cette page. Les noms des propr
 | `startLine` | entier (int32) | oui |  |
 | `endLine` | entier (int32) | oui |  |
 | `certainty` | chaîne | oui |  |
-| `scope` | chaîne | non | Par défaut : `local`. |
+| `scope` | chaîne | non | Par défaut : `local`. |
 | `branch` | chaîne, accepte null | non |  |
 | `commit` | chaîne, accepte null | non |  |
-| `uncommitted` | booléen | non | Par défaut : `false`. |
+| `uncommitted` | booléen | non | Par défaut : `false`. |
 
 ### `EntitySearchResponse` {#schema-entitysearchresponse}
 

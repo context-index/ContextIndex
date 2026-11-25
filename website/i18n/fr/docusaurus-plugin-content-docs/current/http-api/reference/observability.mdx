@@ -14,7 +14,7 @@ Chaque modification et chaque test sont consignés dans le [journal d'audit](../
 | Point de terminaison | Résumé | Accès |
 |---|---|---|
 | [`GET /api/v1/admin/observability`](#get-admin-observability) | Paramètres de l'export de télémétrie et du stockage des journaux, avec leur état (les valeurs des en-têtes ne sont jamais renvoyées). | Administrateur |
-| [`PUT /api/v1/admin/observability`](#put-admin-observability) | Enregistrer les paramètres ; ils s'appliquent immédiatement (audité, valeurs des en-têtes masquées). headers : null conserve, "" supprime, des paires name=value remplacent. | Administrateur |
+| [`PUT /api/v1/admin/observability`](#put-admin-observability) | Enregistrer les paramètres ; ils s'appliquent immédiatement (audité, valeurs des en-têtes masquées). headers : null conserve, "" supprime, des paires name=value remplacent. | Administrateur |
 | [`POST /api/v1/admin/observability/test`](#post-admin-observability-test) | Envoyer un signal de test par signal sélectionné au point de terminaison des paramètres fournis et signaler la réussite ou l'erreur (audité). | Administrateur |
 
 ## `GET /api/v1/admin/observability` {#get-admin-observability}
@@ -23,20 +23,20 @@ Paramètres de l'export de télémétrie et du stockage des journaux, avec leur 
 
 | | |
 |---|---|
-| Accès | Administrateur : le rôle administrateur. |
-| Authentification | Session du navigateur (cookie `ContextIndex.Auth`) uniquement : les clés d'API et les jetons OAuth reçoivent `403` |
-| Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
+| Accès | Administrateur : le rôle administrateur. |
+| Authentification | Session du navigateur (cookie `ContextIndex.Auth`) uniquement : les clés d'API et les jetons OAuth reçoivent `403` |
+| Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
 
 **Réponses**
 
 | Statut | Signification | Corps |
 |---|---|---|
-| `200` | OK | `application/json` : [`ObservabilityView`](#schema-observabilityview) |
-| `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `401` | Non autorisé | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `403` | Interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `404` | Introuvable | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `429` | Trop de requêtes | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `200` | OK | `application/json` : [`ObservabilityView`](#schema-observabilityview) |
+| `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `401` | Non autorisé | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `403` | Interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `404` | Introuvable | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `429` | Trop de requêtes | `application/problem+json` : [détails du problème](../errors#the-format) |
 
 **Exemple**
 
@@ -47,20 +47,20 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 ## `PUT /api/v1/admin/observability` {#put-admin-observability}
 
-Enregistrer les paramètres ; ils s'appliquent immédiatement (audité, valeurs des en-têtes masquées). headers : null conserve, "" supprime, des paires name=value remplacent.
+Enregistrer les paramètres ; ils s'appliquent immédiatement (audité, valeurs des en-têtes masquées). headers : null conserve, "" supprime, des paires name=value remplacent.
 
 | | |
 |---|---|
-| Accès | Administrateur : le rôle administrateur. |
-| Authentification | Session du navigateur (cookie `ContextIndex.Auth`) uniquement : les clés d'API et les jetons OAuth reçoivent `403` |
+| Accès | Administrateur : le rôle administrateur. |
+| Authentification | Session du navigateur (cookie `ContextIndex.Auth`) uniquement : les clés d'API et les jetons OAuth reçoivent `403` |
 | En-tête CSRF | `X-Requested-With: ContextIndex` avec la session du navigateur ([pourquoi](../authentication#the-csrf-header)) |
-| Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
+| Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
 
 **Paramètres**
 
 | Nom | Emplacement | Type | Obligatoire | Valeur par défaut | Description |
 |---|---|---|---|---|---|
-| `X-Requested-With` | en-tête | chaîne, l'une des valeurs `ContextIndex` | oui | `ContextIndex` | Protection CSRF de la session du navigateur : les requêtes qui modifient l'état doivent envoyer exactement cet en-tête et cette valeur (prérempli ici). |
+| `X-Requested-With` | en-tête | chaîne, l'une des valeurs `ContextIndex` | oui | `ContextIndex` | Protection CSRF de la session du navigateur : les requêtes qui modifient l'état doivent envoyer exactement cet en-tête et cette valeur (prérempli ici). |
 
 **Corps de la requête** (obligatoire)
 
@@ -68,7 +68,7 @@ Enregistrer les paramètres ; ils s'appliquent immédiatement (audité, valeurs 
 |---|---|
 | `application/json` | [`ObservabilitySaveRequest`](#schema-observabilitysaverequest) |
 
-Exemple (Grafana Cloud avec un jeton d'accès) :
+Exemple (Grafana Cloud avec un jeton d'accès) :
 
 ```json
 {
@@ -112,12 +112,12 @@ Exemple (Grafana Cloud avec un jeton d'accès) :
 
 | Statut | Signification | Corps |
 |---|---|---|
-| `200` | OK | `application/json` : [`ObservabilityView`](#schema-observabilityview) |
-| `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `401` | Non autorisé | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `403` | Interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `404` | Introuvable | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `429` | Trop de requêtes | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `200` | OK | `application/json` : [`ObservabilityView`](#schema-observabilityview) |
+| `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `401` | Non autorisé | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `403` | Interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `404` | Introuvable | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `429` | Trop de requêtes | `application/problem+json` : [détails du problème](../errors#the-format) |
 
 **Exemple**
 
@@ -136,16 +136,16 @@ Envoyer un signal de test par signal sélectionné au point de terminaison des p
 
 | | |
 |---|---|
-| Accès | Administrateur : le rôle administrateur. |
-| Authentification | Session du navigateur (cookie `ContextIndex.Auth`) uniquement : les clés d'API et les jetons OAuth reçoivent `403` |
+| Accès | Administrateur : le rôle administrateur. |
+| Authentification | Session du navigateur (cookie `ContextIndex.Auth`) uniquement : les clés d'API et les jetons OAuth reçoivent `403` |
 | En-tête CSRF | `X-Requested-With: ContextIndex` avec la session du navigateur ([pourquoi](../authentication#the-csrf-header)) |
-| Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
+| Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
 
 **Paramètres**
 
 | Nom | Emplacement | Type | Obligatoire | Valeur par défaut | Description |
 |---|---|---|---|---|---|
-| `X-Requested-With` | en-tête | chaîne, l'une des valeurs `ContextIndex` | oui | `ContextIndex` | Protection CSRF de la session du navigateur : les requêtes qui modifient l'état doivent envoyer exactement cet en-tête et cette valeur (prérempli ici). |
+| `X-Requested-With` | en-tête | chaîne, l'une des valeurs `ContextIndex` | oui | `ContextIndex` | Protection CSRF de la session du navigateur : les requêtes qui modifient l'état doivent envoyer exactement cet en-tête et cette valeur (prérempli ici). |
 
 **Corps de la requête** (obligatoire)
 
@@ -153,7 +153,7 @@ Envoyer un signal de test par signal sélectionné au point de terminaison des p
 |---|---|
 | `application/json` | [`ObservabilityViewTestRequest`](#schema-observabilityviewtestrequest) |
 
-Exemple (Tester un collecteur local) :
+Exemple (Tester un collecteur local) :
 
 ```json
 {
@@ -196,12 +196,12 @@ Exemple (Tester un collecteur local) :
 
 | Statut | Signification | Corps |
 |---|---|---|
-| `200` | OK | `application/json` : [`TelemetryConnectionTest`](#schema-telemetryconnectiontest) |
-| `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `401` | Non autorisé | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `403` | Interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `404` | Introuvable | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `429` | Trop de requêtes | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `200` | OK | `application/json` : [`TelemetryConnectionTest`](#schema-telemetryconnectiontest) |
+| `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `401` | Non autorisé | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `403` | Interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `404` | Introuvable | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `429` | Trop de requêtes | `application/problem+json` : [détails du problème](../errors#the-format) |
 
 **Exemple**
 

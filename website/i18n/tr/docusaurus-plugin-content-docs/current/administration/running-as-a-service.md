@@ -198,21 +198,21 @@ bulunur). Değişiklikten sonra: `sudo systemctl daemon-reload && sudo systemctl
 
 - **Kaynak klasörler** hizmet kullanıcısı tarafından okunabilmelidir: uygun izinlerle `/srv/...` kullanın veya kullanıcıya erişim verin
   (`setfacl -R -m u:contextindex:rX /srv/repos`). Ev dizinleri bu kullanıcı için salt okunur kalır ve genellikle özeldir (mod `0750`).
-- **Bağlantı noktası ve mod:** `Environment=ASPNETCORE_URLS=http://127.0.0.1:5200`, `Environment=ContextIndex__DeploymentMode=Central`, …
+- **Port ve mod:** `Environment=ASPNETCORE_URLS=http://127.0.0.1:5200`, `Environment=ContextIndex__DeploymentMode=Central`, …
   (bkz. [Dağıtım modları](./deployment-modes.mdx)).
 - **Aynı makinedeki PostgreSQL:** `[Unit]` bölümüne `After=postgresql.service` ekleyin.
 
 ### GPU erişimi {#gpu-access}
 
 Yapay zekâ sohbeti, yerel modelleri Vulkan üzerinden GPU'da çalıştırır ([GPU kullanılmıyor](../troubleshooting/gpu-not-used.mdx)).
-Birim, `/dev/dri` ve `/dev/nvidia*` aygıtlarını gizleyecek olan `PrivateDevices=`, `ProtectClock=` (eski systemd sürümleri bunu bir aygıt
+Birim, `/dev/dri` ve `/dev/nvidia*` cihazlarını gizleyecek olan `PrivateDevices=`, `ProtectClock=` (eski systemd sürümleri bunu bir cihaz
 izin listesiyle uygular) veya `DevicePolicy=` ayarlarını ve `MemoryDenyWriteExecute=` ayarını bilerek **kullanmaz**
 (.NET JIT derleyicisi bu ayarın kapalı olmasını gerektirir).
 
 - Hizmet kullanıcısı, render düğümlerinin sahibi olan gruba üye olmalıdır: genellikle `render`, eski sistemlerde `video` (`ls -l /dev/dri`;
   `sudo usermod -aG render contextindex` veya grup varsa birimde `SupplementaryGroups=render`). `service install` bunu yapar.
-- NVIDIA'nın tescilli sürücüsü, normalde tüm kullanıcıların erişebildiği `/dev/nvidia*` aygıtlarını kullanır.
-- Yine de aygıtları kısıtlarsanız (`DevicePolicy=closed`), GPU'ya açıkça izin verin:
+- NVIDIA'nın tescilli sürücüsü, normalde tüm kullanıcıların erişebildiği `/dev/nvidia*` cihazlarını kullanır.
+- Yine de cihazları kısıtlarsanız (`DevicePolicy=closed`), GPU'ya açıkça izin verin:
 
   ```ini
   DeviceAllow=char-drm rw

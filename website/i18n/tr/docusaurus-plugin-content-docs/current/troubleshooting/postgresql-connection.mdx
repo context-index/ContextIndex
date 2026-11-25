@@ -67,7 +67,7 @@ kaydedilebilir (ve bu durum bildirilir).
 Denetimler birbirine bağlıdır: bağlantı olmadan başka hiçbir şey test edilemez ve sonraki tüm denetimlerde
 <span class="ci-msg">Test edilmedi (bağlantı yok).</span> yazısı görünür. İlk başarısız denetimdeki sorunu giderin, yeniden test edin ve devam edin:
 
-1. Bağlantı: ana bilgisayar, bağlantı noktası, güvenlik duvarı, `listen_addresses`.
+1. Bağlantı: ana bilgisayar, port, güvenlik duvarı, `listen_addresses`.
 2. Kimlik doğrulama: kullanıcı, parola, `pg_hba.conf`.
 3. TLS: TLS modu ve sertifika.
 4. Sürüm: PostgreSQL 13 veya daha yenisi.
@@ -82,7 +82,7 @@ Test, hazırlık kullanıcısı olarak **bakım veritabanına** (varsayılan ola
 
 <Screenshot
   name="troubleshooting/checks-refused"
-  alt="Bağlantı reddedildi: bağlantı noktasında dinleyen bir sunucu yok; diğer tüm denetimler test edilmedi"
+  alt="Bağlantı reddedildi: portta dinleyen bir sunucu yok; diğer tüm denetimler test edilmedi"
   marks={[
     {n: 1, region: 'connectivity'},
     {n: 2, region: 'authentication'},
@@ -96,12 +96,12 @@ Test, hazırlık kullanıcısı olarak **bakım veritabanına** (varsayılan ola
 |---|---|---|
 | <span class="ci-msg">Sunucu … bağlantıyı kabul etti.</span> | Doğrulandı. | – |
 | <span class="ci-msg">Sunucu … erişilebilir.</span> | Doğrulandı: sunucu yanıt verdi, ancak oturum açma başarısız oldu (bkz. [Kimlik doğrulama](#2-authentication)). | – |
-| <span class="ci-msg">Bağlantı reddedildi (…:…): bu bağlantı noktasında dinleyen bir PostgreSQL sunucusu yok.</span> | Bu ana bilgisayar ve bağlantı noktasında dinleyen bir şey yoktur: PostgreSQL durdurulmuştur, başka bir bağlantı noktasında veya yalnızca `localhost` üzerinde dinliyordur. | PostgreSQL'i başlatın; bağlantı noktasını kontrol edin (`SHOW port;`); uzak bir sunucu için `postgresql.conf` dosyasında `listen_addresses = '*'` değerini (veya sunucunun adresini) ayarlayın ve PostgreSQL'i yeniden başlatın. |
+| <span class="ci-msg">Bağlantı reddedildi (…:…): bu portta dinleyen bir PostgreSQL sunucusu yok.</span> | Bu ana bilgisayar ve portta dinleyen bir şey yoktur: PostgreSQL durdurulmuştur, başka bir portta veya yalnızca `localhost` üzerinde dinliyordur. | PostgreSQL'i başlatın; portu kontrol edin (`SHOW port;`); uzak bir sunucu için `postgresql.conf` dosyasında `listen_addresses = '*'` değerini (veya sunucunun adresini) ayarlayın ve PostgreSQL'i yeniden başlatın. |
 | <span class="ci-msg">'…' ana bilgisayar adı çözümlenemedi.</span> | DNS bu adı bilmiyordur. | Adı düzeltin veya IP adresini kullanın. Docker Compose içinde ana bilgisayar adı, hizmet adıdır (`postgres`). |
-| <span class="ci-msg">Bağlantı zaman aşımına uğradı (…:…). Güvenlik duvarını ve ağ yolunu kontrol edin.</span> | İşletim sistemi denemeyi bırakmıştır: paketler yol üzerinde düşürülüyordur. | ContextIndex ile sunucu arasındaki güvenlik duvarlarında (bulut güvenlik grupları dahil) bağlantı noktasını açın; VPN'i ve yönlendirmeyi kontrol edin. |
-| <span class="ci-msg">…:…, … saniye içinde yanıt vermedi. Ana bilgisayar adını, bağlantı noktasını ve güvenlik duvarını kontrol edin.</span> | Bağlantı zaman aşımı süresi içinde yanıt alınmamıştır. | Yukarıdaki gibi. <span class="ci-ui">Bağlantı zaman aşımı</span> değerini yalnızca yavaş bağlantılar için artırın (en fazla 300 s). |
-| <span class="ci-msg">…:…, … saniye içinde yanıt vermedi. Ana bilgisayar adını, bağlantı noktasını, güvenlik duvarını ve PostgreSQL'in bu adreste dinlediğini kontrol edin.</span> | Aynı durum, ContextIndex'in kendi süre sınırıyla (zaman aşımı + 2 s) algılanmıştır. | Yukarıdaki gibi. |
-| <span class="ci-msg">…:… adresine bağlanılamadı. Ana bilgisayar adını, bağlantı noktasını, güvenlik duvarını ve PostgreSQL'in bu adreste dinlediğini kontrol edin.</span> | Başka bir ağ hatası, örneğin geçici bir DNS hatası. | Yeniden test edin; ağı kontrol edin. Ayrıntılar ContextIndex'in sunucu günlüğündedir. Önceki sürümler tarafından kaydedilen raporlarda bir hata türünün adıyla birlikte <span class="ci-msg">Bağlanılamadı (…:…): ….</span> gösterilir. |
+| <span class="ci-msg">Bağlantı zaman aşımına uğradı (…:…). Güvenlik duvarını ve ağ yolunu kontrol edin.</span> | İşletim sistemi denemeyi bırakmıştır: paketler yol üzerinde düşürülüyordur. | ContextIndex ile sunucu arasındaki güvenlik duvarlarında (bulut güvenlik grupları dahil) portu açın; VPN'i ve yönlendirmeyi kontrol edin. |
+| <span class="ci-msg">…:…, … saniye içinde yanıt vermedi. Ana bilgisayar adını, portu ve güvenlik duvarını kontrol edin.</span> | Bağlantı zaman aşımı süresi içinde yanıt alınmamıştır. | Yukarıdaki gibi. <span class="ci-ui">Bağlantı zaman aşımı</span> değerini yalnızca yavaş bağlantılar için artırın (en fazla 300 s). |
+| <span class="ci-msg">…:…, … saniye içinde yanıt vermedi. Ana bilgisayar adını, portu, güvenlik duvarını ve PostgreSQL'in bu adreste dinlediğini kontrol edin.</span> | Aynı durum, ContextIndex'in kendi süre sınırıyla (zaman aşımı + 2 s) algılanmıştır. | Yukarıdaki gibi. |
+| <span class="ci-msg">…:… adresine bağlanılamadı. Ana bilgisayar adını, portu, güvenlik duvarını ve PostgreSQL'in bu adreste dinlediğini kontrol edin.</span> | Başka bir ağ hatası, örneğin geçici bir DNS hatası. | Yeniden test edin; ağı kontrol edin. Ayrıntılar ContextIndex'in sunucu günlüğündedir. Önceki sürümler tarafından kaydedilen raporlarda bir hata türünün adıyla birlikte <span class="ci-msg">Bağlanılamadı (…:…): ….</span> gösterilir. |
 
 ContextIndex'in çalıştığı makineden test edin:
 
@@ -295,7 +295,7 @@ bir testtir:
 | <span class="ci-msg">PostgreSQL … erişilebilir, ancak pgvector uzantısı sunucuda yüklü değil.</span> | [pgvector uzantısını yükleyin](./pgvector-not-available#install-pgvector). |
 | <span class="ci-msg">PostgreSQL … üzerinde pgvector … mevcut, ancak bu rol onu etkinleştiremez. Bir veritabanı yöneticisinden şunu çalıştırmasını isteyin: CREATE EXTENSION vector;</span> | Süper kullanıcı olarak, ilgili veritabanında (veya veritabanı oluşturulmadan önce `template1` veritabanında): `CREATE EXTENSION vector;` |
 | <span class="ci-msg">'…' veritabanı oluşturamaz. Her proje kendi PostgreSQL veritabanını alabildiğinden bu rolün CREATEDB yetkisi olmalıdır. Şununla verin: ALTER ROLE "…" CREATEDB;</span> | CREATEDB yetkisini verin; bu yetki olmadan kaydetme reddedilir. |
-| Yukarıdaki denetimlerin bağlantı mesajları, örneğin <span class="ci-msg">'…' için kimlik doğrulama başarısız oldu: kullanıcı adını ve parolayı (ve bu istemci adresi için pg_hba.conf dosyasını) kontrol edin.</span>, <span class="ci-msg">… sunucusu başka bağlantı kabul etmiyor: …</span> veya <span class="ci-msg">Bağlantı reddedildi (…): bu bağlantı noktasında dinleyen bir PostgreSQL sunucusu yok.</span> | [Kimlik doğrulama](#2-authentication) ve [Sunucu bağlantısı](#1-server-connectivity) bölümlerindeki nedenlerle aynıdır. Önceki sürümler burada veritabanı sürücüsünün ham İngilizce hatasını gösteriyordu. |
+| Yukarıdaki denetimlerin bağlantı mesajları, örneğin <span class="ci-msg">'…' için kimlik doğrulama başarısız oldu: kullanıcı adını ve parolayı (ve bu istemci adresi için pg_hba.conf dosyasını) kontrol edin.</span>, <span class="ci-msg">… sunucusu başka bağlantı kabul etmiyor: …</span> veya <span class="ci-msg">Bağlantı reddedildi (…): bu portta dinleyen bir PostgreSQL sunucusu yok.</span> | [Kimlik doğrulama](#2-authentication) ve [Sunucu bağlantısı](#1-server-connectivity) bölümlerindeki nedenlerle aynıdır. Önceki sürümler burada veritabanı sürücüsünün ham İngilizce hatasını gösteriyordu. |
 | <span class="ci-msg">Bağlantı dizesi geçersiz: …</span> | Hatalı biçimlendirilmiş bir bağlantı dizesi. | Düzeltin (`Host=…;Port=5432;Database=…;Username=…;Password=…`). |
 
 ## Sunucuda doğrulayın {#verify-on-the-server}

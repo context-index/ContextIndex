@@ -198,7 +198,7 @@ Information). <span class="ci-ui">Πρώτα ισχύουν τα επίπεδα 
 | <span class="ci-ui">Ειδοποιήσεις</span> | `contextindex.notifications.deliveries`, `contextindex.notifications.delivery.duration` | κανάλι, αποτέλεσμα |
 | <span class="ci-ui">Πρόσθετα</span> | `contextindex.plugins.loaded`, `contextindex.plugins.loads` | αποτέλεσμα, επαναφόρτωση |
 | <span class="ci-ui">Λειτουργίες</span> | `contextindex.backups.runs`, `contextindex.backups.duration`, `contextindex.migrations.last_applied`, `contextindex.migrations.last_duration`, `contextindex.usage_statistics.reports` | αποτέλεσμα |
-| <span class="ci-ui">Βάση δεδομένων</span> (δεξαμενές συνδέσεων, ερωτήματα, μέγεθος) | `db.client.connection.count` (σε χρήση, αδρανείς), `db.client.connection.max` (δεξαμενές της PostgreSQL· η SQLite δεν διαθέτει)· διάρκεια εντολών Npgsql και EF Core· `contextindex.database.size` | δεξαμενή, κατάσταση |
+| <span class="ci-ui">Βάση δεδομένων</span> (δεξαμενές συνδέσεων, ερωτήματα, μέγεθος) | `db.client.connection.count` (σε χρήση, αδρανείς), `db.client.connection.max` (δεξαμενές του PostgreSQL· το SQLite δεν διαθέτει)· διάρκεια εντολών Npgsql και EF Core· `contextindex.database.size` | δεξαμενή, κατάσταση |
 | <span class="ci-ui">Πόροι συστήματος</span> | `system.cpu.utilization`, `process.cpu.utilization`, `system.memory.usage`, `system.memory.limit`, `process.memory.usage`, `system.filesystem.usage`/`.limit` (τόμος του καταλόγου δεδομένων), `hw.gpu.utilization`, `hw.gpu.memory.usage`/`.limit`, `hw.temperature` (όπου αναφέρονται από GPU ή αισθητήρα), `contextindex.host.network.*`, `contextindex.host.disk.active` | `hw.id`, `hw.name`, κατάσταση, σημείο προσάρτησης |
 | <span class="ci-ui">Διεργασία και περιβάλλον εκτέλεσης</span> | `process.uptime`, `contextindex.build.info` (έκδοση), `contextindex.health.status` (1, 0.5, 0), ο μετρητής του περιβάλλοντος εκτέλεσης .NET (`dotnet.gc.*`, `dotnet.process.*`, `dotnet.thread_pool.*`, `dotnet.exceptions`) | `service.version` |
 
@@ -354,7 +354,7 @@ alloy run deploy/grafana/alloy/config.alloy
 
 ## Σχετικές σελίδες {#related-pages}
 
-- [Αρχεία καταγραφής](./logs): αναζήτηση, εξαγωγή, αποστολή με e-mail και διαγραφή των αποθηκευμένων αρχείων καταγραφής· το αρχείο καταγραφής ασφαλείας.
+- [Αρχεία καταγραφής](./logs): αναζήτηση, εξαγωγή, αποστολή με email και διαγραφή των αποθηκευμένων αρχείων καταγραφής· το αρχείο καταγραφής ασφαλείας.
 - [Ρυθμίσεις παρακολούθησης](./monitoring): η ενσωματωμένη παρακολούθηση, η διατήρηση των δεδομένων της και οι προειδοποιήσεις.
 - [Παρακολούθηση συστήματος](../user-guide/system-monitor) και [Πίνακας ελέγχου λειτουργιών](../user-guide/operations-dashboard).
 - [Αναφορά διαμόρφωσης](./configuration-reference): τα κλειδιά `ContextIndex:Observability`.

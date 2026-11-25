@@ -13,7 +13,7 @@ birkaç konuda bilinçli karar vermeniz gerekir. Bu sayfa kontrol listesini suna
 |---|---|
 | Ağ | Yerel mod `127.0.0.1:5184` adresine bağlanır ve yalnızca `localhost`, `127.0.0.1` ve `[::1]` değerlerini `Host` adı olarak kabul eder (DNS yeniden bağlama saldırılarına karşı koruma). Merkezi mod ayrıca HSTS, güvenli çerezler ve yalnızca güvenilir proxy'lerden gelen iletilen üst bilgileri kullanır. |
 | Yanıtlar | Her sayfada güvenlik üst bilgileri: Content-Security-Policy, `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: no-referrer`, `Permissions-Policy`; API ve MCP için `Cache-Control: no-store`; yığın izleri içermeyen hatalar. |
-| Hesaplar | En az 12 karakterden oluşan parolalar PBKDF2 ile özetlenir; 5 başarısız oturum açma girişiminden sonra hesap 15 dakika kilitlenir (Yerel modda yerel makineden doğrudan oturum açma girişimlerine hız sınırı uygulanır ancak bu girişimler hesabı hiçbir zaman kilitlemez). Oturumların süresi 8 saattir, kullanımla uzar ve her dakika kullanıcı veritabanına göre denetlenir (`ContextIndex:Security:SessionRevalidationInterval`); dolayısıyla bir kullanıcının devre dışı bırakılması veya rolünün düşürülmesi, bu süre içinde oturumlarını sonlandırır. İsteğe bağlı ikinci faktörler (kimlik doğrulayıcı uygulaması, geçiş anahtarı, e-posta veya SMS ile kod), parolasız geçiş anahtarları ve oturum açma bağlantıları; ikinci faktörü zorunlu kılabilen bir ilkeyle birlikte sunulur ([Oturum açma yöntemleri](./sign-in-methods)). |
+| Hesaplar | En az 12 karakterden oluşan parolalar PBKDF2 ile özetlenir; 5 başarısız oturum açma girişiminden sonra hesap 15 dakika kilitlenir (Yerel modda yerel makineden doğrudan oturum açma girişimlerine hız sınırı uygulanır ancak bu girişimler hesabı hiçbir zaman kilitlemez). Oturumların süresi 8 saattir, kullanımla uzar ve her dakika kullanıcı veritabanına göre denetlenir (`ContextIndex:Security:SessionRevalidationInterval`); dolayısıyla bir kullanıcının devre dışı bırakılması veya rolünün düşürülmesi, bu süre içinde oturumlarını sonlandırır. İsteğe bağlı ikinci faktörler (kimlik doğrulayıcı uygulaması, geçiş anahtarı, e-posta veya SMS ile kod), parolasız geçiş anahtarları ve oturum açma bağlantıları; ikinci faktörü zorunlu kılabilen bir politikayla birlikte sunulur ([Oturum açma yöntemleri](./sign-in-methods)). |
 | İlk çalıştırma | Her ilk çalıştırma kurulumu, yalnızca sunucunun konsoluna ve günlüğüne yazdırılan, 30 dakika geçerli olan, özet olarak saklanan ve ilk yönetici oluşturulduğunda silinen tek kullanımlık bir kurulum token'ı gerektirir. Bunu devre dışı bırakan bir ayar yoktur ([Parola kurtarma](./password-recovery#the-setup-token)). |
 | Unutulan parolalar | Yerel hesap başına 10 tek kullanımlık kurtarma kodu (özet olarak saklanır), yalnızca e-postanın çalıştığı doğrulandığında e-postayla sıfırlama bağlantısı, yönetici tarafından sıfırlama ve sunucudaki komut satırı. Yanıtlar hiçbir zaman bir hesabın var olup olmadığını belirtmez ([Parola kurtarma](./password-recovery)). |
 | Hız sınırları | Oturum açma, kurulum, kurtarma kodları, parola sıfırlama, ikinci adım ve oturum açma bağlantıları: adres başına 5 dakikada 10 deneme; yanlış kurtarma kodları ve ikinci adım kodları için ayrıca hesap başına 15 dakikada 5 deneme. API ve MCP: API anahtarı, kullanıcı veya adres başına bir token kovası (varsayılan olarak dakikada 240). Arayüzdeki aramalar, etki analizleri ve raporlar: kullanıcı başına aynı anda 4 işlem. Reddedilen isteklere `Retry-After` ile birlikte `429` döndürülür. |
@@ -60,7 +60,7 @@ birkaç konuda bilinçli karar vermeniz gerekir. Bu sayfa kontrol listesini suna
 - Uzak yansılar için `ContextIndex:Git:AllowedRemoteHosts` ayarıyla ana bilgisayarları kısıtlayın ve
   `ContextIndex:Git:SshCommand` (`ssh -i /keys/deploy_key -o IdentitiesOnly=yes -o BatchMode=yes`) üzerinden bir dağıtım anahtarı kullanın; hiçbir zaman kişisel anahtar kullanmayın.
 - `CONTEXTINDEX_GIT_TRUST_ALL_REPOSITORIES` ayarını kullanmak yerine ContextIndex'i depoların sahibi olan hesapla çalıştırın.
-- Çalışma ağacı ilkesini *Otomatik* olarak tutun: Merkezi modda bir deponun çalışma ağaçlarını karıştıran projeleri engeller
+- Çalışma ağacı politikasını *Otomatik* olarak tutun: Merkezi modda bir deponun çalışma ağaçlarını karıştıran projeleri engeller
   ([Ayarlar](./settings#indexing-defaults)).
 
 ### Veritabanları {#databases}
@@ -102,7 +102,7 @@ birkaç konuda bilinçli karar vermeniz gerekir. Bu sayfa kontrol listesini suna
 
 - Yöneticiler için bir bildirim kanalı yapılandırın ve güvenlik olaylarını (oturum açma kilitlenmeleri, yönetimsel değişiklikler)
   etkin tutun ([Bildirimler](./notifications)).
-- [Denetim günlüğünü](./security-and-audit) düzenli olarak inceleyin ve *Denetim saklama süresi* ayarını ilkenize göre yapılandırın
+- [Denetim günlüğünü](./security-and-audit) düzenli olarak inceleyin ve *Denetim saklama süresi* ayarını politikanıza göre yapılandırın
   ([Ayarlar](./settings#privacy-and-retention)).
 - İhtiyacınız olmadıkça *Arama sorgusu metnini kaydet* ayarını kapalı tutun: sorgular hassas terimler içerebilir.
 - ContextIndex'i güncel tutun: güncelleme denetimini açın veya sürümleri takip edin ([Güncellemeler](./updates)).
