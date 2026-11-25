@@ -30,6 +30,8 @@ How to read this page and the `curl` examples: [API reference](../reference).
 | [`GET /api/v1/projects`](#get-projects) | Accessible projects with statistics. | Read |
 | [`GET /api/v1/projects/{projectId}`](#get-projects-projectid) | Project details. | Read |
 | [`GET /api/v1/indexing/status`](#get-indexing-status) | Indexing status and recent runs. | Read |
+| [`GET /api/v1/projects/{projectId}/features`](#get-projects-projectid-features) | The feature map of a project (features, structure, infrastructure) from the feature-map plugin; 'available' is false without one. | Read |
+| [`GET /api/v1/projects/{projectId}/features/search`](#get-projects-projectid-features-search) | Search the features of a project (needs a feature-map plugin). | Read |
 | [`GET /api/v1/projects/{projectId}/structure`](#get-projects-projectid-structure) | Sub-projects of a project (solutions, packages, modules) with their dependencies, entry points and test projects, and the folder tree. | Read |
 
 ## `GET /api/v1/search` {#get-search}
@@ -595,6 +597,76 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   "http://127.0.0.1:5184/api/v1/indexing/status"
 ```
 
+## `GET /api/v1/projects/{projectId}/features` {#get-projects-projectid-features}
+
+The feature map of a project (features, structure, infrastructure) from the feature-map plugin; 'available' is false without one.
+
+| | |
+|---|---|
+| Access | Read: any authenticated caller. Only projects the caller may read are visible; another project answers `404`. |
+| Authentication | API key in `X-Api-Key`; `Authorization: Bearer` with an API key (`cix_…`) or an OAuth access token (scope `contextindex.read`); browser session (cookie `ContextIndex.Auth`) |
+| Rate limit | [API](../versioning#rate-limits): per API key, else per user, else per client address |
+
+**Parameters**
+
+| Name | In | Type | Required | Default | Description |
+|---|---|---|---|---|---|
+| `projectId` | path | string | yes |  | Project id (lowercase slug, the id shown under Projects). |
+
+**Responses**
+
+| Status | Meaning | Body |
+|---|---|---|
+| `200` | OK | `application/json`: [`FeatureMapResponse`](#schema-featuremapresponse) |
+| `400` | Bad Request | `application/problem+json`: [problem details](../errors#the-format) |
+| `401` | Unauthorized | `application/problem+json`: [problem details](../errors#the-format) |
+| `403` | Forbidden | `application/problem+json`: [problem details](../errors#the-format) |
+| `404` | Not Found | `application/problem+json`: [problem details](../errors#the-format) |
+| `429` | Too Many Requests | `application/problem+json`: [problem details](../errors#the-format) |
+
+**Example**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/projects/shop-backend/features"
+```
+
+## `GET /api/v1/projects/{projectId}/features/search` {#get-projects-projectid-features-search}
+
+Search the features of a project (needs a feature-map plugin).
+
+| | |
+|---|---|
+| Access | Read: any authenticated caller. Only projects the caller may read are visible; another project answers `404`. |
+| Authentication | API key in `X-Api-Key`; `Authorization: Bearer` with an API key (`cix_…`) or an OAuth access token (scope `contextindex.read`); browser session (cookie `ContextIndex.Auth`) |
+| Rate limit | [API](../versioning#rate-limits): per API key, else per user, else per client address |
+
+**Parameters**
+
+| Name | In | Type | Required | Default | Description |
+|---|---|---|---|---|---|
+| `projectId` | path | string | yes |  | Project id (lowercase slug, the id shown under Projects). |
+| `q` | query | string | yes |  | Search text: words, a phrase, an identifier or an error code. Hybrid search combines keyword (full text) and semantic (embedding) matches. |
+| `limit` | query | integer (int32) | no |  | Maximum number of items to return.<br/>Range: 1 to the server limit. |
+
+**Responses**
+
+| Status | Meaning | Body |
+|---|---|---|
+| `200` | OK | `application/json`: array of [`FeatureSearchHit`](#schema-featuresearchhit) |
+| `400` | Bad Request | `application/problem+json`: [problem details](../errors#the-format) |
+| `401` | Unauthorized | `application/problem+json`: [problem details](../errors#the-format) |
+| `403` | Forbidden | `application/problem+json`: [problem details](../errors#the-format) |
+| `404` | Not Found | `application/problem+json`: [problem details](../errors#the-format) |
+| `429` | Too Many Requests | `application/problem+json`: [problem details](../errors#the-format) |
+
+**Example**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/projects/shop-backend/features/search?q=how%20are%20orders%20cancelled"
+```
+
 ## `GET /api/v1/projects/{projectId}/structure` {#get-projects-projectid-structure}
 
 Sub-projects of a project (solutions, packages, modules) with their dependencies, entry points and test projects, and the folder tree.
@@ -758,6 +830,63 @@ The JSON objects of the requests and responses on this page. Property names are 
 | `certainty` | string | yes |  |
 | `uncommittedOnly` | boolean | no |  |
 | `localOnly` | boolean | no |  |
+
+### `FeatureGroup` {#schema-featuregroup}
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `id` | string | yes |  |
+| `title` | string | yes |  |
+| `kind` | string | yes | feature, structure or infrastructure. |
+| `items` | array of [`FeatureItem`](#schema-featureitem) | yes |  |
+
+### `FeatureItem` {#schema-featureitem}
+
+A feature (or a structure or infrastructure element) with the entities and documents it consists of.
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `id` | string | yes |  |
+| `title` | string | yes |  |
+| `summary` | string, nullable | yes |  |
+| `references` | array of [`FeatureReference`](#schema-featurereference) | yes |  |
+
+### `FeatureMap` {#schema-featuremap}
+
+A feature map: groups (features, structure, infrastructure) of items with references into the index.
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `groups` | array of [`FeatureGroup`](#schema-featuregroup) | yes |  |
+| `note` | string, nullable | no |  |
+
+### `FeatureMapResponse` {#schema-featuremapresponse}
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `available` | boolean | yes |  |
+| `provider` | string, nullable | yes |  |
+| `map` | [`FeatureMap`](#schema-featuremap), nullable | yes |  |
+
+### `FeatureReference` {#schema-featurereference}
+
+A reference: an entity (by key) or a document (by id or path), optionally a line.
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `entityKey` | string, nullable | yes |  |
+| `documentId` | integer (int64), nullable | yes |  |
+| `path` | string, nullable | yes |  |
+| `line` | integer (int32), nullable | yes |  |
+
+### `FeatureSearchHit` {#schema-featuresearchhit}
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `featureId` | string | yes |  |
+| `title` | string | yes |  |
+| `score` | number (double) | yes |  |
+| `summary` | string, nullable | yes |  |
 
 ### `GraphCompleteness` {#schema-graphcompleteness}
 
