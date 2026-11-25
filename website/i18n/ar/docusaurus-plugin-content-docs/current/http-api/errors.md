@@ -4,7 +4,7 @@ description: تنسيق تفاصيل المشكلة (RFC 9457) لكل خطأ ف�
 ---
 
 كل خطأ في `/api/...` هو كائن **تفاصيل المشكلة** (RFC 9457، المعروف سابقًا باسم RFC 7807) بنوع المحتوى
-`application/problem+json`، في جميع البيئات، بما فيها بيئة تطوير. لا تحتوي الاستجابات مطلقًا على تتبّعات مكدس الاستدعاءات أو SQL أو تفاصيل داخلية لنظام ملفات
+`application/problem+json`، في جميع البيئات، بما فيها بيئة Development. لا تحتوي الاستجابات مطلقًا على تتبّعات مكدس الاستدعاءات أو SQL أو تفاصيل داخلية لنظام ملفات
 الخادم أو ترويسات الطلب أو ملفات تعريف الارتباط؛ إذ تُسجَّل الأخطاء غير المتوقعة على الخادم، ويُردّ عليها برسالة عامة.
 
 ## التنسيق {#the-format}
@@ -106,9 +106,9 @@ description: تنسيق تفاصيل المشكلة (RFC 9457) لكل خطأ ف�
 |---|---|---|---|---|
 | 401 | `Unauthorized` | <span class="ci-msg">Authentication is required: sign in to the web UI (browser session) or send an API key as 'Authorization: Bearer cix_...'.</span> | لا توجد بيانات اعتماد، أو مفتاح API غير معروف أو منتهي الصلاحية أو مُلغى، أو حساب مالك المفتاح معطَّل، أو رمز OAuth غير صالح | أرسل مفتاحًا صالحًا؛ وأنشئ مفتاحًا جديدًا إذا انتهت صلاحيته. |
 | 403 | `Forbidden` | <span class="ci-msg">You are authenticated but not allowed to do this: the endpoint needs another role or project permission, or a browser session (API keys are read-only).</span> | استخدام مفتاح API أو رمز OAuth مع نقطة نهاية لإدارة المشاريع أو المحادثة أو المراقبة أو الإدارة، أو غياب دور مطلوب | استخدم جلسة متصفح بالدور المطلوب، وراجع [من يمكنه استدعاء ماذا](./authentication.md#who-may-call-what). |
-| 403 | `Forbidden` | <span class="ci-msg">يلزم إذن المسؤول.</span> | استدعاء نقطة نهاية للإدارة من مستخدم ليس مسؤولًا (يُعاد التحقق في قاعدة البيانات مع كل طلب) | اطلب من مسؤول. |
-| 403 | `Forbidden` | <span class="ci-msg">لا يمكنك إدارة هذا المشروع.</span> أو <span class="ci-msg">You cannot manage project '\{0}'.</span> | تغيير مشروع أو فهرسته أو إلغاء تشغيلاته دون إذن الإدارة | اطلب إذن «إدارة» على المشروع. |
-| 403 | `Forbidden` | <span class="ci-msg">لا يمكن إلا للمسؤولين إنشاء المشاريع.</span> | إنشاء مشروع دون دور المسؤول | اطلب من مسؤول. |
+| 403 | `Forbidden` | <span class="ci-msg">Administrator permission is required.</span> | استدعاء نقطة نهاية للإدارة من مستخدم ليس مسؤولًا (يُعاد التحقق في قاعدة البيانات مع كل طلب) | اطلب من مسؤول. |
+| 403 | `Forbidden` | <span class="ci-msg">You cannot manage this project.</span> أو <span class="ci-msg">You cannot manage project '\{0}'.</span> | تغيير مشروع أو فهرسته أو إلغاء تشغيلاته دون إذن الإدارة | اطلب إذن «إدارة» على المشروع. |
+| 403 | `Forbidden` | <span class="ci-msg">Only administrators can create projects.</span> | إنشاء مشروع دون دور المسؤول | اطلب من مسؤول. |
 | 403 | `CSRF check failed` | <span class="ci-msg">Missing X-Requested-With: ContextIndex header.</span> | طلب يغيّر الحالة ويحمل ملف تعريف ارتباط الجلسة دون ترويسة CSRF | أضف `X-Requested-With: ContextIndex`، وراجع [ترويسة CSRF](./authentication.md#the-csrf-header). |
 
 تأتي رسائل `403` الأخرى من الخدمات، مثل رسائل مفتاح API في [المصادقة](./authentication.md#creating-a-key).
@@ -118,15 +118,15 @@ description: تنسيق تفاصيل المشكلة (RFC 9457) لكل خطأ ف�
 | الحالة | التفاصيل | السبب | الحل |
 |---|---|---|---|
 | 404 | <span class="ci-msg">No API endpoint matches \{METHOD} \{path}. See /api/docs for the available endpoints.</span> | المسار غير موجود (خطأ كتابي، أو غياب `/v1`، أو نقطة نهاية تخص إصدارًا آخر) | تحقّق من المسار في `/api/docs`. |
-| 404 | <span class="ci-msg">The resource does not exist or is not accessible.</span>، أو رسالة محددة مثل <span class="ci-msg">لم يُعثر على المستند أو ليس لديك حق الوصول إليه.</span>، أو <span class="ci-msg">Project '\{id}' was not found.</span>، أو <span class="ci-msg">No indexed entity matches '\{key}'.</span> | الكائن غير موجود، **أو** لا يُسمح لك بقراءته (يتعذّر التمييز بين الحالتين عمدًا) | تحقّق من المعرّف أو المفتاح؛ واطلب حق الوصول للقراءة إلى المشروع. تتغير معرّفات المستندات عند نقل المشروع إلى قاعدة بيانات أخرى. |
+| 404 | <span class="ci-msg">The resource does not exist or is not accessible.</span>، أو رسالة محددة مثل <span class="ci-msg">The document was not found or you do not have access to it.</span>، أو <span class="ci-msg">Project '\{id}' was not found.</span>، أو <span class="ci-msg">No indexed entity matches '\{key}'.</span> | الكائن غير موجود، **أو** لا يُسمح لك بقراءته (يتعذّر التمييز بين الحالتين عمدًا) | تحقّق من المعرّف أو المفتاح؛ واطلب حق الوصول للقراءة إلى المشروع. تتغير معرّفات المستندات عند نقل المشروع إلى قاعدة بيانات أخرى. |
 | 405 | <span class="ci-msg">\{METHOD} is not supported by \{path}. Allowed: \{methods}.</span> (العنوان `Method not allowed`) | طريقة HTTP غير صحيحة | استخدم إحدى الطرق المسموح بها. |
 | 405 | <span class="ci-msg">\{METHOD} is not supported: this MCP endpoint uses Streamable HTTP without sessions (no Mcp-Session-Id), so there is no server-initiated stream to open and no session to terminate. Send JSON-RPC messages with POST.</span> (العنوان `Method not allowed`، والترويسة `Allow: POST`) | `GET /mcp` أو `DELETE /mcp` (راجع [MCP](../mcp/index.md#protocol-versions)) | أرسل رسائل JSON-RPC باستخدام `POST`. |
 
 ## التعارضات (409) {#conflicts}
 
 تعني الحالة `409` أن الطلب صالح، لكن الحالة الحالية لا تسمح بتنفيذه. تحمل معظم هذه المشكلات العنوان `Conflict` وقيمة `detail` توضّح ما
-ينبغي فعله، مثل <span class="ci-msg">The run is not running or queued.</span>، أو <span class="ci-msg">يجري تنزيل بالفعل.</span>،
-أو <span class="ci-msg">No download is running.</span>، أو <span class="ci-msg">التنبيهات معطَّلة عبر الإعدادات.</span>، أو نموذج يولّد
+ينبغي فعله، مثل <span class="ci-msg">The run is not running or queued.</span>، أو <span class="ci-msg">A download is already running.</span>،
+أو <span class="ci-msg">No download is running.</span>، أو <span class="ci-msg">Alerts are disabled by configuration.</span>، أو نموذج يولّد
 إجابة، أو ملف اتصال تعريفي موجود بالفعل
 (<span class="ci-msg">A postgresql connection profile already exists. Edit or replace it; a second profile is not allowed.</span>)، أو
 خادم لا تزال المشاريع تستخدمه. انتظر، أو غيّر الحالة أولًا، وفقًا لما توضّحه الرسالة.

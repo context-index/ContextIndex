@@ -24,15 +24,15 @@ info: Microsoft.Hosting.Lifetime[0]
 | الرسالة في السجل | السبب | الحل |
 |---|---|---|
 | *Failed to bind to address http://127.0.0.1:5184: address already in use.* | يستخدم المنفذ برنامج آخر أو نسخة ثانية من ContextIndex. | أوقفه، أو ابدأ التشغيل باستخدام `--urls http://127.0.0.1:<port>` (أو `ASPNETCORE_URLS`). |
-| `The PostgreSQL management database needs an upgrade to this ContextIndex version (…)` | يجري تشغيل إصدار جديد مع قاعدة بيانات PostgreSQL: لا يرقّي مضيف الويب PostgreSQL دون نسخة احتياطية. | [أنشئ نسخة احتياطية ونفّذ الترحيل](../installation/upgrading#postgresql-direct-installation-or-server). |
-| `The management database was upgraded by a newer ContextIndex version: …` | جرى تشغيل إصدار أقدم مع قاعدة بيانات أحدث. | شغّل الإصدار الأحدث، أو [ارجع إلى الإصدار السابق](../installation/upgrading#rollback). |
+| `The PostgreSQL management database needs an upgrade to this ContextIndex version (…)` | إصدار جديد يعمل على قاعدة بيانات PostgreSQL، ومضيف الويب لا يرقّي PostgreSQL دون نسخة احتياطية. | [أنشئ نسخة احتياطية ونفّذ الترحيل](../installation/upgrading#postgresql-direct-installation-or-server). |
+| `The management database was upgraded by a newer ContextIndex version: …` | شُغّل إصدار أقدم على قاعدة بيانات أحدث. | شغّل الإصدار الأحدث، أو [ارجع إلى الإصدار السابق](../installation/upgrading#rollback). |
 | `The database schema needs an upgrade (…), and automatic migrations are disabled (ContextIndex:Database:Migrations:AutomaticUpgrade=Never). Run 'contextindex migrate' first.` | `AutomaticUpgrade=Never`. | `contextindex migrate`. |
 | `The configured database contains tables but no ContextIndex migration history. …` | تشير سلسلة الاتصال إلى قاعدة بيانات تطبيق آخر. | استخدم قاعدة بيانات فارغة. |
 | خطأ ترقية يذكر المساحة الناقصة | تتطلّب ترقية SQLite نسخة احتياطية متحقَّقًا منها، ولا توجد مساحة كافية على القرص. | حرّر مساحة على محرك الأقراص الذي يحتوي على دليل البيانات (أو مجلد النسخ الاحتياطي)، ثم ابدأ التشغيل مجددًا. |
 | `ContextIndex:Oidc requires Authority and ClientId when enabled.` | تسجيل الدخول الموحّد مفعَّل، لكن إعداده غير مكتمل. | أكمل إعداد `ContextIndex:Oidc` أو عطّله. |
 | `ContextIndex:TrustedProxies: '…' is not an IP address.` / `ContextIndex:TrustedNetworks: '…' is not a CIDR network (e.g. 10.0.0.0/8).` | إدخال غير صالح للوكيل. | صحّحه. |
-| `Couldn't find a valid ICU package installed on the system.` | Linux دون ICU. | ثبّت حزمة ICU الخاصة بالتوزيعة. |
-| *Central mode is serving plain HTTP on a non-loopback address. Use HTTPS or a TLS-terminating reverse proxy (and set ContextIndex:AllowInsecureHttp=true only behind such a proxy).* (حرج، يستمر بدء التشغيل) | يستمع الوضع المركزي على عنوان شبكة عبر HTTP. | ضع أمامه وكيلاً عكسيًا ينهي اتصال TLS؛ لا يعمل تسجيل الدخول عبر HTTP غير المشفّر في الوضع المركزي. |
+| `Couldn't find a valid ICU package installed on the system.` | Linux دون ICU. | ثبّت حزمة ICU في التوزيعة. |
+| *Central mode is serving plain HTTP on a non-loopback address. Use HTTPS or a TLS-terminating reverse proxy (and set ContextIndex:AllowInsecureHttp=true only behind such a proxy).* (حرج، يستمر بدء التشغيل) | يستمع الوضع المركزي على عنوان شبكة عبر HTTP. | ضع أمامه وكيلًا عكسيًا ينهي اتصال TLS؛ لا يعمل تسجيل الدخول عبر HTTP غير المشفّر في الوضع المركزي. |
 | تحذير بأن جهة إصدار OAuth ستُحدَّد من ترويسة المضيف في الطلب (الوضع المركزي) | لم يُضبط `PublicBaseUrl` ولا `AllowedHosts` صراحةً. عندئذٍ يعيد تسجيل الدخول عن بُعد إلى MCP (OAuth) الاستجابة *503*. | اضبط `ContextIndex:PublicBaseUrl` (أو `AllowedHosts`) وأعد التشغيل. |
 
 تعني أخطاء الأذونات المتعلقة بدليل البيانات (*Access to the path … is denied*) أن الحساب الذي يشغّل ContextIndex لا يمكنه الكتابة في دليل بياناته: صحّح المالك والأذونات، أو اجعل `ContextIndex__DataDirectory` يشير إلى مجلد يملكه الحساب.
@@ -42,10 +42,10 @@ info: Microsoft.Hosting.Lifetime[0]
 | العَرَض | السبب | الحل |
 |---|---|---|
 | *This site can't be reached* من حاسوب آخر | يستمع الوضع المحلي على `127.0.0.1` فقط. | استخدم الجهاز نفسه، أو نفق SSH (`ssh -L 5184:127.0.0.1:5184 server`)، أو أعدّ خادمًا ([أوضاع النشر](../administration/deployment-modes)). |
-| *400 Bad Request* | لا يقبل الوضع المحلي سوى `localhost` و`127.0.0.1` و`[::1]` كأسماء للمضيف. | استخدم `http://127.0.0.1:5184` أو اضبط `AllowedHosts`. |
-| Docker: يتعذّر الوصول إلى الصفحة | يُنشر المنفذ على `127.0.0.1` الخاص **بالمضيف**؛ لذا يتعذّر الوصول إليه من حاسوب آخر بحكم التصميم. أو أن الحاوية لم تصبح سليمة بعد. | `docker compose ps` (الحالة الصحية)، `docker compose logs contextindex`. |
+| *400 Bad Request* | لا يقبل الوضع المحلي سوى `localhost` و`127.0.0.1` و`[::1]` أسماءً للمضيف. | استخدم `http://127.0.0.1:5184` أو اضبط `AllowedHosts`. |
+| Docker: يتعذّر الوصول إلى الصفحة | يُنشر المنفذ على `127.0.0.1` في **المضيف**؛ لذا يتعذّر الوصول إليه من حاسوب آخر بحكم التصميم. أو أن الحاوية لم تصبح سليمة بعد. | `docker compose ps` (الحالة الصحية)، `docker compose logs contextindex`. |
 | تُحمَّل الصفحة، لكنها تظل غير تفاعلية خلف وكيل | لا يمرّر الوكيل اتصالات WebSocket. | اضبط ترقيات اتصال WebSocket (ترويستا `Upgrade` و`Connection`). راجع [Linux](../installation/linux#a-team-server-central-mode-behind-a-reverse-proxy). |
-| تعرض كل صفحة شاشة الإعداد | لا يوجد مستخدم في دليل البيانات وقاعدة البيانات **هذين**. | تحقّق من السطر الأول في السجل؛ راجع [مشكلات تسجيل الدخول ← الإعداد عند التشغيل الأول](./sign-in-problems#the-first-run-setup). |
+| تعرض كل صفحة شاشة الإعداد | لا يوجد مستخدم في دليل البيانات وقاعدة البيانات **هذين**. | تحقّق من السطر الأول في السجل؛ راجع [مشكلات تسجيل الدخول ← إعداد التشغيل الأول](./sign-in-problems#the-first-run-setup). |
 
 يستجيب `/health` دون تسجيل الدخول، وهو العنوان المناسب للمراقبة وفحوصات الحالة الصحية للحاويات.
 

@@ -16,7 +16,7 @@ contextindex plugins uninstall <plugin-id>
 
 :::danger[تعمل المكوّنات الإضافية بأذونات ContextIndex]
 
-المكوّن الإضافي هو شيفرة .NET تعمل داخل ContextIndex، وتتمتع بوصوله إلى دليل البيانات وقاعدة البيانات والمصادر. ثبّت الحزم من الناشرين الذين تثق بهم فقط. لا يؤدي التثبيت أبدًا إلى تشغيل المكوّن الإضافي؛ فهو لا يعمل إلا بعد **اعتماده** من قِبل مسؤول ضمن *الإدارة ← المكوّنات الإضافية*.
+المكوّن الإضافي كود برمجي بلغة .NET يعمل داخل ContextIndex، ويتمتع بوصوله إلى دليل البيانات وقاعدة البيانات والمصادر. ثبّت الحزم من الناشرين الذين تثق بهم فقط. لا يؤدي التثبيت أبدًا إلى تشغيل المكوّن الإضافي؛ فهو لا يعمل إلا بعد أن **يعتمده** مسؤول ضمن *الإدارة ← المكوّنات الإضافية*.
 
 :::
 
@@ -42,7 +42,7 @@ acme.proto  1.2.0  not-approved  publisher: trusted Acme Corp  acme.proto/Acme.P
 | `active` | محمَّل وقيد التشغيل. |
 | `failed` | فشل التحميل أو التسجيل؛ يعرض تطبيق الويب السبب. |
 | `requires-restart` | يسري التفعيل أو التعطيل بعد إعادة التشغيل. |
-| `update-available` | تم تثبيت إصدار جديد؛ يستمر الإصدار النشط في العمل حتى اعتماد الإصدار الجديد. |
+| `update-available` | ثُبّت إصدار جديد؛ يستمر الإصدار النشط في العمل حتى اعتماد الإصدار الجديد. |
 
 | الناشر | المعنى |
 |---|---|
@@ -87,15 +87,15 @@ plugins directory (&lt;path&gt;); remove it so that only one version can be appr
 |---|---|
 | <span class="ci-msg">error: '&lt;path&gt;' does not exist.</span> | مسار الملف غير صحيح. |
 | <span class="ci-msg">error: Plugin loading is disabled (ContextIndex:Plugins:Enabled = false). Enable it in the deployment configuration first.</span> | اضبط `ContextIndex__Plugins__Enabled=true` لكلٍّ من CLI **و**تطبيق الويب. |
-| <span class="ci-msg">error: Validation failed: package: The package is not signed. Trust the publisher's key or allow unverified packages under Administration → Plugins first.</span> | حزمة غير موقَّعة. وثّق الناشر، أو اسمح بالحزم غير المتحقق منها، أو استخدم `--allow-unverified`. |
+| <span class="ci-msg">error: Validation failed: package: The package is not signed. Trust the publisher's key or allow unverified packages under Administration → Plugins first.</span> | حزمة غير موقَّعة. أضف الناشر إلى الموثوق بهم، أو اسمح بالحزم غير المتحقق منها، أو استخدم `--allow-unverified`. |
 | <span class="ci-msg">… The package is signed by an untrusted publisher key &lt;fingerprint&gt;. …</span> | كما سبق، لكن لتوقيع بمفتاح غير معروف. |
 | <span class="ci-msg">… Only packages signed by a trusted publisher can be installed (ContextIndex:Plugins:Signing:RequireTrustedSignature). …</span> | لا يقبل الخادم سوى التوقيعات الموثوقة؛ لن يفيد `--allow-unverified`. |
 | <span class="ci-msg">… The package signature is invalid - the package was modified after it was signed or the signature is damaged: …</span> | عُدِّلت الحزمة أو تعرضت للتلف. احصل عليها مجددًا من الناشر. |
 | <span class="ci-msg">… The plugin is not compatible with this ContextIndex: …</span> | يحتاج المكوّن الإضافي إلى إصدار آخر من API المكوّنات الإضافية أو من ContextIndex. |
 | <span class="ci-msg">… The package is empty.</span> / <span class="ci-msg">The package is larger than &lt;n&gt; MB (ContextIndex:Plugins:MaxPackageSizeMegabytes).</span> | ملف تالف أو كبير جدًا. |
-| <span class="ci-msg">… The manifest lists '&lt;file&gt;', which is not in the package.</span>، <span class="ci-msg">'&lt;file&gt;' does not match the SHA-256 in the manifest.</span>، <span class="ci-msg">'&lt;file&gt;' is in the package but not listed in the manifest's files.</span> | الحزمة لا تطابق ملف البيان الخاص بها. |
+| <span class="ci-msg">… The manifest lists '&lt;file&gt;', which is not in the package.</span>، <span class="ci-msg">'&lt;file&gt;' does not match the SHA-256 in the manifest.</span>، <span class="ci-msg">'&lt;file&gt;' is in the package but not listed in the manifest's files.</span> | الحزمة لا تطابق ملف بيانها. |
 | <span class="ci-msg">… The package contains no assembly with a public IContextIndexPlugin implementation.</span> وفحوصات التجميعة الأخرى | حزمة المكوّن الإضافي غير صالحة؛ تواصل مع الناشر. |
-| <span class="ci-msg">… The folder for this plugin id already exists in the plugins directory and does not contain this plugin. Remove it first.</span> | يوجد مجلد لا يخص المكوّن الإضافي ويحمل معرّفه، مما يعيق التثبيت. |
+| <span class="ci-msg">… The folder for this plugin id already exists in the plugins directory and does not contain this plugin. Remove it first.</span> | يعترض التثبيتَ مجلدٌ غريب يحمل معرّف المكوّن الإضافي. |
 
 ## plugins uninstall {#plugins-uninstall}
 
@@ -103,14 +103,14 @@ plugins directory (&lt;path&gt;); remove it so that only one version can be appr
 
 | المخرجات | المعنى |
 |---|---|
-| <span class="ci-msg">The plugin was removed and deactivated without a restart. Its license and protected data are kept.</span> | تم. |
+| <span class="ci-msg">The plugin was removed and deactivated without a restart. Its license and protected data are kept.</span> | اكتملت العملية. |
 | <span class="ci-msg">The plugin was removed. It contributes source connectors or embedding providers and stays active until ContextIndex is restarted.</span> | أعد تشغيل تطبيق الويب لإلغاء تحميله. |
 
 | الخطأ (رمز الخروج `2`) | السبب |
 |---|---|
 | <span class="ci-msg">error: No installed plugin has this id.</span> | المعرّف غير صحيح؛ يعرض `plugins list` المعرّفات. |
 | <span class="ci-msg">error: This plugin lies directly in the plugins directory (not in its own folder); remove its files manually.</span> | مكوّن إضافي نُسخ يدويًا إلى جذر المجلد. |
-| <span class="ci-msg">error: The folder '&lt;folder&gt;' also contains other plugins (&lt;path&gt;); remove the files manually.</span> | عدة مكوّنات إضافية تتشارك مجلدًا. |
+| <span class="ci-msg">error: The folder '&lt;folder&gt;' also contains other plugins (&lt;path&gt;); remove the files manually.</span> | تتشارك عدة مكوّنات إضافية مجلدًا واحدًا. |
 
 ## أمثلة {#examples}
 
