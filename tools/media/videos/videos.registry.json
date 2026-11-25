@@ -1,0 +1,630 @@
+{
+  "schema": 1,
+  "about": "Compositions are edited by hand (sources, scenes, inputs); inputs' checksums and outputs are maintained by tools/media (video status|render). See tools/media/README.md.",
+  "projects": [
+    {
+      "id": "remotion",
+      "renderer": "remotion",
+      "path": "tools/media/remotion/",
+      "entry": "src/index.ts",
+      "sharedFiles": ["package.json", "package-lock.json", "remotion.config.ts", "tsconfig.json"],
+      "registrationFiles": ["src/index.ts", "src/Root.tsx"],
+      "version": "4.0.546",
+      "licence": "Remotion licence: free for individuals and for-profit organisations of up to 3 people; larger organisations need a Company License (tools/media/README.md)."
+    }
+  ],
+  "compositions": [
+    {
+      "id": "intro-animated",
+      "title": "ContextIndex intro (animated)",
+      "description": "About 64 s: the real UI captures animated in a browser window with brand motion, the v4 script and the Jesse voice-over. No burned-in narration text.",
+      "project": "remotion",
+      "compositionId": "IntroAnimated",
+      "source": "tools/media/remotion/src/compositions/intro-animated/index.tsx",
+      "publicDir": "public/intro-animated",
+      "kind": "product intro",
+      "languages": ["en"],
+      "theme": "dark",
+      "width": 1920,
+      "height": 1080,
+      "fps": 30,
+      "durationSeconds": 64.1,
+      "render": {
+        "codec": "h264",
+        "crf": 18,
+        "props": { "voice": false },
+        "muxAudio": "voice.wav",
+        "fadeOutSeconds": 0.7,
+        "output": "contextindex-intro-animated.{lang}.mp4"
+      },
+      "scenes": [
+        {
+          "id": "opening",
+          "title": "Opening (brand lockup, A6 Assemble)",
+          "file": "tools/media/remotion/src/compositions/intro-animated/scenes/Opening.tsx",
+          "screenshots": [],
+          "footage": [],
+          "audio": [],
+          "components": []
+        },
+        {
+          "id": "overview",
+          "title": "01 Dashboard",
+          "file": "tools/media/remotion/src/compositions/intro-animated/scenes/Overview.tsx",
+          "screenshots": [
+            { "id": "overview/page", "variant": "en.dark", "use": "raw-capture (crop 0,0,2400,2700)" },
+            { "id": "system-monitor/page", "variant": "en.dark", "use": "raw-capture (crop 0,0,2400,1500)" }
+          ],
+          "footage": [],
+          "audio": [],
+          "components": []
+        },
+        {
+          "id": "indexing",
+          "title": "02 Indexing",
+          "file": "tools/media/remotion/src/compositions/intro-animated/scenes/Indexing.tsx",
+          "screenshots": [
+            { "id": "indexing/page", "variant": "en.dark", "use": "raw-capture (crop 0,0,2400,1900)" }
+          ],
+          "footage": [],
+          "audio": [],
+          "components": [
+            {
+              "name": "IndexProgressView",
+              "recreated": true,
+              "files": ["src/ContextIndex.Web/Components/Shared/IndexProgressView.razor", "src/ContextIndex.Web/Components/Shared/IndexProgressView.razor.css"]
+            }
+          ]
+        },
+        {
+          "id": "search",
+          "title": "03 Search",
+          "file": "tools/media/remotion/src/compositions/intro-animated/scenes/Search.tsx",
+          "screenshots": [
+            { "id": "search/page", "variant": "en.dark", "use": "raw-capture (crop 0,0,2400,2600)" }
+          ],
+          "footage": [],
+          "audio": [],
+          "components": []
+        },
+        {
+          "id": "graph",
+          "title": "04 Knowledge graph",
+          "file": "tools/media/remotion/src/compositions/intro-animated/scenes/Graph.tsx",
+          "screenshots": [
+            { "id": "graph/knowledge", "variant": "en.dark", "use": "raw-capture (crop 0,0,2400,3000)" }
+          ],
+          "footage": [],
+          "audio": [],
+          "components": []
+        },
+        {
+          "id": "impact",
+          "title": "05 Impact analysis",
+          "file": "tools/media/remotion/src/compositions/intro-animated/scenes/Impact.tsx",
+          "screenshots": [
+            { "id": "impact/page", "variant": "en.dark", "use": "raw-capture (crop 0,0,2400,2494)" }
+          ],
+          "footage": [],
+          "audio": [],
+          "components": []
+        },
+        {
+          "id": "chat",
+          "title": "06 AI chat",
+          "file": "tools/media/remotion/src/compositions/intro-animated/scenes/Chat.tsx",
+          "screenshots": [
+            { "id": "chat/page", "variant": "en.dark", "use": "raw-capture (crop 0,0,2400,1800)" }
+          ],
+          "footage": [],
+          "audio": [],
+          "components": [
+            {
+              "name": "ChatAnswer",
+              "recreated": true,
+              "files": ["src/ContextIndex.Web/Components/Shared/Chat/ChatAnswer.razor", "src/ContextIndex.Web/Components/Shared/Chat/ChatAnswer.razor.css"]
+            },
+            {
+              "name": "ChatSources",
+              "recreated": true,
+              "files": ["src/ContextIndex.Web/Components/Shared/Chat/ChatSources.razor", "src/ContextIndex.Web/Components/Shared/Chat/ChatSources.razor.css"]
+            }
+          ]
+        },
+        {
+          "id": "mcp",
+          "title": "07 MCP",
+          "file": "tools/media/remotion/src/compositions/intro-animated/scenes/Mcp.tsx",
+          "screenshots": [
+            { "id": "developers/page", "variant": "en.dark", "use": "raw-capture (crop 0,0,2400,3300)" }
+          ],
+          "footage": [],
+          "audio": [],
+          "components": []
+        },
+        {
+          "id": "hardware",
+          "title": "08 Hardware",
+          "file": "tools/media/remotion/src/compositions/intro-animated/scenes/Hardware.tsx",
+          "screenshots": [
+            { "id": "embeddings/hardware", "variant": "en.dark", "use": "raw-capture (crop 0,0,2400,1900)" }
+          ],
+          "footage": [],
+          "audio": [],
+          "components": [
+            {
+              "name": "ModelWarmupMeter",
+              "recreated": true,
+              "files": ["src/ContextIndex.Web/Components/UI/ModelWarmupMeter.razor"]
+            }
+          ]
+        },
+        {
+          "id": "end",
+          "title": "End card",
+          "file": "tools/media/remotion/src/compositions/intro-animated/scenes/EndCard.tsx",
+          "screenshots": [],
+          "footage": [],
+          "audio": [],
+          "components": []
+        }
+      ],
+      "inputs": [
+        { "path": "shots/chat.webp", "source": "assets-branch", "sha256": "9d4846173f10b84ea61dbbcba49c013bc20313aae9a6cc0791a0e266147a1b70", "bytes": 267056, "note": "cropped from the raw English dark capture of the scene's screenshot (scripts/intro-animated/prepare-assets.py)" },
+        { "path": "shots/developers.webp", "source": "assets-branch", "sha256": "595ade8a9ad0541963ce6a74d1cf50bb15fd48afdb3a2d63d1d377d8599583d2", "bytes": 569840, "note": "cropped from the raw English dark capture of the scene's screenshot (scripts/intro-animated/prepare-assets.py)" },
+        { "path": "shots/graph.webp", "source": "assets-branch", "sha256": "5cc1700cc0f81c28085044bc6bf3a06e6cc38d87c7d7922c2b9ecbcf8a7f777f", "bytes": 377356, "note": "cropped from the raw English dark capture of the scene's screenshot (scripts/intro-animated/prepare-assets.py)" },
+        { "path": "shots/hardware.webp", "source": "assets-branch", "sha256": "b7e4b3f983470c74a9e2394a73e94ecf07f2655690f94a14de57ea9c239967a4", "bytes": 168482, "note": "cropped from the raw English dark capture of the scene's screenshot (scripts/intro-animated/prepare-assets.py)" },
+        { "path": "shots/impact.webp", "source": "assets-branch", "sha256": "80df5d278d3f4fc7cfb04a6f7378ff55121264ef70fc51c46403ef5e1129b9bb", "bytes": 362818, "note": "cropped from the raw English dark capture of the scene's screenshot (scripts/intro-animated/prepare-assets.py)" },
+        { "path": "shots/indexing.webp", "source": "assets-branch", "sha256": "883bc233ccb6e414ddd0beab35538b3f7d4678e32b514c0dd04cb093d0589ff2", "bytes": 224464, "note": "cropped from the raw English dark capture of the scene's screenshot (scripts/intro-animated/prepare-assets.py)" },
+        { "path": "shots/overview.webp", "source": "assets-branch", "sha256": "482d81fbe8bd41ea85b00026ce659af7099bcd90046a5f16cad3a12e0069ee1b", "bytes": 273760, "note": "cropped from the raw English dark capture of the scene's screenshot (scripts/intro-animated/prepare-assets.py)" },
+        { "path": "shots/search.webp", "source": "assets-branch", "sha256": "fde2afaf3c6062bcfcd6198d68f6a14d451a6bef6d95ed8500e4e1d9347d09fa", "bytes": 390462, "note": "cropped from the raw English dark capture of the scene's screenshot (scripts/intro-animated/prepare-assets.py)" },
+        { "path": "shots/system-monitor.webp", "source": "assets-branch", "sha256": "41f13bb4d64a5e4ca4edc1fbe9f09081ff98698b148514fa5feb68f170eef454", "bytes": 172072, "note": "cropped from the raw English dark capture of the scene's screenshot (scripts/intro-animated/prepare-assets.py)" },
+        { "path": "voice.wav", "source": "assets-branch", "sha256": "2b6707ede60605146550f3dd4b8cf9fc791761a549195d3ea4ba4098bb119786", "bytes": 12313230, "note": "built from voice-raw/jesse-intro by scripts/intro-animated/build-timeline.py" },
+        { "path": "brand/contextindex-assistant-dark.svg", "source": "repository", "from": "docs/brand/contextindex-assistant-dark.svg", "sha256": "e11af2a1af2ebb5e9dc756ad89eb9fed0caffba524a05dff25f7ffe33798523f", "bytes": 447 },
+        { "path": "brand/contextindex-lockup-horizontal-dark.svg", "source": "repository", "from": "docs/brand/contextindex-lockup-horizontal-dark.svg", "sha256": "a4a3ef6d2a471ff07e10567d74d2f1372720c25c53093b86dfe692449266acd4", "bytes": 4407 },
+        { "path": "brand/contextindex-mark-dark.svg", "source": "repository", "from": "docs/brand/contextindex-mark-dark.svg", "sha256": "7d39decb3c4c73a0144759945a652d518e4c04e5e3d8c6e30a0d6f4c263a097f", "bytes": 381 },
+        { "path": "fonts/space-grotesk-latin.woff2", "source": "repository", "from": "src/ContextIndex.Web/wwwroot/fonts/space-grotesk-latin.woff2", "sha256": "0640890476fc1198ab4de571fb658de443c4d85b66466ec09534a8737ab1ce9d", "bytes": 22288 },
+        { "path": "fonts/inter-latin.woff2", "source": "repository", "from": "src/ContextIndex.Web/wwwroot/fonts/inter-latin.woff2", "sha256": "3100e775e8616cd2611beecfa23a4263d7037586789b43f035236a2e6fbd4c62", "bytes": 48256 },
+        { "path": "fonts/jetbrains-mono-latin.woff2", "source": "repository", "from": "src/ContextIndex.Web/wwwroot/fonts/jetbrains-mono-latin.woff2", "sha256": "83c005d49d8a6a50474c73a5a36ac0468076e9c4a29da7bdb14995d80560a5be", "bytes": 31432 },
+        { "path": "fonts/OFL-SpaceGrotesk.txt", "source": "repository", "from": "src/ContextIndex.Web/wwwroot/fonts/OFL-SpaceGrotesk.txt", "sha256": "c9a6f76d065b19ee383e42c8a114915e733bcbaed9759de41f4016b64d502cd5", "bytes": 4494 },
+        { "path": "fonts/OFL-Inter.txt", "source": "repository", "from": "src/ContextIndex.Web/wwwroot/fonts/OFL-Inter.txt", "sha256": "d7cee39dfa656bffe74385c76debffe635788a83c00ce4370718c99d4c2650ff", "bytes": 4469 },
+        { "path": "fonts/OFL-JetBrainsMono.txt", "source": "repository", "from": "src/ContextIndex.Web/wwwroot/fonts/OFL-JetBrainsMono.txt", "sha256": "ef2870fd9ccb5f68d6b89aba72c3b30a27ab66f317b41d8c2c048693236bee01", "bytes": 4492 }
+      ],
+      "keys": [],
+      "narration": {
+        "voice": "ElevenLabs \"Jesse\" (4N8zjn9tVNuDEBFWVHAq), eleven_multilingual_v2, stability 0.5, similarity 0.75, style 0, speaker boost, speed 1.0, levelled to -16 LUFS",
+        "text": ["tools/media/remotion/narration/intro-animated/NARRATION.md", "tools/media/remotion/narration/intro-animated/narration.json"],
+        "reference": "voices and settings: voice-over/README.md of the private repository context-index/ContextIndex-Media-Production"
+      },
+      "outputs": {
+        "en": { "file": "contextindex-intro-animated.en.mp4", "sha256": "781ed613b13381fac32b76193609fd781156d4a32a81d6c54671a27af46dc9e0", "bytes": 26272701, "fingerprint": "deaa400d5e9c.37d6cabf7011.1cd753751868.fde3603f6a09", "rendered": "2026-11-25", "status": "outdated", "reason": "screenshots not valid: overview/page en.dark, system-monitor/page en.dark, indexing/page en.dark, search/page en.dark, graph/knowledge en.dark, impact/page en.dark, chat/page en.dark, developers/page en.dark, embeddings/hardware en.dark", "location": "local, not yet a release asset: C:\\Users\\husam\\Videos\\ContextIndex\\intro-v4\\contextindex-intro-animated.mp4" }
+      },
+      "notes": "Imported from the scratchpad project media-intro-v5 (render of 2026-11-25); the import only moved shared code to src/shared and renamed the composition."
+    },
+    {
+      "id": "intro-footage",
+      "title": "ContextIndex intro (recorded)",
+      "description": "About 64 s: screencast footage of the running app (CDP screencast, recorder/), centred, with the Jesse voice-over.",
+      "project": "remotion",
+      "compositionId": "IntroFootage",
+      "source": "tools/media/remotion/src/compositions/intro-footage/index.tsx",
+      "publicDir": "public/intro-footage",
+      "kind": "product intro",
+      "languages": ["en"],
+      "theme": "dark",
+      "width": 1920,
+      "height": 1080,
+      "fps": 30,
+      "durationSeconds": 63.7,
+      "render": {
+        "codec": "h264",
+        "crf": 18,
+        "props": {},
+        "muxAudio": "voice.wav",
+        "fadeOutSeconds": 0.7,
+        "output": "contextindex-intro.{lang}.mp4"
+      },
+      "scenes": [
+        {
+          "id": "opening",
+          "title": "Opening (lockup)",
+          "screenshots": [],
+          "footage": [],
+          "audio": [],
+          "components": []
+        },
+        {
+          "id": "overview",
+          "title": "overview (/)",
+          "screenshots": [],
+          "footage": ["clips/overview.mp4"],
+          "audio": [],
+          "components": [
+            {
+              "name": "Home",
+              "recreated": false,
+              "files": ["src/ContextIndex.Web/Components/Pages/Home.razor"]
+            },
+            {
+              "name": "MainLayout (top bar, sidebar)",
+              "recreated": false,
+              "files": ["src/ContextIndex.Web/Components/Layout/MainLayout.razor", "src/ContextIndex.Web/Components/UI/TopBar.razor", "src/ContextIndex.Web/Components/UI/TopBar.razor.css", "src/ContextIndex.Web/Components/UI/SideNav.razor", "src/ContextIndex.Web/Components/UI/SideNav.razor.css"]
+            }
+          ]
+        },
+        {
+          "id": "indexing",
+          "title": "indexing (/indexing)",
+          "screenshots": [],
+          "footage": ["clips/indexing.mp4"],
+          "audio": [],
+          "components": [
+            {
+              "name": "IndexingPage",
+              "recreated": false,
+              "files": ["src/ContextIndex.Web/Components/Pages/IndexingPage.razor"]
+            },
+            {
+              "name": "MainLayout (top bar, sidebar)",
+              "recreated": false,
+              "files": ["src/ContextIndex.Web/Components/Layout/MainLayout.razor", "src/ContextIndex.Web/Components/UI/TopBar.razor", "src/ContextIndex.Web/Components/UI/TopBar.razor.css", "src/ContextIndex.Web/Components/UI/SideNav.razor", "src/ContextIndex.Web/Components/UI/SideNav.razor.css"]
+            }
+          ]
+        },
+        {
+          "id": "search",
+          "title": "search (/search)",
+          "screenshots": [],
+          "footage": ["clips/search.mp4"],
+          "audio": [],
+          "components": [
+            {
+              "name": "SearchPage",
+              "recreated": false,
+              "files": ["src/ContextIndex.Web/Components/Pages/Browse/SearchPage.razor"]
+            },
+            {
+              "name": "MainLayout (top bar, sidebar)",
+              "recreated": false,
+              "files": ["src/ContextIndex.Web/Components/Layout/MainLayout.razor", "src/ContextIndex.Web/Components/UI/TopBar.razor", "src/ContextIndex.Web/Components/UI/TopBar.razor.css", "src/ContextIndex.Web/Components/UI/SideNav.razor", "src/ContextIndex.Web/Components/UI/SideNav.razor.css"]
+            }
+          ]
+        },
+        {
+          "id": "graph",
+          "title": "graph (/graph/architecture)",
+          "screenshots": [],
+          "footage": ["clips/graph.mp4"],
+          "audio": [],
+          "components": [
+            {
+              "name": "GraphExplorerPage",
+              "recreated": false,
+              "files": ["src/ContextIndex.Web/Components/Pages/Graph/GraphExplorerPage.razor"]
+            },
+            {
+              "name": "MainLayout (top bar, sidebar)",
+              "recreated": false,
+              "files": ["src/ContextIndex.Web/Components/Layout/MainLayout.razor", "src/ContextIndex.Web/Components/UI/TopBar.razor", "src/ContextIndex.Web/Components/UI/TopBar.razor.css", "src/ContextIndex.Web/Components/UI/SideNav.razor", "src/ContextIndex.Web/Components/UI/SideNav.razor.css"]
+            }
+          ]
+        },
+        {
+          "id": "impact",
+          "title": "impact (/impact)",
+          "screenshots": [],
+          "footage": ["clips/impact.mp4"],
+          "audio": [],
+          "components": [
+            {
+              "name": "ImpactPage",
+              "recreated": false,
+              "files": ["src/ContextIndex.Web/Components/Pages/Browse/ImpactPage.razor"]
+            },
+            {
+              "name": "MainLayout (top bar, sidebar)",
+              "recreated": false,
+              "files": ["src/ContextIndex.Web/Components/Layout/MainLayout.razor", "src/ContextIndex.Web/Components/UI/TopBar.razor", "src/ContextIndex.Web/Components/UI/TopBar.razor.css", "src/ContextIndex.Web/Components/UI/SideNav.razor", "src/ContextIndex.Web/Components/UI/SideNav.razor.css"]
+            }
+          ]
+        },
+        {
+          "id": "chat",
+          "title": "chat (/chat)",
+          "screenshots": [],
+          "footage": ["clips/chat.mp4"],
+          "audio": [],
+          "components": [
+            {
+              "name": "ChatPage",
+              "recreated": false,
+              "files": ["src/ContextIndex.Web/Components/Pages/Chat/ChatPage.razor"]
+            },
+            {
+              "name": "MainLayout (top bar, sidebar)",
+              "recreated": false,
+              "files": ["src/ContextIndex.Web/Components/Layout/MainLayout.razor", "src/ContextIndex.Web/Components/UI/TopBar.razor", "src/ContextIndex.Web/Components/UI/TopBar.razor.css", "src/ContextIndex.Web/Components/UI/SideNav.razor", "src/ContextIndex.Web/Components/UI/SideNav.razor.css"]
+            }
+          ]
+        },
+        {
+          "id": "mcp",
+          "title": "mcp (/developers)",
+          "screenshots": [],
+          "footage": ["clips/mcp.mp4"],
+          "audio": [],
+          "components": [
+            {
+              "name": "DevelopersPage",
+              "recreated": false,
+              "files": ["src/ContextIndex.Web/Components/Pages/DevelopersPage.razor"]
+            },
+            {
+              "name": "MainLayout (top bar, sidebar)",
+              "recreated": false,
+              "files": ["src/ContextIndex.Web/Components/Layout/MainLayout.razor", "src/ContextIndex.Web/Components/UI/TopBar.razor", "src/ContextIndex.Web/Components/UI/TopBar.razor.css", "src/ContextIndex.Web/Components/UI/SideNav.razor", "src/ContextIndex.Web/Components/UI/SideNav.razor.css"]
+            }
+          ]
+        },
+        {
+          "id": "hardware",
+          "title": "hardware (/admin/models)",
+          "screenshots": [],
+          "footage": ["clips/hardware.mp4"],
+          "audio": [],
+          "components": [
+            {
+              "name": "ModelsPage",
+              "recreated": false,
+              "files": ["src/ContextIndex.Web/Components/Pages/Admin/ModelsPage.razor"]
+            },
+            {
+              "name": "MainLayout (top bar, sidebar)",
+              "recreated": false,
+              "files": ["src/ContextIndex.Web/Components/Layout/MainLayout.razor", "src/ContextIndex.Web/Components/UI/TopBar.razor", "src/ContextIndex.Web/Components/UI/TopBar.razor.css", "src/ContextIndex.Web/Components/UI/SideNav.razor", "src/ContextIndex.Web/Components/UI/SideNav.razor.css"]
+            }
+          ]
+        },
+        {
+          "id": "close",
+          "title": "End card (lockup)",
+          "screenshots": [],
+          "footage": [],
+          "audio": [],
+          "components": []
+        }
+      ],
+      "inputs": [
+        { "path": "clips/chat.mp4", "source": "assets-branch", "sha256": "ba3f94663807b637e076258c822fb1babf5b095cee9d1a659f7c7d0b0d2b0fd5", "bytes": 1364984, "note": "recorded from the running app by recorder/rec.mjs" },
+        { "path": "clips/graph.mp4", "source": "assets-branch", "sha256": "928e3f50f4cce45980181547fd47338ae72c5acec28d9a47c96807903c0ac483", "bytes": 700030, "note": "recorded from the running app by recorder/rec.mjs" },
+        { "path": "clips/hardware.mp4", "source": "assets-branch", "sha256": "02061ad072621a0cc48553e38600c628010b230be21ecbe91cbcd006aad2ab17", "bytes": 375861, "note": "recorded from the running app by recorder/rec.mjs" },
+        { "path": "clips/impact.mp4", "source": "assets-branch", "sha256": "6a78fe8972df540f35ea051fe9e6ef51ff7018daffb49beb0ccea4254fe12942", "bytes": 516586, "note": "recorded from the running app by recorder/rec.mjs" },
+        { "path": "clips/indexing.mp4", "source": "assets-branch", "sha256": "22592b475c5a1d122629e3e07237c25259bf77eb116469167c458ca328bde8fe", "bytes": 326161, "note": "recorded from the running app by recorder/rec.mjs" },
+        { "path": "clips/mcp.mp4", "source": "assets-branch", "sha256": "f0b6a04e93f3ff848c3554190dbcf6736cbaa830d08eedca7de58814d7b30b78", "bytes": 771229, "note": "recorded from the running app by recorder/rec.mjs" },
+        { "path": "clips/overview.mp4", "source": "assets-branch", "sha256": "674c5a4c967e1ba7014710972a8e985f21b9639ffefbe37ec73bbf8df4d1999f", "bytes": 656044, "note": "recorded from the running app by recorder/rec.mjs" },
+        { "path": "clips/search.mp4", "source": "assets-branch", "sha256": "31b0fb608d2de14f8ec9d25fddbde7ed86242921914b483b2a30905c8187d784", "bytes": 2928677, "note": "recorded from the running app by recorder/rec.mjs" },
+        { "path": "voice.wav", "source": "assets-branch", "sha256": "96baae7b95df0c80a2622a0bdd1f2f664e542ebc0571745b1290e67bd6fa098c", "bytes": 12236430 },
+        { "path": "brand/contextindex-assistant-dark.svg", "source": "repository", "from": "docs/brand/contextindex-assistant-dark.svg", "sha256": "e11af2a1af2ebb5e9dc756ad89eb9fed0caffba524a05dff25f7ffe33798523f", "bytes": 447 },
+        { "path": "brand/contextindex-lockup-horizontal-dark.svg", "source": "repository", "from": "docs/brand/contextindex-lockup-horizontal-dark.svg", "sha256": "a4a3ef6d2a471ff07e10567d74d2f1372720c25c53093b86dfe692449266acd4", "bytes": 4407 },
+        { "path": "brand/contextindex-mark-dark.svg", "source": "repository", "from": "docs/brand/contextindex-mark-dark.svg", "sha256": "7d39decb3c4c73a0144759945a652d518e4c04e5e3d8c6e30a0d6f4c263a097f", "bytes": 381 }
+      ],
+      "keys": [],
+      "narration": {
+        "voice": "ElevenLabs \"Jesse\" (4N8zjn9tVNuDEBFWVHAq), eleven_multilingual_v2, stability 0.5, similarity 0.75, style 0, speaker boost, speed 1.0, levelled to -16 LUFS",
+        "text": ["tools/media/remotion/narration/intro-footage/NARRATION.md", "tools/media/remotion/narration/intro-footage/narration.json"],
+        "reference": "voices and settings: voice-over/README.md of the private repository context-index/ContextIndex-Media-Production"
+      },
+      "outputs": {
+        "en": { "file": "contextindex-intro.en.mp4", "sha256": "76fba1cc3a54dca732cc8597b7e49513fa8eab4fa501c85881235ad70f616349", "bytes": 7749594, "fingerprint": "de65cccb8f36.776d5c338f04.d2d732956ccd.19cbd07b3c86", "rendered": "2026-11-25", "status": "outdated", "reason": "changed: ui", "location": "local, not yet a release asset: C:\\Users\\husam\\Videos\\ContextIndex\\intro-v4\\contextindex-intro.mp4" }
+      },
+      "notes": "Imported from the scratchpad project media-intro-v4. Footage shows the pages at the time of recording: a change to a recorded page marks the video outdated (record the clip again with recorder/)."
+    },
+    {
+      "id": "intro-narrated",
+      "title": "ContextIndex intro v2 (narrated, Kokoro)",
+      "description": "About 50 s: animated real UI captures with a caption column and the Kokoro voice-over; a second composition burns in the subtitles.",
+      "project": "remotion",
+      "compositionId": "IntroNarrated",
+      "source": "tools/media/remotion/src/compositions/intro-narrated/index.tsx",
+      "publicDir": "public/intro-narrated",
+      "kind": "product intro",
+      "languages": ["en"],
+      "theme": "dark",
+      "width": 1920,
+      "height": 1080,
+      "fps": 30,
+      "durationSeconds": 50,
+      "render": {
+        "codec": "h264",
+        "crf": 18,
+        "props": {},
+        "fadeOutSeconds": 0,
+        "output": "contextindex-intro-v2.{lang}.mp4"
+      },
+      "scenes": [
+        {
+          "id": "opening",
+          "title": "Opening",
+          "file": "tools/media/remotion/src/compositions/intro-narrated/scenes/Opening.tsx",
+          "screenshots": [],
+          "footage": [],
+          "audio": [],
+          "components": []
+        },
+        {
+          "id": "overview",
+          "title": "Overview",
+          "file": "tools/media/remotion/src/compositions/intro-narrated/scenes/Overview.tsx",
+          "screenshots": [
+            { "id": "overview/page", "variant": "en.dark", "use": "raw-capture (crop 0,0,2400,2300)" },
+            { "id": "system-monitor/page", "variant": "en.dark", "use": "raw-capture (crop 0,0,2400,1500)" }
+          ],
+          "footage": [],
+          "audio": [],
+          "components": []
+        },
+        {
+          "id": "search",
+          "title": "Search",
+          "file": "tools/media/remotion/src/compositions/intro-narrated/scenes/Search.tsx",
+          "screenshots": [
+            { "id": "search/page", "variant": "en.dark", "use": "raw-capture (crop 0,0,2400,2160)" }
+          ],
+          "footage": [],
+          "audio": [],
+          "components": []
+        },
+        {
+          "id": "models",
+          "title": "Local AI models",
+          "file": "tools/media/remotion/src/compositions/intro-narrated/scenes/Models.tsx",
+          "screenshots": [
+            { "id": "ai-models/status", "variant": "en.dark", "use": "raw-capture (crop 0,0,2400,2362)" }
+          ],
+          "footage": [],
+          "audio": [],
+          "components": []
+        },
+        {
+          "id": "chat",
+          "title": "AI chat",
+          "file": "tools/media/remotion/src/compositions/intro-narrated/scenes/Chat.tsx",
+          "screenshots": [
+            { "id": "chat/page", "variant": "en.dark", "use": "raw-capture (crop 0,0,2400,1800)" }
+          ],
+          "footage": [],
+          "audio": [],
+          "components": [
+            {
+              "name": "ChatAnswer",
+              "recreated": true,
+              "files": ["src/ContextIndex.Web/Components/Shared/Chat/ChatAnswer.razor", "src/ContextIndex.Web/Components/Shared/Chat/ChatAnswer.razor.css"]
+            }
+          ]
+        },
+        {
+          "id": "end",
+          "title": "End card",
+          "file": "tools/media/remotion/src/compositions/intro-narrated/scenes/EndCard.tsx",
+          "screenshots": [],
+          "footage": [],
+          "audio": [],
+          "components": []
+        }
+      ],
+      "inputs": [
+        { "path": "shots/chat.webp", "source": "assets-branch", "sha256": "d31e831daebb713af9a617f178c27df1d09694f5e3aa5f756ad61ac299e7cbe3", "bytes": 285646, "note": "cropped from the raw English dark captures (scripts/intro-narrated/prepare-assets.py)" },
+        { "path": "shots/models.webp", "source": "assets-branch", "sha256": "f92f500783b20fe2bed7f06ee30431f1db05fe106b40800dd3b9d112cf596d4b", "bytes": 325104, "note": "cropped from the raw English dark captures (scripts/intro-narrated/prepare-assets.py)" },
+        { "path": "shots/overview.webp", "source": "assets-branch", "sha256": "1a91a6f91ad82904243238df1e7dbd991776c21c658ae66f2f31e3424b349070", "bytes": 237636, "note": "cropped from the raw English dark captures (scripts/intro-narrated/prepare-assets.py)" },
+        { "path": "shots/search.webp", "source": "assets-branch", "sha256": "7b07c0347ea8566ecd37b04ec09a9f5f95fa28d3249fcc3c87bd10f4cdfa1404", "bytes": 306536, "note": "cropped from the raw English dark captures (scripts/intro-narrated/prepare-assets.py)" },
+        { "path": "shots/system-monitor.webp", "source": "assets-branch", "sha256": "e3288f75aab3ba0afab5259444939b3d88bcff1a801eef3ca6107d6de9d6d350", "bytes": 173782, "note": "cropped from the raw English dark captures (scripts/intro-narrated/prepare-assets.py)" },
+        { "path": "voice/chat.wav", "source": "assets-branch", "sha256": "abfac2a75a9f7752f908ec311ac50a81fc653c80fb12902d651893c570d77871", "bytes": 301904, "note": "Kokoro voice lines (scripts/intro-narrated/narrate.py)" },
+        { "path": "voice/end.wav", "source": "assets-branch", "sha256": "16af1dcb7003e60180cf40bbcc5b4bc2a3486b8cbf52401952be5c33794d4c2a", "bytes": 157810, "note": "Kokoro voice lines (scripts/intro-narrated/narrate.py)" },
+        { "path": "voice/manifest.json", "source": "assets-branch", "sha256": "3efe47b364427577039d1958ac4e7d00d421f1bbe469c417585b2d99ef308b13", "bytes": 1382, "note": "Kokoro voice lines (scripts/intro-narrated/narrate.py)" },
+        { "path": "voice/models.wav", "source": "assets-branch", "sha256": "3f4a1a67a49b8526b4f4460021fa8123ae1e8fe6e7f68484a430950805ebcc70", "bytes": 492568, "note": "Kokoro voice lines (scripts/intro-narrated/narrate.py)" },
+        { "path": "voice/opening.wav", "source": "assets-branch", "sha256": "95704f1cc37da3351d6def4fcfd01819bac166ae587d0d5647315669374a87be", "bytes": 176592, "note": "Kokoro voice lines (scripts/intro-narrated/narrate.py)" },
+        { "path": "voice/overview.wav", "source": "assets-branch", "sha256": "aaf508195d54b19abe8a2e1ff0ca6d4801f673c97b67a64f9dd885d9b2e71e74", "bytes": 397432, "note": "Kokoro voice lines (scripts/intro-narrated/narrate.py)" },
+        { "path": "voice/search.wav", "source": "assets-branch", "sha256": "e9d125077fdde4531fc7aad7b1df55c29351b3736198b86ca1c9ad0fc4bc0d9c", "bytes": 323724, "note": "Kokoro voice lines (scripts/intro-narrated/narrate.py)" },
+        { "path": "brand/contextindex-assistant-dark.svg", "source": "repository", "from": "docs/brand/contextindex-assistant-dark.svg", "sha256": "e11af2a1af2ebb5e9dc756ad89eb9fed0caffba524a05dff25f7ffe33798523f", "bytes": 447 },
+        { "path": "brand/contextindex-lockup-horizontal-dark.svg", "source": "repository", "from": "docs/brand/contextindex-lockup-horizontal-dark.svg", "sha256": "a4a3ef6d2a471ff07e10567d74d2f1372720c25c53093b86dfe692449266acd4", "bytes": 4407 },
+        { "path": "brand/contextindex-mark-dark.svg", "source": "repository", "from": "docs/brand/contextindex-mark-dark.svg", "sha256": "7d39decb3c4c73a0144759945a652d518e4c04e5e3d8c6e30a0d6f4c263a097f", "bytes": 381 },
+        { "path": "fonts/space-grotesk-latin.woff2", "source": "repository", "from": "src/ContextIndex.Web/wwwroot/fonts/space-grotesk-latin.woff2", "sha256": "0640890476fc1198ab4de571fb658de443c4d85b66466ec09534a8737ab1ce9d", "bytes": 22288 },
+        { "path": "fonts/inter-latin.woff2", "source": "repository", "from": "src/ContextIndex.Web/wwwroot/fonts/inter-latin.woff2", "sha256": "3100e775e8616cd2611beecfa23a4263d7037586789b43f035236a2e6fbd4c62", "bytes": 48256 },
+        { "path": "fonts/jetbrains-mono-latin.woff2", "source": "repository", "from": "src/ContextIndex.Web/wwwroot/fonts/jetbrains-mono-latin.woff2", "sha256": "83c005d49d8a6a50474c73a5a36ac0468076e9c4a29da7bdb14995d80560a5be", "bytes": 31432 },
+        { "path": "fonts/OFL-SpaceGrotesk.txt", "source": "repository", "from": "src/ContextIndex.Web/wwwroot/fonts/OFL-SpaceGrotesk.txt", "sha256": "c9a6f76d065b19ee383e42c8a114915e733bcbaed9759de41f4016b64d502cd5", "bytes": 4494 },
+        { "path": "fonts/OFL-Inter.txt", "source": "repository", "from": "src/ContextIndex.Web/wwwroot/fonts/OFL-Inter.txt", "sha256": "d7cee39dfa656bffe74385c76debffe635788a83c00ce4370718c99d4c2650ff", "bytes": 4469 },
+        { "path": "fonts/OFL-JetBrainsMono.txt", "source": "repository", "from": "src/ContextIndex.Web/wwwroot/fonts/OFL-JetBrainsMono.txt", "sha256": "ef2870fd9ccb5f68d6b89aba72c3b30a27ab66f317b41d8c2c048693236bee01", "bytes": 4492 }
+      ],
+      "keys": [],
+      "narration": {
+        "voice": "Kokoro (local text to speech, scripts/intro-narrated/narrate.py)",
+        "text": ["tools/media/remotion/narration/intro-narrated/NARRATION.md", "tools/media/remotion/narration/intro-narrated/narration.json"]
+      },
+      "outputs": {
+        "en": { "file": "contextindex-intro-v2.en.mp4", "sha256": "ae9ac99d975bafd68721caa896b89884cf4f789d2c30f2a856c371ed36f67034", "bytes": 13702805, "fingerprint": "8a704884ed6d.f4aea6e666a7.3b0435d2ad3f.3772641d52fa", "rendered": "2026-11-24", "status": "outdated", "reason": "screenshots not valid: overview/page en.dark, system-monitor/page en.dark, search/page en.dark, ai-models/status en.dark, chat/page en.dark", "location": "local, not yet a release asset: C:\\Users\\husam\\AppData\\Local\\Temp\\claude\\b16908465ce11c49\\aa05190e-40aa-4c48-b196-482db55ba222\\scratchpad\\media-intro-v2\\renders\\v2\\contextindex-intro-v2.mp4" }
+      },
+      "notes": "Imported from the scratchpad project media-intro-v2; superseded by intro-animated and kept for reference."
+    },
+    {
+      "id": "feature-clip",
+      "title": "Feature clip: Overview (multilingual)",
+      "description": "10 s, no voice: the Overview page's title and subtitle in the UI language, the published Overview screenshot with a camera move, and the health panel. One render per language; right-to-left for Arabic.",
+      "project": "remotion",
+      "compositionId": "FeatureClip",
+      "source": "tools/media/remotion/src/compositions/feature-clip/index.tsx",
+      "publicDir": "public/feature-clip",
+      "kind": "feature explanation",
+      "languages": ["en", "de", "ar"],
+      "theme": "dark",
+      "width": 1920,
+      "height": 1080,
+      "fps": 30,
+      "durationSeconds": 10,
+      "render": {
+        "codec": "h264",
+        "crf": 18,
+        "props": { "lang": "{lang}" },
+        "fadeOutSeconds": 0,
+        "output": "feature-clip-overview.{lang}.mp4"
+      },
+      "scenes": [
+        {
+          "id": "title",
+          "title": "Title and subtitle of the page (UI strings)",
+          "file": "tools/media/remotion/src/compositions/feature-clip/FeatureClip.tsx",
+          "screenshots": [],
+          "footage": [],
+          "audio": [],
+          "components": []
+        },
+        {
+          "id": "page",
+          "title": "The Overview page, camera from the top down",
+          "file": "tools/media/remotion/src/compositions/feature-clip/FeatureClip.tsx",
+          "screenshots": [
+            { "id": "overview/page", "variant": "{lang}.dark", "use": "published", "input": "{lang}/overview-page.webp" }
+          ],
+          "footage": [],
+          "audio": [],
+          "components": []
+        },
+        {
+          "id": "health",
+          "title": "Close-up of the health panel",
+          "file": "tools/media/remotion/src/compositions/feature-clip/FeatureClip.tsx",
+          "screenshots": [
+            { "id": "overview/health", "variant": "{lang}.dark", "use": "published", "input": "{lang}/overview-health.webp" }
+          ],
+          "footage": [],
+          "audio": [],
+          "components": []
+        }
+      ],
+      "inputs": [
+        {
+          "path": "{lang}/overview-page.webp",
+          "source": "screenshots-branch",
+          "from": "img/docs/overview/page.{lang}.dark.webp",
+          "sha256ByLanguage": { "ar": "da236d8ff760719889a19030efae27917467ec17fd7629a9a0aa3ee6f7621b4f", "de": "2c6ea58c0b9ed2c832964bbbbb27bd0b27492a437831892effa4cbb6bbe73be3", "en": "e25eb436a4ce7c36c74b87b8945559300a715744c27eeed632da64a78b23cca2" }
+        },
+        {
+          "path": "{lang}/overview-health.webp",
+          "source": "screenshots-branch",
+          "from": "img/docs/overview/health.{lang}.dark.webp",
+          "sha256ByLanguage": { "ar": "3eefaf5e4204cd4850c62565b859bd0e110e462a7ad9d1e61e147a421f57e131", "de": "3c7ba8811e8d0a3faf962b4832517afc43285ff597ca43a5faab58844e2718c8", "en": "0b891ffde55f88f9041f9a08376b0baf60349f3feccc10b70cec9b7a5f4d31d5" }
+        },
+        { "path": "clip.json", "source": "generated", "from": "strings:NavOverview,OverviewSubtitle;page:overview/page;detail:overview/health", "sha256": "666b3fb0a1139646d21e01a828096851994117ed15048f9031787a274002db4a", "bytes": 1053, "note": "UI strings of every language and the image sizes (scripts/fetch-inputs.mjs)" },
+        { "path": "fonts/space-grotesk-latin.woff2", "source": "repository", "from": "src/ContextIndex.Web/wwwroot/fonts/space-grotesk-latin.woff2", "sha256": "0640890476fc1198ab4de571fb658de443c4d85b66466ec09534a8737ab1ce9d", "bytes": 22288 },
+        { "path": "fonts/inter-latin.woff2", "source": "repository", "from": "src/ContextIndex.Web/wwwroot/fonts/inter-latin.woff2", "sha256": "3100e775e8616cd2611beecfa23a4263d7037586789b43f035236a2e6fbd4c62", "bytes": 48256 },
+        { "path": "fonts/jetbrains-mono-latin.woff2", "source": "repository", "from": "src/ContextIndex.Web/wwwroot/fonts/jetbrains-mono-latin.woff2", "sha256": "83c005d49d8a6a50474c73a5a36ac0468076e9c4a29da7bdb14995d80560a5be", "bytes": 31432 },
+        { "path": "fonts/noto-sans-arabic.woff2", "source": "repository", "from": "src/ContextIndex.Web/wwwroot/fonts/noto-sans-arabic.woff2", "sha256": "ce85091f020920b65762b387b194ef59457ea5b25b760f2dcc35240a94bb8669", "bytes": 165960 }
+      ],
+      "keys": ["NavOverview", "OverviewSubtitle"],
+      "outputs": {
+        "ar": { "file": "feature-clip-overview.ar.mp4", "sha256": "af123fdc69cf12259a4d88320d293b461bc95deac0b5e1de4d2851493b05e633", "bytes": 4048119, "fingerprint": "ec1d35df309c.1a3c5fafccc9.e3b0c44298fc.d5921eb29954", "rendered": "2026-11-25", "commit": "acfaa9ff7049", "status": "outdated", "reason": "screenshots not valid: overview/page ar.dark", "location": "release media-renders (local: artifacts/media/renders/feature-clip-overview.ar.mp4)" },
+        "de": { "file": "feature-clip-overview.de.mp4", "sha256": "508246c1ad886ac421a8ce8d37cac5cfc7ef8bee4c780ee682ce09e5b4b8cab8", "bytes": 4590847, "fingerprint": "ec1d35df309c.115b437cb853.e3b0c44298fc.d5921eb29954", "rendered": "2026-11-25", "commit": "acfaa9ff7049", "status": "outdated", "reason": "screenshots not valid: overview/page de.dark", "location": "release media-renders (local: artifacts/media/renders/feature-clip-overview.de.mp4)" },
+        "en": { "file": "feature-clip-overview.en.mp4", "sha256": "3dbbfe43e9cf60597b30295539fd73373e68e7d93dc645d910453f616546c803", "bytes": 4247594, "fingerprint": "ec1d35df309c.e7a30bafd70c.e3b0c44298fc.d5921eb29954", "rendered": "2026-11-25", "commit": "acfaa9ff7049", "status": "outdated", "reason": "screenshots not valid: overview/page en.dark", "location": "release media-renders (local: artifacts/media/renders/feature-clip-overview.en.mp4)" }
+      }
+    }
+  ]
+}

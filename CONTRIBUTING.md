@@ -90,6 +90,10 @@ Submitting a contribution does not grant authorization to develop, create, distr
 Guidelines: keep modules decoupled (Core has no dependencies; modules depend on Core ports; infrastructure implements them),
 never write to indexed sources, never present inferred relationships as verified, keep MCP tools read-only and token-efficient.
 
+UI changes and the documentation screenshots and videos: follow the media maintenance rules in [AGENTS.md](AGENTS.md) (for people
+and AI agents alike): find the affected screenshots and videos with `dotnet run --project tools/media/ContextIndex.Media -- affected`,
+regenerate only those, never everything by default ([tools/media/README.md](tools/media/README.md)).
+
 ## End-to-end browser tests
 
 `tests/ContextIndex.E2ETests` drives the real web app in headless Chromium with Playwright for .NET. Each test class

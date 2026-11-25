@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    The media maintenance tool (tools/media/README.md): the screenshot and video registries, the dependency graph of the UI
+    (Razor components, CSS rules and design tokens, resource keys per language, icons, fonts, scripts, capture code), change
+    detection against Git, the regeneration planner (it runs tools/showcase for the captures and a video renderer adapter for the
+    videos), the Markdown indexes and the registry validation. Never shipped; tested by tests/ContextIndex.UnitTests (Media/).
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+    <RootNamespace>ContextIndex.Media</RootNamespace>
+    <AssemblyName>contextindex-media</AssemblyName>
+  </PropertyGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="ContextIndex.UnitTests" />
+  </ItemGroup>
+</Project>
