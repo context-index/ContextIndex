@@ -120,6 +120,41 @@ saklanır; böylece yeniden kurulum, lisanslı bir eklentiyi geri getirir.
 | <span class="ci-msg">error: This plugin lies directly in the plugins directory (not in its own folder); remove its files manually.</span> | Dizin köküne elle kopyalanmış bir eklentidir. |
 | <span class="ci-msg">error: The folder '&lt;folder&gt;' also contains other plugins (&lt;path&gt;); remove the files manually.</span> | Birden fazla eklenti aynı klasörü paylaşmaktadır. |
 
+## Lisanslar ve koltuklar {#licenses-and-seats}
+
+*Yönetim → Eklentiler* altındaki lisans eylemleri ([Lisanslar](../administration/plugins.mdx#licenses)), aynı denetimler ve aynı denetim
+kaydıyla (eylemi yapan `cli:<işletim sistemi kullanıcısı>` olarak kaydedilir):
+
+```text
+contextindex plugins licenses
+contextindex plugins license <plugin-id> [--json]
+contextindex plugins license-set <plugin-id> <license.cilic>
+contextindex plugins license-remove <plugin-id>
+contextindex plugins license-settings [--warning-days n] [--email-rule any-administrator|specific-user] [--user <user-id>]
+contextindex plugins seat-claim <plugin-id> <seat>
+contextindex plugins seat-request <plugin-id> --email <e-mail> --out <file.ciseatreq> [--seat n] [--replaces <receipt.ciseatrcpt>]
+contextindex plugins seat-activate-online <plugin-id> --email <e-mail> [--seat n]
+contextindex plugins seat-import <plugin-id> <seat.ciseat>
+contextindex plugins seat-deactivate <plugin-id> --out <file.ciseatrcpt> [--certificate <id>] [--reason <text>] [--online]
+contextindex plugins seat-receipt <plugin-id> <receipt-id> --out <file.ciseatrcpt>
+```
+
+| Komut | Ne yapar |
+|---|---|
+| `licenses` | Kurulu her lisans için bir satır: eklenti, durum (`valid`, `expiring-soon`, `grace`, `expired`, `seat-not-activated`, `email-mismatch`, …), lisans kimliği, lisans sahibi, kalan günlerle bitiş tarihi, koltuklar ve bu kurulumun koltuğu. |
+| `license` | Tek bir lisans: durum ve neden, süre, müşteri e-postası ve bir hesapla eşleşip eşleşmediği (nedeniyle birlikte `MISMATCH: …`), eklentiler, soy, koltuklar, bu koltuk, sertifikalar ve makbuzlar. `--json`, HTTP API ile aynı belgeyi yazdırır. |
+| `license-set` | Bir lisansı kurar, değiştirir veya **yeniler**; yenileme eklenti yeniden kurulmadan uygulanır. |
+| `license-settings` | Bitiş uyarısını (gün) ve e-posta eşleştirme kuralını gösterir veya değiştirir. |
+| `seat-claim` | Lisansın bir e-posta için ayırdığı bir koltuğu etkinleştirir. |
+| `seat-request` | Kurulum anahtarıyla imzalanmış bir etkinleştirme isteği yazar; `--replaces` serbest bırakılmış bir koltuğun makbuzunu ekler (koltuk taşıma). |
+| `seat-activate-online` | Lisansın belirttiği lisans hizmeti üzerinden bir koltuk sertifikası ister ve içe aktarır. |
+| `seat-import` | Yayıncının koltuk sertifikasını içe aktarır. |
+| `seat-deactivate` | Bu sunucunun koltuğunu serbest bırakır ve yayıncı için imzalı makbuzu yazar; `--online` bunu lisans hizmetine de bildirir. |
+| `seat-receipt` | Daha önce oluşturulmuş bir makbuzu yeniden yazar. |
+
+Hatalar (lisans yok, hesabı olmayan bir e-posta, başka bir kurulum için sertifika) `error: …` olarak sıfırdan farklı bir çıkış koduyla
+yazdırılır.
+
 ## Örnekler {#examples}
 
 ```bash

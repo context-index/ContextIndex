@@ -120,6 +120,41 @@ geschützten Daten bleiben erhalten, sodass eine erneute Installation ein lizenz
 | <span class="ci-msg">error: This plugin lies directly in the plugins directory (not in its own folder); remove its files manually.</span> | Ein von Hand in das Stammverzeichnis kopiertes Plugin. |
 | <span class="ci-msg">error: The folder '&lt;folder&gt;' also contains other plugins (&lt;path&gt;); remove the files manually.</span> | Mehrere Plugins teilen sich einen Ordner. |
 
+## Lizenzen und Plätze {#licenses-and-seats}
+
+Die Lizenzaktionen von *Administration → Plugins* ([Lizenzen](../administration/plugins.mdx#licenses)) mit denselben Prüfungen und demselben
+Audit-Log (Akteur ist `cli:<Betriebssystembenutzer>`):
+
+```text
+contextindex plugins licenses
+contextindex plugins license <plugin-id> [--json]
+contextindex plugins license-set <plugin-id> <license.cilic>
+contextindex plugins license-remove <plugin-id>
+contextindex plugins license-settings [--warning-days n] [--email-rule any-administrator|specific-user] [--user <user-id>]
+contextindex plugins seat-claim <plugin-id> <seat>
+contextindex plugins seat-request <plugin-id> --email <e-mail> --out <file.ciseatreq> [--seat n] [--replaces <receipt.ciseatrcpt>]
+contextindex plugins seat-activate-online <plugin-id> --email <e-mail> [--seat n]
+contextindex plugins seat-import <plugin-id> <seat.ciseat>
+contextindex plugins seat-deactivate <plugin-id> --out <file.ciseatrcpt> [--certificate <id>] [--reason <text>] [--online]
+contextindex plugins seat-receipt <plugin-id> <receipt-id> --out <file.ciseatrcpt>
+```
+
+| Befehl | Was er tut |
+|---|---|
+| `licenses` | Eine Zeile pro installierter Lizenz: Plugin, Zustand (`valid`, `expiring-soon`, `grace`, `expired`, `seat-not-activated`, `email-mismatch`, …), Lizenz-ID, Lizenznehmer, Ablauf mit den verbleibenden Tagen, Plätze und der Platz dieser Installation. |
+| `license` | Eine Lizenz: Zustand und Grund, Laufzeit, Kunden-E-Mail und ob sie zu einem Konto passt (`MISMATCH: …` mit Grund), Plugins, Herkunft, Plätze, dieser Platz, Zertifikate und Quittungen. `--json` gibt dasselbe Dokument aus wie die HTTP-API. |
+| `license-set` | Installiert, ersetzt oder **verlängert** eine Lizenz; eine Verlängerung gilt ohne Neuinstallation des Plugins. |
+| `license-settings` | Zeigt oder ändert die Ablaufwarnung (Tage) und die Regel für den E-Mail-Abgleich. |
+| `seat-claim` | Aktiviert einen Platz, den die Lizenz für eine E-Mail reserviert. |
+| `seat-request` | Schreibt eine mit dem Installationsschlüssel signierte Aktivierungsanforderung; `--replaces` hängt die Quittung eines freigegebenen Platzes an (Platzumzug). |
+| `seat-activate-online` | Fordert über den Lizenzdienst der Lizenz ein Platzzertifikat an und importiert es. |
+| `seat-import` | Importiert das Platzzertifikat des Herausgebers. |
+| `seat-deactivate` | Gibt den Platz dieses Servers frei und schreibt die signierte Quittung für den Herausgeber; `--online` meldet die Freigabe auch dem Lizenzdienst. |
+| `seat-receipt` | Schreibt eine früher erstellte Quittung erneut. |
+
+Fehler (keine Lizenz, eine E-Mail ohne Konto, ein Zertifikat für eine andere Installation) erscheinen als `error: …` mit einem Exit-Code
+ungleich null.
+
 ## Beispiele {#examples}
 
 ```bash
