@@ -233,6 +233,12 @@ public static class ApiRequestExamples
             new("automatic", "Automatic", new SetEmbeddingDeviceRequest("auto")),
             new("cpu", "CPU only", new SetEmbeddingDeviceRequest("cpu")),
         ],
+        [typeof(SetEmbeddingIdleUnloadRequest)] =
+        [
+            new("minutes", "Unload after 30 minutes without use", new SetEmbeddingIdleUnloadRequest(30)),
+            new("never", "Never unload automatically", new SetEmbeddingIdleUnloadRequest(0)),
+            new("default", "Use the configured default", new SetEmbeddingIdleUnloadRequest(null)),
+        ],
         [typeof(InstallDirectMlRequest)] =
         [
             new("accept", "Accept the license shown by the download", new InstallDirectMlRequest(true, "4e1f8a7b2c9d0e3f5a6b7c8d9e0f1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f")),

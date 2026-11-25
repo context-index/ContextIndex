@@ -15,16 +15,16 @@ Comment lire cette page et les exemples `curl` : [Référence de l'API](../refe
 | Point de terminaison | Résumé | Accès |
 |---|---|---|
 | [`GET /api/v1/admin/notifications`](#get-admin-notifications) | Paramètres des canaux (secrets uniquement sous forme de hasSmtpPassword/hasTelegramToken), matrice des types d'événements, webhooks système et compteurs de la file d'attente. | Administrateur |
-| [`PUT /api/v1/admin/notifications/settings`](#put-admin-notifications-settings) | Enregistrer les canaux, les règles d'envoi, les politiques des canaux et la matrice des types d'événements. Les secrets sont en écriture seule : null conserve, "" supprime (audité sans les valeurs). | Administrateur |
-| [`POST /api/v1/admin/notifications/test/email`](#post-admin-notifications-test-email) | Envoyer un e-mail de test avec les paramètres SMTP enregistrés (destinataire par défaut : l'adresse de l'administrateur). | Administrateur |
-| [`POST /api/v1/admin/notifications/test/telegram`](#post-admin-notifications-test-telegram) | Vérifier le jeton du bot (getMe) et envoyer un message de test à un id de chat (par défaut : le chat connecté de l'administrateur). | Administrateur |
+| [`PUT /api/v1/admin/notifications/settings`](#put-admin-notifications-settings) | Enregistrer les canaux, les règles d'envoi, les politiques des canaux et la matrice des types d'événements. Les secrets sont en écriture seule : null conserve, "" supprime (audité sans les valeurs). | Administrateur |
+| [`POST /api/v1/admin/notifications/test/email`](#post-admin-notifications-test-email) | Envoyer un e-mail de test avec les paramètres SMTP enregistrés (destinataire par défaut : l'adresse de l'administrateur). | Administrateur |
+| [`POST /api/v1/admin/notifications/test/telegram`](#post-admin-notifications-test-telegram) | Vérifier le jeton du bot (getMe) et envoyer un message de test à un id de chat (par défaut : le chat connecté de l'administrateur). | Administrateur |
 | [`GET /api/v1/admin/notifications/webhooks`](#get-admin-notifications-webhooks) | Webhooks système (jamais l'URL ni les secrets). | Administrateur |
-| [`POST /api/v1/admin/notifications/webhooks`](#post-admin-notifications-webhooks) | Ajouter un webhook système (URL vérifiée selon les règles SSRF ; URL et secrets stockés chiffrés). | Administrateur |
-| [`GET /api/v1/admin/notifications/webhooks/{id}`](#get-admin-notifications-webhooks-id) | Un webhook système (jamais l'URL ni les secrets) ; la Location d'un webhook créé. | Administrateur |
-| [`PUT /api/v1/admin/notifications/webhooks/{id}`](#put-admin-notifications-webhooks-id) | Modifier un webhook système (url null conserve l'URL ; secrets : null conserve, "" supprime). | Administrateur |
+| [`POST /api/v1/admin/notifications/webhooks`](#post-admin-notifications-webhooks) | Ajouter un webhook système (URL vérifiée selon les règles SSRF ; URL et secrets stockés chiffrés). | Administrateur |
+| [`GET /api/v1/admin/notifications/webhooks/{id}`](#get-admin-notifications-webhooks-id) | Un webhook système (jamais l'URL ni les secrets) ; la Location d'un webhook créé. | Administrateur |
+| [`PUT /api/v1/admin/notifications/webhooks/{id}`](#put-admin-notifications-webhooks-id) | Modifier un webhook système (url null conserve l'URL ; secrets : null conserve, "" supprime). | Administrateur |
 | [`DELETE /api/v1/admin/notifications/webhooks/{id}`](#delete-admin-notifications-webhooks-id) | Supprimer un webhook système. | Administrateur |
 | [`POST /api/v1/admin/notifications/webhooks/{id}/test`](#post-admin-notifications-webhooks-id-test) | Envoyer maintenant un message de test à un webhook système. | Administrateur |
-| [`GET /api/v1/admin/notifications/deliveries`](#get-admin-notifications-deliveries) | Journal des envois, les plus récents en premier (statut, tentatives, erreur nettoyée ; jamais les secrets des messages). Pagination avec ?before=&lt;nextBeforeId>. | Administrateur |
+| [`GET /api/v1/admin/notifications/deliveries`](#get-admin-notifications-deliveries) | Journal des envois, les plus récents en premier (statut, tentatives, erreur nettoyée ; jamais les secrets des messages). Pagination avec ?before=&lt;nextBeforeId>. | Administrateur |
 | [`POST /api/v1/admin/notifications/deliveries/{id}/retry`](#post-admin-notifications-deliveries-id-retry) | Remettre en file d'attente un envoi en échec ou écarté (audité). | Administrateur |
 | [`GET /api/v1/admin/notifications/telegram`](#get-admin-notifications-telegram) | Utilisateurs avec un chat Telegram connecté. | Administrateur |
 | [`PUT /api/v1/admin/notifications/users/{userId}/telegram`](#put-admin-notifications-users-userid-telegram) | Définir (ou supprimer avec null) l'id de chat Telegram d'un utilisateur, vérifié par l'administrateur (audité). | Administrateur |
@@ -35,20 +35,20 @@ Paramètres des canaux (secrets uniquement sous forme de hasSmtpPassword/hasTele
 
 | | |
 |---|---|
-| Accès | Administrateur : le rôle administrateur. |
-| Authentification | Session du navigateur (cookie `ContextIndex.Auth`) uniquement : les clés d'API et les jetons OAuth reçoivent `403` |
-| Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
+| Accès | Administrateur : le rôle administrateur. |
+| Authentification | Session du navigateur (cookie `ContextIndex.Auth`) uniquement : les clés d'API et les jetons OAuth reçoivent `403` |
+| Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
 
 **Réponses**
 
 | Statut | Signification | Corps |
 |---|---|---|
-| `200` | OK | `application/json` : [`NotificationAdminView`](#schema-notificationadminview) |
-| `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `401` | Non autorisé | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `403` | Interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `404` | Introuvable | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `429` | Trop de requêtes | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `200` | OK | `application/json` : [`NotificationAdminView`](#schema-notificationadminview) |
+| `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `401` | Non autorisé | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `403` | Interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `404` | Introuvable | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `429` | Trop de requêtes | `application/problem+json` : [détails du problème](../errors#the-format) |
 
 **Exemple**
 
@@ -59,20 +59,20 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 ## `PUT /api/v1/admin/notifications/settings` {#put-admin-notifications-settings}
 
-Enregistrer les canaux, les règles d'envoi, les politiques des canaux et la matrice des types d'événements. Les secrets sont en écriture seule : null conserve, "" supprime (audité sans les valeurs).
+Enregistrer les canaux, les règles d'envoi, les politiques des canaux et la matrice des types d'événements. Les secrets sont en écriture seule : null conserve, "" supprime (audité sans les valeurs).
 
 | | |
 |---|---|
-| Accès | Administrateur : le rôle administrateur. |
-| Authentification | Session du navigateur (cookie `ContextIndex.Auth`) uniquement : les clés d'API et les jetons OAuth reçoivent `403` |
+| Accès | Administrateur : le rôle administrateur. |
+| Authentification | Session du navigateur (cookie `ContextIndex.Auth`) uniquement : les clés d'API et les jetons OAuth reçoivent `403` |
 | En-tête CSRF | `X-Requested-With: ContextIndex` avec la session du navigateur ([pourquoi](../authentication#the-csrf-header)) |
-| Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
+| Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
 
 **Paramètres**
 
 | Nom | Emplacement | Type | Obligatoire | Valeur par défaut | Description |
 |---|---|---|---|---|---|
-| `X-Requested-With` | en-tête | chaîne, l'une des valeurs `ContextIndex` | oui | `ContextIndex` | Protection CSRF de la session du navigateur : les requêtes qui modifient l'état doivent envoyer exactement cet en-tête et cette valeur (prérempli ici). |
+| `X-Requested-With` | en-tête | chaîne, l'une des valeurs `ContextIndex` | oui | `ContextIndex` | Protection CSRF de la session du navigateur : les requêtes qui modifient l'état doivent envoyer exactement cet en-tête et cette valeur (prérempli ici). |
 
 **Corps de la requête** (obligatoire)
 
@@ -80,7 +80,7 @@ Enregistrer les canaux, les règles d'envoi, les politiques des canaux et la mat
 |---|---|
 | `application/json` | [`NotificationSettingsUpdate`](#schema-notificationsettingsupdate) |
 
-Exemple (Valeurs par défaut (les secrets stockés sont conservés)) :
+Exemple (Valeurs par défaut (les secrets stockés sont conservés)) :
 
 ```json
 {
@@ -118,12 +118,12 @@ Exemple (Valeurs par défaut (les secrets stockés sont conservés)) :
 
 | Statut | Signification | Corps |
 |---|---|---|
-| `200` | OK | `application/json` : [`NotificationAdminView`](#schema-notificationadminview) |
-| `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `401` | Non autorisé | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `403` | Interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `404` | Introuvable | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `429` | Trop de requêtes | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `200` | OK | `application/json` : [`NotificationAdminView`](#schema-notificationadminview) |
+| `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `401` | Non autorisé | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `403` | Interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `404` | Introuvable | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `429` | Trop de requêtes | `application/problem+json` : [détails du problème](../errors#the-format) |
 
 **Exemple**
 
@@ -138,20 +138,20 @@ curl -X PUT \
 
 ## `POST /api/v1/admin/notifications/test/email` {#post-admin-notifications-test-email}
 
-Envoyer un e-mail de test avec les paramètres SMTP enregistrés (destinataire par défaut : l'adresse de l'administrateur).
+Envoyer un e-mail de test avec les paramètres SMTP enregistrés (destinataire par défaut : l'adresse de l'administrateur).
 
 | | |
 |---|---|
-| Accès | Administrateur : le rôle administrateur. |
-| Authentification | Session du navigateur (cookie `ContextIndex.Auth`) uniquement : les clés d'API et les jetons OAuth reçoivent `403` |
+| Accès | Administrateur : le rôle administrateur. |
+| Authentification | Session du navigateur (cookie `ContextIndex.Auth`) uniquement : les clés d'API et les jetons OAuth reçoivent `403` |
 | En-tête CSRF | `X-Requested-With: ContextIndex` avec la session du navigateur ([pourquoi](../authentication#the-csrf-header)) |
-| Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
+| Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
 
 **Paramètres**
 
 | Nom | Emplacement | Type | Obligatoire | Valeur par défaut | Description |
 |---|---|---|---|---|---|
-| `X-Requested-With` | en-tête | chaîne, l'une des valeurs `ContextIndex` | oui | `ContextIndex` | Protection CSRF de la session du navigateur : les requêtes qui modifient l'état doivent envoyer exactement cet en-tête et cette valeur (prérempli ici). |
+| `X-Requested-With` | en-tête | chaîne, l'une des valeurs `ContextIndex` | oui | `ContextIndex` | Protection CSRF de la session du navigateur : les requêtes qui modifient l'état doivent envoyer exactement cet en-tête et cette valeur (prérempli ici). |
 
 **Corps de la requête** (facultatif)
 
@@ -159,7 +159,7 @@ Envoyer un e-mail de test avec les paramètres SMTP enregistrés (destinataire p
 |---|---|
 | `application/json` | [`TestRequest`](#schema-testrequest), accepte null |
 
-Exemple (E-mail de test à une adresse) :
+Exemple (E-mail de test à une adresse) :
 
 ```json
 {
@@ -172,12 +172,12 @@ Exemple (E-mail de test à une adresse) :
 
 | Statut | Signification | Corps |
 |---|---|---|
-| `200` | OK | `application/json` : [`NotificationTestResult`](#schema-notificationtestresult) |
-| `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `401` | Non autorisé | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `403` | Interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `404` | Introuvable | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `429` | Trop de requêtes | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `200` | OK | `application/json` : [`NotificationTestResult`](#schema-notificationtestresult) |
+| `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `401` | Non autorisé | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `403` | Interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `404` | Introuvable | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `429` | Trop de requêtes | `application/problem+json` : [détails du problème](../errors#the-format) |
 
 **Exemple**
 
@@ -192,20 +192,20 @@ curl -X POST \
 
 ## `POST /api/v1/admin/notifications/test/telegram` {#post-admin-notifications-test-telegram}
 
-Vérifier le jeton du bot (getMe) et envoyer un message de test à un id de chat (par défaut : le chat connecté de l'administrateur).
+Vérifier le jeton du bot (getMe) et envoyer un message de test à un id de chat (par défaut : le chat connecté de l'administrateur).
 
 | | |
 |---|---|
-| Accès | Administrateur : le rôle administrateur. |
-| Authentification | Session du navigateur (cookie `ContextIndex.Auth`) uniquement : les clés d'API et les jetons OAuth reçoivent `403` |
+| Accès | Administrateur : le rôle administrateur. |
+| Authentification | Session du navigateur (cookie `ContextIndex.Auth`) uniquement : les clés d'API et les jetons OAuth reçoivent `403` |
 | En-tête CSRF | `X-Requested-With: ContextIndex` avec la session du navigateur ([pourquoi](../authentication#the-csrf-header)) |
-| Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
+| Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
 
 **Paramètres**
 
 | Nom | Emplacement | Type | Obligatoire | Valeur par défaut | Description |
 |---|---|---|---|---|---|
-| `X-Requested-With` | en-tête | chaîne, l'une des valeurs `ContextIndex` | oui | `ContextIndex` | Protection CSRF de la session du navigateur : les requêtes qui modifient l'état doivent envoyer exactement cet en-tête et cette valeur (prérempli ici). |
+| `X-Requested-With` | en-tête | chaîne, l'une des valeurs `ContextIndex` | oui | `ContextIndex` | Protection CSRF de la session du navigateur : les requêtes qui modifient l'état doivent envoyer exactement cet en-tête et cette valeur (prérempli ici). |
 
 **Corps de la requête** (facultatif)
 
@@ -213,7 +213,7 @@ Vérifier le jeton du bot (getMe) et envoyer un message de test à un id de chat
 |---|---|
 | `application/json` | [`TestRequest`](#schema-testrequest), accepte null |
 
-Exemple (E-mail de test à une adresse) :
+Exemple (E-mail de test à une adresse) :
 
 ```json
 {
@@ -226,12 +226,12 @@ Exemple (E-mail de test à une adresse) :
 
 | Statut | Signification | Corps |
 |---|---|---|
-| `200` | OK | `application/json` : [`NotificationTestResult`](#schema-notificationtestresult) |
-| `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `401` | Non autorisé | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `403` | Interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `404` | Introuvable | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `429` | Trop de requêtes | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `200` | OK | `application/json` : [`NotificationTestResult`](#schema-notificationtestresult) |
+| `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `401` | Non autorisé | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `403` | Interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `404` | Introuvable | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `429` | Trop de requêtes | `application/problem+json` : [détails du problème](../errors#the-format) |
 
 **Exemple**
 
@@ -250,20 +250,20 @@ Webhooks système (jamais l'URL ni les secrets).
 
 | | |
 |---|---|
-| Accès | Administrateur : le rôle administrateur. |
-| Authentification | Session du navigateur (cookie `ContextIndex.Auth`) uniquement : les clés d'API et les jetons OAuth reçoivent `403` |
-| Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
+| Accès | Administrateur : le rôle administrateur. |
+| Authentification | Session du navigateur (cookie `ContextIndex.Auth`) uniquement : les clés d'API et les jetons OAuth reçoivent `403` |
+| Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
 
 **Réponses**
 
 | Statut | Signification | Corps |
 |---|---|---|
-| `200` | OK | `application/json` : tableau de [`WebhookView`](#schema-webhookview) |
-| `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `401` | Non autorisé | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `403` | Interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `404` | Introuvable | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `429` | Trop de requêtes | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `200` | OK | `application/json` : tableau de [`WebhookView`](#schema-webhookview) |
+| `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `401` | Non autorisé | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `403` | Interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `404` | Introuvable | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `429` | Trop de requêtes | `application/problem+json` : [détails du problème](../errors#the-format) |
 
 **Exemple**
 
@@ -274,20 +274,20 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 ## `POST /api/v1/admin/notifications/webhooks` {#post-admin-notifications-webhooks}
 
-Ajouter un webhook système (URL vérifiée selon les règles SSRF ; URL et secrets stockés chiffrés).
+Ajouter un webhook système (URL vérifiée selon les règles SSRF ; URL et secrets stockés chiffrés).
 
 | | |
 |---|---|
-| Accès | Administrateur : le rôle administrateur. |
-| Authentification | Session du navigateur (cookie `ContextIndex.Auth`) uniquement : les clés d'API et les jetons OAuth reçoivent `403` |
+| Accès | Administrateur : le rôle administrateur. |
+| Authentification | Session du navigateur (cookie `ContextIndex.Auth`) uniquement : les clés d'API et les jetons OAuth reçoivent `403` |
 | En-tête CSRF | `X-Requested-With: ContextIndex` avec la session du navigateur ([pourquoi](../authentication#the-csrf-header)) |
-| Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
+| Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
 
 **Paramètres**
 
 | Nom | Emplacement | Type | Obligatoire | Valeur par défaut | Description |
 |---|---|---|---|---|---|
-| `X-Requested-With` | en-tête | chaîne, l'une des valeurs `ContextIndex` | oui | `ContextIndex` | Protection CSRF de la session du navigateur : les requêtes qui modifient l'état doivent envoyer exactement cet en-tête et cette valeur (prérempli ici). |
+| `X-Requested-With` | en-tête | chaîne, l'une des valeurs `ContextIndex` | oui | `ContextIndex` | Protection CSRF de la session du navigateur : les requêtes qui modifient l'état doivent envoyer exactement cet en-tête et cette valeur (prérempli ici). |
 
 **Corps de la requête** (obligatoire)
 
@@ -295,7 +295,7 @@ Ajouter un webhook système (URL vérifiée selon les règles SSRF ; URL et secr
 |---|---|
 | `application/json` | [`WebhookRequest`](#schema-webhookrequest) |
 
-Exemple (Canal Microsoft Teams, avertissements et erreurs) :
+Exemple (Canal Microsoft Teams, avertissements et erreurs) :
 
 ```json
 {
@@ -315,12 +315,12 @@ Exemple (Canal Microsoft Teams, avertissements et erreurs) :
 
 | Statut | Signification | Corps |
 |---|---|---|
-| `201` | Créé | `application/json` : [`WebhookView`](#schema-webhookview) |
-| `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `401` | Non autorisé | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `403` | Interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `404` | Introuvable | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `429` | Trop de requêtes | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `201` | Créé | `application/json` : [`WebhookView`](#schema-webhookview) |
+| `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `401` | Non autorisé | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `403` | Interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `404` | Introuvable | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `429` | Trop de requêtes | `application/problem+json` : [détails du problème](../errors#the-format) |
 
 **Exemple**
 
@@ -335,13 +335,13 @@ curl -X POST \
 
 ## `GET /api/v1/admin/notifications/webhooks/{id}` {#get-admin-notifications-webhooks-id}
 
-Un webhook système (jamais l'URL ni les secrets) ; la Location d'un webhook créé.
+Un webhook système (jamais l'URL ni les secrets) ; la Location d'un webhook créé.
 
 | | |
 |---|---|
-| Accès | Administrateur : le rôle administrateur. |
-| Authentification | Session du navigateur (cookie `ContextIndex.Auth`) uniquement : les clés d'API et les jetons OAuth reçoivent `403` |
-| Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
+| Accès | Administrateur : le rôle administrateur. |
+| Authentification | Session du navigateur (cookie `ContextIndex.Auth`) uniquement : les clés d'API et les jetons OAuth reçoivent `403` |
+| Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
 
 **Paramètres**
 
@@ -353,12 +353,12 @@ Un webhook système (jamais l'URL ni les secrets) ; la Location d'un webhook cr�
 
 | Statut | Signification | Corps |
 |---|---|---|
-| `200` | OK | `application/json` : [`WebhookView`](#schema-webhookview) |
-| `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `401` | Non autorisé | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `403` | Interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `404` | Introuvable | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `429` | Trop de requêtes | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `200` | OK | `application/json` : [`WebhookView`](#schema-webhookview) |
+| `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `401` | Non autorisé | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `403` | Interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `404` | Introuvable | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `429` | Trop de requêtes | `application/problem+json` : [détails du problème](../errors#the-format) |
 
 **Exemple**
 
@@ -369,21 +369,21 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 ## `PUT /api/v1/admin/notifications/webhooks/{id}` {#put-admin-notifications-webhooks-id}
 
-Modifier un webhook système (url null conserve l'URL ; secrets : null conserve, "" supprime).
+Modifier un webhook système (url null conserve l'URL ; secrets : null conserve, "" supprime).
 
 | | |
 |---|---|
-| Accès | Administrateur : le rôle administrateur. |
-| Authentification | Session du navigateur (cookie `ContextIndex.Auth`) uniquement : les clés d'API et les jetons OAuth reçoivent `403` |
+| Accès | Administrateur : le rôle administrateur. |
+| Authentification | Session du navigateur (cookie `ContextIndex.Auth`) uniquement : les clés d'API et les jetons OAuth reçoivent `403` |
 | En-tête CSRF | `X-Requested-With: ContextIndex` avec la session du navigateur ([pourquoi](../authentication#the-csrf-header)) |
-| Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
+| Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
 
 **Paramètres**
 
 | Nom | Emplacement | Type | Obligatoire | Valeur par défaut | Description |
 |---|---|---|---|---|---|
 | `id` | chemin | chaîne (uuid) | oui |  | Id du webhook système. |
-| `X-Requested-With` | en-tête | chaîne, l'une des valeurs `ContextIndex` | oui | `ContextIndex` | Protection CSRF de la session du navigateur : les requêtes qui modifient l'état doivent envoyer exactement cet en-tête et cette valeur (prérempli ici). |
+| `X-Requested-With` | en-tête | chaîne, l'une des valeurs `ContextIndex` | oui | `ContextIndex` | Protection CSRF de la session du navigateur : les requêtes qui modifient l'état doivent envoyer exactement cet en-tête et cette valeur (prérempli ici). |
 
 **Corps de la requête** (obligatoire)
 
@@ -391,7 +391,7 @@ Modifier un webhook système (url null conserve l'URL ; secrets : null conserve,
 |---|---|
 | `application/json` | [`WebhookRequest`](#schema-webhookrequest) |
 
-Exemple (Canal Microsoft Teams, avertissements et erreurs) :
+Exemple (Canal Microsoft Teams, avertissements et erreurs) :
 
 ```json
 {
@@ -411,12 +411,12 @@ Exemple (Canal Microsoft Teams, avertissements et erreurs) :
 
 | Statut | Signification | Corps |
 |---|---|---|
-| `200` | OK | `application/json` : [`WebhookView`](#schema-webhookview) |
-| `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `401` | Non autorisé | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `403` | Interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `404` | Introuvable | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `429` | Trop de requêtes | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `200` | OK | `application/json` : [`WebhookView`](#schema-webhookview) |
+| `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `401` | Non autorisé | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `403` | Interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `404` | Introuvable | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `429` | Trop de requêtes | `application/problem+json` : [détails du problème](../errors#the-format) |
 
 **Exemple**
 
@@ -435,28 +435,28 @@ Supprimer un webhook système.
 
 | | |
 |---|---|
-| Accès | Administrateur : le rôle administrateur. |
-| Authentification | Session du navigateur (cookie `ContextIndex.Auth`) uniquement : les clés d'API et les jetons OAuth reçoivent `403` |
+| Accès | Administrateur : le rôle administrateur. |
+| Authentification | Session du navigateur (cookie `ContextIndex.Auth`) uniquement : les clés d'API et les jetons OAuth reçoivent `403` |
 | En-tête CSRF | `X-Requested-With: ContextIndex` avec la session du navigateur ([pourquoi](../authentication#the-csrf-header)) |
-| Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
+| Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
 
 **Paramètres**
 
 | Nom | Emplacement | Type | Obligatoire | Valeur par défaut | Description |
 |---|---|---|---|---|---|
 | `id` | chemin | chaîne (uuid) | oui |  | Id du webhook système. |
-| `X-Requested-With` | en-tête | chaîne, l'une des valeurs `ContextIndex` | oui | `ContextIndex` | Protection CSRF de la session du navigateur : les requêtes qui modifient l'état doivent envoyer exactement cet en-tête et cette valeur (prérempli ici). |
+| `X-Requested-With` | en-tête | chaîne, l'une des valeurs `ContextIndex` | oui | `ContextIndex` | Protection CSRF de la session du navigateur : les requêtes qui modifient l'état doivent envoyer exactement cet en-tête et cette valeur (prérempli ici). |
 
 **Réponses**
 
 | Statut | Signification | Corps |
 |---|---|---|
 | `204` | Aucun contenu | Aucun corps |
-| `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `401` | Non autorisé | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `403` | Interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `404` | Introuvable | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `429` | Trop de requêtes | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `401` | Non autorisé | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `403` | Interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `404` | Introuvable | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `429` | Trop de requêtes | `application/problem+json` : [détails du problème](../errors#the-format) |
 
 **Exemple**
 
@@ -473,28 +473,28 @@ Envoyer maintenant un message de test à un webhook système.
 
 | | |
 |---|---|
-| Accès | Administrateur : le rôle administrateur. |
-| Authentification | Session du navigateur (cookie `ContextIndex.Auth`) uniquement : les clés d'API et les jetons OAuth reçoivent `403` |
+| Accès | Administrateur : le rôle administrateur. |
+| Authentification | Session du navigateur (cookie `ContextIndex.Auth`) uniquement : les clés d'API et les jetons OAuth reçoivent `403` |
 | En-tête CSRF | `X-Requested-With: ContextIndex` avec la session du navigateur ([pourquoi](../authentication#the-csrf-header)) |
-| Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
+| Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
 
 **Paramètres**
 
 | Nom | Emplacement | Type | Obligatoire | Valeur par défaut | Description |
 |---|---|---|---|---|---|
 | `id` | chemin | chaîne (uuid) | oui |  | Id du webhook système. |
-| `X-Requested-With` | en-tête | chaîne, l'une des valeurs `ContextIndex` | oui | `ContextIndex` | Protection CSRF de la session du navigateur : les requêtes qui modifient l'état doivent envoyer exactement cet en-tête et cette valeur (prérempli ici). |
+| `X-Requested-With` | en-tête | chaîne, l'une des valeurs `ContextIndex` | oui | `ContextIndex` | Protection CSRF de la session du navigateur : les requêtes qui modifient l'état doivent envoyer exactement cet en-tête et cette valeur (prérempli ici). |
 
 **Réponses**
 
 | Statut | Signification | Corps |
 |---|---|---|
-| `200` | OK | `application/json` : [`NotificationTestResult`](#schema-notificationtestresult) |
-| `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `401` | Non autorisé | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `403` | Interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `404` | Introuvable | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `429` | Trop de requêtes | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `200` | OK | `application/json` : [`NotificationTestResult`](#schema-notificationtestresult) |
+| `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `401` | Non autorisé | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `403` | Interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `404` | Introuvable | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `429` | Trop de requêtes | `application/problem+json` : [détails du problème](../errors#the-format) |
 
 **Exemple**
 
@@ -507,35 +507,35 @@ curl -X POST \
 
 ## `GET /api/v1/admin/notifications/deliveries` {#get-admin-notifications-deliveries}
 
-Journal des envois, les plus récents en premier (statut, tentatives, erreur nettoyée ; jamais les secrets des messages). Pagination avec ?before=&lt;nextBeforeId>.
+Journal des envois, les plus récents en premier (statut, tentatives, erreur nettoyée ; jamais les secrets des messages). Pagination avec ?before=&lt;nextBeforeId>.
 
 | | |
 |---|---|
-| Accès | Administrateur : le rôle administrateur. |
-| Authentification | Session du navigateur (cookie `ContextIndex.Auth`) uniquement : les clés d'API et les jetons OAuth reçoivent `403` |
-| Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
+| Accès | Administrateur : le rôle administrateur. |
+| Authentification | Session du navigateur (cookie `ContextIndex.Auth`) uniquement : les clés d'API et les jetons OAuth reçoivent `403` |
+| Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
 
 **Paramètres**
 
 | Nom | Emplacement | Type | Obligatoire | Valeur par défaut | Description |
 |---|---|---|---|---|---|
-| `status` | requête | chaîne | non |  | Uniquement les envois ayant ce statut.<br/>Valeurs courantes :<br/>- `pending`: En attente d'envoi<br/>- `sending`: En cours d'envoi<br/>- `retrying`: Échec, nouvelle tentative plus tard<br/>- `sent`: Remis<br/>- `failed`: Abandonné<br/>- `suppressed`: Non envoyé (heures de silence, canal désactivé) |
-| `channel` | requête | chaîne | non |  | Uniquement les envois de ce canal.<br/>Valeurs courantes :<br/>- `inapp`: Dans l'interface web<br/>- `email`: E-mail<br/>- `telegram`: Telegram<br/>- `webhook`: Webhook |
+| `status` | requête | chaîne | non |  | Uniquement les envois ayant ce statut.<br/>Valeurs courantes :<br/>- `pending`: En attente d'envoi<br/>- `sending`: En cours d'envoi<br/>- `retrying`: Échec, nouvelle tentative plus tard<br/>- `sent`: Remis<br/>- `failed`: Abandonné<br/>- `suppressed`: Non envoyé (heures de silence, canal désactivé) |
+| `channel` | requête | chaîne | non |  | Uniquement les envois de ce canal.<br/>Valeurs courantes :<br/>- `inapp`: Dans l'interface web<br/>- `email`: E-mail<br/>- `telegram`: Telegram<br/>- `webhook`: Webhook |
 | `type` | requête | chaîne | non |  | Uniquement les envois de ce type de notification. |
 | `userId` | requête | chaîne | non |  | Uniquement cet utilisateur (id de l'utilisateur). |
-| `limit` | requête | entier (int32) | non |  | Nombre maximal d'éléments à renvoyer.<br/>Plage : de 1 à la limite du serveur. |
-| `before` | requête | entier (int64) | non |  | Curseur de pagination : uniquement les envois antérieurs à cet id (nextBefore de la page précédente).<br/>Plage : de 1 à la limite du serveur. |
+| `limit` | requête | entier (int32) | non |  | Nombre maximal d'éléments à renvoyer.<br/>Plage : de 1 à la limite du serveur. |
+| `before` | requête | entier (int64) | non |  | Curseur de pagination : uniquement les envois antérieurs à cet id (nextBefore de la page précédente).<br/>Plage : de 1 à la limite du serveur. |
 
 **Réponses**
 
 | Statut | Signification | Corps |
 |---|---|---|
-| `200` | OK | `application/json` : [`DeliveryPage`](#schema-deliverypage) |
-| `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `401` | Non autorisé | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `403` | Interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `404` | Introuvable | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `429` | Trop de requêtes | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `200` | OK | `application/json` : [`DeliveryPage`](#schema-deliverypage) |
+| `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `401` | Non autorisé | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `403` | Interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `404` | Introuvable | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `429` | Trop de requêtes | `application/problem+json` : [détails du problème](../errors#the-format) |
 
 **Exemple**
 
@@ -550,28 +550,28 @@ Remettre en file d'attente un envoi en échec ou écarté (audité).
 
 | | |
 |---|---|
-| Accès | Administrateur : le rôle administrateur. |
-| Authentification | Session du navigateur (cookie `ContextIndex.Auth`) uniquement : les clés d'API et les jetons OAuth reçoivent `403` |
+| Accès | Administrateur : le rôle administrateur. |
+| Authentification | Session du navigateur (cookie `ContextIndex.Auth`) uniquement : les clés d'API et les jetons OAuth reçoivent `403` |
 | En-tête CSRF | `X-Requested-With: ContextIndex` avec la session du navigateur ([pourquoi](../authentication#the-csrf-header)) |
-| Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
+| Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
 
 **Paramètres**
 
 | Nom | Emplacement | Type | Obligatoire | Valeur par défaut | Description |
 |---|---|---|---|---|---|
-| `id` | chemin | entier (int64) | oui |  | Id de l'envoi.<br/>Plage : de 1 à la limite du serveur. |
-| `X-Requested-With` | en-tête | chaîne, l'une des valeurs `ContextIndex` | oui | `ContextIndex` | Protection CSRF de la session du navigateur : les requêtes qui modifient l'état doivent envoyer exactement cet en-tête et cette valeur (prérempli ici). |
+| `id` | chemin | entier (int64) | oui |  | Id de l'envoi.<br/>Plage : de 1 à la limite du serveur. |
+| `X-Requested-With` | en-tête | chaîne, l'une des valeurs `ContextIndex` | oui | `ContextIndex` | Protection CSRF de la session du navigateur : les requêtes qui modifient l'état doivent envoyer exactement cet en-tête et cette valeur (prérempli ici). |
 
 **Réponses**
 
 | Statut | Signification | Corps |
 |---|---|---|
-| `200` | OK | `application/json` : [`DeliveryView`](#schema-deliveryview) |
-| `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `401` | Non autorisé | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `403` | Interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `404` | Introuvable | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `429` | Trop de requêtes | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `200` | OK | `application/json` : [`DeliveryView`](#schema-deliveryview) |
+| `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `401` | Non autorisé | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `403` | Interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `404` | Introuvable | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `429` | Trop de requêtes | `application/problem+json` : [détails du problème](../errors#the-format) |
 
 **Exemple**
 
@@ -588,20 +588,20 @@ Utilisateurs avec un chat Telegram connecté.
 
 | | |
 |---|---|
-| Accès | Administrateur : le rôle administrateur. |
-| Authentification | Session du navigateur (cookie `ContextIndex.Auth`) uniquement : les clés d'API et les jetons OAuth reçoivent `403` |
-| Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
+| Accès | Administrateur : le rôle administrateur. |
+| Authentification | Session du navigateur (cookie `ContextIndex.Auth`) uniquement : les clés d'API et les jetons OAuth reçoivent `403` |
+| Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
 
 **Réponses**
 
 | Statut | Signification | Corps |
 |---|---|---|
-| `200` | OK | `application/json` : tableau de [`TelegramRecipientView`](#schema-telegramrecipientview) |
-| `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `401` | Non autorisé | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `403` | Interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `404` | Introuvable | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `429` | Trop de requêtes | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `200` | OK | `application/json` : tableau de [`TelegramRecipientView`](#schema-telegramrecipientview) |
+| `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `401` | Non autorisé | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `403` | Interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `404` | Introuvable | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `429` | Trop de requêtes | `application/problem+json` : [détails du problème](../errors#the-format) |
 
 **Exemple**
 
@@ -616,17 +616,17 @@ Définir (ou supprimer avec null) l'id de chat Telegram d'un utilisateur, vérif
 
 | | |
 |---|---|
-| Accès | Administrateur : le rôle administrateur. |
-| Authentification | Session du navigateur (cookie `ContextIndex.Auth`) uniquement : les clés d'API et les jetons OAuth reçoivent `403` |
+| Accès | Administrateur : le rôle administrateur. |
+| Authentification | Session du navigateur (cookie `ContextIndex.Auth`) uniquement : les clés d'API et les jetons OAuth reçoivent `403` |
 | En-tête CSRF | `X-Requested-With: ContextIndex` avec la session du navigateur ([pourquoi](../authentication#the-csrf-header)) |
-| Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
+| Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
 
 **Paramètres**
 
 | Nom | Emplacement | Type | Obligatoire | Valeur par défaut | Description |
 |---|---|---|---|---|---|
 | `userId` | chemin | chaîne | oui |  | Id de l'utilisateur. |
-| `X-Requested-With` | en-tête | chaîne, l'une des valeurs `ContextIndex` | oui | `ContextIndex` | Protection CSRF de la session du navigateur : les requêtes qui modifient l'état doivent envoyer exactement cet en-tête et cette valeur (prérempli ici). |
+| `X-Requested-With` | en-tête | chaîne, l'une des valeurs `ContextIndex` | oui | `ContextIndex` | Protection CSRF de la session du navigateur : les requêtes qui modifient l'état doivent envoyer exactement cet en-tête et cette valeur (prérempli ici). |
 
 **Corps de la requête** (obligatoire)
 
@@ -634,7 +634,7 @@ Définir (ou supprimer avec null) l'id de chat Telegram d'un utilisateur, vérif
 |---|---|
 | `application/json` | [`AdminTelegramRequest`](#schema-admintelegramrequest) |
 
-Exemple (Définir l'id de chat) :
+Exemple (Définir l'id de chat) :
 
 ```json
 {
@@ -647,11 +647,11 @@ Exemple (Définir l'id de chat) :
 | Statut | Signification | Corps |
 |---|---|---|
 | `204` | Aucun contenu | Aucun corps |
-| `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `401` | Non autorisé | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `403` | Interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `404` | Introuvable | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `429` | Trop de requêtes | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `401` | Non autorisé | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `403` | Interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `404` | Introuvable | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `429` | Trop de requêtes | `application/problem+json` : [détails du problème](../errors#the-format) |
 
 **Exemple**
 

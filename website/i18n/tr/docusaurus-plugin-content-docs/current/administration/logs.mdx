@@ -33,8 +33,8 @@ Buradaki ayarlar ne olursa olsun günlük konsola, Windows Olay Günlüğü'ne (
    kapalı.</span>
 3. Filtreler ([aşağıda](#filters)).
 4. <span class="ci-ui">Kayıtlar</span>, en yenisi önce gösterilir: <span class="ci-ui">Zaman</span> (sunucunun saat dilimi), <span class="ci-ui">Düzey</span>,
-   <span class="ci-ui">Kategori</span> (son iki bölümü) ve <span class="ci-ui">İleti</span> (denetim kayıtları için: eylem, gerçekleştiren ve
-   ileti). Kaydı açmak için bir iletiye tıklayın ([aşağıda](#an-entry)).
+   <span class="ci-ui">Kategori</span> (son iki bölümü) ve <span class="ci-ui">Mesaj</span> (denetim kayıtları için: eylem, gerçekleştiren ve
+   mesaj). Kaydı açmak için bir mesaja tıklayın ([aşağıda](#an-entry)).
 5. <span class="ci-ui">… kayıt gösteriliyor</span> ve daha fazla kayıt varsa <span class="ci-ui">Daha eski kayıtları yükle</span>.
 
 ## İki günlük {#the-two-logs}
@@ -42,7 +42,7 @@ Buradaki ayarlar ne olursa olsun günlük konsola, Windows Olay Günlüğü'ne (
 | Günlük | İçerik |
 |---|---|
 | <span class="ci-ui">Uygulama günlüğü</span> | Sunucunun, deponun *Minimum düzey* ayarında belirtilen düzeyde veya üzerinde (varsayılan: Bilgi) günlüğe kaydettiği her şey: dizinleme, arama, sohbet, model yüklemeleri, eklentiler, özel durumlarıyla birlikte hatalar. |
-| <span class="ci-ui">Güvenlik günlüğü</span> | Her [denetim olayı](./security-and-audit) (oturum açmalar ve başarısız girişimler, kilitlemeler ve kilit açmalar, parola ve kurtarma kodu değişiklikleri, rol ve izin değişiklikleri, API anahtarı ve OAuth token olayları, kurulum olayları, ayar değişiklikleri) ve ASP.NET Core Identity iletileri. Minimum düzey ne olursa olsun her zaman saklanır. Her kayıt; eylemi, gerçekleştireni, hedefi, sonucu ve istemci adresini içerir. |
+| <span class="ci-ui">Güvenlik günlüğü</span> | Her [denetim olayı](./security-and-audit) (oturum açmalar ve başarısız girişimler, kilitlemeler ve kilit açmalar, parola ve kurtarma kodu değişiklikleri, rol ve izin değişiklikleri, API anahtarı ve OAuth token olayları, kurulum olayları, ayar değişiklikleri) ve ASP.NET Core Identity mesajları. Minimum düzey ne olursa olsun her zaman saklanır. Her kayıt; eylemi, gerçekleştireni, hedefi, sonucu ve istemci adresini içerir. |
 
 Güvenlik günlüğü, kendi sınırları ve bir **hash zinciri** olan ayrı bir akıştır: her satır, kendisinden önceki satırın hash değerini
 (`prev`) ve kendi SHA-256 değerini (`hash`) içerir; böylece değiştirilen, kaldırılan veya sırası değiştirilen bir satır zinciri bozar. Veritabanındaki denetim günlüğü
@@ -63,7 +63,7 @@ referans olmaya devam eder; her denetim olayı, güvenlik günlüğünde bir kay
   ]}
 />
 
-1. <span class="ci-ui">Metin ara</span>: iletinin, özel durumun veya başka bir alanın bir bölümü.
+1. <span class="ci-ui">Metin ara</span>: mesajın, özel durumun veya başka bir alanın bir bölümü.
 2. <span class="ci-ui">Düzey</span>: <span class="ci-ui">Tüm düzeyler</span> veya bir minimum düzey (İzleme, Hata ayıklama, Bilgi, Uyarı, Hata,
    Kritik).
 3. <span class="ci-ui">Zaman</span>: 1 sa, 24 sa (varsayılan), 7 gün, 30 gün, <span class="ci-ui">Tüm zamanlar</span> veya <span class="ci-ui">Başlangıç</span>
@@ -79,13 +79,13 @@ Arama sırasında bir günlüğün tamamı hiçbir zaman belleğe yüklenmez: do
 kayıtlar akış hâlinde işlenir. Tarama bütçesine (yaklaşık üç milyon satır veya sekiz saniye) ulaşıldığında arama durur; bu durumda sayım alanında
 <span class="ci-ui">arama erken durdu; devam etmek için daha eski kayıtları yükleyin</span> yazar. Eşleşme yoksa: <span class="ci-ui">Kayıt
 yok</span> – <span class="ci-ui">Filtreleri veya zaman aralığını değiştirin.</span> Dosyalar okunamadığında:
-<span class="ci-msg">Günlükler okunamadı.</span> iletisi ve yeniden deneme düğmesi gösterilir.
+<span class="ci-msg">Günlükler okunamadı.</span> mesajı ve yeniden deneme düğmesi gösterilir.
 
 ## Bir kayıt {#an-entry}
 
 <Screenshot
   name="logs/entry"
-  alt="Yan panelde açılmış bir günlük kaydı: alanları, ileti, yığın iziyle birlikte özel durum ve İlgili kayıtları göster ile JSON olarak kopyala düğmeleri"
+  alt="Yan panelde açılmış bir günlük kaydı: alanları, mesaj, yığın iziyle birlikte özel durum ve İlgili kayıtları göster ile JSON olarak kopyala düğmeleri"
   marks={[
     {n: 1, region: 'facts'},
     {n: 2, region: 'message'},
@@ -97,7 +97,7 @@ yok</span> – <span class="ci-ui">Filtreleri veya zaman aralığını değişti
 1. Alanlar: UTC (ve sunucunun saat diliminde) zaman, düzey, kategori, olay, iz kimliği, istek kimliği, kullanıcı, proje, kanal; denetim kayıtları için
    eylem, gerçekleştiren, hedef, sonuç ve IP adresi; diğer kapsam değerleri; güvenlik günlüğü için hash değeri ve kaydın okunduğu dosya ile
    satır.
-2. <span class="ci-ui">İleti</span>.
+2. <span class="ci-ui">Mesaj</span>.
 3. <span class="ci-ui">Özel durum</span>: varsa yığın iziyle birlikte özel durum.
 4. <span class="ci-ui">İlgili kayıtları göster</span>, aynı iz kimliğine sahip tüm kayıtları listeler (aynı isteğin günlüğe kaydettiği her şey);
    <span class="ci-ui">JSON olarak kopyala</span>, kaydı saklandığı biçimde kopyalar.
@@ -164,7 +164,7 @@ yüklenemez. Silme işlemi denetim günlüğüne kaydedilir.</span>
 3. <span class="ci-ui">Onaylamak için DELETE yazın</span>: `DELETE` tam olarak yazılana kadar düğme devre dışı kalır.
 4. <span class="ci-ui">Sil</span> ikinci kez sorar (<span class="ci-ui">… tarihinden önceki günlerin tüm günlük dosyaları gerçekten silinsin mi?</span>
    veya <span class="ci-ui">Bu günlüğün tüm dosyaları gerçekten silinsin mi?</span>), ardından <span class="ci-msg">… kayıt içeren … dosya
-   silindi.</span> iletisini gösterir.
+   silindi.</span> mesajını gösterir.
 
 Güvenlik günlüğü için iletişim kutusunun adı <span class="ci-ui">Güvenlik günlüklerini sil</span> olur: <span class="ci-ui">Silinen güvenlik günlükleri geri
 yüklenemez. Silme işlemi; aralık, kayıt sayısı ve silinen son kaydın hash değeriyle birlikte denetim günlüğüne
@@ -202,7 +202,7 @@ bir kopyasını saklayın (*ZIP olarak dosyalar*) ve kopmanın çevresindeki kay
 | Dosyalar | `contextindex-yyyyMMdd-NNN.jsonl` (uygulama) ve `security/security-yyyyMMdd-NNN.jsonl`; her dosya tek bir UTC gününün kayıtlarını içerir. |
 | Döndürme | Gece yarısında (UTC) ve *Döndürme boyutu* değerine ulaşıldığında (varsayılan: 32 MB); kapatılan dosyalar `.jsonl.gz` biçiminde sıkıştırılır. |
 | Biçim | JSON Lines, kayıt başına bir nesne: `ts` (UTC), `level`, `category`, `message`, `exception`, `eventId`, `eventName`, `traceId`, `spanId`, `requestId`, `userId` (veya `anonymous`), `projectId`, `channel` (ui, api, mcp, oauth, background) ve `scope` içinde diğer kapsam değerleri; güvenlik günlüğünde ayrıca `prev` ve `hash`. |
-| Hassas bilgilerin gizlenmesi | İletilerdeki, özel durumlardaki ve değerlerdeki hassas bilgiler gizlenir (API anahtarları, bearer ve basic kimlik bilgileri, bağlantı dizelerindeki parolalar, token benzeri sorgu parametreleri); gizli bilgiler en başta günlüğe kaydedilmez. |
+| Hassas bilgilerin gizlenmesi | Mesajlardaki, özel durumlardaki ve değerlerdeki hassas bilgiler gizlenir (API anahtarları, bearer ve basic kimlik bilgileri, bağlantı dizelerindeki parolalar, token benzeri sorgu parametreleri); gizli bilgiler en başta günlüğe kaydedilmez. |
 | Yazma | Tek bir arka plan iş parçacığında, kapasitesi sınırlı bir kuyruk üzerinden: günlük kaydı hiçbir zaman diski beklemez. |
 | Sınırlar | Varsayılan olarak boyut sınırı olmadan **sonsuza kadar** saklanır: yalnızca döndürme ve sıkıştırma uygulanır. Saklama süresi, boyut sınırı ve sınıra ulaşıldığında yapılacak işlem, [Gözlemlenebilirlik](./observability#local-log-store) sayfasında her günlük için ayrı ayarlanır; sınıra ulaşıldığında varsayılan davranış saklamayı durdurmak ve uyarı vermektir. |
 | Sorunlar | Klasöre yazılamıyorsa bir uyarıyla varsayılan klasöre dönülür (her dakika yeniden denenir); depo dolduğunda veya disk alanı azaldığında bildirim zilinde uyarılar gösterilir. |

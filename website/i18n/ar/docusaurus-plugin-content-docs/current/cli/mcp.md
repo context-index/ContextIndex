@@ -4,8 +4,8 @@ description: "خادم MCP المحلي للقراءة فقط عبر stdio: وظ
 ---
 
 يشغّل `contextindex mcp` **خادم MCP المحلي**: فهو يتواصل ببروتوكول Model Context Protocol عبر **stdin وstdout**، ليتمكن وكيل برمجة
-(Claude Code وCodex CLI وVS Code وCursor وغيرها) من بدء تشغيله كعملية فرعية وطرح أسئلة على الفهرس المحلي. وهو يوفّر
-مجموعة الأدوات نفسها التي توفّرها نقطة النهاية البعيدة `/mcp` في تطبيق الويب، دون اتصال بالشبكة أو مفتاح API أو تسجيل دخول.
+(Claude Code وCodex CLI وVS Code وCursor وغيرها) من تشغيله عمليةً فرعية وطرح أسئلة على الفهرس المحلي. وهو يوفّر
+مجموعة الأدوات نفسها التي توفّرها نقطة النهاية عن بُعد `/mcp` في تطبيق الويب، دون اتصال بالشبكة أو مفتاح API أو تسجيل دخول.
 
 ```text
 contextindex mcp [--data <data-directory>]
@@ -27,11 +27,11 @@ contextindex mcp [--data <data-directory>]
 
 يرسل الخادم أيضًا **تعليمات** إلى العميل عند بدء التشغيل، لتوجيه الوكيل إلى نقطة البداية:
 
-> يوفّر ContextIndex معرفة للقراءة فقط مستندة إلى المصادر عن مشاريع البرمجيات المفهرسة (التوثيق والشيفرة المصدرية ومخططات قواعد
+> يوفّر ContextIndex معرفة للقراءة فقط مستندة إلى المصادر عن مشاريع البرمجيات المفهرسة (التوثيق والكود المصدري ومخططات قواعد
 > البيانات والعلاقات بينها). ابدأ باستخدام search_knowledge؛ وافتح النص الكامل باستخدام get_document؛ واستخدم get_table_details
 > وget_entity_relationships وtrace_dependencies وanalyze_impact للأسئلة المتعلقة بالبنية. للاستعلام عن المشاريع الفرعية والحلول ومساحات العمل
 > والوحدات والطبقات وكيفية تنظيم المشروع، استدعِ get_project_structure (تسرد get_project_information مجلدات المصادر، وليس
-> المشاريع الفرعية). تذكر النتائج المشروع والمسار وأرقام الأسطر كمراجع. درجة اليقين في العلاقة: متحقَّق منه (أثبتها محلّل نحوي أو مصرّف)،
+> المشاريع الفرعية). وتستشهد النتائج بالمشروع والمسار وأرقام الأسطر. درجة اليقين في العلاقة: متحقَّق منه (أثبتها محلّل نحوي أو مصرّف)،
 > موثَّق (وردت في التوثيق)، مستنتَج (محتملة؛ فقط عند includeInferred=true).
 
 ## المتطلبات {#requirements}
@@ -43,7 +43,7 @@ contextindex mcp [--data <data-directory>]
   إذا لم يكن الفهرس في المجلد الافتراضي لذلك المستخدم.
 - **إصدار المخطط نفسه**: يرفض `mcp` من إصدار أحدث من ContextIndex قاعدة بيانات أقدم حتى يرقّيها تطبيق الويب أو `contextindex migrate`،
   ويرفض كل إصدار قاعدة بيانات أنشأها إصدار أحدث منه.
-- للبحث الدلالي والهجين، يجب تثبيت نموذج التضمين الخاص بالمشاريع في دليل البيانات؛ وإلا فسيعود البحث
+- للبحث الدلالي والهجين، يجب تثبيت نموذج التضمين الذي تستخدمه المشاريع في دليل البيانات؛ وإلا فسيعود البحث
   إلى الكلمات المفتاحية ويذكر ذلك في تحذيراته.
 
 ## إعداد العميل {#client-configuration}
@@ -64,7 +64,7 @@ contextindex mcp [--data <data-directory>]
 
 - عند استخدام أرشيف إصدار، استخدم المسار الكامل لـ`cli/contextindex` (على Windows: `cli\\contextindex.exe` في JSON)، ما لم يكن المجلد ضمن
   `PATH`. احذف `env` عندما يكون دليل البيانات الافتراضي هو المطلوب.
-- من نسخة مصدرية: `"command": "dotnet"` و`"args": ["run", "--project", "<repo>/src/ContextIndex.Cli", "--", "mcp"]`. يؤدي بدء
+- من نسخة الكود المصدري: `"command": "dotnet"` و`"args": ["run", "--project", "<repo>/src/ContextIndex.Cli", "--", "mcp"]`. يؤدي بدء
   التشغيل الأول إلى بناء المشروع، وقد يستغرق ذلك وقتًا أطول من مهلة انتظار العميل؛ لذا ابنِ المشروع مسبقًا مرة واحدة، أو انشر CLI.
 - عند استخدام [أداة .NET](./index.md#net-tool)، يصبح `contextindex` ضمن `PATH` بعد تنفيذ `dotnet tool install -g`؛ واحرص على أن يكون إصداره مطابقًا
   لإصدار تطبيق الويب (فالأداة الأقدم أو الأحدث ترفض قاعدة بيانات ذات إصدار مخطط مختلف).
@@ -88,14 +88,14 @@ contextindex mcp [--data <data-directory>]
 |---|---|---|
 | <span class="ci-msg">error: ContextIndex is not initialized in this data directory/database. Start the web host once or run 'contextindex migrate'; the stdio MCP server never creates or changes a database.</span> | دليل البيانات (أو قاعدة البيانات المحدّدة في الإعدادات) فارغ. غالبًا ما يبدأ العميل تشغيل الخادم بمستخدم مختلف أو بدليل بيانات مختلف عن الذي يستخدمه تطبيق الويب. | افحص المجلد باستخدام `contextindex info` في البيئة نفسها؛ واضبط `ContextIndex__DataDirectory` في إعداد العميل. في التثبيت الجديد، شغّل تطبيق الويب مرة واحدة أو نفّذ `contextindex migrate`. |
 | <span class="ci-msg">error: The database schema is older than this ContextIndex version (&lt;version&gt;; pending migrations: &lt;list&gt;). The stdio MCP server never upgrades databases: start the web host or run 'contextindex migrate'.</span> | جرى تحديث CLI قبل قاعدة البيانات. | شغّل تطبيق الويب الجديد، أو نفّذ [`contextindex migrate`](./migrate.md). |
-| <span class="ci-msg">error: The management database was upgraded by a newer ContextIndex version: …</span> | إصدار CLI أقدم من قاعدة البيانات. | استخدم CLI الخاص بالإصدار المثبّت (حدّث المسار في إعداد العميل). |
+| <span class="ci-msg">error: The management database was upgraded by a newer ContextIndex version: …</span> | إصدار CLI أقدم من قاعدة البيانات. | استخدم CLI من الإصدار المثبّت (حدّث المسار في إعداد العميل). |
 
 تؤدي الرسائل الثلاث كلها إلى إنهاء العملية برمز الخروج `2`؛ وعادةً ما يُبلغ العميل بأن الخادم أُغلق أو تعذّر بدء تشغيله، ويعرض
-أسطر stderr في سجل MCP الخاص به.
+أسطر stderr في سجل MCP لديه.
 
 :::tip[لا يرى الوكيل أي مشاريع]
 
-لا يقرأ الخادم سوى المشاريع الموجودة في دليل البيانات وقاعدة البيانات **الخاصين به**. إذا لم تُرجِع `get_project_information` أي مشاريع، فإن الخادم
+لا يقرأ الخادم سوى المشاريع الموجودة في دليل البيانات وقاعدة البيانات **اللذين يستخدمهما هو**. إذا لم تُرجِع `get_project_information` أي مشاريع، فإن الخادم
 يعمل بدليل بيانات مختلف عن الذي يستخدمه تطبيق الويب: قارن قيمتَي `dataDirectory` و`database` اللتين يعرضهما `contextindex info`، عند تشغيله في
 بيئة العميل نفسها، بما يظهر في *الإدارة ← قاعدة البيانات* في تطبيق الويب.
 
@@ -103,7 +103,7 @@ contextindex mcp [--data <data-directory>]
 
 ## صفحات ذات صلة {#related-pages}
 
-- [MCP](../mcp/index.md): مقارنة بين MCP المحلي والبعيد.
+- [MCP](../mcp/index.md): مقارنة بين MCP المحلي وMCP عن بُعد.
 - [ربط وكيل برمجة](../mcp/connect-a-client.md) و[مرجع الأدوات](../mcp/tools.md).
 - [MCP عن بُعد عبر HTTP](../mcp/remote-mcp.md): نقطة النهاية `/mcp` في تطبيق الويب.
 - [مرجع CLI](./index.md): الإعداد ودليل البيانات ورموز الخروج.

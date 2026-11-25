@@ -22,7 +22,7 @@ toc_max_heading_level: 2
 | [`PUT /api/v1/admin/monitoring/settings`](#put-admin-monitoring-settings) | Αντικατάσταση των ρυθμίσεων παρακολούθησης (με επικύρωση και καταγραφή ελέγχου). | Διαχειριστής |
 | [`GET /api/v1/admin/monitoring/dashboard`](#get-admin-monitoring-dashboard) | Πίνακας ελέγχου λειτουργιών: έργα, γνώση, υγεία ευρετηρίου, δραστηριότητα API/MCP, πόροι, αποθηκευτικός χώρος και ανοιχτές ειδοποιήσεις. | Διαχειριστής |
 | [`GET /api/v1/admin/monitoring/resource-indicator`](#get-admin-monitoring-resource-indicator) | Συμπαγής ζωντανή ένδειξη πόρων (CPU, RAM, GPU όταν υπάρχει) για τη γραμμή πλοήγησης. | Διαχειριστής |
-| [`GET /api/v1/admin/monitoring/resources`](#get-admin-monitoring-resources) | Τρέχοντες πόροι υπολογιστή, διεργασίας, κοντέινερ, GPU, δίσκου, δικτύου και αισθητήρων. | Διαχειριστής |
+| [`GET /api/v1/admin/monitoring/resources`](#get-admin-monitoring-resources) | Τρέχοντες πόροι συστήματος υποδοχής, διεργασίας, κοντέινερ, GPU, δίσκου, δικτύου και αισθητήρων. | Διαχειριστής |
 | [`GET /api/v1/admin/monitoring/resources/live`](#get-admin-monitoring-resources-live) | Τα δείγματα που διατηρούνται στη μνήμη (προεπιλογή τα τελευταία 5 λεπτά, έως 15· ένα ανά διάστημα δειγματοληψίας, πρώτα τα παλαιότερα). | Διαχειριστής |
 | [`GET /api/v1/admin/monitoring/resources/history`](#get-admin-monitoring-resources-history) | Χρονοσειρές πόρων: ακατέργαστα δείγματα έως 1 h (στη μνήμη), διαστήματα ανά λεπτό έως 2 ημέρες, ωριαίες συγκεντρώσεις έως 60 ημέρες, ημερήσιες συγκεντρώσεις πέραν αυτών (εύρος 1h/24h/7d/30d/90d/1y ή from/to). | Διαχειριστής |
 | [`GET /api/v1/admin/monitoring/storage`](#get-admin-monitoring-storage) | Γραμμές ανά ημέρα, εκτίμηση μεγέθους γραμμής και διατήρηση κάθε είδους αποθηκευμένου ιστορικού (κόστος αποθήκευσης των επιλογών διατήρησης). | Διαχειριστής |
@@ -208,7 +208,7 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 ## `GET /api/v1/admin/monitoring/resources` {#get-admin-monitoring-resources}
 
-Τρέχοντες πόροι υπολογιστή, διεργασίας, κοντέινερ, GPU, δίσκου, δικτύου και αισθητήρων.
+Τρέχοντες πόροι συστήματος υποδοχής, διεργασίας, κοντέινερ, GPU, δίσκου, δικτύου και αισθητήρων.
 
 | | |
 |---|---|

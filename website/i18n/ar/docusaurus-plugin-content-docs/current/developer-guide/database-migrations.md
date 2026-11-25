@@ -10,7 +10,7 @@ description: "المخططان (الإدارة والمعرفة)، وترحيل�
 | **مخطط الإدارة** | قاعدة بيانات الإدارة (المستخدمون، والمشاريع، والتشغيلات، والإعدادات، وOAuth، والتدقيق، …) | ترحيلات EF Core، بمجموعة مستقلة لكل مزوّد | `src/ContextIndex.Infrastructure/Persistence` (`ContextIndexDbContext`)، `src/ContextIndex.Infrastructure.Sqlite/Migrations`، `src/ContextIndex.Infrastructure.PostgreSql/Migrations` |
 | **مخطط المعرفة** | قاعدة بيانات كل مشروع وجداول `kn_*` المشتركة في قاعدة بيانات الإدارة | `kn_meta.schema_version` وخطوات الترقية | `SqliteKnowledgeSchema`، `PostgresKnowledgeSchema`، وفئتا `…KnowledgeSchemaManager` التابعتان لهما، و`KnowledgeSchemaVersion` (`src/ContextIndex.Infrastructure/Storage/ProjectStorageProvisioner.cs`) |
 
-الإصدار الحالي لمخطط المعرفة هو 2. وتضيف خطوة الترقية الوحيدة (من الإصدار 1 إلى 2) فهرس الكلمات المفتاحية في PostgreSQL بتقسيم الرموز وBM25 المطابقَين لمخزن SQLite (`kn_chunks.search_vector`)؛ أما قواعد بيانات SQLite فتسجّل الإصدار الجديد فقط، دون نسخة احتياطية، لأن شيئًا آخر لا يتغير. وتختبر الاختبارات الآلية هذه الآلية أيضًا باستخدام خطوة اختبارية (`KnowledgeSchemaUpgradeTests`).
+الإصدار الحالي لمخطط المعرفة هو 2. وتضيف خطوة الترقية الوحيدة (من الإصدار 1 إلى 2) فهرس الكلمات المفتاحية في PostgreSQL بتقسيم النص إلى وحدات نصية وBM25 المطابقَين لمخزن SQLite (`kn_chunks.search_vector`)؛ أما قواعد بيانات SQLite فتسجّل الإصدار الجديد فقط، دون نسخة احتياطية، لأن شيئًا آخر لا يتغير. وتختبر الاختبارات الآلية هذه الآلية أيضًا باستخدام خطوة اختبارية (`KnowledgeSchemaUpgradeTests`).
 
 ## من يطبّق الترحيلات {#who-applies-migrations}
 

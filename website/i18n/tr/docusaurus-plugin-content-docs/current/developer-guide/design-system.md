@@ -214,18 +214,18 @@ Eylemler ve bilgiler asla birbirine benzememelidir:
 Her doğrulama sorunu bulunduğu yerde gösterilir ve hiçbir şey yalnızca renge dayanmaz:
 
 - **Alan:** `TextField`, `NumberField`, `Select` ve `PathInput`, `Error` (veya hata belirten bir `State`) alır: hata kenarlığı, alanın
-  altında simgeli ileti, `aria-invalid="true"` ve iletiyi işaret eden `aria-describedby`. Doğrulanan alanlara sabit bir `Id` verin.
+  altında simgeli mesaj, `aria-invalid="true"` ve mesajı işaret eden `aria-describedby`. Doğrulanan alanlara sabit bir `Id` verin.
 - **Bölüm:** `Section ErrorCount="n"`, hata kenarlığını ve başlangıç kenarında (Arapçada sağda) bir işaret çizer ve başlığa "n
   sorun" etiketi ekler (bkz. [Yerelleştirme: Sayılar ve çoğullar](./localization.md#counts-and-plurals)).
 - **Sihirbaz:** `Stepper Invalid`, sorun içeren adımları işaretler (onay işareti yerine "!" ve "Kontrol edilmeli").
 - **Özet:** `ErrorSummary Issues=… Attempt=…`, her sorunu, ilgili alana kaydırıp odağı o alana taşıyan (`ci.form.focusField`)
-  "Etiket: ileti" düğmesi olarak listeleyen bir uyarı kutusudur. `Attempt` değiştiğinde (bir gönderim başarısız olduğunda), odak bir
+  "Etiket: mesaj" düğmesi olarak listeleyen bir uyarı kutusudur. `Attempt` değiştiğinde (bir gönderim başarısız olduğunda), odak bir
   kez ilk sorunun alanına taşınır.
 - `AppComponentBase` sınıfından türetilen **sayfalar**, `ValidationAttempt`, `IssuesFor(new ValidationField(key, label, id), …)`
   (servisin doğrulama anahtarlarını form sırasına göre özet girdilerine dönüştürür), `IssuesOnlyFor` ve `ErrorCountFor(keys)` alır.
 - **Gönderim düğmeleri etkin kalır.** Nedeni başka bir yerde açıklanan devre dışı bir düğme yerine, gönderim işlemi eksikleri listeler,
   işaretler ve odağı ilgili yere taşır. Zorunlu değerler ilk denemeden sonra, geçersiz değerler ise yazma sırasında işaretlenir.
-- Renkler: kenarlıklar ve işaretler için `error` (`surface` üzerinde metin dışı 3:1: koyu temada 8,3, açık temada 4,7), iletiler için
+- Renkler: kenarlıklar ve işaretler için `error` (`surface` üzerinde metin dışı 3:1: koyu temada 8,3, açık temada 4,7), mesajlar için
   `error-text` (`error-soft` üzerinde koyu temada 9,4, açık temada 5,9).
 
 ## Content-Security-Policy {#content-security-policy}
@@ -258,7 +258,7 @@ Bunun bileşenler için anlamı:
 - `form-action`, gerektiğinde OIDC yetkili sunucusunu (authority) ve bir OAuth istemcisinin yönlendirme kökenini de listeler; `connect-src`, devrenin
   WebSocket bağlantısına isteğin ana bilgisayarında izin verir.
 
-HTML raporlarının kendilerine ait, daha katı ilkeleri vardır: özet raporu (`ReportService.HtmlContentSecurityPolicy`) ve tanılama
+HTML raporlarının kendilerine ait, daha katı politikaları vardır: özet raporu (`ReportService.HtmlContentSecurityPolicy`) ve tanılama
 raporu (`DiagnosticsHtmlReport.ContentSecurityPolicy`), yalnızca kendi stil sayfalarına özetleri aracılığıyla
 (`ContentSecurityPolicyHash.Sha256`, LF satır sonları içeren metin üzerinden hesaplanır) ve `img-src data:` kaynağına izin verir,
 başka hiçbir şeye izin vermez ve `sandbox` ile sunulur (betik yok, aynı kökene erişim yok).
@@ -318,7 +318,7 @@ bir bölüme, 1440 px genişlikte yarım genişlikte bir karta ve bir telefona s
   hangi animasyonu gösterdiğini (her bileşenin `data-motion` özniteliği) kaydeder ve azaltılmış sürümleri ve ekran dışında duraklatmayı kontrol eder;
   `ResponsiveAndAccessibilityTests`,
   390 px genişliğindeki bir görüntü alanını yatay taşma açısından kontrol eder ve ana sayfalarda yapısal erişilebilirlik kontrolleri
-  (adlar, etiketler, sayfa bölgeleri, ARIA başvuruları, yinelenen kimlikler) çalıştırır; `ContentSecurityPolicyTests`, ilkeyi gerçek bir tarayıcıda kontrol eder.
+  (adlar, etiketler, sayfa bölgeleri, ARIA başvuruları, yinelenen kimlikler) çalıştırır; `ContentSecurityPolicyTests`, politikayı gerçek bir tarayıcıda kontrol eder.
 
 ## İlgili sayfalar {#related-pages}
 

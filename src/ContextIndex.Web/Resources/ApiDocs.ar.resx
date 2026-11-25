@@ -99,7 +99,7 @@
   <data name="Automatic_d461a493" xml:space="preserve"><value>تلقائي</value></data>
   <data name="Automatic_default_GPU_351fcb3b" xml:space="preserve"><value>تلقائي (GPU الافتراضية)</value></data>
   <data name="BGE_M3_e839b222" xml:space="preserve"><value>BGE-M3</value></data>
-  <data name="Back_to_a_retired_e7720517" xml:space="preserve"><value>العودة إلى قاعدة بيانات خارج الخدمة</value></data>
+  <data name="Back_to_a_retired_e7720517" xml:space="preserve"><value>العودة إلى قاعدة بيانات متقاعدة</value></data>
   <data name="Back_to_the_administrator_921b6d6f" xml:space="preserve"><value>العودة إلى الإعدادات الافتراضية للمسؤول.</value></data>
   <data name="Bad_Request_7c41b898" xml:space="preserve"><value>طلب غير صالح</value></data>
   <data name="Being_sent_69f79512" xml:space="preserve"><value>قيد الإرسال</value></data>
@@ -352,7 +352,7 @@
   <data name="Lines_per_page_when_1752769e" xml:space="preserve"><value>عدد الأسطر في الصفحة عند حذف endLine (الافتراضي 400، و2000 كحد أقصى).</value></data>
   <data name="List_indexed_documents_of_41acd747" xml:space="preserve"><value>سرد المستندات المفهرسة لمشروع.</value></data>
   <data name="List_the_caller_s_c55f2463" xml:space="preserve"><value>سرد مفاتيح API الخاصة بالمستدعي (المسؤولون: كل المفاتيح مع all=true).</value></data>
-  <data name="Live_state_of_the_13f963f5" xml:space="preserve"><value>الحالة المباشرة لبيئة التشغيل المشتركة: عمليات التوليد وقائمة الانتظار (لكل النماذج ولكل نموذج)، والنماذج المحمَّلة مع حالتها وجهازها وطبقاتها، والذاكرة (المحجوزة، والميزانية، وذاكرة الفيديو)، والمحادثات المتوازية، والرموز في الثانية حاليًا وفي آخر مرة، ومدة التشغيل ومدة الخمول، ومهلة إلغاء التحميل عند الخمول، وتوفير الطاقة مع المنطقة الزمنية للخادم والجدول التالي، وحمل CPU وGPU على الجهاز، والأحداث الأخيرة لكل نموذج.</value></data>
+  <data name="Live_state_of_the_13f963f5" xml:space="preserve"><value>الحالة المباشرة لبيئة التشغيل المشتركة: عمليات التوليد وقائمة الانتظار (لكل النماذج ولكل نموذج)، والنماذج المحمَّلة مع حالتها وجهازها وطبقاتها، والذاكرة (المحجوزة، والميزانية، وذاكرة الفيديو)، والمحادثات المتوازية، والوحدات النصية في الثانية حاليًا وفي آخر مرة، ومدة التشغيل ومدة الخمول، ومهلة إلغاء التحميل عند الخمول، وتوفير الطاقة مع المنطقة الزمنية للخادم والجدول التالي، وحمل CPU وGPU على الجهاز، والأحداث الأخيرة لكل نموذج.</value></data>
   <data name="Live_state_of_the_50a888bd" xml:space="preserve"><value>الحالة المباشرة للنماذج القابلة للاختيار: محمَّل أو قيد التحميل أو غير محمَّل، والإجابات الجارية والمنتظِرة، والمحادثات المتوازية (النماذج التي لم ترها بيئة التشغيل بعد غير محمَّلة).</value></data>
   <data name="Liveness_probe_a125d0eb" xml:space="preserve"><value>فحص الحيوية.</value></data>
   <data name="Llama_models_7a69afde" xml:space="preserve"><value>نماذج Llama</value></data>
@@ -472,7 +472,7 @@
   <data name="Payload_Too_Large_59db9cdf" xml:space="preserve"><value>الحمولة كبيرة جدًا</value></data>
   <data name="Per_endpoint_8ac884d0" xml:space="preserve"><value>حسب نقطة النهاية</value></data>
   <data name="Per_status_code_5eee569a" xml:space="preserve"><value>حسب رمز الحالة</value></data>
-  <data name="Permanently_remove_a_retired_816a51e9" xml:space="preserve"><value>إزالة قاعدة بيانات مشروع خارج الخدمة أو فاشلة نهائيًا (يجب أن يساوي confirmProjectName اسم المشروع).</value></data>
+  <data name="Permanently_remove_a_retired_816a51e9" xml:space="preserve"><value>إزالة قاعدة بيانات مشروع متقاعدة أو فاشلة نهائيًا (يجب أن يساوي confirmProjectName اسم المشروع).</value></data>
   <data name="Persisted_configuration_of_an_46a1eac3" xml:space="preserve"><value>الإعدادات المحفوظة لنموذج تضمين.</value></data>
   <data name="PlacementSettingTypes_22c26b48" xml:space="preserve"><value>PlacementSettingTypes.</value></data>
   <data name="Plain_files_Git_is_dc165d8d" xml:space="preserve"><value>ملفات عادية؛ يُتجاهل Git.</value></data>
@@ -491,7 +491,7 @@
   <data name="Project_configurations_visible_to_06101759" xml:space="preserve"><value>إعدادات المشاريع المرئية للمستدعي (مسارات المجلدات فقط للمشاريع التي يمكن للمستدعي إدارتها).</value></data>
   <data name="Project_database_id_id_46d45c11" xml:space="preserve"><value>معرّف قاعدة بيانات المشروع (قيمة id في GET /api/v1/admin/storage/databases).</value></data>
   <data name="Project_databases_666e6f0b" xml:space="preserve"><value>قواعد بيانات المشاريع</value></data>
-  <data name="Project_databases_active_retired_e042eafa" xml:space="preserve"><value>قواعد بيانات المشاريع (النشطة، والخارجة من الخدمة بعد ترحيل، والفاشلة) مع المزوّد والموقع والحالة الصحية.</value></data>
+  <data name="Project_databases_active_retired_e042eafa" xml:space="preserve"><value>قواعد بيانات المشاريع (النشطة، والمتقاعدة بعد ترحيل، والفاشلة) مع المزوّد والموقع والحالة الصحية.</value></data>
   <data name="Project_details_436170c9" xml:space="preserve"><value>تفاصيل المشروع.</value></data>
   <data name="Project_id_lowercase_slug_3fd8b40b" xml:space="preserve"><value>معرّف المشروع (slug بأحرف صغيرة).</value></data>
   <data name="Project_id_lowercase_slug_87516c92" xml:space="preserve"><value>معرّف المشروع (slug بأحرف صغيرة). كرّره لعدة مشاريع (project=a&amp;project=b)؛ واحذفه لتشمل كل مشروع يمكنك قراءته.</value></data>
@@ -566,7 +566,7 @@
   <data name="Register_a_public_OAuth_3b3f530b" xml:space="preserve"><value>تسجيل عميل OAuth عام (PKCE، ورمز التفويض + رمز التحديث، ونطاق للقراءة فقط).</value></data>
   <data name="Registered_OAuth_clients_4d9b1245" xml:space="preserve"><value>عملاء OAuth المسجَّلون.</value></data>
   <data name="Relationship_levels_to_follow_2cd077a1" xml:space="preserve"><value>مستويات العلاقات المراد تتبعها من نقطة البداية (الافتراضي 3 للتتبعات، و1-2 في المستكشف). يُطبَّق حد الخادم (إعدادات النظام)؛ وتُخفَّض القيم الأكبر إليه.</value></data>
-  <data name="Remote_MCP_over_HTTP_7e65460c" xml:space="preserve"><value>MCP بعيد عبر HTTP</value></data>
+  <data name="Remote_MCP_over_HTTP_7e65460c" xml:space="preserve"><value>MCP عن بُعد عبر HTTP</value></data>
   <data name="Remote_mirror_f615c29a" xml:space="preserve"><value>نسخة مرآتية بعيدة</value></data>
   <data name="Remote_repository_URL_for_f6a9531e" xml:space="preserve"><value>عنوان URL للمستودع البعيد لـ GitMode.RemoteMirror.</value></data>
   <data name="Remote_repository_URL_to_16444092" xml:space="preserve"><value>عنوان URL للمستودع البعيد المراد التحقق منه (gitMode=RemoteMirror).</value></data>
@@ -596,7 +596,7 @@
   <data name="Retry_GPU_forget_a_b27101aa" xml:space="preserve"><value>إعادة محاولة GPU: نسيان إخفاق GPU محفوظ (فشل التهيئة، أو فشل الاختبار الذاتي أو بطؤه، أو فقدان الجهاز) وفحص أجهزة Vulkan مجددًا؛ ويعيد التحميل التالي للنموذج التخطيط (يُسجَّل في سجل التدقيق).</value></data>
   <data name="Revoke_an_API_key_6b5588dd" xml:space="preserve"><value>إبطال مفتاح API فورًا.</value></data>
   <data name="Revoke_the_database_approval_6b7bbcac" xml:space="preserve"><value>إبطال الاعتماد المخزَّن في قاعدة البيانات لمكوّن إضافي (حسب SHA-256 لتجميعه الرئيسي) وتعطيله.</value></data>
-  <data name="Roll_back_to_a_ab95a169" xml:space="preserve"><value>التراجع إلى قاعدة بيانات للمشروع خارج الخدمة (أو إلى قاعدة البيانات المشتركة إذا كانت قيمة storageId هي null)؛ ويستدرك تشغيل فهرسة ما فات.</value></data>
+  <data name="Roll_back_to_a_ab95a169" xml:space="preserve"><value>التراجع إلى قاعدة بيانات متقاعدة للمشروع (أو إلى قاعدة البيانات المشتركة إذا كانت قيمة storageId هي null)؛ ويستدرك تشغيل فهرسة ما فات.</value></data>
   <data name="Rows_per_day_row_0d0c5ccd" xml:space="preserve"><value>عدد الصفوف يوميًا، وتقدير حجم الصف، ومدة الاحتفاظ لكل نوع من السجل المخزَّن (تكلفة التخزين لخيارات الاحتفاظ).</value></data>
   <data name="Run_every_reference_query_b8f7819d" xml:space="preserve"><value>تشغيل كل استعلام مرجعي على الفهرس الحي (أفضل 10) وتخزين الترتيب وزمن الاستجابة.</value></data>
   <data name="Running_paused_resumable_failed_d2e4a3e3" xml:space="preserve"><value>التنزيلات الجارية، والمتوقفة مؤقتًا (القابلة للاستئناف)، والفاشلة، والمكتملة.</value></data>
@@ -669,7 +669,7 @@
   <data name="The_body_is_the_1dcea4ff" xml:space="preserve"><value>جسم الطلب هو ملف الترخيص الصادر عن ناشر المكوّن الإضافي (64 KB كحد أقصى). يتحقق المضيف من أنه ترخيص لهذا المكوّن الإضافي؛ ويتحقق المكوّن الإضافي من توقيعه وارتباطه بالتثبيت وصلاحيته.</value></data>
   <data name="The_caller_s_conversations_5eb1d77a" xml:space="preserve"><value>محادثات المستدعي، الأحدث تحديثًا أولًا (المحادثات خاصة بمالكها).</value></data>
   <data name="The_caller_s_memory_c4baf8e1" xml:space="preserve"><value>ذاكرة المستدعي لكل المحادثات (تُستخدم فقط ما دام أحد المسؤولين يسمح بذاكرة المستخدم).</value></data>
-  <data name="The_caller_s_own_2a7bfcb6" xml:space="preserve"><value>استخدام المستدعي للمحادثة (المحادثات، والأسئلة، والرموز، والرموز في الثانية، وزمن الاستجابة، والأخطاء، والتقييمات، واستدعاءات الأدوات، وعمليات البحث على الويب) حسب النموذج واليوم.</value></data>
+  <data name="The_caller_s_own_2a7bfcb6" xml:space="preserve"><value>استخدام المستدعي للمحادثة (المحادثات، والأسئلة، والوحدات النصية، والوحدات النصية في الثانية، وزمن الاستجابة، والأخطاء، والتقييمات، واستدعاءات الأدوات، وعمليات البحث على الويب) حسب النموذج واليوم.</value></data>
   <data name="The_caller_s_own_caae8049" xml:space="preserve"><value>استخدام المستدعي للمحادثة حسب اليوم والنموذج بتنسيق CSV (دون نص الأسئلة أو الإجابات).</value></data>
   <data name="The_caller_s_subscription_580e93bf" xml:space="preserve"><value>مصفوفة اشتراكات المستدعي (أنواع الأحداث التي يحق له تلقيها فقط)، والقنوات، والوجهات.</value></data>
   <data name="The_connection_profile_of_62d67cdf" xml:space="preserve"><value>ملف تعريف الاتصال لنوع موصل.</value></data>
@@ -981,4 +981,9 @@
   <data name="0_1_b5e7ec28" xml:space="preserve"><value>{0}، {1}</value></data>
   <data name="0_1_d798c981" xml:space="preserve"><value>{0}؛ {1}</value></data>
   <data name="0_1_fb62fe2a" xml:space="preserve"><value>{0}: {1}</value></data>
+  <data name="Set_the_idle_time_862f64db" xml:space="preserve"><value>تعيين مدة الخمول لنماذج التضمين المحلية: عدد الدقائق دون استخدام التي يُلغى بعدها تحميل النموذج المحمَّل (0: أبدًا)، أو null لاستخدام القيمة الافتراضية المضبوطة (يُسجَّل في سجل التدقيق).</value></data>
+  <data name="At_most_10080_minutes_b0296d01" xml:space="preserve"><value>بحد أقصى 10080 دقيقة (أسبوع). تستخدم القيمة null الإعداد ContextIndex:Embeddings:IdleUnloadMinutes (الافتراضي 15). ويسري التغيير خلال دقيقة دون إعادة تشغيل؛ ولا يُلغى أبدًا تحميل نموذج يعمل عليه طلب، ويُحمَّل النموذج مجددًا عند استخدامه التالي.</value></data>
+  <data name="Unload_after_30_minutes_b82e9fcc" xml:space="preserve"><value>إلغاء التحميل بعد 30 دقيقة دون استخدام</value></data>
+  <data name="Never_unload_automatically_41b436ad" xml:space="preserve"><value>عدم إلغاء التحميل تلقائيًا أبدًا</value></data>
+  <data name="Use_the_configured_default_89e6b07d" xml:space="preserve"><value>استخدام القيمة الافتراضية المضبوطة</value></data>
 </root>

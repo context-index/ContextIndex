@@ -96,7 +96,7 @@ modulo (15 s per impostazione predefinita).
 | <span class="ci-msg">Il server … ha accettato la connessione.</span> | Verificato. | – |
 | <span class="ci-msg">Il server … è raggiungibile.</span> | Verificato: il server ha risposto, ma l'accesso non è riuscito (vedi [Autenticazione](#2-authentication)). | – |
 | <span class="ci-msg">La connessione a …:… è stata rifiutata: nessun server PostgreSQL è in ascolto su questa porta.</span> | Nessun servizio è in ascolto su questo host e questa porta: PostgreSQL è arrestato, è in ascolto su un'altra porta oppure solo su `localhost`. | Avvia PostgreSQL; verifica la porta (`SHOW port;`); per un server remoto, imposta `listen_addresses = '*'` (o l'indirizzo del server) in `postgresql.conf` e riavvia PostgreSQL. |
-| <span class="ci-msg">Impossibile risolvere il nome host '…'.</span> | Il DNS non riconosce il nome. | Correggi il nome oppure usa l'indirizzo IP. In Docker Compose il nome host è il nome del servizio (`postgres`). |
+| <span class="ci-msg">Impossibile risolvere il nome host «…».</span> | Il DNS non riconosce il nome. | Correggi il nome oppure usa l'indirizzo IP. In Docker Compose il nome host è il nome del servizio (`postgres`). |
 | <span class="ci-msg">Timeout della connessione a …:…. Controllare il firewall e il percorso di rete.</span> | Il sistema operativo ha interrotto il tentativo: i pacchetti vengono scartati lungo il percorso. | Apri la porta nei firewall tra ContextIndex e il server (anche nei gruppi di sicurezza del cloud); verifica la VPN e il routing. |
 | <span class="ci-msg">…:… non ha risposto entro … secondi. Controllare nome host, porta e firewall.</span> | Nessuna risposta entro il timeout di connessione. | Come sopra. Aumenta <span class="ci-ui">Timeout di connessione</span> (fino a 300 s) solo per collegamenti lenti. |
 | <span class="ci-msg">…:… non ha risposto entro … secondi. Verifica nome host, porta, firewall e che PostgreSQL sia in ascolto su questo indirizzo.</span> | Come sopra, ma rilevato dal limite di tempo interno di ContextIndex (timeout + 2 s). | Come sopra. |
@@ -113,7 +113,7 @@ psql "host=db.example.org port=5432 dbname=postgres user=contextindex" -c "selec
 
 | Messaggio | Causa | Soluzione |
 |---|---|---|
-| <span class="ci-msg">Accesso effettuato come '…'.</span> | Verificato. | – |
+| <span class="ci-msg">Accesso effettuato come «…».</span> | Verificato. | – |
 | <span class="ci-msg">Autenticazione non riuscita per «…»: verifica il nome utente e la password (e pg_hba.conf per l'indirizzo di questo client).</span> | Password errata (SQLSTATE `28P01`), ruolo inesistente oppure nessuna riga in `pg_hba.conf` per questo indirizzo client, database o utente (`28000`). | Verifica la password (`ALTER ROLE contextindex PASSWORD '…';`); verifica che il ruolo esista e abbia `LOGIN`; aggiungi una riga in `pg_hba.conf` per la macchina di ContextIndex e **tutti** i database (ogni progetto ha il proprio), quindi esegui `SELECT pg_reload_conf();`. |
 | <span class="ci-msg">Il database di manutenzione «…» non esiste su ….</span> | Il campo <span class="ci-ui">Database di manutenzione</span> indica un database inesistente. | Usa `postgres` (esiste su ogni server) oppure un database esistente a cui il ruolo può connettersi. |
 | <span class="ci-msg">Il server ha rifiutato la connessione: …</span> | Un altro errore del server, con il relativo messaggio, ad esempio un ruolo senza `LOGIN` o un database senza il privilegio `CONNECT`. | Leggi il messaggio del server; correggi il ruolo (`ALTER ROLE … LOGIN;`) o il privilegio (`GRANT CONNECT ON DATABASE postgres TO …;`). |
@@ -169,7 +169,7 @@ Ogni progetto ha un proprio database, creato dall'utente di provisioning. Questo
 
 | Stato | Messaggio | Soluzione |
 |---|---|---|
-| Verificato | <span class="ci-msg">'…' dispone del privilegio CREATEDB.</span> | – |
+| Verificato | <span class="ci-msg">«…» dispone del privilegio CREATEDB.</span> | – |
 | Verificato | <span class="ci-msg">'…' è un superutente (un ruolo con il solo CREATEDB è sufficiente e più sicuro).</span> | Funziona. Per un server usato anche da altre applicazioni, crea un ruolo con il solo privilegio CREATEDB (`CREATE ROLE contextindex LOGIN CREATEDB PASSWORD '…';`) e usa quello. I volumi Docker creati con file Compose precedenti si trovano in questa condizione: vedi [il trasferimento del ruolo](../installation/upgrading#postgresql-in-docker-switch-to-a-dedicated-application-role). |
 | Non consentito | <span class="ci-msg">«…» non può creare database. Concedi il privilegio con: ALTER ROLE "…" CREATEDB;</span> | Esegui l'istruzione come superutente, quindi verifica di nuovo. |
 

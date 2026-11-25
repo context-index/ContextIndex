@@ -25,6 +25,7 @@ public static class EmbeddingHardwareUi
         EmbeddingHardwareReasons.DirectMlOutdated => localizer["EmbHwReasonDirectMlOutdated", DirectMlRuntime.MinimumVersion.ToString(3)],
         EmbeddingHardwareReasons.NoCoreMl => localizer["EmbHwReasonNoCoreMl"],
         EmbeddingHardwareReasons.IntegratedFp16 => localizer["EmbHwReasonIntegratedFp16"],
+        EmbeddingHardwareReasons.GpuChatMemory => localizer["EmbHwReasonGpuChatMemory"],
         null or "" => "",
         _ => reason,
     };
@@ -102,6 +103,22 @@ public static class EmbeddingHardwareUi
         EmbeddingHardwareReasons.IntegratedFp16 => localizer["EmbHwReasonIntegratedFp16Short"],
         _ => Reason(localizer, reason),
     };
+
+    /// <summary>
+    /// Why a model is not loaded (its last unload): "Unloaded after 15 min idle", "Unloaded to free the GPU for qwen3-4b", "Unloaded by Anna";
+    /// null without an unload.
+    /// </summary>
+    public static string? UnloadNote(IStringLocalizer localizer, EmbeddingUnloadInfo? unload) => unload?.Kind switch
+    {
+        EmbeddingUnloadKinds.Idle => localizer["LuUnloadedIdle", unload.IdleMinutes ?? 0].Value,
+        EmbeddingUnloadKinds.GpuForChat => localizer["LuUnloadedForChat", ChatModelName(unload.ForModel)].Value,
+        EmbeddingUnloadKinds.Manual => localizer["LuUnloadedManual", unload.Actor].Value,
+        _ => null,
+    };
+
+    /// <summary>The name of a chat model reference ("local:qwen3-4b" → "qwen3-4b").</summary>
+    public static string ChatModelName(string? reference) =>
+        reference is null ? "" : ContextIndex.Modules.Chat.ChatModelRef.TryParse(reference, out var parsed) ? parsed.Name : reference;
 
     /// <summary>"16.0 GB" in the UI culture (bytes).</summary>
     public static string Bytes(long bytes) => Ui.Bytes(bytes);

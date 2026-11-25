@@ -20,25 +20,25 @@ Comment lire cette page et les exemples `curl` : [Référence de l'API](../refe
 |---|---|---|
 | [`GET /api/v1/admin/monitoring/settings`](#get-admin-monitoring-settings) | Paramètres de supervision (échantillonnage, rétention, seuils d'alerte). | Administrateur |
 | [`PUT /api/v1/admin/monitoring/settings`](#put-admin-monitoring-settings) | Remplacer les paramètres de supervision (validés, audités). | Administrateur |
-| [`GET /api/v1/admin/monitoring/dashboard`](#get-admin-monitoring-dashboard) | Tableau de bord d'exploitation : projets, connaissances, santé de l'index, activité API/MCP, ressources, stockage et notifications ouvertes. | Administrateur |
+| [`GET /api/v1/admin/monitoring/dashboard`](#get-admin-monitoring-dashboard) | Tableau de bord d'exploitation : projets, connaissances, santé de l'index, activité API/MCP, ressources, stockage et notifications ouvertes. | Administrateur |
 | [`GET /api/v1/admin/monitoring/resource-indicator`](#get-admin-monitoring-resource-indicator) | Indicateur compact des ressources en direct (CPU, RAM, GPU si disponible) pour la barre de navigation. | Administrateur |
 | [`GET /api/v1/admin/monitoring/resources`](#get-admin-monitoring-resources) | Ressources actuelles de l'hôte, du processus, du conteneur, du GPU, des disques, du réseau et des capteurs. | Administrateur |
-| [`GET /api/v1/admin/monitoring/resources/live`](#get-admin-monitoring-resources-live) | Échantillons conservés en mémoire (par défaut les 5 dernières minutes, 15 au maximum ; un par intervalle d'échantillonnage, les plus anciens en premier). | Administrateur |
-| [`GET /api/v1/admin/monitoring/resources/history`](#get-admin-monitoring-resources-history) | Séries temporelles des ressources : échantillons bruts jusqu'à 1 h (en mémoire), intervalles d'une minute jusqu'à 2 jours, agrégats horaires jusqu'à 60 jours, agrégats quotidiens au-delà (plage 1h/24h/7d/30d/90d/1y ou from/to). | Administrateur |
+| [`GET /api/v1/admin/monitoring/resources/live`](#get-admin-monitoring-resources-live) | Échantillons conservés en mémoire (par défaut les 5 dernières minutes, 15 au maximum ; un par intervalle d'échantillonnage, les plus anciens en premier). | Administrateur |
+| [`GET /api/v1/admin/monitoring/resources/history`](#get-admin-monitoring-resources-history) | Séries temporelles des ressources : échantillons bruts jusqu'à 1 h (en mémoire), intervalles d'une minute jusqu'à 2 jours, agrégats horaires jusqu'à 60 jours, agrégats quotidiens au-delà (plage 1h/24h/7d/30d/90d/1y ou from/to). | Administrateur |
 | [`GET /api/v1/admin/monitoring/storage`](#get-admin-monitoring-storage) | Lignes par jour, estimation de la taille des lignes et rétention de chaque type d'historique stocké (coût de stockage des choix de rétention). | Administrateur |
-| [`GET /api/v1/admin/monitoring/requests`](#get-admin-monitoring-requests) | Statistiques des requêtes de l'API HTTP (et MCP) : totaux, débit, codes de statut, percentiles de latence, tailles des charges utiles, limites de débit et échecs d'authentification, regroupés selon une dimension. | Administrateur |
+| [`GET /api/v1/admin/monitoring/requests`](#get-admin-monitoring-requests) | Statistiques des requêtes de l'API HTTP (et MCP) : totaux, débit, codes de statut, percentiles de latence, tailles des charges utiles, limites de débit et échecs d'authentification, regroupés selon une dimension. | Administrateur |
 | [`GET /api/v1/admin/monitoring/requests/export`](#get-admin-monitoring-requests-export) | Exporter les statistiques agrégées des requêtes en CSV ou JSON (agrégats uniquement, aucune requête individuelle). | Administrateur |
-| [`GET /api/v1/admin/monitoring/mcp`](#get-admin-monitoring-mcp) | Statistiques MCP : appels d'outils par outil, transport (HTTP/stdio), client, utilisateur et projet ; échecs d'authentification du point de terminaison et sessions actives. | Administrateur |
+| [`GET /api/v1/admin/monitoring/mcp`](#get-admin-monitoring-mcp) | Statistiques MCP : appels d'outils par outil, transport (HTTP/stdio), client, utilisateur et projet ; échecs d'authentification du point de terminaison et sessions actives. | Administrateur |
 | [`GET /api/v1/admin/monitoring/indexing`](#get-admin-monitoring-indexing) | Statistiques et performances d'indexation de tous les projets. | Administrateur |
-| [`GET /api/v1/admin/monitoring/search-quality`](#get-admin-monitoring-search-quality) | Signaux de qualité de la recherche (derniers jours, ou from/to) : recherches sans résultat, à faible confiance et dégradées, latence par mode, fraîcheur de l'index et résultats des requêtes de référence. | Administrateur |
+| [`GET /api/v1/admin/monitoring/search-quality`](#get-admin-monitoring-search-quality) | Signaux de qualité de la recherche (derniers jours, ou from/to) : recherches sans résultat, à faible confiance et dégradées, latence par mode, fraîcheur de l'index et résultats des requêtes de référence. | Administrateur |
 | [`GET /api/v1/admin/monitoring/reference-queries`](#get-admin-monitoring-reference-queries) | Requêtes de référence du contrôle de qualité de la recherche. | Administrateur |
 | [`POST /api/v1/admin/monitoring/reference-queries`](#post-admin-monitoring-reference-queries) | Ajouter une requête de référence (requête, chemin du document attendu, projet et mode facultatifs). | Administrateur |
-| [`GET /api/v1/admin/monitoring/reference-queries/{id}`](#get-admin-monitoring-reference-queries-id) | Une requête de référence avec sa dernière évaluation ; la Location d'une requête de référence créée. | Administrateur |
+| [`GET /api/v1/admin/monitoring/reference-queries/{id}`](#get-admin-monitoring-reference-queries-id) | Une requête de référence avec sa dernière évaluation ; la Location d'une requête de référence créée. | Administrateur |
 | [`DELETE /api/v1/admin/monitoring/reference-queries/{id}`](#delete-admin-monitoring-reference-queries-id) | Supprimer une requête de référence. | Administrateur |
 | [`POST /api/v1/admin/monitoring/reference-queries/evaluate`](#post-admin-monitoring-reference-queries-evaluate) | Exécuter chaque requête de référence sur l'index en direct (top 10) et stocker le rang et la latence. | Administrateur |
-| [`GET /api/v1/admin/monitoring/models`](#get-admin-monitoring-models) | Performances des modèles d'embedding : dimensions, débit, latence des requêtes, mémoire, couverture et besoins de réindexation (check=true teste la disponibilité). | Administrateur |
+| [`GET /api/v1/admin/monitoring/models`](#get-admin-monitoring-models) | Performances des modèles d'embedding : dimensions, débit, latence des requêtes, mémoire, couverture et besoins de réindexation (check=true teste la disponibilité). | Administrateur |
 | [`GET /api/v1/admin/monitoring/budgets`](#get-admin-monitoring-budgets) | Budgets d'utilisation et de ressources en vigueur (concurrence et budgets CPU/mémoire de l'indexation, workers d'embedding, limites de débit, tailles des réponses). | Administrateur |
-| [`GET /api/v1/admin/monitoring/diagnostics-package`](#get-admin-monitoring-diagnostics-package) | Télécharger un paquet de diagnostic nettoyé : format=zip (par défaut : diagnostics.json et fichiers CSV), html (un rapport autonome) ou pdf (le même rapport). Masquage identique dans tous les formats. | Administrateur |
+| [`GET /api/v1/admin/monitoring/diagnostics-package`](#get-admin-monitoring-diagnostics-package) | Télécharger un paquet de diagnostic nettoyé : format=zip (par défaut : diagnostics.json et fichiers CSV), html (un rapport autonome) ou pdf (le même rapport). Masquage identique dans tous les formats. | Administrateur |
 | [`POST /api/v1/admin/monitoring/alerts/evaluate`](#post-admin-monitoring-alerts-evaluate) | Évaluer maintenant les seuils d'alerte et renvoyer les notifications ouvertes. | Administrateur |
 | [`POST /api/v1/admin/monitoring/retention/run`](#post-admin-monitoring-retention-run) | Appliquer maintenant la rétention de la supervision (sinon quotidiennement). | Administrateur |
 
@@ -48,20 +48,20 @@ Paramètres de supervision (échantillonnage, rétention, seuils d'alerte).
 
 | | |
 |---|---|
-| Accès | Administrateur : le rôle administrateur. |
-| Authentification | Session du navigateur (cookie `ContextIndex.Auth`) uniquement : les clés d'API et les jetons OAuth reçoivent `403` |
-| Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
+| Accès | Administrateur : le rôle administrateur. |
+| Authentification | Session du navigateur (cookie `ContextIndex.Auth`) uniquement : les clés d'API et les jetons OAuth reçoivent `403` |
+| Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
 
 **Réponses**
 
 | Statut | Signification | Corps |
 |---|---|---|
-| `200` | OK | `application/json` : [`MonitoringSettings`](#schema-monitoringsettings) |
-| `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `401` | Non autorisé | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `403` | Interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `404` | Introuvable | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `429` | Trop de requêtes | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `200` | OK | `application/json` : [`MonitoringSettings`](#schema-monitoringsettings) |
+| `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `401` | Non autorisé | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `403` | Interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `404` | Introuvable | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `429` | Trop de requêtes | `application/problem+json` : [détails du problème](../errors#the-format) |
 
 **Exemple**
 
@@ -76,16 +76,16 @@ Remplacer les paramètres de supervision (validés, audités).
 
 | | |
 |---|---|
-| Accès | Administrateur : le rôle administrateur. |
-| Authentification | Session du navigateur (cookie `ContextIndex.Auth`) uniquement : les clés d'API et les jetons OAuth reçoivent `403` |
+| Accès | Administrateur : le rôle administrateur. |
+| Authentification | Session du navigateur (cookie `ContextIndex.Auth`) uniquement : les clés d'API et les jetons OAuth reçoivent `403` |
 | En-tête CSRF | `X-Requested-With: ContextIndex` avec la session du navigateur ([pourquoi](../authentication#the-csrf-header)) |
-| Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
+| Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
 
 **Paramètres**
 
 | Nom | Emplacement | Type | Obligatoire | Valeur par défaut | Description |
 |---|---|---|---|---|---|
-| `X-Requested-With` | en-tête | chaîne, l'une des valeurs `ContextIndex` | oui | `ContextIndex` | Protection CSRF de la session du navigateur : les requêtes qui modifient l'état doivent envoyer exactement cet en-tête et cette valeur (prérempli ici). |
+| `X-Requested-With` | en-tête | chaîne, l'une des valeurs `ContextIndex` | oui | `ContextIndex` | Protection CSRF de la session du navigateur : les requêtes qui modifient l'état doivent envoyer exactement cet en-tête et cette valeur (prérempli ici). |
 
 **Corps de la requête** (obligatoire)
 
@@ -93,7 +93,7 @@ Remplacer les paramètres de supervision (validés, audités).
 |---|---|
 | `application/json` | [`MonitoringSettings`](#schema-monitoringsettings) |
 
-Exemple (Valeurs par défaut) :
+Exemple (Valeurs par défaut) :
 
 ```json
 {
@@ -132,12 +132,12 @@ Exemple (Valeurs par défaut) :
 
 | Statut | Signification | Corps |
 |---|---|---|
-| `200` | OK | `application/json` : [`MonitoringSettings`](#schema-monitoringsettings) |
-| `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `401` | Non autorisé | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `403` | Interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `404` | Introuvable | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `429` | Trop de requêtes | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `200` | OK | `application/json` : [`MonitoringSettings`](#schema-monitoringsettings) |
+| `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `401` | Non autorisé | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `403` | Interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `404` | Introuvable | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `429` | Trop de requêtes | `application/problem+json` : [détails du problème](../errors#the-format) |
 
 **Exemple**
 
@@ -152,24 +152,24 @@ curl -X PUT \
 
 ## `GET /api/v1/admin/monitoring/dashboard` {#get-admin-monitoring-dashboard}
 
-Tableau de bord d'exploitation : projets, connaissances, santé de l'index, activité API/MCP, ressources, stockage et notifications ouvertes.
+Tableau de bord d'exploitation : projets, connaissances, santé de l'index, activité API/MCP, ressources, stockage et notifications ouvertes.
 
 | | |
 |---|---|
-| Accès | Administrateur : le rôle administrateur. |
-| Authentification | Session du navigateur (cookie `ContextIndex.Auth`) uniquement : les clés d'API et les jetons OAuth reçoivent `403` |
-| Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
+| Accès | Administrateur : le rôle administrateur. |
+| Authentification | Session du navigateur (cookie `ContextIndex.Auth`) uniquement : les clés d'API et les jetons OAuth reçoivent `403` |
+| Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
 
 **Réponses**
 
 | Statut | Signification | Corps |
 |---|---|---|
-| `200` | OK | `application/json` : [`OperationsDashboard`](#schema-operationsdashboard) |
-| `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `401` | Non autorisé | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `403` | Interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `404` | Introuvable | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `429` | Trop de requêtes | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `200` | OK | `application/json` : [`OperationsDashboard`](#schema-operationsdashboard) |
+| `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `401` | Non autorisé | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `403` | Interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `404` | Introuvable | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `429` | Trop de requêtes | `application/problem+json` : [détails du problème](../errors#the-format) |
 
 **Exemple**
 
@@ -184,20 +184,20 @@ Indicateur compact des ressources en direct (CPU, RAM, GPU si disponible) pour l
 
 | | |
 |---|---|
-| Accès | Administrateur : le rôle administrateur. |
-| Authentification | Session du navigateur (cookie `ContextIndex.Auth`) uniquement : les clés d'API et les jetons OAuth reçoivent `403` |
-| Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
+| Accès | Administrateur : le rôle administrateur. |
+| Authentification | Session du navigateur (cookie `ContextIndex.Auth`) uniquement : les clés d'API et les jetons OAuth reçoivent `403` |
+| Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
 
 **Réponses**
 
 | Statut | Signification | Corps |
 |---|---|---|
-| `200` | OK | `application/json` : [`ResourceIndicator`](#schema-resourceindicator) |
-| `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `401` | Non autorisé | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `403` | Interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `404` | Introuvable | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `429` | Trop de requêtes | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `200` | OK | `application/json` : [`ResourceIndicator`](#schema-resourceindicator) |
+| `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `401` | Non autorisé | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `403` | Interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `404` | Introuvable | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `429` | Trop de requêtes | `application/problem+json` : [détails du problème](../errors#the-format) |
 
 **Exemple**
 
@@ -212,20 +212,20 @@ Ressources actuelles de l'hôte, du processus, du conteneur, du GPU, des disques
 
 | | |
 |---|---|
-| Accès | Administrateur : le rôle administrateur. |
-| Authentification | Session du navigateur (cookie `ContextIndex.Auth`) uniquement : les clés d'API et les jetons OAuth reçoivent `403` |
-| Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
+| Accès | Administrateur : le rôle administrateur. |
+| Authentification | Session du navigateur (cookie `ContextIndex.Auth`) uniquement : les clés d'API et les jetons OAuth reçoivent `403` |
+| Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
 
 **Réponses**
 
 | Statut | Signification | Corps |
 |---|---|---|
-| `200` | OK | `application/json` : [`ResourceSnapshot`](#schema-resourcesnapshot) |
-| `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `401` | Non autorisé | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `403` | Interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `404` | Introuvable | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `429` | Trop de requêtes | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `200` | OK | `application/json` : [`ResourceSnapshot`](#schema-resourcesnapshot) |
+| `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `401` | Non autorisé | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `403` | Interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `404` | Introuvable | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `429` | Trop de requêtes | `application/problem+json` : [détails du problème](../errors#the-format) |
 
 **Exemple**
 
@@ -236,30 +236,30 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 ## `GET /api/v1/admin/monitoring/resources/live` {#get-admin-monitoring-resources-live}
 
-Échantillons conservés en mémoire (par défaut les 5 dernières minutes, 15 au maximum ; un par intervalle d'échantillonnage, les plus anciens en premier).
+Échantillons conservés en mémoire (par défaut les 5 dernières minutes, 15 au maximum ; un par intervalle d'échantillonnage, les plus anciens en premier).
 
 | | |
 |---|---|
-| Accès | Administrateur : le rôle administrateur. |
-| Authentification | Session du navigateur (cookie `ContextIndex.Auth`) uniquement : les clés d'API et les jetons OAuth reçoivent `403` |
-| Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
+| Accès | Administrateur : le rôle administrateur. |
+| Authentification | Session du navigateur (cookie `ContextIndex.Auth`) uniquement : les clés d'API et les jetons OAuth reçoivent `403` |
+| Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
 
 **Paramètres**
 
 | Nom | Emplacement | Type | Obligatoire | Valeur par défaut | Description |
 |---|---|---|---|---|---|
-| `seconds` | requête | entier (int32) | non | `300` | Nombre de secondes d'échantillons en mémoire à renvoyer (1-900).<br/>Plage : de 1 à 900. |
+| `seconds` | requête | entier (int32) | non | `300` | Nombre de secondes d'échantillons en mémoire à renvoyer (1-900).<br/>Plage : de 1 à 900. |
 
 **Réponses**
 
 | Statut | Signification | Corps |
 |---|---|---|
-| `200` | OK | `application/json` : tableau de [`ResourceSnapshot`](#schema-resourcesnapshot) |
-| `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `401` | Non autorisé | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `403` | Interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `404` | Introuvable | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `429` | Trop de requêtes | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `200` | OK | `application/json` : tableau de [`ResourceSnapshot`](#schema-resourcesnapshot) |
+| `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `401` | Non autorisé | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `403` | Interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `404` | Introuvable | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `429` | Trop de requêtes | `application/problem+json` : [détails du problème](../errors#the-format) |
 
 **Exemple**
 
@@ -270,34 +270,34 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 ## `GET /api/v1/admin/monitoring/resources/history` {#get-admin-monitoring-resources-history}
 
-Séries temporelles des ressources : échantillons bruts jusqu'à 1 h (en mémoire), intervalles d'une minute jusqu'à 2 jours, agrégats horaires jusqu'à 60 jours, agrégats quotidiens au-delà (plage 1h/24h/7d/30d/90d/1y ou from/to).
+Séries temporelles des ressources : échantillons bruts jusqu'à 1 h (en mémoire), intervalles d'une minute jusqu'à 2 jours, agrégats horaires jusqu'à 60 jours, agrégats quotidiens au-delà (plage 1h/24h/7d/30d/90d/1y ou from/to).
 
 | | |
 |---|---|
-| Accès | Administrateur : le rôle administrateur. |
-| Authentification | Session du navigateur (cookie `ContextIndex.Auth`) uniquement : les clés d'API et les jetons OAuth reçoivent `403` |
-| Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
+| Accès | Administrateur : le rôle administrateur. |
+| Authentification | Session du navigateur (cookie `ContextIndex.Auth`) uniquement : les clés d'API et les jetons OAuth reçoivent `403` |
+| Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
 
 **Paramètres**
 
 | Nom | Emplacement | Type | Obligatoire | Valeur par défaut | Description |
 |---|---|---|---|---|---|
 | `metric` | requête | tableau de chaînes | non |  | Métriques à renvoyer (répétez), par exemple host.cpu.percent, process.cpu.percent, host.memory.used_percent. |
-| `range` | requête | chaîne | non | `24h` | Fenêtre temporelle se terminant maintenant (ou indiquez from et to à la place).<br/>Valeurs courantes :<br/>- `15m`: 15 dernières minutes<br/>- `1h`: Dernière heure<br/>- `6h`: 6 dernières heures<br/>- `24h`: 24 dernières heures<br/>- `7d`: 7 derniers jours<br/>- `30d`: 30 derniers jours<br/>- `90d`: 90 derniers jours<br/>- `1y`: Dernière année |
+| `range` | requête | chaîne | non | `24h` | Fenêtre temporelle se terminant maintenant (ou indiquez from et to à la place).<br/>Valeurs courantes :<br/>- `15m`: 15 dernières minutes<br/>- `1h`: Dernière heure<br/>- `6h`: 6 dernières heures<br/>- `24h`: 24 dernières heures<br/>- `7d`: 7 derniers jours<br/>- `30d`: 30 derniers jours<br/>- `90d`: 90 derniers jours<br/>- `1y`: Dernière année |
 | `from` | requête | chaîne (date-time) | non |  | Début de la fenêtre temporelle (ISO 8601, UTC recommandé). |
-| `to` | requête | chaîne (date-time) | non |  | Fin de la fenêtre temporelle (ISO 8601) ; par défaut, maintenant. |
-| `instance` | requête | chaîne | non |  | Uniquement cette instance d'hôte web (nom de la machine ; plusieurs en mode central). |
+| `to` | requête | chaîne (date-time) | non |  | Fin de la fenêtre temporelle (ISO 8601) ; par défaut, maintenant. |
+| `instance` | requête | chaîne | non |  | Uniquement cette instance d'hôte web (nom de la machine ; plusieurs en mode central). |
 
 **Réponses**
 
 | Statut | Signification | Corps |
 |---|---|---|
-| `200` | OK | `application/json` : [`ResourceHistory`](#schema-resourcehistory) |
-| `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `401` | Non autorisé | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `403` | Interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `404` | Introuvable | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `429` | Trop de requêtes | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `200` | OK | `application/json` : [`ResourceHistory`](#schema-resourcehistory) |
+| `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `401` | Non autorisé | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `403` | Interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `404` | Introuvable | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `429` | Trop de requêtes | `application/problem+json` : [détails du problème](../errors#the-format) |
 
 **Exemple**
 
@@ -312,20 +312,20 @@ Lignes par jour, estimation de la taille des lignes et rétention de chaque type
 
 | | |
 |---|---|
-| Accès | Administrateur : le rôle administrateur. |
-| Authentification | Session du navigateur (cookie `ContextIndex.Auth`) uniquement : les clés d'API et les jetons OAuth reçoivent `403` |
-| Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
+| Accès | Administrateur : le rôle administrateur. |
+| Authentification | Session du navigateur (cookie `ContextIndex.Auth`) uniquement : les clés d'API et les jetons OAuth reçoivent `403` |
+| Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
 
 **Réponses**
 
 | Statut | Signification | Corps |
 |---|---|---|
-| `200` | OK | `application/json` : [`StorageEstimate`](#schema-storageestimate) |
-| `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `401` | Non autorisé | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `403` | Interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `404` | Introuvable | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `429` | Trop de requêtes | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `200` | OK | `application/json` : [`StorageEstimate`](#schema-storageestimate) |
+| `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `401` | Non autorisé | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `403` | Interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `404` | Introuvable | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `429` | Trop de requêtes | `application/problem+json` : [détails du problème](../errors#the-format) |
 
 **Exemple**
 
@@ -336,43 +336,43 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 ## `GET /api/v1/admin/monitoring/requests` {#get-admin-monitoring-requests}
 
-Statistiques des requêtes de l'API HTTP (et MCP) : totaux, débit, codes de statut, percentiles de latence, tailles des charges utiles, limites de débit et échecs d'authentification, regroupés selon une dimension.
+Statistiques des requêtes de l'API HTTP (et MCP) : totaux, débit, codes de statut, percentiles de latence, tailles des charges utiles, limites de débit et échecs d'authentification, regroupés selon une dimension.
 
 | | |
 |---|---|
-| Accès | Administrateur : le rôle administrateur. |
-| Authentification | Session du navigateur (cookie `ContextIndex.Auth`) uniquement : les clés d'API et les jetons OAuth reçoivent `403` |
-| Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
+| Accès | Administrateur : le rôle administrateur. |
+| Authentification | Session du navigateur (cookie `ContextIndex.Auth`) uniquement : les clés d'API et les jetons OAuth reçoivent `403` |
+| Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
 
 **Paramètres**
 
 | Nom | Emplacement | Type | Obligatoire | Valeur par défaut | Description |
 |---|---|---|---|---|---|
-| `channel` | requête | tableau de chaînes | non |  | Canaux de requête à inclure (répétez).<br/>Valeurs courantes :<br/>- `api`: API HTTP<br/>- `mcp-http`: MCP distant via HTTP<br/>- `mcp`: MCP local (stdio) |
-| `range` | requête | chaîne | non | `24h` | Fenêtre temporelle se terminant maintenant (ou indiquez from et to à la place).<br/>Valeurs courantes :<br/>- `15m`: 15 dernières minutes<br/>- `1h`: Dernière heure<br/>- `6h`: 6 dernières heures<br/>- `24h`: 24 dernières heures<br/>- `7d`: 7 derniers jours<br/>- `30d`: 30 derniers jours<br/>- `90d`: 90 derniers jours<br/>- `1y`: Dernière année |
+| `channel` | requête | tableau de chaînes | non |  | Canaux de requête à inclure (répétez).<br/>Valeurs courantes :<br/>- `api`: API HTTP<br/>- `mcp-http`: MCP distant via HTTP<br/>- `mcp`: MCP local (stdio) |
+| `range` | requête | chaîne | non | `24h` | Fenêtre temporelle se terminant maintenant (ou indiquez from et to à la place).<br/>Valeurs courantes :<br/>- `15m`: 15 dernières minutes<br/>- `1h`: Dernière heure<br/>- `6h`: 6 dernières heures<br/>- `24h`: 24 dernières heures<br/>- `7d`: 7 derniers jours<br/>- `30d`: 30 derniers jours<br/>- `90d`: 90 derniers jours<br/>- `1y`: Dernière année |
 | `from` | requête | chaîne (date-time) | non |  | Début de la fenêtre temporelle (ISO 8601, UTC recommandé). |
-| `to` | requête | chaîne (date-time) | non |  | Fin de la fenêtre temporelle (ISO 8601) ; par défaut, maintenant. |
-| `groupBy` | requête | chaîne | non | `operation` | Dimension de regroupement.<br/>Valeurs courantes :<br/>- `operation`: Point de terminaison (modèle de route) ou outil MCP<br/>- `status`: Code de statut HTTP<br/>- `statusClass`: 2xx, 4xx, 5xx<br/>- `channel`: api, mcp-http, mcp<br/>- `transport`: HTTP ou stdio<br/>- `user`: Utilisateur<br/>- `apiKey`: Clé d'API<br/>- `client`: Client OAuth/MCP<br/>- `clientLabel`: Nom du client<br/>- `caller`: Utilisateur, clé ou client<br/>- `project`: Projet<br/>- `authMethod`: cookie, api_key, oauth, anonymous<br/>- `instance`: Instance d'hôte web |
+| `to` | requête | chaîne (date-time) | non |  | Fin de la fenêtre temporelle (ISO 8601) ; par défaut, maintenant. |
+| `groupBy` | requête | chaîne | non | `operation` | Dimension de regroupement.<br/>Valeurs courantes :<br/>- `operation`: Point de terminaison (modèle de route) ou outil MCP<br/>- `status`: Code de statut HTTP<br/>- `statusClass`: 2xx, 4xx, 5xx<br/>- `channel`: api, mcp-http, mcp<br/>- `transport`: HTTP ou stdio<br/>- `user`: Utilisateur<br/>- `apiKey`: Clé d'API<br/>- `client`: Client OAuth/MCP<br/>- `clientLabel`: Nom du client<br/>- `caller`: Utilisateur, clé ou client<br/>- `project`: Projet<br/>- `authMethod`: cookie, api_key, oauth, anonymous<br/>- `instance`: Instance d'hôte web |
 | `projectId` | requête | chaîne | non |  | Uniquement ce projet (id du projet). Omettez-le pour tous les projets auxquels vous avez accès. |
 | `userId` | requête | chaîne | non |  | Uniquement cet utilisateur (id de l'utilisateur). |
 | `apiKeyId` | requête | chaîne | non |  | Uniquement cette clé d'API (id de la clé). |
 | `clientId` | requête | chaîne | non |  | Uniquement ce client OAuth/MCP (id du client). |
-| `authMethod` | requête | chaîne | non |  | Uniquement les requêtes authentifiées de cette manière.<br/>Valeurs courantes :<br/>- `cookie`: Session du navigateur<br/>- `api_key`: Clé d'API<br/>- `oauth`: Jeton d'accès OAuth<br/>- `anonymous`: Non authentifié |
-| `instance` | requête | chaîne | non |  | Uniquement cette instance d'hôte web (nom de la machine ; plusieurs en mode central). |
-| `operation` | requête | chaîne | non |  | Uniquement cette opération : modèle de route d'un point de terminaison ou nom d'outil MCP. |
-| `transport` | requête | chaîne | non |  | Uniquement ce transport.<br/>Valeurs courantes :<br/>- `http`: HTTP<br/>- `stdio`: MCP local via stdio |
-| `maxGroups` | requête | entier (int32) | non | `100` | Nombre maximal de groupes à renvoyer (le reste est additionné sous other).<br/>Plage : de 1 à la limite du serveur. |
+| `authMethod` | requête | chaîne | non |  | Uniquement les requêtes authentifiées de cette manière.<br/>Valeurs courantes :<br/>- `cookie`: Session du navigateur<br/>- `api_key`: Clé d'API<br/>- `oauth`: Jeton d'accès OAuth<br/>- `anonymous`: Non authentifié |
+| `instance` | requête | chaîne | non |  | Uniquement cette instance d'hôte web (nom de la machine ; plusieurs en mode central). |
+| `operation` | requête | chaîne | non |  | Uniquement cette opération : modèle de route d'un point de terminaison ou nom d'outil MCP. |
+| `transport` | requête | chaîne | non |  | Uniquement ce transport.<br/>Valeurs courantes :<br/>- `http`: HTTP<br/>- `stdio`: MCP local via stdio |
+| `maxGroups` | requête | entier (int32) | non | `100` | Nombre maximal de groupes à renvoyer (le reste est additionné sous other).<br/>Plage : de 1 à la limite du serveur. |
 
 **Réponses**
 
 | Statut | Signification | Corps |
 |---|---|---|
-| `200` | OK | `application/json` : [`RequestAnalytics`](#schema-requestanalytics) |
-| `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `401` | Non autorisé | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `403` | Interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `404` | Introuvable | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `429` | Trop de requêtes | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `200` | OK | `application/json` : [`RequestAnalytics`](#schema-requestanalytics) |
+| `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `401` | Non autorisé | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `403` | Interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `404` | Introuvable | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `429` | Trop de requêtes | `application/problem+json` : [détails du problème](../errors#the-format) |
 
 **Exemple**
 
@@ -387,39 +387,39 @@ Exporter les statistiques agrégées des requêtes en CSV ou JSON (agrégats uni
 
 | | |
 |---|---|
-| Accès | Administrateur : le rôle administrateur. |
-| Authentification | Session du navigateur (cookie `ContextIndex.Auth`) uniquement : les clés d'API et les jetons OAuth reçoivent `403` |
-| Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
+| Accès | Administrateur : le rôle administrateur. |
+| Authentification | Session du navigateur (cookie `ContextIndex.Auth`) uniquement : les clés d'API et les jetons OAuth reçoivent `403` |
+| Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
 
 **Paramètres**
 
 | Nom | Emplacement | Type | Obligatoire | Valeur par défaut | Description |
 |---|---|---|---|---|---|
-| `channel` | requête | tableau de chaînes | non |  | Canaux de requête à inclure (répétez).<br/>Valeurs courantes :<br/>- `api`: API HTTP<br/>- `mcp-http`: MCP distant via HTTP<br/>- `mcp`: MCP local (stdio) |
-| `range` | requête | chaîne | non | `24h` | Fenêtre temporelle se terminant maintenant (ou indiquez from et to à la place).<br/>Valeurs courantes :<br/>- `15m`: 15 dernières minutes<br/>- `1h`: Dernière heure<br/>- `6h`: 6 dernières heures<br/>- `24h`: 24 dernières heures<br/>- `7d`: 7 derniers jours<br/>- `30d`: 30 derniers jours<br/>- `90d`: 90 derniers jours<br/>- `1y`: Dernière année |
+| `channel` | requête | tableau de chaînes | non |  | Canaux de requête à inclure (répétez).<br/>Valeurs courantes :<br/>- `api`: API HTTP<br/>- `mcp-http`: MCP distant via HTTP<br/>- `mcp`: MCP local (stdio) |
+| `range` | requête | chaîne | non | `24h` | Fenêtre temporelle se terminant maintenant (ou indiquez from et to à la place).<br/>Valeurs courantes :<br/>- `15m`: 15 dernières minutes<br/>- `1h`: Dernière heure<br/>- `6h`: 6 dernières heures<br/>- `24h`: 24 dernières heures<br/>- `7d`: 7 derniers jours<br/>- `30d`: 30 derniers jours<br/>- `90d`: 90 derniers jours<br/>- `1y`: Dernière année |
 | `from` | requête | chaîne (date-time) | non |  | Début de la fenêtre temporelle (ISO 8601, UTC recommandé). |
-| `to` | requête | chaîne (date-time) | non |  | Fin de la fenêtre temporelle (ISO 8601) ; par défaut, maintenant. |
-| `groupBy` | requête | chaîne | non | `operation` | Dimension de regroupement.<br/>Valeurs courantes :<br/>- `operation`: Point de terminaison (modèle de route) ou outil MCP<br/>- `status`: Code de statut HTTP<br/>- `statusClass`: 2xx, 4xx, 5xx<br/>- `channel`: api, mcp-http, mcp<br/>- `transport`: HTTP ou stdio<br/>- `user`: Utilisateur<br/>- `apiKey`: Clé d'API<br/>- `client`: Client OAuth/MCP<br/>- `clientLabel`: Nom du client<br/>- `caller`: Utilisateur, clé ou client<br/>- `project`: Projet<br/>- `authMethod`: cookie, api_key, oauth, anonymous<br/>- `instance`: Instance d'hôte web |
+| `to` | requête | chaîne (date-time) | non |  | Fin de la fenêtre temporelle (ISO 8601) ; par défaut, maintenant. |
+| `groupBy` | requête | chaîne | non | `operation` | Dimension de regroupement.<br/>Valeurs courantes :<br/>- `operation`: Point de terminaison (modèle de route) ou outil MCP<br/>- `status`: Code de statut HTTP<br/>- `statusClass`: 2xx, 4xx, 5xx<br/>- `channel`: api, mcp-http, mcp<br/>- `transport`: HTTP ou stdio<br/>- `user`: Utilisateur<br/>- `apiKey`: Clé d'API<br/>- `client`: Client OAuth/MCP<br/>- `clientLabel`: Nom du client<br/>- `caller`: Utilisateur, clé ou client<br/>- `project`: Projet<br/>- `authMethod`: cookie, api_key, oauth, anonymous<br/>- `instance`: Instance d'hôte web |
 | `projectId` | requête | chaîne | non |  | Uniquement ce projet (id du projet). Omettez-le pour tous les projets auxquels vous avez accès. |
 | `userId` | requête | chaîne | non |  | Uniquement cet utilisateur (id de l'utilisateur). |
 | `apiKeyId` | requête | chaîne | non |  | Uniquement cette clé d'API (id de la clé). |
 | `clientId` | requête | chaîne | non |  | Uniquement ce client OAuth/MCP (id du client). |
-| `authMethod` | requête | chaîne | non |  | Uniquement les requêtes authentifiées de cette manière.<br/>Valeurs courantes :<br/>- `cookie`: Session du navigateur<br/>- `api_key`: Clé d'API<br/>- `oauth`: Jeton d'accès OAuth<br/>- `anonymous`: Non authentifié |
-| `instance` | requête | chaîne | non |  | Uniquement cette instance d'hôte web (nom de la machine ; plusieurs en mode central). |
-| `operation` | requête | chaîne | non |  | Uniquement cette opération : modèle de route d'un point de terminaison ou nom d'outil MCP. |
-| `transport` | requête | chaîne | non |  | Uniquement ce transport.<br/>Valeurs courantes :<br/>- `http`: HTTP<br/>- `stdio`: MCP local via stdio |
-| `format` | requête | chaîne, l'une des valeurs `csv`, `json` | non | `csv` | Format d'export.<br/>Valeurs autorisées :<br/>- `csv`: CSV avec une ligne d'en-tête<br/>- `json`: JSON |
+| `authMethod` | requête | chaîne | non |  | Uniquement les requêtes authentifiées de cette manière.<br/>Valeurs courantes :<br/>- `cookie`: Session du navigateur<br/>- `api_key`: Clé d'API<br/>- `oauth`: Jeton d'accès OAuth<br/>- `anonymous`: Non authentifié |
+| `instance` | requête | chaîne | non |  | Uniquement cette instance d'hôte web (nom de la machine ; plusieurs en mode central). |
+| `operation` | requête | chaîne | non |  | Uniquement cette opération : modèle de route d'un point de terminaison ou nom d'outil MCP. |
+| `transport` | requête | chaîne | non |  | Uniquement ce transport.<br/>Valeurs courantes :<br/>- `http`: HTTP<br/>- `stdio`: MCP local via stdio |
+| `format` | requête | chaîne, l'une des valeurs `csv`, `json` | non | `csv` | Format d'export.<br/>Valeurs autorisées :<br/>- `csv`: CSV avec une ligne d'en-tête<br/>- `json`: JSON |
 
 **Réponses**
 
 | Statut | Signification | Corps |
 |---|---|---|
-| `200` | OK | `text/csv` : chaîne<br/>`application/json` : chaîne |
-| `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `401` | Non autorisé | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `403` | Interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `404` | Introuvable | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `429` | Trop de requêtes | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `200` | OK | `text/csv` : chaîne<br/>`application/json` : chaîne |
+| `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `401` | Non autorisé | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `403` | Interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `404` | Introuvable | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `429` | Trop de requêtes | `application/problem+json` : [détails du problème](../errors#the-format) |
 
 **Exemple**
 
@@ -430,39 +430,39 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 ## `GET /api/v1/admin/monitoring/mcp` {#get-admin-monitoring-mcp}
 
-Statistiques MCP : appels d'outils par outil, transport (HTTP/stdio), client, utilisateur et projet ; échecs d'authentification du point de terminaison et sessions actives.
+Statistiques MCP : appels d'outils par outil, transport (HTTP/stdio), client, utilisateur et projet ; échecs d'authentification du point de terminaison et sessions actives.
 
 | | |
 |---|---|
-| Accès | Administrateur : le rôle administrateur. |
-| Authentification | Session du navigateur (cookie `ContextIndex.Auth`) uniquement : les clés d'API et les jetons OAuth reçoivent `403` |
-| Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
+| Accès | Administrateur : le rôle administrateur. |
+| Authentification | Session du navigateur (cookie `ContextIndex.Auth`) uniquement : les clés d'API et les jetons OAuth reçoivent `403` |
+| Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
 
 **Paramètres**
 
 | Nom | Emplacement | Type | Obligatoire | Valeur par défaut | Description |
 |---|---|---|---|---|---|
-| `range` | requête | chaîne | non | `24h` | Fenêtre temporelle se terminant maintenant (ou indiquez from et to à la place).<br/>Valeurs courantes :<br/>- `15m`: 15 dernières minutes<br/>- `1h`: Dernière heure<br/>- `6h`: 6 dernières heures<br/>- `24h`: 24 dernières heures<br/>- `7d`: 7 derniers jours<br/>- `30d`: 30 derniers jours<br/>- `90d`: 90 derniers jours<br/>- `1y`: Dernière année |
+| `range` | requête | chaîne | non | `24h` | Fenêtre temporelle se terminant maintenant (ou indiquez from et to à la place).<br/>Valeurs courantes :<br/>- `15m`: 15 dernières minutes<br/>- `1h`: Dernière heure<br/>- `6h`: 6 dernières heures<br/>- `24h`: 24 dernières heures<br/>- `7d`: 7 derniers jours<br/>- `30d`: 30 derniers jours<br/>- `90d`: 90 derniers jours<br/>- `1y`: Dernière année |
 | `from` | requête | chaîne (date-time) | non |  | Début de la fenêtre temporelle (ISO 8601, UTC recommandé). |
-| `to` | requête | chaîne (date-time) | non |  | Fin de la fenêtre temporelle (ISO 8601) ; par défaut, maintenant. |
-| `groupBy` | requête | chaîne | non | `operation` | Dimension de regroupement.<br/>Valeurs courantes :<br/>- `operation`: Point de terminaison (modèle de route) ou outil MCP<br/>- `status`: Code de statut HTTP<br/>- `statusClass`: 2xx, 4xx, 5xx<br/>- `channel`: api, mcp-http, mcp<br/>- `transport`: HTTP ou stdio<br/>- `user`: Utilisateur<br/>- `apiKey`: Clé d'API<br/>- `client`: Client OAuth/MCP<br/>- `clientLabel`: Nom du client<br/>- `caller`: Utilisateur, clé ou client<br/>- `project`: Projet<br/>- `authMethod`: cookie, api_key, oauth, anonymous<br/>- `instance`: Instance d'hôte web |
+| `to` | requête | chaîne (date-time) | non |  | Fin de la fenêtre temporelle (ISO 8601) ; par défaut, maintenant. |
+| `groupBy` | requête | chaîne | non | `operation` | Dimension de regroupement.<br/>Valeurs courantes :<br/>- `operation`: Point de terminaison (modèle de route) ou outil MCP<br/>- `status`: Code de statut HTTP<br/>- `statusClass`: 2xx, 4xx, 5xx<br/>- `channel`: api, mcp-http, mcp<br/>- `transport`: HTTP ou stdio<br/>- `user`: Utilisateur<br/>- `apiKey`: Clé d'API<br/>- `client`: Client OAuth/MCP<br/>- `clientLabel`: Nom du client<br/>- `caller`: Utilisateur, clé ou client<br/>- `project`: Projet<br/>- `authMethod`: cookie, api_key, oauth, anonymous<br/>- `instance`: Instance d'hôte web |
 | `projectId` | requête | chaîne | non |  | Uniquement ce projet (id du projet). Omettez-le pour tous les projets auxquels vous avez accès. |
 | `userId` | requête | chaîne | non |  | Uniquement cet utilisateur (id de l'utilisateur). |
 | `apiKeyId` | requête | chaîne | non |  | Uniquement cette clé d'API (id de la clé). |
 | `clientId` | requête | chaîne | non |  | Uniquement ce client OAuth/MCP (id du client). |
-| `transport` | requête | chaîne | non |  | Uniquement ce transport.<br/>Valeurs courantes :<br/>- `http`: HTTP<br/>- `stdio`: MCP local via stdio |
-| `maxGroups` | requête | entier (int32) | non | `100` | Nombre maximal de groupes à renvoyer (le reste est additionné sous other).<br/>Plage : de 1 à la limite du serveur. |
+| `transport` | requête | chaîne | non |  | Uniquement ce transport.<br/>Valeurs courantes :<br/>- `http`: HTTP<br/>- `stdio`: MCP local via stdio |
+| `maxGroups` | requête | entier (int32) | non | `100` | Nombre maximal de groupes à renvoyer (le reste est additionné sous other).<br/>Plage : de 1 à la limite du serveur. |
 
 **Réponses**
 
 | Statut | Signification | Corps |
 |---|---|---|
-| `200` | OK | `application/json` : [`McpAnalytics`](#schema-mcpanalytics) |
-| `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `401` | Non autorisé | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `403` | Interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `404` | Introuvable | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `429` | Trop de requêtes | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `200` | OK | `application/json` : [`McpAnalytics`](#schema-mcpanalytics) |
+| `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `401` | Non autorisé | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `403` | Interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `404` | Introuvable | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `429` | Trop de requêtes | `application/problem+json` : [détails du problème](../errors#the-format) |
 
 **Exemple**
 
@@ -477,26 +477,26 @@ Statistiques et performances d'indexation de tous les projets.
 
 | | |
 |---|---|
-| Accès | Administrateur : le rôle administrateur. |
-| Authentification | Session du navigateur (cookie `ContextIndex.Auth`) uniquement : les clés d'API et les jetons OAuth reçoivent `403` |
-| Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
+| Accès | Administrateur : le rôle administrateur. |
+| Authentification | Session du navigateur (cookie `ContextIndex.Auth`) uniquement : les clés d'API et les jetons OAuth reçoivent `403` |
+| Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
 
 **Paramètres**
 
 | Nom | Emplacement | Type | Obligatoire | Valeur par défaut | Description |
 |---|---|---|---|---|---|
-| `history` | requête | entier (int32) | non | `10` | Nombre d'exécutions récentes par projet dans l'historique des performances.<br/>Plage : de 1 à la limite du serveur. |
+| `history` | requête | entier (int32) | non | `10` | Nombre d'exécutions récentes par projet dans l'historique des performances.<br/>Plage : de 1 à la limite du serveur. |
 
 **Réponses**
 
 | Statut | Signification | Corps |
 |---|---|---|
-| `200` | OK | `application/json` : tableau de [`ProjectIndexingAnalytics`](#schema-projectindexinganalytics) |
-| `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `401` | Non autorisé | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `403` | Interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `404` | Introuvable | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `429` | Trop de requêtes | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `200` | OK | `application/json` : tableau de [`ProjectIndexingAnalytics`](#schema-projectindexinganalytics) |
+| `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `401` | Non autorisé | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `403` | Interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `404` | Introuvable | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `429` | Trop de requêtes | `application/problem+json` : [détails du problème](../errors#the-format) |
 
 **Exemple**
 
@@ -507,32 +507,32 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 ## `GET /api/v1/admin/monitoring/search-quality` {#get-admin-monitoring-search-quality}
 
-Signaux de qualité de la recherche (derniers jours, ou from/to) : recherches sans résultat, à faible confiance et dégradées, latence par mode, fraîcheur de l'index et résultats des requêtes de référence.
+Signaux de qualité de la recherche (derniers jours, ou from/to) : recherches sans résultat, à faible confiance et dégradées, latence par mode, fraîcheur de l'index et résultats des requêtes de référence.
 
 | | |
 |---|---|
-| Accès | Administrateur : le rôle administrateur. |
-| Authentification | Session du navigateur (cookie `ContextIndex.Auth`) uniquement : les clés d'API et les jetons OAuth reçoivent `403` |
-| Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
+| Accès | Administrateur : le rôle administrateur. |
+| Authentification | Session du navigateur (cookie `ContextIndex.Auth`) uniquement : les clés d'API et les jetons OAuth reçoivent `403` |
+| Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
 
 **Paramètres**
 
 | Nom | Emplacement | Type | Obligatoire | Valeur par défaut | Description |
 |---|---|---|---|---|---|
-| `days` | requête | entier (int32) | non | `30` | Nombre de jours en arrière à partir de maintenant.<br/>Plage : de 1 à 3660. |
+| `days` | requête | entier (int32) | non | `30` | Nombre de jours en arrière à partir de maintenant.<br/>Plage : de 1 à 3660. |
 | `from` | requête | chaîne (date-time) | non |  | Début de la fenêtre temporelle (ISO 8601, UTC recommandé). |
-| `to` | requête | chaîne (date-time) | non |  | Fin de la fenêtre temporelle (ISO 8601) ; par défaut, maintenant. |
+| `to` | requête | chaîne (date-time) | non |  | Fin de la fenêtre temporelle (ISO 8601) ; par défaut, maintenant. |
 
 **Réponses**
 
 | Statut | Signification | Corps |
 |---|---|---|
-| `200` | OK | `application/json` : [`SearchQualityReport`](#schema-searchqualityreport) |
-| `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `401` | Non autorisé | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `403` | Interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `404` | Introuvable | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `429` | Trop de requêtes | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `200` | OK | `application/json` : [`SearchQualityReport`](#schema-searchqualityreport) |
+| `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `401` | Non autorisé | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `403` | Interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `404` | Introuvable | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `429` | Trop de requêtes | `application/problem+json` : [détails du problème](../errors#the-format) |
 
 **Exemple**
 
@@ -547,20 +547,20 @@ Requêtes de référence du contrôle de qualité de la recherche.
 
 | | |
 |---|---|
-| Accès | Administrateur : le rôle administrateur. |
-| Authentification | Session du navigateur (cookie `ContextIndex.Auth`) uniquement : les clés d'API et les jetons OAuth reçoivent `403` |
-| Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
+| Accès | Administrateur : le rôle administrateur. |
+| Authentification | Session du navigateur (cookie `ContextIndex.Auth`) uniquement : les clés d'API et les jetons OAuth reçoivent `403` |
+| Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
 
 **Réponses**
 
 | Statut | Signification | Corps |
 |---|---|---|
-| `200` | OK | `application/json` : tableau de [`ReferenceQueryResult`](#schema-referencequeryresult) |
-| `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `401` | Non autorisé | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `403` | Interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `404` | Introuvable | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `429` | Trop de requêtes | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `200` | OK | `application/json` : tableau de [`ReferenceQueryResult`](#schema-referencequeryresult) |
+| `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `401` | Non autorisé | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `403` | Interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `404` | Introuvable | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `429` | Trop de requêtes | `application/problem+json` : [détails du problème](../errors#the-format) |
 
 **Exemple**
 
@@ -575,16 +575,16 @@ Ajouter une requête de référence (requête, chemin du document attendu, proje
 
 | | |
 |---|---|
-| Accès | Administrateur : le rôle administrateur. |
-| Authentification | Session du navigateur (cookie `ContextIndex.Auth`) uniquement : les clés d'API et les jetons OAuth reçoivent `403` |
+| Accès | Administrateur : le rôle administrateur. |
+| Authentification | Session du navigateur (cookie `ContextIndex.Auth`) uniquement : les clés d'API et les jetons OAuth reçoivent `403` |
 | En-tête CSRF | `X-Requested-With: ContextIndex` avec la session du navigateur ([pourquoi](../authentication#the-csrf-header)) |
-| Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
+| Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
 
 **Paramètres**
 
 | Nom | Emplacement | Type | Obligatoire | Valeur par défaut | Description |
 |---|---|---|---|---|---|
-| `X-Requested-With` | en-tête | chaîne, l'une des valeurs `ContextIndex` | oui | `ContextIndex` | Protection CSRF de la session du navigateur : les requêtes qui modifient l'état doivent envoyer exactement cet en-tête et cette valeur (prérempli ici). |
+| `X-Requested-With` | en-tête | chaîne, l'une des valeurs `ContextIndex` | oui | `ContextIndex` | Protection CSRF de la session du navigateur : les requêtes qui modifient l'état doivent envoyer exactement cet en-tête et cette valeur (prérempli ici). |
 
 **Corps de la requête** (obligatoire)
 
@@ -592,7 +592,7 @@ Ajouter une requête de référence (requête, chemin du document attendu, proje
 |---|---|
 | `application/json` | [`ReferenceQueryRequest`](#schema-referencequeryrequest) |
 
-Exemple (Attendre un document pour une question) :
+Exemple (Attendre un document pour une question) :
 
 ```json
 {
@@ -607,12 +607,12 @@ Exemple (Attendre un document pour une question) :
 
 | Statut | Signification | Corps |
 |---|---|---|
-| `201` | Créé | `application/json` : [`ReferenceQueryResult`](#schema-referencequeryresult) |
-| `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `401` | Non autorisé | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `403` | Interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `404` | Introuvable | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `429` | Trop de requêtes | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `201` | Créé | `application/json` : [`ReferenceQueryResult`](#schema-referencequeryresult) |
+| `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `401` | Non autorisé | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `403` | Interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `404` | Introuvable | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `429` | Trop de requêtes | `application/problem+json` : [détails du problème](../errors#the-format) |
 
 **Exemple**
 
@@ -627,30 +627,30 @@ curl -X POST \
 
 ## `GET /api/v1/admin/monitoring/reference-queries/{id}` {#get-admin-monitoring-reference-queries-id}
 
-Une requête de référence avec sa dernière évaluation ; la Location d'une requête de référence créée.
+Une requête de référence avec sa dernière évaluation ; la Location d'une requête de référence créée.
 
 | | |
 |---|---|
-| Accès | Administrateur : le rôle administrateur. |
-| Authentification | Session du navigateur (cookie `ContextIndex.Auth`) uniquement : les clés d'API et les jetons OAuth reçoivent `403` |
-| Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
+| Accès | Administrateur : le rôle administrateur. |
+| Authentification | Session du navigateur (cookie `ContextIndex.Auth`) uniquement : les clés d'API et les jetons OAuth reçoivent `403` |
+| Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
 
 **Paramètres**
 
 | Nom | Emplacement | Type | Obligatoire | Valeur par défaut | Description |
 |---|---|---|---|---|---|
-| `id` | chemin | entier (int64) | oui |  | Id de la requête de référence.<br/>Plage : de 1 à la limite du serveur. |
+| `id` | chemin | entier (int64) | oui |  | Id de la requête de référence.<br/>Plage : de 1 à la limite du serveur. |
 
 **Réponses**
 
 | Statut | Signification | Corps |
 |---|---|---|
-| `200` | OK | `application/json` : [`ReferenceQueryResult`](#schema-referencequeryresult) |
-| `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `401` | Non autorisé | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `403` | Interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `404` | Introuvable | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `429` | Trop de requêtes | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `200` | OK | `application/json` : [`ReferenceQueryResult`](#schema-referencequeryresult) |
+| `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `401` | Non autorisé | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `403` | Interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `404` | Introuvable | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `429` | Trop de requêtes | `application/problem+json` : [détails du problème](../errors#the-format) |
 
 **Exemple**
 
@@ -665,28 +665,28 @@ Supprimer une requête de référence.
 
 | | |
 |---|---|
-| Accès | Administrateur : le rôle administrateur. |
-| Authentification | Session du navigateur (cookie `ContextIndex.Auth`) uniquement : les clés d'API et les jetons OAuth reçoivent `403` |
+| Accès | Administrateur : le rôle administrateur. |
+| Authentification | Session du navigateur (cookie `ContextIndex.Auth`) uniquement : les clés d'API et les jetons OAuth reçoivent `403` |
 | En-tête CSRF | `X-Requested-With: ContextIndex` avec la session du navigateur ([pourquoi](../authentication#the-csrf-header)) |
-| Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
+| Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
 
 **Paramètres**
 
 | Nom | Emplacement | Type | Obligatoire | Valeur par défaut | Description |
 |---|---|---|---|---|---|
-| `id` | chemin | entier (int64) | oui |  | Id de la requête de référence.<br/>Plage : de 1 à la limite du serveur. |
-| `X-Requested-With` | en-tête | chaîne, l'une des valeurs `ContextIndex` | oui | `ContextIndex` | Protection CSRF de la session du navigateur : les requêtes qui modifient l'état doivent envoyer exactement cet en-tête et cette valeur (prérempli ici). |
+| `id` | chemin | entier (int64) | oui |  | Id de la requête de référence.<br/>Plage : de 1 à la limite du serveur. |
+| `X-Requested-With` | en-tête | chaîne, l'une des valeurs `ContextIndex` | oui | `ContextIndex` | Protection CSRF de la session du navigateur : les requêtes qui modifient l'état doivent envoyer exactement cet en-tête et cette valeur (prérempli ici). |
 
 **Réponses**
 
 | Statut | Signification | Corps |
 |---|---|---|
 | `204` | Aucun contenu | Aucun corps |
-| `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `401` | Non autorisé | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `403` | Interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `404` | Introuvable | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `429` | Trop de requêtes | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `401` | Non autorisé | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `403` | Interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `404` | Introuvable | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `429` | Trop de requêtes | `application/problem+json` : [détails du problème](../errors#the-format) |
 
 **Exemple**
 
@@ -703,27 +703,27 @@ Exécuter chaque requête de référence sur l'index en direct (top 10) et stock
 
 | | |
 |---|---|
-| Accès | Administrateur : le rôle administrateur. |
-| Authentification | Session du navigateur (cookie `ContextIndex.Auth`) uniquement : les clés d'API et les jetons OAuth reçoivent `403` |
+| Accès | Administrateur : le rôle administrateur. |
+| Authentification | Session du navigateur (cookie `ContextIndex.Auth`) uniquement : les clés d'API et les jetons OAuth reçoivent `403` |
 | En-tête CSRF | `X-Requested-With: ContextIndex` avec la session du navigateur ([pourquoi](../authentication#the-csrf-header)) |
-| Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
+| Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
 
 **Paramètres**
 
 | Nom | Emplacement | Type | Obligatoire | Valeur par défaut | Description |
 |---|---|---|---|---|---|
-| `X-Requested-With` | en-tête | chaîne, l'une des valeurs `ContextIndex` | oui | `ContextIndex` | Protection CSRF de la session du navigateur : les requêtes qui modifient l'état doivent envoyer exactement cet en-tête et cette valeur (prérempli ici). |
+| `X-Requested-With` | en-tête | chaîne, l'une des valeurs `ContextIndex` | oui | `ContextIndex` | Protection CSRF de la session du navigateur : les requêtes qui modifient l'état doivent envoyer exactement cet en-tête et cette valeur (prérempli ici). |
 
 **Réponses**
 
 | Statut | Signification | Corps |
 |---|---|---|
-| `200` | OK | `application/json` : [`ReferenceEvaluationSummary`](#schema-referenceevaluationsummary) |
-| `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `401` | Non autorisé | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `403` | Interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `404` | Introuvable | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `429` | Trop de requêtes | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `200` | OK | `application/json` : [`ReferenceEvaluationSummary`](#schema-referenceevaluationsummary) |
+| `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `401` | Non autorisé | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `403` | Interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `404` | Introuvable | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `429` | Trop de requêtes | `application/problem+json` : [détails du problème](../errors#the-format) |
 
 **Exemple**
 
@@ -736,13 +736,13 @@ curl -X POST \
 
 ## `GET /api/v1/admin/monitoring/models` {#get-admin-monitoring-models}
 
-Performances des modèles d'embedding : dimensions, débit, latence des requêtes, mémoire, couverture et besoins de réindexation (check=true teste la disponibilité).
+Performances des modèles d'embedding : dimensions, débit, latence des requêtes, mémoire, couverture et besoins de réindexation (check=true teste la disponibilité).
 
 | | |
 |---|---|
-| Accès | Administrateur : le rôle administrateur. |
-| Authentification | Session du navigateur (cookie `ContextIndex.Auth`) uniquement : les clés d'API et les jetons OAuth reçoivent `403` |
-| Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
+| Accès | Administrateur : le rôle administrateur. |
+| Authentification | Session du navigateur (cookie `ContextIndex.Auth`) uniquement : les clés d'API et les jetons OAuth reçoivent `403` |
+| Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
 
 **Paramètres**
 
@@ -754,12 +754,12 @@ Performances des modèles d'embedding : dimensions, débit, latence des requête
 
 | Statut | Signification | Corps |
 |---|---|---|
-| `200` | OK | `application/json` : [`ModelPerformanceReport`](#schema-modelperformancereport) |
-| `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `401` | Non autorisé | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `403` | Interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `404` | Introuvable | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `429` | Trop de requêtes | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `200` | OK | `application/json` : [`ModelPerformanceReport`](#schema-modelperformancereport) |
+| `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `401` | Non autorisé | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `403` | Interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `404` | Introuvable | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `429` | Trop de requêtes | `application/problem+json` : [détails du problème](../errors#the-format) |
 
 **Exemple**
 
@@ -774,20 +774,20 @@ Budgets d'utilisation et de ressources en vigueur (concurrence et budgets CPU/m�
 
 | | |
 |---|---|
-| Accès | Administrateur : le rôle administrateur. |
-| Authentification | Session du navigateur (cookie `ContextIndex.Auth`) uniquement : les clés d'API et les jetons OAuth reçoivent `403` |
-| Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
+| Accès | Administrateur : le rôle administrateur. |
+| Authentification | Session du navigateur (cookie `ContextIndex.Auth`) uniquement : les clés d'API et les jetons OAuth reçoivent `403` |
+| Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
 
 **Réponses**
 
 | Statut | Signification | Corps |
 |---|---|---|
-| `200` | OK | `application/json` : [`BudgetReport`](#schema-budgetreport) |
-| `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `401` | Non autorisé | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `403` | Interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `404` | Introuvable | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `429` | Trop de requêtes | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `200` | OK | `application/json` : [`BudgetReport`](#schema-budgetreport) |
+| `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `401` | Non autorisé | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `403` | Interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `404` | Introuvable | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `429` | Trop de requêtes | `application/problem+json` : [détails du problème](../errors#the-format) |
 
 **Exemple**
 
@@ -798,30 +798,30 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 ## `GET /api/v1/admin/monitoring/diagnostics-package` {#get-admin-monitoring-diagnostics-package}
 
-Télécharger un paquet de diagnostic nettoyé : format=zip (par défaut : diagnostics.json et fichiers CSV), html (un rapport autonome) ou pdf (le même rapport). Masquage identique dans tous les formats.
+Télécharger un paquet de diagnostic nettoyé : format=zip (par défaut : diagnostics.json et fichiers CSV), html (un rapport autonome) ou pdf (le même rapport). Masquage identique dans tous les formats.
 
 | | |
 |---|---|
-| Accès | Administrateur : le rôle administrateur. |
-| Authentification | Session du navigateur (cookie `ContextIndex.Auth`) uniquement : les clés d'API et les jetons OAuth reçoivent `403` |
-| Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
+| Accès | Administrateur : le rôle administrateur. |
+| Authentification | Session du navigateur (cookie `ContextIndex.Auth`) uniquement : les clés d'API et les jetons OAuth reçoivent `403` |
+| Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
 
 **Paramètres**
 
 | Nom | Emplacement | Type | Obligatoire | Valeur par défaut | Description |
 |---|---|---|---|---|---|
-| `format` | requête | chaîne, l'une des valeurs `zip`, `html`, `pdf` | non | `zip` | Format du paquet.<br/>Valeurs autorisées :<br/>- `zip`: diagnostics.json et fichiers CSV<br/>- `html`: Un rapport HTML autonome<br/>- `pdf`: Le même rapport au format PDF |
+| `format` | requête | chaîne, l'une des valeurs `zip`, `html`, `pdf` | non | `zip` | Format du paquet.<br/>Valeurs autorisées :<br/>- `zip`: diagnostics.json et fichiers CSV<br/>- `html`: Un rapport HTML autonome<br/>- `pdf`: Le même rapport au format PDF |
 
 **Réponses**
 
 | Statut | Signification | Corps |
 |---|---|---|
-| `200` | OK | `application/zip` : chaîne (byte)<br/>`text/html` : chaîne (byte)<br/>`application/pdf` : chaîne (byte) |
-| `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `401` | Non autorisé | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `403` | Interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `404` | Introuvable | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `429` | Trop de requêtes | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `200` | OK | `application/zip` : chaîne (byte)<br/>`text/html` : chaîne (byte)<br/>`application/pdf` : chaîne (byte) |
+| `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `401` | Non autorisé | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `403` | Interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `404` | Introuvable | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `429` | Trop de requêtes | `application/problem+json` : [détails du problème](../errors#the-format) |
 
 **Exemple**
 
@@ -837,28 +837,28 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 | | |
 |---|---|
-| Accès | Administrateur : le rôle administrateur. |
-| Authentification | Session du navigateur (cookie `ContextIndex.Auth`) uniquement : les clés d'API et les jetons OAuth reçoivent `403` |
+| Accès | Administrateur : le rôle administrateur. |
+| Authentification | Session du navigateur (cookie `ContextIndex.Auth`) uniquement : les clés d'API et les jetons OAuth reçoivent `403` |
 | En-tête CSRF | `X-Requested-With: ContextIndex` avec la session du navigateur ([pourquoi](../authentication#the-csrf-header)) |
-| Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
+| Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
 
 **Paramètres**
 
 | Nom | Emplacement | Type | Obligatoire | Valeur par défaut | Description |
 |---|---|---|---|---|---|
-| `X-Requested-With` | en-tête | chaîne, l'une des valeurs `ContextIndex` | oui | `ContextIndex` | Protection CSRF de la session du navigateur : les requêtes qui modifient l'état doivent envoyer exactement cet en-tête et cette valeur (prérempli ici). |
+| `X-Requested-With` | en-tête | chaîne, l'une des valeurs `ContextIndex` | oui | `ContextIndex` | Protection CSRF de la session du navigateur : les requêtes qui modifient l'état doivent envoyer exactement cet en-tête et cette valeur (prérempli ici). |
 
 **Réponses**
 
 | Statut | Signification | Corps |
 |---|---|---|
-| `200` | OK | `application/json` : [`NotificationList`](#schema-notificationlist) |
-| `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `401` | Non autorisé | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `403` | Interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `404` | Introuvable | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `409` | Conflit | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `429` | Trop de requêtes | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `200` | OK | `application/json` : [`NotificationList`](#schema-notificationlist) |
+| `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `401` | Non autorisé | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `403` | Interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `404` | Introuvable | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `409` | Conflit | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `429` | Trop de requêtes | `application/problem+json` : [détails du problème](../errors#the-format) |
 
 **Exemple**
 
@@ -875,27 +875,27 @@ Appliquer maintenant la rétention de la supervision (sinon quotidiennement).
 
 | | |
 |---|---|
-| Accès | Administrateur : le rôle administrateur. |
-| Authentification | Session du navigateur (cookie `ContextIndex.Auth`) uniquement : les clés d'API et les jetons OAuth reçoivent `403` |
+| Accès | Administrateur : le rôle administrateur. |
+| Authentification | Session du navigateur (cookie `ContextIndex.Auth`) uniquement : les clés d'API et les jetons OAuth reçoivent `403` |
 | En-tête CSRF | `X-Requested-With: ContextIndex` avec la session du navigateur ([pourquoi](../authentication#the-csrf-header)) |
-| Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
+| Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
 
 **Paramètres**
 
 | Nom | Emplacement | Type | Obligatoire | Valeur par défaut | Description |
 |---|---|---|---|---|---|
-| `X-Requested-With` | en-tête | chaîne, l'une des valeurs `ContextIndex` | oui | `ContextIndex` | Protection CSRF de la session du navigateur : les requêtes qui modifient l'état doivent envoyer exactement cet en-tête et cette valeur (prérempli ici). |
+| `X-Requested-With` | en-tête | chaîne, l'une des valeurs `ContextIndex` | oui | `ContextIndex` | Protection CSRF de la session du navigateur : les requêtes qui modifient l'état doivent envoyer exactement cet en-tête et cette valeur (prérempli ici). |
 
 **Réponses**
 
 | Statut | Signification | Corps |
 |---|---|---|
-| `200` | OK | `application/json` : [`MonitoringCleanupResult`](#schema-monitoringcleanupresult) |
-| `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `401` | Non autorisé | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `403` | Interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `404` | Introuvable | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `429` | Trop de requêtes | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `200` | OK | `application/json` : [`MonitoringCleanupResult`](#schema-monitoringcleanupresult) |
+| `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `401` | Non autorisé | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `403` | Interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `404` | Introuvable | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `429` | Trop de requêtes | `application/problem+json` : [détails du problème](../errors#the-format) |
 
 **Exemple**
 
@@ -1209,9 +1209,9 @@ Les objets JSON des requêtes et des réponses de cette page. Les noms des propr
 | `notifications` | entier (int32) | oui |  |
 | `indexRuns` | entier (int32) | oui |  |
 | `queryTexts` | entier (int32) | oui |  |
-| `dailyBuckets` | entier (int32) | non | Par défaut : `0`. |
-| `requestDailyBuckets` | entier (int32) | non | Par défaut : `0`. |
-| `searchRollups` | entier (int32) | non | Par défaut : `0`. |
+| `dailyBuckets` | entier (int32) | non | Par défaut : `0`. |
+| `requestDailyBuckets` | entier (int32) | non | Par défaut : `0`. |
+| `searchRollups` | entier (int32) | non | Par défaut : `0`. |
 
 ### `MonitoringSettings` {#schema-monitoringsettings}
 

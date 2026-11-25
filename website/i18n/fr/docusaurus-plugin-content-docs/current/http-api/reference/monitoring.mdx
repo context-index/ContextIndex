@@ -15,26 +15,26 @@ Pour savoir comment lire cette page et les exemples `curl` : [Référence de l'
 
 | Point de terminaison | Résumé | Accès |
 |---|---|---|
-| [`GET /api/v1/monitoring/notifications`](#get-monitoring-notifications) | Notifications dans l'application (alertes de santé) visibles par l'appelant : alertes de projet pour les lecteurs du projet, alertes système pour les administrateurs. | Session |
-| [`POST /api/v1/monitoring/notifications/{id}/acknowledge`](#post-monitoring-notifications-id-acknowledge) | Acquitter une notification (alertes de projet : gestionnaires de projet ; alertes système : administrateurs). | Session |
-| [`GET /api/v1/monitoring/projects/{projectId}/indexing`](#get-monitoring-projects-projectid-indexing) | Statistiques d'indexation d'un projet : fichiers, contenu, durées, débit, fraîcheur, modèle d'embedding, estimation de réindexation et historique des performances des exécutions. | Session |
-| [`GET /api/v1/monitoring/projects/{projectId}/quality`](#get-monitoring-projects-projectid-quality) | Rapport de qualité des connaissances : relations non résolues, références de documents cassées, problèmes de hiérarchie, entités en double et non documentées. | Session |
-| [`GET /api/v1/monitoring/projects/{projectId}/usage`](#get-monitoring-projects-projectid-usage) | Utilisation de l'API HTTP et de MCP par un projet (plage 15m … 1y, ou from/to ; opérations et codes de statut, sans ventilation par utilisateur ni par clé). | Session |
+| [`GET /api/v1/monitoring/notifications`](#get-monitoring-notifications) | Notifications dans l'application (alertes de santé) visibles par l'appelant : alertes de projet pour les lecteurs du projet, alertes système pour les administrateurs. | Session |
+| [`POST /api/v1/monitoring/notifications/{id}/acknowledge`](#post-monitoring-notifications-id-acknowledge) | Acquitter une notification (alertes de projet : gestionnaires de projet ; alertes système : administrateurs). | Session |
+| [`GET /api/v1/monitoring/projects/{projectId}/indexing`](#get-monitoring-projects-projectid-indexing) | Statistiques d'indexation d'un projet : fichiers, contenu, durées, débit, fraîcheur, modèle d'embedding, estimation de réindexation et historique des performances des exécutions. | Session |
+| [`GET /api/v1/monitoring/projects/{projectId}/quality`](#get-monitoring-projects-projectid-quality) | Rapport de qualité des connaissances : relations non résolues, références de documents cassées, problèmes de hiérarchie, entités en double et non documentées. | Session |
+| [`GET /api/v1/monitoring/projects/{projectId}/usage`](#get-monitoring-projects-projectid-usage) | Utilisation de l'API HTTP et de MCP par un projet (plage 15m … 1y, ou from/to ; opérations et codes de statut, sans ventilation par utilisateur ni par clé). | Session |
 | [`GET /api/v1/monitoring/indexing/runs`](#get-monitoring-indexing-runs) | Exécutions d'indexation des projets lisibles avec la durée des phases, filtrables par projet, statut, déclencheur, période et fichier. | Session |
-| [`GET /api/v1/monitoring/indexing/runs/{runId}`](#get-monitoring-indexing-runs-runid) | Une exécution d'indexation : métriques, durées, progression en direct et nombre de diagnostics. | Session |
-| [`GET /api/v1/monitoring/indexing/runs/{runId}/log`](#get-monitoring-indexing-runs-runid-log) | Journal chronologique et consultable d'une exécution d'indexation (Debug/Information/Warning/Error ; filtre par niveau, étape, fichier et texte). | Session |
+| [`GET /api/v1/monitoring/indexing/runs/{runId}`](#get-monitoring-indexing-runs-runid) | Une exécution d'indexation : métriques, durées, progression en direct et nombre de diagnostics. | Session |
+| [`GET /api/v1/monitoring/indexing/runs/{runId}/log`](#get-monitoring-indexing-runs-runid-log) | Journal chronologique et consultable d'une exécution d'indexation (Debug/Information/Warning/Error ; filtre par niveau, étape, fichier et texte). | Session |
 | [`GET /api/v1/monitoring/indexing/runs/{runId}/log/export`](#get-monitoring-indexing-runs-runid-log-export) | Exporter le journal d'une exécution d'indexation en JSON ou CSV (chemins serveur masqués). | Session |
 | [`POST /api/v1/monitoring/indexing/runs/{runId}/retry-failed`](#post-monitoring-indexing-runs-runid-retry-failed) | Mettre en file d'attente une exécution qui retente les fichiers en échec d'une exécution (gestionnaires de projet). | Session |
 
 ## `GET /api/v1/monitoring/notifications` {#get-monitoring-notifications}
 
-Notifications dans l'application (alertes de santé) visibles par l'appelant : alertes de projet pour les lecteurs du projet, alertes système pour les administrateurs.
+Notifications dans l'application (alertes de santé) visibles par l'appelant : alertes de projet pour les lecteurs du projet, alertes système pour les administrateurs.
 
 | | |
 |---|---|
-| Accès | Session : un utilisateur connecté. Les points de terminaison d'un projet vérifient également l'autorisation sur ce projet ([qui peut appeler quoi](../authentication#who-may-call-what)). |
-| Authentification | Session du navigateur (cookie `ContextIndex.Auth`) uniquement : les clés d'API et les jetons OAuth reçoivent `403` |
-| Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
+| Accès | Session : un utilisateur connecté. Les points de terminaison d'un projet vérifient également l'autorisation sur ce projet ([qui peut appeler quoi](../authentication#who-may-call-what)). |
+| Authentification | Session du navigateur (cookie `ContextIndex.Auth`) uniquement : les clés d'API et les jetons OAuth reçoivent `403` |
+| Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
 
 **Paramètres**
 
@@ -42,18 +42,18 @@ Notifications dans l'application (alertes de santé) visibles par l'appelant : a
 |---|---|---|---|---|---|
 | `projectId` | requête | chaîne | non |  | Uniquement ce projet (id du projet). Omettez-le pour tous les projets auxquels vous avez accès. |
 | `includeResolved` | requête | booléen | non | `false` | Renvoyer aussi les notifications résolues. |
-| `limit` | requête | entier (int32) | non |  | Nombre maximal d'éléments à renvoyer.<br/>Plage : de 1 à la limite du serveur. |
+| `limit` | requête | entier (int32) | non |  | Nombre maximal d'éléments à renvoyer.<br/>Plage : de 1 à la limite du serveur. |
 
 **Réponses**
 
 | Statut | Signification | Corps |
 |---|---|---|
-| `200` | OK | `application/json` : [`NotificationList`](#schema-notificationlist) |
-| `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `401` | Non autorisé | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `403` | Interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `404` | Introuvable | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `429` | Trop de requêtes | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `200` | OK | `application/json` : [`NotificationList`](#schema-notificationlist) |
+| `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `401` | Non autorisé | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `403` | Interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `404` | Introuvable | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `429` | Trop de requêtes | `application/problem+json` : [détails du problème](../errors#the-format) |
 
 **Exemple**
 
@@ -64,32 +64,32 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 ## `POST /api/v1/monitoring/notifications/{id}/acknowledge` {#post-monitoring-notifications-id-acknowledge}
 
-Acquitter une notification (alertes de projet : gestionnaires de projet ; alertes système : administrateurs).
+Acquitter une notification (alertes de projet : gestionnaires de projet ; alertes système : administrateurs).
 
 | | |
 |---|---|
-| Accès | Session : un utilisateur connecté. Les points de terminaison d'un projet vérifient également l'autorisation sur ce projet ([qui peut appeler quoi](../authentication#who-may-call-what)). |
-| Authentification | Session du navigateur (cookie `ContextIndex.Auth`) uniquement : les clés d'API et les jetons OAuth reçoivent `403` |
+| Accès | Session : un utilisateur connecté. Les points de terminaison d'un projet vérifient également l'autorisation sur ce projet ([qui peut appeler quoi](../authentication#who-may-call-what)). |
+| Authentification | Session du navigateur (cookie `ContextIndex.Auth`) uniquement : les clés d'API et les jetons OAuth reçoivent `403` |
 | En-tête CSRF | `X-Requested-With: ContextIndex` avec la session du navigateur ([pourquoi](../authentication#the-csrf-header)) |
-| Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
+| Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
 
 **Paramètres**
 
 | Nom | Emplacement | Type | Obligatoire | Valeur par défaut | Description |
 |---|---|---|---|---|---|
-| `id` | chemin | entier (int64) | oui |  | Id de la notification.<br/>Plage : de 1 à la limite du serveur. |
-| `X-Requested-With` | en-tête | chaîne, l'une des valeurs `ContextIndex` | oui | `ContextIndex` | Protection CSRF de la session du navigateur : les requêtes qui modifient l'état doivent envoyer exactement cet en-tête et cette valeur (prérempli ici). |
+| `id` | chemin | entier (int64) | oui |  | Id de la notification.<br/>Plage : de 1 à la limite du serveur. |
+| `X-Requested-With` | en-tête | chaîne, l'une des valeurs `ContextIndex` | oui | `ContextIndex` | Protection CSRF de la session du navigateur : les requêtes qui modifient l'état doivent envoyer exactement cet en-tête et cette valeur (prérempli ici). |
 
 **Réponses**
 
 | Statut | Signification | Corps |
 |---|---|---|
-| `200` | OK | `application/json` : [`NotificationItem`](#schema-notificationitem) |
-| `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `401` | Non autorisé | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `403` | Interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `404` | Introuvable | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `429` | Trop de requêtes | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `200` | OK | `application/json` : [`NotificationItem`](#schema-notificationitem) |
+| `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `401` | Non autorisé | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `403` | Interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `404` | Introuvable | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `429` | Trop de requêtes | `application/problem+json` : [détails du problème](../errors#the-format) |
 
 **Exemple**
 
@@ -102,31 +102,31 @@ curl -X POST \
 
 ## `GET /api/v1/monitoring/projects/{projectId}/indexing` {#get-monitoring-projects-projectid-indexing}
 
-Statistiques d'indexation d'un projet : fichiers, contenu, durées, débit, fraîcheur, modèle d'embedding, estimation de réindexation et historique des performances des exécutions.
+Statistiques d'indexation d'un projet : fichiers, contenu, durées, débit, fraîcheur, modèle d'embedding, estimation de réindexation et historique des performances des exécutions.
 
 | | |
 |---|---|
-| Accès | Session : un utilisateur connecté. Les points de terminaison d'un projet vérifient également l'autorisation sur ce projet ([qui peut appeler quoi](../authentication#who-may-call-what)). |
-| Authentification | Session du navigateur (cookie `ContextIndex.Auth`) uniquement : les clés d'API et les jetons OAuth reçoivent `403` |
-| Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
+| Accès | Session : un utilisateur connecté. Les points de terminaison d'un projet vérifient également l'autorisation sur ce projet ([qui peut appeler quoi](../authentication#who-may-call-what)). |
+| Authentification | Session du navigateur (cookie `ContextIndex.Auth`) uniquement : les clés d'API et les jetons OAuth reçoivent `403` |
+| Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
 
 **Paramètres**
 
 | Nom | Emplacement | Type | Obligatoire | Valeur par défaut | Description |
 |---|---|---|---|---|---|
 | `projectId` | chemin | chaîne | oui |  | Id du projet (slug en minuscules, l'id affiché sous Projets). |
-| `history` | requête | entier (int32) | non | `50` | Nombre d'exécutions récentes dans l'historique des performances.<br/>Plage : de 1 à la limite du serveur. |
+| `history` | requête | entier (int32) | non | `50` | Nombre d'exécutions récentes dans l'historique des performances.<br/>Plage : de 1 à la limite du serveur. |
 
 **Réponses**
 
 | Statut | Signification | Corps |
 |---|---|---|
-| `200` | OK | `application/json` : [`ProjectIndexingAnalytics`](#schema-projectindexinganalytics) |
-| `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `401` | Non autorisé | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `403` | Interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `404` | Introuvable | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `429` | Trop de requêtes | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `200` | OK | `application/json` : [`ProjectIndexingAnalytics`](#schema-projectindexinganalytics) |
+| `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `401` | Non autorisé | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `403` | Interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `404` | Introuvable | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `429` | Trop de requêtes | `application/problem+json` : [détails du problème](../errors#the-format) |
 
 **Exemple**
 
@@ -137,13 +137,13 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 ## `GET /api/v1/monitoring/projects/{projectId}/quality` {#get-monitoring-projects-projectid-quality}
 
-Rapport de qualité des connaissances : relations non résolues, références de documents cassées, problèmes de hiérarchie, entités en double et non documentées.
+Rapport de qualité des connaissances : relations non résolues, références de documents cassées, problèmes de hiérarchie, entités en double et non documentées.
 
 | | |
 |---|---|
-| Accès | Session : un utilisateur connecté. Les points de terminaison d'un projet vérifient également l'autorisation sur ce projet ([qui peut appeler quoi](../authentication#who-may-call-what)). |
-| Authentification | Session du navigateur (cookie `ContextIndex.Auth`) uniquement : les clés d'API et les jetons OAuth reçoivent `403` |
-| Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
+| Accès | Session : un utilisateur connecté. Les points de terminaison d'un projet vérifient également l'autorisation sur ce projet ([qui peut appeler quoi](../authentication#who-may-call-what)). |
+| Authentification | Session du navigateur (cookie `ContextIndex.Auth`) uniquement : les clés d'API et les jetons OAuth reçoivent `403` |
+| Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
 
 **Paramètres**
 
@@ -155,12 +155,12 @@ Rapport de qualité des connaissances : relations non résolues, références de
 
 | Statut | Signification | Corps |
 |---|---|---|
-| `200` | OK | `application/json` : [`KnowledgeQualityReport`](#schema-knowledgequalityreport) |
-| `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `401` | Non autorisé | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `403` | Interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `404` | Introuvable | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `429` | Trop de requêtes | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `200` | OK | `application/json` : [`KnowledgeQualityReport`](#schema-knowledgequalityreport) |
+| `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `401` | Non autorisé | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `403` | Interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `404` | Introuvable | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `429` | Trop de requêtes | `application/problem+json` : [détails du problème](../errors#the-format) |
 
 **Exemple**
 
@@ -171,34 +171,34 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 ## `GET /api/v1/monitoring/projects/{projectId}/usage` {#get-monitoring-projects-projectid-usage}
 
-Utilisation de l'API HTTP et de MCP par un projet (plage 15m … 1y, ou from/to ; opérations et codes de statut, sans ventilation par utilisateur ni par clé).
+Utilisation de l'API HTTP et de MCP par un projet (plage 15m … 1y, ou from/to ; opérations et codes de statut, sans ventilation par utilisateur ni par clé).
 
 | | |
 |---|---|
-| Accès | Session : un utilisateur connecté. Les points de terminaison d'un projet vérifient également l'autorisation sur ce projet ([qui peut appeler quoi](../authentication#who-may-call-what)). |
-| Authentification | Session du navigateur (cookie `ContextIndex.Auth`) uniquement : les clés d'API et les jetons OAuth reçoivent `403` |
-| Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
+| Accès | Session : un utilisateur connecté. Les points de terminaison d'un projet vérifient également l'autorisation sur ce projet ([qui peut appeler quoi](../authentication#who-may-call-what)). |
+| Authentification | Session du navigateur (cookie `ContextIndex.Auth`) uniquement : les clés d'API et les jetons OAuth reçoivent `403` |
+| Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
 
 **Paramètres**
 
 | Nom | Emplacement | Type | Obligatoire | Valeur par défaut | Description |
 |---|---|---|---|---|---|
 | `projectId` | chemin | chaîne | oui |  | Id du projet (slug en minuscules, l'id affiché sous Projets). |
-| `range` | requête | chaîne | non | `24h` | Fenêtre temporelle se terminant maintenant (ou indiquez from et to à la place).<br/>Valeurs courantes :<br/>- `15m`: 15 dernières minutes<br/>- `1h`: Dernière heure<br/>- `6h`: 6 dernières heures<br/>- `24h`: 24 dernières heures<br/>- `7d`: 7 derniers jours<br/>- `30d`: 30 derniers jours<br/>- `90d`: 90 derniers jours<br/>- `1y`: Dernière année |
-| `groupBy` | requête | chaîne | non | `operation` | Dimension de regroupement (aucune donnée par utilisateur ou par clé).<br/>Valeurs courantes :<br/>- `operation`: Point de terminaison ou outil MCP<br/>- `status`: Code de statut HTTP<br/>- `statusClass`: 2xx, 4xx, 5xx<br/>- `channel`: api, mcp-http, mcp<br/>- `transport`: HTTP ou stdio |
+| `range` | requête | chaîne | non | `24h` | Fenêtre temporelle se terminant maintenant (ou indiquez from et to à la place).<br/>Valeurs courantes :<br/>- `15m`: 15 dernières minutes<br/>- `1h`: Dernière heure<br/>- `6h`: 6 dernières heures<br/>- `24h`: 24 dernières heures<br/>- `7d`: 7 derniers jours<br/>- `30d`: 30 derniers jours<br/>- `90d`: 90 derniers jours<br/>- `1y`: Dernière année |
+| `groupBy` | requête | chaîne | non | `operation` | Dimension de regroupement (aucune donnée par utilisateur ou par clé).<br/>Valeurs courantes :<br/>- `operation`: Point de terminaison ou outil MCP<br/>- `status`: Code de statut HTTP<br/>- `statusClass`: 2xx, 4xx, 5xx<br/>- `channel`: api, mcp-http, mcp<br/>- `transport`: HTTP ou stdio |
 | `from` | requête | chaîne (date-time) | non |  | Début de la fenêtre temporelle (ISO 8601, UTC recommandé). |
-| `to` | requête | chaîne (date-time) | non |  | Fin de la fenêtre temporelle (ISO 8601) ; par défaut, maintenant. |
+| `to` | requête | chaîne (date-time) | non |  | Fin de la fenêtre temporelle (ISO 8601) ; par défaut, maintenant. |
 
 **Réponses**
 
 | Statut | Signification | Corps |
 |---|---|---|
-| `200` | OK | `application/json` : [`RequestAnalytics`](#schema-requestanalytics) |
-| `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `401` | Non autorisé | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `403` | Interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `404` | Introuvable | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `429` | Trop de requêtes | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `200` | OK | `application/json` : [`RequestAnalytics`](#schema-requestanalytics) |
+| `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `401` | Non autorisé | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `403` | Interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `404` | Introuvable | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `429` | Trop de requêtes | `application/problem+json` : [détails du problème](../errors#the-format) |
 
 **Exemple**
 
@@ -213,34 +213,34 @@ Exécutions d'indexation des projets lisibles avec la durée des phases, filtrab
 
 | | |
 |---|---|
-| Accès | Session : un utilisateur connecté. Les points de terminaison d'un projet vérifient également l'autorisation sur ce projet ([qui peut appeler quoi](../authentication#who-may-call-what)). |
-| Authentification | Session du navigateur (cookie `ContextIndex.Auth`) uniquement : les clés d'API et les jetons OAuth reçoivent `403` |
-| Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
+| Accès | Session : un utilisateur connecté. Les points de terminaison d'un projet vérifient également l'autorisation sur ce projet ([qui peut appeler quoi](../authentication#who-may-call-what)). |
+| Authentification | Session du navigateur (cookie `ContextIndex.Auth`) uniquement : les clés d'API et les jetons OAuth reçoivent `403` |
+| Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
 
 **Paramètres**
 
 | Nom | Emplacement | Type | Obligatoire | Valeur par défaut | Description |
 |---|---|---|---|---|---|
 | `projectId` | requête | chaîne | non |  | Uniquement ce projet (id du projet). Omettez-le pour tous les projets auxquels vous avez accès. |
-| `status` | requête | chaîne | non |  | Uniquement les exécutions ayant ce statut.<br/>Valeurs courantes :<br/>- `Queued`: En attente<br/>- `Running`: En cours<br/>- `Succeeded`: Terminé<br/>- `CompletedWithErrors`: Terminé avec des erreurs de fichiers<br/>- `Failed`: Échec<br/>- `Cancelled`: Annulé<br/>- `Interrupted`: Interrompu par un redémarrage |
-| `trigger` | requête | chaîne | non |  | Uniquement les exécutions démarrées de cette manière.<br/>Valeurs courantes :<br/>- `Manual`: Interface<br/>- `Schedule`: Intervalle<br/>- `Watch`: Surveillance des fichiers<br/>- `Startup`: Démarrage du serveur<br/>- `Api`: API HTTP<br/>- `Cli`: Ligne de commande<br/>- `ConfigurationChange`: Modification de la configuration du projet<br/>- `StorageMigration`: Changement de base de données |
+| `status` | requête | chaîne | non |  | Uniquement les exécutions ayant ce statut.<br/>Valeurs courantes :<br/>- `Queued`: En attente<br/>- `Running`: En cours<br/>- `Succeeded`: Terminé<br/>- `CompletedWithErrors`: Terminé avec des erreurs de fichiers<br/>- `Failed`: Échec<br/>- `Cancelled`: Annulé<br/>- `Interrupted`: Interrompu par un redémarrage |
+| `trigger` | requête | chaîne | non |  | Uniquement les exécutions démarrées de cette manière.<br/>Valeurs courantes :<br/>- `Manual`: Interface<br/>- `Schedule`: Intervalle<br/>- `Watch`: Surveillance des fichiers<br/>- `Startup`: Démarrage du serveur<br/>- `Api`: API HTTP<br/>- `Cli`: Ligne de commande<br/>- `ConfigurationChange`: Modification de la configuration du projet<br/>- `StorageMigration`: Changement de base de données |
 | `from` | requête | chaîne (date-time) | non |  | Début de la fenêtre temporelle (ISO 8601, UTC recommandé). |
-| `to` | requête | chaîne (date-time) | non |  | Fin de la fenêtre temporelle (ISO 8601) ; par défaut, maintenant. |
+| `to` | requête | chaîne (date-time) | non |  | Fin de la fenêtre temporelle (ISO 8601) ; par défaut, maintenant. |
 | `file` | requête | chaîne | non |  | Uniquement les entrées de ce fichier (chemin, ou partie de celui-ci). |
 | `fullRebuild` | requête | booléen | non | `false` | Relire tous les fichiers au lieu des seuls fichiers modifiés. |
-| `offset` | requête | entier (int32) | non | `0` | Nombre d'éléments à ignorer (pagination).<br/>Plage : de 0 à la limite du serveur. |
-| `limit` | requête | entier (int32) | non |  | Nombre maximal d'éléments à renvoyer.<br/>Plage : de 1 à la limite du serveur. |
+| `offset` | requête | entier (int32) | non | `0` | Nombre d'éléments à ignorer (pagination).<br/>Plage : de 0 à la limite du serveur. |
+| `limit` | requête | entier (int32) | non |  | Nombre maximal d'éléments à renvoyer.<br/>Plage : de 1 à la limite du serveur. |
 
 **Réponses**
 
 | Statut | Signification | Corps |
 |---|---|---|
-| `200` | OK | `application/json` : [`IndexRunPage`](#schema-indexrunpage) |
-| `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `401` | Non autorisé | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `403` | Interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `404` | Introuvable | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `429` | Trop de requêtes | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `200` | OK | `application/json` : [`IndexRunPage`](#schema-indexrunpage) |
+| `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `401` | Non autorisé | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `403` | Interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `404` | Introuvable | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `429` | Trop de requêtes | `application/problem+json` : [détails du problème](../errors#the-format) |
 
 **Exemple**
 
@@ -251,13 +251,13 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 ## `GET /api/v1/monitoring/indexing/runs/{runId}` {#get-monitoring-indexing-runs-runid}
 
-Une exécution d'indexation : métriques, durées, progression en direct et nombre de diagnostics.
+Une exécution d'indexation : métriques, durées, progression en direct et nombre de diagnostics.
 
 | | |
 |---|---|
-| Accès | Session : un utilisateur connecté. Les points de terminaison d'un projet vérifient également l'autorisation sur ce projet ([qui peut appeler quoi](../authentication#who-may-call-what)). |
-| Authentification | Session du navigateur (cookie `ContextIndex.Auth`) uniquement : les clés d'API et les jetons OAuth reçoivent `403` |
-| Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
+| Accès | Session : un utilisateur connecté. Les points de terminaison d'un projet vérifient également l'autorisation sur ce projet ([qui peut appeler quoi](../authentication#who-may-call-what)). |
+| Authentification | Session du navigateur (cookie `ContextIndex.Auth`) uniquement : les clés d'API et les jetons OAuth reçoivent `403` |
+| Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
 
 **Paramètres**
 
@@ -269,12 +269,12 @@ Une exécution d'indexation : métriques, durées, progression en direct et nomb
 
 | Statut | Signification | Corps |
 |---|---|---|
-| `200` | OK | `application/json` : [`IndexRunDetail`](#schema-indexrundetail) |
-| `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `401` | Non autorisé | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `403` | Interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `404` | Introuvable | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `429` | Trop de requêtes | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `200` | OK | `application/json` : [`IndexRunDetail`](#schema-indexrundetail) |
+| `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `401` | Non autorisé | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `403` | Interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `404` | Introuvable | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `429` | Trop de requêtes | `application/problem+json` : [détails du problème](../errors#the-format) |
 
 **Exemple**
 
@@ -285,37 +285,37 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 ## `GET /api/v1/monitoring/indexing/runs/{runId}/log` {#get-monitoring-indexing-runs-runid-log}
 
-Journal chronologique et consultable d'une exécution d'indexation (Debug/Information/Warning/Error ; filtre par niveau, étape, fichier et texte).
+Journal chronologique et consultable d'une exécution d'indexation (Debug/Information/Warning/Error ; filtre par niveau, étape, fichier et texte).
 
 | | |
 |---|---|
-| Accès | Session : un utilisateur connecté. Les points de terminaison d'un projet vérifient également l'autorisation sur ce projet ([qui peut appeler quoi](../authentication#who-may-call-what)). |
-| Authentification | Session du navigateur (cookie `ContextIndex.Auth`) uniquement : les clés d'API et les jetons OAuth reçoivent `403` |
-| Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
+| Accès | Session : un utilisateur connecté. Les points de terminaison d'un projet vérifient également l'autorisation sur ce projet ([qui peut appeler quoi](../authentication#who-may-call-what)). |
+| Authentification | Session du navigateur (cookie `ContextIndex.Auth`) uniquement : les clés d'API et les jetons OAuth reçoivent `403` |
+| Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
 
 **Paramètres**
 
 | Nom | Emplacement | Type | Obligatoire | Valeur par défaut | Description |
 |---|---|---|---|---|---|
 | `runId` | chemin | chaîne (uuid) | oui |  | Id de l'exécution d'indexation. |
-| `level` | requête | chaîne | non |  | Niveau de journalisation minimal.<br/>Valeurs courantes :<br/>- `debug`: Tout<br/>- `information`: Information et au-dessus<br/>- `warning`: Avertissements et erreurs<br/>- `error`: Erreurs uniquement |
+| `level` | requête | chaîne | non |  | Niveau de journalisation minimal.<br/>Valeurs courantes :<br/>- `debug`: Tout<br/>- `information`: Information et au-dessus<br/>- `warning`: Avertissements et erreurs<br/>- `error`: Erreurs uniquement |
 | `stage` | requête | chaîne | non |  | Uniquement les entrées de cette étape d'indexation, par exemple read, analyze, embed ou store. |
 | `file` | requête | chaîne | non |  | Uniquement les entrées de ce fichier (chemin, ou partie de celui-ci). |
 | `q` | requête | chaîne | non |  | Uniquement les entrées dont le message ou le chemin contient ce texte (insensible à la casse). |
 | `descending` | requête | booléen | non | `false` | Entrées les plus récentes en premier. |
-| `offset` | requête | entier (int32) | non | `0` | Nombre d'éléments à ignorer (pagination).<br/>Plage : de 0 à la limite du serveur. |
-| `limit` | requête | entier (int32) | non |  | Nombre maximal d'éléments à renvoyer.<br/>Plage : de 1 à la limite du serveur. |
+| `offset` | requête | entier (int32) | non | `0` | Nombre d'éléments à ignorer (pagination).<br/>Plage : de 0 à la limite du serveur. |
+| `limit` | requête | entier (int32) | non |  | Nombre maximal d'éléments à renvoyer.<br/>Plage : de 1 à la limite du serveur. |
 
 **Réponses**
 
 | Statut | Signification | Corps |
 |---|---|---|
-| `200` | OK | `application/json` : [`IndexLogPage`](#schema-indexlogpage) |
-| `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `401` | Non autorisé | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `403` | Interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `404` | Introuvable | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `429` | Trop de requêtes | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `200` | OK | `application/json` : [`IndexLogPage`](#schema-indexlogpage) |
+| `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `401` | Non autorisé | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `403` | Interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `404` | Introuvable | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `429` | Trop de requêtes | `application/problem+json` : [détails du problème](../errors#the-format) |
 
 **Exemple**
 
@@ -330,17 +330,17 @@ Exporter le journal d'une exécution d'indexation en JSON ou CSV (chemins serveu
 
 | | |
 |---|---|
-| Accès | Session : un utilisateur connecté. Les points de terminaison d'un projet vérifient également l'autorisation sur ce projet ([qui peut appeler quoi](../authentication#who-may-call-what)). |
-| Authentification | Session du navigateur (cookie `ContextIndex.Auth`) uniquement : les clés d'API et les jetons OAuth reçoivent `403` |
-| Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
+| Accès | Session : un utilisateur connecté. Les points de terminaison d'un projet vérifient également l'autorisation sur ce projet ([qui peut appeler quoi](../authentication#who-may-call-what)). |
+| Authentification | Session du navigateur (cookie `ContextIndex.Auth`) uniquement : les clés d'API et les jetons OAuth reçoivent `403` |
+| Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
 
 **Paramètres**
 
 | Nom | Emplacement | Type | Obligatoire | Valeur par défaut | Description |
 |---|---|---|---|---|---|
 | `runId` | chemin | chaîne (uuid) | oui |  | Id de l'exécution d'indexation. |
-| `format` | requête | chaîne, l'une des valeurs `json`, `csv` | non | `json` | Format d'export.<br/>Valeurs autorisées :<br/>- `json`: Tableau JSON<br/>- `csv`: CSV avec une ligne d'en-tête |
-| `level` | requête | chaîne | non |  | Niveau de journalisation minimal.<br/>Valeurs courantes :<br/>- `debug`: Tout<br/>- `information`: Information et au-dessus<br/>- `warning`: Avertissements et erreurs<br/>- `error`: Erreurs uniquement |
+| `format` | requête | chaîne, l'une des valeurs `json`, `csv` | non | `json` | Format d'export.<br/>Valeurs autorisées :<br/>- `json`: Tableau JSON<br/>- `csv`: CSV avec une ligne d'en-tête |
+| `level` | requête | chaîne | non |  | Niveau de journalisation minimal.<br/>Valeurs courantes :<br/>- `debug`: Tout<br/>- `information`: Information et au-dessus<br/>- `warning`: Avertissements et erreurs<br/>- `error`: Erreurs uniquement |
 | `stage` | requête | chaîne | non |  | Uniquement les entrées de cette étape d'indexation, par exemple read, analyze, embed ou store. |
 | `file` | requête | chaîne | non |  | Uniquement les entrées de ce fichier (chemin, ou partie de celui-ci). |
 | `q` | requête | chaîne | non |  | Uniquement les entrées dont le message ou le chemin contient ce texte (insensible à la casse). |
@@ -349,12 +349,12 @@ Exporter le journal d'une exécution d'indexation en JSON ou CSV (chemins serveu
 
 | Statut | Signification | Corps |
 |---|---|---|
-| `200` | OK | `application/json` : chaîne<br/>`text/csv` : chaîne |
-| `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `401` | Non autorisé | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `403` | Interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `404` | Introuvable | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `429` | Trop de requêtes | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `200` | OK | `application/json` : chaîne<br/>`text/csv` : chaîne |
+| `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `401` | Non autorisé | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `403` | Interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `404` | Introuvable | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `429` | Trop de requêtes | `application/problem+json` : [détails du problème](../errors#the-format) |
 
 **Exemple**
 
@@ -369,10 +369,10 @@ Mettre en file d'attente une exécution qui retente les fichiers en échec d'une
 
 | | |
 |---|---|
-| Accès | Session : un utilisateur connecté. Les points de terminaison d'un projet vérifient également l'autorisation sur ce projet ([qui peut appeler quoi](../authentication#who-may-call-what)). |
-| Authentification | Session du navigateur (cookie `ContextIndex.Auth`) uniquement : les clés d'API et les jetons OAuth reçoivent `403` |
+| Accès | Session : un utilisateur connecté. Les points de terminaison d'un projet vérifient également l'autorisation sur ce projet ([qui peut appeler quoi](../authentication#who-may-call-what)). |
+| Authentification | Session du navigateur (cookie `ContextIndex.Auth`) uniquement : les clés d'API et les jetons OAuth reçoivent `403` |
 | En-tête CSRF | `X-Requested-With: ContextIndex` avec la session du navigateur ([pourquoi](../authentication#the-csrf-header)) |
-| Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
+| Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
 
 **Paramètres**
 
@@ -380,19 +380,19 @@ Mettre en file d'attente une exécution qui retente les fichiers en échec d'une
 |---|---|---|---|---|---|
 | `runId` | chemin | chaîne (uuid) | oui |  | Id de l'exécution d'indexation. |
 | `fullRebuild` | requête | booléen | non | `false` | Relire tous les fichiers au lieu des seuls fichiers modifiés. |
-| `X-Requested-With` | en-tête | chaîne, l'une des valeurs `ContextIndex` | oui | `ContextIndex` | Protection CSRF de la session du navigateur : les requêtes qui modifient l'état doivent envoyer exactement cet en-tête et cette valeur (prérempli ici). |
+| `X-Requested-With` | en-tête | chaîne, l'une des valeurs `ContextIndex` | oui | `ContextIndex` | Protection CSRF de la session du navigateur : les requêtes qui modifient l'état doivent envoyer exactement cet en-tête et cette valeur (prérempli ici). |
 
 **Réponses**
 
 | Statut | Signification | Corps |
 |---|---|---|
-| `202` | Accepté | `application/json` : [`RetryFailedResult`](#schema-retryfailedresult) |
-| `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `401` | Non autorisé | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `403` | Interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `404` | Introuvable | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `409` | Conflit | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `429` | Trop de requêtes | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `202` | Accepté | `application/json` : [`RetryFailedResult`](#schema-retryfailedresult) |
+| `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `401` | Non autorisé | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `403` | Interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `404` | Introuvable | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `409` | Conflit | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `429` | Trop de requêtes | `application/problem+json` : [détails du problème](../errors#the-format) |
 
 **Exemple**
 

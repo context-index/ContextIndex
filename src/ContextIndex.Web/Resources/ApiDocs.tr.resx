@@ -30,7 +30,7 @@
   <data name="A_class_fae59b0a" xml:space="preserve"><value>Bir sınıf</value></data>
   <data name="A_committed_branch_tag_28448226" xml:space="preserve"><value>Commit edilmiş bir dal, etiket veya commit.</value></data>
   <data name="A_concept_in_natural_aac0c6ff" xml:space="preserve"><value>Doğal dilde bir kavram</value></data>
-  <data name="A_conversation_with_its_8c691cfa" xml:space="preserve"><value>İletileri, kanıtları ve doğrulanmış atıflarıyla birlikte bir konuşma. Çağıranın artık okuyamadığı projelere ait kanıtlar gizlenir.</value></data>
+  <data name="A_conversation_with_its_8c691cfa" xml:space="preserve"><value>Mesajları, kanıtları ve doğrulanmış atıflarıyla birlikte bir konuşma. Çağıranın artık okuyamadığı projelere ait kanıtlar gizlenir.</value></data>
   <data name="A_custom_profile_7b0267da" xml:space="preserve"><value>Özel bir profil</value></data>
   <data name="A_documentation_folder_93a404a7" xml:space="preserve"><value>Bir dokümantasyon klasörü</value></data>
   <data name="A_documentation_project_86edc024" xml:space="preserve"><value>Bir dokümantasyon projesi</value></data>
@@ -188,7 +188,7 @@
   <data name="Defaults_610b7468" xml:space="preserve"><value>Varsayılanlar</value></data>
   <data name="Defaults_stored_secrets_are_9ecc6314" xml:space="preserve"><value>Varsayılanlar (kayıtlı gizli değerler korunur)</value></data>
   <data name="Delete_a_client_and_34295bac" xml:space="preserve"><value>Bir istemciyi sil; onayları ve token'ları iptal edilir.</value></data>
-  <data name="Delete_a_conversation_with_432e2dcb" xml:space="preserve"><value>Bir konuşmayı tüm iletileriyle birlikte sil.</value></data>
+  <data name="Delete_a_conversation_with_432e2dcb" xml:space="preserve"><value>Bir konuşmayı tüm mesajlarıyla birlikte sil.</value></data>
   <data name="Delete_a_project_and_1d03872e" xml:space="preserve"><value>Bir projeyi ve dizin verilerini sil (kaynak dosyalara asla dokunulmaz).</value></data>
   <data name="Delete_a_reference_query_6f853ec2" xml:space="preserve"><value>Bir referans sorgusunu sil.</value></data>
   <data name="Delete_all_conversations_of_4b22d95b" xml:space="preserve"><value>Çağıranın tüm konuşmalarını sil.</value></data>
@@ -221,7 +221,7 @@
   <data name="Download_a_sanitized_diagnostics_89ebdc5b" xml:space="preserve"><value>Arındırılmış bir tanılama paketi indir: format=zip (varsayılan: diagnostics.json ve CSV dosyaları), html (bağımsız bir rapor) veya pdf (aynı rapor). Her biçimde aynı gizleme uygulanır.</value></data>
   <data name="Download_and_verify_SHA256SUMS_a8176d9c" xml:space="preserve"><value>Denetlenmiş bir sürümün bu platforma ait arşivini indir ve doğrula (SHA256SUMS, boyut, izin verilen HTTPS sunucuları). Arşivi asla kurmaz.</value></data>
   <data name="E_mail_2550d962" xml:space="preserve"><value>E-posta</value></data>
-  <data name="Each_SSE_event_carries_f011c029" xml:space="preserve"><value>Her SSE olayı bir JSON ChatStreamEvent taşır. Önce soru kaydedilir; yanıt akış bittiğinde kaydedilir (istemci bağlantıyı kestiğinde veya akışı durdurduğunda da: status stopped). uiLanguage (isteğe bağlı, iki harfli kod) kısa veya belirsiz sorular için kullanılan dildir; kullanıcının istediği bir dil konuşma boyunca korunur. projectSearch ile salt okunur proje araçları proje verisi ekler ([D1], ...: kapsamdaki projeler, istatistikler, varlıklar, dosyalar, alıntılar; tool olayları). showReasoning ile akıl yürüten modeller düşünme sürecini reasoning olayları olarak akıtır (bu süreç asla yanıtın parçası değildir). Yanıtın neleri kullandığı konuşmaya bağlıdır: genel sohbet (her zaman), projectSearch (proje pasajları [P1], [P2], ...), webSearch (web sonuçları [W1], ... - yalnızca bir yönetici web aramasını etkinleştirdiyse) ve hafıza notları ([M1], [M2]). Atıflar, modele verilen içeriğe göre doğrulanır; bilinmeyen kimlikler invalidCitations olarak listelenir. Son ileti attribution bilgisini taşır: her paragrafın kaynağı (project, web, memory, model, mixed), ilgili projeler ve alan adlarıyla birlikte, ayrıca bir özet. projectSearch olmadan, kullanıcının kendi projeleri hakkındaki bir soru modele verilmez: akış bir consent-required olayı (okunabilir projeleri ve nelerin okunacağını listeleyen bir erişim isteği) ve done ile biter; POST .../messages/{messageId}/consent çağrısından sonra consentMessageId bu isteği yanıtlar. Akış başlamadan önceki hatalar problem yanıtlarıdır (404 bilinmeyen konuşma, 409 devre dışı sohbet / kullanılamayan model / zaten devam eden bir üretim, 400 geçersiz soru).</value></data>
+  <data name="Each_SSE_event_carries_f011c029" xml:space="preserve"><value>Her SSE olayı bir JSON ChatStreamEvent taşır. Önce soru kaydedilir; yanıt akış bittiğinde kaydedilir (istemci bağlantıyı kestiğinde veya akışı durdurduğunda da: status stopped). uiLanguage (isteğe bağlı, iki harfli kod) kısa veya belirsiz sorular için kullanılan dildir; kullanıcının istediği bir dil konuşma boyunca korunur. projectSearch ile salt okunur proje araçları proje verisi ekler ([D1], ...: kapsamdaki projeler, istatistikler, varlıklar, dosyalar, alıntılar; tool olayları). showReasoning ile akıl yürüten modeller düşünme sürecini reasoning olayları olarak akıtır (bu süreç asla yanıtın parçası değildir). Yanıtın neleri kullandığı konuşmaya bağlıdır: genel sohbet (her zaman), projectSearch (proje pasajları [P1], [P2], ...), webSearch (web sonuçları [W1], ... - yalnızca bir yönetici web aramasını etkinleştirdiyse) ve hafıza notları ([M1], [M2]). Atıflar, modele verilen içeriğe göre doğrulanır; bilinmeyen kimlikler invalidCitations olarak listelenir. Son mesaj attribution bilgisini taşır: her paragrafın kaynağı (project, web, memory, model, mixed), ilgili projeler ve alan adlarıyla birlikte, ayrıca bir özet. projectSearch olmadan, kullanıcının kendi projeleri hakkındaki bir soru modele verilmez: akış bir consent-required olayı (okunabilir projeleri ve nelerin okunacağını listeleyen bir erişim isteği) ve done ile biter; POST .../messages/{messageId}/consent çağrısından sonra consentMessageId bu isteği yanıtlar. Akış başlamadan önceki hatalar problem yanıtlarıdır (404 bilinmeyen konuşma, 409 devre dışı sohbet / kullanılamayan model / zaten devam eden bir üretim, 400 geçersiz soru).</value></data>
   <data name="Each_check_is_verified_9a29ac6b" xml:space="preserve"><value>Her denetimin sonucu verified, notPermitted, unknown veya failed olur. allowProvisioningProbe=true geçici bir veritabanının oluşturulup kaldırılmasına açıkça izin vermedikçe sunucuda hiçbir değişiklik yapılmaz.</value></data>
   <data name="Edit_or_replace_the_9c61f66e" xml:space="preserve"><value>Bağlantı profilini düzenle veya değiştir (boş parola kayıtlı olanı korur; version eşzamanlı düzenlemelere karşı koruma sağlar).</value></data>
   <data name="Effective_source_folder_policy_53c22459" xml:space="preserve"><value>Geçerli kaynak klasör politikası (izin verilen kök dizinler, reddedilen veri dizini, uzak sunucular) ve bu politikayı ihlal eden kayıtlı klasörler, bunları düzelten yapılandırmayla birlikte.</value></data>
@@ -382,7 +382,7 @@
   <data name="Merge_identical_passages_found_72d236b9" xml:space="preserve"><value>Birden fazla projede bulunan aynı pasajları tek bir sonuçta birleştir.</value></data>
   <data name="Mermaid_flowchart_of_an_c4913db9" xml:space="preserve"><value>Bir gezgin görünümünün Mermaid akış şeması (dosyalar, mimari, bilgi, projeler arası).</value></data>
   <data name="Mermaid_relationship_diagram_b9bb43ce" xml:space="preserve"><value>Mermaid ilişki diyagramı.</value></data>
-  <data name="Message_id_the_answer_c34430ea" xml:space="preserve"><value>Konuşma içindeki ileti kimliği (yanıt).</value></data>
+  <data name="Message_id_the_answer_c34430ea" xml:space="preserve"><value>Konuşma içindeki mesaj kimliği (yanıt).</value></data>
   <data name="Method_calls_01ffc5d0" xml:space="preserve"><value>Metot çağrıları</value></data>
   <data name="Methods_and_functions_72be3156" xml:space="preserve"><value>Metotlar ve fonksiyonlar</value></data>
   <data name="Metrics_to_return_repeat_748afa33" xml:space="preserve"><value>Döndürülecek metrikler (tekrarlayın), örneğin host.cpu.percent, process.cpu.percent, host.memory.used_percent.</value></data>
@@ -436,7 +436,7 @@
   <data name="Only_documents_whose_path_46f08b67" xml:space="preserve"><value>Yalnızca yolu (source/relative/path) bu önekle başlayan belgeler.</value></data>
   <data name="Only_entries_of_this_96fa8307" xml:space="preserve"><value>Yalnızca bu dizinleme aşamasının kayıtları, örneğin read, analyze, embed veya store.</value></data>
   <data name="Only_entries_of_this_f7365ae7" xml:space="preserve"><value>Yalnızca bu dosyanın kayıtları (yol veya yolun bir kısmı).</value></data>
-  <data name="Only_entries_whose_message_26b18d98" xml:space="preserve"><value>Yalnızca iletisi veya yolu bu metni içeren kayıtlar (büyük/küçük harf duyarsız).</value></data>
+  <data name="Only_entries_whose_message_26b18d98" xml:space="preserve"><value>Yalnızca mesajı veya yolu bu metni içeren kayıtlar (büyük/küçük harf duyarsız).</value></data>
   <data name="Only_evidence_from_approved_fc923a1c" xml:space="preserve"><value>Yalnızca onaylı (merkezi olarak yönetilen) kaynak klasörlerden gelen kanıtlar; yerel çalışma kopyaları yok sayılır.</value></data>
   <data name="Only_evidence_from_committed_4dd84b01" xml:space="preserve"><value>Yalnızca commit edilmiş Git içeriğinden gelen kanıtlar; çalışma kopyalarındaki commit edilmemiş değişiklikler yok sayılır.</value></data>
   <data name="Only_facts_verified_from_9a364d62" xml:space="preserve"><value>Yalnızca koddan veya şemadan doğrulanmış olgular (çözümlenmiş semboller, yabancı anahtarlar).</value></data>
@@ -464,7 +464,7 @@
   <data name="Open_a_directory_100179d9" xml:space="preserve"><value>Bir dizini aç</value></data>
   <data name="Operations_dashboard_projects_knowledge_cdd7fa3c" xml:space="preserve"><value>İşlemler panosu: projeler, bilgi, dizin durumu, API/MCP etkinliği, kaynaklar, depolama ve açık bildirimler.</value></data>
   <data name="Order_of_the_Hugging_88c946e7" xml:space="preserve"><value>Hugging Face sonuçlarının sırası.</value></data>
-  <data name="Original_file_name_of_ef342238" xml:space="preserve"><value>Yüklenen paketin veya lisansın özgün dosya adı (iletiler ve denetim günlüğü için).</value></data>
+  <data name="Original_file_name_of_ef342238" xml:space="preserve"><value>Yüklenen paketin veya lisansın özgün dosya adı (mesajlar ve denetim günlüğü için).</value></data>
   <data name="Outgoing_and_incoming_default_4a7a036d" xml:space="preserve"><value>Giden ve gelen (varsayılan).</value></data>
   <data name="Package_format_dfbe2bef" xml:space="preserve"><value>Paket biçimi.</value></data>
   <data name="Paging_cursor_only_deliveries_eb89bea3" xml:space="preserve"><value>Sayfalama imleci: yalnızca bu kimlikten daha eski teslimler (önceki sayfanın nextBefore değeri).</value></data>
@@ -507,7 +507,7 @@
   <data name="Queue_an_indexing_run_37c37a2f" xml:space="preserve"><value>Yeni eklenen veya kaldırılan eklenti analizcilerinin dosyalarının yeniden analiz edilmesi için her proje adına bir dizinleme çalışması kuyruğa al.</value></data>
   <data name="Queue_an_indexing_run_55bfb24f" xml:space="preserve"><value>Bir dizinleme çalışması kuyruğa al.</value></data>
   <data name="Quiet_hours_22_00_4dfb9c5c" xml:space="preserve"><value>Berlin saatiyle 22:00-07:00 arası sessiz saatler</value></data>
-  <data name="Quiet_hours_minutes_after_fb0b66f9" xml:space="preserve"><value>Sessiz saatler (gece yarısından sonraki dakikalar, saat dilimi) ve iletilerin dili.</value></data>
+  <data name="Quiet_hours_minutes_after_fb0b66f9" xml:space="preserve"><value>Sessiz saatler (gece yarısından sonraki dakikalar, saat dilimi) ve mesajların dili.</value></data>
   <data name="Qwen_instruct_models_fd36d41d" xml:space="preserve"><value>Qwen instruct modelleri</value></data>
   <data name="Range_0_to_1_a7935811" xml:space="preserve"><value>Aralık: {0} ile {1} arası.</value></data>
   <data name="Rate_an_answer_as_da326487" xml:space="preserve"><value>Bir yanıtı yararlı ('up') veya yararlı değil ('down') olarak derecelendir; boş değer derecelendirmeyi kaldırır.</value></data>
@@ -796,7 +796,7 @@ sunucuda günlüğe kaydedilir ve genel bir **500** ile yanıtlanır.</value></d
   <data name="Export_off_defaults_otherwise_6b56f0a3" xml:space="preserve"><value>Dışa aktarım kapalı (diğerleri varsayılan)</value></data>
   <data name="First_day_yyyy_MM_2456f720" xml:space="preserve"><value>Dosyaların ilk günü (yyyy-MM-dd, UTC).</value></data>
   <data name="Folder_sizes_files_oldest_0652f251" xml:space="preserve"><value>Günlük deposunun klasörü, boyutları, dosyaları, en eski günü, boş alanı ve uyarıları.</value></data>
-  <data name="Full_text_entries_whose_e03de5b0" xml:space="preserve"><value>Tam metin: iletisi, özel durumu, kategorisi veya değerleri bu metni içeren kayıtlar (büyük/küçük harf duyarsız).</value></data>
+  <data name="Full_text_entries_whose_e03de5b0" xml:space="preserve"><value>Tam metin: mesajı, özel durumu, kategorisi veya değerleri bu metni içeren kayıtlar (büyük/küçük harf duyarsız).</value></data>
   <data name="Grafana_Cloud_with_an_3a45669b" xml:space="preserve"><value>Erişim token'ı ile Grafana Cloud</value></data>
   <data name="JSON_Lines_one_entry_049123b8" xml:space="preserve"><value>JSON Lines (satır başına bir kayıt)</value></data>
   <data name="Last_day_yyyy_MM_baea6650" xml:space="preserve"><value>Dosyaların son günü (yyyy-MM-dd, UTC).</value></data>
@@ -886,7 +886,7 @@ sunucuda günlüğe kaydedilir ve genel bir **500** ile yanıtlanır.</value></d
   <data name="Install_the_downloaded_DirectML_f0325ee3" xml:space="preserve"><value>İndirilen DirectML yeniden dağıtılabilir paketini, lisansı kabul edildikten sonra kurar (licenseAccepted ve indirmenin licenseSha256 değeri).</value></data>
   <data name="Only_when_the_overview_9086255f" xml:space="preserve"><value>Yalnızca genel bakıştaki directMl.canInstall true olduğunda. Paket yapılandırılmış NuGet akışından (ContextIndex:Embeddings:DirectMlFeed, varsayılan olarak nuget.org) gelir ve akışın kataloğundaki SHA-512 ile eşleşmelidir (nuget.org'da ayrıca ContextIndex'in beklediği hash ile); kurulana veya kaldırılana kadar veri dizininde bekler. Lisansı kabul etmek için licenseText'i gösterin ve licenseSha256 değerini kurulum uç noktasına gönderin.</value></data>
   <data name="Remove_the_installed_DirectML_0dded222" xml:space="preserve"><value>Kurulu DirectML yeniden dağıtılabilir paketini ve bekleyen bir indirmeyi kaldırır (yüklüyse bir sonraki başlatmada silinir; GPU embedding'leri yeniden Windows 11 gerektirir).</value></data>
-  <data name="refresh_true_detects_the_e9dded99" xml:space="preserve"><value>refresh=true GPU'ları yeniden algılar. Her seçenek burada çalışıp çalışamayacağını (enabled), aksi hâlde nedenini (unsupported-os, no-directml, directml-outdated, no-coreml, configuration-cpu, gpu-memory, integrated-fp16), çalıştığı ama genellikle daha yavaş olduğu ya da doğrulanmadığı yerlerde bir uyarıyı (integrated-gpu, cpu-model, untested-model, coreml-unverified) ve modelin onunla nerede çalışacağını gösterir. GPU kimlikleri kararlı kimliklerdir (gpu:&lt;id&gt;), sohbet modellerindekilerle aynıdır; adapterIndex DirectML'in aygıt kimliğidir; backend DirectML (Windows) veya CoreML'dir (Apple Silicon'lı macOS, tek aygıt gpu:coreml). directMl hangi DirectML kitaplığının kullanıldığını ve yeniden dağıtılabilir paketin gerekip gerekmediğini (Windows 10) belirtir.</value></data>
+  <data name="refresh_true_detects_the_e9dded99" xml:space="preserve"><value>refresh=true GPU'ları yeniden algılar. Her seçenek burada çalışıp çalışamayacağını (enabled), aksi hâlde nedenini (unsupported-os, no-directml, directml-outdated, no-coreml, configuration-cpu, gpu-memory, integrated-fp16), çalıştığı ama genellikle daha yavaş olduğu ya da doğrulanmadığı yerlerde bir uyarıyı (integrated-gpu, cpu-model, untested-model, coreml-unverified) ve modelin onunla nerede çalışacağını gösterir. GPU kimlikleri kararlı kimliklerdir (gpu:&lt;id&gt;), sohbet modellerindekilerle aynıdır; adapterIndex DirectML'in cihaz kimliğidir; backend DirectML (Windows) veya CoreML'dir (Apple Silicon'lı macOS, tek cihaz gpu:coreml). directMl hangi DirectML kitaplığının kullanıldığını ve yeniden dağıtılabilir paketin gerekip gerekmediğini (Windows 10) belirtir.</value></data>
   <data name="Accept_the_license_shown_ad18a06e" xml:space="preserve"><value>İndirmenin gösterdiği lisansı kabul et</value></data>
   <data name="Unload_the_model_of_4c2e7382" xml:space="preserve"><value>Yerel bir embedding profilinin modelini bellekten kaldırır ve belleğini serbest bırakır (denetim kaydı tutulur); bir sonraki kullanımda yeniden yüklenir.</value></data>
   <data name="Calls_that_run_now_988c762a" xml:space="preserve"><value>Çalışan çağrılar önce tamamlanır; ONNX Runtime oturumları ardından serbest bırakılır. Model yüklü değilse unloaded false olur. Embedding sunucularının profilleri (Ollama, OpenAI uyumlu) reddedilir.</value></data>
@@ -950,7 +950,7 @@ sunucuda günlüğe kaydedilir ve genel bir **500** ile yanıtlanır.</value></d
   <data name="No_limit_f7fcff0d" xml:space="preserve"><value>Sınır yok</value></data>
   <data name="API_versioning_rate_limits_91d28c23" xml:space="preserve"><value>[API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına</value></data>
   <data name="Plugin_administration_versioning_rate_6543b99d" xml:space="preserve"><value>[Eklenti yönetimi](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına</value></data>
-  <data name="Policy_0_rate_limits_169370c7" xml:space="preserve"><value>`{0}` ilkesi ([hız sınırları](../versioning#rate-limits))</value></data>
+  <data name="Policy_0_rate_limits_169370c7" xml:space="preserve"><value>`{0}` politikası ([hız sınırları](../versioning#rate-limits))</value></data>
   <data name="Schemas_bdae3cfc" xml:space="preserve"><value>Şemalar</value></data>
   <data name="The_JSON_objects_of_f61dbfb6" xml:space="preserve"><value>Bu sayfadaki istek ve yanıtların JSON nesneleri. Özellik adları `camelCase` biçimindedir; değeri `null` olan özellikler yanıtlara dahil edilmez.</value></data>
   <data name="Property_40040cb1" xml:space="preserve"><value>Özellik</value></data>
@@ -981,4 +981,9 @@ sunucuda günlüğe kaydedilir ve genel bir **500** ile yanıtlanır.</value></d
   <data name="0_1_b5e7ec28" xml:space="preserve"><value>{0}, {1}</value></data>
   <data name="0_1_d798c981" xml:space="preserve"><value>{0}; {1}</value></data>
   <data name="0_1_fb62fe2a" xml:space="preserve"><value>{0}: {1}</value></data>
+  <data name="Set_the_idle_time_862f64db" xml:space="preserve"><value>Yerel embedding modellerinin boşta kalma süresini ayarla: yüklü bir modelin bellekten kaldırılacağı kullanılmayan dakika sayısı (0: hiçbir zaman) veya yapılandırılmış varsayılan için null (denetlenir).</value></data>
+  <data name="At_most_10080_minutes_b0296d01" xml:space="preserve"><value>En fazla 10080 dakika (bir hafta). null, ContextIndex:Embeddings:IdleUnloadMinutes değerini kullanır (varsayılan 15). Yeniden başlatma gerekmeden bir dakika içinde geçerli olur; üzerinde çağrı çalışan bir model asla bellekten kaldırılmaz ve bir sonraki kullanım onu yeniden yükler.</value></data>
+  <data name="Unload_after_30_minutes_b82e9fcc" xml:space="preserve"><value>30 dakika kullanılmadıktan sonra bellekten kaldır</value></data>
+  <data name="Never_unload_automatically_41b436ad" xml:space="preserve"><value>Asla otomatik olarak bellekten kaldırma</value></data>
+  <data name="Use_the_configured_default_89e6b07d" xml:space="preserve"><value>Yapılandırılmış varsayılanı kullan</value></data>
 </root>

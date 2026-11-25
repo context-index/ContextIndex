@@ -328,6 +328,13 @@ public static class ApiEndpoints
             .WithDescription("Only options that can work for the profile's model on this machine are accepted (400 with the reason otherwise); profiles of embedding " +
                              "servers (Ollama, OpenAI-compatible) are refused, their hardware is chosen on the server.")
             .Produces<EmbeddingHardwareChangeResult>();
+        admin.MapPut("/embedding-hardware/idle-unload", async (HttpContext http, EmbeddingHardwareService service, SetEmbeddingIdleUnloadRequest request) =>
+                Results.Ok(await service.SetIdleUnloadAsync(await http.GetAccessScopeAsync(), request.Minutes, http.RequestAborted)))
+            .Audited("embedding-hardware.idle-unload-changed")
+            .WithSummary("Set the idle time of the local embedding models: minutes without use after which a loaded model is unloaded (0: never), or null for the configured default (audited).")
+            .WithDescription("At most 10080 minutes (a week). null uses ContextIndex:Embeddings:IdleUnloadMinutes (default 15). Applies within a minute, without a restart; " +
+                             "a model a call runs on is never unloaded, and the next use loads it again.")
+            .Produces<EmbeddingIdleUnloadResult>();
         admin.MapPost("/embedding-hardware/profiles/{id}/unload", async (HttpContext http, EmbeddingHardwareService service, string id) =>
                 Results.Ok(await service.UnloadAsync(await http.GetAccessScopeAsync(), id, http.RequestAborted)))
             .Audited("embedding-profile.model-unloaded")

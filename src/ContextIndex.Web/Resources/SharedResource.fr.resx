@@ -2276,14 +2276,14 @@
   <data name="Svc_PgDatabaseExists" xml:space="preserve"><value>Une base de données nommée '{0}' existe déjà sur le serveur.</value></data>
   <data name="NavUpdates" xml:space="preserve"><value>Mises à jour</value></data>
   <data name="NotifyUpdateAvailable" xml:space="preserve"><value>Mise à jour disponible : {0}</value></data>
-  <data name="NotifySecurityUpdateAvailable" xml:space="preserve"><value>Mise à jour de sécurité disponible : {0}</value></data>
+  <data name="NotifySecurityUpdateAvailable" xml:space="preserve"><value>Mise à jour de sécurité disponible : {0}</value></data>
   <data name="UpdBadge" xml:space="preserve"><value>Nouveau</value></data>
   <data name="UpdSubtitle" xml:space="preserve"><value>Version installée, vérification facultative des mises à jour et instructions de mise à niveau</value></data>
   <data name="UpdCheckNow" xml:space="preserve"><value>Vérifier maintenant</value></data>
   <data name="UpdLoadFailed" xml:space="preserve"><value>L'état des mises à jour n'a pas pu être chargé.</value></data>
   <data name="UpdDisabledByConfiguration" xml:space="preserve"><value>Les vérifications de mises à jour sont désactivées par la configuration du serveur (ContextIndex:Updates:Allowed=false). Aucune connexion sortante n'est établie.</value></data>
   <data name="UpdAvailable" xml:space="preserve"><value>ContextIndex {0} est disponible. Installée : {1}.</value></data>
-  <data name="UpdSecurityAvailable" xml:space="preserve"><value>ContextIndex {0} est disponible et ses notes de version mentionnent des correctifs de sécurité. Installée : {1}. Prévoyez la mise à jour rapidement.</value></data>
+  <data name="UpdSecurityAvailable" xml:space="preserve"><value>ContextIndex {0} est disponible et ses notes de version mentionnent des correctifs de sécurité. Installée : {1}. Prévoyez la mise à jour rapidement.</value></data>
   <data name="UpdNeverChecked" xml:space="preserve"><value>Aucune vérification n'a encore été effectuée. La vérification périodique est activée ; utilisez « Vérifier maintenant » pour vérifier immédiatement.</value></data>
   <data name="UpdOffByDefault" xml:space="preserve"><value>La vérification des mises à jour est désactivée : ContextIndex n'établit aucune connexion sortante pour les mises à jour tant que vous ne l'activez pas ci-dessous ou que vous n'appuyez pas sur « Vérifier maintenant ».</value></data>
   <data name="UpdUpToDate" xml:space="preserve"><value>ContextIndex {0} est à jour.</value></data>
@@ -3677,7 +3677,7 @@
   <data name="RnBadgeSecurity" xml:space="preserve"><value>Sécurité</value></data>
   <data name="RnNoticeTitle" xml:space="preserve"><value>ContextIndex a été mis à jour vers {0}</value></data>
   <data name="RnNoticeOpen" xml:space="preserve"><value>Découvrir les nouveautés</value></data>
-  <data name="RnNewSince" xml:space="preserve"><value>Nouveautés depuis votre dernière visite : les notes des versions postérieures à {0} sont signalées ci-dessous. Nouvelles versions : {1}.</value></data>
+  <data name="RnNewSince" xml:space="preserve"><value>Nouveautés depuis votre dernière visite : les notes des versions postérieures à {0} sont signalées ci-dessous. Nouvelles versions : {1}.</value></data>
   <data name="RnNewForYou" xml:space="preserve"><value>Nouveau pour vous</value></data>
   <data name="RnNoticeDismiss" xml:space="preserve"><value>Fermer l'avis de mise à jour</value></data>
   <data name="RnVersionLinkTitle" xml:space="preserve"><value>Notes de cette version</value></data>
@@ -4741,7 +4741,7 @@
   <data name="UsageStatsPurpose" xml:space="preserve"><value>Utilisées uniquement à des fins statistiques et pour améliorer le produit.</value></data>
   <data name="UsageStatsHow" xml:space="preserve"><value>ContextIndex compte localement par heure et envoie les comptages une fois par jour en un seul rapport.</value></data>
   <data name="UsageStatsWhatTitle" xml:space="preserve"><value>Ce qui est envoyé</value></data>
-  <data name="UsageStatsWhat" xml:space="preserve"><value>Des comptages horaires (recherches par mode, requêtes de l'API HTTP par domaine, appels d'outils MCP, exécutions d'indexation, fragments vectorisés et leurs jetons, réponses du chat et jetons générés, chargements des modèles locaux par placement et classe de taille du modèle, téléchargements de modèles d'embedding par source : catalogue ou Hugging Face, classes de vitesse d'embedding par classe d'appareil, modèle et précision), les identifiants de catalogue des modèles utilisés (un modèle de Hugging Face uniquement comme « huggingface », jamais sous son nom) et des classes de cette installation : version, système d'exploitation, cœurs de processeur, mémoire, fabricant et classe du GPU, modèles de chat locaux par réglage de placement, modèles d'embedding locaux par choix de matériel, classe d'appareil et raison d'un repli, type de base de données, nombre de projets et totaux approximatifs des fichiers indexés.</value></data>
+  <data name="UsageStatsWhat" xml:space="preserve"><value>Des comptages horaires (recherches par mode, requêtes de l'API HTTP par domaine, appels d'outils MCP, exécutions d'indexation, fragments vectorisés et leurs jetons, réponses du chat et jetons générés, chargements des modèles locaux par placement et classe de taille du modèle, téléchargements de modèles d'embedding par source : catalogue ou Hugging Face, classes de vitesse d'embedding par classe d'appareil, modèle et précision), les identifiants de catalogue des modèles utilisés (un modèle de Hugging Face uniquement comme « huggingface », jamais sous son nom) et des classes de cette installation : version, système d'exploitation, cœurs de processeur, mémoire, fabricant et classe du GPU, modèles de chat locaux par réglage de placement, modèles d'embedding locaux par choix de matériel, classe d'appareil et raison d'un repli, type de base de données, nombre de projets et totaux approximatifs des fichiers indexés.</value></data>
   <data name="UsageStatsNeverTitle" xml:space="preserve"><value>Ce qui n'est jamais envoyé</value></data>
   <data name="UsageStatsNever" xml:space="preserve"><value>Aucune donnée personnelle, aucun contenu de fichier, aucun nom de projet ou de fichier, aucun chemin, aucune requête de recherche ni aucun prompt, aucun nom d'utilisateur. Les adresses IP ne sont pas conservées : le récepteur en déduit seulement le pays et le continent.</value></data>
   <data name="UsageStatsHonesty" xml:space="preserve"><value>Les heures enregistrées sont chaînées par hachage et chaque rapport est signé : les modifications des statistiques enregistrées sont détectées. Un client dont le code source est public ne peut pas être rendu totalement infalsifiable ; la vraie protection, ce sont les contrôles du récepteur.</value></data>
@@ -5497,20 +5497,20 @@
   <data name="MailLinkNote" xml:space="preserve"><value>Le lien ne fonctionne que dans le navigateur où il a été demandé. Si vous ne l'avez pas demandé, ignorez cet e-mail.</value></data>
   <data name="MailLinkReason" xml:space="preserve"><value>Vous recevez cet e-mail parce qu'un lien de connexion a été demandé pour votre compte. Les e-mails de sécurité ne peuvent pas être désactivés.</value></data>
   <data name="Svc_HfEmbeddingNotOnnxFile" xml:space="preserve"><value>Choisissez un export ONNX du dépôt (model*.onnx à la racine du dépôt ou dans le dossier onnx/).</value></data>
-  <data name="Svc_HfEmbeddingIncompatible" xml:space="preserve"><value>« {0} » ne peut pas fonctionner avec le fournisseur ONNX intégré : {1}</value></data>
-  <data name="Svc_HfEmbeddingTrialFailed" xml:space="preserve"><value>Les fichiers ont été vérifiés, mais l'inférence d'essai a échoué ; le modèle a donc été supprimé : {0}</value></data>
+  <data name="Svc_HfEmbeddingIncompatible" xml:space="preserve"><value>« {0} » ne peut pas fonctionner avec le fournisseur ONNX intégré : {1}</value></data>
+  <data name="Svc_HfEmbeddingTrialFailed" xml:space="preserve"><value>Les fichiers ont été vérifiés, mais l'inférence d'essai a échoué ; le modèle a donc été supprimé : {0}</value></data>
   <data name="HfEmbTitle" xml:space="preserve"><value>Modèles d'embedding de Hugging Face</value></data>
-  <data name="HfEmbHint" xml:space="preserve"><value>D'autres modèles d'embedding : des exports ONNX de Hugging Face que le fournisseur intégré peut exécuter. Hugging Face n'est contacté que lorsque vous lancez une recherche. Chaque fichier est vérifié avant le téléchargement, figé sur son commit et contrôlé par sa somme de contrôle ; après l'installation, une inférence d'essai doit réussir.</value></data>
+  <data name="HfEmbHint" xml:space="preserve"><value>D'autres modèles d'embedding : des exports ONNX de Hugging Face que le fournisseur intégré peut exécuter. Hugging Face n'est contacté que lorsque vous lancez une recherche. Chaque fichier est vérifié avant le téléchargement, figé sur son commit et contrôlé par sa somme de contrôle ; après l'installation, une inférence d'essai doit réussir.</value></data>
   <data name="HfEmbOpenSearch" xml:space="preserve"><value>Trouver un modèle sur Hugging Face</value></data>
   <data name="HfEmbSearchLabel" xml:space="preserve"><value>Rechercher des modèles d'embedding</value></data>
-  <data name="HfEmbMirrorNote" xml:space="preserve"><value>Un miroir de téléchargement est configuré : les fichiers proviennent du miroir ; la recherche et la vérification utilisent huggingface.co.</value></data>
+  <data name="HfEmbMirrorNote" xml:space="preserve"><value>Un miroir de téléchargement est configuré : les fichiers proviennent du miroir ; la recherche et la vérification utilisent huggingface.co.</value></data>
   <data name="HfEmbNoneInstalled" xml:space="preserve"><value>Aucun modèle de Hugging Face n'est encore installé.</value></data>
   <data name="HfEmbInstalledTitle" xml:space="preserve"><value>Installés depuis Hugging Face</value></data>
   <data name="HfEmbInstalledFacts" xml:space="preserve"><value>{0} dimensions · jusqu'à {1} tokens d'entrée · pooling {2} · {3}</value></data>
-  <data name="HfEmbPrefixesValue" xml:space="preserve"><value>Préfixe de requête « {0} » · préfixe de passage « {1} »</value></data>
+  <data name="HfEmbPrefixesValue" xml:space="preserve"><value>Préfixe de requête « {0} » · préfixe de passage « {1} »</value></data>
   <data name="HfEmbTrialOk" xml:space="preserve"><value>Inférence d'essai réussie · {0}</value></data>
   <data name="HfEmbInstalledToast" xml:space="preserve"><value>{0} installé et testé.</value></data>
-  <data name="HfEmbPausedDetail" xml:space="preserve"><value>{0} sur {1} conservés ; la reprise continue là où le téléchargement s'est arrêté.</value></data>
+  <data name="HfEmbPausedDetail" xml:space="preserve"><value>{0} sur {1} conservés ; la reprise continue là où le téléchargement s'est arrêté.</value></data>
   <data name="HfEmbVerifying" xml:space="preserve"><value>Vérification des sommes de contrôle</value></data>
   <data name="HfEmbTesting" xml:space="preserve"><value>Inférence d'essai</value></data>
   <data name="HfEmbFailed" xml:space="preserve"><value>Échec</value></data>
@@ -5533,7 +5533,7 @@
   <data name="HfEmbLanguages" xml:space="preserve"><value>Langues</value></data>
   <data name="HfEmbFiles" xml:space="preserve"><value>Fichier ONNX</value></data>
   <data name="HfEmbCheckButton" xml:space="preserve"><value>Vérifier la compatibilité</value></data>
-  <data name="HfEmbGatedHint" xml:space="preserve"><value>Ce dépôt est à accès restreint : acceptez ses conditions sur Hugging Face et enregistrez un jeton d'accès Hugging Face sous Modèles d'IA locaux › Jetons d'accès.</value></data>
+  <data name="HfEmbGatedHint" xml:space="preserve"><value>Ce dépôt est à accès restreint : acceptez ses conditions sur Hugging Face et enregistrez un jeton d'accès Hugging Face sous Modèles d'IA locaux › Jetons d'accès.</value></data>
   <data name="HfEmbCommit" xml:space="preserve"><value>Commit figé</value></data>
   <data name="HfEmbTokenizer" xml:space="preserve"><value>Tokenizer</value></data>
   <data name="HfEmbPooling" xml:space="preserve"><value>Pooling</value></data>
@@ -5544,77 +5544,77 @@
   <data name="HfEmbPrefixes" xml:space="preserve"><value>Préfixes</value></data>
   <data name="HfEmbChecking" xml:space="preserve"><value>Vérification du dépôt et de son fichier ONNX…</value></data>
   <data name="HfEmbChecksTitle" xml:space="preserve"><value>Compatibilité sur ce serveur</value></data>
-  <data name="HfEmbCompatible" xml:space="preserve"><value>Compatible : le fournisseur intégré peut exécuter ce fichier.</value></data>
-  <data name="HfEmbCompatibleWithWarnings" xml:space="preserve"><value>Compatible, avec des avertissements : lisez-les avant le téléchargement. Ce qui est encore inconnu est tranché par l'inférence d'essai après l'installation.</value></data>
-  <data name="HfEmbIncompatible" xml:space="preserve"><value>Non compatible : ce fichier ne peut pas fonctionner avec le fournisseur intégré (raisons ci-dessous).</value></data>
-  <data name="HfEmbEstimate" xml:space="preserve"><value>Téléchargement {0} · environ {1} de mémoire pendant le calcul des embeddings · idéal sur : {2}</value></data>
+  <data name="HfEmbCompatible" xml:space="preserve"><value>Compatible : le fournisseur intégré peut exécuter ce fichier.</value></data>
+  <data name="HfEmbCompatibleWithWarnings" xml:space="preserve"><value>Compatible, avec des avertissements : lisez-les avant le téléchargement. Ce qui est encore inconnu est tranché par l'inférence d'essai après l'installation.</value></data>
+  <data name="HfEmbIncompatible" xml:space="preserve"><value>Non compatible : ce fichier ne peut pas fonctionner avec le fournisseur intégré (raisons ci-dessous).</value></data>
+  <data name="HfEmbEstimate" xml:space="preserve"><value>Téléchargement {0} · environ {1} de mémoire pendant le calcul des embeddings · idéal sur : {2}</value></data>
   <data name="HfEmbDeviceCpu" xml:space="preserve"><value>CPU</value></data>
   <data name="HfEmbDeviceGpu" xml:space="preserve"><value>GPU (DirectML)</value></data>
-  <data name="HfEmbLicenseRequired" xml:space="preserve"><value>La licence {0} n'est pas une licence permissive standard : lisez-la et acceptez-la avant le téléchargement.</value></data>
+  <data name="HfEmbLicenseRequired" xml:space="preserve"><value>La licence {0} n'est pas une licence permissive standard : lisez-la et acceptez-la avant le téléchargement.</value></data>
   <data name="HfEmbLevelOk" xml:space="preserve"><value>OK</value></data>
   <data name="HfEmbLevelInfo" xml:space="preserve"><value>Remarque</value></data>
   <data name="HfEmbLevelUnknown" xml:space="preserve"><value>Pas encore connu</value></data>
   <data name="HfEmbLevelWarning" xml:space="preserve"><value>Avertissement</value></data>
   <data name="HfEmbLevelBlocked" xml:space="preserve"><value>Empêche le téléchargement</value></data>
-  <data name="HfEmbCheck_access_Blocked" xml:space="preserve"><value>Le dépôt est à accès restreint : acceptez ses conditions sur Hugging Face et enregistrez un jeton d'accès.</value></data>
-  <data name="HfEmbCheck_file_Blocked" xml:space="preserve"><value>« {0} » n'est pas un export d'embedding de phrases (attendu : model*.onnx à la racine du dépôt ou dans onnx/).</value></data>
-  <data name="HfEmbCheck_file_name_Blocked" xml:space="preserve"><value>Un fichier de données externe de « {0} » a un nom qui ne peut pas être enregistré en toute sécurité.</value></data>
-  <data name="HfEmbCheck_checksum_Blocked" xml:space="preserve"><value>Hugging Face n'indique aucune somme de contrôle pour un fichier : il ne peut pas être vérifié.</value></data>
-  <data name="HfEmbCheck_checksum_Ok" xml:space="preserve"><value>SHA-256 de chaque fichier issu des métadonnées LFS de Hugging Face ; vérifié après le téléchargement.</value></data>
+  <data name="HfEmbCheck_access_Blocked" xml:space="preserve"><value>Le dépôt est à accès restreint : acceptez ses conditions sur Hugging Face et enregistrez un jeton d'accès.</value></data>
+  <data name="HfEmbCheck_file_Blocked" xml:space="preserve"><value>« {0} » n'est pas un export d'embedding de phrases (attendu : model*.onnx à la racine du dépôt ou dans onnx/).</value></data>
+  <data name="HfEmbCheck_file_name_Blocked" xml:space="preserve"><value>Un fichier de données externe de « {0} » a un nom qui ne peut pas être enregistré en toute sécurité.</value></data>
+  <data name="HfEmbCheck_checksum_Blocked" xml:space="preserve"><value>Hugging Face n'indique aucune somme de contrôle pour un fichier : il ne peut pas être vérifié.</value></data>
+  <data name="HfEmbCheck_checksum_Ok" xml:space="preserve"><value>SHA-256 de chaque fichier issu des métadonnées LFS de Hugging Face ; vérifié après le téléchargement.</value></data>
   <data name="HfEmbCheck_checksum_git_Ok" xml:space="preserve"><value>Les petits fichiers hors LFS sont vérifiés par leur SHA-1 de blob git, les fichiers LFS par SHA-256.</value></data>
-  <data name="HfEmbCheck_inputs_Unknown" xml:space="preserve"><value>Les entrées n'ont pas pu être lues avant le téléchargement ; l'inférence d'essai les vérifie.</value></data>
-  <data name="HfEmbCheck_inputs_legacy_Unknown" xml:space="preserve"><value>Un ancien export (version IR &lt; 4) liste ses poids comme entrées ; les entrées sont vérifiées lors de l'inférence d'essai.</value></data>
-  <data name="HfEmbCheck_inputs_Blocked" xml:space="preserve"><value>Entrées du modèle non prises en charge : {0} (prises en charge : input_ids, attention_mask, token_type_ids, position_ids).</value></data>
+  <data name="HfEmbCheck_inputs_Unknown" xml:space="preserve"><value>Les entrées n'ont pas pu être lues avant le téléchargement ; l'inférence d'essai les vérifie.</value></data>
+  <data name="HfEmbCheck_inputs_legacy_Unknown" xml:space="preserve"><value>Un ancien export (version IR &lt; 4) liste ses poids comme entrées ; les entrées sont vérifiées lors de l'inférence d'essai.</value></data>
+  <data name="HfEmbCheck_inputs_Blocked" xml:space="preserve"><value>Entrées du modèle non prises en charge : {0} (prises en charge : input_ids, attention_mask, token_type_ids, position_ids).</value></data>
   <data name="HfEmbCheck_inputs_missing_Blocked" xml:space="preserve"><value>Le modèle n'a pas d'entrée input_ids.</value></data>
-  <data name="HfEmbCheck_inputs_Ok" xml:space="preserve"><value>Entrées : {0}.</value></data>
-  <data name="HfEmbCheck_outputs_Ok" xml:space="preserve"><value>Sorties : {0}.</value></data>
-  <data name="HfEmbCheck_outputs_Blocked" xml:space="preserve"><value>Aucune sortie d'embedding (last_hidden_state, token_embeddings ou sentence_embedding) ; le modèle a : {0}.</value></data>
-  <data name="HfEmbCheck_outputs_Unknown" xml:space="preserve"><value>Les sorties n'ont pas pu être lues avant le téléchargement ; l'inférence d'essai les vérifie.</value></data>
-  <data name="HfEmbCheck_opset_domain_Blocked" xml:space="preserve"><value>Les domaines d'opérateurs personnalisés nécessitent des extensions d'ONNX Runtime : {0}.</value></data>
-  <data name="HfEmbCheck_opset_Warning" xml:space="preserve"><value>Le jeu d'opérateurs {0} est plus récent que le {1} vérifié ; l'inférence d'essai montre si cette version d'ONNX Runtime le prend en charge.</value></data>
+  <data name="HfEmbCheck_inputs_Ok" xml:space="preserve"><value>Entrées : {0}.</value></data>
+  <data name="HfEmbCheck_outputs_Ok" xml:space="preserve"><value>Sorties : {0}.</value></data>
+  <data name="HfEmbCheck_outputs_Blocked" xml:space="preserve"><value>Aucune sortie d'embedding (last_hidden_state, token_embeddings ou sentence_embedding) ; le modèle a : {0}.</value></data>
+  <data name="HfEmbCheck_outputs_Unknown" xml:space="preserve"><value>Les sorties n'ont pas pu être lues avant le téléchargement ; l'inférence d'essai les vérifie.</value></data>
+  <data name="HfEmbCheck_opset_domain_Blocked" xml:space="preserve"><value>Les domaines d'opérateurs personnalisés nécessitent des extensions d'ONNX Runtime : {0}.</value></data>
+  <data name="HfEmbCheck_opset_Warning" xml:space="preserve"><value>Le jeu d'opérateurs {0} est plus récent que le {1} vérifié ; l'inférence d'essai montre si cette version d'ONNX Runtime le prend en charge.</value></data>
   <data name="HfEmbCheck_opset_Ok" xml:space="preserve"><value>Jeu d'opérateurs {0} (version IR {1}).</value></data>
-  <data name="HfEmbCheck_opset_Unknown" xml:space="preserve"><value>Le jeu d'opérateurs n'a pas pu être lu avant le téléchargement ; l'inférence d'essai le vérifie.</value></data>
-  <data name="HfEmbCheck_external_data_Blocked" xml:space="preserve"><value>Le graphe a besoin de fichiers de poids qui ne se trouvent pas à côté de lui dans le dépôt : {0}.</value></data>
+  <data name="HfEmbCheck_opset_Unknown" xml:space="preserve"><value>Le jeu d'opérateurs n'a pas pu être lu avant le téléchargement ; l'inférence d'essai le vérifie.</value></data>
+  <data name="HfEmbCheck_external_data_Blocked" xml:space="preserve"><value>Le graphe a besoin de fichiers de poids qui ne se trouvent pas à côté de lui dans le dépôt : {0}.</value></data>
   <data name="HfEmbCheck_tokenizer_missing_Blocked" xml:space="preserve"><value>Le dépôt n'a pas de tokenizer.json (racine ou onnx/).</value></data>
-  <data name="HfEmbCheck_tokenizer_Unknown" xml:space="preserve"><value>Le type de tokenizer n'a pas pu être lu ; l'inférence d'essai le vérifie.</value></data>
-  <data name="HfEmbCheck_tokenizer_Blocked" xml:space="preserve"><value>Le tokenizer {0} n'est pas pris en charge (pris en charge : {1}).</value></data>
+  <data name="HfEmbCheck_tokenizer_Unknown" xml:space="preserve"><value>Le type de tokenizer n'a pas pu être lu ; l'inférence d'essai le vérifie.</value></data>
+  <data name="HfEmbCheck_tokenizer_Blocked" xml:space="preserve"><value>Le tokenizer {0} n'est pas pris en charge (pris en charge : {1}).</value></data>
   <data name="HfEmbCheck_tokenizer_Ok" xml:space="preserve"><value>Tokenizer {0} ({1}).</value></data>
   <data name="HfEmbCheck_tokenizer_Warning" xml:space="preserve"><value>Tokenizer {0}, déduit de la classe de tokenizer dans {1}.</value></data>
-  <data name="HfEmbCheck_pooling_dense_Warning" xml:space="preserve"><value>Le modèle a une projection Dense après le pooling ; elle n'est utilisée que si le graphe ONNX l'inclut (sortie sentence_embedding), ce que vérifie l'inférence d'essai.</value></data>
-  <data name="HfEmbCheck_pooling_dense_Blocked" xml:space="preserve"><value>Le modèle a une projection Dense après le pooling que cet export ONNX n'inclut pas : ses vecteurs différeraient de ceux du modèle.</value></data>
+  <data name="HfEmbCheck_pooling_dense_Warning" xml:space="preserve"><value>Le modèle a une projection Dense après le pooling ; elle n'est utilisée que si le graphe ONNX l'inclut (sortie sentence_embedding), ce que vérifie l'inférence d'essai.</value></data>
+  <data name="HfEmbCheck_pooling_dense_Blocked" xml:space="preserve"><value>Le modèle a une projection Dense après le pooling que cet export ONNX n'inclut pas : ses vecteurs différeraient de ceux du modèle.</value></data>
   <data name="HfEmbCheck_pooling_graph_Ok" xml:space="preserve"><value>Pooling dans le graphe (sortie sentence_embedding).</value></data>
-  <data name="HfEmbCheck_pooling_Ok" xml:space="preserve"><value>Pooling : {0} ({1}).</value></data>
-  <data name="HfEmbCheck_pooling_Blocked" xml:space="preserve"><value>Pooling non pris en charge : {0} (pris en charge : mean, cls, lasttoken).</value></data>
-  <data name="HfEmbCheck_pooling_none_Warning" xml:space="preserve"><value>Aucune configuration de pooling (pas de fichiers sentence-transformers) : le mean pooling est supposé. Consultez la fiche du modèle.</value></data>
-  <data name="HfEmbCheck_normalize_model_Info" xml:space="preserve"><value>Le modèle normalise ses vecteurs ; ContextIndex normalise lui aussi chaque vecteur (L2).</value></data>
-  <data name="HfEmbCheck_normalize_Info" xml:space="preserve"><value>ContextIndex normalise chaque vecteur (L2, similarité cosinus) ; le classement reste inchangé pour les modèles sans normalisation.</value></data>
+  <data name="HfEmbCheck_pooling_Ok" xml:space="preserve"><value>Pooling : {0} ({1}).</value></data>
+  <data name="HfEmbCheck_pooling_Blocked" xml:space="preserve"><value>Pooling non pris en charge : {0} (pris en charge : mean, cls, lasttoken).</value></data>
+  <data name="HfEmbCheck_pooling_none_Warning" xml:space="preserve"><value>Aucune configuration de pooling (pas de fichiers sentence-transformers) : le mean pooling est supposé. Consultez la fiche du modèle.</value></data>
+  <data name="HfEmbCheck_normalize_model_Info" xml:space="preserve"><value>Le modèle normalise ses vecteurs ; ContextIndex normalise lui aussi chaque vecteur (L2).</value></data>
+  <data name="HfEmbCheck_normalize_Info" xml:space="preserve"><value>ContextIndex normalise chaque vecteur (L2, similarité cosinus) ; le classement reste inchangé pour les modèles sans normalisation.</value></data>
   <data name="HfEmbCheck_dimensions_Ok" xml:space="preserve"><value>{0} dimensions ({1}).</value></data>
-  <data name="HfEmbCheck_dimensions_Unknown" xml:space="preserve"><value>La taille des vecteurs n'est pas déclarée ; l'inférence d'essai la détermine.</value></data>
+  <data name="HfEmbCheck_dimensions_Unknown" xml:space="preserve"><value>La taille des vecteurs n'est pas déclarée ; l'inférence d'essai la détermine.</value></data>
   <data name="HfEmbCheck_max_tokens_Ok" xml:space="preserve"><value>Au plus {0} tokens d'entrée ({1}).</value></data>
-  <data name="HfEmbCheck_max_tokens_Warning" xml:space="preserve"><value>La longueur d'entrée maximale n'est pas déclarée : 512 tokens sont supposés.</value></data>
-  <data name="HfEmbCheck_prefixes_none_Info" xml:space="preserve"><value>Aucun préfixe de requête ou de passage n'est déclaré ; consultez la fiche du modèle (ils peuvent être définis dans le profil d'embedding).</value></data>
-  <data name="HfEmbCheck_prefixes_family_Warning" xml:space="preserve"><value>Préfixes de la famille du modèle : requête « {0} », passage « {1} » (modifiables dans le profil).</value></data>
-  <data name="HfEmbCheck_prefixes_Ok" xml:space="preserve"><value>Préfixes de config_sentence_transformers.json : requête « {0} », passage « {1} ».</value></data>
-  <data name="HfEmbCheck_size_Blocked" xml:space="preserve"><value>Le téléchargement fait {0} ; au plus {1} sont autorisés.</value></data>
-  <data name="HfEmbCheck_disk_Blocked" xml:space="preserve"><value>Espace disque insuffisant : {0} nécessaires, {1} disponibles.</value></data>
+  <data name="HfEmbCheck_max_tokens_Warning" xml:space="preserve"><value>La longueur d'entrée maximale n'est pas déclarée : 512 tokens sont supposés.</value></data>
+  <data name="HfEmbCheck_prefixes_none_Info" xml:space="preserve"><value>Aucun préfixe de requête ou de passage n'est déclaré ; consultez la fiche du modèle (ils peuvent être définis dans le profil d'embedding).</value></data>
+  <data name="HfEmbCheck_prefixes_family_Warning" xml:space="preserve"><value>Préfixes de la famille du modèle : requête « {0} », passage « {1} » (modifiables dans le profil).</value></data>
+  <data name="HfEmbCheck_prefixes_Ok" xml:space="preserve"><value>Préfixes de config_sentence_transformers.json : requête « {0} », passage « {1} ».</value></data>
+  <data name="HfEmbCheck_size_Blocked" xml:space="preserve"><value>Le téléchargement fait {0} ; au plus {1} sont autorisés.</value></data>
+  <data name="HfEmbCheck_disk_Blocked" xml:space="preserve"><value>Espace disque insuffisant : {0} nécessaires, {1} disponibles.</value></data>
   <data name="HfEmbCheck_memory_Blocked" xml:space="preserve"><value>Environ {0} de mémoire nécessaires pendant le calcul des embeddings, {1} disponibles.</value></data>
-  <data name="HfEmbCheck_memory_Warning" xml:space="preserve"><value>Environ {0} de mémoire nécessaires pendant le calcul des embeddings, {1} disponibles : peu de marge pour le reste.</value></data>
+  <data name="HfEmbCheck_memory_Warning" xml:space="preserve"><value>Environ {0} de mémoire nécessaires pendant le calcul des embeddings, {1} disponibles : peu de marge pour le reste.</value></data>
   <data name="HfEmbCheck_memory_Ok" xml:space="preserve"><value>Environ {0} de mémoire nécessaires pendant le calcul des embeddings ({1} disponibles).</value></data>
-  <data name="HfEmbCheck_device_o4_Warning" xml:space="preserve"><value>Niveau Optimum O4 : demi-précision avec fusions GPU ; sur le CPU, il peut être lent ou ne pas se charger. Pour le CPU, préférez model.onnx ou un fichier int8.</value></data>
-  <data name="HfEmbCheck_device_fp16_Info" xml:space="preserve"><value>Demi-précision : adaptée au GPU (DirectML sous Windows) ; sur le CPU, elle fonctionne, mais plus lentement que fp32 ou int8.</value></data>
-  <data name="HfEmbCheck_device_arm64_Warning" xml:space="preserve"><value>Quantifié pour les processeurs ARM64 ; ce serveur est x64 : il fonctionne, peut-être plus lentement ou moins précisément. Préférez un fichier AVX2 ou AVX-512.</value></data>
-  <data name="HfEmbCheck_device_isa_Warning" xml:space="preserve"><value>Quantifié pour {0} ; ce CPU ne le prend pas en charge : il fonctionne, peut-être plus lentement. Préférez le fichier AVX2.</value></data>
-  <data name="HfEmbCheck_device_avx2_Warning" xml:space="preserve"><value>Quantifié pour AVX2 ; ce CPU ne le prend pas en charge : il fonctionne, peut-être plus lentement.</value></data>
-  <data name="HfEmbCheck_device_int8_Ok" xml:space="preserve"><value>Poids 8 bits : idéal sur le CPU (le plus petit et le plus rapide).</value></data>
-  <data name="HfEmbCheck_device_q4_Info" xml:space="preserve"><value>Poids 4 bits : petit téléchargement ; sur le CPU, généralement plus lent que int8.</value></data>
-  <data name="HfEmbCheck_device_fp32_Ok" xml:space="preserve"><value>Pleine précision : fonctionne sur le CPU et le GPU ; le fichier le plus volumineux.</value></data>
+  <data name="HfEmbCheck_device_o4_Warning" xml:space="preserve"><value>Niveau Optimum O4 : demi-précision avec fusions GPU ; sur le CPU, il peut être lent ou ne pas se charger. Pour le CPU, préférez model.onnx ou un fichier int8.</value></data>
+  <data name="HfEmbCheck_device_fp16_Info" xml:space="preserve"><value>Demi-précision : adaptée au GPU (DirectML sous Windows) ; sur le CPU, elle fonctionne, mais plus lentement que fp32 ou int8.</value></data>
+  <data name="HfEmbCheck_device_arm64_Warning" xml:space="preserve"><value>Quantifié pour les processeurs ARM64 ; ce serveur est x64 : il fonctionne, peut-être plus lentement ou moins précisément. Préférez un fichier AVX2 ou AVX-512.</value></data>
+  <data name="HfEmbCheck_device_isa_Warning" xml:space="preserve"><value>Quantifié pour {0} ; ce CPU ne le prend pas en charge : il fonctionne, peut-être plus lentement. Préférez le fichier AVX2.</value></data>
+  <data name="HfEmbCheck_device_avx2_Warning" xml:space="preserve"><value>Quantifié pour AVX2 ; ce CPU ne le prend pas en charge : il fonctionne, peut-être plus lentement.</value></data>
+  <data name="HfEmbCheck_device_int8_Ok" xml:space="preserve"><value>Poids 8 bits : idéal sur le CPU (le plus petit et le plus rapide).</value></data>
+  <data name="HfEmbCheck_device_q4_Info" xml:space="preserve"><value>Poids 4 bits : petit téléchargement ; sur le CPU, généralement plus lent que int8.</value></data>
+  <data name="HfEmbCheck_device_fp32_Ok" xml:space="preserve"><value>Pleine précision : fonctionne sur le CPU et le GPU ; le fichier le plus volumineux.</value></data>
   <data name="HfEmbCheck_device_Unknown" xml:space="preserve"><value>La précision ne peut pas être déduite du nom du fichier.</value></data>
   <data name="HfEmbCheck_license_Ok" xml:space="preserve"><value>Licence {0} (permissive).</value></data>
-  <data name="HfEmbCheck_license_Warning" xml:space="preserve"><value>Licence {0} : lisez-la et acceptez-la avant le téléchargement.</value></data>
+  <data name="HfEmbCheck_license_Warning" xml:space="preserve"><value>Licence {0} : lisez-la et acceptez-la avant le téléchargement.</value></data>
   <data name="EmbeddingTabHardware" xml:space="preserve"><value>Matériel</value></data>
   <data name="EmbHwHint" xml:space="preserve"><value>Les modèles d'embedding locaux (ONNX) s'exécutent sur cette machine, sur le CPU ou sur un GPU. Choisissez une valeur par défaut pour tous les modèles et, si nécessaire, un matériel propre à un profil. Les options qui ne peuvent pas fonctionner ici sont désactivées avec leur raison. Les modifications s'appliquent sans redémarrage : un modèle chargé est rechargé sur le nouveau matériel lors de sa prochaine utilisation, et une indexation en cours s'y poursuit.</value></data>
   <data name="EmbHwUnavailableOs" xml:space="preserve"><value>Les embeddings sur GPU utilisent DirectML sous Windows et CoreML sur les Mac avec Apple Silicon. Sur ce système, les modèles d'embedding locaux s'exécutent sur le CPU (sous Linux, un GPU nécessiterait CUDA, qui demande des installations supplémentaires et n'est pas inclus).</value></data>
-  <data name="EmbHwUnavailableBuild" xml:space="preserve"><value>Cette version calcule les embeddings uniquement sur le CPU : elle a été compilée sans DirectML (-p:ContextIndexDirectML=false). Les versions compilées sous Windows incluent DirectML par défaut ; recompilez sans cette option pour utiliser les GPU listés ci-dessous.</value></data>
+  <data name="EmbHwUnavailableBuild" xml:space="preserve"><value>Cette version calcule les embeddings uniquement sur le CPU : elle a été compilée sans DirectML (-p:ContextIndexDirectML=false). Les versions compilées sous Windows incluent DirectML par défaut ; recompilez sans cette option pour utiliser les GPU listés ci-dessous.</value></data>
   <data name="EmbHwUnavailableConfiguration" xml:space="preserve"><value>Le déploiement n'autorise que le CPU pour les embeddings (ContextIndex:Embeddings:Acceleration = Cpu).</value></data>
   <data name="EmbHwUnavailableNoDevice" xml:space="preserve"><value>Aucun GPU utilisable par DirectML n'a été trouvé, les modèles d'embedding locaux s'exécutent donc sur le CPU.</value></data>
   <data name="EmbHwGpus" xml:space="preserve"><value>GPU détectés</value></data>
@@ -5662,7 +5662,7 @@
   <data name="EmbHwReasonDeviceLost" xml:space="preserve"><value>Le GPU a échoué pendant le calcul des embeddings ; le CPU est utilisé jusqu'à ce que le matériel soit changé.</value></data>
   <data name="EmbHwReasonGpuMemory" xml:space="preserve"><value>Mémoire GPU insuffisante pour ce modèle.</value></data>
   <data name="EmbHwReasonAutoNoDiscrete" xml:space="preserve"><value>Le mode automatique n'utilise que des GPU dédiés ; choisissez vous-même un GPU intégré.</value></data>
-  <data name="EmbHwWarningIntegratedGpu" xml:space="preserve"><value>GPU intégré : il partage la mémoire système et est généralement plus lent que le CPU. Les modèles en demi-précision (fp16) ne s'y exécutent jamais.</value></data>
+  <data name="EmbHwWarningIntegratedGpu" xml:space="preserve"><value>GPU intégré : il partage la mémoire système et est généralement plus lent que le CPU. Les modèles en demi-précision (fp16) ne s'y exécutent jamais.</value></data>
   <data name="EmbHwWarningCpuModel" xml:space="preserve"><value>Ce modèle est conçu pour le CPU (int8) : un GPU dédié rapide peut quand même être plus rapide, un petit est plus lent.</value></data>
   <data name="EmbHwWarningUntestedModel" xml:space="preserve"><value>Ce modèle n'a pas été testé sur un GPU.</value></data>
   <data name="EmbHwCompatTitle" xml:space="preserve"><value>Sur cette machine</value></data>
@@ -5672,7 +5672,7 @@
   <data name="EmbHwCompatNoGpu" xml:space="preserve"><value>GPU : {0}</value></data>
   <data name="EmbHwCompatWithDefault" xml:space="preserve"><value>Avec la valeur par défaut actuelle, il s'exécute sur {0}.</value></data>
   <data name="EmbSpeedTitle" xml:space="preserve"><value>Vitesse d'indexation attendue</value></data>
-  <data name="EmbSpeedTypicalAverage" xml:space="preserve"><value>Durées pour {0} fragments : la moyenne {1, plural, one {de # projet indexé} other {de # projets indexés}} ici</value></data>
+  <data name="EmbSpeedTypicalAverage" xml:space="preserve"><value>Durées pour {0} fragments : la moyenne {1, plural, one {de # projet indexé} other {de # projets indexés}} ici</value></data>
   <data name="EmbSpeedTypicalExample" xml:space="preserve"><value>Durées pour un projet d'exemple de {0} fragments (aucun projet n'est encore indexé)</value></data>
   <data name="EmbSpeedEstimatedValue" xml:space="preserve"><value>≈ {0} fragments/s</value></data>
   <data name="EmbSpeedMeasuredValue" xml:space="preserve"><value>{0} fragments/s</value></data>
@@ -5685,7 +5685,7 @@
   <data name="EmbSpeedCalibrated" xml:space="preserve"><value>Corrigée d'après les vitesses que d'autres modèles ont atteintes ici sur cet appareil.</value></data>
   <data name="EmbSpeedFastest" xml:space="preserve"><value>Le plus rapide</value></data>
   <data name="EmbSpeedCompactOn" xml:space="preserve"><value>{0} sur {1}</value></data>
-  <data name="EmbSpeedNotAvailable" xml:space="preserve"><value>non disponible : {0}</value></data>
+  <data name="EmbSpeedNotAvailable" xml:space="preserve"><value>non disponible : {0}</value></data>
   <data name="EmbSpeedGpuAny" xml:space="preserve"><value>GPU</value></data>
   <data name="EmbSpeedUnavailable" xml:space="preserve"><value>La vitesse attendue n'est pas disponible.</value></data>
   <data name="EmbSpeedProfilesTitle" xml:space="preserve"><value>Vitesse d'indexation</value></data>
@@ -5694,9 +5694,9 @@
   <data name="EmbSpeedColExpected" xml:space="preserve"><value>Attendue</value></data>
   <data name="EmbSpeedColMeasured" xml:space="preserve"><value>Mesurée ici</value></data>
   <data name="EmbSpeedColTypical" xml:space="preserve"><value>Projet type</value></data>
-  <data name="EmbSpeedFasterOn" xml:space="preserve"><value>Plus rapide sur {0} : {1}</value></data>
+  <data name="EmbSpeedFasterOn" xml:space="preserve"><value>Plus rapide sur {0} : {1}</value></data>
   <data name="EmbSpeedMeasuredChunks" xml:space="preserve"><value>sur {0} fragments</value></data>
-  <data name="EmbSpeedMeasuredTooFew" xml:space="preserve"><value>seulement {0} fragments pour l'instant : pas encore prise en compte</value></data>
+  <data name="EmbSpeedMeasuredTooFew" xml:space="preserve"><value>seulement {0} fragments pour l'instant : pas encore prise en compte</value></data>
   <data name="EmbSpeedNotMeasured" xml:space="preserve"><value>Pas encore mesurée</value></data>
   <data name="EmbSpeedNoLocalProfiles" xml:space="preserve"><value>Aucun profil local</value></data>
   <data name="Svc_EmbeddingHardwareAdminOnly" xml:space="preserve"><value>Seuls les administrateurs peuvent modifier le matériel des modèles d'embedding.</value></data>
@@ -5708,9 +5708,9 @@
   <data name="Svc_EmbeddingSpeedModelInvalid" xml:space="preserve"><value>Décrivez le modèle avec un identifiant de 200 caractères au plus, jusqu'à 1 000 milliards de poids, jusqu'à 4 To de fichiers et jusqu'à 65 536 dimensions.</value></data>
   <data name="AiDevUnusableGpuOff" xml:space="preserve"><value>inutilisable : accélération GPU désactivée</value></data>
   <data name="Svc_ProfilePrefixTooLong" xml:space="preserve"><value>Les préfixes de requête et de passage sont limités à 256 caractères chacun.</value></data>
-  <data name="HfEmbCheck_license_base_Warning" xml:space="preserve"><value>Le dépôt ne déclare aucune licence ; son modèle de base {0} est sous licence {1}. Lisez la fiche du modèle et acceptez la licence avant le téléchargement.</value></data>
+  <data name="HfEmbCheck_license_base_Warning" xml:space="preserve"><value>Le dépôt ne déclare aucune licence ; son modèle de base {0} est sous licence {1}. Lisez la fiche du modèle et acceptez la licence avant le téléchargement.</value></data>
   <data name="LuTitle" xml:space="preserve"><value>Utilisation en direct</value></data>
-  <data name="LuSectionHint" xml:space="preserve"><value>Ce que fait chaque modèle d'embedding en ce moment : indexation ou recherches, où il s'exécute et à quel point ce matériel est occupé. Mis à jour chaque seconde tant qu'un modèle est utilisé, en pause quand tous sont inactifs ou que l'onglet est masqué.</value></data>
+  <data name="LuSectionHint" xml:space="preserve"><value>Ce que fait chaque modèle d'embedding en ce moment : indexation ou recherches, où il s'exécute et à quel point ce matériel est occupé. Mis à jour chaque seconde tant qu'un modèle est utilisé, en pause quand tous sont inactifs ou que l'onglet est masqué.</value></data>
   <data name="LuIdle" xml:space="preserve"><value>Inactif</value></data>
   <data name="LuDisabled" xml:space="preserve"><value>Profil désactivé</value></data>
   <data name="LuIndexing" xml:space="preserve"><value>Indexation en cours</value></data>
@@ -5733,7 +5733,7 @@
   <data name="LuMonitoringOff" xml:space="preserve"><value>La surveillance système est désactivée</value></data>
   <data name="LuRemoteHint" xml:space="preserve"><value>Son matériel n'est pas visible d'ici.</value></data>
   <data name="LuProcessCpu" xml:space="preserve"><value>CPU (processus)</value></data>
-  <data name="LuProcessCpuHint" xml:space="preserve"><value>L'ensemble du processus ContextIndex : tous les modèles, l'indexation et les requêtes.</value></data>
+  <data name="LuProcessCpuHint" xml:space="preserve"><value>L'ensemble du processus ContextIndex : tous les modèles, l'indexation et les requêtes.</value></data>
   <data name="LuMemory" xml:space="preserve"><value>Mémoire</value></data>
   <data name="LuMemoryModel" xml:space="preserve"><value>modèle ≈ {0} (estimation)</value></data>
   <data name="LuMemoryProcess" xml:space="preserve"><value>processus {0} (working set)</value></data>
@@ -5742,73 +5742,92 @@
   <data name="LuDbWritesNone" xml:space="preserve"><value>Aucune pour l'instant</value></data>
   <data name="LuDbWritesHint" xml:space="preserve"><value>Lignes écrites par seconde dans les bases des projets qui indexent avec ce modèle, et le volume estimé (texte et vecteurs, sans le surcoût de la base).</value></data>
   <data name="LuProjects" xml:space="preserve"><value>Projets qui indexent avec</value></data>
-  <data name="LuSearchesLastMinute" xml:space="preserve"><value>Recherches durant la dernière minute : {0}</value></data>
+  <data name="LuSearchesLastMinute" xml:space="preserve"><value>Recherches durant la dernière minute : {0}</value></data>
   <data name="LuOverall" xml:space="preserve"><value>Toute l'indexation en cours</value></data>
-  <data name="LuOverallValue" xml:space="preserve"><value>Exécutions : {0} · {1} effectué</value></data>
+  <data name="LuOverallValue" xml:space="preserve"><value>Exécutions : {0} · {1} effectué</value></data>
   <data name="LuRemaining" xml:space="preserve"><value>environ {0} restant</value></data>
   <data name="LuRemainingUnknown" xml:space="preserve"><value>temps restant encore inconnu</value></data>
   <data name="LuNotIndexing" xml:space="preserve"><value>Aucune indexation en ce moment</value></data>
   <data name="LuRemainingUnderMinute" xml:space="preserve"><value>moins d'une minute restante</value></data>
   <data name="EmbHwReasonDirectMlOutdated" xml:space="preserve"><value>Nécessite DirectML {0} ou plus récent (Windows 11 ou le redistribuable DirectML).</value></data>
   <data name="EmbHwReasonNoCoreMl" xml:space="preserve"><value>Non disponible dans cette version (pas de CoreML).</value></data>
-  <data name="EmbHwReasonIntegratedFp16" xml:space="preserve"><value>Désactivé pour les modèles en demi-précision (fp16) sur un GPU intégré : risque de réinitialisation du GPU.</value></data>
-  <data name="EmbHwWarningCoreMlUnverified" xml:space="preserve"><value>CoreML n'a pas encore été vérifié sur du matériel réel : si le chargement ou l'embedding échoue, le modèle s'exécute sur le CPU.</value></data>
-  <data name="EmbHwUnavailableDirectMlOutdated" xml:space="preserve"><value>Les embeddings sur GPU nécessitent DirectML {0} ou plus récent. Le DirectML de ce Windows est absent ou plus ancien (Windows 10 et anciennes versions de Windows 11) : mettez à jour vers le Windows 11 actuel ou installez ci-dessous le redistribuable DirectML. D'ici là, les modèles d'embedding locaux s'exécutent sur le CPU.</value></data>
-  <data name="EmbHwUnavailableNoCoreMl" xml:space="preserve"><value>L'ONNX Runtime de cette version ne contient pas CoreML : les modèles d'embedding locaux s'exécutent sur le CPU.</value></data>
+  <data name="EmbHwReasonIntegratedFp16" xml:space="preserve"><value>Désactivé pour les modèles en demi-précision (fp16) sur un GPU intégré : risque de réinitialisation du GPU.</value></data>
+  <data name="EmbHwWarningCoreMlUnverified" xml:space="preserve"><value>CoreML n'a pas encore été vérifié sur du matériel réel : si le chargement ou l'embedding échoue, le modèle s'exécute sur le CPU.</value></data>
+  <data name="EmbHwUnavailableDirectMlOutdated" xml:space="preserve"><value>Les embeddings sur GPU nécessitent DirectML {0} ou plus récent. Le DirectML de ce Windows est absent ou plus ancien (Windows 10 et anciennes versions de Windows 11) : mettez à jour vers le Windows 11 actuel ou installez ci-dessous le redistribuable DirectML. D'ici là, les modèles d'embedding locaux s'exécutent sur le CPU.</value></data>
+  <data name="EmbHwUnavailableNoCoreMl" xml:space="preserve"><value>L'ONNX Runtime de cette version ne contient pas CoreML : les modèles d'embedding locaux s'exécutent sur le CPU.</value></data>
   <data name="EmbHwCoreMlUnverifiedShort" xml:space="preserve"><value>CoreML, pas encore vérifié</value></data>
   <data name="EmbHwOnCoreMl" xml:space="preserve"><value>GPU Apple / Neural Engine (CoreML)</value></data>
-  <data name="EmbHwGpuCoreMl" xml:space="preserve"><value>CoreML : un seul périphérique pour tout le Mac (GPU, Neural Engine et CPU)</value></data>
-  <data name="EmbHwIntegratedFp16Note" xml:space="preserve"><value>Les GPU intégrés sont désactivés pour les modèles en demi-précision (fp16) : un lot peut durer plus longtemps que Windows ne laisse un GPU travailler sans pause, et Windows réinitialise alors le GPU (mesuré sur une Radeon 890M ; le modèle repasse ensuite sur le CPU). Les modèles int8 peuvent toujours utiliser un GPU intégré.</value></data>
+  <data name="EmbHwGpuCoreMl" xml:space="preserve"><value>CoreML : un seul périphérique pour tout le Mac (GPU, Neural Engine et CPU)</value></data>
+  <data name="EmbHwIntegratedFp16Note" xml:space="preserve"><value>Les GPU intégrés sont désactivés pour les modèles en demi-précision (fp16) : un lot peut durer plus longtemps que Windows ne laisse un GPU travailler sans pause, et Windows réinitialise alors le GPU (mesuré sur une Radeon 890M ; le modèle repasse ensuite sur le CPU). Les modèles int8 peuvent toujours utiliser un GPU intégré.</value></data>
   <data name="EmbHwDirectMlInstalled" xml:space="preserve"><value>Le redistribuable DirectML {0} est installé dans le répertoire de données et utilisé pour les embeddings sur GPU.</value></data>
   <data name="EmbHwDirectMlRestart" xml:space="preserve"><value>Redémarrez ContextIndex pour que la modification prenne effet.</value></data>
   <data name="EmbHwDirectMlRemove" xml:space="preserve"><value>Supprimer DirectML</value></data>
-  <data name="EmbHwDirectMlNeeded" xml:space="preserve"><value>Ce Windows fournit DirectML {0} ; les embeddings sur GPU nécessitent {1} ou plus récent. Mettez à jour vers le Windows 11 actuel ou installez le redistribuable DirectML de Microsoft.</value></data>
-  <data name="EmbHwDirectMlHow" xml:space="preserve"><value>ContextIndex télécharge le paquet NuGet officiel {0} {1} ({2}) depuis nuget.org, le vérifie avec le SHA-512 du catalogue NuGet et affiche sa licence. Ce n'est qu'après votre acceptation que DirectML.dll est conservé dans le répertoire de données ; rien d'autre ne change sur le système.</value></data>
+  <data name="EmbHwDirectMlNeeded" xml:space="preserve"><value>Ce Windows fournit DirectML {0} ; les embeddings sur GPU nécessitent {1} ou plus récent. Mettez à jour vers le Windows 11 actuel ou installez le redistribuable DirectML de Microsoft.</value></data>
+  <data name="EmbHwDirectMlHow" xml:space="preserve"><value>ContextIndex télécharge le paquet NuGet officiel {0} {1} ({2}) depuis nuget.org, le vérifie avec le SHA-512 du catalogue NuGet et affiche sa licence. Ce n'est qu'après votre acceptation que DirectML.dll est conservé dans le répertoire de données ; rien d'autre ne change sur le système.</value></data>
   <data name="EmbHwDirectMlWaiting" xml:space="preserve"><value>Un téléchargement vérifié attend l'acceptation de sa licence.</value></data>
   <data name="EmbHwDirectMlCannotInstall" xml:space="preserve"><value>Le redistribuable ne peut pas être installé ici (son téléchargement est désactivé ou il n'existe pas de paquet pour ce processeur). Les embeddings sur GPU nécessitent le Windows 11 actuel.</value></data>
   <data name="EmbHwDirectMlDownload" xml:space="preserve"><value>Télécharger DirectML…</value></data>
   <data name="EmbHwDirectMlDiscard" xml:space="preserve"><value>Abandonner le téléchargement</value></data>
-  <data name="EmbHwDirectMlInUse" xml:space="preserve"><value>DirectML utilisé : {0} ({1})</value></data>
+  <data name="EmbHwDirectMlInUse" xml:space="preserve"><value>DirectML utilisé : {0} ({1})</value></data>
   <data name="EmbHwDirectMlOldVersion" xml:space="preserve"><value>{0} (une ancienne version)</value></data>
   <data name="EmbHwDirectMlSourceSystem" xml:space="preserve"><value>Windows</value></data>
   <data name="EmbHwDirectMlSourceInstalled" xml:space="preserve"><value>redistribuable dans le répertoire de données</value></data>
   <data name="EmbHwDirectMlSourceApplication" xml:space="preserve"><value>dossier de l'application</value></data>
   <data name="EmbHwDirectMlLicenseTitle" xml:space="preserve"><value>Licence du redistribuable DirectML</value></data>
-  <data name="EmbHwDirectMlLicenseIntro" xml:space="preserve"><value>{0} {1} a été téléchargé et vérifié ({2}). Lisez sa licence : il n'est installé qu'après votre acceptation.</value></data>
+  <data name="EmbHwDirectMlLicenseIntro" xml:space="preserve"><value>{0} {1} a été téléchargé et vérifié ({2}). Lisez sa licence : il n'est installé qu'après votre acceptation.</value></data>
   <data name="EmbHwDirectMlLicenseLink" xml:space="preserve"><value>La licence sur nuget.org</value></data>
   <data name="EmbHwDirectMlLicenseAccept" xml:space="preserve"><value>J'accepte les termes de la licence de Microsoft DirectML</value></data>
   <data name="EmbHwDirectMlInstall" xml:space="preserve"><value>Accepter et installer</value></data>
-  <data name="EmbHwDirectMlInstalledToast" xml:space="preserve"><value>DirectML est installé : les embeddings sur GPU sont utilisables dès maintenant.</value></data>
-  <data name="EmbHwDirectMlInstalledRestartToast" xml:space="preserve"><value>DirectML est installé : redémarrez ContextIndex pour l'utiliser.</value></data>
+  <data name="EmbHwDirectMlInstalledToast" xml:space="preserve"><value>DirectML est installé : les embeddings sur GPU sont utilisables dès maintenant.</value></data>
+  <data name="EmbHwDirectMlInstalledRestartToast" xml:space="preserve"><value>DirectML est installé : redémarrez ContextIndex pour l'utiliser.</value></data>
   <data name="EmbHwDirectMlRemovedToast" xml:space="preserve"><value>Le redistribuable DirectML a été supprimé.</value></data>
   <data name="EmbHwDirectMlRemovedRestartToast" xml:space="preserve"><value>Le redistribuable DirectML sera supprimé au redémarrage de ContextIndex.</value></data>
   <data name="Svc_DirectMlAdminOnly" xml:space="preserve"><value>Seuls les administrateurs peuvent installer ou supprimer le redistribuable DirectML.</value></data>
-  <data name="Svc_DirectMlNotNeeded" xml:space="preserve"><value>Le redistribuable DirectML n'est pas nécessaire ici : le DirectML de ce système est assez récent, il est déjà installé, ou cette version ou ce système n'utilise pas DirectML.</value></data>
+  <data name="Svc_DirectMlNotNeeded" xml:space="preserve"><value>Le redistribuable DirectML n'est pas nécessaire ici : le DirectML de ce système est assez récent, il est déjà installé, ou cette version ou ce système n'utilise pas DirectML.</value></data>
   <data name="Svc_DirectMlUnsupportedArchitecture" xml:space="preserve"><value>Il n'existe pas de redistribuable DirectML pour cette architecture de processeur.</value></data>
-  <data name="Svc_DirectMlDownloadFailed" xml:space="preserve"><value>Le redistribuable DirectML n'a pas pu être téléchargé : {0}</value></data>
-  <data name="Svc_DirectMlVerificationFailed" xml:space="preserve"><value>Le paquet DirectML téléchargé ne correspond pas au SHA-512 indiqué dans le catalogue NuGet ; il a été supprimé.</value></data>
+  <data name="Svc_DirectMlDownloadFailed" xml:space="preserve"><value>Le redistribuable DirectML n'a pas pu être téléchargé : {0}</value></data>
+  <data name="Svc_DirectMlVerificationFailed" xml:space="preserve"><value>Le paquet DirectML téléchargé ne correspond pas au SHA-512 indiqué dans le catalogue NuGet ; il a été supprimé.</value></data>
   <data name="Svc_DirectMlNotDownloaded" xml:space="preserve"><value>Téléchargez d'abord le redistribuable DirectML et lisez sa licence.</value></data>
   <data name="Svc_DirectMlLicenseNotAccepted" xml:space="preserve"><value>Acceptez la licence affichée du redistribuable DirectML avant de l'installer.</value></data>
-  <data name="Svc_DirectMlInstallFailed" xml:space="preserve"><value>Le redistribuable DirectML n'a pas pu être installé ou supprimé : {0}</value></data>
-  <data name="EmbHwDirectMlNeededMissing" xml:space="preserve"><value>Ce Windows n'a pas de DirectML ; les embeddings sur GPU nécessitent {0} ou plus récent. Mettez à jour vers le Windows 11 actuel ou installez le redistribuable DirectML de Microsoft.</value></data>
-  <data name="EmbHwGpuNotUsable" xml:space="preserve"><value>Embeddings : {0}</value></data>
+  <data name="Svc_DirectMlInstallFailed" xml:space="preserve"><value>Le redistribuable DirectML n'a pas pu être installé ou supprimé : {0}</value></data>
+  <data name="EmbHwDirectMlNeededMissing" xml:space="preserve"><value>Ce Windows n'a pas de DirectML ; les embeddings sur GPU nécessitent {0} ou plus récent. Mettez à jour vers le Windows 11 actuel ou installez le redistribuable DirectML de Microsoft.</value></data>
+  <data name="EmbHwGpuNotUsable" xml:space="preserve"><value>Embeddings : {0}</value></data>
   <data name="EmbHwUnload" xml:space="preserve"><value>Décharger</value></data>
   <data name="EmbHwUnloadNamed" xml:space="preserve"><value>Décharger {0} de la mémoire</value></data>
-  <data name="EmbHwUnloaded" xml:space="preserve"><value>{0} a été déchargé de la mémoire ; il sera rechargé à sa prochaine utilisation.</value></data>
+  <data name="EmbHwUnloaded" xml:space="preserve"><value>{0} a été déchargé de la mémoire ; il sera rechargé à sa prochaine utilisation.</value></data>
   <data name="EmbHwUnloadNothing" xml:space="preserve"><value>{0} n'était pas chargé.</value></data>
   <data name="EmbHwHowItWorks" xml:space="preserve"><value>Fonctionnement des choix de matériel</value></data>
   <data name="EmbHwReasonIntegratedFp16Short" xml:space="preserve"><value>pas pour fp16</value></data>
   <data name="EmbHwIntegratedFp16Label" xml:space="preserve"><value>Pourquoi les GPU intégrés ne sont pas utilisés pour les modèles fp16</value></data>
   <data name="EmbHwWarningLabel" xml:space="preserve"><value>À propos de ce choix</value></data>
-  <data name="EmbHwReasonLabel" xml:space="preserve"><value>Pourquoi ici ?</value></data>
+  <data name="EmbHwReasonLabel" xml:space="preserve"><value>Pourquoi ici ?</value></data>
   <data name="EmbHwChipAbout" xml:space="preserve"><value>À propos de {0}</value></data>
-  <data name="EmbHwCompatDefaultShort" xml:space="preserve"><value>Avec la valeur par défaut : {0}</value></data>
-  <data name="EmbSpeedFastestHere" xml:space="preserve"><value>Le plus rapide ici : {0}</value></data>
+  <data name="EmbHwCompatDefaultShort" xml:space="preserve"><value>Avec la valeur par défaut : {0}</value></data>
+  <data name="EmbSpeedFastestHere" xml:space="preserve"><value>Le plus rapide ici : {0}</value></data>
   <data name="EmbSpeedTypicalShort" xml:space="preserve"><value>{0} pour un projet typique</value></data>
   <data name="EmbSpeedAbout" xml:space="preserve"><value>À propos de cette estimation</value></data>
   <data name="EmbSpeedShowAll" xml:space="preserve"><value>Afficher tous les appareils</value></data>
   <data name="LuNotLoaded" xml:space="preserve"><value>non chargé</value></data>
-  <data name="LuSummaryInUse" xml:space="preserve"><value>En cours d'utilisation : {0}</value></data>
-  <data name="LuSummaryIdle" xml:space="preserve"><value>Inactifs : {0}</value></data>
+  <data name="LuSummaryInUse" xml:space="preserve"><value>En cours d'utilisation : {0}</value></data>
+  <data name="LuSummaryIdle" xml:space="preserve"><value>Inactifs : {0}</value></data>
   <data name="LuOpenHardware" xml:space="preserve"><value>Détails dans l'onglet Matériel</value></data>
+  <data name="EmbHwReasonGpuChatMemory" xml:space="preserve"><value>Les modèles de chat chargés sur ce GPU ont besoin de sa mémoire : le modèle s'exécute sur le CPU et passe sur le GPU lorsqu'il est rechargé et qu'il y a de la place.</value></data>
+  <data name="EmbHwIdle" xml:space="preserve"><value>Décharger en cas d'inactivité</value></data>
+  <data name="EmbHwIdleHint" xml:space="preserve"><value>Un modèle local chargé est déchargé après ce nombre de minutes sans appel d'embedding, puis rechargé à sa prochaine utilisation ; les appels en cours se terminent d'abord. 0 : jamais. Vide : la valeur par défaut configurée (ContextIndex:Embeddings:IdleUnloadMinutes). Sur un GPU partagé avec des modèles de chat, un modèle d'embedding inactif libère aussi la place dès qu'un modèle de chat a besoin de la mémoire du GPU, et un modèle d'embedding se charge sur le CPU tant que les modèles de chat ont besoin de cette mémoire.</value></data>
+  <data name="EmbHwIdleLabel" xml:space="preserve"><value>Décharger après</value></data>
+  <data name="EmbHwIdleDefault" xml:space="preserve"><value>Par défaut : {0}</value></data>
+  <data name="EmbHwIdleNever" xml:space="preserve"><value>jamais</value></data>
+  <data name="EmbHwIdleMinutes" xml:space="preserve"><value>{0} min</value></data>
+  <data name="EmbHwIdleNow" xml:space="preserve"><value>Les modèles chargés sont déchargés après {0} min sans utilisation.</value></data>
+  <data name="EmbHwIdleNowNever" xml:space="preserve"><value>Les modèles chargés restent en mémoire jusqu'à ce qu'un administrateur les décharge.</value></data>
+  <data name="EmbHwIdleSaved" xml:space="preserve"><value>Enregistré : les modèles chargés sont déchargés après {0} min sans utilisation.</value></data>
+  <data name="EmbHwIdleSavedNever" xml:space="preserve"><value>Enregistré : les modèles chargés ne sont plus déchargés automatiquement.</value></data>
+  <data name="EmbHwGpuSharingOff" xml:space="preserve"><value>Le partage du GPU avec les modèles de chat est désactivé (ContextIndex:Embeddings:ShareGpuWithChat = false) : les modèles d'embedding ne libèrent pas de place pour les modèles de chat et ne leur cèdent pas le GPU.</value></data>
+  <data name="LuUnloadedIdle" xml:space="preserve"><value>Déchargé après {0} min d'inactivité</value></data>
+  <data name="LuUnloadedForChat" xml:space="preserve"><value>Déchargé pour libérer le GPU pour {0}</value></data>
+  <data name="LuUnloadedManual" xml:space="preserve"><value>Déchargé par {0}</value></data>
+  <data name="LuCpuForChat" xml:space="preserve"><value>Sur le CPU : les modèles de chat ont besoin du GPU</value></data>
+  <data name="AiEvtGpuShared" xml:space="preserve"><value>GPU libéré : le modèle d'embedding inactif {0} a été déchargé</value></data>
+  <data name="AiEvtKind_gpu_shared" xml:space="preserve"><value>Un modèle d'embedding a libéré le GPU</value></data>
+  <data name="Svc_EmbeddingIdleUnloadRange" xml:space="preserve"><value>Le délai d'inactivité doit être compris entre 0 (jamais) et 10080 minutes (une semaine).</value></data>
 </root>

@@ -16,7 +16,7 @@ Comment lire cette page et les exemples `curl` : [Référence de l'API](../refe
 |---|---|---|
 | [`GET /api/v1/manage/projects`](#get-manage-projects) | Configurations de projet visibles par l'appelant (chemins des dossiers uniquement pour les projets que l'appelant peut gérer). | Session |
 | [`POST /api/v1/manage/projects`](#post-manage-projects) | Créer un projet et sa base de données de connaissances. | Administrateur |
-| [`GET /api/v1/manage/projects/{id}`](#get-manage-projects-id) | Une configuration de projet (chemins des dossiers uniquement si l'appelant peut gérer le projet) ; la Location d'un projet créé. | Session |
+| [`GET /api/v1/manage/projects/{id}`](#get-manage-projects-id) | Une configuration de projet (chemins des dossiers uniquement si l'appelant peut gérer le projet) ; la Location d'un projet créé. | Session |
 | [`PUT /api/v1/manage/projects/{id}`](#put-manage-projects-id) | Mettre à jour un projet (paramètres, dossiers, liens). | Session |
 | [`DELETE /api/v1/manage/projects/{id}`](#delete-manage-projects-id) | Supprimer un projet et ses données d'index (les fichiers source ne sont jamais modifiés). | Administrateur |
 | [`POST /api/v1/manage/projects/{id}/index`](#post-manage-projects-id-index) | Mettre en file d'attente une exécution d'indexation. | Session |
@@ -28,20 +28,20 @@ Configurations de projet visibles par l'appelant (chemins des dossiers uniquemen
 
 | | |
 |---|---|
-| Accès | Session : un utilisateur connecté. Les points de terminaison d'un projet vérifient également l'autorisation sur ce projet ([qui peut appeler quoi](../authentication#who-may-call-what)). |
-| Authentification | Session du navigateur (cookie `ContextIndex.Auth`) uniquement : les clés d'API et les jetons OAuth reçoivent `403` |
-| Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
+| Accès | Session : un utilisateur connecté. Les points de terminaison d'un projet vérifient également l'autorisation sur ce projet ([qui peut appeler quoi](../authentication#who-may-call-what)). |
+| Authentification | Session du navigateur (cookie `ContextIndex.Auth`) uniquement : les clés d'API et les jetons OAuth reçoivent `403` |
+| Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
 
 **Réponses**
 
 | Statut | Signification | Corps |
 |---|---|---|
-| `200` | OK | `application/json` : tableau de [`Project`](#schema-project) |
-| `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `401` | Non autorisé | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `403` | Interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `404` | Introuvable | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `429` | Trop de requêtes | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `200` | OK | `application/json` : tableau de [`Project`](#schema-project) |
+| `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `401` | Non autorisé | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `403` | Interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `404` | Introuvable | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `429` | Trop de requêtes | `application/problem+json` : [détails du problème](../errors#the-format) |
 
 **Exemple**
 
@@ -54,24 +54,24 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 Créer un projet et sa base de données de connaissances.
 
-storage=sqlite|postgresql|shared sélectionne la base de données (par défaut : la valeur par défaut de l'installation). Lorsque PostgreSQL ne peut pas provisionner la base de données, rien n'est créé et 409 storage-unavailable liste les raisons ; recommencez avec storage=sqlite&fallbackConfirmed=true (et fallbackReason) pour utiliser SQLite à la place. Le repli est audité et enregistré sur le projet. Modèle d'embedding : embeddingProfileId dans le corps sélectionne un profil (null : le profil par défaut du système) ; embeddingModel=&lt;id de modèle du catalogue> sélectionne à la place un modèle du catalogue installé (son profil prédéfini est créé lorsqu'aucun profil n'utilise encore le modèle).
+storage=sqlite|postgresql|shared sélectionne la base de données (par défaut : la valeur par défaut de l'installation). Lorsque PostgreSQL ne peut pas provisionner la base de données, rien n'est créé et 409 storage-unavailable liste les raisons ; recommencez avec storage=sqlite&fallbackConfirmed=true (et fallbackReason) pour utiliser SQLite à la place. Le repli est audité et enregistré sur le projet. Modèle d'embedding : embeddingProfileId dans le corps sélectionne un profil (null : le profil par défaut du système) ; embeddingModel=&lt;id de modèle du catalogue> sélectionne à la place un modèle du catalogue installé (son profil prédéfini est créé lorsqu'aucun profil n'utilise encore le modèle).
 
 | | |
 |---|---|
-| Accès | Administrateur : le rôle administrateur. |
-| Authentification | Session du navigateur (cookie `ContextIndex.Auth`) uniquement : les clés d'API et les jetons OAuth reçoivent `403` |
+| Accès | Administrateur : le rôle administrateur. |
+| Authentification | Session du navigateur (cookie `ContextIndex.Auth`) uniquement : les clés d'API et les jetons OAuth reçoivent `403` |
 | En-tête CSRF | `X-Requested-With: ContextIndex` avec la session du navigateur ([pourquoi](../authentication#the-csrf-header)) |
-| Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
+| Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
 
 **Paramètres**
 
 | Nom | Emplacement | Type | Obligatoire | Valeur par défaut | Description |
 |---|---|---|---|---|---|
-| `storage` | requête | chaîne, l'une des valeurs `sqlite`, `postgresql`, `shared` | non |  | Base de données du nouveau projet (par défaut : la valeur par défaut de l'installation sous Administration > Connexions aux bases de données).<br/>Valeurs autorisées :<br/>- `sqlite`: Un fichier SQLite dédié (aucun serveur requis).<br/>- `postgresql`: Une base de données PostgreSQL dédiée sur le serveur configuré (pgvector).<br/>- `shared`: Tables partagées de la base de données de gestion (mode de compatibilité ; doit être autorisé). |
+| `storage` | requête | chaîne, l'une des valeurs `sqlite`, `postgresql`, `shared` | non |  | Base de données du nouveau projet (par défaut : la valeur par défaut de l'installation sous Administration > Connexions aux bases de données).<br/>Valeurs autorisées :<br/>- `sqlite`: Un fichier SQLite dédié (aucun serveur requis).<br/>- `postgresql`: Une base de données PostgreSQL dédiée sur le serveur configuré (pgvector).<br/>- `shared`: Tables partagées de la base de données de gestion (mode de compatibilité ; doit être autorisé). |
 | `fallbackConfirmed` | requête | booléen | non | `false` | Accepter SQLite après une réponse 409 storage-unavailable pour PostgreSQL (audité). |
 | `fallbackReason` | requête | chaîne | non |  | Raison pour laquelle SQLite est utilisé au lieu de PostgreSQL (enregistrée avec le repli). |
-| `embeddingModel` | requête | chaîne | non |  | Modèle d'embedding intégré (id du catalogue) à utiliser ; son profil prédéfini est créé si aucun profil ne l'utilise encore. |
-| `X-Requested-With` | en-tête | chaîne, l'une des valeurs `ContextIndex` | oui | `ContextIndex` | Protection CSRF de la session du navigateur : les requêtes qui modifient l'état doivent envoyer exactement cet en-tête et cette valeur (prérempli ici). |
+| `embeddingModel` | requête | chaîne | non |  | Modèle d'embedding intégré (id du catalogue) à utiliser ; son profil prédéfini est créé si aucun profil ne l'utilise encore. |
+| `X-Requested-With` | en-tête | chaîne, l'une des valeurs `ContextIndex` | oui | `ContextIndex` | Protection CSRF de la session du navigateur : les requêtes qui modifient l'état doivent envoyer exactement cet en-tête et cette valeur (prérempli ici). |
 
 **Corps de la requête** (obligatoire)
 
@@ -79,7 +79,7 @@ storage=sqlite|postgresql|shared sélectionne la base de données (par défaut :
 |---|---|
 | `application/json` | [`Project`](#schema-project) |
 
-Exemple (Dossier de documentation, indexé toutes les heures) :
+Exemple (Dossier de documentation, indexé toutes les heures) :
 
 ```json
 {
@@ -115,13 +115,13 @@ Exemple (Dossier de documentation, indexé toutes les heures) :
 
 | Statut | Signification | Corps |
 |---|---|---|
-| `201` | Créé | `application/json` : [`Project`](#schema-project) |
-| `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `401` | Non autorisé | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `403` | Interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `404` | Introuvable | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `409` | Conflit | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `429` | Trop de requêtes | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `201` | Créé | `application/json` : [`Project`](#schema-project) |
+| `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `401` | Non autorisé | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `403` | Interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `404` | Introuvable | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `409` | Conflit | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `429` | Trop de requêtes | `application/problem+json` : [détails du problème](../errors#the-format) |
 
 **Exemple**
 
@@ -136,13 +136,13 @@ curl -X POST \
 
 ## `GET /api/v1/manage/projects/{id}` {#get-manage-projects-id}
 
-Une configuration de projet (chemins des dossiers uniquement si l'appelant peut gérer le projet) ; la Location d'un projet créé.
+Une configuration de projet (chemins des dossiers uniquement si l'appelant peut gérer le projet) ; la Location d'un projet créé.
 
 | | |
 |---|---|
-| Accès | Session : un utilisateur connecté. Les points de terminaison d'un projet vérifient également l'autorisation sur ce projet ([qui peut appeler quoi](../authentication#who-may-call-what)). |
-| Authentification | Session du navigateur (cookie `ContextIndex.Auth`) uniquement : les clés d'API et les jetons OAuth reçoivent `403` |
-| Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
+| Accès | Session : un utilisateur connecté. Les points de terminaison d'un projet vérifient également l'autorisation sur ce projet ([qui peut appeler quoi](../authentication#who-may-call-what)). |
+| Authentification | Session du navigateur (cookie `ContextIndex.Auth`) uniquement : les clés d'API et les jetons OAuth reçoivent `403` |
+| Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
 
 **Paramètres**
 
@@ -154,12 +154,12 @@ Une configuration de projet (chemins des dossiers uniquement si l'appelant peut 
 
 | Statut | Signification | Corps |
 |---|---|---|
-| `200` | OK | `application/json` : [`Project`](#schema-project) |
-| `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `401` | Non autorisé | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `403` | Interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `404` | Introuvable | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `429` | Trop de requêtes | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `200` | OK | `application/json` : [`Project`](#schema-project) |
+| `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `401` | Non autorisé | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `403` | Interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `404` | Introuvable | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `429` | Trop de requêtes | `application/problem+json` : [détails du problème](../errors#the-format) |
 
 **Exemple**
 
@@ -172,22 +172,22 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 Mettre à jour un projet (paramètres, dossiers, liens).
 
-embeddingProfileId sélectionne le profil d'embedding du projet (null : le profil par défaut du système). embeddingModel=&lt;id de modèle du catalogue> attribue à la place un modèle du catalogue installé ; la création de son profil prédéfini (lorsqu'aucun profil n'utilise le modèle) nécessite un administrateur.
+embeddingProfileId sélectionne le profil d'embedding du projet (null : le profil par défaut du système). embeddingModel=&lt;id de modèle du catalogue> attribue à la place un modèle du catalogue installé ; la création de son profil prédéfini (lorsqu'aucun profil n'utilise le modèle) nécessite un administrateur.
 
 | | |
 |---|---|
-| Accès | Session : un utilisateur connecté. Les points de terminaison d'un projet vérifient également l'autorisation sur ce projet ([qui peut appeler quoi](../authentication#who-may-call-what)). |
-| Authentification | Session du navigateur (cookie `ContextIndex.Auth`) uniquement : les clés d'API et les jetons OAuth reçoivent `403` |
+| Accès | Session : un utilisateur connecté. Les points de terminaison d'un projet vérifient également l'autorisation sur ce projet ([qui peut appeler quoi](../authentication#who-may-call-what)). |
+| Authentification | Session du navigateur (cookie `ContextIndex.Auth`) uniquement : les clés d'API et les jetons OAuth reçoivent `403` |
 | En-tête CSRF | `X-Requested-With: ContextIndex` avec la session du navigateur ([pourquoi](../authentication#the-csrf-header)) |
-| Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
+| Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
 
 **Paramètres**
 
 | Nom | Emplacement | Type | Obligatoire | Valeur par défaut | Description |
 |---|---|---|---|---|---|
 | `id` | chemin | chaîne | oui |  | Id du projet (slug en minuscules). |
-| `embeddingModel` | requête | chaîne | non |  | Modèle d'embedding intégré (id du catalogue) à utiliser ; son profil prédéfini est créé si aucun profil ne l'utilise encore. |
-| `X-Requested-With` | en-tête | chaîne, l'une des valeurs `ContextIndex` | oui | `ContextIndex` | Protection CSRF de la session du navigateur : les requêtes qui modifient l'état doivent envoyer exactement cet en-tête et cette valeur (prérempli ici). |
+| `embeddingModel` | requête | chaîne | non |  | Modèle d'embedding intégré (id du catalogue) à utiliser ; son profil prédéfini est créé si aucun profil ne l'utilise encore. |
+| `X-Requested-With` | en-tête | chaîne, l'une des valeurs `ContextIndex` | oui | `ContextIndex` | Protection CSRF de la session du navigateur : les requêtes qui modifient l'état doivent envoyer exactement cet en-tête et cette valeur (prérempli ici). |
 
 **Corps de la requête** (obligatoire)
 
@@ -195,7 +195,7 @@ embeddingProfileId sélectionne le profil d'embedding du projet (null : le profi
 |---|---|
 | `application/json` | [`Project`](#schema-project) |
 
-Exemple (Dossier de documentation, indexé toutes les heures) :
+Exemple (Dossier de documentation, indexé toutes les heures) :
 
 ```json
 {
@@ -231,12 +231,12 @@ Exemple (Dossier de documentation, indexé toutes les heures) :
 
 | Statut | Signification | Corps |
 |---|---|---|
-| `200` | OK | `application/json` : [`Project`](#schema-project) |
-| `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `401` | Non autorisé | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `403` | Interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `404` | Introuvable | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `429` | Trop de requêtes | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `200` | OK | `application/json` : [`Project`](#schema-project) |
+| `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `401` | Non autorisé | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `403` | Interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `404` | Introuvable | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `429` | Trop de requêtes | `application/problem+json` : [détails du problème](../errors#the-format) |
 
 **Exemple**
 
@@ -255,28 +255,28 @@ Supprimer un projet et ses données d'index (les fichiers source ne sont jamais 
 
 | | |
 |---|---|
-| Accès | Administrateur : le rôle administrateur. |
-| Authentification | Session du navigateur (cookie `ContextIndex.Auth`) uniquement : les clés d'API et les jetons OAuth reçoivent `403` |
+| Accès | Administrateur : le rôle administrateur. |
+| Authentification | Session du navigateur (cookie `ContextIndex.Auth`) uniquement : les clés d'API et les jetons OAuth reçoivent `403` |
 | En-tête CSRF | `X-Requested-With: ContextIndex` avec la session du navigateur ([pourquoi](../authentication#the-csrf-header)) |
-| Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
+| Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
 
 **Paramètres**
 
 | Nom | Emplacement | Type | Obligatoire | Valeur par défaut | Description |
 |---|---|---|---|---|---|
 | `id` | chemin | chaîne | oui |  | Id du projet (slug en minuscules). |
-| `X-Requested-With` | en-tête | chaîne, l'une des valeurs `ContextIndex` | oui | `ContextIndex` | Protection CSRF de la session du navigateur : les requêtes qui modifient l'état doivent envoyer exactement cet en-tête et cette valeur (prérempli ici). |
+| `X-Requested-With` | en-tête | chaîne, l'une des valeurs `ContextIndex` | oui | `ContextIndex` | Protection CSRF de la session du navigateur : les requêtes qui modifient l'état doivent envoyer exactement cet en-tête et cette valeur (prérempli ici). |
 
 **Réponses**
 
 | Statut | Signification | Corps |
 |---|---|---|
 | `204` | Aucun contenu | Aucun corps |
-| `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `401` | Non autorisé | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `403` | Interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `404` | Introuvable | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `429` | Trop de requêtes | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `401` | Non autorisé | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `403` | Interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `404` | Introuvable | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `429` | Trop de requêtes | `application/problem+json` : [détails du problème](../errors#the-format) |
 
 **Exemple**
 
@@ -291,21 +291,21 @@ curl -X DELETE \
 
 Mettre en file d'attente une exécution d'indexation.
 
-L'en-tête Location pointe vers GET /api/v1/monitoring/indexing/runs/\{runId\} : l'état, les durées et la progression en direct de l'exécution.
+L'en-tête Location pointe vers GET /api/v1/monitoring/indexing/runs/\{runId\} : l'état, les durées et la progression en direct de l'exécution.
 
 | | |
 |---|---|
-| Accès | Session : un utilisateur connecté. Les points de terminaison d'un projet vérifient également l'autorisation sur ce projet ([qui peut appeler quoi](../authentication#who-may-call-what)). |
-| Authentification | Session du navigateur (cookie `ContextIndex.Auth`) uniquement : les clés d'API et les jetons OAuth reçoivent `403` |
+| Accès | Session : un utilisateur connecté. Les points de terminaison d'un projet vérifient également l'autorisation sur ce projet ([qui peut appeler quoi](../authentication#who-may-call-what)). |
+| Authentification | Session du navigateur (cookie `ContextIndex.Auth`) uniquement : les clés d'API et les jetons OAuth reçoivent `403` |
 | En-tête CSRF | `X-Requested-With: ContextIndex` avec la session du navigateur ([pourquoi](../authentication#the-csrf-header)) |
-| Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
+| Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
 
 **Paramètres**
 
 | Nom | Emplacement | Type | Obligatoire | Valeur par défaut | Description |
 |---|---|---|---|---|---|
 | `id` | chemin | chaîne | oui |  | Id du projet (slug en minuscules). |
-| `X-Requested-With` | en-tête | chaîne, l'une des valeurs `ContextIndex` | oui | `ContextIndex` | Protection CSRF de la session du navigateur : les requêtes qui modifient l'état doivent envoyer exactement cet en-tête et cette valeur (prérempli ici). |
+| `X-Requested-With` | en-tête | chaîne, l'une des valeurs `ContextIndex` | oui | `ContextIndex` | Protection CSRF de la session du navigateur : les requêtes qui modifient l'état doivent envoyer exactement cet en-tête et cette valeur (prérempli ici). |
 
 **Corps de la requête** (facultatif)
 
@@ -313,7 +313,7 @@ L'en-tête Location pointe vers GET /api/v1/monitoring/indexing/runs/\{runId\} :
 |---|---|
 | `application/json` | [`IndexRequest`](#schema-indexrequest), accepte null |
 
-Exemple (Indexer uniquement les fichiers modifiés) :
+Exemple (Indexer uniquement les fichiers modifiés) :
 
 ```json
 {
@@ -325,12 +325,12 @@ Exemple (Indexer uniquement les fichiers modifiés) :
 
 | Statut | Signification | Corps |
 |---|---|---|
-| `202` | Accepté | `application/json` : [`IndexRunSummary`](#schema-indexrunsummary) |
-| `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `401` | Non autorisé | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `403` | Interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `404` | Introuvable | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `429` | Trop de requêtes | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `202` | Accepté | `application/json` : [`IndexRunSummary`](#schema-indexrunsummary) |
+| `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `401` | Non autorisé | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `403` | Interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `404` | Introuvable | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `429` | Trop de requêtes | `application/problem+json` : [détails du problème](../errors#the-format) |
 
 **Exemple**
 
@@ -349,9 +349,9 @@ Branche Git, commit, worktrees et modifications non commitées des dossiers du p
 
 | | |
 |---|---|
-| Accès | Session : un utilisateur connecté. Les points de terminaison d'un projet vérifient également l'autorisation sur ce projet ([qui peut appeler quoi](../authentication#who-may-call-what)). |
-| Authentification | Session du navigateur (cookie `ContextIndex.Auth`) uniquement : les clés d'API et les jetons OAuth reçoivent `403` |
-| Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
+| Accès | Session : un utilisateur connecté. Les points de terminaison d'un projet vérifient également l'autorisation sur ce projet ([qui peut appeler quoi](../authentication#who-may-call-what)). |
+| Authentification | Session du navigateur (cookie `ContextIndex.Auth`) uniquement : les clés d'API et les jetons OAuth reçoivent `403` |
+| Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
 
 **Paramètres**
 
@@ -363,12 +363,12 @@ Branche Git, commit, worktrees et modifications non commitées des dossiers du p
 
 | Statut | Signification | Corps |
 |---|---|---|
-| `200` | OK | `application/json` : tableau de [`GitFolderInfo`](#schema-gitfolderinfo) |
-| `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `401` | Non autorisé | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `403` | Interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `404` | Introuvable | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `429` | Trop de requêtes | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `200` | OK | `application/json` : tableau de [`GitFolderInfo`](#schema-gitfolderinfo) |
+| `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `401` | Non autorisé | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `403` | Interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `404` | Introuvable | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `429` | Trop de requêtes | `application/problem+json` : [détails du problème](../errors#the-format) |
 
 **Exemple**
 
@@ -397,7 +397,7 @@ Les objets JSON des requêtes et des réponses de cette page. Les noms des propr
 
 Mode de lecture d'un dossier.
 
-Type : l'une des valeurs `Auto`, `WorkingTree`, `Ref`, `RemoteMirror`, `None`.
+Type : l'une des valeurs `Auto`, `WorkingTree`, `Ref`, `RemoteMirror`, `None`.
 
 ### `GitWorktreeInfo` {#schema-gitworktreeinfo}
 
@@ -412,7 +412,7 @@ Type : l'une des valeurs `Auto`, `WorkingTree`, `Ref`, `RemoteMirror`, `None`.
 
 | Propriété | Type | Obligatoire | Description |
 |---|---|---|---|
-| `fullRebuild` | booléen | non | Par défaut : `false`. |
+| `fullRebuild` | booléen | non | Par défaut : `false`. |
 
 ### `IndexRunSummary` {#schema-indexrunsummary}
 
@@ -465,13 +465,13 @@ Type : l'une des valeurs `Auto`, `WorkingTree`, `Ref`, `RemoteMirror`, `None`.
 
 ### `IndexingMode` {#schema-indexingmode}
 
-Type : l'une des valeurs `Inherit`, `Manual`, `Interval`, `Watch`.
+Type : l'une des valeurs `Inherit`, `Manual`, `Interval`, `Watch`.
 
 ### `KnowledgeScope` {#schema-knowledgescope}
 
 Distingue les connaissances approuvées/centrales des copies de travail locales des développeurs.
 
-Type : l'une des valeurs `Local`, `Approved`.
+Type : l'une des valeurs `Local`, `Approved`.
 
 ### `Project` {#schema-project}
 
@@ -499,7 +499,7 @@ Type : l'une des valeurs `Local`, `Approved`.
 
 ### `ProjectLinkKind` {#schema-projectlinkkind}
 
-Type : l'une des valeurs `DependsOn`, `SharesDatabase`, `Related`.
+Type : l'une des valeurs `DependsOn`, `SharesDatabase`, `Related`.
 
 ### `SourceFolder` {#schema-sourcefolder}
 
@@ -527,7 +527,7 @@ Un dossier (ou une ref Git) indexé en lecture seule.
 
 ### `SourceKind` {#schema-sourcekind}
 
-Type : l'une des valeurs `Documentation`, `Code`, `Mixed`.
+Type : l'une des valeurs `Documentation`, `Code`, `Mixed`.
 
 ### `SourceRevision` {#schema-sourcerevision}
 

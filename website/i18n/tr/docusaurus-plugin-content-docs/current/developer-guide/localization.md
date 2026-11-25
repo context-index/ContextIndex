@@ -6,8 +6,8 @@ description: "Dokuz arayüz dili: kaynak dosyaları, dilin nasıl seçildiği, s
 Web arayüzü dokuz dilde kullanılabilir. Bu sayfa, metinlerin nerede bulunduğunu, bir isteğin dilinin nasıl belirlendiğini,
 sağdan sola düzenin işaretleme ve stiller açısından ne anlama geldiğini ve testleri bozmadan nasıl bir metin veya yeni bir dil ekleneceğini açıklar.
 
-HTTP API, MCP araçları ve günlükler bilinçli olarak **İngilizce** kalır: iletileri sabittir ve aranabilir. Arayüz, aynı servis
-iletilerini çevrilmiş olarak gösterir (bkz. [Servis iletileri](#service-messages)).
+HTTP API, MCP araçları ve günlükler bilinçli olarak **İngilizce** kalır: mesajları sabittir ve aranabilir. Arayüz, aynı servis
+mesajlarını çevrilmiş olarak gösterir (bkz. [Servis mesajları](#service-messages)).
 
 ## Dokuz dil {#the-nine-languages}
 
@@ -42,7 +42,7 @@ dil için kaynak kümesi başına bir dosya bulunur.
 
 | Kaynak kümesi | Dosyalar | Okuma yöntemi | İçerik |
 |---|---|---|---|
-| `SharedResource` | `SharedResource.resx` ve `SharedResource.<code>.resx` (sekiz dosya) | `IStringLocalizer<SharedResource>` (bileşenlerdeki `L[...]`) | Arayüzdeki tüm metinler ve servis iletilerinin `Svc_<Code>` çevirileri |
+| `SharedResource` | `SharedResource.resx` ve `SharedResource.<code>.resx` (sekiz dosya) | `IStringLocalizer<SharedResource>` (bileşenlerdeki `L[...]`) | Arayüzdeki tüm metinler ve servis mesajlarının `Svc_<Code>` çevirileri |
 | `ApiDocs` | `ApiDocs.resx` ve `ApiDocs.<code>.resx` (sekiz dosya) | `ApiDocsLocalizer` | `/api/docs` adresindeki API başvurusu için OpenAPI belgesinin insanlar tarafından okunabilen metinleri |
 | `ScalarUi` | `ScalarUi.resx`, `ScalarUi.it.resx`, `ScalarUi.tr.resx`, `ScalarUi.el.resx` | `ApiReferenceLocalization` | Scalar'ın sağlamadığı diller için API başvurusunun (Scalar) arayüz metinleri |
 
@@ -54,7 +54,7 @@ Bir dilde eksik olan anahtar için İngilizce metin kullanılır. Testler, bu du
 Anahtarlar PascalCase biçimindedir ve ilgili metinlerin birlikte sıralanması için genellikle ait oldukları alanın önekiyle başlar. En yaygın önekler:
 `Ai` (yerel yapay zekâ modelleri), `Chat`, `Ntf` (bildirimler), `Plugin`, `Mon` (izleme), `Gx` (graf gezgini), `Model`, `Project`,
 `Upd` (güncellemeler), `Diag` (tanılama), `Db`, `Database` ve `Storage`, `Rn` (sürüm notları), `Gs` (genel arama), `Nav`
-(gezinme), `Setup` ve servis iletileri için `Svc_`. Metnin ait olduğu sayfanın veya bileşenin önekini seçin.
+(gezinme), `Setup` ve servis mesajları için `Svc_`. Metnin ait olduğu sayfanın veya bileşenin önekini seçin.
 
 ### Sayılar ve çoğullar {#counts-and-plurals}
 
@@ -73,16 +73,16 @@ Sayı içeren bir metin, ICU tarzı bir çoğul argümanı kullanır; böylece "
   bir argüman kullanın: `{0, plural, …} · {1, plural, …}`. Argüman bir sayı veya önceden biçimlendirilmiş bir sayı ("1.234") olabilir.
 - Her dil tam olarak kendi kategorilerini sağlar ve her biçim `#` gösterir (Arapça sıfır, bir ve ikiyi sözcüklerle yazabilir: "مشروع واحد",
   "مشروعان"). Biçim içindeki fiil ve sıfatların uyumlu olmasını sağlayın ("1 dosya başarısız oldu" / "2 dosya başarısız oldu"). Asla "(s)" yazmayın.
-- Bildirimler, alıcının dilinde aynı kuralları kullanır (`ResxNotificationTextLocalizer`). Servis iletileri (`Svc_*`),
+- Bildirimler, alıcının dilinde aynı kuralları kullanır (`ResxNotificationTextLocalizer`). Servis mesajları (`Svc_*`),
   çeviriyi bulmak için eşleştirildiğinden sunucunun İngilizce metnini aynen korur. Başka bir modülün kendisinin biçimlendirdiği metinler
   (tanılama raporu, `DiagRpt*`) düz biçim dizeleri olarak kalır.
 
-### Servis iletileri {#service-messages}
+### Servis mesajları {#service-messages}
 
 Servislerin doğrulama ve etki alanı hataları, `ContextIndex.Core.Text.ServiceMessages` içinde İngilizce şablonlardır; örneğin
 `A project with id '{0}' already exists.` HTTP API bunları İngilizce döndürür. Arayüz, bunları
-`ServiceMessageLocalizer` ile çevirir: ileti, İngilizce şablonlarla eşleştirilir ve `Svc_<Code>` kaynağı (burada
-`Svc_ProjectIdExists`) yakalanan argümanlarla biçimlendirilir. Şablonu veya kaynağı olmayan bir ileti
+`ServiceMessageLocalizer` ile çevirir: mesaj, İngilizce şablonlarla eşleştirilir ve `Svc_<Code>` kaynağı (burada
+`Svc_ProjectIdExists`) yakalanan argümanlarla biçimlendirilir. Şablonu veya kaynağı olmayan bir mesaj
 değiştirilmeden gösterilir. Bu nedenle `ServiceMessages` içindeki yeni bir şablon için dokuz `SharedResource` dosyasının tümünde `Svc_<Code>` gerekir.
 
 ## Bir isteğin dili nasıl belirlenir {#how-a-request-gets-its-language}
@@ -239,8 +239,8 @@ gerektiren metinleri belirtir. Bkz. [API başvurusu](#the-api-reference).
 
 | Test sınıfı | Test paketi | Denetimler |
 |---|---|---|
-| `LanguageTests` | Web (bUnit) | Bayrakları, kendi dilindeki adları ve her biri için bir kaynak dosyasıyla dokuz dil; her dil için İngilizceyle aynı anahtar kümesi, boş değer bulunmaması ve aynı yer tutucular; her biçim dizesinin örnek argümanlarla oluşturulması (`FormatException` olmaması; çoğul metinler için ayrıca 0, 1, 2, 3, 11, 100 ve 1234 sayıları); her çoğul metnin tam olarak kendi dilinin kategorilerini sağlaması; her servis iletisinin çevrilmesi; Almancanın "du" hitabını ve İsviçre yazımını kullanması; eksik anahtarlar için İngilizce kullanılması; Arapçanın Latin rakamları ve Miladi takvimle biçimlendirilmesi; seçicinin her dili listelemesi ve geçerli dili göstermesi; `<html>` öğesinin dil ve yön içermesi; yön belirten simgelerin aynalanması; yazı tiplerinin Yunan ve Arap yazı sistemlerini kapsaması |
-| `LocalizationTests` | Web (bUnit) | Servis iletilerinin aynı yer tutucuları içeren kaynaklara sahip olması ve arayüz kültüründe gösterilmesi; bileşen işaretlemesinin doğrudan yazılmış İngilizce içermemesi |
+| `LanguageTests` | Web (bUnit) | Bayrakları, kendi dilindeki adları ve her biri için bir kaynak dosyasıyla dokuz dil; her dil için İngilizceyle aynı anahtar kümesi, boş değer bulunmaması ve aynı yer tutucular; her biçim dizesinin örnek argümanlarla oluşturulması (`FormatException` olmaması; çoğul metinler için ayrıca 0, 1, 2, 3, 11, 100 ve 1234 sayıları); her çoğul metnin tam olarak kendi dilinin kategorilerini sağlaması; her servis mesajının çevrilmesi; Almancanın "du" hitabını ve İsviçre yazımını kullanması; eksik anahtarlar için İngilizce kullanılması; Arapçanın Latin rakamları ve Miladi takvimle biçimlendirilmesi; seçicinin her dili listelemesi ve geçerli dili göstermesi; `<html>` öğesinin dil ve yön içermesi; yön belirten simgelerin aynalanması; yazı tiplerinin Yunan ve Arap yazı sistemlerini kapsaması |
+| `LocalizationTests` | Web (bUnit) | Servis mesajlarının aynı yer tutucuları içeren kaynaklara sahip olması ve arayüz kültüründe gösterilmesi; bileşen işaretlemesinin doğrudan yazılmış İngilizce içermemesi |
 | `PageAndResourceTests` | Web (bUnit) | Bir bileşende kullanılan her anahtarın tüm dillerde bulunması |
 | `ApiDocsResourceTests` | Web (bUnit) | Dokuz dilin tümünde eşleşen anahtarlar, kod aralıkları, yer tutucular ve Markdown satırları içeren `ApiDocs.*.resx`; Almancada İsviçre yazımı; Scalar arayüzünün her dil için yerleşik olması veya sağlanması |
 | `CircuitCultureTests` | Web (bUnit) | Arka plan iş parçacıklarından gelen canlı güncellemelerin devrenin kültürleriyle oluşturulması |

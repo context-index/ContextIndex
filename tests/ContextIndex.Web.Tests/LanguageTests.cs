@@ -163,7 +163,8 @@ public sealed partial class LanguageTests : IAsyncDisposable
         CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo(code);
         var localizer = context.Services.GetRequiredService<IStringLocalizer<SharedResource>>();
         var shown = localizer.Localize(ServiceMessages.Format(ServiceMessages.ProjectIdExists, "shop"));
-        Assert.Contains("'shop'", shown, StringComparison.Ordinal);
+        // Italian, Spanish and Portuguese quote values with guillemets, like the rest of their interface.
+        Assert.Contains(code is "it" or "es" or "pt" ? "«shop»" : "'shop'", shown, StringComparison.Ordinal);
         Assert.NotEqual("A project with id 'shop' already exists.", shown);
         Assert.Equal(translated[ServiceMessageLocalizer.ResourcePrefix + "ProjectIdExists"].Replace("{0}", "shop", StringComparison.Ordinal), shown);
     }

@@ -3,3 +3,4 @@
 .ci-lst-activity { display: inline-flex; align-items: center; min-width: 0; }
 .ci-lst[data-state="idle"] .ci-lst-activity, .ci-lst[data-state="disabled"] .ci-lst-activity { color: var(--ci-text-2); }
 .ci-lst-profile { color: var(--ci-text-2); overflow-wrap: anywhere; }
+.ci-lst-note { overflow-wrap: anywhere; min-width: 0; }

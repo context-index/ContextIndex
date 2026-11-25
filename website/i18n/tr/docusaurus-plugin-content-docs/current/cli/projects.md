@@ -103,7 +103,7 @@ Diğer hatalar:
 | <span class="ci-msg">error: Folder '&lt;spec&gt;': '&lt;key&gt;=' is given twice.</span> | Bir bölüm iki kez belirtilmiştir. |
 | <span class="ci-msg">error: Folder '&lt;spec&gt;': unknown part '&lt;key&gt;='. Use kind=, ref=, remote=, scope= or git= (…).</span> | Bir bölüm yanlış yazılmıştır. |
 | <span class="ci-msg">error: Folder '&lt;spec&gt;': '&lt;value&gt;' is not a valid kind= value. Use one of: documentation, code, mixed.</span> | Bilinmeyen bir `kind=` değeri belirtilmiştir; aynısı `scope=` (`local, approved`) ve `git=` (`Auto, WorkingTree, Ref, RemoteMirror, None`) için de geçerlidir. |
-| Bir kaynak politikası mesajı, örneğin <span class="ci-msg">Network (UNC) paths are only accepted under an explicitly allowed UNC root. …</span> | Yol, izin verilen kaynak köklerinin (`ContextIndex__AllowedSourceRoots__*`) dışındadır, bir aygıt yoludur, bozuk bir bağlantıdır veya veri dizininin kendisidir ya da uzak ana bilgisayara izin verilmemiştir (`ContextIndex__Git__AllowedRemoteHosts__*`). Mesaj, buna izin verecek yapılandırma girdisini belirtir. Bkz. [Güvenliği sıkılaştırma](../administration/security-hardening.md). |
+| Bir kaynak politikası mesajı, örneğin <span class="ci-msg">Network (UNC) paths are only accepted under an explicitly allowed UNC root. …</span> | Yol, izin verilen kaynak köklerinin (`ContextIndex__AllowedSourceRoots__*`) dışındadır, bir cihaz yoludur, bozuk bir bağlantıdır veya veri dizininin kendisidir ya da uzak ana bilgisayara izin verilmemiştir (`ContextIndex__Git__AllowedRemoteHosts__*`). Mesaj, buna izin verecek yapılandırma girdisini belirtir. Bkz. [Güvenliği sıkılaştırma](../administration/security-hardening.md). |
 
 ## projects remove {#projects-remove}
 

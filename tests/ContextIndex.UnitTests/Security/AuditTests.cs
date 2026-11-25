@@ -69,6 +69,26 @@ public sealed class AuditTests
                 (await AuditContext.CompleteAsync(new AuditEvent())).Channel));
     }
 
+    /// <summary>
+    /// The automatic unloads of local embedding models (idle time, GPU memory for a chat model) are catalogued and stay the system's even when
+    /// a user's request caused them (a chat model loading for an answer); the idle time's change has its own action.
+    /// </summary>
+    [Fact]
+    public async Task Automatic_unloads_of_embedding_models_are_catalogued_and_written_as_the_system()
+    {
+        Assert.NotNull(AuditActions.Find("embedding-hardware.idle-unload-changed"));
+        Assert.Contains("idle time", AuditActions.Find("embedding-profile.model-unloaded")!.Description, StringComparison.Ordinal);
+        Assert.Contains("chat model", AuditActions.Find("embedding-profile.model-unloaded")!.Description, StringComparison.Ordinal);
+        using (AuditContext.Begin(new AuditActor(AuditChannels.Ui, "Alice", "u-1")))
+        {
+            var entry = await AuditContext.CompleteAsync(new AuditEvent
+            {
+                Actor = "system", Channel = AuditChannels.System, Action = "embedding-profile.model-unloaded", Details = "e5: loaded, CPU → not loaded; reason: idle (15 min without use)",
+            });
+            Assert.Equal(("system", "system", null), (entry.Actor, entry.Channel, entry.ActorId));
+        }
+    }
+
     [Fact]
     public async Task Trackers_count_the_events_of_their_flow_and_the_actor_is_resolved_lazily()
     {

@@ -162,7 +162,12 @@ public interface IModelPlacementStrategySource
 
 /// <summary>Video memory of a device for the placement: what the loaded models reserve on it and what is left (the probe's free memory minus that).</summary>
 /// <param name="Reason">Why the device is not usable (<see cref="GpuFallbackReasons"/>), when it is not.</param>
-public sealed record DeviceBudget(GpuDevice Device, long ReservedBytes, long FreeBytes, bool Usable, string? Note = null, string? Reason = null);
+/// <param name="MeasuredAt">
+/// When the device's free memory was measured (the probe); null: unknown. Memory other parts of the process allocated after that (a local
+/// embedding model, <see cref="IGpuMemoryNeighbor"/>) is not in <paramref name="FreeBytes"/> yet.
+/// </param>
+public sealed record DeviceBudget(GpuDevice Device, long ReservedBytes, long FreeBytes, bool Usable, string? Note = null, string? Reason = null,
+    DateTimeOffset? MeasuredAt = null);
 
 /// <summary>The built-in placement (option 1): the model's pinned GPU or the CPU, else the automatic choice.</summary>
 public sealed class AutomaticPlacementStrategy : IModelPlacementStrategy

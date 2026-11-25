@@ -21,7 +21,7 @@ description: "الأمر contextindex: مصدره، وكيفية عثوره عل
 | `migrate [status]` | عرض عمليات ترحيل المخطط أو تطبيقها | [contextindex migrate](./migrate.md) |
 | `backup`, `backup verify` | إنشاء نسخ احتياطية متحقَّق منها وفحصها | [contextindex backup](./backup.md) |
 | `info`, `version`, `--version` | تفاصيل التثبيت والإصدار | [info وversion](./info.md) |
-| `service install`, `uninstall`, `status` | تشغيل مضيف الويب كخدمة Windows أو خدمة systemd | [contextindex service](./service.md) |
+| `service install`, `uninstall`, `status` | تشغيل مضيف الويب في صورة خدمة Windows أو خدمة systemd | [contextindex service](./service.md) |
 | `help`, `--help`, `-h` | طباعة نص الاستخدام | [أدناه](#usage-text) |
 
 ## من أين تحصل عليه {#where-to-get-it}
@@ -30,13 +30,13 @@ description: "الأمر contextindex: مصدره، وكيفية عثوره عل
 |---|---|---|
 | أرشيف الإصدار (Windows وLinux وmacOS) | المجلد `cli/` داخل الأرشيف، بجوار `web/`. مستقل بذاته: لا يحتاج إلى تثبيت .NET. | `cli/contextindex` (Windows: `cli\contextindex.exe`) |
 | أداة .NET (`win-x64` و`linux-x64` و`linux-arm64` و`osx-arm64`) | حزم `ContextIndex.Cli*.nupkg` الخاصة بالإصدار، وتُثبَّت باستخدام `dotnet tool install` ([أدناه](#net-tool)). تعتمد على إطار العمل: تحتاج إلى .NET 11 SDK. | `contextindex` (على `PATH` بعد التثبيت العام) |
-| صورة Docker | مضمَّن في `/app/cli`، مع برنامج تغليف باسم `contextindex` على `PATH` الخاص بالحاوية | `docker compose exec contextindex contextindex <command>` |
-| من الشيفرة المصدرية | المشروع `src/ContextIndex.Cli` (اسم التجميع `contextindex`) | `dotnet run --project src/ContextIndex.Cli -- <command>` |
-| بناء خاص بك | `dotnet publish src/ContextIndex.Cli -c Release -o <dir>` (يعتمد على إطار العمل: يحتاج إلى بيئة تشغيل ASP.NET Core 11) | `<dir>/contextindex` |
+| صورة Docker | مضمَّن في `/app/cli`، مع برنامج تغليف باسم `contextindex` على `PATH` في الحاوية | `docker compose exec contextindex contextindex <command>` |
+| من الكود المصدري | المشروع `src/ContextIndex.Cli` (اسم التجميع `contextindex`) | `dotnet run --project src/ContextIndex.Cli -- <command>` |
+| بناء ذاتي | `dotnet publish src/ContextIndex.Cli -c Release -o <dir>` (يعتمد على إطار العمل: يحتاج إلى بيئة تشغيل ASP.NET Core 11) | `<dir>/contextindex` |
 
-### كأداة .NET {#net-tool}
+### في صورة أداة .NET {#net-tool}
 
-حيثما كان .NET 11 SDK مثبَّتًا (على أجهزة المطورين)، يمكنك تثبيت CLI كأداة .NET بالأمر `contextindex`. وهو البرنامج نفسه الموجود في `cli/` داخل الأرشيفات، لكنه يعتمد على إطار العمل: يعمل على بيئتي تشغيل .NET 11 وASP.NET Core 11 المضمَّنتين في SDK، ويستبدله `dotnet tool update`.
+حيثما كان .NET 11 SDK مثبَّتًا (على أجهزة المطورين)، يمكنك تثبيت CLI بوصفه أداة .NET باسم الأمر `contextindex`. وهو البرنامج نفسه الموجود في `cli/` داخل الأرشيفات، لكنه يعتمد على إطار العمل: يعمل على بيئتي تشغيل .NET 11 وASP.NET Core 11 المضمَّنتين في SDK، ويستبدله `dotnet tool update`.
 
 يتضمن كل إصدار خمس حزم: `ContextIndex.Cli.<version>.nupkg` (الحزمة التي تحدد اسمها عند التثبيت)، وحزمة لكل منصة باسم `ContextIndex.Cli.<rid>.<version>.nupkg` لكل من `win-x64` و`linux-x64` و`linux-arm64` و`osx-arm64`، ولا تحتوي إلا على المكتبات الأصلية لتلك المنصة (ONNX Runtime وSQLite). يختار `dotnet tool install` الحزمة المناسبة، لذا نزّل الحزم الخمس كلها (أو الحزمة الأولى وحزمة منصتك على الأقل) في مجلد واحد، وتحقّق منها (`sha256sum -c SHA256SUMS.txt --ignore-missing` وتوقيع `SHA256SUMS.txt`،
 [التحقق من تنزيل](../installation/verify-download.md#net-tool)).
@@ -50,11 +50,11 @@ description: "الأمر contextindex: مصدره، وكيفية عثوره عل
 
 استخدم **`--source <folder>`**: فهو يثبّت من الحزم المنزَّلة فقط، ويعمل دون اتصال، ولا يمكنه جلب حزمة بالاسم نفسه من مصدر حزم آخر. يعمل `--add-source <folder>` أيضًا، لكنه يستعلم كذلك من مصادر الحزم المضبوطة، مثل nuget.org؛ وهذه الحزم غير منشورة هناك. يؤدي استخدام `--tool-path <dir>` بدلًا من `-g` إلى التثبيت في مجلد تختاره.
 
-تستخدم الأداة دليل البيانات نفسه الذي يستخدمه مضيف الويب وCLI الموجود في الأرشيف (`--data` أو `ContextIndex__DataDirectory` أو الدليل الافتراضي للمنصة). احرص على أن تكون الأداة ومضيف الويب **بالإصدار نفسه**: فالأوامر العادية وخادم MCP الذي يعمل عبر stdio لا يرقّيان مخطط قاعدة بيانات موجودة مطلقًا، ويرفضان المخطط الأحدث ([قواعد المخطط](#schema-rules)، [الترقية](../installation/upgrading.md)). لا تتوفر حزمة أداة للمنصات الأخرى (مثل `win-arm64` أو Alpine/musl)؛ استخدم الأرشيفات أو ابنِ البرنامج من الشيفرة المصدرية.
+تستخدم الأداة دليل البيانات نفسه الذي يستخدمه مضيف الويب وCLI الموجود في الأرشيف (`--data` أو `ContextIndex__DataDirectory` أو الدليل الافتراضي للمنصة). احرص على أن تكون الأداة ومضيف الويب **بالإصدار نفسه**: فالأوامر العادية وخادم MCP الذي يعمل عبر stdio لا يرقّيان مخطط قاعدة بيانات موجودة مطلقًا، ويرفضان المخطط الأحدث ([قواعد المخطط](#schema-rules)، [الترقية](../installation/upgrading.md)). لا تتوفر حزمة أداة للمنصات الأخرى (مثل `win-arm64` أو Alpine/musl)؛ استخدم الأرشيفات أو ابنِ البرنامج من الكود المصدري.
 
 :::tip[إضافته إلى PATH]
 
-يشغّل وكلاء البرمجة `contextindex mcp` بأنفسهم. أعطهم المسار الكامل للملف التنفيذي، أو أضف مجلد `cli` الخاص بالتثبيت إلى `PATH`، ليعمل الأمر `contextindex` وحده في كل بيئة أوامر.
+يشغّل وكلاء البرمجة `contextindex mcp` بأنفسهم. أعطهم المسار الكامل للملف التنفيذي، أو أضف مجلد `cli` في التثبيت إلى `PATH`، ليعمل الأمر `contextindex` وحده في كل بيئة أوامر.
 
 :::
 
@@ -73,7 +73,7 @@ contextindex <command> [arguments] [--data <data-directory>]
 
 ### الوسيطات والخيارات {#arguments-and-options}
 
-صُمّم المحلّل ليكون صغيرًا عمدًا، ومن دون أي تبعيات:
+صُمّم المحلّل صغيرًا عمدًا، ودون أي تبعيات:
 
 - الكلمة **الأولى** التي لا تبدأ بـ`--` هي الأمر؛ وكل كلمة لاحقة من هذا النوع هي وسيطة موضعية (مثل معرّفات المشاريع في `index`، أو كلمات استعلام `search`).
 - يضبط `--name value` و`--name=value` خيارًا. ولا يكون الخيار **راية** (بلا قيمة) إلا إذا كان أحد الخيارات `--full` و`--help` و`--accept-license` و`--version` و`--status` و`--confirm-backup` و`--skip-backup` و`--management-only` و`--allow-unverified` و`--json` و`--no-start`. يأخذ كل خيار آخر الكلمة التالية قيمةً له، ما لم تبدأ تلك الكلمة بـ`--`.
@@ -170,7 +170,7 @@ says why); 3 a server could not be reached or did not answer in time (database s
 
 ## إعدادات التكوين {#configuration}
 
-يقرأ CLI إعداداته من **متغيرات البيئة** و`--data` فقط. وهو **لا** يقرأ `appsettings.json` (لا ملفه الخاص ولا ملف تطبيق الويب)، ولا يقبل تجاوزات بصيغة `--Section:Key=value`. يجب تكرار الإعدادات التي وضعها المسؤول في `appsettings.json` الخاص بتطبيق الويب كمتغيرات بيئة لـCLI؛ وإلا فسيستخدم CLI قيمه الافتراضية.
+يقرأ CLI إعداداته من **متغيرات البيئة** و`--data` فقط. وهو **لا** يقرأ `appsettings.json` (لا ملفه الخاص ولا ملف تطبيق الويب)، ولا يقبل تجاوزات بصيغة `--Section:Key=value`. ويجب تكرار الإعدادات التي وضعها المسؤول في `appsettings.json` لتطبيق الويب في صورة متغيرات بيئة لـCLI، وإلا فسيستخدم CLI قيمه الافتراضية.
 
 تستخدم متغيرات البيئة صيغة .NET المعتادة: يمثّل `ContextIndex__Database__Provider` المفتاح `ContextIndex:Database:Provider`. يمكنك ضبط كل مفتاح في [مرجع الإعدادات](../administration/configuration-reference.mdx) بهذه الطريقة. وفيما يلي أهمها بالنسبة إلى CLI:
 
@@ -182,7 +182,7 @@ says why); 3 a server could not be reached or did not answer in time (database s
 | `ContextIndex__Database__ConnectionString` | قاعدة بيانات الإدارة. مطلوب لـ`PostgreSql`؛ ومن دونه يتوقف CLI مع الرسالة <span class="ci-msg">A connection string is required for PostgreSQL (ContextIndex__Database__ConnectionString).</span> |
 | `ContextIndex__Database__Migrations__BackupDirectory` | موضع حفظ نسخ `backup` الاحتياطية والنسخ الاحتياطية التي ينشئها `migrate` قبل الترقية (الافتراضي `<data>/backups`). |
 | `ContextIndex__Database__Migrations__LockTimeoutSeconds` | مدة انتظار `migrate` لعملية أخرى تغيّر المخطط (الافتراضي `120`). |
-| `ContextIndex__DataProtection__CertificatePath`, `ContextIndex__DataProtection__CertificatePassword` | شهادة PFX التي تشفّر مجموعة المفاتيح عند تخزينها. يجب أن تكون الشهادة نفسها التي يستخدمها تطبيق الويب. |
+| `ContextIndex__DataProtection__CertificatePath`, `ContextIndex__DataProtection__CertificatePassword` | شهادة PFX التي تشفّر حلقة المفاتيح عند تخزينها. يجب أن تكون الشهادة نفسها التي يستخدمها تطبيق الويب. |
 | `ContextIndex__Plugins__Enabled` | يجب أن تكون قيمته `true` لاستخدام `plugins install`. |
 | `ContextIndex__AllowedSourceRoots__0`, `__1`, … | جذور المصادر المسموح بها التي يتحقّق `projects add` من المجلدات بمقارنتها بها. |
 | `ContextIndex__Models__DownloadBaseUrl` | مرآة لتنزيلات `models download`. |
@@ -199,7 +199,7 @@ says why); 3 a server could not be reached or did not answer in time (database s
 4. الدليل الافتراضي للمنصة: في Windows `%LOCALAPPDATA%\ContextIndex`، وفي macOS `~/Library/Application Support/ContextIndex`، وفي Linux
    `$XDG_DATA_HOME/contextindex`، وإلا فـ`~/.local/share/contextindex`.
 
-يعتمد الدليل الافتراضي على **المستخدم** الذي يشغّل الأمر. عندما يعمل تطبيق الويب كخدمة بحساب آخر، أو بدليل بيانات محدَّد في إعداداته، حدّد لـCLI الدليل نفسه باستخدام `--data` أو `ContextIndex__DataDirectory`. راجع
+يعتمد الدليل الافتراضي على **المستخدم** الذي يشغّل الأمر. عندما يعمل تطبيق الويب خدمةً بحساب آخر، أو بدليل بيانات محدَّد في إعداداته، حدّد لـCLI الدليل نفسه باستخدام `--data` أو `ContextIndex__DataDirectory`. راجع
 [دليل البيانات](../administration/data-directory.md) لمعرفة محتويات المجلد.
 
 ### قاعدة البيانات {#the-database}
@@ -207,14 +207,14 @@ says why); 3 a server could not be reached or did not answer in time (database s
 يستخدم CLI قاعدة البيانات نفسها التي يستخدمها تطبيق الويب، وتُختار بهذا الترتيب:
 
 1. **الإعدادات**: عند ضبط `ContextIndex__Database__Provider` و/أو `ContextIndex__Database__ConnectionString`؛
-2. **`database.json`** في دليل البيانات: الاختيار المحفوظ أثناء إعداد التشغيل الأول أو ضمن *الإدارة ← قاعدة البيانات*. تُشفَّر سلسلة الاتصال الخاصة به باستخدام مجموعة المفاتيح في `<data>/keys`؛
+2. **`database.json`** في دليل البيانات: الاختيار المحفوظ أثناء إعداد التشغيل الأول أو ضمن *الإدارة ← قاعدة البيانات*. وتُشفَّر سلسلة الاتصال فيه باستخدام حلقة المفاتيح في `<data>/keys`؛
 3. **الافتراضي**: SQLite في `<data>/contextindex.db`.
 
 يعرض `contextindex info` أيًّا من هذه المصادر الثلاثة هو المستخدَم (`databaseSource`: `configuration` أو `database.json` أو `default`).
 
 :::warning[الحساب نفسه والمفاتيح نفسها]
 
-يفك CLI تشفير `database.json` باستخدام مجموعة مفاتيح التثبيت. في Windows، تُحمى المفاتيح باستخدام DPAPI لحساب **المستخدم** الذي أنشأها (ما لم تُضبط شهادة): شغّل CLI بحساب خدمة تطبيق الويب، وإلا فلن يمكن قراءة مجموعة المفاتيح. في Linux وmacOS، اضبط `ContextIndex__DataProtection__CertificatePath` بالقيمة نفسها المستخدَمة لتطبيق الويب.
+يفك CLI تشفير `database.json` باستخدام حلقة مفاتيح التثبيت. في Windows، تُحمى المفاتيح باستخدام DPAPI لحساب **المستخدم** الذي أنشأها (ما لم تُضبط شهادة): شغّل CLI بحساب خدمة تطبيق الويب، وإلا فلن يمكن قراءة حلقة المفاتيح. في Linux وmacOS، اضبط `ContextIndex__DataProtection__CertificatePath` بالقيمة نفسها المستخدَمة لتطبيق الويب.
 
 :::
 
@@ -235,11 +235,11 @@ first.</span> ترفض جميع الأوامر قاعدة بيانات من إص
 
 | الرمز | المعنى |
 |---|---|
-| `0` | نجاح. كذلك: `help` و`--help` و`-h`؛ بحث بلا نتائج؛ `index` عندما ينتهي كل مشروع بالحالة *نجح* أو *CompletedWithErrors*. |
+| `0` | نجاح. كذلك: `help` و`--help` و`-h`؛ بحث بلا نتائج؛ `index` عندما ينتهي كل مشروع بالحالة *ناجح* أو *مكتمل مع أخطاء*. |
 | `1` | لم يُحدَّد أمر (يُطبع نص الاستخدام). `index`: فشل مشروع واحد على الأقل أو أُلغي أو كانت عملية أخرى تفهرسه. `models verify`: ملف مفقود أو قيمة المجموع الاختباري له غير صحيحة. `models delete`: النموذج غير مثبّت. `migrate`: تعذّر فحص قاعدة بيانات أحد المشاريع أو ترقيتها. |
 | `2` | تعذّر تنفيذ الأمر؛ يوضّح سطر `error: …` السبب (أمر غير معروف، أو خيار غير معروف أو خيار بلا قيمة، أو وسيطة مفقودة، أو خطأ في التحقق من الصحة، أو مستخدم أو نموذج غير معروف، أو رفض الترحيل، أو فشل النسخ الاحتياطي، أو خطأ آخر في قاعدة البيانات، أو حالة خطأ HTTP من مضيف التنزيل، …). `migrate status`: قاعدة البيانات من إصدار أحدث. |
 | `3` | **تعذّر الوصول إلى خادم** أو لم يستجب في الوقت المحدد: خادم قاعدة بيانات PostgreSQL أو مضيف تنزيل النماذج. يحدّد سطر `error:` ما تعذّر الوصول إليه وما يجب فحصه، مثل <span class="ci-msg">error: Cannot reach the database server: …. Check that the server is running and reachable and the connection settings (ContextIndex__Database__ConnectionString, or database.json in the data directory), then try again.</span> أو <span class="ci-msg">error: Network error: …. Check the network connection and the proxy settings (HTTPS_PROXY), then try again.</span> قد تفيد إعادة المحاولة لاحقًا. |
-| `service status` | `3`: مثبّت لكنه متوقف؛ `4`: غير مثبّت (راجع [contextindex service](./service.md#exit-codes)). |
+| `service status` | `3`: مثبّت لكنه لا يعمل؛ `4`: غير مثبّت (راجع [contextindex service](./service.md#exit-codes)). |
 
 لم تعد أخطاء الشبكة تنتهي باستثناء غير معالج مصحوب بتتبّع المكدس. يمكن للبرامج النصية الاعتماد على `0` للدلالة على النجاح، وإعادة المحاولة عند `3`، وقراءة المخرجات لأي رمز آخر.
 

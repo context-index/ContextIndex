@@ -1,6 +1,6 @@
 ---
 title: "contextindex search"
-description: "ابحث في الفهرس من سطر الأوامر: الأوضاع، والتصفية حسب المشروع، وعدد النتائج، وتنسيق المخرجات، والتحذيرات."
+description: "البحث في الفهرس من سطر الأوامر: الأوضاع، والتصفية حسب المشروع، وعدد النتائج، وتنسيق المخرجات، والتحذيرات."
 ---
 
 ينفّذ `contextindex search` البحث نفسه الذي تنفّذه صفحة البحث في تطبيق الويب و`GET /api/v1/search`، مباشرةً على الفهرس المحلي. وهو
@@ -10,12 +10,12 @@ description: "ابحث في الفهرس من سطر الأوامر: الأوض�
 contextindex search <query> [--project <id>] [--mode hybrid|keyword|semantic] [--limit <n>] [--data <data-directory>]
 ```
 
-| الوسيط / الخيار | افتراضي | التأثير |
+| الوسيطة / الخيار | القيمة الافتراضية | التأثير |
 |---|---|---|
-| `<query>` | مطلوب | نص البحث. تشكّل عدة كلمات استعلامًا واحدًا (`search order status` يبحث عن "order status")؛ ضعه بين علامتي اقتباس للحفاظ على محارف الصدفة. |
-| `--project <id>` | جميع المشاريع | البحث في مشروع واحد. تقرأ CLI جميع المشاريع (وتعمل بصفة قارئ محلي). |
+| `<query>` | مطلوب | نص البحث. تشكّل عدة كلمات استعلامًا واحدًا (`search order status` يبحث عن "order status")؛ ضعه بين علامتي اقتباس للحفاظ على المحارف الخاصة ببيئة الأوامر. |
+| `--project <id>` | جميع المشاريع | البحث في مشروع واحد. يقرأ CLI جميع المشاريع (إذ يعمل بصفة قارئ محلي). |
 | `--mode <mode>` | `hybrid` | `hybrid` (الجمع بين الكلمات المفتاحية والتضمينات)، أو `keyword` (بحث نصي كامل فقط)، أو `semantic` (تضمينات فقط). |
-| `--limit <n>` | `10` | عدد النتائج المطلوب طباعتها: حجم الصفحة الأولى، ضمن النطاق من 1 … إلى الحد الأقصى لحجم الصفحة المحدّد في الإعدادات (*الإعدادات*، والقيمة الافتراضية `50`). إذا لم تكن القيمة عددًا: `10`. |
+| `--limit <n>` | `10` | عدد النتائج المطلوب طباعتها: حجم الصفحة الأولى، محصورًا بين 1 والحد الأقصى لحجم الصفحة المضبوط في *الإعدادات* (القيمة الافتراضية `50`). وإذا لم تكن القيمة عددًا، فالقيمة `10`. |
 
 تُطبع الصفحة الأولى فقط؛ ولا يتوفر خيار للتنقّل بين الصفحات. ولا تتوفر هنا عوامل التصفية في تطبيق الويب وAPI (الأنواع، والفرع، وبادئة المسار،
 والمعتمد فقط، والمثبّت في Git فقط).
@@ -52,7 +52,7 @@ contextindex search <query> [--project <id>] [--mode hybrid|keyword|semantic] [-
 | التحذير (stderr) | السبب | الحل |
 |---|---|---|
 | <span class="ci-msg">warning: No readable projects match the request.</span> | لا توجد مشاريع، أو يحدّد `--project` معرّفًا غير موجود. | `contextindex projects list`. |
-| <span class="ci-msg">warning: Embedding model '&lt;profile&gt;' is unavailable: Model files for '&lt;model&gt;' are not installed. Download them under Administration &gt; Embedding models or run 'contextindex models download &lt;model&gt;', or copy model.onnx, tokenizer.json into &lt;data&gt;/models/&lt;model&gt;.</span> | نموذج التضمين الخاص بالمشروع غير موجود في دليل البيانات هذا. | [`contextindex models download`](./models.md)، ثم [`contextindex index`](./index-command.md) لإنشاء تضمينات المقاطع المعلّقة. |
+| <span class="ci-msg">warning: Embedding model '&lt;profile&gt;' is unavailable: Model files for '&lt;model&gt;' are not installed. Download them under Administration &gt; Embedding models or run 'contextindex models download &lt;model&gt;', or copy model.onnx, tokenizer.json into &lt;data&gt;/models/&lt;model&gt;.</span> | نموذج التضمين الذي يستخدمه المشروع غير موجود في دليل البيانات هذا. | [`contextindex models download`](./models.md)، ثم [`contextindex index`](./index-command.md) لإنشاء تضمينات المقاطع المعلّقة. |
 | <span class="ci-msg">warning: Semantic search is unavailable for the selected projects; results are keyword-only.</span> | يأتي بعد التحذير أعلاه في الوضع الهجين. | كما ورد أعلاه. أما في الوضع `semantic`، فيُرجع البحث 0 نتائج. |
 
 ## الأخطاء {#errors}

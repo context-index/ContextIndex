@@ -17,10 +17,10 @@ Comment lire cette page et les exemples `curl` : [Référence de l'API](../refe
 | [`GET /api/v1/admin/database-connectors`](#get-admin-database-connectors) | Types de connecteurs avec leur profil de connexion unique (les mots de passe ne sont jamais renvoyés). | Administrateur |
 | [`GET /api/v1/admin/database-connectors/root-certificates`](#get-admin-database-connectors-root-certificates) | Fichiers de certificats racine de confiance qu'un profil peut référencer (issus du dossier certificates du répertoire de données). | Administrateur |
 | [`GET /api/v1/admin/database-connectors/{type}`](#get-admin-database-connectors-type) | Profil de connexion d'un type de connecteur. | Administrateur |
-| [`POST /api/v1/admin/database-connectors/{type}`](#post-admin-database-connectors-type) | Créer le profil de connexion d'un type de connecteur (409 s'il en existe déjà un : un profil par type). | Administrateur |
-| [`PUT /api/v1/admin/database-connectors/{type}`](#put-admin-database-connectors-type) | Modifier ou remplacer le profil de connexion (un mot de passe vide conserve celui qui est stocké ; version protège contre les modifications concurrentes). | Administrateur |
+| [`POST /api/v1/admin/database-connectors/{type}`](#post-admin-database-connectors-type) | Créer le profil de connexion d'un type de connecteur (409 s'il en existe déjà un : un profil par type). | Administrateur |
+| [`PUT /api/v1/admin/database-connectors/{type}`](#put-admin-database-connectors-type) | Modifier ou remplacer le profil de connexion (un mot de passe vide conserve celui qui est stocké ; version protège contre les modifications concurrentes). | Administrateur |
 | [`DELETE /api/v1/admin/database-connectors/{type}`](#delete-admin-database-connectors-type) | Supprimer le profil de connexion (409 tant que des bases de données de projet sur le serveur sont utilisées). | Administrateur |
-| [`POST /api/v1/admin/database-connectors/{type}/test`](#post-admin-database-connectors-type-test) | Tester le profil enregistré ou des valeurs non enregistrées : connectivité, authentification, version, TLS, CREATEDB, pgvector, privilèges. | Administrateur |
+| [`POST /api/v1/admin/database-connectors/{type}/test`](#post-admin-database-connectors-type-test) | Tester le profil enregistré ou des valeurs non enregistrées : connectivité, authentification, version, TLS, CREATEDB, pgvector, privilèges. | Administrateur |
 
 ## `GET /api/v1/admin/database-connectors` {#get-admin-database-connectors}
 
@@ -28,21 +28,21 @@ Types de connecteurs avec leur profil de connexion unique (les mots de passe ne 
 
 | | |
 |---|---|
-| Accès | Administrateur : le rôle administrateur. |
-| Authentification | Session du navigateur (cookie `ContextIndex.Auth`) uniquement : les clés d'API et les jetons OAuth reçoivent `403` |
-| Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
+| Accès | Administrateur : le rôle administrateur. |
+| Authentification | Session du navigateur (cookie `ContextIndex.Auth`) uniquement : les clés d'API et les jetons OAuth reçoivent `403` |
+| Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
 
 **Réponses**
 
 | Statut | Signification | Corps |
 |---|---|---|
-| `200` | OK | `application/json` : tableau de [`DatabaseConnectorSummary`](#schema-databaseconnectorsummary) |
-| `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `401` | Non autorisé | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `403` | Interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `404` | Introuvable | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `409` | Conflit | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `429` | Trop de requêtes | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `200` | OK | `application/json` : tableau de [`DatabaseConnectorSummary`](#schema-databaseconnectorsummary) |
+| `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `401` | Non autorisé | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `403` | Interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `404` | Introuvable | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `409` | Conflit | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `429` | Trop de requêtes | `application/problem+json` : [détails du problème](../errors#the-format) |
 
 **Exemple**
 
@@ -57,21 +57,21 @@ Fichiers de certificats racine de confiance qu'un profil peut référencer (issu
 
 | | |
 |---|---|
-| Accès | Administrateur : le rôle administrateur. |
-| Authentification | Session du navigateur (cookie `ContextIndex.Auth`) uniquement : les clés d'API et les jetons OAuth reçoivent `403` |
-| Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
+| Accès | Administrateur : le rôle administrateur. |
+| Authentification | Session du navigateur (cookie `ContextIndex.Auth`) uniquement : les clés d'API et les jetons OAuth reçoivent `403` |
+| Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
 
 **Réponses**
 
 | Statut | Signification | Corps |
 |---|---|---|
-| `200` | OK | `application/json` : tableau de chaînes |
-| `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `401` | Non autorisé | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `403` | Interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `404` | Introuvable | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `409` | Conflit | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `429` | Trop de requêtes | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `200` | OK | `application/json` : tableau de chaînes |
+| `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `401` | Non autorisé | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `403` | Interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `404` | Introuvable | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `409` | Conflit | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `429` | Trop de requêtes | `application/problem+json` : [détails du problème](../errors#the-format) |
 
 **Exemple**
 
@@ -86,27 +86,27 @@ Profil de connexion d'un type de connecteur.
 
 | | |
 |---|---|
-| Accès | Administrateur : le rôle administrateur. |
-| Authentification | Session du navigateur (cookie `ContextIndex.Auth`) uniquement : les clés d'API et les jetons OAuth reçoivent `403` |
-| Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
+| Accès | Administrateur : le rôle administrateur. |
+| Authentification | Session du navigateur (cookie `ContextIndex.Auth`) uniquement : les clés d'API et les jetons OAuth reçoivent `403` |
+| Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
 
 **Paramètres**
 
 | Nom | Emplacement | Type | Obligatoire | Valeur par défaut | Description |
 |---|---|---|---|---|---|
-| `type` | chemin | chaîne | oui |  | Type de connecteur.<br/>Valeurs courantes :<br/>- `postgresql`: Serveur PostgreSQL avec pgvector. |
+| `type` | chemin | chaîne | oui |  | Type de connecteur.<br/>Valeurs courantes :<br/>- `postgresql`: Serveur PostgreSQL avec pgvector. |
 
 **Réponses**
 
 | Statut | Signification | Corps |
 |---|---|---|
-| `200` | OK | `application/json` : [`DatabaseConnectorView`](#schema-databaseconnectorview) |
-| `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `401` | Non autorisé | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `403` | Interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `404` | Introuvable | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `409` | Conflit | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `429` | Trop de requêtes | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `200` | OK | `application/json` : [`DatabaseConnectorView`](#schema-databaseconnectorview) |
+| `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `401` | Non autorisé | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `403` | Interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `404` | Introuvable | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `409` | Conflit | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `429` | Trop de requêtes | `application/problem+json` : [détails du problème](../errors#the-format) |
 
 **Exemple**
 
@@ -117,23 +117,23 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 ## `POST /api/v1/admin/database-connectors/{type}` {#post-admin-database-connectors-type}
 
-Créer le profil de connexion d'un type de connecteur (409 s'il en existe déjà un : un profil par type).
+Créer le profil de connexion d'un type de connecteur (409 s'il en existe déjà un : un profil par type).
 
-Le mot de passe est chiffré avec ASP.NET Core Data Protection. Un rôle d'exécution distinct (sans CREATEDB) est facultatif et recommandé. Les valeurs sont testées avant d'être enregistrées : si le rôle de provisionnement se connecte mais ne peut pas créer de bases de données (ni CREATEDB ni superutilisateur), rien n'est enregistré et la réponse est 409 avec le code create-database-privilege-missing, le rôle et la correction (ALTER ROLE ... CREATEDB;). Un serveur injoignable est enregistré avec son test en échec.
+Le mot de passe est chiffré avec ASP.NET Core Data Protection. Un rôle d'exécution distinct (sans CREATEDB) est facultatif et recommandé. Les valeurs sont testées avant d'être enregistrées : si le rôle de provisionnement se connecte mais ne peut pas créer de bases de données (ni CREATEDB ni superutilisateur), rien n'est enregistré et la réponse est 409 avec le code create-database-privilege-missing, le rôle et la correction (ALTER ROLE ... CREATEDB;). Un serveur injoignable est enregistré avec son test en échec.
 
 | | |
 |---|---|
-| Accès | Administrateur : le rôle administrateur. |
-| Authentification | Session du navigateur (cookie `ContextIndex.Auth`) uniquement : les clés d'API et les jetons OAuth reçoivent `403` |
+| Accès | Administrateur : le rôle administrateur. |
+| Authentification | Session du navigateur (cookie `ContextIndex.Auth`) uniquement : les clés d'API et les jetons OAuth reçoivent `403` |
 | En-tête CSRF | `X-Requested-With: ContextIndex` avec la session du navigateur ([pourquoi](../authentication#the-csrf-header)) |
-| Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
+| Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
 
 **Paramètres**
 
 | Nom | Emplacement | Type | Obligatoire | Valeur par défaut | Description |
 |---|---|---|---|---|---|
-| `type` | chemin | chaîne | oui |  | Type de connecteur.<br/>Valeurs courantes :<br/>- `postgresql`: Serveur PostgreSQL avec pgvector. |
-| `X-Requested-With` | en-tête | chaîne, l'une des valeurs `ContextIndex` | oui | `ContextIndex` | Protection CSRF de la session du navigateur : les requêtes qui modifient l'état doivent envoyer exactement cet en-tête et cette valeur (prérempli ici). |
+| `type` | chemin | chaîne | oui |  | Type de connecteur.<br/>Valeurs courantes :<br/>- `postgresql`: Serveur PostgreSQL avec pgvector. |
+| `X-Requested-With` | en-tête | chaîne, l'une des valeurs `ContextIndex` | oui | `ContextIndex` | Protection CSRF de la session du navigateur : les requêtes qui modifient l'état doivent envoyer exactement cet en-tête et cette valeur (prérempli ici). |
 
 **Corps de la requête** (obligatoire)
 
@@ -141,7 +141,7 @@ Le mot de passe est chiffré avec ASP.NET Core Data Protection. Un rôle d'exéc
 |---|---|
 | `application/json` | [`DatabaseConnectorRequest`](#schema-databaseconnectorrequest) |
 
-Exemple (PostgreSQL avec TLS et un rôle d'exécution distinct) :
+Exemple (PostgreSQL avec TLS et un rôle d'exécution distinct) :
 
 ```json
 {
@@ -165,13 +165,13 @@ Exemple (PostgreSQL avec TLS et un rôle d'exécution distinct) :
 
 | Statut | Signification | Corps |
 |---|---|---|
-| `201` | Créé | `application/json` : [`DatabaseConnectorView`](#schema-databaseconnectorview) |
-| `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `401` | Non autorisé | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `403` | Interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `404` | Introuvable | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `409` | Conflit | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `429` | Trop de requêtes | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `201` | Créé | `application/json` : [`DatabaseConnectorView`](#schema-databaseconnectorview) |
+| `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `401` | Non autorisé | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `403` | Interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `404` | Introuvable | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `409` | Conflit | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `429` | Trop de requêtes | `application/problem+json` : [détails du problème](../errors#the-format) |
 
 **Exemple**
 
@@ -186,23 +186,23 @@ curl -X POST \
 
 ## `PUT /api/v1/admin/database-connectors/{type}` {#put-admin-database-connectors-type}
 
-Modifier ou remplacer le profil de connexion (un mot de passe vide conserve celui qui est stocké ; version protège contre les modifications concurrentes).
+Modifier ou remplacer le profil de connexion (un mot de passe vide conserve celui qui est stocké ; version protège contre les modifications concurrentes).
 
-Testé avant l'enregistrement comme avec POST : un rôle de provisionnement sans CREATEDB est refusé avec 409 (create-database-privilege-missing), sauf si des bases de données de projet utilisent déjà le profil ; la modification est alors enregistrée et le profil reste incapable de provisionner.
+Testé avant l'enregistrement comme avec POST : un rôle de provisionnement sans CREATEDB est refusé avec 409 (create-database-privilege-missing), sauf si des bases de données de projet utilisent déjà le profil ; la modification est alors enregistrée et le profil reste incapable de provisionner.
 
 | | |
 |---|---|
-| Accès | Administrateur : le rôle administrateur. |
-| Authentification | Session du navigateur (cookie `ContextIndex.Auth`) uniquement : les clés d'API et les jetons OAuth reçoivent `403` |
+| Accès | Administrateur : le rôle administrateur. |
+| Authentification | Session du navigateur (cookie `ContextIndex.Auth`) uniquement : les clés d'API et les jetons OAuth reçoivent `403` |
 | En-tête CSRF | `X-Requested-With: ContextIndex` avec la session du navigateur ([pourquoi](../authentication#the-csrf-header)) |
-| Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
+| Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
 
 **Paramètres**
 
 | Nom | Emplacement | Type | Obligatoire | Valeur par défaut | Description |
 |---|---|---|---|---|---|
-| `type` | chemin | chaîne | oui |  | Type de connecteur.<br/>Valeurs courantes :<br/>- `postgresql`: Serveur PostgreSQL avec pgvector. |
-| `X-Requested-With` | en-tête | chaîne, l'une des valeurs `ContextIndex` | oui | `ContextIndex` | Protection CSRF de la session du navigateur : les requêtes qui modifient l'état doivent envoyer exactement cet en-tête et cette valeur (prérempli ici). |
+| `type` | chemin | chaîne | oui |  | Type de connecteur.<br/>Valeurs courantes :<br/>- `postgresql`: Serveur PostgreSQL avec pgvector. |
+| `X-Requested-With` | en-tête | chaîne, l'une des valeurs `ContextIndex` | oui | `ContextIndex` | Protection CSRF de la session du navigateur : les requêtes qui modifient l'état doivent envoyer exactement cet en-tête et cette valeur (prérempli ici). |
 
 **Corps de la requête** (obligatoire)
 
@@ -210,7 +210,7 @@ Testé avant l'enregistrement comme avec POST : un rôle de provisionnement sans
 |---|---|
 | `application/json` | [`DatabaseConnectorRequest`](#schema-databaseconnectorrequest) |
 
-Exemple (PostgreSQL avec TLS et un rôle d'exécution distinct) :
+Exemple (PostgreSQL avec TLS et un rôle d'exécution distinct) :
 
 ```json
 {
@@ -234,13 +234,13 @@ Exemple (PostgreSQL avec TLS et un rôle d'exécution distinct) :
 
 | Statut | Signification | Corps |
 |---|---|---|
-| `200` | OK | `application/json` : [`DatabaseConnectorView`](#schema-databaseconnectorview) |
-| `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `401` | Non autorisé | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `403` | Interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `404` | Introuvable | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `409` | Conflit | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `429` | Trop de requêtes | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `200` | OK | `application/json` : [`DatabaseConnectorView`](#schema-databaseconnectorview) |
+| `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `401` | Non autorisé | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `403` | Interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `404` | Introuvable | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `409` | Conflit | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `429` | Trop de requêtes | `application/problem+json` : [détails du problème](../errors#the-format) |
 
 **Exemple**
 
@@ -259,29 +259,29 @@ Supprimer le profil de connexion (409 tant que des bases de données de projet s
 
 | | |
 |---|---|
-| Accès | Administrateur : le rôle administrateur. |
-| Authentification | Session du navigateur (cookie `ContextIndex.Auth`) uniquement : les clés d'API et les jetons OAuth reçoivent `403` |
+| Accès | Administrateur : le rôle administrateur. |
+| Authentification | Session du navigateur (cookie `ContextIndex.Auth`) uniquement : les clés d'API et les jetons OAuth reçoivent `403` |
 | En-tête CSRF | `X-Requested-With: ContextIndex` avec la session du navigateur ([pourquoi](../authentication#the-csrf-header)) |
-| Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
+| Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
 
 **Paramètres**
 
 | Nom | Emplacement | Type | Obligatoire | Valeur par défaut | Description |
 |---|---|---|---|---|---|
-| `type` | chemin | chaîne | oui |  | Type de connecteur.<br/>Valeurs courantes :<br/>- `postgresql`: Serveur PostgreSQL avec pgvector. |
-| `X-Requested-With` | en-tête | chaîne, l'une des valeurs `ContextIndex` | oui | `ContextIndex` | Protection CSRF de la session du navigateur : les requêtes qui modifient l'état doivent envoyer exactement cet en-tête et cette valeur (prérempli ici). |
+| `type` | chemin | chaîne | oui |  | Type de connecteur.<br/>Valeurs courantes :<br/>- `postgresql`: Serveur PostgreSQL avec pgvector. |
+| `X-Requested-With` | en-tête | chaîne, l'une des valeurs `ContextIndex` | oui | `ContextIndex` | Protection CSRF de la session du navigateur : les requêtes qui modifient l'état doivent envoyer exactement cet en-tête et cette valeur (prérempli ici). |
 
 **Réponses**
 
 | Statut | Signification | Corps |
 |---|---|---|
 | `204` | Aucun contenu | Aucun corps |
-| `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `401` | Non autorisé | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `403` | Interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `404` | Introuvable | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `409` | Conflit | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `429` | Trop de requêtes | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `401` | Non autorisé | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `403` | Interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `404` | Introuvable | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `409` | Conflit | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `429` | Trop de requêtes | `application/problem+json` : [détails du problème](../errors#the-format) |
 
 **Exemple**
 
@@ -294,23 +294,23 @@ curl -X DELETE \
 
 ## `POST /api/v1/admin/database-connectors/{type}/test` {#post-admin-database-connectors-type-test}
 
-Tester le profil enregistré ou des valeurs non enregistrées : connectivité, authentification, version, TLS, CREATEDB, pgvector, privilèges.
+Tester le profil enregistré ou des valeurs non enregistrées : connectivité, authentification, version, TLS, CREATEDB, pgvector, privilèges.
 
 Chaque vérification vaut verified, notPermitted, unknown ou failed. Le serveur n'est pas modifié, sauf si allowProvisioningProbe=true autorise explicitement la création et la suppression d'une base de données temporaire.
 
 | | |
 |---|---|
-| Accès | Administrateur : le rôle administrateur. |
-| Authentification | Session du navigateur (cookie `ContextIndex.Auth`) uniquement : les clés d'API et les jetons OAuth reçoivent `403` |
+| Accès | Administrateur : le rôle administrateur. |
+| Authentification | Session du navigateur (cookie `ContextIndex.Auth`) uniquement : les clés d'API et les jetons OAuth reçoivent `403` |
 | En-tête CSRF | `X-Requested-With: ContextIndex` avec la session du navigateur ([pourquoi](../authentication#the-csrf-header)) |
-| Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
+| Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
 
 **Paramètres**
 
 | Nom | Emplacement | Type | Obligatoire | Valeur par défaut | Description |
 |---|---|---|---|---|---|
-| `type` | chemin | chaîne | oui |  | Type de connecteur.<br/>Valeurs courantes :<br/>- `postgresql`: Serveur PostgreSQL avec pgvector. |
-| `X-Requested-With` | en-tête | chaîne, l'une des valeurs `ContextIndex` | oui | `ContextIndex` | Protection CSRF de la session du navigateur : les requêtes qui modifient l'état doivent envoyer exactement cet en-tête et cette valeur (prérempli ici). |
+| `type` | chemin | chaîne | oui |  | Type de connecteur.<br/>Valeurs courantes :<br/>- `postgresql`: Serveur PostgreSQL avec pgvector. |
+| `X-Requested-With` | en-tête | chaîne, l'une des valeurs `ContextIndex` | oui | `ContextIndex` | Protection CSRF de la session du navigateur : les requêtes qui modifient l'état doivent envoyer exactement cet en-tête et cette valeur (prérempli ici). |
 
 **Corps de la requête** (facultatif)
 
@@ -318,7 +318,7 @@ Chaque vérification vaut verified, notPermitted, unknown ou failed. Le serveur 
 |---|---|
 | `application/json` | [`DatabaseConnectorTestRequest`](#schema-databaseconnectortestrequest), accepte null |
 
-Exemple (Tester le profil enregistré (vérifications en lecture seule)) :
+Exemple (Tester le profil enregistré (vérifications en lecture seule)) :
 
 ```json
 {
@@ -330,13 +330,13 @@ Exemple (Tester le profil enregistré (vérifications en lecture seule)) :
 
 | Statut | Signification | Corps |
 |---|---|---|
-| `200` | OK | `application/json` : [`ConnectorTestReport`](#schema-connectortestreport) |
-| `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `401` | Non autorisé | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `403` | Interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `404` | Introuvable | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `409` | Conflit | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `429` | Trop de requêtes | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `200` | OK | `application/json` : [`ConnectorTestReport`](#schema-connectortestreport) |
+| `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `401` | Non autorisé | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `403` | Interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `404` | Introuvable | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `409` | Conflit | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `429` | Trop de requêtes | `application/problem+json` : [détails du problème](../errors#the-format) |
 
 **Exemple**
 
@@ -355,7 +355,7 @@ Les objets JSON des requêtes et des réponses de cette page. Les noms des propr
 
 ### `CheckStatus` {#schema-checkstatus}
 
-Type : l'une des valeurs `Verified`, `NotPermitted`, `Unknown`, `Failed`.
+Type : l'une des valeurs `Verified`, `NotPermitted`, `Unknown`, `Failed`.
 
 ### `ConnectorCheck` {#schema-connectorcheck}
 
