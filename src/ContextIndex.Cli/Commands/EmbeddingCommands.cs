@@ -1,0 +1,244 @@
+using System.Text.Json.Nodes;
+using ContextIndex.Cli.Framework;
+using ContextIndex.Infrastructure.Embeddings;
+using Microsoft.Extensions.DependencyInjection;
+using static ContextIndex.Cli.Framework.Api;
+
+namespace ContextIndex.Cli.Commands;
+
+/// <summary>
+/// Administration → AI models (embeddings): the model files (<c>models ...</c>, both modes for the built-in catalog), Hugging Face models, profiles,
+/// the hardware (devices, pinning, idle unload, loading and unloading) and DirectML. Everything a running server holds in memory (loaded models,
+/// devices) is remote only: a local process would change files the server does not re-read.
+/// </summary>
+public static class EmbeddingCommands
+{
+    public static IEnumerable<CliCommand> All()
+    {
+        yield return new("models list", "", "Embedding models (built-in catalog and Hugging Face) and whether they are installed.", CliModes.Both, [],
+            "GET /api/v1/admin/models, GET /api/v1/admin/models/huggingface/installed", [], ListAsync);
+        yield return new("models download", "[model]", "Download a built-in embedding model (default: multilingual-e5-small); license terms need --accept-license.",
+            CliModes.Both, [CliOption.Flag("accept-license", "Accept the model's license terms (audited).")], "POST /api/v1/admin/models/{id}/download",
+            ["model.license-accepted", "model.download-started", "model.download-completed", "model.download-failed"], DownloadAsync);
+        yield return new("models verify", "[model]", "Verify the files of an installed embedding model against their hashes (exit 1 when they do not match).",
+            CliModes.Both, [], "POST /api/v1/admin/models/{id}/verify", ["model.verified"], VerifyAsync);
+        yield return new("models delete", "[model]", "Delete the files of an installed embedding model (vectors stay until maintenance removes unused ones).",
+            CliModes.Both, [], "DELETE /api/v1/admin/models/{id}", ["model.deleted"], DeleteAsync, Confirm: true);
+        yield return Api.Get("models hf-search", "<query>", "Search Hugging Face for ONNX embedding models (the server contacts Hugging Face).",
+            "GET /api/v1/admin/models/huggingface/search",
+            c => RemoteApi.Query("api/v1/admin/models/huggingface/search", ("q", string.Join(' ', c.Arguments)), ("sort", c.Value("sort")), ("language", c.Value("language")),
+                ("multilingual", c.Has("multilingual") ? true : null), ("permissiveOnly", c.Has("permissive-only") ? true : null), ("maxBytes", c.Value("max-bytes")),
+                ("precision", c.Value("precision"))), null,
+            [
+                CliOption.Text("sort", "order", "downloads, likes or updated."), CliOption.Text("language", "code", "A language the model supports."),
+                CliOption.Flag("multilingual", "Only multilingual models."), CliOption.Flag("permissive-only", "Only permissive licenses."),
+                CliOption.Text("max-bytes", "n", "At most this size."), CliOption.Text("precision", "precision", "fp32, fp16 or int8."),
+            ]);
+        yield return Api.Get("models hf-show", "<repository>", "A Hugging Face repository: ONNX files, license and whether it works here.",
+            "GET /api/v1/admin/models/huggingface/repository",
+            c => RemoteApi.Query("api/v1/admin/models/huggingface/repository", ("repository", c.Argument(0, "repository")), ("revision", c.Value("revision")),
+                ("file", c.Value("file"))), null, [CliOption.Text("revision", "commit", "A commit or branch."), CliOption.Text("file", "path", "Check this ONNX file.")]);
+        yield return Api.Send("models hf-download", "<repository>", "Download, verify and install an embedding model from Hugging Face.",
+            "POST /api/v1/admin/models/huggingface/downloads", ["model.hf-license-accepted", "model.hf-download-started", "model.hf-installed"],
+            _ => "api/v1/admin/models/huggingface/downloads",
+            c => new JsonObject
+            {
+                ["repository"] = c.Argument(0, "repository"), ["revision"] = c.Value("revision"), ["file"] = c.Value("file") ?? throw new CliException("--file <onnx path> is required."),
+                ["licenseAccepted"] = c.Has("accept-license"),
+            },
+            [CliOption.Text("file", "path", "The ONNX file (required)."), CliOption.Text("revision", "commit", "The commit (default: the latest)."), CliOption.Flag("accept-license", "Accept a license that is not permissive.")]);
+        yield return Api.Get("models hf-downloads", "", "Running and paused Hugging Face downloads.", "GET /api/v1/admin/models/huggingface/downloads",
+            _ => "api/v1/admin/models/huggingface/downloads");
+        yield return Api.Send("models hf-cancel", "<id>", "Cancel a Hugging Face download (--discard deletes its partial files).", "DELETE /api/v1/admin/models/huggingface/downloads/{id}",
+            ["model.hf-download-cancelled", "model.hf-download-discarded"],
+            c => RemoteApi.Query($"api/v1/admin/models/huggingface/downloads/{E(c.Argument(0, "download id"))}", ("discard", c.Has("discard") ? true : null)),
+            options: [CliOption.Flag("discard", "Delete the partial files.")]);
+        yield return Api.Send("models hf-delete", "<id>", "Delete an embedding model installed from Hugging Face.", "DELETE /api/v1/admin/models/huggingface/installed/{id}",
+            ["model.hf-deleted"], c => $"api/v1/admin/models/huggingface/installed/{E(c.Argument(0, "model id"))}", confirm: c => $"Delete the model {c.Argument(0, "model id")}?");
+        yield return Api.Get("models speed", "[model]", "Expected indexing speed per model and device (with --parameters etc. for a model that is not installed).",
+            "GET /api/v1/admin/embedding-speed, GET /api/v1/admin/embedding-speed/estimate",
+            c => c.OptionalArgument(0) is null && !c.Has("parameters") && !c.Has("bytes") ? "api/v1/admin/embedding-speed"
+                : RemoteApi.Query("api/v1/admin/embedding-speed/estimate", ("model", c.OptionalArgument(0)), ("parameters", c.Value("parameters")), ("bytes", c.Value("bytes")),
+                    ("precision", c.Value("precision")), ("dimensions", c.IntValue("dimensions"))), null,
+            [
+                CliOption.Text("parameters", "n", "Weights of a model that is not installed."), CliOption.Text("bytes", "n", "Its size."),
+                CliOption.Text("precision", "precision", "fp32, fp16 or int8."), CliOption.Text("dimensions", "n", "Its vector length."),
+            ]);
+
+        yield return Api.Get("embedding profiles list", "", "Embedding profiles (provider, model, dimensions, enabled).", "GET /api/v1/admin/embedding-profiles",
+            _ => "api/v1/admin/embedding-profiles", ["id", "displayName", "provider", "model", "dimensions", "enabled"]);
+        yield return Api.Get("embedding profiles usage", "", "Each profile's projects, chunks and chunks still lacking its vectors.", "GET /api/v1/admin/embedding-profiles/usage",
+            _ => "api/v1/admin/embedding-profiles/usage", ["profile.id", "projectIds", "chunks", "pending"]);
+        yield return new("embedding profiles save", "<id>", "Create or change an embedding profile (--file profile.json, or --set on the current profile).", CliModes.Remote,
+            SetOptions, "PUT /api/v1/admin/embedding-profiles/{id}", ["embedding-profile.created", "embedding-profile.updated"], SaveProfileAsync,
+            Details: "A new profile needs --file with the profile's JSON (id, displayName, provider, model, dimensions, ...: the format of embedding profiles list --json).");
+        yield return Api.Send("embedding profiles delete", "<id>", "Delete a profile; its projects use the default profile.", "DELETE /api/v1/admin/embedding-profiles/{id}",
+            ["embedding-profile.deleted"], c => $"api/v1/admin/embedding-profiles/{E(c.Argument(0, "profile id"))}",
+            confirm: c => $"Delete the embedding profile {c.Argument(0, "profile id")}? Its projects use the default profile.");
+        yield return Api.Send("embedding profiles test", "<id>", "Embed a test sentence with the profile's provider (loads a local model).", "POST /api/v1/admin/embedding-profiles/{id}/test",
+            ["embedding-profile.tested"], c => $"api/v1/admin/embedding-profiles/{E(c.Argument(0, "profile id"))}/test");
+        yield return Api.Send("embedding profiles reembed", "<id>", "Queue re-embedding for the profile's projects that lack its vectors.",
+            "POST /api/v1/admin/embedding-profiles/{id}/reembed", ["embedding-profile.reembed-queued"], c => $"api/v1/admin/embedding-profiles/{E(c.Argument(0, "profile id"))}/reembed");
+
+        yield return Api.Get("embedding hardware show", "", "Where the local embedding models run: GPUs, the default, each profile's device, plan and current device.",
+            "GET /api/v1/admin/embedding-hardware", c => RemoteApi.Query("api/v1/admin/embedding-hardware", ("refresh", c.Has("refresh") ? true : null)), null,
+            [CliOption.Flag("refresh", "Detect the GPUs again.")]);
+        yield return Api.Send("embedding hardware default", "<device>", "Set the default device of local embedding models: auto, cpu or gpu:<id>.",
+            "PUT /api/v1/admin/embedding-hardware/default", ["embedding-hardware.default-changed"], _ => "api/v1/admin/embedding-hardware/default",
+            c => new JsonObject { ["device"] = c.Argument(0, "device") });
+        yield return Api.Send("embedding hardware pin", "<profile> <device>", "Pin a local embedding profile to a device: auto, cpu or gpu:<id>.",
+            "PUT /api/v1/admin/embedding-hardware/profiles/{id}", ["embedding-hardware.profile-changed"],
+            c => $"api/v1/admin/embedding-hardware/profiles/{E(c.Argument(0, "profile id"))}", c => new JsonObject { ["device"] = c.Argument(1, "device") });
+        yield return Api.Send("embedding hardware unpin", "<profile>", "Let a profile follow the default device again.", "PUT /api/v1/admin/embedding-hardware/profiles/{id}",
+            ["embedding-hardware.profile-changed"], c => $"api/v1/admin/embedding-hardware/profiles/{E(c.Argument(0, "profile id"))}", _ => new JsonObject { ["device"] = null });
+        yield return Api.Send("embedding hardware idle-unload", "<minutes|default>", "Unload loaded models after this many idle minutes (0: never; default: the configuration).",
+            "PUT /api/v1/admin/embedding-hardware/idle-unload", ["embedding-hardware.idle-unload-changed"], _ => "api/v1/admin/embedding-hardware/idle-unload",
+            c => new JsonObject
+            {
+                ["minutes"] = c.Argument(0, "minutes") is "default" ? null
+                    : int.TryParse(c.Argument(0, "minutes"), out var minutes) ? minutes : throw new CliException("Give minutes (0-10080) or default."),
+            });
+        yield return Api.Send("embedding hardware load", "<profile>", "Load a profile's model now (a test embedding) and show where it runs.",
+            "POST /api/v1/admin/embedding-profiles/{id}/test", ["embedding-profile.tested"], c => $"api/v1/admin/embedding-profiles/{E(c.Argument(0, "profile id"))}/test");
+        yield return Api.Send("embedding hardware unload", "<profile>", "Unload a profile's model and free its memory (loaded again at the next use).",
+            "POST /api/v1/admin/embedding-hardware/profiles/{id}/unload", ["embedding-profile.model-unloaded"],
+            c => $"api/v1/admin/embedding-hardware/profiles/{E(c.Argument(0, "profile id"))}/unload");
+        yield return Api.Get("embedding live", "", "Live use of the models: device, loaded, indexing and searching now, process CPU and memory.", "GET /api/v1/admin/live-usage",
+            _ => "api/v1/admin/live-usage");
+        yield return Api.Send("embedding directml download", "", "Download the DirectML redistributable (Windows 10 GPUs) and show its license.",
+            "POST /api/v1/admin/embedding-hardware/directml/download", ["embedding-hardware.directml-downloaded"], _ => "api/v1/admin/embedding-hardware/directml/download");
+        yield return new("embedding directml install", "", "Install the downloaded DirectML redistributable after accepting its license.", CliModes.Remote,
+            [
+                CliOption.Flag("accept-license", "Accept the license shown by 'embedding directml download' (required)."),
+                CliOption.Text("license-sha256", "hash", "The licenseSha256 printed by 'embedding directml download' (proves which text was accepted)."),
+            ], "POST /api/v1/admin/embedding-hardware/directml/install",
+            ["embedding-hardware.directml-installed"], InstallDirectMlAsync);
+        yield return Api.Send("embedding directml remove", "", "Remove the DirectML redistributable (and a waiting download).", "DELETE /api/v1/admin/embedding-hardware/directml",
+            ["embedding-hardware.directml-removed"], _ => "api/v1/admin/embedding-hardware/directml", confirm: _ => "Remove the DirectML redistributable?");
+    }
+
+    private static Core.Security.AccessScope Admin => CliIdentity.Administrator;
+
+    private static async Task<int> ListAsync(CliContext c)
+    {
+        if (c.IsRemote)
+        {
+            var models = await c.Remote.GetAsync("api/v1/admin/models");
+            var installed = await c.Remote.GetAsync("api/v1/admin/models/huggingface/installed");
+            if (c.Json) { c.PrintNode(new JsonObject { ["catalog"] = models, ["huggingFace"] = installed }); return 0; }
+            foreach (var m in models as JsonArray ?? [])
+                c.Line($"{m?["id"]}  {(m?["state"]?["installed"]?.GetValue<bool>() == true ? "installed" : "not installed")}  {Api.Int(m, "totalBytes") / 1024 / 1024} MB  {m?["displayName"]}");
+            foreach (var m in installed as JsonArray ?? []) c.Line($"{m?["id"]}  installed  {m?["displayName"]}  [Hugging Face {m?["repository"]}]");
+            return 0;
+        }
+        var downloads = c.Services.GetRequiredService<ModelDownloadService>();
+        if (c.Json)
+        {
+            c.Print(new
+            {
+                catalog = ModelCatalog.Models.Select(m => new { m.Id, m.DisplayName, m.TotalBytes, m.License, installed = downloads.GetState(m.Id).Installed }),
+                huggingFace = HfEmbeddingModels.Manifests.Select(h => new { h.Id, h.DisplayName, h.Repository, h.Revision, h.OnnxPath, h.Dimensions, h.License, h.TotalBytes }),
+            });
+            return 0;
+        }
+        foreach (var m in ModelCatalog.Models)
+        {
+            var state = downloads.GetState(m.Id);
+            c.Line($"{m.Id}  {(state.Installed ? "installed" : "not installed")}  {m.TotalBytes / 1024 / 1024} MB  {m.DisplayName}  " +
+                   $"[{m.Recommendation}; {m.License}{(m.RequiresLicenseAcceptance ? ", needs --accept-license" : "")}]");
+        }
+        // Models installed from Hugging Face (Administration > Embedding models): listed with their source.
+        foreach (var hf in HfEmbeddingModels.Manifests)
+            c.Line($"{hf.Id}  installed  {hf.TotalBytes / 1024 / 1024} MB  {hf.DisplayName}  " +
+                   $"[Hugging Face {hf.Repository}@{hf.Revision[..12]} {hf.OnnxPath}; {hf.Dimensions} dimensions; {hf.License}]");
+        return 0;
+    }
+
+    private static async Task<int> DownloadAsync(CliContext c)
+    {
+        var modelId = c.OptionalArgument(0) ?? ModelCatalog.DefaultModelId;
+        if (c.IsRemote)
+        {
+            await c.Remote.PostAsync(RemoteApi.Query($"api/v1/admin/models/{E(modelId)}/download", ("acceptLicense", c.Has("accept-license") ? true : null)));
+            c.Line($"Download of '{modelId}' started on the server (contextindex models list shows when it is installed).");
+            return 0;
+        }
+        var services = c.Services;
+        var downloads = services.GetRequiredService<ModelDownloadService>();
+        var model = ModelCatalog.Find(modelId) ?? throw new CliException($"Unknown model '{modelId}'.");
+        if (model.RequiresLicenseAcceptance && !c.Has("accept-license"))
+            throw new CliException($"'{model.Id}' is licensed under the {model.License} ({model.LicenseUrl}). Read the terms and repeat with --accept-license to accept them.");
+        var audit = services.GetRequiredService<Core.Auditing.IAuditLog>();
+        if (model.RequiresLicenseAcceptance)
+            await audit.WriteAsync(new Core.Auditing.AuditEvent { Action = "model.license-accepted", Target = model.Id, Details = $"{model.License} ({model.LicenseUrl}); command-line tool" });
+        await audit.WriteAsync(new Core.Auditing.AuditEvent { Action = "model.download-started", Target = model.Id, Details = "command-line tool" });
+        var last = -1;
+        await downloads.DownloadAsync(model, CancellationToken.None, new Progress<double>(p =>
+        {
+            var pct = (int)(p * 100);
+            if (pct / 5 != last / 5) { last = pct; c.Error.Write($"\r{pct,3}%"); }
+        }), licenseAccepted: true);
+        c.Error.WriteLine();
+        c.Line($"Model '{model.Id}' installed and verified. A running server embeds pending chunks with its next indexing run.");
+        return 0;
+    }
+
+    private static async Task<int> VerifyAsync(CliContext c)
+    {
+        var modelId = c.OptionalArgument(0) ?? ModelCatalog.DefaultModelId;
+        JsonNode? result;
+        if (c.IsRemote) result = await c.Remote.PostAsync($"api/v1/admin/models/{E(modelId)}/verify");
+        else
+        {
+            using var scope = c.CreateScope();
+            var verification = await scope.ServiceProvider.GetRequiredService<EmbeddingProfileAdministration>().VerifyModelAsync(Admin, modelId, default);
+            result = CliContext.ToNode(verification);
+        }
+        if (c.Json) c.PrintNode(result);
+        else c.Line(result?["message"]?.GetValue<string>() ?? "");
+        return result?["valid"]?.GetValue<bool>() == true ? 0 : CliExitCodes.Negative;
+    }
+
+    private static async Task<int> DeleteAsync(CliContext c)
+    {
+        var modelId = c.OptionalArgument(0) ?? ModelCatalog.DefaultModelId;
+        if (ModelCatalog.Find(modelId) is null && !c.IsRemote) throw new CliException($"Unknown model '{modelId}'.");
+        c.Confirm($"Delete the files of the embedding model '{modelId}'?");
+        if (c.IsRemote)
+        {
+            await c.Remote.DeleteAsync($"api/v1/admin/models/{E(modelId)}");
+            c.Line($"Model '{modelId}' deleted.");
+            return 0;
+        }
+        var deleted = c.Services.GetRequiredService<ModelDownloadService>().Delete(modelId);
+        if (deleted)
+            await c.Services.GetRequiredService<Core.Auditing.IAuditLog>().WriteAsync(new Core.Auditing.AuditEvent
+            {
+                Action = "model.deleted", Target = modelId, Details = "command-line tool",
+            });
+        c.Line(deleted ? $"Model '{modelId}' deleted. Its vectors are removed by maintenance once no profile uses it." : $"Model '{modelId}' is not installed.");
+        return deleted ? 0 : CliExitCodes.Negative;
+    }
+
+    private static async Task<int> SaveProfileAsync(CliContext c)
+    {
+        var id = c.Argument(0, "profile id");
+        var profiles = await c.Remote.GetAsync("api/v1/admin/embedding-profiles") as JsonArray ?? [];
+        var current = profiles.FirstOrDefault(p => p?["id"]?.GetValue<string>() == id);
+        if (current is null && c.Value("file") is null) throw new CliException($"Profile '{id}' does not exist: create it with --file profile.json.");
+        var next = Patch(c, current?.DeepClone() ?? new JsonObject());
+        next["id"] = id;
+        foreach (var change in Changes(current, next)) if (!c.Json) c.Line(change);
+        c.PrintNode(await c.Remote.PutAsync($"api/v1/admin/embedding-profiles/{E(id)}", next));
+        return 0;
+    }
+
+    private static async Task<int> InstallDirectMlAsync(CliContext c)
+    {
+        if (!c.Has("accept-license") || c.Value("license-sha256") is not { } sha)
+            throw new CliException("Read the license that 'contextindex embedding directml download' prints and repeat with --accept-license --license-sha256 <licenseSha256>.");
+        c.PrintNode(await c.Remote.PostAsync("api/v1/admin/embedding-hardware/directml/install", new JsonObject { ["licenseAccepted"] = true, ["licenseSha256"] = sha }));
+        return 0;
+    }
+
+}

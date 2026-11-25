@@ -12,17 +12,17 @@ namespace ContextIndex.Cli;
 /// <summary>Version, schema migration and backup commands (docs/UPGRADING.md).</summary>
 public static class AdminCommands
 {
-    public static int PrintVersion(bool verbose)
+    public static int PrintVersion(TextWriter output, bool verbose)
     {
         var build = ProductInfo.Current;
         if (!verbose)
         {
-            Console.WriteLine(build.Version);
+            output.WriteLine(build.Version);
             return 0;
         }
-        Console.WriteLine(build.Describe());
-        Console.WriteLine($"Runtime: {RuntimeInformation.FrameworkDescription} ({ProductInfo.RuntimeIdentifier})");
-        Console.WriteLine($"Plugin API: {Core.Plugins.PluginSdk.ApiVersion}");
+        output.WriteLine(build.Describe());
+        output.WriteLine($"Runtime: {RuntimeInformation.FrameworkDescription} ({ProductInfo.RuntimeIdentifier})");
+        output.WriteLine($"Plugin API: {Core.Plugins.PluginSdk.ApiVersion}");
         return 0;
     }
 
