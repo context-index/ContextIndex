@@ -9,7 +9,12 @@ namespace ContextIndex.Infrastructure.Embeddings;
 /// <param name="Luid">The adapter LUID (<see cref="DeviceIdentity.Luid"/> format); the same value Vulkan reports, so devices are matched by it.</param>
 /// <param name="DedicatedVideoMemory">Video memory of the adapter (a discrete GPU's VRAM; an integrated GPU's firmware carve-out).</param>
 /// <param name="Software">The Microsoft Basic Render Driver or another software adapter (never used for embeddings).</param>
-public sealed record DxgiAdapter(int Index, string Name, uint VendorId, uint DeviceId, string Luid, long DedicatedVideoMemory, long SharedSystemMemory, bool Software);
+/// <param name="DriverVersion">
+/// The user-mode driver version (<c>IDXGIAdapter::CheckInterfaceSupport</c>, e.g. <c>32.0.15.6094</c>); null when DXGI does not report it. A
+/// driver update can change the vectors a GPU produces, so the vector-space probes are measured again when it changes.
+/// </param>
+public sealed record DxgiAdapter(int Index, string Name, uint VendorId, uint DeviceId, string Luid, long DedicatedVideoMemory, long SharedSystemMemory, bool Software,
+    string? DriverVersion = null);
 
 /// <summary>
 /// Lists the DXGI adapters with a few COM calls through their vtables (<c>CreateDXGIFactory1</c>, <c>EnumAdapters1</c>, <c>GetDesc1</c>):
@@ -23,12 +28,16 @@ public static class DxgiAdapters
     private const int SlotRelease = 2;
     private const int SlotEnumAdapters1 = 12;
     private const int SlotGetDesc1 = 10;
+    // IDXGIAdapter: CheckInterfaceSupport = 9 (with IDXGIDevice's IID it returns the user-mode driver version).
+    private const int SlotCheckInterfaceSupport = 9;
     private const string FactoryIid = "770aae78-f26f-4dba-a829-253c83d1b387";
+    private const string DxgiDeviceIid = "54ec77fa-1377-44e6-8c32-88fd5f44c84c";
 
     [UnmanagedFunctionPointer(CallingConvention.Winapi)] private delegate int CreateFactoryFn(ref Guid iid, out IntPtr factory);
     [UnmanagedFunctionPointer(CallingConvention.Winapi)] private delegate int EnumAdaptersFn(IntPtr self, uint index, out IntPtr adapter);
     [UnmanagedFunctionPointer(CallingConvention.Winapi)] private delegate int GetDescFn(IntPtr self, IntPtr description);
     [UnmanagedFunctionPointer(CallingConvention.Winapi)] private delegate uint ReleaseFn(IntPtr self);
+    [UnmanagedFunctionPointer(CallingConvention.Winapi)] private delegate int CheckInterfaceSupportFn(IntPtr self, ref Guid iid, out long version);
 
     /// <summary>The adapters in DXGI order (software adapters included and flagged).</summary>
     public static IReadOnlyList<DxgiAdapter> Enumerate()
@@ -78,7 +87,7 @@ public static class DxgiAdapters
                     var flags = (uint)Marshal.ReadInt32(description, luidOffset + 8);
                     var software = (flags & FlagSoftware) != 0 || vendor == 0x1414 && device == 0x8c;
                     result.Add(new DxgiAdapter((int)index, name.Length == 0 ? $"Adapter {index}" : name, vendor, device,
-                        DeviceIdentity.Luid(((long)high << 32) | low), dedicated, shared, software));
+                        DeviceIdentity.Luid(((long)high << 32) | low), dedicated, shared, software, software ? null : DriverVersion(adapter)));
                 }
                 finally
                 {
@@ -95,6 +104,25 @@ public static class DxgiAdapters
 
         static long ReadSize(IntPtr buffer, int offset) => IntPtr.Size == 8 ? Marshal.ReadInt64(buffer, offset) : (uint)Marshal.ReadInt32(buffer, offset);
     }
+
+    /// <summary>The user-mode driver version of an adapter ("32.0.15.6094"), else null.</summary>
+    private static string? DriverVersion(IntPtr adapter)
+    {
+        try
+        {
+            var iid = new Guid(DxgiDeviceIid);
+            if (Method<CheckInterfaceSupportFn>(adapter, SlotCheckInterfaceSupport)(adapter, ref iid, out var version) < 0 || version == 0) return null;
+            return Format(version);
+        }
+        catch (Exception ex) when (ex is not OutOfMemoryException)
+        {
+            return null;
+        }
+    }
+
+    /// <summary>A packed driver version (four 16-bit parts, most significant first) as text.</summary>
+    internal static string Format(long version) =>
+        $"{(version >> 48) & 0xFFFF}.{(version >> 32) & 0xFFFF}.{(version >> 16) & 0xFFFF}.{version & 0xFFFF}";
 
     private static T Method<T>(IntPtr instance, int slot) where T : Delegate =>
         Marshal.GetDelegateForFunctionPointer<T>(Marshal.ReadIntPtr(Marshal.ReadIntPtr(instance), slot * IntPtr.Size));

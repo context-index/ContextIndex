@@ -137,6 +137,8 @@ public sealed class EmbeddingHardwareStore(IServiceScopeFactory scopeFactory)
                 FallbackPolicy = EmbeddingFallbackPolicies.IsValid(read.FallbackPolicy) ? read.FallbackPolicy : null,
                 ConsistencyThreshold = read.ConsistencyThreshold is { } threshold && EmbeddingConsistency.IsValidThreshold(threshold) ? threshold : null,
                 SessionsPerGpu = EmbeddingSessionPolicy.IsValid(read.SessionsPerGpu) ? read.SessionsPerGpu : null,
+                SpotCheckHours = EmbeddingVectorChecks.IsValidSpotCheckHours(read.SpotCheckHours) ? read.SpotCheckHours : null,
+                DeviceGoneDays = EmbeddingVectorChecks.IsValidDeviceGoneDays(read.DeviceGoneDays) ? read.DeviceGoneDays : null,
                 Placement = (read.Placement ?? new Dictionary<string, EmbeddingPlacementSetting>())
                     .Where(p => p.Value is { Strategy.Length: > 0 } && ModelPlacementApi.IsValidStrategyId(p.Value.Strategy))
                     .ToDictionary(p => p.Key, p => p.Value with { Settings = p.Value.Settings ?? new Dictionary<string, string>(StringComparer.Ordinal) }, StringComparer.Ordinal),
@@ -446,12 +448,34 @@ public sealed class EmbeddingDevicePlanner(EmbeddingHardwareStore store, Embeddi
     {
         var cosine = verdict.MinCosine?.ToString("0.000000", System.Globalization.CultureInfo.InvariantCulture) ?? "not measured";
         var where = $"{EmbeddingVectorSpaceService.Describe(state.Device, state.DeviceName)} (vector space of {EmbeddingVectorSpaceService.Describe(verdict.ReferenceDevice, verdict.ReferenceDeviceName)}, minimum cosine {cosine})";
+        var proceeds = verdict.Action is EmbeddingGuardAction.Proceed or EmbeddingGuardAction.UseReference;
+        // A re-probe (new driver, runtime, system or machine) and every spot check are audited with their outcome.
+        if (verdict.Trigger == EmbeddingVectorCheckTriggers.Reprobe)
+        {
+            Count("embedding.reprobe." + (verdict.Change ?? "device"));
+            _ = AuditAsync("embedding-hardware.reprobed", profile.Id,
+                $"{profile.ModelKey} on {where}: {EmbeddingVectorSpaceService.DescribeChange(verdict.Change)} ({verdict.ChangedFrom ?? "?"} → {verdict.ChangedTo ?? "?"}); " +
+                (proceeds ? "the vectors match" : $"the vectors differ; policy {verdict.Policy}"), proceeds);
+        }
+        else if (verdict.Trigger is EmbeddingVectorCheckTriggers.SpotCheck or EmbeddingVectorCheckTriggers.Manual)
+        {
+            Count(proceeds ? "embedding.spot-check.consistent" : "embedding.spot-check.drifted");
+            _ = AuditAsync("embedding-hardware.spot-checked", profile.Id,
+                $"{profile.ModelKey} on {where} ({verdict.Trigger}): " + (proceeds ? "the vectors match" : $"the vectors differ; policy {verdict.Policy}"), proceeds);
+        }
+        if (verdict.Rehomed)
+        {
+            Count("embedding.rehomed");
+            _ = AuditAsync("embedding-hardware.machine-changed", profile.Id,
+                $"{profile.ModelKey}: the vectors were made on another machine; {EmbeddingVectorSpaceService.Describe(state.Device, state.DeviceName)} here produces the same vectors " +
+                $"(minimum cosine {cosine}) and stands in for the original device", true);
+        }
         switch (verdict.Action)
         {
             case EmbeddingGuardAction.Proceed when verdict.Reason == EmbeddingGuardReasons.Established:
                 _ = AuditAsync("embedding-hardware.vector-space-established", profile.Id, $"{profile.ModelKey}: none → {EmbeddingVectorSpaceService.Describe(state.Device, state.DeviceName)}", true);
                 return;
-            case EmbeddingGuardAction.Proceed when verdict.Reason == EmbeddingGuardReasons.Consistent:
+            case EmbeddingGuardAction.Proceed when verdict.Reason == EmbeddingGuardReasons.Consistent && verdict.Trigger == EmbeddingVectorCheckTriggers.Load:
                 Count("embedding.fallback.consistent");
                 return;
             case EmbeddingGuardAction.Proceed or EmbeddingGuardAction.UseReference:
@@ -465,11 +489,42 @@ public sealed class EmbeddingDevicePlanner(EmbeddingHardwareStore store, Embeddi
             _ => "switching the vector space to this device (everything is embedded again)",
         };
         _ = AuditAsync("embedding-hardware.vector-fallback", profile.Id,
-            $"{profile.ModelKey} on {where}: vectors {verdict.Reason}; policy {verdict.Policy}: {action}", success: false);
-        if (verdict.Action is EmbeddingGuardAction.Pause or EmbeddingGuardAction.SwitchSpace) _ = NotifyPausedAsync(profile, where);
+            $"{profile.ModelKey} on {where}: vectors {verdict.Reason}" + (verdict.Change is { } change ? $" ({EmbeddingVectorSpaceService.DescribeChange(change)})" : "") +
+            $"; policy {verdict.Policy}: {action}", success: false);
+        // A drift (the device's own vectors changed) is notified whatever the policy; a fallback when passages wait.
+        if (verdict.Reason == EmbeddingGuardReasons.Drifted || verdict.Trigger is EmbeddingVectorCheckTriggers.SpotCheck or EmbeddingVectorCheckTriggers.Manual)
+            _ = NotifyDriftedAsync(profile, verdict, state);
+        else if (verdict.Action is EmbeddingGuardAction.Pause or EmbeddingGuardAction.SwitchSpace) _ = NotifyPausedAsync(profile, where);
+        if (verdict.DecisionRaised is { } kind && Guard?.Space(profile.ModelKey) is { } space && services?.GetService<EmbeddingVectorSpaceService>() is { } spaces)
+            _ = Task.Run(() => spaces.DecisionRaisedAsync(profile, space, kind, CancellationToken.None));
         if (verdict.Action == EmbeddingGuardAction.SwitchSpace) _ = Task.Run(() => SwitchVectorSpaceAsync(profile.Id, state.Device, state.DeviceName, "system", CancellationToken.None));
     }
 
+    private async Task NotifyDriftedAsync(EmbeddingProfile profile, EmbeddingGuardVerdict verdict, EmbeddingGuardState state)
+    {
+        try
+        {
+            await using var scope = scopes.CreateAsyncScope();
+            var device = EmbeddingVectorSpaceService.Describe(state.Device, state.DeviceName);
+            var cosine = verdict.MinCosine?.ToString("0.0000", System.Globalization.CultureInfo.InvariantCulture) ?? "-";
+            if (scope.ServiceProvider.GetService<INotificationPublisher>() is { } publisher)
+                await publisher.PublishAsync(new NotificationEvent
+                {
+                    Type = NotificationEventTypes.EmbeddingVectorsDrifted, Severity = NotificationSeverity.Warning,
+                    Title = $"Other vectors on {device} for '{profile.DisplayName}'",
+                    Body = $"{device} now produces other vectors than the vector space holds (minimum cosine {cosine}; " +
+                           $"{EmbeddingVectorSpaceService.DescribeChange(verdict.Change)}). The fallback policy '{verdict.Policy}' applies; vectors are never mixed. " +
+                           "Re-embed on this device from the Hardware tab to continue there.",
+                    Arguments = [profile.DisplayName, device, cosine], Link = "/admin/models",
+                    DedupKey = $"{NotificationEventTypes.EmbeddingVectorsDrifted}|{profile.ModelKey}|{state.Device}",
+                    Data = new Dictionary<string, string>(StringComparer.Ordinal) { ["model"] = profile.Model, ["policy"] = verdict.Policy ?? "" },
+                });
+        }
+        catch (Exception ex) when (ex is not OutOfMemoryException)
+        {
+            logger.LogWarning(ex, "The drifted vectors of {Profile} could not be notified", profile.Id);
+        }
+    }
     /// <summary>
     /// Switches a profile to a vector space of <paramref name="device"/>: its revision gets the device marker (or the revision of an earlier
     /// space whose vectors match, which is reused), so its model key changes and every project of the profile embeds again there; the previous
@@ -607,8 +662,10 @@ public sealed record EmbeddingExecution
 /// <param name="MinCosine">Null: not measured yet (measured when the model loads there).</param>
 /// <param name="Consistent">Null: not measured yet.</param>
 /// <param name="BatchIndependent">Null: not measured, or the CPU.</param>
+/// <param name="Driver">The GPU driver its probe was measured with (null: the CPU, or unknown).</param>
+/// <param name="Runtime">The ONNX Runtime version its probe was measured with.</param>
 public sealed record EmbeddingDeviceConsistencyInfo(string Device, string? DeviceName, double? MinCosine, double? MeanCosine, bool? Consistent, bool? BatchIndependent,
-    DateTimeOffset? MeasuredAt);
+    DateTimeOffset? MeasuredAt, string? Driver = null, string? Runtime = null);
 
 /// <summary>A profile's vector space on the hardware page: the device that made it, the guard's state and the consistency of every device.</summary>
 public sealed record EmbeddingVectorSpaceInfo
@@ -625,6 +682,32 @@ public sealed record EmbeddingVectorSpaceInfo
     /// <summary>Vectors made on a fallback device and waiting to be embedded again on the reference device.</summary>
     public int Marked { get; init; }
     public IReadOnlyList<EmbeddingDeviceConsistencyInfo> Devices { get; init; } = [];
+    /// <summary>The model's precision (<see cref="EmbeddingPrecisions"/>: fp32, fp16, q4, int8) and catalog name, when the catalog knows it.</summary>
+    public string? Precision { get; init; }
+    public string? ModelName { get; init; }
+    /// <summary>What the vectors were made with: the reference probe's driver, ONNX Runtime, operating system and time (null: not measured yet).</summary>
+    public string? ReferenceDriver { get; init; }
+    public string? ReferenceRuntime { get; init; }
+    public string? ReferenceOs { get; init; }
+    public DateTimeOffset? ReferenceMeasuredAt { get; init; }
+    /// <summary>The vectors were made on another machine (the data folder moved).</summary>
+    public bool OtherMachine { get; init; }
+    /// <summary>The last comparison with the space's vectors (load, re-probe, spot check), else null.</summary>
+    public EmbeddingVectorCheck? LastCheck { get; init; }
+    /// <summary>When the next spot check is due (null: off, or the space has no vectors yet).</summary>
+    public DateTimeOffset? NextSpotCheck { get; init; }
+    /// <summary>The fallback policy that applies to this space, and its own (chosen in a decision; null: the global one).</summary>
+    public string Policy { get; init; } = EmbeddingFallbackPolicies.Default;
+    public string? PolicyOwn { get; init; }
+    /// <summary>Since when the reference device is missing on this machine (null: it is here).</summary>
+    public DateTimeOffset? ReferenceMissingSince { get; init; }
+    /// <summary>The decision the administrators are asked for (device gone, another machine), else null.</summary>
+    public EmbeddingVectorSpaceDecision? Decision { get; init; }
+    /// <summary>"Keep waiting" was chosen: no decision is asked for before this moment.</summary>
+    public DateTimeOffset? WaitUntil { get; init; }
+    /// <summary>The device "Re-embed here" moves the space to: where the profile's model is planned to run now.</summary>
+    public string? HereDevice { get; init; }
+    public string? HereDeviceName { get; init; }
 }
 
 /// <summary>An embedding placement strategy an administrator can choose for a profile (the built-in one, or an active plugin's).</summary>
@@ -737,10 +820,48 @@ public sealed record EmbeddingHardwareOverview
     public int? SessionsAutomaticLarge { get; init; }
     /// <summary>The placement strategies an administrator can choose per profile (the built-in one first).</summary>
     public IReadOnlyList<EmbeddingPlacementStrategyInfo> PlacementStrategies { get; init; } = [];
+    /// <summary>The spot check interval that applies (hours; 0: off) and the administrators' own (null: 168).</summary>
+    public int SpotCheckHours { get; init; } = EmbeddingVectorChecks.DefaultSpotCheckHours;
+    public int? SpotCheckHoursOwn { get; init; }
+    /// <summary>The days a missing device may be gone before a decision is asked, and the administrators' own (null: 7).</summary>
+    public int DeviceGoneDays { get; init; } = EmbeddingVectorChecks.DefaultDeviceGoneDays;
+    public int? DeviceGoneDaysOwn { get; init; }
+    /// <summary>The ONNX Runtime version of this build (part of every probe's identity).</summary>
+    public string OnnxRuntime { get; init; } = EmbeddingConsistency.Runtime;
 }
 
 /// <summary>The vector-space consistency settings in a request: the fallback policy and the threshold (null: their defaults).</summary>
 public sealed record SetEmbeddingConsistencyRequest(string? FallbackPolicy, double? Threshold);
+
+/// <summary>The checks of the vector spaces in a request: hours between spot checks (0: off; null: 168) and days a device may be missing (null: 7).</summary>
+public sealed record SetEmbeddingVectorChecksRequest(int? SpotCheckHours, int? DeviceGoneDays);
+
+/// <summary>An answer to a vector space's decision in a request: <c>re-embed-here</c>, <c>continue-mark</c> or <c>keep-waiting</c>.</summary>
+public sealed record DecideEmbeddingVectorSpaceRequest(string Decision);
+
+/// <summary>The result of a decision about a profile's vector space.</summary>
+public sealed record EmbeddingVectorSpaceDecisionResult
+{
+    public required string ProfileId { get; init; }
+    public required string Decision { get; init; }
+    public bool Changed { get; init; }
+    /// <summary>The profile's model key now (a new one after re-embed-here).</summary>
+    public string? ModelKey { get; init; }
+}
+
+/// <summary>The result of an administrator's spot check of a profile's vector space.</summary>
+public sealed record EmbeddingVectorSpaceCheckResult
+{
+    public required string ProfileId { get; init; }
+    /// <summary>False: the model is not loaded (it is checked when it loads next) or the probe texts could not be embedded.</summary>
+    public bool Checked { get; init; }
+    public string? Device { get; init; }
+    public string? DeviceName { get; init; }
+    public double? MinCosine { get; init; }
+    public bool? Consistent { get; init; }
+    /// <summary>The fallback policy applied when the vectors differ, else null.</summary>
+    public string? Policy { get; init; }
+}
 
 /// <summary>The sessions per GPU in a request (null: automatic).</summary>
 public sealed record SetEmbeddingSessionsRequest(int? SessionsPerGpu);
@@ -880,6 +1001,8 @@ public sealed class EmbeddingHardwareService(
             SessionsAutomaticSmall = automaticGpu is null ? null : EmbeddingSessionPolicy.Sessions(automaticGpu, 250L << 20),
             SessionsAutomaticLarge = automaticGpu is null ? null : EmbeddingSessionPolicy.Sessions(automaticGpu, 1200L << 20),
             PlacementStrategies = PlacementStrategies(),
+            SpotCheckHours = settings.SpotCheckInterval, SpotCheckHoursOwn = settings.SpotCheckHours, DeviceGoneDays = settings.DeviceGoneAfter,
+            DeviceGoneDaysOwn = settings.DeviceGoneDays,
         };
     }
 
@@ -901,16 +1024,29 @@ public sealed class EmbeddingHardwareService(
         foreach (var (device, name) in new[] { (EmbeddingDevices.Cpu, (string?)null) }.Concat(environment.Gpus.Select(g => (EmbeddingDevices.Of(g), (string?)g.Name))))
         {
             var probe = guard.Probe(profile.Model, device);
-            var reference = space?.ReferenceDevice ?? EmbeddingDevices.Cpu;
-            var cosine = guard.Compare(profile.Model, device, reference);
+            // Compared with the vectors the space holds (its reference probe), not with the reference device's latest probe.
+            var cosine = space is null ? guard.Compare(profile.Model, device, EmbeddingDevices.Cpu) : guard.CompareWithSpace(space, device);
+            if (space is not null && device == space.ReferenceDevice && probe is null) cosine = null;
             devices.Add(new EmbeddingDeviceConsistencyInfo(device, name, cosine?.Min, cosine?.Mean, cosine is null ? null : cosine.Value.Min >= settings.Threshold,
-                EmbeddingDevices.IsCpu(device) ? null : probe?.BatchIndependent, probe?.MeasuredAt));
+                EmbeddingDevices.IsCpu(device) ? null : probe?.BatchIndependent, probe?.MeasuredAt, probe?.Driver, probe?.Runtime));
         }
+        var catalog = ModelCatalog.Find(profile.Model);
+        var reference = space?.ReferenceProbe;
+        var hours = settings.SpotCheckInterval;
+        var here = Planner?.Plan(environment, settings, profile) ?? EmbeddingHardwareResolver.Resolve(environment, settings, profile.Id, profile.Model);
         return new EmbeddingVectorSpaceInfo
         {
             ModelKey = profile.ModelKey, ReferenceDevice = space?.ReferenceDevice, ReferenceDeviceName = space?.ReferenceDeviceName, Origin = space?.Origin,
             EstablishedAt = space?.EstablishedAt, State = provider?.Residency.Loaded == true ? provider.GuardState : null,
             Marked = services?.GetService<EmbeddingVectorMarks>()?.Count(profile.ModelKey) ?? 0, Devices = devices,
+            Precision = catalog?.Precision, ModelName = catalog?.DisplayName,
+            ReferenceDriver = reference?.Driver, ReferenceRuntime = reference?.Runtime, ReferenceOs = reference?.Os, ReferenceMeasuredAt = reference?.MeasuredAt,
+            OtherMachine = space?.Machine is { } machine && guard.Identities?.Machine is { } current && machine != current,
+            LastCheck = space?.LastCheck,
+            NextSpotCheck = space is null || hours <= 0 ? null : (space.LastCheck?.At ?? reference?.MeasuredAt ?? space.EstablishedAt) + TimeSpan.FromHours(hours),
+            Policy = space?.Policy ?? settings.Policy, PolicyOwn = space?.Policy,
+            ReferenceMissingSince = space?.ReferenceMissingSince, Decision = space?.Decision, WaitUntil = space?.WaitUntil,
+            HereDevice = here.Device, HereDeviceName = here.Gpu?.Name,
         };
     }
 
@@ -941,6 +1077,124 @@ public sealed class EmbeddingHardwareService(
     private static string DescribeConsistency(EmbeddingHardwareSettings settings) =>
         $"policy {(settings.FallbackPolicy ?? "default (" + EmbeddingFallbackPolicies.Default + ")")}, threshold " +
         (settings.ConsistencyThreshold?.ToString(System.Globalization.CultureInfo.InvariantCulture) ?? "default (" + EmbeddingConsistency.DefaultThreshold.ToString(System.Globalization.CultureInfo.InvariantCulture) + ")");
+
+    /// <summary>
+    /// Sets the checks of the vector spaces: hours between the spot checks of a loaded model (0: off; null: 168) and days the device that made a
+    /// space's vectors may be missing before the administrators are asked for a decision (null: 7). Audited
+    /// <c>embedding-hardware.vector-checks-changed</c> (old → new); applies at the next check.
+    /// </summary>
+    public async Task<EmbeddingSettingResult> SetVectorChecksAsync(AccessScope scope, SetEmbeddingVectorChecksRequest request, CancellationToken cancellationToken)
+    {
+        RequireAdministrator(scope);
+        if (!EmbeddingVectorChecks.IsValidSpotCheckHours(request.SpotCheckHours)) throw Invalid("spotCheckHours", ServiceMessages.EmbeddingSpotCheckHoursRange);
+        if (!EmbeddingVectorChecks.IsValidDeviceGoneDays(request.DeviceGoneDays)) throw Invalid("deviceGoneDays", ServiceMessages.EmbeddingDeviceGoneDaysRange);
+        var (previous, saved) = await store.UpdateAsync(current => current with { SpotCheckHours = request.SpotCheckHours, DeviceGoneDays = request.DeviceGoneDays },
+            scope.DisplayName, cancellationToken);
+        var changed = previous.SpotCheckHours != saved.SpotCheckHours || previous.DeviceGoneDays != saved.DeviceGoneDays;
+        if (changed)
+        {
+            await audit.WriteAsync(new AuditEvent
+            {
+                Actor = scope.DisplayName, ActorId = scope.UserId, Action = "embedding-hardware.vector-checks-changed", Target = "embeddings",
+                Details = $"{DescribeChecks(previous)} → {DescribeChecks(saved)}",
+            }, cancellationToken);
+        }
+        return new EmbeddingSettingResult
+        {
+            Changed = changed,
+            Value = $"{saved.SpotCheckInterval.ToString(System.Globalization.CultureInfo.InvariantCulture)}|{saved.DeviceGoneAfter.ToString(System.Globalization.CultureInfo.InvariantCulture)}",
+        };
+    }
+
+    private static string DescribeChecks(EmbeddingHardwareSettings settings) =>
+        "spot check " + (settings.SpotCheckHours is { } hours ? hours == 0 ? "off" : $"every {hours} h" : $"default (every {EmbeddingVectorChecks.DefaultSpotCheckHours} h)") +
+        ", decision after " + (settings.DeviceGoneDays is { } days ? $"{days} days" : $"default ({EmbeddingVectorChecks.DefaultDeviceGoneDays} days)");
+
+    /// <summary>
+    /// Answers a local profile's vector-space decision (asked when the device that made its vectors is missing or not on this machine; also
+    /// allowed before): <c>re-embed-here</c> switches the space to the device the model is planned on now (every chunk is embedded again, the old
+    /// vectors are kept for 30 days), <c>continue-mark</c> gives the space the policy continue-mark (the model reloads; its new vectors are marked
+    /// and embedded again if the original device returns), <c>keep-waiting</c> asks again after the configured days. Audited
+    /// <c>embedding-profile.vector-space-decided</c> (old → new).
+    /// </summary>
+    public async Task<EmbeddingVectorSpaceDecisionResult> DecideVectorSpaceAsync(AccessScope scope, string profileId, string? decision, CancellationToken cancellationToken)
+    {
+        RequireAdministrator(scope);
+        var answer = decision?.Trim().ToLowerInvariant();
+        if (!EmbeddingVectorSpaceDecisions.IsValid(answer)) throw Invalid("decision", ServiceMessages.EmbeddingVectorSpaceDecisionInvalid);
+        var profile = await profiles.GetAsync(profileId, cancellationToken)
+                      ?? throw new NotFoundException(ServiceMessages.Format(ServiceMessages.ProjectEmbeddingProfileUnknown, profileId));
+        if (!IsLocal(profile)) throw Invalid("profileId", ServiceMessages.EmbeddingDeviceNotLocal);
+        if (Guard is not { } guard) return new EmbeddingVectorSpaceDecisionResult { ProfileId = profile.Id, Decision = answer!, ModelKey = profile.ModelKey };
+        await guard.Store.GetAsync(cancellationToken);
+        var before = guard.Space(profile.ModelKey);
+        var pending = before?.Decision?.Kind ?? "none";
+        string? key = profile.ModelKey;
+        var changed = true;
+        switch (answer)
+        {
+            case EmbeddingVectorSpaceDecisions.ReEmbedHere:
+                var environment = await probe.GetAsync(false, cancellationToken);
+                var settings = await store.GetAsync(cancellationToken);
+                var here = Planner?.Plan(environment, settings, profile) ?? EmbeddingHardwareResolver.Resolve(environment, settings, profile.Id, profile.Model);
+                guard.Decide(profile.ModelKey, answer);
+                key = Planner is { } planner ? await planner.SwitchVectorSpaceAsync(profile.Id, here.Device, here.Gpu?.Name, scope.DisplayName, cancellationToken, scope.UserId) : null;
+                changed = key is not null;
+                key ??= profile.ModelKey;
+                break;
+            case EmbeddingVectorSpaceDecisions.ContinueAndMark:
+                changed = before?.Policy != EmbeddingFallbackPolicies.ContinueAndMark || before?.Decision is not null;
+                guard.Decide(profile.ModelKey, answer);
+                // The loaded model applies the space's new policy when it loads again; the pending chunks are embedded by a new run.
+                (MeteredEmbeddingProvider.Unwrap(embeddings.Cached(profile.Id)) as IResidentEmbeddingModel)?.TryUnload(new EmbeddingUnloadRequest(new EmbeddingUnloadInfo
+                {
+                    Kind = EmbeddingUnloadKinds.Manual, At = DateTimeOffset.UtcNow, Actor = scope.DisplayName,
+                }, OnlyIdle: false));
+                if (services?.GetService<EmbeddingVectorSpaceService>() is { } spaces) await spaces.QueueProjectsAsync(profile.Id, cancellationToken);
+                break;
+            default:
+                guard.Decide(profile.ModelKey, answer!);
+                break;
+        }
+        services?.GetService<FeatureUsageCounters>()?.Count(FeatureUsageKeys.Feature, "embedding.decision." + answer);
+        await audit.WriteAsync(new AuditEvent
+        {
+            Actor = scope.DisplayName, ActorId = scope.UserId, Action = "embedding-profile.vector-space-decided", Target = profile.Id,
+            Details = $"{profile.ModelKey}: decision {pending}, policy {before?.Policy ?? "global"} → {answer}" + (key != profile.ModelKey ? $" (new vector space {key})" : ""),
+        }, cancellationToken);
+        return new EmbeddingVectorSpaceDecisionResult { ProfileId = profile.Id, Decision = answer!, Changed = changed, ModelKey = key };
+    }
+
+    /// <summary>
+    /// An administrator's spot check of a local profile's vector space: the loaded model embeds the probe texts again on its device and they are
+    /// compared with the vectors the space holds; below the threshold the fallback policy applies. A model that is not loaded is checked when it
+    /// loads next (<c>checked</c> false). Audited <c>embedding-hardware.spot-checked</c>.
+    /// </summary>
+    public async Task<EmbeddingVectorSpaceCheckResult> CheckVectorSpaceAsync(AccessScope scope, string profileId, CancellationToken cancellationToken)
+    {
+        RequireAdministrator(scope);
+        var profile = await profiles.GetAsync(profileId, cancellationToken)
+                      ?? throw new NotFoundException(ServiceMessages.Format(ServiceMessages.ProjectEmbeddingProfileUnknown, profileId));
+        if (!IsLocal(profile)) throw Invalid("profileId", ServiceMessages.EmbeddingDeviceNotLocal);
+        if (Guard is { } guard) await guard.Store.GetAsync(cancellationToken);
+        var provider = MeteredEmbeddingProvider.Unwrap(embeddings.Cached(profile.Id)) as OnnxEmbeddingProvider;
+        var verdict = provider?.Residency.Loaded == true ? await Task.Run(() => provider.SpotCheck(EmbeddingVectorCheckTriggers.Manual), cancellationToken) : null;
+        if (verdict is null)
+        {
+            await audit.WriteAsync(new AuditEvent
+            {
+                Actor = scope.DisplayName, ActorId = scope.UserId, Action = "embedding-hardware.spot-checked", Target = profile.Id,
+                Details = $"{profile.ModelKey}: not loaded; checked when it loads next",
+            }, cancellationToken);
+            return new EmbeddingVectorSpaceCheckResult { ProfileId = profile.Id };
+        }
+        var state = provider!.GuardState;
+        return new EmbeddingVectorSpaceCheckResult
+        {
+            ProfileId = profile.Id, Checked = true, Device = state?.Device, DeviceName = state?.DeviceName, MinCosine = verdict.MinCosine,
+            Consistent = verdict.Action == EmbeddingGuardAction.Proceed, Policy = verdict.Action == EmbeddingGuardAction.Proceed ? null : verdict.Policy,
+        };
+    }
 
     /// <summary>Sets the ONNX Runtime sessions per GPU of all local models (1-4; null: automatic). Audited <c>embedding-hardware.sessions-changed</c>; a loaded model reloads at its next call.</summary>
     public async Task<EmbeddingSettingResult> SetSessionsAsync(AccessScope scope, int? sessions, CancellationToken cancellationToken)

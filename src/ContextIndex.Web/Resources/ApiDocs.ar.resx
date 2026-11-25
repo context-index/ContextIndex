@@ -1001,4 +1001,14 @@
   <data name="A_plugin_s_strategy_fea82742" xml:space="preserve"><value>استراتيجية إضافة مع إعداداتها</value></data>
   <data name="Re_embed_on_the_3f507159" xml:space="preserve"><value>إعادة التضمين على وحدة المعالجة المركزية</value></data>
   <data name="Re_embed_on_a_c0dd97a2" xml:space="preserve"><value>إعادة التضمين على وحدة GPU</value></data>
+  <data name="Set_the_checks_of_d306a32f" xml:space="preserve"><value>تعيين فحوص فضاءات المتجهات: الساعات بين الفحوص الدورية لنموذج محلي محمَّل، والأيام التي يجوز أن يغيب فيها جهاز قبل طلب قرار (يُسجَّل في سجل التدقيق).</value></data>
+  <data name="spotCheckHours_0_off_to_126a57dc" xml:space="preserve"><value>spotCheckHours: من 0 (متوقف) إلى 8760، والقيمة null تعني 168 (أسبوعيًا). يعيد الفحص الدوري تضمين نصوص الاختبار الستة عشر على جهاز النموذج ويقارنها بمتجهات فضائه (دون العتبة تُطبَّق سياسة البديل ويُشعَر المسؤولون). وتغيُّر برنامج تشغيل وحدة GPU أو إصدار ONNX Runtime أو نظام التشغيل أو الجهاز يعيد القياس دائمًا. deviceGoneDays: من 1 إلى 365، والقيمة null تعني 7، وعلى جهاز آخر يُطلب القرار فورًا.</value></data>
+  <data name="Answer_a_local_profile_3ea96577" xml:space="preserve"><value>الرد على قرار فضاء المتجهات لملف تعريف محلي بعد غياب الجهاز الذي أنشأ متجهاته أو تغيُّر الجهاز المضيف (يُسجَّل في سجل التدقيق).</value></data>
+  <data name="decision_re_embed_here_2da68fc6" xml:space="preserve"><value>decision: "re-embed-here" (نقل الفضاء إلى الجهاز المخطط لتشغيل النموذج عليه الآن، فيُعاد تضمين كل المقاطع وتُحفظ المتجهات القديمة مدة 30 يومًا)، أو "continue-mark" (يأخذ الفضاء السياسة continue-mark: التضمين على الجهاز المتاح ثم إعادة تضمين تلك المتجهات إذا عاد الجهاز الأصلي)، أو "keep-waiting" (يُطرح السؤال مجددًا بعد deviceGoneDays). وتعرض النظرة العامة القرار المعلَّق لكل ملف تعريف (vectorSpace.decision).</value></data>
+  <data name="Spot_check_a_local_789518e5" xml:space="preserve"><value>فحص فضاء المتجهات لملف تعريف محلي الآن: يعيد النموذج المحمَّل تضمين نصوص الاختبار ثم تُقارَن بمتجهات الفضاء (يُسجَّل في سجل التدقيق).</value></data>
+  <data name="Below_the_consistency_threshold_3d286512" xml:space="preserve"><value>دون عتبة الاتساق تُطبَّق سياسة البديل ويُشعَر المسؤولون. أما النموذج غير المحمَّل فيُفحص عند تحميله في المرة القادمة (checked: false).</value></data>
+  <data name="Weekly_spot_checks_a_a295ccb8" xml:space="preserve"><value>فحوص دورية أسبوعية، وقرار بعد 7 أيام</value></data>
+  <data name="Daily_spot_checks_a_b60df69f" xml:space="preserve"><value>فحوص دورية يومية، وقرار بعد 3 أيام</value></data>
+  <data name="Re_embed_on_this_8a6a06a1" xml:space="preserve"><value>إعادة التضمين على جهاز المعالجة في هذا الجهاز</value></data>
+  <data name="Keep_waiting_for_the_d0d012d2" xml:space="preserve"><value>مواصلة انتظار الجهاز</value></data>
 </root>

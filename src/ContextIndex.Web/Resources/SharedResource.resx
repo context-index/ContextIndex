@@ -5870,6 +5870,85 @@
   <data name="EmbHwReasonVectorSpace" xml:space="preserve"><value>The vectors of this profile were made on another device whose vectors differ: automatic keeps that device. Re-embed on this device from the row's menu to move it.</value></data>
   <data name="EmbRunPausedTitle" xml:space="preserve"><value>Embedding paused to keep the vectors consistent</value></data>
   <data name="EmbRunPausedText" xml:space="preserve"><value>The remaining chunks stay pending and are embedded by a new run when the device that made the vectors is back. Details: Administration › Embedding models › Hardware.</value></data>
+  <data name="EmbHwSpotCheck" xml:space="preserve"><value>Spot check every</value></data>
+  <data name="EmbHwHoursShort" xml:space="preserve"><value>h</value></data>
+  <data name="EmbHwDaysShort" xml:space="preserve"><value>days</value></data>
+  <data name="EmbHwSpotCheckDefault" xml:space="preserve"><value>{0} (once a week)</value></data>
+  <data name="EmbHwSpotCheckHelp" xml:space="preserve"><value>A loaded model embeds the probe texts again every {0, plural, one {# hour} other {# hours}} and compares them with its vectors. 0 turns this off; a new driver, ONNX Runtime, operating system or machine always checks again.</value></data>
+  <data name="EmbHwSpotCheckOff" xml:space="preserve"><value>Off: only a new driver, ONNX Runtime, operating system or machine checks the vectors again.</value></data>
+  <data name="EmbHwDeviceGone" xml:space="preserve"><value>Ask when a device is missing for</value></data>
+  <data name="EmbHwDeviceGoneDefault" xml:space="preserve"><value>{0} (default)</value></data>
+  <data name="EmbHwDeviceGoneHelp" xml:space="preserve"><value>When the device that made a profile’s vectors is missing for {0, plural, one {# day} other {# days}}, you decide how to continue. On another machine you are asked at once.</value></data>
+  <data name="EmbHwChecksSaved" xml:space="preserve"><value>The vector checks were saved.</value></data>
+  <data name="EmbHwConsistencyNow" xml:space="preserve"><value>In use: ONNX Runtime {0} · threshold {1} · {2}</value></data>
+  <data name="EmbHwWhenReembed" xml:space="preserve"><value>When are vectors embedded again?</value></data>
+  <data name="EmbHwWhenNewSpace" xml:space="preserve"><value>Another model, variant, precision or vector size is a new vector space: every chunk is embedded again.</value></data>
+  <data name="EmbHwWhenReprobe" xml:space="preserve"><value>A new GPU driver, ONNX Runtime, operating system or another machine only runs the probe texts again: nothing is embedded again while the vectors match.</value></data>
+  <data name="EmbHwWhenPolicy" xml:space="preserve"><value>If they differ (below the threshold), the fallback policy decides: pause, continue and mark, or switch the vector space.</value></data>
+  <data name="EmbHwWhenDeviceGone" xml:space="preserve"><value>If the device that made the vectors is missing for {0, plural, one {# day} other {# days}} or is not on this machine, you choose: re-embed here, continue and mark, or keep waiting.</value></data>
+  <data name="EmbHwWhenNeverMixed" xml:space="preserve"><value>Vectors of devices that differ are never mixed in one vector space; a vector space you leave keeps its vectors for 30 days.</value></data>
+  <data name="EmbHwCheckNow" xml:space="preserve"><value>Check vectors now</value></data>
+  <data name="EmbHwCheckNowNamed" xml:space="preserve"><value>Check the vectors of {0} now</value></data>
+  <data name="EmbHwCheckDone" xml:space="preserve"><value>The vectors of {0} match (minimum cosine {1}).</value></data>
+  <data name="EmbHwCheckDrift" xml:space="preserve"><value>The vectors of {0} differ (minimum cosine {1}); the fallback policy applies.</value></data>
+  <data name="EmbHwCheckNotLoaded" xml:space="preserve"><value>{0} is not loaded; its vectors are checked when it loads next.</value></data>
+  <data name="EmbHwDecided" xml:space="preserve"><value>The decision was saved.</value></data>
+  <data name="EmbHwCheckedOk" xml:space="preserve"><value>checked {0}: the vectors match</value></data>
+  <data name="EmbHwCheckedDiffers" xml:space="preserve"><value>checked {0}: the vectors differ</value></data>
+  <data name="EmbHwDrifted" xml:space="preserve"><value>Embedding paused: {0} now produces other vectors than this vector space holds ({1}). Re-embed on it or choose another fallback policy.</value></data>
+  <data name="EmbHwDecisionTitle" xml:space="preserve"><value>The device that made these vectors is not available on this machine</value></data>
+  <data name="EmbHwDecisionMachine" xml:space="preserve"><value>{0} made these vectors on another machine.</value></data>
+  <data name="EmbHwDecisionDeviceGone" xml:space="preserve"><value>{0} made these vectors and has been missing since {1}.</value></data>
+  <data name="EmbHwDecisionHint" xml:space="preserve"><value>Nothing is mixed meanwhile. Re-embed here: every chunk is embedded again on {0}, the old vectors are kept for 30 days. Continue and mark: embed on the device at hand and embed those vectors again if {1} returns. Keep waiting: you are asked again in {2, plural, one {# day} other {# days}}.</value></data>
+  <data name="EmbHwDecideHere" xml:space="preserve"><value>Re-embed here on {0}</value></data>
+  <data name="EmbHwDecideMark" xml:space="preserve"><value>Continue and mark</value></data>
+  <data name="EmbHwDecideWait" xml:space="preserve"><value>Keep waiting</value></data>
+  <data name="EmbHwWaiting" xml:space="preserve"><value>Waiting for {0} until {1}.</value></data>
+  <data name="EmbHwMissingSince" xml:space="preserve"><value>{0} has been missing since {1}; you are asked after {2, plural, one {# day} other {# days}}.</value></data>
+  <data name="EmbHwOtherMachine" xml:space="preserve"><value>These vectors were made on another machine: they are compared with this machine’s device when the model loads.</value></data>
+  <data name="EmbHwSpaceDetails" xml:space="preserve"><value>Vector space details</value></data>
+  <data name="EmbHwSpaceModel" xml:space="preserve"><value>Model</value></data>
+  <data name="EmbHwSpaceKey" xml:space="preserve"><value>Model key</value></data>
+  <data name="EmbHwSpaceMadeBy" xml:space="preserve"><value>Vectors made by</value></data>
+  <data name="EmbHwSpaceSince" xml:space="preserve"><value>since {0}</value></data>
+  <data name="EmbHwSpaceDriver" xml:space="preserve"><value>Driver</value></data>
+  <data name="EmbHwSpaceRuntime" xml:space="preserve"><value>ONNX Runtime</value></data>
+  <data name="EmbHwSpaceOs" xml:space="preserve"><value>Operating system</value></data>
+  <data name="EmbHwSpaceLastCheck" xml:space="preserve"><value>Last check</value></data>
+  <data name="EmbHwSpaceNextCheck" xml:space="preserve"><value>Next spot check</value></data>
+  <data name="EmbHwSpaceThreshold" xml:space="preserve"><value>Threshold</value></data>
+  <data name="EmbHwSpacePolicy" xml:space="preserve"><value>Fallback policy</value></data>
+  <data name="EmbHwSpacePolicyOwn" xml:space="preserve"><value>{0} (chosen for this vector space)</value></data>
+  <data name="EmbHwSpaceCheckOff" xml:space="preserve"><value>off</value></data>
+  <data name="EmbHwSpaceNotMeasured" xml:space="preserve"><value>not measured yet</value></data>
+  <data name="EmbHwSpaceDevices" xml:space="preserve"><value>Every device compared with these vectors</value></data>
+  <data name="EmbHwCheckOk" xml:space="preserve"><value>{0}: the vectors match (minimum cosine {1})</value></data>
+  <data name="EmbHwCheckDiffers" xml:space="preserve"><value>{0}: the vectors differ (minimum cosine {1})</value></data>
+  <data name="EmbHwCheckUnmeasured" xml:space="preserve"><value>{0}: could not be compared</value></data>
+  <data name="EmbHwDeviceDriver" xml:space="preserve"><value>driver {0}</value></data>
+  <data name="EmbHwTriggerLoad" xml:space="preserve"><value>when loading</value></data>
+  <data name="EmbHwTriggerReprobe" xml:space="preserve"><value>after a change</value></data>
+  <data name="EmbHwTriggerSpotCheck" xml:space="preserve"><value>spot check</value></data>
+  <data name="EmbHwTriggerManual" xml:space="preserve"><value>checked by an administrator</value></data>
+  <data name="EmbHwChangeMachine" xml:space="preserve"><value>another machine</value></data>
+  <data name="EmbHwChangeOs" xml:space="preserve"><value>the operating system was updated</value></data>
+  <data name="EmbHwChangeDriver" xml:space="preserve"><value>the GPU driver changed</value></data>
+  <data name="EmbHwChangeRuntime" xml:space="preserve"><value>ONNX Runtime was updated</value></data>
+  <data name="EmbHwChangeProbes" xml:space="preserve"><value>new probe texts</value></data>
+  <data name="EmbHwChangeUnknown" xml:space="preserve"><value>its vectors changed</value></data>
+  <data name="EmbProfileVectors" xml:space="preserve"><value>Vectors: {0}</value></data>
+  <data name="EmbProfileVectorsDecision" xml:space="preserve"><value>decision needed</value></data>
+  <data name="EmbRunPausedLink" xml:space="preserve"><value>Show the vector space</value></data>
+  <data name="LuUnloadedDriverChanged" xml:space="preserve"><value>Unloaded because the GPU driver changed; it checks its vectors again when it loads</value></data>
+  <data name="NtfType_embedding_vectors_drifted" xml:space="preserve"><value>Vectors changed on a device (vector consistency)</value></data>
+  <data name="NtfTitle_embedding_vectors_drifted" xml:space="preserve"><value>Other vectors on {1} for "{0}"</value></data>
+  <data name="NtfBody_embedding_vectors_drifted" xml:space="preserve"><value>{1} now produces other vectors than the vector space holds (minimum cosine {2}). The fallback policy applies; vectors are never mixed. Re-embed on this device from the Hardware tab to continue there.</value></data>
+  <data name="NtfType_embedding_decision_needed" xml:space="preserve"><value>Vector space needs a decision</value></data>
+  <data name="NtfTitle_embedding_decision_needed" xml:space="preserve"><value>The device that made the vectors of "{0}" is not available</value></data>
+  <data name="NtfBody_embedding_decision_needed" xml:space="preserve"><value>{1} made these vectors and is not available on this machine. Decide on the Hardware tab: re-embed here (the old vectors are kept for 30 days), continue and mark, or keep waiting.</value></data>
+  <data name="Svc_EmbeddingSpotCheckHoursRange" xml:space="preserve"><value>The spot check interval must be between 0 (off) and 8760 hours (empty: 168, once a week).</value></data>
+  <data name="Svc_EmbeddingDeviceGoneDaysRange" xml:space="preserve"><value>The days a device may be missing must be between 1 and 365 (empty: 7).</value></data>
+  <data name="Svc_EmbeddingVectorSpaceDecisionInvalid" xml:space="preserve"><value>Choose "re-embed-here", "continue-mark" or "keep-waiting".</value></data>
   <data name="NtfType_embedding_paused" xml:space="preserve"><value>Embedding paused (vector consistency)</value></data>
   <data name="NtfTitle_embedding_paused" xml:space="preserve"><value>Embedding paused for "{0}"</value></data>
   <data name="NtfBody_embedding_paused" xml:space="preserve"><value>The device at hand would produce other vectors than the ones already stored. Nothing is lost; embedding resumes when that device is back, or choose another fallback policy on the Hardware tab.</value></data>

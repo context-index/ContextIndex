@@ -138,6 +138,7 @@ public sealed class UsageSnapshotBuilder(IServiceProvider services, ILogger<Usag
             EmbeddingSessionsPerGpu = hardware.SessionsPerGpu,
             EmbeddingConsistency = hardware.Consistency,
             EmbeddingBatchIndependence = hardware.BatchIndependence,
+            EmbeddingVectorChecks = hardware.VectorChecks,
             ApprovedPlugins = await db.PluginApprovals.AsNoTracking().CountAsync(p => p.RevokedAt == null, cancellationToken),
             RequestAnalytics = services.GetService<RequestTelemetry>()?.Enabled ?? false,
         };

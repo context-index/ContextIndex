@@ -5857,6 +5857,85 @@
   <data name="EmbHwReasonVectorSpace" xml:space="preserve"><value>Τα διανύσματα αυτού του προφίλ δημιουργήθηκαν σε άλλη συσκευή με διαφορετικά διανύσματα: η αυτόματη επιλογή κρατά εκείνη τη συσκευή. Για μεταφορά, επιλέξτε εκ νέου ενσωμάτωση σε αυτή τη συσκευή από το μενού της γραμμής.</value></data>
   <data name="EmbRunPausedTitle" xml:space="preserve"><value>Η ενσωμάτωση σε παύση για να μείνουν συνεπή τα διανύσματα</value></data>
   <data name="EmbRunPausedText" xml:space="preserve"><value>Τα υπόλοιπα τμήματα παραμένουν σε αναμονή και ενσωματώνονται από νέα εκτέλεση όταν επανέλθει η συσκευή που δημιούργησε τα διανύσματα. Λεπτομέρειες: Διαχείριση › Μοντέλα ενσωματώσεων › Υλικό.</value></data>
+  <data name="EmbHwSpotCheck" xml:space="preserve"><value>Δειγματοληπτικός έλεγχος κάθε</value></data>
+  <data name="EmbHwHoursShort" xml:space="preserve"><value>ώρες</value></data>
+  <data name="EmbHwDaysShort" xml:space="preserve"><value>ημέρες</value></data>
+  <data name="EmbHwSpotCheckDefault" xml:space="preserve"><value>{0} (μία φορά την εβδομάδα)</value></data>
+  <data name="EmbHwSpotCheckHelp" xml:space="preserve"><value>Ένα φορτωμένο μοντέλο ενσωματώνει ξανά τα κείμενα δοκιμής κάθε {0, plural, one {# ώρα} other {# ώρες}} και τα συγκρίνει με τα διανύσματά του. Το 0 τον απενεργοποιεί· νέο πρόγραμμα οδήγησης, νέο ONNX Runtime, νέο λειτουργικό σύστημα ή άλλος υπολογιστής οδηγούν πάντα σε νέο έλεγχο.</value></data>
+  <data name="EmbHwSpotCheckOff" xml:space="preserve"><value>Ανενεργός: μόνο νέο πρόγραμμα οδήγησης, νέο ONNX Runtime, νέο λειτουργικό σύστημα ή άλλος υπολογιστής ελέγχουν ξανά τα διανύσματα.</value></data>
+  <data name="EmbHwDeviceGone" xml:space="preserve"><value>Ερώτηση όταν μια συσκευή λείπει για</value></data>
+  <data name="EmbHwDeviceGoneDefault" xml:space="preserve"><value>{0} (προεπιλογή)</value></data>
+  <data name="EmbHwDeviceGoneHelp" xml:space="preserve"><value>Όταν η συσκευή που δημιούργησε τα διανύσματα ενός προφίλ λείπει για {0, plural, one {# ημέρα} other {# ημέρες}}, αποφασίζετε πώς θα συνεχίσετε. Σε άλλον υπολογιστή η ερώτηση γίνεται αμέσως.</value></data>
+  <data name="EmbHwChecksSaved" xml:space="preserve"><value>Οι έλεγχοι των διανυσμάτων αποθηκεύτηκαν.</value></data>
+  <data name="EmbHwConsistencyNow" xml:space="preserve"><value>Σε χρήση: ONNX Runtime {0} · όριο {1} · {2}</value></data>
+  <data name="EmbHwWhenReembed" xml:space="preserve"><value>Πότε ενσωματώνονται ξανά τα διανύσματα;</value></data>
+  <data name="EmbHwWhenNewSpace" xml:space="preserve"><value>Άλλο μοντέλο, παραλλαγή, ακρίβεια ή μέγεθος διανύσματος είναι νέος διανυσματικός χώρος: κάθε τμήμα ενσωματώνεται ξανά.</value></data>
+  <data name="EmbHwWhenReprobe" xml:space="preserve"><value>Νέο πρόγραμμα οδήγησης GPU, νέο ONNX Runtime, νέο λειτουργικό σύστημα ή άλλος υπολογιστής επαναλαμβάνουν μόνο τα κείμενα δοκιμής: όσο τα διανύσματα ταιριάζουν, τίποτα δεν ενσωματώνεται ξανά.</value></data>
+  <data name="EmbHwWhenPolicy" xml:space="preserve"><value>Αν διαφέρουν (κάτω από το όριο), αποφασίζει η εναλλακτική πολιτική: παύση, συνέχιση με σήμανση ή αλλαγή διανυσματικού χώρου.</value></data>
+  <data name="EmbHwWhenDeviceGone" xml:space="preserve"><value>Αν η συσκευή που δημιούργησε τα διανύσματα λείπει για {0, plural, one {# ημέρα} other {# ημέρες}} ή δεν βρίσκεται σε αυτόν τον υπολογιστή, επιλέγετε: νέα ενσωμάτωση εδώ, συνέχιση με σήμανση ή αναμονή.</value></data>
+  <data name="EmbHwWhenNeverMixed" xml:space="preserve"><value>Διανύσματα συσκευών που διαφέρουν δεν αναμειγνύονται ποτέ σε έναν διανυσματικό χώρο· ένας χώρος που εγκαταλείπεται κρατά τα διανύσματά του για 30 ημέρες.</value></data>
+  <data name="EmbHwCheckNow" xml:space="preserve"><value>Έλεγχος διανυσμάτων τώρα</value></data>
+  <data name="EmbHwCheckNowNamed" xml:space="preserve"><value>Έλεγχος των διανυσμάτων του {0} τώρα</value></data>
+  <data name="EmbHwCheckDone" xml:space="preserve"><value>Τα διανύσματα του {0} ταιριάζουν (ελάχιστο συνημίτονο {1}).</value></data>
+  <data name="EmbHwCheckDrift" xml:space="preserve"><value>Τα διανύσματα του {0} διαφέρουν (ελάχιστο συνημίτονο {1})· εφαρμόζεται η εναλλακτική πολιτική.</value></data>
+  <data name="EmbHwCheckNotLoaded" xml:space="preserve"><value>Το {0} δεν είναι φορτωμένο· τα διανύσματά του ελέγχονται στην επόμενη φόρτωση.</value></data>
+  <data name="EmbHwDecided" xml:space="preserve"><value>Η απόφαση αποθηκεύτηκε.</value></data>
+  <data name="EmbHwCheckedOk" xml:space="preserve"><value>έλεγχος {0}: τα διανύσματα ταιριάζουν</value></data>
+  <data name="EmbHwCheckedDiffers" xml:space="preserve"><value>έλεγχος {0}: τα διανύσματα διαφέρουν</value></data>
+  <data name="EmbHwDrifted" xml:space="preserve"><value>Η ενσωμάτωση σε παύση: η {0} παράγει πλέον άλλα διανύσματα από αυτά του διανυσματικού χώρου ({1}). Κάντε νέα ενσωμάτωση σε αυτήν ή επιλέξτε άλλη εναλλακτική πολιτική.</value></data>
+  <data name="EmbHwDecisionTitle" xml:space="preserve"><value>Η συσκευή που δημιούργησε αυτά τα διανύσματα δεν είναι διαθέσιμη σε αυτόν τον υπολογιστή</value></data>
+  <data name="EmbHwDecisionMachine" xml:space="preserve"><value>Η {0} δημιούργησε αυτά τα διανύσματα σε άλλον υπολογιστή.</value></data>
+  <data name="EmbHwDecisionDeviceGone" xml:space="preserve"><value>Η {0} δημιούργησε αυτά τα διανύσματα και λείπει από {1}.</value></data>
+  <data name="EmbHwDecisionHint" xml:space="preserve"><value>Στο μεταξύ τίποτα δεν αναμειγνύεται. Νέα ενσωμάτωση εδώ: κάθε τμήμα ενσωματώνεται ξανά στη {0}, τα παλιά διανύσματα διατηρούνται για 30 ημέρες. Συνέχιση με σήμανση: ενσωμάτωση στη διαθέσιμη συσκευή και νέα ενσωμάτωση αυτών των διανυσμάτων αν επιστρέψει η {1}. Αναμονή: η ερώτηση επαναλαμβάνεται σε {2, plural, one {# ημέρα} other {# ημέρες}}.</value></data>
+  <data name="EmbHwDecideHere" xml:space="preserve"><value>Νέα ενσωμάτωση εδώ στη {0}</value></data>
+  <data name="EmbHwDecideMark" xml:space="preserve"><value>Συνέχιση με σήμανση</value></data>
+  <data name="EmbHwDecideWait" xml:space="preserve"><value>Αναμονή</value></data>
+  <data name="EmbHwWaiting" xml:space="preserve"><value>Αναμονή για τη {0} έως {1}.</value></data>
+  <data name="EmbHwMissingSince" xml:space="preserve"><value>Η {0} λείπει από {1}· η ερώτηση γίνεται μετά από {2, plural, one {# ημέρα} other {# ημέρες}}.</value></data>
+  <data name="EmbHwOtherMachine" xml:space="preserve"><value>Αυτά τα διανύσματα δημιουργήθηκαν σε άλλον υπολογιστή: συγκρίνονται με τη συσκευή αυτού του υπολογιστή όταν φορτώνεται το μοντέλο.</value></data>
+  <data name="EmbHwSpaceDetails" xml:space="preserve"><value>Λεπτομέρειες διανυσματικού χώρου</value></data>
+  <data name="EmbHwSpaceModel" xml:space="preserve"><value>Μοντέλο</value></data>
+  <data name="EmbHwSpaceKey" xml:space="preserve"><value>Κλειδί μοντέλου</value></data>
+  <data name="EmbHwSpaceMadeBy" xml:space="preserve"><value>Διανύσματα από</value></data>
+  <data name="EmbHwSpaceSince" xml:space="preserve"><value>από {0}</value></data>
+  <data name="EmbHwSpaceDriver" xml:space="preserve"><value>Πρόγραμμα οδήγησης</value></data>
+  <data name="EmbHwSpaceRuntime" xml:space="preserve"><value>ONNX Runtime</value></data>
+  <data name="EmbHwSpaceOs" xml:space="preserve"><value>Λειτουργικό σύστημα</value></data>
+  <data name="EmbHwSpaceLastCheck" xml:space="preserve"><value>Τελευταίος έλεγχος</value></data>
+  <data name="EmbHwSpaceNextCheck" xml:space="preserve"><value>Επόμενος δειγματοληπτικός έλεγχος</value></data>
+  <data name="EmbHwSpaceThreshold" xml:space="preserve"><value>Όριο</value></data>
+  <data name="EmbHwSpacePolicy" xml:space="preserve"><value>Εναλλακτική πολιτική</value></data>
+  <data name="EmbHwSpacePolicyOwn" xml:space="preserve"><value>{0} (επιλέχθηκε για αυτόν τον διανυσματικό χώρο)</value></data>
+  <data name="EmbHwSpaceCheckOff" xml:space="preserve"><value>ανενεργός</value></data>
+  <data name="EmbHwSpaceNotMeasured" xml:space="preserve"><value>δεν μετρήθηκε ακόμη</value></data>
+  <data name="EmbHwSpaceDevices" xml:space="preserve"><value>Κάθε συσκευή σε σύγκριση με αυτά τα διανύσματα</value></data>
+  <data name="EmbHwCheckOk" xml:space="preserve"><value>{0}: τα διανύσματα ταιριάζουν (ελάχιστο συνημίτονο {1})</value></data>
+  <data name="EmbHwCheckDiffers" xml:space="preserve"><value>{0}: τα διανύσματα διαφέρουν (ελάχιστο συνημίτονο {1})</value></data>
+  <data name="EmbHwCheckUnmeasured" xml:space="preserve"><value>{0}: δεν ήταν δυνατή η σύγκριση</value></data>
+  <data name="EmbHwDeviceDriver" xml:space="preserve"><value>πρόγραμμα οδήγησης {0}</value></data>
+  <data name="EmbHwTriggerLoad" xml:space="preserve"><value>κατά τη φόρτωση</value></data>
+  <data name="EmbHwTriggerReprobe" xml:space="preserve"><value>μετά από αλλαγή</value></data>
+  <data name="EmbHwTriggerSpotCheck" xml:space="preserve"><value>δειγματοληπτικός έλεγχος</value></data>
+  <data name="EmbHwTriggerManual" xml:space="preserve"><value>έλεγχος από διαχειριστή</value></data>
+  <data name="EmbHwChangeMachine" xml:space="preserve"><value>άλλος υπολογιστής</value></data>
+  <data name="EmbHwChangeOs" xml:space="preserve"><value>ενημέρωση λειτουργικού συστήματος</value></data>
+  <data name="EmbHwChangeDriver" xml:space="preserve"><value>αλλαγή προγράμματος οδήγησης GPU</value></data>
+  <data name="EmbHwChangeRuntime" xml:space="preserve"><value>ενημέρωση ONNX Runtime</value></data>
+  <data name="EmbHwChangeProbes" xml:space="preserve"><value>νέα κείμενα δοκιμής</value></data>
+  <data name="EmbHwChangeUnknown" xml:space="preserve"><value>τα διανύσματά της άλλαξαν</value></data>
+  <data name="EmbProfileVectors" xml:space="preserve"><value>Διανύσματα: {0}</value></data>
+  <data name="EmbProfileVectorsDecision" xml:space="preserve"><value>απαιτείται απόφαση</value></data>
+  <data name="EmbRunPausedLink" xml:space="preserve"><value>Εμφάνιση διανυσματικού χώρου</value></data>
+  <data name="LuUnloadedDriverChanged" xml:space="preserve"><value>Αποφορτώθηκε επειδή άλλαξε το πρόγραμμα οδήγησης GPU· ελέγχει ξανά τα διανύσματά του κατά τη φόρτωση</value></data>
+  <data name="NtfType_embedding_vectors_drifted" xml:space="preserve"><value>Αλλαγή διανυσμάτων σε συσκευή (συνέπεια διανυσμάτων)</value></data>
+  <data name="NtfTitle_embedding_vectors_drifted" xml:space="preserve"><value>Άλλα διανύσματα στη {1} για το "{0}"</value></data>
+  <data name="NtfBody_embedding_vectors_drifted" xml:space="preserve"><value>Η {1} παράγει πλέον άλλα διανύσματα από αυτά του διανυσματικού χώρου (ελάχιστο συνημίτονο {2}). Εφαρμόζεται η εναλλακτική πολιτική· τα διανύσματα δεν αναμειγνύονται ποτέ. Κάντε νέα ενσωμάτωση σε αυτή τη συσκευή από την καρτέλα Υλικό για να συνεχίσετε εκεί.</value></data>
+  <data name="NtfType_embedding_decision_needed" xml:space="preserve"><value>Ο διανυσματικός χώρος χρειάζεται απόφαση</value></data>
+  <data name="NtfTitle_embedding_decision_needed" xml:space="preserve"><value>Η συσκευή που δημιούργησε τα διανύσματα του "{0}" δεν είναι διαθέσιμη</value></data>
+  <data name="NtfBody_embedding_decision_needed" xml:space="preserve"><value>Η {1} δημιούργησε αυτά τα διανύσματα και δεν είναι διαθέσιμη σε αυτόν τον υπολογιστή. Αποφασίστε στην καρτέλα Υλικό: νέα ενσωμάτωση εδώ (τα παλιά διανύσματα διατηρούνται για 30 ημέρες), συνέχιση με σήμανση ή αναμονή.</value></data>
+  <data name="Svc_EmbeddingSpotCheckHoursRange" xml:space="preserve"><value>Το διάστημα του δειγματοληπτικού ελέγχου πρέπει να είναι από 0 (ανενεργός) έως 8760 ώρες (κενό: 168, μία φορά την εβδομάδα).</value></data>
+  <data name="Svc_EmbeddingDeviceGoneDaysRange" xml:space="preserve"><value>Οι ημέρες που μπορεί να λείπει μια συσκευή πρέπει να είναι από 1 έως 365 (κενό: 7).</value></data>
+  <data name="Svc_EmbeddingVectorSpaceDecisionInvalid" xml:space="preserve"><value>Επιλέξτε "re-embed-here", "continue-mark" ή "keep-waiting".</value></data>
   <data name="NtfType_embedding_paused" xml:space="preserve"><value>Παύση ενσωμάτωσης (συνέπεια διανυσμάτων)</value></data>
   <data name="NtfTitle_embedding_paused" xml:space="preserve"><value>Παύση ενσωμάτωσης για το "{0}"</value></data>
   <data name="NtfBody_embedding_paused" xml:space="preserve"><value>Η διαθέσιμη συσκευή θα παρήγαγε διαφορετικά διανύσματα από τα αποθηκευμένα. Τίποτα δεν χάνεται· η ενσωμάτωση συνεχίζεται όταν επανέλθει εκείνη η συσκευή, ή επιλέξτε άλλη πολιτική στην καρτέλα Υλικό.</value></data>

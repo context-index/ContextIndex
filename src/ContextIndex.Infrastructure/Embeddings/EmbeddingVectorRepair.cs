@@ -113,21 +113,34 @@ public sealed record EmbeddingGuardState
     public string? ReferenceDeviceName { get; init; }
     public double? MinCosine { get; init; }
     public DateTimeOffset Since { get; init; }
+    /// <summary>The driver of <see cref="Device"/> when the model loaded (a driver update while it is loaded reloads it).</summary>
+    public string? Driver { get; init; }
+    /// <summary><see cref="EmbeddingProbeChanges"/>: what changed since the space's vectors were made (a drift), else null.</summary>
+    public string? Change { get; init; }
     /// <summary>Passages are refused (paused, or the space is being switched).</summary>
     public bool Paused => Action is EmbeddingGuardAction.Pause or EmbeddingGuardAction.SwitchSpace;
 }
 
-/// <summary>
+//// <summary>
 /// Keeps the vector spaces whole (every 30 seconds): a model whose passages are paused, or which marks vectors on a fallback device, is moved
 /// back to the device that made its space's vectors as soon as that device is usable again (it is unloaded, so its next call loads it there);
 /// marked vectors are then deleted, so the next indexing run embeds them again on that device; the projects of the profile get an indexing run
-/// queued. Every step is audited (actor system).
+/// queued. It also runs the spot checks of the loaded models (<see cref="EmbeddingHardwareSettings.SpotCheckHours"/>), reloads a model whose
+/// GPU driver changed while it was loaded (checked hourly; the load measures the probes again), and watches every space for a device that is
+/// gone or a data folder that moved to another machine (<see cref="EmbeddingVectorGuard.Watch"/>; every 10 minutes): the administrators are
+/// then asked for a decision. Every step is audited (actor system).
 /// </summary>
 public sealed class EmbeddingVectorSpaceService(IServiceProvider services, IServiceScopeFactory scopes, ILogger<EmbeddingVectorSpaceService> logger,
     TimeProvider? time = null) : BackgroundService
 {
     private static readonly TimeSpan Interval = TimeSpan.FromSeconds(30);
+    /// <summary>How often the GPU drivers are compared with the ones the loaded models were loaded with.</summary>
+    internal static readonly TimeSpan DriverInterval = TimeSpan.FromHours(1);
+    /// <summary>How often the spaces are watched for a missing device or another machine.</summary>
+    internal static readonly TimeSpan WatchInterval = TimeSpan.FromMinutes(10);
     private readonly TimeProvider clock = time ?? TimeProvider.System;
+    private DateTimeOffset? lastDriverCheck;
+    private DateTimeOffset? lastWatch;
 
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
@@ -145,17 +158,35 @@ public sealed class EmbeddingVectorSpaceService(IServiceProvider services, IServ
     {
         if (services.GetService<EmbeddingService>() is not { } embeddings) return;
         var marks = services.GetService<EmbeddingVectorMarks>();
+        var now = clock.GetUtcNow();
+        if (lastDriverCheck is null || now - lastDriverCheck >= DriverInterval)
+        {
+            lastDriverCheck = now;
+            await CheckDriversAsync(embeddings, cancellationToken);
+        }
         foreach (var (profileId, model) in embeddings.ResidentModels())
         {
             if (model is not OnnxEmbeddingProvider provider || provider.GuardState is not { } state) continue;
-            if (state.Action is EmbeddingGuardAction.Pause or EmbeddingGuardAction.ProceedAndMark && await provider.TryResumeAsync(cancellationToken))
+            // A device whose own vectors drifted (new driver, runtime or machine) does not come back by waiting: the administrators decide.
+            if (state.Action is EmbeddingGuardAction.Pause or EmbeddingGuardAction.ProceedAndMark && state.Reason != EmbeddingGuardReasons.Drifted
+                && await provider.TryResumeAsync(cancellationToken))
             {
                 await AuditAsync("embedding-hardware.resumed", profileId,
                     $"{provider.Model}: {Describe(state.Device, state.DeviceName)} → {Describe(state.ReferenceDevice, state.ReferenceDeviceName)} (the device that made the vectors is back)",
                     cancellationToken);
                 services.GetService<FeatureUsageCounters>()?.Count(FeatureUsageKeys.Feature, "embedding.resumed");
                 await QueueProjectsAsync(profileId, cancellationToken);
+                continue;
             }
+            // The periodic spot check of a loaded model that proceeds (a paused one is checked when it loads again).
+            if (state.Action == EmbeddingGuardAction.Proceed && services.GetService<EmbeddingVectorGuard>() is { } guard && guard.SpotCheckDue(provider.ModelKey)
+                && provider.Residency is { Loaded: true, InUse: false })
+                await Task.Run(() => provider.SpotCheck(), cancellationToken);
+        }
+        if (lastWatch is null || now - lastWatch >= WatchInterval)
+        {
+            lastWatch = now;
+            await WatchAsync(cancellationToken);
         }
         if (marks is null) return;
         foreach (var key in marks.Keys())
@@ -174,6 +205,77 @@ public sealed class EmbeddingVectorSpaceService(IServiceProvider services, IServ
                 cancellationToken);
             if (profileId is not null) await QueueProjectsAsync(profileId, cancellationToken);
         }
+    }
+
+    /// <summary>
+    /// A GPU whose driver changed while a model was loaded on it (DXGI reports another user-mode driver version): the hardware is detected
+    /// again and the model unloaded, so that its next use loads it with the new driver - which measures the probe texts again and compares them
+    /// with the vectors its space holds.
+    /// </summary>
+    internal async Task CheckDriversAsync(EmbeddingService embeddings, CancellationToken cancellationToken)
+    {
+        var resident = embeddings.ResidentModels().Where(m => m.Model is OnnxEmbeddingProvider { GuardState: { } state } && !EmbeddingDevices.IsCpu(state.Device)).ToList();
+        if (resident.Count == 0 || services.GetService<EmbeddingHardwareProbe>() is not { } probe || services.GetService<IEmbeddingDeviceIdentities>() is not { } identities) return;
+        var before = resident.ToDictionary(m => m.ProfileId, m => ((OnnxEmbeddingProvider)m.Model).GuardState!);
+        // The adapters are enumerated again; the identities then read the new drivers.
+        await probe.GetAsync(refresh: true, cancellationToken);
+        foreach (var (profileId, model) in resident)
+        {
+            var state = before[profileId];
+            var driver = identities.Driver(state.Device);
+            if (driver is null || state.Driver is null || driver == state.Driver) continue;
+            var provider = (OnnxEmbeddingProvider)model;
+            var unloaded = provider.TryUnload(new EmbeddingUnloadRequest(new EmbeddingUnloadInfo
+            {
+                Kind = EmbeddingUnloadKinds.DriverChanged, At = clock.GetUtcNow(), DeviceName = state.DeviceName,
+            }, OnlyIdle: false));
+            services.GetService<FeatureUsageCounters>()?.Count(FeatureUsageKeys.Feature, "embedding.driver-changed");
+            await AuditAsync("embedding-hardware.reprobed", profileId,
+                $"{provider.ModelKey}: the driver of {Describe(state.Device, state.DeviceName)} changed (driver {state.Driver} → {driver}); " +
+                (unloaded is null ? "the model was not loaded any more" : "the model was unloaded and measures the probe texts again at its next use"), cancellationToken);
+        }
+    }
+
+    /// <summary>
+    /// Watches the spaces of the local profiles (<see cref="EmbeddingVectorGuard.Watch"/>) and audits and notifies every decision it raises:
+    /// the device that made a space's vectors is not on this machine (the data folder moved) or has been missing for the configured days.
+    /// </summary>
+    internal async Task WatchAsync(CancellationToken cancellationToken)
+    {
+        if (services.GetService<EmbeddingVectorGuard>() is not { } guard || services.GetService<IEmbeddingDevicePlanner>() is not { } planner) return;
+        await guard.Store.GetAsync(cancellationToken);
+        if (services.GetService<EmbeddingHardwareProbe>() is { } probe) await probe.GetAsync(false, cancellationToken);
+        IReadOnlyList<EmbeddingProfile> profiles;
+        await using (var scope = scopes.CreateAsyncScope())
+        {
+            if (scope.ServiceProvider.GetService<IEmbeddingProfileStore>() is not { } store) return;
+            profiles = (await store.ListAsync(cancellationToken)).Where(p => p.Enabled && string.Equals(p.Provider, "onnx", StringComparison.OrdinalIgnoreCase)).ToList();
+        }
+        foreach (var raised in guard.Watch(profiles, planner.AvailableDevices()))
+            await DecisionRaisedAsync(raised.Profile, raised.Space, raised.Kind, cancellationToken);
+    }
+
+    /// <summary>Audits (<c>embedding-hardware.device-gone</c> or <c>embedding-hardware.machine-changed</c>), counts and notifies a raised decision.</summary>
+    internal async Task DecisionRaisedAsync(EmbeddingProfile profile, EmbeddingVectorSpaceRecord space, string kind, CancellationToken cancellationToken)
+    {
+        var device = Describe(space.ReferenceDevice, space.ReferenceDeviceName);
+        services.GetService<FeatureUsageCounters>()?.Count(FeatureUsageKeys.Feature, "embedding.decision-raised." + kind);
+        await AuditAsync(kind == EmbeddingVectorSpaceDecisionKinds.MachineChanged ? "embedding-hardware.machine-changed" : "embedding-hardware.device-gone", profile.Id,
+            kind == EmbeddingVectorSpaceDecisionKinds.MachineChanged
+                ? $"{space.ModelKey}: the vectors were made by {device} on another machine (machine {space.Machine ?? "unknown"}), which is not here; decision asked: re-embed here, continue and mark, or keep waiting"
+                : $"{space.ModelKey}: {device}, which made the vectors, has been missing since {space.ReferenceMissingSince:yyyy-MM-dd HH:mm} UTC; decision asked: re-embed here, continue and mark, or keep waiting",
+            cancellationToken);
+        await using var scope = scopes.CreateAsyncScope();
+        if (scope.ServiceProvider.GetService<INotificationPublisher>() is { } publisher)
+            await publisher.PublishAsync(new NotificationEvent
+            {
+                Type = NotificationEventTypes.EmbeddingDecisionNeeded, Severity = NotificationSeverity.Warning,
+                Title = $"The device that made the vectors of '{profile.DisplayName}' is not available",
+                Body = $"{device} made these vectors and is not available on this machine. Decide on the Hardware tab: re-embed here (the old vectors are kept " +
+                       "for 30 days), continue and mark, or keep waiting.",
+                Arguments = [profile.DisplayName, device], Link = "/admin/models", DedupKey = $"{NotificationEventTypes.EmbeddingDecisionNeeded}|{space.ModelKey}|{kind}",
+                Data = new Dictionary<string, string>(StringComparer.Ordinal) { ["model"] = profile.Model, ["kind"] = kind },
+            }, cancellationToken);
     }
 
     /// <summary>Queues an indexing run (only the pending vectors are embedded) for every project that uses the profile.</summary>
@@ -213,4 +315,15 @@ public sealed class EmbeddingVectorSpaceService(IServiceProvider services, IServ
     }
 
     internal static string Describe(string device, string? name) => EmbeddingDevices.IsCpu(device) ? "CPU" : name is { Length: > 0 } n ? $"GPU {n}" : device;
+
+    /// <summary>What changed (English, for logs, audit entries and the paused message).</summary>
+    internal static string DescribeChange(string? change) => change switch
+    {
+        EmbeddingProbeChanges.Machine => "the data folder runs on another machine",
+        EmbeddingProbeChanges.Os => "the operating system was updated",
+        EmbeddingProbeChanges.Driver => "the GPU driver changed",
+        EmbeddingProbeChanges.Runtime => "ONNX Runtime was updated",
+        EmbeddingProbeChanges.ProbeVersion => "the probe texts changed",
+        _ => "the device's vectors changed",
+    };
 }
