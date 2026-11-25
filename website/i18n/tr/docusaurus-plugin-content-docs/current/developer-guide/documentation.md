@@ -23,11 +23,11 @@ için kısa sürüm `website/README.md` dosyasındadır.
 ```bash
 cd website
 npm ci                            # once, and after package-lock.json changes
-npm run start                     # English at http://127.0.0.1:3000/, reloads on every change
+npm run start                     # English at http://127.0.0.1:3000/ContextIndex/, reloads on every change
 npm run start -- --locale ar      # one other language (de, fr, es, it, pt, tr, el, ar)
 npm run build -- --locale en      # build English only: fast, and checks every link
 npm run build                     # all nine languages into website/build
-npm run serve                     # serve the build with the language switcher at http://127.0.0.1:3000/
+npm run serve                     # serve the build with the language switcher at http://127.0.0.1:3000/ContextIndex/
 npm run typecheck                 # TypeScript check of the configuration and components
 ```
 
@@ -41,8 +41,8 @@ commit öncesinde `npm run build -- --locale en` komutunu, çekme isteği önces
 | Ayar | Anlamı |
 |---|---|
 | `LICENSE_URL` | Üst bilgi ve alt bilgideki **Lisans** bağlantısının hedefi: yayımlanan lisans metni, `https://github.com/context-index/ContextIndex/blob/main/LICENSE.md` (CISAL 1.0). |
-| `SITE_URL` | Sitenin herkese açık URL'si; ortam değişkeni `DOCS_URL` (önizleme dağıtımı için). |
-| `BASE_URL` | Temel yol; ortam değişkeni `DOCS_BASE_URL`. |
+| `SITE_URL` | Sitenin herkese açık URL'si, `https://context-index.github.io` (GitHub Pages); başka bir dağıtım için ortam değişkeni `DOCS_URL`. |
+| `BASE_URL` | Temel yol, `/ContextIndex/` (site `https://context-index.github.io/ContextIndex/` adresindedir); ortam değişkeni `DOCS_BASE_URL`. |
 | `LOCALES` | Diller; `localeConfigs` etiketlerini, HTML dilini (Almanca için `de-CH`) ve yönünü (Arapça için `rtl`) ayarlar. |
 
 ### Yapı {#structure}
@@ -57,7 +57,8 @@ commit öncesinde `npm run build -- --locale en` komutunu, çekme isteği önces
 | `src/theme/` | Küçük bir tema uzantısı: alt bilginin en alt satırı |
 | `src/pages/` | Ana sayfa |
 | `src/data/screenshots.json` | Ekran görüntüsü oluşturucusu tarafından yazılır: her ekran görüntüsünün boyutu, türü ve numaralı işaretleri. Asla elle düzenlemeyin. |
-| `static/img/docs/` | Ekran görüntüsü oluşturucusu tarafından yazılır: `<name>.<lang>.<theme>.webp` |
+| `screenshots/` | main dalında değildir (Git tarafından yok sayılır): `docs-screenshots` dalından getirilen ekran görüntüleri, `img/docs/<name>.<lang>.<theme>.webp` (bkz. [Görsellerin bulunduğu yer](#where-the-images-live)) |
+| `scripts/` | `fetch-screenshots.mjs` ve `check-screenshots.mjs` (bkz. [Görsellerin bulunduğu yer](#where-the-images-live)) |
 | `static/img/brand/` | `docs/brand` konumundaki logoların kopyaları |
 
 ## Sayfa yazma {#writing-pages}
@@ -107,8 +108,8 @@ import Screenshot from '@site/src/components/Screenshot';
 Yaptıkları:
 
 - Her iki tema çeşidini de oluşturur ve sitenin renk moduyla eşleşeni CSS aracılığıyla gösterir (`ci-only-light`, `ci-only-dark`).
-- Arapça sayfalar Arapça çekimi gösterir; diğer tüm diller İngilizce çekimi gösterir (ürünün ekran görüntüleri yalnızca İngilizce
-  ve Arapça olarak bulunur).
+- Her sayfa çekimi kendi dilinde gösterir. Bu ekran görüntüsü (veya temalarından biri) bulunmayan bir dil İngilizce çekimi
+  gösterir; her ekran görüntüsü için İngilizce zorunludur.
 - **İşaretleri denetler.** Görseldeki numaralar oluşturucu tarafından çizilir; hangi bölgelerin numaralandırılacağına da oluşturucu karar verir.
   Bileşen, sayfanın `marks` listesini `screenshots.json` dosyasındaki her çeşidin `marks` listesiyle karşılaştırır ve farklı olduklarında derlemenin başarısız olmasına neden olur;
   böylece bir görselin altındaki numaralı liste her zaman görselle eşleşir. Hata her iki listeyi de belirtir, örneğin
@@ -132,7 +133,9 @@ dotnet run --project tools/showcase -c Release -- --scenario docs --postgres-adm
 |---|---|
 | `--work <dir>` | Çalışma klasörü: veri dizinleri, örnek projelerin klonları, ham çekimler (`docs-captures`). Varsayılan `artifacts/docs-screenshots` (Git tarafından yok sayılır). |
 | `--cache <dir>` | Model önbelleği (çalıştırmalar arasında saklanan embedding modeli ve sohbet modelleri). Varsayılan `<work>/cache`. |
-| `--site <dir>` | Belge sitesi. Varsayılan `website`: görseller `static/img/docs`, boyutlar ve işaretler `src/data/screenshots.json` konumuna yazılır. |
+| `--site <dir>` | Belge sitesi. Varsayılan `website`: boyutlar ve işaretler `src/data/screenshots.json` konumuna yazılır. |
+| `--screenshots <dir>` | Görsellerin yazıldığı `docs-screenshots` dalının çalışma kopyası (`<dir>/img/docs`). Varsayılan `<site>/screenshots` (`npm run fetch-screenshots -- --worktree`). |
+| `--langs a,b` | Dokuz dilden yalnızca bazıları (`en`, `de`, `fr`, `es`, `it`, `pt`, `tr`, `el`, `ar`). Diğer dillerin görselleri ve JSON girdileri korunur. Seçenek verilmezse tüm diller çalışır. |
 | `--docs-steps a,b` | Yalnızca bazı adımlar, şu sırayla çalıştırılır: `setup`, `models`, `admin` (kullanıcı kılavuzunun geri kalanı ve yönetim, `models` adımının verilerinin bir kopyası üzerinde), `workspace` (kullanıcı kılavuzunun Çalışma alanı bölümü, `models` adımının verileri üzerinde), `troubleshooting`. `admin` ve `workspace` adımları, `models` adımının çalıştırıldığı bir çalışma klasörü gerektirir. Seçenek verilmezse tüm adımlar çalışır. Diğer adımların çekimleri ve JSON girdileri korunur. |
 | `--reuse-data` | Önceki çalıştırmada dizinlenen örnek projeleri yeniden dizinlemek yerine korur (çekim ve şablon çalışmaları). |
 | `--compose-only` | Uygulamayı başlatmaz: son çekimlerden görselleri yeniden oluşturur. `--only setup/,ai-models/card` seçeneği bunu bu ifadelerle başlayan adlarla sınırlar. |
@@ -147,10 +150,32 @@ Gerçek olanlar:
   hata durumları gerçektir (örneğin CREATEDB yetkisi olmayan bir PostgreSQL rolü). Bkz. [Örnek projeler](../about/example-projects.md).
 - PostgreSQL hataları **geçici roller** kullanır (`Docs/PostgresFixtures.cs`): hiçbir şey kaldırılmaz, aracın oluşturmadığı aynı adlı
   rollere asla dokunulmaz, oluşturduğu her şey sonrasında silinir ve sunucu asla durdurulmaz veya yeniden yapılandırılmaz.
-- Her ekran görüntüsü İngilizce ve Arapça, açık ve koyu temada, cihaz ölçek faktörü 2 olan 1200 × 900 boyutunda bir pencerede alınır.
+- Her ekran görüntüsü ürünün dokuz dilinde, açık ve koyu temada, cihaz ölçek faktörü 2 olan 1200 × 900 boyutunda bir pencerede alınır.
+  Arayüz dili, dil seçicinin yaptığı gibi kültür çereziyle değiştirilir; Arapça sağdan sola yazılır ve işaretleri
+  yansıtılır.
+- Birden fazla oluşturucu işlemi aynı anda çalışabilir; her birinin kendi `--work` klasörü (dolayısıyla kendi veri dizinleri) ve kendi
+  `--langs` değeri olur: sunucular kullanılmayan geri döngü bağlantı noktalarını alır, her işlemin kendi tarayıcısı vardır, model önbelleği paylaşılabilir, PostgreSQL
+  rolleri çalışma klasöründen türetilen bir sonek taşır (sonek olmadan gösterilir) ve `screenshots.json` bir kilit dosyası altında birleştirilir. Aracı bir kez derleyin
+  (`dotnet build tools/showcase -c Release`) ve işlemleri derleme çıktısından başlatın; böylece aynı anda derleme yapmazlar.
 - Windows kullanıcı adını, kullanıcı profili yolunu veya çalışma klasörünü gösterecek ekran görüntüleri **reddedilir**
   (`Screenshot … would show '…' (a local path or the user name).`). Yönetici, kurulumun önerdiği gibi `admin` / *Administrator*
   olarak kullanılır; uydurma kişiler yer almaz.
+
+### Görsellerin bulunduğu yer {#where-the-images-live}
+
+Görseller **main dalında değildir**: her arayüz değişikliğiyle değişen yaklaşık 2.000 dosya (dokuz dil, iki tema) her klonu
+ağırlaştırırdı. Görseller yalnızca `img/docs/<name>.<lang>.<theme>.webp` dosyalarını ve bir README içeren yetim (orphan) `docs-screenshots` dalında bulunur;
+main dalında `src/data/screenshots.json` (boyutlar ve işaretler) tutulur. Yerelde görseller `website/screenshots/` klasöründe (Git tarafından yok sayılır) bulunur:
+
+| Komut (`website/` içinde) | Kullanımı |
+|---|---|
+| `npm run fetch-screenshots` | Derleme ve önizleme için dalın `img/docs` klasörünün bir kopyası. Dalı `origin` üzerinden getirir; yerel dal daha ilerideyse yerel dalı kullanır. Seçenekler: `--remote`, `--branch`, `--depth 1`, `--ref <ref>`. |
+| `npm run fetch-screenshots -- --worktree` | Oluşturucu için dalın bir Git çalışma ağacı (worktree): yeni görselleri orada commit edin. |
+| `npm run check-screenshots` | `screenshots.json` dosyasında listelenen her görselin mevcut olduğunu ve her ekran görüntüsünün İngilizce görsellerinin bulunduğunu denetler. Her `npm run build` öncesinde çalışır. |
+
+Üretim derlemesi görselleri bir kez `build/img/docs` konumuna kopyalar ve tüm diller onlara oradan bağlantı verir (statik klasör, derlemede
+her dilin bölümüne, yani dokuz kez kopyalanırdı). Geliştirme sunucusu `screenshots/` klasörünü statik klasör olarak sunar. `.github/workflows/docs-site.yml`
+iş akışı dalı tek commit derinliğinde getirir, tüm dilleri derler ve depo herkese açık olduğu sürece GitHub Pages'e dağıtır.
 
 ### Görsel türleri {#image-types}
 
@@ -168,13 +193,14 @@ listesidir; verilmezse tüm bölgeler belirtilen sırayla numaralandırılır.
 1. Çekim kodunu senaryoya ekleyin: `Docs/DocsScenario.cs` dosyasında bir adım metodu veya `tools/showcase/Docs/` içinde ayrı bir dosya
    (her alan için bir dosya kullanmak paralel çalışmaları birbirinden ayırır) ve `RunAsync` içinde tek satırla adımı kaydedin:
    `if (Runs("<step>")) await MyAreaAsync(browser);`.
-2. Adımda bir sunucu başlatın, `DocsVariant.All` üzerinde döngü kurun (en ve ar, açık ve koyu), sayfayı açın ve
+2. Adımda bir sunucu başlatın, `DocsVariant.All` üzerinde döngü kurun (çalıştırmanın dilleri, açık ve koyu), sayfayı açın ve
    `<area>/<shot>` biçiminde bir ad, bölgeler ve işaretlerle `PageAsync` veya `DetailAsync` çağrısı yapın. Bölgeler için `data-testid`
    özniteliklerini veya kararlı seçicileri kullanın.
 3. Yalnızca kendi adımınızı çalıştırın: `--docs-steps <step>`. Oluşturucu, adımın girdilerini `src/data/screenshots.json` dosyasına birleştirir ve diğerlerini
    olduğu gibi bırakır.
 4. Görseli `<Screenshot name="<area>/<shot>" marks={…} />` ile kullanın ve altındaki numaralı listede her numarayı açıklayın.
-5. Commit etmeden önce her görselin dört çeşidini de (`static/img/docs/<name>.<lang>.<theme>.webp`) inceleyin.
+5. Commit etmeden önce her görselin çeşitlerini (`screenshots/img/docs/<name>.<lang>.<theme>.webp`) inceleyin: görseller
+   `website/screenshots` içinde (`docs-screenshots` dalı), `screenshots.json` ise main dalında commit edilir; önce dalı push edin.
 
 Şablon çalışmaları için `--compose-only --only <area>/`, çekimlerden görselleri saniyeler içinde yeniden oluşturur. Kompozisyon şablonu
 `tools/showcase/templates/docs/shot.html` dosyasıdır; `Docs/DocsComposer.cs` tarafından işlenir ve WebP olarak kodlanır
