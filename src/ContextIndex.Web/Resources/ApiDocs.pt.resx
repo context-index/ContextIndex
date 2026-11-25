@@ -1074,4 +1074,25 @@ servidor e respondidos com um **500** genérico.</value></data>
   <data name="range_24h_7d_default_2b0bc41d" xml:space="preserve"><value>range: 24h, 7d (predefinição), 30d ou 365d; ou from e to.</value></data>
   <data name="Second_confirmation_for_an_b1942347" xml:space="preserve"><value>Segunda confirmação para um intervalo de exportação inferior a 5 segundos (muitos dados e muita CPU).</value></data>
   <data name="Second_confirmation_for_turning_56f0ac27" xml:space="preserve"><value>Segunda confirmação para ativar a eliminação automática dos ficheiros de registo (retenção ou eliminação dos mais antigos ao atingir um limite de tamanho).</value></data>
+  <data name="A_seat_for_a_eb3757f3" xml:space="preserve"><value>Um lugar para um colega</value></data>
+  <data name="A_specific_seat_6569b81d" xml:space="preserve"><value>Um lugar específico</value></data>
+  <data name="Activate_a_reserved_seat_07b63e7a" xml:space="preserve"><value>Ativar localmente um lugar reservado de uma licença no formato 2 (um lugar atribuído a um e-mail sem instalação).</value></data>
+  <data name="Activate_a_seat_online_684af1ca" xml:space="preserve"><value>Ativar um lugar online através do serviço de licenças indicado na licença (serviceUrl): o pedido sai, o certificado de lugar regressa.</value></data>
+  <data name="Activate_reserved_seat_2_64a94fa2" xml:space="preserve"><value>Ativar aqui o lugar reservado 2</value></data>
+  <data name="Change_the_license_settings_93c96cae" xml:space="preserve"><value>Alterar as definições de licenças (expiryWarningDays 1-365, emailRule any-administrator ou specific-user com userId).</value></data>
+  <data name="Download_a_deactivation_receipt_3da27386" xml:space="preserve"><value>Transferir um recibo de libertação criado anteriormente (para o voltar a enviar ao editor).</value></data>
+  <data name="Every_installed_plugin_license_90a29565" xml:space="preserve"><value>Todas as licenças de plugins instaladas com o respetivo estado do ciclo de vida (valid, expiring-soon, grace, expired, seat-not-activated, email-mismatch, ...).</value></data>
+  <data name="Export_a_seat_activation_7b20a46b" xml:space="preserve"><value>Exportar um pedido de ativação de lugar (.ciseatreq) assinado com a chave da instalação, para o editor.</value></data>
+  <data name="For_offline_installations_send_da82b2d6" xml:space="preserve"><value>Para instalações sem ligação: envie o ficheiro ao editor e depois importe o certificado de lugar (.ciseat) que receber. Substituição de lugar: anexe o recibo de libertação em Base64 do lugar libertado (replacesReceipt).</value></data>
+  <data name="Id_of_a_seat_355fa6f2" xml:space="preserve"><value>Identificador de um recibo de libertação de lugar (tal como listado nos lugares de GET /api/v1/admin/plugins/licenses/{pluginId}).</value></data>
+  <data name="Import_a_seat_certificate_8864a8f1" xml:space="preserve"><value>Importar um certificado de lugar (.ciseat) do editor; o plugin volta a verificar a licença de imediato.</value></data>
+  <data name="License_settings_the_expiry_4e481176" xml:space="preserve"><value>Definições de licenças: o prazo de aviso antes da expiração e a regra de correspondência dos e-mails de licença com as contas, com as contas selecionáveis.</value></data>
+  <data name="Refused_when_the_certificate_6417308f" xml:space="preserve"><value>É recusado quando o certificado se destina a outra instalação, excede os lugares da licença, está revogado ou a assinatura não é verificada com nenhuma chave de editor de confiança. Um certificado mais recente substitui o anterior da mesma instalação (ou servidor).</value></data>
+  <data name="Release_and_report_it_ca6de987" xml:space="preserve"><value>Libertar e comunicá-lo ao serviço de licenças</value></data>
+  <data name="Release_the_seat_of_57a56467" xml:space="preserve"><value>Libertar o lugar deste servidor</value></data>
+  <data name="Release_this_installation_s_75a069f5" xml:space="preserve"><value>Libertar o lugar desta instalação e transferir o recibo de libertação assinado (.ciseatrcpt) para o editor.</value></data>
+  <data name="The_buyer_s_e_13b51114" xml:space="preserve"><value>O e-mail do comprador (obrigatório): comparado com as contas ContextIndex da instalação.</value></data>
+  <data name="The_plugin_stops_using_f9485e3f" xml:space="preserve"><value>O plugin deixa de usar o lugar de imediato; os dados são mantidos. online=true também comunica a libertação ao serviço de licenças.</value></data>
+  <data name="The_seat_e_mail_97c0310a" xml:space="preserve"><value>O e-mail do lugar tem de pertencer a uma conta ativa desta instalação. Sem ligação, o editor só toma conhecimento da ativação através de um pedido de ativação ou da renovação seguinte; consulte o modelo de lugares na documentação do SDK de plugins.</value></data>
+  <data name="Warn_60_days_ahead_8dc0791e" xml:space="preserve"><value>Avisar com 60 dias de antecedência; o e-mail da licença tem de ser o da conta escolhida</value></data>
 </root>

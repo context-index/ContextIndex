@@ -1074,4 +1074,25 @@ server e ricevono una risposta generica **500**.</value></data>
   <data name="range_24h_7d_default_2b0bc41d" xml:space="preserve"><value>range: 24h, 7d (predefinito), 30d o 365d; oppure from e to.</value></data>
   <data name="Second_confirmation_for_an_b1942347" xml:space="preserve"><value>Seconda conferma per un intervallo di esportazione inferiore a 5 secondi (molti dati e molta CPU).</value></data>
   <data name="Second_confirmation_for_turning_56f0ac27" xml:space="preserve"><value>Seconda conferma per attivare l'eliminazione automatica dei file di log (conservazione o eliminazione dei più vecchi al raggiungimento di un limite di dimensione).</value></data>
+  <data name="A_seat_for_a_eb3757f3" xml:space="preserve"><value>Una postazione per un collega</value></data>
+  <data name="A_specific_seat_6569b81d" xml:space="preserve"><value>Una postazione specifica</value></data>
+  <data name="Activate_a_reserved_seat_07b63e7a" xml:space="preserve"><value>Attiva localmente una postazione riservata di una licenza in formato 2 (una postazione assegnata a un'e-mail senza installazione).</value></data>
+  <data name="Activate_a_seat_online_684af1ca" xml:space="preserve"><value>Attiva una postazione online tramite il servizio licenze indicato dalla licenza (serviceUrl): parte la richiesta, torna il certificato di postazione.</value></data>
+  <data name="Activate_reserved_seat_2_64a94fa2" xml:space="preserve"><value>Attiva qui la postazione riservata 2</value></data>
+  <data name="Change_the_license_settings_93c96cae" xml:space="preserve"><value>Modifica le impostazioni delle licenze (expiryWarningDays 1-365, emailRule any-administrator o specific-user con userId).</value></data>
+  <data name="Download_a_deactivation_receipt_3da27386" xml:space="preserve"><value>Scarica una ricevuta di rilascio creata in precedenza (per inviarla di nuovo all'editore).</value></data>
+  <data name="Every_installed_plugin_license_90a29565" xml:space="preserve"><value>Tutte le licenze dei plugin installate con il loro stato del ciclo di vita (valid, expiring-soon, grace, expired, seat-not-activated, email-mismatch, ...).</value></data>
+  <data name="Export_a_seat_activation_7b20a46b" xml:space="preserve"><value>Esporta una richiesta di attivazione di postazione (.ciseatreq) firmata con la chiave dell'installazione, per l'editore.</value></data>
+  <data name="For_offline_installations_send_da82b2d6" xml:space="preserve"><value>Per le installazioni offline: invia il file all'editore, poi importa il certificato di postazione (.ciseat) che ricevi. Sostituzione di postazione: allega la ricevuta di rilascio in Base64 della postazione rilasciata (replacesReceipt).</value></data>
+  <data name="Id_of_a_seat_355fa6f2" xml:space="preserve"><value>Id di una ricevuta di rilascio di postazione (come elencato nelle postazioni di GET /api/v1/admin/plugins/licenses/{pluginId}).</value></data>
+  <data name="Import_a_seat_certificate_8864a8f1" xml:space="preserve"><value>Importa un certificato di postazione (.ciseat) dell'editore; il plugin ricontrolla subito la licenza.</value></data>
+  <data name="License_settings_the_expiry_4e481176" xml:space="preserve"><value>Impostazioni delle licenze: il preavviso di scadenza e la regola di corrispondenza delle e-mail di licenza con gli account, con gli account selezionabili.</value></data>
+  <data name="Refused_when_the_certificate_6417308f" xml:space="preserve"><value>Rifiutato quando il certificato riguarda un'altra installazione, supera le postazioni della licenza, è revocato o la sua firma non si verifica con alcuna chiave di editore attendibile. Un certificato più recente sostituisce quello precedente della stessa installazione (o dello stesso server).</value></data>
+  <data name="Release_and_report_it_ca6de987" xml:space="preserve"><value>Rilascia e segnalalo al servizio licenze</value></data>
+  <data name="Release_the_seat_of_57a56467" xml:space="preserve"><value>Rilascia la postazione di questo server</value></data>
+  <data name="Release_this_installation_s_75a069f5" xml:space="preserve"><value>Rilascia la postazione di questa installazione e scarica la ricevuta di rilascio firmata (.ciseatrcpt) per l'editore.</value></data>
+  <data name="The_buyer_s_e_13b51114" xml:space="preserve"><value>L'e-mail dell'acquirente (obbligatoria): confrontata con gli account ContextIndex dell'installazione.</value></data>
+  <data name="The_plugin_stops_using_f9485e3f" xml:space="preserve"><value>Il plugin smette subito di usare la postazione; i suoi dati vengono mantenuti. online=true segnala il rilascio anche al servizio licenze.</value></data>
+  <data name="The_seat_e_mail_97c0310a" xml:space="preserve"><value>L'e-mail della postazione deve appartenere a un account attivo di questa installazione. Offline, l'editore viene a sapere dell'attivazione solo da una richiesta di attivazione o dal rinnovo successivo; vedi il modello delle postazioni nella documentazione dell'SDK dei plugin.</value></data>
+  <data name="Warn_60_days_ahead_8dc0791e" xml:space="preserve"><value>Avvisa 60 giorni prima; l'e-mail della licenza deve essere quella dell'account scelto</value></data>
 </root>
