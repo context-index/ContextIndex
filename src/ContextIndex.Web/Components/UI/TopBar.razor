@@ -1,5 +1,5 @@
 @inject IStringLocalizer<SharedResource> L
-@* Breadcrumbs, global search (Ctrl/⌘ K), status (resource indicator, notifications), language, theme, help (documentation) and the user menu. *@
+@* Breadcrumbs, global search (Ctrl/⌘ K), status (resource indicator, notifications), support (heart), language, theme, help (documentation) and the user menu. *@
 <header class="ci-topbar">
     <Button Variant="ButtonVariant.Ghost" IconOnly="true" Icon="@Icons.Menu" AriaLabel="@L["OpenNavigation"]" Class="ci-topbar-drawer"
             OnClick="() => OnOpenDrawer.InvokeAsync()" aria-expanded="@(DrawerOpen ? "true" : "false")" aria-controls="ci-sidebar" />
@@ -23,6 +23,12 @@
     </div>
     <div class="ci-topbar-tools">
         @Status
+        @if (ShowSupport)
+        {
+            @* "Do you like ContextIndex?": leads to the support page; shown when that page is (ContextIndex:Support:Enabled). *@
+            <Button Variant="ButtonVariant.Secondary" IconOnly="true" Icon="@Icons.Heart" Href="/support" Class="ci-topbar-support"
+                    AriaLabel="@L["TopBarSupport"]" Title="@L["TopBarSupport"]" data-testid="support-heart" />
+        }
         <LanguageSwitch />
         <ThemeToggle />
         <HelpLink BaseUrl="@DocumentationBaseUrl" />
@@ -42,6 +48,8 @@
     [Parameter] public string? DocumentationBaseUrl { get; set; }
     [Parameter] public EventCallback OnToggleCollapse { get; set; }
     [Parameter] public EventCallback OnOpenDrawer { get; set; }
+    /// <summary>The heart between the status controls and the language switch, a link to the support page (hidden while that page is off).</summary>
+    [Parameter] public bool ShowSupport { get; set; }
     /// <summary>Live status controls before the language switch (resource indicator, notifications).</summary>
     [Parameter] public RenderFragment? Status { get; set; }
     /// <summary>The global search (Components/Shared/GlobalSearch); without it the field is a link to the search page.</summary>
