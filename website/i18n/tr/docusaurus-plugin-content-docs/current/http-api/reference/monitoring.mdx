@@ -529,6 +529,10 @@ Bu sayfadaki istek ve yanıtların JSON nesneleri. Özellik adları `camelCase` 
 | `error` | dize, null olabilir | hayır |  |
 | `requestedBy` | dize, null olabilir | hayır |  |
 | `timings` | [`IndexRunTimings`](#schema-indexruntimings), null olabilir | hayır |  |
+| `phase` | dize, null olabilir | hayır |  |
+| `filesProcessed` | tam sayı (int32) | hayır |  |
+| `embeddingsTotal` | tam sayı (int32) | hayır |  |
+| `progressUpdatedAt` | dize (date-time), null olabilir | hayır |  |
 
 ### `IndexRunTimings` {#schema-indexruntimings}
 
@@ -548,6 +552,32 @@ Bu sayfadaki istek ve yanıtların JSON nesneleri. Özellik adları `camelCase` 
 | `peakWorkingSetBytes` | tam sayı (int64) | hayır |  |
 | `filesPerSecond` | sayı (double), null olabilir | hayır |  |
 | `embeddingsPerSecond` | sayı (double), null olabilir | hayır |  |
+
+### `IndexStageProgress` {#schema-indexstageprogress}
+
+| Özellik | Tür | Zorunlu | Açıklama |
+|---|---|---|---|
+| `stage` | dize | evet |  |
+| `state` | dize | evet |  |
+| `done` | tam sayı (int64) | evet |  |
+| `total` | tam sayı (int64), null olabilir | evet |  |
+| `perSecond` | sayı (double), null olabilir | evet |  |
+| `etaSeconds` | sayı (double), null olabilir | evet |  |
+| `queueDepth` | tam sayı (int32) | hayır | Varsayılan: `0`. |
+| `unit` | dize | hayır | Varsayılan: `items`. |
+| `workers` | [`IndexWorkerProgress`](#schema-indexworkerprogress) dizisi | hayır |  |
+
+### `IndexWorkerProgress` {#schema-indexworkerprogress}
+
+| Özellik | Tür | Zorunlu | Açıklama |
+|---|---|---|---|
+| `id` | dize | evet |  |
+| `label` | dize | evet |  |
+| `state` | dize | evet |  |
+| `done` | tam sayı (int64) | evet |  |
+| `perSecond` | sayı (double), null olabilir | evet |  |
+| `current` | dize, null olabilir | hayır |  |
+| `device` | dize, null olabilir | hayır |  |
 
 ### `KnowledgeQualityReport` {#schema-knowledgequalityreport}
 

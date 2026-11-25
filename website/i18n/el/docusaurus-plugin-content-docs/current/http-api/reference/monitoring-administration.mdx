@@ -1133,6 +1133,32 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 | `filesPerSecond` | αριθμός (double), με δυνατότητα null | όχι |  |
 | `embeddingsPerSecond` | αριθμός (double), με δυνατότητα null | όχι |  |
 
+### `IndexStageProgress` {#schema-indexstageprogress}
+
+| Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
+|---|---|---|---|
+| `stage` | συμβολοσειρά | ναι |  |
+| `state` | συμβολοσειρά | ναι |  |
+| `done` | ακέραιος (int64) | ναι |  |
+| `total` | ακέραιος (int64), με δυνατότητα null | ναι |  |
+| `perSecond` | αριθμός (double), με δυνατότητα null | ναι |  |
+| `etaSeconds` | αριθμός (double), με δυνατότητα null | ναι |  |
+| `queueDepth` | ακέραιος (int32) | όχι | Προεπιλογή: `0`. |
+| `unit` | συμβολοσειρά | όχι | Προεπιλογή: `items`. |
+| `workers` | πίνακας από [`IndexWorkerProgress`](#schema-indexworkerprogress) | όχι |  |
+
+### `IndexWorkerProgress` {#schema-indexworkerprogress}
+
+| Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
+|---|---|---|---|
+| `id` | συμβολοσειρά | ναι |  |
+| `label` | συμβολοσειρά | ναι |  |
+| `state` | συμβολοσειρά | ναι |  |
+| `done` | ακέραιος (int64) | ναι |  |
+| `perSecond` | αριθμός (double), με δυνατότητα null | ναι |  |
+| `current` | συμβολοσειρά, με δυνατότητα null | όχι |  |
+| `device` | συμβολοσειρά, με δυνατότητα null | όχι |  |
+
 ### `KnowledgeTotals` {#schema-knowledgetotals}
 
 | Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |

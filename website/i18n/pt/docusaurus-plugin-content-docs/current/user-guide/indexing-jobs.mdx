@@ -192,6 +192,7 @@ tabelas. O endereço `/indexing?project=eshop` abre a página filtrada para um p
 | <span class="ci-ui">Falhou</span> | A execução parou com um erro (apresentado como <span class="ci-ui">Erro da execução</span> na página da execução). |
 | <span class="ci-ui">Cancelada</span> | Interrompida por um utilizador. |
 | <span class="ci-ui">Interrompida</span> | O ContextIndex parou ou reiniciou durante a execução ("Interrupted by an application restart."). As execuções em fila voltam a ser iniciadas após um reinício. |
+| <span class="ci-ui">Em pausa</span> | Colocada em pausa por um utilizador depois de o trabalho em curso ter sido escrito; mantém o seu estado após reinícios e continua onde parou quando é retomada (consulte [Etapas, processos, pausa e retoma](#stages-workers-pause)). |
 
 ### Acionadores {#triggers}
 
@@ -278,6 +279,18 @@ As fases são `scan` (listagem das pastas), `read`, `parse`/`analyze`, `store`, 
 Enquanto a execução está ativa, a secção <span class="ci-ui">A indexar agora</span> nesta página mostra o seu progresso em tempo real. Uma execução com falha mostra
 o seu erro numa caixa vermelha <span class="ci-ui">Erro da execução</span>.
 
+### Etapas, processos, pausa e retoma {#stages-workers-pause}
+
+Enquanto uma execução trabalha, <span class="ci-ui">A indexar agora</span> na página da execução mostra uma barra para toda a execução
+(<span class="ci-ui">Execução completa</span>, com o tempo restante estimado), uma barra por etapa (varrimento, leitura e análise, escrita de documentos,
+análise de código, ligação, embeddings, índice vetorial) com contagens, débito e estimativa e, sob cada etapa, uma barra por processo (cada
+processo de análise com o ficheiro que está a ler, cada sessão de embeddings com o seu dispositivo e lote). As etapas sobrepõem-se: os embeddings são calculados enquanto
+os ficheiros ainda estão a ser guardados. A página de indexação e a página do projeto mostram a barra da execução completa e as etapas que estão a trabalhar nesse momento.
+
+<span class="ci-ui">Pausar</span> para uma execução em curso ou em fila depois de o trabalho em curso ter sido escrito; o seu estado passa a
+<span class="ci-ui">Em pausa</span>. <span class="ci-ui">Retomar</span> continua a mesma execução sem refazer o trabalho já concluído. Detalhes,
+definições e o que acontece após uma falha grave: [Desempenho da indexação](../administration/indexing-performance#pause-resume).
+
 ### O registo da execução {#the-run-log}
 
 <Screenshot
@@ -349,6 +362,8 @@ As execuções e o respetivo diagnóstico são conservados durante 365 dias por 
 - **Um relatório para um incidente.** Filtre o histórico pelo estado <span class="ci-ui">Falhou</span> e exporte o registo da execução como CSV.
 
 ## Páginas relacionadas {#related-pages}
+
+- [Desempenho da indexação](../administration/indexing-performance): etapas, definições de paralelismo, pausa e retoma.
 
 - [Projetos](./projects): pastas, modo de indexação, reconstrução completa.
 - [Modelos e embeddings](./models-and-embeddings): o modelo de embedding e a nova geração de embeddings.

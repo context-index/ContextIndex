@@ -443,6 +443,10 @@ Type : l'une des valeurs `Auto`, `WorkingTree`, `Ref`, `RemoteMirror`, `None`.
 | `error` | chaîne, accepte null | non |  |
 | `requestedBy` | chaîne, accepte null | non |  |
 | `timings` | [`IndexRunTimings`](#schema-indexruntimings), accepte null | non |  |
+| `phase` | chaîne, accepte null | non |  |
+| `filesProcessed` | entier (int32) | non |  |
+| `embeddingsTotal` | entier (int32) | non |  |
+| `progressUpdatedAt` | chaîne (date-time), accepte null | non |  |
 
 ### `IndexRunTimings` {#schema-indexruntimings}
 
@@ -484,6 +488,10 @@ Type : l'une des valeurs `Local`, `Approved`.
 | `indexingMode` | [`IndexingMode`](#schema-indexingmode) | non |  |
 | `intervalMinutes` | entier (int32), accepte null | non |  |
 | `embeddingProfileId` | chaîne, accepte null | non |  |
+| `indexingParseWorkers` | entier (int32), accepte null | non |  |
+| `embeddingSessionsPerDevice` | entier (int32), accepte null | non |  |
+| `embeddingBatchSize` | entier (int32), accepte null | non |  |
+| `embeddingQueueDepth` | entier (int32), accepte null | non |  |
 | `createdAt` | chaîne (date-time) | non |  |
 | `updatedAt` | chaîne (date-time) | non |  |
 | `folders` | tableau de [`SourceFolder`](#schema-sourcefolder) | non |  |

@@ -192,6 +192,7 @@ tablas. La dirección `/indexing?project=eshop` abre la página filtrada por un 
 | <span class="ci-ui">Error</span> | La ejecución se detuvo por un error (que se muestra como <span class="ci-ui">Error de ejecución</span> en la página de la ejecución). |
 | <span class="ci-ui">Cancelado</span> | Detenida por un usuario. |
 | <span class="ci-ui">Interrumpido</span> | ContextIndex se detuvo o se reinició durante la ejecución («Interrupted by an application restart.»). Las ejecuciones en cola se vuelven a iniciar tras un reinicio. |
+| <span class="ci-ui">En pausa</span> | Pausada por un usuario después de escribir el trabajo en curso; conserva su estado entre reinicios y, al reanudarse, continúa donde se detuvo (véase [Etapas, trabajadores, pausa y reanudación](#stages-workers-pause)). |
 
 ### Desencadenadores {#triggers}
 
@@ -280,6 +281,18 @@ Las fases son `scan` (enumeración de las carpetas), `read`, `parse`/`analyze`, 
 Mientras la ejecución está activa, la sección <span class="ci-ui">Indexando ahora</span> de esta página muestra su progreso en directo. Una ejecución con errores muestra
 su error en un recuadro rojo <span class="ci-ui">Error de ejecución</span>.
 
+### Etapas, trabajadores, pausa y reanudación {#stages-workers-pause}
+
+Mientras una ejecución trabaja, <span class="ci-ui">Indexando ahora</span> en la página de la ejecución muestra una barra para toda la ejecución
+(<span class="ci-ui">Ejecución completa</span>, con el tiempo restante estimado), una barra por etapa (exploración, lectura y análisis, escritura de documentos,
+análisis de código, vinculación, embeddings, índice vectorial) con recuentos, rendimiento y estimación, y bajo cada etapa una barra por trabajador (cada
+trabajador de análisis con el archivo que lee, cada sesión de embeddings con su dispositivo y su lote). Las etapas se solapan: los embeddings se calculan
+mientras todavía se guardan archivos. La página de indexación y la página del proyecto muestran la barra de toda la ejecución y las etapas que trabajan en ese momento.
+
+<span class="ci-ui">Pausar</span> detiene una ejecución en curso o en cola después de escribir su trabajo en curso; su estado pasa a ser
+<span class="ci-ui">En pausa</span>. <span class="ci-ui">Reanudar</span> continúa la misma ejecución sin repetir el trabajo terminado. Detalles,
+ajustes y qué ocurre tras un fallo: [Rendimiento de la indexación](../administration/indexing-performance#pause-resume).
+
 ### El registro de ejecución {#the-run-log}
 
 <Screenshot
@@ -353,6 +366,7 @@ Las ejecuciones y su diagnóstico se conservan durante 365 días de forma predet
 
 ## Páginas relacionadas {#related-pages}
 
+- [Rendimiento de la indexación](../administration/indexing-performance): etapas, ajustes de paralelismo, pausa y reanudación.
 - [Proyectos](./projects): carpetas, modo de indexación, reconstrucción completa.
 - [Modelos y embeddings](./models-and-embeddings): el modelo de embeddings y la regeneración de embeddings.
 - [Informes](./reports): estadísticas de indexación durante un periodo.

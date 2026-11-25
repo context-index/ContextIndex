@@ -16,6 +16,8 @@ Bu sayfanın ve `curl` örneklerinin nasıl okunacağı: [API başvurusu](../ref
 |---|---|---|
 | [`GET /api/v1/manage/runs`](#get-manage-runs) | Çağıranın yönetebildiği projelerin son dizinleme çalışmaları. | Oturum |
 | [`POST /api/v1/manage/runs/{runId}/cancel`](#post-manage-runs-runid-cancel) | Kuyruktaki veya çalışan bir dizinleme çalışmasını iptal et. | Oturum |
+| [`POST /api/v1/manage/runs/{runId}/pause`](#post-manage-runs-runid-pause) | Süren veya kuyruktaki bir dizinleme çalışmasını duraklatır. | Oturum |
+| [`POST /api/v1/manage/runs/{runId}/resume`](#post-manage-runs-runid-resume) | Duraklatılmış bir dizinleme çalışmasını sürdürür (kaldığı yerden devam eder). | Oturum |
 | [`GET /api/v1/manage/runs/diagnostics`](#get-manage-runs-diagnostics) | Çağıranın yönetebildiği projelerin dizinleme tanılama kayıtları (dosya ve aşama bazında); projeye, çalışmaya ve önem düzeyine göre filtrelenebilir. | Oturum |
 | [`GET /api/v1/indexing/watch`](#get-indexing-watch) | Git'in sunucuda kullanılabilir olup olmadığı ve okunabilir projelerin izleme durumu, şu anda izlenmeyen klasörlerle birlikte. | Okuma |
 
@@ -91,6 +93,86 @@ curl -X POST \
   -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   -H "X-Requested-With: ContextIndex" \
   "http://127.0.0.1:5184/api/v1/manage/runs/3f9c2a7e-5b1d-4c8e-9a6f-2d7b8e1c4a90/cancel"
+```
+
+## `POST /api/v1/manage/runs/{runId}/pause` {#post-manage-runs-runid-pause}
+
+Süren veya kuyruktaki bir dizinleme çalışmasını duraklatır.
+
+Çalışma iş dağıtmayı bırakır, işlenmekte olanı (belgeler, vektörler) yazar ve denetim noktalarını korur; durumu "Duraklatıldı" olur. Devam et, aynı çalışmayı tamamlanmış işi yinelemeden sürdürür. Proje için yeni bir dizinleme isteği (UI, API, CLI) da onu sürdürür; zamanlayıcı, dosya izleyici ve başlangıç onu duraklatılmış bırakır.
+
+| | |
+|---|---|
+| Erişim | Oturum: oturum açmış bir kullanıcı. Bir projenin uç noktaları, o projeye ilişkin izni de denetler ([kim hangi uç noktayı çağırabilir](../authentication#who-may-call-what)). |
+| Kimlik doğrulama | Yalnızca tarayıcı oturumu (`ContextIndex.Auth` çerezi): API anahtarları ve OAuth token'ları `403` yanıtı alır |
+| CSRF üst bilgisi | Tarayıcı oturumuyla birlikte `X-Requested-With: ContextIndex` ([nedeni](../authentication#the-csrf-header)) |
+| Hız sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
+
+**Parametreler**
+
+| Ad | Konum | Tür | Zorunlu | Varsayılan | Açıklama |
+|---|---|---|---|---|---|
+| `runId` | yol | dize (uuid) | evet |  | Dizinleme çalışması kimliği. |
+| `X-Requested-With` | üst bilgi | dize, şu değerlerden biri: `ContextIndex` | evet | `ContextIndex` | Tarayıcı oturumunun CSRF koruması: durum değiştiren istekler tam olarak bu başlığı ve değeri göndermelidir (burada önceden doldurulmuştur). |
+
+**Yanıtlar**
+
+| Durum | Anlamı | Gövde |
+|---|---|---|
+| `202` | Kabul edildi | Gövde yok |
+| `400` | Hatalı İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `401` | Yetkisiz | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `403` | Yasak | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `404` | Bulunamadı | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `409` | Çakışma | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `429` | Çok Fazla İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+
+**Örnek**
+
+```bash
+curl -X POST \
+  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Requested-With: ContextIndex" \
+  "http://127.0.0.1:5184/api/v1/manage/runs/3f9c2a7e-5b1d-4c8e-9a6f-2d7b8e1c4a90/pause"
+```
+
+## `POST /api/v1/manage/runs/{runId}/resume` {#post-manage-runs-runid-resume}
+
+Duraklatılmış bir dizinleme çalışmasını sürdürür (kaldığı yerden devam eder).
+
+| | |
+|---|---|
+| Erişim | Oturum: oturum açmış bir kullanıcı. Bir projenin uç noktaları, o projeye ilişkin izni de denetler ([kim hangi uç noktayı çağırabilir](../authentication#who-may-call-what)). |
+| Kimlik doğrulama | Yalnızca tarayıcı oturumu (`ContextIndex.Auth` çerezi): API anahtarları ve OAuth token'ları `403` yanıtı alır |
+| CSRF üst bilgisi | Tarayıcı oturumuyla birlikte `X-Requested-With: ContextIndex` ([nedeni](../authentication#the-csrf-header)) |
+| Hız sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
+
+**Parametreler**
+
+| Ad | Konum | Tür | Zorunlu | Varsayılan | Açıklama |
+|---|---|---|---|---|---|
+| `runId` | yol | dize (uuid) | evet |  | Dizinleme çalışması kimliği. |
+| `X-Requested-With` | üst bilgi | dize, şu değerlerden biri: `ContextIndex` | evet | `ContextIndex` | Tarayıcı oturumunun CSRF koruması: durum değiştiren istekler tam olarak bu başlığı ve değeri göndermelidir (burada önceden doldurulmuştur). |
+
+**Yanıtlar**
+
+| Durum | Anlamı | Gövde |
+|---|---|---|
+| `202` | Kabul edildi | `application/json`: [`IndexRunSummary`](#schema-indexrunsummary) |
+| `400` | Hatalı İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `401` | Yetkisiz | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `403` | Yasak | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `404` | Bulunamadı | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `409` | Çakışma | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `429` | Çok Fazla İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+
+**Örnek**
+
+```bash
+curl -X POST \
+  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Requested-With: ContextIndex" \
+  "http://127.0.0.1:5184/api/v1/manage/runs/3f9c2a7e-5b1d-4c8e-9a6f-2d7b8e1c4a90/resume"
 ```
 
 ## `GET /api/v1/manage/runs/diagnostics` {#get-manage-runs-diagnostics}
@@ -215,6 +297,10 @@ Bu sayfadaki istek ve yanıtların JSON nesneleri. Özellik adları `camelCase` 
 | `error` | dize, null olabilir | hayır |  |
 | `requestedBy` | dize, null olabilir | hayır |  |
 | `timings` | [`IndexRunTimings`](#schema-indexruntimings), null olabilir | hayır |  |
+| `phase` | dize, null olabilir | hayır |  |
+| `filesProcessed` | tam sayı (int32) | hayır |  |
+| `embeddingsTotal` | tam sayı (int32) | hayır |  |
+| `progressUpdatedAt` | dize (date-time), null olabilir | hayır |  |
 
 ### `IndexRunTimings` {#schema-indexruntimings}
 

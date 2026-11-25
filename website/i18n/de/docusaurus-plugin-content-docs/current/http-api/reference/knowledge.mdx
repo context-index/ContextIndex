@@ -951,6 +951,10 @@ Die JSON-Objekte der Anfragen und Antworten auf dieser Seite. Eigenschaftsnamen 
 | `error` | Zeichenfolge, null zulässig | nein |  |
 | `requestedBy` | Zeichenfolge, null zulässig | nein |  |
 | `timings` | [`IndexRunTimings`](#schema-indexruntimings), null zulässig | nein |  |
+| `phase` | Zeichenfolge, null zulässig | nein |  |
+| `filesProcessed` | Ganzzahl (int32) | nein |  |
+| `embeddingsTotal` | Ganzzahl (int32) | nein |  |
+| `progressUpdatedAt` | Zeichenfolge (date-time), null zulässig | nein |  |
 
 ### `IndexRunTimings` {#schema-indexruntimings}
 
@@ -970,6 +974,32 @@ Die JSON-Objekte der Anfragen und Antworten auf dieser Seite. Eigenschaftsnamen 
 | `peakWorkingSetBytes` | Ganzzahl (int64) | nein |  |
 | `filesPerSecond` | Zahl (double), null zulässig | nein |  |
 | `embeddingsPerSecond` | Zahl (double), null zulässig | nein |  |
+
+### `IndexStageProgress` {#schema-indexstageprogress}
+
+| Eigenschaft | Typ | Erforderlich | Beschreibung |
+|---|---|---|---|
+| `stage` | Zeichenfolge | ja |  |
+| `state` | Zeichenfolge | ja |  |
+| `done` | Ganzzahl (int64) | ja |  |
+| `total` | Ganzzahl (int64), null zulässig | ja |  |
+| `perSecond` | Zahl (double), null zulässig | ja |  |
+| `etaSeconds` | Zahl (double), null zulässig | ja |  |
+| `queueDepth` | Ganzzahl (int32) | nein | Standard: `0`. |
+| `unit` | Zeichenfolge | nein | Standard: `items`. |
+| `workers` | Array von [`IndexWorkerProgress`](#schema-indexworkerprogress) | nein |  |
+
+### `IndexWorkerProgress` {#schema-indexworkerprogress}
+
+| Eigenschaft | Typ | Erforderlich | Beschreibung |
+|---|---|---|---|
+| `id` | Zeichenfolge | ja |  |
+| `label` | Zeichenfolge | ja |  |
+| `state` | Zeichenfolge | ja |  |
+| `done` | Ganzzahl (int64) | ja |  |
+| `perSecond` | Zahl (double), null zulässig | ja |  |
+| `current` | Zeichenfolge, null zulässig | nein |  |
+| `device` | Zeichenfolge, null zulässig | nein |  |
 
 ### `IndexingStatus` {#schema-indexingstatus}
 
@@ -1026,6 +1056,9 @@ Die JSON-Objekte der Anfragen und Antworten auf dieser Seite. Eigenschaftsnamen 
 | `chunks` | Ganzzahl (int64) | nein |  |
 | `unresolvedRelations` | Ganzzahl (int64) | nein |  |
 | `recentProblems` | Array von [`DiagnosticSummary`](#schema-diagnosticsummary) | nein |  |
+| `pausedRun` | [`IndexRunSummary`](#schema-indexrunsummary), null zulässig | nein |  |
+| `upToDate` | boolesch | nein |  |
+| `vectorIndexes` | Array von [`VectorIndexStatus`](#schema-vectorindexstatus) | nein |  |
 
 ### `ProjectInformation` {#schema-projectinformation}
 
@@ -1293,5 +1326,15 @@ Die JSON-Objekte der Anfragen und Antworten auf dieser Seite. Eigenschaftsnamen 
 | `usedBy` | Array von [`RelationshipItem`](#schema-relationshipitem) | nein |  |
 | `documentation` | Array von [`RelationshipItem`](#schema-relationshipitem) | nein |  |
 | `notes` | Array von Zeichenfolgen | nein |  |
+
+### `VectorIndexStatus` {#schema-vectorindexstatus}
+
+| Eigenschaft | Typ | Erforderlich | Beschreibung |
+|---|---|---|---|
+| `modelKey` | Zeichenfolge | ja |  |
+| `dimensions` | Ganzzahl (int32) | ja |  |
+| `state` | Zeichenfolge | ja |  |
+| `vectors` | Ganzzahl (int64) | ja |  |
+| `detail` | Zeichenfolge, null zulässig | nein |  |
 
 {/* END GENERATED API REFERENCE */}

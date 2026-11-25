@@ -1,0 +1,211 @@
+---
+title: Dizinleme performansı
+description: "Bir dizinleme çalışmasının makineyi nasıl kullandığı (paralel ayrıştırma işçileri, veritabanı başına bir yazıcı, diğer aşamalarla birlikte çalışan embedding, eşzamanlı gömme grupları), otomatik değeriyle her ayar, proje başına geçersiz kılmalar, duraklatma ve sürdürme, aşama ve işçi başına canlı ilerleme, PostgreSQL vektör dizini ve çok büyük depolar için isteğe bağlı embedding kapsamı."
+---
+{/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
+{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+
+import Screenshot from '@site/src/components/Screenshot';
+
+Bir dizinleme çalışması, aynı anda çalışan **aşamalardan oluşan bir işlem hattıdır**. Bu sayfa aşamaları, bu aşamaların makinenin ne kadarını
+kullanacağını belirleyen ayarları ve bir çalışma sürerken neler gördüğünüzü açıklar. Varsayılanlar otomatiktir ve her makinede güvenlidir; bunları yalnızca
+nedenini bildiğinizde değiştirin (örneğin büyük bir sunucu, sessiz kalması gereken bir dizüstü bilgisayar veya birkaç yüz bin parçalık bir proje).
+
+## Bir çalışmanın aşamaları {#stages}
+
+| Aşama | Ne yapar | Paralel çalıştığı aşamalar |
+|---|---|---|
+| <span class="ci-ui" data-key="Phase_scanning">Taranıyor</span> | Kaynak klasörlerdeki dosyaları listeler ve hangilerinin değiştiğine karar verir (boyut ve zaman, Git blob kimlikleri, içerik karması). | — |
+| <span class="ci-ui" data-key="Stage_parse">Okuma ve ayrıştırma</span> | Değişen dosyaları okur, kodlarını çözer, çözümleyicileri çalıştırır ve metni parçalara böler. Bunu birkaç **ayrıştırma işçisi** aynı anda yapar. | Yazma, embedding |
+| <span class="ci-ui" data-key="Stage_write">Belgeler yazılıyor</span> | **Proje veritabanı başına tek bir yazıcı** belgeleri, parçaları ve olguları gruplar hâlinde (grup başına bir işlem), kesinlikle dosya sırasıyla saklar. | Ayrıştırma, embedding |
+| <span class="ci-ui" data-key="Stage_corpus">Kod analizi</span> | Derlem çözümleyicileri (C# anlamsal modeli, çağrı grafları, manifestler). | Embedding |
+| <span class="ci-ui" data-key="Stage_link">Bağlama (grafik)</span> | Varlıklar arasındaki ilişkileri çözümler ve bahisleri çıkarsar. | Embedding |
+| <span class="ci-ui" data-key="LuEmbedding">Vektör hesaplıyor</span> | Anlamsal arama için saklanan parçaların vektörlerini hesaplar. | Yukarıdaki tüm aşamalar |
+| <span class="ci-ui" data-key="Stage_vector-index">Vektör dizini</span> | Yalnızca PostgreSQL: büyük bir ilk yüklemeden sonra yaklaşık vektör dizinini oluşturur ([aşağıda](#postgresql-vector-index)). | — |
+
+Çalışma, **her** aşama bittiğinde sona erer. Sonucun hiçbir yönü paralelliğe bağlı değildir: yazıcı işçilerin sonuçlarını dosya sırasıyla alır; bu
+nedenle belge ve parça kimlikleri, yeniden adlandırma tespiti ve saklanan olgular sıralı bir çalışmanınkilerle tam olarak aynıdır (otomatik bir test ikisini
+karşılaştırır).
+
+### Diğer aşamalarla birlikte embedding {#overlap}
+
+Embedding yalnızca saklanmış parçalara ihtiyaç duyar; bu nedenle kod analizini ve bağlamayı beklemez. Ne zaman başlayacağını
+<span class="ci-ui" data-key="EmbeddingOverlap">Embedding ne zaman başlar</span> ayarı belirler:
+
+- <span class="ci-ui" data-key="EmbeddingOverlapAutomatic">Otomatik</span> (varsayılan): embedding her zaman kod analizi ve bağlamayla örtüşür. Model bir GPU'da veya bir sunucuda çalıştığında
+  dosya aşamasıyla da örtüşür; CPU'da önce dosyalar gelir, böylece anahtar kelime araması ve bilgi grafı erkenden hazır olur, ardından embedding CPU
+  bütçesinin tamamını alır.
+- <span class="ci-ui" data-key="EmbeddingOverlapOverlap">Parçalar kaydedilir kaydedilmez</span>: embedding ilk saklanan grupla başlar.
+- <span class="ci-ui" data-key="EmbeddingOverlapAfterFiles">Dosya aşamasından sonra</span>: embedding tüm dosyalar saklandığında başlar (kod analizi ve bağlamayla örtüşmeye devam ederek).
+
+Embedding aşaması bekleyen parçaları **sayfa sayfa, parça kimliği sırasıyla** (anahtar kümesi) okur: her sayfa, hâlihazırda kaç vektör bulunursa bulunsun
+yalnızca kendi parçaları kadar maliyetlidir ve aşama çalışırken saklanan parçaları sonraki sayfalar bulur. Son bir doğrulama geçişi, hiçbir parçanın
+vektörsüz kalmamasını sağlar. Metinler modele **uzunluğa göre sıralanmış gruplar** hâlinde gönderilir (GPU'larda daha az dolgu) ve birkaç grup her zaman
+**önceden hazırlanır**; böylece model hiçbir zaman veritabanını beklemez. Tek bir vektör yazıcısı sonuçları gruplanmış işlemlerle saklar.
+
+## Ayarlar {#settings}
+
+**Yönetim → Ayarlar → Dizinleme performansı.** `0` her sayı için *otomatik* anlamına gelir; alan, otomatik modun bu sunucuda şu anda neyi seçtiğini
+gösterir. Mevcut <span class="ci-ui" data-key="IndexingMaxCpuPercent">Dizinleme CPU sınırı</span> her zaman ek olarak uygulanır: ayrıştırma işçileri, embedding işçileri ve kod analizi
+yuvalarını bu sınırdan alır.
+
+| Ayar | Varsayılan | Aralık | Etki |
+|---|---|---|---|
+| <span class="ci-ui" data-key="IndexingParseWorkers">Ayrıştırma işçileri</span> | 0 (otomatik: CPU sınırının iş parçacıkları, en fazla 8) | 0–64 | Aynı anda okunan, çözümlenen ve parçalara bölünen dosyalar. |
+| <span class="ci-ui" data-key="IndexingWriteBatchSize">Yazma işlemi başına belge</span> | 0 (otomatik: 64) | 0–1000 | Yazıcının grup boyutu. Arama her zaman bütün belgeleri görür. |
+| <span class="ci-ui" data-key="IndexingProgressPersistSeconds">İlerlemeyi şu aralıkla kaydet (saniye)</span> | 10 | 2–300 | Süren bir çalışmanın sayaçlarını kendi satırına ne sıklıkla yazdığı; böylece sayfalar, API ve CLI bunları yeniden başlatmadan sonra da gösterir. |
+| <span class="ci-ui" data-key="EmbeddingOverlap">Embedding ne zaman başlar</span> | Otomatik | bkz. [yukarıda](#overlap) | Embedding'in dosya aşamasıyla örtüşmesi. |
+| <span class="ci-ui" data-key="EmbeddingBatchSize">Embedding grubu başına metin</span> | 0 (modelin tercih ettiği boyut) | 0–1024 | Model çağrısı başına metin. |
+| <span class="ci-ui" data-key="EmbeddingQueueDepth">Önceden hazırlanan gruplar</span> | 0 (otomatik: 4) | 0–64 | Embedding aşamasının önceden getirme derinliği. |
+| <span class="ci-ui" data-key="EmbeddingSessionsPerDevice">Eşzamanlı embedding grupları</span> | 0 (otomatik: modelin oturum sayısı kadar; CPU'da 1) | 0–16 | Gömme modeline aynı anda verilen gruplar. Modelin kendi oturumları (her biri video belleğinde modelin ayrı bir kopyasını tutar) modelin <span class="ci-ui" data-key="EmbHwColHardware">Donanım</span> sekmesinden belirlenir ([Vektör tutarlılığı, GPU varyantları ve GPU oturumları](../user-guide/models-and-embeddings#vector-consistency)). Sunucular ve eklenti sağlayıcıları her zaman tek seferde bir grup alır. |
+| <span class="ci-ui" data-key="EmbeddingSessionsMin">Otomatikte en az</span> / <span class="ci-ui" data-key="EmbeddingSessionsMax">Otomatikte en çok</span> | 1 / 4 | 1–16 | Otomatik eşzamanlı grup sayısının sınırları. |
+| <span class="ci-ui" data-key="EmbeddingScheduler">Embedding zamanlayıcısı</span> | `core.default` | bir kimlik | Grupların oturumlara ve cihazlara nasıl dağıtıldığı. Lisanslı bir *indexing-engine* eklentisi kendi zamanlayıcısını getirir; bilinmeyen, etkin olmayan veya lisanssız bir zamanlayıcı yerleşik zamanlayıcıya geri döner (denetim kaydıyla). |
+| <span class="ci-ui" data-key="VectorIndexDeferredBuild">PostgreSQL vektör dizinini toplu yüklemeden sonra oluştur</span> | açık | açık / kapalı | Bkz. [PostgreSQL vektör dizini](#postgresql-vector-index). |
+| <span class="ci-ui" data-key="VectorIndexDeferMinVectors">Şundan itibaren ertele (yeni vektör)</span> | 20.000 | 0–10.000.000 | Bundan küçük yüklemeler dizini hemen oluşturur. |
+| <span class="ci-ui" data-key="VectorIndexBuildMemoryMb">Dizin oluşturma belleği</span> | 512 MB | 64–65.536 MB | Dizin oluşturulurken PostgreSQL `maintenance_work_mem` değeri. |
+| <span class="ci-ui" data-key="EmbeddingSkipTestAndGeneratedFolders" data-quote="partial">Çok büyük projeler: test ve üretilmiş klasörler için vektör yok</span> | **kapalı** | açık / kapalı | Bkz. [Embedding kapsamı](#embedding-scope). |
+
+Modelin oturum sayısından büyük sabit bir sayı bir uyarı gösterir: <span class="ci-ui">… eşzamanlı grup, modelin şu anda aynı anda hesapladığından (…)
+fazla …</span>. Bu bir hata değil, uyarıdır: fazladan gruplar boş bir oturum bekler ve bu sırada metinlerini bellekte tutar; hiçbir şey kaybolmaz. Daha
+fazla oturum (ve kapladıkları grafik belleği) dizinleme çalışmasının değil, modelin bir ayarıdır.
+
+Her değişiklik doğrulanır (alan izin verilen aralığı gösterir) ve eski ve yeni değerle birlikte `settings.updated` olarak denetim günlüğüne yazılır. HTTP
+API aynı değerleri `PUT /api/v1/admin/settings` ile ayarlar (`indexingParseWorkers`, `indexingWriteBatchSize`, `indexingProgressPersistSeconds`,
+`embeddingOverlap` (0 otomatik, 1 örtüşme, 2 dosyalardan sonra), `embeddingBatchSize`, `embeddingQueueDepth`, `embeddingSessionsPerDevice`,
+`embeddingSessionsMin`, `embeddingSessionsMax`, `embeddingScheduler`, `embeddingSkipTestAndGeneratedFolders`, `embeddingSkipMinChunks`,
+`embeddingSkipFolders`, `vectorIndexDeferredBuild`, `vectorIndexDeferMinVectors`, `vectorIndexBuildMemoryMb` alanları).
+
+### Proje başına geçersiz kılmalar {#per-project}
+
+Çok büyük bir depo ile küçük bir depo nadiren aynı paralelliği ister. Proje sayfasındaki <span class="ci-ui" data-key="ProjectIndexingPerformance">Dizinleme performansı (bu proje)</span>
+bölümü, o proje için <span class="ci-ui" data-key="IndexingParseWorkers">Ayrıştırma işçileri</span>, <span class="ci-ui" data-key="EmbeddingSessionsPerDevice">Eşzamanlı embedding grupları</span>,
+<span class="ci-ui" data-key="EmbeddingBatchSize">Embedding grubu başına metin</span> ve <span class="ci-ui" data-key="EmbeddingQueueDepth">Önceden hazırlanan gruplar</span> değerlerini geçersiz kılar. Boş bırakılan
+alan genel ayarı, `0` otomatik modu kullanır. Değişiklik, projenin denetim kaydının (`project.updated`) bir parçasıdır; API alan adları yukarıdakilerle
+aynıdır ve projede kullanılır (`PUT /api/v1/manage/projects/{id}`).
+
+### Örnek yapılandırmalar {#examples}
+
+- **Sessiz kalması gereken bir dizüstü bilgisayar:** *Dizinleme CPU sınırı* %25, geri kalan her şey otomatik.
+- **GPU'lu bir iş istasyonu ve çok büyük bir depo:** GPU'ya uygun bir model, *Embedding ne zaman başlar* otomatik (GPU'da dosya aşamasıyla örtüşür),
+  *Eşzamanlı embedding grupları* otomatik (modelin GPU oturumlarını izler) ve proje sayfasında daha fazla ayrıştırma işçisi (8).
+- **Çok sayıda küçük projeyi dizinleyen paylaşılan bir sunucu:** varsayılanları koruyun; birkaç çalışma CPU sınırını paylaşır.
+
+## Canlı ilerleme {#progress}
+
+Bir çalışma sürerken sayfası (**Dizinleme → çalışma**) şunları gösterir:
+
+1. **Çalışmanın tamamı için bir çubuk** (<span class="ci-ui" data-key="OverallProgress">Tüm çalışma</span>): yüzdesi ve tahmini kalan süre. Her aşama gerçekten
+   sürdüğü zamanla sayılır (biten bir aşama süresiyle, süren bir aşama şimdiye kadarki süresi artı kalan süresiyle); bu yüzden büyük bir
+   depoda embedding aşaması ağır basar ve çubuk ancak embedding neredeyse bittiğinde neredeyse dolar. Aşamalar eş zamanlı çalıştığından
+   çalışmanın tahmini, hâlâ çalışan bir aşamanın en geç bitiş zamanıdır.
+2. **Her aşama için bir çubuk**: işlem hattındaki sırayla her zaman tüm aşamalar, çalışmanın başından sonuna kadar ve sonrasında da: henüz başlamadı,
+   çalışıyor, önceki bir aşamanın işini bekliyor (<span class="ci-ui" data-key="StageState_waiting">iş bekliyor</span>), bitti (onay işareti ve ne kadar sürdüğü), atlandı (çalışmanın
+   ona ihtiyacı yoktu; örneğin SQLite üzerindeki vektör dizini ya da modelsiz embedding), başarısız veya durduruldu (çalışma iptal edildi ya da
+   duraklatıldı). Her çubuk, birimiyle birlikte sayısını ve gerçek toplamın yüzdesini (örneğin <span class="ci-ui">1.250 / 47.119 dosya</span>; embedding
+   aşaması hâlâ vektöre ihtiyaç duyan her metni sayar ve dosyalar kaydedilmeye devam ettikçe yeniden sayar), toplamın bilindiği yerlerde saniye başına
+   işlem hızını ve kendi tahminini (son dakikaların hızıyla kalan öğeler; bu hız oturana kadar <span class="ci-ui" data-key="EstimatingTimeLeft">kalan süre hesaplanıyor…</span>) ve bir
+   ayrıntıyı gösterir: önünde hazırlanan toplu işler (<span class="ci-ui">GPU için 4 toplu iş hazır (≈ 768 metin)</span>), durumunun nedeni ya da üzerinde
+   çalıştığı adım. Tarama şimdiye kadar bulduğu dosyaları sayar (son klasör listelenene kadar <span class="ci-ui" data-key="StageStep_discovering">dosyalar hâlâ aranıyor…</span>), yazma
+   şimdiye kadar ayrıştırılan belgelerden yazılanları sayar, bağlama ise önce belgeleri okuyarak anmaları arar
+   (<span class="ci-ui" data-key="StageStep_mentions">belgelerdeki anmalar aranıyor…</span>, hız ya da kalan süre olmadan) ve ardından tüm başvurulardan çözümlediklerini sayar
+   (<span class="ci-ui">120.000 / 480.000 başvuru</span>).
+3. Aşamasının altında **işçi başına bir çubuk**: şu anda okuduğu dosyayla her ayrıştırma işçisi (<span class="ci-ui">İşçi 3</span>) ve hesapladığı grupla
+   her embedding oturumu (<span class="ci-ui">gpu: NVIDIA … · oturum 2</span>). Bir eklentinin eklediği işçiler (daha fazla cihaz) de aynı şekilde görünür.
+
+Kullanılabilir cihaz, zaten saklanan vektörlerden farklı vektörler üreteceği için gömme modeli **duraklarsa**
+([vektör tutarlılığının](../user-guide/models-and-embeddings#vector-consistency) *duraklat* geri dönüş ilkesi), embedding çubuğu modelin gerekçesiyle
+birlikte <span class="ci-ui" data-key="StageState_paused">duraklatıldı — kendi cihazını bekliyor</span> gösterir. Bu bir hata değildir: çalışma <span class="ci-ui" data-key="RunStatus_Succeeded">Başarılı</span>
+olarak biter, o ana kadar hesaplanan vektörler korunur, kalan parçalar beklemede kalır (anahtar kelime araması onları zaten bulur) ve cihaz geri
+geldiğinde gömülür; model o zaman bir dizinleme çalışmasını kuyruğa alır.
+
+Proje sayfası ve dizinleme sayfası kısa biçimi gösterir: tüm çalışma çubuğu ve işçiler olmadan her aşama. Görünüm, çalışma sürerken boyutunu
+değiştirmez (her satırın sabit bir yüksekliği vardır, uzun metinler üç noktayla biter ve araç ipucunda tam olarak görünür, sayılar dilinizin basamak
+gruplamasını kullanır) ve çubukları sakin hareket eder: çalışan aşamalarda yavaş bir parıltı, henüz sayı olmayan yerde yavaş bir nabız; tarayıcı
+sekmesi gizliyken hareket duraklar, sistem azaltılmış hareket istediğinde ise çubuklar hareketsiz kalır. Çalışma bittiğinde görünümü, her aşama son
+durumunda olacak şekilde kalır: dizinleme sayfasında <span class="ci-ui" data-key="RecentlyFinishedRuns">Son tamamlananlar</span> altında (bölümü açın ve çalışmanın satırını
+genişletin), çalışma sayfasında
+<span class="ci-ui" data-key="IndexingStages">Çalışmanın aşamaları</span> olarak, proje sayfasında ve istatistiklerinde ise <span class="ci-ui" data-key="LastRun">Son çalışma</span> olarak.
+Aşamalar çalışmayla birlikte saklanır (durum, birimiyle sayı, adım, süre, başlangıç ve bitiş); bu yüzden bunların hepsi sunucu yeniden
+başlatıldıktan sonra da yerinde durur. ContextIndex aşamaları saklamaya başlamadan önce kaydedilmiş bir çalışma, her aşamayı
+<span class="ci-ui" data-key="StageState_not-recorded">kaydedilmedi</span> olarak gösterir. Aynı veriler HTTP API'de (`GET /api/v1/monitoring/indexing/runs/{runId}`: her aşamayla,
+aşamanın `state` değeriyle (`pending`, `running`, `waiting`, `paused`, `done`, `skipped`, `failed`, `stopped`, `not-recorded`), `step`, `startedAt`,
+`finishedAt` değerleriyle ve `workers[]` ile `progress.stages[]`, `progress.overallPercent`, `progress.etaSeconds` ve çalışma bittikten sonra
+`progress.outcome` ile `progress.finishedAt`; her çalışma özeti de saklanan `stages[]` listesini taşır), MCP aracı
+[`get_indexing_status`](../mcp/tools#get_indexing_status) içinde ve CLI'da (`contextindex runs show <run>`; `--watch` ile her güncellemede tüm
+aşamaları içeren bir satır) bulunur. Çalışma birkaç saniyede bir aşamasını ve sayaçlarını da kendi satırına yazar (<span class="ci-ui">İlerlemeyi şu
+aralıkla kaydet</span>); böylece bunlar bir yeniden başlatmadan sonra da korunur.
+
+## Duraklatma, sürdürme, iptal {#pause-resume}
+
+- <span class="ci-ui" data-key="MonPause">Duraklat</span> (çalışma sayfası, dizinleme sayfası, proje sayfası; `POST /api/v1/manage/runs/{runId}/pause`): çalışma iş dağıtmayı
+  durdurur, işlemdekileri (belgeler ve vektörler) yazar ve durumunu korur. Durumu <span class="ci-ui" data-key="AiPaused">Duraklatıldı</span> olur.
+- <span class="ci-ui" data-key="AiResume">Devam et</span> (çalışma sayfası; `POST /api/v1/manage/runs/{runId}/resume`): aynı çalışma kaldığı yerden devam eder. Duraklatmadan
+  önce sakladığı dosyalar yeniden okunmaz (değişmemişlerdir), sakladığı vektörler yeniden hesaplanmaz.
+- Bir kullanıcının yeni dizinleme isteği (arayüz, API, CLI) de duraklatılmış bir çalışmayı sürdürür. Zamanlama, dosya izleyicisi ve başlangıç onu
+  duraklatılmış hâlde bırakır.
+- <span class="ci-ui" data-key="Cancel">İptal</span> süren, kuyruktaki ve duraklatılmış çalışmalarda kullanılabilir. Sonraki çalışma, saklanmış olandan devam
+  eder.
+
+Duraklatma ve sürdürme denetlenir (`indexing.run-paused`, `indexing.run-resumed`). Bunu yalnızca projeyi yönetebilen kullanıcılar yapabilir.
+
+### Bir çökme veya yeniden başlatmadan sonra {#recovery}
+
+Bir çalışmanın sakladığı her şey eş güçlüdür (belgeler yola göre, vektörler metinlerinin karmasına göre); bu nedenle sonraki bir çalışma bitmiş işi hiçbir
+zaman yeniden yapmaz. Projenin veritabanındaki iki denetim noktası, yalnızca kesintiye uğrayan çalışmanın bildiklerini kapsar:
+
+- çalışma başladığından beri saklanan ama henüz bağlanmamış belgeler: sonraki çalışma bunları bağlar (bahis çıkarımı dâhil);
+- dosyaları değişen ama analizi bitmeyen kod çözümleyicileri: sonraki çalışma bunları baştan sona çalıştırır.
+
+## PostgreSQL vektör dizini {#postgresql-vector-index}
+
+PostgreSQL'de yaklaşık vektör araması, embedding modeli başına bir HNSW dizini kullanır. Yüz binlerce vektör eklenirken bu dizini güncel tutmak, bir kez
+oluşturmaktan çok daha yavaştır. <span class="ci-ui" data-key="VectorIndexDeferredBuild">PostgreSQL vektör dizinini toplu yüklemeden sonra oluştur</span> açıkken (varsayılan), en az
+<span class="ci-ui">Şundan itibaren ertele</span> değeri kadar yeni vektör içeren bir yükleme:
+
+1. vektörleri dizin **olmadan** saklar; bu sırada anlamsal arama **tamdır**: doğru ve eksiksizdir, yalnızca büyük projelerde daha yavaştır;
+2. embedding aşamasının sonunda dizini **eş zamanlı** olarak oluşturur (aramalar ve yazmalar sürer). Çalışma
+   <span class="ci-ui" data-key="Phase_building-vector-index">Vektör dizini oluşturuluyor</span> gösterir;
+3. dizini yalnızca geçerli olduğunda kullanır. Daha sonraki artımlı çalışmalar vektörlerini mevcut dizine ekler.
+
+Oluşturma başarısız olursa ya da çalışma duraklatılır veya iptal edilirse geride geçersiz bir dizin kalmaz ve aramalar tam olmaya devam eder; sonraki
+çalışma dizini yeniden oluşturur. Durum MCP aracı `get_indexing_status` içinde yer alır (`vectorIndexes[]`: `deferred`, `building`, `ready`). SQLite her
+zaman tam arama yapar ve bundan etkilenmez.
+
+## Çok büyük depolar için embedding kapsamı (isteğe bağlı) {#embedding-scope}
+
+<span class="ci-ui" data-key="EmbeddingSkipTestAndGeneratedFolders" data-quote="partial">Çok büyük projeler: test ve üretilmiş klasörler için vektör yok</span> **varsayılan olarak kapalıdır**. Açtığınızda:
+
+- yalnızca en az <span class="ci-ui" data-key="EmbeddingSkipMinChunks">Yalnızca en az şu kadar parçası olan projeler</span> ayarındaki sayıda parçası olan projelere uygulanır (varsayılan
+  100.000);
+- listelenen klasörlerdeki dosyaların parçaları (<span class="ci-ui" data-key="EmbeddingSkipFolders">Vektörsüz klasör adları</span>; varsayılan olarak `test`, `tests`, `testing`,
+  `__tests__`, `spec`, `specs`, `testdata`, `TestData`, `generated`, `Generated`; herhangi bir derinlikte, tam ad) **hiç vektör almaz**;
+- **hiçbir şey silinmez**: bu dosyalar tamamen dizinlenmiş, anahtar kelimeyle aranabilir, bilgi grafında, etki analizinde ve MCP üzerinden okunabilir
+  kalır. Onları yalnızca anlamsal arama bulamaz; hibrit arama onları anahtar kelimeleriyle bulmaya devam eder. Çalışma özeti, kaç metnin yalnızca anahtar
+  kelimeyle aranabilir kaldığını belirtir;
+- bunları yeniden anlamsal olarak aranabilir yapmak için seçeneği kapatıp kaydedin: sonraki çalışma (zamanlanmış veya <span class="ci-ui" data-key="IndexNow">Şimdi
+  dizinle</span>) atlanan metinlerin embedding'lerini hesaplar. Hiçbir şeyin yeniden okunması veya çözümlenmesi gerekmez.
+
+Eşik ve klasör listesi, Ayarlar sayfasında yalnızca seçenek açıkken görünür.
+
+<Screenshot
+  name="settings/embedding-scope"
+  pending
+  alt="Parça eşiği ve klasör listesiyle açık durumdaki embedding kapsamı"
+/>
+
+dotnet/runtime'da tüm metinlerin yaklaşık yarısı testtir; bu nedenle ilk dizin, embedding süresinin yaklaşık yarısına ihtiyaç duyar.
+
+## Kullanım istatistikleri {#usage-statistics}
+
+Özellik kullanımını içeren anonim kullanım istatistikleri açıkken ([Kullanım istatistikleri](./usage-statistics)), çalışmalar ad, yol veya tam sayı
+olmadan şunları sayar: ayrıştırma işçisi ve oturum aralıkları ile bunların otomatik mi yoksa ayarlanmış mı olduğu, örtüşme modu, isteğe bağlı embedding
+kapsamı, duraklatma/sürdürme/iptal, denetim noktasından sürdürmeler, PostgreSQL vektör dizini oluşturmaları, embedding zamanlayıcısı (eklenti veya geri
+dönüş) ve ayrıştırma ile embedding aşamalarının işlem hızı, cihaz sınıfı başına aralıklar hâlinde (`feature:indexing.*`).
+
+## İlgili sayfalar {#related-pages}
+
+- [Ayarlar](./settings): *Dizinleme CPU sınırı* dâhil, kurulum genelindeki diğer varsayılanlar.
+- [Dizinleme işleri](../user-guide/indexing-jobs): çalışma geçmişi, çalışma sayfası ve tanılama.
+- [Modeller ve Embedding'ler](../user-guide/models-and-embeddings): hangi modelin hangi cihazda çalıştığı.

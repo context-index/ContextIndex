@@ -186,8 +186,14 @@ public sealed class IndexingPipeline(
             state.Link.Start();
             var linkStarted = System.Diagnostics.Stopwatch.GetTimestamp();
             LinkResult link;
+            // The linker reads the projects through its own database context: this scope's context is shared by the run row, which the
+            // progress loop saves while linking works.
+            using (var linkScope = (services.GetService(typeof(Microsoft.Extensions.DependencyInjection.IServiceScopeFactory)) as Microsoft.Extensions.DependencyInjection.IServiceScopeFactory)?.CreateScope())
             using (await IndexingCpuBudget.AcquireAsync(cancellationToken))
-                link = await linker.LinkProjectAsync(project.Id, changedDocuments.Distinct().ToList(), run.FullRebuild, cancellationToken);
+            {
+                var scopedLinker = linkScope?.ServiceProvider.GetService(typeof(KnowledgeLinker)) as KnowledgeLinker ?? linker;
+                link = await scopedLinker.LinkProjectAsync(project.Id, changedDocuments.Distinct().ToList(), run.FullRebuild, cancellationToken);
+            }
             state.Linking = System.Diagnostics.Stopwatch.GetElapsedTime(linkStarted);
             state.Link.Add();
             state.Link.Finish();
@@ -209,7 +215,9 @@ public sealed class IndexingPipeline(
             if (embedding.SchedulerFallback is not null)
             {
                 state.Diagnostic(null, null, "embed", "scheduler", DiagnosticSeverity.Warning, embedding.SchedulerFallback);
-                await IndexRunAudit.WriteAsync(services, IndexRunAudit.SchedulerFellBack(run, settings.EmbeddingScheduler, embedding.SchedulerFallback), CancellationToken.None);
+                await dbGate.WaitAsync(CancellationToken.None);
+                try { await IndexRunAudit.WriteAsync(services, IndexRunAudit.SchedulerFellBack(run, settings.EmbeddingScheduler, embedding.SchedulerFallback), CancellationToken.None); }
+                finally { dbGate.Release(); }
             }
 
             CountUsage(run, state, embedding, settings);
