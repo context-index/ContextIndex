@@ -102,6 +102,8 @@ public sealed class ShotEntry
     public string? DemoData { get; set; }
     public List<string> Marks { get; set; } = [];
     public ComponentDeps Components { get; set; } = new();
+    /// <summary>The stable catalog ids (<c>data-ui-id</c>) in the picture: the features the screenshot shows.</summary>
+    public List<string> UiIds { get; set; } = [];
     public DependencySummary Dependencies { get; set; } = new();
     public Evidence? Evidence { get; set; }
     /// <summary>Documentation pages that show the screenshot.</summary>
@@ -156,6 +158,7 @@ public sealed class Evidence
     public string CapturedAt { get; set; } = "";
     public List<string> Variants { get; set; } = [];
     public List<string> TestIds { get; set; } = [];
+    public List<string> UiIds { get; set; } = [];
     public List<string> Classes { get; set; } = [];
     public List<string> DataAttributes { get; set; } = [];
     public List<string> Keys { get; set; } = [];

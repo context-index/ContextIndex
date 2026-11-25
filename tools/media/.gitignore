@@ -1,4 +1,5 @@
-# The catalog database is built from the text in catalog/ (media catalog build); never commit a database.
-*.sqlite
-*.sqlite-*
-*.db
+# Journal files of the catalog database (the database itself, catalog/media-catalog.sqlite, is committed).
+*.sqlite-journal
+*.sqlite-wal
+*.sqlite-shm
+*.sqlite.building

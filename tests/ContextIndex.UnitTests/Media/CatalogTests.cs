@@ -174,4 +174,49 @@ public sealed class CatalogTests
         Assert.Equal(["single.razor"], feature.Sources);
         Assert.Equal("""{"id": "x", "kind": "action", "title": "X", "sources": ["single.razor"], "unknown": {"a":1}}""", CatalogText.Line(feature));
     }
+    [Fact]
+    public void Page_ids_come_from_the_route_and_ui_ids_map_selectors_to_components()
+    {
+        Assert.Equal("admin.ai-models", UiIdConvention.PageId("/admin/ai-models?tab=x"));
+        Assert.Equal("home", UiIdConvention.PageId("/"));
+        Assert.Equal("projects", UiIdConvention.PageId("/projects/{Id}"));
+        Assert.True(UiIdConvention.IsUnder("admin.ai-models.loaded-card.eject", "admin.ai-models"));
+        Assert.False(UiIdConvention.IsUnder("admin.ai-models-old", "admin.ai-models"));
+        var files = repo.With(Components + "Shared/ActivityList.razor",
+            "<section class=\"ci-activity\" data-testid=\"activity\" data-ui-id=\"home.activity\" data-ui-key=\"@Key\">x</section>");
+        var model = Model(files);
+        var (units, how) = model.Graph.Resolve("[data-ui-id='home.activity']");
+        Assert.Equal("ui-id", how);
+        Assert.Equal(["ActivityList"], units.Select(u => u.Name));
+        var deps = ShotResolver.Resolve(model, "overview/page", model.Captures.Calls["overview/page"]);
+        Assert.Contains("home.activity", deps.UiIds);
+    }
+
+    [Fact]
+    public void The_committed_database_and_markdown_follow_the_text_deterministically()
+    {
+        var dir = Directory.CreateTempSubdirectory("media-catalog-").FullName;
+        try
+        {
+            var set = Set();
+            CatalogSync.Build(Path.Combine(dir, "a.sqlite"), set);
+            CatalogSync.Build(Path.Combine(dir, "b.sqlite"), set);
+            Assert.Equal(File.ReadAllBytes(Path.Combine(dir, "a.sqlite")), File.ReadAllBytes(Path.Combine(dir, "b.sqlite")));
+            Assert.True(CatalogSync.SameContent(Path.Combine(dir, "a.sqlite"), set));
+            var back = CatalogSync.Read(Path.Combine(dir, "a.sqlite"))!;
+            Assert.Empty(CatalogSync.Differences(set, back));
+            set.Tutorials.Add(new Tutorial { Id = "more", Title = "More" });
+            Assert.Equal([CatalogSet.TutorialsFile], CatalogSync.Differences(set, back));
+            var markdown = CatalogSync.Markdown(set);
+            Assert.Contains("- Overview `overview` (page, /): ", markdown, StringComparison.Ordinal);
+            Assert.Contains("  - Statistics `overview.stats` (section): ", markdown, StringComparison.Ordinal);
+            Assert.Contains("| `dashboard` | The dashboard |", markdown, StringComparison.Ordinal);
+            Assert.Equal(markdown, CatalogSync.Markdown(set));
+        }
+        finally
+        {
+            Microsoft.Data.Sqlite.SqliteConnection.ClearAllPools();
+            Directory.Delete(dir, recursive: true);
+        }
+    }
 }

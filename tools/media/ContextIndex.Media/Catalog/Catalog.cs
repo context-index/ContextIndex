@@ -150,23 +150,27 @@ public static class CatalogStore
         {
             var id = CatalogSet.ScreenshotAsset(shot.Id);
             var worst = new[] { Statuses.Failed, Statuses.Missing, Statuses.Outdated }.FirstOrDefault(s => shot.Variants.Values.Any(v => v.Status == s)) ?? Statuses.Valid;
+            var doc = JsonSerializer.SerializeToNode(shot, ScreenshotRegistry.Json)!.AsObject();
+            doc.Remove("variants");
             Exec(c, "INSERT INTO assets VALUES ($id, 'screenshot', $key, $title, $status, $doc)", ("$id", id), ("$key", shot.Id), ("$title", shot.Description),
-                ("$status", flagged.Contains(id) ? "needs-regeneration" : worst), ("$doc", JsonSerializer.Serialize(shot, ScreenshotRegistry.Json)));
+                ("$status", flagged.Contains(id) ? "needs-regeneration" : worst), ("$doc", doc.ToJsonString()));
             foreach (var (key, v) in shot.Variants)
-                Exec(c, "INSERT INTO asset_variants VALUES ($a, $v, $file, $sha, $bytes, $fp, $gen, $commit, $status, $reason)",
+                Exec(c, "INSERT INTO asset_variants VALUES ($a, $v, $file, $sha, $bytes, $fp, $gen, $commit, $status, $reason, $dir, $w, $h, $same, NULL)",
                     ("$a", id), ("$v", key), ("$file", v.File), ("$sha", v.Sha256), ("$bytes", v.Bytes), ("$fp", v.Fingerprint), ("$gen", v.Generated),
-                    ("$commit", v.Commit), ("$status", v.Status), ("$reason", v.Reason));
+                    ("$commit", v.Commit), ("$status", v.Status), ("$reason", v.Reason), ("$dir", v.Direction), ("$w", v.Width), ("$h", v.Height), ("$same", v.SameAs));
         }
         foreach (var video in set.Videos.Compositions)
         {
             var id = CatalogSet.VideoAsset(video.Id);
             var worst = new[] { Statuses.Failed, Statuses.Missing, Statuses.Outdated }.FirstOrDefault(s => video.Outputs.Values.Any(v => v.Status == s)) ?? Statuses.Valid;
+            var doc = JsonSerializer.SerializeToNode(video, VideoRegistry.Json)!.AsObject();
+            doc.Remove("outputs");
             Exec(c, "INSERT INTO assets VALUES ($id, 'video', $key, $title, $status, $doc)", ("$id", id), ("$key", video.Id), ("$title", video.Title),
-                ("$status", flagged.Contains(id) ? "needs-regeneration" : worst), ("$doc", JsonSerializer.Serialize(video, VideoRegistry.Json)));
+                ("$status", flagged.Contains(id) ? "needs-regeneration" : worst), ("$doc", doc.ToJsonString()));
             foreach (var (language, o) in video.Outputs)
-                Exec(c, "INSERT INTO asset_variants VALUES ($a, $v, $file, $sha, $bytes, $fp, $gen, $commit, $status, $reason)",
+                Exec(c, "INSERT INTO asset_variants VALUES ($a, $v, $file, $sha, $bytes, $fp, $gen, $commit, $status, $reason, NULL, NULL, NULL, NULL, $location)",
                     ("$a", id), ("$v", language), ("$file", o.File), ("$sha", o.Sha256), ("$bytes", o.Bytes), ("$fp", o.Fingerprint), ("$gen", o.Rendered),
-                    ("$commit", o.Commit), ("$status", o.Status), ("$reason", o.Reason));
+                    ("$commit", o.Commit), ("$status", o.Status), ("$reason", o.Reason), ("$location", o.Location));
         }
         foreach (var t in set.Tutorials)
         {
@@ -229,11 +233,35 @@ public static class CatalogStore
             Flags = Query(c, "SELECT asset_id, feature_id, chain, raised_at, raised_commit FROM asset_flags ORDER BY asset_id, feature_id",
                 r => new AssetFlag(r.GetString(0), r.GetString(1), r.GetString(2), r.GetString(3), S(r, 4))),
         };
+        long? L(SqliteDataReader r, int i) => r.IsDBNull(i) ? null : r.GetInt64(i);
+        double? D(SqliteDataReader r, int i) => r.IsDBNull(i) ? null : r.GetDouble(i);
+        var screenshotVariants = Query(c, "SELECT asset_id, variant, file, sha256, bytes, fingerprint, generated, commit_sha, status, reason, direction, width, height, same_as FROM asset_variants v WHERE asset_id LIKE 'screenshot:%' ORDER BY asset_id, variant",
+            r => (Asset: r.GetString(0), Key: r.GetString(1), Entry: new VariantEntry
+            {
+                File = S(r, 2) ?? "", Sha256 = S(r, 3), Bytes = L(r, 4), Fingerprint = S(r, 5), Generated = S(r, 6), Commit = S(r, 7), Status = r.GetString(8),
+                Reason = S(r, 9), Direction = S(r, 10) ?? "ltr", Width = D(r, 11), Height = D(r, 12), SameAs = S(r, 13),
+            })).ToLookup(v => v.Asset, StringComparer.Ordinal);
+        var videoOutputs = Query(c, "SELECT asset_id, variant, file, sha256, bytes, fingerprint, generated, commit_sha, status, reason, location FROM asset_variants WHERE asset_id LIKE 'video:%' ORDER BY asset_id, variant",
+            r => (Asset: r.GetString(0), Key: r.GetString(1), Output: new VideoOutput
+            {
+                File = S(r, 2) ?? "", Sha256 = S(r, 3), Bytes = L(r, 4), Fingerprint = S(r, 5), Rendered = S(r, 6), Commit = S(r, 7), Status = r.GetString(8),
+                Reason = S(r, 9), Location = S(r, 10),
+            })).ToLookup(v => v.Asset, StringComparer.Ordinal);
         var screenshots = JsonSerializer.Deserialize<ScreenshotRegistry>(Query(c, "SELECT value FROM meta WHERE key = 'screenshots.registry'", r => r.GetString(0)).Single(), ScreenshotRegistry.Json)!;
-        screenshots.Shots = Query(c, "SELECT doc FROM assets WHERE type = 'screenshot' ORDER BY key", r => JsonSerializer.Deserialize<ShotEntry>(r.GetString(0), ScreenshotRegistry.Json)!);
+        screenshots.Shots = Query(c, "SELECT id, doc FROM assets WHERE type = 'screenshot' ORDER BY key", r =>
+        {
+            var shot = JsonSerializer.Deserialize<ShotEntry>(r.GetString(1), ScreenshotRegistry.Json)!;
+            foreach (var v in screenshotVariants[r.GetString(0)]) shot.Variants[v.Key] = v.Entry;
+            return shot;
+        });
         set.Screenshots = screenshots;
         var videos = JsonSerializer.Deserialize<VideoRegistry>(Query(c, "SELECT value FROM meta WHERE key = 'videos.registry'", r => r.GetString(0)).Single(), VideoRegistry.Json)!;
-        var order = Query(c, "SELECT key, doc FROM assets WHERE type = 'video' ORDER BY rowid", r => JsonSerializer.Deserialize<VideoComposition>(r.GetString(1), VideoRegistry.Json)!);
+        var order = Query(c, "SELECT id, doc FROM assets WHERE type = 'video' ORDER BY rowid", r =>
+        {
+            var video = JsonSerializer.Deserialize<VideoComposition>(r.GetString(1), VideoRegistry.Json)!;
+            foreach (var o in videoOutputs[r.GetString(0)]) video.Outputs[o.Key] = o.Output;
+            return video;
+        });
         videos.Compositions = order;
         set.Videos = videos;
         return set;
@@ -434,7 +462,8 @@ public static class CatalogPropagation
             foreach (var f in set.Features)
             {
                 string? rule = null;
-                if (f.Kind == "page" && f.Route is not null && shot.Route is not null && Path(f.Route) == Path(shot.Route)) rule = "route " + Path(f.Route);
+                if (shot.UiIds.Contains(f.Id)) rule = "data-ui-id";
+                else if (f.Kind == "page" && f.Route is not null && shot.Route is not null && Path(f.Route) == Path(shot.Route)) rule = "route " + Path(f.Route);
                 else if (f.Kind != "page" && f.Sources.Intersect(shot.Components.Sources).FirstOrDefault() is { } shared) rule = "primary component " + shared;
                 if (rule is not null && !links.Any(l => l.Asset == asset && l.Feature == f.Id)) links.Add(new AssetFeature(asset, f.Id, "shows", "auto", rule));
             }

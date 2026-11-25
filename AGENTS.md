@@ -31,6 +31,15 @@ language) or the screenshot generator (`tools/showcase`) or a video (`tools/medi
 10. **Report** the affected, regenerated, preserved (no visual change), unchanged/skipped and failed assets, and the catalog flags raised
    and cleared, with the numbers from the tool's output.
 
+**Stable UI ids:** a page, section, element, setting, dialog or action of the feature catalog carries `data-ui-id="<catalog id>"` (not
+the HTML `id`; repeated items add `data-ui-key="<item key>"`). Page ids come from the route (`/admin/ai-models` → `admin.ai-models`, `/` →
+`home`), everything else nests below with dots (`admin.ai-models.loaded-card.eject`); the ids are the catalog's `features.jsonl` ids.
+Never rename or remove an existing `data-ui-id` without changing the catalog in the same change. Capture code selects by
+`[data-ui-id='…']`.
+
+**Catalog storage:** `tools/media/catalog/media-catalog.sqlite` is committed and rebuilt by the tool; never edit it by hand without
+`media catalog export`. On a merge conflict in it, resolve the JSON Lines and run `media catalog build`.
+
 `media <command>` is `dotnet run --project tools/media/ContextIndex.Media -- <command>` (also `pwsh tools/media/media.ps1` and
 `bash tools/media/media.sh`). New screenshots need a capture call in `tools/showcase/Docs` (see `tools/showcase/README.md`), then
 `media scan` and `media regenerate --missing`. Prefer `data-testid` selectors in capture code; they map a screenshot to its component.

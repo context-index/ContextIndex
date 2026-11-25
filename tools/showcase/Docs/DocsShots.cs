@@ -760,13 +760,15 @@ public sealed class DocsShots
     internal const string EvidenceScript = """
         (root, crop) => {
             const inCrop = r => r.width > 0 && r.height > 0 && r.right > crop[0] && r.left < crop[0] + crop[2] && r.bottom > crop[1] && r.top < crop[1] + crop[3];
-            const testIds = new Set(), classes = new Set(), data = new Set(), texts = new Set();
+            const testIds = new Set(), uiIds = new Set(), classes = new Set(), data = new Set(), texts = new Set();
             const all = [...(root.matches('*') ? [root] : []), ...root.querySelectorAll('*')];
             for (const el of all) {
                 if (!el.checkVisibility || !el.checkVisibility({ opacityProperty: true, visibilityProperty: true })) continue;
                 if (!inCrop(el.getBoundingClientRect())) continue;
                 const id = el.getAttribute('data-testid');
                 if (id) testIds.add(id);
+                const ui = el.getAttribute('data-ui-id');
+                if (ui) uiIds.add(ui);
                 for (const c of el.classList) classes.add(c);
                 for (const a of el.getAttributeNames()) if (a.startsWith('data-') && a !== 'data-testid') data.add(a);
                 if (el.matches('input, textarea')) { if (el.value) texts.add(el.value.trim()); if (el.placeholder) texts.add(el.placeholder.trim()); }
@@ -784,7 +786,7 @@ public sealed class DocsShots
                 if (parent && parent.childElementCount <= 3) { const whole = parent.innerText?.trim(); if (whole && whole.length < 400) texts.add(whole.replace(/\s+/g, ' ')); }
             }
             const sorted = s => [...s].sort();
-            return { testIds: sorted(testIds), classes: sorted(classes), dataAttributes: sorted(data), texts: sorted(texts) };
+            return { testIds: sorted(testIds), uiIds: sorted(uiIds), classes: sorted(classes), dataAttributes: sorted(data), texts: sorted(texts) };
         }
         """;
 

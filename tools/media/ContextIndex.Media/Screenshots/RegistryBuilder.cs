@@ -133,6 +133,7 @@ public sealed partial class RegistryBuilder(MediaConfig config, string repositor
                 All = deps.Components.Select(u => u.Name).Order(StringComparer.Ordinal).ToList(),
                 Sources = deps.Primary.SelectMany(u => u.ScopedCss is null ? u.Files : [.. u.Files, u.ScopedCss]).Distinct().Order(StringComparer.Ordinal).ToList(),
             };
+            shot.UiIds = deps.UiIds.ToList();
             var (rules, tokens, _) = set.Fingerprinter.StyleSet(deps, "light", "ltr");
             shot.Dependencies = new DependencySummary
             {

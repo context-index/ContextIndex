@@ -51,6 +51,28 @@ public sealed class MediaCli
     public int Run()
     {
         var command = args.FirstOrDefault(a => !a.StartsWith("--", StringComparison.Ordinal)) ?? "help";
+        var result = Dispatch(command);
+        // Every write keeps the committed forms in step: the database and the Markdown follow the text (CatalogSync).
+        if (!DryRun && Writes(command))
+            foreach (var written in CatalogSync.Write(root, config)) output("synced " + written);
+        return result;
+    }
+
+    private bool Writes(string command)
+    {
+        var sub = args.SkipWhile(a => a != command).Skip(1).FirstOrDefault(a => !a.StartsWith("--", StringComparison.Ordinal));
+        return command switch
+        {
+            "scan" or "regenerate" or "baseline" or "ingest" or "index" => true,
+            "status" => Has("--write"),
+            "video" => sub is "render" or "adopt" || sub is "inputs" or "status" && Has("--write"),
+            "catalog" => sub is "build" or "export" or "import-features" or "link" or "check" or "confirm",
+            _ => false,
+        };
+    }
+
+    private int Dispatch(string command)
+    {
         return command switch
         {
             "scan" => Scan(),
@@ -467,7 +489,9 @@ public sealed class MediaCli
         var findings = RegistryValidator.Validate(registry, model, builder, File.Exists(indexPath) ? File.ReadAllText(indexPath).Replace("\r\n", "\n", StringComparison.Ordinal) : null, branch, videoRefs);
         findings.AddRange(VideoValidator.Validate(videos, registry, files, root, config));
         // The feature catalog (lossless text and database round trip, references, links, flags).
-        findings.AddRange(ContextIndex.Media.Catalog.CatalogValidator.Validate(ContextIndex.Media.Catalog.CatalogSet.Load(root, config), files));
+        var catalog = CatalogSet.Load(root, config);
+        findings.AddRange(CatalogValidator.Validate(catalog, files));
+        findings.AddRange(CatalogSync.Check(root, config, catalog));
         foreach (var finding in findings.Where(f => f.Severity == "error")) output(finding.ToString());
         var warnings = findings.Where(f => f.Severity == "warning").ToList();
         foreach (var finding in warnings.Take(Has("--all") ? int.MaxValue : 25)) output(finding.ToString());
@@ -505,6 +529,7 @@ public sealed class MediaCli
                 var language = entry["language"]!.GetValue<string>();
                 evidence.Variants.Add(language + "." + entry["theme"]!.GetValue<string>());
                 evidence.TestIds = evidence.TestIds.Union(Strings(e["testIds"])).Order(StringComparer.Ordinal).ToList();
+                evidence.UiIds = evidence.UiIds.Union(Strings(e["uiIds"])).Order(StringComparer.Ordinal).ToList();
                 evidence.Classes = evidence.Classes.Union(Strings(e["classes"])).Order(StringComparer.Ordinal).ToList();
                 evidence.DataAttributes = evidence.DataAttributes.Union(Strings(e["dataAttributes"])).Order(StringComparer.Ordinal).ToList();
                 keys.UnionWith(model.Resx.MatchTexts(language, Strings(e["texts"])));
@@ -600,17 +625,19 @@ public sealed class MediaCli
         {
             case "build":
             {
-                using var connection = CatalogStore.Open(DatabasePath);
-                CatalogStore.Build(connection, set);
-                output($"built {Rel(DatabasePath)}: {set.Features.Count} features, {set.Assets().Count()} assets, {set.AllLinks().Count()} links, {set.Flags.Count} flags");
+                // Also the way back after a merge conflict: resolve the text (JSONL, registries), then build the database from it.
+                if (Value("--db") is not null)
+                {
+                    CatalogSync.Build(DatabasePath, set);
+                    output($"built {Rel(DatabasePath)}");
+                }
+                output($"{set.Features.Count} features, {set.Assets().Count()} assets, {set.AllLinks().Count()} links, {set.Flags.Count} flags");
                 return 0;
             }
             case "export":
             {
                 if (!File.Exists(DatabasePath)) throw new InvalidOperationException($"{Rel(DatabasePath)} does not exist: run catalog build");
-                using var connection = new Microsoft.Data.Sqlite.SqliteConnection($"Data Source={DatabasePath};Pooling=False");
-                connection.Open();
-                var exported = CatalogStore.Export(connection);
+                var exported = CatalogSync.Read(DatabasePath) ?? throw new InvalidOperationException($"{Rel(DatabasePath)} cannot be read");
                 if (DryRun)
                 {
                     output("export (dry run): " + string.Join(", ", exported.Texts().Keys));
@@ -626,6 +653,7 @@ public sealed class MediaCli
             {
                 var committed = Path.Combine(root, config.Catalog.Directory, CatalogSet.FeaturesFile);
                 var findings = CatalogValidator.Validate(set, files, File.Exists(committed) ? File.ReadAllText(committed).Replace("\r\n", "\n", StringComparison.Ordinal) : null);
+                findings.AddRange(CatalogSync.Check(root, config, set));
                 foreach (var f in findings.Take(Has("--all") ? int.MaxValue : 60)) output(f.ToString());
                 output($"catalog validate: {findings.Count(f => f.Severity == "error")} error(s), {findings.Count(f => f.Severity == "warning")} warning(s); {set.Features.Count} features, {set.Tutorials.Count} tutorials");
                 return findings.Any(f => f.Severity == "error") ? 1 : 0;
