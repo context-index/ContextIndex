@@ -103,8 +103,8 @@ curl -X POST \
 
 | | |
 |---|---|
-| Πρόσβαση | Συνεδρία: συνδεδεμένος χρήστης. Τα τελικά σημεία ενός έργου ελέγχουν επίσης το δικαίωμα πρόσβασης σε αυτό το έργο ([ποιος μπορεί να καλέσει τι](../authentication#who-may-call-what)). |
-| Έλεγχος ταυτότητας | Μόνο συνεδρία προγράμματος περιήγησης (cookie `ContextIndex.Auth`): τα κλειδιά API και τα tokens OAuth λαμβάνουν `403` |
+| Πρόσβαση | Συνεδρία: ένας συνδεδεμένος χρήστης ή ένα κλειδί API με το εύρος `write`. Τα τελικά σημεία ενός έργου ελέγχουν επίσης το δικαίωμα σε αυτό το έργο ([ποιος μπορεί να καλεί τι](../authentication#who-may-call-what)). |
+| Έλεγχος ταυτότητας | Κλειδί API στο `X-Api-Key`· `Authorization: Bearer` με κλειδί API (`cix_…`) ή token πρόσβασης OAuth (εύρος `contextindex.read`)· συνεδρία προγράμματος περιήγησης (cookie `ContextIndex.Auth`)· Τα κλειδιά API απαιτούν το εύρος `write`· τα tokens πρόσβασης OAuth λαμβάνουν `403` |
 | Κεφαλίδα CSRF | `X-Requested-With: ContextIndex` με τη συνεδρία προγράμματος περιήγησης ([γιατί](../authentication#the-csrf-header)) |
 | Όριο ρυθμού αιτημάτων | [API](../versioning#rate-limits): ανά κλειδί API, διαφορετικά ανά χρήστη, διαφορετικά ανά διεύθυνση πελάτη |
 
@@ -131,7 +131,7 @@ curl -X POST \
 
 ```bash
 curl -X POST \
-  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   -H "X-Requested-With: ContextIndex" \
   "http://127.0.0.1:5184/api/v1/manage/runs/3f9c2a7e-5b1d-4c8e-9a6f-2d7b8e1c4a90/pause"
 ```
@@ -142,8 +142,8 @@ curl -X POST \
 
 | | |
 |---|---|
-| Πρόσβαση | Συνεδρία: συνδεδεμένος χρήστης. Τα τελικά σημεία ενός έργου ελέγχουν επίσης το δικαίωμα πρόσβασης σε αυτό το έργο ([ποιος μπορεί να καλέσει τι](../authentication#who-may-call-what)). |
-| Έλεγχος ταυτότητας | Μόνο συνεδρία προγράμματος περιήγησης (cookie `ContextIndex.Auth`): τα κλειδιά API και τα tokens OAuth λαμβάνουν `403` |
+| Πρόσβαση | Συνεδρία: ένας συνδεδεμένος χρήστης ή ένα κλειδί API με το εύρος `write`. Τα τελικά σημεία ενός έργου ελέγχουν επίσης το δικαίωμα σε αυτό το έργο ([ποιος μπορεί να καλεί τι](../authentication#who-may-call-what)). |
+| Έλεγχος ταυτότητας | Κλειδί API στο `X-Api-Key`· `Authorization: Bearer` με κλειδί API (`cix_…`) ή token πρόσβασης OAuth (εύρος `contextindex.read`)· συνεδρία προγράμματος περιήγησης (cookie `ContextIndex.Auth`)· Τα κλειδιά API απαιτούν το εύρος `write`· τα tokens πρόσβασης OAuth λαμβάνουν `403` |
 | Κεφαλίδα CSRF | `X-Requested-With: ContextIndex` με τη συνεδρία προγράμματος περιήγησης ([γιατί](../authentication#the-csrf-header)) |
 | Όριο ρυθμού αιτημάτων | [API](../versioning#rate-limits): ανά κλειδί API, διαφορετικά ανά χρήστη, διαφορετικά ανά διεύθυνση πελάτη |
 
@@ -170,7 +170,7 @@ curl -X POST \
 
 ```bash
 curl -X POST \
-  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   -H "X-Requested-With: ContextIndex" \
   "http://127.0.0.1:5184/api/v1/manage/runs/3f9c2a7e-5b1d-4c8e-9a6f-2d7b8e1c4a90/resume"
 ```

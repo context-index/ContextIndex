@@ -32,6 +32,10 @@ public static class IndexingCommands
                      "and the run's counters (files discovered, added, changed, deleted, skipped, chunks written and embedded, entities, relations).");
         yield return Api.Send("runs cancel", "<run>", "Cancel a queued or running indexing run.", "POST /api/v1/manage/runs/{runId}/cancel", ["indexing.run-cancelled"],
             c => $"api/v1/manage/runs/{E(c.Argument(0, "run id"))}/cancel");
+        yield return Api.Send("runs pause", "<run>", "Pause a running or queued indexing run: its in-flight work is written and it keeps its state (runs resume continues it).", "POST /api/v1/manage/runs/{runId}/pause", ["indexing.run-paused"],
+            c => $"api/v1/manage/runs/{E(c.Argument(0, "run id"))}/pause");
+        yield return Api.Send("runs resume", "<run>", "Resume a paused indexing run where it stopped, without redoing finished work.", "POST /api/v1/manage/runs/{runId}/resume", ["indexing.run-resumed"],
+            c => $"api/v1/manage/runs/{E(c.Argument(0, "run id"))}/resume");
         yield return Api.Send("runs retry-failed", "<run>", "Queue a run that re-reads the files that failed in a run.", "POST /api/v1/monitoring/indexing/runs/{runId}/retry-failed",
             ["indexing.run-queued"], c => RemoteApi.Query($"api/v1/monitoring/indexing/runs/{E(c.Argument(0, "run id"))}/retry-failed", ("fullRebuild", c.Has("full") ? true : null)),
             options: [CliOption.Flag("full", "Re-read every file of the project.")], confirm: c => $"Retry the failed files of run {c.Argument(0, "run id")}?");

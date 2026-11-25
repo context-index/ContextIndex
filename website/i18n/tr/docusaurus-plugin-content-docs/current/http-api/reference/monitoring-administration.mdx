@@ -1095,6 +1095,9 @@ Bu sayfadaki istek ve yanıtların JSON nesneleri. Özellik adları `camelCase` 
 | `startedAt` | dize (date-time) | hayır |  |
 | `updatedAt` | dize (date-time) | hayır |  |
 | `counters` | [`IndexRunCounters`](#schema-indexruncounters), null olabilir | hayır |  |
+| `stages` | [`IndexStageProgress`](#schema-indexstageprogress) dizisi | hayır |  |
+| `overallPercent` | sayı (double), null olabilir | hayır |  |
+| `etaSeconds` | sayı (double), null olabilir | hayır |  |
 | `percent` | sayı (double) | hayır |  |
 
 ### `IndexRunCounters` {#schema-indexruncounters}

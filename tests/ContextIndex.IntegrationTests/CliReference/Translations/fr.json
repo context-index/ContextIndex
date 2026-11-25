@@ -628,5 +628,7 @@
   "Why the seat is released (at most 500 characters).": "Pourquoi le poste est libéré (500 caractères au plus).",
   "Report the release to the license service (the default when the license names one).": "Signaler la libération au service de licences (par défaut lorsque la licence en indique un).",
   "Do not report the release online (send the receipt yourself).": "Ne pas signaler la libération en ligne (envoyez vous-même le reçu).",
-  "Write a deactivation receipt created earlier (to send it again).": "Écrire un reçu de désactivation créé précédemment (pour l'envoyer à nouveau)."
+  "Write a deactivation receipt created earlier (to send it again).": "Écrire un reçu de désactivation créé précédemment (pour l'envoyer à nouveau).",
+  "Pause a running or queued indexing run: its in-flight work is written and it keeps its state (runs resume continues it).": "Mettre en pause une exécution d'indexation en cours ou en file d'attente : le travail en cours est écrit et l'exécution conserve son état (runs resume la poursuit).",
+  "Resume a paused indexing run where it stopped, without redoing finished work.": "Reprendre une exécution d'indexation en pause là où elle s'est arrêtée, sans refaire le travail terminé."
 }
