@@ -183,6 +183,35 @@ Other scripts fall back to the system fonts. Text that is not code or an identif
 - Punctuation of the language: Spanish `¿…?`, Greek `;` as question mark, Arabic `؟ ؛ ،`, French non-breaking space before
   `: ; ? !` in the UI texts, "…" where English has it.
 - Keep the terminology of the existing translations (project, source folder, index run, entity, evidence, chunk, embedding …).
+  **Arabic** has its own style rules below.
+
+### Arabic style {#arabic-style}
+
+The Arabic interface must read as if it was written in Arabic, not translated word by word from English:
+
+- **"Code"** is "الكود البرمجي" at its first mention in a text and "الكود" after that; **"source code"** is "الكود المصدري".
+  Never "شيفرة" in any form (الشيفرة، الشيفرة البرمجية، الشيفرة المصدرية، شيفرته): `TranslationStyleTests` fails on it. Very
+  short labels where space is tight may use "الكود" or "كود" alone (the kind chip "كود", the button "نسخ الكود", "{0} كود").
+  "الكود" is masculine: adjectives, verbs and pronouns agree with it ("الكود المصدري متاح"، "الكود البرمجي والتوثيق
+  المفهرسَين"، "كوده المصدري").
+- **No literal possessives.** Do not translate "your" mechanically: no "الخاص بك / الخاصة بك", no "كودك", "شيفرتك",
+  "وكيلك". Drop the possessive when the context is clear ("ربط وكلاء البرمجة"، "أضف أول مشروع"، "اسم المستخدم"); keep an attached
+  pronoun only where ownership matters (your projects as opposed to other users' projects: "مشاريعك"، "محادثاتك"، "كلمة مرورك").
+- **Verbal sentences.** Prefer a verb over "تم + verbal noun" in messages: "حُفظت الإعدادات"، "أُنشئ المشروع"، "أُبطل المفتاح"
+  instead of "تم حفظ / تم إنشاء / تم إبطال". Prefer a verb or a relative clause over "بواسطة" ("يستخدمه" for "Used by",
+  "طلبه" for "Requested by").
+- **Natural connectors.** Join related statements with "و" "ف" "لذا" "إذ" "لكن" instead of lining them up with colons and
+  semicolons; avoid "كـ" for "as" ("بوصفه"، "في صورة"), "بشكل + adjective" (use the adverb: "تطابقًا تامًا"، "على نحو سليم")
+  and "بدون" (use "دون").
+- **Labels are short.** Buttons and menu items are verbal nouns ("حذف"، "حفظ"، "تعيينه افتراضيًا"); status chips are adjectives
+  that agree with what they describe ("ناجح"، "فاشل"، "ملغى"; a job or a database: "مكتملة"، "فاشلة"). Do not add words a
+  button does not need.
+- **Modern Standard Arabic** only, no colloquial forms; the masculine singular second person when the user is addressed.
+- **Consistent terms**: "الرسم البياني للمعرفة / للملفات" (not "رسم المعرفة البياني")، "الملف التعريفي" for a profile (never
+  "الملف الشخصي" for an embedding profile)، "تشغيل الفهرسة" / "تشغيلات الفهرسة" for index runs، "خارج الخدمة" for a retired
+  database، "البناء" for a build and "الإصدار" for a release، "عوامل التصفية" for filters، "الإحصاءات"، "المعلمات" for parameters.
+- Keep every plural form grammatical (one and two as words, the counted noun in the case the sentence needs) and reorder the
+  placeholders for natural word order.
 
 ## Adding or changing a text {#adding-or-changing-a-text}
 
@@ -191,8 +220,9 @@ Other scripts fall back to the system fonts. Text that is not code or an identif
    when a language misses a key, has an extra key, an empty value or different placeholders.
 3. Use the text in the component through `L["Key"]` or `L["Key", argument]` (`@inject IStringLocalizer<SharedResource> L`). Never
    write English text into markup: `LocalizationTests` fails on it (product and protocol names are on a short allow-list). `TranslationStyleTests`
-   fails when a translation keeps English prose, a language mixes forms of address, or Spanish, Greek or Arabic miss their own
-   question marks (Arabic also its comma and semicolon).
+   fails when a translation keeps English prose, a language mixes forms of address, Spanish, Greek or Arabic miss their own
+   question marks (Arabic also its comma and semicolon), or Arabic uses "شيفرة" instead of "الكود" (see
+   [Arabic style](#arabic-style)).
 4. Run the resource checks:
 
    ```bash
