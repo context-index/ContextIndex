@@ -449,6 +449,8 @@ disponível</span>:
 - <span class="ci-ui">Mudar o espaço vetorial e voltar a gerar tudo</span>: o perfil passa para um espaço vetorial do dispositivo
   disponível; os vetores anteriores são mantidos durante 30 dias, e voltar atrás reutiliza-os.
 
+**O limiar.** A predefinição 0,999 trata como iguais os dispositivos cujos vetores coincidem em pelo menos 0,999 (cosseno mínimo sobre os textos de teste): os modelos fp32 e fp16 atingem 0,99999 ou mais, e o EmbeddingGemma de 4 bits atinge cerca de 0,9995 com texto real (na RTX 5080), pelo que com a predefinição passa sem interrupção entre o CPU e a GPU; os modelos int8 (cerca de 0,998) não. Para uma separação estrita, aumente <span class="ci-ui">Limiar de coerência (cosseno mínimo)</span> para **0,9999**: nesse caso só os modelos fp32 e fp16 contam como coerentes, e os modelos de 4 bits e int8 mantêm o dispositivo que criou os seus vetores (ou seguem a política acima). Valores inferiores a 0,999 aceitam mais diferença entre os vetores; o intervalo permitido vai de 0,9 a 0,999999. API: `PUT /api/v1/admin/embedding-hardware/consistency` com `{"threshold": 0.9999}`.
+
 Vetores de dispositivos diferentes nunca são misturados. Cada linha de perfil mostra onde os seus vetores foram criados, a coerência medida
 de cada dispositivo e o estado (em pausa, a marcar, a mudar); <span class="ci-ui">Voltar a gerar em …</span> no seu menu "⋯" move um
 espaço vetorial de forma deliberada. A página da indexação mostra <span class="ci-ui">Embeddings em pausa para manter os vetores

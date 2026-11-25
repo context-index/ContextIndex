@@ -445,6 +445,8 @@ seçim vektörleri üreten cihazı korur ve bir geri dönüş (GPU arızalandı,
 - <span class="ci-ui">Vektör uzayını değiştir ve her şeyi yeniden göm</span>: profil mevcut cihazın vektör uzayına geçer; önceki
   vektörler 30 gün saklanır ve geri dönüş onları yeniden kullanır.
 
+**Eşik.** Varsayılan 0,999, vektörleri en az 0,999 oranında örtüşen cihazları (sınama metinleri üzerinden en düşük kosinüs) aynı sayar: fp32 ve fp16 modeller 0,99999 ve üzerine ulaşır, 4 bit EmbeddingGemma gerçek metinde yaklaşık 0,9995'e ulaşır (RTX 5080'de) ve bu yüzden varsayılanla CPU ile GPU arasında kesintisiz geçer; int8 modeller (yaklaşık 0,998) geçemez. Katı ayrım için <span class="ci-ui">Tutarlılık eşiği (en düşük kosinüs)</span> değerini **0,9999**'a yükseltin: o zaman yalnızca fp32 ve fp16 modeller tutarlı sayılır, 4 bit ve int8 modeller ise vektörlerini üreten cihazı korur (ya da yukarıdaki ilkeye uyar). 0,999'un altındaki değerler vektörler arasında daha fazla farka izin verir; izin verilen aralık 0,9 ile 0,999999 arasıdır. API: `{"threshold": 0.9999}` ile `PUT /api/v1/admin/embedding-hardware/consistency`.
+
 Farklı cihazların vektörleri asla karıştırılmaz. Her profil satırı, vektörlerinin nerede üretildiğini, her cihazın ölçülen tutarlılığını
 ve durumu (duraklatıldı, işaretleniyor, değişiyor) gösterir; "⋯" menüsündeki <span class="ci-ui">… üzerinde yeniden göm</span> bir vektör
 uzayını bilinçli olarak taşır. Dizinleme çalıştırması sayfası <span class="ci-ui">Vektörlerin tutarlı kalması için gömme
