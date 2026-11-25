@@ -25,6 +25,12 @@ public sealed record EmbeddingRunResult(int Embedded, long Pending, string? Mess
     public VectorIndexStatus? VectorIndex { get; init; }
     /// <summary>Where the vectors were computed ("gpu: NVIDIA …", "cpu", ...; null when nothing was embedded).</summary>
     public string? Device { get; init; }
+    /// <summary>
+    /// The provider paused embedding (<see cref="EmbeddingPausedException"/>: the device at hand would produce other vectors than the profile's
+    /// vector space): the stage stopped without a failure, the remaining chunks stay pending and are embedded when the device is back (the
+    /// provider queues an indexing run then). The reason is in <see cref="EmbeddingRunResult.Message"/>.
+    /// </summary>
+    public bool Paused { get; init; }
     /// <summary>Device kind of the executors that computed vectors (<see cref="EmbeddingDeviceKinds"/>; null when nothing was embedded).</summary>
     public string? DeviceKind { get; init; }
     /// <summary>Sessions (batches in flight) per executor the stage used, and whether the number was chosen automatically.</summary>
@@ -155,12 +161,30 @@ public sealed class EmbeddingIndexer(IKnowledgeIndexWriter writer, IEmbeddingSer
         try
         {
             var provider = await embeddingService.GetProviderForProjectAsync(projectId, cancellationToken);
-            return (provider as IEmbeddingDeviceInfo)?.DeviceKind ?? EmbeddingDeviceKinds.Unknown;
+            if (provider is IEmbeddingDeviceInfo device) return device.DeviceKind;
+            if (provider is not IEmbeddingCapacity capacity) return EmbeddingDeviceKinds.Unknown;
+            if ((await provider.CheckAvailabilityAsync(cancellationToken)).Available) await LoadAsync(provider, projectId, cancellationToken);
+            return capacity.OnGpu ? EmbeddingDeviceKinds.Gpu : EmbeddingDeviceKinds.Cpu;
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
             logger.LogDebug(ex, "Could not determine the embedding device of {Project}", projectId);
             return EmbeddingDeviceKinds.Unknown;
+        }
+    }
+
+    /// <summary>
+    /// Loads a local model that reports its capacity (<see cref="IEmbeddingCapacity"/>) before its device and session pool are read: it loads
+    /// on its first call, and before that it reports the CPU and one call at a time. One short query does it (queries are never paused and are
+    /// not indexing work); a model already on a GPU is not called.
+    /// </summary>
+    private async Task LoadAsync(IEmbeddingProvider provider, string projectId, CancellationToken cancellationToken)
+    {
+        if (provider is not IEmbeddingCapacity { OnGpu: false }) return;
+        try { await provider.EmbedAsync(["device probe"], EmbeddingPurpose.Query, cancellationToken); }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            logger.LogDebug(ex, "The embedding model of {Project} could not be loaded ahead of the embedding stage", projectId);
         }
     }
 
@@ -189,6 +213,7 @@ public sealed class EmbeddingIndexer(IKnowledgeIndexWriter writer, IEmbeddingSer
             return new EmbeddingRunResult(0, waiting, $"Embedding model unavailable: {availability.Message}", true);
         }
 
+        await LoadAsync(provider, projectId, cancellationToken);
         var executors = CreateExecutors(provider, options.Sessions);
         var choice = EmbeddingSchedulerResolver.Resolve(options.SchedulerId, engine ?? new EmptyIndexingEngineSource());
         if (choice.FallbackReason is not null) logger.LogWarning("{Reason}", choice.FallbackReason);
@@ -228,6 +253,13 @@ public sealed class EmbeddingIndexer(IKnowledgeIndexWriter writer, IEmbeddingSer
             SessionsAutomatic = options.Sessions.SessionsPerDevice is null,
             Seconds = meter.Elapsed.TotalSeconds,
         };
+        if (result.Paused)
+        {
+            meter.SetNote(result.Message);
+            meter.Finish(IndexStageStates.Paused);
+            context.VectorIndex.Finish(IndexStageStates.Skipped);
+            return result;
+        }
         if (result.Degraded)
         {
             meter.Finish(IndexStageStates.Failed);
@@ -391,6 +423,9 @@ public sealed class EmbeddingIndexer(IKnowledgeIndexWriter writer, IEmbeddingSer
         });
         private readonly SemaphoreSlim slots = new(executors.Sum(e => e.Max));
         private readonly CancellationTokenSource failed = new();
+        /// <summary>Stops handing out work when the provider paused embedding (the vectors computed so far are still stored).</summary>
+        private readonly CancellationTokenSource paused = new();
+        private string? pausedReason;
         private TaskCompletionSource stored = new(TaskCreationOptions.RunContinuationsAsynchronously);
         private Exception? failure;
         private long done;
@@ -402,7 +437,7 @@ public sealed class EmbeddingIndexer(IKnowledgeIndexWriter writer, IEmbeddingSer
 
         public async Task<EmbeddingRunResult> ExecuteAsync(CancellationToken cancellationToken)
         {
-            using var work = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, failed.Token);
+            using var work = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, failed.Token, paused.Token);
             var fetch = Task.Run(() => FetchAsync(work.Token), CancellationToken.None);
             var dispatch = Task.Run(() => DispatchAsync(work.Token), CancellationToken.None);
             // The writer stores every computed vector even after a cancellation (a pause keeps the in-flight work); only a failure stops it.
@@ -415,6 +450,11 @@ public sealed class EmbeddingIndexer(IKnowledgeIndexWriter writer, IEmbeddingSer
                 return new EmbeddingRunResult((int)Math.Min(int.MaxValue, done), remaining, message, true, tokens);
             }
             cancellationToken.ThrowIfCancellationRequested();
+            if (Volatile.Read(ref pausedReason) is { } reason)
+            {
+                var waiting = await writer.CountPendingEmbeddingsAsync(provider.ModelKey, [projectId], CancellationToken.None);
+                return new EmbeddingRunResult((int)Math.Min(int.MaxValue, done), waiting, reason, false, tokens) { Paused = true };
+            }
             return new EmbeddingRunResult((int)Math.Min(int.MaxValue, done), 0, null, false, tokens);
         }
 
@@ -566,7 +606,8 @@ public sealed class EmbeddingIndexer(IKnowledgeIndexWriter writer, IEmbeddingSer
                 {
                     call = await executor.Executor.EmbedPassagesAsync(texts, token);
                 }
-                catch (Exception ex) when (ex is not OperationCanceledException && ex is not InvalidDataException && !token.IsCancellationRequested)
+                catch (Exception ex) when (ex is not OperationCanceledException && ex is not InvalidDataException && ex is not EmbeddingPausedException
+                                           && !token.IsCancellationRequested)
                 {
                     // One retry for transient failures (a server that dropped the connection, a busy device); storing is idempotent.
                     logger.LogWarning(ex, "Embedding a batch of {Count} texts on {Executor} failed; retrying once", texts.Count, executor.Executor.Id);
@@ -581,6 +622,16 @@ public sealed class EmbeddingIndexer(IKnowledgeIndexWriter writer, IEmbeddingSer
             catch (OperationCanceledException)
             {
                 Release(batch);
+            }
+            catch (EmbeddingPausedException ex)
+            {
+                // Not a failure: the provider waits for its device; stop handing out work and keep what was computed.
+                Release(batch);
+                if (Interlocked.CompareExchange(ref pausedReason, ex.Message, null) is null)
+                {
+                    logger.LogInformation("Embedding of {Project} paused by the provider: {Reason}", projectId, ex.Message);
+                    paused.Cancel();
+                }
             }
             catch (Exception ex)
             {

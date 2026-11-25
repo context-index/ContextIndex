@@ -211,7 +211,8 @@ public sealed class IndexingPipeline(
             run.TokensEmbedded += embedding.Tokens;
             run.EmbeddingsPending = (int)Math.Min(int.MaxValue, embedding.Pending);
             if (embedding.Message is not null)
-                state.Diagnostic(null, null, "embed", "embeddings", embedding.Degraded ? DiagnosticSeverity.Warning : DiagnosticSeverity.Info, embedding.Message);
+                state.Diagnostic(null, null, "embed", "embeddings", embedding.Degraded ? DiagnosticSeverity.Warning : DiagnosticSeverity.Info,
+                    embedding.Paused ? embedding.Message + " The pending chunks are embedded when the device is back (a run is queued then)." : embedding.Message);
             if (embedding.SchedulerFallback is not null)
             {
                 state.Diagnostic(null, null, "embed", "scheduler", DiagnosticSeverity.Warning, embedding.SchedulerFallback);

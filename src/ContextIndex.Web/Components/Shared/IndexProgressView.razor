@@ -70,6 +70,10 @@
                             <span class="ci-muted">@L["QueuedItems", stage.QueueDepth]</span>
                         }
                     </div>
+                    @if (stage.Note is { Length: > 0 } note)
+                    {
+                        <div class="ci-stage-note" data-testid="@($"stage-note-{stage.Stage}")">@note</div>
+                    }
                     <ProgressBar Size="ControlSize.Small" Value="StagePercent(stage)" Label="@StageLabel(stage.Stage)" Tone="@StageTone(stage.State)"
                                  Animated="@(stage.State == IndexStageStates.Running)" ValueText="@StageValueText(stage)" TestId="@($"stage-bar-{stage.Stage}")" />
                     @if (Detailed && stage.Workers.Count > 0)
@@ -112,7 +116,7 @@
 
     private IEnumerable<IndexStageProgress> VisibleStages => Progress.Stages.Where(s => Detailed
         ? s.State is not (IndexStageStates.Pending or IndexStageStates.Skipped)
-        : s.State is IndexStageStates.Running or IndexStageStates.Waiting);
+        : s.State is IndexStageStates.Running or IndexStageStates.Waiting or IndexStageStates.Paused);
 
     private string PhaseLabel => Localized("Phase_" + Progress.Phase, Progress.Phase);
 
@@ -148,6 +152,7 @@
         IndexStageStates.Done => Tone.Success,
         IndexStageStates.Failed => Tone.Error,
         IndexStageStates.Waiting => Tone.Neutral,
+        IndexStageStates.Paused => Tone.Warning,
         _ => Tone.Info,
     };
 

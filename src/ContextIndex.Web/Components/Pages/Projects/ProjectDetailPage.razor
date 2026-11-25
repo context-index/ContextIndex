@@ -145,14 +145,14 @@ else
                          HelperText="@OverrideHint(ContextIndex.Modules.Indexing.Pipeline.PipelineConfig.AutomaticParseWorkers.ToString(System.Globalization.CultureInfo.CurrentCulture))"
                          Error="@ErrorFor("IndexingParseWorkers")" Id="project-parse-workers" />
             <NumberField TValue="int?" @bind-Value="edit.EmbeddingSessionsPerDevice" Label="@L["EmbeddingSessionsPerDevice"]" Min="0" Max="16" ReadOnly="@(!canManage)"
-                         HelperText="@OverrideHint(ContextIndex.Modules.Indexing.Engine.ProviderEmbeddingExecutorFactory.AutomaticSessions().ToString(System.Globalization.CultureInfo.CurrentCulture))"
+                         HelperText="@OverrideHint(ContextIndex.Modules.Indexing.Engine.ProviderEmbeddingExecutorFactory.AutomaticBatches(projectProvider).ToString(System.Globalization.CultureInfo.CurrentCulture))"
                          Error="@ErrorFor("EmbeddingSessionsPerDevice")" Id="project-embedding-sessions" />
             <NumberField TValue="int?" @bind-Value="edit.EmbeddingBatchSize" Label="@L["EmbeddingBatchSize"]" Min="0" Max="1024" ReadOnly="@(!canManage)"
                          HelperText="@OverrideHint(L["AutomaticModelBatch"])" Error="@ErrorFor("EmbeddingBatchSize")" Id="project-embedding-batch" />
             <NumberField TValue="int?" @bind-Value="edit.EmbeddingQueueDepth" Label="@L["EmbeddingQueueDepth"]" Min="0" Max="64" ReadOnly="@(!canManage)"
                          HelperText="@OverrideHint("4")" Error="@ErrorFor("EmbeddingQueueDepth")" Id="project-embedding-queue" />
         </div>
-        @if (edit.EmbeddingSessionsPerDevice is > 0 and var sessions && sessions > ContextIndex.Modules.Indexing.Engine.ProviderEmbeddingExecutorFactory.AutomaticSessions(new(null, 1, 16)))
+        @if (edit.EmbeddingSessionsPerDevice is > 0 and var sessions && sessions > ContextIndex.Modules.Indexing.Engine.ProviderEmbeddingExecutorFactory.ModelSessions(projectProvider))
         {
             <Callout Tone="Tone.Warning" Dense="true" Live="true" data-testid="sessions-memory-warning">@SessionsWarning(sessions)</Callout>
         }
@@ -393,6 +393,8 @@ else
             // The form is shown even when the model choices or the index status fail to load (reported as a toast).
             var (all, profileList, loadedChoices) = await WithServicesAsync(async (sp, ct) =>
                 (await sp.Get<ProjectService>().ListAsync(scope, ct), await sp.Get<IEmbeddingProfileStore>().ListAsync(ct), await LoadChoicesAsync(sp, scope, id, manage, ct)));
+            try { projectProvider = await WithServicesAsync((sp, ct) => sp.Get<IEmbeddingService>().GetProviderForProjectAsync(id, ct)); }
+            catch (Exception) when (!Aborted.IsCancellationRequested) { projectProvider = null; /* only the "automatic" hint depends on it */ }
             allProjects = all.Select(p => ProjectService.ForCaller(scope, p)).ToList();
             profiles = profileList;
             (choices, pendingByChoice) = loadedChoices;
@@ -459,8 +461,10 @@ else
     private string OverrideHint(string automatic) => L["ProjectOverrideHint", automatic];
 
     private string SessionsWarning(int sessions) => L["EmbeddingSessionsMemoryWarning", sessions,
-        ContextIndex.Modules.Indexing.Engine.ProviderEmbeddingExecutorFactory.AutomaticSessions(new(null, 1, 16)),
-        (ContextIndex.Modules.Indexing.Engine.ProviderEmbeddingExecutorFactory.AvailableMemoryBytes() / 1024d / 1024 / 1024).ToString("N1", System.Globalization.CultureInfo.CurrentCulture)];
+        ContextIndex.Modules.Indexing.Engine.ProviderEmbeddingExecutorFactory.ModelSessions(projectProvider)];
+
+    /// <summary>The project's embedding provider (its sessions decide "automatic"); null without one or when it could not be loaded.</summary>
+    private IEmbeddingProvider? projectProvider;
 
     private static Project Clone(Project p) => new()
     {

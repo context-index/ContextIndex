@@ -6159,10 +6159,10 @@
   <data name="EmbeddingBatchSizeHint" xml:space="preserve"><value>0 = the model's preferred size. Batches are sorted by text length.</value></data>
   <data name="EmbeddingQueueDepth" xml:space="preserve"><value>Batches prepared ahead</value></data>
   <data name="EmbeddingQueueDepthHint" xml:space="preserve"><value>0 = automatic (4). The model never waits for the database.</value></data>
-  <data name="EmbeddingSessionsPerDevice" xml:space="preserve"><value>Model sessions per device</value></data>
-  <data name="EmbeddingSessionsPerDeviceHint" xml:space="preserve"><value>Batches computed at the same time on one device (0 = automatic by free memory, between the minimum and maximum). Each session costs memory.</value></data>
-  <data name="EmbeddingSessionsMin" xml:space="preserve"><value>Minimum sessions</value></data>
-  <data name="EmbeddingSessionsMax" xml:space="preserve"><value>Maximum sessions</value></data>
+  <data name="EmbeddingSessionsPerDevice" xml:space="preserve"><value>Embedding batches in flight</value></data>
+  <data name="EmbeddingSessionsPerDeviceHint" xml:space="preserve"><value>Batches handed to the embedding model at the same time (0 = automatic: as many as the model has sessions, between the minimum and maximum; 1 on the CPU). The model's sessions per GPU are set on its Hardware tab (Sessions per GPU).</value></data>
+  <data name="EmbeddingSessionsMin" xml:space="preserve"><value>Automatic: at least</value></data>
+  <data name="EmbeddingSessionsMax" xml:space="preserve"><value>Automatic: at most</value></data>
   <data name="EmbeddingScheduler" xml:space="preserve"><value>Embedding scheduler</value></data>
   <data name="EmbeddingSchedulerHint" xml:space="preserve"><value>core.default distributes batches over the sessions. A licensed indexing-engine plugin (several GPUs) brings its own; without it the built-in one is used.</value></data>
   <data name="VectorIndexDeferredBuild" xml:space="preserve"><value>Build the PostgreSQL vector index after the bulk load</value></data>
@@ -6185,5 +6185,6 @@
   <data name="ProjectOverrideHint" xml:space="preserve"><value>Empty: the global setting. 0: automatic (here: {0}).</value></data>
   <data name="AutomaticModelBatch" xml:space="preserve"><value>the model's preferred size</value></data>
   <data name="ParseWorkersPerProjectHint" xml:space="preserve"><value>Projects can override it on their page.</value></data>
-  <data name="EmbeddingSessionsMemoryWarning" xml:space="preserve"><value>{0} sessions is more than automatic picks on this machine now ({1}); free memory: {2} GB. Each session needs memory for its batches (and, on a GPU, its own copy of the model). If it does not fit, the run slows down or the model falls back to fewer sessions; nothing is lost. Choose 0 (automatic) if unsure.</value></data>
+  <data name="EmbeddingSessionsMemoryWarning" xml:space="preserve"><value>{0} batches in flight is more than the model computes at once now ({1} sessions); the extra batches wait for a free session and keep their texts in memory meanwhile. More sessions (and the video memory they take) are set on the model's Hardware tab. Choose 0 (automatic) if unsure.</value></data>
+  <data name="StageState_paused" xml:space="preserve"><value>paused — waiting for its device</value></data>
 </root>

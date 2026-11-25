@@ -424,7 +424,7 @@ public sealed class PluginRuntime : IPluginAnalyzerSource
             .Concat(loaded.DiagramParsers.Select(a => "diagram:" + a.Id))
             .Concat(loaded.FragmentAnalyzers.Select(a => "fragment:" + a.Id))
             .Concat(loaded.PlacementStrategies.Select(a => "placement:" + a.Id))
-            .Concat(loaded.EmbeddingPlacementStrategies.Select(a => "embedding-placement:" + a.Id));
+            .Concat(loaded.EmbeddingPlacementStrategies.Select(a => "embedding-placement:" + a.Id))
             .Concat(loaded.EmbeddingSchedulers.Select(a => "scheduler:" + a.Id));
         var clash = mine.FirstOrDefault(ids.Contains);
         return clash is null ? null : $"Analyzer '{clash}' is already provided by another active plugin. Revoke that plugin first.";
@@ -469,6 +469,7 @@ public sealed class PluginRuntime : IPluginAnalyzerSource
             .OrderBy(e => e.RelativePath, StringComparer.Ordinal)
             .SelectMany(e => e.Loaded!.EmbeddingPlacementStrategies.Select(s => new PluginEmbeddingPlacementContribution(e.PluginId ?? e.RelativePath,
                 e.DisplayName ?? e.PluginId ?? e.RelativePath, e.Version ?? "", s, e.Loaded.Host)))
+            .ToList();
         indexing = entries.Values
             .Where(e => e.State == PluginRuntimeState.Active && e.Loaded is not null && !e.RevokedPendingRestart
                         && (e.Loaded.EmbeddingSchedulers.Count > 0 || e.Loaded.ProgressObservers.Count > 0))

@@ -238,6 +238,8 @@ public static class IndexStageStates
     public const string Done = "done";
     public const string Skipped = "skipped";
     public const string Failed = "failed";
+    /// <summary>Paused by its device (the embedding provider waits for the device that matches the vector space); resumes by itself.</summary>
+    public const string Paused = "paused";
 }
 
 /// <summary>Live progress of one stage of a run: counters, throughput over the last seconds and the estimated time left.</summary>
@@ -257,6 +259,9 @@ public sealed record IndexStageProgress(string Stage, string State, long Done, l
     /// replica or session; workers a plugin's executors add appear here the same way). Empty for single-threaded stages.
     /// </summary>
     public IReadOnlyList<IndexWorkerProgress> Workers { get; init; } = [];
+
+    /// <summary>Why the stage is in its state (for example what a paused embedding stage waits for); null for none.</summary>
+    public string? Note { get; init; }
 }
 
 /// <summary>One worker of a stage: what it finished, how fast, and what it works on now.</summary>
