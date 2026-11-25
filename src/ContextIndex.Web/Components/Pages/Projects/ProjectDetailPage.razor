@@ -335,6 +335,12 @@ else
 
     protected override async Task OnParametersSetAsync()
     {
+        // Prerendering sends the skeleton at once; the interactive circuit loads the data (the project statistics can take seconds).
+        if (Prerendering)
+        {
+            loading = true;
+            return;
+        }
         if (loadedId == Id) return;
         await TryAsync(async () => mixingBlocked = await InBackgroundAsync(ct => MixingGuard.GetEffectivePolicyAsync(ct)) == WorktreeMixingPolicy.Block);
         loadedId = Id;
