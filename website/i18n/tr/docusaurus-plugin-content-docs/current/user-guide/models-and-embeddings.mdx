@@ -666,11 +666,11 @@ erişimi olmayan bir kapsayıcı, sayaçları olmayan bir GPU veya diğerlerinde
 kapalı</span> ya da başka bir sunucudaki model için <span class="ci-ui">Donanımı buradan görünmüyor.</span> Her satır her zaman gösterilir;
 böylece bir dizinleme çalışması başladığında veya bittiğinde hiçbir öğe yer değiştirmez.
 
-**Toplam ilerleme ve kalan süre.** Süren tüm dizinleme (veya bir modelin dizinleme çalışmaları) birlikte değerlendirilir: şu ana kadar
-bilinen tüm dosya ve embedding'lerden tamamlananlar. Kalan süre, her dizinleme çalışmasının o ana kadarki hızını kullanır; en yavaş çalışma
-belirleyicidir. Bir çalışmanın hızı henüz belli değilken <span class="ci-ui">kalan süre henüz bilinmiyor</span>, bir dakikanın altındaysa
-<span class="ci-ui">bir dakikadan az kaldı</span> gösterilir. Dizinleme çalışmaları dosyaları keşfettikçe toplamlar büyür; bu nedenle tahmin,
-çalışmalar ilerledikçe netleşir.
+**Toplam ilerleme ve kalan süre.** Süren tüm dizinleme (veya bir modelin dizinleme çalışmaları) birlikte değerlendirilir: her çalışmanın
+tamamının yüzdesi, çalışmanın gerçekten gerektirdiği işle (şimdiye kadarki süresi artı kalan süresi) ağırlıklandırılır; bu yüzden önünde
+saatlerce embedding olan bir çalışma, kaç küçük çalışma biterse bitsin çubuğu düşük tutar. Kalan süre her çalışmanın kendi tahminidir; en
+yavaş çalışma belirleyicidir. Bir çalışma hâlâ tahmin ederken <span class="ci-ui">kalan süre henüz bilinmiyor</span>, bir dakikanın
+altındaysa <span class="ci-ui">bir dakikadan az kaldı</span> gösterilir.
 
 **Değerlerin kaynağı.** Yeni bir yoklama yapılmaz: kartlar [sistem izleyicisi](./system-monitor) tarafından alınan en son örneği ve
 bellekteki sayaçları okur. GPU yükü ve bellek, işletim sistemi sayaçlarından (Windows, tüm üreticiler), NVML (NVIDIA) veya Linux

@@ -6112,7 +6112,11 @@
   <data name="OverallProgress" xml:space="preserve"><value>Gesamter Lauf</value></data>
   <data name="TimeLeft" xml:space="preserve"><value>noch etwa {0}</value></data>
   <data name="StageRate" xml:space="preserve"><value>{0}/s</value></data>
-  <data name="QueuedItems" xml:space="preserve"><value>{0} in der Warteschlange</value></data>
+  <data name="QueueReadyGpu" xml:space="preserve"><value>{0, plural, one {# Stapel} other {# Stapel}} (≈ {1, plural, one {# Text} other {# Texte}}) bereit für die GPU</value></data>
+  <data name="QueueReadyCpu" xml:space="preserve"><value>{0, plural, one {# Stapel} other {# Stapel}} (≈ {1, plural, one {# Text} other {# Texte}}) bereit für die CPU</value></data>
+  <data name="QueueReadyRemote" xml:space="preserve"><value>{0, plural, one {# Stapel} other {# Stapel}} (≈ {1, plural, one {# Text} other {# Texte}}) bereit für den Embedding-Server</value></data>
+  <data name="QueueReady" xml:space="preserve"><value>{0, plural, one {# Stapel} other {# Stapel}} (≈ {1, plural, one {# Text} other {# Texte}}) bereit für das Embedding-Modell</value></data>
+  <data name="EstimatingTimeLeft" xml:space="preserve"><value>Restzeit wird geschätzt…</value></data>
   <data name="ParseWorkerLabel" xml:space="preserve"><value>Worker {0}</value></data>
   <data name="EmbeddingSessionLabel" xml:space="preserve"><value>{0} · Sitzung {1}</value></data>
   <data name="Stage_scan" xml:space="preserve"><value>Scannen</value></data>

@@ -6112,7 +6112,11 @@
   <data name="OverallProgress" xml:space="preserve"><value>Exécution complète</value></data>
   <data name="TimeLeft" xml:space="preserve"><value>environ {0} restant</value></data>
   <data name="StageRate" xml:space="preserve"><value>{0}/s</value></data>
-  <data name="QueuedItems" xml:space="preserve"><value>{0} en attente</value></data>
+  <data name="QueueReadyGpu" xml:space="preserve"><value>{0, plural, one {# lot prêt} other {# lots prêts}} pour le GPU (≈ {1, plural, one {# texte} other {# textes}})</value></data>
+  <data name="QueueReadyCpu" xml:space="preserve"><value>{0, plural, one {# lot prêt} other {# lots prêts}} pour le CPU (≈ {1, plural, one {# texte} other {# textes}})</value></data>
+  <data name="QueueReadyRemote" xml:space="preserve"><value>{0, plural, one {# lot prêt} other {# lots prêts}} pour le serveur d’embeddings (≈ {1, plural, one {# texte} other {# textes}})</value></data>
+  <data name="QueueReady" xml:space="preserve"><value>{0, plural, one {# lot prêt} other {# lots prêts}} pour le modèle d’embeddings (≈ {1, plural, one {# texte} other {# textes}})</value></data>
+  <data name="EstimatingTimeLeft" xml:space="preserve"><value>estimation du temps restant…</value></data>
   <data name="ParseWorkerLabel" xml:space="preserve"><value>Processus {0}</value></data>
   <data name="EmbeddingSessionLabel" xml:space="preserve"><value>{0} · session {1}</value></data>
   <data name="Stage_scan" xml:space="preserve"><value>Analyse des dossiers</value></data>

@@ -670,10 +670,11 @@ acesso à GPU, uma GPU sem contadores ou uma GPU que não pode ser distinguida d
 ou <span class="ci-ui">O seu hardware não é visível a partir daqui.</span> para um modelo noutro servidor. Todas as linhas são sempre apresentadas,
 pelo que nada muda de posição quando uma execução começa ou termina.
 
-**Progresso combinado e tempo restante.** Toda a indexação em curso (ou as execuções de um modelo) é considerada em conjunto: ficheiros e embeddings concluídos face a todos os
-conhecidos até ao momento. O tempo restante usa o ritmo de cada execução até ao momento; a execução mais lenta determina o resultado. Aparece <span class="ci-ui">tempo restante ainda desconhecido</span>
-enquanto uma execução não tiver um ritmo calculado e <span class="ci-ui">falta menos de um minuto</span> abaixo de um minuto. Os totais aumentam à medida que as execuções descobrem ficheiros, pelo que
-a estimativa estabiliza à medida que avançam.
+**Progresso combinado e tempo restante.** Toda a indexação em curso (ou as execuções de um modelo) é considerada em conjunto: a percentagem
+de cada execução completa, ponderada pelo trabalho que a execução realmente demora (o tempo decorrido mais o tempo restante), pelo que uma
+execução com horas de embeddings pela frente mantém a barra baixa por muitas execuções pequenas que terminem. O tempo restante é a estimativa
+de cada execução; a execução mais lenta determina o resultado. Aparece <span class="ci-ui">tempo restante ainda desconhecido</span>
+enquanto uma execução ainda está a estimar e <span class="ci-ui">falta menos de um minuto</span> abaixo de um minuto.
 
 **De onde vêm os valores.** Não são efetuadas novas sondagens: os cartões leem a amostra mais recente do [monitor do sistema](./system-monitor) e
 os contadores em memória. A carga e a memória da GPU provêm dos contadores do sistema operativo (Windows, qualquer fabricante), de NVML (NVIDIA) ou da interface
