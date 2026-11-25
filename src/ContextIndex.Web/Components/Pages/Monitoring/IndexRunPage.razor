@@ -76,6 +76,13 @@
         {
             <Callout Tone="Tone.Error" Title="@L["RunError"]"><span class="ci-break">@run.Error</span></Callout>
         }
+        @if (log?.Items.FirstOrDefault(i => i.Message.Contains("Embedding paused", StringComparison.Ordinal)) is { } paused)
+        {
+            @* The vector-space guard kept the vectors consistent: the chunks stay pending and are embedded when the device is back. *@
+            <Callout Tone="Tone.Warning" Title="@L["EmbRunPausedTitle"]" data-testid="run-embedding-paused">
+                <ChildContent>@L["EmbRunPausedText"] <span class="ci-break ci-xs ci-text-2">@paused.Message</span></ChildContent>
+            </Callout>
+        }
         @if (retryResult is { } retry)
         {
             <Callout Tone="Tone.Info" Title="@L["RetryQueuedTitle"]" Live="true" data-testid="retry-result">

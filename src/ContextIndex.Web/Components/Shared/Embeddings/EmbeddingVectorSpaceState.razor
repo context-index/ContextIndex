@@ -1,0 +1,58 @@
+@using System.Globalization
+@using ContextIndex.Infrastructure.Embeddings
+@using ContextIndex.Modules.Chat.Runtime
+@inject IStringLocalizer<SharedResource> L
+@* A profile's vector space on the Hardware tab: the device that made its vectors, the state of the loaded model (paused, marking or switching)
+   and every device's measured consistency with it (minimum cosine of the probe texts; "one text per batch" where padded batches change the
+   vectors). Facts only; the actions (re-embed on another device) are in the row's menu. *@
+@if (Space is { } space)
+{
+    <div class="ci-evs" data-testid="embedding-vector-space" data-reference="@space.ReferenceDevice" data-state="@(space.State?.Action.ToString() ?? "none")">
+        <div class="ci-muted ci-xs ci-break">
+            @(space.ReferenceDevice is { } reference ? L["EmbHwVectorsOn", DeviceName(reference, space.ReferenceDeviceName)] : L["EmbHwVectorsNew"])
+        </div>
+        @switch (space.State)
+        {
+            case { Action: EmbeddingGuardAction.Pause } paused:
+                <div class="ci-xs ci-warning-text ci-break" role="status" data-testid="embedding-vector-paused">
+                    @L["EmbHwPaused", DeviceName(paused.Device, paused.DeviceName), DeviceName(paused.ReferenceDevice, paused.ReferenceDeviceName)]
+                </div>
+                break;
+            case { Action: EmbeddingGuardAction.SwitchSpace } switching:
+                <div class="ci-xs ci-warning-text ci-break" role="status" data-testid="embedding-vector-switching">@L["EmbHwSwitching", DeviceName(switching.Device, switching.DeviceName)]</div>
+                break;
+            case { Action: EmbeddingGuardAction.ProceedAndMark } marking:
+                <div class="ci-xs ci-warning-text ci-break" role="status" data-testid="embedding-vector-marking">
+                    @L["EmbHwMarking", DeviceName(marking.Device, marking.DeviceName), space.Marked, DeviceName(marking.ReferenceDevice, marking.ReferenceDeviceName)]
+                </div>
+                break;
+        }
+        @if (space.State is not { Action: EmbeddingGuardAction.ProceedAndMark } && space.Marked > 0)
+        {
+            <div class="ci-xs ci-muted" data-testid="embedding-vector-marked">@L["EmbHwMarkedWaiting", space.Marked]</div>
+        }
+        <ul class="ci-evs-devices">
+            @foreach (var device in space.Devices.Where(d => d.Device != space.ReferenceDevice && (d.MinCosine is not null || d.BatchIndependent is not null)))
+            {
+                <li class="ci-xs @(device.Consistent == false ? "ci-warning-text" : "ci-muted")" data-testid="embedding-vector-device" data-device="@device.Device"
+                    data-consistent="@(device.Consistent?.ToString().ToLowerInvariant() ?? "unknown")">
+                    @(device.MinCosine is { } cosine
+                        ? device.Consistent == true ? L["EmbHwDeviceSame", DeviceName(device.Device, device.DeviceName), Cosine(cosine)] : L["EmbHwDeviceDiffers", DeviceName(device.Device, device.DeviceName), Cosine(cosine)]
+                        : L["EmbHwDeviceUnmeasured", DeviceName(device.Device, device.DeviceName)])
+                    @if (device.BatchIndependent == false)
+                    {
+                        <span> · @L["EmbHwBatchOne"]</span>
+                    }
+                </li>
+            }
+        </ul>
+    </div>
+}
+
+@code {
+    [Parameter] public EmbeddingVectorSpaceInfo? Space { get; set; }
+
+    private string DeviceName(string device, string? name) => EmbeddingDevices.IsCpu(device) ? L["EmbHwDeviceCpu"] : name is { Length: > 0 } n ? GpuNames.Short(n) : device;
+
+    private static string Cosine(double value) => value.ToString("0.0000", CultureInfo.CurrentCulture);
+}

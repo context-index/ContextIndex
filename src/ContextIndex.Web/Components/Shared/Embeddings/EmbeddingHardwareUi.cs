@@ -26,6 +26,7 @@ public static class EmbeddingHardwareUi
         EmbeddingHardwareReasons.NoCoreMl => localizer["EmbHwReasonNoCoreMl"],
         EmbeddingHardwareReasons.IntegratedFp16 => localizer["EmbHwReasonIntegratedFp16"],
         EmbeddingHardwareReasons.GpuChatMemory => localizer["EmbHwReasonGpuChatMemory"],
+        EmbeddingHardwareReasons.VectorSpace => localizer["EmbHwReasonVectorSpace"],
         null or "" => "",
         _ => reason,
     };

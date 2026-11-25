@@ -351,8 +351,8 @@ public static class ApiEndpoints
                 Results.Ok(await service.SetSessionsAsync(await http.GetAccessScopeAsync(), request.SessionsPerGpu, http.RequestAborted)))
             .Audited("embedding-hardware.sessions-changed")
             .WithSummary("Set the ONNX Runtime sessions per GPU of the local embedding models: 1-4, or null for automatic (audited).")
-            .WithDescription("Automatic: 1 on integrated GPUs; on discrete GPUs 4, 3 or 2 - as many as fit with the weights in at most a quarter of the GPU's memory " +
-                             "and twice the weights in at most a quarter of the system memory. Each session holds its own copy of the weights. A loaded model is loaded " +
+            .WithDescription("Automatic: 1 on integrated GPUs; on discrete GPUs 4 for models up to 512 MB when four copies fit into a quarter of the GPU's memory " +
+                             "and twice that into a quarter of the system memory, else 2 (measured: larger models saturate the GPU with 2). Each session holds its own copy of the weights. A loaded model is loaded " +
                              "again at its next call; the chat models keep priority on a shared GPU.")
             .Produces<EmbeddingSettingResult>();
         admin.MapPut("/embedding-hardware/profiles/{id}/placement", async (HttpContext http, EmbeddingHardwareService service, string id, SetEmbeddingPlacementRequest request) =>

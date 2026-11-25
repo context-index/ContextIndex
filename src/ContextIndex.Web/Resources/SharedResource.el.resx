@@ -5627,7 +5627,7 @@
   <data name="EmbHwNoGpus" xml:space="preserve"><value>Δεν εντοπίστηκε GPU.</value></data>
   <data name="EmbHwDetectAgain" xml:space="preserve"><value>Εντοπισμός ξανά</value></data>
   <data name="EmbHwDefault" xml:space="preserve"><value>Προεπιλογή για όλα τα μοντέλα</value></data>
-  <data name="EmbHwDefaultHint" xml:space="preserve"><value>Το Αυτόματο χρησιμοποιεί μια αυτόνομη GPU για μοντέλα φτιαγμένα για αυτήν (το μοντέλο fp16) και τη CPU για τα υπόλοιπα. Με μια GPU ως προεπιλογή, τα μοντέλα που δεν μπορούν να τη χρησιμοποιήσουν εκτελούνται στη CPU.</value></data>
+  <data name="EmbHwDefaultHint" xml:space="preserve"><value>Η αυτόματη επιλογή χρησιμοποιεί την καλύτερη συσκευή: μια αποκλειστική GPU για κάθε μοντέλο που λειτουργεί καλά εκεί (μοντέλα fp32, fp16 και 4-bit) και την CPU για μοντέλα int8 και όταν καμία GPU δεν είναι χρησιμοποιήσιμη. Ένα προφίλ του οποίου τα διανύσματα δημιουργήθηκαν σε άλλη συσκευή κρατά εκείνη τη συσκευή. Με μια GPU ως προεπιλογή, τα μοντέλα που δεν μπορούν να τη χρησιμοποιήσουν εκτελούνται στην CPU.</value></data>
   <data name="EmbHwAutomaticGpu" xml:space="preserve"><value>τώρα {0}</value></data>
   <data name="EmbHwAutomaticCpu" xml:space="preserve"><value>τώρα η CPU</value></data>
   <data name="EmbHwOptionAuto" xml:space="preserve"><value>Αυτόματο</value></data>
@@ -5653,7 +5653,7 @@
   <data name="EmbHwAppliesReload" xml:space="preserve"><value>Αποθηκεύτηκε. Το φορτωμένο μοντέλο μετακινείται στην επόμενη χρήση του· μια ευρετηρίαση σε εξέλιξη συνεχίζει στο νέο υλικό.</value></data>
   <data name="EmbHwAppliesNextUse" xml:space="preserve"><value>Αποθηκεύτηκε. Ισχύει την επόμενη φορά που θα φορτωθεί το μοντέλο.</value></data>
   <data name="EmbHwReasonChosenCpu" xml:space="preserve"><value>Επιλέχθηκε η CPU.</value></data>
-  <data name="EmbHwReasonAutoCpu" xml:space="preserve"><value>Αυτό το μοντέλο είναι ταχύτερο στη CPU· η αυτόματη λειτουργία χρησιμοποιεί GPU μόνο για μοντέλα φτιαγμένα για αυτήν.</value></data>
+  <data name="EmbHwReasonAutoCpu" xml:space="preserve"><value>Αυτό το μοντέλο int8 εκτελείται ταχύτερα στην CPU: σε GPU τα διανύσματά του θα εξαρτώνταν από τα άλλα κείμενα μιας παρτίδας, και ένα κείμενο ανά κλήση είναι πιο αργό. Η παραλλαγή του για GPU (αν υπάρχει στον κατάλογο) εκτελείται στην GPU.</value></data>
   <data name="EmbHwReasonConfigurationCpu" xml:space="preserve"><value>Η διαμόρφωση επιτρέπει μόνο τη CPU.</value></data>
   <data name="EmbHwReasonUnsupportedOs" xml:space="preserve"><value>Απαιτεί Windows (DirectML) ή Mac με Apple Silicon (CoreML).</value></data>
   <data name="EmbHwReasonNoDirectMl" xml:space="preserve"><value>Μη διαθέσιμο σε αυτή την έκδοση (χωρίς DirectML).</value></data>
@@ -5813,6 +5813,60 @@
   <data name="LuSummaryIdle" xml:space="preserve"><value>Σε αδράνεια: {0}</value></data>
   <data name="LuOpenHardware" xml:space="preserve"><value>Λεπτομέρειες στην καρτέλα Υλικό</value></data>
   <data name="EmbHwReasonGpuChatMemory" xml:space="preserve"><value>Τα μοντέλα συνομιλίας που έχουν φορτωθεί σε αυτήν τη GPU χρειάζονται τη μνήμη της: το μοντέλο εκτελείται στη CPU και μεταφέρεται στη GPU όταν φορτωθεί ξανά και υπάρχει χώρος σε αυτήν.</value></data>
+  <data name="EmbHwConsistency" xml:space="preserve"><value>Συνέπεια διανυσμάτων</value></data>
+  <data name="EmbHwConsistencyHint" xml:space="preserve"><value>Κάθε τοπικό μοντέλο ελέγχεται με σταθερά κείμενα δοκιμής σε κάθε συσκευή όπου φορτώνεται. Οι συσκευές με ίδια διανύσματα (ελάχιστο συνημίτονο τουλάχιστον ίσο με το όριο) αντικαθιστούν η μία την άλλη απρόσκοπτα. Όταν ένα μοντέλο πρέπει να κάνει ενσωμάτωση σε συσκευή της οποίας τα διανύσματα διαφέρουν από τα αποθηκευμένα, αποφασίζει η παρακάτω πολιτική: διανύσματα διαφορετικών συσκευών δεν αναμειγνύονται ποτέ.</value></data>
+  <data name="EmbHwPolicy" xml:space="preserve"><value>Όταν η συσκευή που δημιούργησε τα διανύσματα δεν είναι διαθέσιμη</value></data>
+  <data name="EmbHwPolicyDefault" xml:space="preserve"><value>Προεπιλογή: παύση και ειδοποίηση</value></data>
+  <data name="EmbHwPolicyPause" xml:space="preserve"><value>Παύση της ενσωμάτωσης και ειδοποίηση· συνέχιση όταν επανέλθει η συσκευή</value></data>
+  <data name="EmbHwPolicyMark" xml:space="preserve"><value>Συνέχεια στη διαθέσιμη συσκευή και εκ νέου ενσωμάτωση αυτών των διανυσμάτων αργότερα</value></data>
+  <data name="EmbHwPolicySwitch" xml:space="preserve"><value>Αλλαγή χώρου διανυσμάτων και εκ νέου ενσωμάτωση όλων</value></data>
+  <data name="EmbHwPolicyPauseHelp" xml:space="preserve"><value>Τίποτα δεν χάνεται: τα τμήματα παραμένουν σε αναμονή, η αναζήτηση συνεχίζει να λειτουργεί και η ενσωμάτωση συνεχίζεται αυτόματα όταν επανέλθει η συσκευή που δημιούργησε τα διανύσματα.</value></data>
+  <data name="EmbHwPolicyMarkHelp" xml:space="preserve"><value>Η ευρετηρίαση συνεχίζεται· τα διανύσματα της άλλης συσκευής είναι κατά προσέγγιση μέχρι να ενσωματωθούν ξανά στην αρχική συσκευή όταν επανέλθει.</value></data>
+  <data name="EmbHwPolicySwitchHelp" xml:space="preserve"><value>Το προφίλ μεταφέρεται σε χώρο διανυσμάτων της διαθέσιμης συσκευής και κάθε τμήμα των έργων του ενσωματώνεται ξανά εκεί· τα προηγούμενα διανύσματα διατηρούνται για 30 ημέρες.</value></data>
+  <data name="EmbHwThreshold" xml:space="preserve"><value>Όριο συνέπειας (ελάχιστο συνημίτονο)</value></data>
+  <data name="EmbHwThresholdDefault" xml:space="preserve"><value>Προεπιλογή: {0}</value></data>
+  <data name="EmbHwThresholdHelp" xml:space="preserve"><value>Μεταξύ 0,9 και 0,999999. Τα μοντέλα fp32 και fp16 φτάνουν 0,99999 και άνω μεταξύ CPU και GPU· τα μοντέλα 4-bit και int8 όχι.</value></data>
+  <data name="EmbHwSessions" xml:space="preserve"><value>Συνεδρίες GPU</value></data>
+  <data name="EmbHwSessionsHint" xml:space="preserve"><value>Συνεδρίες ONNX Runtime ανά GPU. Περισσότερες συνεδρίες κρατούν την GPU απασχολημένη όσο η CPU προετοιμάζει την επόμενη παρτίδα· καθεμία κρατά δικό της αντίγραφο του μοντέλου στη μνήμη βίντεο. Η αυτόματη επιλογή γίνεται βάσει της μνήμης της GPU και αυτού του μηχανήματος· τα μοντέλα συνομιλίας έχουν προτεραιότητα σε κοινόχρηστη GPU.</value></data>
+  <data name="EmbHwSessionsLabel" xml:space="preserve"><value>Συνεδρίες ανά GPU</value></data>
+  <data name="EmbHwSessionsAuto" xml:space="preserve"><value>Αυτόματα</value></data>
+  <data name="EmbHwSessionsAutoNow" xml:space="preserve"><value>Αυτόματα σε αυτή τη GPU: {0} για μικρά μοντέλα, {1} για μεγάλα μοντέλα.</value></data>
+  <data name="EmbHwSessionsNoGpu" xml:space="preserve"><value>Καμία GPU δεν μπορεί να χρησιμοποιηθεί εδώ: η CPU μοιράζει μία συνεδρία στα νήματά της.</value></data>
+  <data name="EmbHwSessionsSaved" xml:space="preserve"><value>Αποθηκεύτηκε: τα φορτωμένα μοντέλα φορτώνονται ξανά στην επόμενη κλήση τους.</value></data>
+  <data name="EmbHwConsistencySaved" xml:space="preserve"><value>Αποθηκεύτηκε: ισχύει στην επόμενη φόρτωση ενός μοντέλου.</value></data>
+  <data name="EmbHwPlacement" xml:space="preserve"><value>Πρόσθετα τοποθέτησης</value></data>
+  <data name="EmbHwPlacementHint" xml:space="preserve"><value>Τα πρόσθετα με τη δυνατότητα embedding-placement μπορούν να εκτελούν το μοντέλο ενός προφίλ σε πολλές GPU ταυτόχρονα. Χωρίς έγκυρη άδεια ή όταν ένα πρόσθετο αποτύχει, χρησιμοποιείται η ενσωματωμένη αυτόματη τοποθέτηση (καταγράφεται). Κάθε GPU πρέπει να παράγει τα διανύσματα του χώρου διανυσμάτων πριν λάβει εργασία.</value></data>
+  <data name="EmbHwPlacementFor" xml:space="preserve"><value>Τοποθέτηση του {0}</value></data>
+  <data name="EmbHwPlacementSaved" xml:space="preserve"><value>Η τοποθέτηση αποθηκεύτηκε: ισχύει στην επόμενη φόρτωση του μοντέλου.</value></data>
+  <data name="EmbHwDeviceCpu" xml:space="preserve"><value>CPU</value></data>
+  <data name="EmbHwVectorsOn" xml:space="preserve"><value>Διανύσματα από {0}</value></data>
+  <data name="EmbHwVectorsNew" xml:space="preserve"><value>Δεν υπάρχουν ακόμη διανύσματα: η πρώτη ενσωμάτωση καθορίζει τη συσκευή.</value></data>
+  <data name="EmbHwDeviceSame" xml:space="preserve"><value>{0}: ίδια διανύσματα (ελάχ. συνημίτονο {1})</value></data>
+  <data name="EmbHwDeviceDiffers" xml:space="preserve"><value>{0}: διαφορετικά διανύσματα (ελάχ. συνημίτονο {1})</value></data>
+  <data name="EmbHwDeviceUnmeasured" xml:space="preserve"><value>{0}: δεν έχει μετρηθεί ακόμη</value></data>
+  <data name="EmbHwBatchOne" xml:space="preserve"><value>ένα κείμενο ανά παρτίδα</value></data>
+  <data name="EmbHwPaused" xml:space="preserve"><value>Η ενσωμάτωση σε παύση: η {0} θα παρήγαγε διαφορετικά διανύσματα από τη {1}. Συνεχίζεται όταν επανέλθει η {1}.</value></data>
+  <data name="EmbHwSwitching" xml:space="preserve"><value>Ο χώρος διανυσμάτων αλλάζει σε {0}· όλα ενσωματώνονται ξανά.</value></data>
+  <data name="EmbHwMarking" xml:space="preserve"><value>Ενσωμάτωση στη {0}· {1} διανύσματα θα ενσωματωθούν ξανά στη {2}.</value></data>
+  <data name="EmbHwMarkedWaiting" xml:space="preserve"><value>{0} διανύσματα περιμένουν να ενσωματωθούν ξανά στην αρχική συσκευή.</value></data>
+  <data name="EmbHwMoveSpace" xml:space="preserve"><value>Εκ νέου ενσωμάτωση στη {0}</value></data>
+  <data name="EmbHwMoveSpaceConfirm" xml:space="preserve"><value>Μεταφορά των διανυσμάτων του {0} στη {1}; Κάθε τμήμα των έργων του ενσωματώνεται ξανά εκεί· τα τρέχοντα διανύσματα διατηρούνται για 30 ημέρες.</value></data>
+  <data name="EmbHwMoveSpaceDone" xml:space="preserve"><value>Ο χώρος διανυσμάτων μεταφέρεται στη {0}· οι εκτελέσεις ευρετηρίασης μπήκαν σε αναμονή.</value></data>
+  <data name="EmbHwReasonVectorSpace" xml:space="preserve"><value>Τα διανύσματα αυτού του προφίλ δημιουργήθηκαν σε άλλη συσκευή με διαφορετικά διανύσματα: η αυτόματη επιλογή κρατά εκείνη τη συσκευή. Για μεταφορά, επιλέξτε εκ νέου ενσωμάτωση σε αυτή τη συσκευή από το μενού της γραμμής.</value></data>
+  <data name="EmbRunPausedTitle" xml:space="preserve"><value>Η ενσωμάτωση σε παύση για να μείνουν συνεπή τα διανύσματα</value></data>
+  <data name="EmbRunPausedText" xml:space="preserve"><value>Τα υπόλοιπα τμήματα παραμένουν σε αναμονή και ενσωματώνονται από νέα εκτέλεση όταν επανέλθει η συσκευή που δημιούργησε τα διανύσματα. Λεπτομέρειες: Διαχείριση › Μοντέλα ενσωματώσεων › Υλικό.</value></data>
+  <data name="NtfType_embedding_paused" xml:space="preserve"><value>Παύση ενσωμάτωσης (συνέπεια διανυσμάτων)</value></data>
+  <data name="NtfTitle_embedding_paused" xml:space="preserve"><value>Παύση ενσωμάτωσης για το "{0}"</value></data>
+  <data name="NtfBody_embedding_paused" xml:space="preserve"><value>Η διαθέσιμη συσκευή θα παρήγαγε διαφορετικά διανύσματα από τα αποθηκευμένα. Τίποτα δεν χάνεται· η ενσωμάτωση συνεχίζεται όταν επανέλθει εκείνη η συσκευή, ή επιλέξτε άλλη πολιτική στην καρτέλα Υλικό.</value></data>
+  <data name="NtfType_embedding_resumed" xml:space="preserve"><value>Συνέχιση ενσωμάτωσης</value></data>
+  <data name="NtfTitle_embedding_resumed" xml:space="preserve"><value>Συνέχιση ενσωμάτωσης για το "{0}"</value></data>
+  <data name="NtfBody_embedding_resumed" xml:space="preserve"><value>Η συσκευή που δημιούργησε τα διανύσματα επανήλθε· τα τμήματα σε αναμονή ενσωματώνονται τώρα.</value></data>
+  <data name="Svc_EmbeddingFallbackPolicyInvalid" xml:space="preserve"><value>Επιλέξτε "pause", "continue-mark" ή "switch-space" (κενό: pause).</value></data>
+  <data name="Svc_EmbeddingConsistencyThresholdRange" xml:space="preserve"><value>Το όριο συνέπειας πρέπει να είναι μεταξύ 0,9 και 0,999999 (κενό: 0,999).</value></data>
+  <data name="Svc_EmbeddingSessionsRange" xml:space="preserve"><value>Οι συνεδρίες ανά GPU πρέπει να είναι από 1 έως 4 (κενό: αυτόματα).</value></data>
+  <data name="Svc_EmbeddingPlacementStrategyUnknown" xml:space="preserve"><value>Η στρατηγική τοποθέτησης '{0}' δεν προσφέρεται από κάποιο ενεργό πρόσθετο.</value></data>
+  <data name="Svc_EmbeddingPlacementSettingsInvalid" xml:space="preserve"><value>Οι ρυθμίσεις της στρατηγικής τοποθέτησης δεν είναι έγκυρες: {0}</value></data>
+  <data name="Svc_EmbeddingVectorSpaceDeviceInvalid" xml:space="preserve"><value>Επιλέξτε "cpu" ή "gpu:&lt;id&gt;" μιας GPU που μπορεί να εκτελέσει τώρα αυτό το μοντέλο.</value></data>
   <data name="EmbHwIdle" xml:space="preserve"><value>Αποφόρτωση σε αδράνεια</value></data>
   <data name="EmbHwIdleHint" xml:space="preserve"><value>Ένα φορτωμένο τοπικό μοντέλο αποφορτώνεται μετά από τόσα λεπτά χωρίς κλήση ενσωμάτωσης και φορτώνεται ξανά στην επόμενη χρήση· οι κλήσεις που εκτελούνται ολοκληρώνονται πρώτα. 0: ποτέ. Κενό: η ρυθμισμένη προεπιλογή (ContextIndex:Embeddings:IdleUnloadMinutes). Σε μια GPU που μοιράζεται με μοντέλα συνομιλίας, ένα αδρανές μοντέλο ενσωματώσεων ελευθερώνει επίσης χώρο μόλις ένα μοντέλο συνομιλίας χρειαστεί τη μνήμη της GPU, και ένα μοντέλο ενσωματώσεων φορτώνεται στη CPU όσο τα μοντέλα συνομιλίας χρειάζονται αυτήν τη μνήμη.</value></data>
   <data name="EmbHwIdleLabel" xml:space="preserve"><value>Αποφόρτωση μετά από</value></data>

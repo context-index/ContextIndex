@@ -261,8 +261,8 @@ public sealed class EmbeddingVectorSpaceTests
     {
         const long small = 252L << 20, large = 1255L << 20;
         Assert.Equal(4, EmbeddingSessionPolicy.Sessions(Discrete, small, physicalMemoryBytes: 32L << 30));
-        Assert.Equal(3, EmbeddingSessionPolicy.Sessions(Discrete, large, physicalMemoryBytes: 32L << 30));
-        Assert.Equal(2, EmbeddingSessionPolicy.Sessions(Discrete, large, physicalMemoryBytes: 16L << 30));
+        Assert.Equal(2, EmbeddingSessionPolicy.Sessions(Discrete, large, physicalMemoryBytes: 32L << 30));
+        Assert.Equal(2, EmbeddingSessionPolicy.Sessions(Discrete, small, physicalMemoryBytes: 4L << 30));
         Assert.Equal(1, EmbeddingSessionPolicy.Sessions(Integrated, small, physicalMemoryBytes: 32L << 30));
         Assert.Equal(1, EmbeddingSessionPolicy.Sessions(Discrete with { DedicatedMemoryBytes = 2L << 30 }, large, physicalMemoryBytes: 32L << 30));
         Assert.Equal(4, EmbeddingSessionPolicy.Sessions(Integrated, small, configured: 4));
