@@ -10,7 +10,7 @@ description: "Εκτελέστε το ContextIndex σε κοντέινερ: η �
 |---|---|
 | `compose.release.yaml` | Μια **δημοσιευμένη** εικόνα με συγκεκριμένη έκδοση, SQLite και ενισχυμένη ασφάλεια (ριζικό σύστημα αρχείων μόνο για ανάγνωση, χωρίς δυνατότητες Linux). Για καθημερινή χρήση. |
 | `compose.release.postgres.yaml` | Αρχείο επικάλυψης για το `compose.release.yaml`: PostgreSQL με pgvector και αποκλειστικό ρόλο εφαρμογής. |
-| `compose.yaml` | Η εικόνα **που δομείται από τον πηγαίο κώδικα** (`docker/Dockerfile`), SQLite. Για ανάπτυξη και δοκιμές. |
+| `compose.yaml` | Η εικόνα **που δημιουργείται (build) από τον πηγαίο κώδικα** (`docker/Dockerfile`), SQLite. Για ανάπτυξη και δοκιμές. |
 | `compose.postgres.yaml` | Αρχείο επικάλυψης για το `compose.yaml`: PostgreSQL με pgvector. |
 
 Τα αρχεία επικάλυψης PostgreSQL προσαρτούν το script αρχικοποίησης `docker/postgres/initdb/10-contextindex.sh` από το αποθετήριο: διατηρήστε τον φάκελο `docker/`
@@ -28,11 +28,11 @@ description: "Εκτελέστε το ContextIndex σε κοντέινερ: η �
 | Θύρα | `8080` στο κοντέινερ (`ASPNETCORE_URLS=http://+:8080`) |
 | Δεδομένα | ο τόμος `/data` (`ContextIndex__DataDirectory=/data`) |
 | Λειτουργία | `ContextIndex__DeploymentMode=Local` |
-| Πακέτα | `git`, `curl` (έλεγχος υγείας), `libgomp1` (τοπική Συνομιλία AI) |
+| Πακέτα | `git`, `curl` (έλεγχος υγείας), `libgomp1` (τοπική συνομιλία AI) |
 | Έλεγχος υγείας | `curl -fsS http://localhost:8080/health` κάθε 30 s |
 | CLI | `contextindex` (`/usr/local/bin/contextindex`), με τον ίδιο κατάλογο δεδομένων |
 
-Η τοπική Συνομιλία AI εκτελείται **στη CPU** μέσα στο κοντέινερ: η εικόνα δεν διαθέτει φορτωτή Vulkan ούτε πρόγραμμα οδήγησης GPU και δεν
+Η τοπική συνομιλία AI εκτελείται **στη CPU** μέσα στο κοντέινερ: η εικόνα δεν διαθέτει φορτωτή Vulkan ούτε πρόγραμμα οδήγησης GPU και δεν
 υποστηρίζεται η απευθείας πρόσβαση του κοντέινερ στη GPU. Οι ενσωματώσεις εκτελούνται επίσης στη CPU.
 
 Επαληθεύστε μια δημοσιευμένη εικόνα πριν τη χρησιμοποιήσετε (προαιρετικά):
@@ -81,7 +81,7 @@ docker compose -f compose.release.yaml logs contextindex        # the one-time s
 ρύθμιση πρώτης εκτέλεσης ζητά το token ρύθμισης, όπως κάθε ρύθμιση πρώτης εκτέλεσης. Αντιγράψτε το από το μήνυμα σε πλαίσιο ή από τη γραμμή του αρχείου καταγραφής
 `ContextIndex has no users yet. First-run setup token: XXXXX-XXXXX-XXXXX-XXXXX (valid until …)`. Ισχύει για 30 λεπτά· για νέο
 token: <span class="ci-ui">Αίτηση νέου token</span> στη σελίδα ρύθμισης ή
-`docker compose -f compose.release.yaml exec contextindex contextindex setup-token --new` (το προηγούμενο token παύει να λειτουργεί). Ανατρέξτε στο
+`docker compose -f compose.release.yaml exec contextindex contextindex setup-token --new` (το προηγούμενο token παύει να λειτουργεί). Δείτε την ενότητα
 [Το token ρύθμισης](../getting-started/first-run-setup#the-setup-token).
 
 Ή δημιουργήστε τον διαχειριστή μέσα στο κοντέινερ, χωρίς το πρόγραμμα περιήγησης:
@@ -98,7 +98,7 @@ docker compose -f compose.release.yaml exec contextindex contextindex setup-admi
 docker compose -f compose.release.yaml exec contextindex contextindex models download
 ```
 
-Τα μοντέλα αποθηκεύονται στον δικό τους τόμο, `contextindex-models`, ώστε να διατηρούνται μετά από επαναφορά του τόμου δεδομένων και αναβαθμίσεις.
+Τα μοντέλα αποθηκεύονται στον δικό τους τόμο, `contextindex-models`, ώστε να διατηρούνται μετά από μηδενισμό του τόμου δεδομένων και μετά από αναβαθμίσεις.
 
 ### Τι ρυθμίζει το αρχείο έκδοσης {#what-the-release-file-sets}
 
@@ -165,7 +165,7 @@ docker compose $F logs contextindex          # the setup token
 
 1. τον ρόλο εφαρμογής `contextindex` (ή `CONTEXTINDEX_DB_USER`): `LOGIN CREATEDB`, **χωρίς** δικαιώματα υπερχρήστη, χωρίς `CREATEROLE`, χωρίς
    αναπαραγωγή, χωρίς `BYPASSRLS`, με `CONTEXTINDEX_DB_PASSWORD`·
-2. το pgvector στην `template1`, ώστε να το διαθέτει κάθε βάση δεδομένων έργου που δημιουργείται αργότερα·
+2. το pgvector στο `template1`, ώστε να το διαθέτει κάθε βάση δεδομένων έργου που δημιουργείται αργότερα·
 3. τη βάση δεδομένων διαχείρισης `contextindex`, με ιδιοκτήτη τον ρόλο εφαρμογής και με pgvector·
 4. με το `CONTEXTINDEX_DB_RUNTIME_PASSWORD`: έναν ρόλο εκτέλεσης (`contextindex_runtime` ή `CONTEXTINDEX_DB_RUNTIME_USER`), μόνο με `LOGIN`.
 
@@ -177,7 +177,7 @@ docker compose $F logs contextindex          # the setup token
 :::info[Τόμοι που δημιουργήθηκαν πριν από τον αποκλειστικό ρόλο]
 
 Οι τόμοι που δημιουργήθηκαν με παλαιότερα αρχεία Compose δεν διαθέτουν ρόλο εφαρμογής: σε αυτούς το ContextIndex συνδέεται ως υπερχρήστης `contextindex`.
-Συνεχίζουν να λειτουργούν. Για να τους μεταφέρετε σε ξεχωριστό ρόλο εφαρμογής, ακολουθήστε τις οδηγίες στο
+Συνεχίζουν να λειτουργούν. Για να τους μεταφέρετε σε ξεχωριστό ρόλο εφαρμογής, ακολουθήστε τις οδηγίες της ενότητας
 [Αναβάθμιση → PostgreSQL σε Docker: μετάβαση σε αποκλειστικό ρόλο εφαρμογής](./upgrading#postgresql-in-docker-switch-to-a-dedicated-application-role).
 
 :::
@@ -185,7 +185,7 @@ docker compose $F logs contextindex          # the setup token
 ### Βάσεις δεδομένων έργων στην PostgreSQL {#project-databases-on-postgresql}
 
 Το αρχείο επικάλυψης ρυθμίζει μόνο τη βάση δεδομένων **διαχείρισης**. Τα νέα έργα αποκτούν βάσεις δεδομένων SQLite στο `/data` μέχρι να αποθηκεύσετε τον διακομιστή PostgreSQL
-στη διαδρομή **Διαχείριση → Συνδέσεις βάσεων δεδομένων**:
+στη σελίδα **Διαχείριση → Συνδέσεις βάσεων δεδομένων**:
 
 | Πεδίο | Τιμή |
 |---|---|
@@ -199,7 +199,7 @@ docker compose $F logs contextindex          # the setup token
 
 Επιλέξτε <span class="ci-ui">Δοκιμή σύνδεσης</span>: κάθε έλεγχος θα πρέπει να εμφανίζει <span class="ci-ui">Επαληθεύτηκε</span> (το TLS εμφανίζει
 <span class="ci-ui">Άγνωστο – δεν δοκιμάστηκε</span> όταν το TLS είναι απενεργοποιημένο). Στη συνέχεια, επιλέξτε την PostgreSQL ως προεπιλογή για νέα έργα στην ίδια
-σελίδα. Ανατρέξτε στα [PostgreSQL με pgvector](./postgresql) και [Οι έλεγχοι σύνδεσης PostgreSQL αποτυγχάνουν](../troubleshooting/postgresql-connection).
+σελίδα. Δείτε τις σελίδες [PostgreSQL με pgvector](./postgresql) και [Οι έλεγχοι σύνδεσης PostgreSQL αποτυγχάνουν](../troubleshooting/postgresql-connection).
 
 Η θύρα PostgreSQL δεν δημοσιεύεται στο σύστημα. Διαχειριστείτε τον διακομιστή μέσω του κοντέινερ:
 
@@ -215,7 +215,7 @@ docker compose -f compose.yaml -f compose.postgres.yaml up --build -d     # Post
 docker compose logs contextindex                                          # the setup token
 ```
 
-Το `compose.yaml` δομεί την εικόνα `contextindex:local` από το `docker/Dockerfile` και τη δημοσιεύει στο `127.0.0.1:5184`. Δεν διαθέτει
+Το `compose.yaml` δημιουργεί (build) την εικόνα `contextindex:local` από το `docker/Dockerfile` και τη δημοσιεύει στο `127.0.0.1:5184`. Δεν διαθέτει
 επιλογές ενίσχυσης ασφάλειας ούτε ξεχωριστό τόμο μοντέλων· χρησιμοποιήστε το για ανάπτυξη και δοκιμές.
 
 ## Πηγές και Git {#sources-and-git}
