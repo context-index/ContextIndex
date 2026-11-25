@@ -441,11 +441,14 @@ public sealed class EmbeddingIndexer(IKnowledgeIndexWriter writer, IEmbeddingSer
             try
             {
                 var fetchSize = Math.Clamp(batchSize * 4, 64, 4096);
-                long cursor = 0;
                 // A pass that starts after the file stage has finished sees every chunk; a pass that started before may have missed a chunk
-                // committed with a lower id than the cursor (impossible with the single writer, but cheap to rule out): one more pass then.
+                // committed with a lower id than the cursor (impossible with the single writer, but cheap to rule out): it is verified then.
                 var completePass = signal.IsCompleted;
                 var recounted = signal.IsCompleted;
+                // Start at the first pending chunk (found through the hash index), not at id 0: chunks embedded before are never walked.
+                var start = await writer.GetPendingEmbeddingsStartAsync(new EmbeddingWorkQuery(provider.ModelKey, [projectId], 0, 1, excluded), token);
+                if (start.FirstPendingChunkId is null && signal.IsCompleted) return;
+                long cursor = start.FirstPendingChunkId is { } first ? Math.Max(0, first - 1) : start.MaxChunkId;
                 while (!token.IsCancellationRequested)
                 {
                     var page = await writer.GetPendingEmbeddingsPageAsync(new EmbeddingWorkQuery(provider.ModelKey, [projectId], cursor, fetchSize, excluded), token);
@@ -482,8 +485,12 @@ public sealed class EmbeddingIndexer(IKnowledgeIndexWriter writer, IEmbeddingSer
                             context.Embed.SetTotal(Interlocked.Read(ref done) + Math.Max(0, pending - keywordOnly));
                         }
                         if (completePass) break;
+                        // Verification: once the vectors in flight are stored, the hash index says whether any chunk is still pending.
                         completePass = true;
-                        cursor = 0;
+                        while (!inFlight.IsEmpty && !token.IsCancellationRequested) await WaitStoredAsync(TimeSpan.FromSeconds(1), token);
+                        var again = await writer.GetPendingEmbeddingsStartAsync(new EmbeddingWorkQuery(provider.ModelKey, [projectId], 0, 1, excluded), token);
+                        if (again.FirstPendingChunkId is not { } missed) break;
+                        cursor = Math.Max(0, missed - 1);
                         continue;
                     }
                     // The file stage still stores chunks: wait for the next ones.

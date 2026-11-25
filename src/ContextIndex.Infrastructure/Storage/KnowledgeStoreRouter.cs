@@ -426,6 +426,14 @@ public sealed partial class KnowledgeStoreRouter(
         return new EmbeddingWorkPage(items.Select(i => new EmbeddingWorkPageItem(0, i.TextHash, i.Text)).ToList(), query.AfterChunkId, items.Count < query.Limit);
     }
 
+    public async Task<EmbeddingWorkStart> GetPendingEmbeddingsStartAsync(EmbeddingWorkQuery query, CancellationToken cancellationToken)
+    {
+        var groups = await GroupAsync(query.ProjectIds, null, cancellationToken);
+        if (groups.Count != 1) return new EmbeddingWorkStart(1, long.MaxValue);
+        using var handle = await OpenAsync(groups[0].Database, cancellationToken);
+        return await handle.Store.GetPendingEmbeddingsStartAsync(query with { ProjectIds = groups[0].Projects }, cancellationToken);
+    }
+
     public async Task<long> CountExcludedPendingEmbeddingsAsync(string modelKey, IReadOnlyCollection<string> projectIds, IReadOnlyCollection<string> excludedFolders,
         CancellationToken cancellationToken) =>
         (await FanOutAsync(projectIds, null, (store, group, ct) => store.CountExcludedPendingEmbeddingsAsync(modelKey, group.Projects, excludedFolders, ct), cancellationToken))
