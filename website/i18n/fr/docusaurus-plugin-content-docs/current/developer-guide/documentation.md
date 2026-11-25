@@ -23,11 +23,11 @@ des différents éléments. La version courte destinée aux rédacteurs se trouv
 ```bash
 cd website
 npm ci                            # once, and after package-lock.json changes
-npm run start                     # English at http://127.0.0.1:3000/, reloads on every change
+npm run start                     # English at http://127.0.0.1:3000/ContextIndex/, reloads on every change
 npm run start -- --locale ar      # one other language (de, fr, es, it, pt, tr, el, ar)
 npm run build -- --locale en      # build English only: fast, and checks every link
 npm run build                     # all nine languages into website/build
-npm run serve                     # serve the build with the language switcher at http://127.0.0.1:3000/
+npm run serve                     # serve the build with the language switcher at http://127.0.0.1:3000/ContextIndex/
 npm run typecheck                 # TypeScript check of the configuration and components
 ```
 
@@ -41,8 +41,8 @@ Au début de `website/docusaurus.config.ts` :
 | Paramètre | Signification |
 |---|---|
 | `LICENSE_URL` | La cible du lien **Licence** dans l'en-tête et le pied de page : le texte publié de la licence, `https://github.com/context-index/ContextIndex/blob/main/LICENSE.md` (CISAL 1.0). |
-| `SITE_URL` | L'URL publique du site ; variable d'environnement `DOCS_URL` (pour un déploiement de préversion). |
-| `BASE_URL` | Le chemin de base ; variable d'environnement `DOCS_BASE_URL`. |
+| `SITE_URL` | L'URL publique du site, `https://context-index.github.io` (GitHub Pages) ; variable d'environnement `DOCS_URL` pour un autre déploiement. |
+| `BASE_URL` | Le chemin de base, `/ContextIndex/` (le site se trouve à l'adresse `https://context-index.github.io/ContextIndex/`) ; variable d'environnement `DOCS_BASE_URL`. |
 | `LOCALES` | Les langues ; `localeConfigs` définit leurs libellés, la langue HTML (`de-CH` pour l'allemand) et le sens de lecture (`rtl` pour l'arabe). |
 
 ### Structure {#structure}
@@ -57,7 +57,8 @@ Au début de `website/docusaurus.config.ts` :
 | `src/theme/` | Une petite extension du thème : la dernière ligne du pied de page |
 | `src/pages/` | La page d'accueil |
 | `src/data/screenshots.json` | Produit par le générateur de captures d'écran : dimensions, type et repères numérotés de chaque capture d'écran. Ne le modifiez jamais manuellement. |
-| `static/img/docs/` | Produit par le générateur de captures d'écran : `<name>.<lang>.<theme>.webp` |
+| `screenshots/` | Absent de main (ignoré par Git) : les captures d'écran, `img/docs/<name>.<lang>.<theme>.webp`, récupérées depuis la branche `docs-screenshots` (voir [Emplacement des images](#where-the-images-live)) |
+| `scripts/` | `fetch-screenshots.mjs` et `check-screenshots.mjs` (voir [Emplacement des images](#where-the-images-live)) |
 | `static/img/brand/` | Copies des logos de `docs/brand` |
 
 ## Rédaction des pages {#writing-pages}
@@ -107,8 +108,8 @@ import Screenshot from '@site/src/components/Screenshot';
 Son fonctionnement :
 
 - Il affiche les deux variantes du thème et laisse CSS montrer celle qui correspond au mode de couleur du site (`ci-only-light`, `ci-only-dark`).
-- Les pages en arabe affichent la capture en arabe ; toutes les autres langues affichent la capture en anglais (les captures d'écran du produit n'existent qu'en anglais
-  et en arabe).
+- Chaque page affiche la capture dans sa propre langue. Une langue qui ne dispose pas de cette capture d'écran (ou de l'une de ses variantes de thème) affiche la
+  capture en anglais ; l'anglais est obligatoire pour chaque capture d'écran.
 - **Il vérifie les repères.** Les numéros dans l'image sont dessinés par le générateur, qui détermine également quelles régions sont numérotées. Le
   composant compare les `marks` de la page avec les `marks` de chaque variante dans `screenshots.json` et fait échouer la compilation en cas de différence,
   de sorte que la liste numérotée sous une image lui corresponde toujours. L'erreur indique les deux listes, par exemple
@@ -132,7 +133,9 @@ dotnet run --project tools/showcase -c Release -- --scenario docs --postgres-adm
 |---|---|
 | `--work <dir>` | Dossier de travail : répertoires de données, clones des projets d'exemple, captures brutes (`docs-captures`). Par défaut : `artifacts/docs-screenshots` (ignoré par Git). |
 | `--cache <dir>` | Cache des modèles (le modèle d'embedding et les modèles de chat, conservés entre les exécutions). Par défaut : `<work>/cache`. |
-| `--site <dir>` | Le site de documentation. Par défaut : `website` ; les images sont placées dans `static/img/docs`, les dimensions et les repères dans `src/data/screenshots.json`. |
+| `--site <dir>` | Le site de documentation. Par défaut : `website` ; les dimensions et les repères sont placés dans `src/data/screenshots.json`. |
+| `--screenshots <dir>` | L'extraction de la branche `docs-screenshots` dans laquelle les images sont écrites (`<dir>/img/docs`). Par défaut : `<site>/screenshots` (`npm run fetch-screenshots -- --worktree`). |
+| `--langs a,b` | Uniquement certaines des neuf langues (`en`, `de`, `fr`, `es`, `it`, `pt`, `tr`, `el`, `ar`). Les images et les entrées JSON des autres langues sont conservées. Sans cette option, toutes les langues sont traitées. |
 | `--docs-steps a,b` | Exécute uniquement certaines étapes, dans cet ordre : `setup`, `models`, `admin` (le reste du guide utilisateur et de l'administration, sur une copie des données de `models`), `workspace` (la partie Espace de travail du guide utilisateur, sur les données de `models`), `troubleshooting`. `admin` et `workspace` nécessitent un dossier de travail dans lequel `models` a été exécuté. Sans cette option, toutes les étapes sont exécutées. Les captures et les entrées JSON des autres étapes sont conservées. |
 | `--reuse-data` | Conserve les projets d'exemple indexés lors de l'exécution précédente au lieu de les indexer à nouveau (travail sur les captures et les modèles de composition). |
 | `--compose-only` | Ne démarre pas l'application : génère à nouveau les images à partir des dernières captures. `--only setup/,ai-models/card` limite l'opération aux noms commençant par ces préfixes. |
@@ -147,10 +150,33 @@ Ce qui est réel :
   états d'échec sont réels (par exemple, un rôle PostgreSQL sans CREATEDB). Voir [Projets d'exemple](../about/example-projects.md).
 - Les échecs PostgreSQL utilisent des **rôles temporaires** (`Docs/PostgresFixtures.cs`) : rien n'est désinstallé, les rôles du même nom que l'outil
   n'a pas créés ne sont jamais modifiés, tout ce qu'il crée est supprimé ensuite, et le serveur n'est jamais arrêté ni reconfiguré.
-- Chaque capture d'écran est prise en anglais et en arabe, en mode clair et sombre, dans une fenêtre de 1200 × 900 avec un facteur d'échelle de l'appareil de 2.
+- Chaque capture d'écran est prise dans les neuf langues du produit, en mode clair et sombre, dans une fenêtre de 1200 × 900 avec un facteur d'échelle de l'appareil de 2.
+  La langue de l'interface est changée au moyen du cookie de culture, comme le fait le sélecteur de langue ; l'arabe se lit de droite à gauche et ses repères sont
+  inversés en miroir.
+- Plusieurs processus du générateur peuvent s'exécuter en même temps, chacun avec son propre dossier `--work` (et donc ses propres répertoires de données) et ses
+  propres `--langs` : les hôtes utilisent des ports de bouclage libres, chaque processus dispose de son propre navigateur, le cache des modèles peut être partagé, les rôles
+  PostgreSQL portent un suffixe dérivé du dossier de travail (qui n'apparaît pas dans les images) et `screenshots.json` est fusionné sous la protection d'un fichier de verrou.
+  Compilez l'outil une seule fois (`dotnet build tools/showcase -c Release`) et lancez les processus à partir de sa sortie, afin qu'ils ne compilent pas en même temps.
 - Une capture d'écran qui montrerait le nom d'utilisateur Windows, le chemin du profil utilisateur ou le dossier de travail est **refusée**
   (`Screenshot … would show '…' (a local path or the user name).`). L'administrateur est `admin` / *Administrator*, comme le suggère la
   configuration initiale ; aucune personne fictive n'apparaît.
+
+### Emplacement des images {#where-the-images-live}
+
+Les images **ne se trouvent pas dans main** : environ 2 000 fichiers (neuf langues, deux thèmes), modifiés à chaque changement de l'interface, alourdiraient
+chaque clone. Elles se trouvent sur la branche orpheline `docs-screenshots`, qui contient uniquement `img/docs/<name>.<lang>.<theme>.webp` et un README ;
+main conserve `src/data/screenshots.json` (dimensions et repères). `website/screenshots/` (ignoré par Git) les contient en local :
+
+| Commande (dans `website/`) | Utilisation |
+|---|---|
+| `npm run fetch-screenshots` | Une copie de `img/docs` de la branche, pour compiler et prévisualiser le site. Récupère la branche depuis `origin` ; utilise la branche locale lorsqu'elle est en avance. Options : `--remote`, `--branch`, `--depth 1`, `--ref <ref>`. |
+| `npm run fetch-screenshots -- --worktree` | Un worktree Git de la branche, pour le générateur : enregistrez-y les nouvelles images dans un commit. |
+| `npm run check-screenshots` | Vérifie que chaque image répertoriée dans `screenshots.json` est présente et que chaque capture d'écran possède ses images en anglais. S'exécute avant chaque `npm run build`. |
+
+Une compilation de production copie les images une seule fois dans `build/img/docs`, et chaque langue y fait référence (le dossier statique serait copié
+dans la partie de chaque langue de la compilation, soit neuf fois). Le serveur de développement sert `screenshots/` comme dossier statique. Le workflow
+`.github/workflows/docs-site.yml` récupère la branche avec une profondeur d'un commit, compile toutes les langues et déploie le site sur GitHub Pages tant que
+le dépôt est public.
 
 ### Types d'images {#image-types}
 
@@ -168,13 +194,14 @@ l'ordre ; sans cette liste, chaque région est numérotée dans l'ordre indiqu�
 1. Placez le code de capture dans le scénario : une méthode d'étape dans `Docs/DocsScenario.cs` ou dans son propre fichier dans `tools/showcase/Docs/`
    (un fichier par domaine permet de séparer les travaux menés en parallèle), et enregistrez l'étape avec une ligne dans `RunAsync` :
    `if (Runs("<step>")) await MyAreaAsync(browser);`.
-2. Dans l'étape, démarrez un hôte, parcourez `DocsVariant.All` (en et ar, clair et sombre), ouvrez la page et appelez `PageAsync` ou
+2. Dans l'étape, démarrez un hôte, parcourez `DocsVariant.All` (les langues de l'exécution, clair et sombre), ouvrez la page et appelez `PageAsync` ou
    `DetailAsync` avec un nom `<area>/<shot>`, les régions et les repères. Utilisez des attributs `data-testid` ou des sélecteurs stables pour les
    régions.
 3. Exécutez uniquement votre étape : `--docs-steps <step>`. Le générateur fusionne ses entrées dans `src/data/screenshots.json` et laisse les autres
    intactes.
 4. Utilisez l'image avec `<Screenshot name="<area>/<shot>" marks={…} />` et expliquez chaque numéro dans une liste numérotée en dessous.
-5. Examinez les quatre variantes de chaque image (`static/img/docs/<name>.<lang>.<theme>.webp`) avant de les enregistrer dans un commit.
+5. Examinez les variantes de chaque image (`screenshots/img/docs/<name>.<lang>.<theme>.webp`) avant de les enregistrer dans un commit : les images dans
+   `website/screenshots` (branche `docs-screenshots`), `screenshots.json` dans main ; poussez d'abord la branche.
 
 Pour travailler sur les modèles de composition, `--compose-only --only <area>/` génère à nouveau les images à partir des captures en quelques secondes. Le modèle de composition est
 `tools/showcase/templates/docs/shot.html`, rendu par `Docs/DocsComposer.cs` et encodé en WebP
