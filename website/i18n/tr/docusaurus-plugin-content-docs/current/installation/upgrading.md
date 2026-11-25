@@ -293,7 +293,7 @@ proje veritabanı için de aynı şekilde), gerekirse `keys/` dizinini ve `datab
 
 ContextIndex **.NET 11** üzerinde çalışır (önceden .NET 10 üzerinde çalışıyordu). Sürüm arşivleri çalışma zamanını içerir; bu nedenle
 makinenizde hiçbir şey değişmez. Kapsayıcı görüntüsü Ubuntu 24.04'ten Ubuntu 26.04'e (`mcr.microsoft.com/dotnet/aspnet:11.0`) geçmiştir ve hâlâ
-1654 UID değeriyle, 8080 bağlantı noktasında, `/data` konumunu kullanarak çalışır; birimlerde ve `.env` dosyalarında değişiklik gerekmez. Kaynaktan derlemeler için .NET 11 SDK gerekir.
+1654 UID değeriyle, 8080 portunda, `/data` konumunu kullanarak çalışır; birimlerde ve `.env` dosyalarında değişiklik gerekmez. Kaynaktan derlemeler için .NET 11 SDK gerekir.
 
 ## İlgili sayfalar {#related-pages}
 

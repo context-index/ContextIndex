@@ -98,7 +98,7 @@ dotnet run --project src/ContextIndex.Web
 - Η ίδια η διαδικτυακή εφαρμογή εξακολουθεί να αποκρίνεται στο `http://127.0.0.1:5184`.
 - Οι εκτελέσεις Aspire χρησιμοποιούν **τον δικό τους κατάλογο δεδομένων**, `src/ContextIndex.AppHost/.data` (αγνοείται από το Git), επομένως δεν αναμειγνύονται ποτέ με την
   κανονική εγκατάστασή σας.
-- Με την PostgreSQL, η βάση δεδομένων ορίζεται μέσω διαμόρφωσης: η αρχική ρύθμιση εμφανίζει το βήμα της βάσης δεδομένων
+- Με το PostgreSQL, η βάση δεδομένων ορίζεται μέσω διαμόρφωσης: η αρχική ρύθμιση εμφανίζει το βήμα της βάσης δεδομένων
   [μόνο για ανάγνωση](../getting-started/first-run-setup#when-the-database-is-set-by-configuration).
 - Ο πίνακας ελέγχου χρησιμοποιεί HTTPS: ορίστε ως αξιόπιστο το πιστοποιητικό ανάπτυξης μία φορά με `dotnet dev-certs https --trust`.
 - Άλλες θύρες των προφίλ: `21184` (το Τελικό σημείο OTLP του πίνακα ελέγχου) και `22184` (η υπηρεσία πόρων του).
@@ -266,7 +266,7 @@ pwsh tests/ContextIndex.E2ETests/bin/Release/net11.0/playwright.ps1 install chro
 
 ### Δοκιμές PostgreSQL {#postgresql-tests}
 
-Οι δοκιμές που χρειάζονται την PostgreSQL **παραλείπονται**, εκτός αν το `CONTEXTINDEX_TEST_POSTGRES` περιέχει μια συμβολοσειρά σύνδεσης. Η αιτιολογία παράλειψης είναι
+Οι δοκιμές που χρειάζονται το PostgreSQL **παραλείπονται**, εκτός αν το `CONTEXTINDEX_TEST_POSTGRES` περιέχει μια συμβολοσειρά σύνδεσης. Η αιτιολογία παράλειψης είναι
 `Set CONTEXTINDEX_TEST_POSTGRES to a PostgreSQL (pgvector) connection string to run PostgreSQL tests.`
 
 ```powershell

@@ -152,7 +152,7 @@ kilidi gerçek istemciye ait olur, proxy'ye değil. Geçersiz bir girdi, başlat
 - **Tek bir sunucuda küçük bir ekip.** Merkezi modu, PostgreSQL'i ve HTTPS kullanan bir ters proxy'yi kullanın; `PublicBaseUrl` ayarını belirleyin ve
   `AllowedSourceRoots` ayarını depoların çalışma kopyalarının bulunduğu klasöre ayarlayın. Kullanıcıları
   [Kullanıcılar ve Erişim](./users-and-access) sayfasından ekleyin veya şirketin kimlik sağlayıcısını [tek oturum açma](./single-sign-on) ile bağlayın.
-- **Docker.** Kapsayıcı görüntüsü Yerel modda çalışır ve kapsayıcının 8080 numaralı bağlantı noktasında dinler (`ASPNETCORE_URLS=http://+:8080`).
+- **Docker.** Kapsayıcı görüntüsü Yerel modda çalışır ve kapsayıcının 8080 numaralı portta dinler (`ASPNETCORE_URLS=http://+:8080`).
   Her ilk çalıştırma kurulumunda olduğu gibi, ilk yöneticinin kapsayıcı günlüğündeki kurulum token'ını kullanması gerekir (`docker compose logs contextindex`).
   Bir ekip için `ContextIndex__DeploymentMode=Central` olarak ayarlayın. Bkz. [Docker](../installation/docker).
 

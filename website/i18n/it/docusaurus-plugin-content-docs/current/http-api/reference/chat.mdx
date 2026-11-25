@@ -30,9 +30,9 @@ Come leggere questa pagina e gli esempi `curl`: [Riferimento API](../reference).
 | [`GET /api/v1/chat/conversations/{id}/memory`](#get-chat-conversations-id-memory) | Le note di memoria della conversazione (Markdown) e se vengono fornite al modello. | Sessione |
 | [`PUT /api/v1/chat/conversations/{id}/memory`](#put-chat-conversations-id-memory) | Attivare o disattivare la memoria della conversazione e/o sostituirne il Markdown (un testo vuoto la svuota). I valori simili a segreti vengono sostituiti prima del salvataggio (redacted=true nella risposta); al massimo 20.000 caratteri. | Sessione |
 | [`GET /api/v1/chat/conversations/{id}/memory.md`](#get-chat-conversations-id-memory-md) | Esportare la memoria della conversazione come file Markdown. | Sessione |
-| [`POST /api/v1/chat/conversations/{id}/messages/{messageId}/memory-proposal`](#post-chat-conversations-id-messages-messageid-memory-proposal) | Accettare la nota che una risposta propone per la memoria (dopo una domanda come 'ricorda che ...'): viene aggiunta e la memoria viene attivata. | Sessione |
+| [`POST /api/v1/chat/conversations/{id}/messages/{messageId}/memory-proposal`](#post-chat-conversations-id-messages-messageid-memory-proposal) | Accettare la nota che una risposta propone per la memoria (dopo una domanda come «ricorda che ...»): viene aggiunta e la memoria viene attivata. | Sessione |
 | [`DELETE /api/v1/chat/conversations/{id}/messages/{messageId}/memory-proposal`](#delete-chat-conversations-id-messages-messageid-memory-proposal) | Scartare una nota di memoria proposta (non viene memorizzato nulla). | Sessione |
-| [`POST /api/v1/chat/conversations/{id}/messages/{messageId}/consent`](#post-chat-conversations-id-messages-messageid-consent) | Consentire (allow=true; projectIds: alcuni dei progetti elencati, null o vuoto = tutti i progetti leggibili; once=true: solo per questa risposta, senza memorizzarlo) o rifiutare una richiesta di accesso aperta ('consent-required'). Il consenso ricontrolla i permessi e passa la conversazione a 'I miei progetti' con quell'ambito (consentire una volta lascia invariato l'ambito della conversazione); quindi porre di nuovo la domanda con consentMessageId su POST .../messages. | Sessione |
+| [`POST /api/v1/chat/conversations/{id}/messages/{messageId}/consent`](#post-chat-conversations-id-messages-messageid-consent) | Consentire (allow=true; projectIds: alcuni dei progetti elencati, null o vuoto = tutti i progetti leggibili; once=true: solo per questa risposta, senza memorizzarlo) o rifiutare una richiesta di accesso aperta ('consent-required'). Il consenso ricontrolla i permessi e passa la conversazione a «I miei progetti» con quell'ambito (consentire una volta lascia invariato l'ambito della conversazione); quindi porre di nuovo la domanda con consentMessageId su POST .../messages. | Sessione |
 | [`PUT /api/v1/chat/conversations/{id}/messages/{messageId}/feedback`](#put-chat-conversations-id-messages-messageid-feedback) | Valutare una risposta come utile ('up') o non utile ('down'); un valore vuoto rimuove la valutazione. | Sessione |
 | [`GET /api/v1/chat/memory`](#get-chat-memory) | La memoria del chiamante per tutte le conversazioni (usata solo mentre un amministratore consente la memoria utente). | Sessione |
 | [`PUT /api/v1/chat/memory`](#put-chat-memory) | Attivare o disattivare la memoria del chiamante per tutte le conversazioni e/o sostituirne il Markdown (oscurato, al massimo 20.000 caratteri). | Sessione |
@@ -604,7 +604,7 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 ## `POST /api/v1/chat/conversations/{id}/messages/{messageId}/memory-proposal` {#post-chat-conversations-id-messages-messageid-memory-proposal}
 
-Accettare la nota che una risposta propone per la memoria (dopo una domanda come 'ricorda che ...'): viene aggiunta e la memoria viene attivata.
+Accettare la nota che una risposta propone per la memoria (dopo una domanda come «ricorda che ...»): viene aggiunta e la memoria viene attivata.
 
 | | |
 |---|---|
@@ -682,7 +682,7 @@ curl -X DELETE \
 
 ## `POST /api/v1/chat/conversations/{id}/messages/{messageId}/consent` {#post-chat-conversations-id-messages-messageid-consent}
 
-Consentire (allow=true; projectIds: alcuni dei progetti elencati, null o vuoto = tutti i progetti leggibili; once=true: solo per questa risposta, senza memorizzarlo) o rifiutare una richiesta di accesso aperta ('consent-required'). Il consenso ricontrolla i permessi e passa la conversazione a 'I miei progetti' con quell'ambito (consentire una volta lascia invariato l'ambito della conversazione); quindi porre di nuovo la domanda con consentMessageId su POST .../messages.
+Consentire (allow=true; projectIds: alcuni dei progetti elencati, null o vuoto = tutti i progetti leggibili; once=true: solo per questa risposta, senza memorizzarlo) o rifiutare una richiesta di accesso aperta ('consent-required'). Il consenso ricontrolla i permessi e passa la conversazione a «I miei progetti» con quell'ambito (consentire una volta lascia invariato l'ambito della conversazione); quindi porre di nuovo la domanda con consentMessageId su POST .../messages.
 
 | | |
 |---|---|

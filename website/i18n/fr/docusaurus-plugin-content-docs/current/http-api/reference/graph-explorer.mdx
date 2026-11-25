@@ -14,54 +14,54 @@ Pour savoir comment lire cette page et les exemples `curl` : [Référence de l'
 
 | Point de terminaison | Résumé | Accès |
 |---|---|---|
-| [`GET /api/v1/graph/explorer/files`](#get-graph-explorer-files) | Graphe des fichiers d'un projet : répertoires, fichiers et leurs dépendances. | Lecture |
-| [`GET /api/v1/graph/explorer/architecture`](#get-graph-explorer-architecture) | Carte d'architecture : projets, modules, services, points de terminaison, workers, points d'entrée, bases de données. | Lecture |
+| [`GET /api/v1/graph/explorer/files`](#get-graph-explorer-files) | Graphe des fichiers d'un projet : répertoires, fichiers et leurs dépendances. | Lecture |
+| [`GET /api/v1/graph/explorer/architecture`](#get-graph-explorer-architecture) | Carte d'architecture : projets, modules, services, points de terminaison, workers, points d'entrée, bases de données. | Lecture |
 | [`GET /api/v1/graph/explorer/knowledge`](#get-graph-explorer-knowledge) | Graphe de connaissances autour d'une entité (focus). | Lecture |
-| [`GET /api/v1/graph/explorer/cross-project`](#get-graph-explorer-cross-project) | Carte inter-projets : projets, leurs bases de données, liens de projet et relations inter-projets résolues. | Lecture |
+| [`GET /api/v1/graph/explorer/cross-project`](#get-graph-explorer-cross-project) | Carte inter-projets : projets, leurs bases de données, liens de projet et relations inter-projets résolues. | Lecture |
 | [`GET /api/v1/graph/explorer/{view}/mermaid`](#get-graph-explorer-view-mermaid) | Diagramme de flux Mermaid d'une vue de l'explorateur (fichiers, architecture, connaissances, inter-projets). | Lecture |
 
 ## `GET /api/v1/graph/explorer/files` {#get-graph-explorer-files}
 
-Graphe des fichiers d'un projet : répertoires, fichiers et leurs dépendances.
+Graphe des fichiers d'un projet : répertoires, fichiers et leurs dépendances.
 
-Dossiers sources et répertoires (groupes, ouverts à la demande via expand), fichiers et dépendances au niveau des fichiers dérivées des relations des entités qu'un fichier définit (imports, références, appels, héritage, mappages EF, liens de documentation), ainsi que les objets de base de données que les fichiers lisent ou écrivent. focus affiche les dépendances sortantes et entrantes d'un fichier. Borné : depth, maxNodes et maxEdges sont plafonnés par les limites de graphe du serveur ; completeness signale la troncature, les nœuds et arêtes omis, les limites d'analyse, les références non résolues, les relations déduites exclues et les cycles. Les nœuds ont des id stables, qualifiés par projet (les entités de projets différents ne sont jamais fusionnées) ; passez des id de nœuds dans expand pour charger la suite à la demande. Les arêtes agrègent les relations (count) et portent leur preuve la plus forte (document, lignes, certitude, résolution, provenance). Les projets dont la base de données est en échec sont listés dans failedProjects (résultat partiel).
+Dossiers sources et répertoires (groupes, ouverts à la demande via expand), fichiers et dépendances au niveau des fichiers dérivées des relations des entités qu'un fichier définit (imports, références, appels, héritage, mappages EF, liens de documentation), ainsi que les objets de base de données que les fichiers lisent ou écrivent. focus affiche les dépendances sortantes et entrantes d'un fichier. Borné : depth, maxNodes et maxEdges sont plafonnés par les limites de graphe du serveur ; completeness signale la troncature, les nœuds et arêtes omis, les limites d'analyse, les références non résolues, les relations déduites exclues et les cycles. Les nœuds ont des id stables, qualifiés par projet (les entités de projets différents ne sont jamais fusionnées) ; passez des id de nœuds dans expand pour charger la suite à la demande. Les arêtes agrègent les relations (count) et portent leur preuve la plus forte (document, lignes, certitude, résolution, provenance). Les projets dont la base de données est en échec sont listés dans failedProjects (résultat partiel).
 
 | | |
 |---|---|
-| Accès | Lecture : tout appelant authentifié. Seuls les projets que l'appelant est autorisé à lire sont visibles ; un autre projet renvoie `404`. |
-| Authentification | Clé d'API dans `X-Api-Key` ; `Authorization: Bearer` avec une clé d'API (`cix_…`) ou un jeton d'accès OAuth (portée `contextindex.read`) ; session du navigateur (cookie `ContextIndex.Auth`) |
-| Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
+| Accès | Lecture : tout appelant authentifié. Seuls les projets que l'appelant est autorisé à lire sont visibles ; un autre projet renvoie `404`. |
+| Authentification | Clé d'API dans `X-Api-Key` ; `Authorization: Bearer` avec une clé d'API (`cix_…`) ou un jeton d'accès OAuth (portée `contextindex.read`) ; session du navigateur (cookie `ContextIndex.Auth`) |
+| Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
 
 **Paramètres**
 
 | Nom | Emplacement | Type | Obligatoire | Valeur par défaut | Description |
 |---|---|---|---|---|---|
-| `project` | requête | tableau de chaînes | non |  | Id du projet (répétez pour plusieurs : project=a&project=b). Le graphe des fichiers nécessite exactement un projet ; les autres vues portent par défaut sur tous les projets que vous pouvez lire. |
-| `focus` | requête | chaîne | non |  | files : un fichier (chemin, source/path ou clé de document) ; knowledge : une clé ou un nom d'entité ; cross-project : un id de projet. |
-| `path` | requête | chaîne | non |  | Graphe des fichiers : répertoire (source/path) affiché comme racine de l'arborescence. |
-| `expand` | requête | tableau de chaînes | non |  | Id de nœuds à développer (répétez) : répertoires et groupes, fichiers, entités (vue knowledge : préfixe out: ou in: pour un seul sens), projets (p:\{id\}). 40 au maximum. |
-| `depth` | requête | entier (int32) | non |  | Niveaux de relations à suivre depuis le point de départ (3 par défaut pour les traces, 1-2 dans l'explorateur). La limite du serveur (paramètres système) s'applique ; les valeurs supérieures y sont ramenées.<br/>Plage : de 1 à 8. |
-| `direction` | requête | chaîne, l'une des valeurs `both`, `outgoing`, `incoming` | non | `both` | Relations du focus à suivre.<br/>Valeurs autorisées :<br/>- `both`: Sortantes et entrantes (par défaut).<br/>- `outgoing`: Ce qu'utilise le focus.<br/>- `incoming`: Ce qui utilise le focus. |
-| `kind` | requête | tableau de chaînes | non |  | Uniquement les nœuds de ces types (répétez) : types d'entités (table, class, service, endpoint, ...) ou, dans le graphe des fichiers, types de fichiers (csharp, markdown, ...). Le focus est toujours conservé. |
-| `relationKind` | requête | tableau de chaînes | non |  | Uniquement les relations de ces types (répétez), par exemple calls, reads, writes, references, foreign_key, depends_on.<br/>Valeurs courantes :<br/>- `calls`: Appels de méthodes<br/>- `reads`: Lectures de tables ou de vues<br/>- `writes`: Écritures dans des tables<br/>- `references`: Références de types et de symboles<br/>- `foreign_key`: Clés étrangères entre tables<br/>- `depends_on`: Dépendances déclarées |
-| `minimumCertainty` | requête | chaîne, l'une des valeurs `verified`, `documented`, `inferred` | non | `documented` | Niveau de certitude minimal des faits à utiliser.<br/>Valeurs autorisées :<br/>- `verified`: Uniquement les faits vérifiés à partir du code ou du schéma (symboles résolus, clés étrangères).<br/>- `documented`: Faits vérifiés et faits énoncés dans la documentation (par défaut).<br/>- `inferred`: Également les faits déduits (conventions de nommage, heuristiques) ; remplace includeInferred. |
+| `project` | requête | tableau de chaînes | non |  | Id du projet (répétez pour plusieurs : project=a&project=b). Le graphe des fichiers nécessite exactement un projet ; les autres vues portent par défaut sur tous les projets que vous pouvez lire. |
+| `focus` | requête | chaîne | non |  | files : un fichier (chemin, source/path ou clé de document) ; knowledge : une clé ou un nom d'entité ; cross-project : un id de projet. |
+| `path` | requête | chaîne | non |  | Graphe des fichiers : répertoire (source/path) affiché comme racine de l'arborescence. |
+| `expand` | requête | tableau de chaînes | non |  | Id de nœuds à développer (répétez) : répertoires et groupes, fichiers, entités (vue knowledge : préfixe out: ou in: pour un seul sens), projets (p:\{id\}). 40 au maximum. |
+| `depth` | requête | entier (int32) | non |  | Niveaux de relations à suivre depuis le point de départ (3 par défaut pour les traces, 1-2 dans l'explorateur). La limite du serveur (paramètres système) s'applique ; les valeurs supérieures y sont ramenées.<br/>Plage : de 1 à 8. |
+| `direction` | requête | chaîne, l'une des valeurs `both`, `outgoing`, `incoming` | non | `both` | Relations du focus à suivre.<br/>Valeurs autorisées :<br/>- `both`: Sortantes et entrantes (par défaut).<br/>- `outgoing`: Ce qu'utilise le focus.<br/>- `incoming`: Ce qui utilise le focus. |
+| `kind` | requête | tableau de chaînes | non |  | Uniquement les nœuds de ces types (répétez) : types d'entités (table, class, service, endpoint, ...) ou, dans le graphe des fichiers, types de fichiers (csharp, markdown, ...). Le focus est toujours conservé. |
+| `relationKind` | requête | tableau de chaînes | non |  | Uniquement les relations de ces types (répétez), par exemple calls, reads, writes, references, foreign_key, depends_on.<br/>Valeurs courantes :<br/>- `calls`: Appels de méthodes<br/>- `reads`: Lectures de tables ou de vues<br/>- `writes`: Écritures dans des tables<br/>- `references`: Références de types et de symboles<br/>- `foreign_key`: Clés étrangères entre tables<br/>- `depends_on`: Dépendances déclarées |
+| `minimumCertainty` | requête | chaîne, l'une des valeurs `verified`, `documented`, `inferred` | non | `documented` | Niveau de certitude minimal des faits à utiliser.<br/>Valeurs autorisées :<br/>- `verified`: Uniquement les faits vérifiés à partir du code ou du schéma (symboles résolus, clés étrangères).<br/>- `documented`: Faits vérifiés et faits énoncés dans la documentation (par défaut).<br/>- `inferred`: Également les faits déduits (conventions de nommage, heuristiques) ; remplace includeInferred. |
 | `branch` | requête | chaîne | non |  | Uniquement le contenu indexé depuis cette branche Git (un fait est retenu si au moins un document de preuve provient de la branche). |
-| `approvedOnly` | requête | booléen | non | `false` | Uniquement les preuves issues de dossiers sources approuvés (gérés de façon centralisée) ; les copies de travail locales sont ignorées. |
-| `committedOnly` | requête | booléen | non | `false` | Uniquement les preuves issues de contenu Git commité ; les modifications non commitées des copies de travail sont ignorées. |
-| `includeStructure` | requête | booléen | non | `false` | vue knowledge : suivre aussi la relation de contenance (table vers colonnes, classe vers membres, document vers sections). |
-| `maxNodes` | requête | entier (int32) | non |  | Nombre maximal de nœuds dans le résultat. La limite du serveur (paramètres système) s'applique ; les valeurs supérieures y sont ramenées.<br/>Plage : de 1 à 1000. |
-| `maxEdges` | requête | entier (int32) | non |  | Nombre maximal d'arêtes dans le résultat (quatre par nœud par défaut). La limite du serveur (paramètres système) s'applique ; les valeurs supérieures y sont ramenées.<br/>Plage : de 1 à la limite du serveur. |
+| `approvedOnly` | requête | booléen | non | `false` | Uniquement les preuves issues de dossiers sources approuvés (gérés de façon centralisée) ; les copies de travail locales sont ignorées. |
+| `committedOnly` | requête | booléen | non | `false` | Uniquement les preuves issues de contenu Git commité ; les modifications non commitées des copies de travail sont ignorées. |
+| `includeStructure` | requête | booléen | non | `false` | vue knowledge : suivre aussi la relation de contenance (table vers colonnes, classe vers membres, document vers sections). |
+| `maxNodes` | requête | entier (int32) | non |  | Nombre maximal de nœuds dans le résultat. La limite du serveur (paramètres système) s'applique ; les valeurs supérieures y sont ramenées.<br/>Plage : de 1 à 1000. |
+| `maxEdges` | requête | entier (int32) | non |  | Nombre maximal d'arêtes dans le résultat (quatre par nœud par défaut). La limite du serveur (paramètres système) s'applique ; les valeurs supérieures y sont ramenées.<br/>Plage : de 1 à la limite du serveur. |
 
 **Réponses**
 
 | Statut | Signification | Corps |
 |---|---|---|
-| `200` | OK | `application/json` : [`ExplorerGraph`](#schema-explorergraph) |
-| `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `401` | Non autorisé | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `403` | Interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `404` | Introuvable | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `429` | Trop de requêtes | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `200` | OK | `application/json` : [`ExplorerGraph`](#schema-explorergraph) |
+| `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `401` | Non autorisé | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `403` | Interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `404` | Introuvable | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `429` | Trop de requêtes | `application/problem+json` : [détails du problème](../errors#the-format) |
 
 **Exemple**
 
@@ -72,46 +72,46 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 
 ## `GET /api/v1/graph/explorer/architecture` {#get-graph-explorer-architecture}
 
-Carte d'architecture : projets, modules, services, points de terminaison, workers, points d'entrée, bases de données.
+Carte d'architecture : projets, modules, services, points de terminaison, workers, points d'entrée, bases de données.
 
-Composants regroupés par projet et par module (dossier de premier niveau), avec des rôles vérifiés (type de base de framework résolu), documentés ou déduits (convention de nommage), et la communication entre eux agrégée à partir des relations de leurs membres. crossBoundary marque les arêtes entre modules ou projets. Les grands modules sont réduits (développez-les par id). Borné : depth, maxNodes et maxEdges sont plafonnés par les limites de graphe du serveur ; completeness signale la troncature, les nœuds et arêtes omis, les limites d'analyse, les références non résolues, les relations déduites exclues et les cycles. Les nœuds ont des id stables, qualifiés par projet (les entités de projets différents ne sont jamais fusionnées) ; passez des id de nœuds dans expand pour charger la suite à la demande. Les arêtes agrègent les relations (count) et portent leur preuve la plus forte (document, lignes, certitude, résolution, provenance). Les projets dont la base de données est en échec sont listés dans failedProjects (résultat partiel).
+Composants regroupés par projet et par module (dossier de premier niveau), avec des rôles vérifiés (type de base de framework résolu), documentés ou déduits (convention de nommage), et la communication entre eux agrégée à partir des relations de leurs membres. crossBoundary marque les arêtes entre modules ou projets. Les grands modules sont réduits (développez-les par id). Borné : depth, maxNodes et maxEdges sont plafonnés par les limites de graphe du serveur ; completeness signale la troncature, les nœuds et arêtes omis, les limites d'analyse, les références non résolues, les relations déduites exclues et les cycles. Les nœuds ont des id stables, qualifiés par projet (les entités de projets différents ne sont jamais fusionnées) ; passez des id de nœuds dans expand pour charger la suite à la demande. Les arêtes agrègent les relations (count) et portent leur preuve la plus forte (document, lignes, certitude, résolution, provenance). Les projets dont la base de données est en échec sont listés dans failedProjects (résultat partiel).
 
 | | |
 |---|---|
-| Accès | Lecture : tout appelant authentifié. Seuls les projets que l'appelant est autorisé à lire sont visibles ; un autre projet renvoie `404`. |
-| Authentification | Clé d'API dans `X-Api-Key` ; `Authorization: Bearer` avec une clé d'API (`cix_…`) ou un jeton d'accès OAuth (portée `contextindex.read`) ; session du navigateur (cookie `ContextIndex.Auth`) |
-| Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
+| Accès | Lecture : tout appelant authentifié. Seuls les projets que l'appelant est autorisé à lire sont visibles ; un autre projet renvoie `404`. |
+| Authentification | Clé d'API dans `X-Api-Key` ; `Authorization: Bearer` avec une clé d'API (`cix_…`) ou un jeton d'accès OAuth (portée `contextindex.read`) ; session du navigateur (cookie `ContextIndex.Auth`) |
+| Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
 
 **Paramètres**
 
 | Nom | Emplacement | Type | Obligatoire | Valeur par défaut | Description |
 |---|---|---|---|---|---|
-| `project` | requête | tableau de chaînes | non |  | Id du projet (répétez pour plusieurs : project=a&project=b). Le graphe des fichiers nécessite exactement un projet ; les autres vues portent par défaut sur tous les projets que vous pouvez lire. |
-| `focus` | requête | chaîne | non |  | files : un fichier (chemin, source/path ou clé de document) ; knowledge : une clé ou un nom d'entité ; cross-project : un id de projet. |
-| `path` | requête | chaîne | non |  | Graphe des fichiers : répertoire (source/path) affiché comme racine de l'arborescence. |
-| `expand` | requête | tableau de chaînes | non |  | Id de nœuds à développer (répétez) : répertoires et groupes, fichiers, entités (vue knowledge : préfixe out: ou in: pour un seul sens), projets (p:\{id\}). 40 au maximum. |
-| `depth` | requête | entier (int32) | non |  | Niveaux de relations à suivre depuis le point de départ (3 par défaut pour les traces, 1-2 dans l'explorateur). La limite du serveur (paramètres système) s'applique ; les valeurs supérieures y sont ramenées.<br/>Plage : de 1 à 8. |
-| `direction` | requête | chaîne, l'une des valeurs `both`, `outgoing`, `incoming` | non | `both` | Relations du focus à suivre.<br/>Valeurs autorisées :<br/>- `both`: Sortantes et entrantes (par défaut).<br/>- `outgoing`: Ce qu'utilise le focus.<br/>- `incoming`: Ce qui utilise le focus. |
-| `kind` | requête | tableau de chaînes | non |  | Uniquement les nœuds de ces types (répétez) : types d'entités (table, class, service, endpoint, ...) ou, dans le graphe des fichiers, types de fichiers (csharp, markdown, ...). Le focus est toujours conservé. |
-| `relationKind` | requête | tableau de chaînes | non |  | Uniquement les relations de ces types (répétez), par exemple calls, reads, writes, references, foreign_key, depends_on.<br/>Valeurs courantes :<br/>- `calls`: Appels de méthodes<br/>- `reads`: Lectures de tables ou de vues<br/>- `writes`: Écritures dans des tables<br/>- `references`: Références de types et de symboles<br/>- `foreign_key`: Clés étrangères entre tables<br/>- `depends_on`: Dépendances déclarées |
-| `minimumCertainty` | requête | chaîne, l'une des valeurs `verified`, `documented`, `inferred` | non | `documented` | Niveau de certitude minimal des faits à utiliser.<br/>Valeurs autorisées :<br/>- `verified`: Uniquement les faits vérifiés à partir du code ou du schéma (symboles résolus, clés étrangères).<br/>- `documented`: Faits vérifiés et faits énoncés dans la documentation (par défaut).<br/>- `inferred`: Également les faits déduits (conventions de nommage, heuristiques) ; remplace includeInferred. |
+| `project` | requête | tableau de chaînes | non |  | Id du projet (répétez pour plusieurs : project=a&project=b). Le graphe des fichiers nécessite exactement un projet ; les autres vues portent par défaut sur tous les projets que vous pouvez lire. |
+| `focus` | requête | chaîne | non |  | files : un fichier (chemin, source/path ou clé de document) ; knowledge : une clé ou un nom d'entité ; cross-project : un id de projet. |
+| `path` | requête | chaîne | non |  | Graphe des fichiers : répertoire (source/path) affiché comme racine de l'arborescence. |
+| `expand` | requête | tableau de chaînes | non |  | Id de nœuds à développer (répétez) : répertoires et groupes, fichiers, entités (vue knowledge : préfixe out: ou in: pour un seul sens), projets (p:\{id\}). 40 au maximum. |
+| `depth` | requête | entier (int32) | non |  | Niveaux de relations à suivre depuis le point de départ (3 par défaut pour les traces, 1-2 dans l'explorateur). La limite du serveur (paramètres système) s'applique ; les valeurs supérieures y sont ramenées.<br/>Plage : de 1 à 8. |
+| `direction` | requête | chaîne, l'une des valeurs `both`, `outgoing`, `incoming` | non | `both` | Relations du focus à suivre.<br/>Valeurs autorisées :<br/>- `both`: Sortantes et entrantes (par défaut).<br/>- `outgoing`: Ce qu'utilise le focus.<br/>- `incoming`: Ce qui utilise le focus. |
+| `kind` | requête | tableau de chaînes | non |  | Uniquement les nœuds de ces types (répétez) : types d'entités (table, class, service, endpoint, ...) ou, dans le graphe des fichiers, types de fichiers (csharp, markdown, ...). Le focus est toujours conservé. |
+| `relationKind` | requête | tableau de chaînes | non |  | Uniquement les relations de ces types (répétez), par exemple calls, reads, writes, references, foreign_key, depends_on.<br/>Valeurs courantes :<br/>- `calls`: Appels de méthodes<br/>- `reads`: Lectures de tables ou de vues<br/>- `writes`: Écritures dans des tables<br/>- `references`: Références de types et de symboles<br/>- `foreign_key`: Clés étrangères entre tables<br/>- `depends_on`: Dépendances déclarées |
+| `minimumCertainty` | requête | chaîne, l'une des valeurs `verified`, `documented`, `inferred` | non | `documented` | Niveau de certitude minimal des faits à utiliser.<br/>Valeurs autorisées :<br/>- `verified`: Uniquement les faits vérifiés à partir du code ou du schéma (symboles résolus, clés étrangères).<br/>- `documented`: Faits vérifiés et faits énoncés dans la documentation (par défaut).<br/>- `inferred`: Également les faits déduits (conventions de nommage, heuristiques) ; remplace includeInferred. |
 | `branch` | requête | chaîne | non |  | Uniquement le contenu indexé depuis cette branche Git (un fait est retenu si au moins un document de preuve provient de la branche). |
-| `approvedOnly` | requête | booléen | non | `false` | Uniquement les preuves issues de dossiers sources approuvés (gérés de façon centralisée) ; les copies de travail locales sont ignorées. |
-| `committedOnly` | requête | booléen | non | `false` | Uniquement les preuves issues de contenu Git commité ; les modifications non commitées des copies de travail sont ignorées. |
-| `includeStructure` | requête | booléen | non | `false` | vue knowledge : suivre aussi la relation de contenance (table vers colonnes, classe vers membres, document vers sections). |
-| `maxNodes` | requête | entier (int32) | non |  | Nombre maximal de nœuds dans le résultat. La limite du serveur (paramètres système) s'applique ; les valeurs supérieures y sont ramenées.<br/>Plage : de 1 à 1000. |
-| `maxEdges` | requête | entier (int32) | non |  | Nombre maximal d'arêtes dans le résultat (quatre par nœud par défaut). La limite du serveur (paramètres système) s'applique ; les valeurs supérieures y sont ramenées.<br/>Plage : de 1 à la limite du serveur. |
+| `approvedOnly` | requête | booléen | non | `false` | Uniquement les preuves issues de dossiers sources approuvés (gérés de façon centralisée) ; les copies de travail locales sont ignorées. |
+| `committedOnly` | requête | booléen | non | `false` | Uniquement les preuves issues de contenu Git commité ; les modifications non commitées des copies de travail sont ignorées. |
+| `includeStructure` | requête | booléen | non | `false` | vue knowledge : suivre aussi la relation de contenance (table vers colonnes, classe vers membres, document vers sections). |
+| `maxNodes` | requête | entier (int32) | non |  | Nombre maximal de nœuds dans le résultat. La limite du serveur (paramètres système) s'applique ; les valeurs supérieures y sont ramenées.<br/>Plage : de 1 à 1000. |
+| `maxEdges` | requête | entier (int32) | non |  | Nombre maximal d'arêtes dans le résultat (quatre par nœud par défaut). La limite du serveur (paramètres système) s'applique ; les valeurs supérieures y sont ramenées.<br/>Plage : de 1 à la limite du serveur. |
 
 **Réponses**
 
 | Statut | Signification | Corps |
 |---|---|---|
-| `200` | OK | `application/json` : [`ExplorerGraph`](#schema-explorergraph) |
-| `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `401` | Non autorisé | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `403` | Interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `404` | Introuvable | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `429` | Trop de requêtes | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `200` | OK | `application/json` : [`ExplorerGraph`](#schema-explorergraph) |
+| `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `401` | Non autorisé | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `403` | Interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `404` | Introuvable | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `429` | Trop de requêtes | `application/problem+json` : [détails du problème](../errors#the-format) |
 
 **Exemple**
 
@@ -124,44 +124,44 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 
 Graphe de connaissances autour d'une entité (focus).
 
-Voisinage en largeur d'abord d'une entité (fonctionnalités, documents, classes, méthodes, services, tables, colonnes, clés, déclencheurs, procédures, points de terminaison, diagrammes) avec la provenance de chaque relation. Les noms ambigus renvoient 409 avec des candidats (candidates). Borné : depth, maxNodes et maxEdges sont plafonnés par les limites de graphe du serveur ; completeness signale la troncature, les nœuds et arêtes omis, les limites d'analyse, les références non résolues, les relations déduites exclues et les cycles. Les nœuds ont des id stables, qualifiés par projet (les entités de projets différents ne sont jamais fusionnées) ; passez des id de nœuds dans expand pour charger la suite à la demande. Les arêtes agrègent les relations (count) et portent leur preuve la plus forte (document, lignes, certitude, résolution, provenance). Les projets dont la base de données est en échec sont listés dans failedProjects (résultat partiel).
+Voisinage en largeur d'abord d'une entité (fonctionnalités, documents, classes, méthodes, services, tables, colonnes, clés, déclencheurs, procédures, points de terminaison, diagrammes) avec la provenance de chaque relation. Les noms ambigus renvoient 409 avec des candidats (candidates). Borné : depth, maxNodes et maxEdges sont plafonnés par les limites de graphe du serveur ; completeness signale la troncature, les nœuds et arêtes omis, les limites d'analyse, les références non résolues, les relations déduites exclues et les cycles. Les nœuds ont des id stables, qualifiés par projet (les entités de projets différents ne sont jamais fusionnées) ; passez des id de nœuds dans expand pour charger la suite à la demande. Les arêtes agrègent les relations (count) et portent leur preuve la plus forte (document, lignes, certitude, résolution, provenance). Les projets dont la base de données est en échec sont listés dans failedProjects (résultat partiel).
 
 | | |
 |---|---|
-| Accès | Lecture : tout appelant authentifié. Seuls les projets que l'appelant est autorisé à lire sont visibles ; un autre projet renvoie `404`. |
-| Authentification | Clé d'API dans `X-Api-Key` ; `Authorization: Bearer` avec une clé d'API (`cix_…`) ou un jeton d'accès OAuth (portée `contextindex.read`) ; session du navigateur (cookie `ContextIndex.Auth`) |
-| Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
+| Accès | Lecture : tout appelant authentifié. Seuls les projets que l'appelant est autorisé à lire sont visibles ; un autre projet renvoie `404`. |
+| Authentification | Clé d'API dans `X-Api-Key` ; `Authorization: Bearer` avec une clé d'API (`cix_…`) ou un jeton d'accès OAuth (portée `contextindex.read`) ; session du navigateur (cookie `ContextIndex.Auth`) |
+| Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
 
 **Paramètres**
 
 | Nom | Emplacement | Type | Obligatoire | Valeur par défaut | Description |
 |---|---|---|---|---|---|
-| `project` | requête | tableau de chaînes | non |  | Id du projet (répétez pour plusieurs : project=a&project=b). Le graphe des fichiers nécessite exactement un projet ; les autres vues portent par défaut sur tous les projets que vous pouvez lire. |
-| `focus` | requête | chaîne | non |  | files : un fichier (chemin, source/path ou clé de document) ; knowledge : une clé ou un nom d'entité ; cross-project : un id de projet. |
-| `path` | requête | chaîne | non |  | Graphe des fichiers : répertoire (source/path) affiché comme racine de l'arborescence. |
-| `expand` | requête | tableau de chaînes | non |  | Id de nœuds à développer (répétez) : répertoires et groupes, fichiers, entités (vue knowledge : préfixe out: ou in: pour un seul sens), projets (p:\{id\}). 40 au maximum. |
-| `depth` | requête | entier (int32) | non |  | Niveaux de relations à suivre depuis le point de départ (3 par défaut pour les traces, 1-2 dans l'explorateur). La limite du serveur (paramètres système) s'applique ; les valeurs supérieures y sont ramenées.<br/>Plage : de 1 à 8. |
-| `direction` | requête | chaîne, l'une des valeurs `both`, `outgoing`, `incoming` | non | `both` | Relations du focus à suivre.<br/>Valeurs autorisées :<br/>- `both`: Sortantes et entrantes (par défaut).<br/>- `outgoing`: Ce qu'utilise le focus.<br/>- `incoming`: Ce qui utilise le focus. |
-| `kind` | requête | tableau de chaînes | non |  | Uniquement les nœuds de ces types (répétez) : types d'entités (table, class, service, endpoint, ...) ou, dans le graphe des fichiers, types de fichiers (csharp, markdown, ...). Le focus est toujours conservé. |
-| `relationKind` | requête | tableau de chaînes | non |  | Uniquement les relations de ces types (répétez), par exemple calls, reads, writes, references, foreign_key, depends_on.<br/>Valeurs courantes :<br/>- `calls`: Appels de méthodes<br/>- `reads`: Lectures de tables ou de vues<br/>- `writes`: Écritures dans des tables<br/>- `references`: Références de types et de symboles<br/>- `foreign_key`: Clés étrangères entre tables<br/>- `depends_on`: Dépendances déclarées |
-| `minimumCertainty` | requête | chaîne, l'une des valeurs `verified`, `documented`, `inferred` | non | `documented` | Niveau de certitude minimal des faits à utiliser.<br/>Valeurs autorisées :<br/>- `verified`: Uniquement les faits vérifiés à partir du code ou du schéma (symboles résolus, clés étrangères).<br/>- `documented`: Faits vérifiés et faits énoncés dans la documentation (par défaut).<br/>- `inferred`: Également les faits déduits (conventions de nommage, heuristiques) ; remplace includeInferred. |
+| `project` | requête | tableau de chaînes | non |  | Id du projet (répétez pour plusieurs : project=a&project=b). Le graphe des fichiers nécessite exactement un projet ; les autres vues portent par défaut sur tous les projets que vous pouvez lire. |
+| `focus` | requête | chaîne | non |  | files : un fichier (chemin, source/path ou clé de document) ; knowledge : une clé ou un nom d'entité ; cross-project : un id de projet. |
+| `path` | requête | chaîne | non |  | Graphe des fichiers : répertoire (source/path) affiché comme racine de l'arborescence. |
+| `expand` | requête | tableau de chaînes | non |  | Id de nœuds à développer (répétez) : répertoires et groupes, fichiers, entités (vue knowledge : préfixe out: ou in: pour un seul sens), projets (p:\{id\}). 40 au maximum. |
+| `depth` | requête | entier (int32) | non |  | Niveaux de relations à suivre depuis le point de départ (3 par défaut pour les traces, 1-2 dans l'explorateur). La limite du serveur (paramètres système) s'applique ; les valeurs supérieures y sont ramenées.<br/>Plage : de 1 à 8. |
+| `direction` | requête | chaîne, l'une des valeurs `both`, `outgoing`, `incoming` | non | `both` | Relations du focus à suivre.<br/>Valeurs autorisées :<br/>- `both`: Sortantes et entrantes (par défaut).<br/>- `outgoing`: Ce qu'utilise le focus.<br/>- `incoming`: Ce qui utilise le focus. |
+| `kind` | requête | tableau de chaînes | non |  | Uniquement les nœuds de ces types (répétez) : types d'entités (table, class, service, endpoint, ...) ou, dans le graphe des fichiers, types de fichiers (csharp, markdown, ...). Le focus est toujours conservé. |
+| `relationKind` | requête | tableau de chaînes | non |  | Uniquement les relations de ces types (répétez), par exemple calls, reads, writes, references, foreign_key, depends_on.<br/>Valeurs courantes :<br/>- `calls`: Appels de méthodes<br/>- `reads`: Lectures de tables ou de vues<br/>- `writes`: Écritures dans des tables<br/>- `references`: Références de types et de symboles<br/>- `foreign_key`: Clés étrangères entre tables<br/>- `depends_on`: Dépendances déclarées |
+| `minimumCertainty` | requête | chaîne, l'une des valeurs `verified`, `documented`, `inferred` | non | `documented` | Niveau de certitude minimal des faits à utiliser.<br/>Valeurs autorisées :<br/>- `verified`: Uniquement les faits vérifiés à partir du code ou du schéma (symboles résolus, clés étrangères).<br/>- `documented`: Faits vérifiés et faits énoncés dans la documentation (par défaut).<br/>- `inferred`: Également les faits déduits (conventions de nommage, heuristiques) ; remplace includeInferred. |
 | `branch` | requête | chaîne | non |  | Uniquement le contenu indexé depuis cette branche Git (un fait est retenu si au moins un document de preuve provient de la branche). |
-| `approvedOnly` | requête | booléen | non | `false` | Uniquement les preuves issues de dossiers sources approuvés (gérés de façon centralisée) ; les copies de travail locales sont ignorées. |
-| `committedOnly` | requête | booléen | non | `false` | Uniquement les preuves issues de contenu Git commité ; les modifications non commitées des copies de travail sont ignorées. |
-| `includeStructure` | requête | booléen | non | `false` | vue knowledge : suivre aussi la relation de contenance (table vers colonnes, classe vers membres, document vers sections). |
-| `maxNodes` | requête | entier (int32) | non |  | Nombre maximal de nœuds dans le résultat. La limite du serveur (paramètres système) s'applique ; les valeurs supérieures y sont ramenées.<br/>Plage : de 1 à 1000. |
-| `maxEdges` | requête | entier (int32) | non |  | Nombre maximal d'arêtes dans le résultat (quatre par nœud par défaut). La limite du serveur (paramètres système) s'applique ; les valeurs supérieures y sont ramenées.<br/>Plage : de 1 à la limite du serveur. |
+| `approvedOnly` | requête | booléen | non | `false` | Uniquement les preuves issues de dossiers sources approuvés (gérés de façon centralisée) ; les copies de travail locales sont ignorées. |
+| `committedOnly` | requête | booléen | non | `false` | Uniquement les preuves issues de contenu Git commité ; les modifications non commitées des copies de travail sont ignorées. |
+| `includeStructure` | requête | booléen | non | `false` | vue knowledge : suivre aussi la relation de contenance (table vers colonnes, classe vers membres, document vers sections). |
+| `maxNodes` | requête | entier (int32) | non |  | Nombre maximal de nœuds dans le résultat. La limite du serveur (paramètres système) s'applique ; les valeurs supérieures y sont ramenées.<br/>Plage : de 1 à 1000. |
+| `maxEdges` | requête | entier (int32) | non |  | Nombre maximal d'arêtes dans le résultat (quatre par nœud par défaut). La limite du serveur (paramètres système) s'applique ; les valeurs supérieures y sont ramenées.<br/>Plage : de 1 à la limite du serveur. |
 
 **Réponses**
 
 | Statut | Signification | Corps |
 |---|---|---|
-| `200` | OK | `application/json` : [`ExplorerGraph`](#schema-explorergraph) |
-| `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `401` | Non autorisé | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `403` | Interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `404` | Introuvable | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `429` | Trop de requêtes | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `200` | OK | `application/json` : [`ExplorerGraph`](#schema-explorergraph) |
+| `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `401` | Non autorisé | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `403` | Interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `404` | Introuvable | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `429` | Trop de requêtes | `application/problem+json` : [détails du problème](../errors#the-format) |
 
 **Exemple**
 
@@ -172,46 +172,46 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 
 ## `GET /api/v1/graph/explorer/cross-project` {#get-graph-explorer-cross-project}
 
-Carte inter-projets : projets, leurs bases de données, liens de projet et relations inter-projets résolues.
+Carte inter-projets : projets, leurs bases de données, liens de projet et relations inter-projets résolues.
 
-Un nœud par projet lisible avec sa base de données (sqlite, postgresql, shared-*). Arêtes : liens de projet configurés (declared) et relations que le linker a résolues d'un projet vers un autre, agrégées par paire de projets ; focus ou expand=p:\{id\} les affiche entité par entité. Les relations résolues uniquement par nom et les correspondances de contrats de points de terminaison entre projets liés sont signalées comme inferred. Borné : depth, maxNodes et maxEdges sont plafonnés par les limites de graphe du serveur ; completeness signale la troncature, les nœuds et arêtes omis, les limites d'analyse, les références non résolues, les relations déduites exclues et les cycles. Les nœuds ont des id stables, qualifiés par projet (les entités de projets différents ne sont jamais fusionnées) ; passez des id de nœuds dans expand pour charger la suite à la demande. Les arêtes agrègent les relations (count) et portent leur preuve la plus forte (document, lignes, certitude, résolution, provenance). Les projets dont la base de données est en échec sont listés dans failedProjects (résultat partiel).
+Un nœud par projet lisible avec sa base de données (sqlite, postgresql, shared-*). Arêtes : liens de projet configurés (declared) et relations que le linker a résolues d'un projet vers un autre, agrégées par paire de projets ; focus ou expand=p:\{id\} les affiche entité par entité. Les relations résolues uniquement par nom et les correspondances de contrats de points de terminaison entre projets liés sont signalées comme inferred. Borné : depth, maxNodes et maxEdges sont plafonnés par les limites de graphe du serveur ; completeness signale la troncature, les nœuds et arêtes omis, les limites d'analyse, les références non résolues, les relations déduites exclues et les cycles. Les nœuds ont des id stables, qualifiés par projet (les entités de projets différents ne sont jamais fusionnées) ; passez des id de nœuds dans expand pour charger la suite à la demande. Les arêtes agrègent les relations (count) et portent leur preuve la plus forte (document, lignes, certitude, résolution, provenance). Les projets dont la base de données est en échec sont listés dans failedProjects (résultat partiel).
 
 | | |
 |---|---|
-| Accès | Lecture : tout appelant authentifié. Seuls les projets que l'appelant est autorisé à lire sont visibles ; un autre projet renvoie `404`. |
-| Authentification | Clé d'API dans `X-Api-Key` ; `Authorization: Bearer` avec une clé d'API (`cix_…`) ou un jeton d'accès OAuth (portée `contextindex.read`) ; session du navigateur (cookie `ContextIndex.Auth`) |
-| Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
+| Accès | Lecture : tout appelant authentifié. Seuls les projets que l'appelant est autorisé à lire sont visibles ; un autre projet renvoie `404`. |
+| Authentification | Clé d'API dans `X-Api-Key` ; `Authorization: Bearer` avec une clé d'API (`cix_…`) ou un jeton d'accès OAuth (portée `contextindex.read`) ; session du navigateur (cookie `ContextIndex.Auth`) |
+| Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
 
 **Paramètres**
 
 | Nom | Emplacement | Type | Obligatoire | Valeur par défaut | Description |
 |---|---|---|---|---|---|
-| `project` | requête | tableau de chaînes | non |  | Id du projet (répétez pour plusieurs : project=a&project=b). Le graphe des fichiers nécessite exactement un projet ; les autres vues portent par défaut sur tous les projets que vous pouvez lire. |
-| `focus` | requête | chaîne | non |  | files : un fichier (chemin, source/path ou clé de document) ; knowledge : une clé ou un nom d'entité ; cross-project : un id de projet. |
-| `path` | requête | chaîne | non |  | Graphe des fichiers : répertoire (source/path) affiché comme racine de l'arborescence. |
-| `expand` | requête | tableau de chaînes | non |  | Id de nœuds à développer (répétez) : répertoires et groupes, fichiers, entités (vue knowledge : préfixe out: ou in: pour un seul sens), projets (p:\{id\}). 40 au maximum. |
-| `depth` | requête | entier (int32) | non |  | Niveaux de relations à suivre depuis le point de départ (3 par défaut pour les traces, 1-2 dans l'explorateur). La limite du serveur (paramètres système) s'applique ; les valeurs supérieures y sont ramenées.<br/>Plage : de 1 à 8. |
-| `direction` | requête | chaîne, l'une des valeurs `both`, `outgoing`, `incoming` | non | `both` | Relations du focus à suivre.<br/>Valeurs autorisées :<br/>- `both`: Sortantes et entrantes (par défaut).<br/>- `outgoing`: Ce qu'utilise le focus.<br/>- `incoming`: Ce qui utilise le focus. |
-| `kind` | requête | tableau de chaînes | non |  | Uniquement les nœuds de ces types (répétez) : types d'entités (table, class, service, endpoint, ...) ou, dans le graphe des fichiers, types de fichiers (csharp, markdown, ...). Le focus est toujours conservé. |
-| `relationKind` | requête | tableau de chaînes | non |  | Uniquement les relations de ces types (répétez), par exemple calls, reads, writes, references, foreign_key, depends_on.<br/>Valeurs courantes :<br/>- `calls`: Appels de méthodes<br/>- `reads`: Lectures de tables ou de vues<br/>- `writes`: Écritures dans des tables<br/>- `references`: Références de types et de symboles<br/>- `foreign_key`: Clés étrangères entre tables<br/>- `depends_on`: Dépendances déclarées |
-| `minimumCertainty` | requête | chaîne, l'une des valeurs `verified`, `documented`, `inferred` | non | `documented` | Niveau de certitude minimal des faits à utiliser.<br/>Valeurs autorisées :<br/>- `verified`: Uniquement les faits vérifiés à partir du code ou du schéma (symboles résolus, clés étrangères).<br/>- `documented`: Faits vérifiés et faits énoncés dans la documentation (par défaut).<br/>- `inferred`: Également les faits déduits (conventions de nommage, heuristiques) ; remplace includeInferred. |
+| `project` | requête | tableau de chaînes | non |  | Id du projet (répétez pour plusieurs : project=a&project=b). Le graphe des fichiers nécessite exactement un projet ; les autres vues portent par défaut sur tous les projets que vous pouvez lire. |
+| `focus` | requête | chaîne | non |  | files : un fichier (chemin, source/path ou clé de document) ; knowledge : une clé ou un nom d'entité ; cross-project : un id de projet. |
+| `path` | requête | chaîne | non |  | Graphe des fichiers : répertoire (source/path) affiché comme racine de l'arborescence. |
+| `expand` | requête | tableau de chaînes | non |  | Id de nœuds à développer (répétez) : répertoires et groupes, fichiers, entités (vue knowledge : préfixe out: ou in: pour un seul sens), projets (p:\{id\}). 40 au maximum. |
+| `depth` | requête | entier (int32) | non |  | Niveaux de relations à suivre depuis le point de départ (3 par défaut pour les traces, 1-2 dans l'explorateur). La limite du serveur (paramètres système) s'applique ; les valeurs supérieures y sont ramenées.<br/>Plage : de 1 à 8. |
+| `direction` | requête | chaîne, l'une des valeurs `both`, `outgoing`, `incoming` | non | `both` | Relations du focus à suivre.<br/>Valeurs autorisées :<br/>- `both`: Sortantes et entrantes (par défaut).<br/>- `outgoing`: Ce qu'utilise le focus.<br/>- `incoming`: Ce qui utilise le focus. |
+| `kind` | requête | tableau de chaînes | non |  | Uniquement les nœuds de ces types (répétez) : types d'entités (table, class, service, endpoint, ...) ou, dans le graphe des fichiers, types de fichiers (csharp, markdown, ...). Le focus est toujours conservé. |
+| `relationKind` | requête | tableau de chaînes | non |  | Uniquement les relations de ces types (répétez), par exemple calls, reads, writes, references, foreign_key, depends_on.<br/>Valeurs courantes :<br/>- `calls`: Appels de méthodes<br/>- `reads`: Lectures de tables ou de vues<br/>- `writes`: Écritures dans des tables<br/>- `references`: Références de types et de symboles<br/>- `foreign_key`: Clés étrangères entre tables<br/>- `depends_on`: Dépendances déclarées |
+| `minimumCertainty` | requête | chaîne, l'une des valeurs `verified`, `documented`, `inferred` | non | `documented` | Niveau de certitude minimal des faits à utiliser.<br/>Valeurs autorisées :<br/>- `verified`: Uniquement les faits vérifiés à partir du code ou du schéma (symboles résolus, clés étrangères).<br/>- `documented`: Faits vérifiés et faits énoncés dans la documentation (par défaut).<br/>- `inferred`: Également les faits déduits (conventions de nommage, heuristiques) ; remplace includeInferred. |
 | `branch` | requête | chaîne | non |  | Uniquement le contenu indexé depuis cette branche Git (un fait est retenu si au moins un document de preuve provient de la branche). |
-| `approvedOnly` | requête | booléen | non | `false` | Uniquement les preuves issues de dossiers sources approuvés (gérés de façon centralisée) ; les copies de travail locales sont ignorées. |
-| `committedOnly` | requête | booléen | non | `false` | Uniquement les preuves issues de contenu Git commité ; les modifications non commitées des copies de travail sont ignorées. |
-| `includeStructure` | requête | booléen | non | `false` | vue knowledge : suivre aussi la relation de contenance (table vers colonnes, classe vers membres, document vers sections). |
-| `maxNodes` | requête | entier (int32) | non |  | Nombre maximal de nœuds dans le résultat. La limite du serveur (paramètres système) s'applique ; les valeurs supérieures y sont ramenées.<br/>Plage : de 1 à 1000. |
-| `maxEdges` | requête | entier (int32) | non |  | Nombre maximal d'arêtes dans le résultat (quatre par nœud par défaut). La limite du serveur (paramètres système) s'applique ; les valeurs supérieures y sont ramenées.<br/>Plage : de 1 à la limite du serveur. |
+| `approvedOnly` | requête | booléen | non | `false` | Uniquement les preuves issues de dossiers sources approuvés (gérés de façon centralisée) ; les copies de travail locales sont ignorées. |
+| `committedOnly` | requête | booléen | non | `false` | Uniquement les preuves issues de contenu Git commité ; les modifications non commitées des copies de travail sont ignorées. |
+| `includeStructure` | requête | booléen | non | `false` | vue knowledge : suivre aussi la relation de contenance (table vers colonnes, classe vers membres, document vers sections). |
+| `maxNodes` | requête | entier (int32) | non |  | Nombre maximal de nœuds dans le résultat. La limite du serveur (paramètres système) s'applique ; les valeurs supérieures y sont ramenées.<br/>Plage : de 1 à 1000. |
+| `maxEdges` | requête | entier (int32) | non |  | Nombre maximal d'arêtes dans le résultat (quatre par nœud par défaut). La limite du serveur (paramètres système) s'applique ; les valeurs supérieures y sont ramenées.<br/>Plage : de 1 à la limite du serveur. |
 
 **Réponses**
 
 | Statut | Signification | Corps |
 |---|---|---|
-| `200` | OK | `application/json` : [`ExplorerGraph`](#schema-explorergraph) |
-| `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `401` | Non autorisé | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `403` | Interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `404` | Introuvable | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `429` | Trop de requêtes | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `200` | OK | `application/json` : [`ExplorerGraph`](#schema-explorergraph) |
+| `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `401` | Non autorisé | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `403` | Interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `404` | Introuvable | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `429` | Trop de requêtes | `application/problem+json` : [détails du problème](../errors#the-format) |
 
 **Exemple**
 
@@ -224,45 +224,45 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 
 Diagramme de flux Mermaid d'une vue de l'explorateur (fichiers, architecture, connaissances, inter-projets).
 
-Mêmes paramètres que la vue ; les groupes deviennent des sous-graphes. Flèches pleines : verified/documented ; pointillées : inferred ; '?' : unknown.
+Mêmes paramètres que la vue ; les groupes deviennent des sous-graphes. Flèches pleines : verified/documented ; pointillées : inferred ; '?' : unknown.
 
 | | |
 |---|---|
-| Accès | Lecture : tout appelant authentifié. Seuls les projets que l'appelant est autorisé à lire sont visibles ; un autre projet renvoie `404`. |
-| Authentification | Clé d'API dans `X-Api-Key` ; `Authorization: Bearer` avec une clé d'API (`cix_…`) ou un jeton d'accès OAuth (portée `contextindex.read`) ; session du navigateur (cookie `ContextIndex.Auth`) |
-| Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
+| Accès | Lecture : tout appelant authentifié. Seuls les projets que l'appelant est autorisé à lire sont visibles ; un autre projet renvoie `404`. |
+| Authentification | Clé d'API dans `X-Api-Key` ; `Authorization: Bearer` avec une clé d'API (`cix_…`) ou un jeton d'accès OAuth (portée `contextindex.read`) ; session du navigateur (cookie `ContextIndex.Auth`) |
+| Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
 
 **Paramètres**
 
 | Nom | Emplacement | Type | Obligatoire | Valeur par défaut | Description |
 |---|---|---|---|---|---|
-| `view` | chemin | chaîne, l'une des valeurs `files`, `architecture`, `knowledge`, `cross-project` | oui |  | Vue de l'explorateur à afficher.<br/>Valeurs autorisées :<br/>- `files`: Répertoires, fichiers et leurs dépendances (un seul projet).<br/>- `architecture`: Modules, services, points de terminaison, workers et bases de données.<br/>- `knowledge`: Voisinage d'une entité (focus).<br/>- `cross-project`: Projets et relations entre eux. |
-| `project` | requête | tableau de chaînes | non |  | Id du projet (répétez pour plusieurs : project=a&project=b). Le graphe des fichiers nécessite exactement un projet ; les autres vues portent par défaut sur tous les projets que vous pouvez lire. |
-| `focus` | requête | chaîne | non |  | files : un fichier (chemin, source/path ou clé de document) ; knowledge : une clé ou un nom d'entité ; cross-project : un id de projet. |
-| `path` | requête | chaîne | non |  | Graphe des fichiers : répertoire (source/path) affiché comme racine de l'arborescence. |
-| `expand` | requête | tableau de chaînes | non |  | Id de nœuds à développer (répétez) : répertoires et groupes, fichiers, entités (vue knowledge : préfixe out: ou in: pour un seul sens), projets (p:\{id\}). 40 au maximum. |
-| `depth` | requête | entier (int32) | non |  | Niveaux de relations à suivre depuis le point de départ (3 par défaut pour les traces, 1-2 dans l'explorateur). La limite du serveur (paramètres système) s'applique ; les valeurs supérieures y sont ramenées.<br/>Plage : de 1 à 8. |
-| `direction` | requête | chaîne, l'une des valeurs `both`, `outgoing`, `incoming` | non | `both` | Relations du focus à suivre.<br/>Valeurs autorisées :<br/>- `both`: Sortantes et entrantes (par défaut).<br/>- `outgoing`: Ce qu'utilise le focus.<br/>- `incoming`: Ce qui utilise le focus. |
-| `kind` | requête | tableau de chaînes | non |  | Uniquement les nœuds de ces types (répétez) : types d'entités (table, class, service, endpoint, ...) ou, dans le graphe des fichiers, types de fichiers (csharp, markdown, ...). Le focus est toujours conservé. |
-| `relationKind` | requête | tableau de chaînes | non |  | Uniquement les relations de ces types (répétez), par exemple calls, reads, writes, references, foreign_key, depends_on.<br/>Valeurs courantes :<br/>- `calls`: Appels de méthodes<br/>- `reads`: Lectures de tables ou de vues<br/>- `writes`: Écritures dans des tables<br/>- `references`: Références de types et de symboles<br/>- `foreign_key`: Clés étrangères entre tables<br/>- `depends_on`: Dépendances déclarées |
-| `minimumCertainty` | requête | chaîne, l'une des valeurs `verified`, `documented`, `inferred` | non | `documented` | Niveau de certitude minimal des faits à utiliser.<br/>Valeurs autorisées :<br/>- `verified`: Uniquement les faits vérifiés à partir du code ou du schéma (symboles résolus, clés étrangères).<br/>- `documented`: Faits vérifiés et faits énoncés dans la documentation (par défaut).<br/>- `inferred`: Également les faits déduits (conventions de nommage, heuristiques) ; remplace includeInferred. |
+| `view` | chemin | chaîne, l'une des valeurs `files`, `architecture`, `knowledge`, `cross-project` | oui |  | Vue de l'explorateur à afficher.<br/>Valeurs autorisées :<br/>- `files`: Répertoires, fichiers et leurs dépendances (un seul projet).<br/>- `architecture`: Modules, services, points de terminaison, workers et bases de données.<br/>- `knowledge`: Voisinage d'une entité (focus).<br/>- `cross-project`: Projets et relations entre eux. |
+| `project` | requête | tableau de chaînes | non |  | Id du projet (répétez pour plusieurs : project=a&project=b). Le graphe des fichiers nécessite exactement un projet ; les autres vues portent par défaut sur tous les projets que vous pouvez lire. |
+| `focus` | requête | chaîne | non |  | files : un fichier (chemin, source/path ou clé de document) ; knowledge : une clé ou un nom d'entité ; cross-project : un id de projet. |
+| `path` | requête | chaîne | non |  | Graphe des fichiers : répertoire (source/path) affiché comme racine de l'arborescence. |
+| `expand` | requête | tableau de chaînes | non |  | Id de nœuds à développer (répétez) : répertoires et groupes, fichiers, entités (vue knowledge : préfixe out: ou in: pour un seul sens), projets (p:\{id\}). 40 au maximum. |
+| `depth` | requête | entier (int32) | non |  | Niveaux de relations à suivre depuis le point de départ (3 par défaut pour les traces, 1-2 dans l'explorateur). La limite du serveur (paramètres système) s'applique ; les valeurs supérieures y sont ramenées.<br/>Plage : de 1 à 8. |
+| `direction` | requête | chaîne, l'une des valeurs `both`, `outgoing`, `incoming` | non | `both` | Relations du focus à suivre.<br/>Valeurs autorisées :<br/>- `both`: Sortantes et entrantes (par défaut).<br/>- `outgoing`: Ce qu'utilise le focus.<br/>- `incoming`: Ce qui utilise le focus. |
+| `kind` | requête | tableau de chaînes | non |  | Uniquement les nœuds de ces types (répétez) : types d'entités (table, class, service, endpoint, ...) ou, dans le graphe des fichiers, types de fichiers (csharp, markdown, ...). Le focus est toujours conservé. |
+| `relationKind` | requête | tableau de chaînes | non |  | Uniquement les relations de ces types (répétez), par exemple calls, reads, writes, references, foreign_key, depends_on.<br/>Valeurs courantes :<br/>- `calls`: Appels de méthodes<br/>- `reads`: Lectures de tables ou de vues<br/>- `writes`: Écritures dans des tables<br/>- `references`: Références de types et de symboles<br/>- `foreign_key`: Clés étrangères entre tables<br/>- `depends_on`: Dépendances déclarées |
+| `minimumCertainty` | requête | chaîne, l'une des valeurs `verified`, `documented`, `inferred` | non | `documented` | Niveau de certitude minimal des faits à utiliser.<br/>Valeurs autorisées :<br/>- `verified`: Uniquement les faits vérifiés à partir du code ou du schéma (symboles résolus, clés étrangères).<br/>- `documented`: Faits vérifiés et faits énoncés dans la documentation (par défaut).<br/>- `inferred`: Également les faits déduits (conventions de nommage, heuristiques) ; remplace includeInferred. |
 | `branch` | requête | chaîne | non |  | Uniquement le contenu indexé depuis cette branche Git (un fait est retenu si au moins un document de preuve provient de la branche). |
-| `approvedOnly` | requête | booléen | non | `false` | Uniquement les preuves issues de dossiers sources approuvés (gérés de façon centralisée) ; les copies de travail locales sont ignorées. |
-| `committedOnly` | requête | booléen | non | `false` | Uniquement les preuves issues de contenu Git commité ; les modifications non commitées des copies de travail sont ignorées. |
-| `includeStructure` | requête | booléen | non | `false` | vue knowledge : suivre aussi la relation de contenance (table vers colonnes, classe vers membres, document vers sections). |
-| `maxNodes` | requête | entier (int32) | non |  | Nombre maximal de nœuds dans le résultat. La limite du serveur (paramètres système) s'applique ; les valeurs supérieures y sont ramenées.<br/>Plage : de 1 à 1000. |
-| `maxEdges` | requête | entier (int32) | non |  | Nombre maximal d'arêtes dans le résultat (quatre par nœud par défaut). La limite du serveur (paramètres système) s'applique ; les valeurs supérieures y sont ramenées.<br/>Plage : de 1 à la limite du serveur. |
+| `approvedOnly` | requête | booléen | non | `false` | Uniquement les preuves issues de dossiers sources approuvés (gérés de façon centralisée) ; les copies de travail locales sont ignorées. |
+| `committedOnly` | requête | booléen | non | `false` | Uniquement les preuves issues de contenu Git commité ; les modifications non commitées des copies de travail sont ignorées. |
+| `includeStructure` | requête | booléen | non | `false` | vue knowledge : suivre aussi la relation de contenance (table vers colonnes, classe vers membres, document vers sections). |
+| `maxNodes` | requête | entier (int32) | non |  | Nombre maximal de nœuds dans le résultat. La limite du serveur (paramètres système) s'applique ; les valeurs supérieures y sont ramenées.<br/>Plage : de 1 à 1000. |
+| `maxEdges` | requête | entier (int32) | non |  | Nombre maximal d'arêtes dans le résultat (quatre par nœud par défaut). La limite du serveur (paramètres système) s'applique ; les valeurs supérieures y sont ramenées.<br/>Plage : de 1 à la limite du serveur. |
 
 **Réponses**
 
 | Statut | Signification | Corps |
 |---|---|---|
-| `200` | OK | `text/plain` : chaîne |
-| `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `401` | Non autorisé | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `403` | Interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `404` | Introuvable | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `429` | Trop de requêtes | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `200` | OK | `text/plain` : chaîne |
+| `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `401` | Non autorisé | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `403` | Interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `404` | Introuvable | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `429` | Trop de requêtes | `application/problem+json` : [détails du problème](../errors#the-format) |
 
 **Exemple**
 
@@ -286,10 +286,10 @@ Les objets JSON des requêtes et des réponses de cette page. Les noms des propr
 | `startLine` | entier (int32) | oui |  |
 | `endLine` | entier (int32) | oui |  |
 | `certainty` | chaîne | oui |  |
-| `scope` | chaîne | non | Par défaut : `local`. |
+| `scope` | chaîne | non | Par défaut : `local`. |
 | `branch` | chaîne, accepte null | non |  |
 | `commit` | chaîne, accepte null | non |  |
-| `uncommitted` | booléen | non | Par défaut : `false`. |
+| `uncommitted` | booléen | non | Par défaut : `false`. |
 
 ### `ExplorerCompleteness` {#schema-explorercompleteness}
 

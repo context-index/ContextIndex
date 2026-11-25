@@ -41,7 +41,7 @@ oluşturulamaz.</span>
 
 <Screenshot
   name="database-connections/form"
-  alt="PostgreSQL bağlantı formu: ana bilgisayar, bağlantı noktası, hazırlık kullanıcısı, parola, çalışma zamanı kullanıcısı, TLS modu, sertifika doğrulama, kök sertifika, zaman aşımı, bakım veritabanı, hazırlık testi ve düğmeler"
+  alt="PostgreSQL bağlantı formu: ana bilgisayar, port, hazırlık kullanıcısı, parola, çalışma zamanı kullanıcısı, TLS modu, sertifika doğrulama, kök sertifika, zaman aşımı, bakım veritabanı, hazırlık testi ve düğmeler"
   marks={[
     {n: 1, region: 'host'},
     {n: 2, region: 'port'},
@@ -62,7 +62,7 @@ oluşturulamaz.</span>
 |---|---|---|---|
 | | <span class="ci-ui">Bağlantı adı</span> | `PostgreSQL` | Salt okunur: <span class="ci-ui">Tam olarak bir PostgreSQL bağlantısı vardır; bu bağlantı birçok proje veritabanı hazırlayabilir.</span> |
 | 1 | <span class="ci-ui">Ana bilgisayar adı veya IP adresi</span> | | Zorunlu, en fazla 253 karakter. |
-| 2 | <span class="ci-ui">Bağlantı noktası</span> | 5432 | 1–65535. |
+| 2 | <span class="ci-ui">Port</span> | 5432 | 1–65535. |
 | 3 | <span class="ci-ui">Hazırlık kullanıcısı</span> | | <span class="ci-ui">CREATEDB gerektirir; proje veritabanlarının ve şemalarının sahibidir.</span> Süper kullanıcı da kullanılabilir ancak önerilmez. |
 | 4 | <span class="ci-ui">Parola</span> | | <span class="ci-ui">Şifrelenmiş olarak saklanır; bir daha asla gösterilmez.</span> Kaydedildikten sonra: <span class="ci-ui">•••••• (saklandı)</span> ve <span class="ci-ui">Saklanan parolayı korumak için boş bırakın. Kaydedilen parolalar bir daha asla gösterilmez.</span> |
 | 5 | <span class="ci-ui">Çalışma zamanı kullanıcısı (önerilir)</span> ve <span class="ci-ui">Çalışma zamanı parolası</span> | boş | <span class="ci-ui">Tüm okuma ve yazma işlemleri için CREATEDB yetkisi olmayan kısıtlı bir rol; boş = hazırlık kullanıcısı.</span> Hazırlık kullanıcısından farklı olmalıdır. |

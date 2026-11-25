@@ -1,6 +1,6 @@
 ---
 title: Yapay zekâ sohbeti
-description: Projeleriniz veya başka herhangi bir konu hakkında sorular sorun, yerel bir model kaynak göstererek yanıtlasın. Konuşmalar, ileti oluşturucu, Genel / Projelerim / Web, arama kapsamı, model seçici ve canlı durumları, Düşün, proje verileri, kaynak atıfları ve kaynaklar, bellek notları, erişim istekleri, seçenekler, arka planda devam eden yanıtlar, kopyalama, yeniden oluşturma, dışa aktarma ve her hata ile çözümü.
+description: Projeleriniz veya başka herhangi bir konu hakkında sorular sorun, yerel bir model kaynak göstererek yanıtlasın. Konuşmalar, mesaj oluşturucu, Genel / Projelerim / Web, arama kapsamı, model seçici ve canlı durumları, Düşün, proje verileri, kaynak atıfları ve kaynaklar, bellek notları, erişim istekleri, seçenekler, arka planda devam eden yanıtlar, kopyalama, yeniden oluşturma, dışa aktarma ve her hata ile çözümü.
 ---
 
 import Screenshot from '@site/src/components/Screenshot';
@@ -41,7 +41,7 @@ sohbet, üst kısımda durumu belirtir:
 2. Açık konuşmanın [başlığı](#the-header).
 3. Sorunuz ve zamanı.
 4. Kaynak atıfları ve kaynaklarıyla birlikte [yanıt](#reading-an-answer).
-5. [İleti oluşturucu](#the-composer): yanıtın kaynağı, Düşün, model ve sorunuz.
+5. [Mesaj oluşturucu](#the-composer): yanıtın kaynağı, Düşün, model ve sorunuz.
 
 ## Soru sorma {#asking}
 
@@ -98,7 +98,7 @@ class="ci-ui">Durduruldu</span> olarak işaretlenir.
 
 <Screenshot
   name="chat/stop"
-  alt="Yanıt yazılırken ileti oluşturucu: Gönder yerine Durdur ve aşağıda modelin durumu"
+  alt="Yanıt yazılırken mesaj oluşturucu: Gönder yerine Durdur ve aşağıda modelin durumu"
   marks={[
     {n: 1, region: 'stop'},
     {n: 2, region: 'state'},
@@ -135,29 +135,29 @@ Yeni bir konuşma <span class="ci-ui">Size nasıl yardımcı olabilirim?</span> 
    yöneticinin varsayılan ayarıyla başlar (Projelerim açık veya kapalı).
 2. **Öneriler**: en fazla dört örnek soru (örneğin <span class="ci-ui">Bana … hakkında genel bir bakış ver</span>, <span class="ci-ui">Hata işleme
    nerede uygulanmış?</span>, <span class="ci-ui">C# dilinde async ve await kavramlarını açıkla</span>). Tıklandığında soru sorulur.
-3. İleti oluşturucu.
+3. Mesaj oluşturucu.
 
 Web araması kurulmamışken yöneticiler, <span class="ci-ui">Web aramasını kur</span> ile birlikte devre dışı bir <span class="ci-ui">Web</span> seçeneği görür
 (<span class="ci-ui">Web araması henüz kurulmadı. Yöneticiler sohbet ayarlarında bir SearXNG örneğiyle etkinleştirir.</span>); diğer kullanıcılar
 Web seçeneğini hiç görmez.
 
-Başlık ve ileti oluşturucu her zaman yanıtın kaynağını belirtir: <span class="ci-ui">Yanıt kaynağı: projeler (…) + model
+Başlık ve mesaj oluşturucu her zaman yanıtın kaynağını belirtir: <span class="ci-ui">Yanıt kaynağı: projeler (…) + model
 bilgisi</span>, <span class="ci-ui">Yanıt kaynağı: web + model bilgisi</span> veya <span class="ci-ui">Yanıt kaynağı: model
 bilgisi</span>.
 
 :::info[Web araması sorunuzu sağlayıcıya gönderir]
 
-Web açıkken ileti oluşturucu şunu hatırlatır: <span class="ci-ui">Web araması açık: sorunuz … (…) hizmetine gönderilir.</span> <span
+Web açıkken mesaj oluşturucu şunu hatırlatır: <span class="ci-ui">Web araması açık: sorunuz … (…) hizmetine gönderilir.</span> <span
 class="ci-ui">Proje içeriği asla gönderilmez.</span> Arama sağlayıcısı, yöneticinin seçtiği bir SearXNG örneğidir. Web sonuçlarına,
 proje kaynaklarında olduğu gibi, sayfanın başlığı ve alan adıyla atıf yapılır.
 
 :::
 
-## İleti oluşturucu {#the-composer}
+## Mesaj oluşturucu {#the-composer}
 
 <Screenshot
   name="chat/composer"
-  alt="İleti oluşturucu: yanıt kaynakları, arama kapsamı, Düşün, model seçici, soru alanı, Gönder ve alttaki satır"
+  alt="Mesaj oluşturucu: yanıt kaynakları, arama kapsamı, Düşün, model seçici, soru alanı, Gönder ve alttaki satır"
   marks={[
     {n: 1, region: 'modes'},
     {n: 2, region: 'scope'},
@@ -289,7 +289,7 @@ Düşünemeyen bir model için Düşün soluk gösterilir. Buna bastığınızda
 
 <Screenshot
   name="chat/think-hint"
-  alt="Düşünemeyen bir modelde Düşün düğmesine basıldığında ileti oluşturucunun altında görünen açıklama"
+  alt="Düşünemeyen bir modelde Düşün düğmesine basıldığında mesaj oluşturucunun altında görünen açıklama"
   marks={[
     {n: 1, region: 'think'},
     {n: 2, region: 'hint'},
@@ -420,7 +420,7 @@ okundu</span>), yoksa yalnızca arama özetinin mi kullanıldığını (<span cl
 4. Simgesiyle (klasör: Projelerim, küre: web, konuşma balonu: genel) ve [durumuyla](#answers-in-the-background) bir konuşma. Araç ipucu
    zamanı ve mesaj sayısını da gösterir.
 5. <span class="ci-ui">Konuşmayı yeniden adlandır</span> ve <span class="ci-ui">Konuşmayı sil</span> (<span class="ci-ui">Bu konuşma
-   silinsin mi?</span> — <span class="ci-ui">'…' ve tüm iletileri, kanıtları ve alıntıları kalıcı olarak silinir.</span>).
+   silinsin mi?</span> — <span class="ci-ui">'…' ve tüm mesajları, kanıtları ve alıntıları kalıcı olarak silinir.</span>).
 6. <span class="ci-ui">Tüm konuşmaları sil</span> (iki veya daha fazla konuşma olduğunda: <span class="ci-ui">… konuşmanızın tümü kalıcı olarak
    silinir.</span>) ve <span class="ci-ui">… gün boyunca etkinlik olmayan konuşmalar otomatik olarak silinir.</span> (varsayılan olarak 90 gün,
    yönetici tarafından ayarlanır).

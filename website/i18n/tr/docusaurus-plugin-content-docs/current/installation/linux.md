@@ -231,7 +231,7 @@ vulkaninfo --summary                                            # lists the devi
 ```
 
 Vulkan 1.2 veya üzerini destekleyen bir GPU gerekir; llvmpipe gibi yazılımsal işleyiciler kullanılmaz. Sistem hizmetinin GPU
-aygıt düğümlerine erişmesi gerekir: hizmet kullanıcısı, bunların sahibi olan grupta bulunmalıdır; bu grup genellikle `render` (eski sistemlerde: `video`) grubudur; `service install` komutu kullanıcıyı bu gruba ekler.
+cihaz düğümlerine erişmesi gerekir: hizmet kullanıcısı, bunların sahibi olan grupta bulunmalıdır; bu grup genellikle `render` (eski sistemlerde: `video`) grubudur; `service install` komutu kullanıcıyı bu gruba ekler.
 Birim dosyası, GPU'yu gizleyecek ayarları (`PrivateDevices=`, `ProtectClock=`, `DevicePolicy=`) kullanmaz;
 [GPU erişimi](../administration/running-as-a-service.md#gpu-access) bölümüne bakın. ARM64 üzerinde
 sohbet CPU üzerinde çalışır. [GPU kullanılmıyor](../troubleshooting/gpu-not-used) sayfasına bakın.
@@ -250,7 +250,7 @@ sohbet CPU üzerinde çalışır. [GPU kullanılmıyor](../troubleshooting/gpu-n
 |---|---|---|
 | `Couldn't find a valid ICU package installed on the system.` | ICU eksik. | Dağıtımınızın ICU paketini (`libicu*`) kurun. |
 | Yapay zekâ sohbeti bir modeli yükleyemiyor: *the native llama.cpp runtime could not be loaded on this platform* | `libgomp1` eksik. | `sudo apt install libgomp1` komutunu çalıştırın, ContextIndex'i yeniden başlatın. |
-| *address already in use* | 5184 bağlantı noktası kullanımda. | Diğer işlemi durdurun veya `ASPNETCORE_URLS=http://127.0.0.1:<port>` ayarını yapın. |
+| *address already in use* | 5184 portu kullanımda. | Diğer işlemi durdurun veya `ASPNETCORE_URLS=http://127.0.0.1:<port>` ayarını yapın. |
 | Hizmet kullanıcısı bir kaynak klasörü okuyamıyor | Dosya izinleri. | `contextindex` kullanıcısına okuma erişimi (ve klasörlerde yürütme izni) verin veya kullanıcıyı sahip gruba ekleyin. |
 | İzleme modu büyük depolardaki değişikliklere tepki vermiyor | Çekirdeğin inotify sınırlarına ulaşıldı. Proje sayfası bir uyarı gösterir, yöneticiler `indexing.watch_failed` bildirimini alır ve mesajda `fs.inotify.max_user_watches` ve `fs.inotify.max_user_instances` adları belirtilir. | Her iki sınırı da yükseltin (`sysctl`, [İzleme modu durdu](../troubleshooting/indexing-problems#watch-failed) bölümüne bakın) veya *Aralık* modunu kullanın. |
 | Hizmet boş bir kurulumla başlıyor | Hesabınızın veri dizini yerine kendi veri dizinini, `/var/lib/contextindex`, kullanır. | [Mevcut kurulum](../administration/running-as-a-service.md#existing-installation) bölümüne bakın. |

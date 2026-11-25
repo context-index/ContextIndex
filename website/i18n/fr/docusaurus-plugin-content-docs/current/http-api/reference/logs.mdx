@@ -13,54 +13,54 @@ de sécurité. Session administrateur uniquement. Les exports, téléchargements
 
 | Point de terminaison | Résumé | Accès |
 |---|---|---|
-| [`GET /api/v1/admin/logs`](#get-admin-logs) | Rechercher dans les entrées de journal stockées, les plus récentes en premier (next : le curseur de la page suivante). | Administrateur |
-| [`GET /api/v1/admin/logs/newer`](#get-admin-logs-newer) | Suivi en direct : entrées postérieures au curseur 'after' (les plus récentes en premier) et curseur de l'entrée la plus récente. | Administrateur |
+| [`GET /api/v1/admin/logs`](#get-admin-logs) | Rechercher dans les entrées de journal stockées, les plus récentes en premier (next : le curseur de la page suivante). | Administrateur |
+| [`GET /api/v1/admin/logs/newer`](#get-admin-logs-newer) | Suivi en direct : entrées postérieures au curseur 'after' (les plus récentes en premier) et curseur de l'entrée la plus récente. | Administrateur |
 | [`GET /api/v1/admin/logs/status`](#get-admin-logs-status) | Dossier, tailles, fichiers, jour le plus ancien, espace libre et avertissements du stockage des journaux. | Administrateur |
 | [`GET /api/v1/admin/logs/folder-check`](#get-admin-logs-folder-check) | Indique si un dossier (local, lecteur mappé ou partage UNC) est accessible en écriture, et son espace libre. | Administrateur |
-| [`GET /api/v1/admin/logs/export`](#get-admin-logs-export) | Télécharger les entrées filtrées en JSON Lines (format=jsonl) ou en CSV pour tableurs (format=csv) ; audité. | Administrateur |
-| [`GET /api/v1/admin/logs/files`](#get-admin-logs-files) | Télécharger les fichiers journaux complets d'un flux et d'une plage de jours en ZIP ; audité. | Administrateur |
-| [`POST /api/v1/admin/logs/email`](#post-admin-logs-email) | Envoyer par e-mail des entrées filtrées ou des fichiers complets dans un ZIP (SMTP défini dans Administration → Notifications, 10 Mo au maximum) ; audité. | Administrateur |
-| [`POST /api/v1/admin/logs/delete`](#post-admin-logs-delete) | Supprimer des fichiers journaux (tous, ou les jours antérieurs à olderThan) après la confirmation saisie "DELETE" ; consigné dans le journal d'audit. | Administrateur |
+| [`GET /api/v1/admin/logs/export`](#get-admin-logs-export) | Télécharger les entrées filtrées en JSON Lines (format=jsonl) ou en CSV pour tableurs (format=csv) ; audité. | Administrateur |
+| [`GET /api/v1/admin/logs/files`](#get-admin-logs-files) | Télécharger les fichiers journaux complets d'un flux et d'une plage de jours en ZIP ; audité. | Administrateur |
+| [`POST /api/v1/admin/logs/email`](#post-admin-logs-email) | Envoyer par e-mail des entrées filtrées ou des fichiers complets dans un ZIP (SMTP défini dans Administration → Notifications, 10 Mo au maximum) ; audité. | Administrateur |
+| [`POST /api/v1/admin/logs/delete`](#post-admin-logs-delete) | Supprimer des fichiers journaux (tous, ou les jours antérieurs à olderThan) après la confirmation saisie "DELETE" ; consigné dans le journal d'audit. | Administrateur |
 | [`GET /api/v1/admin/logs/security/verify`](#get-admin-logs-security-verify) | Vérifier la chaîne de hachage du journal de sécurité (les ruptures indiquent le fichier et la ligne). | Administrateur |
 
 ## `GET /api/v1/admin/logs` {#get-admin-logs}
 
-Rechercher dans les entrées de journal stockées, les plus récentes en premier (next : le curseur de la page suivante).
+Rechercher dans les entrées de journal stockées, les plus récentes en premier (next : le curseur de la page suivante).
 
 | | |
 |---|---|
-| Accès | Administrateur : le rôle administrateur. |
-| Authentification | Session du navigateur (cookie `ContextIndex.Auth`) uniquement : les clés d'API et les jetons OAuth reçoivent `403` |
-| Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
+| Accès | Administrateur : le rôle administrateur. |
+| Authentification | Session du navigateur (cookie `ContextIndex.Auth`) uniquement : les clés d'API et les jetons OAuth reçoivent `403` |
+| Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
 
 **Paramètres**
 
 | Nom | Emplacement | Type | Obligatoire | Valeur par défaut | Description |
 |---|---|---|---|---|---|
-| `stream` | requête | chaîne, l'une des valeurs `app`, `security` | non | `app` | Quel journal : le journal de l'application ou le journal de sécurité.<br/>Valeurs autorisées :<br/>- `app`: Journal de l'application<br/>- `security`: Journal de sécurité (événements d'audit, connexions) |
-| `text` | requête | chaîne | non |  | Texte intégral : entrées dont le message, l'exception, la catégorie ou les valeurs contiennent ce texte (insensible à la casse). |
-| `minLevel` | requête | chaîne, l'une des valeurs `Trace`, `Debug`, `Information`, `Warning`, `Error`, `Critical` | non |  | Niveau le plus bas des entrées.<br/>Valeurs autorisées :<br/>- `Trace`: Tout<br/>- `Debug`: Débogage et au-dessus<br/>- `Information`: Information et au-dessus<br/>- `Warning`: Avertissements et erreurs<br/>- `Error`: Erreurs<br/>- `Critical`: Erreurs critiques uniquement |
+| `stream` | requête | chaîne, l'une des valeurs `app`, `security` | non | `app` | Quel journal : le journal de l'application ou le journal de sécurité.<br/>Valeurs autorisées :<br/>- `app`: Journal de l'application<br/>- `security`: Journal de sécurité (événements d'audit, connexions) |
+| `text` | requête | chaîne | non |  | Texte intégral : entrées dont le message, l'exception, la catégorie ou les valeurs contiennent ce texte (insensible à la casse). |
+| `minLevel` | requête | chaîne, l'une des valeurs `Trace`, `Debug`, `Information`, `Warning`, `Error`, `Critical` | non |  | Niveau le plus bas des entrées.<br/>Valeurs autorisées :<br/>- `Trace`: Tout<br/>- `Debug`: Débogage et au-dessus<br/>- `Information`: Information et au-dessus<br/>- `Warning`: Avertissements et erreurs<br/>- `Error`: Erreurs<br/>- `Critical`: Erreurs critiques uniquement |
 | `from` | requête | chaîne (date-time) | non |  | Début de la fenêtre temporelle (ISO 8601, UTC recommandé). |
-| `to` | requête | chaîne (date-time) | non |  | Fin de la fenêtre temporelle (ISO 8601) ; par défaut, maintenant. |
+| `to` | requête | chaîne (date-time) | non |  | Fin de la fenêtre temporelle (ISO 8601) ; par défaut, maintenant. |
 | `category` | requête | chaîne | non |  | Uniquement les entrées dont la catégorie commence par ce texte. |
-| `traceId` | requête | chaîne | non |  | Uniquement les entrées de cette trace (ID de trace W3C) : tout ce qu'une requête a journalisé. |
+| `traceId` | requête | chaîne | non |  | Uniquement les entrées de cette trace (ID de trace W3C) : tout ce qu'une requête a journalisé. |
 | `requestId` | requête | chaîne | non |  | Uniquement les entrées de cet ID de requête ASP.NET Core. |
-| `userId` | requête | chaîne | non |  | Uniquement les entrées de cet utilisateur (ID d'utilisateur ; dans le journal de sécurité, aussi le nom de l'acteur). |
+| `userId` | requête | chaîne | non |  | Uniquement les entrées de cet utilisateur (ID d'utilisateur ; dans le journal de sécurité, aussi le nom de l'acteur). |
 | `projectId` | requête | chaîne | non |  | Uniquement ce projet (id du projet). Omettez-le pour tous les projets auxquels vous avez accès. |
-| `channel` | requête | chaîne | non |  | Uniquement les entrées des requêtes de ce canal.<br/>Valeurs courantes :<br/>- `ui`: Interface web<br/>- `api`: API HTTP<br/>- `mcp`: MCP<br/>- `oauth`: OAuth<br/>- `background`: Travail en arrière-plan |
-| `cursor` | requête | chaîne | non |  | Curseur de pagination : entrées plus anciennes après la page qui l'a renvoyé comme next. |
-| `pageSize` | requête | entier (int32) | non | `100` | Entrées par page.<br/>Plage : de 1 à 500. |
+| `channel` | requête | chaîne | non |  | Uniquement les entrées des requêtes de ce canal.<br/>Valeurs courantes :<br/>- `ui`: Interface web<br/>- `api`: API HTTP<br/>- `mcp`: MCP<br/>- `oauth`: OAuth<br/>- `background`: Travail en arrière-plan |
+| `cursor` | requête | chaîne | non |  | Curseur de pagination : entrées plus anciennes après la page qui l'a renvoyé comme next. |
+| `pageSize` | requête | entier (int32) | non | `100` | Entrées par page.<br/>Plage : de 1 à 500. |
 
 **Réponses**
 
 | Statut | Signification | Corps |
 |---|---|---|
-| `200` | OK | `application/json` : [`LogPage`](#schema-logpage) |
-| `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `401` | Non autorisé | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `403` | Interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `404` | Introuvable | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `429` | Trop de requêtes | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `200` | OK | `application/json` : [`LogPage`](#schema-logpage) |
+| `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `401` | Non autorisé | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `403` | Interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `404` | Introuvable | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `429` | Trop de requêtes | `application/problem+json` : [détails du problème](../errors#the-format) |
 
 **Exemple**
 
@@ -71,41 +71,41 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 ## `GET /api/v1/admin/logs/newer` {#get-admin-logs-newer}
 
-Suivi en direct : entrées postérieures au curseur 'after' (les plus récentes en premier) et curseur de l'entrée la plus récente.
+Suivi en direct : entrées postérieures au curseur 'after' (les plus récentes en premier) et curseur de l'entrée la plus récente.
 
 | | |
 |---|---|
-| Accès | Administrateur : le rôle administrateur. |
-| Authentification | Session du navigateur (cookie `ContextIndex.Auth`) uniquement : les clés d'API et les jetons OAuth reçoivent `403` |
-| Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
+| Accès | Administrateur : le rôle administrateur. |
+| Authentification | Session du navigateur (cookie `ContextIndex.Auth`) uniquement : les clés d'API et les jetons OAuth reçoivent `403` |
+| Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
 
 **Paramètres**
 
 | Nom | Emplacement | Type | Obligatoire | Valeur par défaut | Description |
 |---|---|---|---|---|---|
-| `stream` | requête | chaîne, l'une des valeurs `app`, `security` | non | `app` | Quel journal : le journal de l'application ou le journal de sécurité.<br/>Valeurs autorisées :<br/>- `app`: Journal de l'application<br/>- `security`: Journal de sécurité (événements d'audit, connexions) |
-| `text` | requête | chaîne | non |  | Texte intégral : entrées dont le message, l'exception, la catégorie ou les valeurs contiennent ce texte (insensible à la casse). |
-| `minLevel` | requête | chaîne, l'une des valeurs `Trace`, `Debug`, `Information`, `Warning`, `Error`, `Critical` | non |  | Niveau le plus bas des entrées.<br/>Valeurs autorisées :<br/>- `Trace`: Tout<br/>- `Debug`: Débogage et au-dessus<br/>- `Information`: Information et au-dessus<br/>- `Warning`: Avertissements et erreurs<br/>- `Error`: Erreurs<br/>- `Critical`: Erreurs critiques uniquement |
+| `stream` | requête | chaîne, l'une des valeurs `app`, `security` | non | `app` | Quel journal : le journal de l'application ou le journal de sécurité.<br/>Valeurs autorisées :<br/>- `app`: Journal de l'application<br/>- `security`: Journal de sécurité (événements d'audit, connexions) |
+| `text` | requête | chaîne | non |  | Texte intégral : entrées dont le message, l'exception, la catégorie ou les valeurs contiennent ce texte (insensible à la casse). |
+| `minLevel` | requête | chaîne, l'une des valeurs `Trace`, `Debug`, `Information`, `Warning`, `Error`, `Critical` | non |  | Niveau le plus bas des entrées.<br/>Valeurs autorisées :<br/>- `Trace`: Tout<br/>- `Debug`: Débogage et au-dessus<br/>- `Information`: Information et au-dessus<br/>- `Warning`: Avertissements et erreurs<br/>- `Error`: Erreurs<br/>- `Critical`: Erreurs critiques uniquement |
 | `from` | requête | chaîne (date-time) | non |  | Début de la fenêtre temporelle (ISO 8601, UTC recommandé). |
-| `to` | requête | chaîne (date-time) | non |  | Fin de la fenêtre temporelle (ISO 8601) ; par défaut, maintenant. |
+| `to` | requête | chaîne (date-time) | non |  | Fin de la fenêtre temporelle (ISO 8601) ; par défaut, maintenant. |
 | `category` | requête | chaîne | non |  | Uniquement les entrées dont la catégorie commence par ce texte. |
-| `traceId` | requête | chaîne | non |  | Uniquement les entrées de cette trace (ID de trace W3C) : tout ce qu'une requête a journalisé. |
+| `traceId` | requête | chaîne | non |  | Uniquement les entrées de cette trace (ID de trace W3C) : tout ce qu'une requête a journalisé. |
 | `requestId` | requête | chaîne | non |  | Uniquement les entrées de cet ID de requête ASP.NET Core. |
-| `userId` | requête | chaîne | non |  | Uniquement les entrées de cet utilisateur (ID d'utilisateur ; dans le journal de sécurité, aussi le nom de l'acteur). |
+| `userId` | requête | chaîne | non |  | Uniquement les entrées de cet utilisateur (ID d'utilisateur ; dans le journal de sécurité, aussi le nom de l'acteur). |
 | `projectId` | requête | chaîne | non |  | Uniquement ce projet (id du projet). Omettez-le pour tous les projets auxquels vous avez accès. |
-| `channel` | requête | chaîne | non |  | Uniquement les entrées des requêtes de ce canal.<br/>Valeurs courantes :<br/>- `ui`: Interface web<br/>- `api`: API HTTP<br/>- `mcp`: MCP<br/>- `oauth`: OAuth<br/>- `background`: Travail en arrière-plan |
-| `after` | requête | chaîne | non |  | Curseur de l'entrée la plus récente déjà affichée (latest de l'appel précédent) ; à omettre pour le fichier le plus récent. |
+| `channel` | requête | chaîne | non |  | Uniquement les entrées des requêtes de ce canal.<br/>Valeurs courantes :<br/>- `ui`: Interface web<br/>- `api`: API HTTP<br/>- `mcp`: MCP<br/>- `oauth`: OAuth<br/>- `background`: Travail en arrière-plan |
+| `after` | requête | chaîne | non |  | Curseur de l'entrée la plus récente déjà affichée (latest de l'appel précédent) ; à omettre pour le fichier le plus récent. |
 
 **Réponses**
 
 | Statut | Signification | Corps |
 |---|---|---|
-| `200` | OK | `application/json` : [`LogTail`](#schema-logtail) |
-| `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `401` | Non autorisé | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `403` | Interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `404` | Introuvable | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `429` | Trop de requêtes | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `200` | OK | `application/json` : [`LogTail`](#schema-logtail) |
+| `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `401` | Non autorisé | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `403` | Interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `404` | Introuvable | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `429` | Trop de requêtes | `application/problem+json` : [détails du problème](../errors#the-format) |
 
 **Exemple**
 
@@ -120,20 +120,20 @@ Dossier, tailles, fichiers, jour le plus ancien, espace libre et avertissements 
 
 | | |
 |---|---|
-| Accès | Administrateur : le rôle administrateur. |
-| Authentification | Session du navigateur (cookie `ContextIndex.Auth`) uniquement : les clés d'API et les jetons OAuth reçoivent `403` |
-| Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
+| Accès | Administrateur : le rôle administrateur. |
+| Authentification | Session du navigateur (cookie `ContextIndex.Auth`) uniquement : les clés d'API et les jetons OAuth reçoivent `403` |
+| Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
 
 **Réponses**
 
 | Statut | Signification | Corps |
 |---|---|---|
-| `200` | OK | `application/json` : [`LogStoreStatus`](#schema-logstorestatus) |
-| `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `401` | Non autorisé | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `403` | Interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `404` | Introuvable | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `429` | Trop de requêtes | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `200` | OK | `application/json` : [`LogStoreStatus`](#schema-logstorestatus) |
+| `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `401` | Non autorisé | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `403` | Interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `404` | Introuvable | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `429` | Trop de requêtes | `application/problem+json` : [détails du problème](../errors#the-format) |
 
 **Exemple**
 
@@ -148,26 +148,26 @@ Indique si un dossier (local, lecteur mappé ou partage UNC) est accessible en �
 
 | | |
 |---|---|
-| Accès | Administrateur : le rôle administrateur. |
-| Authentification | Session du navigateur (cookie `ContextIndex.Auth`) uniquement : les clés d'API et les jetons OAuth reçoivent `403` |
-| Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
+| Accès | Administrateur : le rôle administrateur. |
+| Authentification | Session du navigateur (cookie `ContextIndex.Auth`) uniquement : les clés d'API et les jetons OAuth reçoivent `403` |
+| Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
 
 **Paramètres**
 
 | Nom | Emplacement | Type | Obligatoire | Valeur par défaut | Description |
 |---|---|---|---|---|---|
-| `folder` | requête | chaîne | non |  | Chemin absolu du dossier (local, lecteur mappé ou partage UNC) ; à omettre pour le dossier par défaut. |
+| `folder` | requête | chaîne | non |  | Chemin absolu du dossier (local, lecteur mappé ou partage UNC) ; à omettre pour le dossier par défaut. |
 
 **Réponses**
 
 | Statut | Signification | Corps |
 |---|---|---|
-| `200` | OK | `application/json` : [`LogFolderCheck`](#schema-logfoldercheck) |
-| `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `401` | Non autorisé | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `403` | Interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `404` | Introuvable | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `429` | Trop de requêtes | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `200` | OK | `application/json` : [`LogFolderCheck`](#schema-logfoldercheck) |
+| `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `401` | Non autorisé | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `403` | Interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `404` | Introuvable | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `429` | Trop de requêtes | `application/problem+json` : [détails du problème](../errors#the-format) |
 
 **Exemple**
 
@@ -178,41 +178,41 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 ## `GET /api/v1/admin/logs/export` {#get-admin-logs-export}
 
-Télécharger les entrées filtrées en JSON Lines (format=jsonl) ou en CSV pour tableurs (format=csv) ; audité.
+Télécharger les entrées filtrées en JSON Lines (format=jsonl) ou en CSV pour tableurs (format=csv) ; audité.
 
 | | |
 |---|---|
-| Accès | Administrateur : le rôle administrateur. |
-| Authentification | Session du navigateur (cookie `ContextIndex.Auth`) uniquement : les clés d'API et les jetons OAuth reçoivent `403` |
-| Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
+| Accès | Administrateur : le rôle administrateur. |
+| Authentification | Session du navigateur (cookie `ContextIndex.Auth`) uniquement : les clés d'API et les jetons OAuth reçoivent `403` |
+| Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
 
 **Paramètres**
 
 | Nom | Emplacement | Type | Obligatoire | Valeur par défaut | Description |
 |---|---|---|---|---|---|
-| `stream` | requête | chaîne, l'une des valeurs `app`, `security` | non | `app` | Quel journal : le journal de l'application ou le journal de sécurité.<br/>Valeurs autorisées :<br/>- `app`: Journal de l'application<br/>- `security`: Journal de sécurité (événements d'audit, connexions) |
-| `text` | requête | chaîne | non |  | Texte intégral : entrées dont le message, l'exception, la catégorie ou les valeurs contiennent ce texte (insensible à la casse). |
-| `minLevel` | requête | chaîne, l'une des valeurs `Trace`, `Debug`, `Information`, `Warning`, `Error`, `Critical` | non |  | Niveau le plus bas des entrées.<br/>Valeurs autorisées :<br/>- `Trace`: Tout<br/>- `Debug`: Débogage et au-dessus<br/>- `Information`: Information et au-dessus<br/>- `Warning`: Avertissements et erreurs<br/>- `Error`: Erreurs<br/>- `Critical`: Erreurs critiques uniquement |
+| `stream` | requête | chaîne, l'une des valeurs `app`, `security` | non | `app` | Quel journal : le journal de l'application ou le journal de sécurité.<br/>Valeurs autorisées :<br/>- `app`: Journal de l'application<br/>- `security`: Journal de sécurité (événements d'audit, connexions) |
+| `text` | requête | chaîne | non |  | Texte intégral : entrées dont le message, l'exception, la catégorie ou les valeurs contiennent ce texte (insensible à la casse). |
+| `minLevel` | requête | chaîne, l'une des valeurs `Trace`, `Debug`, `Information`, `Warning`, `Error`, `Critical` | non |  | Niveau le plus bas des entrées.<br/>Valeurs autorisées :<br/>- `Trace`: Tout<br/>- `Debug`: Débogage et au-dessus<br/>- `Information`: Information et au-dessus<br/>- `Warning`: Avertissements et erreurs<br/>- `Error`: Erreurs<br/>- `Critical`: Erreurs critiques uniquement |
 | `from` | requête | chaîne (date-time) | non |  | Début de la fenêtre temporelle (ISO 8601, UTC recommandé). |
-| `to` | requête | chaîne (date-time) | non |  | Fin de la fenêtre temporelle (ISO 8601) ; par défaut, maintenant. |
+| `to` | requête | chaîne (date-time) | non |  | Fin de la fenêtre temporelle (ISO 8601) ; par défaut, maintenant. |
 | `category` | requête | chaîne | non |  | Uniquement les entrées dont la catégorie commence par ce texte. |
-| `traceId` | requête | chaîne | non |  | Uniquement les entrées de cette trace (ID de trace W3C) : tout ce qu'une requête a journalisé. |
+| `traceId` | requête | chaîne | non |  | Uniquement les entrées de cette trace (ID de trace W3C) : tout ce qu'une requête a journalisé. |
 | `requestId` | requête | chaîne | non |  | Uniquement les entrées de cet ID de requête ASP.NET Core. |
-| `userId` | requête | chaîne | non |  | Uniquement les entrées de cet utilisateur (ID d'utilisateur ; dans le journal de sécurité, aussi le nom de l'acteur). |
+| `userId` | requête | chaîne | non |  | Uniquement les entrées de cet utilisateur (ID d'utilisateur ; dans le journal de sécurité, aussi le nom de l'acteur). |
 | `projectId` | requête | chaîne | non |  | Uniquement ce projet (id du projet). Omettez-le pour tous les projets auxquels vous avez accès. |
-| `channel` | requête | chaîne | non |  | Uniquement les entrées des requêtes de ce canal.<br/>Valeurs courantes :<br/>- `ui`: Interface web<br/>- `api`: API HTTP<br/>- `mcp`: MCP<br/>- `oauth`: OAuth<br/>- `background`: Travail en arrière-plan |
-| `format` | requête | chaîne, l'une des valeurs `jsonl`, `csv` | non | `jsonl` | Format d'export.<br/>Valeurs autorisées :<br/>- `jsonl`: JSON Lines (une entrée par ligne)<br/>- `csv`: CSV pour tableurs |
+| `channel` | requête | chaîne | non |  | Uniquement les entrées des requêtes de ce canal.<br/>Valeurs courantes :<br/>- `ui`: Interface web<br/>- `api`: API HTTP<br/>- `mcp`: MCP<br/>- `oauth`: OAuth<br/>- `background`: Travail en arrière-plan |
+| `format` | requête | chaîne, l'une des valeurs `jsonl`, `csv` | non | `jsonl` | Format d'export.<br/>Valeurs autorisées :<br/>- `jsonl`: JSON Lines (une entrée par ligne)<br/>- `csv`: CSV pour tableurs |
 
 **Réponses**
 
 | Statut | Signification | Corps |
 |---|---|---|
 | `200` | OK | Aucun corps |
-| `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `401` | Non autorisé | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `403` | Interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `404` | Introuvable | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `429` | Trop de requêtes | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `401` | Non autorisé | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `403` | Interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `404` | Introuvable | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `429` | Trop de requêtes | `application/problem+json` : [détails du problème](../errors#the-format) |
 
 **Exemple**
 
@@ -223,19 +223,19 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 ## `GET /api/v1/admin/logs/files` {#get-admin-logs-files}
 
-Télécharger les fichiers journaux complets d'un flux et d'une plage de jours en ZIP ; audité.
+Télécharger les fichiers journaux complets d'un flux et d'une plage de jours en ZIP ; audité.
 
 | | |
 |---|---|
-| Accès | Administrateur : le rôle administrateur. |
-| Authentification | Session du navigateur (cookie `ContextIndex.Auth`) uniquement : les clés d'API et les jetons OAuth reçoivent `403` |
-| Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
+| Accès | Administrateur : le rôle administrateur. |
+| Authentification | Session du navigateur (cookie `ContextIndex.Auth`) uniquement : les clés d'API et les jetons OAuth reçoivent `403` |
+| Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
 
 **Paramètres**
 
 | Nom | Emplacement | Type | Obligatoire | Valeur par défaut | Description |
 |---|---|---|---|---|---|
-| `stream` | requête | chaîne, l'une des valeurs `app`, `security` | non | `app` | Quel journal : le journal de l'application ou le journal de sécurité.<br/>Valeurs autorisées :<br/>- `app`: Journal de l'application<br/>- `security`: Journal de sécurité (événements d'audit, connexions) |
+| `stream` | requête | chaîne, l'une des valeurs `app`, `security` | non | `app` | Quel journal : le journal de l'application ou le journal de sécurité.<br/>Valeurs autorisées :<br/>- `app`: Journal de l'application<br/>- `security`: Journal de sécurité (événements d'audit, connexions) |
 | `from` | requête | chaîne (date) | non |  | Premier jour (yyyy-MM-dd, UTC) des fichiers. |
 | `to` | requête | chaîne (date) | non |  | Dernier jour (yyyy-MM-dd, UTC) des fichiers. |
 
@@ -244,11 +244,11 @@ Télécharger les fichiers journaux complets d'un flux et d'une plage de jours e
 | Statut | Signification | Corps |
 |---|---|---|
 | `200` | OK | Aucun corps |
-| `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `401` | Non autorisé | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `403` | Interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `404` | Introuvable | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `429` | Trop de requêtes | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `401` | Non autorisé | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `403` | Interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `404` | Introuvable | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `429` | Trop de requêtes | `application/problem+json` : [détails du problème](../errors#the-format) |
 
 **Exemple**
 
@@ -259,20 +259,20 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 ## `POST /api/v1/admin/logs/email` {#post-admin-logs-email}
 
-Envoyer par e-mail des entrées filtrées ou des fichiers complets dans un ZIP (SMTP défini dans Administration → Notifications, 10 Mo au maximum) ; audité.
+Envoyer par e-mail des entrées filtrées ou des fichiers complets dans un ZIP (SMTP défini dans Administration → Notifications, 10 Mo au maximum) ; audité.
 
 | | |
 |---|---|
-| Accès | Administrateur : le rôle administrateur. |
-| Authentification | Session du navigateur (cookie `ContextIndex.Auth`) uniquement : les clés d'API et les jetons OAuth reçoivent `403` |
+| Accès | Administrateur : le rôle administrateur. |
+| Authentification | Session du navigateur (cookie `ContextIndex.Auth`) uniquement : les clés d'API et les jetons OAuth reçoivent `403` |
 | En-tête CSRF | `X-Requested-With: ContextIndex` avec la session du navigateur ([pourquoi](../authentication#the-csrf-header)) |
-| Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
+| Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
 
 **Paramètres**
 
 | Nom | Emplacement | Type | Obligatoire | Valeur par défaut | Description |
 |---|---|---|---|---|---|
-| `X-Requested-With` | en-tête | chaîne, l'une des valeurs `ContextIndex` | oui | `ContextIndex` | Protection CSRF de la session du navigateur : les requêtes qui modifient l'état doivent envoyer exactement cet en-tête et cette valeur (prérempli ici). |
+| `X-Requested-With` | en-tête | chaîne, l'une des valeurs `ContextIndex` | oui | `ContextIndex` | Protection CSRF de la session du navigateur : les requêtes qui modifient l'état doivent envoyer exactement cet en-tête et cette valeur (prérempli ici). |
 
 **Corps de la requête** (obligatoire)
 
@@ -280,7 +280,7 @@ Envoyer par e-mail des entrées filtrées ou des fichiers complets dans un ZIP (
 |---|---|
 | `application/json` | [`LogMailRequest`](#schema-logmailrequest) |
 
-Exemple (Erreurs du jour) :
+Exemple (Erreurs du jour) :
 
 ```json
 {
@@ -297,12 +297,12 @@ Exemple (Erreurs du jour) :
 
 | Statut | Signification | Corps |
 |---|---|---|
-| `200` | OK | `application/json` : [`LogMailResult`](#schema-logmailresult) |
-| `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `401` | Non autorisé | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `403` | Interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `404` | Introuvable | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `429` | Trop de requêtes | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `200` | OK | `application/json` : [`LogMailResult`](#schema-logmailresult) |
+| `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `401` | Non autorisé | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `403` | Interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `404` | Introuvable | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `429` | Trop de requêtes | `application/problem+json` : [détails du problème](../errors#the-format) |
 
 **Exemple**
 
@@ -317,20 +317,20 @@ curl -X POST \
 
 ## `POST /api/v1/admin/logs/delete` {#post-admin-logs-delete}
 
-Supprimer des fichiers journaux (tous, ou les jours antérieurs à olderThan) après la confirmation saisie "DELETE" ; consigné dans le journal d'audit.
+Supprimer des fichiers journaux (tous, ou les jours antérieurs à olderThan) après la confirmation saisie "DELETE" ; consigné dans le journal d'audit.
 
 | | |
 |---|---|
-| Accès | Administrateur : le rôle administrateur. |
-| Authentification | Session du navigateur (cookie `ContextIndex.Auth`) uniquement : les clés d'API et les jetons OAuth reçoivent `403` |
+| Accès | Administrateur : le rôle administrateur. |
+| Authentification | Session du navigateur (cookie `ContextIndex.Auth`) uniquement : les clés d'API et les jetons OAuth reçoivent `403` |
 | En-tête CSRF | `X-Requested-With: ContextIndex` avec la session du navigateur ([pourquoi](../authentication#the-csrf-header)) |
-| Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
+| Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
 
 **Paramètres**
 
 | Nom | Emplacement | Type | Obligatoire | Valeur par défaut | Description |
 |---|---|---|---|---|---|
-| `X-Requested-With` | en-tête | chaîne, l'une des valeurs `ContextIndex` | oui | `ContextIndex` | Protection CSRF de la session du navigateur : les requêtes qui modifient l'état doivent envoyer exactement cet en-tête et cette valeur (prérempli ici). |
+| `X-Requested-With` | en-tête | chaîne, l'une des valeurs `ContextIndex` | oui | `ContextIndex` | Protection CSRF de la session du navigateur : les requêtes qui modifient l'état doivent envoyer exactement cet en-tête et cette valeur (prérempli ici). |
 
 **Corps de la requête** (obligatoire)
 
@@ -338,7 +338,7 @@ Supprimer des fichiers journaux (tous, ou les jours antérieurs à olderThan) ap
 |---|---|
 | `application/json` | [`LogDeleteRequest`](#schema-logdeleterequest) |
 
-Exemple (Fichiers du journal de l'application antérieurs à un jour) :
+Exemple (Fichiers du journal de l'application antérieurs à un jour) :
 
 ```json
 {
@@ -352,12 +352,12 @@ Exemple (Fichiers du journal de l'application antérieurs à un jour) :
 
 | Statut | Signification | Corps |
 |---|---|---|
-| `200` | OK | `application/json` : [`LogDeletionResult`](#schema-logdeletionresult) |
-| `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `401` | Non autorisé | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `403` | Interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `404` | Introuvable | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `429` | Trop de requêtes | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `200` | OK | `application/json` : [`LogDeletionResult`](#schema-logdeletionresult) |
+| `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `401` | Non autorisé | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `403` | Interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `404` | Introuvable | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `429` | Trop de requêtes | `application/problem+json` : [détails du problème](../errors#the-format) |
 
 **Exemple**
 
@@ -376,20 +376,20 @@ Vérifier la chaîne de hachage du journal de sécurité (les ruptures indiquent
 
 | | |
 |---|---|
-| Accès | Administrateur : le rôle administrateur. |
-| Authentification | Session du navigateur (cookie `ContextIndex.Auth`) uniquement : les clés d'API et les jetons OAuth reçoivent `403` |
-| Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
+| Accès | Administrateur : le rôle administrateur. |
+| Authentification | Session du navigateur (cookie `ContextIndex.Auth`) uniquement : les clés d'API et les jetons OAuth reçoivent `403` |
+| Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
 
 **Réponses**
 
 | Statut | Signification | Corps |
 |---|---|---|
-| `200` | OK | `application/json` : [`SecurityChainReport`](#schema-securitychainreport) |
-| `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `401` | Non autorisé | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `403` | Interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `404` | Introuvable | `application/problem+json` : [détails du problème](../errors#the-format) |
-| `429` | Trop de requêtes | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `200` | OK | `application/json` : [`SecurityChainReport`](#schema-securitychainreport) |
+| `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `401` | Non autorisé | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `403` | Interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `404` | Introuvable | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `429` | Trop de requêtes | `application/problem+json` : [détails du problème](../errors#the-format) |
 
 **Exemple**
 
