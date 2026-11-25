@@ -1,6 +1,6 @@
 ---
 title: Projetos
-description: A lista de projetos, o assistente Adicionar um projeto com todos os campos e mensagens de validação, e a página do projeto com as definições gerais, pastas de origem, projetos ligados, base de dados de conhecimento (Alterar base de dados), estrutura, execuções recentes e a página Estatísticas e qualidade com a utilização e o seletor de intervalo de tempo.
+description: A lista de projetos, o assistente Adicionar um projeto com todos os campos e mensagens de validação, e a página do projeto com as definições gerais, pastas de origem, projetos ligados, base de dados de conhecimento (Mudar base de dados), estrutura, execuções recentes e a página Estatísticas e qualidade com a utilização e o seletor de intervalo de tempo.
 ---
 
 import Screenshot from '@site/src/components/Screenshot';
@@ -11,7 +11,7 @@ indexadas numa única base de dados de conhecimento. A pesquisa, os exploradores
 
 :::info[Quem pode fazer o quê]
 
-| | Leitor | Responsável pela manutenção | Administrador |
+| | Leitor | Responsável de manutenção | Administrador |
 |---|---|---|---|
 | Ver um projeto, as suas estatísticas e execuções | Projetos partilhados consigo | Projetos partilhados consigo | Todos |
 | Alterar o nome, a descrição, o modo de indexação, os nomes das pastas, as exclusões, o limite de tamanho dos ficheiros e as ligações; indexar; cancelar execuções | – | Os seus projetos | Todos |
@@ -139,8 +139,8 @@ Um id inválido é assinalado à medida que escreve; os valores em falta só dep
   ]}
 />
 
-1. <span class="ci-ui">Onde estão as origens</span>. No modo local: <span class="ci-ui">Modo local: pastas nesta máquina</span> —
-   <span class="ci-ui">Os caminhos são pastas na máquina que executa o ContextIndex. São lidas, nunca modificadas.</span> No modo central:
+1. <span class="ci-ui">Onde estão as origens</span>. No modo Local: <span class="ci-ui">Modo local: pastas nesta máquina</span> —
+   <span class="ci-ui">Os caminhos são pastas na máquina que executa o ContextIndex. São lidas, nunca modificadas.</span> No modo Central:
    <span class="ci-ui">Modo central: caminhos no servidor</span> — <span class="ci-ui">Os caminhos são pastas no servidor do ContextIndex, não no seu
    computador. Só podem ser adicionadas pastas dentro de AllowedSourceRoots.</span> Abaixo, as <span class="ci-ui">Raízes de origem permitidas</span> do
    servidor, ou <span class="ci-ui">qualquer caminho fixo local (modo local, ContextIndex:AllowedSourceRoots está vazio)</span>.
@@ -347,11 +347,11 @@ e os respetivos dados indexados. As pastas de origem e os repositórios são só
 | <span class="ci-ui">Id do projeto</span> | Só de leitura: <span class="ci-ui">O id não pode ser alterado.</span> |
 | <span class="ci-ui">Descrição</span> | Até 2000 caracteres. |
 | <span class="ci-ui">Modo de indexação</span> | <span class="ci-ui">Predefinição do sistema</span> (<span class="ci-ui">Utiliza a predefinição das definições de administração.</span>), <span class="ci-ui">Manual</span>, <span class="ci-ui">Intervalo</span> (<span class="ci-ui">Volta a indexar periodicamente os ficheiros alterados.</span>) ou <span class="ci-ui">Monitorizar</span>. |
-| <span class="ci-ui">Intervalo (minutos)</span> | Apenas para Intervalo, 1 a 10,080. <span class="ci-ui">Vazio = predefinição do sistema</span>. Mensagem: <span class="ci-msg">O intervalo tem de estar entre 1 e 10080 minutos.</span> |
+| <span class="ci-ui">Intervalo (minutos)</span> | Apenas para Intervalo, 1 a 10 080. <span class="ci-ui">Vazio = predefinição do sistema</span>. Mensagem: <span class="ci-msg">O intervalo tem de estar entre 1 e 10080 minutos.</span> |
 | <span class="ci-ui">Ativado</span> | Um projeto desativado não é indexado automaticamente e é assinalado como <span class="ci-ui">Desativado</span>. |
 | <span class="ci-ui">Modelo de embedding para este projeto</span> | <span class="ci-ui">Alterar o modelo volta a gerar os embeddings do projeto na próxima execução de indexação.</span> |
 
-No modo de monitorização, uma pasta cujas alterações não possam ser monitorizadas (por exemplo, quando é atingido o limite de inotify do Linux) ou cujo monitor
+No modo Monitorizar, uma pasta cujas alterações não possam ser monitorizadas (por exemplo, quando é atingido o limite de inotify do Linux) ou cujo monitor
 tenha parado é apresentada no topo da página do projeto como <span class="ci-ui">As alterações não estão a ser monitorizadas.</span> com o motivo, e os leitores
 do projeto recebem uma notificação. Consulte [Falha na monitorização de alterações](../troubleshooting/indexing-problems#watch-failed).
 
@@ -406,25 +406,25 @@ class="ci-ui">Adicionar pasta</span>. <span class="ci-ui">Atualizar informaçõe
    | <span class="ci-ui">Espelho remoto</span> | <span class="ci-ui">Espelho bare privado de um repositório remoto no diretório de dados.</span> |
    | <span class="ci-ui">Apenas sistema de ficheiros</span> | <span class="ci-ui">Enumeração simples de ficheiros, mesmo dentro de um repositório.</span> |
 
-6. <span class="ci-ui">Ref Git</span>: o branch, tag ou commit para *Branch / tag / commit* e *Espelho remoto* (texto de exemplo `main`).
+6. <span class="ci-ui">Ref Git</span>: a branch, a tag ou o commit para *Branch / tag / commit* e *Espelho remoto* (texto de exemplo `main`).
    Mensagens: <span class="ci-msg">É necessário um branch, tag ou commit ao indexar uma ref Git.</span>, <span class="ci-msg">É necessário um branch, tag ou
    commit para espelhos remotos.</span>, <span class="ci-msg">A ref Git contém caracteres não suportados.</span>
 7. <span class="ci-ui">Âmbito</span>: <span class="ci-ui">local</span> ou <span class="ci-ui">aprovado</span> — <span class="ci-ui">Aprovado =
    conhecimento central e revisto</span>. As pesquisas e os exploradores podem ser limitados ao conhecimento aprovado.
-8. <span class="ci-ui">Tamanho máximo do ficheiro (KB)</span>, 1 a 102,400: os ficheiros maiores são ignorados. <span class="ci-msg">O tamanho máximo de ficheiro
+8. <span class="ci-ui">Tamanho máximo do ficheiro (KB)</span>, 1 a 102 400: os ficheiros maiores são ignorados. <span class="ci-msg">O tamanho máximo de ficheiro
    tem de estar entre 1 KB e 100 MB.</span>
 9. <span class="ci-ui">Incluir extensões</span>: <span class="ci-ui">Vazio = predefinições para o tipo de pasta</span>; por exemplo `.md, .txt,
    .sql`. Cada extensão torna-se uma etiqueta que pode remover. <span class="ci-msg">'…' não é uma extensão de ficheiro válida (p. ex. .md).</span>
 10. <span class="ci-ui">Respeitar .gitignore</span>.
 11. <span class="ci-ui">Padrões de exclusão</span>: <span class="ci-ui">Um padrão ao estilo gitignore por linha, p. ex. drafts/ ou *.tmp</span>. <span
     class="ci-msg">Demasiados padrões de exclusão ou padrões demasiado longos.</span>
-12. **Git**: o branch (ou <span class="ci-ui">HEAD desanexado</span>), o commit abreviado, <span class="ci-ui">… ficheiros sem commit</span> ou
+12. **Git**: a branch (ou <span class="ci-ui">HEAD desanexado</span>), o commit abreviado, <span class="ci-ui">… ficheiros sem commit</span> ou
     <span class="ci-ui">limpa</span>, <span class="ci-ui">worktree ligada</span> e <span class="ci-ui">… branches locais · … remotos</span>.
     Para um repositório com várias worktrees, uma tabela apresenta-as (<span class="ci-ui">Worktree</span>, <span class="ci-ui">Branch</span>,
     <span class="ci-ui">Commit</span>). <span class="ci-ui">Não é um repositório Git (sistema de ficheiros).</span> para pastas simples; <span
     class="ci-ui">Ainda não inspecionado.</span> antes da primeira leitura.
 
-Os responsáveis pela manutenção podem alterar o nome, Ativado, o tamanho máximo do ficheiro e as exclusões; o resto é só de leitura para eles, com a nota <span
+Os responsáveis de manutenção podem alterar o nome, Ativado, o tamanho máximo do ficheiro e as exclusões; o resto é só de leitura para eles, com a nota <span
 class="ci-ui">Só os administradores podem alterar onde e o que é lido (caminho, modo Git, URL remoto, referência Git, tipo, extensões de ficheiro,
 .gitignore) e o âmbito do conhecimento.</span>
 
@@ -433,7 +433,7 @@ class="ci-ui">Só os administradores podem alterar onde e o que é lido (caminho
 Quando duas pastas são branches ou worktrees diferentes do mesmo repositório, a secção avisa: <span class="ci-ui">As pastas … são
 worktrees ou branches diferentes (…) do mesmo repositório Git. Os respetivos documentos ficam misturados neste projeto; filtre as pesquisas por branch ou
 utilize projetos separados.</span> Se a definição *Mistura de worktrees* bloquear esta situação, a mensagem indica-o e o projeto não pode ser guardado até
-utilizar projetos separados, indexar o outro branch com o modo Git <span class="ci-ui">Branch / tag / commit</span> ou desativar uma pasta.
+utilizar projetos separados, indexar a outra branch com o modo Git <span class="ci-ui">Branch / tag / commit</span> ou desativar uma pasta.
 
 :::
 
@@ -610,7 +610,7 @@ dependências.</span>
    class="ci-ui">Biblioteca</span>), frameworks de destino, <span class="ci-ui">… ficheiros</span>, o respetivo caminho e <span class="ci-ui">Depende de</span>.
 5. <span class="ci-ui">Mostrar todos (…)</span> / <span class="ci-ui">Mostrar menos</span> (são apresentados 12 inicialmente).
 
-Os projetos sem manifestos de build apresentam <span class="ci-ui">Nenhum subprojeto encontrado: não há ficheiros de solução, de projeto ou de pacote indexados para este
+Os projetos sem manifestos de compilação apresentam <span class="ci-ui">Nenhum subprojeto encontrado: não há ficheiros de solução, de projeto ou de pacote indexados para este
 projeto.</span>
 
 ## Estatísticas e qualidade {#statistics-and-quality}

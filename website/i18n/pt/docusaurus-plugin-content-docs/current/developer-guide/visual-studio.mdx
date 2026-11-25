@@ -1,6 +1,6 @@
 ---
 title: Executar o ContextIndex a partir do Visual Studio
-description: A solução, os projetos a iniciar, os perfis de arranque e as portas, o .NET Aspire, o diretório de dados, Debug versus Release e as quatro baterias de testes.
+description: A solução, os projetos a iniciar, os perfis de arranque e as portas, o .NET Aspire, o diretório de dados, Debug versus Release e os quatro conjuntos de testes.
 ---
 
 Esta página orienta um novo programador desde um clone recente até à execução do ContextIndex no Visual Studio e explica o que faz cada projeto
@@ -11,7 +11,7 @@ que pode ser iniciado. Tudo o que aqui se descreve também funciona a partir da 
 | Requisito | Versão e notas |
 |---|---|
 | .NET SDK | **11.0.100** ou uma faixa de funcionalidades 11.0 posterior. O ficheiro `global.json` fixa `11.0.100` com `rollForward: latestFeature` e sem versões de pré-lançamento. Verifique com `dotnet --list-sdks`. |
-| IDE | **Visual Studio 2026** com a carga de trabalho *ASP.NET e desenvolvimento web*. O VS Code com C# Dev Kit e o JetBrains Rider também funcionam. |
+| IDE | **Visual Studio 2026** com a carga de trabalho *ASP.NET and web development*. O VS Code com C# Dev Kit e o JetBrains Rider também funcionam. |
 | .NET Aspire | **Não é necessária nenhuma carga de trabalho.** O AppHost obtém a CLI do Aspire correspondente com `dotnet dnx` no primeiro arranque (é necessário acesso à rede uma vez; fica em cache em `~/.aspire`). |
 | Git | Recomendado: o indexador lê o histórico do Git e alguns testes são ignorados se o comando `git` não estiver disponível. |
 | Docker ou Podman | Apenas para o perfil Aspire com PostgreSQL e para os ficheiros Compose. Não é necessário para o arranque normal. |
@@ -25,7 +25,7 @@ Abra **`ContextIndex.sln`** na raiz do repositório. As pastas da solução:
 | Pasta | Projetos |
 |---|---|
 | `src` | A aplicação: `ContextIndex.Web` (o anfitrião), `ContextIndex.Core`, `ContextIndex.Analyzers`, os módulos `ContextIndex.Modules.*` (Projects, Indexing, Knowledge, Identity, Reports, Monitoring, Chat, Notifications), a infraestrutura `ContextIndex.Infrastructure`, `.Sqlite`, `.PostgreSql`, `.LlamaCpp`, `ContextIndex.Mcp`, `ContextIndex.Api`, `ContextIndex.Cli`, `ContextIndex.AppHost`, `ContextIndex.Plugins.Sdk`, `ContextIndex.Plugins.Licensing` |
-| `tests` | `ContextIndex.UnitTests`, `ContextIndex.IntegrationTests`, `ContextIndex.Web.Tests`, `ContextIndex.E2ETests` e `ContextIndex.TestIdentityProvider` (um auxiliar de testes, não uma bateria de testes) |
+| `tests` | `ContextIndex.UnitTests`, `ContextIndex.IntegrationTests`, `ContextIndex.Web.Tests`, `ContextIndex.E2ETests` e `ContextIndex.TestIdentityProvider` (um auxiliar de testes, não um conjunto de testes) |
 | `tools` | `ContextIndex.PluginDevTool` (a ferramenta para programadores de plugins `contextindex-plugin-dev`) |
 | `samples` | `ContextIndex.Samples.ProtoAnalyzer`, `ContextIndex.Samples.LicensedAnalyzer` (plugins de exemplo) |
 
@@ -54,7 +54,7 @@ O gerador de capturas de ecrã `tools/showcase` **não** está na solução por 
 | O servidor MCP local (stdio) | ContextIndex.Cli | – | `contextindex mcp` |
 
 O `ContextIndex.Web` é o primeiro projeto da solução, pelo que o Visual Studio o inicia por predefinição. Para o alterar, clique com o botão direito do rato num projeto
-→ **Definir como Projeto de Arranque** e escolha o perfil na lista pendente junto do botão de início.
+→ **Set as Startup Project** e escolha o perfil na lista pendente junto do botão de início.
 
 :::tip[Duas configurações de arranque prontas a utilizar]
 
@@ -70,7 +70,7 @@ O anfitrião de tudo o que o utilizador vê: a interface Blazor, a HTTP API em `
 MCP remoto `/mcp`, `/health` e a indexação em segundo plano.
 
 Ambos os perfis definem `ASPNETCORE_ENVIRONMENT=Development` e abrem o navegador. Prima **F5** (com o depurador) ou **Ctrl+F5**
-(sem o depurador). O primeiro arranque apresenta a [configuração inicial](../getting-started/first-run-setup): copie o token de configuração da faixa emoldurada na
+(sem o depurador). O primeiro arranque apresenta a [configuração inicial](../getting-started/first-run-setup): copie o token de configuração do painel emoldurado na
 janela da consola (ou do registo da consola de `web` no painel do Aspire).
 
 Linha de comandos:
@@ -120,7 +120,7 @@ chegam todos a uma caixa de entrada local em vez de uma caixa de correio real.
 - O painel apresenta os seus dois endpoints: **smtp** (`127.0.0.1:1025`) e **web** (`http://127.0.0.1:1080`, a caixa de entrada). Ambos ficam à escuta
   apenas no endereço de loopback.
 - O AppHost passa `ContextIndex__DevMail__SmtpHost`, `ContextIndex__DevMail__SmtpPort` e `ContextIndex__DevMail__WebUrl` ao anfitrião
-  web, que aguarda pelo arranque do MailDev. No ambiente de **Desenvolvimento**, o anfitrião web passa então a apontar as definições de correio eletrónico de
+  web, que aguarda pelo arranque do MailDev. No ambiente **Development**, o anfitrião web passa então a apontar as definições de correio eletrónico de
   [Administração → Notificações](../administration/notifications) para o MailDev (SMTP simples, remetente `contextindex@example.test`) **apenas
   enquanto não houver um servidor SMTP guardado**: as definições que indicam um servidor nunca são alteradas. O registo indica que servidor é utilizado para o correio eletrónico.
 - Sem o Node.js, o recurso `maildev` não consegue iniciar e o anfitrião web continua à espera dele. Exclua o MailDev com
@@ -130,15 +130,14 @@ chegam todos a uma caixa de entrada local em vez de uma caixa de correio real.
   dotnet run --project src/ContextIndex.AppHost -- --ContextIndex:DevMail=false
   ```
 
-Fora do ambiente de Desenvolvimento, as chaves `ContextIndex:DevMail:*` não têm efeito.
+Fora do ambiente Development, as chaves `ContextIndex:DevMail:*` não têm efeito.
 
 ### ContextIndex.Cli e o servidor MCP stdio {#contextindexcli-and-the-mcp-stdio-server}
 
 A ferramenta de linha de comandos `contextindex` trabalha diretamente com o diretório de dados e a base de dados, no próprio processo; não comunica com uma
 aplicação web em execução. Lê a sua configuração a partir de variáveis de ambiente e de `--data`, não de `appsettings.json`.
 
-No Visual Studio, defina os argumentos em **Projeto → Propriedades de ContextIndex.Cli → Depurar → Abrir a interface dos perfis de arranque de depuração →
-Argumentos da linha de comandos**, por exemplo `info` ou `search "token validation" --mode hybrid`.
+No Visual Studio, defina os argumentos em **Project → ContextIndex.Cli Properties → Debug → Open debug launch profiles UI → Command line arguments**, por exemplo `info` ou `search "token validation" --mode hybrid`.
 
 ```bash
 dotnet run --project src/ContextIndex.Cli -- help
@@ -174,7 +173,7 @@ Fica à escuta em `http://127.0.0.1:5199`, espera encontrar o ContextIndex em `h
 ContextIndex (`ContextIndex__Oidc__Enabled=true`, autoridade, ID e segredo do cliente) e reconhece os utilizadores `alice`, `bob`, `carol` e
 `dave` (palavra-passe = nome de utilizador).
 
-## Portas de relance {#ports-at-a-glance}
+## Resumo das portas {#ports-at-a-glance}
 
 | Porta | Utilizada por | Definida em |
 |---|---|---|
@@ -230,8 +229,8 @@ Os ficheiros de projeto não têm definições específicas de Debug ou Release;
 
 ## Testes {#tests}
 
-As quatro baterias de testes utilizam **xUnit v3** sobre **Microsoft.Testing.Platform** (`global.json`). No Visual Studio aparecem no **Explorador de
-Testes** após uma compilação. Na linha de comandos, compile uma vez e execute cada bateria de testes:
+Os quatro conjuntos de testes utilizam **xUnit v3** sobre **Microsoft.Testing.Platform** (`global.json`). No Visual Studio aparecem no **Test Explorer**
+após uma compilação. Na linha de comandos, compile uma vez e execute cada conjunto de testes:
 
 ```bash
 dotnet build ContextIndex.sln -c Release
@@ -241,7 +240,7 @@ dotnet test --project tests/ContextIndex.Web.Tests -c Release --no-build
 dotnet test --project tests/ContextIndex.E2ETests -c Release --no-build
 ```
 
-| Bateria de testes | O que testa | Notas |
+| Conjunto de testes | O que testa | Notas |
 |---|---|---|
 | `ContextIndex.UnitTests` | Os analisadores (C#, SQL, Markdown e as restantes linguagens) | Não deve referenciar o EF Core: os testes do analisador C# dependem de não ser possível resolver os tipos do EF. |
 | `ContextIndex.IntegrationTests` | Módulos, pesquisa, MCP (também o servidor stdio real), Git, plugins, o documento OpenAPI, relevância | Inicia a CLI e a ferramenta para programadores de plugins como processos subordinados. |
@@ -250,7 +249,7 @@ dotnet test --project tests/ContextIndex.E2ETests -c Release --no-build
 
 Tudo de uma só vez: `pwsh ./scripts/verify.ps1` (Windows PowerShell 5.1:
 `powershell -ExecutionPolicy Bypass -File scripts\verify.ps1`) ou `bash scripts/verify.sh`. Estes scripts restauram as ferramentas, compilam em Release
-e executam as baterias de testes. Defina `CONTEXTINDEX_SKIP_E2E=1` para ignorar os testes de navegador.
+e executam os conjuntos de testes. Defina `CONTEXTINDEX_SKIP_E2E=1` para ignorar os testes de navegador.
 
 ### Testes de navegador (E2E) {#browser-tests-e2e}
 
@@ -284,10 +283,10 @@ Cada classe de teste cria a sua própria base de dados `ci_test_<random>` e elim
 |---|---|
 | `CONTEXTINDEX_TEST_POSTGRES_ADMIN` | Uma ligação de superutilizador para os testes do conector e das funções. |
 | `CONTEXTINDEX_TEST_MODEL_DIR` | Uma pasta com `model.onnx` e `tokenizer.json` do multilingual-e5-small: executa os testes com o modelo de embedding real. |
-| `CONTEXTINDEX_TEST_GPU=1` com `CONTEXTINDEX_TEST_REASONING_MODELS_DIR` | Executa os testes reais da GPU e dos modelos de conversa. |
+| `CONTEXTINDEX_TEST_GPU=1` com `CONTEXTINDEX_TEST_REASONING_MODELS_DIR` | Executa os testes reais da GPU e dos modelos de chat. |
 | `CONTEXTINDEX_E2E_SCREENSHOTS=<dir>` | Executa os testes de capturas de ecrã. |
 
-Os testes de desempenho têm a característica `Category=Performance`. Exclua-os com `-- --filter-not-trait "Category=Performance"`.
+Os testes de desempenho têm o atributo `Category=Performance`. Exclua-os com `-- --filter-not-trait "Category=Performance"`.
 
 ## Resolução de problemas {#troubleshooting}
 

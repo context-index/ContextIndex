@@ -7,7 +7,8 @@ namespace ContextIndex.E2ETests.Tests;
 /// <summary>
 /// The top bar stays on one line at desktop widths, also on pages with a three-level breadcrumb (the graph explorer) and in long
 /// languages: the breadcrumb truncates its earlier segments with an ellipsis (the full text is the tooltip) and the search field
-/// shrinks. On phones the breadcrumb is one line above the tools and the search field.
+/// shrinks. On phones the breadcrumb is one line above the tools and the search field. The Help icon (between the theme toggle and the
+/// user menu) links to the docs page of the screen in the UI language, in a new tab; the user menu links to the docs start page.
 /// </summary>
 public sealed class TopBarLayoutTests(SeededServerFixture fixture, PlaywrightFixture playwright)
     : BrowserTest<SeededServerFixture>(fixture, playwright), IClassFixture<SeededServerFixture>
@@ -126,6 +127,113 @@ public sealed class TopBarLayoutTests(SeededServerFixture fixture, PlaywrightFix
             Assert.True(m.GetProperty("titlesMatch").GetBoolean(), where);
             Assert.Equal(390, m.GetProperty("scrollWidth").GetInt32());
         }
+        await AssertHealthyAsync();
+    }
+
+    private const string Docs = "https://context-index.github.io/ContextIndex/";
+
+    private static string? Screenshots => Environment.GetEnvironmentVariable("CONTEXTINDEX_E2E_SCREENSHOTS") is { Length: > 0 } directory ? directory : null;
+
+    /// <summary>With <c>CONTEXTINDEX_E2E_SCREENSHOTS</c>: the top bar in light and dark (for reviews of its look).</summary>
+    private async Task ShootTopBarAsync(string name)
+    {
+        if (Screenshots is not { } directory) return;
+        Directory.CreateDirectory(directory);
+        foreach (var theme in new[] { "light", "dark" })
+        {
+            await Page.EvaluateAsync("t => window.ci.theme.set(t)", theme);
+            await Page.WaitForTimeoutAsync(300);
+            await Page.Locator(".ci-topbar").ScreenshotAsync(new() { Path = Path.Combine(directory, $"{name}-{theme}.png") });
+        }
+    }
+
+    [Fact]
+    public async Task The_help_icon_opens_the_docs_page_of_the_screen_in_a_new_tab()
+    {
+        await Page.SetViewportSizeAsync(1440, 900);
+        await UseLanguageAsync("en");
+        await OpenAsync("/admin/models");
+        var help = Page.GetByTestId("help-link");
+        await Expect(help).ToBeVisibleAsync();
+        await Expect(help).ToHaveAttributeAsync("href", Docs + "docs/user-guide/models-and-embeddings");
+        await Expect(help).ToHaveAttributeAsync("target", "_blank");
+        await Expect(help).ToHaveAttributeAsync("rel", "noopener noreferrer");
+        await Expect(help).ToHaveAttributeAsync("title", "Help: documentation for this page");
+        await Expect(help).ToHaveAccessibleNameAsync("Help: documentation for this page (opens in a new tab)");
+        // Between the theme toggle and the user menu, the same size as the theme toggle.
+        var order = await Page.Locator(".ci-topbar-tools > *").EvaluateAllAsync<string[]>("es => es.map(e => e.dataset.testid ?? e.className)");
+        Assert.Equal(Array.IndexOf(order, "theme-toggle") + 1, Array.IndexOf(order, "help-link"));
+        var sizes = await Page.EvaluateAsync<double[]>("""
+            () => ['help-link', 'theme-toggle'].flatMap(id => { const r = document.querySelector(`[data-testid=${id}]`).getBoundingClientRect(); return [r.width, r.height]; })
+            """);
+        Assert.Equal(sizes[2], sizes[0], 0.5);
+        Assert.Equal(sizes[3], sizes[1], 0.5);
+
+        // Keyboard: a link in the tab order right after the theme toggle.
+        await Page.GetByTestId("theme-toggle").FocusAsync();
+        await Page.Keyboard.PressAsync("Tab");
+        Assert.Equal("help-link", await Page.EvaluateAsync<string?>("() => document.activeElement?.dataset.testid"));
+
+        // The link follows the screen without a page load.
+        await Page.Locator("#ci-sidebar a[href='/projects']").ClickAsync();
+        await Expect(help).ToHaveAttributeAsync("href", Docs + "docs/user-guide/projects");
+
+        // The user menu: the start page of the documentation.
+        await Page.GetByTestId("user-menu").ClickAsync();
+        var entry = Page.GetByTestId("menu-documentation");
+        await Expect(entry).ToBeVisibleAsync();
+        await Expect(entry).ToHaveAttributeAsync("href", Docs);
+        await Expect(entry).ToHaveAttributeAsync("target", "_blank");
+        await Page.Keyboard.PressAsync("Escape");
+
+        await OpenAsync("/projects");
+        await ShootTopBarAsync("topbar-help-en");
+        await AssertHealthyAsync();
+    }
+
+    [Theory]
+    [InlineData("de", "/admin/users", "de/docs/administration/users-and-access", "Hilfe: Dokumentation zu dieser Seite")]
+    [InlineData("ar", "/chat", "ar/docs/user-guide/ai-chat", "المساعدة: توثيق هذه الصفحة")]
+    public async Task The_help_icon_opens_the_docs_in_the_ui_language(string language, string path, string page, string title)
+    {
+        await Page.SetViewportSizeAsync(1280, 900);
+        await UseLanguageAsync(language);
+        await OpenAsync(path);
+        var help = Page.GetByTestId("help-link");
+        await Expect(help).ToHaveAttributeAsync("href", Docs + page);
+        await Expect(help).ToHaveAttributeAsync("title", title);
+        if (language == "ar")
+        {
+            // Right to left: the tools are mirrored, the help icon stays between the theme toggle and the user menu (now on its left).
+            var x = await Page.EvaluateAsync<double[]>("""
+                () => ['theme-toggle', 'help-link', 'user-menu'].map(id => document.querySelector(`[data-testid=${id}]`).getBoundingClientRect().left)
+                """);
+            Assert.True(x[0] > x[1] && x[1] > x[2], string.Join(", ", x));
+        }
+        await ShootTopBarAsync($"topbar-help-{language}");
+        await AssertHealthyAsync();
+    }
+
+    [Theory]
+    [InlineData("en")]
+    [InlineData("ar")]
+    public async Task On_a_phone_the_help_icon_fits_beside_the_other_tools(string language)
+    {
+        await Page.SetViewportSizeAsync(360, 780);
+        await UseLanguageAsync(language);
+        await OpenAsync("/projects");
+        var help = Page.GetByTestId("help-link");
+        await Expect(help).ToBeVisibleAsync();
+        var fit = await Page.EvaluateAsync<double[]>("""
+            () => {
+                const tools = [...document.querySelectorAll('.ci-topbar-tools > *')].map(e => e.getBoundingClientRect()).filter(r => r.width > 0);
+                return [new Set(tools.map(r => Math.round(r.top))).size, Math.min(...tools.map(r => r.left)), Math.max(...tools.map(r => r.right)), document.documentElement.scrollWidth];
+            }
+            """);
+        Assert.Equal(1, fit[0]);
+        Assert.True(fit[1] >= 0 && fit[2] <= 360, string.Join(", ", fit));
+        Assert.Equal(360, fit[3]);
+        await ShootTopBarAsync($"topbar-help-phone-{language}");
         await AssertHealthyAsync();
     }
 }

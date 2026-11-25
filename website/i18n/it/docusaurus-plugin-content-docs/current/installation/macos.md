@@ -1,5 +1,5 @@
 ---
-title: "Installa su macOS"
+title: "Installazione su macOS"
 description: "Installa ContextIndex dall'archivio di rilascio su un Mac con Apple Silicon: download, verifica, Gatekeeper e quarantena, avvio all'accesso con launchd e directory dei dati."
 ---
 
@@ -28,7 +28,7 @@ grep '  contextindex-<version>-osx-arm64.tar.gz$' SHA256SUMS.txt | shasum -a 256
 # contextindex-<version>-osx-arm64.tar.gz: OK
 ```
 
-Consigliato: verifica la firma di `SHA256SUMS.txt` con cosign ([Verifica un download](./verify-download#signature)).
+Consigliato: verifica la firma di `SHA256SUMS.txt` con cosign ([Verificare un download](./verify-download#signature)).
 
 ## 2. Estrai {#2-extract}
 

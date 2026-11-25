@@ -1,15 +1,15 @@
 ---
 title: "Instalar no macOS"
-description: "Instale o ContextIndex a partir do ficheiro comprimido da versão num Mac com Apple Silicon: transferência, verificação, Gatekeeper e quarentena, arranque ao iniciar sessão com launchd e diretório de dados."
+description: "Instale o ContextIndex a partir do arquivo da versão num Mac com Apple Silicon: transferência, verificação, Gatekeeper e quarentena, arranque ao iniciar sessão com launchd e diretório de dados."
 ---
 
-Esta página descreve a instalação a partir do ficheiro comprimido da versão num **Mac com Apple Silicon** (M1 ou posterior). Não existe um ficheiro comprimido para Macs Intel; nestes, é possível
+Esta página descreve a instalação a partir do arquivo da versão num **Mac com Apple Silicon** (M1 ou posterior). Não existe um arquivo para Macs Intel; nestes, é possível
 compilar a partir do código-fonte (`dotnet publish -r osx-x64`, não testado).
 
 ## Requisitos {#requirements}
 
 - macOS em Apple Silicon (`osx-arm64`).
-- Não é necessário instalar o .NET: o ficheiro comprimido contém o runtime.
+- Não é necessário instalar o .NET: o arquivo contém o runtime.
 - Opcional: Git para indexação com suporte para Git. O macOS propõe a instalação das Command Line Tools na primeira execução de `git`
   (`xcode-select --install`), ou pode utilizar o Homebrew (`brew install git`).
 
@@ -48,7 +48,7 @@ xattr -dr com.apple.quarantine ~/Applications/ContextIndex/contextindex-<version
 ```
 
 Remova-o da pasta, não apenas do executável: as bibliotecas nativas (ONNX runtime, llama.cpp) também são carregadas a partir dessa pasta.
-Os ficheiros comprimidos transferidos com `curl` ou `gh release download` não têm o atributo de quarentena.
+Os arquivos transferidos com `curl` ou `gh release download` não têm o atributo de quarentena.
 
 ## 3. Iniciar {#3-start}
 
@@ -64,7 +64,7 @@ info: Microsoft.Hosting.Lifetime[14]
 ```
 
 Abra **http://127.0.0.1:5184** e conclua a [configuração inicial](../getting-started/first-run-setup). <kbd>Ctrl</kbd>+<kbd>C</kbd>
-no terminal para o ContextIndex.
+no terminal termina o ContextIndex.
 
 Adicione a CLI ao seu `PATH` para o terminal e os seus agentes de programação:
 
@@ -78,7 +78,7 @@ contextindex info
 ## 4. Arrancar ao iniciar sessão (launchd) {#4-start-at-login-launchd}
 
 O ContextIndex não tem um ícone na barra de menus nem um elemento de início de sessão próprio. Um agente de lançamento inicia-o quando inicia sessão e reinicia-o se parar.
-O ficheiro comprimido inclui um exemplo, `contrib/launchd/local.contextindex.plist`, para uma instalação em `/opt/contextindex/current`; está
+O arquivo inclui um exemplo, `contrib/launchd/local.contextindex.plist`, para uma instalação em `/opt/contextindex/current`; está
 descrito em [Executar como serviço](../administration/running-as-a-service.md#macos-launchd). Para a pasta utilizada nesta página, escreva
 o agente da seguinte forma:
 
@@ -146,4 +146,4 @@ Mais informações: [Resolução de problemas](../troubleshooting/).
 ## Páginas relacionadas {#related-pages}
 
 - [Início rápido](../getting-started/quick-start)
-- [Atualizar](./upgrading), [Cópia de segurança e restauro](./backup-and-restore), [Desinstalar](./uninstall)
+- [Atualização](./upgrading), [Cópia de segurança e restauro](./backup-and-restore), [Desinstalar](./uninstall)

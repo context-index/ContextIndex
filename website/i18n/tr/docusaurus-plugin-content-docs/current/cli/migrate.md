@@ -118,13 +118,13 @@ contextindex backup --management-only                               # keys/ and 
 contextindex migrate --confirm-backup
 ```
 
-**PostgreSQL ile Docker** (yeni imajla, imajın CLI aracı):
+**PostgreSQL ile Docker** (yeni görüntüyle, görüntünün CLI aracı):
 
 ```bash
 docker compose -f compose.release.yaml -f compose.release.postgres.yaml run --rm --entrypoint contextindex contextindex migrate --confirm-backup
 ```
 
-**Merkezi dağıtımlar**: `contextindex migrate --confirm-backup` komutunu ayrı bir adım olarak (bir Kubernetes Job, yeni imajla çalışan bir dağıtım adımı)
+**Merkezi dağıtımlar**: `contextindex migrate --confirm-backup` komutunu ayrı bir adım olarak (bir Kubernetes Job, yeni görüntüyle çalışan bir dağıtım adımı)
 bir kez çalıştırın ve web sunucularında `ContextIndex__Database__Migrations__AutomaticUpgrade=Never` ayarını yapın; böylece aşamalı güncelleme sırasında
 hiçbir örnek şemayı değiştirmez.
 
@@ -142,4 +142,4 @@ sürümü başlatmak demektir.
 - [Yükseltme](../installation/upgrading.md) ve [Yedekleme ve geri yükleme](../installation/backup-and-restore.md).
 - [contextindex backup](./backup.md).
 - [Veritabanı geçişleri](../developer-guide/database-migrations.md): geçiş ekleme (katkıda bulunanlar için).
-- [CLI başvuru kılavuzu](./index.md#schema-rules): diğer komutların şema kuralları.
+- [CLI başvurusu](./index.md#schema-rules): diğer komutların şema kuralları.

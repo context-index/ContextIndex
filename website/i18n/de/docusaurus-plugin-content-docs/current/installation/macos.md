@@ -15,7 +15,7 @@ aus dem Quellcode bauen (`dotnet publish -r osx-x64`, ungetestet).
 
 Der lokale KI-Chat läuft unter macOS auf der CPU (die CPU von Apple Silicon ist schnell; ContextIndex lagert Berechnungen nur über Vulkan auf GPUs aus, nicht über Metal). Siehe
 [Systemanforderungen](../getting-started/system-requirements#gpu-optional). Embedding-Modelle können auf Apple Silicon CoreML
-(*Apple GPU / Neural Engine*) verwenden, wenn ein Administrator dies unter
+(*Apple-GPU / Neural Engine*) verwenden, wenn ein Administrator dies unter
 [Modelle & Embeddings → Hardware](../user-guide/models-and-embeddings#hardware) auswählt; dies wurde noch nicht auf echter Hardware überprüft, und bei jedem
 Fehler wird auf die CPU zurückgegriffen.
 
@@ -28,7 +28,7 @@ grep '  contextindex-<version>-osx-arm64.tar.gz$' SHA256SUMS.txt | shasum -a 256
 # contextindex-<version>-osx-arm64.tar.gz: OK
 ```
 
-Empfohlen: Prüfe die Signatur von `SHA256SUMS.txt` mit cosign ([Download überprüfen](./verify-download#signature)).
+Empfohlen: Prüfe die Signatur von `SHA256SUMS.txt` mit cosign ([Einen Download überprüfen](./verify-download#signature)).
 
 ## 2. Entpacken {#2-extract}
 
@@ -129,7 +129,7 @@ macOS schützt einige Ordner (Schreibtisch, Dokumente, Downloads, iCloud Drive, 
 fordert macOS möglicherweise beim ersten Mal eine Zugriffsberechtigung für das Terminal an (oder bei einem Launch-Agenten für ContextIndex); ohne Zugriff kann der Ordner nicht gelesen werden,
 und der Indizierungslauf meldet dies. Repositorys in einem anderen Ordner, etwa `~/src`, sind nicht betroffen.
 
-Unter macOS wird der Schlüsselring im Datenverzeichnis unverschlüsselt gespeichert, sofern kein Zertifikat konfiguriert ist
+Unter macOS wird der Schlüsselbund im Datenverzeichnis unverschlüsselt gespeichert, sofern kein Zertifikat konfiguriert ist
 (`ContextIndex__DataProtection__CertificatePath`); ContextIndex beschränkt den Zugriff auf das Datenverzeichnis auf deinen Benutzer (`0700`).
 
 ## Fehlerbehebung {#troubleshooting}
@@ -143,7 +143,7 @@ Unter macOS wird der Schlüsselring im Datenverzeichnis unverschlüsselt gespeic
 
 Mehr dazu: [Fehlerbehebung](../troubleshooting/).
 
-## Weiterführende Seiten {#related-pages}
+## Verwandte Seiten {#related-pages}
 
 - [Schnellstart](../getting-started/quick-start)
-- [Aktualisieren](./upgrading), [Sichern und Wiederherstellen](./backup-and-restore), [Deinstallieren](./uninstall)
+- [Upgrade](./upgrading), [Sicherung und Wiederherstellung](./backup-and-restore), [Deinstallation](./uninstall)

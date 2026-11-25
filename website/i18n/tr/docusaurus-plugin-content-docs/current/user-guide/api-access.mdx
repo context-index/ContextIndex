@@ -77,7 +77,7 @@ Bir CI işi veya paylaşılan araç için yalnızca ihtiyaç duyduğu projeleri 
 3. <span class="ci-ui">Anahtarı kopyala</span>, gizli değeri panoya kopyalar.
 4. <span class="ci-ui">Anahtarı sakladım</span>, iletişim kutusunu kapatır. Gizli değerin yanlışlıkla kaybolmaması için Escape tuşu iletişim kutusunu kapatmaz.
 
-ContextIndex, gizli değerin yalnızca SHA-256 özetini ve ilk 12 karakterini (**önek**, örneğin `cix_Ab3dE6gH`) saklar. Yönetici dâhil
+ContextIndex, gizli değerin yalnızca SHA-256 özetini ve ilk 12 karakterini (**önek**, örneğin `cix_Ab3dE6gH`) saklar. Yönetici dahil
 hiç kimse gizli değeri yeniden görüntüleyemez. Kaybolan bir gizli değer kurtarılamaz: anahtarı iptal edin ve yeni bir anahtar oluşturun.
 
 ## Anahtar listesi {#the-key-list}
@@ -94,7 +94,7 @@ hiç kimse gizli değeri yeniden görüntüleyemez. Kaybolan bir gizli değer ku
   ]}
 />
 
-1. Açma/kapama anahtarları: <span class="ci-ui">Tüm kullanıcıların anahtarlarını göster</span> (yalnızca yöneticiler için; kullanıcı adını içeren <span class="ci-ui">Sahip</span>
+1. Geçiş düğmeleri: <span class="ci-ui">Tüm kullanıcıların anahtarlarını göster</span> (yalnızca yöneticiler için; kullanıcı adını içeren <span class="ci-ui">Sahip</span>
    sütununu ekler) ve <span class="ci-ui">İptal edilenleri göster</span> (iptal edilen anahtarlar varsayılan olarak gizlenir).
 2. <span class="ci-ui">Önek</span>: gizli değerin ilk 12 karakteri. Bir istemcinin hangi anahtarı kullandığını
    anlamak için istemcideki anahtarın başlangıcıyla karşılaştırın.
@@ -118,7 +118,7 @@ tüm anahtarları iptal edebilir (<span class="ci-ui">Tüm kullanıcıların ana
 
 ## Anahtar kullanma {#using-a-key}
 
-Anahtarı her istekte, şu iki başlıktan biriyle gönderin:
+Anahtarı her istekte, şu iki üst bilgiden biriyle gönderin:
 
 ```http
 X-Api-Key: cix_…
@@ -127,7 +127,7 @@ Authorization: Bearer cix_…
 
 | Nerede | Nasıl |
 |---|---|
-| Uzak MCP istemcileri | [Entegrasyonlar ve MCP](./integrations#remote-http) sayfasındaki yapılandırmalar başlığı zaten içerir. |
+| Uzak MCP istemcileri | [Entegrasyonlar ve MCP](./integrations#remote-http) sayfasındaki yapılandırmalar üst bilgiyi zaten içerir. |
 | HTTP API | `curl -H "X-Api-Key: $CONTEXTINDEX_API_KEY" "<base URL>/api/v1/search?q=…"`, bkz. [HTTP API](../http-api). |
 | Etkileşimli [API belgeleri](./api-docs) | Kimlik doğrulama panelinde **Bearer** seçeneğini seçin ve anahtarı yapıştırın. |
 
@@ -151,12 +151,12 @@ devre dışı bırakıldığında anahtarın erişimi de buna göre değişir. B
 | Bir istemci `401` yanıtı alıyor (*The API key owner is disabled.*) | Anahtar sahibinin hesabı devre dışı bırakılmış. | Bir yönetici hesabı etkinleştirir veya istemci başka bir kullanıcının anahtarını kullanır. |
 | Bir istemci `403` yanıtı alıyor | Uç nokta bir tarayıcı oturumu gerektiriyor (anahtarlar salt okunurdur) veya anahtarın projeyi okuma izni yok. | Yönetim için tarayıcıyı kullanın; projeyi seçerek bir anahtar oluşturun. |
 
-## Kullanım örnekleri {#use-cases}
+## Kullanım senaryoları {#use-cases}
 
 - **Dizüstü bilgisayarınızdaki Claude Code ile ekip sunucusuna erişme.** Ad: *Dizüstü bilgisayarımdaki Claude Code*, proje seçilmemiş, 90 gün. Anahtarı
   [Entegrasyonlar ve MCP](./integrations#remote-http) sayfasındaki komuta yapıştırın.
 - **Her gece çalışan bir CI işi.** Ad: *CI işlem hattı (salt okunur)*, arama yaptığı iki proje seçili, 365 gün. Anahtarı CI gizli bilgisi olarak saklayın.
-- **Bir anahtar sızdırıldı.** Hemen iptal edin (istemci bir sonraki istekte erişimini kaybeder) ve yeni bir anahtar oluşturun.
+- **Bir anahtar sızdı.** Hemen iptal edin (istemci bir sonraki istekte erişimini kaybeder) ve yeni bir anahtar oluşturun.
 - **Kimsenin kullanmadığı bir anahtarı bulma.** *Son kullanım* sütununa göre sıralayın: *Hiç kullanılmadı* yazan veya eski bir tarih gösteren anahtarlar iptal edilebilir.
 
 ## İlgili sayfalar {#related-pages}

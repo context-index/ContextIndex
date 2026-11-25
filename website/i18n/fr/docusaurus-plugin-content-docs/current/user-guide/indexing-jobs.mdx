@@ -9,7 +9,7 @@ import Screenshot from '@site/src/components/Screenshot';
 l'historique de toutes les exécutions, ainsi que les problèmes enregistrés par l'indexeur. Chaque exécution dispose de sa propre page avec ses durées et son journal complet.
 
 Ouvrez cette page dans la barre latérale sous **Supervision → Tâches d'indexation** (adresse `/indexing`). Tous les utilisateurs connectés y ont accès, mais uniquement pour les
-projets qu'ils sont autorisés à lire. Les boutons permettant de lancer ou d'annuler une exécution apparaissent uniquement pour les projets que l'utilisateur est autorisé à gérer (responsables du
+projets qu'ils sont autorisés à lire. Les boutons permettant de lancer ou d'annuler une exécution apparaissent uniquement pour les projets que l'utilisateur est autorisé à gérer (mainteneurs du
 projet et administrateurs).
 
 :::info[Ce qu'est une exécution]
@@ -173,7 +173,7 @@ tableaux. L'adresse `/indexing?project=eshop` ouvre la page filtrée sur un proj
 | <span class="ci-ui">Déclencheur</span> | Ce qui a lancé l'exécution. |
 | <span class="ci-ui">Mis en file d'attente</span> | La date à laquelle l'exécution a été demandée. |
 | <span class="ci-ui">Durée</span> | Du début à la fin ; vide pendant l'attente dans la file. |
-| <span class="ci-ui">fichiers</span> | Les fichiers trouvés dans les dossiers sources. |
+| <span class="ci-ui">Fichiers</span> | Les fichiers trouvés dans les dossiers sources. |
 | <span class="ci-ui">Modifiés</span> | Les fichiers ajoutés, modifiés, supprimés ou renommés. L'infobulle en donne le détail : <span class="ci-ui">… ajoutés · … modifiés · … supprimés · … renommés · … inchangés · … ignorés</span>. |
 | <span class="ci-ui">En échec</span> | Les fichiers qui n'ont pas pu être indexés, en rouge lorsque le nombre est supérieur à 0. |
 | <span class="ci-ui">Entités</span>, <span class="ci-ui">Relations</span> | Les éléments extraits par cette exécution. |
@@ -201,7 +201,7 @@ tableaux. L'adresse `/indexing?project=eshop` ouvre la page filtrée sur un proj
 | <span class="ci-ui">Planification</span> | La planification d'indexation du projet. |
 | <span class="ci-ui">Modification de fichier</span> | Le mécanisme de surveillance des fichiers d'un projet qui indexe à chaque modification. |
 | <span class="ci-ui">Démarrage</span> | ContextIndex au démarrage, pour les projets dont l'indexation n'est pas manuelle, lorsque *Indexer au démarrage* est activé dans les [paramètres](../administration/settings). *Demandé par* vaut `system`. |
-| <span class="ci-ui">API</span> | L'[HTTP API](../http-api/index.md). |
+| <span class="ci-ui">API</span> | L'[API HTTP](../http-api/index.md). |
 | <span class="ci-ui">CLI</span> | La [ligne de commande](../cli/index-command). |
 | <span class="ci-ui">Modification de la configuration</span> | Une modification de la configuration du projet qui nécessite une nouvelle exécution. |
 | <span class="ci-ui">Changement de base de données</span> | Le déplacement du projet vers une autre base de données (migration du stockage), qui l'indexe dans la nouvelle base de données. |
@@ -260,7 +260,7 @@ Les étapes sont `scan` (énumération des dossiers), `read`, `parse`/`analyze`,
    (en file d'attente ou en cours) et <span class="ci-ui">Réessayer les fichiers en échec</span> (voir [ci-dessous](#retry-failed-files)).
 2. Les chiffres clés :
    - <span class="ci-ui">Durée</span>, avec <span class="ci-ui">Attente en file …</span> ;
-   - <span class="ci-ui">fichiers</span>, avec la répartition entre fichiers ajoutés, modifiés, supprimés, renommés, inchangés et ignorés ;
+   - <span class="ci-ui">Fichiers</span>, avec la répartition entre fichiers ajoutés, modifiés, supprimés, renommés, inchangés et ignorés ;
    - <span class="ci-ui">En échec</span>, avec <span class="ci-ui">… fichiers distincts avec des erreurs</span> ;
    - <span class="ci-ui">Vectorisé</span>, avec <span class="ci-ui">… embeddings en attente</span> ;
    - <span class="ci-ui">Débit</span> : <span class="ci-ui">… fichiers/s</span> et <span class="ci-ui">… embeddings/s</span> ;
@@ -300,7 +300,7 @@ son erreur dans un encadré rouge <span class="ci-ui">Erreur d'exécution</span>
 (Information), diagnostics par fichier (Avertissement/Erreur).</span>
 
 1. <span class="ci-ui">Exporter en JSON</span> et <span class="ci-ui">Exporter en CSV</span> téléchargent le journal avec les filtres actuels (au plus
-   20,000 entrées). Les exports ne contiennent jamais de chemins absolus du serveur.
+   20 000 entrées). Les exports ne contiennent jamais de chemins absolus du serveur.
 2. <span class="ci-ui">Niveau minimal</span> : <span class="ci-ui">Débogage</span> (tout, par défaut), <span class="ci-ui">Information</span>,
    <span class="ci-ui">Avertissement</span> ou <span class="ci-ui">Erreur</span>.
 3. <span class="ci-ui">Étape</span> : <span class="ci-ui">Toutes les étapes</span>, `run`, `scan`, `read`, `parse`, `analyze`, `store`,
@@ -327,7 +327,7 @@ des erreurs d'analyse.</span> avec le lien <span class="ci-ui">Ouvrir l'exécuti
 
 | Message | Cause | Solution |
 |---|---|---|
-| <span class="ci-msg">Vous ne pouvez pas gérer ce projet.</span> | Indexer maintenant, annuler ou réessayer pour un projet que vous êtes uniquement autorisé à lire. | Demandez à un responsable du projet ou à un administrateur. |
+| <span class="ci-msg">Vous ne pouvez pas gérer ce projet.</span> | Indexer maintenant, annuler ou réessayer pour un projet que vous êtes uniquement autorisé à lire. | Demandez à un mainteneur du projet ou à un administrateur. |
 | <span class="ci-msg">L'exécution n'est plus en cours ni en file d'attente.</span> | L'exécution s'est terminée avant l'arrivée de la demande d'annulation. | Aucune action nécessaire. |
 | <span class="ci-ui">Exécution introuvable</span> — <span class="ci-ui">L'exécution n'existe pas (ou plus) ou appartient à un projet que vous ne pouvez pas lire.</span> | Un ancien lien (l'exécution a été supprimée avec son historique) ou un projet auquel vous n'avez pas accès. | <span class="ci-ui">Tâches d'indexation</span> permet de revenir à la liste. |
 | <span class="ci-msg">L'exécution n'a pas pu être chargée.</span> | La base de données n'a pas pu être lue. | Réessayez ; consultez le journal du serveur. |
@@ -339,7 +339,7 @@ Autres causes et solutions : [Problèmes d'indexation](../troubleshooting/index
 ## Historique et rétention {#history-and-retention}
 
 Les exécutions et leurs diagnostics sont conservés pendant 365 jours par défaut (*Rétention des exécutions d'indexation* dans les
-[paramètres de supervision](../administration/monitoring), de 7 à 3,650 jours). La suppression d'un projet supprime ses exécutions.
+[paramètres de supervision](../administration/monitoring), de 7 à 3 650 jours). La suppression d'un projet supprime ses exécutions.
 
 ## Cas d'utilisation {#use-cases}
 

@@ -29,14 +29,14 @@ toc_max_heading_level: 2
 | | |
 |---|---|
 | Πρόσβαση | Διαχειριστής: ο ρόλος διαχειριστή. |
-| Έλεγχος ταυτότητας | Μόνο Συνεδρία προγράμματος περιήγησης (cookie `ContextIndex.Auth`): τα Κλειδιά API και τα Tokens OAuth λαμβάνουν `403` |
+| Έλεγχος ταυτότητας | Μόνο συνεδρία προγράμματος περιήγησης (cookie `ContextIndex.Auth`): τα κλειδιά API και τα tokens OAuth λαμβάνουν `403` |
 | Όριο ρυθμού αιτημάτων | [API](../versioning#rate-limits): ανά κλειδί API, διαφορετικά ανά χρήστη, διαφορετικά ανά διεύθυνση πελάτη |
 
 **Αποκρίσεις**
 
 | Κατάσταση | Σημασία | Σώμα |
 |---|---|---|
-| `200` | Επιτυχία | `application/json`: πίνακας από [`DatabaseConnectorSummary`](#schema-databaseconnectorsummary) |
+| `200` | OK | `application/json`: πίνακας από [`DatabaseConnectorSummary`](#schema-databaseconnectorsummary) |
 | `400` | Μη έγκυρο αίτημα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
 | `401` | Μη εξουσιοδοτημένο | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
 | `403` | Απαγορεύεται | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
@@ -58,14 +58,14 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 | | |
 |---|---|
 | Πρόσβαση | Διαχειριστής: ο ρόλος διαχειριστή. |
-| Έλεγχος ταυτότητας | Μόνο Συνεδρία προγράμματος περιήγησης (cookie `ContextIndex.Auth`): τα Κλειδιά API και τα Tokens OAuth λαμβάνουν `403` |
+| Έλεγχος ταυτότητας | Μόνο συνεδρία προγράμματος περιήγησης (cookie `ContextIndex.Auth`): τα κλειδιά API και τα tokens OAuth λαμβάνουν `403` |
 | Όριο ρυθμού αιτημάτων | [API](../versioning#rate-limits): ανά κλειδί API, διαφορετικά ανά χρήστη, διαφορετικά ανά διεύθυνση πελάτη |
 
 **Αποκρίσεις**
 
 | Κατάσταση | Σημασία | Σώμα |
 |---|---|---|
-| `200` | Επιτυχία | `application/json`: πίνακας συμβολοσειρών |
+| `200` | OK | `application/json`: πίνακας συμβολοσειρών |
 | `400` | Μη έγκυρο αίτημα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
 | `401` | Μη εξουσιοδοτημένο | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
 | `403` | Απαγορεύεται | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
@@ -87,7 +87,7 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 | | |
 |---|---|
 | Πρόσβαση | Διαχειριστής: ο ρόλος διαχειριστή. |
-| Έλεγχος ταυτότητας | Μόνο Συνεδρία προγράμματος περιήγησης (cookie `ContextIndex.Auth`): τα Κλειδιά API και τα Tokens OAuth λαμβάνουν `403` |
+| Έλεγχος ταυτότητας | Μόνο συνεδρία προγράμματος περιήγησης (cookie `ContextIndex.Auth`): τα κλειδιά API και τα tokens OAuth λαμβάνουν `403` |
 | Όριο ρυθμού αιτημάτων | [API](../versioning#rate-limits): ανά κλειδί API, διαφορετικά ανά χρήστη, διαφορετικά ανά διεύθυνση πελάτη |
 
 **Παράμετροι**
@@ -100,7 +100,7 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 | Κατάσταση | Σημασία | Σώμα |
 |---|---|---|
-| `200` | Επιτυχία | `application/json`: [`DatabaseConnectorView`](#schema-databaseconnectorview) |
+| `200` | OK | `application/json`: [`DatabaseConnectorView`](#schema-databaseconnectorview) |
 | `400` | Μη έγκυρο αίτημα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
 | `401` | Μη εξουσιοδοτημένο | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
 | `403` | Απαγορεύεται | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
@@ -119,13 +119,13 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 Δημιουργία του προφίλ σύνδεσης ενός τύπου συνδέσμου (409 όταν υπάρχει ήδη: ένα προφίλ ανά τύπο).
 
-Ο κωδικός πρόσβασης κρυπτογραφείται με το ASP.NET Core Data Protection. Ένας ξεχωριστός ρόλος εκτέλεσης (χωρίς CREATEDB) είναι προαιρετικός και συνιστάται. Οι τιμές δοκιμάζονται πριν αποθηκευτούν: όταν ο ρόλος δημιουργίας βάσεων δεδομένων συνδέεται αλλά δεν μπορεί να δημιουργήσει βάσεις δεδομένων (χωρίς CREATEDB ή δικαιώματα υπερχρήστη), δεν αποθηκεύεται τίποτα και η απόκριση είναι 409 με τον κωδικό create-database-privilege-missing, τον ρόλο και τη διόρθωση (ALTER ROLE ... CREATEDB;). Ένας μη προσβάσιμος διακομιστής αποθηκεύεται μαζί με την αποτυχημένη δοκιμή του.
+Ο κωδικός πρόσβασης κρυπτογραφείται με το ASP.NET Core Data Protection. Ένας ξεχωριστός ρόλος εκτέλεσης (χωρίς CREATEDB) είναι προαιρετικός και συνιστάται. Οι τιμές ελέγχονται πριν αποθηκευτούν: όταν ο ρόλος παροχής συνδέεται αλλά δεν μπορεί να δημιουργεί βάσεις δεδομένων (ούτε CREATEDB ούτε superuser), δεν αποθηκεύεται τίποτα και η απάντηση είναι 409 με τον κωδικό create-database-privilege-missing, τον ρόλο και τη διόρθωση (ALTER ROLE ... CREATEDB;). Ένας μη προσβάσιμος διακομιστής αποθηκεύεται μαζί με τον αποτυχημένο έλεγχό του.
 
 | | |
 |---|---|
 | Πρόσβαση | Διαχειριστής: ο ρόλος διαχειριστή. |
-| Έλεγχος ταυτότητας | Μόνο Συνεδρία προγράμματος περιήγησης (cookie `ContextIndex.Auth`): τα Κλειδιά API και τα Tokens OAuth λαμβάνουν `403` |
-| Κεφαλίδα CSRF | `X-Requested-With: ContextIndex` με τη συνεδρία προγράμματος περιήγησης ([Γιατί](../authentication#the-csrf-header)) |
+| Έλεγχος ταυτότητας | Μόνο συνεδρία προγράμματος περιήγησης (cookie `ContextIndex.Auth`): τα κλειδιά API και τα tokens OAuth λαμβάνουν `403` |
+| Κεφαλίδα CSRF | `X-Requested-With: ContextIndex` με τη συνεδρία προγράμματος περιήγησης ([γιατί](../authentication#the-csrf-header)) |
 | Όριο ρυθμού αιτημάτων | [API](../versioning#rate-limits): ανά κλειδί API, διαφορετικά ανά χρήστη, διαφορετικά ανά διεύθυνση πελάτη |
 
 **Παράμετροι**
@@ -133,7 +133,7 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 | Όνομα | Θέση | Τύπος | Υποχρεωτικό | Προεπιλογή | Περιγραφή |
 |---|---|---|---|---|---|
 | `type` | διαδρομή | συμβολοσειρά | ναι |  | Τύπος συνδέσμου.<br/>Συνήθεις τιμές:<br/>- `postgresql`: Διακομιστής PostgreSQL με pgvector. |
-| `X-Requested-With` | κεφαλίδα | συμβολοσειρά, μία από τις τιμές `ContextIndex` | ναι | `ContextIndex` | Προστασία CSRF της συνεδρίας προγράμματος περιήγησης: τα αιτήματα που αλλάζουν την κατάσταση πρέπει να στέλνουν ακριβώς αυτή την κεφαλίδα και την τιμή (προσυμπληρωμένη εδώ). |
+| `X-Requested-With` | κεφαλίδα | συμβολοσειρά, μία από τις τιμές `ContextIndex` | ναι | `ContextIndex` | Προστασία CSRF της συνεδρίας προγράμματος περιήγησης: τα αιτήματα που αλλάζουν κατάσταση πρέπει να στέλνουν ακριβώς αυτή την κεφαλίδα και αυτή την τιμή (προσυμπληρωμένη εδώ). |
 
 **Σώμα αιτήματος** (υποχρεωτικό)
 
@@ -188,13 +188,13 @@ curl -X POST \
 
 Επεξεργασία ή αντικατάσταση του προφίλ σύνδεσης (ένας κενός κωδικός πρόσβασης διατηρεί τον αποθηκευμένο· το version προστατεύει από ταυτόχρονες επεξεργασίες).
 
-Δοκιμάζεται πριν από την αποθήκευση όπως στο POST: ένας ρόλος δημιουργίας βάσεων δεδομένων χωρίς CREATEDB απορρίπτεται με 409 (create-database-privilege-missing), εκτός αν βάσεις δεδομένων έργων χρησιμοποιούν ήδη το προφίλ· τότε η αλλαγή αποθηκεύεται και το προφίλ εξακολουθεί να μην μπορεί να δημιουργήσει βάσεις δεδομένων.
+Ελέγχεται πριν από την αποθήκευση όπως στο POST: ένας ρόλος παροχής χωρίς CREATEDB απορρίπτεται με 409 (create-database-privilege-missing), εκτός αν βάσεις δεδομένων έργων χρησιμοποιούν ήδη το προφίλ· τότε η αλλαγή αποθηκεύεται και το προφίλ εξακολουθεί να μην μπορεί να παρέχει βάσεις δεδομένων.
 
 | | |
 |---|---|
 | Πρόσβαση | Διαχειριστής: ο ρόλος διαχειριστή. |
-| Έλεγχος ταυτότητας | Μόνο Συνεδρία προγράμματος περιήγησης (cookie `ContextIndex.Auth`): τα Κλειδιά API και τα Tokens OAuth λαμβάνουν `403` |
-| Κεφαλίδα CSRF | `X-Requested-With: ContextIndex` με τη συνεδρία προγράμματος περιήγησης ([Γιατί](../authentication#the-csrf-header)) |
+| Έλεγχος ταυτότητας | Μόνο συνεδρία προγράμματος περιήγησης (cookie `ContextIndex.Auth`): τα κλειδιά API και τα tokens OAuth λαμβάνουν `403` |
+| Κεφαλίδα CSRF | `X-Requested-With: ContextIndex` με τη συνεδρία προγράμματος περιήγησης ([γιατί](../authentication#the-csrf-header)) |
 | Όριο ρυθμού αιτημάτων | [API](../versioning#rate-limits): ανά κλειδί API, διαφορετικά ανά χρήστη, διαφορετικά ανά διεύθυνση πελάτη |
 
 **Παράμετροι**
@@ -202,7 +202,7 @@ curl -X POST \
 | Όνομα | Θέση | Τύπος | Υποχρεωτικό | Προεπιλογή | Περιγραφή |
 |---|---|---|---|---|---|
 | `type` | διαδρομή | συμβολοσειρά | ναι |  | Τύπος συνδέσμου.<br/>Συνήθεις τιμές:<br/>- `postgresql`: Διακομιστής PostgreSQL με pgvector. |
-| `X-Requested-With` | κεφαλίδα | συμβολοσειρά, μία από τις τιμές `ContextIndex` | ναι | `ContextIndex` | Προστασία CSRF της συνεδρίας προγράμματος περιήγησης: τα αιτήματα που αλλάζουν την κατάσταση πρέπει να στέλνουν ακριβώς αυτή την κεφαλίδα και την τιμή (προσυμπληρωμένη εδώ). |
+| `X-Requested-With` | κεφαλίδα | συμβολοσειρά, μία από τις τιμές `ContextIndex` | ναι | `ContextIndex` | Προστασία CSRF της συνεδρίας προγράμματος περιήγησης: τα αιτήματα που αλλάζουν κατάσταση πρέπει να στέλνουν ακριβώς αυτή την κεφαλίδα και αυτή την τιμή (προσυμπληρωμένη εδώ). |
 
 **Σώμα αιτήματος** (υποχρεωτικό)
 
@@ -234,7 +234,7 @@ curl -X POST \
 
 | Κατάσταση | Σημασία | Σώμα |
 |---|---|---|
-| `200` | Επιτυχία | `application/json`: [`DatabaseConnectorView`](#schema-databaseconnectorview) |
+| `200` | OK | `application/json`: [`DatabaseConnectorView`](#schema-databaseconnectorview) |
 | `400` | Μη έγκυρο αίτημα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
 | `401` | Μη εξουσιοδοτημένο | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
 | `403` | Απαγορεύεται | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
@@ -260,8 +260,8 @@ curl -X PUT \
 | | |
 |---|---|
 | Πρόσβαση | Διαχειριστής: ο ρόλος διαχειριστή. |
-| Έλεγχος ταυτότητας | Μόνο Συνεδρία προγράμματος περιήγησης (cookie `ContextIndex.Auth`): τα Κλειδιά API και τα Tokens OAuth λαμβάνουν `403` |
-| Κεφαλίδα CSRF | `X-Requested-With: ContextIndex` με τη συνεδρία προγράμματος περιήγησης ([Γιατί](../authentication#the-csrf-header)) |
+| Έλεγχος ταυτότητας | Μόνο συνεδρία προγράμματος περιήγησης (cookie `ContextIndex.Auth`): τα κλειδιά API και τα tokens OAuth λαμβάνουν `403` |
+| Κεφαλίδα CSRF | `X-Requested-With: ContextIndex` με τη συνεδρία προγράμματος περιήγησης ([γιατί](../authentication#the-csrf-header)) |
 | Όριο ρυθμού αιτημάτων | [API](../versioning#rate-limits): ανά κλειδί API, διαφορετικά ανά χρήστη, διαφορετικά ανά διεύθυνση πελάτη |
 
 **Παράμετροι**
@@ -269,7 +269,7 @@ curl -X PUT \
 | Όνομα | Θέση | Τύπος | Υποχρεωτικό | Προεπιλογή | Περιγραφή |
 |---|---|---|---|---|---|
 | `type` | διαδρομή | συμβολοσειρά | ναι |  | Τύπος συνδέσμου.<br/>Συνήθεις τιμές:<br/>- `postgresql`: Διακομιστής PostgreSQL με pgvector. |
-| `X-Requested-With` | κεφαλίδα | συμβολοσειρά, μία από τις τιμές `ContextIndex` | ναι | `ContextIndex` | Προστασία CSRF της συνεδρίας προγράμματος περιήγησης: τα αιτήματα που μεταβάλλουν την κατάσταση πρέπει να αποστέλλουν ακριβώς αυτή την κεφαλίδα και τιμή (προσυμπληρωμένες εδώ). |
+| `X-Requested-With` | κεφαλίδα | συμβολοσειρά, μία από τις τιμές `ContextIndex` | ναι | `ContextIndex` | Προστασία CSRF της συνεδρίας προγράμματος περιήγησης: τα αιτήματα που αλλάζουν κατάσταση πρέπει να στέλνουν ακριβώς αυτή την κεφαλίδα και αυτή την τιμή (προσυμπληρωμένη εδώ). |
 
 **Αποκρίσεις**
 
@@ -296,13 +296,13 @@ curl -X DELETE \
 
 Δοκιμή του αποθηκευμένου προφίλ ή μη αποθηκευμένων τιμών: συνδεσιμότητα, πιστοποίηση, έκδοση, TLS, CREATEDB, pgvector, δικαιώματα.
 
-Κάθε έλεγχος έχει κατάσταση verified, notPermitted, unknown ή failed. Ο διακομιστής δεν τροποποιείται, εκτός εάν το allowProvisioningProbe=true επιτρέπει ρητά τη δημιουργία και την αφαίρεση μιας προσωρινής βάσης δεδομένων.
+Κάθε έλεγχος είναι verified, notPermitted, unknown ή failed. Ο διακομιστής δεν τροποποιείται, εκτός αν το allowProvisioningProbe=true εξουσιοδοτεί ρητά τη δημιουργία και διαγραφή μιας προσωρινής βάσης δεδομένων.
 
 | | |
 |---|---|
 | Πρόσβαση | Διαχειριστής: ο ρόλος διαχειριστή. |
-| Έλεγχος ταυτότητας | Μόνο Συνεδρία προγράμματος περιήγησης (cookie `ContextIndex.Auth`): τα Κλειδιά API και τα Tokens OAuth λαμβάνουν `403` |
-| Κεφαλίδα CSRF | `X-Requested-With: ContextIndex` με τη συνεδρία προγράμματος περιήγησης ([Γιατί](../authentication#the-csrf-header)) |
+| Έλεγχος ταυτότητας | Μόνο συνεδρία προγράμματος περιήγησης (cookie `ContextIndex.Auth`): τα κλειδιά API και τα tokens OAuth λαμβάνουν `403` |
+| Κεφαλίδα CSRF | `X-Requested-With: ContextIndex` με τη συνεδρία προγράμματος περιήγησης ([γιατί](../authentication#the-csrf-header)) |
 | Όριο ρυθμού αιτημάτων | [API](../versioning#rate-limits): ανά κλειδί API, διαφορετικά ανά χρήστη, διαφορετικά ανά διεύθυνση πελάτη |
 
 **Παράμετροι**
@@ -310,13 +310,13 @@ curl -X DELETE \
 | Όνομα | Θέση | Τύπος | Υποχρεωτικό | Προεπιλογή | Περιγραφή |
 |---|---|---|---|---|---|
 | `type` | διαδρομή | συμβολοσειρά | ναι |  | Τύπος συνδέσμου.<br/>Συνήθεις τιμές:<br/>- `postgresql`: Διακομιστής PostgreSQL με pgvector. |
-| `X-Requested-With` | κεφαλίδα | συμβολοσειρά, μία από τις τιμές `ContextIndex` | ναι | `ContextIndex` | Προστασία CSRF της συνεδρίας προγράμματος περιήγησης: τα αιτήματα που μεταβάλλουν την κατάσταση πρέπει να αποστέλλουν ακριβώς αυτή την κεφαλίδα και τιμή (προσυμπληρωμένες εδώ). |
+| `X-Requested-With` | κεφαλίδα | συμβολοσειρά, μία από τις τιμές `ContextIndex` | ναι | `ContextIndex` | Προστασία CSRF της συνεδρίας προγράμματος περιήγησης: τα αιτήματα που αλλάζουν κατάσταση πρέπει να στέλνουν ακριβώς αυτή την κεφαλίδα και αυτή την τιμή (προσυμπληρωμένη εδώ). |
 
 **Σώμα αιτήματος** (προαιρετικό)
 
 | Τύπος περιεχομένου | Σχήμα |
 |---|---|
-| `application/json` | [`DatabaseConnectorTestRequest`](#schema-databaseconnectortestrequest), επιτρέπεται η τιμή null |
+| `application/json` | [`DatabaseConnectorTestRequest`](#schema-databaseconnectortestrequest), με δυνατότητα null |
 
 Παράδειγμα (Δοκιμή του αποθηκευμένου προφίλ (έλεγχοι μόνο για ανάγνωση)):
 
@@ -351,7 +351,7 @@ curl -X POST \
 
 ## Σχήματα {#schemas}
 
-Τα αντικείμενα JSON των αιτημάτων και των αποκρίσεων σε αυτή τη σελίδα. Τα ονόματα ιδιοτήτων ακολουθούν τη μορφή `camelCase`· οι ιδιότητες με τιμή `null` παραλείπονται από τις αποκρίσεις.
+Τα αντικείμενα JSON των αιτημάτων και των αποκρίσεων αυτής της σελίδας. Τα ονόματα ιδιοτήτων είναι σε `camelCase`· οι ιδιότητες με τιμή `null` παραλείπονται από τις αποκρίσεις.
 
 ### `CheckStatus` {#schema-checkstatus}
 
@@ -364,18 +364,18 @@ curl -X POST \
 | `id` | συμβολοσειρά | ναι |  |
 | `status` | [`CheckStatus`](#schema-checkstatus) | ναι |  |
 | `message` | συμβολοσειρά | ναι |  |
-| `detail` | συμβολοσειρά, επιτρέπεται η τιμή null | όχι |  |
+| `detail` | συμβολοσειρά, με δυνατότητα null | όχι |  |
 
 ### `ConnectorTestReport` {#schema-connectortestreport}
 
 | Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
 |---|---|---|---|
 | `checks` | πίνακας από [`ConnectorCheck`](#schema-connectorcheck) | ναι |  |
-| `serverVersion` | συμβολοσειρά, επιτρέπεται η τιμή null | όχι |  |
+| `serverVersion` | συμβολοσειρά, με δυνατότητα null | όχι |  |
 | `elapsedMs` | ακέραιος (int64) | όχι |  |
 | `testedAt` | συμβολοσειρά (date-time) | όχι |  |
-| `trigger` | συμβολοσειρά, επιτρέπεται η τιμή null | όχι |  |
-| `setupFacts` | [`PostgresSetupFacts`](#schema-postgressetupfacts), επιτρέπεται η τιμή null | όχι |  |
+| `trigger` | συμβολοσειρά, με δυνατότητα null | όχι |  |
+| `setupFacts` | [`PostgresSetupFacts`](#schema-postgressetupfacts), με δυνατότητα null | όχι |  |
 | `lacksCreateDatabase` | λογική τιμή | όχι |  |
 | `canProvision` | λογική τιμή | όχι |  |
 | `reachable` | λογική τιμή | όχι |  |
@@ -384,21 +384,21 @@ curl -X POST \
 
 | Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
 |---|---|---|---|
-| `name` | συμβολοσειρά, επιτρέπεται η τιμή null | όχι |  |
-| `host` | συμβολοσειρά, επιτρέπεται η τιμή null | όχι |  |
+| `name` | συμβολοσειρά, με δυνατότητα null | όχι |  |
+| `host` | συμβολοσειρά, με δυνατότητα null | όχι |  |
 | `port` | ακέραιος (int32) | όχι |  |
-| `username` | συμβολοσειρά, επιτρέπεται η τιμή null | όχι |  |
-| `password` | συμβολοσειρά, επιτρέπεται η τιμή null | όχι |  |
-| `runtimeUsername` | συμβολοσειρά, επιτρέπεται η τιμή null | όχι |  |
-| `runtimePassword` | συμβολοσειρά, επιτρέπεται η τιμή null | όχι |  |
+| `username` | συμβολοσειρά, με δυνατότητα null | όχι |  |
+| `password` | συμβολοσειρά, με δυνατότητα null | όχι |  |
+| `runtimeUsername` | συμβολοσειρά, με δυνατότητα null | όχι |  |
+| `runtimePassword` | συμβολοσειρά, με δυνατότητα null | όχι |  |
 | `clearRuntimeRole` | λογική τιμή | όχι |  |
 | `sslMode` | συμβολοσειρά | όχι |  |
 | `certificateValidation` | συμβολοσειρά | όχι |  |
-| `rootCertificateFile` | συμβολοσειρά, επιτρέπεται η τιμή null | όχι |  |
+| `rootCertificateFile` | συμβολοσειρά, με δυνατότητα null | όχι |  |
 | `connectTimeoutSeconds` | ακέραιος (int32) | όχι |  |
 | `commandTimeoutSeconds` | ακέραιος (int32) | όχι |  |
-| `maintenanceDatabase` | συμβολοσειρά, επιτρέπεται η τιμή null | όχι |  |
-| `version` | συμβολοσειρά, επιτρέπεται η τιμή null | όχι |  |
+| `maintenanceDatabase` | συμβολοσειρά, με δυνατότητα null | όχι |  |
+| `version` | συμβολοσειρά, με δυνατότητα null | όχι |  |
 
 ### `DatabaseConnectorSummary` {#schema-databaseconnectorsummary}
 
@@ -406,13 +406,13 @@ curl -X POST \
 |---|---|---|---|
 | `connectorType` | συμβολοσειρά | ναι |  |
 | `supported` | λογική τιμή | ναι |  |
-| `profile` | [`DatabaseConnectorView`](#schema-databaseconnectorview), επιτρέπεται η τιμή null | ναι |  |
+| `profile` | [`DatabaseConnectorView`](#schema-databaseconnectorview), με δυνατότητα null | ναι |  |
 
 ### `DatabaseConnectorTestRequest` {#schema-databaseconnectortestrequest}
 
 | Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
 |---|---|---|---|
-| `draft` | [`DatabaseConnectorRequest`](#schema-databaseconnectorrequest), επιτρέπεται η τιμή null | όχι |  |
+| `draft` | [`DatabaseConnectorRequest`](#schema-databaseconnectorrequest), με δυνατότητα null | όχι |  |
 | `allowProvisioningProbe` | λογική τιμή | όχι |  |
 
 ### `DatabaseConnectorView` {#schema-databaseconnectorview}
@@ -426,21 +426,21 @@ curl -X POST \
 | `port` | ακέραιος (int32) | όχι |  |
 | `username` | συμβολοσειρά | ναι |  |
 | `hasPassword` | λογική τιμή | όχι |  |
-| `runtimeUsername` | συμβολοσειρά, επιτρέπεται η τιμή null | όχι |  |
+| `runtimeUsername` | συμβολοσειρά, με δυνατότητα null | όχι |  |
 | `hasRuntimePassword` | λογική τιμή | όχι |  |
 | `sslMode` | συμβολοσειρά | ναι |  |
 | `certificateValidation` | συμβολοσειρά | ναι |  |
-| `rootCertificateFile` | συμβολοσειρά, επιτρέπεται η τιμή null | όχι |  |
+| `rootCertificateFile` | συμβολοσειρά, με δυνατότητα null | όχι |  |
 | `connectTimeoutSeconds` | ακέραιος (int32) | όχι |  |
 | `commandTimeoutSeconds` | ακέραιος (int32) | όχι |  |
 | `maintenanceDatabase` | συμβολοσειρά | ναι |  |
 | `createdAt` | συμβολοσειρά (date-time) | όχι |  |
-| `createdBy` | συμβολοσειρά, επιτρέπεται η τιμή null | όχι |  |
+| `createdBy` | συμβολοσειρά, με δυνατότητα null | όχι |  |
 | `updatedAt` | συμβολοσειρά (date-time) | όχι |  |
-| `updatedBy` | συμβολοσειρά, επιτρέπεται η τιμή null | όχι |  |
-| `lastTestedAt` | συμβολοσειρά (date-time), επιτρέπεται η τιμή null | όχι |  |
-| `lastTestSucceeded` | λογική τιμή, επιτρέπεται η τιμή null | όχι |  |
-| `lastTest` | [`ConnectorTestReport`](#schema-connectortestreport), επιτρέπεται η τιμή null | όχι |  |
+| `updatedBy` | συμβολοσειρά, με δυνατότητα null | όχι |  |
+| `lastTestedAt` | συμβολοσειρά (date-time), με δυνατότητα null | όχι |  |
+| `lastTestSucceeded` | λογική τιμή, με δυνατότητα null | όχι |  |
+| `lastTest` | [`ConnectorTestReport`](#schema-connectortestreport), με δυνατότητα null | όχι |  |
 | `projectDatabaseCount` | ακέραιος (int32) | όχι |  |
 | `version` | συμβολοσειρά | ναι |  |
 
@@ -450,18 +450,18 @@ curl -X POST \
 |---|---|---|---|
 | `majorVersion` | ακέραιος (int32) | όχι |  |
 | `version` | συμβολοσειρά | όχι |  |
-| `versionText` | συμβολοσειρά, επιτρέπεται η τιμή null | όχι |  |
-| `platform` | συμβολοσειρά, επιτρέπεται η τιμή null | όχι |  |
+| `versionText` | συμβολοσειρά, με δυνατότητα null | όχι |  |
+| `platform` | συμβολοσειρά, με δυνατότητα null | όχι |  |
 | `operatingSystem` | συμβολοσειρά | όχι |  |
-| `distribution` | συμβολοσειρά, επιτρέπεται η τιμή null | όχι |  |
-| `managedService` | συμβολοσειρά, επιτρέπεται η τιμή null | όχι |  |
-| `role` | συμβολοσειρά, επιτρέπεται η τιμή null | όχι |  |
+| `distribution` | συμβολοσειρά, με δυνατότητα null | όχι |  |
+| `managedService` | συμβολοσειρά, με δυνατότητα null | όχι |  |
+| `role` | συμβολοσειρά, με δυνατότητα null | όχι |  |
 | `superuser` | λογική τιμή | όχι |  |
 | `pgvectorStatus` | συμβολοσειρά | όχι |  |
-| `pgvectorVersion` | συμβολοσειρά, επιτρέπεται η τιμή null | όχι |  |
-| `pgvectorTrusted` | λογική τιμή, επιτρέπεται η τιμή null | όχι |  |
-| `pgvectorInTemplate1` | λογική τιμή, επιτρέπεται η τιμή null | όχι |  |
-| `host` | συμβολοσειρά, επιτρέπεται η τιμή null | όχι |  |
+| `pgvectorVersion` | συμβολοσειρά, με δυνατότητα null | όχι |  |
+| `pgvectorTrusted` | λογική τιμή, με δυνατότητα null | όχι |  |
+| `pgvectorInTemplate1` | λογική τιμή, με δυνατότητα null | όχι |  |
+| `host` | συμβολοσειρά, με δυνατότητα null | όχι |  |
 | `port` | ακέραιος (int32) | όχι |  |
 
 {/* END GENERATED API REFERENCE */}

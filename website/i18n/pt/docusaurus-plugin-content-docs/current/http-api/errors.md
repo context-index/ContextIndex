@@ -4,7 +4,7 @@ description: O formato de detalhes do problema (RFC 9457) de cada erro da HTTP A
 ---
 
 Cada erro de `/api/...` é um objeto de **detalhes do problema** (RFC 9457, anteriormente RFC 7807) com o tipo de conteúdo
-`application/problem+json`, em todos os ambientes, incluindo Development. As respostas nunca contêm rastos de pilha, SQL, detalhes internos
+`application/problem+json`, em todos os ambientes, incluindo Development. As respostas nunca contêm rastreios de pilha, SQL, detalhes internos
 do sistema de ficheiros do servidor, cabeçalhos de pedido ou cookies: os erros inesperados são registados no servidor e recebem uma mensagem genérica como resposta.
 
 ## O formato {#the-format}
@@ -60,7 +60,7 @@ primeiro como `field: message`:
 | A mensagem do próprio parâmetro, por exemplo <span class="ci-msg">The search text is required.</span> (`q`); caso contrário, <span class="ci-msg">This parameter is required.</span> | Um parâmetro obrigatório está em falta ou vazio (`q`, `key`, `path`, `repository`, …) | Envie o parâmetro. |
 | <span class="ci-msg">'\{value}' is not allowed. Allowed values: \{list}.</span> | Um valor fora de um conjunto fechado (`mode`, `direction`, `minimumCertainty`, `storage`, `format`, `range`, `groupBy`, …), comparado sem distinguir maiúsculas de minúsculas | Utilize um dos valores indicados. |
 | <span class="ci-msg">Must be at least \{n}.</span> | Um número inferior ao mínimo (`page=0`, `offset=-1`, `pageSize=0`) | Utilize um número igual ou superior ao mínimo. Os valores **acima** de um máximo não são um erro: são reduzidos ao limite. |
-| <span class="ci-msg">At most \{n} characters are allowed.</span> | Um texto que ultrapassa o comprimento máximo (por exemplo, `q` com mais de 1.000 caracteres) | Encurte o texto. |
+| <span class="ci-msg">At most \{n} characters are allowed.</span> | Um texto que ultrapassa o comprimento máximo (por exemplo, `q` com mais de 1 000 caracteres) | Encurte o texto. |
 | <span class="ci-msg">'\{value}' is not valid here: expected \{what}.</span> | Um valor que não pode ser interpretado como o tipo do parâmetro: `page=abc` (<span class="ci-msg">expected a whole number</span>), `sourceId=not-a-guid` (<span class="ci-msg">expected a GUID such as 3f9c2a7e-5b1d-4c8e-9a6f-2d7b8e1c4a90</span>), uma data (<span class="ci-msg">expected a date and time such as 2026-11-22T08:30:00Z</span>), `true`/`false` | Envie o valor no formato esperado. Para conjuntos fechados, a mensagem indica os valores permitidos. |
 
 Um `400` diferente, sem `errors`, com o título `Invalid request`:
@@ -74,7 +74,7 @@ Um `400` diferente, sem `errors`, com o título `Invalid request`:
 | Estado | Mensagem | Causa | Solução |
 |---|---|---|---|
 | 400 | <span class="ci-msg">body: The request body is not valid JSON (line 1, position 14).</span> | Erro de sintaxe JSON; a posição indica onde se encontra | Corrija o JSON. |
-| 400 | <span class="ci-msg">expiresInDays: Expected a whole number (line 1, position 32).</span> | Um valor de tipo incorreto; o campo é identificado (campos aninhados como `options.temperature`, elementos de listas como `folders[0].path`). O tipo esperado é um dos seguintes: um número inteiro, um número, verdadeiro ou falso, um valor de texto (cadeia de caracteres JSON), um GUID, uma data e hora, uma lista (matriz JSON), um objeto ou uma enumeração (<span class="ci-msg">one of: …</span>). | Envie o valor com o tipo JSON correto. |
+| 400 | <span class="ci-msg">expiresInDays: Expected a whole number (line 1, position 32).</span> | Um valor de tipo incorreto; o campo é identificado (campos aninhados como `options.temperature`, elementos de listas como `folders[0].path`). O tipo esperado é um dos seguintes: um número inteiro, um número, verdadeiro ou falso, um valor de texto (cadeia de caracteres JSON), um GUID, uma data e hora, uma lista (array JSON), um objeto ou uma enumeração (<span class="ci-msg">one of: …</span>). | Envie o valor com o tipo JSON correto. |
 | 400 | <span class="ci-msg">This property is required.</span> (por propriedade em falta) | Faltam propriedades obrigatórias no corpo | Adicione-as. |
 | 400 | <span class="ci-msg">body: A JSON request body is required.</span> | O endpoint precisa de um corpo e não foi enviado nenhum | Envie um corpo JSON (`{}` quando tudo for opcional). |
 | 415 | <span class="ci-msg">Send the request body as JSON with the header Content-Type: application/json.</span> (título `Unsupported media type`) | O corpo foi enviado com outro tipo de conteúdo | Defina `Content-Type: application/json`. |
@@ -105,7 +105,7 @@ desse parâmetro (título `Invalid request`).
 | Estado | Título | Detalhe | Causa | Solução |
 |---|---|---|---|---|
 | 401 | `Unauthorized` | <span class="ci-msg">Authentication is required: sign in to the web UI (browser session) or send an API key as 'Authorization: Bearer cix_...'.</span> | Nenhuma credencial, uma chave de API desconhecida, expirada ou revogada, o proprietário da chave está desativado ou um token OAuth inválido | Envie uma chave válida; crie uma nova se tiver expirado. |
-| 403 | `Forbidden` | <span class="ci-msg">You are authenticated but not allowed to do this: the endpoint needs another role or project permission, or a browser session (API keys are read-only).</span> | Uma chave de API ou um token OAuth num endpoint de gestão, conversa, monitorização ou administração, ou uma função em falta | Utilize uma sessão de navegador com a função necessária, consulte [Quem pode chamar o quê](./authentication.md#who-may-call-what). |
+| 403 | `Forbidden` | <span class="ci-msg">You are authenticated but not allowed to do this: the endpoint needs another role or project permission, or a browser session (API keys are read-only).</span> | Uma chave de API ou um token OAuth num endpoint de gestão, chat, monitorização ou administração, ou uma função em falta | Utilize uma sessão de navegador com a função necessária, consulte [Quem pode chamar cada endpoint](./authentication.md#who-may-call-what). |
 | 403 | `Forbidden` | <span class="ci-msg">Administrator permission is required.</span> | Um endpoint de administração chamado por alguém que não é administrador (verificado novamente na base de dados em cada pedido) | Peça a um administrador. |
 | 403 | `Forbidden` | <span class="ci-msg">You cannot manage this project.</span> ou <span class="ci-msg">You cannot manage project '\{0}'.</span> | Alterar, indexar ou cancelar execuções de um projeto sem a permissão de gestão | Peça a permissão Gerir no projeto. |
 | 403 | `Forbidden` | <span class="ci-msg">Only administrators can create projects.</span> | Criar um projeto sem a função de administrador | Peça a um administrador. |
@@ -155,9 +155,9 @@ Os problemas aos quais um cliente deve reagir no código incluem um `code`. Esta
 | `usage-statistics-disabled` | 409 | `Usage statistics cannot be sent` | `POST /api/v1/admin/usage-statistics/send` | <span class="ci-msg">Usage statistics are turned off.</span> | Ative primeiro as estatísticas de utilização ou não as envie. |
 | `usage-statistics-no-endpoint` | 409 | `Usage statistics cannot be sent` | `POST /api/v1/admin/usage-statistics/send` | <span class="ci-msg">No usage statistics receiver is configured (ContextIndex:UsageStatistics:Endpoint).</span> | Configure o recetor, consulte [Referência de configuração](../administration/configuration-reference.mdx). |
 
-### Códigos de erro no fluxo da conversa {#chat-stream-codes}
+### Códigos de erro no fluxo do chat {#chat-stream-codes}
 
-A resposta da conversa (`POST /api/v1/chat/conversations/{id}/messages`) é transmitida como `text/event-stream`. Os erros **antes** do início do fluxo
+A resposta do chat (`POST /api/v1/chat/conversations/{id}/messages`) é transmitida como `text/event-stream`. Os erros **antes** do início do fluxo
 (uma pergunta vazia, uma conversa desconhecida, o chat desativado, um modelo indisponível, uma resposta já em curso) são
 respostas de problema normais (`400`, `404`, `409`). Os erros **durante** a resposta chegam como um evento `error` com um `code`:
 

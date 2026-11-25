@@ -32,12 +32,12 @@ La base de datos de gestión en uso y una selección guardada pendiente de un re
 | Estado | Significado | Cuerpo |
 |---|---|---|
 | `200` | OK | `application/json`: [`ManagementDatabaseView`](#schema-managementdatabaseview) |
-| `400` | Bad Request | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `401` | Unauthorized | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `403` | Forbidden | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `404` | Not Found | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `409` | Conflict | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `429` | Too Many Requests | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `400` | Solicitud incorrecta | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `401` | No autorizado | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `403` | Prohibido | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `404` | No encontrado | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `409` | Conflicto | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `429` | Demasiadas solicitudes | `application/problem+json`: [detalles del problema](../errors#the-format) |
 
 **Ejemplo**
 
@@ -50,7 +50,7 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 Probar una base de datos de gestión: accesible, compatible, pgvector y, en PostgreSQL, si el rol puede crear bases de datos (CREATEDB).
 
-Se devuelve success=false con canCreateDatabases=false y privilege (la corrección ALTER ROLE ... CREATEDB;) cuando el rol de PostgreSQL no puede crear bases de datos: cada proyecto puede tener su propia base de datos. useSavedConnection=true construye la conexión a partir de la conexión PostgreSQL guardada en el servidor (la contraseña nunca se devuelve).
+success=false con canCreateDatabases=false y privilege (la corrección ALTER ROLE ... CREATEDB;) cuando el rol de PostgreSQL no puede crear bases de datos: cada proyecto puede tener su propia base de datos. useSavedConnection=true crea la conexión en el servidor a partir de la conexión de PostgreSQL guardada (la contraseña nunca se devuelve).
 
 | | |
 |---|---|
@@ -61,9 +61,9 @@ Se devuelve success=false con canCreateDatabases=false y privilege (la correcci�
 
 **Parámetros**
 
-| Nombre | En | Tipo | Obligatorio | Predeterminado | Descripción |
+| Nombre | Ubicación | Tipo | Obligatorio | Predeterminado | Descripción |
 |---|---|---|---|---|---|
-| `X-Requested-With` | encabezado | string, one of `ContextIndex` | sí | `ContextIndex` | Protección CSRF de la sesión del navegador: las solicitudes que modifican el estado deben enviar exactamente este encabezado y este valor (ya rellenados aquí). |
+| `X-Requested-With` | encabezado | cadena, uno de los valores `ContextIndex` | sí | `ContextIndex` | Protección CSRF de la sesión del navegador: las solicitudes que modifican el estado deben enviar exactamente este encabezado y este valor (ya rellenados aquí). |
 
 **Cuerpo de la solicitud** (obligatorio)
 
@@ -86,12 +86,12 @@ Ejemplo (PostgreSQL mediante la conexión guardada):
 | Estado | Significado | Cuerpo |
 |---|---|---|
 | `200` | OK | `application/json`: [`ManagementDatabaseTestResult`](#schema-managementdatabasetestresult) |
-| `400` | Bad Request | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `401` | Unauthorized | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `403` | Forbidden | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `404` | Not Found | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `409` | Conflict | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `429` | Too Many Requests | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `400` | Solicitud incorrecta | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `401` | No autorizado | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `403` | Prohibido | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `404` | No encontrado | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `409` | Conflicto | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `429` | Demasiadas solicitudes | `application/problem+json`: [detalles del problema](../errors#the-format) |
 
 **Ejemplo**
 
@@ -108,7 +108,7 @@ curl -X POST \
 
 Seleccionar la base de datos de gestión (se aplica tras un reinicio; la nueva base de datos empieza vacía y no se migra nada).
 
-Los usuarios, la configuración, las claves de API, los proyectos y el historial no se trasladan. Si el rol de PostgreSQL no puede crear bases de datos, la solicitud se rechaza con 409 y el código create-database-privilege-missing; también se devuelve 409 cuando la base de datos está definida mediante la configuración.
+Los usuarios, la configuración, las claves de API, los proyectos y el historial no se trasladan. Un rol de PostgreSQL que no puede crear bases de datos se rechaza con 409 y el código create-database-privilege-missing; también 409 cuando la base de datos está fijada por la configuración.
 
 | | |
 |---|---|
@@ -119,9 +119,9 @@ Los usuarios, la configuración, las claves de API, los proyectos y el historial
 
 **Parámetros**
 
-| Nombre | En | Tipo | Obligatorio | Predeterminado | Descripción |
+| Nombre | Ubicación | Tipo | Obligatorio | Predeterminado | Descripción |
 |---|---|---|---|---|---|
-| `X-Requested-With` | encabezado | string, one of `ContextIndex` | sí | `ContextIndex` | Protección CSRF de la sesión del navegador: las solicitudes que modifican el estado deben enviar exactamente este encabezado y este valor (ya rellenados aquí). |
+| `X-Requested-With` | encabezado | cadena, uno de los valores `ContextIndex` | sí | `ContextIndex` | Protección CSRF de la sesión del navegador: las solicitudes que modifican el estado deben enviar exactamente este encabezado y este valor (ya rellenados aquí). |
 
 **Cuerpo de la solicitud** (obligatorio)
 
@@ -144,12 +144,12 @@ Ejemplo (PostgreSQL mediante la conexión guardada):
 | Estado | Significado | Cuerpo |
 |---|---|---|
 | `200` | OK | `application/json`: [`ManagementDatabaseView`](#schema-managementdatabaseview) |
-| `400` | Bad Request | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `401` | Unauthorized | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `403` | Forbidden | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `404` | Not Found | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `409` | Conflict | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `429` | Too Many Requests | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `400` | Solicitud incorrecta | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `401` | No autorizado | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `403` | Prohibido | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `404` | No encontrado | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `409` | Conflicto | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `429` | Demasiadas solicitudes | `application/problem+json`: [detalles del problema](../errors#the-format) |
 
 **Ejemplo**
 
@@ -170,52 +170,52 @@ Los objetos JSON de las solicitudes y respuestas de esta página. Los nombres de
 
 | Propiedad | Tipo | Obligatorio | Descripción |
 |---|---|---|---|
-| `provider` | string, nullable | no |  |
-| `useSavedConnection` | boolean | no |  |
-| `databaseName` | string, nullable | no |  |
-| `connectionString` | string, nullable | no |  |
+| `provider` | cadena, admite null | no |  |
+| `useSavedConnection` | booleano | no |  |
+| `databaseName` | cadena, admite null | no |  |
+| `connectionString` | cadena, admite null | no |  |
 
 ### `ManagementDatabaseTestResult` {#schema-managementdatabasetestresult}
 
 | Propiedad | Tipo | Obligatorio | Descripción |
 |---|---|---|---|
-| `success` | boolean | sí |  |
-| `message` | string | sí |  |
-| `canCreateDatabases` | boolean, nullable | sí |  |
-| `privilege` | string, nullable | sí |  |
-| `setupFacts` | [`PostgresSetupFacts`](#schema-postgressetupfacts), nullable | no |  |
-| `pgvectorIssue` | string, nullable | no |  |
+| `success` | booleano | sí |  |
+| `message` | cadena | sí |  |
+| `canCreateDatabases` | booleano, admite null | sí |  |
+| `privilege` | cadena, admite null | sí |  |
+| `setupFacts` | [`PostgresSetupFacts`](#schema-postgressetupfacts), admite null | no |  |
+| `pgvectorIssue` | cadena, admite null | no |  |
 
 ### `ManagementDatabaseView` {#schema-managementdatabaseview}
 
 | Propiedad | Tipo | Obligatorio | Descripción |
 |---|---|---|---|
-| `provider` | string | sí |  |
-| `source` | string | sí |  |
-| `lockedByConfiguration` | boolean | no |  |
-| `pendingProvider` | string, nullable | no |  |
-| `pendingSavedAt` | string (date-time), nullable | no |  |
-| `pendingSavedBy` | string, nullable | no |  |
-| `restartRequired` | boolean | no |  |
+| `provider` | cadena | sí |  |
+| `source` | cadena | sí |  |
+| `lockedByConfiguration` | booleano | no |  |
+| `pendingProvider` | cadena, admite null | no |  |
+| `pendingSavedAt` | cadena (date-time), admite null | no |  |
+| `pendingSavedBy` | cadena, admite null | no |  |
+| `restartRequired` | booleano | no |  |
 
 ### `PostgresSetupFacts` {#schema-postgressetupfacts}
 
 | Propiedad | Tipo | Obligatorio | Descripción |
 |---|---|---|---|
-| `majorVersion` | integer (int32) | no |  |
-| `version` | string | no |  |
-| `versionText` | string, nullable | no |  |
-| `platform` | string, nullable | no |  |
-| `operatingSystem` | string | no |  |
-| `distribution` | string, nullable | no |  |
-| `managedService` | string, nullable | no |  |
-| `role` | string, nullable | no |  |
-| `superuser` | boolean | no |  |
-| `pgvectorStatus` | string | no |  |
-| `pgvectorVersion` | string, nullable | no |  |
-| `pgvectorTrusted` | boolean, nullable | no |  |
-| `pgvectorInTemplate1` | boolean, nullable | no |  |
-| `host` | string, nullable | no |  |
-| `port` | integer (int32) | no |  |
+| `majorVersion` | entero (int32) | no |  |
+| `version` | cadena | no |  |
+| `versionText` | cadena, admite null | no |  |
+| `platform` | cadena, admite null | no |  |
+| `operatingSystem` | cadena | no |  |
+| `distribution` | cadena, admite null | no |  |
+| `managedService` | cadena, admite null | no |  |
+| `role` | cadena, admite null | no |  |
+| `superuser` | booleano | no |  |
+| `pgvectorStatus` | cadena | no |  |
+| `pgvectorVersion` | cadena, admite null | no |  |
+| `pgvectorTrusted` | booleano, admite null | no |  |
+| `pgvectorInTemplate1` | booleano, admite null | no |  |
+| `host` | cadena, admite null | no |  |
+| `port` | entero (int32) | no |  |
 
 {/* END GENERATED API REFERENCE */}

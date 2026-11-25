@@ -3,18 +3,18 @@ title: Rafforzamento della sicurezza
 description: Una lista di controllo per eseguire ContextIndex come server per un team - TLS e proxy, accesso, sorgenti, ruoli del database con privilegi minimi, segreti e portachiavi, connessioni in uscita, plugin, monitoraggio e audit.
 ---
 
-ContextIndex è sicuro per impostazione predefinita su una singola macchina: in modalità Locale ascolta solo su `127.0.0.1`, non stabilisce connessioni in uscita a meno che
-un amministratore non lo richieda e archivia i segreti in forma crittografata. Un **server per un team** (modalità Centrale) è raggiungibile da altri utenti, quindi richiede
+ContextIndex è sicuro per impostazione predefinita su una singola macchina: in modalità locale ascolta solo su `127.0.0.1`, non stabilisce connessioni in uscita a meno che
+un amministratore non lo richieda e archivia i segreti in forma crittografata. Un **server per un team** (modalità centralizzata) è raggiungibile da altri utenti, quindi richiede
 alcune scelte consapevoli. Questa pagina contiene la lista di controllo; le pagine collegate spiegano ogni aspetto.
 
 ## Cosa fa ContextIndex autonomamente {#built-in}
 
 | Area | Protezione integrata |
 |---|---|
-| Rete | La modalità Locale si associa a `127.0.0.1:5184` e accetta solo i nomi `Host` `localhost`, `127.0.0.1` e `[::1]` (protezione contro il DNS rebinding). La modalità Centrale aggiunge HSTS, cookie sicuri e intestazioni inoltrate solo da proxy attendibili. |
+| Rete | La modalità locale si associa a `127.0.0.1:5184` e accetta solo i nomi `Host` `localhost`, `127.0.0.1` e `[::1]` (protezione contro il DNS rebinding). La modalità centralizzata aggiunge HSTS, cookie sicuri e intestazioni inoltrate solo da proxy attendibili. |
 | Risposte | Intestazioni di sicurezza su ogni pagina: una Content-Security-Policy, `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: no-referrer`, `Permissions-Policy`; `Cache-Control: no-store` per l'API e MCP; errori senza tracce dello stack. |
-| Account | Password di almeno 12 caratteri, sottoposte a hashing con PBKDF2; un account viene bloccato per 15 minuti dopo 5 accessi non riusciti (gli accessi diretti dalla macchina locale in modalità Locale sono soggetti a limiti di frequenza, ma non causano mai il blocco). Le sessioni durano 8 ore, con scadenza rinnovata a ogni attività, e vengono verificate nel database degli utenti ogni minuto (`ContextIndex:Security:SessionRevalidationInterval`), quindi la disabilitazione di un utente o la riduzione dei suoi privilegi termina le sue sessioni entro tale intervallo. Secondi fattori facoltativi (app di autenticazione, passkey, codice via e-mail o SMS) e accesso senza password tramite passkey e link di accesso, con un criterio che può rendere obbligatorio un secondo fattore ([Metodi di accesso](./sign-in-methods)). |
-| Primo avvio | Ogni configurazione al primo avvio richiede un token di configurazione monouso, visualizzato solo nella console e nel registro del server, valido per 30 minuti, archiviato come hash ed eliminato quando viene creato il primo amministratore. Non esiste un'opzione per disattivarlo ([Recupero della password](./password-recovery#the-setup-token)). |
+| Account | Password di almeno 12 caratteri, sottoposte a hashing con PBKDF2; un account viene bloccato per 15 minuti dopo 5 accessi non riusciti (gli accessi diretti dalla macchina locale in modalità locale sono soggetti a limiti di frequenza, ma non causano mai il blocco). Le sessioni durano 8 ore, con scadenza rinnovata a ogni attività, e vengono verificate nel database degli utenti ogni minuto (`ContextIndex:Security:SessionRevalidationInterval`), quindi la disabilitazione di un utente o la riduzione dei suoi privilegi termina le sue sessioni entro tale intervallo. Secondi fattori facoltativi (app di autenticazione, passkey, codice via e-mail o SMS) e accesso senza password tramite passkey e link di accesso, con un criterio che può rendere obbligatorio un secondo fattore ([Metodi di accesso](./sign-in-methods)). |
+| Primo avvio | Ogni configurazione al primo avvio richiede un token di configurazione monouso, visualizzato solo nella console e nel log del server, valido per 30 minuti, archiviato come hash ed eliminato quando viene creato il primo amministratore. Non esiste un'opzione per disattivarlo ([Recupero della password](./password-recovery#the-setup-token)). |
 | Password dimenticate | 10 codici di recupero monouso per account locale (archiviati come hash), un link di reimpostazione via e-mail solo quando il funzionamento dell'e-mail è verificato, reimpostazioni da parte degli amministratori e riga di comando sul server. Le risposte non rivelano mai se un account esiste ([Recupero della password](./password-recovery)). |
 | Limiti di frequenza | Accesso, configurazione, codici di recupero, reimpostazione della password, secondo passaggio e link di accesso: 10 tentativi ogni 5 minuti per indirizzo; per i codici di recupero e del secondo passaggio errati si applica anche un limite di 5 tentativi per account in 15 minuti. API e MCP: un token bucket per chiave API, utente o indirizzo (240 al minuto per impostazione predefinita). Ricerche, analisi di impatto e report nell'interfaccia: 4 alla volta per utente. Le richieste rifiutate ricevono `429` con `Retry-After`. |
 | Accesso | L'accesso ai progetti è negato in assenza di una concessione esplicita e viene verificato a ogni query; i progetti sconosciuti e quelli a cui non si ha accesso risultano indistinguibili. Le chiavi API e i token OAuth consentono solo la lettura e non permettono mai di accedere all'amministrazione. |
@@ -26,7 +26,7 @@ alcune scelte consapevoli. Questa pagina contiene la lista di controllo; le pagi
 
 ### Rete e TLS {#network-and-tls}
 
-- Esegui in **modalità Centrale**: `ContextIndex__DeploymentMode=Central` ([Modalità Locale e Centrale](./deployment-modes)).
+- Esegui in **modalità centralizzata**: `ContextIndex__DeploymentMode=Central` ([Modalità locale e centralizzata](./deployment-modes)).
 - Usa esclusivamente **HTTPS**. Termina TLS su un reverse proxy (nginx, Traefik, IIS, un bilanciatore di carico cloud) oppure fornisci a Kestrel un certificato
   (`Kestrel:Certificates:Default:Path`).
 - Se usi un proxy, inseriscilo in `ContextIndex__TrustedProxies__0` o `ContextIndex__TrustedNetworks__0` (CIDR). Imposta
@@ -47,7 +47,7 @@ alcune scelte consapevoli. Questa pagina contiene la lista di controllo; le pagi
   party (`PublicBaseUrl` o `ContextIndex:Passkeys`) prima che gli utenti registrino le passkey.
 - Configura e verifica l'e-mail ([Notifiche](./notifications#e-mail-smtp)) affinché gli utenti possano reimpostare autonomamente le password dimenticate e mantieni
   almeno due amministratori che abbiano salvato i propri codici di recupero ([Recupero della password](./password-recovery)).
-- Completa la configurazione al primo avvio subito dopo l'installazione: fino ad allora, il token di configurazione nel registro del server è la chiave di accesso all'installazione.
+- Completa la configurazione al primo avvio subito dopo l'installazione: fino ad allora, il token di configurazione nel log del server è la chiave di accesso all'installazione.
 - Imposta `ContextIndex:Oidc:MaxSessionLifetime` su una durata sufficientemente breve da rendere effettive le rimozioni dai gruppi (un giorno per impostazione predefinita).
 - Lascia disattivato `ContextIndex:RemoteMcp:AllowDynamicClientRegistration` e registra esplicitamente i client MCP
   ([Client OAuth](./oauth-clients)).
@@ -55,12 +55,12 @@ alcune scelte consapevoli. Questa pagina contiene la lista di controllo; le pagi
 
 ### Sorgenti {#sources}
 
-- Configura `ContextIndex:AllowedSourceRoots`: in modalità Centrale non viene accettata alcuna cartella sorgente finché non imposti le radici. Usa cartelle
+- Configura `ContextIndex:AllowedSourceRoots`: in modalità centralizzata non viene accettata alcuna cartella sorgente finché non imposti le radici. Usa cartelle
   dedicate ai cloni, evitando le directory personali.
 - Per le copie mirror remote, limita gli host con `ContextIndex:Git:AllowedRemoteHosts` e usa una chiave di distribuzione tramite
   `ContextIndex:Git:SshCommand` (`ssh -i /keys/deploy_key -o IdentitiesOnly=yes -o BatchMode=yes`), mai una chiave personale.
 - Esegui ContextIndex con l'account proprietario dei repository anziché impostare `CONTEXTINDEX_GIT_TRUST_ALL_REPOSITORIES`.
-- Mantieni il criterio per i worktree su *Automatico*: in modalità Centrale blocca i progetti che combinano worktree dello stesso repository
+- Mantieni il criterio per i worktree su *Automatico*: in modalità centralizzata blocca i progetti che combinano worktree dello stesso repository
   ([Impostazioni](./settings#indexing-defaults)).
 
 ### Database {#databases}
@@ -109,7 +109,7 @@ alcune scelte consapevoli. Questa pagina contiene la lista di controllo; le pagi
 
 ## Pagine correlate {#related-pages}
 
-- [Modalità locale e centrale](./deployment-modes).
+- [Modalità locale e centralizzata](./deployment-modes).
 - [Riferimento della configurazione](./configuration-reference).
 - [La directory dei dati](./data-directory).
 - [Sicurezza e audit](./security-and-audit).

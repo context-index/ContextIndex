@@ -1,5 +1,5 @@
 @inject IStringLocalizer<SharedResource> L
-@* Breadcrumbs, global search (Ctrl/⌘ K), status (resource indicator, notifications), language, theme and the user menu. *@
+@* Breadcrumbs, global search (Ctrl/⌘ K), status (resource indicator, notifications), language, theme, help (documentation) and the user menu. *@
 <header class="ci-topbar">
     <Button Variant="ButtonVariant.Ghost" IconOnly="true" Icon="@Icons.Menu" AriaLabel="@L["OpenNavigation"]" Class="ci-topbar-drawer"
             OnClick="() => OnOpenDrawer.InvokeAsync()" aria-expanded="@(DrawerOpen ? "true" : "false")" aria-controls="ci-sidebar" />
@@ -25,7 +25,8 @@
         @Status
         <LanguageSwitch />
         <ThemeToggle />
-        <UserMenu UserName="@UserName" Role="@Role" HasNews="HasNews" />
+        <HelpLink BaseUrl="@DocumentationBaseUrl" />
+        <UserMenu UserName="@UserName" Role="@Role" HasNews="HasNews" DocumentationBaseUrl="@DocumentationBaseUrl" />
     </div>
 </header>
 
@@ -37,6 +38,8 @@
     [Parameter] public bool DrawerOpen { get; set; }
     /// <summary>The release notes of the installed version are not opened yet (a dot on the user menu).</summary>
     [Parameter] public bool HasNews { get; set; }
+    /// <summary>Address of the documentation site (<c>ContextIndex:Documentation:BaseUrl</c>): the Help icon and the user menu's entry; empty hides both.</summary>
+    [Parameter] public string? DocumentationBaseUrl { get; set; }
     [Parameter] public EventCallback OnToggleCollapse { get; set; }
     [Parameter] public EventCallback OnOpenDrawer { get; set; }
     /// <summary>Live status controls before the language switch (resource indicator, notifications).</summary>

@@ -35,8 +35,8 @@ Die Installation von pgvector unter Windows, Debian/Ubuntu, Red Hat, macOS, Dock
 
 | Plattform | PostgreSQL | pgvector |
 |---|---|---|
-| Debian, Ubuntu | `sudo apt install postgresql-17` aus dem [PostgreSQL APT-Repository](https://wiki.postgresql.org/wiki/Apt) | `sudo apt install postgresql-17-pgvector` |
-| Red Hat, Rocky, Alma, Fedora | das [PostgreSQL Yum-Repository](https://www.postgresql.org/download/linux/redhat/) | `sudo dnf install pgvector_17` |
+| Debian, Ubuntu | `sudo apt install postgresql-17` aus dem [PostgreSQL-APT-Repository](https://wiki.postgresql.org/wiki/Apt) | `sudo apt install postgresql-17-pgvector` |
+| Red Hat, Rocky, Alma, Fedora | das [PostgreSQL-Yum-Repository](https://www.postgresql.org/download/linux/redhat/) | `sudo dnf install pgvector_17` |
 | Windows | das EDB-Installationsprogramm | mit den Visual Studio C++-Tools kompilieren ([Schritte](../troubleshooting/pgvector-not-available#windows-edb-installer)) |
 | macOS | Homebrew oder Postgres.app | `brew install pgvector`; in Postgres.app enthalten |
 | Docker | das Image `pgvector/pgvector:pg17` (oder eine andere Hauptversion) | enthalten; das Compose-Overlay von ContextIndex bereitet alles vor ([Docker](./docker#postgresql-composereleasepostgresyaml)) |
@@ -162,7 +162,7 @@ Abschnitt *Verbindungen* (<span class="ci-ui">Dem Server können die Verbindunge
 
 - Setze `Maximum Pool Size=20` (oder einen ähnlichen Wert) in der Verbindungszeichenfolge der Verwaltungsdatenbank;
 - senke `ContextIndex:Storage:PostgresMaxPoolSizePerDatabase` oder `ContextIndex:Storage:PostgresMaxOpenDatabases`;
-- erhöhe `max_connections` auf dem Server (das Docker Compose-Overlay setzt 200) oder schalte einen Pooler wie PgBouncer davor;
+- erhöhe `max_connections` auf dem Server (das Docker-Compose-Overlay setzt 200) oder schalte einen Pooler wie PgBouncer davor;
 - betreibe weniger ContextIndex-Prozesse gleichzeitig mit Verbindungen zu diesem Server.
 
 ## Upgrades und Sicherungen {#upgrades-and-backups}

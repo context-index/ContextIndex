@@ -742,6 +742,8 @@
   <data name="DevApiDocsUrl" xml:space="preserve"><value>Etkileşimli belgeler</value></data>
   <data name="DevApiKeyHint" xml:space="preserve"><value>İstekler X-Api-Key başlığında bir API anahtarı gerektirir (veya Authorization: Bearer cix_…).</value></data>
   <data name="UserMenuDevelopers" xml:space="preserve"><value>Geliştiriciler: API ve MCP</value></data>
+  <data name="UserMenuDocumentation" xml:space="preserve"><value>Dokümantasyon</value></data>
+  <data name="TopBarHelp" xml:space="preserve"><value>Yardım: bu sayfanın belgeleri</value></data>
   <data name="HttpApiTitle" xml:space="preserve"><value>HTTP API</value></data>
   <data name="Id" xml:space="preserve"><value>Kimlik</value></data>
   <data name="Impact" xml:space="preserve"><value>Etki</value></data>
@@ -5612,7 +5614,7 @@
   <data name="EmbeddingTabHardware" xml:space="preserve"><value>Donanım</value></data>
   <data name="EmbHwHint" xml:space="preserve"><value>Yerel (ONNX) embedding modelleri bu makinede, CPU'da veya bir GPU'da çalışır. Tüm modeller için bir varsayılan ve gerektiğinde bir profil için kendi donanımını seçin. Burada çalışamayacak seçenekler nedeniyle birlikte devre dışıdır. Değişiklikler yeniden başlatmadan geçerli olur: yüklü bir model bir sonraki kullanımında yeni donanıma yeniden yüklenir ve süren bir dizinleme orada devam eder.</value></data>
   <data name="EmbHwUnavailableOs" xml:space="preserve"><value>GPU embedding'leri Windows'ta DirectML'i, Apple Silicon işlemcili Mac'lerde CoreML'i kullanır. Bu sistemde yerel embedding modelleri CPU üzerinde çalışır (Linux'ta bir GPU, ek kurulum gerektiren ve dahil olmayan CUDA'ya ihtiyaç duyardı).</value></data>
-  <data name="EmbHwUnavailableBuild" xml:space="preserve"><value>Bu derleme embedding'leri yalnızca CPU'da hesaplar: ONNX Runtime'ı DirectML içermez. Windows sürüm arşivleri DirectML içerir; kaynak koddan bir derleme -p:ContextIndexDirectML=true gerektirir (docs/CONFIGURATION.md, GPU hızlandırma).</value></data>
+  <data name="EmbHwUnavailableBuild" xml:space="preserve"><value>Bu derleme embedding'leri yalnızca CPU'da hesaplar: DirectML olmadan derlendi (-p:ContextIndexDirectML=false). Windows'ta yapılan derlemeler varsayılan olarak DirectML içerir; aşağıda listelenen GPU'ları kullanmak için bu seçenek olmadan yeniden derleyin.</value></data>
   <data name="EmbHwUnavailableConfiguration" xml:space="preserve"><value>Kurulum embedding'ler için yalnızca CPU'ya izin veriyor (ContextIndex:Embeddings:Acceleration = Cpu).</value></data>
   <data name="EmbHwUnavailableNoDevice" xml:space="preserve"><value>DirectML'in kullanabileceği bir GPU bulunamadı, bu nedenle yerel embedding modelleri CPU'da çalışıyor.</value></data>
   <data name="EmbHwGpus" xml:space="preserve"><value>Algılanan GPU'lar</value></data>
@@ -5789,4 +5791,24 @@
   <data name="Svc_DirectMlLicenseNotAccepted" xml:space="preserve"><value>Kurmadan önce gösterilen DirectML yeniden dağıtılabilir paketi lisansını kabul edin.</value></data>
   <data name="Svc_DirectMlInstallFailed" xml:space="preserve"><value>DirectML yeniden dağıtılabilir paketi kurulamadı veya kaldırılamadı: {0}</value></data>
   <data name="EmbHwDirectMlNeededMissing" xml:space="preserve"><value>Bu Windows'ta DirectML yok; GPU embedding'leri {0} veya daha yenisini gerektirir. Güncel Windows 11'e yükseltin ya da Microsoft'un DirectML yeniden dağıtılabilir paketini kurun.</value></data>
+  <data name="EmbHwGpuNotUsable" xml:space="preserve"><value>Embedding'ler: {0}</value></data>
+  <data name="EmbHwUnload" xml:space="preserve"><value>Bellekten kaldır</value></data>
+  <data name="EmbHwUnloadNamed" xml:space="preserve"><value>{0} modelini bellekten kaldır</value></data>
+  <data name="EmbHwUnloaded" xml:space="preserve"><value>{0} bellekten kaldırıldı; bir sonraki kullanımda yeniden yüklenir.</value></data>
+  <data name="EmbHwUnloadNothing" xml:space="preserve"><value>{0} yüklü değildi.</value></data>
+  <data name="EmbHwHowItWorks" xml:space="preserve"><value>Donanım seçimi nasıl çalışır</value></data>
+  <data name="EmbHwReasonIntegratedFp16Short" xml:space="preserve"><value>fp16 için değil</value></data>
+  <data name="EmbHwIntegratedFp16Label" xml:space="preserve"><value>Tümleşik GPU'lar neden fp16 modelleri için kullanılmaz</value></data>
+  <data name="EmbHwWarningLabel" xml:space="preserve"><value>Bu seçim hakkında</value></data>
+  <data name="EmbHwReasonLabel" xml:space="preserve"><value>Neden burada?</value></data>
+  <data name="EmbHwChipAbout" xml:space="preserve"><value>{0} hakkında</value></data>
+  <data name="EmbHwCompatDefaultShort" xml:space="preserve"><value>Varsayılanla: {0}</value></data>
+  <data name="EmbSpeedFastestHere" xml:space="preserve"><value>Burada en hızlısı: {0}</value></data>
+  <data name="EmbSpeedTypicalShort" xml:space="preserve"><value>tipik bir proje için {0}</value></data>
+  <data name="EmbSpeedAbout" xml:space="preserve"><value>Bu tahmin hakkında</value></data>
+  <data name="EmbSpeedShowAll" xml:space="preserve"><value>Tüm cihazları göster</value></data>
+  <data name="LuNotLoaded" xml:space="preserve"><value>yüklü değil</value></data>
+  <data name="LuSummaryInUse" xml:space="preserve"><value>Kullanımda: {0}</value></data>
+  <data name="LuSummaryIdle" xml:space="preserve"><value>Boşta: {0}</value></data>
+  <data name="LuOpenHardware" xml:space="preserve"><value>Ayrıntılar Donanım sekmesinde</value></data>
 </root>

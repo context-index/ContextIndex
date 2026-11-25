@@ -1,6 +1,6 @@
 ---
 title: Kimlik doğrulama
-description: HTTP API'nin çağrıyı yapanı nasıl tanıdığı (tarayıcı oturumu, API anahtarı, OAuth erişim token'ı), CSRF başlığı, hangi uç noktaların hangi rolü gerektirdiği ve 401 ile 403 arasındaki fark.
+description: HTTP API'nin çağrıyı yapanı nasıl tanıdığı (tarayıcı oturumu, API anahtarı, OAuth erişim token'ı), CSRF üst bilgisi, hangi uç noktaların hangi rolü gerektirdiği ve 401 ile 403 arasındaki fark.
 ---
 
 `GET /api/v1/health` dışında `/api/v1` kapsamındaki her uç nokta, kimliği doğrulanmış bir çağıran gerektirir. ContextIndex üç tür kimlik bilgisi kabul eder.
@@ -8,7 +8,7 @@ description: HTTP API'nin çağrıyı yapanı nasıl tanıdığı (tarayıcı ot
 
 | Kimlik bilgisi | Nasıl gönderilir | Yapabilecekleri |
 |---|---|---|
-| [Tarayıcı oturumu](#browser-session) | `/account/login` adresinde oturum açıldığında oluşturulan `ContextIndex.Auth` çerezi | Kullanıcının rolünün ve proje izinlerinin izin verdiği her şey. Durumu değiştiren istekler ayrıca [CSRF başlığını](#the-csrf-header) gerektirir. |
+| [Tarayıcı oturumu](#browser-session) | `/account/login` adresinde oturum açıldığında oluşturulan `ContextIndex.Auth` çerezi | Kullanıcının rolünün ve proje izinlerinin izin verdiği her şey. Durumu değiştiren istekler ayrıca [CSRF üst bilgisini](#the-csrf-header) gerektirir. |
 | [API anahtarı](#api-keys) | `X-Api-Key: cix_…` veya `Authorization: Bearer cix_…` | **Yalnızca okuma**: sahibinin projeleri (isteğe bağlı olarak daha azı) için bilgi ve graf gezgini uç noktaları, OpenAPI belgesi ve `/mcp`. Bir yöneticinin anahtarı da dahil olmak üzere hiçbir anahtar proje yönetimi veya sistem yönetimi işlemleri yapamaz. |
 | [OAuth erişim token'ı](#oauth-access-tokens) | `Authorization: Bearer <access token>` | **Yalnızca okuma**: kullanıcının projeleri için API anahtarıyla aynı uç noktalar. Yerleşik yetkilendirme sunucusu tarafından MCP istemcilerine verilir. |
 
@@ -16,7 +16,7 @@ description: HTTP API'nin çağrıyı yapanı nasıl tanıdığı (tarayıcı ot
 
 Sunucu her isteği şu sırayla değerlendirir:
 
-1. Bir `X-Api-Key` başlığı veya `Bearer cix_` ile başlayan bir `Authorization` başlığı varsa istek bir **API anahtarı** olarak denetlenir.
+1. Bir `X-Api-Key` üst bilgisi veya `Bearer cix_` ile başlayan bir `Authorization` üst bilgisi varsa istek bir **API anahtarı** olarak denetlenir.
    İkisi de varsa `X-Api-Key` önceliklidir.
 2. Aksi durumda, OAuth sunucusu etkinse (`ContextIndex:OAuth:Enabled`, varsayılan `true`) ve istekte
    boş olmayan bir token içeren `Authorization: Bearer <token>` varsa token bir **OAuth erişim token'ı** olarak denetlenir.
@@ -57,31 +57,31 @@ WWW-Authenticate: Bearer realm="ContextIndex", error="invalid_token", error_desc
 Bir proje yönetimi uç noktasına ihtiyaç duyan bir betik, tarayıcı gibi oturum açabilir (bkz.
 [Dizinlemeyi tetikleme](./index.md#example-indexing) örneği). Okuma erişiminin yeterli olduğu her yerde API anahtarlarını tercih edin.
 
-## CSRF başlığı {#the-csrf-header}
+## CSRF üst bilgisi {#the-csrf-header}
 
 Proje yönetimi, sohbet, izleme, bildirim, proje veritabanı ve sistem yönetimi uç noktalarında bir şeyi değiştiren, çerezle kimliği doğrulanmış
-istekler (`GET`, `HEAD` ve `OPTIONS` dışındaki tüm yöntemler) şu başlığı içermelidir:
+istekler (`GET`, `HEAD` ve `OPTIONS` dışındaki tüm yöntemler) şu üst bilgiyi içermelidir:
 
 ```text
 X-Requested-With: ContextIndex
 ```
 
-Tarayıcılar bu başlığı CORS ön kontrolü olmadan başka bir sitenin sunucusuna gönderemez ve ContextIndex CORS'u etkinleştirmez; dolayısıyla başka bir
+Tarayıcılar bu üst bilgiyi CORS ön kontrolü olmadan başka bir sitenin sunucusuna gönderemez ve ContextIndex CORS'u etkinleştirmez; dolayısıyla başka bir
 web sayfası, tarayıcınızın ContextIndex'teki verileri değiştirmesini sağlayamaz. API anahtarı veya OAuth token'ı ile kimliği doğrulanan istekler muaftır (tarayıcı
 bunları kendiliğinden eklemez), ancak bu istekler zaten bu uç noktalara erişemez.
 
-Başlık yoksa yanıt `403` olur:
+Üst bilgi yoksa yanıt `403` olur:
 
 ```json
 { "title": "CSRF check failed", "status": 403, "detail": "Missing X-Requested-With: ContextIndex header." }
 ```
 
-`/api/docs` adresindeki API başvurusu, durumu değiştiren işlemler için başlığı önceden doldurur.
+`/api/docs` adresindeki API başvurusu, durumu değiştiren işlemler için üst bilgiyi önceden doldurur.
 
 ## API anahtarları {#api-keys}
 
 API anahtarları yalnızca okuma yapan betikler, CI işleri ve MCP istemcileri içindir. Bunları web arayüzünde <span class="ci-ui">API Erişimi</span> altında
-(bkz. [API erişimi](../user-guide/api-access.mdx)) veya API'nin kendisiyle oluşturun ve iptal edin.
+(bkz. [API Erişimi](../user-guide/api-access.mdx)) veya API'nin kendisiyle oluşturun ve iptal edin.
 
 ### Biçim ve saklama {#key-format}
 
@@ -98,7 +98,7 @@ curl -H "X-Api-Key: cix_…" http://127.0.0.1:5184/api/v1/projects
 curl -H "Authorization: Bearer cix_…" http://127.0.0.1:5184/api/v1/projects
 ```
 
-Her iki başlık eşdeğerdir. `Authorization` başlığında anahtardan önce `Bearer` ifadesini tam olarak bu şekilde yazın (büyük B, bir boşluk).
+Her iki üst bilgi eşdeğerdir. `Authorization` üst bilgisinde anahtardan önce `Bearer` ifadesini tam olarak bu şekilde yazın (büyük B, bir boşluk).
 
 ### Bir anahtar neleri okuyabilir {#what-a-key-can-read}
 
@@ -111,7 +111,7 @@ Her iki başlık eşdeğerdir. `Authorization` başlığında anahtardan önce `
 
 ### API ile anahtar oluşturma {#creating-a-key}
 
-Tarayıcı oturumu ve CSRF başlığıyla `POST /api/v1/account/api-keys`:
+Tarayıcı oturumu ve CSRF üst bilgisiyle `POST /api/v1/account/api-keys`:
 
 ```json
 { "name": "CI pipeline", "projectIds": ["shop-docs"], "expiresInDays": 90 }
@@ -181,7 +181,7 @@ yenileme token'ları ise 14 gün geçerlidir (`ContextIndex:OAuth:RefreshTokenLi
 | Okuyucu | Erişim izni verilen projeleri okur. |
 
 İzinler proje başına veya tüm projeler için kullanıcılara, rollere veya kimlik sağlayıcısının gruplarına verilir: bkz.
-[Kullanıcılar ve erişim](../administration/users-and-access.mdx). Yönetici olmayanlar yalnızca erişim izni verilen projeleri görür (varsayılan olarak erişim reddedilir). Rol,
+[Kullanıcılar ve Erişim](../administration/users-and-access.mdx). Yönetici olmayanlar yalnızca erişim izni verilen projeleri görür (varsayılan olarak erişim reddedilir). Rol,
 kullanıcıya hangi yoldan ulaşırsa ulaşsın her izne üst sınır koyar: Okuyucu için bir **Yönetme** izni, bir gruba verilmiş olsa da **Okuma** sayılır
 ([Rol her izne üst sınır koyar](../administration/users-and-access.mdx#the-role-caps-every-grant)).
 
@@ -208,8 +208,8 @@ kullanıcıya hangi yoldan ulaşırsa ulaşsın her izne üst sınır koyar: Oku
 
 | Durum | Anlamı | Tipik nedenler |
 |---|---|---|
-| `401 Unauthorized` | Geçerli kimlik bilgisi yok | Başlık ve oturum yok; yanlış yazılmış, süresi dolmuş veya iptal edilmiş bir API anahtarı; anahtarın sahibi devre dışı bırakılmış; süresi dolmuş veya iptal edilmiş bir OAuth token'ı |
-| `403 Forbidden` | Kimlik bilgisi geçerli, izin yok | Proje yönetimi veya sistem yönetimi uç noktasında bir API anahtarı veya OAuth token'ı kullanılması; gerekli rolün veya proje izninin olmaması; CSRF başlığının eksik olması |
+| `401 Unauthorized` | Geçerli kimlik bilgisi yok | Üst bilgi ve oturum yok; yanlış yazılmış, süresi dolmuş veya iptal edilmiş bir API anahtarı; anahtarın sahibi devre dışı bırakılmış; süresi dolmuş veya iptal edilmiş bir OAuth token'ı |
+| `403 Forbidden` | Kimlik bilgisi geçerli, izin yok | Proje yönetimi veya sistem yönetimi uç noktasında bir API anahtarı veya OAuth token'ı kullanılması; gerekli rolün veya proje izninin olmaması; CSRF üst bilgisinin eksik olması |
 | `404 Not Found` | Okuyamadığınız projeler ve belgeler için de kullanılır | Diğer projelerin varlığının açığa çıkmaması için |
 
 Sorun ayrıntıları ve metinleri [Hatalar](./errors.md#authentication-and-authorization) sayfasında listelenmiştir.
@@ -217,7 +217,7 @@ Sorun ayrıntıları ve metinleri [Hatalar](./errors.md#authentication-and-autho
 ## İlgili sayfalar {#related-pages}
 
 - [HTTP API](./index.md), [Hatalar](./errors.md), [Sürümleme ve sınırlar](./versioning.md).
-- [API erişimi](../user-guide/api-access.mdx): web arayüzündeki API anahtarları.
+- [API Erişimi](../user-guide/api-access.mdx): web arayüzündeki API anahtarları.
 - [HTTP üzerinden uzak MCP](../mcp/remote-mcp.md): MCP istemcileri için OAuth.
-- [Kullanıcılar ve erişim](../administration/users-and-access.mdx) ve [OAuth istemcileri](../administration/oauth-clients.mdx).
-- [Güvenliği güçlendirme](../administration/security-hardening.md).
+- [Kullanıcılar ve Erişim](../administration/users-and-access.mdx) ve [OAuth istemcileri](../administration/oauth-clients.mdx).
+- [Güvenliği sıkılaştırma](../administration/security-hardening.md).

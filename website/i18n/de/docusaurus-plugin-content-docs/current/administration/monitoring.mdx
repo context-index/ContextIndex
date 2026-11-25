@@ -95,7 +95,7 @@ Eine kürzere Aufbewahrung als für die darunterliegende Stufe wird abgelehnt: <
 Tage ein.</span> oder <span class="ci-msg">Gib mindestens die Aufbewahrung der Stundenwerte und höchstens 3650 Tage ein.</span> Die längste Aufbewahrung
 begrenzt auch, wie weit ein benutzerdefinierter Zeitraum auf den Überwachungsseiten zurückreichen kann.
 
-Die Speicherschätzung führt auch Daten auf, deren Aufbewahrung durch andere Einstellungen bestimmt wird: Nutzungsereignisse, das Audit-Protokoll, KI-Chat-Nutzung und Unterhaltungen. Ihre
+Die Speicherschätzung führt auch Daten auf, deren Aufbewahrung durch andere Einstellungen bestimmt wird: Nutzungsereignisse, das Audit-Protokoll, KI-Chat-Nutzung und Unterhaltungen. Deren
 Aufbewahrung wird unter [Einstellungen](./settings) und in den KI-Chat-Einstellungen festgelegt. Audit-Einträge werden unbegrenzt aufbewahrt, ausser ein Administrator aktiviert dort die
 Audit-Aufbewahrung (zweimal bestätigt, siehe [Sicherheit & Audit](./security-and-audit)). Die Protokolldateien auf dem Datenträger haben eigene Grenzen unter
 [Observability](./observability#local-log-store), standardmässig ebenfalls „unbegrenzt aufbewahren“.
@@ -113,14 +113,14 @@ Audit-Aufbewahrung (zweimal bestätigt, siehe [Sicherheit & Audit](./security-an
 |---|---|---|---|
 | <span class="ci-ui">Warnungen auslösen</span> | ein | | Aus: keine neuen Warnungen. |
 | <span class="ci-ui">Host-CPU (5-Minuten-Mittel)</span> | 90 % | 1–100 | Hohe CPU-Auslastung |
-| <span class="ci-ui">Host-Arbeitsspeicher</span> | 90 % | 1–100 | Hohe Arbeitsspeicherauslastung |
+| <span class="ci-ui">Host-Arbeitsspeicher</span> | 90 % | 1–100 | Hohe Speicherauslastung |
 | <span class="ci-ui">Freier Speicherplatz unter</span> | 10 % | 0–99 | Wenig freier Speicherplatz (Laufwerk des Datenverzeichnisses) |
 | <span class="ci-ui">Freien Speicher auf allen Laufwerken prüfen</span> | aus | | <span class="ci-ui">Die Schwelle für freien Speicher gilt für jedes feste Laufwerk, nicht nur für jenes mit dem Datenverzeichnis.</span> |
 | <span class="ci-ui">Warnung bei Datenträger-Aktivzeit</span> | 0 (aus) | 0–100 % | Datenträger ausgelastet (Durchschnitt über 5 Minuten) |
 | <span class="ci-ui">Warnung bei Netzwerkfehlern</span> | 0 (aus) | 0–1,000,000 /min | Netzwerkfehler (Empfang und Versand, Durchschnitt über 5 Minuten) |
 | <span class="ci-ui">Warnung bei GPU-Speicher</span> | 0 (aus) | 0–100 % | GPU-Speicher fast voll. Standardmässig aus: Lokale KI-Modelle belegen den GPU-Speicher oft absichtlich vollständig. |
 | <span class="ci-ui">Warnung bei Temperatur</span> | 0 (aus) | 0–150 °C | Hohe Temperatur (beliebiger Sensor oder GPU, Durchschnitt über 5 Minuten) |
-| <span class="ci-ui">Fehlerquote der HTTP-API (15 Min.)</span> | 10 % | 1–100 | Fehleranstieg bei der HTTP API (5xx und Zeitüberschreitungen) |
+| <span class="ci-ui">Fehlerquote der HTTP-API (15 Min.)</span> | 10 % | 1–100 | Fehlerspitze der HTTP-API (5xx und Zeitüberschreitungen) |
 | <span class="ci-ui">Mindestanzahl Anfragen für die Fehlerquote</span> | 20 | 1–1,000,000 | Die Fehlerquote wird erst ausgewertet, wenn die Anzahl der Anfragen in 15 Minuten diesen Wert übersteigt. |
 | <span class="ci-ui">Abgewiesene MCP-Anfragen (15 Min.)</span> | 20 | 1–1,000,000 | Abgewiesene MCP-Anfragen (401/403) |
 | <span class="ci-ui">Durch Ratenbegrenzung abgewiesene Anfragen (15 Min.)</span> | 100 | 0–1,000,000 | Ratenbegrenzungen erreicht. <span class="ci-ui">Anzahl der durch die Ratenbegrenzungen abgewiesenen API- und MCP-Anfragen, ab der eine Warnung ausgelöst wird (0 = aus).</span> |

@@ -11,7 +11,7 @@ indexés dans une même base de connaissances. La recherche, les explorateurs, l
 
 :::info[Qui peut faire quoi]
 
-| | Lecteur | Responsable de maintenance | Administrateur |
+| | Lecteur | Mainteneur | Administrateur |
 |---|---|---|---|
 | Consulter un projet, ses statistiques et ses exécutions | Projets partagés avec lui | Projets partagés avec lui | Tous |
 | Modifier le nom, la description, le mode d'indexation, les noms des dossiers, les exclusions, la limite de taille des fichiers, les liens ; indexer ; annuler des exécutions | – | Ses projets | Tous |
@@ -170,7 +170,7 @@ groupe ; un groupe sans dossiers affiche <span class="ci-ui">Aucun dossier dans
 1. <span class="ci-ui">Dossier de code 1 : chemin serveur</span> / <span class="ci-ui">Dossier de documentation 1 : chemin serveur</span> : le chemin absolu
    tel que le **serveur** le voit (texte indicatif `C:\repos\product\src`, sous Linux et macOS `/srv/repos/product/src`). Le ✕ à la fin
    retire le dossier.
-2. L'**état**, vérifié 0.4 secondes après l'arrêt de la saisie et lorsque vous quittez le champ :
+2. L'**état**, vérifié 0,4 seconde après l'arrêt de la saisie et lorsque vous quittez le champ :
 
    | État | Signification |
    |---|---|
@@ -245,7 +245,7 @@ En bas de l'étape, <span class="ci-ui">Types de fichiers et exclusions</span> 
    | <span class="ci-ui">À chaque modification</span> | <span class="ci-ui">Surveille les dossiers et réindexe peu après les modifications.</span> |
    | <span class="ci-ui">Toutes les 1 min</span> | <span class="ci-ui">Incrémentiel · compatible Git</span> : seuls les fichiers modifiés sont relus. |
    | <span class="ci-ui">Toutes les 5 min</span> | <span class="ci-ui">Recommandé pour les instances partagées</span> |
-   | <span class="ci-ui">Intervalle personnalisé</span> | <span class="ci-ui">Tout intervalle compris entre 1 minute et une semaine.</span> Champ <span class="ci-ui">Intervalle (minutes)</span>, de 1 à 10,080. |
+   | <span class="ci-ui">Intervalle personnalisé</span> | <span class="ci-ui">Tout intervalle compris entre 1 minute et une semaine.</span> Champ <span class="ci-ui">Intervalle (minutes)</span>, de 1 à 10 080. |
 
 2. <span class="ci-ui">Base de connaissances</span> — <span class="ci-ui">Chaque projet obtient sa propre base de données. PostgreSQL utilise la connexion
    configurée ; rien ne bascule vers une autre base de données sans votre confirmation.</span>
@@ -334,7 +334,7 @@ class="ci-ui">Vous pouvez lire ce projet, mais pas modifier sa configuration.</s
 4. [Général](#general).
 
 Les sections suivantes : [Dossiers sources](#source-folders), [Projets liés](#linked-projects), la [barre d'enregistrement](#saving),
-[Base de données de connaissances](#knowledge-database) (pour les personnes autorisées à gérer le projet), [Structure](#structure), <span class="ci-ui">Exécutions récentes</span>
+[Base de connaissances](#knowledge-database) (pour les personnes autorisées à gérer le projet), [Structure](#structure), <span class="ci-ui">Exécutions récentes</span>
 (les dernières exécutions, avec <span class="ci-ui">Détails de l'indexation</span> vers les [Tâches d'indexation](./indexing-jobs)) et, pour les administrateurs, la
 <span class="ci-ui">Zone de danger</span> avec <span class="ci-ui">Supprimer le projet</span> : <span class="ci-ui">Supprime la configuration du projet
 et ses données indexées. Les dossiers sources et les dépôts sont en lecture seule pour ContextIndex et ne sont jamais modifiés ni supprimés.</span>
@@ -347,7 +347,7 @@ et ses données indexées. Les dossiers sources et les dépôts sont en lecture 
 | <span class="ci-ui">Identifiant du projet</span> | Lecture seule : <span class="ci-ui">L'identifiant ne peut pas être modifié.</span> |
 | <span class="ci-ui">Description</span> | Jusqu'à 2000 caractères. |
 | <span class="ci-ui">Mode d'indexation</span> | <span class="ci-ui">Valeur par défaut du système</span> (<span class="ci-ui">Utilise la valeur par défaut des paramètres d'administration.</span>), <span class="ci-ui">Manuel</span>, <span class="ci-ui">Intervalle</span> (<span class="ci-ui">Réindexe périodiquement les fichiers modifiés.</span>) ou <span class="ci-ui">Surveillance</span>. |
-| <span class="ci-ui">Intervalle (minutes)</span> | Uniquement pour Intervalle, de 1 à 10,080. <span class="ci-ui">Vide = valeur par défaut du système</span>. Message : <span class="ci-msg">L'intervalle doit être compris entre 1 et 10080 minutes.</span> |
+| <span class="ci-ui">Intervalle (minutes)</span> | Uniquement pour Intervalle, de 1 à 10 080. <span class="ci-ui">Vide = valeur par défaut du système</span>. Message : <span class="ci-msg">L'intervalle doit être compris entre 1 et 10080 minutes.</span> |
 | <span class="ci-ui">Activé</span> | Un projet désactivé n'est pas indexé automatiquement et porte la mention <span class="ci-ui">Désactivé</span>. |
 | <span class="ci-ui">Modèle d'embedding pour ce projet</span> | <span class="ci-ui">Changer de modèle recalcule les embeddings du projet lors de la prochaine exécution d'indexation.</span> |
 
@@ -411,7 +411,7 @@ class="ci-ui">Ajouter un dossier</span>. <span class="ci-ui">Actualiser les info
    un commit est requis pour les miroirs distants.</span>, <span class="ci-msg">La ref Git contient des caractères non pris en charge.</span>
 7. <span class="ci-ui">Portée</span> : <span class="ci-ui">locale</span> ou <span class="ci-ui">approuvée</span> — <span class="ci-ui">Approuvée =
    connaissances centrales et vérifiées</span>. Les recherches et les explorateurs peuvent être limités aux connaissances approuvées.
-8. <span class="ci-ui">Taille de fichier maximale (Ko)</span>, de 1 à 102,400 : les fichiers plus volumineux sont ignorés. <span class="ci-msg">La taille de fichier maximale doit
+8. <span class="ci-ui">Taille de fichier maximale (Ko)</span>, de 1 à 102 400 : les fichiers plus volumineux sont ignorés. <span class="ci-msg">La taille de fichier maximale doit
    être comprise entre 1 Ko et 100 Mo.</span>
 9. <span class="ci-ui">Extensions incluses</span> : <span class="ci-ui">Vide = valeurs par défaut du type de dossier</span> ; par exemple `.md, .txt,
    .sql`. Chaque extension devient une étiquette que vous pouvez retirer. <span class="ci-msg">'…' n'est pas une extension de fichier valide (p. ex. .md).</span>
@@ -485,13 +485,13 @@ Si vous quittez la page avec des modifications non enregistrées, la question su
 class="ci-ui">Quitter sans enregistrer</span> / <span class="ci-ui">Rester sur cette page</span>) ; si vous fermez l'onglet du navigateur, celui-ci affiche sa propre
 question.
 
-### Base de données de connaissances {#knowledge-database}
+### Base de connaissances {#knowledge-database}
 
 <span class="ci-ui">Emplacement où sont stockés les documents, fragments, faits et vecteurs de ce projet.</span> Affiché à toutes les personnes autorisées à gérer le projet.
 
 <Screenshot
   name="projects/database"
-  alt="La base de données de connaissances de Gin : fournisseur, état, taille, dernière vérification, indexation, statut de la migration et fichier de la base de données"
+  alt="La base de connaissances de Gin : fournisseur, état, taille, dernière vérification, indexation, statut de la migration et fichier de la base de données"
   marks={[
     {n: 1, region: 'check'},
     {n: 2, region: 'change'},
@@ -665,7 +665,7 @@ réussie a eu lieu ….</span>
 />
 
 1. <span class="ci-ui">Score de qualité</span> : <span class="ci-ui">0–100 : relations résolues, entités documentées, hiérarchie sans problème
-   (indicateur approximatif).</span> Vert à partir de 80, orange à partir de 50.
+   (indicateur approximatif).</span> Vert à partir de 80, ambre à partir de 50.
 2. <span class="ci-ui">Relations non résolues</span> (<span class="ci-ui">… ambiguës · … relations au total</span>), <span
    class="ci-ui">Références de documents rompues</span>, <span class="ci-ui">Problèmes de hiérarchie</span> (<span class="ci-ui">… parents manquants · …
    parents ambigus · … numéros en double</span>), <span class="ci-ui">Noms d'entités en double</span> et <span class="ci-ui">Entités non
@@ -742,9 +742,9 @@ se définit dans [Supervision](../administration/monitoring).
 - **Un dépôt d'équipe avec de la documentation.** Un projet avec un dossier de code (`src`) et un dossier de documentation (`docs`), mode *Toutes les 5
   min*, SQLite. L'accès des lecteurs est accordé dans Utilisateurs et accès.
 - **La branche de version à côté de l'arbre de travail.** Un second projet avec le même dossier de dépôt en mode Git *Branche / tag / commit*
-  et la référence `release/2.0` : l'état validé de la branche, sans toucher à l'arbre de travail.
+  et la référence `release/2.0` : l'état commité de la branche, sans toucher à l'arbre de travail.
 - **Un backend et son client.** Deux projets liés par *Dépend de* : les recherches avec *Inclure les projets liés* couvrent les deux, et la
-  carte interprojets montre les appels.
+  carte inter-projets montre les appels.
 - **Un grand monorepo.** PostgreSQL comme base de données du projet, des exclusions pour le code généré (`**/obj/`, `*.min.js`), et *Changer de base de données* lorsqu'un
   projet SQLite existant prend de l'ampleur (la note *Projet volumineux sur SQLite*).
 

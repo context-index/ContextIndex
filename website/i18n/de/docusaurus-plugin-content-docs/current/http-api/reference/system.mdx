@@ -1,6 +1,6 @@
 ---
 title: System
-description: "Der System-Endpunkt der ContextIndex HTTP API, die Liveness-Prüfung /api/v1/health, mit Antwort und einem curl-Beispiel."
+description: "Der System-Endpunkt der ContextIndex-HTTP-API, die Liveness-Prüfung /api/v1/health, mit Antwort und einem curl-Beispiel."
 toc_max_heading_level: 2
 ---
 
@@ -15,21 +15,21 @@ Hinweise zum Lesen dieser Seite und der `curl`-Beispiele: [API-Referenz](../refe
 
 | Endpunkt | Zusammenfassung | Zugriff |
 |---|---|---|
-| [`GET /api/v1/health`](#get-health) | Liveness-Prüfung. | Öffentlich |
+| [`GET /api/v1/health`](#get-health) | Liveness-Probe. | Öffentlich |
 
 ## `GET /api/v1/health` {#get-health}
 
-Liveness-Prüfung.
+Liveness-Probe.
 
 | | |
 |---|---|
 | Zugriff | Öffentlich: keine Anmeldedaten erforderlich. |
 | Authentifizierung | Keine |
-| Ratenbegrenzung | Keine |
+| Ratenlimit | Kein Limit |
 
 **Antworten**
 
-| Status | Bedeutung | Antwortinhalt |
+| Status | Bedeutung | Inhalt |
 |---|---|---|
 | `200` | OK | `application/json`: [`HealthResponse`](#schema-healthresponse) |
 

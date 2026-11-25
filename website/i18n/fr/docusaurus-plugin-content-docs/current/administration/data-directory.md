@@ -119,8 +119,8 @@ Consultez [Sauvegarde et restauration](../installation/backup-and-restore).
 
 ## Espace disque {#disk-space}
 
-Les éléments les plus volumineux sont les bases de données des projets (l'index et les vecteurs augmentent avec les sources indexées), `chat-models/` (de 0.5 GB à plusieurs dizaines de GB par
-modèle) et `models/` (environ 0.1 à 2.3 GB par modèle d'embedding). `logs/` augmente avec le volume des journaux et n'est jamais purgé par défaut :
+Les éléments les plus volumineux sont les bases de données des projets (l'index et les vecteurs augmentent avec les sources indexées), `chat-models/` (de 0,5 Go à plusieurs dizaines de Go par
+modèle) et `models/` (environ 0,1 à 2,3 Go par modèle d'embedding). `logs/` augmente avec le volume des journaux et n'est jamais purgé par défaut :
 surveillez-le sur la page [Observabilité](./observability#the-status-cards), qui avertit également lorsque l'espace disponible sur son volume devient faible. La page [Paramètres de supervision](./monitoring) estime la croissance des
 données de supervision et d'audit, et une alerte avertit lorsque le volume du répertoire de données n'a plus d'espace libre.
 

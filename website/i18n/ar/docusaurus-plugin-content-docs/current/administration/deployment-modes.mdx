@@ -7,7 +7,7 @@ import Screenshot from '@site/src/components/Screenshot';
 
 يعمل ContextIndex بأحد **وضعَي النشر**. يُحدَّد الوضع من خلال الإعدادات فقط، ولا يمكن تحديده من الواجهة، ويسري عند بدء التشغيل التالي:
 
-| الوضع | الاستخدام | إعدادات |
+| الوضع | الاستخدام | الإعدادات |
 |---|---|---|
 | **محلي** (الافتراضي) | شخص واحد على حاسوبه الخاص: يستمع الخادم على هذا الجهاز فقط، ويُوثَق بالشخص الذي يستخدمه مباشرةً. | `ContextIndex:DeploymentMode=Local` أو دون إعداد |
 | **مركزي** | خادم للفريق تصل إليه الحواسيب الأخرى عبر الشبكة، وعادةً ما يكون خلف وكيل عكسي يستخدم HTTPS. | `ContextIndex:DeploymentMode=Central` |
@@ -49,12 +49,12 @@ import Screenshot from '@site/src/components/Screenshot';
 1. <span class="ci-ui">وضع النشر</span>: `Local` أو `Central`.
 2. <span class="ci-ui">عنوان URL الأساسي العام</span>: `ContextIndex:PublicBaseUrl`، أو `–` إذا لم يُضبَط.
 3. <span class="ci-ui">MCP بعيد (Streamable HTTP)</span>: ما إذا كانت الخدمة متاحة على `/mcp` (`ContextIndex:RemoteMcp:Enabled`) وحدّ الطلبات الخاص بها،
-   مثل <span class="ci-ui">مفعَّل · 240 طلبًا/دقيقة</span>.
+   مثل <span class="ci-ui">مفعَّل · 240 طلب/دقيقة</span>.
 4. <span class="ci-ui">تسجيل الدخول الخارجي (OIDC)</span>: <span class="ci-ui">معطَّل</span>، أو <span class="ci-ui">مفعَّل</span>
    مع نص الزر وموفّر الهوية (راجع [تسجيل الدخول الموحّد](./single-sign-on)).
 
 تبدأ ميزانيات الاستخدام والموارد في **الإدارة ← إعدادات المراقبة** بذكر الوضع أيضًا، مثل
-<span class="ci-ui">الوضع المركزي · 0 توقفات مؤقتة للحد من معدل الفهرسة · …</span>.
+<span class="ci-ui">الوضع Central · 0 توقف مؤقت لتقييد الفهرسة · …</span>.
 
 ## ما الذي يغيّره الوضع {#what-the-mode-changes}
 
@@ -70,7 +70,7 @@ import Screenshot from '@site/src/components/Screenshot';
 | مجلدات المصادر | دون `AllowedSourceRoots`: أي مجلد على محرك أقراص محلي ثابت في الجهاز (باستثناء دليل البيانات). | المجلدات الموجودة ضمن `AllowedSourceRoots` فقط. دون تحديد جذور، لا يمكن فهرسة أي مجلد محلي. |
 | الجمع بين أشجار عمل Git في مشروع واحد («تلقائي») | السماح مع التحذير. | حظر. راجع [الإعدادات](./settings). |
 | معالج إنشاء المشروع | <span class="ci-ui">الوضع المحلي: مجلدات على هذا الجهاز</span> | <span class="ci-ui">الوضع المركزي: مسارات على الخادم</span> (<span class="ci-ui">المسارات هي مجلدات على خادم ContextIndex، وليست على حاسوبك. لا يمكن إضافة إلا المجلدات الموجودة داخل AllowedSourceRoots.</span>) |
-| حدود معدل طلبات API وMCP | <span class="ci-ui">الوضع المحلي: يستمع الخادم على واجهة الاسترجاع فقط؛ تحمي حدود المعدل من العملاء المحليين الذين يرسلون طلبات مفرطة.</span> | <span class="ci-ui">الوضع المركزي: تُطبَّق حدود API وMCP لكل مفتاح API، ثم لكل مستخدم، ثم لكل عنوان عميل.</span> |
+| حدود معدل طلبات API وMCP | <span class="ci-ui">Local mode: the server listens on loopback only; rate limits protect against runaway local clients.</span> | <span class="ci-ui">Central mode: API and MCP limits apply per API key, then per user, then per client address.</span> |
 | خادم OAuth لعملاء MCP البعيدين | يعمل عبر واجهة الاسترجاع. | يحتاج إلى `ContextIndex:PublicBaseUrl` (أو قائمة `AllowedHosts` محددة صراحةً)، راجع أدناه. |
 
 كل ما عدا ذلك متماثل في الوضعين: المستخدمون والأدوار والأذونات نفسها، وخيارات قواعد البيانات نفسها، والصفحات نفسها.
@@ -132,7 +132,7 @@ recommended for concurrent users and indexing.</span> تسمح SQLite بتشغي
 
 ### الرسائل عند بدء التشغيل {#messages-at-startup}
 
-| الرسالة (سجل الخادم) | السبب | حل |
+| الرسالة (سجل الخادم) | السبب | الحل |
 |---|---|---|
 | <span class="ci-msg">Central mode is serving plain HTTP on a non-loopback address. Use HTTPS or a TLS-terminating reverse proxy (and set ContextIndex:AllowInsecureHttp=true only behind such a proxy).</span> | يستمع الوضع المركزي على `http://` على عنوان شبكة دون `AllowInsecureHttp`. | قدّم الخدمة عبر HTTPS، أو ضع وكيل TLS أمام الخادم واضبط `AllowInsecureHttp=true`. |
 | <span class="ci-msg">The OAuth authorization server is unavailable: in central mode its issuer and resource must not be taken from the request's Host header. Configure ContextIndex:PublicBaseUrl (or explicit AllowedHosts) and restart the server.</span> | الوضع المركزي مع تفعيل خادم OAuth، لكن دون `PublicBaseUrl` أو قائمة `AllowedHosts` محددة صراحةً. تُرفَض الطلبات إلى نقاط نهاية OAuth. | اضبط `ContextIndex:PublicBaseUrl`. |

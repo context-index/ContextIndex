@@ -11,7 +11,7 @@ se autentican los clientes, cuáles son los límites y qué significa cada error
 
 | | |
 |---|---|
-| Dirección | `<base URL>/mcp`, por ejemplo, `https://contextindex.example.org/mcp`. El <span class="ci-ui">Endpoint</span> de la página [Integraciones &amp; MCP](./connect-a-client.md#remote-http-tab) muestra el suyo. |
+| Dirección | `<base URL>/mcp`, por ejemplo, `https://contextindex.example.org/mcp`. El <span class="ci-ui">Endpoint</span> de la página [Integraciones y MCP](./connect-a-client.md#remote-http-tab) muestra el suyo. |
 | Métodos | Solo `POST` (sin estado; `GET` y `DELETE` responden con `405`) |
 | Encabezados de la solicitud | `Content-Type: application/json`, `Accept: application/json, text/event-stream` y las credenciales |
 | Respuesta | `text/event-stream` con un evento `message` por solicitud |
@@ -47,7 +47,7 @@ Las claves de API son la credencial más sencilla para los agentes. Cada usuario
 | Proyectos | Todos los proyectos que el propietario puede leer, o una selección de ellos. El propietario debe poder leer todos los proyectos seleccionados. |
 | Propietario | Si se deshabilita, bloquea o elimina al propietario, la clave queda inutilizable. |
 | Revocación | Inmediata, en la página Acceso a la API o mediante `DELETE /api/v1/account/api-keys/{id}`; los administradores pueden revocar la clave de cualquier usuario. |
-| Último uso | Se registra como máximo una vez cada 5 minutos; se muestra en las páginas Acceso a la API e Integraciones &amp; MCP. |
+| Último uso | Se registra como máximo una vez cada 5 minutos; se muestra en las páginas Acceso a la API e Integraciones y MCP. |
 
 Ambas formas del encabezado son equivalentes. `Authorization: Bearer` debe escribirse exactamente así, con la clave comenzando por `cix_`;
 cualquier otro valor en `Authorization: Bearer` se trata como un token OAuth.
@@ -125,17 +125,17 @@ Tras iniciar sesión, el usuario ve <span class="ci-ui">Autorizar aplicación</s
 - <span class="ci-ui">&lt;nombre del cliente&gt; solicita acceso a ContextIndex como &lt;usuario&gt;.</span>
 - <span class="ci-ui">ID de cliente &lt;id&gt;; se le redirigirá a &lt;dirección&gt;.</span>: compruebe que la dirección sea la de su
   herramienta (para un agente local, `http://127.0.0.1:…` o `http://localhost:…`).
-- Para los clientes que se han registrado por sí mismos, una advertencia: <span class="ci-ui">Esta aplicación se ha registrado por sí misma y no ha sido revisada por un
-  administrador. Continúe solo si ha iniciado usted este inicio de sesión.</span>
+- Para los clientes que se han registrado por sí mismos, una advertencia: <span class="ci-ui">Esta aplicación se registró por sí misma y ningún administrador la ha
+  revisado. Continúe solo si usted mismo inició este inicio de sesión.</span>
 - Los ámbitos solicitados con su significado (tabla anterior).
-- <span class="ci-ui">El acceso es de solo lectura: la aplicación puede buscar y leer los proyectos a los que usted tiene acceso, pero nunca puede modificar
-  datos ni administrar ContextIndex. El acceso finaliza cuando cambia su contraseña o un administrador quita la aplicación.</span>
+- <span class="ci-ui">El acceso es de solo lectura: la aplicación puede buscar y leer los proyectos a los que usted tiene acceso, pero nunca puede cambiar
+  datos ni administrar ContextIndex. Finaliza cuando usted cambie su contraseña o un administrador elimine la aplicación.</span>
 - Los botones <span class="ci-ui">Denegar</span> y <span class="ci-ui">Permitir acceso de solo lectura</span>.
 
 La decisión se recuerda para cada combinación de usuario y cliente: el siguiente inicio de sesión del mismo cliente omite la página, salvo que el cliente la solicite
 de nuevo (`prompt=consent`) o se haya registrado por sí mismo (los clientes que se han registrado por sí mismos siempre la solicitan). <span class="ci-ui">Denegar</span> devuelve el
 error OAuth `access_denied` al cliente. Cuando la solicitud no es válida o el cliente es desconocido, la página muestra
-<span class="ci-msg">Esta solicitud de autorización no es válida o la aplicación no está registrada.</span>
+<span class="ci-msg">This authorization request is invalid or the application is not registered.</span>
 
 #### Tokens {#tokens}
 
@@ -163,9 +163,9 @@ son **públicos** (sin secreto), deben usar PKCE y solo pueden usar los tipos de
 
 | Campo | Regla y mensaje |
 |---|---|
-| ID de cliente | Opcional; si está vacío, se genera como `mcp-` seguido de 20 caracteres hexadecimales. <span class="ci-msg">El ID de cliente debe tener entre 3 y 100 caracteres (letras, dígitos, «.», «_», «:», «-»).</span> Duplicada: <span class="ci-msg">Ya existe un cliente OAuth con el ID «…».</span> |
-| Nombre para mostrar | <span class="ci-msg">Se requiere un nombre para mostrar de entre 1 y 100 caracteres.</span> Se muestra en la página de consentimiento. |
-| URI de redirección | De 1 a 10 (<span class="ci-msg">Se requiere al menos una URI de redirección.</span>, <span class="ci-msg">Se permiten como máximo 10 URI de redirección.</span>). Cada una debe ser absoluta (<span class="ci-msg">«…» no es una URI absoluta.</span>), no debe contener un fragmento ni información de usuario (<span class="ci-msg">«…» no debe contener un fragmento ni información de usuario.</span>) y debe usar `https`, `http://127.0.0.1`, `http://[::1]`, `http://localhost` o un esquema de uso privado basado en un dominio inverso, como `com.example.app:/oauth` (en caso contrario, <span class="ci-msg">«…» no está permitida: utilice https, http://127.0.0.1, http://[::1] o http://localhost, o un esquema de uso privado basado en un dominio inverso.</span>). |
+| ID de cliente | Opcional; si está vacío, se genera como `mcp-` seguido de 20 caracteres hexadecimales. <span class="ci-msg">The client ID must be 3-100 characters (letters, digits, '.', '_', ':', '-').</span> Duplicada: <span class="ci-msg">An OAuth client with ID '…' already exists.</span> |
+| Nombre para mostrar | <span class="ci-msg">A display name of 1-100 characters is required.</span> Se muestra en la página de consentimiento. |
+| URI de redirección | De 1 a 10 (<span class="ci-msg">At least one redirect URI is required.</span>, <span class="ci-msg">At most 10 redirect URIs are allowed.</span>). Cada una debe ser absoluta (<span class="ci-msg">'…' is not an absolute URI.</span>), no debe contener un fragmento ni información de usuario (<span class="ci-msg">'…' must not contain a fragment or user info.</span>) y debe usar `https`, `http://127.0.0.1`, `http://[::1]`, `http://localhost` o un esquema de uso privado basado en un dominio inverso, como `com.example.app:/oauth` (en caso contrario, <span class="ci-msg">'…' is not allowed: use https, http://127.0.0.1, http://[::1] or http://localhost, or a reverse-domain private-use scheme.</span>). |
 
 :::tip[URI de redirección de bucle local sin puerto]
 
@@ -192,7 +192,7 @@ Los errores son documentos de error OAuth con estado `400`:
 
 | `error` | `error_description` |
 |---|---|
-| `invalid_client_metadata` | <span class="ci-msg">El cuerpo de la solicitud debe ser un documento JSON de metadatos del cliente.</span> · <span class="ci-msg">Se requieren los metadatos del cliente.</span> · <span class="ci-msg">Solo se pueden registrar clientes públicos (token_endpoint_auth_method=none).</span> · <span class="ci-msg">Solo se admiten los tipos de concesión authorization_code y refresh_token.</span> · <span class="ci-msg">Solo se admite el tipo de respuesta code.</span> |
+| `invalid_client_metadata` | <span class="ci-msg">The request body must be a JSON client metadata document.</span> · <span class="ci-msg">Client metadata is required.</span> · <span class="ci-msg">Only public clients (token_endpoint_auth_method=none) can be registered.</span> · <span class="ci-msg">Only the authorization_code and refresh_token grant types are supported.</span> · <span class="ci-msg">Only the code response type is supported.</span> |
 | `invalid_redirect_uri` | Los mensajes sobre URI de redirección de la tabla anterior |
 
 #### Requisitos de los endpoints de OAuth {#oauth-requirements}
@@ -202,20 +202,19 @@ Los errores son documentos de error OAuth con estado `400`:
   `{"error":"invalid_request","error_description":"HTTPS is required."}`.
 - **Una dirección pública fija en modo central.** En modo central, sin `ContextIndex:PublicBaseUrl` y sin un valor explícito de
   `AllowedHosts`, el emisor se obtendría del encabezado `Host`, que cualquier cliente puede elegir. En ese caso, los endpoints de OAuth responden con `503`,
-  `temporarily_unavailable` y <span class="ci-msg">El servidor de autorización OAuth no está disponible: en modo central, su emisor y
-  recurso no deben obtenerse del encabezado Host de la solicitud. Configure ContextIndex:PublicBaseUrl (o AllowedHosts de forma explícita) y
-  reinicie el servidor.</span> El mismo texto se registra como advertencia al iniciar.
+  `temporarily_unavailable` y <span class="ci-msg">The OAuth authorization server is unavailable: in central mode its issuer and resource
+  must not be taken from the request's Host header. Configure ContextIndex:PublicBaseUrl (or explicit AllowedHosts) and restart the server.</span> El mismo texto se registra como advertencia al iniciar.
 
 ## Límites de solicitudes {#rate-limits}
 
 | Qué | Límite | Partición | Configuración |
 |---|---|---|---|
-| `/mcp` y la API HTTP | Depósito de tokens: se repone a razón de 240 solicitudes por minuto, con ráfagas de hasta 240 (un minuto completo); hasta 20 solicitudes esperan en una cola | Clave de API; si no la hay, usuario; si no lo hay, dirección del cliente | `ContextIndex:RemoteMcp:RequestsPerMinute`, o `ContextIndex:RateLimiting:ApiRequestsPerMinute`, `ApiBurst` (valor predeterminado: las solicitudes por minuto), `ApiQueueLimit` (20) |
+| `/mcp` y la API HTTP | Cubeta de tokens: se repone a razón de 240 solicitudes por minuto, con ráfagas de hasta 240 (un minuto completo); hasta 20 solicitudes esperan en una cola | Clave de API; si no la hay, usuario; si no lo hay, dirección del cliente | `ContextIndex:RemoteMcp:RequestsPerMinute`, o `ContextIndex:RateLimiting:ApiRequestsPerMinute`, `ApiBurst` (valor predeterminado: las solicitudes por minuto), `ApiQueueLimit` (20) |
 | `/connect/authorize`, `/connect/token`, `/connect/revoke` | 60 por minuto | Dirección del cliente | – |
 | `/connect/register` (e inicio de sesión) | 10 cada 5 minutos | Dirección del cliente | `ContextIndex:RateLimiting:AuthPermitLimit`, `AuthWindow` |
 
 Una solicitud rechazada recibe `429 Too Many Requests` con `Retry-After` (segundos) y un documento de problema: título
-<span class="ci-msg">Demasiadas solicitudes</span>, detalle <span class="ci-msg">Demasiadas solicitudes. Espere antes de volver a intentarlo.</span> El servidor
+<span class="ci-msg">Too many requests</span>, detalle <span class="ci-msg">Too many requests. Wait before retrying.</span> El servidor
 stdio local no tiene límite de solicitudes. Consulte [Versionado y límites](../http-api/versioning.md) para obtener información sobre la API HTTP.
 
 ## Análisis {#analytics}
@@ -223,7 +222,7 @@ stdio local no tiene límite de solicitudes. Consulte [Versionado y límites](..
 Cada llamada a una herramienta, en ambos transportes, se registra para el [Análisis de MCP](../user-guide/mcp-analytics.mdx): nombre de la herramienta, transporte (`http` o
 `stdio`), resultado (éxito, error, cancelación), duración, tamaños de los argumentos y del resultado, una estimación del número de tokens del resultado
 (caracteres ÷ 4) y el proyecto cuando la llamada especifica exactamente uno. El cliente que realiza la llamada se identifica únicamente a partir de la credencial autenticada:
-ID de usuario, **ID** de la clave de API, Id de cliente OAuth y método de autenticación. **Los argumentos y los resultados nunca se almacenan.**
+ID de usuario, **ID** de la clave de API, ID de cliente OAuth y método de autenticación. **Los argumentos y los resultados nunca se almacenan.**
 
 El nombre de `clientInfo` que un cliente comunica sobre sí mismo se conserva como una etiqueta no fiable mientras <span class="ci-ui">Almacenar etiquetas de clientes MCP</span> está activado (Configuración de supervisión; ASCII imprimible, como máximo 64 caracteres). Las solicitudes MCP rechazadas (401/403) generan una
 notificación de advertencia cuando hay al menos 20 en 15 minutos (`mcpAuthFailureWarningCount`).
@@ -249,7 +248,7 @@ Los problemas de la propia solicitud se indican mediante estados HTTP; los probl
 | Clave | Predeterminado | Efecto |
 |---|---|---|
 | `ContextIndex:RemoteMcp:Enabled` | `true` | Ofrece `/mcp`. |
-| `ContextIndex:RemoteMcp:RequestsPerMinute` | `240` | Tasa de reposición del depósito de tokens de la API y de MCP. |
+| `ContextIndex:RemoteMcp:RequestsPerMinute` | `240` | Tasa de reposición del cubeta de tokens de la API y de MCP. |
 | `ContextIndex:RemoteMcp:AllowDynamicClientRegistration` | `false` | Permite el autorregistro según RFC 7591 en `/connect/register`. |
 | `ContextIndex:OAuth:Enabled` | `true` | El servidor de autorización integrado y los tokens OAuth en `/mcp` y la API de lectura. |
 | `ContextIndex:OAuth:AccessTokenLifetimeMinutes` | `60` | 5–1440. |

@@ -1,9 +1,9 @@
 ---
-title: HTTP API
-description: Die versionierte HTTP API unter /api/v1, ihre interaktive Referenz unter /api/docs, das OpenAPI-Dokument, die Endpunktgruppen, Konventionen und gängige Beispiele.
+title: HTTP-API
+description: Die versionierte HTTP-API unter /api/v1, ihre interaktive Referenz unter /api/docs, das OpenAPI-Dokument, die Endpunktgruppen, Konventionen und gängige Beispiele.
 ---
 
-ContextIndex bietet eine JSON HTTP API unter **`/api/v1`**. Die Weboberfläche, Skripte, CI-Jobs und andere Tools verwenden dieselbe API: Suche,
+ContextIndex bietet eine JSON-HTTP-API unter **`/api/v1`**. Die Weboberfläche, Skripte, CI-Jobs und andere Tools verwenden dieselbe API: Suche,
 Dokumente, Wissensgraph, Auswirkungsanalyse, Projektinformationen und Indizierungsstatus für alle mit Lesezugriff; Projektverwaltung,
 Chat, Überwachung, Benachrichtigungen und Administration für angemeldete Benutzer.
 
@@ -15,8 +15,8 @@ Referenz auf **deiner eigenen Instanz** unter `/api/docs`, generiert aus dem Cod
 |---|---|
 | Diese Seite | Wo du die Referenz findest, Endpunktgruppen, Konventionen, Beispiele |
 | [Authentifizierung](./authentication.md) | Browsersitzung, API-Schlüssel, OAuth-Zugriffstoken, CSRF-Header, welche Endpunkte welche Rolle erfordern |
-| [Fehler](./errors.md) | Das Problem-Details-Format und jedes Problem, jeder Status und jeder Code mit Ursache und Lösung |
-| [Versionierung und Grenzen](./versioning.md) | Versionsrichtlinie, Ratenbegrenzungen, Seitengrössen und Grenzen für Anfragegrössen |
+| [Fehler](./errors.md) | Das Problemdetailformat und jedes Problem, jeder Status und jeder Code mit Ursache und Lösung |
+| [Versionierung und Limits](./versioning.md) | Versionsrichtlinie, Ratenbegrenzungen, Seitengrössen und Grenzen für Anfragegrössen |
 | [API-Referenz](./http-api/reference) | Jeder Endpunkt mit Zugriff, Parametern, Anfrage- und Antwortinhalten, Statuscodes und einem `curl`-Beispiel |
 
 ## Die interaktive Referenz: /api/docs {#the-interactive-reference-apidocs}
@@ -59,7 +59,7 @@ zeigt dieselben Dienstmeldungen übersetzt an.
 | URL | `/openapi/v1.json` (optional `?lang=<code>` für übersetzte Beschreibungen) |
 | Format | OpenAPI **3.1** |
 | Zugriff | Jeder authentifizierte Aufrufer: Browsersitzung, API-Schlüssel oder OAuth-Zugriffstoken. Anonyme Anfragen erhalten `401`. |
-| Umfang | Nur die HTTP API unter `/api/v1`. Die Browserformular-Endpunkte unter `/account` und `/culture`, der MCP-Endpunkt `/mcp` und die OAuth-Endpunkte unter `/connect` gehören nicht dazu. |
+| Umfang | Nur die HTTP-API unter `/api/v1`. Die Browserformular-Endpunkte unter `/account` und `/culture`, der MCP-Endpunkt `/mcp` und die OAuth-Endpunkte unter `/connect` gehören nicht dazu. |
 
 Auf der Seite <span class="ci-ui">Entwickler</span> öffnet die Schaltfläche <span class="ci-ui">OpenAPI (JSON)</span> das Dokument im Browser. Lade
 es für einen Clientgenerator herunter:
@@ -86,7 +86,7 @@ oder OAuth-Token); „Sitzung“ bedeutet eine angemeldete Browsersitzung. Detai
 
 | Gruppe (Tag) | Pfade | Zugriff | Zweck |
 |---|---|---|---|
-| [System](./http-api/reference/system) | `GET /api/v1/health` | Anonym | Erreichbarkeitsprüfung: `{"status": "ok", "product": "ContextIndex", "version": "…"}` |
+| [System](./http-api/reference/system) | `GET /api/v1/health` | Anonym | Liveness-Prüfung: `{"status": "ok", "product": "ContextIndex", "version": "…"}` |
 | [Wissen](./http-api/reference/knowledge) | `/api/v1/search`, `/documents/{id}`, `/projects`, `/projects/{projectId}`, `/projects/{projectId}/document`, `/projects/{projectId}/documents`, `/projects/{projectId}/hierarchy`, `/entities`, `/entities/details`, `/tables/{name}`, `/graph/trace`, `/graph/impact`, `/graph/mermaid`, `/indexing/status` | Lesen | Suchen, Dokumente lesen, Entitäten finden, Tabellendetails, Abhängigkeits-Traces, Auswirkungsanalyse, Mermaid-Diagramme, Projektstatistiken und Indizierungsstatus |
 | [Graph-Explorer](./http-api/reference/graph-explorer) | `/api/v1/graph/explorer/files`, `/architecture`, `/knowledge`, `/cross-project`, `/{view}/mermaid` | Lesen | Die begrenzten Graphen des [Graph-Explorers](../user-guide/graph-explorer.mdx) |
 | [Projektverwaltung](./http-api/reference/project-management) | `/api/v1/manage/projects…` | Sitzung | Projekte erstellen, ändern und löschen, Indizierungsläufe einreihen, Git-Status der Ordner |
@@ -95,7 +95,7 @@ oder OAuth-Token); „Sitzung“ bedeutet eine angemeldete Browsersitzung. Detai
 | [API-Schlüssel](./http-api/reference/api-keys) | `/api/v1/account/api-keys` | Sitzung | Eigene API-Schlüssel erstellen, auflisten und widerrufen |
 | [Berichte](./http-api/reference/reports) | `/api/v1/reports/statistics`, `/summary.html`, `/summary.pdf` | Sitzung | Statistiken und der zusammenfassende Bericht |
 | [Chat](./http-api/reference/chat) | `/api/v1/chat…` | Sitzung | KI-Chat-Unterhaltungen (Antworten werden als `text/event-stream` gestreamt), Gedächtnis, eigene Chat-Nutzung |
-| [Überwachung](./http-api/reference/monitoring) | `/api/v1/monitoring…` | Sitzung | Alarme, Indizierungsanalyse, Wissensqualität, Laufprotokolle |
+| [Überwachung](./http-api/reference/monitoring) | `/api/v1/monitoring…` | Sitzung | Warnungen, Indizierungsanalyse, Wissensqualität, Laufprotokolle |
 | [Meine Benachrichtigungen](./http-api/reference/my-notifications) | `/api/v1/account/notifications…` | Sitzung | Eigene Benachrichtigungseinstellungen, Telegram und persönlicher Webhook |
 | [Administration](./http-api/reference/administration) | `/api/v1/admin/settings`, `/users`, `/permissions`, `/audit`, `/source-policy`, `/models`, `/embedding-profiles`, `/project-embeddings`, `/plugins`, `/updates`, `/usage-statistics`, `/oauth-clients` | Administratorsitzung | Systemeinstellungen, Benutzer und Berechtigungen, Audit-Protokoll, Embedding-Modelle, Plugins, Updates, Nutzungsstatistik, OAuth-Clients |
 | [Chat-Administration](./http-api/reference/chat-administration) | `/api/v1/admin/chat…` | Administratorsitzung | Chat-Modelle, Downloads, Laufzeit, Einstellungen, Analysen |
@@ -113,7 +113,7 @@ diese sind unter [Remote-MCP über HTTP](../mcp/remote-mcp.md) beschrieben.
   `null` ist, werden in Antworten ausgelassen. Sende Anfrageinhalte mit `Content-Type: application/json` (sonst `415`).
 - **Andere Formate:** `/api/v1/graph/mermaid` und `/graph/explorer/{view}/mermaid` antworten mit `text/plain`, `/reports/summary.html` mit HTML,
   `/reports/summary.pdf` mit einem PDF, die `*.csv`-Endpunkte mit CSV und die Chat-Antwort mit `text/event-stream`.
-- **Fehler** sind in jeder Umgebung Problem Details gemäss RFC 9457 (`application/problem+json`): siehe [Fehler](./errors.md).
+- **Fehler** sind in jeder Umgebung Problemdetails gemäss RFC 9457 (`application/problem+json`): siehe [Fehler](./errors.md).
 - **Kein Caching.** Antworten von `/api`, `/mcp` und `/connect` enthalten `Cache-Control: no-store`.
 - **Autorisierung pro Projekt.** Jedes Projekt wird einzeln autorisiert und aus seiner eigenen Datenbank gelesen. Ein Projekt, das du nicht lesen kannst,
   verhält sich wie ein nicht vorhandenes Projekt (`404`), und eine Suche über mehrere Projekte liefert nur Ergebnisse aus lesbaren Projekten.
@@ -132,7 +132,7 @@ darauf **reduziert** (kein Fehler).
 | Offset | `offset` (ab 0) und `limit` | `/projects/{projectId}/documents` (100, höchstens 500), `/manage/runs/diagnostics` (100), die Lauflisten und Protokolle der Überwachung | die Elemente, mit `total`, sofern der Endpunkt dieses Feld hat |
 | Zeilen | `startLine`, `endLine`, `maxLines` | `/documents/{id}` und `/projects/{projectId}/document` (400 Zeilen, höchstens 2,000) | `startLine`, `endLine`, `totalLines`, `truncated`, `nextStartLine` |
 
-Alle Standard- und Höchstwerte: [Versionierung und Grenzen](./versioning.md#page-sizes).
+Alle Standard- und Höchstwerte: [Versionierung und Limits](./versioning.md#page-sizes).
 
 ## Beispiele {#examples}
 
@@ -233,7 +233,7 @@ Index neu auf. Verfolge den Lauf mit `GET /api/v1/indexing/status?projectId=shop
 
 Der `Location`-Header der Antwort verweist auf `GET /api/v1/monitoring/indexing/runs/{runId}`: Status, Zeitmessungen und Live-Fortschritt
 des Laufs, mit einer Browsersitzung (wie *Fehlgeschlagene Dateien wiederholen*). Ein erstelltes Projekt (`POST /api/v1/manage/projects`) antwortet mit
-`Location` `GET /api/v1/manage/projects/{id}`, eine Referenzabfrage mit `GET /api/v1/admin/monitoring/reference-queries/{id}` und ein System-Webhook
+`Location` `GET /api/v1/manage/projects/{id}`, eine Referenzanfrage mit `GET /api/v1/admin/monitoring/reference-queries/{id}` und ein System-Webhook
 mit `GET /api/v1/admin/notifications/webhooks/{id}`; alle diese Endpunkte antworten.
 
 ### C# {#example-csharp}
@@ -248,7 +248,7 @@ foreach (var hit in search.GetProperty("results").EnumerateArray())
 
 ## Verwandte Seiten {#related-pages}
 
-- [Authentifizierung](./authentication.md), [Fehler](./errors.md), [Versionierung und Grenzen](./versioning.md).
+- [Authentifizierung](./authentication.md), [Fehler](./errors.md), [Versionierung und Limits](./versioning.md).
 - [API-Zugriff](../user-guide/api-access.mdx): API-Schlüssel in der Weboberfläche erstellen.
 - [MCP](../mcp/index.md): dasselbe Wissen für Coding-Agenten über das Model Context Protocol.
 - [CLI-Referenz](../cli/index.md): Indizieren und Suchen über die Befehlszeile.

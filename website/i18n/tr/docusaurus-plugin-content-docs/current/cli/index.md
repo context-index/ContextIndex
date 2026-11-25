@@ -1,5 +1,5 @@
 ---
-title: "CLI başvuru kılavuzu"
+title: "CLI başvurusu"
 description: "contextindex komutu: nereden edinildiği, veri dizinini ve veritabanını nasıl bulduğu, seçenekleri, çıktısı ve çıkış kodları."
 ---
 
@@ -35,7 +35,7 @@ projeyi hiçbir zaman aynı anda dizinlemez (bkz. [Web uygulamasıyla birlikte �
 |---|---|---|
 | Sürüm arşivi (Windows, Linux, macOS) | Arşivdeki `web/` klasörünün yanında bulunan `cli/` klasörü. Kendi kendine yeterlidir: .NET kurulumu gerekmez. | `cli/contextindex` (Windows: `cli\contextindex.exe`) |
 | .NET aracı (`win-x64`, `linux-x64`, `linux-arm64`, `osx-arm64`) | Sürümün `dotnet tool install` ile yüklenen `ContextIndex.Cli*.nupkg` paketleri ([aşağıda](#net-tool)). Çerçeveye bağımlıdır: .NET 11 SDK gerektirir. | `contextindex` (genel kurulumdan sonra `PATH` üzerinde bulunur) |
-| Docker imajı | `/app/cli` içinde bulunur; kapsayıcının `PATH` ortam değişkeninde bir `contextindex` sarmalayıcısı vardır | `docker compose exec contextindex contextindex <command>` |
+| Docker görüntüsü | `/app/cli` içinde bulunur; kapsayıcının `PATH` ortam değişkeninde bir `contextindex` sarmalayıcısı vardır | `docker compose exec contextindex contextindex <command>` |
 | Kaynaktan | `src/ContextIndex.Cli` projesi (derleme adı `contextindex`) | `dotnet run --project src/ContextIndex.Cli -- <command>` |
 | Kendi derlemeniz | `dotnet publish src/ContextIndex.Cli -c Release -o <dir>` (çerçeveye bağımlıdır: ASP.NET Core 11 çalışma zamanı gerektirir) | `<dir>/contextindex` |
 
@@ -49,7 +49,7 @@ Her sürüm beş paket içerir: `ContextIndex.Cli.<version>.nupkg` (yüklerken a
 `linux-arm64` ve `osx-arm64` için yalnızca ilgili platformun yerel kitaplıklarını (ONNX Runtime, SQLite) içeren birer
 `ContextIndex.Cli.<rid>.<version>.nupkg` paketi. `dotnet tool install` komutu doğru paketi seçer; bu nedenle beşinin tamamını (veya en azından
 ilk paketi ve platformunuza ait paketi) tek bir klasöre indirin ve doğrulayın (`sha256sum -c SHA256SUMS.txt --ignore-missing` ve `SHA256SUMS.txt` dosyasının imzası,
-[İndirmeyi doğrulama](../installation/verify-download.md#net-tool)).
+[İndirilen bir dosyayı doğrulama](../installation/verify-download.md#net-tool)).
 
 | Görev | Komut |
 |---|---|
@@ -74,7 +74,7 @@ yürütülebilir dosyanın tam yolunu verin veya kurulumun `cli` klasörünü `P
 
 :::
 
-Docker imajında sarmalayıcı, kapsayıcının ortamıyla `dotnet /app/cli/contextindex.dll` komutunu çalıştırır. Buradaki veri dizini
+Docker görüntüsünde sarmalayıcı, kapsayıcının ortamıyla `dotnet /app/cli/contextindex.dll` komutunu çalıştırır. Buradaki veri dizini
 `/data` yoludur (`ContextIndex__DataDirectory=/data`), dolayısıyla kapsayıcıdaki bir komut web uygulamasıyla aynı veriler üzerinde çalışır:
 
 ```bash
@@ -198,7 +198,7 @@ ne de web uygulamasınınkini) **okumaz** ve `--Section:Key=value` biçimindeki 
 `appsettings.json` dosyasına eklediği ayarlar, CLI için ortam değişkenleri olarak yeniden belirtilmelidir; aksi takdirde CLI varsayılanlarını kullanır.
 
 Ortam değişkenleri standart .NET biçimini kullanır: `ContextIndex__Database__Provider`, `ContextIndex:Database:Provider` anahtarına
-karşılık gelir. [Yapılandırma başvuru kılavuzundaki](../administration/configuration-reference.mdx) her anahtar bu şekilde ayarlanabilir.
+karşılık gelir. [Yapılandırma başvurusundaki](../administration/configuration-reference.mdx) her anahtar bu şekilde ayarlanabilir.
 CLI için en önemli olanlar:
 
 | Değişken | Kullanım amacı |
@@ -285,7 +285,7 @@ yeniden deneyebilir ve diğer tüm kodlarda çıktıyı okuyabilir.
 - **Dizinleme**, web uygulamasıyla aynı proje başına kilidi (`<data>/locks` yolundaki bir dosya) alır; böylece bir proje hiçbir zaman iki
   işlem tarafından aynı anda dizinlenmez. `contextindex index` komutu, web uygulamasının dizinlediği projeyi atlar ve bunu belirtir.
 - CLI tarafından değiştirilen **projeler, modeller ve eklentiler** çalışan web uygulamasına yansır: indirilen bir model, uygulamanın
-  sonraki dizinleme çalışmasında kullanılır; yüklenen bir eklenti paketi, yeniden başlatma olmadan *Yönetim → Eklentiler* altında görünür.
+  sonraki dizinleme çalışmasında kullanılır; kurulan bir eklenti paketi, yeniden başlatma olmadan *Yönetim → Eklentiler* altında görünür.
 - **Şema değişiklikleri** bir kilitle sıraya alınır (SQLite: `<database file>.schema.lock`; PostgreSQL: danışma kilidi).
 - **PostgreSQL** ile her CLI işleminin kendi bağlantı havuzları vardır. Sunucunun `max_connections` ayarında bunlar için yer bırakın.
 - Hesap değişiklikleri (`unlock`, `reset-password`), model lisansı kabulleri ve eklenti paketi değişiklikleri, işlemi yapan `cli` olarak
@@ -295,6 +295,6 @@ yeniden deneyebilir ve diğer tüm kodlarda çıktıyı okuyabilir.
 
 - [ContextIndex'i Visual Studio'dan çalıştırma](developer-guide/visual-studio#contextindexcli-and-the-mcp-stdio-server): CLI aracını
   çözümden çalıştırma.
-- [Kodlama ajanı bağlama](../mcp/connect-a-client.md): `contextindex mcp` için istemci yapılandırmaları.
-- [Yapılandırma başvuru kılavuzu](../administration/configuration-reference.mdx).
+- [Bir kodlama ajanını bağlama](../mcp/connect-a-client.md): `contextindex mcp` için istemci yapılandırmaları.
+- [Yapılandırma başvurusu](../administration/configuration-reference.mdx).
 - [Yükseltme](../installation/upgrading.md) ve [Yedekleme ve geri yükleme](../installation/backup-and-restore.md).

@@ -5,8 +5,8 @@ toc_max_heading_level: 2
 ---
 
 A administração do Chat de IA: o catálogo de modelos, as transferências e a pesquisa no Hugging Face, os modelos instalados e os respetivos dispositivos, o ambiente de execução
-partilhado (carregamento e descarregamento de modelos, estado de funcionamento), as definições e os segredos do chat, o teste de pesquisa na Web e a análise do chat de todos os
-utilizadores. Apenas com sessão de administrador; os segredos nunca são devolvidos. Na interface Web: [Modelos de IA locais](../../user-guide/local-ai-models)
+partilhado (carregamento e descarregamento de modelos, estado de funcionamento), as definições e os segredos do chat, o teste de pesquisa na web e a análise do chat de todos os
+utilizadores. Apenas com sessão de administrador; os segredos nunca são devolvidos. Na interface web: [Modelos de IA locais](../../user-guide/local-ai-models)
 e [Análise do chat de IA](../../user-guide/chat-analytics).
 
 Como ler esta página e os exemplos de `curl`: [Referência da API](../reference).
@@ -15,35 +15,35 @@ Como ler esta página e os exemplos de `curl`: [Referência da API](../reference
 
 | Endpoint | Resumo | Acesso |
 |---|---|---|
-| [`GET /api/v1/admin/chat/models`](#get-admin-chat-models) | Catálogo (repositórios fixados, revisões, SHA-256, licenças, estimativas de memória, compatibilidade), modelos instalados, transferências, estado de funcionamento do ambiente de execução e definições. | Administrador |
-| [`GET /api/v1/admin/chat/health`](#get-admin-chat-health) | Ambiente de execução partilhado: gerações em curso e em fila, modelo carregado, biblioteca nativa, último débito e erros por fornecedor. | Administrador |
-| [`POST /api/v1/admin/chat/gpu/retry`](#post-admin-chat-gpu-retry) | Tentar novamente a GPU: esquecer uma falha da GPU memorizada (falha na inicialização, autoteste falhado ou mais lento, perda do dispositivo) e voltar a sondar os dispositivos Vulkan; o carregamento seguinte de um modelo volta a efetuar o planeamento (com registo de auditoria). | Administrador |
-| [`PUT /api/v1/admin/chat/settings`](#put-admin-chat-settings) | Ativar o chat; modelos predefinidos, ativados e por projeto; predefinições de geração e limites por conversa, contexto, CPU/GPU, simultaneidade, fila, tempo limite, retenção, memória, pesquisa na Web e definições de endpoints (com registo de auditoria). Permitir endpoints remotos exige remoteEndpointsConsent=true; ativar a pesquisa na Web exige webSearchConsent=true. | Administrador |
-| [`POST /api/v1/admin/chat/downloads/resolve`](#post-admin-chat-downloads-resolve) | Resolver um identificador do catálogo, ficheiro de repositório ou ligação do Hugging Face para obter o commit fixado, o tamanho, o SHA-256 e a licença (apresentados antes da aceitação da licença). | Administrador |
-| [`GET /api/v1/admin/chat/downloads`](#get-admin-chat-downloads) | Transferências em curso, em pausa (retomáveis), falhadas e concluídas. | Administrador |
-| [`POST /api/v1/admin/chat/downloads`](#post-admin-chat-downloads) | Iniciar ou retomar uma transferência (exige licenseAccepted=true; com registo de auditoria). Apenas HTTPS a partir do Hugging Face, SHA-256 verificado, instalação atómica. | Administrador |
-| [`DELETE /api/v1/admin/chat/downloads/{modelId}`](#delete-admin-chat-downloads-modelid) | Cancelar uma transferência (o ficheiro parcial é mantido para a retomar) ou descartá-la (discard=true). | Administrador |
-| [`DELETE /api/v1/admin/chat/models/{modelId}`](#delete-admin-chat-models-modelid) | Remover um modelo instalado (descarregado primeiro; recusado enquanto estiver a gerar). | Administrador |
-| [`POST /api/v1/admin/chat/models/{modelId}/verify`](#post-admin-chat-models-modelid-verify) | Calcular o SHA-256 de um modelo instalado; um ficheiro do catálogo copiado manualmente passa a ser uma instalação verificada. | Administrador |
-| [`PUT /api/v1/admin/chat/models/{model}/device`](#put-admin-chat-models-model-device) | Definir o dispositivo próprio de um modelo: null (automático: a GPU predefinida para todos os modelos), "cpu" ou "gpu:&lt;stable id>" de uma GPU detetada e utilizável. Apenas o dispositivo deste modelo é alterado (as restantes definições do modelo e todas as outras definições mantêm os valores guardados, mesmo quando se guardam definições em simultâneo). Validado e com registo de auditoria (chat.model-device-pinned). Um modelo carregado mantém o seu dispositivo até se selecionar «Recarregar» (ou até à utilização seguinte após ficar inativo); applies indica quando a alteração entra em vigor. | Administrador |
-| [`GET /api/v1/admin/chat/runtime`](#get-admin-chat-runtime) | Estado em tempo real do ambiente de execução partilhado: gerações e fila (todos os modelos e por modelo), modelos carregados com estado, dispositivo e camadas, memória (reservada, orçamento, memória de vídeo), conversas em paralelo, tokens por segundo atuais e anteriores, tempo de atividade e de inatividade, tempo até ao descarregamento por inatividade, poupança de energia com o fuso horário do servidor e o próximo agendamento, carga da CPU e da GPU da máquina e eventos recentes de cada modelo. | Administrador |
-| [`POST /api/v1/admin/chat/runtime/load`](#post-admin-chat-runtime-load) | Carregar um modelo para a memória antes da primeira pergunta, juntamente com os modelos já carregados (dentro do número de modelos carregados e do orçamento de memória; os modelos inativos podem ser descarregados para libertar espaço). Com registo de auditoria. | Administrador |
-| [`POST /api/v1/admin/chat/runtime/reload`](#post-admin-chat-runtime-reload) | Carregar novamente um modelo (novas definições, um novo plano de GPU); recusado com 409 enquanto estiver a gerar. Com registo de auditoria. | Administrador |
-| [`POST /api/v1/admin/chat/runtime/eject`](#post-admin-chat-runtime-eject) | Descarregar um modelo. Aguarda pelas respostas em curso do modelo (as novas perguntas aguardam e voltam a carregá-lo quando o carregamento automático o permite); force=true interrompe-as imediatamente com uma mensagem clara. Com registo de auditoria. | Administrador |
-| [`POST /api/v1/admin/chat/runtime/unload`](#post-admin-chat-runtime-unload) | Descarregar todos os modelos carregados (cada um aguarda pelas suas respostas em curso). | Administrador |
-| [`GET /api/v1/admin/chat/huggingface/search`](#get-admin-chat-huggingface-search) | Pesquisar repositórios GGUF no Hugging Face (um pedido HTTPS de saída). | Administrador |
-| [`GET /api/v1/admin/chat/huggingface/models`](#get-admin-chat-huggingface-models) | Pesquisar modelos GGUF no Hugging Face com filtros: parâmetros (milhares de milhões), quantização, tamanho do ficheiro, cabe na memória desta máquina, licença permissiva, idioma, tarefa de conversa/instruções; ordenar por transferências, gostos, atualização ou tendências (um pedido HTTPS de saída). | Administrador |
-| [`POST /api/v1/admin/chat/web-search/test`](#post-admin-chat-web-search-test) | Testar o fornecedor de pesquisa na Web com a consulta "test" (não é necessário guardar as definições): formato JSON desativado, limite de pedidos atingido, inacessível ou número de resultados. | Administrador |
-| [`GET /api/v1/admin/chat/analytics`](#get-admin-chat-analytics) | Análise do chat de todos os utilizadores: totais, por utilizador, por modelo e por dia (sem texto de perguntas ou respostas). | Administrador |
-| [`GET /api/v1/admin/chat/analytics.csv`](#get-admin-chat-analytics-csv) | Utilização do chat por dia, utilizador e modelo em CSV. | Administrador |
-| [`GET /api/v1/admin/chat/huggingface/repository`](#get-admin-chat-huggingface-repository) | Commit, licença, restrições de acesso e ficheiros GGUF de um repositório com tamanhos e SHA-256 (os ficheiros divididos e de projetor são assinalados como não suportados). | Administrador |
+| [`GET /api/v1/admin/chat/models`](#get-admin-chat-models) | Catálogo (repositórios fixados, revisões, SHA-256, licenças, estimativas de memória, compatibilidade), modelos instalados, transferências, estado do runtime e definições. | Administrador |
+| [`GET /api/v1/admin/chat/health`](#get-admin-chat-health) | Runtime partilhado: gerações em curso e em fila, modelo carregado, biblioteca nativa, último débito e erros por fornecedor. | Administrador |
+| [`POST /api/v1/admin/chat/gpu/retry`](#post-admin-chat-gpu-retry) | Tentar novamente a GPU: esquecer uma falha de GPU memorizada (inicialização falhada, autoteste falhado ou mais lento, dispositivo perdido) e voltar a sondar os dispositivos Vulkan; o próximo carregamento de modelo volta a planear (auditado). | Administrador |
+| [`PUT /api/v1/admin/chat/settings`](#put-admin-chat-settings) | Ativar o chat; modelos predefinidos, ativados e por projeto; predefinições de geração e limites por conversa, contexto, CPU/GPU, concorrência, fila, tempo limite, retenção, memória, pesquisa na web e definições de endpoints (auditado). Permitir endpoints remotos requer remoteEndpointsConsent=true; ativar a pesquisa na web requer webSearchConsent=true. | Administrador |
+| [`POST /api/v1/admin/chat/downloads/resolve`](#post-admin-chat-downloads-resolve) | Resolver um ID do catálogo, um ficheiro de repositório ou uma ligação do Hugging Face para o commit fixado, o tamanho, o SHA-256 e a licença (mostrados antes da aceitação da licença). | Administrador |
+| [`GET /api/v1/admin/chat/downloads`](#get-admin-chat-downloads) | Transferências em curso, em pausa (retomáveis), com falha e concluídas. | Administrador |
+| [`POST /api/v1/admin/chat/downloads`](#post-admin-chat-downloads) | Iniciar ou retomar uma transferência (licenseAccepted=true obrigatório; auditado). Apenas HTTPS a partir do Hugging Face, SHA-256 verificado, instalação atómica. | Administrador |
+| [`DELETE /api/v1/admin/chat/downloads/{modelId}`](#delete-admin-chat-downloads-modelid) | Cancelar uma transferência (o ficheiro parcial é mantido para retomar) ou descartá-la (discard=true). | Administrador |
+| [`DELETE /api/v1/admin/chat/models/{modelId}`](#delete-admin-chat-models-modelid) | Remover um modelo instalado (é descarregado primeiro; recusado enquanto gera). | Administrador |
+| [`POST /api/v1/admin/chat/models/{modelId}/verify`](#post-admin-chat-models-modelid-verify) | Calcular o SHA-256 de um modelo instalado; um ficheiro do catálogo copiado manualmente torna-se uma instalação verificada. | Administrador |
+| [`PUT /api/v1/admin/chat/models/{model}/device`](#put-admin-chat-models-model-device) | Definir o dispositivo próprio de um modelo: null (automático: a GPU predefinida para todos os modelos), "cpu" ou "gpu:&lt;stable id>" de uma GPU detetada e utilizável. Só o dispositivo deste modelo é alterado (as restantes definições dele e todas as outras definições ficam como estão guardadas, também durante uma gravação simultânea das definições). Validado e auditado (chat.model-device-pinned). Um modelo carregado mantém o seu dispositivo até Recarregar (ou até à sua próxima utilização após inatividade); applies indica quando entra em vigor. | Administrador |
+| [`GET /api/v1/admin/chat/runtime`](#get-admin-chat-runtime) | Estado em direto do runtime partilhado: gerações e fila (todos os modelos e por modelo), modelos carregados com estado, dispositivo e camadas, memória (reservada, orçamento, memória de vídeo), conversas paralelas, tokens por segundo atuais e últimos, tempo de atividade e de inatividade, o tempo de descarregamento por inatividade, a poupança de energia com o fuso horário do servidor e o próximo agendamento, a carga de CPU e de GPU da máquina e os eventos recentes de cada modelo. | Administrador |
+| [`POST /api/v1/admin/chat/runtime/load`](#post-admin-chat-runtime-load) | Carregar um modelo em memória antes da primeira pergunta, ao lado dos modelos já carregados (dentro do número de modelos carregados e do orçamento de memória; os modelos inativos podem ser descarregados para libertar espaço). Auditado. | Administrador |
+| [`POST /api/v1/admin/chat/runtime/reload`](#post-admin-chat-runtime-reload) | Carregar novamente um modelo (novas definições, um novo plano de GPU); recusado com 409 enquanto gera. Auditado. | Administrador |
+| [`POST /api/v1/admin/chat/runtime/eject`](#post-admin-chat-runtime-eject) | Descarregar um modelo. Aguarda pelas respostas em curso do modelo (as novas perguntas aguardam e voltam a carregá-lo quando o carregamento automático o permitir); force=true para-as de imediato com uma mensagem clara. Auditado. | Administrador |
+| [`POST /api/v1/admin/chat/runtime/unload`](#post-admin-chat-runtime-unload) | Descarregar todos os modelos carregados (cada um aguarda pelas respetivas respostas em curso). | Administrador |
+| [`GET /api/v1/admin/chat/huggingface/search`](#get-admin-chat-huggingface-search) | Pesquisar no Hugging Face repositórios GGUF (um pedido HTTPS de saída). | Administrador |
+| [`GET /api/v1/admin/chat/huggingface/models`](#get-admin-chat-huggingface-models) | Pesquisar no Hugging Face modelos GGUF com filtros: parâmetros (milhares de milhões), quantização, tamanho do ficheiro, cabe na memória desta máquina, licença permissiva, idioma, tarefa chat/instruct; ordenar por transferências, gostos, atualização ou tendência (um pedido HTTPS de saída). | Administrador |
+| [`POST /api/v1/admin/chat/web-search/test`](#post-admin-chat-web-search-test) | Testar o fornecedor de pesquisa na web com a consulta "test" (as definições não precisam de estar guardadas): formato JSON desativado, limite de pedidos, inacessível ou o número de resultados. | Administrador |
+| [`GET /api/v1/admin/chat/analytics`](#get-admin-chat-analytics) | Análise do chat de todos os utilizadores: totais, por utilizador, por modelo e por dia (sem texto de perguntas nem de respostas). | Administrador |
+| [`GET /api/v1/admin/chat/analytics.csv`](#get-admin-chat-analytics-csv) | Utilização do chat por dia, utilizador e modelo, em CSV. | Administrador |
+| [`GET /api/v1/admin/chat/huggingface/repository`](#get-admin-chat-huggingface-repository) | O commit, a licença, o acesso restrito e os ficheiros GGUF de um repositório, com tamanhos e SHA-256 (os ficheiros divididos e de projetor são assinalados como não suportados). | Administrador |
 | [`GET /api/v1/admin/chat/secrets`](#get-admin-chat-secrets) | Que segredos estão guardados (os valores nunca são devolvidos). | Administrador |
-| [`PUT /api/v1/admin/chat/secrets/{name}`](#put-admin-chat-secrets-name) | Guardar um segredo (huggingface-token para repositórios com acesso restrito; openai-api-key para o endpoint compatível com OpenAI), encriptado; com registo de auditoria sem o valor. | Administrador |
+| [`PUT /api/v1/admin/chat/secrets/{name}`](#put-admin-chat-secrets-name) | Guardar um segredo (huggingface-token para repositórios de acesso restrito; openai-api-key para o endpoint compatível com OpenAI), encriptado; auditado sem o valor. | Administrador |
 | [`DELETE /api/v1/admin/chat/secrets/{name}`](#delete-admin-chat-secrets-name) | Remover um segredo guardado. | Administrador |
 
 ## `GET /api/v1/admin/chat/models` {#get-admin-chat-models}
 
-Catálogo (repositórios fixados, revisões, SHA-256, licenças, estimativas de memória, compatibilidade), modelos instalados, transferências, estado de funcionamento do ambiente de execução e definições.
+Catálogo (repositórios fixados, revisões, SHA-256, licenças, estimativas de memória, compatibilidade), modelos instalados, transferências, estado do runtime e definições.
 
 | | |
 |---|---|
@@ -71,7 +71,7 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 ## `GET /api/v1/admin/chat/health` {#get-admin-chat-health}
 
-Ambiente de execução partilhado: gerações em curso e em fila, modelo carregado, biblioteca nativa, último débito e erros por fornecedor.
+Runtime partilhado: gerações em curso e em fila, modelo carregado, biblioteca nativa, último débito e erros por fornecedor.
 
 | | |
 |---|---|
@@ -99,7 +99,7 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 ## `POST /api/v1/admin/chat/gpu/retry` {#post-admin-chat-gpu-retry}
 
-Tentar novamente a GPU: esquecer uma falha da GPU memorizada (falha na inicialização, autoteste falhado ou mais lento, perda do dispositivo) e voltar a sondar os dispositivos Vulkan; o carregamento seguinte de um modelo volta a efetuar o planeamento (com registo de auditoria).
+Tentar novamente a GPU: esquecer uma falha de GPU memorizada (inicialização falhada, autoteste falhado ou mais lento, dispositivo perdido) e voltar a sondar os dispositivos Vulkan; o próximo carregamento de modelo volta a planear (auditado).
 
 | | |
 |---|---|
@@ -110,9 +110,9 @@ Tentar novamente a GPU: esquecer uma falha da GPU memorizada (falha na inicializ
 
 **Parâmetros**
 
-| Nome | Em | Tipo | Obrigatório | Predefinição | Descrição |
+| Nome | Localização | Tipo | Obrigatório | Predefinição | Descrição |
 |---|---|---|---|---|---|
-| `X-Requested-With` | cabeçalho | cadeia de caracteres, um dos valores de `ContextIndex` | sim | `ContextIndex` | Proteção CSRF da sessão do navegador: os pedidos que alteram o estado têm de enviar exatamente este cabeçalho e valor (preenchidos aqui). |
+| `X-Requested-With` | cabeçalho | cadeia de caracteres, um dos valores `ContextIndex` | sim | `ContextIndex` | Proteção CSRF da sessão do navegador: os pedidos que alteram o estado têm de enviar exatamente este cabeçalho e este valor (pré-preenchido aqui). |
 
 **Respostas**
 
@@ -136,7 +136,7 @@ curl -X POST \
 
 ## `PUT /api/v1/admin/chat/settings` {#put-admin-chat-settings}
 
-Ativar o chat; modelos predefinidos, ativados e por projeto; predefinições de geração e limites por conversa, contexto, CPU/GPU, simultaneidade, fila, tempo limite, retenção, memória, pesquisa na Web e definições de endpoints (com registo de auditoria). Permitir endpoints remotos exige remoteEndpointsConsent=true; ativar a pesquisa na Web exige webSearchConsent=true.
+Ativar o chat; modelos predefinidos, ativados e por projeto; predefinições de geração e limites por conversa, contexto, CPU/GPU, concorrência, fila, tempo limite, retenção, memória, pesquisa na web e definições de endpoints (auditado). Permitir endpoints remotos requer remoteEndpointsConsent=true; ativar a pesquisa na web requer webSearchConsent=true.
 
 | | |
 |---|---|
@@ -147,9 +147,9 @@ Ativar o chat; modelos predefinidos, ativados e por projeto; predefinições de 
 
 **Parâmetros**
 
-| Nome | Em | Tipo | Obrigatório | Predefinição | Descrição |
+| Nome | Localização | Tipo | Obrigatório | Predefinição | Descrição |
 |---|---|---|---|---|---|
-| `X-Requested-With` | cabeçalho | cadeia de caracteres, um dos valores de `ContextIndex` | sim | `ContextIndex` | Proteção CSRF da sessão do navegador: os pedidos que alteram o estado têm de enviar exatamente este cabeçalho e valor (preenchidos aqui). |
+| `X-Requested-With` | cabeçalho | cadeia de caracteres, um dos valores `ContextIndex` | sim | `ContextIndex` | Proteção CSRF da sessão do navegador: os pedidos que alteram o estado têm de enviar exatamente este cabeçalho e este valor (pré-preenchido aqui). |
 
 **Corpo do pedido** (obrigatório)
 
@@ -262,7 +262,7 @@ curl -X PUT \
 
 ## `POST /api/v1/admin/chat/downloads/resolve` {#post-admin-chat-downloads-resolve}
 
-Resolver um identificador do catálogo, ficheiro de repositório ou ligação do Hugging Face para obter o commit fixado, o tamanho, o SHA-256 e a licença (apresentados antes da aceitação da licença).
+Resolver um ID do catálogo, um ficheiro de repositório ou uma ligação do Hugging Face para o commit fixado, o tamanho, o SHA-256 e a licença (mostrados antes da aceitação da licença).
 
 | | |
 |---|---|
@@ -273,9 +273,9 @@ Resolver um identificador do catálogo, ficheiro de repositório ou ligação do
 
 **Parâmetros**
 
-| Nome | Em | Tipo | Obrigatório | Predefinição | Descrição |
+| Nome | Localização | Tipo | Obrigatório | Predefinição | Descrição |
 |---|---|---|---|---|---|
-| `X-Requested-With` | cabeçalho | cadeia de caracteres, um dos valores de `ContextIndex` | sim | `ContextIndex` | Proteção CSRF da sessão do navegador: os pedidos que alteram o estado têm de enviar exatamente este cabeçalho e valor (preenchidos aqui). |
+| `X-Requested-With` | cabeçalho | cadeia de caracteres, um dos valores `ContextIndex` | sim | `ContextIndex` | Proteção CSRF da sessão do navegador: os pedidos que alteram o estado têm de enviar exatamente este cabeçalho e este valor (pré-preenchido aqui). |
 
 **Corpo do pedido** (obrigatório)
 
@@ -283,7 +283,7 @@ Resolver um identificador do catálogo, ficheiro de repositório ou ligação do
 |---|---|
 | `application/json` | [`ChatModelDownloadRequest`](#schema-chatmodeldownloadrequest) |
 
-Exemplo (Um modelo do catálogo integrado):
+Exemplo (Um modelo do catálogo incorporado):
 
 ```json
 {
@@ -316,7 +316,7 @@ curl -X POST \
 
 ## `GET /api/v1/admin/chat/downloads` {#get-admin-chat-downloads}
 
-Transferências em curso, em pausa (retomáveis), falhadas e concluídas.
+Transferências em curso, em pausa (retomáveis), com falha e concluídas.
 
 | | |
 |---|---|
@@ -328,7 +328,7 @@ Transferências em curso, em pausa (retomáveis), falhadas e concluídas.
 
 | Estado | Significado | Corpo |
 |---|---|---|
-| `200` | OK | `application/json`: matriz de [`ChatDownloadProgress`](#schema-chatdownloadprogress) |
+| `200` | OK | `application/json`: array de [`ChatDownloadProgress`](#schema-chatdownloadprogress) |
 | `400` | Pedido inválido | `application/problem+json`: [detalhes do problema](../errors#the-format) |
 | `401` | Não autorizado | `application/problem+json`: [detalhes do problema](../errors#the-format) |
 | `403` | Proibido | `application/problem+json`: [detalhes do problema](../errors#the-format) |
@@ -344,7 +344,7 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 ## `POST /api/v1/admin/chat/downloads` {#post-admin-chat-downloads}
 
-Iniciar ou retomar uma transferência (licenseAccepted=true obrigatório; operação registada para auditoria). Apenas HTTPS a partir do Hugging Face, verificação SHA-256, instalação atómica.
+Iniciar ou retomar uma transferência (licenseAccepted=true obrigatório; auditado). Apenas HTTPS a partir do Hugging Face, SHA-256 verificado, instalação atómica.
 
 | | |
 |---|---|
@@ -355,9 +355,9 @@ Iniciar ou retomar uma transferência (licenseAccepted=true obrigatório; opera�
 
 **Parâmetros**
 
-| Nome | Em | Tipo | Obrigatório | Predefinição | Descrição |
+| Nome | Localização | Tipo | Obrigatório | Predefinição | Descrição |
 |---|---|---|---|---|---|
-| `X-Requested-With` | cabeçalho | cadeia de caracteres, um de `ContextIndex` | sim | `ContextIndex` | Proteção CSRF da sessão do navegador: os pedidos que alteram o estado têm de enviar exatamente este cabeçalho e valor (preenchidos aqui). |
+| `X-Requested-With` | cabeçalho | cadeia de caracteres, um dos valores `ContextIndex` | sim | `ContextIndex` | Proteção CSRF da sessão do navegador: os pedidos que alteram o estado têm de enviar exatamente este cabeçalho e este valor (pré-preenchido aqui). |
 
 **Corpo do pedido** (obrigatório)
 
@@ -365,7 +365,7 @@ Iniciar ou retomar uma transferência (licenseAccepted=true obrigatório; opera�
 |---|---|
 | `application/json` | [`ChatModelDownloadRequest`](#schema-chatmodeldownloadrequest) |
 
-Exemplo (Um modelo do catálogo integrado):
+Exemplo (Um modelo do catálogo incorporado):
 
 ```json
 {
@@ -399,7 +399,7 @@ curl -X POST \
 
 ## `DELETE /api/v1/admin/chat/downloads/{modelId}` {#delete-admin-chat-downloads-modelid}
 
-Cancelar uma transferência (o ficheiro parcial é mantido para permitir retomar a transferência) ou descartá-la (discard=true).
+Cancelar uma transferência (o ficheiro parcial é mantido para retomar) ou descartá-la (discard=true).
 
 | | |
 |---|---|
@@ -410,11 +410,11 @@ Cancelar uma transferência (o ficheiro parcial é mantido para permitir retomar
 
 **Parâmetros**
 
-| Nome | Em | Tipo | Obrigatório | Predefinição | Descrição |
+| Nome | Localização | Tipo | Obrigatório | Predefinição | Descrição |
 |---|---|---|---|---|---|
-| `modelId` | caminho | cadeia de caracteres | sim |  | ID do modelo de conversa (ID do catálogo ou ID de um modelo instalado). |
-| `discard` | consulta | booleano | não | `false` | Eliminar o ficheiro parcial em vez de o manter para permitir retomar a transferência. |
-| `X-Requested-With` | cabeçalho | cadeia de caracteres, um de `ContextIndex` | sim | `ContextIndex` | Proteção CSRF da sessão do navegador: os pedidos que alteram o estado têm de enviar exatamente este cabeçalho e valor (preenchidos aqui). |
+| `modelId` | caminho | cadeia de caracteres | sim |  | ID do modelo de chat (ID do catálogo ou o ID de um modelo instalado). |
+| `discard` | consulta | booleano | não | `false` | Eliminar o ficheiro parcial em vez de o manter para retomar. |
+| `X-Requested-With` | cabeçalho | cadeia de caracteres, um dos valores `ContextIndex` | sim | `ContextIndex` | Proteção CSRF da sessão do navegador: os pedidos que alteram o estado têm de enviar exatamente este cabeçalho e este valor (pré-preenchido aqui). |
 
 **Respostas**
 
@@ -438,7 +438,7 @@ curl -X DELETE \
 
 ## `DELETE /api/v1/admin/chat/models/{modelId}` {#delete-admin-chat-models-modelid}
 
-Remover um modelo instalado (retirado primeiro da memória; operação recusada enquanto gera respostas).
+Remover um modelo instalado (é descarregado primeiro; recusado enquanto gera).
 
 | | |
 |---|---|
@@ -449,10 +449,10 @@ Remover um modelo instalado (retirado primeiro da memória; operação recusada 
 
 **Parâmetros**
 
-| Nome | Em | Tipo | Obrigatório | Predefinição | Descrição |
+| Nome | Localização | Tipo | Obrigatório | Predefinição | Descrição |
 |---|---|---|---|---|---|
-| `modelId` | caminho | cadeia de caracteres | sim |  | ID do modelo de conversa (ID do catálogo ou ID de um modelo instalado). |
-| `X-Requested-With` | cabeçalho | cadeia de caracteres, um de `ContextIndex` | sim | `ContextIndex` | Proteção CSRF da sessão do navegador: os pedidos que alteram o estado têm de enviar exatamente este cabeçalho e valor (preenchidos aqui). |
+| `modelId` | caminho | cadeia de caracteres | sim |  | ID do modelo de chat (ID do catálogo ou o ID de um modelo instalado). |
+| `X-Requested-With` | cabeçalho | cadeia de caracteres, um dos valores `ContextIndex` | sim | `ContextIndex` | Proteção CSRF da sessão do navegador: os pedidos que alteram o estado têm de enviar exatamente este cabeçalho e este valor (pré-preenchido aqui). |
 
 **Respostas**
 
@@ -476,7 +476,7 @@ curl -X DELETE \
 
 ## `POST /api/v1/admin/chat/models/{modelId}/verify` {#post-admin-chat-models-modelid-verify}
 
-Calcular o SHA-256 de um modelo instalado; um ficheiro do catálogo copiado manualmente passa a ser uma instalação verificada.
+Calcular o SHA-256 de um modelo instalado; um ficheiro do catálogo copiado manualmente torna-se uma instalação verificada.
 
 | | |
 |---|---|
@@ -487,10 +487,10 @@ Calcular o SHA-256 de um modelo instalado; um ficheiro do catálogo copiado manu
 
 **Parâmetros**
 
-| Nome | Em | Tipo | Obrigatório | Predefinição | Descrição |
+| Nome | Localização | Tipo | Obrigatório | Predefinição | Descrição |
 |---|---|---|---|---|---|
-| `modelId` | caminho | cadeia de caracteres | sim |  | ID do modelo de conversa (ID do catálogo ou ID de um modelo instalado). |
-| `X-Requested-With` | cabeçalho | cadeia de caracteres, um de `ContextIndex` | sim | `ContextIndex` | Proteção CSRF da sessão do navegador: os pedidos que alteram o estado têm de enviar exatamente este cabeçalho e valor (preenchidos aqui). |
+| `modelId` | caminho | cadeia de caracteres | sim |  | ID do modelo de chat (ID do catálogo ou o ID de um modelo instalado). |
+| `X-Requested-With` | cabeçalho | cadeia de caracteres, um dos valores `ContextIndex` | sim | `ContextIndex` | Proteção CSRF da sessão do navegador: os pedidos que alteram o estado têm de enviar exatamente este cabeçalho e este valor (pré-preenchido aqui). |
 
 **Respostas**
 
@@ -514,7 +514,7 @@ curl -X POST \
 
 ## `PUT /api/v1/admin/chat/models/{model}/device` {#put-admin-chat-models-model-device}
 
-Definir o dispositivo próprio de um modelo: null (automático: a GPU predefinida para todos os modelos), "cpu" ou "gpu:&lt;stable id>" de uma GPU detetada e utilizável. Apenas o dispositivo deste modelo é alterado (as restantes definições do modelo e todas as outras definições mantêm os valores guardados, mesmo que as definições sejam guardadas em simultâneo). Operação validada e registada para auditoria (chat.model-device-pinned). Um modelo carregado mantém o seu dispositivo até selecionar «Recarregar» (ou até à próxima utilização após ficar inativo); applies indica quando a alteração entra em vigor.
+Definir o dispositivo próprio de um modelo: null (automático: a GPU predefinida para todos os modelos), "cpu" ou "gpu:&lt;stable id>" de uma GPU detetada e utilizável. Só o dispositivo deste modelo é alterado (as restantes definições dele e todas as outras definições ficam como estão guardadas, também durante uma gravação simultânea das definições). Validado e auditado (chat.model-device-pinned). Um modelo carregado mantém o seu dispositivo até Recarregar (ou até à sua próxima utilização após inatividade); applies indica quando entra em vigor.
 
 | | |
 |---|---|
@@ -525,10 +525,10 @@ Definir o dispositivo próprio de um modelo: null (automático: a GPU predefinid
 
 **Parâmetros**
 
-| Nome | Em | Tipo | Obrigatório | Predefinição | Descrição |
+| Nome | Localização | Tipo | Obrigatório | Predefinição | Descrição |
 |---|---|---|---|---|---|
-| `model` | caminho | cadeia de caracteres | sim |  | ID do modelo de conversa. |
-| `X-Requested-With` | cabeçalho | cadeia de caracteres, um de `ContextIndex` | sim | `ContextIndex` | Proteção CSRF da sessão do navegador: os pedidos que alteram o estado têm de enviar exatamente este cabeçalho e valor (preenchidos aqui). |
+| `model` | caminho | cadeia de caracteres | sim |  | ID do modelo de chat. |
+| `X-Requested-With` | cabeçalho | cadeia de caracteres, um dos valores `ContextIndex` | sim | `ContextIndex` | Proteção CSRF da sessão do navegador: os pedidos que alteram o estado têm de enviar exatamente este cabeçalho e este valor (pré-preenchido aqui). |
 
 **Corpo do pedido** (obrigatório)
 
@@ -566,7 +566,7 @@ curl -X PUT \
 
 ## `GET /api/v1/admin/chat/runtime` {#get-admin-chat-runtime}
 
-Estado em tempo real do ambiente de execução partilhado: gerações e fila (todos os modelos e por modelo), modelos carregados com estado, dispositivo e camadas, memória (reservada, limite, memória de vídeo), conversas em paralelo, tokens por segundo atuais e da última geração, tempo de atividade e de inatividade, tempo até retirar modelos inativos da memória, poupança de energia com o fuso horário do servidor e o próximo agendamento, carga da CPU e da GPU da máquina e eventos recentes de cada modelo.
+Estado em direto do runtime partilhado: gerações e fila (todos os modelos e por modelo), modelos carregados com estado, dispositivo e camadas, memória (reservada, orçamento, memória de vídeo), conversas paralelas, tokens por segundo atuais e últimos, tempo de atividade e de inatividade, o tempo de descarregamento por inatividade, a poupança de energia com o fuso horário do servidor e o próximo agendamento, a carga de CPU e de GPU da máquina e os eventos recentes de cada modelo.
 
 | | |
 |---|---|
@@ -594,7 +594,7 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 ## `POST /api/v1/admin/chat/runtime/load` {#post-admin-chat-runtime-load}
 
-Carregar um modelo na memória antes da primeira pergunta, juntamente com os modelos já carregados (dentro do limite do número de modelos carregados e do limite de memória; os modelos inativos podem ser retirados da memória para libertar espaço). Operação registada para auditoria.
+Carregar um modelo em memória antes da primeira pergunta, ao lado dos modelos já carregados (dentro do número de modelos carregados e do orçamento de memória; os modelos inativos podem ser descarregados para libertar espaço). Auditado.
 
 | | |
 |---|---|
@@ -605,9 +605,9 @@ Carregar um modelo na memória antes da primeira pergunta, juntamente com os mod
 
 **Parâmetros**
 
-| Nome | Em | Tipo | Obrigatório | Predefinição | Descrição |
+| Nome | Localização | Tipo | Obrigatório | Predefinição | Descrição |
 |---|---|---|---|---|---|
-| `X-Requested-With` | cabeçalho | cadeia de caracteres, um de `ContextIndex` | sim | `ContextIndex` | Proteção CSRF da sessão do navegador: os pedidos que alteram o estado têm de enviar exatamente este cabeçalho e valor (preenchidos aqui). |
+| `X-Requested-With` | cabeçalho | cadeia de caracteres, um dos valores `ContextIndex` | sim | `ContextIndex` | Proteção CSRF da sessão do navegador: os pedidos que alteram o estado têm de enviar exatamente este cabeçalho e este valor (pré-preenchido aqui). |
 
 **Corpo do pedido** (obrigatório)
 
@@ -647,7 +647,7 @@ curl -X POST \
 
 ## `POST /api/v1/admin/chat/runtime/reload` {#post-admin-chat-runtime-reload}
 
-Carregar novamente um modelo (novas definições, um novo plano de GPU); operação recusada com 409 enquanto gera respostas. Operação registada para auditoria.
+Carregar novamente um modelo (novas definições, um novo plano de GPU); recusado com 409 enquanto gera. Auditado.
 
 | | |
 |---|---|
@@ -658,9 +658,9 @@ Carregar novamente um modelo (novas definições, um novo plano de GPU); operaç
 
 **Parâmetros**
 
-| Nome | Em | Tipo | Obrigatório | Predefinição | Descrição |
+| Nome | Localização | Tipo | Obrigatório | Predefinição | Descrição |
 |---|---|---|---|---|---|
-| `X-Requested-With` | cabeçalho | cadeia de caracteres, um de `ContextIndex` | sim | `ContextIndex` | Proteção CSRF da sessão do navegador: os pedidos que alteram o estado têm de enviar exatamente este cabeçalho e valor (preenchidos aqui). |
+| `X-Requested-With` | cabeçalho | cadeia de caracteres, um dos valores `ContextIndex` | sim | `ContextIndex` | Proteção CSRF da sessão do navegador: os pedidos que alteram o estado têm de enviar exatamente este cabeçalho e este valor (pré-preenchido aqui). |
 
 **Corpo do pedido** (obrigatório)
 
@@ -700,7 +700,7 @@ curl -X POST \
 
 ## `POST /api/v1/admin/chat/runtime/eject` {#post-admin-chat-runtime-eject}
 
-Retirar um modelo da memória. A operação aguarda a conclusão das respostas em curso do modelo (as novas perguntas aguardam e voltam a carregá-lo quando o carregamento automático o permitir); force=true interrompe-as de imediato com uma mensagem clara. Operação registada para auditoria.
+Descarregar um modelo. Aguarda pelas respostas em curso do modelo (as novas perguntas aguardam e voltam a carregá-lo quando o carregamento automático o permitir); force=true para-as de imediato com uma mensagem clara. Auditado.
 
 | | |
 |---|---|
@@ -711,9 +711,9 @@ Retirar um modelo da memória. A operação aguarda a conclusão das respostas e
 
 **Parâmetros**
 
-| Nome | Em | Tipo | Obrigatório | Predefinição | Descrição |
+| Nome | Localização | Tipo | Obrigatório | Predefinição | Descrição |
 |---|---|---|---|---|---|
-| `X-Requested-With` | cabeçalho | cadeia de caracteres, um de `ContextIndex` | sim | `ContextIndex` | Proteção CSRF da sessão do navegador: os pedidos que alteram o estado têm de enviar exatamente este cabeçalho e valor (preenchidos aqui). |
+| `X-Requested-With` | cabeçalho | cadeia de caracteres, um dos valores `ContextIndex` | sim | `ContextIndex` | Proteção CSRF da sessão do navegador: os pedidos que alteram o estado têm de enviar exatamente este cabeçalho e este valor (pré-preenchido aqui). |
 
 **Corpo do pedido** (obrigatório)
 
@@ -721,7 +721,7 @@ Retirar um modelo da memória. A operação aguarda a conclusão das respostas e
 |---|---|
 | `application/json` | [`EjectModelRequest`](#schema-ejectmodelrequest) |
 
-Exemplo (Retirar da memória quando estiver inativo):
+Exemplo (Descarregar quando inativo):
 
 ```json
 {
@@ -754,7 +754,7 @@ curl -X POST \
 
 ## `POST /api/v1/admin/chat/runtime/unload` {#post-admin-chat-runtime-unload}
 
-Retirar da memória todos os modelos carregados (cada um aguarda a conclusão das suas respostas em curso).
+Descarregar todos os modelos carregados (cada um aguarda pelas respetivas respostas em curso).
 
 | | |
 |---|---|
@@ -765,9 +765,9 @@ Retirar da memória todos os modelos carregados (cada um aguarda a conclusão da
 
 **Parâmetros**
 
-| Nome | Em | Tipo | Obrigatório | Predefinição | Descrição |
+| Nome | Localização | Tipo | Obrigatório | Predefinição | Descrição |
 |---|---|---|---|---|---|
-| `X-Requested-With` | cabeçalho | cadeia de caracteres, um de `ContextIndex` | sim | `ContextIndex` | Proteção CSRF da sessão do navegador: os pedidos que alteram o estado têm de enviar exatamente este cabeçalho e valor (preenchidos aqui). |
+| `X-Requested-With` | cabeçalho | cadeia de caracteres, um dos valores `ContextIndex` | sim | `ContextIndex` | Proteção CSRF da sessão do navegador: os pedidos que alteram o estado têm de enviar exatamente este cabeçalho e este valor (pré-preenchido aqui). |
 
 **Respostas**
 
@@ -791,7 +791,7 @@ curl -X POST \
 
 ## `GET /api/v1/admin/chat/huggingface/search` {#get-admin-chat-huggingface-search}
 
-Pesquisar repositórios GGUF no Hugging Face (um pedido HTTPS de saída).
+Pesquisar no Hugging Face repositórios GGUF (um pedido HTTPS de saída).
 
 | | |
 |---|---|
@@ -801,15 +801,15 @@ Pesquisar repositórios GGUF no Hugging Face (um pedido HTTPS de saída).
 
 **Parâmetros**
 
-| Nome | Em | Tipo | Obrigatório | Predefinição | Descrição |
+| Nome | Localização | Tipo | Obrigatório | Predefinição | Descrição |
 |---|---|---|---|---|---|
-| `q` | consulta | cadeia de caracteres | sim |  | Texto de pesquisa para o Hugging Face (família do modelo, tamanho, autor). |
+| `q` | consulta | cadeia de caracteres | sim |  | Texto de pesquisa para o Hugging Face (família de modelos, tamanho, autor). |
 
 **Respostas**
 
 | Estado | Significado | Corpo |
 |---|---|---|
-| `200` | OK | `application/json`: matriz de [`HfRepositoryHit`](#schema-hfrepositoryhit) |
+| `200` | OK | `application/json`: array de [`HfRepositoryHit`](#schema-hfrepositoryhit) |
 | `400` | Pedido inválido | `application/problem+json`: [detalhes do problema](../errors#the-format) |
 | `401` | Não autorizado | `application/problem+json`: [detalhes do problema](../errors#the-format) |
 | `403` | Proibido | `application/problem+json`: [detalhes do problema](../errors#the-format) |
@@ -825,7 +825,7 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 ## `GET /api/v1/admin/chat/huggingface/models` {#get-admin-chat-huggingface-models}
 
-Pesquisar modelos GGUF no Hugging Face com filtros: parâmetros (mil milhões), quantização, tamanho do ficheiro, compatibilidade com a memória desta máquina, licença permissiva, idioma, tarefa de conversa/instruções; ordenar por transferências, gostos, atualização ou tendências (um pedido HTTPS de saída).
+Pesquisar no Hugging Face modelos GGUF com filtros: parâmetros (milhares de milhões), quantização, tamanho do ficheiro, cabe na memória desta máquina, licença permissiva, idioma, tarefa chat/instruct; ordenar por transferências, gostos, atualização ou tendência (um pedido HTTPS de saída).
 
 | | |
 |---|---|
@@ -835,18 +835,18 @@ Pesquisar modelos GGUF no Hugging Face com filtros: parâmetros (mil milhões), 
 
 **Parâmetros**
 
-| Nome | Em | Tipo | Obrigatório | Predefinição | Descrição |
+| Nome | Localização | Tipo | Obrigatório | Predefinição | Descrição |
 |---|---|---|---|---|---|
-| `q` | consulta | string | sim |  | Texto de pesquisa para o Hugging Face (família de modelos, tamanho, autor). |
-| `sort` | consulta | string | não | `downloads` | Ordem dos resultados do Hugging Face.<br/>Valores comuns:<br/>- `downloads`: Mais transferidos primeiro<br/>- `likes`: Com mais gostos primeiro<br/>- `updated`: Atualizados mais recentemente primeiro |
-| `minParams` | consulta | número (double) | não |  | Tamanho mínimo do modelo em mil milhões de parâmetros.<br/>Intervalo: de 0 até ao limite do servidor. |
-| `maxParams` | consulta | número (double) | não |  | Tamanho máximo do modelo em mil milhões de parâmetros.<br/>Intervalo: de 0 até ao limite do servidor. |
-| `quantization` | consulta | string | não |  | Apenas ficheiros com esta quantização (tipo GGUF). |
+| `q` | consulta | cadeia de caracteres | sim |  | Texto de pesquisa para o Hugging Face (família de modelos, tamanho, autor). |
+| `sort` | consulta | cadeia de caracteres | não | `downloads` | Ordem dos resultados do Hugging Face.<br/>Valores comuns:<br/>- `downloads`: Mais transferidos primeiro<br/>- `likes`: Mais apreciados primeiro<br/>- `updated`: Atualizados recentemente primeiro |
+| `minParams` | consulta | número (double) | não |  | Tamanho mínimo do modelo em milhares de milhões de parâmetros.<br/>Intervalo: de 0 até ao limite do servidor. |
+| `maxParams` | consulta | número (double) | não |  | Tamanho máximo do modelo em milhares de milhões de parâmetros.<br/>Intervalo: de 0 até ao limite do servidor. |
+| `quantization` | consulta | cadeia de caracteres | não |  | Apenas ficheiros com esta quantização (tipo GGUF). |
 | `fitsInMemory` | consulta | booleano | não | `false` | Apenas modelos cujo ficheiro cabe na memória livre (RAM ou VRAM) deste servidor. |
 | `maxFileBytes` | consulta | inteiro (int64) | não |  | Tamanho máximo do ficheiro em bytes.<br/>Intervalo: de 1 até ao limite do servidor. |
 | `permissiveOnly` | consulta | booleano | não | `false` | Apenas modelos com uma licença permissiva (Apache-2.0, MIT, ...). |
-| `language` | consulta | string | não |  | Apenas modelos etiquetados com este idioma (ISO 639-1). |
-| `task` | consulta | string | não |  | Apenas modelos para esta tarefa do Hugging Face. |
+| `language` | consulta | cadeia de caracteres | não |  | Apenas modelos etiquetados com este idioma (ISO 639-1). |
+| `task` | consulta | cadeia de caracteres | não |  | Apenas modelos para esta tarefa do Hugging Face. |
 
 **Respostas**
 
@@ -868,7 +868,7 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 ## `POST /api/v1/admin/chat/web-search/test` {#post-admin-chat-web-search-test}
 
-Testar o fornecedor de pesquisa na Web com a consulta "test" (não é necessário guardar as definições): formato JSON desativado, limite de pedidos atingido, inacessível ou número de resultados.
+Testar o fornecedor de pesquisa na web com a consulta "test" (as definições não precisam de estar guardadas): formato JSON desativado, limite de pedidos, inacessível ou o número de resultados.
 
 | | |
 |---|---|
@@ -879,9 +879,9 @@ Testar o fornecedor de pesquisa na Web com a consulta "test" (não é necessári
 
 **Parâmetros**
 
-| Nome | Em | Tipo | Obrigatório | Predefinição | Descrição |
+| Nome | Localização | Tipo | Obrigatório | Predefinição | Descrição |
 |---|---|---|---|---|---|
-| `X-Requested-With` | cabeçalho | string, um de `ContextIndex` | sim | `ContextIndex` | Proteção CSRF da sessão do navegador: os pedidos que alteram o estado têm de enviar exatamente este cabeçalho e valor (preenchidos previamente aqui). |
+| `X-Requested-With` | cabeçalho | cadeia de caracteres, um dos valores `ContextIndex` | sim | `ContextIndex` | Proteção CSRF da sessão do navegador: os pedidos que alteram o estado têm de enviar exatamente este cabeçalho e este valor (pré-preenchido aqui). |
 
 **Corpo do pedido** (obrigatório)
 
@@ -930,7 +930,7 @@ curl -X POST \
 
 ## `GET /api/v1/admin/chat/analytics` {#get-admin-chat-analytics}
 
-Análise das conversas de todos os utilizadores: totais, por utilizador, por modelo e por dia (sem o texto das perguntas ou respostas).
+Análise do chat de todos os utilizadores: totais, por utilizador, por modelo e por dia (sem texto de perguntas nem de respostas).
 
 | | |
 |---|---|
@@ -940,13 +940,13 @@ Análise das conversas de todos os utilizadores: totais, por utilizador, por mod
 
 **Parâmetros**
 
-| Nome | Em | Tipo | Obrigatório | Predefinição | Descrição |
+| Nome | Localização | Tipo | Obrigatório | Predefinição | Descrição |
 |---|---|---|---|---|---|
-| `range` | consulta | string | não | `30d` | Intervalo de tempo que termina agora (ou, em alternativa, indicar from e to).<br/>Valores comuns:<br/>- `1h`: Última hora<br/>- `24h`: Últimas 24 horas<br/>- `7d`: Últimos 7 dias<br/>- `30d`: Últimos 30 dias<br/>- `90d`: Últimos 90 dias<br/>- `365d`: Último ano |
-| `userId` | consulta | string | não |  | Apenas este utilizador (ID do utilizador). |
-| `model` | consulta | string | não |  | Apenas este modelo de conversa (ID do modelo). |
-| `from` | consulta | string (date-time) | não |  | Início do intervalo de tempo (ISO 8601, UTC recomendado). |
-| `to` | consulta | string (date-time) | não |  | Fim do intervalo de tempo (ISO 8601); por predefinição, agora. |
+| `range` | consulta | cadeia de caracteres | não | `30d` | Intervalo de tempo que termina agora (ou indique from e to em alternativa).<br/>Valores comuns:<br/>- `1h`: Última hora<br/>- `24h`: Últimas 24 horas<br/>- `7d`: Últimos 7 dias<br/>- `30d`: Últimos 30 dias<br/>- `90d`: Últimos 90 dias<br/>- `365d`: Último ano |
+| `userId` | consulta | cadeia de caracteres | não |  | Apenas este utilizador (ID do utilizador). |
+| `model` | consulta | cadeia de caracteres | não |  | Apenas este modelo de chat (ID do modelo). |
+| `from` | consulta | cadeia de caracteres (date-time) | não |  | Início do intervalo de tempo (ISO 8601, UTC recomendado). |
+| `to` | consulta | cadeia de caracteres (date-time) | não |  | Fim do intervalo de tempo (ISO 8601); predefinição: agora. |
 
 **Respostas**
 
@@ -968,7 +968,7 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 ## `GET /api/v1/admin/chat/analytics.csv` {#get-admin-chat-analytics-csv}
 
-Utilização das conversas por dia, utilizador e modelo em formato CSV.
+Utilização do chat por dia, utilizador e modelo, em CSV.
 
 | | |
 |---|---|
@@ -978,19 +978,19 @@ Utilização das conversas por dia, utilizador e modelo em formato CSV.
 
 **Parâmetros**
 
-| Nome | Em | Tipo | Obrigatório | Predefinição | Descrição |
+| Nome | Localização | Tipo | Obrigatório | Predefinição | Descrição |
 |---|---|---|---|---|---|
-| `range` | consulta | string | não | `30d` | Intervalo de tempo que termina agora (ou, em alternativa, indicar from e to).<br/>Valores comuns:<br/>- `1h`: Última hora<br/>- `24h`: Últimas 24 horas<br/>- `7d`: Últimos 7 dias<br/>- `30d`: Últimos 30 dias<br/>- `90d`: Últimos 90 dias<br/>- `365d`: Último ano |
-| `userId` | consulta | string | não |  | Apenas este utilizador (ID do utilizador). |
-| `model` | consulta | string | não |  | Apenas este modelo de conversa (ID do modelo). |
-| `from` | consulta | string (date-time) | não |  | Início do intervalo de tempo (ISO 8601, UTC recomendado). |
-| `to` | consulta | string (date-time) | não |  | Fim do intervalo de tempo (ISO 8601); por predefinição, agora. |
+| `range` | consulta | cadeia de caracteres | não | `30d` | Intervalo de tempo que termina agora (ou indique from e to em alternativa).<br/>Valores comuns:<br/>- `1h`: Última hora<br/>- `24h`: Últimas 24 horas<br/>- `7d`: Últimos 7 dias<br/>- `30d`: Últimos 30 dias<br/>- `90d`: Últimos 90 dias<br/>- `365d`: Último ano |
+| `userId` | consulta | cadeia de caracteres | não |  | Apenas este utilizador (ID do utilizador). |
+| `model` | consulta | cadeia de caracteres | não |  | Apenas este modelo de chat (ID do modelo). |
+| `from` | consulta | cadeia de caracteres (date-time) | não |  | Início do intervalo de tempo (ISO 8601, UTC recomendado). |
+| `to` | consulta | cadeia de caracteres (date-time) | não |  | Fim do intervalo de tempo (ISO 8601); predefinição: agora. |
 
 **Respostas**
 
 | Estado | Significado | Corpo |
 |---|---|---|
-| `200` | OK | `text/csv`: string |
+| `200` | OK | `text/csv`: cadeia de caracteres |
 | `400` | Pedido inválido | `application/problem+json`: [detalhes do problema](../errors#the-format) |
 | `401` | Não autorizado | `application/problem+json`: [detalhes do problema](../errors#the-format) |
 | `403` | Proibido | `application/problem+json`: [detalhes do problema](../errors#the-format) |
@@ -1006,7 +1006,7 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 ## `GET /api/v1/admin/chat/huggingface/repository` {#get-admin-chat-huggingface-repository}
 
-Commit, licença, restrições de acesso e ficheiros GGUF de um repositório, com tamanhos e SHA-256 (os ficheiros divididos e de projetor são assinalados como não suportados).
+O commit, a licença, o acesso restrito e os ficheiros GGUF de um repositório, com tamanhos e SHA-256 (os ficheiros divididos e de projetor são assinalados como não suportados).
 
 | | |
 |---|---|
@@ -1016,10 +1016,10 @@ Commit, licença, restrições de acesso e ficheiros GGUF de um repositório, co
 
 **Parâmetros**
 
-| Nome | Em | Tipo | Obrigatório | Predefinição | Descrição |
+| Nome | Localização | Tipo | Obrigatório | Predefinição | Descrição |
 |---|---|---|---|---|---|
-| `repository` | consulta | string | sim |  | Repositório do Hugging Face (proprietário/nome). |
-| `revision` | consulta | string | não | `main` | Branch, tag ou commit do repositório. |
+| `repository` | consulta | cadeia de caracteres | sim |  | Repositório do Hugging Face (owner/name). |
+| `revision` | consulta | cadeia de caracteres | não | `main` | Branch, tag ou commit do repositório. |
 
 **Respostas**
 
@@ -1041,7 +1041,7 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 ## `GET /api/v1/admin/chat/secrets` {#get-admin-chat-secrets}
 
-Quais os segredos guardados (os valores nunca são devolvidos).
+Que segredos estão guardados (os valores nunca são devolvidos).
 
 | | |
 |---|---|
@@ -1069,7 +1069,7 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 ## `PUT /api/v1/admin/chat/secrets/{name}` {#put-admin-chat-secrets-name}
 
-Guardar um segredo (huggingface-token para repositórios com acesso condicionado; openai-api-key para o endpoint compatível com OpenAI), encriptado; registado para auditoria sem o valor.
+Guardar um segredo (huggingface-token para repositórios de acesso restrito; openai-api-key para o endpoint compatível com OpenAI), encriptado; auditado sem o valor.
 
 | | |
 |---|---|
@@ -1080,10 +1080,10 @@ Guardar um segredo (huggingface-token para repositórios com acesso condicionado
 
 **Parâmetros**
 
-| Nome | Em | Tipo | Obrigatório | Predefinição | Descrição |
+| Nome | Localização | Tipo | Obrigatório | Predefinição | Descrição |
 |---|---|---|---|---|---|
-| `name` | caminho | string | sim |  | Nome do segredo.<br/>Valores comuns:<br/>- `huggingface-token`: Token de acesso para repositórios do Hugging Face com acesso condicionado<br/>- `openai-api-key`: Chave de API do endpoint compatível com OpenAI |
-| `X-Requested-With` | cabeçalho | string, um de `ContextIndex` | sim | `ContextIndex` | Proteção CSRF da sessão do navegador: os pedidos que alteram o estado têm de enviar exatamente este cabeçalho e valor (preenchidos previamente aqui). |
+| `name` | caminho | cadeia de caracteres | sim |  | Nome do segredo.<br/>Valores comuns:<br/>- `huggingface-token`: Token de acesso para repositórios do Hugging Face de acesso restrito<br/>- `openai-api-key`: Chave de API do endpoint compatível com OpenAI |
+| `X-Requested-With` | cabeçalho | cadeia de caracteres, um dos valores `ContextIndex` | sim | `ContextIndex` | Proteção CSRF da sessão do navegador: os pedidos que alteram o estado têm de enviar exatamente este cabeçalho e este valor (pré-preenchido aqui). |
 
 **Corpo do pedido** (obrigatório)
 
@@ -1134,10 +1134,10 @@ Remover um segredo guardado.
 
 **Parâmetros**
 
-| Nome | Em | Tipo | Obrigatório | Predefinição | Descrição |
+| Nome | Localização | Tipo | Obrigatório | Predefinição | Descrição |
 |---|---|---|---|---|---|
-| `name` | caminho | string | sim |  | Nome do segredo.<br/>Valores comuns:<br/>- `huggingface-token`: Token de acesso para repositórios do Hugging Face com acesso condicionado<br/>- `openai-api-key`: Chave de API do endpoint compatível com OpenAI |
-| `X-Requested-With` | cabeçalho | string, um de `ContextIndex` | sim | `ContextIndex` | Proteção CSRF da sessão do navegador: os pedidos que alteram o estado têm de enviar exatamente este cabeçalho e valor (preenchidos previamente aqui). |
+| `name` | caminho | cadeia de caracteres | sim |  | Nome do segredo.<br/>Valores comuns:<br/>- `huggingface-token`: Token de acesso para repositórios do Hugging Face de acesso restrito<br/>- `openai-api-key`: Chave de API do endpoint compatível com OpenAI |
+| `X-Requested-With` | cabeçalho | cadeia de caracteres, um dos valores `ContextIndex` | sim | `ContextIndex` | Proteção CSRF da sessão do navegador: os pedidos que alteram o estado têm de enviar exatamente este cabeçalho e este valor (pré-preenchido aqui). |
 
 **Respostas**
 
@@ -1161,11 +1161,11 @@ curl -X DELETE \
 
 ## Esquemas {#schemas}
 
-Os objetos JSON dos pedidos e das respostas nesta página. Os nomes das propriedades seguem a convenção `camelCase`; as propriedades cujo valor é `null` são omitidas das respostas.
+Os objetos JSON dos pedidos e das respostas desta página. Os nomes das propriedades usam `camelCase`; as propriedades cujo valor é `null` são omitidas das respostas.
 
 ### `AccelerationStatus` {#schema-accelerationstatus}
 
-| Propriedade | Tipo | Obrigatória | Descrição |
+| Propriedade | Tipo | Obrigatório | Descrição |
 |---|---|---|---|
 | `mode` | cadeia de caracteres | não |  |
 | `backend` | cadeia de caracteres | não |  |
@@ -1190,7 +1190,7 @@ Os objetos JSON dos pedidos e das respostas nesta página. Os nomes das propried
 
 ### `BackendStatus` {#schema-backendstatus}
 
-| Propriedade | Tipo | Obrigatória | Descrição |
+| Propriedade | Tipo | Obrigatório | Descrição |
 |---|---|---|---|
 | `provider` | cadeia de caracteres | sim |  |
 | `loadedModel` | cadeia de caracteres, anulável | não |  |
@@ -1209,7 +1209,7 @@ Os objetos JSON dos pedidos e das respostas nesta página. Os nomes das propried
 
 ### `ChatCatalogEntryView` {#schema-chatcatalogentryview}
 
-| Propriedade | Tipo | Obrigatória | Descrição |
+| Propriedade | Tipo | Obrigatório | Descrição |
 |---|---|---|---|
 | `model` | [`ChatCatalogModel`](#schema-chatcatalogmodel) | sim |  |
 | `estimatedMemoryBytes` | inteiro (int64) | não |  |
@@ -1221,7 +1221,7 @@ Os objetos JSON dos pedidos e das respostas nesta página. Os nomes das propried
 
 ### `ChatCatalogModel` {#schema-chatcatalogmodel}
 
-| Propriedade | Tipo | Obrigatória | Descrição |
+| Propriedade | Tipo | Obrigatório | Descrição |
 |---|---|---|---|
 | `id` | cadeia de caracteres | sim |  |
 | `displayName` | cadeia de caracteres | sim |  |
@@ -1265,7 +1265,7 @@ Os objetos JSON dos pedidos e das respostas nesta página. Os nomes das propried
 
 ### `ChatDownloadProgress` {#schema-chatdownloadprogress}
 
-| Propriedade | Tipo | Obrigatória | Descrição |
+| Propriedade | Tipo | Obrigatório | Descrição |
 |---|---|---|---|
 | `modelId` | cadeia de caracteres | sim |  |
 | `displayName` | cadeia de caracteres | sim |  |
@@ -1285,7 +1285,7 @@ Os objetos JSON dos pedidos e das respostas nesta página. Os nomes das propried
 
 ### `ChatModelCapabilities` {#schema-chatmodelcapabilities}
 
-| Propriedade | Tipo | Obrigatória | Descrição |
+| Propriedade | Tipo | Obrigatório | Descrição |
 |---|---|---|---|
 | `reasoning` | booleano | sim |  |
 | `reasoningSwitch` | booleano | sim |  |
@@ -1293,7 +1293,7 @@ Os objetos JSON dos pedidos e das respostas nesta página. Os nomes das propried
 
 ### `ChatModelDownloadRequest` {#schema-chatmodeldownloadrequest}
 
-| Propriedade | Tipo | Obrigatória | Descrição |
+| Propriedade | Tipo | Obrigatório | Descrição |
 |---|---|---|---|
 | `catalogId` | cadeia de caracteres, anulável | não |  |
 | `repository` | cadeia de caracteres, anulável | não |  |
@@ -1304,7 +1304,7 @@ Os objetos JSON dos pedidos e das respostas nesta página. Os nomes das propried
 
 ### `ChatModelsOverview` {#schema-chatmodelsoverview}
 
-| Propriedade | Tipo | Obrigatória | Descrição |
+| Propriedade | Tipo | Obrigatório | Descrição |
 |---|---|---|---|
 | `settings` | [`ChatSettings`](#schema-chatsettings) | sim |  |
 | `allowedByConfiguration` | booleano | não |  |
@@ -1321,12 +1321,12 @@ Os objetos JSON dos pedidos e das respostas nesta página. Os nomes das propried
 | `availableMemoryBytes` | inteiro (int64) | não |  |
 | `processorCount` | inteiro (int32) | não |  |
 | `acceleration` | [`AccelerationStatus`](#schema-accelerationstatus), anulável | não |  |
-| `modelStates` | mapa de cadeias de caracteres para [`ModelLoadState`](#schema-modelloadstate) | não |  |
+| `modelStates` | mapa de cadeias de caracteres para valores do tipo [`ModelLoadState`](#schema-modelloadstate) | não |  |
 | `placementStrategies` | array de [`PlacementStrategyView`](#schema-placementstrategyview) | não |  |
 
 ### `ChatRuntimeHealth` {#schema-chatruntimehealth}
 
-| Propriedade | Tipo | Obrigatória | Descrição |
+| Propriedade | Tipo | Obrigatório | Descrição |
 |---|---|---|---|
 | `enabled` | booleano | não |  |
 | `load` | [`RuntimeLoad`](#schema-runtimeload) | sim |  |
@@ -1335,7 +1335,7 @@ Os objetos JSON dos pedidos e das respostas nesta página. Os nomes das propried
 
 ### `ChatRuntimeSettings` {#schema-chatruntimesettings}
 
-| Propriedade | Tipo | Obrigatória | Descrição |
+| Propriedade | Tipo | Obrigatório | Descrição |
 |---|---|---|---|
 | `defaultParallelChats` | inteiro (int32) | não |  |
 | `maxLoadedModels` | inteiro (int32) | não |  |
@@ -1345,11 +1345,11 @@ Os objetos JSON dos pedidos e das respostas nesta página. Os nomes das propried
 | `energySaving` | booleano | não |  |
 | `idleUnloadMinutes` | inteiro (int32) | não |  |
 | `schedules` | array de [`EnergySchedule`](#schema-energyschedule) | não |  |
-| `models` | mapa de cadeias de caracteres para [`ModelRuntimeOverride`](#schema-modelruntimeoverride) | não |  |
+| `models` | mapa de cadeias de caracteres para valores do tipo [`ModelRuntimeOverride`](#schema-modelruntimeoverride) | não |  |
 
 ### `ChatRuntimeStatus` {#schema-chatruntimestatus}
 
-| Propriedade | Tipo | Obrigatória | Descrição |
+| Propriedade | Tipo | Obrigatório | Descrição |
 |---|---|---|---|
 | `generatedAt` | cadeia de caracteres (date-time) | sim |  |
 | `timeZoneId` | cadeia de caracteres | sim |  |
@@ -1379,11 +1379,11 @@ Os objetos JSON dos pedidos e das respostas nesta página. Os nomes das propried
 
 ### `ChatSettings` {#schema-chatsettings}
 
-| Propriedade | Tipo | Obrigatória | Descrição |
+| Propriedade | Tipo | Obrigatório | Descrição |
 |---|---|---|---|
 | `enabled` | booleano | não |  |
 | `defaultModel` | cadeia de caracteres, anulável | não |  |
-| `projectModels` | mapa de cadeias de caracteres para cadeias de caracteres | não |  |
+| `projectModels` | mapa de cadeias de caracteres para valores do tipo cadeia de caracteres | não |  |
 | `activeModels` | array de cadeias de caracteres | não |  |
 | `defaultProjectSearch` | booleano | não |  |
 | `defaultWebSearch` | booleano | não |  |
@@ -1422,7 +1422,7 @@ Os objetos JSON dos pedidos e das respostas nesta página. Os nomes das propried
 
 ### `ChatUsageDay` {#schema-chatusageday}
 
-| Propriedade | Tipo | Obrigatória | Descrição |
+| Propriedade | Tipo | Obrigatório | Descrição |
 |---|---|---|---|
 | `day` | cadeia de caracteres (date-time) | sim |  |
 | `questions` | inteiro (int64) | sim |  |
@@ -1432,14 +1432,14 @@ Os objetos JSON dos pedidos e das respostas nesta página. Os nomes das propried
 
 ### `ChatUsageGroup` {#schema-chatusagegroup}
 
-| Propriedade | Tipo | Obrigatória | Descrição |
+| Propriedade | Tipo | Obrigatório | Descrição |
 |---|---|---|---|
 | `key` | cadeia de caracteres | sim |  |
 | `totals` | [`ChatUsageTotals`](#schema-chatusagetotals) | sim |  |
 
 ### `ChatUsageReport` {#schema-chatusagereport}
 
-| Propriedade | Tipo | Obrigatória | Descrição |
+| Propriedade | Tipo | Obrigatório | Descrição |
 |---|---|---|---|
 | `range` | cadeia de caracteres | sim |  |
 | `from` | cadeia de caracteres (date-time) | não |  |
@@ -1454,7 +1454,7 @@ Os objetos JSON dos pedidos e das respostas nesta página. Os nomes das propried
 
 ### `ChatUsageTotals` {#schema-chatusagetotals}
 
-| Propriedade | Tipo | Obrigatória | Descrição |
+| Propriedade | Tipo | Obrigatório | Descrição |
 |---|---|---|---|
 | `conversations` | inteiro (int64) | não |  |
 | `questions` | inteiro (int64) | não |  |
@@ -1476,7 +1476,7 @@ Os objetos JSON dos pedidos e das respostas nesta página. Os nomes das propried
 
 ### `ChatUserLimits` {#schema-chatuserlimits}
 
-| Propriedade | Tipo | Obrigatória | Descrição |
+| Propriedade | Tipo | Obrigatório | Descrição |
 |---|---|---|---|
 | `maxOutputTokens` | inteiro (int32) | não |  |
 | `maxContextBudgetTokens` | inteiro (int32) | não |  |
@@ -1485,11 +1485,11 @@ Os objetos JSON dos pedidos e das respostas nesta página. Os nomes das propried
 
 ### `DayOfWeek` {#schema-dayofweek}
 
-Tipo: um de `Sunday`, `Monday`, `Tuesday`, `Wednesday`, `Thursday`, `Friday`, `Saturday`.
+Tipo: um dos valores `Sunday`, `Monday`, `Tuesday`, `Wednesday`, `Thursday`, `Friday`, `Saturday`.
 
 ### `DevicePinNotice` {#schema-devicepinnotice}
 
-| Propriedade | Tipo | Obrigatória | Descrição |
+| Propriedade | Tipo | Obrigatório | Descrição |
 |---|---|---|---|
 | `reason` | cadeia de caracteres | sim |  |
 | `deviceName` | cadeia de caracteres | sim |  |
@@ -1498,21 +1498,21 @@ Tipo: um de `Sunday`, `Monday`, `Tuesday`, `Wednesday`, `Thursday`, `Friday`, `S
 
 ### `EjectModelRequest` {#schema-ejectmodelrequest}
 
-| Propriedade | Tipo | Obrigatória | Descrição |
+| Propriedade | Tipo | Obrigatório | Descrição |
 |---|---|---|---|
 | `model` | cadeia de caracteres | sim |  |
 | `force` | booleano | não | Predefinição: `false`. |
 
 ### `EjectResult` {#schema-ejectresult}
 
-| Propriedade | Tipo | Obrigatória | Descrição |
+| Propriedade | Tipo | Obrigatório | Descrição |
 |---|---|---|---|
 | `unloaded` | booleano | sim |  |
 | `waiting` | inteiro (int32) | sim |  |
 
 ### `EndpointSettings` {#schema-endpointsettings}
 
-| Propriedade | Tipo | Obrigatória | Descrição |
+| Propriedade | Tipo | Obrigatório | Descrição |
 |---|---|---|---|
 | `enabled` | booleano | não |  |
 | `endpoint` | cadeia de caracteres | não |  |
@@ -1521,7 +1521,7 @@ Tipo: um de `Sunday`, `Monday`, `Tuesday`, `Wednesday`, `Thursday`, `Friday`, `S
 
 ### `EnergySchedule` {#schema-energyschedule}
 
-| Propriedade | Tipo | Obrigatória | Descrição |
+| Propriedade | Tipo | Obrigatório | Descrição |
 |---|---|---|---|
 | `name` | cadeia de caracteres | não |  |
 | `days` | array de [`DayOfWeek`](#schema-dayofweek) | não |  |
@@ -1534,7 +1534,7 @@ Tipo: um de `Sunday`, `Monday`, `Tuesday`, `Wednesday`, `Thursday`, `Friday`, `S
 
 ### `GpuDevice` {#schema-gpudevice}
 
-| Propriedade | Tipo | Obrigatória | Descrição |
+| Propriedade | Tipo | Obrigatório | Descrição |
 |---|---|---|---|
 | `index` | inteiro (int32) | sim |  |
 | `name` | cadeia de caracteres | sim |  |
@@ -1556,11 +1556,11 @@ Tipo: um de `Sunday`, `Monday`, `Tuesday`, `Wednesday`, `Thursday`, `Friday`, `S
 
 ### `GpuDeviceKind` {#schema-gpudevicekind}
 
-Tipo: um de `Other`, `Integrated`, `Discrete`, `Virtual`, `Cpu`.
+Tipo: um dos valores `Other`, `Integrated`, `Discrete`, `Virtual`, `Cpu`.
 
 ### `GpuPlan` {#schema-gpuplan}
 
-| Propriedade | Tipo | Obrigatória | Descrição |
+| Propriedade | Tipo | Obrigatório | Descrição |
 |---|---|---|---|
 | `backend` | cadeia de caracteres | sim |  |
 | `device` | [`GpuDevice`](#schema-gpudevice), anulável | não |  |
@@ -1575,7 +1575,7 @@ Tipo: um de `Other`, `Integrated`, `Discrete`, `Virtual`, `Cpu`.
 
 ### `GpuSelfTest` {#schema-gpuselftest}
 
-| Propriedade | Tipo | Obrigatória | Descrição |
+| Propriedade | Tipo | Obrigatório | Descrição |
 |---|---|---|---|
 | `device` | cadeia de caracteres | sim |  |
 | `model` | cadeia de caracteres, anulável | não |  |
@@ -1589,7 +1589,7 @@ Tipo: um de `Other`, `Integrated`, `Discrete`, `Virtual`, `Cpu`.
 
 ### `HfFileVariant` {#schema-hffilevariant}
 
-| Propriedade | Tipo | Obrigatória | Descrição |
+| Propriedade | Tipo | Obrigatório | Descrição |
 |---|---|---|---|
 | `path` | cadeia de caracteres | sim |  |
 | `quantization` | cadeia de caracteres, anulável | sim |  |
@@ -1597,7 +1597,7 @@ Tipo: um de `Other`, `Integrated`, `Discrete`, `Virtual`, `Cpu`.
 
 ### `HfModelFile` {#schema-hfmodelfile}
 
-| Propriedade | Tipo | Obrigatória | Descrição |
+| Propriedade | Tipo | Obrigatório | Descrição |
 |---|---|---|---|
 | `path` | cadeia de caracteres | sim |  |
 | `sizeBytes` | inteiro (int64) | sim |  |
@@ -1608,7 +1608,7 @@ Tipo: um de `Other`, `Integrated`, `Discrete`, `Virtual`, `Cpu`.
 
 ### `HfRepository` {#schema-hfrepository}
 
-| Propriedade | Tipo | Obrigatória | Descrição |
+| Propriedade | Tipo | Obrigatório | Descrição |
 |---|---|---|---|
 | `id` | cadeia de caracteres | sim |  |
 | `commit` | cadeia de caracteres | sim |  |
@@ -1628,7 +1628,7 @@ Tipo: um de `Other`, `Integrated`, `Discrete`, `Virtual`, `Cpu`.
 
 ### `HfRepositoryHit` {#schema-hfrepositoryhit}
 
-| Propriedade | Tipo | Obrigatória | Descrição |
+| Propriedade | Tipo | Obrigatório | Descrição |
 |---|---|---|---|
 | `id` | cadeia de caracteres | sim |  |
 | `downloads` | inteiro (int64) | sim |  |
@@ -1648,7 +1648,7 @@ Tipo: um de `Other`, `Integrated`, `Discrete`, `Virtual`, `Cpu`.
 
 ### `HfSearchResult` {#schema-hfsearchresult}
 
-| Propriedade | Tipo | Obrigatória | Descrição |
+| Propriedade | Tipo | Obrigatório | Descrição |
 |---|---|---|---|
 | `hits` | array de [`HfRepositoryHit`](#schema-hfrepositoryhit) | sim |  |
 | `found` | inteiro (int32) | sim |  |
@@ -1656,7 +1656,7 @@ Tipo: um de `Other`, `Integrated`, `Discrete`, `Virtual`, `Cpu`.
 
 ### `InstalledChatModel` {#schema-installedchatmodel}
 
-| Propriedade | Tipo | Obrigatória | Descrição |
+| Propriedade | Tipo | Obrigatório | Descrição |
 |---|---|---|---|
 | `id` | cadeia de caracteres | sim |  |
 | `displayName` | cadeia de caracteres | sim |  |
@@ -1679,13 +1679,13 @@ Tipo: um de `Other`, `Integrated`, `Discrete`, `Virtual`, `Cpu`.
 
 ### `LoadModelRequest` {#schema-loadmodelrequest}
 
-| Propriedade | Tipo | Obrigatória | Descrição |
+| Propriedade | Tipo | Obrigatório | Descrição |
 |---|---|---|---|
 | `model` | cadeia de caracteres | sim |  |
 
 ### `ModelDeviceResult` {#schema-modeldeviceresult}
 
-| Propriedade | Tipo | Obrigatória | Descrição |
+| Propriedade | Tipo | Obrigatório | Descrição |
 |---|---|---|---|
 | `model` | cadeia de caracteres | sim |  |
 | `device` | cadeia de caracteres, anulável | não |  |
@@ -1695,7 +1695,7 @@ Tipo: um de `Other`, `Integrated`, `Discrete`, `Virtual`, `Cpu`.
 
 ### `ModelInstanceStatus` {#schema-modelinstancestatus}
 
-| Propriedade | Tipo | Obrigatória | Descrição |
+| Propriedade | Tipo | Obrigatório | Descrição |
 |---|---|---|---|
 | `id` | cadeia de caracteres | sim |  |
 | `state` | cadeia de caracteres | sim |  |
@@ -1788,7 +1788,7 @@ Tipo: um de `Other`, `Integrated`, `Discrete`, `Virtual`, `Cpu`.
 | `pinned` | booleano | não |  |
 | `notice` | cadeia de caracteres, anulável | não |  |
 | `noticeDetail` | cadeia de caracteres, anulável | não |  |
-| `split` | matriz de [`PlacementShare`](#schema-placementshare) | não |  |
+| `split` | array de [`PlacementShare`](#schema-placementshare) | não |  |
 | `usesGpu` | booleano | não |  |
 
 ### `ModelRuntimeEvent` {#schema-modelruntimeevent}
@@ -1819,7 +1819,7 @@ Tipo: um de `Other`, `Integrated`, `Discrete`, `Virtual`, `Cpu`.
 | `device` | cadeia de caracteres, anulável | não |  |
 | `deviceName` | cadeia de caracteres, anulável | não |  |
 | `placementStrategy` | cadeia de caracteres, anulável | não |  |
-| `placementSettings` | mapa de cadeias de caracteres para cadeias de caracteres, anulável | não |  |
+| `placementSettings` | mapa de cadeias de caracteres para valores do tipo cadeia de caracteres, anulável | não |  |
 | `isEmpty` | booleano | não |  |
 
 ### `ModelRuntimeStatus` {#schema-modelruntimestatus}
@@ -1855,7 +1855,7 @@ Tipo: um de `Other`, `Integrated`, `Discrete`, `Virtual`, `Cpu`.
 | `isDefault` | booleano | não |  |
 | `lastError` | cadeia de caracteres, anulável | não |  |
 | `loadProgress` | [`ModelLoadProgress`](#schema-modelloadprogress), anulável | não |  |
-| `events` | matriz de [`ModelRuntimeEvent`](#schema-modelruntimeevent) | não |  |
+| `events` | array de [`ModelRuntimeEvent`](#schema-modelruntimeevent) | não |  |
 | `devicePin` | cadeia de caracteres, anulável | não |  |
 | `devicePinName` | cadeia de caracteres, anulável | não |  |
 | `devicePending` | booleano | não |  |
@@ -1865,8 +1865,8 @@ Tipo: um de `Other`, `Integrated`, `Discrete`, `Virtual`, `Cpu`.
 | `placementStrategyName` | cadeia de caracteres, anulável | não |  |
 | `placementFallback` | [`PlacementFallback`](#schema-placementfallback), anulável | não |  |
 | `placementNote` | cadeia de caracteres, anulável | não |  |
-| `instances` | matriz de [`ModelInstanceStatus`](#schema-modelinstancestatus) | não |  |
-| `pluginRows` | matriz de [`PlacementStatusItem`](#schema-placementstatusitem) | não |  |
+| `instances` | array de [`ModelInstanceStatus`](#schema-modelinstancestatus) | não |  |
+| `pluginRows` | array de [`PlacementStatusItem`](#schema-placementstatusitem) | não |  |
 
 ### `PlacementFallback` {#schema-placementfallback}
 
@@ -1886,7 +1886,7 @@ Tipo: um de `Other`, `Integrated`, `Discrete`, `Virtual`, `Cpu`.
 
 ### `PlacementSettingField` {#schema-placementsettingfield}
 
-Um campo de definições tipado que uma estratégia acrescenta às definições de execução do modelo; o anfitrião apresenta-o e valida-o.
+Um campo de definições tipado com que uma estratégia contribui para as definições de execução do modelo; o anfitrião apresenta-o e valida-o.
 
 | Propriedade | Tipo | Obrigatório | Descrição |
 |---|---|---|---|
@@ -1895,7 +1895,7 @@ Um campo de definições tipado que uma estratégia acrescenta às definições 
 | `type` | cadeia de caracteres | sim | PlacementSettingTypes. |
 | `description` | cadeia de caracteres, anulável | não |  |
 | `defaultValue` | cadeia de caracteres, anulável | não |  |
-| `choices` | matriz de [`PlacementSettingChoice`](#schema-placementsettingchoice) | não |  |
+| `choices` | array de [`PlacementSettingChoice`](#schema-placementsettingchoice) | não |  |
 | `min` | número (double), anulável | não |  |
 | `max` | número (double), anulável | não |  |
 | `required` | booleano | não |  |
@@ -1924,7 +1924,7 @@ Um campo de definições tipado que uma estratégia acrescenta às definições 
 | `name` | cadeia de caracteres | sim |  |
 | `pluginId` | cadeia de caracteres | sim |  |
 | `pluginName` | cadeia de caracteres | sim |  |
-| `settings` | matriz de [`PlacementSettingField`](#schema-placementsettingfield) | não |  |
+| `settings` | array de [`PlacementSettingField`](#schema-placementsettingfield) | não |  |
 | `licensed` | booleano | não |  |
 | `licenseState` | cadeia de caracteres, anulável | não |  |
 

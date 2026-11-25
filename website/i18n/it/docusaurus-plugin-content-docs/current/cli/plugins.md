@@ -13,7 +13,7 @@ contextindex plugins install <package.cipkg> [--allow-unverified]
 contextindex plugins uninstall <plugin-id>
 ```
 
-Qualsiasi altro sottocomando, o un argomento mancante, visualizza <span class="ci-msg">errore: Uso: contextindex plugins list | install
+Qualsiasi altro sottocomando, o un argomento mancante, visualizza <span class="ci-msg">error: Usage: contextindex plugins list | install
 &lt;package.cipkg&gt; [--allow-unverified] | uninstall &lt;plugin-id&gt;</span> (codice di uscita `2`).
 
 :::danger[I plugin vengono eseguiti con i permessi di ContextIndex]
@@ -35,7 +35,7 @@ acme.proto  1.2.0  not-approved  publisher: trusted Acme Corp  acme.proto/Acme.P
 - Riga 1: indica se il caricamento dei plugin è abilitato. Se non lo è, la riga mostra la variabile che lo abilita. Segue la cartella dei plugin.
 - `Installation id`: l'id di questa installazione, a cui sono vincolati i plugin con licenza.
 - Una riga per ogni pacchetto di plugin: id del plugin, versione, **stato**, verifica dell'autore e percorso nella cartella dei plugin.
-- In assenza di pacchetti: <span class="ci-msg">Nessun plugin installato.</span>
+- In assenza di pacchetti: <span class="ci-msg">No plugins installed.</span>
 
 | Stato | Significato |
 |---|---|
@@ -81,10 +81,10 @@ Approve it under Administration → Plugins; it runs only after the approval.
 ```
 
 La prima parola indica l'esito: `installed`, `updated` (con `(was <version>)`) oppure `unchanged`
-(<span class="ci-msg">Questo esatto pacchetto è già installato.</span>). Per l'aggiornamento di un plugin attivo, il messaggio è
-<span class="ci-msg">La versione &lt;new&gt; è stata installata. La versione &lt;old&gt; resta attiva finché non approvi l'aggiornamento; l'approvazione attiva la nuova versione
-senza riavvio.</span> Seguono gli avvisi su stderr, ad esempio <span class="ci-msg">avviso: Nella cartella dei plugin è presente un'altra copia di questo
-plugin (&lt;path&gt;); rimuovila in modo che sia possibile approvare una sola versione.</span>
+(<span class="ci-msg">This exact package is already installed.</span>). Per l'aggiornamento di un plugin attivo, il messaggio è
+<span class="ci-msg">Version &lt;new&gt; was installed. Version &lt;old&gt; stays active until you approve the update; approving switches
+without a restart.</span> Seguono gli avvisi su stderr, ad esempio <span class="ci-msg">warning: Another copy of this plugin is in the
+plugins directory (&lt;path&gt;); remove it so that only one version can be approved.</span>
 
 ### Errori di installazione {#install-errors}
 
@@ -92,17 +92,17 @@ Tutti con codice di uscita `2`; un pacchetto rifiutato viene registrato nel regi
 
 | Messaggio | Causa e soluzione |
 |---|---|
-| <span class="ci-msg">errore: «&lt;path&gt;» non esiste.</span> | Percorso del file errato. |
-| <span class="ci-msg">errore: Il caricamento dei plugin è disabilitato (ContextIndex:Plugins:Enabled = false). Abilitalo prima nella configurazione di distribuzione.</span> | Imposta `ContextIndex__Plugins__Enabled=true` per la CLI **e** per l'app web. |
-| <span class="ci-msg">errore: Verifica non riuscita: pacchetto: Il pacchetto non è firmato. Considera attendibile la chiave dell'autore oppure consenti prima i pacchetti non verificati in Amministrazione → Plugin.</span> | Pacchetto non firmato. Considera attendibile l'autore, consenti i pacchetti non verificati oppure usa `--allow-unverified`. |
-| <span class="ci-msg">… Il pacchetto è firmato con una chiave di un autore non attendibile &lt;fingerprint&gt;. …</span> | Come sopra, per una firma con una chiave sconosciuta. |
-| <span class="ci-msg">… È possibile installare solo pacchetti firmati da un autore attendibile (ContextIndex:Plugins:Signing:RequireTrustedSignature). …</span> | Il server accetta solo firme attendibili; `--allow-unverified` non risolve il problema. |
-| <span class="ci-msg">… La firma del pacchetto non è valida - il pacchetto è stato modificato dopo la firma oppure la firma è danneggiata: …</span> | Il pacchetto è stato modificato o danneggiato. Procuratelo di nuovo dall'autore. |
-| <span class="ci-msg">… Il plugin non è compatibile con questa versione di ContextIndex: …</span> | Il plugin richiede una versione diversa dell'API dei plugin o di ContextIndex. |
-| <span class="ci-msg">… Il pacchetto è vuoto.</span> / <span class="ci-msg">Il pacchetto supera &lt;n&gt; MB (ContextIndex:Plugins:MaxPackageSizeMegabytes).</span> | File danneggiato o troppo grande. |
-| <span class="ci-msg">… Il manifesto elenca «&lt;file&gt;», che non è presente nel pacchetto.</span>, <span class="ci-msg">«&lt;file&gt;» non corrisponde allo SHA-256 nel manifesto.</span>, <span class="ci-msg">«&lt;file&gt;» è presente nel pacchetto ma non è elencato tra i file del manifesto.</span> | Il pacchetto non corrisponde al suo manifesto. |
-| <span class="ci-msg">… Il pacchetto non contiene alcun assembly con un'implementazione pubblica di IContextIndexPlugin.</span> e le altre verifiche sugli assembly | Non è un pacchetto di plugin valido; contatta l'autore. |
-| <span class="ci-msg">… La cartella per questo id del plugin esiste già nella cartella dei plugin e non contiene questo plugin. Rimuovila prima.</span> | Una cartella estranea con l'id del plugin impedisce l'installazione. |
+| <span class="ci-msg">error: '&lt;path&gt;' does not exist.</span> | Percorso del file errato. |
+| <span class="ci-msg">error: Plugin loading is disabled (ContextIndex:Plugins:Enabled = false). Enable it in the deployment configuration first.</span> | Imposta `ContextIndex__Plugins__Enabled=true` per la CLI **e** per l'app web. |
+| <span class="ci-msg">error: Validation failed: package: The package is not signed. Trust the publisher's key or allow unverified packages under Administration → Plugins first.</span> | Pacchetto non firmato. Considera attendibile l'autore, consenti i pacchetti non verificati oppure usa `--allow-unverified`. |
+| <span class="ci-msg">… The package is signed by an untrusted publisher key &lt;fingerprint&gt;. …</span> | Come sopra, per una firma con una chiave sconosciuta. |
+| <span class="ci-msg">… Only packages signed by a trusted publisher can be installed (ContextIndex:Plugins:Signing:RequireTrustedSignature). …</span> | Il server accetta solo firme attendibili; `--allow-unverified` non risolve il problema. |
+| <span class="ci-msg">… The package signature is invalid - the package was modified after it was signed or the signature is damaged: …</span> | Il pacchetto è stato modificato o danneggiato. Procuratelo di nuovo dall'autore. |
+| <span class="ci-msg">… The plugin is not compatible with this ContextIndex: …</span> | Il plugin richiede una versione diversa dell'API dei plugin o di ContextIndex. |
+| <span class="ci-msg">… The package is empty.</span> / <span class="ci-msg">The package is larger than &lt;n&gt; MB (ContextIndex:Plugins:MaxPackageSizeMegabytes).</span> | File danneggiato o troppo grande. |
+| <span class="ci-msg">… The manifest lists '&lt;file&gt;', which is not in the package.</span>, <span class="ci-msg">'&lt;file&gt;' does not match the SHA-256 in the manifest.</span>, <span class="ci-msg">'&lt;file&gt;' is in the package but not listed in the manifest's files.</span> | Il pacchetto non corrisponde al suo manifesto. |
+| <span class="ci-msg">… The package contains no assembly with a public IContextIndexPlugin implementation.</span> e le altre verifiche sugli assembly | Non è un pacchetto di plugin valido; contatta l'autore. |
+| <span class="ci-msg">… The folder for this plugin id already exists in the plugins directory and does not contain this plugin. Remove it first.</span> | Una cartella estranea con l'id del plugin impedisce l'installazione. |
 
 ## plugins uninstall {#plugins-uninstall}
 
@@ -111,14 +111,14 @@ conservati, quindi la reinstallazione ripristina un plugin con licenza.
 
 | Output | Significato |
 |---|---|
-| <span class="ci-msg">Il plugin è stato rimosso e disattivato senza riavvio. La licenza e i dati protetti vengono conservati.</span> | Operazione completata. |
-| <span class="ci-msg">Il plugin è stato rimosso. Fornisce connettori per le sorgenti o provider di embedding e resta attivo fino al riavvio di ContextIndex.</span> | Riavvia l'app web per scaricarlo dalla memoria. |
+| <span class="ci-msg">The plugin was removed and deactivated without a restart. Its license and protected data are kept.</span> | Operazione completata. |
+| <span class="ci-msg">The plugin was removed. It contributes source connectors or embedding providers and stays active until ContextIndex is restarted.</span> | Riavvia l'app web per scaricarlo dalla memoria. |
 
 | Errore (codice di uscita `2`) | Causa |
 |---|---|
-| <span class="ci-msg">errore: Nessun plugin installato ha questo id.</span> | Id errato; `plugins list` mostra gli id. |
-| <span class="ci-msg">errore: Questo plugin si trova direttamente nella cartella dei plugin (non in una propria cartella); rimuovi i suoi file manualmente.</span> | Un plugin copiato a mano nella radice della cartella. |
-| <span class="ci-msg">errore: La cartella «&lt;folder&gt;» contiene anche altri plugin (&lt;path&gt;); rimuovi i file manualmente.</span> | Più plugin condividono una cartella. |
+| <span class="ci-msg">error: No installed plugin has this id.</span> | Id errato; `plugins list` mostra gli id. |
+| <span class="ci-msg">error: This plugin lies directly in the plugins directory (not in its own folder); remove its files manually.</span> | Un plugin copiato a mano nella radice della cartella. |
+| <span class="ci-msg">error: The folder '&lt;folder&gt;' also contains other plugins (&lt;path&gt;); remove the files manually.</span> | Più plugin condividono una cartella. |
 
 ## Esempi {#examples}
 

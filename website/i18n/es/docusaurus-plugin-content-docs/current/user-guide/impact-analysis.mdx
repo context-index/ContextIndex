@@ -26,7 +26,7 @@ entidad relacionada de un resultado de búsqueda.
 />
 
 1. La pregunta, con el destino: <span class="ci-ui">Si cambio</span> **owners**<span class="ci-ui">, ¿qué se rompe?</span> y <span
-   class="ci-ui">Recorrido acotado entre … proyectos. El impacto confirmado y el posible se mantienen separados.</span>
+   class="ci-ui">Recorrido acotado a través de … proyectos. El impacto confirmado y el posible se mantienen separados.</span>
 2. <span class="ci-ui">Descargar Mermaid</span> y <span class="ci-ui">Copiar Mermaid</span>: el diagrama de impacto como diagrama de flujo Mermaid para
    Markdown, una wiki o un ticket.
 3. Los **parámetros**:
@@ -67,15 +67,15 @@ funcionalidad u otra entidad para ver qué depende de ella.</span>
   ]}
 />
 
-1. **Grado de completitud**: <span class="ci-ui">Completo dentro de los límites seleccionados.</span>, o <span class="ci-ui">El resultado puede estar
-   incompleto</span> / <span class="ci-ui">Completo, con observaciones</span> con los motivos y los niveles de certeza incluidos (<span
-   class="ci-ui">incluidos: …</span>).
-2. El resumen: <span class="ci-ui">… entidades potencialmente afectadas</span>, <span class="ci-ui">… confirmadas</span>, <span class="ci-ui">…
+1. **Grado de completitud**: <span class="ci-ui">Completo dentro de los límites seleccionados.</span>, o <span class="ci-ui">Puede que el resultado
+   esté incompleto</span> / <span class="ci-ui">Completo, con observaciones</span> con los motivos y los niveles de certeza incluidos (<span
+   class="ci-ui">incluido: …</span>).
+2. El resumen: <span class="ci-ui">… entidades potencialmente afectadas</span>, <span class="ci-ui">… confirmados</span>, <span class="ci-ui">…
    posibles</span> y los <span class="ci-ui">Proyectos afectados</span>. <span class="ci-ui">Incluye … partes</span> enumera los miembros que
    pertenecen al destino (las columnas de una tabla, por ejemplo), que se analizan junto con él.
 3. <span class="ci-ui">Impacto confirmado</span>: <span class="ci-ui">Todas las relaciones de la ruta de dependencias están verificadas en el código o el esquema.</span>
-4. <span class="ci-ui">Impacto posible</span>: <span class="ci-ui">Al menos una relación de la ruta solo está documentada o es inferida. Compruebe las
-   evidencias antes de basarse en ella.</span>
+4. <span class="ci-ui">Impacto posible</span>: <span class="ci-ui">Al menos una relación de la ruta solo está documentada o inferida. Compruebe las
+   evidencias antes de confiar en ella.</span>
 
 Ambas tablas tienen las columnas <span class="ci-ui">Componente</span> (con su ubicación y <span class="ci-ui">sin confirmar</span> cuando la ruta
 pasa por archivos sin confirmar), <span class="ci-ui">Tipo</span>, <span class="ci-ui">Proyecto</span>, <span class="ci-ui">Distancia</span>
@@ -84,7 +84,7 @@ class="ci-ui">Por qué</span>: una frase que explica la dependencia, y <span cla
 ruta relación por relación, cada una con un enlace a sus <span class="ci-ui">Evidencias</span>. 20 o 50 filas por página; una tabla vacía muestra <span
 class="ci-ui">Ninguno.</span>
 
-Más abajo: <span class="ci-ui">Referencias sin resolver</span> — <span class="ci-ui">Referencias que podrían apuntar al destino, pero que no se han podido
+Más abajo: <span class="ci-ui">Referencias sin resolver</span> — <span class="ci-ui">Referencias que podrían apuntar al destino, pero que no se pudieron
 resolver. El análisis puede estar incompleto.</span>, los <span class="ci-ui">Ciclos</span>, el <span class="ci-ui">Diagrama de impacto
 (Mermaid)</span> y la advertencia sobre las limitaciones.
 
@@ -104,7 +104,7 @@ entidad con la certeza seleccionada. Esto no demuestra que nada dependa de ella.
 |---|---|---|
 | Una lista <span class="ci-ui">Varias entidades coinciden con este nombre.</span> | El nombre coincide con varias entidades. | Elija una; el análisis se ejecuta con su clave. |
 | Una entidad que no se ha encontrado, con <span class="ci-ui">Compruebe la ortografía o busque entidades similares en el explorador de conocimiento.</span> | Clave o nombre desconocidos, o un proyecto que usted no puede leer. | <span class="ci-ui">Buscar entidades similares</span>. |
-| <span class="ci-msg">… tuvo … archivos con errores en su última indexación, por lo que los resultados de ese proyecto pueden estar incompletos.</span> | La última ejecución de un proyecto afectado no pudo leer algunos archivos. | Corrija los archivos ([Trabajos de indexación](./indexing-jobs)) y vuelva a indexar. |
+| <span class="ci-msg">… tuvo … archivos con errores en su último índice, por lo que los resultados de ese proyecto pueden estar incompletos.</span> | La última ejecución de un proyecto afectado no pudo leer algunos archivos. | Corrija los archivos ([Trabajos de indexación](./indexing-jobs)) y vuelva a indexar. |
 
 ## Casos de uso {#use-cases}
 

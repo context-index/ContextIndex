@@ -28,7 +28,7 @@ shop  Shop system  (enabled, Inherit)
 
 ## projects add {#projects-add}
 
-ينشئ مشروعًا في وحدة تخزين المشاريع الافتراضية لهذا التثبيت (*الإدارة ← قاعدة البيانات*).
+ينشئ مشروعًا في التخزين الافتراضي لمشاريع هذا التثبيت (*الإدارة ← قاعدة البيانات*).
 
 | الوسيط / الخيار | القيمة الافتراضية | التأثير |
 |---|---|---|
@@ -49,8 +49,8 @@ name=path[;kind=documentation|code|mixed][;ref=branch][;remote=url][;scope=local
 | `kind=` | `documentation` | `documentation` أو `code` أو `mixed`. |
 | `ref=` | – | فرع أو وسم أو إيداع: فهرسة ذلك المرجع من كائنات Git (وضع Git هو `Ref`) دون استخدام شجرة العمل مطلقًا. |
 | `remote=` | – | URL لمستودع بعيد (`https://` أو `ssh://` أو `git@host:path`، دون بيانات اعتماد): يحتفظ ContextIndex بنسخة مرآتية خاصة في دليل البيانات ويفهرس المرجع (وضع Git هو `RemoteMirror`). يتطلب `ref=` (قبله أو بعده). |
-| `scope=` | `local` | `local` أو `approved`. المصادر المعتمدة هي ما تحصل عليه الوكلاء عند استخدام `approvedOnly=true`. |
-| `git=` | يُستنتج، انظر أدناه | تحديد وضع Git صراحةً: `Auto` أو `WorkingTree` أو `Ref` أو `RemoteMirror` أو `None` (نظام ملفات عادي حتى داخل مستودع). |
+| `scope=` | `local` | `local` أو `approved`. المصادر المعتمدة هي ما يحصل عليه الوكلاء عند استخدام `approvedOnly=true`. |
+| `git=` | يُستنتج، راجع أدناه | تحديد وضع Git صراحةً: `Auto` أو `WorkingTree` أو `Ref` أو `RemoteMirror` أو `None` (نظام ملفات عادي حتى داخل مستودع). |
 
 تُفصل الأجزاء بالرمز `;`، وتُزال المسافات المحيطة بها، ولا تتأثر القيم بحالة الأحرف (باستثناء الأسماء والمسارات والمراجع وعناوين URL). يأتي `name=path` أولًا؛ **ويمكن أن تأتي الأجزاء الأخرى بأي ترتيب**، على أن يظهر كل منها مرة واحدة كحد أقصى. يُحدَّد وضع Git بناءً على الأجزاء، لا على ترتيبها:
 
@@ -95,7 +95,7 @@ name=path[;kind=documentation|code|mixed][;ref=branch][;remote=url][;scope=local
 | <span class="ci-msg">error: Folder '&lt;spec&gt;': '&lt;key&gt;=' is given twice.</span> | جزء مكرر. |
 | <span class="ci-msg">error: Folder '&lt;spec&gt;': unknown part '&lt;key&gt;='. Use kind=, ref=, remote=, scope= or git= (…).</span> | خطأ إملائي في اسم الجزء. |
 | <span class="ci-msg">error: Folder '&lt;spec&gt;': '&lt;value&gt;' is not a valid kind= value. Use one of: documentation, code, mixed.</span> | قيمة غير معروفة لـ `kind=`؛ وينطبق الأمر نفسه على `scope=` (`local, approved`) و`git=` (`Auto, WorkingTree, Ref, RemoteMirror, None`). |
-| رسالة من سياسة المصادر، مثل <span class="ci-msg">Network (UNC) paths are only accepted under an explicitly allowed UNC root. …</span> | المسار خارج جذور المصادر المسموح بها (`ContextIndex__AllowedSourceRoots__*`)، أو هو مسار جهاز، أو رابط معطّل، أو دليل البيانات نفسه، أو أن المضيف البعيد غير مسموح به (`ContextIndex__Git__AllowedRemoteHosts__*`). تذكر الرسالة إدخال التكوين الذي يتيح السماح به. انظر [تعزيز الأمان](../administration/security-hardening.md). |
+| رسالة من سياسة المصادر، مثل <span class="ci-msg">Network (UNC) paths are only accepted under an explicitly allowed UNC root. …</span> | المسار خارج جذور المصادر المسموح بها (`ContextIndex__AllowedSourceRoots__*`)، أو هو مسار جهاز، أو رابط معطّل، أو دليل البيانات نفسه، أو أن المضيف البعيد غير مسموح به (`ContextIndex__Git__AllowedRemoteHosts__*`). تذكر الرسالة مفتاح الإعداد الذي يسمح به. راجع [تعزيز الأمان](../administration/security-hardening.md). |
 
 ## projects remove {#projects-remove}
 
@@ -144,4 +144,4 @@ docker compose exec contextindex contextindex projects add shop --folder "docs=/
 
 - [المشاريع](../user-guide/projects.mdx) في دليل المستخدم: جميع إعدادات المشروع.
 - [contextindex index](./index-command.md).
-- [مرجع CLI](./index.md): التكوين ورموز الخروج.
+- [مرجع CLI](./index.md): الإعدادات ورموز الخروج.

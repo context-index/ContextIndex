@@ -49,8 +49,8 @@ A continuación se muestran las notas del manifiesto como líneas `note: …`:
 
 | Nota | Cuándo |
 |---|---|
-| <span class="ci-msg">nota: La base de datos de gestión PostgreSQL y las bases de datos de proyectos PostgreSQL NO se incluyen. Cree copias de seguridad de ellas con pg_dump.</span> | La base de datos de gestión es PostgreSQL. |
-| <span class="ci-msg">nota: No existía ningún anillo de claves (keys/).</span> | Aún no había ninguna carpeta `keys/`. |
+| <span class="ci-msg">note: The PostgreSQL management database and PostgreSQL project databases are NOT included. Back them up with pg_dump.</span> | La base de datos de gestión es PostgreSQL. |
+| <span class="ci-msg">note: No key ring (keys/) existed.</span> | Aún no había ninguna carpeta `keys/`. |
 
 :::danger[Una copia de seguridad es tan sensible como el directorio de datos]
 
@@ -82,19 +82,19 @@ Backup verified: 3 file(s), created 2026-11-22 21:19:56Z by ContextIndex 0.9.0 (
 
 | Mensaje | Código de salida | Causa |
 |---|---|---|
-| <span class="ci-msg">error: Uso: contextindex backup verify &lt;backup-directory&gt;</span> | `2` | No se ha indicado ninguna carpeta. |
-| <span class="ci-msg">error: &lt;dir&gt; no es una copia de seguridad de ContextIndex (no hay ningún manifest.json).</span> | `2` | Carpeta incorrecta (indique la propia carpeta de la copia de seguridad, no `backups/`) o una carpeta `.partial` incompleta. |
-| <span class="ci-msg">error: El manifiesto de la copia de seguridad está vacío.</span> | `2` | Manifiesto dañado. |
-| <span class="ci-msg">error: La copia de seguridad está incompleta: falta &lt;file&gt;.</span> | `2` | Se ha eliminado un archivo. |
-| <span class="ci-msg">error: &lt;file&gt; se ha modificado después de crear la copia de seguridad.</span> | `2` | El hash es diferente. |
-| <span class="ci-msg">error: La copia de la base de datos de gestión no coincide con el historial de migraciones registrado en el manifiesto.</span> | `2` | La copia de la base de datos se ha sustituido o dañado. |
+| <span class="ci-msg">error: Usage: contextindex backup verify &lt;backup-directory&gt;</span> | `2` | No se ha indicado ninguna carpeta. |
+| <span class="ci-msg">error: &lt;dir&gt; is not a ContextIndex backup (no manifest.json).</span> | `2` | Carpeta incorrecta (indique la propia carpeta de la copia de seguridad, no `backups/`) o una carpeta `.partial` incompleta. |
+| <span class="ci-msg">error: The backup manifest is empty.</span> | `2` | Manifiesto dañado. |
+| <span class="ci-msg">error: The backup is incomplete: &lt;file&gt; is missing.</span> | `2` | Se ha eliminado un archivo. |
+| <span class="ci-msg">error: &lt;file&gt; was modified after the backup was made.</span> | `2` | El hash es diferente. |
+| <span class="ci-msg">error: The management database copy does not match the migration history recorded in the manifest.</span> | `2` | La copia de la base de datos se ha sustituido o dañado. |
 
 ## Errores de copia de seguridad {#backup-errors}
 
 | Mensaje | Solución |
 |---|---|
-| <span class="ci-msg">error: No hay suficiente espacio libre en disco para la copia de seguridad en &lt;dir&gt;: se necesitan &lt;n&gt; MB y hay &lt;m&gt; MB disponibles. Libere espacio o configure ContextIndex:Database:Migrations:BackupDirectory.</span> | Libere espacio o utilice `--output` para indicar una ubicación en otro disco. |
-| <span class="ci-msg">error: La copia de seguridad no contiene el mismo historial de migraciones que la base de datos.</span> | No se ha podido verificar la copia; no se ha conservado nada. Vuelva a ejecutar el comando y compruebe el disco. |
+| <span class="ci-msg">error: Not enough free disk space for the backup in &lt;dir&gt;: &lt;n&gt; MB needed, &lt;m&gt; MB available. Free space or set ContextIndex:Database:Migrations:BackupDirectory.</span> | Libere espacio o utilice `--output` para indicar una ubicación en otro disco. |
+| <span class="ci-msg">error: The backup copy does not contain the same migration history as the database.</span> | No se ha podido verificar la copia; no se ha conservado nada. Vuelva a ejecutar el comando y compruebe el disco. |
 
 ## Ejemplos {#examples}
 

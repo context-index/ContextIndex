@@ -5,7 +5,7 @@ description: "O que as estatísticas de utilização anónimas contêm e nunca c
 
 import Screenshot from '@site/src/components/Screenshot';
 
-O ContextIndex pode enviar **estatísticas de utilização anónimas**: contagens da sua utilização (pesquisas, pedidos da API e do MCP, execuções de indexação, respostas de conversas, tokens de modelos e de embedding e, opcionalmente, as páginas e funcionalidades utilizadas) e classes da instalação (versão,
+O ContextIndex pode enviar **estatísticas de utilização anónimas**: contagens da sua utilização (pesquisas, pedidos da API e do MCP, execuções de indexação, respostas do chat, tokens de modelos e de embedding e, opcionalmente, as páginas e funcionalidades utilizadas) e classes da instalação (versão,
 sistema operativo, classes de hardware, tipo de base de dados). Ajudam a perceber quais as funcionalidades e plataformas relevantes, e nada mais. Pode ver
 **exatamente** o que seria enviado, antes do envio, e desativar esta opção a qualquer momento. Esta página enumera tudo o que um relatório pode conter.
 
@@ -82,7 +82,7 @@ encontra-se em `src/ContextIndex.Infrastructure/UsageStatistics/usage-report.sch
 | `batchId`, `createdAt` | Um id aleatório do relatório (um relatório reenviado após a perda de uma resposta mantém o seu id, para ser contado uma única vez) e a hora em que foi criado (UTC). |
 | `installationId` | Um id aleatório emitido pelo recetor no primeiro envio; `null` antes disso. Identifica a instalação perante o recetor, e não uma pessoa ou uma máquina. |
 | `installation` | `productVersion` (sem metadados de compilação), `channel` (`stable`, `prerelease`, `dev`), `os` (`windows`, `linux`, `macos`, `other`), `architecture`, `container` (true/false), `deploymentMode` (`local`, `central`), `managementDatabase` (`sqlite`, `postgresql`), `cpuCores` como classe (`1-3`, `4-7`, `8-15`, `16-31`, `32-63`, `64+`), `memory` como classe (`<4gb` … `128gb+`), `gpus` por fabricante (`nvidia`, `amd`, `intel`, `apple`, `qualcomm`, `virtual`, `other`), tipo (`discrete`, `integrated`, `unknown`) e classe de memória (nunca o nome do modelo), `uiLanguages` (utilizadores por idioma da interface). |
-| `state` | `projects` (número), projetos por base de dados de conhecimento (`sqlite`, `postgresql`, `shared`), `files`, `chunks`, `entities` e `relations` indexados como classes (`0`, `1-9`, `10-99`, … `10m+`), projetos por modelo de embedding (ids de catálogo, `huggingface`, `custom` ou `none`), os modelos de conversa e de embedding instalados (ids de catálogo; qualquer outro modelo é `custom`; `huggingface` uma vez quando estão instalados modelos de embedding da Hugging Face), as [contagens de hardware](#hardware-counts) dos modelos de conversa e de embedding, o número de plugins aprovados (sem nomes), se a análise de pedidos está ativada. |
+| `state` | `projects` (número), projetos por base de dados de conhecimento (`sqlite`, `postgresql`, `shared`), `files`, `chunks`, `entities` e `relations` indexados como classes (`0`, `1-9`, `10-99`, … `10m+`), projetos por modelo de embedding (ids de catálogo, `huggingface`, `custom` ou `none`), os modelos de chat e de embedding instalados (ids de catálogo; qualquer outro modelo é `custom`; `huggingface` uma vez quando estão instalados modelos de embedding do Hugging Face), as [contagens de hardware](#hardware-counts) dos modelos de chat e de embedding, o número de plugins aprovados (sem nomes), se a análise de pedidos está ativada. |
 | `buckets` | Uma entrada por hora concluída: `sequence`, `hour` (UTC), `previousHash`, `hash` e os `counters` ([abaixo](#hourly-counters)). |
 | `chain` | `verified`: o resultado da verificação de integridade que o próprio cliente faz à cadeia guardada. |
 | `features` | Apenas no esquema 2: a utilização de funcionalidades de um período ([abaixo](#feature-usage)). |
@@ -90,8 +90,8 @@ encontra-se em `src/ContextIndex.Infrastructure/UsageStatistics/usage-report.sch
 ### Contadores por hora {#hourly-counters}
 
 A chave de um contador é `metric{dimension=value,…}` (dimensões ordenadas por nome); os nomes e valores usam caracteres ASCII em minúsculas de listas integradas, e
-as contagens a zero são omitidas. As dimensões de modelos são ids de catálogo; qualquer outro modelo é representado apenas pelo seu tipo, nunca por um nome: modelos de conversa `local-custom`,
-`ollama`, `openai-compatible`, `other`; modelos de embedding `huggingface` (um modelo instalado a partir da Hugging Face: nunca o seu repositório, que
+as contagens a zero são omitidas. As dimensões de modelos são ids de catálogo; qualquer outro modelo é representado apenas pelo seu tipo, nunca por um nome: modelos de chat `local-custom`,
+`ollama`, `openai-compatible`, `other`; modelos de embedding `huggingface` (um modelo instalado a partir do Hugging Face: nunca o seu repositório, que
 pode ser privado), `custom` (também Ollama, servidores compatíveis com OpenAI e fornecedores de plugins) ou `none`. As execuções de indexação são contadas na hora em que terminaram.
 
 | Contador | Dimensões | Contagens |
@@ -105,15 +105,15 @@ pode ser privado), `custom` (também Ollama, servidores compatíveis com OpenAI 
 | `index.runs_failed`, `index.duration_ms`, `index.files_processed`, `index.chunks_written` | nenhuma | Execuções falhadas, soma dos tempos de execução, ficheiros adicionados, alterados, com o nome mudado ou eliminados, fragmentos escritos. |
 | `embedding.chunks_embedded` | `model` | Fragmentos para os quais as execuções geraram embeddings. |
 | `embedding.tokens_embedded` | `model` | Tokens enviados ao modelo de embedding para esses fragmentos ([abaixo](#embedding-tokens)). |
-| `chat.answers` | `model`, `status` | Respostas de conversas. |
+| `chat.answers` | `model`, `status` | Respostas do chat. |
 | `chat.conversations`, `chat.tokens_generated`, `chat.prompt_tokens` | `model` | Novas conversas, tokens gerados e tokens de prompts. |
 | `chat.tokens_per_second` | `le`, `model` | Um histograma da velocidade de geração (5, 10, 20, 40, 80, inf). |
-| `chat.tools` | `kind` | Chamadas de ferramentas, pesquisas na Web e respostas que pesquisaram projetos. |
-| `ai.model_loads` | `device`, `model` | Carregamentos de modelos de conversa locais por classe de dispositivo. |
-| `ai.model_load_failures`, `ai.model_downloads` | `model` | Carregamentos falhados e modelos de conversa instalados. |
-| `ai.model_load_placements` | `choice`, `outcome`, `size` | Carregamentos de modelos de conversa locais por colocação ([abaixo](#model-placement)). |
+| `chat.tools` | `kind` | Chamadas de ferramentas, pesquisas na web e respostas que pesquisaram projetos. |
+| `ai.model_loads` | `device`, `model` | Carregamentos de modelos de chat locais por classe de dispositivo. |
+| `ai.model_load_failures`, `ai.model_downloads` | `model` | Carregamentos falhados e modelos de chat instalados. |
+| `ai.model_load_placements` | `choice`, `outcome`, `size` | Carregamentos de modelos de chat locais por colocação ([abaixo](#model-placement)). |
 | `ai.model_load_no_single_gpu_fit` | `fit`, `gpus`, `outcome`, `size` | Carregamentos em que o modelo não coube na GPU escolhida, pelo que algumas camadas foram colocadas na CPU. |
-| `ai.model_load_fits_combined_gpus` | `gpus`, `memory`, `outcome`, `size` | Desses carregamentos, aqueles em que nenhuma GPU isolada teria capacidade para o modelo, mas o conjunto das GPUs teria. |
+| `ai.model_load_fits_combined_gpus` | `gpus`, `memory`, `outcome`, `size` | Desses carregamentos, aqueles em que nenhuma GPU isolada teria capacidade para o modelo, mas o conjunto das GPU teria. |
 | `embedding.model_downloads` | `source` | Modelos de embedding instalados por origem: `catalog` ou `huggingface` (sem nome do modelo ou do repositório). |
 | `embedding.throughput` | `device`, `le`, `model`, `precision` | Débito de indexação medido dos modelos de embedding locais ([abaixo](#embedding-throughput)). |
 | `embedding.indexing_seconds` | `device` | Segundos que os modelos de embedding locais passaram a gerar embeddings para indexação, por classe de dispositivo ([abaixo](#indexing-load)). |
@@ -136,11 +136,11 @@ Cada execução de indexação guarda a sua contagem; as execuções registadas 
 
 #### Contagens de hardware {#hardware-counts}
 
-Parte de `state`, apenas contagens, com todas as classes enumeradas, sem nomes nem ids de perfis, modelos ou GPUs:
+Parte de `state`, apenas contagens, com todas as classes enumeradas, sem nomes nem ids de perfis, modelos ou GPU:
 
 | Campo | Contagens |
 |---|---|
-| `chatModelPlacements` | Modelos de conversa locais instalados por definição de colocação: `automatic`, `pinned-gpu`, `pinned-cpu`, `plugin`. |
+| `chatModelPlacements` | Modelos de chat locais instalados por definição de colocação: `automatic`, `pinned-gpu`, `pinned-cpu`, `plugin`. |
 | `embeddingDeviceChoices` | Perfis de embedding locais (ONNX) em utilização por [escolha de hardware](../user-guide/models-and-embeddings#hardware): `default-auto`, `default-cpu`, `default-gpu`, `own-auto`, `own-cpu`, `own-gpu`. |
 | `embeddingDevices` | Os mesmos perfis por classe de dispositivo em que são executados: `cpu` ou `gpu-<vendor>-<kind>` (fabricante `nvidia`, `amd`, `intel`, `other`; tipo `discrete`, `integrated`, `other`). |
 | `embeddingFallbacks` | Os que pretendiam utilizar uma GPU mas não são executados nela, por motivo: `unsupported-os`, `no-directml`, `no-device`, `device-missing`, `load-failed`, `device-lost`, `gpu-memory`. |
@@ -151,7 +151,7 @@ O fornecedor integrado mede as suas chamadas de indexação para a [velocidade d
 Enquanto as estatísticas estão ativadas, guarda também, por hora, modelo, classe de dispositivo e precisão, os fragmentos e o tempo, já como classes. Cada
 hora com pelo menos 64 fragmentos de uma combinação é contada uma vez na sua classe: `le` fragmentos por segundo (2, 5, 10, 20, 50, 100, 200, 500, inf),
 `device` `cpu` ou `gpu-<vendor>-<kind>`, `model` um id de catálogo, `huggingface` ou `custom`, `precision` `int8`, `q4`, `fp16` ou `fp32`. Sem
-nomes nem ids de modelos, repositórios, GPUs ou máquinas. Estas contagens mostram a velocidade a que cada hardware gera embeddings na prática, para que as predefinições e as estimativas possam
+nomes nem ids de modelos, repositórios, GPU ou máquinas. Estas contagens mostram a velocidade a que cada hardware gera embeddings na prática, para que as predefinições e as estimativas possam
 acompanhar as instalações reais. Enquanto as estatísticas estão desativadas, nada é guardado para esse fim (a medição local para a velocidade esperada continua a ser guardada).
 
 #### Carga de indexação {#indexing-load}
@@ -160,20 +160,20 @@ acompanhar as instalações reais. Enquanto as estatísticas estão desativadas,
 (os mesmos valores que a [utilização em tempo real](../user-guide/models-and-embeddings#live-usage) dos cartões dos modelos). Os segundos por classe de dispositivo provêm
 das mesmas somas por hora que o débito. Os minutos provêm dos agregados por minuto do monitor do sistema, que já são guardados (o número máximo de
 execuções do minuto; as linhas por segundo durante a escrita), pelo que estão ausentes quando o monitor do sistema não recolhe dados. Sem nomes de projetos, modelos,
-GPUs, máquinas ou instâncias.
+GPU, máquinas ou instâncias.
 
 #### Colocação de modelos {#model-placement}
 
-Cada carregamento bem-sucedido de um modelo de conversa local guarda a sua colocação como classes no respetivo evento de carregamento; os agregados por hora contam apenas as
+Cada carregamento bem-sucedido de um modelo de chat local guarda a sua colocação como classes no respetivo evento de carregamento; os agregados por hora contam apenas as
 classes, sem o modelo e sem nomes nem ids de dispositivos:
 
 | Dimensão | Valores |
 |---|---|
 | `choice` | O que o administrador escolheu para o modelo: `automatic`, `pinned-gpu`, `pinned-cpu`, `plugin`. |
-| `outcome` | Onde o modelo acabou por ser carregado: `gpu-full`, `gpu-partial` (as restantes camadas na CPU porque o modelo não coube), `gpu-partial-limited` (camadas na GPU limitadas pelo administrador), `cpu-no-fit`, `cpu` (fixado, aceleração por GPU desativada, nenhuma GPU utilizável, uma GPU com falha), `gpu-split` (um plugin distribuiu as camadas por várias GPUs), `multi-instance` (réplicas de um plugin). |
+| `outcome` | Onde o modelo acabou por ser carregado: `gpu-full`, `gpu-partial` (as restantes camadas na CPU porque o modelo não coube), `gpu-partial-limited` (camadas na GPU limitadas pelo administrador), `cpu-no-fit`, `cpu` (fixado, aceleração por GPU desativada, nenhuma GPU utilizável, uma GPU com falha), `gpu-split` (um plugin distribuiu as camadas por várias GPU), `multi-instance` (réplicas de um plugin). |
 | `size` | A memória necessária para o modelo completo, segundo a estimativa da colocação: `0-1gb`, `2-3gb`, `4-7gb`, `8-15gb`, `16-23gb`, `24-47gb`, `48-95gb`, `96gb+`, `unknown`. |
-| `gpus` | GPUs que a colocação podia utilizar no momento do carregamento: `0`, `1`, `2`, `3`, `4+`. |
-| `fit` | Onde teria cabido um modelo que não coube na GPU escolhida, com duas ou mais GPUs utilizáveis: `single`, `free` (a memória livre de todas as GPUs em conjunto), `total` (apenas a sua memória total), `none`; `unknown` nos restantes casos. |
+| `gpus` | GPU que a colocação podia utilizar no momento do carregamento: `0`, `1`, `2`, `3`, `4+`. |
+| `fit` | Onde teria cabido um modelo que não coube na GPU escolhida, com duas ou mais GPU utilizáveis: `single`, `free` (a memória livre de todas as GPU em conjunto), `total` (apenas a sua memória total), `none`; `unknown` nos restantes casos. |
 | `memory` | `free` ou `total`, como em `fit`: apenas estes carregamentos contam em `ai.model_load_fits_combined_gpus`. |
 
 Os recetores aceitam novos contadores e novos campos opcionais sem uma atualização: verificam a gramática das chaves dos contadores e os intervalos de valores, em vez de uma lista
@@ -185,7 +185,7 @@ Com <span class="ci-ui">Incluir a utilização de funcionalidades</span> ativado
 contadores em memória de baixo custo (sem escrita na base de dados por utilização); cada processo (anfitrião web, servidor MCP stdio, comando da CLI) guarda as suas contagens na
 base de dados de gestão a cada cinco minutos e quando termina. O relatório seguinte inclui-as; um relatório reenviado após a perda de uma resposta contém
 exatamente a mesma secção; assim que o recetor confirma a receção, as contagens são eliminadas e começa um novo período. Só são contadas as chaves de uma
-lista de permissões integrada (no máximo 1,024 chaves, cada uma limitada a 1,000,000,000).
+lista de permissões integrada (no máximo 1 024 chaves, cada uma limitada a 1 000 000 000).
 
 | Campo | Conteúdo |
 |---|---|
@@ -211,7 +211,7 @@ Nunca é contado mais nada. Os testes verificam se todas as rotas de páginas, f
 | `theme:` | Quando uma sessão interativa começa, pelo respetivo tema. | `dark`, `light` |
 | `language:` | Quando uma sessão interativa começa, pelo idioma da interface. | `ar`, `de`, `el`, `en`, `es`, `fr`, `it`, `pt`, `tr` |
 
-O modo de implementação, o tipo de base de dados e os idiomas da interface já constam de `installation`; as pesquisas por modo, as execuções de indexação por motivo de início e as respostas de conversa por
+O modo de implementação, o tipo de base de dados e os idiomas da interface já constam de `installation`; as pesquisas por modo, as execuções de indexação por motivo de início e as respostas do chat por
 modelo também constam dos contadores horários; a secção de funcionalidades conta-os independentemente da análise de pedidos.
 
 ### Exemplo {#example}
@@ -374,7 +374,7 @@ uma nova tentativa, ou `null` nos restantes casos). <span class="ci-ui">Atualiza
 
 ## Auditoria {#audit}
 
-Cada alteração consta do [registo de auditoria](./security-and-audit) (destino `usage-statistics`, com o canal `ui`, `api`, `setup` ou `system`):
+Cada alteração consta do [registo de auditoria](./security-and-audit) (alvo `usage-statistics`, com o canal `ui`, `api`, `setup` ou `system`):
 `usage-statistics.enabled` / `.disabled` e `.feature-usage-enabled` / `.feature-usage-disabled` (valor antigo → novo, contagens de funcionalidades
 descartadas), `.sent` / `.send-failed` (cada envio que chegou ao recetor, pelo administrador no caso de <span class="ci-ui">Enviar agora</span>, nos restantes casos
 por `system`; por relatório, o id, as horas, o esquema e as contagens de funcionalidades que foram repostas a zero), `.registered` / `.registration-failed`, `.deleted`

@@ -29,20 +29,20 @@ Enumerar las claves de API del autor de la llamada (administradores: todas las c
 
 **Parámetros**
 
-| Nombre | En | Tipo | Obligatorio | Predeterminado | Descripción |
+| Nombre | Ubicación | Tipo | Obligatorio | Predeterminado | Descripción |
 |---|---|---|---|---|---|
-| `all` | consulta | boolean | no | `false` | Administradores: mostrar las claves de todos los usuarios en lugar de solo las propias. |
+| `all` | consulta | booleano | no | `false` | Administradores: mostrar las claves de todos los usuarios en lugar de solo las propias. |
 
 **Respuestas**
 
 | Estado | Significado | Cuerpo |
 |---|---|---|
-| `200` | OK | `application/json`: array de [`ApiKeyResponse`](#schema-apikeyresponse) |
-| `400` | Bad Request | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `401` | Unauthorized | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `403` | Forbidden | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `404` | Not Found | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `429` | Too Many Requests | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `200` | OK | `application/json`: matriz de [`ApiKeyResponse`](#schema-apikeyresponse) |
+| `400` | Solicitud incorrecta | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `401` | No autorizado | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `403` | Prohibido | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `404` | No encontrado | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `429` | Demasiadas solicitudes | `application/problem+json`: [detalles del problema](../errors#the-format) |
 
 **Ejemplo**
 
@@ -64,9 +64,9 @@ Crear una clave de API de solo lectura. El secreto se devuelve una sola vez.
 
 **Parámetros**
 
-| Nombre | En | Tipo | Obligatorio | Predeterminado | Descripción |
+| Nombre | Ubicación | Tipo | Obligatorio | Predeterminado | Descripción |
 |---|---|---|---|---|---|
-| `X-Requested-With` | encabezado | string, one of `ContextIndex` | sí | `ContextIndex` | Protección CSRF de la sesión del navegador: las solicitudes que modifican el estado deben enviar exactamente este encabezado y este valor (ya rellenados aquí). |
+| `X-Requested-With` | encabezado | cadena, uno de los valores `ContextIndex` | sí | `ContextIndex` | Protección CSRF de la sesión del navegador: las solicitudes que modifican el estado deben enviar exactamente este encabezado y este valor (ya rellenados aquí). |
 
 **Cuerpo de la solicitud** (obligatorio)
 
@@ -91,11 +91,11 @@ Ejemplo (Clave para una canalización de CI, un proyecto, 90 días):
 | Estado | Significado | Cuerpo |
 |---|---|---|
 | `200` | OK | `application/json`: [`CreatedApiKeyResponse`](#schema-createdapikeyresponse) |
-| `400` | Bad Request | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `401` | Unauthorized | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `403` | Forbidden | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `404` | Not Found | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `429` | Too Many Requests | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `400` | Solicitud incorrecta | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `401` | No autorizado | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `403` | Prohibido | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `404` | No encontrado | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `429` | Demasiadas solicitudes | `application/problem+json`: [detalles del problema](../errors#the-format) |
 
 **Ejemplo**
 
@@ -121,21 +121,21 @@ Revocar una clave de API de inmediato.
 
 **Parámetros**
 
-| Nombre | En | Tipo | Obligatorio | Predeterminado | Descripción |
+| Nombre | Ubicación | Tipo | Obligatorio | Predeterminado | Descripción |
 |---|---|---|---|---|---|
-| `id` | ruta | string (uuid) | sí |  | Id de la clave de API (id en la lista de claves; no el secreto). |
-| `X-Requested-With` | encabezado | string, one of `ContextIndex` | sí | `ContextIndex` | Protección CSRF de la sesión del navegador: las solicitudes que modifican el estado deben enviar exactamente este encabezado y este valor (ya rellenados aquí). |
+| `id` | ruta | cadena (uuid) | sí |  | Id de la clave de API (id en la lista de claves; no el secreto). |
+| `X-Requested-With` | encabezado | cadena, uno de los valores `ContextIndex` | sí | `ContextIndex` | Protección CSRF de la sesión del navegador: las solicitudes que modifican el estado deben enviar exactamente este encabezado y este valor (ya rellenados aquí). |
 
 **Respuestas**
 
 | Estado | Significado | Cuerpo |
 |---|---|---|
-| `204` | No Content | Sin cuerpo |
-| `400` | Bad Request | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `401` | Unauthorized | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `403` | Forbidden | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `404` | Not Found | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `429` | Too Many Requests | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `204` | Sin contenido | Sin cuerpo |
+| `400` | Solicitud incorrecta | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `401` | No autorizado | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `403` | Prohibido | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `404` | No encontrado | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `429` | Demasiadas solicitudes | `application/problem+json`: [detalles del problema](../errors#the-format) |
 
 **Ejemplo**
 
@@ -154,33 +154,33 @@ Los objetos JSON de las solicitudes y respuestas de esta página. Los nombres de
 
 | Propiedad | Tipo | Obligatorio | Descripción |
 |---|---|---|---|
-| `id` | string (uuid) | sí |  |
-| `name` | string | sí |  |
-| `prefix` | string | sí |  |
-| `ownerUserId` | string | sí |  |
-| `projectIds` | array of string | sí |  |
-| `createdAt` | string (date-time) | sí |  |
-| `expiresAt` | string (date-time), nullable | sí |  |
-| `lastUsedAt` | string (date-time), nullable | sí |  |
-| `revokedAt` | string (date-time), nullable | sí |  |
+| `id` | cadena (uuid) | sí |  |
+| `name` | cadena | sí |  |
+| `prefix` | cadena | sí |  |
+| `ownerUserId` | cadena | sí |  |
+| `projectIds` | matriz de cadenas | sí |  |
+| `createdAt` | cadena (date-time) | sí |  |
+| `expiresAt` | cadena (date-time), admite null | sí |  |
+| `lastUsedAt` | cadena (date-time), admite null | sí |  |
+| `revokedAt` | cadena (date-time), admite null | sí |  |
 
 ### `CreateApiKeyRequest` {#schema-createapikeyrequest}
 
 | Propiedad | Tipo | Obligatorio | Descripción |
 |---|---|---|---|
-| `name` | string | sí |  |
-| `projectIds` | array of string, nullable | sí |  |
-| `expiresInDays` | integer (int32), nullable | sí |  |
+| `name` | cadena | sí |  |
+| `projectIds` | matriz de cadenas, admite null | sí |  |
+| `expiresInDays` | entero (int32), admite null | sí |  |
 
 ### `CreatedApiKeyResponse` {#schema-createdapikeyresponse}
 
 | Propiedad | Tipo | Obligatorio | Descripción |
 |---|---|---|---|
-| `id` | string (uuid) | sí |  |
-| `name` | string | sí |  |
-| `prefix` | string | sí |  |
-| `secret` | string | sí |  |
-| `expiresAt` | string (date-time), nullable | sí |  |
-| `projectIds` | array of string | sí |  |
+| `id` | cadena (uuid) | sí |  |
+| `name` | cadena | sí |  |
+| `prefix` | cadena | sí |  |
+| `secret` | cadena | sí |  |
+| `expiresAt` | cadena (date-time), admite null | sí |  |
+| `projectIds` | matriz de cadenas | sí |  |
 
 {/* END GENERATED API REFERENCE */}

@@ -1,23 +1,31 @@
-/* The expected indexing speed of a model: one compact row per device (name, a bar relative to the fastest device, speed and time, badges).
-   The rows wrap on narrow screens; the bar has no animation (nothing moves, so reduced motion needs no variant). */
+/* The expected indexing speed of a model. The device list is a size container: on wide cards one row per device (name, a bar relative to
+   the fastest device, speed and time, then the badges), on narrow ones the speed and time go below the name and the badges wrap after
+   them. The speed never shrinks below its text and the badges never sit on top of it. The bar has no animation (reduced motion needs no
+   variant). */
 .ci-esp { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
 .ci-esp-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; min-width: 0; }
 .ci-esp-title { font-weight: 600; color: var(--ci-text-2); }
-.ci-esp-list { display: flex; flex-direction: column; gap: 4px; margin: 0; padding: 0; list-style: none; }
+.ci-esp-line { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; min-width: 0; }
+.ci-esp-devices { display: flex; flex-direction: column; gap: 6px; min-width: 0; container-type: inline-size; }
+.ci-esp-list { display: flex; flex-direction: column; gap: 6px; margin: 0; padding: 0; list-style: none; }
 .ci-esp-row {
-    display: grid; grid-template-columns: minmax(9rem, 14rem) minmax(3rem, 6rem) minmax(0, auto) minmax(0, 1fr); align-items: center; gap: 2px 10px;
-    min-width: 0;
+    display: grid; grid-template-columns: minmax(8rem, 13rem) minmax(3rem, 6rem) max-content minmax(0, 1fr); align-items: center;
+    gap: 2px 10px; min-width: 0;
 }
 .ci-esp-name { display: inline-flex; align-items: center; gap: 4px; min-width: 0; overflow-wrap: anywhere; }
 .ci-esp-bar { display: block; block-size: 6px; border-radius: 99px; background: var(--ci-track); overflow: hidden; }
 .ci-esp-bar > span { display: block; block-size: 100%; border-radius: 99px; background: var(--ci-chart-1); opacity: 0.6; }
 .ci-esp-bar > span.is-fastest { opacity: 1; }
+/* Wide: the value and the badges are grid cells of the row. */
+.ci-esp-meta { display: contents; }
 .ci-esp-value { white-space: nowrap; font-variant-numeric: tabular-nums; }
 .ci-esp-tags { display: inline-flex; flex-wrap: wrap; gap: 4px; min-width: 0; }
 .ci-esp-compact { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; min-width: 0; }
 .ci-esp-unavailable { grid-column: 2 / -1; overflow-wrap: anywhere; }
 
-@media (max-width: 640px) {
+/* Narrow: name and bar in the first line; speed, time and badges below (the badges wrap under the speed when there is no room). */
+@container (max-width: 39.99rem) {
     .ci-esp-row { grid-template-columns: minmax(0, 1fr) minmax(3rem, 5rem); }
-    .ci-esp-value, .ci-esp-tags, .ci-esp-unavailable { grid-column: 1 / -1; }
+    .ci-esp-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; grid-column: 1 / -1; min-width: 0; }
+    .ci-esp-unavailable { grid-column: 1 / -1; }
 }

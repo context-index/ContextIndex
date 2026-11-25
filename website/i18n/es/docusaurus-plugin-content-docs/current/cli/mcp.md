@@ -27,12 +27,12 @@ El comando no tiene opciones propias. Normalmente no lo ejecutará usted en un t
 
 El servidor también envía **instrucciones** al cliente al iniciarse, que indican al agente por dónde empezar:
 
-> ContextIndex proporciona conocimiento de solo lectura, respaldado por las fuentes, sobre proyectos de software indexados (documentación, código fuente, esquemas
-> de bases de datos y sus relaciones). Empiece con search_knowledge; abra el texto completo con get_document; utilice get_table_details,
-> get_entity_relationships, trace_dependencies y analyze_impact para consultas estructurales. Para consultar subproyectos, soluciones, espacios de trabajo,
-> módulos, capas y la organización de un proyecto, llame a get_project_structure (get_project_information enumera carpetas de origen, no
-> subproyectos). Los resultados citan el proyecto, la ruta y los números de línea. Certeza de la relación: verificado (demostrado por un analizador sintáctico o compilador),
-> documentado (indicado en la documentación), inferido (potencial; solo cuando includeInferred=true).
+> ContextIndex provides read-only, source-backed knowledge about indexed software projects (documentation, source code, database
+> schemas and their relationships). Start with search_knowledge; open full text with get_document; use get_table_details,
+> get_entity_relationships, trace_dependencies and analyze_impact for structural questions. For sub-projects, solutions, workspaces,
+> modules, layers and how a project is organized call get_project_structure (get_project_information lists source folders, not
+> sub-projects). Results cite project, path and line numbers. Relationship certainty: verified (proven by a parser/compiler),
+> documented (stated in documentation), inferred (potential; only when includeInferred=true).
 
 ## Requisitos {#requirements}
 
@@ -86,9 +86,9 @@ Para realizar pruebas reales, utilice un cliente MCP o MCP Inspector con el coma
 
 | Mensaje (stderr) | Causa | Solución |
 |---|---|---|
-| <span class="ci-msg">error: ContextIndex no está inicializado en este directorio de datos o base de datos. Inicie el host web una vez o ejecute «contextindex migrate»; el servidor MCP por stdio nunca crea ni modifica una base de datos.</span> | El directorio de datos (o la base de datos configurada) está vacío. A menudo, el cliente inicia el servidor con un usuario o un directorio de datos distinto del que utiliza la aplicación web. | Compruebe la carpeta con `contextindex info` en el mismo entorno; establezca `ContextIndex__DataDirectory` en la configuración del cliente. En una instalación nueva, ejecute la aplicación web una vez o ejecute `contextindex migrate`. |
-| <span class="ci-msg">error: El esquema de la base de datos es anterior al de esta versión de ContextIndex (&lt;version&gt;; migraciones pendientes: &lt;list&gt;). El servidor MCP por stdio nunca actualiza bases de datos: inicie el host web o ejecute «contextindex migrate».</span> | La CLI se actualizó antes que la base de datos. | Inicie la nueva aplicación web o ejecute [`contextindex migrate`](./migrate.md). |
-| <span class="ci-msg">error: La base de datos de gestión se actualizó con una versión más reciente de ContextIndex: …</span> | La CLI es anterior a la base de datos. | Utilice la CLI de la versión instalada (actualice la ruta en la configuración del cliente). |
+| <span class="ci-msg">error: ContextIndex is not initialized in this data directory/database. Start the web host once or run 'contextindex migrate'; the stdio MCP server never creates or changes a database.</span> | El directorio de datos (o la base de datos configurada) está vacío. A menudo, el cliente inicia el servidor con un usuario o un directorio de datos distinto del que utiliza la aplicación web. | Compruebe la carpeta con `contextindex info` en el mismo entorno; establezca `ContextIndex__DataDirectory` en la configuración del cliente. En una instalación nueva, ejecute la aplicación web una vez o ejecute `contextindex migrate`. |
+| <span class="ci-msg">error: The database schema is older than this ContextIndex version (&lt;version&gt;; pending migrations: &lt;list&gt;). The stdio MCP server never upgrades databases: start the web host or run 'contextindex migrate'.</span> | La CLI se actualizó antes que la base de datos. | Inicie la nueva aplicación web o ejecute [`contextindex migrate`](./migrate.md). |
+| <span class="ci-msg">error: The management database was upgraded by a newer ContextIndex version: …</span> | La CLI es anterior a la base de datos. | Utilice la CLI de la versión instalada (actualice la ruta en la configuración del cliente). |
 
 Los tres finalizan el proceso con el código de salida `2`; el cliente suele informar de que el servidor se ha cerrado o no se ha podido iniciar y muestra las
 líneas de stderr en su registro de MCP.

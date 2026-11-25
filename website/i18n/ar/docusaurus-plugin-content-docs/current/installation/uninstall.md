@@ -1,11 +1,11 @@
 ---
 title: "إزالة التثبيت"
-description: "إزالة ContextIndex: إيقافه، وإزالة البرنامج، وتحديد مصير مجلد البيانات والنماذج والنسخ الاحتياطية وقواعد بيانات PostgreSQL ووحدات تخزين Docker."
+description: "إزالة ContextIndex: إيقافه، وإزالة البرنامج، وتحديد مصير دليل البيانات والنماذج والنسخ الاحتياطية وقواعد بيانات PostgreSQL ووحدات تخزين Docker."
 ---
 
 تتكوّن إزالة تثبيت ContextIndex من جزأين مستقلين: إزالة **البرنامج** (مجلد أو حاوية)، وإزالة
-**البيانات** إذا أردت (مجلد البيانات وقواعد بيانات PostgreSQL ووحدات تخزين Docker). يمكنك إزالة البرنامج في أي وقت دون فقدان البيانات:
-فعند تثبيته لاحقًا باستخدام مجلد البيانات نفسه، تتابع من حيث توقفت. **لا تُمس مجلدات المصادر مطلقًا**: فقد اكتفى ContextIndex
+**البيانات** إذا أردت (دليل البيانات وقواعد بيانات PostgreSQL ووحدات تخزين Docker). يمكنك إزالة البرنامج في أي وقت دون فقدان البيانات:
+فعند تثبيته لاحقًا باستخدام دليل البيانات نفسه، تتابع من حيث توقفت. **لا تُمس مجلدات المصادر مطلقًا**: فقد اكتفى ContextIndex
 بقراءتها.
 
 :::tip[أنشئ نسخة احتياطية أولًا إذا كنت قد تعود إلى استخدامه]
@@ -20,9 +20,9 @@ description: "إزالة ContextIndex: إيقافه، وإزالة البرنا�
 |---|---|
 | التشغيل اليدوي | أغلق نافذة وحدة التحكم أو اضغط على <kbd>Ctrl</kbd>+<kbd>C</kbd>. |
 | مهمة مجدولة في Windows | `Stop-ScheduledTask ContextIndex; Unregister-ScheduledTask ContextIndex -Confirm:$false` (وكذلك `'ContextIndex backup'` إذا أنشأتها) |
-| خدمة Windows | نفّذ `contextindex service uninstall` في طرفية بصلاحيات المسؤول (يُوقف الخدمة ويزيلها؛ ويُحتفظ بمجلد البيانات `C:\ProgramData\ContextIndex`). إذا أعددت الخدمة باستخدام برنامج تغليف، فأزلها بأدوات ذلك البرنامج. |
+| خدمة Windows | نفّذ `contextindex service uninstall` في طرفية بصلاحيات المسؤول (يُوقف الخدمة ويزيلها؛ ويُحتفظ بدليل البيانات `C:\ProgramData\ContextIndex`). إذا أعددت الخدمة باستخدام برنامج تغليف، فأزلها بأدوات ذلك البرنامج. |
 | خدمة مستخدم في Linux | `systemctl --user disable --now contextindex; rm ~/.config/systemd/user/contextindex.service` |
-| خدمة نظام في Linux | `sudo contextindex service uninstall`، أو يدويًا باستخدام `sudo systemctl disable --now contextindex; sudo rm /etc/systemd/system/contextindex.service; sudo systemctl daemon-reload`. يبقى مستخدم الخدمة `contextindex` والمجلد `/var/lib/contextindex`: نفّذ `sudo userdel contextindex`، واحذف مجلد البيانات كما هو موضح أدناه. |
+| خدمة نظام في Linux | `sudo contextindex service uninstall`، أو يدويًا باستخدام `sudo systemctl disable --now contextindex; sudo rm /etc/systemd/system/contextindex.service; sudo systemctl daemon-reload`. يبقى مستخدم الخدمة `contextindex` والمجلد `/var/lib/contextindex`: نفّذ `sudo userdel contextindex`، واحذف دليل البيانات كما هو موضح أدناه. |
 | وكيل تشغيل في macOS | `launchctl bootout gui/$(id -u)/org.contextindex.web; rm ~/Library/LaunchAgents/org.contextindex.web.plist` (في النموذج المرفق بالأرشيف: `local.contextindex` و`local.contextindex.plist`) |
 | Docker | `docker compose -f compose.release.yaml down` (أضف ملف PostgreSQL التكميلي إذا كنت تستخدمه) |
 
@@ -50,21 +50,21 @@ description: "إزالة ContextIndex: إيقافه، وإزالة البرنا�
 
 :::danger[لا يمكن التراجع عن هذا الإجراء]
 
-تؤدي إزالة مجلد البيانات إلى حذف جميع المستخدمين ومفاتيح API والإعدادات والمشاريع والفهارس والنماذج المنزّلة و**النسخ الاحتياطية** المخزّنة
+تؤدي إزالة دليل البيانات إلى حذف جميع المستخدمين ومفاتيح API والإعدادات والمشاريع والفهارس والنماذج المنزّلة و**النسخ الاحتياطية** المخزّنة
 فيه، وكذلك حلقة المفاتيح التي تفك تشفيرها. لا يمكن فك تشفير النسخ الاحتياطية المخزّنة في مكان آخر دون نسخة من حلقة المفاتيح تلك.
 
 :::
 
-### مجلد البيانات {#the-data-directory}
+### دليل البيانات {#the-data-directory}
 
-| المنصة | مجلد البيانات الافتراضي |
+| المنصة | دليل البيانات الافتراضي |
 |---|---|
 | Windows | `%LOCALAPPDATA%\ContextIndex` |
 | macOS | `~/Library/Application Support/ContextIndex` |
 | Linux | `$XDG_DATA_HOME/contextindex` أو `~/.local/share/contextindex` (`/var/lib/contextindex` في بنية مجلدات الخادم) |
 | موقع آخر | الموقع الذي كان يشير إليه `ContextIndex__DataDirectory` أو `CONTEXTINDEX_DATA` |
 
-يعرض `contextindex info` مجلد البيانات قبل إزالة البرنامج. يحتوي المجلد على ما يلي:
+يعرض `contextindex info` دليل البيانات قبل إزالة البرنامج. يحتوي المجلد على ما يلي:
 
 | المجلد أو الملف | المحتوى | الحجم |
 |---|---|---|
@@ -75,7 +75,7 @@ description: "إزالة ContextIndex: إيقافه، وإزالة البرنا�
 | `keys/`، `database.json` | حلقة المفاتيح واختيار قاعدة البيانات | صغير جدًا |
 | `git-mirrors/`، `plugins/`، `plugin-data/`، `plugin-native/`، `reports/`، `updates/`، `certificates/`، `locks/` | نسخ مرآة من المستودعات البعيدة، ومكوّنات إضافية، وتقارير، وأرشيفات التحديثات المنزّلة، وشهادات، وملفات قفل | متغيّر |
 
-يمكن ضبط بعض المواقع خارج مجلد البيانات؛ تحقّق في إعداداتك من `ContextIndex:Chat:ModelsDirectory`،
+يمكن ضبط بعض المواقع خارج دليل البيانات؛ تحقّق في إعداداتك من `ContextIndex:Chat:ModelsDirectory`،
 و`ContextIndex:Storage:SqliteDirectory`، و`ContextIndex:Database:Migrations:BackupDirectory`، و`ContextIndex:Updates:DownloadDirectory`،
 و`ContextIndex:Plugins:Directory`.
 
@@ -95,7 +95,7 @@ rm -rf ~/Library/Application\ Support/ContextIndex
 
 ### قواعد بيانات PostgreSQL {#postgresql-databases}
 
-عند استخدام PostgreSQL، تكون البيانات على الخادم، لا في مجلد البيانات. اعرض قائمة قواعد البيانات الخاصة بهذا التثبيت:
+عند استخدام PostgreSQL، تكون البيانات على الخادم، لا في دليل البيانات. اعرض قائمة قواعد البيانات الخاصة بهذا التثبيت:
 
 ```sql
 SELECT datname FROM pg_database WHERE datname = 'contextindex' OR datname LIKE 'ci\_%';
@@ -136,4 +136,4 @@ docker compose -f compose.release.yaml -f compose.release.postgres.yaml down --v
 ## صفحات ذات صلة {#related-pages}
 
 - [النسخ الاحتياطي والاستعادة](./backup-and-restore)
-- [مجلد البيانات](../administration/data-directory)
+- [دليل البيانات](../administration/data-directory)

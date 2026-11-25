@@ -1,23 +1,23 @@
 ---
 title: "Docker ve Docker Compose"
-description: "ContextIndex'i bir konteynerde çalıştırın: imaj, SQLite ve pgvector destekli PostgreSQL için Compose dosyaları, tüm .env değişkenleri, özel PostgreSQL rolü, bağlantı noktaları, birimler, kaynaklar, modeller, yedekler ve sorunlar."
+description: "ContextIndex'i bir kapsayıcıda çalıştırın: görüntü, SQLite ve pgvector destekli PostgreSQL için Compose dosyaları, tüm .env değişkenleri, özel PostgreSQL rolü, bağlantı noktaları, birimler, kaynaklar, modeller, yedekler ve sorunlar."
 ---
 
-Konteyner imajı web sunucusunu (arayüz, API, uzak MCP, arka planda dizinleme) çalıştırır ve CLI içerir. Depoda dört
+Kapsayıcı görüntüsü web sunucusunu (arayüz, API, uzak MCP, arka planda dizinleme) çalıştırır ve CLI içerir. Depoda dört
 Compose dosyası bulunur:
 
 | Dosya | Kullanım |
 |---|---|
-| `compose.release.yaml` | Sürümü açıkça belirtilmiş, SQLite kullanan, güvenliği sıkılaştırılmış (salt okunur kök dosya sistemi, Linux yetenekleri yok) **yayımlanmış** bir imaj. Günlük kullanım için. |
+| `compose.release.yaml` | Sürümü açıkça belirtilmiş, SQLite kullanan, güvenliği sıkılaştırılmış (salt okunur kök dosya sistemi, Linux yetenekleri yok) **yayımlanmış** bir görüntü. Günlük kullanım için. |
 | `compose.release.postgres.yaml` | `compose.release.yaml` için ek yapılandırma: özel bir uygulama rolüyle pgvector destekli PostgreSQL. |
-| `compose.yaml` | **Kaynaktan derlenen** imaj (`docker/Dockerfile`), SQLite. Geliştirme ve testler için. |
+| `compose.yaml` | **Kaynaktan derlenen** görüntü (`docker/Dockerfile`), SQLite. Geliştirme ve testler için. |
 | `compose.postgres.yaml` | `compose.yaml` için ek yapılandırma: pgvector destekli PostgreSQL. |
 
 PostgreSQL ek yapılandırmaları, depodaki `docker/postgres/initdb/10-contextindex.sh` başlatma betiğini bağlar: `docker/`
 klasörünü Compose dosyalarının yanında tutun. Tüm dosyaları doğru konuma yerleştirmenin en kolay yolu, sürümün kaynak arşivini
 (veya deponun ilgili sürüm etiketindeki bir klonunu) kullanmaktır.
 
-## İmaj {#the-image}
+## Görüntü {#the-image}
 
 | Özellik | Değer |
 |---|---|
@@ -25,17 +25,17 @@ klasörünü Compose dosyalarının yanında tutun. Tüm dosyaları doğru konum
 | Platformlar | `linux/amd64`, `linux/arm64` |
 | Temel | `mcr.microsoft.com/dotnet/aspnet:11.0` (Ubuntu 26.04), özet değeriyle sabitlenmiş |
 | Kullanıcı | root olmayan `app` kullanıcısı (UID 1654) |
-| Bağlantı noktası | Konteynerde `8080` (`ASPNETCORE_URLS=http://+:8080`) |
+| Bağlantı noktası | Kapsayıcıda `8080` (`ASPNETCORE_URLS=http://+:8080`) |
 | Veriler | `/data` birimi (`ContextIndex__DataDirectory=/data`) |
 | Mod | `ContextIndex__DeploymentMode=Local` |
 | Paketler | `git`, `curl` (sağlık kontrolü), `libgomp1` (yerel yapay zekâ sohbeti) |
 | Sağlık kontrolü | Her 30 saniyede bir `curl -fsS http://localhost:8080/health` |
 | CLI | Aynı veri dizinini kullanan `contextindex` (`/usr/local/bin/contextindex`) |
 
-Yerel yapay zekâ sohbeti konteynerde **CPU üzerinde** çalışır: imajda Vulkan yükleyicisi ve GPU sürücüsü bulunmaz; GPU'nun
-konteynere doğrudan aktarılması desteklenmez. Embedding'ler de CPU üzerinde çalışır.
+Yerel yapay zekâ sohbeti kapsayıcıda **CPU üzerinde** çalışır: görüntüde Vulkan yükleyicisi ve GPU sürücüsü bulunmaz; GPU'nun
+kapsayıcıya doğrudan aktarılması desteklenmez. Embedding'ler de CPU üzerinde çalışır.
 
-Yayımlanmış bir imajı kullanmadan önce doğrulayın (isteğe bağlı):
+Yayımlanmış bir görüntüyü kullanmadan önce doğrulayın (isteğe bağlı):
 
 ```bash
 gh attestation verify oci://ghcr.io/<owner>/contextindex:<version> --repo <owner>/<repository>
@@ -68,7 +68,7 @@ CONTEXTINDEX_VERSION=<version>
       - /home/me/docs:/sources/docs:ro
 ```
 
-Ardından ContextIndex'te ana makinenin yolları yerine **konteyner yollarını** (`/sources/shop`) kaydedin.
+Ardından ContextIndex'te ana makinenin yolları yerine **kapsayıcı yollarını** (`/sources/shop`) kaydedin.
 
 ### 3. Başlatın {#3-start}
 
@@ -77,14 +77,14 @@ docker compose -f compose.release.yaml up -d
 docker compose -f compose.release.yaml logs contextindex        # the one-time setup token
 ```
 
-**http://127.0.0.1:5184** adresini açın. İstekler konteynere Docker'ın bağlantı noktası eşlemesi üzerinden ulaştığı için hiçbir zaman yerel sayılmaz:
+**http://127.0.0.1:5184** adresini açın. İstekler kapsayıcıya Docker'ın bağlantı noktası eşlemesi üzerinden ulaştığı için hiçbir zaman yerel sayılmaz:
 ilk çalıştırma kurulumu, her ilk çalıştırma kurulumunda olduğu gibi kurulum token'ını ister. Token'ı çerçeveli başlık alanından veya
 `ContextIndex has no users yet. First-run setup token: XXXXX-XXXXX-XXXXX-XXXXX (valid until …)` günlük satırından kopyalayın. Token 30 dakika geçerlidir;
 yeni bir token için kurulum sayfasında <span class="ci-ui">Yeni token iste</span> seçeneğini kullanın veya
 `docker compose -f compose.release.yaml exec contextindex contextindex setup-token --new` komutunu çalıştırın (önceki token artık çalışmaz).
 [Kurulum token'ı](../getting-started/first-run-setup#the-setup-token) bölümüne bakın.
 
-Veya tarayıcı kullanmadan konteynerde yönetici oluşturun:
+Veya tarayıcı kullanmadan kapsayıcıda yönetici oluşturun:
 
 ```bash
 docker compose -f compose.release.yaml exec contextindex contextindex setup-admin admin
@@ -113,16 +113,16 @@ Modeller kendilerine ait `contextindex-models` biriminde saklanır; böylece ver
 
 :::danger[Bağlantı noktaları: yanlışlıkla tüm arayüzlerde yayımlamayın]
 
-Konteynerin içindeki sunucu, konteynerin tüm arayüzlerini dinler (bağlantı noktası yayımlamak için gereklidir). **Ana makinenin**
+Kapsayıcının içindeki sunucu, kapsayıcının tüm arayüzlerini dinler (bağlantı noktası yayımlamak için gereklidir). **Ana makinenin**
 neleri erişime açacağını bağlantı noktası eşlemesi belirler: `docker run -p 8080:8080 …` komutu ContextIndex'i ana makinenin **tüm**
 arayüzlerinde yayımlar ve Docker'ın kendi güvenlik duvarı kuralları, `ufw` gibi ana makine güvenlik duvarlarını atlar. Compose dosyalarında
-olduğu gibi her zaman geri döngü adresine bağlayın (`-p 127.0.0.1:5184:8080`) ve ekip kullanımı için önüne HTTPS kullanan bir ters vekil yerleştirin.
+olduğu gibi her zaman geri döngü adresine bağlayın (`-p 127.0.0.1:5184:8080`) ve ekip kullanımı için önüne HTTPS kullanan bir ters proxy yerleştirin.
 
 :::
 
 ## PostgreSQL: `compose.release.postgres.yaml` {#postgresql-composereleasepostgresyaml}
 
-Ek yapılandırma, bir `postgres` hizmeti (özet değeriyle sabitlenmiş, `0.8.7-pg17` sürümündeki resmî `pgvector/pgvector` imajı) ekler ve
+Ek yapılandırma, bir `postgres` hizmeti (özet değeriyle sabitlenmiş, `0.8.7-pg17` sürümündeki resmî `pgvector/pgvector` görüntüsü) ekler ve
 ContextIndex'in yönetim veritabanını bu hizmete yönlendirir.
 
 ### `.env` dosyası {#the-env-file}
@@ -139,7 +139,7 @@ Parolaları örneğin `openssl rand -hex 24` komutuyla oluşturun. İkisi de ger
 
 | Değişken | Varsayılan | Anlamı |
 |---|---|---|
-| `CONTEXTINDEX_IMAGE` | – (gerekli) | İmaj adı, örneğin `ghcr.io/<owner>/contextindex` |
+| `CONTEXTINDEX_IMAGE` | – (gerekli) | Görüntü adı, örneğin `ghcr.io/<owner>/contextindex` |
 | `CONTEXTINDEX_VERSION` | – (gerekli) | Açıkça belirtilmiş bir sürüm; hiçbir zaman `latest` değil |
 | `CONTEXTINDEX_PORT` | `5184` | Ana makinenin geri döngü arayüzündeki bağlantı noktası |
 | `CONTEXTINDEX_DB_PASSWORD` | – (gerekli) | ContextIndex'in bağlantı kurarken kullandığı **uygulama rolünün** parolası |
@@ -178,7 +178,7 @@ birimde bir daha çalışmaz.
 
 Önceki Compose dosyalarıyla oluşturulmuş birimlerde uygulama rolü yoktur: bu birimlerde ContextIndex, `contextindex` süper kullanıcısı olarak bağlanır.
 Çalışmaya devam ederler. Bunları ayrı bir uygulama rolüne geçirmek için
-[Sürüm yükseltme → Docker'da PostgreSQL: özel bir uygulama rolüne geçiş](./upgrading#postgresql-in-docker-switch-to-a-dedicated-application-role) bölümündeki adımları izleyin.
+[Yükseltme → Docker'da PostgreSQL: özel bir uygulama rolüne geçiş](./upgrading#postgresql-in-docker-switch-to-a-dedicated-application-role) bölümündeki adımları izleyin.
 
 :::
 
@@ -199,9 +199,9 @@ kaydedene kadar yeni projeler için `/data` içinde SQLite veritabanları oluşt
 
 <span class="ci-ui">Bağlantıyı test et</span> seçeneğini seçin: her kontrolde <span class="ci-ui">Doğrulandı</span> yazmalıdır (TLS devre dışıyken TLS kontrolünde
 <span class="ci-ui">Bilinmiyor – test edilmedi</span> yazar). Ardından aynı sayfada yeni projeler için varsayılan olarak PostgreSQL'i seçin.
-[pgvector destekli PostgreSQL](./postgresql) ve [PostgreSQL bağlantı kontrolleri başarısız oluyor](../troubleshooting/postgresql-connection) bölümlerine bakın.
+[pgvector ile PostgreSQL](./postgresql) ve [PostgreSQL bağlantı denetimleri başarısız oluyor](../troubleshooting/postgresql-connection) bölümlerine bakın.
 
-PostgreSQL bağlantı noktası ana makinede yayımlanmaz. Sunucuyu konteyner üzerinden yönetin:
+PostgreSQL bağlantı noktası ana makinede yayımlanmaz. Sunucuyu kapsayıcı üzerinden yönetin:
 
 ```bash
 docker compose $F exec postgres psql -U postgres -d contextindex
@@ -215,16 +215,16 @@ docker compose -f compose.yaml -f compose.postgres.yaml up --build -d     # Post
 docker compose logs contextindex                                          # the setup token
 ```
 
-`compose.yaml` dosyası, `docker/Dockerfile` dosyasını derleyerek `contextindex:local` imajını oluşturur ve `127.0.0.1:5184` adresinde yayımlar.
+`compose.yaml` dosyası, `docker/Dockerfile` dosyasını derleyerek `contextindex:local` görüntüsünü oluşturur ve `127.0.0.1:5184` adresinde yayımlar.
 Güvenlik sıkılaştırma seçenekleri ve ayrı bir model birimi yoktur; geliştirme ve testler için kullanın.
 
 ## Kaynaklar ve Git {#sources-and-git}
 
-- Kaynakları **salt okunur** olarak (`:ro`) bağlayın ve konteyner yollarını (`/sources/...`) kaydedin.
-- Git, dosyaları konteyner kullanıcısından (UID 1654) farklı bir kullanıcıya ait olan depoları "dubious ownership" mesajıyla reddeder.
-  Bu durumda çalışma ağacı klasörü düz dosyalar olarak okunur (dal, işleme veya işlenmemiş değişiklik işareti olmadan). Konteyneri
+- Kaynakları **salt okunur** olarak (`:ro`) bağlayın ve kapsayıcı yollarını (`/sources/...`) kaydedin.
+- Git, dosyaları kapsayıcı kullanıcısından (UID 1654) farklı bir kullanıcıya ait olan depoları "dubious ownership" mesajıyla reddeder.
+  Bu durumda çalışma ağacı klasörü düz dosyalar olarak okunur (dal, commit veya commit edilmemiş değişiklik işareti olmadan). Kapsayıcıyı
   sahibinin UID değeriyle çalıştırın (hizmette `user: "1000:1000"`) veya **yalnızca güvenilir depolar için** hizmetin
-  `environment` bölümüne `CONTEXTINDEX_GIT_TRUST_ALL_REPOSITORIES: "true"` ekleyin. İmaj bu ayarı belirlemez.
+  `environment` bölümüne `CONTEXTINDEX_GIT_TRUST_ALL_REPOSITORIES: "true"` ekleyin. Görüntü bu ayarı belirlemez.
 - İzleme modu, ana makineden dosya sistemi olayları gerektirir. Docker Desktop'ta (Windows, macOS) bağlanan ana makine klasörleri bu olayları güvenilir biçimde iletmeyebilir;
   burada *Aralık* modunu kullanın.
 
@@ -238,18 +238,18 @@ Yapılandırma anahtarları, ayırıcı olarak `__` kullanan, `contextindex` hiz
       ContextIndex__Chat__Allowed: "false"          # example: remove the AI chat
 ```
 
-Konteynerdeki CLI (`docker compose exec contextindex contextindex …`) aynı değişkenleri görür. Yerel modda
-`localhost` ve `127.0.0.1` dışındaki ana bilgisayar adları için `AllowedHosts` ayarını belirleyin. Bir ekip sunucusu, ters vekil arkasında Merkezi modda çalışır:
+Kapsayıcıdaki CLI (`docker compose exec contextindex contextindex …`) aynı değişkenleri görür. Yerel modda
+`localhost` ve `127.0.0.1` dışındaki ana bilgisayar adları için `AllowedHosts` ayarını belirleyin. Bir ekip sunucusu, ters proxy arkasında Merkezi modda çalışır:
 [Dağıtım modları](../administration/deployment-modes) bölümüne bakın.
 
 ## Sürüm yükseltmeleri, yedekler ve güncellemeler {#upgrades-backups-and-updates}
 
 - **Sürüm yükseltme:** `CONTEXTINDEX_VERSION` değerini yeni sürüme ayarlayın, `pull` ve `up -d` komutlarını çalıştırın. SQLite başlangıçta yedeklenir ve sürümü yükseltilir;
-  PostgreSQL için önce `pg_dump` ve `contextindex migrate --confirm-backup` gerekir. [Sürüm yükseltme](./upgrading#docker) bölümüne bakın.
+  PostgreSQL için önce `pg_dump` ve `contextindex migrate --confirm-backup` gerekir. [Yükseltme](./upgrading#docker) bölümüne bakın.
 - **Yedekleme:** `docker compose -f compose.release.yaml exec contextindex contextindex backup` komutu, doğrulanmış bir yedeği
   `/data/backups` dizinine yazar; `docker compose -f compose.release.yaml cp contextindex:/data/backups ./backups` komutuyla dışarı kopyalayın.
   [Yedekleme ve geri yükleme](./backup-and-restore#docker) bölümüne bakın.
-- **Yönetim → Güncellemeler** yeni sürümleri gösterir ancak konteyner içinde bunları indiremez (konteyneri algılar); güncellemeyi
+- **Yönetim → Güncellemeler** yeni sürümleri gösterir ancak kapsayıcı içinde bunları indiremez (kapsayıcıyı algılar); güncellemeyi
   her zaman yukarıdaki komutlarla siz yaparsınız. ContextIndex'in Docker soketine erişimi yoktur.
 
 ## Sorun giderme {#troubleshooting}
@@ -262,7 +262,7 @@ Konteynerdeki CLI (`docker compose exec contextindex contextindex …`) aynı de
 | `postgres` günlüğünde `contextindex init: CONTEXTINDEX_DB_PASSWORD must differ from the superuser password` | İki parola aynı. | İki farklı parola seçin, birimi kaldırın (`docker volume rm <project>_contextindex-postgres`, yalnızca yeni ve boşsa) ve yeniden başlatın. |
 | ContextIndex sürekli `postgres` hizmetini bekliyor | Başlatma betiği başarısız olduğu için sağlık kontrolü hiçbir zaman başarılı olmuyor. | `docker compose $F logs postgres` komutunu çalıştırın; değişkenleri düzeltin; başarısız bir başlatma işlemi eksik bir birim bırakır, bu birimi kaldırın. |
 | `CONTEXTINDEX_DB_PASSWORD` değerini değiştirmek ContextIndex'in erişimini engelliyor | Rolün parolası, ilk başlatmada bir kez ayarlanmış. | PostgreSQL'de de değiştirin: `ALTER ROLE contextindex PASSWORD '…'` (`postgres` olarak), ardından yeniden başlatın. |
-| Bağlanan bir klasör dizinlenmiyor | Klasör bağlanmamış, konteyner yolu yanlış veya UID 1654 için okuma izni yok. | `volumes` bölümünü kontrol edin, `/sources/...` yolunu kaydedin, izinleri kontrol edin. |
+| Bağlanan bir klasör dizinlenmiyor | Klasör bağlanmamış, kapsayıcı yolu yanlış veya UID 1654 için okuma izni yok. | `volumes` bölümünü kontrol edin, `/sources/...` yolunu kaydedin, izinleri kontrol edin. |
 | Bir deponun Git bilgileri eksik | Git'in sahiplik kontrolü. | [Kaynaklar ve Git](#sources-and-git) bölümüne bakın. |
 | *400 Bad Request* | Yerel modda başka bir ana bilgisayar adıyla açılmış. | `http://127.0.0.1:5184` adresini kullanın veya `AllowedHosts` ayarını belirleyin. |
 
@@ -271,5 +271,5 @@ Daha fazlası: [Sorun giderme](../troubleshooting/).
 ## İlgili sayfalar {#related-pages}
 
 - [İlk çalıştırma kurulumu](../getting-started/first-run-setup)
-- [pgvector destekli PostgreSQL](./postgresql)
-- [Sürüm yükseltme](./upgrading), [Yedekleme ve geri yükleme](./backup-and-restore), [Kaldırma](./uninstall)
+- [pgvector ile PostgreSQL](./postgresql)
+- [Yükseltme](./upgrading), [Yedekleme ve geri yükleme](./backup-and-restore), [Kaldırma](./uninstall)

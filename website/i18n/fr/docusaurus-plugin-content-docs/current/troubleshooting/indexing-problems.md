@@ -13,7 +13,7 @@ page explique comment déterminer pourquoi une exécution n'a pas produit le ré
 | **Supervision → Tâches d'indexation** | <span class="ci-ui">Indexation en cours</span> (progression en direct : fichiers, embeddings, erreurs), <span class="ci-ui">Statut du projet</span>, <span class="ci-ui">File d'attente et historique des exécutions</span> (<span class="ci-ui">Cliquez sur une exécution pour afficher ses diagnostics.</span>) et <span class="ci-ui">Diagnostics d'indexation</span>. |
 | La page du projet | <span class="ci-ui">Exécutions récentes</span>, <span class="ci-ui">Indexer maintenant</span>, <span class="ci-ui">Reconstruction complète</span>, avertissements concernant les dossiers. |
 | La Vue d'ensemble | Éléments nécessitant votre attention, tels que <span class="ci-ui">Échec de la dernière exécution d'indexation · …</span>, <span class="ci-ui">… fichiers en échec · …</span>, <span class="ci-ui">… n'a pas encore été indexé</span>, <span class="ci-ui">… fragments sont en attente d'embeddings</span>, avec <span class="ci-ui">Ouvrir la tâche et réessayer</span>. |
-| Notifications | <span class="ci-ui">Échec de l'indexation de …</span>, <span class="ci-ui">… en échec</span>, <span class="ci-ui">L'index de … est obsolète</span>, <span class="ci-ui">Modèle d'embedding '…' indisponible</span>. |
+| Notifications | <span class="ci-ui">Échec de l'indexation de …</span>, <span class="ci-ui">Échec de … fichiers de …</span>, <span class="ci-ui">L'index de … est obsolète</span>, <span class="ci-ui">Modèle d'embedding '…' indisponible</span>. |
 | Le journal du serveur | Problèmes de surveillance des fichiers, disponibilité de Git et tout ce qui n'est pas lié à une exécution particulière. |
 
 :::tip[Les diagnostics de niveau Info sont masqués par défaut]
@@ -31,7 +31,7 @@ sélectionnez une exécution dans l'historique (la liste passe alors au niveau i
 | <span class="ci-ui">En file d'attente</span> | En attente : une autre exécution du même projet est en cours, trop d'exécutions ont lieu simultanément ou un autre processus indexe le projet. | Patientez. Consultez [Reste en file d'attente](#stays-queued). |
 | <span class="ci-ui">En cours</span> | En cours ; la phase indique l'étape : <span class="ci-ui">Analyse des dossiers</span>, <span class="ci-ui">Indexation des fichiers</span>, <span class="ci-ui">Analyse du code</span>, <span class="ci-ui">Liaison</span>, <span class="ci-ui">Calcul des embeddings</span>. | – |
 | <span class="ci-ui">Réussie</span> | Tout a été lu ; des avertissements restent possibles. | – |
-| <span class="ci-ui">Terminée avec des erreurs</span> | Le projet est consultable par la recherche, mais le traitement d'au moins un fichier ou dossier a échoué. Un dossier rejeté par la politique de sources ou absent du disque conduit également à ce statut, souvent avec *0 fichier en échec*. | Ouvrez les diagnostics de l'exécution ; les fichiers en échec seront retraités lors de la prochaine exécution. |
+| <span class="ci-ui">Terminée avec des erreurs</span> | Le projet est consultable par la recherche, mais le traitement d'au moins un fichier ou dossier a échoué. Un dossier rejeté par la politique de sources ou absent du disque conduit également à ce statut, souvent avec *0 failed*. | Ouvrez les diagnostics de l'exécution ; les fichiers en échec seront retraités lors de la prochaine exécution. |
 | <span class="ci-ui">Échec</span> | L'exécution s'est arrêtée sur une erreur (affichée comme erreur de l'exécution et comme diagnostic de l'étape *run*). | Lisez l'erreur ; corrigez-la ; sélectionnez <span class="ci-ui">Indexer maintenant</span>. |
 | <span class="ci-ui">Annulée</span> | Annulée par un utilisateur (*Cancelled.*, ou *Cancelled before start.* pour une exécution en file d'attente), ou parce que le projet a été supprimé. | – |
 | <span class="ci-ui">Interrompue</span> | ContextIndex s'est arrêté pendant l'exécution (*Interrupted by an application restart.*). | Aucune action : la prochaine exécution reprend de façon incrémentielle ; avec <span class="ci-ui">Indexer au démarrage</span>, elle démarre automatiquement. |
@@ -103,7 +103,7 @@ La plupart des exclusions sont intentionnelles et silencieuses. Vérifiez-les da
 | L'extension n'est pas incluse | Dossiers de documentation : `.md .markdown .txt .html .htm .mmd .mermaid .svg` et `.sql`. Dossiers de code : les extensions de code et de configuration des langages pris en charge, ainsi que `.md .markdown .txt`. `.xml`, `.pdf`, `.docx`, `.rst` et `.adoc` ne sont pas inclus par défaut. La liste <span class="ci-ui">Extensions incluses</span> propre à un dossier remplace entièrement les valeurs par défaut. | Administration → Paramètres : <span class="ci-ui">Extensions des fichiers de documentation</span>, <span class="ci-ui">Extensions des fichiers de code</span> ; ou la liste du dossier ; ou le type de dossier <span class="ci-ui">Mixte</span>. |
 | Un motif d'exclusion correspond | Les <span class="ci-ui">Motifs d'exclusion globaux</span> excluent `.git/ .vs/ .idea/ .vscode/ bin/ obj/ node_modules/ build/ dist/ out/ target/ coverage/ vendor/ .venv/ __pycache__/`, entre autres, ainsi que les fichiers générés et de verrouillage (`*.min.js`, `*.g.cs`, `*.Designer.cs`, `*.lock`, `package-lock.json`, `go.sum`, …). | Retirez le motif dans Paramètres, ou vérifiez les <span class="ci-ui">Motifs d'exclusion</span> du dossier. |
 | `.gitignore` | Avec <span class="ci-ui">Respecter .gitignore</span> (activé par défaut), les fichiers ignorés par Git ne sont pas indexés. Les fichiers suivis sont indexés même s'ils correspondent à `.gitignore`. | Désactivez cette option pour le dossier si vous avez besoin des fichiers ignorés. |
-| Trop volumineux | Les fichiers dépassant la <span class="ci-ui">Taille de fichier maximale (Ko)</span> du dossier (2,048 KB par défaut, au plus 100 MB) sont ignorés sans diagnostic. Un fichier qui dépasse la limite est retiré de l'index lors de la prochaine exécution. | Augmentez la limite pour le dossier. |
+| Trop volumineux | Les fichiers dépassant la <span class="ci-ui">Taille de fichier maximale (Ko)</span> du dossier (2 048 Ko par défaut, au plus 100 Mo) sont ignorés sans diagnostic. Un fichier qui dépasse la limite est retiré de l'index lors de la prochaine exécution. | Augmentez la limite pour le dossier. |
 | Un fichier contenant des secrets | `.env` et `.env.*` (sauf les modèles comme `.env.example`), les clés et certificats (`.pem`, `.key`, `.pfx`, `.p12`, …), les fichiers d'identifiants (`credentials.json`, `.npmrc`, `.pypirc`, `nuget.config`, `kubeconfig`, …), tout ce qui se trouve sous `.ssh/ .gnupg/ .aws/ .azure/ .kube/ .m2/`, ainsi que les fichiers de configuration dont le nom contient *secret* ne sont **jamais** indexés. | Non configurable, par conception. |
 | Binaire ou généré | *Skipped binary file.* (un octet NUL ou de nombreux caractères de contrôle au début) et *Skipped generated file.* (marqueurs tels que `<auto-generated`, `@generated`, `Code generated by`, `DO NOT EDIT`) sont des diagnostics de niveau info. | Non configurable. |
 | Un lien symbolique | Les liens et les points d'analyse à l'intérieur d'un dossier ne sont pas suivis. Les sous-modules Git sont ignorés. | Enregistrez la cible du lien ou le sous-module comme un dossier distinct. |
@@ -146,7 +146,7 @@ Il n'y a pas de limite de durée pour une exécution complète, mais ses étapes
 (`Analyzer '<id>' is disabled for this run after repeated failures.`, affiché sous la forme <span class="ci-ui">En pause (échecs répétés)</span>) ;
 les commandes Git s'arrêtent après 5 ou 30 minutes.
 
-- **La première exécution sur un grand dépôt** prend plusieurs minutes (durée mesurée : environ 3 minutes pour 5,500 fichiers sans embeddings), auxquelles s'ajoute le calcul des
+- **La première exécution sur un grand dépôt** prend plusieurs minutes (durée mesurée : environ 3 minutes pour 5 500 fichiers sans embeddings), auxquelles s'ajoute le calcul des
   embeddings. Les exécutions suivantes ne lisent que les modifications.
 - **La limite CPU** : l'indexation utilise au maximum la <span class="ci-ui">Limite CPU de l'indexation</span> (par défaut 50 % des threads du processeur,
   Administration → Paramètres). Augmentez-la pour accélérer l'indexation sur une machine sur laquelle vous ne travaillez pas.
@@ -159,7 +159,7 @@ les commandes Git s'arrêtent après 5 ou 30 minutes.
 |---|---|---|
 | `SqliteException: SQLite Error 13: 'database or disk is full'.` | Le lecteur du répertoire de données est plein. | Libérez de l'espace (les anciennes sauvegardes dans `<data>/backups` ne sont jamais supprimées automatiquement). |
 | `SQLite Error 5: 'database is locked'.` | Un autre programme verrouille le fichier de base de données (outil de sauvegarde, antivirus, client de synchronisation). | Excluez le répertoire de données de ces programmes. |
-| `The PostgreSQL knowledge database of project '<id>' is unavailable. It was not replaced by another database; check the database server and the connection profile.` | Le serveur PostgreSQL n'est pas accessible ou la connexion enregistrée est incorrecte. | [Les vérifications de connexion à PostgreSQL échouent](./postgresql-connection). |
+| `The PostgreSQL knowledge database of project '<id>' is unavailable. It was not replaced by another database; check the database server and the connection profile.` | Le serveur PostgreSQL n'est pas accessible ou la connexion enregistrée est incorrecte. | [Échec des vérifications de connexion à PostgreSQL](./postgresql-connection). |
 | `The PostgreSQL database of project '<id>' cannot be opened: no PostgreSQL connection profile is configured.` | La connexion dans Connexions aux bases de données a été retirée. | Enregistrez-la à nouveau. |
 | `Too many PostgreSQL project databases are in use at the same time; try again shortly (ContextIndex:Storage:PostgresMaxOpenDatabases).` | Tous les emplacements de base de données sont restés occupés pendant une minute. | Réessayez ; augmentez la limite en respectant le [budget de connexions](../installation/postgresql#the-connection-budget). |
 | `The knowledge database <db> has schema version <n>, written by a newer ContextIndex version; …` | La base de données du projet a été mise à niveau par une version plus récente. | Réutilisez la version plus récente ou restaurez la sauvegarde. |
@@ -184,7 +184,7 @@ encore en cours, il la marque comme Interrompue.
   (ils suivent l'intervalle).
 - Les modifications sous `.git/` et les fichiers dont les extensions ne sont pas incluses sont ignorés.
 - Un dossier qui ne peut pas être surveillé est signalé sur la page du projet et déclenche une notification, voir [ci-dessous](#watch-failed).
-- Les lecteurs réseau et les montages bind Docker sous Windows et macOS peuvent ne pas transmettre les événements de modification. Utilisez le mode Intervalle dans ce cas.
+- Les lecteurs réseau et les montages de liaison Docker sous Windows et macOS peuvent ne pas transmettre les événements de modification. Utilisez le mode Intervalle dans ce cas.
 
 ### Échec de la surveillance des modifications {#watch-failed}
 
@@ -225,4 +225,4 @@ dernières exécutions du projet pour en connaître la cause.
 - [Tâches d'indexation](../user-guide/indexing-jobs)
 - [Projets](../user-guide/projects)
 - [Paramètres](../administration/settings)
-- [Le GPU n'est pas utilisé](./gpu-not-used), [Les vérifications de connexion à PostgreSQL échouent](./postgresql-connection)
+- [Le GPU n'est pas utilisé](./gpu-not-used), [Échec des vérifications de connexion à PostgreSQL](./postgresql-connection)

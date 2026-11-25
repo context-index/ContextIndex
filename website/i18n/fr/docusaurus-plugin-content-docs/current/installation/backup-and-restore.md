@@ -36,7 +36,7 @@ contextindex backup [--output <folder>] [--management-only]
 
 Cette commande crée une **copie cohérente à chaud** : l'hôte web peut continuer à fonctionner. Les bases de données SQLite sont copiées avec `VACUUM INTO` (une copie propre d'une
 base de données en cours d'utilisation), le trousseau de clés et `database.json` sont copiés, et chaque fichier est répertorié avec son SHA-256 et sa taille dans `manifest.json`,
-ainsi que la version du produit, les migrations appliquées et des notes telles que *Les bases de données PostgreSQL ne sont PAS incluses*. La sauvegarde est
+ainsi que la version du produit, les migrations appliquées et des notes telles que *PostgreSQL databases are NOT included*. La sauvegarde est
 écrite sous le nom `<name>.partial` et n'est renommée qu'après vérification.
 
 ```text
@@ -125,7 +125,7 @@ docker compose -f compose.release.yaml exec contextindex contextindex backup
 docker compose -f compose.release.yaml cp contextindex:/data/backups ./contextindex-backups
 ```
 
-**Configuration superposée PostgreSQL :** effectuez un dump des bases de données depuis le conteneur `postgres` (le superutilisateur est `postgres` sur les volumes créés avec les
+**Surcouche PostgreSQL :** effectuez un dump des bases de données depuis le conteneur `postgres` (le superutilisateur est `postgres` sur les volumes créés avec les
 fichiers actuels, `contextindex` sur les anciens), et sauvegardez le trousseau de clés du volume de données :
 
 ```bash
@@ -184,7 +184,7 @@ sauvegarde `--management-only` si nécessaire, puis démarrez ContextIndex.
 2. Restaurez le répertoire de données comme ci-dessus, dans le répertoire de données de la nouvelle machine (ou définissez `ContextIndex__DataDirectory` sur le dossier
    restauré).
 3. Restaurez votre configuration (variables d'environnement, `.env`) et, sous Linux et macOS, le certificat PFX du trousseau de clés.
-4. Vérifiez les **dossiers source** : leurs chemins sont enregistrés tels qu'ils étaient sur l'ancienne machine. Si les sources se trouvent désormais ailleurs, modifiez les
+4. Vérifiez les **dossiers sources** : leurs chemins sont enregistrés tels qu'ils étaient sur l'ancienne machine. Si les sources se trouvent désormais ailleurs, modifiez les
    chemins des dossiers dans les projets (administrateurs uniquement), puis lancez l'indexation.
 
 :::warning[Windows : le trousseau de clés appartient au compte]
@@ -197,7 +197,7 @@ configuration) et enregistrez à nouveau le mot de passe sous Connexions aux bas
 
 :::
 
-## Testez vos sauvegardes {#test-your-backups}
+## Tester vos sauvegardes {#test-your-backups}
 
 Restaurez de temps en temps une sauvegarde sur une machine de test (ou dans un répertoire de données temporaire avec `--data`) et connectez-vous. Une sauvegarde qui n'a
 jamais été restaurée est un espoir, pas une sauvegarde.

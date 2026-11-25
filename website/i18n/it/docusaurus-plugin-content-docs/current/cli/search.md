@@ -51,16 +51,16 @@ le parole chiave come ripiego.
 
 | Avviso (stderr) | Causa | Soluzione |
 |---|---|---|
-| <span class="ci-msg">avviso: Nessun progetto leggibile corrisponde alla richiesta.</span> | Non ci sono progetti, oppure `--project` specifica un ID inesistente. | `contextindex projects list`. |
-| <span class="ci-msg">avviso: Modello di embedding «&lt;profile&gt;» non disponibile: File del modello per «&lt;model&gt;» non installati. Scaricali da Amministrazione &gt; Modelli di embedding oppure esegui «contextindex models download &lt;model&gt;», oppure copia model.onnx, tokenizer.json in &lt;data&gt;/models/&lt;model&gt;.</span> | Il modello di embedding del progetto non è presente in questa directory dei dati. | [`contextindex models download`](./models.md), poi [`contextindex index`](./index-command.md) per generare gli embedding dei chunk in attesa. |
-| <span class="ci-msg">avviso: La ricerca semantica non è disponibile per i progetti selezionati; i risultati si basano solo sulle parole chiave.</span> | Segue l'avviso precedente in modalità ibrida. | Come sopra. In modalità `semantic`, invece, la ricerca restituisce 0 risultati. |
+| <span class="ci-msg">warning: No readable projects match the request.</span> | Non ci sono progetti, oppure `--project` specifica un ID inesistente. | `contextindex projects list`. |
+| <span class="ci-msg">warning: Embedding model '&lt;profile&gt;' is unavailable: Model files for '&lt;model&gt;' are not installed. Download them under Administration &gt; Embedding models or run 'contextindex models download &lt;model&gt;', or copy model.onnx, tokenizer.json into &lt;data&gt;/models/&lt;model&gt;.</span> | Il modello di embedding del progetto non è presente in questa directory dei dati. | [`contextindex models download`](./models.md), poi [`contextindex index`](./index-command.md) per generare gli embedding dei chunk in attesa. |
+| <span class="ci-msg">warning: Semantic search is unavailable for the selected projects; results are keyword-only.</span> | Segue l'avviso precedente in modalità ibrida. | Come sopra. In modalità `semantic`, invece, la ricerca restituisce 0 risultati. |
 
 ## Errori {#errors}
 
 | Messaggio | Codice di uscita | Causa |
 |---|---|---|
-| <span class="ci-msg">errore: Uso: contextindex search &lt;query&gt; [--project id] [--mode hybrid\|keyword\|semantic]</span> | `2` | Nessuna query. |
-| <span class="ci-msg">errore: La modalità deve essere hybrid, keyword o semantic.</span> | `2` | Un altro valore per `--mode`. |
+| <span class="ci-msg">error: Usage: contextindex search &lt;query&gt; [--project id] [--mode hybrid\|keyword\|semantic]</span> | `2` | Nessuna query. |
+| <span class="ci-msg">error: Mode must be hybrid, keyword or semantic.</span> | `2` | Un altro valore per `--mode`. |
 
 Una ricerca senza risultati non è un errore: codice di uscita `0`.
 

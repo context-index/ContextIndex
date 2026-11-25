@@ -1,9 +1,9 @@
 ---
-title: HTTP API
-description: "La HTTP API versionnée sous /api/v1, sa référence interactive à l'adresse /api/docs, le document OpenAPI, les groupes de points de terminaison, les conventions et des exemples courants."
+title: API HTTP
+description: "L'API HTTP versionnée sous /api/v1, sa référence interactive à l'adresse /api/docs, le document OpenAPI, les groupes de points de terminaison, les conventions et des exemples courants."
 ---
 
-ContextIndex dispose d'une HTTP API au format JSON sous **`/api/v1`**. L'interface web, les scripts, les tâches CI et les autres outils utilisent la même API : recherche,
+ContextIndex dispose d'une API HTTP au format JSON sous **`/api/v1`**. L'interface web, les scripts, les tâches CI et les autres outils utilisent la même API : recherche,
 documents, graphe de connaissances, analyse d'impact, informations sur les projets et état de l'indexation pour toute personne disposant d'un accès en lecture ; gestion
 des projets, chat, supervision, notifications et administration pour les utilisateurs connectés.
 
@@ -59,7 +59,7 @@ affiche ces mêmes messages de service traduits.
 | URL | `/openapi/v1.json` (avec éventuellement `?lang=<code>` pour traduire les descriptions) |
 | Format | OpenAPI **3.1** |
 | Accès | Tout appelant authentifié : session du navigateur, clé d'API ou jeton d'accès OAuth. Les requêtes anonymes reçoivent `401`. |
-| Périmètre | Uniquement la HTTP API sous `/api/v1`. Les points de terminaison des formulaires du navigateur sous `/account` et `/culture`, le point de terminaison MCP `/mcp` et les points de terminaison OAuth sous `/connect` n'en font pas partie. |
+| Périmètre | Uniquement l'API HTTP sous `/api/v1`. Les points de terminaison des formulaires du navigateur sous `/account` et `/culture`, le point de terminaison MCP `/mcp` et les points de terminaison OAuth sous `/connect` n'en font pas partie. |
 
 Sur la page <span class="ci-ui">Développeurs</span>, le bouton <span class="ci-ui">OpenAPI (JSON)</span> l'ouvre dans le navigateur. Téléchargez
 le document pour un générateur de clients :
@@ -99,7 +99,7 @@ d'API ou jeton OAuth) ; « Session » désigne une session de navigateur conn
 | [Mes notifications](./http-api/reference/my-notifications) | `/api/v1/account/notifications…` | Session | Vos propres préférences de notification, Telegram et webhook personnel |
 | [Administration](./http-api/reference/administration) | `/api/v1/admin/settings`, `/users`, `/permissions`, `/audit`, `/source-policy`, `/models`, `/embedding-profiles`, `/project-embeddings`, `/plugins`, `/updates`, `/usage-statistics`, `/oauth-clients` | Session administrateur | Paramètres système, utilisateurs et autorisations, journal d'audit, modèles d'embedding, plugins, mises à jour, statistiques d'utilisation, clients OAuth |
 | [Administration du chat](./http-api/reference/chat-administration) | `/api/v1/admin/chat…` | Session administrateur | Modèles de chat, téléchargements, moteur d'exécution, paramètres, analyses |
-| [Administration de la supervision](./http-api/reference/monitoring-administration) | `/api/v1/admin/monitoring…` | Session administrateur | Tableau de bord, ressources, analyse des requêtes et du MCP, qualité de la recherche, paquet de diagnostics, rétention |
+| [Administration de la supervision](./http-api/reference/monitoring-administration) | `/api/v1/admin/monitoring…` | Session administrateur | Tableau de bord, ressources, analyse des requêtes et du MCP, qualité de la recherche, paquet de diagnostic, rétention |
 | [Administration des notifications](./http-api/reference/notification-administration) | `/api/v1/admin/notifications…` | Session administrateur | Canaux, webhooks, envois |
 | [Connecteurs de bases de données](./http-api/reference/database-connectors) | `/api/v1/admin/database-connectors…` | Session administrateur | Connexion PostgreSQL pour les bases de données des projets |
 | [Base de données de gestion](./http-api/reference/management-database) | `/api/v1/admin/database…` | Session administrateur | Base de données des utilisateurs, des paramètres et des projets |
@@ -130,7 +130,7 @@ Trois modes de pagination sont utilisés. Tous font l'objet d'une validation : 
 |---|---|---|---|
 | Pages | `page` (à partir de 1) et `pageSize` | `/search` (10 par page, au plus la valeur du paramètre système `SearchMaxPageSize`, 50 par défaut), `/entities` (25, au plus 100) | `page`, `pageSize`, `totalResults`, `hasMore` (recherche) ; `items`, `hasMore` (entités) |
 | Décalage | `offset` (à partir de 0) et `limit` | `/projects/{projectId}/documents` (100, au plus 500), `/manage/runs/diagnostics` (100), les listes d'exécutions et les journaux de supervision | les éléments, avec `total` lorsque le point de terminaison le fournit |
-| Lignes | `startLine`, `endLine`, `maxLines` | `/documents/{id}` et `/projects/{projectId}/document` (400 lignes, au plus 2,000) | `startLine`, `endLine`, `totalLines`, `truncated`, `nextStartLine` |
+| Lignes | `startLine`, `endLine`, `maxLines` | `/documents/{id}` et `/projects/{projectId}/document` (400 lignes, au plus 2 000) | `startLine`, `endLine`, `totalLines`, `truncated`, `nextStartLine` |
 
 Toutes les valeurs par défaut et maximales : [Gestion des versions et limites](./versioning.md#page-sizes).
 
@@ -204,7 +204,7 @@ Invoke-RestMethod -Headers $headers "http://127.0.0.1:5184/api/v1/graph/impact?k
 
 `key` est une clé d'entité (`table:sales.orders`) ou un nom ; trouvez les clés avec `GET /api/v1/entities?name=orders`. Un nom qui correspond à plusieurs
 entités entraîne un `409` avec les `candidates` parmi lesquels choisir (voir [Erreurs](./errors.md#ambiguous-entity)). Par défaut, les relations vérifiées et documentées
-sont utilisées ; `minimumCertainty=inferred` (ou `includeInferred=true`) ajoute les relations inférées. `diagram=true` ajoute un diagramme
+sont utilisées ; `minimumCertainty=inferred` (ou `includeInferred=true`) ajoute les relations déduites. `diagram=true` ajoute un diagramme
 Mermaid.
 
 ### Déclencher l'indexation {#example-indexing}
@@ -246,7 +246,7 @@ foreach (var hit in search.GetProperty("results").EnumerateArray())
     Console.WriteLine($"{hit.GetProperty("citation")}  {hit.GetProperty("excerpt")}");
 ```
 
-## Pages associées {#related-pages}
+## Pages connexes {#related-pages}
 
 - [Authentification](./authentication.md), [Erreurs](./errors.md), [Gestion des versions et limites](./versioning.md).
 - [Accès API](../user-guide/api-access.mdx) : création de clés d'API dans l'interface web.

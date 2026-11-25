@@ -6,7 +6,7 @@ description: "Les neuf langues de l'interface : fichiers de ressources, choix d
 L'interface web est disponible en neuf langues. Cette page explique où se trouvent les textes, comment la langue d'une requête est déterminée,
 ce qu'implique une disposition de droite à gauche pour le balisage et les styles, et comment ajouter un texte ou une langue entière sans faire échouer les tests.
 
-L'HTTP API, les outils MCP et les journaux restent volontairement **en anglais** : leurs messages sont stables et faciles à rechercher. L'interface affiche
+L'API HTTP, les outils MCP et les journaux restent volontairement **en anglais** : leurs messages sont stables et faciles à rechercher. L'interface affiche
 ces mêmes messages de service traduits (voir [Messages de service](#service-messages)).
 
 ## Les neuf langues {#the-nine-languages}
@@ -70,7 +70,7 @@ Un texte contenant un nombre utilise un argument de pluriel de style ICU, pour a
   européen et le grec ont `one` (exactement 1) et `other` ; le français a `one` (0 et 1) et `other` ; l'arabe a `zero`, `one`, `two`,
   `few` (3–10), `many` (11–99) et `other`. Une forme exacte `=0 {…}` prime sur les catégories.
 - `#` est le nombre tel qu'il a été transmis (formaté comme `{0}`) ; une forme peut contenir d'autres paramètres de substitution (`{1}`). Utilisez un argument par
-  nom dénombré : `{0, plural, …} · {1, plural, …}`. L'argument peut être un nombre ou un nombre déjà formaté (« 1,234 »).
+  nom dénombré : `{0, plural, …} · {1, plural, …}`. L'argument peut être un nombre ou un nombre déjà formaté (« 1 234 »).
 - Chaque langue fournit exactement ses catégories, et chaque forme affiche `#` (l'arabe peut écrire zéro, un et deux en toutes lettres : « مشروع واحد »,
   « مشروعان »). Accordez les verbes et les adjectifs à l'intérieur de la forme (« 1 fichier a échoué » / « 2 fichiers ont échoué »). N'écrivez jamais « (s) ».
 - Les notifications utilisent les mêmes règles dans la langue du destinataire (`ResxNotificationTextLocalizer`). Les messages de service (`Svc_*`) conservent
@@ -80,7 +80,7 @@ Un texte contenant un nombre utilise un argument de pluriel de style ICU, pour a
 ### Messages de service {#service-messages}
 
 Les erreurs de validation et les erreurs métier des services sont des modèles de message en anglais dans `ContextIndex.Core.Text.ServiceMessages`, par exemple
-`A project with id '{0}' already exists.` L'HTTP API les renvoie en anglais. L'interface les traduit avec
+`A project with id '{0}' already exists.` L'API HTTP les renvoie en anglais. L'interface les traduit avec
 `ServiceMessageLocalizer` : le message est comparé aux modèles anglais, puis la ressource `Svc_<Code>` (ici
 `Svc_ProjectIdExists`) est formatée avec les arguments extraits. Un message sans modèle ou sans ressource est affiché
 tel quel. Tout nouveau modèle dans `ServiceMessages` nécessite donc une clé `Svc_<Code>` dans les neuf fichiers `SharedResource`.
@@ -107,7 +107,7 @@ lien vers `/culture/set?culture=<code>&returnUrl=…` (`Security/AccountEndpoint
 - revient à `returnUrl` (adresses locales uniquement). Un code inconnu ne change rien.
 
 Le sélecteur est un élément dépliable `<details>` : le bouton affiche le drapeau actuel et le code court (`EN`, `AR` …), et porte le nom
-« Langue: English » (`LanguagePickerLabel`) pour les lecteurs d'écran ; la liste affiche le drapeau et le nom natif de chaque langue. Il fonctionne
+« Langue : Français » (`LanguagePickerLabel`) pour les lecteurs d'écran ; la liste affiche le drapeau et le nom natif de chaque langue. Il fonctionne
 sans script ; `wwwroot/js/ci.js` ajoute la prise en charge des touches fléchées, Home/End, Escape et la fermeture par clic à l'extérieur. Les drapeaux sont des
 SVG décoratifs (`alt=""`), auto-hébergés, provenant de [flag-icons](https://github.com/lipis/flag-icons) (MIT, `wwwroot/lib/flag-icons`, répertoriés dans
 `THIRD-PARTY-NOTICES.md`), car Windows n'affiche pas les émojis de drapeau.
@@ -191,7 +191,7 @@ Les autres écritures utilisent les polices du système en repli. Les textes qui
    lorsqu'une langue présente une clé manquante, une clé supplémentaire, une valeur vide ou des paramètres de substitution différents.
 3. Utilisez le texte dans le composant via `L["Key"]` ou `L["Key", argument]` (`@inject IStringLocalizer<SharedResource> L`). N'écrivez jamais
    de texte anglais dans le balisage : `LocalizationTests` échoue dans ce cas (les noms de produits et de protocoles figurent dans une courte liste d'autorisation). `TranslationStyleTests`
-   échoue lorsqu'une traduction conserve de la prose anglaise, qu'une langue mélange les formes d'adresse ou que l'espagnol, le grec ou l'arabe n'utilisent pas leurs propres
+   échoue lorsqu'une traduction conserve de la prose anglaise, qu'une langue mélange tutoiement et vouvoiement ou que l'espagnol, le grec ou l'arabe n'utilisent pas leurs propres
    points d'interrogation (ainsi que la virgule et le point-virgule pour l'arabe).
 4. Exécutez les vérifications des ressources :
 

@@ -219,7 +219,7 @@ funzionare. Ecco cosa cambia:
 **Ripiego.** L'analizzatore prende in carico un file solo quando il runtime nativo e la grammatica del file vengono caricati sulla macchina. Su una piattaforma che ne è
 priva (ad esempio linux-musl, win-x86), quando un file nativo è mancante o danneggiato oppure con la variabile d'ambiente
 `CONTEXTINDEX_TREE_SITTER=0` (anche `false`, `off`, `no`), ogni file viene analizzato dall'analizzatore strutturale esattamente come prima. Per ciascun file
-viene usato l'analizzatore strutturale, con un messaggio diagnostico informativo, quando il file supera i 2,000,000 di caratteri, il parser
+viene usato l'analizzatore strutturale, con un messaggio diagnostico informativo, quando il file supera i 2.000.000 di caratteri, il parser
 fallisce oppure gli errori di sintassi nascondono una dichiarazione che l'analizzatore strutturale individua (un altro dialetto come Flow o Python 2, oppure una lacuna della grammatica:
 la grammatica TypeScript non accetta firme di chiamata generiche senza punto e virgola in un'interfaccia). Una dichiarazione troncata dal recupero
 degli errori riceve la riga finale individuata dall'analizzatore strutturale. In C e C++ un errore di sintassi si estende all'intero nodo che lo contiene, perché le macro cambiano il
@@ -231,24 +231,24 @@ Express); tutti i file dei cinque linguaggi, con l'analizzatore strutturale prim
 
 | Progetto (file) | Dichiarazioni prima → dopo | Intervalli corretti | Chiamate/usi dopo (tutti risolti) | Ricerca per parole chiave |
 |---|---|---|---|---|
-| FastAPI, Python (1,233) | 6,017 → 6,019 | 854 (decoratori su più righe, argomenti docstring) | 1,288 nei file, 4,666 tra file | 2 query su 9 migliorate, nessuna peggiorata |
-| Gin, Go (98) | 1,473 → 1,474 | 1 (`Done() <-chan struct{}`) | 1,055 nei file, 1,122 tra file | 9 query invariate |
+| FastAPI, Python (1.233) | 6.017 → 6.019 | 854 (decoratori su più righe, argomenti docstring) | 1.288 nei file, 4.666 tra file | 2 query su 9 migliorate, nessuna peggiorata |
+| Gin, Go (98) | 1.473 → 1.474 | 1 (`Done() <-chan struct{}`) | 1.055 nei file, 1.122 tra file | 9 query invariate |
 | Spring PetClinic, Java (50) | 241 → 242 | 5 (annotazioni) | 38 nei file, 257 tra file | 7 query invariate |
-| Hono, TypeScript (433 + 1 JS) | 1,884 → 1,593: 430 funzioni e tipi locali non più a livello di file, 139 membri individuati (ripiego per 2 file) | 46 | 1,007 nei file, 1,054 tra file | 2 query su 10 migliorate (un chunk di metodo dalla posizione 11 alla 1), nessuna peggiorata |
+| Hono, TypeScript (433 + 1 JS) | 1.884 → 1.593: 430 funzioni e tipi locali non più a livello di file, 139 membri individuati (ripiego per 2 file) | 46 | 1.007 nei file, 1.054 tra file | 2 query su 10 migliorate (un chunk di metodo dalla posizione 11 alla 1), nessuna peggiorata |
 | Express, JavaScript (142) | 79 → 126: 71 funzioni CommonJS individuate, 24 funzioni locali escluse | 0 | 318 nei file, 20 tra file | 1 query su 7 migliorata, 1 peggiorata (`lib/view.js` dalla posizione 1 alla 2, dietro al chunk di `app.render` che cerca le viste) |
 
 Nessuna relazione di importazione è cambiata. I chunk di FastAPI, Gin e PetClinic mantengono numero e dimensioni; Hono ha il 14 % di chunk in meno e più grandi (media
-822 → 959 caratteri, 95º percentile 2,312 → 2,332) perché le funzioni locali non avviano più nuovi chunk; Express ne ha il 6 % in più (le funzioni
+822 → 959 caratteri, 95º percentile 2.312 → 2.332) perché le funzioni locali non avviano più nuovi chunk; Express ne ha il 6 % in più (le funzioni
 CommonJS avviano nuovi chunk). Meno chunk hanno come intestazione soltanto il nome del file (Hono 32 % → 23 %, Express 37 % → 31 %, FastAPI 21 % → 19 %):
 i chunk delle dichiarazioni corrette riportano il percorso della dichiarazione. La ricerca è stata eseguita in modalità per parole chiave (posizione del file atteso e
 posizione del chunk contenente una determinata dichiarazione). Tutte le 30 relazioni di un campione verificato rispetto alle righe sorgente sono risultate corrette.
 
-**Costo (prima versione, sei grammatiche).** L'analisi richiede circa 0.5 ms in più per file (parsing da 6 a 10 MB/s, più il grafo delle chiamate); un'indicizzazione completa da CLI di questi
-progetti (solo parole chiave, senza embedding; il migliore di tre tentativi su una macchina sotto carico) ha richiesto 20.1 → 20.7 s per FastAPI con la relativa documentazione,
-5.0 → 6.0 s per Hono, 1.8 → 2.5 s per Gin e 1.5 → 1.8 s per PetClinic (Express entro il margine di rumore); la fase del grafo delle chiamate occupa da 0.1 a
-0.3 s di questo tempo. Il picco del working set della CLI è aumentato da 8 a 26 MB (raggiungendo da 178 a 257 MB). Gli archivi di rilascio crescono per piattaforma di circa 9–10 MB non compressi (il runtime e le
-grammatiche in `web/` e `cli/`) e di 1.1–1.9 MB compressi (zip win-x64 da 197.0 MB, aumento misurato di 1.86 MB); i pacchetti dello strumento CLI specifici per RID crescono di
-4.6–5.1 MB una volta installati e di 0.6–1.0 MB compressi. Il pacchetto completo avrebbe occupato circa 70 MB per piattaforma.
+**Costo (prima versione, sei grammatiche).** L'analisi richiede circa 0,5 ms in più per file (parsing da 6 a 10 MB/s, più il grafo delle chiamate); un'indicizzazione completa da CLI di questi
+progetti (solo parole chiave, senza embedding; il migliore di tre tentativi su una macchina sotto carico) ha richiesto 20,1 → 20,7 s per FastAPI con la relativa documentazione,
+5,0 → 6,0 s per Hono, 1,8 → 2,5 s per Gin e 1,5 → 1,8 s per PetClinic (Express entro il margine di rumore); la fase del grafo delle chiamate occupa da 0,1 a
+0,3 s di questo tempo. Il picco del working set della CLI è aumentato da 8 a 26 MB (raggiungendo da 178 a 257 MB). Gli archivi di rilascio crescono per piattaforma di circa 9–10 MB non compressi (il runtime e le
+grammatiche in `web/` e `cli/`) e di 1,1–1,9 MB compressi (zip win-x64 da 197,0 MB, aumento misurato di 1,86 MB); i pacchetti dello strumento CLI specifici per RID crescono di
+4,6–5,1 MB una volta installati e di 0,6–1,0 MB compressi. Il pacchetto completo avrebbe occupato circa 70 MB per piattaforma.
 
 **Tutti i linguaggi (versione 1.1.0).** Ogni linguaggio di programmazione per cui il binding distribuisce una grammatica per tutte e sei le piattaforme è stato misurato su un
 progetto pubblico reale (clone superficiale; tutti i file del linguaggio; analizzatore strutturale prima, Tree-sitter dopo; dichiarazioni escluse
@@ -257,29 +257,29 @@ migliore di tre esecuzioni CLI dell'intero progetto, solo per parole chiave, su 
 
 | Linguaggio | Progetto (file) | Scelta | Dichiarazioni prima → dopo | Intervalli corretti | Chiamate/usi nei file, tra file | File con ripiego | Tempo di indicizzazione disattivato → attivato |
 |---|---|---|---|---|---|---|---|
-| Rust | ripgrep (105) | Tree-sitter | 3,433 → 3,501: 84 individuate (metodi `default`, blocchi impl con clausole `where`), 16 false eliminate (dichiarazioni nelle stringhe) | 47 | 3,158 / 546 | 0 | 5.9 → 5.9 s |
-| PHP | Slim (125) | Tree-sitter | 863 → 863 (stesse chiavi) | 0 | 164 / 1,380 | 0 | 2.4 → 3.6 s |
-| Ruby | Rack (98) | Tree-sitter | 946 → 957: 243 individuate, 232 errate eliminate (con i pattern basati sulle righe, un setter `def x=` segnava la fine della propria classe) | 24 | 1,091 / 506 | 0 | 3.8 → 4.0 s |
-| C | jq (49) | Tree-sitter | 1,057 → 1,059: tipi restituiti su una riga a sé, definizione al posto del prototipo | 16 | 751 / 269 | 8 (macro) | 4.6 → 5.9 s |
-| C++ | \{fmt\} (48 + 27 header) | Tree-sitter | 3,040 → 3,054: specializzazioni di template e relativi membri, `operator bool` | 23 | 378 / 54 | 24 (header con molte macro) | 6.4 → 12.8 s¹ |
-| Scala | os-lib (61) | Tree-sitter | 688 → 673: le dichiarazioni `def` locali e i metodi delle classi anonime non sono più membri | 46 | 287 / 120 | 0 | 3.0 → 2.8 s |
-| Shell | bats-core (54) | Tree-sitter | 147 → 147 | 0 | 67 / 0 | 0 | 2.9 → 3.9 s |
-| Vue | VitePress (76 `.vue`) | Tree-sitter | 56 → 57 | 0 | 39 / 51 verso i moduli TypeScript | 0 | 13.6 → 11.5 s |
-| Svelte | shadcn-svelte (2,154 `.svelte` + 1,192 TS/JS) | Tree-sitter | 1,588 → 1,570: closure locali escluse | 77 | 1,417 / 416 | 0 | 65.3 → 66.4 s |
+| Rust | ripgrep (105) | Tree-sitter | 3.433 → 3.501: 84 individuate (metodi `default`, blocchi impl con clausole `where`), 16 false eliminate (dichiarazioni nelle stringhe) | 47 | 3.158 / 546 | 0 | 5,9 → 5,9 s |
+| PHP | Slim (125) | Tree-sitter | 863 → 863 (stesse chiavi) | 0 | 164 / 1.380 | 0 | 2,4 → 3,6 s |
+| Ruby | Rack (98) | Tree-sitter | 946 → 957: 243 individuate, 232 errate eliminate (con i pattern basati sulle righe, un setter `def x=` segnava la fine della propria classe) | 24 | 1.091 / 506 | 0 | 3,8 → 4,0 s |
+| C | jq (49) | Tree-sitter | 1.057 → 1.059: tipi restituiti su una riga a sé, definizione al posto del prototipo | 16 | 751 / 269 | 8 (macro) | 4,6 → 5,9 s |
+| C++ | \{fmt\} (48 + 27 header) | Tree-sitter | 3.040 → 3.054: specializzazioni di template e relativi membri, `operator bool` | 23 | 378 / 54 | 24 (header con molte macro) | 6,4 → 12,8 s¹ |
+| Scala | os-lib (61) | Tree-sitter | 688 → 673: le dichiarazioni `def` locali e i metodi delle classi anonime non sono più membri | 46 | 287 / 120 | 0 | 3,0 → 2,8 s |
+| Shell | bats-core (54) | Tree-sitter | 147 → 147 | 0 | 67 / 0 | 0 | 2,9 → 3,9 s |
+| Vue | VitePress (76 `.vue`) | Tree-sitter | 56 → 57 | 0 | 39 / 51 verso i moduli TypeScript | 0 | 13,6 → 11,5 s |
+| Svelte | shadcn-svelte (2.154 `.svelte` + 1.192 TS/JS) | Tree-sitter | 1.588 → 1.570: closure locali escluse | 77 | 1.417 / 416 | 0 | 65,3 → 66,4 s |
 | Haskell | Hakyll (81) | Tree-sitter (nuovo linguaggio) | non indicizzato → 672 (il profilo strutturale di ripiego ne individua 558) | 542 (una funzione comprende la propria firma e tutte le equazioni) | 270 / 403 | 0 | — |
-| Julia | DataFrames.jl (73) | Tree-sitter (nuovo linguaggio) | non indicizzato → 734 (il profilo di ripiego ne individua 399) | 107 | 2,802 / 822 | 0 | — |
+| Julia | DataFrames.jl (73) | Tree-sitter (nuovo linguaggio) | non indicizzato → 734 (il profilo di ripiego ne individua 399) | 107 | 2.802 / 822 | 0 | — |
 
-¹ Prima che il grafo delle chiamate escludesse i file per cui era stato usato il ripiego nella stessa esecuzione (la seconda analisi di questi file richiedeva 1.2 s del totale).
+¹ Prima che il grafo delle chiamate escludesse i file per cui era stato usato il ripiego nella stessa esecuzione (la seconda analisi di questi file richiedeva 1,2 s del totale).
 
 Le posizioni nella ricerca per parole chiave (posizione del chunk contenente una determinata dichiarazione e del file atteso, 16 query su ripgrep, Rack, jq,
 os-lib e VitePress) non sono cambiate. Una verifica di 30 relazioni di chiamata campionate per progetto (15 per VitePress) ha individuato in
 ogni caso la destinazione nominata nella riga sorgente; anche le verifiche manuali dei tipi dei ricevitori (Rust `self.wtr.get_mut()` attraverso `RefCell<CounterWriter<W>>`, PHP
 `$this->billing->charge()`, C++ `o->total()` di `auto o = new Order()`) hanno dato risultati corretti. L'analisi richiede da circa 2 a 6 volte il tempo dell'analisi
-strutturale (da 0.3 a 1.8 s per questi progetti, con Julia il più lento a 30 µs per riga), il grafo delle chiamate da 0.01 a 0.3 s; i database
+strutturale (da 0,3 a 1,8 s per questi progetti, con Julia il più lento a 30 µs per riga), il grafo delle chiamate da 0,01 a 0,3 s; i database
 dell'indice sono cresciuti dallo 0 al 15 % (per le nuove relazioni). I rilasci crescono per effetto delle nove grammatiche: da 21 a 22 MB non compressi per copia (web e CLI: circa
-42–44 MB per archivio) e da 2.0 a 2.5 MB compressi per copia (circa 4–5 MB per archivio; win-x64 è il più grande); i pacchetti dello strumento CLI specifici per RID
-crescono di 21–22 MB una volta installati e di 2.0–2.5 MB compressi. Per grammatica su linux-x64: C++ 5.2 MB, Scala 3.9 MB, Haskell 3.7 MB, Julia
-2.5 MB, Ruby 2.0 MB, Bash 1.3 MB, Rust 1.1 MB, PHP 1.1 MB, C 0.6 MB.
+42–44 MB per archivio) e da 2,0 a 2,5 MB compressi per copia (circa 4–5 MB per archivio; win-x64 è il più grande); i pacchetti dello strumento CLI specifici per RID
+crescono di 21–22 MB una volta installati e di 2,0–2,5 MB compressi. Per grammatica su linux-x64: C++ 5,2 MB, Scala 3,9 MB, Haskell 3,7 MB, Julia
+2,5 MB, Ruby 2,0 MB, Bash 1,3 MB, Rust 1,1 MB, PHP 1,1 MB, C 0,6 MB.
 
 **Linguaggi che restano invariati**, e perché:
 
@@ -290,7 +290,7 @@ crescono di 21–22 MB una volta installati e di 2.0–2.5 MB compressi. Per gra
 | Dart | nessuna | Il parser Dart dedicato; invariato. |
 | Swift, TOML | solo Windows | Analizzatore strutturale (Swift) e di configurazione (TOML) su ogni piattaforma, per offrire le stesse funzionalità ovunque. Nessun pacchetto su nuget.org distribuisce una grammatica Swift o TOML verificabile per tutte e sei le piattaforme (le alternative sono una libreria nativa monolitica da 464 MB o build non ufficiali), e non è possibile integrare in sicurezza una grammatica compilata per un altro runtime. |
 | OCaml | non per macOS | Non è un linguaggio riconosciuto; dipenderebbe dalla piattaforma. |
-| Kotlin, PowerShell, Lua, Perl, Groovy, YAML, … | nessuna | Analizzatore strutturale o di configurazione. Verifiche a campione su codice reale (square/kotlinpoet, Alamofire, lualine.nvim, posh-git) hanno rilevato dichiarazioni Kotlin non individuate — parametri di tipo annidati e tipi dei ricevitori (`fun <reified T : Enum<T>> Collection<T>.f()`, `Map<String, Set<T>>.g()`), annotazioni con argomenti annidati o su più righe, nomi di classi tra backtick — che l'analizzatore strutturale (1.1.0) ora individua (15 → 10 righe di dichiarazione su 2,702 senza un'entità in kotlinpoet, con quelle rimanenti locali); per Swift, Lua e PowerShell non mancava nulla tranne gli overload (una sola chiave per scelta progettuale) e le funzioni locali. |
+| Kotlin, PowerShell, Lua, Perl, Groovy, YAML, … | nessuna | Analizzatore strutturale o di configurazione. Verifiche a campione su codice reale (square/kotlinpoet, Alamofire, lualine.nvim, posh-git) hanno rilevato dichiarazioni Kotlin non individuate — parametri di tipo annidati e tipi dei ricevitori (`fun <reified T : Enum<T>> Collection<T>.f()`, `Map<String, Set<T>>.g()`), annotazioni con argomenti annidati o su più righe, nomi di classi tra backtick — che l'analizzatore strutturale (1.1.0) ora individua (15 → 10 righe di dichiarazione su 2.702 senza un'entità in kotlinpoet, con quelle rimanenti locali); per Swift, Lua e PowerShell non mancava nulla tranne gli overload (una sola chiave per scelta progettuale) e le funzioni locali. |
 | JSON, HTML, CSS | tutte le piattaforme | Nessun vantaggio: JSON è già suddiviso in chunk per percorso di chiave tramite un parser completo, HTML/SVG tramite AngleSharp (un parser HTML5 completo che legge anche i diagrammi), mentre CSS non viene indicizzato (i selettori offrono poche informazioni utili alla ricerca e al grafo). |
 | Template incorporati (ERB/EJS), JSDoc, Razor | tutte le piattaforme | Non indicizzati come linguaggi (`.erb`, `.ejs`, `.cshtml`, `.razor`); JSDoc si trova nei commenti JavaScript, che fanno parte dei chunk. |
 | Agda | tutte le piattaforme | Non aggiunto: un assistente di dimostrazione, con file prevalentemente in formato literate (`.lagda.md`) già indicizzati come Markdown. |

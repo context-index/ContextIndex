@@ -3,12 +3,12 @@ title: MCP
 description: Wie ContextIndex Coding-Agenten über das Model Context Protocol Projektwissen bereitstellt, lokal über stdio oder remote über Streamable HTTP, immer nur lesend.
 ---
 
-ContextIndex ist ein **MCP-Server**. Ein Coding-Agent (Claude Code, Codex CLI, GitHub Copilot in VS Code, Cursor und jeder andere MCP-
-Client) verbindet sich damit und ruft dessen Tools auf, statt Tausende von Dateien zu lesen: hybride Suche mit Zeilenbelegen, vollständige
+ContextIndex ist ein **MCP-Server**. Ein Coding-Agent (Claude Code, Codex CLI, GitHub Copilot in VS Code, Cursor und jeder andere MCP-Client)
+verbindet sich damit und ruft dessen Tools auf, statt Tausende von Dateien zu lesen: hybride Suche mit Zeilenbelegen, vollständige
 Dokumente, Datenbanktabellen, Beziehungen zwischen Entitäten, Abhängigkeits-Traces, Auswirkungsanalyse, Architektur und Projektstruktur.
 
-Dieselben 15 Tools werden über zwei Transportwege angeboten. Beide sind **nur lesend**: Kein Tool kann eine Quelldatei, Dokumentation, den Git-
-Verlauf, den Index oder die Konfiguration von ContextIndex ändern.
+Dieselben 15 Tools werden über zwei Transportwege angeboten. Beide sind **nur lesend**: Kein Tool kann eine Quelldatei, Dokumentation, den Git-Verlauf,
+den Index oder die Konfiguration von ContextIndex ändern.
 
 ## Lokal oder remote {#local-or-remote}
 
@@ -21,7 +21,7 @@ Verlauf, den Index oder die Konfiguration von ContextIndex ändern.
 | Datenbank | Öffnet den Index nur lesend; erstellt, aktualisiert oder ändert niemals eine Datenbank | Die eigene Verbindung des Webhosts |
 | Anfragelimit | Keines | Token-Bucket pro API-Schlüssel, Benutzer oder Adresse (`RemoteMcp:RequestsPerMinute`, standardmässig 240) |
 | Analyse | Tool-Aufrufe werden mit dem Transport `stdio` und dem Aufrufer `local` aufgezeichnet | Tool-Aufrufe werden mit dem Transport `http` und dem Benutzer, der API-Schlüssel-ID oder der OAuth-Client-ID aufgezeichnet |
-| Typische Verwendung | Der eigene Rechner eines Entwicklers mit lokal installiertem ContextIndex | Ein Teamserver (Modus Central) oder ein Container |
+| Typische Verwendung | Der eigene Rechner eines Entwicklers mit lokal installiertem ContextIndex | Ein Teamserver (Central-Modus) oder ein Container |
 
 Beide Transportwege stellen dieselben Tools mit denselben Argumenten und Ergebnissen bereit; die [Tool-Referenz](./tools.md) gilt für beide.
 Beide können gleichzeitig verwendet werden: Mehrere Agenten können ihren eigenen stdio-Server ausführen, während der Webhost `/mcp` bereitstellt.
@@ -47,12 +47,12 @@ Wenn sich ein Client verbindet (`initialize`), meldet ContextIndex:
 
 Die Serveranweisungen im Wortlaut:
 
-> ContextIndex stellt nur lesendes, durch Quellen belegtes Wissen über indizierte Softwareprojekte bereit (Dokumentation, Quellcode, Datenbank-
-> schemas und deren Beziehungen). Beginne mit search_knowledge; öffne den vollständigen Text mit get_document; verwende get_table_details,
-> get_entity_relationships, trace_dependencies und analyze_impact für strukturelle Fragen. Für Teilprojekte, Projektmappen, Arbeitsbereiche,
-> Module, Schichten und die Organisation eines Projekts rufe get_project_structure auf (get_project_information listet Quellordner auf, keine
-> Teilprojekte). Ergebnisse nennen Projekt, Pfad und Zeilennummern als Belege. Gewissheit von Beziehungen: verified (durch einen Parser/Compiler nachgewiesen),
-> documented (in der Dokumentation angegeben), inferred (potenziell; nur bei includeInferred=true).
+> ContextIndex provides read-only, source-backed knowledge about indexed software projects (documentation, source code, database
+> schemas and their relationships). Start with search_knowledge; open full text with get_document; use get_table_details,
+> get_entity_relationships, trace_dependencies and analyze_impact for structural questions. For sub-projects, solutions, workspaces,
+> modules, layers and how a project is organized call get_project_structure (get_project_information lists source folders, not
+> sub-projects). Results cite project, path and line numbers. Relationship certainty: verified (proven by a parser/compiler),
+> documented (stated in documentation), inferred (potential; only when includeInferred=true).
 
 Jedes Tool trägt die MCP-Annotationen `readOnlyHint: true`, `destructiveHint: false`, `idempotentHint: true` und
 `openWorldHint: false`. Clients, die vor Tools mit Schreibzugriff eine Bestätigung verlangen, können sie daher ohne Rückfrage ausführen lassen.
@@ -75,7 +75,7 @@ Der HTTP-Transport ist **zustandsloses** Streamable HTTP:
 ## Was der Server niemals tut {#what-it-never-does}
 
 - **Keine Schreibzugriffe.** Kein Tool ändert Quelldateien, Dokumentation, den Git-Verlauf, den Index, Einstellungen, Benutzer oder Schlüssel. Indizierung,
-  Projektkonfiguration und Administration sind nur in der Weboberfläche, über die HTTP API (mit einer Browsersitzung) und über die CLI verfügbar.
+  Projektkonfiguration und Administration sind nur in der Weboberfläche, über die HTTP-API (mit einer Browsersitzung) und über die CLI verfügbar.
 - **Nichts ausserhalb des Index.** Tools geben zurück, was indiziert wurde. Die Tools öffnen keine beliebigen Dateien, führen keine Befehle aus und greifen nicht auf das Netzwerk zu.
 - **Kein Chat und keine Modelle.** MCP stellt weder den KI-Chat noch die Modellverwaltung bereit.
 - **Keine Geheimnisse.** Ergebnisse enthalten niemals API-Schlüssel, Token oder Verbindungszeichenfolgen. Serverpfade von Quellordnern werden nur
@@ -87,11 +87,11 @@ Der HTTP-Transport ist **zustandsloses** Streamable HTTP:
 - **Der lokale Server ändert niemals eine Datenbank.** `contextindex mcp` verweigert den Start, wenn die Datenbank fehlt oder älter als das
   Programm ist; siehe [contextindex mcp](../cli/mcp.md).
 
-## Gewissheit und lokales Wissen im Überblick {#certainty}
+## Sicherheit und lokales Wissen im Überblick {#certainty}
 
-Jede Entität und jede Beziehung in einem Ergebnis hat eine **Gewissheit**:
+Jede Entität und jede Beziehung in einem Ergebnis hat eine **Sicherheit**:
 
-| Gewissheit | Bedeutung | Standardmässig enthalten |
+| Sicherheit | Bedeutung | Standardmässig enthalten |
 |---|---|---|
 | `verified` | Durch einen Parser oder Compiler anhand eines Quellartefakts nachgewiesen (eine DDL-Einschränkung, ein aufgelöstes C#-Symbol, ein Build-Manifest) | Ja |
 | `documented` | In der Dokumentation ausdrücklich angegeben (strukturierte Tabellen, Diagramme, Front Matter, Links) | Ja |
@@ -105,7 +105,7 @@ sowie `uncommitted` für Dateien mit lokalen Änderungen. Agenten, die sich auf 
 ## Anwendungsfälle {#use-cases}
 
 - **Vor dem Ändern einer Tabelle:** „Welche Anwendungen, Dienste, Tabellen und Trigger könnten betroffen sein, wenn ich die Tabelle Orders ändere?“
-  Der Agent ruft `analyze_impact` auf und erhält eine gruppierte Antwort mit Abhängigkeitspfaden, Gewissheit sowie Datei- und Zeilenbelegen.
+  Der Agent ruft `analyze_impact` auf und erhält eine gruppierte Antwort mit Abhängigkeitspfaden, Sicherheit sowie Datei- und Zeilenbelegen.
 - **Einarbeitung:** „Wie ist dieses Repository organisiert und was hängt vom Abrechnungsmodul ab?“ → `get_project_structure`,
   `get_architecture_map`, `trace_dependencies`.
 - **Belegte Antworten:** Der Agent sucht mit `search_knowledge`, öffnet die belegten Zeilen mit `get_document` und zitiert sie,
@@ -113,7 +113,7 @@ sowie `uncommitted` für Dateien mit lokalen Änderungen. Agenten, die sich auf 
 - **Mehrere Repositorys:** Eine ContextIndex-Instanz enthält viele Projekte, jedes in seiner eigenen Datenbank; `search_knowledge` durchsucht alle
   gleichzeitig und nennt für jedes Ergebnis das Ursprungsprojekt.
 
-## Weiterführende Seiten {#related-pages}
+## Verwandte Seiten {#related-pages}
 
 - [Einen Coding-Agenten verbinden](./connect-a-client.md): Konfiguration für jeden Client.
 - [Remote-MCP über HTTP](./remote-mcp.md): API-Schlüssel, OAuth, Limits und Fehler.

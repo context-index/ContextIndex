@@ -4,7 +4,7 @@ description: Todas las herramientas MCP de ContextIndex con sus argumentos (tipo
 ---
 
 ContextIndex registra **15 herramientas de solo lectura**. Son las mismas en el servidor stdio local y en el endpoint remoto `/mcp`, y la
-página [Integraciones &amp; MCP](./connect-a-client.md#the-integrations-mcp-page) las enumera en <span class="ci-ui">Herramientas MCP</span>.
+página [Integraciones y MCP](./connect-a-client.md#the-integrations-mcp-page) las enumera en <span class="ci-ui">Herramientas MCP</span>.
 Esta página describe cada argumento y cada campo de resultado tal como los implementa el servidor. Las descripciones de las herramientas entre comillas son las que
 reciben los agentes en `tools/list`.
 
@@ -53,7 +53,7 @@ Las herramientas de grafo aceptan un argumento `entity` (o `table`): una **clave
 
 Los documentos y las secciones no se resuelven por nombre. Cuando un nombre coincide con varias entidades y ninguna constituye claramente una definición más sólida, la
 llamada falla e incluye los candidatos, por ejemplo:
-<span class="ci-msg">«Orders» coincide con 2 entidades. Utilice una de las claves. Candidatos: table:archive.orders (table, schema.sql:3), table:sales.orders (table, schema.sql:9)</span>
+<span class="ci-msg">'Orders' matches 2 entities. Use one of the keys. Candidates: table:archive.orders (table, schema.sql:3), table:sales.orders (table, schema.sql:9)</span>
 (un máximo de 25 candidatos). Repita la llamada con una de las claves o restrinja `projectIds`. Una clave o un nombre de entidad debe tener entre 1 y 512 caracteres.
 
 ### Certeza {#certainty}
@@ -111,7 +111,7 @@ conocimientos revisados pasan `approvedOnly=true` y/o `committedOnly=true`.
 **Arista del grafo**: `from`, `to`, `kind`, `certainty`, `resolution`, `evidence`, `crossProject`, `uncommittedOnly`, `localOnly`.
 
 **Integridad del resultado** (herramientas de grafo): `truncated`, `unresolvedReferences`, `ambiguousReferences`, `excludedInferredEdges`, `cyclesDetected`,
-`notes` (explicaciones en lenguaje natural, como <span class="ci-msg">Se ha alcanzado el límite de nodos; el resultado está truncado.</span>) e
+`notes` (explicaciones en lenguaje natural, como <span class="ci-msg">The node limit was reached; the result is truncated.</span>) e
 `isComplete` (true cuando no se ha truncado nada ni hay referencias sin resolver o ambiguas).
 
 **Grafo del explorador** (`get_architecture_map`, `get_file_dependencies`, `get_cross_project_map`):
@@ -149,10 +149,10 @@ administradores (consulte [Configuración](../administration/settings.mdx)).
 
 ## search_knowledge {#search_knowledge}
 
-> Busque en la documentación y el código fuente indexados (búsqueda híbrida por palabras clave + semántica de forma predeterminada) de uno, varios o todos los proyectos accesibles, incluso
-> cuando utilicen bases de datos distintas. Cada resultado indica el proyecto del que procede (projectId, projectName), el origen, la ruta, los números de línea
-> exactos y una cita; failedProjects enumera los proyectos en cuya base de datos no se ha podido buscar (resultado parcial). Utilice get_document para
-> obtener el texto completo. Las consultas pueden estar en cualquier idioma compatible con el modelo de embeddings (por ejemplo, inglés, alemán, francés o italiano).
+> Search indexed documentation and source code (hybrid keyword + semantic by default) in one, several or all accessible projects, even
+> when they use different databases. Every result names its originating project (projectId, projectName), source, path, exact line
+> numbers and a citation; failedProjects lists projects whose database could not be searched (partial result). Use get_document for
+> full text. Queries may be in any language supported by the embedding model (e.g. English, German, French, Italian).
 
 | Argumento | Tipo | Predeterminado | Reglas |
 |---|---|---|---|
@@ -195,15 +195,15 @@ Cada resultado: `documentId`, `chunkId`, `projectId`, `projectName`, `storage` (
 ```
 
 `modeUsed` difiere de `modeRequested` cuando la búsqueda híbrida no dispone de vectores para los proyectos seleccionados: la búsqueda se realiza solo por palabras clave y
-`warnings` indica <span class="ci-msg">La búsqueda semántica no está disponible para los proyectos seleccionados; los resultados se basan solo en palabras clave.</span> Otras
+`warnings` indica <span class="ci-msg">Semantic search is unavailable for the selected projects; results are keyword-only.</span> Otras
 advertencias indican los proyectos sin modelo de embeddings, un modelo no disponible o los proyectos cuya base de datos ha fallado (faltan sus resultados
-y `partial` es true). Si no hay proyectos con permiso de lectura, el resultado está vacío e incluye la advertencia <span class="ci-msg">Ningún proyecto con permiso de lectura coincide con
-la solicitud.</span>
+y `partial` es true). Si no hay proyectos con permiso de lectura, el resultado está vacío e incluye la advertencia <span class="ci-msg">No readable projects match the
+request.</span>
 
 ## get_document {#get_document}
 
-> Lea un documento indexado (por documentId o projectId + path) con paginación por intervalos de líneas. El contenido se devuelve exactamente como se ha indexado, junto con su
-> línea inicial numerada a partir de 1.
+> Read an indexed document (by documentId, or projectId + path) with line-range paging. Content is returned exactly as indexed with its
+> 1-based start line.
 
 | Argumento | Tipo | Predeterminado | Reglas |
 |---|---|---|---|
@@ -220,13 +220,13 @@ la solicitud.</span>
 `truncated`, `nextStartLine` (cuando está truncado: la línea que debe solicitarse a continuación), `content` y, si se solicita, `outline[]` (`numbering`, `title`,
 `level`, `startLine`, `endLine`).
 
-Errores: <span class="ci-msg">Especifique un documentId o un projectId junto con una ruta (source/relative/path.md).</span> ·
-<span class="ci-msg">No se encontró el documento o no tiene acceso a él.</span>
+Errores: <span class="ci-msg">Specify a documentId, or a projectId together with a path (source/relative/path.md).</span> ·
+<span class="ci-msg">The document was not found or you do not have access to it.</span>
 
 ## get_document_hierarchy {#get_document_hierarchy}
 
-> Jerarquía de la documentación derivada de los encabezados numerados (por ejemplo, 1.2.3) y de la estructura de los documentos, con detección de capítulos superiores ausentes o ambiguos.
-> No es un grafo de dependencias de código.
+> Documentation hierarchy derived from numbered headings (e.g. 1.2.3) and document structure, with missing/ambiguous parent detection.
+> Not a code dependency graph.
 
 | Argumento | Tipo | Predeterminado | Reglas |
 |---|---|---|---|
@@ -237,17 +237,17 @@ Errores: <span class="ci-msg">Especifique un documentId o un projectId junto con
 | `maxDepth` | integer | `6` | Limitado al intervalo 1–20. |
 | `maxNodes` | integer | `300` | Limitado al intervalo 1–5000. |
 
-**Resultado.** `projectId`, `roots[]`, `issues[]`, `totalSections`, `returnedNodes`, `truncated` y la `note` <span class="ci-msg">Jerarquía de la
-documentación derivada de la numeración de los encabezados y de la estructura de los documentos. No es un grafo de dependencias de código.</span> Cada nodo: `sectionId`,
+**Resultado.** `projectId`, `roots[]`, `issues[]`, `totalSections`, `returnedNodes`, `truncated` y la `note` <span class="ci-msg">Documentation
+hierarchy derived from heading numbering and document structure. It is not a code dependency graph.</span> Cada nodo: `sectionId`,
 `documentId`, `path`, `numbering`, `title`, `level`, `startLine`, `endLine`, `parentResolution` (`structural` = mismo documento,
 `same-directory`, `source` = misma carpeta de origen, `none` = raíz o falta el capítulo superior), `issues` y `children[]`. Cada problema: `type` (por
-ejemplo, `missing-parent`), `sectionId`, `path`, `numbering`, `message` (<span class="ci-msg">No existe ninguna sección con el número 1 para
-1.1.</span>, <span class="ci-msg">El capítulo superior 1.2 de 1.2.3 es ambiguo (2 candidatos).</span>), `candidates`.
+ejemplo, `missing-parent`), `sectionId`, `path`, `numbering`, `message` (<span class="ci-msg">No section numbered 1 exists for
+1.1.</span>, <span class="ci-msg">Parent 1.2 of 1.2.3 is ambiguous (2 candidates).</span>), `candidates`.
 
 ## get_table_details {#get_table_details}
 
-> Detalles consolidados de una tabla o vista de base de datos: columnas, claves primarias y foráneas, índices, desencadenadores, código y SQL que la leen o escriben en ella, y
-> documentación; cada elemento incluye la procedencia del origen (scope, branch, commit, uncommitted) y la certeza.
+> Consolidated database table/view details: columns, primary/foreign keys, indexes, triggers, code and SQL that read or write it, and
+> documentation — each with source provenance (scope, branch, commit, uncommitted) and certainty.
 
 | Argumento | Tipo | Predeterminado | Reglas |
 |---|---|---|---|
@@ -264,8 +264,8 @@ ejemplo, `missing-parent`), `sectionId`, `path`, `numbering`, `message` (<span c
 
 ## find_entities {#find_entities}
 
-> Busque entidades técnicas (tablas, columnas, desencadenadores, procedimientos, clases, métodos, endpoints, funcionalidades, servicios, ...) por nombre.
-> Las ubicaciones incluyen el ámbito (local/approved), la rama, el commit y el estado sin confirmar; las entidades definidas únicamente en archivos sin confirmar se etiquetan con
+> Find technical entities (tables, columns, triggers, procedures, classes, methods, endpoints, features, services, ...) by name.
+> Locations carry scope (local/approved), branch, commit and uncommitted; entities defined only in uncommitted files are labelled
 > uncommittedOnly.
 
 | Argumento | Tipo | Predeterminado | Reglas |
@@ -283,9 +283,9 @@ funcionalidad, servicio, módulo, endpoint, clases … tablas, columnas … docu
 
 ## get_entity_relationships {#get_entity_relationships}
 
-> Las definiciones de una entidad y sus relaciones directas entrantes y salientes, con certeza (verified, documented, inferred, unknown) y
-> ubicaciones de evidencia (scope, branch, commit, uncommitted). Solo se incluyen las verificadas y documentadas, salvo que se establezca includeInferred o
-> minimumCertainty=inferred.
+> An entity's definitions and its direct incoming/outgoing relationships with certainty (verified, documented, inferred, unknown) and
+> evidence locations (scope, branch, commit, uncommitted). Verified and documented only unless includeInferred or
+> minimumCertainty=inferred is set.
 
 | Argumento | Tipo | Predeterminado | Reglas |
 |---|---|---|---|
@@ -300,8 +300,8 @@ columnas de una tabla), `truncated` (más relaciones que `limit`) y `notes[]`.
 
 ## trace_dependencies {#trace_dependencies}
 
-> Recorrido de dependencias de varios niveles desde una entidad: descendente (de qué depende), ascendente (qué depende de ella) o ambos. Acotado,
-> determinista, con detección de ciclos y notas sobre la integridad del resultado. Las aristas respaldadas únicamente por cambios locales sin confirmar se etiquetan con
+> Multi-level dependency traversal from an entity: downstream (what it depends on), upstream (what depends on it) or both. Bounded,
+> deterministic, with cycle detection and completeness notes. Edges backed only by uncommitted local changes are labelled
 > uncommittedOnly.
 
 | Argumento | Tipo | Predeterminado | Reglas |
@@ -320,9 +320,9 @@ columnas de una tabla), `truncated` (más relaciones que `limit`) y `notes[]`.
 
 ## analyze_impact {#analyze_impact}
 
-> Qué aplicaciones, servicios, clases, endpoints, tablas, desencadenadores, procedimientos, funcionalidades y documentos pueden verse afectados al cambiar una
-> entidad. Agrupados por tipo, con rutas de dependencias, la certeza del eslabón más débil, evidencias y una evaluación explícita de la integridad del resultado. Las relaciones
-> inferidas solo se incluyen si se solicitan; los elementos a los que se llega únicamente a través de cambios locales sin confirmar se etiquetan con pathUncommitted.
+> Which applications, services, classes, endpoints, tables, triggers, procedures, features and documents may be affected by changing an
+> entity. Grouped by kind with dependency paths, weakest-link certainty, evidence and an explicit completeness assessment. Inferred
+> relationships only on request; items reached only through uncommitted local changes are labelled pathUncommitted.
 
 | Argumento | Tipo | Predeterminado | Reglas |
 |---|---|---|---|
@@ -338,14 +338,14 @@ Un cambio en una entidad también cambia sus partes: el análisis parte de la en
 miembros de una clase), enumeradas en `includedParts`.
 
 **Resultado.** `target` (nodo), `includedParts[]`, `affectedProjects[]`, `groups[]` (`kind`, `count`, `items[]`), `unresolvedEdges[]`,
-`cycles[]`, `completeness`, `includedCertainty`, `mermaid` (si se solicita) y el `disclaimer` <span class="ci-msg">Derivado únicamente de evidencias indexadas
-y respaldadas por fuentes. La ausencia de un resultado no demuestra la ausencia de una dependencia.</span> Cada elemento: `entity` (nodo), `distance`,
+`cycles[]`, `completeness`, `includedCertainty`, `mermaid` (si se solicita) y el `disclaimer` <span class="ci-msg">Derived from indexed, source-backed evidence
+only. Absence of a result does not prove absence of a dependency.</span> Cada elemento: `entity` (nodo), `distance`,
 `pathCertainty` (la certeza más baja a lo largo de la ruta), `pathUncommitted`, `explanation` (la cadena de dependencias expresada en palabras) y `path[]`
 (aristas).
 
 ## get_impact_diagram {#get_impact_diagram}
 
-> Diagrama de flujo Mermaid del grafo de relaciones de una entidad (línea continua = verificado/documentado, línea de puntos = inferido/sin resolver).
+> Mermaid flowchart of an entity's relationship graph (solid = verified/documented, dotted = inferred/unresolved).
 
 | Argumento | Tipo | Predeterminado | Reglas |
 |---|---|---|---|
@@ -369,13 +369,13 @@ flowchart LR
 
 ## get_project_structure {#get_project_structure}
 
-> La estructura de un proyecto: sus subproyectos (los proyectos de una solución .NET, paquetes de espacios de trabajo npm/pnpm/yarn, paquetes
-> Dart/Flutter, módulos Go, crates de Cargo, módulos Maven/Gradle, paquetes Python) con su tipo (web, worker, consola, escritorio, aplicación, biblioteca,
-> prueba), framework de destino, ruta y recuentos de archivos; dependencias entre proyectos (dependsOn/usedBy); puntos de entrada; proyectos de prueba;
-> soluciones y espacios de trabajo con sus miembros y carpetas de solución; un árbol de carpetas compacto con los archivos indexados por clase; y las carpetas
-> de origen configuradas en ContextIndex. […] Los datos proceden de los manifiestos de compilación indexados (.sln/.slnx, .csproj, package.json,
-> pubspec.yaml, go.mod/go.work, Cargo.toml, pom.xml, settings.gradle, pyproject.toml) y están verificados. El resultado está acotado y optimiza el uso de tokens;
-> añada includePackages para obtener los paquetes externos con sus versiones.
+> The structure of a project: its sub-projects (the projects of a .NET solution, npm/pnpm/yarn workspace packages, Dart/Flutter
+> packages, Go modules, Cargo crates, Maven/Gradle modules, Python packages) with type (web, worker, console, desktop, app, library,
+> test), target framework, path and file counts; project-to-project dependencies (dependsOn/usedBy); entry points; test projects;
+> solutions and workspaces with their members and solution folders; a compact folder tree with indexed files per kind; and the source
+> folders configured in ContextIndex. […] Facts come from the indexed build manifests (.sln/.slnx, .csproj, package.json,
+> pubspec.yaml, go.mod/go.work, Cargo.toml, pom.xml, settings.gradle, pyproject.toml) and are verified. Bounded and token-efficient;
+> add includePackages for the external packages with versions.
 
 | Argumento | Tipo | Predeterminado | Reglas |
 |---|---|---|---|
@@ -384,8 +384,8 @@ flowchart LR
 | `includePackages` | boolean | `false` | Enumera los paquetes externos de cada subproyecto con sus versiones (de lo contrario, solo los recuentos). |
 | `maxNodes` | integer | `200` | Subproyectos y nodos de carpetas por proyecto, 1–1000. |
 
-**Resultado.** `projects[]` y `notes[]` (por ejemplo, <span class="ci-msg">Solo se describen los primeros 10 de los 12 proyectos con acceso de lectura; indique
-projectId para obtener otro.</span>). Por proyecto: `projectId`, `projectName`, `subProjectCount`, `solutions[]` (`key`, `name`, `kind`:
+**Resultado.** `projects[]` y `notes[]` (por ejemplo, <span class="ci-msg">Only the first 10 of 12 readable projects are described; pass projectId for another
+one.</span>). Por proyecto: `projectId`, `projectName`, `subProjectCount`, `solutions[]` (`key`, `name`, `kind`:
 `solution` o `workspace`, `ecosystem`, `manifest`, `members` – miembros de la solución como `folder/name`), `subProjects[]`, `dependencies[]`
 (`from`, `to`, `external`), `entryPoints[]` (`name`, `type`, `certainty`: verificado a partir del manifiesto o inferido a partir de una función `main` o
 una clase `Program`, `location`), `testProjects[]`, `folderTree[]` (`path`, `depth`, `files`, `kinds`, `subProject`), `sourceFolders[]`
@@ -407,10 +407,10 @@ grafo junto con servicios, controladores y acceso a datos.
 
 ## get_project_information {#get_project_information}
 
-> Sin projectId: enumera los proyectos accesibles con estadísticas. Con projectId: carpetas de origen, rama/commit de Git, enlaces a otros
-> proyectos, estadísticas de documentos/entidades/relaciones, modelo de embeddings y un breve resumen subProjects (nombres y tipos de los
-> subproyectos encontrados en los manifiestos de compilación). Las carpetas de origen configuradas no son los subproyectos del proyecto: para obtener los subproyectos,
-> las soluciones, los módulos, las dependencias entre ellos y la estructura de carpetas, llame a get_project_structure.
+> Without projectId: list accessible projects with statistics. With projectId: source folders, Git branch/commit, links to other
+> projects, document/entity/relationship statistics, embedding model and a short subProjects summary (names and types of the
+> sub-projects found in build manifests). The configured source folders are not the project's sub-projects: for sub-projects,
+> solutions, modules, dependencies between them and the folder structure call get_project_structure.
 
 | Argumento | Tipo | Predeterminado | Reglas |
 |---|---|---|---|
@@ -424,7 +424,7 @@ grafo junto con servicios, controladores y acceso a datos.
 
 ## get_indexing_status {#get_indexing_status}
 
-> Estado de indexación: trabajos en curso con su progreso, últimas ejecuciones (correctas), embeddings pendientes, relaciones sin resolver y problemas recientes.
+> Indexing state: running jobs with progress, last (successful) runs, pending embeddings, unresolved relationships and recent problems.
 
 | Argumento | Tipo | Predeterminado | Reglas |
 |---|---|---|---|
@@ -439,11 +439,11 @@ y `timings` (duración de las etapas en milisegundos, bytes leídos, tiempo y po
 
 ## get_architecture_map {#get_architecture_map}
 
-> Mapa de arquitectura de uno o varios proyectos en forma de grafo: aplicaciones, módulos (carpetas de nivel superior y subproyectos de los
-> manifiestos de compilación), servicios, workers, controladores de API con sus endpoints, puntos de entrada, acceso a datos, objetos de base de datos y funcionalidades, con
-> la comunicación entre ellos (relaciones agregadas con recuentos y evidencia). Los roles se etiquetan como verificado (tipo
-> base del framework resuelto), documentado o inferido (convención de nombres); crossBoundary marca la comunicación entre módulos o proyectos. El resultado está acotado; los módulos
-> grandes se contraen (indique sus ids en expand). Para obtener una lista compacta de subproyectos, sus dependencias, puntos de entrada y pruebas, utilice
+> Architecture map of one or more projects as a graph: applications, modules (top-level folders and the sub-projects from build
+> manifests), services, workers, API controllers with their endpoints, entry points, data access, database objects and features, with
+> the communication between them (aggregated relations with counts and evidence). Roles are labelled verified (resolved framework base
+> type), documented or inferred (naming convention); crossBoundary marks communication between modules or projects. Bounded; large
+> modules are collapsed (pass their ids in expand). For a compact list of sub-projects, their dependencies, entry points and tests use
 > get_project_structure.
 
 | Argumento | Tipo | Predeterminado | Reglas |
@@ -458,15 +458,15 @@ y `timings` (duración de las etapas en milisegundos, bytes leídos, tiempo y po
 
 ## get_file_dependencies {#get_file_dependencies}
 
-> Dependencias de un archivo a nivel de archivo: los archivos de los que depende (importaciones, referencias, llamadas, herencia, asignaciones, enlaces a documentación),
-> los objetos de base de datos que lee o escribe, y los archivos y proyectos vinculados que dependen de él. Cada arista agrega relaciones entre entidades
-> con un recuento y su evidencia más sólida (ruta, líneas, certeza).
+> File-level dependencies of one file: the files it depends on (imports, references, calls, inheritance, mappings, documentation links),
+> the database objects it reads or writes, and the files and linked projects that depend on it. Every edge aggregates entity relations
+> with a count and its strongest evidence (path, lines, certainty).
 
 | Argumento | Tipo | Predeterminado | Reglas |
 |---|---|---|---|
 | `projectId` | string | **obligatorio** | |
 | `path` | string | **obligatorio** | `source/path`, una ruta o una clave de documento. |
-| `direction` | string | `both` | `both`, `outgoing` (también `downstream`) o `incoming` (también `upstream`). En caso contrario: <span class="ci-msg">direction debe ser both, outgoing o incoming.</span> |
+| `direction` | string | `both` | `both`, `outgoing` (también `downstream`) o `incoming` (también `upstream`). En caso contrario: <span class="ci-msg">direction must be both, outgoing or incoming.</span> |
 | `maxNodes` | integer | `150` | Se limita al intervalo 1–1000. |
 | `minimumCertainty`, `branch`, `approvedOnly`, `committedOnly` | | | Véase más arriba. |
 
@@ -475,10 +475,10 @@ y `timings` (duración de las etapas en milisegundos, bytes leídos, tiempo y po
 
 ## get_cross_project_map {#get_cross_project_map}
 
-> Mapa entre proyectos: los proyectos con acceso de lectura (cada uno en su propia base de datos), los enlaces entre proyectos
-> configurados y las relaciones que el enlazador resolvió de un proyecto a otro, agregadas por par de proyectos y clase. Con focusProjectId, las relaciones
-> entre proyectos de ese proyecto se enumeran entidad por entidad. Las entidades de distintos proyectos nunca se fusionan; las resoluciones basadas solo en el nombre y las coincidencias
-> de contratos de endpoints se consideran inferidas.
+> Cross-project map: the readable projects (each in its own database), the project links configured between them and the relations the
+> linker resolved from one project into another, aggregated per project pair and kind. With focusProjectId the cross-project relations
+> of that project are listed entity by entity. Entities of different projects are never merged; name-only resolutions and endpoint
+> contract matches are inferred.
 
 | Argumento | Tipo | Predeterminado | Reglas |
 |---|---|---|---|
@@ -487,38 +487,38 @@ y `timings` (duración de las etapas en milisegundos, bytes leídos, tiempo y po
 | `minimumCertainty`, `branch`, `approvedOnly`, `committedOnly` | | | Véase más arriba. |
 
 **Resultado.** Un [grafo del explorador](#shared-objects) con `view: "cross-project"`; los nodos de proyectos contienen `storage`, `status` y `counts`
-(`documents`, `entities`, `relations`). Si solo hay un proyecto con acceso de lectura, una nota indica <span class="ci-msg">Solo hay un proyecto con acceso de lectura
-o seleccionado: no hay relaciones entre proyectos que mostrar.</span>
+(`documents`, `entities`, `relations`). Si solo hay un proyecto con acceso de lectura, una nota indica <span class="ci-msg">Only one project is readable or selected:
+there are no cross-project relations to show.</span>
 
 ## Errores {#errors}
 
 Los argumentos no válidos y la ausencia de conocimiento se devuelven como **resultados de herramientas con `isError: true`**, no como errores de protocolo. El texto es
 `An error occurred invoking '<tool>': <message>`, por ejemplo,
-<span class="ci-msg">Se ha producido un error al invocar «search_knowledge»: Mode debe ser hybrid, keyword o semantic.</span>
+<span class="ci-msg">An error occurred invoking 'search_knowledge': Mode must be hybrid, keyword or semantic.</span>
 
 | Mensaje | Causa |
 |---|---|
-| <span class="ci-msg">Ninguna entidad indexada coincide con «…».</span> | No hay ninguna entidad con esta clave o nombre (en los proyectos con acceso de lectura, tras aplicar los filtros). |
-| <span class="ci-msg">«…» coincide con N entidades. Utilice una de las claves. Candidatos: …</span> | Nombre ambiguo; consulte [Claves de entidad](#entity-keys). |
-| <span class="ci-msg">Se requiere una clave o un nombre de entidad de 1-512 caracteres.</span> | `entity` vacío o demasiado largo. |
-| <span class="ci-msg">No se encontró el proyecto «…» o no tiene acceso a él.</span> | Proyecto desconocido, deshabilitado o sin acceso de lectura. |
-| <span class="ci-msg">La consulta debe contener 1-1000 caracteres.</span> | `query` vacío o demasiado largo. |
-| <span class="ci-msg">Mode debe ser hybrid, keyword o semantic.</span> | `mode` no válido. |
-| <span class="ci-msg">La paginación se limita a los primeros 1000 resultados; acote la consulta.</span> | `page` demasiado alto. |
-| <span class="ci-msg">direction debe ser downstream, upstream o both.</span> | `direction` no válido (`trace_dependencies`, `get_impact_diagram`). |
-| <span class="ci-msg">direction debe ser both, outgoing o incoming.</span> | `direction` no válido (`get_file_dependencies`). |
-| <span class="ci-msg">minimumCertainty debe ser verified, documented o inferred.</span> | `minimumCertainty` no válido. |
-| <span class="ci-msg">Especifique un documentId, o un projectId junto con una ruta (source/relative/path.md).</span> | `get_document` sin un documento. |
-| <span class="ci-msg">No se encontró el documento o no tiene acceso a él.</span> | Documento desconocido o sin acceso de lectura. |
-| <span class="ci-msg">Se requiere autenticación.</span> | La cuenta de quien realiza la llamada dejó de poder utilizarse (por ejemplo, por un bloqueo) mientras la credencial aún se aceptaba. |
-| <span class="ci-msg">No se ha podido completar la solicitud. El error se ha registrado.</span> | Un error inesperado del servidor; los detalles solo figuran en el registro del servidor. |
+| <span class="ci-msg">No indexed entity matches '…'.</span> | No hay ninguna entidad con esta clave o nombre (en los proyectos con acceso de lectura, tras aplicar los filtros). |
+| <span class="ci-msg">'…' matches N entities. Use one of the keys. Candidates: …</span> | Nombre ambiguo; consulte [Claves de entidad](#entity-keys). |
+| <span class="ci-msg">An entity key or name of 1-512 characters is required.</span> | `entity` vacío o demasiado largo. |
+| <span class="ci-msg">Project '…' was not found or you do not have access to it.</span> | Proyecto desconocido, deshabilitado o sin acceso de lectura. |
+| <span class="ci-msg">The query must contain 1-1000 characters.</span> | `query` vacío o demasiado largo. |
+| <span class="ci-msg">Mode must be hybrid, keyword or semantic.</span> | `mode` no válido. |
+| <span class="ci-msg">Pagination is limited to the first 1000 results; refine the query.</span> | `page` demasiado alto. |
+| <span class="ci-msg">direction must be downstream, upstream or both.</span> | `direction` no válido (`trace_dependencies`, `get_impact_diagram`). |
+| <span class="ci-msg">direction must be both, outgoing or incoming.</span> | `direction` no válido (`get_file_dependencies`). |
+| <span class="ci-msg">minimumCertainty must be verified, documented or inferred.</span> | `minimumCertainty` no válido. |
+| <span class="ci-msg">Specify a documentId, or a projectId together with a path (source/relative/path.md).</span> | `get_document` sin un documento. |
+| <span class="ci-msg">The document was not found or you do not have access to it.</span> | Documento desconocido o sin acceso de lectura. |
+| <span class="ci-msg">Authentication is required.</span> | La cuenta de quien realiza la llamada dejó de poder utilizarse (por ejemplo, por un bloqueo) mientras la credencial aún se aceptaba. |
+| <span class="ci-msg">The request could not be completed. The error has been logged.</span> | Un error inesperado del servidor; los detalles solo figuran en el registro del servidor. |
 
 **Cómo se registran y contabilizan los errores.** Estos errores se deben a la solicitud (un proyecto, documento o entidad desconocidos, falta de acceso,
 argumentos no válidos o ausentes). El servidor los registra en una sola línea de nivel **Información** sin traza de pila, de modo que un cliente que solicita un
 documento que no existe no llena de errores la página [Registros](../administration/logs), la exportación de registros, las alertas ni los contadores de
 errores. Los [Análisis de MCP](../user-guide/mcp-analytics) los contabilizan como llamadas fallidas con el estado que la API HTTP utiliza para el mismo error
 (400, 401, 403, 404 o 409). Solo los errores inesperados del servidor se registran con el nivel **Error** y la traza de pila; se contabilizan con el estado 500, y el
-cliente recibe el mensaje genérico <span class="ci-msg">No se ha podido completar la solicitud. El error se ha registrado.</span>
+cliente recibe el mensaje genérico <span class="ci-msg">The request could not be completed. The error has been logged.</span>
 
 Una llamada cancelada (el cliente envía `notifications/cancelled` o cierra la conexión) detiene el trabajo en el servidor y se registra como
 cancelada en los análisis.

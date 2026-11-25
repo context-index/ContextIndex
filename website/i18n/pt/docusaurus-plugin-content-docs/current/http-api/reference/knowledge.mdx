@@ -1,31 +1,31 @@
 ---
 title: Conhecimento
-description: Os endpoints de conhecimento da HTTP API do ContextIndex com acesso, parâmetros, corpos dos pedidos e das respostas, códigos de estado e exemplos com curl.
+description: Os endpoints de conhecimento da HTTP API do ContextIndex com acesso, parâmetros, corpos dos pedidos e das respostas, códigos de estado e exemplos de curl.
 toc_max_heading_level: 2
 ---
 
 Acesso apenas de leitura ao conhecimento indexado: pesquisa, documentos, hierarquia da documentação, entidades, detalhes de tabelas, percursos de dependências,
 análise de impacto, diagramas Mermaid, projetos e respetivo estado de indexação. Estes endpoints aceitam chaves de API e tokens de acesso OAuth,
 bem como a sessão do navegador; são utilizados por scripts, tarefas de CI e outras ferramentas. Exemplos práticos: [HTTP API](../../http-api#examples). As mesmas
-funcionalidades na interface Web: [Pesquisar](../../user-guide/search), [Explorador de conhecimento](../../user-guide/knowledge-explorer) e
+funcionalidades na interface web: [Pesquisar](../../user-guide/search), [Explorador de conhecimento](../../user-guide/knowledge-explorer) e
 [Análise de impacto](../../user-guide/impact-analysis).
 
-Como ler esta página e os exemplos com `curl`: [Referência da API](../reference).
+Como ler esta página e os exemplos de `curl`: [Referência da API](../reference).
 
 {/* BEGIN GENERATED API REFERENCE: written by ApiReferencePagesTests from the OpenAPI document. Do not edit by hand; edit the prose outside the markers. */}
 
 | Endpoint | Resumo | Acesso |
 |---|---|---|
 | [`GET /api/v1/search`](#get-search) | Pesquisa híbrida, por palavras-chave ou semântica num, em vários (project=a&project=b) ou em todos os projetos acessíveis. | Leitura |
-| [`GET /api/v1/documents/{id}`](#get-documents-id) | Ler um documento (paginação por intervalos de linhas). | Leitura |
+| [`GET /api/v1/documents/{id}`](#get-documents-id) | Ler um documento (paginação por intervalo de linhas). | Leitura |
 | [`GET /api/v1/projects/{projectId}/document`](#get-projects-projectid-document) | Ler um documento por projeto e caminho. | Leitura |
 | [`GET /api/v1/projects/{projectId}/documents`](#get-projects-projectid-documents) | Listar os documentos indexados de um projeto. | Leitura |
-| [`GET /api/v1/projects/{projectId}/hierarchy`](#get-projects-projectid-hierarchy) | Hierarquia da documentação com deteção de elementos superiores em falta ou ambíguos. | Leitura |
+| [`GET /api/v1/projects/{projectId}/hierarchy`](#get-projects-projectid-hierarchy) | Hierarquia da documentação com deteção de elementos superiores em falta/ambíguos. | Leitura |
 | [`GET /api/v1/entities`](#get-entities) | Encontrar entidades por nome e tipo. | Leitura |
 | [`GET /api/v1/entities/details`](#get-entities-details) | Definições de entidades e relações diretas. | Leitura |
-| [`GET /api/v1/tables/{name}`](#get-tables-name) | Detalhes consolidados de tabelas/vistas. | Leitura |
+| [`GET /api/v1/tables/{name}`](#get-tables-name) | Detalhes consolidados de tabela/vista. | Leitura |
 | [`GET /api/v1/graph/trace`](#get-graph-trace) | Percurso de dependências em vários níveis. | Leitura |
-| [`GET /api/v1/graph/impact`](#get-graph-impact) | Análise de impacto (dependentes a montante com caminhos, grau de certeza e completude). | Leitura |
+| [`GET /api/v1/graph/impact`](#get-graph-impact) | Análise de impacto (dependentes a montante com caminhos, certeza e completude). | Leitura |
 | [`GET /api/v1/graph/mermaid`](#get-graph-mermaid) | Diagrama de relações Mermaid. | Leitura |
 | [`GET /api/v1/projects`](#get-projects) | Projetos acessíveis com estatísticas. | Leitura |
 | [`GET /api/v1/projects/{projectId}`](#get-projects-projectid) | Detalhes do projeto. | Leitura |
@@ -35,30 +35,30 @@ Como ler esta página e os exemplos com `curl`: [Referência da API](../referenc
 
 Pesquisa híbrida, por palavras-chave ou semântica num, em vários (project=a&project=b) ou em todos os projetos acessíveis.
 
-O modo predefinido é híbrido, com 10 resultados por página (máximo de 50). O acesso a cada projeto é autorizado e a pesquisa é efetuada na respetiva base de dados (SQLite ou PostgreSQL); as classificações de diferentes bases de dados são combinadas sem comparar pontuações incompatíveis. Os resultados incluem projeto, armazenamento, citação, caminho, intervalo de linhas e um excerto compacto; obtenha o texto completo através de /documents. failedProjects lista os projetos em cuja base de dados não foi possível pesquisar (resultado parcial). collapseDuplicates=true combina passagens idênticas de diferentes projetos.
+Modo predefinido hybrid, 10 resultados por página (máx. 50). Cada projeto é autorizado e pesquisado na sua própria base de dados (SQLite ou PostgreSQL); as classificações de bases de dados diferentes são combinadas sem comparar pontuações incompatíveis. Os resultados contêm projeto, armazenamento, citação, caminho, intervalo de linhas e um excerto compacto; obtenha o texto completo através de /documents. failedProjects lista os projetos cuja base de dados não pôde ser pesquisada (resultado parcial). collapseDuplicates=true funde passagens idênticas de projetos diferentes.
 
 | | |
 |---|---|
-| Acesso | Leitura: qualquer autor do pedido autenticado. Só são visíveis os projetos que o autor do pedido pode ler; qualquer outro projeto devolve `404`. |
+| Acesso | Leitura: qualquer cliente autenticado. Só são visíveis os projetos que o cliente pode ler; qualquer outro projeto devolve `404`. |
 | Autenticação | Chave de API em `X-Api-Key`; `Authorization: Bearer` com uma chave de API (`cix_…`) ou um token de acesso OAuth (âmbito `contextindex.read`); sessão do navegador (cookie `ContextIndex.Auth`) |
 | Limite de pedidos | [API](../versioning#rate-limits): por chave de API, caso contrário por utilizador, caso contrário por endereço do cliente |
 
 **Parâmetros**
 
-| Nome | Em | Tipo | Obrigatório | Predefinição | Descrição |
+| Nome | Localização | Tipo | Obrigatório | Predefinição | Descrição |
 |---|---|---|---|---|---|
-| `q` | query | string | sim |  | Texto de pesquisa: palavras, uma expressão, um identificador ou um código de erro. A pesquisa híbrida combina correspondências por palavras-chave (texto integral) e semânticas (embedding). |
-| `mode` | query | string, um de `hybrid`, `keyword`, `semantic` | não | `hybrid` | Como são encontrados os resultados.<br/>Valores permitidos:<br/>- `hybrid`: Pesquisa por palavras-chave e semântica combinadas (fusão por classificação recíproca); recorre à pesquisa por palavras-chave quando não está disponível nenhum modelo de embedding.<br/>- `keyword`: Apenas pesquisa de texto integral (palavras exatas, identificadores, códigos de erro); não requer um modelo de embedding.<br/>- `semantic`: Apenas semelhança de embeddings (significado, paráfrases, outras línguas). |
-| `project` | query | array de string | não |  | Identificador do projeto (slug em minúsculas). Repita para vários projetos (project=a&project=b); omita para abranger todos os projetos que pode ler. |
-| `kind` | query | array de string | não |  | Tipos de documento a incluir (repita para vários), por exemplo markdown, csharp, sql, typescript, yaml.<br/>Valores comuns:<br/>- `markdown`: Documentação Markdown<br/>- `csharp`: Ficheiros de código-fonte C#<br/>- `sql`: Scripts e esquemas SQL<br/>- `typescript`: Ficheiros de código-fonte TypeScript |
-| `branch` | query | string | não |  | Apenas conteúdo indexado desta branch Git (os factos são considerados quando pelo menos um documento de evidência provém da branch). |
-| `pathPrefix` | query | string | não |  | Apenas documentos cujo caminho (source/relative/path) começa com este prefixo. |
-| `includeLinked` | query | boolean | não | `false` | Pesquisar também nos projetos ligados a partir dos projetos pedidos (dependências documentadas entre projetos). |
-| `approvedOnly` | query | boolean | não | `false` | Apenas evidências de pastas de origem aprovadas (geridas centralmente); as cópias de trabalho locais são ignoradas. |
-| `committedOnly` | query | boolean | não | `false` | Apenas evidências de conteúdo Git com commit; as alterações sem commit nas cópias de trabalho são ignoradas. |
-| `page` | query | integer (int32) | não | `1` | Página de resultados, a começar em 1.<br/>Intervalo: de 1 ao limite do servidor. |
-| `pageSize` | query | integer (int32) | não | `10` | Resultados por página (10 por predefinição, no máximo 50 por predefinição). Aplica-se o limite do servidor (definições do sistema); os valores superiores são reduzidos a esse limite.<br/>Intervalo: de 1 a 50. |
-| `collapseDuplicates` | query | boolean | não | `false` | Combinar passagens idênticas encontradas em vários projetos num único resultado. |
+| `q` | consulta | cadeia de caracteres | sim |  | Texto de pesquisa: palavras, uma frase, um identificador ou um código de erro. A pesquisa híbrida combina correspondências por palavras-chave (texto integral) e semânticas (embedding). |
+| `mode` | consulta | cadeia de caracteres, um dos valores `hybrid`, `keyword`, `semantic` | não | `hybrid` | Como os resultados são encontrados.<br/>Valores permitidos:<br/>- `hybrid`: Pesquisa por palavras-chave e semântica combinadas (reciprocal rank fusion); recorre às palavras-chave quando não há nenhum modelo de embedding disponível.<br/>- `keyword`: Apenas pesquisa de texto integral (palavras exatas, identificadores, códigos de erro); não é necessário um modelo de embedding.<br/>- `semantic`: Apenas semelhança de embeddings (significado, paráfrases, outros idiomas). |
+| `project` | consulta | array de cadeias de caracteres | não |  | ID do projeto (slug em minúsculas). Repita para vários projetos (project=a&project=b); omita para todos os projetos que pode ler. |
+| `kind` | consulta | array de cadeias de caracteres | não |  | Tipos de documento a incluir (repita para vários), por exemplo markdown, csharp, sql, typescript, yaml.<br/>Valores comuns:<br/>- `markdown`: Documentação Markdown<br/>- `csharp`: Ficheiros de código-fonte C#<br/>- `sql`: Scripts e esquemas SQL<br/>- `typescript`: Ficheiros de código-fonte TypeScript |
+| `branch` | consulta | cadeia de caracteres | não |  | Apenas conteúdo indexado a partir deste branch Git (os factos contam quando pelo menos um documento de evidência provém do branch). |
+| `pathPrefix` | consulta | cadeia de caracteres | não |  | Apenas documentos cujo caminho (source/relative/path) começa por este prefixo. |
+| `includeLinked` | consulta | booleano | não | `false` | Pesquisar também os projetos ligados a partir dos projetos pedidos (dependências de projeto documentadas). |
+| `approvedOnly` | consulta | booleano | não | `false` | Apenas evidências de pastas de origem aprovadas (geridas centralmente); as cópias de trabalho locais são ignoradas. |
+| `committedOnly` | consulta | booleano | não | `false` | Apenas evidências de conteúdo Git com commit; as alterações sem commit das cópias de trabalho são ignoradas. |
+| `page` | consulta | inteiro (int32) | não | `1` | Página de resultados, a começar em 1.<br/>Intervalo: de 1 até ao limite do servidor. |
+| `pageSize` | consulta | inteiro (int32) | não | `10` | Resultados por página (predefinição 10, no máximo 50 por predefinição). Aplica-se o limite do servidor (definições do sistema); valores maiores são reduzidos a esse limite.<br/>Intervalo: de 1 até 50. |
+| `collapseDuplicates` | consulta | booleano | não | `false` | Fundir num só resultado as passagens idênticas encontradas em vários projetos. |
 
 **Respostas**
 
@@ -80,23 +80,23 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 
 ## `GET /api/v1/documents/{id}` {#get-documents-id}
 
-Ler um documento (paginação por intervalos de linhas).
+Ler um documento (paginação por intervalo de linhas).
 
 | | |
 |---|---|
-| Acesso | Leitura: qualquer autor do pedido autenticado. Só são visíveis os projetos que o autor do pedido pode ler; qualquer outro projeto devolve `404`. |
+| Acesso | Leitura: qualquer cliente autenticado. Só são visíveis os projetos que o cliente pode ler; qualquer outro projeto devolve `404`. |
 | Autenticação | Chave de API em `X-Api-Key`; `Authorization: Bearer` com uma chave de API (`cix_…`) ou um token de acesso OAuth (âmbito `contextindex.read`); sessão do navegador (cookie `ContextIndex.Auth`) |
 | Limite de pedidos | [API](../versioning#rate-limits): por chave de API, caso contrário por utilizador, caso contrário por endereço do cliente |
 
 **Parâmetros**
 
-| Nome | Em | Tipo | Obrigatório | Predefinição | Descrição |
+| Nome | Localização | Tipo | Obrigatório | Predefinição | Descrição |
 |---|---|---|---|---|---|
-| `id` | path | integer (int64) | sim |  | Identificador do documento (documentId nos resultados da pesquisa).<br/>Intervalo: de 1 ao limite do servidor. |
-| `startLine` | query | integer (int32) | não | `1` | Primeira linha a devolver (numeração a partir de 1).<br/>Intervalo: de 1 ao limite do servidor. |
-| `endLine` | query | integer (int32) | não |  | Última linha a devolver (inclusive). Omita para ler maxLines linhas a partir de startLine.<br/>Intervalo: de 1 ao limite do servidor. |
-| `maxLines` | query | integer (int32) | não | `400` | Linhas por página quando endLine é omitido (400 por predefinição, no máximo 2000).<br/>Intervalo: de 1 a 2000. |
-| `outline` | query | boolean | não | `false` | Incluir a estrutura do documento (títulos com números de linha). |
+| `id` | caminho | inteiro (int64) | sim |  | ID do documento (documentId nos resultados da pesquisa).<br/>Intervalo: de 1 até ao limite do servidor. |
+| `startLine` | consulta | inteiro (int32) | não | `1` | Primeira linha a devolver (a contar de 1).<br/>Intervalo: de 1 até ao limite do servidor. |
+| `endLine` | consulta | inteiro (int32) | não |  | Última linha a devolver (inclusive). Omita para ler maxLines linhas a partir de startLine.<br/>Intervalo: de 1 até ao limite do servidor. |
+| `maxLines` | consulta | inteiro (int32) | não | `400` | Linhas por página quando endLine é omitido (predefinição 400, no máximo 2000).<br/>Intervalo: de 1 até 2000. |
+| `outline` | consulta | booleano | não | `false` | Incluir a estrutura do documento (títulos com números de linha). |
 
 **Respostas**
 
@@ -122,20 +122,20 @@ Ler um documento por projeto e caminho.
 
 | | |
 |---|---|
-| Acesso | Leitura: qualquer autor do pedido autenticado. Só são visíveis os projetos que o autor do pedido pode ler; qualquer outro projeto devolve `404`. |
+| Acesso | Leitura: qualquer cliente autenticado. Só são visíveis os projetos que o cliente pode ler; qualquer outro projeto devolve `404`. |
 | Autenticação | Chave de API em `X-Api-Key`; `Authorization: Bearer` com uma chave de API (`cix_…`) ou um token de acesso OAuth (âmbito `contextindex.read`); sessão do navegador (cookie `ContextIndex.Auth`) |
 | Limite de pedidos | [API](../versioning#rate-limits): por chave de API, caso contrário por utilizador, caso contrário por endereço do cliente |
 
 **Parâmetros**
 
-| Nome | Em | Tipo | Obrigatório | Predefinição | Descrição |
+| Nome | Localização | Tipo | Obrigatório | Predefinição | Descrição |
 |---|---|---|---|---|---|
-| `projectId` | path | string | sim |  | Identificador do projeto (slug em minúsculas, o identificador apresentado em Projetos). |
-| `path` | query | string | sim |  | Caminho do documento: source/relative/path ou relative/path dentro do projeto. |
-| `startLine` | query | integer (int32) | não | `1` | Primeira linha a devolver (numeração a partir de 1).<br/>Intervalo: de 1 ao limite do servidor. |
-| `endLine` | query | integer (int32) | não |  | Última linha a devolver (inclusive). Omita para ler maxLines linhas a partir de startLine.<br/>Intervalo: de 1 ao limite do servidor. |
-| `maxLines` | query | integer (int32) | não | `400` | Linhas por página quando endLine é omitido (400 por predefinição, no máximo 2000).<br/>Intervalo: de 1 a 2000. |
-| `outline` | query | boolean | não | `false` | Incluir a estrutura do documento (títulos com números de linha). |
+| `projectId` | caminho | cadeia de caracteres | sim |  | ID do projeto (slug em minúsculas, o ID mostrado em Projetos). |
+| `path` | consulta | cadeia de caracteres | sim |  | Caminho do documento: source/relative/path ou relative/path dentro do projeto. |
+| `startLine` | consulta | inteiro (int32) | não | `1` | Primeira linha a devolver (a contar de 1).<br/>Intervalo: de 1 até ao limite do servidor. |
+| `endLine` | consulta | inteiro (int32) | não |  | Última linha a devolver (inclusive). Omita para ler maxLines linhas a partir de startLine.<br/>Intervalo: de 1 até ao limite do servidor. |
+| `maxLines` | consulta | inteiro (int32) | não | `400` | Linhas por página quando endLine é omitido (predefinição 400, no máximo 2000).<br/>Intervalo: de 1 até 2000. |
+| `outline` | consulta | booleano | não | `false` | Incluir a estrutura do documento (títulos com números de linha). |
 
 **Respostas**
 
@@ -161,20 +161,20 @@ Listar os documentos indexados de um projeto.
 
 | | |
 |---|---|
-| Acesso | Leitura: qualquer autor do pedido autenticado. Só são visíveis os projetos que o autor do pedido pode ler; qualquer outro projeto devolve `404`. |
+| Acesso | Leitura: qualquer cliente autenticado. Só são visíveis os projetos que o cliente pode ler; qualquer outro projeto devolve `404`. |
 | Autenticação | Chave de API em `X-Api-Key`; `Authorization: Bearer` com uma chave de API (`cix_…`) ou um token de acesso OAuth (âmbito `contextindex.read`); sessão do navegador (cookie `ContextIndex.Auth`) |
 | Limite de pedidos | [API](../versioning#rate-limits): por chave de API, caso contrário por utilizador, caso contrário por endereço do cliente |
 
 **Parâmetros**
 
-| Nome | Em | Tipo | Obrigatório | Predefinição | Descrição |
+| Nome | Localização | Tipo | Obrigatório | Predefinição | Descrição |
 |---|---|---|---|---|---|
-| `projectId` | path | string | sim |  | Identificador do projeto (slug em minúsculas, o identificador apresentado em Projetos). |
-| `sourceId` | query | string (uuid) | não |  | Apenas documentos desta pasta de origem (identificador da pasta na configuração do projeto). |
-| `pathPrefix` | query | string | não |  | Apenas documentos cujo caminho (source/relative/path) começa com este prefixo. |
-| `kind` | query | string | não |  | Apenas documentos deste tipo, por exemplo markdown, csharp ou sql. |
-| `offset` | query | integer (int32) | não | `0` | Número de elementos a ignorar (paginação).<br/>Intervalo: de 0 ao limite do servidor. |
-| `limit` | query | integer (int32) | não | `100` | Documentos por página (no máximo 500).<br/>Intervalo: de 1 a 500. |
+| `projectId` | caminho | cadeia de caracteres | sim |  | ID do projeto (slug em minúsculas, o ID mostrado em Projetos). |
+| `sourceId` | consulta | cadeia de caracteres (uuid) | não |  | Apenas documentos desta pasta de origem (ID da pasta na configuração do projeto). |
+| `pathPrefix` | consulta | cadeia de caracteres | não |  | Apenas documentos cujo caminho (source/relative/path) começa por este prefixo. |
+| `kind` | consulta | cadeia de caracteres | não |  | Apenas documentos deste tipo, por exemplo markdown, csharp ou sql. |
+| `offset` | consulta | inteiro (int32) | não | `0` | Número de itens a ignorar (paginação).<br/>Intervalo: de 0 até ao limite do servidor. |
+| `limit` | consulta | inteiro (int32) | não | `100` | Documentos por página (no máximo 500).<br/>Intervalo: de 1 até 500. |
 
 **Respostas**
 
@@ -196,24 +196,24 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 
 ## `GET /api/v1/projects/{projectId}/hierarchy` {#get-projects-projectid-hierarchy}
 
-Hierarquia da documentação com deteção de elementos superiores em falta ou ambíguos.
+Hierarquia da documentação com deteção de elementos superiores em falta/ambíguos.
 
 | | |
 |---|---|
-| Acesso | Leitura: qualquer autor do pedido autenticado. Só são visíveis os projetos que o autor do pedido pode ler; qualquer outro projeto devolve `404`. |
+| Acesso | Leitura: qualquer cliente autenticado. Só são visíveis os projetos que o cliente pode ler; qualquer outro projeto devolve `404`. |
 | Autenticação | Chave de API em `X-Api-Key`; `Authorization: Bearer` com uma chave de API (`cix_…`) ou um token de acesso OAuth (âmbito `contextindex.read`); sessão do navegador (cookie `ContextIndex.Auth`) |
 | Limite de pedidos | [API](../versioning#rate-limits): por chave de API, caso contrário por utilizador, caso contrário por endereço do cliente |
 
 **Parâmetros**
 
-| Nome | Em | Tipo | Obrigatório | Predefinição | Descrição |
+| Nome | Localização | Tipo | Obrigatório | Predefinição | Descrição |
 |---|---|---|---|---|---|
-| `projectId` | path | string | sim |  | Identificador do projeto (slug em minúsculas, o identificador apresentado em Projetos). |
-| `documentId` | query | integer (int64) | não |  | Apenas a hierarquia abaixo deste documento.<br/>Intervalo: de 1 ao limite do servidor. |
-| `numberingPrefix` | query | string | não |  | Apenas secções cuja numeração começa com este prefixo (por exemplo, 3.2 para o capítulo 3.2 e respetivas subsecções). |
-| `includeUnnumbered` | query | boolean | não | `false` | Incluir também secções sem numeração. |
-| `maxDepth` | query | integer (int32) | não | `6` | Nível mais profundo da hierarquia a devolver.<br/>Intervalo: de 1 ao limite do servidor. |
-| `maxNodes` | query | integer (int32) | não | `500` | Número máximo de secções na hierarquia.<br/>Intervalo: de 1 ao limite do servidor. |
+| `projectId` | caminho | cadeia de caracteres | sim |  | ID do projeto (slug em minúsculas, o ID mostrado em Projetos). |
+| `documentId` | consulta | inteiro (int64) | não |  | Apenas a hierarquia abaixo deste documento.<br/>Intervalo: de 1 até ao limite do servidor. |
+| `numberingPrefix` | consulta | cadeia de caracteres | não |  | Apenas secções cuja numeração começa por este prefixo (por exemplo 3.2 para o capítulo 3.2 e inferiores). |
+| `includeUnnumbered` | consulta | booleano | não | `false` | Incluir também secções sem numeração. |
+| `maxDepth` | consulta | inteiro (int32) | não | `6` | Nível de hierarquia mais profundo a devolver.<br/>Intervalo: de 1 até ao limite do servidor. |
+| `maxNodes` | consulta | inteiro (int32) | não | `500` | Número máximo de secções na hierarquia.<br/>Intervalo: de 1 até ao limite do servidor. |
 
 **Respostas**
 
@@ -237,27 +237,27 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 
 Encontrar entidades por nome e tipo.
 
-branch, approvedOnly e committedOnly mantêm apenas entidades com pelo menos uma definição proveniente de um documento que corresponda aos critérios (branch Git, pasta de origem aprovada, conteúdo com commit). As localizações incluem scope, branch, commit e uncommitted.
+branch, approvedOnly e committedOnly mantêm apenas as entidades com pelo menos uma definição proveniente de um documento correspondente (branch Git, pasta de origem aprovada, conteúdo com commit). As localizações contêm scope, branch, commit e uncommitted.
 
 | | |
 |---|---|
-| Acesso | Leitura: qualquer autor do pedido autenticado. Só são visíveis os projetos que o autor do pedido pode ler; qualquer outro projeto devolve `404`. |
+| Acesso | Leitura: qualquer cliente autenticado. Só são visíveis os projetos que o cliente pode ler; qualquer outro projeto devolve `404`. |
 | Autenticação | Chave de API em `X-Api-Key`; `Authorization: Bearer` com uma chave de API (`cix_…`) ou um token de acesso OAuth (âmbito `contextindex.read`); sessão do navegador (cookie `ContextIndex.Auth`) |
 | Limite de pedidos | [API](../versioning#rate-limits): por chave de API, caso contrário por utilizador, caso contrário por endereço do cliente |
 
 **Parâmetros**
 
-| Nome | Em | Tipo | Obrigatório | Predefinição | Descrição |
+| Nome | Localização | Tipo | Obrigatório | Predefinição | Descrição |
 |---|---|---|---|---|---|
-| `name` | query | string | não |  | Nome da entidade ou parte dele (exact=true: o nome completo). |
-| `kind` | query | array de string | não |  | Tipos de entidade a incluir (repita para vários), por exemplo table, view, class, interface, method, endpoint, feature.<br/>Valores comuns:<br/>- `table`: Tabelas da base de dados<br/>- `class`: Classes<br/>- `method`: Métodos e funções<br/>- `endpoint`: Endpoints HTTP<br/>- `feature`: Funcionalidades documentadas |
-| `project` | query | array de string | não |  | Identificador do projeto (slug em minúsculas). Repita para vários projetos (project=a&project=b); omita para abranger todos os projetos que pode ler. |
-| `exact` | query | boolean | não | `false` | Fazer corresponder o nome completo em vez de uma parte dele. |
-| `page` | query | integer (int32) | não | `1` | Página de resultados, a começar em 1.<br/>Intervalo: de 1 ao limite do servidor. |
-| `pageSize` | query | integer (int32) | não | `25` | Entidades por página.<br/>Intervalo: de 1 a 100. |
-| `branch` | query | string | não |  | Apenas conteúdo indexado desta branch Git (os factos são considerados quando pelo menos um documento de evidência provém da branch). |
-| `approvedOnly` | query | boolean | não | `false` | Apenas evidências de pastas de origem aprovadas (geridas centralmente); as cópias de trabalho locais são ignoradas. |
-| `committedOnly` | query | boolean | não | `false` | Apenas evidências de conteúdo Git com commit; as alterações sem commit nas cópias de trabalho são ignoradas. |
+| `name` | consulta | cadeia de caracteres | não |  | Nome da entidade ou parte dele (exact=true: o nome completo). |
+| `kind` | consulta | array de cadeias de caracteres | não |  | Tipos de entidade a incluir (repita para vários), por exemplo table, view, class, interface, method, endpoint, feature.<br/>Valores comuns:<br/>- `table`: Tabelas da base de dados<br/>- `class`: Classes<br/>- `method`: Métodos e funções<br/>- `endpoint`: Endpoints HTTP<br/>- `feature`: Funcionalidades documentadas |
+| `project` | consulta | array de cadeias de caracteres | não |  | ID do projeto (slug em minúsculas). Repita para vários projetos (project=a&project=b); omita para todos os projetos que pode ler. |
+| `exact` | consulta | booleano | não | `false` | Corresponder ao nome completo em vez de a uma parte dele. |
+| `page` | consulta | inteiro (int32) | não | `1` | Página de resultados, a começar em 1.<br/>Intervalo: de 1 até ao limite do servidor. |
+| `pageSize` | consulta | inteiro (int32) | não | `25` | Entidades por página.<br/>Intervalo: de 1 até 100. |
+| `branch` | consulta | cadeia de caracteres | não |  | Apenas conteúdo indexado a partir deste branch Git (os factos contam quando pelo menos um documento de evidência provém do branch). |
+| `approvedOnly` | consulta | booleano | não | `false` | Apenas evidências de pastas de origem aprovadas (geridas centralmente); as cópias de trabalho locais são ignoradas. |
+| `committedOnly` | consulta | booleano | não | `false` | Apenas evidências de conteúdo Git com commit; as alterações sem commit das cópias de trabalho são ignoradas. |
 
 **Respostas**
 
@@ -281,26 +281,26 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 
 Definições de entidades e relações diretas.
 
-Por predefinição, são utilizados factos verificados e documentados; minimumCertainty=verified|documented|inferred (ou includeInferred=true) altera esse comportamento. branch, approvedOnly e committedOnly filtram os factos pelos respetivos documentos de evidência: um facto é considerado quando pelo menos um documento de evidência satisfaz os critérios, e apenas são devolvidas as evidências que os satisfazem. As localizações das evidências incluem scope (local/approved), branch, commit e uncommitted; os resultados sustentados apenas por evidências sem commit ou locais são assinalados como uncommittedOnly / localOnly.
+Por predefinição, são utilizados factos verificados e documentados; minimumCertainty=verified|documented|inferred (ou includeInferred=true) altera isso. branch, approvedOnly e committedOnly filtram os factos pelos respetivos documentos de evidência: um facto conta quando pelo menos um documento de evidência passa no filtro, e só são devolvidas as evidências que passam. As localizações de evidências contêm scope (local/approved), branch, commit e uncommitted; os resultados suportados apenas por evidências sem commit ou locais são marcados como uncommittedOnly / localOnly.
 
 | | |
 |---|---|
-| Acesso | Leitura: qualquer autor do pedido autenticado. Só são visíveis os projetos que o autor do pedido pode ler; qualquer outro projeto devolve `404`. |
+| Acesso | Leitura: qualquer cliente autenticado. Só são visíveis os projetos que o cliente pode ler; qualquer outro projeto devolve `404`. |
 | Autenticação | Chave de API em `X-Api-Key`; `Authorization: Bearer` com uma chave de API (`cix_…`) ou um token de acesso OAuth (âmbito `contextindex.read`); sessão do navegador (cookie `ContextIndex.Auth`) |
 | Limite de pedidos | [API](../versioning#rate-limits): por chave de API, caso contrário por utilizador, caso contrário por endereço do cliente |
 
 **Parâmetros**
 
-| Nome | Em | Tipo | Obrigatório | Predefinição | Descrição |
+| Nome | Localização | Tipo | Obrigatório | Predefinição | Descrição |
 |---|---|---|---|---|---|
-| `key` | query | string | sim |  | Chave da entidade (key nos resultados de /entities, como table:sales.orders) ou um nome de entidade inequívoco. |
-| `project` | query | array de string | não |  | Identificador do projeto (slug em minúsculas). Repita para vários projetos (project=a&project=b); omita para abranger todos os projetos que pode ler. |
-| `includeInferred` | query | boolean | não | `false` | Utilizar também factos inferidos (convenções de nomenclatura, correspondências não resolvidas). Equivale a minimumCertainty=inferred. |
-| `limit` | query | integer (int32) | não | `50` | Número máximo de relações por direção.<br/>Intervalo: de 1 ao limite do servidor. |
-| `branch` | query | string | não |  | Apenas conteúdo indexado desta branch Git (os factos são considerados quando pelo menos um documento de evidência provém da branch). |
-| `approvedOnly` | query | boolean | não | `false` | Apenas evidências de pastas de origem aprovadas (geridas centralmente); as cópias de trabalho locais são ignoradas. |
-| `committedOnly` | query | boolean | não | `false` | Apenas evidências de conteúdo Git com commit; as alterações sem commit nas cópias de trabalho são ignoradas. |
-| `minimumCertainty` | query | string, um de `verified`, `documented`, `inferred` | não | `documented` | Grau mínimo de certeza dos factos a utilizar.<br/>Valores permitidos:<br/>- `verified`: Apenas factos verificados a partir do código ou do esquema (símbolos resolvidos, chaves estrangeiras).<br/>- `documented`: Factos verificados e factos declarados na documentação (predefinição).<br/>- `inferred`: Também factos inferidos (convenções de nomenclatura, heurísticas); sobrepõe-se a includeInferred. |
+| `key` | consulta | cadeia de caracteres | sim |  | Chave da entidade (key nos resultados de /entities, como table:sales.orders) ou um nome de entidade inequívoco. |
+| `project` | consulta | array de cadeias de caracteres | não |  | ID do projeto (slug em minúsculas). Repita para vários projetos (project=a&project=b); omita para todos os projetos que pode ler. |
+| `includeInferred` | consulta | booleano | não | `false` | Utilizar também factos inferidos (convenções de nomenclatura, correspondências não resolvidas). Equivale a minimumCertainty=inferred. |
+| `limit` | consulta | inteiro (int32) | não | `50` | Número máximo de relações por direção.<br/>Intervalo: de 1 até ao limite do servidor. |
+| `branch` | consulta | cadeia de caracteres | não |  | Apenas conteúdo indexado a partir deste branch Git (os factos contam quando pelo menos um documento de evidência provém do branch). |
+| `approvedOnly` | consulta | booleano | não | `false` | Apenas evidências de pastas de origem aprovadas (geridas centralmente); as cópias de trabalho locais são ignoradas. |
+| `committedOnly` | consulta | booleano | não | `false` | Apenas evidências de conteúdo Git com commit; as alterações sem commit das cópias de trabalho são ignoradas. |
+| `minimumCertainty` | consulta | cadeia de caracteres, um dos valores `verified`, `documented`, `inferred` | não | `documented` | Factos menos certos a utilizar.<br/>Valores permitidos:<br/>- `verified`: Apenas factos verificados a partir do código ou do esquema (símbolos resolvidos, chaves estrangeiras).<br/>- `documented`: Factos verificados e factos indicados na documentação (predefinição).<br/>- `inferred`: Também factos inferidos (convenções de nomenclatura, heurísticas); substitui includeInferred. |
 
 **Respostas**
 
@@ -322,27 +322,27 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 
 ## `GET /api/v1/tables/{name}` {#get-tables-name}
 
-Detalhes consolidados de tabelas/vistas.
+Detalhes consolidados de tabela/vista.
 
-Por predefinição, são usados factos verificados e documentados; minimumCertainty=verified|documented|inferred (ou includeInferred=true) altera esse comportamento. branch, approvedOnly e committedOnly filtram os factos pelos respetivos documentos de evidência: um facto é considerado quando pelo menos um documento de evidência passa o filtro, e apenas são devolvidas as evidências que passam o filtro. As localizações das evidências incluem âmbito (local/approved), branch, commit e uncommitted; os resultados sustentados apenas por evidências sem commit ou locais são identificados como uncommittedOnly / localOnly.
+Por predefinição, são utilizados factos verificados e documentados; minimumCertainty=verified|documented|inferred (ou includeInferred=true) altera isso. branch, approvedOnly e committedOnly filtram os factos pelos respetivos documentos de evidência: um facto conta quando pelo menos um documento de evidência passa no filtro, e só são devolvidas as evidências que passam. As localizações de evidências contêm scope (local/approved), branch, commit e uncommitted; os resultados suportados apenas por evidências sem commit ou locais são marcados como uncommittedOnly / localOnly.
 
 | | |
 |---|---|
-| Acesso | Leitura: qualquer cliente autenticado. Apenas são visíveis os projetos que o cliente tem permissão para ler; um pedido relativo a outro projeto devolve `404`. |
+| Acesso | Leitura: qualquer cliente autenticado. Só são visíveis os projetos que o cliente pode ler; qualquer outro projeto devolve `404`. |
 | Autenticação | Chave de API em `X-Api-Key`; `Authorization: Bearer` com uma chave de API (`cix_…`) ou um token de acesso OAuth (âmbito `contextindex.read`); sessão do navegador (cookie `ContextIndex.Auth`) |
 | Limite de pedidos | [API](../versioning#rate-limits): por chave de API, caso contrário por utilizador, caso contrário por endereço do cliente |
 
 **Parâmetros**
 
-| Nome | Em | Tipo | Obrigatório | Predefinição | Descrição |
+| Nome | Localização | Tipo | Obrigatório | Predefinição | Descrição |
 |---|---|---|---|---|---|
-| `name` | path | string | sim |  | Nome da tabela ou vista, opcionalmente com o esquema. |
-| `project` | query | array de strings | não |  | ID do projeto (slug em minúsculas). Repita para vários projetos (project=a&project=b); omita para todos os projetos que tem permissão para ler. |
-| `includeInferred` | query | booleano | não | `false` | Usar também factos inferidos (convenções de nomenclatura, correspondências não resolvidas). Equivale a minimumCertainty=inferred. |
-| `branch` | query | string | não |  | Apenas conteúdo indexado a partir desta branch de Git (os factos são considerados quando pelo menos um documento de evidência provém da branch). |
-| `approvedOnly` | query | booleano | não | `false` | Apenas evidências de pastas de origem aprovadas (geridas centralmente); as cópias de trabalho locais são ignoradas. |
-| `committedOnly` | query | booleano | não | `false` | Apenas evidências de conteúdo de Git com commit; as alterações sem commit das cópias de trabalho são ignoradas. |
-| `minimumCertainty` | query | string, um de `verified`, `documented`, `inferred` | não | `documented` | Nível mínimo de certeza dos factos a usar.<br/>Valores permitidos:<br/>- `verified`: Apenas factos verificados a partir do código ou do esquema (símbolos resolvidos, chaves estrangeiras).<br/>- `documented`: Factos verificados e factos indicados na documentação (predefinição).<br/>- `inferred`: Também factos inferidos (convenções de nomenclatura, heurísticas); prevalece sobre includeInferred. |
+| `name` | caminho | cadeia de caracteres | sim |  | Nome da tabela ou vista, opcionalmente com o esquema. |
+| `project` | consulta | array de cadeias de caracteres | não |  | ID do projeto (slug em minúsculas). Repita para vários projetos (project=a&project=b); omita para todos os projetos que pode ler. |
+| `includeInferred` | consulta | booleano | não | `false` | Utilizar também factos inferidos (convenções de nomenclatura, correspondências não resolvidas). Equivale a minimumCertainty=inferred. |
+| `branch` | consulta | cadeia de caracteres | não |  | Apenas conteúdo indexado a partir deste branch Git (os factos contam quando pelo menos um documento de evidência provém do branch). |
+| `approvedOnly` | consulta | booleano | não | `false` | Apenas evidências de pastas de origem aprovadas (geridas centralmente); as cópias de trabalho locais são ignoradas. |
+| `committedOnly` | consulta | booleano | não | `false` | Apenas evidências de conteúdo Git com commit; as alterações sem commit das cópias de trabalho são ignoradas. |
+| `minimumCertainty` | consulta | cadeia de caracteres, um dos valores `verified`, `documented`, `inferred` | não | `documented` | Factos menos certos a utilizar.<br/>Valores permitidos:<br/>- `verified`: Apenas factos verificados a partir do código ou do esquema (símbolos resolvidos, chaves estrangeiras).<br/>- `documented`: Factos verificados e factos indicados na documentação (predefinição).<br/>- `inferred`: Também factos inferidos (convenções de nomenclatura, heurísticas); substitui includeInferred. |
 
 **Respostas**
 
@@ -366,30 +366,30 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 
 Percurso de dependências em vários níveis.
 
-Por predefinição, são usados factos verificados e documentados; minimumCertainty=verified|documented|inferred (ou includeInferred=true) altera esse comportamento. branch, approvedOnly e committedOnly filtram os factos pelos respetivos documentos de evidência: um facto é considerado quando pelo menos um documento de evidência passa o filtro, e apenas são devolvidas as evidências que passam o filtro. As localizações das evidências incluem âmbito (local/approved), branch, commit e uncommitted; os resultados sustentados apenas por evidências sem commit ou locais são identificados como uncommittedOnly / localOnly.
+Por predefinição, são utilizados factos verificados e documentados; minimumCertainty=verified|documented|inferred (ou includeInferred=true) altera isso. branch, approvedOnly e committedOnly filtram os factos pelos respetivos documentos de evidência: um facto conta quando pelo menos um documento de evidência passa no filtro, e só são devolvidas as evidências que passam. As localizações de evidências contêm scope (local/approved), branch, commit e uncommitted; os resultados suportados apenas por evidências sem commit ou locais são marcados como uncommittedOnly / localOnly.
 
 | | |
 |---|---|
-| Acesso | Leitura: qualquer cliente autenticado. Apenas são visíveis os projetos que o cliente tem permissão para ler; um pedido relativo a outro projeto devolve `404`. |
+| Acesso | Leitura: qualquer cliente autenticado. Só são visíveis os projetos que o cliente pode ler; qualquer outro projeto devolve `404`. |
 | Autenticação | Chave de API em `X-Api-Key`; `Authorization: Bearer` com uma chave de API (`cix_…`) ou um token de acesso OAuth (âmbito `contextindex.read`); sessão do navegador (cookie `ContextIndex.Auth`) |
 | Limite de pedidos | [API](../versioning#rate-limits): por chave de API, caso contrário por utilizador, caso contrário por endereço do cliente |
 
 **Parâmetros**
 
-| Nome | Em | Tipo | Obrigatório | Predefinição | Descrição |
+| Nome | Localização | Tipo | Obrigatório | Predefinição | Descrição |
 |---|---|---|---|---|---|
-| `key` | query | string | sim |  | Chave da entidade (key nos resultados de /entities, como table:sales.orders) ou um nome de entidade inequívoco. |
-| `direction` | query | string, um de `downstream`, `upstream`, `both` | não | `downstream` | Direção em que se percorrem as relações.<br/>Valores permitidos:<br/>- `downstream`: Aquilo de que a entidade depende (chamadas, leituras, referências).<br/>- `upstream`: Aquilo que depende da entidade (elementos que a chamam ou leem).<br/>- `both`: Ambas as direções. |
-| `depth` | query | inteiro (int32) | não |  | Níveis de relações a seguir a partir do ponto inicial (predefinição de 3 para percursos, 1-2 no explorador). Aplica-se o limite do servidor (definições do sistema); os valores superiores são reduzidos a esse limite.<br/>Intervalo: 1 a 8. |
-| `relationKind` | query | array de strings | não |  | Apenas relações destes tipos (repita), por exemplo calls, reads, writes, references, foreign_key, depends_on.<br/>Valores comuns:<br/>- `calls`: Chamadas de métodos<br/>- `reads`: Leituras de tabelas ou vistas<br/>- `writes`: Escritas em tabelas<br/>- `references`: Referências a tipos e símbolos<br/>- `foreign_key`: Chaves estrangeiras entre tabelas<br/>- `depends_on`: Dependências declaradas |
-| `includeInferred` | query | booleano | não | `false` | Usar também factos inferidos (convenções de nomenclatura, correspondências não resolvidas). Equivale a minimumCertainty=inferred. |
-| `includeUnresolved` | query | booleano | não | `false` | Seguir também relações cujo destino não foi possível resolver para uma entidade. |
-| `maxNodes` | query | inteiro (int32) | não |  | Número máximo de nós no resultado. Aplica-se o limite do servidor (definições do sistema); os valores superiores são reduzidos a esse limite.<br/>Intervalo: 1 a 1000. |
-| `project` | query | array de strings | não |  | ID do projeto (slug em minúsculas). Repita para vários projetos (project=a&project=b); omita para todos os projetos que tem permissão para ler. |
-| `branch` | query | string | não |  | Apenas conteúdo indexado a partir desta branch de Git (os factos são considerados quando pelo menos um documento de evidência provém da branch). |
-| `approvedOnly` | query | booleano | não | `false` | Apenas evidências de pastas de origem aprovadas (geridas centralmente); as cópias de trabalho locais são ignoradas. |
-| `committedOnly` | query | booleano | não | `false` | Apenas evidências de conteúdo de Git com commit; as alterações sem commit das cópias de trabalho são ignoradas. |
-| `minimumCertainty` | query | string, um de `verified`, `documented`, `inferred` | não | `documented` | Nível mínimo de certeza dos factos a usar.<br/>Valores permitidos:<br/>- `verified`: Apenas factos verificados a partir do código ou do esquema (símbolos resolvidos, chaves estrangeiras).<br/>- `documented`: Factos verificados e factos indicados na documentação (predefinição).<br/>- `inferred`: Também factos inferidos (convenções de nomenclatura, heurísticas); prevalece sobre includeInferred. |
+| `key` | consulta | cadeia de caracteres | sim |  | Chave da entidade (key nos resultados de /entities, como table:sales.orders) ou um nome de entidade inequívoco. |
+| `direction` | consulta | cadeia de caracteres, um dos valores `downstream`, `upstream`, `both` | não | `downstream` | Em que direção percorrer as relações.<br/>Valores permitidos:<br/>- `downstream`: Aquilo de que a entidade depende (chamadas, leituras, referências).<br/>- `upstream`: O que depende da entidade (chamadores, leitores).<br/>- `both`: Ambas as direções. |
+| `depth` | consulta | inteiro (int32) | não |  | Níveis de relações a seguir a partir do início (predefinição 3 para rastreios, 1-2 no explorador). Aplica-se o limite do servidor (definições do sistema); valores maiores são reduzidos a esse limite.<br/>Intervalo: de 1 até 8. |
+| `relationKind` | consulta | array de cadeias de caracteres | não |  | Apenas relações destes tipos (repita), por exemplo calls, reads, writes, references, foreign_key, depends_on.<br/>Valores comuns:<br/>- `calls`: Chamadas de métodos<br/>- `reads`: Leituras de tabelas ou vistas<br/>- `writes`: Escritas em tabelas<br/>- `references`: Referências de tipos e símbolos<br/>- `foreign_key`: Chaves estrangeiras entre tabelas<br/>- `depends_on`: Dependências declaradas |
+| `includeInferred` | consulta | booleano | não | `false` | Utilizar também factos inferidos (convenções de nomenclatura, correspondências não resolvidas). Equivale a minimumCertainty=inferred. |
+| `includeUnresolved` | consulta | booleano | não | `false` | Seguir também as relações cujo destino não pôde ser resolvido para uma entidade. |
+| `maxNodes` | consulta | inteiro (int32) | não |  | Número máximo de nós no resultado. Aplica-se o limite do servidor (definições do sistema); valores maiores são reduzidos a esse limite.<br/>Intervalo: de 1 até 1000. |
+| `project` | consulta | array de cadeias de caracteres | não |  | ID do projeto (slug em minúsculas). Repita para vários projetos (project=a&project=b); omita para todos os projetos que pode ler. |
+| `branch` | consulta | cadeia de caracteres | não |  | Apenas conteúdo indexado a partir deste branch Git (os factos contam quando pelo menos um documento de evidência provém do branch). |
+| `approvedOnly` | consulta | booleano | não | `false` | Apenas evidências de pastas de origem aprovadas (geridas centralmente); as cópias de trabalho locais são ignoradas. |
+| `committedOnly` | consulta | booleano | não | `false` | Apenas evidências de conteúdo Git com commit; as alterações sem commit das cópias de trabalho são ignoradas. |
+| `minimumCertainty` | consulta | cadeia de caracteres, um dos valores `verified`, `documented`, `inferred` | não | `documented` | Factos menos certos a utilizar.<br/>Valores permitidos:<br/>- `verified`: Apenas factos verificados a partir do código ou do esquema (símbolos resolvidos, chaves estrangeiras).<br/>- `documented`: Factos verificados e factos indicados na documentação (predefinição).<br/>- `inferred`: Também factos inferidos (convenções de nomenclatura, heurísticas); substitui includeInferred. |
 
 **Respostas**
 
@@ -411,30 +411,30 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 
 ## `GET /api/v1/graph/impact` {#get-graph-impact}
 
-Análise de impacto (elementos dependentes a montante com caminhos, certeza e completude).
+Análise de impacto (dependentes a montante com caminhos, certeza e completude).
 
-Por predefinição, são usados factos verificados e documentados; minimumCertainty=verified|documented|inferred (ou includeInferred=true) altera esse comportamento. branch, approvedOnly e committedOnly filtram os factos pelos respetivos documentos de evidência: um facto é considerado quando pelo menos um documento de evidência passa o filtro, e apenas são devolvidas as evidências que passam o filtro. As localizações das evidências incluem âmbito (local/approved), branch, commit e uncommitted; os resultados sustentados apenas por evidências sem commit ou locais são identificados como uncommittedOnly / localOnly.
+Por predefinição, são utilizados factos verificados e documentados; minimumCertainty=verified|documented|inferred (ou includeInferred=true) altera isso. branch, approvedOnly e committedOnly filtram os factos pelos respetivos documentos de evidência: um facto conta quando pelo menos um documento de evidência passa no filtro, e só são devolvidas as evidências que passam. As localizações de evidências contêm scope (local/approved), branch, commit e uncommitted; os resultados suportados apenas por evidências sem commit ou locais são marcados como uncommittedOnly / localOnly.
 
 | | |
 |---|---|
-| Acesso | Leitura: qualquer cliente autenticado. Apenas são visíveis os projetos que o cliente tem permissão para ler; um pedido relativo a outro projeto devolve `404`. |
+| Acesso | Leitura: qualquer cliente autenticado. Só são visíveis os projetos que o cliente pode ler; qualquer outro projeto devolve `404`. |
 | Autenticação | Chave de API em `X-Api-Key`; `Authorization: Bearer` com uma chave de API (`cix_…`) ou um token de acesso OAuth (âmbito `contextindex.read`); sessão do navegador (cookie `ContextIndex.Auth`) |
 | Limite de pedidos | [API](../versioning#rate-limits): por chave de API, caso contrário por utilizador, caso contrário por endereço do cliente |
 
 **Parâmetros**
 
-| Nome | Em | Tipo | Obrigatório | Predefinição | Descrição |
+| Nome | Localização | Tipo | Obrigatório | Predefinição | Descrição |
 |---|---|---|---|---|---|
-| `key` | query | string | sim |  | Chave da entidade (key nos resultados de /entities, como table:sales.orders) ou um nome de entidade inequívoco. |
-| `depth` | query | inteiro (int32) | não |  | Níveis de relações a seguir a partir do ponto inicial (predefinição de 3 para percursos, 1-2 no explorador). Aplica-se o limite do servidor (definições do sistema); os valores superiores são reduzidos a esse limite.<br/>Intervalo: 1 a 8. |
-| `includeInferred` | query | booleano | não | `false` | Usar também factos inferidos (convenções de nomenclatura, correspondências não resolvidas). Equivale a minimumCertainty=inferred. |
-| `maxNodes` | query | inteiro (int32) | não |  | Número máximo de nós no resultado. Aplica-se o limite do servidor (definições do sistema); os valores superiores são reduzidos a esse limite.<br/>Intervalo: 1 a 1000. |
-| `diagram` | query | booleano | não | `false` | Devolver também um diagrama Mermaid do impacto. |
-| `project` | query | array de strings | não |  | ID do projeto (slug em minúsculas). Repita para vários projetos (project=a&project=b); omita para todos os projetos que tem permissão para ler. |
-| `branch` | query | string | não |  | Apenas conteúdo indexado a partir desta branch de Git (os factos são considerados quando pelo menos um documento de evidência provém da branch). |
-| `approvedOnly` | query | booleano | não | `false` | Apenas evidências de pastas de origem aprovadas (geridas centralmente); as cópias de trabalho locais são ignoradas. |
-| `committedOnly` | query | booleano | não | `false` | Apenas evidências de conteúdo de Git com commit; as alterações sem commit das cópias de trabalho são ignoradas. |
-| `minimumCertainty` | query | string, um de `verified`, `documented`, `inferred` | não | `documented` | Nível mínimo de certeza dos factos a usar.<br/>Valores permitidos:<br/>- `verified`: Apenas factos verificados a partir do código ou do esquema (símbolos resolvidos, chaves estrangeiras).<br/>- `documented`: Factos verificados e factos indicados na documentação (predefinição).<br/>- `inferred`: Também factos inferidos (convenções de nomenclatura, heurísticas); prevalece sobre includeInferred. |
+| `key` | consulta | cadeia de caracteres | sim |  | Chave da entidade (key nos resultados de /entities, como table:sales.orders) ou um nome de entidade inequívoco. |
+| `depth` | consulta | inteiro (int32) | não |  | Níveis de relações a seguir a partir do início (predefinição 3 para rastreios, 1-2 no explorador). Aplica-se o limite do servidor (definições do sistema); valores maiores são reduzidos a esse limite.<br/>Intervalo: de 1 até 8. |
+| `includeInferred` | consulta | booleano | não | `false` | Utilizar também factos inferidos (convenções de nomenclatura, correspondências não resolvidas). Equivale a minimumCertainty=inferred. |
+| `maxNodes` | consulta | inteiro (int32) | não |  | Número máximo de nós no resultado. Aplica-se o limite do servidor (definições do sistema); valores maiores são reduzidos a esse limite.<br/>Intervalo: de 1 até 1000. |
+| `diagram` | consulta | booleano | não | `false` | Devolver também um diagrama Mermaid do impacto. |
+| `project` | consulta | array de cadeias de caracteres | não |  | ID do projeto (slug em minúsculas). Repita para vários projetos (project=a&project=b); omita para todos os projetos que pode ler. |
+| `branch` | consulta | cadeia de caracteres | não |  | Apenas conteúdo indexado a partir deste branch Git (os factos contam quando pelo menos um documento de evidência provém do branch). |
+| `approvedOnly` | consulta | booleano | não | `false` | Apenas evidências de pastas de origem aprovadas (geridas centralmente); as cópias de trabalho locais são ignoradas. |
+| `committedOnly` | consulta | booleano | não | `false` | Apenas evidências de conteúdo Git com commit; as alterações sem commit das cópias de trabalho são ignoradas. |
+| `minimumCertainty` | consulta | cadeia de caracteres, um dos valores `verified`, `documented`, `inferred` | não | `documented` | Factos menos certos a utilizar.<br/>Valores permitidos:<br/>- `verified`: Apenas factos verificados a partir do código ou do esquema (símbolos resolvidos, chaves estrangeiras).<br/>- `documented`: Factos verificados e factos indicados na documentação (predefinição).<br/>- `inferred`: Também factos inferidos (convenções de nomenclatura, heurísticas); substitui includeInferred. |
 
 **Respostas**
 
@@ -458,33 +458,33 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 
 Diagrama de relações Mermaid.
 
-Por predefinição, são usados factos verificados e documentados; minimumCertainty=verified|documented|inferred (ou includeInferred=true) altera esse comportamento. branch, approvedOnly e committedOnly filtram os factos pelos respetivos documentos de evidência: um facto é considerado quando pelo menos um documento de evidência passa o filtro, e apenas são devolvidas as evidências que passam o filtro. As localizações das evidências incluem âmbito (local/approved), branch, commit e uncommitted; os resultados sustentados apenas por evidências sem commit ou locais são identificados como uncommittedOnly / localOnly.
+Por predefinição, são utilizados factos verificados e documentados; minimumCertainty=verified|documented|inferred (ou includeInferred=true) altera isso. branch, approvedOnly e committedOnly filtram os factos pelos respetivos documentos de evidência: um facto conta quando pelo menos um documento de evidência passa no filtro, e só são devolvidas as evidências que passam. As localizações de evidências contêm scope (local/approved), branch, commit e uncommitted; os resultados suportados apenas por evidências sem commit ou locais são marcados como uncommittedOnly / localOnly.
 
 | | |
 |---|---|
-| Acesso | Leitura: qualquer cliente autenticado. Apenas são visíveis os projetos que o cliente tem permissão para ler; um pedido relativo a outro projeto devolve `404`. |
+| Acesso | Leitura: qualquer cliente autenticado. Só são visíveis os projetos que o cliente pode ler; qualquer outro projeto devolve `404`. |
 | Autenticação | Chave de API em `X-Api-Key`; `Authorization: Bearer` com uma chave de API (`cix_…`) ou um token de acesso OAuth (âmbito `contextindex.read`); sessão do navegador (cookie `ContextIndex.Auth`) |
 | Limite de pedidos | [API](../versioning#rate-limits): por chave de API, caso contrário por utilizador, caso contrário por endereço do cliente |
 
 **Parâmetros**
 
-| Nome | Em | Tipo | Obrigatório | Predefinição | Descrição |
+| Nome | Localização | Tipo | Obrigatório | Predefinição | Descrição |
 |---|---|---|---|---|---|
-| `key` | query | string | sim |  | Chave da entidade (key nos resultados de /entities, como table:sales.orders) ou um nome de entidade inequívoco. |
-| `direction` | query | string, um de `upstream`, `downstream`, `both` | não | `upstream` | Direção em que se percorrem as relações.<br/>Valores permitidos:<br/>- `upstream`: Aquilo que depende da entidade (predefinição).<br/>- `downstream`: Aquilo de que a entidade depende.<br/>- `both`: Ambas as direções. |
-| `depth` | query | inteiro (int32) | não |  | Níveis de relações a seguir a partir do ponto inicial (predefinição de 3 para percursos, 1-2 no explorador). Aplica-se o limite do servidor (definições do sistema); os valores superiores são reduzidos a esse limite.<br/>Intervalo: 1 a 8. |
-| `includeInferred` | query | booleano | não | `false` | Usar também factos inferidos (convenções de nomenclatura, correspondências não resolvidas). Equivale a minimumCertainty=inferred. |
-| `project` | query | array de strings | não |  | ID do projeto (slug em minúsculas). Repita para vários projetos (project=a&project=b); omita para todos os projetos que tem permissão para ler. |
-| `branch` | query | string | não |  | Apenas conteúdo indexado a partir desta branch de Git (os factos são considerados quando pelo menos um documento de evidência provém da branch). |
-| `approvedOnly` | query | booleano | não | `false` | Apenas evidências de pastas de origem aprovadas (geridas centralmente); as cópias de trabalho locais são ignoradas. |
-| `committedOnly` | query | booleano | não | `false` | Apenas evidências de conteúdo de Git com commit; as alterações sem commit das cópias de trabalho são ignoradas. |
-| `minimumCertainty` | query | string, um de `verified`, `documented`, `inferred` | não | `documented` | Nível mínimo de certeza dos factos a usar.<br/>Valores permitidos:<br/>- `verified`: Apenas factos verificados a partir do código ou do esquema (símbolos resolvidos, chaves estrangeiras).<br/>- `documented`: Factos verificados e factos indicados na documentação (predefinição).<br/>- `inferred`: Também factos inferidos (convenções de nomenclatura, heurísticas); prevalece sobre includeInferred. |
+| `key` | consulta | cadeia de caracteres | sim |  | Chave da entidade (key nos resultados de /entities, como table:sales.orders) ou um nome de entidade inequívoco. |
+| `direction` | consulta | cadeia de caracteres, um dos valores `upstream`, `downstream`, `both` | não | `upstream` | Em que direção percorrer as relações.<br/>Valores permitidos:<br/>- `upstream`: O que depende da entidade (predefinição).<br/>- `downstream`: Aquilo de que a entidade depende.<br/>- `both`: Ambas as direções. |
+| `depth` | consulta | inteiro (int32) | não |  | Níveis de relações a seguir a partir do início (predefinição 3 para rastreios, 1-2 no explorador). Aplica-se o limite do servidor (definições do sistema); valores maiores são reduzidos a esse limite.<br/>Intervalo: de 1 até 8. |
+| `includeInferred` | consulta | booleano | não | `false` | Utilizar também factos inferidos (convenções de nomenclatura, correspondências não resolvidas). Equivale a minimumCertainty=inferred. |
+| `project` | consulta | array de cadeias de caracteres | não |  | ID do projeto (slug em minúsculas). Repita para vários projetos (project=a&project=b); omita para todos os projetos que pode ler. |
+| `branch` | consulta | cadeia de caracteres | não |  | Apenas conteúdo indexado a partir deste branch Git (os factos contam quando pelo menos um documento de evidência provém do branch). |
+| `approvedOnly` | consulta | booleano | não | `false` | Apenas evidências de pastas de origem aprovadas (geridas centralmente); as cópias de trabalho locais são ignoradas. |
+| `committedOnly` | consulta | booleano | não | `false` | Apenas evidências de conteúdo Git com commit; as alterações sem commit das cópias de trabalho são ignoradas. |
+| `minimumCertainty` | consulta | cadeia de caracteres, um dos valores `verified`, `documented`, `inferred` | não | `documented` | Factos menos certos a utilizar.<br/>Valores permitidos:<br/>- `verified`: Apenas factos verificados a partir do código ou do esquema (símbolos resolvidos, chaves estrangeiras).<br/>- `documented`: Factos verificados e factos indicados na documentação (predefinição).<br/>- `inferred`: Também factos inferidos (convenções de nomenclatura, heurísticas); substitui includeInferred. |
 
 **Respostas**
 
 | Estado | Significado | Corpo |
 |---|---|---|
-| `200` | OK | `text/plain`: string |
+| `200` | OK | `text/plain`: cadeia de caracteres |
 | `400` | Pedido inválido | `application/problem+json`: [detalhes do problema](../errors#the-format) |
 | `401` | Não autorizado | `application/problem+json`: [detalhes do problema](../errors#the-format) |
 | `403` | Proibido | `application/problem+json`: [detalhes do problema](../errors#the-format) |
@@ -504,7 +504,7 @@ Projetos acessíveis com estatísticas.
 
 | | |
 |---|---|
-| Acesso | Leitura: qualquer cliente autenticado. Apenas são visíveis os projetos que o cliente tem permissão para ler; um pedido relativo a outro projeto devolve `404`. |
+| Acesso | Leitura: qualquer cliente autenticado. Só são visíveis os projetos que o cliente pode ler; qualquer outro projeto devolve `404`. |
 | Autenticação | Chave de API em `X-Api-Key`; `Authorization: Bearer` com uma chave de API (`cix_…`) ou um token de acesso OAuth (âmbito `contextindex.read`); sessão do navegador (cookie `ContextIndex.Auth`) |
 | Limite de pedidos | [API](../versioning#rate-limits): por chave de API, caso contrário por utilizador, caso contrário por endereço do cliente |
 
@@ -532,15 +532,15 @@ Detalhes do projeto.
 
 | | |
 |---|---|
-| Acesso | Leitura: qualquer cliente autenticado. Apenas são visíveis os projetos que o cliente tem permissão para ler; um pedido relativo a outro projeto devolve `404`. |
+| Acesso | Leitura: qualquer cliente autenticado. Só são visíveis os projetos que o cliente pode ler; qualquer outro projeto devolve `404`. |
 | Autenticação | Chave de API em `X-Api-Key`; `Authorization: Bearer` com uma chave de API (`cix_…`) ou um token de acesso OAuth (âmbito `contextindex.read`); sessão do navegador (cookie `ContextIndex.Auth`) |
 | Limite de pedidos | [API](../versioning#rate-limits): por chave de API, caso contrário por utilizador, caso contrário por endereço do cliente |
 
 **Parâmetros**
 
-| Nome | Em | Tipo | Obrigatório | Predefinição | Descrição |
+| Nome | Localização | Tipo | Obrigatório | Predefinição | Descrição |
 |---|---|---|---|---|---|
-| `projectId` | path | string | sim |  | ID do projeto (slug em minúsculas, o ID apresentado em Projetos). |
+| `projectId` | caminho | cadeia de caracteres | sim |  | ID do projeto (slug em minúsculas, o ID mostrado em Projetos). |
 
 **Respostas**
 
@@ -566,15 +566,15 @@ Estado da indexação e execuções recentes.
 
 | | |
 |---|---|
-| Acesso | Leitura: qualquer cliente autenticado. Apenas são visíveis os projetos que o cliente tem permissão para ler; um pedido relativo a outro projeto devolve `404`. |
+| Acesso | Leitura: qualquer cliente autenticado. Só são visíveis os projetos que o cliente pode ler; qualquer outro projeto devolve `404`. |
 | Autenticação | Chave de API em `X-Api-Key`; `Authorization: Bearer` com uma chave de API (`cix_…`) ou um token de acesso OAuth (âmbito `contextindex.read`); sessão do navegador (cookie `ContextIndex.Auth`) |
 | Limite de pedidos | [API](../versioning#rate-limits): por chave de API, caso contrário por utilizador, caso contrário por endereço do cliente |
 
 **Parâmetros**
 
-| Nome | Em | Tipo | Obrigatório | Predefinição | Descrição |
+| Nome | Localização | Tipo | Obrigatório | Predefinição | Descrição |
 |---|---|---|---|---|---|
-| `projectId` | query | string | não |  | Apenas este projeto (ID do projeto). Omita para todos os projetos a que pode aceder. |
+| `projectId` | consulta | cadeia de caracteres | não |  | Apenas este projeto (ID do projeto). Omita para todos os projetos a que pode aceder. |
 
 **Respostas**
 
@@ -600,7 +600,7 @@ Os objetos JSON dos pedidos e das respostas desta página. Os nomes das propried
 
 ### `DiagnosticSummary` {#schema-diagnosticsummary}
 
-| Propriedade | Tipo | Obrigatória | Descrição |
+| Propriedade | Tipo | Obrigatório | Descrição |
 |---|---|---|---|
 | `id` | inteiro (int64) | sim |  |
 | `runId` | cadeia de caracteres (uuid) | sim |  |
@@ -616,7 +616,7 @@ Os objetos JSON dos pedidos e das respostas desta página. Os nomes das propried
 
 ### `DocumentContent` {#schema-documentcontent}
 
-| Propriedade | Tipo | Obrigatória | Descrição |
+| Propriedade | Tipo | Obrigatório | Descrição |
 |---|---|---|---|
 | `document` | [`DocumentSummary`](#schema-documentsummary) | sim |  |
 | `startLine` | inteiro (int32) | não |  |
@@ -629,7 +629,7 @@ Os objetos JSON dos pedidos e das respostas desta página. Os nomes das propried
 
 ### `DocumentSummary` {#schema-documentsummary}
 
-| Propriedade | Tipo | Obrigatória | Descrição |
+| Propriedade | Tipo | Obrigatório | Descrição |
 |---|---|---|---|
 | `documentId` | inteiro (int64) | sim |  |
 | `projectId` | cadeia de caracteres | sim |  |
@@ -651,7 +651,7 @@ Os objetos JSON dos pedidos e das respostas desta página. Os nomes das propried
 
 ### `DuplicateLocation` {#schema-duplicatelocation}
 
-| Propriedade | Tipo | Obrigatória | Descrição |
+| Propriedade | Tipo | Obrigatório | Descrição |
 |---|---|---|---|
 | `projectId` | cadeia de caracteres | sim |  |
 | `source` | cadeia de caracteres | sim |  |
@@ -661,17 +661,17 @@ Os objetos JSON dos pedidos e das respostas desta página. Os nomes das propried
 
 ### `EntityDefinition` {#schema-entitydefinition}
 
-| Propriedade | Tipo | Obrigatória | Descrição |
+| Propriedade | Tipo | Obrigatório | Descrição |
 |---|---|---|---|
 | `location` | [`EntityLocation`](#schema-entitylocation) | sim |  |
 | `signature` | cadeia de caracteres, anulável | não |  |
 | `description` | cadeia de caracteres, anulável | não |  |
-| `properties` | mapa de cadeias de caracteres para cadeias de caracteres, anulável | não |  |
+| `properties` | mapa de cadeias de caracteres para valores do tipo cadeia de caracteres, anulável | não |  |
 | `origin` | cadeia de caracteres | não |  |
 
 ### `EntityDetails` {#schema-entitydetails}
 
-| Propriedade | Tipo | Obrigatória | Descrição |
+| Propriedade | Tipo | Obrigatório | Descrição |
 |---|---|---|---|
 | `entity` | [`EntitySummary`](#schema-entitysummary) | sim |  |
 | `definitions` | array de [`EntityDefinition`](#schema-entitydefinition) | não |  |
@@ -683,7 +683,7 @@ Os objetos JSON dos pedidos e das respostas desta página. Os nomes das propried
 
 ### `EntityLocation` {#schema-entitylocation}
 
-| Propriedade | Tipo | Obrigatória | Descrição |
+| Propriedade | Tipo | Obrigatório | Descrição |
 |---|---|---|---|
 | `documentId` | inteiro (int64) | sim |  |
 | `projectId` | cadeia de caracteres | sim |  |
@@ -699,14 +699,14 @@ Os objetos JSON dos pedidos e das respostas desta página. Os nomes das propried
 
 ### `EntitySearchResponse` {#schema-entitysearchresponse}
 
-| Propriedade | Tipo | Obrigatória | Descrição |
+| Propriedade | Tipo | Obrigatório | Descrição |
 |---|---|---|---|
 | `items` | array de [`EntitySummary`](#schema-entitysummary) | sim |  |
 | `hasMore` | booleano | sim |  |
 
 ### `EntitySummary` {#schema-entitysummary}
 
-| Propriedade | Tipo | Obrigatória | Descrição |
+| Propriedade | Tipo | Obrigatório | Descrição |
 |---|---|---|---|
 | `key` | cadeia de caracteres | sim |  |
 | `kind` | cadeia de caracteres | sim |  |
@@ -721,7 +721,7 @@ Os objetos JSON dos pedidos e das respostas desta página. Os nomes das propried
 
 ### `GraphCompleteness` {#schema-graphcompleteness}
 
-| Propriedade | Tipo | Obrigatória | Descrição |
+| Propriedade | Tipo | Obrigatório | Descrição |
 |---|---|---|---|
 | `truncated` | booleano | não |  |
 | `unresolvedReferences` | inteiro (int32) | não |  |
@@ -733,7 +733,7 @@ Os objetos JSON dos pedidos e das respostas desta página. Os nomes das propried
 
 ### `GraphEdge` {#schema-graphedge}
 
-| Propriedade | Tipo | Obrigatória | Descrição |
+| Propriedade | Tipo | Obrigatório | Descrição |
 |---|---|---|---|
 | `from` | cadeia de caracteres | sim |  |
 | `to` | cadeia de caracteres | sim |  |
@@ -747,7 +747,7 @@ Os objetos JSON dos pedidos e das respostas desta página. Os nomes das propried
 
 ### `GraphNode` {#schema-graphnode}
 
-| Propriedade | Tipo | Obrigatória | Descrição |
+| Propriedade | Tipo | Obrigatório | Descrição |
 |---|---|---|---|
 | `key` | cadeia de caracteres | sim |  |
 | `kind` | cadeia de caracteres | sim |  |
@@ -761,21 +761,21 @@ Os objetos JSON dos pedidos e das respostas desta página. Os nomes das propried
 
 ### `GraphResult` {#schema-graphresult}
 
-| Propriedade | Tipo | Obrigatória | Descrição |
+| Propriedade | Tipo | Obrigatório | Descrição |
 |---|---|---|---|
 | `root` | [`GraphNode`](#schema-graphnode) | sim |  |
 | `direction` | cadeia de caracteres | sim |  |
 | `depth` | inteiro (int32) | não |  |
 | `nodes` | array de [`GraphNode`](#schema-graphnode) | não |  |
 | `edges` | array de [`GraphEdge`](#schema-graphedge) | não |  |
-| `cycles` | array de arrays de cadeias de caracteres | não |  |
+| `cycles` | array de array de cadeias de caracteres | não |  |
 | `unresolvedEdges` | array de [`GraphEdge`](#schema-graphedge) | não |  |
 | `completeness` | [`GraphCompleteness`](#schema-graphcompleteness) | sim |  |
 | `includedCertainty` | cadeia de caracteres | não |  |
 
 ### `HierarchyIssue` {#schema-hierarchyissue}
 
-| Propriedade | Tipo | Obrigatória | Descrição |
+| Propriedade | Tipo | Obrigatório | Descrição |
 |---|---|---|---|
 | `type` | cadeia de caracteres | sim |  |
 | `sectionId` | inteiro (int64) | sim |  |
@@ -786,7 +786,7 @@ Os objetos JSON dos pedidos e das respostas desta página. Os nomes das propried
 
 ### `HierarchyNode` {#schema-hierarchynode}
 
-| Propriedade | Tipo | Obrigatória | Descrição |
+| Propriedade | Tipo | Obrigatório | Descrição |
 |---|---|---|---|
 | `sectionId` | inteiro (int64) | sim |  |
 | `documentId` | inteiro (int64) | sim |  |
@@ -802,7 +802,7 @@ Os objetos JSON dos pedidos e das respostas desta página. Os nomes das propried
 
 ### `HierarchyResponse` {#schema-hierarchyresponse}
 
-| Propriedade | Tipo | Obrigatória | Descrição |
+| Propriedade | Tipo | Obrigatório | Descrição |
 |---|---|---|---|
 | `projectId` | cadeia de caracteres | sim |  |
 | `roots` | array de [`HierarchyNode`](#schema-hierarchynode) | não |  |
@@ -814,7 +814,7 @@ Os objetos JSON dos pedidos e das respostas desta página. Os nomes das propried
 
 ### `ImpactGroup` {#schema-impactgroup}
 
-| Propriedade | Tipo | Obrigatória | Descrição |
+| Propriedade | Tipo | Obrigatório | Descrição |
 |---|---|---|---|
 | `kind` | cadeia de caracteres | sim |  |
 | `count` | inteiro (int32) | sim |  |
@@ -822,7 +822,7 @@ Os objetos JSON dos pedidos e das respostas desta página. Os nomes das propried
 
 ### `ImpactItem` {#schema-impactitem}
 
-| Propriedade | Tipo | Obrigatória | Descrição |
+| Propriedade | Tipo | Obrigatório | Descrição |
 |---|---|---|---|
 | `entity` | [`GraphNode`](#schema-graphnode) | sim |  |
 | `distance` | inteiro (int32) | não |  |
@@ -833,14 +833,14 @@ Os objetos JSON dos pedidos e das respostas desta página. Os nomes das propried
 
 ### `ImpactReport` {#schema-impactreport}
 
-| Propriedade | Tipo | Obrigatória | Descrição |
+| Propriedade | Tipo | Obrigatório | Descrição |
 |---|---|---|---|
 | `target` | [`GraphNode`](#schema-graphnode) | sim |  |
 | `includedParts` | array de [`GraphNode`](#schema-graphnode) | não |  |
 | `affectedProjects` | array de cadeias de caracteres | não |  |
 | `groups` | array de [`ImpactGroup`](#schema-impactgroup) | não |  |
 | `unresolvedEdges` | array de [`GraphEdge`](#schema-graphedge) | não |  |
-| `cycles` | array de arrays de cadeias de caracteres | não |  |
+| `cycles` | array de array de cadeias de caracteres | não |  |
 | `completeness` | [`GraphCompleteness`](#schema-graphcompleteness) | sim |  |
 | `includedCertainty` | cadeia de caracteres | não |  |
 | `mermaid` | cadeia de caracteres, anulável | não |  |
@@ -848,7 +848,7 @@ Os objetos JSON dos pedidos e das respostas desta página. Os nomes das propried
 
 ### `IndexProgress` {#schema-indexprogress}
 
-| Propriedade | Tipo | Obrigatória | Descrição |
+| Propriedade | Tipo | Obrigatório | Descrição |
 |---|---|---|---|
 | `runId` | cadeia de caracteres (uuid) | sim |  |
 | `projectId` | cadeia de caracteres | sim |  |
@@ -866,7 +866,7 @@ Os objetos JSON dos pedidos e das respostas desta página. Os nomes das propried
 
 ### `IndexRunSummary` {#schema-indexrunsummary}
 
-| Propriedade | Tipo | Obrigatória | Descrição |
+| Propriedade | Tipo | Obrigatório | Descrição |
 |---|---|---|---|
 | `id` | cadeia de caracteres (uuid) | sim |  |
 | `projectId` | cadeia de caracteres | sim |  |
@@ -896,7 +896,7 @@ Os objetos JSON dos pedidos e das respostas desta página. Os nomes das propried
 
 ### `IndexRunTimings` {#schema-indexruntimings}
 
-| Propriedade | Tipo | Obrigatória | Descrição |
+| Propriedade | Tipo | Obrigatório | Descrição |
 |---|---|---|---|
 | `queueWaitMs` | número (double), anulável | não |  |
 | `scanMs` | inteiro (int64) | não |  |
@@ -915,14 +915,14 @@ Os objetos JSON dos pedidos e das respostas desta página. Os nomes das propried
 
 ### `IndexingStatus` {#schema-indexingstatus}
 
-| Propriedade | Tipo | Obrigatória | Descrição |
+| Propriedade | Tipo | Obrigatório | Descrição |
 |---|---|---|---|
 | `projects` | array de [`ProjectIndexingStatus`](#schema-projectindexingstatus) | não |  |
 | `recentRuns` | array de [`IndexRunSummary`](#schema-indexrunsummary) | não |  |
 
 ### `OutlineItem` {#schema-outlineitem}
 
-| Propriedade | Tipo | Obrigatória | Descrição |
+| Propriedade | Tipo | Obrigatório | Descrição |
 |---|---|---|---|
 | `numbering` | cadeia de caracteres, anulável | sim |  |
 | `title` | cadeia de caracteres | sim |  |
@@ -932,14 +932,14 @@ Os objetos JSON dos pedidos e das respostas desta página. Os nomes das propried
 
 ### `ProjectFailure` {#schema-projectfailure}
 
-| Propriedade | Tipo | Obrigatória | Descrição |
+| Propriedade | Tipo | Obrigatório | Descrição |
 |---|---|---|---|
 | `projectId` | cadeia de caracteres | sim |  |
 | `reason` | cadeia de caracteres | sim |  |
 
 ### `ProjectFolderInfo` {#schema-projectfolderinfo}
 
-| Propriedade | Tipo | Obrigatória | Descrição |
+| Propriedade | Tipo | Obrigatório | Descrição |
 |---|---|---|---|
 | `id` | cadeia de caracteres (uuid) | sim |  |
 | `name` | cadeia de caracteres | sim |  |
@@ -955,7 +955,7 @@ Os objetos JSON dos pedidos e das respostas desta página. Os nomes das propried
 
 ### `ProjectIndexingStatus` {#schema-projectindexingstatus}
 
-| Propriedade | Tipo | Obrigatória | Descrição |
+| Propriedade | Tipo | Obrigatório | Descrição |
 |---|---|---|---|
 | `projectId` | cadeia de caracteres | sim |  |
 | `running` | booleano | não |  |
@@ -971,7 +971,7 @@ Os objetos JSON dos pedidos e das respostas desta página. Os nomes das propried
 
 ### `ProjectInformation` {#schema-projectinformation}
 
-| Propriedade | Tipo | Obrigatória | Descrição |
+| Propriedade | Tipo | Obrigatório | Descrição |
 |---|---|---|---|
 | `id` | cadeia de caracteres | sim |  |
 | `name` | cadeia de caracteres | sim |  |
@@ -986,9 +986,9 @@ Os objetos JSON dos pedidos e das respostas desta página. Os nomes das propried
 | `relations` | inteiro (int64) | não |  |
 | `unresolvedRelations` | inteiro (int64) | não |  |
 | `embeddedChunks` | inteiro (int64) | não |  |
-| `documentsByKind` | mapa de cadeias de caracteres para inteiros (int64) | não |  |
-| `entitiesByKind` | mapa de cadeias de caracteres para inteiros (int64) | não |  |
-| `relationsByCertainty` | mapa de cadeias de caracteres para inteiros (int64) | não |  |
+| `documentsByKind` | mapa de cadeias de caracteres para valores do tipo inteiro (int64) | não |  |
+| `entitiesByKind` | mapa de cadeias de caracteres para valores do tipo inteiro (int64) | não |  |
+| `relationsByCertainty` | mapa de cadeias de caracteres para valores do tipo inteiro (int64) | não |  |
 | `lastIndexedAt` | cadeia de caracteres (date-time), anulável | não |  |
 | `lastRunStatus` | cadeia de caracteres, anulável | não |  |
 | `embeddingModel` | cadeia de caracteres, anulável | não |  |
@@ -997,7 +997,7 @@ Os objetos JSON dos pedidos e das respostas desta página. Os nomes das propried
 
 ### `RelatedEntitySummary` {#schema-relatedentitysummary}
 
-| Propriedade | Tipo | Obrigatória | Descrição |
+| Propriedade | Tipo | Obrigatório | Descrição |
 |---|---|---|---|
 | `key` | cadeia de caracteres | sim |  |
 | `kind` | cadeia de caracteres | sim |  |
@@ -1009,7 +1009,7 @@ Os objetos JSON dos pedidos e das respostas desta página. Os nomes das propried
 
 ### `RelationshipItem` {#schema-relationshipitem}
 
-| Propriedade | Tipo | Obrigatória | Descrição |
+| Propriedade | Tipo | Obrigatório | Descrição |
 |---|---|---|---|
 | `kind` | cadeia de caracteres | sim |  |
 | `direction` | cadeia de caracteres | sim |  |
@@ -1026,7 +1026,7 @@ Os objetos JSON dos pedidos e das respostas desta página. Os nomes das propried
 
 ### `SearchResponse` {#schema-searchresponse}
 
-| Propriedade | Tipo | Obrigatória | Descrição |
+| Propriedade | Tipo | Obrigatório | Descrição |
 |---|---|---|---|
 | `query` | cadeia de caracteres | sim |  |
 | `modeRequested` | cadeia de caracteres | sim |  |
@@ -1046,7 +1046,7 @@ Os objetos JSON dos pedidos e das respostas desta página. Os nomes das propried
 
 ### `SearchResultItem` {#schema-searchresultitem}
 
-| Propriedade | Tipo | Obrigatória | Descrição |
+| Propriedade | Tipo | Obrigatório | Descrição |
 |---|---|---|---|
 | `documentId` | inteiro (int64) | sim |  |
 | `chunkId` | inteiro (int64) | sim |  |
@@ -1075,7 +1075,7 @@ Os objetos JSON dos pedidos e das respostas desta página. Os nomes das propried
 
 ### `SearchedProject` {#schema-searchedproject}
 
-| Propriedade | Tipo | Obrigatória | Descrição |
+| Propriedade | Tipo | Obrigatório | Descrição |
 |---|---|---|---|
 | `id` | cadeia de caracteres | sim |  |
 | `name` | cadeia de caracteres, anulável | não |  |
@@ -1085,7 +1085,7 @@ Os objetos JSON dos pedidos e das respostas desta página. Os nomes das propried
 
 ### `SubProjectBrief` {#schema-subprojectbrief}
 
-| Propriedade | Tipo | Obrigatória | Descrição |
+| Propriedade | Tipo | Obrigatório | Descrição |
 |---|---|---|---|
 | `name` | cadeia de caracteres | sim |  |
 | `type` | cadeia de caracteres | sim |  |
@@ -1093,7 +1093,7 @@ Os objetos JSON dos pedidos e das respostas desta página. Os nomes das propried
 
 ### `SubProjectsSummary` {#schema-subprojectssummary}
 
-| Propriedade | Tipo | Obrigatória | Descrição |
+| Propriedade | Tipo | Obrigatório | Descrição |
 |---|---|---|---|
 | `count` | inteiro (int32) | não |  |
 | `items` | array de [`SubProjectBrief`](#schema-subprojectbrief) | não |  |
@@ -1101,7 +1101,7 @@ Os objetos JSON dos pedidos e das respostas desta página. Os nomes das propried
 
 ### `TableColumnInfo` {#schema-tablecolumninfo}
 
-| Propriedade | Tipo | Obrigatória | Descrição |
+| Propriedade | Tipo | Obrigatório | Descrição |
 |---|---|---|---|
 | `name` | cadeia de caracteres | sim |  |
 | `dataType` | cadeia de caracteres, anulável | não |  |
@@ -1114,7 +1114,7 @@ Os objetos JSON dos pedidos e das respostas desta página. Os nomes das propried
 
 ### `TableDetails` {#schema-tabledetails}
 
-| Propriedade | Tipo | Obrigatória | Descrição |
+| Propriedade | Tipo | Obrigatório | Descrição |
 |---|---|---|---|
 | `table` | [`EntitySummary`](#schema-entitysummary) | sim |  |
 | `definitions` | array de [`EntityDefinition`](#schema-entitydefinition) | não |  |

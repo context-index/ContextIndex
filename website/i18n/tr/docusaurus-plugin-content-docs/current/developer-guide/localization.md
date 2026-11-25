@@ -30,7 +30,7 @@ yerelleştirme ara yazılımı, `/culture/set` uç noktası ve dil seçici bu li
 
 İngilizce ve Almanca metinlerin bakımı proje tarafından yapılır. Diğer diller yapay zekâ yardımıyla çevrilmiştir ve
 otomatik olarak (eksiksiz anahtar kümesi, yer tutucular, boş değer bulunmaması) ve arayüz incelenerek denetlenir, ancak henüz ana dili bu diller olan kişilerce incelenmemiştir.
-Ana dili ilgili dil olan kişilerin düzeltmeleri memnuniyetle karşılanır: bir pull request ile `SharedResource.<code>.resx` dosyasını değiştirin (bkz.
+Ana dili ilgili dil olan kişilerin düzeltmeleri memnuniyetle karşılanır: bir çekme isteği ile `SharedResource.<code>.resx` dosyasını değiştirin (bkz.
 [Katkıda bulunma](./contributing.md)).
 
 :::
@@ -69,8 +69,8 @@ Sayı içeren bir metin, ICU tarzı bir çoğul argümanı kullanır; böylece "
   arayüz dilinin çoğul kurallarına göre biçimi seçer (`Localization/PluralFormat.cs`, CLDR). İngilizce, Almanca, Türkçe, İspanyolca, İtalyanca, Avrupa
   Portekizcesi ve Yunancada `one` (tam olarak 1) ve `other`; Fransızcada `one` (0 ve 1) ve `other`; Arapçada `zero`, `one`, `two`,
   `few` (3–10), `many` (11–99) ve `other` bulunur. `=0 {…}` gibi tam bir biçim, kategorilere göre önceliklidir.
-- `#`, iletildiği haliyle sayıdır (`{0}` gibi biçimlendirilir); bir biçim başka yer tutucular (`{1}`) içerebilir. Sayılan her isim için
-  bir argüman kullanın: `{0, plural, …} · {1, plural, …}`. Argüman bir sayı veya önceden biçimlendirilmiş bir sayı ("1,234") olabilir.
+- `#`, iletildiği hâliyle sayıdır (`{0}` gibi biçimlendirilir); bir biçim başka yer tutucular (`{1}`) içerebilir. Sayılan her isim için
+  bir argüman kullanın: `{0, plural, …} · {1, plural, …}`. Argüman bir sayı veya önceden biçimlendirilmiş bir sayı ("1.234") olabilir.
 - Her dil tam olarak kendi kategorilerini sağlar ve her biçim `#` gösterir (Arapça sıfır, bir ve ikiyi sözcüklerle yazabilir: "مشروع واحد",
   "مشروعان"). Biçim içindeki fiil ve sıfatların uyumlu olmasını sağlayın ("1 dosya başarısız oldu" / "2 dosya başarısız oldu"). Asla "(s)" yazmayın.
 - Bildirimler, alıcının dilinde aynı kuralları kullanır (`ResxNotificationTextLocalizer`). Servis iletileri (`Svc_*`),
@@ -89,7 +89,7 @@ değiştirilmeden gösterilir. Bu nedenle `ServiceMessages` içindeki yeni bir �
 
 `ContextIndexWebHost`, varsayılan kültür olarak İngilizceyi, desteklenen kültürler olarak dokuz dili
 ve tek bir istek kültürü sağlayıcısını kullanarak `UseRequestLocalization` çağrısı yapar: dil seçicinin ayarladığı `.AspNetCore.Culture` kültür çerezi. Çerez
-olmadan arayüz İngilizcedir. Ne tarayıcının `Accept-Language` başlığı ne de sorgu dizesindeki `?culture=` / `?ui-culture=`
+olmadan arayüz İngilizcedir. Ne tarayıcının `Accept-Language` üst bilgisi ne de sorgu dizesindeki `?culture=` / `?ui-culture=`
 dili değiştirir; dolayısıyla Almanca olarak ayarlanmış bir tarayıcı, kullanıcı bir dil seçene kadar İngilizce gösterir. Tanılama paketi
 de çerezi izler; kültür parametreleri yoktur.
 
@@ -115,7 +115,7 @@ olmadan çalışır; `wwwroot/js/ci.js`, ok tuşlarını, Home/End ve Escape tu�
 ### Canlı güncellemeler kullanıcının kültürünü korur {#live-updates-keep-the-users-culture}
 
 Kültür, yürütme bağlamıyla birlikte aktarılır. Arka plan iş parçacığının tetiklediği bir olay (dizinleyicinin ilerlemesi, sistem örnekleyicisi, bir
-indirme, zamanlayıcı, başka bir kullanıcının değişikliği), aksi halde sayfayı o iş parçacığının kültürüyle oluşturur: kullanıcınınki yerine sunucunun dili ve saat
+indirme, zamanlayıcı, başka bir kullanıcının değişikliği), aksi hâlde sayfayı o iş parçacığının kültürüyle oluşturur: kullanıcınınki yerine sunucunun dili ve saat
 biçimiyle. `CircuitCulture`, bir bileşen oluşturulduğunda devrenin kültürlerini yakalar;
 `CultureAwareComponentBase` ve `CultureAwareLayoutComponentBase` (`Components/UI` içinde) bunları her `InvokeAsync` çağrısında uygular. Sayfalar
 bunu `AppComponentBase` aracılığıyla alır. Arka plan olaylarını görüntüleyen yeni bileşenleri bu temel sınıflardan birinden türetin
@@ -187,7 +187,7 @@ hizalanması gereken yerlerde `font-variant-numeric: tabular-nums` kullanın.
 ## Metin ekleme veya değiştirme {#adding-or-changing-a-text}
 
 1. İngilizce metni, ait olduğu alanın önekini taşıyan bir anahtarla `SharedResource.resx` dosyasına ekleyin veya dosyada değiştirin.
-2. Aynı pull request içinde, aynı anahtarı çevrilmiş metinle **tüm** `SharedResource.<code>.resx` dosyalarına ekleyin. Bir dilde
+2. Aynı çekme isteğinde, aynı anahtarı çevrilmiş metinle **tüm** `SharedResource.<code>.resx` dosyalarına ekleyin. Bir dilde
    eksik anahtar, fazladan anahtar, boş değer veya farklı yer tutucular olduğunda testler başarısız olur.
 3. Metni bileşende `L["Key"]` veya `L["Key", argument]` aracılığıyla kullanın (`@inject IStringLocalizer<SharedResource> L`). İşaretlemeye asla
    İngilizce metin yazmayın: `LocalizationTests` bu durumda başarısız olur (ürün ve protokol adları kısa bir izin listesindedir). `TranslationStyleTests`,
@@ -201,7 +201,7 @@ hizalanması gereken yerlerde `font-variant-numeric: tabular-nums` kullanın.
 
 **API başvurusundaki** bir metin (uç nokta özeti veya açıklaması, parametre ya da şema açıklaması), kodda
 (uç nokta özetleri, `ApiParameterCatalog`, `ApiRequestExamples`, `OpenApiDocumentation`, `OpenApiSecurity`) İngilizce kalır. `ApiDocs.resx` içindeki anahtarı,
-İngilizce metinden türetilir (ilk sözcükleri ve bir karma değer, `ApiDocsLocalizer.KeyOf`); dolayısıyla İngilizce metnin değiştirilmesi
+İngilizce metinden türetilir (ilk sözcükleri ve bir özet değeri, `ApiDocsLocalizer.KeyOf`); dolayısıyla İngilizce metnin değiştirilmesi
 anahtarı değiştirir; `ApiDocs.resx`, her İngilizce metni anahtarının altında listeler ve `ApiDocsLocalizationTests`, çeviri
 gerektiren metinleri belirtir. Bkz. [API başvurusu](#the-api-reference).
 
@@ -250,6 +250,6 @@ gerektiren metinleri belirtir. Bkz. [API başvurusu](#the-api-reference).
 ## İlgili sayfalar {#related-pages}
 
 - [Tasarım sistemi](./design-system.md): token'lar, bileşenler ve arayüz kuralları.
-- [Belgelendirme ve ekran görüntüleri](./documentation.md): belgelendirme sitesi ve çevirileri.
+- [Belgeler ve ekran görüntüleri](./documentation.md): belgelendirme sitesi ve çevirileri.
 - [Testler](./testing.md): test paketlerini çalıştırma.
 - [Katkıda bulunma ve sürümler](./contributing.md).

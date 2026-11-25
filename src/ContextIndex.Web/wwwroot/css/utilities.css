@@ -13,7 +13,8 @@
     border: 0 !important;
 }
 
-.ci-stack { display: flex; flex-direction: column; gap: var(--ci-gap, var(--ci-space-4)); }
+/* The size classes work alone too (class="ci-stack-lg"); they were only gap sizes, so a bare one stacked nothing and sections touched. */
+.ci-stack, .ci-stack-sm, .ci-stack-xs, .ci-stack-lg { display: flex; flex-direction: column; gap: var(--ci-gap, var(--ci-space-4)); }
 .ci-stack-sm { --ci-gap: var(--ci-space-2); }
 .ci-stack-xs { --ci-gap: var(--ci-space-1); }
 .ci-stack-lg { --ci-gap: var(--ci-space-6); }

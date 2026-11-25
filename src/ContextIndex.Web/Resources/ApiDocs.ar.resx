@@ -35,7 +35,7 @@
   <data name="A_documentation_folder_93a404a7" xml:space="preserve"><value>مجلد توثيق</value></data>
   <data name="A_documentation_project_86edc024" xml:space="preserve"><value>مشروع توثيق</value></data>
   <data name="A_feature_branch_adf5de52" xml:space="preserve"><value>فرع ميزة</value></data>
-  <data name="A_file_file_graph_9ae704eb" xml:space="preserve"><value>ملف (رسم الملفات البياني)</value></data>
+  <data name="A_file_file_graph_9ae704eb" xml:space="preserve"><value>ملف (الرسم البياني للملفات)</value></data>
   <data name="A_folder_or_Git_41eef400" xml:space="preserve"><value>مجلد (أو مرجع Git) يُفهرَس للقراءة فقط.</value></data>
   <data name="A_license_file_e0d0e43d" xml:space="preserve"><value>ملف ترخيص</value></data>
   <data name="A_mirror_of_a_a4a27c05" xml:space="preserve"><value>نسخة مرآتية لمستودع بعيد (remoteUrl).</value></data>
@@ -95,11 +95,11 @@
   <data name="Ask_a_question_3a533d7e" xml:space="preserve"><value>طرح سؤال</value></data>
   <data name="Ask_a_question_or_6ba5d7f6" xml:space="preserve"><value>طرح سؤال (أو regenerate=true: استبدال الإجابة الأخيرة)؛ تُبَث الإجابة على هيئة أحداث مرسَلة من الخادم (started، tool، evidence، web، queued، generating، reasoning، token، consent-required، done | error).</value></data>
   <data name="Audit_events_to_return_771278e2" xml:space="preserve"><value>أحداث التدقيق المطلوب إرجاعها (الأحدث أولًا، 1-2000).</value></data>
-  <data name="Authenticated_but_the_role_ca1b845e" xml:space="preserve"><value>تمت المصادقة، لكن الدور أو إذن المشروع أو الجلسة أو ترويسة CSRF غير متوفر</value></data>
+  <data name="Authenticated_but_the_role_ca1b845e" xml:space="preserve"><value>نجحت المصادقة، لكن الدور أو إذن المشروع أو الجلسة أو ترويسة CSRF مفقود</value></data>
   <data name="Automatic_d461a493" xml:space="preserve"><value>تلقائي</value></data>
   <data name="Automatic_default_GPU_351fcb3b" xml:space="preserve"><value>تلقائي (GPU الافتراضية)</value></data>
   <data name="BGE_M3_e839b222" xml:space="preserve"><value>BGE-M3</value></data>
-  <data name="Back_to_a_retired_e7720517" xml:space="preserve"><value>العودة إلى قاعدة بيانات موقوفة</value></data>
+  <data name="Back_to_a_retired_e7720517" xml:space="preserve"><value>العودة إلى قاعدة بيانات خارج الخدمة</value></data>
   <data name="Back_to_the_administrator_921b6d6f" xml:space="preserve"><value>العودة إلى الإعدادات الافتراضية للمسؤول.</value></data>
   <data name="Bad_Request_7c41b898" xml:space="preserve"><value>طلب غير صالح</value></data>
   <data name="Being_sent_69f79512" xml:space="preserve"><value>قيد الإرسال</value></data>
@@ -148,7 +148,7 @@
   <data name="Classes_84637286" xml:space="preserve"><value>الأصناف</value></data>
   <data name="Classes_and_interfaces_08cc35fb" xml:space="preserve"><value>الأصناف والواجهات</value></data>
   <data name="Client_name_b6626cd7" xml:space="preserve"><value>اسم العميل</value></data>
-  <data name="Code_repository_on_the_bfb7075d" xml:space="preserve"><value>مستودع شيفرة على الفرع الرئيسي، مرتبط بالتوثيق</value></data>
+  <data name="Code_repository_on_the_bfb7075d" xml:space="preserve"><value>مستودع كود برمجي على الفرع الرئيسي، مرتبط بالتوثيق</value></data>
   <data name="Command_line_c925a118" xml:space="preserve"><value>سطر الأوامر</value></data>
   <data name="Common_values_dca21555" xml:space="preserve"><value>القيم الشائعة:</value></data>
   <data name="Compact_live_resource_indicator_5b117214" xml:space="preserve"><value>مؤشر موارد مباشر ومختصر (CPU وRAM وGPU عند توفرها) لشريط التنقل.</value></data>
@@ -258,15 +258,15 @@
   <data name="Explorer_view_to_render_ccf3f2e6" xml:space="preserve"><value>طريقة عرض المستكشف المراد رسمها.</value></data>
   <data name="Export_aggregated_request_analytics_78cee155" xml:space="preserve"><value>تصدير تحليلات الطلبات المجمَّعة بتنسيق CSV أو JSON (القيم المجمَّعة فقط، دون طلبات فردية).</value></data>
   <data name="Export_format_b8805fda" xml:space="preserve"><value>تنسيق التصدير.</value></data>
-  <data name="Export_the_caller_s_dbcb9796" xml:space="preserve"><value>تصدير ذاكرة المستدعي لكل المحادثات كملف Markdown.</value></data>
-  <data name="Export_the_conversation_s_2a13e263" xml:space="preserve"><value>تصدير ذاكرة المحادثة كملف Markdown.</value></data>
+  <data name="Export_the_caller_s_dbcb9796" xml:space="preserve"><value>تصدير ذاكرة المستدعي لكل المحادثات في ملف Markdown.</value></data>
+  <data name="Export_the_conversation_s_2a13e263" xml:space="preserve"><value>تصدير ذاكرة المحادثة في ملف Markdown.</value></data>
   <data name="Export_the_log_of_3eba488c" xml:space="preserve"><value>تصدير سجل تشغيل فهرسة بتنسيق JSON أو CSV (مع تنقيح مسارات الخادم).</value></data>
   <data name="Failed_031a8f0f" xml:space="preserve"><value>فشل</value></data>
   <data name="Failed_indexing_runs_by_dda0c025" xml:space="preserve"><value>تشغيلات الفهرسة الفاشلة عبر البريد الإلكتروني</value></data>
   <data name="Failed_retried_later_190f6ea1" xml:space="preserve"><value>فشل، وستُعاد المحاولة لاحقًا</value></data>
   <data name="File_extensions_with_leading_974bc8c2" xml:space="preserve"><value>امتدادات الملفات المراد تضمينها (مع النقطة في البداية). فارغ = القيم الافتراضية لـ SourceKind SourceFolder.Kind.</value></data>
-  <data name="File_graph_of_one_8e62a3e9" xml:space="preserve"><value>رسم الملفات البياني لمشروع واحد: الأدلة والملفات وتبعياتها.</value></data>
-  <data name="File_graph_the_directory_b1f48f0b" xml:space="preserve"><value>رسم الملفات البياني: الدليل (source/path) المعروض كجذر للشجرة.</value></data>
+  <data name="File_graph_of_one_8e62a3e9" xml:space="preserve"><value>الرسم البياني للملفات في مشروع واحد: الأدلة والملفات وتبعياتها.</value></data>
+  <data name="File_graph_the_directory_b1f48f0b" xml:space="preserve"><value>الرسم البياني للملفات: الدليل (source/path) المعروض جذرًا للشجرة.</value></data>
   <data name="File_watcher_f4edb74e" xml:space="preserve"><value>مراقب الملفات</value></data>
   <data name="Filter_by_project_name_00e0507d" xml:space="preserve"><value>التصفية حسب اسم المشروع أو معرّفه، أو ملف التعريف، أو المزوّد، أو النموذج.</value></data>
   <data name="Find_entities_by_name_acd793ef" xml:space="preserve"><value>البحث عن الكيانات حسب الاسم والنوع.</value></data>
@@ -334,8 +334,8 @@
   <data name="Keyword_and_semantic_default_b6aaa300" xml:space="preserve"><value>بالكلمات المفتاحية ودلالي (افتراضي)</value></data>
   <data name="Keyword_and_semantic_search_7856b49c" xml:space="preserve"><value>البحث بالكلمات المفتاحية والبحث الدلالي معًا (دمج الترتيب التبادلي)؛ ويُستخدم البحث بالكلمات المفتاحية بديلًا عند عدم توفر نموذج تضمين.</value></data>
   <data name="Knowledge_dcb3e1c0" xml:space="preserve"><value>المعرفة</value></data>
-  <data name="Knowledge_graph_52cbb97c" xml:space="preserve"><value>رسم المعرفة البياني</value></data>
-  <data name="Knowledge_graph_around_an_f768b6a1" xml:space="preserve"><value>رسم المعرفة البياني حول كيان (عنصر التركيز).</value></data>
+  <data name="Knowledge_graph_52cbb97c" xml:space="preserve"><value>الرسم البياني للمعرفة</value></data>
+  <data name="Knowledge_graph_around_an_f768b6a1" xml:space="preserve"><value>الرسم البياني للمعرفة حول كيان (عنصر التركيز).</value></data>
   <data name="Knowledge_quality_report_unresolved_601db01b" xml:space="preserve"><value>تقرير جودة المعرفة: العلاقات غير المحلولة، ومراجع المستندات المعطوبة، ومشكلات التسلسل الهرمي، والكيانات المكررة وغير الموثَّقة.</value></data>
   <data name="Largest_file_size_in_6d93459c" xml:space="preserve"><value>أكبر حجم للملف بالبايت.</value></data>
   <data name="Largest_model_size_in_2dbefd39" xml:space="preserve"><value>أكبر حجم للنموذج بمليارات المعلمات.</value></data>
@@ -439,13 +439,13 @@
   <data name="Only_entries_whose_message_26b18d98" xml:space="preserve"><value>الإدخالات التي تحتوي رسالتها أو مسارها على هذا النص فقط (دون تمييز حالة الأحرف).</value></data>
   <data name="Only_evidence_from_approved_fc923a1c" xml:space="preserve"><value>الأدلة من مجلدات المصادر المعتمدة (المُدارة مركزيًا) فقط؛ وتُتجاهل نسخ العمل المحلية.</value></data>
   <data name="Only_evidence_from_committed_4dd84b01" xml:space="preserve"><value>الأدلة من محتوى Git المودَع فقط؛ وتُتجاهل التغييرات غير المودَعة في نسخ العمل.</value></data>
-  <data name="Only_facts_verified_from_9a364d62" xml:space="preserve"><value>الحقائق المتحقَّق منها من الشيفرة أو المخطط فقط (الرموز المحلولة، والمفاتيح الخارجية).</value></data>
+  <data name="Only_facts_verified_from_9a364d62" xml:space="preserve"><value>الحقائق المتحقَّق منها من الكود البرمجي أو المخطط فقط (الرموز المحلولة، والمفاتيح الخارجية).</value></data>
   <data name="Only_files_with_this_ed988e5a" xml:space="preserve"><value>الملفات ذات هذا التكميم فقط (نوع GGUF).</value></data>
   <data name="Only_models_for_this_d57db334" xml:space="preserve"><value>النماذج الخاصة بمهمة Hugging Face هذه فقط.</value></data>
   <data name="Only_models_tagged_with_76be1f4d" xml:space="preserve"><value>النماذج الموسومة بهذه اللغة فقط (ISO 639-1).</value></data>
   <data name="Only_models_whose_file_5a1106bf" xml:space="preserve"><value>النماذج التي يتسع ملفها في الذاكرة الحرة (RAM أو VRAM) لهذا الخادم فقط.</value></data>
   <data name="Only_models_with_a_88a46291" xml:space="preserve"><value>النماذج ذات الترخيص المتساهل فقط (Apache-2.0، MIT، ...).</value></data>
-  <data name="Only_nodes_of_these_9b799304" xml:space="preserve"><value>العقد من هذه الأنواع فقط (كرّر المعلمة): أنواع الكيانات (table، class، service، endpoint، ...) أو، في رسم الملفات البياني، أنواع الملفات (csharp، markdown، ...). يُحتفظ بعنصر التركيز دائمًا.</value></data>
+  <data name="Only_nodes_of_these_9b799304" xml:space="preserve"><value>العقد من هذه الأنواع فقط (كرّر المعلمة): أنواع الكيانات (table، class، service، endpoint، ...) أو، في الرسم البياني للملفات، أنواع الملفات (csharp، markdown، ...). يُحتفظ بعنصر التركيز دائمًا.</value></data>
   <data name="Only_relations_of_these_462f63c1" xml:space="preserve"><value>العلاقات من هذه الأنواع فقط (كرّر المعلمة)، مثل calls وreads وwrites وreferences وforeign_key وdepends_on.</value></data>
   <data name="Only_requests_authenticated_this_88d3624c" xml:space="preserve"><value>الطلبات المصادَق عليها بهذه الطريقة فقط.</value></data>
   <data name="Only_runs_started_this_aee0f7b9" xml:space="preserve"><value>التشغيلات التي بدأت بهذه الطريقة فقط.</value></data>
@@ -472,7 +472,7 @@
   <data name="Payload_Too_Large_59db9cdf" xml:space="preserve"><value>الحمولة كبيرة جدًا</value></data>
   <data name="Per_endpoint_8ac884d0" xml:space="preserve"><value>حسب نقطة النهاية</value></data>
   <data name="Per_status_code_5eee569a" xml:space="preserve"><value>حسب رمز الحالة</value></data>
-  <data name="Permanently_remove_a_retired_816a51e9" xml:space="preserve"><value>إزالة قاعدة بيانات مشروع موقوفة أو فاشلة نهائيًا (يجب أن يساوي confirmProjectName اسم المشروع).</value></data>
+  <data name="Permanently_remove_a_retired_816a51e9" xml:space="preserve"><value>إزالة قاعدة بيانات مشروع خارج الخدمة أو فاشلة نهائيًا (يجب أن يساوي confirmProjectName اسم المشروع).</value></data>
   <data name="Persisted_configuration_of_an_46a1eac3" xml:space="preserve"><value>الإعدادات المحفوظة لنموذج تضمين.</value></data>
   <data name="PlacementSettingTypes_22c26b48" xml:space="preserve"><value>PlacementSettingTypes.</value></data>
   <data name="Plain_files_Git_is_dc165d8d" xml:space="preserve"><value>ملفات عادية؛ يُتجاهل Git.</value></data>
@@ -491,12 +491,12 @@
   <data name="Project_configurations_visible_to_06101759" xml:space="preserve"><value>إعدادات المشاريع المرئية للمستدعي (مسارات المجلدات فقط للمشاريع التي يمكن للمستدعي إدارتها).</value></data>
   <data name="Project_database_id_id_46d45c11" xml:space="preserve"><value>معرّف قاعدة بيانات المشروع (قيمة id في GET /api/v1/admin/storage/databases).</value></data>
   <data name="Project_databases_666e6f0b" xml:space="preserve"><value>قواعد بيانات المشاريع</value></data>
-  <data name="Project_databases_active_retired_e042eafa" xml:space="preserve"><value>قواعد بيانات المشاريع (النشطة، والموقوفة بعد ترحيل، والفاشلة) مع المزوّد والموقع والحالة الصحية.</value></data>
+  <data name="Project_databases_active_retired_e042eafa" xml:space="preserve"><value>قواعد بيانات المشاريع (النشطة، والخارجة من الخدمة بعد ترحيل، والفاشلة) مع المزوّد والموقع والحالة الصحية.</value></data>
   <data name="Project_details_436170c9" xml:space="preserve"><value>تفاصيل المشروع.</value></data>
   <data name="Project_id_lowercase_slug_3fd8b40b" xml:space="preserve"><value>معرّف المشروع (slug بأحرف صغيرة).</value></data>
   <data name="Project_id_lowercase_slug_87516c92" xml:space="preserve"><value>معرّف المشروع (slug بأحرف صغيرة). كرّره لعدة مشاريع (project=a&amp;project=b)؛ واحذفه لتشمل كل مشروع يمكنك قراءته.</value></data>
   <data name="Project_id_lowercase_slug_fa4a33a3" xml:space="preserve"><value>معرّف المشروع (slug بأحرف صغيرة، وهو المعرّف المعروض ضمن المشاريع).</value></data>
-  <data name="Project_id_repeat_for_2c7a9c2a" xml:space="preserve"><value>معرّف المشروع (كرّره لعدة مشاريع: project=a&amp;project=b). يحتاج رسم الملفات البياني إلى مشروع واحد بالضبط؛ وتشمل طرق العرض الأخرى افتراضيًا كل مشروع يمكنك قراءته.</value></data>
+  <data name="Project_id_repeat_for_2c7a9c2a" xml:space="preserve"><value>معرّف المشروع (كرّره لعدة مشاريع: project=a&amp;project=b). يحتاج الرسم البياني للملفات إلى مشروع واحد بالضبط؛ وتشمل طرق العرض الأخرى افتراضيًا كل مشروع يمكنك قراءته.</value></data>
   <data name="Project_management_329b3c46" xml:space="preserve"><value>إدارة المشاريع</value></data>
   <data name="Project_permission_grants_users_2ff8b509" xml:space="preserve"><value>منح أذونات المشروع (المستخدمون، والأدوار، والمجموعات).</value></data>
   <data name="Projects_and_the_relations_03a9d5d5" xml:space="preserve"><value>المشاريع والعلاقات بينها.</value></data>
@@ -511,7 +511,7 @@
   <data name="Qwen_instruct_models_fd36d41d" xml:space="preserve"><value>نماذج Qwen instruct</value></data>
   <data name="Range_0_to_1_a7935811" xml:space="preserve"><value>النطاق: من {0} إلى {1}.</value></data>
   <data name="Rate_an_answer_as_da326487" xml:space="preserve"><value>تقييم إجابة بأنها مفيدة ('up') أو غير مفيدة ('down')؛ وتزيل القيمة الفارغة التقييم.</value></data>
-  <data name="Rate_limit_reached_see_310f949f" xml:space="preserve"><value>تم بلوغ حد المعدل (راجع Retry-After)</value></data>
+  <data name="Rate_limit_reached_see_310f949f" xml:space="preserve"><value>بُلغ حد المعدل (راجع Retry-After)</value></data>
   <data name="Re_read_every_file_e1b95c20" xml:space="preserve"><value>إعادة قراءة كل ملف بدلًا من الملفات المتغيرة فقط.</value></data>
   <data name="Re_scan_the_plugins_eca91cd4" xml:space="preserve"><value>إعادة فحص دليل المكوّنات الإضافية، وتنشيط المكوّنات المعتمدة غير المحمَّلة، وتعطيل المكوّنات غير المعتمدة.</value></data>
   <data name="Read_a_document_by_088077ad" xml:space="preserve"><value>قراءة مستند حسب المشروع والمسار.</value></data>
@@ -579,7 +579,7 @@
   <data name="Remove_the_license_file_3134016c" xml:space="preserve"><value>إزالة ملف ترخيص مكوّن إضافي (يُحتفظ ببيانات المكوّن الإضافي).</value></data>
   <data name="Remove_the_personal_webhook_12e77630" xml:space="preserve"><value>إزالة Webhook الشخصي.</value></data>
   <data name="Remove_the_rating_4fba77a0" xml:space="preserve"><value>إزالة التقييم</value></data>
-  <data name="Remove_the_rows_a_bdfad4b3" xml:space="preserve"><value>إزالة الصفوف التي تركها مشروع في قاعدة البيانات المشتركة بعد انتقاله إلى قاعدة بياناته الخاصة.</value></data>
+  <data name="Remove_the_rows_a_bdfad4b3" xml:space="preserve"><value>إزالة الصفوف التي تركها مشروع في قاعدة البيانات المشتركة بعد انتقاله إلى قاعدة بيانات مستقلة.</value></data>
   <data name="Rename_3064d79a" xml:space="preserve"><value>إعادة التسمية</value></data>
   <data name="Rename_a_conversation_or_0aa7b201" xml:space="preserve"><value>إعادة تسمية محادثة أو تغيير نموذجها أو نطاقها أو أوضاع الإجابة (projectSearch وwebSearch) أو خيارات التوليد (لا تتغير الحقول ذات القيمة null؛ ويختار النموذج الفارغ النموذج الافتراضي؛ ويُحدَّد النموذج المختار مسبقًا في المحادثة التالية للمستدعي).</value></data>
   <data name="Replace_the_last_answer_dcb4eaf8" xml:space="preserve"><value>استبدال الإجابة الأخيرة</value></data>
@@ -588,7 +588,7 @@
   <data name="Replace_the_system_settings_607e166f" xml:space="preserve"><value>استبدال إعدادات النظام (يُتحقَّق منها، وتُسجَّل في سجل التدقيق).</value></data>
   <data name="Reports_dacca3cb" xml:space="preserve"><value>التقارير</value></data>
   <data name="Request_channels_to_include_4611356a" xml:space="preserve"><value>قنوات الطلبات المراد تضمينها (كرّر المعلمة).</value></data>
-  <data name="Requires_confirmed_true_and_6cbcdc3c" xml:space="preserve"><value>يتطلب confirmed=true وأن يساوي confirmProjectName اسم المشروع. تظل قاعدة البيانات الأصلية نشطة حتى يُتحقَّق من الجديدة، ويجري التبديل بشكل ذري، وتُتراجَع العملية عند الإخفاق، ولا تُحذف قاعدة البيانات الأصلية تلقائيًا أبدًا.</value></data>
+  <data name="Requires_confirmed_true_and_6cbcdc3c" xml:space="preserve"><value>يتطلب confirmed=true وأن يساوي confirmProjectName اسم المشروع. تظل قاعدة البيانات الأصلية نشطة حتى يُتحقَّق من الجديدة، ويجري التبديل ذريًا، ويُتراجع عن العملية عند الإخفاق، ولا تُحذف قاعدة البيانات الأصلية تلقائيًا أبدًا.</value></data>
   <data name="Resolve_a_catalog_id_c50180ac" xml:space="preserve"><value>تحليل معرّف كتالوج أو ملف مستودع أو رابط Hugging Face إلى الإيداع المثبَّت والحجم وSHA-256 والترخيص (يُعرض قبل الموافقة على الترخيص).</value></data>
   <data name="Resource_time_series_raw_0e0f8459" xml:space="preserve"><value>سلاسل زمنية للموارد: عينات خام حتى 1 h (في الذاكرة)، وفئات بالدقيقة حتى يومين، وتجميعات بالساعة حتى 60 يومًا، وتجميعات يومية لما بعد ذلك (النطاق 1h/24h/7d/30d/90d/1y أو from/to).</value></data>
   <data name="Result_page_starting_at_2b2f3a5b" xml:space="preserve"><value>صفحة النتائج، بدءًا من 1.</value></data>
@@ -596,7 +596,7 @@
   <data name="Retry_GPU_forget_a_b27101aa" xml:space="preserve"><value>إعادة محاولة GPU: نسيان إخفاق GPU محفوظ (فشل التهيئة، أو فشل الاختبار الذاتي أو بطؤه، أو فقدان الجهاز) وفحص أجهزة Vulkan مجددًا؛ ويعيد التحميل التالي للنموذج التخطيط (يُسجَّل في سجل التدقيق).</value></data>
   <data name="Revoke_an_API_key_6b5588dd" xml:space="preserve"><value>إبطال مفتاح API فورًا.</value></data>
   <data name="Revoke_the_database_approval_6b7bbcac" xml:space="preserve"><value>إبطال الاعتماد المخزَّن في قاعدة البيانات لمكوّن إضافي (حسب SHA-256 لتجميعه الرئيسي) وتعطيله.</value></data>
-  <data name="Roll_back_to_a_ab95a169" xml:space="preserve"><value>التراجع إلى قاعدة بيانات موقوفة للمشروع (أو إلى قاعدة البيانات المشتركة إذا كانت قيمة storageId هي null)؛ ويستدرك تشغيل فهرسة ما فات.</value></data>
+  <data name="Roll_back_to_a_ab95a169" xml:space="preserve"><value>التراجع إلى قاعدة بيانات للمشروع خارج الخدمة (أو إلى قاعدة البيانات المشتركة إذا كانت قيمة storageId هي null)؛ ويستدرك تشغيل فهرسة ما فات.</value></data>
   <data name="Rows_per_day_row_0d0c5ccd" xml:space="preserve"><value>عدد الصفوف يوميًا، وتقدير حجم الصف، ومدة الاحتفاظ لكل نوع من السجل المخزَّن (تكلفة التخزين لخيارات الاحتفاظ).</value></data>
   <data name="Run_every_reference_query_b8f7819d" xml:space="preserve"><value>تشغيل كل استعلام مرجعي على الفهرس الحي (أفضل 10) وتخزين الترتيب وزمن الاستجابة.</value></data>
   <data name="Running_paused_resumable_failed_d2e4a3e3" xml:space="preserve"><value>التنزيلات الجارية، والمتوقفة مؤقتًا (القابلة للاستئناف)، والفاشلة، والمكتملة.</value></data>
@@ -661,7 +661,7 @@
   <data name="Test_the_saved_profile_29602a20" xml:space="preserve"><value>اختبار ملف التعريف المحفوظ (فحوص للقراءة فقط)</value></data>
   <data name="Test_the_saved_profile_2f4a5131" xml:space="preserve"><value>اختبار ملف التعريف المحفوظ أو القيم غير المحفوظة: الاتصال، والمصادقة، والإصدار، وTLS، وCREATEDB، وpgvector، والصلاحيات.</value></data>
   <data name="Test_the_web_search_d001a4f4" xml:space="preserve"><value>اختبار مزوّد البحث على الويب بالاستعلام "test" (لا يلزم حفظ الإعدادات): تنسيق JSON معطَّل، أو مقيَّد بحد المعدل، أو يتعذّر الوصول إليه، أو عدد النتائج.</value></data>
-  <data name="Test_to_your_own_b756ca98" xml:space="preserve"><value>اختبار إلى عنوانك الخاص</value></data>
+  <data name="Test_to_your_own_b756ca98" xml:space="preserve"><value>اختبار إلى عنوانك</value></data>
   <data name="Tested_before_saving_like_edf91d53" xml:space="preserve"><value>يُختبر قبل الحفظ كما في POST: يُرفض دور التهيئة الذي لا يملك CREATEDB بالرمز 409 (create-database-privilege-missing)، إلا إذا كانت قواعد بيانات مشاريع تستخدم ملف التعريف بالفعل؛ وعندئذ يُحفظ التغيير ويبقى ملف التعريف غير قادر على التهيئة.</value></data>
   <data name="The_Git_working_tree_cc0cd0d7" xml:space="preserve"><value>شجرة عمل Git، بما فيها التغييرات غير المودَعة.</value></data>
   <data name="The_SQLite_file_in_07ce1eca" xml:space="preserve"><value>ملف SQLite في دليل البيانات</value></data>
@@ -759,14 +759,14 @@
   <data name="embeddingProfileId_selects_the_project_f9387bca" xml:space="preserve"><value>يحدد embeddingProfileId ملف تعريف التضمين للمشروع (null: الافتراضي للنظام). ويعيّن embeddingModel=&lt;catalog model id&gt; نموذجًا مثبَّتًا من الكتالوج بدلًا من ذلك؛ ويتطلب إنشاء ملف التعريف المُعَد مسبقًا له (إذا لم يكن أي ملف تعريف يستخدم النموذج) صلاحيات مسؤول.</value></data>
   <data name="files_a_file_path_9ee98a16" xml:space="preserve"><value>files: ملف (مسار، أو source/path، أو مفتاح مستند)؛ knowledge: مفتاح كيان أو اسمه؛ cross-project: معرّف مشروع.</value></data>
   <data name="knowledge_view_also_follow_c77c344e" xml:space="preserve"><value>عرض knowledge: تتبُّع علاقات الاحتواء أيضًا (الجدول إلى الأعمدة، والصنف إلى الأعضاء، والمستند إلى الأقسام).</value></data>
-  <data name="postgresql_requires_the_saved_a309c992" xml:space="preserve"><value>تتطلب القيمة postgresql اتصال PostgreSQL المحفوظ؛ وإذا كان دور التهيئة فيه لا يستطيع إنشاء قواعد البيانات (دون CREATEDB) يُرفض الطلب بالرمز 409 مع الرمز create-database-privilege-missing (يمكن أن يحصل كل مشروع على قاعدة بيانات خاصة به).</value></data>
+  <data name="postgresql_requires_the_saved_a309c992" xml:space="preserve"><value>تتطلب القيمة postgresql اتصال PostgreSQL المحفوظ؛ وإذا كان دور التهيئة فيه لا يستطيع إنشاء قواعد البيانات (دون CREATEDB) يُرفض الطلب بالرمز 409 مع الرمز create-database-privilege-missing (لأن كل مشروع يمكن أن تكون له قاعدة بيانات مستقلة).</value></data>
   <data name="search_filters_by_project_6d8ce397" xml:space="preserve"><value>يصفّي search حسب اسم المشروع أو معرّفه، أو ملف التعريف، أو المزوّد، أو النموذج. يسرد choices الافتراضي (المشاريع التي ليس لها ملف تعريف خاص)، وكل ملف تعريف، وكل نموذج من الكتالوج ليس له ملف تعريف (installed=false: نزّله أولًا).</value></data>
   <data name="storage_sqlite_postgresql_shared_f4f64e60" xml:space="preserve"><value>يحدد storage=sqlite|postgresql|shared قاعدة البيانات (الافتراضي: الإعداد الافتراضي للتثبيت). إذا تعذّر على PostgreSQL تهيئة قاعدة البيانات، فلا يُنشأ شيء وتسرد الاستجابة 409 storage-unavailable الأسباب؛ أعد المحاولة مع storage=sqlite&amp;fallbackConfirmed=true (وfallbackReason) لاستخدام SQLite بدلًا من ذلك. يُسجَّل البديل في سجل التدقيق ويُدوَّن في المشروع. نموذج التضمين: يحدد embeddingProfileId في جسم الطلب ملف تعريف (null: الافتراضي للنظام)؛ ويحدد embeddingModel=&lt;catalog model id&gt; نموذجًا مثبَّتًا من الكتالوج بدلًا من ذلك (ويُنشأ ملف التعريف المُعَد مسبقًا له إذا لم يكن أي ملف تعريف يستخدم النموذج بعد).</value></data>
-  <data name="success_false_with_canCreateDatabases_16ebfac5" xml:space="preserve"><value>success=false مع canCreateDatabases=false وprivilege (الإصلاح ALTER ROLE ... CREATEDB;) عندما لا يستطيع دور PostgreSQL إنشاء قواعد البيانات: يمكن أن يحصل كل مشروع على قاعدة بيانات خاصة به. يُنشئ useSavedConnection=true الاتصال على الخادم من اتصال PostgreSQL المحفوظ (لا تُعاد كلمة المرور أبدًا).</value></data>
+  <data name="success_false_with_canCreateDatabases_16ebfac5" xml:space="preserve"><value>success=false مع canCreateDatabases=false وprivilege (الإصلاح ALTER ROLE ... CREATEDB;) عندما لا يستطيع دور PostgreSQL إنشاء قواعد البيانات، لأن كل مشروع يمكن أن تكون له قاعدة بيانات مستقلة. يُنشئ useSavedConnection=true الاتصال على الخادم من اتصال PostgreSQL المحفوظ (لا تُعاد كلمة المرور أبدًا).</value></data>
   <data name="the_server_limit_1f01fda2" xml:space="preserve"><value>حد الخادم</value></data>
   <data name="Usage_statistics_on_or_2319e047" xml:space="preserve"><value>إحصاءات الاستخدام: مفعّلة أم لا، والمستقبِل، والفترات الساعية المنتظرة والمرسَلة، وفحص السلسلة، وآخر إرسال.</value></data>
-  <data name="The_next_report_exactly_efc17ee8" xml:space="preserve"><value>التقرير التالي تمامًا كما سيُرسَل: عدّادات وفئات ومعرّفات كتالوج فقط (بلا أسماء أو مسارات أو استعلامات أو مطالبات).</value></data>
-  <data name="Turn_usage_statistics_on_0e4f1b4e" xml:space="preserve"><value>تفعيل إحصاءات الاستخدام أو إيقافها (يُسجَّل في سجل التدقيق). الإيقاف يوقف الجمع والإرسال فورًا.</value></data>
+  <data name="The_next_report_exactly_efc17ee8" xml:space="preserve"><value>التقرير التالي تمامًا كما سيُرسَل: عدّادات وفئات ومعرّفات كتالوج فقط (بلا أسماء أو مسارات أو استعلامات أو موجّهات).</value></data>
+  <data name="Turn_usage_statistics_on_0e4f1b4e" xml:space="preserve"><value>تفعيل إحصاءات الاستخدام أو إيقافها (يُسجَّل في سجل التدقيق). عند الإيقاف يتوقف الجمع والإرسال فورًا.</value></data>
   <data name="Send_the_pending_buckets_98c883b1" xml:space="preserve"><value>إرسال الفترات المنتظرة الآن (يُسجَّل في سجل التدقيق). 409 مع الرمز usage-statistics-disabled أو usage-statistics-no-endpoint.</value></data>
   <data name="Delete_the_local_usage_51241df9" xml:space="preserve"><value>حذف إحصاءات الاستخدام المحلية (الفترات المرسَلة وغير المرسَلة) وبدء سلسلة جديدة (يُسجَّل في سجل التدقيق).</value></data>
   <data name="Basic_statistics_only_62ec686c" xml:space="preserve"><value>الإحصاءات الأساسية فقط</value></data>
@@ -828,7 +828,7 @@
   <data name="Whole_files_of_a_faab28f4" xml:space="preserve"><value>الملفات الكاملة لأسبوع</value></data>
   <data name="Audit_log_newest_first_365ce810" xml:space="preserve"><value>سجل التدقيق (الأحدث أولًا)، قابل للتصفية حسب المنفّذ والإجراء والمجال والقناة والهدف والوقت.</value></data>
   <data name="actor_target_part_of_d645a0b4" xml:space="preserve"><value>actor وtarget: جزء من النص (دون تمييز حالة الأحرف؛ يطابق actor أيضًا معرّف المستخدم تمامًا)؛ action: إجراء من كتالوج الإجراءات (يجد أيضًا السجلات المحفوظة باسمه قبل إعادة التسمية) أو جزء من اسم؛ area: user وproject وchat وغيرها؛ channel: ui|api|mcp|cli|system؛ from/to: بتوقيت UTC (to غير شامل)؛ failuresOnly=true. يحتوي X-Total-Count على عدد النتائج المطابقة.</value></data>
-  <data name="Export_the_audit_log_151143e3" xml:space="preserve"><value>تصدير سجل التدقيق بصيغة CSV (الافتراضية) أو JSON بمرشحات GET /admin/audit (الأحدث أولًا، 100,000 سجل على الأكثر؛ يُسجَّل في سجل التدقيق).</value></data>
+  <data name="Export_the_audit_log_151143e3" xml:space="preserve"><value>تصدير سجل التدقيق بصيغة CSV (الافتراضية) أو JSON بعوامل تصفية GET /admin/audit (الأحدث أولًا، 100,000 سجل على الأكثر؛ يُسجَّل في سجل التدقيق).</value></data>
   <data name="AuditRetentionDays_0_the_default_17deb4ae" xml:space="preserve"><value>AuditRetentionDays: القيمة 0 (الافتراضية) تحتفظ بسجلات التدقيق إلى الأبد. يتطلب تفعيل حذفها التلقائي أو تقصير مدته التأكيد الثاني confirmAuditCleanup=true (بدونه: 400 على AuditRetentionDays)؛ ويُسجَّل التغيير وكل عملية تنظيف في سجل التدقيق.</value></data>
   <data name="Only_entries_whose_actor_0643975b" xml:space="preserve"><value>فقط السجلات التي يحتوي منفّذها على هذا النص أو التي يساوي معرّف مستخدمها هذه القيمة.</value></data>
   <data name="A_catalog_action_also_269d74ee" xml:space="preserve"><value>إجراء من كتالوج الإجراءات (وكذلك اسمه قبل إعادة التسمية) أو جزء من اسم إجراء.</value></data>
@@ -846,7 +846,7 @@
   <data name="A_repository_at_its_2e2f50e2" xml:space="preserve"><value>مستودع عند الإيداع المثبّت (ملفات ONNX مع الأحجام والمجاميع الاختبارية، والمرمِّز، والتجميع، والأبعاد، والحد الأقصى لطول التسلسل، والبادئات) وفحص توافق ملف ONNX واحد مع المزوّد المدمج على هذا الخادم (الافتراضي: الملف الموصى به).</value></data>
   <data name="BGE_family_a1faff46" xml:space="preserve"><value>عائلة BGE</value></data>
   <data name="Cancel_a_download_verified_ce3dd6e3" xml:space="preserve"><value>إلغاء تنزيل (تُحفظ الملفات المتحقق منها والجزئية للاستئناف) أو، مع discard=true، حذف ملفاته الجزئية.</value></data>
-  <data name="Delete_an_embedding_model_42ce065a" xml:space="preserve"><value>حذف نموذج تضمين مثبَّت من Hugging Face (مُدقَّق). تتوقف الملفات الشخصية التي تستخدمه عن إنشاء التضمينات حتى يُثبَّت مجددًا؛ وتُحفظ المتجهات المخزنة حتى تزيل الصيانة غير المستخدمة منها.</value></data>
+  <data name="Delete_an_embedding_model_42ce065a" xml:space="preserve"><value>حذف نموذج تضمين مثبَّت من Hugging Face (يُسجَّل في سجل التدقيق). تتوقف الملفات التعريفية التي تستخدمه عن إنشاء التضمينات حتى يُثبَّت مجددًا؛ وتُحفظ المتجهات المخزنة حتى تزيل الصيانة غير المستخدم منها.</value></data>
   <data name="E5_family_6140a52c" xml:space="preserve"><value>عائلة E5</value></data>
   <data name="Embedding_models_installed_from_61d2dab7" xml:space="preserve"><value>نماذج التضمين المثبتة من Hugging Face (المستودع، والإيداع المثبّت، والملف، والمجاميع الاختبارية، والتجميع، والأبعاد، والاستدلال التجريبي).</value></data>
   <data name="Full_precision_55cf8022" xml:space="preserve"><value>دقة كاملة</value></data>
@@ -856,14 +856,14 @@
   <data name="Only_models_tagged_multilingual_9ac2855a" xml:space="preserve"><value>النماذج الموسومة بمتعددة اللغات أو التي تذكر خمس لغات على الأقل فقط.</value></data>
   <data name="Only_repositories_with_an_55dcc8e1" xml:space="preserve"><value>المستودعات التي تحتوي على ملف ONNX بهذه الدقة فقط.</value></data>
   <data name="Running_failed_and_paused_0b27db65" xml:space="preserve"><value>تنزيلات نماذج التضمين من Hugging Face الجارية والفاشلة والمتوقفة مؤقتًا.</value></data>
-  <data name="Search_Hugging_Face_for_9fff5ced" xml:space="preserve"><value>البحث في Hugging Face عن نماذج تضمين ذات تصدير ONNX (feature-extraction وsentence-similarity؛ طلبان صادران عبر HTTPS): مرشحات للغة، ومتعدد اللغات، والترخيص المتساهل، والحجم التقديري، والدقة؛ والترتيب حسب التنزيلات أو الإعجابات أو التحديث.</value></data>
+  <data name="Search_Hugging_Face_for_9fff5ced" xml:space="preserve"><value>البحث في Hugging Face عن نماذج تضمين ذات تصدير ONNX (feature-extraction وsentence-similarity؛ طلبان صادران عبر HTTPS): عوامل تصفية للغة، ومتعدد اللغات، والترخيص المتساهل، والحجم التقديري، والدقة؛ والترتيب حسب التنزيلات أو الإعجابات أو التحديث.</value></data>
   <data name="Search_text_for_Hugging_5edfcaf4" xml:space="preserve"><value>نص البحث عن نماذج التضمين في Hugging Face (العائلة، المؤلف، اللغة)؛ إذا كان فارغًا تُعرض الأكثر شعبية.</value></data>
-  <data name="Start_or_resume_downloading_e59ea5c2" xml:space="preserve"><value>بدء (أو استئناف) تنزيل ملف ONNX من مستودع Hugging Face كنموذج تضمين: يُفحص التوافق أولًا (يُرفض إذا تعذّر تشغيله)، ويُثبَّت على الإيداع، ويُتحقق من كل ملف (SHA-256 أو git SHA-1)، ثم يُثبَّت ويُختبر باستدلال تجريبي. يتطلب الترخيص غير المتساهل القياسي licenseAccepted=true (مُدقَّق).</value></data>
+  <data name="Start_or_resume_downloading_e59ea5c2" xml:space="preserve"><value>بدء (أو استئناف) تنزيل ملف ONNX من مستودع Hugging Face بوصفه نموذج تضمين: يُفحص التوافق أولًا (ويُرفض إذا تعذّر تشغيله)، ويُثبَّت على الإيداع، ويُتحقق من كل ملف (SHA-256 أو git SHA-1)، ثم يُثبَّت ويُختبر باستدلال تجريبي. يتطلب الترخيص غير المتساهل القياسي licenseAccepted=true (يُسجَّل في سجل التدقيق).</value></data>
   <data name="The_int8_export_of_aa3624ab" xml:space="preserve"><value>تصدير int8 لـ multilingual-e5-small (MIT، لا يلزم القبول)</value></data>
   <data name="all_MiniLM_L6_v2_07db4e1f" xml:space="preserve"><value>all-MiniLM-L6-v2</value></data>
   <data name="Xenova_multilingual_e5_small_48f3ea70" xml:space="preserve"><value>Xenova/multilingual-e5-small</value></data>
   <data name="Automatic_uses_a_discrete_109eb807" xml:space="preserve"><value>يستخدم الوضع التلقائي وحدة GPU منفصلة للنماذج المصممة لها (نموذج fp16) وإلا المعالج المركزي CPU. وعند اختيار وحدة GPU افتراضيًا، تعمل النماذج التي لا يمكنها استخدامها على CPU. ينتقل النموذج المحمَّل عند استدعاء التضمين التالي دون إعادة تشغيل؛ ويبيّن الحقل applies متى يسري التغيير.</value></data>
-  <data name="Only_options_that_can_7bb34147" xml:space="preserve"><value>لا تُقبل إلا الخيارات التي يمكن أن تعمل لنموذج الملف التعريفي على هذا الجهاز (وإلا 400 مع السبب)؛ وتُرفض ملفات خوادم التضمين (Ollama، المتوافقة مع OpenAI)، إذ يُختار عتادها على الخادم.</value></data>
+  <data name="Only_options_that_can_7bb34147" xml:space="preserve"><value>لا تُقبل إلا الخيارات التي يمكن أن تعمل لنموذج الملف التعريفي على هذا الجهاز (وإلا 400 مع السبب)؛ وتُرفض الملفات التعريفية لخوادم التضمين (Ollama، المتوافقة مع OpenAI)، إذ يُختار عتادها على الخادم.</value></data>
   <data name="Set_the_default_hardware_b1de2e62" xml:space="preserve"><value>تعيين العتاد الافتراضي لجميع نماذج التضمين المحلية: "auto" أو "cpu" أو "gpu:&lt;stable id&gt;" لوحدة GPU مكتشفة (مع التحقق والتدقيق).</value></data>
   <data name="Set_the_hardware_of_5aad820c" xml:space="preserve"><value>تعيين عتاد ملف تضمين محلي واحد: null (اتباع الإعداد الافتراضي) أو "auto" أو "cpu" أو "gpu:&lt;stable id&gt;" (مع التحقق والتدقيق).</value></data>
   <data name="A_Hugging_Face_model_10941549" xml:space="preserve"><value>نموذج من Hugging Face</value></data>
@@ -876,16 +876,109 @@
   <data name="Per_device_chunksPerSecond_the_51661aa5" xml:space="preserve"><value>لكل جهاز: chunksPerSecond (القياس عندما تكون confidence هي measured، وإلا فالتقدير)، وestimatedChunksPerSecond، وmeasuredChunksPerSecond، وconfidence (measured: مقيسة هنا؛ estimated: من قياس مرجعي على عتاد مشابه أو معايَرة بنماذج أخرى قيست هنا؛ rough: من حجم النموذج أو من فئة GPU لم يقسها أحد)، وtypicalSeconds للمشروع النموذجي (متوسط عدد المقاطع في مشاريع هذا التثبيت، وإلا فمثال من 10,000 مقطع)، وfastest. الأجهزة التي لا تستطيع تشغيل النموذج هنا غير متاحة، مع السبب، ولا سرعة لها.</value></data>
   <data name="Precision_of_a_described_54a5900e" xml:space="preserve"><value>دقة نموذج موصوف: int8 أو q4 أو fp16 أو fp32 (يصلح أيضًا اسم ملف مثل model_quantized.onnx؛ وغير المعروفة تُحتسب fp32).</value></data>
   <data name="Quantized_18612875" xml:space="preserve"><value>مُكمَّم</value></data>
-  <data name="Size_of_a_described_4b767eed" xml:space="preserve"><value>حجم ملفات ONNX لنموذج موصوف بالبايت (من دون أداة الترميز).</value></data>
+  <data name="Size_of_a_described_4b767eed" xml:space="preserve"><value>حجم ملفات ONNX لنموذج موصوف بالبايت (دون المرمِّز).</value></data>
   <data name="Vector_size_of_a_3a173f83" xml:space="preserve"><value>حجم المتجهات لنموذج موصوف (يُستخدم للحجم عندما تكون الأوزان والبايتات غير معروفة).</value></data>
   <data name="Weights_of_a_described_2096944f" xml:space="preserve"><value>أوزان نموذج موصوف (بما فيها جدول التضمين).</value></data>
-  <data name="Where_the_local_embedding_886a46e9" xml:space="preserve"><value>أين تعمل نماذج التضمين المحلية: دعم GPU في هذا الإصدار، ووحدات GPU المكتشفة، والإعداد الافتراضي، واختيار كل ملف تعريفي وخطته وجهازه الحالي، وأين يمكن أن يعمل كل نموذج في الكتالوج.</value></data>
+  <data name="Where_the_local_embedding_886a46e9" xml:space="preserve"><value>أين تعمل نماذج التضمين المحلية: دعم GPU في هذا البناء، ووحدات GPU المكتشفة، والإعداد الافتراضي، واختيار كل ملف تعريفي وخطته وجهازه الحالي، وأين يمكن أن يعمل كل نموذج في الكتالوج.</value></data>
   <data name="Detect_the_GPUs_again_ff04b882" xml:space="preserve"><value>إعادة اكتشاف وحدات GPU بدلًا من استخدام آخر اكتشاف.</value></data>
   <data name="Download_the_DirectML_redistributable_09e1099b" xml:space="preserve"><value>ينزّل حزمة DirectML القابلة لإعادة التوزيع (Microsoft.AI.DirectML) حيث يكون DirectML الخاص بنظام Windows قديمًا جدًا للتضمينات على GPU (Windows 10)؛ ويعيد ترخيصها.</value></data>
   <data name="Extracts_only_DirectML_dll_1d7f557c" xml:space="preserve"><value>يستخرج DirectML.dll لهذه البنية والترخيص فقط إلى &lt;data&gt;/native/directml/1.15.4 ويحمّله من هناك؛ وتعمل التضمينات على GPU بعدها دون إعادة تشغيل ما لم يكن DirectML آخر محمّلًا من قبل (restartRequired).</value></data>
-  <data name="Install_the_downloaded_DirectML_f0325ee3" xml:space="preserve"><value>يثبّت حزمة DirectML القابلة لإعادة التوزيع التي تم تنزيلها بعد قبول ترخيصها (licenseAccepted وقيمة licenseSha256 للتنزيل).</value></data>
-  <data name="Only_when_the_overview_9086255f" xml:space="preserve"><value>فقط عندما تكون قيمة directMl.canInstall في النظرة العامة true. تأتي الحزمة من موجز NuGet المُعدّ (ContextIndex:Embeddings:DirectMlFeed، وافتراضيًا nuget.org) ويجب أن تطابق SHA-512 في فهرس الموجز (وعلى nuget.org أيضًا البصمة التي يتوقعها ContextIndex)؛ وتنتظر في دليل البيانات حتى يتم تثبيتها أو إزالتها. اعرض licenseText وأرسل licenseSha256 إلى نقطة نهاية التثبيت لقبول الترخيص.</value></data>
+  <data name="Install_the_downloaded_DirectML_f0325ee3" xml:space="preserve"><value>يثبّت حزمة DirectML القابلة لإعادة التوزيع المنزَّلة بعد قبول ترخيصها (licenseAccepted وقيمة licenseSha256 للتنزيل).</value></data>
+  <data name="Only_when_the_overview_9086255f" xml:space="preserve"><value>فقط عندما تكون قيمة directMl.canInstall في النظرة العامة true. تأتي الحزمة من موجز NuGet المُعدّ (ContextIndex:Embeddings:DirectMlFeed، وافتراضيًا nuget.org) ويجب أن تطابق SHA-512 في فهرس الموجز (وعلى nuget.org أيضًا البصمة التي يتوقعها ContextIndex)؛ وتنتظر في دليل البيانات حتى تُثبَّت أو تُزال. اعرض licenseText وأرسل licenseSha256 إلى نقطة نهاية التثبيت لقبول الترخيص.</value></data>
   <data name="Remove_the_installed_DirectML_0dded222" xml:space="preserve"><value>يزيل حزمة DirectML القابلة لإعادة التوزيع المثبتة وأي تنزيل في الانتظار (إذا كانت محمّلة فتُحذف عند بدء التشغيل التالي؛ وتحتاج التضمينات على GPU بعدها إلى Windows 11 مجددًا).</value></data>
-  <data name="refresh_true_detects_the_e9dded99" xml:space="preserve"><value>يعيد refresh=true اكتشاف وحدات GPU. يذكر كل خيار ما إذا كان يمكنه العمل هنا (enabled)، وإلا فالسبب (unsupported-os وno-directml وdirectml-outdated وno-coreml وconfiguration-cpu وgpu-memory وintegrated-fp16)، وتحذيرًا حيث يعمل لكنه عادةً أبطأ أو غير متحقَّق منه (integrated-gpu وcpu-model وuntested-model وcoreml-unverified)، والمكان الذي يعمل فيه النموذج معه. معرّفات GPU معرّفات ثابتة (gpu:&lt;id&gt;)، وهي نفسها المستخدمة في نماذج الدردشة؛ وadapterIndex هو معرّف الجهاز في DirectML؛ وbackend هو DirectML (Windows) أو CoreML (macOS على Apple Silicon، جهاز واحد gpu:coreml). يوضّح directMl مكتبة DirectML المستخدمة وما إذا كانت الحزمة القابلة لإعادة التوزيع مطلوبة (Windows 10).</value></data>
+  <data name="refresh_true_detects_the_e9dded99" xml:space="preserve"><value>يعيد refresh=true اكتشاف وحدات GPU. يذكر كل خيار ما إذا كان يمكنه العمل هنا (enabled)، وإلا فالسبب (unsupported-os وno-directml وdirectml-outdated وno-coreml وconfiguration-cpu وgpu-memory وintegrated-fp16)، وتحذيرًا حيث يعمل لكنه عادةً أبطأ أو غير متحقَّق منه (integrated-gpu وcpu-model وuntested-model وcoreml-unverified)، والمكان الذي يعمل فيه النموذج معه. معرّفات GPU معرّفات ثابتة (gpu:&lt;id&gt;)، وهي نفسها المستخدمة في نماذج المحادثة؛ وadapterIndex هو معرّف الجهاز في DirectML؛ وbackend هو DirectML (Windows) أو CoreML (macOS على Apple Silicon، جهاز واحد gpu:coreml). يوضّح directMl مكتبة DirectML المستخدمة وما إذا كانت الحزمة القابلة لإعادة التوزيع مطلوبة (Windows 10).</value></data>
   <data name="Accept_the_license_shown_ad18a06e" xml:space="preserve"><value>قبول الترخيص الذي عرضه التنزيل</value></data>
+  <data name="Unload_the_model_of_4c2e7382" xml:space="preserve"><value>إلغاء تحميل نموذج ملف تضمين محلي وتحرير ذاكرته (مع تسجيل في سجل التدقيق)؛ ويُحمَّل مجددًا عند استخدامه التالي.</value></data>
+  <data name="Calls_that_run_now_988c762a" xml:space="preserve"><value>تكتمل الاستدعاءات الجارية أولًا، ثم تُحرَّر جلسات ONNX Runtime الخاصة بها. تكون قيمة unloaded هي false إذا لم يكن النموذج محمَّلًا. تُرفض ملفات تعريف خوادم التضمين (Ollama والخوادم المتوافقة مع OpenAI).</value></data>
+  <data name="Groups_39bbb719" xml:space="preserve"><value>المجموعات</value></data>
+  <data name="Group_34ca0e76" xml:space="preserve"><value>المجموعة</value></data>
+  <data name="Endpoints_fce7fec2" xml:space="preserve"><value>نقاط النهاية</value></data>
+  <data name="Access_ec5ba0ab" xml:space="preserve"><value>الوصول</value></data>
+  <data name="0_endpoints_in_1_9d2209a3" xml:space="preserve"><value>{0} نقطة نهاية في {1} مجموعة.</value></data>
+  <data name="All_endpoints_bf0a2b33" xml:space="preserve"><value>جميع نقاط النهاية</value></data>
+  <data name="Endpoint_3df9726c" xml:space="preserve"><value>نقطة النهاية</value></data>
+  <data name="Summary_8e76a94a" xml:space="preserve"><value>الملخص</value></data>
+  <data name="Public_591935b1" xml:space="preserve"><value>عام</value></data>
+  <data name="Read_9b9a8d05" xml:space="preserve"><value>قراءة</value></data>
+  <data name="Session_6959b415" xml:space="preserve"><value>جلسة</value></data>
+  <data name="Administrator_e7d3e769" xml:space="preserve"><value>مسؤول</value></data>
+  <data name="API_reference_484ee9bb" xml:space="preserve"><value>مرجع API</value></data>
+  <data name="Every_endpoint_of_the_7835ab76" xml:space="preserve"><value>كل نقطة نهاية في واجهة HTTP البرمجية لـ ContextIndex مع المعلمات ومتون الطلبات والاستجابات ورموز الحالة وأمثلة curl.</value></data>
+  <data name="The_reference_of_every_16a41f33" xml:space="preserve"><value>مرجع جميع نقاط النهاية في واجهة HTTP البرمجية ضمن `/api/v1`.</value></data>
+  <data name="The_0_endpoints_of_785aaa69" xml:space="preserve"><value>نقاط النهاية في المجموعة {0} من واجهة HTTP البرمجية لـ ContextIndex مع المعلمات ومتون الطلبات والاستجابات ورموز الحالة وأمثلة curl.</value></data>
+  <data name="The_endpoints_of_the_7601a05d" xml:space="preserve"><value>نقاط النهاية في المجموعة *{0}*. طريقة قراءة هذه الصفحة: [مرجع API](../reference).</value></data>
+  <data name="Authentication_66880d2d" xml:space="preserve"><value>المصادقة</value></data>
+  <data name="CSRF_header_8692351a" xml:space="preserve"><value>ترويسة CSRF</value></data>
+  <data name="X_Requested_With_ContextIndex_5ab6c569" xml:space="preserve"><value>`X-Requested-With: ContextIndex` مع جلسة المتصفح ([السبب](../authentication#the-csrf-header))</value></data>
+  <data name="Rate_limit_c70aef6b" xml:space="preserve"><value>حد المعدل</value></data>
+  <data name="Parameters_e68b36b1" xml:space="preserve"><value>المعلمات</value></data>
+  <data name="Name_dcd1d522" xml:space="preserve"><value>الاسم</value></data>
+  <data name="In_8bc1d53c" xml:space="preserve"><value>الموضع</value></data>
+  <data name="Type_baaddf70" xml:space="preserve"><value>النوع</value></data>
+  <data name="Required_4850b174" xml:space="preserve"><value>مطلوب</value></data>
+  <data name="Default_21b111cb" xml:space="preserve"><value>الافتراضي</value></data>
+  <data name="Description_526e0087" xml:space="preserve"><value>الوصف</value></data>
+  <data name="path_a0af9f86" xml:space="preserve"><value>المسار</value></data>
+  <data name="query_a8b77192" xml:space="preserve"><value>الاستعلام</value></data>
+  <data name="header_1e0584a2" xml:space="preserve"><value>الترويسة</value></data>
+  <data name="cookie_d7e83e28" xml:space="preserve"><value>ملف تعريف الارتباط</value></data>
+  <data name="yes_8a798890" xml:space="preserve"><value>نعم</value></data>
+  <data name="no_9390298f" xml:space="preserve"><value>لا</value></data>
+  <data name="Request_body_a9b31e37" xml:space="preserve"><value>متن الطلب</value></data>
+  <data name="required_d0a36305" xml:space="preserve"><value>مطلوب</value></data>
+  <data name="optional_ec91fdd9" xml:space="preserve"><value>اختياري</value></data>
+  <data name="Content_type_6f51cb04" xml:space="preserve"><value>نوع المحتوى</value></data>
+  <data name="Schema_07b091a3" xml:space="preserve"><value>المخطط</value></data>
+  <data name="Example_872887e5" xml:space="preserve"><value>مثال:</value></data>
+  <data name="Example_0_ac23939f" xml:space="preserve"><value>مثال ({0}):</value></data>
+  <data name="Responses_9b4c6d73" xml:space="preserve"><value>الاستجابات</value></data>
+  <data name="Status_920e413c" xml:space="preserve"><value>الحالة</value></data>
+  <data name="Meaning_1f5d64b9" xml:space="preserve"><value>المعنى</value></data>
+  <data name="Body_6ccaa641" xml:space="preserve"><value>المتن</value></data>
+  <data name="No_body_e5c6c602" xml:space="preserve"><value>بلا متن</value></data>
+  <data name="Example_d029f87e" xml:space="preserve"><value>مثال</value></data>
+  <data name="problem_details_errors_the_39a1e3a3" xml:space="preserve"><value>[تفاصيل المشكلة](../errors#the-format)</value></data>
+  <data name="Public_no_credentials_needed_c7838f9e" xml:space="preserve"><value>عام: لا حاجة إلى بيانات اعتماد.</value></data>
+  <data name="Read_any_authenticated_caller_bcc9a5d6" xml:space="preserve"><value>القراءة: أي مستدعٍ مصادَق عليه. لا تظهر إلا المشاريع التي يُسمح للمستدعي بقراءتها؛ ويُرجع أي مشروع آخر `404`.</value></data>
+  <data name="Session_a_signed_in_90ce2e3d" xml:space="preserve"><value>جلسة: مستخدم سجّل الدخول. تتحقق نقاط النهاية الخاصة بمشروع أيضًا من الإذن على ذلك المشروع ([من يمكنه استدعاء ماذا](../authentication#who-may-call-what)).</value></data>
+  <data name="Administrator_the_administrator_role_5182ddc1" xml:space="preserve"><value>مسؤول: دور المسؤول.</value></data>
+  <data name="None_dc937b59" xml:space="preserve"><value>لا شيء</value></data>
+  <data name="API_key_in_X_812a95b8" xml:space="preserve"><value>مفتاح API في `X-Api-Key`</value></data>
+  <data name="Authorization_Bearer_with_an_8a25c3e4" xml:space="preserve"><value>`Authorization: Bearer` مع مفتاح API (`cix_…`) أو رمز وصول OAuth (النطاق `contextindex.read`)</value></data>
+  <data name="browser_session_cookie_ContextIndex_6d54193c" xml:space="preserve"><value>جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`)</value></data>
+  <data name="0_only_API_keys_618b9d5c" xml:space="preserve"><value>{0} فقط: تحصل مفاتيح API ورموز OAuth على `403`</value></data>
+  <data name="No_limit_f7fcff0d" xml:space="preserve"><value>بلا حد</value></data>
+  <data name="API_versioning_rate_limits_91d28c23" xml:space="preserve"><value>[API](../versioning#rate-limits): لكل مفتاح API، وإلا فلكل مستخدم، وإلا فلكل عنوان عميل</value></data>
+  <data name="Plugin_administration_versioning_rate_6543b99d" xml:space="preserve"><value>[إدارة المكوّنات الإضافية](../versioning#rate-limits): لكل مفتاح API، وإلا فلكل مستخدم، وإلا فلكل عنوان عميل</value></data>
+  <data name="Policy_0_rate_limits_169370c7" xml:space="preserve"><value>السياسة `{0}` ([حدود المعدل](../versioning#rate-limits))</value></data>
+  <data name="Schemas_bdae3cfc" xml:space="preserve"><value>المخططات</value></data>
+  <data name="The_JSON_objects_of_f61dbfb6" xml:space="preserve"><value>كائنات JSON للطلبات والاستجابات في هذه الصفحة. أسماء الخصائص بصيغة `camelCase`؛ وتُحذف الخصائص التي تكون قيمتها `null` من الاستجابات.</value></data>
+  <data name="Property_40040cb1" xml:space="preserve"><value>الخاصية</value></data>
+  <data name="Type_0_288acb67" xml:space="preserve"><value>النوع: {0}.</value></data>
+  <data name="At_least_0_characters_f8f1b2a9" xml:space="preserve"><value>عدد الأحرف: {0} على الأقل.</value></data>
+  <data name="At_most_0_characters_cd93cbb3" xml:space="preserve"><value>عدد الأحرف: {0} على الأكثر.</value></data>
+  <data name="Minimum_0_b5f59342" xml:space="preserve"><value>الحد الأدنى: {0}.</value></data>
+  <data name="Maximum_0_53d698fc" xml:space="preserve"><value>الحد الأقصى: {0}.</value></data>
+  <data name="Pattern_0_3cc7d3f5" xml:space="preserve"><value>النمط: `{0}`.</value></data>
+  <data name="any_d6a7cd2a" xml:space="preserve"><value>أي نوع</value></data>
+  <data name="string_473287f8" xml:space="preserve"><value>سلسلة نصية</value></data>
+  <data name="integer_2dba2454" xml:space="preserve"><value>عدد صحيح</value></data>
+  <data name="number_12886f9d" xml:space="preserve"><value>عدد</value></data>
+  <data name="boolean_bf84d3d6" xml:space="preserve"><value>قيمة منطقية</value></data>
+  <data name="object_2958d416" xml:space="preserve"><value>كائن</value></data>
+  <data name="array_of_0_f9188df5" xml:space="preserve"><value>مصفوفة من {0}</value></data>
+  <data name="array_of_string_6b2a5d2d" xml:space="preserve"><value>مصفوفة من السلاسل النصية</value></data>
+  <data name="array_of_integer_52faad59" xml:space="preserve"><value>مصفوفة من الأعداد الصحيحة</value></data>
+  <data name="array_of_number_834d00fd" xml:space="preserve"><value>مصفوفة من الأعداد</value></data>
+  <data name="array_of_boolean_28ac7d99" xml:space="preserve"><value>مصفوفة من القيم المنطقية</value></data>
+  <data name="array_of_object_49c81dc1" xml:space="preserve"><value>مصفوفة من الكائنات</value></data>
+  <data name="map_of_string_to_1439f05b" xml:space="preserve"><value>خريطة من السلاسل النصية إلى قيم من النوع {0}</value></data>
+  <data name="one_of_0_be67f95b" xml:space="preserve"><value>إحدى القيم {0}</value></data>
+  <data name="0_one_of_1_2476b952" xml:space="preserve"><value>{0}، إحدى القيم {1}</value></data>
+  <data name="0_nullable_92b4bc65" xml:space="preserve"><value>{0}، يقبل null</value></data>
+  <data name="0_or_1_e30be14f" xml:space="preserve"><value>{0} أو {1}</value></data>
+  <data name="0_and_1_8bfee721" xml:space="preserve"><value>{0} و{1}</value></data>
+  <data name="0_1_b5e7ec28" xml:space="preserve"><value>{0}، {1}</value></data>
+  <data name="0_1_d798c981" xml:space="preserve"><value>{0}؛ {1}</value></data>
+  <data name="0_1_fb62fe2a" xml:space="preserve"><value>{0}: {1}</value></data>
 </root>

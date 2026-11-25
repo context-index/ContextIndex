@@ -1,6 +1,6 @@
 ---
 title: قواعد بيانات المشاريع
-description: نقاط نهاية قواعد بيانات المشاريع في واجهة HTTP API في ContextIndex، مع تفاصيل الوصول والمعلمات ومحتويات الطلبات والاستجابات ورموز الحالة وأمثلة curl.
+description: نقاط نهاية قواعد بيانات المشاريع في واجهة HTTP API الخاصة بـ ContextIndex، مع متطلبات الوصول والمعلمات ومتون الطلبات والاستجابات ورموز الحالة وأمثلة curl.
 toc_max_heading_level: 2
 ---
 
@@ -18,16 +18,16 @@ toc_max_heading_level: 2
 | [`GET /api/v1/admin/storage/connections`](#get-admin-storage-connections) | اتصالات قاعدة البيانات: إعدادات المجمّعات الفعلية (دون كلمات المرور أبدًا)، والاتصالات المستخدمة، وحدود الخادم، وميزانية الاتصالات في أسوأ الحالات. | مسؤول |
 | [`GET /api/v1/admin/storage/defaults`](#get-admin-storage-defaults) | مزوّد قاعدة البيانات للمشاريع الجديدة. | مسؤول |
 | [`PUT /api/v1/admin/storage/defaults`](#put-admin-storage-defaults) | تعيين مزوّد قاعدة البيانات للمشاريع الجديدة (sqlite أو postgresql أو shared في وضع التوافق). | مسؤول |
-| [`GET /api/v1/admin/storage/databases`](#get-admin-storage-databases) | قواعد بيانات المشاريع (النشطة، والموقوفة بعد ترحيل، والفاشلة) مع المزوّد والموقع والحالة الصحية. | مسؤول |
-| [`DELETE /api/v1/admin/storage/databases/{id}`](#delete-admin-storage-databases-id) | إزالة قاعدة بيانات مشروع موقوفة أو فاشلة نهائيًا (يجب أن يساوي confirmProjectName اسم المشروع). | مسؤول |
+| [`GET /api/v1/admin/storage/databases`](#get-admin-storage-databases) | قواعد بيانات المشاريع (النشطة، والخارجة من الخدمة بعد ترحيل، والفاشلة) مع المزوّد والموقع والحالة الصحية. | مسؤول |
+| [`DELETE /api/v1/admin/storage/databases/{id}`](#delete-admin-storage-databases-id) | إزالة قاعدة بيانات مشروع خارج الخدمة أو فاشلة نهائيًا (يجب أن يساوي confirmProjectName اسم المشروع). | مسؤول |
 | [`GET /api/v1/admin/storage/jobs`](#get-admin-storage-jobs) | مهام ترحيل قواعد البيانات وإعادة الفهرسة (الأحدث أولًا). | مسؤول |
 | [`GET /api/v1/admin/storage/jobs/{id}`](#get-admin-storage-jobs-id) | تقدم تغيير قاعدة البيانات وتقرير التحقق منه وأخطاؤه. | مسؤول |
 | [`GET /api/v1/manage/projects/{projectId}/storage`](#get-manage-projects-projectid-storage) | مزوّد قاعدة بيانات المشروع وحالتها الصحية وحجمها وآخر فحص للاتصال وحالة الفهرسة والترحيل (الموقع: للمسؤولين فقط). | جلسة |
 | [`POST /api/v1/manage/projects/{projectId}/storage/check`](#post-manage-projects-projectid-storage-check) | التحقق الآن من الاتصال بقاعدة بيانات المشروع. | جلسة |
 | [`POST /api/v1/manage/projects/{projectId}/storage/plan`](#post-manage-projects-projectid-storage-plan) | التحقق من الهدف، وتقدير الحجم والمدة، وسرد التحذيرات قبل تغيير قاعدة بيانات المشروع. | مسؤول |
 | [`POST /api/v1/manage/projects/{projectId}/storage/change`](#post-manage-projects-projectid-storage-change) | نقل المشروع إلى قاعدة بيانات جديدة: copy (ترحيل البيانات) أو reindex (إعادة البناء من المصادر)، كمهمة في الخلفية. | مسؤول |
-| [`POST /api/v1/manage/projects/{projectId}/storage/revert`](#post-manage-projects-projectid-storage-revert) | التراجع إلى قاعدة بيانات موقوفة للمشروع (أو إلى قاعدة البيانات المشتركة إذا كانت قيمة storageId هي null)؛ ويستدرك تشغيل فهرسة ما فات. | مسؤول |
-| [`POST /api/v1/manage/projects/{projectId}/storage/purge-shared-copy`](#post-manage-projects-projectid-storage-purge-shared-copy) | إزالة الصفوف التي تركها مشروع في قاعدة البيانات المشتركة بعد انتقاله إلى قاعدة بياناته الخاصة. | مسؤول |
+| [`POST /api/v1/manage/projects/{projectId}/storage/revert`](#post-manage-projects-projectid-storage-revert) | التراجع إلى قاعدة بيانات للمشروع خارج الخدمة (أو إلى قاعدة البيانات المشتركة إذا كانت قيمة storageId هي null)؛ ويستدرك تشغيل فهرسة ما فات. | مسؤول |
+| [`POST /api/v1/manage/projects/{projectId}/storage/purge-shared-copy`](#post-manage-projects-projectid-storage-purge-shared-copy) | إزالة الصفوف التي تركها مشروع في قاعدة البيانات المشتركة بعد انتقاله إلى قاعدة بيانات مستقلة. | مسؤول |
 
 ## `GET /api/v1/admin/storage/connections` {#get-admin-storage-connections}
 
@@ -43,9 +43,9 @@ PostgreSQL: لكل خادم مجمّعات هذه العملية (قاعدة ب�
 
 **المعلمات**
 
-| الاسم | في | النوع | مطلوب | افتراضي | الوصف |
+| الاسم | الموضع | النوع | مطلوب | الافتراضي | الوصف |
 |---|---|---|---|---|---|
-| `processes` | query | integer (int32) | لا | `2` | عمليات ContextIndex التي تتصل بالخوادم نفسها (مضيفات الويب، وأوامر CLI الخلفية، وخوادم MCP عبر stdio)؛ ولكل منها مجمّعاتها الخاصة.<br/>النطاق: من 1 إلى 1000. |
+| `processes` | الاستعلام | عدد صحيح (int32) | لا | `2` | عمليات ContextIndex التي تتصل بالخوادم نفسها (مضيفات الويب، وأوامر CLI الخلفية، وخوادم MCP عبر stdio)؛ ولكل منها مجمّعاتها الخاصة.<br/>النطاق: من 1 إلى 1000. |
 
 **الاستجابات**
 
@@ -99,7 +99,7 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 تعيين مزوّد قاعدة البيانات للمشاريع الجديدة (sqlite أو postgresql أو shared في وضع التوافق).
 
-تتطلب القيمة postgresql اتصال PostgreSQL المحفوظ؛ وإذا كان دور التهيئة فيه لا يستطيع إنشاء قواعد البيانات (دون CREATEDB) يُرفض الطلب بالرمز 409 مع الرمز create-database-privilege-missing (يمكن أن يحصل كل مشروع على قاعدة بيانات خاصة به).
+تتطلب القيمة postgresql اتصال PostgreSQL المحفوظ؛ وإذا كان دور التهيئة فيه لا يستطيع إنشاء قواعد البيانات (دون CREATEDB) يُرفض الطلب بالرمز 409 مع الرمز create-database-privilege-missing (لأن كل مشروع يمكن أن تكون له قاعدة بيانات مستقلة).
 
 | | |
 |---|---|
@@ -110,9 +110,9 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 **المعلمات**
 
-| الاسم | في | النوع | مطلوب | افتراضي | الوصف |
+| الاسم | الموضع | النوع | مطلوب | الافتراضي | الوصف |
 |---|---|---|---|---|---|
-| `X-Requested-With` | header | string، إحدى القيم `ContextIndex` | نعم | `ContextIndex` | حماية CSRF لجلسة المتصفح: يجب أن ترسل الطلبات التي تغيّر الحالة هذه الترويسة وهذه القيمة بالضبط (معبّأة مسبقًا هنا). |
+| `X-Requested-With` | الترويسة | سلسلة نصية، إحدى القيم `ContextIndex` | نعم | `ContextIndex` | حماية CSRF لجلسة المتصفح: يجب أن ترسل الطلبات التي تغيّر الحالة هذه الترويسة وهذه القيمة بالضبط (معبّأة مسبقًا هنا). |
 
 **متن الطلب** (مطلوب)
 
@@ -153,7 +153,7 @@ curl -X PUT \
 
 ## `GET /api/v1/admin/storage/databases` {#get-admin-storage-databases}
 
-قواعد بيانات المشاريع (النشطة، والموقوفة بعد ترحيل، والفاشلة) مع المزوّد والموقع والحالة الصحية.
+قواعد بيانات المشاريع (النشطة، والخارجة من الخدمة بعد ترحيل، والفاشلة) مع المزوّد والموقع والحالة الصحية.
 
 | | |
 |---|---|
@@ -163,9 +163,9 @@ curl -X PUT \
 
 **المعلمات**
 
-| الاسم | في | النوع | مطلوب | افتراضي | الوصف |
+| الاسم | الموضع | النوع | مطلوب | الافتراضي | الوصف |
 |---|---|---|---|---|---|
-| `projectId` | query | string | لا |  | هذا المشروع فقط (معرّف المشروع). احذفه لتشمل كل مشروع يمكنك الوصول إليه. |
+| `projectId` | الاستعلام | سلسلة نصية | لا |  | هذا المشروع فقط (معرّف المشروع). احذفه لتشمل كل مشروع يمكنك الوصول إليه. |
 
 **الاستجابات**
 
@@ -188,7 +188,7 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 ## `DELETE /api/v1/admin/storage/databases/{id}` {#delete-admin-storage-databases-id}
 
-إزالة قاعدة بيانات مشروع موقوفة أو فاشلة نهائيًا (يجب أن يساوي confirmProjectName اسم المشروع).
+إزالة قاعدة بيانات مشروع خارج الخدمة أو فاشلة نهائيًا (يجب أن يساوي confirmProjectName اسم المشروع).
 
 | | |
 |---|---|
@@ -199,11 +199,11 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 **المعلمات**
 
-| الاسم | في | النوع | مطلوب | افتراضي | الوصف |
+| الاسم | الموضع | النوع | مطلوب | الافتراضي | الوصف |
 |---|---|---|---|---|---|
-| `id` | path | string (uuid) | نعم |  | معرّف قاعدة بيانات المشروع (قيمة id في GET /api/v1/admin/storage/databases). |
-| `confirmProjectName` | query | string | لا |  | اسم المشروع، يُكتب مرة أخرى لتأكيد الإزالة النهائية. |
-| `X-Requested-With` | header | string، إحدى القيم `ContextIndex` | نعم | `ContextIndex` | حماية CSRF لجلسة المتصفح: يجب أن ترسل الطلبات التي تغيّر الحالة هذه الترويسة وهذه القيمة بالضبط (معبّأة مسبقًا هنا). |
+| `id` | المسار | سلسلة نصية (uuid) | نعم |  | معرّف قاعدة بيانات المشروع (قيمة id في GET /api/v1/admin/storage/databases). |
+| `confirmProjectName` | الاستعلام | سلسلة نصية | لا |  | اسم المشروع، يُكتب مرة أخرى لتأكيد الإزالة النهائية. |
+| `X-Requested-With` | الترويسة | سلسلة نصية، إحدى القيم `ContextIndex` | نعم | `ContextIndex` | حماية CSRF لجلسة المتصفح: يجب أن ترسل الطلبات التي تغيّر الحالة هذه الترويسة وهذه القيمة بالضبط (معبّأة مسبقًا هنا). |
 
 **الاستجابات**
 
@@ -238,10 +238,10 @@ curl -X DELETE \
 
 **المعلمات**
 
-| الاسم | في | النوع | مطلوب | افتراضي | الوصف |
+| الاسم | الموضع | النوع | مطلوب | الافتراضي | الوصف |
 |---|---|---|---|---|---|
-| `projectId` | query | string | لا |  | هذا المشروع فقط (معرّف المشروع). احذفه لتشمل كل مشروع يمكنك الوصول إليه. |
-| `limit` | query | integer (int32) | لا |  | الحد الأقصى لعدد العناصر المُرجَعة.<br/>النطاق: من 1 إلى حد الخادم. |
+| `projectId` | الاستعلام | سلسلة نصية | لا |  | هذا المشروع فقط (معرّف المشروع). احذفه لتشمل كل مشروع يمكنك الوصول إليه. |
+| `limit` | الاستعلام | عدد صحيح (int32) | لا |  | الحد الأقصى لعدد العناصر المُرجَعة.<br/>النطاق: من 1 إلى حد الخادم. |
 
 **الاستجابات**
 
@@ -274,9 +274,9 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 **المعلمات**
 
-| الاسم | في | النوع | مطلوب | افتراضي | الوصف |
+| الاسم | الموضع | النوع | مطلوب | الافتراضي | الوصف |
 |---|---|---|---|---|---|
-| `id` | path | string (uuid) | نعم |  | معرّف مهمة التخزين (تغيير قاعدة البيانات أو إعادة الفهرسة). |
+| `id` | المسار | سلسلة نصية (uuid) | نعم |  | معرّف مهمة التخزين (تغيير قاعدة البيانات أو إعادة الفهرسة). |
 
 **الاستجابات**
 
@@ -309,9 +309,9 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 **المعلمات**
 
-| الاسم | في | النوع | مطلوب | افتراضي | الوصف |
+| الاسم | الموضع | النوع | مطلوب | الافتراضي | الوصف |
 |---|---|---|---|---|---|
-| `projectId` | path | string | نعم |  | معرّف المشروع (slug بأحرف صغيرة، وهو المعرّف المعروض ضمن المشاريع). |
+| `projectId` | المسار | سلسلة نصية | نعم |  | معرّف المشروع (slug بأحرف صغيرة، وهو المعرّف المعروض ضمن المشاريع). |
 
 **الاستجابات**
 
@@ -345,10 +345,10 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 **المعلمات**
 
-| الاسم | في | النوع | مطلوب | افتراضي | الوصف |
+| الاسم | الموضع | النوع | مطلوب | الافتراضي | الوصف |
 |---|---|---|---|---|---|
-| `projectId` | path | string | نعم |  | معرّف المشروع (slug بأحرف صغيرة، وهو المعرّف المعروض ضمن المشاريع). |
-| `X-Requested-With` | header | string، إحدى القيم `ContextIndex` | نعم | `ContextIndex` | حماية CSRF لجلسة المتصفح: يجب أن ترسل الطلبات التي تغيّر الحالة هذه الترويسة وهذه القيمة بالضبط (معبّأة مسبقًا هنا). |
+| `projectId` | المسار | سلسلة نصية | نعم |  | معرّف المشروع (slug بأحرف صغيرة، وهو المعرّف المعروض ضمن المشاريع). |
+| `X-Requested-With` | الترويسة | سلسلة نصية، إحدى القيم `ContextIndex` | نعم | `ContextIndex` | حماية CSRF لجلسة المتصفح: يجب أن ترسل الطلبات التي تغيّر الحالة هذه الترويسة وهذه القيمة بالضبط (معبّأة مسبقًا هنا). |
 
 **الاستجابات**
 
@@ -384,10 +384,10 @@ curl -X POST \
 
 **المعلمات**
 
-| الاسم | في | النوع | مطلوب | افتراضي | الوصف |
+| الاسم | الموضع | النوع | مطلوب | الافتراضي | الوصف |
 |---|---|---|---|---|---|
-| `projectId` | path | string | نعم |  | معرّف المشروع (slug بأحرف صغيرة، وهو المعرّف المعروض ضمن المشاريع). |
-| `X-Requested-With` | header | string، إحدى القيم `ContextIndex` | نعم | `ContextIndex` | حماية CSRF لجلسة المتصفح: يجب أن ترسل الطلبات التي تغيّر الحالة هذه الترويسة وهذه القيمة بالضبط (معبّأة مسبقًا هنا). |
+| `projectId` | المسار | سلسلة نصية | نعم |  | معرّف المشروع (slug بأحرف صغيرة، وهو المعرّف المعروض ضمن المشاريع). |
+| `X-Requested-With` | الترويسة | سلسلة نصية، إحدى القيم `ContextIndex` | نعم | `ContextIndex` | حماية CSRF لجلسة المتصفح: يجب أن ترسل الطلبات التي تغيّر الحالة هذه الترويسة وهذه القيمة بالضبط (معبّأة مسبقًا هنا). |
 
 **متن الطلب** (مطلوب)
 
@@ -431,7 +431,7 @@ curl -X POST \
 
 نقل المشروع إلى قاعدة بيانات جديدة: copy (ترحيل البيانات) أو reindex (إعادة البناء من المصادر)، كمهمة في الخلفية.
 
-يتطلب confirmed=true وأن يساوي confirmProjectName اسم المشروع. تظل قاعدة البيانات الأصلية نشطة حتى يُتحقَّق من الجديدة، ويجري التبديل بشكل ذري، وتُتراجَع العملية عند الإخفاق، ولا تُحذف قاعدة البيانات الأصلية تلقائيًا أبدًا.
+يتطلب confirmed=true وأن يساوي confirmProjectName اسم المشروع. تظل قاعدة البيانات الأصلية نشطة حتى يُتحقَّق من الجديدة، ويجري التبديل ذريًا، ويُتراجع عن العملية عند الإخفاق، ولا تُحذف قاعدة البيانات الأصلية تلقائيًا أبدًا.
 
 | | |
 |---|---|
@@ -442,10 +442,10 @@ curl -X POST \
 
 **المعلمات**
 
-| الاسم | في | النوع | مطلوب | افتراضي | الوصف |
+| الاسم | الموضع | النوع | مطلوب | الافتراضي | الوصف |
 |---|---|---|---|---|---|
-| `projectId` | path | string | نعم |  | معرّف المشروع (slug بأحرف صغيرة، وهو المعرّف المعروض ضمن المشاريع). |
-| `X-Requested-With` | header | string، إحدى القيم `ContextIndex` | نعم | `ContextIndex` | حماية CSRF لجلسة المتصفح: يجب أن ترسل الطلبات التي تغيّر الحالة هذه الترويسة وهذه القيمة بالضبط (معبّأة مسبقًا هنا). |
+| `projectId` | المسار | سلسلة نصية | نعم |  | معرّف المشروع (slug بأحرف صغيرة، وهو المعرّف المعروض ضمن المشاريع). |
+| `X-Requested-With` | الترويسة | سلسلة نصية، إحدى القيم `ContextIndex` | نعم | `ContextIndex` | حماية CSRF لجلسة المتصفح: يجب أن ترسل الطلبات التي تغيّر الحالة هذه الترويسة وهذه القيمة بالضبط (معبّأة مسبقًا هنا). |
 
 **متن الطلب** (مطلوب)
 
@@ -489,7 +489,7 @@ curl -X POST \
 
 ## `POST /api/v1/manage/projects/{projectId}/storage/revert` {#post-manage-projects-projectid-storage-revert}
 
-التراجع إلى قاعدة بيانات موقوفة للمشروع (أو إلى قاعدة البيانات المشتركة إذا كانت قيمة storageId هي null)؛ ويستدرك تشغيل فهرسة ما فات.
+التراجع إلى قاعدة بيانات للمشروع خارج الخدمة (أو إلى قاعدة البيانات المشتركة إذا كانت قيمة storageId هي null)؛ ويستدرك تشغيل فهرسة ما فات.
 
 | | |
 |---|---|
@@ -500,10 +500,10 @@ curl -X POST \
 
 **المعلمات**
 
-| الاسم | في | النوع | مطلوب | افتراضي | الوصف |
+| الاسم | الموضع | النوع | مطلوب | الافتراضي | الوصف |
 |---|---|---|---|---|---|
-| `projectId` | path | string | نعم |  | معرّف المشروع (slug بأحرف صغيرة، وهو المعرّف المعروض ضمن المشاريع). |
-| `X-Requested-With` | header | string، إحدى القيم `ContextIndex` | نعم | `ContextIndex` | حماية CSRF لجلسة المتصفح: يجب أن ترسل الطلبات التي تغيّر الحالة هذه الترويسة وهذه القيمة بالضبط (معبّأة مسبقًا هنا). |
+| `projectId` | المسار | سلسلة نصية | نعم |  | معرّف المشروع (slug بأحرف صغيرة، وهو المعرّف المعروض ضمن المشاريع). |
+| `X-Requested-With` | الترويسة | سلسلة نصية، إحدى القيم `ContextIndex` | نعم | `ContextIndex` | حماية CSRF لجلسة المتصفح: يجب أن ترسل الطلبات التي تغيّر الحالة هذه الترويسة وهذه القيمة بالضبط (معبّأة مسبقًا هنا). |
 
 **متن الطلب** (مطلوب)
 
@@ -511,7 +511,7 @@ curl -X POST \
 |---|---|
 | `application/json` | [`StorageRevertRequest`](#schema-storagerevertrequest) |
 
-مثال (العودة إلى قاعدة بيانات موقوفة):
+مثال (العودة إلى قاعدة بيانات خارج الخدمة):
 
 ```json
 {
@@ -545,7 +545,7 @@ curl -X POST \
 
 ## `POST /api/v1/manage/projects/{projectId}/storage/purge-shared-copy` {#post-manage-projects-projectid-storage-purge-shared-copy}
 
-إزالة الصفوف التي تركها مشروع في قاعدة البيانات المشتركة بعد انتقاله إلى قاعدة بياناته الخاصة.
+إزالة الصفوف التي تركها مشروع في قاعدة البيانات المشتركة بعد انتقاله إلى قاعدة بيانات مستقلة.
 
 | | |
 |---|---|
@@ -556,10 +556,10 @@ curl -X POST \
 
 **المعلمات**
 
-| الاسم | في | النوع | مطلوب | افتراضي | الوصف |
+| الاسم | الموضع | النوع | مطلوب | الافتراضي | الوصف |
 |---|---|---|---|---|---|
-| `projectId` | path | string | نعم |  | معرّف المشروع (slug بأحرف صغيرة، وهو المعرّف المعروض ضمن المشاريع). |
-| `X-Requested-With` | header | string، إحدى القيم `ContextIndex` | نعم | `ContextIndex` | حماية CSRF لجلسة المتصفح: يجب أن ترسل الطلبات التي تغيّر الحالة هذه الترويسة وهذه القيمة بالضبط (معبّأة مسبقًا هنا). |
+| `projectId` | المسار | سلسلة نصية | نعم |  | معرّف المشروع (slug بأحرف صغيرة، وهو المعرّف المعروض ضمن المشاريع). |
+| `X-Requested-With` | الترويسة | سلسلة نصية، إحدى القيم `ContextIndex` | نعم | `ContextIndex` | حماية CSRF لجلسة المتصفح: يجب أن ترسل الطلبات التي تغيّر الحالة هذه الترويسة وهذه القيمة بالضبط (معبّأة مسبقًا هنا). |
 
 **متن الطلب** (مطلوب)
 
@@ -606,240 +606,240 @@ curl -X POST \
 
 | الخاصية | النوع | مطلوب | الوصف |
 |---|---|---|---|
-| `processes` | integer (int32) | نعم |  |
-| `worstCasePerProcess` | integer (int32) | نعم |  |
-| `worstCase` | integer (int32) | نعم |  |
-| `available` | integer (int32)، يقبل null | نعم |  |
-| `canExceed` | boolean | نعم |  |
+| `processes` | عدد صحيح (int32) | نعم |  |
+| `worstCasePerProcess` | عدد صحيح (int32) | نعم |  |
+| `worstCase` | عدد صحيح (int32) | نعم |  |
+| `available` | عدد صحيح (int32)، يقبل null | نعم |  |
+| `canExceed` | قيمة منطقية | نعم |  |
 
 ### `ConnectionPoolView` {#schema-connectionpoolview}
 
 | الخاصية | النوع | مطلوب | الوصف |
 |---|---|---|---|
-| `kind` | string | نعم |  |
-| `database` | string، يقبل null | لا |  |
+| `kind` | سلسلة نصية | نعم |  |
+| `database` | سلسلة نصية، يقبل null | لا |  |
 | `settings` | [`PoolSettingsView`](#schema-poolsettingsview) | نعم |  |
-| `pools` | integer (int32) | لا |  |
-| `worstCase` | integer (int32) | لا |  |
-| `inUse` | integer (int32)، يقبل null | لا |  |
-| `idle` | integer (int32)، يقبل null | لا |  |
+| `pools` | عدد صحيح (int32) | لا |  |
+| `worstCase` | عدد صحيح (int32) | لا |  |
+| `inUse` | عدد صحيح (int32)، يقبل null | لا |  |
+| `idle` | عدد صحيح (int32)، يقبل null | لا |  |
 
 ### `DatabaseConnectionsReport` {#schema-databaseconnectionsreport}
 
 | الخاصية | النوع | مطلوب | الوصف |
 |---|---|---|---|
-| `managementProvider` | string | نعم |  |
+| `managementProvider` | سلسلة نصية | نعم |  |
 | `sqlite` | [`SqliteDatabaseView`](#schema-sqlitedatabaseview)، يقبل null | لا |  |
 | `servers` | مصفوفة من [`PostgresServerConnections`](#schema-postgresserverconnections) | لا |  |
-| `postgresProjectDatabases` | integer (int32) | لا |  |
-| `postgresMaxOpenDatabases` | integer (int32) | لا |  |
-| `postgresMaxPoolSizePerDatabase` | integer (int32) | لا |  |
-| `poolStatisticsAvailable` | boolean | لا |  |
-| `generatedAt` | string (date-time) | لا |  |
+| `postgresProjectDatabases` | عدد صحيح (int32) | لا |  |
+| `postgresMaxOpenDatabases` | عدد صحيح (int32) | لا |  |
+| `postgresMaxPoolSizePerDatabase` | عدد صحيح (int32) | لا |  |
+| `poolStatisticsAvailable` | قيمة منطقية | لا |  |
+| `generatedAt` | سلسلة نصية (date-time) | لا |  |
 
 ### `DatabaseConnectionsResponse` {#schema-databaseconnectionsresponse}
 
 | الخاصية | النوع | مطلوب | الوصف |
 |---|---|---|---|
 | `connections` | [`DatabaseConnectionsReport`](#schema-databaseconnectionsreport) | نعم |  |
-| `budgets` | خريطة من string إلى [`ConnectionBudget`](#schema-connectionbudget) | نعم |  |
+| `budgets` | خريطة من السلاسل النصية إلى قيم من النوع [`ConnectionBudget`](#schema-connectionbudget) | نعم |  |
 
 ### `KnowledgeCounts` {#schema-knowledgecounts}
 
 | الخاصية | النوع | مطلوب | الوصف |
 |---|---|---|---|
-| `documents` | integer (int64) | لا |  |
-| `chunks` | integer (int64) | لا |  |
-| `sections` | integer (int64) | لا |  |
-| `entities` | integer (int64) | لا |  |
-| `relations` | integer (int64) | لا |  |
-| `resolvedRelations` | integer (int64) | لا |  |
-| `embeddingsByModel` | خريطة من string إلى integer (int64) | لا |  |
-| `contentBytes` | integer (int64) | لا |  |
-| `documentFingerprint` | string | لا |  |
+| `documents` | عدد صحيح (int64) | لا |  |
+| `chunks` | عدد صحيح (int64) | لا |  |
+| `sections` | عدد صحيح (int64) | لا |  |
+| `entities` | عدد صحيح (int64) | لا |  |
+| `relations` | عدد صحيح (int64) | لا |  |
+| `resolvedRelations` | عدد صحيح (int64) | لا |  |
+| `embeddingsByModel` | خريطة من السلاسل النصية إلى قيم من النوع عدد صحيح (int64) | لا |  |
+| `contentBytes` | عدد صحيح (int64) | لا |  |
+| `documentFingerprint` | سلسلة نصية | لا |  |
 
 ### `PoolSettingsView` {#schema-poolsettingsview}
 
 | الخاصية | النوع | مطلوب | الوصف |
 |---|---|---|---|
-| `pooling` | boolean | لا |  |
-| `maxPoolSize` | integer (int32) | لا |  |
-| `minPoolSize` | integer (int32) | لا |  |
-| `connectionTimeoutSeconds` | integer (int32) | لا |  |
-| `commandTimeoutSeconds` | integer (int32) | لا |  |
-| `connectionIdleLifetimeSeconds` | integer (int32) | لا |  |
-| `connectionLifetimeSeconds` | integer (int32) | لا |  |
-| `multiplexing` | boolean | لا |  |
-| `applicationName` | string، يقبل null | لا |  |
+| `pooling` | قيمة منطقية | لا |  |
+| `maxPoolSize` | عدد صحيح (int32) | لا |  |
+| `minPoolSize` | عدد صحيح (int32) | لا |  |
+| `connectionTimeoutSeconds` | عدد صحيح (int32) | لا |  |
+| `commandTimeoutSeconds` | عدد صحيح (int32) | لا |  |
+| `connectionIdleLifetimeSeconds` | عدد صحيح (int32) | لا |  |
+| `connectionLifetimeSeconds` | عدد صحيح (int32) | لا |  |
+| `multiplexing` | قيمة منطقية | لا |  |
+| `applicationName` | سلسلة نصية، يقبل null | لا |  |
 
 ### `PostgresServerConnections` {#schema-postgresserverconnections}
 
 | الخاصية | النوع | مطلوب | الوصف |
 |---|---|---|---|
-| `server` | string | نعم |  |
+| `server` | سلسلة نصية | نعم |  |
 | `pools` | مصفوفة من [`ConnectionPoolView`](#schema-connectionpoolview) | لا |  |
 | `facts` | [`PostgresServerFacts`](#schema-postgresserverfacts)، يقبل null | لا |  |
-| `error` | string، يقبل null | لا |  |
-| `available` | integer (int32)، يقبل null | لا |  |
-| `worstCasePerProcess` | integer (int32) | لا |  |
-| `contextIndexConnections` | integer (int32)، يقبل null | لا |  |
-| `statesHidden` | boolean | لا |  |
+| `error` | سلسلة نصية، يقبل null | لا |  |
+| `available` | عدد صحيح (int32)، يقبل null | لا |  |
+| `worstCasePerProcess` | عدد صحيح (int32) | لا |  |
+| `contextIndexConnections` | عدد صحيح (int32)، يقبل null | لا |  |
+| `statesHidden` | قيمة منطقية | لا |  |
 
 ### `PostgresServerFacts` {#schema-postgresserverfacts}
 
 | الخاصية | النوع | مطلوب | الوصف |
 |---|---|---|---|
-| `maxConnections` | integer (int32) | لا |  |
-| `superuserReservedConnections` | integer (int32) | لا |  |
-| `reservedConnections` | integer (int32) | لا |  |
-| `clientConnections` | integer (int32) | لا |  |
+| `maxConnections` | عدد صحيح (int32) | لا |  |
+| `superuserReservedConnections` | عدد صحيح (int32) | لا |  |
+| `reservedConnections` | عدد صحيح (int32) | لا |  |
+| `clientConnections` | عدد صحيح (int32) | لا |  |
 | `activity` | مصفوفة من [`ServerActivityRow`](#schema-serveractivityrow) | لا |  |
-| `version` | string، يقبل null | لا |  |
+| `version` | سلسلة نصية، يقبل null | لا |  |
 
 ### `ProjectDatabaseView` {#schema-projectdatabaseview}
 
 | الخاصية | النوع | مطلوب | الوصف |
 |---|---|---|---|
-| `id` | string (uuid) | نعم |  |
-| `projectId` | string | نعم |  |
-| `provider` | string | نعم |  |
-| `state` | string | نعم |  |
-| `location` | string | نعم |  |
-| `slot` | integer (int32) | لا |  |
-| `fallbackReason` | string، يقبل null | لا |  |
-| `createdAt` | string (date-time) | لا |  |
-| `activatedAt` | string (date-time)، يقبل null | لا |  |
-| `retiredAt` | string (date-time)، يقبل null | لا |  |
-| `retiredReason` | string، يقبل null | لا |  |
-| `lastCheckedAt` | string (date-time)، يقبل null | لا |  |
-| `lastCheckHealthy` | boolean، يقبل null | لا |  |
-| `lastCheckMessage` | string، يقبل null | لا |  |
+| `id` | سلسلة نصية (uuid) | نعم |  |
+| `projectId` | سلسلة نصية | نعم |  |
+| `provider` | سلسلة نصية | نعم |  |
+| `state` | سلسلة نصية | نعم |  |
+| `location` | سلسلة نصية | نعم |  |
+| `slot` | عدد صحيح (int32) | لا |  |
+| `fallbackReason` | سلسلة نصية، يقبل null | لا |  |
+| `createdAt` | سلسلة نصية (date-time) | لا |  |
+| `activatedAt` | سلسلة نصية (date-time)، يقبل null | لا |  |
+| `retiredAt` | سلسلة نصية (date-time)، يقبل null | لا |  |
+| `retiredReason` | سلسلة نصية، يقبل null | لا |  |
+| `lastCheckedAt` | سلسلة نصية (date-time)، يقبل null | لا |  |
+| `lastCheckHealthy` | قيمة منطقية، يقبل null | لا |  |
+| `lastCheckMessage` | سلسلة نصية، يقبل null | لا |  |
 
 ### `ProjectStorageDefaults` {#schema-projectstoragedefaults}
 
 | الخاصية | النوع | مطلوب | الوصف |
 |---|---|---|---|
-| `defaultProvider` | string | لا |  |
+| `defaultProvider` | سلسلة نصية | لا |  |
 
 ### `ProjectStorageInfo` {#schema-projectstorageinfo}
 
 | الخاصية | النوع | مطلوب | الوصف |
 |---|---|---|---|
-| `projectId` | string | نعم |  |
+| `projectId` | سلسلة نصية | نعم |  |
 | `provider` | [`StorageProviderKind`](#schema-storageproviderkind) | لا |  |
 | `layout` | [`StorageLayout`](#schema-storagelayout) | لا |  |
-| `storageId` | string (uuid)، يقبل null | لا |  |
-| `state` | string | لا |  |
-| `fallbackReason` | string، يقبل null | لا |  |
-| `label` | string | لا |  |
+| `storageId` | سلسلة نصية (uuid)، يقبل null | لا |  |
+| `state` | سلسلة نصية | لا |  |
+| `fallbackReason` | سلسلة نصية، يقبل null | لا |  |
+| `label` | سلسلة نصية | لا |  |
 
 ### `ProjectStorageStatus` {#schema-projectstoragestatus}
 
 | الخاصية | النوع | مطلوب | الوصف |
 |---|---|---|---|
-| `projectId` | string | نعم |  |
-| `storage` | string | نعم |  |
-| `provider` | string | نعم |  |
-| `layout` | string | نعم |  |
-| `state` | string | نعم |  |
-| `healthy` | boolean، يقبل null | لا |  |
-| `healthMessage` | string، يقبل null | لا |  |
-| `lastCheckedAt` | string (date-time)، يقبل null | لا |  |
-| `sizeBytes` | integer (int64)، يقبل null | لا |  |
-| `location` | string، يقبل null | لا |  |
-| `databaseId` | string (uuid)، يقبل null | لا |  |
-| `fallbackReason` | string، يقبل null | لا |  |
-| `activatedAt` | string (date-time)، يقبل null | لا |  |
-| `schemaVersion` | integer (int32) | لا |  |
-| `indexingRunning` | boolean | لا |  |
-| `lastIndexStatus` | string، يقبل null | لا |  |
-| `lastIndexedAt` | string (date-time)، يقبل null | لا |  |
+| `projectId` | سلسلة نصية | نعم |  |
+| `storage` | سلسلة نصية | نعم |  |
+| `provider` | سلسلة نصية | نعم |  |
+| `layout` | سلسلة نصية | نعم |  |
+| `state` | سلسلة نصية | نعم |  |
+| `healthy` | قيمة منطقية، يقبل null | لا |  |
+| `healthMessage` | سلسلة نصية، يقبل null | لا |  |
+| `lastCheckedAt` | سلسلة نصية (date-time)، يقبل null | لا |  |
+| `sizeBytes` | عدد صحيح (int64)، يقبل null | لا |  |
+| `location` | سلسلة نصية، يقبل null | لا |  |
+| `databaseId` | سلسلة نصية (uuid)، يقبل null | لا |  |
+| `fallbackReason` | سلسلة نصية، يقبل null | لا |  |
+| `activatedAt` | سلسلة نصية (date-time)، يقبل null | لا |  |
+| `schemaVersion` | عدد صحيح (int32) | لا |  |
+| `indexingRunning` | قيمة منطقية | لا |  |
+| `lastIndexStatus` | سلسلة نصية، يقبل null | لا |  |
+| `lastIndexedAt` | سلسلة نصية (date-time)، يقبل null | لا |  |
 | `migration` | [`StorageJobView`](#schema-storagejobview)، يقبل null | لا |  |
-| `sharedCopyDocuments` | integer (int64)، يقبل null | لا |  |
-| `chunks` | integer (int64)، يقبل null | لا |  |
-| `largeSqliteTier` | integer (int32) | لا |  |
+| `sharedCopyDocuments` | عدد صحيح (int64)، يقبل null | لا |  |
+| `chunks` | عدد صحيح (int64)، يقبل null | لا |  |
+| `largeSqliteTier` | عدد صحيح (int32) | لا |  |
 
 ### `ServerActivityRow` {#schema-serveractivityrow}
 
 | الخاصية | النوع | مطلوب | الوصف |
 |---|---|---|---|
-| `database` | string | نعم |  |
-| `applicationName` | string | نعم |  |
-| `state` | string | نعم |  |
-| `connections` | integer (int32) | نعم |  |
+| `database` | سلسلة نصية | نعم |  |
+| `applicationName` | سلسلة نصية | نعم |  |
+| `state` | سلسلة نصية | نعم |  |
+| `connections` | عدد صحيح (int32) | نعم |  |
 
 ### `SqliteDatabaseView` {#schema-sqlitedatabaseview}
 
 | الخاصية | النوع | مطلوب | الوصف |
 |---|---|---|---|
-| `file` | string، يقبل null | لا |  |
-| `sizeBytes` | integer (int64)، يقبل null | لا |  |
-| `journalMode` | string، يقبل null | لا |  |
-| `busyTimeoutMilliseconds` | integer (int32)، يقبل null | لا |  |
-| `commandTimeoutSeconds` | integer (int32) | لا |  |
-| `projectDatabases` | integer (int32) | لا |  |
-| `projectDirectory` | string، يقبل null | لا |  |
+| `file` | سلسلة نصية، يقبل null | لا |  |
+| `sizeBytes` | عدد صحيح (int64)، يقبل null | لا |  |
+| `journalMode` | سلسلة نصية، يقبل null | لا |  |
+| `busyTimeoutMilliseconds` | عدد صحيح (int32)، يقبل null | لا |  |
+| `commandTimeoutSeconds` | عدد صحيح (int32) | لا |  |
+| `projectDatabases` | عدد صحيح (int32) | لا |  |
+| `projectDirectory` | سلسلة نصية، يقبل null | لا |  |
 
 ### `StorageChangePlan` {#schema-storagechangeplan}
 
 | الخاصية | النوع | مطلوب | الوصف |
 |---|---|---|---|
-| `projectId` | string | نعم |  |
-| `projectName` | string | نعم |  |
+| `projectId` | سلسلة نصية | نعم |  |
+| `projectName` | سلسلة نصية | نعم |  |
 | `current` | [`ProjectStorageInfo`](#schema-projectstorageinfo) | نعم |  |
-| `targetProvider` | string | نعم |  |
-| `method` | string | نعم |  |
-| `canStart` | boolean | لا |  |
-| `blockers` | مصفوفة من string | لا |  |
-| `warnings` | مصفوفة من string | لا |  |
+| `targetProvider` | سلسلة نصية | نعم |  |
+| `method` | سلسلة نصية | نعم |  |
+| `canStart` | قيمة منطقية | لا |  |
+| `blockers` | مصفوفة من السلاسل النصية | لا |  |
+| `warnings` | مصفوفة من السلاسل النصية | لا |  |
 | `source` | [`KnowledgeCounts`](#schema-knowledgecounts) | نعم |  |
-| `estimatedBytes` | integer (int64) | لا |  |
-| `freeBytes` | integer (int64)، يقبل null | لا |  |
-| `estimatedSeconds` | integer (int32) | لا |  |
-| `embeddingModels` | مصفوفة من string | لا |  |
+| `estimatedBytes` | عدد صحيح (int64) | لا |  |
+| `freeBytes` | عدد صحيح (int64)، يقبل null | لا |  |
+| `estimatedSeconds` | عدد صحيح (int32) | لا |  |
+| `embeddingModels` | مصفوفة من السلاسل النصية | لا |  |
 
 ### `StorageChangeRequest` {#schema-storagechangerequest}
 
 | الخاصية | النوع | مطلوب | الوصف |
 |---|---|---|---|
-| `targetProvider` | string، يقبل null | لا |  |
-| `method` | string، يقبل null | لا |  |
-| `confirmed` | boolean | لا |  |
-| `confirmProjectName` | string، يقبل null | لا |  |
+| `targetProvider` | سلسلة نصية، يقبل null | لا |  |
+| `method` | سلسلة نصية، يقبل null | لا |  |
+| `confirmed` | قيمة منطقية | لا |  |
+| `confirmProjectName` | سلسلة نصية، يقبل null | لا |  |
 
 ### `StorageConfirmationRequest` {#schema-storageconfirmationrequest}
 
 | الخاصية | النوع | مطلوب | الوصف |
 |---|---|---|---|
-| `confirmProjectName` | string، يقبل null | نعم |  |
+| `confirmProjectName` | سلسلة نصية، يقبل null | نعم |  |
 
 ### `StorageDefaultsResponse` {#schema-storagedefaultsresponse}
 
 | الخاصية | النوع | مطلوب | الوصف |
 |---|---|---|---|
-| `defaultProvider` | string | نعم |  |
-| `sharedStorageAllowed` | boolean | نعم |  |
-| `providers` | مصفوفة من string | نعم |  |
+| `defaultProvider` | سلسلة نصية | نعم |  |
+| `sharedStorageAllowed` | قيمة منطقية | نعم |  |
+| `providers` | مصفوفة من السلاسل النصية | نعم |  |
 
 ### `StorageJobView` {#schema-storagejobview}
 
 | الخاصية | النوع | مطلوب | الوصف |
 |---|---|---|---|
-| `id` | string (uuid) | نعم |  |
-| `projectId` | string | نعم |  |
-| `method` | string | نعم |  |
-| `status` | string | نعم |  |
-| `targetProvider` | string | نعم |  |
-| `sourceStorageId` | string (uuid)، يقبل null | لا |  |
-| `targetStorageId` | string (uuid) | لا |  |
-| `progress` | integer (int32) | لا |  |
-| `phase` | string، يقبل null | لا |  |
-| `message` | string، يقبل null | لا |  |
-| `error` | string، يقبل null | لا |  |
-| `requestedBy` | string | نعم |  |
-| `createdAt` | string (date-time) | لا |  |
-| `startedAt` | string (date-time)، يقبل null | لا |  |
-| `finishedAt` | string (date-time)، يقبل null | لا |  |
+| `id` | سلسلة نصية (uuid) | نعم |  |
+| `projectId` | سلسلة نصية | نعم |  |
+| `method` | سلسلة نصية | نعم |  |
+| `status` | سلسلة نصية | نعم |  |
+| `targetProvider` | سلسلة نصية | نعم |  |
+| `sourceStorageId` | سلسلة نصية (uuid)، يقبل null | لا |  |
+| `targetStorageId` | سلسلة نصية (uuid) | لا |  |
+| `progress` | عدد صحيح (int32) | لا |  |
+| `phase` | سلسلة نصية، يقبل null | لا |  |
+| `message` | سلسلة نصية، يقبل null | لا |  |
+| `error` | سلسلة نصية، يقبل null | لا |  |
+| `requestedBy` | سلسلة نصية | نعم |  |
+| `createdAt` | سلسلة نصية (date-time) | لا |  |
+| `startedAt` | سلسلة نصية (date-time)، يقبل null | لا |  |
+| `finishedAt` | سلسلة نصية (date-time)، يقبل null | لا |  |
 | `validation` | [`StorageValidationReport`](#schema-storagevalidationreport)، يقبل null | لا |  |
 
 ### `StorageLayout` {#schema-storagelayout}
@@ -850,8 +850,8 @@ curl -X POST \
 
 | الخاصية | النوع | مطلوب | الوصف |
 |---|---|---|---|
-| `targetProvider` | string، يقبل null | نعم |  |
-| `method` | string، يقبل null | نعم |  |
+| `targetProvider` | سلسلة نصية، يقبل null | نعم |  |
+| `method` | سلسلة نصية، يقبل null | نعم |  |
 
 ### `StorageProviderKind` {#schema-storageproviderkind}
 
@@ -861,16 +861,16 @@ curl -X POST \
 
 | الخاصية | النوع | مطلوب | الوصف |
 |---|---|---|---|
-| `storageId` | string (uuid)، يقبل null | نعم |  |
-| `confirmProjectName` | string، يقبل null | نعم |  |
+| `storageId` | سلسلة نصية (uuid)، يقبل null | نعم |  |
+| `confirmProjectName` | سلسلة نصية، يقبل null | نعم |  |
 
 ### `StorageValidationCheck` {#schema-storagevalidationcheck}
 
 | الخاصية | النوع | مطلوب | الوصف |
 |---|---|---|---|
-| `name` | string | نعم |  |
-| `passed` | boolean | نعم |  |
-| `detail` | string | نعم |  |
+| `name` | سلسلة نصية | نعم |  |
+| `passed` | قيمة منطقية | نعم |  |
+| `detail` | سلسلة نصية | نعم |  |
 
 ### `StorageValidationReport` {#schema-storagevalidationreport}
 
@@ -879,6 +879,6 @@ curl -X POST \
 | `source` | [`KnowledgeCounts`](#schema-knowledgecounts) | نعم |  |
 | `target` | [`KnowledgeCounts`](#schema-knowledgecounts) | نعم |  |
 | `checks` | مصفوفة من [`StorageValidationCheck`](#schema-storagevalidationcheck) | لا |  |
-| `passed` | boolean | لا |  |
+| `passed` | قيمة منطقية | لا |  |
 
 {/* END GENERATED API REFERENCE */}

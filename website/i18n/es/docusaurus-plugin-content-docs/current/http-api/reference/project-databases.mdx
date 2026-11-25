@@ -33,7 +33,7 @@ Cómo interpretar esta página y los ejemplos de `curl`: [referencia de la API](
 
 Conexiones de base de datos: configuración efectiva de los pools (nunca contraseñas), conexiones en uso, límites del servidor y presupuesto de conexiones en el peor caso.
 
-PostgreSQL: para cada servidor, los pools de este proceso (base de datos de gestión, tablas de conocimiento compartidas, bases de datos de proyecto, propietario del esquema) con Max/Min Pool Size, tiempos de espera, multiplexación y conexiones en uso e inactivas (estadísticas de los pools de Npgsql), max_connections, superuser_reserved_connections y reserved_connections, y las sesiones de las bases de datos de ContextIndex por aplicación y estado (pg_stat_activity). budgets compara el peor caso (tamaños de los pools x procesos) con las conexiones disponibles; canExceed=true significa que el servidor puede quedarse sin conexiones. SQLite: el archivo de la base de datos de gestión, el modo del diario y el tiempo de espera por bloqueo.
+PostgreSQL: por servidor, los pools de este proceso (base de datos de gestión, tablas de conocimiento compartidas, bases de datos de proyectos, propietario del esquema) con Max/Min Pool Size, tiempos de espera, multiplexación y las conexiones en uso e inactivas (estadísticas de pools de Npgsql), max_connections, superuser_reserved_connections y reserved_connections, y las sesiones de las bases de datos de ContextIndex por aplicación y estado (pg_stat_activity). budgets compara el peor caso (tamaños de pool x procesos) con las conexiones disponibles; canExceed=true significa que el servidor puede quedarse sin conexiones. SQLite: el archivo de la base de datos de gestión, el modo de diario y el tiempo de espera por bloqueo (busy timeout).
 
 | | |
 |---|---|
@@ -43,21 +43,21 @@ PostgreSQL: para cada servidor, los pools de este proceso (base de datos de gest
 
 **Parámetros**
 
-| Nombre | En | Tipo | Obligatorio | Predeterminado | Descripción |
+| Nombre | Ubicación | Tipo | Obligatorio | Predeterminado | Descripción |
 |---|---|---|---|---|---|
-| `processes` | consulta | integer (int32) | no | `2` | Procesos de ContextIndex que se conectan a los mismos servidores (hosts web, comandos de CLI en segundo plano, servidores MCP stdio); cada uno tiene sus propios pools.<br/>Intervalo: 1 a 1000. |
+| `processes` | consulta | entero (int32) | no | `2` | Procesos de ContextIndex que se conectan a los mismos servidores (hosts web, comandos de CLI en segundo plano, servidores MCP stdio); cada uno tiene sus propios pools.<br/>Intervalo: de 1 hasta 1000. |
 
 **Respuestas**
 
 | Estado | Significado | Cuerpo |
 |---|---|---|
 | `200` | OK | `application/json`: [`DatabaseConnectionsResponse`](#schema-databaseconnectionsresponse) |
-| `400` | Bad Request | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `401` | Unauthorized | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `403` | Forbidden | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `404` | Not Found | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `409` | Conflict | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `429` | Too Many Requests | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `400` | Solicitud incorrecta | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `401` | No autorizado | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `403` | Prohibido | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `404` | No encontrado | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `409` | Conflicto | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `429` | Demasiadas solicitudes | `application/problem+json`: [detalles del problema](../errors#the-format) |
 
 **Ejemplo**
 
@@ -81,12 +81,12 @@ El proveedor de base de datos de los proyectos nuevos.
 | Estado | Significado | Cuerpo |
 |---|---|---|
 | `200` | OK | `application/json`: [`StorageDefaultsResponse`](#schema-storagedefaultsresponse) |
-| `400` | Bad Request | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `401` | Unauthorized | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `403` | Forbidden | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `404` | Not Found | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `409` | Conflict | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `429` | Too Many Requests | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `400` | Solicitud incorrecta | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `401` | No autorizado | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `403` | Prohibido | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `404` | No encontrado | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `409` | Conflicto | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `429` | Demasiadas solicitudes | `application/problem+json`: [detalles del problema](../errors#the-format) |
 
 **Ejemplo**
 
@@ -99,7 +99,7 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 Establecer el proveedor de base de datos de los proyectos nuevos (sqlite, postgresql o shared en modo de compatibilidad).
 
-postgresql requiere la conexión PostgreSQL guardada; cuando su rol de aprovisionamiento no puede crear bases de datos (sin CREATEDB), la solicitud se rechaza con 409 y el código create-database-privilege-missing (cada proyecto puede disponer de su propia base de datos).
+postgresql requiere la conexión de PostgreSQL guardada; si su rol de aprovisionamiento no puede crear bases de datos (sin CREATEDB), la solicitud se rechaza con 409 y el código create-database-privilege-missing (cada proyecto puede tener su propia base de datos).
 
 | | |
 |---|---|
@@ -110,9 +110,9 @@ postgresql requiere la conexión PostgreSQL guardada; cuando su rol de aprovisio
 
 **Parámetros**
 
-| Nombre | En | Tipo | Obligatorio | Predeterminado | Descripción |
+| Nombre | Ubicación | Tipo | Obligatorio | Predeterminado | Descripción |
 |---|---|---|---|---|---|
-| `X-Requested-With` | encabezado | string, one of `ContextIndex` | sí | `ContextIndex` | Protección CSRF de la sesión del navegador: las solicitudes que modifican el estado deben enviar exactamente este encabezado y este valor (ya rellenados aquí). |
+| `X-Requested-With` | encabezado | cadena, uno de los valores `ContextIndex` | sí | `ContextIndex` | Protección CSRF de la sesión del navegador: las solicitudes que modifican el estado deben enviar exactamente este encabezado y este valor (ya rellenados aquí). |
 
 **Cuerpo de la solicitud** (obligatorio)
 
@@ -133,12 +133,12 @@ Ejemplo (Los proyectos nuevos usan SQLite):
 | Estado | Significado | Cuerpo |
 |---|---|---|
 | `200` | OK | `application/json`: [`StorageDefaultsResponse`](#schema-storagedefaultsresponse) |
-| `400` | Bad Request | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `401` | Unauthorized | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `403` | Forbidden | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `404` | Not Found | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `409` | Conflict | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `429` | Too Many Requests | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `400` | Solicitud incorrecta | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `401` | No autorizado | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `403` | Prohibido | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `404` | No encontrado | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `409` | Conflicto | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `429` | Demasiadas solicitudes | `application/problem+json`: [detalles del problema](../errors#the-format) |
 
 **Ejemplo**
 
@@ -163,21 +163,21 @@ Bases de datos de proyectos (activas, retiradas tras una migración, con error) 
 
 **Parámetros**
 
-| Nombre | En | Tipo | Obligatorio | Predeterminado | Descripción |
+| Nombre | Ubicación | Tipo | Obligatorio | Predeterminado | Descripción |
 |---|---|---|---|---|---|
-| `projectId` | consulta | string | no |  | Solo este proyecto (id del proyecto). Omítalo para todos los proyectos a los que tiene acceso. |
+| `projectId` | consulta | cadena | no |  | Solo este proyecto (id del proyecto). Omítalo para todos los proyectos a los que tiene acceso. |
 
 **Respuestas**
 
 | Estado | Significado | Cuerpo |
 |---|---|---|
-| `200` | OK | `application/json`: array de [`ProjectDatabaseView`](#schema-projectdatabaseview) |
-| `400` | Bad Request | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `401` | Unauthorized | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `403` | Forbidden | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `404` | Not Found | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `409` | Conflict | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `429` | Too Many Requests | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `200` | OK | `application/json`: matriz de [`ProjectDatabaseView`](#schema-projectdatabaseview) |
+| `400` | Solicitud incorrecta | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `401` | No autorizado | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `403` | Prohibido | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `404` | No encontrado | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `409` | Conflicto | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `429` | Demasiadas solicitudes | `application/problem+json`: [detalles del problema](../errors#the-format) |
 
 **Ejemplo**
 
@@ -199,23 +199,23 @@ Eliminar definitivamente una base de datos de proyecto retirada o con error (con
 
 **Parámetros**
 
-| Nombre | En | Tipo | Obligatorio | Predeterminado | Descripción |
+| Nombre | Ubicación | Tipo | Obligatorio | Predeterminado | Descripción |
 |---|---|---|---|---|---|
-| `id` | ruta | string (uuid) | sí |  | Id de la base de datos del proyecto (id en GET /api/v1/admin/storage/databases). |
-| `confirmProjectName` | consulta | string | no |  | El nombre del proyecto, escrito de nuevo para confirmar la eliminación definitiva. |
-| `X-Requested-With` | encabezado | string, one of `ContextIndex` | sí | `ContextIndex` | Protección CSRF de la sesión del navegador: las solicitudes que modifican el estado deben enviar exactamente este encabezado y este valor (ya rellenados aquí). |
+| `id` | ruta | cadena (uuid) | sí |  | Id de la base de datos del proyecto (id en GET /api/v1/admin/storage/databases). |
+| `confirmProjectName` | consulta | cadena | no |  | El nombre del proyecto, escrito de nuevo para confirmar la eliminación definitiva. |
+| `X-Requested-With` | encabezado | cadena, uno de los valores `ContextIndex` | sí | `ContextIndex` | Protección CSRF de la sesión del navegador: las solicitudes que modifican el estado deben enviar exactamente este encabezado y este valor (ya rellenados aquí). |
 
 **Respuestas**
 
 | Estado | Significado | Cuerpo |
 |---|---|---|
-| `204` | No Content | Sin cuerpo |
-| `400` | Bad Request | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `401` | Unauthorized | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `403` | Forbidden | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `404` | Not Found | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `409` | Conflict | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `429` | Too Many Requests | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `204` | Sin contenido | Sin cuerpo |
+| `400` | Solicitud incorrecta | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `401` | No autorizado | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `403` | Prohibido | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `404` | No encontrado | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `409` | Conflicto | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `429` | Demasiadas solicitudes | `application/problem+json`: [detalles del problema](../errors#the-format) |
 
 **Ejemplo**
 
@@ -238,22 +238,22 @@ Migraciones de bases de datos y trabajos de reindexación (primero los más reci
 
 **Parámetros**
 
-| Nombre | En | Tipo | Obligatorio | Predeterminado | Descripción |
+| Nombre | Ubicación | Tipo | Obligatorio | Predeterminado | Descripción |
 |---|---|---|---|---|---|
-| `projectId` | consulta | string | no |  | Solo este proyecto (id del proyecto). Omítalo para todos los proyectos a los que tiene acceso. |
-| `limit` | consulta | integer (int32) | no |  | Número máximo de elementos que se devuelven.<br/>Intervalo: 1 al límite del servidor. |
+| `projectId` | consulta | cadena | no |  | Solo este proyecto (id del proyecto). Omítalo para todos los proyectos a los que tiene acceso. |
+| `limit` | consulta | entero (int32) | no |  | Número máximo de elementos que se devuelven.<br/>Intervalo: de 1 hasta el límite del servidor. |
 
 **Respuestas**
 
 | Estado | Significado | Cuerpo |
 |---|---|---|
-| `200` | OK | `application/json`: array de [`StorageJobView`](#schema-storagejobview) |
-| `400` | Bad Request | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `401` | Unauthorized | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `403` | Forbidden | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `404` | Not Found | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `409` | Conflict | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `429` | Too Many Requests | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `200` | OK | `application/json`: matriz de [`StorageJobView`](#schema-storagejobview) |
+| `400` | Solicitud incorrecta | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `401` | No autorizado | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `403` | Prohibido | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `404` | No encontrado | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `409` | Conflicto | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `429` | Demasiadas solicitudes | `application/problem+json`: [detalles del problema](../errors#the-format) |
 
 **Ejemplo**
 
@@ -274,21 +274,21 @@ Progreso, informe de validación y errores de un cambio de base de datos.
 
 **Parámetros**
 
-| Nombre | En | Tipo | Obligatorio | Predeterminado | Descripción |
+| Nombre | Ubicación | Tipo | Obligatorio | Predeterminado | Descripción |
 |---|---|---|---|---|---|
-| `id` | ruta | string (uuid) | sí |  | Id del trabajo de almacenamiento (cambio de base de datos o reindexación). |
+| `id` | ruta | cadena (uuid) | sí |  | Id del trabajo de almacenamiento (cambio de base de datos o reindexación). |
 
 **Respuestas**
 
 | Estado | Significado | Cuerpo |
 |---|---|---|
 | `200` | OK | `application/json`: [`StorageJobView`](#schema-storagejobview) |
-| `400` | Bad Request | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `401` | Unauthorized | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `403` | Forbidden | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `404` | Not Found | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `409` | Conflict | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `429` | Too Many Requests | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `400` | Solicitud incorrecta | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `401` | No autorizado | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `403` | Prohibido | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `404` | No encontrado | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `409` | Conflicto | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `429` | Demasiadas solicitudes | `application/problem+json`: [detalles del problema](../errors#the-format) |
 
 **Ejemplo**
 
@@ -309,21 +309,21 @@ Proveedor de base de datos, estado, tamaño, última comprobación de conexión,
 
 **Parámetros**
 
-| Nombre | En | Tipo | Obligatorio | Predeterminado | Descripción |
+| Nombre | Ubicación | Tipo | Obligatorio | Predeterminado | Descripción |
 |---|---|---|---|---|---|
-| `projectId` | ruta | string | sí |  | Id del proyecto (slug en minúsculas, el id que se muestra en Proyectos). |
+| `projectId` | ruta | cadena | sí |  | Id del proyecto (slug en minúsculas, el id que se muestra en Proyectos). |
 
 **Respuestas**
 
 | Estado | Significado | Cuerpo |
 |---|---|---|
 | `200` | OK | `application/json`: [`ProjectStorageStatus`](#schema-projectstoragestatus) |
-| `400` | Bad Request | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `401` | Unauthorized | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `403` | Forbidden | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `404` | Not Found | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `409` | Conflict | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `429` | Too Many Requests | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `400` | Solicitud incorrecta | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `401` | No autorizado | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `403` | Prohibido | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `404` | No encontrado | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `409` | Conflicto | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `429` | Demasiadas solicitudes | `application/problem+json`: [detalles del problema](../errors#the-format) |
 
 **Ejemplo**
 
@@ -345,22 +345,22 @@ Comprobar ahora la conexión con la base de datos del proyecto.
 
 **Parámetros**
 
-| Nombre | En | Tipo | Obligatorio | Predeterminado | Descripción |
+| Nombre | Ubicación | Tipo | Obligatorio | Predeterminado | Descripción |
 |---|---|---|---|---|---|
-| `projectId` | ruta | string | sí |  | Id del proyecto (slug en minúsculas, el id que se muestra en Proyectos). |
-| `X-Requested-With` | encabezado | string, one of `ContextIndex` | sí | `ContextIndex` | Protección CSRF de la sesión del navegador: las solicitudes que modifican el estado deben enviar exactamente este encabezado y este valor (ya rellenados aquí). |
+| `projectId` | ruta | cadena | sí |  | Id del proyecto (slug en minúsculas, el id que se muestra en Proyectos). |
+| `X-Requested-With` | encabezado | cadena, uno de los valores `ContextIndex` | sí | `ContextIndex` | Protección CSRF de la sesión del navegador: las solicitudes que modifican el estado deben enviar exactamente este encabezado y este valor (ya rellenados aquí). |
 
 **Respuestas**
 
 | Estado | Significado | Cuerpo |
 |---|---|---|
 | `200` | OK | `application/json`: [`ProjectStorageStatus`](#schema-projectstoragestatus) |
-| `400` | Bad Request | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `401` | Unauthorized | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `403` | Forbidden | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `404` | Not Found | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `409` | Conflict | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `429` | Too Many Requests | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `400` | Solicitud incorrecta | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `401` | No autorizado | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `403` | Prohibido | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `404` | No encontrado | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `409` | Conflicto | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `429` | Demasiadas solicitudes | `application/problem+json`: [detalles del problema](../errors#the-format) |
 
 **Ejemplo**
 
@@ -384,10 +384,10 @@ Comprobar el destino, estimar el tamaño y la duración y enumerar las advertenc
 
 **Parámetros**
 
-| Nombre | En | Tipo | Obligatorio | Predeterminado | Descripción |
+| Nombre | Ubicación | Tipo | Obligatorio | Predeterminado | Descripción |
 |---|---|---|---|---|---|
-| `projectId` | ruta | string | sí |  | Id del proyecto (slug en minúsculas, el id que se muestra en Proyectos). |
-| `X-Requested-With` | encabezado | string, one of `ContextIndex` | sí | `ContextIndex` | Protección CSRF de la sesión del navegador: las solicitudes que modifican el estado deben enviar exactamente este encabezado y este valor (ya rellenados aquí). |
+| `projectId` | ruta | cadena | sí |  | Id del proyecto (slug en minúsculas, el id que se muestra en Proyectos). |
+| `X-Requested-With` | encabezado | cadena, uno de los valores `ContextIndex` | sí | `ContextIndex` | Protección CSRF de la sesión del navegador: las solicitudes que modifican el estado deben enviar exactamente este encabezado y este valor (ya rellenados aquí). |
 
 **Cuerpo de la solicitud** (obligatorio)
 
@@ -409,12 +409,12 @@ Ejemplo (Copiar a PostgreSQL):
 | Estado | Significado | Cuerpo |
 |---|---|---|
 | `200` | OK | `application/json`: [`StorageChangePlan`](#schema-storagechangeplan) |
-| `400` | Bad Request | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `401` | Unauthorized | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `403` | Forbidden | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `404` | Not Found | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `409` | Conflict | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `429` | Too Many Requests | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `400` | Solicitud incorrecta | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `401` | No autorizado | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `403` | Prohibido | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `404` | No encontrado | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `409` | Conflicto | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `429` | Demasiadas solicitudes | `application/problem+json`: [detalles del problema](../errors#the-format) |
 
 **Ejemplo**
 
@@ -431,7 +431,7 @@ curl -X POST \
 
 Trasladar el proyecto a una nueva base de datos: copy (migrar los datos) o reindex (reconstruir desde los orígenes), como trabajo en segundo plano.
 
-Requiere confirmed=true y que confirmProjectName coincida con el nombre del proyecto. La base de datos original permanece activa hasta que se valida la nueva, el cambio es atómico, se revierte en caso de error y la base de datos original nunca se elimina automáticamente.
+Requiere confirmed=true y que confirmProjectName coincida con el nombre del proyecto. La base de datos original sigue activa hasta que se valida la nueva, el cambio es atómico, los fallos se revierten y la base de datos original nunca se elimina automáticamente.
 
 | | |
 |---|---|
@@ -442,10 +442,10 @@ Requiere confirmed=true y que confirmProjectName coincida con el nombre del proy
 
 **Parámetros**
 
-| Nombre | En | Tipo | Obligatorio | Predeterminado | Descripción |
+| Nombre | Ubicación | Tipo | Obligatorio | Predeterminado | Descripción |
 |---|---|---|---|---|---|
-| `projectId` | ruta | string | sí |  | Id del proyecto (slug en minúsculas, el id que se muestra en Proyectos). |
-| `X-Requested-With` | encabezado | string, one of `ContextIndex` | sí | `ContextIndex` | Protección CSRF de la sesión del navegador: las solicitudes que modifican el estado deben enviar exactamente este encabezado y este valor (ya rellenados aquí). |
+| `projectId` | ruta | cadena | sí |  | Id del proyecto (slug en minúsculas, el id que se muestra en Proyectos). |
+| `X-Requested-With` | encabezado | cadena, uno de los valores `ContextIndex` | sí | `ContextIndex` | Protección CSRF de la sesión del navegador: las solicitudes que modifican el estado deben enviar exactamente este encabezado y este valor (ya rellenados aquí). |
 
 **Cuerpo de la solicitud** (obligatorio)
 
@@ -468,13 +468,13 @@ Ejemplo (Copiar los datos a PostgreSQL):
 
 | Estado | Significado | Cuerpo |
 |---|---|---|
-| `202` | Accepted | `application/json`: [`StorageJobView`](#schema-storagejobview) |
-| `400` | Bad Request | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `401` | Unauthorized | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `403` | Forbidden | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `404` | Not Found | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `409` | Conflict | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `429` | Too Many Requests | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `202` | Aceptado | `application/json`: [`StorageJobView`](#schema-storagejobview) |
+| `400` | Solicitud incorrecta | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `401` | No autorizado | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `403` | Prohibido | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `404` | No encontrado | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `409` | Conflicto | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `429` | Demasiadas solicitudes | `application/problem+json`: [detalles del problema](../errors#the-format) |
 
 **Ejemplo**
 
@@ -500,10 +500,10 @@ Volver a una base de datos retirada del proyecto (o a la base de datos compartid
 
 **Parámetros**
 
-| Nombre | En | Tipo | Obligatorio | Predeterminado | Descripción |
+| Nombre | Ubicación | Tipo | Obligatorio | Predeterminado | Descripción |
 |---|---|---|---|---|---|
-| `projectId` | ruta | string | sí |  | Id del proyecto (slug en minúsculas, el id que se muestra en Proyectos). |
-| `X-Requested-With` | encabezado | string, one of `ContextIndex` | sí | `ContextIndex` | Protección CSRF de la sesión del navegador: las solicitudes que modifican el estado deben enviar exactamente este encabezado y este valor (ya rellenados aquí). |
+| `projectId` | ruta | cadena | sí |  | Id del proyecto (slug en minúsculas, el id que se muestra en Proyectos). |
+| `X-Requested-With` | encabezado | cadena, uno de los valores `ContextIndex` | sí | `ContextIndex` | Protección CSRF de la sesión del navegador: las solicitudes que modifican el estado deben enviar exactamente este encabezado y este valor (ya rellenados aquí). |
 
 **Cuerpo de la solicitud** (obligatorio)
 
@@ -524,13 +524,13 @@ Ejemplo (Volver a una base de datos retirada):
 
 | Estado | Significado | Cuerpo |
 |---|---|---|
-| `204` | No Content | Sin cuerpo |
-| `400` | Bad Request | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `401` | Unauthorized | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `403` | Forbidden | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `404` | Not Found | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `409` | Conflict | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `429` | Too Many Requests | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `204` | Sin contenido | Sin cuerpo |
+| `400` | Solicitud incorrecta | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `401` | No autorizado | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `403` | Prohibido | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `404` | No encontrado | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `409` | Conflicto | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `429` | Demasiadas solicitudes | `application/problem+json`: [detalles del problema](../errors#the-format) |
 
 **Ejemplo**
 
@@ -556,10 +556,10 @@ Eliminar las filas que un proyecto dejó en la base de datos compartida tras tra
 
 **Parámetros**
 
-| Nombre | En | Tipo | Obligatorio | Predeterminado | Descripción |
+| Nombre | Ubicación | Tipo | Obligatorio | Predeterminado | Descripción |
 |---|---|---|---|---|---|
-| `projectId` | ruta | string | sí |  | Id del proyecto (slug en minúsculas, el id que se muestra en Proyectos). |
-| `X-Requested-With` | encabezado | string, one of `ContextIndex` | sí | `ContextIndex` | Protección CSRF de la sesión del navegador: las solicitudes que modifican el estado deben enviar exactamente este encabezado y este valor (ya rellenados aquí). |
+| `projectId` | ruta | cadena | sí |  | Id del proyecto (slug en minúsculas, el id que se muestra en Proyectos). |
+| `X-Requested-With` | encabezado | cadena, uno de los valores `ContextIndex` | sí | `ContextIndex` | Protección CSRF de la sesión del navegador: las solicitudes que modifican el estado deben enviar exactamente este encabezado y este valor (ya rellenados aquí). |
 
 **Cuerpo de la solicitud** (obligatorio)
 
@@ -579,13 +579,13 @@ Ejemplo (Confirmar con el nombre del proyecto):
 
 | Estado | Significado | Cuerpo |
 |---|---|---|
-| `204` | No Content | Sin cuerpo |
-| `400` | Bad Request | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `401` | Unauthorized | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `403` | Forbidden | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `404` | Not Found | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `409` | Conflict | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `429` | Too Many Requests | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `204` | Sin contenido | Sin cuerpo |
+| `400` | Solicitud incorrecta | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `401` | No autorizado | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `403` | Prohibido | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `404` | No encontrado | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `409` | Conflicto | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `429` | Demasiadas solicitudes | `application/problem+json`: [detalles del problema](../errors#the-format) |
 
 **Ejemplo**
 
@@ -606,271 +606,271 @@ Los objetos JSON de las solicitudes y respuestas de esta página. Los nombres de
 
 | Propiedad | Tipo | Obligatorio | Descripción |
 |---|---|---|---|
-| `processes` | integer (int32) | sí |  |
-| `worstCasePerProcess` | integer (int32) | sí |  |
-| `worstCase` | integer (int32) | sí |  |
-| `available` | integer (int32), nullable | sí |  |
-| `canExceed` | boolean | sí |  |
+| `processes` | entero (int32) | sí |  |
+| `worstCasePerProcess` | entero (int32) | sí |  |
+| `worstCase` | entero (int32) | sí |  |
+| `available` | entero (int32), admite null | sí |  |
+| `canExceed` | booleano | sí |  |
 
 ### `ConnectionPoolView` {#schema-connectionpoolview}
 
 | Propiedad | Tipo | Obligatorio | Descripción |
 |---|---|---|---|
-| `kind` | string | sí |  |
-| `database` | string, nullable | no |  |
+| `kind` | cadena | sí |  |
+| `database` | cadena, admite null | no |  |
 | `settings` | [`PoolSettingsView`](#schema-poolsettingsview) | sí |  |
-| `pools` | integer (int32) | no |  |
-| `worstCase` | integer (int32) | no |  |
-| `inUse` | integer (int32), nullable | no |  |
-| `idle` | integer (int32), nullable | no |  |
+| `pools` | entero (int32) | no |  |
+| `worstCase` | entero (int32) | no |  |
+| `inUse` | entero (int32), admite null | no |  |
+| `idle` | entero (int32), admite null | no |  |
 
 ### `DatabaseConnectionsReport` {#schema-databaseconnectionsreport}
 
 | Propiedad | Tipo | Obligatorio | Descripción |
 |---|---|---|---|
-| `managementProvider` | string | sí |  |
-| `sqlite` | [`SqliteDatabaseView`](#schema-sqlitedatabaseview), nullable | no |  |
-| `servers` | array of [`PostgresServerConnections`](#schema-postgresserverconnections) | no |  |
-| `postgresProjectDatabases` | integer (int32) | no |  |
-| `postgresMaxOpenDatabases` | integer (int32) | no |  |
-| `postgresMaxPoolSizePerDatabase` | integer (int32) | no |  |
-| `poolStatisticsAvailable` | boolean | no |  |
-| `generatedAt` | string (date-time) | no |  |
+| `managementProvider` | cadena | sí |  |
+| `sqlite` | [`SqliteDatabaseView`](#schema-sqlitedatabaseview), admite null | no |  |
+| `servers` | matriz de [`PostgresServerConnections`](#schema-postgresserverconnections) | no |  |
+| `postgresProjectDatabases` | entero (int32) | no |  |
+| `postgresMaxOpenDatabases` | entero (int32) | no |  |
+| `postgresMaxPoolSizePerDatabase` | entero (int32) | no |  |
+| `poolStatisticsAvailable` | booleano | no |  |
+| `generatedAt` | cadena (date-time) | no |  |
 
 ### `DatabaseConnectionsResponse` {#schema-databaseconnectionsresponse}
 
 | Propiedad | Tipo | Obligatorio | Descripción |
 |---|---|---|---|
 | `connections` | [`DatabaseConnectionsReport`](#schema-databaseconnectionsreport) | sí |  |
-| `budgets` | map of string to [`ConnectionBudget`](#schema-connectionbudget) | sí |  |
+| `budgets` | mapa de cadenas a valores de tipo [`ConnectionBudget`](#schema-connectionbudget) | sí |  |
 
 ### `KnowledgeCounts` {#schema-knowledgecounts}
 
 | Propiedad | Tipo | Obligatorio | Descripción |
 |---|---|---|---|
-| `documents` | integer (int64) | no |  |
-| `chunks` | integer (int64) | no |  |
-| `sections` | integer (int64) | no |  |
-| `entities` | integer (int64) | no |  |
-| `relations` | integer (int64) | no |  |
-| `resolvedRelations` | integer (int64) | no |  |
-| `embeddingsByModel` | map of string to integer (int64) | no |  |
-| `contentBytes` | integer (int64) | no |  |
-| `documentFingerprint` | string | no |  |
+| `documents` | entero (int64) | no |  |
+| `chunks` | entero (int64) | no |  |
+| `sections` | entero (int64) | no |  |
+| `entities` | entero (int64) | no |  |
+| `relations` | entero (int64) | no |  |
+| `resolvedRelations` | entero (int64) | no |  |
+| `embeddingsByModel` | mapa de cadenas a valores de tipo entero (int64) | no |  |
+| `contentBytes` | entero (int64) | no |  |
+| `documentFingerprint` | cadena | no |  |
 
 ### `PoolSettingsView` {#schema-poolsettingsview}
 
 | Propiedad | Tipo | Obligatorio | Descripción |
 |---|---|---|---|
-| `pooling` | boolean | no |  |
-| `maxPoolSize` | integer (int32) | no |  |
-| `minPoolSize` | integer (int32) | no |  |
-| `connectionTimeoutSeconds` | integer (int32) | no |  |
-| `commandTimeoutSeconds` | integer (int32) | no |  |
-| `connectionIdleLifetimeSeconds` | integer (int32) | no |  |
-| `connectionLifetimeSeconds` | integer (int32) | no |  |
-| `multiplexing` | boolean | no |  |
-| `applicationName` | string, nullable | no |  |
+| `pooling` | booleano | no |  |
+| `maxPoolSize` | entero (int32) | no |  |
+| `minPoolSize` | entero (int32) | no |  |
+| `connectionTimeoutSeconds` | entero (int32) | no |  |
+| `commandTimeoutSeconds` | entero (int32) | no |  |
+| `connectionIdleLifetimeSeconds` | entero (int32) | no |  |
+| `connectionLifetimeSeconds` | entero (int32) | no |  |
+| `multiplexing` | booleano | no |  |
+| `applicationName` | cadena, admite null | no |  |
 
 ### `PostgresServerConnections` {#schema-postgresserverconnections}
 
 | Propiedad | Tipo | Obligatorio | Descripción |
 |---|---|---|---|
-| `server` | string | sí |  |
-| `pools` | array of [`ConnectionPoolView`](#schema-connectionpoolview) | no |  |
-| `facts` | [`PostgresServerFacts`](#schema-postgresserverfacts), nullable | no |  |
-| `error` | string, nullable | no |  |
-| `available` | integer (int32), nullable | no |  |
-| `worstCasePerProcess` | integer (int32) | no |  |
-| `contextIndexConnections` | integer (int32), nullable | no |  |
-| `statesHidden` | boolean | no |  |
+| `server` | cadena | sí |  |
+| `pools` | matriz de [`ConnectionPoolView`](#schema-connectionpoolview) | no |  |
+| `facts` | [`PostgresServerFacts`](#schema-postgresserverfacts), admite null | no |  |
+| `error` | cadena, admite null | no |  |
+| `available` | entero (int32), admite null | no |  |
+| `worstCasePerProcess` | entero (int32) | no |  |
+| `contextIndexConnections` | entero (int32), admite null | no |  |
+| `statesHidden` | booleano | no |  |
 
 ### `PostgresServerFacts` {#schema-postgresserverfacts}
 
 | Propiedad | Tipo | Obligatorio | Descripción |
 |---|---|---|---|
-| `maxConnections` | integer (int32) | no |  |
-| `superuserReservedConnections` | integer (int32) | no |  |
-| `reservedConnections` | integer (int32) | no |  |
-| `clientConnections` | integer (int32) | no |  |
-| `activity` | array of [`ServerActivityRow`](#schema-serveractivityrow) | no |  |
-| `version` | string, nullable | no |  |
+| `maxConnections` | entero (int32) | no |  |
+| `superuserReservedConnections` | entero (int32) | no |  |
+| `reservedConnections` | entero (int32) | no |  |
+| `clientConnections` | entero (int32) | no |  |
+| `activity` | matriz de [`ServerActivityRow`](#schema-serveractivityrow) | no |  |
+| `version` | cadena, admite null | no |  |
 
 ### `ProjectDatabaseView` {#schema-projectdatabaseview}
 
 | Propiedad | Tipo | Obligatorio | Descripción |
 |---|---|---|---|
-| `id` | string (uuid) | sí |  |
-| `projectId` | string | sí |  |
-| `provider` | string | sí |  |
-| `state` | string | sí |  |
-| `location` | string | sí |  |
-| `slot` | integer (int32) | no |  |
-| `fallbackReason` | string, nullable | no |  |
-| `createdAt` | string (date-time) | no |  |
-| `activatedAt` | string (date-time), nullable | no |  |
-| `retiredAt` | string (date-time), nullable | no |  |
-| `retiredReason` | string, nullable | no |  |
-| `lastCheckedAt` | string (date-time), nullable | no |  |
-| `lastCheckHealthy` | boolean, nullable | no |  |
-| `lastCheckMessage` | string, nullable | no |  |
+| `id` | cadena (uuid) | sí |  |
+| `projectId` | cadena | sí |  |
+| `provider` | cadena | sí |  |
+| `state` | cadena | sí |  |
+| `location` | cadena | sí |  |
+| `slot` | entero (int32) | no |  |
+| `fallbackReason` | cadena, admite null | no |  |
+| `createdAt` | cadena (date-time) | no |  |
+| `activatedAt` | cadena (date-time), admite null | no |  |
+| `retiredAt` | cadena (date-time), admite null | no |  |
+| `retiredReason` | cadena, admite null | no |  |
+| `lastCheckedAt` | cadena (date-time), admite null | no |  |
+| `lastCheckHealthy` | booleano, admite null | no |  |
+| `lastCheckMessage` | cadena, admite null | no |  |
 
 ### `ProjectStorageDefaults` {#schema-projectstoragedefaults}
 
 | Propiedad | Tipo | Obligatorio | Descripción |
 |---|---|---|---|
-| `defaultProvider` | string | no |  |
+| `defaultProvider` | cadena | no |  |
 
 ### `ProjectStorageInfo` {#schema-projectstorageinfo}
 
 | Propiedad | Tipo | Obligatorio | Descripción |
 |---|---|---|---|
-| `projectId` | string | sí |  |
+| `projectId` | cadena | sí |  |
 | `provider` | [`StorageProviderKind`](#schema-storageproviderkind) | no |  |
 | `layout` | [`StorageLayout`](#schema-storagelayout) | no |  |
-| `storageId` | string (uuid), nullable | no |  |
-| `state` | string | no |  |
-| `fallbackReason` | string, nullable | no |  |
-| `label` | string | no |  |
+| `storageId` | cadena (uuid), admite null | no |  |
+| `state` | cadena | no |  |
+| `fallbackReason` | cadena, admite null | no |  |
+| `label` | cadena | no |  |
 
 ### `ProjectStorageStatus` {#schema-projectstoragestatus}
 
 | Propiedad | Tipo | Obligatorio | Descripción |
 |---|---|---|---|
-| `projectId` | string | sí |  |
-| `storage` | string | sí |  |
-| `provider` | string | sí |  |
-| `layout` | string | sí |  |
-| `state` | string | sí |  |
-| `healthy` | boolean, nullable | no |  |
-| `healthMessage` | string, nullable | no |  |
-| `lastCheckedAt` | string (date-time), nullable | no |  |
-| `sizeBytes` | integer (int64), nullable | no |  |
-| `location` | string, nullable | no |  |
-| `databaseId` | string (uuid), nullable | no |  |
-| `fallbackReason` | string, nullable | no |  |
-| `activatedAt` | string (date-time), nullable | no |  |
-| `schemaVersion` | integer (int32) | no |  |
-| `indexingRunning` | boolean | no |  |
-| `lastIndexStatus` | string, nullable | no |  |
-| `lastIndexedAt` | string (date-time), nullable | no |  |
-| `migration` | [`StorageJobView`](#schema-storagejobview), nullable | no |  |
-| `sharedCopyDocuments` | integer (int64), nullable | no |  |
-| `chunks` | integer (int64), nullable | no |  |
-| `largeSqliteTier` | integer (int32) | no |  |
+| `projectId` | cadena | sí |  |
+| `storage` | cadena | sí |  |
+| `provider` | cadena | sí |  |
+| `layout` | cadena | sí |  |
+| `state` | cadena | sí |  |
+| `healthy` | booleano, admite null | no |  |
+| `healthMessage` | cadena, admite null | no |  |
+| `lastCheckedAt` | cadena (date-time), admite null | no |  |
+| `sizeBytes` | entero (int64), admite null | no |  |
+| `location` | cadena, admite null | no |  |
+| `databaseId` | cadena (uuid), admite null | no |  |
+| `fallbackReason` | cadena, admite null | no |  |
+| `activatedAt` | cadena (date-time), admite null | no |  |
+| `schemaVersion` | entero (int32) | no |  |
+| `indexingRunning` | booleano | no |  |
+| `lastIndexStatus` | cadena, admite null | no |  |
+| `lastIndexedAt` | cadena (date-time), admite null | no |  |
+| `migration` | [`StorageJobView`](#schema-storagejobview), admite null | no |  |
+| `sharedCopyDocuments` | entero (int64), admite null | no |  |
+| `chunks` | entero (int64), admite null | no |  |
+| `largeSqliteTier` | entero (int32) | no |  |
 
 ### `ServerActivityRow` {#schema-serveractivityrow}
 
 | Propiedad | Tipo | Obligatorio | Descripción |
 |---|---|---|---|
-| `database` | string | sí |  |
-| `applicationName` | string | sí |  |
-| `state` | string | sí |  |
-| `connections` | integer (int32) | sí |  |
+| `database` | cadena | sí |  |
+| `applicationName` | cadena | sí |  |
+| `state` | cadena | sí |  |
+| `connections` | entero (int32) | sí |  |
 
 ### `SqliteDatabaseView` {#schema-sqlitedatabaseview}
 
 | Propiedad | Tipo | Obligatorio | Descripción |
 |---|---|---|---|
-| `file` | string, nullable | no |  |
-| `sizeBytes` | integer (int64), nullable | no |  |
-| `journalMode` | string, nullable | no |  |
-| `busyTimeoutMilliseconds` | integer (int32), nullable | no |  |
-| `commandTimeoutSeconds` | integer (int32) | no |  |
-| `projectDatabases` | integer (int32) | no |  |
-| `projectDirectory` | string, nullable | no |  |
+| `file` | cadena, admite null | no |  |
+| `sizeBytes` | entero (int64), admite null | no |  |
+| `journalMode` | cadena, admite null | no |  |
+| `busyTimeoutMilliseconds` | entero (int32), admite null | no |  |
+| `commandTimeoutSeconds` | entero (int32) | no |  |
+| `projectDatabases` | entero (int32) | no |  |
+| `projectDirectory` | cadena, admite null | no |  |
 
 ### `StorageChangePlan` {#schema-storagechangeplan}
 
 | Propiedad | Tipo | Obligatorio | Descripción |
 |---|---|---|---|
-| `projectId` | string | sí |  |
-| `projectName` | string | sí |  |
+| `projectId` | cadena | sí |  |
+| `projectName` | cadena | sí |  |
 | `current` | [`ProjectStorageInfo`](#schema-projectstorageinfo) | sí |  |
-| `targetProvider` | string | sí |  |
-| `method` | string | sí |  |
-| `canStart` | boolean | no |  |
-| `blockers` | array of string | no |  |
-| `warnings` | array of string | no |  |
+| `targetProvider` | cadena | sí |  |
+| `method` | cadena | sí |  |
+| `canStart` | booleano | no |  |
+| `blockers` | matriz de cadenas | no |  |
+| `warnings` | matriz de cadenas | no |  |
 | `source` | [`KnowledgeCounts`](#schema-knowledgecounts) | sí |  |
-| `estimatedBytes` | integer (int64) | no |  |
-| `freeBytes` | integer (int64), nullable | no |  |
-| `estimatedSeconds` | integer (int32) | no |  |
-| `embeddingModels` | array of string | no |  |
+| `estimatedBytes` | entero (int64) | no |  |
+| `freeBytes` | entero (int64), admite null | no |  |
+| `estimatedSeconds` | entero (int32) | no |  |
+| `embeddingModels` | matriz de cadenas | no |  |
 
 ### `StorageChangeRequest` {#schema-storagechangerequest}
 
 | Propiedad | Tipo | Obligatorio | Descripción |
 |---|---|---|---|
-| `targetProvider` | string, nullable | no |  |
-| `method` | string, nullable | no |  |
-| `confirmed` | boolean | no |  |
-| `confirmProjectName` | string, nullable | no |  |
+| `targetProvider` | cadena, admite null | no |  |
+| `method` | cadena, admite null | no |  |
+| `confirmed` | booleano | no |  |
+| `confirmProjectName` | cadena, admite null | no |  |
 
 ### `StorageConfirmationRequest` {#schema-storageconfirmationrequest}
 
 | Propiedad | Tipo | Obligatorio | Descripción |
 |---|---|---|---|
-| `confirmProjectName` | string, nullable | sí |  |
+| `confirmProjectName` | cadena, admite null | sí |  |
 
 ### `StorageDefaultsResponse` {#schema-storagedefaultsresponse}
 
 | Propiedad | Tipo | Obligatorio | Descripción |
 |---|---|---|---|
-| `defaultProvider` | string | sí |  |
-| `sharedStorageAllowed` | boolean | sí |  |
-| `providers` | array of string | sí |  |
+| `defaultProvider` | cadena | sí |  |
+| `sharedStorageAllowed` | booleano | sí |  |
+| `providers` | matriz de cadenas | sí |  |
 
 ### `StorageJobView` {#schema-storagejobview}
 
 | Propiedad | Tipo | Obligatorio | Descripción |
 |---|---|---|---|
-| `id` | string (uuid) | sí |  |
-| `projectId` | string | sí |  |
-| `method` | string | sí |  |
-| `status` | string | sí |  |
-| `targetProvider` | string | sí |  |
-| `sourceStorageId` | string (uuid), nullable | no |  |
-| `targetStorageId` | string (uuid) | no |  |
-| `progress` | integer (int32) | no |  |
-| `phase` | string, nullable | no |  |
-| `message` | string, nullable | no |  |
-| `error` | string, nullable | no |  |
-| `requestedBy` | string | sí |  |
-| `createdAt` | string (date-time) | no |  |
-| `startedAt` | string (date-time), nullable | no |  |
-| `finishedAt` | string (date-time), nullable | no |  |
-| `validation` | [`StorageValidationReport`](#schema-storagevalidationreport), nullable | no |  |
+| `id` | cadena (uuid) | sí |  |
+| `projectId` | cadena | sí |  |
+| `method` | cadena | sí |  |
+| `status` | cadena | sí |  |
+| `targetProvider` | cadena | sí |  |
+| `sourceStorageId` | cadena (uuid), admite null | no |  |
+| `targetStorageId` | cadena (uuid) | no |  |
+| `progress` | entero (int32) | no |  |
+| `phase` | cadena, admite null | no |  |
+| `message` | cadena, admite null | no |  |
+| `error` | cadena, admite null | no |  |
+| `requestedBy` | cadena | sí |  |
+| `createdAt` | cadena (date-time) | no |  |
+| `startedAt` | cadena (date-time), admite null | no |  |
+| `finishedAt` | cadena (date-time), admite null | no |  |
+| `validation` | [`StorageValidationReport`](#schema-storagevalidationreport), admite null | no |  |
 
 ### `StorageLayout` {#schema-storagelayout}
 
-Tipo: uno de `Shared`, `Dedicated`.
+Tipo: uno de los valores `Shared`, `Dedicated`.
 
 ### `StoragePlanRequest` {#schema-storageplanrequest}
 
 | Propiedad | Tipo | Obligatorio | Descripción |
 |---|---|---|---|
-| `targetProvider` | string, nullable | sí |  |
-| `method` | string, nullable | sí |  |
+| `targetProvider` | cadena, admite null | sí |  |
+| `method` | cadena, admite null | sí |  |
 
 ### `StorageProviderKind` {#schema-storageproviderkind}
 
-Tipo: uno de `Sqlite`, `PostgreSql`.
+Tipo: uno de los valores `Sqlite`, `PostgreSql`.
 
 ### `StorageRevertRequest` {#schema-storagerevertrequest}
 
 | Propiedad | Tipo | Obligatorio | Descripción |
 |---|---|---|---|
-| `storageId` | string (uuid), nullable | sí |  |
-| `confirmProjectName` | string, nullable | sí |  |
+| `storageId` | cadena (uuid), admite null | sí |  |
+| `confirmProjectName` | cadena, admite null | sí |  |
 
 ### `StorageValidationCheck` {#schema-storagevalidationcheck}
 
 | Propiedad | Tipo | Obligatorio | Descripción |
 |---|---|---|---|
-| `name` | string | sí |  |
-| `passed` | boolean | sí |  |
-| `detail` | string | sí |  |
+| `name` | cadena | sí |  |
+| `passed` | booleano | sí |  |
+| `detail` | cadena | sí |  |
 
 ### `StorageValidationReport` {#schema-storagevalidationreport}
 
@@ -878,7 +878,7 @@ Tipo: uno de `Sqlite`, `PostgreSql`.
 |---|---|---|---|
 | `source` | [`KnowledgeCounts`](#schema-knowledgecounts) | sí |  |
 | `target` | [`KnowledgeCounts`](#schema-knowledgecounts) | sí |  |
-| `checks` | array of [`StorageValidationCheck`](#schema-storagevalidationcheck) | no |  |
-| `passed` | boolean | no |  |
+| `checks` | matriz de [`StorageValidationCheck`](#schema-storagevalidationcheck) | no |  |
+| `passed` | booleano | no |  |
 
 {/* END GENERATED API REFERENCE */}

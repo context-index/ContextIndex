@@ -194,7 +194,7 @@ lock file per project makes sure only one of them indexes a project at a time.
 |---|---|
 | <span class="ci-ui">Administrator</span> | Full access, including users, settings and all projects. |
 | <span class="ci-ui">Maintainer</span> | Manages projects with a Manage grant; reads granted projects. |
-| <span class="ci-ui">Reader</span> | Reads granted projects; manages a project only through a Manage grant to one of their identity-provider groups. |
+| <span class="ci-ui">Reader</span> | Reads granted projects and never manages one: the role caps every grant, also Manage grants to their identity-provider groups. |
 
 **Project permission** (grant). Read or manage access to a project (or `*` for all projects) for a user, a role or a group of the
 identity provider.
@@ -205,7 +205,7 @@ identity provider.
 
 ## AI {#ai}
 
-**MCP (Model Context Protocol).** The standard interface coding agents use to call tools. ContextIndex offers 16 read-only tools,
+**MCP (Model Context Protocol).** The standard interface coding agents use to call tools. ContextIndex offers 15 read-only tools,
 locally over **stdio** (`contextindex mcp`, started by the agent) and remotely over **Streamable HTTP** at `/mcp` (API key or OAuth).
 
 **AI chat.** Optional, off by default. Questions about your projects are answered by a local language model from the evidence that

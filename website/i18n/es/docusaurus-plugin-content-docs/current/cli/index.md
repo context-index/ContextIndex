@@ -101,9 +101,9 @@ El analizador es deliberadamente sencillo y no tiene dependencias:
 - **Las opciones desconocidas son errores.** Cada comando acepta únicamente sus propias opciones (además de `--data` y `--help`). Cualquier otra opción, así como una
   opción sin su valor (`--project` al final, `--data` sin un directorio), detiene el comando antes de que realice ninguna acción y muestra
   el texto de uso con el código de salida `2`:
-  <span class="ci-msg">error: Opción desconocida «--projct» para «search». Sus opciones: --project, --mode, --limit.</span>,
-  <span class="ci-msg">error: Opción desconocida «--full»: «mcp» no tiene opciones.</span> o
-  <span class="ci-msg">error: La opción «--project» necesita un valor.</span> Las versiones anteriores ignoraban las opciones desconocidas, por lo que
+  <span class="ci-msg">error: Unknown option '--projct' for 'search'. Its options: --project, --mode, --limit.</span>,
+  <span class="ci-msg">error: Unknown option '--full': 'mcp' has no options.</span> o
+  <span class="ci-msg">error: The option '--project' needs a value.</span> Las versiones anteriores ignoraban las opciones desconocidas, por lo que
   `contextindex index --project shop` indexaba todos los proyectos.
 - `--help` (o `-h`) después de un comando también muestra el texto de uso, con el código de salida `0`.
 - Las opciones pueden aparecer en cualquier posición, antes o después del comando y de sus argumentos.
@@ -139,7 +139,7 @@ PowerShell y bash, un `;` sin entrecomillar finaliza el comando.
 
 `contextindex help`, `contextindex --help` y `contextindex -h` muestran el texto de uso que aparece a continuación y terminan con el código de salida `0`.
 `contextindex` sin un comando también lo muestra, pero termina con el código de salida `1`. Un comando desconocido muestra
-<span class="ci-msg">error: Comando desconocido «&lt;command&gt;».</span> seguido del texto de uso, con el código de salida `2`.
+<span class="ci-msg">error: Unknown command '&lt;command&gt;'.</span> seguido del texto de uso, con el código de salida `2`.
 
 ```text
 ContextIndex command-line tool
@@ -206,13 +206,13 @@ la CLI son:
 | `ContextIndex__DataDirectory` | El directorio de datos (`--data` tiene prioridad). Las referencias `%VARIABLES%` que contenga se expanden. |
 | `CONTEXTINDEX_DATA` | El directorio de datos cuando no se ha establecido ni `--data` ni `ContextIndex__DataDirectory`. |
 | `ContextIndex__Database__Provider` | `Sqlite` o `PostgreSql`. Establecer esta variable (o una cadena de conexión) hace que la base de datos quede «establecida mediante la configuración». |
-| `ContextIndex__Database__ConnectionString` | La base de datos de gestión. Obligatoria para `PostgreSql`; sin ella, la CLI se detiene con <span class="ci-msg">Se requiere una cadena de conexión para PostgreSQL (ContextIndex__Database__ConnectionString).</span> |
+| `ContextIndex__Database__ConnectionString` | La base de datos de gestión. Obligatoria para `PostgreSql`; sin ella, la CLI se detiene con <span class="ci-msg">A connection string is required for PostgreSQL (ContextIndex__Database__ConnectionString).</span> |
 | `ContextIndex__Database__Migrations__BackupDirectory` | Dónde se guardan las copias de seguridad de `backup` y las que realiza `migrate` antes de actualizar (valor predeterminado: `<data>/backups`). |
 | `ContextIndex__Database__Migrations__LockTimeoutSeconds` | Cuánto tiempo espera `migrate` a otro proceso que esté modificando el esquema (valor predeterminado: `120`). |
 | `ContextIndex__DataProtection__CertificatePath`, `ContextIndex__DataProtection__CertificatePassword` | El certificado PFX que cifra el anillo de claves en reposo. Debe ser el mismo que utiliza la aplicación web. |
 | `ContextIndex__Plugins__Enabled` | Debe ser `true` para `plugins install`. |
-| `ContextIndex__AllowedSourceRoots__0`, `__1`, … | Las rutas raíz de origen permitidas con las que `projects add` contrasta las carpetas. |
-| `ContextIndex__Models__DownloadBaseUrl` | Un servidor espejo para `models download`. |
+| `ContextIndex__AllowedSourceRoots__0`, `__1`, … | Las raíces de origen permitidas con las que `projects add` contrasta las carpetas. |
+| `ContextIndex__Models__DownloadBaseUrl` | Una réplica para `models download`. |
 | `CONTEXTINDEX_ADMIN_PASSWORD` | La contraseña para `setup-admin` y `reset-password`, sin solicitarla de forma interactiva. |
 | `Logging__LogLevel__ContextIndex` | Una salida de registros más detallada, por ejemplo, `Information` o `Debug` (de forma predeterminada: solo advertencias y errores). |
 
@@ -253,9 +253,8 @@ web.
 ### Reglas del esquema {#schema-rules}
 
 La mayoría de los comandos pueden **crear** una base de datos nueva y vacía, pero nunca **actualizan** una existente. Si la base de datos fue escrita por una
-versión anterior, se detienen con <span class="ci-msg">El esquema de la base de datos es anterior a esta versión de ContextIndex (&lt;version&gt;; migraciones
-pendientes: &lt;list&gt;). Los comandos habituales nunca actualizan una base de datos existente: ejecute «contextindex migrate» (o inicie el host web)
-primero.</span> Todos los comandos rechazan una base de datos de una versión **más reciente**. Solo `migrate` (y la aplicación web) realiza actualizaciones;
+versión anterior, se detienen con <span class="ci-msg">The database schema is older than this ContextIndex version (&lt;version&gt;; pending migrations:
+&lt;list&gt;). Ordinary commands never upgrade an existing database: run 'contextindex migrate' (or start the web host) first.</span> Todos los comandos rechazan una base de datos de una versión **más reciente**. Solo `migrate` (y la aplicación web) realiza actualizaciones;
 `migrate status` y `backup` funcionan con bases de datos antiguas, nuevas y aún sin inicializar. `mcp` nunca crea ni modifica una base de datos. Encontrará más información
 en [contextindex migrate](./migrate.md).
 
@@ -271,10 +270,10 @@ en [contextindex migrate](./migrate.md).
 
 | Código | Significado |
 |---|---|
-| `0` | Correcto. También: `help`, `--help`, `-h`; una búsqueda sin resultados; `index` cuando todos los proyectos terminaron con el estado *Correcto* o *CompletedWithErrors*. |
+| `0` | Correcto. También: `help`, `--help`, `-h`; una búsqueda sin resultados; `index` cuando todos los proyectos terminaron con el estado *Succeeded* o *CompletedWithErrors*. |
 | `1` | No se ha indicado ningún comando (se muestra el texto de uso). `index`: al menos un proyecto falló, se canceló o estaba siendo indexado por otro proceso. `models verify`: falta un archivo o su suma de comprobación es incorrecta. `models delete`: el modelo no está instalado. `migrate`: no se ha podido comprobar o actualizar la base de datos de un proyecto. |
 | `2` | El comando no se ha podido ejecutar; una línea `error: …` explica el motivo (comando desconocido, opción desconocida u opción sin su valor, argumento ausente, error de validación, usuario o modelo desconocido, migración rechazada, copia de seguridad fallida, otro error de base de datos, un estado de error HTTP de un servidor de descargas, …). `migrate status`: la base de datos es de una versión más reciente. |
-| `3` | **No se ha podido conectar con un servidor** o este no ha respondido a tiempo: el servidor de base de datos PostgreSQL o el servidor de descarga de modelos. Una línea `error:` indica con qué no se ha podido conectar y qué debe comprobar, por ejemplo, <span class="ci-msg">error: No se puede conectar con el servidor de base de datos: …. Compruebe que el servidor está en ejecución y es accesible y revise la configuración de conexión (ContextIndex__Database__ConnectionString o database.json en el directorio de datos); después, vuelva a intentarlo.</span> o <span class="ci-msg">error: Error de red: …. Compruebe la conexión de red y la configuración del proxy (HTTPS_PROXY); después, vuelva a intentarlo.</span> Volver a intentarlo más tarde puede ayudar. |
+| `3` | **No se ha podido conectar con un servidor** o este no ha respondido a tiempo: el servidor de base de datos PostgreSQL o el servidor de descarga de modelos. Una línea `error:` indica con qué no se ha podido conectar y qué debe comprobar, por ejemplo, <span class="ci-msg">error: Cannot reach the database server: …. Check that the server is running and reachable and the connection settings (ContextIndex__Database__ConnectionString, or database.json in the data directory), then try again.</span> o <span class="ci-msg">error: Network error: …. Check the network connection and the proxy settings (HTTPS_PROXY), then try again.</span> Volver a intentarlo más tarde puede ayudar. |
 | `service status` | `3`: instalado pero sin ejecutar; `4`: no instalado (consulte [contextindex service](./service.md#exit-codes)). |
 
 Los errores de red ya no terminan en una excepción no controlada con una traza de pila. Los scripts pueden interpretar `0` como éxito, volver a intentarlo con `3` y leer
@@ -287,7 +286,7 @@ la salida para cualquier otro código.
 - Los cambios que la CLI realiza en **proyectos, modelos y plugins** son visibles para la aplicación web en ejecución: un modelo descargado se utiliza en su siguiente
   ejecución de indexación, y un paquete de plugin instalado aparece en *Administración → Plugins* sin necesidad de reiniciar.
 - Los **cambios del esquema** se ejecutan de forma secuencial mediante un bloqueo (SQLite: `<database file>.schema.lock`; PostgreSQL: un bloqueo consultivo).
-- Con **PostgreSQL**, cada proceso de la CLI tiene sus propias agrupaciones de conexiones. Deje capacidad para ellas en el valor `max_connections` del servidor.
+- Con **PostgreSQL**, cada proceso de la CLI tiene sus propios pools de conexiones. Deje capacidad para ellos en el valor `max_connections` del servidor.
 - Los cambios en las cuentas (`unlock`, `reset-password`), las aceptaciones de licencias de modelos y los cambios en los paquetes de plugins se escriben en el registro de auditoría
   con el actor `cli`.
 

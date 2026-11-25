@@ -5,7 +5,7 @@ description: "سجّل الدخول باستخدام موفّر الهوية ف�
 
 import Screenshot from '@site/src/components/Screenshot';
 
-يتيح ContextIndex للمستخدمين تسجيل الدخول باستخدام موفّر هوية خارجي يدعم **OpenID Connect** (Microsoft Entra ID وKeycloak وOkta وAuth0 وGoogle Workspace وAuthentik وADFS وغيرها). وتستمر الحسابات المحلية في العمل إلى جانبه. يُضبط تسجيل الدخول الموحّد في `appsettings.json` أو باستخدام متغيرات البيئة، ويُطبّق بعد إعادة التشغيل. ولا يُضبط من الواجهة. وتظهر فائدته الأكبر في [الوضع المركزي](./deployment-modes).
+يتيح ContextIndex للمستخدمين تسجيل الدخول باستخدام موفّر هوية خارجي يدعم **OpenID Connect** (Microsoft Entra ID وKeycloak وOkta وAuth0 وGoogle Workspace وAuthentik وADFS وغيرها). وتستمر الحسابات المحلية في العمل إلى جانبه. يُضبط تسجيل الدخول الموحّد في `appsettings.json` أو عبر متغيرات البيئة، لا من الواجهة، ويسري بعد إعادة التشغيل. وتظهر فائدته الأكبر في [الوضع المركزي](./deployment-modes).
 
 <Screenshot
   name="sso/login"
@@ -113,12 +113,12 @@ import Screenshot from '@site/src/components/Screenshot';
 | `login.external-succeeded` | نجح تسجيل الدخول. | |
 | `user.provisioned-external` | أُنشئ حساب عند أول تسجيل دخول (*التفاصيل*: الدور). | |
 
-تعرض **الإدارة ← التشخيص** بند <span class="ci-ui">تسجيل الدخول الخارجي (OIDC)</span> مع نص الزر والجهة المعتمدة، مما يؤكد ما قرأه الخادم من إعداداته. لمزيد من المساعدة: [مشكلات تسجيل الدخول](../troubleshooting/sign-in-problems).
+تعرض صفحة **الإدارة ← التشخيص** بند <span class="ci-ui">تسجيل الدخول الخارجي (OIDC)</span> مع نص الزر والجهة المعتمدة، مما يؤكد ما قرأه الخادم من إعداداته. لمزيد من المساعدة: [مشكلات تسجيل الدخول](../troubleshooting/sign-in-problems).
 
 ## حالات الاستخدام {#use-cases}
 
 - **يمكن لكل من لديه حساب في الشركة القراءة.** أبقِ `AutoProvisionUsers` مفعَّلًا، وامنح مجموعة جميع الموظفين (أو *جميع المشاريع* لدور «قارئ») إذن «قراءة» في [المستخدمون والوصول](./users-and-access#project-permissions).
-- **تحديد المسؤولين حسب المجموعة.** ضع مسؤولي ContextIndex في مجموعة واحدة لدى الموفّر، وأدرجها في `AdministratorGroups`. احتفظ بمسؤول محلي واحد لحالة تعذّر الوصول إلى الموفّر.
+- **تحديد المسؤولين حسب المجموعة.** ضع مسؤولي ContextIndex في مجموعة واحدة لدى الموفّر، وأدرجها في `AdministratorGroups`. واحتفظ بمسؤول محلي واحد تحسّبًا لتعذّر الوصول إلى الموفّر.
 - **المدعوّون فقط.** عيّن `AutoProvisionUsers=false`.
 
 ## صفحات ذات صلة {#related-pages}

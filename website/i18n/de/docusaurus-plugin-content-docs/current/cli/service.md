@@ -176,7 +176,7 @@ Der Dienst verwendet nie das Datenverzeichnis **deines** Benutzerkontos. `instal
   <span class="ci-msg">Your user account's installation in … is NOT used by the service.</span>
 
 Um die Installation bereitzustellen, die du interaktiv erstellt hast, führe den Dienst unter deinem eigenen Konto mit deinem Datenverzeichnis aus oder verschiebe die
-Installation: [Vorhandene Installation](../administration/running-as-a-service.md#existing-installation).
+Installation: [Bestehende Installation](../administration/running-as-a-service.md#existing-installation).
 
 ## Exitcodes {#exit-codes}
 
@@ -189,7 +189,7 @@ Installation: [Vorhandene Installation](../administration/running-as-a-service.m
 
 Die Codes von `status` folgen `systemctl status` und der LSB-Konvention, sodass Skripte sie direkt prüfen können.
 
-## Weiterführende Seiten {#related-pages}
+## Verwandte Seiten {#related-pages}
 
 - [Als Dienst ausführen](../administration/running-as-a-service.md): die Integration in die Dienstverwaltung, die Regeln für das Datenverzeichnis, die
   systemd-Unit und ihre Härtung, GPU-Zugriff und die launchd-Vorlage.

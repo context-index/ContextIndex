@@ -1,6 +1,6 @@
 ---
 title: "contextindex plugins"
-description: "Yönetim → Eklentiler ile aynı doğrulama, imza ilkesi ve denetim günlüğünü kullanarak eklenti paketlerini komut satırından listeleyin, yükleyin, güncelleyin ve kaldırın."
+description: "Yönetim → Eklentiler ile aynı doğrulama, imza ilkesi ve denetim günlüğünü kullanarak eklenti paketlerini komut satırından listeleyin, kurun, güncelleyin ve kaldırın."
 ---
 
 `contextindex plugins`, sunucuya erişimi olan operatörler için *Yönetim → Eklentiler* bölümündeki paket işlemlerini gerçekleştirir:
@@ -19,7 +19,7 @@ Başka bir alt komut kullanıldığında veya bir bağımsız değişken eksik o
 :::danger[Eklentiler ContextIndex'in izinleriyle çalışır]
 
 Eklenti, ContextIndex içinde çalışan ve onun veri dizinine, veritabanına ve kaynaklara erişimini kullanan .NET kodudur. Yalnızca
-güvendiğiniz yayıncıların paketlerini yükleyin. Yükleme işlemi eklentiyi çalıştırmaz: eklenti ancak bir yöneticinin
+güvendiğiniz yayıncıların paketlerini kurun. Kurulum işlemi eklentiyi çalıştırmaz: eklenti ancak bir yöneticinin
 *Yönetim → Eklentiler* altında **onaylamasının** ardından çalışır.
 
 :::
@@ -40,13 +40,13 @@ acme.proto  1.2.0  not-approved  publisher: trusted Acme Corp  acme.proto/Acme.P
 | Durum | Anlamı |
 |---|---|
 | `blocked-by-configuration` | Eklenti yükleme kapalıdır (`ContextIndex:Plugins:Enabled = false`). |
-| `not-approved` | Yüklüdür, yönetici onayı beklemektedir. |
+| `not-approved` | Kuruludur, yönetici onayı beklemektedir. |
 | `changed` | Bir dosya onaylanan dosyadan farklıdır: inceleyin ve yeniden onaylayın. |
 | `approved` | Onaylanmıştır ancak henüz çalıştırılmak üzere yüklenmemiştir. |
 | `active` | Çalıştırılmak üzere yüklenmiştir ve çalışmaktadır. |
 | `failed` | Çalıştırılmak üzere yükleme veya kaydetme başarısız olmuştur; web uygulaması nedenini gösterir. |
 | `requires-restart` | Etkinleştirme veya devre dışı bırakma, yeniden başlatmanın ardından geçerli olur. |
-| `update-available` | Yeni bir sürüm yüklenmiştir; yeni sürüm onaylanana kadar etkin sürüm çalışmaya devam eder. |
+| `update-available` | Yeni bir sürüm kurulmuştur; yeni sürüm onaylanana kadar etkin sürüm çalışmaya devam eder. |
 
 | Yayıncı | Anlamı |
 |---|---|
@@ -58,7 +58,7 @@ acme.proto  1.2.0  not-approved  publisher: trusted Acme Corp  acme.proto/Acme.P
 
 ## plugins install {#plugins-install}
 
-Bir `.cipkg` paketini yükler veya yüklü bir eklentiyi paketin sürümüne **günceller**.
+Bir `.cipkg` paketini kurar veya kurulu bir eklentiyi paketin sürümüne **günceller**.
 
 | Bağımsız değişken / seçenek | Etkisi |
 |---|---|
@@ -86,7 +86,7 @@ Approve it under Administration → Plugins; it runs only after the approval.
 without a restart.</span> Uyarılar ardından stderr üzerinde gösterilir; örneğin <span class="ci-msg">warning: Another copy of this plugin is in the
 plugins directory (&lt;path&gt;); remove it so that only one version can be approved.</span>
 
-### Yükleme hataları {#install-errors}
+### Kurulum hataları {#install-errors}
 
 Tümünde çıkış kodu `2` olur; reddedilen paket denetim günlüğüne kaydedilir.
 
@@ -107,7 +107,7 @@ Tümünde çıkış kodu `2` olur; reddedilen paket denetim günlüğüne kayded
 ## plugins uninstall {#plugins-uninstall}
 
 Eklentinin onaylarını iptal eder, eklentiyi devre dışı bırakır ve klasörünü eklenti dizininin dışına taşır. Lisansı ve korunan verileri
-saklanır; böylece yeniden yükleme, lisanslı bir eklentiyi geri yükler.
+saklanır; böylece yeniden kurulum, lisanslı bir eklentiyi geri getirir.
 
 | Çıktı | Anlamı |
 |---|---|
@@ -140,4 +140,4 @@ contextindex plugins install .\acme-proto-1.2.0.cipkg
 
 - [Eklentiler](../administration/plugins.mdx): web uygulamasında onay, güvenilir yayıncılar ve lisanslar.
 - [Eklenti SDK'sı](../developer-guide/plugin-sdk.md): paket oluşturma ve imzalama (yetkili eklenti geliştiricileri).
-- [CLI başvuru kılavuzu](./index.md).
+- [CLI başvurusu](./index.md).

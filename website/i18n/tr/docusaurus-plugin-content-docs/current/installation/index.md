@@ -3,18 +3,18 @@ title: "Kurulum"
 description: "ContextIndex'i nasıl kuracağınızı seçin: platforma özel sürüm arşivi, Docker, SQLite veya PostgreSQL; neyin nereye kurulduğu."
 ---
 
-ContextIndex, bir arşiv çıkarılarak veya bir konteyner başlatılarak kurulur. Kurulum programı, kayıt defteri girdisi veya
+ContextIndex, bir arşiv çıkarılarak veya bir kapsayıcı başlatılarak kurulur. Kurulum programı, kayıt defteri girdisi veya
 sistem genelinde bir değişiklik yoktur: program bir klasörden oluşur ve sakladığı her şey **veri dizininde** bulunur.
 
 ## Kurulumunuzu seçin {#choose-your-installation}
 
 | Durum | Kurulum | Veritabanı | Mod |
 |---|---|---|---|
-| Kendi Windows bilgisayarınız | [Windows](./installation/windows) | [SQLite](./installation/sqlite) | Local |
-| Kendi Linux iş istasyonunuz | [Linux](./installation/linux) | SQLite | Local |
-| Apple Silicon işlemcili bir Mac | [macOS](./installation/macos) | SQLite | Local |
-| Hızlı bir deneme veya standart olarak konteyner kullanımı | [Docker](./installation/docker) | SQLite | Local |
-| Bir ekip için sunucu | systemd hizmetiyle [Linux](./installation/linux) veya PostgreSQL ek yapılandırmasıyla [Docker](./installation/docker) | [pgvector ile PostgreSQL](./installation/postgresql) | [Central](./administration/deployment-modes) |
+| Kendi Windows bilgisayarınız | [Windows](./installation/windows) | [SQLite](./installation/sqlite) | Yerel |
+| Kendi Linux iş istasyonunuz | [Linux](./installation/linux) | SQLite | Yerel |
+| Apple Silicon işlemcili bir Mac | [macOS](./installation/macos) | SQLite | Yerel |
+| Hızlı bir deneme veya standart olarak kapsayıcı kullanımı | [Docker](./installation/docker) | SQLite | Yerel |
+| Bir ekip için sunucu | systemd hizmetiyle [Linux](./installation/linux) veya PostgreSQL ek yapılandırmasıyla [Docker](./installation/docker) | [pgvector ile PostgreSQL](./installation/postgresql) | [Merkezi](./administration/deployment-modes) |
 
 Tüm kurulumlar aynı özelliklere sahiptir. Yerel yapay zekâ sohbeti için GPU hızlandırması yalnızca Windows x64 ve Linux x64
 sürüm arşivlerinde kullanılabilir (bkz. [Sistem gereksinimleri](./getting-started/system-requirements#gpu-optional)).
@@ -23,8 +23,8 @@ sürüm arşivlerinde kullanılabilir (bkz. [Sistem gereksinimleri](./getting-st
 
 | Bileşen | Konum | Yükseltme sırasında değiştirilir mi? |
 |---|---|---|
-| Program: `web/` (web barındırıcısı) ve `cli/` (komut satırı aracı ve yerel MCP sunucusu) | Arşivi çıkardığınız klasör veya konteyner imajı | evet: her sürüm için yeni bir klasör |
-| Veriler: veritabanları, anahtar halkası, modeller, Git aynaları, eklentiler, yedekler | [Veri dizini](./administration/data-directory) | hayır: yerinde kalır ve yükseltilir |
+| Program: `web/` (web barındırıcısı) ve `cli/` (komut satırı aracı ve yerel MCP sunucusu) | Arşivi çıkardığınız klasör veya kapsayıcı görüntüsü | evet: her sürüm için yeni bir klasör |
+| Veriler: veritabanları, anahtar halkası, modeller, Git yansıları, eklentiler, yedekler | [Veri dizini](./administration/data-directory) | hayır: yerinde kalır ve yükseltilir |
 | PostgreSQL veritabanları (yalnızca PostgreSQL kullanıldığında) | PostgreSQL sunucunuz | hayır: `contextindex migrate --confirm-backup` komutuyla yükseltilir |
 
 Varsayılan veri dizini:
@@ -34,7 +34,7 @@ Varsayılan veri dizini:
 | Windows | `%LOCALAPPDATA%\ContextIndex` |
 | macOS | `~/Library/Application Support/ContextIndex` |
 | Linux | `$XDG_DATA_HOME/contextindex`, aksi durumda `~/.local/share/contextindex` |
-| Docker | Konteyner içindeki `/data` dizini (`contextindex-data` birimi) |
+| Docker | Kapsayıcı içindeki `/data` dizini (`contextindex-data` birimi) |
 
 Varsayılan konum, ContextIndex'i çalıştıran **kullanıcı hesabına** bağlıdır. Başka bir klasör kullanmak için
 `ContextIndex__DataDirectory` (veya `CONTEXTINDEX_DATA`) ortam değişkenini web barındırıcısı **ve** CLI ile MCP sunucusu için ayarlayın veya
@@ -53,7 +53,7 @@ Her sürüm şu dosyaları içerir:
 | `SHA256SUMS.txt` | Sürümdeki her dosyanın SHA-256 sağlama toplamı |
 | `SHA256SUMS.txt.sigstore.json` | `SHA256SUMS.txt` dosyasının anahtarsız Sigstore imzası |
 | `*.spdx.json` | Yazılım bileşen listeleri (SPDX 2.3) |
-| `ContextIndex.Cli.<version>.nupkg`, `ContextIndex.Cli.<rid>.<version>.nupkg` | .NET aracı olarak CLI: bir yönlendirme paketi ve her platform için bir paket (`win-x64`, `linux-x64`, `linux-arm64`, `osx-arm64`). İsteğe bağlıdır, .NET 11 SDK bulunan makineler içindir; bkz. [CLI başvuru kılavuzu](../cli/index.md#net-tool) |
+| `ContextIndex.Cli.<version>.nupkg`, `ContextIndex.Cli.<rid>.<version>.nupkg` | .NET aracı olarak CLI: bir yönlendirme paketi ve her platform için bir paket (`win-x64`, `linux-x64`, `linux-arm64`, `osx-arm64`). İsteğe bağlıdır, .NET 11 SDK bulunan makineler içindir; bkz. [CLI başvurusu](../cli/index.md#net-tool) |
 | `ContextIndex.Plugins.Sdk.<version>.nupkg` | Eklenti SDK'sı (yalnızca eklenti geliştiricileri için) |
 
 Bir arşiv tek bir klasör içerir:
@@ -78,9 +78,9 @@ yerel kitaplıklar ve eklentiler klasörden yüklenir; bu nedenle klasörün bü
 sha256sum -c SHA256SUMS.txt --ignore-missing
 ```
 
-`SHA256SUMS.txt` dosyası, sürüm yayımlama işlem hattı tarafından Sigstore ile anahtarsız olarak imzalanır ve her dosyanın bir derleme kökeni doğrulama beyanı vardır.
-[İndirilen dosyayı doğrulama](./installation/verify-download) sayfasında Windows, macOS ve Linux komutları, cosign ile imza denetimi,
-.NET aracı ve Docker imajı için komutlar bulunur:
+`SHA256SUMS.txt` dosyası, Release işlem hattı tarafından Sigstore ile anahtarsız olarak imzalanır ve her dosyanın bir derleme kökeni tasdiki vardır.
+[İndirilen bir dosyayı doğrulama](./installation/verify-download) sayfasında Windows, macOS ve Linux komutları, cosign ile imza denetimi,
+.NET aracı ve Docker görüntüsü için komutlar bulunur:
 
 ```bash
 gh attestation verify contextindex-<version>-linux-x64.tar.gz --repo context-index/ContextIndex
@@ -91,13 +91,13 @@ gh attestation verify contextindex-<version>-linux-x64.tar.gz --repo context-ind
 macOS ikili dosyaları ad-hoc olarak imzalanmıştır ve noter onayına sahip değildir: karantina özniteliğini kaldırana kadar macOS bu dosyaları engeller (bkz.
 [macOS](./installation/macos#gatekeeper-and-quarantine)). Windows ikili dosyaları Authenticode ile imzalanmamıştır: Windows SmartScreen, bu dosyaları
 ilk kez başlattığınızda uyarı verebilir (bkz. [Windows](./installation/windows#smartscreen)). Her iki uyarı da
-[İndirilen dosyayı doğrulama](./installation/verify-download#windows-smartscreen) sayfasında açıklanmıştır.
+[İndirilen bir dosyayı doğrulama](./installation/verify-download#windows-smartscreen) sayfasında açıklanmıştır.
 
 :::
 
 ## Her kurulumun adımları {#the-steps-of-every-installation}
 
-1. Programı kurun (arşivi çıkarın veya imajı çekin).
+1. Programı kurun (arşivi çıkarın veya görüntüyü çekin).
 2. Web barındırıcısını başlatın ve `http://127.0.0.1:5184` adresini açın.
 3. [İlk çalıştırma kurulumunu](./getting-started/first-run-setup) tamamlayın: veritabanını seçin ve yöneticiyi oluşturun.
 4. İsteğe bağlı: anlamsal arama için embedding modelini indirin (Yapay zekâ → Modeller ve Embedding'ler).
@@ -109,7 +109,7 @@ ilk kez başlattığınızda uyarı verebilir (bkz. [Windows](./installation/win
 
 - [Windows](./installation/windows), [Linux](./installation/linux), [macOS](./installation/macos): sürüm arşivi, başlatma, arka planda çalıştırma, güvenlik duvarı,
   GPU sürücüleri.
-- [Docker ve Docker Compose](./installation/docker): imaj, Compose dosyaları, `.env` değişkenleri, PostgreSQL ek yapılandırması.
-- [İndirilen dosyayı doğrulama](./installation/verify-download): sağlama toplamları, anahtarsız imza, derleme kökeni, SmartScreen ve Gatekeeper.
+- [Docker ve Docker Compose](./installation/docker): görüntü, Compose dosyaları, `.env` değişkenleri, PostgreSQL ek yapılandırması.
+- [İndirilen bir dosyayı doğrulama](./installation/verify-download): sağlama toplamları, anahtarsız imza, derleme kökeni, SmartScreen ve Gatekeeper.
 - [SQLite](./installation/sqlite) ve [pgvector ile PostgreSQL](./installation/postgresql): veritabanları.
 - [Yükseltme](./installation/upgrading), [Yedekleme ve geri yükleme](./installation/backup-and-restore), [Kaldırma](./installation/uninstall).

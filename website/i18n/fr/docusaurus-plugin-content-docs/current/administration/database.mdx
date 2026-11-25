@@ -132,13 +132,13 @@ et de recherche hybride. Cela s'applique aux bases de données de projet et aux 
   le rang : des classements par mots-clés identiques donnent donc des résultats hybrides identiques.
 - **Aucune extension** autre que pgvector n'est nécessaire (pas de `unaccent`).
 
-Mesures sur un corpus de test de 4,000 fragments (texte, identifiants de code, noms contenant des points, chemins, mots allemands, français, polonais, russes et japonais ;
+Mesures sur un corpus de test de 4 000 fragments (texte, identifiants de code, noms contenant des points, chemins, mots allemands, français, polonais, russes et japonais ;
 34 requêtes ; PostgreSQL 18.6 sur la même machine) :
 
 | Recherche par mots-clés PostgreSQL | Avant (version 1 du schéma) | Maintenant (version 2 du schéma) |
 |---|---:|---:|
 | 10 premiers résultats identiques à SQLite (ordre et fragments) | 2 requêtes sur 34 | 34 sur 34 (scores égaux) |
-| Recoupement moyen des 10 premiers résultats avec SQLite | 29.7 % | 100 % |
+| Recoupement moyen des 10 premiers résultats avec SQLite | 29,7 % | 100 % |
 | Même premier résultat que SQLite | 9 sur 34 | 34 sur 34 |
 | Requêtes sans résultat auxquelles SQLite répond | 6 (`muller`, `cafe`, `Привет`, `istanbul`, `v2.3.1`, `Deserialize`) | 0 |
 | Latence à chaud p50 / p95 (60 résultats) | 15–16 / 23–27 ms | 11–20 / 31–36 ms |
@@ -148,7 +148,7 @@ SQLite répond aux mêmes recherches en 2–3 / 8–11 ms. Le calcul des fréque
 **La mise à niveau.** Une base de données PostgreSQL existante nécessite une mise à niveau avec confirmation : sauvegardez-la, puis exécutez `contextindex migrate
 --confirm-backup` (ou définissez `AutomaticUpgrade=Always`), voir [Mise à niveau](../installation/upgrading#knowledge-schema-version-2). Cette
 étape ajoute uniquement les deux colonnes et ne modifie donc que le catalogue : aucune réécriture de table, aucun verrouillage prolongé. Le serveur renseigne ensuite les fragments existants
-en arrière-plan, par lots de 1,000 par transaction (les lectures, les écritures et les autres processus continuent ; un remplissage interrompu reprend), construit l'index GIN
+en arrière-plan, par lots de 1 000 par transaction (les lectures, les écritures et les autres processus continuent ; un remplissage interrompu reprend), construit l'index GIN
 avec `CREATE INDEX CONCURRENTLY` et exécute `ANALYZE`. Jusqu'à la fin de l'opération, la recherche par mots-clés continue d'utiliser l'ancienne colonne avec le nouveau
 classement : la recherche fonctionne donc pendant toute l'opération. Une base de données vide reçoit l'index immédiatement. Les bases SQLite enregistrent la version 2 sans aucune modification.
 
@@ -161,7 +161,7 @@ classement : la recherche fonctionne donc pendant toute l'opération. Une base 
 | <span class="ci-msg">La base de gestion est définie par la configuration (appsettings ou variables d'environnement) et ne peut pas être modifiée ici.</span> | Voir ci-dessus. | Modifiez la configuration. |
 | <span class="ci-msg">Saisissez une chaîne de connexion ou utilisez la connexion PostgreSQL enregistrée avec un nom de base.</span> | Ni chaîne de connexion ni nom de base de données. | Saisissez l'un des deux. |
 | <span class="ci-msg">La connexion enregistrée ne peut servir que pour PostgreSQL.</span> | Requête API avec SQLite et la connexion enregistrée. | |
-| <span class="ci-ui">PostgreSQL ne fait pas partie de cette installation. Déployez l'assembly du fournisseur PostgreSQL avec l'hôte pour l'activer.</span> | Une version compilée sans le fournisseur PostgreSQL. | Utilisez les packages standard. |
+| <span class="ci-ui">PostgreSQL ne fait pas partie de cette installation. Déployez l'assembly du fournisseur PostgreSQL avec l'hôte pour l'activer.</span> | Une version compilée sans le fournisseur PostgreSQL. | Utilisez les paquets standard. |
 | Les erreurs de connexion du test (hôte introuvable, échec de l'authentification, pgvector absent …) | | Voir [Ce que vérifie Tester la connexion](../getting-started/first-run-setup#what-test-connection-checks), [Connexion PostgreSQL](../troubleshooting/postgresql-connection) et [pgvector n'est pas disponible](../troubleshooting/pgvector-not-available). |
 
 ## Cas d'utilisation {#use-cases}
@@ -171,7 +171,7 @@ classement : la recherche fonctionne donc pendant toute l'opération. Une base 
 - **Projets volumineux sur SQLite.** Conservez la base de données de gestion et déplacez uniquement les projets volumineux vers PostgreSQL avec *Changer de base de données* sur
   leur page de projet ; voir [Connexions aux bases de données](./database-connections).
 
-## Pages associées {#related-pages}
+## Pages connexes {#related-pages}
 
 - [Connexions aux bases de données](./database-connections) : le serveur PostgreSQL pour les bases de données de projet.
 - [Configuration au premier démarrage](../getting-started/first-run-setup).

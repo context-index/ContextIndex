@@ -3,8 +3,8 @@ title: "contextindex projects"
 description: "Listar, criar e remover projetos a partir da linha de comandos: especificação de pastas, agendamentos, mensagens de validação e exemplos."
 ---
 
-`contextindex projects` gere projetos sem a aplicação Web: para configurações por script, contentores e servidores sem navegador. A
-aplicação Web mostra imediatamente os projetos criados aqui e disponibiliza todas as definições que a CLI não tem (descrições, ligações, extensões,
+`contextindex projects` gere projetos sem a aplicação web: para configurações por script, contentores e servidores sem navegador. A
+aplicação web mostra imediatamente os projetos criados aqui e disponibiliza todas as definições que a CLI não tem (descrições, ligações, extensões,
 exclusões, armazenamento, permissões).
 
 ```text
@@ -37,9 +37,9 @@ Cria um projeto no armazenamento de projetos predefinido da instalação (*Admin
 | Argumento / opção | Predefinição | Efeito |
 |---|---|---|
 | `<id>` | obrigatório | O id do projeto: 1–63 letras minúsculas, dígitos, `-` ou `_`, começando por uma letra ou um dígito. As maiúsculas são convertidas em minúsculas (`Shop` torna-se `shop`). Não pode ser alterado posteriormente. |
-| `--name <name>` | o id | O nome apresentado, com 1–120 caracteres. |
-| `--schedule <mode>` | `Inherit` | `Inherit` (o agendamento predefinido nas definições), `Manual`, `Interval` ou `Watch`. Não distingue maiúsculas de minúsculas; um valor desconhecido torna-se `Inherit` sem qualquer mensagem. Com `Interval`, o intervalo é o intervalo predefinido nas definições; altere-o na aplicação Web. |
-| `--folder <spec>` | nenhuma | Uma pasta de origem; repita a opção para adicionar mais pastas (no máximo 64). Pode criar um projeto sem pastas e completá-lo na aplicação Web. |
+| `--name <name>` | o id | O nome a apresentar, com 1–120 caracteres. |
+| `--schedule <mode>` | `Inherit` | `Inherit` (o agendamento predefinido nas definições), `Manual`, `Interval` ou `Watch`. Não distingue maiúsculas de minúsculas; um valor desconhecido torna-se `Inherit` sem qualquer mensagem. Com `Interval`, o intervalo é o intervalo predefinido nas definições; altere-o na aplicação web. |
+| `--folder <spec>` | nenhuma | Uma pasta de origem; repita a opção para adicionar mais pastas (no máximo 64). Pode criar um projeto sem pastas e completá-lo na aplicação web. |
 
 ### A especificação da pasta {#the-folder-specification}
 
@@ -53,7 +53,7 @@ name=path[;kind=documentation|code|mixed][;ref=branch][;remote=url][;scope=local
 | `kind=` | `documentation` | `documentation`, `code` ou `mixed`. |
 | `ref=` | – | Uma branch, tag ou commit: indexa essa referência a partir dos objetos Git (modo Git `Ref`), nunca a árvore de trabalho. |
 | `remote=` | – | Um URL de repositório remoto (`https://`, `ssh://` ou `git@host:path`, sem credenciais): o ContextIndex mantém um espelho privado no diretório de dados e indexa a referência (modo Git `RemoteMirror`). Requer um `ref=` (antes ou depois desta parte). |
-| `scope=` | `local` | `local` ou `approved`. As fontes aprovadas são as que os agentes recebem com `approvedOnly=true`. |
+| `scope=` | `local` | `local` ou `approved`. As origens aprovadas são as que os agentes recebem com `approvedOnly=true`. |
 | `git=` | deduzido, ver abaixo | O modo Git explícito: `Auto`, `WorkingTree`, `Ref`, `RemoteMirror` ou `None` (sistema de ficheiros simples, mesmo dentro de um repositório). |
 
 As partes são separadas por `;`, os espaços em redor são removidos e os valores não distinguem maiúsculas de minúsculas (exceto nomes, caminhos, referências e
@@ -67,10 +67,10 @@ da sua ordem:
 
 Assim, `ref=main;remote=<url>` e `remote=<url>;ref=main` correspondem ao mesmo espelho remoto. (As versões anteriores aplicavam as partes da esquerda para a
 direita, e a última das partes `ref=` e `remote=` determinava o modo.) Os padrões de inclusão e exclusão, o tamanho máximo dos ficheiros e o tratamento de `.gitignore`
-mantêm as respetivas predefinições; altere-os na aplicação Web.
+mantêm as respetivas predefinições; altere-os na aplicação web.
 
 Em caso de sucesso: <span class="ci-msg">Project '&lt;id&gt;' created with &lt;n&gt; folder(s).</span> O projeto ainda não está indexado: execute
-[`contextindex index <id>`](./index-command.md) ou deixe que o respetivo agendamento o faça na aplicação Web.
+[`contextindex index <id>`](./index-command.md) ou deixe que o respetivo agendamento o faça na aplicação web.
 
 ### Mensagens de validação {#validation-messages}
 
@@ -103,7 +103,7 @@ Outros erros:
 | <span class="ci-msg">error: Folder '&lt;spec&gt;': '&lt;key&gt;=' is given twice.</span> | Uma parte aparece duas vezes. |
 | <span class="ci-msg">error: Folder '&lt;spec&gt;': unknown part '&lt;key&gt;='. Use kind=, ref=, remote=, scope= or git= (…).</span> | Uma parte escrita incorretamente. |
 | <span class="ci-msg">error: Folder '&lt;spec&gt;': '&lt;value&gt;' is not a valid kind= value. Use one of: documentation, code, mixed.</span> | Um valor de `kind=` desconhecido; o mesmo aplica-se a `scope=` (`local, approved`) e a `git=` (`Auto, WorkingTree, Ref, RemoteMirror, None`). |
-| Uma mensagem da política de fontes, por exemplo <span class="ci-msg">Network (UNC) paths are only accepted under an explicitly allowed UNC root. …</span> | O caminho está fora das raízes de origem permitidas (`ContextIndex__AllowedSourceRoots__*`), é um caminho de dispositivo, uma ligação quebrada ou o próprio diretório de dados, ou o anfitrião remoto não é permitido (`ContextIndex__Git__AllowedRemoteHosts__*`). A mensagem indica a entrada de configuração que o permitiria. Consulte [Reforço da segurança](../administration/security-hardening.md). |
+| Uma mensagem da política de origens, por exemplo <span class="ci-msg">Network (UNC) paths are only accepted under an explicitly allowed UNC root. …</span> | O caminho está fora das raízes de origem permitidas (`ContextIndex__AllowedSourceRoots__*`), é um caminho de dispositivo, uma ligação quebrada ou o próprio diretório de dados, ou o anfitrião remoto não é permitido (`ContextIndex__Git__AllowedRemoteHosts__*`). A mensagem indica a entrada de configuração que o permitiria. Consulte [Reforço da segurança](../administration/security-hardening.md). |
 
 ## projects remove {#projects-remove}
 

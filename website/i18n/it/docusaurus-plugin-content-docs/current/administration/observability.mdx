@@ -45,7 +45,7 @@ la pagina mostra <span class="ci-msg">Impossibile caricare le impostazioni di os
 1. **Questa pagina.** Dopo il primo salvataggio da parte di un amministratore, si applicano le impostazioni della pagina. La scheda di stato indica <span class="ci-ui">Si applicano le impostazioni di questa pagina. I valori lasciati vuoti qui (endpoint, protocollo, header) provengono dalle variabili d'ambiente OTEL_EXPORTER_OTLP_*.</span>
 2. **Configurazione** (`ContextIndex:Observability` in `appsettings.json` o le variabili d'ambiente `ContextIndex__Observability__…`)
    si applica fino al primo salvataggio in questa pagina: <span class="ci-ui">Nessuna impostazione ancora salvata qui: si applica la configurazione (ContextIndex:Observability e le variabili d'ambiente OTEL_EXPORTER_OTLP_*). Il salvataggio di questa pagina la sostituisce.</span> Le chiavi sono
-   elencate nella [guida di riferimento alla configurazione](./configuration-reference).
+   elencate nel [riferimento della configurazione](./configuration-reference).
 3. **Le variabili standard di OpenTelemetry** forniscono i valori lasciati vuoti: `OTEL_EXPORTER_OTLP_ENDPOINT` quando non è impostato alcun endpoint,
    `OTEL_EXPORTER_OTLP_PROTOCOL` quando il protocollo è *Automatico*, `OTEL_EXPORTER_OTLP_HEADERS` quando non sono memorizzati header,
    `OTEL_METRIC_EXPORT_INTERVAL` (millisecondi) come intervallo prima del primo salvataggio, `OTEL_SERVICE_NAME` (valore predefinito `contextindex`) e
@@ -77,7 +77,7 @@ continuano quindi a funzionare senza dover aprire questa pagina: metriche e trac
 4. <span class="ci-ui">Ultima esportazione riuscita</span>.
 5. <span class="ci-ui">Ultimo errore</span>: il messaggio del componente di esportazione (connessione rifiutata, 401, TLS, timeout), visualizzato finché l'esportazione non riesce.
 
-Se tutte le esportazioni degli ultimi cinque minuti sono fallite, compare anche un avviso *Esportazione della telemetria non riuscita* nella
+Se tutte le esportazioni degli ultimi cinque minuti sono fallite, compare anche un avviso *Telemetry export failing* nella
 [campanella delle notifiche](../user-guide/interface); scompare alla successiva esportazione riuscita.
 
 La scheda <span class="ci-ui">Archivio dei log</span> mostra <span class="ci-ui">Memorizzazione dei log attiva</span>, <span class="ci-ui">L'archivio dei log è disattivato.</span> o <span class="ci-ui">La cartella dei log non è scrivibile</span>, la <span class="ci-ui">Cartella dei log</span>, per ciascun log
@@ -232,7 +232,7 @@ Importa la dashboard in qualsiasi installazione di Grafana con **Dashboard → N
 
 ### Grafana Cloud (piano gratuito) {#grafana-cloud}
 
-1. Nel portale Grafana Cloud apri il tuo stack → **OpenTelemetry** → *Configura*: annota l'endpoint OTLP
+1. Nel portale Grafana Cloud apri il tuo stack → **OpenTelemetry** → *Configure*: annota l'endpoint OTLP
    (`https://otlp-gateway-<region>.grafana.net/otlp`) e l'id dell'istanza, poi crea un token di accesso.
 2. In **Amministrazione → Osservabilità**: <span class="ci-ui">Endpoint OTLP</span> = quell'URL, <span class="ci-ui">Protocollo</span>
    <span class="ci-ui">HTTP (protobuf)</span>, <span class="ci-ui">Nuovi header</span> `Authorization=Basic <base64 of "instanceId:token">`,
@@ -255,7 +255,7 @@ sostituire il Collector (`deploy/grafana/alloy/config.alloy`).
 
 ### Senza Docker {#without-docker}
 
-Installa Prometheus, Loki, Tempo e Grafana come servizi (tramite i pacchetti o gli archivi delle versioni di ciascun progetto) con i file di configurazione
+Installa Prometheus, Loki, Tempo e Grafana come servizi (tramite i pacchetti o gli archivi di rilascio di ciascun progetto) con i file di configurazione
 di `deploy/grafana`, quindi esegui uno dei seguenti comandi:
 
 ```bash
@@ -299,10 +299,9 @@ dashboard mostra le tracce, le metriche e i log dell'host web senza dover aprire
 />
 
 1. <span class="ci-ui">Memorizza i log</span> (attivo per impostazione predefinita). <span class="ci-ui">La console, il Windows Event Log e journald ricevono il log come prima in ogni caso.</span>
-2. <span class="ci-ui">Cartella dei log</span>: <span class="ci-ui">Vuoto: la cartella dei log nella directory dei dati. Una cartella locale, un'unità
+2. <span class="ci-ui">Cartella dei log</span>: <span class="ci-ui">Vuoto: la cartella dei log della directory dei dati. Una cartella locale, un'unità
    mappata o una condivisione UNC (`\\server\logs\contextindex`). Se non è scrivibile, viene usata la cartella predefinita e viene mostrato un
-   avviso.</span> Il percorso deve essere assoluto: <span class="ci-msg">Inserisci un percorso assoluto (ad esempio `D:\logs`,
-   `/var/log/contextindex` o `\\server\logs`).</span>
+   avviso.</span> Il percorso deve essere assoluto: <span class="ci-msg">Inserire un percorso assoluto (ad esempio `D:\logs`, `/var/log/contextindex` o `\\server\logs`).</span>
 3. <span class="ci-ui">Livello minimo</span> (predefinito Information): <span class="ci-ui">Le voci al di sotto di questo livello non vengono memorizzate. Le voci di sicurezza vengono sempre memorizzate.</span>
 4. <span class="ci-ui">Ruota a</span> (1–1024 MB, predefinito 32): <span class="ci-ui">Un file viene chiuso e compresso a questa dimensione e a mezzanotte (UTC).</span>
 5. <span class="ci-ui">Avvisa sotto</span> (predefinito 2048 MB): <span class="ci-ui">Spazio libero del volume della cartella dei log al di sotto del quale viene generato un avviso (0 = disattivato).</span>
@@ -331,19 +330,19 @@ tuoi backup quando i log devono essere conservati e concedi all'account del serv
 
 ## Audit {#audit}
 
-Ogni salvataggio, modifica delle intestazioni e test viene registrato nel [registro di audit](./security-and-audit) con l'utente, il canale e l'indirizzo
+Ogni salvataggio, modifica degli header e test viene registrato nel [registro di audit](./security-and-audit) con l'utente, il canale e l'indirizzo
 del client, e gli amministratori ricevono una notifica come per le altre modifiche amministrative:
 
 | Azione | Dati registrati |
 |---|---|
-| `observability.settings-updated` | Le impostazioni, con ogni modifica nel formato `old → new` (mai i valori delle intestazioni). |
-| `observability.headers-stored` / `observability.headers-removed` | Intestazioni archiviate in forma crittografata o rimosse; solo i nomi. |
+| `observability.settings-updated` | Le impostazioni, con ogni modifica nel formato `old → new` (mai i valori degli header). |
+| `observability.headers-stored` / `observability.headers-removed` | Header memorizzati in forma crittografata o rimossi; solo i nomi. |
 | `observability.short-interval-confirmed` | È stato confermato un intervallo inferiore a 5 secondi (vecchio → nuovo). |
 | `observability.connection-tested` | Un test: endpoint, protocollo e risultato per ciascun segnale. |
 | `logs.auto-delete-enabled` | È stata attivata l'eliminazione automatica dei file di log (con doppia conferma). |
 
 L'API HTTP espone `GET` e `PUT /api/v1/admin/observability` e `POST /api/v1/admin/observability/test`
-([Riferimento API](../http-api/reference/observability)); anche qui i valori delle intestazioni sono di sola scrittura.
+([Riferimento API](../http-api/reference/observability)); anche qui i valori degli header sono di sola scrittura.
 
 ## Pagine correlate {#related-pages}
 

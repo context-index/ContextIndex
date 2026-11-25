@@ -13,13 +13,13 @@ Como ler esta página e os exemplos de `curl`: [Referência da API](../reference
 
 | Endpoint | Resumo | Acesso |
 |---|---|---|
-| [`GET /api/v1/account/api-keys`](#get-account-api-keys) | Lista as chaves de API de quem faz o pedido (administradores: todas as chaves com all=true). | Sessão |
-| [`POST /api/v1/account/api-keys`](#post-account-api-keys) | Cria uma chave de API apenas de leitura. O segredo é devolvido uma única vez. | Sessão |
-| [`DELETE /api/v1/account/api-keys/{id}`](#delete-account-api-keys-id) | Revoga imediatamente uma chave de API. | Sessão |
+| [`GET /api/v1/account/api-keys`](#get-account-api-keys) | Listar as chaves de API do autor do pedido (administradores: todas as chaves com all=true). | Sessão |
+| [`POST /api/v1/account/api-keys`](#post-account-api-keys) | Criar uma chave de API só de leitura. O segredo é devolvido uma única vez. | Sessão |
+| [`DELETE /api/v1/account/api-keys/{id}`](#delete-account-api-keys-id) | Revogar imediatamente uma chave de API. | Sessão |
 
 ## `GET /api/v1/account/api-keys` {#get-account-api-keys}
 
-Lista as chaves de API de quem faz o pedido (administradores: todas as chaves com all=true).
+Listar as chaves de API do autor do pedido (administradores: todas as chaves com all=true).
 
 | | |
 |---|---|
@@ -31,13 +31,13 @@ Lista as chaves de API de quem faz o pedido (administradores: todas as chaves co
 
 | Nome | Localização | Tipo | Obrigatório | Predefinição | Descrição |
 |---|---|---|---|---|---|
-| `all` | consulta | booleano | não | `false` | Administradores: lista as chaves de todos os utilizadores em vez de apenas as suas. |
+| `all` | consulta | booleano | não | `false` | Administradores: listar as chaves de todos os utilizadores em vez de apenas as suas. |
 
 **Respostas**
 
 | Estado | Significado | Corpo |
 |---|---|---|
-| `200` | OK | `application/json`: matriz de [`ApiKeyResponse`](#schema-apikeyresponse) |
+| `200` | OK | `application/json`: array de [`ApiKeyResponse`](#schema-apikeyresponse) |
 | `400` | Pedido inválido | `application/problem+json`: [detalhes do problema](../errors#the-format) |
 | `401` | Não autorizado | `application/problem+json`: [detalhes do problema](../errors#the-format) |
 | `403` | Proibido | `application/problem+json`: [detalhes do problema](../errors#the-format) |
@@ -53,7 +53,7 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 ## `POST /api/v1/account/api-keys` {#post-account-api-keys}
 
-Cria uma chave de API apenas de leitura. O segredo é devolvido uma única vez.
+Criar uma chave de API só de leitura. O segredo é devolvido uma única vez.
 
 | | |
 |---|---|
@@ -66,7 +66,7 @@ Cria uma chave de API apenas de leitura. O segredo é devolvido uma única vez.
 
 | Nome | Localização | Tipo | Obrigatório | Predefinição | Descrição |
 |---|---|---|---|---|---|
-| `X-Requested-With` | cabeçalho | string, um dos valores de `ContextIndex` | sim | `ContextIndex` | Proteção CSRF da sessão do navegador: os pedidos que alteram o estado têm de enviar exatamente este cabeçalho e valor (preenchidos aqui). |
+| `X-Requested-With` | cabeçalho | cadeia de caracteres, um dos valores `ContextIndex` | sim | `ContextIndex` | Proteção CSRF da sessão do navegador: os pedidos que alteram o estado têm de enviar exatamente este cabeçalho e este valor (pré-preenchido aqui). |
 
 **Corpo do pedido** (obrigatório)
 
@@ -74,7 +74,7 @@ Cria uma chave de API apenas de leitura. O segredo é devolvido uma única vez.
 |---|---|
 | `application/json` | [`CreateApiKeyRequest`](#schema-createapikeyrequest) |
 
-Exemplo (chave para um pipeline de CI, um projeto, 90 dias):
+Exemplo (Chave para um pipeline de CI, um projeto, 90 dias):
 
 ```json
 {
@@ -110,7 +110,7 @@ curl -X POST \
 
 ## `DELETE /api/v1/account/api-keys/{id}` {#delete-account-api-keys-id}
 
-Revoga imediatamente uma chave de API.
+Revogar imediatamente uma chave de API.
 
 | | |
 |---|---|
@@ -123,8 +123,8 @@ Revoga imediatamente uma chave de API.
 
 | Nome | Localização | Tipo | Obrigatório | Predefinição | Descrição |
 |---|---|---|---|---|---|
-| `id` | caminho | string (uuid) | sim |  | ID da chave de API (ID na lista de chaves; não o segredo). |
-| `X-Requested-With` | cabeçalho | string, um dos valores de `ContextIndex` | sim | `ContextIndex` | Proteção CSRF da sessão do navegador: os pedidos que alteram o estado têm de enviar exatamente este cabeçalho e valor (preenchidos aqui). |
+| `id` | caminho | cadeia de caracteres (uuid) | sim |  | ID da chave de API (id na lista de chaves; não é o segredo). |
+| `X-Requested-With` | cabeçalho | cadeia de caracteres, um dos valores `ContextIndex` | sim | `ContextIndex` | Proteção CSRF da sessão do navegador: os pedidos que alteram o estado têm de enviar exatamente este cabeçalho e este valor (pré-preenchido aqui). |
 
 **Respostas**
 
@@ -148,39 +148,39 @@ curl -X DELETE \
 
 ## Esquemas {#schemas}
 
-Os objetos JSON dos pedidos e das respostas nesta página. Os nomes das propriedades seguem a convenção `camelCase`; as propriedades cujo valor é `null` são omitidas das respostas.
+Os objetos JSON dos pedidos e das respostas desta página. Os nomes das propriedades usam `camelCase`; as propriedades cujo valor é `null` são omitidas das respostas.
 
 ### `ApiKeyResponse` {#schema-apikeyresponse}
 
 | Propriedade | Tipo | Obrigatório | Descrição |
 |---|---|---|---|
-| `id` | string (uuid) | sim |  |
-| `name` | string | sim |  |
-| `prefix` | string | sim |  |
-| `ownerUserId` | string | sim |  |
-| `projectIds` | matriz de strings | sim |  |
-| `createdAt` | string (date-time) | sim |  |
-| `expiresAt` | string (date-time), anulável | sim |  |
-| `lastUsedAt` | string (date-time), anulável | sim |  |
-| `revokedAt` | string (date-time), anulável | sim |  |
+| `id` | cadeia de caracteres (uuid) | sim |  |
+| `name` | cadeia de caracteres | sim |  |
+| `prefix` | cadeia de caracteres | sim |  |
+| `ownerUserId` | cadeia de caracteres | sim |  |
+| `projectIds` | array de cadeias de caracteres | sim |  |
+| `createdAt` | cadeia de caracteres (date-time) | sim |  |
+| `expiresAt` | cadeia de caracteres (date-time), anulável | sim |  |
+| `lastUsedAt` | cadeia de caracteres (date-time), anulável | sim |  |
+| `revokedAt` | cadeia de caracteres (date-time), anulável | sim |  |
 
 ### `CreateApiKeyRequest` {#schema-createapikeyrequest}
 
 | Propriedade | Tipo | Obrigatório | Descrição |
 |---|---|---|---|
-| `name` | string | sim |  |
-| `projectIds` | matriz de strings, anulável | sim |  |
+| `name` | cadeia de caracteres | sim |  |
+| `projectIds` | array de cadeias de caracteres, anulável | sim |  |
 | `expiresInDays` | inteiro (int32), anulável | sim |  |
 
 ### `CreatedApiKeyResponse` {#schema-createdapikeyresponse}
 
 | Propriedade | Tipo | Obrigatório | Descrição |
 |---|---|---|---|
-| `id` | string (uuid) | sim |  |
-| `name` | string | sim |  |
-| `prefix` | string | sim |  |
-| `secret` | string | sim |  |
-| `expiresAt` | string (date-time), anulável | sim |  |
-| `projectIds` | matriz de strings | sim |  |
+| `id` | cadeia de caracteres (uuid) | sim |  |
+| `name` | cadeia de caracteres | sim |  |
+| `prefix` | cadeia de caracteres | sim |  |
+| `secret` | cadeia de caracteres | sim |  |
+| `expiresAt` | cadeia de caracteres (date-time), anulável | sim |  |
+| `projectIds` | array de cadeias de caracteres | sim |  |
 
 {/* END GENERATED API REFERENCE */}

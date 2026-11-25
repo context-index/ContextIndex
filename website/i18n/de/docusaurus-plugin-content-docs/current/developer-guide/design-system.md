@@ -90,7 +90,7 @@ erneut in ihren exakten Pixelgrössen. Die Dokumentationswebsite verwendet Kopie
 | Eingaben | `TextField`, `NumberField`, `Select`/`SelectOption`, `Checkbox` (auch als Schalter), `RadioCards`, `SegmentedControl`, `TabBar`, `Tabs`/`TabPanel`, `FilterChip`, `SearchField`, `PathInput` |
 | Daten | `DataTable` mit `SortHeader` und `Pagination` (10/25/50), `RowActions`/`RowAction` und `Truncated` ([responsive Tabellen](#responsive-tables)), `BarChart`, `LineChart` (`ChartSeries`, `ChartPoint`), `StackedBar` (`StackSegment`), `Sparkline`, `ActivityList` |
 | Code und Belege | `CodeBlock`, `CopyButton`, `SourceRef`, `SearchResultCard`, `EvidencePanel`, `TokenBudgetMeter`, `Stepper` |
-| Graph | `DependencyGraph`: Knotenschaltflächen über SVG-Kanten, Stile für den Gewissheitsgrad (verifiziert, dokumentiert, abgeleitet, unbekannt), Zoomen, Einpassen und Verschieben, eine Liste als Ersatz unter 720 px |
+| Graph | `DependencyGraph`: Knotenschaltflächen über SVG-Kanten, Stile für den Sicherheitsgrad (verifiziert, dokumentiert, abgeleitet, unbekannt), Zoomen, Einpassen und Verschieben, eine Liste als Ersatz unter 720 px |
 | Überlagerungen und Rückmeldungen | `Dialog` (natives `<dialog>`; Grössen `Small`, `Medium`, `Large` und `Wide`, ein Master-Detail-Dialog, der fast den ganzen Viewport ausfüllt und dessen Bereiche unabhängig scrollen, Vollbild unter 900 px), `ConfirmService` mit `ConfirmHost`, `ToastService` mit `ToastHost`, `Drawer`, `Menu`/`MenuItem` |
 | Validierung | `ErrorSummary` (`ValidationIssue`, `ValidationField`), `Section ErrorCount`, `Stepper Invalid`, Feld-`Error` mit `Id` |
 | KI-Chat (`Components/Shared/Chat`) | `ChatAnswer`, `ChatSources`, `ChatOptionRow`, `ChatUsageView`, `ChatMemoryEditor`, `DownloadRow`, `ModelCapabilityBadges`, `ChatThinkToggle`, `ChatThinkHint`, `ChatModelChip`, `ChatModelPicker` (eine ARIA-Listbox mit Pfeiltasten, Home/End, Auswahl durch Tippen und `aria-activedescendant`, unter 720 px ein Panel am unteren Bildschirmrand), `ModelCapabilityIcons`, `HfHitCard`, `HfDetailsPane` |
@@ -167,7 +167,7 @@ Administratorseite `/ui-kit` zeigt jede Animation, live und mit reduzierter Bewe
 |---|---|---|---|
 | A1 | `IndexScan` | Allgemeines Laden: Die Indexlinien werden eingezeichnet | Laden von Seiten und Abschnitten (`Block`), erstes Laden nach der Anmeldung (`Routes` *Autorisierung*), weitere Zeilen eines Dokuments, ein Download während der Überprüfung |
 | A2 | `FrameSweep` | Beschäftigte Schaltfläche / kurze Wartezeit im Textfluss | `Button Loading` (einfarbig, in der Farbe der Schaltfläche; auch die Protokoll-E-Mail, Exporte und Anmeldemethoden), die Absenden-Schaltfläche der statischen Kontoseiten nach einem Post (Anmeldung, zweiter Faktor, Anmeldelink, Wiederherstellung, Einrichtung: `js/motion.js` kopiert `#ci-busy-mark` aus dem Layout), Pfadprüfungen, *Suche läuft…* der globalen Suche, die Chat-Warteschlange, Laden von Modellen und Tool-Abfragen |
-| A3 | `Breathe` | Live / fehlerfrei | Live-Ansicht des Systemmonitors, Live-Anzeige neuer Einträge in Protokolle, Observability *Export aktiv*, ein Projekt im Überwachungsmodus (*Überwacht Änderungen*), der entfernte MCP-Endpunkt (*Wartet auf MCP-Clients*) |
+| A3 | `Breathe` | Live / fehlerfrei | Live-Ansicht des Systemmonitors, Live-Anzeige neuer Einträge in Protokolle, Observability *Export aktiv*, ein Projekt im Überwachungsmodus (*Überwacht Änderungen*), der Remote-MCP-Endpunkt (*Wartet auf MCP-Clients*) |
 | A4 | `Orbit` | Hintergrundaktivität | `StatusChip Running` (Indizierungsläufe, auch geplante; ladende Modellinstanzen) |
 | A5 | `SparkMorph` | Eine Antwort beginnt | Der Avatar der gerade geschriebenen Antwort: Der Markenpunkt verwandelt sich in das Funkeln des Assistenten und pulsiert dann |
 | A6 | `Assemble` | App-Start | Die Ersteinrichtung, während der Server mit der gewählten Datenbank neu startet |
@@ -197,7 +197,7 @@ Administratorseite `/ui-kit` zeigt jede Animation, live und mit reduzierter Bewe
   Strichanimationen zeichnen einige SVG-Pfade neu; B9 zeichnet in jedem Frame einen Ring und ein unscharfes Leuchten neu und ist auf
   eine lange Aufgabe beschränkt. Keine Animation verändert das Layout (die Aura wird ausserhalb des Inhaltsbereichs gezeichnet,
   die Zeile der Modellkarte behält ihre Höhe). `js/motion.js` markiert `.ci-motion`-Wurzelelemente ausserhalb des sichtbaren Bereichs
-  (IntersectionObserver) und den ausgeblendeten Tab: Ihre CSS-Animationen pausieren, und SMIL-Zeitachsen werden angehalten.
+  (IntersectionObserver) und den ausgeblendeten Tab: Die CSS-Animationen dieser Elemente pausieren, und SMIL-Zeitachsen werden angehalten.
   Wiederholte Teile einer Animation teilen sich eine Periode (gestaffelte Verzögerungen innerhalb derselben Periode), sodass sie nie
   auseinanderdriften; Fortschritt folgt echten Werten, niemals einer Demo-Schleife.
 - **Rechts nach links.** Die Bildmarken werden niemals gespiegelt; der Schimmer und der Lichtschimmer des Skeletts laufen in
@@ -274,14 +274,14 @@ Was das für Komponenten bedeutet:
 
 Die HTML-Berichte haben eigene, strengere Richtlinien: Der Zusammenfassungsbericht (`ReportService.HtmlContentSecurityPolicy`) und der Diagnosebericht
 (`DiagnosticsHtmlReport.ContentSecurityPolicy`) erlauben ausschliesslich ihr eigenes Stylesheet anhand seines Hashes
-(`ContentSecurityPolicyHash.Sha256`, berechnet über den Text mit LF-Zeilenenden), `img-src data:` und sonst nichts. Sie werden
+(`ContentSecurityPolicyHash.Sha256`, berechnet über den Text mit LF-Zeilenenden), `img-src data:` und sonst nichts. Beide Berichte werden
 mit `sandbox` ausgeliefert (keine Skripte, kein Zugriff auf denselben Ursprung).
 
 ## Regeln {#rules}
 
 - **Nur echte Daten.** Komponenten zeigen niemals Beispielwerte; Funktionen, die das Backend nicht bietet, werden ausgeblendet oder mit einer
   Erklärung deaktiviert.
-- **Niemals nur Farbe.** Status, Gewissheit und Validierung verwenden neben der Farbe ein Symbol und Text.
+- **Niemals nur Farbe.** Status, Sicherheit und Validierung verwenden neben der Farbe ein Symbol und Text.
 - **Tastatur.** Jede Aktion ist per Tastatur erreichbar; zusammengesetzte Widgets (segmentierte Steuerelemente, Registerkarten, Menüs) verwenden einen mit den
   Pfeiltasten verschiebbaren Fokus; Ctrl/⌘+K öffnet die globale Suche, `/` setzt den Fokus auf das eigene Suchfeld der Seite (sonst auf die globale Suche); Dialoge halten den Fokus
   innerhalb des Dialogs und geben ihn beim Schliessen zurück.
@@ -302,7 +302,7 @@ mit `sandbox` ausgeliefert (keine Skripte, kein Zugriff auf denselben Ursprung).
 
 ## Responsive Tabellen {#responsive-tables}
 
-Eine `DataTable` passt sich ihrem umgebenden Bereich an: Ihr Scrollbereich ist ein Grössencontainer (`css/tables.css`), sodass sich Spalten, lange Werte und Zeilenaktionen
+Eine `DataTable` passt sich ihrem umgebenden Bereich an: Der Scrollbereich der Tabelle ist ein Grössencontainer (`css/tables.css`), sodass sich Spalten, lange Werte und Zeilenaktionen
 an die Breite des Tabellenbereichs anpassen, nicht an die des Fensters: Dieselbe Tabelle passt in einen Abschnitt mit voller Breite bei 1200 px, eine Karte mit halber Breite
 bei 1440 px und auf ein Smartphone. `ResponsiveTableTests` (E2E) prüft jede Seite mit Tabellen bei 1200 und 1440 px.
 
@@ -330,7 +330,7 @@ bei 1440 px und auf ein Smartphone. `ResponsiveTableTests` (E2E) prüft jede Sei
   prüft einen Viewport von 390 px auf horizontalen Überlauf und führt strukturelle Prüfungen der Barrierefreiheit (Namen, Beschriftungen, Orientierungspunkte, ARIA-Verweise,
   doppelte IDs) auf den Hauptseiten durch; `ContentSecurityPolicyTests` prüft die Richtlinie in einem echten Browser.
 
-## Weiterführende Seiten {#related-pages}
+## Verwandte Seiten {#related-pages}
 
 - [Lokalisierung](./localization.md).
 - [Dokumentation und Screenshots](./documentation.md): Die Dokumentationswebsite verwendet dieselben Farb-Tokens und Schriftarten.

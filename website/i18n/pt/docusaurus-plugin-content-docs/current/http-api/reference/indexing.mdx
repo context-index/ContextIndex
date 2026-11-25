@@ -16,7 +16,7 @@ Como ler esta página e os exemplos de `curl`: [Referência da API](../reference
 |---|---|---|
 | [`GET /api/v1/manage/runs`](#get-manage-runs) | Execuções de indexação recentes dos projetos que o autor do pedido pode gerir. | Sessão |
 | [`POST /api/v1/manage/runs/{runId}/cancel`](#post-manage-runs-runid-cancel) | Cancelar uma execução de indexação em fila ou em curso. | Sessão |
-| [`GET /api/v1/manage/runs/diagnostics`](#get-manage-runs-diagnostics) | Diagnósticos de indexação (por ficheiro e etapa) dos projetos que o autor do pedido pode gerir, filtráveis por projeto, execução e gravidade. | Sessão |
+| [`GET /api/v1/manage/runs/diagnostics`](#get-manage-runs-diagnostics) | Diagnósticos de indexação (por ficheiro e fase) dos projetos que o autor do pedido pode gerir, filtráveis por projeto, execução e gravidade. | Sessão |
 
 ## `GET /api/v1/manage/runs` {#get-manage-runs}
 
@@ -30,16 +30,16 @@ Execuções de indexação recentes dos projetos que o autor do pedido pode geri
 
 **Parâmetros**
 
-| Nome | Em | Tipo | Obrigatório | Predefinição | Descrição |
+| Nome | Localização | Tipo | Obrigatório | Predefinição | Descrição |
 |---|---|---|---|---|---|
-| `projectId` | consulta | cadeia de caracteres | não |  | Apenas este projeto (ID do projeto). Omita para incluir todos os projetos a que pode aceder. |
+| `projectId` | consulta | cadeia de caracteres | não |  | Apenas este projeto (ID do projeto). Omita para todos os projetos a que pode aceder. |
 | `limit` | consulta | inteiro (int32) | não |  | Número máximo de itens a devolver.<br/>Intervalo: de 1 até ao limite do servidor. |
 
 **Respostas**
 
 | Estado | Significado | Corpo |
 |---|---|---|
-| `200` | OK | `application/json`: lista de [`IndexRunSummary`](#schema-indexrunsummary) |
+| `200` | OK | `application/json`: array de [`IndexRunSummary`](#schema-indexrunsummary) |
 | `400` | Pedido inválido | `application/problem+json`: [detalhes do problema](../errors#the-format) |
 | `401` | Não autorizado | `application/problem+json`: [detalhes do problema](../errors#the-format) |
 | `403` | Proibido | `application/problem+json`: [detalhes do problema](../errors#the-format) |
@@ -66,10 +66,10 @@ Cancelar uma execução de indexação em fila ou em curso.
 
 **Parâmetros**
 
-| Nome | Em | Tipo | Obrigatório | Predefinição | Descrição |
+| Nome | Localização | Tipo | Obrigatório | Predefinição | Descrição |
 |---|---|---|---|---|---|
 | `runId` | caminho | cadeia de caracteres (uuid) | sim |  | ID da execução de indexação. |
-| `X-Requested-With` | cabeçalho | cadeia de caracteres, um de `ContextIndex` | sim | `ContextIndex` | Proteção CSRF da sessão do navegador: os pedidos que alteram o estado têm de enviar exatamente este cabeçalho e este valor (preenchidos aqui). |
+| `X-Requested-With` | cabeçalho | cadeia de caracteres, um dos valores `ContextIndex` | sim | `ContextIndex` | Proteção CSRF da sessão do navegador: os pedidos que alteram o estado têm de enviar exatamente este cabeçalho e este valor (pré-preenchido aqui). |
 
 **Respostas**
 
@@ -94,7 +94,7 @@ curl -X POST \
 
 ## `GET /api/v1/manage/runs/diagnostics` {#get-manage-runs-diagnostics}
 
-Diagnósticos de indexação (por ficheiro e etapa) dos projetos que o autor do pedido pode gerir, filtráveis por projeto, execução e gravidade.
+Diagnósticos de indexação (por ficheiro e fase) dos projetos que o autor do pedido pode gerir, filtráveis por projeto, execução e gravidade.
 
 | | |
 |---|---|
@@ -104,9 +104,9 @@ Diagnósticos de indexação (por ficheiro e etapa) dos projetos que o autor do 
 
 **Parâmetros**
 
-| Nome | Em | Tipo | Obrigatório | Predefinição | Descrição |
+| Nome | Localização | Tipo | Obrigatório | Predefinição | Descrição |
 |---|---|---|---|---|---|
-| `projectId` | consulta | cadeia de caracteres | não |  | Apenas este projeto (ID do projeto). Omita para incluir todos os projetos a que pode aceder. |
+| `projectId` | consulta | cadeia de caracteres | não |  | Apenas este projeto (ID do projeto). Omita para todos os projetos a que pode aceder. |
 | `runId` | consulta | cadeia de caracteres (uuid) | não |  | ID da execução de indexação. |
 | `severity` | consulta | cadeia de caracteres | não |  | Gravidade mínima dos diagnósticos a devolver.<br/>Valores comuns:<br/>- `info`: Todos os diagnósticos.<br/>- `warning`: Avisos e erros.<br/>- `error`: Apenas erros. |
 | `offset` | consulta | inteiro (int32) | não | `0` | Número de itens a ignorar (paginação).<br/>Intervalo: de 0 até ao limite do servidor. |
@@ -132,7 +132,7 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 ## Esquemas {#schemas}
 
-Os objetos JSON dos pedidos e das respostas desta página. Os nomes das propriedades estão em `camelCase`; as propriedades cujo valor é `null` são omitidas das respostas.
+Os objetos JSON dos pedidos e das respostas desta página. Os nomes das propriedades usam `camelCase`; as propriedades cujo valor é `null` são omitidas das respostas.
 
 ### `DiagnosticSummary` {#schema-diagnosticsummary}
 
@@ -141,12 +141,12 @@ Os objetos JSON dos pedidos e das respostas desta página. Os nomes das propried
 | `id` | inteiro (int64) | sim |  |
 | `runId` | cadeia de caracteres (uuid) | sim |  |
 | `projectId` | cadeia de caracteres | sim |  |
-| `path` | cadeia de caracteres, permite nulos | sim |  |
+| `path` | cadeia de caracteres, anulável | sim |  |
 | `stage` | cadeia de caracteres | sim |  |
-| `component` | cadeia de caracteres, permite nulos | sim |  |
+| `component` | cadeia de caracteres, anulável | sim |  |
 | `severity` | cadeia de caracteres | sim |  |
 | `message` | cadeia de caracteres | sim |  |
-| `line` | inteiro (int32), permite nulos | sim |  |
+| `line` | inteiro (int32), anulável | sim |  |
 | `attempts` | inteiro (int32) | sim |  |
 | `createdAt` | cadeia de caracteres (date-time) | sim |  |
 
@@ -155,7 +155,7 @@ Os objetos JSON dos pedidos e das respostas desta página. Os nomes das propried
 | Propriedade | Tipo | Obrigatório | Descrição |
 |---|---|---|---|
 | `total` | inteiro (int32) | sim |  |
-| `items` | lista de [`DiagnosticSummary`](#schema-diagnosticsummary) | sim |  |
+| `items` | array de [`DiagnosticSummary`](#schema-diagnosticsummary) | sim |  |
 
 ### `IndexRunSummary` {#schema-indexrunsummary}
 
@@ -167,9 +167,9 @@ Os objetos JSON dos pedidos e das respostas desta página. Os nomes das propried
 | `trigger` | cadeia de caracteres | sim |  |
 | `fullRebuild` | booleano | não |  |
 | `queuedAt` | cadeia de caracteres (date-time) | não |  |
-| `startedAt` | cadeia de caracteres (date-time), permite nulos | não |  |
-| `finishedAt` | cadeia de caracteres (date-time), permite nulos | não |  |
-| `durationSeconds` | número (double), permite nulos | não |  |
+| `startedAt` | cadeia de caracteres (date-time), anulável | não |  |
+| `finishedAt` | cadeia de caracteres (date-time), anulável | não |  |
+| `durationSeconds` | número (double), anulável | não |  |
 | `filesDiscovered` | inteiro (int32) | não |  |
 | `filesAdded` | inteiro (int32) | não |  |
 | `filesChanged` | inteiro (int32) | não |  |
@@ -182,16 +182,16 @@ Os objetos JSON dos pedidos e das respostas desta página. Os nomes das propried
 | `embeddingsPending` | inteiro (int32) | não |  |
 | `entitiesExtracted` | inteiro (int32) | não |  |
 | `relationsExtracted` | inteiro (int32) | não |  |
-| `summary` | cadeia de caracteres, permite nulos | não |  |
-| `error` | cadeia de caracteres, permite nulos | não |  |
-| `requestedBy` | cadeia de caracteres, permite nulos | não |  |
-| `timings` | [`IndexRunTimings`](#schema-indexruntimings), permite nulos | não |  |
+| `summary` | cadeia de caracteres, anulável | não |  |
+| `error` | cadeia de caracteres, anulável | não |  |
+| `requestedBy` | cadeia de caracteres, anulável | não |  |
+| `timings` | [`IndexRunTimings`](#schema-indexruntimings), anulável | não |  |
 
 ### `IndexRunTimings` {#schema-indexruntimings}
 
 | Propriedade | Tipo | Obrigatório | Descrição |
 |---|---|---|---|
-| `queueWaitMs` | número (double), permite nulos | não |  |
+| `queueWaitMs` | número (double), anulável | não |  |
 | `scanMs` | inteiro (int64) | não |  |
 | `readMs` | inteiro (int64) | não |  |
 | `parseMs` | inteiro (int64) | não |  |
@@ -201,9 +201,9 @@ Os objetos JSON dos pedidos e das respostas desta página. Os nomes das propried
 | `embedMs` | inteiro (int64) | não |  |
 | `bytesRead` | inteiro (int64) | não |  |
 | `cpuTimeMs` | inteiro (int64) | não |  |
-| `cpuPercent` | número (double), permite nulos | não |  |
+| `cpuPercent` | número (double), anulável | não |  |
 | `peakWorkingSetBytes` | inteiro (int64) | não |  |
-| `filesPerSecond` | número (double), permite nulos | não |  |
-| `embeddingsPerSecond` | número (double), permite nulos | não |  |
+| `filesPerSecond` | número (double), anulável | não |  |
+| `embeddingsPerSecond` | número (double), anulável | não |  |
 
 {/* END GENERATED API REFERENCE */}

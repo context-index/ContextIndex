@@ -4,7 +4,7 @@ description: "Verifizierte Online-Backups der SQLite-Datenbanken, des Schlüssel
 ---
 
 `contextindex backup` erstellt eine **verifizierte, konsistente Kopie** aller Daten, die ContextIndex zur Wiederherstellung einer Installation benötigt: der SQLite-Verwaltungsdatenbank,
-der SQLite-Projektdatenbanken, des Data Protection-Schlüsselbunds und von `database.json`. `contextindex backup verify`
+der SQLite-Projektdatenbanken, des Data-Protection-Schlüsselbunds und von `database.json`. `contextindex backup verify`
 prüft ein solches Backup später.
 
 ```text
@@ -27,7 +27,7 @@ Ein Ordner `<timestamp>-manual` (zum Beispiel `20261122T211956Z-manual`; ein zwe
 |---|---|
 | `management/contextindex.db` | Die SQLite-Verwaltungsdatenbank (Benutzer, Berechtigungen, Projekte, Einstellungen, Audit, …). Nicht bei PostgreSQL. |
 | `projects/*.db` | Die SQLite-Projektdatenbanken (nicht mit `--management-only`). |
-| `keys/` | Der Data Protection-Schlüsselbund. Er entschlüsselt `database.json`, Passwörter für Konnektoren und OAuth-Signaturschlüssel. |
+| `keys/` | Der Data-Protection-Schlüsselbund. Er entschlüsselt `database.json`, Passwörter für Konnektoren und OAuth-Signaturschlüssel. |
 | `database.json` | Die gespeicherte Datenbankauswahl, sofern vorhanden. |
 | `manifest.json` | Formatversion, Zeitpunkt, Produktversion, Grund (`manual`), Anbieter, Angabe, ob die Verwaltungsdatenbank enthalten ist, die angewendeten Migrationen und jede Datei mit ihrem SHA-256-Hash und ihrer Grösse. Ausserdem die Hinweise. |
 
@@ -117,10 +117,10 @@ Docker (das Backup wird im Daten-Volume abgelegt):
 docker compose -f compose.release.yaml exec contextindex contextindex backup
 ```
 
-Die Wiederherstellung erfolgt durch Kopieren der Dateien, während alle Prozesse gestoppt sind; die Schritte findest du unter [Backup und Wiederherstellung](../installation/backup-and-restore.md).
+Die Wiederherstellung erfolgt durch Kopieren der Dateien, während alle Prozesse gestoppt sind; die Schritte findest du unter [Sicherung und Wiederherstellung](../installation/backup-and-restore.md).
 
-## Weiterführende Seiten {#related-pages}
+## Verwandte Seiten {#related-pages}
 
-- [Backup und Wiederherstellung](../installation/backup-and-restore.md) und [Aktualisieren](../installation/upgrading.md).
+- [Sicherung und Wiederherstellung](../installation/backup-and-restore.md) und [Upgrade](../installation/upgrading.md).
 - [contextindex migrate](./migrate.md): das automatische Backup vor einem Upgrade.
 - [Das Datenverzeichnis](../administration/data-directory.md).

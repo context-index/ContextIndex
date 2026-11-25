@@ -5,7 +5,7 @@ toc_max_heading_level: 2
 ---
 
 Le esecuzioni di indicizzazione recenti e la diagnostica dell'indicizzazione dei progetti che puoi gestire, e l'annullamento di un'esecuzione. La vista dettagliata di un'esecuzione
-con i tempi e il registro si trova nel gruppo [Monitoraggio](./monitoring); nell'interfaccia web:
+con i tempi e il log si trova nel gruppo [Monitoraggio](./monitoring); nell'interfaccia web:
 [Processi di indicizzazione](../../user-guide/indexing-jobs).
 
 Come leggere questa pagina e gli esempi `curl`: [Riferimento API](../reference).
@@ -26,14 +26,14 @@ Esecuzioni di indicizzazione recenti dei progetti che il chiamante può gestire.
 |---|---|
 | Accesso | Sessione: un utente che ha effettuato l'accesso. Gli endpoint di un progetto verificano anche il permesso su quel progetto ([chi può chiamare cosa](../authentication#who-may-call-what)). |
 | Autenticazione | Solo sessione del browser (cookie `ContextIndex.Auth`): le chiavi API e i token OAuth ricevono `403` |
-| Limite di richieste | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
+| Limite di frequenza | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
 
 **Parametri**
 
 | Nome | Posizione | Tipo | Obbligatorio | Valore predefinito | Descrizione |
 |---|---|---|---|---|---|
-| `projectId` | query | stringa | no |  | Solo questo progetto (id del progetto). Ometti per includere tutti i progetti a cui puoi accedere. |
-| `limit` | query | intero (int32) | no |  | Numero massimo di elementi da restituire.<br/>Intervallo: da 1 al limite del server. |
+| `projectId` | query | stringa | no |  | Solo questo progetto (id del progetto). Omettere per tutti i progetti accessibili. |
+| `limit` | query | intero (int32) | no |  | Numero massimo di elementi da restituire.<br/>Intervallo: minimo 1, massimo il limite del server. |
 
 **Risposte**
 
@@ -62,20 +62,20 @@ Annullare un'esecuzione di indicizzazione in coda o in corso.
 | Accesso | Sessione: un utente che ha effettuato l'accesso. Gli endpoint di un progetto verificano anche il permesso su quel progetto ([chi può chiamare cosa](../authentication#who-may-call-what)). |
 | Autenticazione | Solo sessione del browser (cookie `ContextIndex.Auth`): le chiavi API e i token OAuth ricevono `403` |
 | Intestazione CSRF | `X-Requested-With: ContextIndex` con la sessione del browser ([perché](../authentication#the-csrf-header)) |
-| Limite di richieste | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
+| Limite di frequenza | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
 
 **Parametri**
 
 | Nome | Posizione | Tipo | Obbligatorio | Valore predefinito | Descrizione |
 |---|---|---|---|---|---|
 | `runId` | percorso | stringa (uuid) | sì |  | Id dell'esecuzione di indicizzazione. |
-| `X-Requested-With` | intestazione | stringa, uno tra `ContextIndex` | sì | `ContextIndex` | Protezione CSRF della sessione del browser: le richieste che modificano lo stato devono inviare esattamente questa intestazione e questo valore (già compilati qui). |
+| `X-Requested-With` | intestazione | stringa, uno dei valori `ContextIndex` | sì | `ContextIndex` | Protezione CSRF della sessione del browser: le richieste che modificano lo stato devono inviare esattamente questo header con questo valore (precompilato qui). |
 
 **Risposte**
 
 | Stato | Significato | Corpo |
 |---|---|---|
-| `202` | Accettata | Nessun corpo |
+| `202` | Accettato | Nessun corpo |
 | `400` | Richiesta non valida | `application/problem+json`: [dettagli del problema](../errors#the-format) |
 | `401` | Non autorizzato | `application/problem+json`: [dettagli del problema](../errors#the-format) |
 | `403` | Accesso negato | `application/problem+json`: [dettagli del problema](../errors#the-format) |
@@ -100,17 +100,17 @@ Diagnostica dell'indicizzazione (per file e fase) dei progetti che il chiamante 
 |---|---|
 | Accesso | Sessione: un utente che ha effettuato l'accesso. Gli endpoint di un progetto verificano anche il permesso su quel progetto ([chi può chiamare cosa](../authentication#who-may-call-what)). |
 | Autenticazione | Solo sessione del browser (cookie `ContextIndex.Auth`): le chiavi API e i token OAuth ricevono `403` |
-| Limite di richieste | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
+| Limite di frequenza | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
 
 **Parametri**
 
 | Nome | Posizione | Tipo | Obbligatorio | Valore predefinito | Descrizione |
 |---|---|---|---|---|---|
-| `projectId` | query | stringa | no |  | Solo questo progetto (id del progetto). Ometti per includere tutti i progetti a cui puoi accedere. |
+| `projectId` | query | stringa | no |  | Solo questo progetto (id del progetto). Omettere per tutti i progetti accessibili. |
 | `runId` | query | stringa (uuid) | no |  | Id dell'esecuzione di indicizzazione. |
 | `severity` | query | stringa | no |  | Gravità minima della diagnostica da restituire.<br/>Valori comuni:<br/>- `info`: Tutta la diagnostica.<br/>- `warning`: Avvisi ed errori.<br/>- `error`: Solo errori. |
-| `offset` | query | intero (int32) | no | `0` | Numero di elementi da saltare (paginazione).<br/>Intervallo: da 0 al limite del server. |
-| `limit` | query | intero (int32) | no |  | Numero massimo di elementi da restituire.<br/>Intervallo: da 1 al limite del server. |
+| `offset` | query | intero (int32) | no | `0` | Numero di elementi da saltare (paginazione).<br/>Intervallo: minimo 0, massimo il limite del server. |
+| `limit` | query | intero (int32) | no |  | Numero massimo di elementi da restituire.<br/>Intervallo: minimo 1, massimo il limite del server. |
 
 **Risposte**
 

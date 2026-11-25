@@ -188,6 +188,15 @@ public sealed class EmbeddingHardwareProbe(ContextIndexOptions options, IService
             IReadOnlyList<GpuDevice> vulkan = [];
             var unsupported = detector.GpuUnsupported();
             IReadOnlyList<EmbeddingGpu> gpus = [];
+            // The machine's GPUs are detected whatever this build or operating system can do with them (the Hardware tab lists them with the
+            // reason they are not used): the DXGI adapters on Windows, matched to the chat runtime's Vulkan devices, else those devices.
+            if (services.GetService<IGpuProbe>() is { } probe)
+            {
+                try { vulkan = (await probe.ProbeAsync(refresh, cancellationToken)).Devices; }
+                catch (Exception ex) when (ex is not OperationCanceledException and not OutOfMemoryException) { vulkan = []; }
+            }
+            IReadOnlyList<DxgiAdapter> adapters = detector.Backend == EmbeddingGpuBackend.DirectML ? await Task.Run(detector.Adapters, cancellationToken) : [];
+            var system = adapters.Any(a => !a.Software) ? EmbeddingHardwareResolver.Match(adapters, vulkan) : EmbeddingHardwareResolver.FromVulkan(vulkan);
             if (detector.Backend == EmbeddingGpuBackend.CoreML)
             {
                 if (unsupported is null) gpus = [EmbeddingGpu.CoreMl];
@@ -195,21 +204,18 @@ public sealed class EmbeddingHardwareProbe(ContextIndexOptions options, IService
             // With a DirectML that is too old the GPUs are still listed (disabled, with the reason).
             else if (unsupported is null or EmbeddingHardwareReasons.DirectMlOutdated)
             {
-                if (services.GetService<IGpuProbe>() is { } probe)
-                {
-                    try { vulkan = (await probe.ProbeAsync(refresh, cancellationToken)).Devices; }
-                    catch (Exception ex) when (ex is not OperationCanceledException and not OutOfMemoryException) { vulkan = []; }
-                }
-                gpus = EmbeddingHardwareResolver.Match(await Task.Run(detector.Adapters, cancellationToken), vulkan);
+                gpus = EmbeddingHardwareResolver.Match(adapters, vulkan);
             }
             var detected = Environment(options.Embeddings, unsupported, gpus, detector.DirectMl(),
-                unsupported is null or EmbeddingHardwareReasons.DirectMlOutdated ? detector.Backend : null);
-            if (last is null || !last.Gpus.SequenceEqual(detected.Gpus) || last.GpuUnsupported != detected.GpuUnsupported)
+                unsupported is null or EmbeddingHardwareReasons.DirectMlOutdated ? detector.Backend : null, system);
+            var changed = last is not null && (!last.Gpus.SequenceEqual(detected.Gpus) || last.GpuUnsupported != detected.GpuUnsupported);
+            if (last is null || changed || !last.SystemGpus.SequenceEqual(detected.SystemGpus))
             {
-                if (last is not null) Interlocked.Increment(ref version);
+                if (changed) Interlocked.Increment(ref version);
                 var library = detected.DirectMl is { } dml ? $"; DirectML {dml.Version ?? dml.FileVersion ?? "missing"} ({dml.Source})" : "";
                 logger.LogInformation("Embedding hardware: {Gpus}", (detected.GpuUnsupported is { } reason
-                    ? "CPU only (" + EmbeddingHardwareReasons.Describe(reason) + ")"
+                    ? "CPU only (" + EmbeddingHardwareReasons.Describe(reason) + ")" + (detected.SystemGpus.Count == 0 ? ""
+                        : "; GPUs not used for embeddings: " + string.Join("; ", detected.SystemGpus.Select(g => g.Name)))
                     : detected.Gpus.Count == 0 ? "no GPU adapter"
                     : string.Join("; ", detected.Gpus.Select(g => g.Backend == EmbeddingGpuBackend.CoreML
                         ? $"CoreML: {g.Name} (not verified on real hardware yet)"
@@ -225,9 +231,10 @@ public sealed class EmbeddingHardwareProbe(ContextIndexOptions options, IService
     }
 
     internal static EmbeddingHardwareEnvironment Environment(EmbeddingOptions configured, string? unsupported, IReadOnlyList<EmbeddingGpu> gpus,
-        DirectMlLibrary? directMl = null, EmbeddingGpuBackend? backend = null) => new()
+        DirectMlLibrary? directMl = null, EmbeddingGpuBackend? backend = null, IReadOnlyList<EmbeddingGpu>? system = null) => new()
     {
         GpuUnsupported = unsupported, Gpus = unsupported is null or EmbeddingHardwareReasons.DirectMlOutdated ? gpus : [], DirectMl = directMl,
+        SystemGpus = (unsupported is null or EmbeddingHardwareReasons.DirectMlOutdated) && gpus.Count > 0 ? gpus : system ?? gpus,
         Backend = backend ?? gpus.FirstOrDefault()?.Backend ?? (unsupported is null or EmbeddingHardwareReasons.DirectMlOutdated ? EmbeddingGpuBackend.DirectML : null),
         Configured = configured.Acceleration, ConfiguredAdapter = configured.DeviceId, CpuThreads = OnnxEmbeddingProvider.DefaultParallelism,
     };
@@ -235,7 +242,7 @@ public sealed class EmbeddingHardwareProbe(ContextIndexOptions options, IService
     /// <summary>Null when this process can embed on a GPU (DirectML on Windows, CoreML on Apple Silicon); otherwise why not.</summary>
     public static string? GpuUnsupported() => EmbeddingGpuSupport.Evaluate(EmbeddingGpuSupport.Current(DirectMlRuntime.InstalledPath)).Unsupported;
 
-    /// <summary>True when the loaded ONNX Runtime contains the DirectML execution provider (Windows build with -p:ContextIndexDirectML=true).</summary>
+    /// <summary>True when the loaded ONNX Runtime contains the DirectML execution provider (a Windows build; the default there).</summary>
     public static bool DirectMlBuild => EmbeddingGpuSupport.DirectMlProvider;
 }
 
@@ -390,6 +397,11 @@ public sealed record EmbeddingHardwareOverview
     public int? ConfiguredAdapter { get; init; }
     public int CpuThreads { get; init; }
     public IReadOnlyList<EmbeddingGpu> Gpus { get; init; } = [];
+    /// <summary>
+    /// Every GPU of the machine, also those this build or operating system cannot use for embeddings (then <see cref="GpuUnavailableReason"/>
+    /// says why): never empty when the machine has a GPU that DXGI or the chat runtime's Vulkan probe found.
+    /// </summary>
+    public IReadOnlyList<EmbeddingGpu> DetectedGpus { get; init; } = [];
     /// <summary>The GPU the automatic choice uses, when a GPU can be chosen.</summary>
     public string? AutomaticGpu { get; init; }
     public IReadOnlyList<EmbeddingProfileHardware> Profiles { get; init; } = [];
@@ -418,6 +430,16 @@ public sealed record EmbeddingHardwareChangeResult
     public bool Changed { get; init; }
     /// <summary><see cref="EmbeddingHardwareApplies"/>.</summary>
     public string Applies { get; init; } = EmbeddingHardwareApplies.Unchanged;
+}
+
+/// <summary>The result of unloading a local embedding model.</summary>
+public sealed record EmbeddingUnloadResult
+{
+    public required string ProfileId { get; init; }
+    /// <summary>The model was loaded and is unloaded now (false: it was not loaded).</summary>
+    public bool Unloaded { get; init; }
+    /// <summary>Where it ran ("CPU (12 threads)", "DirectML (GPU 0: …)"; English, as in the log), when it was loaded.</summary>
+    public string? Was { get; init; }
 }
 
 /// <summary>A device choice in a request: "auto", "cpu", "gpu:&lt;stable id&gt;" or (a profile) null to follow the default.</summary>
@@ -466,7 +488,7 @@ public sealed class EmbeddingHardwareService(
                     !string.Equals(options.Embeddings.DirectMlFeed, "off", StringComparison.OrdinalIgnoreCase))
                 : null,
             Configured = environment.Configured.ToString(), ConfiguredAdapter = environment.ConfiguredAdapter, CpuThreads = environment.CpuThreads,
-            Gpus = environment.Gpus, AutomaticGpu = environment.GpuSelectable ? environment.AutomaticGpu?.Name : null, Profiles = rows,
+            Gpus = environment.Gpus, DetectedGpus = environment.SystemGpus, AutomaticGpu = environment.GpuSelectable ? environment.AutomaticGpu?.Name : null, Profiles = rows,
             DefaultOptions = EmbeddingHardwareResolver.Options(environment, null), Catalog = catalog,
         };
     }
@@ -557,6 +579,28 @@ public sealed class EmbeddingHardwareService(
             Device = after?.Device, DeviceName = after?.DeviceName, Changed = changed,
             Applies = !changed ? EmbeddingHardwareApplies.Unchanged : await AppliesAsync(previous, saved, profile.Id, cancellationToken),
         };
+    }
+
+    /// <summary>
+    /// Unloads the model of a local profile and frees its memory (its ONNX Runtime sessions; audited <c>embedding-profile.model-unloaded</c>
+    /// with where it ran): calls that run now finish first, and the next use loads it again where it is planned. A model that is not loaded
+    /// stays so (<see cref="EmbeddingUnloadResult.Unloaded"/> false, still audited).
+    /// </summary>
+    public async Task<EmbeddingUnloadResult> UnloadAsync(AccessScope scope, string profileId, CancellationToken cancellationToken)
+    {
+        RequireAdministrator(scope);
+        var profile = await profiles.GetAsync(profileId, cancellationToken)
+                      ?? throw new NotFoundException(ServiceMessages.Format(ServiceMessages.ProjectEmbeddingProfileUnknown, profileId));
+        if (!IsLocal(profile)) throw Invalid("profileId", ServiceMessages.EmbeddingDeviceNotLocal);
+        var provider = MeteredEmbeddingProvider.Unwrap(embeddings.Cached(profile.Id)) as OnnxEmbeddingProvider;
+        var before = provider?.Execution is { Loaded: true } execution ? execution : null;
+        var unloaded = before is not null && provider!.Unload();
+        await audit.WriteAsync(new AuditEvent
+        {
+            Actor = scope.DisplayName, ActorId = scope.UserId, Action = "embedding-profile.model-unloaded", Target = profile.Id,
+            Details = unloaded ? $"{profile.Model}: loaded, {before!.Status} → not loaded" : $"{profile.Model}: not loaded → not loaded (nothing to unload)",
+        }, cancellationToken);
+        return new EmbeddingUnloadResult { ProfileId = profile.Id, Unloaded = unloaded, Was = unloaded ? before!.Status : null };
     }
 
     /// <summary>Forgets the own choice of a deleted profile (a new profile with the same id starts with the default).</summary>

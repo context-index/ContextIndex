@@ -158,7 +158,7 @@ La GPU deve essere accessibile dal processo che esegue ContextIndex:
 - **Un dispositivo per modello.** Per usare due GPU, fissa ciascun modello sulla propria GPU (scheda del modello → <span class="ci-ui">Dispositivo</span>). L'assegnazione viene
   memorizzata in base all'identità della GPU, non alla sua posizione, e rimane valida dopo gli aggiornamenti del driver.
 - **Una GPU fissata che non può essere usata** non blocca mai il modello: questo ripiega sull'assegnazione automatica e la scheda mostra
-  <span class="ci-ui">Fissato su …, in esecuzione su …</span> oppure <span class="ci-ui">Fissato su …, ma al momento non è utilizzabile</span> con il
+  <span class="ci-ui">Fissato su …, in esecuzione su …</span> oppure <span class="ci-ui">Fissato su …, ma ora non è utilizzabile</span> con il
   motivo, mentre negli eventi dei modelli viene registrato <span class="ci-ui">Dispositivo fissato non usato</span>. Vedi
   [Dispositivo](../user-guide/local-ai-models#device).
 - **Nascondi una GPU** a llama.cpp con la variabile d'ambiente standard `GGML_VK_VISIBLE_DEVICES` (indici dei dispositivi Vulkan separati
@@ -178,11 +178,11 @@ Valori di riferimento: [Requisiti di sistema → GPU](../getting-started/system-
 
 ## Embedding sulla GPU {#embeddings-on-the-gpu}
 
-Gli embedding per la ricerca semantica vengono calcolati dal runtime ONNX. Negli archivi della release e nell'immagine il calcolo avviene **sulla CPU** su
+Gli embedding per la ricerca semantica vengono calcolati dal runtime ONNX. Negli archivi di rilascio e nell'immagine il calcolo avviene **sulla CPU** su
 ogni piattaforma; il modello predefinito (multilingual-e5-small, int8) è comunque più veloce sulla CPU (circa 56 chunk al secondo su un portatile
 a 12 core).
 
-Gli archivi della release per Windows (e le build compilate con `-p:ContextIndexDirectML=true`) possono usare una GPU tramite DirectML per il modello fp16 del catalogo
+Gli archivi di rilascio per Windows (e le build compilate con `-p:ContextIndexDirectML=true`) possono usare una GPU tramite DirectML per il modello fp16 del catalogo
 (`multilingual-e5-small-fp16`, *Solo per accelerazione GPU (DirectML)*): circa 240 chunk al secondo su una GPU RTX 5080 per portatili. Impostazioni:
 
 | Chiave | Valore predefinito | Significato |
@@ -202,11 +202,11 @@ Quando non è possibile usare DirectML, lo stato degli embedding mostra `CPU (�
 - Il motivo indicato nel pannello e il relativo dettaglio tecnico (copia il testo piccolo sotto il motivo).
 - L'elenco delle <span class="ci-ui">GPU rilevate</span> con le rispettive versioni di Vulkan.
 - L'output di `vulkaninfo --summary`.
-- Il registro del server in corrispondenza del caricamento del modello: indica il runtime nativo (`llama.cpp Vulkan` o `llama.cpp CPU (AVX512)`) e ogni ripiego.
+- Il log del server in corrispondenza del caricamento del modello: indica il runtime nativo (`llama.cpp Vulkan` o `llama.cpp CPU (AVX512)`) e ogni ripiego.
 - Gli eventi relativi al modello.
 
 ## Pagine correlate {#related-pages}
 
 - [Modelli IA locali](../user-guide/local-ai-models): il pannello GPU, le schede dei modelli e l'assegnazione a un dispositivo specifico.
 - [Requisiti di sistema](../getting-started/system-requirements#gpu-optional)
-- [Installa su Windows](../installation/windows#gpu-drivers), [Installa su Linux](../installation/linux#gpu-acceleration)
+- [Installazione su Windows](../installation/windows#gpu-drivers), [Installazione su Linux](../installation/linux#gpu-acceleration)

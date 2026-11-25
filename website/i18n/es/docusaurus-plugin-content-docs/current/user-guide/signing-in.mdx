@@ -14,7 +14,7 @@ sus claves de acceso y su verificación en dos pasos se gestionan allí, y las p
 tampoco se ven afectados por nada de lo que se describe en esta página: siguen funcionando sin un segundo paso.
 
 Los administradores deciden qué métodos están permitidos y quién debe usar un segundo factor: [Métodos de inicio de sesión](../administration/sign-in-methods).
-Las formas de recuperar el acceso a una cuenta, para usuarios y administradores: [Recuperación de contraseñas](../administration/password-recovery).
+Las formas de recuperar el acceso a una cuenta, para usuarios y administradores: [Recuperación de contraseña](../administration/password-recovery).
 
 ## La página de inicio de sesión {#the-sign-in-page}
 
@@ -71,8 +71,8 @@ Todas ellas establecen una contraseña nueva, eliminan el bloqueo y cierran la s
 ### Restablecer con un código de recuperación {#reset-with-a-recovery-code}
 
 <span class="ci-ui">Usar un código de recuperación</span> abre <span class="ci-ui">Restablecer la contraseña con un código de recuperación</span>
-(`/account/recover`): <span class="ci-ui">Introduzca su nombre de usuario, uno de sus códigos de recuperación y una contraseña nueva. Cada código funciona
-una sola vez.</span>
+(`/account/recover`): <span class="ci-ui">Introduzca su nombre de usuario, uno de sus códigos de recuperación y una contraseña nueva. Cada código sirve una
+vez.</span>
 
 <Screenshot
   name="sign-in/recover"
@@ -87,7 +87,7 @@ una sola vez.</span>
 />
 
 1. <span class="ci-ui">Nombre de usuario</span>.
-2. <span class="ci-ui">Código de recuperación</span>: <span class="ci-ui">10 caracteres, por ejemplo abcde-fgh23 (no se distinguen mayúsculas y minúsculas ni se tienen en cuenta los
+2. <span class="ci-ui">Código de recuperación</span>: <span class="ci-ui">10 caracteres, por ejemplo abcde-fgh23 (no importan las mayúsculas ni los
    guiones).</span>
 3. <span class="ci-ui">Nueva contraseña</span>: <span class="ci-ui">Al menos 12 caracteres, con al menos 4 caracteres distintos.</span>
 4. <span class="ci-ui">Confirmar contraseña</span>.
@@ -125,11 +125,11 @@ para el enlace. En caso contrario, el enlace no aparece; los códigos de recuper
 1. <span class="ci-ui">Nombre de usuario o dirección de correo electrónico</span>.
 2. <span class="ci-ui">Enviar el enlace</span>. La respuesta siempre es la misma:
    <span class="ci-ui">Si existe una cuenta con este nombre o dirección, hemos enviado un enlace a su dirección de correo electrónico.</span>
-   <span class="ci-ui">El enlace es válido durante 30 minutos y funciona una sola vez. ¿No ha recibido nada? Revise la carpeta de correo no deseado o use un código de
+   <span class="ci-ui">El enlace es válido durante 30 minutos y sirve una vez. ¿No ha llegado nada? Revise la carpeta de correo no deseado o use un código de
    recuperación.</span>
 3. <span class="ci-ui">Volver al inicio de sesión</span> y <span class="ci-ui">Usar un código de recuperación</span>.
 
-<span class="ci-ui">Solo las cuentas locales con una dirección de correo electrónico reciben un enlace. Las cuentas de un proveedor de identidad restablecen la contraseña
+<span class="ci-ui">Solo las cuentas locales con dirección de correo reciben un enlace. Las cuentas de un proveedor de identidad restablecen la contraseña
 allí.</span> Se envían como máximo 3 enlaces por cuenta y hora; el correo electrónico está en el idioma de sus notificaciones.
 
 El enlace abre <span class="ci-ui">Elegir una contraseña nueva</span> (`/account/reset-password`): introduzca la contraseña nueva dos veces y seleccione
@@ -146,7 +146,7 @@ contraseña olvidada sin correo electrónico y sin un administrador, y sustituye
 
 Se muestra un juego nuevo (`/account/recovery-codes`) después de:
 
-- la configuración del primer inicio (el primer administrador, <span class="ci-ui">Primer inicio · paso 2 de 3</span>);
+- la configuración inicial (el primer administrador, <span class="ci-ui">Primer inicio · paso 2 de 3</span>);
 - su primer inicio de sesión, si un administrador ha creado su cuenta;
 - que un administrador haya regenerado sus códigos, restablecido su contraseña o restablecido sus métodos de inicio de sesión, o de que se haya ejecutado `contextindex reset-password`;
 - que haya usado su último código;
@@ -173,11 +173,11 @@ la API HTTP y MCP responden con `403` para la sesión (las claves de API y los t
    cuenta, la fecha, una breve explicación y los códigos) e <span class="ci-ui">Imprimir</span>.
 4. <span class="ci-ui">He guardado mis códigos de recuperación</span>.
 5. <span class="ci-ui">Continuar</span>. Sin marcar la casilla: <span class="ci-msg">Confirme que ha guardado los códigos. Se han creado códigos nuevos;
-   guárdelos.</span>
+   guarde estos.</span>
 
 Cada visita a la página muestra un juego **nuevo** y el juego anterior que no se haya guardado deja de funcionar. Si entretanto ha guardado códigos en otra pestaña,
-la página indica <span class="ci-msg">Esos códigos se han sustituido (por ejemplo, en otra pestaña). Guarde estos códigos nuevos en su lugar; los anteriores
-no funcionan.</span>
+la página indica <span class="ci-msg">Esos códigos se sustituyeron (por ejemplo, en otra pestaña). Guarde estos códigos nuevos; los anteriores no
+funcionan.</span>
 
 :::tip[Dónde guardarlos]
 
@@ -189,7 +189,7 @@ un código puede establecer una contraseña nueva para su cuenta.
 ## Verificación en dos pasos {#two-step-verification}
 
 Cuando su cuenta tiene un **segundo factor**, la contraseña correcta no basta: a continuación aparece la página <span class="ci-ui">Verificación en dos pasos</span>
-(`/account/two-factor`). <span class="ci-ui">Su contraseña para … era correcta. Confirme el inicio de sesión con su segundo
+(`/account/two-factor`). <span class="ci-ui">Su contraseña para … es correcta. Confirme el inicio de sesión con su segundo
 factor.</span> Dispone de 10 minutos para hacerlo.
 
 <Screenshot
@@ -207,7 +207,7 @@ factor.</span> Dispone de 10 minutos para hacerlo.
 1. <span class="ci-ui">Usar una clave de acceso</span>, si tiene una.
 2. El código del método seleccionado: <span class="ci-ui">Código de la aplicación de autenticación</span> (<span class="ci-ui">6 dígitos; la aplicación
    muestra un código nuevo cada 30 segundos.</span>), o un código por correo electrónico o SMS tras <span class="ci-ui">Enviar un código a …</span>
-   (<span class="ci-ui">6 dígitos, válido durante 10 minutos, una sola vez.</span>).
+   (<span class="ci-ui">6 dígitos, válido durante 10 minutos y una sola vez.</span>).
 3. <span class="ci-ui">Recordar este dispositivo durante … días</span>: solo si un administrador lo permite. Este navegador omite entonces el segundo
    paso durante ese número de días.
 4. <span class="ci-ui">Verificar</span>.
@@ -220,8 +220,8 @@ ofreciéndose e indica el problema: <span class="ci-msg">No se pudo enviar el c�
 | Mensaje | Causa |
 |---|---|
 | <span class="ci-msg">El código no es válido. Compruébelo e inténtelo de nuevo.</span> | Código incorrecto, usado o caducado. Compruebe la hora de su teléfono para los códigos de la aplicación de autenticación. |
-| <span class="ci-msg">Se acaba de enviar un código. Espere … segundos antes de solicitar otro.</span> | Un código cada 30 segundos. |
-| <span class="ci-msg">Se han enviado demasiados códigos. Inténtelo de nuevo en … minutos o elija otro método.</span> | Como máximo 5 códigos cada 15 minutos por método. |
+| <span class="ci-msg">Se acaba de enviar un código. Espere … segundos antes de pedir otro.</span> | Un código cada 30 segundos. |
+| <span class="ci-msg">Se han enviado demasiados códigos. Inténtelo de nuevo dentro de … minutos o elija otro método.</span> | Como máximo 5 códigos cada 15 minutos por método. |
 | <span class="ci-msg">Este método no se puede usar ahora. Elija otro o use un código de recuperación.</span> | Un administrador ha dejado de permitir el método, o su canal no está configurado. |
 | <span class="ci-msg">No se pudo verificar la clave de acceso. Inténtelo de nuevo o elija otro método.</span> | La clave de acceso pertenece a otra cuenta o servidor, o la comprobación ha fallado. |
 
@@ -257,13 +257,13 @@ solo permite acceder a esta página y a <span class="ci-ui">Cerrar sesión</span
    funciona el correo electrónico y su cuenta tiene una dirección de correo electrónico.
 
 Poco después de iniciar sesión no se necesita ninguna confirmación adicional; más adelante, los formularios le piden su <span class="ci-ui">Contraseña actual</span>.
-Los administradores necesitan un factor distinto del SMS. Después: <span class="ci-ui">Se ha añadido el segundo factor. A partir de ahora se solicitará después de
+Los administradores necesitan un factor distinto del SMS. Después: <span class="ci-ui">Se ha añadido el segundo factor. A partir de ahora se le pedirá después de
 su contraseña.</span>
 
 ## Claves de acceso {#passkeys}
 
-<span class="ci-ui">Una clave de acceso le permite iniciar sesión con el bloqueo de pantalla de su dispositivo (huella dactilar, rostro o PIN) o con una llave de seguridad. No es vulnerable al
-phishing y no necesita contraseña.</span> Una clave de acceso permite completar el inicio de sesión: con una clave de acceso no se solicita ningún otro factor. También puede utilizarla como
+<span class="ci-ui">Una clave de acceso inicia su sesión con el bloqueo de pantalla del dispositivo (huella dactilar, rostro o PIN) o una llave de seguridad. No se puede robar mediante phishing
+y no necesita contraseña.</span> Una clave de acceso permite completar el inicio de sesión: con una clave de acceso no se solicita ningún otro factor. También puede utilizarla como
 segundo paso tras la contraseña.
 
 Los navegadores solo ofrecen claves de acceso en un **contexto seguro con un nombre de host**:
@@ -272,9 +272,9 @@ Los navegadores solo ofrecen claves de acceso en un **contexto seguro con un nom
 |---|---|
 | `https://contextindex.example.com` | funcionan |
 | `http://localhost:5184` en el propio equipo | funcionan |
-| `http://127.0.0.1:5184` (la dirección local predeterminada) | no funcionan con una dirección IP: <span class="ci-msg">Las claves de acceso no funcionan con una dirección IP. Abra ContextIndex en http://localhost:5184 para utilizarlas.</span> |
+| `http://127.0.0.1:5184` (la dirección local predeterminada) | no funcionan con una dirección IP: <span class="ci-msg">Las claves de acceso no funcionan con una dirección IP. Abra ContextIndex en http://localhost:5184 para usarlas.</span> |
 | `http://…` con otro nombre de host | <span class="ci-msg">Las claves de acceso necesitan HTTPS (o http://localhost en este equipo). Pida a un administrador que configure HTTPS.</span> |
-| Un nombre distinto de aquel al que están vinculadas las claves de acceso | <span class="ci-msg">Las claves de acceso de este servidor pertenecen a …. Abra ContextIndex en esa dirección para utilizarlas.</span> |
+| Un nombre distinto de aquel al que están vinculadas las claves de acceso | <span class="ci-msg">Las claves de acceso de este servidor pertenecen a …. Abra ContextIndex en esa dirección para usarlas.</span> |
 
 Cuando las claves de acceso no pueden funcionar, la página de inicio de sesión no muestra el botón de clave de acceso y las demás páginas explican qué utilizar en su lugar.
 
@@ -282,12 +282,12 @@ Cuando las claves de acceso no pueden funcionar, la página de inicio de sesión
 
 Cuando un administrador los permite, <span class="ci-ui">Enviarme un enlace por correo</span> abre <span class="ci-ui">Iniciar sesión con un
 enlace</span> (`/account/sign-in-link`): introduzca su <span class="ci-ui">Nombre de usuario o dirección de correo electrónico</span> y seleccione
-<span class="ci-ui">Enviar el enlace</span>. La respuesta siempre es <span class="ci-ui">Si los datos corresponden a una cuenta con una dirección de correo
-electrónico, recibirá un enlace de inicio de sesión.</span>
+<span class="ci-ui">Enviar el enlace</span>. La respuesta siempre es <span class="ci-ui">Si los datos pertenecen a una cuenta con dirección de correo
+electrónico, el enlace de inicio de sesión está en camino.</span>
 
 - El enlace funciona **una sola vez**, durante **15 minutos** y **solo en el navegador desde el que se solicitó**. Un enlace reenviado o abierto en otro
-  navegador muestra <span class="ci-msg">Este enlace de inicio de sesión se solicitó en otro navegador. Ábralo en el navegador desde el que lo solicitó,
-  o solicite uno nuevo aquí.</span>
+  navegador muestra <span class="ci-msg">Este enlace de inicio de sesión se solicitó en otro navegador. Ábralo en el navegador donde lo pidió o solicite
+  uno nuevo aquí.</span>
 - Abrir el enlace aún no inicia la sesión: la página muestra <span class="ci-ui">Continuar con el inicio de sesión</span> (para que los analizadores de correo que abren
   enlaces no los consuman).
 - El enlace sustituye a la contraseña, no al segundo factor: <span class="ci-ui">Si su cuenta tiene un segundo factor configurado, se solicitará
@@ -315,15 +315,15 @@ secciones para las cuentas locales.
 
 1. <span class="ci-ui">Códigos de recuperación sin usar: … de 10.</span>
 2. Cuando quedan dos o menos: <span class="ci-ui">Quedan pocos códigos de recuperación. Cree un juego nuevo ahora para no quedarse sin acceso.</span>
-3. <span class="ci-ui">Confirme con su contraseña</span>: <span class="ci-ui">Un juego nuevo sustituye a todos los códigos actuales: los anteriores dejan de
+3. <span class="ci-ui">Confirme con su contraseña</span>: <span class="ci-ui">Un juego nuevo sustituye todos los códigos actuales: los antiguos dejan de
    funcionar.</span> Las contraseñas incorrectas se contabilizan igual que al cambiar la contraseña (5 en 15 minutos).
 4. <span class="ci-ui">Crear nuevos códigos de recuperación</span>: muestra el juego nuevo una sola vez con Copiar, Descargar e Imprimir; guárdelo y, a continuación,
    <span class="ci-ui">Los he guardado</span>.
 
 ### Seguridad: claves de acceso y segundos factores {#security}
 
-<span class="ci-ui">Claves de acceso y segundos factores de su cuenta. Se solicita un segundo factor después de su contraseña; los códigos de recuperación siempre
-funcionan en su lugar.</span>
+<span class="ci-ui">Claves de acceso y segundos factores de su cuenta. El segundo factor se pide después de la contraseña; en su lugar siempre sirven los códigos
+de recuperación.</span>
 
 <Screenshot
   name="profile/security"
@@ -339,12 +339,12 @@ funcionan en su lugar.</span>
 
 1. **Confirme su identidad** primero: <span class="ci-ui">Confirme su identidad para añadir, cambiar de nombre o quitar métodos de inicio de sesión.</span> Introduzca la
    <span class="ci-ui">Contraseña actual</span> y seleccione <span class="ci-ui">Confirmar</span>, o <span class="ci-ui">Confirmar con una
-   clave de acceso</span>. Justo después de iniciar sesión (10 minutos) no es necesario. A continuación: <span class="ci-ui">Identidad confirmada: puede realizar cambios
+   clave de acceso</span>. Justo después de iniciar sesión (10 minutos) no es necesario. A continuación: <span class="ci-ui">Identidad confirmada: puede hacer cambios
    hasta ….</span> (10 minutos).
 2. Sus métodos: tipo, nombre, la dirección o el número parcialmente ocultos, cuándo se añadió y cuándo se usó por última vez. Si no tiene ninguno:
    <span class="ci-ui">Aún no hay claves de acceso ni segundos factores.</span>
-3. <span class="ci-ui">Cambiar nombre</span> y <span class="ci-ui">Quitar</span> (<span class="ci-ui">¿Quitar …? Ya no se podrá utilizar para
-   iniciar sesión. Los dispositivos recordados volverán a solicitar un segundo factor.</span>). No puede quitar el último segundo factor exigido por la política:
+3. <span class="ci-ui">Cambiar nombre</span> y <span class="ci-ui">Quitar</span> (<span class="ci-ui">¿Quitar …? Ya no se podrá usar para
+   iniciar sesión. Los dispositivos recordados volverán a pedir un segundo factor.</span>). No puede quitar el último segundo factor exigido por la política:
    <span class="ci-msg">Su cuenta requiere un segundo factor: añada otro antes de quitar este.</span>
 4. <span class="ci-ui">Añadir una clave de acceso</span>, <span class="ci-ui">Añadir una aplicación de autenticación</span>, <span class="ci-ui">Añadir códigos por
    correo</span>, <span class="ci-ui">Añadir códigos por SMS</span>: solo los tipos que un administrador permita y que funcionen en este servidor.
@@ -364,7 +364,7 @@ Hasta 10 métodos de cada tipo. Todos los cambios se registran en el [registro d
 
 ## Páginas relacionadas {#related-pages}
 
-- [Recuperación de contraseñas](../administration/password-recovery): todas las formas de recuperar el acceso a una cuenta, para administradores.
+- [Recuperación de contraseña](../administration/password-recovery): todas las formas de recuperar el acceso a una cuenta, para administradores.
 - [Métodos de inicio de sesión](../administration/sign-in-methods): lo que permiten y exigen los administradores.
 - [Problemas de inicio de sesión](../troubleshooting/sign-in-problems).
 - [Inicio de sesión único](../administration/single-sign-on).

@@ -11,7 +11,7 @@ Bir **proje**, bir uygulama veya bilgi alanıdır: tek bir bilgi veritabanına d
 
 :::info[Kim ne yapabilir]
 
-| | Okuyucu | Bakım sorumlusu | Yönetici |
+| | Okuyucu | Bakımcı | Yönetici |
 |---|---|---|---|
 | Bir projeyi, istatistiklerini ve çalışmalarını görüntüleme | Kendileriyle paylaşılan projeler | Kendileriyle paylaşılan projeler | Tümü |
 | Adı, açıklamayı, dizinleme modunu, klasör adlarını, hariç tutmaları, dosya boyutu sınırını, bağlantıları değiştirme; dizinleme; çalışmaları iptal etme | – | Kendi projeleri | Tümü |
@@ -199,7 +199,7 @@ Kaynak politikasının mesajları:
 | <span class="ci-msg">Klasör mevcut değil veya sunucu tarafından erişilemiyor.</span> | Sunucudaki yolu ve ContextIndex'i çalıştıran hesabın bu yolu okuyabildiğini denetleyin. |
 | <span class="ci-msg">Yol sunucu tarafından çözümlenemiyor: içindeki bir sembolik bağlantı veya junction bozuk ya da erişilemez. Bağlantıyı düzeltin veya hedef klasörünü doğrudan kaydedin.</span> | Bağlantıyı düzeltin veya hedef klasörü kullanın. |
 | <span class="ci-msg">Aygıt yolları (\\?\…, \\.\…) kabul edilmez. Klasörü sürücü yolu (C:\…) veya izin veriliyorsa UNC yolu (\\server\share\…) olarak girin.</span> | Bir sürücü yolu kullanın. |
-| <span class="ci-msg">Klasör, bu sunucunun izin verilen bir kaynak kökü içinde değil. İzin verilen kökler: …. İzin vermek için bir yönetici ContextIndex:AllowedSourceRoots ayarına bir kök ekler (ör. …) ve sunucuyu yeniden başlatır.</span> | Bir kökün içindeki bir klasörü kullanın veya bir kök ekleyin ([Güvenlik sıkılaştırması](../administration/security-hardening)). |
+| <span class="ci-msg">Klasör, bu sunucunun izin verilen bir kaynak kökü içinde değil. İzin verilen kökler: …. İzin vermek için bir yönetici ContextIndex:AllowedSourceRoots ayarına bir kök ekler (ör. …) ve sunucuyu yeniden başlatır.</span> | Bir kökün içindeki bir klasörü kullanın veya bir kök ekleyin ([Güvenliği sıkılaştırma](../administration/security-hardening)). |
 | <span class="ci-msg">Merkezi dağıtımlar yalnızca ContextIndex:AllowedSourceRoots altındaki klasörleri dizinler ve hiçbir kök yapılandırılmamış. Bir yöneticinin bir kök eklemesi (ör. …) ve sunucuyu yeniden başlatması gerekir.</span> | Kökleri yapılandırın. |
 | <span class="ci-msg">Ağ (UNC) yolları yalnızca açıkça izin verilmiş bir UNC kökü altında kabul edilir. …</span> | Paylaşımı kök olarak ekleyin. |
 | <span class="ci-msg">Yapılandırılmış kaynak kökleri olmadan yalnızca yerel sabit sürücülerdeki klasörler kabul edilir; bu klasör bir ağ, optik veya bilinmeyen sürücüde. …</span> | Dosyaları yerel bir sürücüye kopyalayın veya sürücüyü kök olarak ekleyin. |
@@ -424,7 +424,7 @@ class="ci-ui">Klasör ekle</span> düğmesini görür. <span class="ci-ui">Git b
     <span class="ci-ui">Commit</span>). Normal klasörler için <span class="ci-ui">Git deposu değil (dosya sistemi).</span>; ilk okumadan önce <span
     class="ci-ui">Henüz incelenmedi.</span> gösterilir.
 
-Bakım sorumluları adı, Etkin alanını, maksimum dosya boyutunu ve hariç tutmaları değiştirebilir; diğer alanlar onlar için salt okunurdur ve şu not gösterilir: <span
+Bakımcılar adı, Etkin alanını, maksimum dosya boyutunu ve hariç tutmaları değiştirebilir; diğer alanlar onlar için salt okunurdur ve şu not gösterilir: <span
 class="ci-ui">Neyin ve nereden okunacağını (yol, Git modu, uzak URL, Git ref, tür, dosya uzantıları,
 .gitignore) ve bilgi kapsamını yalnızca yöneticiler değiştirebilir.</span>
 

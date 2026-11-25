@@ -123,7 +123,7 @@ Gli altri ambiti richiesti vengono ignorati.
 Dopo l'accesso, l'utente vede <span class="ci-ui">Autorizza applicazione</span>:
 
 - <span class="ci-ui">&lt;nome client&gt; richiede l'accesso a ContextIndex come &lt;utente&gt;.</span>
-- <span class="ci-ui">ID client &lt;id&gt;; verrai reindirizzato a &lt;indirizzo&gt;.</span>: verifica che l'indirizzo sia quello del tuo
+- <span class="ci-ui">ID client &lt;id&gt;; al termine si verrà reindirizzati a &lt;indirizzo&gt;.</span>: verifica che l'indirizzo sia quello del tuo
   strumento (per un agente locale, `http://127.0.0.1:…` o `http://localhost:…`).
 - Per i client registrati autonomamente, un avviso: <span class="ci-ui">Questa applicazione si è registrata autonomamente e non è stata esaminata da un amministratore. Continua solo se hai avviato tu questo accesso.</span>
 - Gli ambiti richiesti con il relativo significato (tabella sopra).
@@ -161,9 +161,9 @@ sono **pubblici** (nessun segreto), devono usare PKCE e possono usare solo le co
 
 | Campo | Regola e messaggio |
 |---|---|
-| ID client | Facoltativo; se vuoto, viene generato come `mcp-` seguito da 20 caratteri esadecimali. <span class="ci-msg">L'ID client deve contenere da 3 a 100 caratteri (lettere, cifre, '.', '_', ':', '-').</span> Duplicato: <span class="ci-msg">Esiste già un client OAuth con ID «…».</span> |
-| Nome visualizzato | <span class="ci-msg">È richiesto un nome visualizzato da 1 a 100 caratteri.</span> Viene mostrato nella pagina del consenso. |
-| URI di reindirizzamento | Da 1 a 10 (<span class="ci-msg">È richiesto almeno un URI di reindirizzamento.</span>, <span class="ci-msg">Sono consentiti al massimo 10 URI di reindirizzamento.</span>). Ciascuno deve essere assoluto (<span class="ci-msg">«…» non è un URI assoluto.</span>), senza frammento né informazioni utente (<span class="ci-msg">«…» non deve contenere un frammento né informazioni utente.</span>), e usare `https`, `http://127.0.0.1`, `http://[::1]`, `http://localhost` oppure uno schema per uso privato basato sul dominio inverso, come `com.example.app:/oauth` (altrimenti <span class="ci-msg">«…» non è consentito: usa https, http://127.0.0.1, http://[::1] o http://localhost, oppure uno schema per uso privato basato sul dominio inverso.</span>). |
+| ID client | Facoltativo; se vuoto, viene generato come `mcp-` seguito da 20 caratteri esadecimali. <span class="ci-msg">The client ID must be 3-100 characters (letters, digits, '.', '_', ':', '-').</span> Duplicato: <span class="ci-msg">An OAuth client with ID '…' already exists.</span> |
+| Nome visualizzato | <span class="ci-msg">A display name of 1-100 characters is required.</span> Viene mostrato nella pagina del consenso. |
+| URI di reindirizzamento | Da 1 a 10 (<span class="ci-msg">At least one redirect URI is required.</span>, <span class="ci-msg">At most 10 redirect URIs are allowed.</span>). Ciascuno deve essere assoluto (<span class="ci-msg">'…' is not an absolute URI.</span>), senza frammento né informazioni utente (<span class="ci-msg">'…' must not contain a fragment or user info.</span>), e usare `https`, `http://127.0.0.1`, `http://[::1]`, `http://localhost` oppure uno schema per uso privato basato sul dominio inverso, come `com.example.app:/oauth` (altrimenti <span class="ci-msg">'…' is not allowed: use https, http://127.0.0.1, http://[::1] or http://localhost, or a reverse-domain private-use scheme.</span>). |
 
 :::tip[URI di reindirizzamento loopback senza porta]
 
@@ -190,7 +190,7 @@ Gli errori sono documenti di errore OAuth con stato `400`:
 
 | `error` | `error_description` |
 |---|---|
-| `invalid_client_metadata` | <span class="ci-msg">Il corpo della richiesta deve essere un documento JSON con i metadati del client.</span> · <span class="ci-msg">I metadati del client sono obbligatori.</span> · <span class="ci-msg">È possibile registrare solo client pubblici (token_endpoint_auth_method=none).</span> · <span class="ci-msg">Sono supportati solo i tipi di concessione authorization_code e refresh_token.</span> · <span class="ci-msg">È supportato solo il tipo di risposta code.</span> |
+| `invalid_client_metadata` | <span class="ci-msg">The request body must be a JSON client metadata document.</span> · <span class="ci-msg">Client metadata is required.</span> · <span class="ci-msg">Only public clients (token_endpoint_auth_method=none) can be registered.</span> · <span class="ci-msg">Only the authorization_code and refresh_token grant types are supported.</span> · <span class="ci-msg">Only the code response type is supported.</span> |
 | `invalid_redirect_uri` | I messaggi relativi agli URI di reindirizzamento della tabella sopra |
 
 #### Requisiti degli endpoint OAuth {#oauth-requirements}
@@ -198,9 +198,11 @@ Gli errori sono documenti di errore OAuth con stato `400`:
 - **HTTPS.** `/connect/*` e `/.well-known/*` rispondono tramite HTTP non crittografato solo ai client loopback (modalità locale, macchine degli sviluppatori) oppure quando
   `ContextIndex:AllowInsecureHttp=true` (TLS termina su un reverse proxy). Altrimenti: `400` con
   `{"error":"invalid_request","error_description":"HTTPS is required."}`.
-- **Un indirizzo pubblico fisso in modalità centrale.** In modalità centrale, senza `ContextIndex:PublicBaseUrl` e senza
+- **Un indirizzo pubblico fisso in modalità centralizzata.** In modalità centralizzata, senza `ContextIndex:PublicBaseUrl` e senza
   `AllowedHosts` espliciti, l'emittente verrebbe ricavato dall'intestazione `Host`, che qualsiasi client può scegliere. Gli endpoint OAuth restituiscono quindi `503` con
-  `temporarily_unavailable` e <span class="ci-msg">Il server di autorizzazione OAuth non è disponibile: in modalità centrale, l'emittente e la risorsa non devono essere ricavati dall'intestazione Host della richiesta. Configura ContextIndex:PublicBaseUrl (oppure AllowedHosts espliciti) e riavvia il server.</span> Lo stesso testo viene registrato come avviso all'avvio.
+  `temporarily_unavailable` e <span class="ci-msg">The OAuth authorization server is unavailable: in central mode its issuer and
+  resource must not be taken from the request's Host header. Configure ContextIndex:PublicBaseUrl (or explicit AllowedHosts) and
+  restart the server.</span> Lo stesso testo viene registrato come avviso all'avvio.
 
 ## Limiti di frequenza {#rate-limits}
 
@@ -211,14 +213,14 @@ Gli errori sono documenti di errore OAuth con stato `400`:
 | `/connect/register` (e accesso) | 10 ogni 5 minuti | Indirizzo del client | `ContextIndex:RateLimiting:AuthPermitLimit`, `AuthWindow` |
 
 Una richiesta rifiutata riceve `429 Too Many Requests` con `Retry-After` (secondi) e un documento che descrive il problema: titolo
-<span class="ci-msg">Troppe richieste</span>, dettaglio <span class="ci-msg">Troppe richieste. Attendi prima di riprovare.</span> Il server
+<span class="ci-msg">Too many requests</span>, dettaglio <span class="ci-msg">Too many requests. Wait before retrying.</span> Il server
 stdio locale non ha limiti di frequenza. Vedi [Versionamento e limiti](../http-api/versioning.md) per gli aspetti relativi all'API HTTP.
 
 ## Analisi {#analytics}
 
 Ogni chiamata a uno strumento, su entrambi i trasporti, viene registrata per le [Analisi MCP](../user-guide/mcp-analytics.mdx): nome dello strumento, trasporto (`http` o
 `stdio`), esito (successo, errore, annullamento), durata, dimensioni degli argomenti e del risultato, una stima del numero di token del risultato
-(caratteri ÷ 4) e il progetto, quando la chiamata ne specifica esattamente uno. Il chiamante viene identificato esclusivamente tramite la credenziale usata per l’autenticazione:
+(caratteri ÷ 4) e il progetto, quando la chiamata ne specifica esattamente uno. Il chiamante viene identificato esclusivamente tramite la credenziale usata per l'autenticazione:
 id utente, **id** della chiave API, id del client OAuth e metodo di autenticazione. **Gli argomenti e i risultati non vengono mai memorizzati.**
 
 Il nome `clientInfo` che un client dichiara per sé viene conservato come etichetta non attendibile quando <span class="ci-ui">Memorizza le etichette dei client MCP</span>
@@ -227,17 +229,17 @@ di avviso quando sono almeno 20 in 15 minuti (`mcpAuthFailureWarningCount`).
 
 ## Errori {#errors}
 
-I problemi della richiesta stessa vengono segnalati con codici di stato HTTP; i problemi all’interno di una chiamata a uno strumento vengono segnalati come **risultati dello strumento** con `isError: true` (vedi il
+I problemi della richiesta stessa vengono segnalati con codici di stato HTTP; i problemi all'interno di una chiamata a uno strumento vengono segnalati come **risultati dello strumento** con `isError: true` (vedi il
 [riferimento degli strumenti](./tools.md#errors)).
 
 | Stato | Quando | Cosa fare |
 |---|---|---|
 | `401` con `WWW-Authenticate: Bearer resource_metadata="…"` | Credenziali mancanti | Invia una chiave API oppure lascia che il client esegua il flusso OAuth. |
-| `401` con `error="invalid_token"`, `error_description="The access token is invalid, expired or revoked."` | Un token OAuth scaduto, revocato, emesso per un’altra risorsa, privo di `contextindex.read` o il cui utente è cambiato | Il client aggiorna il token o esegue nuovamente l’accesso. |
+| `401` con `error="invalid_token"`, `error_description="The access token is invalid, expired or revoked."` | Un token OAuth scaduto, revocato, emesso per un'altra risorsa, privo di `contextindex.read` o il cui utente è cambiato | Il client aggiorna il token o esegue nuovamente l'accesso. |
 | `401` con `WWW-Authenticate: Bearer realm="ContextIndex", error="invalid_token", error_description="The API key is invalid, expired or revoked."` | Una chiave API sconosciuta, scaduta o revocata, oppure il proprietario della chiave è disabilitato | Crea una nuova chiave. |
-| `404` | `RemoteMcp:Enabled=false`, oppure un proxy non inoltra `/mcp` | Attiva l’impostazione o correggi la configurazione del proxy. |
+| `404` | `RemoteMcp:Enabled=false`, oppure un proxy non inoltra `/mcp` | Attiva l'impostazione o correggi la configurazione del proxy. |
 | `405` con `Allow: POST` e un corpo che descrive il problema | `GET` (nessun flusso avviato dal server) o `DELETE` (nessuna sessione da terminare) su `/mcp` | I client usano `POST`; questa è la risposta prevista dalla specifica MCP per i server senza stato. |
-| `406` | Nell’header `Accept` manca `application/json` o `text/event-stream` | Invia entrambi. |
+| `406` | Nell'header `Accept` manca `application/json` o `text/event-stream` | Invia entrambi. |
 | `429` | Limite di frequenza | Attendi il numero di secondi indicato da `Retry-After`. |
 | `400` / `503` su `/connect/*` | Requisito relativo a HTTPS o a `PublicBaseUrl` | Vedi [Requisiti degli endpoint OAuth](#oauth-requirements). |
 
@@ -248,14 +250,14 @@ I problemi della richiesta stessa vengono segnalati con codici di stato HTTP; i 
 | `ContextIndex:RemoteMcp:Enabled` | `true` | Espone `/mcp`. |
 | `ContextIndex:RemoteMcp:RequestsPerMinute` | `240` | Frequenza di rifornimento del token bucket per API e MCP. |
 | `ContextIndex:RemoteMcp:AllowDynamicClientRegistration` | `false` | Consente la registrazione autonoma secondo RFC 7591 su `/connect/register`. |
-| `ContextIndex:OAuth:Enabled` | `true` | Abilita il server di autorizzazione integrato e i token OAuth su `/mcp` e sull’API di lettura. |
+| `ContextIndex:OAuth:Enabled` | `true` | Abilita il server di autorizzazione integrato e i token OAuth su `/mcp` e sull'API di lettura. |
 | `ContextIndex:OAuth:AccessTokenLifetimeMinutes` | `60` | 5–1440. |
 | `ContextIndex:OAuth:RefreshTokenLifetimeDays` | `14` | 1–365. |
 | `ContextIndex:OAuth:SigningCertificatePath` / `…Password`, `EncryptionCertificatePath` / `…Password` | – | Certificati PKCS#12 al posto delle chiavi generate. |
-| `ContextIndex:PublicBaseUrl` | – | Indirizzo pubblico; fissa l’emittente e la risorsa `<PublicBaseUrl>/mcp`. Obbligatorio per OAuth in modalità centrale, a meno che `AllowedHosts` non sia impostato esplicitamente. |
+| `ContextIndex:PublicBaseUrl` | – | Indirizzo pubblico; fissa l'emittente e la risorsa `<PublicBaseUrl>/mcp`. Obbligatorio per OAuth in modalità centralizzata, a meno che `AllowedHosts` non sia impostato esplicitamente. |
 | `ContextIndex:AllowInsecureHttp` | `false` | Accetta HTTP non cifrato sugli endpoint OAuth (TLS gestito da un proxy). |
 
-Nelle variabili d’ambiente, `:` diventa `__` (ad esempio `ContextIndex__RemoteMcp__AllowDynamicClientRegistration=true`). Tutte le chiavi:
+Nelle variabili d'ambiente, `:` diventa `__` (ad esempio `ContextIndex__RemoteMcp__AllowDynamicClientRegistration=true`). Tutte le chiavi:
 [Riferimento della configurazione](../administration/configuration-reference.mdx).
 
 ## Pagine correlate {#related-pages}
@@ -263,5 +265,5 @@ Nelle variabili d’ambiente, `:` diventa `__` (ad esempio `ContextIndex__Remote
 - [Collega un agente di programmazione](./connect-a-client.md).
 - [Riferimento degli strumenti](./tools.md).
 - [Accesso API](../user-guide/api-access.mdx) e [Client OAuth](../administration/oauth-clients.mdx).
-- [Autenticazione dell’API HTTP](../http-api/authentication.md).
+- [Autenticazione dell'API HTTP](../http-api/authentication.md).
 - [Rafforzamento della sicurezza](../administration/security-hardening.md).

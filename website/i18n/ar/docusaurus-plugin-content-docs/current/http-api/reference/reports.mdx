@@ -1,6 +1,6 @@
 ---
 title: التقارير
-description: نقاط نهاية التقارير في واجهة HTTP API لـ ContextIndex مع تفاصيل الوصول والمعلمات ومحتويات الطلبات والاستجابات ورموز الحالة وأمثلة curl.
+description: نقاط نهاية التقارير في واجهة HTTP API الخاصة بـ ContextIndex، مع متطلبات الوصول والمعلمات ومتون الطلبات والاستجابات ورموز الحالة وأمثلة curl.
 toc_max_heading_level: 2
 ---
 
@@ -28,10 +28,10 @@ toc_max_heading_level: 2
 
 **المعلمات**
 
-| الاسم | في | النوع | مطلوب | افتراضي | الوصف |
+| الاسم | الموضع | النوع | مطلوب | الافتراضي | الوصف |
 |---|---|---|---|---|---|
-| `projectId` | query | string | لا |  | هذا المشروع فقط (معرّف المشروع). احذفه لتشمل كل مشروع يمكنك الوصول إليه. |
-| `days` | query | integer (int32) | لا | `30` | عدد الأيام السابقة بدءًا من الآن.<br/>النطاق: من 1 إلى 3660. |
+| `projectId` | الاستعلام | سلسلة نصية | لا |  | هذا المشروع فقط (معرّف المشروع). احذفه لتشمل كل مشروع يمكنك الوصول إليه. |
+| `days` | الاستعلام | عدد صحيح (int32) | لا | `30` | عدد الأيام السابقة بدءًا من الآن.<br/>النطاق: من 1 إلى 3660. |
 
 **الاستجابات**
 
@@ -63,16 +63,16 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 **المعلمات**
 
-| الاسم | في | النوع | مطلوب | افتراضي | الوصف |
+| الاسم | الموضع | النوع | مطلوب | الافتراضي | الوصف |
 |---|---|---|---|---|---|
-| `projectId` | query | string | لا |  | هذا المشروع فقط (معرّف المشروع). احذفه لتشمل كل مشروع يمكنك الوصول إليه. |
-| `days` | query | integer (int32) | لا | `30` | عدد الأيام السابقة بدءًا من الآن.<br/>النطاق: من 1 إلى 3660. |
+| `projectId` | الاستعلام | سلسلة نصية | لا |  | هذا المشروع فقط (معرّف المشروع). احذفه لتشمل كل مشروع يمكنك الوصول إليه. |
+| `days` | الاستعلام | عدد صحيح (int32) | لا | `30` | عدد الأيام السابقة بدءًا من الآن.<br/>النطاق: من 1 إلى 3660. |
 
 **الاستجابات**
 
 | الحالة | المعنى | المتن |
 |---|---|---|
-| `200` | تم بنجاح | `text/html`: string |
+| `200` | تم بنجاح | `text/html`: سلسلة نصية |
 | `400` | طلب غير صالح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
 | `401` | غير مصرَّح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
 | `403` | محظور | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
@@ -98,16 +98,16 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 **المعلمات**
 
-| الاسم | في | النوع | مطلوب | افتراضي | الوصف |
+| الاسم | الموضع | النوع | مطلوب | الافتراضي | الوصف |
 |---|---|---|---|---|---|
-| `projectId` | query | string | لا |  | هذا المشروع فقط (معرّف المشروع). احذفه لتشمل كل مشروع يمكنك الوصول إليه. |
-| `days` | query | integer (int32) | لا | `30` | عدد الأيام السابقة بدءًا من الآن.<br/>النطاق: من 1 إلى 3660. |
+| `projectId` | الاستعلام | سلسلة نصية | لا |  | هذا المشروع فقط (معرّف المشروع). احذفه لتشمل كل مشروع يمكنك الوصول إليه. |
+| `days` | الاستعلام | عدد صحيح (int32) | لا | `30` | عدد الأيام السابقة بدءًا من الآن.<br/>النطاق: من 1 إلى 3660. |
 
 **الاستجابات**
 
 | الحالة | المعنى | المتن |
 |---|---|---|
-| `200` | تم بنجاح | `application/pdf`: string (byte) |
+| `200` | تم بنجاح | `application/pdf`: سلسلة نصية (byte) |
 | `400` | طلب غير صالح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
 | `401` | غير مصرَّح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
 | `403` | محظور | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
@@ -130,75 +130,75 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 | الخاصية | النوع | مطلوب | الوصف |
 |---|---|---|---|
-| `name` | string | نعم |  |
-| `count` | integer (int64) | نعم |  |
+| `name` | سلسلة نصية | نعم |  |
+| `count` | عدد صحيح (int64) | نعم |  |
 
 ### `DailyPoint` {#schema-dailypoint}
 
 | الخاصية | النوع | مطلوب | الوصف |
 |---|---|---|---|
-| `day` | string (date) | نعم |  |
-| `count` | integer (int64) | نعم |  |
-| `averageMs` | number (double) | نعم |  |
+| `day` | سلسلة نصية (date) | نعم |  |
+| `count` | عدد صحيح (int64) | نعم |  |
+| `averageMs` | عدد (double) | نعم |  |
 
 ### `DashboardStatistics` {#schema-dashboardstatistics}
 
 | الخاصية | النوع | مطلوب | الوصف |
 |---|---|---|---|
-| `generatedAt` | string (date-time) | لا |  |
-| `periodDays` | integer (int32) | لا |  |
-| `projectFilter` | string، يقبل null | لا |  |
-| `projects` | integer (int32) | لا |  |
-| `documents` | integer (int64) | لا |  |
-| `markdownDocuments` | integer (int64) | لا |  |
-| `sourceCodeFiles` | integer (int64) | لا |  |
-| `chunks` | integer (int64) | لا |  |
-| `entities` | integer (int64) | لا |  |
-| `relations` | integer (int64) | لا |  |
-| `unresolvedRelations` | integer (int64) | لا |  |
-| `embeddedChunks` | integer (int64) | لا |  |
-| `sections` | integer (int64) | لا |  |
+| `generatedAt` | سلسلة نصية (date-time) | لا |  |
+| `periodDays` | عدد صحيح (int32) | لا |  |
+| `projectFilter` | سلسلة نصية، يقبل null | لا |  |
+| `projects` | عدد صحيح (int32) | لا |  |
+| `documents` | عدد صحيح (int64) | لا |  |
+| `markdownDocuments` | عدد صحيح (int64) | لا |  |
+| `sourceCodeFiles` | عدد صحيح (int64) | لا |  |
+| `chunks` | عدد صحيح (int64) | لا |  |
+| `entities` | عدد صحيح (int64) | لا |  |
+| `relations` | عدد صحيح (int64) | لا |  |
+| `unresolvedRelations` | عدد صحيح (int64) | لا |  |
+| `embeddedChunks` | عدد صحيح (int64) | لا |  |
+| `sections` | عدد صحيح (int64) | لا |  |
 | `documentsByKind` | مصفوفة من [`CountItem`](#schema-countitem) | لا |  |
 | `entitiesByKind` | مصفوفة من [`CountItem`](#schema-countitem) | لا |  |
 | `relationsByCertainty` | مصفوفة من [`CountItem`](#schema-countitem) | لا |  |
 | `embeddingsByModel` | مصفوفة من [`CountItem`](#schema-countitem) | لا |  |
 | `perProject` | مصفوفة من [`ProjectStatisticsRow`](#schema-projectstatisticsrow) | لا |  |
-| `runsInPeriod` | integer (int32) | لا |  |
-| `failedRunsInPeriod` | integer (int32) | لا |  |
-| `fileErrorsInPeriod` | integer (int32) | لا |  |
+| `runsInPeriod` | عدد صحيح (int32) | لا |  |
+| `failedRunsInPeriod` | عدد صحيح (int32) | لا |  |
+| `fileErrorsInPeriod` | عدد صحيح (int32) | لا |  |
 | `runsByStatus` | مصفوفة من [`CountItem`](#schema-countitem) | لا |  |
-| `lastSuccessfulIndex` | string (date-time)، يقبل null | لا |  |
-| `searchRequests` | integer (int64) | لا |  |
-| `searchAverageMs` | number (double) | لا |  |
-| `searchP95Ms` | number (double) | لا |  |
-| `mcpRequests` | integer (int64) | لا |  |
+| `lastSuccessfulIndex` | سلسلة نصية (date-time)، يقبل null | لا |  |
+| `searchRequests` | عدد صحيح (int64) | لا |  |
+| `searchAverageMs` | عدد (double) | لا |  |
+| `searchP95Ms` | عدد (double) | لا |  |
+| `mcpRequests` | عدد صحيح (int64) | لا |  |
 | `mcpByOperation` | مصفوفة من [`CountItem`](#schema-countitem) | لا |  |
 | `requestsByChannel` | مصفوفة من [`CountItem`](#schema-countitem) | لا |  |
 | `searchesPerDay` | مصفوفة من [`DailyPoint`](#schema-dailypoint) | لا |  |
-| `databaseSizeBytes` | integer (int64)، يقبل null | لا |  |
-| `storageProvider` | string | لا |  |
-| `storageDescription` | string | لا |  |
+| `databaseSizeBytes` | عدد صحيح (int64)، يقبل null | لا |  |
+| `storageProvider` | سلسلة نصية | لا |  |
+| `storageDescription` | سلسلة نصية | لا |  |
 
 ### `ProjectStatisticsRow` {#schema-projectstatisticsrow}
 
 | الخاصية | النوع | مطلوب | الوصف |
 |---|---|---|---|
-| `projectId` | string | نعم |  |
-| `name` | string | نعم |  |
-| `enabled` | boolean | لا |  |
-| `documents` | integer (int64) | لا |  |
-| `markdownDocuments` | integer (int64) | لا |  |
-| `sourceCodeFiles` | integer (int64) | لا |  |
-| `chunks` | integer (int64) | لا |  |
-| `entities` | integer (int64) | لا |  |
-| `relations` | integer (int64) | لا |  |
-| `unresolvedRelations` | integer (int64) | لا |  |
-| `embeddedChunks` | integer (int64) | لا |  |
-| `embeddingCoverage` | number (double) | لا |  |
-| `contentBytes` | integer (int64) | لا |  |
-| `lastSuccessfulIndex` | string (date-time)، يقبل null | لا |  |
-| `lastRunStatus` | string، يقبل null | لا |  |
-| `failedRuns` | integer (int32) | لا |  |
-| `fileErrors` | integer (int32) | لا |  |
+| `projectId` | سلسلة نصية | نعم |  |
+| `name` | سلسلة نصية | نعم |  |
+| `enabled` | قيمة منطقية | لا |  |
+| `documents` | عدد صحيح (int64) | لا |  |
+| `markdownDocuments` | عدد صحيح (int64) | لا |  |
+| `sourceCodeFiles` | عدد صحيح (int64) | لا |  |
+| `chunks` | عدد صحيح (int64) | لا |  |
+| `entities` | عدد صحيح (int64) | لا |  |
+| `relations` | عدد صحيح (int64) | لا |  |
+| `unresolvedRelations` | عدد صحيح (int64) | لا |  |
+| `embeddedChunks` | عدد صحيح (int64) | لا |  |
+| `embeddingCoverage` | عدد (double) | لا |  |
+| `contentBytes` | عدد صحيح (int64) | لا |  |
+| `lastSuccessfulIndex` | سلسلة نصية (date-time)، يقبل null | لا |  |
+| `lastRunStatus` | سلسلة نصية، يقبل null | لا |  |
+| `failedRuns` | عدد صحيح (int32) | لا |  |
+| `fileErrors` | عدد صحيح (int32) | لا |  |
 
 {/* END GENERATED API REFERENCE */}

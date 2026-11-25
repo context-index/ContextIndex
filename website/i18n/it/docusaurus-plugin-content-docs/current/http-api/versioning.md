@@ -49,7 +49,7 @@ I limiti di frequenza proteggono il server dagli script fuori controllo e dai te
 | OAuth | `/connect/authorize`, `/connect/token`, `/connect/revoke` | Indirizzo del client | **60** richieste al minuto (finestra fissa) | – (fisso) |
 
 - **Partizione.** Ogni chiave API ha la propria quota, indipendente dalle altre chiavi del proprietario e dalla sua sessione nel browser. Le richieste
-  senza chiave vengono conteggiate per utente; quelle anonime per indirizzo del client. In modalità Central dietro un reverse proxy, l'indirizzo del client viene
+  senza chiave vengono conteggiate per utente; quelle anonime per indirizzo del client. In modalità centralizzata dietro un reverse proxy, l'indirizzo del client viene
   ricavato da `X-Forwarded-For` solo per i proxy attendibili (`ContextIndex:TrustedProxies`, `ContextIndex:TrustedNetworks`).
 - **Un intero minuto in una volta sola.** Per impostazione predefinita, un client può inviare tutte le 240 richieste di un minuto senza attendere. Le versioni precedenti impostavano la capacità del bucket
   alla metà del limite al minuto, quindi le richieste di un client venivano rifiutate dopo la numero 120; imposta `ApiBurst` esplicitamente se vuoi che le brevi raffiche di richieste siano
@@ -59,7 +59,7 @@ I limiti di frequenza proteggono il server dagli script fuori controllo e dai te
 - **Senza limiti:** `GET /api/v1/health`, `/openapi/v1.json`, `/api/docs` e le pagine dell'interfaccia web. Le ricerche, le analisi dell'impatto
   e i report nell'interfaccia web vengono eseguiti all'interno della connessione del browser e hanno un limite proprio: al massimo 4 contemporaneamente per utente
   (`InteractiveConcurrency`); le operazioni aggiuntive vengono messe in coda e, quando anche la coda è piena, l'interfaccia mostra
-  <span class="ci-msg">Sono in esecuzione troppe operazioni per il tuo account. Attendi e riprova.</span>
+  <span class="ci-msg">Too many operations are running for your account. Please wait and try again.</span>
 - **Le modifiche** a queste impostazioni diventano effettive dopo un riavvio.
 - Le richieste rifiutate vengono conteggiate nelle analisi delle richieste (`rateLimited`), vedi [Analisi API](../user-guide/api-analytics.mdx).
 

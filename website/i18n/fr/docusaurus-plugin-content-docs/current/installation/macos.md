@@ -1,5 +1,5 @@
 ---
-title: "Installer sur macOS"
+title: "Installation sous macOS"
 description: "Installez ContextIndex à partir de l'archive de version sur un Mac avec Apple Silicon : téléchargement, vérification, Gatekeeper et quarantaine, démarrage à l'ouverture de session avec launchd et répertoire de données."
 ---
 
@@ -79,7 +79,7 @@ contextindex info
 
 ContextIndex n'a ni élément dans la barre des menus ni élément d'ouverture de session propre. Un agent launchd le démarre à l'ouverture de votre session et le redémarre s'il s'arrête.
 L'archive contient un exemple, `contrib/launchd/local.contextindex.plist`, pour une installation sous `/opt/contextindex/current` ; il est
-décrit dans [Exécuter en tant que service](../administration/running-as-a-service.md#macos-launchd). Pour le dossier utilisé sur cette page, créez
+décrit dans [Exécution en tant que service](../administration/running-as-a-service.md#macos-launchd). Pour le dossier utilisé sur cette page, créez
 l'agent comme suit :
 
 ```xml title="~/Library/LaunchAgents/org.contextindex.web.plist"

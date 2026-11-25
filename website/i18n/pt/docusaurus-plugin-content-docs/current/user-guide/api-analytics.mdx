@@ -58,7 +58,7 @@ um ponto por minuto.
 | # | Filtro | Valores | Efeito |
 |---|---|---|---|
 | 1 | <span class="ci-ui">Intervalo de tempo</span> | Intervalos predefinidos e <span class="ci-ui">Personalizado</span> | Ver [O intervalo de tempo](#the-time-range). Predefinição: <span class="ci-ui">24 h</span>. |
-| 2 | <span class="ci-ui">Canal</span> | <span class="ci-ui">API HTTP</span> (predefinição), <span class="ci-ui">Endpoint MCP (HTTP)</span>, <span class="ci-ui">Servidor OAuth</span> | Quais os pedidos: a HTTP API (`/api`), os pedidos HTTP ao endpoint MCP (`/mcp`: autenticação, limites de taxa, erros de transporte; as chamadas às ferramentas propriamente ditas estão na [Análise de MCP](./mcp-analytics)) ou o servidor de autorização OAuth (`/connect`). |
+| 2 | <span class="ci-ui">Canal</span> | <span class="ci-ui">API HTTP</span> (predefinição), <span class="ci-ui">Endpoint MCP (HTTP)</span>, <span class="ci-ui">Servidor OAuth</span> | Quais os pedidos: a HTTP API (`/api`), os pedidos HTTP ao endpoint MCP (`/mcp`: autenticação, limites de pedidos, erros de transporte; as chamadas às ferramentas propriamente ditas estão na [Análise de MCP](./mcp-analytics)) ou o servidor de autorização OAuth (`/connect`). |
 | 3 | <span class="ci-ui">Agrupar por</span> | <span class="ci-ui">Endpoint / ferramenta</span> (predefinição), <span class="ci-ui">Código de estado</span>, <span class="ci-ui">Classe de estado</span>, <span class="ci-ui">Utilizador</span>, <span class="ci-ui">Chave de API</span>, <span class="ci-ui">Cliente OAuth</span>, <span class="ci-ui">Autor da chamada</span>, <span class="ci-ui">Projeto</span>, <span class="ci-ui">Método de autenticação</span>, <span class="ci-ui">Instância</span> | A dimensão da [tabela](#the-table) e de *Mais lentos por*. *Classe de estado* corresponde a `2xx`, `4xx`, `5xx` e assim por diante. *Autor da chamada* é o autor autenticado da chamada: o cliente OAuth, caso contrário a chave de API, caso contrário o utilizador. *Instância* separa os processos quando vários escrevem na mesma base de dados. |
 | 4 | <span class="ci-ui">Utilizador</span> | <span class="ci-ui">Todos os utilizadores</span> ou um utilizador | Apenas os pedidos deste utilizador. |
 | 5 | <span class="ci-ui">Projeto</span> | <span class="ci-ui">Todos os projetos</span> ou um id de projeto | Apenas os pedidos cuja rota ou consulta identifica este projeto. |
@@ -132,7 +132,7 @@ O período de retenção dos dados de pedidos por minuto, por hora e por dia é 
 Os indicadores, os gráficos e a tabela abaixo dos filtros são os mesmos nesta página e na [Análise de MCP](./mcp-analytics), que
 acrescenta os tokens estimados.
 
-Os pedidos são contados pelo servidor à medida que chegam, antes da autenticação e da limitação de taxa (pelo que os pedidos recusados também contam), e
+Os pedidos são contados pelo servidor à medida que chegam, antes da autenticação e da limitação de pedidos (pelo que os pedidos recusados também contam), e
 gravados na base de dados a cada 30 segundos; a página pede os valores mais recentes quando os carrega.
 
 ### Principais indicadores {#key-figures}
@@ -157,7 +157,7 @@ gravados na base de dados a cada 30 segundos; a página pede os valores mais rec
 | 2 | <span class="ci-ui">Falhas</span> | Pedidos que falharam: estado 500 ou superior, ou um pedido que o servidor marcou como falhado (para MCP: uma chamada a uma ferramenta que terminou com um erro). Abaixo: <span class="ci-ui">Taxa de erros …</span> (falhas ÷ pedidos). Um 400 ou 404 **não** é uma falha: o servidor respondeu corretamente. |
 | 3 | <span class="ci-ui">Latência P50 / P95</span> | A mediana e o percentil 95 do tempo de resposta; abaixo: <span class="ci-ui">P99 … · máx. … · média …</span>. |
 | 4 | <span class="ci-ui">Tamanho médio das respostas</span> | O tamanho médio de uma resposta; abaixo: <span class="ci-ui">pedidos … · respostas … no total</span>. |
-| 5 | <span class="ci-ui">Rejeitados (429, 401/403)</span> | Pedidos recusados pelos limites de taxa (429) ou pela autenticação e autorização (401, 403): <span class="ci-ui">… limitados por taxa · … falhas de autenticação/autorização</span>. |
+| 5 | <span class="ci-ui">Rejeitados (429, 401/403)</span> | Pedidos recusados pelos limites de pedidos (429) ou pela autenticação e autorização (401, 403): <span class="ci-ui">… limitados por taxa · … falhas de autenticação/autorização</span>. |
 | 6 | <span class="ci-ui">Tempos limite / cancelamentos</span> | Pedidos cujo tempo limite foi excedido (incluindo os estados 408 e 504) e pedidos de que o cliente desistiu, com <span class="ci-ui">Taxa de tempos limite …</span>. |
 | 7 | <span class="ci-ui">Autores de chamadas distintos</span> | Quantos clientes OAuth, chaves de API ou utilizadores diferentes efetuaram os pedidos. |
 
@@ -209,7 +209,7 @@ Passe o rato sobre um ponto para ver o seu valor. Um gráfico sem dados apresent
 | <span class="ci-ui">Taxa de erros</span> | Falhas ÷ pedidos (a vermelho quando superior a 0). |
 | <span class="ci-ui">P50</span>, <span class="ci-ui">P95</span>, <span class="ci-ui">P99</span> | Percentis de latência. |
 | <span class="ci-ui">Resposta média</span> | Tamanho médio das respostas. |
-| <span class="ci-ui">Rejeitados (429, 401/403)</span> | Pedidos limitados por taxa e recusados. |
+| <span class="ci-ui">Rejeitados (429, 401/403)</span> | Pedidos rejeitados pelo limite de pedidos ou recusados. |
 
 ## Exportação {#export}
 
@@ -227,7 +227,7 @@ mesmos agregados que a página, nunca o conteúdo dos pedidos.
 ## Casos de utilização {#use-cases}
 
 - **Uma integração comunica erros.** Filtre pela respetiva chave de API e agrupe por <span class="ci-ui">Código de estado</span>: `401` indica uma chave errada ou
-  revogada, `403` uma chave sem acesso ao projeto, `404` um projeto ou documento que não existe, `429` o limite de taxa.
+  revogada, `403` uma chave sem acesso ao projeto, `404` um projeto ou documento que não existe, `429` o limite de pedidos.
 - **Uma integração lenta.** Agrupe por <span class="ci-ui">Endpoint / ferramenta</span> e observe *Mais lentos por*: um endpoint de pesquisa com um
   P95 elevado indica normalmente páginas de resultados grandes ou um projeto numa base de dados sobrecarregada.
 - **Que chaves ainda estão a ser utilizadas?** Agrupe por <span class="ci-ui">Chave de API</span> ao longo de <span class="ci-ui">90 dias</span>: uma chave
@@ -237,7 +237,7 @@ mesmos agregados que a página, nunca o conteúdo dos pedidos.
 ## Páginas relacionadas {#related-pages}
 
 - [Análise de MCP](./mcp-analytics): as chamadas às ferramentas MCP.
-- [Painel de operações](./operations-dashboard): a última hora da API e do MCP num relance.
+- [Painel de operações](./operations-dashboard): a última hora da API e do MCP de relance.
 - [Acesso à API](./api-access): as chaves de API.
 - [Definições de monitorização](../administration/monitoring): retenção, limiares e recolha.
 - [HTTP API](../http-api/).

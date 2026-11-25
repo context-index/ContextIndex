@@ -13,7 +13,7 @@ contextindex plugins install <package.cipkg> [--allow-unverified]
 contextindex plugins uninstall <plugin-id>
 ```
 
-Οποιαδήποτε άλλη υποεντολή ή η απουσία ορίσματος εμφανίζει το μήνυμα <span class="ci-msg">σφάλμα: Χρήση: contextindex plugins list | install
+Οποιαδήποτε άλλη υποεντολή ή η απουσία ορίσματος εμφανίζει το μήνυμα <span class="ci-msg">error: Usage: contextindex plugins list | install
 &lt;package.cipkg&gt; [--allow-unverified] | uninstall &lt;plugin-id&gt;</span> (κωδικός εξόδου `2`).
 
 :::danger[Τα πρόσθετα εκτελούνται με τα δικαιώματα του ContextIndex]
@@ -35,7 +35,7 @@ acme.proto  1.2.0  not-approved  publisher: trusted Acme Corp  acme.proto/Acme.P
 - Γραμμή 1: αν είναι ενεργοποιημένη η φόρτωση προσθέτων. Όταν δεν είναι, η γραμμή εμφανίζει τη μεταβλητή που την ενεργοποιεί. Στη συνέχεια εμφανίζεται ο κατάλογος προσθέτων.
 - `Installation id`: το αναγνωριστικό αυτής της εγκατάστασης, με το οποίο συνδέονται τα αδειοδοτημένα πρόσθετα.
 - Μία γραμμή ανά πακέτο προσθέτου: αναγνωριστικό προσθέτου, έκδοση, **Κατάσταση**, επαλήθευση εκδότη και διαδρομή στον κατάλογο προσθέτων.
-- Χωρίς πακέτα: <span class="ci-msg">Δεν υπάρχουν εγκατεστημένα πρόσθετα.</span>
+- Χωρίς πακέτα: <span class="ci-msg">No plugins installed.</span>
 
 | Κατάσταση | Σημασία |
 |---|---|
@@ -81,10 +81,10 @@ Approve it under Administration → Plugins; it runs only after the approval.
 ```
 
 Η πρώτη λέξη είναι το αποτέλεσμα: `installed`, `updated` (με `(was <version>)`) ή `unchanged`
-(<span class="ci-msg">Αυτό ακριβώς το πακέτο είναι ήδη εγκατεστημένο.</span>). Για την ενημέρωση ενός ενεργού προσθέτου, το μήνυμα είναι
-<span class="ci-msg">Η έκδοση &lt;new&gt; εγκαταστάθηκε. Η έκδοση &lt;old&gt; παραμένει ενεργή μέχρι να εγκρίνετε την ενημέρωση· η έγκριση πραγματοποιεί την εναλλαγή
-χωρίς επανεκκίνηση.</span> Ακολουθούν προειδοποιήσεις στο stderr, για παράδειγμα <span class="ci-msg">προειδοποίηση: Ένα άλλο αντίγραφο αυτού του προσθέτου βρίσκεται στον
-κατάλογο προσθέτων (&lt;path&gt;)· αφαιρέστε το ώστε να μπορεί να εγκριθεί μόνο μία έκδοση.</span>
+(<span class="ci-msg">This exact package is already installed.</span>). Για την ενημέρωση ενός ενεργού προσθέτου, το μήνυμα είναι
+<span class="ci-msg">Version &lt;new&gt; was installed. Version &lt;old&gt; stays active until you approve the update; approving switches
+without a restart.</span> Ακολουθούν προειδοποιήσεις στο stderr, για παράδειγμα <span class="ci-msg">warning: Another copy of this plugin is in the
+plugins directory (&lt;path&gt;); remove it so that only one version can be approved.</span>
 
 ### Σφάλματα εγκατάστασης {#install-errors}
 
@@ -92,17 +92,17 @@ Approve it under Administration → Plugins; it runs only after the approval.
 
 | Μήνυμα | Αιτία και λύση |
 |---|---|
-| <span class="ci-msg">σφάλμα: Το '&lt;path&gt;' δεν υπάρχει.</span> | Λανθασμένη διαδρομή αρχείου. |
-| <span class="ci-msg">σφάλμα: Η φόρτωση προσθέτων είναι απενεργοποιημένη (ContextIndex:Plugins:Enabled = false). Ενεργοποιήστε την πρώτα στη διαμόρφωση ανάπτυξης.</span> | Ορίστε `ContextIndex__Plugins__Enabled=true` για το CLI **και** την εφαρμογή ιστού. |
-| <span class="ci-msg">σφάλμα: Η επικύρωση απέτυχε: πακέτο: Το πακέτο δεν είναι υπογεγραμμένο. Ορίστε πρώτα το κλειδί του εκδότη ως έμπιστο ή επιτρέψτε μη επαληθευμένα πακέτα στην ενότητα Διαχείριση → Πρόσθετα.</span> | Ανυπόγραφο πακέτο. Ορίστε τον εκδότη ως έμπιστο, επιτρέψτε μη επαληθευμένα πακέτα ή χρησιμοποιήστε `--allow-unverified`. |
-| <span class="ci-msg">… Το πακέτο είναι υπογεγραμμένο με μη έμπιστο κλειδί εκδότη &lt;fingerprint&gt;. …</span> | Όπως παραπάνω, για υπογραφή με άγνωστο κλειδί. |
-| <span class="ci-msg">… Μπορούν να εγκατασταθούν μόνο πακέτα υπογεγραμμένα από έμπιστο εκδότη (ContextIndex:Plugins:Signing:RequireTrustedSignature). …</span> | Ο διακομιστής δέχεται μόνο έμπιστες υπογραφές· το `--allow-unverified` δεν βοηθά. |
-| <span class="ci-msg">… Η υπογραφή του πακέτου δεν είναι έγκυρη - το πακέτο τροποποιήθηκε μετά την υπογραφή του ή η υπογραφή έχει υποστεί αλλοίωση: …</span> | Το πακέτο άλλαξε ή υπέστη αλλοίωση. Λάβετέ το ξανά από τον εκδότη. |
-| <span class="ci-msg">… Το πρόσθετο δεν είναι συμβατό με αυτό το ContextIndex: …</span> | Το πρόσθετο χρειάζεται διαφορετικό API προσθέτων ή διαφορετική έκδοση του ContextIndex. |
-| <span class="ci-msg">… Το πακέτο είναι κενό.</span> / <span class="ci-msg">Το πακέτο είναι μεγαλύτερο από &lt;n&gt; MB (ContextIndex:Plugins:MaxPackageSizeMegabytes).</span> | Κατεστραμμένο ή υπερβολικά μεγάλο αρχείο. |
-| <span class="ci-msg">… Το αρχείο δήλωσης παραθέτει το '&lt;file&gt;', το οποίο δεν υπάρχει στο πακέτο.</span>, <span class="ci-msg">Το '&lt;file&gt;' δεν αντιστοιχεί στο SHA-256 του αρχείου δήλωσης.</span>, <span class="ci-msg">Το '&lt;file&gt;' υπάρχει στο πακέτο αλλά δεν παρατίθεται στα αρχεία του αρχείου δήλωσης.</span> | Το πακέτο δεν αντιστοιχεί στο αρχείο δήλωσής του. |
-| <span class="ci-msg">… Το πακέτο δεν περιέχει συγκρότημα με δημόσια υλοποίηση του IContextIndexPlugin.</span> και οι υπόλοιποι έλεγχοι συγκροτημάτων | Μη έγκυρο πακέτο προσθέτου· επικοινωνήστε με τον εκδότη. |
-| <span class="ci-msg">… Ο φάκελος για αυτό το αναγνωριστικό προσθέτου υπάρχει ήδη στον κατάλογο προσθέτων και δεν περιέχει αυτό το πρόσθετο. Αφαιρέστε τον πρώτα.</span> | Ένας ξένος φάκελος με το αναγνωριστικό του προσθέτου εμποδίζει την εγκατάσταση. |
+| <span class="ci-msg">error: '&lt;path&gt;' does not exist.</span> | Λανθασμένη διαδρομή αρχείου. |
+| <span class="ci-msg">error: Plugin loading is disabled (ContextIndex:Plugins:Enabled = false). Enable it in the deployment configuration first.</span> | Ορίστε `ContextIndex__Plugins__Enabled=true` για το CLI **και** την εφαρμογή ιστού. |
+| <span class="ci-msg">error: Validation failed: package: The package is not signed. Trust the publisher's key or allow unverified packages under Administration → Plugins first.</span> | Ανυπόγραφο πακέτο. Ορίστε τον εκδότη ως έμπιστο, επιτρέψτε μη επαληθευμένα πακέτα ή χρησιμοποιήστε `--allow-unverified`. |
+| <span class="ci-msg">… The package is signed by an untrusted publisher key &lt;fingerprint&gt;. …</span> | Όπως παραπάνω, για υπογραφή με άγνωστο κλειδί. |
+| <span class="ci-msg">… Only packages signed by a trusted publisher can be installed (ContextIndex:Plugins:Signing:RequireTrustedSignature). …</span> | Ο διακομιστής δέχεται μόνο έμπιστες υπογραφές· το `--allow-unverified` δεν βοηθά. |
+| <span class="ci-msg">… The package signature is invalid - the package was modified after it was signed or the signature is damaged: …</span> | Το πακέτο άλλαξε ή υπέστη αλλοίωση. Λάβετέ το ξανά από τον εκδότη. |
+| <span class="ci-msg">… The plugin is not compatible with this ContextIndex: …</span> | Το πρόσθετο χρειάζεται διαφορετικό API προσθέτων ή διαφορετική έκδοση του ContextIndex. |
+| <span class="ci-msg">… The package is empty.</span> / <span class="ci-msg">The package is larger than &lt;n&gt; MB (ContextIndex:Plugins:MaxPackageSizeMegabytes).</span> | Κατεστραμμένο ή υπερβολικά μεγάλο αρχείο. |
+| <span class="ci-msg">… The manifest lists '&lt;file&gt;', which is not in the package.</span>, <span class="ci-msg">'&lt;file&gt;' does not match the SHA-256 in the manifest.</span>, <span class="ci-msg">'&lt;file&gt;' is in the package but not listed in the manifest's files.</span> | Το πακέτο δεν αντιστοιχεί στο αρχείο δήλωσής του. |
+| <span class="ci-msg">… The package contains no assembly with a public IContextIndexPlugin implementation.</span> και οι υπόλοιποι έλεγχοι συγκροτημάτων | Μη έγκυρο πακέτο προσθέτου· επικοινωνήστε με τον εκδότη. |
+| <span class="ci-msg">… The folder for this plugin id already exists in the plugins directory and does not contain this plugin. Remove it first.</span> | Ένας ξένος φάκελος με το αναγνωριστικό του προσθέτου εμποδίζει την εγκατάσταση. |
 
 ## plugins uninstall {#plugins-uninstall}
 
@@ -111,14 +111,14 @@ Approve it under Administration → Plugins; it runs only after the approval.
 
 | Έξοδος | Σημασία |
 |---|---|
-| <span class="ci-msg">Το πρόσθετο αφαιρέθηκε και απενεργοποιήθηκε χωρίς επανεκκίνηση. Η άδεια χρήσης και τα προστατευμένα δεδομένα του διατηρούνται.</span> | Ολοκληρώθηκε. |
-| <span class="ci-msg">Το πρόσθετο αφαιρέθηκε. Παρέχει συνδέτες πηγών ή παρόχους ενσωματώσεων και παραμένει ενεργό μέχρι να επανεκκινηθεί το ContextIndex.</span> | Επανεκκινήστε την εφαρμογή ιστού για να το αποφορτώσετε. |
+| <span class="ci-msg">The plugin was removed and deactivated without a restart. Its license and protected data are kept.</span> | Ολοκληρώθηκε. |
+| <span class="ci-msg">The plugin was removed. It contributes source connectors or embedding providers and stays active until ContextIndex is restarted.</span> | Επανεκκινήστε την εφαρμογή ιστού για να το αποφορτώσετε. |
 
 | Σφάλμα (κωδικός εξόδου `2`) | Αιτία |
 |---|---|
-| <span class="ci-msg">σφάλμα: Κανένα εγκατεστημένο πρόσθετο δεν έχει αυτό το αναγνωριστικό.</span> | Λανθασμένο αναγνωριστικό· η εντολή `plugins list` εμφανίζει τα αναγνωριστικά. |
-| <span class="ci-msg">σφάλμα: Αυτό το πρόσθετο βρίσκεται απευθείας στον κατάλογο προσθέτων (όχι στον δικό του φάκελο)· αφαιρέστε τα αρχεία του χειροκίνητα.</span> | Πρόσθετο που αντιγράφηκε χειροκίνητα στη ρίζα του καταλόγου. |
-| <span class="ci-msg">σφάλμα: Ο φάκελος '&lt;folder&gt;' περιέχει επίσης άλλα πρόσθετα (&lt;path&gt;)· αφαιρέστε τα αρχεία χειροκίνητα.</span> | Πολλά πρόσθετα μοιράζονται έναν φάκελο. |
+| <span class="ci-msg">error: No installed plugin has this id.</span> | Λανθασμένο αναγνωριστικό· η εντολή `plugins list` εμφανίζει τα αναγνωριστικά. |
+| <span class="ci-msg">error: This plugin lies directly in the plugins directory (not in its own folder); remove its files manually.</span> | Πρόσθετο που αντιγράφηκε χειροκίνητα στη ρίζα του καταλόγου. |
+| <span class="ci-msg">error: The folder '&lt;folder&gt;' also contains other plugins (&lt;path&gt;); remove the files manually.</span> | Πολλά πρόσθετα μοιράζονται έναν φάκελο. |
 
 ## Παραδείγματα {#examples}
 

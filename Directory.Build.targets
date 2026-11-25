@@ -8,6 +8,19 @@
            Text="ContextIndexBuildTimestamp '$(ContextIndexBuildTimestamp)' must be UTC ISO 8601 (yyyy-MM-ddTHH:mm:ssZ)." />
   </Target>
 
+  <!-- ONNX Runtime (Directory.Build.props, ContextIndexDirectML): the libraries are restored without the runtime identifier, so a build for
+       Linux or macOS made on Windows would get the DirectML build, which has no native library there. Such a build stops with the way out
+       instead of producing an archive whose embeddings cannot load. -->
+  <Target Name="ContextIndexCheckOnnxRuntimeNative" AfterTargets="ResolvePackageAssets"
+          Condition="'$(RuntimeIdentifier)' != '' and !$(RuntimeIdentifier.StartsWith('win'))">
+    <ItemGroup>
+      <_ContextIndexOnnxManaged Include="@(RuntimeCopyLocalItems)" Condition="'%(RuntimeCopyLocalItems.NuGetPackageId)' == 'Microsoft.ML.OnnxRuntime.Managed'" />
+      <_ContextIndexOnnxNative Include="@(NativeCopyLocalItems)" Condition="'%(NativeCopyLocalItems.NuGetPackageId)' == 'Microsoft.ML.OnnxRuntime'" />
+    </ItemGroup>
+    <Error Condition="'@(_ContextIndexOnnxManaged)' != '' and '@(_ContextIndexOnnxNative)' == ''"
+           Text="This build for $(RuntimeIdentifier) has no native ONNX Runtime library: it was restored with the DirectML build, which exists only for Windows (the default on Windows). Build for $(RuntimeIdentifier) with -p:ContextIndexDirectML=false." />
+  </Target>
+
   <!-- Tree-sitter (TreeSitter.DotNet, docs/ANALYZERS.md "Tree-sitter"): the package carries the native runtime and 30 grammars for nine
        platforms (about 70 MB per platform). Only the runtime and the grammars the analyzer loads (TreeSitterLanguages.Grammars) are copied,
        and in portable builds (no RuntimeIdentifier: development, tests) only those of the release platforms. A RID-specific publish or tool

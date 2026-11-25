@@ -1,5 +1,5 @@
 ---
-title: "Analizadores e idiomas"
+title: "Analizadores y lenguajes"
 description: "Qué analizador procesa cada archivo, la profundidad de cada lenguaje, las claves de entidad y las importaciones, los manifiestos de compilación y los subproyectos, los fragmentos, los archivos con secretos y el nuevo análisis."
 ---
 
@@ -17,9 +17,9 @@ archivo depende de su nombre y extensión; el tipo de documento (filtro `kind` d
 | **Configuración** | El analizador de configuración (`config`): fragmentos que tienen en cuenta la ruta de las claves (`services > web > environment`) y secciones para las claves de primer y segundo nivel; sin entidades. |
 | **Texto** | Solo fragmentos de párrafos y encabezados. |
 
-## Idiomas {#languages}
+## Lenguajes {#languages}
 
-| Idioma (tipo) | Archivos | Profundidad | Símbolos | Importaciones → grafo |
+| Lenguaje (tipo) | Archivos | Profundidad | Símbolos | Importaciones → grafo |
 |---|---|---|---|---|
 | C# (`csharp`) | `.cs` | Semántica (Roslyn) | tipos, miembros, llamadas, endpoints, EF Core | — (referencias semánticas) |
 | SQL (`sql`) | `.sql` | Semántica | tablas, columnas, claves, índices, vistas, desencadenadores, procedimientos, funciones | lecturas/escrituras |
@@ -141,7 +141,7 @@ subproyecto.
 
 Los fragmentos de código siguen las declaraciones (a partir del árbol sintáctico para los lenguajes de Tree-sitter): cada tipo, miembro y función de nivel superior inicia un segmento junto con los comentarios y
 las anotaciones situados justo encima; su ruta de encabezados indica el nombre de la declaración (`OrderService > save`); los fragmentos vecinos pequeños se combinan hasta alcanzar el
-tamaño objetivo del fragmento (*Configuración → Caracteres objetivo por fragmento*) y los cuerpos grandes se dividen por las líneas en blanco, sin superar nunca el tamaño máximo.
+tamaño objetivo del fragmento (*Configuración → Tamaño objetivo de fragmento (caracteres)*) y los cuerpos grandes se dividen por las líneas en blanco, sin superar nunca el tamaño máximo.
 Los fragmentos de configuración siguen las claves; las entradas que superan el tamaño objetivo se dividen por sus claves secundarias.
 
 ## Secretos {#secrets}
@@ -246,7 +246,7 @@ posición del fragmento que contiene una declaración determinada). Una muestra 
 **Coste (primera versión, seis gramáticas).** El análisis tarda aproximadamente 0.5 ms más por archivo (análisis sintáctico de 6 a 10 MB/s, más el grafo de llamadas); una indexación completa mediante la CLI de estos
 proyectos (solo palabras clave, sin embeddings; la mejor de tres ejecuciones en un equipo con carga) tardó 20.1 → 20.7 s para FastAPI con su documentación,
 5.0 → 6.0 s para Hono, 1.8 → 2.5 s para Gin y 1.5 → 1.8 s para PetClinic (Express dentro del margen de ruido); la fase del grafo de llamadas ocupa entre 0.1 y
-0.3 s de ese tiempo. El máximo de memoria residente de la CLI aumentó entre 8 y 26 MB (hasta entre 178 y 257 MB). Los archivos de versión crecen por plataforma aproximadamente entre 9 y 10 MB sin comprimir (el entorno de ejecución y
+0.3 s de ese tiempo. El pico del conjunto de trabajo de la CLI aumentó entre 8 y 26 MB (hasta entre 178 y 257 MB). Los archivos de versión crecen por plataforma aproximadamente entre 9 y 10 MB sin comprimir (el entorno de ejecución y
 las gramáticas en `web/` y `cli/`) y entre 1.1 y 1.9 MB comprimidos (zip de win-x64 de 197.0 MB, +1.86 MB medidos); los paquetes de la herramienta CLI específicos de RID crecen entre
 4.6 y 5.1 MB instalados y entre 0.6 y 1.0 MB comprimidos. El paquete completo habría ocupado aproximadamente 70 MB por plataforma.
 

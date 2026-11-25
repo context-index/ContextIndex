@@ -58,10 +58,10 @@ Başlık bölümünde <span class="ci-ui">Yenile</span> (sayfa otomatik olarak y
 | <span class="ci-ui">Eklentiler</span> | Eklenti klasörü (yapılandırılmamışsa `<data>/plugins`). | |
 | <span class="ci-ui">Git yansıları</span> | Uzak depoların klonları (`<data>/git-mirrors`). | |
 | <span class="ci-ui">Veritabanı sağlayıcısı</span> | `Sqlite` veya `PostgreSql` ve nerede yapılandırıldığı: `configuration`, ([Veritabanı](./database) sayfasında seçilen) `database.json` veya `default`. | |
-| <span class="ci-ui">Bağlantı dizesi</span> | Parolası değiştirilmiş yönetim veritabanı bağlantı dizesi. | |
+| <span class="ci-ui">Bağlantı dizesi</span> | Parolası gizlenmiş yönetim veritabanı bağlantı dizesi. | |
 | <span class="ci-ui">Veritabanı durumu</span> | Test sorgusunun süresiyle birlikte <span class="ci-ui">Sağlıklı</span> veya hatayla birlikte <span class="ci-ui">Sağlıksız</span>. | Bkz. [PostgreSQL bağlantısı](../troubleshooting/postgresql-connection). |
 | Git | <span class="ci-ui">Kullanılabilir</span> veya <span class="ci-ui">Kullanılamıyor</span>: <span class="ci-ui">Git ref'lerini dizinlemek ve depo bilgilerini göstermek için Git'i yükleyin ve PATH üzerinde kullanılabilir hale getirin.</span> | Git'i yükleyin; ContextIndex'i yeniden başlatın. |
-| <span class="ci-ui">Devam eden dizinleme çalışmaları</span> | Şu anda devam eden çalışmalar. | Bkz. [Dizinleme İşleri](../user-guide/indexing-jobs). |
+| <span class="ci-ui">Devam eden dizinleme çalışmaları</span> | Şu anda devam eden çalışmalar. | Bkz. [Dizinleme işleri](../user-guide/indexing-jobs). |
 
 ## Kaynak klasör politikası {#source-folder-policy}
 
@@ -71,7 +71,7 @@ Kaynak klasörler için geçerli kurallar: dağıtım modu, <span class="ci-ui">
 
 Kayıtlı tüm klasörler uygun olduğunda: <span class="ci-ui">Tüm kayıtlı klasörler kaynak politikasına uygun.</span>
 
-Aksi halde bir uyarı bunları listeler: <span class="ci-ui">Kayıtlı … klasör kaynak politikasını ihlal ediyor ve dizinlenmiyor</span> —
+Aksi hâlde bir uyarı bunları listeler: <span class="ci-ui">Kayıtlı … klasör kaynak politikasını ihlal ediyor ve dizinlenmiyor</span> —
 <span class="ci-ui">Bu klasörler, geçerli politika uygulanmadan önce (örneğin 1.0 sürümüne yükseltmeden önce) kaydedildi veya
 yapılandırma değişti. Her dizinleme çalışması bunları atlar ve bir hata bildirir. Aşağıdaki kökleri yapılandırmaya ekleyip sunucuyu
 yeniden başlatın ya da klasörleri taşıyın veya kaldırın.</span> Tabloda <span class="ci-ui">Proje</span>, <span class="ci-ui">Klasör
@@ -97,17 +97,17 @@ klasörü kaldırın.</span> yazılır.
 ## Son dizinleme hataları {#recent-indexing-errors}
 
 Dizinleme çalışmalarının en son 25 hatası: <span class="ci-ui">Zaman</span>, <span class="ci-ui">Proje</span>,
-<span class="ci-ui">Aşama</span> (çözümleyici veya bileşen ile), <span class="ci-ui">Yol</span> (dosya ve satır) ve
+<span class="ci-ui">Aşama</span> (analizci veya bileşen ile), <span class="ci-ui">Yol</span> (dosya ve satır) ve
 <span class="ci-ui">İleti</span>. <span class="ci-ui">Dizinleme İşleri</span> çalışmaları açar. Hata yoksa:
 <span class="ci-ui">Son dizinleme hatası yok.</span> Hatalar, [Ayarlar](./settings) sayfasındaki tanılama saklama süresinin
 izin verdiği süre boyunca tutulur. Nedenler ve çözümler: [Dizinleme sorunları](../troubleshooting/indexing-problems).
 
 ## Sağlık uç noktası {#the-health-endpoint}
 
-`GET /health`, oturum açmadan yanıt verir: yönetim veritabanı yanıt verdiğinde `Healthy` (HTTP 200), aksi halde `Unhealthy` (HTTP 503).
+`GET /health`, oturum açmadan yanıt verir: yönetim veritabanı yanıt verdiğinde `Healthy` (HTTP 200), aksi hâlde `Unhealthy` (HTTP 503).
 Yük dengeleyiciler, Docker sağlık kontrolleri ve izleme sistemleri için tasarlanmıştır. İlk çalıştırma kurulumuna yönlendirilmez.
 
-## Kullanım durumları {#use-cases}
+## Kullanım senaryoları {#use-cases}
 
 - **Destek talebi.** Sürümü, işletim sistemini ve veritabanı sağlayıcısını not edin veya tüm bu bilgileri gizli bilgiler olmadan içeren
   [tanılama paketini](./monitoring#the-diagnostics-package) indirin.

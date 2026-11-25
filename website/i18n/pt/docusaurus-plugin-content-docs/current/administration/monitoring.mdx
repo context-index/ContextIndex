@@ -117,15 +117,15 @@ retenção de auditoria (com confirmação dupla, consulte [Segurança e auditor
 | <span class="ci-ui">Espaço livre em disco abaixo de</span> | 10 % | 0–99 | Pouco espaço em disco (o volume do diretório de dados) |
 | <span class="ci-ui">Verificar o espaço livre em todos os volumes</span> | desativado | | <span class="ci-ui">Aplica o limiar de espaço livre a cada volume fixo, não só ao que contém o diretório de dados.</span> |
 | <span class="ci-ui">Aviso de tempo ativo do disco</span> | 0 (desativado) | 0–100 % | Disco ocupado (média de 5 minutos) |
-| <span class="ci-ui">Aviso de erros de rede</span> | 0 (desativado) | 0–1,000,000 /min | Erros de rede (receção e envio, média de 5 minutos) |
+| <span class="ci-ui">Aviso de erros de rede</span> | 0 (desativado) | 0–1 000 000 /min | Erros de rede (receção e envio, média de 5 minutos) |
 | <span class="ci-ui">Aviso de memória da GPU</span> | 0 (desativado) | 0–100 % | Memória da GPU quase cheia. Desativado por predefinição: os modelos de IA locais preenchem frequentemente a memória da GPU de forma intencional. |
 | <span class="ci-ui">Aviso de temperatura</span> | 0 (desativado) | 0–150 °C | Temperatura elevada (qualquer sensor ou GPU, média de 5 minutos) |
 | <span class="ci-ui">Taxa de erros da API HTTP (15 min)</span> | 10 % | 1–100 | Pico de erros da HTTP API (5xx e tempos limite excedidos) |
-| <span class="ci-ui">Mínimo de pedidos para a taxa de erros</span> | 20 | 1–1,000,000 | A taxa de erros só é avaliada acima deste número de pedidos em 15 minutos. |
-| <span class="ci-ui">Pedidos MCP rejeitados (15 min)</span> | 20 | 1–1,000,000 | Pedidos MCP rejeitados (401/403) |
-| <span class="ci-ui">Pedidos limitados (15 min)</span> | 100 | 0–1,000,000 | Limites de pedidos atingidos. <span class="ci-ui">Número de pedidos de API e MCP rejeitados pelos limites de pedidos a partir do qual é gerado um alerta (0 = desativado).</span> |
-| <span class="ci-ui">Limiar de pedido lento (P95)</span> | 3000 ms | 10–600,000 | Sem alerta: as páginas de análise assinalam as operações cujo percentil 95 é mais lento. |
-| <span class="ci-ui">O índice fica desatualizado após</span> | 72 h | 1–87,600 | Índice desatualizado, para projetos com indexação agendada ou por monitorização de alterações cuja última execução bem-sucedida é mais antiga. |
+| <span class="ci-ui">Mínimo de pedidos para a taxa de erros</span> | 20 | 1–1 000 000 | A taxa de erros só é avaliada acima deste número de pedidos em 15 minutos. |
+| <span class="ci-ui">Pedidos MCP rejeitados (15 min)</span> | 20 | 1–1 000 000 | Pedidos MCP rejeitados (401/403) |
+| <span class="ci-ui">Pedidos limitados (15 min)</span> | 100 | 0–1 000 000 | Limites de pedidos atingidos. <span class="ci-ui">Número de pedidos de API e MCP rejeitados pelos limites de pedidos a partir do qual é gerado um alerta (0 = desativado).</span> |
+| <span class="ci-ui">Limiar de pedido lento (P95)</span> | 3000 ms | 10–600 000 | Sem alerta: as páginas de análise assinalam as operações cujo percentil 95 é mais lento. |
+| <span class="ci-ui">O índice fica desatualizado após</span> | 72 h | 1–87 600 | Índice desatualizado, para projetos com indexação agendada ou por monitorização de alterações cuja última execução bem-sucedida é mais antiga. |
 
 <span class="ci-ui">0 desativa este alerta.</span> identifica os limiares que podem ser desativados. Os alertas aparecem no
 sino de notificações e no [Painel de operações](../user-guide/operations-dashboard) e são enviados por correio eletrónico, Telegram ou
@@ -201,7 +201,7 @@ As definições desta página ajustam a monitorização em tempo de execução. 
 | `ContextIndex:Monitoring:InstanceName` | o nome do computador | Nome desta instância nas métricas. |
 | `ContextIndex:Monitoring:MaxSeriesPerMinute` | `5000` | Combinações distintas por minuto nas análises de pedidos; as restantes são agrupadas em `(other)`. |
 | `ContextIndex:Monitoring:SystemMonitor:*` | | GPU, sensores e interfaces de rede do monitor do sistema; consulte a [referência de configuração](./configuration-reference). |
-| `OTEL_EXPORTER_OTLP_ENDPOINT` | não definido | O endpoint OTLP para exportar métricas, rastos e registos enquanto não houver um endpoint guardado em [Observabilidade](./observability#where-the-settings-come-from), que configura a exportação em tempo de execução (sem reinício). O Prometheus recebe as métricas por OTLP; não existe um endpoint `/metrics`. |
+| `OTEL_EXPORTER_OTLP_ENDPOINT` | não definido | O endpoint OTLP para exportar métricas, rastreios e registos enquanto não houver um endpoint guardado em [Observabilidade](./observability#where-the-settings-come-from), que configura a exportação em tempo de execução (sem reinício). O Prometheus recebe as métricas por OTLP; não existe um endpoint `/metrics`. |
 
 ## Casos de utilização {#use-cases}
 
@@ -214,7 +214,7 @@ As definições desta página ajustam a monitorização em tempo de execução. 
 
 ## Páginas relacionadas {#related-pages}
 
-- [Observabilidade](./observability): exportar métricas, rastos e registos para Grafana, Prometheus, Loki, Tempo ou outro
+- [Observabilidade](./observability): exportar métricas, rastreios e registos para Grafana, Prometheus, Loki, Tempo ou outro
   backend OpenTelemetry; o armazenamento local de registos.
 - [Registos](./logs): pesquisar e exportar os registos armazenados.
 - [Notificações](./notifications): para onde são enviados os alertas.

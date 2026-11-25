@@ -34,7 +34,7 @@ utente vede gli stessi dati relativi alle proprie chat nella pagina [Il mio util
    | <span class="ci-ui">Modello</span> | <span class="ci-ui">Tutti i modelli</span> o un modello che ha risposto nell'intervallo | Solo le risposte di questo modello, ad esempio `local:granite-3.3-2b-instruct-q4km`. |
 
    Ogni modifica viene applicata immediatamente.
-2. <span class="ci-ui">Dal … al …. I dati di utilizzo vengono conservati per … giorni (conservazione dei dati di utilizzo).</span> Il periodo di conservazione dei dati di utilizzo è definito da
+2. <span class="ci-ui">Dal … al …. I dati di utilizzo sono conservati per … giorni (conservazione dell'utilizzo).</span> Il periodo di conservazione dei dati di utilizzo è definito da
    <span class="ci-ui">Conservazione dei dati di utilizzo (giorni)</span> nelle [impostazioni](../administration/settings) (valore predefinito: 90); le risposte più vecchie vengono
    rimosse dalle analisi.
 3. Gli [indicatori principali](#the-figures).
@@ -72,7 +72,7 @@ Questi indicatori, grafici e tabelle sono presenti anche nella pagina [Il mio ut
 | 5 | <span class="ci-ui">Tempo di risposta</span> | Il tempo medio dalla domanda alla fine della risposta; sotto: <span class="ci-ui">p95 … · primo token …</span> (il 95° percentile e il tempo medio prima della comparsa della prima parola). |
 | 6 | <span class="ci-ui">Errori</span> | Risposte terminate con un errore; sotto: <span class="ci-ui">… interrotte</span> (risposte interrotte dall'utente). |
 | 7 | <span class="ci-ui">Utile / non utile</span> | Le valutazioni delle risposte da parte degli utenti (<span class="ci-ui">Valutazioni delle risposte</span>). |
-| 8 | <span class="ci-ui">Chiamate agli strumenti</span> | Le chiamate agli strumenti effettuate dal modello durante le risposte (ricerca nei progetti, documenti, relazioni e così via); sotto: <span class="ci-ui">… ricerche sul web</span>. |
+| 8 | <span class="ci-ui">Chiamate agli strumenti</span> | Le chiamate agli strumenti effettuate dal modello durante le risposte (ricerca nei progetti, documenti, relazioni e così via); sotto: <span class="ci-ui">… ricerche web</span>. |
 | 9 | <span class="ci-ui">Utenti attivi</span> | Utenti con almeno una risposta nell'intervallo (solo in questa pagina). |
 
 ### Grafici e tabelle {#charts-and-tables}
@@ -104,7 +104,7 @@ una riga per giorno, utente e modello con le colonne `day`, `user`, `model`, `co
 
 | Messaggio | Causa | Soluzione |
 |---|---|---|
-| <span class="ci-msg">Impossibile caricare le analisi.</span> | Non è stato possibile leggere il database, oppure l'intervallo non è valido. | Seleziona <span class="ci-ui">Riprova</span>; controlla il registro del server. |
+| <span class="ci-msg">Impossibile caricare le analisi.</span> | Non è stato possibile leggere il database, oppure l'intervallo non è valido. | Seleziona <span class="ci-ui">Riprova</span>; controlla il log del server. |
 | <span class="ci-ui">Nessun utilizzo della chat in questo periodo</span> | Nessuno ha usato la chat nell'intervallo, oppure i filtri escludono tutti i dati. | Scegli un intervallo più lungo, <span class="ci-ui">Tutti gli utenti</span> e <span class="ci-ui">Tutti i modelli</span>. La chat è disattivata finché un amministratore non la abilita nella pagina [Modelli IA locali](./local-ai-models#enable-the-ai-chat). |
 | <span class="ci-ui">Questo periodo contiene più di 200.000 risposte: gli indicatori si riferiscono alle prime 200.000. Scegli un periodo più breve per avere indicatori completi.</span> | Gli indicatori vengono calcolati su un massimo di 200.000 risposte per richiesta. | Scegli un intervallo più breve. |
 

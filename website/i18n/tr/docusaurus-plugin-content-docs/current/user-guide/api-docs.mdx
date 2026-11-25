@@ -8,7 +8,7 @@ import Screenshot from '@site/src/components/Screenshot';
 **API belgeleri**, ContextIndex HTTP API'nin etkileşimli başvuru kaynağıdır: her uç noktayı parametreleriyle, istek ve yanıt
 örnekleriyle ve hata yanıtlarıyla birlikte sunar; ayrıca sayfadan bu sunucuya gerçek istekler gönderen bir istemci içerir. Sunucunun kendi
 OpenAPI belgesinden oluşturulduğu için her zaman tam olarak çalıştırdığınız sürümü açıklar. Başvuru kaynağını çalışan bir sunucu olmadan okumak için bu
-belgelerdeki, aynı OpenAPI belgesinden oluşturulan [API referansını](../http-api/reference) kullanın.
+belgelerdeki, aynı OpenAPI belgesinden oluşturulan [API başvurusunu](../http-api/reference) kullanın.
 
 Kenar çubuğunda **Geliştiriciler → API belgeleri** altından açın (adres: `/api/docs`); yeni bir sekmede açılır.
 [Entegrasyonlar ve MCP](./integrations) sayfasında da bir bağlantısı bulunur (*HTTP API* panelindeki <span class="ci-ui">API belgeleri</span>). Oturum açmış
@@ -16,10 +16,10 @@ her kullanıcı bu sayfayı açabilir.
 
 <Screenshot
   name="api-docs/page"
-  alt="API referansı: yandaki uç nokta gezintisi ve ContextIndex API tanıtımı"
+  alt="API başvurusu: yandaki uç nokta gezintisi ve ContextIndex API tanıtımı"
 />
 
-Sayfa, ContextIndex'in kendisi tarafından sunulan [Scalar](https://scalar.com/) API referans görüntüleyicisidir. Yandaki gezinti bölümünde
+Sayfa, ContextIndex'in kendisi tarafından sunulan [Scalar](https://scalar.com/) API başvurusu görüntüleyicisidir. Yandaki gezinti bölümünde
 uç noktalar alanlarına göre (arama, belgeler, bilgi grafı, projeler, yönetim ve diğerleri) gruplandırılmış olarak bir arama alanıyla birlikte listelenir; ana
 sütun **ContextIndex API** tanıtımıyla başlar ve ardından her uç noktayı açıklar. Scalar'ın geliştirici araç çubuğu (*.NET dağıt*, 
 *SDK oluştur*, *Geliştirici Araçları*) kapalıdır: bu araç çubuğu Scalar'ın ContextIndex'e dahil olmayan kendi çevrimiçi hizmetlerini sunar.
@@ -96,7 +96,7 @@ API'yi Postman gibi araçlara aktarmak için kullanın. [Entegrasyonlar ve MCP](
 | Sayfadan gönderilen bir istek 401 döndürüyor. | Token alanında yanlış, iptal edilmiş veya süresi dolmuş bir anahtar var. | Anahtarı düzeltin veya oturumunuzu kullanmak için alanı boşaltın. |
 | API anahtarıyla gönderilen bir istek 403 döndürüyor. | Uç nokta bir tarayıcı oturumu gerektiriyor: anahtarlar salt okunurdur. | Token alanını boşaltın ve isteği oturumunuzla gönderin. |
 | Oturumla gönderilen bir `POST` isteği 403 döndürüyor. | `X-Requested-With: ContextIndex` üst bilgisi istekten kaldırılmış. | Üst bilgiyi gönderin (önceden doldurulur). |
-| Arayüz İngilizce olmadığı halde başvuru kaynağı İngilizce. | Bu tarayıcıda dil çerezi ayarlanmamış (örneğin gizli pencerede açılan yeni bir sekmede). | ContextIndex'te dili bir kez seçin, ardından başvuru kaynağını yeniden açın. |
+| Arayüz İngilizce olmadığı hâlde başvuru kaynağı İngilizce. | Bu tarayıcıda dil çerezi ayarlanmamış (örneğin gizli pencerede açılan yeni bir sekmede). | ContextIndex'te dili bir kez seçin, ardından başvuru kaynağını yeniden açın. |
 
 ## İlgili sayfalar {#related-pages}
 
@@ -104,4 +104,4 @@ API'yi Postman gibi araçlara aktarmak için kullanın. [Entegrasyonlar ve MCP](
 - [API Erişimi](./api-access): API anahtarları.
 - [HTTP API](../http-api), [Kimlik doğrulama](../http-api/authentication), [Hatalar](../http-api/errors),
   [Sürümleme ve sınırlar](../http-api/versioning).
-- [API referansı](../http-api/reference): her uç nokta; parametreleri, gövdeleri, durum kodları ve bir `curl` örneğiyle birlikte.
+- [API başvurusu](../http-api/reference): her uç nokta; parametreleri, gövdeleri, durum kodları ve bir `curl` örneğiyle birlikte.

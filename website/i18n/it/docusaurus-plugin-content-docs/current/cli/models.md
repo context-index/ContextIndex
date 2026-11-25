@@ -44,7 +44,7 @@ anche per il codice sorgente), `Large` (alta qualità, download di grandi dimens
 
 Scarica i file del modello, verifica ogni file rispetto al valore **SHA-256** e alla dimensione fissati nel catalogo e li installa in
 `<data>/models/<model>`. L'avanzamento viene mostrato in percentuale su stderr. Al termine, se l'operazione riesce:
-<span class="ci-msg">Modello «&lt;model&gt;» installato e verificato. Un server in esecuzione genera gli embedding dei chunk in attesa alla successiva esecuzione di indicizzazione.</span>
+<span class="ci-msg">Model '&lt;model&gt;' installed and verified. A running server embeds pending chunks with its next indexing run.</span>
 
 - I file vengono scritti in una cartella temporanea accanto a quella di destinazione e spostati nella posizione definitiva solo dopo che sono stati tutti verificati. Un download non riuscito
   o interrotto lascia invariata l'eventuale versione installata; i residui dei tentativi precedenti vengono rimossi al
@@ -58,8 +58,8 @@ Scarica i file del modello, verifica ogni file rispetto al valore **SHA-256** e 
 
 I modelli soggetti a condizioni di licenza (attualmente **EmbeddingGemma**, con i Termini di utilizzo di Gemma) richiedono `--accept-license`. Senza questa opzione:
 
-<span class="ci-msg">errore: «embeddinggemma-300m» è distribuito secondo i Termini di utilizzo di Gemma (https://ai.google.dev/gemma/terms). Leggi i
-termini e ripeti il comando con --accept-license per accettarli.</span> (codice di uscita `2`)
+<span class="ci-msg">error: 'embeddinggemma-300m' is licensed under the Gemma Terms of Use (https://ai.google.dev/gemma/terms). Read the
+terms and repeat with --accept-license to accept them.</span> (codice di uscita `2`)
 
 Con `--accept-license`, l'accettazione viene registrata nel registro di audit (`model.license-accepted`, attore `cli`, con la licenza e il relativo
 URL) prima dell'inizio del download.
@@ -77,9 +77,9 @@ Se non hai accesso alla rete, copia i file del modello (per il modello predefini
 
 | Messaggio | Codice di uscita | Causa e soluzione |
 |---|---|---|
-| <span class="ci-msg">errore: Modello «&lt;model&gt;» sconosciuto.</span> | `2` | L'ID non è presente nel catalogo. `contextindex models list` mostra gli ID disponibili. |
-| <span class="ci-msg">errore: Checksum non corrispondente per &lt;file&gt;: previsto &lt;sha256&gt;, ottenuto &lt;sha256&gt;.</span> | `2` | Il download (o il mirror) ha restituito byte diversi da quelli previsti. Non è stato installato nulla; riprova e controlla il mirror. |
-| <span class="ci-msg">errore: &lt;file&gt; supera la dimensione prevista (…).</span> | `2` | Il server ha inviato più dati di quanti ne consenta il catalogo. Non è stato installato nulla. |
+| <span class="ci-msg">error: Unknown model '&lt;model&gt;'.</span> | `2` | L'ID non è presente nel catalogo. `contextindex models list` mostra gli ID disponibili. |
+| <span class="ci-msg">error: Checksum mismatch for &lt;file&gt;: expected &lt;sha256&gt;, got &lt;sha256&gt;.</span> | `2` | Il download (o il mirror) ha restituito byte diversi da quelli previsti. Non è stato installato nulla; riprova e controlla il mirror. |
+| <span class="ci-msg">error: &lt;file&gt; is larger than expected (…).</span> | `2` | Il server ha inviato più dati di quanti ne consenta il catalogo. Non è stato installato nulla. |
 | `Unhandled exception. System.Net.Http.HttpRequestException: …` | altro | Nessuna connessione al server di download (assenza di rete, proxy, firewall, URL del mirror errato). Controlla la rete oppure usa un mirror o l'installazione offline. |
 
 ## models verify {#models-verify}
@@ -88,10 +88,10 @@ Verifica che tutti i file di un modello installato siano presenti e abbiano il v
 
 | Output | Codice di uscita |
 |---|---|
-| <span class="ci-msg">Tutti i file del modello sono presenti e verificati.</span> | `0` |
-| <span class="ci-msg">&lt;file&gt; non è presente in &lt;data&gt;/models/&lt;model&gt;.</span> | `1` |
-| <span class="ci-msg">&lt;file&gt; ha un checksum diverso da quello previsto.</span> | `1` |
-| <span class="ci-msg">Modello del catalogo sconosciuto; i modelli personalizzati non vengono verificati.</span> | `1` |
+| <span class="ci-msg">All model files are present and verified.</span> | `0` |
+| <span class="ci-msg">&lt;file&gt; is missing in &lt;data&gt;/models/&lt;model&gt;.</span> | `1` |
+| <span class="ci-msg">&lt;file&gt; has an unexpected checksum.</span> | `1` |
+| <span class="ci-msg">Unknown catalog model; custom models are not verified.</span> | `1` |
 
 ## models delete {#models-delete}
 
@@ -99,9 +99,9 @@ Elimina la cartella del modello in `<data>/models`.
 
 | Output | Codice di uscita |
 |---|---|
-| <span class="ci-msg">Modello «&lt;model&gt;» eliminato. I relativi vettori vengono rimossi dalla manutenzione quando nessun profilo lo usa più.</span> | `0` |
-| <span class="ci-msg">Modello «&lt;model&gt;» non installato.</span> | `1` |
-| <span class="ci-msg">errore: Modello «&lt;model&gt;» sconosciuto.</span> | `2` |
+| <span class="ci-msg">Model '&lt;model&gt;' deleted. Its vectors are removed by maintenance once no profile uses it.</span> | `0` |
+| <span class="ci-msg">Model '&lt;model&gt;' is not installed.</span> | `1` |
+| <span class="ci-msg">error: Unknown model '&lt;model&gt;'.</span> | `2` |
 
 I progetti il cui profilo di embedding usa un modello eliminato ricorrono alla ricerca per parole chiave come ripiego (con un avviso) finché il modello non viene
 reinstallato. I vettori memorizzati vengono conservati finché almeno un profilo di embedding usa ancora il modello.

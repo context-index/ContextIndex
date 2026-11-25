@@ -1,6 +1,6 @@
 ---
 title: السجلات
-description: نقاط نهاية السجلات في واجهة HTTP API الخاصة بـ ContextIndex، مع تفاصيل الوصول والمعلمات وأجسام الطلبات والاستجابات ورموز الحالة وأمثلة curl.
+description: نقاط نهاية السجلات في واجهة HTTP API الخاصة بـ ContextIndex، مع متطلبات الوصول والمعلمات ومتون الطلبات والاستجابات ورموز الحالة وأمثلة curl.
 toc_max_heading_level: 2
 ---
 
@@ -35,21 +35,21 @@ toc_max_heading_level: 2
 
 **المعلمات**
 
-| الاسم | في | النوع | مطلوب | افتراضي | الوصف |
+| الاسم | الموضع | النوع | مطلوب | الافتراضي | الوصف |
 |---|---|---|---|---|---|
-| `stream` | query | string، إحدى القيم `app`، `security` | لا | `app` | أي سجل: سجل التطبيق أو سجل الأمان.<br/>القيم المسموح بها:<br/>- `app`: سجل التطبيق<br/>- `security`: سجل الأمان (أحداث التدقيق، عمليات تسجيل الدخول) |
-| `text` | query | string | لا |  | نص كامل: الإدخالات التي تحتوي رسالتها أو استثناؤها أو فئتها أو قيمها على هذا النص (دون تمييز حالة الأحرف). |
-| `minLevel` | query | string، إحدى القيم `Trace`، `Debug`، `Information`، `Warning`، `Error`، `Critical` | لا |  | أدنى مستوى للإدخالات.<br/>القيم المسموح بها:<br/>- `Trace`: الكل<br/>- `Debug`: مستوى Debug فما فوق<br/>- `Information`: مستوى Information فما فوق<br/>- `Warning`: التحذيرات والأخطاء<br/>- `Error`: الأخطاء<br/>- `Critical`: الأخطاء الحرجة فقط |
-| `from` | query | string (date-time) | لا |  | بداية النافذة الزمنية (ISO 8601، ويوصى بـ UTC). |
-| `to` | query | string (date-time) | لا |  | نهاية النافذة الزمنية (ISO 8601)؛ الافتراضي الآن. |
-| `category` | query | string | لا |  | الإدخالات التي تبدأ فئتها بهذا النص فقط. |
-| `traceId` | query | string | لا |  | إدخالات هذا التتبّع فقط (معرّف تتبّع W3C): كل ما سجّله طلب واحد. |
-| `requestId` | query | string | لا |  | إدخالات معرّف طلب ASP.NET Core هذا فقط. |
-| `userId` | query | string | لا |  | إدخالات هذا المستخدم فقط (معرّف المستخدم؛ وفي سجل الأمان أيضًا اسم الجهة المنفِّذة). |
-| `projectId` | query | string | لا |  | هذا المشروع فقط (معرّف المشروع). احذفه لتشمل كل مشروع يمكنك الوصول إليه. |
-| `channel` | query | string | لا |  | إدخالات طلبات هذه القناة فقط.<br/>القيم الشائعة:<br/>- `ui`: واجهة الويب<br/>- `api`: HTTP API<br/>- `mcp`: MCP<br/>- `oauth`: OAuth<br/>- `background`: العمل في الخلفية |
-| `cursor` | query | string | لا |  | مؤشر التقسيم إلى صفحات: الإدخالات الأقدم بعد الصفحة التي أرجعته بوصفه next. |
-| `pageSize` | query | integer (int32) | لا | `100` | عدد الإدخالات في الصفحة.<br/>النطاق: من 1 إلى 500. |
+| `stream` | الاستعلام | سلسلة نصية، إحدى القيم `app`، `security` | لا | `app` | أي سجل: سجل التطبيق أو سجل الأمان.<br/>القيم المسموح بها:<br/>- `app`: سجل التطبيق<br/>- `security`: سجل الأمان (أحداث التدقيق، عمليات تسجيل الدخول) |
+| `text` | الاستعلام | سلسلة نصية | لا |  | نص كامل: الإدخالات التي تحتوي رسالتها أو استثناؤها أو فئتها أو قيمها على هذا النص (دون تمييز حالة الأحرف). |
+| `minLevel` | الاستعلام | سلسلة نصية، إحدى القيم `Trace`، `Debug`، `Information`، `Warning`، `Error`، `Critical` | لا |  | أدنى مستوى للإدخالات.<br/>القيم المسموح بها:<br/>- `Trace`: كل شيء<br/>- `Debug`: مستوى Debug فما فوق<br/>- `Information`: مستوى Information فما فوق<br/>- `Warning`: التحذيرات والأخطاء<br/>- `Error`: الأخطاء<br/>- `Critical`: الأخطاء الحرجة فقط |
+| `from` | الاستعلام | سلسلة نصية (date-time) | لا |  | بداية النافذة الزمنية (ISO 8601، ويوصى بـ UTC). |
+| `to` | الاستعلام | سلسلة نصية (date-time) | لا |  | نهاية النافذة الزمنية (ISO 8601)؛ الافتراضي الآن. |
+| `category` | الاستعلام | سلسلة نصية | لا |  | الإدخالات التي تبدأ فئتها بهذا النص فقط. |
+| `traceId` | الاستعلام | سلسلة نصية | لا |  | إدخالات هذا التتبّع فقط (معرّف تتبّع W3C): كل ما سجّله طلب واحد. |
+| `requestId` | الاستعلام | سلسلة نصية | لا |  | إدخالات معرّف طلب ASP.NET Core هذا فقط. |
+| `userId` | الاستعلام | سلسلة نصية | لا |  | إدخالات هذا المستخدم فقط (معرّف المستخدم؛ وفي سجل الأمان أيضًا اسم الجهة المنفِّذة). |
+| `projectId` | الاستعلام | سلسلة نصية | لا |  | هذا المشروع فقط (معرّف المشروع). احذفه لتشمل كل مشروع يمكنك الوصول إليه. |
+| `channel` | الاستعلام | سلسلة نصية | لا |  | إدخالات طلبات هذه القناة فقط.<br/>القيم الشائعة:<br/>- `ui`: واجهة الويب<br/>- `api`: واجهة HTTP API<br/>- `mcp`: MCP<br/>- `oauth`: OAuth<br/>- `background`: الأعمال في الخلفية |
+| `cursor` | الاستعلام | سلسلة نصية | لا |  | مؤشر التقسيم إلى صفحات: الإدخالات الأقدم بعد الصفحة التي أرجعته بوصفه next. |
+| `pageSize` | الاستعلام | عدد صحيح (int32) | لا | `100` | عدد الإدخالات في الصفحة.<br/>النطاق: من 1 إلى 500. |
 
 **الاستجابات**
 
@@ -81,20 +81,20 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 **المعلمات**
 
-| الاسم | في | النوع | مطلوب | افتراضي | الوصف |
+| الاسم | الموضع | النوع | مطلوب | الافتراضي | الوصف |
 |---|---|---|---|---|---|
-| `stream` | query | string، إحدى القيم `app`، `security` | لا | `app` | أي سجل: سجل التطبيق أو سجل الأمان.<br/>القيم المسموح بها:<br/>- `app`: سجل التطبيق<br/>- `security`: سجل الأمان (أحداث التدقيق، عمليات تسجيل الدخول) |
-| `text` | query | string | لا |  | نص كامل: الإدخالات التي تحتوي رسالتها أو استثناؤها أو فئتها أو قيمها على هذا النص (دون تمييز حالة الأحرف). |
-| `minLevel` | query | string، إحدى القيم `Trace`، `Debug`، `Information`، `Warning`، `Error`، `Critical` | لا |  | أدنى مستوى للإدخالات.<br/>القيم المسموح بها:<br/>- `Trace`: الكل<br/>- `Debug`: مستوى Debug فما فوق<br/>- `Information`: مستوى Information فما فوق<br/>- `Warning`: التحذيرات والأخطاء<br/>- `Error`: الأخطاء<br/>- `Critical`: الأخطاء الحرجة فقط |
-| `from` | query | string (date-time) | لا |  | بداية النافذة الزمنية (ISO 8601، ويوصى بـ UTC). |
-| `to` | query | string (date-time) | لا |  | نهاية النافذة الزمنية (ISO 8601)؛ الافتراضي الآن. |
-| `category` | query | string | لا |  | الإدخالات التي تبدأ فئتها بهذا النص فقط. |
-| `traceId` | query | string | لا |  | إدخالات هذا التتبّع فقط (معرّف تتبّع W3C): كل ما سجّله طلب واحد. |
-| `requestId` | query | string | لا |  | إدخالات معرّف طلب ASP.NET Core هذا فقط. |
-| `userId` | query | string | لا |  | إدخالات هذا المستخدم فقط (معرّف المستخدم؛ وفي سجل الأمان أيضًا اسم الجهة المنفِّذة). |
-| `projectId` | query | string | لا |  | هذا المشروع فقط (معرّف المشروع). احذفه لتشمل كل مشروع يمكنك الوصول إليه. |
-| `channel` | query | string | لا |  | إدخالات طلبات هذه القناة فقط.<br/>القيم الشائعة:<br/>- `ui`: واجهة الويب<br/>- `api`: HTTP API<br/>- `mcp`: MCP<br/>- `oauth`: OAuth<br/>- `background`: العمل في الخلفية |
-| `after` | query | string | لا |  | مؤشر أحدث إدخال معروض بالفعل (latest من الاستدعاء السابق)؛ احذفه للحصول على أحدث ملف. |
+| `stream` | الاستعلام | سلسلة نصية، إحدى القيم `app`، `security` | لا | `app` | أي سجل: سجل التطبيق أو سجل الأمان.<br/>القيم المسموح بها:<br/>- `app`: سجل التطبيق<br/>- `security`: سجل الأمان (أحداث التدقيق، عمليات تسجيل الدخول) |
+| `text` | الاستعلام | سلسلة نصية | لا |  | نص كامل: الإدخالات التي تحتوي رسالتها أو استثناؤها أو فئتها أو قيمها على هذا النص (دون تمييز حالة الأحرف). |
+| `minLevel` | الاستعلام | سلسلة نصية، إحدى القيم `Trace`، `Debug`، `Information`، `Warning`، `Error`، `Critical` | لا |  | أدنى مستوى للإدخالات.<br/>القيم المسموح بها:<br/>- `Trace`: كل شيء<br/>- `Debug`: مستوى Debug فما فوق<br/>- `Information`: مستوى Information فما فوق<br/>- `Warning`: التحذيرات والأخطاء<br/>- `Error`: الأخطاء<br/>- `Critical`: الأخطاء الحرجة فقط |
+| `from` | الاستعلام | سلسلة نصية (date-time) | لا |  | بداية النافذة الزمنية (ISO 8601، ويوصى بـ UTC). |
+| `to` | الاستعلام | سلسلة نصية (date-time) | لا |  | نهاية النافذة الزمنية (ISO 8601)؛ الافتراضي الآن. |
+| `category` | الاستعلام | سلسلة نصية | لا |  | الإدخالات التي تبدأ فئتها بهذا النص فقط. |
+| `traceId` | الاستعلام | سلسلة نصية | لا |  | إدخالات هذا التتبّع فقط (معرّف تتبّع W3C): كل ما سجّله طلب واحد. |
+| `requestId` | الاستعلام | سلسلة نصية | لا |  | إدخالات معرّف طلب ASP.NET Core هذا فقط. |
+| `userId` | الاستعلام | سلسلة نصية | لا |  | إدخالات هذا المستخدم فقط (معرّف المستخدم؛ وفي سجل الأمان أيضًا اسم الجهة المنفِّذة). |
+| `projectId` | الاستعلام | سلسلة نصية | لا |  | هذا المشروع فقط (معرّف المشروع). احذفه لتشمل كل مشروع يمكنك الوصول إليه. |
+| `channel` | الاستعلام | سلسلة نصية | لا |  | إدخالات طلبات هذه القناة فقط.<br/>القيم الشائعة:<br/>- `ui`: واجهة الويب<br/>- `api`: واجهة HTTP API<br/>- `mcp`: MCP<br/>- `oauth`: OAuth<br/>- `background`: الأعمال في الخلفية |
+| `after` | الاستعلام | سلسلة نصية | لا |  | مؤشر أحدث إدخال معروض بالفعل (latest من الاستدعاء السابق)؛ احذفه للحصول على أحدث ملف. |
 
 **الاستجابات**
 
@@ -154,9 +154,9 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 **المعلمات**
 
-| الاسم | في | النوع | مطلوب | افتراضي | الوصف |
+| الاسم | الموضع | النوع | مطلوب | الافتراضي | الوصف |
 |---|---|---|---|---|---|
-| `folder` | query | string | لا |  | المسار المطلق للمجلد (محلي، أو محرك أقراص معيَّن، أو مشاركة UNC)؛ احذفه لاستخدام المجلد الافتراضي. |
+| `folder` | الاستعلام | سلسلة نصية | لا |  | المسار المطلق للمجلد (محلي، أو محرك أقراص معيَّن، أو مشاركة UNC)؛ احذفه لاستخدام المجلد الافتراضي. |
 
 **الاستجابات**
 
@@ -188,20 +188,20 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 **المعلمات**
 
-| الاسم | في | النوع | مطلوب | افتراضي | الوصف |
+| الاسم | الموضع | النوع | مطلوب | الافتراضي | الوصف |
 |---|---|---|---|---|---|
-| `stream` | query | string، إحدى القيم `app`، `security` | لا | `app` | أي سجل: سجل التطبيق أو سجل الأمان.<br/>القيم المسموح بها:<br/>- `app`: سجل التطبيق<br/>- `security`: سجل الأمان (أحداث التدقيق، عمليات تسجيل الدخول) |
-| `text` | query | string | لا |  | نص كامل: الإدخالات التي تحتوي رسالتها أو استثناؤها أو فئتها أو قيمها على هذا النص (دون تمييز حالة الأحرف). |
-| `minLevel` | query | string، إحدى القيم `Trace`، `Debug`، `Information`، `Warning`، `Error`، `Critical` | لا |  | أدنى مستوى للإدخالات.<br/>القيم المسموح بها:<br/>- `Trace`: الكل<br/>- `Debug`: مستوى Debug فما فوق<br/>- `Information`: مستوى Information فما فوق<br/>- `Warning`: التحذيرات والأخطاء<br/>- `Error`: الأخطاء<br/>- `Critical`: الأخطاء الحرجة فقط |
-| `from` | query | string (date-time) | لا |  | بداية النافذة الزمنية (ISO 8601، ويوصى بـ UTC). |
-| `to` | query | string (date-time) | لا |  | نهاية النافذة الزمنية (ISO 8601)؛ الافتراضي الآن. |
-| `category` | query | string | لا |  | الإدخالات التي تبدأ فئتها بهذا النص فقط. |
-| `traceId` | query | string | لا |  | إدخالات هذا التتبّع فقط (معرّف تتبّع W3C): كل ما سجّله طلب واحد. |
-| `requestId` | query | string | لا |  | إدخالات معرّف طلب ASP.NET Core هذا فقط. |
-| `userId` | query | string | لا |  | إدخالات هذا المستخدم فقط (معرّف المستخدم؛ وفي سجل الأمان أيضًا اسم الجهة المنفِّذة). |
-| `projectId` | query | string | لا |  | هذا المشروع فقط (معرّف المشروع). احذفه لتشمل كل مشروع يمكنك الوصول إليه. |
-| `channel` | query | string | لا |  | إدخالات طلبات هذه القناة فقط.<br/>القيم الشائعة:<br/>- `ui`: واجهة الويب<br/>- `api`: HTTP API<br/>- `mcp`: MCP<br/>- `oauth`: OAuth<br/>- `background`: العمل في الخلفية |
-| `format` | query | string، إحدى القيم `jsonl`، `csv` | لا | `jsonl` | تنسيق التصدير.<br/>القيم المسموح بها:<br/>- `jsonl`: JSON Lines (إدخال واحد في كل سطر)<br/>- `csv`: CSV لجداول البيانات |
+| `stream` | الاستعلام | سلسلة نصية، إحدى القيم `app`، `security` | لا | `app` | أي سجل: سجل التطبيق أو سجل الأمان.<br/>القيم المسموح بها:<br/>- `app`: سجل التطبيق<br/>- `security`: سجل الأمان (أحداث التدقيق، عمليات تسجيل الدخول) |
+| `text` | الاستعلام | سلسلة نصية | لا |  | نص كامل: الإدخالات التي تحتوي رسالتها أو استثناؤها أو فئتها أو قيمها على هذا النص (دون تمييز حالة الأحرف). |
+| `minLevel` | الاستعلام | سلسلة نصية، إحدى القيم `Trace`، `Debug`، `Information`، `Warning`، `Error`، `Critical` | لا |  | أدنى مستوى للإدخالات.<br/>القيم المسموح بها:<br/>- `Trace`: كل شيء<br/>- `Debug`: مستوى Debug فما فوق<br/>- `Information`: مستوى Information فما فوق<br/>- `Warning`: التحذيرات والأخطاء<br/>- `Error`: الأخطاء<br/>- `Critical`: الأخطاء الحرجة فقط |
+| `from` | الاستعلام | سلسلة نصية (date-time) | لا |  | بداية النافذة الزمنية (ISO 8601، ويوصى بـ UTC). |
+| `to` | الاستعلام | سلسلة نصية (date-time) | لا |  | نهاية النافذة الزمنية (ISO 8601)؛ الافتراضي الآن. |
+| `category` | الاستعلام | سلسلة نصية | لا |  | الإدخالات التي تبدأ فئتها بهذا النص فقط. |
+| `traceId` | الاستعلام | سلسلة نصية | لا |  | إدخالات هذا التتبّع فقط (معرّف تتبّع W3C): كل ما سجّله طلب واحد. |
+| `requestId` | الاستعلام | سلسلة نصية | لا |  | إدخالات معرّف طلب ASP.NET Core هذا فقط. |
+| `userId` | الاستعلام | سلسلة نصية | لا |  | إدخالات هذا المستخدم فقط (معرّف المستخدم؛ وفي سجل الأمان أيضًا اسم الجهة المنفِّذة). |
+| `projectId` | الاستعلام | سلسلة نصية | لا |  | هذا المشروع فقط (معرّف المشروع). احذفه لتشمل كل مشروع يمكنك الوصول إليه. |
+| `channel` | الاستعلام | سلسلة نصية | لا |  | إدخالات طلبات هذه القناة فقط.<br/>القيم الشائعة:<br/>- `ui`: واجهة الويب<br/>- `api`: واجهة HTTP API<br/>- `mcp`: MCP<br/>- `oauth`: OAuth<br/>- `background`: الأعمال في الخلفية |
+| `format` | الاستعلام | سلسلة نصية، إحدى القيم `jsonl`، `csv` | لا | `jsonl` | تنسيق التصدير.<br/>القيم المسموح بها:<br/>- `jsonl`: JSON Lines (إدخال واحد في كل سطر)<br/>- `csv`: CSV لجداول البيانات |
 
 **الاستجابات**
 
@@ -233,11 +233,11 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 **المعلمات**
 
-| الاسم | في | النوع | مطلوب | افتراضي | الوصف |
+| الاسم | الموضع | النوع | مطلوب | الافتراضي | الوصف |
 |---|---|---|---|---|---|
-| `stream` | query | string، إحدى القيم `app`، `security` | لا | `app` | أي سجل: سجل التطبيق أو سجل الأمان.<br/>القيم المسموح بها:<br/>- `app`: سجل التطبيق<br/>- `security`: سجل الأمان (أحداث التدقيق، عمليات تسجيل الدخول) |
-| `from` | query | string (date) | لا |  | اليوم الأول (yyyy-MM-dd، UTC) للملفات. |
-| `to` | query | string (date) | لا |  | اليوم الأخير (yyyy-MM-dd، UTC) للملفات. |
+| `stream` | الاستعلام | سلسلة نصية، إحدى القيم `app`، `security` | لا | `app` | أي سجل: سجل التطبيق أو سجل الأمان.<br/>القيم المسموح بها:<br/>- `app`: سجل التطبيق<br/>- `security`: سجل الأمان (أحداث التدقيق، عمليات تسجيل الدخول) |
+| `from` | الاستعلام | سلسلة نصية (date) | لا |  | اليوم الأول (yyyy-MM-dd، UTC) للملفات. |
+| `to` | الاستعلام | سلسلة نصية (date) | لا |  | اليوم الأخير (yyyy-MM-dd، UTC) للملفات. |
 
 **الاستجابات**
 
@@ -270,9 +270,9 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 **المعلمات**
 
-| الاسم | في | النوع | مطلوب | افتراضي | الوصف |
+| الاسم | الموضع | النوع | مطلوب | الافتراضي | الوصف |
 |---|---|---|---|---|---|
-| `X-Requested-With` | header | string، إحدى القيم `ContextIndex` | نعم | `ContextIndex` | حماية CSRF لجلسة المتصفح: يجب أن ترسل الطلبات التي تغيّر الحالة هذه الترويسة وهذه القيمة بالضبط (معبّأة مسبقًا هنا). |
+| `X-Requested-With` | الترويسة | سلسلة نصية، إحدى القيم `ContextIndex` | نعم | `ContextIndex` | حماية CSRF لجلسة المتصفح: يجب أن ترسل الطلبات التي تغيّر الحالة هذه الترويسة وهذه القيمة بالضبط (معبّأة مسبقًا هنا). |
 
 **متن الطلب** (مطلوب)
 
@@ -328,9 +328,9 @@ curl -X POST \
 
 **المعلمات**
 
-| الاسم | في | النوع | مطلوب | افتراضي | الوصف |
+| الاسم | الموضع | النوع | مطلوب | الافتراضي | الوصف |
 |---|---|---|---|---|---|
-| `X-Requested-With` | header | string، إحدى القيم `ContextIndex` | نعم | `ContextIndex` | حماية CSRF لجلسة المتصفح: يجب أن ترسل الطلبات التي تغيّر الحالة هذه الترويسة وهذه القيمة بالضبط (معبّأة مسبقًا هنا). |
+| `X-Requested-With` | الترويسة | سلسلة نصية، إحدى القيم `ContextIndex` | نعم | `ContextIndex` | حماية CSRF لجلسة المتصفح: يجب أن ترسل الطلبات التي تغيّر الحالة هذه الترويسة وهذه القيمة بالضبط (معبّأة مسبقًا هنا). |
 
 **متن الطلب** (مطلوب)
 
@@ -406,154 +406,154 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 | الخاصية | النوع | مطلوب | الوصف |
 |---|---|---|---|
-| `type` | string، يقبل null | لا |  |
-| `title` | string، يقبل null | لا |  |
-| `status` | integer (int32)، يقبل null | لا |  |
-| `detail` | string، يقبل null | لا |  |
-| `instance` | string، يقبل null | لا |  |
-| `errors` | خريطة من string إلى مصفوفة من string | لا |  |
+| `type` | سلسلة نصية، يقبل null | لا |  |
+| `title` | سلسلة نصية، يقبل null | لا |  |
+| `status` | عدد صحيح (int32)، يقبل null | لا |  |
+| `detail` | سلسلة نصية، يقبل null | لا |  |
+| `instance` | سلسلة نصية، يقبل null | لا |  |
+| `errors` | خريطة من السلاسل النصية إلى قيم من النوع مصفوفة من السلاسل النصية | لا |  |
 
 ### `LogDeleteRequest` {#schema-logdeleterequest}
 
 | الخاصية | النوع | مطلوب | الوصف |
 |---|---|---|---|
-| `stream` | string | نعم |  |
-| `olderThan` | string (date)، يقبل null | نعم |  |
-| `confirmation` | string | نعم |  |
+| `stream` | سلسلة نصية | نعم |  |
+| `olderThan` | سلسلة نصية (date)، يقبل null | نعم |  |
+| `confirmation` | سلسلة نصية | نعم |  |
 
 ### `LogDeletionResult` {#schema-logdeletionresult}
 
 | الخاصية | النوع | مطلوب | الوصف |
 |---|---|---|---|
-| `stream` | string | نعم |  |
-| `files` | integer (int32) | نعم |  |
-| `entries` | integer (int64) | نعم |  |
-| `firstDay` | string (date)، يقبل null | نعم |  |
-| `lastDay` | string (date)، يقبل null | نعم |  |
-| `lastDeletedHash` | string، يقبل null | نعم |  |
+| `stream` | سلسلة نصية | نعم |  |
+| `files` | عدد صحيح (int32) | نعم |  |
+| `entries` | عدد صحيح (int64) | نعم |  |
+| `firstDay` | سلسلة نصية (date)، يقبل null | نعم |  |
+| `lastDay` | سلسلة نصية (date)، يقبل null | نعم |  |
+| `lastDeletedHash` | سلسلة نصية، يقبل null | نعم |  |
 
 ### `LogEntry` {#schema-logentry}
 
 | الخاصية | النوع | مطلوب | الوصف |
 |---|---|---|---|
-| `timestamp` | string (date-time) | لا |  |
-| `level` | string | لا |  |
-| `category` | string | لا |  |
-| `message` | string | لا |  |
-| `exception` | string، يقبل null | لا |  |
-| `eventId` | integer (int32) | لا |  |
-| `eventName` | string، يقبل null | لا |  |
-| `traceId` | string، يقبل null | لا |  |
-| `spanId` | string، يقبل null | لا |  |
-| `requestId` | string، يقبل null | لا |  |
-| `userId` | string، يقبل null | لا |  |
-| `projectId` | string، يقبل null | لا |  |
-| `channel` | string، يقبل null | لا |  |
-| `scope` | خريطة من string إلى string | لا |  |
-| `action` | string، يقبل null | لا |  |
-| `actor` | string، يقبل null | لا |  |
-| `target` | string، يقبل null | لا |  |
-| `success` | boolean، يقبل null | لا |  |
-| `ipAddress` | string، يقبل null | لا |  |
-| `credential` | string، يقبل null | لا |  |
-| `hash` | string، يقبل null | لا |  |
-| `previousHash` | string، يقبل null | لا |  |
-| `file` | string | لا |  |
-| `line` | integer (int64) | لا |  |
+| `timestamp` | سلسلة نصية (date-time) | لا |  |
+| `level` | سلسلة نصية | لا |  |
+| `category` | سلسلة نصية | لا |  |
+| `message` | سلسلة نصية | لا |  |
+| `exception` | سلسلة نصية، يقبل null | لا |  |
+| `eventId` | عدد صحيح (int32) | لا |  |
+| `eventName` | سلسلة نصية، يقبل null | لا |  |
+| `traceId` | سلسلة نصية، يقبل null | لا |  |
+| `spanId` | سلسلة نصية، يقبل null | لا |  |
+| `requestId` | سلسلة نصية، يقبل null | لا |  |
+| `userId` | سلسلة نصية، يقبل null | لا |  |
+| `projectId` | سلسلة نصية، يقبل null | لا |  |
+| `channel` | سلسلة نصية، يقبل null | لا |  |
+| `scope` | خريطة من السلاسل النصية إلى قيم من النوع سلسلة نصية | لا |  |
+| `action` | سلسلة نصية، يقبل null | لا |  |
+| `actor` | سلسلة نصية، يقبل null | لا |  |
+| `target` | سلسلة نصية، يقبل null | لا |  |
+| `success` | قيمة منطقية، يقبل null | لا |  |
+| `ipAddress` | سلسلة نصية، يقبل null | لا |  |
+| `credential` | سلسلة نصية، يقبل null | لا |  |
+| `hash` | سلسلة نصية، يقبل null | لا |  |
+| `previousHash` | سلسلة نصية، يقبل null | لا |  |
+| `file` | سلسلة نصية | لا |  |
+| `line` | عدد صحيح (int64) | لا |  |
 
 ### `LogFolderCheck` {#schema-logfoldercheck}
 
 | الخاصية | النوع | مطلوب | الوصف |
 |---|---|---|---|
-| `folder` | string | نعم |  |
-| `writable` | boolean | نعم |  |
-| `problem` | string، يقبل null | نعم |  |
-| `freeBytes` | integer (int64)، يقبل null | نعم |  |
+| `folder` | سلسلة نصية | نعم |  |
+| `writable` | قيمة منطقية | نعم |  |
+| `problem` | سلسلة نصية، يقبل null | نعم |  |
+| `freeBytes` | عدد صحيح (int64)، يقبل null | نعم |  |
 
 ### `LogMailRequest` {#schema-logmailrequest}
 
 | الخاصية | النوع | مطلوب | الوصف |
 |---|---|---|---|
-| `to` | string | نعم |  |
+| `to` | سلسلة نصية | نعم |  |
 | `query` | [`LogQuery`](#schema-logquery)، يقبل null | لا |  |
-| `filesStream` | string، يقبل null | لا |  |
-| `filesFrom` | string (date)، يقبل null | لا |  |
-| `filesTo` | string (date)، يقبل null | لا |  |
+| `filesStream` | سلسلة نصية، يقبل null | لا |  |
+| `filesFrom` | سلسلة نصية (date)، يقبل null | لا |  |
+| `filesTo` | سلسلة نصية (date)، يقبل null | لا |  |
 
 ### `LogMailResult` {#schema-logmailresult}
 
 | الخاصية | النوع | مطلوب | الوصف |
 |---|---|---|---|
-| `sent` | boolean | نعم |  |
-| `error` | string، يقبل null | نعم |  |
-| `attachmentBytes` | integer (int64) | نعم |  |
+| `sent` | قيمة منطقية | نعم |  |
+| `error` | سلسلة نصية، يقبل null | نعم |  |
+| `attachmentBytes` | عدد صحيح (int64) | نعم |  |
 
 ### `LogPage` {#schema-logpage}
 
 | الخاصية | النوع | مطلوب | الوصف |
 |---|---|---|---|
 | `entries` | مصفوفة من [`LogEntry`](#schema-logentry) | نعم |  |
-| `next` | string، يقبل null | نعم |  |
-| `truncated` | boolean | نعم |  |
-| `scannedLines` | integer (int64) | نعم |  |
+| `next` | سلسلة نصية، يقبل null | نعم |  |
+| `truncated` | قيمة منطقية | نعم |  |
+| `scannedLines` | عدد صحيح (int64) | نعم |  |
 
 ### `LogQuery` {#schema-logquery}
 
 | الخاصية | النوع | مطلوب | الوصف |
 |---|---|---|---|
-| `stream` | string | لا |  |
-| `text` | string، يقبل null | لا |  |
-| `minLevel` | string، يقبل null | لا |  |
-| `from` | string (date-time)، يقبل null | لا |  |
-| `to` | string (date-time)، يقبل null | لا |  |
-| `category` | string، يقبل null | لا |  |
-| `traceId` | string، يقبل null | لا |  |
-| `requestId` | string، يقبل null | لا |  |
-| `userId` | string، يقبل null | لا |  |
-| `projectId` | string، يقبل null | لا |  |
-| `channel` | string، يقبل null | لا |  |
+| `stream` | سلسلة نصية | لا |  |
+| `text` | سلسلة نصية، يقبل null | لا |  |
+| `minLevel` | سلسلة نصية، يقبل null | لا |  |
+| `from` | سلسلة نصية (date-time)، يقبل null | لا |  |
+| `to` | سلسلة نصية (date-time)، يقبل null | لا |  |
+| `category` | سلسلة نصية، يقبل null | لا |  |
+| `traceId` | سلسلة نصية، يقبل null | لا |  |
+| `requestId` | سلسلة نصية، يقبل null | لا |  |
+| `userId` | سلسلة نصية، يقبل null | لا |  |
+| `projectId` | سلسلة نصية، يقبل null | لا |  |
+| `channel` | سلسلة نصية، يقبل null | لا |  |
 
 ### `LogStoreStatus` {#schema-logstorestatus}
 
 | الخاصية | النوع | مطلوب | الوصف |
 |---|---|---|---|
-| `enabled` | boolean | لا |  |
-| `folder` | string | نعم |  |
-| `configuredFolder` | string | نعم |  |
-| `fallbackActive` | boolean | لا |  |
-| `writable` | boolean | لا |  |
-| `error` | string، يقبل null | لا |  |
-| `freeBytes` | integer (int64)، يقبل null | لا |  |
-| `diskLow` | boolean | لا |  |
+| `enabled` | قيمة منطقية | لا |  |
+| `folder` | سلسلة نصية | نعم |  |
+| `configuredFolder` | سلسلة نصية | نعم |  |
+| `fallbackActive` | قيمة منطقية | لا |  |
+| `writable` | قيمة منطقية | لا |  |
+| `error` | سلسلة نصية، يقبل null | لا |  |
+| `freeBytes` | عدد صحيح (int64)، يقبل null | لا |  |
+| `diskLow` | قيمة منطقية | لا |  |
 | `streams` | مصفوفة من [`LogStreamStatus`](#schema-logstreamstatus) | نعم |  |
 
 ### `LogStreamStatus` {#schema-logstreamstatus}
 
 | الخاصية | النوع | مطلوب | الوصف |
 |---|---|---|---|
-| `stream` | string | نعم |  |
-| `folder` | string | نعم |  |
-| `activeFile` | string، يقبل null | لا |  |
-| `totalBytes` | integer (int64) | لا |  |
-| `files` | integer (int32) | لا |  |
-| `oldestDay` | string (date)، يقبل null | لا |  |
-| `capReached` | boolean | لا |  |
-| `dropped` | integer (int64) | لا |  |
+| `stream` | سلسلة نصية | نعم |  |
+| `folder` | سلسلة نصية | نعم |  |
+| `activeFile` | سلسلة نصية، يقبل null | لا |  |
+| `totalBytes` | عدد صحيح (int64) | لا |  |
+| `files` | عدد صحيح (int32) | لا |  |
+| `oldestDay` | سلسلة نصية (date)، يقبل null | لا |  |
+| `capReached` | قيمة منطقية | لا |  |
+| `dropped` | عدد صحيح (int64) | لا |  |
 
 ### `LogTail` {#schema-logtail}
 
 | الخاصية | النوع | مطلوب | الوصف |
 |---|---|---|---|
 | `entries` | مصفوفة من [`LogEntry`](#schema-logentry) | نعم |  |
-| `latest` | string، يقبل null | نعم |  |
+| `latest` | سلسلة نصية، يقبل null | نعم |  |
 
 ### `SecurityChainReport` {#schema-securitychainreport}
 
 | الخاصية | النوع | مطلوب | الوصف |
 |---|---|---|---|
-| `entries` | integer (int64) | نعم |  |
-| `breaks` | مصفوفة من string | نعم |  |
-| `anchorHash` | string، يقبل null | نعم |  |
-| `intact` | boolean | لا |  |
+| `entries` | عدد صحيح (int64) | نعم |  |
+| `breaks` | مصفوفة من السلاسل النصية | نعم |  |
+| `anchorHash` | سلسلة نصية، يقبل null | نعم |  |
+| `intact` | قيمة منطقية | لا |  |
 
 {/* END GENERATED API REFERENCE */}

@@ -36,13 +36,13 @@ Tipos de conector con su único perfil de conexión (las contraseñas nunca se d
 
 | Estado | Significado | Cuerpo |
 |---|---|---|
-| `200` | OK | `application/json`: array de [`DatabaseConnectorSummary`](#schema-databaseconnectorsummary) |
-| `400` | Bad Request | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `401` | Unauthorized | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `403` | Forbidden | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `404` | Not Found | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `409` | Conflict | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `429` | Too Many Requests | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `200` | OK | `application/json`: matriz de [`DatabaseConnectorSummary`](#schema-databaseconnectorsummary) |
+| `400` | Solicitud incorrecta | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `401` | No autorizado | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `403` | Prohibido | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `404` | No encontrado | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `409` | Conflicto | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `429` | Demasiadas solicitudes | `application/problem+json`: [detalles del problema](../errors#the-format) |
 
 **Ejemplo**
 
@@ -65,13 +65,13 @@ Archivos de certificados raíz de confianza a los que puede hacer referencia un 
 
 | Estado | Significado | Cuerpo |
 |---|---|---|
-| `200` | OK | `application/json`: array de cadenas |
-| `400` | Bad Request | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `401` | Unauthorized | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `403` | Forbidden | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `404` | Not Found | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `409` | Conflict | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `429` | Too Many Requests | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `200` | OK | `application/json`: matriz de cadenas |
+| `400` | Solicitud incorrecta | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `401` | No autorizado | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `403` | Prohibido | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `404` | No encontrado | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `409` | Conflicto | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `429` | Demasiadas solicitudes | `application/problem+json`: [detalles del problema](../errors#the-format) |
 
 **Ejemplo**
 
@@ -92,21 +92,21 @@ El perfil de conexión de un tipo de conector.
 
 **Parámetros**
 
-| Nombre | En | Tipo | Obligatorio | Predeterminado | Descripción |
+| Nombre | Ubicación | Tipo | Obligatorio | Predeterminado | Descripción |
 |---|---|---|---|---|---|
-| `type` | ruta | string | sí |  | Tipo de conector.<br/>Valores habituales:<br/>- `postgresql`: Servidor PostgreSQL con pgvector. |
+| `type` | ruta | cadena | sí |  | Tipo de conector.<br/>Valores habituales:<br/>- `postgresql`: Servidor PostgreSQL con pgvector. |
 
 **Respuestas**
 
 | Estado | Significado | Cuerpo |
 |---|---|---|
 | `200` | OK | `application/json`: [`DatabaseConnectorView`](#schema-databaseconnectorview) |
-| `400` | Bad Request | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `401` | Unauthorized | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `403` | Forbidden | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `404` | Not Found | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `409` | Conflict | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `429` | Too Many Requests | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `400` | Solicitud incorrecta | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `401` | No autorizado | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `403` | Prohibido | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `404` | No encontrado | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `409` | Conflicto | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `429` | Demasiadas solicitudes | `application/problem+json`: [detalles del problema](../errors#the-format) |
 
 **Ejemplo**
 
@@ -119,7 +119,7 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 Crear el perfil de conexión de un tipo de conector (409 si ya existe uno: un perfil por tipo).
 
-La contraseña se cifra con ASP.NET Core Data Protection. Un rol en tiempo de ejecución independiente (sin CREATEDB) es opcional y se recomienda. Los valores se prueban antes de guardarlos: cuando el rol de aprovisionamiento inicia sesión pero no puede crear bases de datos (no tiene CREATEDB ni es superusuario), no se guarda nada y la respuesta es 409 con el código create-database-privilege-missing, el rol y la solución (ALTER ROLE ... CREATEDB;). Si no se puede acceder al servidor, el perfil se guarda con su prueba fallida.
+La contraseña se cifra con ASP.NET Core Data Protection. Un rol en tiempo de ejecución independiente (sin CREATEDB) es opcional y recomendable. Los valores se prueban antes de guardarse: si el rol de aprovisionamiento inicia sesión pero no puede crear bases de datos (ni CREATEDB ni superusuario), no se guarda nada y la respuesta es 409 con el código create-database-privilege-missing, el rol y la corrección (ALTER ROLE ... CREATEDB;). Un servidor inaccesible se guarda con su prueba fallida.
 
 | | |
 |---|---|
@@ -130,10 +130,10 @@ La contraseña se cifra con ASP.NET Core Data Protection. Un rol en tiempo de ej
 
 **Parámetros**
 
-| Nombre | En | Tipo | Obligatorio | Predeterminado | Descripción |
+| Nombre | Ubicación | Tipo | Obligatorio | Predeterminado | Descripción |
 |---|---|---|---|---|---|
-| `type` | ruta | string | sí |  | Tipo de conector.<br/>Valores habituales:<br/>- `postgresql`: Servidor PostgreSQL con pgvector. |
-| `X-Requested-With` | encabezado | string, one of `ContextIndex` | sí | `ContextIndex` | Protección CSRF de la sesión del navegador: las solicitudes que modifican el estado deben enviar exactamente este encabezado y este valor (ya rellenados aquí). |
+| `type` | ruta | cadena | sí |  | Tipo de conector.<br/>Valores habituales:<br/>- `postgresql`: Servidor PostgreSQL con pgvector. |
+| `X-Requested-With` | encabezado | cadena, uno de los valores `ContextIndex` | sí | `ContextIndex` | Protección CSRF de la sesión del navegador: las solicitudes que modifican el estado deben enviar exactamente este encabezado y este valor (ya rellenados aquí). |
 
 **Cuerpo de la solicitud** (obligatorio)
 
@@ -165,13 +165,13 @@ Ejemplo (PostgreSQL con TLS y un rol en tiempo de ejecución independiente):
 
 | Estado | Significado | Cuerpo |
 |---|---|---|
-| `201` | Created | `application/json`: [`DatabaseConnectorView`](#schema-databaseconnectorview) |
-| `400` | Bad Request | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `401` | Unauthorized | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `403` | Forbidden | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `404` | Not Found | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `409` | Conflict | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `429` | Too Many Requests | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `201` | Creado | `application/json`: [`DatabaseConnectorView`](#schema-databaseconnectorview) |
+| `400` | Solicitud incorrecta | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `401` | No autorizado | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `403` | Prohibido | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `404` | No encontrado | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `409` | Conflicto | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `429` | Demasiadas solicitudes | `application/problem+json`: [detalles del problema](../errors#the-format) |
 
 **Ejemplo**
 
@@ -188,7 +188,7 @@ curl -X POST \
 
 Editar o sustituir el perfil de conexión (una contraseña en blanco conserva la almacenada; version protege frente a ediciones simultáneas).
 
-Se prueba antes de guardar, al igual que en POST: se rechaza un rol de aprovisionamiento sin CREATEDB con 409 (create-database-privilege-missing), salvo que ya haya bases de datos de proyectos que utilicen el perfil; en ese caso, el cambio se guarda y el perfil sigue sin poder realizar el aprovisionamiento.
+Se prueba antes de guardar, como en POST: un rol de aprovisionamiento sin CREATEDB se rechaza con 409 (create-database-privilege-missing), salvo que ya haya bases de datos de proyecto que usen el perfil; en ese caso el cambio se guarda y el perfil sigue sin poder aprovisionar.
 
 | | |
 |---|---|
@@ -199,10 +199,10 @@ Se prueba antes de guardar, al igual que en POST: se rechaza un rol de aprovisio
 
 **Parámetros**
 
-| Nombre | En | Tipo | Obligatorio | Predeterminado | Descripción |
+| Nombre | Ubicación | Tipo | Obligatorio | Predeterminado | Descripción |
 |---|---|---|---|---|---|
-| `type` | ruta | string | sí |  | Tipo de conector.<br/>Valores habituales:<br/>- `postgresql`: Servidor PostgreSQL con pgvector. |
-| `X-Requested-With` | encabezado | string, one of `ContextIndex` | sí | `ContextIndex` | Protección CSRF de la sesión del navegador: las solicitudes que modifican el estado deben enviar exactamente este encabezado y este valor (ya rellenados aquí). |
+| `type` | ruta | cadena | sí |  | Tipo de conector.<br/>Valores habituales:<br/>- `postgresql`: Servidor PostgreSQL con pgvector. |
+| `X-Requested-With` | encabezado | cadena, uno de los valores `ContextIndex` | sí | `ContextIndex` | Protección CSRF de la sesión del navegador: las solicitudes que modifican el estado deben enviar exactamente este encabezado y este valor (ya rellenados aquí). |
 
 **Cuerpo de la solicitud** (obligatorio)
 
@@ -235,12 +235,12 @@ Ejemplo (PostgreSQL con TLS y un rol en tiempo de ejecución independiente):
 | Estado | Significado | Cuerpo |
 |---|---|---|
 | `200` | OK | `application/json`: [`DatabaseConnectorView`](#schema-databaseconnectorview) |
-| `400` | Bad Request | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `401` | Unauthorized | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `403` | Forbidden | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `404` | Not Found | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `409` | Conflict | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `429` | Too Many Requests | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `400` | Solicitud incorrecta | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `401` | No autorizado | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `403` | Prohibido | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `404` | No encontrado | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `409` | Conflicto | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `429` | Demasiadas solicitudes | `application/problem+json`: [detalles del problema](../errors#the-format) |
 
 **Ejemplo**
 
@@ -266,22 +266,22 @@ Eliminar el perfil de conexión (409 mientras haya bases de datos de proyectos d
 
 **Parámetros**
 
-| Nombre | En | Tipo | Obligatorio | Predeterminado | Descripción |
+| Nombre | Ubicación | Tipo | Obligatorio | Predeterminado | Descripción |
 |---|---|---|---|---|---|
-| `type` | ruta | string | sí |  | Tipo de conector.<br/>Valores habituales:<br/>- `postgresql`: Servidor PostgreSQL con pgvector. |
-| `X-Requested-With` | encabezado | string, one of `ContextIndex` | sí | `ContextIndex` | Protección CSRF de la sesión del navegador: las solicitudes que modifican el estado deben enviar exactamente este encabezado y este valor (ya rellenados aquí). |
+| `type` | ruta | cadena | sí |  | Tipo de conector.<br/>Valores habituales:<br/>- `postgresql`: Servidor PostgreSQL con pgvector. |
+| `X-Requested-With` | encabezado | cadena, uno de los valores `ContextIndex` | sí | `ContextIndex` | Protección CSRF de la sesión del navegador: las solicitudes que modifican el estado deben enviar exactamente este encabezado y este valor (ya rellenados aquí). |
 
 **Respuestas**
 
 | Estado | Significado | Cuerpo |
 |---|---|---|
-| `204` | No Content | Sin cuerpo |
-| `400` | Bad Request | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `401` | Unauthorized | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `403` | Forbidden | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `404` | Not Found | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `409` | Conflict | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `429` | Too Many Requests | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `204` | Sin contenido | Sin cuerpo |
+| `400` | Solicitud incorrecta | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `401` | No autorizado | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `403` | Prohibido | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `404` | No encontrado | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `409` | Conflicto | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `429` | Demasiadas solicitudes | `application/problem+json`: [detalles del problema](../errors#the-format) |
 
 **Ejemplo**
 
@@ -296,7 +296,7 @@ curl -X DELETE \
 
 Probar el perfil guardado o valores sin guardar: conectividad, autenticación, versión, TLS, CREATEDB, pgvector, privilegios.
 
-El estado de cada comprobación es verificado, notPermitted, desconocido o falló. El servidor no se modifica salvo que allowProvisioningProbe=true autorice explícitamente la creación y eliminación de una base de datos temporal.
+Cada comprobación es verified, notPermitted, unknown o failed. El servidor no se modifica salvo que allowProvisioningProbe=true autorice explícitamente crear y eliminar una base de datos temporal.
 
 | | |
 |---|---|
@@ -307,10 +307,10 @@ El estado de cada comprobación es verificado, notPermitted, desconocido o fall�
 
 **Parámetros**
 
-| Nombre | En | Tipo | Obligatorio | Predeterminado | Descripción |
+| Nombre | Ubicación | Tipo | Obligatorio | Predeterminado | Descripción |
 |---|---|---|---|---|---|
-| `type` | ruta | string | sí |  | Tipo de conector.<br/>Valores habituales:<br/>- `postgresql`: Servidor PostgreSQL con pgvector. |
-| `X-Requested-With` | encabezado | string, one of `ContextIndex` | sí | `ContextIndex` | Protección CSRF de la sesión del navegador: las solicitudes que modifican el estado deben enviar exactamente este encabezado y este valor (ya rellenados aquí). |
+| `type` | ruta | cadena | sí |  | Tipo de conector.<br/>Valores habituales:<br/>- `postgresql`: Servidor PostgreSQL con pgvector. |
+| `X-Requested-With` | encabezado | cadena, uno de los valores `ContextIndex` | sí | `ContextIndex` | Protección CSRF de la sesión del navegador: las solicitudes que modifican el estado deben enviar exactamente este encabezado y este valor (ya rellenados aquí). |
 
 **Cuerpo de la solicitud** (opcional)
 
@@ -331,12 +331,12 @@ Ejemplo (Probar el perfil guardado (comprobaciones de solo lectura)):
 | Estado | Significado | Cuerpo |
 |---|---|---|
 | `200` | OK | `application/json`: [`ConnectorTestReport`](#schema-connectortestreport) |
-| `400` | Bad Request | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `401` | Unauthorized | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `403` | Forbidden | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `404` | Not Found | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `409` | Conflict | `application/problem+json`: [detalles del problema](../errors#the-format) |
-| `429` | Too Many Requests | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `400` | Solicitud incorrecta | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `401` | No autorizado | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `403` | Prohibido | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `404` | No encontrado | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `409` | Conflicto | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `429` | Demasiadas solicitudes | `application/problem+json`: [detalles del problema](../errors#the-format) |
 
 **Ejemplo**
 
@@ -355,113 +355,113 @@ Los objetos JSON de las solicitudes y respuestas de esta página. Los nombres de
 
 ### `CheckStatus` {#schema-checkstatus}
 
-Tipo: uno de `Verified`, `NotPermitted`, `Unknown`, `Failed`.
+Tipo: uno de los valores `Verified`, `NotPermitted`, `Unknown`, `Failed`.
 
 ### `ConnectorCheck` {#schema-connectorcheck}
 
 | Propiedad | Tipo | Obligatorio | Descripción |
 |---|---|---|---|
-| `id` | string | sí |  |
+| `id` | cadena | sí |  |
 | `status` | [`CheckStatus`](#schema-checkstatus) | sí |  |
-| `message` | string | sí |  |
-| `detail` | string, nullable | no |  |
+| `message` | cadena | sí |  |
+| `detail` | cadena, admite null | no |  |
 
 ### `ConnectorTestReport` {#schema-connectortestreport}
 
 | Propiedad | Tipo | Obligatorio | Descripción |
 |---|---|---|---|
-| `checks` | array of [`ConnectorCheck`](#schema-connectorcheck) | sí |  |
-| `serverVersion` | string, nullable | no |  |
-| `elapsedMs` | integer (int64) | no |  |
-| `testedAt` | string (date-time) | no |  |
-| `trigger` | string, nullable | no |  |
-| `setupFacts` | [`PostgresSetupFacts`](#schema-postgressetupfacts), nullable | no |  |
-| `lacksCreateDatabase` | boolean | no |  |
-| `canProvision` | boolean | no |  |
-| `reachable` | boolean | no |  |
+| `checks` | matriz de [`ConnectorCheck`](#schema-connectorcheck) | sí |  |
+| `serverVersion` | cadena, admite null | no |  |
+| `elapsedMs` | entero (int64) | no |  |
+| `testedAt` | cadena (date-time) | no |  |
+| `trigger` | cadena, admite null | no |  |
+| `setupFacts` | [`PostgresSetupFacts`](#schema-postgressetupfacts), admite null | no |  |
+| `lacksCreateDatabase` | booleano | no |  |
+| `canProvision` | booleano | no |  |
+| `reachable` | booleano | no |  |
 
 ### `DatabaseConnectorRequest` {#schema-databaseconnectorrequest}
 
 | Propiedad | Tipo | Obligatorio | Descripción |
 |---|---|---|---|
-| `name` | string, nullable | no |  |
-| `host` | string, nullable | no |  |
-| `port` | integer (int32) | no |  |
-| `username` | string, nullable | no |  |
-| `password` | string, nullable | no |  |
-| `runtimeUsername` | string, nullable | no |  |
-| `runtimePassword` | string, nullable | no |  |
-| `clearRuntimeRole` | boolean | no |  |
-| `sslMode` | string | no |  |
-| `certificateValidation` | string | no |  |
-| `rootCertificateFile` | string, nullable | no |  |
-| `connectTimeoutSeconds` | integer (int32) | no |  |
-| `commandTimeoutSeconds` | integer (int32) | no |  |
-| `maintenanceDatabase` | string, nullable | no |  |
-| `version` | string, nullable | no |  |
+| `name` | cadena, admite null | no |  |
+| `host` | cadena, admite null | no |  |
+| `port` | entero (int32) | no |  |
+| `username` | cadena, admite null | no |  |
+| `password` | cadena, admite null | no |  |
+| `runtimeUsername` | cadena, admite null | no |  |
+| `runtimePassword` | cadena, admite null | no |  |
+| `clearRuntimeRole` | booleano | no |  |
+| `sslMode` | cadena | no |  |
+| `certificateValidation` | cadena | no |  |
+| `rootCertificateFile` | cadena, admite null | no |  |
+| `connectTimeoutSeconds` | entero (int32) | no |  |
+| `commandTimeoutSeconds` | entero (int32) | no |  |
+| `maintenanceDatabase` | cadena, admite null | no |  |
+| `version` | cadena, admite null | no |  |
 
 ### `DatabaseConnectorSummary` {#schema-databaseconnectorsummary}
 
 | Propiedad | Tipo | Obligatorio | Descripción |
 |---|---|---|---|
-| `connectorType` | string | sí |  |
-| `supported` | boolean | sí |  |
-| `profile` | [`DatabaseConnectorView`](#schema-databaseconnectorview), nullable | sí |  |
+| `connectorType` | cadena | sí |  |
+| `supported` | booleano | sí |  |
+| `profile` | [`DatabaseConnectorView`](#schema-databaseconnectorview), admite null | sí |  |
 
 ### `DatabaseConnectorTestRequest` {#schema-databaseconnectortestrequest}
 
 | Propiedad | Tipo | Obligatorio | Descripción |
 |---|---|---|---|
-| `draft` | [`DatabaseConnectorRequest`](#schema-databaseconnectorrequest), nullable | no |  |
-| `allowProvisioningProbe` | boolean | no |  |
+| `draft` | [`DatabaseConnectorRequest`](#schema-databaseconnectorrequest), admite null | no |  |
+| `allowProvisioningProbe` | booleano | no |  |
 
 ### `DatabaseConnectorView` {#schema-databaseconnectorview}
 
 | Propiedad | Tipo | Obligatorio | Descripción |
 |---|---|---|---|
-| `id` | string (uuid) | sí |  |
-| `connectorType` | string | sí |  |
-| `name` | string | sí |  |
-| `host` | string | sí |  |
-| `port` | integer (int32) | no |  |
-| `username` | string | sí |  |
-| `hasPassword` | boolean | no |  |
-| `runtimeUsername` | string, nullable | no |  |
-| `hasRuntimePassword` | boolean | no |  |
-| `sslMode` | string | sí |  |
-| `certificateValidation` | string | sí |  |
-| `rootCertificateFile` | string, nullable | no |  |
-| `connectTimeoutSeconds` | integer (int32) | no |  |
-| `commandTimeoutSeconds` | integer (int32) | no |  |
-| `maintenanceDatabase` | string | sí |  |
-| `createdAt` | string (date-time) | no |  |
-| `createdBy` | string, nullable | no |  |
-| `updatedAt` | string (date-time) | no |  |
-| `updatedBy` | string, nullable | no |  |
-| `lastTestedAt` | string (date-time), nullable | no |  |
-| `lastTestSucceeded` | boolean, nullable | no |  |
-| `lastTest` | [`ConnectorTestReport`](#schema-connectortestreport), nullable | no |  |
-| `projectDatabaseCount` | integer (int32) | no |  |
-| `version` | string | sí |  |
+| `id` | cadena (uuid) | sí |  |
+| `connectorType` | cadena | sí |  |
+| `name` | cadena | sí |  |
+| `host` | cadena | sí |  |
+| `port` | entero (int32) | no |  |
+| `username` | cadena | sí |  |
+| `hasPassword` | booleano | no |  |
+| `runtimeUsername` | cadena, admite null | no |  |
+| `hasRuntimePassword` | booleano | no |  |
+| `sslMode` | cadena | sí |  |
+| `certificateValidation` | cadena | sí |  |
+| `rootCertificateFile` | cadena, admite null | no |  |
+| `connectTimeoutSeconds` | entero (int32) | no |  |
+| `commandTimeoutSeconds` | entero (int32) | no |  |
+| `maintenanceDatabase` | cadena | sí |  |
+| `createdAt` | cadena (date-time) | no |  |
+| `createdBy` | cadena, admite null | no |  |
+| `updatedAt` | cadena (date-time) | no |  |
+| `updatedBy` | cadena, admite null | no |  |
+| `lastTestedAt` | cadena (date-time), admite null | no |  |
+| `lastTestSucceeded` | booleano, admite null | no |  |
+| `lastTest` | [`ConnectorTestReport`](#schema-connectortestreport), admite null | no |  |
+| `projectDatabaseCount` | entero (int32) | no |  |
+| `version` | cadena | sí |  |
 
 ### `PostgresSetupFacts` {#schema-postgressetupfacts}
 
 | Propiedad | Tipo | Obligatorio | Descripción |
 |---|---|---|---|
-| `majorVersion` | integer (int32) | no |  |
-| `version` | string | no |  |
-| `versionText` | string, nullable | no |  |
-| `platform` | string, nullable | no |  |
-| `operatingSystem` | string | no |  |
-| `distribution` | string, nullable | no |  |
-| `managedService` | string, nullable | no |  |
-| `role` | string, nullable | no |  |
-| `superuser` | boolean | no |  |
-| `pgvectorStatus` | string | no |  |
-| `pgvectorVersion` | string, nullable | no |  |
-| `pgvectorTrusted` | boolean, nullable | no |  |
-| `pgvectorInTemplate1` | boolean, nullable | no |  |
-| `host` | string, nullable | no |  |
-| `port` | integer (int32) | no |  |
+| `majorVersion` | entero (int32) | no |  |
+| `version` | cadena | no |  |
+| `versionText` | cadena, admite null | no |  |
+| `platform` | cadena, admite null | no |  |
+| `operatingSystem` | cadena | no |  |
+| `distribution` | cadena, admite null | no |  |
+| `managedService` | cadena, admite null | no |  |
+| `role` | cadena, admite null | no |  |
+| `superuser` | booleano | no |  |
+| `pgvectorStatus` | cadena | no |  |
+| `pgvectorVersion` | cadena, admite null | no |  |
+| `pgvectorTrusted` | booleano, admite null | no |  |
+| `pgvectorInTemplate1` | booleano, admite null | no |  |
+| `host` | cadena, admite null | no |  |
+| `port` | entero (int32) | no |  |
 
 {/* END GENERATED API REFERENCE */}

@@ -201,7 +201,7 @@ Tabellen. Die Adresse `/indexing?project=eshop` öffnet die Seite mit einem Filt
 | <span class="ci-ui">Zeitplan</span> | Den Indizierungszeitplan des Projekts. |
 | <span class="ci-ui">Dateiänderung</span> | Die Dateiüberwachung eines Projekts, das bei Änderungen indiziert. |
 | <span class="ci-ui">Start</span> | ContextIndex beim Start, für Projekte, die nicht manuell indiziert werden, wenn *Beim Start indizieren* in den [Einstellungen](../administration/settings) aktiviert ist. *Angefordert von* ist `system`. |
-| <span class="ci-ui">API</span> | Die [HTTP API](../http-api/index.md). |
+| <span class="ci-ui">API</span> | Die [HTTP-API](../http-api/index.md). |
 | <span class="ci-ui">CLI</span> | Die [Befehlszeile](../cli/index-command). |
 | <span class="ci-ui">Konfigurationsänderung</span> | Eine Änderung der Projektkonfiguration, die einen neuen Lauf erfordert. |
 | <span class="ci-ui">Datenbankwechsel</span> | Das Verschieben des Projekts in eine andere Datenbank (Speichermigration), wodurch es in die neue Datenbank indiziert wird. |
@@ -232,7 +232,7 @@ Der Indizierungsmodus eines Projekts (manuell, nach Zeitplan, bei Dateiänderung
    (mit <span class="ci-ui">… Versuche</span>, wenn dasselbe Problem mehrfach aufgezeichnet wurde). Darunter: <span class="ci-ui">…
    Einträge</span>.
 
-Im Screenshot hat der Lauf von eShop generierte Dateien übersprungen (Entity Framework-Modellsnapshots, gRPC-Code); das wird als
+Im Screenshot hat der Lauf von eShop generierte Dateien übersprungen (Entity-Framework-Modellsnapshots, gRPC-Code); das wird als
 *Info* aufgezeichnet. Wenn nichts passt: <span class="ci-ui">Keine Diagnosen entsprechen den Filtern.</span>
 
 Die Phasen sind `scan` (Auflisten der Ordner), `read`, `parse`/`analyze`, `store`, `corpus`, `link`, `embed` und `plugin`.

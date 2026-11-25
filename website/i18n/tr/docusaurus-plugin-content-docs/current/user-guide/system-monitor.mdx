@@ -99,7 +99,7 @@ Bu uyarılar, gösterilen ölçümü açıklar. Alarmlar (yöneticilere gönderi
 
 ### CPU değeri nasıl ölçülür {#how-the-cpu-value-is-measured}
 
-CPU değerleri, işletim sisteminin kendi izleyicisindekilerle aynıdır: Windows'ta **Görev Yöneticisi** (Performans sekmesi), macOS'te Etkinlik
+CPU değerleri, işletim sisteminin kendi izleyicisindekilerle aynıdır: Windows'ta **Görev Yöneticisi** (Performans sekmesi), macOS'ta Etkinlik
 Monitörü, Linux'ta `top` ve sistem izleyicileri. Bunlar, iki ölçüm arasındaki **işlemci süresinin meşgul payıdır**:
 
 | Değer | Formül | Windows'taki kaynak |
@@ -110,13 +110,13 @@ Monitörü, Linux'ta `top` ve sistem izleyicileri. Bunlar, iki ölçüm arasınd
 | Diğer programlar | Tüm bilgisayar − ContextIndex | |
 
 Her iki payın paydası da aynıdır; dolayısıyla *ContextIndex + diğer programlar = tüm bilgisayar*. Linux'ta meşgul süre, boşta geçen
-süre ve G/Ç bekleme süresi dışındaki her şeydir (`/proc/stat`); macOS'te ise sistemin işlemci tikleridir. Frekansa göre ölçeklenen `% Processor
+süre ve G/Ç bekleme süresi dışındaki her şeydir (`/proc/stat`); macOS'ta ise sistemin işlemci tikleridir. Frekansa göre ölçeklenen `% Processor
 Utility` sayacı bilinçli olarak kullanılmaz: işi temel saat hızına göre sayar, turbo boost sırasında %100'ü aşar ve artık
 Görev Yöneticisi'nin gösterdiği değer değildir (Windows 11'in Mayıs 2025 güncellemesinden bu yana o da süre payını kullanır).
 
 Bu, Görev Yöneticisi'nin *Performans* sekmesindeki değerdir. Her ikisi de yaklaşık saniyede bir ölçüm alır; bu nedenle aynı saniyenin
 değerleri uyuşur; yük değişirken bir saniye arayla alınan değerler farklı olabilir. Görev Yöneticisi'nin *İşlemler* sekmesinin başlığındaki değer birkaç puan daha düşüktür:
-her biri %0,1'e aşağı yuvarlanmış işlem satırlarını gösterildikleri haliyle toplar; DPC ve kesme süresini içermez.
+her biri %0,1'e aşağı yuvarlanmış işlem satırlarını gösterildikleri hâliyle toplar; DPC ve kesme süresini içermez.
 
 ## Bellek {#memory}
 
@@ -219,11 +219,11 @@ Sanal bağdaştırıcılar (Hyper-V, WSL, Docker köprüleri, VPN ve tünel bağ
 Windows'ta NVIDIA sürücü kitaplığı yoksa şu not görünür: <span class="ci-ui">Sıcaklık ve güç için üreticinin sürücü
 kitaplığı gerekir (NVIDIA: sürücüyle kurulur); Windows GPU sayaçları bunları bildirmez.</span> GPU değerleri yoksa bölümde
 <span class="ci-ui">GPU metriği yok</span> ile birlikte <span class="ci-ui">GPU bulunamadı.</span> veya <span class="ci-ui">Kullanılamıyor:
-…</span> ve nedeni gösterilir (örneğin macOS'te veya `ContextIndex:Monitoring:SystemMonitor:CollectGpu=false` ayarı kullanıldığında). Bunlar
+…</span> ve nedeni gösterilir (örneğin macOS'ta veya `ContextIndex:Monitoring:SystemMonitor:CollectGpu=false` ayarı kullanıldığında). Bunlar
 işletim sisteminin değerleridir; [yerel yapay zekâ modellerinin](./local-ai-models#the-gpu-vulkan-panel) GPU kullanıp kullanamadığı
 kendi sayfalarında gösterilir.
 
-Hibrit dizüstü bilgisayarlarda NVIDIA sürücüsünü sorgulamak, ayrık GPU'nun uyanık kalmasına neden olabilir: Windows sayaçları
+Hibrit dizüstü bilgisayarlarda NVIDIA sürücüsünü sorgulamak, harici GPU'nun uyanık kalmasına neden olabilir: Windows sayaçları
 bağdaştırıcıyı zaten bildirirken sürücü en sık `ContextIndex:Monitoring:SystemMonitor:NvidiaQueryIntervalSeconds` ayarının belirttiği aralıkla sorgulanır (varsayılan 10, 0 =
 hiçbir zaman).
 
@@ -237,7 +237,7 @@ hiçbir zaman).
 vurgulanır) ve <span class="ci-ui">Kritik</span> listelenir. Windows'ta: <span class="ci-ui">Windows anakartın ACPI termal bölgelerini bildirir;
 bunlar CPU çekirdek sıcaklığı olmak zorunda değildir.</span>
 
-Sensör yoksa bölümde <span class="ci-ui">Sıcaklık sensörü yok</span> ve nedeni belirtilir — bu durum genellikle macOS'te, bir kapsayıcıda veya
+Sensör yoksa bölümde <span class="ci-ui">Sıcaklık sensörü yok</span> ve nedeni belirtilir — bu durum genellikle macOS'ta, bir kapsayıcıda veya
 ACPI termal bölgeleri olmayan bir Windows bilgisayarda görülür. `ContextIndex:Monitoring:SystemMonitor:CollectSensors=false` ayarı bunları kapatır.
 
 ## Kapsayıcı sınırları {#container-limits}

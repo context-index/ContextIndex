@@ -6,7 +6,7 @@ description: "Die neun UI-Sprachen: Ressourcendateien, Sprachauswahl, Arabisch v
 Die Weboberfläche ist in neun Sprachen verfügbar. Diese Seite erklärt, wo die Texte liegen, wie eine Anfrage ihre Sprache erhält, was
 ein Layout von rechts nach links für Markup und Stile bedeutet und wie du einen Text oder eine ganze Sprache hinzufügst, ohne dass Tests fehlschlagen.
 
-Die HTTP API, die MCP-Tools und die Protokolle bleiben bewusst **Englisch**: Ihre Meldungen sind stabil und durchsuchbar. Die Oberfläche zeigt
+Die HTTP-API, die MCP-Tools und die Protokolle bleiben bewusst **Englisch**: Deren Meldungen sind stabil und durchsuchbar. Die Oberfläche zeigt
 dieselben Dienstmeldungen übersetzt an (siehe [Dienstmeldungen](#service-messages)).
 
 ## Die neun Sprachen {#the-nine-languages}
@@ -80,7 +80,7 @@ Ein Text mit einer Anzahl verwendet ein Pluralargument im ICU-Stil, damit „1 P
 ### Dienstmeldungen {#service-messages}
 
 Validierungs- und Domänenfehler der Dienste sind englische Vorlagen in `ContextIndex.Core.Text.ServiceMessages`, zum Beispiel
-`A project with id '{0}' already exists.` Die HTTP API gibt sie auf Englisch zurück. Die Oberfläche übersetzt sie mit
+`A project with id '{0}' already exists.` Die HTTP-API gibt sie auf Englisch zurück. Die Oberfläche übersetzt sie mit
 `ServiceMessageLocalizer`: Die Meldung wird mit den englischen Vorlagen abgeglichen, und die Ressource `Svc_<Code>` (hier
 `Svc_ProjectIdExists`) wird mit den erfassten Argumenten formatiert. Eine Meldung ohne Vorlage oder ohne Ressource wird
 unverändert angezeigt. Eine neue Vorlage in `ServiceMessages` benötigt deshalb `Svc_<Code>` in allen neun `SharedResource`-Dateien.
@@ -251,5 +251,5 @@ Die API-Referenz unter `/api/docs` (Scalar) richtet sich nach der UI-Sprache der
 
 - [Designsystem](./design-system.md): Token, Komponenten und die Regeln der Oberfläche.
 - [Dokumentation und Screenshots](./documentation.md): die Dokumentationswebsite und ihre Übersetzungen.
-- [Tests](./testing.md): die Testsuites ausführen.
-- [Mitwirken und Veröffentlichungen](./contributing.md).
+- [Tests](./testing.md): die Testsuiten ausführen.
+- [Mitwirken und Releases](./contributing.md).

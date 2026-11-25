@@ -93,7 +93,7 @@ de los modelos](./local-ai-models#model-events).
    <span class="ci-ui">Personalizado</span> (<span class="ci-ui">Elegir un inicio y un fin (fecha y hora)</span>). Una página puede ofrecer menos
    intervalos predefinidos ([Calidad de la búsqueda](./search-quality) empieza en 24 h) o añadir <span class="ci-ui">En directo (5 min)</span> al principio
    ([Monitor del sistema](./system-monitor)). Si un intervalo predefinido supera el periodo durante el que se conservan los datos de la página, se deshabilita y muestra la información sobre herramientas
-   <span class="ci-ui">Superior a la retención de … días</span>.
+   <span class="ci-ui">Más largo que la retención de … días</span>.
 2. <span class="ci-ui">Desde</span>: fecha y hora de inicio. Al abrir el editor, contiene el intervalo actual (un intervalo predefinido
    se convierte en un periodo de la misma duración que termina ahora).
 3. <span class="ci-ui">Hasta</span>: fecha y hora de fin. Si el fin está en el futuro, se ajusta al momento actual.
@@ -113,7 +113,7 @@ predeterminado de la página.
 | <span class="ci-msg">Introduzca una fecha y una hora.</span> | Un campo está vacío o no contiene una fecha y una hora válidas. | Rellene ambos campos. |
 | <span class="ci-msg">El fin debe ser posterior al inicio.</span> | *Hasta* no es posterior a *Desde*. | Corrija uno de los dos. |
 | <span class="ci-msg">El intervalo puede durar como máximo … días.</span> | El intervalo supera el periodo durante el que se conservan los datos. | Elija un intervalo más corto. |
-| <span class="ci-msg">Estos datos se conservan durante … días: elija un inicio posterior.</span> | *Desde* es anterior a los datos más antiguos que se conservan. | Elija un inicio posterior o conserve los datos durante más tiempo en la [configuración de supervisión](../administration/monitoring). |
+| <span class="ci-msg">Estos datos se conservan … días: elija un inicio posterior.</span> | *Desde* es anterior a los datos más antiguos que se conservan. | Elija un inicio posterior o conserve los datos durante más tiempo en la [configuración de supervisión](../administration/monitoring). |
 | <span class="ci-msg">El inicio no puede estar en el futuro.</span> | *Desde* es posterior al momento actual. | Elija un inicio anterior. |
 
 ### Resolución {#resolution}
@@ -157,7 +157,7 @@ las escribe en la base de datos cada 30 segundos; la página solicita las cifras
 | 2 | <span class="ci-ui">Errores</span> | Solicitudes que han fallado: código de estado 500 o superior, o una solicitud que el servidor haya marcado como fallida (en MCP: una llamada a herramienta que haya terminado con un error). Debajo: <span class="ci-ui">Tasa de errores …</span> (errores ÷ solicitudes). Un 400 o un 404 **no** es un fallo: el servidor ha respondido correctamente. |
 | 3 | <span class="ci-ui">Latencia P50 / P95</span> | La mediana y el percentil 95 del tiempo de respuesta; debajo: <span class="ci-ui">P99 … · máx. … · media …</span>. |
 | 4 | <span class="ci-ui">Tamaño medio de respuesta</span> | El tamaño medio de una respuesta; debajo: <span class="ci-ui">solicitudes … · respuestas … en total</span>. |
-| 5 | <span class="ci-ui">Rechazadas (429, 401/403)</span> | Solicitudes rechazadas por los límites de solicitudes (429) o por la autenticación y la autorización (401, 403): <span class="ci-ui">… limitadas por tasa · … errores de autenticación/autorización</span>. |
+| 5 | <span class="ci-ui">Rechazadas (429, 401/403)</span> | Solicitudes rechazadas por los límites de solicitudes (429) o por la autenticación y la autorización (401, 403): <span class="ci-ui">… limitadas por frecuencia · … errores de autenticación/autorización</span>. |
 | 6 | <span class="ci-ui">Tiempos de espera agotados / cancelaciones</span> | Solicitudes cuyo tiempo de espera se ha agotado (incluidos los códigos de estado 408 y 504) y solicitudes canceladas por el cliente, con <span class="ci-ui">Tasa de tiempos de espera agotados …</span>. |
 | 7 | <span class="ci-ui">Llamadores distintos</span> | Cuántos clientes OAuth, claves de API o usuarios diferentes han realizado las solicitudes. |
 
