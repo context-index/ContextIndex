@@ -349,6 +349,9 @@ public sealed class PublisherLicenseToolTests : IDisposable
         var certificate = SeatFiles.VerifyCertificate(await File.ReadAllBytesAsync(seatB, Ct), _ => PublisherKeys.ParsePublicKey(File.ReadAllText(publicKey)));
         Assert.True(certificate.Valid, certificate.Message);
         Assert.Equal(installationB, certificate.Payload!.InstanceId);
+        // By default the certificate ends with the license term plus its grace period.
+        var issued = LicenseVerifier.Peek(await File.ReadAllBytesAsync(license, Ct)).Payload!;
+        Assert.Equal(issued.ExpiresAt!.Value.AddDays(14), certificate.Payload.ValidUntil);
         var requestC = Path.Combine(work, "c.ciseatreq");
         await File.WriteAllBytesAsync(requestC, SeatFiles.CreateRequest(RequestFor(Guid.NewGuid().ToString()), null), Ct);
         Assert.Contains("--allow-hash-only", (await ToolAsync("seat", "sign-activation", requestC, "--license", license, "--key", key, "--ledger", ledger, "--out", Path.Combine(work, "c.ciseat"))).Error,

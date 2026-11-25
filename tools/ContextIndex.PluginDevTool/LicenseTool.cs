@@ -77,9 +77,10 @@ public static class LicenseTool
           license inspect <file> [--public-key <public-key-file>] [--plugin <id>] [--instance <id>]
               Shows a license, a seat certificate, an activation request or a deactivation receipt (and verifies it).
           seat sign-activation <request.ciseatreq> --license <current.cilic> --key <private.pem> --ledger <seats.json>
-                        --out <seat.ciseat> [--seat n] [--valid-until yyyy-MM-dd] [--allow-hash-only]
+                        --out <seat.ciseat> [--seat n] [--valid-until yyyy-MM-dd | --no-end] [--allow-hash-only]
               Checks the request (installation signature, license, free seat in the ledger; a replacement receipt frees the
-              old seat) and issues a seat certificate.
+              old seat) and issues a seat certificate. It ends with the license term plus its grace period unless --valid-until
+              or --no-end says otherwise.
         """;
 
     public static int License(Arguments a) => a.Positional(0, "issue|renew|add-seats|replace-seat|inspect") switch
@@ -290,7 +291,7 @@ public static class LicenseTool
         {
             CertificateId = NewId("SEAT"), LicenseId = license.LicenseId, SubscriptionId = license.Subscription, PluginIds = license.CoveredPluginIds, Seat = number.Value,
             Email = r.Email, InstanceId = r.InstanceId, HostFingerprint = r.HostFingerprint, InstallationKeyFingerprint = r.InstallationKeyFingerprint, RequestId = r.RequestId,
-            IssuedAt = DateTimeOffset.UtcNow, ValidUntil = Date(a.Value("valid-until")),
+            IssuedAt = DateTimeOffset.UtcNow, ValidUntil = CertificateEnd(a, license),
         };
         var file = SeatFiles.IssueCertificate(certificate, pem, Password(a));
         for (var i = 0; i < subscription.Seats.Count; i++)
@@ -304,6 +305,17 @@ public static class LicenseTool
         Console.WriteLine($"{output}: seat certificate {certificate.CertificateId}, seat {number} of {seats.Count} for {r.Email} on installation {r.InstanceId}" +
                           (r.HostFingerprint is null ? "" : $", server {r.HostFingerprint}"));
         return 0;
+    }
+
+    /// <summary>
+    /// The end of a seat certificate: <c>--valid-until</c>, none with <c>--no-end</c>, else the end of the license term plus its grace
+    /// period (a renewal written with the ledger assigns the seat in the license itself, so no new certificate is needed).
+    /// </summary>
+    private static DateTimeOffset? CertificateEnd(Arguments a, LicensePayload license)
+    {
+        if (a.Has("no-end")) return null;
+        if (Date(a.Value("valid-until")) is { } until) return until;
+        return license.ExpiresAt?.AddDays(license.GraceDays);
     }
 
     /// <summary>Verifies a deactivation receipt against the ledger and releases its seat; returns the seat number.</summary>
