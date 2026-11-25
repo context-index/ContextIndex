@@ -28,6 +28,13 @@ public sealed class RepositoryHygieneTests
 
     private static readonly Regex KeyMaterial = new(@"<masterKey|-----BEGIN ([A-Z]+ )?PRIVATE KEY-----", RegexOptions.CultureInvariant);
 
+    /// <summary>
+    /// The only database allowed in the tree: the media catalog (UI features, screenshots, videos, tutorials; no user data, no
+    /// secrets), committed on purpose as the query store next to its JSONL text and generated CATALOG.md (tools/media/README.md).
+    /// Exact path only: any other database file still fails.
+    /// </summary>
+    private static readonly HashSet<string> AllowedDatabases = new(StringComparer.Ordinal) { "tools/media/catalog/media-catalog.sqlite" };
+
     /// <summary>Third-party images of the compose files are pinned to a reviewed release by digest (a moving tag could change under a deployment).</summary>
     [Fact]
     public void Third_party_compose_images_are_pinned_by_digest()
@@ -54,7 +61,7 @@ public sealed class RepositoryHygieneTests
         var files = Git(root!, "ls-files", "-z").Split('\0', StringSplitOptions.RemoveEmptyEntries);
         Assert.NotEmpty(files);
 
-        var forbidden = files.Where(f => Forbidden.IsMatch(f)).ToArray();
+        var forbidden = files.Where(f => Forbidden.IsMatch(f) && !AllowedDatabases.Contains(f)).ToArray();
         Assert.True(forbidden.Length == 0, "Committed runtime data or keys: " + string.Join(", ", forbidden));
         var notes = files.Where(f => AiNotes.IsMatch(f)).ToArray();
         Assert.True(notes.Length == 0, "Committed AI status/hand-off/notes files: " + string.Join(", ", notes));
