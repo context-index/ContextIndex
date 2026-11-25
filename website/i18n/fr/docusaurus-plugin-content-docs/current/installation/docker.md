@@ -222,7 +222,7 @@ option de durcissement ni de volume distinct pour les modèles ; utilisez-le po
 
 - Montez les sources **en lecture seule** (`:ro`) et enregistrez les chemins du conteneur (`/sources/...`).
 - Git refuse les dépôts dont les fichiers appartiennent à un autre utilisateur que celui du conteneur (UID 1654), avec le message « dubious ownership ». Dans ce cas, un
-  dossier de copie de travail est lu comme de simples fichiers (sans branches, commits ni indicateurs de modifications non commitées). Exécutez le conteneur avec
+  dossier en mode arbre de travail est lu comme de simples fichiers (sans branches, commits ni indicateurs de modifications non commitées). Exécutez le conteneur avec
   l'UID du propriétaire (`user: "1000:1000"` dans le service) ou, **uniquement pour les dépôts de confiance**, ajoutez
   `CONTEXTINDEX_GIT_TRUST_ALL_REPOSITORIES: "true"` à la section `environment` du service. L'image ne définit pas cette variable.
 - Le mode de surveillance nécessite les événements du système de fichiers de l'hôte. Sur Docker Desktop (Windows, macOS), les montages de liaison peuvent ne pas les transmettre de manière fiable ; utilisez

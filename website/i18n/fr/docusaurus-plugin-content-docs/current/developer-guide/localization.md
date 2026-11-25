@@ -191,7 +191,7 @@ Les autres écritures utilisent les polices du système en repli. Les textes qui
    lorsqu'une langue présente une clé manquante, une clé supplémentaire, une valeur vide ou des paramètres de substitution différents.
 3. Utilisez le texte dans le composant via `L["Key"]` ou `L["Key", argument]` (`@inject IStringLocalizer<SharedResource> L`). N'écrivez jamais
    de texte anglais dans le balisage : `LocalizationTests` échoue dans ce cas (les noms de produits et de protocoles figurent dans une courte liste d'autorisation). `TranslationStyleTests`
-   échoue lorsqu'une traduction conserve de la prose anglaise, qu'une langue mélange les formes d'adresse ou que l'espagnol, le grec ou l'arabe n'utilisent pas leurs propres
+   échoue lorsqu'une traduction conserve de la prose anglaise, qu'une langue mélange tutoiement et vouvoiement ou que l'espagnol, le grec ou l'arabe n'utilisent pas leurs propres
    points d'interrogation (ainsi que la virgule et le point-virgule pour l'arabe).
 4. Exécutez les vérifications des ressources :
 
