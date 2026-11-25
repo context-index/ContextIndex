@@ -36,7 +36,8 @@ public sealed class CatalogTests
                     Languages = ["en"], Width = 1920, Height = 1080, Fps = 30, Scenes = [new VideoScene { Id = "s", Screenshots = [new SceneScreenshot { Id = "overview/stats" }] }] }],
             },
         };
-        CatalogPropagation.LinkAutomatically(set);
+        var shots = new ShotSet(Model(repo, registry), registry);
+        CatalogPropagation.LinkAutomatically(set, id => shots.Deps[id].Keys);
         return set;
     }
 
@@ -80,11 +81,11 @@ public sealed class CatalogTests
     }
 
     [Fact]
-    public void Automatic_links_follow_routes_and_primary_components()
+    public void Automatic_links_follow_routes_and_the_features_strings()
     {
         var set = Set();
         Assert.Contains(set.Links, l => l.Asset == "screenshot:overview/page" && l.Feature == "overview" && l.Rule == "route /");
-        Assert.Contains(set.Links, l => l.Asset == "screenshot:overview/stats" && l.Feature == "overview.stats" && l.Rule!.StartsWith("primary component", StringComparison.Ordinal));
+        Assert.Contains(set.Links, l => l.Asset == "screenshot:overview/stats" && l.Feature == "overview.stats" && l.Rule == "string StatsTitle");
         Assert.DoesNotContain(set.Links, l => l.Asset == "screenshot:overview/stats" && l.Feature == "overview.activity");
         Assert.Contains(set.Links, l => l.Asset == "video:clip" && l.Feature == "overview.stats" && l.Rule == "via screenshot:overview/stats");
         Assert.Contains(set.AllLinks(), l => l.Asset == "tutorial:dashboard" && l.Feature == "overview.stats" && l.Relation == "explains");
