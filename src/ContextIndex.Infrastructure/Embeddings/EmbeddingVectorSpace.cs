@@ -144,9 +144,131 @@ public static class EmbeddingConsistency
         }
         return na == 0 || nb == 0 ? 0 : dot / Math.Sqrt(na * nb);
     }
-
     /// <summary>The version of ONNX Runtime the probes were measured with (another version measures them again).</summary>
     public static string Runtime { get; } = typeof(Microsoft.ML.OnnxRuntime.InferenceSession).Assembly.GetName().Version?.ToString() ?? "unknown";
+}
+
+/// <summary>
+/// The periodic checks of the vector spaces (administrators' settings, <see cref="EmbeddingHardwareSettings.SpotCheckHours"/> and
+/// <see cref="EmbeddingHardwareSettings.DeviceGoneDays"/>).
+/// </summary>
+public static class EmbeddingVectorChecks
+{
+    /// <summary>A loaded model's probe texts are embedded again and compared with its space's vectors once a week by default.</summary>
+    public const int DefaultSpotCheckHours = 168;
+    /// <summary>At most once a year; 0 turns the periodic spot check off (driver, runtime and machine changes still measure again).</summary>
+    public const int MaxSpotCheckHours = 8760;
+    /// <summary>The device that made a space's vectors may be missing this many days before the administrators are asked what to do.</summary>
+    public const int DefaultDeviceGoneDays = 7;
+    public const int MinDeviceGoneDays = 1;
+    public const int MaxDeviceGoneDays = 365;
+
+    public static bool IsValidSpotCheckHours(int? hours) => hours is null or >= 0 and <= MaxSpotCheckHours;
+
+    public static bool IsValidDeviceGoneDays(int? days) => days is null or >= MinDeviceGoneDays and <= MaxDeviceGoneDays;
+}
+
+/// <summary>What changed between two probes of a device (codes; the UI localizes them): the reason the probe texts were embedded again.</summary>
+public static class EmbeddingProbeChanges
+{
+    /// <summary>The data folder runs on another machine (another processor, other GPUs).</summary>
+    public const string Machine = "machine";
+    /// <summary>The operating system was updated (on Windows it brings DirectML; on macOS CoreML).</summary>
+    public const string Os = "os";
+    /// <summary>The GPU driver was updated (or rolled back).</summary>
+    public const string Driver = "driver";
+    /// <summary>ContextIndex ships another ONNX Runtime version.</summary>
+    public const string Runtime = "runtime";
+    /// <summary>ContextIndex uses other probe texts.</summary>
+    public const string ProbeVersion = "probe-version";
+
+    public static IReadOnlyList<string> All { get; } = [Machine, Os, Driver, Runtime, ProbeVersion];
+
+    /// <summary>
+    /// The first difference of two probes' identities (machine, OS, driver, runtime, probe texts), else null. A part the earlier probe does not
+    /// know (probes stored before it was recorded) is no difference.
+    /// </summary>
+    public static string? Between(EmbeddingProbe? before, EmbeddingProbe? after)
+    {
+        if (before is null || after is null) return null;
+        if (before.Machine is not null && before.Machine != after.Machine) return Machine;
+        if (before.Os is not null && before.Os != after.Os) return Os;
+        if (before.Driver is not null && before.Driver != after.Driver) return Driver;
+        if (before.Runtime != after.Runtime) return Runtime;
+        return before.ProbeVersion != after.ProbeVersion ? ProbeVersion : null;
+    }
+}
+
+/// <summary>
+/// The identity of the machine and devices a probe is measured on: a probe is current only while the machine, the operating system and the
+/// device's driver are the ones it was measured with; otherwise the probe texts are embedded again and compared with the space's vectors.
+/// </summary>
+public interface IEmbeddingDeviceIdentities
+{
+    /// <summary>A fingerprint of this machine (16 hex digits of a SHA-256; the machine's own id never leaves it).</summary>
+    string Machine { get; }
+
+    /// <summary>The operating system and its version.</summary>
+    string Os { get; }
+
+    /// <summary>The driver of a device now: a GPU's driver version; null for the CPU, a device that is not here, or when unknown.</summary>
+    string? Driver(string device);
+}
+
+/// <summary>This machine: the operating system's machine id (hashed), its description and the GPU drivers the last hardware detection found.</summary>
+public sealed class SystemEmbeddingDeviceIdentities(Func<EmbeddingHardwareEnvironment?>? environment = null) : IEmbeddingDeviceIdentities
+{
+    private static readonly Lazy<string> Fingerprint = new(MachineFingerprint.Compute);
+
+    public string Machine => Fingerprint.Value;
+
+    public string Os { get; } = System.Runtime.InteropServices.RuntimeInformation.OSDescription.Trim();
+
+    public string? Driver(string device) => EmbeddingDevices.IsCpu(device) ? null
+        : environment?.Invoke()?.Gpus.FirstOrDefault(g => EmbeddingDevices.Of(g) == device)?.DriverVersion;
+}
+
+/// <summary>
+/// A stable fingerprint of the machine: the operating system's machine id (Windows <c>MachineGuid</c>, Linux <c>/etc/machine-id</c>, macOS
+/// <c>IOPlatformUUID</c>), else the machine name, hashed (SHA-256, 16 hex digits). Moving the data folder to another machine changes it.
+/// </summary>
+public static class MachineFingerprint
+{
+    public static string Compute()
+    {
+        var id = ReadMachineId();
+        if (string.IsNullOrWhiteSpace(id)) id = "name:" + Environment.MachineName;
+        return Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes("contextindex-machine|" + id.Trim().ToLowerInvariant())))[..16];
+    }
+
+    private static string? ReadMachineId()
+    {
+        try
+        {
+            if (OperatingSystem.IsWindows())
+                return Microsoft.Win32.Registry.GetValue(@"HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Cryptography", "MachineGuid", null) as string;
+            if (OperatingSystem.IsLinux() || OperatingSystem.IsFreeBSD())
+                foreach (var path in new[] { "/etc/machine-id", "/var/lib/dbus/machine-id" })
+                    if (File.Exists(path) && File.ReadAllText(path).Trim() is { Length: > 0 } text) return text;
+            if (OperatingSystem.IsMacOS())
+            {
+                using var process = System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("/usr/sbin/ioreg", "-rd1 -c IOPlatformExpertDevice")
+                {
+                    RedirectStandardOutput = true, UseShellExecute = false, CreateNoWindow = true,
+                });
+                if (process is null) return null;
+                var output = process.StandardOutput.ReadToEnd();
+                process.WaitForExit(2000);
+                var match = Regex.Match(output, "\"IOPlatformUUID\"\\s*=\\s*\"([^\"]+)\"", RegexOptions.CultureInvariant, TimeSpan.FromSeconds(1));
+                return match.Success ? match.Groups[1].Value : null;
+            }
+        }
+        catch (Exception ex) when (ex is not OutOfMemoryException)
+        {
+            // Unreadable: the machine name stands in.
+        }
+        return null;
+    }
 }
 
 /// <summary>The probe texts embedded by one model on one device (one text per call), with whether that device embeds batch-independently.</summary>
@@ -158,6 +280,12 @@ public sealed record EmbeddingProbe
     public string? DeviceName { get; init; }
     public string Runtime { get; init; } = EmbeddingConsistency.Runtime;
     public string ProbeVersion { get; init; } = EmbeddingConsistency.ProbeVersion;
+    /// <summary>The GPU driver it was measured with (null: the CPU, or unknown).</summary>
+    public string? Driver { get; init; }
+    /// <summary>The operating system it was measured on.</summary>
+    public string? Os { get; init; }
+    /// <summary>The fingerprint of the machine it was measured on (<see cref="MachineFingerprint"/>).</summary>
+    public string? Machine { get; init; }
     public DateTimeOffset MeasuredAt { get; init; }
     public int Dimensions { get; init; }
     /// <summary>The vectors, float32 little-endian, base64.</summary>
@@ -193,6 +321,72 @@ public static class EmbeddingVectorSpaceOrigins
     public const string Established = "established";
     /// <summary>An administrator or the <see cref="EmbeddingFallbackPolicies.SwitchSpace"/> policy switched the profile to this space.</summary>
     public const string Switched = "switched";
+    /// <summary>The data folder moved to another machine, whose device produces the same vectors: that device stands in for the original one.</summary>
+    public const string Rehomed = "rehomed";
+}
+
+/// <summary>Why the guard checked a space's vectors (codes; the UI localizes them).</summary>
+public static class EmbeddingVectorCheckTriggers
+{
+    /// <summary>The model loaded on a device (the first measurement there, or a device other than the one that made the vectors).</summary>
+    public const string Load = "load";
+    /// <summary>The driver, ONNX Runtime, operating system or machine changed: the probe texts were embedded again.</summary>
+    public const string Reprobe = "re-probe";
+    /// <summary>The periodic spot check (<see cref="EmbeddingHardwareSettings.SpotCheckHours"/>).</summary>
+    public const string SpotCheck = "spot-check";
+    /// <summary>An administrator asked for a check.</summary>
+    public const string Manual = "manual";
+}
+
+/// <summary>The last comparison of a device's vectors with the vectors a space holds.</summary>
+public sealed record EmbeddingVectorCheck
+{
+    public DateTimeOffset At { get; init; }
+    /// <summary><see cref="EmbeddingDevices"/>.</summary>
+    public required string Device { get; init; }
+    public string? DeviceName { get; init; }
+    /// <summary>Minimum cosine over the probe texts (null: could not be compared).</summary>
+    public double? MinCosine { get; init; }
+    public bool Consistent { get; init; }
+    /// <summary><see cref="EmbeddingVectorCheckTriggers"/>.</summary>
+    public string Trigger { get; init; } = EmbeddingVectorCheckTriggers.Load;
+    /// <summary><see cref="EmbeddingProbeChanges"/>: what changed since the space's vectors were made (a re-probe), else null.</summary>
+    public string? Change { get; init; }
+}
+
+/// <summary>What an administrator is asked to decide about a space whose device is gone (codes; the UI localizes them).</summary>
+public static class EmbeddingVectorSpaceDecisionKinds
+{
+    /// <summary>The data folder runs on another machine and the device that made the vectors is not here (or the vectors differ here).</summary>
+    public const string MachineChanged = "machine-changed";
+    /// <summary>The device that made the vectors has been missing for <see cref="EmbeddingHardwareSettings.DeviceGoneDays"/> days.</summary>
+    public const string DeviceGone = "device-gone";
+}
+
+/// <summary>The answers to a pending decision (API and UI).</summary>
+public static class EmbeddingVectorSpaceDecisions
+{
+    /// <summary>Switch the space to a device here: every chunk is embedded again; the old vectors are kept for 30 days.</summary>
+    public const string ReEmbedHere = "re-embed-here";
+    /// <summary>Continue on the device at hand and mark its vectors (they are embedded again if the original device ever returns).</summary>
+    public const string ContinueAndMark = "continue-mark";
+    /// <summary>Keep waiting for the device: asked again after the same number of days.</summary>
+    public const string KeepWaiting = "keep-waiting";
+
+    public static IReadOnlyList<string> All { get; } = [ReEmbedHere, ContinueAndMark, KeepWaiting];
+
+    public static bool IsValid(string? decision) => decision is ReEmbedHere or ContinueAndMark or KeepWaiting;
+}
+
+/// <summary>A decision the administrators are asked for (shown on the Hardware tab and notified).</summary>
+public sealed record EmbeddingVectorSpaceDecision
+{
+    /// <summary><see cref="EmbeddingVectorSpaceDecisionKinds"/>.</summary>
+    public required string Kind { get; init; }
+    public DateTimeOffset Since { get; init; }
+    /// <summary>The device that made the vectors.</summary>
+    public string? Device { get; init; }
+    public string? DeviceName { get; init; }
 }
 
 /// <summary>A vector space (one model key): the device whose vectors it holds.</summary>
@@ -211,6 +405,23 @@ public sealed record EmbeddingVectorSpaceRecord
     public DateTimeOffset EstablishedAt { get; init; }
     /// <summary>When a switch left this space (its vectors are kept for <see cref="EmbeddingVectorSpaceStore.RetentionDays"/> days); null: in use.</summary>
     public DateTimeOffset? RetiredAt { get; init; }
+    /// <summary>
+    /// The vectors as the space holds them: the probe of the reference device when it made them (with its driver, runtime, operating system and
+    /// machine). Every later probe - another device, a new driver, a spot check - is compared with it. Null for a space recorded before.
+    /// </summary>
+    public EmbeddingProbe? ReferenceProbe { get; init; }
+    /// <summary>The fingerprint of the machine whose device made the vectors (<see cref="MachineFingerprint"/>).</summary>
+    public string? Machine { get; init; }
+    /// <summary>The fallback policy an administrator chose for this space in a decision (continue-mark), else null (the global one applies).</summary>
+    public string? Policy { get; init; }
+    /// <summary>The last comparison of a device's vectors with this space's (load, re-probe, spot check).</summary>
+    public EmbeddingVectorCheck? LastCheck { get; init; }
+    /// <summary>Since when the reference device is missing on this machine (null: it is here).</summary>
+    public DateTimeOffset? ReferenceMissingSince { get; init; }
+    /// <summary>The decision the administrators are asked for, else null.</summary>
+    public EmbeddingVectorSpaceDecision? Decision { get; init; }
+    /// <summary>"Keep waiting": no decision is asked for before this moment.</summary>
+    public DateTimeOffset? WaitUntil { get; init; }
 }
 
 /// <summary>The probes and vector spaces (<c>ci_settings</c> key <c>embedding-vector-spaces</c>).</summary>
@@ -222,7 +433,10 @@ public sealed record EmbeddingVectorSpaceData
     public IReadOnlyList<EmbeddingVectorSpaceRecord> Spaces { get; init; } = [];
 }
 
-/// <summary>The device marker of a profile revision: <c>&lt;revision&gt;-on-cpu</c> or <c>-on-gpu&lt;8 hex of the GPU's stable id&gt;</c>.</summary>
+/// <summary>
+/// The device marker of a profile revision: <c>&lt;revision&gt;-on-cpu</c> or <c>-on-gpu&lt;8 hex of the GPU's stable id&gt;</c>, with
+/// <c>-g&lt;n&gt;</c> for a later space of the same device (re-embedded after a driver update or a move to another machine).
+/// </summary>
 public static partial class EmbeddingVectorSpaceMarker
 {
     public static string BaseRevision(string? revision) => Marker().Replace(revision ?? "", "");
@@ -230,11 +444,10 @@ public static partial class EmbeddingVectorSpaceMarker
     public static string Tag(string device) =>
         EmbeddingDevices.IsCpu(device) ? "cpu" : "gpu" + Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(device)))[..8];
 
-    public static string RevisionFor(string? revision, string device) => BaseRevision(revision) is { Length: > 0 } baseRevision
-        ? $"{baseRevision}-on-{Tag(device)}"
-        : $"default-on-{Tag(device)}";
+    public static string RevisionFor(string? revision, string device, int generation = 1) =>
+        (BaseRevision(revision) is { Length: > 0 } baseRevision ? baseRevision : "default") + $"-on-{Tag(device)}" + (generation > 1 ? $"-g{generation}" : "");
 
-    [GeneratedRegex("-on-(cpu|gpu[0-9a-f]{8})$", RegexOptions.CultureInvariant, 1000)]
+    [GeneratedRegex("-on-(cpu|gpu[0-9a-f]{8})(-g[0-9]{1,4})?$", RegexOptions.CultureInvariant, 1000)]
     private static partial Regex Marker();
 }
 
@@ -290,7 +503,9 @@ public sealed class EmbeddingVectorSpaceStore(IServiceScopeFactory? scopes = nul
         EmbeddingVectorSpaceData saved;
         lock (gate)
         {
-            saved = data = change(data);
+            var next = change(data);
+            if (ReferenceEquals(next, data)) return data;
+            saved = data = next;
             Interlocked.Increment(ref version);
             if (scopes is not null) pending = PersistAsync(saved);
         }
@@ -339,7 +554,14 @@ public sealed class EmbeddingVectorSpaceStore(IServiceScopeFactory? scopes = nul
             return read with
             {
                 Probes = (read.Probes ?? []).Where(p => p is { Model.Length: > 0, Device.Length: > 0 }).ToList(),
-                Spaces = (read.Spaces ?? []).Where(s => s is { ModelKey.Length: > 0, ReferenceDevice.Length: > 0 }).ToList(),
+                Spaces = (read.Spaces ?? []).Where(s => s is { ModelKey.Length: > 0, ReferenceDevice.Length: > 0 })
+                    .Select(s => s with
+                    {
+                        Policy = EmbeddingFallbackPolicies.IsValid(s.Policy) ? s.Policy : null,
+                        ReferenceProbe = s.ReferenceProbe is { Model.Length: > 0, Device.Length: > 0 } probe ? probe : null,
+                        LastCheck = s.LastCheck is { Device.Length: > 0 } check ? check : null,
+                        Decision = s.Decision is { Kind: EmbeddingVectorSpaceDecisionKinds.MachineChanged or EmbeddingVectorSpaceDecisionKinds.DeviceGone } decision ? decision : null,
+                    }).ToList(),
             };
         }
         catch (JsonException)
@@ -377,6 +599,11 @@ public static class EmbeddingGuardReasons
     public const string Inconsistent = "inconsistent";
     /// <summary>The reference device's probe is unknown and that device is not here to measure it: treated as different.</summary>
     public const string Unmeasured = "unmeasured";
+    /// <summary>
+    /// The device that made the vectors now produces other vectors than the space holds: its driver, ONNX Runtime, the operating system or the
+    /// machine changed (a re-probe or a spot check below the threshold).
+    /// </summary>
+    public const string Drifted = "drifted";
 }
 
 /// <param name="Device">The device the passages would be embedded on (<see cref="EmbeddingDevices"/>).</param>
@@ -395,30 +622,75 @@ public sealed record EmbeddingGuardVerdict
     public double? MeanCosine { get; init; }
     /// <summary>The policy applied (for <see cref="EmbeddingGuardAction.Pause"/>, <see cref="EmbeddingGuardAction.ProceedAndMark"/> and <see cref="EmbeddingGuardAction.SwitchSpace"/>).</summary>
     public string? Policy { get; init; }
+    /// <summary><see cref="EmbeddingProbeChanges"/>: the device's probe was measured again because this changed (a re-probe), else null.</summary>
+    public string? Change { get; init; }
+    /// <summary>The previous identity of the device's probe (driver, runtime, OS) when it was measured again, for the audit entry.</summary>
+    public string? ChangedFrom { get; init; }
+    public string? ChangedTo { get; init; }
+    /// <summary><see cref="EmbeddingVectorCheckTriggers"/> of a comparison, else null (same device, nothing compared).</summary>
+    public string? Trigger { get; init; }
+    /// <summary>A decision was raised for the space (<see cref="EmbeddingVectorSpaceDecisionKinds"/>): the administrators are notified.</summary>
+    public string? DecisionRaised { get; init; }
+    /// <summary>The space moved to this machine's device, whose vectors match (<see cref="EmbeddingVectorSpaceOrigins.Rehomed"/>).</summary>
+    public bool Rehomed { get; init; }
 }
+
+/// <summary>Something the periodic watch of the vector spaces found (audited and notified by the service).</summary>
+/// <param name="Kind"><see cref="EmbeddingVectorSpaceDecisionKinds"/> of a raised decision.</param>
+public sealed record EmbeddingVectorSpaceWatchEvent(EmbeddingProfile Profile, EmbeddingVectorSpaceRecord Space, string Kind);
 
 /// <summary>
 /// The vector-space guard: a model key's vectors come from one reference device, and another device may add vectors only when its vectors
-/// match (the probe texts' minimum cosine reaches the threshold). Probes are measured once per model, device and ONNX Runtime version (the
-/// provider measures them when it loads the model: a GPU load also measures the CPU, so a later fallback is decided at once) and stored.
+/// match (the probe texts' minimum cosine reaches the threshold). Probes are measured once per model, device, driver, operating system,
+/// machine and ONNX Runtime version (the provider measures them when it loads the model: a GPU load also measures the CPU, so a later fallback
+/// is decided at once) and stored. Every comparison is made against the space's reference probe - the vectors as they were made - so a new
+/// driver, runtime or machine that changes the reference device's own vectors is caught too (<see cref="EmbeddingGuardReasons.Drifted"/>).
 /// </summary>
-public sealed class EmbeddingVectorGuard(EmbeddingVectorSpaceStore store, Func<EmbeddingHardwareSettings>? settings = null, TimeProvider? time = null)
+public sealed class EmbeddingVectorGuard(EmbeddingVectorSpaceStore store, Func<EmbeddingHardwareSettings>? settings = null, TimeProvider? time = null,
+    IEmbeddingDeviceIdentities? identities = null)
 {
     private readonly TimeProvider clock = time ?? TimeProvider.System;
 
     public EmbeddingVectorSpaceStore Store => store;
 
+    /// <summary>The identity of this machine and its devices (null: tests and tools without one; every probe then counts as current).</summary>
+    public IEmbeddingDeviceIdentities? Identities => identities;
+
     private EmbeddingHardwareSettings Settings => settings?.Invoke() ?? new EmbeddingHardwareSettings();
 
-    /// <summary>The current probe of a model on a device (same runtime and probe version), else null.</summary>
-    public EmbeddingProbe? Probe(string model, string device) => store.Current.Probes.FirstOrDefault(p =>
-        string.Equals(p.Model, model, StringComparison.OrdinalIgnoreCase) && p.Device == device && p.Runtime == EmbeddingConsistency.Runtime
-        && p.ProbeVersion == EmbeddingConsistency.ProbeVersion);
+    private string? Machine => identities?.Machine;
 
-    public void Record(EmbeddingProbe probe) => store.Update(data => data with
+    /// <summary>
+    /// The current probe of a model on a device: same runtime and probe version, measured on this machine and operating system, with the
+    /// device's present driver (any driver while it is not known, e.g. the GPU is not here). Else null.
+    /// </summary>
+    public EmbeddingProbe? Probe(string model, string device)
     {
-        Probes = [.. data.Probes.Where(p => !(string.Equals(p.Model, probe.Model, StringComparison.OrdinalIgnoreCase) && p.Device == probe.Device)), probe],
-    });
+        var driver = identities?.Driver(device);
+        return store.Current.Probes.FirstOrDefault(p =>
+            string.Equals(p.Model, model, StringComparison.OrdinalIgnoreCase) && p.Device == device && p.Runtime == EmbeddingConsistency.Runtime
+            && p.ProbeVersion == EmbeddingConsistency.ProbeVersion && p.Machine == Machine && p.Os == identities?.Os && (driver is null || p.Driver == driver));
+    }
+
+    /// <summary>The newest probe of a model on a device, whatever it was measured with.</summary>
+    public EmbeddingProbe? LatestProbe(string model, string device) => store.Current.Probes.Where(p =>
+        string.Equals(p.Model, model, StringComparison.OrdinalIgnoreCase) && p.Device == device).MaxBy(p => p.MeasuredAt);
+
+    /// <summary>Stores a probe (stamped with this machine, operating system and the device's driver) as the device's current one.</summary>
+    public EmbeddingProbe Record(EmbeddingProbe probe)
+    {
+        var stamped = Stamp(probe);
+        store.Update(data => data with
+        {
+            Probes = [.. data.Probes.Where(p => !(string.Equals(p.Model, stamped.Model, StringComparison.OrdinalIgnoreCase) && p.Device == stamped.Device)), stamped],
+        });
+        return stamped;
+    }
+
+    private EmbeddingProbe Stamp(EmbeddingProbe probe) => identities is null ? probe : probe with
+    {
+        Machine = probe.Machine ?? identities.Machine, Os = probe.Os ?? identities.Os, Driver = probe.Driver ?? identities.Driver(probe.Device),
+    };
 
     /// <summary>Minimum and mean cosine of two devices' probes of a model (null: one is not measured).</summary>
     public (double Min, double Mean)? Compare(string model, string a, string b)
@@ -427,6 +699,18 @@ public sealed class EmbeddingVectorGuard(EmbeddingVectorSpaceStore store, Func<E
         var first = Probe(model, a);
         var second = Probe(model, b);
         return first is null || second is null ? null : EmbeddingConsistency.Compare(first.Decode(), second.Decode());
+    }
+
+    /// <summary>
+    /// A device's current vectors compared with the vectors a space holds: its reference probe, else (spaces recorded before) the reference
+    /// device's current probe. Null when one is not measured.
+    /// </summary>
+    public (double Min, double Mean)? CompareWithSpace(EmbeddingVectorSpaceRecord space, string device)
+    {
+        var mine = Probe(space.Model, device);
+        var reference = space.ReferenceProbe ?? Probe(space.Model, space.ReferenceDevice);
+        if (mine is null || reference is null) return space.ReferenceDevice == device && space.ReferenceProbe is null ? (1, 1) : null;
+        return EmbeddingConsistency.Compare(mine.Decode(), reference.Decode());
     }
 
     /// <summary>The space of a model key (in use or retired), else null.</summary>
@@ -440,70 +724,264 @@ public sealed class EmbeddingVectorGuard(EmbeddingVectorSpaceStore store, Func<E
     public string? AutomaticKeeps(EmbeddingProfile profile, string device)
     {
         if (Space(profile.ModelKey) is not { } space || space.ReferenceDevice == device) return null;
-        return Compare(profile.Model, device, space.ReferenceDevice) is { } cosine && cosine.Min < Settings.Threshold ? space.ReferenceDevice : null;
+        return CompareWithSpace(space, device) is { } cosine && cosine.Min < Settings.Threshold ? space.ReferenceDevice : null;
     }
 
     /// <summary>
     /// Decides whether <see cref="EmbeddingGuardRequest.Device"/> may embed passages of the profile's space. <paramref name="measure"/> embeds
-    /// the probe texts on a device that is not measured yet (the device at hand, or the CPU) and returns the probe (null: it cannot).
+    /// the probe texts on a device that is not measured yet (the device at hand, or the CPU) and returns the probe (null: it cannot). The device
+    /// at hand is measured again when its driver, the runtime, the operating system or the machine changed, or when the periodic spot check
+    /// is due (<paramref name="remeasure"/>), and compared with the vectors the space holds.
     /// </summary>
-    public EmbeddingGuardVerdict Check(EmbeddingGuardRequest request, Func<string, EmbeddingProbe?> measure)
+    public EmbeddingGuardVerdict Check(EmbeddingGuardRequest request, Func<string, EmbeddingProbe?> measure, bool remeasure = false)
     {
         var profile = request.Profile;
         var current = Settings;
-        var mine = Probe(profile.Model, request.Device) ?? Measure(request.Device);
+        var space = Space(profile.ModelKey);
+        if (space is not null) space = Adopt(space);
+        var previous = LatestProbe(profile.Model, request.Device);
+        var stored = remeasure ? null : Probe(profile.Model, request.Device);
+        var mine = stored ?? Measure(request.Device);
         // A GPU load also measures the CPU, so that a later fallback to the CPU is decided without loading anything.
         if (!EmbeddingDevices.IsCpu(request.Device) && Probe(profile.Model, EmbeddingDevices.Cpu) is null) Measure(EmbeddingDevices.Cpu);
-        if (Space(profile.ModelKey) is not { } space)
+        if (space is null)
         {
-            Establish(profile, request.Device, request.DeviceName, EmbeddingVectorSpaceOrigins.Established);
+            Establish(profile, request.Device, request.DeviceName, EmbeddingVectorSpaceOrigins.Established, mine);
             return new EmbeddingGuardVerdict
             {
                 Action = EmbeddingGuardAction.Proceed, Reason = EmbeddingGuardReasons.Established, ReferenceDevice = request.Device,
                 ReferenceDeviceName = request.DeviceName,
             };
         }
-        if (space.ReferenceDevice == request.Device)
-            return new EmbeddingGuardVerdict
-            {
-                Action = EmbeddingGuardAction.Proceed, Reason = EmbeddingGuardReasons.SameDevice, ReferenceDevice = space.ReferenceDevice,
-                ReferenceDeviceName = space.ReferenceDeviceName,
-            };
-        var reference = Probe(profile.Model, space.ReferenceDevice)
-                        ?? (request.Available.Contains(space.ReferenceDevice) && EmbeddingDevices.IsCpu(space.ReferenceDevice) ? Measure(space.ReferenceDevice) : null);
-        var cosine = mine is null || reference is null ? null : EmbeddingConsistency.Compare(mine.Decode(), reference.Decode());
+        var sameDevice = space.ReferenceDevice == request.Device;
+        var moved = space.Machine is { } machine && Machine is { } here && machine != here;
+        var reference = space.ReferenceProbe ?? Probe(profile.Model, space.ReferenceDevice)
+                        ?? (!moved && request.Available.Contains(space.ReferenceDevice) && EmbeddingDevices.IsCpu(space.ReferenceDevice) ? Measure(space.ReferenceDevice) : null);
         var verdict = new EmbeddingGuardVerdict
         {
-            Action = EmbeddingGuardAction.Proceed, Reason = EmbeddingGuardReasons.Consistent, ReferenceDevice = space.ReferenceDevice,
-            ReferenceDeviceName = space.ReferenceDeviceName, MinCosine = cosine?.Min, MeanCosine = cosine?.Mean,
+            Action = EmbeddingGuardAction.Proceed, Reason = EmbeddingGuardReasons.SameDevice, ReferenceDevice = space.ReferenceDevice,
+            ReferenceDeviceName = space.ReferenceDeviceName,
         };
-        if (cosine is { } c && c.Min >= current.Threshold) return verdict;
-        verdict = verdict with { Reason = cosine is null ? EmbeddingGuardReasons.Unmeasured : EmbeddingGuardReasons.Inconsistent };
-        // Automatic keeps the device that made the vectors when it is here; anything else is a fallback the policy decides.
-        if (!request.Fallback && request.Planned.Choice == EmbeddingDeviceChoices.Auto && request.Available.Contains(space.ReferenceDevice))
-            return verdict with { Action = EmbeddingGuardAction.UseReference };
-        var policy = current.Policy;
-        return verdict with
+        // The device that made the vectors, with the driver, runtime, system and machine it made them with: nothing to compare.
+        if (sameDevice && !moved && (reference is null || mine is null || !remeasure && EmbeddingProbeChanges.Between(reference, mine) is null))
         {
-            Policy = policy,
-            Action = policy switch
-            {
-                EmbeddingFallbackPolicies.ContinueAndMark => EmbeddingGuardAction.ProceedAndMark,
-                EmbeddingFallbackPolicies.SwitchSpace => EmbeddingGuardAction.SwitchSpace,
-                _ => EmbeddingGuardAction.Pause,
-            },
+            if (space.ReferenceProbe is null && mine is not null) SetReference(space.ModelKey, mine);
+            return verdict;
+        }
+        var cosine = mine is null || reference is null ? null : EmbeddingConsistency.Compare(mine.Decode(), reference.Decode());
+        var change = sameDevice || moved ? EmbeddingProbeChanges.Between(reference, mine) : stored is null ? EmbeddingProbeChanges.Between(previous, mine) : null;
+        var trigger = remeasure ? EmbeddingVectorCheckTriggers.SpotCheck
+            : stored is null && change is not null ? EmbeddingVectorCheckTriggers.Reprobe : EmbeddingVectorCheckTriggers.Load;
+        var consistent = cosine is { } value && value.Min >= current.Threshold;
+        RecordCheck(space.ModelKey, request.Device, request.DeviceName, cosine, consistent, trigger, change);
+        var changedFrom = change is null ? null : Describe(sameDevice || moved ? reference : previous, change);
+        verdict = verdict with
+        {
+            Reason = sameDevice ? EmbeddingGuardReasons.SameDevice : EmbeddingGuardReasons.Consistent, MinCosine = cosine?.Min, MeanCosine = cosine?.Mean, Change = change, ChangedFrom = changedFrom,
+            ChangedTo = change is null ? null : Describe(mine, change), Trigger = trigger,
         };
+        if (consistent)
+        {
+            // Another machine whose device produces the same vectors: that device stands in for the original one from now on.
+            if (moved && (sameDevice || !request.Available.Contains(space.ReferenceDevice)))
+            {
+                Rehome(space.ModelKey, request.Device, request.DeviceName);
+                verdict = verdict with { Rehomed = true, ReferenceDevice = request.Device, ReferenceDeviceName = request.DeviceName };
+            }
+            return verdict;
+        }
+        verdict = verdict with
+        {
+            Reason = sameDevice ? EmbeddingGuardReasons.Drifted : cosine is null ? EmbeddingGuardReasons.Unmeasured : EmbeddingGuardReasons.Inconsistent,
+        };
+        // Automatic keeps the device that made the vectors when it is here; anything else is a fallback the policy decides.
+        if (!sameDevice && !moved && !request.Fallback && request.Planned.Choice == EmbeddingDeviceChoices.Auto && request.Available.Contains(space.ReferenceDevice))
+            return verdict with { Action = EmbeddingGuardAction.UseReference };
+        // On another machine whose device makes other vectors the administrators decide what to do (the policy applies meanwhile).
+        if (moved && RaiseDecision(space.ModelKey, EmbeddingVectorSpaceDecisionKinds.MachineChanged)) verdict = verdict with { DecisionRaised = EmbeddingVectorSpaceDecisionKinds.MachineChanged };
+        return Apply(verdict, Space(space.ModelKey)?.Policy ?? current.Policy);
 
         EmbeddingProbe? Measure(string device)
         {
             var probe = measure(device);
-            if (probe is not null) Record(probe);
-            return probe;
+            return probe is null ? null : Record(probe);
         }
     }
 
+    /// <summary>
+    /// The periodic or manual spot check of a loaded model: <paramref name="fresh"/> (the probe texts embedded again on the device it runs on)
+    /// is compared with the vectors the space holds and stored as the device's current probe; below the threshold the policy applies.
+    /// </summary>
+    public EmbeddingGuardVerdict SpotCheck(EmbeddingProfile profile, EmbeddingProbe fresh, string? deviceName, string trigger = EmbeddingVectorCheckTriggers.SpotCheck)
+    {
+        var stamped = Record(fresh);
+        var space = Space(profile.ModelKey) is { } known ? Adopt(known) : null;
+        if (space is null)
+            return new EmbeddingGuardVerdict { Action = EmbeddingGuardAction.Proceed, Reason = EmbeddingGuardReasons.Established, ReferenceDevice = fresh.Device, Trigger = trigger };
+        var reference = space.ReferenceProbe ?? Probe(profile.Model, space.ReferenceDevice);
+        if (space.ReferenceProbe is null && space.ReferenceDevice == fresh.Device) SetReference(space.ModelKey, reference = stamped);
+        var cosine = reference is null ? null : EmbeddingConsistency.Compare(stamped.Decode(), reference.Decode());
+        var consistent = cosine is { } value && value.Min >= Settings.Threshold;
+        var sameDevice = space.ReferenceDevice == fresh.Device;
+        var change = EmbeddingProbeChanges.Between(reference, stamped);
+        RecordCheck(space.ModelKey, fresh.Device, deviceName, cosine, consistent, trigger, sameDevice ? change : null);
+        var verdict = new EmbeddingGuardVerdict
+        {
+            Action = EmbeddingGuardAction.Proceed, Reason = sameDevice ? EmbeddingGuardReasons.SameDevice : EmbeddingGuardReasons.Consistent,
+            ReferenceDevice = space.ReferenceDevice, ReferenceDeviceName = space.ReferenceDeviceName, MinCosine = cosine?.Min, MeanCosine = cosine?.Mean,
+            Trigger = trigger, Change = sameDevice ? change : null,
+        };
+        if (consistent) return verdict;
+        return Apply(verdict with { Reason = sameDevice ? EmbeddingGuardReasons.Drifted : cosine is null ? EmbeddingGuardReasons.Unmeasured : EmbeddingGuardReasons.Inconsistent },
+            space.Policy ?? Settings.Policy);
+    }
+
+    /// <summary>The spot check of the space is due (never checked, or the last check is older than the interval; 0: off).</summary>
+    public bool SpotCheckDue(string modelKey)
+    {
+        var hours = Settings.SpotCheckInterval;
+        if (hours <= 0 || Space(modelKey) is not { RetiredAt: null } space) return false;
+        var last = space.LastCheck?.At ?? space.ReferenceProbe?.MeasuredAt ?? space.EstablishedAt;
+        return clock.GetUtcNow() - last >= TimeSpan.FromHours(hours);
+    }
+
+    private static EmbeddingGuardVerdict Apply(EmbeddingGuardVerdict verdict, string policy) => verdict with
+    {
+        Policy = policy,
+        Action = policy switch
+        {
+            EmbeddingFallbackPolicies.ContinueAndMark => EmbeddingGuardAction.ProceedAndMark,
+            EmbeddingFallbackPolicies.SwitchSpace => EmbeddingGuardAction.SwitchSpace,
+            _ => EmbeddingGuardAction.Pause,
+        },
+    };
+
+    /// <summary>"driver 32.0.15.6094", "ONNX Runtime 1.23.0", the OS or "machine 1a2b…" of a probe (audit details).</summary>
+    private static string? Describe(EmbeddingProbe? probe, string change) => probe is null ? null : change switch
+    {
+        EmbeddingProbeChanges.Driver => "driver " + (probe.Driver ?? "unknown"),
+        EmbeddingProbeChanges.Runtime => "ONNX Runtime " + probe.Runtime,
+        EmbeddingProbeChanges.Os => probe.Os ?? "unknown system",
+        EmbeddingProbeChanges.Machine => "machine " + (probe.Machine ?? "unknown"),
+        _ => "probe texts v" + probe.ProbeVersion,
+    };
+
+    /// <summary>
+    /// A space recorded before reference probes and machines were: the machine is this one, and the reference device's stored probe (the
+    /// oldest one there is) becomes the reference.
+    /// </summary>
+    private EmbeddingVectorSpaceRecord Adopt(EmbeddingVectorSpaceRecord space)
+    {
+        if (space.Machine is not null && space.ReferenceProbe is not null) return space;
+        var probe = space.ReferenceProbe ?? store.Current.Probes.Where(p => string.Equals(p.Model, space.Model, StringComparison.OrdinalIgnoreCase)
+            && p.Device == space.ReferenceDevice && (p.Machine is null || p.Machine == (space.Machine ?? Machine))).MinBy(p => p.MeasuredAt);
+        var adopted = space with { Machine = space.Machine ?? Machine, ReferenceProbe = probe };
+        if (adopted == space) return space;
+        Replace(space.ModelKey, _ => adopted);
+        return adopted;
+    }
+
+    private void SetReference(string modelKey, EmbeddingProbe probe) => Replace(modelKey, s => s.ReferenceProbe is null ? s with { ReferenceProbe = probe, Machine = s.Machine ?? Machine } : s);
+
+    private void RecordCheck(string modelKey, string device, string? name, (double Min, double Mean)? cosine, bool consistent, string trigger, string? change) =>
+        Replace(modelKey, s => s with
+        {
+            LastCheck = new EmbeddingVectorCheck
+            {
+                At = clock.GetUtcNow(), Device = device, DeviceName = name, MinCosine = cosine?.Min, Consistent = consistent, Trigger = trigger, Change = change,
+            },
+        });
+
+    private void Rehome(string modelKey, string device, string? name) => Replace(modelKey, s => s with
+    {
+        ReferenceDevice = device, ReferenceDeviceName = name, Machine = Machine, Origin = EmbeddingVectorSpaceOrigins.Rehomed, Decision = null,
+        ReferenceMissingSince = null,
+    });
+
+    private void Replace(string modelKey, Func<EmbeddingVectorSpaceRecord, EmbeddingVectorSpaceRecord> change) => store.Update(data =>
+    {
+        var changed = false;
+        var spaces = data.Spaces.Select(s =>
+        {
+            if (!string.Equals(s.ModelKey, modelKey, StringComparison.OrdinalIgnoreCase)) return s;
+            var next = change(s);
+            changed |= next != s;
+            return next;
+        }).ToList();
+        return changed ? data with { Spaces = spaces } : data;
+    });
+
+    /// <summary>Asks the administrators for a decision about a space (false: one is pending, they chose already, or they wait).</summary>
+    private bool RaiseDecision(string modelKey, string kind)
+    {
+        var raised = false;
+        var now = clock.GetUtcNow();
+        Replace(modelKey, s =>
+        {
+            if (s.Decision is not null || s.Policy is not null || s.WaitUntil is { } until && until > now || s.RetiredAt is not null) return s;
+            raised = true;
+            return s with { Decision = new EmbeddingVectorSpaceDecision { Kind = kind, Since = now, Device = s.ReferenceDevice, DeviceName = s.ReferenceDeviceName } };
+        });
+        return raised;
+    }
+
+    /// <summary>
+    /// The watch of the profiles' spaces (the service calls it periodically): a space recorded before gets this machine; a reference device
+    /// that is missing here is remembered since when; the administrators are asked for a decision when the space's vectors were made on another
+    /// machine whose device is not here, or when the device has been missing for <see cref="EmbeddingHardwareSettings.DeviceGoneDays"/> days.
+    /// A device that is back clears its missing time and a pending "device gone" decision.
+    /// </summary>
+    public IReadOnlyList<EmbeddingVectorSpaceWatchEvent> Watch(IEnumerable<EmbeddingProfile> profiles, IReadOnlyCollection<string> available)
+    {
+        var events = new List<EmbeddingVectorSpaceWatchEvent>();
+        var now = clock.GetUtcNow();
+        var days = Settings.DeviceGoneAfter;
+        foreach (var profile in profiles)
+        {
+            if (Space(profile.ModelKey) is not { RetiredAt: null } found) continue;
+            var space = Adopt(found);
+            var moved = space.Machine is { } machine && Machine is { } here && machine != here;
+            var present = !moved && (EmbeddingDevices.IsCpu(space.ReferenceDevice) || available.Contains(space.ReferenceDevice));
+            if (present || moved && EmbeddingDevices.IsCpu(space.ReferenceDevice))
+            {
+                // The CPU of another machine is checked when the model loads (its vectors may well match).
+                Replace(space.ModelKey, s => s.ReferenceMissingSince is null && s.Decision?.Kind != EmbeddingVectorSpaceDecisionKinds.DeviceGone ? s
+                    : s with { ReferenceMissingSince = null, Decision = s.Decision?.Kind == EmbeddingVectorSpaceDecisionKinds.DeviceGone ? null : s.Decision });
+                continue;
+            }
+            Replace(space.ModelKey, s => s.ReferenceMissingSince is null ? s with { ReferenceMissingSince = now } : s);
+            var missingSince = Space(space.ModelKey)!.ReferenceMissingSince ?? now;
+            // A device here that produced the space's vectors since the reference device went missing keeps the space whole: nothing to decide.
+            var current = Space(space.ModelKey)!;
+            if (!moved && current.LastCheck is { Consistent: true } check && check.At >= missingSince && check.Device != current.ReferenceDevice
+                && (EmbeddingDevices.IsCpu(check.Device) || available.Contains(check.Device))) continue;
+            var kind = moved ? EmbeddingVectorSpaceDecisionKinds.MachineChanged
+                : now - missingSince >= TimeSpan.FromDays(days) ? EmbeddingVectorSpaceDecisionKinds.DeviceGone : null;
+            if (kind is not null && RaiseDecision(space.ModelKey, kind)) events.Add(new EmbeddingVectorSpaceWatchEvent(profile, Space(space.ModelKey)!, kind));
+        }
+        return events;
+    }
+
+    /// <summary>
+    /// Records an administrator's answer to a space's decision: <see cref="EmbeddingVectorSpaceDecisions.ContinueAndMark"/> sets the space's own
+    /// policy, <see cref="EmbeddingVectorSpaceDecisions.KeepWaiting"/> asks again after <see cref="EmbeddingHardwareSettings.DeviceGoneDays"/>
+    /// days, <see cref="EmbeddingVectorSpaceDecisions.ReEmbedHere"/> only clears it (the planner switches the space). Returns the space before.
+    /// </summary>
+    public EmbeddingVectorSpaceRecord? Decide(string modelKey, string decision)
+    {
+        var before = Space(modelKey);
+        var now = clock.GetUtcNow();
+        Replace(modelKey, s => decision switch
+        {
+            EmbeddingVectorSpaceDecisions.ContinueAndMark => s with { Decision = null, Policy = EmbeddingFallbackPolicies.ContinueAndMark, WaitUntil = null },
+            EmbeddingVectorSpaceDecisions.KeepWaiting => s with { Decision = null, WaitUntil = now + TimeSpan.FromDays(Settings.DeviceGoneAfter) },
+            _ => s with { Decision = null },
+        });
+        return before;
+    }
+
     /// <summary>Records <paramref name="device"/> as the device of the profile's current space (no-op when the space is known).</summary>
-    public void Establish(EmbeddingProfile profile, string device, string? deviceName, string origin) => store.Update(data =>
+    public void Establish(EmbeddingProfile profile, string device, string? deviceName, string origin, EmbeddingProbe? probe = null) => store.Update(data =>
         data.Spaces.Any(s => string.Equals(s.ModelKey, profile.ModelKey, StringComparison.OrdinalIgnoreCase)) ? data : data with
         {
             Spaces =
@@ -511,45 +989,62 @@ public sealed class EmbeddingVectorGuard(EmbeddingVectorSpaceStore store, Func<E
                 .. data.Spaces, new EmbeddingVectorSpaceRecord
                 {
                     ModelKey = profile.ModelKey, Model = profile.Model, Revision = profile.Revision, ProfileId = profile.Id, ReferenceDevice = device,
-                    ReferenceDeviceName = deviceName, Origin = origin, EstablishedAt = clock.GetUtcNow(),
+                    ReferenceDeviceName = deviceName, Origin = origin, EstablishedAt = clock.GetUtcNow(), Machine = Machine,
+                    // An inferred space's vectors were made before this probe: only a probe of their own device and machine stands for them.
+                    ReferenceProbe = probe is not null && probe.Device == device ? probe : null,
                 },
             ],
         });
 
     /// <summary>
     /// The revision that moves <paramref name="profile"/> to a vector space of <paramref name="device"/>: an earlier space of the same model whose
-    /// vectors match the device's (kept vectors are reused), else a new device marker.
+    /// vectors match the device's current ones (kept vectors are reused), else a new device marker - with a generation when that marker is taken
+    /// by a space whose vectors differ (the same device after a driver update, or another machine's device of the same kind).
     /// </summary>
     public string RevisionFor(EmbeddingProfile profile, string device)
     {
         var baseRevision = EmbeddingVectorSpaceMarker.BaseRevision(profile.Revision);
         var threshold = Settings.Threshold;
-        foreach (var space in store.Current.Spaces.Where(s => string.Equals(s.Model, profile.Model, StringComparison.OrdinalIgnoreCase)
-                     && EmbeddingVectorSpaceMarker.BaseRevision(s.Revision) == baseRevision && s.ModelKey != profile.ModelKey
-                     && s.ModelKey.StartsWith(profile.Provider + ":", StringComparison.OrdinalIgnoreCase)))
+        var siblings = store.Current.Spaces.Where(s => string.Equals(s.Model, profile.Model, StringComparison.OrdinalIgnoreCase)
+            && EmbeddingVectorSpaceMarker.BaseRevision(s.Revision) == baseRevision && s.ModelKey.StartsWith(profile.Provider + ":", StringComparison.OrdinalIgnoreCase)).ToList();
+        foreach (var space in siblings.Where(s => s.ModelKey != profile.ModelKey))
         {
-            if (space.ReferenceDevice == device || Compare(profile.Model, device, space.ReferenceDevice) is { } c && c.Min >= threshold)
-                return space.Revision ?? baseRevision;
+            var matches = space.ReferenceProbe is not null
+                ? CompareWithSpace(space, device) is { } c && c.Min >= threshold
+                : space.ReferenceDevice == device || Compare(profile.Model, device, space.ReferenceDevice) is { } legacy && legacy.Min >= threshold;
+            if (matches) return space.Revision ?? baseRevision;
         }
-        return EmbeddingVectorSpaceMarker.RevisionFor(profile.Revision, device);
+        var taken = siblings.Select(s => s.Revision ?? "").Append(profile.Revision ?? "").ToHashSet(StringComparer.OrdinalIgnoreCase);
+        for (var generation = 1; ; generation++)
+        {
+            var revision = EmbeddingVectorSpaceMarker.RevisionFor(profile.Revision, device, generation);
+            if (!taken.Contains(revision)) return revision;
+        }
     }
 
     /// <summary>The profile moved from <paramref name="previousKey"/> to its current key on <paramref name="device"/>: the old space is retired, the new one recorded.</summary>
     public void Switched(EmbeddingProfile profile, string previousKey, string device, string? deviceName)
     {
         var now = clock.GetUtcNow();
-        store.Update(data => data with
+        var current = Probe(profile.Model, device);
+        store.Update(data =>
         {
-            Spaces =
-            [
-                .. data.Spaces.Where(s => !string.Equals(s.ModelKey, profile.ModelKey, StringComparison.OrdinalIgnoreCase))
-                    .Select(s => string.Equals(s.ModelKey, previousKey, StringComparison.OrdinalIgnoreCase) ? s with { RetiredAt = now } : s),
-                new EmbeddingVectorSpaceRecord
-                {
-                    ModelKey = profile.ModelKey, Model = profile.Model, Revision = profile.Revision, ProfileId = profile.Id, ReferenceDevice = device,
-                    ReferenceDeviceName = deviceName, Origin = EmbeddingVectorSpaceOrigins.Switched, EstablishedAt = now,
-                },
-            ],
+            // A reused space keeps the vectors it holds (its reference probe).
+            var earlier = data.Spaces.FirstOrDefault(s => string.Equals(s.ModelKey, profile.ModelKey, StringComparison.OrdinalIgnoreCase));
+            return data with
+            {
+                Spaces =
+                [
+                    .. data.Spaces.Where(s => !string.Equals(s.ModelKey, profile.ModelKey, StringComparison.OrdinalIgnoreCase))
+                        .Select(s => string.Equals(s.ModelKey, previousKey, StringComparison.OrdinalIgnoreCase) ? s with { RetiredAt = now, Decision = null } : s),
+                    new EmbeddingVectorSpaceRecord
+                    {
+                        ModelKey = profile.ModelKey, Model = profile.Model, Revision = profile.Revision, ProfileId = profile.Id, ReferenceDevice = device,
+                        ReferenceDeviceName = deviceName, Origin = EmbeddingVectorSpaceOrigins.Switched, EstablishedAt = now, Machine = Machine,
+                        ReferenceProbe = earlier?.ReferenceProbe ?? current,
+                    },
+                ],
+            };
         });
     }
 

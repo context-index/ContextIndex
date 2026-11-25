@@ -82,11 +82,32 @@ public sealed record EmbeddingHardwareSettings
     /// <summary>ONNX Runtime sessions per GPU (1-4); null: automatic (<see cref="EmbeddingSessionPolicy"/>).</summary>
     public int? SessionsPerGpu { get; init; }
 
+    /// <summary>
+    /// Hours between the spot checks of a loaded local model (its probe texts embedded again on its device and compared with the vectors its
+    /// space holds; 0: off); null: <see cref="EmbeddingVectorChecks.DefaultSpotCheckHours"/> (a week). A driver, ONNX Runtime, operating
+    /// system or machine change measures the probes again whatever this is.
+    /// </summary>
+    public int? SpotCheckHours { get; init; }
+
+    /// <summary>
+    /// Days the device that made a space's vectors may be missing before the administrators are asked to re-embed here, continue and mark, or
+    /// keep waiting; null: <see cref="EmbeddingVectorChecks.DefaultDeviceGoneDays"/> (7). On another machine they are asked at once.
+    /// </summary>
+    public int? DeviceGoneDays { get; init; }
+
     /// <summary>Placement strategies of placement plugins (capability <c>embedding-placement</c>) by embedding profile id.</summary>
     public IReadOnlyDictionary<string, EmbeddingPlacementSetting> Placement { get; init; } = new Dictionary<string, EmbeddingPlacementSetting>(StringComparer.Ordinal);
 
     /// <summary>The policy that applies.</summary>
     public string Policy => EmbeddingFallbackPolicies.IsValid(FallbackPolicy) ? FallbackPolicy! : EmbeddingFallbackPolicies.Default;
+
+    /// <summary>The spot check interval that applies (hours; 0: off).</summary>
+    public int SpotCheckInterval => EmbeddingVectorChecks.IsValidSpotCheckHours(SpotCheckHours) ? SpotCheckHours ?? EmbeddingVectorChecks.DefaultSpotCheckHours
+        : EmbeddingVectorChecks.DefaultSpotCheckHours;
+
+    /// <summary>The days that apply before a missing device asks for a decision.</summary>
+    public int DeviceGoneAfter => EmbeddingVectorChecks.IsValidDeviceGoneDays(DeviceGoneDays) ? DeviceGoneDays ?? EmbeddingVectorChecks.DefaultDeviceGoneDays
+        : EmbeddingVectorChecks.DefaultDeviceGoneDays;
 
     /// <summary>The threshold that applies.</summary>
     public double Threshold => ConsistencyThreshold is { } value && EmbeddingConsistency.IsValidThreshold(value) ? value : EmbeddingConsistency.DefaultThreshold;
@@ -132,6 +153,8 @@ public sealed record EmbeddingGpu
     {
         StableId = CoreMlStableId, Name = "Apple GPU / Neural Engine (CoreML)", AdapterIndex = 0, Kind = GpuDeviceKind.Integrated,
         VendorId = 0x106B, Backend = EmbeddingGpuBackend.CoreML,
+        // CoreML ships with macOS: its version is the "driver" of this device.
+        DriverVersion = OperatingSystem.IsMacOS() ? "macOS " + Environment.OSVersion.Version.ToString(3) : null,
     };
 
     /// <summary>The execution provider (DirectML or CoreML).</summary>
@@ -148,6 +171,11 @@ public sealed record EmbeddingGpu
     /// <summary>Dedicated video memory (DXGI): a discrete GPU's VRAM, an integrated GPU's carve-out of the system memory.</summary>
     public long DedicatedMemoryBytes { get; init; }
     public long SharedMemoryBytes { get; init; }
+    /// <summary>
+    /// The GPU driver's version (DirectML: the adapter's user-mode driver, e.g. <c>32.0.15.6094</c>; CoreML: the macOS version); null when
+    /// unknown. Part of the identity of the vector-space probes: a driver update measures the probes again.
+    /// </summary>
+    public string? DriverVersion { get; init; }
     /// <summary>The adapter LUID (DXGI; the Windows GPU counters name the adapter by it, so its live load is matched exactly). Changes on reboot: never stored.</summary>
     [System.Text.Json.Serialization.JsonIgnore]
     public string? Luid { get; init; }
@@ -502,6 +530,7 @@ public static class EmbeddingHardwareResolver
                 StableId = stableId, Name = adapter.Name, AdapterIndex = adapter.Index, VulkanIndex = device?.Index,
                 Kind = device?.Kind ?? GpuDeviceKind.Other, VendorId = adapter.VendorId,
                 DedicatedMemoryBytes = adapter.DedicatedVideoMemory, SharedMemoryBytes = adapter.SharedSystemMemory, Luid = adapter.Luid,
+                DriverVersion = adapter.DriverVersion,
             });
         }
         return result;

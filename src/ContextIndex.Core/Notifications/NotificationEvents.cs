@@ -144,6 +144,16 @@ public static class NotificationEventTypes
     public const string EmbeddingPaused = "embedding.paused";
     /// <summary>Embedding resumed: the device that made the vectors is back (administrators).</summary>
     public const string EmbeddingResumed = "embedding.resumed";
+    /// <summary>
+    /// A re-probe (new driver, ONNX Runtime, operating system or machine) or a spot check found that a device now produces other vectors than
+    /// its vector space holds; the fallback policy applied (administrators).
+    /// </summary>
+    public const string EmbeddingVectorsDrifted = "embedding.vectors_drifted";
+    /// <summary>
+    /// The device that made a vector space's vectors is not on this machine (the data folder moved) or has been missing for the configured
+    /// days: re-embed here, continue and mark, or keep waiting (administrators).
+    /// </summary>
+    public const string EmbeddingDecisionNeeded = "embedding.decision_needed";
     public const string AiModelLoaded = "ai.model.loaded";
     public const string AiModelUnloaded = "ai.model.unloaded";
     public const string AiModelLoadFailed = "ai.model.load_failed";

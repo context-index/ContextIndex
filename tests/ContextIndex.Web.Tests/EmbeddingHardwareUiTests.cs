@@ -232,6 +232,109 @@ public sealed class EmbeddingHardwareUiTests : IAsyncDisposable
         Assert.True(One(cut, "[data-testid=embedding-unload]").HasAttribute("disabled"));
     }
 
+    private static EmbeddingVectorSpaceInfo Space(EmbeddingVectorSpaceDecision? decision = null, EmbeddingGuardState? state = null) => new()
+    {
+        ModelKey = "onnx:embeddinggemma-300m-fp32@5090578d9565", ReferenceDevice = "gpu:" + Rtx.StableId, ReferenceDeviceName = Rtx.Name,
+        Origin = EmbeddingVectorSpaceOrigins.Established, EstablishedAt = new DateTimeOffset(2026, 11, 1, 8, 0, 0, TimeSpan.Zero),
+        ModelName = "EmbeddingGemma 300M (fp32, 768 dimensions, GPU)", Precision = EmbeddingPrecisions.Fp32, ReferenceDriver = "32.0.15.6094",
+        ReferenceRuntime = "1.23.0", ReferenceOs = "Microsoft Windows 10.0.26300", ReferenceMeasuredAt = new DateTimeOffset(2026, 11, 1, 8, 0, 0, TimeSpan.Zero),
+        LastCheck = new EmbeddingVectorCheck
+        {
+            At = new DateTimeOffset(2026, 11, 24, 8, 0, 0, TimeSpan.Zero), Device = "gpu:" + Rtx.StableId, DeviceName = Rtx.Name, MinCosine = 0.999987,
+            Consistent = true, Trigger = EmbeddingVectorCheckTriggers.Reprobe, Change = EmbeddingProbeChanges.Driver,
+        },
+        NextSpotCheck = new DateTimeOffset(2026, 12, 1, 8, 0, 0, TimeSpan.Zero), Policy = EmbeddingFallbackPolicies.Pause,
+        Decision = decision, ReferenceMissingSince = decision is null ? null : new DateTimeOffset(2026, 11, 17, 8, 0, 0, TimeSpan.Zero),
+        HereDevice = EmbeddingDevices.Cpu, State = state,
+        Devices = [new EmbeddingDeviceConsistencyInfo(EmbeddingDevices.Cpu, null, 0.9999996, 0.9999998, true, null, DateTimeOffset.UnixEpoch, null, "1.23.0")],
+    };
+
+    /// <summary>
+    /// A profile's vector space shows its identity: the model and precision, the device that made the vectors with its driver, ONNX Runtime and
+    /// operating system, the last check (re-probe after a driver change) and the next spot check, the threshold and the policy that apply, and every
+    /// device compared with the space's vectors.
+    /// </summary>
+    [Fact]
+    public void The_vector_space_shows_its_identity_the_checks_the_threshold_and_the_policy()
+    {
+        var cut = context.Render<EmbeddingVectorSpaceState>(p => p.Add(s => s.Space, Space()).Add(s => s.Threshold, 0.9999).Add(s => s.Model, "embeddinggemma-300m-fp32"));
+        Assert.Contains("Vectors made on RTX 5080", One(cut, "[data-testid=embedding-vector-summary]").TextContent, StringComparison.Ordinal);
+        Assert.Equal("true", One(cut, "[data-testid=embedding-vector-last-check]").GetAttribute("data-consistent"));
+        Assert.Equal("fp32", One(cut, "[data-testid=embedding-vector-precision]").TextContent.Trim());
+        Assert.Equal("32.0.15.6094", One(cut, "[data-testid=embedding-vector-driver]").TextContent.Trim());
+        Assert.Equal("1.23.0", One(cut, "[data-testid=embedding-vector-runtime]").TextContent.Trim());
+        Assert.Contains("Windows", One(cut, "[data-testid=embedding-vector-os]").TextContent, StringComparison.Ordinal);
+        var check = One(cut, "[data-testid=embedding-vector-check]").TextContent;
+        Assert.Contains("RTX 5080: the vectors match (minimum cosine 1.0000)", check, StringComparison.Ordinal);
+        Assert.Contains("after a change (the GPU driver changed)", check, StringComparison.Ordinal);
+        Assert.Equal("0.9999", One(cut, "[data-testid=embedding-vector-threshold]").TextContent.Trim());
+        Assert.Equal(EmbeddingFallbackPolicies.Pause, One(cut, "[data-testid=embedding-vector-policy]").GetAttribute("data-policy"));
+        Assert.Contains("Pause embedding", One(cut, "[data-testid=embedding-vector-policy]").TextContent, StringComparison.Ordinal);
+        Assert.Contains("CPU: same vectors", One(cut, "[data-testid=embedding-vector-device]").TextContent, StringComparison.Ordinal);
+        Assert.Empty(cut.FindAll("[data-testid=embedding-vector-decision]"));
+    }
+
+    /// <summary>A device gone for good: the decision with its three answers, reported to the page; a drifted device says what changed.</summary>
+    [Fact]
+    public void A_pending_decision_offers_re_embed_here_continue_and_mark_and_keep_waiting()
+    {
+        var decisions = new List<string>();
+        var decision = new EmbeddingVectorSpaceDecision { Kind = EmbeddingVectorSpaceDecisionKinds.DeviceGone, Since = DateTimeOffset.UnixEpoch, Device = "gpu:" + Rtx.StableId };
+        var cut = context.Render<EmbeddingVectorSpaceState>(p => p.Add(s => s.Space, Space(decision)).Add(s => s.DeviceGoneDays, 7)
+            .Add(s => s.OnDecide, (string d) => decisions.Add(d)));
+        var callout = One(cut, "[data-testid=embedding-vector-decision]");
+        Assert.Equal(EmbeddingVectorSpaceDecisionKinds.DeviceGone, callout.GetAttribute("data-kind"));
+        Assert.Contains("The device that made these vectors is not available on this machine", callout.TextContent, StringComparison.Ordinal);
+        Assert.Contains("RTX 5080 made these vectors and has been missing since", callout.TextContent, StringComparison.Ordinal);
+        Assert.Contains("the old vectors are kept for 30 days", callout.TextContent, StringComparison.Ordinal);
+        Assert.Contains("asked again in 7 days", callout.TextContent, StringComparison.Ordinal);
+        Assert.Equal("Re-embed here on CPU", One(cut, "[data-testid=embedding-decide-here]").TextContent.Trim());
+        One(cut, "[data-testid=embedding-decide-here]").Click();
+        One(cut, "[data-testid=embedding-decide-mark]").Click();
+        One(cut, "[data-testid=embedding-decide-wait]").Click();
+        Assert.Equal([EmbeddingVectorSpaceDecisions.ReEmbedHere, EmbeddingVectorSpaceDecisions.ContinueAndMark, EmbeddingVectorSpaceDecisions.KeepWaiting], decisions);
+
+        var drifted = new EmbeddingGuardState
+        {
+            Action = EmbeddingGuardAction.Pause, Reason = EmbeddingGuardReasons.Drifted, Device = "gpu:" + Rtx.StableId, DeviceName = Rtx.Name,
+            ReferenceDevice = "gpu:" + Rtx.StableId, Change = EmbeddingProbeChanges.Driver,
+        };
+        var paused = context.Render<EmbeddingVectorSpaceState>(p => p.Add(s => s.Space, Space(state: drifted)));
+        Assert.Contains("RTX 5080 now produces other vectors than this vector space holds (the GPU driver changed)",
+            One(paused, "[data-testid=embedding-vector-drifted]").TextContent, StringComparison.Ordinal);
+    }
+
+    /// <summary>
+    /// The Vector consistency section: the spot check and the days a device may be missing, what is in use, when vectors are embedded again;
+    /// "Check vectors now" in a loaded row's menu.
+    /// </summary>
+    [Fact]
+    public void The_consistency_section_sets_the_checks_and_explains_when_vectors_are_embedded_again()
+    {
+        (int? Hours, int? Days)? changed = null;
+        string? checkedProfile = null;
+        var running = new EmbeddingExecution { Loaded = true, Threads = 12, Status = "CPU (12 threads)", Reason = EmbeddingHardwareReasons.AutoCpu };
+        var overview = Overview(Machine(), running: running);
+        overview = overview with
+        {
+            SpotCheckHours = 24, SpotCheckHoursOwn = 24, OnnxRuntime = "1.23.0",
+            Profiles = [.. overview.Profiles.Select(p => p.ProfileId == "e5" ? p with { VectorSpace = Space() } : p)],
+        };
+        var cut = context.Render<EmbeddingHardwarePanel>(p => p.Add(s => s.Overview, overview)
+            .Add(s => s.OnVectorChecksChange, ((int? SpotCheckHours, int? DeviceGoneDays) v) => changed = v).Add(s => s.OnCheckSpace, (string id) => checkedProfile = id));
+        Assert.Contains("every 24 hours", One(cut, "[data-testid=embedding-consistency]").TextContent, StringComparison.Ordinal);
+        Assert.Contains("In use: ONNX Runtime 1.23.0 · threshold 0.999 · Pause embedding", One(cut, "[data-testid=embedding-consistency-now]").TextContent, StringComparison.Ordinal);
+        var rules = One(cut, "[data-testid=embedding-when-reembed]").TextContent;
+        Assert.Contains("is a new vector space: every chunk is embedded again", rules, StringComparison.Ordinal);
+        Assert.Contains("nothing is embedded again while the vectors match", rules, StringComparison.Ordinal);
+        Assert.Contains("never mixed", rules, StringComparison.Ordinal);
+        One(cut, "[data-ui-id='admin.models.hardware-tab.vector-consistency.device-gone'] input, input[data-ui-id='admin.models.hardware-tab.vector-consistency.device-gone']").Change("3");
+        Assert.Equal((24, 3), changed);
+        cut.FindAll("[data-testid=embedding-row-menu]")[0].Click();
+        One(cut, "[data-testid=embedding-check-space]").Click();
+        Assert.Equal("e5", checkedProfile);
+    }
+
     /// <summary>
     /// "Unload when idle": the own value (empty: the configured default as placeholder), what applies now, a change reported to the page (null for
     /// empty); a row says why its model is not loaded and when an idle loaded model will be unloaded.

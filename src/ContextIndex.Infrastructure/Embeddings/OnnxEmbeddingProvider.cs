@@ -246,6 +246,10 @@ public sealed class OnnxEmbeddingProvider : ITokenCountingEmbeddingProvider, IRe
 
     private string PausedMessage(EmbeddingGuardState state) => state.Action == EmbeddingGuardAction.SwitchSpace
         ? $"Embedding paused: the vector space of '{profile.Model}' is being switched to {EmbeddingVectorSpaceService.Describe(state.Device, state.DeviceName)}; the chunks are embedded again there."
+        : state.Reason == EmbeddingGuardReasons.Drifted
+        ? $"Embedding paused: {EmbeddingVectorSpaceService.Describe(state.Device, state.DeviceName)} now produces other vectors than this vector space holds " +
+          $"({EmbeddingVectorSpaceService.DescribeChange(state.Change)}; minimum cosine {state.MinCosine?.ToString("0.0000", CultureInfo.InvariantCulture) ?? "not measured"}). " +
+          "Re-embed on this device or choose another fallback policy on the Hardware tab."
         : $"Embedding paused: {EmbeddingVectorSpaceService.Describe(state.Device, state.DeviceName)} would produce other vectors than " +
           $"{EmbeddingVectorSpaceService.Describe(state.ReferenceDevice, state.ReferenceDeviceName)}, which made this vector space (minimum cosine " +
           $"{state.MinCosine?.ToString("0.0000", CultureInfo.InvariantCulture) ?? "not measured"}); embedding resumes when that device is back.";
@@ -350,6 +354,52 @@ public sealed class OnnxEmbeddingProvider : ITokenCountingEmbeddingProvider, IRe
             Volatile.Write(ref plan, placement);
             Interlocked.Exchange(ref planVersion, planner.Version);
             return true;
+        }
+    }
+
+    /// <summary>
+    /// The spot check of the loaded model (periodic, or an administrator's): the probe texts are embedded again on the device it runs on, with
+    /// the sessions it uses, and compared with the vectors its space holds (<see cref="EmbeddingVectorGuard.SpotCheck"/>). Below the threshold
+    /// the fallback policy applies to the current sessions (paused, marking or switching), and the planner audits and notifies. Null when the
+    /// model is not loaded, has no guard, or the probe texts could not be embedded.
+    /// </summary>
+    public EmbeddingGuardVerdict? SpotCheck(string trigger = EmbeddingVectorCheckTriggers.SpotCheck)
+    {
+        if (planner.Guard is not { } guard) return null;
+        LoadedSessions sessions;
+        lock (loadLock)
+        {
+            if (disposed || current is not { } loadedSessions) return null;
+            sessions = loadedSessions;
+            sessions.Users++;
+        }
+        try
+        {
+            var device = sessions.Pool is { } pool ? EmbeddingDevices.Of(pool.Replicas[0].Gpu) : EmbeddingDevices.Cpu;
+            var name = sessions.Pool?.Replicas[0].Gpu.Name;
+            if (MeasureProbe(sessions, Path.Combine(modelDirectory, ModelCatalog.ModelFileName), device) is not { } probe) return null;
+            var verdict = guard.SpotCheck(profile, probe, name, trigger);
+            var state = sessions.Guard ?? new EmbeddingGuardState { Device = device, DeviceName = name, ReferenceDevice = verdict.ReferenceDevice };
+            if (verdict.Action != EmbeddingGuardAction.Proceed)
+            {
+                lock (loadLock)
+                {
+                    sessions.Guard = state = state with
+                    {
+                        Action = verdict.Action, Reason = verdict.Reason, Policy = verdict.Policy, MinCosine = verdict.MinCosine, Since = clock.GetUtcNow(),
+                        Change = verdict.Change,
+                    };
+                }
+                logger.LogWarning("Embedding model {Model} ({Key}): the spot check on {Device} found other vectors than its space holds (min cosine {Cosine}): {Action}.",
+                    profile.Model, profile.ModelKey, device, verdict.MinCosine?.ToString("0.000000", CultureInfo.InvariantCulture) ?? "-", verdict.Action);
+            }
+            var placement = Volatile.Read(ref plan) ?? new EmbeddingDevicePlan { Choice = EmbeddingDeviceChoices.Auto };
+            SafePlanner(() => planner.GuardDecided(profile, placement, verdict, state));
+            return verdict;
+        }
+        finally
+        {
+            Release(sessions);
         }
     }
 
@@ -677,8 +727,9 @@ public sealed class OnnxEmbeddingProvider : ITokenCountingEmbeddingProvider, IRe
             {
                 var device = pool is not null ? EmbeddingDevices.Of(pool.Replicas[0].Gpu) : EmbeddingDevices.Cpu;
                 var name = pool?.Replicas[0].Gpu.Name;
+                // The periodic spot check is due: the device's probe texts are embedded again now and compared with the space's vectors.
                 var verdict = guard.Check(new EmbeddingGuardRequest(profile, planned, device, name, fallback, planner.AvailableDevices()),
-                    probeDevice => MeasureProbe(sessions, modelPath, probeDevice));
+                    probeDevice => MeasureProbe(sessions, modelPath, probeDevice), remeasure: guard.SpotCheckDue(profile.ModelKey));
                 if (verdict.Action == EmbeddingGuardAction.UseReference && SwitchToReference(sessions, modelPath, verdict) is { } moved)
                 {
                     device = moved.Device;
@@ -697,6 +748,7 @@ public sealed class OnnxEmbeddingProvider : ITokenCountingEmbeddingProvider, IRe
                 {
                     Action = verdict.Action, Reason = verdict.Reason, Policy = verdict.Policy, Device = device, DeviceName = name,
                     ReferenceDevice = verdict.ReferenceDevice, ReferenceDeviceName = verdict.ReferenceDeviceName, MinCosine = verdict.MinCosine, Since = clock.GetUtcNow(),
+                    Driver = guard.Identities?.Driver(device), Change = verdict.Change,
                 };
                 if (verdict.Action != EmbeddingGuardAction.Proceed || verdict.Reason != EmbeddingGuardReasons.SameDevice)
                     logger.Log(verdict.Action == EmbeddingGuardAction.Proceed ? LogLevel.Information : LogLevel.Warning,

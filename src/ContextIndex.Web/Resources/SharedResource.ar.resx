@@ -5857,6 +5857,85 @@
   <data name="EmbHwReasonVectorSpace" xml:space="preserve"><value>أُنشئت متجهات هذا الملف التعريفي على جهاز آخر تختلف متجهاته، لذا يحتفظ الوضع التلقائي بذلك الجهاز. ولنقله، اختر إعادة التضمين على هذا الجهاز من قائمة الصف.</value></data>
   <data name="EmbRunPausedTitle" xml:space="preserve"><value>أُوقف التضمين مؤقتًا للحفاظ على اتساق المتجهات</value></data>
   <data name="EmbRunPausedText" xml:space="preserve"><value>تبقى المقاطع المتبقية في الانتظار، وتُضمَّن في عملية جديدة عند عودة الجهاز الذي أنشأ المتجهات. التفاصيل: الإدارة › نماذج التضمين › العتاد.</value></data>
+  <data name="EmbHwSpotCheck" xml:space="preserve"><value>فحص دوري كل</value></data>
+  <data name="EmbHwHoursShort" xml:space="preserve"><value>ساعة</value></data>
+  <data name="EmbHwDaysShort" xml:space="preserve"><value>أيام</value></data>
+  <data name="EmbHwSpotCheckDefault" xml:space="preserve"><value>{0} (مرة في الأسبوع)</value></data>
+  <data name="EmbHwSpotCheckHelp" xml:space="preserve"><value>يعيد النموذج المحمَّل تضمين نصوص الاختبار كل {0, plural, zero {# ساعة} one {ساعة واحدة} two {ساعتين} few {# ساعات} many {# ساعةً} other {# ساعة}} ويقارنها بمتجهاته. القيمة 0 توقف هذا الفحص، أما تغيُّر برنامج التشغيل أو إصدار ONNX Runtime أو نظام التشغيل أو الجهاز فيؤدي دائمًا إلى فحص جديد.</value></data>
+  <data name="EmbHwSpotCheckOff" xml:space="preserve"><value>متوقف: لا يُعاد فحص المتجهات إلا عند تغيُّر برنامج التشغيل أو إصدار ONNX Runtime أو نظام التشغيل أو الجهاز.</value></data>
+  <data name="EmbHwDeviceGone" xml:space="preserve"><value>السؤال عند غياب جهاز مدة</value></data>
+  <data name="EmbHwDeviceGoneDefault" xml:space="preserve"><value>{0} (القيمة الافتراضية)</value></data>
+  <data name="EmbHwDeviceGoneHelp" xml:space="preserve"><value>إذا غاب الجهاز الذي أنشأ متجهات ملف التعريف مدة {0, plural, zero {# يوم} one {يوم واحد} two {يومين} few {# أيام} many {# يومًا} other {# يوم}}، فإنك تقرر كيفية المتابعة. أما على جهاز آخر فيُطرح السؤال فورًا.</value></data>
+  <data name="EmbHwChecksSaved" xml:space="preserve"><value>حُفظت إعدادات فحص المتجهات.</value></data>
+  <data name="EmbHwConsistencyNow" xml:space="preserve"><value>المعمول به: ONNX Runtime {0} · العتبة {1} · {2}</value></data>
+  <data name="EmbHwWhenReembed" xml:space="preserve"><value>متى يُعاد تضمين المتجهات؟</value></data>
+  <data name="EmbHwWhenNewSpace" xml:space="preserve"><value>النموذج الآخر أو الإصدار البديل أو الدقة أو حجم المتجه المختلف يعني فضاء متجهات جديدًا، فيُعاد تضمين كل المقاطع.</value></data>
+  <data name="EmbHwWhenReprobe" xml:space="preserve"><value>تغيُّر برنامج تشغيل وحدة GPU أو إصدار ONNX Runtime أو نظام التشغيل أو الجهاز لا يؤدي إلا إلى إعادة تشغيل نصوص الاختبار، ولا يُعاد تضمين أي شيء ما دامت المتجهات متطابقة.</value></data>
+  <data name="EmbHwWhenPolicy" xml:space="preserve"><value>وإذا اختلفت (دون العتبة) فإن سياسة البديل هي التي تقرر: الإيقاف المؤقت، أو المتابعة مع الوسم، أو تبديل فضاء المتجهات.</value></data>
+  <data name="EmbHwWhenDeviceGone" xml:space="preserve"><value>إذا غاب الجهاز الذي أنشأ المتجهات مدة {0, plural, zero {# يوم} one {يوم واحد} two {يومين} few {# أيام} many {# يومًا} other {# يوم}} أو لم يكن على هذا الجهاز، فإنك تختار بين: إعادة التضمين هنا، أو المتابعة مع الوسم، أو مواصلة الانتظار.</value></data>
+  <data name="EmbHwWhenNeverMixed" xml:space="preserve"><value>لا تُخلط متجهات أجهزة مختلفة أبدًا في فضاء متجهات واحد، ويحتفظ فضاء المتجهات المتروك بمتجهاته مدة 30 يومًا.</value></data>
+  <data name="EmbHwCheckNow" xml:space="preserve"><value>فحص المتجهات الآن</value></data>
+  <data name="EmbHwCheckNowNamed" xml:space="preserve"><value>فحص متجهات {0} الآن</value></data>
+  <data name="EmbHwCheckDone" xml:space="preserve"><value>متجهات {0} متطابقة (أدنى تشابه جيب التمام {1}).</value></data>
+  <data name="EmbHwCheckDrift" xml:space="preserve"><value>متجهات {0} مختلفة (أدنى تشابه جيب التمام {1})، وتُطبَّق سياسة البديل.</value></data>
+  <data name="EmbHwCheckNotLoaded" xml:space="preserve"><value>{0} غير محمَّل، وتُفحص متجهاته عند تحميله في المرة القادمة.</value></data>
+  <data name="EmbHwDecided" xml:space="preserve"><value>حُفظ القرار.</value></data>
+  <data name="EmbHwCheckedOk" xml:space="preserve"><value>فُحص في {0}: المتجهات متطابقة</value></data>
+  <data name="EmbHwCheckedDiffers" xml:space="preserve"><value>فُحص في {0}: المتجهات مختلفة</value></data>
+  <data name="EmbHwDrifted" xml:space="preserve"><value>التضمين متوقف مؤقتًا: صار {0} ينتج متجهات تختلف عن متجهات هذا الفضاء ({1}). أعد التضمين عليه أو اختر سياسة بديل أخرى.</value></data>
+  <data name="EmbHwDecisionTitle" xml:space="preserve"><value>الجهاز الذي أنشأ هذه المتجهات غير متاح على هذا الجهاز</value></data>
+  <data name="EmbHwDecisionMachine" xml:space="preserve"><value>أنشأ {0} هذه المتجهات على جهاز آخر.</value></data>
+  <data name="EmbHwDecisionDeviceGone" xml:space="preserve"><value>أنشأ {0} هذه المتجهات، وهو غائب منذ {1}.</value></data>
+  <data name="EmbHwDecisionHint" xml:space="preserve"><value>لا يُخلط أي شيء في الأثناء. إعادة التضمين هنا: يُعاد تضمين كل المقاطع على {0} وتُحفظ المتجهات القديمة مدة 30 يومًا. المتابعة مع الوسم: التضمين على الجهاز المتاح ثم إعادة تضمين تلك المتجهات إذا عاد {1}. مواصلة الانتظار: يُطرح السؤال مجددًا بعد {2, plural, zero {# يوم} one {يوم واحد} two {يومين} few {# أيام} many {# يومًا} other {# يوم}}.</value></data>
+  <data name="EmbHwDecideHere" xml:space="preserve"><value>إعادة التضمين هنا على {0}</value></data>
+  <data name="EmbHwDecideMark" xml:space="preserve"><value>المتابعة مع الوسم</value></data>
+  <data name="EmbHwDecideWait" xml:space="preserve"><value>مواصلة الانتظار</value></data>
+  <data name="EmbHwWaiting" xml:space="preserve"><value>بانتظار {0} حتى {1}.</value></data>
+  <data name="EmbHwMissingSince" xml:space="preserve"><value>{0} غائب منذ {1}، ويُطرح السؤال بعد {2, plural, zero {# يوم} one {يوم واحد} two {يومين} few {# أيام} many {# يومًا} other {# يوم}}.</value></data>
+  <data name="EmbHwOtherMachine" xml:space="preserve"><value>أُنشئت هذه المتجهات على جهاز آخر، وتُقارَن بجهاز المعالجة في هذا الجهاز عند تحميل النموذج.</value></data>
+  <data name="EmbHwSpaceDetails" xml:space="preserve"><value>تفاصيل فضاء المتجهات</value></data>
+  <data name="EmbHwSpaceModel" xml:space="preserve"><value>النموذج</value></data>
+  <data name="EmbHwSpaceKey" xml:space="preserve"><value>مفتاح النموذج</value></data>
+  <data name="EmbHwSpaceMadeBy" xml:space="preserve"><value>الجهاز المنشئ للمتجهات</value></data>
+  <data name="EmbHwSpaceSince" xml:space="preserve"><value>منذ {0}</value></data>
+  <data name="EmbHwSpaceDriver" xml:space="preserve"><value>برنامج التشغيل</value></data>
+  <data name="EmbHwSpaceRuntime" xml:space="preserve"><value>ONNX Runtime</value></data>
+  <data name="EmbHwSpaceOs" xml:space="preserve"><value>نظام التشغيل</value></data>
+  <data name="EmbHwSpaceLastCheck" xml:space="preserve"><value>آخر فحص</value></data>
+  <data name="EmbHwSpaceNextCheck" xml:space="preserve"><value>الفحص الدوري التالي</value></data>
+  <data name="EmbHwSpaceThreshold" xml:space="preserve"><value>العتبة</value></data>
+  <data name="EmbHwSpacePolicy" xml:space="preserve"><value>سياسة البديل</value></data>
+  <data name="EmbHwSpacePolicyOwn" xml:space="preserve"><value>{0} (مختارة لهذا الفضاء)</value></data>
+  <data name="EmbHwSpaceCheckOff" xml:space="preserve"><value>متوقف</value></data>
+  <data name="EmbHwSpaceNotMeasured" xml:space="preserve"><value>لم يُقَس بعد</value></data>
+  <data name="EmbHwSpaceDevices" xml:space="preserve"><value>كل جهاز قورن بهذه المتجهات</value></data>
+  <data name="EmbHwCheckOk" xml:space="preserve"><value>{0}: المتجهات متطابقة (أدنى تشابه جيب التمام {1})</value></data>
+  <data name="EmbHwCheckDiffers" xml:space="preserve"><value>{0}: المتجهات مختلفة (أدنى تشابه جيب التمام {1})</value></data>
+  <data name="EmbHwCheckUnmeasured" xml:space="preserve"><value>{0}: تعذّرت المقارنة</value></data>
+  <data name="EmbHwDeviceDriver" xml:space="preserve"><value>برنامج التشغيل {0}</value></data>
+  <data name="EmbHwTriggerLoad" xml:space="preserve"><value>عند التحميل</value></data>
+  <data name="EmbHwTriggerReprobe" xml:space="preserve"><value>بعد تغيير</value></data>
+  <data name="EmbHwTriggerSpotCheck" xml:space="preserve"><value>فحص دوري</value></data>
+  <data name="EmbHwTriggerManual" xml:space="preserve"><value>فحص أجراه مسؤول</value></data>
+  <data name="EmbHwChangeMachine" xml:space="preserve"><value>جهاز آخر</value></data>
+  <data name="EmbHwChangeOs" xml:space="preserve"><value>تحديث نظام التشغيل</value></data>
+  <data name="EmbHwChangeDriver" xml:space="preserve"><value>تغيُّر برنامج تشغيل وحدة GPU</value></data>
+  <data name="EmbHwChangeRuntime" xml:space="preserve"><value>تحديث ONNX Runtime</value></data>
+  <data name="EmbHwChangeProbes" xml:space="preserve"><value>نصوص اختبار جديدة</value></data>
+  <data name="EmbHwChangeUnknown" xml:space="preserve"><value>تغيُّر متجهاته</value></data>
+  <data name="EmbProfileVectors" xml:space="preserve"><value>المتجهات: {0}</value></data>
+  <data name="EmbProfileVectorsDecision" xml:space="preserve"><value>يلزم اتخاذ قرار</value></data>
+  <data name="EmbRunPausedLink" xml:space="preserve"><value>عرض فضاء المتجهات</value></data>
+  <data name="LuUnloadedDriverChanged" xml:space="preserve"><value>أُلغي تحميله لتغيُّر برنامج تشغيل وحدة GPU، ويعيد فحص متجهاته عند تحميله</value></data>
+  <data name="NtfType_embedding_vectors_drifted" xml:space="preserve"><value>تغيُّر المتجهات على جهاز (اتساق المتجهات)</value></data>
+  <data name="NtfTitle_embedding_vectors_drifted" xml:space="preserve"><value>متجهات مختلفة على {1} لملف التعريف "{0}"</value></data>
+  <data name="NtfBody_embedding_vectors_drifted" xml:space="preserve"><value>صار {1} ينتج متجهات تختلف عن متجهات الفضاء (أدنى تشابه جيب التمام {2})، فطُبِّقت سياسة البديل، ولا تُخلط المتجهات أبدًا. أعد التضمين على هذا الجهاز من تبويب العتاد للمتابعة عليه.</value></data>
+  <data name="NtfType_embedding_decision_needed" xml:space="preserve"><value>فضاء المتجهات يحتاج إلى قرار</value></data>
+  <data name="NtfTitle_embedding_decision_needed" xml:space="preserve"><value>الجهاز الذي أنشأ متجهات "{0}" غير متاح</value></data>
+  <data name="NtfBody_embedding_decision_needed" xml:space="preserve"><value>أنشأ {1} هذه المتجهات، وهو غير متاح على هذا الجهاز. اتخذ القرار في تبويب العتاد: إعادة التضمين هنا (تُحفظ المتجهات القديمة مدة 30 يومًا)، أو المتابعة مع الوسم، أو مواصلة الانتظار.</value></data>
+  <data name="Svc_EmbeddingSpotCheckHoursRange" xml:space="preserve"><value>يجب أن تكون مدة الفحص الدوري بين 0 (متوقف) و8760 ساعة (فارغ: 168، أي مرة في الأسبوع).</value></data>
+  <data name="Svc_EmbeddingDeviceGoneDaysRange" xml:space="preserve"><value>يجب أن يكون عدد أيام غياب الجهاز بين 1 و365 (فارغ: 7).</value></data>
+  <data name="Svc_EmbeddingVectorSpaceDecisionInvalid" xml:space="preserve"><value>اختر "re-embed-here" أو "continue-mark" أو "keep-waiting".</value></data>
   <data name="NtfType_embedding_paused" xml:space="preserve"><value>إيقاف التضمين مؤقتًا (اتساق المتجهات)</value></data>
   <data name="NtfTitle_embedding_paused" xml:space="preserve"><value>أُوقف التضمين مؤقتًا للملف التعريفي "{0}"</value></data>
   <data name="NtfBody_embedding_paused" xml:space="preserve"><value>سينتج الجهاز المتاح متجهات مختلفة عن المتجهات المخزّنة. لا يضيع شيء، ويُستأنف التضمين عند عودة ذلك الجهاز، أو يمكنك اختيار سياسة بديلة أخرى في تبويب العتاد.</value></data>

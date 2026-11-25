@@ -5857,6 +5857,85 @@
   <data name="EmbHwReasonVectorSpace" xml:space="preserve"><value>I vettori di questo profilo sono stati prodotti su un altro dispositivo con vettori diversi: la modalità automatica mantiene quel dispositivo. Per spostarlo, ricalcola su questo dispositivo dal menu della riga.</value></data>
   <data name="EmbRunPausedTitle" xml:space="preserve"><value>Embedding sospesi per mantenere coerenti i vettori</value></data>
   <data name="EmbRunPausedText" xml:space="preserve"><value>I frammenti rimanenti restano in attesa e verranno elaborati da una nuova esecuzione quando tornerà il dispositivo che ha prodotto i vettori. Dettagli: Amministrazione › Modelli di embedding › Hardware.</value></data>
+  <data name="EmbHwSpotCheck" xml:space="preserve"><value>Controllo a campione ogni</value></data>
+  <data name="EmbHwHoursShort" xml:space="preserve"><value>h</value></data>
+  <data name="EmbHwDaysShort" xml:space="preserve"><value>giorni</value></data>
+  <data name="EmbHwSpotCheckDefault" xml:space="preserve"><value>{0} (una volta a settimana)</value></data>
+  <data name="EmbHwSpotCheckHelp" xml:space="preserve"><value>Un modello caricato ricalcola i testi di prova ogni {0, plural, one {# ora} other {# ore}} e li confronta con i suoi vettori. 0 disattiva il controllo; un nuovo driver, una nuova versione di ONNX Runtime, un nuovo sistema operativo o un altro computer fanno sempre ripetere la verifica.</value></data>
+  <data name="EmbHwSpotCheckOff" xml:space="preserve"><value>Disattivato: solo un nuovo driver, una nuova versione di ONNX Runtime, un nuovo sistema operativo o un altro computer fanno ricontrollare i vettori.</value></data>
+  <data name="EmbHwDeviceGone" xml:space="preserve"><value>Chiedere quando un dispositivo manca da</value></data>
+  <data name="EmbHwDeviceGoneDefault" xml:space="preserve"><value>{0} (predefinito)</value></data>
+  <data name="EmbHwDeviceGoneHelp" xml:space="preserve"><value>Quando il dispositivo che ha prodotto i vettori di un profilo manca da {0, plural, one {# giorno} other {# giorni}}, decidi tu come proseguire. Su un altro computer la domanda arriva subito.</value></data>
+  <data name="EmbHwChecksSaved" xml:space="preserve"><value>I controlli dei vettori sono stati salvati.</value></data>
+  <data name="EmbHwConsistencyNow" xml:space="preserve"><value>In uso: ONNX Runtime {0} · soglia {1} · {2}</value></data>
+  <data name="EmbHwWhenReembed" xml:space="preserve"><value>Quando vengono ricalcolati i vettori?</value></data>
+  <data name="EmbHwWhenNewSpace" xml:space="preserve"><value>Un altro modello, variante, precisione o dimensione dei vettori è un nuovo spazio vettoriale: ogni frammento viene ricalcolato.</value></data>
+  <data name="EmbHwWhenReprobe" xml:space="preserve"><value>Un nuovo driver della GPU, una nuova versione di ONNX Runtime, un nuovo sistema operativo o un altro computer ripetono solo i testi di prova: finché i vettori coincidono, non si ricalcola nulla.</value></data>
+  <data name="EmbHwWhenPolicy" xml:space="preserve"><value>Se differiscono (sotto la soglia), decide la politica di ripiego: sospendere, proseguire contrassegnando o cambiare spazio vettoriale.</value></data>
+  <data name="EmbHwWhenDeviceGone" xml:space="preserve"><value>Se il dispositivo che ha prodotto i vettori manca da {0, plural, one {# giorno} other {# giorni}} o non è su questo computer, scegli tu: ricalcolare qui, proseguire contrassegnando o continuare ad attendere.</value></data>
+  <data name="EmbHwWhenNeverMixed" xml:space="preserve"><value>I vettori di dispositivi che differiscono non vengono mai mescolati in uno spazio vettoriale; uno spazio vettoriale abbandonato conserva i suoi vettori per 30 giorni.</value></data>
+  <data name="EmbHwCheckNow" xml:space="preserve"><value>Controllare i vettori ora</value></data>
+  <data name="EmbHwCheckNowNamed" xml:space="preserve"><value>Controllare ora i vettori di {0}</value></data>
+  <data name="EmbHwCheckDone" xml:space="preserve"><value>I vettori di {0} coincidono (coseno minimo {1}).</value></data>
+  <data name="EmbHwCheckDrift" xml:space="preserve"><value>I vettori di {0} differiscono (coseno minimo {1}); si applica la politica di ripiego.</value></data>
+  <data name="EmbHwCheckNotLoaded" xml:space="preserve"><value>{0} non è caricato; i suoi vettori vengono controllati al prossimo caricamento.</value></data>
+  <data name="EmbHwDecided" xml:space="preserve"><value>La decisione è stata salvata.</value></data>
+  <data name="EmbHwCheckedOk" xml:space="preserve"><value>controllato il {0}: i vettori coincidono</value></data>
+  <data name="EmbHwCheckedDiffers" xml:space="preserve"><value>controllato il {0}: i vettori differiscono</value></data>
+  <data name="EmbHwDrifted" xml:space="preserve"><value>Embedding sospesi: {0} produce ora vettori diversi da quelli di questo spazio vettoriale ({1}). Ricalcola su di esso o scegli un’altra politica di ripiego.</value></data>
+  <data name="EmbHwDecisionTitle" xml:space="preserve"><value>Il dispositivo che ha prodotto questi vettori non è disponibile su questo computer</value></data>
+  <data name="EmbHwDecisionMachine" xml:space="preserve"><value>{0} ha prodotto questi vettori su un altro computer.</value></data>
+  <data name="EmbHwDecisionDeviceGone" xml:space="preserve"><value>{0} ha prodotto questi vettori e manca dal {1}.</value></data>
+  <data name="EmbHwDecisionHint" xml:space="preserve"><value>Nel frattempo non si mescola nulla. Ricalcolare qui: ogni frammento viene ricalcolato su {0}, i vecchi vettori restano per 30 giorni. Proseguire contrassegnando: calcolare sul dispositivo disponibile e ricalcolare quei vettori se {1} torna. Continuare ad attendere: la domanda torna tra {2, plural, one {# giorno} other {# giorni}}.</value></data>
+  <data name="EmbHwDecideHere" xml:space="preserve"><value>Ricalcolare qui su {0}</value></data>
+  <data name="EmbHwDecideMark" xml:space="preserve"><value>Proseguire contrassegnando</value></data>
+  <data name="EmbHwDecideWait" xml:space="preserve"><value>Continuare ad attendere</value></data>
+  <data name="EmbHwWaiting" xml:space="preserve"><value>In attesa di {0} fino al {1}.</value></data>
+  <data name="EmbHwMissingSince" xml:space="preserve"><value>{0} manca dal {1}; la domanda arriva dopo {2, plural, one {# giorno} other {# giorni}}.</value></data>
+  <data name="EmbHwOtherMachine" xml:space="preserve"><value>Questi vettori sono stati prodotti su un altro computer: vengono confrontati con il dispositivo di questo computer al caricamento del modello.</value></data>
+  <data name="EmbHwSpaceDetails" xml:space="preserve"><value>Dettagli dello spazio vettoriale</value></data>
+  <data name="EmbHwSpaceModel" xml:space="preserve"><value>Modello</value></data>
+  <data name="EmbHwSpaceKey" xml:space="preserve"><value>Chiave del modello</value></data>
+  <data name="EmbHwSpaceMadeBy" xml:space="preserve"><value>Vettori prodotti da</value></data>
+  <data name="EmbHwSpaceSince" xml:space="preserve"><value>dal {0}</value></data>
+  <data name="EmbHwSpaceDriver" xml:space="preserve"><value>Driver</value></data>
+  <data name="EmbHwSpaceRuntime" xml:space="preserve"><value>ONNX Runtime</value></data>
+  <data name="EmbHwSpaceOs" xml:space="preserve"><value>Sistema operativo</value></data>
+  <data name="EmbHwSpaceLastCheck" xml:space="preserve"><value>Ultimo controllo</value></data>
+  <data name="EmbHwSpaceNextCheck" xml:space="preserve"><value>Prossimo controllo a campione</value></data>
+  <data name="EmbHwSpaceThreshold" xml:space="preserve"><value>Soglia</value></data>
+  <data name="EmbHwSpacePolicy" xml:space="preserve"><value>Politica di ripiego</value></data>
+  <data name="EmbHwSpacePolicyOwn" xml:space="preserve"><value>{0} (scelta per questo spazio vettoriale)</value></data>
+  <data name="EmbHwSpaceCheckOff" xml:space="preserve"><value>disattivato</value></data>
+  <data name="EmbHwSpaceNotMeasured" xml:space="preserve"><value>non ancora misurato</value></data>
+  <data name="EmbHwSpaceDevices" xml:space="preserve"><value>Ogni dispositivo confrontato con questi vettori</value></data>
+  <data name="EmbHwCheckOk" xml:space="preserve"><value>{0}: i vettori coincidono (coseno minimo {1})</value></data>
+  <data name="EmbHwCheckDiffers" xml:space="preserve"><value>{0}: i vettori differiscono (coseno minimo {1})</value></data>
+  <data name="EmbHwCheckUnmeasured" xml:space="preserve"><value>{0}: impossibile confrontare</value></data>
+  <data name="EmbHwDeviceDriver" xml:space="preserve"><value>driver {0}</value></data>
+  <data name="EmbHwTriggerLoad" xml:space="preserve"><value>al caricamento</value></data>
+  <data name="EmbHwTriggerReprobe" xml:space="preserve"><value>dopo una modifica</value></data>
+  <data name="EmbHwTriggerSpotCheck" xml:space="preserve"><value>controllo a campione</value></data>
+  <data name="EmbHwTriggerManual" xml:space="preserve"><value>controllato da un amministratore</value></data>
+  <data name="EmbHwChangeMachine" xml:space="preserve"><value>altro computer</value></data>
+  <data name="EmbHwChangeOs" xml:space="preserve"><value>sistema operativo aggiornato</value></data>
+  <data name="EmbHwChangeDriver" xml:space="preserve"><value>driver della GPU cambiato</value></data>
+  <data name="EmbHwChangeRuntime" xml:space="preserve"><value>ONNX Runtime aggiornato</value></data>
+  <data name="EmbHwChangeProbes" xml:space="preserve"><value>nuovi testi di prova</value></data>
+  <data name="EmbHwChangeUnknown" xml:space="preserve"><value>i suoi vettori sono cambiati</value></data>
+  <data name="EmbProfileVectors" xml:space="preserve"><value>Vettori: {0}</value></data>
+  <data name="EmbProfileVectorsDecision" xml:space="preserve"><value>serve una decisione</value></data>
+  <data name="EmbRunPausedLink" xml:space="preserve"><value>Mostra lo spazio vettoriale</value></data>
+  <data name="LuUnloadedDriverChanged" xml:space="preserve"><value>Scaricato perché il driver della GPU è cambiato; ricontrolla i suoi vettori al caricamento</value></data>
+  <data name="NtfType_embedding_vectors_drifted" xml:space="preserve"><value>Vettori cambiati su un dispositivo (coerenza dei vettori)</value></data>
+  <data name="NtfTitle_embedding_vectors_drifted" xml:space="preserve"><value>Altri vettori su {1} per «{0}»</value></data>
+  <data name="NtfBody_embedding_vectors_drifted" xml:space="preserve"><value>{1} produce ora vettori diversi da quelli dello spazio vettoriale (coseno minimo {2}). Si applica la politica di ripiego; i vettori non vengono mai mescolati. Ricalcola su questo dispositivo dalla scheda Hardware per proseguire lì.</value></data>
+  <data name="NtfType_embedding_decision_needed" xml:space="preserve"><value>Spazio vettoriale in attesa di decisione</value></data>
+  <data name="NtfTitle_embedding_decision_needed" xml:space="preserve"><value>Il dispositivo che ha prodotto i vettori di «{0}» non è disponibile</value></data>
+  <data name="NtfBody_embedding_decision_needed" xml:space="preserve"><value>{1} ha prodotto questi vettori e non è disponibile su questo computer. Decidi nella scheda Hardware: ricalcolare qui (i vecchi vettori restano per 30 giorni), proseguire contrassegnando o continuare ad attendere.</value></data>
+  <data name="Svc_EmbeddingSpotCheckHoursRange" xml:space="preserve"><value>L’intervallo del controllo a campione deve essere tra 0 (disattivato) e 8760 ore (vuoto: 168, una volta a settimana).</value></data>
+  <data name="Svc_EmbeddingDeviceGoneDaysRange" xml:space="preserve"><value>I giorni in cui un dispositivo può mancare devono essere tra 1 e 365 (vuoto: 7).</value></data>
+  <data name="Svc_EmbeddingVectorSpaceDecisionInvalid" xml:space="preserve"><value>Scegli "re-embed-here", "continue-mark" o "keep-waiting".</value></data>
   <data name="NtfType_embedding_paused" xml:space="preserve"><value>Embedding sospesi (coerenza dei vettori)</value></data>
   <data name="NtfTitle_embedding_paused" xml:space="preserve"><value>Embedding sospesi per «{0}»</value></data>
   <data name="NtfBody_embedding_paused" xml:space="preserve"><value>Il dispositivo disponibile produrrebbe vettori diversi da quelli salvati. Non si perde nulla; gli embedding riprendono quando quel dispositivo torna disponibile, oppure scegli un’altra politica nella scheda Hardware.</value></data>

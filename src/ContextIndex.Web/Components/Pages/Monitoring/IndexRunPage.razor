@@ -80,7 +80,12 @@
         {
             @* The vector-space guard kept the vectors consistent: the chunks stay pending and are embedded when the device is back. *@
             <Callout Tone="Tone.Warning" Title="@L["EmbRunPausedTitle"]" data-testid="run-embedding-paused" data-ui-id="indexing.runs.run-id.embedding-paused">
-                <ChildContent>@L["EmbRunPausedText"] <span class="ci-break ci-xs ci-text-2">@paused.Message</span></ChildContent>
+                <ChildContent>
+                    @L["EmbRunPausedText"] <span class="ci-break ci-xs ci-text-2">@paused.Message</span>
+                    <AuthorizeView Roles="@Roles.Administrator">
+                        <a class="ci-xs" href="/admin/models?tab=hardware" data-testid="run-embedding-paused-link" data-ui-id="indexing.runs.run-id.embedding-paused.vector-space">@L["EmbRunPausedLink"]</a>
+                    </AuthorizeView>
+                </ChildContent>
             </Callout>
         }
         @if (retryResult is { } retry)

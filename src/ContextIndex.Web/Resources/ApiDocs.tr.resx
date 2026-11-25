@@ -1001,4 +1001,14 @@ sunucuda günlüğe kaydedilir ve genel bir **500** ile yanıtlanır.</value></d
   <data name="A_plugin_s_strategy_fea82742" xml:space="preserve"><value>Bir eklentinin stratejisi, ayarlarıyla</value></data>
   <data name="Re_embed_on_the_3f507159" xml:space="preserve"><value>CPU'da yeniden göm</value></data>
   <data name="Re_embed_on_a_c0dd97a2" xml:space="preserve"><value>Bir GPU'da yeniden göm</value></data>
+  <data name="Set_the_checks_of_d306a32f" xml:space="preserve"><value>Vektör uzaylarının denetimlerini ayarla: yüklü bir yerel modelin örnek denetimleri arasındaki saatler ve karar sorulmadan önce bir cihazın eksik kalabileceği günler (denetim kaydına yazılır).</value></data>
+  <data name="spotCheckHours_0_off_to_126a57dc" xml:space="preserve"><value>spotCheckHours: 0 (kapalı) ile 8760 arası, null: 168 (haftalık); örnek denetim 16 sınama metnini modelin cihazında yeniden gömer ve uzayındaki vektörlerle karşılaştırır (eşiğin altında yedek ilke uygulanır ve yöneticiler bilgilendirilir). Yeni bir GPU sürücüsü, ONNX Runtime, işletim sistemi ya da başka bir makine ölçümü her zaman yineler. deviceGoneDays: 1-365, null: 7; başka bir makinede karar hemen sorulur.</value></data>
+  <data name="Answer_a_local_profile_3ea96577" xml:space="preserve"><value>Vektörlerini üreten cihaz eksik kaldığında ya da makine değiştiğinde yerel bir profilin vektör uzayı kararını yanıtla (denetim kaydına yazılır).</value></data>
+  <data name="decision_re_embed_here_2da68fc6" xml:space="preserve"><value>decision: "re-embed-here" (uzayı modelin şu anda planlandığı cihaza taşı; her parça yeniden gömülür, eski vektörler 30 gün saklanır), "continue-mark" (uzay continue-mark ilkesini alır: eldeki cihazda göm ve özgün cihaz geri gelirse bu vektörleri yeniden göm) ya da "keep-waiting" (deviceGoneDays sonra yeniden sorulur). Genel bakış, profil başına bekleyen kararı gösterir (vectorSpace.decision).</value></data>
+  <data name="Spot_check_a_local_789518e5" xml:space="preserve"><value>Yerel bir profilin vektör uzayını şimdi denetle: yüklü model sınama metinlerini yeniden gömer ve bunlar uzayın vektörleriyle karşılaştırılır (denetim kaydına yazılır).</value></data>
+  <data name="Below_the_consistency_threshold_3d286512" xml:space="preserve"><value>Tutarlılık eşiğinin altında yedek ilke uygulanır ve yöneticiler bilgilendirilir. Yüklü olmayan bir model bir sonraki yüklemede denetlenir (checked: false).</value></data>
+  <data name="Weekly_spot_checks_a_a295ccb8" xml:space="preserve"><value>Haftalık örnek denetimler, 7 gün sonra karar</value></data>
+  <data name="Daily_spot_checks_a_b60df69f" xml:space="preserve"><value>Günlük örnek denetimler, 3 gün sonra karar</value></data>
+  <data name="Re_embed_on_this_8a6a06a1" xml:space="preserve"><value>Bu makinenin cihazında yeniden göm</value></data>
+  <data name="Keep_waiting_for_the_d0d012d2" xml:space="preserve"><value>Cihazı beklemeyi sürdür</value></data>
 </root>

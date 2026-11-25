@@ -369,6 +369,31 @@ public static class ApiEndpoints
             .WithDescription("For models whose devices produce different vectors (4-bit, int8): move them to another device without mixing vectors. An earlier " +
                              "space of that device is reused; the previous one is kept for 30 days. Indexing runs are queued for the profile's projects.")
             .Produces<EmbeddingVectorSpaceSwitchResult>();
+        admin.MapPut("/embedding-hardware/vector-checks", async (HttpContext http, EmbeddingHardwareService service, SetEmbeddingVectorChecksRequest request) =>
+                Results.Ok(await service.SetVectorChecksAsync(await http.GetAccessScopeAsync(), request, http.RequestAborted)))
+            .Audited("embedding-hardware.vector-checks-changed")
+            .WithSummary("Set the checks of the vector spaces: hours between spot checks of a loaded local model and days a missing device may be gone before a decision is asked (audited).")
+            .WithDescription("spotCheckHours: 0 (off) to 8760, null: 168 (weekly); a spot check embeds the 16 probe texts again on the device the model runs on and " +
+                             "compares them with the vectors its space holds (below the threshold the fallback policy applies and administrators are notified). " +
+                             "A new GPU driver, ONNX Runtime, operating system or machine always measures the probes again. deviceGoneDays: 1-365, null: 7; on " +
+                             "another machine the decision is asked at once.")
+            .Produces<EmbeddingSettingResult>();
+        admin.MapPost("/embedding-hardware/profiles/{id}/vector-space/decision", async (HttpContext http, EmbeddingHardwareService service, string id, DecideEmbeddingVectorSpaceRequest request) =>
+                Results.Ok(await service.DecideVectorSpaceAsync(await http.GetAccessScopeAsync(), id, request.Decision, http.RequestAborted)))
+            .Audited("embedding-profile.vector-space-decided")
+            .WithSummary("Answer a local profile's vector-space decision after the device that made its vectors went missing or the machine changed (audited).")
+            .WithDescription("decision: \"re-embed-here\" (switch the space to the device the model is planned on now; every chunk is embedded again, the old " +
+                             "vectors are kept for 30 days), \"continue-mark\" (the space gets the policy continue-mark: embed on the device at hand and embed " +
+                             "those vectors again if the original device returns) or \"keep-waiting\" (asked again after deviceGoneDays). The overview shows a " +
+                             "pending decision per profile (vectorSpace.decision).")
+            .Produces<EmbeddingVectorSpaceDecisionResult>();
+        admin.MapPost("/embedding-hardware/profiles/{id}/vector-space/check", async (HttpContext http, EmbeddingHardwareService service, string id) =>
+                Results.Ok(await service.CheckVectorSpaceAsync(await http.GetAccessScopeAsync(), id, http.RequestAborted)))
+            .Audited("embedding-hardware.spot-checked")
+            .WithSummary("Spot-check a local profile's vector space now: the loaded model embeds the probe texts again and they are compared with the space's vectors (audited).")
+            .WithDescription("Below the consistency threshold the fallback policy applies and administrators are notified. A model that is not loaded is " +
+                             "checked when it loads next (checked: false).")
+            .Produces<EmbeddingVectorSpaceCheckResult>();
         admin.MapPost("/embedding-hardware/profiles/{id}/unload", async (HttpContext http, EmbeddingHardwareService service, string id) =>
                 Results.Ok(await service.UnloadAsync(await http.GetAccessScopeAsync(), id, http.RequestAborted)))
             .Audited("embedding-profile.model-unloaded")

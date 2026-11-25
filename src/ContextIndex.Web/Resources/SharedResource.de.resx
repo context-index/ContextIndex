@@ -5857,6 +5857,85 @@
   <data name="EmbHwReasonVectorSpace" xml:space="preserve"><value>Die Vektoren dieses Profils wurden auf einem anderen Gerät mit abweichenden Vektoren erzeugt: Automatisch behält dieses Gerät. Zum Wechseln im Menü der Zeile auf diesem Gerät neu einbetten.</value></data>
   <data name="EmbRunPausedTitle" xml:space="preserve"><value>Einbetten pausiert, damit die Vektoren konsistent bleiben</value></data>
   <data name="EmbRunPausedText" xml:space="preserve"><value>Die übrigen Chunks bleiben ausstehend und werden von einem neuen Lauf eingebettet, sobald das Gerät, das die Vektoren erzeugt hat, zurück ist. Details: Verwaltung › Embedding-Modelle › Hardware.</value></data>
+  <data name="EmbHwSpotCheck" xml:space="preserve"><value>Stichprobe alle</value></data>
+  <data name="EmbHwHoursShort" xml:space="preserve"><value>Std.</value></data>
+  <data name="EmbHwDaysShort" xml:space="preserve"><value>Tage</value></data>
+  <data name="EmbHwSpotCheckDefault" xml:space="preserve"><value>{0} (einmal pro Woche)</value></data>
+  <data name="EmbHwSpotCheckHelp" xml:space="preserve"><value>Ein geladenes Modell bettet die Prüftexte alle {0, plural, one {# Stunde} other {# Stunden}} erneut ein und vergleicht sie mit seinen Vektoren. 0 schaltet das aus; ein neuer Treiber, eine neue ONNX Runtime, ein neues Betriebssystem oder ein anderer Rechner löst immer eine neue Prüfung aus.</value></data>
+  <data name="EmbHwSpotCheckOff" xml:space="preserve"><value>Aus: Nur ein neuer Treiber, eine neue ONNX Runtime, ein neues Betriebssystem oder ein anderer Rechner prüft die Vektoren erneut.</value></data>
+  <data name="EmbHwDeviceGone" xml:space="preserve"><value>Nachfragen, wenn ein Gerät fehlt seit</value></data>
+  <data name="EmbHwDeviceGoneDefault" xml:space="preserve"><value>{0} (Standard)</value></data>
+  <data name="EmbHwDeviceGoneHelp" xml:space="preserve"><value>Fehlt das Gerät, das die Vektoren eines Profils erzeugt hat, {0, plural, one {# Tag} other {# Tage}} lang, entscheidest du, wie es weitergeht. Auf einem anderen Rechner wirst du sofort gefragt.</value></data>
+  <data name="EmbHwChecksSaved" xml:space="preserve"><value>Die Prüfungen der Vektoren wurden gespeichert.</value></data>
+  <data name="EmbHwConsistencyNow" xml:space="preserve"><value>Aktiv: ONNX Runtime {0} · Schwellenwert {1} · {2}</value></data>
+  <data name="EmbHwWhenReembed" xml:space="preserve"><value>Wann werden Vektoren neu eingebettet?</value></data>
+  <data name="EmbHwWhenNewSpace" xml:space="preserve"><value>Ein anderes Modell, eine andere Variante, Genauigkeit oder Vektorgrösse ist ein neuer Vektorraum: Jeder Chunk wird neu eingebettet.</value></data>
+  <data name="EmbHwWhenReprobe" xml:space="preserve"><value>Ein neuer GPU-Treiber, eine neue ONNX Runtime, ein neues Betriebssystem oder ein anderer Rechner führt nur die Prüftexte erneut aus: Solange die Vektoren übereinstimmen, wird nichts neu eingebettet.</value></data>
+  <data name="EmbHwWhenPolicy" xml:space="preserve"><value>Weichen sie ab (unter dem Schwellenwert), entscheidet die Ausweichrichtlinie: pausieren, weitermachen und markieren oder den Vektorraum wechseln.</value></data>
+  <data name="EmbHwWhenDeviceGone" xml:space="preserve"><value>Fehlt das Gerät, das die Vektoren erzeugt hat, {0, plural, one {# Tag} other {# Tage}} lang oder ist es nicht auf diesem Rechner, wählst du: hier neu einbetten, weitermachen und markieren oder weiter warten.</value></data>
+  <data name="EmbHwWhenNeverMixed" xml:space="preserve"><value>Vektoren abweichender Geräte werden nie in einem Vektorraum gemischt; ein verlassener Vektorraum behält seine Vektoren 30 Tage lang.</value></data>
+  <data name="EmbHwCheckNow" xml:space="preserve"><value>Vektoren jetzt prüfen</value></data>
+  <data name="EmbHwCheckNowNamed" xml:space="preserve"><value>Vektoren von {0} jetzt prüfen</value></data>
+  <data name="EmbHwCheckDone" xml:space="preserve"><value>Die Vektoren von {0} stimmen überein (minimaler Kosinus {1}).</value></data>
+  <data name="EmbHwCheckDrift" xml:space="preserve"><value>Die Vektoren von {0} weichen ab (minimaler Kosinus {1}); die Ausweichrichtlinie greift.</value></data>
+  <data name="EmbHwCheckNotLoaded" xml:space="preserve"><value>{0} ist nicht geladen; seine Vektoren werden beim nächsten Laden geprüft.</value></data>
+  <data name="EmbHwDecided" xml:space="preserve"><value>Die Entscheidung wurde gespeichert.</value></data>
+  <data name="EmbHwCheckedOk" xml:space="preserve"><value>geprüft {0}: Die Vektoren stimmen überein</value></data>
+  <data name="EmbHwCheckedDiffers" xml:space="preserve"><value>geprüft {0}: Die Vektoren weichen ab</value></data>
+  <data name="EmbHwDrifted" xml:space="preserve"><value>Einbetten pausiert: {0} erzeugt jetzt andere Vektoren, als dieser Vektorraum enthält ({1}). Bette darauf neu ein oder wähle eine andere Ausweichrichtlinie.</value></data>
+  <data name="EmbHwDecisionTitle" xml:space="preserve"><value>Das Gerät, das diese Vektoren erzeugt hat, ist auf diesem Rechner nicht verfügbar</value></data>
+  <data name="EmbHwDecisionMachine" xml:space="preserve"><value>{0} hat diese Vektoren auf einem anderen Rechner erzeugt.</value></data>
+  <data name="EmbHwDecisionDeviceGone" xml:space="preserve"><value>{0} hat diese Vektoren erzeugt und fehlt seit {1}.</value></data>
+  <data name="EmbHwDecisionHint" xml:space="preserve"><value>Bis dahin wird nichts gemischt. Hier neu einbetten: Jeder Chunk wird auf {0} neu eingebettet, die alten Vektoren bleiben 30 Tage erhalten. Weitermachen und markieren: auf dem verfügbaren Gerät einbetten und diese Vektoren neu einbetten, falls {1} zurückkommt. Weiter warten: Du wirst in {2, plural, one {# Tag} other {# Tagen}} erneut gefragt.</value></data>
+  <data name="EmbHwDecideHere" xml:space="preserve"><value>Hier auf {0} neu einbetten</value></data>
+  <data name="EmbHwDecideMark" xml:space="preserve"><value>Weitermachen und markieren</value></data>
+  <data name="EmbHwDecideWait" xml:space="preserve"><value>Weiter warten</value></data>
+  <data name="EmbHwWaiting" xml:space="preserve"><value>Warten auf {0} bis {1}.</value></data>
+  <data name="EmbHwMissingSince" xml:space="preserve"><value>{0} fehlt seit {1}; nach {2, plural, one {# Tag} other {# Tagen}} wirst du gefragt.</value></data>
+  <data name="EmbHwOtherMachine" xml:space="preserve"><value>Diese Vektoren wurden auf einem anderen Rechner erzeugt: Beim Laden des Modells werden sie mit dem Gerät dieses Rechners verglichen.</value></data>
+  <data name="EmbHwSpaceDetails" xml:space="preserve"><value>Details des Vektorraums</value></data>
+  <data name="EmbHwSpaceModel" xml:space="preserve"><value>Modell</value></data>
+  <data name="EmbHwSpaceKey" xml:space="preserve"><value>Modellschlüssel</value></data>
+  <data name="EmbHwSpaceMadeBy" xml:space="preserve"><value>Vektoren erzeugt von</value></data>
+  <data name="EmbHwSpaceSince" xml:space="preserve"><value>seit {0}</value></data>
+  <data name="EmbHwSpaceDriver" xml:space="preserve"><value>Treiber</value></data>
+  <data name="EmbHwSpaceRuntime" xml:space="preserve"><value>ONNX Runtime</value></data>
+  <data name="EmbHwSpaceOs" xml:space="preserve"><value>Betriebssystem</value></data>
+  <data name="EmbHwSpaceLastCheck" xml:space="preserve"><value>Letzte Prüfung</value></data>
+  <data name="EmbHwSpaceNextCheck" xml:space="preserve"><value>Nächste Stichprobe</value></data>
+  <data name="EmbHwSpaceThreshold" xml:space="preserve"><value>Schwellenwert</value></data>
+  <data name="EmbHwSpacePolicy" xml:space="preserve"><value>Ausweichrichtlinie</value></data>
+  <data name="EmbHwSpacePolicyOwn" xml:space="preserve"><value>{0} (für diesen Vektorraum gewählt)</value></data>
+  <data name="EmbHwSpaceCheckOff" xml:space="preserve"><value>aus</value></data>
+  <data name="EmbHwSpaceNotMeasured" xml:space="preserve"><value>noch nicht gemessen</value></data>
+  <data name="EmbHwSpaceDevices" xml:space="preserve"><value>Jedes Gerät im Vergleich mit diesen Vektoren</value></data>
+  <data name="EmbHwCheckOk" xml:space="preserve"><value>{0}: Die Vektoren stimmen überein (minimaler Kosinus {1})</value></data>
+  <data name="EmbHwCheckDiffers" xml:space="preserve"><value>{0}: Die Vektoren weichen ab (minimaler Kosinus {1})</value></data>
+  <data name="EmbHwCheckUnmeasured" xml:space="preserve"><value>{0}: konnte nicht verglichen werden</value></data>
+  <data name="EmbHwDeviceDriver" xml:space="preserve"><value>Treiber {0}</value></data>
+  <data name="EmbHwTriggerLoad" xml:space="preserve"><value>beim Laden</value></data>
+  <data name="EmbHwTriggerReprobe" xml:space="preserve"><value>nach einer Änderung</value></data>
+  <data name="EmbHwTriggerSpotCheck" xml:space="preserve"><value>Stichprobe</value></data>
+  <data name="EmbHwTriggerManual" xml:space="preserve"><value>von einer Administratorin oder einem Administrator geprüft</value></data>
+  <data name="EmbHwChangeMachine" xml:space="preserve"><value>anderer Rechner</value></data>
+  <data name="EmbHwChangeOs" xml:space="preserve"><value>Betriebssystem aktualisiert</value></data>
+  <data name="EmbHwChangeDriver" xml:space="preserve"><value>GPU-Treiber geändert</value></data>
+  <data name="EmbHwChangeRuntime" xml:space="preserve"><value>ONNX Runtime aktualisiert</value></data>
+  <data name="EmbHwChangeProbes" xml:space="preserve"><value>neue Prüftexte</value></data>
+  <data name="EmbHwChangeUnknown" xml:space="preserve"><value>seine Vektoren haben sich geändert</value></data>
+  <data name="EmbProfileVectors" xml:space="preserve"><value>Vektoren: {0}</value></data>
+  <data name="EmbProfileVectorsDecision" xml:space="preserve"><value>Entscheidung nötig</value></data>
+  <data name="EmbRunPausedLink" xml:space="preserve"><value>Vektorraum anzeigen</value></data>
+  <data name="LuUnloadedDriverChanged" xml:space="preserve"><value>Entladen, weil sich der GPU-Treiber geändert hat; beim Laden prüft es seine Vektoren erneut</value></data>
+  <data name="NtfType_embedding_vectors_drifted" xml:space="preserve"><value>Vektoren auf einem Gerät geändert (Konsistenz der Vektoren)</value></data>
+  <data name="NtfTitle_embedding_vectors_drifted" xml:space="preserve"><value>Andere Vektoren auf {1} für „{0}“</value></data>
+  <data name="NtfBody_embedding_vectors_drifted" xml:space="preserve"><value>{1} erzeugt jetzt andere Vektoren, als der Vektorraum enthält (minimaler Kosinus {2}). Die Ausweichrichtlinie greift; Vektoren werden nie gemischt. Bette über den Tab „Hardware“ auf diesem Gerät neu ein, um dort weiterzumachen.</value></data>
+  <data name="NtfType_embedding_decision_needed" xml:space="preserve"><value>Vektorraum braucht eine Entscheidung</value></data>
+  <data name="NtfTitle_embedding_decision_needed" xml:space="preserve"><value>Das Gerät, das die Vektoren von „{0}“ erzeugt hat, ist nicht verfügbar</value></data>
+  <data name="NtfBody_embedding_decision_needed" xml:space="preserve"><value>{1} hat diese Vektoren erzeugt und ist auf diesem Rechner nicht verfügbar. Entscheide im Tab „Hardware“: hier neu einbetten (die alten Vektoren bleiben 30 Tage erhalten), weitermachen und markieren oder weiter warten.</value></data>
+  <data name="Svc_EmbeddingSpotCheckHoursRange" xml:space="preserve"><value>Das Intervall der Stichprobe muss zwischen 0 (aus) und 8760 Stunden liegen (leer: 168, einmal pro Woche).</value></data>
+  <data name="Svc_EmbeddingDeviceGoneDaysRange" xml:space="preserve"><value>Die Tage, die ein Gerät fehlen darf, müssen zwischen 1 und 365 liegen (leer: 7).</value></data>
+  <data name="Svc_EmbeddingVectorSpaceDecisionInvalid" xml:space="preserve"><value>Wähle "re-embed-here", "continue-mark" oder "keep-waiting".</value></data>
   <data name="NtfType_embedding_paused" xml:space="preserve"><value>Einbetten pausiert (Konsistenz der Vektoren)</value></data>
   <data name="NtfTitle_embedding_paused" xml:space="preserve"><value>Einbetten für „{0}“ pausiert</value></data>
   <data name="NtfBody_embedding_paused" xml:space="preserve"><value>Das verfügbare Gerät würde andere Vektoren erzeugen als die gespeicherten. Nichts geht verloren; das Einbetten wird fortgesetzt, sobald jenes Gerät zurück ist, oder wähle auf dem Tab Hardware eine andere Ausweichrichtlinie.</value></data>
