@@ -276,6 +276,32 @@ public sealed class EmbeddingOptions
     /// empty (default) nuget.org, another URL an internal mirror, "off" offers no download.
     /// </summary>
     public string? DirectMlFeed { get; set; }
+    /// <summary>
+    /// A loaded local (ONNX) embedding model is unloaded after this many minutes without an embedding call and loaded again at its next
+    /// use (calls that run finish first). Default 15; 0: never; at most 10080 (a week). Administrators can set another value under
+    /// Administration › Embedding models › Hardware; this is the default when none is set there.
+    /// </summary>
+    public int IdleUnloadMinutes { get; set; } = EmbeddingIdlePolicy.DefaultMinutes;
+    /// <summary>
+    /// Local embedding models share a GPU with the chat models (default true): an idle embedding model on a GPU is unloaded when a chat model
+    /// needs that GPU's memory, and an embedding model loads on the CPU instead of a GPU whose memory the loaded chat models need. false: the
+    /// two never take each other into account.
+    /// </summary>
+    public bool ShareGpuWithChat { get; set; } = true;
+}
+
+/// <summary>The limits of the idle unload of local embedding models (<see cref="EmbeddingOptions.IdleUnloadMinutes"/>).</summary>
+public static class EmbeddingIdlePolicy
+{
+    public const int DefaultMinutes = 15;
+    /// <summary>One week.</summary>
+    public const int MaxMinutes = 10080;
+
+    /// <summary>A value in range: 0 (never) to <see cref="MaxMinutes"/>.</summary>
+    public static bool IsValid(int minutes) => minutes is >= 0 and <= MaxMinutes;
+
+    /// <summary>The configured value clamped into range (a negative value means never).</summary>
+    public static int Clamp(int minutes) => Math.Clamp(minutes, 0, MaxMinutes);
 }
 
 /// <summary>What the web host prepares in the background after it started, so that the first search is not slow (<c>ContextIndex:Search:WarmUp</c>).</summary>

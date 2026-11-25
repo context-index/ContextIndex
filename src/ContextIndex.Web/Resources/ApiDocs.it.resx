@@ -981,4 +981,9 @@ server e ricevono una risposta generica **500**.</value></data>
   <data name="0_1_b5e7ec28" xml:space="preserve"><value>{0}, {1}</value></data>
   <data name="0_1_d798c981" xml:space="preserve"><value>{0}; {1}</value></data>
   <data name="0_1_fb62fe2a" xml:space="preserve"><value>{0}: {1}</value></data>
+  <data name="Set_the_idle_time_862f64db" xml:space="preserve"><value>Imposta il tempo di inattività dei modelli di embedding locali: minuti di inutilizzo dopo i quali un modello caricato viene scaricato (0: mai), oppure null per il valore predefinito configurato (registrato nell'audit).</value></data>
+  <data name="At_most_10080_minutes_b0296d01" xml:space="preserve"><value>Al massimo 10080 minuti (una settimana). null usa ContextIndex:Embeddings:IdleUnloadMinutes (predefinito 15). Si applica entro un minuto, senza riavvio; un modello su cui è in corso una chiamata non viene mai scaricato e il successivo utilizzo lo ricarica.</value></data>
+  <data name="Unload_after_30_minutes_b82e9fcc" xml:space="preserve"><value>Scarica dopo 30 minuti di inutilizzo</value></data>
+  <data name="Never_unload_automatically_41b436ad" xml:space="preserve"><value>Non scaricare mai automaticamente</value></data>
+  <data name="Use_the_configured_default_89e6b07d" xml:space="preserve"><value>Usa il valore predefinito configurato</value></data>
 </root>

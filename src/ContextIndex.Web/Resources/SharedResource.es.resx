@@ -5811,4 +5811,23 @@
   <data name="LuSummaryInUse" xml:space="preserve"><value>En uso: {0}</value></data>
   <data name="LuSummaryIdle" xml:space="preserve"><value>Inactivos: {0}</value></data>
   <data name="LuOpenHardware" xml:space="preserve"><value>Detalles en la pestaña Hardware</value></data>
+  <data name="EmbHwReasonGpuChatMemory" xml:space="preserve"><value>Los modelos de chat cargados en esta GPU necesitan su memoria: el modelo se ejecuta en la CPU y pasa a la GPU cuando se vuelve a cargar y hay espacio en ella.</value></data>
+  <data name="EmbHwIdle" xml:space="preserve"><value>Descargar si está inactivo</value></data>
+  <data name="EmbHwIdleHint" xml:space="preserve"><value>Un modelo local cargado se descarga de la memoria tras este número de minutos sin llamadas de embedding y se vuelve a cargar en su próximo uso; las llamadas en curso terminan primero. 0: nunca. Vacío: el valor predeterminado configurado (ContextIndex:Embeddings:IdleUnloadMinutes). En una GPU compartida con modelos de chat, un modelo de embeddings inactivo también libera espacio en cuanto un modelo de chat necesita la memoria de la GPU, y un modelo de embeddings se carga en la CPU mientras los modelos de chat necesiten esa memoria.</value></data>
+  <data name="EmbHwIdleLabel" xml:space="preserve"><value>Descargar tras</value></data>
+  <data name="EmbHwIdleDefault" xml:space="preserve"><value>Predeterminado: {0}</value></data>
+  <data name="EmbHwIdleNever" xml:space="preserve"><value>nunca</value></data>
+  <data name="EmbHwIdleMinutes" xml:space="preserve"><value>{0} min</value></data>
+  <data name="EmbHwIdleNow" xml:space="preserve"><value>Los modelos cargados se descargan tras {0} min sin uso.</value></data>
+  <data name="EmbHwIdleNowNever" xml:space="preserve"><value>Los modelos cargados permanecen en memoria hasta que un administrador los descarga.</value></data>
+  <data name="EmbHwIdleSaved" xml:space="preserve"><value>Guardado: los modelos cargados se descargan tras {0} min sin uso.</value></data>
+  <data name="EmbHwIdleSavedNever" xml:space="preserve"><value>Guardado: los modelos cargados ya no se descargan automáticamente.</value></data>
+  <data name="EmbHwGpuSharingOff" xml:space="preserve"><value>El uso compartido de la GPU con los modelos de chat está desactivado (ContextIndex:Embeddings:ShareGpuWithChat = false): los modelos de embeddings ni liberan espacio para los modelos de chat ni les ceden la GPU.</value></data>
+  <data name="LuUnloadedIdle" xml:space="preserve"><value>Descargado tras {0} min de inactividad</value></data>
+  <data name="LuUnloadedForChat" xml:space="preserve"><value>Descargado para liberar la GPU para {0}</value></data>
+  <data name="LuUnloadedManual" xml:space="preserve"><value>Descargado por {0}</value></data>
+  <data name="LuCpuForChat" xml:space="preserve"><value>En la CPU: los modelos de chat necesitan la GPU</value></data>
+  <data name="AiEvtGpuShared" xml:space="preserve"><value>GPU liberada: se descargó el modelo de embeddings inactivo {0}</value></data>
+  <data name="AiEvtKind_gpu_shared" xml:space="preserve"><value>Un modelo de embeddings liberó la GPU</value></data>
+  <data name="Svc_EmbeddingIdleUnloadRange" xml:space="preserve"><value>El tiempo de inactividad debe estar entre 0 (nunca) y 10080 minutos (una semana).</value></data>
 </root>

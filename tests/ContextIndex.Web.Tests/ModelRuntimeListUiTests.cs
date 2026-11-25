@@ -262,4 +262,15 @@ public sealed class ModelRuntimeListUiTests : IAsyncDisposable
         // The kinds have names for the filter of the full list.
         Assert.All(ModelRuntimeEventKinds.All, kind => Assert.NotEqual(kind, ModelEventText.KindName(context.Services.GetRequiredService<Microsoft.Extensions.Localization.IStringLocalizer<SharedResource>>(), kind)));
     }
+
+    /// <summary>An embedding model released from the GPU before the chat model loaded is named in the chat model's events.</summary>
+    [Fact]
+    public void A_released_embedding_model_is_named_in_the_chat_models_events()
+    {
+        var localizer = context.Services.GetRequiredService<Microsoft.Extensions.Localization.IStringLocalizer<SharedResource>>();
+        var entry = new ModelRuntimeEvent { At = DateTimeOffset.UtcNow, Kind = ModelRuntimeEventKinds.GpuShared, ForModel = "multilingual-e5-small-fp16" };
+        Assert.Equal("Freed the GPU: the idle embedding model multilingual-e5-small-fp16 was unloaded", ModelEventText.Text(localizer, entry));
+        Assert.Equal("Embedding model freed the GPU", ModelEventText.KindName(localizer, ModelRuntimeEventKinds.GpuShared));
+        Assert.Equal("neutral", ModelEventText.Tone(ModelRuntimeEventKinds.GpuShared));
+    }
 }

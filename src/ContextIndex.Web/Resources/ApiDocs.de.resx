@@ -981,4 +981,9 @@ Server protokolliert und mit einer generischen **500** beantwortet.</value></dat
   <data name="0_1_b5e7ec28" xml:space="preserve"><value>{0}, {1}</value></data>
   <data name="0_1_d798c981" xml:space="preserve"><value>{0}; {1}</value></data>
   <data name="0_1_fb62fe2a" xml:space="preserve"><value>{0}: {1}</value></data>
+  <data name="Set_the_idle_time_862f64db" xml:space="preserve"><value>Leerlaufzeit der lokalen Embedding-Modelle festlegen: Minuten ohne Nutzung, nach denen ein geladenes Modell entladen wird (0: nie), oder null für den konfigurierten Standard (protokolliert).</value></data>
+  <data name="At_most_10080_minutes_b0296d01" xml:space="preserve"><value>Höchstens 10080 Minuten (eine Woche). null verwendet ContextIndex:Embeddings:IdleUnloadMinutes (Standard 15). Gilt innerhalb einer Minute, ohne Neustart; ein Modell, auf dem ein Aufruf läuft, wird nie entladen, und der nächste Einsatz lädt es wieder.</value></data>
+  <data name="Unload_after_30_minutes_b82e9fcc" xml:space="preserve"><value>Nach 30 Minuten ohne Nutzung entladen</value></data>
+  <data name="Never_unload_automatically_41b436ad" xml:space="preserve"><value>Nie automatisch entladen</value></data>
+  <data name="Use_the_configured_default_89e6b07d" xml:space="preserve"><value>Den konfigurierten Standard verwenden</value></data>
 </root>

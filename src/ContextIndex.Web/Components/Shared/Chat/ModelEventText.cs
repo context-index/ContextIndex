@@ -32,6 +32,7 @@ public static class ModelEventText
             ModelRuntimeEventKinds.Refused => localizer["AiEvtRefused"],
             ModelRuntimeEventKinds.PlacementFallback => localizer["AiEvtPlacementFallback"],
             ModelRuntimeEventKinds.DevicePinFallback => localizer["AiEvtDevicePinFallback"] + (entry.InstanceId is { } instance and not ModelInstances.Default ? $" (#{instance})" : ""),
+            ModelRuntimeEventKinds.GpuShared => localizer["AiEvtGpuShared", entry.ForModel ?? ""],
             _ => entry.Kind,
         };
     }
