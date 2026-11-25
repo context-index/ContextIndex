@@ -198,6 +198,20 @@ Unter Windows 10 ist das DirectML des Systems zu alt (1.14.0 oder neuer ist erfo
 Wenn DirectML nicht verwendet werden kann, zeigt der Embedding-Status `CPU (… threads); GPU unavailable: …` mit dem Grund an, zum Beispiel
 `DirectML is only available on Windows` oder `this build does not include DirectML (build with -p:ContextIndexDirectML=true)`.
 
+### Das Embedding-Modell hat die GPU einem Chat-Modell überlassen {#embeddings-and-chat-share-a-gpu}
+
+Die lokalen Embedding-Modelle und die lokalen Chat-Modelle teilen sich eine GPU, und die Chat-Modelle haben Vorrang
+([GPUs, die mit Chat-Modellen geteilt werden](../user-guide/models-and-embeddings#idle-unload)):
+
+| Was du siehst | Ursache | Was tun |
+|---|---|---|
+| Das Embedding-Modell läuft auf der CPU mit <span class="ci-ui">Die auf dieser GPU geladenen Chat-Modelle brauchen ihren Speicher: …</span> (Live-Zeile: <span class="ci-ui">Auf der CPU: Die Chat-Modelle brauchen die GPU</span>) | Beim Laden liessen die Chat-Modelle auf seiner GPU zu wenig Grafikspeicher für es übrig. | Nichts, wenn die CPU schnell genug ist (die int8-Modelle sind es). Sonst das Chat-Modell entladen oder ihm eine andere GPU geben; das Embedding-Modell wechselt bei seinem nächsten Laden auf die GPU (nach seinem Entladen bei Leerlauf oder <span class="ci-ui">Entladen</span>). |
+| Die Ereignisse eines Chat-Modells zeigen <span class="ci-ui">GPU freigegeben: Das unbenutzte Embedding-Modell … wurde entladen</span>; das Embedding-Modell sagt <span class="ci-ui">Entladen, um die GPU für … freizugeben</span> | Das Chat-Modell passte neben dem unbenutzten Embedding-Modell nicht in den freien Speicher der GPU. | Nichts: Das Embedding-Modell lädt beim nächsten Einsatz wieder, auf der CPU, solange das Chat-Modell die GPU braucht. |
+| Ein Embedding-Modell ist nicht geladen: <span class="ci-ui">Nach 15 Min. Leerlauf entladen</span> | Es wurde während seiner Leerlaufzeit nicht verwendet. | Nichts; damit es länger geladen bleibt, <span class="ci-ui">Entladen nach</span> im Hardware-Tab erhöhen (`0`: nie). |
+
+`ContextIndex:Embeddings:ShareGpuWithChat = false` schaltet das Teilen aus: Dann verwenden beide die GPU ohne Rücksicht aufeinander, und der
+Grafikspeicher kann in den viel langsameren gemeinsamen Arbeitsspeicher überlaufen.
+
 ## Informationen sammeln, bevor du um Hilfe bittest {#collect-information-before-asking-for-help}
 
 - Den Grund aus dem Bereich und sein technisches Detail (kopiere den kleinen Text unter dem Grund).

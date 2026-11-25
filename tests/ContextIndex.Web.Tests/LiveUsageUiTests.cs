@@ -227,6 +227,38 @@ public sealed class LiveUsageUiTests : IAsyncDisposable
         Assert.Empty(All(cut, "[data-testid=live-usage-status-menu]"));
     }
 
+    /// <summary>The live line says why a local model is not loaded (idle, freed for a chat model, an administrator) or why it runs on the CPU.</summary>
+    [Fact]
+    public void The_live_line_says_why_a_model_was_unloaded_or_runs_on_the_cpu()
+    {
+        string Note(LiveEmbeddingUsage usage) =>
+            One(context.Render<EmbeddingLiveStatus>(p => p.Add(c => c.Model, ModelCatalog.DefaultModelId).Add(c => c.Snapshot, Snapshot(usage))),
+                "[data-testid=live-usage-status-note]").TextContent.Trim();
+
+        Assert.Equal("Unloaded after 15 min idle", Note(Idle() with
+        {
+            LastUnload = new EmbeddingUnloadInfo { Kind = EmbeddingUnloadKinds.Idle, At = Now, IdleMinutes = 15 },
+        }));
+        Assert.Equal("Unloaded to free the GPU for qwen3-14b", Note(Idle() with
+        {
+            LastUnload = new EmbeddingUnloadInfo { Kind = EmbeddingUnloadKinds.GpuForChat, At = Now, ForModel = "local:qwen3-14b", DeviceName = Rtx.Name },
+        }));
+        Assert.Equal("Unloaded by Anna", Note(Idle() with { LastUnload = new EmbeddingUnloadInfo { Kind = EmbeddingUnloadKinds.Manual, At = Now, Actor = "Anna" } }));
+        Assert.Equal("On the CPU: the chat models need the GPU", Note(Idle() with
+        {
+            Device = new LiveDevice { Kind = LiveDeviceKinds.Cpu, Threads = 12, Loaded = true }, CpuReason = EmbeddingHardwareReasons.GpuChatMemory,
+        }));
+        // A loaded model's old unload, and a model that never was unloaded: no note.
+        var loaded = context.Render<EmbeddingLiveStatus>(p => p.Add(c => c.Model, ModelCatalog.DefaultModelId).Add(c => c.Snapshot, Snapshot(Idle() with
+        {
+            Device = new LiveDevice { Kind = LiveDeviceKinds.Cpu, Threads = 12, Loaded = true },
+            LastUnload = new EmbeddingUnloadInfo { Kind = EmbeddingUnloadKinds.Idle, At = Now, IdleMinutes = 15 },
+        })));
+        Assert.Empty(All(loaded, "[data-testid=live-usage-status-note]"));
+        Assert.Empty(All(context.Render<EmbeddingLiveStatus>(p => p.Add(c => c.Model, ModelCatalog.DefaultModelId).Add(c => c.Snapshot, Snapshot(Idle()))),
+            "[data-testid=live-usage-status-note]"));
+    }
+
     [Fact]
     public void Before_the_first_tick_a_placeholder_keeps_the_place()
     {

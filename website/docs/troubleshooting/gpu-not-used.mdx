@@ -202,6 +202,20 @@ When DirectML cannot be used, the embedding status reads `CPU (… threads); GPU
 `DirectML is only available on Windows` or `this build does not include DirectML (it was built with -p:ContextIndexDirectML=false)`.
 The Hardware tab still lists the machine's GPUs in such a build, each with the reason it cannot be used for embeddings.
 
+### The embedding model left the GPU to a chat model {#embeddings-and-chat-share-a-gpu}
+
+The local embedding models and the local chat models share a GPU, and the chat models have priority
+([GPUs shared with chat models](../user-guide/models-and-embeddings#idle-unload)):
+
+| What you see | Cause | What to do |
+|---|---|---|
+| The embedding model runs on the CPU with <span class="ci-ui">The chat models loaded on this GPU need its memory: …</span> (live line: <span class="ci-ui">On the CPU: the chat models need the GPU</span>) | When it loaded, the chat models on its GPU left too little video memory for it. | Nothing, if the CPU is fast enough (the int8 models are). Otherwise unload the chat model or give it another GPU; the embedding model moves to the GPU at its next load (after its idle unload or <span class="ci-ui">Unload</span>). |
+| A chat model's events show <span class="ci-ui">Freed the GPU: the idle embedding model … was unloaded</span>; the embedding model says <span class="ci-ui">Unloaded to free the GPU for …</span> | The chat model did not fit into the GPU's free memory next to the idle embedding model. | Nothing: the embedding model loads again at its next use, on the CPU while the chat model needs the GPU. |
+| An embedding model is not loaded: <span class="ci-ui">Unloaded after 15 min idle</span> | It was not used for its idle time. | Nothing; to keep it loaded longer, raise <span class="ci-ui">Unload after</span> on the Hardware tab (`0`: never). |
+
+`ContextIndex:Embeddings:ShareGpuWithChat = false` turns the sharing off: then both use the GPU regardless, and the video memory can
+overflow into the much slower shared system memory.
+
 ## Collect information before asking for help {#collect-information-before-asking-for-help}
 
 - The panel's reason and its technical detail (copy the small text below the reason).

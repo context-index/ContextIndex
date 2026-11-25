@@ -981,4 +981,9 @@
   <data name="0_1_b5e7ec28" xml:space="preserve"><value>{0}، {1}</value></data>
   <data name="0_1_d798c981" xml:space="preserve"><value>{0}؛ {1}</value></data>
   <data name="0_1_fb62fe2a" xml:space="preserve"><value>{0}: {1}</value></data>
+  <data name="Set_the_idle_time_862f64db" xml:space="preserve"><value>تعيين مدة الخمول لنماذج التضمين المحلية: عدد الدقائق دون استخدام التي يُلغى بعدها تحميل النموذج المحمَّل (0: أبدًا)، أو null لاستخدام القيمة الافتراضية المضبوطة (يُسجَّل في سجل التدقيق).</value></data>
+  <data name="At_most_10080_minutes_b0296d01" xml:space="preserve"><value>بحد أقصى 10080 دقيقة (أسبوع). تستخدم القيمة null الإعداد ContextIndex:Embeddings:IdleUnloadMinutes (الافتراضي 15). ويسري التغيير خلال دقيقة دون إعادة تشغيل؛ ولا يُلغى أبدًا تحميل نموذج يعمل عليه طلب، ويُحمَّل النموذج مجددًا عند استخدامه التالي.</value></data>
+  <data name="Unload_after_30_minutes_b82e9fcc" xml:space="preserve"><value>إلغاء التحميل بعد 30 دقيقة دون استخدام</value></data>
+  <data name="Never_unload_automatically_41b436ad" xml:space="preserve"><value>عدم إلغاء التحميل تلقائيًا أبدًا</value></data>
+  <data name="Use_the_configured_default_89e6b07d" xml:space="preserve"><value>استخدام القيمة الافتراضية المضبوطة</value></data>
 </root>
