@@ -1561,11 +1561,18 @@
 {"asset": "screenshot:embeddings/catalog-compatibility", "feature": "admin.models.hardware-tab.directml.license-dialog.install", "relation": "shows", "origin": "auto", "rule": "string EmbHwDirectMlInstall"}
 {"asset": "screenshot:embeddings/catalog-compatibility", "feature": "admin.models.hardware-tab.directml.remove", "relation": "shows", "origin": "auto", "rule": "string EmbHwDirectMlRemove"}
 {"asset": "screenshot:embeddings/catalog-compatibility", "feature": "admin.models.hardware-tab.error", "relation": "shows", "origin": "auto", "rule": "string TryAgain"}
+{"asset": "screenshot:embeddings/catalog-compatibility", "feature": "admin.models.hardware-tab.gpu-sessions", "relation": "shows", "origin": "auto", "rule": "string EmbHwSessions"}
 {"asset": "screenshot:embeddings/catalog-compatibility", "feature": "admin.models.hardware-tab.gpus.detect-again", "relation": "shows", "origin": "auto", "rule": "string EmbHwDetectAgain"}
 {"asset": "screenshot:embeddings/catalog-compatibility", "feature": "admin.models.hardware-tab.idle-unload", "relation": "shows", "origin": "auto", "rule": "string EmbHwIdle"}
+{"asset": "screenshot:embeddings/catalog-compatibility", "feature": "admin.models.hardware-tab.placement-plugins", "relation": "shows", "origin": "auto", "rule": "string EmbHwPlacement"}
+{"asset": "screenshot:embeddings/catalog-compatibility", "feature": "admin.models.hardware-tab.placement-plugins.strategy", "relation": "shows", "origin": "auto", "rule": "string EmbHwPlacementFor"}
 {"asset": "screenshot:embeddings/catalog-compatibility", "feature": "admin.models.hardware-tab.profiles.hardware", "relation": "shows", "origin": "auto", "rule": "string EmbHwFor"}
 {"asset": "screenshot:embeddings/catalog-compatibility", "feature": "admin.models.hardware-tab.profiles.load-now", "relation": "shows", "origin": "auto", "rule": "string EmbHwLoadNow"}
+{"asset": "screenshot:embeddings/catalog-compatibility", "feature": "admin.models.hardware-tab.profiles.re-embed", "relation": "shows", "origin": "auto", "rule": "string EmbHwMoveSpace"}
 {"asset": "screenshot:embeddings/catalog-compatibility", "feature": "admin.models.hardware-tab.profiles.unload", "relation": "shows", "origin": "auto", "rule": "string EmbHwUnload"}
+{"asset": "screenshot:embeddings/catalog-compatibility", "feature": "admin.models.hardware-tab.vector-consistency", "relation": "shows", "origin": "auto", "rule": "string EmbHwConsistency"}
+{"asset": "screenshot:embeddings/catalog-compatibility", "feature": "admin.models.hardware-tab.vector-consistency.policy", "relation": "shows", "origin": "auto", "rule": "string EmbHwPolicy"}
+{"asset": "screenshot:embeddings/catalog-compatibility", "feature": "admin.models.hardware-tab.vector-consistency.threshold", "relation": "shows", "origin": "auto", "rule": "string EmbHwThreshold"}
 {"asset": "screenshot:embeddings/catalog-compatibility", "feature": "admin.models.models-tab", "relation": "shows", "origin": "auto", "rule": "string EmbeddingTabModels"}
 {"asset": "screenshot:embeddings/catalog-compatibility", "feature": "admin.models.models-tab.catalog", "relation": "shows", "origin": "auto", "rule": "string ModelCatalog"}
 {"asset": "screenshot:embeddings/catalog-compatibility", "feature": "admin.models.models-tab.catalog.alternatives", "relation": "shows", "origin": "auto", "rule": "string ModelAlternatives"}
@@ -1682,11 +1689,18 @@
 {"asset": "screenshot:embeddings/hardware", "feature": "admin.models.hardware-tab.directml.license-dialog.install", "relation": "shows", "origin": "auto", "rule": "string EmbHwDirectMlInstall"}
 {"asset": "screenshot:embeddings/hardware", "feature": "admin.models.hardware-tab.directml.remove", "relation": "shows", "origin": "auto", "rule": "string EmbHwDirectMlRemove"}
 {"asset": "screenshot:embeddings/hardware", "feature": "admin.models.hardware-tab.error", "relation": "shows", "origin": "auto", "rule": "string TryAgain"}
+{"asset": "screenshot:embeddings/hardware", "feature": "admin.models.hardware-tab.gpu-sessions", "relation": "shows", "origin": "auto", "rule": "string EmbHwSessions"}
 {"asset": "screenshot:embeddings/hardware", "feature": "admin.models.hardware-tab.gpus.detect-again", "relation": "shows", "origin": "auto", "rule": "string EmbHwDetectAgain"}
 {"asset": "screenshot:embeddings/hardware", "feature": "admin.models.hardware-tab.idle-unload", "relation": "shows", "origin": "auto", "rule": "string EmbHwIdle"}
+{"asset": "screenshot:embeddings/hardware", "feature": "admin.models.hardware-tab.placement-plugins", "relation": "shows", "origin": "auto", "rule": "string EmbHwPlacement"}
+{"asset": "screenshot:embeddings/hardware", "feature": "admin.models.hardware-tab.placement-plugins.strategy", "relation": "shows", "origin": "auto", "rule": "string EmbHwPlacementFor"}
 {"asset": "screenshot:embeddings/hardware", "feature": "admin.models.hardware-tab.profiles.hardware", "relation": "shows", "origin": "auto", "rule": "string EmbHwFor"}
 {"asset": "screenshot:embeddings/hardware", "feature": "admin.models.hardware-tab.profiles.load-now", "relation": "shows", "origin": "auto", "rule": "string EmbHwLoadNow"}
+{"asset": "screenshot:embeddings/hardware", "feature": "admin.models.hardware-tab.profiles.re-embed", "relation": "shows", "origin": "auto", "rule": "string EmbHwMoveSpace"}
 {"asset": "screenshot:embeddings/hardware", "feature": "admin.models.hardware-tab.profiles.unload", "relation": "shows", "origin": "auto", "rule": "string EmbHwUnload"}
+{"asset": "screenshot:embeddings/hardware", "feature": "admin.models.hardware-tab.vector-consistency", "relation": "shows", "origin": "auto", "rule": "string EmbHwConsistency"}
+{"asset": "screenshot:embeddings/hardware", "feature": "admin.models.hardware-tab.vector-consistency.policy", "relation": "shows", "origin": "auto", "rule": "string EmbHwPolicy"}
+{"asset": "screenshot:embeddings/hardware", "feature": "admin.models.hardware-tab.vector-consistency.threshold", "relation": "shows", "origin": "auto", "rule": "string EmbHwThreshold"}
 {"asset": "screenshot:embeddings/hardware", "feature": "admin.models.models-tab", "relation": "shows", "origin": "auto", "rule": "string EmbeddingTabModels"}
 {"asset": "screenshot:embeddings/hardware", "feature": "admin.models.models-tab.catalog", "relation": "shows", "origin": "auto", "rule": "string ModelCatalog"}
 {"asset": "screenshot:embeddings/hardware", "feature": "admin.models.models-tab.catalog.alternatives", "relation": "shows", "origin": "auto", "rule": "string ModelAlternatives"}
@@ -1956,11 +1970,18 @@
 {"asset": "screenshot:embeddings/license", "feature": "admin.models.hardware-tab.directml.license-dialog.install", "relation": "shows", "origin": "auto", "rule": "string EmbHwDirectMlInstall"}
 {"asset": "screenshot:embeddings/license", "feature": "admin.models.hardware-tab.directml.remove", "relation": "shows", "origin": "auto", "rule": "string EmbHwDirectMlRemove"}
 {"asset": "screenshot:embeddings/license", "feature": "admin.models.hardware-tab.error", "relation": "shows", "origin": "auto", "rule": "string TryAgain"}
+{"asset": "screenshot:embeddings/license", "feature": "admin.models.hardware-tab.gpu-sessions", "relation": "shows", "origin": "auto", "rule": "string EmbHwSessions"}
 {"asset": "screenshot:embeddings/license", "feature": "admin.models.hardware-tab.gpus.detect-again", "relation": "shows", "origin": "auto", "rule": "string EmbHwDetectAgain"}
 {"asset": "screenshot:embeddings/license", "feature": "admin.models.hardware-tab.idle-unload", "relation": "shows", "origin": "auto", "rule": "string EmbHwIdle"}
+{"asset": "screenshot:embeddings/license", "feature": "admin.models.hardware-tab.placement-plugins", "relation": "shows", "origin": "auto", "rule": "string EmbHwPlacement"}
+{"asset": "screenshot:embeddings/license", "feature": "admin.models.hardware-tab.placement-plugins.strategy", "relation": "shows", "origin": "auto", "rule": "string EmbHwPlacementFor"}
 {"asset": "screenshot:embeddings/license", "feature": "admin.models.hardware-tab.profiles.hardware", "relation": "shows", "origin": "auto", "rule": "string EmbHwFor"}
 {"asset": "screenshot:embeddings/license", "feature": "admin.models.hardware-tab.profiles.load-now", "relation": "shows", "origin": "auto", "rule": "string EmbHwLoadNow"}
+{"asset": "screenshot:embeddings/license", "feature": "admin.models.hardware-tab.profiles.re-embed", "relation": "shows", "origin": "auto", "rule": "string EmbHwMoveSpace"}
 {"asset": "screenshot:embeddings/license", "feature": "admin.models.hardware-tab.profiles.unload", "relation": "shows", "origin": "auto", "rule": "string EmbHwUnload"}
+{"asset": "screenshot:embeddings/license", "feature": "admin.models.hardware-tab.vector-consistency", "relation": "shows", "origin": "auto", "rule": "string EmbHwConsistency"}
+{"asset": "screenshot:embeddings/license", "feature": "admin.models.hardware-tab.vector-consistency.policy", "relation": "shows", "origin": "auto", "rule": "string EmbHwPolicy"}
+{"asset": "screenshot:embeddings/license", "feature": "admin.models.hardware-tab.vector-consistency.threshold", "relation": "shows", "origin": "auto", "rule": "string EmbHwThreshold"}
 {"asset": "screenshot:embeddings/license", "feature": "admin.models.models-tab", "relation": "shows", "origin": "auto", "rule": "string EmbeddingTabModels"}
 {"asset": "screenshot:embeddings/license", "feature": "admin.models.models-tab.catalog", "relation": "shows", "origin": "auto", "rule": "string ModelCatalog"}
 {"asset": "screenshot:embeddings/license", "feature": "admin.models.models-tab.catalog.alternatives", "relation": "shows", "origin": "auto", "rule": "string ModelAlternatives"}
@@ -2049,11 +2070,18 @@
 {"asset": "screenshot:embeddings/live-usage", "feature": "admin.models.hardware-tab.directml.license-dialog.install", "relation": "shows", "origin": "auto", "rule": "string EmbHwDirectMlInstall"}
 {"asset": "screenshot:embeddings/live-usage", "feature": "admin.models.hardware-tab.directml.remove", "relation": "shows", "origin": "auto", "rule": "string EmbHwDirectMlRemove"}
 {"asset": "screenshot:embeddings/live-usage", "feature": "admin.models.hardware-tab.error", "relation": "shows", "origin": "auto", "rule": "string TryAgain"}
+{"asset": "screenshot:embeddings/live-usage", "feature": "admin.models.hardware-tab.gpu-sessions", "relation": "shows", "origin": "auto", "rule": "string EmbHwSessions"}
 {"asset": "screenshot:embeddings/live-usage", "feature": "admin.models.hardware-tab.gpus.detect-again", "relation": "shows", "origin": "auto", "rule": "string EmbHwDetectAgain"}
 {"asset": "screenshot:embeddings/live-usage", "feature": "admin.models.hardware-tab.idle-unload", "relation": "shows", "origin": "auto", "rule": "string EmbHwIdle"}
+{"asset": "screenshot:embeddings/live-usage", "feature": "admin.models.hardware-tab.placement-plugins", "relation": "shows", "origin": "auto", "rule": "string EmbHwPlacement"}
+{"asset": "screenshot:embeddings/live-usage", "feature": "admin.models.hardware-tab.placement-plugins.strategy", "relation": "shows", "origin": "auto", "rule": "string EmbHwPlacementFor"}
 {"asset": "screenshot:embeddings/live-usage", "feature": "admin.models.hardware-tab.profiles.hardware", "relation": "shows", "origin": "auto", "rule": "string EmbHwFor"}
 {"asset": "screenshot:embeddings/live-usage", "feature": "admin.models.hardware-tab.profiles.load-now", "relation": "shows", "origin": "auto", "rule": "string EmbHwLoadNow"}
+{"asset": "screenshot:embeddings/live-usage", "feature": "admin.models.hardware-tab.profiles.re-embed", "relation": "shows", "origin": "auto", "rule": "string EmbHwMoveSpace"}
 {"asset": "screenshot:embeddings/live-usage", "feature": "admin.models.hardware-tab.profiles.unload", "relation": "shows", "origin": "auto", "rule": "string EmbHwUnload"}
+{"asset": "screenshot:embeddings/live-usage", "feature": "admin.models.hardware-tab.vector-consistency", "relation": "shows", "origin": "auto", "rule": "string EmbHwConsistency"}
+{"asset": "screenshot:embeddings/live-usage", "feature": "admin.models.hardware-tab.vector-consistency.policy", "relation": "shows", "origin": "auto", "rule": "string EmbHwPolicy"}
+{"asset": "screenshot:embeddings/live-usage", "feature": "admin.models.hardware-tab.vector-consistency.threshold", "relation": "shows", "origin": "auto", "rule": "string EmbHwThreshold"}
 {"asset": "screenshot:embeddings/live-usage", "feature": "admin.models.models-tab", "relation": "shows", "origin": "auto", "rule": "string EmbeddingTabModels"}
 {"asset": "screenshot:embeddings/live-usage", "feature": "admin.models.models-tab.catalog", "relation": "shows", "origin": "auto", "rule": "string ModelCatalog"}
 {"asset": "screenshot:embeddings/live-usage", "feature": "admin.models.models-tab.catalog.alternatives", "relation": "shows", "origin": "auto", "rule": "string ModelAlternatives"}
@@ -2142,11 +2170,18 @@
 {"asset": "screenshot:embeddings/model-card", "feature": "admin.models.hardware-tab.directml.license-dialog.install", "relation": "shows", "origin": "auto", "rule": "string EmbHwDirectMlInstall"}
 {"asset": "screenshot:embeddings/model-card", "feature": "admin.models.hardware-tab.directml.remove", "relation": "shows", "origin": "auto", "rule": "string EmbHwDirectMlRemove"}
 {"asset": "screenshot:embeddings/model-card", "feature": "admin.models.hardware-tab.error", "relation": "shows", "origin": "auto", "rule": "string TryAgain"}
+{"asset": "screenshot:embeddings/model-card", "feature": "admin.models.hardware-tab.gpu-sessions", "relation": "shows", "origin": "auto", "rule": "string EmbHwSessions"}
 {"asset": "screenshot:embeddings/model-card", "feature": "admin.models.hardware-tab.gpus.detect-again", "relation": "shows", "origin": "auto", "rule": "string EmbHwDetectAgain"}
 {"asset": "screenshot:embeddings/model-card", "feature": "admin.models.hardware-tab.idle-unload", "relation": "shows", "origin": "auto", "rule": "string EmbHwIdle"}
+{"asset": "screenshot:embeddings/model-card", "feature": "admin.models.hardware-tab.placement-plugins", "relation": "shows", "origin": "auto", "rule": "string EmbHwPlacement"}
+{"asset": "screenshot:embeddings/model-card", "feature": "admin.models.hardware-tab.placement-plugins.strategy", "relation": "shows", "origin": "auto", "rule": "string EmbHwPlacementFor"}
 {"asset": "screenshot:embeddings/model-card", "feature": "admin.models.hardware-tab.profiles.hardware", "relation": "shows", "origin": "auto", "rule": "string EmbHwFor"}
 {"asset": "screenshot:embeddings/model-card", "feature": "admin.models.hardware-tab.profiles.load-now", "relation": "shows", "origin": "auto", "rule": "string EmbHwLoadNow"}
+{"asset": "screenshot:embeddings/model-card", "feature": "admin.models.hardware-tab.profiles.re-embed", "relation": "shows", "origin": "auto", "rule": "string EmbHwMoveSpace"}
 {"asset": "screenshot:embeddings/model-card", "feature": "admin.models.hardware-tab.profiles.unload", "relation": "shows", "origin": "auto", "rule": "string EmbHwUnload"}
+{"asset": "screenshot:embeddings/model-card", "feature": "admin.models.hardware-tab.vector-consistency", "relation": "shows", "origin": "auto", "rule": "string EmbHwConsistency"}
+{"asset": "screenshot:embeddings/model-card", "feature": "admin.models.hardware-tab.vector-consistency.policy", "relation": "shows", "origin": "auto", "rule": "string EmbHwPolicy"}
+{"asset": "screenshot:embeddings/model-card", "feature": "admin.models.hardware-tab.vector-consistency.threshold", "relation": "shows", "origin": "auto", "rule": "string EmbHwThreshold"}
 {"asset": "screenshot:embeddings/model-card", "feature": "admin.models.models-tab", "relation": "shows", "origin": "auto", "rule": "string EmbeddingTabModels"}
 {"asset": "screenshot:embeddings/model-card", "feature": "admin.models.models-tab.catalog", "relation": "shows", "origin": "auto", "rule": "string ModelCatalog"}
 {"asset": "screenshot:embeddings/model-card", "feature": "admin.models.models-tab.catalog.alternatives", "relation": "shows", "origin": "auto", "rule": "string ModelAlternatives"}
@@ -2235,11 +2270,18 @@
 {"asset": "screenshot:embeddings/page", "feature": "admin.models.hardware-tab.directml.license-dialog.install", "relation": "shows", "origin": "auto", "rule": "string EmbHwDirectMlInstall"}
 {"asset": "screenshot:embeddings/page", "feature": "admin.models.hardware-tab.directml.remove", "relation": "shows", "origin": "auto", "rule": "string EmbHwDirectMlRemove"}
 {"asset": "screenshot:embeddings/page", "feature": "admin.models.hardware-tab.error", "relation": "shows", "origin": "auto", "rule": "string TryAgain"}
+{"asset": "screenshot:embeddings/page", "feature": "admin.models.hardware-tab.gpu-sessions", "relation": "shows", "origin": "auto", "rule": "string EmbHwSessions"}
 {"asset": "screenshot:embeddings/page", "feature": "admin.models.hardware-tab.gpus.detect-again", "relation": "shows", "origin": "auto", "rule": "string EmbHwDetectAgain"}
 {"asset": "screenshot:embeddings/page", "feature": "admin.models.hardware-tab.idle-unload", "relation": "shows", "origin": "auto", "rule": "string EmbHwIdle"}
+{"asset": "screenshot:embeddings/page", "feature": "admin.models.hardware-tab.placement-plugins", "relation": "shows", "origin": "auto", "rule": "string EmbHwPlacement"}
+{"asset": "screenshot:embeddings/page", "feature": "admin.models.hardware-tab.placement-plugins.strategy", "relation": "shows", "origin": "auto", "rule": "string EmbHwPlacementFor"}
 {"asset": "screenshot:embeddings/page", "feature": "admin.models.hardware-tab.profiles.hardware", "relation": "shows", "origin": "auto", "rule": "string EmbHwFor"}
 {"asset": "screenshot:embeddings/page", "feature": "admin.models.hardware-tab.profiles.load-now", "relation": "shows", "origin": "auto", "rule": "string EmbHwLoadNow"}
+{"asset": "screenshot:embeddings/page", "feature": "admin.models.hardware-tab.profiles.re-embed", "relation": "shows", "origin": "auto", "rule": "string EmbHwMoveSpace"}
 {"asset": "screenshot:embeddings/page", "feature": "admin.models.hardware-tab.profiles.unload", "relation": "shows", "origin": "auto", "rule": "string EmbHwUnload"}
+{"asset": "screenshot:embeddings/page", "feature": "admin.models.hardware-tab.vector-consistency", "relation": "shows", "origin": "auto", "rule": "string EmbHwConsistency"}
+{"asset": "screenshot:embeddings/page", "feature": "admin.models.hardware-tab.vector-consistency.policy", "relation": "shows", "origin": "auto", "rule": "string EmbHwPolicy"}
+{"asset": "screenshot:embeddings/page", "feature": "admin.models.hardware-tab.vector-consistency.threshold", "relation": "shows", "origin": "auto", "rule": "string EmbHwThreshold"}
 {"asset": "screenshot:embeddings/page", "feature": "admin.models.models-tab", "relation": "shows", "origin": "auto", "rule": "string EmbeddingTabModels"}
 {"asset": "screenshot:embeddings/page", "feature": "admin.models.models-tab.catalog", "relation": "shows", "origin": "auto", "rule": "string ModelCatalog"}
 {"asset": "screenshot:embeddings/page", "feature": "admin.models.models-tab.catalog.alternatives", "relation": "shows", "origin": "auto", "rule": "string ModelAlternatives"}
@@ -2329,11 +2371,18 @@
 {"asset": "screenshot:embeddings/profile-editor", "feature": "admin.models.hardware-tab.directml.license-dialog.install", "relation": "shows", "origin": "auto", "rule": "string EmbHwDirectMlInstall"}
 {"asset": "screenshot:embeddings/profile-editor", "feature": "admin.models.hardware-tab.directml.remove", "relation": "shows", "origin": "auto", "rule": "string EmbHwDirectMlRemove"}
 {"asset": "screenshot:embeddings/profile-editor", "feature": "admin.models.hardware-tab.error", "relation": "shows", "origin": "auto", "rule": "string TryAgain"}
+{"asset": "screenshot:embeddings/profile-editor", "feature": "admin.models.hardware-tab.gpu-sessions", "relation": "shows", "origin": "auto", "rule": "string EmbHwSessions"}
 {"asset": "screenshot:embeddings/profile-editor", "feature": "admin.models.hardware-tab.gpus.detect-again", "relation": "shows", "origin": "auto", "rule": "string EmbHwDetectAgain"}
 {"asset": "screenshot:embeddings/profile-editor", "feature": "admin.models.hardware-tab.idle-unload", "relation": "shows", "origin": "auto", "rule": "string EmbHwIdle"}
+{"asset": "screenshot:embeddings/profile-editor", "feature": "admin.models.hardware-tab.placement-plugins", "relation": "shows", "origin": "auto", "rule": "string EmbHwPlacement"}
+{"asset": "screenshot:embeddings/profile-editor", "feature": "admin.models.hardware-tab.placement-plugins.strategy", "relation": "shows", "origin": "auto", "rule": "string EmbHwPlacementFor"}
 {"asset": "screenshot:embeddings/profile-editor", "feature": "admin.models.hardware-tab.profiles.hardware", "relation": "shows", "origin": "auto", "rule": "string EmbHwFor"}
 {"asset": "screenshot:embeddings/profile-editor", "feature": "admin.models.hardware-tab.profiles.load-now", "relation": "shows", "origin": "auto", "rule": "string EmbHwLoadNow"}
+{"asset": "screenshot:embeddings/profile-editor", "feature": "admin.models.hardware-tab.profiles.re-embed", "relation": "shows", "origin": "auto", "rule": "string EmbHwMoveSpace"}
 {"asset": "screenshot:embeddings/profile-editor", "feature": "admin.models.hardware-tab.profiles.unload", "relation": "shows", "origin": "auto", "rule": "string EmbHwUnload"}
+{"asset": "screenshot:embeddings/profile-editor", "feature": "admin.models.hardware-tab.vector-consistency", "relation": "shows", "origin": "auto", "rule": "string EmbHwConsistency"}
+{"asset": "screenshot:embeddings/profile-editor", "feature": "admin.models.hardware-tab.vector-consistency.policy", "relation": "shows", "origin": "auto", "rule": "string EmbHwPolicy"}
+{"asset": "screenshot:embeddings/profile-editor", "feature": "admin.models.hardware-tab.vector-consistency.threshold", "relation": "shows", "origin": "auto", "rule": "string EmbHwThreshold"}
 {"asset": "screenshot:embeddings/profile-editor", "feature": "admin.models.models-tab", "relation": "shows", "origin": "auto", "rule": "string EmbeddingTabModels"}
 {"asset": "screenshot:embeddings/profile-editor", "feature": "admin.models.models-tab.catalog", "relation": "shows", "origin": "auto", "rule": "string ModelCatalog"}
 {"asset": "screenshot:embeddings/profile-editor", "feature": "admin.models.models-tab.catalog.alternatives", "relation": "shows", "origin": "auto", "rule": "string ModelAlternatives"}
@@ -2422,11 +2471,18 @@
 {"asset": "screenshot:embeddings/profiles", "feature": "admin.models.hardware-tab.directml.license-dialog.install", "relation": "shows", "origin": "auto", "rule": "string EmbHwDirectMlInstall"}
 {"asset": "screenshot:embeddings/profiles", "feature": "admin.models.hardware-tab.directml.remove", "relation": "shows", "origin": "auto", "rule": "string EmbHwDirectMlRemove"}
 {"asset": "screenshot:embeddings/profiles", "feature": "admin.models.hardware-tab.error", "relation": "shows", "origin": "auto", "rule": "string TryAgain"}
+{"asset": "screenshot:embeddings/profiles", "feature": "admin.models.hardware-tab.gpu-sessions", "relation": "shows", "origin": "auto", "rule": "string EmbHwSessions"}
 {"asset": "screenshot:embeddings/profiles", "feature": "admin.models.hardware-tab.gpus.detect-again", "relation": "shows", "origin": "auto", "rule": "string EmbHwDetectAgain"}
 {"asset": "screenshot:embeddings/profiles", "feature": "admin.models.hardware-tab.idle-unload", "relation": "shows", "origin": "auto", "rule": "string EmbHwIdle"}
+{"asset": "screenshot:embeddings/profiles", "feature": "admin.models.hardware-tab.placement-plugins", "relation": "shows", "origin": "auto", "rule": "string EmbHwPlacement"}
+{"asset": "screenshot:embeddings/profiles", "feature": "admin.models.hardware-tab.placement-plugins.strategy", "relation": "shows", "origin": "auto", "rule": "string EmbHwPlacementFor"}
 {"asset": "screenshot:embeddings/profiles", "feature": "admin.models.hardware-tab.profiles.hardware", "relation": "shows", "origin": "auto", "rule": "string EmbHwFor"}
 {"asset": "screenshot:embeddings/profiles", "feature": "admin.models.hardware-tab.profiles.load-now", "relation": "shows", "origin": "auto", "rule": "string EmbHwLoadNow"}
+{"asset": "screenshot:embeddings/profiles", "feature": "admin.models.hardware-tab.profiles.re-embed", "relation": "shows", "origin": "auto", "rule": "string EmbHwMoveSpace"}
 {"asset": "screenshot:embeddings/profiles", "feature": "admin.models.hardware-tab.profiles.unload", "relation": "shows", "origin": "auto", "rule": "string EmbHwUnload"}
+{"asset": "screenshot:embeddings/profiles", "feature": "admin.models.hardware-tab.vector-consistency", "relation": "shows", "origin": "auto", "rule": "string EmbHwConsistency"}
+{"asset": "screenshot:embeddings/profiles", "feature": "admin.models.hardware-tab.vector-consistency.policy", "relation": "shows", "origin": "auto", "rule": "string EmbHwPolicy"}
+{"asset": "screenshot:embeddings/profiles", "feature": "admin.models.hardware-tab.vector-consistency.threshold", "relation": "shows", "origin": "auto", "rule": "string EmbHwThreshold"}
 {"asset": "screenshot:embeddings/profiles", "feature": "admin.models.models-tab", "relation": "shows", "origin": "auto", "rule": "string EmbeddingTabModels"}
 {"asset": "screenshot:embeddings/profiles", "feature": "admin.models.models-tab.catalog", "relation": "shows", "origin": "auto", "rule": "string ModelCatalog"}
 {"asset": "screenshot:embeddings/profiles", "feature": "admin.models.models-tab.catalog.alternatives", "relation": "shows", "origin": "auto", "rule": "string ModelAlternatives"}
@@ -2543,11 +2599,18 @@
 {"asset": "screenshot:embeddings/use-model", "feature": "admin.models.hardware-tab.directml.license-dialog.install", "relation": "shows", "origin": "auto", "rule": "string EmbHwDirectMlInstall"}
 {"asset": "screenshot:embeddings/use-model", "feature": "admin.models.hardware-tab.directml.remove", "relation": "shows", "origin": "auto", "rule": "string EmbHwDirectMlRemove"}
 {"asset": "screenshot:embeddings/use-model", "feature": "admin.models.hardware-tab.error", "relation": "shows", "origin": "auto", "rule": "string TryAgain"}
+{"asset": "screenshot:embeddings/use-model", "feature": "admin.models.hardware-tab.gpu-sessions", "relation": "shows", "origin": "auto", "rule": "string EmbHwSessions"}
 {"asset": "screenshot:embeddings/use-model", "feature": "admin.models.hardware-tab.gpus.detect-again", "relation": "shows", "origin": "auto", "rule": "string EmbHwDetectAgain"}
 {"asset": "screenshot:embeddings/use-model", "feature": "admin.models.hardware-tab.idle-unload", "relation": "shows", "origin": "auto", "rule": "string EmbHwIdle"}
+{"asset": "screenshot:embeddings/use-model", "feature": "admin.models.hardware-tab.placement-plugins", "relation": "shows", "origin": "auto", "rule": "string EmbHwPlacement"}
+{"asset": "screenshot:embeddings/use-model", "feature": "admin.models.hardware-tab.placement-plugins.strategy", "relation": "shows", "origin": "auto", "rule": "string EmbHwPlacementFor"}
 {"asset": "screenshot:embeddings/use-model", "feature": "admin.models.hardware-tab.profiles.hardware", "relation": "shows", "origin": "auto", "rule": "string EmbHwFor"}
 {"asset": "screenshot:embeddings/use-model", "feature": "admin.models.hardware-tab.profiles.load-now", "relation": "shows", "origin": "auto", "rule": "string EmbHwLoadNow"}
+{"asset": "screenshot:embeddings/use-model", "feature": "admin.models.hardware-tab.profiles.re-embed", "relation": "shows", "origin": "auto", "rule": "string EmbHwMoveSpace"}
 {"asset": "screenshot:embeddings/use-model", "feature": "admin.models.hardware-tab.profiles.unload", "relation": "shows", "origin": "auto", "rule": "string EmbHwUnload"}
+{"asset": "screenshot:embeddings/use-model", "feature": "admin.models.hardware-tab.vector-consistency", "relation": "shows", "origin": "auto", "rule": "string EmbHwConsistency"}
+{"asset": "screenshot:embeddings/use-model", "feature": "admin.models.hardware-tab.vector-consistency.policy", "relation": "shows", "origin": "auto", "rule": "string EmbHwPolicy"}
+{"asset": "screenshot:embeddings/use-model", "feature": "admin.models.hardware-tab.vector-consistency.threshold", "relation": "shows", "origin": "auto", "rule": "string EmbHwThreshold"}
 {"asset": "screenshot:embeddings/use-model", "feature": "admin.models.models-tab", "relation": "shows", "origin": "auto", "rule": "string EmbeddingTabModels"}
 {"asset": "screenshot:embeddings/use-model", "feature": "admin.models.models-tab.catalog", "relation": "shows", "origin": "auto", "rule": "string ModelCatalog"}
 {"asset": "screenshot:embeddings/use-model", "feature": "admin.models.models-tab.catalog.alternatives", "relation": "shows", "origin": "auto", "rule": "string ModelAlternatives"}
@@ -6725,11 +6788,18 @@
 {"asset": "video:intro-animated", "feature": "admin.models.hardware-tab.directml.license-dialog.install", "relation": "shows", "origin": "auto", "rule": "via screenshot:embeddings/hardware"}
 {"asset": "video:intro-animated", "feature": "admin.models.hardware-tab.directml.remove", "relation": "shows", "origin": "auto", "rule": "via screenshot:embeddings/hardware"}
 {"asset": "video:intro-animated", "feature": "admin.models.hardware-tab.error", "relation": "shows", "origin": "auto", "rule": "via screenshot:embeddings/hardware"}
+{"asset": "video:intro-animated", "feature": "admin.models.hardware-tab.gpu-sessions", "relation": "shows", "origin": "auto", "rule": "via screenshot:embeddings/hardware"}
 {"asset": "video:intro-animated", "feature": "admin.models.hardware-tab.gpus.detect-again", "relation": "shows", "origin": "auto", "rule": "via screenshot:embeddings/hardware"}
 {"asset": "video:intro-animated", "feature": "admin.models.hardware-tab.idle-unload", "relation": "shows", "origin": "auto", "rule": "via screenshot:embeddings/hardware"}
+{"asset": "video:intro-animated", "feature": "admin.models.hardware-tab.placement-plugins", "relation": "shows", "origin": "auto", "rule": "via screenshot:embeddings/hardware"}
+{"asset": "video:intro-animated", "feature": "admin.models.hardware-tab.placement-plugins.strategy", "relation": "shows", "origin": "auto", "rule": "via screenshot:embeddings/hardware"}
 {"asset": "video:intro-animated", "feature": "admin.models.hardware-tab.profiles.hardware", "relation": "shows", "origin": "auto", "rule": "via screenshot:embeddings/hardware"}
 {"asset": "video:intro-animated", "feature": "admin.models.hardware-tab.profiles.load-now", "relation": "shows", "origin": "auto", "rule": "via screenshot:embeddings/hardware"}
+{"asset": "video:intro-animated", "feature": "admin.models.hardware-tab.profiles.re-embed", "relation": "shows", "origin": "auto", "rule": "via screenshot:embeddings/hardware"}
 {"asset": "video:intro-animated", "feature": "admin.models.hardware-tab.profiles.unload", "relation": "shows", "origin": "auto", "rule": "via screenshot:embeddings/hardware"}
+{"asset": "video:intro-animated", "feature": "admin.models.hardware-tab.vector-consistency", "relation": "shows", "origin": "auto", "rule": "via screenshot:embeddings/hardware"}
+{"asset": "video:intro-animated", "feature": "admin.models.hardware-tab.vector-consistency.policy", "relation": "shows", "origin": "auto", "rule": "via screenshot:embeddings/hardware"}
+{"asset": "video:intro-animated", "feature": "admin.models.hardware-tab.vector-consistency.threshold", "relation": "shows", "origin": "auto", "rule": "via screenshot:embeddings/hardware"}
 {"asset": "video:intro-animated", "feature": "admin.models.models-tab", "relation": "shows", "origin": "auto", "rule": "via screenshot:embeddings/hardware"}
 {"asset": "video:intro-animated", "feature": "admin.models.models-tab.catalog", "relation": "shows", "origin": "auto", "rule": "via screenshot:embeddings/hardware"}
 {"asset": "video:intro-animated", "feature": "admin.models.models-tab.catalog.alternatives", "relation": "shows", "origin": "auto", "rule": "via screenshot:embeddings/hardware"}
@@ -7158,11 +7228,18 @@
 {"asset": "video:intro-footage", "feature": "admin.models.hardware-tab.directml.license-dialog.install", "relation": "shows", "origin": "auto", "rule": "records or recreates src/ContextIndex.Web/Components/Pages/Admin/ModelsPage.razor"}
 {"asset": "video:intro-footage", "feature": "admin.models.hardware-tab.directml.remove", "relation": "shows", "origin": "auto", "rule": "records or recreates src/ContextIndex.Web/Components/Pages/Admin/ModelsPage.razor"}
 {"asset": "video:intro-footage", "feature": "admin.models.hardware-tab.error", "relation": "shows", "origin": "auto", "rule": "records or recreates src/ContextIndex.Web/Components/Pages/Admin/ModelsPage.razor"}
+{"asset": "video:intro-footage", "feature": "admin.models.hardware-tab.gpu-sessions", "relation": "shows", "origin": "auto", "rule": "records or recreates src/ContextIndex.Web/Components/Pages/Admin/ModelsPage.razor"}
 {"asset": "video:intro-footage", "feature": "admin.models.hardware-tab.gpus.detect-again", "relation": "shows", "origin": "auto", "rule": "records or recreates src/ContextIndex.Web/Components/Pages/Admin/ModelsPage.razor"}
 {"asset": "video:intro-footage", "feature": "admin.models.hardware-tab.idle-unload", "relation": "shows", "origin": "auto", "rule": "records or recreates src/ContextIndex.Web/Components/Pages/Admin/ModelsPage.razor"}
+{"asset": "video:intro-footage", "feature": "admin.models.hardware-tab.placement-plugins", "relation": "shows", "origin": "auto", "rule": "records or recreates src/ContextIndex.Web/Components/Pages/Admin/ModelsPage.razor"}
+{"asset": "video:intro-footage", "feature": "admin.models.hardware-tab.placement-plugins.strategy", "relation": "shows", "origin": "auto", "rule": "records or recreates src/ContextIndex.Web/Components/Pages/Admin/ModelsPage.razor"}
 {"asset": "video:intro-footage", "feature": "admin.models.hardware-tab.profiles.hardware", "relation": "shows", "origin": "auto", "rule": "records or recreates src/ContextIndex.Web/Components/Pages/Admin/ModelsPage.razor"}
 {"asset": "video:intro-footage", "feature": "admin.models.hardware-tab.profiles.load-now", "relation": "shows", "origin": "auto", "rule": "records or recreates src/ContextIndex.Web/Components/Pages/Admin/ModelsPage.razor"}
+{"asset": "video:intro-footage", "feature": "admin.models.hardware-tab.profiles.re-embed", "relation": "shows", "origin": "auto", "rule": "records or recreates src/ContextIndex.Web/Components/Pages/Admin/ModelsPage.razor"}
 {"asset": "video:intro-footage", "feature": "admin.models.hardware-tab.profiles.unload", "relation": "shows", "origin": "auto", "rule": "records or recreates src/ContextIndex.Web/Components/Pages/Admin/ModelsPage.razor"}
+{"asset": "video:intro-footage", "feature": "admin.models.hardware-tab.vector-consistency", "relation": "shows", "origin": "auto", "rule": "records or recreates src/ContextIndex.Web/Components/Pages/Admin/ModelsPage.razor"}
+{"asset": "video:intro-footage", "feature": "admin.models.hardware-tab.vector-consistency.policy", "relation": "shows", "origin": "auto", "rule": "records or recreates src/ContextIndex.Web/Components/Pages/Admin/ModelsPage.razor"}
+{"asset": "video:intro-footage", "feature": "admin.models.hardware-tab.vector-consistency.threshold", "relation": "shows", "origin": "auto", "rule": "records or recreates src/ContextIndex.Web/Components/Pages/Admin/ModelsPage.razor"}
 {"asset": "video:intro-footage", "feature": "admin.models.models-tab", "relation": "shows", "origin": "auto", "rule": "records or recreates src/ContextIndex.Web/Components/Pages/Admin/ModelsPage.razor"}
 {"asset": "video:intro-footage", "feature": "admin.models.models-tab.catalog", "relation": "shows", "origin": "auto", "rule": "records or recreates src/ContextIndex.Web/Components/Pages/Admin/ModelsPage.razor"}
 {"asset": "video:intro-footage", "feature": "admin.models.models-tab.catalog.alternatives", "relation": "shows", "origin": "auto", "rule": "records or recreates src/ContextIndex.Web/Components/Pages/Admin/ModelsPage.razor"}

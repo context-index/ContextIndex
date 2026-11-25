@@ -14,7 +14,7 @@ namespace ContextIndex.Infrastructure.Storage;
 /// concurrency and merge the results. Rankings of different databases are merged by rank (reciprocal-rank fusion), never by
 /// comparing raw BM25/ts_rank or vector scores of different engines. Rows are only returned from a project's active database.
 /// </summary>
-public sealed class KnowledgeStoreRouter(
+public sealed partial class KnowledgeStoreRouter(
     SharedKnowledgeStore shared,
     StorageCatalog catalog,
     KnowledgeStorePool pool,

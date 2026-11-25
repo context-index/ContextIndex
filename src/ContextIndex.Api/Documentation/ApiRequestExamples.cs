@@ -239,6 +239,27 @@ public static class ApiRequestExamples
             new("never", "Never unload automatically", new SetEmbeddingIdleUnloadRequest(0)),
             new("default", "Use the configured default", new SetEmbeddingIdleUnloadRequest(null)),
         ],
+        [typeof(SetEmbeddingConsistencyRequest)] =
+        [
+            new("pause", "Pause and notify (the default)", new SetEmbeddingConsistencyRequest("pause", null)),
+            new("switch", "Switch the vector space, stricter threshold", new SetEmbeddingConsistencyRequest("switch-space", 0.9999)),
+        ],
+        [typeof(SetEmbeddingSessionsRequest)] =
+        [
+            new("automatic", "Automatic", new SetEmbeddingSessionsRequest(null)),
+            new("four", "Four sessions per GPU", new SetEmbeddingSessionsRequest(4)),
+        ],
+        [typeof(SetEmbeddingPlacementRequest)] =
+        [
+            new("builtin", "The built-in placement", new SetEmbeddingPlacementRequest(null, null)),
+            new("plugin", "A plugin's strategy with its settings",
+                new SetEmbeddingPlacementRequest("acme.gpu/embedding-replicas", new Dictionary<string, string> { ["gpus"] = "uuid:4f0c2a1e9b7d4c3a8e6f5d2b1a0c9e8d" })),
+        ],
+        [typeof(SwitchEmbeddingVectorSpaceRequest)] =
+        [
+            new("cpu", "Re-embed on the CPU", new SwitchEmbeddingVectorSpaceRequest("cpu")),
+            new("gpu", "Re-embed on a GPU", new SwitchEmbeddingVectorSpaceRequest("gpu:uuid:4f0c2a1e9b7d4c3a8e6f5d2b1a0c9e8d")),
+        ],
         [typeof(InstallDirectMlRequest)] =
         [
             new("accept", "Accept the license shown by the download", new InstallDirectMlRequest(true, "4e1f8a7b2c9d0e3f5a6b7c8d9e0f1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f")),

@@ -450,7 +450,8 @@ public static partial class ApiParameterCatalog
         // ------------------------------------------------------------------ administration
         new()
         {
-            Name = "id", In = "path", Routes = ["api/v1/admin/embedding-profiles/{id}", "api/v1/admin/embedding-hardware/profiles/{id}", "api/v1/admin/embedding-hardware/profiles/{id}/unload"],
+            Name = "id", In = "path", Routes = ["api/v1/admin/embedding-profiles/{id}", "api/v1/admin/embedding-hardware/profiles/{id}", "api/v1/admin/embedding-hardware/profiles/{id}/unload",
+                "api/v1/admin/embedding-hardware/profiles/{id}/placement", "api/v1/admin/embedding-hardware/profiles/{id}/vector-space"],
             Description = "Embedding profile id (default is the system default profile).",
             Examples = [new("default", "The default profile", "default"), new("custom", "A custom profile", "bge-m3-1024")],
         },

@@ -77,7 +77,9 @@ public sealed class EmbeddingService(IServiceScopeFactory scopeFactory, IEnumera
         var db = scope.ServiceProvider.GetRequiredService<ContextIndexDbContext>();
         var all = await profiles.ListAsync(cancellationToken);
         var used = await db.Projects.AsNoTracking().Where(p => p.EmbeddingProfileId != null).Select(p => p.EmbeddingProfileId!).Distinct().ToListAsync(cancellationToken);
-        return all.Where(p => p.Enabled && (p.IsDefault || used.Contains(p.Id))).Select(p => p.ModelKey).Distinct().ToList();
+        // The vector spaces a profile switched away from keep their vectors for a while (switching back reuses them).
+        var retained = scope.ServiceProvider.GetService<EmbeddingVectorGuard>()?.RetainedKeys() ?? [];
+        return all.Where(p => p.Enabled && (p.IsDefault || used.Contains(p.Id))).Select(p => p.ModelKey).Concat(retained).Distinct().ToList();
     }
 
     /// <summary>The provider instance of a profile when one was created (nothing is created or loaded).</summary>

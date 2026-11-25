@@ -192,6 +192,16 @@ public static partial class AuditActions
         new("embedding-hardware.directml-installed", "The DirectML redistributable was installed into the data directory after its licence was accepted (package, hash, licence hash)."),
         new("embedding-hardware.directml-removed", "The DirectML redistributable (or its waiting download) was removed from the data directory."),
         new("embedding-hardware.fell-back", "A local embedding model could not use the GPU it was given (missing, too little memory, the chat models on it need its memory, loading or the GPU failed) and runs elsewhere."),
+        new("embedding-hardware.consistency-changed", "The vector-space fallback policy (pause, continue-mark, switch-space) or the consistency threshold of local embedding models was changed (old → new)."),
+        new("embedding-hardware.sessions-changed", "The ONNX Runtime sessions per GPU of local embedding models were changed (automatic or 1-4: old → new)."),
+        new("embedding-hardware.placement-strategy-changed", "The embedding placement strategy of a local embedding profile was changed (built in or a plugin's, with its settings: old → new)."),
+        new("embedding-hardware.placement-fell-back", "A profile's embedding placement plugin was not used (missing, unlicensed, too slow, failed or an invalid plan); the built-in placement is used."),
+        new("embedding-hardware.vector-spaces-recorded", "The vector spaces that existed before they were tracked were recorded with the device that made their vectors (once, by the system)."),
+        new("embedding-hardware.vector-space-established", "A local embedding profile's vector space got its first vectors: the device that made them is recorded (none → device)."),
+        new("embedding-hardware.vector-fallback", "A local embedding model had to embed on a device whose vectors differ from its vector space's (consistency check below the threshold); the fallback policy applied (paused, marked or switching)."),
+        new("embedding-hardware.resumed", "A paused or marking local embedding model is back on the device that made its vector space (device at hand → original device); indexing runs were queued."),
+        new("embedding-hardware.vectors-repaired", "Vectors embedded on a fallback device were deleted for re-embedding on the device that made the vector space (marked → deleted)."),
+        new("embedding-profile.vector-space-switched", "A local embedding profile was moved to a vector space of another device (old model key → new; every chunk is embedded again) by an administrator or the switch-space policy."),
 
         // Chat (no questions, answers or memory text are ever recorded)
         new("chat.conversation-created", "A chat conversation was created (model, scope)."),

@@ -10,7 +10,11 @@ namespace ContextIndex.Infrastructure.Embeddings;
 /// </summary>
 public static class EmbeddingDeviceChoices
 {
-    /// <summary>The GPU for models made for it (the fp16 catalog model) when one is usable, otherwise the CPU.</summary>
+    /// <summary>
+    /// The best device: a usable discrete GPU for every model that runs well there (fp32, fp16 and 4-bit models), the CPU for int8 models (their
+    /// dynamic quantization makes GPU vectors depend on the batch, and one text per GPU call is slower than the CPU) and when no GPU is usable.
+    /// A vector space whose vectors were made on another device keeps that device (<see cref="EmbeddingHardwareReasons.VectorSpace"/>).
+    /// </summary>
     public const string Auto = "auto";
     /// <summary>Always the CPU.</summary>
     public const string Cpu = "cpu";
@@ -63,11 +67,42 @@ public sealed record EmbeddingHardwareSettings
     /// </summary>
     public int? IdleUnloadMinutes { get; init; }
 
+    /// <summary>
+    /// What happens when a model must run on another device than the one that made its vector space's vectors and the two devices'
+    /// vectors differ (<see cref="EmbeddingFallbackPolicies"/>); null: <see cref="EmbeddingFallbackPolicies.Default"/> (pause).
+    /// </summary>
+    public string? FallbackPolicy { get; init; }
+
+    /// <summary>
+    /// Minimum cosine similarity (over the fixed probe texts) at which two devices count as producing the same vectors; null:
+    /// <see cref="EmbeddingConsistency.DefaultThreshold"/> (0.999).
+    /// </summary>
+    public double? ConsistencyThreshold { get; init; }
+
+    /// <summary>ONNX Runtime sessions per GPU (1-4); null: automatic (<see cref="EmbeddingSessionPolicy"/>).</summary>
+    public int? SessionsPerGpu { get; init; }
+
+    /// <summary>Placement strategies of placement plugins (capability <c>embedding-placement</c>) by embedding profile id.</summary>
+    public IReadOnlyDictionary<string, EmbeddingPlacementSetting> Placement { get; init; } = new Dictionary<string, EmbeddingPlacementSetting>(StringComparer.Ordinal);
+
+    /// <summary>The policy that applies.</summary>
+    public string Policy => EmbeddingFallbackPolicies.IsValid(FallbackPolicy) ? FallbackPolicy! : EmbeddingFallbackPolicies.Default;
+
+    /// <summary>The threshold that applies.</summary>
+    public double Threshold => ConsistencyThreshold is { } value && EmbeddingConsistency.IsValidThreshold(value) ? value : EmbeddingConsistency.DefaultThreshold;
+
     /// <summary>The profile's own choice, or null when it follows the default.</summary>
     public string? For(string profileId) => Profiles.TryGetValue(profileId, out var own) ? own.Device : null;
 
     /// <summary>The idle time that applies: the administrators' value, else the configured one (clamped into range).</summary>
     public int IdleMinutes(EmbeddingOptions configured) => IdleUnloadMinutes ?? EmbeddingIdlePolicy.Clamp(configured.IdleUnloadMinutes);
+}
+
+/// <summary>A profile's embedding placement strategy (a plugin's, capability <c>embedding-placement</c>) and the values of its settings fields.</summary>
+public sealed record EmbeddingPlacementSetting
+{
+    public required string Strategy { get; init; }
+    public IReadOnlyDictionary<string, string> Settings { get; init; } = new Dictionary<string, string>(StringComparer.Ordinal);
 }
 
 /// <summary>The ONNX Runtime execution provider a GPU option uses.</summary>
@@ -135,8 +170,16 @@ public static class EmbeddingHardwareReasons
 {
     /// <summary>The CPU was chosen (not a failure).</summary>
     public const string ChosenCpu = "chosen-cpu";
-    /// <summary>Automatic: this model runs fastest on the CPU (the int8 models); only models made for the GPU use it automatically.</summary>
+    /// <summary>
+    /// Automatic: this model runs fastest on the CPU - an int8 model (dynamically quantized: on a GPU its vectors would depend on the other texts
+    /// of a batch, and one text per GPU call is slower than the CPU), or a model outside the catalog. Its GPU variant can be chosen instead.
+    /// </summary>
     public const string AutoCpu = "auto-cpu";
+    /// <summary>
+    /// Automatic keeps the device that made this vector space's vectors: the planned device's vectors differ from them (measured with the probe
+    /// texts below the consistency threshold). Moving to that device means re-embedding (switching the vector space).
+    /// </summary>
+    public const string VectorSpace = "vector-space";
     /// <summary>The deployment configuration (<c>ContextIndex:Embeddings:Acceleration = Cpu</c>) allows only the CPU.</summary>
     public const string ConfigurationCpu = "configuration-cpu";
     /// <summary>
@@ -179,7 +222,7 @@ public static class EmbeddingHardwareReasons
     public static readonly IReadOnlyList<string> All =
     [
         ChosenCpu, AutoCpu, ConfigurationCpu, UnsupportedOs, NoDirectMl, NoDevice, DeviceMissing, LoadFailed, DeviceLost, GpuMemory, AutoNoDiscrete,
-        DirectMlOutdated, NoCoreMl, IntegratedFp16, GpuChatMemory,
+        DirectMlOutdated, NoCoreMl, IntegratedFp16, GpuChatMemory, VectorSpace,
     ];
 
     /// <summary>The reasons that mean "a GPU was wanted but is not used" (a fallback), as opposed to a CPU that was chosen or is the better choice.</summary>
@@ -195,6 +238,7 @@ public static class EmbeddingHardwareReasons
     {
         ChosenCpu => "the CPU was chosen",
         AutoCpu => "this model runs fastest on the CPU",
+        VectorSpace => "the vectors of this vector space were made on another device, whose vectors differ from this one's",
         ConfigurationCpu => "the configuration allows only the CPU (ContextIndex:Embeddings:Acceleration = Cpu)",
         UnsupportedOs => "GPU embeddings need Windows (DirectML) or macOS on Apple Silicon (CoreML); this system embeds on the CPU",
         NoDirectMl => "this build does not include DirectML (it was built with -p:ContextIndexDirectML=false)",
@@ -285,47 +329,90 @@ public sealed record EmbeddingDevicePlan
     public long GpuMemoryBytes { get; init; }
     /// <summary>Technical detail of <see cref="Reason"/> (English), e.g. the chat models that use the GPU; null when there is none.</summary>
     public string? Detail { get; init; }
+    /// <summary>ONNX Runtime sessions on <see cref="Gpu"/> (the CPU shares one session between its threads).</summary>
+    public int Sessions { get; init; } = EmbeddingSessionPolicy.DefaultSessions;
+    /// <summary>
+    /// Further GPUs with their own sessions (replicas from an <c>embedding-placement</c> plugin's plan; the core plans one device). Each must
+    /// produce the vector space's vectors (the consistency check) before it gets work.
+    /// </summary>
+    public IReadOnlyList<EmbeddingReplicaPlan> Replicas { get; init; } = [];
+    /// <summary>The placement strategy that made the plan (<c>core.automatic</c> unless a plugin's).</summary>
+    public string Strategy { get; init; } = EmbeddingPlacementHost.CoreStrategyId;
+    /// <summary>Why the profile's plugin strategy was not used (null: it was, or the profile has none).</summary>
+    public EmbeddingPlacementFallback? StrategyFallback { get; init; }
 
-    /// <summary>Identifies the placement: a session loaded for one key is reloaded when the key changes ("cpu", "gpu:&lt;adapter&gt;" or "coreml").</summary>
-    public string PlacementKey => Gpu is { } gpu ? gpu.Backend == EmbeddingGpuBackend.CoreML ? "coreml" : $"gpu:{gpu.AdapterIndex}" : "cpu";
+    /// <summary>
+    /// Identifies the placement: a session loaded for one key is reloaded when the key changes ("cpu", "gpu:&lt;adapter&gt;" or "coreml", with
+    /// a session count other than the usual one - 2 on a discrete GPU, 1 on an integrated one - and the replicas).
+    /// </summary>
+    public string PlacementKey => (Gpu is { } gpu ? gpu.Backend == EmbeddingGpuBackend.CoreML ? "coreml" : $"gpu:{gpu.AdapterIndex}" : "cpu")
+                                  + (Gpu is { } device && Sessions != (device.DiscreteLike ? EmbeddingSessionPolicy.DefaultSessions : 1) ? $"x{Sessions}" : "")
+                                  + string.Concat(Replicas.Select(r => $"+gpu:{r.Gpu.AdapterIndex}x{r.Sessions}"));
+
+    /// <summary>The device the vectors come from (<see cref="EmbeddingDevices"/>): the GPU, or the CPU.</summary>
+    public string Device => EmbeddingDevices.Of(Gpu);
 }
+
+/// <summary>A further GPU of a plan (a replica) and its sessions.</summary>
+public sealed record EmbeddingReplicaPlan(EmbeddingGpu Gpu, int Sessions);
 
 /// <summary>
 /// What the placement needs to know about a model that is not (yet) resolvable by <see cref="ModelCatalog.Find"/>: a Hugging Face export before
 /// its download (its files' size and whether its precision is made for the GPU).
 /// </summary>
-public sealed record EmbeddingModelTraits(bool GpuRecommended, long Bytes);
+/// <param name="Precision"><see cref="EmbeddingPrecisions"/> of the weights (null: unknown).</param>
+public sealed record EmbeddingModelTraits(bool GpuRecommended, long Bytes, string? Precision = null)
+{
+    /// <summary>
+    /// Automatic puts the model on a GPU: every precision except int8. int8 exports quantize activations dynamically per tensor, so padded
+    /// GPU batches make a text's vector depend on its batch-mates, and one text per GPU call is slower than the CPU (measured: 14 vs 25-57
+    /// chunks/s for multilingual-e5-small); their GPU variant is the better choice.
+    /// </summary>
+    public bool AutomaticGpu => GpuRecommended || Precision is not null && Precision != EmbeddingPrecisions.Int8;
+}
 
 /// <summary>Resolves a profile's placement from the choices, the configuration and what the machine and build offer (pure; unit-tested).</summary>
 public static class EmbeddingHardwareResolver
 {
     /// <summary>The traits of a known model (built-in or installed from Hugging Face); null for an unknown one.</summary>
-    private static EmbeddingModelTraits? TraitsOf(string? model) => model is null ? null : ModelCatalog.Find(model) is { } catalog
-        ? new EmbeddingModelTraits(catalog.PreferGpu, catalog.TotalBytes)
+    internal static EmbeddingModelTraits? TraitsOf(string? model) => model is null ? null : ModelCatalog.Find(model) is { } catalog
+        ? new EmbeddingModelTraits(catalog.PreferGpu, catalog.TotalBytes, catalog.Precision)
         : null;
 
     public static EmbeddingDevicePlan Resolve(EmbeddingHardwareEnvironment environment, EmbeddingHardwareSettings settings, string profileId, string model)
     {
         var own = settings.For(profileId);
-        return Resolve(environment, own ?? settings.Default, own is null ? EmbeddingDeviceSource.Default : EmbeddingDeviceSource.Profile, model);
+        return Resolve(environment, own ?? settings.Default, own is null ? EmbeddingDeviceSource.Default : EmbeddingDeviceSource.Profile, model,
+            sessionsPerGpu: settings.SessionsPerGpu);
     }
 
     /// <summary>The placement of <paramref name="model"/> with <paramref name="choice"/>.</summary>
+    /// <param name="sessionsPerGpu">The administrators' sessions per GPU (null: automatic), for the GPU memory the model needs.</param>
     public static EmbeddingDevicePlan Resolve(EmbeddingHardwareEnvironment environment, string choice, EmbeddingDeviceSource source, string model,
-        EmbeddingModelTraits? traits = null)
+        EmbeddingModelTraits? traits = null, int? sessionsPerGpu = null)
     {
         traits ??= TraitsOf(model);
         var recommended = traits?.GpuRecommended == true;
-        var needed = GpuMemoryNeeded(traits?.Bytes ?? 0);
-        EmbeddingDevicePlan Cpu(string reason) => new() { Choice = choice, Source = source, Reason = reason, GpuRecommended = recommended, GpuMemoryBytes = needed };
-        EmbeddingDevicePlan On(EmbeddingGpu gpu, string? reason = null) =>
-            new() { Choice = choice, Source = source, Gpu = gpu, Reason = reason, GpuRecommended = recommended, GpuMemoryBytes = needed };
-        bool Fits(EmbeddingGpu gpu) => needed == 0 || gpu.UsableMemoryBytes == 0 || needed <= gpu.UsableMemoryBytes;
+        var bytes = traits?.Bytes ?? 0;
+        EmbeddingDevicePlan Cpu(string reason) => new()
+        {
+            Choice = choice, Source = source, Reason = reason, GpuRecommended = recommended, GpuMemoryBytes = GpuMemoryNeeded(bytes),
+        };
+        EmbeddingDevicePlan On(EmbeddingGpu gpu, string? reason = null)
+        {
+            var sessions = EmbeddingSessionPolicy.Sessions(gpu, bytes, sessionsPerGpu);
+            return new()
+            {
+                Choice = choice, Source = source, Gpu = gpu, Reason = reason, GpuRecommended = recommended, GpuMemoryBytes = GpuMemoryNeeded(bytes, sessions),
+                Sessions = sessions,
+            };
+        }
+        bool Fits(EmbeddingGpu gpu) => bytes == 0 || gpu.UsableMemoryBytes == 0 || GpuMemoryNeeded(bytes, 1) <= gpu.UsableMemoryBytes;
 
         if (choice == EmbeddingDeviceChoices.Cpu) return Cpu(EmbeddingHardwareReasons.ChosenCpu);
         var pinned = EmbeddingDeviceChoices.DeviceIdOf(choice);
-        // Automatic: the GPU only for models made for it, unless the configuration asks for the GPU for every model.
-        if (pinned is null && environment.Configured != EmbeddingAcceleration.DirectML && !recommended)
+        // Automatic: a GPU for every model that runs well there (not int8), unless the configuration asks for the GPU for every model.
+        if (pinned is null && environment.Configured != EmbeddingAcceleration.DirectML && traits?.AutomaticGpu != true)
             return Cpu(environment.Configured == EmbeddingAcceleration.Cpu ? EmbeddingHardwareReasons.ConfigurationCpu : EmbeddingHardwareReasons.AutoCpu);
         if (environment.Configured == EmbeddingAcceleration.Cpu) return Cpu(EmbeddingHardwareReasons.ConfigurationCpu);
         if (environment.GpuUnsupported is { } unsupported) return Cpu(unsupported);
@@ -342,10 +429,12 @@ public static class EmbeddingHardwareResolver
     }
 
     /// <summary>
-    /// GPU memory a model needs: its weights twice (two DirectML sessions keep the GPU busy while the CPU prepares the next batch) plus
-    /// 256 MB of working memory for a batch. 0 when the size is unknown.
+    /// GPU memory a model needs: its weights once per session (each DirectML session holds its own copy; several sessions keep the GPU busy
+    /// while the CPU prepares the next batch) plus 256 MB of working memory for the batches. 0 when the size is unknown. Two sessions: the
+    /// weights twice plus 256 MB, as before session counts were configurable.
     /// </summary>
-    public static long GpuMemoryNeeded(long modelBytes) => modelBytes <= 0 ? 0 : 2 * modelBytes + (256L << 20);
+    public static long GpuMemoryNeeded(long modelBytes, int sessions = EmbeddingSessionPolicy.DefaultSessions) =>
+        modelBytes <= 0 ? 0 : Math.Max(1, sessions) * modelBytes + (256L << 20);
 
     /// <summary>
     /// The options of a device choice for <paramref name="model"/> (null: the default of all models): automatic, the CPU and every detected
@@ -373,7 +462,7 @@ public static class EmbeddingHardwareResolver
             {
                 if (gpu.Backend == EmbeddingGpuBackend.CoreML) warning = EmbeddingDeviceWarnings.CoreMlUnverified;
                 else if (!gpu.DiscreteLike) warning = EmbeddingDeviceWarnings.IntegratedGpu;
-                else if (catalog is not null && !catalog.GpuRecommended) warning = EmbeddingDeviceWarnings.CpuModel;
+                else if (catalog is not null && !catalog.AutomaticGpu) warning = EmbeddingDeviceWarnings.CpuModel;
                 else if (catalog is null && model is not null) warning = EmbeddingDeviceWarnings.UntestedModel;
             }
             var choice = EmbeddingDeviceChoices.Gpu(gpu);

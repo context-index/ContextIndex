@@ -198,6 +198,15 @@ public static class DependencyInjection
         services.TryAddSingleton<IEmbeddingGpuDetector, SystemEmbeddingGpuDetector>();
         services.AddSingleton<EmbeddingHardwareProbe>();
         services.AddSingleton<IEmbeddingDevicePlanner, EmbeddingDevicePlanner>();
+        // Vector spaces: the consistency probes, the device of every space, the fallback marks and the placement plugins (embedding-placement).
+        services.AddSingleton<EmbeddingVectorSpaceStore>();
+        services.AddSingleton(sp => new EmbeddingVectorGuard(sp.GetRequiredService<EmbeddingVectorSpaceStore>(), () => sp.GetRequiredService<EmbeddingHardwareStore>().Current,
+            sp.GetService<TimeProvider>()));
+        services.AddSingleton(sp => new EmbeddingVectorMarks(sp.GetRequiredService<IDataPaths>()));
+        services.AddSingleton<IEmbeddingPlacementStrategySource, PluginEmbeddingPlacementStrategySource>();
+        services.AddSingleton<EmbeddingPlacementHost>();
+        services.AddSingleton<EmbeddingVectorSpaceService>();
+        if (host is ContextIndexHostKind.Web) services.AddHostedService(sp => sp.GetRequiredService<EmbeddingVectorSpaceService>());
         services.AddScoped<EmbeddingHardwareService>();
         services.AddScoped<DirectMlRedistributableService>();
         // The DirectML redistributable (Windows 10): HTTPS to the NuGet feed, registration pages may be compressed, 200 MB package.

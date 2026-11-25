@@ -140,6 +140,10 @@ public static class NotificationEventTypes
 
     // ---------------------------------------------------------------- AI models
     public const string EmbeddingUnavailable = "embedding.unavailable";
+    /// <summary>Embedding of passages paused: the device at hand would produce other vectors than the ones in the vector space (administrators).</summary>
+    public const string EmbeddingPaused = "embedding.paused";
+    /// <summary>Embedding resumed: the device that made the vectors is back (administrators).</summary>
+    public const string EmbeddingResumed = "embedding.resumed";
     public const string AiModelLoaded = "ai.model.loaded";
     public const string AiModelUnloaded = "ai.model.unloaded";
     public const string AiModelLoadFailed = "ai.model.load_failed";

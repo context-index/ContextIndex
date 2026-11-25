@@ -405,7 +405,7 @@ public static class EmbeddingSpeedEstimator
         // A model outside the catalog (a Hugging Face export before its download): the gating uses its described size and precision, like the
         // compatibility check of the hardware (fp16 is made for the GPU).
         var traits = ModelCatalog.Find(model.Id) is not null ? null
-            : new EmbeddingModelTraits(model.Precision == EmbeddingPrecisions.Fp16, model.WeightBytes);
+            : new EmbeddingModelTraits(model.Precision == EmbeddingPrecisions.Fp16, model.WeightBytes, model.Precision);
         foreach (var option in EmbeddingHardwareResolver.Options(environment, model.Id, traits).Where(o => o.Gpu is not null))
         {
             var gpu = option.Gpu!;

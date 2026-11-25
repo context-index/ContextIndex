@@ -306,7 +306,8 @@ public sealed class EmbeddingHardwareUiTests : IAsyncDisposable
     public void A_catalog_model_shows_where_it_can_run_before_its_download()
     {
         var machine = Machine();
-        var model = ModelCatalog.Find(ModelCatalog.BgeM3Id)!;
+        // An int8 model: automatic keeps it on the CPU (fp32, fp16 and 4-bit models go to the discrete GPU).
+        var model = ModelCatalog.Find(ModelCatalog.ArcticEmbedId)!;
         var compatibility = new EmbeddingModelCompatibility
         {
             ModelId = model.Id, Installed = false, DownloadBytes = model.TotalBytes, CpuMemoryBytes = 2 * model.TotalBytes,

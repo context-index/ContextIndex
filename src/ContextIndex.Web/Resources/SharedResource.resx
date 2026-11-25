@@ -5640,7 +5640,7 @@
   <data name="EmbHwNoGpus" xml:space="preserve"><value>No GPU detected.</value></data>
   <data name="EmbHwDetectAgain" xml:space="preserve"><value>Detect again</value></data>
   <data name="EmbHwDefault" xml:space="preserve"><value>Default for all models</value></data>
-  <data name="EmbHwDefaultHint" xml:space="preserve"><value>Automatic uses a discrete GPU for models made for it (the fp16 model) and the CPU for the others. With a GPU as the default, models that cannot use it run on the CPU.</value></data>
+  <data name="EmbHwDefaultHint" xml:space="preserve"><value>Automatic uses the best device: a discrete GPU for every model that runs well there (fp32, fp16 and 4-bit models) and the CPU for int8 models and when no GPU can be used. A profile whose vectors were made on another device keeps that device. With a GPU as the default, models that cannot use it run on the CPU.</value></data>
   <data name="EmbHwAutomaticGpu" xml:space="preserve"><value>now {0}</value></data>
   <data name="EmbHwAutomaticCpu" xml:space="preserve"><value>now the CPU</value></data>
   <data name="EmbHwOptionAuto" xml:space="preserve"><value>Automatic</value></data>
@@ -5666,7 +5666,7 @@
   <data name="EmbHwAppliesReload" xml:space="preserve"><value>Saved. The loaded model moves at its next use; a running indexing run continues on the new hardware.</value></data>
   <data name="EmbHwAppliesNextUse" xml:space="preserve"><value>Saved. It applies when the model is loaded next.</value></data>
   <data name="EmbHwReasonChosenCpu" xml:space="preserve"><value>The CPU was chosen.</value></data>
-  <data name="EmbHwReasonAutoCpu" xml:space="preserve"><value>This model runs fastest on the CPU; automatic uses a GPU only for models made for it.</value></data>
+  <data name="EmbHwReasonAutoCpu" xml:space="preserve"><value>This int8 model runs fastest on the CPU: on a GPU its vectors would depend on the other texts of a batch, and one text per call is slower. Its GPU variant (if the catalog has one) runs on the GPU.</value></data>
   <data name="EmbHwReasonConfigurationCpu" xml:space="preserve"><value>The configuration allows only the CPU.</value></data>
   <data name="EmbHwReasonUnsupportedOs" xml:space="preserve"><value>Needs Windows (DirectML) or a Mac with Apple Silicon (CoreML).</value></data>
   <data name="EmbHwReasonNoDirectMl" xml:space="preserve"><value>Not available in this build (no DirectML).</value></data>
@@ -5826,6 +5826,60 @@
   <data name="LuSummaryIdle" xml:space="preserve"><value>Idle: {0}</value></data>
   <data name="LuOpenHardware" xml:space="preserve"><value>Details on the Hardware tab</value></data>
   <data name="EmbHwReasonGpuChatMemory" xml:space="preserve"><value>The chat models loaded on this GPU need its memory: the model runs on the CPU and moves to the GPU when it loads again with room there.</value></data>
+  <data name="EmbHwConsistency" xml:space="preserve"><value>Vector consistency</value></data>
+  <data name="EmbHwConsistencyHint" xml:space="preserve"><value>Every local model is checked with fixed probe texts on each device it loads on. Devices whose vectors match (minimum cosine at least the threshold) stand in for each other seamlessly. When a model has to embed on a device whose vectors differ from the ones already stored, the policy below decides: vectors of different devices are never mixed.</value></data>
+  <data name="EmbHwPolicy" xml:space="preserve"><value>When the device that made the vectors is unavailable</value></data>
+  <data name="EmbHwPolicyDefault" xml:space="preserve"><value>Default: pause and notify</value></data>
+  <data name="EmbHwPolicyPause" xml:space="preserve"><value>Pause embedding and notify; resume when the device is back</value></data>
+  <data name="EmbHwPolicyMark" xml:space="preserve"><value>Continue on the device at hand and embed those vectors again later</value></data>
+  <data name="EmbHwPolicySwitch" xml:space="preserve"><value>Switch the vector space and embed everything again</value></data>
+  <data name="EmbHwPolicyPauseHelp" xml:space="preserve"><value>Nothing is lost: the chunks stay pending, search keeps working, and embedding resumes by itself when the device that made the vectors is back.</value></data>
+  <data name="EmbHwPolicyMarkHelp" xml:space="preserve"><value>Indexing continues; the vectors made on the other device are approximate until they are embedded again on the original device when it is back.</value></data>
+  <data name="EmbHwPolicySwitchHelp" xml:space="preserve"><value>The profile moves to a vector space of the device at hand and every chunk of its projects is embedded again there; the previous vectors are kept for 30 days.</value></data>
+  <data name="EmbHwThreshold" xml:space="preserve"><value>Consistency threshold (minimum cosine)</value></data>
+  <data name="EmbHwThresholdDefault" xml:space="preserve"><value>Default: {0}</value></data>
+  <data name="EmbHwThresholdHelp" xml:space="preserve"><value>Between 0.9 and 0.999999. fp32 and fp16 models reach 0.99999 and more between the CPU and a GPU; 4-bit and int8 models do not.</value></data>
+  <data name="EmbHwSessions" xml:space="preserve"><value>GPU sessions</value></data>
+  <data name="EmbHwSessionsHint" xml:space="preserve"><value>ONNX Runtime sessions per GPU. More sessions keep the GPU busy while the CPU prepares the next batch; each holds its own copy of the model in video memory. Automatic chooses by the memory of the GPU and of this machine; chat models keep priority on a shared GPU.</value></data>
+  <data name="EmbHwSessionsLabel" xml:space="preserve"><value>Sessions per GPU</value></data>
+  <data name="EmbHwSessionsAuto" xml:space="preserve"><value>Automatic</value></data>
+  <data name="EmbHwSessionsAutoNow" xml:space="preserve"><value>Automatic on this GPU: {0} for small models, {1} for large models.</value></data>
+  <data name="EmbHwSessionsNoGpu" xml:space="preserve"><value>No GPU can be used here: the CPU shares one session between its threads.</value></data>
+  <data name="EmbHwSessionsSaved" xml:space="preserve"><value>Saved: loaded models are loaded again at their next call.</value></data>
+  <data name="EmbHwConsistencySaved" xml:space="preserve"><value>Saved: applies when a model loads next.</value></data>
+  <data name="EmbHwPlacement" xml:space="preserve"><value>Placement plugins</value></data>
+  <data name="EmbHwPlacementHint" xml:space="preserve"><value>Plugins with the embedding-placement capability can run a profile's model on several GPUs at once. Without a valid licence, or when a plugin fails, the built-in automatic placement is used (audited). Every GPU must produce the vector space's vectors before it gets work.</value></data>
+  <data name="EmbHwPlacementFor" xml:space="preserve"><value>Placement of {0}</value></data>
+  <data name="EmbHwPlacementSaved" xml:space="preserve"><value>Placement saved: applies when the model loads next.</value></data>
+  <data name="EmbHwDeviceCpu" xml:space="preserve"><value>CPU</value></data>
+  <data name="EmbHwVectorsOn" xml:space="preserve"><value>Vectors made on {0}</value></data>
+  <data name="EmbHwVectorsNew" xml:space="preserve"><value>No vectors yet: the first embedding decides the device.</value></data>
+  <data name="EmbHwDeviceSame" xml:space="preserve"><value>{0}: same vectors (min. cosine {1})</value></data>
+  <data name="EmbHwDeviceDiffers" xml:space="preserve"><value>{0}: other vectors (min. cosine {1})</value></data>
+  <data name="EmbHwDeviceUnmeasured" xml:space="preserve"><value>{0}: not measured yet</value></data>
+  <data name="EmbHwBatchOne" xml:space="preserve"><value>one text per batch</value></data>
+  <data name="EmbHwPaused" xml:space="preserve"><value>Embedding paused: {0} would produce other vectors than {1}. It resumes when {1} is back.</value></data>
+  <data name="EmbHwSwitching" xml:space="preserve"><value>Switching the vector space to {0}; everything is embedded again.</value></data>
+  <data name="EmbHwMarking" xml:space="preserve"><value>Embedding on {0}; {1} vectors will be embedded again on {2}.</value></data>
+  <data name="EmbHwMarkedWaiting" xml:space="preserve"><value>{0} vectors wait to be embedded again on the original device.</value></data>
+  <data name="EmbHwMoveSpace" xml:space="preserve"><value>Re-embed on {0}</value></data>
+  <data name="EmbHwMoveSpaceConfirm" xml:space="preserve"><value>Move the vectors of {0} to {1}? Every chunk of its projects is embedded again there; the current vectors are kept for 30 days.</value></data>
+  <data name="EmbHwMoveSpaceDone" xml:space="preserve"><value>The vector space moves to {0}; indexing runs were queued.</value></data>
+  <data name="EmbHwReasonVectorSpace" xml:space="preserve"><value>The vectors of this profile were made on another device whose vectors differ: automatic keeps that device. Re-embed on this device from the row's menu to move it.</value></data>
+  <data name="EmbRunPausedTitle" xml:space="preserve"><value>Embedding paused to keep the vectors consistent</value></data>
+  <data name="EmbRunPausedText" xml:space="preserve"><value>The remaining chunks stay pending and are embedded by a new run when the device that made the vectors is back. Details: Administration › Embedding models › Hardware.</value></data>
+  <data name="NtfType_embedding_paused" xml:space="preserve"><value>Embedding paused (vector consistency)</value></data>
+  <data name="NtfTitle_embedding_paused" xml:space="preserve"><value>Embedding paused for "{0}"</value></data>
+  <data name="NtfBody_embedding_paused" xml:space="preserve"><value>The device at hand would produce other vectors than the ones already stored. Nothing is lost; embedding resumes when that device is back, or choose another fallback policy on the Hardware tab.</value></data>
+  <data name="NtfType_embedding_resumed" xml:space="preserve"><value>Embedding resumed</value></data>
+  <data name="NtfTitle_embedding_resumed" xml:space="preserve"><value>Embedding resumed for "{0}"</value></data>
+  <data name="NtfBody_embedding_resumed" xml:space="preserve"><value>The device that made the vectors is back; the pending chunks are embedded now.</value></data>
+  <data name="Svc_EmbeddingFallbackPolicyInvalid" xml:space="preserve"><value>Choose "pause", "continue-mark" or "switch-space" (empty: pause).</value></data>
+  <data name="Svc_EmbeddingConsistencyThresholdRange" xml:space="preserve"><value>The consistency threshold must be between 0.9 and 0.999999 (empty: 0.999).</value></data>
+  <data name="Svc_EmbeddingSessionsRange" xml:space="preserve"><value>The sessions per GPU must be between 1 and 4 (empty: automatic).</value></data>
+  <data name="Svc_EmbeddingPlacementStrategyUnknown" xml:space="preserve"><value>The placement strategy '{0}' is not offered by an active plugin.</value></data>
+  <data name="Svc_EmbeddingPlacementSettingsInvalid" xml:space="preserve"><value>The settings of the placement strategy are invalid: {0}</value></data>
+  <data name="Svc_EmbeddingVectorSpaceDeviceInvalid" xml:space="preserve"><value>Choose "cpu" or "gpu:&lt;id&gt;" of a GPU that can run this model now.</value></data>
   <data name="EmbHwIdle" xml:space="preserve"><value>Unload when idle</value></data>
   <data name="EmbHwIdleHint" xml:space="preserve"><value>A loaded local model is unloaded after this many minutes without an embedding call and loaded again at its next use; calls that run finish first. 0: never. Empty: the configured default (ContextIndex:Embeddings:IdleUnloadMinutes). On a GPU shared with chat models, an idle embedding model also makes room as soon as a chat model needs the GPU's memory, and an embedding model loads on the CPU while the chat models need that memory.</value></data>
   <data name="EmbHwIdleLabel" xml:space="preserve"><value>Unload after</value></data>
