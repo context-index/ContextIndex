@@ -16,7 +16,7 @@ public sealed class ContextIndexOptions
     public PluginOptions Plugins { get; set; } = new();
     public ModelOptions Models { get; set; } = new();
     public EmbeddingOptions Embeddings { get; set; } = new();
-    /// <summary>Search behavior of the web host (<c>ContextIndex:Search</c>): the startup warm-up.</summary>
+    /// <summary>Search behavior of the web host and the stdio MCP server (<c>ContextIndex:Search</c>): the startup warm-up.</summary>
     public SearchOptions Search { get; set; } = new();
     public RemoteMcpOptions RemoteMcp { get; set; } = new();
     /// <summary>The HTTP API (<c>ContextIndex:Api</c>): whether API keys may change database infrastructure.</summary>
@@ -329,7 +329,7 @@ public static class EmbeddingIdlePolicy
     public static int Clamp(int minutes) => Math.Clamp(minutes, 0, MaxMinutes);
 }
 
-/// <summary>What the web host prepares in the background after it started, so that the first search is not slow (<c>ContextIndex:Search:WarmUp</c>).</summary>
+/// <summary>What the web host and the stdio MCP server prepare in the background after they started, so that the first search is not slow (<c>ContextIndex:Search:WarmUp</c>).</summary>
 public enum SearchWarmUpMode
 {
     /// <summary>

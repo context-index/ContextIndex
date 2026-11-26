@@ -62,9 +62,29 @@ Las **bases de datos de proyecto** siguen las mismas reglas al abrirse: solo el 
 `AutomaticUpgrade=Always`), cada una en una única transacción. Una base de datos de proyecto de una versión más reciente solo hace que ese proyecto deje de estar disponible; nunca
 se modifica.
 
+### Versión 4 del esquema de conocimiento: búsquedas más rápidas en proyectos grandes {#knowledge-schema-version-4}
+
+La versión 4 del esquema de conocimiento es la actual. Añade a cada base de datos de proyecto (y a las tablas de conocimiento compartidas
+de la base de datos de administración) los índices que los proyectos grandes necesitan para búsquedas rápidas:
+
+- `ix_kn_entities_name_rank` (SQLite y PostgreSQL): las búsquedas de entidades por nombre (`find_entities`, la búsqueda de entidades de la
+  API, la CLI y el chat) comparan y clasifican sus candidatos en el índice y solo leen las entidades que devuelven. En un proyecto con
+  900.000 entidades, una búsqueda ya no lee todas las entidades.
+- `ix_kn_chunks_document_hash` (SQLite): una búsqueda semántica o híbrida con filtros de documento (tipos, prefijo de ruta, rama) encuentra
+  los fragmentos que los cumplen sin leer su texto.
+- `ix_kn_entities_name_trgm` (PostgreSQL, donde se puede crear la extensión `pg_trgm`, uno de los módulos contrib estándar de PostgreSQL):
+  las búsquedas de subcadenas en nombres de entidad usan un índice de trigramas. Sin la extensión, o sin permiso para crearla, el paso se
+  completa igualmente y las búsquedas por nombre recorren los nombres como antes.
+
+El paso **solo añade índices** y no modifica datos: las bases de datos SQLite se actualizan sin copia de seguridad y las bases de datos de
+proyecto PostgreSQL sin `--confirm-backup` (también con el valor predeterminado `AutomaticUpgrade=Safe`). Los índices se crean una sola
+vez, cuando la nueva versión abre una base de datos de proyecto: segundos en proyectos pequeños, alrededor de un minuto en un proyecto
+con 500.000 fragmentos. Hasta que una base de datos se actualiza (el servidor MCP stdio nunca actualiza), las búsquedas funcionan como
+antes, solo que más despacio.
+
 ### Versión 3 del esquema de conocimiento: estadísticas de proyecto más rápidas {#knowledge-schema-version-3}
 
-La versión 3 del esquema de conocimiento es la actual. Añade dos índices a cada base de datos de proyecto (y a las tablas de conocimiento
+La versión 3 del esquema de conocimiento añade dos índices a cada base de datos de proyecto (y a las tablas de conocimiento
 compartidas de la base de datos de administración), y las estadísticas de los proyectos (documentos por tipo con su tamaño, relaciones por
 certeza) se leen de ellos en lugar de las filas de las tablas: en un proyecto con un millón de relaciones, la página *Indexación*, la vista
 general y las listas de proyectos ya no esperan decenas de segundos por estos recuentos.

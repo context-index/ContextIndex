@@ -10,7 +10,7 @@ namespace ContextIndex.Infrastructure.PostgreSql;
 public static class PostgresKnowledgeSchema
 {
     /// <summary>Upgrade steps after version 1, in order (the step at index i upgrades version i+1 to i+2).</summary>
-    public static IReadOnlyList<Storage.KnowledgeSchemaStep> Steps { get; } = [new(1, V2), new(2, V3, RequiresBackup: false)];
+    public static IReadOnlyList<Storage.KnowledgeSchemaStep> Steps { get; } = [new(1, V2), new(2, V3, RequiresBackup: false), new(3, V4, RequiresBackup: false)];
 
     /// <summary>
     /// FROZEN version-2 step: keyword search reads <c>kn_chunks.search_vector</c>, a tsvector the store builds with the SQLite
@@ -42,6 +42,25 @@ public static class PostgresKnowledgeSchema
     public const string V3 = """
         CREATE INDEX IF NOT EXISTS ix_kn_documents_project_kind_stats ON kn_documents(project_id, kind) INCLUDE (size_bytes, indexed_at);
         CREATE INDEX IF NOT EXISTS ix_kn_relations_project_kind_certainty ON kn_relations(project_id, kind, certainty);
+        """;
+
+    /// <summary>
+    /// FROZEN version-4 step, the PostgreSQL side of SQLite's version 4: <c>ix_kn_entities_name_rank</c> (name and project, with kind and
+    /// certainty) answers exact name lookups and their ranking from the index, and, where the <c>pg_trgm</c> extension can be created (it is
+    /// part of PostgreSQL's standard contrib modules), <c>ix_kn_entities_name_trgm</c> lets substring searches of entity names use a trigram
+    /// index instead of scanning every entity. Without the extension (or the right to create it) the step still succeeds and name searches
+    /// scan as before. Chunk filters of semantic searches run inside PostgreSQL's vector query, so SQLite's chunk index has no counterpart.
+    /// Only indexes are added: no operator-confirmed backup is needed.
+    /// </summary>
+    public const string V4 = """
+        CREATE INDEX IF NOT EXISTS ix_kn_entities_name_rank ON kn_entities(name_lower, project_id) INCLUDE (kind, certainty);
+        DO $$
+        BEGIN
+            CREATE EXTENSION IF NOT EXISTS pg_trgm;
+            CREATE INDEX IF NOT EXISTS ix_kn_entities_name_trgm ON kn_entities USING gin (name_lower gin_trgm_ops);
+        EXCEPTION WHEN OTHERS THEN
+            RAISE NOTICE 'pg_trgm is not available (%): entity name searches scan the name index', SQLERRM;
+        END $$;
         """;
 
     /// <summary>DDL that creates a new database at the current version (version 1 plus every step).</summary>

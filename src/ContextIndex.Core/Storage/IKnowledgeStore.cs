@@ -124,6 +124,12 @@ public interface IKnowledgeIndexReader
 {
     Task<IReadOnlyList<ChunkScore>> KeywordSearchAsync(KeywordSearchRequest request, CancellationToken cancellationToken);
     Task<IReadOnlyList<ChunkScore>> VectorSearchAsync(VectorSearchRequest request, CancellationToken cancellationToken);
+    /// <summary>
+    /// Loads what a vector search of <see cref="VectorSearchRequest.ModelKey"/> with this filter needs before the query vector exists (SQLite:
+    /// the vectors held in memory and the filter's chunk hashes), so that it overlaps with loading the embedding model and embedding the query.
+    /// <see cref="VectorSearchRequest.Vector"/> is ignored. A no-op for stores that load nothing ahead (PostgreSQL).
+    /// </summary>
+    Task PrepareVectorSearchAsync(VectorSearchRequest request, CancellationToken cancellationToken) => Task.CompletedTask;
     Task<IReadOnlyList<ChunkRecord>> GetChunksAsync(IReadOnlyCollection<long> chunkIds, CancellationToken cancellationToken);
     Task<IReadOnlyList<ChunkRecord>> GetDocumentChunksAsync(long documentId, CancellationToken cancellationToken);
     Task<DocumentRecord?> GetDocumentAsync(long documentId, bool includeContent, CancellationToken cancellationToken);

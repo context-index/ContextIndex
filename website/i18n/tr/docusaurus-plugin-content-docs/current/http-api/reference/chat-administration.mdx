@@ -1175,7 +1175,7 @@ Saklanan sohbet modeli olayları (yüklemeler, bellekten kaldırmalar, hatalar, 
 | Ad | Konum | Tür | Zorunlu | Varsayılan | Açıklama |
 |---|---|---|---|---|---|
 | `model` | sorgu | dize | hayır |  | Yalnızca bu sohbet modeli (model kimliği). |
-| `kind` | sorgu | dize | hayır |  | Dahil edilecek belge türleri (birden fazlası için tekrarlayın), örneğin markdown, csharp, sql, typescript, yaml.<br/>Yaygın değerler:<br/>- `markdown`: Markdown dokümantasyonu<br/>- `csharp`: C# kaynak dosyaları<br/>- `sql`: SQL betikleri ve şemaları<br/>- `typescript`: TypeScript kaynak dosyaları |
+| `kind` | sorgu | dize | hayır |  | Dahil edilecek belge türleri (birden fazlası için tekrarlayın), örneğin markdown, csharp, sql, typescript, yaml veya bir grup: documentation (docs), code, schema, configuration. Tür, kod olarak dizinlenen klasörlerde de dosyanın kendisinden belirlenir.<br/>Yaygın değerler:<br/>- `documentation`: Her biçimdeki dokümantasyon (markdown, text, html, svg, mermaid)<br/>- `code`: SQL dışındaki tüm dillerde kaynak kod<br/>- `markdown`: Markdown dokümantasyonu<br/>- `csharp`: C# kaynak dosyaları<br/>- `sql`: SQL betikleri ve şemaları<br/>- `typescript`: TypeScript kaynak dosyaları |
 | `from` | sorgu | dize (date-time) | hayır |  | Zaman aralığının başlangıcı (ISO 8601, UTC önerilir). |
 | `to` | sorgu | dize (date-time) | hayır |  | Zaman aralığının sonu (ISO 8601); varsayılan şu an. |
 | `page` | sorgu | tam sayı (int32) | hayır | `1` | Sonuç sayfası (1 ile başlar).<br/>Aralık: 1 ile sunucu sınırı arası. |

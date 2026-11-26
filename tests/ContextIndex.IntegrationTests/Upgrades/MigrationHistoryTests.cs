@@ -30,6 +30,9 @@ public sealed partial class MigrationHistoryTests
     // SHA-256 of the version-3 knowledge steps (covering indexes of the project statistics).
     private const string SqliteV3Hash = "2312a818e013657a9be871ce8e6bdb6f7542bd406dcfa4f4278ca55af946ad45";
     private const string PostgresV3Hash = "84be94cf0d0a065a1c12158e1a4e1639e69f0e7bebd24defdbe85bb9c4b80901";
+    // SHA-256 of the version-4 knowledge steps (indexes for searches on large projects).
+    private const string SqliteV4Hash = "46ac85a1d8142f37d4762854e47fd249c6eef06d3d4420340fc0607b8505ab00";
+    private const string PostgresV4Hash = "2d8a420593acb39f14986b69490af828724fbbb67e28685fa3ee5860053bd424";
     private const string RecordVariable = "CONTEXTINDEX_RECORD_MIGRATION_HISTORY";
 
     /// <summary>
@@ -144,6 +147,23 @@ public sealed partial class MigrationHistoryTests
             Normalize(Assert.IsType<SqlOperation>(Assert.Single(UpOperations("sqlite", "_KnowledgeSchemaV3"))).Sql));
         Assert.Equal(Normalize(PostgresKnowledgeSchema.V3) + "\n" + version,
             Normalize(Assert.IsType<SqlOperation>(Assert.Single(UpOperations("postgresql", "_KnowledgeSchemaV3"))).Sql));
+    }
+
+    [Fact]
+    public void Version_4_knowledge_steps_are_frozen_index_only_and_the_management_migrations_run_the_same_sql()
+    {
+        Assert.Equal(SqliteV4Hash, Hash(SqliteKnowledgeSchema.V4));
+        Assert.Equal(PostgresV4Hash, Hash(PostgresKnowledgeSchema.V4));
+        Assert.Equal(SqliteKnowledgeSchema.V4, SqliteKnowledgeSchema.Steps[2].Sql);
+        Assert.Equal(PostgresKnowledgeSchema.V4, PostgresKnowledgeSchema.Steps[2].Sql);
+        // Indexes only: no backup copy (SQLite) and no operator-confirmed backup (PostgreSQL) is needed.
+        Assert.False(SqliteKnowledgeSchema.Steps[2].RequiresBackup);
+        Assert.False(PostgresKnowledgeSchema.Steps[2].RequiresBackup);
+        const string version = "UPDATE kn_meta SET value = '4' WHERE key = 'schema_version' AND value = '3';";
+        Assert.Equal(Normalize(SqliteKnowledgeSchema.V4) + "\n" + version,
+            Normalize(Assert.IsType<SqlOperation>(Assert.Single(UpOperations("sqlite", "_KnowledgeSchemaV4"))).Sql));
+        Assert.Equal(Normalize(PostgresKnowledgeSchema.V4) + "\n" + version,
+            Normalize(Assert.IsType<SqlOperation>(Assert.Single(UpOperations("postgresql", "_KnowledgeSchemaV4"))).Sql));
     }
 
     [Fact]

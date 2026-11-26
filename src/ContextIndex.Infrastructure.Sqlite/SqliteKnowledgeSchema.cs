@@ -10,7 +10,7 @@ namespace ContextIndex.Infrastructure.Sqlite;
 public static class SqliteKnowledgeSchema
 {
     /// <summary>Upgrade steps after version 1, in order (the step at index i upgrades version i+1 to i+2).</summary>
-    public static IReadOnlyList<Storage.KnowledgeSchemaStep> Steps { get; } = [new(1, V2, RequiresBackup: false), new(2, V3, RequiresBackup: false)];
+    public static IReadOnlyList<Storage.KnowledgeSchemaStep> Steps { get; } = [new(1, V2, RequiresBackup: false), new(2, V3, RequiresBackup: false), new(3, V4, RequiresBackup: false)];
 
     /// <summary>
     /// FROZEN version-2 step: no change. Version 2 adds PostgreSQL's FTS5-equivalent keyword index (<c>PostgresKnowledgeSchema.V2</c>);
@@ -29,6 +29,19 @@ public static class SqliteKnowledgeSchema
     public const string V3 = """
         CREATE INDEX IF NOT EXISTS ix_kn_documents_project_kind_stats ON kn_documents(project_id, kind, size_bytes, indexed_at);
         CREATE INDEX IF NOT EXISTS ix_kn_relations_project_kind_certainty ON kn_relations(project_id, kind, certainty);
+        """;
+
+    /// <summary>
+    /// FROZEN version-4 step: indexes for searches on large projects. <c>ix_kn_entities_name_rank</c> (name, project, kind, certainty) lets an
+    /// entity lookup by name match and rank its candidates in the index alone and read only the rows of the page it returns (a substring
+    /// search over 900 000 entities read every entity row: 17 seconds with a cold cache). <c>ix_kn_chunks_document_hash</c> (document, text
+    /// hash) gives a filtered semantic search (kinds, paths, branches) the hashes of the chunks that pass without reading the chunk rows and
+    /// their text (22 to 40 seconds with a cold cache on 500 000 chunks). Only indexes are added (no backup copy); building them on such a
+    /// project (500 000 chunks, 900 000 entities) takes about a minute once.
+    /// </summary>
+    public const string V4 = """
+        CREATE INDEX IF NOT EXISTS ix_kn_entities_name_rank ON kn_entities(name_lower, project_id, kind, certainty);
+        CREATE INDEX IF NOT EXISTS ix_kn_chunks_document_hash ON kn_chunks(document_id, text_hash);
         """;
 
     /// <summary>FROZEN version-1 schema (idempotent statements; also used to repair a partially created version-1 database).</summary>

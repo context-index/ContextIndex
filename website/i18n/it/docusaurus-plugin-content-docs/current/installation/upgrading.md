@@ -62,9 +62,29 @@ I **database di progetto** seguono le stesse regole all'apertura: uno schema del
 `AutomaticUpgrade=Always`), ciascuno in un'unica transazione. Un database di progetto di una versione più recente rende indisponibile solo quel progetto; non viene
 mai modificato.
 
+### Versione 4 dello schema della conoscenza: ricerche più rapide nei progetti di grandi dimensioni {#knowledge-schema-version-4}
+
+La versione attuale dello schema della conoscenza è la 4. Aggiunge a ogni database di progetto (e alle tabelle condivise della conoscenza
+del database di gestione) gli indici di cui i progetti di grandi dimensioni hanno bisogno per ricerche rapide:
+
+- `ix_kn_entities_name_rank` (SQLite e PostgreSQL): le ricerche di entità per nome (`find_entities`, la ricerca di entità di API, CLI e
+  chat) confrontano e ordinano i candidati nell'indice e leggono solo le entità che restituiscono. In un progetto con 900.000 entità una
+  ricerca non legge più ogni entità.
+- `ix_kn_chunks_document_hash` (SQLite): una ricerca semantica o ibrida con filtri sui documenti (tipi, prefisso del percorso, branch)
+  trova i chunk che li soddisfano senza leggerne il testo.
+- `ix_kn_entities_name_trgm` (PostgreSQL, dove è possibile creare l'estensione `pg_trgm`, uno dei moduli contrib standard di PostgreSQL):
+  le ricerche di sottostringhe nei nomi delle entità usano un indice di trigrammi. Senza l'estensione, o senza il permesso di crearla, il
+  passaggio riesce comunque e le ricerche per nome scorrono i nomi come prima.
+
+Il passaggio **aggiunge solo indici** e non modifica alcun dato: i database SQLite vengono aggiornati senza copia di backup, i database di
+progetto PostgreSQL senza `--confirm-backup` (anche con l'impostazione predefinita `AutomaticUpgrade=Safe`). Gli indici vengono creati una
+sola volta, quando la nuova versione apre un database di progetto: pochi secondi per i progetti piccoli, circa un minuto per un
+progetto con 500.000 chunk. Finché un database non viene aggiornato (il server MCP stdio non esegue mai aggiornamenti), le ricerche
+funzionano come prima, solo più lentamente.
+
 ### Versione 3 dello schema della conoscenza: statistiche dei progetti più rapide {#knowledge-schema-version-3}
 
-La versione attuale dello schema della conoscenza è la 3. Aggiunge due indici a ogni database di progetto (e alle tabelle condivise della
+La versione 3 dello schema della conoscenza aggiunge due indici a ogni database di progetto (e alle tabelle condivise della
 conoscenza del database di gestione), e le statistiche dei progetti (documenti per tipo con la loro dimensione, relazioni per grado di
 certezza) vengono lette da questi indici invece che dalle righe delle tabelle: in un progetto con un milione di relazioni la pagina
 *Indicizzazione*, la Panoramica e gli elenchi dei progetti non attendono più decine di secondi questi conteggi.

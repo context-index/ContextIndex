@@ -247,7 +247,7 @@ public sealed partial class GraphExplorerService
         {
             var named = await reader.FindEntitiesAsync(new EntityQuery
             {
-                ProjectIds = [project], NameContains = suffix, Kinds = TypeKindsForRoles, Evidence = context.Evidence, Limit = 300,
+                ProjectIds = [project], NameContains = suffix, NameContainsMatchesKeys = false, Kinds = TypeKindsForRoles, Evidence = context.Evidence, Limit = 300,
             }, cancellationToken);
             foreach (var entity in Mapping.Summarize(named).Where(e => e.Name.Length > suffix.Length && e.Name.EndsWith(suffix, StringComparison.Ordinal)))
                 Add(entity, role, Certainty.Inferred);

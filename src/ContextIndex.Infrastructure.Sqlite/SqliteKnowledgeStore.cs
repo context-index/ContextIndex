@@ -784,7 +784,15 @@ public sealed partial class SqliteKnowledgeStore : IKnowledgeStore, IKeywordCorp
             // (selective filters, multi-project indexes) the exact join over all matches runs.
             var window = Math.Min(limit * KeywordWindowFactor, MaxKeywordWindow);
             var windowed = await KeywordQueryAsync(connection, match, request.Filter, limit, window, cancellationToken);
-            return windowed.Count >= limit ? windowed : await KeywordQueryAsync(connection, match, request.Filter, limit, null, cancellationToken);
+            if (windowed.Count >= limit) return windowed;
+            // A selective filter (documentation in a repository of code, a path prefix): the widest window first, which still ranks inside
+            // FTS5 (a quarter of a second where the exact join of every match took 1.5 seconds on 500,000 chunks).
+            if (window < MaxKeywordWindow)
+            {
+                windowed = await KeywordQueryAsync(connection, match, request.Filter, limit, MaxKeywordWindow, cancellationToken);
+                if (windowed.Count >= limit) return windowed;
+            }
+            return await KeywordQueryAsync(connection, match, request.Filter, limit, null, cancellationToken);
         }, cancellationToken);
     }
 
@@ -960,11 +968,14 @@ public sealed partial class SqliteKnowledgeStore : IKnowledgeStore, IKeywordCorp
         if (request.Filter.ProjectIds.Count == 0) return [];
         return await ReadInterruptiblyAsync<IReadOnlyList<ChunkScore>>(async connection =>
         {
-            // 1. Hashes of chunks that pass all filters (exact filtering, no post-filter recall loss).
+            // 1. Hashes of chunks that pass all filters (exact filtering, no post-filter recall loss); null when every chunk passes.
             var allowed = await GetAllowedHashesAsync(connection, request.Filter, cancellationToken);
-            if (allowed.Count == 0) return [];
-            // 2. Exact top-k by cosine similarity.
-            var top = await vectors.SearchAsync(connection, request.ModelKey, request.Vector, allowed, Math.Clamp(request.Limit, 1, 2000), cancellationToken);
+            if (allowed is { Count: 0 }) return [];
+            // 2. Exact top-k by cosine similarity. Without a hash filter, vectors whose chunks are gone (pruned later) can be among
+            // the best: a few more candidates keep the result complete.
+            var limit = Math.Clamp(request.Limit, 1, 2000);
+            var top = await vectors.SearchAsync(connection, request.ModelKey, request.Vector, allowed,
+                allowed is null ? Math.Min(2000, limit + limit / 4 + 8) : limit, cancellationToken);
             if (top.Count == 0) return [];
             var similarity = top.ToDictionary(t => t.TextHash, t => (double)t.Similarity, StringComparer.Ordinal);
             // 3. Map hashes to chunks (a hash may occur in several chunks/documents).
@@ -983,26 +994,51 @@ public sealed partial class SqliteKnowledgeStore : IKnowledgeStore, IKeywordCorp
         }, cancellationToken);
     }
 
+    /// <summary>The filter's chunk hashes and the model's vectors in memory (<see cref="IKnowledgeIndexReader.PrepareVectorSearchAsync"/>).</summary>
+    public async Task PrepareVectorSearchAsync(VectorSearchRequest request, CancellationToken cancellationToken)
+    {
+        if (request.Filter.ProjectIds.Count == 0) return;
+        await ReadInterruptiblyAsync(async connection =>
+        {
+            await GetAllowedHashesAsync(connection, request.Filter, cancellationToken);
+            await vectors.LoadAsync(connection, request.ModelKey, cancellationToken);
+            return true;
+        }, cancellationToken);
+    }
+
     /// <summary>
-    /// The set of chunk text hashes that pass a filter. Building it reads one row per chunk (hundreds of milliseconds on
-    /// large indexes), so it is cached per filter and invalidated by the store generation, which every write that changes
-    /// documents or chunks increments. Generation and set are read in one transaction (a consistent WAL snapshot), so a
-    /// cached set is never older than the generation it is labelled with. Results are still re-filtered in SQL when hashes
-    /// are mapped back to chunks.
+    /// The set of chunk text hashes that pass a filter, or null when every chunk of the database passes (a project database searched
+    /// without document filters: the common case, which then needs no set at all). Building a set reads the hash of every chunk that
+    /// passes, from covering indexes (<c>ix_kn_chunks_project_hash</c> for project filters, <c>ix_kn_chunks_document_hash</c> of knowledge
+    /// schema version 4 for document filters); before, the hashes were read from the chunk rows (with their text): 22 to 40 seconds with a
+    /// cold cache on a project with 500 000 chunks. Sets are cached per filter and invalidated by the store generation, which every write
+    /// that changes documents or chunks increments. Generation and set are read in one transaction (a consistent WAL snapshot), so a cached
+    /// set is never older than the generation it is labelled with. Results are still re-filtered in SQL when hashes are mapped back to chunks.
     /// </summary>
-    private async Task<IReadOnlySet<string>> GetAllowedHashesAsync(SqliteConnection connection, KnowledgeFilter filter, CancellationToken cancellationToken)
+    private async Task<IReadOnlySet<string>?> GetAllowedHashesAsync(SqliteConnection connection, KnowledgeFilter filter, CancellationToken cancellationToken)
     {
         var key = FilterCacheKey(filter);
         await using var tx = connection.BeginTransaction(deferred: true);
         var generation = await ReadGenerationAsync(connection, tx, cancellationToken);
-        if (allowedHashes.TryGet(key, generation, out var cached)) return cached;
+        if (allowedHashes.TryGet(key, generation, out var cached)) return ReferenceEquals(cached, AllHashes) ? null : cached;
+        var projectsOnly = filter.DocumentKinds is not { Count: > 0 } && filter.SourceIds is not { Count: > 0 } && filter.Branch is null
+                           && filter.PathPrefix is null && filter.Scope is null && !filter.CommittedOnly;
+        if (projectsOnly && await HoldsOnlyAsync(connection, tx, filter.ProjectIds, cancellationToken))
+        {
+            await tx.CommitAsync(cancellationToken);
+            allowedHashes.Set(key, generation, AllHashes);
+            return null;
+        }
         var allowed = new HashSet<string>(StringComparer.Ordinal);
         await using (var command = connection.CreateCommand())
         {
             command.Transaction = tx;
-            // Documents first (small table), then their chunks through ix_kn_chunks_document: sequential reads per document.
-            var sql = new StringBuilder("SELECT c.text_hash FROM kn_documents d CROSS JOIN kn_chunks c ON c.document_id = d.id WHERE 1=1");
-            AppendFilter(sql, command, filter);
+            var sql = new StringBuilder(projectsOnly
+                // The (project_id, text_hash) index alone.
+                ? "SELECT c.text_hash FROM kn_chunks c WHERE 1=1"
+                // Documents first (small table), then their chunks' hashes from the (document_id, text_hash) index.
+                : "SELECT c.text_hash FROM kn_documents d CROSS JOIN kn_chunks c ON c.document_id = d.id WHERE 1=1");
+            AppendFilter(sql, command, filter, projectsOnly ? "c.project_id" : "d.project_id");
             command.CommandText = sql.ToString();
             await using var reader = await command.ExecuteReaderAsync(cancellationToken);
             while (await reader.ReadAsync(cancellationToken)) allowed.Add(reader.GetString(0));
@@ -1011,6 +1047,33 @@ public sealed partial class SqliteKnowledgeStore : IKnowledgeStore, IKeywordCorp
         var frozen = allowed.ToFrozenSet(StringComparer.Ordinal);
         allowedHashes.Set(key, generation, frozen);
         return frozen;
+    }
+
+    /// <summary>
+    /// The cached marker of "every chunk passes" (<see cref="GetAllowedHashesAsync"/> returns null for it): an instance of its own, never the
+    /// shared empty frozen set that a filter matching no chunk produces.
+    /// </summary>
+    private static readonly IReadOnlySet<string> AllHashes = new HashSet<string>(StringComparer.Ordinal);
+
+    /// <summary>
+    /// True when every chunk of the database belongs to one of <paramref name="projectIds"/>: the distinct projects are read with one seek
+    /// per project on <c>ix_kn_chunks_project_hash</c> (a loose index scan), never by reading the chunks.
+    /// </summary>
+    private static async Task<bool> HoldsOnlyAsync(SqliteConnection connection, SqliteTransaction tx, IReadOnlyCollection<string> projectIds,
+        CancellationToken cancellationToken)
+    {
+        var wanted = projectIds.ToHashSet(StringComparer.Ordinal);
+        string? previous = null;
+        for (var i = 0; i <= wanted.Count; i++)
+        {
+            var next = await connection.ExecuteScalarAsync<string?>(new CommandDefinition(
+                previous is null ? "SELECT MIN(project_id) FROM kn_chunks" : "SELECT MIN(project_id) FROM kn_chunks WHERE project_id > @previous",
+                new { previous }, tx, cancellationToken: cancellationToken));
+            if (next is null) return true;
+            if (!wanted.Contains(next)) return false;
+            previous = next;
+        }
+        return false;
     }
 
     internal static string FilterCacheKey(KnowledgeFilter filter) => JsonSerializer.Serialize(new object?[]
@@ -1075,14 +1138,20 @@ public sealed partial class SqliteKnowledgeStore : IKnowledgeStore, IKeywordCorp
 
     public async Task<DocumentRecord?> FindDocumentByPathAsync(string projectId, string path, bool includeContent, CancellationToken cancellationToken)
     {
-        // Accept "source/relative/path" or a plain relative path (if unique within the project).
+        // Accept "source/relative/path" or a plain relative path (if unique within the project). Two lookups on the (project, path) index:
+        // an OR of both forms made the database read every document of the project (seconds on a large one with a cold cache).
+        var slash = path.IndexOf('/', StringComparison.Ordinal);
+        var (source, rest) = slash > 0 ? (path[..slash], path[(slash + 1)..]) : ((string?)null, (string?)null);
         await using var connection = await OpenAsync(cancellationToken);
         var rows = (await connection.QueryAsync<KnowledgeRows.DocumentRow>(new CommandDefinition(
             $"""
             SELECT {DocumentColumns}{(includeContent ? ", d.content AS Content" : "")} FROM kn_documents d
-            WHERE d.project_id = @projectId AND (d.path = @path OR (d.source_name || '/' || d.path) = @path)
+            WHERE d.project_id = @projectId AND d.path = @path
+            UNION ALL
+            SELECT {DocumentColumns}{(includeContent ? ", d.content AS Content" : "")} FROM kn_documents d
+            WHERE d.project_id = @projectId AND d.path = @rest AND d.source_name = @source
             LIMIT 2
-            """, new { projectId, path }, cancellationToken: cancellationToken))).ToList();
+            """, new { projectId, path, source, rest }, cancellationToken: cancellationToken))).ToList();
         return rows.Count == 1 ? rows[0].ToRecord() : rows.FirstOrDefault(r => r.SourceName + "/" + r.Path == path)?.ToRecord();
     }
 
@@ -1104,33 +1173,6 @@ public sealed partial class SqliteKnowledgeStore : IKnowledgeStore, IKeywordCorp
             query.Kind, query.Limit, query.Offset,
         }, cancellationToken: cancellationToken));
         return rows.Select(r => r.ToRecord()).ToList();
-    }
-
-    public async Task<IReadOnlyList<EntityRecord>> FindEntitiesAsync(EntityQuery query, CancellationToken cancellationToken)
-    {
-        if (query.ProjectIds.Count == 0) return [];
-        return await ReadInterruptiblyAsync<IReadOnlyList<EntityRecord>>(async connection =>
-        {
-            await using var command = connection.CreateCommand();
-            var sql = new StringBuilder($"SELECT {EntityColumns} FROM kn_entities e JOIN kn_documents d ON d.id = e.document_id WHERE e.project_id IN (");
-            sql.Append(AddList(command, "$p", query.ProjectIds.Cast<object>())).Append(')');
-            if (query.Keys is { Count: > 0 }) sql.Append(" AND e.key IN (").Append(AddList(command, "$k", query.Keys.Cast<object>())).Append(')');
-            if (query.Kinds is { Count: > 0 }) sql.Append(" AND e.kind IN (").Append(AddList(command, "$t", query.Kinds.Cast<object>())).Append(')');
-            if (!string.IsNullOrEmpty(query.ExactName)) { sql.Append(" AND e.name_lower = $exact"); command.Parameters.AddWithValue("$exact", query.ExactName.ToLowerInvariant()); }
-            if (!string.IsNullOrEmpty(query.NameContains))
-            {
-                sql.Append(" AND (e.name_lower LIKE $contains ESCAPE '\\' OR e.key LIKE $contains ESCAPE '\\')");
-                command.Parameters.AddWithValue("$contains", "%" + EscapeLike(query.NameContains.ToLowerInvariant()) + "%");
-            }
-            if (query.DocumentId is { } documentId) { sql.Append(" AND e.document_id = $doc"); command.Parameters.AddWithValue("$doc", documentId); }
-            if (query.ContainerKey is { } container) { sql.Append(" AND e.container_key = $container"); command.Parameters.AddWithValue("$container", container); }
-            AppendEvidence(sql, command, query.Evidence);
-            sql.Append(" ORDER BY e.certainty, e.key, e.id LIMIT $limit OFFSET $offset");
-            command.Parameters.AddWithValue("$limit", Math.Clamp(query.Limit, 1, 20000));
-            command.Parameters.AddWithValue("$offset", Math.Max(0, query.Offset));
-            command.CommandText = sql.ToString();
-            return (await ReadAsync<KnowledgeRows.EntityRow>(command, cancellationToken)).Select(r => r.ToRecord()).ToList();
-        }, cancellationToken);
     }
 
     public async Task<IReadOnlyList<RelationRecord>> GetRelationsAsync(RelationQuery query, CancellationToken cancellationToken)
@@ -1364,9 +1406,10 @@ public sealed partial class SqliteKnowledgeStore : IKnowledgeStore, IKeywordCorp
         connection.ExecuteAsync(new CommandDefinition("UPDATE kn_meta SET value = CAST(CAST(value AS INTEGER) + 1 AS TEXT) WHERE key = 'generation'",
             transaction: tx, cancellationToken: cancellationToken));
 
-    private static void AppendFilter(StringBuilder sql, SqliteCommand command, KnowledgeFilter filter)
+    /// <param name="projectColumn">The column the project filter applies to (<c>d.project_id</c> where only document columns may be read).</param>
+    private static void AppendFilter(StringBuilder sql, SqliteCommand command, KnowledgeFilter filter, string projectColumn = "c.project_id")
     {
-        sql.Append(" AND c.project_id IN (").Append(AddList(command, "$fp", filter.ProjectIds.Cast<object>())).Append(')');
+        sql.Append(" AND ").Append(projectColumn).Append(" IN (").Append(AddList(command, "$fp", filter.ProjectIds.Cast<object>())).Append(')');
         if (filter.DocumentKinds is { Count: > 0 }) sql.Append(" AND d.kind IN (").Append(AddList(command, "$fk", filter.DocumentKinds.Cast<object>())).Append(')');
         if (filter.SourceIds is { Count: > 0 }) sql.Append(" AND d.source_id IN (").Append(AddList(command, "$fs", filter.SourceIds.Select(s => (object)s.ToString()))).Append(')');
         if (filter.Branch is not null) { sql.Append(" AND d.git_branch = $fbranch"); command.Parameters.AddWithValue("$fbranch", filter.Branch); }

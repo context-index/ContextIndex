@@ -31,11 +31,15 @@ internal static class Mapping
     }
 
     /// <summary>Groups per-document entity rows by key into summaries (strongest certainty first).</summary>
+    /// <remarks>
+    /// The primary location is the strongest definition, and among equally certain ones the implementation (<see cref="Search.SourceFileRoles"/>):
+    /// a type declared in a reference-assembly source, generated, in a sample or a test and implemented elsewhere is located at its implementation.
+    /// </remarks>
     public static List<EntitySummary> Summarize(IEnumerable<EntityRecord> records) => records
         .GroupBy(e => e.Key, StringComparer.Ordinal)
         .Select(g =>
         {
-            var ordered = g.OrderBy(e => e.Certainty).ThenBy(e => e.ProjectId, StringComparer.Ordinal).ThenBy(e => e.DocumentPath, StringComparer.Ordinal).ThenBy(e => e.StartLine).ToList();
+            var ordered = DefinitionOrder(g).ToList();
             var primary = ordered[0];
             return new EntitySummary
             {
@@ -46,6 +50,11 @@ internal static class Mapping
             };
         })
         .ToList();
+
+    /// <summary>Definitions of one entity, the primary first: certainty, file role (implementation first), project, path, line.</summary>
+    public static IOrderedEnumerable<EntityRecord> DefinitionOrder(IEnumerable<EntityRecord> definitions) => definitions
+        .OrderBy(e => e.Certainty).ThenBy(e => Search.SourceFileRoles.Classify(e.DocumentPath)).ThenBy(e => e.ProjectId, StringComparer.Ordinal)
+        .ThenBy(e => e.DocumentPath, StringComparer.Ordinal).ThenBy(e => e.StartLine);
 
     public static EntityDefinition Definition(EntityRecord e) => new()
     {
