@@ -66,7 +66,7 @@
 
         @if (LiveProgress is { } live)
         {
-            <Section data-ui-id="indexing.runs.run-id.progress" Title="@L["IndexingNow"]" data-testid="run-progress">
+            <Section data-ui-id="indexing.runs.run-id.progress" Title="@(live.Outcome is null ? L["IndexingNow"] : L["IndexingStages"])" data-testid="run-progress">
                 <div role="status" aria-live="polite">
                     @if (detail.CanManage)
                     {
@@ -270,7 +270,10 @@
     private int LogPages => (int)Math.Ceiling((log?.Total ?? 0) / (double)LogPageSize);
 
     /// <summary>Live progress of this run (pushed by the indexing coordinator while it runs).</summary>
-    private IndexProgress? LiveProgress => detail is null ? null : Progress.Get(detail.Run.ProjectId) is { } p && p.RunId == RunId ? p : null;
+    /// <summary>The run's live progress, or its last snapshot once it ended in this process (every stage with its final state).</summary>
+    private IndexProgress? LiveProgress => detail is null ? null
+        : Progress.Get(detail.Run.ProjectId) is { } p && p.RunId == RunId ? p
+        : Progress.Finished(RunId) ?? detail.Progress;
 
     private static readonly string[] LifecycleStages = ["run", "scan", "read", "parse", "analyze", "store", "corpus", "link", "embed", "plugin"];
 

@@ -325,6 +325,40 @@ public sealed class ParallelPipelineTests
         Assert.All(last.Stages.Where(s => s.Stage is IndexStages.Parse or IndexStages.Write or IndexStages.Embed), s => Assert.Equal(IndexStageStates.Done, s.State));
         Assert.Equal(100, last.OverallPercent);
         Assert.Contains("total", IndexProgressText.Format(last), StringComparison.Ordinal);
+        // Every update carries every stage of the pipeline in its order, from the first to the last: no bar appears late or disappears.
+        Assert.All(snapshots, s => Assert.Equal(IndexStages.All, s.Stages.Select(st => st.Stage)));
+        // The last update keeps all of them in a final state (the vector index is skipped on SQLite), with the run's outcome.
+        Assert.Equal(nameof(IndexRunStatus.Succeeded), last.Outcome);
+        Assert.All(last.Stages, s => Assert.True(IndexStageStates.IsFinal(s.State), $"{s.Stage} ended as {s.State}"));
+        // The scan counted the files it found, the write stage the documents written of those parsed, linking references (not "1 project").
+        Assert.Equal((60L, 60L), (last.Stages[0].Done, last.Stages[0].Total ?? -1));
+        Assert.Equal("files", last.Stages[0].Unit);
+        Assert.Equal(last.Stages[2].Total, last.Stages[2].Done);
+        Assert.Equal("references", last.Stages.Single(s => s.Stage == IndexStages.Link).Unit);
+        // A stage that ended never goes back: once done in an update, it is done in every later one.
+        var seen = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var snapshot in snapshots)
+            foreach (var stage in snapshot.Stages)
+            {
+                if (seen.Contains(stage.Stage)) Assert.True(stage.State == IndexStageStates.Done, $"{stage.Stage} went back to {stage.State}");
+                else if (stage.State == IndexStageStates.Done) seen.Add(stage.Stage);
+            }
+        // The tracker keeps the final snapshot for the run's views after the run (the coordinator completes it; here the test does).
+        tracker.Complete("ov", run.Status.ToString());
+        // The stages are stored with the run (they survive a restart): read back from the database, every stage in its final state.
+        var stored = await env.WithScopeAsync(sp => sp.GetRequiredService<IIndexingDb>().IndexRuns.AsNoTracking().SingleAsync(r => r.Id == run.Id, Ct));
+        var storedStages = IndexRunStages.Of(stored)!;
+        Assert.Equal(IndexStages.All, storedStages.Select(st => st.Stage));
+        Assert.All(storedStages, st => Assert.True(IndexStageStates.IsFinal(st.State), $"{st.Stage} stored as {st.State}"));
+        Assert.Equal((60L, (long?)60), (storedStages[0].Done, storedStages[0].Total));
+        Assert.All(storedStages.Where(st => st.State == IndexStageStates.Done), st => Assert.NotNull(st.FinishedAt));
+        var view = IndexRunSummary.From(stored).ToProgress()!;
+        Assert.Equal(nameof(IndexRunStatus.Succeeded), view.Outcome);
+        Assert.Equal(100, view.OverallPercent);
+        Assert.Null(tracker.Get("ov"));
+        Assert.Equal(nameof(IndexRunStatus.Succeeded), tracker.Finished(run.Id)?.Outcome);
+        Assert.Equal(IndexStages.All, tracker.Finished(run.Id)!.Stages.Select(st => st.Stage));
+        Assert.Equal(run.Id, tracker.LastFinished("ov")?.RunId);
 
         // Persisted progress columns and usage counts.
         Assert.Equal(60, run.FilesProcessed);
@@ -670,7 +704,8 @@ public sealed class ParallelPipelineTests
         Assert.Contains("parse", text, StringComparison.Ordinal);
         Assert.Contains("Worker 1", text, StringComparison.Ordinal);
         Assert.Contains("10m 00s left", text, StringComparison.Ordinal);
-        Assert.DoesNotContain("vector-index", text, StringComparison.Ordinal);
+        // Every stage is listed, also the skipped vector index (it used to be left out: the stage list changed while a run worked).
+        Assert.Matches(@"vector-index\s+skipped", text);
     }
 
     // ------------------------------------------------------------------ helpers

@@ -466,6 +466,8 @@ The JSON objects of the requests and responses on this page. Property names are 
 | `stages` | array of [`IndexStageProgress`](#schema-indexstageprogress) | no |  |
 | `overallPercent` | number (double), nullable | no |  |
 | `etaSeconds` | number (double), nullable | no |  |
+| `outcome` | string, nullable | no |  |
+| `finishedAt` | string (date-time), nullable | no |  |
 | `percent` | number (double) | no |  |
 
 ### `IndexRunCounters` {#schema-indexruncounters}
@@ -536,6 +538,7 @@ The JSON objects of the requests and responses on this page. Property names are 
 | `filesProcessed` | integer (int32) | no |  |
 | `embeddingsTotal` | integer (int32) | no |  |
 | `progressUpdatedAt` | string (date-time), nullable | no |  |
+| `stages` | array of [`IndexStageProgress`](#schema-indexstageprogress), nullable | no |  |
 
 ### `IndexRunTimings` {#schema-indexruntimings}
 
@@ -573,6 +576,16 @@ The JSON objects of the requests and responses on this page. Property names are 
 | `queuedItems` | integer (int64) | no |  |
 | `queueDevice` | string, nullable | no |  |
 | `elapsedSeconds` | number (double), nullable | no |  |
+| `step` | string, nullable | no |  |
+| `current` | string, nullable | no |  |
+| `startedAt` | string (date-time), nullable | no |  |
+| `finishedAt` | string (date-time), nullable | no |  |
+| `estimatedTotal` | integer (int64), nullable | no |  |
+| `computedAhead` | integer (int64) | no |  |
+| `parallelism` | integer (int32) | no |  |
+| `expectedTotal` | integer (int64), nullable | no |  |
+| `workerCount` | integer (int32) | no |  |
+| `busyWorkers` | integer (int32) | no |  |
 | `percent` | number (double), nullable | no |  |
 | `estimating` | boolean | no |  |
 
@@ -713,6 +726,7 @@ The JSON objects of the requests and responses on this page. Property names are 
 | `running` | boolean | no |  |
 | `queuedRuns` | integer (int32) | no |  |
 | `progress` | [`IndexProgress`](#schema-indexprogress), nullable | no |  |
+| `lastRun` | [`IndexProgress`](#schema-indexprogress), nullable | no |  |
 | `effectiveIndexingMode` | string | no |  |
 
 ### `ProjectIndexingAnalytics` {#schema-projectindexinganalytics}

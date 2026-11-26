@@ -10,6 +10,22 @@ using Microsoft.Extensions.Logging;
 
 namespace ContextIndex.Modules.Indexing.Linking;
 
+/// <summary>
+/// Progress of <see cref="KnowledgeLinker.LinkProjectAsync"/> for the run's linking bar: first the mention scan (no total), then the references
+/// (relations) of the project, each counted once its resolution is up to date (unchanged ones while they are checked, changed ones once written).
+/// </summary>
+public interface ILinkProgress
+{
+    /// <summary>The linker reads the documents for names of known entities.</summary>
+    void FindingMentions();
+
+    /// <summary>The linker resolves <paramref name="total"/> references.</summary>
+    void Resolving(long total);
+
+    /// <summary><paramref name="count"/> more references are resolved.</summary>
+    void Resolved(long count);
+}
+
 public sealed record LinkResult(int RelationsResolved, int Unresolved, int Ambiguous, int MentionsCreated, int DocumentsScanned);
 
 /// <summary>
@@ -52,18 +68,26 @@ public sealed partial class KnowledgeLinker(IKnowledgeIndexWriter writer, IProje
     private const string StateVersion = "2";
     private const string StateKeyPrefix = "linker:state:";
 
-    public async Task<LinkResult> LinkProjectAsync(string projectId, IReadOnlyCollection<long> changedDocuments, bool fullMentionScan, CancellationToken cancellationToken)
+    public async Task<LinkResult> LinkProjectAsync(string projectId, IReadOnlyCollection<long> changedDocuments, bool fullMentionScan, CancellationToken cancellationToken,
+        ILinkProgress? progress = null)
     {
         var scope = await ScopeAsync(projectId, cancellationToken);
         // Nothing changed since the last complete link (no changed documents, and no write to the knowledge of the project or of a
         // project it links to): the resolutions and mentions are what this run would write again (watch and scheduled runs).
-        if (!fullMentionScan && changedDocuments.Count == 0 && await UnchangedAsync(projectId, scope, cancellationToken) is { } unchanged) return unchanged;
+        if (!fullMentionScan && changedDocuments.Count == 0 && await UnchangedAsync(projectId, scope, cancellationToken) is { } unchanged)
+        {
+            var references = (long)unchanged.RelationsResolved + unchanged.Unresolved + unchanged.Ambiguous;
+            progress?.Resolving(references);
+            progress?.Resolved(references);
+            return unchanged;
+        }
 
         var resolver = await CreateResolverAsync(projectId, scope, cancellationToken);
         // Mentions first: the relations they write are resolved by the same run (otherwise every new mention stayed "pending" until
         // the next run, which then had to update all of them).
+        progress?.FindingMentions();
         var (mentions, scanned) = await InferMentionsAsync(projectId, resolver, changedDocuments, fullMentionScan, cancellationToken);
-        var (resolved, unresolved, ambiguous) = await ResolveProjectAsync(projectId, resolver, cancellationToken);
+        var (resolved, unresolved, ambiguous) = await ResolveProjectAsync(projectId, resolver, cancellationToken, progress);
 
         // Projects that link to this one may now be able to resolve their targets.
         var dependents = await projectsDb.ProjectLinks.AsNoTracking().Where(l => l.LinkedProjectId == projectId)
@@ -138,9 +162,13 @@ public sealed partial class KnowledgeLinker(IKnowledgeIndexWriter writer, IProje
         return new EntityResolver(catalog, projectId);
     }
 
-    private async Task<(int Resolved, int Unresolved, int Ambiguous)> ResolveProjectAsync(string projectId, EntityResolver resolver, CancellationToken cancellationToken)
+    private async Task<(int Resolved, int Unresolved, int Ambiguous)> ResolveProjectAsync(string projectId, EntityResolver resolver, CancellationToken cancellationToken,
+        ILinkProgress? progress = null)
     {
         var targets = await writer.GetRelationTargetsAsync(projectId, cancellationToken);
+        progress?.Resolving(targets.Count);
+        // Unchanged references count as resolved while they are checked, changed ones once their resolution is written.
+        var upToDate = 0L;
         var updates = new List<RelationResolution>();
         int resolved = 0, unresolved = 0, ambiguous = 0;
         // A resolution depends only on the target key: many relations share one (a common type or method), so each distinct key is
@@ -162,9 +190,14 @@ public sealed partial class KnowledgeLinker(IKnowledgeIndexWriter writer, IProje
             {
                 updates.Add(new RelationResolution(target.Id, key, project, resolution));
             }
+            else if (++upToDate % 1024 == 0) progress?.Resolved(1024);
         }
+        progress?.Resolved(upToDate % 1024);
         foreach (var batch in updates.Chunk(1000))
+        {
             await writer.UpdateResolutionsAsync(batch, cancellationToken);
+            progress?.Resolved(batch.Length);
+        }
         logger.LogDebug("Resolved relations of {Project}: {Resolved} resolved, {Unresolved} unresolved, {Ambiguous} ambiguous ({Updates} updated)",
             projectId, resolved, unresolved, ambiguous, updates.Count);
         return (resolved, unresolved, ambiguous);

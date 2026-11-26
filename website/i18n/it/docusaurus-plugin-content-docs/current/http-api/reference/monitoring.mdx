@@ -466,6 +466,8 @@ Gli oggetti JSON delle richieste e delle risposte di questa pagina. I nomi delle
 | `stages` | array di [`IndexStageProgress`](#schema-indexstageprogress) | no |  |
 | `overallPercent` | numero (double), ammette null | no |  |
 | `etaSeconds` | numero (double), ammette null | no |  |
+| `outcome` | stringa, ammette null | no |  |
+| `finishedAt` | stringa (date-time), ammette null | no |  |
 | `percent` | numero (double) | no |  |
 
 ### `IndexRunCounters` {#schema-indexruncounters}
@@ -536,6 +538,7 @@ Gli oggetti JSON delle richieste e delle risposte di questa pagina. I nomi delle
 | `filesProcessed` | intero (int32) | no |  |
 | `embeddingsTotal` | intero (int32) | no |  |
 | `progressUpdatedAt` | stringa (date-time), ammette null | no |  |
+| `stages` | array di [`IndexStageProgress`](#schema-indexstageprogress), ammette null | no |  |
 
 ### `IndexRunTimings` {#schema-indexruntimings}
 
@@ -573,6 +576,16 @@ Gli oggetti JSON delle richieste e delle risposte di questa pagina. I nomi delle
 | `queuedItems` | intero (int64) | no |  |
 | `queueDevice` | stringa, ammette null | no |  |
 | `elapsedSeconds` | numero (double), ammette null | no |  |
+| `step` | stringa, ammette null | no |  |
+| `current` | stringa, ammette null | no |  |
+| `startedAt` | stringa (date-time), ammette null | no |  |
+| `finishedAt` | stringa (date-time), ammette null | no |  |
+| `estimatedTotal` | intero (int64), ammette null | no |  |
+| `computedAhead` | intero (int64) | no |  |
+| `parallelism` | intero (int32) | no |  |
+| `expectedTotal` | intero (int64), ammette null | no |  |
+| `workerCount` | intero (int32) | no |  |
+| `busyWorkers` | intero (int32) | no |  |
 | `percent` | numero (double), ammette null | no |  |
 | `estimating` | booleano | no |  |
 
@@ -713,6 +726,7 @@ Gli oggetti JSON delle richieste e delle risposte di questa pagina. I nomi delle
 | `running` | booleano | no |  |
 | `queuedRuns` | intero (int32) | no |  |
 | `progress` | [`IndexProgress`](#schema-indexprogress), ammette null | no |  |
+| `lastRun` | [`IndexProgress`](#schema-indexprogress), ammette null | no |  |
 | `effectiveIndexingMode` | stringa | no |  |
 
 ### `ProjectIndexingAnalytics` {#schema-projectindexinganalytics}

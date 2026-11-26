@@ -301,6 +301,7 @@ Bu sayfadaki istek ve yanıtların JSON nesneleri. Özellik adları `camelCase` 
 | `filesProcessed` | tam sayı (int32) | hayır |  |
 | `embeddingsTotal` | tam sayı (int32) | hayır |  |
 | `progressUpdatedAt` | dize (date-time), null olabilir | hayır |  |
+| `stages` | [`IndexStageProgress`](#schema-indexstageprogress) dizisi, null olabilir | hayır |  |
 
 ### `IndexRunTimings` {#schema-indexruntimings}
 
@@ -320,6 +321,48 @@ Bu sayfadaki istek ve yanıtların JSON nesneleri. Özellik adları `camelCase` 
 | `peakWorkingSetBytes` | tam sayı (int64) | hayır |  |
 | `filesPerSecond` | sayı (double), null olabilir | hayır |  |
 | `embeddingsPerSecond` | sayı (double), null olabilir | hayır |  |
+
+### `IndexStageProgress` {#schema-indexstageprogress}
+
+| Özellik | Tür | Zorunlu | Açıklama |
+|---|---|---|---|
+| `stage` | dize | evet |  |
+| `state` | dize | evet |  |
+| `done` | tam sayı (int64) | evet |  |
+| `total` | tam sayı (int64), null olabilir | evet |  |
+| `perSecond` | sayı (double), null olabilir | evet |  |
+| `etaSeconds` | sayı (double), null olabilir | evet |  |
+| `queueDepth` | tam sayı (int32) | hayır | Varsayılan: `0`. |
+| `unit` | dize | hayır | Varsayılan: `items`. |
+| `workers` | [`IndexWorkerProgress`](#schema-indexworkerprogress) dizisi | hayır |  |
+| `note` | dize, null olabilir | hayır |  |
+| `queuedItems` | tam sayı (int64) | hayır |  |
+| `queueDevice` | dize, null olabilir | hayır |  |
+| `elapsedSeconds` | sayı (double), null olabilir | hayır |  |
+| `step` | dize, null olabilir | hayır |  |
+| `current` | dize, null olabilir | hayır |  |
+| `startedAt` | dize (date-time), null olabilir | hayır |  |
+| `finishedAt` | dize (date-time), null olabilir | hayır |  |
+| `estimatedTotal` | tam sayı (int64), null olabilir | hayır |  |
+| `computedAhead` | tam sayı (int64) | hayır |  |
+| `parallelism` | tam sayı (int32) | hayır |  |
+| `expectedTotal` | tam sayı (int64), null olabilir | hayır |  |
+| `workerCount` | tam sayı (int32) | hayır |  |
+| `busyWorkers` | tam sayı (int32) | hayır |  |
+| `percent` | sayı (double), null olabilir | hayır |  |
+| `estimating` | mantıksal | hayır |  |
+
+### `IndexWorkerProgress` {#schema-indexworkerprogress}
+
+| Özellik | Tür | Zorunlu | Açıklama |
+|---|---|---|---|
+| `id` | dize | evet |  |
+| `label` | dize | evet |  |
+| `state` | dize | evet |  |
+| `done` | tam sayı (int64) | evet |  |
+| `perSecond` | sayı (double), null olabilir | evet |  |
+| `current` | dize, null olabilir | hayır |  |
+| `device` | dize, null olabilir | hayır |  |
 
 ### `IndexingWatchStatus` {#schema-indexingwatchstatus}
 

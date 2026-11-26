@@ -4,6 +4,8 @@ using ContextIndex.Infrastructure.Embeddings;
 using ContextIndex.Infrastructure.LiveUsage;
 using ContextIndex.Modules.Chat.Runtime;
 using ContextIndex.Modules.Monitoring.SystemResources;
+using ContextIndex.Core.Indexing;
+using ContextIndex.Web.Components.Shared;
 using ContextIndex.Web.Components.Shared.LiveUsage;
 using static ContextIndex.Web.Tests.Dom;
 
@@ -329,6 +331,122 @@ public sealed class LiveUsageUiTests : IAsyncDisposable
         Assert.Equal("No indexing right now", One(cut, "[data-testid=live-indexing-overall-text]").TextContent.Trim());
     }
 
+    /// <summary>A run's card says where its embedding model runs and that device's load (any vendor; the CPU; another server; none).</summary>
+    [Fact]
+    public void A_run_card_shows_the_device_of_its_embedding_model_and_that_devices_load()
+    {
+        var gpu = Indexing();
+        var cut = context.Render<IndexRunResources>(p => p.Add(c => c.ProjectId, "alpha").Add(c => c.Snapshot, Snapshot(gpu)));
+        var line = One(cut, "[data-testid=run-resources]");
+        Assert.Equal("gpu", line.GetAttribute("data-kind"));
+        Assert.Equal("Embedding on", One(cut, ".ci-run-res-label").TextContent.Trim());
+        Assert.Contains("NVIDIA", One(cut, "[data-testid=run-resources-device]").TextContent, StringComparison.Ordinal);
+        Assert.Equal("73 % busy · 2.0 GB of 16.0 GB memory", Figures(One(cut, "[data-testid=run-resources-load]").TextContent));
+        Assert.Contains("shared with every run", line.GetAttribute("title"), StringComparison.Ordinal);
+
+        // A model on the CPU: the ContextIndex process's share (measured for the process as a whole).
+        var cpu = Idle() with { InUse = true, Indexing = new LiveIndexing { Runs = 1, ProjectIds = ["beta"] } };
+        cut = context.Render<IndexRunResources>(p => p.Add(c => c.ProjectId, "beta").Add(c => c.Snapshot, Snapshot(cpu)));
+        Assert.Equal("cpu", One(cut, "[data-testid=run-resources]").GetAttribute("data-kind"));
+        Assert.Equal("ContextIndex 23 %", Figures(One(cut, "[data-testid=run-resources-load]").TextContent));
+
+        // The GPU's figures cannot be told apart: said in words.
+        cut = context.Render<IndexRunResources>(p => p.Add(c => c.ProjectId, "alpha")
+            .Add(c => c.Snapshot, Snapshot(gpu with { Gpu = null, GpuUnavailable = LiveUnavailableReasons.NotMatched })));
+        Assert.Equal("false", One(cut, "[data-testid=run-resources-load]").GetAttribute("data-available"));
+        Assert.Equal("Not available on this system", Figures(One(cut, "[data-testid=run-resources-load]").TextContent));
+
+        // A project without an embedding model indexing now.
+        cut = context.Render<IndexRunResources>(p => p.Add(c => c.ProjectId, "gamma").Add(c => c.Snapshot, Snapshot(gpu)));
+        Assert.Equal("No embedding model (keyword search only)", Figures(One(cut, "[data-testid=run-resources-load]").TextContent));
+    }
+
+    /// <summary>The server line: the whole computer's CPU (as the OS monitor shows it), the process, every GPU, and the system monitor link.</summary>
+    [Fact]
+    public void The_server_line_shows_the_cpu_the_process_every_gpu_and_links_to_the_system_monitor()
+    {
+        var second = RtxLoad with { Name = "AMD Radeon RX 7900 XTX", Luid = null, UtilizationPercent = 12, MemoryUsedBytes = 1L << 30, MemoryTotalBytes = 24L << 30 };
+        var npu = RtxLoad with { Name = "Intel AI Boost", Kind = "npu" };
+        var cut = context.Render<IndexingServerUse>(p => p.Add(c => c.Snapshot, Snapshot(Indexing()) with { Gpus = [RtxLoad, second, npu] }));
+        Assert.Equal("CPU 50 %", Figures(One(cut, "[data-testid=indexing-server-use-host-cpu]").TextContent));
+        Assert.Contains("Task Manager", One(cut, "[data-testid=indexing-server-use-host-cpu]").GetAttribute("title"), StringComparison.Ordinal);
+        Assert.Equal("ContextIndex 23 %", Figures(One(cut, "[data-testid=indexing-server-use-process-cpu]").TextContent));
+        var gpus = All(cut, "[data-testid=indexing-server-use-gpu]");
+        Assert.Equal(2, gpus.Count);
+        Assert.Contains("73 % busy", Figures(gpus[0].TextContent), StringComparison.Ordinal);
+        Assert.Contains("12 % busy · 1.0 GB of 24.0 GB memory", Figures(gpus[1].TextContent), StringComparison.Ordinal);
+        // The figures keep their width: room for three digits of a percent and five characters of the memory in use.
+        Assert.Contains("\u200712 % busy · \u2007\u20071.0 GB", gpus[1].TextContent, StringComparison.Ordinal);
+        Assert.Equal("/monitoring/system", One(cut, "[data-testid=indexing-server-use-link]").GetAttribute("href"));
+
+        // A computer without a GPU: the CPU only. Monitoring off: said in words.
+        cut = context.Render<IndexingServerUse>(p => p.Add(c => c.Snapshot, Snapshot(Idle()) with { Gpus = [] }));
+        Assert.Empty(All(cut, "[data-testid=indexing-server-use-gpu]"));
+        Assert.Single(All(cut, "[data-testid=indexing-server-use-host-cpu]"));
+        cut = context.Render<IndexingServerUse>(p => p.Add(c => c.Snapshot, Snapshot(Idle()) with { System = new LiveSystem { Unavailable = LiveUnavailableReasons.MonitoringOff } }));
+        Assert.Equal("System monitoring is off", One(cut, "[data-testid=indexing-server-use-off]").TextContent.Trim());
+    }
+
+    /// <summary>On the indexing page, all running indexing adds the files, texts and workers of all runs, and explains itself in a hint.</summary>
+    [Fact]
+    public void All_running_indexing_has_the_totals_of_all_runs_and_a_hint()
+    {
+        var running = new LiveIndexing
+        {
+            Runs = 2, ProjectIds = ["a", "b"], Done = 50, Total = 200, FilesDone = 3_000, FilesTotal = 47_527, EmbeddingsDone = 14_435,
+            EmbeddingsTotal = 490_000, Workers = 10, BusyWorkers = 7,
+        };
+        var cut = context.Render<LiveIndexingOverall>(p => p.Add(c => c.Indexing, running).Add(c => c.Totals, true));
+        Assert.Equal("Files 3,000 / 47,527 · Embeddings 14,435 / 490,000 · 10 workers (7 busy)", One(cut, "[data-testid=live-indexing-overall-totals]").GetAttribute("title"));
+        Assert.Contains("10 workers · 7 busy", One(cut, "[data-testid=live-indexing-overall-workers]").TextContent, StringComparison.Ordinal);
+        Assert.Contains("Whole run", One(cut, "[data-testid=live-indexing-overall-hint-text]").TextContent, StringComparison.Ordinal);
+        Assert.Empty(All(cut, "[data-testid=live-indexing-overall-server]"));
+        // Without totals (the model pages): the one row.
+        cut = context.Render<LiveIndexingOverall>(p => p.Add(c => c.Indexing, running));
+        Assert.Empty(All(cut, "[data-testid=live-indexing-overall-totals]"));
+    }
+
+    /// <summary>The totals of all runs come from each run's counters and stages (the estimate of the texts, the workers of working stages).</summary>
+    [Fact]
+    public void Live_indexing_adds_up_files_texts_and_workers_of_all_runs()
+    {
+        static IndexWorkerProgress Worker(int i, bool busy) => new($"w{i}", $"W{i}", busy ? IndexStageStates.Running : IndexStageStates.Waiting, 1, null);
+        var a = new IndexProgress
+        {
+            RunId = Guid.NewGuid(), ProjectId = "a", Phase = IndexPhases.Indexing, FilesProcessed = 10, FilesTotal = 100, EmbeddingsDone = 5, EmbeddingsTotal = 50,
+            StartedAt = Now.AddMinutes(-1),
+            Stages =
+            [
+                new IndexStageProgress(IndexStages.Parse, IndexStageStates.Running, 10, 100, null, null, 0, "files") { Workers = [Worker(1, true), Worker(2, false)] },
+                new IndexStageProgress(IndexStages.Embed, IndexStageStates.Running, 5, 50, null, null, 0, "texts") { EstimatedTotal = 400, Workers = [Worker(3, true)] },
+            ],
+        };
+        var b = new IndexProgress
+        {
+            RunId = Guid.NewGuid(), ProjectId = "b", Phase = IndexPhases.Linking, FilesProcessed = 20, FilesTotal = 20, EmbeddingsDone = 7, EmbeddingsTotal = 9,
+            StartedAt = Now.AddMinutes(-2),
+            Stages = [new IndexStageProgress(IndexStages.Parse, IndexStageStates.Done, 20, 20, null, null, 0, "files") { Workers = [Worker(4, false)] }],
+        };
+        var all = LiveIndexing.Of([a, b], Now);
+        Assert.Equal((30L, 120L), (all.FilesDone, all.FilesTotal));
+        Assert.Equal((12L, 409L), (all.EmbeddingsDone, all.EmbeddingsTotal));
+        Assert.Equal((3, 2), (all.Workers, all.BusyWorkers));
+    }
+
+    /// <summary>Several running projects get different accent colours; a project keeps its colour while the set of runs stays.</summary>
+    [Fact]
+    public void Running_projects_get_distinct_accent_colours()
+    {
+        var four = RunAccents.Assign(["alpha", "beta", "gamma", "delta"]);
+        Assert.Equal(4, four.Values.Distinct().Count());
+        Assert.All(four.Values, v => Assert.InRange(v, 0, RunAccents.Count - 1));
+        Assert.Equal(four, RunAccents.Assign(["delta", "gamma", "beta", "alpha"]));
+        Assert.Equal(RunAccents.Of("alpha"), RunAccents.Assign(["alpha"])["alpha"]);
+        // More runs than colours: every colour is used before one repeats.
+        var six = RunAccents.Assign(["a", "b", "c", "d", "e", "f"]);
+        Assert.Equal(4, six.Values.Distinct().Count());
+    }
+
     [Theory]
     [MemberData(nameof(Languages))]
     public void Every_language_has_the_texts(string language)
@@ -337,15 +455,25 @@ public sealed class LiveUsageUiTests : IAsyncDisposable
         CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo(language);
         var notMatched = Indexing() with { Gpu = null, GpuUnavailable = LiveUnavailableReasons.NotMatched };
         var cut = context.Render<EmbeddingLiveUsage>(p => p.Add(c => c.Snapshot, Snapshot(notMatched, Idle() with { Enabled = false })).Add(c => c.ShowProfileName, true));
-        var text = cut.Markup;
+        var text = cut.Markup
+            + context.Render<IndexRunResources>(p => p.Add(c => c.ProjectId, "alpha").Add(c => c.Snapshot, Snapshot(Indexing()))).Markup
+            + context.Render<IndexingServerUse>(p => p.Add(c => c.Snapshot, Snapshot(Indexing()))).Markup
+            + context.Render<LiveIndexingOverall>(p => p.Add(c => c.Indexing, Indexing().Indexing).Add(c => c.Totals, true)).Markup;
         Assert.DoesNotContain(">Lu", text, StringComparison.Ordinal);
+        Assert.DoesNotMatch(@"[>""](Run|Workers)[A-Z]", text);
         Assert.DoesNotContain("\"Lu", text, StringComparison.Ordinal);
         if (language != "en")
         {
             Assert.DoesNotContain("Not available on this system", text, StringComparison.Ordinal);
             Assert.DoesNotContain("No indexing right now", text, StringComparison.Ordinal);
+            Assert.DoesNotContain("Embedding on", text, StringComparison.Ordinal);
+            Assert.DoesNotContain("shared with every run", text, StringComparison.Ordinal);
+            Assert.DoesNotContain("Task Manager’s", text, StringComparison.Ordinal);
         }
     }
+
+    /// <summary>The text without the figure spaces that keep live figures at a fixed width.</summary>
+    private static string Figures(string text) => text.Replace("\u2007", "", StringComparison.Ordinal).Trim();
 
     public static TheoryData<string> Languages() => new(UiLanguages.All.Select(l => l.Code));
 }

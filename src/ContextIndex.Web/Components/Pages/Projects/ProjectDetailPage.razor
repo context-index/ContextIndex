@@ -36,7 +36,9 @@ else if (original is null || edit is null)
 }
 else
 {
-    var running = Progress.Get(original.Id);
+    // The live run, otherwise the last run that ended with every stage in its final state: its snapshot in this process, or the stages
+    // stored with the run (after a restart).
+    var running = Progress.Get(original.Id) ?? Progress.LastFinished(original.Id) ?? LastStoredRun;
     <PageHeader Title="@original.Name">
         <Description>
             <div class="ci-cluster">
@@ -76,7 +78,7 @@ else
 
     @if (running is not null)
     {
-        <Section Title="@L["IndexingNow"]" data-ui-id="projects.id.indexing-now">
+        <Section Title="@(running.Outcome is null ? L["IndexingNow"] : L["LastRun"])" data-ui-id="projects.id.indexing-now">
             <div role="status" aria-live="polite">
                 @if (canManage)
                 {
@@ -741,6 +743,9 @@ else
             });
         }
     }
+
+    /// <summary>The last run that ended, from the stages stored with it (the recent runs are newest first).</summary>
+    private IndexProgress? LastStoredRun => runs.FirstOrDefault(r => r.StartedAt is not null && r.Status is not ("Queued" or "Running"))?.ToProgress();
 
     private void OnProgress(IndexProgress progress)
     {

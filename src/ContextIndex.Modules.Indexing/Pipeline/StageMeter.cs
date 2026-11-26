@@ -26,6 +26,8 @@ public sealed class StageMeter(string stage, string unit, TimeProvider? clock = 
     private readonly Queue<(long Ticks, long Done)> samples = new();
     private long done;
     private long total = -1;
+    private long estimatedTotal = -1;
+    private long totalAtStart = -1;
     private int queueDepth;
     private long queuedItems;
     private string? queueDevice;
@@ -38,9 +40,20 @@ public sealed class StageMeter(string stage, string unit, TimeProvider? clock = 
     private readonly System.Collections.Concurrent.ConcurrentDictionary<string, WorkerMeter> workers = new(StringComparer.Ordinal);
     private long startedAt;
     private long finishedAt;
+    private DateTimeOffset? startedUtc;
+    private DateTimeOffset? finishedUtc;
 
     public string Stage { get; } = stage;
     public string Unit { get; } = unit;
+
+    /// <summary>
+    /// The workers' finished items run ahead of the stage's count (the embedding stage: vectors computed, not written yet); the snapshot
+    /// reports the difference (<see cref="IndexStageProgress.ComputedAhead"/>), so the bar moves with every batch.
+    /// </summary>
+    public bool WorkersRunAhead { get; init; }
+
+    /// <summary>The total when the stage started (null: no total was known then).</summary>
+    public long? TotalAtStart => Interlocked.Read(ref totalAtStart) is var t && t >= 0 ? t : null;
     public long Done => Interlocked.Read(ref done);
     public long? Total => Interlocked.Read(ref total) is var t && t >= 0 ? t : null;
     public string State { get { lock (gate) return state; } }
@@ -62,8 +75,14 @@ public sealed class StageMeter(string stage, string unit, TimeProvider? clock = 
     {
         lock (gate)
         {
-            if (startedAt == 0) startedAt = time.GetTimestamp();
+            if (startedAt == 0)
+            {
+                startedAt = time.GetTimestamp();
+                startedUtc = time.GetUtcNow();
+                Interlocked.Exchange(ref totalAtStart, Math.Max(0, Interlocked.Read(ref total)));
+            }
             finishedAt = 0;
+            finishedUtc = null;
             state = IndexStageStates.Running;
         }
     }
@@ -83,10 +102,18 @@ public sealed class StageMeter(string stage, string unit, TimeProvider? clock = 
     {
         lock (gate)
         {
-            if (startedAt == 0) startedAt = time.GetTimestamp();
+            if (startedAt == 0)
+            {
+                startedAt = time.GetTimestamp();
+                startedUtc = time.GetUtcNow();
+            }
             finishedAt = time.GetTimestamp();
+            finishedUtc = time.GetUtcNow();
             state = finalState;
         }
+        Volatile.Write(ref step, null);
+        Volatile.Write(ref currentItem, null);
+        Interlocked.Exchange(ref estimatedTotal, -1);
     }
 
     public void Add(long count = 1) => Interlocked.Add(ref done, count);
@@ -99,6 +126,9 @@ public sealed class StageMeter(string stage, string unit, TimeProvider? clock = 
     public void SetDone(long value) => Interlocked.Exchange(ref done, value);
 
     public void SetTotal(long? value) => Interlocked.Exchange(ref total, value ?? -1);
+
+    /// <summary>The total the stage will most likely reach (<see cref="IndexStageProgress.EstimatedTotal"/>; null: none).</summary>
+    public void SetEstimatedTotal(long? value) => Interlocked.Exchange(ref estimatedTotal, value ?? -1);
 
     public void AddTotal(long count)
     {
@@ -118,9 +148,43 @@ public sealed class StageMeter(string stage, string unit, TimeProvider? clock = 
     }
 
     private string? note;
+    private string? step;
+    private string? currentItem;
+
+    /// <summary>What the stage works on now, when it does one thing at a time (the code analysis: "C# semantic model · src"); null: nothing.</summary>
+    public void SetCurrent(string? value) => Volatile.Write(ref currentItem, value);
 
     /// <summary>Why the stage is in its state (shown with its bar).</summary>
     public void SetNote(string? value) => Volatile.Write(ref note, value);
+
+    /// <summary>What the stage does right now when it has several steps (<see cref="IndexStageSteps"/>; null: none).</summary>
+    public void SetStep(string? value) => Volatile.Write(ref step, value);
+
+    /// <summary>
+    /// The run ended: a stage that still works ends as <paramref name="activeState"/> (failed, stopped, done), a stage that never started as
+    /// <paramref name="pendingState"/> (skipped when the run succeeded without needing it, otherwise still not started). Final states stay, and
+    /// so does a stage paused by its device in a run that succeeded.
+    /// </summary>
+    public void Settle(string activeState, string pendingState)
+    {
+        lock (gate)
+        {
+            if (state is IndexStageStates.Pending)
+            {
+                state = pendingState;
+                return;
+            }
+            if (!IndexStageStates.IsActive(state)) return;
+            // Paused by its device in a run that succeeded: the rest waits for the device (the next run embeds it); the state says so.
+            if (state is IndexStageStates.Paused && activeState is IndexStageStates.Done) return;
+            finishedAt = time.GetTimestamp();
+            finishedUtc = time.GetUtcNow();
+            state = activeState;
+        }
+        Volatile.Write(ref step, null);
+        Volatile.Write(ref currentItem, null);
+        Interlocked.Exchange(ref estimatedTotal, -1);
+    }
 
     /// <summary>Items per second over the recent window (null until two samples a second apart exist).</summary>
     public double? PerSecond()
@@ -192,26 +256,41 @@ public sealed class StageMeter(string stage, string unit, TimeProvider? clock = 
         string currentState;
         double? stable;
         bool started;
+        DateTimeOffset? began, ended;
         lock (gate)
         {
             currentState = state;
             stable = SmoothedRate();
             started = startedAt != 0;
+            began = startedUtc;
+            ended = finishedUtc;
         }
         var running = currentState is IndexStageStates.Running or IndexStageStates.Waiting;
         var rate = running && stable is { } smoothedRate ? smoothedRate : windowRate;
-        double? eta = !running || known is not { } t || stable is not { } perSecond ? null
+        // The estimate counts only while the stage works and lies above the known total; the time left is measured against it.
+        long? estimate = running && Interlocked.Read(ref estimatedTotal) is var e && e > (known ?? 0) ? e : null;
+        var expected = estimate ?? known;
+        double? eta = !running || expected is not { } t || stable is not { } perSecond ? null
             : current >= t ? 0
             : perSecond > 0.0001 ? (t - current) / perSecond
             : null;
-        return new IndexStageProgress(Stage, currentState, current, known, rate is { } r ? Math.Round(r, 2) : null, eta is { } e ? Math.Round(e) : null,
+        var workerSnapshots = workers.Values.OrderBy(w => w.Order).Select(w => w.Snapshot(currentState)).ToList();
+        var ahead = WorkersRunAhead && running ? Math.Max(0, workerSnapshots.Sum(w => w.Done) - current) : 0;
+        return new IndexStageProgress(Stage, currentState, current, known, rate is { } r ? Math.Round(r, 2) : null, eta is { } left ? Math.Round(left) : null,
             Volatile.Read(ref queueDepth), Unit)
         {
-            Workers = workers.Values.OrderBy(w => w.Order).Select(w => w.Snapshot(currentState)).ToList(),
+            Workers = workerSnapshots,
+            Parallelism = workerSnapshots.Count,
+            EstimatedTotal = estimate,
+            ComputedAhead = ahead,
             Note = Volatile.Read(ref note),
             QueuedItems = Interlocked.Read(ref queuedItems),
             QueueDevice = Volatile.Read(ref queueDevice),
             ElapsedSeconds = started ? Math.Round(Elapsed.TotalSeconds, 1) : null,
+            Step = Volatile.Read(ref step),
+            Current = running ? Volatile.Read(ref currentItem) : null,
+            StartedAt = began,
+            FinishedAt = ended,
         };
     }
 }
@@ -261,5 +340,27 @@ public sealed class WorkerMeter(string id, string label, string? device)
             ? item is null ? IndexStageStates.Waiting : IndexStageStates.Running
             : stageState;
         return new IndexWorkerProgress(Id, Label, state, value, rate, item, Device);
+    }
+}
+
+/// <summary>The linker's progress on the run's linking bar: references resolved of all references, after the mention scan (no total).</summary>
+internal sealed class LinkProgress(StageMeter meter) : Linking.ILinkProgress
+{
+    public void FindingMentions()
+    {
+        meter.SetStep(IndexStageSteps.Mentions);
+        meter.SetTotal(null);
+    }
+
+    public void Resolving(long total)
+    {
+        meter.SetStep(IndexStageSteps.Resolving);
+        meter.SetDone(0);
+        meter.SetTotal(total);
+    }
+
+    public void Resolved(long count)
+    {
+        if (count > 0) meter.Add(count);
     }
 }

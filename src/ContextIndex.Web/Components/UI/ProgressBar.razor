@@ -1,10 +1,26 @@
 @inject IStringLocalizer<SharedResource> L
-@* Determinate only when measurable (Value set); otherwise an indeterminate stripe with text for screen readers. *@
-<div class="ci-progress ci-progress-@(Size == ControlSize.Small ? "sm" : "md") ci-progress-@ToneClass.Of(Tone) @(Value is null ? "ci-progress-indeterminate" : "") @Class"
+@* Determinate only when measurable (Value set); otherwise an indeterminate stripe with text for screen readers.
+   Calm: the live indexing bars. The fill moves with transform only (no width changes) and glides linearly to each new value, so updates that
+   come in steps read as steady progress; running work shows a slow low-contrast shimmer and unmeasurable work a slow pulse (about 2.8 s,
+   ease-in-out) instead of the sweep and the stripes; both pause while the tab is hidden and stop under reduced motion. Buffer (calm only): a
+   lighter part ahead of the fill (work computed but not counted yet, like the vectors waiting for their database write). *@
+<div class="ci-progress ci-progress-@(Size == ControlSize.Small ? "sm" : "md") ci-progress-@ToneClass.Of(Tone) @(Value is null ? "ci-progress-indeterminate" : "") @(Calm ? "ci-progress-calm" : "") @Class"
      role="progressbar" aria-label="@(Label ?? L["Progress"])" aria-valuemin="@(Value is null ? null : "0")" aria-valuemax="@(Value is null ? null : "100")"
      aria-valuenow="@(Value is null ? null : Percent.ToString("0", System.Globalization.CultureInfo.InvariantCulture))"
      aria-valuetext="@(Value is null ? (ValueText ?? L["InProgress"]) : ValueText)" data-testid="@TestId">
-    <div class="ci-progress-fill @(Animated ? "ci-progress-run" : "")" style="@(Value is null ? null : $"width:{Percent.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture)}%")"></div>
+    @if (Calm)
+    {
+        @if (Value is not null && Buffer is { } buffer)
+        {
+            <div class="ci-progress-buffer" data-testid="@(TestId is null ? null : TestId + "-buffer")"
+                 style="@($"--ci-b:{Math.Clamp(buffer, Percent, 100).ToString("0.##", System.Globalization.CultureInfo.InvariantCulture)}%")"></div>
+        }
+        <div class="ci-progress-fill @(Animated ? "ci-progress-shimmer" : "")" style="@(Value is null ? null : $"--ci-p:{Percent.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture)}%")"></div>
+    }
+    else
+    {
+        <div class="ci-progress-fill @(Animated ? "ci-progress-run" : "")" style="@(Value is null ? null : $"width:{Percent.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture)}%")"></div>
+    }
 </div>
 
 @code {
@@ -16,6 +32,10 @@
     [Parameter] public Tone Tone { get; set; } = Tone.Info;
     /// <summary>Moving stripes on a determinate bar (running work).</summary>
     [Parameter] public bool Animated { get; set; } = true;
+    /// <summary>Calm motion (live indexing): transform-only fill, slow shimmer or pulse, paused in hidden tabs, none under reduced motion.</summary>
+    [Parameter] public bool Calm { get; set; }
+    /// <summary>Calm bars: the end (percent) of a lighter part ahead of the fill; null: none.</summary>
+    [Parameter] public double? Buffer { get; set; }
     [Parameter] public string? TestId { get; set; }
     [Parameter] public string? Class { get; set; }
 

@@ -129,7 +129,7 @@ public sealed class EmbeddingWorkSignal
 /// <summary>Progress sinks of an embedding stage.</summary>
 public sealed class EmbeddingStageContext
 {
-    public StageMeter Embed { get; init; } = new(IndexStages.Embed, "texts");
+    public StageMeter Embed { get; init; } = new(IndexStages.Embed, "texts") { WorkersRunAhead = true };
     public StageMeter VectorIndex { get; init; } = new(IndexStages.VectorIndex, "indexes");
     /// <summary>Called when the stage changes the run's visible phase (embedding, building the vector index).</summary>
     public Action<string>? OnPhase { get; init; }
@@ -280,19 +280,21 @@ public sealed class EmbeddingIndexer(IKnowledgeIndexWriter writer, IEmbeddingSer
         if (writer is IVectorIndexMaintenance maintenance && (run.Dimensions > 0 ? run.Dimensions : provider.Dimensions) is var dimensions and > 0)
         {
             var vectorMeter = context.VectorIndex;
-            vectorMeter.SetTotal(1);
+            // One index build without intermediate progress: no total while it works (a calm bar without rate or time left, never "0 / 1").
+            vectorMeter.SetStep(IndexStageSteps.BuildingIndex);
             vectorMeter.Start();
             context.OnPhase?.Invoke(IndexPhases.BuildingVectorIndex);
             try
             {
                 var status = await maintenance.CompleteVectorBulkLoadAsync(projectId, provider.ModelKey, dimensions, options.VectorIndex, cancellationToken);
-                vectorMeter.Add();
+                vectorMeter.SetDone(1);
+                vectorMeter.SetTotal(1);
                 vectorMeter.Finish(status.State == VectorIndexStates.Ready ? IndexStageStates.Done : IndexStageStates.Skipped);
                 result = result with { VectorIndex = status };
             }
             catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
             {
-                vectorMeter.Finish(IndexStageStates.Pending);
+                vectorMeter.Finish(IndexStageStates.Stopped);
                 throw;
             }
             catch (Exception ex)

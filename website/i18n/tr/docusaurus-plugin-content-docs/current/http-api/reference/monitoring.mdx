@@ -466,6 +466,8 @@ Bu sayfadaki istek ve yanıtların JSON nesneleri. Özellik adları `camelCase` 
 | `stages` | [`IndexStageProgress`](#schema-indexstageprogress) dizisi | hayır |  |
 | `overallPercent` | sayı (double), null olabilir | hayır |  |
 | `etaSeconds` | sayı (double), null olabilir | hayır |  |
+| `outcome` | dize, null olabilir | hayır |  |
+| `finishedAt` | dize (date-time), null olabilir | hayır |  |
 | `percent` | sayı (double) | hayır |  |
 
 ### `IndexRunCounters` {#schema-indexruncounters}
@@ -536,6 +538,7 @@ Bu sayfadaki istek ve yanıtların JSON nesneleri. Özellik adları `camelCase` 
 | `filesProcessed` | tam sayı (int32) | hayır |  |
 | `embeddingsTotal` | tam sayı (int32) | hayır |  |
 | `progressUpdatedAt` | dize (date-time), null olabilir | hayır |  |
+| `stages` | [`IndexStageProgress`](#schema-indexstageprogress) dizisi, null olabilir | hayır |  |
 
 ### `IndexRunTimings` {#schema-indexruntimings}
 
@@ -573,6 +576,16 @@ Bu sayfadaki istek ve yanıtların JSON nesneleri. Özellik adları `camelCase` 
 | `queuedItems` | tam sayı (int64) | hayır |  |
 | `queueDevice` | dize, null olabilir | hayır |  |
 | `elapsedSeconds` | sayı (double), null olabilir | hayır |  |
+| `step` | dize, null olabilir | hayır |  |
+| `current` | dize, null olabilir | hayır |  |
+| `startedAt` | dize (date-time), null olabilir | hayır |  |
+| `finishedAt` | dize (date-time), null olabilir | hayır |  |
+| `estimatedTotal` | tam sayı (int64), null olabilir | hayır |  |
+| `computedAhead` | tam sayı (int64) | hayır |  |
+| `parallelism` | tam sayı (int32) | hayır |  |
+| `expectedTotal` | tam sayı (int64), null olabilir | hayır |  |
+| `workerCount` | tam sayı (int32) | hayır |  |
+| `busyWorkers` | tam sayı (int32) | hayır |  |
 | `percent` | sayı (double), null olabilir | hayır |  |
 | `estimating` | mantıksal | hayır |  |
 
@@ -713,6 +726,7 @@ Bu sayfadaki istek ve yanıtların JSON nesneleri. Özellik adları `camelCase` 
 | `running` | mantıksal | hayır |  |
 | `queuedRuns` | tam sayı (int32) | hayır |  |
 | `progress` | [`IndexProgress`](#schema-indexprogress), null olabilir | hayır |  |
+| `lastRun` | [`IndexProgress`](#schema-indexprogress), null olabilir | hayır |  |
 | `effectiveIndexingMode` | dize | hayır |  |
 
 ### `ProjectIndexingAnalytics` {#schema-projectindexinganalytics}

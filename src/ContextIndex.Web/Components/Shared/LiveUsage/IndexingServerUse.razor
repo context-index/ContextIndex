@@ -1,0 +1,48 @@
+@using ContextIndex.Infrastructure.LiveUsage
+@using ContextIndex.Modules.Chat.Runtime
+@inherits LiveUsageComponentBase
+@inject IStringLocalizer<SharedResource> L
+@* What the server uses while it indexes (the indexing page, administrators): the whole computer's CPU (the figure the operating system's
+   monitor shows: Task Manager's Performance tab, Activity Monitor, top), the ContextIndex process's share, every GPU's load and memory (any
+   vendor and any number of GPUs, as the system monitor reports them; a computer without one shows the CPU only), and a link to the system
+   monitor. Updated by the live clock every second while something is in use. One line of a fixed height, each item with its icon and tooltip;
+   the line ends with an ellipsis; the figures keep a fixed width (figure spaces), so no item moves as the values change. *@
+<div class="ci-isu" data-testid="@TestId" data-ui-id="indexing.indexing-now.overall.resources">
+    <span class="ci-isu-label">@L["LuServerUse"]</span>
+    <span class="ci-isu-items">
+        @if (Live is null)
+        {
+            <span class="ci-muted">…</span>
+        }
+        else if (Live.System.Unavailable is { } off)
+        {
+            <span class="ci-muted" data-testid="@($"{TestId}-off")">@LiveUsageUi.Unavailable(L, off)</span>
+        }
+        else
+        {
+            <span class="ci-isu-item" title="@L["LuHostCpuHint"]" data-testid="@($"{TestId}-host-cpu")">
+                <Icon Path="@Icons.Gauge" Size="14" />
+                @L["LuHostCpuShort", LiveUsageUi.PercentFixed(Live.System.HostCpuPercent)]
+            </span>
+            <span class="ci-isu-item" title="@L["LuProcessCpuHint"]" data-testid="@($"{TestId}-process-cpu")">
+                @L["LuProcessCpuShort", LiveUsageUi.PercentFixed(Live.System.ProcessCpuPercent)]
+            </span>
+            @foreach (var gpu in Live.Gpus.Where(g => g.Kind == "gpu"))
+            {
+                <span class="ci-isu-item" title="@gpu.Name" data-testid="@($"{TestId}-gpu")">
+                    <Icon Path="@Icons.Cube" Size="14" />
+                    <span dir="auto">@Short(gpu.Name)</span>
+                    <span>@LiveUsageUi.GpuLoadFixed(L, gpu)</span>
+                </span>
+            }
+        }
+    </span>
+    <a class="ci-link ci-isu-link" href="@MonitoringUi.SystemMonitorUrl" data-testid="@($"{TestId}-link")"
+       data-ui-id="indexing.indexing-now.overall.system-monitor">@L["NavSystemMonitor"]</a>
+</div>
+
+@code {
+    [Parameter] public string TestId { get; set; } = "indexing-server-use";
+
+    private static string Short(string name) => GpuNames.Short(name) is { Length: > 0 } shortName ? shortName : name;
+}
