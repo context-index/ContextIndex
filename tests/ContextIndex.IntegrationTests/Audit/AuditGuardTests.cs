@@ -74,6 +74,8 @@ public sealed class AuditGuardTests(AuditGuardTests.Fixture fixture) : IClassFix
         "requests.minute", "resource.day", "resource.hour", "resource.minute", "setup-connector.json", "storage.defaults", "storage.installation-id",
         "telegram.token", "text-embedding-nomic-embed-text-v1.5", "update.available", "update.security", "updates.state", "usage-statistics.state", "monitoring.rollups",
         "notifications.email.last-test", "sign-in.sms.last-test",
+        // Feature usage keys counted next to audited code (not audit actions).
+        "oauth.consent.mcp-write",
         // Observability: the encrypted headers row, metric label names and an OAuth event prefix of the metrics.
         "observability.secret.headers", "user.name", "oauth.token-",
         // Notification kinds of the monitoring module.
