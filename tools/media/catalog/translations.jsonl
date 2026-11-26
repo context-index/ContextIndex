@@ -703,6 +703,7 @@
 {"key": "ApiDocs:API_versioning_rate_limits_91d28c23", "en": "[API](../versioning#rate-limits): per API key, else per user, else per client address", "hashes": {"ar":"236990d7","de":"32ba87a9","el":"348b82dc","es":"c52c9dfa","fr":"387f1fc7","it":"5ca299e8","pt":"953a2c69","tr":"80b5c0e0"}}
 {"key": "ApiDocs:A_GGUF_file_from_0304db84", "en": "A GGUF file from Hugging Face", "hashes": {"ar":"90b7af80","de":"b7f32b6a","el":"61c21973","es":"a2a6339f","fr":"b41350fc","it":"952b7f76","pt":"79461719","tr":"9e9626fd"}}
 {"key": "ApiDocs:A_GPU_as_the_6401fce3", "en": "A GPU as the host sees it.", "hashes": {"ar":"32549907","de":"6b2baee8","el":"458214c3","es":"e34d2037","fr":"77d40196","it":"2315b13a","pt":"7340aea1","tr":"e1cbd755"}}
+{"key": "ApiDocs:A_GPU_limit_is_a5746047", "en": "A GPU limit is the share of time ContextIndex's own work may keep a device busy: ContextIndex pauses between embedding batches and chat tokens to stay below it. Other applications' GPU use is not limited. The most specific limit wins: project, model, feature, device, system default. The limits are changed with PUT /api/v1/admin/settings (general, feature and model settings) and PUT /api/v1/manage/projects/{id} (project limits)."}
 {"key": "ApiDocs:A_Hugging_Face_model_10941549", "en": "A Hugging Face model", "hashes": {"ar":"13eba516","de":"cdf94439","el":"c6c854d7","es":"34a58b53","fr":"6ae6a63e","it":"212a7e6b","pt":"495787b2","tr":"b1b456a1"}}
 {"key": "ApiDocs:A_Linux_path_4854c96d", "en": "A Linux path", "hashes": {"ar":"707bb9fe","de":"5c1fb159","el":"dd30c74d","es":"67b108d0","fr":"651ca90a","it":"6e50f24f","pt":"0ccfa755","tr":"ad817cef"}}
 {"key": "ApiDocs:A_Markdown_document_2aef5aac", "en": "A Markdown document", "hashes": {"ar":"67c181d9","de":"6c372c32","el":"49e2ca1a","es":"27af9606","fr":"e48d4ff1","it":"27af9606","pt":"0ab14435","tr":"f3f8a541"}}
@@ -1597,6 +1598,7 @@
 {"key": "ApiDocs:Texts_of_the_project_7a26074c", "en": "Texts of the project (last report).", "hashes": {"ar":"12ed1de0","de":"c66bd811","el":"96f68a07","es":"28a54019","fr":"06d5b576","it":"b491dcbf","pt":"e54d4e6f","tr":"0a8234be"}}
 {"key": "ApiDocs:Texts_with_a_vector_3919804a", "en": "Texts with a vector (last report).", "hashes": {"ar":"15d96128","de":"8870a993","el":"97643322","es":"7a8e4ea5","fr":"2adca595","it":"3856a155","pt":"146846ba","tr":"2223624c"}}
 {"key": "ApiDocs:The_0_endpoints_of_785aaa69", "en": "The {0} endpoints of the ContextIndex HTTP API with parameters, request and response bodies, status codes and curl examples.", "hashes": {"ar":"e5f98c52","de":"71acc76c","el":"b10337f0","es":"f171399c","fr":"907ea6a2","it":"ef407302","pt":"e187f8d3","tr":"b57f4701"}}
+{"key": "ApiDocs:The_CPU_GPU_and_5f373d34", "en": "The CPU, GPU and NPU resource limits and what they do now: the effective limit per feature, every GPU and NPU with its general limit, measured utilization, ContextIndex's own share and the time work waited for the limit, the NPU option and what each kind of model can do with the NPU, the models with custom settings, and the limits above the recommended 80 %."}
 {"key": "ApiDocs:The_DXGI_adapter_index_a40a00a7", "en": "The DXGI adapter index (Windows) or -1.", "hashes": {"ar":"52a520da","de":"986e6978","el":"dee163b7","es":"5f81e4f0","fr":"a4c92919","it":"a7dd64a3","pt":"1126eccb","tr":"fe1a537a"}}
 {"key": "ApiDocs:The_GPUs_and_what_d60618d8", "en": "The GPUs and what the selected execution provider pack can use on them (the built-in execution otherwise).", "hashes": {"ar":"bf5d36a0","de":"013057cc","el":"3a9c4252","es":"cf0ca28a","fr":"89720da8","it":"691bf7ff","pt":"28faf2c7","tr":"36d8162b"}}
 {"key": "ApiDocs:The_Git_working_tree_cc0cd0d7", "en": "The Git working tree, including uncommitted changes.", "hashes": {"ar":"7f8ca294","de":"aa08ee2a","el":"76d7e5ba","es":"85acd6fd","fr":"6ae51d25","it":"0996b1a3","pt":"ddcd9253","tr":"2537719c"}}
@@ -5947,6 +5949,84 @@
 {"key": "RequestsByChannel", "en": "Requests by channel", "hashes": {"ar":"ee480a7e","de":"e83aa381","el":"c1e3c749","es":"a25f7d90","fr":"138e6a0b","it":"7862ca84","pt":"ad7531db","tr":"9fe3729a"}}
 {"key": "RequestsPerBucket", "en": "Requests per hour", "hashes": {"ar":"45e3d2fe","de":"ac683417","el":"7f8e30fe","es":"4dffb086","fr":"868fc37f","it":"6cb682bc","pt":"76c10aca","tr":"1fb9f227"}}
 {"key": "RequestsPerMinute", "en": "{0} requests/minute", "hashes": {"ar":"e1e35acb","de":"b0bd3a01","el":"22546f0a","es":"e7c01c28","fr":"e9b8146a","it":"75d67ea8","pt":"68d3c8fd","tr":"dddae7f2"}}
+{"key": "ResLimBackgroundPriority", "en": "Run background work at low priority", "hashes": {"ar":"2fc304a2","de":"0f259b81","el":"5b373bc1","es":"3b19fde1","fr":"b79011d8","it":"cc51fff3","pt":"dd4c159b","tr":"c1ce1052"}}
+{"key": "ResLimBackgroundPriorityHint", "en": "Indexing and embedding run below normal CPU priority, and on Windows ContextIndex's GPU work is scheduled below normal: the desktop and other applications go first, idle capacity is still used.", "hashes": {"ar":"d02f1e86","de":"69ae77e8","el":"bbf80a5e","es":"a5bfab88","fr":"e85a70f0","it":"726113b7","pt":"bd5c19a7","tr":"c3c191d0"}}
+{"key": "ResLimChatCpu", "en": "Chat CPU limit", "hashes": {"ar":"520926d0","de":"0cd4f086","el":"89bf9436","es":"15174371","fr":"e7250580","it":"5fe5207d","pt":"60612376","tr":"d5f68fc3"}}
+{"key": "ResLimChatCpuHint", "en": "Generation threads of local chat models.", "hashes": {"ar":"f9dd84e1","de":"28879685","el":"f94bb36b","es":"86d59af3","fr":"d046e2db","it":"dd2bd3b8","pt":"81e85a51","tr":"ba2d6bec"}}
+{"key": "ResLimChatGpu", "en": "Chat GPU limit", "hashes": {"ar":"b981a456","de":"cde5768b","el":"9d2fcb9f","es":"5ca6f12b","fr":"68af7d9d","it":"77dd0507","pt":"401e7f2d","tr":"9d496810"}}
+{"key": "ResLimChatGpuHint", "en": "Answers of local chat models: a lower limit makes answers appear more slowly.", "hashes": {"ar":"334b13b6","de":"7219ec35","el":"851edf0c","es":"068c444b","fr":"28dcb6a8","it":"b812215a","pt":"98e58f24","tr":"b1187e6e"}}
+{"key": "ResLimCpu", "en": "CPU limit", "hashes": {"ar":"47fd083f","de":"bd51a646","el":"7aa4c1e3","es":"4b20dff1","fr":"6465db57","it":"6465db57","pt":"dac96f3d","tr":"1dfeb90c"}}
+{"key": "ResLimCpuDevice", "en": "Processor (CPU)"}
+{"key": "ResLimCpuHint", "en": "For every feature without its own value.", "hashes": {"ar":"b0826f78","de":"1b576cff","el":"f28ce16a","es":"2cb14dcc","fr":"dbae8af6","it":"534b6256","pt":"bf07a939","tr":"3cf3b164"}}
+{"key": "ResLimDeviceKeyHint", "en": "The device's stable identity, under which its limit is stored.", "hashes": {"ar":"b450b4b3","de":"5c6af9a2","el":"cbb077e5","es":"c61ea8d2","fr":"383cee2c","it":"1b840ca3","pt":"174fd3ce","tr":"b81c91c9"}}
+{"key": "ResLimDeviceLimit", "en": "Device limit", "hashes": {"ar":"53a49b09","de":"2f1b346a","el":"0bcdce19","es":"eb0d68d7","fr":"72dca057","it":"4974e688","pt":"fd5f4c53","tr":"aa63a2a0"}}
+{"key": "ResLimDeviceMissing", "en": "Not present", "hashes": {"ar":"eed69ba9","de":"5728b7b1","el":"3d5b812c","es":"fcd169ea","fr":"84fd36f7","it":"a622e67e","pt":"f7f4f8b2","tr":"c2a4dfa0"}}
+{"key": "ResLimDeviceMissingHint", "en": "This device is not present now; its limit applies when it is back. Clear the field to remove the limit.", "hashes": {"ar":"3fa9e0fa","de":"4306a030","el":"30402282","es":"a2f345a9","fr":"1789b820","it":"5c85d361","pt":"4a066927","tr":"89288d80"}}
+{"key": "ResLimEmbeddingCpu", "en": "Embedding CPU limit", "hashes": {"ar":"a8ba2f57","de":"32ec213e","el":"7c3dfe24","es":"b704657b","fr":"69694bc4","it":"8bfbb913","pt":"2cf501a8","tr":"b1c03be2"}}
+{"key": "ResLimEmbeddingCpuHint", "en": "Embedding on the processor; the indexing CPU limit applies as well.", "hashes": {"ar":"ef45968c","de":"d6123837","el":"567be85e","es":"ed4b844a","fr":"900b9069","it":"2559430e","pt":"765bef98","tr":"c9cdfd48"}}
+{"key": "ResLimEmbeddingGpu", "en": "Embedding GPU limit", "hashes": {"ar":"034b10ef","de":"eb56c406","el":"85cdeaf5","es":"e1be1cbb","fr":"0b19f393","it":"4c00fd8c","pt":"d5fba940","tr":"17f7ee31"}}
+{"key": "ResLimEmbeddingGpuHint", "en": "Embedding of indexing runs and vector-space builds. Search queries are not limited.", "hashes": {"ar":"aaff6110","de":"97b186bd","el":"457cf324","es":"deafd517","fr":"70c7d2a1","it":"88c8abd6","pt":"a4aa589b","tr":"ecd17ec9"}}
+{"key": "ResLimExplainCpu", "en": "CPU limit: the share of the processor threads a feature's worker threads may keep busy; below 100 % one thread always stays free. Search queries and the web interface are never limited.", "hashes": {"ar":"ce535b53","de":"b07cc18b","el":"ffe9bb19","es":"42a4b590","fr":"73d683c1","it":"232ccb6d","pt":"9e5e63d2","tr":"d2a13de5"}}
+{"key": "ResLimExplainGpu", "en": "GPU limit: the share of time ContextIndex's own work may keep a GPU or NPU busy. ContextIndex pauses between embedding batches and chat tokens to stay below it, so 80 % leaves at least a fifth of the device's time to the desktop and other applications. It cannot limit other applications, and no driver offers a cap that works for every vendor: ContextIndex keeps the limit itself and corrects it with the measured use where the operating system reports it (on Windows also ContextIndex's own share).", "hashes": {"ar":"e2557775","de":"4341ee24","el":"c7541a3b","es":"60d6461e","fr":"d4ebf8d3","it":"4f4d565b","pt":"bd7b6f46","tr":"9752055d"}}
+{"key": "ResLimExplainScope2", "en": "The most specific limit wins: a project's limit, then a model's custom settings, then the feature's limit, then the device's general limit, then the system default. 100 % means no limit: work finishes sooner, but the computer can become slow meanwhile."}
+{"key": "ResLimExplainTitle", "en": "What a limit means", "hashes": {"ar":"e7ffb496","de":"c319c644","el":"a722af73","es":"6e0cbade","fr":"e320b373","it":"cea34170","pt":"b879c671","tr":"7eba69df"}}
+{"key": "ResLimFeatures", "en": "Per feature", "hashes": {"ar":"9ed832a8","de":"b6dadb14","el":"34ce292e","es":"96603d7d","fr":"3268e5ea","it":"7da28a21","pt":"7d5c801c","tr":"f7555be1"}}
+{"key": "ResLimFeaturesHint", "en": "Empty fields use the system default.", "hashes": {"ar":"da120432","de":"99cdd3af","el":"e289d8b6","es":"00f75f78","fr":"be70468a","it":"8c6ccaab","pt":"4c80acd0","tr":"1e71eb8c"}}
+{"key": "ResLimGpu", "en": "GPU limit", "hashes": {"ar":"b1f92784","de":"a4acbffb","el":"4fe75bc2","es":"9a7c5e50","fr":"da058366","it":"da058366","pt":"3c51f3d8","tr":"4d49ab55"}}
+{"key": "ResLimGpuDefaultHint", "en": "For every GPU and NPU without its own limit below. 100 % = no limit."}
+{"key": "ResLimGpuPriority", "en": "GPU scheduling priority of ContextIndex: {0}.", "hashes": {"ar":"107233f2","de":"4c0d9c77","el":"0f1c1a63","es":"fc4be476","fr":"49c563d8","it":"25c6d1b9","pt":"4986ef34","tr":"8db9311c"}}
+{"key": "ResLimHardware", "en": "General hardware settings"}
+{"key": "ResLimHardwareHint", "en": "The limit of each device: the processor, every GPU and every NPU, 80 % by default. A feature's, a model's or a project's own limit takes precedence."}
+{"key": "ResLimHint", "en": "How much of the processors, GPUs and NPUs ContextIndex may use, so the rest of the computer stays responsive while it indexes or answers.", "hashes": {"ar":"5fcb1f33","de":"03d93496","el":"c0a7b269","es":"19a0c667","fr":"e0754aed","it":"f1368601","pt":"c6c8c730","tr":"46d01fa9"}}
+{"key": "ResLimIndexingCpu", "en": "Indexing: CPU limit {0} (set under Indexing defaults; its own default is 50 %).", "hashes": {"ar":"eb2b4930","de":"a46b6c6c","el":"19538b35","es":"a184d75e","fr":"f10a6ed5","it":"a7ddf9b3","pt":"a0876e9a","tr":"dc0a923d"}}
+{"key": "ResLimInherited", "en": "Inherited: {0}", "hashes": {"ar":"0c69e3b8","de":"87384870","el":"7281986f","es":"b5a7307e","fr":"994bd213","it":"bc7add78","pt":"df75ecc2","tr":"21ea7ba5"}}
+{"key": "ResLimModelButton", "en": "Hardware limits"}
+{"key": "ResLimModelButtonCustom", "en": "Hardware limits: custom"}
+{"key": "ResLimModelCustom", "en": "Custom settings for this model"}
+{"key": "ResLimModelDevices", "en": "Limit per device"}
+{"key": "ResLimModelHint", "en": "By default this model uses the general hardware settings (Administration → Settings → Resource limits); their values are shown in the empty fields. Custom settings apply to this model only; a project's limit still takes precedence for its indexing runs."}
+{"key": "ResLimModelInheritedValue", "en": "General: {0}"}
+{"key": "ResLimModelNpu", "en": "Use the NPU for this model"}
+{"key": "ResLimModelNpuInherit", "en": "As in the general settings ({0})"}
+{"key": "ResLimModelSaved", "en": "Hardware limits saved."}
+{"key": "ResLimModelTitle", "en": "Hardware limits: {0}"}
+{"key": "ResLimNoDevices", "en": "No GPU or NPU found", "hashes": {"ar":"dd83bc86","de":"c6bdd35c","el":"73770395","es":"69e8c162","fr":"c8facbf3","it":"38f46a18","pt":"c872c547","tr":"57c42537"}}
+{"key": "ResLimNoDevicesHint", "en": "The GPU limits apply as soon as ContextIndex uses a GPU or NPU. The CPU limits always apply.", "hashes": {"ar":"f8f45e2d","de":"c54d97a9","el":"94fae514","es":"200abb59","fr":"60b70dd8","it":"e7627d02","pt":"abdda4fb","tr":"267bdbff"}}
+{"key": "ResLimNoLimit", "en": "no limit", "hashes": {"ar":"365a74f4","de":"4c96839b","el":"5fd75c1f","es":"1b8cda42","fr":"efd388de","it":"c33ea14c","pt":"1512aa12","tr":"01fe790f"}}
+{"key": "ResLimNotReported", "en": "Not reported", "hashes": {"ar":"e34b06cc","de":"c2eddd8f","el":"a6549599","es":"2e411cae","fr":"48f55898","it":"0cf3004c","pt":"860aa49e","tr":"df1b19b5"}}
+{"key": "ResLimNotUsed", "en": "Not used", "hashes": {"ar":"b9355be5","de":"265d3d76","el":"162c4dd2","es":"45d99560","fr":"fcc027d4","it":"c06b43a8","pt":"4f3780a1","tr":"fd6c42f9"}}
+{"key": "ResLimNpu", "en": "Use the NPU"}
+{"key": "ResLimNpuChat", "en": "Chat models"}
+{"key": "ResLimNpuEmbedding", "en": "Embedding models"}
+{"key": "ResLimNpuHint", "en": "Models that can run on the NPU use it by default, which leaves the GPU and the processor free. A model's custom settings can switch it off (or on) for that model."}
+{"key": "ResLimNpuNoNpu", "en": "Unavailable: this computer has no NPU."}
+{"key": "ResLimNpuReason_no-llama-npu-backend", "en": "not possible: llama.cpp, the chat runtime, has no backend for NPUs (it runs on the processor and on GPUs through Vulkan or CUDA)."}
+{"key": "ResLimNpuReason_no-npu", "en": "this computer has no NPU."}
+{"key": "ResLimNpuReason_no-onnx-npu-provider", "en": "not possible yet: the ONNX Runtime of this build has no execution provider for NPUs (QNN, OpenVINO or VitisAI), and DirectML reaches GPUs only."}
+{"key": "ResLimNpuReason_onnx-npu-provider-not-used", "en": "not possible yet: ContextIndex does not place embedding models on the NPU execution provider of this build yet."}
+{"key": "ResLimNpuReason_remote", "en": "the model runs on a server, not on this computer."}
+{"key": "ResLimNpuReason_supported", "en": "can use the NPU."}
+{"key": "ResLimNpuUnavailableFor", "en": "Unavailable for this model: {0}"}
+{"key": "ResLimOff", "en": "off"}
+{"key": "ResLimOn", "en": "on"}
+{"key": "ResLimOwnShare", "en": "ContextIndex's share", "hashes": {"ar":"402a4b8b","de":"93e28c3d","el":"bc5c6454","es":"d276fa40","fr":"5c177c28","it":"f6fb1b98","pt":"e16e0dbf","tr":"9b23d0ca"}}
+{"key": "ResLimPriorityBelowNormal", "en": "below normal", "hashes": {"ar":"caf06b45","de":"61a4bc1b","el":"59240ea7","es":"c32ed5c7","fr":"7878911b","it":"5d1f89d0","pt":"5141ca8d","tr":"452d2446"}}
+{"key": "ResLimPriorityNormal", "en": "normal", "hashes": {"ar":"b0c8f171","de":"317b32c1","el":"b9872c59","es":"317b32c1","fr":"ad2d875d","it":"ad2d875d","pt":"317b32c1","tr":"317b32c1"}}
+{"key": "ResLimProjectCpuHint", "en": "Lowers this project's workers; the indexing CPU limit shared by all runs still applies.", "hashes": {"ar":"9f0af23f","de":"c504b11a","el":"983ca955","es":"a3557993","fr":"48f8fec3","it":"9919ff8a","pt":"ba7ddc6d","tr":"fa889738"}}
+{"key": "ResLimProjectGpuHint2", "en": "Embedding of this project's runs, on every device; it takes precedence over the general, feature and model limits."}
+{"key": "ResLimProjectHint", "en": "Limits of this project's indexing runs. Empty fields use the limits under Administration → Settings → Resource limits.", "hashes": {"ar":"2fd608a1","de":"7bc093fd","el":"5de73558","es":"91b33215","fr":"711fb95e","it":"6d5ac98c","pt":"e3982fc3","tr":"2e6c1d21"}}
+{"key": "ResLimProjectTitle", "en": "Resource limits (this project)", "hashes": {"ar":"37d48c94","de":"380eaef3","el":"96568727","es":"6f7af79b","fr":"e83b9152","it":"fad04c51","pt":"c0fe3d97","tr":"4ca67cd4"}}
+{"key": "ResLimProjectWarning", "en": "While this project is indexed, other applications, the desktop and this page can become slow or stutter.", "hashes": {"ar":"8df25f94","de":"12c5f834","el":"3de84b4d","es":"768c4d39","fr":"d6b9d92d","it":"9698bf4f","pt":"c2433c17","tr":"85e8a23f"}}
+{"key": "ResLimSeconds", "en": "{0} s", "hashes": {"ar":"e4124a9a","de":"dae58fb2","el":"82785770","es":"dae58fb2","fr":"dae58fb2","it":"dae58fb2","pt":"dae58fb2","tr":"4966d9ec"}}
+{"key": "ResLimSystem", "en": "System default", "hashes": {"ar":"739d3883","de":"db6cf71c","el":"72c39592","es":"30a838ed","fr":"eb33acde","it":"8ba1218a","pt":"40b0b4c7","tr":"58c38efa"}}
+{"key": "ResLimThreads", "en": "{0, plural, one {# thread} other {# threads}}"}
+{"key": "ResLimThrottled", "en": "Limited", "hashes": {"ar":"87ae5c46","de":"ea01f2ee","el":"c4bed7f0","es":"84c61d17","fr":"2f339d33","it":"639cc49a","pt":"84c61d17","tr":"dc01e779"}}
+{"key": "ResLimTimed", "en": "{0} (timed)", "hashes": {"ar":"9ba0ef6a","de":"a8c4ac61","el":"8833466f","es":"19852b06","fr":"81b73f77","it":"6dc92ef6","pt":"19852b06","tr":"fad23752"}}
+{"key": "ResLimTitle", "en": "Resource limits", "hashes": {"ar":"7d496f50","de":"20ee7768","el":"770a9215","es":"12575460","fr":"cf653260","it":"d19b4e98","pt":"6d24ca32","tr":"006605c4"}}
+{"key": "ResLimUtilization", "en": "Utilization (all applications)", "hashes": {"ar":"ee055eef","de":"9a3beabc","el":"ae6cd7db","es":"dc0b3e9a","fr":"a30c6fe4","it":"76fbb47a","pt":"68ffaf98","tr":"221523c8"}}
+{"key": "ResLimWaited", "en": "Waited for the limit (last minute)", "hashes": {"ar":"baa89aab","de":"45a8300f","el":"ac9f08c2","es":"9fb0dae6","fr":"35999505","it":"6f23c0e1","pt":"71b300d3","tr":"27caeb72"}}
+{"key": "ResLimWarningText", "en": "While ContextIndex works at these limits, other applications, the desktop and this page can become slow or stutter.", "hashes": {"ar":"81deeea5","de":"72b0649d","el":"1273f08e","es":"bcb9c007","fr":"2e11c1dc","it":"c32a9a21","pt":"59bfef4b","tr":"3f592f18"}}
+{"key": "ResLimWarningTitle", "en": "Above the recommended 80 %", "hashes": {"ar":"dbe46c1f","de":"3bf2c2c1","el":"eef74495","es":"433308fc","fr":"0ec57330","it":"cf8c1dde","pt":"28b6da37","tr":"3c43f380"}}
 {"key": "Reset", "en": "Reset", "hashes": {"ar":"dad9552f","de":"1ba0463c","el":"e7213ca1","es":"9b0c3e40","fr":"5b35e0e3","it":"58942fa7","pt":"5ceecbcf","tr":"82c50a2e"}}
 {"key": "ResetFilters", "en": "Reset filters", "hashes": {"ar":"70838b79","de":"5b59510b","el":"a94fa15d","es":"19bedfb5","fr":"442c7f65","it":"3c2e36e0","pt":"c52825da","tr":"532d7b15"}}
 {"key": "ResetLinkInvalid", "en": "This link is invalid, was already used or has expired (links are valid for 30 minutes).", "hashes": {"ar":"0ae66743","de":"ee979d9f","el":"fc5f1166","es":"c815e3e2","fr":"0d1d8511","it":"2f087518","pt":"5656204a","tr":"5ba272e0"}}
@@ -7552,15 +7632,19 @@
 {"key": "Svc_SettingsEmbeddingSessionsOrder", "en": "The minimum number of model sessions must not exceed the maximum.", "hashes": {"ar":"bfeb757d","de":"8ca2e821","el":"a34f9965","es":"9300da31","fr":"050115bf","it":"1b869ea5","pt":"3cdc783d","tr":"363baedb"}}
 {"key": "Svc_SettingsEmbeddingSkipFolderInvalid", "en": "'{0}' is not a valid folder name (a single name without slashes or wildcards).", "hashes": {"ar":"d2d44c88","de":"5aa0f511","el":"ac1bc4c3","es":"f1b55254","fr":"4bc79472","it":"8be06682","pt":"b382f473","tr":"38113217"}}
 {"key": "Svc_SettingsExtensionInvalid", "en": "'{0}' is not a valid extension.", "hashes": {"ar":"6c2aea4d","de":"54e4f169","el":"e414571f","es":"678b50e7","fr":"21ce28a6","it":"af2eceb9","pt":"2e165cb5","tr":"86fc9119"}}
+{"key": "Svc_SettingsGpuDeviceKeyInvalid", "en": "'{0}' is not a valid device key (pci:..., uuid:... or name:...), or the device is listed twice.", "hashes": {"ar":"2f85b6f6","de":"31571604","el":"7ac090f9","es":"f1d19e02","fr":"4c0ea015","it":"3c95ba19","pt":"1273a823","tr":"ce1cdf47"}}
 {"key": "Svc_SettingsGraphDepthInvalid", "en": "Graph depth limits are invalid.", "hashes": {"ar":"34a44807","de":"688192cd","el":"5c909efc","es":"e17a60cf","fr":"a364fec4","it":"7c5f1bd0","pt":"917cc6e6","tr":"00c3d141"}}
 {"key": "Svc_SettingsGraphNodesInvalid", "en": "Graph node limits are invalid.", "hashes": {"ar":"b118d447","de":"ae2fbc82","el":"91f7819a","es":"86d22505","fr":"fbf2b6ce","it":"a47f588b","pt":"d3a6524f","tr":"544147a9"}}
 {"key": "Svc_SettingsIntervalRange", "en": "The default interval must be between 1 and 10080 minutes.", "hashes": {"ar":"0d8bee96","de":"109f4d63","el":"e127bacc","es":"2a63004e","fr":"5357331c","it":"4c073a68","pt":"40f1479e","tr":"cb54d7a4"}}
+{"key": "Svc_SettingsModelLimitInvalid", "en": "'{0}' is not a valid model setting (kind embedding or chat, a model id, device keys cpu, pci:..., uuid:... or name:... once each), or the model is listed twice."}
 {"key": "Svc_SettingsPageSizeRange", "en": "Search page sizes must be between 1 and 50 (default ≤ maximum).", "hashes": {"ar":"c4583667","de":"7ab1b4c9","el":"380bf387","es":"bde17fd9","fr":"69a6ad5f","it":"b4cce5f8","pt":"5cc877e6","tr":"078e16d6"}}
 {"key": "Svc_SettingsRetentionRange", "en": "Retention periods are out of range.", "hashes": {"ar":"010690e1","de":"70b5f8ea","el":"fc624199","es":"c02c7788","fr":"1fb97ebf","it":"aae4fe50","pt":"b64cdf5b","tr":"20a5c5e7"}}
 {"key": "Svc_SettingsRetryRange", "en": "Retry attempts must be between 1 and 10.", "hashes": {"ar":"ac303de6","de":"385aff2d","el":"1fcd4a3c","es":"11ca4177","fr":"d7207ab6","it":"3161843c","pt":"9d11172f","tr":"09a846ef"}}
 {"key": "Svc_SettingsSearchModeInvalid", "en": "The default search mode must be hybrid, keyword or semantic.", "hashes": {"ar":"d5d11535","de":"6c757665","el":"c9836ea3","es":"a1327c7b","fr":"1160b1dc","it":"16e15cbd","pt":"142b028d","tr":"9c69cac5"}}
 {"key": "Svc_SettingsTestFilePenaltyRange", "en": "The test file penalty must be between 0 and 50 percent.", "hashes": {"ar":"05ab9678","de":"ab4d7225","el":"e1b218f8","es":"cd254b7c","fr":"0a3ee430","it":"ce3a6268","pt":"676c6912","tr":"e79021cc"}}
+{"key": "Svc_SettingsTooManyDeviceLimits", "en": "At most {0} per-device GPU limits.", "hashes": {"ar":"7ed2fe97","de":"46bd6cac","el":"ef855f1d","es":"3e5da8ba","fr":"07765120","it":"0e877f74","pt":"a0c84ef0","tr":"c6b4af93"}}
 {"key": "Svc_SettingsTooManyExcludes", "en": "Too many exclusion patterns.", "hashes": {"ar":"559a0c77","de":"9763195f","el":"b53a340a","es":"678ef7cf","fr":"297344b0","it":"a9627d31","pt":"18c39ecc","tr":"12c97dff"}}
+{"key": "Svc_SettingsTooManyModelLimits", "en": "At most {0} models with custom hardware settings."}
 {"key": "Svc_SignInAdminSmsNotAlone", "en": "Administrators need another second factor (authenticator app, passkey or e-mail code) besides SMS.", "hashes": {"ar":"199032da","de":"0254bc45","el":"2915b368","es":"0891e09e","fr":"2e712333","it":"cc0090b2","pt":"f491aa4b","tr":"c9c1fce9"}}
 {"key": "Svc_SignInAlreadySetUp", "en": "This address or number is already set up.", "hashes": {"ar":"65050fa2","de":"fd7af7e9","el":"2bd58a89","es":"68760a72","fr":"6bd890fd","it":"efbf1b85","pt":"14751d5d","tr":"58e87dd3"}}
 {"key": "Svc_SignInCodeInvalid", "en": "The code is not valid. Check it and try again.", "hashes": {"ar":"ca12ee62","de":"7bebea41","el":"0f57a315","es":"0bea3c71","fr":"35dc1d0f","it":"e465399a","pt":"c2a526e9","tr":"294e17ec"}}
