@@ -2,8 +2,8 @@
    docs/brand/contextindex-mark-*.svg. Auto follows the UI theme (brand colour tokens, css/tokens.css); the attributes carry the
    colours of the forced variant (and of the dark variant for Auto, should the styles be missing). Decorative unless Label is set.
    Never mirrored on right-to-left pages. At 32 px and below, use the simplified mark (favicon.svg) instead. *@
-@inject ContextIndex.Infrastructure.Extensions.BrandingService Branding
-@if (Branding.Current.Logo is not null)
+@inject IServiceProvider Services
+@if (Brand.Logo is not null)
 {
     @* White-label logo of the branding plugin (extension point branding), served by /branding/logo. *@
     <img class="ci-brand-mark ci-brand-custom @Class" src="branding/logo" width="@Size" height="@Size" alt="@(Label ?? "")" data-testid="brand-custom-logo" />
@@ -20,6 +20,11 @@ else
 }
 
 @code {
+    /// <summary>The branding of the branding extension point (the built-in brand when the host registers none, e.g. in component tests).</summary>
+    private ContextIndex.Infrastructure.Extensions.EffectiveBranding Brand =>
+        (Services.GetService(typeof(ContextIndex.Infrastructure.Extensions.BrandingService)) as ContextIndex.Infrastructure.Extensions.BrandingService)?.Current
+        ?? ContextIndex.Infrastructure.Extensions.EffectiveBranding.Default;
+
     [Parameter] public int Size { get; set; } = 36;
     [Parameter] public BrandTheme Theme { get; set; } = BrandTheme.Auto;
     /// <summary>Accessible name; when empty the mark is hidden from assistive technology (e.g. next to the wordmark).</summary>

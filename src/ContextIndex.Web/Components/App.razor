@@ -6,14 +6,14 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="color-scheme" content="dark light" />
     <base href="/" />
-    <title>@Branding.ProductName</title>
+    <title>@(Brand.ProductName ?? "ContextIndex")</title>
     @* Brand icons (docs/brand): the SVG favicon for current browsers, favicon.ico (16/32/48 px) for the others, the touch icon
        and the web app manifest (192/512 px icons). sizes="32x32" keeps browsers from preferring the ICO over the SVG. *@
     <link rel="icon" href="favicon.ico" sizes="32x32" />
     <link rel="icon" type="image/svg+xml" href="favicon.svg" />
     <link rel="apple-touch-icon" href="apple-touch-icon.png" />
     <link rel="manifest" href="site.webmanifest" />
-    @if (Branding.Current.Favicon is not null)
+    @if (Brand.Favicon is not null)
     {
         @* The icon of the branding plugin (extension point branding) replaces the brand icons. *@
         <link rel="icon" href="branding/favicon" />
@@ -34,7 +34,7 @@
     <link href="@Assets["ContextIndex.Web.styles.css"]" rel="stylesheet" />
     @* After the component styles: right-to-left overrides (Arabic). *@
     <link href="@Assets["css/rtl.css"]" rel="stylesheet" />
-    @if (Branding.Current.ThemeCss is not null)
+    @if (Brand.ThemeCss is not null)
     {
         @* Colour tokens of the branding plugin, after the design system's own. *@
         <link href="branding/theme.css" rel="stylesheet" />
@@ -54,7 +54,10 @@
 
 @code {
     [CascadingParameter] private HttpContext HttpContext { get; set; } = default!;
-    [Inject] private ContextIndex.Infrastructure.Extensions.BrandingService Branding { get; set; } = default!;
+    [Inject] private IServiceProvider Services { get; set; } = default!;
+    private ContextIndex.Infrastructure.Extensions.EffectiveBranding Brand =>
+        (Services.GetService(typeof(ContextIndex.Infrastructure.Extensions.BrandingService)) as ContextIndex.Infrastructure.Extensions.BrandingService)?.Current
+        ?? ContextIndex.Infrastructure.Extensions.EffectiveBranding.Default;
 
     // Account pages (login, setup) are static server-rendered so cookies can be issued; everything else is interactive.
     private IComponentRenderMode? PageRenderMode =>
