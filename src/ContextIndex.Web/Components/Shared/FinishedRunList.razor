@@ -1,0 +1,167 @@
+@using ContextIndex.Core.Indexing
+@using ContextIndex.Core.Usage
+@inject IStringLocalizer<SharedResource> L
+@inject IJSRuntime JS
+@inject IServiceProvider Services
+
+@* "Recently finished" on the indexing page: the last finished run of each project that is not indexing now, newest first. Folded by default
+   (the open/closed state is remembered per user in this browser); open, each run is ONE compact row (outcome, project, when it finished,
+   how long it took, files, embeddings, errors, a link to the run page) and its expander shows the full view with every stage bar in its
+   final state (IndexProgressView), so nothing is lost, only folded. The newest Shown runs first, "Show more" for the rest.
+   No layout shift: the block appears once the remembered state is known; rows have a fixed height, fixed columns and one-line slots with an
+   ellipsis (two fixed lines on narrow widths, container query); numbers are tabular. *@
+@if (Runs.Count > 0 && stateKnown)
+{
+    <div class="ci-finished-runs" data-testid="finished-runs" data-ui-id="indexing.indexing-now.finished" data-open="@(open ? "true" : "false")">
+        <h3 class="ci-finished-runs-title">
+            <button type="button" class="ci-finished-toggle" aria-expanded="@(open ? "true" : "false")" aria-controls="@(open ? ListId : null)"
+                    @onclick="ToggleAsync" data-testid="finished-runs-toggle" data-ui-id="indexing.indexing-now.finished.toggle">
+                <Icon Path="@(open ? Icons.ChevronUp : Icons.ChevronDown)" Size="16" Class="ci-finished-chevron" />
+                <span class="ci-finished-toggle-text">@L["RecentlyFinishedRuns"]</span>
+                <span class="ci-finished-count ci-num" title="@L["FinishedRunsCountHint", Runs.Count]" data-testid="finished-runs-count">@Runs.Count</span>
+            </button>
+        </h3>
+        @if (open)
+        {
+            <ul id="@ListId" class="ci-finished-list" aria-label="@L["RecentlyFinishedRuns"]">
+                @foreach (var run in Visible)
+                {
+                    var expanded = expandedRuns.Contains(run.RunId);
+                    var stagesId = "finished-stages-" + run.RunId.ToString("N");
+                    <li class="ci-finished-item @(expanded ? "is-expanded" : null)" @key="run.RunId" data-testid="finished-run" data-run="@run.RunId"
+                        data-outcome="@run.Outcome" data-ui-id="indexing.indexing-now.finished.run" data-ui-key="@run.ProjectId">
+                        <div class="ci-finished-row">
+                            <Button Variant="ButtonVariant.Ghost" Size="ControlSize.Small" IconOnly="true" Icon="@(expanded ? Icons.ChevronUp : Icons.ChevronDown)"
+                                    AriaLabel="@(expanded ? L["HideRunStages", run.ProjectId] : L["ShowRunStages", run.ProjectId])" Class="ci-finished-expand"
+                                    OnClick="() => ToggleRun(run.RunId)" aria-expanded="@(expanded ? "true" : "false")" aria-controls="@(expanded ? stagesId : null)"
+                                    data-testid="finished-run-expand" data-ui-id="indexing.indexing-now.finished.run.expand" data-ui-key="@run.ProjectId" />
+                            <span class="ci-finished-outcome"><RunStatusChip Status="@run.Outcome" /></span>
+                            <a href="@Ui.ProjectUrl(run.ProjectId)" class="ci-finished-project ci-strong" title="@run.ProjectId">@run.ProjectId</a>
+                            @* One slot per value; on narrow widths they share the row's second line (display: contents on wide rows). *@
+                            <span class="ci-finished-meta">
+                                <span class="ci-finished-at ci-muted" title="@L["FinishedRunAt", Ui.Date(run.FinishedAt)]" data-testid="finished-run-at">@FinishedAt(run)</span>
+                                <span class="ci-finished-took ci-muted ci-num" title="@Took(run)" data-testid="finished-run-took">@Took(run)</span>
+                                <span class="ci-finished-files ci-num" title="@($"{L["RunFilesLabel"]} {Count(run.FilesProcessed)} / {Count(run.FilesTotal)}")" data-testid="finished-run-files">
+                                    <Icon Path="@Icons.File" Size="14" />
+                                    <span class="ci-sr-only">@L["RunFilesLabel"]</span>
+                                    <span class="ci-finished-value">@Count(run.FilesProcessed)</span>
+                                </span>
+                                <span class="ci-finished-embeddings ci-num" title="@($"{L["RunEmbeddingsLabel"]} {Count(run.EmbeddingsDone)} / {Count(run.EmbeddingsTotal)}")" data-testid="finished-run-embeddings">
+                                    @if (run.EmbeddingsTotal > 0 || run.EmbeddingsDone > 0)
+                                    {
+                                        <Icon Path="@Icons.Sparkle" Size="14" />
+                                        <span class="ci-sr-only">@L["RunEmbeddingsLabel"]</span>
+                                        <span class="ci-finished-value">@Count(run.EmbeddingsDone)</span>
+                                    }
+                                </span>
+                                <span class="ci-finished-errors ci-num" title="@(run.Errors > 0 ? L["ErrorsCount", Count(run.Errors)].Value : null)" data-testid="finished-run-errors">
+                                    @if (run.Errors > 0)
+                                    {
+                                        <Icon Path="@Icons.Warning" Size="14" />
+                                        <span class="ci-finished-value">@L["ErrorsCount", Count(run.Errors)]</span>
+                                    }
+                                </span>
+                            </span>
+                            <span class="ci-finished-open">
+                                <Button Size="ControlSize.Small" Variant="ButtonVariant.Secondary" Href="@MonitoringUi.RunUrl(run.RunId)" Title="@L["OpenFinishedRun", run.ProjectId]"
+                                        data-testid="finished-run-open" data-ui-id="indexing.indexing-now.finished.run.open" data-ui-key="@run.ProjectId">@L["Details"]</Button>
+                            </span>
+                        </div>
+                        @if (expanded)
+                        {
+                            <div id="@stagesId" class="ci-finished-stages" data-testid="finished-run-stages" data-ui-id="indexing.indexing-now.finished.run.stages"
+                                 data-ui-key="@run.ProjectId">
+                                <IndexProgressView Progress="run" ShowProject="false" />
+                            </div>
+                        }
+                    </li>
+                }
+            </ul>
+            @if (Runs.Count > Shown)
+            {
+                <div class="ci-finished-more">
+                    <Button Variant="ButtonVariant.Link" Size="ControlSize.Small" OnClick="ToggleMore" aria-expanded="@(showAll ? "true" : "false")"
+                            aria-controls="@ListId" data-testid="finished-runs-more" data-ui-id="indexing.indexing-now.finished.show-more">
+                        @(showAll ? L["ShowFewerFinishedRuns"] : L["ShowMoreFinishedRuns", Runs.Count - Shown])
+                    </Button>
+                </div>
+            }
+        }
+    </div>
+}
+
+@code {
+    /// <summary>How many runs the open list shows before "Show more".</summary>
+    public const int Shown = 5;
+
+    /// <summary>The browser storage key of the open/closed state (followed by the user id; localStorage, nothing goes to the server).</summary>
+    public const string StateKey = "ci-indexing-finished-open:";
+
+    private const string ListId = "finished-run-list";
+
+    /// <summary>The finished runs, newest first (one per project).</summary>
+    [Parameter, EditorRequired] public IReadOnlyList<IndexProgress> Runs { get; set; } = [];
+
+    /// <summary>The signed-in user: the open/closed state is remembered per user (null: not remembered).</summary>
+    [Parameter] public string? UserId { get; set; }
+
+    private bool open;
+    private bool stateKnown;
+    private bool showAll;
+    private readonly HashSet<Guid> expandedRuns = [];
+
+    private IEnumerable<IndexProgress> Visible => showAll ? Runs : Runs.Take(Shown);
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender) return;
+        if (UserId is { Length: > 0 } user)
+        {
+            // Browser storage may be unavailable (private mode, blocked site data) or the circuit gone: the list then starts folded.
+            try { open = await JS.InvokeAsync<string?>("localStorage.getItem", StateKey + user) == "1"; }
+            catch (JSException) { }
+            catch (JSDisconnectedException) { return; }
+            catch (TaskCanceledException) { }
+            catch (InvalidOperationException) { }
+        }
+        stateKnown = true;
+        StateHasChanged();
+    }
+
+    private async Task ToggleAsync()
+    {
+        open = !open;
+        if (open) Meter("indexing.finished-runs.opened");
+        if (UserId is not { Length: > 0 } user) return;
+        try { await JS.InvokeVoidAsync("localStorage.setItem", StateKey + user, open ? "1" : "0"); }
+        catch (JSException) { }
+        catch (JSDisconnectedException) { }
+        catch (TaskCanceledException) { }
+    }
+
+    private void ToggleRun(Guid runId)
+    {
+        if (!expandedRuns.Remove(runId))
+        {
+            expandedRuns.Add(runId);
+            Meter("indexing.finished-runs.run-expanded");
+        }
+    }
+
+    private void ToggleMore()
+    {
+        showAll = !showAll;
+        if (showAll) Meter("indexing.finished-runs.show-more");
+    }
+
+    private void Meter(string feature) => Services.GetService<FeatureUsageCounters>()?.Count(FeatureUsageKeys.Feature, feature);
+
+    private string Took(IndexProgress run) =>
+        run.FinishedAt is { } end ? Durations.Format(L, Math.Max(0, (end - run.StartedAt).TotalSeconds)) : "–";
+
+    /// <summary>When the run finished: only the time on the day it finished, otherwise date and time (the tooltip always has both).</summary>
+    private static string FinishedAt(IndexProgress run) =>
+        run.FinishedAt is { } end && end.ToLocalTime().Date == DateTimeOffset.Now.Date ? Ui.Time(end) : Ui.Date(run.FinishedAt);
+
+    private static string Count(long value) => value.ToString("N0", System.Globalization.CultureInfo.CurrentCulture);
+}

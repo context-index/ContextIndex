@@ -259,7 +259,8 @@ public sealed class IndexingProgressLayoutTests(IndexingProgressServerFixture fi
             Stages = final.Stages.Select(s => s with { State = IndexStageStates.Done, Done = s.Total ?? s.Done }).ToList(),
         });
         Tracker.Complete("alpha", nameof(IndexRunStatus.Succeeded));
-        var finished = Page.GetByTestId("finished-runs").Locator($"[data-testid=index-progress][data-run='{runId}']");
+        // "Recently finished" is folded (one compact row per run); the row's expander shows the full view.
+        var finished = await OpenFinishedRunAsync($"[data-run='{runId}']");
         await Expect(finished).ToBeVisibleAsync();
         await Expect(finished).ToHaveAttributeAsync("data-outcome", nameof(IndexRunStatus.Succeeded));
         await Expect(finished.Locator("li.ci-stage")).ToHaveCountAsync(IndexStages.All.Count);
@@ -328,7 +329,8 @@ public sealed class IndexingProgressLayoutTests(IndexingProgressServerFixture fi
             Assert.Equal("none", reduced.RootElement.GetProperty("pulse").GetString());
         }
         Tracker.Complete("alpha", nameof(IndexRunStatus.Cancelled));
-        var finished = Page.GetByTestId("finished-runs").Locator($"[data-testid=index-progress][data-run='{runId}']");
+        // "Recently finished" is folded (one compact row per run); the row's expander shows the full view.
+        var finished = await OpenFinishedRunAsync($"[data-run='{runId}']");
         await Expect(finished).ToHaveAttributeAsync("data-outcome", nameof(IndexRunStatus.Cancelled));
         // A cancelled run: the stages that were working are stopped, the others keep their state; none is removed.
         await Expect(finished.Locator("li.ci-stage")).ToHaveCountAsync(IndexStages.All.Count);
@@ -362,7 +364,7 @@ public sealed class IndexingProgressLayoutTests(IndexingProgressServerFixture fi
         }
 
         await GotoAsync("/indexing");
-        await ExpectAllStagesAsync(Page.GetByTestId("finished-runs").Locator($"[data-testid=index-progress][data-run='{run.Id}']"));
+        await ExpectAllStagesAsync(await OpenFinishedRunAsync($"[data-run='{run.Id}']"));
         await GotoAsync("/indexing/runs/" + run.Id);
         await ExpectAllStagesAsync(Page.GetByTestId("run-progress").GetByTestId("index-progress"));
         await GotoAsync("/projects/alpha");
