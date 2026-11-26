@@ -321,6 +321,80 @@ public sealed class PluginPackageUiTests(PackageServerFixture fixture, Playwrigh
         await AssertHealthyAsync();
     }
 
+    /// <summary>
+    /// The Licenses section and the license settings keep the card's inner spacing: the empty state, the fields, the note and the Save
+    /// button sit inside their card with the section padding on both sides (left to right and right to left, desktop and phone width),
+    /// and the empty state does not touch the settings heading. Screenshots with CONTEXTINDEX_E2E_SCREENSHOTS.
+    /// </summary>
+    [Theory]
+    [InlineData("en")]
+    [InlineData("ar")]
+    public async Task The_licenses_section_and_its_settings_keep_the_card_padding(string culture)
+    {
+        await GotoAsync($"/culture/set?culture={culture}&returnUrl=%2Fadmin%2Fplugins");
+        var licenses = Page.Locator("[data-ui-id='admin.plugins.licenses']");
+        var settings = Page.GetByTestId("plugin-license-settings");
+        await Expect(Page.GetByTestId("plugin-licenses-empty")).ToBeVisibleAsync();
+        await Expect(Page.GetByTestId("plugin-license-settings-save")).ToBeVisibleAsync();
+
+        var directory = Environment.GetEnvironmentVariable("CONTEXTINDEX_E2E_SCREENSHOTS");
+        foreach (var width in new[] { 1200, 390 })
+        {
+            await Page.SetViewportSizeAsync(width, 1600);
+            await licenses.ScrollIntoViewIfNeededAsync();
+            if (!string.IsNullOrEmpty(directory))
+            {
+                Directory.CreateDirectory(directory);
+                foreach (var theme in new[] { "light", "dark" })
+                {
+                    await Page.EvaluateAsync("t => window.ci.theme.set(t)", theme);
+                    await Page.WaitForTimeoutAsync(400);
+                    var top = (await licenses.BoundingBoxAsync())!;
+                    var bottom = (await settings.BoundingBoxAsync())!;
+                    var scroll = await Page.EvaluateAsync<float>("() => window.scrollY");
+                    await Page.ScreenshotAsync(new PageScreenshotOptions
+                    {
+                        Path = Path.Combine(directory, $"licenses-{culture}-{width}-{theme}.png"), FullPage = true,
+                        Clip = new Clip { X = Math.Max(0, top.X - 8), Y = scroll + top.Y - 8, Width = Math.Min(width, top.Width + 16), Height = bottom.Y + bottom.Height - top.Y + 16 },
+                    });
+                }
+            }
+
+            // Inline insets of each block from the edges of the card that contains it, and the gap between the empty state and the
+            // settings heading below it.
+            var layout = await Page.EvaluateAsync<LicensesLayout>("""
+                () => {
+                  const q = s => document.querySelector(s);
+                  const box = el => (el.closest('.ci-field') ?? el).getBoundingClientRect();
+                  const inset = el => {
+                    const card = el.closest('.ci-section').getBoundingClientRect(), r = box(el);
+                    return Math.min(r.left - card.left, card.right - r.right);
+                  };
+                  const blocks = [q('[data-testid=plugin-licenses-empty]'), q("[data-ui-id='admin.plugins.licenses.settings.warning-days']"),
+                    q("[data-ui-id='admin.plugins.licenses.settings.email-rule']"), q('[data-testid=plugin-license-settings-hint]') ?? q('[data-testid=plugin-license-settings] p.ci-xs'),
+                    q('[data-testid=plugin-license-settings-save]')];
+                  const heading = q('[data-testid=plugin-license-settings] :is(h2, h3)');
+                  return {
+                    insets: blocks.map(inset),
+                    gap: heading.getBoundingClientRect().top - q('[data-testid=plugin-licenses-empty]').getBoundingClientRect().bottom,
+                    overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+                  };
+                }
+                """);
+            Assert.All(layout.Insets, inset => Assert.True(inset >= 12, $"A block of the licenses section is {inset:0.#} px from the card edge at {width} px ({culture})."));
+            Assert.True(layout.Gap >= 12, $"The empty state is {layout.Gap:0.#} px from the settings heading at {width} px ({culture}).");
+            Assert.True(layout.Overflow <= 0, $"The page scrolls sideways by {layout.Overflow} px at {width} px ({culture}).");
+        }
+        await GotoAsync("/culture/set?culture=en&returnUrl=%2Fadmin%2Fplugins");
+    }
+
+    private sealed class LicensesLayout
+    {
+        public double[] Insets { get; set; } = [];
+        public double Gap { get; set; }
+        public double Overflow { get; set; }
+    }
+
     public override async ValueTask DisposeAsync()
     {
         await base.DisposeAsync();

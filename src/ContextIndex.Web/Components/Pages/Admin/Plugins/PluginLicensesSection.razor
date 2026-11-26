@@ -1,25 +1,21 @@
 @inherits AppComponentBase
 @using ContextIndex.Infrastructure.Plugins
 
-@* The Licenses section of Administration → Plugins: every installed license with its lifecycle state, days left and seat, and the
-   license settings (expiry warning period, how license e-mails are matched with accounts). *@
-<Section Flush="true" data-testid="plugin-licenses" data-ui-id="admin.plugins.licenses">
+@* The Licenses section of Administration → Plugins: every installed license with its lifecycle state, days left and seat (a flush
+   table section, the empty state in the table like the other admin tables), then the license settings (expiry warning period, how
+   license e-mails are matched with accounts) in a settings section of their own with the regular section padding, form grid and
+   action row. *@
+<Section Flush="true" Description="@L["PluginLicensesDescription"]" data-testid="plugin-licenses" data-ui-id="admin.plugins.licenses">
     <TitleContent><span id="licenses">@L["PluginLicensesTitle"]</span> <Badge>@Licenses.Count</Badge></TitleContent>
-    <DescriptionContent>@L["PluginLicensesDescription"]</DescriptionContent>
     <ChildContent>
-        @if (Licenses.Count == 0)
-        {
-            <p class="ci-small ci-text-2 ci-pad" data-testid="plugin-licenses-empty">@L["PluginLicensesEmpty"]</p>
-        }
-        else
-        {
-            <div data-ui-id="admin.plugins.licenses.table" data-testid="plugin-licenses-table">
-            <DataTable Items="Licenses" Caption="@L["PluginLicensesTitle"]" MinWidth="720px">
+        <div data-ui-id="admin.plugins.licenses.table" data-testid="plugin-licenses-table">
+            @* Column priorities (css/tables.css): the expiry and the seats move under the state when the table's box is narrow (phones). *@
+            <DataTable Items="Licenses" Caption="@L["PluginLicensesTitle"]" MinWidth="320px">
                 <HeaderContent>
                     <th scope="col">@L["Plugin"]</th>
                     <th scope="col">@L["PluginLicenseTitle"]</th>
-                    <th scope="col">@L["PluginLicenseValidUntil"]</th>
-                    <th scope="col">@L["PluginSeatsTitle"]</th>
+                    <th scope="col" class="ci-col-sm">@L["PluginLicenseValidUntil"]</th>
+                    <th scope="col" class="ci-col-md">@L["PluginSeatsTitle"]</th>
                 </HeaderContent>
                 <RowTemplate>
                     <td>
@@ -29,19 +25,21 @@
                     <td>
                         <StatusChip Kind="@PluginLicensePanel.KindOf(State(context.License))" Label="@StateLabel(State(context.License))" data-testid="plugin-licenses-state" />
                         <div class="ci-cell-sub ci-mono ci-break">@context.License.LicenseId</div>
+                        <div class="ci-cell-sub ci-merge-sm">@ValidUntil(context.License)@(DaysLeft(context.License) is { } left ? " · " + left : "")</div>
+                        <div class="ci-cell-sub ci-merge-md">@SeatsText(context.License)</div>
                     </td>
-                    <td>
-                        @(context.License.ExpiresAt is { } until ? Ui.Date(until) : L["PluginLicensePerpetual"])
-                        @if (context.License.DaysLeft is { } days && context.License.ExpiresAt is not null)
+                    <td class="ci-col-sm">
+                        @ValidUntil(context.License)
+                        @if (DaysLeft(context.License) is { } remaining)
                         {
-                            <div class="ci-cell-sub">@(days >= 0 ? L["PluginLicenseDaysLeft", days] : L["PluginLicenseDaysAgo", -days])</div>
+                            <div class="ci-cell-sub">@remaining</div>
                         }
                     </td>
-                    <td>
+                    <td class="ci-col-md">
                         @if (context.License.Details?.Seats is { } seats)
                         {
                             <span>@L["PluginSeatsCount", seats.Count, L["PluginSeatKind_" + seats.Kind]]</span>
-                            <div class="ci-cell-sub">@(seats.ThisSeat is { } mine ? L["PluginSeatThis", mine.Seat, L["PluginSeatSource_" + mine.Source]] : L["PluginLicenseState_seat-not-activated"])</div>
+                            <div class="ci-cell-sub">@ThisSeat(seats)</div>
                         }
                         else
                         {
@@ -49,40 +47,40 @@
                         }
                     </td>
                 </RowTemplate>
+                <EmptyContent><EmptyState Compact="true" Icon="@Icons.Key" Title="@L["PluginLicensesEmpty"]" data-testid="plugin-licenses-empty" /></EmptyContent>
             </DataTable>
-            </div>
-        }
-        <div class="ci-stack ci-pad" data-testid="plugin-license-settings" data-ui-id="admin.plugins.licenses.settings">
-            <h3 class="ci-h4">@L["PluginLicenseSettings"]</h3>
-            <div class="ci-grid-2">
-                <TextField @bind-Value="warningDays" Immediate="true" Label="@L["PluginLicenseWarningDays"]" HelperText="@L["PluginLicenseWarningDaysHint"]" Id="plugin-license-warning-days"
-                           Error="@ErrorFor("expiryWarningDays")" MaxLength="3" data-ui-id="admin.plugins.licenses.settings.warning-days" />
-                <Select TValue="string" @bind-Value="emailRule" Label="@L["PluginLicenseEmailRule"]" HelperText="@L["PluginLicenseEmailRuleHint"]" Id="plugin-license-email-rule"
-                        Error="@ErrorFor("emailRule")" data-ui-id="admin.plugins.licenses.settings.email-rule">
-                    @foreach (var rule in LicenseEmailRules.All)
-                    {
-                        <SelectOption Value="@rule">@L["PluginLicenseEmailRule_" + rule]</SelectOption>
-                    }
-                </Select>
-            </div>
-            @if (emailRule == LicenseEmailRules.SpecificUser)
-            {
-                <Select TValue="string" @bind-Value="userId" Label="@L["PluginLicenseEmailUser"]" Id="plugin-license-email-user" Error="@ErrorFor("userId")"
-                        data-ui-id="admin.plugins.licenses.settings.user">
-                    <SelectOption Value="@((string?)null)">–</SelectOption>
-                    @foreach (var account in settings?.Accounts ?? [])
-                    {
-                        <SelectOption Value="@account.UserId">@account.Name@(account.Email is { } mail ? $" <{mail}>" : "")</SelectOption>
-                    }
-                </Select>
-            }
-            <p class="ci-xs ci-text-2">@L["PluginLicenseAccountsHint"]</p>
-            <div class="ci-cluster">
-                <Button Variant="ButtonVariant.Primary" Icon="@Icons.Save" OnClick="SaveAsync" Disabled="busy" data-testid="plugin-license-settings-save"
-                        data-ui-id="admin.plugins.licenses.settings.save">@L["Save"]</Button>
-            </div>
         </div>
     </ChildContent>
+</Section>
+
+<Section Title="@L["PluginLicenseSettings"]" Level="3" data-testid="plugin-license-settings" data-ui-id="admin.plugins.licenses.settings">
+    <div class="ci-form-grid" style="--ci-min:240px">
+        <TextField @bind-Value="warningDays" Immediate="true" Label="@L["PluginLicenseWarningDays"]" HelperText="@L["PluginLicenseWarningDaysHint"]" Id="plugin-license-warning-days"
+                   Error="@ErrorFor("expiryWarningDays")" MaxLength="3" data-ui-id="admin.plugins.licenses.settings.warning-days" />
+        <Select TValue="string" @bind-Value="emailRule" Label="@L["PluginLicenseEmailRule"]" HelperText="@L["PluginLicenseEmailRuleHint"]" Id="plugin-license-email-rule"
+                Error="@ErrorFor("emailRule")" data-ui-id="admin.plugins.licenses.settings.email-rule">
+            @foreach (var rule in LicenseEmailRules.All)
+            {
+                <SelectOption Value="@rule">@L["PluginLicenseEmailRule_" + rule]</SelectOption>
+            }
+        </Select>
+        @if (emailRule == LicenseEmailRules.SpecificUser)
+        {
+            <Select TValue="string" @bind-Value="userId" Label="@L["PluginLicenseEmailUser"]" Id="plugin-license-email-user" Error="@ErrorFor("userId")"
+                    data-ui-id="admin.plugins.licenses.settings.user">
+                <SelectOption Value="@((string?)null)">–</SelectOption>
+                @foreach (var account in settings?.Accounts ?? [])
+                {
+                    <SelectOption Value="@account.UserId">@account.Name@(account.Email is { } mail ? $" <{mail}>" : "")</SelectOption>
+                }
+            </Select>
+        }
+    </div>
+    <p class="ci-help" data-testid="plugin-license-settings-hint">@L["PluginLicenseAccountsHint"]</p>
+    <div class="ci-cluster">
+        <Button Variant="ButtonVariant.Primary" Icon="@Icons.Save" OnClick="SaveAsync" Loading="busy" data-testid="plugin-license-settings-save"
+                data-ui-id="admin.plugins.licenses.settings.save">@L["Save"]</Button>
+    </div>
 </Section>
 
 @code {
@@ -120,6 +118,21 @@
             await OnChanged.InvokeAsync();
         busy = false;
     }
+
+    private string ValidUntil(PluginLicenseInfo license) => license.ExpiresAt is { } until ? Ui.Date(until) : L["PluginLicensePerpetual"];
+
+    private string? DaysLeft(PluginLicenseInfo license) => license.DaysLeft is { } days && license.ExpiresAt is not null
+        ? (days >= 0 ? L["PluginLicenseDaysLeft", days] : L["PluginLicenseDaysAgo", -days]).Value
+        : null;
+
+    private string ThisSeat(PluginLicenseSeatsInfo seats) => seats.ThisSeat is { } mine
+        ? L["PluginSeatThis", mine.Seat, L["PluginSeatSource_" + mine.Source]]
+        : L["PluginLicenseState_seat-not-activated"];
+
+    /// <summary>The seats column as one line (shown under the state when the column is hidden).</summary>
+    private string SeatsText(PluginLicenseInfo license) => license.Details?.Seats is { } seats
+        ? L["PluginSeatsCount", seats.Count, L["PluginSeatKind_" + seats.Kind]] + " · " + ThisSeat(seats)
+        : L["PluginLicenseFormat1Binding"];
 
     private static string State(PluginLicenseInfo license) => license.Lifecycle ?? license.Status?.State ?? PluginLicenseLifecycle.Unchecked;
 
