@@ -6026,7 +6026,7 @@
   <data name="ApiKeyAccessWrite" xml:space="preserve"><value>Lecture et écriture</value></data>
   <data name="ApiKeyAccessAdmin" xml:space="preserve"><value>Administration</value></data>
   <data name="ApiKeyAccessHint" xml:space="preserve"><value>Écriture : votre gestion des projets, l'indexation, le chat et les paramètres de notification par l'API HTTP. Administration : en plus, tout ce que fait un administrateur, pour tous les projets. Aucun des deux ne fonctionne par MCP ni ne peut modifier votre mot de passe ou vos méthodes de connexion.</value></data>
-  <data name="Svc_ApiKeyScopeUnknown" xml:space="preserve"><value>Portée inconnue : utilisez read, write ou admin.</value></data>
+  <data name="Svc_ApiKeyScopeUnknown" xml:space="preserve"><value>Portée inconnue : utilisez read, write, admin ou mcp:write.</value></data>
   <data name="Svc_ApiKeyScopeExceedsCaller" xml:space="preserve"><value>Une clé d'API ne peut pas créer une clé ayant plus de portées qu'elle-même.</value></data>
   <data name="Svc_ApiKeyAdminScopeNeedsAdministrator" xml:space="preserve"><value>Seules les clés des administrateurs peuvent avoir la portée admin.</value></data>
   <data name="Svc_ApiKeyAdminScopeAllProjects" xml:space="preserve"><value>Les clés avec la portée admin ne peuvent pas être limitées à des projets.</value></data>

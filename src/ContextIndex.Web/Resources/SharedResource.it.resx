@@ -6026,7 +6026,7 @@
   <data name="ApiKeyAccessWrite" xml:space="preserve"><value>Lettura e scrittura</value></data>
   <data name="ApiKeyAccessAdmin" xml:space="preserve"><value>Amministrazione</value></data>
   <data name="ApiKeyAccessHint" xml:space="preserve"><value>Scrittura: la tua gestione dei progetti, l'indicizzazione, la chat e le impostazioni delle notifiche tramite l'API HTTP. Amministrazione: in più tutto ciò che fa un amministratore, per tutti i progetti. Nessuno dei due funziona tramite MCP né può modificare la tua password o i tuoi metodi di accesso.</value></data>
-  <data name="Svc_ApiKeyScopeUnknown" xml:space="preserve"><value>Ambito sconosciuto: usa read, write o admin.</value></data>
+  <data name="Svc_ApiKeyScopeUnknown" xml:space="preserve"><value>Ambito sconosciuto: usa read, write, admin o mcp:write.</value></data>
   <data name="Svc_ApiKeyScopeExceedsCaller" xml:space="preserve"><value>Una chiave API non può creare una chiave con più ambiti di quelli che possiede.</value></data>
   <data name="Svc_ApiKeyAdminScopeNeedsAdministrator" xml:space="preserve"><value>Solo le chiavi degli amministratori possono avere l'ambito admin.</value></data>
   <data name="Svc_ApiKeyAdminScopeAllProjects" xml:space="preserve"><value>Le chiavi con l'ambito admin non possono essere limitate a progetti.</value></data>
