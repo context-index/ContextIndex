@@ -5,6 +5,7 @@ using System.Globalization;
 using ContextIndex.Core.Plugins;
 using ContextIndex.Core.Text;
 using ContextIndex.Infrastructure.Configuration;
+using ContextIndex.Infrastructure.Npu;
 using ContextIndex.Modules.Chat.Runtime;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
@@ -503,7 +504,8 @@ public sealed class OnnxEmbeddingProvider : ITokenCountingEmbeddingProvider, IRe
         var single = devices.Count == 1 ? devices[0] : null;
         var budget = GpuBudget.Shared;
         var lengths = encoded.Select(e => e.Length).ToArray();
-        var batches = GpuBatches(lengths, pool.BatchTokens);
+        // An NPU: calls of its compiled shapes (each text in the smallest shape that holds it).
+        var batches = pool.Replicas[0].NpuShapes is { } shapes ? NpuShapes.Batches(lengths, shapes).Select(b => b.Indexes).ToList() : GpuBatches(lengths, pool.BatchTokens);
         var results = new float[inputs.Count][];
         var next = -1;
         RunParallel(() => Parallel.For(0, Math.Min(pool.Count, batches.Count), new ParallelOptions { MaxDegreeOfParallelism = pool.Count }, _ =>
@@ -521,12 +523,12 @@ public sealed class OnnxEmbeddingProvider : ITokenCountingEmbeddingProvider, IRe
                     using var busy = budget.Busy(device, ResourceFeature.Embedding);
                     if (lease.Replica.BatchIndependent)
                     {
-                        var vectors = Embed(lease.Session, batch.Select(i => encoded[i]).ToArray());
+                        var vectors = EmbedOn(lease.Replica, lease.Session, batch.Select(i => encoded[i]).ToArray());
                         for (var k = 0; k < batch.Length; k++) results[batch[k]] = vectors[k];
                     }
                     else
                     {
-                        foreach (var index in batch) results[index] = Embed(lease.Session, [encoded[index]])[0];
+                        foreach (var index in batch) results[index] = EmbedOn(lease.Replica, lease.Session, [encoded[index]])[0];
                     }
                 }
                 finally
@@ -830,7 +832,9 @@ public sealed class OnnxEmbeddingProvider : ITokenCountingEmbeddingProvider, IRe
                 Loaded = true, OnGpu = true, AdapterIndex = device.AdapterIndex, DeviceName = device.Name, Threads = parallelism, Reason = reason,
                 Backend = device.Backend, Sessions = count, BatchIndependent = pool.Replicas.All(r => r.BatchIndependent),
                 Replicas = pool.Replicas.Skip(1).Select(r => r.Gpu.Name).ToList(),
-                Status = (device.Backend == EmbeddingGpuBackend.CoreML ? $"CoreML ({device.Name})" : $"DirectML (GPU {device.AdapterIndex}: {device.Name})")
+                Status = (device.Backend == EmbeddingGpuBackend.CoreML ? $"CoreML ({device.Name})"
+                          : device.Backend == EmbeddingGpuBackend.Npu ? $"NPU ({device.Name}; shapes {string.Join(", ", pool.Replicas[0].NpuShapes ?? [])})"
+                          : $"DirectML (GPU {device.AdapterIndex}: {device.Name})")
                          + $", {count} session{(count == 1 ? "" : "s")}{extra}"
                          + (pool.Replicas.Any(r => !r.BatchIndependent) ? ", one text per batch" : "")
                          + (reason is { } why ? "; " + EmbeddingHardwareReasons.Describe(why) : "") + guardNote,
@@ -952,11 +956,13 @@ public sealed class OnnxEmbeddingProvider : ITokenCountingEmbeddingProvider, IRe
         {
             var session = replica.Sessions[0];
             var ids = ProbeIds();
-            var single = ids.Select(i => Embed(session, [i], probe: true)[0]).ToArray();
+            if (replica.NpuShapes is { } shapes) ids = ids.Select(i => i.Length > shapes[^1].Sequence ? i[..shapes[^1].Sequence] : i).ToArray();
+            var single = ids.Select(i => EmbedOn(replica, session, [i], probe: true)[0]).ToArray();
             var batched = new float[ids.Length][];
-            foreach (var batch in GpuBatches(ids.Select(i => i.Length).ToArray(), replica.BatchTokens))
+            var lengths = ids.Select(i => i.Length).ToArray();
+            foreach (var batch in replica.NpuShapes is { } npu ? NpuShapes.Batches(lengths, npu).Select(b => b.Indexes).ToList() : GpuBatches(lengths, replica.BatchTokens))
             {
-                var vectors = Embed(session, batch.Select(i => ids[i]).ToArray(), probe: true);
+                var vectors = EmbedOn(replica, session, batch.Select(i => ids[i]).ToArray(), probe: true);
                 for (var k = 0; k < batch.Length; k++) batched[batch[k]] = vectors[k];
             }
             var batchMin = EmbeddingConsistency.Compare(single, batched)?.Min;
@@ -1074,6 +1080,16 @@ public sealed class OnnxEmbeddingProvider : ITokenCountingEmbeddingProvider, IRe
         reason = null;
         foreach (var (gpu, count) in devices)
         {
+            if (gpu.Backend == EmbeddingGpuBackend.Npu)
+            {
+                if (TryLoadNpu(modelPath, gpu, out var npuFailure) is { } npuReplica) replicas.Add(npuReplica);
+                else if (replicas.Count == 0)
+                {
+                    reason = npuFailure;
+                    return null;
+                }
+                continue;
+            }
             var sessions = TryLoadGpu(modelPath, gpu, count, out var failure);
             if (sessions is null)
             {
@@ -1138,13 +1154,79 @@ public sealed class OnnxEmbeddingProvider : ITokenCountingEmbeddingProvider, IRe
     }
 
     /// <summary>
+    /// Creates the sessions of a model prepared for an NPU (one per compiled shape, loaded from the provider's cache: seconds) and checks
+    /// them with one call each; null with the reason when the model may not or cannot run there now.
+    /// </summary>
+    private EmbeddingGpuReplica? TryLoadNpu(string modelPath, EmbeddingGpu gpu, out string? reason)
+    {
+        var maxTokens = Math.Clamp(profile.MaxInputTokens, 16, catalogModel?.MaxTokens ?? 8192);
+        if (NpuModelPreparationService.Shared is not { } npu)
+        {
+            reason = "this host has no NPU support";
+            return null;
+        }
+        if (npu.SessionPlan(profile.Model, maxTokens, out reason) is not { } plan)
+        {
+            reason ??= "the NPU is not enabled for this model";
+            return null;
+        }
+        if (plan.Device.Id != gpu.StableId)
+        {
+            reason = $"the model was prepared for another NPU ({plan.Device.Name})";
+            return null;
+        }
+        var created = new List<InferenceSession>();
+        try
+        {
+            var dimensions = (plan.Preparation.BatchDimension, plan.Preparation.SequenceDimension);
+            for (var i = 0; i < plan.Shapes.Count; i++)
+            {
+                var description = npu.Providers.Describe(plan.Device, profile.Model, plan.Shapes[i], plan.CacheKeys[i]);
+                created.Add(NpuSessions.Create(o => npu.Providers.Apply(o, plan.Device, description), modelPath, dimensions, plan.Shapes[i], description.CompiledModelPath));
+                if (i == 0) ReadMetadata(created[0]);
+            }
+            var replica = new EmbeddingGpuReplica(gpu, [.. created], plan.Shapes.Max(s => s.Batch * s.Sequence), BatchIndependent: true, NpuShapes: plan.Shapes);
+            foreach (var shape in plan.Shapes) EmbedOn(replica, replica.SessionOf(shape), [tokenizer!.Encode("warm-up", Math.Min(32, shape.Sequence))]);
+            created.Clear();
+            reason = null;
+            npu.Count("npu.embedding.loaded");
+            return replica;
+        }
+        catch (Exception ex) when (ex is OnnxRuntimeException or DllNotFoundException or EntryPointNotFoundException or InvalidDataException or NotSupportedException
+                                       or ArgumentException or InvalidOperationException or PluginWorkRefusedException)
+        {
+            reason = "loading the model on the NPU failed: " + ex.Message;
+            npu.Count("npu.embedding.fell-back");
+            return null;
+        }
+        finally
+        {
+            foreach (var s in created) s.Dispose();
+        }
+    }
+
+    /// <summary>
+    /// Embeds texts on a replica: on an NPU in the compiled shape that holds the longest of them (padded to its length, filled up to its batch
+    /// with copies whose vectors are discarded), elsewhere on the leased session as they are.
+    /// </summary>
+    private float[][] EmbedOn(EmbeddingGpuReplica replica, InferenceSession session, int[][] texts, bool probe = false)
+    {
+        if (replica.NpuShapes is not { } shapes) return Embed(session, texts, probe);
+        var shape = NpuShapes.Pick(shapes, texts.Max(t => t.Length));
+        var vectors = new List<float[]>(texts.Length);
+        foreach (var chunk in texts.Chunk(shape.Batch))
+            vectors.AddRange(Embed(replica.SessionOf(shape), NpuSessions.Fill(chunk, shape), probe, shape.Sequence).Take(chunk.Length));
+        return [.. vectors];
+    }
+
+    /// <summary>
     /// Runs the model on tokenized texts (one unpadded text, or a padded batch) and returns pooled, L2-normalized vectors in
     /// input order. <paramref name="probe"/> keeps the model's full vector size (probes compare across profiles).
     /// </summary>
-    private float[][] Embed(InferenceSession target, int[][] batch, bool probe = false)
+    private float[][] Embed(InferenceSession target, int[][] batch, bool probe = false, int? fixedLength = null)
     {
         var count = batch.Length;
-        var length = count == 1 ? batch[0].Length : PaddedLength(batch.Max(b => b.Length));
+        var length = fixedLength ?? (count == 1 ? batch[0].Length : PaddedLength(batch.Max(b => b.Length)));
         var inputIds = new long[count * length];
         var mask = new long[count * length];
         var types = new long[count * length];

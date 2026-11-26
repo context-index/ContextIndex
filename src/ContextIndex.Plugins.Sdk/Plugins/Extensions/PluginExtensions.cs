@@ -95,6 +95,13 @@ public static partial class PluginExtensionPoints
     /// <summary>ONNX Runtime execution providers for embeddings and a native backend choice for chat models (<see cref="IExecutionProviderPack"/>).</summary>
     public const string ExecutionProviders = "execution-providers";
 
+    /// <summary>
+    /// NPU execution providers for local embedding models (<see cref="INpuAccelerationPack"/>): finds, installs and configures the execution
+    /// providers of NPUs (AMD VitisAI, Intel OpenVINO, Qualcomm QNN, Apple's Neural Engine). A point of its own next to
+    /// <see cref="ExecutionProviders"/>, so that a GPU pack and the NPU pack can be used together.
+    /// </summary>
+    public const string NpuAcceleration = "npu-acceleration";
+
     /// <summary>Product name, logo, colours, e-mail and sign-in page branding (<see cref="IBrandingProvider"/>).</summary>
     public const string Branding = "branding";
 
@@ -126,6 +133,8 @@ public static partial class PluginExtensionPoints
             "Exact search in SQLite, pgvector (HNSW or exact) in PostgreSQL."),
         new(ExecutionProviders, typeof(IExecutionProviderPack), 1, ExtensionCardinality.Single, false, "nvidia-acceleration",
             "Embeddings on DirectML (Windows), CoreML (macOS) or the CPU; chat models on Vulkan or the CPU."),
+        new(NpuAcceleration, typeof(INpuAccelerationPack), 1, ExtensionCardinality.Single, false, "npu-acceleration",
+            "Embedding models run on the CPU and GPUs; the NPU option is offered where the NPU could run a model, with the plugin that provides it."),
         new(Branding, typeof(IBrandingProvider), 1, ExtensionCardinality.Single, false, "branding",
             "The ContextIndex name, logo, colours, e-mails and sign-in page."),
         new(IndexingSchedule, typeof(IIndexingSchedulePolicy), 1, ExtensionCardinality.Single, false, "indexing-scheduling",

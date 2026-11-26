@@ -1,0 +1,57 @@
+@using ContextIndex.Core.Resources
+@using ContextIndex.Core.Usage
+@using ContextIndex.Infrastructure.Npu
+@inject IStringLocalizer<SharedResource> L
+@inject NavigationManager Navigation
+@inject IServiceProvider Services
+@* Shown when an administrator switches the NPU on where the NPU could run the model but no NPU plugin is installed, selected or
+   licensed: where to get one, nothing is changed. Counted (plugins.upsell.npu.shown / .opened), not audited. *@
+<Dialog Open="Open" OpenChanged="OpenChangedAsync" Title="@L["NpuPluginTitle"]" Icon="@Icons.Chip" Size="DialogSize.Small" TestId="npu-plugin-dialog">
+    <ChildContent>
+        <div class="ci-stack-sm" data-testid="npu-plugin-text" data-ui-id="@UiId">
+            <p class="ci-m0">@(Reason == NpuSupportReasons.TrialEnded ? L["NpuTrialEnded"] : L["NpuPluginText", NpuExecutionProviders.PluginName])</p>
+            @if (Reason == NpuSupportReasons.PluginUnlicensed)
+            {
+                <p class="ci-m0 ci-small" data-testid="npu-plugin-unlicensed">@L["NpuPluginUnlicensed"]</p>
+            }
+            <p class="ci-m0 ci-xs ci-muted">@L["NpuPluginKeep"]</p>
+        </div>
+    </ChildContent>
+    <Footer>
+        <Button Variant="ButtonVariant.Ghost" OnClick="CancelAsync" data-testid="npu-plugin-cancel" data-ui-id="@(UiId + ".cancel")">@L["Cancel"]</Button>
+        <Button Variant="ButtonVariant.Primary" Icon="@Icons.External" OnClick="OpenStore" data-testid="npu-plugin-open" data-ui-id="@(UiId + ".open")">@L["NpuPluginOpen"]</Button>
+    </Footer>
+</Dialog>
+
+@code {
+    /// <summary>The plugin's entry in the in-app plugin catalog (Administration › Plugins, filtered to the plugin).</summary>
+    public static string StoreLink => "/admin/plugins?plugin=" + Uri.EscapeDataString(NpuExecutionProviders.PluginId) + "#plugin-catalog";
+
+    [Parameter] public bool Open { get; set; }
+    [Parameter] public EventCallback<bool> OpenChanged { get; set; }
+    /// <summary>The NPU support reason behind the dialog (plugin required or unlicensed).</summary>
+    [Parameter] public string? Reason { get; set; }
+    /// <summary>The catalog id of the dialog (it nests below the option that opened it).</summary>
+    [Parameter, EditorRequired] public string UiId { get; set; } = "";
+
+    private bool shown;
+
+    protected override void OnParametersSet()
+    {
+        if (Open && !shown) Count("plugins.upsell.npu.shown");
+        shown = Open;
+    }
+
+    /// <summary>Counts an upsell step (usage statistics; hosts without the counters count nothing).</summary>
+    private void Count(string key) => (Services.GetService(typeof(FeatureUsageCounters)) as FeatureUsageCounters)?.Count(FeatureUsageKeys.Feature, key);
+
+    private Task OpenChangedAsync(bool open) => OpenChanged.InvokeAsync(open);
+
+    private Task CancelAsync() => OpenChanged.InvokeAsync(false);
+
+    private void OpenStore()
+    {
+        Count("plugins.upsell.npu.opened");
+        Navigation.NavigateTo(StoreLink);
+    }
+}

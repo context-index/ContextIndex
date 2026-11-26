@@ -1,3 +1,4 @@
+using ContextIndex.Core.Resources;
 using System.IO.Compression;
 using System.Net;
 using System.Net.Http.Headers;
@@ -514,6 +515,128 @@ public sealed class PluginPackageTests : IAsyncLifetime
             [PluginPackageArchive.ManifestFileName] = File.ReadAllBytes(Path.Combine(sample, PluginPackageArchive.ManifestFileName)),
         }, signing);
     }
+
+    /// <summary>
+    /// A test NPU plugin (the npu-acceleration contract and a licence check, built here) as a signed package: without a licence the NPU is
+    /// only offered and nothing is used; a licence activates it; a trial shows its days left; an ended trial falls back with "Trial ended" and keeps every setting.
+    /// </summary>
+    [Fact]
+    public async Task The_NPU_acceleration_plugin_is_offered_without_a_licence_works_with_one_and_its_trial_ends_with_a_fallback()
+    {
+        const string id = "contextindex.npu-acceleration";
+        var publisher = PublisherKeys.Generate();
+        await admin.PostAsJsonAsync("/api/v1/admin/plugins/publishers", new { name = "Sample publisher", publicKey = publisher.PublicKey, expectedFingerprint = publisher.Fingerprint }, Ct);
+        var licensing = typeof(LicenseGuard).Assembly.Location;
+        var package = TestPackages.Pack(new Dictionary<string, byte[]>
+        {
+            ["Test.NpuAcceleration.dll"] = TestPackages.Compile("Test.NpuAcceleration", NpuTestPlugin.Replace("%KEY%", publisher.PublicKey, StringComparison.Ordinal), licensing),
+            ["ContextIndex.Plugins.Licensing.dll"] = File.ReadAllBytes(licensing),
+            [PluginPackageArchive.ManifestFileName] = System.Text.Encoding.UTF8.GetBytes(NpuTestManifest),
+        }, new PackageSigningKey(publisher.PrivateKeyPem, "Sample publisher"));
+        await InstallAsync(package);
+        await ApproveAsync(Plugin(await OverviewAsync(), id));
+        var selection = await admin.PutAsJsonAsync("/api/v1/admin/extension-points/npu-acceleration/selection", new { keys = new[] { id + "/npu" } }, Ct);
+        Assert.True(selection.IsSuccessStatusCode, await selection.Content.ReadAsStringAsync(Ct));
+        var supported = ContextIndex.Infrastructure.Npu.NpuExecutionProviders.SystemUnsupported() is null;
+        async Task<JsonElement> NpuAsync() => (await admin.GetFromJsonAsync<JsonElement>("/api/v1/admin/npu?refresh=true", Ct)).GetProperty("environment");
+
+        // No licence: offered with the plugin, nothing used.
+        var none = await NpuAsync();
+        if (supported) Assert.Contains(none.GetProperty("unavailable").GetString(), new[] { NpuSupportReasons.PluginRequired, NpuSupportReasons.PluginUnlicensed });
+        Assert.False(none.GetProperty("pluginActive").GetBoolean());
+        Assert.Empty(none.GetProperty("devices").EnumerateArray());
+        Assert.Equal(id, none.GetProperty("pluginId").GetString());
+        if (!supported) return;
+
+        var instance = (await OverviewAsync()).GetProperty("instanceId").GetString()!;
+        async Task LicenseAsync(LicensePayload payload)
+        {
+            var response = await admin.PutAsync($"/api/v1/admin/plugins/licenses/{id}?fileName=npu.cilic", new ByteArrayContent(LicenseIssuer.Issue(payload, publisher.PrivateKeyPem)), Ct);
+            Assert.True(response.IsSuccessStatusCode, await response.Content.ReadAsStringAsync(Ct));
+        }
+        LicensePayload Paid() => new()
+        {
+            LicenseId = "LIC-NPU-1", PluginId = id, Licensee = "Example GmbH", InstanceId = instance, IssuedAt = DateTimeOffset.UtcNow.AddDays(-1),
+            ExpiresAt = DateTimeOffset.UtcNow.AddDays(30), Features = ["npu-acceleration"],
+        };
+
+        // A licence: the pack is used (its provider and NPU are listed).
+        await LicenseAsync(Paid());
+        var licensed = await NpuAsync();
+        Assert.True(licensed.GetProperty("pluginActive").GetBoolean(), licensed.ToString());
+        Assert.False(licensed.TryGetProperty("unavailable", out var reason) && reason.ValueKind != JsonValueKind.Null, licensed.ToString());
+        Assert.Single(licensed.GetProperty("devices").EnumerateArray());
+        Assert.False(licensed.TryGetProperty("trialDaysLeft", out var days) && days.ValueKind != JsonValueKind.Null);
+
+        // A trial: works, with the days left.
+        await LicenseAsync(LicenseTrials.Payload(id, "trial@example.org", instance, DateTimeOffset.UtcNow.AddHours(-1), features: ["npu-acceleration"]));
+        var trial = await NpuAsync();
+        Assert.True(trial.GetProperty("pluginActive").GetBoolean(), trial.ToString());
+        Assert.Equal(3, trial.GetProperty("trialDaysLeft").GetInt32());
+
+        // The trial ended: the NPU is no longer used, the reason says so, and the selection is kept.
+        await LicenseAsync(LicenseTrials.Payload(id, "trial@example.org", instance, DateTimeOffset.UtcNow.AddDays(-4), features: ["npu-acceleration"]));
+        var ended = await NpuAsync();
+        Assert.Equal(NpuSupportReasons.TrialEnded, ended.GetProperty("unavailable").GetString());
+        Assert.False(ended.GetProperty("pluginActive").GetBoolean());
+        Assert.Empty(ended.GetProperty("devices").EnumerateArray());
+        var points = await admin.GetFromJsonAsync<JsonElement>("/api/v1/admin/extension-points", Ct);
+        Assert.Contains(id + "/npu", points.ToString(), StringComparison.Ordinal);
+    }
+
+    private const string NpuTestManifest = """
+        {
+          "schemaVersion": 1, "id": "contextindex.npu-acceleration", "name": "NPU acceleration (test)", "version": "1.0.0",
+          "description": "Test NPU plugin.", "publisher": { "name": "Sample publisher" },
+          "license": "LicenseRef-ContextIndex-SAL-1.0", "pluginApiVersion": 1, "pluginApiMinorVersion": 3, "host": { "minVersion": "0.9.0" },
+          "capabilities": [ "npu-acceleration" ], "activation": { "requiresRestart": false }
+        }
+        """;
+
+    /// <summary>The test plugin: the npu-acceleration contract with a built-in (CoreML-like) provider, behind a licence check.</summary>
+    private const string NpuTestPlugin = """
+        using ContextIndex.Core.Plugins;
+        using ContextIndex.Plugins.Licensing;
+
+        namespace Test.NpuAcceleration;
+
+        public sealed class TestNpuPlugin : IContextIndexPlugin
+        {
+            public string Id => "contextindex.npu-acceleration";
+            public string DisplayName => "NPU acceleration (test)";
+            public string Version => "1.0.0";
+
+            public void Register(IPluginRegistration registration)
+            {
+                var guard = new LicenseGuard(registration.Host, new LicenseGuardOptions
+                {
+                    PluginId = Id, PublisherPublicKeys = ["%KEY%"], ClockSecret = System.Text.Encoding.UTF8.GetBytes("test-npu-clock-secret-0123456789"),
+                });
+                registration.AddExtension(new TestNpuPack(guard));
+            }
+        }
+
+        public sealed class TestNpuPack(LicenseGuard guard) : INpuAccelerationPack
+        {
+            public string Id => "npu";
+            public string DisplayName => "Test NPU pack";
+
+            public async System.Threading.Tasks.Task<NpuPackDetection> DetectAsync(NpuPackRequest request, System.Threading.CancellationToken cancellationToken)
+            {
+                await guard.EnsureLicensedAsync("npu-acceleration", cancellationToken);
+                return new NpuPackDetection([new NpuPackProvider("CoreMLExecutionProvider", "Test", "Test (built-in)", "built-in", NpuPackProviderStates.Ready, "1", true, null, false, null)], null, null);
+            }
+
+            public System.Threading.Tasks.Task<NpuPackDetection> InstallAsync(NpuPackRequest request, string provider, System.Threading.CancellationToken cancellationToken) =>
+                DetectAsync(request, cancellationToken);
+
+            public async System.Threading.Tasks.Task<NpuSessionDescription> DescribeSessionAsync(NpuSessionRequest request, System.Threading.CancellationToken cancellationToken)
+            {
+                await guard.EnsureLicensedAsync("npu-acceleration", cancellationToken);
+                return new NpuSessionDescription(new System.Collections.Generic.Dictionary<string, string>(), new System.Collections.Generic.Dictionary<string, string>(), null, AppendByName: true);
+            }
+        }
+        """;
 
     [Fact]
     public async Task A_licensed_plugin_refuses_work_without_a_valid_license_and_keeps_existing_data()

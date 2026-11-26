@@ -1,3 +1,4 @@
+using ContextIndex.Infrastructure.Npu;
 using Microsoft.ML.OnnxRuntime;
 
 namespace ContextIndex.Infrastructure.Embeddings;
@@ -59,8 +60,9 @@ public sealed class EmbeddingSessionPool : IDisposable
     public EmbeddingSessionPool(IReadOnlyList<EmbeddingGpuReplica> replicas)
     {
         Replicas = replicas;
+        // An NPU runs one call at a time: its replica is one lease, whatever the number of its shapes' sessions.
         foreach (var replica in replicas)
-            foreach (var session in replica.Sessions) idle.Enqueue(new EmbeddingSessionLease(replica, session));
+            foreach (var session in replica.NpuShapes is null ? replica.Sessions : replica.Sessions.Take(1)) idle.Enqueue(new EmbeddingSessionLease(replica, session));
         Count = idle.Count;
         free = new SemaphoreSlim(Count, Count);
     }
@@ -97,7 +99,17 @@ public sealed class EmbeddingSessionPool : IDisposable
 }
 
 /// <summary>A device's sessions of a model: its batch budget and whether it embeds batch-independently (else one text per call).</summary>
-public sealed record EmbeddingGpuReplica(EmbeddingGpu Gpu, InferenceSession[] Sessions, int BatchTokens, bool BatchIndependent);
+/// <param name="NpuShapes">On an NPU: the compiled shapes, one session each (<see cref="Sessions"/> in the same order).</param>
+public sealed record EmbeddingGpuReplica(EmbeddingGpu Gpu, InferenceSession[] Sessions, int BatchTokens, bool BatchIndependent, IReadOnlyList<NpuShape>? NpuShapes = null)
+{
+    /// <summary>The session of an NPU shape.</summary>
+    public InferenceSession SessionOf(NpuShape shape)
+    {
+        for (var i = 0; i < NpuShapes!.Count; i++)
+            if (NpuShapes[i] == shape) return Sessions[i];
+        throw new InvalidOperationException($"No NPU session for the shape {shape}.");
+    }
+}
 
 /// <summary>One session of the pool, leased to one batch.</summary>
 public sealed record EmbeddingSessionLease(EmbeddingGpuReplica Replica, InferenceSession Session);

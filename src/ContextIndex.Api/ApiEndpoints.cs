@@ -493,6 +493,31 @@ public static class ApiEndpoints
             .Audited("embedding-hardware.directml-removed")
             .WithSummary("Remove the installed DirectML redistributable and a waiting download (a loaded one is deleted at the next start; GPU embeddings then need Windows 11 again).")
             .Produces<DirectMlChangeResult>();
+        admin.MapGet("/npu", async (HttpContext http, ContextIndex.Infrastructure.Npu.NpuModelPreparationService service, bool? refresh) =>
+                Results.Ok(await service.GetOverviewAsync(await http.GetAccessScopeAsync(), refresh ?? false, http.RequestAborted)))
+            .WithSummary("The NPUs of this computer for local embedding models: the NPU execution providers (Windows ML catalog, configured libraries, CoreML's Neural Engine) with their state, the NPUs they registered, and every installed model with its NPU support and preparation.")
+            .WithDescription("refresh=true registers the installed providers with ContextIndex's ONNX Runtime first (loads their libraries; local, never a download), so their NPUs are listed. " +
+                             "A provider in state not-installed can be installed with POST /api/v1/admin/npu/providers/install (canInstall). A model runs on the NPU when the NPU option " +
+                             "is on for it (Resource limits: \"Use the NPU\" or the model's own setting) and it was prepared with POST /api/v1/admin/npu/models/{model}/prepare (support.supported).")
+            .Produces<ContextIndex.Infrastructure.Npu.NpuOverview>();
+        admin.MapPost("/npu/providers/install", async (HttpContext http, ContextIndex.Infrastructure.Npu.NpuModelPreparationService service, ContextIndex.Infrastructure.Npu.InstallNpuProviderRequest request) =>
+                Results.Ok(await service.InstallProviderAsync(await http.GetAccessScopeAsync(), request.Provider, http.RequestAborted)))
+            .Audited("npu.provider-installed")
+            .WithSummary("Install NPU support for a vendor: an NPU execution provider of the Windows ML catalog (provider, e.g. VitisAIExecutionProvider for AMD), downloaded through the Microsoft Store and registered (audited).")
+            .WithDescription("Windows 11 24H2 or later. Only Microsoft-certified providers the catalog offers for this computer's hardware. Needs the network (and the Microsoft Store) once; " +
+                             "offline or where the Store is blocked the request fails with the reason and embeddings keep running on the GPU or the CPU. Takes seconds to minutes.")
+            .Produces<ContextIndex.Infrastructure.Npu.NpuOverview>();
+        admin.MapPost("/npu/models/{model}/prepare", async (HttpContext http, ContextIndex.Infrastructure.Npu.NpuModelPreparationService service, string model) =>
+                Results.Ok(await service.PrepareAsync(await http.GetAccessScopeAsync(), model, http.RequestAborted)))
+            .Audited("npu.model-preparation-started")
+            .WithSummary("Prepare an installed embedding model for the NPU: every input shape is compiled once in a worker process and checked (share of the time on the NPU, vectors against the CPU, speed); audited when it starts and ends (npu.model-prepared).")
+            .WithDescription("Returns at once with state preparing; GET /api/v1/admin/npu shows the outcome (supported, unsupported or failed with the reason). Compiling takes minutes per shape " +
+                             "(measured on an AMD Ryzen AI NPU: 2-4 minutes); the compiled shapes are cached in the data directory and load in seconds afterwards.")
+            .Produces<ContextIndex.Infrastructure.Npu.NpuModelPreparation>();
+        admin.MapDelete("/npu/models/{model}/preparation", async (HttpContext http, ContextIndex.Infrastructure.Npu.NpuModelPreparationService service, string model) =>
+                Results.Ok(new { removed = await service.RemovePreparationAsync(await http.GetAccessScopeAsync(), model, http.RequestAborted) }))
+            .Audited("npu.model-preparation-removed")
+            .WithSummary("Forget a model's NPU preparation and delete its compiled shapes (audited): the model runs on the GPU or the CPU again until it is prepared anew.");
         admin.MapGet("/embedding-speed", async (HttpContext http, EmbeddingSpeedService service) =>
                 Results.Ok(await service.GetOverviewAsync(await http.GetAccessScopeAsync(), http.RequestAborted)))
             .WithSummary("Expected indexing speed of every catalog model and local profile on the CPU and each GPU of this machine, with the measured speed where there is one.")

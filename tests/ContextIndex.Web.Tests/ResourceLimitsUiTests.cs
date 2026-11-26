@@ -17,8 +17,12 @@ namespace ContextIndex.Web.Tests;
 /// Administration → Settings → Resource limits: the explanation of what a limit means, the system, feature and device fields with their
 /// stable ids, the inherited values, the red warning above 80 %, devices that are not present, the live figures, and the texts in Arabic.
 /// </summary>
+[Collection(Collection)]
 public sealed class ResourceLimitsUiTests : IAsyncDisposable
 {
+    /// <summary>The resource-limit UI tests share the process-wide policy and NPU evaluators: one collection, never in parallel.</summary>
+    public const string Collection = "resource-limits-ui";
+
     private readonly BunitContext context = TestHost.Create();
     private GpuUtilizationReading reading = GpuUtilizationReading.None;
 
