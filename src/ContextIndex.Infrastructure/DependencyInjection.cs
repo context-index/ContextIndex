@@ -140,6 +140,12 @@ public static class DependencyInjection
         services.AddScoped<ProjectStorageProvisioner>();
         services.AddScoped<IProjectStorageProvisioner>(sp => sp.GetRequiredService<ProjectStorageProvisioner>());
         services.AddScoped<StorageJobService>();
+        services.AddScoped<ProjectStorageCleanupService>();
+        // Project deletions run in the background of the process (never on a request's token); the web host resumes interrupted ones at
+        // startup and checks for leftover project databases.
+        services.TryAddSingleton<ProjectDeletionQueue>();
+        services.TryAddSingleton<IProjectDeletionQueue>(sp => sp.GetRequiredService<ProjectDeletionQueue>());
+        if (host == ContextIndexHostKind.Web) services.AddHostedService<StorageSelfCheckService>();
         services.AddScoped<ProjectStorageStatusService>();
         services.AddScoped<ManagementDatabaseService>();
         services.AddScoped<FirstRunDatabaseSetup>();

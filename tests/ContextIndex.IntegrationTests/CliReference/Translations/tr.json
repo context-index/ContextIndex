@@ -76,7 +76,6 @@
   "Enable or disable the project.": "Projeyi etkinleştirir veya devre dışı bırakır.",
   "Enable a project (indexed by its schedule and searchable).": "Bir projeyi etkinleştirir (zamanlamasına göre dizinlenir ve aranabilir).",
   "Disable a project (not indexed; its documents are not searched).": "Bir projeyi devre dışı bırakır (dizinlenmez; belgelerinde arama yapılmaz).",
-  "Delete a project and its index data (source files are never touched).": "Bir projeyi ve dizin verilerini siler (kaynak dosyalara asla dokunulmaz).",
   "List a project's source folders.": "Bir projenin kaynak klasörlerini listeler.",
   "Add source folders to a project.": "Bir projeye kaynak klasörler ekler.",
   "Change a source folder (path, kind, Git, scope, file rules).": "Bir kaynak klasörü değiştirir (yol, tür, Git, kapsam, dosya kuralları).",
@@ -663,5 +662,15 @@
   "Fetch the catalog and verify its signature with the trusted publisher keys (nothing is installed).": "Kataloğu indir ve imzasını güvenilen yayıncı anahtarlarıyla doğrula (hiçbir şey kurulmaz).",
   "The feature map of a project from the feature-map plugin.": "feature-map eklentisinden bir projenin özellik haritası.",
   "Search the features of a project (feature-map plugin).": "Bir projenin özelliklerinde ara (feature-map eklentisi).",
-  "At most n hits (default 20).": "En fazla n sonuç (varsayılan 20)."
+  "At most n hits (default 20).": "En fazla n sonuç (varsayılan 20).",
+  "Delete a project, its databases and its index data (source files are never touched).": "Bir projeyi, veritabanlarını ve dizin verilerini sil (kaynak dosyalara asla dokunulmaz).",
+  "Sends exactly one DELETE; the server deletes in the background (cancels indexing, removes the SQLite files or PostgreSQL databases, then the project) and the command waits by polling the deletion status. Interrupting the command never interrupts the deletion. Running it again joins a running deletion or retries a failed one.": "Tam olarak bir DELETE gönderir; sunucu arka planda siler (dizinlemeyi iptal eder, SQLite dosyalarını veya PostgreSQL veritabanlarını, ardından projeyi kaldırır) ve komut silme durumunu sorgulayarak bekler. Komutu kesmek silme işlemini asla kesmez. Yeniden çalıştırmak süren bir silme işlemine katılır veya başarısız olanı yeniden dener.",
+  "Remote: return once the server has started the deletion (check it with 'projects deletion').": "Uzak: sunucu silme işlemini başlatır başlatmaz dön ('projects deletion' ile denetleyin).",
+  "Remote: how long to wait for the deletion (default 30); it continues on the server after that.": "Uzak: silme işleminin ne kadar bekleneceği (varsayılan 30); sonrasında sunucuda devam eder.",
+  "The state of a project deletion (pending, running, failed with the reason, or completed).": "Bir proje silme işleminin durumu (bekliyor, sürüyor, nedeniyle birlikte başarısız veya tamamlandı).",
+  "Leftover project databases (rows without a project, files and PostgreSQL databases without a row) and unfinished deletions.": "Sahipsiz proje veritabanları (projesi olmayan satırlar, satırı olmayan dosyalar ve PostgreSQL veritabanları) ve tamamlanmamış silme işlemleri.",
+  "Only names this installation generates are listed (the hash in the name includes the installation id); other files and databases are never listed or touched. Remove them with 'contextindex storage orphans-remove'. Local mode works on the data directory (also while the server runs); remote mode needs ContextIndex:Api:AllowInfrastructureWithApiKeys for the removal.": "Yalnızca bu kurulumun ürettiği adlar listelenir (addaki karma, kurulum kimliğini içerir); diğer dosya ve veritabanları asla listelenmez veya dokunulmaz. Bunları 'contextindex storage orphans-remove' ile kaldırın. Yerel mod veri dizininde çalışır (sunucu çalışırken de); uzak mod kaldırma için ContextIndex:Api:AllowInfrastructureWithApiKeys gerektirir.",
+  "Remove leftover project databases (keys from 'storage orphans', or --all; you type REMOVE).": "Sahipsiz proje veritabanlarını kaldır ('storage orphans' anahtarları veya --all; REMOVE yazarsınız).",
+  "Each removal is audited (project.storage.orphan-removed). Every key is checked again; a name that cannot be proven to be this installation's is refused.": "Her kaldırma denetim kaydına yazılır (project.storage.orphan-removed). Her anahtar yeniden denetlenir; bu kuruluma ait olduğu kanıtlanamayan bir ad reddedilir.",
+  "Remove every leftover that is listed.": "Listelenen tüm kalıntıları kaldır."
 }

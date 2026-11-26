@@ -79,7 +79,7 @@ public sealed class AuditGuardTests(AuditGuardTests.Fixture fixture) : IClassFix
         // Observability: the encrypted headers row, metric label names and an OAuth event prefix of the metrics.
         "observability.secret.headers", "user.name", "oauth.token-",
         // Notification kinds of the monitoring module.
-        "database.unreachable", "indexing.failed", "indexing.file_errors", "indexing.watch_failed", "storage.connector_check_failed", "storage.large_sqlite",
+        "database.unreachable", "indexing.failed", "indexing.file_errors", "indexing.watch_failed", "storage.connector_check_failed", "storage.cleanup_needed", "storage.large_sqlite",
     };
 
     private IReadOnlyList<RouteEndpoint> Endpoints() =>

@@ -158,6 +158,16 @@ public static class SystemCommands
         yield return Api.Send("storage database-delete", "<id> <project>", "Delete a retired or failed project database (you type the project id).",
             "DELETE /api/v1/admin/storage/databases/{id}", ["project.storage.database-deleted"],
             c => RemoteApi.Query($"api/v1/admin/storage/databases/{E(c.Argument(0, "database id"))}", ("confirmProjectName", ProjectCommands.TypedConfirmation(c, c.Argument(1, "project id")))));
+        yield return new("storage orphans", "", "Leftover project databases (rows without a project, files and PostgreSQL databases without a row) and unfinished deletions.",
+            CliModes.Both, [], "GET /api/v1/admin/storage/orphans", [], OrphansAsync,
+            Details: "Only names this installation generates are listed (the hash in the name includes the installation id); other files and databases are " +
+                     "never listed or touched. Remove them with 'contextindex storage orphans-remove'. Local mode works on the data directory (also while the " +
+                     "server runs); remote mode needs ContextIndex:Api:AllowInfrastructureWithApiKeys for the removal.");
+        yield return new("storage orphans-remove", "[<key> ...]", "Remove leftover project databases (keys from 'storage orphans', or --all; you type REMOVE).",
+            CliModes.Both, [CliOption.Flag("all", "Remove every leftover that is listed.")], "POST /api/v1/admin/storage/orphans/remove",
+            ["project.storage.orphan-removed"], OrphansRemoveAsync, Confirm: true,
+            Details: "Each removal is audited (project.storage.orphan-removed). Every key is checked again; a name that cannot be proven to be this " +
+                     "installation's is refused.");
         yield return Api.Get("storage jobs", "", "Database change jobs.", "GET /api/v1/admin/storage/jobs", _ => "api/v1/admin/storage/jobs");
         yield return Api.Get("storage job", "<id>", "One database change job with its progress.", "GET /api/v1/admin/storage/jobs/{id}", c => $"api/v1/admin/storage/jobs/{E(c.Argument(0, "job id"))}");
         yield return Api.Get("storage connections", "", "Database connection pools and budgets.", "GET /api/v1/admin/storage/connections",
@@ -320,5 +330,48 @@ public static class SystemCommands
         var options = c.Services.GetRequiredService<ContextIndexOptions>();
         c.PrintNode(JsonSerializer.SerializeToNode(options.Support, CliOutput.Web));
         return Task.FromResult(0);
+    }
+
+    private static async Task<int> OrphansAsync(CliContext c)
+    {
+        Infrastructure.Storage.StorageCleanupReport report;
+        if (c.IsRemote) report = (await c.Remote.GetAsync("api/v1/admin/storage/orphans"))?.Deserialize<Infrastructure.Storage.StorageCleanupReport>(CliOutput.Web)
+                                 ?? throw new CliException("The server returned no report.");
+        else
+        {
+            using var scope = c.CreateScope();
+            report = await scope.ServiceProvider.GetRequiredService<Infrastructure.Storage.ProjectStorageCleanupService>().ListAsync(CliIdentity.Administrator, default);
+        }
+        if (c.Json) { c.Print(report); return 0; }
+        foreach (var deletion in report.UnfinishedDeletions)
+            c.Line($"deletion  {deletion.ProjectId}  {deletion.State}  requested by {deletion.RequestedBy} at {deletion.RequestedAt:u}" + (deletion.Error is { } e ? $"  error: {e}" : ""));
+        foreach (var orphan in report.Orphans)
+            c.Line($"{orphan.Key}  {orphan.Kind}  project {orphan.ProjectId ?? "-"}" +
+                   (orphan.SizeBytes is { } size ? $"  {Core.Storage.ProjectStorageRemoval.FormatSize(size)}" : "") + (orphan.Exists ? "" : "  (already gone)"));
+        if (report.UnfinishedDeletions.Count == 0 && report.Orphans.Count == 0) c.Line("Nothing to clean up.");
+        if (report.Unrecognized > 0) c.Line($"{report.Unrecognized} file(s) or database(s) look like project databases but are not this installation's; they are left untouched.");
+        foreach (var warning in report.Warnings) c.Error.WriteLine("warning: " + warning);
+        return 0;
+    }
+
+    private static async Task<int> OrphansRemoveAsync(CliContext c)
+    {
+        var keys = c.Arguments.ToList();
+        if (keys.Count == 0 && !c.Has("all")) throw new CliException("Give the keys of the leftovers to remove (see 'contextindex storage orphans') or --all.");
+        if (keys.Count > 0 && c.Has("all")) throw new CliException("Give either keys or --all, not both.");
+        var request = new Infrastructure.Storage.StorageCleanupRequest(keys, c.Has("all"), ProjectCommands.TypedConfirmation(c, Infrastructure.Storage.ProjectStorageCleanupService.Confirmation));
+        Infrastructure.Storage.StorageCleanupResult result;
+        if (c.IsRemote)
+            result = (await c.Remote.PostAsync("api/v1/admin/storage/orphans/remove", JsonSerializer.SerializeToNode(request, CliOutput.Web)))
+                     ?.Deserialize<Infrastructure.Storage.StorageCleanupResult>(CliOutput.Web) ?? new([]);
+        else
+        {
+            using var scope = c.CreateScope();
+            result = await scope.ServiceProvider.GetRequiredService<Infrastructure.Storage.ProjectStorageCleanupService>().RemoveAsync(CliIdentity.Administrator, request, default);
+        }
+        if (c.Json) { c.Print(result); return result.Failed == 0 ? 0 : CliExitCodes.Negative; }
+        foreach (var outcome in result.Outcomes) c.Line($"{outcome.Key}: {outcome.Outcome}" + (outcome.Error is { } e ? $" ({e})" : ""));
+        c.Line($"Removed {result.Removed}, failed {result.Failed}.");
+        return result.Failed == 0 ? 0 : CliExitCodes.Negative;
     }
 }

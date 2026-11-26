@@ -189,7 +189,6 @@
   <data name="Defaults_stored_secrets_are_9ecc6314" xml:space="preserve"><value>القيم الافتراضية (يُحتفظ بالأسرار المخزَّنة)</value></data>
   <data name="Delete_a_client_and_34295bac" xml:space="preserve"><value>حذف عميل وإبطال موافقاته ورموزه.</value></data>
   <data name="Delete_a_conversation_with_432e2dcb" xml:space="preserve"><value>حذف محادثة مع جميع رسائلها.</value></data>
-  <data name="Delete_a_project_and_1d03872e" xml:space="preserve"><value>حذف مشروع وبيانات فهرسه (لا تُمَس الملفات المصدرية أبدًا).</value></data>
   <data name="Delete_a_reference_query_6f853ec2" xml:space="preserve"><value>حذف استعلام مرجعي.</value></data>
   <data name="Delete_all_conversations_of_4b22d95b" xml:space="preserve"><value>حذف جميع محادثات المستدعي.</value></data>
   <data name="Delete_the_files_of_27a3095c" xml:space="preserve"><value>حذف ملفات نموذج تضمين مدمج مثبَّت (يُسجَّل في سجل التدقيق). يُحتفظ بالمتجهات المخزَّنة حتى تزيل الصيانة غير المستخدم منها.</value></data>
@@ -1176,4 +1175,16 @@
   <data name="feature_structure_or_infrastructure_364e5631" xml:space="preserve"><value>feature أو structure أو infrastructure.</value></data>
   <data name="succeeded_completed_with_errors_09001f78" xml:space="preserve"><value>succeeded أو completed-with-errors أو failed أو cancelled أو interrupted.</value></data>
   <data name="ui_api_mcp_or_c675e1e9" xml:space="preserve"><value>ui أو api أو mcp أو chat.</value></data>
+  <data name="Delete_a_project_its_3a5f9178" xml:space="preserve"><value>حذف مشروع وقواعد بياناته وبيانات فهرسه (لا تُمسّ الملفات المصدرية أبدًا).</value></data>
+  <data name="Each_removal_is_audited_394e4e2c" xml:space="preserve"><value>تُسجَّل كل إزالة في سجل التدقيق (project.storage.orphan-removed، القديم ← الجديد). وتُغلق السجلات التي اختفى ملفها، وتُزال الملفات وقواعد البيانات. ولا ترتبط الإزالة بالطلب: فهي تكتمل حتى إن انقطع اتصال العميل.</value></data>
+  <data name="Leftovers_of_project_deletions_cdd48f59" xml:space="preserve"><value>بقايا عمليات حذف المشاريع: عمليات حذف غير مكتملة، وسجلات قواعد بيانات بلا مشروع، وملفات قواعد بيانات مشاريع أو قواعد بيانات PostgreSQL من هذا التثبيت بلا سجل.</value></data>
+  <data name="Only_names_this_installation_06f03586" xml:space="preserve"><value>لا تُعرض إلا الأسماء التي يولّدها هذا التثبيت (تتضمن التجزئة في الاسم معرّف التثبيت)؛ ولا تُعرض الملفات وقواعد البيانات الأخرى ولا تُمسّ أبدًا (يعدّ unrecognized ما يشبهها). للقراءة فقط.</value></data>
+  <data name="Remove_leftover_project_databases_90da6ade" xml:space="preserve"><value>إزالة قواعد بيانات المشاريع المتبقية (مفاتيح من GET /orphans، أو all=true) بعد التأكيد المكتوب REMOVE.</value></data>
+  <data name="The_deletion_runs_in_73779d1c" xml:space="preserve"><value>يجري الحذف في الخلفية ولا يوقفه الطلب أبدًا: يلغي عمليات الفهرسة الخاصة بالمشروع، ويزيل قواعد بياناته (ملفات SQLite وقواعد بيانات PostgreSQL)، ثم المشروع. وينتظر الطلب حتى wait ثانية (الافتراضي 10، من 0 إلى 60): 204 عند اختفاء المشروع، و202 مع حالة الحذف (Location: GET .../deletion) أثناء التنفيذ، و409 مع الرمز project-deletion-failed عند الفشل (كرّر DELETE لإعادة المحاولة). وتكرار الطلب أثناء الحذف ينضم إليه، ولا يُنفَّذ شيء مرتين. يُسجَّل بوصفه project.deletion-requested، ثم project.deleted عند انتهائه.</value></data>
+  <data name="The_state_of_a_476c5b6c" xml:space="preserve"><value>حالة عملية حذف مشروع: pending أو running أو failed (مع السبب) أو completed.</value></data>
+  <data name="Remove_every_listed_leftover_5bb7de41" xml:space="preserve"><value>إزالة كل البقايا المعروضة</value></data>
+  <data name="Remove_two_listed_leftovers_346462d3" xml:space="preserve"><value>إزالة بقيتين معروضتين</value></data>
+  <data name="Return_at_once_202_6998fc0b" xml:space="preserve"><value>العودة فورًا (202)</value></data>
+  <data name="Seconds_the_request_waits_5434b019" xml:space="preserve"><value>عدد الثواني التي ينتظر فيها الطلب اكتمال الحذف (يجري الحذف في الخلفية في كل الأحوال): 204 عند اكتماله، وإلا 202 مع حالته.</value></data>
+  <data name="Wait_up_to_10_e0271279" xml:space="preserve"><value>الانتظار حتى 10 ثوانٍ</value></data>
 </root>

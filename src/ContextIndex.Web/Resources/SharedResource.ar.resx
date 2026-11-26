@@ -2090,7 +2090,7 @@
   <data name="PostgresUnavailableText" xml:space="preserve"><value>تعذّر على PostgreSQL تهيئة قاعدة بيانات المشروع، لذا لم يُنشأ المشروع:</value></data>
   <data name="PostgresUnavailableTitle" xml:space="preserve"><value>PostgreSQL غير متاح لهذا المشروع</value></data>
   <data name="ProjectDatabases" xml:space="preserve"><value>قواعد بيانات المشاريع</value></data>
-  <data name="ProjectDatabasesHint" xml:space="preserve"><value>قواعد البيانات النشطة وقواعد البيانات المحفوظة بعد تغيير أو حذف مشروع.</value></data>
+  <data name="ProjectDatabasesHint" xml:space="preserve"><value>قواعد البيانات النشطة وقواعد البيانات المحفوظة بعد تغيير قاعدة البيانات.</value></data>
   <data name="ProvisioningProbeConfirm" xml:space="preserve"><value>ينشئ الاختبار قاعدة بيانات مؤقتة على الخادم ثم يزيلها. هل تريد المتابعة؟</value></data>
   <data name="ProvisioningUser" xml:space="preserve"><value>مستخدم التهيئة</value></data>
   <data name="ProvisioningUserHint" xml:space="preserve"><value>يحتاج إلى CREATEDB؛ ويملك قواعد بيانات المشاريع ومخططاتها.</value></data>
@@ -6356,4 +6356,43 @@
   <data name="CompositionProposedPaths" xml:space="preserve"><value>المجلد والمسارات</value></data>
   <data name="CompositionProposedOwner" xml:space="preserve"><value>المسؤول: {0}</value></data>
   <data name="OAuthConsentApproveWrite" xml:space="preserve"><value>السماح بالوصول</value></data>
+  <data name="ProjectDeletionFailedToast" xml:space="preserve"><value>تعذّر حذف المشروع "{0}": {1} يبقى المشروع مخفيًا، ويمكن إعادة المحاولة من الإدارة ← اتصالات قواعد البيانات ← تنظيف التخزين.</value></data>
+  <data name="ProjectDeletionContinues" xml:space="preserve"><value>يُحذف المشروع "{0}" في الخلفية. لم يعد يظهر في القوائم، وتكتمل عملية الحذف على الخادم حتى إن غادرت هذه الصفحة.</value></data>
+  <data name="StorageCleanup" xml:space="preserve"><value>تنظيف التخزين</value></data>
+  <data name="StorageCleanupHint" xml:space="preserve"><value>بقايا عمليات حذف المشاريع: عمليات حذف لم تكتمل وقواعد بيانات مشاريع لا مشروع لها. لا تُعرض إلا قواعد البيانات التي أنشأها هذا التثبيت.</value></data>
+  <data name="StorageCleanupNothing" xml:space="preserve"><value>لا يوجد ما يحتاج إلى تنظيف: كل قاعدة بيانات تتبع مشروعًا قائمًا.</value></data>
+  <data name="UnfinishedDeletions" xml:space="preserve"><value>عمليات حذف غير مكتملة</value></data>
+  <data name="DeletionRequested" xml:space="preserve"><value>طُلب في</value></data>
+  <data name="DeletionRequestedBy" xml:space="preserve"><value>{0}، {1}</value></data>
+  <data name="RetryDeletion" xml:space="preserve"><value>إعادة محاولة الحذف</value></data>
+  <data name="DeletionFailed" xml:space="preserve"><value>فشل</value></data>
+  <data name="DeletionRunning" xml:space="preserve"><value>قيد التنفيذ</value></data>
+  <data name="DeletionPending" xml:space="preserve"><value>في الانتظار</value></data>
+  <data name="OrphanedDatabases" xml:space="preserve"><value>قواعد بيانات متبقية</value></data>
+  <data name="OrphanedDatabasesHint" xml:space="preserve"><value>تؤدي إزالتها إلى حذف الملفات أو قواعد بيانات PostgreSQL نهائيًا، ولا تُمسّ مجلدات المصادر أبدًا.</value></data>
+  <data name="OrphanReason" xml:space="preserve"><value>سبب البقاء</value></data>
+  <data name="RemoveSelectedOrphans" xml:space="preserve"><value>إزالة المحدد ({0})</value></data>
+  <data name="OrphansUnrecognized" xml:space="preserve"><value>تُترك دون تغيير الملفات أو قواعد البيانات التي تشبه قواعد بيانات المشاريع لكنها لم تُنشأ بواسطة هذا التثبيت: {0}.</value></data>
+  <data name="RemoveOrphansTitle" xml:space="preserve"><value>إزالة قواعد البيانات المتبقية</value></data>
+  <data name="RemoveOrphansConfirm" xml:space="preserve"><value>هل تريد إزالة قواعد البيانات المتبقية المحددة ({0}) نهائيًا؟ لا يمكن التراجع عن ذلك.</value></data>
+  <data name="OrphansRemoved" xml:space="preserve"><value>أُزيلت قواعد البيانات المتبقية: {0}.</value></data>
+  <data name="OrphansRemoveFailed" xml:space="preserve"><value>أُزيل: {0}. تعذّرت إزالة: {1} ({2}).</value></data>
+  <data name="OrphanRowWithoutProject" xml:space="preserve"><value>لم يعد مشروعها موجودًا (انقطعت عملية الحذف).</value></data>
+  <data name="OrphanRowWithoutFile" xml:space="preserve"><value>لم يعد مشروعها موجودًا والملف محذوف بالفعل؛ لا يُغلق إلا السجل.</value></data>
+  <data name="OrphanFileWithoutRow" xml:space="preserve"><value>ملف من هذا التثبيت لا يستخدمه أي مشروع.</value></data>
+  <data name="OrphanDatabaseWithoutRow" xml:space="preserve"><value>قاعدة بيانات PostgreSQL من هذا التثبيت لا يستخدمها أي مشروع.</value></data>
+  <data name="NotifyStorageCleanupNeeded" xml:space="preserve"><value>قواعد بيانات مشاريع متبقية تحتاج إلى تنظيف</value></data>
+  <data name="NtfTitle_storage_cleanup_needed" xml:space="preserve"><value>قواعد بيانات مشاريع متبقية تحتاج إلى تنظيف</value></data>
+  <data name="NtfType_storage_cleanup_needed" xml:space="preserve"><value>يلزم تنظيف التخزين</value></data>
+  <data name="NtfBody_storage_cleanup_needed" xml:space="preserve"><value>قواعد بيانات مشاريع متبقية أو عمليات حذف مشاريع غير مكتملة: {0} ({1}). راجعها من الإدارة ← اتصالات قواعد البيانات ← تنظيف التخزين.</value></data>
+  <data name="Svc_ProjectBeingDeleted" xml:space="preserve"><value>يجري حذف المشروع '{0}'.</value></data>
+  <data name="Svc_ProjectIdBeingDeleted" xml:space="preserve"><value>يمكن استخدام المعرّف '{0}' مجددًا بعد اكتمال حذف المشروع السابق الذي يحمل هذا المعرّف.</value></data>
+  <data name="Svc_ProjectDeletionFailed" xml:space="preserve"><value>فشل حذف المشروع '{0}': {1} تُعاد المحاولة عند بدء تشغيل الخادم أو عند حذف المشروع مجددًا.</value></data>
+  <data name="Svc_ProjectDeletionStorageFailed" xml:space="preserve"><value>تعذّرت إزالة قاعدة البيانات {0} ({1}).</value></data>
+  <data name="Svc_StorageLeftoverDatabases" xml:space="preserve"><value>ترك مشروع سابق بالمعرّف '{0}' قواعد بيانات لا تزال مميّزة على أنها نشطة ({1}). أزلها من الإدارة ← اتصالات قواعد البيانات ← تنظيف التخزين، ثم أنشئ المشروع مجددًا.</value></data>
+  <data name="Svc_StorageCleanupConfirm" xml:space="preserve"><value>اكتب REMOVE للتأكيد.</value></data>
+  <data name="Svc_StorageCleanupNothingSelected" xml:space="preserve"><value>اختر عنصرًا واحدًا على الأقل لإزالته.</value></data>
+  <data name="Svc_StorageCleanupUnknown" xml:space="preserve"><value>'{0}' ليست (أو لم تعد) قاعدة بيانات متبقية من هذا التثبيت. حدّث القائمة.</value></data>
+  <data name="Svc_StorageCleanupPostgresUnchecked" xml:space="preserve"><value>تعذّر فحص خادم PostgreSQL بحثًا عن قواعد بيانات مشاريع متبقية؛ راجع سجل الخادم.</value></data>
+  <data name="Svc_StorageCleanupPostgresPartial" xml:space="preserve"><value>تعذّر فحص بعض قواعد بيانات المشاريع على PostgreSQL؛ راجع سجل الخادم.</value></data>
 </root>

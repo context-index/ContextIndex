@@ -694,7 +694,7 @@ else
         var confirmed = await Confirm.AskAsync(L["DeleteProject"], L["DeleteProjectConfirm", original.Name], L["Delete"], L["Cancel"]);
         if (confirmed != true) return;
         var name = original.Name;
-        if (await TryAsync(() => ExecuteAsync((sp, scope, ct) => sp.Get<ProjectService>().DeleteAsync(scope, Id, ct)), L["ProjectDeleted", name]))
+        if (await DeleteProjectAsync(Id, name))
         {
             leaving = true;
             Navigation.NavigateTo("/projects");

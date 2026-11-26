@@ -20,6 +20,8 @@ Comment lire cette page et les exemples `curl` : [Référence de l'API](../refe
 | [`PUT /api/v1/admin/storage/defaults`](#put-admin-storage-defaults) | Définir le fournisseur de base de données des nouveaux projets (sqlite, postgresql, ou shared en mode de compatibilité). | Administrateur |
 | [`GET /api/v1/admin/storage/databases`](#get-admin-storage-databases) | Bases de données de projet (actives, retirées après une migration, en échec) avec fournisseur, emplacement et état de santé. | Administrateur |
 | [`DELETE /api/v1/admin/storage/databases/{id}`](#delete-admin-storage-databases-id) | Supprimer définitivement une base de données de projet retirée ou en échec (confirmProjectName doit être égal au nom du projet). | Administrateur |
+| [`GET /api/v1/admin/storage/orphans`](#get-admin-storage-orphans) | Restes de suppressions de projets : suppressions inachevées, lignes de base de données sans projet, et fichiers de bases de projet ou bases PostgreSQL de cette installation sans ligne. | Administrateur |
+| [`POST /api/v1/admin/storage/orphans/remove`](#post-admin-storage-orphans-remove) | Supprimer des bases de projet orphelines (clés issues de GET /orphans, ou all=true) après la confirmation saisie REMOVE. | Administrateur |
 | [`GET /api/v1/admin/storage/jobs`](#get-admin-storage-jobs) | Migrations de bases de données et tâches de réindexation (les plus récentes en premier). | Administrateur |
 | [`GET /api/v1/admin/storage/jobs/{id}`](#get-admin-storage-jobs-id) | Progression, rapport de validation et erreurs d'un changement de base de données. | Administrateur |
 | [`GET /api/v1/manage/projects/{projectId}/storage`](#get-manage-projects-projectid-storage) | Fournisseur de base de données, état de santé, taille, dernière vérification de connexion, état de l'indexation et de la migration d'un projet (location : administrateurs uniquement). | Session |
@@ -224,6 +226,98 @@ curl -X DELETE \
   -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   -H "X-Requested-With: ContextIndex" \
   "http://127.0.0.1:5184/api/v1/admin/storage/databases/3f9c2a7e-5b1d-4c8e-9a6f-2d7b8e1c4a90"
+```
+
+## `GET /api/v1/admin/storage/orphans` {#get-admin-storage-orphans}
+
+Restes de suppressions de projets : suppressions inachevées, lignes de base de données sans projet, et fichiers de bases de projet ou bases PostgreSQL de cette installation sans ligne.
+
+Seuls les noms générés par cette installation sont listés (le hachage du nom inclut l'identifiant d'installation) ; les autres fichiers et bases ne sont jamais listés ni touchés (unrecognized compte les sosies). Lecture seule.
+
+| | |
+|---|---|
+| Accès | Administrateur : le rôle administrateur (session du navigateur, ou clé d'API d'un administrateur avec la portée `admin`). |
+| Authentification | Clé d'API dans `X-Api-Key` ; `Authorization: Bearer` avec une clé d'API (`cix_…`) ou un jeton d'accès OAuth (portée `contextindex.read`) ; session du navigateur (cookie `ContextIndex.Auth`) ; Les clés d'API nécessitent la portée `admin` ; les jetons d'accès OAuth reçoivent `403` |
+| Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
+
+**Réponses**
+
+| Statut | Signification | Corps |
+|---|---|---|
+| `200` | OK | `application/json` : [`StorageCleanupReport`](#schema-storagecleanupreport) |
+| `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `401` | Non autorisé | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `403` | Interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `404` | Introuvable | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `409` | Conflit | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `429` | Trop de requêtes | `application/problem+json` : [détails du problème](../errors#the-format) |
+
+**Exemple**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/admin/storage/orphans"
+```
+
+## `POST /api/v1/admin/storage/orphans/remove` {#post-admin-storage-orphans-remove}
+
+Supprimer des bases de projet orphelines (clés issues de GET /orphans, ou all=true) après la confirmation saisie REMOVE.
+
+Chaque suppression est journalisée (project.storage.orphan-removed, ancien → nouveau). Les lignes dont le fichier a disparu sont clôturées ; les fichiers et les bases sont supprimés. La suppression n'est pas liée à la requête : elle se termine même si le client se déconnecte.
+
+| | |
+|---|---|
+| Accès | Administrateur : le rôle administrateur (session du navigateur, ou clé d'API d'un administrateur avec la portée `admin`). |
+| Authentification | Clé d'API dans `X-Api-Key` ; `Authorization: Bearer` avec une clé d'API (`cix_…`) ou un jeton d'accès OAuth (portée `contextindex.read`) ; session du navigateur (cookie `ContextIndex.Auth`) ; Les clés d'API nécessitent la portée `admin` ; les jetons d'accès OAuth reçoivent `403` |
+| En-tête CSRF | `X-Requested-With: ContextIndex` avec la session du navigateur ([pourquoi](../authentication#the-csrf-header)) |
+| Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
+
+**Paramètres**
+
+| Nom | Emplacement | Type | Obligatoire | Valeur par défaut | Description |
+|---|---|---|---|---|---|
+| `X-Requested-With` | en-tête | chaîne, l'une des valeurs `ContextIndex` | oui | `ContextIndex` | Protection CSRF de la session du navigateur : les requêtes qui modifient l'état doivent envoyer exactement cet en-tête et cette valeur (prérempli ici). |
+
+**Corps de la requête** (obligatoire)
+
+| Type de contenu | Schéma |
+|---|---|
+| `application/json` | [`StorageCleanupRequest`](#schema-storagecleanuprequest) |
+
+Exemple (Supprimer deux restes listés) :
+
+```json
+{
+  "keys": [
+    "row:3f9c2a7e-5b1d-4c8e-9a6f-2d7b8e1c4a90",
+    "sqlite:shop-backend-3f2a9c1b.db"
+  ],
+  "all": false,
+  "confirmation": "REMOVE"
+}
+```
+
+**Réponses**
+
+| Statut | Signification | Corps |
+|---|---|---|
+| `200` | OK | `application/json` : [`StorageCleanupResult`](#schema-storagecleanupresult) |
+| `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `401` | Non autorisé | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `403` | Interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `404` | Introuvable | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `409` | Conflit | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `429` | Trop de requêtes | `application/problem+json` : [détails du problème](../errors#the-format) |
+
+**Exemple**
+
+```bash
+curl -X POST \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  -H "X-Requested-With: ContextIndex" \
+  -H "Content-Type: application/json" \
+  -d '{"keys":["row:3f9c2a7e-5b1d-4c8e-9a6f-2d7b8e1c4a90","sqlite:shop-backend-3f2a9c1b.db"],"all":false,"confirmation":"REMOVE"}' \
+  "http://127.0.0.1:5184/api/v1/admin/storage/orphans/remove"
 ```
 
 ## `GET /api/v1/admin/storage/jobs` {#get-admin-storage-jobs}
@@ -715,6 +809,22 @@ Les objets JSON des requêtes et des réponses de cette page. Les noms des propr
 | `lastCheckHealthy` | booléen, accepte null | non |  |
 | `lastCheckMessage` | chaîne, accepte null | non |  |
 
+### `ProjectDeletionStatus` {#schema-projectdeletionstatus}
+
+| Propriété | Type | Obligatoire | Description |
+|---|---|---|---|
+| `projectId` | chaîne | oui |  |
+| `projectName` | chaîne | oui |  |
+| `state` | chaîne | oui |  |
+| `requestedAt` | chaîne (date-time) | non |  |
+| `requestedBy` | chaîne | oui |  |
+| `attempts` | entier (int32) | non |  |
+| `startedAt` | chaîne (date-time), accepte null | non |  |
+| `completedAt` | chaîne (date-time), accepte null | non |  |
+| `error` | chaîne, accepte null | non |  |
+| `summary` | chaîne, accepte null | non |  |
+| `done` | booléen | non |  |
+
 ### `ProjectStorageDefaults` {#schema-projectstoragedefaults}
 
 | Propriété | Type | Obligatoire | Description |
@@ -807,6 +917,41 @@ Les objets JSON des requêtes et des réponses de cette page. Les noms des propr
 | `confirmed` | booléen | non |  |
 | `confirmProjectName` | chaîne, accepte null | non |  |
 
+### `StorageCleanupOutcome` {#schema-storagecleanupoutcome}
+
+| Propriété | Type | Obligatoire | Description |
+|---|---|---|---|
+| `key` | chaîne | oui |  |
+| `location` | chaîne | oui |  |
+| `outcome` | chaîne | oui |  |
+| `error` | chaîne, accepte null | oui |  |
+
+### `StorageCleanupReport` {#schema-storagecleanupreport}
+
+| Propriété | Type | Obligatoire | Description |
+|---|---|---|---|
+| `unfinishedDeletions` | tableau de [`ProjectDeletionStatus`](#schema-projectdeletionstatus) | oui |  |
+| `orphans` | tableau de [`StorageOrphan`](#schema-storageorphan) | oui |  |
+| `unrecognized` | entier (int32) | oui |  |
+| `warnings` | tableau de chaînes | oui |  |
+| `checkedAt` | chaîne (date-time) | oui |  |
+
+### `StorageCleanupRequest` {#schema-storagecleanuprequest}
+
+| Propriété | Type | Obligatoire | Description |
+|---|---|---|---|
+| `keys` | tableau de chaînes, accepte null | oui |  |
+| `all` | booléen | oui |  |
+| `confirmation` | chaîne, accepte null | oui |  |
+
+### `StorageCleanupResult` {#schema-storagecleanupresult}
+
+| Propriété | Type | Obligatoire | Description |
+|---|---|---|---|
+| `outcomes` | tableau de [`StorageCleanupOutcome`](#schema-storagecleanupoutcome) | oui |  |
+| `removed` | entier (int32) | non |  |
+| `failed` | entier (int32) | non |  |
+
 ### `StorageConfirmationRequest` {#schema-storageconfirmationrequest}
 
 | Propriété | Type | Obligatoire | Description |
@@ -845,6 +990,20 @@ Les objets JSON des requêtes et des réponses de cette page. Les noms des propr
 ### `StorageLayout` {#schema-storagelayout}
 
 Type : l'une des valeurs `Shared`, `Dedicated`.
+
+### `StorageOrphan` {#schema-storageorphan}
+
+| Propriété | Type | Obligatoire | Description |
+|---|---|---|---|
+| `key` | chaîne | oui |  |
+| `kind` | chaîne | oui |  |
+| `provider` | chaîne | oui |  |
+| `location` | chaîne | oui |  |
+| `projectId` | chaîne, accepte null | non |  |
+| `state` | chaîne, accepte null | non |  |
+| `exists` | booléen | non |  |
+| `sizeBytes` | entier (int64), accepte null | non |  |
+| `createdAt` | chaîne (date-time), accepte null | non |  |
 
 ### `StoragePlanRequest` {#schema-storageplanrequest}
 

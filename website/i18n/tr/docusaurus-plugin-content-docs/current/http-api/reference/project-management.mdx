@@ -18,7 +18,8 @@ Bu sayfanın ve `curl` örneklerinin nasıl okunacağı: [API başvurusu](../ref
 | [`POST /api/v1/manage/projects`](#post-manage-projects) | Bir proje ve bilgi veritabanını oluştur. | Yönetici |
 | [`GET /api/v1/manage/projects/{id}`](#get-manage-projects-id) | Tek bir proje yapılandırması (klasör yolları yalnızca çağıran projeyi yönetebiliyorsa); oluşturulan bir projenin Location değeri. | Oturum |
 | [`PUT /api/v1/manage/projects/{id}`](#put-manage-projects-id) | Bir projeyi güncelle (ayarlar, klasörler, bağlantılar). | Oturum |
-| [`DELETE /api/v1/manage/projects/{id}`](#delete-manage-projects-id) | Bir projeyi ve dizin verilerini sil (kaynak dosyalara asla dokunulmaz). | Yönetici |
+| [`DELETE /api/v1/manage/projects/{id}`](#delete-manage-projects-id) | Bir projeyi, veritabanlarını ve dizin verilerini sil (kaynak dosyalara asla dokunulmaz). | Yönetici |
+| [`GET /api/v1/manage/projects/{id}/deletion`](#get-manage-projects-id-deletion) | Bir proje silme işleminin durumu: pending, running, failed (nedeniyle birlikte) veya completed. | Yönetici |
 | [`POST /api/v1/manage/projects/{id}/index`](#post-manage-projects-id-index) | Bir dizinleme çalışması kuyruğa al. | Oturum |
 | [`GET /api/v1/manage/projects/{id}/git`](#get-manage-projects-id-git) | Projenin klasörlerine ait Git dalı, commit, çalışma ağaçları ve commit edilmemiş değişiklikler. | Oturum |
 
@@ -251,7 +252,9 @@ curl -X PUT \
 
 ## `DELETE /api/v1/manage/projects/{id}` {#delete-manage-projects-id}
 
-Bir projeyi ve dizin verilerini sil (kaynak dosyalara asla dokunulmaz).
+Bir projeyi, veritabanlarını ve dizin verilerini sil (kaynak dosyalara asla dokunulmaz).
+
+Silme işlemi arka planda çalışır ve istek onu asla durdurmaz: projenin dizinleme çalıştırmalarını iptal eder, veritabanlarını (SQLite dosyaları, PostgreSQL veritabanları), ardından projeyi kaldırır. İstek en fazla wait saniye bekler (varsayılan 10, 0-60): proje kaldırıldığında 204, sürerken silme durumuyla birlikte 202 (Location: GET .../deletion), başarısız olduğunda project-deletion-failed koduyla 409 (yeniden denemek için DELETE isteğini tekrarlayın). Silme sürerken isteği tekrarlamak ona katılır; hiçbir şey iki kez yapılmaz. project.deletion-requested ve bittiğinde project.deleted olarak denetim kaydına yazılır.
 
 | | |
 |---|---|
@@ -265,17 +268,20 @@ Bir projeyi ve dizin verilerini sil (kaynak dosyalara asla dokunulmaz).
 | Ad | Konum | Tür | Zorunlu | Varsayılan | Açıklama |
 |---|---|---|---|---|---|
 | `id` | yol | dize | evet |  | Proje kimliği (küçük harfli slug). |
+| `wait` | sorgu | tam sayı (int32) | hayır | `10` | İsteğin silme işlemini beklediği saniye (silme her durumda arka planda çalışır): tamamlandığında 204, aksi halde durumuyla birlikte 202.<br/>Aralık: 0 ile 60 arası. |
 | `X-Requested-With` | üst bilgi | dize, şu değerlerden biri: `ContextIndex` | evet | `ContextIndex` | Tarayıcı oturumunun CSRF koruması: durum değiştiren istekler tam olarak bu başlığı ve değeri göndermelidir (burada önceden doldurulmuştur). |
 
 **Yanıtlar**
 
 | Durum | Anlamı | Gövde |
 |---|---|---|
+| `202` | Kabul edildi | `application/json`: [`ProjectDeletionStatus`](#schema-projectdeletionstatus) |
 | `204` | İçerik Yok | Gövde yok |
 | `400` | Hatalı İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `401` | Yetkisiz | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `403` | Yasak | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `404` | Bulunamadı | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `409` | Çakışma | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `429` | Çok Fazla İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 
 **Örnek**
@@ -285,6 +291,40 @@ curl -X DELETE \
   -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   -H "X-Requested-With: ContextIndex" \
   "http://127.0.0.1:5184/api/v1/manage/projects/shop-backend"
+```
+
+## `GET /api/v1/manage/projects/{id}/deletion` {#get-manage-projects-id-deletion}
+
+Bir proje silme işleminin durumu: pending, running, failed (nedeniyle birlikte) veya completed.
+
+| | |
+|---|---|
+| Erişim | Yönetici: yönetici rolü (tarayıcı oturumu veya bir yöneticinin `admin` kapsamına sahip API anahtarı). |
+| Kimlik doğrulama | `X-Api-Key` içinde API anahtarı; API anahtarı (`cix_…`) veya OAuth erişim token'ı (`contextindex.read` kapsamı) ile `Authorization: Bearer`; tarayıcı oturumu (`ContextIndex.Auth` çerezi); API anahtarları `admin` kapsamını gerektirir; OAuth erişim token'ları `403` alır |
+| Hız sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
+
+**Parametreler**
+
+| Ad | Konum | Tür | Zorunlu | Varsayılan | Açıklama |
+|---|---|---|---|---|---|
+| `id` | yol | dize | evet |  | Proje kimliği (küçük harfli slug). |
+
+**Yanıtlar**
+
+| Durum | Anlamı | Gövde |
+|---|---|---|
+| `200` | OK | `application/json`: [`ProjectDeletionStatus`](#schema-projectdeletionstatus) |
+| `400` | Hatalı İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `401` | Yetkisiz | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `403` | Yasak | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `404` | Bulunamadı | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `429` | Çok Fazla İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+
+**Örnek**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/manage/projects/shop-backend/deletion"
 ```
 
 ## `POST /api/v1/manage/projects/{id}/index` {#post-manage-projects-id-index}
@@ -539,6 +579,22 @@ Tür: şu değerlerden biri: `Local`, `Approved`.
 | `updatedAt` | dize (date-time) | hayır |  |
 | `folders` | [`SourceFolder`](#schema-sourcefolder) dizisi | hayır |  |
 | `links` | [`ProjectLink`](#schema-projectlink) dizisi | hayır |  |
+
+### `ProjectDeletionStatus` {#schema-projectdeletionstatus}
+
+| Özellik | Tür | Zorunlu | Açıklama |
+|---|---|---|---|
+| `projectId` | dize | evet |  |
+| `projectName` | dize | evet |  |
+| `state` | dize | evet |  |
+| `requestedAt` | dize (date-time) | hayır |  |
+| `requestedBy` | dize | evet |  |
+| `attempts` | tam sayı (int32) | hayır |  |
+| `startedAt` | dize (date-time), null olabilir | hayır |  |
+| `completedAt` | dize (date-time), null olabilir | hayır |  |
+| `error` | dize, null olabilir | hayır |  |
+| `summary` | dize, null olabilir | hayır |  |
+| `done` | mantıksal | hayır |  |
 
 ### `ProjectLink` {#schema-projectlink}
 

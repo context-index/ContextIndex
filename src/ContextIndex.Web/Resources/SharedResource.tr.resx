@@ -2090,7 +2090,7 @@
   <data name="PostgresUnavailableText" xml:space="preserve"><value>PostgreSQL proje veritabanını hazırlayamadı; bu nedenle proje oluşturulmadı:</value></data>
   <data name="PostgresUnavailableTitle" xml:space="preserve"><value>PostgreSQL bu proje için kullanılamıyor</value></data>
   <data name="ProjectDatabases" xml:space="preserve"><value>Proje veritabanları</value></data>
-  <data name="ProjectDatabasesHint" xml:space="preserve"><value>Etkin veritabanları ve bir değişiklik veya proje silme işleminden sonra saklanan veritabanları.</value></data>
+  <data name="ProjectDatabasesHint" xml:space="preserve"><value>Etkin veritabanları ve bir veritabanı değişikliğinden sonra saklanan veritabanları.</value></data>
   <data name="ProvisioningProbeConfirm" xml:space="preserve"><value>Test, sunucuda geçici bir veritabanı oluşturur ve yeniden kaldırır. Devam edilsin mi?</value></data>
   <data name="ProvisioningUser" xml:space="preserve"><value>Hazırlık kullanıcısı</value></data>
   <data name="ProvisioningUserHint" xml:space="preserve"><value>CREATEDB gerektirir; proje veritabanlarının ve şemalarının sahibidir.</value></data>
@@ -6356,4 +6356,43 @@
   <data name="CompositionProposedPaths" xml:space="preserve"><value>Klasör ve yollar</value></data>
   <data name="CompositionProposedOwner" xml:space="preserve"><value>Sorumlu: {0}</value></data>
   <data name="OAuthConsentApproveWrite" xml:space="preserve"><value>Erişime izin ver</value></data>
+  <data name="ProjectDeletionFailedToast" xml:space="preserve"><value>"{0}" projesi silinemedi: {1} Proje gizli kalır; Yönetim → Veritabanı bağlantıları → Depolama temizliği bölümünden yeniden deneyin.</value></data>
+  <data name="ProjectDeletionContinues" xml:space="preserve"><value>"{0}" projesi arka planda siliniyor. Artık listelerde görünmez ve bu sayfadan ayrılsanız bile silme işlemi sunucuda tamamlanır.</value></data>
+  <data name="StorageCleanup" xml:space="preserve"><value>Depolama temizliği</value></data>
+  <data name="StorageCleanupHint" xml:space="preserve"><value>Proje silme işlemlerinden kalanlar: tamamlanmamış silme işlemleri ve projesi olmayan proje veritabanları. Yalnızca bu kurulumun oluşturduğu veritabanları listelenir.</value></data>
+  <data name="StorageCleanupNothing" xml:space="preserve"><value>Temizlenecek bir şey yok: her proje veritabanı bir projeye ait.</value></data>
+  <data name="UnfinishedDeletions" xml:space="preserve"><value>Tamamlanmamış silme işlemleri</value></data>
+  <data name="DeletionRequested" xml:space="preserve"><value>İstendi</value></data>
+  <data name="DeletionRequestedBy" xml:space="preserve"><value>{0}, {1}</value></data>
+  <data name="RetryDeletion" xml:space="preserve"><value>Silmeyi yeniden dene</value></data>
+  <data name="DeletionFailed" xml:space="preserve"><value>Başarısız</value></data>
+  <data name="DeletionRunning" xml:space="preserve"><value>Sürüyor</value></data>
+  <data name="DeletionPending" xml:space="preserve"><value>Bekliyor</value></data>
+  <data name="OrphanedDatabases" xml:space="preserve"><value>Sahipsiz veritabanları</value></data>
+  <data name="OrphanedDatabasesHint" xml:space="preserve"><value>Kaldırmak dosyaları veya PostgreSQL veritabanlarını kalıcı olarak siler. Kaynak klasörlerine asla dokunulmaz.</value></data>
+  <data name="OrphanReason" xml:space="preserve"><value>Neden</value></data>
+  <data name="RemoveSelectedOrphans" xml:space="preserve"><value>Seçilenleri kaldır ({0})</value></data>
+  <data name="OrphansUnrecognized" xml:space="preserve"><value>Proje veritabanına benzeyen ancak bu kurulum tarafından oluşturulmamış dosya veya veritabanlarına dokunulmaz: {0}.</value></data>
+  <data name="RemoveOrphansTitle" xml:space="preserve"><value>Sahipsiz veritabanlarını kaldır</value></data>
+  <data name="RemoveOrphansConfirm" xml:space="preserve"><value>Seçilen sahipsiz veritabanları ({0}) kalıcı olarak kaldırılsın mı? Bu işlem geri alınamaz.</value></data>
+  <data name="OrphansRemoved" xml:space="preserve"><value>Kaldırılan sahipsiz veritabanları: {0}.</value></data>
+  <data name="OrphansRemoveFailed" xml:space="preserve"><value>Kaldırılan: {0}. Kaldırılamayan: {1} ({2}).</value></data>
+  <data name="OrphanRowWithoutProject" xml:space="preserve"><value>Projesi artık yok (silme işlemi yarıda kaldı).</value></data>
+  <data name="OrphanRowWithoutFile" xml:space="preserve"><value>Projesi artık yok ve dosya zaten silinmiş; yalnızca kayıt kapatılır.</value></data>
+  <data name="OrphanFileWithoutRow" xml:space="preserve"><value>Bu kuruluma ait, hiçbir projenin kullanmadığı bir dosya.</value></data>
+  <data name="OrphanDatabaseWithoutRow" xml:space="preserve"><value>Bu kuruluma ait, hiçbir projenin kullanmadığı bir PostgreSQL veritabanı.</value></data>
+  <data name="NotifyStorageCleanupNeeded" xml:space="preserve"><value>Sahipsiz proje veritabanlarının temizlenmesi gerekiyor</value></data>
+  <data name="NtfTitle_storage_cleanup_needed" xml:space="preserve"><value>Sahipsiz proje veritabanlarının temizlenmesi gerekiyor</value></data>
+  <data name="NtfType_storage_cleanup_needed" xml:space="preserve"><value>Depolama temizliği gerekiyor</value></data>
+  <data name="NtfBody_storage_cleanup_needed" xml:space="preserve"><value>Sahipsiz proje veritabanları veya tamamlanmamış proje silme işlemleri: {0} ({1}). Yönetim → Veritabanı bağlantıları → Depolama temizliği bölümünden inceleyin.</value></data>
+  <data name="Svc_ProjectBeingDeleted" xml:space="preserve"><value>'{0}' projesi siliniyor.</value></data>
+  <data name="Svc_ProjectIdBeingDeleted" xml:space="preserve"><value>'{0}' kimliği, bu kimliğe sahip önceki projenin silinmesi tamamlandığında yeniden kullanılabilir.</value></data>
+  <data name="Svc_ProjectDeletionFailed" xml:space="preserve"><value>'{0}' projesinin silinmesi başarısız oldu: {1} Sunucu başladığında veya projeyi yeniden sildiğinizde tekrar denenir.</value></data>
+  <data name="Svc_ProjectDeletionStorageFailed" xml:space="preserve"><value>{0} veritabanı kaldırılamadı ({1}).</value></data>
+  <data name="Svc_StorageLeftoverDatabases" xml:space="preserve"><value>'{0}' kimlikli önceki bir proje hâlâ etkin olarak işaretli veritabanları bıraktı ({1}). Bunları Yönetim → Veritabanı bağlantıları → Depolama temizliği bölümünden kaldırın, ardından projeyi yeniden oluşturun.</value></data>
+  <data name="Svc_StorageCleanupConfirm" xml:space="preserve"><value>Onaylamak için REMOVE yazın.</value></data>
+  <data name="Svc_StorageCleanupNothingSelected" xml:space="preserve"><value>Kaldırmak için en az bir öğe seçin.</value></data>
+  <data name="Svc_StorageCleanupUnknown" xml:space="preserve"><value>'{0}' bu kurulumun sahipsiz bir veritabanı değil (artık). Listeyi yenileyin.</value></data>
+  <data name="Svc_StorageCleanupPostgresUnchecked" xml:space="preserve"><value>PostgreSQL sunucusu sahipsiz proje veritabanları için denetlenemedi; sunucu günlüğüne bakın.</value></data>
+  <data name="Svc_StorageCleanupPostgresPartial" xml:space="preserve"><value>Bazı PostgreSQL proje veritabanları denetlenemedi; sunucu günlüğüne bakın.</value></data>
 </root>

@@ -76,7 +76,6 @@
   "Enable or disable the project.": "تفعيل المشروع أو تعطيله.",
   "Enable a project (indexed by its schedule and searchable).": "تفعيل مشروع (يُفهرَس وفق جدوله الزمني ويمكن البحث فيه).",
   "Disable a project (not indexed; its documents are not searched).": "تعطيل مشروع (لا يُفهرَس، ولا يُبحث في مستنداته).",
-  "Delete a project and its index data (source files are never touched).": "حذف مشروع وبيانات فهرسه (لا تُمَسّ الملفات المصدرية أبدًا).",
   "List a project's source folders.": "سرد المجلدات المصدرية لمشروع.",
   "Add source folders to a project.": "إضافة مجلدات مصدرية إلى مشروع.",
   "Change a source folder (path, kind, Git, scope, file rules).": "تغيير مجلد مصدري (المسار والنوع وGit والنطاق وقواعد الملفات).",
@@ -663,5 +662,15 @@
   "Fetch the catalog and verify its signature with the trusted publisher keys (nothing is installed).": "جلب الدليل والتحقق من توقيعه بمفاتيح الناشرين الموثوقين (لا يُثبَّت أي شيء).",
   "The feature map of a project from the feature-map plugin.": "خريطة ميزات المشروع من إضافة feature-map.",
   "Search the features of a project (feature-map plugin).": "البحث في ميزات مشروع (إضافة feature-map).",
-  "At most n hits (default 20).": "n نتيجة على الأكثر (الافتراضي 20)."
+  "At most n hits (default 20).": "n نتيجة على الأكثر (الافتراضي 20).",
+  "Delete a project, its databases and its index data (source files are never touched).": "حذف مشروع وقواعد بياناته وبيانات فهرسه (لا تُمسّ الملفات المصدرية أبدًا).",
+  "Sends exactly one DELETE; the server deletes in the background (cancels indexing, removes the SQLite files or PostgreSQL databases, then the project) and the command waits by polling the deletion status. Interrupting the command never interrupts the deletion. Running it again joins a running deletion or retries a failed one.": "يرسل طلب DELETE واحدًا فقط؛ ويحذف الخادم في الخلفية (يلغي الفهرسة، ويزيل ملفات SQLite أو قواعد بيانات PostgreSQL، ثم المشروع)، وينتظر الأمر بالاستعلام عن حالة الحذف. لا يقطع إيقاف الأمر عملية الحذف أبدًا. وتشغيله مجددًا ينضم إلى عملية حذف جارية أو يعيد محاولة عملية فاشلة.",
+  "Remote: return once the server has started the deletion (check it with 'projects deletion').": "عن بُعد: العودة بمجرد أن يبدأ الخادم الحذف (تحقّق منه باستخدام 'projects deletion').",
+  "Remote: how long to wait for the deletion (default 30); it continues on the server after that.": "عن بُعد: مدة انتظار الحذف (الافتراضي 30)؛ ويستمر الحذف على الخادم بعدها.",
+  "The state of a project deletion (pending, running, failed with the reason, or completed).": "حالة عملية حذف مشروع (في الانتظار، أو قيد التنفيذ، أو فاشلة مع السبب، أو مكتملة).",
+  "Leftover project databases (rows without a project, files and PostgreSQL databases without a row) and unfinished deletions.": "قواعد بيانات مشاريع متبقية (سجلات بلا مشروع، وملفات وقواعد بيانات PostgreSQL بلا سجل) وعمليات حذف غير مكتملة.",
+  "Only names this installation generates are listed (the hash in the name includes the installation id); other files and databases are never listed or touched. Remove them with 'contextindex storage orphans-remove'. Local mode works on the data directory (also while the server runs); remote mode needs ContextIndex:Api:AllowInfrastructureWithApiKeys for the removal.": "لا تُعرض إلا الأسماء التي يولّدها هذا التثبيت (تتضمن التجزئة في الاسم معرّف التثبيت)؛ ولا تُعرض الملفات وقواعد البيانات الأخرى ولا تُمسّ أبدًا. أزلها باستخدام 'contextindex storage orphans-remove'. يعمل الوضع المحلي على دليل البيانات (حتى أثناء تشغيل الخادم)، ويحتاج الوضع البعيد إلى ContextIndex:Api:AllowInfrastructureWithApiKeys للإزالة.",
+  "Remove leftover project databases (keys from 'storage orphans', or --all; you type REMOVE).": "إزالة قواعد بيانات المشاريع المتبقية (مفاتيح من 'storage orphans'، أو --all؛ تكتب REMOVE).",
+  "Each removal is audited (project.storage.orphan-removed). Every key is checked again; a name that cannot be proven to be this installation's is refused.": "تُسجَّل كل إزالة في سجل التدقيق (project.storage.orphan-removed). ويُفحص كل مفتاح مجددًا؛ ويُرفض كل اسم لا يمكن إثبات انتمائه إلى هذا التثبيت.",
+  "Remove every leftover that is listed.": "إزالة كل البقايا المعروضة."
 }
