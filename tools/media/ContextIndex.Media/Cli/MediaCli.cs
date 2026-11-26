@@ -6,6 +6,7 @@ using ContextIndex.Media.Catalog;
 using ContextIndex.Media.Changes;
 using ContextIndex.Media.Infrastructure;
 using ContextIndex.Media.Screenshots;
+using ContextIndex.Media.Translations;
 using ContextIndex.Media.Videos;
 
 namespace ContextIndex.Media.Cli;
@@ -13,9 +14,10 @@ namespace ContextIndex.Media.Cli;
 /// <summary>
 /// The commands of the media tool (tools/media/README.md):
 /// <c>scan</c>, <c>status</c>, <c>affected</c>, <c>regenerate</c>, <c>find-by-source</c>, <c>deps</c>, <c>validate</c>, <c>index</c>,
-/// <c>ingest</c>, <c>baseline</c> and <c>video list|status|affected|render|preview|inputs</c>.
+/// <c>ingest</c>, <c>baseline</c>, <c>video list|status|affected|render|preview|inputs</c>, <c>catalog …</c>, <c>sync</c> and
+/// <c>translations …</c> (Cli/TranslationsCommand.cs).
 /// </summary>
-public sealed class MediaCli
+public sealed partial class MediaCli
 {
     private readonly string[] args;
     private readonly string root;
@@ -71,6 +73,7 @@ public sealed class MediaCli
             "status" => Has("--write"),
             "video" => sub is "render" or "adopt" || sub is "inputs" or "status" && Has("--write"),
             "catalog" => sub is "build" or "export" or "import-features" or "import-tutorials" or "link" or "check" or "confirm",
+            "translations" => sub is "check" or "confirm" or "note" or "import",
             _ => false,
         };
     }
@@ -93,6 +96,7 @@ public sealed class MediaCli
             "config" => Config(),
             "catalog" => Catalog(),
             "sync" => Sync(),
+            "translations" => Translations(),
             _ => Help(),
         };
     }
@@ -112,11 +116,17 @@ public sealed class MediaCli
               validate [--published]       registry consistency (with --published: against the screenshot branch)
               index                        rebuild SCREENSHOT_INDEX.md and VIDEO_INDEX.md
               config                       the effective configuration (tools/media/media.config.json over the defaults)
-              sync [--base rev] [--strict]  after every product change: statuses, catalog fingerprints and flags, links, gaps
-                                           (uncatalogued data-ui-id, uncatalogued components, missing translations), Markdown
+              sync [--base rev] [--strict]  after every product change: statuses, catalog fingerprints and flags, links, translation
+                                           state (stale translations) and context, gaps (uncatalogued data-ui-id, uncatalogued
+                                           components, missing and stale translations, docs quotes), Markdown
               catalog build [--db f] | export [--db f] | validate | import-features <jsonl> | import-tutorials <jsonl> | link --auto | check
                       | confirm <asset> [--feature f]
                       | coverage [--type tutorial] | query "<SELECT ...>"   the feature catalog (tools/media/catalog)
+              catalog view [--port 5317] [--open] [--images dir | --images-ref rev | --no-images] [--no-strings] [--db f] | --out <file.html>
+                                           read-only viewer of the catalog database: features, assets, flags, coverage, translations
+              translations status | stale [--lang l,..] | context <key> | check | confirm <key|Prefix*> [--lang l,..]
+                      | note <key> "<text>" [--clear] | export [--lang l,..] [--stale] [--keys Prefix*] [--out f] | import <f>
+                      | docs [annotate [--write]] [--lang l,..] | glossary [--lang l,..]   the translation catalog (tools/media/catalog)
               ingest --captures <dir>      take the runtime evidence of a capture run into the registry
               baseline --commit rev [--branch b] [--generator current]  record the published images' checksums with the fingerprints of rev
               video list|status|affected|render <id> [--lang l]|preview <id>|inputs <id> [--write]|adopt <id> --lang l --file f
@@ -501,6 +511,7 @@ public sealed class MediaCli
         findings.AddRange(CatalogValidator.Validate(catalog, files));
         findings.AddRange(CatalogSync.Check(root, config, catalog));
         findings.AddRange(CatalogCoverage.UncataloguedUiIds(catalog, files, config));
+        findings.AddRange(TranslationFindings(catalog, files));
         foreach (var finding in findings.Where(f => f.Severity == "error")) output(finding.ToString());
         var warnings = findings.Where(f => f.Severity == "warning").ToList();
         foreach (var finding in warnings.Take(Has("--all") ? int.MaxValue : 25)) output(finding.ToString());
@@ -662,20 +673,38 @@ public sealed class MediaCli
         foreach (var asset in report.Raised.GroupBy(f => f.Asset).Take(Has("--all") ? int.MaxValue : 30))
             output($"  needs regeneration: {asset.Key} ({asset.Count()} feature(s); {asset.First().Chain})");
 
+        var (strings, translationReport, quotes) = UpdateTranslations(set, files, model, shots);
+        PrintTranslationReport(translationReport, set, strings);
+
         var gaps = CatalogCoverage.Find(set, files, config, changed);
         foreach (var id in gaps.UiIdsWithoutEntry) output($"  error: data-ui-id \"{id}\" has no catalog entry");
         foreach (var file in gaps.ComponentsWithoutFeature) output($"  not catalogued: {file} (no feature lists it as a source)");
         foreach (var file in gaps.ComponentsWithoutUiId) output($"  no data-ui-id yet: {file}");
         foreach (var (language, keys) in gaps.MissingTranslations)
             output($"  missing translations ({language}): {keys.Count} key(s): {string.Join(", ", keys.Take(10))}{(keys.Count > 10 ? " ..." : "")}");
+        // Stale translations: made for an older English text (re-translate, or confirm after checking: media translations confirm).
+        var stale = set.Translations.SelectMany(e => e.Stale.Keys.Select(l => (Language: l, e.Key))).GroupBy(p => p.Language).OrderBy(g => g.Key, StringComparer.Ordinal).ToList();
+        foreach (var group in stale)
+            output($"  stale translations ({group.Key}): {group.Count()} key(s): {string.Join(", ", group.Select(p => p.Key).Take(10))}{(group.Count() > 10 ? " ..." : "")} (media translations stale)");
+        var quoteFindings = DocsQuotes.Check(quotes, strings);
+        foreach (var f in quoteFindings.Take(Has("--all") ? int.MaxValue : 20))
+            output($"  error: docs quote {f.Quote.File}:{f.Quote.Line} of {f.Quote.Key} {f.Problem}{(f.Expected is null ? "" : $" (the {f.Quote.Language} text is \"{f.Expected}\")")}");
         if (DryRun) return gaps.UiIdsWithoutEntry.Count > 0 ? 1 : 0;
         registry.Save(RegistryPath);
         if (File.Exists(VideoRegistryPath)) videos.Save(VideoRegistryPath);
         set.Save(root, config);
         var failing = gaps.UiIdsWithoutEntry.Count > 0
-                      || Has("--strict") && (gaps.ComponentsWithoutFeature.Count > 0 || gaps.ComponentsWithoutUiId.Count > 0 || gaps.MissingTranslations.Count > 0);
+                      || Has("--strict") && (gaps.ComponentsWithoutFeature.Count > 0 || gaps.ComponentsWithoutUiId.Count > 0 || gaps.MissingTranslations.Count > 0
+                                             || stale.Count > 0 || quoteFindings.Count > 0);
         output(failing ? "sync: gaps to fix (see above)" : "sync: done");
         return failing ? 1 : 0;
+    }
+
+    /// <summary>The translation catalog's findings: structure and references, the state against the resource files, the keyed docs quotes.</summary>
+    private IEnumerable<Finding> TranslationFindings(CatalogSet set, IRepoFiles files)
+    {
+        var strings = new ResourceStrings(files, config, LanguageCatalog.Discover(files, config));
+        return TranslationCatalog.Validate(set).Concat(TranslationCatalog.Check(set, strings, DocsQuotes.Scan(files, config.Translations, strings.Languages)));
     }
 
     /// <summary>Settings keys of the catalog that name no definition: their changes cannot be detected (a renamed property, a typo).</summary>
@@ -693,6 +722,7 @@ public sealed class MediaCli
     private int Catalog()
     {
         var sub = args.SkipWhile(a => a != "catalog").Skip(1).FirstOrDefault(a => !a.StartsWith("--", StringComparison.Ordinal)) ?? "validate";
+        if (sub == "view") return CatalogView();
         var argument = args.SkipWhile(a => a != sub).Skip(1).FirstOrDefault(a => !a.StartsWith("--", StringComparison.Ordinal));
         var set = CatalogSet.Load(root, config);
         var files = new WorkingTreeFiles(root);
@@ -729,6 +759,7 @@ public sealed class MediaCli
                 var committed = Path.Combine(root, config.Catalog.Directory, CatalogSet.FeaturesFile);
                 var findings = CatalogValidator.Validate(set, files, File.Exists(committed) ? File.ReadAllText(committed).Replace("\r\n", "\n", StringComparison.Ordinal) : null);
                 findings.AddRange(CatalogSync.Check(root, config, set));
+                findings.AddRange(TranslationFindings(set, files));
                 foreach (var f in findings.Take(Has("--all") ? int.MaxValue : 60)) output(f.ToString());
                 output($"catalog validate: {findings.Count(f => f.Severity == "error")} error(s), {findings.Count(f => f.Severity == "warning")} warning(s); {set.Features.Count} features, {set.Tutorials.Count} tutorials");
                 return findings.Any(f => f.Severity == "error") ? 1 : 0;

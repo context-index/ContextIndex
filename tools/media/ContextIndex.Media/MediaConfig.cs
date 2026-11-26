@@ -19,6 +19,7 @@ public sealed class MediaConfig
     public ScreenshotStorageConfig Screenshots { get; init; } = new();
     public VideoConfig Videos { get; init; } = new();
     public CatalogConfig Catalog { get; init; } = new();
+    public TranslationConfig Translations { get; init; } = new();
 
     /// <summary>Rules for changed files, first match wins (see <see cref="FileRule"/>).</summary>
     public List<FileRule> Rules { get; init; } = [];
@@ -142,6 +143,23 @@ public sealed class CatalogConfig
     /// conflict (<c>media catalog build</c>); <c>media validate</c> fails when it differs from the text.
     /// </summary>
     public string Database { get; init; } = "tools/media/catalog/media-catalog.sqlite";
+}
+
+/// <summary>The translation catalog (tools/media/README.md, "Translation catalog"): which resource sets it tracks and where the docs are.</summary>
+public sealed class TranslationConfig
+{
+    /// <summary>
+    /// The resource sets whose keys are tracked (base names of the .resx files in <see cref="WebConfig.Resources"/>). The first set's keys
+    /// keep their name, the keys of further sets are <c>Set:Key</c> (as in the screenshot dependencies). A language is tracked for a set
+    /// when it has a file of that set.
+    /// </summary>
+    public List<string> ResourceSets { get; init; } = ["SharedResource", "ApiDocs", "ScalarUi"];
+    /// <summary>The English documentation pages (Markdown and MDX).</summary>
+    public string Docs { get; init; } = "website/docs/";
+    /// <summary>The translated documentation pages of a language (<c>{lang}</c>: the UI language code).</summary>
+    public string TranslatedDocs { get; init; } = "website/i18n/{lang}/docusaurus-plugin-content-docs/current/";
+    /// <summary>How many screenshots the context of a key lists (the total is recorded as well).</summary>
+    public int ScreenshotsPerKey { get; init; } = 8;
 }
 
 public sealed class StepRule
