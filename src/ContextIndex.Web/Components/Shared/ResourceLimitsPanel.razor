@@ -2,6 +2,7 @@
 @using ContextIndex.Core.Resources
 @using ContextIndex.Core.Settings
 @using ContextIndex.Modules.Monitoring.SystemResources
+@using ContextIndex.Infrastructure.Npu
 @* Resource limits of every CPU, GPU and NPU consumer (Administration → Settings): the general hardware settings (a limit per device, the
    processor, every GPU and NPU, 80 % by default, with what each device does now: measured use, ContextIndex's share, time waited for the
    limit; the NPU option), the per-feature overrides, a red warning for every limit above 80 %, and what a limit means and what it cannot do.
@@ -75,8 +76,12 @@
         </p>
     }
     @* Use the NPU: always shown, enabled only on a computer with an NPU; what each kind of model can do with it is said next to it. *@
-    <Checkbox Switch="true" @bind-Value="Settings.UseNpu" Label="@L["ResLimNpu"]" Description="@L["ResLimNpuHint"]" Disabled="@(!NpuDetected)"
+    <Checkbox @key="npuRender" Switch="true" Value="Settings.UseNpu" ValueChanged="SetUseNpu" Label="@L["ResLimNpu"]" Description="@L["ResLimNpuHint"]" Disabled="@(!NpuDetected)"
               Id="settings-use-npu" data-testid="resource-limits-npu" data-ui-id="admin.settings.resource-limits.npu" />
+    @if (NpuExecutionProviders.Shared?.Current.TrialDaysLeft is { } trialLeft && NpuDetected)
+    {
+        <Badge Tone="@(trialLeft <= 1 ? Tone.Warning : Tone.Info)" data-testid="resource-limits-npu-trial" data-ui-id="admin.settings.resource-limits.npu-trial">@L[trialLeft == 1 ? "NpuTrialOneDayLeft" : "NpuTrialDaysLeft", trialLeft]</Badge>
+    }
     <div class="ci-small ci-muted" data-testid="resource-limits-npu-note" data-ui-id="admin.settings.resource-limits.npu-note">
         @if (!NpuDetected)
         {
@@ -88,10 +93,15 @@
             {
                 <p class="ci-m0" data-kind="@support.Kind" data-reason="@support.Reason">
                     @(support.Kind == ModelKinds.Chat ? L["ResLimNpuChat"] : L["ResLimNpuEmbedding"]): @L["ResLimNpuReason_" + support.Reason]
+                    @if (NpuSupportReasons.OffersPlugin(support.Reason))
+                    {
+                        <a href="@NpuPluginDialog.StoreLink" class="ci-link" data-testid="resource-limits-npu-plugin" data-ui-id="admin.settings.resource-limits.npu-note.plugin">@L["NpuPluginOpen"]</a>
+                    }
                 </p>
             }
         }
     </div>
+    <NpuPluginDialog Open="pluginDialog" OpenChanged="v => pluginDialog = v" Reason="@EmbeddingNpuReason" UiId="admin.settings.resource-limits.npu.plugin" />
     <Checkbox Switch="true" @bind-Value="Settings.BackgroundPriority" Label="@L["ResLimBackgroundPriority"]" Description="@L["ResLimBackgroundPriorityHint"]"
               Id="settings-background-priority" data-ui-id="admin.settings.resource-limits.background-priority" />
 
@@ -168,6 +178,28 @@
 
     /// <summary>The computer has an NPU (from the resource monitor's device list).</summary>
     private bool NpuDetected => status?.NpuDetected == true;
+
+    private bool pluginDialog;
+    private int npuRender;
+
+    /// <summary>What embedding models can do with the NPU here (the plugin may be needed).</summary>
+    private string? EmbeddingNpuReason => status?.NpuSupport?.FirstOrDefault(s => s.Kind == ModelKinds.Embedding)?.Reason;
+
+    /// <summary>
+    /// Switching the NPU on where only an NPU plugin is missing (or its licence) shows where to get one and leaves the option off;
+    /// otherwise it changes the setting (saved with the page).
+    /// </summary>
+    private void SetUseNpu(bool value)
+    {
+        if (value && NpuSupportReasons.OffersPlugin(EmbeddingNpuReason))
+        {
+            pluginDialog = true;
+            // The switch the browser already moved is rendered anew, off.
+            npuRender++;
+            return;
+        }
+        Settings.UseNpu = value;
+    }
 
     protected override async Task OnInitializedAsync()
     {

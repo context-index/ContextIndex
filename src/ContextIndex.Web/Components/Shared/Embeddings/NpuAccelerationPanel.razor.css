@@ -1,0 +1,28 @@
+.ci-npu-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--ci-space-2, 0.5rem);
+}
+
+.ci-npu-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--ci-space-2, 0.5rem);
+    min-width: 0;
+}
+
+.ci-npu-model {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ci-space-1, 0.25rem);
+    padding-block: var(--ci-space-2, 0.5rem);
+    border-block-end: 1px solid var(--ci-border, currentColor);
+}
+
+.ci-npu-model:last-child {
+    border-block-end: 0;
+}

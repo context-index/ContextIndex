@@ -87,6 +87,43 @@ public sealed class AdministrationTests(AdministrationServerFixture fixture, Pla
         await AssertHealthyAsync();
     }
 
+    /// <summary>
+    /// The NPU option without the paid NPU acceleration plugin: on a computer with an NPU it is offered, and switching it on shows where to get
+    /// the plugin (the plugin catalog filtered to it) without changing the setting; without an NPU it is disabled. The Hardware tab of the
+    /// embedding models has its NPU section either way.
+    /// </summary>
+    [Fact]
+    public async Task The_NPU_option_without_the_plugin_leads_to_the_plugin_and_changes_nothing()
+    {
+        await GotoAsync("/admin/settings");
+        var option = Page.Locator("#settings-use-npu");
+        await Expect(option).ToBeAttachedAsync();
+        var note = Page.GetByTestId("resource-limits-npu-note");
+        await Expect(note).ToBeVisibleAsync();
+        if (await option.IsDisabledAsync())
+        {
+            await Expect(note).ToContainTextAsync("this computer has no NPU");
+        }
+        else if (await Page.GetByTestId("resource-limits-npu-plugin").CountAsync() > 0)
+        {
+            await Page.Locator("label[for='settings-use-npu']").ClickAsync();
+            var dialog = Page.GetByTestId("npu-plugin-text");
+            await Expect(dialog).ToBeVisibleAsync();
+            await Expect(dialog).ToContainTextAsync("Your NPU can run this model. NPU acceleration is provided by the paid plugin NPU acceleration.");
+            await Expect(option).Not.ToBeCheckedAsync();
+            await Page.GetByTestId("npu-plugin-open").ClickAsync();
+            await Page.WaitForURLAsync("**/admin/plugins?plugin=contextindex.npu-acceleration*");
+            await WaitForInteractiveAsync();
+            await Expect(Page.GetByTestId("plugin-catalog-filter")).ToHaveAttributeAsync("data-plugin", "contextindex.npu-acceleration");
+        }
+        await GotoAsync("/admin/models?tab=hardware");
+        await Expect(Page.GetByTestId("npu-panel")).ToBeVisibleAsync();
+        // Without an active NPU plugin the top bar shows no NPU figure.
+        await Expect(Page.GetByTestId("resource-indicator")).ToBeVisibleAsync();
+        await Expect(Page.GetByTestId("indicator-npu")).ToHaveCountAsync(0);
+        await AssertHealthyAsync();
+    }
+
     [Fact]
     public async Task Resource_limits_explain_warn_above_eighty_percent_save_and_are_audited()
     {

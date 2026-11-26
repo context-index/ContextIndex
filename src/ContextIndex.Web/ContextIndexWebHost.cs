@@ -324,6 +324,8 @@ public static class ContextIndexWebHost
     {
         LogServiceHosting(app);
         await app.Services.GetRequiredService<DatabaseInitializer>().InitializeAsync(CancellationToken.None);
+        // The NPU support of this host serves the embedding provider and the NPU evaluator (Infrastructure/Npu).
+        ContextIndex.Infrastructure.Npu.NpuServices.UseNpuSupport(app.Services);
         await RecoverChatAnswersAsync(app);
         await UpgradeOAuthClientsAsync(app);
         var options = app.Services.GetRequiredService<ContextIndexOptions>();

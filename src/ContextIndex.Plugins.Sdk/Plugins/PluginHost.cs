@@ -102,6 +102,11 @@ public static class PluginLicenseStates
     /// the license requires); the seat is transferred to the new hardware online.
     /// </summary>
     public const string HardwareChanged = "hardware-changed";
+    /// <summary>
+    /// A trial licence (<see cref="PluginLicenseStatus.Trial"/>) whose time is up: the plugin refuses work (no grace period for trials) and
+    /// every setting is kept; buying the plugin replaces the trial licence.
+    /// </summary>
+    public const string TrialEnded = "trial-ended";
 
     /// <summary>States in which a licensed plugin does its work.</summary>
     public static bool IsUsable(string state) => state is Valid or Grace;
@@ -119,9 +124,14 @@ public sealed record PluginLicenseStatus(
     DateTimeOffset? ValidUntil = null,
     DateTimeOffset? GraceUntil = null,
     string? BoundInstanceId = null,
-    IReadOnlyList<string>? Features = null)
+    IReadOnlyList<string>? Features = null,
+    bool Trial = false)
 {
     public bool IsUsable => PluginLicenseStates.IsUsable(State);
+
+    /// <summary>Whole days left of a usable trial (rounded up; 0 on its last day's end), else null.</summary>
+    public int? TrialDaysLeft(DateTimeOffset now) => Trial && IsUsable && ValidUntil is { } until
+        ? Math.Max(0, (int)Math.Ceiling((until - now).TotalDays)) : null;
 }
 
 /// <summary>Thrown when host services are used before the host is ready (for example from <c>Register</c> at startup).</summary>

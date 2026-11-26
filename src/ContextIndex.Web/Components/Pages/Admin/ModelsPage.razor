@@ -280,6 +280,7 @@
                                 OnRefresh="() => LoadHardwareAsync(refresh: true)" DirectMlDownload="directMlDownload" DirectMlBusy="directMlBusy"
                                 OnDirectMlDownload="DownloadDirectMlAsync" OnDirectMlInstall="InstallDirectMlAsync" OnDirectMlRemove="RemoveDirectMlAsync"
                                 OnDirectMlCloseLicense="() => directMlDownload = null" />
+        <NpuAccelerationPanel />
     </TabPanel>
     <TabPanel Key="@ProjectsTab" Title="@L["EmbeddingTabProjects"]" Icon="@Icons.Folder" Count="@overview?.Projects.Count">
         <Section Title="@L["ProjectEmbeddingsTitle"]" Description="@L["ProjectEmbeddingsHint"]">

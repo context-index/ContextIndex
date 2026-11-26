@@ -3,7 +3,7 @@
 
 @* The plugin store's signed catalog (opt-in, off by default): fetched only when switched on, shown only when signed by a trusted publisher.
    Nothing is installed from here; packages are installed and approved as before. *@
-<Section Flush="true" data-testid="plugin-catalog" data-ui-id="admin.plugins.catalog">
+<Section Flush="true" data-testid="plugin-catalog" data-ui-id="admin.plugins.catalog" Id="plugin-catalog">
     <TitleContent>@L["PluginCatalogTitle"] <Badge>@(catalog?.Entries.Count ?? 0)</Badge></TitleContent>
     <Actions>
         <Button Size="ControlSize.Small" Variant="ButtonVariant.Secondary" Icon="@Icons.Refresh" OnClick="RefreshAsync" Disabled="@(busy || catalog?.Enabled != true)"
@@ -28,9 +28,28 @@
             {
                 <p class="ci-small ci-muted">@L["PluginCatalogVerified", catalog.Publisher ?? "", Ui.Date(fetched)]</p>
             }
-            @if (catalog is { Entries.Count: > 0 })
+            @if (Highlight is { Length: > 0 } wanted)
             {
-                <DataTable Items="catalog.Entries" Caption="@L["PluginCatalogTitle"]" MinWidth="680px">
+                <Callout Tone="Tone.Info" Dense="true" data-testid="plugin-catalog-filter" data-plugin="@wanted" data-ui-id="admin.plugins.catalog.filter">
+                    <ChildContent>
+                        @if (Entries.Count > 0)
+                        {
+                            <span>@L["PluginCatalogFiltered", Entries[0].Name]</span>
+                        }
+                        else
+                        {
+                            <span data-testid="plugin-catalog-filter-missing">@L[catalog?.Enabled == true ? "PluginCatalogNotListed" : "PluginCatalogOffFor", wanted]</span>
+                        }
+                    </ChildContent>
+                    <Actions>
+                        <Button Size="ControlSize.Small" Variant="ButtonVariant.Ghost" OnClick="() => Highlight = null" data-testid="plugin-catalog-show-all"
+                                data-ui-id="admin.plugins.catalog.filter.show-all">@L["PluginCatalogShowAll"]</Button>
+                    </Actions>
+                </Callout>
+            }
+            @if (catalog is { Entries.Count: > 0 } && Entries.Count > 0)
+            {
+                <DataTable Items="Entries" Caption="@L["PluginCatalogTitle"]" MinWidth="680px">
                     <HeaderContent>
                         <th scope="col">@L["Plugin"]</th>
                         <th scope="col">@L["PluginCatalogCapabilities"]</th>
@@ -58,6 +77,13 @@
 </Section>
 
 @code {
+    /// <summary>Only this plugin's entry is shown (cleared by "Show all").</summary>
+    [Parameter] public string? Highlight { get; set; }
+
+    /// <summary>The entries shown: every entry, or the highlighted plugin's.</summary>
+    private IReadOnlyList<PluginCatalogEntry> Entries => catalog?.Entries is not { } all ? []
+        : Highlight is { Length: > 0 } id ? all.Where(e => string.Equals(e.Id, id, StringComparison.OrdinalIgnoreCase)).ToList() : all;
+
     private PluginCatalogDocument? catalog;
     private bool enabled;
     private string? url;

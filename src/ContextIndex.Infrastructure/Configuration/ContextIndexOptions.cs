@@ -288,6 +288,8 @@ public enum EmbeddingAcceleration
 
 public sealed class EmbeddingOptions
 {
+    /// <summary>NPU support of local embedding models (<c>ContextIndex:Embeddings:Npu</c>).</summary>
+    public NpuOptions Npu { get; set; } = new();
     /// <summary>Execution hardware of the local ONNX provider. Default: <see cref="EmbeddingAcceleration.Auto"/>.</summary>
     public EmbeddingAcceleration Acceleration { get; set; } = EmbeddingAcceleration.Auto;
     /// <summary>
@@ -406,4 +408,28 @@ public sealed class ExternalOidcOptions
     public static readonly TimeSpan DefaultMaxSessionLifetime = TimeSpan.FromHours(24);
 
     public TimeSpan EffectiveMaxSessionLifetime => MaxSessionLifetime > TimeSpan.Zero ? MaxSessionLifetime : DefaultMaxSessionLifetime;
+}
+
+/// <summary>
+/// The built-in NPU support of local embedding models (<c>ContextIndex:Embeddings:Npu</c>, docs/EMBEDDINGS.md "NPU"). Whether a model uses the
+/// NPU is the administrators' choice (Administration › Settings › Resource limits, "Use the NPU", and per model); this section only decides
+/// what is available.
+/// </summary>
+public sealed class NpuOptions
+{
+    /// <summary>
+    /// The built-in NPU execution providers (Windows ML catalog on Windows 11 24H2+, CoreML's Neural Engine on Apple Silicon, the libraries
+    /// below). Default true; false offers no NPU (an execution-provider pack may still bring its own).
+    /// </summary>
+    public bool Enabled { get; set; } = true;
+
+    /// <summary>
+    /// ONNX Runtime plugin execution-provider libraries to register, by provider name, e.g.
+    /// <c>"OpenVINOExecutionProvider": "/opt/openvino-ep/libonnxruntime_providers_openvino_plugin.so"</c> for Intel NPUs on Linux. Their NPU
+    /// devices are used like those of the Windows ML catalog.
+    /// </summary>
+    public Dictionary<string, string> ProviderLibraries { get; set; } = new(StringComparer.Ordinal);
+
+    /// <summary>Minutes a model's preparation for the NPU (compiling every input shape, checking the vectors) may take. Default 60.</summary>
+    public int PrepareTimeoutMinutes { get; set; } = 60;
 }

@@ -137,6 +137,11 @@ public enum EmbeddingGpuBackend
     /// and the CPU. Not verified on real hardware yet.
     /// </summary>
     CoreML = 1,
+    /// <summary>
+    /// An NPU through its execution provider (VitisAI, OpenVINO, QNN, CoreML on the Neural Engine; Npu/NpuExecutionProviders.cs): a model
+    /// prepared for it runs in sessions compiled for fixed input shapes.
+    /// </summary>
+    Npu = 2,
 }
 
 /// <summary>
@@ -379,7 +384,7 @@ public sealed record EmbeddingDevicePlan
     /// Identifies the placement: a session loaded for one key is reloaded when the key changes ("cpu", "gpu:&lt;adapter&gt;" or "coreml", with
     /// a session count other than the usual one - 2 on a discrete GPU, 1 on an integrated one - and the replicas).
     /// </summary>
-    public string PlacementKey => (Gpu is { } gpu ? gpu.Backend == EmbeddingGpuBackend.CoreML ? "coreml" : $"gpu:{gpu.AdapterIndex}" : "cpu")
+    public string PlacementKey => (Gpu is { } gpu ? gpu.Backend == EmbeddingGpuBackend.CoreML ? "coreml" : gpu.Backend == EmbeddingGpuBackend.Npu ? gpu.StableId : $"gpu:{gpu.AdapterIndex}" : "cpu")
                                   + (Gpu is { } device && Sessions != (device.DiscreteLike ? EmbeddingSessionPolicy.DefaultSessions : 1) ? $"x{Sessions}" : "")
                                   + string.Concat(Replicas.Select(r => $"+gpu:{r.Gpu.AdapterIndex}x{r.Sessions}"));
 

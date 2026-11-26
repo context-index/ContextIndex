@@ -24,8 +24,14 @@ public sealed record LicensePayload
     public DateTimeOffset? NotBefore { get; init; }
     /// <summary>End of the license; null = perpetual.</summary>
     public DateTimeOffset? ExpiresAt { get; init; }
-    /// <summary>Days after <see cref="ExpiresAt"/> in which the plugin keeps working and warns (0-365).</summary>
+    /// <summary>Days after <see cref="ExpiresAt"/> in which the plugin keeps working and warns (0-365). Never for a trial.</summary>
     public int GraceDays { get; init; }
+    /// <summary>
+    /// A time-limited trial (signed): works fully until <see cref="ExpiresAt"/> (required), then ends without a grace period
+    /// (<see cref="PluginLicenseStates.TrialEnded"/>). The licence service issues one trial per account and hardware; its length is the
+    /// service's (default <see cref="LicenseTrials.DefaultDays"/> days) and applies to trials started after a change.
+    /// </summary>
+    public bool? Trial { get; init; }
     public IReadOnlyList<string> Features { get; init; } = [];
     /// <summary>Optional online refresh: the license must be renewed within <see cref="LicenseRefreshTerms.MaxOfflineDays"/> of its issue date.</summary>
     public LicenseRefreshTerms? Refresh { get; init; }
@@ -66,6 +72,8 @@ public sealed record LicensePayload
     public bool? OfflineActivation { get; init; }
 
     [JsonIgnore] public bool IsFormat2 => FormatVersion >= 2;
+    /// <summary>A trial licence (<see cref="Trial"/>).</summary>
+    [JsonIgnore] public bool IsTrial => Trial == true;
     /// <summary>The plugins this license covers (format 1: <see cref="PluginId"/> only).</summary>
     [JsonIgnore] public IReadOnlyList<string> CoveredPluginIds => PluginIds is { Count: > 0 } ids ? ids : [PluginId];
     /// <summary>The subscription (lineage) id: <see cref="SubscriptionId"/> or, for the first license and format 1, the license id.</summary>
@@ -160,6 +168,20 @@ public sealed record LicenseVerificationOptions
     public bool RequireAccountMatch { get; init; } = true;
     /// <summary>This machine (<see cref="MachineIdentity"/>); seats bound to other hardware are not used. Null = no machine (bound seats do not match).</summary>
     public MachineIdentity? Machine { get; init; }
+}
+
+/// <summary>Trial licences (the licence service issues them; tests use <see cref="Payload"/> with a test key).</summary>
+public static class LicenseTrials
+{
+    /// <summary>The trial length when the licence service does not set another (the owner changes it there for later trials).</summary>
+    public const int DefaultDays = 3;
+
+    /// <summary>The payload of a trial of <paramref name="pluginId"/> for one installation, starting at <paramref name="startedAt"/>.</summary>
+    public static LicensePayload Payload(string pluginId, string licensee, string? instanceId, DateTimeOffset startedAt, int days = DefaultDays, IReadOnlyList<string>? features = null) => new()
+    {
+        LicenseId = "TRIAL-" + Guid.NewGuid().ToString("N")[..12], PluginId = pluginId, Licensee = licensee, InstanceId = instanceId, IssuedAt = startedAt,
+        ExpiresAt = startedAt.AddDays(Math.Max(1, days)), GraceDays = 0, Features = features ?? [], Trial = true,
+    };
 }
 
 /// <summary>Issues license files. Runs on the publisher's machine only (it needs the publisher's private key).</summary>
@@ -348,6 +370,10 @@ public sealed class LicenseVerifier
         var start = payload.NotBefore ?? payload.IssuedAt;
         if (effectiveNow + IssueSkew < start)
             return new(PluginLicenseStates.NotYetValid, $"The license is valid from {start:u}.", payload, payload.ExpiresAt, graceUntil);
+        // A trial ends at its expiry: no grace period, and a state of its own (the UI offers to buy the plugin).
+        if (payload.IsTrial && (payload.ExpiresAt is not { } trialEnd || effectiveNow > trialEnd))
+            return new(PluginLicenseStates.TrialEnded, payload.ExpiresAt is { } ended ? $"The trial ended on {ended:u}." : "The trial licence has no end date.",
+                payload, payload.ExpiresAt, payload.ExpiresAt);
         if (payload.ExpiresAt is { } expires && effectiveNow > graceUntil)
             return new(PluginLicenseStates.Expired, $"The license expired on {expires:u}." + (payload.GraceDays > 0 ? $" The grace period ended on {graceUntil:u}." : ""),
                 payload, expires, graceUntil);
@@ -464,6 +490,7 @@ public sealed class LicenseVerifier
         if (payload.IssuedAt == default) return "issuedAt is required.";
         if (payload.ExpiresAt is { } expires && expires <= (payload.NotBefore ?? payload.IssuedAt)) return "expiresAt must be after notBefore/issuedAt.";
         if (payload.GraceDays is < 0 or > 365) return "graceDays must be between 0 and 365.";
+        if (payload.IsTrial && (payload.ExpiresAt is null || payload.GraceDays != 0)) return "A trial licence needs expiresAt and no grace days.";
         if (payload.Features.Count > 100 || payload.Features.Any(f => string.IsNullOrWhiteSpace(f) || f.Length > 100)) return "features: at most 100 non-empty names.";
         if (payload.Refresh is { } refresh &&
             (refresh.MaxOfflineDays is < 1 or > 3650 || !Uri.TryCreate(refresh.Url, UriKind.Absolute, out var url) || url.Scheme != Uri.UriSchemeHttps))

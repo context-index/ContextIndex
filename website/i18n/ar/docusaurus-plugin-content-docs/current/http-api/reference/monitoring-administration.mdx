@@ -1500,6 +1500,7 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 | `supported` | قيمة منطقية | نعم |  |
 | `reason` | سلسلة نصية | نعم |  |
 | `detail` | سلسلة نصية، يقبل null | نعم |  |
+| `model` | سلسلة نصية، يقبل null | لا |  |
 
 ### `OperationsDashboard` {#schema-operationsdashboard}
 
@@ -1772,6 +1773,7 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 | `processMemoryBytes` | عدد صحيح (int64) | لا |  |
 | `gpuPercent` | عدد (double)، يقبل null | لا |  |
 | `gpuAvailable` | قيمة منطقية | لا |  |
+| `npuPercent` | عدد (double)، يقبل null | لا |  |
 | `networkReceiveBytesPerSecond` | عدد (double)، يقبل null | لا |  |
 | `networkSendBytesPerSecond` | عدد (double)، يقبل null | لا |  |
 | `diskActivePercent` | عدد (double)، يقبل null | لا |  |

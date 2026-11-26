@@ -123,6 +123,7 @@ internal sealed partial class PluginHostServices : IPluginHost
         PluginLicenseStates.Valid, PluginLicenseStates.Grace, PluginLicenseStates.Expired, PluginLicenseStates.NotYetValid, PluginLicenseStates.Missing,
         PluginLicenseStates.Invalid, PluginLicenseStates.WrongInstance, PluginLicenseStates.TamperingSuspected, PluginLicenseStates.RefreshRequired,
         PluginLicenseStates.SeatNotActivated, PluginLicenseStates.EmailMismatch, PluginLicenseStates.SignatureInvalid, PluginLicenseStates.HardwareChanged,
+        PluginLicenseStates.TrialEnded,
     ];
 
     private static string? Clean(string? value, int max)

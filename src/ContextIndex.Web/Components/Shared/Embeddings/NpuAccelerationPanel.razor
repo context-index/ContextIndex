@@ -1,0 +1,240 @@
+@inherits AppComponentBase
+@using ContextIndex.Core.Resources
+@using ContextIndex.Infrastructure.Npu
+@* The NPU of Administration › Embedding models › Hardware: whether this computer's NPU can run embedding models and what is missing
+   (an NPU plugin, its licence, the vendor's execution provider), installing a provider (download through the Microsoft Store,
+   confirmed), and per installed model its NPU status with "Prepare for the NPU" (compiles each input shape once, checks it) and the
+   measured speed. Whether models use the NPU is the "Use the NPU" option of Administration › Settings › Resource limits. *@
+<Section data-ui-id="admin.models.hardware-tab.npu" Title="@L["NpuTitle"]" Description="@L["NpuHint"]" Id="npu" data-testid="npu-panel">
+    <Actions>
+        <Button Size="ControlSize.Small" Variant="ButtonVariant.Secondary" Icon="@Icons.Refresh" OnClick="() => LoadAsync(refresh: true)" Loading="refreshing"
+                Disabled="@(busy || overview is null || !Detected)" data-testid="npu-detect" data-ui-id="admin.models.hardware-tab.npu.detect">@L["NpuDetect"]</Button>
+    </Actions>
+    <ChildContent>
+        @if (error is not null)
+        {
+            <Callout Tone="Tone.Warning" Dense="true" data-testid="npu-error">@error</Callout>
+        }
+        @if (overview is { } npu)
+        {
+            var environment = npu.Environment;
+            <div class="ci-stack-sm" data-testid="npu-state" data-reason="@(environment.Unavailable ?? "")">
+                @if (!Detected)
+                {
+                    <p class="ci-m0" data-testid="npu-none">@L["ResLimNpuNoNpu"]</p>
+                }
+                else if (NpuSupportReasons.OffersPlugin(environment.Unavailable))
+                {
+                    <Callout Tone="@(environment.Unavailable == NpuSupportReasons.TrialEnded ? Tone.Warning : Tone.Info)" Dense="true" data-testid="npu-plugin"
+                             data-reason="@environment.Unavailable" data-ui-id="admin.models.hardware-tab.npu.plugin">
+                        <ChildContent>
+                            <p class="ci-m0">@(environment.Unavailable == NpuSupportReasons.TrialEnded ? L["NpuTrialEnded"] : L["NpuPluginText", environment.PluginName])</p>
+                            @if (environment.Unavailable == NpuSupportReasons.PluginUnlicensed)
+                            {
+                                <p class="ci-m0 ci-small">@L["NpuPluginUnlicensed"]</p>
+                            }
+                        </ChildContent>
+                        <Actions>
+                            <Button Size="ControlSize.Small" Variant="ButtonVariant.Primary" Icon="@Icons.External" OnClick="OpenStore" data-testid="npu-plugin-store"
+                                    data-ui-id="admin.models.hardware-tab.npu.plugin.open">@L["NpuPluginOpen"]</Button>
+                        </Actions>
+                    </Callout>
+                }
+                else if (environment.Unavailable is { } reason)
+                {
+                    <p class="ci-m0" data-testid="npu-unavailable">@L["ResLimNpuReason_" + reason] @environment.Detail</p>
+                }
+                @if (environment.TrialDaysLeft is { } left)
+                {
+                    <Badge Tone="@(left <= 1 ? Tone.Warning : Tone.Info)" data-testid="npu-trial" data-ui-id="admin.models.hardware-tab.npu.trial">@L[left == 1 ? "NpuTrialOneDayLeft" : "NpuTrialDaysLeft", left]</Badge>
+                }
+
+                @if (environment.Providers.Count > 0)
+                {
+                    <ul class="ci-npu-list" data-testid="npu-providers" data-ui-id="admin.models.hardware-tab.npu.providers">
+                        @foreach (var provider in environment.Providers)
+                        {
+                            <li class="ci-npu-row" data-testid="npu-provider" data-state="@provider.State" data-ui-id="admin.models.hardware-tab.npu.provider" data-ui-key="@provider.Name">
+                                <strong>@provider.DisplayName</strong>
+                                <Badge Tone="@StateTone(provider.State)" data-testid="npu-provider-state">@L["NpuProviderState_" + provider.State]</Badge>
+                                @if (provider.Version is { } version)
+                                {
+                                    <span class="ci-mono ci-xs">@version</span>
+                                }
+                                @if (provider.Detail is { } detail)
+                                {
+                                    <span class="ci-xs ci-muted">@detail</span>
+                                }
+                                @if (provider.CanInstall)
+                                {
+                                    <Button Size="ControlSize.Small" Variant="ButtonVariant.Primary" Icon="@Icons.Download" OnClick="() => InstallAsync(provider)" Loading="@(installing == provider.Name)"
+                                            Disabled="busy" data-testid="npu-install" data-ui-id="admin.models.hardware-tab.npu.provider.install" data-ui-key="@provider.Name">
+                                        @L["NpuInstall", provider.Vendor]
+                                    </Button>
+                                }
+                            </li>
+                        }
+                    </ul>
+                }
+                @foreach (var device in environment.Devices)
+                {
+                    <p class="ci-m0 ci-small" data-testid="npu-device" data-ui-id="admin.models.hardware-tab.npu.device" data-ui-key="@device.Id">
+                        <strong>@device.Name</strong> · @device.ProviderName <span class="ci-mono ci-xs">@device.Id</span>
+                    </p>
+                }
+            </div>
+
+            @if (Detected && npu.Models.Count > 0)
+            {
+                <ul class="ci-npu-list" data-testid="npu-models" data-ui-id="admin.models.hardware-tab.npu.models">
+                    @foreach (var model in npu.Models)
+                    {
+                        <li class="ci-npu-model" data-testid="npu-model" data-model="@model.Model" data-reason="@model.Support.Reason"
+                            data-ui-id="admin.models.hardware-tab.npu.model" data-ui-key="@model.Model">
+                            <div class="ci-npu-row">
+                                <strong>@model.DisplayName</strong>
+                                <Badge Tone="@(model.Support.Supported ? Tone.Success : Tone.Neutral)" data-testid="npu-model-state">
+                                    @(model.Support.Supported ? L["NpuModelReady"] : L["NpuModelReason_" + model.Support.Reason])
+                                </Badge>
+                                @if (model.Support.Supported && !model.NpuEnabled)
+                                {
+                                    <span class="ci-xs ci-muted" data-testid="npu-model-off">@L["NpuModelOff"]</span>
+                                }
+                            </div>
+                            @if (!model.Support.Supported && model.Support.Detail is { } why)
+                            {
+                                <p class="ci-m0 ci-xs ci-muted">@why</p>
+                            }
+                            @if (model.Preparation is { Shapes.Count: > 0 } prepared)
+                            {
+                                <p class="ci-m0 ci-xs" data-testid="npu-model-speed">
+                                    @L["NpuModelMeasured", Percent(prepared.NpuTimeShare), prepared.MinCosine?.ToString("0.0000", Culture) ?? "-",
+                                        string.Join(", ", prepared.Shapes.Select(s => string.Format(Culture, "{0:0} /s @ {1}", s.TextsPerSecond, s.Sequence)))]
+                                </p>
+                            }
+                            <div class="ci-npu-row">
+                                @if (model.Preparation?.State == NpuPreparationStates.Preparing)
+                                {
+                                    <span class="ci-small" data-testid="npu-model-preparing">@L["NpuPreparing", Elapsed(model.Preparation.StartedAt)]</span>
+                                }
+                                else if (model.CanPrepare && model.Support.Reason != NpuSupportReasons.ModelIncompatible)
+                                {
+                                    <Button Size="ControlSize.Small" Variant="@(model.Preparation is null ? ButtonVariant.Primary : ButtonVariant.Secondary)" Icon="@Icons.Wrench"
+                                            OnClick="() => PrepareAsync(model)" Disabled="busy" data-testid="npu-prepare" data-ui-id="admin.models.hardware-tab.npu.model.prepare" data-ui-key="@model.Model">
+                                        @(model.Preparation is null ? L["NpuPrepare"] : L["NpuPrepareAgain"])
+                                    </Button>
+                                }
+                                @if (model.Preparation is { State: not NpuPreparationStates.Preparing })
+                                {
+                                    <Button Size="ControlSize.Small" Variant="ButtonVariant.Ghost" Icon="@Icons.Trash" OnClick="() => ForgetAsync(model)" Disabled="busy"
+                                            data-testid="npu-forget" data-ui-id="admin.models.hardware-tab.npu.model.forget" data-ui-key="@model.Model">@L["NpuForget"]</Button>
+                                }
+                            </div>
+                        </li>
+                    }
+                </ul>
+            }
+        }
+    </ChildContent>
+</Section>
+
+@code {
+    private NpuOverview? overview;
+    private string? error;
+    private bool busy;
+    private bool refreshing;
+    private string? installing;
+    private System.Globalization.CultureInfo Culture => System.Globalization.CultureInfo.CurrentCulture;
+
+    /// <summary>An NPU is on this computer (the plugin, the monitor or a registered provider found it).</summary>
+    private bool Detected => overview?.NpuDetected == true;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadAsync(refresh: false);
+        if (Prerendering) return;
+        var token = Aborted;
+        _ = InvokeAsync(async () =>
+        {
+            using var timer = new PeriodicTimer(TimeSpan.FromSeconds(3));
+            try
+            {
+                while (await timer.WaitForNextTickAsync(token))
+                {
+                    if (overview?.Models.Any(m => m.Preparation?.State == NpuPreparationStates.Preparing) != true) continue;
+                    await LoadAsync(refresh: false);
+                    StateHasChanged();
+                }
+            }
+            catch (OperationCanceledException)
+            {
+            }
+        });
+    }
+
+    private async Task LoadAsync(bool refresh)
+    {
+        refreshing = refresh;
+        try
+        {
+            overview = await QueryAdminAsync((sp, scope, ct) => sp.Get<NpuModelPreparationService>().GetOverviewAsync(scope, refresh, ct));
+            error = null;
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            error = L.Localize(ex.Message);
+        }
+        finally
+        {
+            refreshing = false;
+        }
+    }
+
+    private async Task InstallAsync(NpuProviderStatus provider)
+    {
+        if (!await Confirm.AskAsync(L["NpuInstallTitle", provider.Vendor], L["NpuInstallText", provider.DisplayName], L["NpuInstall", provider.Vendor], destructive: false)) return;
+        busy = true;
+        installing = provider.Name;
+        if (await TryAsync(async () => overview = await QueryAdminAsync((sp, scope, ct) => sp.Get<NpuModelPreparationService>().InstallProviderAsync(scope, provider.Name, ct)),
+                L["NpuInstalled", provider.DisplayName]))
+            await LoadAsync(refresh: false);
+        installing = null;
+        busy = false;
+    }
+
+    private async Task PrepareAsync(NpuModelStatus model)
+    {
+        busy = true;
+        if (await TryAsync(() => QueryAdminAsync((sp, scope, ct) => sp.Get<NpuModelPreparationService>().PrepareAsync(scope, model.Model, ct)), L["NpuPrepareStarted", model.DisplayName]))
+            await LoadAsync(refresh: false);
+        busy = false;
+    }
+
+    private async Task ForgetAsync(NpuModelStatus model)
+    {
+        if (!await Confirm.AskAsync(L["NpuForgetTitle"], L["NpuForgetText", model.DisplayName], L["NpuForget"])) return;
+        busy = true;
+        if (await TryAsync(() => QueryAdminAsync((sp, scope, ct) => sp.Get<NpuModelPreparationService>().RemovePreparationAsync(scope, model.Model, ct))))
+            await LoadAsync(refresh: false);
+        busy = false;
+    }
+
+    private void OpenStore()
+    {
+        using (var scope = ScopeFactory.CreateScope())
+            scope.ServiceProvider.GetService<ContextIndex.Core.Usage.FeatureUsageCounters>()?.Count(ContextIndex.Core.Usage.FeatureUsageKeys.Feature, "plugins.upsell.npu.opened");
+        Navigation.NavigateTo(NpuPluginDialog.StoreLink);
+    }
+
+    private static Tone StateTone(string state) => state switch
+    {
+        NpuProviderStates.Ready => Tone.Success,
+        NpuProviderStates.Failed => Tone.Error,
+        NpuProviderStates.NotInstalled => Tone.Warning,
+        _ => Tone.Neutral,
+    };
+
+    private string Percent(double? share) => share is { } value ? value.ToString("P0", Culture) : "-";
+
+    private string Elapsed(DateTimeOffset since) => ((int)(DateTimeOffset.UtcNow - since).TotalMinutes).ToString(Culture);
+}

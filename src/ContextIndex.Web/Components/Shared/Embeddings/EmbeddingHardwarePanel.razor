@@ -352,6 +352,8 @@
     {
         if (profile.VectorSpace?.ReferenceDevice is not { } reference) yield break;
         if (!EmbeddingDevices.IsCpu(reference)) yield return (EmbeddingDevices.Cpu, L["EmbHwDeviceCpu"]);
+        // The NPU the profile is planned on (NPU option on, model prepared): its vectors differ slightly, so moving there re-embeds.
+        if (profile.Npu is { } npu && EmbeddingDevices.Of(npu) != reference) yield return (EmbeddingDevices.Of(npu), npu.Name);
         if (!overview.GpuSelectable) yield break;
         foreach (var gpu in overview.Gpus.Where(g => EmbeddingDevices.Of(g) != reference && g.DiscreteLike)) yield return (EmbeddingDevices.Of(gpu), GpuNames.Short(gpu.Name));
     }

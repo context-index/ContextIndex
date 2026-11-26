@@ -18,6 +18,26 @@
             <Badge Variant="BadgeVariant.Outline">@L["PluginLicenseFormat2"]</Badge>
         }
     </div>
+    @if (License?.Status is { Trial: true } trial)
+    {
+        @if (trial.TrialDaysLeft(DateTimeOffset.UtcNow) is { } left)
+        {
+            <Badge Tone="@(left <= 1 ? Tone.Warning : Tone.Info)" data-testid="plugin-license-trial" data-ui-id="admin.plugins.assemblies.card.license.trial">@L[left == 1 ? "NpuTrialOneDayLeft" : "NpuTrialDaysLeft", left]</Badge>
+        }
+        else
+        {
+            <Callout Tone="Tone.Warning" Dense="true" data-testid="plugin-license-trial-ended" data-ui-id="admin.plugins.assemblies.card.license.trial-ended">
+                <ChildContent>@L["PluginTrialEnded"]</ChildContent>
+                <Actions>
+                    @if (PluginId is { Length: > 0 } trialPlugin)
+                    {
+                        <a class="ci-link" href="@("/admin/plugins?plugin=" + Uri.EscapeDataString(trialPlugin) + "#plugin-catalog")" data-testid="plugin-license-buy"
+                           data-ui-id="admin.plugins.assemblies.card.license.trial-ended.buy">@L["NpuPluginOpen"]</a>
+                    }
+                </Actions>
+            </Callout>
+        }
+    }
     @if (State == PluginLicenseLifecycle.ExpiringSoon && License?.ExpiresAt is { } soon)
     {
         <Callout Tone="Tone.Warning" Dense="true" data-testid="plugin-license-expiring">@L["PluginLicenseExpiringSoon", License.DaysLeft ?? 0, Ui.Date(soon)]</Callout>

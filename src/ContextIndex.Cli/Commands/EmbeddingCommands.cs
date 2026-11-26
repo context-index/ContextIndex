@@ -176,9 +176,28 @@ public static class EmbeddingCommands
             ["embedding-hardware.directml-installed"], InstallDirectMlAsync);
         yield return Api.Send("embedding directml remove", "", "Remove the DirectML redistributable (and a waiting download).", "DELETE /api/v1/admin/embedding-hardware/directml",
             ["embedding-hardware.directml-removed"], _ => "api/v1/admin/embedding-hardware/directml", confirm: _ => "Remove the DirectML redistributable?");
+        yield return Api.Get("embedding npu", "", "The NPUs for local embedding models: NPU execution providers and their state, the NPUs, and every installed model's NPU support and preparation.",
+            "GET /api/v1/admin/npu", c => RemoteApi.Query("api/v1/admin/npu", ("refresh", c.Has("refresh") ? true : null)), null,
+            [CliOption.Flag("refresh", "Register the installed providers first so their NPUs are listed (loads their libraries; never a download).")]);
+        yield return new("embedding npu install", "<provider>", "Install NPU support for a vendor (an NPU execution provider of the Windows ML catalog, e.g. VitisAIExecutionProvider); downloads through the Microsoft Store.",
+            CliModes.Remote, [], "POST /api/v1/admin/npu/providers/install", ["npu.provider-installed"], InstallNpuAsync);
+        yield return Api.Send("embedding npu prepare", "<model>", "Prepare an installed embedding model for the NPU (compiles every input shape once and checks it; takes minutes, runs in the background).",
+            "POST /api/v1/admin/npu/models/{model}/prepare", ["npu.model-preparation-started"], c => $"api/v1/admin/npu/models/{E(c.Argument(0, "model id"))}/prepare");
+        yield return Api.Send("embedding npu forget", "<model>", "Forget a model's NPU preparation and delete its compiled shapes (it runs on the GPU or the CPU again).",
+            "DELETE /api/v1/admin/npu/models/{model}/preparation", ["npu.model-preparation-removed"], c => $"api/v1/admin/npu/models/{E(c.Argument(0, "model id"))}/preparation",
+            confirm: c => $"Forget the NPU preparation of {c.Argument(0, "model id")}?");
     }
 
     private static Core.Security.AccessScope Admin => CliIdentity.Administrator;
+
+    private static async Task<int> InstallNpuAsync(CliContext c)
+    {
+        var provider = c.Argument(0, "provider (e.g. VitisAIExecutionProvider)");
+        c.Line($"Installing {provider} through the Windows ML catalog (Microsoft Store); this can take minutes...");
+        var result = await c.Remote.PostAsync("api/v1/admin/npu/providers/install", new JsonObject { ["provider"] = provider });
+        c.PrintNode(result);
+        return 0;
+    }
 
     private static async Task<int> ListAsync(CliContext c)
     {

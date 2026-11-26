@@ -263,7 +263,7 @@
     <PluginExtensionPointsSection OnChanged="() => extensionSelections++" />
     <PluginVectorSpacesSection @key="@("vector-spaces-" + extensionSelections)" />
     <PluginCompositionsSection @key="@("compositions-" + extensionSelections)" />
-    <PluginCatalogSection />
+    <PluginCatalogSection Highlight="@Plugin" />
 
     <div class="ci-page-grid">
         <Section Flush="true" data-testid="analyzer-registry">
@@ -439,6 +439,9 @@
 </Dialog>
 
 @code {
+    /// <summary>A plugin to show in the catalog (<c>?plugin=&lt;id&gt;</c>, e.g. from the NPU option: the plugin that provides it).</summary>
+    [SupplyParameterFromQuery(Name = "plugin")] public string? Plugin { get; set; }
+
     private IReadOnlyList<ValidationIssue> ApprovalIssues(string pluginId) => IssuesFor(
         new("confirmPluginId", L["PluginConfirmIdLabel", pluginId], "approve-confirm-plugin-id"),
         new("note", L["PluginApprovalNote"], "approve-note"));
