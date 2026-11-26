@@ -3215,6 +3215,8 @@
 {"key": "FilesSplit", "en": "{0} documentation · {1, plural, one {# source file} other {# source files}}", "hashes": {"ar":"dc69dbc1","de":"fc1f4ea0","el":"d71326ba","es":"ba710b6f","fr":"b474b52f","it":"0dabc019","pt":"b150f98b","tr":"de788760"}}
 {"key": "FilterProjects", "en": "Filter projects", "hashes": {"ar":"05b0de4d","de":"1626f32d","el":"58deb9b8","es":"9698e869","fr":"316378ce","it":"b8bcfb8d","pt":"3493ce15","tr":"f0e2e7a3"}}
 {"key": "FindEntities", "en": "Find entities", "hashes": {"ar":"fa401e2e","de":"faf24c0f","el":"07c57074","es":"f012d5bb","fr":"f5b6bdd2","it":"5c0e2055","pt":"c7c17bf8","tr":"f147b838"}}
+{"key": "FinishedRunAt", "en": "Finished {0}"}
+{"key": "FinishedRunsCountHint", "en": "{0, plural, one {# finished run} other {# finished runs}}"}
 {"key": "FirstRunReaderText", "en": "No projects are shared with you yet. Ask an administrator to grant access to a project.", "hashes": {"ar":"39217972","de":"a156a4b7","el":"67225f0a","es":"d71f2977","fr":"93e5f7a4","it":"fa023a7b","pt":"a33f138a","tr":"855ac881"}}
 {"key": "FirstRunText", "en": "Register code and documentation folders. Sources stay read-only — ContextIndex only writes to its own index.", "hashes": {"ar":"b8513d70","de":"6b5654a4","el":"a6bb5c4c","es":"f79e5c69","fr":"abe74241","it":"ef2b40e0","pt":"fc379428","tr":"135f69f6"}}
 {"key": "FirstRunTitle", "en": "Add your first project", "hashes": {"ar":"5c0ad0a6","de":"080b24cd","el":"312f68b6","es":"ef701bc0","fr":"e325684e","it":"86d308fc","pt":"a83ee2ff","tr":"765d0965"}}
@@ -3630,6 +3632,7 @@
 {"key": "HfEmbUpdated", "en": "Updated", "hashes": {"ar":"78a3ea16","de":"1b493319","el":"9fdca4d4","es":"8b0062fa","fr":"6087ab8e","it":"e531cb25","pt":"9bad2b2f","tr":"40fdb26f"}}
 {"key": "HfEmbVerifying", "en": "Verifying checksums", "hashes": {"ar":"3a0db63e","de":"7ff8260d","el":"36347472","es":"4af2de04","fr":"37b285a0","it":"3d4a1a79","pt":"c18fa9ee","tr":"a6207724"}}
 {"key": "HideFilters", "en": "Hide filters", "hashes": {"ar":"61383685","de":"37795651","el":"10f17b5c","es":"1e9fa41c","fr":"5dba985a","it":"5a24a9b8","pt":"1e9fa41c","tr":"7a53167a"}}
+{"key": "HideRunStages", "en": "Hide the stages of {0}"}
 {"key": "Hierarchy", "en": "Hierarchy", "hashes": {"ar":"2abc2139","de":"9ed725a5","el":"bcb5688c","es":"7abb9691","fr":"70173520","it":"21473511","pt":"45c6a07d","tr":"7c99b142"}}
 {"key": "HierarchyAndDuplicates", "en": "Hierarchy issues and duplicates", "hashes": {"ar":"79cd443c","de":"c947610b","el":"dfbd4f08","es":"ce308cac","fr":"13b47484","it":"3da450ee","pt":"83fd2363","tr":"739e0abe"}}
 {"key": "HierarchyIssue_ambiguous-parent", "en": "ambiguous parent", "hashes": {"ar":"23ae7773","de":"936ad20f","el":"d54d5f33","es":"8d5408c0","fr":"1713bae6","it":"cc26b6f6","pt":"194fc358","tr":"a428c1ac"}}
@@ -5169,6 +5172,7 @@
 {"key": "OpenEmbeddingModels", "en": "Open models & embeddings", "hashes": {"ar":"89b655b3","de":"5a797f7f","el":"06cc48c5","es":"07961430","fr":"ba250076","it":"b6f1fa0b","pt":"8176952a","tr":"f9cbb947"}}
 {"key": "OpenEntity", "en": "Open entity", "hashes": {"ar":"59274e9e","de":"61b3a6d8","el":"927d5334","es":"acef6711","fr":"8ee58848","it":"1a4686d5","pt":"a8123eb7","tr":"cccd6b1c"}}
 {"key": "OpenEntityView", "en": "Entity view", "hashes": {"ar":"4db162cc","de":"b39aed30","el":"5ecbf454","es":"80da7a66","fr":"afcefd39","it":"cfd0f2ae","pt":"8434fe8b","tr":"9a8f8ada"}}
+{"key": "OpenFinishedRun", "en": "Open the run of {0}"}
 {"key": "OpenHtmlReport", "en": "Open HTML report", "hashes": {"ar":"f6e16a48","de":"ba7b9ec2","el":"aca02830","es":"451fe00b","fr":"8f19faee","it":"586d19ad","pt":"ccf0dfaa","tr":"60df1043"}}
 {"key": "OpenImpactAnalysis", "en": "Open impact analysis", "hashes": {"ar":"db904bd7","de":"ad9df4bf","el":"3c28c83a","es":"6be577b4","fr":"d048806e","it":"81fe39ff","pt":"f0eb83f3","tr":"7c67f78e"}}
 {"key": "OpenJobAndRetry", "en": "Open job and retry", "hashes": {"ar":"73e67160","de":"51d737f7","el":"c66a2607","es":"a4e11117","fr":"7116c01d","it":"1e138de0","pt":"e182ff50","tr":"4819668d"}}
@@ -6940,9 +6944,12 @@
 {"key": "SharedStorageHint", "en": "This project still uses the shared database of the installation. Move it to its own database with Change database.", "hashes": {"ar":"ead8ba2f","de":"8685aa80","el":"c7287958","es":"881aeac8","fr":"360b1757","it":"84464d29","pt":"d5b7d38b","tr":"6028d317"}}
 {"key": "ShowAllUsersKeys", "en": "Show all users' keys", "hashes": {"ar":"ffc94c59","de":"768a0d85","el":"dee51507","es":"bd582945","fr":"6dc44010","it":"4f3f7a6a","pt":"c166b473","tr":"6da2e063"}}
 {"key": "ShowDiagnostics", "en": "Diagnostics", "hashes": {"ar":"490dfdf5","de":"64dd65ed","el":"c68493ae","es":"e695eb16","fr":"268f14bb","it":"a98ca884","pt":"e695eb16","tr":"36935b29"}}
+{"key": "ShowFewerFinishedRuns", "en": "Show fewer"}
 {"key": "ShowHierarchy", "en": "Show hierarchy", "hashes": {"ar":"e793fc36","de":"5ea78e86","el":"5511f832","es":"3e15ab51","fr":"879a6c95","it":"b1856c48","pt":"690cf627","tr":"6ff0471c"}}
+{"key": "ShowMoreFinishedRuns", "en": "Show {0} more"}
 {"key": "ShowResolved", "en": "Show resolved", "hashes": {"ar":"cb0f83d9","de":"c376b01c","el":"7e4663ba","es":"b9483439","fr":"3852ca89","it":"f42d9971","pt":"2c8b35f0","tr":"a60a0d7e"}}
 {"key": "ShowRevokedKeys", "en": "Show revoked", "hashes": {"ar":"73d76d8f","de":"0af8cf42","el":"68f24574","es":"330e5732","fr":"f09fa9d2","it":"543afe37","pt":"f5f25a6e","tr":"ef900e78"}}
+{"key": "ShowRunStages", "en": "Show the stages of {0}"}
 {"key": "ShowingLines", "en": "Lines {0}–{1} of {2}", "hashes": {"ar":"0ca119b8","de":"0b61830e","el":"d2014c91","es":"2c21397b","fr":"f37f1a8e","it":"6fe33615","pt":"18281c8d","tr":"8dab35bb"}}
 {"key": "Sidebar", "en": "Sidebar", "hashes": {"ar":"f4c1b46f","de":"9cf6d125","el":"42170ac3","es":"991b8edb","fr":"fa80a390","it":"5a1da860","pt":"991b8edb","tr":"8c8ad8b7"}}
 {"key": "SignIn", "en": "Sign in", "hashes": {"ar":"beb869ee","de":"a329a322","el":"71f0f925","es":"8d518bb6","fr":"0ac3d2cb","it":"70d3e530","pt":"095f4342","tr":"f7740f27"}}

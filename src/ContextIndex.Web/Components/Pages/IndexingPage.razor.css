@@ -11,6 +11,4 @@
 .ci-section-loading { padding: 16px 20px; }
 /* The running runs as cards (IndexProgressView with an accent), below the panel of all running indexing. */
 .ci-running-runs { display: flex; flex-direction: column; gap: 12px; margin-top: 12px; }
-/* Finished runs keep their view (every stage in its final state) below the active ones, as cards with a neutral stripe. */
-.ci-finished-runs { display: flex; flex-direction: column; gap: 12px; margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--ci-border-subtle); }
-.ci-finished-runs-title { margin: 0; font-size: var(--ci-text-sm); font-weight: 600; color: var(--ci-text-muted); }
+/* "Recently finished" below the active runs: Components/Shared/FinishedRunList.razor.css. */
