@@ -13,7 +13,7 @@ using Microsoft.Extensions.Localization;
 namespace ContextIndex.Web.Tests;
 
 /// <summary>
-/// UI languages (docs/LOCALIZATION.md): every resource file has every key with the same placeholders, format strings render
+/// UI languages (docs/LOCALIZATION.md): every resource file has every key (or the key is pending: PendingTranslations) with the same placeholders, format strings render
 /// in every culture, service messages are translated, the language picker lists every language with flag and native name,
 /// and Arabic is rendered right-to-left with Latin digits.
 /// </summary>
@@ -77,11 +77,12 @@ public sealed partial class LanguageTests : IAsyncDisposable
     {
         var english = Resources("en");
         var translated = Resources(code);
-        Assert.Empty(english.Keys.Except(translated.Keys).Order(StringComparer.Ordinal));
+        // A key the language lacks is pending (the UI shows the English text); a key English lacks is a leftover and an error.
         Assert.Empty(translated.Keys.Except(english.Keys).Order(StringComparer.Ordinal));
+        PendingTranslations.Report($"{code}: SharedResource", PendingTranslations.MissingKeys(english, translated));
         foreach (var (key, value) in english)
         {
-            var text = translated[key];
+            if (!translated.TryGetValue(key, out var text)) continue;
             Assert.False(string.IsNullOrWhiteSpace(text), $"{code}: empty value for {key}");
             Assert.True(Placeholders(value).SequenceEqual(Placeholders(text)), $"{code}: placeholders of {key} differ: '{text}'");
         }
@@ -142,8 +143,11 @@ public sealed partial class LanguageTests : IAsyncDisposable
         }
         // English counts are plural texts too (one form per category), so no language falls back to "1 projects".
         Assert.True(plural >= 150, $"{code}: only {plural} plural texts");
-        Assert.All(english.Where(e => PluralFormat.HasPlural(e.Value)), e => Assert.True(PluralFormat.HasPlural(Resources(code)[e.Key]),
-            $"{code}: {e.Key} is a plural text in English but not in this language"));
+        // A pending translation shows the English plural text, which falls back to its "other" form for the language's other categories.
+        var translated = Resources(code);
+        Assert.All(english.Where(e => PluralFormat.HasPlural(e.Value) && (translated.ContainsKey(e.Key) || PendingTranslations.Strict)),
+            e => Assert.True(translated.TryGetValue(e.Key, out var text) && PluralFormat.HasPlural(text),
+                $"{code}: {e.Key} is a plural text in English but not in this language"));
     }
 
     [Theory]
@@ -151,16 +155,24 @@ public sealed partial class LanguageTests : IAsyncDisposable
     public void Service_messages_are_translated_in_every_language(string code)
     {
         var translated = Resources(code);
+        var pending = new List<string>();
         foreach (var (messageCode, template) in ServiceMessages.All)
         {
             var key = ServiceMessageLocalizer.ResourcePrefix + messageCode;
-            Assert.True(translated.TryGetValue(key, out var text), $"{code}: missing {key}");
-            Assert.True(Placeholders(template).SequenceEqual(Placeholders(text!)), $"{code}: placeholders of {key} differ");
+            // A message without a translation is pending: the UI shows the server's English text.
+            if (!translated.TryGetValue(key, out var text))
+            {
+                pending.Add(key);
+                continue;
+            }
+            Assert.True(Placeholders(template).SequenceEqual(Placeholders(text)), $"{code}: placeholders of {key} differ");
             // Translated unless the message is only names and placeholders (e.g. "PostgreSQL: {0}").
             if (ProseWords().Matches(template).Count >= 2) Assert.NotEqual(template, text);
         }
+        PendingTranslations.Report($"{code}: service messages", pending);
 
         CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo(code);
+        PendingTranslations.SkipIfUiTextPending(code, ServiceMessageLocalizer.ResourcePrefix + "ProjectIdExists");
         var localizer = context.Services.GetRequiredService<IStringLocalizer<SharedResource>>();
         var shown = localizer.Localize(ServiceMessages.Format(ServiceMessages.ProjectIdExists, "shop"));
         // Italian, Spanish and Portuguese quote values with guillemets, like the rest of their interface.

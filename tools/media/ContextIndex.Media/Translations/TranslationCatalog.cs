@@ -49,7 +49,7 @@ public static partial class TranslationCatalog
         var sets = set.Translations.GroupBy(e => SetOf(e.Key)).OrderBy(g => g.Key, StringComparer.Ordinal)
             .Select(g => $"{(g.Key.Length == 0 ? firstSet : g.Key)} {N(g.Count())}");
         var context = set.TranslationContexts;
-        b.AppendLine($"{N(set.Translations.Count)} keys ({string.Join(", ", sets)}); {N(stale)} stale and {N(counts.Values.Sum(c => c.Missing))} missing translations; "
+        b.AppendLine($"{N(set.Translations.Count)} keys ({string.Join(", ", sets)}); {N(stale)} stale and {N(counts.Values.Sum(c => c.Missing))} pending translations; "
                      + $"{N(set.Translations.Count(e => e.Note is not null))} keys with a translator note; {N(set.Glossary.Count)} glossary terms. Context: "
                      + $"{N(context.Count(c => c.Components.Count > 0))} keys used by components, {N(context.Count(c => c.UiIds.Count > 0))} inside an element with a "
                      + $"`data-ui-id`, {N(context.Count(c => c.Features.Count > 0))} with catalog features, {N(context.Count(c => c.Screenshots.Count > 0))} on screenshots, "
@@ -57,7 +57,10 @@ public static partial class TranslationCatalog
         b.AppendLine();
         b.AppendLine("## Languages");
         b.AppendLine();
-        b.AppendLine("| Language | Current | Stale | Missing |");
+        b.AppendLine("Pending: keys the language does not have yet (tickets write English only; the UI shows the English text). The pre-public translation");
+        b.AppendLine("pass translates them (`media translations export --pending --stale`) and ends with `CONTEXTINDEX_STRICT_TRANSLATIONS=1`.");
+        b.AppendLine();
+        b.AppendLine("| Language | Current | Stale | Pending |");
         b.AppendLine("|---|---:|---:|---:|");
         foreach (var (language, (c, s, m)) in counts) b.AppendLine($"| `{language}` | {N(c)} | {N(s)} | {N(m)} |");
         b.AppendLine();

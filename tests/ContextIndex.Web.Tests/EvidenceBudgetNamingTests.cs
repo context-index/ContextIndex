@@ -29,6 +29,7 @@ public sealed class EvidenceBudgetNamingTests
     [MemberData(nameof(Languages))]
     public void Every_language_names_the_budget_in_the_message_like_its_field(string code)
     {
+        PendingTranslations.SkipIfUiTextPending(code, "ChatContextBudget", "Svc_ChatBudgetExceedsContext");
         var resources = Load(code);
         // The field label without its unit, e.g. "Evidence budget (tokens)" -> "Evidence budget".
         var label = resources["ChatContextBudget"];

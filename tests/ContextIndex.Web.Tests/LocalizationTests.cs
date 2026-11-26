@@ -33,16 +33,23 @@ public sealed partial class LocalizationTests : IAsyncDisposable
         var english = Keys("SharedResource.resx");
         var german = Keys("SharedResource.de.resx");
         Assert.NotEmpty(ServiceMessages.All);
+        var pending = new List<string>();
         foreach (var (code, template) in ServiceMessages.All)
         {
             var key = ServiceMessageLocalizer.ResourcePrefix + code;
             Assert.True(english.TryGetValue(key, out var en), $"Missing English resource {key}");
-            Assert.True(german.TryGetValue(key, out var de), $"Missing German resource {key}");
             // The English resource is the service's text itself, so English UIs show exactly what the API returns.
             Assert.Equal(template, en);
-            Assert.Equal(Placeholders(template), Placeholders(de!));
+            // Without a German resource the message is pending: the German UI shows the English text until it is translated.
+            if (!german.TryGetValue(key, out var de))
+            {
+                pending.Add(key);
+                continue;
+            }
+            Assert.Equal(Placeholders(template), Placeholders(de));
             Assert.NotEqual(en, de);
         }
+        PendingTranslations.Report("de: service messages", pending);
         Assert.Empty(english.Keys.Where(k => k.StartsWith(ServiceMessageLocalizer.ResourcePrefix, StringComparison.Ordinal))
             .Except(ServiceMessages.All.Select(m => ServiceMessageLocalizer.ResourcePrefix + m.Code)));
     }

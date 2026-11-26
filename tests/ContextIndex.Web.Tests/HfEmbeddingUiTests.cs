@@ -91,7 +91,9 @@ public sealed class HfEmbeddingUiTests : IAsyncDisposable
         {
             var resources = Resources(code);
             var missing = produced.Where(c => !resources.ContainsKey(HfEmbeddingChecks.ResourceKey(c))).Select(HfEmbeddingChecks.ResourceKey).Distinct().ToList();
-            Assert.True(missing.Count == 0, $"{code}: missing {string.Join(", ", missing)}");
+            // English has every text; in another language a missing one is pending (the English text is shown).
+            if (code == "en") Assert.True(missing.Count == 0, $"{code}: missing {string.Join(", ", missing)}");
+            else PendingTranslations.Report($"{code}: Hugging Face check texts", missing);
         }
     }
 

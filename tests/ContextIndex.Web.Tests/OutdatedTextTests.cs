@@ -55,7 +55,8 @@ public sealed partial class OutdatedTextTests
         var catalogHint = Resources("en")["AiCatalogHint"];
         Assert.DoesNotContain("All run on the CPU", catalogHint, StringComparison.Ordinal);
         Assert.Contains("GPU", catalogHint, StringComparison.Ordinal);
-        foreach (var code in Codes) Assert.Contains("GPU", Resources(code)["AiCatalogHint"], StringComparison.Ordinal);
+        // The text each language shows (a pending translation shows the English one).
+        foreach (var code in Codes) Assert.Contains("GPU", Resources(code).GetValueOrDefault("AiCatalogHint", catalogHint), StringComparison.Ordinal);
     }
 
     [GeneratedRegex(@"(\d+(?:[.,]\d+)?)\s*(MB|GB|Mo|Go|ميغابايت|غيغابايت)")]

@@ -9,8 +9,9 @@ namespace ContextIndex.IntegrationTests.CliReference;
 /// <summary>
 /// The CLI reference of the documentation site (website/docs/cli/reference.mdx and its translations) is generated from the command definitions
 /// (<see cref="CliCatalog"/>), so it cannot drift from the tool. The English texts of the commands and the page are translated in
-/// <c>CliReference/Translations/&lt;code&gt;.json</c> (English text → translation): every text needs a translation in every language, and no
-/// translation may be left over. CONTEXTINDEX_UPDATE_CLI_DOCS=1 rewrites the pages.
+/// <c>CliReference/Translations/&lt;code&gt;.json</c> (English text → translation): every text needs a translation in every language (a missing one is
+/// pending: the page of the language shows the English text, see <see cref="PendingTranslations"/>), and no translation may be left over.
+/// CONTEXTINDEX_UPDATE_CLI_DOCS=1 rewrites the pages.
 /// </summary>
 public sealed class CliReferencePagesTests
 {
@@ -58,10 +59,13 @@ public sealed class CliReferencePagesTests
         if (Environment.GetEnvironmentVariable("CONTEXTINDEX_DUMP_CLI_TEXTS") is { Length: > 0 } dump)
             File.WriteAllText(dump, JsonSerializer.Serialize(texts, new JsonSerializerOptions { WriteIndented = true, Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping }));
         var problems = new List<string>();
+        var pending = new List<string>();
         foreach (var code in UiLanguages.All.Select(l => l.Code).Where(c => c != UiLanguages.DefaultCode))
         {
             var translations = Translations(root, code);
-            problems.AddRange(texts.Where(t => !translations.TryGetValue(t, out var value) || string.IsNullOrWhiteSpace(value)).Select(t => $"{code}: missing \"{t}\""));
+            // A text without a translation is pending (the page shows the English text); an empty translation is an error.
+            pending.AddRange(texts.Where(t => !translations.ContainsKey(t)).Select(t => $"{code}: missing \"{t}\""));
+            problems.AddRange(texts.Where(t => translations.TryGetValue(t, out var value) && string.IsNullOrWhiteSpace(value)).Select(t => $"{code}: empty \"{t}\""));
             problems.AddRange(translations.Keys.Where(k => !texts.Contains(k)).Select(k => $"{code}: unused \"{k}\""));
             // Code, options and placeholders stay as they are.
             foreach (var (english, translated) in translations.Where(t => texts.Contains(t.Key)))
@@ -69,6 +73,7 @@ public sealed class CliReferencePagesTests
                     problems.Add($"{code}: \"{english}\" lost {token}");
         }
         Assert.True(problems.Count == 0, string.Join("\n", problems.Take(80)) + (problems.Count > 80 ? $"\n... {problems.Count} problems" : ""));
+        PendingTranslations.Report("CLI reference texts", pending);
     }
 
     /// <summary>Inline code, placeholders and options that a translation must keep.</summary>
@@ -84,21 +89,26 @@ public sealed class CliReferencePagesTests
         var root = PluginLoaderTests.FindRepositoryRoot()!;
         var update = Environment.GetEnvironmentVariable(UpdateVariable) == "1";
         var stale = new List<string>();
+        // A page that only English has is pending (the documentation site shows the English page); an existing page must be current
+        // (its pending texts are in English).
+        var pending = new List<string>();
         foreach (var code in UiLanguages.All.Select(l => l.Code))
         {
             var translations = Translations(root, code);
             var generated = Generate(t => translations.TryGetValue(t, out var value) && value.Length > 0 ? value : t);
             var path = PagePath(root, code);
-            var current = File.Exists(path) ? File.ReadAllText(path).ReplaceLineEndings("\n") : "";
+            var current = File.Exists(path) ? File.ReadAllText(path).ReplaceLineEndings("\n") : null;
             if (current == generated) continue;
             if (update)
             {
                 Directory.CreateDirectory(Path.GetDirectoryName(path)!);
                 File.WriteAllText(path, generated);
             }
+            else if (current is null && code != UiLanguages.DefaultCode) pending.Add(Path.GetRelativePath(root, path));
             else stale.Add(Path.GetRelativePath(root, path));
         }
         Assert.True(stale.Count == 0, $"Out of date (run with {UpdateVariable}=1): " + string.Join(", ", stale));
+        PendingTranslations.Report("CLI reference pages", pending);
         Assert.Contains("'cli/reference'", File.ReadAllText(Path.Combine(root, "website", "sidebars.ts")), StringComparison.Ordinal);
     }
 
