@@ -1,6 +1,6 @@
 @inherits LayoutComponentBase
 @inject IStringLocalizer<SharedResource> L
-@inject ContextIndex.Infrastructure.Extensions.BrandingService Branding
+@inject IServiceProvider Services
 
 @* Layout of the static server-rendered account pages (sign-in, setup, OAuth consent, errors): a centered card. *@
 <a class="ci-skip-link" href="#ci-main">@L["SkipToContent"]</a>
@@ -12,15 +12,27 @@
     <main id="ci-main" class="ci-auth-card" tabindex="-1">
         @* Brand lockup (docs/brand) in the theme's brand colours; the wordmark is read as "ContextIndex", the mark is decorative. *@
         <div class="ci-auth-brand"><BrandLogo /></div>
-        @if (Branding.Current.SignInHeadline is { } headline)
+        @if (Brand.SignInHeadline is { } headline)
         {
             @* Sign-in page text of the branding plugin (extension point branding). *@
-            <p class="ci-auth-branding" data-testid="brand-sign-in-headline"><strong>@headline</strong>@(Branding.Current.SignInMessage is { } message ? " " + message : "")</p>
+            <p class="ci-auth-branding" data-testid="brand-sign-in-headline"><strong>@headline</strong>@(Brand.SignInMessage is { } message ? " " + message : "")</p>
         }
         @Body
     </main>
-    <footer class="ci-auth-footer">@if (Branding.Current.Footer is { } footer) { <span data-testid="brand-footer">@footer</span> }<MadeInSwitzerland /></footer>
+    @if (Brand.Footer is { } footer)
+    {
+        @* Footer line of the branding plugin (extension point branding). *@
+        <p class="ci-auth-footer" data-testid="brand-footer">@footer</p>
+    }
+    <footer class="ci-auth-footer"><MadeInSwitzerland /></footer>
 </div>
 @* The busy mark of a submitted form (A2 Frame sweep, docs/design-system.md#motion): js/motion.js puts a copy in the submit button of a form
    that posts (these pages are static, a Button's Loading cannot run here). *@
 <template id="ci-busy-mark"><FrameSweep Size="16" Mono="true" Class="ci-btn-busy" /></template>
+
+@code {
+    /// <summary>The branding of the branding extension point (the built-in brand when the host registers none, e.g. in component tests).</summary>
+    private ContextIndex.Infrastructure.Extensions.EffectiveBranding Brand =>
+        (Services.GetService(typeof(ContextIndex.Infrastructure.Extensions.BrandingService)) as ContextIndex.Infrastructure.Extensions.BrandingService)?.Current
+        ?? ContextIndex.Infrastructure.Extensions.EffectiveBranding.Default;
+}
