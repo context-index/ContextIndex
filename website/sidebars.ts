@@ -1,9 +1,15 @@
+// Copyright (c) 2026 Husam Ebish. Part of ContextIndex.
+// Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md.
+// SPDX-FileCopyrightText: 2026 Husam Ebish
+// SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0
 import type {SidebarsConfig} from '@docusaurus/plugin-content-docs';
 
-// The information architecture of the documentation: one sidebar, one category per section. Every planned page is listed;
-// pages that are not written yet say so at the top ("This page is being written").
-const sidebars: SidebarsConfig = {
-  docs: [
+// The information architecture of the documentation: one category per section. Every planned page is listed; pages that are
+// not written yet say so at the top ("This page is being written"). Each section tab under the top bar (src/theme/Navbar) has its
+// own sidebar (owner 2026-12-05: after a tab change the one long sidebar still showed the first section), built from these items.
+type Items = Extract<SidebarsConfig[string], unknown[]>;
+
+const all: Items = [
     {
       type: 'category',
       label: 'Getting started',
@@ -15,6 +21,7 @@ const sidebars: SidebarsConfig = {
         'getting-started/quick-start',
         'getting-started/first-run-setup',
         'getting-started/concepts',
+        'getting-started/how-indexing-works',
       ],
     },
     {
@@ -45,6 +52,8 @@ const sidebars: SidebarsConfig = {
         'user-guide/signing-in',
         'user-guide/overview',
         'user-guide/projects',
+        'user-guide/large-files',
+        'user-guide/attachments',
         'user-guide/search',
         'user-guide/knowledge-explorer',
         'user-guide/impact-analysis',
@@ -62,7 +71,7 @@ const sidebars: SidebarsConfig = {
         'user-guide/local-ai-models',
         'user-guide/models-and-embeddings',
         'user-guide/model-performance',
-        {type: 'category', label: 'Monitoring', collapsed: true, items: ['user-guide/operations-dashboard', 'user-guide/system-monitor', 'user-guide/mcp-analytics', 'user-guide/chat-analytics', 'user-guide/api-analytics', 'user-guide/search-quality']},
+        {type: 'category', label: 'Monitoring', collapsed: true, items: ['user-guide/operations-dashboard', 'user-guide/system-monitor', 'user-guide/mcp-analytics', 'user-guide/chat-analytics', 'user-guide/api-analytics', 'user-guide/token-analytics', 'user-guide/search-quality']},
       ],
     },
     {
@@ -86,15 +95,37 @@ const sidebars: SidebarsConfig = {
         'administration/notifications',
         'administration/database',
         'administration/database-connections',
+        'administration/vector-search',
         'administration/settings',
         'administration/indexing-performance',
         'administration/resource-limits',
+        'administration/plugin-store',
         'administration/plugins',
+        'administration/plugin-data',
+        'administration/plugin-ui',
+        // 'administration/contextindex-cloud' is hidden on purpose (owner decision 2026-11-27): the page stays and is built (unlisted),
+        // but it is not listed in the sidebar or the index pages.
         'administration/updates',
         'administration/usage-statistics',
         'administration/configuration-reference',
         'administration/data-directory',
         'administration/security-hardening',
+      ],
+    },
+    {
+      // The first-party plugins, one page each (owner decision 2026-11-28). The plugin system itself (loading, approval, licences,
+      // extension points, plugin data, plugin pages) stays under Administration. The old addresses below administration/ are unlisted
+      // stub pages that send the reader here.
+      type: 'category',
+      label: 'Plugins',
+      collapsed: true,
+      link: {type: 'doc', id: 'plugins/index'},
+      items: [
+        'plugins/nvidia-acceleration',
+        'plugins/amd-acceleration',
+        'plugins/intel-acceleration',
+        'plugins/dark-mode',
+        'plugins/gpu-support',
       ],
     },
     {
@@ -110,8 +141,6 @@ const sidebars: SidebarsConfig = {
         'developer-guide/database-migrations',
         'developer-guide/localization',
         'developer-guide/design-system',
-        'developer-guide/plugin-sdk',
-        'developer-guide/extension-points',
         'developer-guide/documentation',
         'developer-guide/contributing',
       ],
@@ -146,6 +175,7 @@ const sidebars: SidebarsConfig = {
       items: [
         'mcp/connect-a-client',
         'mcp/remote-mcp',
+        'mcp/clickable-citations',
         'mcp/tools',
       ],
     },
@@ -188,6 +218,7 @@ const sidebars: SidebarsConfig = {
             'http-api/reference/notification-administration',
             'http-api/reference/database-connectors',
             'http-api/reference/management-database',
+            'http-api/reference/plugins',
           ],
         },
       ],
@@ -215,10 +246,24 @@ const sidebars: SidebarsConfig = {
       collapsed: true,
       items: [
         'about/example-projects',
+        'about/accessibility',
         'about/third-party-notices',
       ],
     },
-  ],
+];
+
+/** The items of one section: categories by label, plain doc items by id. */
+const keyOf = (item: object): string =>
+  'label' in item && typeof item.label === 'string' ? item.label : 'id' in item && typeof item.id === 'string' ? item.id : '';
+const section = (...keys: string[]): Items => all.filter(item => typeof item === 'object' && keys.includes(keyOf(item)));
+
+// The ids name the translation keys (i18n/<code>/docusaurus-plugin-content-docs/current.json: sidebar.<id>.category.<label>).
+const sidebars: SidebarsConfig = {
+  getStarted: section('Getting started', 'Installation'),
+  userGuide: section('User guide'),
+  administration: section('Administration & configuration', 'Plugins'),
+  developers: section('Developer guide'),
+  reference: section('CLI reference', 'MCP', 'HTTP API', 'Troubleshooting', 'benchmarks/index', 'About'),
 };
 
 export default sidebars;

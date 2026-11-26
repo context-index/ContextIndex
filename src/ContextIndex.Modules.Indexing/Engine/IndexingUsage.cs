@@ -55,6 +55,17 @@ public static class IndexingUsage
         else if (plugin) Count(services, "indexing.embedding-scheduler.plugin");
     }
 
+    /// <summary>A stage on a device pool: its size, the device kinds that worked, and refused or failed devices (no names, no ids).</summary>
+    public static void DevicePool(IServiceProvider? services, IReadOnlyList<EmbeddingPoolDeviceOutcome> devices)
+    {
+        var worked = devices.Where(d => d.State == EmbeddingPoolDeviceStates.Active || d.Texts > 0).ToList();
+        Count(services, "indexing.device-pool.used");
+        Count(services, "indexing.device-pool.size." + (worked.Count switch { <= 1 => "1", 2 => "2", 3 => "3", _ => "4-plus" }));
+        foreach (var kind in worked.Select(d => d.Kind).Distinct(StringComparer.Ordinal).Where(k => k is "cpu" or "gpu" or "npu")) Count(services, "indexing.device-pool.with-" + kind);
+        if (devices.Any(d => d.State == EmbeddingPoolDeviceStates.Refused)) Count(services, "indexing.device-pool.device-refused");
+        if (devices.Any(d => d.State is EmbeddingPoolDeviceStates.Failed or EmbeddingPoolDeviceStates.Paused)) Count(services, "indexing.device-pool.device-failed");
+    }
+
     internal static string WorkerBucket(int workers) => workers switch { <= 1 => "1", <= 4 => "2-4", <= 8 => "5-8", <= 16 => "9-16", _ => "17-plus" };
 
     internal static string SessionBucket(int sessions) => sessions switch { <= 1 => "1", 2 => "2", <= 4 => "3-4", _ => "5-plus" };
@@ -77,6 +88,9 @@ public static class IndexingUsage
             "indexing.parse-workers.manual", "indexing.embedding-overlap.files", "indexing.embedding-overlap.after-files", "indexing.embedding-scope-skip",
             "indexing.embedding-sessions.auto", "indexing.embedding-sessions.manual", "indexing.vector-index.built",
             "indexing.vector-index.failed", "indexing.embedding-scheduler.plugin", "indexing.embedding-scheduler.fallback",
+            "indexing.device-pool.used", "indexing.device-pool.size.1", "indexing.device-pool.size.2", "indexing.device-pool.size.3", "indexing.device-pool.size.4-plus",
+            "indexing.device-pool.with-cpu", "indexing.device-pool.with-gpu", "indexing.device-pool.with-npu", "indexing.device-pool.device-refused",
+            "indexing.device-pool.device-failed",
         };
         string[] rates = ["lt1", "1-10", "10-100", "100-1000", "1000-plus"];
         names.AddRange(new[] { "1", "2-4", "5-8", "9-16", "17-plus" }.Select(b => "indexing.parse-workers." + b));

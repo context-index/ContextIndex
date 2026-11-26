@@ -1160,6 +1160,21 @@ Los objetos JSON de las solicitudes y respuestas de esta página. Los nombres de
 | `uuid` | cadena, admite null | no |  |
 | `pciAddress` | cadena, admite null | no |  |
 
+### `IndexDeviceProgress` {#schema-indexdeviceprogress}
+
+| Propiedad | Tipo | Obligatorio | Descripción |
+|---|---|---|---|
+| `id` | cadena | sí |  |
+| `label` | cadena | sí |  |
+| `kind` | cadena | sí |  |
+| `state` | cadena | sí |  |
+| `done` | entero (int64) | sí |  |
+| `perSecond` | número (double), admite null | sí |  |
+| `utilization` | número (double), admite null | sí |  |
+| `sessions` | entero (int32) | sí |  |
+| `note` | cadena, admite null | no |  |
+| `share` | número (double) | no |  |
+
 ### `IndexHealth` {#schema-indexhealth}
 
 | Propiedad | Tipo | Obligatorio | Descripción |
@@ -1243,6 +1258,7 @@ Los objetos JSON de las solicitudes y respuestas de esta página. Los nombres de
 | `queueDepth` | entero (int32) | no | Predeterminado: `0`. |
 | `unit` | cadena | no | Predeterminado: `items`. |
 | `workers` | matriz de [`IndexWorkerProgress`](#schema-indexworkerprogress) | no |  |
+| `devices` | matriz de [`IndexDeviceProgress`](#schema-indexdeviceprogress) | no |  |
 | `note` | cadena, admite null | no |  |
 | `queuedItems` | entero (int64) | no |  |
 | `queueDevice` | cadena, admite null | no |  |

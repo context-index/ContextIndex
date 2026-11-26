@@ -186,6 +186,16 @@ public static class EmbeddingCommands
         yield return Api.Send("embedding npu forget", "<model>", "Forget a model's NPU preparation and delete its compiled shapes (it runs on the GPU or the CPU again).",
             "DELETE /api/v1/admin/npu/models/{model}/preparation", ["npu.model-preparation-removed"], c => $"api/v1/admin/npu/models/{E(c.Argument(0, "model id"))}/preparation",
             confirm: c => $"Forget the NPU preparation of {c.Argument(0, "model id")}?");
+        yield return Api.Get("embedding device-pool", "", "Embedding device pools: the device-pool schedulers and their licence, the devices a local model can run on at once (CPU, GPUs, NPUs) with the last measured throughput, and the selection.",
+            "GET /api/v1/admin/embedding-device-pool", c => RemoteApi.Query("api/v1/admin/embedding-device-pool", ("profileId", c.Value("profile"))), null,
+            [CliOption.Text("profile", "<profile id>", "List the devices for this local profile's model (default: the default local profile).")]);
+        yield return Api.Send("embedding device-pool devices", "<all|id,id,...>", "Set the devices embedding device pools may use (all: every suitable device; else device ids such as cpu,gpu:pci:...).",
+            "PUT /api/v1/admin/embedding-device-pool/devices", ["indexing.embedding-device-pool-changed"], _ => "api/v1/admin/embedding-device-pool/devices",
+            c => new JsonObject
+            {
+                ["devices"] = c.Argument(0, "devices") is "all" ? null
+                    : new JsonArray([.. c.Argument(0, "devices").Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).Select(d => (JsonNode)JsonValue.Create(d))]),
+            });
     }
 
     private static Core.Security.AccessScope Admin => CliIdentity.Administrator;
