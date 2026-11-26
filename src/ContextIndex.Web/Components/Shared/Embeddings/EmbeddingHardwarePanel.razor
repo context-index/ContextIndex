@@ -220,6 +220,8 @@
                                                    InheritLabel="@InheritLabel(overview)" InheritedChoice="@overview.Default" Label="@L["EmbHwFor", context.DisplayName]" HideLabel="true"
                                                    Busy="@busy" TestId="embedding-profile-device"
                                                    OnChange="v => OnProfileChange.InvokeAsync((context.ProfileId, v))" />
+                            @* The model's hardware limits: the general ones, or its custom limits per device and NPU use. *@
+                            <ModelResourceLimits Kind="@ContextIndex.Core.Resources.ModelKinds.Embedding" Model="@context.Model" DisplayName="@context.DisplayName" />
                         </td>
                         <td class="ci-col-md"><EmbeddingPlacement Plan="context.Plan" Threads="overview.CpuThreads" TestId="embedding-planned" /></td>
                         <td>

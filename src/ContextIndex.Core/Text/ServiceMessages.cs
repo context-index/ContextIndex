@@ -129,6 +129,10 @@ public static class ServiceMessages
     public const string SettingsEmbeddingSessionsOrder = "The minimum number of model sessions must not exceed the maximum.";
     public const string SettingsEmbeddingSchedulerInvalid = "The embedding scheduler id is invalid: use core.default or the id of a plugin scheduler (lower-case letters and digits separated by '.', '-' or '/').";
     public const string SettingsEmbeddingSkipFolderInvalid = "'{0}' is not a valid folder name (a single name without slashes or wildcards).";
+    public const string SettingsTooManyDeviceLimits = "At most {0} per-device GPU limits.";
+    public const string SettingsModelLimitInvalid = "'{0}' is not a valid model setting (kind embedding or chat, a model id, device keys cpu, pci:..., uuid:... or name:... once each), or the model is listed twice.";
+    public const string SettingsTooManyModelLimits = "At most {0} models with custom hardware settings.";
+    public const string SettingsGpuDeviceKeyInvalid = "'{0}' is not a valid device key (pci:..., uuid:... or name:...), or the device is listed twice.";
     public const string ProfileIdRequired = "A profile id of 1-64 characters is required.";
     public const string ProfilePrefixTooLong = "The query and passage prefixes are limited to 256 characters each.";
     public const string ProfileProviderModelRequired = "Provider and model are required.";

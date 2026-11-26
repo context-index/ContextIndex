@@ -11,7 +11,9 @@ namespace ContextIndex.Modules.Monitoring.SystemResources;
 /// </summary>
 internal static partial class WindowsGpu
 {
-    internal sealed record Adapter(string Luid, double? Utilization, IReadOnlyList<GpuEngineMetrics> Engines, long? Dedicated, long? Shared);
+    /// <param name="ProcessUtilization">The busiest engine of the adapter counting only this process's work (ContextIndex's own share).</param>
+    internal sealed record Adapter(string Luid, double? Utilization, IReadOnlyList<GpuEngineMetrics> Engines, long? Dedicated, long? Shared,
+        double? ProcessUtilization = null);
 
     /// <summary>A parsed engine instance name: adapter, engine (physical adapter / engine index) and engine type code.</summary>
     internal readonly record struct EngineKey(string Luid, string Engine, string Type);
@@ -31,10 +33,13 @@ internal static partial class WindowsGpu
     }
 
     internal static List<Adapter> Aggregate(IEnumerable<(string Instance, double Value)> engines, IEnumerable<(string Instance, double Value)> dedicated,
-        IEnumerable<(string Instance, double Value)> shared, Dictionary<string, EngineKey?>? cache = null)
+        IEnumerable<(string Instance, double Value)> shared, Dictionary<string, EngineKey?>? cache = null, int? processId = null)
     {
         // (adapter, engine index) → (type, summed utilization over processes)
         var perEngine = new Dictionary<(string Luid, string Engine), (string Type, double Sum)>();
+        // (adapter, engine index) → this process's utilization (instances "pid_<id>_luid_…")
+        var ownPrefix = "pid_" + (processId ?? Environment.ProcessId).ToString(CultureInfo.InvariantCulture) + "_";
+        var ownEngine = new Dictionary<(string Luid, string Engine), double>();
         if (cache is { Count: > 20_000 }) cache.Clear();
         foreach (var (instance, value) in engines)
         {
@@ -44,6 +49,7 @@ internal static partial class WindowsGpu
             if (parsed is not { } engine) continue;
             var key = (engine.Luid, engine.Engine);
             perEngine[key] = perEngine.TryGetValue(key, out var current) ? (engine.Type, current.Sum + value) : (engine.Type, value);
+            if (instance.StartsWith(ownPrefix, StringComparison.Ordinal)) ownEngine[key] = ownEngine.GetValueOrDefault(key) + value;
         }
         var luids = new SortedSet<string>(StringComparer.Ordinal);
         foreach (var key in perEngine.Keys) luids.Add(key.Luid);
@@ -57,8 +63,10 @@ internal static partial class WindowsGpu
             var byType = mine.GroupBy(e => e.Type, StringComparer.Ordinal)
                 .Select(g => new GpuEngineMetrics(g.Key, Math.Round(Math.Min(100, g.Max(e => e.Sum)), 1)))
                 .OrderBy(e => TypeOrder(e.Type)).ThenBy(e => e.Type, StringComparer.Ordinal).ToList();
+            var own = ownEngine.Where(e => e.Key.Luid == luid).Select(e => e.Value).DefaultIfEmpty(0).Max();
             list.Add(new Adapter(luid, mine.Count == 0 ? null : Math.Round(Math.Min(100, mine.Max(e => e.Sum)), 1), byType,
-                dedicatedByLuid.TryGetValue(luid, out var d) ? d : null, sharedByLuid.TryGetValue(luid, out var s) ? s : null));
+                dedicatedByLuid.TryGetValue(luid, out var d) ? d : null, sharedByLuid.TryGetValue(luid, out var s) ? s : null,
+                mine.Count == 0 ? null : Math.Round(Math.Min(100, own), 1)));
         }
         return list;
     }

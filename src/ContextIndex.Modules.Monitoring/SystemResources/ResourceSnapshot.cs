@@ -228,6 +228,11 @@ public sealed record GpuMetrics
     public bool HasUtilization { get; init; } = true;
     /// <summary>Busiest engine (Windows, as Task Manager; Linux per-client engine times) or the driver's device-wide utilization.</summary>
     public double? UtilizationPercent { get; init; }
+    /// <summary>
+    /// The utilization caused by the ContextIndex process alone (its busiest engine on this device; Windows GPU counters), the share the GPU
+    /// limit controls. Null where the operating system does not report it per process.
+    /// </summary>
+    public double? ProcessUtilizationPercent { get; init; }
     /// <summary>Utilization per engine type (Windows): 3d, compute, copy, video-decode, video-encode, other.</summary>
     public IReadOnlyList<GpuEngineMetrics> Engines { get; init; } = [];
     /// <summary>Dedicated (video) memory in use and its size.</summary>

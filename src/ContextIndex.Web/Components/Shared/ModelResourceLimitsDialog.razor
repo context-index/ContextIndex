@@ -1,0 +1,178 @@
+@inherits AppComponentBase
+@using ContextIndex.Core.Resources
+@using ContextIndex.Core.Settings
+@using ContextIndex.Modules.Monitoring.SystemResources
+@inject ISettingsStore SettingsStore
+@* The dialog of a model's hardware limits (opened by ModelResourceLimits): by default the model uses the general hardware settings
+   (Administration → Settings → Resource limits), shown with their values; "Custom settings for this model" overrides the limit per device (the processor, each GPU and NPU) and
+   the use of the NPU. The NPU choice is enabled only when this model's runtime can really run on the NPU of this computer, otherwise a note
+   says why. Saving changes the system settings (audited as settings.updated with old → new). *@
+<Dialog Open="open" OpenChanged="OnOpenChanged" Title="@L["ResLimModelTitle", DisplayName]" Description="@L["ResLimModelHint"]" Size="DialogSize.Large"
+        TestId="model-hardware-limits-dialog">
+    <ChildContent>
+        @if (settings is null)
+        {
+            <IndexScan Block="true" Size="32" />
+        }
+        else
+        {
+            @* Literal catalog ids per host page (the parts inside nest below them). *@
+            @if (Kind == ModelKinds.Chat)
+            {
+                <div class="ci-stack" data-ui-id="admin.ai-models.hardware-limits.dialog">@Body</div>
+            }
+            else
+            {
+                <div class="ci-stack" data-ui-id="admin.models.hardware-tab.profiles.hardware-limits.dialog">@Body</div>
+            }
+        }
+    </ChildContent>
+    <Footer>
+        <Button Variant="ButtonVariant.Secondary" OnClick="() => OnOpenChanged(false)">@L["Cancel"]</Button>
+        <Button Variant="ButtonVariant.Primary" Icon="@Icons.Save" OnClick="SaveAsync" Loading="saving" Disabled="@(settings is null)"
+                data-testid="model-hardware-save" data-ui-id="@(UiId + ".save")">@L["Save"]</Button>
+    </Footer>
+</Dialog>
+
+@code {
+    /// <summary>The dialog's fields (inside the page-specific wrapper).</summary>
+    private RenderFragment Body => @<text>
+        <Checkbox Switch="true" Value="custom" ValueChanged="v => custom = v" Label="@L["ResLimModelCustom"]" Id="@(idPrefix + "-custom")"
+                  data-testid="model-hardware-custom" data-ui-id="@(UiId + ".custom")" />
+        <h3 class="ci-settings-sub">@L["ResLimModelDevices"]</h3>
+        <div class="ci-form-grid" style="--ci-min:220px">
+            @foreach (var row in Rows)
+            {
+                <NumberField TValue="int?" Value="@(custom ? Get(row.Key) : null)" ValueChanged="@(v => Set(row.Key, row.Name, v))" Label="@row.Name" Min="10" Max="100" Step="5"
+                             Suffix="%" Disabled="@(!custom)" Placeholder="@L["ResLimModelInheritedValue", Percent(row.Inherited)]" Id="@($"{idPrefix}-device-{row.Index}")"
+                             data-testid="model-hardware-device" data-ui-id="@(UiId + ".device-limit")" data-ui-key="@row.Key" />
+            }
+        </div>
+        <Select TValue="string" Value="@NpuChoice" ValueChanged="SetNpu" Label="@L["ResLimModelNpu"]"
+                Disabled="@(!custom || !NpuSupported)" Id="@(idPrefix + "-npu")" data-testid="model-hardware-npu" data-ui-id="@(UiId + ".npu")">
+            <SelectOption Value="@("inherit")">@L["ResLimModelNpuInherit", report?.UseNpu == true ? L["ResLimOn"] : L["ResLimOff"]]</SelectOption>
+            <SelectOption Value="@("on")">@L["ResLimOn"]</SelectOption>
+            <SelectOption Value="@("off")">@L["ResLimOff"]</SelectOption>
+        </Select>
+        @if (!NpuSupported)
+        {
+            <p class="ci-small ci-muted" data-testid="model-hardware-npu-note" data-reason="@Support?.Reason">@NpuNote</p>
+        }
+        @if (custom && Rows.Any(r => Get(r.Key) > ResourceLimits.WarningAbovePercent))
+        {
+            <Callout Tone="Tone.Error" Dense="true" Live="true" Title="@L["ResLimWarningTitle"]" data-testid="model-hardware-warning">@L["ResLimWarningText"]</Callout>
+        }
+    </text>;
+
+    /// <summary><c>embedding</c> or <c>chat</c>.</summary>
+    [Parameter, EditorRequired] public string Kind { get; set; } = ModelKinds.Embedding;
+    /// <summary>The model: an embedding profile's model id or a chat model's reference.</summary>
+    [Parameter, EditorRequired] public string Model { get; set; } = "";
+    [Parameter] public string DisplayName { get; set; } = "";
+    /// <summary>The catalog id of the button (the dialog's parts nest below it).</summary>
+    [Parameter, EditorRequired] public string UiId { get; set; } = "";
+    /// <summary>Raised when the dialog closes.</summary>
+    [Parameter] public EventCallback OnClosed { get; set; }
+
+    private readonly string idPrefix = UiIds.Next("mrl");
+    private bool open;
+    private bool saving;
+    private bool custom;
+    private bool? npu;
+    private SystemSettings? settings;
+    private ResourceLimitReport? report;
+    private List<GpuDeviceLimit> devices = [];
+
+    private ResourceFeature Feature => Kind == ModelKinds.Chat ? ResourceFeature.Chat : ResourceFeature.Embedding;
+
+    private NpuSupportStatus? Support => report?.NpuSupport?.FirstOrDefault(s => s.Kind == Kind);
+
+    private bool NpuSupported => Support?.Supported == true;
+
+    private void SetNpu(string? value) => npu = value switch { "on" => true, "off" => false, _ => null };
+
+    private string NpuChoice => npu switch { true => "on", false => "off", _ => "inherit" };
+
+    private string NpuNote => Support is not { } support ? L["ResLimNpuReason_no-npu"]
+        : support.Reason == NpuSupportReasons.NoNpu ? L["ResLimNpuNoNpu"]
+        : L["ResLimNpuUnavailableFor", L["ResLimNpuReason_" + support.Reason]] + (support.Detail is { } detail ? " " + detail : "");
+
+    private sealed record Row(int Index, string Key, string Name, int Inherited);
+
+    /// <summary>The processor, then every GPU and NPU of the server, each with the limit this model gets without custom settings.</summary>
+    private IReadOnlyList<Row> Rows
+    {
+        get
+        {
+            if (settings is null) return [];
+            var policy = ResourceLimitPolicy.From(settings);
+            var rows = new List<Row> { new(0, ResourceLimits.CpuDeviceKey, L["ResLimCpuDevice"], policy.CpuPercent(Feature, null)) };
+            foreach (var device in report?.Devices ?? [])
+            {
+                if (rows.Any(r => string.Equals(r.Key, device.StableKey, StringComparison.OrdinalIgnoreCase))) continue;
+                rows.Add(new Row(rows.Count, device.StableKey, device.Name, policy.GpuPercent(Feature, null, RefOf(device.StableKey, device.Name))));
+            }
+            foreach (var saved in devices.Where(d => rows.All(r => !string.Equals(r.Key, d.DeviceKey, StringComparison.OrdinalIgnoreCase))))
+                rows.Add(new Row(rows.Count, saved.DeviceKey, saved.Name ?? saved.DeviceKey, policy.GpuPercent(Feature, null, RefOf(saved.DeviceKey, saved.Name))));
+            return rows;
+        }
+    }
+
+    private static GpuDeviceRef RefOf(string key, string? name) => new(null,
+        key.StartsWith("pci:", StringComparison.Ordinal) ? key[4..] : null, key.StartsWith("uuid:", StringComparison.Ordinal) ? key[5..] : null,
+        key.StartsWith("name:", StringComparison.Ordinal) ? key[5..] : name);
+
+    private string Percent(int value) => value >= ResourceLimits.MaxPercent ? L["ResLimNoLimit"] : value + " %";
+
+    private int? Get(string key) => devices.FirstOrDefault(d => string.Equals(d.DeviceKey, key, StringComparison.OrdinalIgnoreCase))?.Percent;
+
+    private void Set(string key, string name, int? percent)
+    {
+        devices.RemoveAll(d => string.Equals(d.DeviceKey, key, StringComparison.OrdinalIgnoreCase));
+        if (percent is { } value) devices.Add(new GpuDeviceLimit { DeviceKey = key, Name = key == ResourceLimits.CpuDeviceKey ? null : name, Percent = value });
+    }
+
+    protected override Task OnInitializedAsync() => OpenAsync();
+
+    private async Task OnOpenChanged(bool value)
+    {
+        open = value;
+        if (!value) await OnClosed.InvokeAsync();
+    }
+
+    private async Task OpenAsync()
+    {
+        open = true;
+        settings = null;
+        await TryAsync(async () =>
+        {
+            await RequireAdministratorAsync();
+            // Both first, then shown together (the device list needs the report).
+            var loaded = await InBackgroundAsync(ct => SettingsStore.GetAsync(ct));
+            report = await WithServicesAsync((services, ct) => services.GetRequiredService<ResourceLimitStatusService>().GetAsync(ct));
+            settings = loaded;
+            var own = settings.ModelResourceLimits.FirstOrDefault(m => m.Kind == Kind && string.Equals(m.Model, Model, StringComparison.OrdinalIgnoreCase));
+            custom = own is not null;
+            npu = own?.UseNpu;
+            devices = own?.Devices.Select(d => d with { }).ToList() ?? [];
+        });
+    }
+
+    private async Task SaveAsync()
+    {
+        saving = true;
+        if (await TryAsync(async () =>
+            {
+                var actor = (await RequireAdministratorAsync()).DisplayName;
+                // The latest stored settings, with only this model's entry replaced (other changes made meanwhile are kept).
+                var value = await InBackgroundAsync(ct => SettingsStore.GetAsync(ct));
+                value.ModelResourceLimits.RemoveAll(m => m.Kind == Kind && string.Equals(m.Model, Model, StringComparison.OrdinalIgnoreCase));
+                if (custom) value.ModelResourceLimits.Add(new ModelResourceLimit { Kind = Kind, Model = Model, UseNpu = NpuSupported ? npu : null, Devices = [.. devices] });
+                await SettingsStore.SaveAsync(value, actor, Aborted);
+            }, L["ResLimModelSaved"]))
+        {
+            await OnOpenChanged(false);
+        }
+        saving = false;
+    }
+}

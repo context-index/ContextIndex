@@ -2,6 +2,7 @@ using ContextIndex.Core.Indexing;
 using ContextIndex.Core.Knowledge;
 using ContextIndex.Core.Plugins;
 using ContextIndex.Core.Projects;
+using ContextIndex.Core.Resources;
 using ContextIndex.Core.Security;
 using ContextIndex.Core.Settings;
 using ContextIndex.Core.Storage;
@@ -88,7 +89,12 @@ public sealed class IndexingPipeline(
             }
             // The project's overrides of the parallelism (null: the global setting).
             var settings = PipelineConfig.WithProjectOverrides(await settingsStore.GetAsync(cancellationToken), project);
+            // The project's resource limits reach the parse workers, the embedding provider and its GPU budget through the ambient scope (it flows
+            // into the embedding task started below). A project CPU limit lowers its parse workers; the indexing CPU budget shared by all runs applies.
+            using var limits = ResourceLimitScope.Enter(project.Id, project.GpuLimitPercent, project.CpuLimitPercent);
             var config = PipelineConfig.From(settings);
+            if (project.CpuLimitPercent is { } projectCpu)
+                config = config with { ParseWorkers = Math.Min(config.ParseWorkers, ResourceLimits.ThreadsFor(projectCpu, Environment.ProcessorCount)) };
             state.PersistInterval = TimeSpan.FromSeconds(Math.Clamp(settings.IndexingProgressPersistSeconds, 2, 300));
             persistTask = Task.Run(() => PersistProgressLoopAsync(state, stages.Token), CancellationToken.None);
             using var breaker = analyzers.BeginRun();
@@ -549,11 +555,17 @@ public sealed class IndexingPipeline(
             if (bytes is null)
                 return FileOutcome.Failed(entry, "read", context.Connector.Id, $"Could not read file: {readError?.Message}", readAttempts);
 
-            var decoded = TextDecoder.Decode(bytes);
+            DecodedText decoded;
+            string contentHash;
+            // Synchronous CPU work at background priority (restored on the same thread before the next await).
+            using (BackgroundPriority.Enter())
+            {
+                decoded = TextDecoder.Decode(bytes);
+                contentHash = decoded.Outcome == DecodeOutcome.Text ? EmbeddingText.Sha256Hex(decoded.Content) : "";
+            }
             if (decoded.Outcome != DecodeOutcome.Text)
                 return FileOutcome.Skipped(entry, existing, decoded.Outcome == DecodeOutcome.Binary ? "Skipped binary file." : "Skipped generated file.");
 
-            var contentHash = EmbeddingText.Sha256Hex(decoded.Content);
             if (existing is not null && !run.FullRebuild && existing.ContentHash == contentHash && existing.AnalyzerFingerprint == fingerprint)
                 return FileOutcome.Unchanged(entry, existing, revisionUpdate: true);
 
@@ -580,7 +592,10 @@ public sealed class IndexingPipeline(
             };
             var file = new SourceFile(entry.RelativePath, System.IO.Path.GetExtension(entry.RelativePath).ToLowerInvariant(), decoded.Content, folder.Kind);
             var parseStarted = System.Diagnostics.Stopwatch.GetTimestamp();
-            var analysis = await analyzers.AnalyzeAsync(analysisContext, file, cancellationToken);
+            Task<DocumentAnalysis> analyzing;
+            // The analyzers' synchronous work (most of them complete synchronously) runs at background priority.
+            using (BackgroundPriority.Enter()) analyzing = analyzers.AnalyzeAsync(analysisContext, file, cancellationToken);
+            var analysis = await analyzing;
             var diagnostics = analysis.Diagnostics.Where(d => d.Severity >= DiagnosticSeverity.Warning).Take(20).ToList();
             if (analyzers.WasRefused(analysis))
             {
@@ -590,8 +605,10 @@ public sealed class IndexingPipeline(
                 fingerprint = AnalyzerRegistry.RefusedFingerprint(fingerprint);
             }
 
-            var write = DocumentBuilder.Build(context.Project.Id, folder, entry, context.Revision, decoded.Content, contentHash, analysis,
-                fingerprint, existing?.Id, context.Settings.ChunkTargetCharacters, context.Settings.ChunkMaxCharacters);
+            DocumentWrite write;
+            using (BackgroundPriority.Enter())
+                write = DocumentBuilder.Build(context.Project.Id, folder, entry, context.Revision, decoded.Content, contentHash, analysis,
+                    fingerprint, existing?.Id, context.Settings.ChunkTargetCharacters, context.Settings.ChunkMaxCharacters);
             state.AddParse(System.Diagnostics.Stopwatch.GetElapsedTime(parseStarted));
             return FileOutcome.Analyzed(entry, existing, write, descriptor, previousVersion, previousComplete, diagnostics);
         }

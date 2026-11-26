@@ -1,0 +1,9 @@
+.ci-reslim-devices { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 12px; }
+.ci-reslim-device { display: flex; flex-direction: column; gap: 10px; padding: 12px 14px; border: 1px solid var(--ci-border); border-radius: var(--ci-radius-lg); background: var(--ci-surface-2); min-width: 0; }
+.ci-reslim-device-head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-width: 0; }
+.ci-reslim-device-name { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; color: var(--ci-text-strong); }
+.ci-reslim-device-body { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.ci-reslim-device-body .ci-mono { overflow-wrap: anywhere; margin: 0; }
+.ci-reslim-facts { margin: 0; }
+.ci-reslim-warnings { margin: 0 0 6px; padding-inline-start: 18px; }
+.ci-settings-sub { font-size: var(--ci-text-base); margin-top: 6px; }

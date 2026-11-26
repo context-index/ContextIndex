@@ -6408,4 +6408,86 @@
   <data name="Svc_StorageCleanupUnknown" xml:space="preserve"><value>'{0}' is not a leftover database of this installation (any more). Refresh the list.</value></data>
   <data name="Svc_StorageCleanupPostgresUnchecked" xml:space="preserve"><value>The PostgreSQL server could not be checked for leftover project databases; see the server log.</value></data>
   <data name="Svc_StorageCleanupPostgresPartial" xml:space="preserve"><value>Some PostgreSQL project databases could not be checked; see the server log.</value></data>
+  <data name="ResLimTitle" xml:space="preserve"><value>Resource limits</value></data>
+  <data name="ResLimHint" xml:space="preserve"><value>How much of the processors, GPUs and NPUs ContextIndex may use, so the rest of the computer stays responsive while it indexes or answers.</value></data>
+  <data name="ResLimExplainTitle" xml:space="preserve"><value>What a limit means</value></data>
+  <data name="ResLimExplainGpu" xml:space="preserve"><value>GPU limit: the share of time ContextIndex's own work may keep a GPU or NPU busy. ContextIndex pauses between embedding batches and chat tokens to stay below it, so 80 % leaves at least a fifth of the device's time to the desktop and other applications. It cannot limit other applications, and no driver offers a cap that works for every vendor: ContextIndex keeps the limit itself and corrects it with the measured use where the operating system reports it (on Windows also ContextIndex's own share).</value></data>
+  <data name="ResLimExplainCpu" xml:space="preserve"><value>CPU limit: the share of the processor threads a feature's worker threads may keep busy; below 100 % one thread always stays free. Search queries and the web interface are never limited.</value></data>
+  <data name="ResLimSystem" xml:space="preserve"><value>System default</value></data>
+  <data name="ResLimGpu" xml:space="preserve"><value>GPU limit</value></data>
+  <data name="ResLimCpu" xml:space="preserve"><value>CPU limit</value></data>
+  <data name="ResLimCpuHint" xml:space="preserve"><value>For every feature without its own value.</value></data>
+  <data name="ResLimBackgroundPriority" xml:space="preserve"><value>Run background work at low priority</value></data>
+  <data name="ResLimBackgroundPriorityHint" xml:space="preserve"><value>Indexing and embedding run below normal CPU priority, and on Windows ContextIndex's GPU work is scheduled below normal: the desktop and other applications go first, idle capacity is still used.</value></data>
+  <data name="ResLimFeatures" xml:space="preserve"><value>Per feature</value></data>
+  <data name="ResLimFeaturesHint" xml:space="preserve"><value>Empty fields use the system default.</value></data>
+  <data name="ResLimEmbeddingGpu" xml:space="preserve"><value>Embedding GPU limit</value></data>
+  <data name="ResLimEmbeddingGpuHint" xml:space="preserve"><value>Embedding of indexing runs and vector-space builds. Search queries are not limited.</value></data>
+  <data name="ResLimEmbeddingCpu" xml:space="preserve"><value>Embedding CPU limit</value></data>
+  <data name="ResLimEmbeddingCpuHint" xml:space="preserve"><value>Embedding on the processor; the indexing CPU limit applies as well.</value></data>
+  <data name="ResLimChatGpu" xml:space="preserve"><value>Chat GPU limit</value></data>
+  <data name="ResLimChatGpuHint" xml:space="preserve"><value>Answers of local chat models: a lower limit makes answers appear more slowly.</value></data>
+  <data name="ResLimChatCpu" xml:space="preserve"><value>Chat CPU limit</value></data>
+  <data name="ResLimChatCpuHint" xml:space="preserve"><value>Generation threads of local chat models.</value></data>
+  <data name="ResLimInherited" xml:space="preserve"><value>Inherited: {0}</value></data>
+  <data name="ResLimNoLimit" xml:space="preserve"><value>no limit</value></data>
+  <data name="ResLimDeviceLimit" xml:space="preserve"><value>Device limit</value></data>
+  <data name="ResLimDeviceMissing" xml:space="preserve"><value>Not present</value></data>
+  <data name="ResLimDeviceMissingHint" xml:space="preserve"><value>This device is not present now; its limit applies when it is back. Clear the field to remove the limit.</value></data>
+  <data name="ResLimDeviceKeyHint" xml:space="preserve"><value>The device's stable identity, under which its limit is stored.</value></data>
+  <data name="ResLimUtilization" xml:space="preserve"><value>Utilization (all applications)</value></data>
+  <data name="ResLimOwnShare" xml:space="preserve"><value>ContextIndex's share</value></data>
+  <data name="ResLimWaited" xml:space="preserve"><value>Waited for the limit (last minute)</value></data>
+  <data name="ResLimSeconds" xml:space="preserve"><value>{0} s</value></data>
+  <data name="ResLimTimed" xml:space="preserve"><value>{0} (timed)</value></data>
+  <data name="ResLimNotUsed" xml:space="preserve"><value>Not used</value></data>
+  <data name="ResLimNotReported" xml:space="preserve"><value>Not reported</value></data>
+  <data name="ResLimThrottled" xml:space="preserve"><value>Limited</value></data>
+  <data name="ResLimNoDevices" xml:space="preserve"><value>No GPU or NPU found</value></data>
+  <data name="ResLimNoDevicesHint" xml:space="preserve"><value>The GPU limits apply as soon as ContextIndex uses a GPU or NPU. The CPU limits always apply.</value></data>
+  <data name="ResLimWarningTitle" xml:space="preserve"><value>Above the recommended 80 %</value></data>
+  <data name="ResLimWarningText" xml:space="preserve"><value>While ContextIndex works at these limits, other applications, the desktop and this page can become slow or stutter.</value></data>
+  <data name="ResLimGpuPriority" xml:space="preserve"><value>GPU scheduling priority of ContextIndex: {0}.</value></data>
+  <data name="ResLimPriorityBelowNormal" xml:space="preserve"><value>below normal</value></data>
+  <data name="ResLimPriorityNormal" xml:space="preserve"><value>normal</value></data>
+  <data name="ResLimProjectTitle" xml:space="preserve"><value>Resource limits (this project)</value></data>
+  <data name="ResLimProjectHint" xml:space="preserve"><value>Limits of this project's indexing runs. Empty fields use the limits under Administration → Settings → Resource limits.</value></data>
+  <data name="ResLimProjectCpuHint" xml:space="preserve"><value>Lowers this project's workers; the indexing CPU limit shared by all runs still applies.</value></data>
+  <data name="ResLimProjectWarning" xml:space="preserve"><value>While this project is indexed, other applications, the desktop and this page can become slow or stutter.</value></data>
+  <data name="Svc_SettingsTooManyDeviceLimits" xml:space="preserve"><value>At most {0} per-device GPU limits.</value></data>
+  <data name="Svc_SettingsGpuDeviceKeyInvalid" xml:space="preserve"><value>'{0}' is not a valid device key (pci:..., uuid:... or name:...), or the device is listed twice.</value></data>
+  <data name="ResLimIndexingCpu" xml:space="preserve"><value>Indexing: CPU limit {0} (set under Indexing defaults; its own default is 50 %).</value></data>
+  <data name="ResLimHardware" xml:space="preserve"><value>General hardware settings</value></data>
+  <data name="ResLimHardwareHint" xml:space="preserve"><value>The limit of each device: the processor, every GPU and every NPU, 80 % by default. A feature's, a model's or a project's own limit takes precedence.</value></data>
+  <data name="ResLimGpuDefaultHint" xml:space="preserve"><value>For every GPU and NPU without its own limit below. 100 % = no limit.</value></data>
+  <data name="ResLimCpuDevice" xml:space="preserve"><value>Processor (CPU)</value></data>
+  <data name="ResLimThreads" xml:space="preserve"><value>{0, plural, one {# thread} other {# threads}}</value></data>
+  <data name="ResLimExplainScope2" xml:space="preserve"><value>The most specific limit wins: a project's limit, then a model's custom settings, then the feature's limit, then the device's general limit, then the system default. 100 % means no limit: work finishes sooner, but the computer can become slow meanwhile.</value></data>
+  <data name="ResLimProjectGpuHint2" xml:space="preserve"><value>Embedding of this project's runs, on every device; it takes precedence over the general, feature and model limits.</value></data>
+  <data name="ResLimNpu" xml:space="preserve"><value>Use the NPU</value></data>
+  <data name="ResLimNpuHint" xml:space="preserve"><value>Models that can run on the NPU use it by default, which leaves the GPU and the processor free. A model's custom settings can switch it off (or on) for that model.</value></data>
+  <data name="ResLimNpuNoNpu" xml:space="preserve"><value>Unavailable: this computer has no NPU.</value></data>
+  <data name="ResLimNpuEmbedding" xml:space="preserve"><value>Embedding models</value></data>
+  <data name="ResLimNpuChat" xml:space="preserve"><value>Chat models</value></data>
+  <data name="ResLimNpuUnavailableFor" xml:space="preserve"><value>Unavailable for this model: {0}</value></data>
+  <data name="ResLimNpuReason_supported" xml:space="preserve"><value>can use the NPU.</value></data>
+  <data name="ResLimNpuReason_no-npu" xml:space="preserve"><value>this computer has no NPU.</value></data>
+  <data name="ResLimNpuReason_no-onnx-npu-provider" xml:space="preserve"><value>not possible yet: the ONNX Runtime of this build has no execution provider for NPUs (QNN, OpenVINO or VitisAI), and DirectML reaches GPUs only.</value></data>
+  <data name="ResLimNpuReason_onnx-npu-provider-not-used" xml:space="preserve"><value>not possible yet: ContextIndex does not place embedding models on the NPU execution provider of this build yet.</value></data>
+  <data name="ResLimNpuReason_no-llama-npu-backend" xml:space="preserve"><value>not possible: llama.cpp, the chat runtime, has no backend for NPUs (it runs on the processor and on GPUs through Vulkan or CUDA).</value></data>
+  <data name="ResLimNpuReason_remote" xml:space="preserve"><value>the model runs on a server, not on this computer.</value></data>
+  <data name="ResLimModelButton" xml:space="preserve"><value>Hardware limits</value></data>
+  <data name="ResLimModelButtonCustom" xml:space="preserve"><value>Hardware limits: custom</value></data>
+  <data name="ResLimModelTitle" xml:space="preserve"><value>Hardware limits: {0}</value></data>
+  <data name="ResLimModelHint" xml:space="preserve"><value>By default this model uses the general hardware settings (Administration → Settings → Resource limits); their values are shown in the empty fields. Custom settings apply to this model only; a project's limit still takes precedence for its indexing runs.</value></data>
+  <data name="ResLimModelCustom" xml:space="preserve"><value>Custom settings for this model</value></data>
+  <data name="ResLimModelDevices" xml:space="preserve"><value>Limit per device</value></data>
+  <data name="ResLimModelInheritedValue" xml:space="preserve"><value>General: {0}</value></data>
+  <data name="ResLimModelNpu" xml:space="preserve"><value>Use the NPU for this model</value></data>
+  <data name="ResLimModelNpuInherit" xml:space="preserve"><value>As in the general settings ({0})</value></data>
+  <data name="ResLimModelSaved" xml:space="preserve"><value>Hardware limits saved.</value></data>
+  <data name="ResLimOn" xml:space="preserve"><value>on</value></data>
+  <data name="ResLimOff" xml:space="preserve"><value>off</value></data>
+  <data name="Svc_SettingsModelLimitInvalid" xml:space="preserve"><value>'{0}' is not a valid model setting (kind embedding or chat, a model id, device keys cpu, pci:..., uuid:... or name:... once each), or the model is listed twice.</value></data>
+  <data name="Svc_SettingsTooManyModelLimits" xml:space="preserve"><value>At most {0} models with custom hardware settings.</value></data>
 </root>
