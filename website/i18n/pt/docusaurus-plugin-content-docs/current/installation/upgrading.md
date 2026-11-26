@@ -62,9 +62,29 @@ As **bases de dados de projetos** seguem as mesmas regras quando são abertas: u
 `AutomaticUpgrade=Always`), cada uma numa única transação. Uma base de dados de projeto de uma versão mais recente torna indisponível apenas esse projeto; nunca
 é modificada.
 
+### Versão 4 do esquema de conhecimento: pesquisas mais rápidas em projetos grandes {#knowledge-schema-version-4}
+
+A versão 4 do esquema de conhecimento é a atual. Acrescenta a cada base de dados de projeto (e às tabelas de conhecimento partilhadas da
+base de dados de gestão) os índices de que os projetos grandes precisam para pesquisas rápidas:
+
+- `ix_kn_entities_name_rank` (SQLite e PostgreSQL): as pesquisas de entidades por nome (`find_entities`, a pesquisa de entidades da API,
+  da CLI e do chat) fazem a correspondência e a classificação dos candidatos no índice e leem apenas as entidades que devolvem. Num projeto
+  com 900 000 entidades, uma pesquisa deixa de ler todas as entidades.
+- `ix_kn_chunks_document_hash` (SQLite): uma pesquisa semântica ou híbrida com filtros de documentos (tipos, prefixo de caminho, ramo)
+  encontra os fragmentos que passam os filtros sem ler o respetivo texto.
+- `ix_kn_entities_name_trgm` (PostgreSQL, onde a extensão `pg_trgm` pode ser criada; é um dos módulos contrib padrão do PostgreSQL): as
+  pesquisas de subcadeias em nomes de entidades utilizam um índice de trigramas. Sem a extensão, ou sem permissão para a criar, o passo é
+  concluído na mesma e as pesquisas por nome percorrem os nomes como antes.
+
+O passo **apenas acrescenta índices** e não altera dados: as bases de dados SQLite são atualizadas sem cópia de segurança e as bases de
+dados de projetos PostgreSQL sem `--confirm-backup` (também com a predefinição `AutomaticUpgrade=Safe`). Os índices são criados uma única
+vez, quando a nova versão abre uma base de dados de projeto: segundos em projetos pequenos, cerca de um minuto num projeto com
+500 000 fragmentos. Até uma base de dados ser atualizada (o servidor MCP stdio nunca atualiza), as pesquisas funcionam como antes, apenas
+mais lentamente.
+
 ### Versão 3 do esquema de conhecimento: estatísticas de projetos mais rápidas {#knowledge-schema-version-3}
 
-A versão 3 do esquema de conhecimento é a atual. Acrescenta dois índices a cada base de dados de projeto (e às tabelas de conhecimento
+A versão 3 do esquema de conhecimento acrescenta dois índices a cada base de dados de projeto (e às tabelas de conhecimento
 partilhadas da base de dados de gestão), e as estatísticas dos projetos (documentos por tipo com o respetivo tamanho, relações por grau de
 certeza) passam a ser lidas destes índices em vez das linhas das tabelas: num projeto com um milhão de relações, a página *Indexação*, a
 Vista geral e as listas de projetos deixam de esperar dezenas de segundos por estas contagens.

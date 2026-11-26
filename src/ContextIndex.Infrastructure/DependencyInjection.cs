@@ -291,8 +291,9 @@ public static class DependencyInjection
                 : IndexingOptions.DefaultMaxConcurrentRuns;
         }, enableBackgroundService: host == ContextIndexHostKind.Web);
         services.AddKnowledgeModule();
-        // The web host prepares the first search in the background after it started (ContextIndex:Search:WarmUp).
-        if (host == ContextIndexHostKind.Web)
+        // The web host and the stdio MCP server (started by a coding agent at the beginning of a session) prepare the first search in the
+        // background after they started (ContextIndex:Search:WarmUp): read-only, it loads the databases, the model and the vectors.
+        if (host is ContextIndexHostKind.Web or ContextIndexHostKind.McpStdio)
         {
             services.AddSingleton<Search.SearchWarmupService>();
             services.AddHostedService(sp => sp.GetRequiredService<Search.SearchWarmupService>());

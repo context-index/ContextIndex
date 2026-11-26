@@ -62,9 +62,29 @@ Les **bases de données de projet** suivent les mêmes règles à leur ouverture
 `AutomaticUpgrade=Always`), chacune dans une seule transaction. Une base de données de projet d'une version plus récente rend uniquement ce projet indisponible ; elle
 n'est jamais modifiée.
 
+### Version 4 du schéma de connaissances : recherches plus rapides sur les grands projets {#knowledge-schema-version-4}
+
+La version actuelle du schéma de connaissances est la version 4. Elle ajoute à chaque base de données de projet (et aux tables de
+connaissances partagées de la base de données de gestion) les index dont les grands projets ont besoin pour des recherches rapides :
+
+- `ix_kn_entities_name_rank` (SQLite et PostgreSQL) : les recherches d'entités par nom (`find_entities`, la recherche d'entités de l'API,
+  de la CLI et du chat) comparent et classent leurs candidats dans l'index et ne lisent que les entités qu'elles renvoient. Sur un projet
+  comptant 900 000 entités, une recherche ne lit plus chaque entité.
+- `ix_kn_chunks_document_hash` (SQLite) : une recherche sémantique ou hybride avec des filtres de documents (types, préfixe de chemin,
+  branche) trouve les fragments qui les satisfont sans lire leur texte.
+- `ix_kn_entities_name_trgm` (PostgreSQL, là où l'extension `pg_trgm` peut être créée ; c'est l'un des modules contrib standard de
+  PostgreSQL) : les recherches de sous-chaînes dans les noms d'entité utilisent un index de trigrammes. Sans l'extension, ou sans le droit
+  de la créer, l'étape réussit quand même et les recherches par nom parcourent les noms comme auparavant.
+
+L'étape **ajoute uniquement des index** et ne modifie aucune donnée : les bases SQLite sont mises à niveau sans copie de sauvegarde, les
+bases de données de projet PostgreSQL sans `--confirm-backup` (y compris avec la valeur par défaut `AutomaticUpgrade=Safe`). Les index sont
+construits une seule fois, lorsque la nouvelle version ouvre une base de données de projet : quelques secondes pour les petits projets,
+environ une minute pour un projet comptant 500 000 fragments. Tant qu'une base de données n'est pas mise à niveau (le serveur MCP
+stdio ne fait jamais de mise à niveau), les recherches fonctionnent comme avant, seulement plus lentement.
+
 ### Version 3 du schéma de connaissances : statistiques de projet plus rapides {#knowledge-schema-version-3}
 
-La version actuelle du schéma de connaissances est la version 3. Elle ajoute deux index à chaque base de données de projet (et aux tables
+La version 3 du schéma de connaissances ajoute deux index à chaque base de données de projet (et aux tables
 de connaissances partagées de la base de données de gestion), et les statistiques des projets (documents par type avec leur taille,
 relations par degré de certitude) sont lues dans ces index au lieu des lignes des tables : sur un projet comptant un million de relations,
 la page *Indexation*, la vue d'ensemble et les listes de projets n'attendent plus des dizaines de secondes ces décomptes.

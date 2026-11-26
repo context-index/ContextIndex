@@ -1175,7 +1175,7 @@ The stored chat model events (loads, unloads, failures, placement), newest first
 | Name | In | Type | Required | Default | Description |
 |---|---|---|---|---|---|
 | `model` | query | string | no |  | Only this chat model (model id). |
-| `kind` | query | string | no |  | Document kinds to include (repeat for several), for example markdown, csharp, sql, typescript, yaml.<br/>Common values:<br/>- `markdown`: Markdown documentation<br/>- `csharp`: C# source files<br/>- `sql`: SQL scripts and schemas<br/>- `typescript`: TypeScript source files |
+| `kind` | query | string | no |  | Document kinds to include (repeat for several), for example markdown, csharp, sql, typescript, yaml, or a group: documentation (docs), code, schema, configuration. The kind comes from the file, also in folders indexed as code.<br/>Common values:<br/>- `documentation`: Documentation of every format (markdown, text, html, svg, mermaid)<br/>- `code`: Source code of every language except SQL<br/>- `markdown`: Markdown documentation<br/>- `csharp`: C# source files<br/>- `sql`: SQL scripts and schemas<br/>- `typescript`: TypeScript source files |
 | `from` | query | string (date-time) | no |  | Start of the time window (ISO 8601, UTC recommended). |
 | `to` | query | string (date-time) | no |  | End of the time window (ISO 8601); default now. |
 | `page` | query | integer (int32) | no | `1` | Result page, starting at 1.<br/>Range: 1 to the server limit. |

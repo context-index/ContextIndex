@@ -61,9 +61,28 @@ Ayar anahtarı `ContextIndex:Database:Migrations:AutomaticUpgrade` (ortam deği�
 `AutomaticUpgrade=Always` ile); her veritabanı tek bir işlem içinde yükseltilir. Daha yeni bir sürümün proje veritabanı yalnızca o projeyi kullanılamaz duruma getirir;
 hiçbir zaman değiştirilmez.
 
+### Bilgi şeması sürüm 4: büyük projelerde daha hızlı aramalar {#knowledge-schema-version-4}
+
+Bilgi şemasının güncel sürümü 4'tür. Her proje veritabanına (ve yönetim veritabanının paylaşılan bilgi tablolarına) büyük projelerin
+hızlı aramalar için ihtiyaç duyduğu dizinleri ekler:
+
+- `ix_kn_entities_name_rank` (SQLite ve PostgreSQL): ada göre varlık aramaları (`find_entities`; API, CLI ve sohbetteki varlık araması)
+  adaylarını dizin içinde eşleştirir ve sıralar, yalnızca döndürdükleri varlıkları okur. 900.000 varlığı olan bir projede bir arama artık
+  her varlığı okumaz.
+- `ix_kn_chunks_document_hash` (SQLite): belge filtreleri (türler, yol öneki, dal) içeren anlamsal veya hibrit bir arama, filtreleri
+  geçen parçaları metinlerini okumadan bulur.
+- `ix_kn_entities_name_trgm` (PostgreSQL, `pg_trgm` uzantısının oluşturulabildiği yerlerde; bu uzantı PostgreSQL'in standart contrib
+  modüllerinden biridir): varlık adlarında alt dize aramaları bir trigram dizini kullanır. Uzantı yoksa veya onu oluşturma yetkisi yoksa
+  adım yine başarılı olur ve ad aramaları adları eskisi gibi tarar.
+
+Bu adım **yalnızca dizin ekler** ve hiçbir veriyi değiştirmez: SQLite veritabanları yedek kopya olmadan, PostgreSQL proje veritabanları
+`--confirm-backup` olmadan yükseltilir (varsayılan `AutomaticUpgrade=Safe` ayarıyla da). Dizinler, yeni sürüm bir proje veritabanını
+açtığında bir kez oluşturulur: küçük projelerde saniyeler, 500.000 parçalı bir projede yaklaşık bir dakika sürer. Bir veritabanı
+yükseltilene kadar (stdio MCP sunucusu hiçbir zaman yükseltme yapmaz) aramalar eskisi gibi çalışır, yalnızca daha yavaştır.
+
 ### Bilgi şeması sürüm 3: daha hızlı proje istatistikleri {#knowledge-schema-version-3}
 
-Bilgi şemasının güncel sürümü 3'tür. Her proje veritabanına (ve yönetim veritabanının paylaşılan bilgi tablolarına) iki dizin ekler; proje
+Bilgi şemasının sürüm 3'ü her proje veritabanına (ve yönetim veritabanının paylaşılan bilgi tablolarına) iki dizin ekler; proje
 istatistikleri (türe göre belgeler ve boyutları, kesinlik derecesine göre ilişkiler) artık tablo satırlarından değil bu dizinlerden okunur:
 bir milyon ilişkisi olan bir projede *Dizinleme* sayfası, Genel Bakış ve proje listeleri bu sayılar için artık onlarca saniye beklemez.
 

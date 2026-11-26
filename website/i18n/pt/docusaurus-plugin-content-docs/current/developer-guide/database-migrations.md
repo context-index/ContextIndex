@@ -11,7 +11,14 @@ um deles. A forma como os operadores aplicam uma atualização está descrita em
 | **Esquema de gestão** | A base de dados de gestão (utilizadores, projetos, execuções, definições, OAuth, auditoria, …) | Migrações do EF Core, um conjunto por fornecedor | `src/ContextIndex.Infrastructure/Persistence` (`ContextIndexDbContext`), `src/ContextIndex.Infrastructure.Sqlite/Migrations`, `src/ContextIndex.Infrastructure.PostgreSql/Migrations` |
 | **Esquema de conhecimento** | Cada base de dados de projeto e as tabelas `kn_*` partilhadas da base de dados de gestão | `kn_meta.schema_version` e passos de atualização | `SqliteKnowledgeSchema`, `PostgresKnowledgeSchema`, os respetivos `…KnowledgeSchemaManager`, `KnowledgeSchemaVersion` (`src/ContextIndex.Infrastructure/Storage/ProjectStorageProvisioner.cs`) |
 
-A versão 1 do esquema de conhecimento é a atual; ainda não existe nenhum passo de atualização do conhecimento. O mecanismo é exercitado por testes com um passo de teste
+A versão 4 do esquema de conhecimento é a atual. O passo da versão 1 para a 2 acrescenta ao PostgreSQL o índice de palavras-chave com a
+tokenização e o BM25 do armazenamento SQLite (`kn_chunks.search_vector`); as bases de dados SQLite apenas registam a nova versão, sem cópia
+de segurança, porque nada mais muda. O passo da versão 2 para a 3 acrescenta, em ambos os fornecedores, dois índices de cobertura para as
+estatísticas dos projetos; um passo que apenas acrescenta índices declara `RequiresBackup: false`, pelo que o SQLite não faz cópia de
+segurança e o PostgreSQL não precisa de uma cópia de segurança confirmada para ele. O passo da versão 3 para a 4 acrescenta índices para
+pesquisas em projetos grandes: o índice classificado de nomes de entidades em ambos os fornecedores, o índice de hashes de fragmentos do
+SQLite para pesquisas semânticas filtradas e, onde a extensão `pg_trgm` pode ser criada, o índice de trigramas de nomes de entidades do
+PostgreSQL (sem ela, o passo é concluído na mesma). O mecanismo é também exercitado por testes com um passo de teste
 (`KnowledgeSchemaUpgradeTests`).
 
 ## Quem aplica as migrações {#who-applies-migrations}

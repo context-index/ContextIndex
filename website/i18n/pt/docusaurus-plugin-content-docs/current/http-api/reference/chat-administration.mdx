@@ -1175,7 +1175,7 @@ Os eventos de modelos de chat guardados (carregamentos, descarregamentos, falhas
 | Nome | Localização | Tipo | Obrigatório | Predefinição | Descrição |
 |---|---|---|---|---|---|
 | `model` | consulta | cadeia de caracteres | não |  | Apenas este modelo de chat (ID do modelo). |
-| `kind` | consulta | cadeia de caracteres | não |  | Tipos de documento a incluir (repita para vários), por exemplo markdown, csharp, sql, typescript, yaml.<br/>Valores comuns:<br/>- `markdown`: Documentação Markdown<br/>- `csharp`: Ficheiros de código-fonte C#<br/>- `sql`: Scripts e esquemas SQL<br/>- `typescript`: Ficheiros de código-fonte TypeScript |
+| `kind` | consulta | cadeia de caracteres | não |  | Tipos de documento a incluir (repita para vários), por exemplo markdown, csharp, sql, typescript, yaml, ou um grupo: documentation (docs), code, schema, configuration. O tipo vem do arquivo, também em pastas indexadas como código.<br/>Valores comuns:<br/>- `documentation`: Documentação em qualquer formato (markdown, text, html, svg, mermaid)<br/>- `code`: Código-fonte em qualquer linguagem exceto SQL<br/>- `markdown`: Documentação Markdown<br/>- `csharp`: Ficheiros de código-fonte C#<br/>- `sql`: Scripts e esquemas SQL<br/>- `typescript`: Ficheiros de código-fonte TypeScript |
 | `from` | consulta | cadeia de caracteres (date-time) | não |  | Início do intervalo de tempo (ISO 8601, UTC recomendado). |
 | `to` | consulta | cadeia de caracteres (date-time) | não |  | Fim do intervalo de tempo (ISO 8601); predefinição: agora. |
 | `page` | consulta | inteiro (int32) | não | `1` | Página de resultados, a começar em 1.<br/>Intervalo: de 1 até ao limite do servidor. |

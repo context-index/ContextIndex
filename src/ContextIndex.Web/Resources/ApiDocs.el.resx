@@ -209,10 +209,11 @@
   <data name="Dismiss_a_proposed_memory_c8b9187c" xml:space="preserve"><value>Απόρριψη μιας προτεινόμενης σημείωσης μνήμης (δεν αποθηκεύεται τίποτα).</value></data>
   <data name="Distinguishes_approved_central_knowledge_4aaa2148" xml:space="preserve"><value>Διακρίνει την εγκεκριμένη/κεντρική γνώση από τα τοπικά αντίγραφα εργασίας των προγραμματιστών.</value></data>
   <data name="Document_id_documentId_in_dfb340a2" xml:space="preserve"><value>Αναγνωριστικό εγγράφου (documentId στα αποτελέσματα αναζήτησης).</value></data>
-  <data name="Document_kinds_to_include_ed79b64a" xml:space="preserve"><value>Είδη εγγράφων που περιλαμβάνονται (επαναλάβετε για περισσότερα), για παράδειγμα markdown, csharp, sql, typescript, yaml.</value></data>
+  <data name="Document_kinds_to_include_8230d32b" xml:space="preserve"><value>Είδη εγγράφων που περιλαμβάνονται (επαναλάβετε για περισσότερα), για παράδειγμα markdown, csharp, sql, typescript, yaml, ή μια ομάδα: documentation (docs), code, schema, configuration. Το είδος προκύπτει από το αρχείο, και σε φακέλους που ευρετηριάζονται ως κώδικας.</value></data>
   <data name="Document_path_source_relative_4f915492" xml:space="preserve"><value>Διαδρομή εγγράφου: source/relative/path ή relative/path μέσα στο έργο.</value></data>
   <data name="Documentation_folder_indexed_every_8c3225f4" xml:space="preserve"><value>Φάκελος τεκμηρίωσης, ευρετηριάζεται κάθε ώρα</value></data>
   <data name="Documentation_hierarchy_with_missing_c9410e4f" xml:space="preserve"><value>Ιεραρχία τεκμηρίωσης με εντοπισμό γονικών στοιχείων που λείπουν ή είναι αμφίσημα.</value></data>
+  <data name="Documentation_of_every_format_820b9571" xml:space="preserve"><value>Τεκμηρίωση σε κάθε μορφή (markdown, text, html, svg, mermaid)</value></data>
   <data name="Documentation_only_4ef8be60" xml:space="preserve"><value>Μόνο τεκμηρίωση</value></data>
   <data name="Documented_features_255ae4e3" xml:space="preserve"><value>Τεκμηριωμένες λειτουργίες</value></data>
   <data name="Documents_per_page_at_80c974fa" xml:space="preserve"><value>Έγγραφα ανά σελίδα (έως 500).</value></data>
@@ -598,6 +599,7 @@ strings, οι τιμές null παραλείπονται.
   <data name="Run_every_reference_query_b8f7819d" xml:space="preserve"><value>Εκτέλεση κάθε ερωτήματος αναφοράς στο ζωντανό ευρετήριο (κορυφαία 10) και αποθήκευση κατάταξης και καθυστέρησης.</value></data>
   <data name="Running_paused_resumable_failed_d2e4a3e3" xml:space="preserve"><value>Λήψεις σε εξέλιξη, σε παύση (με δυνατότητα συνέχισης), αποτυχημένες και ολοκληρωμένες.</value></data>
   <data name="SHA_256_hex_of_8b4d4817" xml:space="preserve"><value>SHA-256 (hex) του κύριου συγκροτήματος του προσθέτου.</value></data>
+  <data name="Source_code_of_every_4f57fb62" xml:space="preserve"><value>Πηγαίος κώδικας σε κάθε γλώσσα εκτός από SQL</value></data>
   <data name="SQL_scripts_and_schemas_86580ce8" xml:space="preserve"><value>Σενάρια SQL και σχήματα</value></data>
   <data name="SQLite_file_6531212d" xml:space="preserve"><value>Αρχείο SQLite</value></data>
   <data name="Same_parameters_as_the_5263a085" xml:space="preserve"><value>Ίδιες παράμετροι με την προβολή· οι ομάδες γίνονται υπογράφοι. Συνεχή βέλη: επαληθευμένα/τεκμηριωμένα· διακεκομμένα: συναγόμενα· '?': άγνωστα.</value></data>

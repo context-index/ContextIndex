@@ -1175,7 +1175,7 @@ Gli eventi memorizzati dei modelli di chat (caricamenti, scaricamenti, errori, p
 | Nome | Posizione | Tipo | Obbligatorio | Valore predefinito | Descrizione |
 |---|---|---|---|---|---|
 | `model` | query | stringa | no |  | Solo questo modello di chat (id del modello). |
-| `kind` | query | stringa | no |  | Tipi di documento da includere (ripetere per più valori), ad esempio markdown, csharp, sql, typescript, yaml.<br/>Valori comuni:<br/>- `markdown`: Documentazione Markdown<br/>- `csharp`: File sorgente C#<br/>- `sql`: Script e schemi SQL<br/>- `typescript`: File sorgente TypeScript |
+| `kind` | query | stringa | no |  | Tipi di documento da includere (ripetere per più valori), ad esempio markdown, csharp, sql, typescript, yaml, oppure un gruppo: documentation (docs), code, schema, configuration. Il tipo deriva dal file, anche nelle cartelle indicizzate come codice.<br/>Valori comuni:<br/>- `documentation`: Documentazione in ogni formato (markdown, text, html, svg, mermaid)<br/>- `code`: Codice sorgente in ogni linguaggio tranne SQL<br/>- `markdown`: Documentazione Markdown<br/>- `csharp`: File sorgente C#<br/>- `sql`: Script e schemi SQL<br/>- `typescript`: File sorgente TypeScript |
 | `from` | query | stringa (date-time) | no |  | Inizio dell'intervallo di tempo (ISO 8601, UTC consigliato). |
 | `to` | query | stringa (date-time) | no |  | Fine dell'intervallo di tempo (ISO 8601); predefinito: ora. |
 | `page` | query | intero (int32) | no | `1` | Pagina dei risultati, a partire da 1.<br/>Intervallo: minimo 1, massimo il limite del server. |

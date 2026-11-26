@@ -161,7 +161,7 @@ administrateurs (voir [Paramètres](../administration/settings.mdx)).
 | `mode` | chaîne | `hybrid` | `hybrid`, `keyword` ou `semantic`. |
 | `page` | entier | `1` | Numérotation à partir de 1. |
 | `pageSize` | entier | `10` | Valeur ramenée dans l'intervalle 1–50 (le maximum configuré). |
-| `documentKinds` | chaîne[] | – | Par exemple `markdown`, `text`, `csharp`, `sql`, `dart`, `html`, `svg`, `mermaid`. |
+| `documentKinds` | chaîne[] | – | Types de documents tels que `markdown`, `text`, `html`, `csharp`, `sql`, `typescript`, `yaml`, ou un groupe : `documentation` (également `docs` : Markdown, texte, HTML, SVG, Mermaid), `code` (tous les langages de programmation sauf SQL), `schema` (`sql`), `configuration` (également `config`). Sans distinction de casse. Le type dépend du fichier, pas du dossier : un fichier Markdown placé dans un dossier indexé comme code est `markdown` et appartient à `documentation`. |
 | `branch` | chaîne | – | Uniquement les documents indexés depuis cette branche Git. |
 | `pathPrefix` | chaîne | – | Uniquement les chemins commençant par ce préfixe (`docs/` ou `source/docs/` ; les barres obliques inverses sont acceptées). |
 | `includeLinkedProjects` | booléen | `false` | Recherchez aussi dans les projets liés depuis les projets sélectionnés. |
@@ -270,7 +270,7 @@ exemple `missing-parent`), `sectionId`, `path`, `numbering`, `message` (<span cl
 
 | Argument | Type | Valeur par défaut | Règles |
 |---|---|---|---|
-| `name` | chaîne | **obligatoire** | Un nom ou une partie de nom (sans distinction de casse). |
+| `name` | chaîne | **obligatoire** | Un nom ou une partie de nom (sans distinction de casse). Un nom simple (`Dictionary`, `TryInsert`) correspond aux noms d'entité ; un nom qualifié avec `.`, `:` ou `/` (`Collections.Generic.Dictionary`, `sales.orders`, `table:sales.orders`) correspond aussi aux clés d'entité, par exemple aux membres d'un type correspondant. |
 | `kinds` | chaîne[] | toutes | Par exemple `table`, `view`, `trigger`, `procedure`, `class`, `interface`, `method`, `endpoint`, `feature`, `service`. |
 | `projectIds` | chaîne[] | tous les projets accessibles en lecture | |
 | `exact` | booléen | `false` | Correspondance exacte du nom, sans distinction de casse. |
@@ -278,8 +278,20 @@ exemple `missing-parent`), `sectionId`, `path`, `numbering`, `message` (<span cl
 | `pageSize` | entier | `25` | Valeur ramenée dans l'intervalle 1–100. |
 | `branch`, `approvedOnly`, `committedOnly` | | | Voir [Filtres de preuves](#common-filters). |
 
-**Résultat.** `page`, `pageSize`, `hasMore` et `entities[]` (résumés d'entité). Les correspondances exactes du nom apparaissent en premier, puis les résultats sont triés par nature (application,
-fonctionnalité, service, module, point de terminaison, classes … tables, colonnes … documents) et par nom. L'absence de correspondance produit une liste vide, pas une erreur.
+**Résultat.** `page`, `pageSize`, `hasMore` et `entities[]` (résumés d'entité). L'absence de correspondance produit une liste vide, pas une erreur. L'ordre :
+
+1. La façon dont le nom correspond : d'abord le même nom, puis les noms qui commencent par lui, puis ceux qui le contiennent (puis, pour
+   les noms qualifiés, les correspondances portant uniquement sur la clé).
+2. Les définitions d'éléments nommés (applications, services, modules, points de terminaison, types, tables, vues, procédures) avant les
+   membres (méthodes, constructeurs, propriétés, champs, colonnes), les documents et les sections en dernier.
+3. L'orthographe exacte (`Span` avant un champ `span`).
+4. L'emplacement de la définition, d'après le chemin : l'implémentation avant le code généré (`*.g.cs`, `*.Designer.cs`, `*.pb.go`,
+   `generated/`), les sources d'assemblys de référence (un dossier `ref/`), les exemples (`samples/`, `examples/`, `benchmarks/`) et les
+   tests.
+5. La visibilité (public avant internal et private), la certitude, le nom le plus court, puis la nature et le nom.
+
+Une entité définie dans plusieurs fichiers (un type déclaré dans une source d'assembly de référence et implémenté dans `src/`, une classe
+partielle) constitue une seule entrée ; son `primaryLocation` est la définition la plus forte et, à certitude égale, l'implémentation.
 
 ## get_entity_relationships {#get_entity_relationships}
 

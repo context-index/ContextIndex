@@ -209,10 +209,11 @@
   <data name="Dismiss_a_proposed_memory_c8b9187c" xml:space="preserve"><value>Rejeter une note de mémoire proposée (rien n'est stocké).</value></data>
   <data name="Distinguishes_approved_central_knowledge_4aaa2148" xml:space="preserve"><value>Distingue les connaissances approuvées/centrales des copies de travail locales des développeurs.</value></data>
   <data name="Document_id_documentId_in_dfb340a2" xml:space="preserve"><value>Id du document (documentId dans les résultats de recherche).</value></data>
-  <data name="Document_kinds_to_include_ed79b64a" xml:space="preserve"><value>Types de documents à inclure (répétez pour plusieurs), par exemple markdown, csharp, sql, typescript, yaml.</value></data>
+  <data name="Document_kinds_to_include_8230d32b" xml:space="preserve"><value>Types de documents à inclure (répétez pour plusieurs), par exemple markdown, csharp, sql, typescript, yaml, ou un groupe : documentation (docs), code, schema, configuration. Le type vient du fichier, y compris dans les dossiers indexés comme code.</value></data>
   <data name="Document_path_source_relative_4f915492" xml:space="preserve"><value>Chemin du document : source/relative/path ou relative/path au sein du projet.</value></data>
   <data name="Documentation_folder_indexed_every_8c3225f4" xml:space="preserve"><value>Dossier de documentation, indexé toutes les heures</value></data>
   <data name="Documentation_hierarchy_with_missing_c9410e4f" xml:space="preserve"><value>Hiérarchie de la documentation avec détection des parents manquants/ambigus.</value></data>
+  <data name="Documentation_of_every_format_820b9571" xml:space="preserve"><value>Documentation de tous formats (markdown, text, html, svg, mermaid)</value></data>
   <data name="Documentation_only_4ef8be60" xml:space="preserve"><value>Documentation uniquement</value></data>
   <data name="Documented_features_255ae4e3" xml:space="preserve"><value>Fonctionnalités documentées</value></data>
   <data name="Documents_per_page_at_80c974fa" xml:space="preserve"><value>Documents par page (500 au maximum).</value></data>
@@ -598,6 +599,7 @@ serveur et reçoivent une réponse **500** générique.</value></data>
   <data name="Run_every_reference_query_b8f7819d" xml:space="preserve"><value>Exécuter chaque requête de référence sur l'index en direct (top 10) et stocker le rang et la latence.</value></data>
   <data name="Running_paused_resumable_failed_d2e4a3e3" xml:space="preserve"><value>Téléchargements en cours, en pause (reprenables), en échec et terminés.</value></data>
   <data name="SHA_256_hex_of_8b4d4817" xml:space="preserve"><value>SHA-256 (hexadécimal) de l'assembly principal du plugin.</value></data>
+  <data name="Source_code_of_every_4f57fb62" xml:space="preserve"><value>Code source de tous les langages sauf SQL</value></data>
   <data name="SQL_scripts_and_schemas_86580ce8" xml:space="preserve"><value>Scripts et schémas SQL</value></data>
   <data name="SQLite_file_6531212d" xml:space="preserve"><value>Fichier SQLite</value></data>
   <data name="Same_parameters_as_the_5263a085" xml:space="preserve"><value>Mêmes paramètres que la vue ; les groupes deviennent des sous-graphes. Flèches pleines : verified/documented ; pointillées : inferred ; '?' : unknown.</value></data>

@@ -161,7 +161,7 @@ administradores (consulte [Configuración](../administration/settings.mdx)).
 | `mode` | string | `hybrid` | `hybrid`, `keyword` o `semantic`. |
 | `page` | integer | `1` | Numeración a partir de 1. |
 | `pageSize` | integer | `10` | Limitado al intervalo 1–50 (el máximo configurado). |
-| `documentKinds` | string[] | – | Por ejemplo, `markdown`, `text`, `csharp`, `sql`, `dart`, `html`, `svg`, `mermaid`. |
+| `documentKinds` | string[] | – | Tipos de documento como `markdown`, `text`, `html`, `csharp`, `sql`, `typescript`, `yaml`, o un grupo: `documentation` (también `docs`: Markdown, texto, HTML, SVG, Mermaid), `code` (todos los lenguajes de programación excepto SQL), `schema` (`sql`), `configuration` (también `config`). Sin distinguir entre mayúsculas y minúsculas. El tipo depende del archivo, no de la carpeta: un archivo Markdown en una carpeta indexada como código es `markdown` y pertenece a `documentation`. |
 | `branch` | string | – | Solo documentos indexados de esta rama de Git. |
 | `pathPrefix` | string | – | Solo rutas que comiencen por este prefijo (`docs/` o `source/docs/`; se aceptan barras inversas). |
 | `includeLinkedProjects` | boolean | `false` | Buscar también en los proyectos vinculados desde los seleccionados. |
@@ -270,7 +270,7 @@ ejemplo, `missing-parent`), `sectionId`, `path`, `numbering`, `message` (<span c
 
 | Argumento | Tipo | Predeterminado | Reglas |
 |---|---|---|---|
-| `name` | string | **obligatorio** | Un nombre o parte de un nombre (sin distinguir entre mayúsculas y minúsculas). |
+| `name` | string | **obligatorio** | Un nombre o parte de un nombre (sin distinguir entre mayúsculas y minúsculas). Un nombre simple (`Dictionary`, `TryInsert`) coincide con nombres de entidad; uno cualificado con `.`, `:` o `/` (`Collections.Generic.Dictionary`, `sales.orders`, `table:sales.orders`) coincide además con claves de entidad, por ejemplo con los miembros de un tipo que coincide. |
 | `kinds` | string[] | todos | Por ejemplo, `table`, `view`, `trigger`, `procedure`, `class`, `interface`, `method`, `endpoint`, `feature`, `service`. |
 | `projectIds` | string[] | todos con permiso de lectura | |
 | `exact` | boolean | `false` | Coincidencia exacta de nombre, sin distinguir entre mayúsculas y minúsculas. |
@@ -278,8 +278,20 @@ ejemplo, `missing-parent`), `sectionId`, `path`, `numbering`, `message` (<span c
 | `pageSize` | integer | `25` | Limitado al intervalo 1–100. |
 | `branch`, `approvedOnly`, `committedOnly` | | | Consulte [Filtros de evidencias](#common-filters). |
 
-**Resultado.** `page`, `pageSize`, `hasMore` y `entities[]` (resúmenes de entidad). Las coincidencias exactas de nombre aparecen primero; después se ordena por tipo (aplicación,
-funcionalidad, servicio, módulo, endpoint, clases … tablas, columnas … documentos) y nombre. Si no hay coincidencias, se devuelve una lista vacía, no un error.
+**Resultado.** `page`, `pageSize`, `hasMore` y `entities[]` (resúmenes de entidad). Si no hay coincidencias, se devuelve una lista vacía, no un error. El orden:
+
+1. Cómo coincide el nombre: primero el mismo nombre, luego los nombres que empiezan por él y después los que lo contienen (y a
+   continuación, para nombres cualificados, las coincidencias solo en la clave).
+2. Definiciones de elementos con nombre (aplicaciones, servicios, módulos, endpoints, tipos, tablas, vistas, procedimientos) antes que los
+   miembros (métodos, constructores, propiedades, campos, columnas); los documentos y las secciones, al final.
+3. La grafía exacta (`Span` antes que un campo `span`).
+4. Dónde está la definición, según la ruta: la implementación antes que el código generado (`*.g.cs`, `*.Designer.cs`, `*.pb.go`,
+   `generated/`), las fuentes de ensamblados de referencia (una carpeta `ref/`), los ejemplos (`samples/`, `examples/`, `benchmarks/`) y
+   las pruebas.
+5. Visibilidad (public antes que internal y private), certeza, el nombre más corto y, por último, tipo y nombre.
+
+Una entidad definida en varios archivos (un tipo declarado en una fuente de ensamblado de referencia e implementado en `src/`, una clase
+parcial) es una sola entrada; su `primaryLocation` es la definición más sólida y, entre las de igual certeza, la implementación.
 
 ## get_entity_relationships {#get_entity_relationships}
 

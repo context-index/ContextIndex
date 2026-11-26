@@ -67,7 +67,9 @@ public sealed class SearchService(
             var filter = new KnowledgeFilter
             {
                 ProjectIds = projects,
-                DocumentKinds = request.DocumentKinds is { Count: > 0 } kinds ? kinds.Select(k => k.ToLowerInvariant()).ToList() : null,
+                // Kinds or kind groups ("documentation", "code", "schema", "configuration"): the kind is the file's, whatever folder it is in.
+                DocumentKinds = request.DocumentKinds is { Count: > 0 } kinds && ContextIndex.Core.Text.DocumentKindGroups.Expand(kinds) is { Count: > 0 } expanded
+                    ? expanded : null,
                 Branch = string.IsNullOrWhiteSpace(request.Branch) ? null : request.Branch.Trim(),
                 PathPrefix = string.IsNullOrWhiteSpace(request.PathPrefix) ? null : request.PathPrefix.Trim().Replace('\\', '/'),
                 Scope = request.ApprovedOnly ? KnowledgeScope.Approved : null,
@@ -79,15 +81,17 @@ public sealed class SearchService(
 
             // Keyword retrieval, semantic retrieval (query embedding + vector search) and the related-entity lookup are
             // independent reads (each opens its own connection), so they run concurrently: hybrid latency becomes the
-            // slowest of them rather than the sum. Task.WhenAll observes every task, also when one of them fails.
+            // slowest of them rather than the sum. Each starts on its own thread-pool task: the SQLite provider and the local
+            // embedding model work synchronously, so started inline they used to run one after the other. Task.WhenAll observes
+            // every task, also when one of them fails.
             var keywordTask = mode != SearchModes.Semantic
-                ? reader.KeywordSearchAsync(new KeywordSearchRequest(query, filter, candidateLimit) { Failures = failures }, cancellationToken)
+                ? Task.Run(() => reader.KeywordSearchAsync(new KeywordSearchRequest(query, filter, candidateLimit) { Failures = failures }, cancellationToken), cancellationToken)
                 : Task.FromResult<IReadOnlyList<ChunkScore>>([]);
             var semanticTask = mode != SearchModes.Keyword
-                ? SemanticSearchAsync(query, filter, projects, candidateLimit, warnings, failures, cancellationToken)
+                ? Task.Run(() => SemanticSearchAsync(query, filter, projects, candidateLimit, warnings, failures, cancellationToken), cancellationToken)
                 : Task.FromResult((new List<IReadOnlyList<ChunkScore>>(), false));
             var relatedTask = request.IncludeRelatedEntities
-                ? RelatedEntitiesSafeAsync(scope, query, projects, cancellationToken)
+                ? Task.Run(() => RelatedEntitiesSafeAsync(scope, query, projects, cancellationToken), cancellationToken)
                 : Task.FromResult<IReadOnlyList<RelatedEntitySummary>>([]);
             await Task.WhenAll(keywordTask, semanticTask, relatedTask);
             var keyword = await keywordTask;
@@ -228,7 +232,20 @@ public sealed class SearchService(
                     warnings.Add($"Embedding model '{modelKey}' is unavailable: {availability.Message}");
                     continue;
                 }
+                var groupFilter = filter with { ProjectIds = groupProjects };
+                // The built-in vector search loads its vectors while the model loads and embeds the query (both take seconds when cold);
+                // a failure here only means the search below loads them itself.
+                var prepare = Task.Run(() => reader.PrepareVectorSearchAsync(new VectorSearchRequest(modelKey, [], groupFilter, limit) { Failures = new PartialFailureCollector() },
+                    cancellationToken), cancellationToken);
                 var vectors = await provider.EmbedAsync([query], EmbeddingPurpose.Query, cancellationToken);
+                try
+                {
+                    await prepare;
+                }
+                catch (Exception ex) when (ex is not OperationCanceledException || !cancellationToken.IsCancellationRequested)
+                {
+                    logger.LogDebug(ex, "Preparing the vector search failed; the search loads the vectors itself");
+                }
                 var vectorRequest = new VectorSearchRequest(modelKey, vectors[0], filter with { ProjectIds = groupProjects }, limit) { Failures = failures };
                 // A vector search plugin selected for these projects answers first (vector-search extension point); otherwise the built-in search.
                 var hits = (vectorSearch is null ? null : await vectorSearch.TrySearchAsync(vectorRequest, cancellationToken))

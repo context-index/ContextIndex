@@ -269,17 +269,51 @@ public sealed class KnowledgeSchemaUpgradeTests : IDisposable
     }
 
     [Fact]
-    public async Task The_version_2_and_3_steps_upgrade_sqlite_databases_without_a_backup_copy()
+    public async Task The_version_2_3_and_4_steps_upgrade_sqlite_databases_without_a_backup_copy()
     {
         var (file, cs) = await PopulatedVersion1Async();
         await using (var store = new SqliteKnowledgeStore(cs)) await store.EnsureSchemaAsync(Upgrade, CancellationToken.None);
         Assert.Equal(Current, await VersionAsync(cs));
-        // Version 2 changes only PostgreSQL and version 3 only adds indexes: nothing to protect, so no copy of the database is made.
+        // Version 2 changes only PostgreSQL, versions 3 and 4 only add indexes: nothing to protect, so no copy of the database is made.
         Assert.False(Directory.Exists(Path.Combine(Path.GetDirectoryName(file)!, "backups")));
         await using var connection = new SqliteConnection(cs);
         Assert.Equal(1L, await connection.ExecuteScalarAsync<long>("SELECT COUNT(*) FROM kn_documents"));
-        Assert.Equal(2L, await connection.ExecuteScalarAsync<long>(
-            "SELECT COUNT(*) FROM sqlite_master WHERE type = 'index' AND name IN ('ix_kn_documents_project_kind_stats', 'ix_kn_relations_project_kind_certainty')"));
+        Assert.Equal(4L, await connection.ExecuteScalarAsync<long>(
+            "SELECT COUNT(*) FROM sqlite_master WHERE type = 'index' AND name IN ('ix_kn_documents_project_kind_stats', 'ix_kn_relations_project_kind_certainty', " +
+            "'ix_kn_entities_name_rank', 'ix_kn_chunks_document_hash')"));
+    }
+
+    [Fact]
+    public async Task A_version_3_sqlite_database_is_upgraded_to_version_4_on_open_and_searched_before_and_after()
+    {
+        var (file, cs) = await PopulatedVersion1Async();
+        SqliteKnowledgeSchemaManager version3 = new([SqliteKnowledgeSchema.Steps[0], SqliteKnowledgeSchema.Steps[1]]);
+        await using (var store = new SqliteKnowledgeStore(cs) { SchemaManager = version3 }) await store.EnsureSchemaAsync(Upgrade, CancellationToken.None);
+        Assert.Equal("3", await VersionAsync(cs));
+        await using (var connection = new SqliteConnection(cs))
+        {
+            await connection.ExecuteAsync("""
+                INSERT INTO kn_entities (document_id, project_id, key, kind, name, name_lower, start_line, end_line, certainty, origin)
+                SELECT id, 'p', 'type:shop.orderbook', 'class', 'OrderBook', 'orderbook', 1, 1, 0, 'file' FROM kn_documents;
+                INSERT INTO kn_entities (document_id, project_id, key, kind, name, name_lower, start_line, end_line, certainty, origin)
+                SELECT id, 'p', 'method:shop.orderbook.add', 'method', 'Add', 'add', 1, 1, 0, 'file' FROM kn_documents;
+                """);
+        }
+        // A reader that never upgrades (the stdio MCP server) ranks names with the version-1 name index.
+        EntityQuery Query(bool keys) => new() { ProjectIds = ["p"], NameContains = "orderbook", RankByName = true, NameContainsMatchesKeys = keys };
+        await using (var store = new SqliteKnowledgeStore(cs) { SchemaManager = version3 })
+        {
+            Assert.Equal(["OrderBook"], (await store.FindEntitiesAsync(Query(keys: false), CancellationToken.None)).Select(e => e.Name));
+            Assert.Equal(["OrderBook", "Add"], (await store.FindEntitiesAsync(Query(keys: true), CancellationToken.None)).Select(e => e.Name));
+        }
+        await using (var store = new SqliteKnowledgeStore(cs))
+        {
+            await store.EnsureSchemaAsync(Upgrade, CancellationToken.None);
+            Assert.Equal(Current, await VersionAsync(cs));
+            Assert.False(Directory.Exists(Path.Combine(Path.GetDirectoryName(file)!, "backups")));
+            Assert.Equal(["OrderBook"], (await store.FindEntitiesAsync(Query(keys: false), CancellationToken.None)).Select(e => e.Name));
+            Assert.Equal(["OrderBook", "Add"], (await store.FindEntitiesAsync(Query(keys: true), CancellationToken.None)).Select(e => e.Name));
+        }
     }
 
     [PostgresFact]
@@ -297,6 +331,9 @@ public sealed class KnowledgeSchemaUpgradeTests : IDisposable
             Assert.Equal(Current, await connection.ExecuteScalarAsync<string>("SELECT value FROM kn_meta WHERE key = 'schema_version'"));
             Assert.True(await connection.ExecuteScalarAsync<bool>("SELECT to_regclass('ix_kn_documents_project_kind_stats') IS NOT NULL"));
             Assert.True(await connection.ExecuteScalarAsync<bool>("SELECT to_regclass('ix_kn_relations_project_kind_certainty') IS NOT NULL"));
+            // Version 4: the ranked name index, and the trigram index where pg_trgm can be created (the test server has the contrib modules).
+            Assert.True(await connection.ExecuteScalarAsync<bool>("SELECT to_regclass('ix_kn_entities_name_rank') IS NOT NULL"));
+            Assert.True(await connection.ExecuteScalarAsync<bool>("SELECT to_regclass('ix_kn_entities_name_trgm') IS NOT NULL"));
         }
         finally
         {
@@ -395,6 +432,7 @@ public sealed class KnowledgeSchemaUpgradeTests : IDisposable
             // The DDL of a provisioned project database (version 1 plus every step) ends at the same state.
             Assert.Contains(PostgresKnowledgeSchema.V2, PostgresKnowledgeSchema.CreateCurrent, StringComparison.Ordinal);
             Assert.Contains(PostgresKnowledgeSchema.V3, PostgresKnowledgeSchema.CreateCurrent, StringComparison.Ordinal);
+            Assert.Contains(PostgresKnowledgeSchema.V4, PostgresKnowledgeSchema.CreateCurrent, StringComparison.Ordinal);
             Assert.EndsWith($"UPDATE kn_meta SET value = '{Current}' WHERE key = 'schema_version';", PostgresKnowledgeSchema.CreateCurrent, StringComparison.Ordinal);
         }
         finally

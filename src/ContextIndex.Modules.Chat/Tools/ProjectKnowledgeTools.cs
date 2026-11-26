@@ -378,7 +378,7 @@ public sealed partial class ProjectKnowledgeTools(IProjectsDb projectsDb, IKnowl
             {
                 items = await reader.FindEntitiesAsync(new EntityQuery
                 {
-                    ProjectIds = [target.Id], Kinds = kinds, NameContains = string.IsNullOrWhiteSpace(name) ? null : name.Trim(), Limit = 1000,
+                    ProjectIds = [target.Id], Kinds = kinds, NameContains = string.IsNullOrWhiteSpace(name) ? null : name.Trim(), NameContainsMatchesKeys = false, Limit = 1000,
                 }, cancellationToken);
                 count = items.Count;
                 exact = items.Count < 1000;

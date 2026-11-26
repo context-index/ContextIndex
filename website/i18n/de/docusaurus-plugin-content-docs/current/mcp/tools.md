@@ -161,7 +161,7 @@ Administratoren (siehe [Einstellungen](../administration/settings.mdx)).
 | `mode` | string | `hybrid` | `hybrid`, `keyword` oder `semantic`. |
 | `page` | integer | `1` | Zählung ab 1. |
 | `pageSize` | integer | `10` | Auf 1–50 begrenzt (das konfigurierte Maximum). |
-| `documentKinds` | string[] | – | Zum Beispiel `markdown`, `text`, `csharp`, `sql`, `dart`, `html`, `svg`, `mermaid`. |
+| `documentKinds` | string[] | – | Dokumentarten wie `markdown`, `text`, `html`, `csharp`, `sql`, `typescript`, `yaml` oder eine Gruppe: `documentation` (auch `docs`: Markdown, Text, HTML, SVG, Mermaid), `code` (jede Programmiersprache ausser SQL), `schema` (`sql`), `configuration` (auch `config`). Ohne Beachtung der Gross-/Kleinschreibung. Die Art ergibt sich aus der Datei, nicht aus dem Ordner: Eine Markdown-Datei in einem als Code indizierten Ordner ist `markdown` und gehört zu `documentation`. |
 | `branch` | string | – | Nur Dokumente, die aus diesem Git-Branch indiziert wurden. |
 | `pathPrefix` | string | – | Nur Pfade, die mit diesem Präfix beginnen (`docs/` oder `source/docs/`; umgekehrte Schrägstriche werden akzeptiert). |
 | `includeLinkedProjects` | boolean | `false` | Auch Projekte durchsuchen, die von den ausgewählten Projekten aus verknüpft sind. |
@@ -270,7 +270,7 @@ Beispiel `missing-parent`), `sectionId`, `path`, `numbering`, `message` (<span c
 
 | Argument | Typ | Standardwert | Regeln |
 |---|---|---|---|
-| `name` | string | **erforderlich** | Ein Name oder Teil eines Namens (ohne Beachtung der Gross-/Kleinschreibung). |
+| `name` | string | **erforderlich** | Ein Name oder Teil eines Namens (ohne Beachtung der Gross-/Kleinschreibung). Ein einfacher Name (`Dictionary`, `TryInsert`) trifft Entitätsnamen; ein qualifizierter mit `.`, `:` oder `/` (`Collections.Generic.Dictionary`, `sales.orders`, `table:sales.orders`) trifft auch Entitätsschlüssel, zum Beispiel die Member eines passenden Typs. |
 | `kinds` | string[] | alle | Zum Beispiel `table`, `view`, `trigger`, `procedure`, `class`, `interface`, `method`, `endpoint`, `feature`, `service`. |
 | `projectIds` | string[] | alle lesbaren | |
 | `exact` | boolean | `false` | Exakter Namensabgleich ohne Beachtung der Gross-/Kleinschreibung. |
@@ -278,8 +278,20 @@ Beispiel `missing-parent`), `sectionId`, `path`, `numbering`, `message` (<span c
 | `pageSize` | integer | `25` | Auf 1–100 begrenzt. |
 | `branch`, `approvedOnly`, `committedOnly` | | | Siehe [Belegfilter](#common-filters). |
 
-**Ergebnis.** `page`, `pageSize`, `hasMore` und `entities[]` (Entitätsübersichten). Exakte Namensübereinstimmungen stehen zuerst, danach wird nach Art (Anwendung,
-Funktion, Dienst, Modul, Endpunkt, Klassen … Tabellen, Spalten … Dokumente) und Name sortiert. Kein Treffer ergibt eine leere Liste, keinen Fehler.
+**Ergebnis.** `page`, `pageSize`, `hasMore` und `entities[]` (Entitätsübersichten). Kein Treffer ergibt eine leere Liste, keinen Fehler. Die Reihenfolge:
+
+1. Wie der Name passt: zuerst derselbe Name, dann Namen, die mit ihm beginnen, dann Namen, die ihn enthalten (danach, bei qualifizierten
+   Namen, Treffer nur im Schlüssel).
+2. Definitionen benannter Dinge (Anwendungen, Dienste, Module, Endpunkte, Typen, Tabellen, Sichten, Prozeduren) vor Membern (Methoden,
+   Konstruktoren, Eigenschaften, Felder, Spalten), Dokumente und Abschnitte zuletzt.
+3. Die exakte Schreibweise (`Span` vor einem Feld `span`).
+4. Wo die Definition liegt, anhand des Pfads: die Implementierung vor generiertem Code (`*.g.cs`, `*.Designer.cs`, `*.pb.go`,
+   `generated/`), Quellen von Referenzassemblys (ein Ordner `ref/`), Beispielen (`samples/`, `examples/`, `benchmarks/`) und Tests.
+5. Sichtbarkeit (public vor internal und private), Sicherheit, der kürzere Name, dann Art und Name.
+
+Eine Entität, die in mehreren Dateien definiert ist (ein Typ, der in einer Referenzassembly-Quelle deklariert und in `src/` implementiert
+ist, eine partielle Klasse), ist ein einziger Eintrag; ihr `primaryLocation` ist die stärkste Definition und, unter gleich sicheren, die
+Implementierung.
 
 ## get_entity_relationships {#get_entity_relationships}
 

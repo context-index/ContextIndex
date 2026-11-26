@@ -62,9 +62,28 @@ The key is `ContextIndex:Database:Migrations:AutomaticUpgrade` (environment vari
 `AutomaticUpgrade=Always`), each in one transaction. A project database of a newer version makes only that project unavailable; it is
 never modified.
 
+### Knowledge schema version 4: faster searches on large projects {#knowledge-schema-version-4}
+
+Version 4 of the knowledge schema is current. It adds indexes to every project database (and to the shared knowledge tables of the
+management database) that large projects need for fast searches:
+
+- `ix_kn_entities_name_rank` (SQLite and PostgreSQL): entity lookups by name (`find_entities`, the entity search of the API, CLI and
+  chat) match and rank their candidates in the index and read only the entities they return. On a project with 900,000 entities a
+  lookup no longer reads every entity.
+- `ix_kn_chunks_document_hash` (SQLite): a semantic or hybrid search with document filters (kinds, path prefix, branch) finds the chunks
+  that pass without reading their text.
+- `ix_kn_entities_name_trgm` (PostgreSQL, where the `pg_trgm` extension can be created; it is one of PostgreSQL's standard contrib
+  modules): substring searches of entity names use a trigram index. Without the extension, or without the right to create it, the step
+  still succeeds and name searches scan the names as before.
+
+The step **only adds indexes** and changes no data: SQLite databases are upgraded without a backup copy, PostgreSQL project databases
+without `--confirm-backup` (also with the default `AutomaticUpgrade=Safe`). The indexes are built once, when the new version opens a
+project database: seconds on small projects, about a minute on a project with 500,000 chunks. Until a database is upgraded (the
+stdio MCP server never upgrades), searches work as before, only slower.
+
 ### Knowledge schema version 3: faster project statistics {#knowledge-schema-version-3}
 
-Version 3 of the knowledge schema is current. It adds two indexes to every project database (and to the shared knowledge tables of the
+Version 3 of the knowledge schema adds two indexes to every project database (and to the shared knowledge tables of the
 management database), and the project statistics (documents per kind with their size, relations per certainty) are read from them instead
 of the table rows: on a project with a million relations the *Indexing* page, the Overview and the project lists no longer wait tens of
 seconds for these counts.
