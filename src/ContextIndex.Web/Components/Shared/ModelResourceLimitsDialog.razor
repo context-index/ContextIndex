@@ -48,16 +48,21 @@
                              data-testid="model-hardware-device" data-ui-id="@(UiId + ".device-limit")" data-ui-key="@row.Key" />
             }
         </div>
-        <Select TValue="string" Value="@NpuChoice" ValueChanged="SetNpu" Label="@L["ResLimModelNpu"]"
-                Disabled="@(!custom || !NpuSupported)" Id="@(idPrefix + "-npu")" data-testid="model-hardware-npu" data-ui-id="@(UiId + ".npu")">
+        <Select @key="npuRender" TValue="string" Value="@NpuChoice" ValueChanged="SetNpu" Label="@L["ResLimModelNpu"]"
+                Disabled="@(!custom || !(NpuSupported || OffersPlugin))" Id="@(idPrefix + "-npu")" data-testid="model-hardware-npu" data-ui-id="@(UiId + ".npu")">
             <SelectOption Value="@("inherit")">@L["ResLimModelNpuInherit", report?.UseNpu == true ? L["ResLimOn"] : L["ResLimOff"]]</SelectOption>
             <SelectOption Value="@("on")">@L["ResLimOn"]</SelectOption>
             <SelectOption Value="@("off")">@L["ResLimOff"]</SelectOption>
         </Select>
-        @if (!NpuSupported)
+        @if (OffersPlugin)
+        {
+            <p class="ci-small ci-muted" data-testid="model-hardware-npu-note" data-reason="@Support?.Reason">@L["NpuPluginShort", ContextIndex.Infrastructure.Npu.NpuExecutionProviders.PluginName]</p>
+        }
+        else if (!NpuSupported)
         {
             <p class="ci-small ci-muted" data-testid="model-hardware-npu-note" data-reason="@Support?.Reason">@NpuNote</p>
         }
+        <NpuPluginDialog Open="pluginDialog" OpenChanged="v => pluginDialog = v" Reason="@Support?.Reason" UiId="@(UiId + ".npu.plugin")" />
         @if (custom && Rows.Any(r => Get(r.Key) > ResourceLimits.WarningAbovePercent))
         {
             <Callout Tone="Tone.Error" Dense="true" Live="true" Title="@L["ResLimWarningTitle"]" data-testid="model-hardware-warning">@L["ResLimWarningText"]</Callout>
@@ -85,11 +90,28 @@
 
     private ResourceFeature Feature => Kind == ModelKinds.Chat ? ResourceFeature.Chat : ResourceFeature.Embedding;
 
-    private NpuSupportStatus? Support => report?.NpuSupport?.FirstOrDefault(s => s.Kind == Kind);
+    /// <summary>This model's NPU support (the runtime's per-model evaluation; the kind's when the report has none).</summary>
+    private NpuSupportStatus? Support => report is null ? null : NpuSupport.For(Kind, report.NpuDetected, Model);
 
     private bool NpuSupported => Support?.Supported == true;
 
-    private void SetNpu(string? value) => npu = value switch { "on" => true, "off" => false, _ => null };
+    /// <summary>The NPU could run the model with an NPU plugin: the choice is offered and "On" shows where to get one.</summary>
+    private bool OffersPlugin => NpuSupportReasons.OffersPlugin(Support?.Reason);
+
+    private bool pluginDialog;
+    private int npuRender;
+
+    private void SetNpu(string? value)
+    {
+        if (value == "on" && OffersPlugin)
+        {
+            pluginDialog = true;
+            // The choice the browser already shows is rendered anew with the kept value.
+            npuRender++;
+            return;
+        }
+        npu = value switch { "on" => true, "off" => false, _ => null };
+    }
 
     private string NpuChoice => npu switch { true => "on", false => "off", _ => "inherit" };
 
@@ -167,7 +189,7 @@
                 // The latest stored settings, with only this model's entry replaced (other changes made meanwhile are kept).
                 var value = await InBackgroundAsync(ct => SettingsStore.GetAsync(ct));
                 value.ModelResourceLimits.RemoveAll(m => m.Kind == Kind && string.Equals(m.Model, Model, StringComparison.OrdinalIgnoreCase));
-                if (custom) value.ModelResourceLimits.Add(new ModelResourceLimit { Kind = Kind, Model = Model, UseNpu = NpuSupported ? npu : null, Devices = [.. devices] });
+                if (custom) value.ModelResourceLimits.Add(new ModelResourceLimit { Kind = Kind, Model = Model, UseNpu = NpuSupported || OffersPlugin ? npu : null, Devices = [.. devices] });
                 await SettingsStore.SaveAsync(value, actor, Aborted);
             }, L["ResLimModelSaved"]))
         {

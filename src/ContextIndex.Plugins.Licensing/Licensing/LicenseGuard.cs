@@ -198,7 +198,7 @@ public sealed class LicenseGuard
 
     private static PluginLicenseStatus ToStatus(LicenseCheck check, DateTimeOffset now, string? instance) => new(
         check.State, check.Message, now, check.License?.LicenseId, check.License?.Licensee, check.ValidUntil, check.GraceUntil,
-        check.Seat?.InstanceId ?? check.License?.InstanceId, check.License?.Features ?? []);
+        check.Seat?.InstanceId ?? check.License?.InstanceId, check.License?.Features ?? [], check.License?.IsTrial == true);
 }
 
 /// <summary>The request a plugin sends to its publisher's license service to renew a refreshable license.</summary>

@@ -171,6 +171,11 @@ public static class ServiceMessages
     public const string DirectMlNotDownloaded = "Download the DirectML redistributable and read its license first.";
     public const string DirectMlLicenseNotAccepted = "Accept the license of the DirectML redistributable that was shown before installing it.";
     public const string DirectMlInstallFailed = "The DirectML redistributable could not be installed or removed: {0}";
+    public const string NpuAdminOnly = "Only administrators can install NPU execution providers and prepare models for the NPU.";
+    public const string NpuProviderUnknown = "The Windows ML catalog offers no NPU execution provider '{0}' for this computer.";
+    public const string NpuProviderInstallFailed = "NPU support for {0} could not be installed: {1}";
+    public const string NpuModelNotInstalled = "The embedding model '{0}' is not installed.";
+    public const string NpuCannotPrepare = "'{0}' cannot be prepared for the NPU now: {1}";
     public const string EmbeddingSpeedAdminOnly = "Only administrators can see the expected indexing speed of embedding models.";
     public const string EmbeddingSpeedModelInvalid = "Describe the model with an id of at most 200 characters, up to 1 trillion weights, up to 4 TB of files and up to 65,536 dimensions.";
 

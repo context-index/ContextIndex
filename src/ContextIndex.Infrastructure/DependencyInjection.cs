@@ -239,6 +239,10 @@ public static class DependencyInjection
         if (host is ContextIndexHostKind.Web) services.AddHostedService(sp => sp.GetRequiredService<EmbeddingVectorSpaceService>());
         services.AddScoped<EmbeddingHardwareService>();
         services.AddScoped<DirectMlRedistributableService>();
+        // NPU support of local embedding models (Npu/): the execution providers (Windows ML catalog, configured libraries, CoreML's Neural
+        // Engine) registered with this process's ONNX Runtime, and the models prepared for the NPU. Web host only: the preparation runs in a
+        // worker process started from it, and the NPU evaluator falls back to the built-in providers elsewhere.
+        if (host == ContextIndexHostKind.Web) Npu.NpuServices.AddNpuSupport(services, options);
         // The DirectML redistributable (Windows 10): HTTPS to the NuGet feed, registration pages may be compressed, 200 MB package.
         services.AddHttpClient(DirectMlRedistributableService.HttpClientName, c => c.Timeout = TimeSpan.FromMinutes(30))
             .ConfigurePrimaryHttpMessageHandler(() => new SocketsHttpHandler

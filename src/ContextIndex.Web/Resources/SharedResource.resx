@@ -6497,4 +6497,72 @@
   <data name="ResLimOff" xml:space="preserve"><value>off</value></data>
   <data name="Svc_SettingsModelLimitInvalid" xml:space="preserve"><value>'{0}' is not a valid model setting (kind embedding or chat, a model id, device keys cpu, pci:..., uuid:... or name:... once each), or the model is listed twice.</value></data>
   <data name="Svc_SettingsTooManyModelLimits" xml:space="preserve"><value>At most {0} models with custom hardware settings.</value></data>
+  <data name="NpuTitle" xml:space="preserve"><value>NPU</value></data>
+  <data name="NpuHint" xml:space="preserve"><value>Runs local embedding models on this computer's NPU (neural processing unit), which leaves the GPU and the processor free. Each model is prepared once: compiled for the NPU's fixed input shapes and checked against the processor.</value></data>
+  <data name="NpuDetect" xml:space="preserve"><value>Detect NPUs</value></data>
+  <data name="NpuPluginTitle" xml:space="preserve"><value>NPU acceleration</value></data>
+  <data name="NpuPluginText" xml:space="preserve"><value>Your NPU can run this model. NPU acceleration is provided by a plugin.</value></data>
+  <data name="NpuPluginShort" xml:space="preserve"><value>Your NPU can run this model with an NPU plugin. Choosing On shows where to get it.</value></data>
+  <data name="NpuPluginUnlicensed" xml:space="preserve"><value>The plugin is installed but has no valid licence: add its licence under Administration › Plugins › Licences.</value></data>
+  <data name="NpuPluginKeep" xml:space="preserve"><value>Nothing is changed: your settings stay as they are, and models keep running on the GPU or the processor.</value></data>
+  <data name="NpuPluginOpen" xml:space="preserve"><value>Open in the plugin store</value></data>
+  <data name="NpuProviderState_ready" xml:space="preserve"><value>Ready</value></data>
+  <data name="NpuProviderState_installed" xml:space="preserve"><value>Installed</value></data>
+  <data name="NpuProviderState_not-installed" xml:space="preserve"><value>Not installed</value></data>
+  <data name="NpuProviderState_failed" xml:space="preserve"><value>Failed</value></data>
+  <data name="NpuInstall" xml:space="preserve"><value>Install NPU support for {0}</value></data>
+  <data name="NpuInstallTitle" xml:space="preserve"><value>Install NPU support for {0}?</value></data>
+  <data name="NpuInstallText" xml:space="preserve"><value>Windows ML downloads the execution provider {0} certified by Microsoft through the Microsoft Store (a few hundred MB) and installs it for this computer. This needs the internet once; it takes seconds to minutes. Embedding models keep running on the GPU or the processor until a model is prepared for the NPU.</value></data>
+  <data name="NpuInstalled" xml:space="preserve"><value>NPU support installed: {0}.</value></data>
+  <data name="NpuModelReady" xml:space="preserve"><value>Runs on the NPU</value></data>
+  <data name="NpuModelOff" xml:space="preserve"><value>The NPU is switched off for this model (Administration › Settings › Resource limits).</value></data>
+  <data name="NpuModelMeasured" xml:space="preserve"><value>Measured: {0} of its computing time on the NPU, vectors like the processor's (cosine {1}); {2} texts per second at each input length.</value></data>
+  <data name="NpuPreparing" xml:space="preserve"><value>Preparing for the NPU (running for {0} min; each input shape takes minutes to compile)…</value></data>
+  <data name="NpuPrepare" xml:space="preserve"><value>Prepare for the NPU</value></data>
+  <data name="NpuPrepareAgain" xml:space="preserve"><value>Prepare again</value></data>
+  <data name="NpuPrepareStarted" xml:space="preserve"><value>Preparing {0} for the NPU. This takes minutes; the result is shown here.</value></data>
+  <data name="NpuForget" xml:space="preserve"><value>Forget the preparation</value></data>
+  <data name="NpuForgetTitle" xml:space="preserve"><value>Forget the NPU preparation?</value></data>
+  <data name="NpuForgetText" xml:space="preserve"><value>The compiled shapes of {0} are deleted and the model runs on the GPU or the processor until it is prepared again.</value></data>
+  <data name="NpuModelReason_supported" xml:space="preserve"><value>Runs on the NPU</value></data>
+  <data name="NpuModelReason_no-npu" xml:space="preserve"><value>No NPU</value></data>
+  <data name="NpuModelReason_npu-plugin-required" xml:space="preserve"><value>Needs an NPU plugin</value></data>
+  <data name="NpuModelReason_npu-plugin-unlicensed" xml:space="preserve"><value>The NPU plugin needs a licence</value></data>
+  <data name="NpuModelReason_npu-model-incompatible" xml:space="preserve"><value>Cannot run on an NPU</value></data>
+  <data name="NpuModelReason_npu-model-not-prepared" xml:space="preserve"><value>Not prepared</value></data>
+  <data name="NpuModelReason_npu-model-preparing" xml:space="preserve"><value>Preparing</value></data>
+  <data name="NpuModelReason_npu-model-unsupported" xml:space="preserve"><value>Does not run on this NPU</value></data>
+  <data name="NpuModelReason_npu-provider-not-installed" xml:space="preserve"><value>Install NPU support first</value></data>
+  <data name="NpuModelReason_npu-provider-failed" xml:space="preserve"><value>NPU support failed</value></data>
+  <data name="NpuModelReason_npu-unsupported-os" xml:space="preserve"><value>Not on this system</value></data>
+  <data name="NpuModelReason_npu-disabled" xml:space="preserve"><value>Switched off</value></data>
+  <data name="NpuModelReason_no-onnx-npu-provider" xml:space="preserve"><value>No execution provider for this NPU</value></data>
+  <data name="ResLimNpuReason_npu-unsupported-os" xml:space="preserve"><value>not possible on this system: NPU execution providers need Windows 11 24H2 or later, a Mac with Apple Silicon or Linux with a provider library.</value></data>
+  <data name="ResLimNpuReason_npu-provider-not-installed" xml:space="preserve"><value>possible after NPU support for this NPU is installed (Administration › Embedding models › Hardware).</value></data>
+  <data name="ResLimNpuReason_npu-provider-failed" xml:space="preserve"><value>the NPU's execution provider could not be loaded (Administration › Embedding models › Hardware shows why).</value></data>
+  <data name="ResLimNpuReason_npu-model-not-prepared" xml:space="preserve"><value>possible once the model is prepared for the NPU (Administration › Embedding models › Hardware).</value></data>
+  <data name="ResLimNpuReason_npu-model-preparing" xml:space="preserve"><value>the model is being prepared for the NPU.</value></data>
+  <data name="ResLimNpuReason_npu-model-unsupported" xml:space="preserve"><value>this model does not run on this NPU.</value></data>
+  <data name="ResLimNpuReason_npu-disabled" xml:space="preserve"><value>NPU support is switched off by the configuration (ContextIndex:Embeddings:Npu:Enabled).</value></data>
+  <data name="ResLimNpuReason_npu-plugin-required" xml:space="preserve"><value>possible with an NPU plugin.</value></data>
+  <data name="ResLimNpuReason_npu-plugin-unlicensed" xml:space="preserve"><value>possible once the NPU plugin has a valid licence.</value></data>
+  <data name="ResLimNpuReason_npu-model-incompatible" xml:space="preserve"><value>this model cannot run on an NPU.</value></data>
+  <data name="PluginCatalogFiltered" xml:space="preserve"><value>Showing {0}. Install it from here, then select it under Extension points.</value></data>
+  <data name="PluginCatalogNotListed" xml:space="preserve"><value>The plugin catalog does not list {0}. Install its package under Install, or ask its publisher.</value></data>
+  <data name="PluginCatalogOffFor" xml:space="preserve"><value>The plugin catalog is off: switch it on above to find {0}, or install its package under Install.</value></data>
+  <data name="PluginCatalogShowAll" xml:space="preserve"><value>Show all</value></data>
+  <data name="Svc_NpuAdminOnly" xml:space="preserve"><value>Only administrators can install NPU execution providers and prepare models for the NPU.</value></data>
+  <data name="Svc_NpuProviderUnknown" xml:space="preserve"><value>The Windows ML catalog offers no NPU execution provider '{0}' for this computer.</value></data>
+  <data name="Svc_NpuProviderInstallFailed" xml:space="preserve"><value>NPU support for {0} could not be installed: {1}</value></data>
+  <data name="Svc_NpuModelNotInstalled" xml:space="preserve"><value>The embedding model '{0}' is not installed.</value></data>
+  <data name="Svc_NpuCannotPrepare" xml:space="preserve"><value>'{0}' cannot be prepared for the NPU now: {1}</value></data>
+  <data name="NpuTrialDaysLeft" xml:space="preserve"><value>Trial: {0} days left</value></data>
+  <data name="NpuTrialOneDayLeft" xml:space="preserve"><value>Trial: 1 day left</value></data>
+  <data name="NpuTrialEnded" xml:space="preserve"><value>Trial ended: models run on the GPU or the processor again; your settings are kept.</value></data>
+  <data name="PluginTrialEnded" xml:space="preserve"><value>Trial ended. Its settings are kept; it works again as soon as its licence is added.</value></data>
+  <data name="ResLimNpuReason_npu-trial-ended" xml:space="preserve"><value>Trial ended: models run on the GPU or the processor again.</value></data>
+  <data name="NpuModelReason_npu-trial-ended" xml:space="preserve"><value>Trial ended</value></data>
+  <data name="PluginLicenseState_trial-ended" xml:space="preserve"><value>Trial ended</value></data>
+  <data name="NpuShort" xml:space="preserve"><value>NPU</value></data>
+  <data name="ResourceIndicatorNpu" xml:space="preserve"><value>NPU {0}.</value></data>
 </root>

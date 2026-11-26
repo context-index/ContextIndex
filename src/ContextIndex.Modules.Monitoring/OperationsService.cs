@@ -24,6 +24,8 @@ public sealed record ResourceIndicator
     public long ProcessMemoryBytes { get; init; }
     public double? GpuPercent { get; init; }
     public bool GpuAvailable { get; init; }
+    /// <summary>The busiest NPU's utilization (null: no NPU, or it reports none). The top bar shows it while NPU acceleration is active.</summary>
+    public double? NpuPercent { get; init; }
     /// <summary>All shown network interfaces (bytes per second).</summary>
     public double? NetworkReceiveBytesPerSecond { get; init; }
     public double? NetworkSendBytesPerSecond { get; init; }
@@ -92,6 +94,7 @@ public sealed class OperationsService(
             MemoryUsedPercent = snapshot.Memory.HostUsedPercent, MemoryUsedBytes = snapshot.Memory.HostUsedBytes, MemoryTotalBytes = snapshot.Memory.HostTotalBytes,
             ProcessMemoryBytes = snapshot.Memory.ProcessWorkingSetBytes,
             GpuPercent = snapshot.GpuUtilizationPercent, GpuAvailable = snapshot.Gpus.Any(g => g.Kind == "gpu"),
+            NpuPercent = snapshot.Gpus.Where(g => g.Kind == SystemResources.GpuKinds.Npu || g.DeviceType == SystemResources.GpuDeviceTypes.Npu).Select(g => g.UtilizationPercent).Max(),
             NetworkReceiveBytesPerSecond = snapshot.NetworkReceiveBytesPerSecond, NetworkSendBytesPerSecond = snapshot.NetworkSendBytesPerSecond,
             DiskActivePercent = snapshot.DiskActivePercent, SampleIntervalSeconds = monitor.IntervalSeconds,
             ActiveIndexingRuns = coordinator?.RunningRuns.Count ?? 0,
