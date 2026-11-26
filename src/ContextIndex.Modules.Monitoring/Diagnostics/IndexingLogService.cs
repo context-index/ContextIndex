@@ -154,7 +154,7 @@ public sealed class IndexingLogService(IMonitoringDb db, IProjectsDb projectsDb,
         {
             Run = Sanitize(IndexRunSummary.From(run), scope),
             // A run that ended in this process keeps its last snapshot: every stage with its final state (outcome set).
-            Progress = live?.RunId == runId ? live : progress.Finished(runId),
+            Progress = live?.RunId == runId ? live : progress.Finished(runId) ?? IndexRunSummary.From(run).ToProgress(),
             DiagnosticsBySeverity = counts.GroupBy(c => LevelOf(c.Severity)).Select(g => new NamedCount(g.Key, g.Sum(c => c.Count))).OrderByDescending(c => c.Count).ToList(),
             DiagnosticsByStage = counts.GroupBy(c => c.Stage).Select(g => new NamedCount(g.Key, g.Sum(c => c.Count))).OrderByDescending(c => c.Count).ToList(),
             FailedFiles = failed,

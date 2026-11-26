@@ -538,6 +538,7 @@ Os objetos JSON dos pedidos e das respostas desta página. Os nomes das propried
 | `filesProcessed` | inteiro (int32) | não |  |
 | `embeddingsTotal` | inteiro (int32) | não |  |
 | `progressUpdatedAt` | cadeia de caracteres (date-time), anulável | não |  |
+| `stages` | array de [`IndexStageProgress`](#schema-indexstageprogress), anulável | não |  |
 
 ### `IndexRunTimings` {#schema-indexruntimings}
 
@@ -576,6 +577,8 @@ Os objetos JSON dos pedidos e das respostas desta página. Os nomes das propried
 | `queueDevice` | cadeia de caracteres, anulável | não |  |
 | `elapsedSeconds` | número (double), anulável | não |  |
 | `step` | cadeia de caracteres, anulável | não |  |
+| `startedAt` | cadeia de caracteres (date-time), anulável | não |  |
+| `finishedAt` | cadeia de caracteres (date-time), anulável | não |  |
 | `percent` | número (double), anulável | não |  |
 | `estimating` | booleano | não |  |
 
@@ -716,6 +719,7 @@ Os objetos JSON dos pedidos e das respostas desta página. Os nomes das propried
 | `running` | booleano | não |  |
 | `queuedRuns` | inteiro (int32) | não |  |
 | `progress` | [`IndexProgress`](#schema-indexprogress), anulável | não |  |
+| `lastRun` | [`IndexProgress`](#schema-indexprogress), anulável | não |  |
 | `effectiveIndexingMode` | cadeia de caracteres | não |  |
 
 ### `ProjectIndexingAnalytics` {#schema-projectindexinganalytics}

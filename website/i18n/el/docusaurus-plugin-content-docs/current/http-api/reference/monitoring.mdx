@@ -538,6 +538,7 @@ curl -X POST \
 | `filesProcessed` | ακέραιος (int32) | όχι |  |
 | `embeddingsTotal` | ακέραιος (int32) | όχι |  |
 | `progressUpdatedAt` | συμβολοσειρά (date-time), με δυνατότητα null | όχι |  |
+| `stages` | πίνακας από [`IndexStageProgress`](#schema-indexstageprogress), με δυνατότητα null | όχι |  |
 
 ### `IndexRunTimings` {#schema-indexruntimings}
 
@@ -576,6 +577,8 @@ curl -X POST \
 | `queueDevice` | συμβολοσειρά, με δυνατότητα null | όχι |  |
 | `elapsedSeconds` | αριθμός (double), με δυνατότητα null | όχι |  |
 | `step` | συμβολοσειρά, με δυνατότητα null | όχι |  |
+| `startedAt` | συμβολοσειρά (date-time), με δυνατότητα null | όχι |  |
+| `finishedAt` | συμβολοσειρά (date-time), με δυνατότητα null | όχι |  |
 | `percent` | αριθμός (double), με δυνατότητα null | όχι |  |
 | `estimating` | λογική τιμή | όχι |  |
 
@@ -716,6 +719,7 @@ curl -X POST \
 | `running` | λογική τιμή | όχι |  |
 | `queuedRuns` | ακέραιος (int32) | όχι |  |
 | `progress` | [`IndexProgress`](#schema-indexprogress), με δυνατότητα null | όχι |  |
+| `lastRun` | [`IndexProgress`](#schema-indexprogress), με δυνατότητα null | όχι |  |
 | `effectiveIndexingMode` | συμβολοσειρά | όχι |  |
 
 ### `ProjectIndexingAnalytics` {#schema-projectindexinganalytics}

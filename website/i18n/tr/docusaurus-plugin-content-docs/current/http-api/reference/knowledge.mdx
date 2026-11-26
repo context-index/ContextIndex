@@ -1089,6 +1089,7 @@ Bir başvuru: bir varlık (anahtarla) veya bir belge (kimlik ya da yolla), iste�
 | `filesProcessed` | tam sayı (int32) | hayır |  |
 | `embeddingsTotal` | tam sayı (int32) | hayır |  |
 | `progressUpdatedAt` | dize (date-time), null olabilir | hayır |  |
+| `stages` | [`IndexStageProgress`](#schema-indexstageprogress) dizisi, null olabilir | hayır |  |
 
 ### `IndexRunTimings` {#schema-indexruntimings}
 
@@ -1127,6 +1128,8 @@ Bir başvuru: bir varlık (anahtarla) veya bir belge (kimlik ya da yolla), iste�
 | `queueDevice` | dize, null olabilir | hayır |  |
 | `elapsedSeconds` | sayı (double), null olabilir | hayır |  |
 | `step` | dize, null olabilir | hayır |  |
+| `startedAt` | dize (date-time), null olabilir | hayır |  |
+| `finishedAt` | dize (date-time), null olabilir | hayır |  |
 | `percent` | sayı (double), null olabilir | hayır |  |
 | `estimating` | mantıksal | hayır |  |
 

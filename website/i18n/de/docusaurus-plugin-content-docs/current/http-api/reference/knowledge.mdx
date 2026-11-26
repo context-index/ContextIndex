@@ -1089,6 +1089,7 @@ Ein Verweis: eine Entität (per Schlüssel) oder ein Dokument (per ID oder Pfad)
 | `filesProcessed` | Ganzzahl (int32) | nein |  |
 | `embeddingsTotal` | Ganzzahl (int32) | nein |  |
 | `progressUpdatedAt` | Zeichenfolge (date-time), null zulässig | nein |  |
+| `stages` | Array von [`IndexStageProgress`](#schema-indexstageprogress), null zulässig | nein |  |
 
 ### `IndexRunTimings` {#schema-indexruntimings}
 
@@ -1127,6 +1128,8 @@ Ein Verweis: eine Entität (per Schlüssel) oder ein Dokument (per ID oder Pfad)
 | `queueDevice` | Zeichenfolge, null zulässig | nein |  |
 | `elapsedSeconds` | Zahl (double), null zulässig | nein |  |
 | `step` | Zeichenfolge, null zulässig | nein |  |
+| `startedAt` | Zeichenfolge (date-time), null zulässig | nein |  |
+| `finishedAt` | Zeichenfolge (date-time), null zulässig | nein |  |
 | `percent` | Zahl (double), null zulässig | nein |  |
 | `estimating` | boolesch | nein |  |
 

@@ -301,6 +301,7 @@ Les objets JSON des requêtes et des réponses de cette page. Les noms des propr
 | `filesProcessed` | entier (int32) | non |  |
 | `embeddingsTotal` | entier (int32) | non |  |
 | `progressUpdatedAt` | chaîne (date-time), accepte null | non |  |
+| `stages` | tableau de [`IndexStageProgress`](#schema-indexstageprogress), accepte null | non |  |
 
 ### `IndexRunTimings` {#schema-indexruntimings}
 
@@ -320,6 +321,41 @@ Les objets JSON des requêtes et des réponses de cette page. Les noms des propr
 | `peakWorkingSetBytes` | entier (int64) | non |  |
 | `filesPerSecond` | nombre (double), accepte null | non |  |
 | `embeddingsPerSecond` | nombre (double), accepte null | non |  |
+
+### `IndexStageProgress` {#schema-indexstageprogress}
+
+| Propriété | Type | Obligatoire | Description |
+|---|---|---|---|
+| `stage` | chaîne | oui |  |
+| `state` | chaîne | oui |  |
+| `done` | entier (int64) | oui |  |
+| `total` | entier (int64), accepte null | oui |  |
+| `perSecond` | nombre (double), accepte null | oui |  |
+| `etaSeconds` | nombre (double), accepte null | oui |  |
+| `queueDepth` | entier (int32) | non | Par défaut : `0`. |
+| `unit` | chaîne | non | Par défaut : `items`. |
+| `workers` | tableau de [`IndexWorkerProgress`](#schema-indexworkerprogress) | non |  |
+| `note` | chaîne, accepte null | non |  |
+| `queuedItems` | entier (int64) | non |  |
+| `queueDevice` | chaîne, accepte null | non |  |
+| `elapsedSeconds` | nombre (double), accepte null | non |  |
+| `step` | chaîne, accepte null | non |  |
+| `startedAt` | chaîne (date-time), accepte null | non |  |
+| `finishedAt` | chaîne (date-time), accepte null | non |  |
+| `percent` | nombre (double), accepte null | non |  |
+| `estimating` | booléen | non |  |
+
+### `IndexWorkerProgress` {#schema-indexworkerprogress}
+
+| Propriété | Type | Obligatoire | Description |
+|---|---|---|---|
+| `id` | chaîne | oui |  |
+| `label` | chaîne | oui |  |
+| `state` | chaîne | oui |  |
+| `done` | entier (int64) | oui |  |
+| `perSecond` | nombre (double), accepte null | oui |  |
+| `current` | chaîne, accepte null | non |  |
+| `device` | chaîne, accepte null | non |  |
 
 ### `IndexingWatchStatus` {#schema-indexingwatchstatus}
 

@@ -88,7 +88,11 @@ internal sealed class RunState
         foreach (var stage in Stages) stage.Settle(active, pending);
         outcome = status.ToString();
         finishedAt = DateTimeOffset.UtcNow;
+        StoreStages();
     }
+
+    /// <summary>Writes every stage (state, counts, step, times) to the run row (saved with it), so the stage bars survive a restart.</summary>
+    public void StoreStages() => Run.StagesJson = IndexRunStages.Serialize(Stages.Select(s => s.Snapshot()));
 
     // Phase timings (wall clock of each phase; reads, parses and stores are summed over files and workers).
     public TimeSpan ScanTime { get; set; }
@@ -160,6 +164,7 @@ internal sealed class RunState
         Run.FilesProcessed = Volatile.Read(ref filesProcessed);
         Run.EmbeddingsTotal = (int)Math.Min(int.MaxValue, (Embed.Total ?? 0) + baseline.ChunksEmbedded);
         Run.ChunksEmbedded = (int)Math.Min(int.MaxValue, Math.Max(Run.ChunksEmbedded, baseline.ChunksEmbedded + Embed.Done));
+        StoreStages();
         Run.ProgressUpdatedAt = DateTimeOffset.UtcNow;
     }
 

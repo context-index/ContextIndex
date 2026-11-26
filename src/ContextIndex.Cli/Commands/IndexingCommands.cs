@@ -90,7 +90,8 @@ public static class IndexingCommands
                 var counters = progress["counters"];
                 line = $"{detail?["run"]?["projectId"]}: {status} {progress["phase"]} {Number(progress, "percent"):0.0}%  files {Api.Int(progress, "filesProcessed")}/{Api.Int(progress, "filesTotal")}" +
                        $"  embeddings {Api.Int(progress, "embeddingsDone")}/{Api.Int(progress, "embeddingsTotal")}  errors {Api.Int(progress, "errors")}" +
-                       (counters is null ? "" : $"  discovered {Api.Int(counters, "filesDiscovered")} changed {Api.Int(counters, "filesChanged")} chunks {Api.Int(counters, "chunksWritten")}");
+                       (counters is null ? "" : $"  discovered {Api.Int(counters, "filesDiscovered")} changed {Api.Int(counters, "filesChanged")} chunks {Api.Int(counters, "chunksWritten")}") +
+                       StagesLine(progress["stages"]);
             }
             else line = $"{detail?["run"]?["projectId"]}: {status}";
             if (line != last) c.Out.WriteLine(line);
@@ -98,6 +99,21 @@ public static class IndexingCommands
             if (status is not ("Queued" or "Running")) return status;
             await Task.Delay(TimeSpan.FromSeconds(2));
         }
+    }
+
+    /// <summary>Every stage of the run in its order with its state and count: "  stages: scan done 47527/47527 · parse running 120/480 · …".</summary>
+    private static string StagesLine(JsonNode? stages)
+    {
+        if (stages is not JsonArray { Count: > 0 } list) return "";
+        var parts = list.OfType<JsonNode>().Select(s =>
+        {
+            var state = s["state"]?.GetValue<string>() ?? "?";
+            var text = $"{s["stage"]?.GetValue<string>()} {state}";
+            if (state is "pending" or "skipped" or "not-recorded") return text;
+            var total = s["total"] is JsonValue t && t.TryGetValue<long>(out var known) ? "/" + known.ToString(System.Globalization.CultureInfo.InvariantCulture) : "";
+            return total.Length == 0 && s["step"]?.GetValue<string>() is "mentions" or "building-index" ? text : $"{text} {Api.Int(s, "done")}{total}";
+        });
+        return Environment.NewLine + "  stages: " + string.Join(" · ", parts);
     }
 
     private static double Number(JsonNode? node, string property) =>

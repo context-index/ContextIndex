@@ -31,17 +31,19 @@ public static class IndexProgressText
             var active = stage.State is IndexStageStates.Running or IndexStageStates.Waiting;
             var bar = stage.State switch
             {
-                IndexStageStates.Pending or IndexStageStates.Skipped => Bar(0, 40),
+                IndexStageStates.Pending or IndexStageStates.Skipped or IndexStageStates.NotRecorded => Bar(0, 40),
                 _ when percent is { } p => Bar(p, 40),
                 _ => Bar(null, 40),
             };
             text.Append("  ").Append(bar).Append("  ").Append(stage.Stage.PadRight(12)).Append(' ').Append(stage.State.PadRight(8));
-            if (stage.State is IndexStageStates.Pending or IndexStageStates.Skipped)
+            if (!IndexStageStates.HasResult(stage.State))
             {
                 text.AppendLine();
                 continue;
             }
-            text.Append(CultureInfo.InvariantCulture, $" {stage.Done}").Append(stage.Total is { } t ? "/" + t.ToString(CultureInfo.InvariantCulture) : "").Append(' ').Append(stage.Unit);
+            // A step without a count (finding mentions, building the vector index) shows no "0 references".
+            if (stage.Total is not null || stage.Step is not (IndexStageSteps.Mentions or IndexStageSteps.BuildingIndex))
+                text.Append(CultureInfo.InvariantCulture, $" {stage.Done}").Append(stage.Total is { } t ? "/" + t.ToString(CultureInfo.InvariantCulture) : "").Append(' ').Append(stage.Unit);
             if (percent is { } shown) text.Append(CultureInfo.InvariantCulture, $" ({shown:0.0} %)");
             if (stage.Step is { } step) text.Append("  ").Append(StepText(step));
             // A rate and a time left only where they mean something: the stage works on a known total.

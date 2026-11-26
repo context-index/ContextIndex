@@ -279,8 +279,10 @@ Las fases son `scan` (enumeración de las carpetas), `read`, `parse`/`analyze`, 
 5. El [registro de ejecución](#the-run-log).
 
 Mientras la ejecución está activa, la sección <span class="ci-ui">Indexando ahora</span> de esta página muestra su progreso en directo; cuando ha
-terminado, la sección <span class="ci-ui">Fases de la ejecución</span> conserva la barra de cada etapa con su estado final (hasta que se reinicia el
-servidor). Una ejecución con errores muestra su error en un recuadro rojo <span class="ci-ui">Error de ejecución</span>.
+terminado, la sección <span class="ci-ui">Fases de la ejecución</span> conserva la barra de cada etapa con su estado final, también después de
+reiniciar el servidor (las etapas se guardan con la ejecución; una ejecución registrada antes de que ContextIndex las guardara muestra cada etapa
+como <span class="ci-ui">no registrado</span>). Una ejecución con errores muestra su error en un recuadro rojo <span class="ci-ui">Error de
+ejecución</span>.
 
 ### Etapas, trabajadores, pausa y reanudación {#stages-workers-pause}
 
@@ -293,8 +295,8 @@ terminar (<span class="ci-ui">terminado</span> con una marca de verificación y 
 necesitaba, <span class="ci-ui">fallido</span>, o <span class="ci-ui">detenido</span> cuando la ejecución se canceló o se pausó). Ninguna barra aparece ni
 desaparece mientras la ejecución trabaja, y la tarjeta conserva su tamaño. Las etapas se solapan: los embeddings se calculan mientras todavía se guardan
 archivos. La página de indexación y la página del proyecto muestran las mismas barras sin los trabajadores y las conservan cuando la ejecución termina: la
-página de indexación en <span class="ci-ui">Finalizadas recientemente</span> (la última ejecución de hasta tres proyectos), la página del proyecto en
-<span class="ci-ui">Última ejecución</span> mientras sigue abierta.
+página de indexación en <span class="ci-ui">Finalizadas recientemente</span> (la última ejecución de hasta tres proyectos), la página del proyecto y sus
+estadísticas en <span class="ci-ui">Última ejecución</span>, también después de reiniciar el servidor.
 
 <span class="ci-ui">Pausar</span> detiene una ejecución en curso o en cola después de escribir su trabajo en curso; su estado pasa a ser
 <span class="ci-ui">En pausa</span>. <span class="ci-ui">Reanudar</span> continúa la misma ejecución sin repetir el trabajo terminado. Detalles,

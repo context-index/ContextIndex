@@ -1156,6 +1156,8 @@ The JSON objects of the requests and responses on this page. Property names are 
 | `queueDevice` | string, nullable | no |  |
 | `elapsedSeconds` | number (double), nullable | no |  |
 | `step` | string, nullable | no |  |
+| `startedAt` | string (date-time), nullable | no |  |
+| `finishedAt` | string (date-time), nullable | no |  |
 | `percent` | number (double), nullable | no |  |
 | `estimating` | boolean | no |  |
 
@@ -1483,6 +1485,7 @@ The JSON objects of the requests and responses on this page. Property names are 
 | `running` | boolean | no |  |
 | `queuedRuns` | integer (int32) | no |  |
 | `progress` | [`IndexProgress`](#schema-indexprogress), nullable | no |  |
+| `lastRun` | [`IndexProgress`](#schema-indexprogress), nullable | no |  |
 | `effectiveIndexingMode` | string | no |  |
 
 ### `ProjectFreshnessItem` {#schema-projectfreshnessitem}

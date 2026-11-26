@@ -5,6 +5,7 @@ using ContextIndex.Core.Indexing;
 using ContextIndex.Core.Projects;
 using ContextIndex.E2ETests.Infrastructure;
 using ContextIndex.Modules.Indexing.Coordination;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using static Microsoft.Playwright.Assertions;
 
@@ -173,6 +174,9 @@ public sealed class IndexingProgressLayoutTests(IndexingProgressServerFixture fi
         var card = Page.GetByTestId("indexing-now").Locator("[role=status] [data-testid=index-progress]");
         await Expect(card).ToHaveAttributeAsync("data-run", runId.ToString());
         await Expect(card.Locator("li.ci-stage")).ToHaveCountAsync(IndexStages.All.Count);
+        // The card's appearance (and the section's row for all runs above it) is painted before the recording starts: its layout-shift
+        // entry belongs to the start of the run, not to an update.
+        await Page.EvaluateAsync("() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, 250))))");
         await Page.EvaluateAsync(RecorderScript);
         foreach (var update in updates.Skip(1))
         {
@@ -319,6 +323,55 @@ public sealed class IndexingProgressLayoutTests(IndexingProgressServerFixture fi
         // A cancelled run: the stages that were working are stopped, the others keep their state; none is removed.
         await Expect(finished.Locator("li.ci-stage")).ToHaveCountAsync(IndexStages.All.Count);
         await Expect(finished.Locator("li.ci-stage[data-state=stopped]")).Not.ToHaveCountAsync(0);
+        await AssertHealthyAsync();
+    }
+
+    /// <summary>
+    /// A real run of the project, then a server restart (the in-memory progress is gone): the indexing page ("Recently finished"), the run
+    /// page, the project page ("Last run") and its statistics still show every stage bar in its final state, from the stages stored with the
+    /// run; a run recorded before they were stored shows every stage as "not recorded".
+    /// </summary>
+    [Fact]
+    public async Task Every_stage_bar_survives_a_server_restart()
+    {
+        var run = await Server.IndexAndWaitAsync("alpha");
+        Assert.Equal(IndexRunStatus.Succeeded, run.Status);
+        Assert.False(string.IsNullOrEmpty(run.StagesJson));
+        await Fixture.RestartAsync(new Dictionary<string, string?>());
+        await SwitchUserAsync(AppServer.AdminUser, AppServer.AdminPassword);
+
+        async Task ExpectAllStagesAsync(ILocator view)
+        {
+            await Expect(view).ToBeVisibleAsync();
+            await Expect(view).ToHaveAttributeAsync("data-outcome", nameof(IndexRunStatus.Succeeded));
+            await Expect(view.Locator("li.ci-stage")).ToHaveCountAsync(IndexStages.All.Count);
+            Assert.Equal(IndexStages.All, await view.Locator("li.ci-stage").EvaluateAllAsync<string[]>("rows => rows.map(r => r.dataset.uiKey)"));
+            var states = await view.Locator("li.ci-stage").EvaluateAllAsync<string[]>("rows => rows.map(r => r.dataset.state)");
+            Assert.All(states, s => Assert.True(s is IndexStageStates.Done or IndexStageStates.Skipped, $"stored state {s}"));
+            await Expect(view.Locator("[data-testid=stage-scan] .ci-stage-mark-done svg")).ToHaveCountAsync(1);
+        }
+
+        await GotoAsync("/indexing");
+        await ExpectAllStagesAsync(Page.GetByTestId("finished-runs").Locator($"[data-testid=index-progress][data-run='{run.Id}']"));
+        await GotoAsync("/indexing/runs/" + run.Id);
+        await ExpectAllStagesAsync(Page.GetByTestId("run-progress").GetByTestId("index-progress"));
+        await GotoAsync("/projects/alpha");
+        await ExpectAllStagesAsync(Page.Locator("[data-ui-id='projects.id.indexing-now'] [data-testid=index-progress]"));
+        await GotoAsync("/projects/alpha/statistics");
+        await ExpectAllStagesAsync(Page.Locator("[data-ui-id='projects.id.statistics.indexing-now'] [data-testid=index-progress]"));
+
+        // A run recorded before the stages were stored with it.
+        await Server.WithScopeAsync(async sp =>
+        {
+            var db = sp.GetRequiredService<ContextIndex.Modules.Indexing.IIndexingDb>();
+            var stored = await db.IndexRuns.SingleAsync(r => r.Id == run.Id);
+            stored.StagesJson = null;
+            await db.SaveChangesAsync();
+        });
+        await GotoAsync("/indexing/runs/" + run.Id);
+        var older = Page.GetByTestId("run-progress").GetByTestId("index-progress");
+        await Expect(older.Locator("li.ci-stage")).ToHaveCountAsync(IndexStages.All.Count);
+        await Expect(older.Locator($"li.ci-stage[data-state='{IndexStageStates.NotRecorded}']")).ToHaveCountAsync(IndexStages.All.Count);
         await AssertHealthyAsync();
     }
 

@@ -1089,6 +1089,7 @@ Una referencia: una entidad (por clave) o un documento (por id o ruta), opcional
 | `filesProcessed` | entero (int32) | no |  |
 | `embeddingsTotal` | entero (int32) | no |  |
 | `progressUpdatedAt` | cadena (date-time), admite null | no |  |
+| `stages` | matriz de [`IndexStageProgress`](#schema-indexstageprogress), admite null | no |  |
 
 ### `IndexRunTimings` {#schema-indexruntimings}
 
@@ -1127,6 +1128,8 @@ Una referencia: una entidad (por clave) o un documento (por id o ruta), opcional
 | `queueDevice` | cadena, admite null | no |  |
 | `elapsedSeconds` | número (double), admite null | no |  |
 | `step` | cadena, admite null | no |  |
+| `startedAt` | cadena (date-time), admite null | no |  |
+| `finishedAt` | cadena (date-time), admite null | no |  |
 | `percent` | número (double), admite null | no |  |
 | `estimating` | booleano | no |  |
 

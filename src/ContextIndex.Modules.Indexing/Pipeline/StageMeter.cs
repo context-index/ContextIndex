@@ -38,6 +38,8 @@ public sealed class StageMeter(string stage, string unit, TimeProvider? clock = 
     private readonly System.Collections.Concurrent.ConcurrentDictionary<string, WorkerMeter> workers = new(StringComparer.Ordinal);
     private long startedAt;
     private long finishedAt;
+    private DateTimeOffset? startedUtc;
+    private DateTimeOffset? finishedUtc;
 
     public string Stage { get; } = stage;
     public string Unit { get; } = unit;
@@ -62,8 +64,13 @@ public sealed class StageMeter(string stage, string unit, TimeProvider? clock = 
     {
         lock (gate)
         {
-            if (startedAt == 0) startedAt = time.GetTimestamp();
+            if (startedAt == 0)
+            {
+                startedAt = time.GetTimestamp();
+                startedUtc = time.GetUtcNow();
+            }
             finishedAt = 0;
+            finishedUtc = null;
             state = IndexStageStates.Running;
         }
     }
@@ -83,8 +90,13 @@ public sealed class StageMeter(string stage, string unit, TimeProvider? clock = 
     {
         lock (gate)
         {
-            if (startedAt == 0) startedAt = time.GetTimestamp();
+            if (startedAt == 0)
+            {
+                startedAt = time.GetTimestamp();
+                startedUtc = time.GetUtcNow();
+            }
             finishedAt = time.GetTimestamp();
+            finishedUtc = time.GetUtcNow();
             state = finalState;
         }
         Volatile.Write(ref step, null);
@@ -145,6 +157,7 @@ public sealed class StageMeter(string stage, string unit, TimeProvider? clock = 
             // Paused by its device in a run that succeeded: the rest waits for the device (the next run embeds it); the state says so.
             if (state is IndexStageStates.Paused && activeState is IndexStageStates.Done) return;
             finishedAt = time.GetTimestamp();
+            finishedUtc = time.GetUtcNow();
             state = activeState;
         }
         Volatile.Write(ref step, null);
@@ -220,11 +233,14 @@ public sealed class StageMeter(string stage, string unit, TimeProvider? clock = 
         string currentState;
         double? stable;
         bool started;
+        DateTimeOffset? began, ended;
         lock (gate)
         {
             currentState = state;
             stable = SmoothedRate();
             started = startedAt != 0;
+            began = startedUtc;
+            ended = finishedUtc;
         }
         var running = currentState is IndexStageStates.Running or IndexStageStates.Waiting;
         var rate = running && stable is { } smoothedRate ? smoothedRate : windowRate;
@@ -241,6 +257,8 @@ public sealed class StageMeter(string stage, string unit, TimeProvider? clock = 
             QueueDevice = Volatile.Read(ref queueDevice),
             ElapsedSeconds = started ? Math.Round(Elapsed.TotalSeconds, 1) : null,
             Step = Volatile.Read(ref step),
+            StartedAt = began,
+            FinishedAt = ended,
         };
     }
 }

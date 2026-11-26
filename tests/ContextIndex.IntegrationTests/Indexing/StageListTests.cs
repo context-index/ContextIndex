@@ -147,6 +147,45 @@ public sealed class StageListTests
     }
 
     [Fact]
+    public void The_stages_stored_with_a_run_come_back_in_order_and_settled()
+    {
+        var started = DateTimeOffset.UtcNow.AddMinutes(-5);
+        var stages = new[]
+        {
+            Stage(IndexStages.Scan, IndexStageStates.Done, 10, 10) with { ElapsedSeconds = 2, StartedAt = started, FinishedAt = started.AddSeconds(2) },
+            Stage(IndexStages.Link, IndexStageStates.Running) with { Step = IndexStageSteps.Mentions, PerSecond = 3, EtaSeconds = 9 },
+            Stage(IndexStages.Embed, IndexStageStates.Running, 4, 9),
+        };
+        var json = IndexRunStages.Serialize(stages);
+        var parsed = IndexRunStages.Parse(json)!;
+        Assert.Equal(3, parsed.Count);
+        Assert.Equal((IndexStageStates.Done, 10L, (long?)10, "files", 2.0), (parsed[0].State, parsed[0].Done, parsed[0].Total, parsed[0].Unit, parsed[0].ElapsedSeconds!.Value));
+        Assert.Equal(started.AddSeconds(2), parsed[0].FinishedAt);
+        Assert.Equal(IndexStageSteps.Mentions, parsed[1].Step);
+        Assert.Null(parsed[1].PerSecond);
+        Assert.Null(IndexRunStages.Parse("not json"));
+        Assert.Null(IndexRunStages.Parse(null));
+
+        // A run interrupted by a restart while it worked: the stored stages that were working are stopped, the rest is listed as not started.
+        var interrupted = new IndexRun { Status = IndexRunStatus.Interrupted, StartedAt = started, StagesJson = json };
+        var shown = IndexRunStages.Of(interrupted)!;
+        Assert.Equal(IndexStages.All, shown.Select(s => s.Stage));
+        Assert.Equal(IndexStageStates.Stopped, shown.Single(s => s.Stage == IndexStages.Link).State);
+        Assert.Null(shown.Single(s => s.Stage == IndexStages.Link).Step);
+        Assert.Equal(IndexStageStates.Pending, shown.Single(s => s.Stage == IndexStages.Corpus).State);
+
+        // A run recorded before the stages were stored: every stage, not recorded; a queued run: none.
+        var older = new IndexRun { Status = IndexRunStatus.Succeeded, StartedAt = started, FinishedAt = started.AddMinutes(1) };
+        Assert.All(IndexRunStages.Of(older)!, s => Assert.Equal(IndexStageStates.NotRecorded, s.State));
+        Assert.Equal(IndexStages.All, IndexRunStages.Of(older)!.Select(s => s.Stage));
+        Assert.Null(IndexRunStages.Of(new IndexRun { Status = IndexRunStatus.Queued }));
+        var view = IndexRunSummary.From(older).ToProgress()!;
+        Assert.Equal(nameof(IndexRunStatus.Succeeded), view.Outcome);
+        Assert.Equal(100, view.OverallPercent);
+        Assert.Null(IndexRunSummary.From(new IndexRun { Status = IndexRunStatus.Queued }).ToProgress());
+    }
+
+    [Fact]
     public void The_terminal_view_lists_every_stage_with_its_state()
     {
         var progress = new IndexProgress
@@ -166,7 +205,7 @@ public sealed class StageListTests
         Assert.Contains("pending", stageLines[1], StringComparison.Ordinal);
         Assert.Contains("took 2s", stageLines[0], StringComparison.Ordinal);
         var link = stageLines[IndexStages.All.ToList().IndexOf(IndexStages.Link)];
-        Assert.Contains("0 references", link, StringComparison.Ordinal);
+        Assert.DoesNotContain("0 references", link, StringComparison.Ordinal);
         Assert.Contains("finding mentions in documents", link, StringComparison.Ordinal);
         Assert.DoesNotContain("/s", link, StringComparison.Ordinal);
         Assert.DoesNotContain("0/1", link, StringComparison.Ordinal);

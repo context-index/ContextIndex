@@ -538,6 +538,7 @@ Les objets JSON des requêtes et des réponses de cette page. Les noms des propr
 | `filesProcessed` | entier (int32) | non |  |
 | `embeddingsTotal` | entier (int32) | non |  |
 | `progressUpdatedAt` | chaîne (date-time), accepte null | non |  |
+| `stages` | tableau de [`IndexStageProgress`](#schema-indexstageprogress), accepte null | non |  |
 
 ### `IndexRunTimings` {#schema-indexruntimings}
 
@@ -576,6 +577,8 @@ Les objets JSON des requêtes et des réponses de cette page. Les noms des propr
 | `queueDevice` | chaîne, accepte null | non |  |
 | `elapsedSeconds` | nombre (double), accepte null | non |  |
 | `step` | chaîne, accepte null | non |  |
+| `startedAt` | chaîne (date-time), accepte null | non |  |
+| `finishedAt` | chaîne (date-time), accepte null | non |  |
 | `percent` | nombre (double), accepte null | non |  |
 | `estimating` | booléen | non |  |
 
@@ -716,6 +719,7 @@ Les objets JSON des requêtes et des réponses de cette page. Les noms des propr
 | `running` | booléen | non |  |
 | `queuedRuns` | entier (int32) | non |  |
 | `progress` | [`IndexProgress`](#schema-indexprogress), accepte null | non |  |
+| `lastRun` | [`IndexProgress`](#schema-indexprogress), accepte null | non |  |
 | `effectiveIndexingMode` | chaîne | non |  |
 
 ### `ProjectIndexingAnalytics` {#schema-projectindexinganalytics}

@@ -62,8 +62,9 @@
 @keyframes ci-stage-breathe { from { opacity: .45; } to { opacity: 1; } }
 .ci-tab-hidden .ci-stage-mark-running .ci-stage-dot { animation-play-state: paused; }
 .ci-rm .ci-stage-mark-running .ci-stage-dot { animation: none; }
-.ci-stage[data-state="pending"] .ci-stage-name, .ci-stage[data-state="skipped"] .ci-stage-name { color: var(--ci-text-muted); font-weight: 500; }
-.ci-stage[data-state="pending"] ::deep .ci-progress, .ci-stage[data-state="skipped"] ::deep .ci-progress { opacity: .6; }
+.ci-stage:is([data-state="pending"], [data-state="skipped"], [data-state="not-recorded"]) .ci-stage-name { color: var(--ci-text-muted); font-weight: 500; }
+.ci-stage:is([data-state="pending"], [data-state="skipped"], [data-state="not-recorded"]) ::deep .ci-progress { opacity: .6; }
+.ci-stage-mark-not-recorded .ci-stage-dot { border-style: dashed; }
 
 /* Workers of a stage (the run page): one line each, fixed height. */
 .ci-worker-list { display: grid; grid-template-columns: minmax(0, 9rem) minmax(80px, 1fr) minmax(0, 12rem) minmax(0, 1.4fr); gap: 4px 12px;

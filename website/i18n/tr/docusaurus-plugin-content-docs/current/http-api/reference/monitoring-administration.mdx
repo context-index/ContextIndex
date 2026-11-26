@@ -1156,6 +1156,8 @@ Bu sayfadaki istek ve yanıtların JSON nesneleri. Özellik adları `camelCase` 
 | `queueDevice` | dize, null olabilir | hayır |  |
 | `elapsedSeconds` | sayı (double), null olabilir | hayır |  |
 | `step` | dize, null olabilir | hayır |  |
+| `startedAt` | dize (date-time), null olabilir | hayır |  |
+| `finishedAt` | dize (date-time), null olabilir | hayır |  |
 | `percent` | sayı (double), null olabilir | hayır |  |
 | `estimating` | mantıksal | hayır |  |
 
@@ -1483,6 +1485,7 @@ Bu sayfadaki istek ve yanıtların JSON nesneleri. Özellik adları `camelCase` 
 | `running` | mantıksal | hayır |  |
 | `queuedRuns` | tam sayı (int32) | hayır |  |
 | `progress` | [`IndexProgress`](#schema-indexprogress), null olabilir | hayır |  |
+| `lastRun` | [`IndexProgress`](#schema-indexprogress), null olabilir | hayır |  |
 | `effectiveIndexingMode` | dize | hayır |  |
 
 ### `ProjectFreshnessItem` {#schema-projectfreshnessitem}

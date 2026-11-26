@@ -301,6 +301,7 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 | `filesProcessed` | عدد صحيح (int32) | لا |  |
 | `embeddingsTotal` | عدد صحيح (int32) | لا |  |
 | `progressUpdatedAt` | سلسلة نصية (date-time)، يقبل null | لا |  |
+| `stages` | مصفوفة من [`IndexStageProgress`](#schema-indexstageprogress)، يقبل null | لا |  |
 
 ### `IndexRunTimings` {#schema-indexruntimings}
 
@@ -320,6 +321,41 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 | `peakWorkingSetBytes` | عدد صحيح (int64) | لا |  |
 | `filesPerSecond` | عدد (double)، يقبل null | لا |  |
 | `embeddingsPerSecond` | عدد (double)، يقبل null | لا |  |
+
+### `IndexStageProgress` {#schema-indexstageprogress}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `stage` | سلسلة نصية | نعم |  |
+| `state` | سلسلة نصية | نعم |  |
+| `done` | عدد صحيح (int64) | نعم |  |
+| `total` | عدد صحيح (int64)، يقبل null | نعم |  |
+| `perSecond` | عدد (double)، يقبل null | نعم |  |
+| `etaSeconds` | عدد (double)، يقبل null | نعم |  |
+| `queueDepth` | عدد صحيح (int32) | لا | القيمة الافتراضية: `0`. |
+| `unit` | سلسلة نصية | لا | القيمة الافتراضية: `items`. |
+| `workers` | مصفوفة من [`IndexWorkerProgress`](#schema-indexworkerprogress) | لا |  |
+| `note` | سلسلة نصية، يقبل null | لا |  |
+| `queuedItems` | عدد صحيح (int64) | لا |  |
+| `queueDevice` | سلسلة نصية، يقبل null | لا |  |
+| `elapsedSeconds` | عدد (double)، يقبل null | لا |  |
+| `step` | سلسلة نصية، يقبل null | لا |  |
+| `startedAt` | سلسلة نصية (date-time)، يقبل null | لا |  |
+| `finishedAt` | سلسلة نصية (date-time)، يقبل null | لا |  |
+| `percent` | عدد (double)، يقبل null | لا |  |
+| `estimating` | قيمة منطقية | لا |  |
+
+### `IndexWorkerProgress` {#schema-indexworkerprogress}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `id` | سلسلة نصية | نعم |  |
+| `label` | سلسلة نصية | نعم |  |
+| `state` | سلسلة نصية | نعم |  |
+| `done` | عدد صحيح (int64) | نعم |  |
+| `perSecond` | عدد (double)، يقبل null | نعم |  |
+| `current` | سلسلة نصية، يقبل null | لا |  |
+| `device` | سلسلة نصية، يقبل null | لا |  |
 
 ### `IndexingWatchStatus` {#schema-indexingwatchstatus}
 

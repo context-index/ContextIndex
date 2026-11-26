@@ -1089,6 +1089,7 @@ Une référence : une entité (par clé) ou un document (par identifiant ou chem
 | `filesProcessed` | entier (int32) | non |  |
 | `embeddingsTotal` | entier (int32) | non |  |
 | `progressUpdatedAt` | chaîne (date-time), accepte null | non |  |
+| `stages` | tableau de [`IndexStageProgress`](#schema-indexstageprogress), accepte null | non |  |
 
 ### `IndexRunTimings` {#schema-indexruntimings}
 
@@ -1127,6 +1128,8 @@ Une référence : une entité (par clé) ou un document (par identifiant ou chem
 | `queueDevice` | chaîne, accepte null | non |  |
 | `elapsedSeconds` | nombre (double), accepte null | non |  |
 | `step` | chaîne, accepte null | non |  |
+| `startedAt` | chaîne (date-time), accepte null | non |  |
+| `finishedAt` | chaîne (date-time), accepte null | non |  |
 | `percent` | nombre (double), accepte null | non |  |
 | `estimating` | booléen | non |  |
 

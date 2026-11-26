@@ -73,6 +73,12 @@ public sealed class IndexRun
     /// <summary>When the progress columns were last written.</summary>
     public DateTimeOffset? ProgressUpdatedAt { get; set; }
 
+    /// <summary>
+    /// Every stage of the run with its state, counts, step and times (JSON, <see cref="IndexRunStages"/>): written with the progress columns
+    /// while the run works and with the final states when it ends, so its stage bars survive a restart; null for runs recorded before.
+    /// </summary>
+    public string? StagesJson { get; set; }
+
     public TimeSpan? Duration => StartedAt is { } s && FinishedAt is { } f ? f - s : null;
 }
 
@@ -211,6 +217,29 @@ public static class IndexStages
         return result;
     }
 
+    /// <summary>
+    /// The stages of a run that ended with <paramref name="outcome"/> (an <see cref="IndexRunStatus"/> name): a stage that still worked when
+    /// the run ended is done (the run succeeded), failed (the run failed) or stopped (cancelled, paused, interrupted); a stage paused by its
+    /// device stays paused in a run that succeeded. Used for snapshots and stored stages written before the run settled them (a crash).
+    /// </summary>
+    public static IReadOnlyList<IndexStageProgress> Settle(IReadOnlyList<IndexStageProgress> stages, string? outcome)
+    {
+        var succeeded = outcome is null or nameof(IndexRunStatus.Succeeded) or nameof(IndexRunStatus.CompletedWithErrors);
+        var failed = outcome == nameof(IndexRunStatus.Failed);
+        return stages.Select(s => IndexStageStates.IsActive(s.State) && !(succeeded && s.State == IndexStageStates.Paused)
+                ? s with
+                {
+                    State = succeeded ? IndexStageStates.Done : failed ? IndexStageStates.Failed : IndexStageStates.Stopped,
+                    EtaSeconds = null, QueueDepth = 0, QueuedItems = 0, Step = null,
+                }
+                : s)
+            .ToList();
+    }
+
+    /// <summary>Every stage as "not recorded" (a run stored before the stages were stored with it).</summary>
+    public static IReadOnlyList<IndexStageProgress> NotRecorded() =>
+        All.Select(s => new IndexStageProgress(s, IndexStageStates.NotRecorded, 0, null, null, null, 0, UnitOf(s))).ToList();
+
     /// <summary>What a stage counts (<see cref="IndexStageProgress.Unit"/>).</summary>
     public static string UnitOf(string stage) => stage switch
     {
@@ -314,14 +343,19 @@ public static class IndexStageStates
     public const string Paused = "paused";
     /// <summary>Did not finish because the run ended early (cancelled, paused by a user, interrupted by a restart); its work so far is kept.</summary>
     public const string Stopped = "stopped";
+    /// <summary>A run recorded before the stages were stored with it: the stage existed, its result is not known.</summary>
+    public const string NotRecorded = "not-recorded";
 
-    public static IReadOnlyList<string> All { get; } = [Pending, Running, Waiting, Done, Skipped, Failed, Paused, Stopped];
+    public static IReadOnlyList<string> All { get; } = [Pending, Running, Waiting, Done, Skipped, Failed, Paused, Stopped, NotRecorded];
 
     /// <summary>The stage is working or about to continue (running, waiting for work of an earlier stage, paused by its device).</summary>
     public static bool IsActive(string state) => state is Running or Waiting or Paused;
 
     /// <summary>The stage has ended (done, skipped, failed, stopped).</summary>
     public static bool IsFinal(string state) => state is Done or Skipped or Failed or Stopped;
+
+    /// <summary>The stage has a count, a percent or a duration to show (it started; not pending, skipped or not recorded).</summary>
+    public static bool HasResult(string state) => state is not (Pending or Skipped or NotRecorded);
 }
 
 /// <summary>Live progress of one stage of a run: counters, throughput over the last seconds and the estimated time left.</summary>
@@ -363,6 +397,12 @@ public sealed record IndexStageProgress(string Stage, string State, long Done, l
     /// </summary>
     public string? Step { get; init; }
 
+    /// <summary>When the stage started (null: not started).</summary>
+    public DateTimeOffset? StartedAt { get; init; }
+
+    /// <summary>When the stage ended (null: not ended).</summary>
+    public DateTimeOffset? FinishedAt { get; init; }
+
     /// <summary>Items done in percent of <see cref="Total"/> (100 when done; null while the total is unknown).</summary>
     public double? Percent => State == IndexStageStates.Done ? 100 : Total is > 0 ? Math.Round(100 * IndexStageWeights.Completion(this), 1) : null;
 
@@ -396,3 +436,56 @@ public static class IndexStageSteps
 /// <param name="Current">What it works on now (a file path, "192 texts"); null when idle.</param>
 /// <param name="Device">For embedding workers: the device kind and name.</param>
 public sealed record IndexWorkerProgress(string Id, string Label, string State, long Done, double? PerSecond, string? Current = null, string? Device = null);
+
+/// <summary>
+/// The stages of a run as stored with it (<see cref="IndexRun.StagesJson"/>): state, done / total with the unit, step, duration and the
+/// start and end of every stage. A stable, compact JSON form (camelCase names); unknown names are ignored when read.
+/// </summary>
+public static class IndexRunStages
+{
+    private static readonly System.Text.Json.JsonSerializerOptions Options = new(System.Text.Json.JsonSerializerDefaults.Web)
+    {
+        DefaultIgnoreCondition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull,
+    };
+
+    private sealed record Stored(string Stage, string State, long Done, long? Total, string? Unit, string? Step, double? ElapsedSeconds,
+        DateTimeOffset? StartedAt, DateTimeOffset? FinishedAt);
+
+    public static string Serialize(IEnumerable<IndexStageProgress> stages) => System.Text.Json.JsonSerializer.Serialize(
+        stages.Select(s => new Stored(s.Stage, s.State, s.Done, s.Total, s.Unit, s.Step, s.ElapsedSeconds, s.StartedAt, s.FinishedAt)).ToList(), Options);
+
+    /// <summary>The stored stages (null when nothing was stored or the text cannot be read).</summary>
+    public static IReadOnlyList<IndexStageProgress>? Parse(string? json)
+    {
+        if (string.IsNullOrWhiteSpace(json)) return null;
+        try
+        {
+            var stored = System.Text.Json.JsonSerializer.Deserialize<List<Stored>>(json, Options);
+            if (stored is null || stored.Count == 0) return null;
+            return stored.Where(s => !string.IsNullOrEmpty(s.Stage) && !string.IsNullOrEmpty(s.State))
+                .Select(s => new IndexStageProgress(s.Stage, s.State, s.Done, s.Total, null, null, 0, s.Unit ?? IndexStages.UnitOf(s.Stage))
+                {
+                    Step = s.Step, ElapsedSeconds = s.ElapsedSeconds, StartedAt = s.StartedAt, FinishedAt = s.FinishedAt,
+                })
+                .ToList();
+        }
+        catch (System.Text.Json.JsonException)
+        {
+            return null;
+        }
+    }
+
+    /// <summary>
+    /// The stages to show for a run from its stored data: every stage of the pipeline in its order; a run that ended has them settled to
+    /// final states; a run recorded before the stages were stored shows every stage as not recorded. Null for a run that never started.
+    /// </summary>
+    public static IReadOnlyList<IndexStageProgress>? Of(IndexRun run)
+    {
+        if (run.StartedAt is null && run.StagesJson is null) return null;
+        var stored = Parse(run.StagesJson);
+        if (stored is null) return IndexStages.NotRecorded();
+        var all = IndexStages.Complete(stored);
+        return run.Status is IndexRunStatus.Running or IndexRunStatus.Queued ? all : IndexStages.Settle(all, run.Status.ToString());
+    }
+}
+

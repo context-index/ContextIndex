@@ -74,7 +74,7 @@ public sealed class IndexProgressTracker : IIndexProgressTracker
                 Outcome = final ?? nameof(IndexRunStatus.Succeeded),
                 FinishedAt = last.FinishedAt ?? DateTimeOffset.UtcNow,
                 // A snapshot reported before the run settled its stages (older code paths): no stage stays "running" after the run.
-                Stages = Settle(last.Stages, final),
+                Stages = IndexStages.Settle(last.Stages, final),
                 EtaSeconds = null,
             };
             finished[last.RunId] = last;
@@ -93,18 +93,4 @@ public sealed class IndexProgressTracker : IIndexProgressTracker
     public IReadOnlyList<IndexProgress> RecentlyFinished(int limit) =>
         finished.Values.OrderByDescending(p => p.FinishedAt).ThenBy(p => p.ProjectId, StringComparer.Ordinal)
             .DistinctBy(p => p.ProjectId, StringComparer.Ordinal).Take(Math.Max(0, limit)).ToList();
-
-    private static IReadOnlyList<IndexStageProgress> Settle(IReadOnlyList<IndexStageProgress> stages, string? outcome)
-    {
-        var succeeded = outcome is null or nameof(IndexRunStatus.Succeeded) or nameof(IndexRunStatus.CompletedWithErrors);
-        var failed = outcome == nameof(IndexRunStatus.Failed);
-        return stages.Select(s => IndexStageStates.IsActive(s.State) && !(succeeded && s.State == IndexStageStates.Paused)
-                ? s with
-                {
-                    State = succeeded ? IndexStageStates.Done : failed ? IndexStageStates.Failed : IndexStageStates.Stopped,
-                    EtaSeconds = null, QueueDepth = 0, QueuedItems = 0, Step = null,
-                }
-                : s)
-            .ToList();
-    }
 }

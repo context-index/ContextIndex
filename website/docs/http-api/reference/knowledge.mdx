@@ -1089,6 +1089,7 @@ A reference: an entity (by key) or a document (by id or path), optionally a line
 | `filesProcessed` | integer (int32) | no |  |
 | `embeddingsTotal` | integer (int32) | no |  |
 | `progressUpdatedAt` | string (date-time), nullable | no |  |
+| `stages` | array of [`IndexStageProgress`](#schema-indexstageprogress), nullable | no |  |
 
 ### `IndexRunTimings` {#schema-indexruntimings}
 
@@ -1127,6 +1128,8 @@ A reference: an entity (by key) or a document (by id or path), optionally a line
 | `queueDevice` | string, nullable | no |  |
 | `elapsedSeconds` | number (double), nullable | no |  |
 | `step` | string, nullable | no |  |
+| `startedAt` | string (date-time), nullable | no |  |
+| `finishedAt` | string (date-time), nullable | no |  |
 | `percent` | number (double), nullable | no |  |
 | `estimating` | boolean | no |  |
 

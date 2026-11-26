@@ -1156,6 +1156,8 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 | `queueDevice` | συμβολοσειρά, με δυνατότητα null | όχι |  |
 | `elapsedSeconds` | αριθμός (double), με δυνατότητα null | όχι |  |
 | `step` | συμβολοσειρά, με δυνατότητα null | όχι |  |
+| `startedAt` | συμβολοσειρά (date-time), με δυνατότητα null | όχι |  |
+| `finishedAt` | συμβολοσειρά (date-time), με δυνατότητα null | όχι |  |
 | `percent` | αριθμός (double), με δυνατότητα null | όχι |  |
 | `estimating` | λογική τιμή | όχι |  |
 
@@ -1483,6 +1485,7 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 | `running` | λογική τιμή | όχι |  |
 | `queuedRuns` | ακέραιος (int32) | όχι |  |
 | `progress` | [`IndexProgress`](#schema-indexprogress), με δυνατότητα null | όχι |  |
+| `lastRun` | [`IndexProgress`](#schema-indexprogress), με δυνατότητα null | όχι |  |
 | `effectiveIndexingMode` | συμβολοσειρά | όχι |  |
 
 ### `ProjectFreshnessItem` {#schema-projectfreshnessitem}
