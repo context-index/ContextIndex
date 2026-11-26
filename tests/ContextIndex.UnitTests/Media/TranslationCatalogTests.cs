@@ -297,7 +297,7 @@ public sealed class TranslationCatalogTests
         TranslationTracker.Update(set.Translations, Strings(SetValue(files, "en", "Save", "Store | keep")), Day2, "c2");
         set.Translations.Single(e => e.Key == "Overview").Note = "The dashboard's title.";
         var markdown = TranslationCatalog.Markdown(set);
-        Assert.Contains("8 keys (SharedResource 6, ApiDocs 2); 2 stale and 0 missing translations; 2 keys with a translator note; 2 glossary terms.", markdown, StringComparison.Ordinal);
+        Assert.Contains("8 keys (SharedResource 6, ApiDocs 2); 2 stale and 0 pending translations; 2 keys with a translator note; 2 glossary terms.", markdown, StringComparison.Ordinal);
         Assert.Contains("| `ar` | 5 | 1 | 0 |", markdown, StringComparison.Ordinal);
         Assert.Contains("| `de` | 7 | 1 | 0 |", markdown, StringComparison.Ordinal);
         Assert.Contains("| `Save` | ar, de | Save | Store \\| keep | 2026-11-27 (c2) |", markdown, StringComparison.Ordinal);
@@ -539,6 +539,77 @@ public sealed class TranslationCatalogTests
             output.Clear();
             Assert.Equal(0, Run("catalog", "validate"));
             Assert.Contains(output, l => l.StartsWith("catalog validate: 0 error(s)", StringComparison.Ordinal));
+        }
+        finally
+        {
+            Microsoft.Data.Sqlite.SqliteConnection.ClearAllPools();
+            try { Directory.Delete(root, recursive: true); } catch (IOException) { } catch (UnauthorizedAccessException) { }
+        }
+    }
+
+    [Fact]
+    public void Documentation_pages_only_english_has_are_pending_per_language()
+    {
+        var files = Repo()
+            .With("website/docs/intro.md", "# Intro")
+            .With("website/docs/guide/new-feature.mdx", "# New feature")
+            .With("website/i18n/de/docusaurus-plugin-content-docs/current/intro.md", "# Einführung")
+            .With("website/i18n/de/docusaurus-plugin-content-docs/current/guide/new-feature.md", "# Neue Funktion")
+            .With("website/i18n/ar/docusaurus-plugin-content-docs/current/intro.mdx", "# مقدمة");
+        var pending = PendingWork.PendingDocsPages(files, Config().Translations, ["en", "de", "ar"]);
+        Assert.Equal(["ar", "de"], pending.Keys);
+        Assert.Empty(pending["de"]);
+        Assert.Equal(["guide/new-feature"], pending["ar"]);
+        Assert.True(PendingWork.IsStrict("1"));
+        Assert.True(PendingWork.IsStrict("true"));
+        Assert.False(PendingWork.IsStrict("0"));
+        Assert.False(PendingWork.IsStrict(null));
+    }
+
+    /// <summary>
+    /// A key only English has (a ticket writes English only) is pending: <c>media sync</c> lists it as a pending translation and succeeds,
+    /// <c>media translations status</c> counts it, <c>media translations export --pending</c> lists it for the pre-public translation pass,
+    /// and only the gate (<c>translations status --strict</c>, or CONTEXTINDEX_STRICT_TRANSLATIONS=1) fails on it.
+    /// </summary>
+    [Fact]
+    public void A_key_only_english_has_is_a_pending_translation_until_the_pre_public_gate()
+    {
+        var root = Path.Combine(Path.GetTempPath(), "ci-pending-" + Guid.NewGuid().ToString("N"));
+        try
+        {
+            Directory.CreateDirectory(root);
+            foreach (var path in Repo().List("src/", "tools/"))
+            {
+                var target = Path.Combine(root, path);
+                Directory.CreateDirectory(Path.GetDirectoryName(target)!);
+                File.WriteAllText(target, Repo().Get(path)!);
+            }
+            File.WriteAllText(Path.Combine(root, "ContextIndex.sln"), "");
+            Registry(Repo()).Save(Path.Combine(root, Config().Screenshots.Registry));
+            var output = new List<string>();
+            int Run(params string[] a) => new MediaCli(a, root, output.Add).Run();
+            Assert.Equal(0, Run("translations", "check"));
+
+            // A new English string without its German translation (Arabic has it).
+            var de = Path.Combine(root, Resx + ".de.resx");
+            File.WriteAllText(de, File.ReadAllText(de).Replace("<data name=\"Save\" xml:space=\"preserve\"><value>Speichern</value></data>", "", StringComparison.Ordinal));
+            Assert.Equal(0, Run("translations", "check"));
+            output.Clear();
+            Assert.Equal(PendingWork.Strict ? 1 : 0, Run("translations", "status"));
+            Assert.Contains("language  current  stale  pending  docs pages pending", output);
+            Assert.Contains(output, l => l.StartsWith("de ", StringComparison.Ordinal) && l.Split(' ', StringSplitOptions.RemoveEmptyEntries)[3] == "1");
+            Assert.Contains(output, l => l.StartsWith("pre-public translation pass: 1 pending and 0 stale translation(s)", StringComparison.Ordinal));
+            Assert.Equal(1, Run("translations", "status", "--strict"));
+
+            var export = Path.Combine(root, "pending.jsonl");
+            Assert.Equal(0, Run("translations", "export", "--pending", "--out", export));
+            var line = Assert.Single(File.ReadAllLines(export));
+            Assert.Contains("\"key\":\"Save\"", line, StringComparison.Ordinal);
+            Assert.Contains("\"status\":{\"de\":\"missing\"}", line, StringComparison.Ordinal);
+            Assert.DoesNotContain("\"ar\"", line, StringComparison.Ordinal);
+            var markdown = File.ReadAllText(Path.Combine(root, "tools", "media", "catalog", TranslationCatalog.MarkdownFile));
+            Assert.Contains("| `de` | ", markdown, StringComparison.Ordinal);
+            Assert.Contains("| Language | Current | Stale | Pending |", markdown, StringComparison.Ordinal);
         }
         finally
         {

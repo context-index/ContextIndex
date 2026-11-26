@@ -46,7 +46,7 @@ Every command that writes something has `--dry-run`.
 | Render one composition (all or some languages) | `media video render feature-clip [--lang ar,de]` (writes `artifacts/media/renders`) |
 | Preview a composition | `media video preview feature-clip` (Remotion Studio) or `npm run studio` in `tools/media/remotion` |
 | Inputs of a composition | `npm run fetch-inputs [-- <id>]` in `tools/media/remotion`, then `media video inputs <id> [--write]` |
-| After every product change (statuses, catalog, flags, gaps, indexes) | `media sync [--base main] [--strict]` |
+| After every product change (statuses, catalog, flags, gaps, indexes) | `media sync [--base main] [--strict]` (`CONTEXTINDEX_STRICT_TRANSLATIONS=1`: the pre-public gate) |
 | Effective configuration | `media config` |
 | Feature catalog: database, export, validation | `media catalog build` (rebuilds `media-catalog.sqlite` and `CATALOG.md` from the text), `media catalog export` (database to text), `media catalog validate` |
 | Import the feature inventory | `media catalog import-features <features.jsonl>` |
@@ -56,11 +56,12 @@ Every command that writes something has `--dry-run`.
 | Coverage (features without a tutorial, screenshot, video) | `media catalog coverage [--type tutorial]` |
 | Any question as SQL | `media catalog query "SELECT … FROM feature_coverage …"` |
 | Browse the catalog (features, assets, flags, coverage, translations) | `media catalog view [--port 5317] [--open]` (local, read only) or `media catalog view --out <file.html>` (static report) |
-| Translations: counts per language, stale ones, one key's context | `media translations status`, `media translations stale [--lang ar]`, `media translations context <key> [--lang ar]` |
+| Translations: counts per language (current, stale, pending; pending documentation pages), stale ones, one key's context | `media translations status [--strict]`, `media translations stale [--lang ar]`, `media translations context <key> [--lang ar]` |
 | Record the translation state and context (part of `sync`) | `media translations check [--dry-run]` |
 | A stale translation still fits the new English text (after checking it) | `media translations confirm <key\|Prefix*> [--lang ar,de]` |
 | Translator note | `media translations note <key> "<text>"` (`--clear` removes it) |
-| Hand strings to a translator and take them back | `media translations export [--lang ar] [--stale] [--keys Prefix*] --out <file>`, then `media translations import <file>` |
+| Hand strings to a translator and take them back | `media translations export [--lang ar] [--pending] [--stale] [--keys Prefix*] --out <file>`, then `media translations import <file>` |
+| The work list of the pre-public translation pass | `media translations export --pending --stale [--lang ar] --out <file>` (pending: keys the language lacks; with `--stale` also stale ones) |
 | UI quotes of the documentation | `media translations docs [--lang ar]` (check), `media translations docs annotate [--write]` (give quotes their key) |
 | Glossary check | `media translations glossary [--lang ar] [--all]` |
 
@@ -131,6 +132,10 @@ in `tools/media/media.config.json`):
 
 ### Regeneration
 
+**Not per ticket** (AGENTS.md, owner decision 2026-11-26): a ticket runs `media sync`, which leaves the affected variants and videos
+`outdated` and the tutorials flagged, and regenerates nothing; the pre-public pass (*Translation catalog*, *English only per ticket*)
+regenerates every outdated asset once, when the features have settled.
+
 `media regenerate` plans the fewest generator runs that produce exactly the selected variants (grouped by capture step and action; a
 selection that is not a full language × theme product is split per language, so nothing outside the selection is generated) and runs
 `tools/showcase --scenario docs --docs-steps <step> --langs … --themes … --only <names>` for each. The generator writes into a
@@ -160,7 +165,7 @@ keys are used; the demo installations are created and destroyed by the generator
 ## Keeping media in sync
 
 After every change to the product (and before committing it) run **`media sync`** (`--base main` for a whole branch; `--strict` makes
-every gap fail; `--dry-run` writes nothing). It
+every catalog gap and docs quote fail, `CONTEXTINDEX_STRICT_TRANSLATIONS=1` the pending and stale translations; `--dry-run` writes nothing). It
 
 1. finds the changed files (`git diff <base>`, uncommitted and untracked files included) and classifies them;
 2. recomputes the status of every screenshot variant and video output against the working tree;
@@ -169,8 +174,8 @@ every gap fail; `--dry-run` writes nothing). It
 4. updates the translation catalog: marks the translations of changed English texts stale, clears re-translated ones, and rebuilds the
    context of every UI string (see *Translation catalog*);
 5. reports the gaps: `data-ui-id` values without a catalog entry (exit code 1), changed Razor components that no feature lists as a
-   source or that carry no `data-ui-id` yet, resource keys a language lacks (missing translations), stale translations, documentation
-   quotes that differ from their resource text, and the number of translations without the glossary's wording;
+   source or that carry no `data-ui-id` yet, resource keys a language lacks (**pending** translations: no error, see *English only per
+   ticket* below), stale translations, documentation quotes that differ from their resource text, and the number of translations without the glossary's wording;
 6. writes the registries, the catalog (JSON Lines, `media-catalog.sqlite`, `CATALOG.md`, `TRANSLATIONS.md`) and the indexes.
 
 `media validate` fails on a `data-ui-id` without a catalog entry, on a database, text or Markdown that are out of sync, on a keyed
@@ -272,6 +277,24 @@ placeholder. The image picker in the header chooses the language and theme of th
 
 ## Translation catalog
 
+**English only per ticket** (owner decision 2026-11-26; [AGENTS.md](../../AGENTS.md)): a ticket writes new UI strings, API and CLI
+reference texts and documentation pages in English only and regenerates no documentation screenshots or videos. A key a language lacks
+is **pending** (status `missing` in the catalog): the UI shows the English text (resource fallback to the neutral resources), the API
+reference falls back per text, and the documentation site shows the English page. `media sync` lists pending translations per language
+(`pending translations (de): …`) without failing, `media translations status` counts them with the pending documentation pages, and
+`TRANSLATIONS.md` has a *Pending* column. The tests report them too (`tests/Shared/PendingTranslations.cs`: count and first keys in the
+test output and as a test warning) while every existing translation still passes the quality checks. **The pre-public translation pass**
+(once, before going public) translates them and regenerates the media:
+
+1. `media translations status` (pending and stale translations, pending documentation pages per language) and the pending reports of the
+   tests (CLI reference texts: `CliReferencePagesTests`);
+2. `media translations export --pending --stale --lang <code> --out <file>` per language, translate with the context and the glossary,
+   `media translations import <file>`; translate the pending documentation pages and CLI texts;
+3. regenerate the API and CLI reference pages (`CONTEXTINDEX_API_REFERENCE_OUT`, `CONTEXTINDEX_UPDATE_CLI_DOCS=1`), the outdated
+   screenshots (`media regenerate --outdated …`) and videos (`media video status`, `media video render <id> --lang <l>`);
+4. run every test, `media sync` and `media translations status` with `CONTEXTINDEX_STRICT_TRANSLATIONS=1`: a pending or stale
+   translation (or pending page) fails again, exactly as before the pending mode.
+
 Every UI string already has a stable id, its resource key (`SharedResource` keys by name, the keys of the API reference's sets as
 `ApiDocs:Key` and `ScalarUi:Key`; the sets are `translations.resourceSets` in the configuration). The translation catalog adds what the
 tests of the resource files cannot see: whether a translation still fits its English text, and where a string appears.
@@ -282,7 +305,7 @@ hash of every language's translation (a language has a value when its resource f
 
 | What changed since the last run | Result |
 |---|---|
-| a new key | current in every language that has a value; a language without one is a missing translation (reported by sync) |
+| a new key | current in every language that has a value; a language without one is a pending translation (status `missing`, reported by sync, no error) |
 | the English text, and a translation with it (the same change, or any time before the next run) | current |
 | the English text, a translation not | **stale** in that language, with the English text it was made for (`en_was`), the date and the commit |
 | a stale translation | current (re-translated) |
@@ -293,7 +316,7 @@ hash of every language's translation (a language has a value when its resource f
 `media translations confirm <key|Prefix*> [--lang …]` clears stale marks after someone checked that the translation fits the new text.
 The result depends only on the recorded state and the resource files (no Git history, no network); the records were seeded from the
 resource files as they were (every translation current at its English text). A stale translation is a gap of `media sync` (exit code 1
-with `--strict`) and listed in `TRANSLATIONS.md`.
+only with `CONTEXTINDEX_STRICT_TRANSLATIONS=1`) and listed in `TRANSLATIONS.md`.
 
 **Context** (`translation-context.jsonl`, rebuilt by `media sync`): per key its placeholders and plural arguments, the components that
 use it (string literals and interpolated key prefixes, as in the dependency graph), the `data-ui-id` of the innermost element around it

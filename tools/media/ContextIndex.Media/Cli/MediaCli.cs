@@ -118,14 +118,15 @@ public sealed partial class MediaCli
               config                       the effective configuration (tools/media/media.config.json over the defaults)
               sync [--base rev] [--strict]  after every product change: statuses, catalog fingerprints and flags, links, translation
                                            state (stale translations) and context, gaps (uncatalogued data-ui-id, uncatalogued
-                                           components, missing and stale translations, docs quotes), Markdown
+                                           components, pending and stale translations, docs quotes), Markdown; --strict fails on the
+                                           catalog gaps and docs quotes, CONTEXTINDEX_STRICT_TRANSLATIONS=1 on pending/stale translations
               catalog build [--db f] | export [--db f] | validate | import-features <jsonl> | import-tutorials <jsonl> | link --auto | check
                       | confirm <asset> [--feature f]
                       | coverage [--type tutorial] | query "<SELECT ...>"   the feature catalog (tools/media/catalog)
               catalog view [--port 5317] [--open] [--images dir | --images-ref rev | --no-images] [--no-strings] [--db f] | --out <file.html>
                                            read-only viewer of the catalog database: features, assets, flags, coverage, translations
-              translations status | stale [--lang l,..] | context <key> | check | confirm <key|Prefix*> [--lang l,..]
-                      | note <key> "<text>" [--clear] | export [--lang l,..] [--stale] [--keys Prefix*] [--out f] | import <f>
+              translations status [--strict] | stale [--lang l,..] | context <key> | check | confirm <key|Prefix*> [--lang l,..]
+                      | note <key> "<text>" [--clear] | export [--lang l,..] [--pending] [--stale] [--keys Prefix*] [--out f] | import <f>
                       | docs [annotate [--write]] [--lang l,..] | glossary [--lang l,..]   the translation catalog (tools/media/catalog)
               ingest --captures <dir>      take the runtime evidence of a capture run into the registry
               baseline --commit rev [--branch b] [--generator current]  record the published images' checksums with the fingerprints of rev
@@ -638,8 +639,9 @@ public sealed partial class MediaCli
     /// <c>HEAD</c>, working tree included); every screenshot variant's and video's status against the working tree; the catalog's
     /// automatic links, feature fingerprints and flags (with reason chains) for every screenshot, video and tutorial that covers a
     /// changed feature; the gaps (<c>data-ui-id</c> without a catalog entry, changed components without a feature or without a ui id,
-    /// missing translations); then the registries, the database, CATALOG.md and the indexes are written. Exit code 1 when a ui id has no
-    /// catalog entry (with <c>--strict</c> also for the other gaps).
+    /// pending translations); then the registries, the database, CATALOG.md and the indexes are written. Exit code 1 when a ui id has no
+    /// catalog entry (with <c>--strict</c> also for the other catalog gaps and docs quotes; pending and stale translations only with
+    /// <c>CONTEXTINDEX_STRICT_TRANSLATIONS=1</c>, the gate of the pre-public translation pass: <see cref="PendingWork"/>).
     /// </summary>
     private int Sync()
     {
@@ -680,22 +682,30 @@ public sealed partial class MediaCli
         foreach (var id in gaps.UiIdsWithoutEntry) output($"  error: data-ui-id \"{id}\" has no catalog entry");
         foreach (var file in gaps.ComponentsWithoutFeature) output($"  not catalogued: {file} (no feature lists it as a source)");
         foreach (var file in gaps.ComponentsWithoutUiId) output($"  no data-ui-id yet: {file}");
+        // Pending translations: keys only English has (tickets write English only; the UI shows the English text). Not an error: they are
+        // translated in the pre-public translation pass (media translations export --pending), whose gate sets CONTEXTINDEX_STRICT_TRANSLATIONS=1.
         foreach (var (language, keys) in gaps.MissingTranslations)
-            output($"  missing translations ({language}): {keys.Count} key(s): {string.Join(", ", keys.Take(10))}{(keys.Count > 10 ? " ..." : "")}");
+            output($"  pending translations ({language}): {keys.Count} key(s): {string.Join(", ", keys.Take(10))}{(keys.Count > 10 ? " ..." : "")} (English is shown)");
         // Stale translations: made for an older English text (re-translate, or confirm after checking: media translations confirm).
         var stale = set.Translations.SelectMany(e => e.Stale.Keys.Select(l => (Language: l, e.Key))).GroupBy(p => p.Language).OrderBy(g => g.Key, StringComparer.Ordinal).ToList();
         foreach (var group in stale)
             output($"  stale translations ({group.Key}): {group.Count()} key(s): {string.Join(", ", group.Select(p => p.Key).Take(10))}{(group.Count() > 10 ? " ..." : "")} (media translations stale)");
+        // Pending and stale translations wait for the pre-public translation pass; only its gate fails on them.
+        var translationsFail = PendingWork.Strict && (gaps.MissingTranslations.Count > 0 || stale.Count > 0);
+        if (gaps.MissingTranslations.Count > 0 || stale.Count > 0)
+            output(translationsFail
+                ? $"  error: pending or stale translations ({PendingWork.StrictVariable}=1, the pre-public gate)"
+                : $"  translations: pending and stale ones are no error until the pre-public translation pass ({PendingWork.StrictVariable}=1 makes them fail)");
         var quoteFindings = DocsQuotes.Check(quotes, strings);
         foreach (var f in quoteFindings.Take(Has("--all") ? int.MaxValue : 20))
             output($"  error: docs quote {f.Quote.File}:{f.Quote.Line} of {f.Quote.Key} {f.Problem}{(f.Expected is null ? "" : $" (the {f.Quote.Language} text is \"{f.Expected}\")")}");
-        if (DryRun) return gaps.UiIdsWithoutEntry.Count > 0 ? 1 : 0;
+        if (DryRun) return gaps.UiIdsWithoutEntry.Count > 0 || translationsFail ? 1 : 0;
         registry.Save(RegistryPath);
         if (File.Exists(VideoRegistryPath)) videos.Save(VideoRegistryPath);
         set.Save(root, config);
         var failing = gaps.UiIdsWithoutEntry.Count > 0
-                      || Has("--strict") && (gaps.ComponentsWithoutFeature.Count > 0 || gaps.ComponentsWithoutUiId.Count > 0 || gaps.MissingTranslations.Count > 0
-                                             || stale.Count > 0 || quoteFindings.Count > 0);
+                      || Has("--strict") && (gaps.ComponentsWithoutFeature.Count > 0 || gaps.ComponentsWithoutUiId.Count > 0 || quoteFindings.Count > 0)
+                      || translationsFail;
         output(failing ? "sync: gaps to fix (see above)" : "sync: done");
         return failing ? 1 : 0;
     }

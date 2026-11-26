@@ -38,4 +38,9 @@
     <!-- Plugin sources under TestData are compiled at runtime by the tests (Roslyn), never into the test assembly. -->
     <Compile Remove="TestData\**\*.cs" />
   </ItemGroup>
+  <ItemGroup>
+    <!-- Pending translations (AGENTS.md): missing translations are reported, CONTEXTINDEX_STRICT_TRANSLATIONS=1 makes them fail. -->
+    <Compile Include="../Shared/PendingTranslations.cs" Link="Shared/PendingTranslations.cs" />
+    <Using Include="ContextIndex.Testing" />
+  </ItemGroup>
 </Project>

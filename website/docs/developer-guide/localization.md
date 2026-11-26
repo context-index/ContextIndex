@@ -46,8 +46,11 @@ language has one file per resource set.
 | `ApiDocs` | `ApiDocs.resx` and `ApiDocs.<code>.resx` (eight files) | `ApiDocsLocalizer` | The human-readable text of the OpenAPI document for the API reference at `/api/docs` |
 | `ScalarUi` | `ScalarUi.resx`, `ScalarUi.it.resx`, `ScalarUi.tr.resx`, `ScalarUi.el.resx` | `ApiReferenceLocalization` | The interface texts of the API reference (Scalar) for the languages Scalar does not ship |
 
-A key that is missing in a language falls back to the English text. The tests make sure that this never reaches a release (see
-[Tests](#tests)).
+A key that is missing in a language falls back to the English text, in every culture of the language (`pt-PT` and `pt-BR` use `pt`,
+`de-CH` uses `de`). Until the project goes public such a key is a **pending translation**: changes add new texts in English only, the
+tests report the pending keys (their number and the first ones) instead of failing, and the translations are made once, in the
+pre-public translation pass. That pass ends with the tests run with `CONTEXTINDEX_STRICT_TRANSLATIONS=1`, where a pending translation
+fails again, so none reaches a release (see [Tests](#tests)).
 
 ### Key names {#key-names}
 
@@ -219,8 +222,11 @@ The Arabic interface must read as if it was written in Arabic, not translated wo
 ## Adding or changing a text {#adding-or-changing-a-text}
 
 1. Add or change the English text in `SharedResource.resx`, with a key that has the prefix of its area.
-2. Add the same key, in the same pull request, to **every** `SharedResource.<code>.resx` with the translated text. The tests fail
-   when a language misses a key, has an extra key, an empty value or different placeholders.
+2. Leave the other languages alone: the key is pending there and shows the English text until the pre-public translation pass
+   (`media translations export --pending`, `tools/media/README.md`). The tests report a language that misses the key, and fail when a
+   language has an extra key, an empty value or different placeholders (and, with `CONTEXTINDEX_STRICT_TRANSLATIONS=1`, on the
+   missing key too). A test that checks the text in every language skips the languages where it is pending:
+   `PendingTranslations.SkipIfUiTextPending(code, "Key")` (`tests/Shared/PendingTranslations.cs`).
 3. Use the text in the component through `L["Key"]` or `L["Key", argument]` (`@inject IStringLocalizer<SharedResource> L`). Never
    write English text into markup: `LocalizationTests` fails on it (product and protocol names are on a short allow-list). `TranslationStyleTests`
    fails when a translation keeps English prose, a language mixes forms of address, Spanish, Greek or Arabic miss their own
@@ -272,11 +278,12 @@ The API reference at `/api/docs` (Scalar) follows the UI language of the request
 
 | Test class | Suite | Checks |
 |---|---|---|
-| `LanguageTests` | Web (bUnit) | Nine languages with flags, native names and one resource file each; for every language the same key set as English, no empty values and the same placeholders; every format string renders with sample arguments (no `FormatException`; plural texts also with the counts 0, 1, 2, 3, 11, 100 and 1234); every plural text gives exactly the categories of its language; every service message is translated; German uses "du" and Swiss spelling; missing keys fall back to English; Arabic formats with Latin digits and the Gregorian calendar; the picker lists every language and shows the current one; `<html>` has the language and direction; directional icons mirror; the fonts cover Greek and Arabic |
+| `LanguageTests` | Web (bUnit) | Nine languages with flags, native names and one resource file each; for every language no key that English lacks (a key the language lacks is pending), no empty values and the same placeholders; every format string renders with sample arguments (no `FormatException`; plural texts also with the counts 0, 1, 2, 3, 11, 100 and 1234); every plural text gives exactly the categories of its language; every service message is translated; German uses "du" and Swiss spelling; missing keys fall back to English; Arabic formats with Latin digits and the Gregorian calendar; the picker lists every language and shows the current one; `<html>` has the language and direction; directional icons mirror; the fonts cover Greek and Arabic |
 | `LocalizationTests` | Web (bUnit) | Service messages have resources with the same placeholders and are shown in the UI culture; component markup contains no hard-coded English |
-| `PageAndResourceTests` | Web (bUnit) | Every key used in a component exists in every language |
-| `ApiDocsResourceTests` | Web (bUnit) | `ApiDocs.*.resx` in all nine languages with matching keys, code spans, placeholders and Markdown lines; Swiss spelling in German; Scalar's interface built in or supplied for every language |
+| `PageAndResourceTests` | Web (bUnit) | Every key used in a component exists in English (in another language a missing one is pending) |
+| `ApiDocsResourceTests` | Web (bUnit) | `ApiDocs.*.resx` in all nine languages without leftover keys (a missing one is pending), code spans, placeholders and Markdown lines; Swiss spelling in German; Scalar's interface built in or supplied for every language |
 | `CircuitCultureTests` | Web (bUnit) | Live updates from background threads render with the circuit's cultures |
+| `PendingTranslationTests` | Web (bUnit) | A key only English has (a test fixture) is shown in English in every culture (regional ones such as `pt-PT` and unsupported ones included), also as a plural text, never as its key; the tests report it, and strict mode (`CONTEXTINDEX_STRICT_TRANSLATIONS=1`) fails on it |
 | `ApiDocsLocalizationTests` | Integration | The translated OpenAPI document per language; the plain document stays English |
 | `LanguageE2ETests` (file `Tests/LanguageTests.cs`) | E2E (Playwright) | Every language can be chosen and is remembered; the picker works with the keyboard and on the sign-in page; Arabic is laid out right-to-left at 1440 px and 390 px (sidebar on the right, drawer from the right on phones, no horizontal scrolling, monospace content left-to-right); Greek, Turkish and Arabic use the self-hosted fonts |
 

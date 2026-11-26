@@ -34,5 +34,8 @@
     <!-- The simulated Hugging Face Hub with real tiny ONNX embedding models (Hugging Face embedding model search). -->
     <Compile Include="../ContextIndex.IntegrationTests/Embeddings/HuggingFace/FakeEmbeddingHub.cs" Link="Infrastructure/FakeEmbeddingHub.cs" />
     <Compile Include="../ContextIndex.IntegrationTests/Embeddings/HuggingFace/TinyOnnx.cs" Link="Infrastructure/TinyOnnx.cs" />
+    <!-- Pending translations (AGENTS.md): missing translations are reported, CONTEXTINDEX_STRICT_TRANSLATIONS=1 makes them fail. -->
+    <Compile Include="../Shared/PendingTranslations.cs" Link="Shared/PendingTranslations.cs" />
+    <Using Include="ContextIndex.Testing" />
   </ItemGroup>
 </Project>

@@ -62,10 +62,24 @@ public sealed partial class MediaCli
                 var behind = TranslationCatalog.Check(set, strings, []).Where(f => f.Severity == "warning").ToList();
                 output($"{set.Translations.Count} keys ({string.Join(", ", set.Translations.GroupBy(e => strings.SetOf(e.Key)).Select(g => $"{g.Key} {g.Count()}"))}); "
                        + $"{set.Glossary.Count} glossary terms; {set.Translations.Count(e => e.Note is not null)} notes");
-                output("language  current  stale  missing");
-                foreach (var (language, (c, s, m)) in TranslationTracker.Counts(set.Translations, strings))
-                    output($"{language,-8}  {c,7}  {s,5}  {m,7}");
+                // Pending: a key the language lacks (status "missing"; tickets write English only and the UI shows the English text).
+                var counts = TranslationTracker.Counts(set.Translations, strings);
+                var pages = PendingWork.PendingDocsPages(files, config.Translations, strings.Languages);
+                output("language  current  stale  pending  docs pages pending");
+                foreach (var (language, (c, s, m)) in counts)
+                    output($"{language,-8}  {c,7}  {s,5}  {m,7}  {pages.GetValueOrDefault(language)?.Count ?? 0,18}");
                 foreach (var f in behind) output(f.ToString());
+                var pending = counts.Values.Sum(v => v.Missing);
+                var stale = counts.Values.Sum(v => v.Stale);
+                var pendingPages = pages.Values.Sum(p => p.Count);
+                output($"pre-public translation pass: {pending} pending and {stale} stale translation(s), {pendingPages} pending documentation page(s) "
+                       + "(work list: media translations export --pending --stale --out <file>)");
+                var strict = Has("--strict") || PendingWork.Strict;
+                if (strict && pending + stale + pendingPages > 0)
+                {
+                    output($"error: pending or stale translations ({PendingWork.StrictVariable}=1 or --strict: the pre-public gate)");
+                    return 1;
+                }
                 return 0;
             }
             case "stale":
@@ -176,14 +190,23 @@ public sealed partial class MediaCli
     private int ExportTranslations(CatalogSet set, ResourceStrings strings, IReadOnlyCollection<string>? selected)
     {
         var pattern = Value("--keys");
+        // --stale: every translation that is not current (stale or pending); --pending alone: the pending ones (the language lacks the key:
+        // the work list of the pre-public translation pass, with --stale also the stale ones).
         var onlyStale = Has("--stale");
+        var onlyPending = Has("--pending");
+        bool Wanted(TranslationEntry entry, string language) => entry.StatusOf(language) switch
+        {
+            "current" => !onlyStale && !onlyPending,
+            "missing" => true,
+            _ => onlyStale || !onlyPending,
+        };
         var contexts = set.TranslationContexts.ToDictionary(c => c.Key, StringComparer.Ordinal);
         var lines = new List<string>();
         foreach (var entry in set.Translations.OrderBy(e => e.Key, StringComparer.Ordinal))
         {
             if (pattern is not null && !TranslationTracker.Matches(entry.Key, pattern)) continue;
             var languages = strings.LanguagesOf(entry.Key).Where(l => selected is null || selected.Contains(l))
-                .Where(l => !onlyStale || entry.StatusOf(l) != "current").ToList();
+                .Where(l => Wanted(entry, l)).ToList();
             if (languages.Count == 0) continue;
             var context = contexts.GetValueOrDefault(entry.Key);
             var o = new JsonObject
