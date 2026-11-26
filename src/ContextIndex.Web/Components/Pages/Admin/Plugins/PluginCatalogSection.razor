@@ -1,0 +1,91 @@
+@inherits AppComponentBase
+@using ContextIndex.Infrastructure.Extensions
+
+@* The plugin store's signed catalog (opt-in, off by default): fetched only when switched on, shown only when signed by a trusted publisher.
+   Nothing is installed from here; packages are installed and approved as before. *@
+<Section Flush="true" data-testid="plugin-catalog" data-ui-id="admin.plugins.catalog">
+    <TitleContent>@L["PluginCatalogTitle"] <Badge>@(catalog?.Entries.Count ?? 0)</Badge></TitleContent>
+    <Actions>
+        <Button Size="ControlSize.Small" Variant="ButtonVariant.Secondary" Icon="@Icons.Refresh" OnClick="RefreshAsync" Disabled="@(busy || catalog?.Enabled != true)"
+                data-testid="plugin-catalog-refresh" data-ui-id="admin.plugins.catalog.refresh">@L["PluginCatalogRefresh"]</Button>
+    </Actions>
+    <ChildContent>
+        <div class="ci-stack">
+            <p class="ci-help">@L["PluginCatalogHint"]</p>
+            <Checkbox Switch="true" Value="@enabled" ValueChanged="v => enabled = v" Disabled="busy" Label="@L["PluginCatalogEnable"]"
+                      data-testid="plugin-catalog-enabled" data-ui-id="admin.plugins.catalog.enabled" />
+            <TextField @bind-Value="url" Immediate="true" Label="@L["PluginCatalogUrl"]" Id="plugin-catalog-url" Mono="true" MaxLength="500"
+                       Error="@ErrorFor("url")" data-testid="plugin-catalog-url" data-ui-id="admin.plugins.catalog.url" />
+            <div>
+                <Button Size="ControlSize.Small" Variant="ButtonVariant.Primary" OnClick="SaveAsync" Disabled="busy" data-testid="plugin-catalog-save"
+                        data-ui-id="admin.plugins.catalog.save">@L["Save"]</Button>
+            </div>
+            @if (catalog?.Error is { } error)
+            {
+                <Callout Tone="Tone.Warning" Dense="true" Icon="@Icons.Warning" data-testid="plugin-catalog-error">@error</Callout>
+            }
+            else if (catalog?.FetchedAt is { } fetched)
+            {
+                <p class="ci-small ci-muted">@L["PluginCatalogVerified", catalog.Publisher ?? "", Ui.Date(fetched)]</p>
+            }
+            @if (catalog is { Entries.Count: > 0 })
+            {
+                <DataTable Items="catalog.Entries" Caption="@L["PluginCatalogTitle"]" MinWidth="680px">
+                    <HeaderContent>
+                        <th scope="col">@L["Plugin"]</th>
+                        <th scope="col">@L["PluginCatalogCapabilities"]</th>
+                        <th scope="col"><span class="visually-hidden">@L["Actions"]</span></th>
+                    </HeaderContent>
+                    <RowTemplate>
+                        <td>
+                            <span class="ci-cell-title">@context.Name</span> <span class="ci-mono ci-xs">@context.Version</span>
+                            @if (context.Premium) { <Badge Tone="Tone.Info">@L["PluginCatalogPremium"]</Badge> }
+                            @if (!context.Compatible) { <Badge Tone="Tone.Warning">@L["PluginCatalogIncompatible"]</Badge> }
+                            <div class="ci-cell-sub">@context.Description</div>
+                        </td>
+                        <td class="ci-mono ci-xs">@string.Join(", ", context.Capabilities)</td>
+                        <td class="ci-actions">
+                            @if (context.Url is { } link)
+                            {
+                                <a href="@link" target="_blank" rel="noopener noreferrer">@L["PluginCatalogDetails"]</a>
+                            }
+                        </td>
+                    </RowTemplate>
+                </DataTable>
+            }
+        </div>
+    </ChildContent>
+</Section>
+
+@code {
+    private PluginCatalogDocument? catalog;
+    private bool enabled;
+    private string? url;
+    private bool busy;
+
+    protected override async Task OnInitializedAsync() => await LoadAsync();
+
+    private async Task LoadAsync()
+    {
+        await TryAsync(async () => catalog = await QueryAdminAsync((sp, scope, ct) => sp.Get<PluginCatalogService>().GetAsync(scope, ct)));
+        enabled = catalog?.Enabled ?? false;
+        url = catalog?.Url;
+    }
+
+    private async Task SaveAsync()
+    {
+        busy = true;
+        FieldErrors.Clear();
+        var request = new PluginCatalogSettingsRequest(enabled, url);
+        if (await TryAsync(async () => catalog = await QueryAdminAsync((sp, scope, ct) => sp.Get<PluginCatalogService>().SetAsync(scope, request, ct)), L["PluginCatalogSaved"]))
+            await LoadAsync();
+        busy = false;
+    }
+
+    private async Task RefreshAsync()
+    {
+        busy = true;
+        await TryAsync(async () => catalog = await QueryAdminAsync((sp, scope, ct) => sp.Get<PluginCatalogService>().RefreshAsync(scope, ct)));
+        busy = false;
+    }
+}

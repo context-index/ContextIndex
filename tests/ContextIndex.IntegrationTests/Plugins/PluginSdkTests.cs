@@ -44,12 +44,11 @@ public sealed class PluginSdkTests : IDisposable
         var sources = new[] { "Plugins/Analyzers.cs", "Plugins/Embeddings.cs", "Plugins/Fragments.cs", "Plugins/PluginEntryPoint.cs", "Plugins/SourceConnectors.cs",
                               "Knowledge/Certainty.cs", "Knowledge/EntityKey.cs", "Knowledge/Extraction.cs", "Knowledge/Kinds.cs", "Text/ChunkBuilder.cs", "Text/LineIndex.cs",
                               "Projects/SourceFolder.cs" }
-            // IPluginRegistration.Host (plugin host services), AddModelPlacementStrategy (plugin API 1.1) and AddEmbeddingPlacementStrategy (1.2) were
-            // added later; the former contract
-            // did not have them.
+            // IPluginRegistration.Host (plugin host services) and the Add* methods of later revisions (AddModelPlacementStrategy in 1.1, AddExtension
+            // in 1.3, ...) were added later; the former contract did not have them.
             .Select(f => CSharpSyntaxTree.ParseText(System.Text.RegularExpressions.Regex.Replace(
                 File.ReadAllText(Path.Combine(sdk, f)).Replace("IPluginHost? Host => null;", "", StringComparison.Ordinal),
-                @"void (AddModelPlacementStrategy\(IModelPlacementStrategy strategy\)|AddEmbeddingPlacementStrategy\(IEmbeddingPlacementStrategy strategy\)|AddEmbeddingWorkScheduler\(IEmbeddingWorkScheduler scheduler\)|AddIndexingProgressObserver\(IIndexingProgressObserver observer\)) =>\s*throw new NotSupportedException\([^;]*\);", ""), path: f))
+                @"void Add\w+\(\w+ \w+\) =>\s*throw new NotSupportedException\([^;]*\);", ""), path: f))
             .Append(CSharpSyntaxTree.ParseText("""
                 global using System; global using System.Collections.Generic; global using System.IO; global using System.Linq;
                 global using System.Threading; global using System.Threading.Tasks;
@@ -165,6 +164,8 @@ public sealed class PluginSdkTests : IDisposable
                           "IndexingEngineApi", "IEmbeddingWorkScheduler", "IIndexingProgressObserver", "IndexingResourceSnapshot", "EmbeddingExecutorInfo",
                           "EmbeddingScheduleRequest", "EmbeddingSchedulePlan", "EmbeddingBatchRoutingRequest", "IndexingProgressSnapshot", "IndexingStageSnapshot",
                           "IndexingWorkerSnapshot"];
+        // The generic extension points (plugin API 1.3) were added to the SDK only.
+        added = [.. added, .. ExtensionPointContracts];
         var contracts = typeof(IContextIndexPlugin).Assembly.GetExportedTypes().Where(t => !added.Contains(t.Name)).ToList();
         Assert.True(contracts.Count >= 40);
         foreach (var type in contracts) Assert.True(forwarded.Contains(type.FullName), $"{type.FullName} is not forwarded from ContextIndex.Core");
@@ -319,4 +320,82 @@ public sealed class PluginSdkTests : IDisposable
         Assert.Single(loaded.ContentAnalyzers);
         loaded.Unload();
     }
+
+    /// <summary>The contracts of the generic extension points (plugin API 1.3) and the instance observer of placement strategies: SDK only.</summary>
+    private static readonly string[] ExtensionPointContracts =
+    [
+        "PluginApiRevisions",
+        "IPluginExtension",
+        "ExtensionCardinality",
+        "PluginExtensionPoint",
+        "PluginExtensionPoints",
+        "ExtensionAuditChange",
+        "IMcpToolProvider",
+        "McpToolScopes",
+        "McpToolEffect",
+        "McpToolDefinition",
+        "McpCaller",
+        "McpToolCall",
+        "McpToolOutcome",
+        "IVectorSpaceBuilder",
+        "VectorSpaceStates",
+        "VectorSpaceVersionInfo",
+        "VectorSpaceBuildRequest",
+        "IVectorSpaceBuildHost",
+        "IEmbeddingCacheProvider",
+        "EmbeddingCacheKey",
+        "EmbeddingCacheEntry",
+        "IVectorSearchBackend",
+        "VectorBackendReadiness",
+        "VectorSearchTarget",
+        "VectorSearchQuery",
+        "VectorSearchHit",
+        "StoredVector",
+        "IVectorSource",
+        "IExecutionProviderPack",
+        "ExecutionDevice",
+        "ExecutionProviderDetectionRequest",
+        "ExecutionProviderDetection",
+        "EmbeddingSessionRequest",
+        "ExecutionProviderResult",
+        "ChatBackendRequest",
+        "ChatNativeBackend",
+        "IBrandingProvider",
+        "BrandingProfile",
+        "BrandingImage",
+        "EmailBranding",
+        "SignInBranding",
+        "IIndexingSchedulePolicy",
+        "ScheduledRun",
+        "IndexingAdmissionRequest",
+        "IndexingAdmission",
+        "IIndexRunObserver",
+        "IndexRunMetrics",
+        "IProjectPartitioner",
+        "ProjectPartitionRequest",
+        "ProjectPartitionProposal",
+        "ProjectCompositionInfo",
+        "IFeatureMapProvider",
+        "FeatureMapRequest",
+        "FeatureMap",
+        "FeatureGroupKinds",
+        "FeatureGroup",
+        "FeatureItem",
+        "FeatureReference",
+        "FeatureSearchRequest",
+        "FeatureSearchHit",
+        "IKnowledgeGraphReader",
+        "GraphProject",
+        "GraphEntityQuery",
+        "GraphEntity",
+        "GraphRelationQuery",
+        "GraphRelation",
+        "GraphDocumentQuery",
+        "GraphDocument",
+        "ISavingsReportProvider",
+        "SavingsFact",
+        "IInstanceLifecycleObserver",
+        "InstanceLifecycleKinds",
+        "InstanceLifecycleEvent",
+    ];
 }

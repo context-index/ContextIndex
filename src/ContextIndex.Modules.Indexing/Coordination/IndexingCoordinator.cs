@@ -298,6 +298,12 @@ public sealed class IndexingCoordinator(
         var db = scope.ServiceProvider.GetRequiredService<IIndexingDb>();
         var run = await db.IndexRuns.FirstOrDefaultAsync(r => r.Id == runId, stoppingToken);
         if (run is null || run.Status != IndexRunStatus.Queued) return;
+        // The indexing schedule plugin (indexing-schedule extension point) may defer the run; without one it starts now.
+        if (await IndexingAdmissionGate.DeferAsync(scope.ServiceProvider, run, db, running.Keys.ToList(), logger, stoppingToken) is { } retry)
+        {
+            _ = Task.Delay(retry, stoppingToken).ContinueWith(_ => queue.Writer.TryWrite(runId), TaskScheduler.Default);
+            return;
+        }
         if (!runningProjects.TryAdd(run.ProjectId, run.Id))
         {
             // Another worker is indexing this project; retry shortly.

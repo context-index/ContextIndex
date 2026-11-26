@@ -110,6 +110,7 @@ const sidebars: SidebarsConfig = {
         'developer-guide/localization',
         'developer-guide/design-system',
         'developer-guide/plugin-sdk',
+        'developer-guide/extension-points',
         'developer-guide/documentation',
         'developer-guide/contributing',
       ],

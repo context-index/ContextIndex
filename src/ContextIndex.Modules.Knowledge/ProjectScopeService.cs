@@ -5,7 +5,7 @@ using Microsoft.EntityFrameworkCore;
 namespace ContextIndex.Modules.Knowledge;
 
 /// <summary>Turns requested project ids into the access-checked set of projects that a query may touch.</summary>
-public sealed class ProjectScopeService(IProjectsDb db)
+public sealed class ProjectScopeService(IProjectsDb db, ContextIndex.Core.Extensions.IProjectCompositionExpander? compositions = null)
 {
     /// <summary>
     /// Returns readable projects. Null/empty request = every readable project. Unknown or unreadable projects
@@ -26,9 +26,17 @@ public sealed class ProjectScopeService(IProjectsDb db)
             result = [];
             foreach (var id in requested.Select(r => r.Trim().ToLowerInvariant()).Distinct(StringComparer.Ordinal))
             {
+                // A project composition (monorepo partitioning plugin): its readable members; unknown to callers without any of them.
+                if (!all.Contains(id, StringComparer.Ordinal) && compositions?.Expand(id) is { } members)
+                {
+                    var readable = members.Where(m => all.Contains(m, StringComparer.Ordinal) && scope.CanRead(m)).ToList();
+                    if (readable.Count == 0) throw new NotFoundException($"Project '{id}' was not found or you do not have access to it.");
+                    result.AddRange(readable.Where(m => !result.Contains(m, StringComparer.Ordinal)));
+                    continue;
+                }
                 if (!all.Contains(id, StringComparer.Ordinal) || !scope.CanRead(id))
                     throw new NotFoundException($"Project '{id}' was not found or you do not have access to it.");
-                result.Add(id);
+                if (!result.Contains(id, StringComparer.Ordinal)) result.Add(id);
             }
         }
         if (includeLinked && result.Count > 0)

@@ -1101,4 +1101,77 @@ strings, οι τιμές null παραλείπονται.
   <data name="Pause_a_running_or_f4cd7086" xml:space="preserve"><value>Παύση μιας εκτέλεσης ευρετηρίασης σε εξέλιξη ή σε αναμονή.</value></data>
   <data name="Resume_a_paused_indexing_0f5aeb52" xml:space="preserve"><value>Συνέχιση μιας εκτέλεσης ευρετηρίασης σε παύση (συνεχίζει από εκεί που σταμάτησε).</value></data>
   <data name="The_run_stops_handing_db15a717" xml:space="preserve"><value>Η εκτέλεση σταματά να μοιράζει εργασία, γράφει ό,τι βρίσκεται σε επεξεργασία (έγγραφα, διανύσματα) και διατηρεί τα σημεία ελέγχου της· η κατάστασή της γίνεται «Σε παύση». Η συνέχιση συνεχίζει την ίδια εκτέλεση χωρίς να επαναλαμβάνει ολοκληρωμένη εργασία. Ένα νέο αίτημα ευρετηρίασης για το έργο (UI, API, CLI) τη συνεχίζει επίσης· ο χρονοπρογραμματιστής, η παρακολούθηση αρχείων και η εκκίνηση την αφήνουν σε παύση.</value></data>
+  <data name="1_2_per_project_a4f46f28" xml:space="preserve"><value>1, 2, ... ανά έργο.</value></data>
+  <data name="A_GPU_as_the_6401fce3" xml:space="preserve"><value>Μια GPU όπως τη βλέπει ο κεντρικός υπολογιστής.</value></data>
+  <data name="A_contribution_is_used_ddd4fec9" xml:space="preserve"><value>Μια συνεισφορά χρησιμοποιείται μόνο όσο το πρόσθετό της είναι ενεργό, είναι επιλεγμένη και η άδειά της το επιτρέπει· το 'effective' δείχνει τι χρησιμοποιείται (κενό: η ενσωματωμένη συμπεριφορά).</value></data>
+  <data name="A_feature_or_a_1e027890" xml:space="preserve"><value>Μια λειτουργία (ή ένα στοιχείο δομής ή υποδομής) με τις οντότητες και τα έγγραφα από τα οποία αποτελείται.</value></data>
+  <data name="A_feature_map_groups_3f864ee0" xml:space="preserve"><value>Ένας χάρτης λειτουργιών: ομάδες (λειτουργίες, δομή, υποδομή) στοιχείων με αναφορές στο ευρετήριο.</value></data>
+  <data name="A_project_composition_one_cd76e681" xml:space="preserve"><value>Μια σύνθεση έργων: ένα λογικό έργο από έργα-μέλη (διαμερίσματα) που αναζητούνται μαζί.</value></data>
+  <data name="A_reference_an_entity_0f3b4ef3" xml:space="preserve"><value>Μια αναφορά: μια οντότητα (με κλειδί) ή ένα έγγραφο (με id ή διαδρομή), προαιρετικά μια γραμμή.</value></data>
+  <data name="A_vector_search_backend_d3fc87df" xml:space="preserve"><value>Μια μηχανή διανυσματικής αναζήτησης για ένα έργο</value></data>
+  <data name="A_version_of_a_49104466" xml:space="preserve"><value>Μια έκδοση του διανυσματικού χώρου ενός έργου: ένα προφίλ ενσωματώσεων (μοντέλο) και τα διανύσματα που δημιουργήθηκαν με αυτό.</value></data>
+  <data name="An_aggregate_of_measured_1ec375c4" xml:space="preserve"><value>Ένα άθροισμα μετρημένων κλήσεων.</value></data>
+  <data name="Back_to_the_built_9123d5b6" xml:space="preserve"><value>Επιστροφή στην ενσωματωμένη συμπεριφορά</value></data>
+  <data name="Branding_d417aa16" xml:space="preserve"><value>Επωνυμία</value></data>
+  <data name="Build_a_new_vector_79ba605a" xml:space="preserve"><value>Δημιουργία νέου διανυσματικού χώρου του έργου με άλλο προφίλ ενσωματώσεων στο παρασκήνιο (απαιτεί πρόσθετο vector-space-builder).</value></data>
+  <data name="Build_with_another_embedding_a3e974b2" xml:space="preserve"><value>Δημιουργία με άλλο προφίλ ενσωματώσεων</value></data>
+  <data name="Calls_whose_naive_cost_6b591d81" xml:space="preserve"><value>Κλήσεις των οποίων το αφελές κόστος μπόρεσε να υπολογιστεί.</value></data>
+  <data name="Cancel_the_build_of_d0872e2e" xml:space="preserve"><value>Ακύρωση της δημιουργίας μιας έκδοσης διανυσματικού χώρου.</value></data>
+  <data name="Composition_id_the_id_358ccc14" xml:space="preserve"><value>Id σύνθεσης: το id που χρησιμοποιούν οι αναζητήσεις για τη σύνθεση (σαν id έργου, χωρίς να είναι).</value></data>
+  <data name="Create_or_replace_a_32a024e5" xml:space="preserve"><value>Δημιουργία ή αντικατάσταση σύνθεσης έργων (απαιτεί πρόσθετο project-partitioning).</value></data>
+  <data name="Delete_a_project_composition_d5a7caab" xml:space="preserve"><value>Διαγραφή σύνθεσης έργων (τα έργα-μέλη παραμένουν).</value></data>
+  <data name="Estimated_tokens_of_reading_b7557969" xml:space="preserve"><value>Εκτιμώμενα tokens για την ανάγνωση ολόκληρων των εγγράφων από τα οποία προέρχονται τα αποτελέσματα (0 όταν δεν υπολογίζεται).</value></data>
+  <data name="Estimated_tokens_of_the_d90cbcd1" xml:space="preserve"><value>Εκτιμώμενα tokens του επιστρεφόμενου πλαισίου (χαρακτήρες / 4).</value></data>
+  <data name="Extension_point_name_the_97c1a058" xml:space="preserve"><value>Όνομα σημείου επέκτασης (η δυνατότητα στα manifest των προσθέτων).</value></data>
+  <data name="Fetch_the_catalog_and_f9811f67" xml:space="preserve"><value>Λήψη του καταλόγου και της υπογραφής του και επαλήθευση με τα κλειδιά αξιόπιστων εκδοτών (τίποτα δεν εγκαθίσταται).</value></data>
+  <data name="First_UTC_day_yyyy_49b28be7" xml:space="preserve"><value>Πρώτη ημέρα UTC (yyyy-MM-dd)· προεπιλογή πριν από 30 ημέρες.</value></data>
+  <data name="Keys_are_plugin_id_4fb506ca" xml:space="preserve"><value>Τα κλειδιά είναι '&lt;plugin id&gt;/&lt;extension id&gt;'. Τα σημεία μίας συνεισφοράς δέχονται το πολύ ένα κλειδί· το projectId το δέχονται μόνο σημεία ανά έργο (vector-search).</value></data>
+  <data name="Last_UTC_day_yyyy_39e0833a" xml:space="preserve"><value>Τελευταία ημέρα UTC (yyyy-MM-dd)· προεπιλογή σήμερα. Το πολύ 400 ημέρες μετά το from.</value></data>
+  <data name="MCP_tools_1a32c98e" xml:space="preserve"><value>Εργαλεία MCP</value></data>
+  <data name="Make_a_ready_version_636b6e27" xml:space="preserve"><value>Μετατροπή μιας έτοιμης έκδοσης σε ενεργό διανυσματικό χώρο του έργου (ατομικά· η προηγούμενη διατηρείται για επαναφορά).</value></data>
+  <data name="One_fact_per_user_dc0bef1f" xml:space="preserve"><value>Μία εγγραφή ανά χρήστη αντί για σύνολα (τα id χρηστών μένουν σε αυτή την εγκατάσταση).</value></data>
+  <data name="One_proposed_partition_a_6768ff98" xml:space="preserve"><value>Ένα προτεινόμενο διαμέρισμα: ένα id έργου, ένα όνομα και οι διαδρομές σε έναν φάκελο πηγής του έργου.</value></data>
+  <data name="Only_runs_that_finished_b95bb153" xml:space="preserve"><value>Μόνο εκτελέσεις που ολοκληρώθηκαν τη στιγμή αυτή ή αργότερα (ISO 8601).</value></data>
+  <data name="Per_user_95acfecb" xml:space="preserve"><value>Ανά χρήστη</value></data>
+  <data name="Remove_a_retired_or_8e68e7b6" xml:space="preserve"><value>Αφαίρεση μιας αποσυρμένης ή αποτυχημένης έκδοσης διανυσματικού χώρου (τα διανύσματά της διαγράφονται στην επόμενη συντήρηση).</value></data>
+  <data name="Return_the_project_to_5f12474d" xml:space="preserve"><value>Επαναφορά του έργου στην προηγούμενη έκδοση διανυσματικού χώρου.</value></data>
+  <data name="Search_the_features_of_2e7d91e2" xml:space="preserve"><value>Αναζήτηση στις λειτουργίες ενός έργου (απαιτεί πρόσθετο feature-map).</value></data>
+  <data name="Select_the_contributions_of_c634ba26" xml:space="preserve"><value>Επιλογή των συνεισφορών ενός σημείου επέκτασης (κενά κλειδιά: η ενσωματωμένη συμπεριφορά), γενικά ή για ένα έργο.</value></data>
+  <data name="Stable_id_of_the_80f95a4a" xml:space="preserve"><value>Σταθερό id της έκδοσης.</value></data>
+  <data name="Stage_times_in_milliseconds_f5101dce" xml:space="preserve"><value>Χρόνοι σταδίων σε χιλιοστά του δευτερολέπτου: scan, read, parse, store, corpus, link, embed.</value></data>
+  <data name="Switch_the_catalog_off_97fc2632" xml:space="preserve"><value>Απενεργοποίηση του καταλόγου</value></data>
+  <data name="Switch_the_signed_plugin_3771566e" xml:space="preserve"><value>Ενεργοποίηση ή απενεργοποίηση του υπογεγραμμένου καταλόγου προσθέτων και ορισμός της διεύθυνσης https (απενεργοποιημένος από προεπιλογή).</value></data>
+  <data name="Texts_of_the_project_7a26074c" xml:space="preserve"><value>Κείμενα του έργου (τελευταία αναφορά).</value></data>
+  <data name="Texts_with_a_vector_3919804a" xml:space="preserve"><value>Κείμενα με διάνυσμα (τελευταία αναφορά).</value></data>
+  <data name="The_DXGI_adapter_index_a40a00a7" xml:space="preserve"><value>Ο δείκτης προσαρμογέα DXGI (Windows) ή -1.</value></data>
+  <data name="The_GPUs_and_what_d60618d8" xml:space="preserve"><value>Οι GPU και τι μπορεί να χρησιμοποιήσει σε αυτές το επιλεγμένο πακέτο παρόχων εκτέλεσης (αλλιώς η ενσωματωμένη εκτέλεση).</value></data>
+  <data name="The_branding_in_use_76a087a6" xml:space="preserve"><value>Η επωνυμία σε χρήση: η πηγή της, τι αντικαθιστά και τι απέρριψε ο έλεγχος.</value></data>
+  <data name="The_caller_s_user_2d2299c2" xml:space="preserve"><value>Το id χρήστη του καλούντος (μόνο τοπικά) ή null.</value></data>
+  <data name="The_embedding_profile_whose_8a27d94c" xml:space="preserve"><value>Το προφίλ ενσωματώσεων του οποίου το μοντέλο δημιουργεί τα διανύσματα.</value></data>
+  <data name="The_extension_points_of_6aeb9cfe" xml:space="preserve"><value>Τα σημεία επέκτασης του API προσθέτων 1.3 με τις συνεισφορές των ενεργών προσθέτων, τις άδειές τους και τις επιλογές.</value></data>
+  <data name="The_feature_map_of_c4761f6f" xml:space="preserve"><value>Ο χάρτης λειτουργιών ενός έργου (λειτουργίες, δομή, υποδομή) από το πρόσθετο feature-map· χωρίς αυτό το 'available' είναι false.</value></data>
+  <data name="The_host_s_stable_b6325e1f" xml:space="preserve"><value>Το σταθερό id συσκευής του κεντρικού υπολογιστή.</value></data>
+  <data name="The_id_searches_use_8f832791" xml:space="preserve"><value>Το id που χρησιμοποιούν οι αναζητήσεις (ένα id έργου που δεν ανήκει σε έργο).</value></data>
+  <data name="The_measured_savings_facts_60f8a58b" xml:space="preserve"><value>Τα μετρημένα στοιχεία εξοικονόμησης ανά ημέρα, κανάλι και λειτουργία (προαιρετικά ανά χρήστη): κλήσεις, tokens πλαισίου, αφελή tokens ολόκληρων αρχείων, χρόνος.</value></data>
+  <data name="The_member_project_ids_d5307618" xml:space="preserve"><value>Τα id των έργων-μελών.</value></data>
+  <data name="The_metrics_of_a_ad0d833b" xml:space="preserve"><value>Οι μετρήσεις μιας ολοκληρωμένης εκτέλεσης ευρετηρίασης (σχήμα με εκδόσεις· τα πεδία μόνο προστίθενται).</value></data>
+  <data name="The_metrics_of_finished_b90d830b" xml:space="preserve"><value>Οι μετρήσεις ολοκληρωμένων εκτελέσεων ευρετηρίασης (σταθερό σχήμα, οι νεότερες πρώτα· το πολύ 500).</value></data>
+  <data name="The_partitioning_plugin_s_87d70938" xml:space="preserve"><value>Η πρόταση διαμερισμάτων του προσθέτου διαμερισμού για ένα έργο (μόνο ανάγνωση· τίποτα δεν δημιουργείται).</value></data>
+  <data name="The_plugin_catalog_settings_1f9ff52b" xml:space="preserve"><value>Οι ρυθμίσεις του καταλόγου προσθέτων και ο τελευταίος επαληθευμένος κατάλογος.</value></data>
+  <data name="The_project_compositions_members_4d7918b8" xml:space="preserve"><value>Οι συνθέσεις έργων (μέλη που αναζητούνται μαζί με το id της σύνθεσης).</value></data>
+  <data name="The_project_or_null_586bbca9" xml:space="preserve"><value>Το έργο ή null για πολλά.</value></data>
+  <data name="The_search_mode_the_e3da7f72" xml:space="preserve"><value>Η λειτουργία αναζήτησης, το όνομα του εργαλείου MCP ή `answer` για απαντήσεις συνομιλίας.</value></data>
+  <data name="The_vector_space_versions_136c697c" xml:space="preserve"><value>Οι εκδόσεις διανυσματικού χώρου ενός έργου, οι νεότερες πρώτα.</value></data>
+  <data name="The_vector_space_identity_5f7f3c15" xml:space="preserve"><value>Η ταυτότητα διανυσματικού χώρου αυτού του μοντέλου (διανύσματα διαφορετικών κλειδιών δεν συγκρίνονται ποτέ).</value></data>
+  <data name="Totals_6bd6df68" xml:space="preserve"><value>Σύνολα</value></data>
+  <data name="Two_partitions_searched_together_6fb5a58a" xml:space="preserve"><value>Δύο διαμερίσματα που αναζητούνται μαζί</value></data>
+  <data name="UTC_day_yyyy_MM_a921f5f2" xml:space="preserve"><value>Ημέρα UTC (yyyy-MM-dd).</value></data>
+  <data name="Use_a_plugin_s_593313fb" xml:space="preserve"><value>Χρήση της συνεισφοράς ενός προσθέτου</value></data>
+  <data name="Use_the_signed_catalog_77e005d2" xml:space="preserve"><value>Χρήση του υπογεγραμμένου καταλόγου</value></data>
+  <data name="Vector_space_version_id_ef8156cf" xml:space="preserve"><value>Id έκδοσης διανυσματικού χώρου (id στη λίστα εκδόσεων).</value></data>
+  <data name="Vendor_name_when_known_d229458c" xml:space="preserve"><value>Όνομα κατασκευαστή όταν είναι γνωστό (`NVIDIA`, `AMD`, `Intel`, `Apple`).</value></data>
+  <data name="Waiting_time_in_the_193182cd" xml:space="preserve"><value>Χρόνος αναμονής στην ουρά (έναρξη - προσθήκη).</value></data>
+  <data name="feature_structure_or_infrastructure_364e5631" xml:space="preserve"><value>feature, structure ή infrastructure.</value></data>
+  <data name="succeeded_completed_with_errors_09001f78" xml:space="preserve"><value>succeeded, completed-with-errors, failed, cancelled ή interrupted.</value></data>
+  <data name="ui_api_mcp_or_c675e1e9" xml:space="preserve"><value>ui, api, mcp ή chat.</value></data>
 </root>

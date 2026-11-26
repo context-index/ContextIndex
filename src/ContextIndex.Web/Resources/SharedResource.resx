@@ -2859,6 +2859,47 @@
   <data name="PluginUninstallConfirm" xml:space="preserve"><value>Remove the plugin {0}? Its approval is revoked, it is deactivated without a restart and its files are deleted. Its license and data are kept.</value></data>
   <data name="PluginUninstalled" xml:space="preserve"><value>{0} was removed without a restart.</value></data>
   <data name="PluginUninstalledRestart" xml:space="preserve"><value>{0} was removed; it contributes services and stays active until ContextIndex is restarted.</value></data>
+  <data name="ExtensionPointsTitle" xml:space="preserve"><value>Extension points</value></data>
+  <data name="ExtensionPointsHint" xml:space="preserve"><value>Plugins can replace or extend these parts of ContextIndex. Nothing changes until you select a contribution; without a valid licence the built-in behaviour stays.</value></data>
+  <data name="ExtensionPointsMcpWarning" xml:space="preserve"><value>Plugin MCP tools are enabled. Tools that change data are only available to API keys and tokens with the scope mcp:write; every call is audited.</value></data>
+  <data name="ExtensionPointsMcpConfirm" xml:space="preserve"><value>Enable the MCP tools of this plugin? Coding agents with a key or token that has the scope mcp:write can then change data through it.</value></data>
+  <data name="ExtensionPointColumn" xml:space="preserve"><value>Extension point</value></data>
+  <data name="ExtensionPointInUse" xml:space="preserve"><value>In use</value></data>
+  <data name="ExtensionPointSelection" xml:space="preserve"><value>Selection</value></data>
+  <data name="ExtensionPointBuiltIn" xml:space="preserve"><value>Built in</value></data>
+  <data name="ExtensionPointNoContributions" xml:space="preserve"><value>No active plugin contributes to it.</value></data>
+  <data name="ExtensionPointLicenceProblem" xml:space="preserve"><value>{0} is not used: {1}</value></data>
+  <data name="ExtensionPointEnable" xml:space="preserve"><value>Enable</value></data>
+  <data name="ExtensionPointSaved" xml:space="preserve"><value>Selection saved.</value></data>
+  <data name="ExtensionPoint_mcp-tools" xml:space="preserve"><value>MCP tools (including write tools)</value></data>
+  <data name="ExtensionPoint_vector-space-builder" xml:space="preserve"><value>Embedding model switch without downtime</value></data>
+  <data name="ExtensionPoint_embedding-cache" xml:space="preserve"><value>Shared embedding cache</value></data>
+  <data name="ExtensionPoint_vector-search" xml:space="preserve"><value>Vector search backend</value></data>
+  <data name="ExtensionPoint_execution-providers" xml:space="preserve"><value>Hardware acceleration (execution providers)</value></data>
+  <data name="ExtensionPoint_branding" xml:space="preserve"><value>Branding and theming</value></data>
+  <data name="ExtensionPoint_indexing-schedule" xml:space="preserve"><value>Indexing schedule and resource budgets</value></data>
+  <data name="ExtensionPoint_indexing-analytics" xml:space="preserve"><value>Indexing performance analytics</value></data>
+  <data name="ExtensionPoint_project-partitioning" xml:space="preserve"><value>Monorepo partitioning</value></data>
+  <data name="ExtensionPoint_feature-map" xml:space="preserve"><value>Project feature map</value></data>
+  <data name="ExtensionPoint_savings-report" xml:space="preserve"><value>Savings report</value></data>
+  <data name="PluginCatalogTitle" xml:space="preserve"><value>Plugin catalog</value></data>
+  <data name="PluginCatalogRefresh" xml:space="preserve"><value>Check catalog</value></data>
+  <data name="PluginCatalogHint" xml:space="preserve"><value>Off by default. When on, ContextIndex downloads the catalog from the address below and shows it only if a trusted publisher signed it. Nothing is installed from here.</value></data>
+  <data name="PluginCatalogEnable" xml:space="preserve"><value>Use the plugin catalog</value></data>
+  <data name="PluginCatalogUrl" xml:space="preserve"><value>Catalog address (https)</value></data>
+  <data name="PluginCatalogVerified" xml:space="preserve"><value>Signed by {0}; checked {1}.</value></data>
+  <data name="PluginCatalogCapabilities" xml:space="preserve"><value>Capabilities</value></data>
+  <data name="PluginCatalogPremium" xml:space="preserve"><value>Premium</value></data>
+  <data name="PluginCatalogIncompatible" xml:space="preserve"><value>Needs a newer ContextIndex</value></data>
+  <data name="PluginCatalogDetails" xml:space="preserve"><value>Details</value></data>
+  <data name="PluginCatalogSaved" xml:space="preserve"><value>Catalog settings saved.</value></data>
+  <data name="FeatureMapTitle" xml:space="preserve"><value>Feature map</value></data>
+  <data name="FeatureMapUnavailable" xml:space="preserve"><value>No feature map is available: it needs a feature-map plugin selected under Administration → Plugins.</value></data>
+  <data name="FeatureMapSearch" xml:space="preserve"><value>Search features</value></data>
+  <data name="FeatureMapKind_feature" xml:space="preserve"><value>Feature</value></data>
+  <data name="FeatureMapKind_structure" xml:space="preserve"><value>Structure</value></data>
+  <data name="FeatureMapKind_infrastructure" xml:space="preserve"><value>Infrastructure</value></data>
+  <data name="FeatureMapProvidedBy" xml:space="preserve"><value>Provided by {0}.</value></data>
   <data name="PluginPublishersTitle" xml:space="preserve"><value>Trusted publishers</value></data>
   <data name="PluginPublishersEmpty" xml:space="preserve"><value>No publisher keys are trusted yet.</value></data>
   <data name="PluginPublisherOfficialEmpty" xml:space="preserve"><value>No official publisher key is built into this version (see docs/PLUGINS.md).</value></data>
@@ -5998,7 +6039,7 @@
   <data name="ApiKeyAccessWrite" xml:space="preserve"><value>Read and write</value></data>
   <data name="ApiKeyAccessAdmin" xml:space="preserve"><value>Administration</value></data>
   <data name="ApiKeyAccessHint" xml:space="preserve"><value>Write: your project management, indexing, chat and notification settings over the HTTP API. Administration: also everything an administrator does, for all projects. Neither works over MCP, and neither can change your password or sign-in methods.</value></data>
-  <data name="Svc_ApiKeyScopeUnknown" xml:space="preserve"><value>Unknown scope: use read, write or admin.</value></data>
+  <data name="Svc_ApiKeyScopeUnknown" xml:space="preserve"><value>Unknown scope: use read, write, admin or mcp:write.</value></data>
   <data name="Svc_ApiKeyScopeExceedsCaller" xml:space="preserve"><value>An API key cannot create a key with more scopes than it has itself.</value></data>
   <data name="Svc_ApiKeyAdminScopeNeedsAdministrator" xml:space="preserve"><value>Only keys of administrators can have the admin scope.</value></data>
   <data name="Svc_ApiKeyAdminScopeAllProjects" xml:space="preserve"><value>Keys with the admin scope cannot be limited to projects.</value></data>

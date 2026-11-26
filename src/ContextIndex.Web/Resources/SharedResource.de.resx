@@ -2849,6 +2849,47 @@
   <data name="PluginUninstallConfirm" xml:space="preserve"><value>Plugin {0} entfernen? Die Freigabe wird widerrufen, das Plugin ohne Neustart deaktiviert und seine Dateien gelöscht. Lizenz und Daten bleiben erhalten.</value></data>
   <data name="PluginUninstalled" xml:space="preserve"><value>{0} wurde ohne Neustart entfernt.</value></data>
   <data name="PluginUninstalledRestart" xml:space="preserve"><value>{0} wurde entfernt; es stellt Dienste bereit und bleibt bis zum Neustart von ContextIndex aktiv.</value></data>
+  <data name="ExtensionPointsTitle" xml:space="preserve"><value>Erweiterungspunkte</value></data>
+  <data name="ExtensionPointsHint" xml:space="preserve"><value>Plugins können diese Teile von ContextIndex ersetzen oder erweitern. Nichts ändert sich, bis du einen Beitrag auswählst; ohne gültige Lizenz bleibt das eingebaute Verhalten.</value></data>
+  <data name="ExtensionPointsMcpWarning" xml:space="preserve"><value>MCP-Werkzeuge von Plugins sind eingeschaltet. Werkzeuge, die Daten ändern, stehen nur API-Schlüsseln und Tokens mit dem Bereich mcp:write zur Verfügung; jeder Aufruf wird protokolliert.</value></data>
+  <data name="ExtensionPointsMcpConfirm" xml:space="preserve"><value>MCP-Werkzeuge dieses Plugins einschalten? Coding-Agenten mit einem Schlüssel oder Token mit dem Bereich mcp:write können dann darüber Daten ändern.</value></data>
+  <data name="ExtensionPointColumn" xml:space="preserve"><value>Erweiterungspunkt</value></data>
+  <data name="ExtensionPointInUse" xml:space="preserve"><value>In Verwendung</value></data>
+  <data name="ExtensionPointSelection" xml:space="preserve"><value>Auswahl</value></data>
+  <data name="ExtensionPointBuiltIn" xml:space="preserve"><value>Eingebaut</value></data>
+  <data name="ExtensionPointNoContributions" xml:space="preserve"><value>Kein aktives Plugin trägt dazu bei.</value></data>
+  <data name="ExtensionPointLicenceProblem" xml:space="preserve"><value>{0} wird nicht verwendet: {1}</value></data>
+  <data name="ExtensionPointEnable" xml:space="preserve"><value>Einschalten</value></data>
+  <data name="ExtensionPointSaved" xml:space="preserve"><value>Auswahl gespeichert.</value></data>
+  <data name="ExtensionPoint_mcp-tools" xml:space="preserve"><value>MCP-Werkzeuge (auch schreibende)</value></data>
+  <data name="ExtensionPoint_vector-space-builder" xml:space="preserve"><value>Wechsel des Embedding-Modells ohne Ausfall</value></data>
+  <data name="ExtensionPoint_embedding-cache" xml:space="preserve"><value>Gemeinsamer Embedding-Cache</value></data>
+  <data name="ExtensionPoint_vector-search" xml:space="preserve"><value>Backend der Vektorsuche</value></data>
+  <data name="ExtensionPoint_execution-providers" xml:space="preserve"><value>Hardwarebeschleunigung (Execution Provider)</value></data>
+  <data name="ExtensionPoint_branding" xml:space="preserve"><value>Branding und Design</value></data>
+  <data name="ExtensionPoint_indexing-schedule" xml:space="preserve"><value>Indexierungsplan und Ressourcenbudgets</value></data>
+  <data name="ExtensionPoint_indexing-analytics" xml:space="preserve"><value>Analyse der Indexierungsleistung</value></data>
+  <data name="ExtensionPoint_project-partitioning" xml:space="preserve"><value>Monorepo-Aufteilung</value></data>
+  <data name="ExtensionPoint_feature-map" xml:space="preserve"><value>Feature-Karte des Projekts</value></data>
+  <data name="ExtensionPoint_savings-report" xml:space="preserve"><value>Einsparungsbericht</value></data>
+  <data name="PluginCatalogTitle" xml:space="preserve"><value>Plugin-Katalog</value></data>
+  <data name="PluginCatalogRefresh" xml:space="preserve"><value>Katalog abrufen</value></data>
+  <data name="PluginCatalogHint" xml:space="preserve"><value>Standardmässig aus. Eingeschaltet lädt ContextIndex den Katalog von der Adresse unten und zeigt ihn nur, wenn ein vertrauenswürdiger Herausgeber ihn signiert hat. Von hier wird nichts installiert.</value></data>
+  <data name="PluginCatalogEnable" xml:space="preserve"><value>Plugin-Katalog verwenden</value></data>
+  <data name="PluginCatalogUrl" xml:space="preserve"><value>Katalogadresse (https)</value></data>
+  <data name="PluginCatalogVerified" xml:space="preserve"><value>Signiert von {0}; geprüft {1}.</value></data>
+  <data name="PluginCatalogCapabilities" xml:space="preserve"><value>Fähigkeiten</value></data>
+  <data name="PluginCatalogPremium" xml:space="preserve"><value>Premium</value></data>
+  <data name="PluginCatalogIncompatible" xml:space="preserve"><value>Benötigt ein neueres ContextIndex</value></data>
+  <data name="PluginCatalogDetails" xml:space="preserve"><value>Details</value></data>
+  <data name="PluginCatalogSaved" xml:space="preserve"><value>Katalogeinstellungen gespeichert.</value></data>
+  <data name="FeatureMapTitle" xml:space="preserve"><value>Feature-Karte</value></data>
+  <data name="FeatureMapUnavailable" xml:space="preserve"><value>Keine Feature-Karte verfügbar: Dafür muss unter Administration → Plugins ein Feature-Map-Plugin ausgewählt sein.</value></data>
+  <data name="FeatureMapSearch" xml:space="preserve"><value>Features suchen</value></data>
+  <data name="FeatureMapKind_feature" xml:space="preserve"><value>Feature</value></data>
+  <data name="FeatureMapKind_structure" xml:space="preserve"><value>Struktur</value></data>
+  <data name="FeatureMapKind_infrastructure" xml:space="preserve"><value>Infrastruktur</value></data>
+  <data name="FeatureMapProvidedBy" xml:space="preserve"><value>Bereitgestellt von {0}.</value></data>
   <data name="PluginPublishersTitle" xml:space="preserve"><value>Vertrauenswürdige Herausgeber</value></data>
   <data name="PluginPublishersEmpty" xml:space="preserve"><value>Noch keine Herausgeber-Schlüssel als vertrauenswürdig hinterlegt.</value></data>
   <data name="PluginPublisherOfficialEmpty" xml:space="preserve"><value>In diese Version ist kein offizieller Herausgeber-Schlüssel eingebaut (siehe docs/PLUGINS.md).</value></data>
@@ -5985,7 +6026,7 @@
   <data name="ApiKeyAccessWrite" xml:space="preserve"><value>Lesen und schreiben</value></data>
   <data name="ApiKeyAccessAdmin" xml:space="preserve"><value>Administration</value></data>
   <data name="ApiKeyAccessHint" xml:space="preserve"><value>Schreiben: deine Projektverwaltung, Indexierung, Chat und Benachrichtigungseinstellungen über die HTTP-API. Administration: zusätzlich alles, was ein Administrator tut, für alle Projekte. Beides gilt nicht über MCP und kann weder dein Passwort noch deine Anmeldemethoden ändern.</value></data>
-  <data name="Svc_ApiKeyScopeUnknown" xml:space="preserve"><value>Unbekannter Bereich: verwende read, write oder admin.</value></data>
+  <data name="Svc_ApiKeyScopeUnknown" xml:space="preserve"><value>Unbekannter Bereich: verwende read, write, admin oder mcp:write.</value></data>
   <data name="Svc_ApiKeyScopeExceedsCaller" xml:space="preserve"><value>Ein API-Schlüssel kann keinen Schlüssel mit mehr Bereichen erstellen, als er selbst hat.</value></data>
   <data name="Svc_ApiKeyAdminScopeNeedsAdministrator" xml:space="preserve"><value>Nur Schlüssel von Administratoren können den Bereich admin haben.</value></data>
   <data name="Svc_ApiKeyAdminScopeAllProjects" xml:space="preserve"><value>Schlüssel mit dem Bereich admin können nicht auf Projekte beschränkt werden.</value></data>

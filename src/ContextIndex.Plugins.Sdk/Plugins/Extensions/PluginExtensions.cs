@@ -1,0 +1,162 @@
+using System.Text.RegularExpressions;
+
+namespace ContextIndex.Core.Plugins;
+
+/// <summary>
+/// The additive revisions of plugin API 1 (<see cref="PluginSdk.ApiMinorVersion"/> is <see cref="Current"/>). One constant per revision so that
+/// branches adding contracts agree on the numbers: a revision that is reserved here is not offered until its contracts are merged.
+/// </summary>
+public static class PluginApiRevisions
+{
+    /// <summary>1.0: analyzers, diagram parsers, fragment analyzers, source connectors, embedding providers, host services.</summary>
+    public const int Initial = 0;
+
+    /// <summary>1.1: the <c>model-placement</c> capability (where local chat models run).</summary>
+    public const int ModelPlacement = 1;
+
+    /// <summary>1.2: the <c>indexing-engine</c> and <c>embedding-placement</c> capabilities.</summary>
+    public const int IndexingEngineAndEmbeddingPlacement = 2;
+
+    /// <summary>
+    /// 1.3: the generic extension points (<see cref="PluginExtensionPoints"/>, <see cref="IPluginRegistration.AddExtension"/>) and the licence
+    /// format v2 of the host services. Both ship in the same revision.
+    /// </summary>
+    public const int ExtensionPoints = 3;
+
+    /// <summary>1.4 (reserved, not offered yet): repository connectors.</summary>
+    public const int RepositoryConnectors = 4;
+
+    /// <summary>The newest revision this SDK offers.</summary>
+    public const int Current = ExtensionPoints;
+}
+
+/// <summary>
+/// A contribution to one of the generic extension points of plugin API 1.3 (<see cref="PluginExtensionPoints"/>). A plugin registers it with
+/// <see cref="IPluginRegistration.AddExtension"/>; the host files it under every extension point whose contract it implements, and the
+/// manifest must declare those extension points as capabilities. Nothing a plugin registers is used until an administrator selects it
+/// (Administration → Plugins → Extension points): without a plugin, or without a selection, ContextIndex behaves exactly as before.
+/// </summary>
+public interface IPluginExtension
+{
+    /// <summary>Stable id within the plugin (lower-case letters and digits separated by '.', '-' or '/', at most 80 characters).</summary>
+    string Id { get; }
+
+    /// <summary>Name shown to administrators.</summary>
+    string DisplayName { get; }
+
+    /// <summary>
+    /// The version of the extension point contract the extension implements (1 to the point's <see cref="PluginExtensionPoint.ContractVersion"/>).
+    /// </summary>
+    int ContractVersion => 1;
+}
+
+/// <summary>How many contributions of one extension point can be active at the same time.</summary>
+public enum ExtensionCardinality
+{
+    /// <summary>At most one (a selected contribution replaces the built-in behaviour).</summary>
+    Single,
+
+    /// <summary>Any number (every enabled contribution is used; for example MCP tools or run observers).</summary>
+    Multiple,
+}
+
+/// <summary>An extension point: the capability name in the manifest, the contract type and the rules of its selection.</summary>
+/// <param name="Name">The capability name (manifest) and the id in the administration API.</param>
+/// <param name="Contract">The interface an extension implements.</param>
+/// <param name="ContractVersion">The newest contract version this host implements.</param>
+/// <param name="Cardinality">One active contribution or several.</param>
+/// <param name="ProjectScoped">The selection can differ per project (a project selection overrides the global one).</param>
+/// <param name="LicenseFeature">
+/// The feature name a licence lists for this extension point. A plugin that reports a licence status must report a usable one; when its
+/// licence lists features, this one must be among them. Otherwise the host falls back to the built-in behaviour without an error.
+/// </param>
+/// <param name="Default">What the host does without a contribution (English, for the documentation and the administration page).</param>
+public sealed record PluginExtensionPoint(string Name, Type Contract, int ContractVersion, ExtensionCardinality Cardinality, bool ProjectScoped,
+    string LicenseFeature, string Default);
+
+/// <summary>
+/// The extension points of plugin API 1.3. Each is a manifest capability of revision <see cref="PluginApiRevisions.ExtensionPoints"/> and an
+/// interface deriving from <see cref="IPluginExtension"/>.
+/// </summary>
+public static partial class PluginExtensionPoints
+{
+    /// <summary>MCP tools contributed by a plugin, including tools that change state (<see cref="IMcpToolProvider"/>).</summary>
+    public const string McpTools = "mcp-tools";
+
+    /// <summary>Builds a new vector space of a project in the background (<see cref="IVectorSpaceBuilder"/>).</summary>
+    public const string VectorSpaceBuilder = "vector-space-builder";
+
+    /// <summary>A content-addressed embedding cache consulted before embedding (<see cref="IEmbeddingCacheProvider"/>).</summary>
+    public const string EmbeddingCache = "embedding-cache";
+
+    /// <summary>An alternative vector search backend (<see cref="IVectorSearchBackend"/>).</summary>
+    public const string VectorSearch = "vector-search";
+
+    /// <summary>ONNX Runtime execution providers for embeddings and a native backend choice for chat models (<see cref="IExecutionProviderPack"/>).</summary>
+    public const string ExecutionProviders = "execution-providers";
+
+    /// <summary>Product name, logo, colours, e-mail and sign-in page branding (<see cref="IBrandingProvider"/>).</summary>
+    public const string Branding = "branding";
+
+    /// <summary>When queued indexing runs start and with which CPU budget (<see cref="IIndexingSchedulePolicy"/>).</summary>
+    public const string IndexingSchedule = "indexing-schedule";
+
+    /// <summary>Observers of finished indexing runs and their metrics (<see cref="IIndexRunObserver"/>).</summary>
+    public const string IndexingAnalytics = "indexing-analytics";
+
+    /// <summary>Proposes the partitions of a project composition (<see cref="IProjectPartitioner"/>).</summary>
+    public const string ProjectPartitioning = "project-partitioning";
+
+    /// <summary>A project's feature map and feature search (<see cref="IFeatureMapProvider"/>).</summary>
+    public const string FeatureMap = "feature-map";
+
+    /// <summary>Receives the measured savings facts (<see cref="ISavingsReportProvider"/>).</summary>
+    public const string SavingsReport = "savings-report";
+
+    /// <summary>Every extension point, in the order of the documentation.</summary>
+    public static IReadOnlyList<PluginExtensionPoint> All { get; } =
+    [
+        new(McpTools, typeof(IMcpToolProvider), 1, ExtensionCardinality.Multiple, false, "mcp-write-tools",
+            "MCP offers the built-in read-only tools only."),
+        new(VectorSpaceBuilder, typeof(IVectorSpaceBuilder), 1, ExtensionCardinality.Single, false, "vector-space-versions",
+            "Changing a project's embedding model re-embeds in place; search uses the new model as soon as it is selected."),
+        new(EmbeddingCache, typeof(IEmbeddingCacheProvider), 1, ExtensionCardinality.Single, false, "embedding-cache",
+            "Vectors are reused within each database by model and text hash (local, per installation)."),
+        new(VectorSearch, typeof(IVectorSearchBackend), 1, ExtensionCardinality.Single, true, "gpu-vector-search",
+            "Exact search in SQLite, pgvector (HNSW or exact) in PostgreSQL."),
+        new(ExecutionProviders, typeof(IExecutionProviderPack), 1, ExtensionCardinality.Single, false, "nvidia-acceleration",
+            "Embeddings on DirectML (Windows), CoreML (macOS) or the CPU; chat models on Vulkan or the CPU."),
+        new(Branding, typeof(IBrandingProvider), 1, ExtensionCardinality.Single, false, "branding",
+            "The ContextIndex name, logo, colours, e-mails and sign-in page."),
+        new(IndexingSchedule, typeof(IIndexingSchedulePolicy), 1, ExtensionCardinality.Single, false, "indexing-scheduling",
+            "Queued runs start in order as workers become free, under the global indexing CPU budget."),
+        new(IndexingAnalytics, typeof(IIndexRunObserver), 1, ExtensionCardinality.Multiple, false, "indexing-analytics",
+            "Run metrics are stored with every run and readable through the API; nothing else receives them."),
+        new(ProjectPartitioning, typeof(IProjectPartitioner), 1, ExtensionCardinality.Single, false, "monorepo-partitioning",
+            "Every project is searched on its own or together with the projects a search names."),
+        new(FeatureMap, typeof(IFeatureMapProvider), 1, ExtensionCardinality.Single, false, "feature-map",
+            "No feature map: the knowledge explorer and the graph show entities, files and relationships."),
+        new(SavingsReport, typeof(ISavingsReportProvider), 1, ExtensionCardinality.Multiple, false, "savings-report",
+            "The savings facts are measured and stored locally; only the API shows them."),
+    ];
+
+    /// <summary>The extension point of a capability name, or null.</summary>
+    public static PluginExtensionPoint? Find(string? name) => All.FirstOrDefault(p => string.Equals(p.Name, name, StringComparison.Ordinal));
+
+    /// <summary>The extension points whose contract <paramref name="extension"/> implements.</summary>
+    public static IReadOnlyList<PluginExtensionPoint> Of(IPluginExtension extension) =>
+        All.Where(p => p.Contract.IsInstanceOfType(extension)).ToList();
+
+    /// <summary>A valid extension id: 1-80 lower-case letters and digits separated by '.', '-' or '/'.</summary>
+    public static bool IsValidExtensionId(string? id) => id is { Length: >= 1 and <= 80 } && IdPattern().IsMatch(id);
+
+    /// <summary>The key of a contribution in selections: <c>&lt;plugin id&gt;/&lt;extension id&gt;</c>.</summary>
+    public static string ContributionKey(string pluginId, string extensionId) => pluginId + "/" + extensionId;
+
+    [GeneratedRegex("^[a-z0-9]+([./-][a-z0-9]+)*$")]
+    private static partial Regex IdPattern();
+}
+
+/// <summary>A change a plugin made, for the audit entry the host writes (old → new; never content or secrets).</summary>
+/// <param name="Field">What changed ("project.name", "settings.defaultIntervalMinutes").</param>
+public sealed record ExtensionAuditChange(string Field, string? Before, string? After);

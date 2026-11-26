@@ -283,6 +283,24 @@ public static partial class AuditActions
         new("plugin.publisher-key.added", "A publisher key was trusted."),
         new("plugin.publisher-key.removed", "A publisher key was removed."),
         new("plugin.package-policy.changed", "The plugin package policy (unsigned packages) was changed (old → new)."),
+        new("plugin.catalog.settings-changed", "The plugin catalog was switched on or off or its address changed (old → new)."),
+        new("plugin.catalog.refreshed", "The signed plugin catalog was fetched and verified (entries, publisher), or the fetch or the verification failed."),
+
+        // Extension points (plugin API 1.3)
+        new("extension-point.selection-changed", "The contributions selected for an extension point changed, globally or for a project (old → new; empty: built in)."),
+        new("extension-point.fell-back", "A selected extension-point contribution was not used (unlicensed, too slow, failed or an invalid answer); the built-in behaviour ran (at most once an hour per contribution and reason)."),
+        new("plugin.mcp-tool-called", "A plugin's MCP tool was called (tool, plugin, effect, outcome and the changes it reported: old → new)."),
+        new("plugin.mcp-tool-denied", "A call of a plugin's MCP tool was refused (switched off, unlicensed or the credential lacks the mcp:write scope)."),
+        new("vector-space.version-created", "A new vector space version of a project was created for an embedding profile (built in the background by a plugin)."),
+        new("vector-space.build-cancelled", "The build of a vector space version was cancelled."),
+        new("vector-space.version-ready", "A vector space version has a vector for every text of the project."),
+        new("vector-space.version-failed", "Building a vector space version failed (reason)."),
+        new("vector-space.version-activated", "A vector space version became the project's active one; the previous one was kept for a rollback (old → new profile)."),
+        new("vector-space.rolled-back", "A project went back to its previous vector space version (old → new profile)."),
+        new("vector-space.version-removed", "A retired or failed vector space version was removed; its vectors are deleted by the next maintenance."),
+        new("project-composition.saved", "A project composition (members searched together) was created or changed (old → new members)."),
+        new("project-composition.deleted", "A project composition was deleted (the member projects stay)."),
+        new("indexing.run-deferred", "A queued indexing run was deferred by the indexing schedule plugin (reason, retry time); written for the first deferral of a run."),
 
         // Notifications
         new("notifications.settings-updated", "The notification channels and policies were changed (old → new; secrets only as changed)."),

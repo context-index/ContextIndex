@@ -1,0 +1,92 @@
+@page "/projects/{Id}/features"
+@attribute [Authorize(Policy = Policies.Interactive)]
+@inherits AppComponentBase
+@using ContextIndex.Core.Plugins
+@using ContextIndex.Infrastructure.Extensions
+
+@* The feature map of a project (extension point feature-map): rendered from the plugin's groups; without a plugin a short notice. *@
+<PageTitle>@L["FeatureMapTitle"] · ContextIndex</PageTitle>
+
+<div class="ci-stack" data-ui-id="projects.id.features">
+    <PageHeader Title="@L["FeatureMapTitle"]" Subtitle="@Id" />
+    @if (response is null)
+    {
+        <Card><Skeleton Lines="4" /></Card>
+    }
+    else if (!response.Available)
+    {
+        <Callout Tone="Tone.Info" data-testid="feature-map-unavailable">@L["FeatureMapUnavailable"]</Callout>
+    }
+    else
+    {
+        <div class="ci-row" data-ui-id="projects.id.features.search">
+            <TextField @bind-Value="query" Immediate="true" Label="@L["FeatureMapSearch"]" Id="feature-search" MaxLength="500" data-testid="feature-map-query" />
+            <Button Variant="ButtonVariant.Secondary" Icon="@Icons.Search" OnClick="SearchAsync" Disabled="@(busy || string.IsNullOrWhiteSpace(query))"
+                    data-testid="feature-map-search">@L["Search"]</Button>
+        </div>
+        @if (hits is { Count: > 0 })
+        {
+            <Card>
+                <ul class="ci-stack-sm" data-testid="feature-map-hits">
+                    @foreach (var hit in hits)
+                    {
+                        <li><strong>@hit.Title</strong> <span class="ci-muted ci-small">@hit.Summary</span></li>
+                    }
+                </ul>
+            </Card>
+        }
+        @foreach (var group in response.Map!.Groups)
+        {
+            <Section Flush="true" data-ui-id="projects.id.features.group" data-ui-key="@group.Kind">
+                <TitleContent>@group.Title <Badge Variant="BadgeVariant.Outline">@L["FeatureMapKind_" + group.Kind]</Badge></TitleContent>
+                <ChildContent>
+                    <ul class="ci-stack-sm">
+                        @foreach (var item in group.Items)
+                        {
+                            <li>
+                                <span class="ci-cell-title">@item.Title</span>
+                                @if (item.Summary is { Length: > 0 })
+                                {
+                                    <div class="ci-cell-sub">@item.Summary</div>
+                                }
+                                @if (item.References.Count > 0)
+                                {
+                                    <div class="ci-xs ci-mono ci-muted">@string.Join(" · ", item.References.Take(5).Select(r => r.Path ?? r.EntityKey ?? ""))</div>
+                                }
+                            </li>
+                        }
+                    </ul>
+                </ChildContent>
+            </Section>
+        }
+        @if (response.Map.Note is { Length: > 0 } note)
+        {
+            <p class="ci-help">@note</p>
+        }
+        <p class="ci-xs ci-muted">@L["FeatureMapProvidedBy", response.Provider ?? ""]</p>
+    }
+</div>
+
+@code {
+    [Parameter] public string Id { get; set; } = "";
+
+    private FeatureMapResponse? response;
+    private IReadOnlyList<FeatureSearchHit>? hits;
+    private string? query;
+    private bool busy;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        response = null;
+        hits = null;
+        await TryAsync(async () => response = await QueryAsync((sp, scope, ct) =>
+            sp.Get<FeatureMapService>().GetAsync(scope, Id, System.Globalization.CultureInfo.CurrentUICulture.Name, ct)));
+    }
+
+    private async Task SearchAsync()
+    {
+        busy = true;
+        await TryAsync(async () => hits = await QueryAsync((sp, scope, ct) => sp.Get<FeatureMapService>().SearchAsync(scope, Id, query ?? "", 20, ct)));
+        busy = false;
+    }
+}

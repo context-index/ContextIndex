@@ -27,7 +27,9 @@ public sealed class SearchService(
     ISettingsStore settingsStore,
     IUsageRecorder usage,
     ILogger<SearchService> logger,
-    IProjectStorageDirectory? storageDirectory = null)
+    IProjectStorageDirectory? storageDirectory = null,
+    ContextIndex.Core.Extensions.IVectorSearchDispatcher? vectorSearch = null,
+    ContextIndex.Core.Extensions.ISavingsMeter? savings = null)
 {
     private const int RrfK = 60;
     private const int MaxOffset = 1000;
@@ -169,6 +171,10 @@ public sealed class SearchService(
             }
             resultCount = results.Count;
             success = true;
+            // Savings facts (free core metering): the excerpts returned against reading the whole documents they come from.
+            savings?.Record(new ContextIndex.Core.Extensions.SavingsObservation(scope.Channel, scope.Channel == "mcp" ? "search_knowledge" : "search-" + modeUsed,
+                projects.Count == 1 ? projects[0] : null, scope.UserId, results.Sum(r => (long)(r.Excerpt?.Length ?? 0)) / 4,
+                results.Select(r => r.DocumentId).Distinct().Sum(id => documents.TryGetValue(id, out var d) ? d.SizeBytes : 0) / 4, stopwatch.ElapsedMilliseconds));
             var failed = failures.Failures;
             if (failed.Count > 0)
                 warnings.Add($"{failed.Count} of {projects.Count} project(s) could not be searched; their results are missing: " +
@@ -223,8 +229,10 @@ public sealed class SearchService(
                     continue;
                 }
                 var vectors = await provider.EmbedAsync([query], EmbeddingPurpose.Query, cancellationToken);
-                var hits = await reader.VectorSearchAsync(new VectorSearchRequest(modelKey, vectors[0], filter with { ProjectIds = groupProjects }, limit)
-                    { Failures = failures }, cancellationToken);
+                var vectorRequest = new VectorSearchRequest(modelKey, vectors[0], filter with { ProjectIds = groupProjects }, limit) { Failures = failures };
+                // A vector search plugin selected for these projects answers first (vector-search extension point); otherwise the built-in search.
+                var hits = (vectorSearch is null ? null : await vectorSearch.TrySearchAsync(vectorRequest, cancellationToken))
+                           ?? await reader.VectorSearchAsync(vectorRequest, cancellationToken);
                 lists.Add(hits);
             }
             catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)

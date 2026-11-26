@@ -6,8 +6,8 @@
 
 | Status | Variants |
 |---|---|
-| valid | 18 |
-| outdated | 4716 |
+| valid | 0 |
+| outdated | 4734 |
 | missing | 0 |
 | failed | 0 |
 
@@ -279,7 +279,7 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 | `notifications/channel-rules` | detail | `/admin/notifications` | NotificationsPage | 37 | 208 | admin | 0/18 | administration/notifications.mdx |
 | `notifications/delivery` | detail | `/admin/notifications` | NotificationsPage | 37 | 208 | admin | 0/18 | administration/notifications.mdx |
 | `notifications/email` | detail | `/admin/notifications` | NotificationsPage | 37 | 208 | admin | 0/18 | administration/notifications.mdx |
-| `notifications/email-layout` | detail |  |  | 2 | 4 | admin | 18/18 | administration/notifications.mdx |
+| `notifications/email-layout` | detail |  |  | 2 | 4 | admin | 0/18 | administration/notifications.mdx |
 | `notifications/log` | detail | `/admin/notifications` | NotificationsPage | 37 | 208 | admin | 0/18 | administration/notifications.mdx |
 | `notifications/page` | page | `/admin/notifications` | NotificationsPage | 62 | 454 | admin | 0/18 | administration/notifications.mdx |
 | `notifications/telegram` | detail | `/admin/notifications` | NotificationsPage | 37 | 208 | admin | 0/18 | administration/notifications.mdx |
@@ -918,6 +918,7 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | `notifications/channel-rules` | all | outdated | changed: code, style |
 | `notifications/delivery` | all | outdated | changed: code, style |
 | `notifications/email` | all | outdated | changed: code, style |
+| `notifications/email-layout` | all | outdated | changed: code |
 | `notifications/log` | all | outdated | changed: code, style |
 | `notifications/page` | all | outdated | changed: code, style, text |
 | `notifications/telegram` | all | outdated | changed: code, style |

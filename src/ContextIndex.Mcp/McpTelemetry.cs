@@ -77,6 +77,15 @@ public static class McpTelemetry
             finally
             {
                 if (telemetry is { Enabled: true }) Record(telemetry, transport, context, result, started, status, failed, cancelled);
+                // Savings facts (free core metering): the text returned by the tool (search_knowledge is measured by the search itself).
+                if (!failed && !cancelled && context.Params?.Name is { } tool && tool != "search_knowledge"
+                    && context.Services?.GetService<ContextIndex.Core.Extensions.ISavingsMeter>() is { } savings)
+                {
+                    var authenticated = context.User?.Identity?.IsAuthenticated == true;
+                    savings.Record(new ContextIndex.Core.Extensions.SavingsObservation("mcp", KnownTools.Contains(tool) ? tool : "plugin-tool",
+                        ProjectOf(context.Params.Arguments), authenticated ? context.User!.FindFirstValue(ClaimTypes.NameIdentifier) : transport == "stdio" ? "local" : null,
+                        (Measure(result).TextChars + 3) / 4, null, (long)Stopwatch.GetElapsedTime(started).TotalMilliseconds));
+                }
             }
         }));
 

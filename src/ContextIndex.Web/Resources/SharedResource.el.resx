@@ -2849,6 +2849,47 @@
   <data name="PluginUninstallConfirm" xml:space="preserve"><value>Αφαίρεση του προσθέτου {0}; Η έγκρισή του ανακαλείται, απενεργοποιείται χωρίς επανεκκίνηση και τα αρχεία του διαγράφονται. Η άδεια χρήσης και τα δεδομένα του διατηρούνται.</value></data>
   <data name="PluginUninstalled" xml:space="preserve"><value>Το {0} αφαιρέθηκε χωρίς επανεκκίνηση.</value></data>
   <data name="PluginUninstalledRestart" xml:space="preserve"><value>Το {0} αφαιρέθηκε· παρέχει υπηρεσίες και παραμένει ενεργό μέχρι την επανεκκίνηση του ContextIndex.</value></data>
+  <data name="ExtensionPointsTitle" xml:space="preserve"><value>Σημεία επέκτασης</value></data>
+  <data name="ExtensionPointsHint" xml:space="preserve"><value>Τα πρόσθετα μπορούν να αντικαταστήσουν ή να επεκτείνουν αυτά τα μέρη του ContextIndex. Τίποτα δεν αλλάζει μέχρι να επιλέξετε μια συνεισφορά· χωρίς έγκυρη άδεια παραμένει η ενσωματωμένη συμπεριφορά.</value></data>
+  <data name="ExtensionPointsMcpWarning" xml:space="preserve"><value>Τα εργαλεία MCP των προσθέτων είναι ενεργά. Τα εργαλεία που αλλάζουν δεδομένα είναι διαθέσιμα μόνο σε κλειδιά API και διακριτικά με το εύρος mcp:write· κάθε κλήση καταγράφεται.</value></data>
+  <data name="ExtensionPointsMcpConfirm" xml:space="preserve"><value>Ενεργοποίηση των εργαλείων MCP αυτού του προσθέτου; Οι πράκτορες κώδικα με κλειδί ή διακριτικό με εύρος mcp:write θα μπορούν να αλλάζουν δεδομένα μέσω αυτών.</value></data>
+  <data name="ExtensionPointColumn" xml:space="preserve"><value>Σημείο επέκτασης</value></data>
+  <data name="ExtensionPointInUse" xml:space="preserve"><value>Σε χρήση</value></data>
+  <data name="ExtensionPointSelection" xml:space="preserve"><value>Επιλογή</value></data>
+  <data name="ExtensionPointBuiltIn" xml:space="preserve"><value>Ενσωματωμένο</value></data>
+  <data name="ExtensionPointNoContributions" xml:space="preserve"><value>Κανένα ενεργό πρόσθετο δεν συνεισφέρει.</value></data>
+  <data name="ExtensionPointLicenceProblem" xml:space="preserve"><value>Το {0} δεν χρησιμοποιείται: {1}</value></data>
+  <data name="ExtensionPointEnable" xml:space="preserve"><value>Ενεργοποίηση</value></data>
+  <data name="ExtensionPointSaved" xml:space="preserve"><value>Η επιλογή αποθηκεύτηκε.</value></data>
+  <data name="ExtensionPoint_mcp-tools" xml:space="preserve"><value>Εργαλεία MCP (και εγγραφής)</value></data>
+  <data name="ExtensionPoint_vector-space-builder" xml:space="preserve"><value>Αλλαγή μοντέλου ενσωματώσεων χωρίς διακοπή</value></data>
+  <data name="ExtensionPoint_embedding-cache" xml:space="preserve"><value>Κοινόχρηστη κρυφή μνήμη ενσωματώσεων</value></data>
+  <data name="ExtensionPoint_vector-search" xml:space="preserve"><value>Μηχανή διανυσματικής αναζήτησης</value></data>
+  <data name="ExtensionPoint_execution-providers" xml:space="preserve"><value>Επιτάχυνση υλικού (πάροχοι εκτέλεσης)</value></data>
+  <data name="ExtensionPoint_branding" xml:space="preserve"><value>Επωνυμία και θέμα</value></data>
+  <data name="ExtensionPoint_indexing-schedule" xml:space="preserve"><value>Χρονοπρογραμματισμός ευρετηρίασης και προϋπολογισμοί πόρων</value></data>
+  <data name="ExtensionPoint_indexing-analytics" xml:space="preserve"><value>Ανάλυση απόδοσης ευρετηρίασης</value></data>
+  <data name="ExtensionPoint_project-partitioning" xml:space="preserve"><value>Διαμερισμός monorepo</value></data>
+  <data name="ExtensionPoint_feature-map" xml:space="preserve"><value>Χάρτης λειτουργιών του έργου</value></data>
+  <data name="ExtensionPoint_savings-report" xml:space="preserve"><value>Αναφορά εξοικονόμησης</value></data>
+  <data name="PluginCatalogTitle" xml:space="preserve"><value>Κατάλογος προσθέτων</value></data>
+  <data name="PluginCatalogRefresh" xml:space="preserve"><value>Έλεγχος καταλόγου</value></data>
+  <data name="PluginCatalogHint" xml:space="preserve"><value>Απενεργοποιημένο από προεπιλογή. Όταν είναι ενεργό, το ContextIndex κατεβάζει τον κατάλογο από την παρακάτω διεύθυνση και τον εμφανίζει μόνο αν τον έχει υπογράψει αξιόπιστος εκδότης. Τίποτα δεν εγκαθίσταται από εδώ.</value></data>
+  <data name="PluginCatalogEnable" xml:space="preserve"><value>Χρήση του καταλόγου προσθέτων</value></data>
+  <data name="PluginCatalogUrl" xml:space="preserve"><value>Διεύθυνση καταλόγου (https)</value></data>
+  <data name="PluginCatalogVerified" xml:space="preserve"><value>Υπογραφή από {0}· έλεγχος {1}.</value></data>
+  <data name="PluginCatalogCapabilities" xml:space="preserve"><value>Δυνατότητες</value></data>
+  <data name="PluginCatalogPremium" xml:space="preserve"><value>Premium</value></data>
+  <data name="PluginCatalogIncompatible" xml:space="preserve"><value>Απαιτεί νεότερο ContextIndex</value></data>
+  <data name="PluginCatalogDetails" xml:space="preserve"><value>Λεπτομέρειες</value></data>
+  <data name="PluginCatalogSaved" xml:space="preserve"><value>Οι ρυθμίσεις καταλόγου αποθηκεύτηκαν.</value></data>
+  <data name="FeatureMapTitle" xml:space="preserve"><value>Χάρτης λειτουργιών</value></data>
+  <data name="FeatureMapUnavailable" xml:space="preserve"><value>Δεν υπάρχει χάρτης λειτουργιών: απαιτείται πρόσθετο feature-map επιλεγμένο στη Διαχείριση → Πρόσθετα.</value></data>
+  <data name="FeatureMapSearch" xml:space="preserve"><value>Αναζήτηση λειτουργιών</value></data>
+  <data name="FeatureMapKind_feature" xml:space="preserve"><value>Λειτουργία</value></data>
+  <data name="FeatureMapKind_structure" xml:space="preserve"><value>Δομή</value></data>
+  <data name="FeatureMapKind_infrastructure" xml:space="preserve"><value>Υποδομή</value></data>
+  <data name="FeatureMapProvidedBy" xml:space="preserve"><value>Παρέχεται από {0}.</value></data>
   <data name="PluginPublishersTitle" xml:space="preserve"><value>Αξιόπιστοι εκδότες</value></data>
   <data name="PluginPublishersEmpty" xml:space="preserve"><value>Δεν υπάρχουν ακόμη αξιόπιστα κλειδιά εκδοτών.</value></data>
   <data name="PluginPublisherOfficialEmpty" xml:space="preserve"><value>Δεν υπάρχει ενσωματωμένο επίσημο κλειδί εκδότη σε αυτήν την έκδοση (βλ. docs/PLUGINS.md).</value></data>
@@ -5985,7 +6026,7 @@
   <data name="ApiKeyAccessWrite" xml:space="preserve"><value>Ανάγνωση και εγγραφή</value></data>
   <data name="ApiKeyAccessAdmin" xml:space="preserve"><value>Διαχείριση</value></data>
   <data name="ApiKeyAccessHint" xml:space="preserve"><value>Εγγραφή: η διαχείριση των έργων σας, η ευρετηρίαση, η συνομιλία και οι ρυθμίσεις ειδοποιήσεων μέσω του HTTP API. Διαχείριση: επιπλέον ό,τι κάνει ένας διαχειριστής, για όλα τα έργα. Κανένα από τα δύο δεν λειτουργεί μέσω MCP ούτε μπορεί να αλλάξει τον κωδικό πρόσβασης ή τις μεθόδους σύνδεσής σας.</value></data>
-  <data name="Svc_ApiKeyScopeUnknown" xml:space="preserve"><value>Άγνωστο εύρος: χρησιμοποιήστε read, write ή admin.</value></data>
+  <data name="Svc_ApiKeyScopeUnknown" xml:space="preserve"><value>Άγνωστο εύρος: χρησιμοποιήστε read, write, admin ή mcp:write.</value></data>
   <data name="Svc_ApiKeyScopeExceedsCaller" xml:space="preserve"><value>Ένα κλειδί API δεν μπορεί να δημιουργήσει κλειδί με περισσότερα εύρη από όσα έχει το ίδιο.</value></data>
   <data name="Svc_ApiKeyAdminScopeNeedsAdministrator" xml:space="preserve"><value>Μόνο κλειδιά διαχειριστών μπορούν να έχουν το εύρος admin.</value></data>
   <data name="Svc_ApiKeyAdminScopeAllProjects" xml:space="preserve"><value>Τα κλειδιά με το εύρος admin δεν μπορούν να περιοριστούν σε έργα.</value></data>
