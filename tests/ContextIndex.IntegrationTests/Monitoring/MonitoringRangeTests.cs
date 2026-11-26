@@ -457,4 +457,28 @@ public sealed class MonitoringRangePerformanceTests
         var fallback = await env.WithScopeAsync(sp => sp.GetRequiredService<ResourceHistoryService>().GetAsync(metrics, null, now.AddDays(-2), now, null, CancellationToken.None));
         Assert.Equal(Resolution.Hour, fallback.ResolutionMinutes);
     }
+
+    /// <summary>Every GPU and NPU has its own stored series (the System monitor's per-device charts); unknown metric names are refused.</summary>
+    [Fact]
+    public async Task Per_device_gpu_series_are_stored_and_returned_by_their_key()
+    {
+        await using var env = await TestEnvironment.CreateAsync();
+        var metrics = env.Services.GetRequiredService<MetricAggregator>();
+        var flush = env.Services.GetRequiredService<TelemetryFlushService>();
+        var key = GpuDeviceHistory.Keys([new GpuMetrics { Id = "pci:0000:01:00.0", Name = "GPU", Source = "test" }])["pci:0000:01:00.0"];
+        var now = DateTimeOffset.UtcNow;
+        metrics.Add(GpuDeviceHistory.Utilization(key), 40, now.AddMinutes(-3));
+        metrics.Add(GpuDeviceHistory.Utilization(key), 60, now.AddMinutes(-3));
+        metrics.Add(GpuDeviceHistory.Memory(key), 25, now.AddMinutes(-3));
+        await flush.FlushAsync(CancellationToken.None);
+
+        var history = await env.WithScopeAsync(sp => sp.GetRequiredService<ResourceHistoryService>()
+            .GetAsync([GpuDeviceHistory.Utilization(key), GpuDeviceHistory.Memory(key)], null, now.AddHours(-2), now, null, CancellationToken.None));
+        Assert.Equal(Resolution.Minute, history.ResolutionMinutes);
+        Assert.Equal(50, Assert.Single(history.Series[0].Points).Average);
+        Assert.Equal(25, Assert.Single(history.Series[1].Points).Average);
+        var unknown = await Assert.ThrowsAsync<ArgumentException>(() => env.WithScopeAsync(sp => sp.GetRequiredService<ResourceHistoryService>()
+            .GetAsync(["gpu.device.not-a-key.utilization_percent"], "1h", null, null, null, CancellationToken.None)));
+        Assert.Contains("per GPU/NPU gpu.device.<key>.utilization_percent", unknown.Message, StringComparison.Ordinal);
+    }
 }

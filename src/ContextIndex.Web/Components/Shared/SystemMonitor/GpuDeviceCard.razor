@@ -1,0 +1,154 @@
+@using ContextIndex.Modules.Monitoring.SystemResources
+@inject IStringLocalizer<SharedResource> L
+@* One GPU or NPU of the System monitor: name, kind, source; a line chart over the page's range (live: the last five minutes; 1 h / 24 h /
+   7 d / custom: the device's stored history) with two series, the processing (utilization, busiest engine) and the memory in use
+   (dedicated memory; shared system memory for integrated GPUs and NPUs); next to it the figures (utilization, temperature, power),
+   the memory bars with the full "used of total" text, every engine type, vendor and driver version. A device without utilization
+   figures still shows its memory and facts ("No utilization data on this system"). *@
+<article class="ci-mon-card ci-mon-gpu" data-testid="gpu-card" data-ui-id="monitoring.system.gpu.card" data-ui-key="@Gpu.Id" data-kind="@Gpu.DeviceType" aria-label="@Gpu.Name">
+    <header class="ci-mon-card-head">
+        <h3 class="ci-mon-card-title">@Gpu.Name</h3>
+        <GpuKindBadge Gpu="Gpu" />
+        <Badge Variant="BadgeVariant.Outline" Mono="true" Title="@L["Source"]">@Gpu.Source</Badge>
+    </header>
+    <div class="ci-mon-gpu-body">
+        <div class="ci-mon-gpu-chart" data-ui-id="monitoring.system.gpu.card.chart" data-ui-key="@Gpu.Id">
+            @if (Gpu.HasUtilization || memory is not null)
+            {
+                <LineChart Resolution="@View.ResolutionLabel" Title="@L["MonGpuDeviceChart", SeriesName]" Height="130" MaxValue="100" Fill="true" ShowLegend="true"
+                           ShowTable="View.Tables" From="View.From" To="View.To" MaxGap="View.MaxGap" ValueFormat="v => MonitoringUi.Percent(v)"
+                           EmptyText="@(View.IsLive ? L["LiveUsageEmpty"] : L["MonGpuHistoryEmpty"])" TestId="gpu-device-chart" Series="@ChartSeries" />
+            }
+            @if (!Gpu.HasUtilization)
+            {
+                <p class="ci-small ci-muted ci-m0" title="@L["MonGpuNoUtilizationHint"]" data-testid="gpu-no-utilization" data-ui-id="monitoring.system.gpu.card.no-utilization">
+                    @L["MonGpuNoUtilization"]
+                </p>
+            }
+        </div>
+        <div class="ci-mon-gpu-side">
+            <div class="ci-mon-gpu-figures">
+                @if (Gpu.HasUtilization)
+                {
+                    <div class="ci-mon-figure">
+                        <span class="ci-mon-figure-label">@L["GpuUtilization"]</span>
+                        <span class="ci-mon-figure-value ci-num" data-testid="gpu-utilization">@MonitoringUi.Percent(Gpu.UtilizationPercent)</span>
+                    </div>
+                }
+                <div class="ci-mon-figure">
+                    <span class="ci-mon-figure-label">@L["Temperature"]</span>
+                    <span class="ci-mon-figure-value ci-num">@MonitoringUi.Celsius(Gpu.TemperatureCelsius)</span>
+                </div>
+                @if (Gpu.Kind == GpuKinds.Gpu || Gpu.PowerWatts is not null)
+                {
+                    <div class="ci-mon-figure">
+                        <span class="ci-mon-figure-label">@L["MonPower"]</span>
+                        <span class="ci-mon-figure-value ci-num">@MonitoringUi.Watts(Gpu.PowerWatts)</span>
+                    </div>
+                }
+            </div>
+            @if (Gpu.MemoryTotalBytes is > 0 || Gpu.MemoryUsedBytes is not null || Gpu.SharedMemoryUsedBytes is not null)
+            {
+                <ul class="ci-mon-bars" role="list" aria-label="@L["MonMemory"]" data-testid="gpu-memory" data-ui-id="monitoring.system.gpu.card.memory" data-ui-key="@Gpu.Id">
+                    @if (Gpu.MemoryTotalBytes is > 0)
+                    {
+                        <li>
+                            <MeterRow Value="Gpu.MemoryUsedPercent" Label="@L["MonDedicatedMemory"]" Tone="@MonitoringUi.UsageTone(Gpu.MemoryUsedPercent, MemoryWarning)"
+                                      ValueText="@L["UsedOfTotal", MonitoringUi.Bytes(Gpu.MemoryUsedBytes), MonitoringUi.Bytes(Gpu.MemoryTotalBytes)]" />
+                        </li>
+                    }
+                    else if (Gpu.MemoryUsedBytes is not null)
+                    {
+                        <li class="ci-mon-gpu-mem-text"><span>@L["MonDedicatedMemory"]</span><span class="ci-num">@MonitoringUi.Bytes(Gpu.MemoryUsedBytes)</span></li>
+                    }
+                    @if (Gpu.SharedMemoryUsedBytes is not null)
+                    {
+                        if (Gpu.SharedMemoryTotalBytes is > 0 and var shared)
+                        {
+                            <li>
+                                <MeterRow Value="@Math.Round(100.0 * Gpu.SharedMemoryUsedBytes.Value / shared, 1)" Label="@L["MonSharedMemory"]" Tone="Tone.Accent"
+                                          ValueText="@L["UsedOfTotal", MonitoringUi.Bytes(Gpu.SharedMemoryUsedBytes), MonitoringUi.Bytes(shared)]" />
+                            </li>
+                        }
+                        else
+                        {
+                            <li class="ci-mon-gpu-mem-text"><span>@L["MonSharedMemory"]</span><span class="ci-num">@MonitoringUi.Bytes(Gpu.SharedMemoryUsedBytes)</span></li>
+                        }
+                    }
+                </ul>
+            }
+            @if (Gpu.HasUtilization && Gpu.Engines.Count > 0)
+            {
+                <ul class="ci-mon-bars" role="list" aria-label="@L["MonEngines"]">
+                    @foreach (var engine in Gpu.Engines)
+                    {
+                        <li>
+                            <MeterRow Value="engine.Percent" Label="@MonitorText.EngineType(L, engine.Type)" ValueText="@MonitoringUi.Percent(engine.Percent)" Tone="Tone.Accent" />
+                        </li>
+                    }
+                </ul>
+            }
+            @if (GpuVendorCodes.DisplayName(Gpu.Vendor) is { Length: > 0 } || Gpu.DriverVersion is not null)
+            {
+                <dl class="ci-mon-gpu-facts">
+                    @if (GpuVendorCodes.DisplayName(Gpu.Vendor) is { Length: > 0 } vendor)
+                    {
+                        <div><dt>@L["MonGpuVendor"]</dt><dd data-testid="gpu-vendor">@vendor</dd></div>
+                    }
+                    @if (Gpu.DriverVersion is { } driver)
+                    {
+                        <div><dt>@L["MonGpuDriver"]</dt><dd class="ci-num"><bdi>@driver</bdi></dd></div>
+                    }
+                </dl>
+            }
+        </div>
+    </div>
+</article>
+
+@code {
+    [Parameter, EditorRequired] public GpuMetrics Gpu { get; set; } = default!;
+    [Parameter, EditorRequired] public MonitorView View { get; set; } = default!;
+    /// <summary>The device's stored-history key (<see cref="GpuDeviceHistory.Keys"/>); null: no stored series.</summary>
+    [Parameter] public string? HistoryKey { get; set; }
+    /// <summary>The device's name in chart titles, numbered when several devices share it ("NVIDIA RTX A4000 (2)").</summary>
+    [Parameter] public string? Name { get; set; }
+
+    private (double Percent, long Used, long Total, bool Shared)? memory;
+
+    private string SeriesName => Name ?? Gpu.Name;
+
+    private double MemoryWarning => View.Settings.GpuMemoryWarningPercent > 0 ? View.Settings.GpuMemoryWarningPercent : 95;
+
+    protected override void OnParametersSet() => memory = GpuDeviceHistory.MemoryFigure(Gpu);
+
+    /// <summary>Processing (utilization) and memory in use, both 0–100 %: live from the samples in memory, else the stored per-device series.</summary>
+    private IReadOnlyList<ChartSeries> ChartSeries
+    {
+        get
+        {
+            var processing = L["MonGpuSeriesProcessing"].Value;
+            var memoryName = memory is { Shared: true } ? L["MonGpuSeriesShared"].Value : L["MonGpuSeriesDedicated"].Value;
+            var series = new List<ChartSeries>(2);
+            if (View.History is { } history)
+            {
+                if (HistoryKey is null) return series;
+                if (Gpu.HasUtilization) series.Add(MonitoringUi.Series(history, GpuDeviceHistory.Utilization(HistoryKey), processing));
+                if (memory is not null) series.Add(MonitoringUi.Series(history, GpuDeviceHistory.Memory(HistoryKey), memoryName));
+                return series;
+            }
+            var utilization = new List<ChartPoint>(View.Live.Count);
+            var used = new List<ChartPoint>(View.Live.Count);
+            foreach (var sample in View.Live)
+            {
+                var device = sample.Gpus.FirstOrDefault(g => g.Id == Gpu.Id);
+                if (device is null) continue;
+                if (device.UtilizationPercent is { } value) utilization.Add(new ChartPoint(sample.Timestamp, value));
+                if (GpuDeviceHistory.MemoryFigure(device) is { } figure)
+                    used.Add(new ChartPoint(sample.Timestamp, figure.Percent, Detail: L["UsedOfTotal", MonitoringUi.Bytes(figure.Used), MonitoringUi.Bytes(figure.Total)]));
+            }
+            if (Gpu.HasUtilization) series.Add(new ChartSeries(processing, utilization));
+            if (memory is not null) series.Add(new ChartSeries(memoryName, used));
+            return series;
+        }
+    }
+}

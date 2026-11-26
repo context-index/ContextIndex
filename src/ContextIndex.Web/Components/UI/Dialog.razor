@@ -2,10 +2,12 @@
 @inject IStringLocalizer<SharedResource> L
 @implements IAsyncDisposable
 @* Modal dialog on the native <dialog> element: showModal() makes the rest of the page inert (focus stays inside),
-   Escape closes (unless Dismissible is false), the title labels the dialog, focus returns to the opener on close. *@
+   Escape closes (unless Dismissible is false), the title labels the dialog, focus returns to the opener on close. With LightDismiss a
+   click or tap on the dimmed page around it closes it as well (dialogs without unsaved input, such as a search; js/ci.js). *@
 <dialog @ref="element" class="ci-dialog ci-dialog-@Size.ToString().ToLowerInvariant() @(Tone == Tone.Error ? "ci-dialog-danger" : "") @Class"
         aria-labelledby="@(Open ? titleId : null)" aria-describedby="@(Open && !string.IsNullOrEmpty(Description) ? descriptionId : null)"
-        role="@(Alert ? "alertdialog" : null)" data-testid="@TestId" data-dismissible="@(Dismissible ? "true" : "false")" @onclose="HandleClosed">
+        role="@(Alert ? "alertdialog" : null)" data-testid="@TestId" data-dismissible="@(Dismissible ? "true" : "false")"
+        data-ci-light-dismiss="@(LightDismiss && Dismissible ? "true" : null)" @onclose="HandleClosed">
     @if (Open)
     {
         <div class="ci-dialog-head">
@@ -49,6 +51,8 @@
     [Parameter] public DialogSize Size { get; set; } = DialogSize.Medium;
     /// <summary>Escape and the close button dismiss the dialog.</summary>
     [Parameter] public bool Dismissible { get; set; } = true;
+    /// <summary>A click or tap outside the dialog (on the dimmed page) closes it, like Escape; only for dialogs without unsaved input.</summary>
+    [Parameter] public bool LightDismiss { get; set; }
     /// <summary>role="alertdialog" (confirmations of destructive operations).</summary>
     [Parameter] public bool Alert { get; set; }
     [Parameter] public EventCallback OnClose { get; set; }

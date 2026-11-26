@@ -1,0 +1,44 @@
+@inject IStringLocalizer<SharedResource> L
+@* The start of a Hugging Face search dialog before the first search (embedding models, chat models): what the search finds and a few
+   suggested searches as buttons that run the search at once, optionally "Show the most downloaded" (a search without a name). Centred
+   in the free space of the dialog. *@
+<div class="ci-hf-start" data-testid="@TestId" data-ui-id="@UiId">
+    <EmptyState Icon="@Icons.Search" Title="@Title" Description="@Description">
+        <ChildContent>
+            <p class="ci-hf-start-label" id="@labelId">@L["HfSuggestedSearches"]</p>
+            <ul class="ci-hf-start-list" role="list" aria-labelledby="@labelId">
+                @foreach (var suggestion in Suggestions)
+                {
+                    <li>
+                        <Button Variant="ButtonVariant.Secondary" Size="ControlSize.Small" Icon="@Icons.Search" Disabled="Busy" OnClick="() => OnPick.InvokeAsync(suggestion)"
+                                data-testid="@($"{TestId}-suggestion")" data-ui-id="@($"{UiId}.suggestion")" data-ui-key="@suggestion">@suggestion</Button>
+                    </li>
+                }
+            </ul>
+        </ChildContent>
+        <Actions>
+            @if (OnPopular.HasDelegate)
+            {
+                <Button Variant="ButtonVariant.Ghost" Size="ControlSize.Small" Icon="@Icons.Chart" Disabled="Busy" OnClick="() => OnPopular.InvokeAsync()"
+                        data-testid="@($"{TestId}-popular")" data-ui-id="@($"{UiId}.popular")">@L["HfShowMostDownloaded"]</Button>
+            }
+        </Actions>
+    </EmptyState>
+</div>
+
+@code {
+    private readonly string labelId = UiIds.Next("hfs");
+
+    [Parameter, EditorRequired] public string Title { get; set; } = "";
+    [Parameter] public string? Description { get; set; }
+    /// <summary>Search texts (model family names; not translated).</summary>
+    [Parameter, EditorRequired] public IReadOnlyList<string> Suggestions { get; set; } = [];
+    /// <summary>A suggestion was chosen: the dialog puts it into the search field and searches.</summary>
+    [Parameter] public EventCallback<string> OnPick { get; set; }
+    /// <summary>Searches without a name (the most downloaded models); no button without it.</summary>
+    [Parameter] public EventCallback OnPopular { get; set; }
+    /// <summary>A search is running (the buttons wait).</summary>
+    [Parameter] public bool Busy { get; set; }
+    [Parameter, EditorRequired] public string UiId { get; set; } = "";
+    [Parameter] public string TestId { get; set; } = "hf-start";
+}

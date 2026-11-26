@@ -1,0 +1,4 @@
+/* Centred in the free space of the dialog pane (the parent is a flex column). */
+.ci-hf-start { flex: 1 1 auto; display: flex; align-items: center; justify-content: center; min-height: 240px; padding: 24px 0; }
+.ci-hf-start-label { margin: 10px 0 0; font-size: var(--ci-text-xs); font-weight: 600; color: var(--ci-text-muted); text-transform: none; }
+.ci-hf-start-list { list-style: none; margin: 4px 0 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }

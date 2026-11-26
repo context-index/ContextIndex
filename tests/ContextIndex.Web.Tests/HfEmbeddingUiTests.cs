@@ -1,6 +1,7 @@
 using System.Globalization;
 using ContextIndex.Infrastructure.Embeddings;
 using ContextIndex.Web.Components.Shared.Embeddings;
+using Microsoft.AspNetCore.Components;
 using static ContextIndex.Web.Tests.Dom;
 
 namespace ContextIndex.Web.Tests;
@@ -62,6 +63,41 @@ public sealed class HfEmbeddingUiTests : IAsyncDisposable
 
     private static HfCompatibility Compatibility(params HfCheck[] checks) =>
         new() { Repository = "acme/x", Commit = new string('1', 40), Path = "onnx/model.onnx", Precision = "fp32", Checks = checks };
+
+    [Fact]
+    public void The_search_start_offers_suggestions_that_search_and_the_most_downloaded()
+    {
+        string? picked = null;
+        var popular = false;
+        var cut = context.Render<ContextIndex.Web.Components.Shared.HfSearchStart>(p => p
+            .Add(c => c.Title, "Search Hugging Face for embedding models").Add(c => c.Suggestions, ["bge-small", "all-MiniLM"])
+            .Add(c => c.OnPick, (string s) => picked = s).Add(c => c.OnPopular, () => popular = true)
+            .Add(c => c.UiId, "admin.models.models-tab.huggingface.search-dialog.start").Add(c => c.TestId, "hf-emb-start"));
+        Assert.Equal("admin.models.models-tab.huggingface.search-dialog.start", One(cut, "[data-testid=hf-emb-start]").GetAttribute("data-ui-id"));
+        Assert.Contains("Suggested searches", cut.Markup, StringComparison.Ordinal);
+        var suggestions = cut.FindAll("[data-testid=hf-emb-start-suggestion]");
+        Assert.Equal(["bge-small", "all-MiniLM"], suggestions.Select(b => b.GetAttribute("data-ui-key")));
+        Assert.All(suggestions, b => Assert.Equal("admin.models.models-tab.huggingface.search-dialog.start.suggestion", b.GetAttribute("data-ui-id")));
+        suggestions[1].Click();
+        Assert.Equal("all-MiniLM", picked);
+        One(cut, "[data-testid=hf-emb-start-popular]").Click();
+        Assert.True(popular);
+        // While a search runs the buttons wait; without a "most downloaded" handler there is no such button.
+        cut.Render(p => p.Add(c => c.Busy, true).Add(c => c.OnPopular, default(EventCallback)));
+        Assert.All(cut.FindAll("[data-testid=hf-emb-start-suggestion]"), b => Assert.True(b.HasAttribute("disabled")));
+        Assert.Empty(cut.FindAll("[data-testid=hf-emb-start-popular]"));
+    }
+
+    [Fact]
+    public void A_light_dismiss_dialog_is_marked_for_the_click_outside_and_never_when_it_is_not_dismissible()
+    {
+        var cut = context.Render<ContextIndex.Web.Components.UI.Dialog>(p => p.Add(c => c.Title, "Find").Add(c => c.Open, true).Add(c => c.LightDismiss, true));
+        Assert.Equal("true", cut.Find("dialog").GetAttribute("data-ci-light-dismiss"));
+        cut.Render(p => p.Add(c => c.Dismissible, false));
+        Assert.Null(cut.Find("dialog").GetAttribute("data-ci-light-dismiss"));
+        var plain = context.Render<ContextIndex.Web.Components.UI.Dialog>(p => p.Add(c => c.Title, "Confirm").Add(c => c.Open, true));
+        Assert.Null(plain.Find("dialog").GetAttribute("data-ci-light-dismiss"));
+    }
 
     [Fact]
     public void Checks_are_listed_worst_first_with_their_values()

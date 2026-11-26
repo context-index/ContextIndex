@@ -227,6 +227,17 @@ public sealed class ResourceMonitor : BackgroundService
             aggregator.Add(ResourceMetrics.GpuMemoryUsedBytes, gpus.Sum(g => g.MemoryUsedBytes ?? 0), at);
             aggregator.Add(ResourceMetrics.GpuTemperatureCelsius, gpus.Max(g => g.TemperatureCelsius), at);
         }
+        // Every GPU and NPU on its own (the System monitor's per-device charts over stored ranges).
+        if (snapshot.Gpus.Count > 0)
+        {
+            var keys = GpuDeviceHistory.Keys(snapshot.Gpus);
+            foreach (var device in snapshot.Gpus)
+            {
+                if (!keys.TryGetValue(device.Id, out var key)) continue;
+                if (device.HasUtilization) aggregator.Add(GpuDeviceHistory.Utilization(key), device.UtilizationPercent, at);
+                aggregator.Add(GpuDeviceHistory.Memory(key), GpuDeviceHistory.MemoryFigure(device)?.Percent, at);
+            }
+        }
         aggregator.Add(ResourceMetrics.DiskFreeBytes, snapshot.Disk?.FreeBytes, at);
         aggregator.Add(ResourceMetrics.DiskReadBytesPerSecond, snapshot.Disk?.ReadBytesPerSecond, at);
         aggregator.Add(ResourceMetrics.DiskWriteBytesPerSecond, snapshot.Disk?.WriteBytesPerSecond, at);
