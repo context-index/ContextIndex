@@ -1090,7 +1090,9 @@ public sealed class OnnxEmbeddingProvider : ITokenCountingEmbeddingProvider, IRe
                     // Required by the DirectML execution provider.
                     EnableMemoryPattern = false,
                 };
-                reason = gpu.Backend == EmbeddingGpuBackend.CoreML ? TryAddCoreMl(gpuOptions) : TryAddDirectML(gpuOptions, gpu.AdapterIndex);
+                // An execution provider pack (execution-providers extension point, e.g. CUDA) first; the built-in provider otherwise.
+                reason = OnnxExecutionProviderHook.TryConfigure(gpuOptions, gpu, profile.Model) is not null ? null
+                    : gpu.Backend == EmbeddingGpuBackend.CoreML ? TryAddCoreMl(gpuOptions) : TryAddDirectML(gpuOptions, gpu.AdapterIndex);
                 if (reason is not null) return null;
                 created.Add(new InferenceSession(path, gpuOptions));
                 if (inputNames is null || i == 0) ReadMetadata(created[^1]);

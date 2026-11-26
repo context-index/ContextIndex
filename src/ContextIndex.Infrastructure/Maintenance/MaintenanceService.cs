@@ -53,6 +53,9 @@ public sealed class MaintenanceService(IServiceScopeFactory scopeFactory, ILogge
         }
         var diagnostics = await db.IndexDiagnostics.Where(d => d.CreatedAt < diagnosticsCutoff).ExecuteDeleteAsync(cancellationToken);
         var activeModels = await scope.ServiceProvider.GetRequiredService<IEmbeddingService>().GetActiveModelKeysAsync(cancellationToken);
+        // Vector space versions that are building, ready or retired (zero-downtime model switch) keep their vectors.
+        if (scope.ServiceProvider.GetService<Extensions.VectorSpaceService>() is { } vectorSpaces)
+            activeModels = activeModels.Concat(await vectorSpaces.RetainedModelKeysAsync(cancellationToken)).Distinct(StringComparer.Ordinal).ToList();
         var vectors = await scope.ServiceProvider.GetRequiredService<IKnowledgeIndexWriter>().PruneEmbeddingsAsync(activeModels, cancellationToken);
         logger.LogInformation("Maintenance removed {Usage} usage events, {Diagnostics} diagnostics and {Vectors} unused vectors", usage, diagnostics, vectors);
         var removed = new List<string> { $"usage events: {usage}", $"indexing diagnostics: {diagnostics}", $"unused vectors: {vectors}" };

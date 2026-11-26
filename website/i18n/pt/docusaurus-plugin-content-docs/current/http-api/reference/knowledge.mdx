@@ -30,6 +30,8 @@ Como ler esta página e os exemplos de `curl`: [Referência da API](../reference
 | [`GET /api/v1/projects`](#get-projects) | Projetos acessíveis com estatísticas. | Leitura |
 | [`GET /api/v1/projects/{projectId}`](#get-projects-projectid) | Detalhes do projeto. | Leitura |
 | [`GET /api/v1/indexing/status`](#get-indexing-status) | Estado da indexação e execuções recentes. | Leitura |
+| [`GET /api/v1/projects/{projectId}/features`](#get-projects-projectid-features) | O mapa de funcionalidades de um projeto (funcionalidades, estrutura, infraestrutura) do plugin feature-map; sem ele 'available' é false. | Leitura |
+| [`GET /api/v1/projects/{projectId}/features/search`](#get-projects-projectid-features-search) | Pesquisar as funcionalidades de um projeto (requer um plugin feature-map). | Leitura |
 | [`GET /api/v1/projects/{projectId}/structure`](#get-projects-projectid-structure) | Subprojetos de um projeto (soluções, pacotes, módulos) com as respetivas dependências, pontos de entrada e projetos de teste, e a árvore de pastas. | Leitura |
 
 ## `GET /api/v1/search` {#get-search}
@@ -595,6 +597,76 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   "http://127.0.0.1:5184/api/v1/indexing/status"
 ```
 
+## `GET /api/v1/projects/{projectId}/features` {#get-projects-projectid-features}
+
+O mapa de funcionalidades de um projeto (funcionalidades, estrutura, infraestrutura) do plugin feature-map; sem ele 'available' é false.
+
+| | |
+|---|---|
+| Acesso | Leitura: qualquer cliente autenticado. Só são visíveis os projetos que o cliente pode ler; qualquer outro projeto devolve `404`. |
+| Autenticação | Chave de API em `X-Api-Key`; `Authorization: Bearer` com uma chave de API (`cix_…`) ou um token de acesso OAuth (âmbito `contextindex.read`); sessão do navegador (cookie `ContextIndex.Auth`) |
+| Limite de pedidos | [API](../versioning#rate-limits): por chave de API, caso contrário por utilizador, caso contrário por endereço do cliente |
+
+**Parâmetros**
+
+| Nome | Localização | Tipo | Obrigatório | Predefinição | Descrição |
+|---|---|---|---|---|---|
+| `projectId` | caminho | cadeia de caracteres | sim |  | ID do projeto (slug em minúsculas, o ID mostrado em Projetos). |
+
+**Respostas**
+
+| Estado | Significado | Corpo |
+|---|---|---|
+| `200` | OK | `application/json`: [`FeatureMapResponse`](#schema-featuremapresponse) |
+| `400` | Pedido inválido | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `401` | Não autorizado | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `403` | Proibido | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `404` | Não encontrado | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `429` | Demasiados pedidos | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+
+**Exemplo**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/projects/shop-backend/features"
+```
+
+## `GET /api/v1/projects/{projectId}/features/search` {#get-projects-projectid-features-search}
+
+Pesquisar as funcionalidades de um projeto (requer um plugin feature-map).
+
+| | |
+|---|---|
+| Acesso | Leitura: qualquer cliente autenticado. Só são visíveis os projetos que o cliente pode ler; qualquer outro projeto devolve `404`. |
+| Autenticação | Chave de API em `X-Api-Key`; `Authorization: Bearer` com uma chave de API (`cix_…`) ou um token de acesso OAuth (âmbito `contextindex.read`); sessão do navegador (cookie `ContextIndex.Auth`) |
+| Limite de pedidos | [API](../versioning#rate-limits): por chave de API, caso contrário por utilizador, caso contrário por endereço do cliente |
+
+**Parâmetros**
+
+| Nome | Localização | Tipo | Obrigatório | Predefinição | Descrição |
+|---|---|---|---|---|---|
+| `projectId` | caminho | cadeia de caracteres | sim |  | ID do projeto (slug em minúsculas, o ID mostrado em Projetos). |
+| `q` | consulta | cadeia de caracteres | sim |  | Texto de pesquisa: palavras, uma frase, um identificador ou um código de erro. A pesquisa híbrida combina correspondências por palavras-chave (texto integral) e semânticas (embedding). |
+| `limit` | consulta | inteiro (int32) | não |  | Número máximo de itens a devolver.<br/>Intervalo: de 1 até ao limite do servidor. |
+
+**Respostas**
+
+| Estado | Significado | Corpo |
+|---|---|---|
+| `200` | OK | `application/json`: array de [`FeatureSearchHit`](#schema-featuresearchhit) |
+| `400` | Pedido inválido | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `401` | Não autorizado | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `403` | Proibido | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `404` | Não encontrado | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `429` | Demasiados pedidos | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+
+**Exemplo**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/projects/shop-backend/features/search?q=how%20are%20orders%20cancelled"
+```
+
 ## `GET /api/v1/projects/{projectId}/structure` {#get-projects-projectid-structure}
 
 Subprojetos de um projeto (soluções, pacotes, módulos) com as respetivas dependências, pontos de entrada e projetos de teste, e a árvore de pastas.
@@ -758,6 +830,63 @@ Os objetos JSON dos pedidos e das respostas desta página. Os nomes das propried
 | `certainty` | cadeia de caracteres | sim |  |
 | `uncommittedOnly` | booleano | não |  |
 | `localOnly` | booleano | não |  |
+
+### `FeatureGroup` {#schema-featuregroup}
+
+| Propriedade | Tipo | Obrigatório | Descrição |
+|---|---|---|---|
+| `id` | cadeia de caracteres | sim |  |
+| `title` | cadeia de caracteres | sim |  |
+| `kind` | cadeia de caracteres | sim | feature, structure ou infrastructure. |
+| `items` | array de [`FeatureItem`](#schema-featureitem) | sim |  |
+
+### `FeatureItem` {#schema-featureitem}
+
+Uma funcionalidade (ou um elemento de estrutura ou infraestrutura) com as entidades e documentos que a compõem.
+
+| Propriedade | Tipo | Obrigatório | Descrição |
+|---|---|---|---|
+| `id` | cadeia de caracteres | sim |  |
+| `title` | cadeia de caracteres | sim |  |
+| `summary` | cadeia de caracteres, anulável | sim |  |
+| `references` | array de [`FeatureReference`](#schema-featurereference) | sim |  |
+
+### `FeatureMap` {#schema-featuremap}
+
+Um mapa de funcionalidades: grupos (funcionalidades, estrutura, infraestrutura) de elementos com referências para o índice.
+
+| Propriedade | Tipo | Obrigatório | Descrição |
+|---|---|---|---|
+| `groups` | array de [`FeatureGroup`](#schema-featuregroup) | sim |  |
+| `note` | cadeia de caracteres, anulável | não |  |
+
+### `FeatureMapResponse` {#schema-featuremapresponse}
+
+| Propriedade | Tipo | Obrigatório | Descrição |
+|---|---|---|---|
+| `available` | booleano | sim |  |
+| `provider` | cadeia de caracteres, anulável | sim |  |
+| `map` | [`FeatureMap`](#schema-featuremap), anulável | sim |  |
+
+### `FeatureReference` {#schema-featurereference}
+
+Uma referência: uma entidade (por chave) ou um documento (por id ou caminho), opcionalmente uma linha.
+
+| Propriedade | Tipo | Obrigatório | Descrição |
+|---|---|---|---|
+| `entityKey` | cadeia de caracteres, anulável | sim |  |
+| `documentId` | inteiro (int64), anulável | sim |  |
+| `path` | cadeia de caracteres, anulável | sim |  |
+| `line` | inteiro (int32), anulável | sim |  |
+
+### `FeatureSearchHit` {#schema-featuresearchhit}
+
+| Propriedade | Tipo | Obrigatório | Descrição |
+|---|---|---|---|
+| `featureId` | cadeia de caracteres | sim |  |
+| `title` | cadeia de caracteres | sim |  |
+| `score` | número (double) | sim |  |
+| `summary` | cadeia de caracteres, anulável | sim |  |
 
 ### `GraphCompleteness` {#schema-graphcompleteness}
 

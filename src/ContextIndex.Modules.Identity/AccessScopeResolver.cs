@@ -44,6 +44,19 @@ public sealed class AccessScopeResolver(IIdentityDb db, IMemoryCache cache) : IA
             var scopes = channel == "api"
                 ? ApiKeyScopes.Normalize(principal.FindAll(ContextIndexClaims.ApiKeyScope).Select(c => c.Value).Where(ApiKeyScopes.All.Contains))
                 : [ApiKeyScopes.Read];
+            // mcp:write counts on MCP only: plugin MCP tools that change data (extension point mcp-tools) act with the owner's manage rights
+            // (limited to the key's projects); the built-in MCP tools stay read-only.
+            if (channel == "mcp" && principal.FindAll(ContextIndexClaims.ApiKeyScope).Any(c => c.Value == ApiKeyScopes.McpWrite))
+            {
+                IReadOnlySet<string>? manageable = userScope.ManageableProjects;
+                if (keyProjects.Count > 0)
+                    manageable = manageable is null ? keyProjects : manageable.Where(keyProjects.Contains).ToHashSet(StringComparer.Ordinal);
+                return userScope with
+                {
+                    IsAdministrator = false, CanManageAll = userScope.CanManageAll && keyProjects.Count == 0, ManageableProjects = manageable,
+                    ReadableProjects = readable, Channel = channel, ApiKeyId = keyId, ApiKeyScopes = [ApiKeyScopes.Read, ApiKeyScopes.McpWrite],
+                };
+            }
             if (scopes.Contains(ApiKeyScopes.Admin) && userScope.IsAdministrator && keyProjects.Count == 0)
                 return userScope with { Channel = channel, ApiKeyId = keyId, ApiKeyScopes = scopes };
             if (scopes.Contains(ApiKeyScopes.Write))

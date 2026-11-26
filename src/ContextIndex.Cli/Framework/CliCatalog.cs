@@ -22,6 +22,7 @@ public static class CliCatalog
         all.AddRange(MonitoringCommands.All());
         all.AddRange(SystemCommands.All());
         all.AddRange(PluginLicenseCommands.All());
+        all.AddRange(ExtensionPointCommands.All());
         all = InfrastructureCommands.Localize(all).ToList();
         var duplicates = all.GroupBy(c => c.Name).Where(g => g.Count() > 1).Select(g => g.Key).ToList();
         if (duplicates.Count > 0) throw new InvalidOperationException("Duplicate commands: " + string.Join(", ", duplicates));

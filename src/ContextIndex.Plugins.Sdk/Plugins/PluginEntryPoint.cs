@@ -57,4 +57,13 @@ public interface IPluginRegistration
     /// hosts that do not offer them. Keep the reference; use the services from analyzer code, not from <c>Register</c>.
     /// </summary>
     IPluginHost? Host => null;
+
+    /// <summary>
+    /// Adds a contribution to the generic extension points (plugin API 1.3, <see cref="PluginExtensionPoints"/>): the host files it under every
+    /// extension point whose contract it implements (an MCP tool provider, a vector search backend, a branding provider, ...). The manifest
+    /// must declare those extension points as capabilities. The host checks the id, the display name and the contract version; nothing is used
+    /// until an administrator selects it. Hosts before plugin API 1.3 do not offer it (they also refuse the manifest's capabilities).
+    /// </summary>
+    void AddExtension(IPluginExtension extension) =>
+        throw new NotSupportedException("This ContextIndex version does not support extension-point plugins (plugin API 1.3 or later is needed).");
 }

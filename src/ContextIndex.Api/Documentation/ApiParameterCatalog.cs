@@ -448,6 +448,44 @@ public static partial class ApiParameterCatalog
         },
 
         // ------------------------------------------------------------------ administration
+        // Extension points of plugin API 1.3
+        new()
+        {
+            Name = "point", In = "path", Routes = ["api/v1/admin/extension-points/{point}*"], Description = "Extension point name (the capability in plugin manifests).",
+            Examples = [new("mcp-tools", "MCP tools", "mcp-tools"), new("branding", "Branding", "branding")],
+        },
+        new()
+        {
+            Name = "versionId", In = "path", Routes = ["api/v1/admin/extension-points/vector-space-builder/versions/*"], Description = "Vector space version id (id in the version list).",
+            Examples = [new("version", "A version id", "9f2c4e6a8b0d1f3a")],
+        },
+        new()
+        {
+            Name = "id", In = "path", Routes = ["api/v1/admin/extension-points/project-partitioning/compositions/{id}"],
+            Description = "Composition id: the id searches use for the composition (like a project id, but not one).",
+            Examples = [new("shop", "The shop composition", "shop")],
+        },
+        new()
+        {
+            Name = "since", Routes = ["api/v1/admin/extension-points/indexing-analytics/runs"], Description = "Only runs that finished at or after this time (ISO 8601).",
+            Examples = [new("day", "Since a day", "2026-11-24T00:00:00Z")],
+        },
+        new()
+        {
+            Name = "from", Routes = ["api/v1/admin/extension-points/savings/facts"], Description = "First UTC day (yyyy-MM-dd); default 30 days ago.",
+            Examples = [new("month", "From the first of the month", "2026-11-01")],
+        },
+        new()
+        {
+            Name = "to", Routes = ["api/v1/admin/extension-points/savings/facts"], Description = "Last UTC day (yyyy-MM-dd); default today. At most 400 days after from.",
+            Examples = [new("today", "Until a day", "2026-11-25")],
+        },
+        new()
+        {
+            Name = "perUser", Routes = ["api/v1/admin/extension-points/savings/facts"], Description = "One fact per user instead of totals (user ids stay in this installation).",
+            Default = "false", Examples = [new("totals", "Totals", false), new("users", "Per user", true)],
+        },
+
         new()
         {
             Name = "id", In = "path", Routes = ["api/v1/admin/embedding-profiles/{id}", "api/v1/admin/embedding-hardware/profiles/{id}", "api/v1/admin/embedding-hardware/profiles/{id}/unload",

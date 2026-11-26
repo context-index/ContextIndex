@@ -12,7 +12,7 @@ public sealed record LoadedPluginEntry(string Id, string DisplayName, string Ver
 /// A plugin assembly loaded into its own collectible <see cref="AssemblyLoadContext"/>, with the components its entry
 /// points registered.
 /// </summary>
-public sealed class LoadedPlugin
+public sealed partial class LoadedPlugin
 {
     internal LoadedPlugin(PluginPackage package, PluginLoader.PluginLoadContext context)
     {
@@ -62,6 +62,7 @@ public sealed class LoadedPlugin
     /// <summary>Starts unloading the load context. In-flight calls finish; the memory is released once nothing references the plugin.</summary>
     internal void Unload()
     {
+        Extensions.Clear();
         ContentAnalyzers.Clear();
         CorpusAnalyzers.Clear();
         DiagramParsers.Clear();
@@ -88,7 +89,7 @@ public sealed class PluginLoadException(string message, Exception? inner = null)
 /// collectible <see cref="AssemblyLoadContext"/> sharing only the ContextIndex.Core contract assembly (and framework
 /// assemblies) with the host.
 /// </summary>
-public static class PluginLoader
+public static partial class PluginLoader
 {
     public static string Hash(string file) => PluginPackageScanner.Hash(File.ReadAllBytes(file));
 
@@ -215,7 +216,7 @@ public static class PluginLoader
         return text.Length > max ? text[..max] : text;
     }
 
-    private sealed class Registration(LoadedPlugin loaded, IPluginHost? host) : IPluginRegistration
+    private sealed partial class Registration(LoadedPlugin loaded, IPluginHost? host) : IPluginRegistration
     {
         public List<string> Contributions { get; } = [];
 

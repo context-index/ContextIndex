@@ -2849,6 +2849,47 @@
   <data name="PluginUninstallConfirm" xml:space="preserve"><value>'{0}' eklentisi kaldırılsın mı? Onayı iptal edilir, yeniden başlatma olmadan devre dışı bırakılır ve dosyaları silinir. Lisansı ve verileri korunur.</value></data>
   <data name="PluginUninstalled" xml:space="preserve"><value>{0} yeniden başlatma olmadan kaldırıldı.</value></data>
   <data name="PluginUninstalledRestart" xml:space="preserve"><value>{0} kaldırıldı; hizmet sağladığı için ContextIndex yeniden başlatılana kadar etkin kalır.</value></data>
+  <data name="ExtensionPointsTitle" xml:space="preserve"><value>Genişletme noktaları</value></data>
+  <data name="ExtensionPointsHint" xml:space="preserve"><value>Eklentiler ContextIndex'in bu bölümlerini değiştirebilir veya genişletebilir. Bir katkı seçene kadar hiçbir şey değişmez; geçerli bir lisans yoksa yerleşik davranış korunur.</value></data>
+  <data name="ExtensionPointsMcpWarning" xml:space="preserve"><value>Eklenti MCP araçları etkin. Veri değiştiren araçlar yalnızca mcp:write kapsamına sahip API anahtarları ve belirteçler tarafından kullanılabilir; her çağrı denetim kaydına yazılır.</value></data>
+  <data name="ExtensionPointsMcpConfirm" xml:space="preserve"><value>Bu eklentinin MCP araçları etkinleştirilsin mi? mcp:write kapsamlı bir anahtara veya belirtece sahip kodlama ajanları bu araçlarla veri değiştirebilir.</value></data>
+  <data name="ExtensionPointColumn" xml:space="preserve"><value>Genişletme noktası</value></data>
+  <data name="ExtensionPointInUse" xml:space="preserve"><value>Kullanımda</value></data>
+  <data name="ExtensionPointSelection" xml:space="preserve"><value>Seçim</value></data>
+  <data name="ExtensionPointBuiltIn" xml:space="preserve"><value>Yerleşik</value></data>
+  <data name="ExtensionPointNoContributions" xml:space="preserve"><value>Buna katkıda bulunan etkin eklenti yok.</value></data>
+  <data name="ExtensionPointLicenceProblem" xml:space="preserve"><value>{0} kullanılmıyor: {1}</value></data>
+  <data name="ExtensionPointEnable" xml:space="preserve"><value>Etkinleştir</value></data>
+  <data name="ExtensionPointSaved" xml:space="preserve"><value>Seçim kaydedildi.</value></data>
+  <data name="ExtensionPoint_mcp-tools" xml:space="preserve"><value>MCP araçları (yazma araçları dahil)</value></data>
+  <data name="ExtensionPoint_vector-space-builder" xml:space="preserve"><value>Kesintisiz gömme modeli değişimi</value></data>
+  <data name="ExtensionPoint_embedding-cache" xml:space="preserve"><value>Paylaşılan gömme önbelleği</value></data>
+  <data name="ExtensionPoint_vector-search" xml:space="preserve"><value>Vektör arama altyapısı</value></data>
+  <data name="ExtensionPoint_execution-providers" xml:space="preserve"><value>Donanım hızlandırma (yürütme sağlayıcıları)</value></data>
+  <data name="ExtensionPoint_branding" xml:space="preserve"><value>Marka ve tema</value></data>
+  <data name="ExtensionPoint_indexing-schedule" xml:space="preserve"><value>Dizinleme zamanlaması ve kaynak bütçeleri</value></data>
+  <data name="ExtensionPoint_indexing-analytics" xml:space="preserve"><value>Dizinleme performansı analizi</value></data>
+  <data name="ExtensionPoint_project-partitioning" xml:space="preserve"><value>Monorepo bölümleme</value></data>
+  <data name="ExtensionPoint_feature-map" xml:space="preserve"><value>Proje özellik haritası</value></data>
+  <data name="ExtensionPoint_savings-report" xml:space="preserve"><value>Tasarruf raporu</value></data>
+  <data name="PluginCatalogTitle" xml:space="preserve"><value>Eklenti kataloğu</value></data>
+  <data name="PluginCatalogRefresh" xml:space="preserve"><value>Kataloğu denetle</value></data>
+  <data name="PluginCatalogHint" xml:space="preserve"><value>Varsayılan olarak kapalıdır. Açıldığında ContextIndex kataloğu aşağıdaki adresten indirir ve yalnızca güvenilen bir yayıncı imzaladıysa gösterir. Buradan hiçbir şey kurulmaz.</value></data>
+  <data name="PluginCatalogEnable" xml:space="preserve"><value>Eklenti kataloğunu kullan</value></data>
+  <data name="PluginCatalogUrl" xml:space="preserve"><value>Katalog adresi (https)</value></data>
+  <data name="PluginCatalogVerified" xml:space="preserve"><value>{0} tarafından imzalandı; {1} tarihinde denetlendi.</value></data>
+  <data name="PluginCatalogCapabilities" xml:space="preserve"><value>Yetenekler</value></data>
+  <data name="PluginCatalogPremium" xml:space="preserve"><value>Premium</value></data>
+  <data name="PluginCatalogIncompatible" xml:space="preserve"><value>Daha yeni bir ContextIndex gerektirir</value></data>
+  <data name="PluginCatalogDetails" xml:space="preserve"><value>Ayrıntılar</value></data>
+  <data name="PluginCatalogSaved" xml:space="preserve"><value>Katalog ayarları kaydedildi.</value></data>
+  <data name="FeatureMapTitle" xml:space="preserve"><value>Özellik haritası</value></data>
+  <data name="FeatureMapUnavailable" xml:space="preserve"><value>Özellik haritası yok: Yönetim → Eklentiler altında seçilmiş bir feature-map eklentisi gerekir.</value></data>
+  <data name="FeatureMapSearch" xml:space="preserve"><value>Özellik ara</value></data>
+  <data name="FeatureMapKind_feature" xml:space="preserve"><value>Özellik</value></data>
+  <data name="FeatureMapKind_structure" xml:space="preserve"><value>Yapı</value></data>
+  <data name="FeatureMapKind_infrastructure" xml:space="preserve"><value>Altyapı</value></data>
+  <data name="FeatureMapProvidedBy" xml:space="preserve"><value>{0} tarafından sağlanır.</value></data>
   <data name="PluginPublishersTitle" xml:space="preserve"><value>Güvenilen yayıncılar</value></data>
   <data name="PluginPublishersEmpty" xml:space="preserve"><value>Henüz güvenilen bir yayıncı anahtarı yok.</value></data>
   <data name="PluginPublisherOfficialEmpty" xml:space="preserve"><value>Bu sürümde yerleşik resmi yayıncı anahtarı yok (bkz. docs/PLUGINS.md).</value></data>
@@ -5985,7 +6026,7 @@
   <data name="ApiKeyAccessWrite" xml:space="preserve"><value>Okuma ve yazma</value></data>
   <data name="ApiKeyAccessAdmin" xml:space="preserve"><value>Yönetim</value></data>
   <data name="ApiKeyAccessHint" xml:space="preserve"><value>Yazma: HTTP API üzerinden proje yönetiminiz, dizinleme, sohbet ve bildirim ayarlarınız. Yönetim: buna ek olarak bir yöneticinin yaptığı her şey, tüm projeler için. İkisi de MCP üzerinden çalışmaz ve parolanızı ya da oturum açma yöntemlerinizi değiştiremez.</value></data>
-  <data name="Svc_ApiKeyScopeUnknown" xml:space="preserve"><value>Bilinmeyen kapsam: read, write veya admin kullanın.</value></data>
+  <data name="Svc_ApiKeyScopeUnknown" xml:space="preserve"><value>Bilinmeyen kapsam: read, write, admin veya mcp:write kullanın.</value></data>
   <data name="Svc_ApiKeyScopeExceedsCaller" xml:space="preserve"><value>Bir API anahtarı, kendisinde olandan daha fazla kapsama sahip bir anahtar oluşturamaz.</value></data>
   <data name="Svc_ApiKeyAdminScopeNeedsAdministrator" xml:space="preserve"><value>Yalnızca yöneticilerin anahtarları admin kapsamına sahip olabilir.</value></data>
   <data name="Svc_ApiKeyAdminScopeAllProjects" xml:space="preserve"><value>admin kapsamına sahip anahtarlar projelerle sınırlandırılamaz.</value></data>

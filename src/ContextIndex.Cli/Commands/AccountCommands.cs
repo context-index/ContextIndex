@@ -24,7 +24,7 @@ public static class AccountCommands
         [
             CliOption.Text("name", "text", "The key's name (1-100 characters)."),
             CliOption.Text("user", "user", "The owner (id or user name). Required in local mode; remote: default yourself (other users: administrators)."),
-            CliOption.Text("scope", "scope", "read, write or admin (repeatable or comma-separated). Required in local mode.", repeatable: true),
+            CliOption.Text("scope", "scope", "read, write, admin or mcp:write (repeatable or comma-separated). Required in local mode.", repeatable: true),
             CliOption.Text("expires-in-days", "n", "1-3650 days. Local mode needs it or --no-expiry."), CliOption.Flag("no-expiry", "The key never expires."),
             CliOption.Text("project", "id", "Limit the key to this project (repeatable; not with admin).", repeatable: true),
         ], "POST /api/v1/account/api-keys", ["apikey.created"], CreateAsync,
@@ -184,7 +184,7 @@ public static class AccountCommands
         else
         {
             if (c.Value("user") is not { } user) throw new CliException("Local mode needs --user <name>: the user the key acts as.");
-            if (scopes.Count == 0) throw new CliException("Local mode needs --scope read, write or admin (comma-separated or repeated).");
+            if (scopes.Count == 0) throw new CliException("Local mode needs --scope read, write, admin or mcp:write (comma-separated or repeated).");
             if (expires is null && !c.Has("no-expiry")) throw new CliException("Local mode needs --expires-in-days <n> or --no-expiry.");
             var owner = await ResolveUserIdAsync(c, user);
             using var scope = c.CreateScope();

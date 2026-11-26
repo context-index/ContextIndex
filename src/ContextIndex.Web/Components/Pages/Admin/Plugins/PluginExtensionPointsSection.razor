@@ -1,0 +1,99 @@
+@inherits AppComponentBase
+@using ContextIndex.Core.Plugins
+@using ContextIndex.Infrastructure.Extensions
+
+@* The generic extension points of plugin API 1.3 (premium plugins): what each one does without a plugin, the contributions of the active
+   plugins with their licence, and the selection. Nothing changes until an administrator selects a contribution. *@
+<Section Flush="true" data-testid="plugin-extension-points" data-ui-id="admin.plugins.extension-points">
+    <TitleContent>@L["ExtensionPointsTitle"] <Badge>@points.Count(p => p.Effective.Count > 0)</Badge></TitleContent>
+    <ChildContent>
+        <p class="ci-help">@L["ExtensionPointsHint"]</p>
+        @if (points.Any(p => p.Name == PluginExtensionPoints.McpTools && p.Effective.Count > 0))
+        {
+            <Callout Tone="Tone.Warning" Dense="true" Icon="@Icons.Warning" data-testid="extension-mcp-warning">@L["ExtensionPointsMcpWarning"]</Callout>
+        }
+        <DataTable Items="points" Caption="@L["ExtensionPointsTitle"]" MinWidth="760px">
+            <HeaderContent>
+                <th scope="col">@L["ExtensionPointColumn"]</th>
+                <th scope="col">@L["ExtensionPointInUse"]</th>
+                <th scope="col">@L["ExtensionPointSelection"]</th>
+            </HeaderContent>
+            <RowTemplate>
+                <td data-ui-id="admin.plugins.extension-points.point" data-ui-key="@context.Name">
+                    <span class="ci-cell-title">@L["ExtensionPoint_" + context.Name]</span>
+                    <div class="ci-cell-sub ci-mono">@context.Name</div>
+                </td>
+                <td>
+                    @if (context.Effective.Count == 0)
+                    {
+                        <Badge Variant="BadgeVariant.Outline">@L["ExtensionPointBuiltIn"]</Badge>
+                    }
+                    else
+                    {
+                        @foreach (var key in context.Effective)
+                        {
+                            <Badge Tone="Tone.Success">@(context.Contributions.FirstOrDefault(c => c.Key == key)?.DisplayName ?? key)</Badge>
+                        }
+                    }
+                    @foreach (var problem in context.Contributions.Where(c => !c.Usable && context.Selected.Contains(c.Key)))
+                    {
+                        <div class="ci-help" data-testid="extension-licence-problem">@L["ExtensionPointLicenceProblem", problem.DisplayName, problem.LicenseProblem ?? ""]</div>
+                    }
+                </td>
+                <td>
+                    @if (context.Contributions.Count == 0)
+                    {
+                        <span class="ci-muted ci-small">@L["ExtensionPointNoContributions"]</span>
+                    }
+                    else if (context.Cardinality == "single")
+                    {
+                        <Select TValue="string" Value="@(context.Selected.FirstOrDefault() ?? "")" ValueChanged="v => SelectAsync(context, string.IsNullOrEmpty(v) ? [] : [v])"
+                                Disabled="busy" Label="@L["ExtensionPointSelection"]" HideLabel="true" data-ui-id="admin.plugins.extension-points.select" data-ui-key="@context.Name">
+                            <option value="">@L["ExtensionPointBuiltIn"]</option>
+                            @foreach (var contribution in context.Contributions)
+                            {
+                                <option value="@contribution.Key">@contribution.DisplayName (@contribution.PluginName @contribution.Version)</option>
+                            }
+                        </Select>
+                    }
+                    else
+                    {
+                        <div class="ci-stack-sm">
+                            @foreach (var contribution in context.Contributions)
+                            {
+                                <Checkbox Switch="true" Value="@context.Selected.Contains(contribution.Key)" Disabled="busy"
+                                          ValueChanged="on => SelectAsync(context, Toggle(context.Selected, contribution.Key, on))"
+                                          Label="@($"{contribution.DisplayName} ({contribution.PluginName} {contribution.Version})")"
+                                          data-ui-id="admin.plugins.extension-points.toggle" data-ui-key="@contribution.Key" />
+                            }
+                        </div>
+                    }
+                </td>
+            </RowTemplate>
+        </DataTable>
+    </ChildContent>
+</Section>
+
+@code {
+    private IReadOnlyList<ExtensionPointInfo> points = [];
+    private bool busy;
+
+    protected override async Task OnInitializedAsync() => await LoadAsync();
+
+    private async Task LoadAsync() =>
+        await TryAsync(async () => points = await QueryAdminAsync((sp, scope, ct) => sp.Get<ExtensionPointHost>().DescribeAsync(scope, ct)));
+
+    private static IReadOnlyList<string> Toggle(IReadOnlyList<string> selected, string key, bool on) =>
+        on ? [.. selected.Where(k => k != key), key] : selected.Where(k => k != key).ToList();
+
+    private async Task SelectAsync(ExtensionPointInfo point, IReadOnlyList<string> keys)
+    {
+        if (point.Name == PluginExtensionPoints.McpTools && keys.Count > point.Selected.Count
+            && !await Confirm.AskAsync(L["ExtensionPoint_mcp-tools"], L["ExtensionPointsMcpConfirm"], L["ExtensionPointEnable"], L["Cancel"])) return;
+        busy = true;
+        if (await TryAsync(() => ExecuteAdminAsync((sp, scope, ct) => sp.Get<ExtensionPointHost>().SelectAsync(scope, point.Name, new ExtensionSelectionRequest(keys, null), ct)),
+                L["ExtensionPointSaved"]))
+            await LoadAsync();
+        busy = false;
+    }
+}

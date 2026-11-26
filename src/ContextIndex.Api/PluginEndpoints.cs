@@ -280,6 +280,8 @@ public static class PluginEndpoints
             .Audited("plugin.license.settings-changed", "license settings").Accepts<PluginLicenseOptions>("application/json")
             .WithSummary("Change the license settings (expiryWarningDays 1-365, emailRule any-administrator or specific-user with userId).")
             .Produces<PluginLicenseSettings>();
+        // The generic extension points of plugin API 1.3, the plugin catalog, the feature map and the branding assets.
+        app.MapExtensionPoints();
         return app;
     }
 
