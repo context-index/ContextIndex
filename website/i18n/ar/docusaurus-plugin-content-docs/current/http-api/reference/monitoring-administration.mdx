@@ -23,6 +23,7 @@ toc_max_heading_level: 2
 | [`GET /api/v1/admin/monitoring/dashboard`](#get-admin-monitoring-dashboard) | لوحة العمليات: المشاريع، والمعرفة، وصحة الفهرس، ونشاط API/MCP، والموارد، والتخزين، والإشعارات المفتوحة. | مسؤول |
 | [`GET /api/v1/admin/monitoring/resource-indicator`](#get-admin-monitoring-resource-indicator) | مؤشر موارد مباشر ومختصر (CPU وRAM وGPU عند توفرها) لشريط التنقل. | مسؤول |
 | [`GET /api/v1/admin/monitoring/resources`](#get-admin-monitoring-resources) | الموارد الحالية للمضيف والعملية والحاوية وGPU والقرص والشبكة والمستشعرات. | مسؤول |
+| [`GET /api/v1/admin/monitoring/resources/gpus`](#get-admin-monitoring-resources-gpus) | جميع وحدات GPU وNPU في المضيف، أيًّا كانت الشركة المصنّعة (النوع، والشركة المصنّعة، وبرنامج التشغيل، والاستخدام لكل محرك، والذاكرة، ودرجة الحرارة، والقدرة)، مع متوسط استخدام كل جهاز خلال النافذة الزمنية (1-900 ث، والافتراضي 60). | مسؤول |
 | [`GET /api/v1/admin/monitoring/resources/live`](#get-admin-monitoring-resources-live) | العينات المحفوظة في الذاكرة (الافتراضي آخر 5 دقائق، و15 كحد أقصى؛ عينة واحدة لكل فاصل أخذ عينات، الأقدم أولًا). | مسؤول |
 | [`GET /api/v1/admin/monitoring/resources/history`](#get-admin-monitoring-resources-history) | سلاسل زمنية للموارد: عينات خام حتى 1 h (في الذاكرة)، وفئات بالدقيقة حتى يومين، وتجميعات بالساعة حتى 60 يومًا، وتجميعات يومية لما بعد ذلك (النطاق 1h/24h/7d/30d/90d/1y أو from/to). | مسؤول |
 | [`GET /api/v1/admin/monitoring/storage`](#get-admin-monitoring-storage) | عدد الصفوف يوميًا، وتقدير حجم الصف، ومدة الاحتفاظ لكل نوع من السجل المخزَّن (تكلفة التخزين لخيارات الاحتفاظ). | مسؤول |
@@ -233,6 +234,40 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 ```bash
 curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   "http://127.0.0.1:5184/api/v1/admin/monitoring/resources"
+```
+
+## `GET /api/v1/admin/monitoring/resources/gpus` {#get-admin-monitoring-resources-gpus}
+
+جميع وحدات GPU وNPU في المضيف، أيًّا كانت الشركة المصنّعة (النوع، والشركة المصنّعة، وبرنامج التشغيل، والاستخدام لكل محرك، والذاكرة، ودرجة الحرارة، والقدرة)، مع متوسط استخدام كل جهاز خلال النافذة الزمنية (1-900 ث، والافتراضي 60).
+
+| | |
+|---|---|
+| الوصول | المسؤول: دور المسؤول (جلسة متصفح، أو مفتاح API لمسؤول بالنطاق `admin`). |
+| المصادقة | مفتاح API في `X-Api-Key`؛ `Authorization: Bearer` مع مفتاح API (`cix_…`) أو رمز وصول OAuth (النطاق `contextindex.read`)؛ جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`)؛ تحتاج مفاتيح API إلى النطاق `admin`؛ وتتلقى رموز وصول OAuth الاستجابة `403` |
+| حد المعدل | [API](../versioning#rate-limits): لكل مفتاح API، وإلا فلكل مستخدم، وإلا فلكل عنوان عميل |
+
+**المعلمات**
+
+| الاسم | الموضع | النوع | مطلوب | الافتراضي | الوصف |
+|---|---|---|---|---|---|
+| `window` | الاستعلام | عدد صحيح (int32) | لا | `60` | عدد ثواني العينات المحفوظة في الذاكرة التي يُحسب عليها متوسط استخدام كل جهاز (1-900).<br/>النطاق: من 1 إلى 900. |
+
+**الاستجابات**
+
+| الحالة | المعنى | المتن |
+|---|---|---|
+| `200` | تم بنجاح | `application/json`: [`GpuDeviceReport`](#schema-gpudevicereport) |
+| `400` | طلب غير صالح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `401` | غير مصرَّح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `403` | محظور | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `404` | غير موجود | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `429` | طلبات كثيرة جدًا | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+
+**مثال**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/admin/monitoring/resources/gpus"
 ```
 
 ## `GET /api/v1/admin/monitoring/resources/live` {#get-admin-monitoring-resources-live}
@@ -1041,6 +1076,16 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 | `processReadBytesPerSecond` | عدد (double)، يقبل null | لا |  |
 | `processWriteBytesPerSecond` | عدد (double)، يقبل null | لا |  |
 
+### `GpuDeviceReport` {#schema-gpudevicereport}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `sampledAt` | سلسلة نصية (date-time)، يقبل null | نعم |  |
+| `status` | سلسلة نصية | نعم |  |
+| `devices` | مصفوفة من [`GpuMetrics`](#schema-gpumetrics) | نعم |  |
+| `windowSeconds` | عدد صحيح (int32) | نعم |  |
+| `averageUtilizationPercent` | خريطة من السلاسل النصية إلى قيم من النوع عدد (double) | نعم |  |
+
 ### `GpuEngineMetrics` {#schema-gpuenginemetrics}
 
 | الخاصية | النوع | مطلوب | الوصف |
@@ -1052,9 +1097,15 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 
 | الخاصية | النوع | مطلوب | الوصف |
 |---|---|---|---|
+| `id` | سلسلة نصية | لا |  |
 | `name` | سلسلة نصية | نعم |  |
 | `source` | سلسلة نصية | نعم |  |
 | `kind` | سلسلة نصية | لا |  |
+| `deviceType` | سلسلة نصية | لا |  |
+| `vendor` | سلسلة نصية | لا |  |
+| `vendorId` | عدد صحيح (int32)، يقبل null | لا |  |
+| `driverVersion` | سلسلة نصية، يقبل null | لا |  |
+| `hasUtilization` | قيمة منطقية | لا |  |
 | `utilizationPercent` | عدد (double)، يقبل null | لا |  |
 | `engines` | مصفوفة من [`GpuEngineMetrics`](#schema-gpuenginemetrics) | لا |  |
 | `memoryUsedBytes` | عدد صحيح (int64)، يقبل null | لا |  |

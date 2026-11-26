@@ -198,25 +198,37 @@ Gli adattatori virtuali (Hyper-V, WSL, bridge Docker, adattatori VPN e tunnel) v
   ]}
 />
 
-<span class="ci-ui">L'utilizzo è quello del motore più occupato (come in Gestione attività); la memoria è la memoria video dedicata in uso.</span>
+<span class="ci-ui">Tutte le GPU e NPU del computer, di qualsiasi produttore. L'utilizzo è quello del motore più occupato (come in Gestione attività); la memoria dedicata è la memoria propria del dispositivo, la memoria condivisa la memoria di sistema che usa.</span>
 
-1. <span class="ci-ui">Utilizzo della GPU</span>: in tempo reale, una linea per adattatore (fino a quattro); in un intervallo della cronologia salvata, la GPU più occupata.
-2. Una scheda per adattatore: il nome, l'etichetta <span class="ci-ui">NPU</span> per un'unità di elaborazione neurale (un acceleratore di IA senza
-   uscita video), l'origine dei valori (ad esempio `nvml`, la libreria del driver NVIDIA), <span class="ci-ui">Utilizzo</span>,
-   una barra per motore (<span class="ci-ui">3D</span>, <span class="ci-ui">Calcolo</span>, <span class="ci-ui">Copia</span>,
-   <span class="ci-ui">Decodifica video</span>, <span class="ci-ui">Codifica video</span>, <span class="ci-ui">Altro</span>),
-   <span class="ci-ui">Memoria dedicata</span>, <span class="ci-ui">Memoria condivisa</span>, <span class="ci-ui">Temperatura</span> e
-   <span class="ci-ui">Potenza</span>.
+1. <span class="ci-ui">Utilizzo della GPU</span>: in diretta una linea per ogni dispositivo con valori di utilizzo (fino a otto); in un intervallo memorizzato la GPU più occupata.
+2. Una scheda per dispositivo – GPU integrate e dedicate e unità di elaborazione neurale di qualsiasi produttore (una iGPU accanto a una dGPU, più
+   schede, una NPU da sola): il nome, il tipo <span class="ci-ui">GPU integrata</span>, <span class="ci-ui">GPU dedicata</span>, <span class="ci-ui">GPU, tipo sconosciuto</span> (quando il sistema operativo non lo indica; non viene mai dedotto) o <span class="ci-ui">NPU · acceleratore di IA</span> (senza uscita video), la fonte
+   dei valori (ad esempio `dxcore+pdh+kmt+nvml`), <span class="ci-ui">Utilizzo</span> con l'andamento dell'ultimo minuto, una barra per motore (<span class="ci-ui">3D</span>, <span class="ci-ui">Calcolo</span>,
+   <span class="ci-ui">Copia</span>, <span class="ci-ui">Decodifica video</span>, <span class="ci-ui">Codifica video</span>, <span class="ci-ui">Altro</span>), <span class="ci-ui">Produttore</span>, <span class="ci-ui">Versione del driver</span>,
+   <span class="ci-ui">Memoria dedicata</span>, <span class="ci-ui">Memoria condivisa</span>, <span class="ci-ui">Temperatura</span> e <span class="ci-ui">Potenza</span>. Un dispositivo che il sistema operativo elenca senza
+   valori di utilizzo resta nella pagina con <span class="ci-ui">Nessun dato di utilizzo su questo sistema</span>.
 
-Su Windows, senza la libreria del driver NVIDIA, la nota riporta <span class="ci-ui">Temperatura e potenza richiedono la libreria del driver del produttore (NVIDIA: installata con il driver); i contatori GPU di Windows non le forniscono.</span> In assenza di valori della GPU, la sezione
-mostra <span class="ci-ui">Nessuna metrica GPU</span> con <span class="ci-ui">Nessuna GPU trovata.</span> oppure <span class="ci-ui">Non disponibile:
-…</span> e il motivo (ad esempio su macOS o con `ContextIndex:Monitoring:SystemMonitor:CollectGpu=false`). Questi sono i
-valori del sistema operativo; la possibilità per i [modelli di IA locali](./local-ai-models#the-gpu-vulkan-panel) di usare una GPU è indicata nella
-loro pagina.
+### Da dove provengono i valori {#gpu-sources}
 
-Sui portatili con grafica ibrida, interrogare il driver NVIDIA può mantenere attiva la GPU dedicata: se i contatori di Windows segnalano già
-l'adattatore, il driver viene interrogato al massimo una volta ogni `ContextIndex:Monitoring:SystemMonitor:NvidiaQueryIntervalSeconds` secondi (valore predefinito: 10, 0 =
-mai).
+| Sistema | Dispositivi | Utilizzo e memoria | Temperatura e potenza |
+|---|---|---|---|
+| Windows | DXCore, l'elenco degli adattatori di DirectML e di Gestione attività: ogni GPU, NPU e acceleratore di calcolo con produttore, versione del driver e tipo integrato o dedicato (gli adattatori software come il Microsoft Basic Render Driver sono esclusi) | I contatori di prestazioni GPU letti da Gestione attività: per adattatore l'utilizzo di ogni tipo di motore; il valore del dispositivo è quello del più occupato (non la somma); memoria dedicata e condivisa in uso | La temperatura che il driver comunica a Windows (la temperatura della GPU di Gestione attività); la potenza dalla libreria del driver NVIDIA |
+| Linux | `/sys/class/drm` (ogni GPU con un driver del kernel) e `/sys/class/accel` (NPU) | amdgpu: la quota di attività del dispositivo, memoria VRAM e GTT (condivisa); Intel (i915, xe) e altri driver: il motore più occupato in base ai tempi dei motori dei client in `/proc/*/fdinfo` (come `intel_gpu_top`; contano solo i processi che ContextIndex può leggere, quindi eseguilo come root o nel suo container per vederli tutti); NVIDIA: la libreria del driver; NPU Intel: il suo tempo di attività | hwmon del dispositivo; NVIDIA: la libreria del driver |
+| macOS | Acceleratori IOKit | `Device Utilization %` (la cronologia GPU di Monitoraggio Attività), renderer e tiler, memoria in uso | – |
+
+La libreria del driver NVIDIA viene associata al suo adattatore tramite l'indirizzo PCI (altrimenti tramite un nome che una sola GPU possiede), quindi
+una GPU non compare mai due volte; una GPU NVIDIA senza adattatore video (modalità di calcolo) viene elencata dalla sola libreria. Il Neural Engine dei
+chip Apple non ha un'interfaccia pubblica di utilizzo e non viene elencato. Lo stesso elenco è disponibile tramite `GET /api/v1/admin/monitoring/resources/gpus` e `contextindex monitoring gpus` (con l'utilizzo medio
+di ogni dispositivo in una finestra) e, per dispositivo, come metriche OpenTelemetry `hw.gpu.*`.
+
+<span class="ci-ui">Temperatura e potenza compaiono dove il driver le fornisce: la temperatura come in Gestione attività, la potenza solo con la libreria del driver del produttore (NVIDIA: installata con il driver).</span>
+Senza alcun dispositivo la sezione mostra <span class="ci-ui">Nessuna metrica GPU</span> con <span class="ci-ui">Nessuna GPU trovata.</span> oppure <span class="ci-ui">Non disponibile: …</span> e il motivo
+(ad esempio con `ContextIndex:Monitoring:SystemMonitor:CollectGpu=false`). Sono i valori del sistema operativo; se i [modelli di IA locali](./local-ai-models#the-gpu-vulkan-panel) possono
+usare una GPU è indicato nella loro pagina.
+
+Sui portatili con grafica ibrida le interrogazioni ai driver possono mantenere attiva la GPU dedicata: mentre i contatori di Windows rilevano già
+l'adattatore, la libreria del driver NVIDIA viene interrogata al massimo ogni `ContextIndex:Monitoring:SystemMonitor:NvidiaQueryIntervalSeconds` secondi e la temperatura dell'adattatore letta al massimo ogni
+`ContextIndex:Monitoring:SystemMonitor:AdapterQueryIntervalSeconds` secondi (entrambi predefiniti a 10, 0 = mai).
 
 ## Temperature {#temperatures}
 

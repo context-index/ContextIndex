@@ -44,7 +44,7 @@ public sealed record ResourceSnapshot
     // ---------------------------------------------------------------- totals (history, indicator, alerts)
 
     /// <summary>Busiest GPU (neural processing units excluded), or null without GPU metrics.</summary>
-    public double? GpuUtilizationPercent => Gpus.Where(g => g.Kind == "gpu").Max(g => g.UtilizationPercent);
+    public double? GpuUtilizationPercent => Gpus.Where(g => g.Kind == GpuKinds.Gpu).Max(g => g.UtilizationPercent);
 
     /// <summary>All shown interfaces together (null until rates are available).</summary>
     public double? NetworkReceiveBytesPerSecond => Sum(Network.Select(n => n.ReceiveBytesPerSecond));
@@ -193,14 +193,40 @@ public sealed record ContainerMetrics
     public long? HostMemoryBytes { get; init; }
 }
 
+/// <summary>
+/// One graphics adapter or neural processing unit of any vendor (see <see cref="GpuCollector"/> for the sources per operating system).
+/// A device the operating system lists is always reported, also when no utilization figure exists for it (<see cref="HasUtilization"/>).
+/// </summary>
 public sealed record GpuMetrics
 {
+    /// <summary>
+    /// Identifies the device within the running process: <c>luid:…</c> (Windows adapter LUID), <c>pci:…</c> (Linux PCI address),
+    /// <c>drm:card0</c> / <c>accel:accel0</c> (Linux devices without PCI address), <c>uuid:…</c> (NVIDIA library only) or <c>iokit:…</c>
+    /// (macOS). LUIDs change on reboot and driver restarts: never stored.
+    /// </summary>
+    public string Id { get; init; } = "";
     public required string Name { get; init; }
-    /// <summary>nvml (NVIDIA driver library), pdh (Windows performance counters), pdh+nvml (both) or sysfs (Linux DRM).</summary>
+    /// <summary>
+    /// Where the figures come from, joined with "+": <c>dxcore</c> (Windows adapter list), <c>pdh</c> (Windows GPU performance counters),
+    /// <c>kmt</c> (Windows kernel adapter data: temperature), <c>nvml</c> (NVIDIA driver library), <c>sysfs</c> (Linux DRM and accel),
+    /// <c>fdinfo</c> (Linux per-client engine times), <c>iokit</c> (macOS accelerator statistics), <c>registry</c> (Windows adapter registry).
+    /// </summary>
     public required string Source { get; init; }
-    /// <summary>gpu, or npu for a compute-only accelerator without a display adapter (Windows reports NPUs through the same counters).</summary>
-    public string Kind { get; init; } = "gpu";
-    /// <summary>Busiest engine (Windows, as Task Manager) or the driver's utilization.</summary>
+    /// <summary>gpu, or npu for a neural processing unit (a compute-only accelerator without display output).</summary>
+    public string Kind { get; init; } = GpuKinds.Gpu;
+    /// <summary>discrete, integrated, npu or unknown (see <see cref="GpuDeviceTypes"/>).</summary>
+    public string DeviceType { get; init; } = GpuDeviceTypes.Unknown;
+    /// <summary>Vendor code (see <see cref="GpuVendorCodes"/>): nvidia, amd, intel, apple, qualcomm, microsoft, arm or other.</summary>
+    public string Vendor { get; init; } = GpuVendorCodes.Other;
+    /// <summary>PCI vendor id (0x10de, 0x1002, 0x8086, …) when the platform reports it.</summary>
+    public int? VendorId { get; init; }
+    public string? DriverVersion { get; init; }
+    /// <summary>
+    /// True when a utilization source covers this device (it may still be null on the first sample, which has no rates yet); false
+    /// when the operating system lists the device but reports no utilization for it ("no utilization data on this system").
+    /// </summary>
+    public bool HasUtilization { get; init; } = true;
+    /// <summary>Busiest engine (Windows, as Task Manager; Linux per-client engine times) or the driver's device-wide utilization.</summary>
     public double? UtilizationPercent { get; init; }
     /// <summary>Utilization per engine type (Windows): 3d, compute, copy, video-decode, video-encode, other.</summary>
     public IReadOnlyList<GpuEngineMetrics> Engines { get; init; } = [];
@@ -208,7 +234,7 @@ public sealed record GpuMetrics
     public long? MemoryUsedBytes { get; init; }
     public long? MemoryTotalBytes { get; init; }
     public double? MemoryUsedPercent => MemoryTotalBytes is > 0 && MemoryUsedBytes is { } used ? Math.Round(100.0 * used / MemoryTotalBytes.Value, 1) : null;
-    /// <summary>Windows: system memory shared with the GPU, in use and its limit.</summary>
+    /// <summary>System memory shared with the device, in use and its limit (Windows shared GPU memory, Linux GTT, macOS unified memory in use).</summary>
     public long? SharedMemoryUsedBytes { get; init; }
     public long? SharedMemoryTotalBytes { get; init; }
     public double? TemperatureCelsius { get; init; }
@@ -220,7 +246,10 @@ public sealed record GpuMetrics
     public string? Luid { get; init; }
     /// <summary>NVIDIA (NVML): the device UUID as 32 lower-case hex digits (Vulkan's <c>deviceUUID</c> of the same GPU).</summary>
     public string? Uuid { get; init; }
-    /// <summary>Linux (sysfs DRM): the PCI address <c>domain:bus:device.function</c> (Vulkan's <c>VK_EXT_pci_bus_info</c> of the same GPU).</summary>
+    /// <summary>
+    /// The PCI address <c>domain:bus:device.function</c> (Linux sysfs, Windows kernel adapter address, NVIDIA library; Vulkan's
+    /// <c>VK_EXT_pci_bus_info</c> of the same GPU), lower case.
+    /// </summary>
     public string? PciAddress { get; init; }
 }
 

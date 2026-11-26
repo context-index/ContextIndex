@@ -19,7 +19,7 @@ internal sealed class PdhCounters : IDisposable
     private readonly IntPtr memoryFree, standbyReserve, standbyNormal, standbyCore, modified, pagingFile;
     private readonly IntPtr diskRead, diskWrite, diskReads, diskWrites, diskIdle, diskQueue, diskLatency, diskTotalRead, diskTotalWrite;
     private readonly IntPtr thermalPrecise, thermal;
-    private readonly IntPtr gpuEngine, gpuDedicated, gpuShared;
+    private readonly IntPtr gpuEngine, gpuDedicated, gpuShared, npuEngine;
 
     private PdhCounters(IntPtr query, bool includeGpu, bool includeSensors)
     {
@@ -63,6 +63,8 @@ internal sealed class PdhCounters : IDisposable
             gpuEngine = Add(@"\GPU Engine(*)\Utilization Percentage");
             gpuDedicated = Add(@"\GPU Adapter Memory(*)\Dedicated Usage");
             gpuShared = Add(@"\GPU Adapter Memory(*)\Shared Usage");
+            // NPUs are compute-only adapters of the same counter sets; Windows versions with a separate NPU counter set report it here.
+            npuEngine = Add(@"\NPU Engine(*)\Utilization Percentage");
         }
     }
 
@@ -202,8 +204,33 @@ internal sealed class PdhCounters : IDisposable
 
     // ---------------------------------------------------------------- GPU
 
-    public List<WindowsGpu.Adapter> GpuAdapters() =>
-        gpuEngine == IntPtr.Zero ? [] : WindowsGpu.Aggregate(Array(gpuEngine), Array(gpuDedicated), Array(gpuShared), engineNames);
+    /// <summary>Per adapter LUID: busiest engine, engine types, dedicated and shared memory in use; null without the GPU counters.</summary>
+    /// <remarks>
+    /// When PDH cannot format a whole collection (it reports invalid data for the entire GPU array now and then), the previous readings
+    /// are used for up to two samples instead of an empty list: before, such a sample lost every adapter the counters had reported (on a
+    /// hybrid laptop the integrated GPU and the NPU vanished and only the NVIDIA driver library's GPU was left).
+    /// </remarks>
+    public List<WindowsGpu.Adapter>? GpuAdapters()
+    {
+        if (gpuEngine == IntPtr.Zero) return null;
+        var engines = Held(gpuEngine, ref lastEngines);
+        if (npuEngine != IntPtr.Zero && TryArray(npuEngine, out var npu)) engines = [.. engines, .. npu];
+        return WindowsGpu.Aggregate(engines, Held(gpuDedicated, ref lastDedicated), Held(gpuShared, ref lastShared), engineNames);
+    }
+
+    private (List<(string Instance, double Value)> Values, int Misses) lastEngines = ([], 0), lastDedicated = ([], 0), lastShared = ([], 0);
+
+    private static List<(string Instance, double Value)> Held(IntPtr counter, ref (List<(string Instance, double Value)> Values, int Misses) last)
+    {
+        if (TryArray(counter, out var values))
+        {
+            last = (values, 0);
+            return values;
+        }
+        if (last.Misses >= 2) return values;
+        last.Misses++;
+        return last.Values;
+    }
 
     private readonly Dictionary<string, WindowsGpu.EngineKey?> engineNames = new(StringComparer.Ordinal);
 
@@ -227,15 +254,34 @@ internal sealed class PdhCounters : IDisposable
 
     private static List<(string Instance, double Value)> Array(IntPtr counter)
     {
-        var result = new List<(string, double)>();
-        if (counter == IntPtr.Zero) return result;
+        TryArray(counter, out var result);
+        return result;
+    }
+
+    /// <summary>
+    /// The instances of a wildcard counter, false when PDH could not format the collection at all (it answers PDH_CSTATUS_INVALID_DATA for
+    /// the whole array now and then, for example while processes create and destroy GPU contexts).
+    /// </summary>
+    private static bool TryArray(IntPtr counter, out List<(string Instance, double Value)> result)
+    {
+        result = [];
+        if (counter == IntPtr.Zero) return false;
         uint size = 0;
         var status = WindowsNative.PdhGetFormattedCounterArray(counter, WindowsNative.PdhFmtDouble | WindowsNative.PdhFmtNoCap100, ref size, out var count, IntPtr.Zero);
-        if (status != WindowsNative.PdhMoreData || size == 0 || size > 64 * 1024 * 1024) return result;
+        if (status != WindowsNative.PdhMoreData || size == 0 || size > 64 * 1024 * 1024) return false;
+        // Instances can appear between the two calls (processes that start using a GPU): then the size is asked again, with headroom.
+        size += 4096;
         var buffer = Marshal.AllocHGlobal((int)size);
         try
         {
-            if (WindowsNative.PdhGetFormattedCounterArray(counter, WindowsNative.PdhFmtDouble | WindowsNative.PdhFmtNoCap100, ref size, out count, buffer) != 0) return result;
+            status = WindowsNative.PdhGetFormattedCounterArray(counter, WindowsNative.PdhFmtDouble | WindowsNative.PdhFmtNoCap100, ref size, out count, buffer);
+            if (status == WindowsNative.PdhMoreData && size is > 0 and <= 64 * 1024 * 1024)
+            {
+                Marshal.FreeHGlobal(buffer);
+                buffer = Marshal.AllocHGlobal((int)size);
+                status = WindowsNative.PdhGetFormattedCounterArray(counter, WindowsNative.PdhFmtDouble | WindowsNative.PdhFmtNoCap100, ref size, out count, buffer);
+            }
+            if (status != 0) return false;
             // PDH_FMT_COUNTERVALUE_ITEM_W: LPWSTR name; PDH_FMT_COUNTERVALUE { DWORD status; (padding); double value }.
             var itemSize = IntPtr.Size + 16;
             for (var i = 0; i < count; i++)
@@ -251,7 +297,7 @@ internal sealed class PdhCounters : IDisposable
         {
             Marshal.FreeHGlobal(buffer);
         }
-        return result;
+        return true;
     }
 
     public void Dispose() => WindowsNative.PdhCloseQuery(query);

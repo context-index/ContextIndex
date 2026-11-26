@@ -3321,9 +3321,22 @@
   <data name="MonNicCellular" xml:space="preserve"><value>Mobilfunk</value></data>
   <data name="MonNicVirtual" xml:space="preserve"><value>Virtuell</value></data>
   <data name="MonNicOther" xml:space="preserve"><value>Andere</value></data>
-  <data name="MonGpuHint" xml:space="preserve"><value>Die Auslastung ist die der ausgelastetsten Engine (wie im Task-Manager); Speicher ist der belegte dedizierte Videospeicher.</value></data>
+  <data name="MonGpuHint" xml:space="preserve"><value>Alle GPUs und NPUs des Computers, jedes Herstellers. Die Auslastung ist die der ausgelastetsten Engine (wie im Task-Manager); dedizierter Speicher ist der eigene Speicher des Geräts, gemeinsamer Speicher der Arbeitsspeicher, den es nutzt.</value></data>
   <data name="MonNpu" xml:space="preserve"><value>NPU</value></data>
   <data name="MonNpuHint" xml:space="preserve"><value>Neural Processing Unit: ein Beschleuniger für KI-Aufgaben ohne Bildschirmausgabe.</value></data>
+  <data name="MonGpuIntegrated" xml:space="preserve"><value>Integrierte GPU</value></data>
+  <data name="MonGpuDiscrete" xml:space="preserve"><value>Dedizierte GPU</value></data>
+  <data name="MonGpuIntegratedHint" xml:space="preserve"><value>Integrierte GPU: Teil des Prozessors; sie nutzt den Arbeitsspeicher (gemeinsamer Speicher).</value></data>
+  <data name="MonGpuDiscreteHint" xml:space="preserve"><value>Dedizierte GPU: ein eigener Grafikchip mit eigenem Speicher.</value></data>
+  <data name="MonGpuKindNpu" xml:space="preserve"><value>NPU · KI-Beschleuniger</value></data>
+  <data name="MonGpuKindUnknown" xml:space="preserve"><value>GPU, Typ unbekannt</value></data>
+  <data name="MonGpuKindUnknownHint" xml:space="preserve"><value>Das Betriebssystem meldet nicht, ob diese GPU integriert oder dediziert ist.</value></data>
+  <data name="MonGpuVendor" xml:space="preserve"><value>Hersteller</value></data>
+  <data name="MonGpuDriver" xml:space="preserve"><value>Treiberversion</value></data>
+  <data name="MonGpuNoUtilization" xml:space="preserve"><value>Keine Auslastungsdaten auf diesem System</value></data>
+  <data name="MonGpuNoUtilizationHint" xml:space="preserve"><value>Das Betriebssystem führt dieses Gerät auf, meldet aber keine Auslastung dafür.</value></data>
+  <data name="MonTrendGpu" xml:space="preserve"><value>{0}: Auslastung in der letzten Minute, höchstens {1}</value></data>
+  <data name="MonGpuTileHintNpu" xml:space="preserve"><value>{0, plural, one {# GPU} other {# GPUs}} und {1, plural, one {# NPU} other {# NPUs}}, ausgelastetste GPU-Engine</value></data>
   <data name="MonEngines" xml:space="preserve"><value>Engines</value></data>
   <data name="MonEngine3d" xml:space="preserve"><value>3D</value></data>
   <data name="MonEngineCompute" xml:space="preserve"><value>Compute</value></data>
@@ -3334,7 +3347,7 @@
   <data name="MonDedicatedMemory" xml:space="preserve"><value>Dedizierter Speicher</value></data>
   <data name="MonSharedMemory" xml:space="preserve"><value>Gemeinsamer Speicher</value></data>
   <data name="MonPower" xml:space="preserve"><value>Leistung</value></data>
-  <data name="MonGpuCounterHint" xml:space="preserve"><value>Temperatur und Leistung brauchen die Treiberbibliothek des Herstellers (NVIDIA: mit dem Treiber installiert); die GPU-Leistungsindikatoren von Windows liefern sie nicht.</value></data>
+  <data name="MonGpuCounterHint" xml:space="preserve"><value>Temperatur und Leistung erscheinen, wo der Treiber sie meldet: die Temperatur wie im Task-Manager, die Leistung nur mit der Treiberbibliothek des Herstellers (NVIDIA: mit dem Treiber installiert).</value></data>
   <data name="MonSensorsHint" xml:space="preserve"><value>Sensoren, die das Betriebssystem ohne Administratorrechte bereitstellt, dazu die GPU-Temperaturen.</value></data>
   <data name="MonHottestSensor" xml:space="preserve"><value>Heissester Sensor</value></data>
   <data name="MonNoSensors" xml:space="preserve"><value>Keine Temperatursensoren</value></data>

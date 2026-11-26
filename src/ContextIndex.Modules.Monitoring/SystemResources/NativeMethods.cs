@@ -218,7 +218,7 @@ internal static partial class MacNative
 /// NVIDIA Management Library, loaded dynamically from the display driver (nvml.dll / libnvidia-ml.so.1). Nothing is
 /// installed by ContextIndex: without an NVIDIA driver this reports no GPUs.
 /// </summary>
-internal sealed class Nvml
+internal sealed class Nvml : INvidiaLibrary
 {
     [UnmanagedFunctionPointer(CallingConvention.Cdecl)] private delegate int InitFn();
     [UnmanagedFunctionPointer(CallingConvention.Cdecl)] private delegate int CountFn(out uint count);
@@ -241,6 +241,8 @@ internal sealed class Nvml
     private readonly NameFn? uuid;
 
     [UnmanagedFunctionPointer(CallingConvention.Cdecl)] private delegate int PowerFn(IntPtr device, out uint milliwatts);
+    [UnmanagedFunctionPointer(CallingConvention.Cdecl)] private delegate int PciFn(IntPtr device, [Out] byte[] pciInfo);
+    private readonly PciFn? pci;
 
     private Nvml(IntPtr library)
     {
@@ -254,6 +256,13 @@ internal sealed class Nvml
         power = NativeLibrary.TryGetExport(library, "nvmlDeviceGetPowerUsage", out var powerExport) ? Marshal.GetDelegateForFunctionPointer<PowerFn>(powerExport) : null;
         // The UUID matches the GPU to Vulkan's deviceUUID (the device a chat or embedding model runs on).
         uuid = NativeLibrary.TryGetExport(library, "nvmlDeviceGetUUID", out var uuidExport) ? Marshal.GetDelegateForFunctionPointer<NameFn>(uuidExport) : null;
+        // The PCI address matches the device to the Windows adapter or the Linux DRM card, so a GPU is never listed twice.
+        foreach (var export in new[] { "nvmlDeviceGetPciInfo_v3", "nvmlDeviceGetPciInfo_v2", "nvmlDeviceGetPciInfo" })
+            if (NativeLibrary.TryGetExport(library, export, out var pciExport))
+            {
+                pci = Marshal.GetDelegateForFunctionPointer<PciFn>(pciExport);
+                break;
+            }
     }
 
     /// <summary>Loads and initializes NVML, or returns null (no NVIDIA driver, unsupported platform or initialization error).</summary>
@@ -279,10 +288,10 @@ internal sealed class Nvml
         return null;
     }
 
-    public IReadOnlyList<GpuMetrics> Sample()
+    public IReadOnlyList<NvidiaDevice> Sample()
     {
         if (count(out var devices) != 0) return [];
-        var list = new List<GpuMetrics>();
+        var list = new List<NvidiaDevice>();
         for (uint i = 0; i < Math.Min(devices, 16u); i++)
         {
             if (handle(i, out var device) != 0) continue;
@@ -294,13 +303,28 @@ internal sealed class Nvml
             var hasMemory = memory(device, out m) == 0;
             double? celsius = temperature(device, 0, out var t) == 0 ? t : null;
             double? watts = power is not null && power(device, out var mw) == 0 ? Math.Round(mw / 1000.0, 1) : null;
-            list.Add(new GpuMetrics
-            {
-                Name = deviceName, Source = "nvml", UtilizationPercent = load, TemperatureCelsius = celsius, PowerWatts = watts,
-                MemoryUsedBytes = hasMemory ? (long)m.Used : null, MemoryTotalBytes = hasMemory ? (long)m.Total : null, Uuid = UuidOf(device),
-            });
+            list.Add(new NvidiaDevice(deviceName, UuidOf(device), PciOf(device), load, hasMemory ? (long)m.Used : null, hasMemory ? (long)m.Total : null,
+                celsius, watts));
         }
         return list;
+    }
+
+    /// <summary>nvmlPciInfo_t.busId ("00000000:01:00.0", 32 bytes at offset 36) as a PCI address "0000:01:00.0", or null.</summary>
+    private string? PciOf(IntPtr device)
+    {
+        if (pci is null) return null;
+        var buffer = new byte[68];
+        if (pci(device, buffer) != 0) return null;
+        return NormalizePciBusId(System.Text.Encoding.ASCII.GetString(buffer, 36, 32).TrimEnd('\0'));
+    }
+
+    /// <summary>"00000000:01:00.0" (NVML: 8-digit domain) → "0000:01:00.0"; null when it is not a PCI bus id.</summary>
+    internal static string? NormalizePciBusId(string? busId)
+    {
+        if (string.IsNullOrWhiteSpace(busId)) return null;
+        var parts = busId.Trim().ToLowerInvariant().Split(':');
+        if (parts.Length != 3 || parts[0].Length is < 4 or > 8) return null;
+        return ResourceProbe.PciAddress(parts[0][^4..] + ":" + parts[1] + ":" + parts[2]);
     }
 
     private string? UuidOf(IntPtr device)

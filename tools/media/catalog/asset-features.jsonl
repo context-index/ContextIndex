@@ -6609,7 +6609,10 @@
 {"asset": "screenshot:system-monitor/disks", "feature": "monitoring.system.disks.volumes-table", "relation": "shows", "origin": "auto", "rule": "string MonVolumes"}
 {"asset": "screenshot:system-monitor/gpu", "feature": "monitoring.system", "relation": "shows", "origin": "auto", "rule": "route /monitoring/system"}
 {"asset": "screenshot:system-monitor/gpu", "feature": "monitoring.system.gpu", "relation": "shows", "origin": "auto", "rule": "string Gpu"}
-{"asset": "screenshot:system-monitor/gpu", "feature": "monitoring.system.gpu.card", "relation": "shows", "origin": "auto", "rule": "string MonNpu"}
+{"asset": "screenshot:system-monitor/gpu", "feature": "monitoring.system.gpu.card", "relation": "shows", "origin": "auto", "rule": "string Source"}
+{"asset": "screenshot:system-monitor/gpu", "feature": "monitoring.system.gpu.card.kind", "relation": "shows", "origin": "auto", "rule": "string MonGpuIntegrated"}
+{"asset": "screenshot:system-monitor/gpu", "feature": "monitoring.system.gpu.card.no-utilization", "relation": "shows", "origin": "auto", "rule": "string MonGpuNoUtilization"}
+{"asset": "screenshot:system-monitor/gpu", "feature": "monitoring.system.gpu.card.trend", "relation": "shows", "origin": "auto", "rule": "string MonTrendGpu"}
 {"asset": "screenshot:system-monitor/gpu", "feature": "monitoring.system.gpu.chart", "relation": "shows", "origin": "auto", "rule": "string GpuUsage"}
 {"asset": "screenshot:system-monitor/gpu", "feature": "monitoring.system.gpu.driver-hint", "relation": "shows", "origin": "auto", "rule": "string MonGpuCounterHint"}
 {"asset": "screenshot:system-monitor/gpu", "feature": "monitoring.system.gpu.unavailable", "relation": "shows", "origin": "auto", "rule": "string GpuUnavailable"}
@@ -6640,7 +6643,7 @@
 {"asset": "screenshot:system-monitor/page", "feature": "monitoring.system.disks.throughput-chart", "relation": "shows", "origin": "auto", "rule": "string DiskThroughput"}
 {"asset": "screenshot:system-monitor/page", "feature": "monitoring.system.disks.volumes-table", "relation": "shows", "origin": "auto", "rule": "string MonVolumes"}
 {"asset": "screenshot:system-monitor/page", "feature": "monitoring.system.gpu", "relation": "shows", "origin": "auto", "rule": "string Gpu"}
-{"asset": "screenshot:system-monitor/page", "feature": "monitoring.system.gpu.card", "relation": "shows", "origin": "auto", "rule": "string MonNpu"}
+{"asset": "screenshot:system-monitor/page", "feature": "monitoring.system.gpu.card", "relation": "shows", "origin": "auto", "rule": "string Source"}
 {"asset": "screenshot:system-monitor/page", "feature": "monitoring.system.gpu.chart", "relation": "shows", "origin": "auto", "rule": "string GpuUsage"}
 {"asset": "screenshot:system-monitor/page", "feature": "monitoring.system.gpu.driver-hint", "relation": "shows", "origin": "auto", "rule": "string MonGpuCounterHint"}
 {"asset": "screenshot:system-monitor/page", "feature": "monitoring.system.gpu.unavailable", "relation": "shows", "origin": "auto", "rule": "string GpuUnavailable"}

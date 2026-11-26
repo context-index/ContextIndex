@@ -23,6 +23,7 @@ Como ler esta página e os exemplos de `curl`: [Referência da API](../reference
 | [`GET /api/v1/admin/monitoring/dashboard`](#get-admin-monitoring-dashboard) | Painel de operações: projetos, conhecimento, estado do índice, atividade da API/MCP, recursos, armazenamento e notificações em aberto. | Administrador |
 | [`GET /api/v1/admin/monitoring/resource-indicator`](#get-admin-monitoring-resource-indicator) | Indicador compacto de recursos em direto (CPU, RAM, GPU quando disponível) para a barra de navegação. | Administrador |
 | [`GET /api/v1/admin/monitoring/resources`](#get-admin-monitoring-resources) | Recursos atuais do anfitrião, do processo, do contentor, da GPU, do disco, da rede e dos sensores. | Administrador |
+| [`GET /api/v1/admin/monitoring/resources/gpus`](#get-admin-monitoring-resources-gpus) | Todas as GPU e NPU do anfitrião, de qualquer fabricante (tipo, fabricante, controlador, utilização por motor, memória, temperatura, potência), com a utilização média de cada dispositivo na janela (1-900 s, predefinição 60). | Administrador |
 | [`GET /api/v1/admin/monitoring/resources/live`](#get-admin-monitoring-resources-live) | As amostras mantidas em memória (predefinição: os últimos 5 minutos, no máximo 15; uma por intervalo de amostragem, as mais antigas primeiro). | Administrador |
 | [`GET /api/v1/admin/monitoring/resources/history`](#get-admin-monitoring-resources-history) | Séries temporais de recursos: amostras em bruto até 1 h (em memória), intervalos de um minuto até 2 dias, agregados horários até 60 dias, agregados diários a partir daí (intervalo 1h/24h/7d/30d/90d/1y ou from/to). | Administrador |
 | [`GET /api/v1/admin/monitoring/storage`](#get-admin-monitoring-storage) | Linhas por dia, estimativa do tamanho das linhas e retenção de cada tipo de histórico guardado (custo de armazenamento das opções de retenção). | Administrador |
@@ -233,6 +234,40 @@ Recursos atuais do anfitrião, do processo, do contentor, da GPU, do disco, da r
 ```bash
 curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   "http://127.0.0.1:5184/api/v1/admin/monitoring/resources"
+```
+
+## `GET /api/v1/admin/monitoring/resources/gpus` {#get-admin-monitoring-resources-gpus}
+
+Todas as GPU e NPU do anfitrião, de qualquer fabricante (tipo, fabricante, controlador, utilização por motor, memória, temperatura, potência), com a utilização média de cada dispositivo na janela (1-900 s, predefinição 60).
+
+| | |
+|---|---|
+| Acesso | Administrador: a função de administrador (sessão do navegador, ou uma chave de API de um administrador com o âmbito `admin`). |
+| Autenticação | Chave de API em `X-Api-Key`; `Authorization: Bearer` com uma chave de API (`cix_…`) ou um token de acesso OAuth (âmbito `contextindex.read`); sessão do navegador (cookie `ContextIndex.Auth`); As chaves de API precisam do âmbito `admin`; os tokens de acesso OAuth recebem `403` |
+| Limite de pedidos | [API](../versioning#rate-limits): por chave de API, caso contrário por utilizador, caso contrário por endereço do cliente |
+
+**Parâmetros**
+
+| Nome | Localização | Tipo | Obrigatório | Predefinição | Descrição |
+|---|---|---|---|---|---|
+| `window` | consulta | inteiro (int32) | não | `60` | Segundos de amostras em memória abrangidos pela utilização média de cada dispositivo (1-900).<br/>Intervalo: de 1 até 900. |
+
+**Respostas**
+
+| Estado | Significado | Corpo |
+|---|---|---|
+| `200` | OK | `application/json`: [`GpuDeviceReport`](#schema-gpudevicereport) |
+| `400` | Pedido inválido | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `401` | Não autorizado | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `403` | Proibido | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `404` | Não encontrado | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `429` | Demasiados pedidos | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+
+**Exemplo**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/admin/monitoring/resources/gpus"
 ```
 
 ## `GET /api/v1/admin/monitoring/resources/live` {#get-admin-monitoring-resources-live}
@@ -1041,6 +1076,16 @@ Os objetos JSON dos pedidos e das respostas desta página. Os nomes das propried
 | `processReadBytesPerSecond` | número (double), anulável | não |  |
 | `processWriteBytesPerSecond` | número (double), anulável | não |  |
 
+### `GpuDeviceReport` {#schema-gpudevicereport}
+
+| Propriedade | Tipo | Obrigatório | Descrição |
+|---|---|---|---|
+| `sampledAt` | cadeia de caracteres (date-time), anulável | sim |  |
+| `status` | cadeia de caracteres | sim |  |
+| `devices` | array de [`GpuMetrics`](#schema-gpumetrics) | sim |  |
+| `windowSeconds` | inteiro (int32) | sim |  |
+| `averageUtilizationPercent` | mapa de cadeias de caracteres para valores do tipo número (double) | sim |  |
+
 ### `GpuEngineMetrics` {#schema-gpuenginemetrics}
 
 | Propriedade | Tipo | Obrigatório | Descrição |
@@ -1052,9 +1097,15 @@ Os objetos JSON dos pedidos e das respostas desta página. Os nomes das propried
 
 | Propriedade | Tipo | Obrigatório | Descrição |
 |---|---|---|---|
+| `id` | cadeia de caracteres | não |  |
 | `name` | cadeia de caracteres | sim |  |
 | `source` | cadeia de caracteres | sim |  |
 | `kind` | cadeia de caracteres | não |  |
+| `deviceType` | cadeia de caracteres | não |  |
+| `vendor` | cadeia de caracteres | não |  |
+| `vendorId` | inteiro (int32), anulável | não |  |
+| `driverVersion` | cadeia de caracteres, anulável | não |  |
+| `hasUtilization` | booleano | não |  |
 | `utilizationPercent` | número (double), anulável | não |  |
 | `engines` | array de [`GpuEngineMetrics`](#schema-gpuenginemetrics) | não |  |
 | `memoryUsedBytes` | inteiro (int64), anulável | não |  |
