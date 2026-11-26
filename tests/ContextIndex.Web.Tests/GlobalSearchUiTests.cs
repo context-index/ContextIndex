@@ -301,7 +301,7 @@ public sealed class GlobalSearchUiTests : IAsyncDisposable
     {
         var cut = Render();
         Input(cut).Focus();
-        Type(cut, "cpu limit");
+        Type(cut, "indexing cpu limit");
         var setting = Options(cut)[0];
         Assert.Contains("Indexing CPU limit", setting.TextContent, StringComparison.Ordinal);
         Key(cut, "ArrowDown");

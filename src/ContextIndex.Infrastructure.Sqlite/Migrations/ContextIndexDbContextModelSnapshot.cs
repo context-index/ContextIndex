@@ -16,7 +16,7 @@ partial class ContextIndexDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261126172559_KnowledgeSchemaV4";
+    public override string LastMigrationId => "20261126182329_ProjectResourceLimits";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -418,6 +418,9 @@ partial class ContextIndexDbContextModelSnapshot : ModelSnapshot
                     .HasMaxLength(63)
                     .HasColumnType("TEXT");
 
+                b.Property<int?>("CpuLimitPercent")
+                    .HasColumnType("INTEGER");
+
                 b.Property<long>("CreatedAt")
                     .HasColumnType("INTEGER");
 
@@ -439,6 +442,9 @@ partial class ContextIndexDbContextModelSnapshot : ModelSnapshot
                     .HasColumnType("INTEGER");
 
                 b.Property<bool>("Enabled")
+                    .HasColumnType("INTEGER");
+
+                b.Property<int?>("GpuLimitPercent")
                     .HasColumnType("INTEGER");
 
                 b.Property<string>("IndexingMode")

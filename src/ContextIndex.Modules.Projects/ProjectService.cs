@@ -43,6 +43,7 @@ public sealed class ProjectService(
             IntervalMinutes = project.IntervalMinutes, EmbeddingProfileId = project.EmbeddingProfileId, CreatedAt = project.CreatedAt, UpdatedAt = project.UpdatedAt,
             IndexingParseWorkers = project.IndexingParseWorkers, EmbeddingSessionsPerDevice = project.EmbeddingSessionsPerDevice,
             EmbeddingBatchSize = project.EmbeddingBatchSize, EmbeddingQueueDepth = project.EmbeddingQueueDepth,
+            GpuLimitPercent = project.GpuLimitPercent, CpuLimitPercent = project.CpuLimitPercent,
             Folders = project.Folders.Select(f => new SourceFolder
             {
                 Id = f.Id, ProjectId = f.ProjectId, Name = f.Name, Kind = f.Kind, Enabled = f.Enabled, GitMode = f.GitMode, GitRef = f.GitRef,
@@ -150,12 +151,21 @@ public sealed class ProjectService(
         ("EmbeddingProfile", p.EmbeddingProfileId ?? "(default)"),
         ("IndexingParseWorkers", Override(p.IndexingParseWorkers)), ("EmbeddingSessionsPerDevice", Override(p.EmbeddingSessionsPerDevice)),
         ("EmbeddingBatchSize", Override(p.EmbeddingBatchSize)), ("EmbeddingQueueDepth", Override(p.EmbeddingQueueDepth)),
+        ("GpuLimitPercent", Limit(p.GpuLimitPercent)), ("CpuLimitPercent", Limit(p.CpuLimitPercent)),
         ("Links", p.Links.Select(l => $"{l.LinkedProjectId} ({l.Kind})").OrderBy(l => l, StringComparer.Ordinal).ToList()),
         ("Folders", p.Folders.OrderBy(f => f.Name, StringComparer.Ordinal).Select(f => AuditChanges.RedactUrls(
             $"{f.Name}={f.Path} [{f.Kind}, {(f.Enabled ? "on" : "off")}, git {f.GitMode}{(f.GitRef is null ? "" : " " + f.GitRef)}{(f.RemoteUrl is null ? "" : ", remote " + f.RemoteUrl)}, " +
             $"{f.Scope}, include {string.Join(" ", f.IncludeExtensions)}, exclude {string.Join(" ", f.ExcludePatterns)}, gitignore {(f.RespectGitIgnore ? "on" : "off")}, " +
             $"max {f.MaxFileSizeKb} KB]")).ToList()),
     ];
+
+    /// <summary>A project's resource limit in the audit: "(global)" when it inherits, "100 % (no limit)", else "60 %".</summary>
+    private static string Limit(int? value) => value switch
+    {
+        null => "(global)",
+        >= Core.Resources.ResourceLimits.MaxPercent => "100 % (no limit)",
+        _ => value.Value.ToString(System.Globalization.CultureInfo.InvariantCulture) + " %",
+    };
 
     private static string Override(int? value) => value switch { null => "(global)", 0 => "automatic", _ => value.Value.ToString(System.Globalization.CultureInfo.InvariantCulture) };
 
@@ -200,6 +210,10 @@ public sealed class ProjectService(
         existing.EmbeddingSessionsPerDevice = update.EmbeddingSessionsPerDevice;
         existing.EmbeddingBatchSize = update.EmbeddingBatchSize;
         existing.EmbeddingQueueDepth = update.EmbeddingQueueDepth;
+        Core.Resources.ResourceLimitUsage.Count(usage, Core.Resources.ResourceLimitUsage.ProjectChanges(existing.GpuLimitPercent, update.GpuLimitPercent,
+            existing.CpuLimitPercent, update.CpuLimitPercent));
+        existing.GpuLimitPercent = update.GpuLimitPercent;
+        existing.CpuLimitPercent = update.CpuLimitPercent;
         existing.UpdatedAt = DateTimeOffset.UtcNow;
 
         var removed = existing.Folders.Where(f => update.Folders.All(u => u.Id != f.Id)).ToList();

@@ -6395,4 +6395,53 @@
   <data name="Svc_StorageCleanupUnknown" xml:space="preserve"><value>Το '{0}' δεν είναι (πλέον) ορφανή βάση δεδομένων αυτής της εγκατάστασης. Ανανεώστε τη λίστα.</value></data>
   <data name="Svc_StorageCleanupPostgresUnchecked" xml:space="preserve"><value>Δεν ήταν δυνατός ο έλεγχος του διακομιστή PostgreSQL για ορφανές βάσεις δεδομένων έργων· δείτε το αρχείο καταγραφής του διακομιστή.</value></data>
   <data name="Svc_StorageCleanupPostgresPartial" xml:space="preserve"><value>Δεν ήταν δυνατός ο έλεγχος ορισμένων βάσεων δεδομένων έργων PostgreSQL· δείτε το αρχείο καταγραφής του διακομιστή.</value></data>
+  <data name="ResLimTitle" xml:space="preserve"><value>Όρια πόρων</value></data>
+  <data name="ResLimHint" xml:space="preserve"><value>Πόσο από τους επεξεργαστές, τις GPU και τις NPU μπορεί να χρησιμοποιεί το ContextIndex, ώστε ο υπόλοιπος υπολογιστής να ανταποκρίνεται ενώ γίνεται ευρετηρίαση ή απάντηση.</value></data>
+  <data name="ResLimExplainTitle" xml:space="preserve"><value>Τι σημαίνει ένα όριο</value></data>
+  <data name="ResLimExplainGpu" xml:space="preserve"><value>Όριο GPU: το ποσοστό του χρόνου κατά το οποίο η ίδια η εργασία του ContextIndex μπορεί να απασχολεί μια GPU ή NPU. Το ContextIndex κάνει παύσεις ανάμεσα στις δέσμες ενσωμάτωσης και στα tokens της συνομιλίας για να μένει κάτω από αυτό· έτσι το 80 % αφήνει τουλάχιστον το ένα πέμπτο του χρόνου της συσκευής στην επιφάνεια εργασίας και σε άλλες εφαρμογές. Δεν μπορεί να περιορίσει άλλες εφαρμογές και κανένα πρόγραμμα οδήγησης δεν προσφέρει όριο που να λειτουργεί για όλους τους κατασκευαστές: το ContextIndex τηρεί το όριο μόνο του και το διορθώνει με τη μετρημένη χρήση όπου την αναφέρει το λειτουργικό σύστημα (στα Windows και το μερίδιο του ίδιου του ContextIndex).</value></data>
+  <data name="ResLimExplainCpu" xml:space="preserve"><value>Όριο CPU: το ποσοστό των νημάτων του επεξεργαστή που μπορούν να απασχολούν τα νήματα εργασίας μιας λειτουργίας· κάτω από 100 % ένα νήμα μένει πάντα ελεύθερο. Οι αναζητήσεις και η διεπαφή web δεν περιορίζονται ποτέ.</value></data>
+  <data name="ResLimSystem" xml:space="preserve"><value>Προεπιλογή συστήματος</value></data>
+  <data name="ResLimGpu" xml:space="preserve"><value>Όριο GPU</value></data>
+  <data name="ResLimCpu" xml:space="preserve"><value>Όριο CPU</value></data>
+  <data name="ResLimCpuHint" xml:space="preserve"><value>Για κάθε λειτουργία χωρίς δική της τιμή.</value></data>
+  <data name="ResLimBackgroundPriority" xml:space="preserve"><value>Εκτέλεση εργασιών παρασκηνίου με χαμηλή προτεραιότητα</value></data>
+  <data name="ResLimBackgroundPriorityHint" xml:space="preserve"><value>Η ευρετηρίαση και η ενσωμάτωση εκτελούνται με προτεραιότητα CPU χαμηλότερη από την κανονική, και στα Windows η εργασία GPU του ContextIndex προγραμματίζεται χαμηλότερα από το κανονικό: η επιφάνεια εργασίας και οι άλλες εφαρμογές προηγούνται, η ελεύθερη χωρητικότητα χρησιμοποιείται κανονικά.</value></data>
+  <data name="ResLimFeatures" xml:space="preserve"><value>Ανά λειτουργία</value></data>
+  <data name="ResLimFeaturesHint" xml:space="preserve"><value>Τα κενά πεδία χρησιμοποιούν την προεπιλογή του συστήματος.</value></data>
+  <data name="ResLimEmbeddingGpu" xml:space="preserve"><value>Όριο GPU για την ενσωμάτωση</value></data>
+  <data name="ResLimEmbeddingGpuHint" xml:space="preserve"><value>Ενσωμάτωση στις εκτελέσεις ευρετηρίασης και στη δημιουργία διανυσματικών χώρων. Οι αναζητήσεις δεν περιορίζονται.</value></data>
+  <data name="ResLimEmbeddingCpu" xml:space="preserve"><value>Όριο CPU για την ενσωμάτωση</value></data>
+  <data name="ResLimEmbeddingCpuHint" xml:space="preserve"><value>Ενσωμάτωση στον επεξεργαστή· ισχύει επίσης το όριο CPU της ευρετηρίασης.</value></data>
+  <data name="ResLimChatGpu" xml:space="preserve"><value>Όριο GPU για τη συνομιλία</value></data>
+  <data name="ResLimChatGpuHint" xml:space="preserve"><value>Απαντήσεις τοπικών μοντέλων συνομιλίας: ένα χαμηλότερο όριο κάνει τις απαντήσεις να εμφανίζονται πιο αργά.</value></data>
+  <data name="ResLimChatCpu" xml:space="preserve"><value>Όριο CPU για τη συνομιλία</value></data>
+  <data name="ResLimChatCpuHint" xml:space="preserve"><value>Νήματα παραγωγής των τοπικών μοντέλων συνομιλίας.</value></data>
+  <data name="ResLimInherited" xml:space="preserve"><value>Κληρονομείται: {0}</value></data>
+  <data name="ResLimNoLimit" xml:space="preserve"><value>χωρίς όριο</value></data>
+  <data name="ResLimDeviceLimit" xml:space="preserve"><value>Όριο συσκευής</value></data>
+  <data name="ResLimDeviceMissing" xml:space="preserve"><value>Δεν υπάρχει</value></data>
+  <data name="ResLimDeviceMissingHint" xml:space="preserve"><value>Αυτή η συσκευή δεν υπάρχει τώρα· το όριό της ισχύει όταν επιστρέψει. Αδειάστε το πεδίο για να αφαιρέσετε το όριο.</value></data>
+  <data name="ResLimDeviceKeyHint" xml:space="preserve"><value>Η σταθερή ταυτότητα της συσκευής, με την οποία αποθηκεύεται το όριό της.</value></data>
+  <data name="ResLimUtilization" xml:space="preserve"><value>Χρήση (όλες οι εφαρμογές)</value></data>
+  <data name="ResLimOwnShare" xml:space="preserve"><value>Μερίδιο του ContextIndex</value></data>
+  <data name="ResLimWaited" xml:space="preserve"><value>Αναμονή λόγω ορίου (τελευταίο λεπτό)</value></data>
+  <data name="ResLimSeconds" xml:space="preserve"><value>{0} δευτ.</value></data>
+  <data name="ResLimTimed" xml:space="preserve"><value>{0} (χρονομέτρηση)</value></data>
+  <data name="ResLimNotUsed" xml:space="preserve"><value>Δεν χρησιμοποιείται</value></data>
+  <data name="ResLimNotReported" xml:space="preserve"><value>Δεν αναφέρεται</value></data>
+  <data name="ResLimThrottled" xml:space="preserve"><value>Περιορίζεται</value></data>
+  <data name="ResLimNoDevices" xml:space="preserve"><value>Δεν βρέθηκε GPU ή NPU</value></data>
+  <data name="ResLimNoDevicesHint" xml:space="preserve"><value>Τα όρια GPU ισχύουν μόλις το ContextIndex χρησιμοποιήσει GPU ή NPU. Τα όρια CPU ισχύουν πάντα.</value></data>
+  <data name="ResLimWarningTitle" xml:space="preserve"><value>Πάνω από το προτεινόμενο 80 %</value></data>
+  <data name="ResLimWarningText" xml:space="preserve"><value>Όσο το ContextIndex εργάζεται με αυτά τα όρια, άλλες εφαρμογές, η επιφάνεια εργασίας και αυτή η σελίδα μπορεί να γίνουν αργές ή να κολλάνε.</value></data>
+  <data name="ResLimGpuPriority" xml:space="preserve"><value>Προτεραιότητα προγραμματισμού GPU του ContextIndex: {0}.</value></data>
+  <data name="ResLimPriorityBelowNormal" xml:space="preserve"><value>χαμηλότερη από κανονική</value></data>
+  <data name="ResLimPriorityNormal" xml:space="preserve"><value>κανονική</value></data>
+  <data name="ResLimProjectTitle" xml:space="preserve"><value>Όρια πόρων (αυτό το έργο)</value></data>
+  <data name="ResLimProjectHint" xml:space="preserve"><value>Όρια των εκτελέσεων ευρετηρίασης αυτού του έργου. Τα κενά πεδία χρησιμοποιούν τα όρια στο Διαχείριση → Ρυθμίσεις → Όρια πόρων.</value></data>
+  <data name="ResLimProjectCpuHint" xml:space="preserve"><value>Μειώνει τους εργάτες αυτού του έργου· το όριο CPU της ευρετηρίασης που μοιράζονται όλες οι εκτελέσεις εξακολουθεί να ισχύει.</value></data>
+  <data name="ResLimProjectWarning" xml:space="preserve"><value>Όσο γίνεται ευρετηρίαση αυτού του έργου, άλλες εφαρμογές, η επιφάνεια εργασίας και αυτή η σελίδα μπορεί να γίνουν αργές ή να κολλάνε.</value></data>
+  <data name="Svc_SettingsTooManyDeviceLimits" xml:space="preserve"><value>Το πολύ {0} όρια GPU ανά συσκευή.</value></data>
+  <data name="Svc_SettingsGpuDeviceKeyInvalid" xml:space="preserve"><value>Το '{0}' δεν είναι έγκυρο κλειδί συσκευής (pci:..., uuid:... ή name:...), ή η συσκευή εμφανίζεται δύο φορές.</value></data>
+  <data name="ResLimIndexingCpu" xml:space="preserve"><value>Ευρετηρίαση: όριο CPU {0} (ορίζεται στις Προεπιλογές ευρετηρίασης· η δική του προεπιλογή είναι 50 %).</value></data>
 </root>

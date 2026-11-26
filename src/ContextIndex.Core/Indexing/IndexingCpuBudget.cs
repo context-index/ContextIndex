@@ -187,12 +187,11 @@ public static class IndexingCpuBudget
         cancellationToken.ThrowIfCancellationRequested();
     }
 
-    /// <summary>Gives a thread below-normal priority (no-op where the platform does not allow it).</summary>
-    public static void TrySetBelowNormal(Thread thread)
-    {
-        try { thread.Priority = ThreadPriority.BelowNormal; }
-        catch (Exception ex) when (ex is ThreadStateException or PlatformNotSupportedException or System.Security.SecurityException) { }
-    }
+    /// <summary>
+    /// Gives a background thread below-normal priority while the setting <c>BackgroundPriority</c> is on (normal when it is off; no-op where
+    /// the platform does not allow it).
+    /// </summary>
+    public static void TrySetBelowNormal(Thread thread) => Resources.BackgroundPriority.Apply(thread);
 
     private static Permit TakeLocked()
     {

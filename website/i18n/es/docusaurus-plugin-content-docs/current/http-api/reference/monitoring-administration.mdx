@@ -24,6 +24,7 @@ Cómo interpretar esta página y los ejemplos de `curl`: [referencia de la API](
 | [`GET /api/v1/admin/monitoring/resource-indicator`](#get-admin-monitoring-resource-indicator) | Indicador compacto de recursos en directo (CPU, RAM y GPU si está disponible) para la barra de navegación. | Administrador |
 | [`GET /api/v1/admin/monitoring/resources`](#get-admin-monitoring-resources) | Recursos actuales del host, el proceso, el contenedor, la GPU, el disco, la red y los sensores. | Administrador |
 | [`GET /api/v1/admin/monitoring/resources/gpus`](#get-admin-monitoring-resources-gpus) | Todas las GPU y NPU del host, de cualquier fabricante (tipo, fabricante, controlador, uso por motor, memoria, temperatura, potencia), con el uso medio de cada dispositivo en la ventana (1-900 s, 60 por defecto). | Administrador |
+| [`GET /api/v1/admin/monitoring/resources/limits`](#get-admin-monitoring-resources-limits) | The CPU, GPU and NPU resource limits and what they do now: the effective limit per feature, every GPU and NPU with its general limit, measured utilization, ContextIndex's own share and the time work waited for the limit, the NPU option and what each kind of model can do with the NPU, the models with custom settings, and the limits above the recommended 80 %. | Administrador |
 | [`GET /api/v1/admin/monitoring/resources/live`](#get-admin-monitoring-resources-live) | Las muestras guardadas en memoria (predeterminado: los últimos 5 minutos, como máximo 15; una por intervalo de muestreo, primero la más antigua). | Administrador |
 | [`GET /api/v1/admin/monitoring/resources/history`](#get-admin-monitoring-resources-history) | Series temporales de recursos: muestras sin procesar hasta 1 h (en memoria), intervalos de un minuto hasta 2 días, agregados por hora hasta 60 días y agregados diarios a partir de ahí (intervalo 1h/24h/7d/30d/90d/1y o from/to). | Administrador |
 | [`GET /api/v1/admin/monitoring/storage`](#get-admin-monitoring-storage) | Filas por día, estimación del tamaño de fila y retención de cada tipo de historial almacenado (coste de almacenamiento de las opciones de retención). | Administrador |
@@ -268,6 +269,36 @@ Todas las GPU y NPU del host, de cualquier fabricante (tipo, fabricante, control
 ```bash
 curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   "http://127.0.0.1:5184/api/v1/admin/monitoring/resources/gpus"
+```
+
+## `GET /api/v1/admin/monitoring/resources/limits` {#get-admin-monitoring-resources-limits}
+
+The CPU, GPU and NPU resource limits and what they do now: the effective limit per feature, every GPU and NPU with its general limit, measured utilization, ContextIndex's own share and the time work waited for the limit, the NPU option and what each kind of model can do with the NPU, the models with custom settings, and the limits above the recommended 80 %.
+
+A GPU limit is the share of time ContextIndex's own work may keep a device busy: ContextIndex pauses between embedding batches and chat tokens to stay below it. Other applications' GPU use is not limited. The most specific limit wins: project, model, feature, device, system default. The limits are changed with PUT /api/v1/admin/settings (general, feature and model settings) and PUT /api/v1/manage/projects/\{id\} (project limits).
+
+| | |
+|---|---|
+| Acceso | Administrador: el rol de administrador (sesión del navegador o una clave de API de un administrador con el ámbito `admin`). |
+| Autenticación | Clave de API en `X-Api-Key`; `Authorization: Bearer` con una clave de API (`cix_…`) o un token de acceso OAuth (ámbito `contextindex.read`); sesión del navegador (cookie `ContextIndex.Auth`); Las claves de API necesitan el ámbito `admin`; los tokens de acceso OAuth reciben `403` |
+| Límite de solicitudes | [API](../versioning#rate-limits): por clave de API; en su defecto, por usuario; en su defecto, por dirección del cliente |
+
+**Respuestas**
+
+| Estado | Significado | Cuerpo |
+|---|---|---|
+| `200` | OK | `application/json`: [`ResourceLimitReport`](#schema-resourcelimitreport) |
+| `400` | Solicitud incorrecta | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `401` | No autorizado | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `403` | Prohibido | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `404` | No encontrado | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `429` | Demasiadas solicitudes | `application/problem+json`: [detalles del problema](../errors#the-format) |
+
+**Ejemplo**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/admin/monitoring/resources/limits"
 ```
 
 ## `GET /api/v1/admin/monitoring/resources/live` {#get-admin-monitoring-resources-live}
@@ -1076,6 +1107,14 @@ Los objetos JSON de las solicitudes y respuestas de esta página. Los nombres de
 | `processReadBytesPerSecond` | número (double), admite null | no |  |
 | `processWriteBytesPerSecond` | número (double), admite null | no |  |
 
+### `GpuDeviceLimit` {#schema-gpudevicelimit}
+
+| Propiedad | Tipo | Obligatorio | Descripción |
+|---|---|---|---|
+| `deviceKey` | cadena | no |  |
+| `name` | cadena, admite null | no |  |
+| `percent` | entero (int32) | no |  |
+
 ### `GpuDeviceReport` {#schema-gpudevicereport}
 
 | Propiedad | Tipo | Obligatorio | Descripción |
@@ -1107,6 +1146,7 @@ Los objetos JSON de las solicitudes y respuestas de esta página. Los nombres de
 | `driverVersion` | cadena, admite null | no |  |
 | `hasUtilization` | booleano | no |  |
 | `utilizationPercent` | número (double), admite null | no |  |
+| `processUtilizationPercent` | número (double), admite null | no |  |
 | `engines` | matriz de [`GpuEngineMetrics`](#schema-gpuenginemetrics) | no |  |
 | `memoryUsedBytes` | entero (int64), admite null | no |  |
 | `memoryTotalBytes` | entero (int64), admite null | no |  |
@@ -1343,6 +1383,15 @@ Los objetos JSON de las solicitudes y respuestas de esta página. Los nombres de
 | `modelsDirectoryBytes` | entero (int64) | no |  |
 | `note` | cadena | no |  |
 
+### `ModelResourceLimit` {#schema-modelresourcelimit}
+
+| Propiedad | Tipo | Obligatorio | Descripción |
+|---|---|---|---|
+| `kind` | cadena | no |  |
+| `model` | cadena | no |  |
+| `useNpu` | booleano, admite null | no |  |
+| `devices` | matriz de [`GpuDeviceLimit`](#schema-gpudevicelimit) | no |  |
+
 ### `MonitoringCleanupResult` {#schema-monitoringcleanupresult}
 
 | Propiedad | Tipo | Obligatorio | Descripción |
@@ -1442,6 +1491,15 @@ Los objetos JSON de las solicitudes y respuestas de esta página. Los nombres de
 | `critical` | entero (int32) | sí |  |
 | `warning` | entero (int32) | sí |  |
 | `items` | matriz de [`NotificationItem`](#schema-notificationitem) | sí |  |
+
+### `NpuSupportStatus` {#schema-npusupportstatus}
+
+| Propiedad | Tipo | Obligatorio | Descripción |
+|---|---|---|---|
+| `kind` | cadena | sí |  |
+| `supported` | booleano | sí |  |
+| `reason` | cadena | sí |  |
+| `detail` | cadena, admite null | sí |  |
 
 ### `OperationsDashboard` {#schema-operationsdashboard}
 
@@ -1720,6 +1778,66 @@ Los objetos JSON de las solicitudes y respuestas de esta página. Los nombres de
 | `sampleIntervalSeconds` | entero (int32) | no |  |
 | `activeIndexingRuns` | entero (int32) | no |  |
 | `status` | cadena | no |  |
+
+### `ResourceLimitDeviceReport` {#schema-resourcelimitdevicereport}
+
+| Propiedad | Tipo | Obligatorio | Descripción |
+|---|---|---|---|
+| `id` | cadena | sí |  |
+| `name` | cadena | sí |  |
+| `kind` | cadena | sí |  |
+| `deviceType` | cadena | sí |  |
+| `vendor` | cadena | sí |  |
+| `stableKey` | cadena | sí |  |
+| `deviceLimitPercent` | entero (int32), admite null | sí |  |
+| `utilizationPercent` | número (double), admite null | sí |  |
+| `processUtilizationPercent` | número (double), admite null | sí |  |
+| `contextIndexBusyPercent` | número (double), admite null | sí |  |
+| `activeLimitPercent` | entero (int32), admite null | sí |  |
+| `throttledSecondsLastMinute` | número (double) | sí |  |
+| `throttledSecondsTotal` | número (double) | sí |  |
+| `waits` | entero (int64) | sí |  |
+| `active` | booleano | sí |  |
+| `hasUtilization` | booleano | sí |  |
+
+### `ResourceLimitFeatureReport` {#schema-resourcelimitfeaturereport}
+
+| Propiedad | Tipo | Obligatorio | Descripción |
+|---|---|---|---|
+| `feature` | cadena | sí |  |
+| `gpuLimitPercent` | entero (int32), admite null | sí |  |
+| `gpuSource` | cadena, admite null | sí |  |
+| `cpuLimitPercent` | entero (int32) | sí |  |
+| `cpuSource` | cadena | sí |  |
+| `cpuThreads` | entero (int32) | sí |  |
+| `throttledSecondsTotal` | número (double) | sí |  |
+
+### `ResourceLimitReport` {#schema-resourcelimitreport}
+
+| Propiedad | Tipo | Obligatorio | Descripción |
+|---|---|---|---|
+| `sampledAt` | cadena (date-time), admite null | sí |  |
+| `gpuLimitPercent` | entero (int32) | sí |  |
+| `cpuLimitPercent` | entero (int32) | sí |  |
+| `backgroundPriority` | booleano | sí |  |
+| `gpuSchedulingPriority` | cadena, admite null | sí |  |
+| `logicalProcessors` | entero (int32) | sí |  |
+| `features` | matriz de [`ResourceLimitFeatureReport`](#schema-resourcelimitfeaturereport) | sí |  |
+| `devices` | matriz de [`ResourceLimitDeviceReport`](#schema-resourcelimitdevicereport) | sí |  |
+| `warnings` | matriz de [`ResourceLimitWarning`](#schema-resourcelimitwarning) | sí |  |
+| `gpuStatus` | cadena | sí |  |
+| `useNpu` | booleano | no | Predeterminado: `false`. |
+| `npuDetected` | booleano | no | Predeterminado: `false`. |
+| `npuSupport` | matriz de [`NpuSupportStatus`](#schema-npusupportstatus), admite null | no |  |
+| `models` | matriz de [`ModelResourceLimit`](#schema-modelresourcelimit), admite null | no |  |
+
+### `ResourceLimitWarning` {#schema-resourcelimitwarning}
+
+| Propiedad | Tipo | Obligatorio | Descripción |
+|---|---|---|---|
+| `setting` | cadena | sí |  |
+| `percent` | entero (int32) | sí |  |
+| `message` | cadena | no |  |
 
 ### `ResourceSnapshot` {#schema-resourcesnapshot}
 

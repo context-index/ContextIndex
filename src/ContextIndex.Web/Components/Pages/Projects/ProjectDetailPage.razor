@@ -141,7 +141,7 @@ else
     </Section>
 
     <Section Title="@L["ProjectIndexingPerformance"]" Description="@L["ProjectIndexingPerformanceHint"]" Id="project-indexing-performance" data-ui-id="projects.id.indexing-performance"
-             ErrorCount="@ErrorCountFor("IndexingParseWorkers", "EmbeddingSessionsPerDevice", "EmbeddingBatchSize", "EmbeddingQueueDepth")">
+             ErrorCount="@ErrorCountFor("IndexingParseWorkers", "EmbeddingSessionsPerDevice", "EmbeddingBatchSize", "EmbeddingQueueDepth", "GpuLimitPercent", "CpuLimitPercent")">
         <div class="ci-form-grid" style="--ci-min:200px">
             <NumberField TValue="int?" @bind-Value="edit.IndexingParseWorkers" Label="@L["IndexingParseWorkers"]" Min="0" Max="64" ReadOnly="@(!canManage)"
                          HelperText="@OverrideHint(ContextIndex.Modules.Indexing.Pipeline.PipelineConfig.AutomaticParseWorkers.ToString(System.Globalization.CultureInfo.CurrentCulture))"
@@ -157,6 +157,22 @@ else
         @if (edit.EmbeddingSessionsPerDevice is > 0 and var sessions && sessions > ContextIndex.Modules.Indexing.Engine.ProviderEmbeddingExecutorFactory.ModelSessions(projectProvider))
         {
             <Callout Tone="Tone.Warning" Dense="true" Live="true" data-testid="sessions-memory-warning" data-ui-id="projects.id.indexing-performance.sessions-memory-warning">@SessionsWarning(sessions)</Callout>
+        }
+        @* The project's resource limits (Administration → Settings → Resource limits explains them); empty inherits the feature's limits. *@
+        <h3 class="ci-settings-sub" data-ui-id="projects.id.indexing-performance.resource-limits">@L["ResLimProjectTitle"]</h3>
+        <p class="ci-help">@L["ResLimProjectHint"]</p>
+        <div class="ci-form-grid" style="--ci-min:200px">
+            <NumberField TValue="int?" @bind-Value="edit.GpuLimitPercent" Label="@L["ResLimGpu"]" Min="10" Max="100" Step="5" Suffix="%" ReadOnly="@(!canManage)"
+                         Placeholder="@InheritedLimit(ContextIndex.Core.Resources.ResourceLimits.Policy.ResolveGpu(ContextIndex.Core.Resources.ResourceFeature.Embedding, null, null).Percent)"
+                         HelperText="@L["ResLimProjectGpuHint2"]" Error="@ErrorFor("GpuLimitPercent")" Id="project-gpu-limit" data-ui-id="projects.id.indexing-performance.gpu-limit" />
+            <NumberField TValue="int?" @bind-Value="edit.CpuLimitPercent" Label="@L["ResLimCpu"]" Min="10" Max="100" Step="5" Suffix="%" ReadOnly="@(!canManage)"
+                         Placeholder="@InheritedLimit(ContextIndex.Core.Resources.ResourceLimits.Policy.IndexingCpuPercent)"
+                         HelperText="@L["ResLimProjectCpuHint"]" Error="@ErrorFor("CpuLimitPercent")" Id="project-cpu-limit" data-ui-id="projects.id.indexing-performance.cpu-limit" />
+        </div>
+        @if (edit.GpuLimitPercent > ContextIndex.Core.Resources.ResourceLimits.WarningAbovePercent || edit.CpuLimitPercent > ContextIndex.Core.Resources.ResourceLimits.WarningAbovePercent)
+        {
+            <Callout Tone="Tone.Error" Dense="true" Live="true" Title="@L["ResLimWarningTitle"]" data-testid="project-resource-limit-warning"
+                     data-ui-id="projects.id.indexing-performance.resource-limit-warning">@L["ResLimProjectWarning"]</Callout>
         }
     </Section>
 
@@ -468,6 +484,9 @@ else
     /// <summary>"Empty: the global setting. 0: automatic (here: X)."</summary>
     private string OverrideHint(string automatic) => L["ProjectOverrideHint", automatic];
 
+    /// <summary>The placeholder of an empty project limit: what it inherits now ("Inherited: 80 %").</summary>
+    private string InheritedLimit(int percent) => L["ResLimInherited", percent >= 100 ? L["ResLimNoLimit"].Value : percent + " %"];
+
     private string SessionsWarning(int sessions) => L["EmbeddingSessionsMemoryWarning", sessions,
         ContextIndex.Modules.Indexing.Engine.ProviderEmbeddingExecutorFactory.ModelSessions(projectProvider)];
 
@@ -479,7 +498,7 @@ else
         Id = p.Id, Name = p.Name, Description = p.Description, Enabled = p.Enabled, IndexingMode = p.IndexingMode,
         IntervalMinutes = p.IntervalMinutes, EmbeddingProfileId = p.EmbeddingProfileId, CreatedAt = p.CreatedAt, UpdatedAt = p.UpdatedAt,
         IndexingParseWorkers = p.IndexingParseWorkers, EmbeddingSessionsPerDevice = p.EmbeddingSessionsPerDevice, EmbeddingBatchSize = p.EmbeddingBatchSize,
-        EmbeddingQueueDepth = p.EmbeddingQueueDepth,
+        EmbeddingQueueDepth = p.EmbeddingQueueDepth, GpuLimitPercent = p.GpuLimitPercent, CpuLimitPercent = p.CpuLimitPercent,
         Folders = p.Folders.OrderBy(f => f.Name, StringComparer.Ordinal).Select(f => new SourceFolder
         {
             Id = f.Id, ProjectId = f.ProjectId, Name = f.Name, Path = f.Path, Kind = f.Kind, Enabled = f.Enabled,
@@ -526,7 +545,8 @@ else
         new("Name", L["Name"], "project-name"), new("Description", L["Description"], "project-description"),
         new("IntervalMinutes", L["IntervalMinutes"], "project-interval"),
         new("IndexingParseWorkers", L["IndexingParseWorkers"], "project-parse-workers"), new("EmbeddingSessionsPerDevice", L["EmbeddingSessionsPerDevice"], "project-embedding-sessions"),
-        new("EmbeddingBatchSize", L["EmbeddingBatchSize"], "project-embedding-batch"), new("EmbeddingQueueDepth", L["EmbeddingQueueDepth"], "project-embedding-queue"), new("EmbeddingProfileId", L["EmbeddingModelOverride"], "project-embedding"),
+        new("EmbeddingBatchSize", L["EmbeddingBatchSize"], "project-embedding-batch"), new("EmbeddingQueueDepth", L["EmbeddingQueueDepth"], "project-embedding-queue"),
+        new("GpuLimitPercent", L["ResLimGpu"], "project-gpu-limit"), new("CpuLimitPercent", L["ResLimCpu"], "project-cpu-limit"), new("EmbeddingProfileId", L["EmbeddingModelOverride"], "project-embedding"),
         new("Folders", L["Folders"], "project-folders"),
         .. edit.Folders.SelectMany(folder => FolderFields.Select(f => new ValidationField(
             $"Folders[{(folder.Name ?? "").Trim().ToLowerInvariant()}].{f.Key}",

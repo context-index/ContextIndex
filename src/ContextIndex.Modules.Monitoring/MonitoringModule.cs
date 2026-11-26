@@ -30,6 +30,9 @@ public static class MonitoringModule
         // Per-device GPU/NPU utilization of the monitor's samples (resource budgets read it; no extra driver queries).
         services.TryAddSingleton<IGpuUtilizationSource, ResourceMonitorGpuSource>();
         services.TryAddSingleton<IndexingThrottle>();
+        // Resource limits: the status of the GPU limit's controller per device, fed with the monitor's measurements (web host).
+        services.TryAddScoped<ResourceLimitStatusService>();
+        services.TryAddSingleton<ResourceLimitFeed>();
         // The pipeline only waits on a throttle when a budget is configured (otherwise no per-file call at all).
         if (options.Enabled && (options.Budgets.IndexingCpuLimitPercent > 0 || options.Budgets.IndexingMemoryLimitMb > 0))
             services.TryAddSingleton<IIndexingThrottle>(sp => sp.GetRequiredService<IndexingThrottle>());
@@ -53,6 +56,7 @@ public static class MonitoringModule
         {
             services.AddHostedService(sp => sp.GetRequiredService<ResourceMonitor>());
             services.AddHostedService<AlertEvaluator>();
+            services.AddHostedService(sp => sp.GetRequiredService<ResourceLimitFeed>());
             services.AddHostedService(sp => sp.GetRequiredService<MetricRollupService>());
         }
         return services;

@@ -20,6 +20,10 @@ public static class ProjectCommands
     private static readonly CliOption Description = CliOption.Text("description", "text", "The description.");
     private static readonly CliOption Schedule = CliOption.Text("schedule", "mode", "Indexing: Manual, Interval, Watch or Inherit (the system default).");
     private static readonly CliOption Interval = CliOption.Text("interval-minutes", "n", "Interval schedule: minutes between runs (1-10080).");
+    private static readonly CliOption GpuLimit = CliOption.Text("gpu-limit", "percent|inherit",
+        "GPU limit of this project's indexing runs, 10-100 % (100 = no limit; above 80 % prints a warning); inherit uses the Embedding or system limit.");
+    private static readonly CliOption CpuLimit = CliOption.Text("cpu-limit", "percent|inherit",
+        "CPU limit of this project's indexing runs, 10-100 % (lowers its workers; the Indexing CPU limit still applies); inherit uses the feature limit.");
     private static readonly CliOption EmbeddingProfile = CliOption.Text("embedding-profile", "id", "The embedding profile (\"default\" follows the system default).");
     private static readonly CliOption EmbeddingModel = CliOption.Text("embedding-model", "id", "An installed catalog embedding model (its preset profile is created when needed).");
     private static readonly CliOption Folder = CliOption.Text("folder", "spec", "A source folder: " + FolderSpecification.Syntax + ". Without kind= the kind is chosen from the files.", repeatable: true);
@@ -41,7 +45,8 @@ public static class ProjectCommands
             Details: "Folder kind: kind=code, kind=documentation or kind=mixed; without it the folder's files decide (mostly code, mostly documentation, or " +
                      "a real share of both: mixed; a remote mirror: mixed). A folder that cannot be read here needs kind=.");
         yield return new("projects update", "<id>", "Change a project's name, description, schedule, enabled state or embedding model.", CliModes.Both,
-            [Name, Description, Schedule, Interval, CliOption.Text("enabled", "true|false", "Enable or disable the project."), EmbeddingProfile, EmbeddingModel],
+            [Name, Description, Schedule, Interval, CliOption.Text("enabled", "true|false", "Enable or disable the project."), EmbeddingProfile, EmbeddingModel,
+                GpuLimit, CpuLimit],
             "PUT /api/v1/manage/projects/{id}", ["project.updated"], UpdateAsync);
         yield return new("projects enable", "<id>", "Enable a project (indexed by its schedule and searchable).", CliModes.Both, [], "PUT /api/v1/manage/projects/{id}",
             ["project.updated"], c => ModifyAsync(c, p => p.Enabled = true, null));
@@ -235,6 +240,20 @@ public static class ProjectCommands
         if (c.IntValue("interval-minutes") is { } minutes) project.IntervalMinutes = minutes;
         if (c.BoolValue("enabled") is { } enabled) project.Enabled = enabled;
         if (c.Value("embedding-profile") is { } profile) project.EmbeddingProfileId = profile is "default" or "" ? null : profile;
+        if (c.Value("gpu-limit") is { } gpu) project.GpuLimitPercent = Limit(gpu, "--gpu-limit");
+        if (c.Value("cpu-limit") is { } cpu) project.CpuLimitPercent = Limit(cpu, "--cpu-limit");
+        foreach (var warning in Core.Resources.ResourceLimits.Warnings(project.GpuLimitPercent, project.CpuLimitPercent))
+            if (c.Has(warning.Setting == "GpuLimitPercent" ? "gpu-limit" : "cpu-limit")) c.Error.WriteLine("warning: " + warning.Message);
+    }
+
+    /// <summary>A project limit option: 10-100 (a trailing % is accepted) or inherit/default (null).</summary>
+    internal static int? Limit(string value, string option)
+    {
+        var text = value.Trim().TrimEnd('%').Trim();
+        if (text.Length == 0 || text.Equals("inherit", StringComparison.OrdinalIgnoreCase) || text.Equals("default", StringComparison.OrdinalIgnoreCase)) return null;
+        return int.TryParse(text, System.Globalization.NumberStyles.Integer, System.Globalization.CultureInfo.InvariantCulture, out var percent)
+               && percent is >= Core.Resources.ResourceLimits.MinPercent and <= Core.Resources.ResourceLimits.MaxPercent
+            ? percent : throw new CliException($"{option} must be 10-100 (percent) or inherit, not '{value}'.");
     }
 
     private static async Task<int> AddAsync(CliContext c)
@@ -272,8 +291,8 @@ public static class ProjectCommands
 
     private static Task<int> UpdateAsync(CliContext c)
     {
-        if (!new[] { "name", "description", "schedule", "interval-minutes", "enabled", "embedding-profile", "embedding-model" }.Any(c.Has))
-            throw new CliException("Nothing to change. Options: --name, --description, --schedule, --interval-minutes, --enabled, --embedding-profile, --embedding-model.");
+        if (!new[] { "name", "description", "schedule", "interval-minutes", "enabled", "embedding-profile", "embedding-model", "gpu-limit", "cpu-limit" }.Any(c.Has))
+            throw new CliException("Nothing to change. Options: --name, --description, --schedule, --interval-minutes, --enabled, --embedding-profile, --embedding-model, --gpu-limit, --cpu-limit.");
         return ModifyAsync(c, p => ApplySettings(c, p), c.Value("embedding-model"));
     }
 

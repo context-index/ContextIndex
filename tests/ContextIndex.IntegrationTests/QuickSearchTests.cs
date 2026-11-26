@@ -263,7 +263,7 @@ public sealed class QuickSearchTests(QuickSearchTests.Fixture fixture) : IClassF
     [Fact]
     public async Task Settings_match_their_label_in_the_ui_language_and_in_english_and_open_their_field()
     {
-        var results = await fixture.SearchAsync(fixture.AdminId, "cpu limit", [QuickSearchGroups.Pages]);
+        var results = await fixture.SearchAsync(fixture.AdminId, "indexing cpu limit", [QuickSearchGroups.Pages]);
         var first = Items(results, QuickSearchGroups.Pages)[0];
         Assert.Equal("Indexing CPU limit", first.Title);
         Assert.Equal("/admin/settings", first.Href);
@@ -273,7 +273,7 @@ public sealed class QuickSearchTests(QuickSearchTests.Fixture fixture) : IClassF
         try
         {
             CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo("de");
-            var german = Items(await fixture.SearchAsync(fixture.AdminId, "cpu limit", [QuickSearchGroups.Pages]), QuickSearchGroups.Pages);
+            var german = Items(await fixture.SearchAsync(fixture.AdminId, "indexing cpu limit", [QuickSearchGroups.Pages]), QuickSearchGroups.Pages);
             Assert.Equal("indexing-max-cpu", german[0].FocusId);
             Assert.Equal("CPU-Limit für die Indizierung", german[0].Title);
             var byGerman = Items(await fixture.SearchAsync(fixture.AdminId, "indizierung cpu", [QuickSearchGroups.Pages]), QuickSearchGroups.Pages);

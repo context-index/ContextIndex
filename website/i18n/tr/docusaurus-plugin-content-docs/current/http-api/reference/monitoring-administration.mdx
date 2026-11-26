@@ -24,6 +24,7 @@ Bu sayfanın ve `curl` örneklerinin nasıl okunacağı: [API başvurusu](../ref
 | [`GET /api/v1/admin/monitoring/resource-indicator`](#get-admin-monitoring-resource-indicator) | Gezinme çubuğu için kompakt canlı kaynak göstergesi (CPU, RAM, varsa GPU). | Yönetici |
 | [`GET /api/v1/admin/monitoring/resources`](#get-admin-monitoring-resources) | Ana bilgisayar, işlem, kapsayıcı, GPU, disk, ağ ve sensör kaynaklarının güncel durumu. | Yönetici |
 | [`GET /api/v1/admin/monitoring/resources/gpus`](#get-admin-monitoring-resources-gpus) | Ana bilgisayardaki tüm GPU ve NPU'lar, hangi üreticiden olursa olsun (tür, üretici, sürücü, motor başına kullanım, bellek, sıcaklık, güç), her aygıtın pencere boyunca ortalama kullanımıyla (1-900 sn, varsayılan 60). | Yönetici |
+| [`GET /api/v1/admin/monitoring/resources/limits`](#get-admin-monitoring-resources-limits) | The CPU, GPU and NPU resource limits and what they do now: the effective limit per feature, every GPU and NPU with its general limit, measured utilization, ContextIndex's own share and the time work waited for the limit, the NPU option and what each kind of model can do with the NPU, the models with custom settings, and the limits above the recommended 80 %. | Yönetici |
 | [`GET /api/v1/admin/monitoring/resources/live`](#get-admin-monitoring-resources-live) | Bellekte tutulan örnekler (varsayılan son 5 dakika, en fazla 15; örnekleme aralığı başına bir örnek, en eskisi önce). | Yönetici |
 | [`GET /api/v1/admin/monitoring/resources/history`](#get-admin-monitoring-resources-history) | Kaynak zaman serileri: 1 saate kadar ham örnekler (bellekte), 2 güne kadar dakikalık dilimler, 60 güne kadar saatlik özetler, daha eskisi için günlük özetler (aralık 1h/24h/7d/30d/90d/1y veya from/to). | Yönetici |
 | [`GET /api/v1/admin/monitoring/storage`](#get-admin-monitoring-storage) | Saklanan her geçmiş türü için günlük satır sayısı, satır boyutu tahmini ve saklama süresi (saklama seçeneklerinin depolama maliyeti). | Yönetici |
@@ -268,6 +269,36 @@ Ana bilgisayardaki tüm GPU ve NPU'lar, hangi üreticiden olursa olsun (tür, ü
 ```bash
 curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   "http://127.0.0.1:5184/api/v1/admin/monitoring/resources/gpus"
+```
+
+## `GET /api/v1/admin/monitoring/resources/limits` {#get-admin-monitoring-resources-limits}
+
+The CPU, GPU and NPU resource limits and what they do now: the effective limit per feature, every GPU and NPU with its general limit, measured utilization, ContextIndex's own share and the time work waited for the limit, the NPU option and what each kind of model can do with the NPU, the models with custom settings, and the limits above the recommended 80 %.
+
+A GPU limit is the share of time ContextIndex's own work may keep a device busy: ContextIndex pauses between embedding batches and chat tokens to stay below it. Other applications' GPU use is not limited. The most specific limit wins: project, model, feature, device, system default. The limits are changed with PUT /api/v1/admin/settings (general, feature and model settings) and PUT /api/v1/manage/projects/\{id\} (project limits).
+
+| | |
+|---|---|
+| Erişim | Yönetici: yönetici rolü (tarayıcı oturumu veya bir yöneticinin `admin` kapsamına sahip API anahtarı). |
+| Kimlik doğrulama | `X-Api-Key` içinde API anahtarı; API anahtarı (`cix_…`) veya OAuth erişim token'ı (`contextindex.read` kapsamı) ile `Authorization: Bearer`; tarayıcı oturumu (`ContextIndex.Auth` çerezi); API anahtarları `admin` kapsamını gerektirir; OAuth erişim token'ları `403` alır |
+| Hız sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
+
+**Yanıtlar**
+
+| Durum | Anlamı | Gövde |
+|---|---|---|
+| `200` | OK | `application/json`: [`ResourceLimitReport`](#schema-resourcelimitreport) |
+| `400` | Hatalı İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `401` | Yetkisiz | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `403` | Yasak | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `404` | Bulunamadı | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `429` | Çok Fazla İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+
+**Örnek**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/admin/monitoring/resources/limits"
 ```
 
 ## `GET /api/v1/admin/monitoring/resources/live` {#get-admin-monitoring-resources-live}
@@ -1076,6 +1107,14 @@ Bu sayfadaki istek ve yanıtların JSON nesneleri. Özellik adları `camelCase` 
 | `processReadBytesPerSecond` | sayı (double), null olabilir | hayır |  |
 | `processWriteBytesPerSecond` | sayı (double), null olabilir | hayır |  |
 
+### `GpuDeviceLimit` {#schema-gpudevicelimit}
+
+| Özellik | Tür | Zorunlu | Açıklama |
+|---|---|---|---|
+| `deviceKey` | dize | hayır |  |
+| `name` | dize, null olabilir | hayır |  |
+| `percent` | tam sayı (int32) | hayır |  |
+
 ### `GpuDeviceReport` {#schema-gpudevicereport}
 
 | Özellik | Tür | Zorunlu | Açıklama |
@@ -1107,6 +1146,7 @@ Bu sayfadaki istek ve yanıtların JSON nesneleri. Özellik adları `camelCase` 
 | `driverVersion` | dize, null olabilir | hayır |  |
 | `hasUtilization` | mantıksal | hayır |  |
 | `utilizationPercent` | sayı (double), null olabilir | hayır |  |
+| `processUtilizationPercent` | sayı (double), null olabilir | hayır |  |
 | `engines` | [`GpuEngineMetrics`](#schema-gpuenginemetrics) dizisi | hayır |  |
 | `memoryUsedBytes` | tam sayı (int64), null olabilir | hayır |  |
 | `memoryTotalBytes` | tam sayı (int64), null olabilir | hayır |  |
@@ -1343,6 +1383,15 @@ Bu sayfadaki istek ve yanıtların JSON nesneleri. Özellik adları `camelCase` 
 | `modelsDirectoryBytes` | tam sayı (int64) | hayır |  |
 | `note` | dize | hayır |  |
 
+### `ModelResourceLimit` {#schema-modelresourcelimit}
+
+| Özellik | Tür | Zorunlu | Açıklama |
+|---|---|---|---|
+| `kind` | dize | hayır |  |
+| `model` | dize | hayır |  |
+| `useNpu` | mantıksal, null olabilir | hayır |  |
+| `devices` | [`GpuDeviceLimit`](#schema-gpudevicelimit) dizisi | hayır |  |
+
 ### `MonitoringCleanupResult` {#schema-monitoringcleanupresult}
 
 | Özellik | Tür | Zorunlu | Açıklama |
@@ -1442,6 +1491,15 @@ Bu sayfadaki istek ve yanıtların JSON nesneleri. Özellik adları `camelCase` 
 | `critical` | tam sayı (int32) | evet |  |
 | `warning` | tam sayı (int32) | evet |  |
 | `items` | [`NotificationItem`](#schema-notificationitem) dizisi | evet |  |
+
+### `NpuSupportStatus` {#schema-npusupportstatus}
+
+| Özellik | Tür | Zorunlu | Açıklama |
+|---|---|---|---|
+| `kind` | dize | evet |  |
+| `supported` | mantıksal | evet |  |
+| `reason` | dize | evet |  |
+| `detail` | dize, null olabilir | evet |  |
 
 ### `OperationsDashboard` {#schema-operationsdashboard}
 
@@ -1720,6 +1778,66 @@ Bu sayfadaki istek ve yanıtların JSON nesneleri. Özellik adları `camelCase` 
 | `sampleIntervalSeconds` | tam sayı (int32) | hayır |  |
 | `activeIndexingRuns` | tam sayı (int32) | hayır |  |
 | `status` | dize | hayır |  |
+
+### `ResourceLimitDeviceReport` {#schema-resourcelimitdevicereport}
+
+| Özellik | Tür | Zorunlu | Açıklama |
+|---|---|---|---|
+| `id` | dize | evet |  |
+| `name` | dize | evet |  |
+| `kind` | dize | evet |  |
+| `deviceType` | dize | evet |  |
+| `vendor` | dize | evet |  |
+| `stableKey` | dize | evet |  |
+| `deviceLimitPercent` | tam sayı (int32), null olabilir | evet |  |
+| `utilizationPercent` | sayı (double), null olabilir | evet |  |
+| `processUtilizationPercent` | sayı (double), null olabilir | evet |  |
+| `contextIndexBusyPercent` | sayı (double), null olabilir | evet |  |
+| `activeLimitPercent` | tam sayı (int32), null olabilir | evet |  |
+| `throttledSecondsLastMinute` | sayı (double) | evet |  |
+| `throttledSecondsTotal` | sayı (double) | evet |  |
+| `waits` | tam sayı (int64) | evet |  |
+| `active` | mantıksal | evet |  |
+| `hasUtilization` | mantıksal | evet |  |
+
+### `ResourceLimitFeatureReport` {#schema-resourcelimitfeaturereport}
+
+| Özellik | Tür | Zorunlu | Açıklama |
+|---|---|---|---|
+| `feature` | dize | evet |  |
+| `gpuLimitPercent` | tam sayı (int32), null olabilir | evet |  |
+| `gpuSource` | dize, null olabilir | evet |  |
+| `cpuLimitPercent` | tam sayı (int32) | evet |  |
+| `cpuSource` | dize | evet |  |
+| `cpuThreads` | tam sayı (int32) | evet |  |
+| `throttledSecondsTotal` | sayı (double) | evet |  |
+
+### `ResourceLimitReport` {#schema-resourcelimitreport}
+
+| Özellik | Tür | Zorunlu | Açıklama |
+|---|---|---|---|
+| `sampledAt` | dize (date-time), null olabilir | evet |  |
+| `gpuLimitPercent` | tam sayı (int32) | evet |  |
+| `cpuLimitPercent` | tam sayı (int32) | evet |  |
+| `backgroundPriority` | mantıksal | evet |  |
+| `gpuSchedulingPriority` | dize, null olabilir | evet |  |
+| `logicalProcessors` | tam sayı (int32) | evet |  |
+| `features` | [`ResourceLimitFeatureReport`](#schema-resourcelimitfeaturereport) dizisi | evet |  |
+| `devices` | [`ResourceLimitDeviceReport`](#schema-resourcelimitdevicereport) dizisi | evet |  |
+| `warnings` | [`ResourceLimitWarning`](#schema-resourcelimitwarning) dizisi | evet |  |
+| `gpuStatus` | dize | evet |  |
+| `useNpu` | mantıksal | hayır | Varsayılan: `false`. |
+| `npuDetected` | mantıksal | hayır | Varsayılan: `false`. |
+| `npuSupport` | [`NpuSupportStatus`](#schema-npusupportstatus) dizisi, null olabilir | hayır |  |
+| `models` | [`ModelResourceLimit`](#schema-modelresourcelimit) dizisi, null olabilir | hayır |  |
+
+### `ResourceLimitWarning` {#schema-resourcelimitwarning}
+
+| Özellik | Tür | Zorunlu | Açıklama |
+|---|---|---|---|
+| `setting` | dize | evet |  |
+| `percent` | tam sayı (int32) | evet |  |
+| `message` | dize | hayır |  |
 
 ### `ResourceSnapshot` {#schema-resourcesnapshot}
 
