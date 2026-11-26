@@ -238,6 +238,21 @@ public sealed class IndexingPipeline(
                 try { await IndexRunAudit.WriteAsync(services, IndexRunAudit.SchedulerFellBack(run, settings.EmbeddingScheduler, embedding.SchedulerFallback), CancellationToken.None); }
                 finally { dbGate.Release(); }
             }
+            if (embedding.PoolDevices is { Count: > 0 } poolDevices)
+            {
+                // The device pool: refused and failed devices are diagnostics of the run; the pool and every failure are audited.
+                foreach (var device in poolDevices.Where(d => d.State != Engine.EmbeddingPoolDeviceStates.Active))
+                    state.Diagnostic(null, null, "embed", "device-pool",
+                        device.State == Engine.EmbeddingPoolDeviceStates.Refused ? DiagnosticSeverity.Info : DiagnosticSeverity.Warning, DevicePoolMessage(device));
+                await dbGate.WaitAsync(CancellationToken.None);
+                try
+                {
+                    await IndexRunAudit.WriteAsync(services, IndexRunAudit.DevicePoolUsed(run, poolDevices, embedding.PoolNote), CancellationToken.None);
+                    foreach (var device in poolDevices.Where(d => d.State is Engine.EmbeddingPoolDeviceStates.Failed or Engine.EmbeddingPoolDeviceStates.Paused))
+                        await IndexRunAudit.WriteAsync(services, IndexRunAudit.DeviceFailed(run, device), CancellationToken.None);
+                }
+                finally { dbGate.Release(); }
+            }
 
             CountUsage(run, state, embedding, settings);
             run.FilesUnchanged = Math.Max(0, run.FilesUnchanged - storedBeforeResume);
@@ -320,6 +335,22 @@ public sealed class IndexingPipeline(
             else if (index.State == VectorIndexStates.Deferred) IndexingUsage.VectorIndex(services, "failed");
         }
         IndexingUsage.Scheduler(services, settings.EmbeddingScheduler != SystemSettings.DefaultEmbeddingScheduler, embedding.SchedulerFallback is not null);
+        if (embedding.PoolDevices is { Count: > 0 } pool) IndexingUsage.DevicePool(services, pool);
+    }
+
+    /// <summary>The run's diagnostic for a device of the device pool that did not work to the end.</summary>
+    private static string DevicePoolMessage(Engine.EmbeddingPoolDeviceOutcome device)
+    {
+        var what = device.State switch
+        {
+            Engine.EmbeddingPoolDeviceStates.Refused => "not used",
+            Engine.EmbeddingPoolDeviceStates.Paused => "paused and was taken out of the run",
+            _ => "failed and was taken out of the run",
+        };
+        var reason = device.Reason is { } why ? $" ({why})" : "";
+        return device.State == Engine.EmbeddingPoolDeviceStates.Refused
+            ? $"{device.Name}: {what}{reason}."
+            : $"{device.Name}: {what}{reason}; the other devices took its work.";
     }
 
     /// <summary>Writes the run's counters and phase every few seconds while it works (pages, API and CLI read them; they survive a restart).</summary>

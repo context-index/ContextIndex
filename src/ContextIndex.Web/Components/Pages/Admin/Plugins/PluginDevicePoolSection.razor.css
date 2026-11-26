@@ -1,0 +1,6 @@
+/* The devices of the embedding device pool: one row per device (check box, badges, measured throughput, reasons). */
+.ci-pool-devices { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.ci-pool-device { display: grid; gap: 4px; padding: 8px 12px; border: 1px solid var(--ci-border); border-radius: var(--ci-radius-md, 8px); min-width: 0; }
+.ci-pool-device.is-unusable { opacity: 0.75; }
+.ci-pool-badges { gap: 4px; flex-wrap: wrap; padding-inline-start: 26px; }
+.ci-pool-device > .ci-small { padding-inline-start: 26px; overflow-wrap: anywhere; }

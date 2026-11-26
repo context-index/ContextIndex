@@ -96,7 +96,7 @@ public sealed class PluginManifestTests
             PluginManifestReader.CheckCompatibility(valid, host, false, PluginSdk.ApiVersion, 2));
         Assert.True(IndexingEngineApi.IsValidSchedulerId("acme.indexing/multi-gpu"));
         Assert.False(IndexingEngineApi.IsValidSchedulerId("Acme GPU"));
-        Assert.Equal(1, IndexingEngineApi.Version);
+        Assert.Equal(2, IndexingEngineApi.Version);
     }
 
     [Fact]

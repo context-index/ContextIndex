@@ -126,6 +126,9 @@ public static partial class AuditActions
         new("indexing.run-paused", "A running indexing run was paused (its in-flight work was written; it continues where it stopped)."),
         new("indexing.run-resumed", "A paused indexing run was resumed (by request, or by a new indexing request for the project)."),
         new("indexing.embedding-scheduler-fell-back", "The configured embedding scheduler of an indexing-engine plugin could not be used (missing, unlicensed); the built-in one ran."),
+        new("indexing.embedding-device-pool-changed", "The devices embedding device pools may use were changed (all suitable devices or a selection: old → new)."),
+        new("indexing.embedding-device-pool-used", "An indexing run embedded on a device pool (several devices at once): each device's texts, throughput and share, and the devices refused or failed."),
+        new("indexing.embedding-device-failed", "A device of an embedding device pool failed or paused while it worked and was taken out of the run; its batches went to the other devices."),
         new("indexing.log-exported", "The log of an indexing run was exported (JSON or CSV).", Read: true),
 
         // Search quality and monitoring

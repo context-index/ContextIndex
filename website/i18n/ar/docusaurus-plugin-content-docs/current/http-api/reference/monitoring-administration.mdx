@@ -1160,6 +1160,21 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 | `uuid` | سلسلة نصية، يقبل null | لا |  |
 | `pciAddress` | سلسلة نصية، يقبل null | لا |  |
 
+### `IndexDeviceProgress` {#schema-indexdeviceprogress}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `id` | سلسلة نصية | نعم |  |
+| `label` | سلسلة نصية | نعم |  |
+| `kind` | سلسلة نصية | نعم |  |
+| `state` | سلسلة نصية | نعم |  |
+| `done` | عدد صحيح (int64) | نعم |  |
+| `perSecond` | عدد (double)، يقبل null | نعم |  |
+| `utilization` | عدد (double)، يقبل null | نعم |  |
+| `sessions` | عدد صحيح (int32) | نعم |  |
+| `note` | سلسلة نصية، يقبل null | لا |  |
+| `share` | عدد (double) | لا |  |
+
 ### `IndexHealth` {#schema-indexhealth}
 
 | الخاصية | النوع | مطلوب | الوصف |
@@ -1243,6 +1258,7 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 | `queueDepth` | عدد صحيح (int32) | لا | القيمة الافتراضية: `0`. |
 | `unit` | سلسلة نصية | لا | القيمة الافتراضية: `items`. |
 | `workers` | مصفوفة من [`IndexWorkerProgress`](#schema-indexworkerprogress) | لا |  |
+| `devices` | مصفوفة من [`IndexDeviceProgress`](#schema-indexdeviceprogress) | لا |  |
 | `note` | سلسلة نصية، يقبل null | لا |  |
 | `queuedItems` | عدد صحيح (int64) | لا |  |
 | `queueDevice` | سلسلة نصية، يقبل null | لا |  |

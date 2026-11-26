@@ -12,7 +12,7 @@ namespace ContextIndex.Infrastructure.Embeddings;
 /// </summary>
 internal sealed class MeteredEmbeddingProvider(IEmbeddingProvider inner, string? profileId = null, EmbeddingActivity? activity = null,
     Extensions.EmbeddingCacheGate? cache = null)
-    : ITokenCountingEmbeddingProvider, IEmbeddingCapacity, IDisposable
+    : ITokenCountingEmbeddingProvider, IEmbeddingCapacity, IEmbeddingDevicePoolSource, IDisposable
 {
     public IEmbeddingProvider Inner => inner;
 
@@ -61,5 +61,42 @@ internal sealed class MeteredEmbeddingProvider(IEmbeddingProvider inner, string?
         }
     }
 
+    public bool SupportsDevicePools => inner is IEmbeddingDevicePoolSource { SupportsDevicePools: true };
+
+    public Task<EmbeddingPoolCandidates> ListPoolDevicesAsync(CancellationToken cancellationToken) =>
+        inner is IEmbeddingDevicePoolSource source ? source.ListPoolDevicesAsync(cancellationToken) : throw new NotSupportedException("The embedding provider has no device pools.");
+
+    /// <summary>The inner provider's pool, each device metered and behind the embedding cache like the provider's own calls.</summary>
+    public async Task<IEmbeddingDevicePool> OpenPoolAsync(IReadOnlyList<EmbeddingPoolDeviceUse> devices, CancellationToken cancellationToken)
+    {
+        if (inner is not IEmbeddingDevicePoolSource source) throw new NotSupportedException("The embedding provider has no device pools.");
+        var pool = await source.OpenPoolAsync(devices, cancellationToken);
+        return new MeteredPool(this, pool);
+    }
+
     public void Dispose() => (inner as IDisposable)?.Dispose();
+
+    private sealed class MeteredPool(MeteredEmbeddingProvider owner, IEmbeddingDevicePool pool) : IEmbeddingDevicePool
+    {
+        public IReadOnlyList<IEmbeddingDeviceExecutor> Executors { get; } = pool.Executors.Select(e => (IEmbeddingDeviceExecutor)new MeteredExecutor(owner, e)).ToList();
+        public IReadOnlyList<EmbeddingPoolDeviceRefusal> Refused => pool.Refused;
+        public void Dispose() => pool.Dispose();
+    }
+
+    private sealed class MeteredExecutor(MeteredEmbeddingProvider owner, IEmbeddingDeviceExecutor executor) : IEmbeddingDeviceExecutor
+    {
+        public string Id => executor.Id;
+        public string DeviceId => executor.DeviceId;
+        public string PoolDeviceKind => executor.PoolDeviceKind;
+        public EmbeddingExecutorCapacity Capacity => executor.Capacity;
+
+        public Task<EmbeddingCallResult> EmbedPassagesAsync(IReadOnlyList<string> texts, CancellationToken cancellationToken) =>
+            owner.EmbedOnDeviceAsync(executor, texts, cancellationToken);
+    }
+
+    private Task<EmbeddingCallResult> EmbedOnDeviceAsync(IEmbeddingDeviceExecutor executor, IReadOnlyList<string> texts, CancellationToken cancellationToken) =>
+        Cached(EmbeddingPurpose.Passage)
+            ? cache!.EmbedAsync(inner.ModelKey, inner.Dimensions, texts, misses =>
+                MeasureAsync(misses, EmbeddingPurpose.Passage, () => executor.EmbedPassagesAsync(misses, cancellationToken), cancellationToken), cancellationToken)
+            : MeasureAsync(texts, EmbeddingPurpose.Passage, () => executor.EmbedPassagesAsync(texts, cancellationToken), cancellationToken);
 }
