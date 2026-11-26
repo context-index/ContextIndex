@@ -6243,4 +6243,29 @@
   <data name="StageCountOf_texts" xml:space="preserve"><value>{0} / {1, plural, one {# κείμενο} other {# κείμενα}}</value></data>
   <data name="StageCount_indexes" xml:space="preserve"><value>{0, plural, one {# ευρετήριο} other {# ευρετήρια}}</value></data>
   <data name="StageCountOf_indexes" xml:space="preserve"><value>{0} / {1, plural, one {# ευρετήριο} other {# ευρετήρια}}</value></data>
+  <data name="RunFilesLabel" xml:space="preserve"><value>Αρχεία</value></data>
+  <data name="RunEmbeddingsLabel" xml:space="preserve"><value>Ενσωματώσεις</value></data>
+  <data name="WorkersCount" xml:space="preserve"><value>{0, plural, one {# εργάτης} other {# εργάτες}}</value></data>
+  <data name="WorkersBusy" xml:space="preserve"><value>{0} απασχολημένοι</value></data>
+  <data name="RunWorkersHint" xml:space="preserve"><value>{0} εργάτες των σταδίων που εργάζονται τώρα, {1} από αυτούς απασχολημένοι (οι υπόλοιποι αναμένουν εργασία): οι εργάτες ανάλυσης διαβάζουν και αναλύουν αρχεία στη CPU, οι συνεδρίες ενσωμάτωσης υπολογίζουν διανύσματα στη συσκευή τους.</value></data>
+  <data name="EstimatedTotalHint" xml:space="preserve"><value>Αναμένονται περίπου {0}: εκτίμηση από τα κείμενα των αρχείων που έχουν επεξεργαστεί ως τώρα ({1} βρέθηκαν ως τώρα)· ακριβές μόλις επεξεργαστεί κάθε αρχείο.</value></data>
+  <data name="EmbeddingsTotalHint" xml:space="preserve"><value>Κείμενα που χρειάζονται διάνυσμα σε αυτή την εκτέλεση (διακριτά κείμενα χωρίς διάνυσμα του μοντέλου ενσωμάτωσης): ολοκληρωμένα / σύνολο.</value></data>
+  <data name="StageCountOfEstimated_texts" xml:space="preserve"><value>{0} / ≈ {1, plural, one {# κείμενο} other {# κείμενα}}</value></data>
+  <data name="StageCountHint_corpus" xml:space="preserve"><value>Εκτελέσεις αναλυτών: κάθε αναλυτής κώδικα (για παράδειγμα το σημασιολογικό μοντέλο C# ή ο γράφος κλήσεων) εκτελείται μία φορά ανά φάκελο πηγής ({0} συνολικά).</value></data>
+  <data name="StageWorkersHint_parse" xml:space="preserve"><value>{0} εργάτες διαβάζουν και αναλύουν αρχεία ταυτόχρονα (νήματα CPU)· {1} απασχολημένοι τώρα.</value></data>
+  <data name="StageWorkersHint_embed" xml:space="preserve"><value>{0} συνεδρίες μοντέλου υπολογίζουν διανύσματα ταυτόχρονα, η καθεμία στη συσκευή της· {1} απασχολημένες τώρα.</value></data>
+  <data name="StageWorkersHint" xml:space="preserve"><value>{0} εργάτες· {1} απασχολημένοι τώρα.</value></data>
+  <data name="ComputedAhead" xml:space="preserve"><value>+{0} υπολογισμένα, εγγράφονται</value></data>
+  <data name="StageNow" xml:space="preserve"><value>τώρα: {0}</value></data>
+  <data name="WholeRunHintLabel" xml:space="preserve"><value>Σχετικά με «Συνολική εκτέλεση»</value></data>
+  <data name="WholeRunHint" xml:space="preserve"><value>Αυτή η εκτέλεση αυτού του έργου, όλα τα στάδιά της μαζί, από την αρχή ως το τέλος. Κάθε στάδιο μετρά με τον χρόνο που πραγματικά χρειάζεται, οπότε ένα μακρύ στάδιο ενσωμάτωσης κρατά τη γραμμή χαμηλά μέχρι να πλησιάσει στο τέλος. Η «Όλη η τρέχουσα ευρετηρίαση» επάνω συγκεντρώνει όλα τα έργα που ευρετηριάζονται τώρα.</value></data>
+  <data name="LuOverallHintLabel" xml:space="preserve"><value>Σχετικά με «Όλη η τρέχουσα ευρετηρίαση»</value></data>
+  <data name="LuOverallHint" xml:space="preserve"><value>Όλα τα έργα που ευρετηριάζονται τώρα, μαζί: πόσες εκτελέσεις, η συνολική πρόοδός τους (κάθε εκτέλεση σταθμισμένη με την εργασία της), ο χρόνος μέχρι να τελειώσει η τελευταία, και τα αρχεία, τα κείμενα και οι εργάτες όλων. Η εκτέλεση κάθε έργου έχει τη δική της γραμμή «Συνολική εκτέλεση» στην κάρτα της.</value></data>
+  <data name="LuServerUse" xml:space="preserve"><value>Διακομιστής</value></data>
+  <data name="LuHostCpuShort" xml:space="preserve"><value>CPU {0}</value></data>
+  <data name="LuHostCpuHint" xml:space="preserve"><value>Η χρήση CPU ολόκληρου του υπολογιστή: η τιμή που δείχνει η παρακολούθηση του λειτουργικού συστήματος (καρτέλα Επιδόσεις της Διαχείρισης εργασιών, Παρακολούθηση δραστηριότητας, top).</value></data>
+  <data name="LuProcessCpuShort" xml:space="preserve"><value>ContextIndex {0}</value></data>
+  <data name="RunDeviceLabel" xml:space="preserve"><value>Ενσωμάτωση σε</value></data>
+  <data name="RunDeviceHint" xml:space="preserve"><value>Η συσκευή όπου εκτελείται το μοντέλο ενσωμάτωσης αυτού του έργου και το φορτίο της αυτή τη στιγμή. Το φορτίο είναι της ίδιας της συσκευής, κοινό για κάθε εκτέλεση και μοντέλο σε αυτή· η χρήση CPU μετριέται για ολόκληρη τη διεργασία ContextIndex (δείτε τη γραμμή διακομιστή επάνω).</value></data>
+  <data name="RunNoEmbeddingModel" xml:space="preserve"><value>Χωρίς μοντέλο ενσωμάτωσης (μόνο αναζήτηση λέξεων-κλειδιών)</value></data>
 </root>

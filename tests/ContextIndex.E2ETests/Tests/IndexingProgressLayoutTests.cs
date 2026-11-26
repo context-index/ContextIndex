@@ -135,16 +135,21 @@ public sealed class IndexingProgressLayoutTests(IndexingProgressServerFixture fi
         for (var k = 1; k <= 6; k++)
         {
             var parsed = files * k / 6;
-            Add(IndexPhases.Indexing, k > 3 ? 2 : 0, scanned, S(IndexStages.Parse, k == 6 ? D : R, parsed, files, 61.5 * k, k % 2 == 0 ? null : 600 - k * 90),
+            Add(IndexPhases.Indexing, k > 3 ? 2 : 0, scanned,
+                S(IndexStages.Parse, k == 6 ? D : R, parsed, files, 61.5 * k, k % 2 == 0 ? null : 600 - k * 90) with { Workers = Workers("parse", k == 6 ? 0 : 8 - k % 3, 8) },
                 S(IndexStages.Write, k == 6 ? D : R, documents * k / 6, documents * k / 6 + (k == 6 ? 0 : 400), 40.2),
                 S(IndexStages.Corpus, P), S(IndexStages.Link, P),
-                S(IndexStages.Embed, k % 2 == 0 ? R : W, 300 * k, texts, k > 2 ? 19.2 : null, k > 3 ? 24_000 : null, k % 3 == 0 ? 0 : 4),
+                S(IndexStages.Embed, k % 2 == 0 ? R : W, 300 * k, texts / 20 * k, k > 2 ? 19.2 : null, k > 3 ? 24_000 : null, k % 3 == 0 ? 0 : 4) with
+                {
+                    EstimatedTotal = k is > 1 and < 6 ? texts + k * 1_000 : null, ComputedAhead = k % 2 == 0 ? 384 : 0, Workers = Workers("gpu", k % 2, 2),
+                },
                 S(IndexStages.VectorIndex, P));
         }
         var parseDone = S(IndexStages.Parse, D, files, files);
         var writeDone = S(IndexStages.Write, D, documents, documents);
         for (var k = 1; k <= 3; k++)
-            Add(IndexPhases.AnalyzingCorpus, 2, scanned, parseDone, writeDone, S(IndexStages.Corpus, k == 3 ? D : R, k, 3), S(IndexStages.Link, P),
+            Add(IndexPhases.AnalyzingCorpus, 2, scanned, parseDone, writeDone,
+                S(IndexStages.Corpus, k == 3 ? D : R, k, 3) with { Current = k == 3 ? null : $"C# semantic model · docs folder number {k}" }, S(IndexStages.Link, P),
                 S(IndexStages.Embed, R, 2_000 + 1_000 * k, texts, 21.5, null, 4), S(IndexStages.VectorIndex, P));
         var corpusDone = S(IndexStages.Corpus, D, 3, 3);
         for (var k = 0; k < 2; k++)
@@ -165,6 +170,11 @@ public sealed class IndexingProgressLayoutTests(IndexingProgressServerFixture fi
         Add(IndexPhases.BuildingVectorIndex, 2, scanned, parseDone, writeDone, corpusDone, linkDone, embedDone, S(IndexStages.VectorIndex, R) with { Step = IndexStageSteps.BuildingIndex });
         return list;
     }
+
+    /// <summary>The workers of a stage: <paramref name="busy"/> of <paramref name="count"/> work on an item.</summary>
+    private static List<IndexWorkerProgress> Workers(string prefix, int busy, int count) =>
+        Enumerable.Range(1, count).Select(i => new IndexWorkerProgress($"{prefix}-{i}", $"{prefix} {i}", i <= busy ? IndexStageStates.Running : IndexStageStates.Waiting,
+            i * 10, 2, i <= busy ? "item" : null, prefix == "gpu" ? "gpu: GPU 0" : null)).ToList();
 
     private async Task<Recording> RecordRunAsync(Guid runId)
     {
@@ -372,6 +382,77 @@ public sealed class IndexingProgressLayoutTests(IndexingProgressServerFixture fi
         var older = Page.GetByTestId("run-progress").GetByTestId("index-progress");
         await Expect(older.Locator("li.ci-stage")).ToHaveCountAsync(IndexStages.All.Count);
         await Expect(older.Locator($"li.ci-stage[data-state='{IndexStageStates.NotRecorded}']")).ToHaveCountAsync(IndexStages.All.Count);
+        await AssertHealthyAsync();
+    }
+
+    /// <summary>
+    /// Two runs side by side: each is a card with its own accent colour; the head says the project and its current stage (a chip with its
+    /// icon), then the labelled counters (files, embeddings with the estimate of the final total, workers); every stage row has its icon and
+    /// its workers; "All running indexing" adds the files, texts and workers of all runs and what the server uses (CPU, every GPU, a link to
+    /// the system monitor); both "Whole run" and "All running indexing" explain themselves in a hint. With CONTEXTINDEX_E2E_SCREENSHOTS the
+    /// section is pictured in the dark and the light theme.
+    /// </summary>
+    [Theory]
+    [InlineData("en", 1280)]
+    [InlineData("ar", 1280)]
+    [InlineData("en", 390)]
+    [InlineData("ar", 390)]
+    public async Task Several_runs_are_cards_with_their_accent_workers_estimates_devices_and_totals(string language, int width)
+    {
+        await Page.SetViewportSizeAsync(width, 1400);
+        await Page.GotoAsync($"/culture/set?culture={language}&returnUrl=%2Findexing");
+        await WaitForInteractiveAsync();
+        var runs = new[] { (Id: Guid.NewGuid(), Project: "alpha"), (Id: Guid.NewGuid(), Project: "beta-docs") };
+        foreach (var (id, project) in runs)
+            Tracker.Report(Run(id)[project == "alpha" ? 7 : 11] with { ProjectId = project, UpdatedAt = DateTimeOffset.UtcNow });
+        var section = Page.GetByTestId("indexing-now");
+        var cards = section.Locator("[role=status] [data-testid=index-progress]");
+        await Expect(cards).ToHaveCountAsync(2);
+        var accents = await cards.EvaluateAllAsync<string[]>("cards => cards.map(c => getComputedStyle(c).borderInlineStartColor)");
+        Assert.NotEqual(accents[0], accents[1]);
+        Assert.All(await cards.EvaluateAllAsync<string[]>("cards => cards.map(c => c.className)"), c => Assert.Contains("ci-progress-card", c, StringComparison.Ordinal));
+
+        var alpha = cards.Nth(0);
+        await Expect(alpha.GetByTestId("progress-phase").Locator(".ci-progress-chip svg")).ToHaveCountAsync(1);
+        await Expect(alpha.Locator("li.ci-stage .ci-stage-name svg.ci-stage-icon")).ToHaveCountAsync(IndexStages.All.Count);
+        await Expect(alpha.GetByTestId("stage-count-embed")).ToContainTextAsync("≈");
+        await Expect(alpha.GetByTestId("progress-embeddings")).ToContainTextAsync("≈");
+        await Expect(alpha.GetByTestId("stage-workers-parse")).ToContainTextAsync(8.ToString(CultureInfo.InvariantCulture));
+        await Expect(alpha.GetByTestId("progress-workers")).ToContainTextAsync(10.ToString(CultureInfo.InvariantCulture));
+        await Expect(alpha.GetByTestId("stage-bar-embed-buffer")).ToHaveCountAsync(1);
+        // The administrator sees what each run and the server use.
+        await Expect(alpha.GetByTestId("run-resources-alpha")).ToBeVisibleAsync();
+        var overall = section.GetByTestId("indexing-overall-panel");
+        await Expect(overall.GetByTestId("indexing-overall")).ToHaveAttributeAsync("data-runs", "2");
+        await Expect(overall.GetByTestId("indexing-overall-workers")).ToContainTextAsync(10.ToString(CultureInfo.InvariantCulture));
+        await Expect(overall.GetByTestId("indexing-overall-server-link")).ToHaveAttributeAsync("href", "/monitoring/system");
+        // The server line fills in with the live clock (or says that monitoring is off on this server).
+        await Expect(overall.Locator("[data-testid=indexing-overall-server-host-cpu], [data-testid=indexing-overall-server-off]")).ToBeVisibleAsync(new() { Timeout = 15_000 });
+
+        // The hints explain the two totals.
+        await alpha.GetByTestId("whole-run-hint").Locator("button").ClickAsync();
+        await Expect(alpha.GetByTestId("whole-run-hint-text")).ToBeVisibleAsync();
+        await Page.Keyboard.PressAsync("Escape");
+        await overall.GetByTestId("indexing-overall-hint").Locator("button").ClickAsync();
+        await Expect(overall.GetByTestId("indexing-overall-hint-text")).ToBeVisibleAsync();
+        await Page.Keyboard.PressAsync("Escape");
+
+        // Nothing sticks out of the page at phone width.
+        Assert.True(await Page.EvaluateAsync<bool>("() => document.documentElement.scrollWidth <= window.innerWidth + 1"), "the page scrolls sideways");
+
+        if (Environment.GetEnvironmentVariable("CONTEXTINDEX_E2E_SCREENSHOTS") is { Length: > 0 } directory)
+        {
+            Directory.CreateDirectory(directory);
+            // Let the live line tick once and the bars glide to their values.
+            await Page.WaitForTimeoutAsync(2_000);
+            foreach (var theme in new[] { "dark", "light" })
+            {
+                await Page.EvaluateAsync("t => document.documentElement.setAttribute('data-theme', t)", theme);
+                await Page.WaitForTimeoutAsync(300);
+                await section.ScreenshotAsync(new() { Path = Path.Combine(directory, $"indexing-cards-{language}-{width}-{theme}.png") });
+            }
+        }
+        foreach (var (id, project) in runs) Tracker.Complete(project, nameof(IndexRunStatus.Cancelled));
         await AssertHealthyAsync();
     }
 

@@ -15,25 +15,41 @@
     </PageHeader>
 
     <Section Title="@L["IndexingNow"]" data-testid="indexing-now" data-ui-id="indexing.indexing-now">
-        @if (Progress.Current.Count > 0)
-        {
-            @* All runs together, as the live model cards show them (same percent units, the slowest run's time left); outside the live region. *@
-            <LiveIndexingOverall Indexing="@ContextIndex.Infrastructure.LiveUsage.LiveIndexing.Of(Progress.Current, DateTimeOffset.UtcNow)" TestId="indexing-overall" />
+        @{
+            var running = Progress.Current;
+            var accents = RunAccents.Assign(running.Select(p => p.ProjectId));
+            // What the runs use (devices, CPU, GPUs) is the system monitor's data: administrators only, like the system monitor itself.
+            var resources = CurrentScope?.IsAdministrator == true;
         }
-        <div role="status" aria-live="polite" aria-relevant="additions text">
-            @if (Progress.Current.Count == 0)
+        @if (running.Count > 0)
+        {
+            @* All runs together, as the live model cards show them (same percent units, the slowest run's time left), with the files, texts and
+               workers of all runs and (administrators) what the server uses; outside the live region. *@
+            <LiveIndexingOverall Indexing="@ContextIndex.Infrastructure.LiveUsage.LiveIndexing.Of(running, DateTimeOffset.UtcNow)" TestId="indexing-overall"
+                                 Totals="true" Resources="@resources" />
+        }
+        @* Each running project is a card of its own with its accent colour. *@
+        <div class="ci-running-runs" role="status" aria-live="polite" aria-relevant="additions text">
+            @if (running.Count == 0)
             {
                 <EmptyState Compact="true" Icon="@Icons.Check" Title="@L["NothingIndexing"]" />
             }
-            @foreach (var progress in Progress.Current.OrderBy(p => p.ProjectId, StringComparer.Ordinal))
+            @foreach (var progress in running.OrderBy(p => p.ProjectId, StringComparer.Ordinal))
             {
+                var projectId = progress.ProjectId;
+                RenderFragment? uses = null;
+                if (resources)
+                {
+                    uses = @<IndexRunResources ProjectId="@projectId" TestId="@($"run-resources-{projectId}")" />;
+                }
                 if (CurrentScope?.CanManage(progress.ProjectId) == true)
                 {
-                    <IndexProgressView @key="progress.ProjectId" Progress="progress" OnCancel="CancelAsync" OnPause="PauseAsync" />
+                    <IndexProgressView @key="progress.ProjectId" Progress="progress" Accent="@accents[progress.ProjectId]" Resources="uses"
+                                       OnCancel="CancelAsync" OnPause="PauseAsync" />
                 }
                 else
                 {
-                    <IndexProgressView @key="progress.ProjectId" Progress="progress" />
+                    <IndexProgressView @key="progress.ProjectId" Progress="progress" Accent="@accents[progress.ProjectId]" Resources="uses" />
                 }
             }
         </div>
@@ -45,7 +61,7 @@
                 <h3 class="ci-finished-runs-title">@L["RecentlyFinishedRuns"]</h3>
                 @foreach (var finished in finishedRuns)
                 {
-                    <IndexProgressView @key="finished.ProjectId" Progress="finished" />
+                    <IndexProgressView @key="finished.ProjectId" Progress="finished" Accent="0" />
                 }
             </div>
         }

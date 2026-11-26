@@ -1128,8 +1128,15 @@ A reference: an entity (by key) or a document (by id or path), optionally a line
 | `queueDevice` | string, nullable | no |  |
 | `elapsedSeconds` | number (double), nullable | no |  |
 | `step` | string, nullable | no |  |
+| `current` | string, nullable | no |  |
 | `startedAt` | string (date-time), nullable | no |  |
 | `finishedAt` | string (date-time), nullable | no |  |
+| `estimatedTotal` | integer (int64), nullable | no |  |
+| `computedAhead` | integer (int64) | no |  |
+| `parallelism` | integer (int32) | no |  |
+| `expectedTotal` | integer (int64), nullable | no |  |
+| `workerCount` | integer (int32) | no |  |
+| `busyWorkers` | integer (int32) | no |  |
 | `percent` | number (double), nullable | no |  |
 | `estimating` | boolean | no |  |
 

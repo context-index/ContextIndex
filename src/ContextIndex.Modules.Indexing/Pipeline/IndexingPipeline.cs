@@ -801,6 +801,8 @@ public sealed class IndexingPipeline(
                 continue;
             }
             state.Report(IndexPhases.AnalyzingCorpus, folder.Name, analyzer.DisplayName);
+            // What the code analysis works on now: its bar counts analyzer runs (each analyzer once per source folder).
+            state.Corpus.SetCurrent($"{analyzer.DisplayName} · {folder.Name}");
             var files = new List<SourceFile>();
             var ids = new Dictionary<string, long>(StringComparer.Ordinal);
             foreach (var entry in work.Entries)

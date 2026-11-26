@@ -1,24 +1,56 @@
 @using ContextIndex.Infrastructure.LiveUsage
 @inherits LiveUsageComponentBase
 @inject IStringLocalizer<SharedResource> L
-@* All running indexing taken together: the number of runs, the combined percent (files and embeddings done of all known, the units of every
-   run's percent on the indexing page) and the time until the slowest run is done at its pace so far ("not known yet" while a run is still
-   scanning). The indexing page passes its own runs (Indexing); the model pages use the live clock. One row of a fixed height (two on narrow
-   screens) with fixed columns: the text is one line with an ellipsis and a tooltip, so a longer text never changes the height. *@
+@* All running indexing taken together: the number of runs, the combined percent (each run's whole-run percent weighted by the work it takes)
+   and the time until the slowest run is done ("not known yet" while a run is still scanning), with a hint that tells it apart from a card's
+   "Whole run". The indexing page passes its own runs (Indexing) and adds (Totals) the files, texts and workers of all runs, and for
+   administrators (Resources) what the server uses: CPU, the ContextIndex process, every GPU, and a link to the system monitor. The model
+   pages use the live clock. Every row has a fixed height (two lines on narrow screens) and fixed columns: the texts are one line with an
+   ellipsis and a tooltip, so a longer text never changes the height. *@
 @if (Current is { } indexing)
 {
-    <div class="ci-lio" data-testid="@TestId" data-ui-id="indexing.indexing-now.overall" data-running="@(indexing.Running ? "true" : "false")" data-runs="@indexing.Runs">
-        <span class="ci-lio-label">@L["LuOverall"]</span>
-        @if (indexing.Running)
+    <div class="ci-lio-panel @(Totals ? "has-totals" : null)" data-testid="@($"{TestId}-panel")">
+        <div class="ci-lio" data-testid="@TestId" data-ui-id="indexing.indexing-now.overall" data-running="@(indexing.Running ? "true" : "false")" data-runs="@indexing.Runs">
+            <span class="ci-lio-label">
+                @L["LuOverall"]
+                <InfoHint Label="@L["LuOverallHintLabel"]" Text="@L["LuOverallHint"]" Size="13" TestId="@($"{TestId}-hint")"
+                          data-ui-id="indexing.indexing-now.overall.hint" />
+            </span>
+            @if (indexing.Running)
+            {
+                var text = LiveUsageUi.Overall(L, indexing);
+                <ProgressBar Value="@indexing.Percent" Size="ControlSize.Small" Animated="false" Calm="true" Tone="Tone.Accent" Label="@L["LuOverall"]"
+                             ValueText="@text" Class="ci-lio-bar" />
+                <span class="ci-help ci-lio-text" title="@text" data-testid="@($"{TestId}-text")">@text</span>
+            }
+            else
+            {
+                <span class="ci-help ci-lio-text" data-testid="@($"{TestId}-text")">@L["LuNotIndexing"]</span>
+            }
+        </div>
+        @if (Totals)
         {
-            var text = LiveUsageUi.Overall(L, indexing);
-            <ProgressBar Value="@indexing.Percent" Size="ControlSize.Small" Animated="false" Calm="true" Tone="Tone.Accent" Label="@L["LuOverall"]"
-                         ValueText="@text" Class="ci-lio-bar" />
-            <span class="ci-help ci-lio-text" title="@text" data-testid="@($"{TestId}-text")">@text</span>
+            var totals = TotalsText(indexing);
+            <div class="ci-lio-totals" data-testid="@($"{TestId}-totals")" data-ui-id="indexing.indexing-now.overall.totals" title="@totals">
+                <span class="ci-lio-item" data-testid="@($"{TestId}-files")">
+                    <Icon Path="@Icons.File" Size="14" />
+                    <span class="ci-lio-item-label">@L["RunFilesLabel"]</span>
+                    <span>@($"{Count(indexing.FilesDone)} / {Count(indexing.FilesTotal)}")</span>
+                </span>
+                <span class="ci-lio-item" data-testid="@($"{TestId}-embeddings")">
+                    <Icon Path="@Icons.Sparkle" Size="14" />
+                    <span class="ci-lio-item-label">@L["RunEmbeddingsLabel"]</span>
+                    <span>@($"{Count(indexing.EmbeddingsDone)} / {Count(indexing.EmbeddingsTotal)}")</span>
+                </span>
+                <span class="ci-lio-item" data-testid="@($"{TestId}-workers")" title="@L["RunWorkersHint", indexing.Workers, indexing.BusyWorkers]">
+                    <Icon Path="@Icons.Users" Size="14" />
+                    <span>@L["WorkersCount", indexing.Workers] · @L["WorkersBusy", indexing.BusyWorkers]</span>
+                </span>
+            </div>
         }
-        else
+        @if (Resources)
         {
-            <span class="ci-help ci-lio-text" data-testid="@($"{TestId}-text")">@L["LuNotIndexing"]</span>
+            <IndexingServerUse TestId="@($"{TestId}-server")" />
         }
     </div>
 }
@@ -27,6 +59,10 @@
     /// <summary>The runs to show (the indexing page's own); null: all running indexing from the live clock.</summary>
     [Parameter] public LiveIndexing? Indexing { get; set; }
     [Parameter] public string TestId { get; set; } = "live-indexing-overall";
+    /// <summary>A second line with the files, texts and workers of all runs (the indexing page).</summary>
+    [Parameter] public bool Totals { get; set; }
+    /// <summary>A third line with what the server uses and a link to the system monitor (the indexing page, administrators).</summary>
+    [Parameter] public bool Resources { get; set; }
 
     private LiveIndexing? Current => Indexing ?? Live?.Indexing;
 
@@ -35,4 +71,11 @@
         // The indexing page renders its own runs on every progress event: no clock needed.
         if (Indexing is null) base.OnInitialized();
     }
+
+    private string TotalsText(LiveIndexing indexing) => string.Join(" · ",
+        L["RunFilesLabel"] + " " + Count(indexing.FilesDone) + " / " + Count(indexing.FilesTotal),
+        L["RunEmbeddingsLabel"] + " " + Count(indexing.EmbeddingsDone) + " / " + Count(indexing.EmbeddingsTotal),
+        L["WorkersCount", indexing.Workers] + " (" + L["WorkersBusy", indexing.BusyWorkers] + ")");
+
+    private static string Count(long value) => value.ToString("N0", System.Globalization.CultureInfo.CurrentCulture);
 }

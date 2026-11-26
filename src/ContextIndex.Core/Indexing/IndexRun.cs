@@ -230,7 +230,7 @@ public static class IndexStages
                 ? s with
                 {
                     State = succeeded ? IndexStageStates.Done : failed ? IndexStageStates.Failed : IndexStageStates.Stopped,
-                    EtaSeconds = null, QueueDepth = 0, QueuedItems = 0, Step = null,
+                    EtaSeconds = null, QueueDepth = 0, QueuedItems = 0, Step = null, EstimatedTotal = null, ComputedAhead = 0, Current = null,
                 }
                 : s)
             .ToList();
@@ -302,7 +302,7 @@ public static class IndexStageWeights
 
     /// <summary>Share of a stage's items done, 0-1 (the fill of its bar).</summary>
     public static double Completion(IndexStageProgress stage) => stage.State == IndexStageStates.Done ? 1
-        : stage.Total is > 0 and var total ? Math.Clamp((double)stage.Done / total, 0, 1)
+        : stage.ExpectedTotal is > 0 and var total ? Math.Clamp((double)stage.Done / total, 0, 1)
         : 0;
 
     /// <summary>The seconds a stage takes in all: done (the time it took) or running with an estimate (time so far + time left); null otherwise.</summary>
@@ -397,17 +397,77 @@ public sealed record IndexStageProgress(string Stage, string State, long Done, l
     /// </summary>
     public string? Step { get; init; }
 
+    /// <summary>What a stage that does one thing at a time works on now ("C# semantic model · src"); null otherwise.</summary>
+    public string? Current { get; init; }
+
     /// <summary>When the stage started (null: not started).</summary>
     public DateTimeOffset? StartedAt { get; init; }
 
     /// <summary>When the stage ended (null: not ended).</summary>
     public DateTimeOffset? FinishedAt { get; init; }
 
-    /// <summary>Items done in percent of <see cref="Total"/> (100 when done; null while the total is unknown).</summary>
-    public double? Percent => State == IndexStageStates.Done ? 100 : Total is > 0 ? Math.Round(100 * IndexStageWeights.Completion(this), 1) : null;
+    /// <summary>
+    /// The total the stage will most likely reach, estimated while earlier stages still produce its work (the embedding stage while files are
+    /// still parsed: the texts found per file processed so far, times the files still to process); null when <see cref="Total"/> is all
+    /// there is to know (the earlier stages are done, or too little is known for an estimate). Always above <see cref="Total"/> when set.
+    /// </summary>
+    public long? EstimatedTotal { get; init; }
+
+    /// <summary>
+    /// Items the stage's workers have finished that the stage does not count as done yet (the embedding stage: vectors computed, waiting to be
+    /// written to the database in the next write batch). Shown as the lighter part of the stage's bar, so the bar moves with every batch.
+    /// </summary>
+    public long ComputedAhead { get; init; }
+
+    /// <summary>
+    /// The workers the stage uses or used at most (parse workers, embedding sessions); 0 for a stage without parallel workers. Kept when the
+    /// stages are stored with the run, unlike <see cref="Workers"/>.
+    /// </summary>
+    public int Parallelism { get; init; }
+
+    /// <summary>The total the bar and the percent are measured against: the estimate while there is one, else <see cref="Total"/>.</summary>
+    public long? ExpectedTotal => EstimatedTotal is { } estimate && estimate > (Total ?? 0) ? estimate : Total;
+
+    /// <summary>The workers of the stage (the larger of the live list and <see cref="Parallelism"/>).</summary>
+    public int WorkerCount => Math.Max(Workers.Count, Parallelism);
+
+    /// <summary>Workers busy with an item right now (the others wait for work).</summary>
+    public int BusyWorkers => Workers.Count(w => w.State == IndexStageStates.Running);
+
+    /// <summary>Items done in percent of <see cref="ExpectedTotal"/> (100 when done; null while the total is unknown).</summary>
+    public double? Percent => State == IndexStageStates.Done ? 100 : ExpectedTotal is > 0 ? Math.Round(100 * IndexStageWeights.Completion(this), 1) : null;
 
     /// <summary>A running stage whose time left is not known yet although its total is (the rate is still being measured).</summary>
-    public bool Estimating => State is IndexStageStates.Running or IndexStageStates.Waiting && EtaSeconds is null && Total is > 0 && Done < Total;
+    public bool Estimating => State is IndexStageStates.Running or IndexStageStates.Waiting && EtaSeconds is null && ExpectedTotal is > 0 && Done < ExpectedTotal;
+}
+
+/// <summary>Estimates of a stage's final total while earlier stages still produce its work (<see cref="IndexStageProgress.EstimatedTotal"/>).</summary>
+public static class IndexStageEstimates
+{
+    /// <summary>Files processed since the embedding stage started that an estimate needs at least (fewer say too little about the rest).</summary>
+    public const int MinFiles = 20;
+
+    /// <summary>
+    /// The texts the embedding stage will most likely have to embed in all: the texts known now plus, for the files still to process, as many
+    /// texts per file as the files processed since the stage started brought (unchanged files bring none, so an incremental run estimates few).
+    /// Texts that waited from earlier runs when the stage started (<paramref name="textsAtStart"/>) are not scaled. Null while too few files
+    /// were processed for an estimate, every file is processed, or the estimate would not be above <paramref name="texts"/>.
+    /// </summary>
+    /// <param name="texts">The embedding stage's total now (texts that need a vector, found so far).</param>
+    /// <param name="textsAtStart">The embedding stage's total when it started.</param>
+    /// <param name="filesAtStart">Files processed (read, parsed and written, or found unchanged) when the embedding stage started.</param>
+    /// <param name="files">Files processed now.</param>
+    /// <param name="filesTotal">Files of the run in all (final: the scan is done).</param>
+    public static long? EmbedTotal(long texts, long textsAtStart, long filesAtStart, long files, long filesTotal)
+    {
+        var processed = files - filesAtStart;
+        var left = filesTotal - files;
+        if (processed < MinFiles || left <= 0) return null;
+        var found = Math.Max(0, texts - textsAtStart);
+        if (found == 0) return null;
+        var estimate = texts + (long)Math.Round((double)found / processed * left);
+        return estimate > texts ? estimate : null;
+    }
 }
 
 /// <summary>Steps of a stage (<see cref="IndexStageProgress.Step"/>; the UI shows them as <c>StageStep_&lt;step&gt;</c>).</summary>
@@ -449,10 +509,11 @@ public static class IndexRunStages
     };
 
     private sealed record Stored(string Stage, string State, long Done, long? Total, string? Unit, string? Step, double? ElapsedSeconds,
-        DateTimeOffset? StartedAt, DateTimeOffset? FinishedAt);
+        DateTimeOffset? StartedAt, DateTimeOffset? FinishedAt, int? Workers = null);
 
     public static string Serialize(IEnumerable<IndexStageProgress> stages) => System.Text.Json.JsonSerializer.Serialize(
-        stages.Select(s => new Stored(s.Stage, s.State, s.Done, s.Total, s.Unit, s.Step, s.ElapsedSeconds, s.StartedAt, s.FinishedAt)).ToList(), Options);
+        stages.Select(s => new Stored(s.Stage, s.State, s.Done, s.Total, s.Unit, s.Step, s.ElapsedSeconds, s.StartedAt, s.FinishedAt,
+            s.WorkerCount > 0 ? s.WorkerCount : null)).ToList(), Options);
 
     /// <summary>The stored stages (null when nothing was stored or the text cannot be read).</summary>
     public static IReadOnlyList<IndexStageProgress>? Parse(string? json)
@@ -465,7 +526,7 @@ public static class IndexRunStages
             return stored.Where(s => !string.IsNullOrEmpty(s.Stage) && !string.IsNullOrEmpty(s.State))
                 .Select(s => new IndexStageProgress(s.Stage, s.State, s.Done, s.Total, null, null, 0, s.Unit ?? IndexStages.UnitOf(s.Stage))
                 {
-                    Step = s.Step, ElapsedSeconds = s.ElapsedSeconds, StartedAt = s.StartedAt, FinishedAt = s.FinishedAt,
+                    Step = s.Step, ElapsedSeconds = s.ElapsedSeconds, StartedAt = s.StartedAt, FinishedAt = s.FinishedAt, Parallelism = s.Workers ?? 0,
                 })
                 .ToList();
         }

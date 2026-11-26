@@ -6243,4 +6243,29 @@
   <data name="StageCountOf_texts" xml:space="preserve"><value>{0} / {1, plural, zero {# نص} one {# نص} two {# نص} few {# نصوص} many {# نصًا} other {# نص}}</value></data>
   <data name="StageCount_indexes" xml:space="preserve"><value>{0, plural, zero {# فهرس} one {# فهرس} two {# فهرس} few {# فهارس} many {# فهرسًا} other {# فهرس}}</value></data>
   <data name="StageCountOf_indexes" xml:space="preserve"><value>{0} / {1, plural, zero {# فهرس} one {# فهرس} two {# فهرس} few {# فهارس} many {# فهرسًا} other {# فهرس}}</value></data>
+  <data name="RunFilesLabel" xml:space="preserve"><value>الملفات</value></data>
+  <data name="RunEmbeddingsLabel" xml:space="preserve"><value>التضمينات</value></data>
+  <data name="WorkersCount" xml:space="preserve"><value>{0, plural, zero {لا عمّال} one {عامل واحد} two {عاملان} few {# عمّال} many {# عاملًا} other {# عامل}}</value></data>
+  <data name="WorkersBusy" xml:space="preserve"><value>المشغول منهم: {0}</value></data>
+  <data name="RunWorkersHint" xml:space="preserve"><value>عدد العمّال في المراحل العاملة الآن: {0}، المشغول منهم {1} (والباقون بانتظار العمل). عمّال التحليل يقرؤون الملفات ويحلّلونها على المعالج المركزي، وجلسات التضمين تحسب المتجهات على أجهزتها.</value></data>
+  <data name="EstimatedTotalHint" xml:space="preserve"><value>المتوقع نحو {0}: تقدير مبني على النصوص الموجودة في الملفات المعالَجة حتى الآن (عُثر حتى الآن على {1})، ويصبح العدد دقيقًا بعد معالجة جميع الملفات.</value></data>
+  <data name="EmbeddingsTotalHint" xml:space="preserve"><value>النصوص التي تحتاج إلى متجه في هذا التشغيل (النصوص المختلفة التي ليس لها متجه من نموذج التضمين): المنجز / الإجمالي.</value></data>
+  <data name="StageCountOfEstimated_texts" xml:space="preserve"><value>{0} / ≈ {1, plural, zero {# نص} one {# نص} two {# نص} few {# نصوص} many {# نصًا} other {# نص}}</value></data>
+  <data name="StageCountHint_corpus" xml:space="preserve"><value>مرات تشغيل المحلّلات: يعمل كل محلّل للكود البرمجي (مثل النموذج الدلالي للغة C# أو مخطط الاستدعاءات) مرة واحدة لكل مجلد مصدر ({0} إجمالًا).</value></data>
+  <data name="StageWorkersHint_parse" xml:space="preserve"><value>يقرأ {0} من العمّال الملفات ويحلّلونها في الوقت نفسه (خيوط المعالج المركزي)، والمشغول منهم الآن {1}.</value></data>
+  <data name="StageWorkersHint_embed" xml:space="preserve"><value>تحسب {0} من جلسات النموذج المتجهات في الوقت نفسه، كلٌّ على جهازها، والمشغول منها الآن {1}.</value></data>
+  <data name="StageWorkersHint" xml:space="preserve"><value>عدد العمّال: {0}، والمشغول منهم الآن {1}.</value></data>
+  <data name="ComputedAhead" xml:space="preserve"><value>+{0} محسوبة قيد الكتابة</value></data>
+  <data name="StageNow" xml:space="preserve"><value>الآن: {0}</value></data>
+  <data name="WholeRunHintLabel" xml:space="preserve"><value>عن «التشغيل كاملًا»</value></data>
+  <data name="WholeRunHint" xml:space="preserve"><value>هذا التشغيل لهذا المشروع بجميع مراحله معًا، من بدايته حتى نهايته. تُحتسب كل مرحلة بالوقت الذي تستغرقه فعلًا، لذا تُبقي مرحلةُ التضمين الطويلة الشريطَ منخفضًا حتى تقترب من نهايتها. أما «كل الفهرسة الجارية» في الأعلى فتجمع كل المشاريع التي تُفهرس الآن.</value></data>
+  <data name="LuOverallHintLabel" xml:space="preserve"><value>عن «كل الفهرسة الجارية»</value></data>
+  <data name="LuOverallHint" xml:space="preserve"><value>كل المشاريع التي تُفهرس الآن مجتمعةً: عدد مرات التشغيل، وتقدّمها المشترك (يُوزن كل تشغيل بحسب العمل الذي يتطلبه)، والوقت المتبقي حتى ينتهي آخرها، والملفات والنصوص والعمّال في جميعها. ولكل مشروع شريط «التشغيل كاملًا» الخاص بتشغيله على بطاقته.</value></data>
+  <data name="LuServerUse" xml:space="preserve"><value>الخادم</value></data>
+  <data name="LuHostCpuShort" xml:space="preserve"><value>المعالج المركزي {0}</value></data>
+  <data name="LuHostCpuHint" xml:space="preserve"><value>استخدام المعالج المركزي للحاسوب كله، وهو الرقم الذي تعرضه أداة مراقبة نظام التشغيل (تبويب الأداء في مدير المهام، أو مراقب النشاط، أو top).</value></data>
+  <data name="LuProcessCpuShort" xml:space="preserve"><value>ContextIndex {0}</value></data>
+  <data name="RunDeviceLabel" xml:space="preserve"><value>التضمين على</value></data>
+  <data name="RunDeviceHint" xml:space="preserve"><value>الجهاز الذي يعمل عليه نموذج التضمين لهذا المشروع وحِمله الآن. الحِمل حِمل الجهاز نفسه، تتقاسمه كل عمليات التشغيل والنماذج العاملة عليه؛ أما استخدام المعالج المركزي فيُقاس لعملية ContextIndex كلها (انظر سطر الخادم في الأعلى).</value></data>
+  <data name="RunNoEmbeddingModel" xml:space="preserve"><value>لا يوجد نموذج تضمين (البحث بالكلمات المفتاحية فقط)</value></data>
 </root>

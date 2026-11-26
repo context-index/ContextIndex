@@ -79,6 +79,24 @@ Au-dessus des tâches en cours, <span class="ci-ui">Toute l'indexation en cours<
 à partir du rythme observé pour chaque exécution ; la plus lente détermine l'estimation. Les totaux augmentent à mesure que les exécutions découvrent des fichiers : l'estimation est donc approximative au début. Les mêmes
 chiffres apparaissent sur les cartes des modèles d'embedding : [Utilisation en direct](./models-and-embeddings#live-usage).
 
+Sur la page d’indexation, le panneau affiche aussi les totaux de toutes les exécutions : <span class="ci-ui">Fichiers</span>, <span class="ci-ui">Embeddings</span> et les
+processus des étapes en cours (<span class="ci-ui">10 processus · 7 occupés</span>). Les administrateurs voient une ligne <span class="ci-ui">Serveur</span> avec l’utilisation du
+CPU de tout l’ordinateur (la valeur qu’affiche le moniteur du système d’exploitation, par exemple l’onglet Performance du Gestionnaire des
+tâches), la part du processus ContextIndex, chaque GPU avec sa charge et sa mémoire, et un lien vers le <span class="ci-ui">Moniteur système</span>. Le (i) à
+côté de <span class="ci-ui">Toute l'indexation en cours</span> et de <span class="ci-ui">Exécution complète</span> explique la différence : *Toute l’indexation en cours* réunit
+tous les projets en cours d’indexation, *Exécution complète* est l’exécution d’un projet avec toutes ses étapes.
+
+Chaque projet en cours est une carte à part avec une bande de couleur sur le côté, pour distinguer plusieurs exécutions d’un coup d’œil.
+L’en-tête d’une carte a deux lignes : le projet avec son étape actuelle sous forme de puce avec une icône, puis les compteurs libellés
+(<span class="ci-ui">Fichiers</span>, <span class="ci-ui">Embeddings</span>, les processus, les erreurs). Les administrateurs voient une troisième ligne <span class="ci-ui">Embedding sur</span> avec
+l’appareil du modèle d’embedding du projet et sa charge (la charge d’un GPU est celle de l’appareil, partagée avec toutes les exécutions et
+tous les modèles qui l’utilisent). Chaque ligne d’étape a son icône et son nombre de processus (<span class="ci-ui">8 processus</span> ; l’infobulle indique
+combien sont occupés). Tant que des fichiers sont encore analysés, l’étape d’embedding affiche le nombre final estimé de textes
+(<span class="ci-ui">14 435 / ≈ 490 000 textes</span>, d’après les textes par fichier traité jusqu’ici ; exact dès que tous les fichiers sont traités) et mesure
+sa barre et le temps restant par rapport à lui. La partie plus claire de la barre d’embedding correspond aux vecteurs calculés mais pas
+encore écrits : la barre avance à chaque lot ; l’analyse du code indique quel analyseur travaille sur quel dossier (<span class="ci-ui">en cours : …</span>) et
+compte les passes d’analyseurs (chaque analyseur une fois par dossier source).
+
 <Screenshot
   name="indexing/all-running"
   alt="Indexation en cours avec la barre de toute l'indexation en cours au-dessus de l'exécution"

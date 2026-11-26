@@ -44,7 +44,10 @@ public static class IndexProgressText
             // A step without a count (finding mentions, building the vector index) shows no "0 references".
             if (stage.Total is not null || stage.Step is not (IndexStageSteps.Mentions or IndexStageSteps.BuildingIndex))
                 text.Append(CultureInfo.InvariantCulture, $" {stage.Done}").Append(stage.Total is { } t ? "/" + t.ToString(CultureInfo.InvariantCulture) : "").Append(' ').Append(stage.Unit);
+            // While earlier stages still find work: the total the stage will most likely reach.
+            if (stage.EstimatedTotal is { } estimate && active) text.Append(CultureInfo.InvariantCulture, $" (~{estimate} expected)");
             if (percent is { } shown) text.Append(CultureInfo.InvariantCulture, $" ({shown:0.0} %)");
+            if (stage.WorkerCount > 0) text.Append(CultureInfo.InvariantCulture, $"  {stage.WorkerCount} {(stage.WorkerCount == 1 ? "worker" : "workers")}");
             if (stage.Step is { } step) text.Append("  ").Append(StepText(step));
             // A rate and a time left only where they mean something: the stage works on a known total.
             if (stage.PerSecond is { } rate && active && stage.Total is > 0) text.Append(CultureInfo.InvariantCulture, $"  {rate:0.#}/s");

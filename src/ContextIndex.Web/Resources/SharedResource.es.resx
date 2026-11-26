@@ -6243,4 +6243,29 @@
   <data name="StageCountOf_texts" xml:space="preserve"><value>{0} / {1, plural, one {# texto} other {# textos}}</value></data>
   <data name="StageCount_indexes" xml:space="preserve"><value>{0, plural, one {# índice} other {# índices}}</value></data>
   <data name="StageCountOf_indexes" xml:space="preserve"><value>{0} / {1, plural, one {# índice} other {# índices}}</value></data>
+  <data name="RunFilesLabel" xml:space="preserve"><value>Archivos</value></data>
+  <data name="RunEmbeddingsLabel" xml:space="preserve"><value>Embeddings</value></data>
+  <data name="WorkersCount" xml:space="preserve"><value>{0, plural, one {# trabajador} other {# trabajadores}}</value></data>
+  <data name="WorkersBusy" xml:space="preserve"><value>{0} ocupados</value></data>
+  <data name="RunWorkersHint" xml:space="preserve"><value>{0} trabajadores de las etapas en curso, {1} de ellos ocupados (los demás esperan trabajo): los trabajadores de análisis leen y analizan archivos en la CPU, las sesiones de embedding calculan vectores en su dispositivo.</value></data>
+  <data name="EstimatedTotalHint" xml:space="preserve"><value>Unos {0} previstos: estimación a partir de los textos de los archivos procesados hasta ahora ({1} encontrados hasta ahora); exacto cuando se procesen todos los archivos.</value></data>
+  <data name="EmbeddingsTotalHint" xml:space="preserve"><value>Textos que necesitan un vector en esta ejecución (textos distintos sin vector del modelo de embedding): hechos / en total.</value></data>
+  <data name="StageCountOfEstimated_texts" xml:space="preserve"><value>{0} / ≈ {1, plural, one {# texto} other {# textos}}</value></data>
+  <data name="StageCountHint_corpus" xml:space="preserve"><value>Ejecuciones de analizadores: cada analizador de código (por ejemplo el modelo semántico de C# o el grafo de llamadas) se ejecuta una vez por carpeta de origen ({0} en total).</value></data>
+  <data name="StageWorkersHint_parse" xml:space="preserve"><value>{0} trabajadores leen y analizan archivos a la vez (hilos de CPU); {1} ocupados ahora.</value></data>
+  <data name="StageWorkersHint_embed" xml:space="preserve"><value>{0} sesiones del modelo calculan vectores a la vez, cada una en su dispositivo; {1} ocupadas ahora.</value></data>
+  <data name="StageWorkersHint" xml:space="preserve"><value>{0} trabajadores; {1} ocupados ahora.</value></data>
+  <data name="ComputedAhead" xml:space="preserve"><value>+{0} calculados, escribiéndose</value></data>
+  <data name="StageNow" xml:space="preserve"><value>ahora: {0}</value></data>
+  <data name="WholeRunHintLabel" xml:space="preserve"><value>Acerca de «Ejecución completa»</value></data>
+  <data name="WholeRunHint" xml:space="preserve"><value>Esta ejecución de este proyecto, todas sus etapas juntas, de principio a fin. Cada etapa cuenta con el tiempo que realmente tarda, así que una etapa de embedding larga mantiene baja la barra hasta acercarse a su final. «Toda la indexación en curso», arriba, reúne todos los proyectos que se están indexando.</value></data>
+  <data name="LuOverallHintLabel" xml:space="preserve"><value>Acerca de «Toda la indexación en curso»</value></data>
+  <data name="LuOverallHint" xml:space="preserve"><value>Todos los proyectos que se están indexando, juntos: cuántas ejecuciones, su progreso conjunto (cada ejecución ponderada por el trabajo que requiere), el tiempo hasta que termine la última, y los archivos, textos y trabajadores de todas. La ejecución de cada proyecto tiene su barra «Ejecución completa» en su tarjeta.</value></data>
+  <data name="LuServerUse" xml:space="preserve"><value>Servidor</value></data>
+  <data name="LuHostCpuShort" xml:space="preserve"><value>CPU {0}</value></data>
+  <data name="LuHostCpuHint" xml:space="preserve"><value>El uso de CPU de todo el equipo: la cifra que muestra el monitor del sistema operativo (pestaña Rendimiento del Administrador de tareas, Monitor de Actividad, top).</value></data>
+  <data name="LuProcessCpuShort" xml:space="preserve"><value>ContextIndex {0}</value></data>
+  <data name="RunDeviceLabel" xml:space="preserve"><value>Embedding en</value></data>
+  <data name="RunDeviceHint" xml:space="preserve"><value>El dispositivo en el que se ejecuta el modelo de embedding de este proyecto y su carga en este momento. La carga es la del propio dispositivo, compartida con todas las ejecuciones y modelos que lo usan; el uso de CPU se mide para todo el proceso de ContextIndex (consulta la línea del servidor arriba).</value></data>
+  <data name="RunNoEmbeddingModel" xml:space="preserve"><value>Sin modelo de embedding (solo búsqueda por palabras clave)</value></data>
 </root>

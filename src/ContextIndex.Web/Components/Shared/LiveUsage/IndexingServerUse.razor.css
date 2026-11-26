@@ -1,0 +1,14 @@
+/* One line of a fixed height: label, the items (ellipsis), the link to the system monitor at the end. */
+.ci-isu { display: grid; grid-template-columns: max-content minmax(0, 1fr) max-content; align-items: center; column-gap: 12px; height: 22px;
+    min-width: 0; font-size: var(--ci-text-sm); font-variant-numeric: tabular-nums; }
+.ci-isu-label { font-weight: 600; white-space: nowrap; }
+.ci-isu-items { display: flex; align-items: center; gap: 16px; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
+    color: var(--ci-text-2, inherit); }
+/* Each item takes its direction from its own text (Arabic words, or "ContextIndex 23 %"), so the figures stay next to their words. */
+.ci-isu-item { display: inline-flex; align-items: center; gap: 6px; flex: none; unicode-bidi: plaintext; }
+.ci-isu-item ::deep .ci-icon { color: var(--ci-text-muted); }
+.ci-isu-link { white-space: nowrap; }
+@media (max-width: 640px) {
+    .ci-isu { grid-template-columns: minmax(0, 1fr) max-content; grid-template-rows: 20px 20px; height: auto; row-gap: 2px; }
+    .ci-isu-items { grid-column: 1 / -1; grid-row: 2; }
+}

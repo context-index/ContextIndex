@@ -8,21 +8,53 @@
 }
 .ci-progress-view + .ci-progress-view { border-top: 1px solid var(--ci-border-subtle); }
 
-/* Head line: title (project, phase), counters, percent, buttons. */
+/* A run as a card of its own (the indexing page): a border and an accent stripe on the start side in the run's colour (RunAccents), so
+   several runs are told apart at a glance; the colour also tints the current-stage chip. A finished run keeps a neutral stripe. */
+.ci-progress-card {
+    --ci-run-accent: var(--ci-border-strong);
+    padding: 12px 16px 10px; border: 1px solid var(--ci-border-subtle); border-inline-start: 4px solid var(--ci-run-accent);
+    border-radius: var(--ci-radius-lg); background: var(--ci-surface);
+}
+.ci-progress-card + .ci-progress-card { border-top: 1px solid var(--ci-border-subtle); }
+.ci-run-accent-0 { --ci-run-accent: var(--ci-chart-1); }
+.ci-run-accent-1 { --ci-run-accent: var(--ci-chart-2); }
+.ci-run-accent-2 { --ci-run-accent: var(--ci-chart-3); }
+.ci-run-accent-3 { --ci-run-accent: var(--ci-chart-4); }
+.ci-progress-card.is-finished { --ci-run-accent: var(--ci-border-strong); }
+
+/* Head, line 1: the project, the current stage (chip with its icon) or the outcome, the percent, the buttons. */
 .ci-progress-line {
     display: grid; align-items: center; column-gap: 12px; row-gap: 4px; font-size: var(--ci-text-md);
-    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) 6.5ch max-content;
-    grid-template-areas: "title counts percent actions";
+    grid-template-columns: fit-content(45%) minmax(0, 1fr) 6.5ch max-content;
+    grid-template-areas: "title phase percent actions";
     grid-template-rows: 30px;
 }
-.ci-progress-title { grid-area: title; display: flex; align-items: center; gap: 10px; min-width: 0; overflow: hidden; white-space: nowrap; }
-/* The project name keeps its width (at most 45 % of the title), the phase takes the rest: a longer phase never moves the name or the mark. */
-.ci-progress-project { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 0 0 auto; max-width: 45%; }
-.ci-progress-phase { display: flex; align-items: center; gap: 8px; flex: 1 1 0; min-width: 0; color: var(--ci-info-text); font-weight: 500; }
+.ci-progress-title { grid-area: title; display: flex; align-items: center; min-width: 0; overflow: hidden; white-space: nowrap; }
+.ci-progress-project { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.ci-progress-phase { grid-area: phase; display: flex; align-items: center; gap: 8px; min-width: 0; overflow: hidden; }
 .ci-progress-phase ::deep .ci-logo-progress { flex: none; }
-.ci-progress-phase-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; flex: 1 1 0; }
-.ci-progress-counts { grid-area: counts; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ci-progress-chip {
+    display: inline-flex; align-items: center; gap: 6px; min-width: 0; max-width: 100%; height: 24px; padding: 0 10px; border-radius: 99px;
+    font-size: var(--ci-text-sm); font-weight: 600; color: var(--ci-info-text);
+    background: var(--ci-info-soft); border: 1px solid color-mix(in srgb, var(--ci-run-accent, var(--ci-info)) 55%, transparent);
+}
+.ci-progress-chip ::deep .ci-icon { flex: none; }
+.ci-progress-phase-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
 .ci-progress-percent { grid-area: percent; text-align: end; white-space: nowrap; }
+
+/* Head, line 2: the run's counters, each labelled with its icon (files, embeddings, workers, errors); one line of a fixed height, each item
+   keeps its slot. Line 3 (the indexing page): what the run uses. */
+.ci-progress-counts {
+    display: grid; align-items: center; column-gap: 18px; height: 22px; min-width: 0; overflow: hidden; white-space: nowrap;
+    grid-template-columns: minmax(0, 15rem) minmax(0, 20rem) minmax(0, 9rem) minmax(0, 1fr);
+    font-size: var(--ci-text-sm); color: var(--ci-text-2, inherit);
+}
+.ci-pc { display: flex; align-items: center; gap: 6px; min-width: 0; overflow: hidden; height: 20px; }
+.ci-pc ::deep .ci-icon { flex: none; color: var(--ci-text-muted); }
+.ci-pc-label { color: var(--ci-text-muted); }
+.ci-pc-value { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.ci-pc-errors, .ci-pc-errors ::deep .ci-icon { color: var(--ci-warning-text, var(--ci-text-muted)); }
+.ci-progress-resources { height: 22px; min-width: 0; overflow: hidden; }
 .ci-progress-actions { grid-area: actions; display: flex; align-items: center; justify-content: flex-end; gap: 8px; white-space: nowrap; }
 .ci-progress-file {
     font-family: var(--ci-font-mono); font-size: 11.5px; line-height: 16px; height: 16px; color: var(--ci-text-muted);
@@ -35,13 +67,17 @@
 .ci-stage-total { padding-bottom: 8px; border-bottom: 1px solid var(--ci-border-subtle); }
 .ci-stage-head {
     display: grid; align-items: center; column-gap: 10px; font-size: var(--ci-text-sm); line-height: 20px;
-    grid-template-columns: 16px minmax(0, 10.5rem) minmax(0, 8rem) minmax(0, 15rem) 6.5ch 9ch minmax(0, 11rem) minmax(0, 1fr);
-    grid-template-areas: "mark name state count pct rate time detail";
+    grid-template-columns: 16px minmax(0, 12rem) minmax(0, 8rem) minmax(0, 15rem) 6.5ch 9ch minmax(0, 7rem) minmax(0, 11rem) minmax(0, 1fr);
+    grid-template-areas: "mark name state count pct rate workers time detail";
     grid-template-rows: 20px;
 }
 .ci-stage-head > * { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; height: 20px; }
 .ci-stage-mark { grid-area: mark; display: inline-flex; align-items: center; justify-content: center; width: 16px; color: var(--ci-text-muted); }
-.ci-stage-name { grid-area: name; font-weight: 600; }
+.ci-stage-name { grid-area: name; font-weight: 600; display: flex; align-items: center; gap: 6px; }
+.ci-stage-name ::deep .ci-stage-icon { flex: none; color: var(--ci-text-muted); }
+.ci-stage-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.ci-stage-name ::deep .ci-infohint { flex: none; display: inline-flex; }
+.ci-stage-workers { grid-area: workers; font-size: 12px; }
 .ci-stage-state { grid-area: state; font-size: 11.5px; color: var(--ci-text-muted); }
 .ci-stage-count { grid-area: count; color: var(--ci-text-2, inherit); }
 .ci-stage-pct { grid-area: pct; text-align: end; }
@@ -63,6 +99,8 @@
 .ci-tab-hidden .ci-stage-mark-running .ci-stage-dot { animation-play-state: paused; }
 .ci-rm .ci-stage-mark-running .ci-stage-dot { animation: none; }
 .ci-stage:is([data-state="pending"], [data-state="skipped"], [data-state="not-recorded"]) .ci-stage-name { color: var(--ci-text-muted); font-weight: 500; }
+.ci-stage-mark-running ~ .ci-stage-name ::deep .ci-stage-icon { color: var(--ci-info-text); }
+.ci-stage-mark-done ~ .ci-stage-name ::deep .ci-stage-icon { color: var(--ci-success-text, var(--ci-text-muted)); }
 .ci-stage:is([data-state="pending"], [data-state="skipped"], [data-state="not-recorded"]) ::deep .ci-progress { opacity: .6; }
 .ci-stage-mark-not-recorded .ci-stage-dot { border-style: dashed; }
 
@@ -76,27 +114,68 @@
 
 /* Medium and narrow cards: three fixed lines per stage (name, state and percent; count and rate; time left or duration and the detail), and
    the head line on three fixed lines (title and percent; counters; buttons). */
+/* Medium cards (a laptop screen): two fixed lines per stage, the counts on the first, the time, the workers and the detail (the widest
+   text: prepared batches, steps, notes) on the second, so nothing is squeezed to nothing. */
+@container ci-progress (max-width: 1300px) {
+    .ci-stage-head {
+        grid-template-columns: 16px minmax(0, 13rem) minmax(0, 8rem) minmax(0, 1fr) 6.5ch 9ch;
+        grid-template-areas:
+            "mark name state   count  pct    rate"
+            ".    time workers detail detail detail";
+        grid-template-rows: 20px 16px;
+        row-gap: 1px;
+    }
+    .ci-stage-time, .ci-stage-detail, .ci-stage-workers { height: 16px; line-height: 16px; font-size: 11.5px; }
+    .ci-stage-workers { text-align: start; }
+}
+
 @container ci-progress (max-width: 760px) {
     .ci-stage-head {
         grid-template-columns: 16px minmax(0, 1fr) minmax(0, 7rem) 8ch;
         grid-template-areas:
-            "mark name   state  pct"
-            ".    count  count  rate"
-            ".    time   detail detail";
+            "mark name   state   pct"
+            ".    count  workers rate"
+            ".    time   detail  detail";
         grid-template-rows: 20px 18px 16px;
         row-gap: 1px;
     }
-    .ci-stage-count, .ci-stage-rate { height: 18px; line-height: 18px; font-size: 12px; }
+    .ci-stage-count, .ci-stage-rate, .ci-stage-workers { height: 18px; line-height: 18px; font-size: 12px; }
+    .ci-stage-workers { text-align: end; }
     .ci-stage-time, .ci-stage-detail { height: 16px; line-height: 16px; font-size: 11.5px; }
     .ci-stage-state { text-align: end; }
     .ci-progress-line {
         grid-template-columns: minmax(0, 1fr) 6.5ch;
-        grid-template-areas: "title percent" "counts counts" "actions actions";
-        grid-template-rows: 30px 22px 30px;
+        grid-template-areas: "title percent" "phase phase" "actions actions";
+        grid-template-rows: 26px 28px 30px;
     }
     .ci-progress-actions { justify-content: flex-start; }
+    /* The counters on two fixed lines of two slots each (files, embeddings; workers, errors). */
+    .ci-progress-counts {
+        display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: 20px 20px; height: auto; row-gap: 2px;
+        column-gap: 12px; font-size: 12.5px;
+    }
+    .ci-progress-resources { height: auto; }
     .ci-worker-list { grid-template-columns: minmax(0, 7rem) minmax(60px, 1fr) minmax(0, 8rem); padding-inline-start: 8px; }
     .ci-worker-current { grid-column: 2 / -1; }
+}
+
+/* Phone width: four fixed lines per stage (the name and the percent; the count and the rate; the state and the workers; the time and the
+   detail), and the counters of the head without their words (the icons stay; the words remain for screen readers and in the tooltip). */
+@container ci-progress (max-width: 520px) {
+    .ci-stage-head {
+        grid-template-columns: 16px minmax(0, 1fr) minmax(0, 1fr) 7ch;
+        grid-template-areas:
+            "mark name  name    pct"
+            ".    count count   rate"
+            ".    state workers workers"
+            ".    time  detail  detail";
+        grid-template-rows: 20px 18px 16px 16px;
+    }
+    .ci-stage-state { text-align: start; height: 16px; line-height: 16px; }
+    .ci-pc-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+}
+@media (max-width: 640px) {
+    .ci-progress-card { padding: 10px 12px 8px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

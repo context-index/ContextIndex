@@ -66,7 +66,7 @@ internal sealed class RunState
     public StageMeter Write { get; } = new(IndexStages.Write, IndexStages.UnitOf(IndexStages.Write));
     public StageMeter Corpus { get; } = new(IndexStages.Corpus, IndexStages.UnitOf(IndexStages.Corpus));
     public StageMeter Link { get; } = new(IndexStages.Link, IndexStages.UnitOf(IndexStages.Link));
-    public StageMeter Embed { get; } = new(IndexStages.Embed, IndexStages.UnitOf(IndexStages.Embed));
+    public StageMeter Embed { get; } = new(IndexStages.Embed, IndexStages.UnitOf(IndexStages.Embed)) { WorkersRunAhead = true };
     public StageMeter VectorIndex { get; } = new(IndexStages.VectorIndex, IndexStages.UnitOf(IndexStages.VectorIndex));
 
     /// <summary>The stages in the pipeline's order (<see cref="IndexStages.All"/>).</summary>
@@ -216,10 +216,39 @@ internal sealed class RunState
 
     private IReadOnlyList<IndexStageProgress> StageSnapshots(out double? overall, out double? eta)
     {
+        EstimateEmbedTotal();
         var stages = Stages.Select(s => s.Snapshot()).ToList();
         overall = IndexStageWeights.Overall(stages);
         eta = IndexStageWeights.Eta(stages);
         return stages;
+    }
+
+    // Files processed when the embedding stage started (-1: not started yet when last looked): the texts per file since then scale the
+    // embedding total to the files still to process.
+    private long filesAtEmbedStart = -1;
+
+    /// <summary>
+    /// While the files are still parsed and written, the embedding stage's total only counts the texts found so far: it gets an estimate of
+    /// its final total (<see cref="IndexStageEstimates.EmbedTotal"/>) once the scan knows every file, so its bar, percent and time left are
+    /// measured against the whole run's texts from early on instead of a total that keeps growing.
+    /// </summary>
+    private void EstimateEmbedTotal()
+    {
+        var embedState = Embed.State;
+        if (embedState is IndexStageStates.Pending)
+        {
+            Interlocked.Exchange(ref filesAtEmbedStart, -1);
+            return;
+        }
+        var processed = Parse.Done;
+        Interlocked.CompareExchange(ref filesAtEmbedStart, processed, -1);
+        long? estimate = null;
+        if (embedState is IndexStageStates.Running or IndexStageStates.Waiting && Scan.State is IndexStageStates.Done
+            && Parse.State is not (IndexStageStates.Done or IndexStageStates.Skipped) && Embed.Total is { } texts && Parse.Total is { } files)
+        {
+            estimate = IndexStageEstimates.EmbedTotal(texts, Embed.TotalAtStart ?? 0, Interlocked.Read(ref filesAtEmbedStart), processed, files);
+        }
+        Embed.SetEstimatedTotal(estimate);
     }
 
     public void Diagnostic(Guid? sourceId, string? path, string stage, string? component, DiagnosticSeverity severity, string message,

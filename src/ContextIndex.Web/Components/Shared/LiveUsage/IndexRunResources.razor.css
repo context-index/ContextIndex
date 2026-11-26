@@ -1,0 +1,6 @@
+/* One line of a fixed height: label, device mark, load (ellipsis, tooltip). */
+.ci-run-res { display: flex; align-items: center; gap: 8px; height: 22px; min-width: 0; overflow: hidden; white-space: nowrap;
+    font-size: var(--ci-text-sm); font-variant-numeric: tabular-nums; }
+.ci-run-res-label { color: var(--ci-text-muted); flex: none; }
+.ci-run-res ::deep .ci-ldm { flex: none; }
+.ci-run-res-load { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ci-text-2, inherit); unicode-bidi: plaintext; }

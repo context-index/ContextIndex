@@ -79,6 +79,23 @@ e il tempo rimanente (<span class="ci-ui">circa … rimanenti</span>, <span clas
 in base alla velocità di ciascuna esecuzione fino a quel momento; a determinarlo è l'esecuzione più lenta. I totali aumentano man mano che vengono rilevati file, quindi all'inizio la stima è approssimativa. Gli stessi
 dati compaiono nelle schede dei modelli di embedding: [Utilizzo in tempo reale](./models-and-embeddings#live-usage).
 
+Nella pagina di indicizzazione il pannello mostra anche i totali di tutte le esecuzioni: <span class="ci-ui">File</span>, <span class="ci-ui">Embedding</span> e i worker
+delle fasi in corso (<span class="ci-ui">10 worker · 7 occupati</span>). Gli amministratori vedono una riga <span class="ci-ui">Server</span> con l’uso della CPU dell’intero
+computer (il valore mostrato dal monitor del sistema operativo, ad esempio la scheda Prestazioni di Gestione attività), la quota del
+processo ContextIndex, ogni GPU con carico e memoria e un collegamento al <span class="ci-ui">Monitor di sistema</span>. La (i) accanto a
+<span class="ci-ui">Tutta l'indicizzazione in corso</span> e a <span class="ci-ui">Esecuzione completa</span> spiega la differenza: *Tutta l’indicizzazione in corso* riunisce tutti
+i progetti in indicizzazione, *Esecuzione completa* è l’esecuzione di un progetto con tutte le sue fasi.
+
+Ogni progetto in corso è una scheda a sé con una striscia colorata sul lato, così distingui più esecuzioni a colpo d’occhio. L’intestazione
+di una scheda ha due righe: il progetto con la fase attuale come etichetta con icona, poi i contatori con le loro etichette (<span class="ci-ui">File</span>,
+<span class="ci-ui">Embedding</span>, i worker, gli errori). Gli amministratori vedono una terza riga <span class="ci-ui">Embedding su</span> con il dispositivo del modello di
+embedding del progetto e il suo carico (il carico di una GPU è quello del dispositivo, condiviso con ogni esecuzione e modello che lo usa).
+Ogni riga di fase ha la sua icona e il numero dei suoi worker (<span class="ci-ui">8 worker</span>; il suggerimento dice quanti sono occupati). Finché si
+analizzano ancora file, la fase di embedding mostra il numero finale stimato di testi (<span class="ci-ui">14.435 / ≈ 490.000 testi</span>, dai testi per file
+elaborato finora; esatto quando ogni file è elaborato) e misura barra e tempo rimanente rispetto a esso. La parte più chiara della barra di
+embedding sono i vettori calcolati ma non ancora scritti, così la barra avanza a ogni lotto; l’analisi del codice dice quale analizzatore
+lavora su quale cartella (<span class="ci-ui">ora: …</span>) e conta le esecuzioni degli analizzatori (ogni analizzatore una volta per cartella sorgente).
+
 <Screenshot
   name="indexing/all-running"
   alt="Indicizzazione in corso con la barra di tutta l'indicizzazione in corso sopra l'esecuzione"
