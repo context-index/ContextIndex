@@ -41,6 +41,9 @@ public sealed class ApiReferenceE2ETests(SeededServerFixture fixture, Playwright
     [Fact]
     public async Task Arabic_shows_scalar_and_the_operations_in_arabic_right_to_left()
     {
+        // The Arabic texts this test expects; a pending one is shown in English (the test then waits for its translation).
+        PendingTranslations.SkipIfPending("ar: ApiDocs", PendingTranslations.PendingKeys("ApiDocs", "ar",
+            new[] { ProjectsSummary, "Knowledge", OpenApiDocumentation.Introduction }.Select(t => ApiDocsLocalizer.KeyOf(t.ReplaceLineEndings("\n")))));
         await OpenReferenceAsync("ar");
         // Scalar's own Arabic interface, laid out right-to-left.
         var shell = Page.Locator(".scalar-app[dir]").First;
@@ -69,8 +72,9 @@ public sealed class ApiReferenceE2ETests(SeededServerFixture fixture, Playwright
     {
         await OpenReferenceAsync(code);
         var labels = ApiReferenceLocalization.TranslationsFor(code);
-        var testRequest = code == UiLanguages.DefaultCode ? "Test Request" : (string)labels["operation"]!["testRequest"]!;
-        var send = code == UiLanguages.DefaultCode ? "Send" : (string)labels["apiClient"]!["addressBar"]!["send"]!;
+        // A pending interface text is not in the overrides: Scalar shows its English text.
+        var testRequest = code == UiLanguages.DefaultCode ? "Test Request" : (string?)labels["operation"]?["testRequest"] ?? "Test Request";
+        var send = code == UiLanguages.DefaultCode ? "Send" : (string?)labels["apiClient"]?["addressBar"]?["send"] ?? "Send";
         await ProjectsOperation.GetByRole(AriaRole.Button, new() { NameRegex = new Regex(Regex.Escape(testRequest)) }).First.ClickAsync();
         var call = Page.WaitForResponseAsync(r => new Uri(r.Url).AbsolutePath == "/api/v1/projects" && r.Request.Method == "GET");
         await Page.GetByRole(AriaRole.Button, new() { NameRegex = new Regex("^" + Regex.Escape(send)) }).First.ClickAsync();

@@ -110,7 +110,7 @@ internal static partial class ApiReferenceGenerator
     {
         public string this[string english] => FixedTextSet.Contains(english)
             ? ApiDocsLocalizer.Shared.Translate(english, culture)
-            : throw new InvalidOperationException($"'{english}' is not one of ApiReferenceGenerator.FixedTexts: add it there and to every ApiDocs.<code>.resx.");
+            : throw new InvalidOperationException($"'{english}' is not one of ApiReferenceGenerator.FixedTexts: add it there and to ApiDocs.resx (English; the other languages get it in the pre-public translation pass).");
 
         public string Format(string english, params object[] arguments) => string.Format(CultureInfo.InvariantCulture, this[english], arguments);
 

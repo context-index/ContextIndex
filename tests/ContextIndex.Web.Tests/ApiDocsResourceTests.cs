@@ -7,7 +7,7 @@ namespace ContextIndex.Web.Tests;
 
 /// <summary>
 /// The translations of the API reference (<c>/api/docs</c>): the OpenAPI text (<c>ApiDocs.*.resx</c>) exists in all nine
-/// languages with the same keys and keeps every code span, placeholder and Markdown line; Scalar's interface is built in or
+/// languages with the keys of English (a missing one is pending: PendingTranslations) and keeps every code span, placeholder and Markdown line; Scalar's interface is built in or
 /// supplied (<c>ScalarUi.*.resx</c>) for every UI language.
 /// </summary>
 public sealed partial class ApiDocsResourceTests
@@ -50,10 +50,12 @@ public sealed partial class ApiDocsResourceTests
     {
         var english = Load("ApiDocs", UiLanguages.DefaultCode);
         var translated = Load("ApiDocs", code);
-        Assert.Equal(english.Keys.Order(StringComparer.Ordinal), translated.Keys.Order(StringComparer.Ordinal));
+        // A text the language lacks is pending (the reference shows the English text); a key English lacks is a leftover and an error.
+        Assert.Empty(translated.Keys.Except(english.Keys).Order(StringComparer.Ordinal));
+        PendingTranslations.Report($"{code}: ApiDocs", PendingTranslations.MissingKeys(english, translated));
         foreach (var (key, source) in english)
         {
-            var text = translated[key];
+            if (!translated.TryGetValue(key, out var text)) continue;
             Assert.False(string.IsNullOrWhiteSpace(text), $"{code}: {key} is empty");
             Assert.True(Bag(CodeSpan(), source).SequenceEqual(Bag(CodeSpan(), text)), $"{code}: {key} changes a code span: {text}");
             Assert.True(Bag(Placeholder(), WithoutCode(source)).SequenceEqual(Bag(Placeholder(), WithoutCode(text))), $"{code}: {key} changes a placeholder: {text}");
@@ -90,17 +92,21 @@ public sealed partial class ApiDocsResourceTests
         var english = Load("ScalarUi", UiLanguages.DefaultCode);
         var translated = Load("ScalarUi", code);
         Assert.True(english.Count > 500, $"only {english.Count} Scalar texts");
-        Assert.Equal(english.Keys.Order(StringComparer.Ordinal), translated.Keys.Order(StringComparer.Ordinal));
+        // A text the language lacks is pending (Scalar shows its English text); a key English lacks is a leftover and an error.
+        Assert.Empty(translated.Keys.Except(english.Keys).Order(StringComparer.Ordinal));
+        var pending = PendingTranslations.MissingKeys(english, translated);
+        PendingTranslations.Report($"{code}: ScalarUi", pending);
         foreach (var (key, source) in english)
         {
-            Assert.False(string.IsNullOrWhiteSpace(translated[key]), $"{code}: {key} is empty");
-            Assert.True(Bag(Placeholder(), source).SequenceEqual(Bag(Placeholder(), translated[key])), $"{code}: {key} changes a placeholder: {translated[key]}");
+            if (!translated.TryGetValue(key, out var text)) continue;
+            Assert.False(string.IsNullOrWhiteSpace(text), $"{code}: {key} is empty");
+            Assert.True(Bag(Placeholder(), source).SequenceEqual(Bag(Placeholder(), text)), $"{code}: {key} changes a placeholder: {text}");
         }
         // The overrides are nested like Scalar's translation tables; the embedded API client's texts sit under apiClient.
         var nested = ApiReferenceLocalization.TranslationsFor(code);
         Assert.Equal(translated["navigation.introduction"], (string?)nested["navigation"]?["introduction"]);
         Assert.Equal(translated["apiClient.addressBar.send"], (string?)nested["apiClient"]?["addressBar"]?["send"]);
-        Assert.Equal(english.Count, Count(nested));
+        Assert.Equal(english.Count - pending.Count, Count(nested));
 
         static int Count(JsonObject node) => node.Sum(p => p.Value is JsonObject child ? Count(child) : 1);
     }

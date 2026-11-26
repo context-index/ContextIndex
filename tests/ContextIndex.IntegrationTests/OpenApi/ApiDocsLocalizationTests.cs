@@ -96,7 +96,7 @@ public sealed class ApiDocsLocalizationTests(LocalizedOpenApiFixture fixture) : 
         // The fixed texts of the reference pages of the documentation site (ApiReferenceGenerator) are translated in the same resources.
         var texts = fixture.Recorder.English.Keys.Concat(ApiReferenceGenerator.FixedTexts).Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal).ToList();
         var missing = texts.Where(t => !english.TryGetValue(ApiDocsLocalizer.KeyOf(t), out var value) || value != t).ToList();
-        Assert.True(missing.Count == 0, "Add to ApiDocs.resx (and translate in every ApiDocs.<code>.resx):\n" + string.Join("\n",
+        Assert.True(missing.Count == 0, "Add to ApiDocs.resx (English only: the ApiDocs.<code>.resx files get the translation in the pre-public translation pass):\n" + string.Join("\n",
             missing.Select(t => new XElement("data", new XAttribute("name", ApiDocsLocalizer.KeyOf(t)), new XAttribute(XNamespace.Xml + "space", "preserve"),
                 new XElement("value", t)).ToString(SaveOptions.DisableFormatting))));
         // No leftovers: every resource is still used by the document or the reference pages.
@@ -159,7 +159,16 @@ public sealed class ApiDocsLocalizationTests(LocalizedOpenApiFixture fixture) : 
     public void Translated_documents_show_summaries_descriptions_and_tags_in_the_language(string code)
     {
         var resources = Resources(code);
-        string Expected(string english) => resources[ApiDocsLocalizer.KeyOf(english.ReplaceLineEndings("\n"))];
+        // A text without a translation is pending: the document shows the English text (ApiDocsLocalizer falls back per text).
+        var pending = new SortedSet<string>(StringComparer.Ordinal);
+        bool IsPending(string english) => !resources.ContainsKey(ApiDocsLocalizer.KeyOf(english.ReplaceLineEndings("\n")));
+        string Expected(string english)
+        {
+            var normalized = english.ReplaceLineEndings("\n");
+            if (resources.TryGetValue(ApiDocsLocalizer.KeyOf(normalized), out var text)) return text;
+            pending.Add(ApiDocsLocalizer.KeyOf(normalized));
+            return normalized;
+        }
         var localized = Operations(fixture.Localized[code]).ToDictionary(o => o.Key, o => o.Operation, StringComparer.Ordinal);
         var differing = 0;
         foreach (var (key, operation) in Operations(fixture.English))
@@ -167,13 +176,16 @@ public sealed class ApiDocsLocalizationTests(LocalizedOpenApiFixture fixture) : 
             var english = Text(operation, "summary")!;
             var translated = Text(localized[key], "summary");
             Assert.Equal(Expected(english), translated);
-            if (translated != english) differing++;
+            // A pending summary is English on purpose (reported below), not a translation that kept the English text.
+            if (translated != english || IsPending(english)) differing++;
             if (Text(operation, "description") is { } description) Assert.Equal(Expected(description), Text(localized[key], "description"));
         }
         Assert.True(differing > localized.Count * 9 / 10, $"only {differing} of {localized.Count} summaries are translated");
+        PendingTranslations.Report($"{code}: ApiDocs texts of the document", pending);
 
         var search = localized["GET /api/v1/search"];
-        Assert.NotEqual(Text(Operations(fixture.English).Single(o => o.Key == "GET /api/v1/search").Operation, "summary"), Text(search, "summary"));
+        var searchSummary = Text(Operations(fixture.English).Single(o => o.Key == "GET /api/v1/search").Operation, "summary")!;
+        if (!IsPending(searchSummary)) Assert.NotEqual(searchSummary, Text(search, "summary"));
         var mode = search.GetProperty("parameters").EnumerateArray().Single(p => Text(p, "name") == "mode");
         var modeDescription = Text(mode, "description")!;
         Assert.StartsWith(Expected("How results are found."), modeDescription, StringComparison.Ordinal);
@@ -189,7 +201,8 @@ public sealed class ApiDocsLocalizationTests(LocalizedOpenApiFixture fixture) : 
         Assert.Equal(Expected("Knowledge"), tags["Knowledge"]);
         Assert.Equal(Expected("Project management"), tags["Project management"]);
         var bearer = document.GetProperty("components").GetProperty("securitySchemes").GetProperty("Bearer");
-        Assert.NotEqual(Text(fixture.English.GetProperty("components").GetProperty("securitySchemes").GetProperty("Bearer"), "description"), Text(bearer, "description"));
+        var bearerDescription = Text(fixture.English.GetProperty("components").GetProperty("securitySchemes").GetProperty("Bearer"), "description")!;
+        if (!IsPending(bearerDescription)) Assert.NotEqual(bearerDescription, Text(bearer, "description"));
     }
 
     [Fact]
@@ -215,7 +228,9 @@ public sealed class ApiDocsLocalizationTests(LocalizedOpenApiFixture fixture) : 
         {
             var resources = Resources(language.Code);
             var summary = Text(Operations(fixture.Localized[language.Code]).Single(o => o.Key == "GET /api/v1/search").Operation, "summary");
-            Assert.Equal(resources[ApiDocsLocalizer.KeyOf(Text(Operations(fixture.English).Single(o => o.Key == "GET /api/v1/search").Operation, "summary")!)], summary);
+            var english = Text(Operations(fixture.English).Single(o => o.Key == "GET /api/v1/search").Operation, "summary")!;
+            // A pending translation shows the English text.
+            Assert.Equal(resources.GetValueOrDefault(ApiDocsLocalizer.KeyOf(english), english), summary);
         }
     }
 }

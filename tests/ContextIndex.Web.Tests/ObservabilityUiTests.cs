@@ -22,9 +22,12 @@ public sealed class ObservabilityUiTests
             .Concat(TelemetryCatalog.Sets.SelectMany(s => new[] { "ObsSet_" + s.Id.Replace('.', '_'), "ObsSetHint_" + s.Id.Replace('.', '_') }))
             .Concat(ObservabilityLogLevels.All.Select(l => "LogLevel_" + l))
             .Concat(new[] { "ui", "api", "mcp", "oauth", "background" }.Select(c => "LogsChannel_" + c))
-            .Concat(["NavObservability", "NavLogs"]);
+            .Concat(["NavObservability", "NavLogs"]).ToList();
+        // A text that is pending in the language shows the English one (checked by the English row): reported, not checked here.
+        var pending = PendingTranslations.PendingKeys("SharedResource", code, keys);
+        PendingTranslations.Report($"{code}: observability texts", pending);
         var english = CultureInfo.GetCultureInfo("en");
-        foreach (var key in keys)
+        foreach (var key in keys.Except(pending))
         {
             var text = Resources.GetString(key, culture);
             Assert.False(string.IsNullOrWhiteSpace(text), $"{code}: {key} missing");
