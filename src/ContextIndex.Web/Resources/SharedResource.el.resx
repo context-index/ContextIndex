@@ -6268,4 +6268,68 @@
   <data name="RunDeviceLabel" xml:space="preserve"><value>Ενσωμάτωση σε</value></data>
   <data name="RunDeviceHint" xml:space="preserve"><value>Η συσκευή όπου εκτελείται το μοντέλο ενσωμάτωσης αυτού του έργου και το φορτίο της αυτή τη στιγμή. Το φορτίο είναι της ίδιας της συσκευής, κοινό για κάθε εκτέλεση και μοντέλο σε αυτή· η χρήση CPU μετριέται για ολόκληρη τη διεργασία ContextIndex (δείτε τη γραμμή διακομιστή επάνω).</value></data>
   <data name="RunNoEmbeddingModel" xml:space="preserve"><value>Χωρίς μοντέλο ενσωμάτωσης (μόνο αναζήτηση λέξεων-κλειδιών)</value></data>
+  <data name="ApiKeyMcpWrite" xml:space="preserve"><value>Τα εργαλεία MCP των πρόσθετων μπορούν να αλλάζουν δεδομένα (mcp:write)</value></data>
+  <data name="ApiKeyMcpWriteHint" xml:space="preserve"><value>Μόνο μέσω MCP και μόνο για εργαλεία MCP πρόσθετων που αλλάζουν δεδομένα (πρέπει να τα ενεργοποιήσει ένας διαχειριστής), στα έργα που μπορείτε να διαχειρίζεστε. Τα ενσωματωμένα εργαλεία MCP παραμένουν μόνο για ανάγνωση και κάθε κλήση καταγράφεται στον έλεγχο.</value></data>
+  <data name="OAuthScopeMcpWrite" xml:space="preserve"><value>αλλαγή δεδομένων στα έργα που διαχειρίζεστε μέσω εργαλείων MCP πρόσθετων</value></data>
+  <data name="OAuthConsentMcpWrite" xml:space="preserve"><value>Η εφαρμογή ζητά επίσης να αλλάζει δεδομένα: τα εργαλεία MCP των πρόσθετων μπορούν να δημιουργούν, να αλλάζουν ή να διαγράφουν περιεχόμενο εκ μέρους σας στα έργα που μπορείτε να διαχειρίζεστε. Κάθε κλήση καταγράφεται στο αρχείο ελέγχου. Εγκρίνετε μόνο εφαρμογές που εμπιστεύεστε.</value></data>
+  <data name="VectorSpacesTitle" xml:space="preserve"><value>Διανυσματικοί χώροι</value></data>
+  <data name="VectorSpacesHint" xml:space="preserve"><value>Αλλάξτε το μοντέλο ενσωμάτωσης ενός έργου χωρίς διακοπή: ένας νέος διανυσματικός χώρος δημιουργείται στο παρασκήνιο ενώ ο ενεργός συνεχίζει να απαντά στις αναζητήσεις, και ενεργοποιείται σε ένα βήμα. Η προηγούμενη έκδοση διατηρείται για επαναφορά μέχρι να την αφαιρέσετε.</value></data>
+  <data name="VectorSpacesNoBuilder" xml:space="preserve"><value>Η δημιουργία νέου διανυσματικού χώρου απαιτεί πρόσθετο δημιουργίας διανυσματικών χώρων (επιλέξτε το στα Σημεία επέκτασης). Οι υπάρχουσες εκδόσεις μπορούν ακόμη να ενεργοποιηθούν, να επαναφερθούν και να αφαιρεθούν.</value></data>
+  <data name="VectorSpacesNoProjects" xml:space="preserve"><value>Δεν υπάρχουν ακόμη έργα.</value></data>
+  <data name="VectorSearchBackend" xml:space="preserve"><value>Διανυσματική αναζήτηση για αυτό το έργο</value></data>
+  <data name="VectorSearchBackendHint" xml:space="preserve"><value>Τα έργα χωρίς δική τους επιλογή χρησιμοποιούν: {0}.</value></data>
+  <data name="VectorSearchSameAsAll" xml:space="preserve"><value>Όπως όλα τα έργα ({0})</value></data>
+  <data name="VectorSpaceProfile" xml:space="preserve"><value>Μοντέλο ενσωμάτωσης του νέου διανυσματικού χώρου</value></data>
+  <data name="VectorSpaceChooseProfile" xml:space="preserve"><value>Επιλέξτε μοντέλο ενσωμάτωσης</value></data>
+  <data name="VectorSpaceBuild" xml:space="preserve"><value>Δημιουργία διανυσματικού χώρου</value></data>
+  <data name="VectorSpaceBuildStarted" xml:space="preserve"><value>Ο διανυσματικός χώρος δημιουργείται στο παρασκήνιο.</value></data>
+  <data name="VectorSpaceRollback" xml:space="preserve"><value>Επαναφορά</value></data>
+  <data name="VectorSpaceRollbackConfirm" xml:space="preserve"><value>Επαναφορά του έργου στον προηγούμενο διανυσματικό χώρο; Οι αναζητήσεις χρησιμοποιούν το προηγούμενο μοντέλο ενσωμάτωσης από την επόμενη κλήση τους.</value></data>
+  <data name="VectorSpaceRolledBack" xml:space="preserve"><value>Το έργο χρησιμοποιεί ξανά τον προηγούμενο διανυσματικό χώρο.</value></data>
+  <data name="VectorSpaceVersion" xml:space="preserve"><value>Έκδοση</value></data>
+  <data name="VectorSpaceVersionNumber" xml:space="preserve"><value>Έκδοση {0}</value></data>
+  <data name="VectorSpaceProgress" xml:space="preserve"><value>Πρόοδος</value></data>
+  <data name="VectorSpaceProgressOf" xml:space="preserve"><value>{0} από {1} ({2}%)</value></data>
+  <data name="VectorSpaceState_building" xml:space="preserve"><value>Σε δημιουργία</value></data>
+  <data name="VectorSpaceState_ready" xml:space="preserve"><value>Έτοιμο</value></data>
+  <data name="VectorSpaceState_active" xml:space="preserve"><value>Ενεργό</value></data>
+  <data name="VectorSpaceState_retired" xml:space="preserve"><value>Αντικατεστημένο</value></data>
+  <data name="VectorSpaceState_failed" xml:space="preserve"><value>Απέτυχε</value></data>
+  <data name="VectorSpaceActivate" xml:space="preserve"><value>Ενεργοποίηση</value></data>
+  <data name="VectorSpaceActivateNamed" xml:space="preserve"><value>Ενεργοποίηση της έκδοσης {0}</value></data>
+  <data name="VectorSpaceActivateConfirm" xml:space="preserve"><value>Να γίνει η έκδοση {0} ({1}) ο ενεργός διανυσματικός χώρος του έργου; Οι αναζητήσεις και η ευρετηρίαση τη χρησιμοποιούν από την επόμενη κλήση τους· η τρέχουσα έκδοση διατηρείται για επαναφορά.</value></data>
+  <data name="VectorSpaceActivated" xml:space="preserve"><value>Η έκδοση {0} είναι πλέον ενεργή.</value></data>
+  <data name="VectorSpaceCancelTitle" xml:space="preserve"><value>Ακύρωση δημιουργίας</value></data>
+  <data name="VectorSpaceCancelBuild" xml:space="preserve"><value>Ακύρωση δημιουργίας</value></data>
+  <data name="VectorSpaceCancelNamed" xml:space="preserve"><value>Ακύρωση δημιουργίας της έκδοσης {0}</value></data>
+  <data name="VectorSpaceCancelConfirm" xml:space="preserve"><value>Ακύρωση της δημιουργίας της έκδοσης {0}; Τα διανύσματα που δημιουργήθηκαν μέχρι τώρα διαγράφονται στην επόμενη συντήρηση.</value></data>
+  <data name="VectorSpaceCancelled" xml:space="preserve"><value>Η δημιουργία της έκδοσης {0} ακυρώθηκε.</value></data>
+  <data name="VectorSpaceRemoveNamed" xml:space="preserve"><value>Αφαίρεση της έκδοσης {0}</value></data>
+  <data name="VectorSpaceRemoveConfirm" xml:space="preserve"><value>Αφαίρεση της έκδοσης {0}; Τα διανύσματά της διαγράφονται στην επόμενη συντήρηση και δεν μπορεί πλέον να ενεργοποιηθεί.</value></data>
+  <data name="VectorSpaceRemoved" xml:space="preserve"><value>Η έκδοση {0} αφαιρέθηκε.</value></data>
+  <data name="VectorSpacesEmpty" xml:space="preserve"><value>Δεν υπάρχουν ακόμη εκδόσεις. Η πρώτη δημιουργία καταγράφει τον διανυσματικό χώρο που χρησιμοποιείται ως έκδοση 1.</value></data>
+  <data name="CompositionsTitle" xml:space="preserve"><value>Συνθέσεις έργων</value></data>
+  <data name="CompositionsHint" xml:space="preserve"><value>Μια σύνθεση είναι ένα λογικό έργο από έργα-μέλη, για παράδειγμα τα τμήματα ενός monorepo. Οι αναζητήσεις, τα εργαλεία MCP και η συνομιλία που ζητούν το αναγνωριστικό της σύνθεσης αναζητούν σε κάθε μέλος που μπορεί να διαβάσει ο χρήστης.</value></data>
+  <data name="CompositionsNoPlugin" xml:space="preserve"><value>Οι συνθέσεις απαιτούν πρόσθετο διαμερισμού έργων (επιλέξτε το στα Σημεία επέκτασης). Οι αποθηκευμένες συνθέσεις διατηρούνται και λειτουργούν ξανά όταν επιστρέψει το πρόσθετο.</value></data>
+  <data name="CompositionNew" xml:space="preserve"><value>Νέα σύνθεση</value></data>
+  <data name="CompositionEdit" xml:space="preserve"><value>Επεξεργασία σύνθεσης</value></data>
+  <data name="CompositionEditNamed" xml:space="preserve"><value>Επεξεργασία της σύνθεσης {0}</value></data>
+  <data name="CompositionDeleteNamed" xml:space="preserve"><value>Διαγραφή της σύνθεσης {0}</value></data>
+  <data name="CompositionDeleteConfirm" xml:space="preserve"><value>Διαγραφή της σύνθεσης «{0}» ({1}); Τα έργα-μέλη παραμένουν· οι αναζητήσεις για {1} δεν θα βρίσκουν πλέον τίποτα.</value></data>
+  <data name="CompositionDeleted" xml:space="preserve"><value>Η σύνθεση «{0}» διαγράφηκε.</value></data>
+  <data name="CompositionSaved" xml:space="preserve"><value>Η σύνθεση «{0}» αποθηκεύτηκε.</value></data>
+  <data name="CompositionsEmpty" xml:space="preserve"><value>Δεν υπάρχουν ακόμη συνθέσεις έργων.</value></data>
+  <data name="CompositionMembers" xml:space="preserve"><value>Έργα-μέλη</value></data>
+  <data name="CompositionMembersHint" xml:space="preserve"><value>αναζητούνται μαζί με το αναγνωριστικό της σύνθεσης</value></data>
+  <data name="CompositionUpdated" xml:space="preserve"><value>Ενημέρωση</value></data>
+  <data name="CompositionId" xml:space="preserve"><value>Αναγνωριστικό σύνθεσης</value></data>
+  <data name="CompositionIdHint" xml:space="preserve"><value>Οι αναζητήσεις χρησιμοποιούν αυτό το αναγνωριστικό όπως ένα αναγνωριστικό έργου: 1–64 πεζά λατινικά γράμματα, ψηφία, - ή _, όχι όμως το αναγνωριστικό ενός έργου.</value></data>
+  <data name="CompositionProposalTitle" xml:space="preserve"><value>Πρόταση διαμερισμού</value></data>
+  <data name="CompositionProposalHint" xml:space="preserve"><value>Το πρόσθετο διαμερισμού προτείνει πώς θα μπορούσε ένα μεγάλο έργο να χωριστεί σε έργα. Δεν δημιουργείται τίποτα.</value></data>
+  <data name="CompositionPropose" xml:space="preserve"><value>Πρόταση τμημάτων</value></data>
+  <data name="CompositionProposalEmpty" xml:space="preserve"><value>Το πρόσθετο δεν προτείνει τμήματα για αυτό το έργο.</value></data>
+  <data name="CompositionProposedProject" xml:space="preserve"><value>Προτεινόμενο έργο</value></data>
+  <data name="CompositionProposedPaths" xml:space="preserve"><value>Φάκελος και διαδρομές</value></data>
+  <data name="CompositionProposedOwner" xml:space="preserve"><value>Υπεύθυνος: {0}</value></data>
+  <data name="OAuthConsentApproveWrite" xml:space="preserve"><value>Να επιτραπεί η πρόσβαση</value></data>
 </root>

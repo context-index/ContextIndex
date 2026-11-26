@@ -325,6 +325,7 @@ public static class ContextIndexWebHost
         LogServiceHosting(app);
         await app.Services.GetRequiredService<DatabaseInitializer>().InitializeAsync(CancellationToken.None);
         await RecoverChatAnswersAsync(app);
+        await UpgradeOAuthClientsAsync(app);
         var options = app.Services.GetRequiredService<ContextIndexOptions>();
         if (options.DeploymentMode == DeploymentMode.Central && !options.AllowInsecureHttp)
         {
@@ -349,6 +350,24 @@ public static class ContextIndexWebHost
         app.Logger.LogInformation("ContextIndex runs under the service manager ({ServiceManager}); data directory: {DataDirectory}", manager, paths.DataDirectory);
         if (ServiceDefinition.DataDirectoryNotice(manager, origin.Configured, paths.DataDirectory, origin.InstallationExisted) is { } notice)
             app.Logger.LogWarning("{DataDirectoryNotice}", notice);
+    }
+
+    /// <summary>
+    /// OAuth clients registered before a scope existed get the scope permissions of every client (mcp:write since plugin API 1.3; the user
+    /// still consents to it). A failure is logged and never blocks the start.
+    /// </summary>
+    private static async Task UpgradeOAuthClientsAsync(WebApplication app)
+    {
+        try
+        {
+            await using var scope = app.Services.CreateAsyncScope();
+            if (scope.ServiceProvider.GetService<OAuthClientService>() is { } clients && await clients.EnsureScopePermissionsAsync(CancellationToken.None) is > 0 and var count)
+                app.Logger.LogInformation("{Count} OAuth clients got the scope permissions of this version", count);
+        }
+        catch (Exception ex) when (ex is not OutOfMemoryException)
+        {
+            app.Logger.LogWarning(ex, "The scope permissions of the OAuth clients could not be upgraded");
+        }
     }
 
     /// <summary>

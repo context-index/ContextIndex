@@ -100,6 +100,41 @@ public sealed class ScopedApiTests(ScopedApiTests.Fixture fixture) : IClassFixtu
     }
 
     [Fact]
+    public async Task An_mcp_write_key_is_counted_and_audited_and_manages_on_mcp_only()
+    {
+        var counters = fixture.Services.GetRequiredService<ContextIndex.Core.Usage.FeatureUsageCounters>();
+        var before = counters.Snapshot();
+        long Count(IReadOnlyDictionary<string, long> counts, string key) => counts.TryGetValue("feature:" + key, out var n) ? n : 0;
+        var key = await fixture.CreateScopedKeyAsync(fixture.MaintainerId, [ApiKeyScopes.McpWrite]);
+        var after = counters.Snapshot();
+        // The access level and the MCP write scope are counted separately; a key name like "api-key.mcp:write" is never counted.
+        Assert.Equal(Count(before, "api-key.read") + 1, Count(after, "api-key.read"));
+        Assert.Equal(Count(before, "api-key.mcp-write") + 1, Count(after, "api-key.mcp-write"));
+        Assert.DoesNotContain(after.Keys, k => k.Contains("mcp:write", StringComparison.Ordinal));
+        var created = await AuditedAsync("apikey.created");
+        Assert.Contains("scopes: read,mcp:write", created.Details, StringComparison.Ordinal);
+
+        using var client = fixture.CreateKeyClient(key);
+        Assert.Equal(HttpStatusCode.OK, (await client.GetAsync("/api/v1/projects/alpha/structure", TestContext.Current.CancellationToken)).StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, (await client.PostAsJsonAsync("/api/v1/manage/projects/alpha/index", new { }, TestContext.Current.CancellationToken)).StatusCode);
+
+        using var scope = fixture.Services.CreateScope();
+        var resolver = scope.ServiceProvider.GetRequiredService<IAccessScopeResolver>();
+        System.Security.Claims.ClaimsPrincipal Principal(string channel) => new(new System.Security.Claims.ClaimsIdentity(
+        [
+            new(System.Security.Claims.ClaimTypes.NameIdentifier, fixture.MaintainerId), new(ContextIndexClaims.AuthMethod, "api_key"),
+            new(ContextIndexClaims.ApiKeyId, Guid.NewGuid().ToString()), new(ContextIndexClaims.Channel, channel),
+            new(ContextIndexClaims.ApiKeyScope, ApiKeyScopes.McpWrite),
+        ], "ApiKey"));
+        var mcp = await resolver.ResolveAsync(Principal("mcp"), TestContext.Current.CancellationToken);
+        Assert.False(mcp.IsReadOnlyApiKey);
+        Assert.Contains("alpha", mcp.ManageableProjects!);
+        Assert.DoesNotContain("beta", mcp.ManageableProjects!);
+        var api = await resolver.ResolveAsync(Principal("api"), TestContext.Current.CancellationToken);
+        Assert.True(api.IsReadOnlyApiKey);
+    }
+
+    [Fact]
     public async Task Only_administrators_get_admin_keys_and_an_admin_key_stops_when_its_owner_is_demoted()
     {
         await Assert.ThrowsAsync<ContextIndex.Modules.Projects.ValidationException>(() => fixture.CreateScopedKeyAsync(fixture.MaintainerId, [ApiKeyScopes.Admin]));

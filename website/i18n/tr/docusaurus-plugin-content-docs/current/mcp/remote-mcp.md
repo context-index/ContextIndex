@@ -29,9 +29,13 @@ proxy'leri) yapılandırın; bkz. [Dağıtım modları](../administration/deploy
 | **OAuth erişim token'ı** | `Authorization: Bearer <token>` | Onay sonrasında, oturum açmış kullanıcının okuma erişimi |
 | Tarayıcı oturumu | Web arayüzünün oturum çerezi | Kullanıcının okuma erişimi (yalnızca aynı kökendeki tarayıcı tabanlı araçlar için kullanışlıdır) |
 
-Bunların tümü `/mcp` üzerinde **salt okunurdur**: yazma araçları yoktur ve API anahtarları ile OAuth token'ları, bir yöneticiye ait
+Bunların tümü `/mcp` üzerinde **salt okunurdur**: yerleşik araçlar yalnızca okur ve API anahtarları ile OAuth token'ları, bir yöneticiye ait
 olsalar bile hiçbir zaman yönetici veya proje yöneticisi hakları taşımaz. İzin değişiklikleri (erişim izinleri, roller, devre dışı
 bırakılmış bir hesap) 20 saniye içinde geçerli olur.
+
+Tek istisna `mcp:write` kapsamıdır (bir API anahtarı ayarı veya kullanıcının onayladığı bir OAuth kapsamı): bir yönetici bu araçları
+[Genişletme noktaları](../administration/plugins.mdx#extension-points) altında açtıktan sonra, veri değiştiren **eklenti MCP
+araçlarının** kullanıcının yönetebildiği projelerde işlem yapmasına izin verir. Bu tür her çağrı denetim günlüğüne kaydedilir.
 
 ### API anahtarları {#api-keys}
 
@@ -79,7 +83,7 @@ açmasını sağlar ve token'larını kendileri yeniler. Hiçbir anahtar elle ko
      "resource": "https://contextindex.example.org/mcp",
      "authorization_servers": ["https://contextindex.example.org/"],
      "bearer_methods_supported": ["header"],
-     "scopes_supported": ["contextindex.read"],
+     "scopes_supported": ["contextindex.read", "mcp:write"],
      "resource_name": "ContextIndex",
      "resource_documentation": "https://contextindex.example.org/developers"
    }
@@ -111,12 +115,14 @@ açmasını sağlar ve token'larını kendileri yeniler. Hiçbir anahtar elle ko
 
 | Kapsam | Onay sayfasındaki gösterimi | Anlamı |
 |---|---|---|
-| `contextindex.read` | <span class="ci-ui">projelerinizin bilgisinde arama yapma ve okuma</span> | Tek erişim kapsamıdır. İstemci istemese de her zaman verilir. Her token için gereklidir. |
+| `contextindex.read` | <span class="ci-ui">projelerinizin bilgisinde arama yapma ve okuma</span> | Okuma kapsamıdır. İstemci istemese de her zaman verilir. Her token için gereklidir. |
+| `mcp:write` | <span class="ci-ui">yönettiğiniz projelerdeki verileri eklenti MCP araçlarıyla değiştirme</span> | Yalnızca istendiğinde ve onaylandığında. Yalnızca `/mcp` üzerinde, veri değiştiren eklenti MCP araçları için; HTTP API salt okunur kalır. |
 | `openid` | <span class="ci-ui">kimliğinizi doğrulama</span> | OpenID Connect ile oturum açma |
 | `profile` | <span class="ci-ui">kullanıcı adınız</span> | Kimlik token'ındaki kullanıcı adı |
 | `offline_access` | <span class="ci-ui">iptal edilene kadar bağlı kalma (yenileme token'ları)</span> | Bir yenileme token'ı verir |
 
-İstenen diğer kapsamlar yok sayılır.
+İstenen diğer kapsamlar yok sayılır. `mcp:write` var olmadan önce kaydedilen istemciler de onu isteyebilir: ContextIndex başlatılırken kapsamı her istemciye
+ekler (`oauth.client-updated` olarak kaydedilir); kararı yine kullanıcı onay sayfasında verir.
 
 #### Onay sayfası {#consent}
 
@@ -130,12 +136,18 @@ Oturum açtıktan sonra kullanıcı <span class="ci-ui">Uygulamayı yetkilendir<
 - İstenen kapsamlar ve anlamları (yukarıdaki tablo).
 - <span class="ci-ui">Erişim salt okunurdur: uygulama erişebildiğiniz projelerde arama yapabilir ve bunları okuyabilir, ancak hiçbir zaman
   veri değiştiremez veya ContextIndex'i yönetemez. Erişim, parolanızı değiştirdiğinizde veya bir yönetici uygulamayı kaldırdığında sona erer.</span>
-- <span class="ci-ui">Reddet</span> ve <span class="ci-ui">Salt okunur erişime izin ver</span> düğmeleri.
+  İstemci `mcp:write` istediğinde bunun yerine bir uyarı gösterilir: <span class="ci-ui">Uygulama veri değiştirmeyi de istiyor: eklentilerin
+  MCP araçları, yönetebildiğiniz projelerde sizin adınıza içerik oluşturabilir, değiştirebilir veya silebilir. Her çağrı denetim günlüğüne
+  kaydedilir. Yalnızca güvendiğiniz uygulamaları onaylayın.</span>
+- <span class="ci-ui">Reddet</span> ve <span class="ci-ui">Salt okunur erişime izin ver</span> (`mcp:write` ile: <span class="ci-ui">Erişime izin ver</span>) düğmeleri.
 
 Karar, kullanıcı ve istemci başına hatırlanır: istemci yeniden istemediği (`prompt=consent`) veya kendini kaydetmediği sürece
 aynı istemcinin bir sonraki oturum açmasında sayfa atlanır (kendini kaydeden istemciler her zaman onay ister). <span class="ci-ui">Reddet</span>,
 istemciye `access_denied` OAuth hatasını döndürür. İstek hatalıysa veya istemci bilinmiyorsa sayfada
 <span class="ci-msg">Bu yetkilendirme isteği geçersiz veya uygulama kayıtlı değil.</span> gösterilir.
+
+Karar, onaylanan kapsamlar için geçerlidir: bir istemci henüz onaylanmamış bir kapsam isterse (örneğin `mcp:write`), sayfa yeniden
+gösterilir.
 
 #### Token'lar {#tokens}
 

@@ -108,6 +108,7 @@ public sealed class VectorSpaceService(ExtensionStateStore state, IExtensionPoin
             ? v with { State = VectorSpaceStates.Failed, Note = "Cancelled by an administrator." }
             : throw new InvalidOperationException("Only a version that is being built can be cancelled."), cancellationToken);
         await AuditAsync(scope.DisplayName, scope.UserId, "vector-space.build-cancelled", Target(version), true, $"version {version.Version}", cancellationToken);
+        meter?.Count("vector-spaces.cancelled");
         return version;
     }
 
@@ -144,6 +145,7 @@ public sealed class VectorSpaceService(ExtensionStateStore state, IExtensionPoin
         }, cancellationToken);
         await AuditAsync(scope.DisplayName, scope.UserId, "vector-space.version-removed", Target(removed!), true, $"version {removed!.Version}; model {removed.ModelKey}",
             cancellationToken);
+        meter?.Count("vector-spaces.removed");
     }
 
     /// <summary>Starts the builds that were in progress when the host stopped (when a builder is selected).</summary>

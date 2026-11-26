@@ -436,6 +436,7 @@
 {"asset": "screenshot:api-access/create", "feature": "account.api-keys.create", "relation": "shows", "origin": "auto", "rule": "string CreateApiKey"}
 {"asset": "screenshot:api-access/create", "feature": "account.api-keys.create.access", "relation": "shows", "origin": "auto", "rule": "string ApiKeyAccess"}
 {"asset": "screenshot:api-access/create", "feature": "account.api-keys.create.expiry", "relation": "shows", "origin": "auto", "rule": "string Expiry"}
+{"asset": "screenshot:api-access/create", "feature": "account.api-keys.create.mcp-write", "relation": "shows", "origin": "auto", "rule": "string ApiKeyMcpWrite"}
 {"asset": "screenshot:api-access/create", "feature": "account.api-keys.create.name", "relation": "shows", "origin": "auto", "rule": "string Name"}
 {"asset": "screenshot:api-access/create", "feature": "account.api-keys.create.projects", "relation": "shows", "origin": "auto", "rule": "string Projects"}
 {"asset": "screenshot:api-access/create", "feature": "account.api-keys.create.submit", "relation": "shows", "origin": "auto", "rule": "string CreateApiKey"}
@@ -452,6 +453,7 @@
 {"asset": "screenshot:api-access/list", "feature": "account.api-keys.create", "relation": "shows", "origin": "auto", "rule": "string CreateApiKey"}
 {"asset": "screenshot:api-access/list", "feature": "account.api-keys.create.access", "relation": "shows", "origin": "auto", "rule": "string ApiKeyAccess"}
 {"asset": "screenshot:api-access/list", "feature": "account.api-keys.create.expiry", "relation": "shows", "origin": "auto", "rule": "string Expiry"}
+{"asset": "screenshot:api-access/list", "feature": "account.api-keys.create.mcp-write", "relation": "shows", "origin": "auto", "rule": "string ApiKeyMcpWrite"}
 {"asset": "screenshot:api-access/list", "feature": "account.api-keys.create.name", "relation": "shows", "origin": "auto", "rule": "string Name"}
 {"asset": "screenshot:api-access/list", "feature": "account.api-keys.create.projects", "relation": "shows", "origin": "auto", "rule": "string Projects"}
 {"asset": "screenshot:api-access/list", "feature": "account.api-keys.create.submit", "relation": "shows", "origin": "auto", "rule": "string CreateApiKey"}
@@ -468,6 +470,7 @@
 {"asset": "screenshot:api-access/page", "feature": "account.api-keys.create", "relation": "shows", "origin": "auto", "rule": "string CreateApiKey"}
 {"asset": "screenshot:api-access/page", "feature": "account.api-keys.create.access", "relation": "shows", "origin": "auto", "rule": "string ApiKeyAccess"}
 {"asset": "screenshot:api-access/page", "feature": "account.api-keys.create.expiry", "relation": "shows", "origin": "auto", "rule": "string Expiry"}
+{"asset": "screenshot:api-access/page", "feature": "account.api-keys.create.mcp-write", "relation": "shows", "origin": "auto", "rule": "string ApiKeyMcpWrite"}
 {"asset": "screenshot:api-access/page", "feature": "account.api-keys.create.name", "relation": "shows", "origin": "auto", "rule": "string Name"}
 {"asset": "screenshot:api-access/page", "feature": "account.api-keys.create.projects", "relation": "shows", "origin": "auto", "rule": "string Projects"}
 {"asset": "screenshot:api-access/page", "feature": "account.api-keys.create.submit", "relation": "shows", "origin": "auto", "rule": "string CreateApiKey"}
@@ -484,6 +487,7 @@
 {"asset": "screenshot:api-access/secret", "feature": "account.api-keys.create", "relation": "shows", "origin": "auto", "rule": "string CreateApiKey"}
 {"asset": "screenshot:api-access/secret", "feature": "account.api-keys.create.access", "relation": "shows", "origin": "auto", "rule": "string ApiKeyAccess"}
 {"asset": "screenshot:api-access/secret", "feature": "account.api-keys.create.expiry", "relation": "shows", "origin": "auto", "rule": "string Expiry"}
+{"asset": "screenshot:api-access/secret", "feature": "account.api-keys.create.mcp-write", "relation": "shows", "origin": "auto", "rule": "string ApiKeyMcpWrite"}
 {"asset": "screenshot:api-access/secret", "feature": "account.api-keys.create.name", "relation": "shows", "origin": "auto", "rule": "string Name"}
 {"asset": "screenshot:api-access/secret", "feature": "account.api-keys.create.projects", "relation": "shows", "origin": "auto", "rule": "string Projects"}
 {"asset": "screenshot:api-access/secret", "feature": "account.api-keys.create.submit", "relation": "shows", "origin": "auto", "rule": "string CreateApiKey"}

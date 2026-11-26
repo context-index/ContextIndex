@@ -5,7 +5,7 @@
 @using ContextIndex.Modules.Knowledge.Documents
 @inject IJSRuntime JS
 
-<PageTitle>@(document?.Title ?? L["Document"]) · ContextIndex</PageTitle>
+<BrandedPageTitle>@(document?.Title ?? L["Document"])</BrandedPageTitle>
 
 <div class="ci-page">
 @if (loading && document is null)

@@ -6268,4 +6268,68 @@
   <data name="RunDeviceLabel" xml:space="preserve"><value>Embedding aygıtı</value></data>
   <data name="RunDeviceHint" xml:space="preserve"><value>Bu projenin embedding modelinin çalıştığı aygıt ve şu andaki yükü. Yük aygıtın kendi yüküdür, üzerindeki tüm çalışmalar ve modellerle paylaşılır; CPU kullanımı ContextIndex işleminin tamamı için ölçülür (yukarıdaki sunucu satırına bakın).</value></data>
   <data name="RunNoEmbeddingModel" xml:space="preserve"><value>Embedding modeli yok (yalnızca anahtar sözcük araması)</value></data>
+  <data name="ApiKeyMcpWrite" xml:space="preserve"><value>Eklentilerin MCP araçları veri değiştirebilir (mcp:write)</value></data>
+  <data name="ApiKeyMcpWriteHint" xml:space="preserve"><value>Yalnızca MCP üzerinden ve yalnızca veri değiştiren eklenti MCP araçları için (bir yöneticinin bunları etkinleştirmesi gerekir), yönetebildiğiniz projelerde. Yerleşik MCP araçları salt okunur kalır ve her çağrı denetim günlüğüne yazılır.</value></data>
+  <data name="OAuthScopeMcpWrite" xml:space="preserve"><value>yönettiğiniz projelerdeki verileri eklenti MCP araçlarıyla değiştirme</value></data>
+  <data name="OAuthConsentMcpWrite" xml:space="preserve"><value>Uygulama veri değiştirmeyi de istiyor: eklentilerin MCP araçları, yönetebildiğiniz projelerde sizin adınıza içerik oluşturabilir, değiştirebilir veya silebilir. Her çağrı denetim günlüğüne kaydedilir. Yalnızca güvendiğiniz uygulamaları onaylayın.</value></data>
+  <data name="VectorSpacesTitle" xml:space="preserve"><value>Vektör uzayları</value></data>
+  <data name="VectorSpacesHint" xml:space="preserve"><value>Bir projeyi kesinti olmadan başka bir gömme modeline geçirin: etkin vektör uzayı aramaları yanıtlamaya devam ederken arka planda yeni bir vektör uzayı oluşturulur ve tek adımda etkinleştirilir. Önceki sürüm, siz kaldırana kadar geri almak için saklanır.</value></data>
+  <data name="VectorSpacesNoBuilder" xml:space="preserve"><value>Yeni bir vektör uzayı oluşturmak için bir vektör uzayı oluşturma eklentisi gerekir (Genişletme noktaları altında seçin). Mevcut sürümler yine de etkinleştirilebilir, geri alınabilir ve kaldırılabilir.</value></data>
+  <data name="VectorSpacesNoProjects" xml:space="preserve"><value>Henüz proje yok.</value></data>
+  <data name="VectorSearchBackend" xml:space="preserve"><value>Bu projenin vektör araması</value></data>
+  <data name="VectorSearchBackendHint" xml:space="preserve"><value>Kendi seçimi olmayan projeler şunu kullanır: {0}.</value></data>
+  <data name="VectorSearchSameAsAll" xml:space="preserve"><value>Tüm projelerle aynı ({0})</value></data>
+  <data name="VectorSpaceProfile" xml:space="preserve"><value>Yeni vektör uzayının gömme modeli</value></data>
+  <data name="VectorSpaceChooseProfile" xml:space="preserve"><value>Bir gömme modeli seçin</value></data>
+  <data name="VectorSpaceBuild" xml:space="preserve"><value>Vektör uzayı oluştur</value></data>
+  <data name="VectorSpaceBuildStarted" xml:space="preserve"><value>Vektör uzayı arka planda oluşturuluyor.</value></data>
+  <data name="VectorSpaceRollback" xml:space="preserve"><value>Geri al</value></data>
+  <data name="VectorSpaceRollbackConfirm" xml:space="preserve"><value>Proje önceki vektör uzayına döndürülsün mü? Aramalar bir sonraki çağrıdan itibaren önceki gömme modelini kullanır.</value></data>
+  <data name="VectorSpaceRolledBack" xml:space="preserve"><value>Proje yeniden önceki vektör uzayını kullanıyor.</value></data>
+  <data name="VectorSpaceVersion" xml:space="preserve"><value>Sürüm</value></data>
+  <data name="VectorSpaceVersionNumber" xml:space="preserve"><value>Sürüm {0}</value></data>
+  <data name="VectorSpaceProgress" xml:space="preserve"><value>İlerleme</value></data>
+  <data name="VectorSpaceProgressOf" xml:space="preserve"><value>{0} / {1} (%{2})</value></data>
+  <data name="VectorSpaceState_building" xml:space="preserve"><value>Oluşturuluyor</value></data>
+  <data name="VectorSpaceState_ready" xml:space="preserve"><value>Hazır</value></data>
+  <data name="VectorSpaceState_active" xml:space="preserve"><value>Etkin</value></data>
+  <data name="VectorSpaceState_retired" xml:space="preserve"><value>Devre dışı</value></data>
+  <data name="VectorSpaceState_failed" xml:space="preserve"><value>Başarısız</value></data>
+  <data name="VectorSpaceActivate" xml:space="preserve"><value>Etkinleştir</value></data>
+  <data name="VectorSpaceActivateNamed" xml:space="preserve"><value>Sürüm {0} etkinleştir</value></data>
+  <data name="VectorSpaceActivateConfirm" xml:space="preserve"><value>Sürüm {0} ({1}) projenin etkin vektör uzayı yapılsın mı? Aramalar ve dizinleme bir sonraki çağrıdan itibaren onu kullanır; mevcut sürüm geri almak için saklanır.</value></data>
+  <data name="VectorSpaceActivated" xml:space="preserve"><value>Sürüm {0} artık etkin.</value></data>
+  <data name="VectorSpaceCancelTitle" xml:space="preserve"><value>Oluşturmayı iptal et</value></data>
+  <data name="VectorSpaceCancelBuild" xml:space="preserve"><value>Oluşturmayı iptal et</value></data>
+  <data name="VectorSpaceCancelNamed" xml:space="preserve"><value>Sürüm {0} oluşturmasını iptal et</value></data>
+  <data name="VectorSpaceCancelConfirm" xml:space="preserve"><value>Sürüm {0} oluşturması iptal edilsin mi? Şimdiye kadar oluşturulan vektörler bir sonraki bakımda silinir.</value></data>
+  <data name="VectorSpaceCancelled" xml:space="preserve"><value>Sürüm {0} oluşturması iptal edildi.</value></data>
+  <data name="VectorSpaceRemoveNamed" xml:space="preserve"><value>Sürüm {0} kaldır</value></data>
+  <data name="VectorSpaceRemoveConfirm" xml:space="preserve"><value>Sürüm {0} kaldırılsın mı? Vektörleri bir sonraki bakımda silinir ve artık etkinleştirilemez.</value></data>
+  <data name="VectorSpaceRemoved" xml:space="preserve"><value>Sürüm {0} kaldırıldı.</value></data>
+  <data name="VectorSpacesEmpty" xml:space="preserve"><value>Henüz sürüm yok. İlk oluşturma, kullanılan vektör uzayını sürüm 1 olarak kaydeder.</value></data>
+  <data name="CompositionsTitle" xml:space="preserve"><value>Proje bileşimleri</value></data>
+  <data name="CompositionsHint" xml:space="preserve"><value>Bileşim, üye projelerden oluşan tek bir mantıksal projedir; örneğin bir monoreponun bölümleri. Bileşim kimliğini isteyen aramalar, MCP araçları ve sohbet, kullanıcının okuyabildiği her üyede arama yapar.</value></data>
+  <data name="CompositionsNoPlugin" xml:space="preserve"><value>Bileşimler için bir proje bölümleme eklentisi gerekir (Genişletme noktaları altında seçin). Kayıtlı bileşimler saklanır ve eklenti geri geldiğinde yeniden çalışır.</value></data>
+  <data name="CompositionNew" xml:space="preserve"><value>Yeni bileşim</value></data>
+  <data name="CompositionEdit" xml:space="preserve"><value>Bileşimi düzenle</value></data>
+  <data name="CompositionEditNamed" xml:space="preserve"><value>{0} bileşimini düzenle</value></data>
+  <data name="CompositionDeleteNamed" xml:space="preserve"><value>{0} bileşimini sil</value></data>
+  <data name="CompositionDeleteConfirm" xml:space="preserve"><value>"{0}" ({1}) bileşimi silinsin mi? Üye projeler kalır; {1} için yapılan aramalar artık bir şey bulmaz.</value></data>
+  <data name="CompositionDeleted" xml:space="preserve"><value>"{0}" bileşimi silindi.</value></data>
+  <data name="CompositionSaved" xml:space="preserve"><value>"{0}" bileşimi kaydedildi.</value></data>
+  <data name="CompositionsEmpty" xml:space="preserve"><value>Henüz proje bileşimi yok.</value></data>
+  <data name="CompositionMembers" xml:space="preserve"><value>Üye projeler</value></data>
+  <data name="CompositionMembersHint" xml:space="preserve"><value>bileşim kimliğiyle birlikte aranır</value></data>
+  <data name="CompositionUpdated" xml:space="preserve"><value>Güncellendi</value></data>
+  <data name="CompositionId" xml:space="preserve"><value>Bileşim kimliği</value></data>
+  <data name="CompositionIdHint" xml:space="preserve"><value>Aramalar bu kimliği bir proje kimliği gibi kullanır: 1–64 küçük harf, rakam, - veya _; bir projenin kimliği olamaz.</value></data>
+  <data name="CompositionProposalTitle" xml:space="preserve"><value>Bölümleme önerisi</value></data>
+  <data name="CompositionProposalHint" xml:space="preserve"><value>Bölümleme eklentisi, büyük bir projenin nasıl projelere ayrılabileceğini önerir. Hiçbir şey oluşturulmaz.</value></data>
+  <data name="CompositionPropose" xml:space="preserve"><value>Bölüm öner</value></data>
+  <data name="CompositionProposalEmpty" xml:space="preserve"><value>Eklenti bu proje için bölüm önermiyor.</value></data>
+  <data name="CompositionProposedProject" xml:space="preserve"><value>Önerilen proje</value></data>
+  <data name="CompositionProposedPaths" xml:space="preserve"><value>Klasör ve yollar</value></data>
+  <data name="CompositionProposedOwner" xml:space="preserve"><value>Sorumlu: {0}</value></data>
+  <data name="OAuthConsentApproveWrite" xml:space="preserve"><value>Erişime izin ver</value></data>
 </root>

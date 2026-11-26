@@ -76,8 +76,9 @@ public sealed class ApiKeyService(IIdentityDb db, IProjectsDb projects, IAuditLo
                       (requested.Count > 0 ? "projects: " + string.Join(",", requested) : "projects: owner's access") +
                       $"; expires: {(key.ExpiresAt is { } expires ? expires.UtcDateTime.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture) : "never")}; key id: {key.Id}",
         }, cancellationToken);
-        // Feature usage: which access new keys get (feature:api-key.read|write|admin), nothing else.
-        featureUsage?.Count(Core.Usage.FeatureUsageKeys.Feature, "api-key." + normalized[^1]);
+        // Feature usage: which access new keys get (feature:api-key.read|write|admin, and api-key.mcp-write for the MCP write scope), nothing else.
+        featureUsage?.Count(Core.Usage.FeatureUsageKeys.Feature, "api-key." + normalized.Last(s => s != ApiKeyScopes.McpWrite));
+        if (normalized.Contains(ApiKeyScopes.McpWrite)) featureUsage?.Count(Core.Usage.FeatureUsageKeys.Feature, "api-key.mcp-write");
         return new CreatedApiKey(key, secret);
     }
 
