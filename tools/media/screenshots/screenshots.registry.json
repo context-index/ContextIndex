@@ -15,7 +15,7 @@
   "themes": ["light", "dark"],
   "storage": { "branch": "docs-screenshots", "pattern": "img/docs/{name}.{lang}.{theme}.webp", "metadata": "website/src/data/screenshots.json", "policy": "Images are binaries and live on the orphan branch only (one commit per language); sources, registries and the site metadata are on main." },
   "capture": { "browser": "Chromium of Microsoft.Playwright (version pinned in Directory.Packages.props), headless", "viewport": "1200 x 900 CSS px (a page view grows to its content, a wide table widens it up to 2000 px)", "deviceScaleFactor": 2, "timeZone": "Europe/Zurich; browser locale of the language (pt-PT for pt)", "motion": "reduced motion; animations disabled in the screenshot; readiness: interactive marker, document.fonts.ready, settle delay", "fonts": "the product's self-hosted fonts (src/ContextIndex.Web/wwwroot/fonts), no system fonts in the UI", "data": "fresh data directories, public example repositories at pinned commits, local chat models from the catalog", "format": "WebP quality 0.80, composed with frame and numbered marks (tools/showcase/templates/docs)" },
-  "scannedAt": "9d5478195b14849ac1ae649399fbcccde2178993",
+  "scannedAt": "70ff6aa0b36f0b6331780d4c5dfc53cbeeaf7175",
   "shots": [
     {
       "id": "ai-models/card-generating",
@@ -251,7 +251,7 @@
       "dependencies": {
         "components": 54,
         "typeFiles": 39,
-        "resourceKeys": 372,
+        "resourceKeys": 386,
         "styleRules": 519,
         "designTokens": 144,
         "scriptBlocks": 44,
@@ -405,14 +405,14 @@
       "components": {
         "primary": ["AiModelsPage"],
         "layout": "MainLayout",
-        "all": ["AiModelsPage", "App", "AppShell", "Avatar", "Badge", "BrandMark", "BrandWordmark", "BrandedPageTitle", "Breadcrumbs", "Breathe", "Button", "Callout", "Card", "ChatLiveUsage", "Checkbox", "CodeBlock", "ConfirmHost", "CopyButton", "DataTable", "Dialog", "DownloadRow", "Drawer", "EmptyState", "ErrorState", "FilterChip", "FrameSweep", "GlobalSearch", "GpuAccelerationStatus", "GpuSettingsFields", "HelpLink", "HfDetailsPane", "HfHitCard", "Highlight", "Icon", "IndexScan", "InstanceCard", "Kbd", "LanguageSwitch", "LiveDeviceMark", "LogoProgress", "MadeInSwitzerland", "MainLayout", "Menu", "MenuItem", "ModelCapabilityBadges", "ModelDeviceSelect", "ModelLoadProgressBar", "ModelRuntimeEditor", "ModelRuntimePanel", "ModelStateChip", "ModelWarmupMeter", "NotificationBell", "NumberField", "Orbit", "PageHeader", "Pagination", "ProgressBar", "ProjectSwitcher", "Routes", "RuntimeSettingsFields", "SearchField", "Section", "SegmentedControl", "Select", "SelectOption", "SideNav", "Skeleton", "SortHeader", "StatusChip", "SystemIndicator", "TextField", "ThemeToggle", "ThinkingShimmer", "ToastHost", "TopBar", "TypingIndicator", "UserMenu", "WhatsNewNotice"],
+        "all": ["AiModelsPage", "App", "AppShell", "Avatar", "Badge", "BrandMark", "BrandWordmark", "BrandedPageTitle", "Breadcrumbs", "Breathe", "Button", "Callout", "Card", "ChatLiveUsage", "Checkbox", "CodeBlock", "ConfirmHost", "CopyButton", "DataTable", "Dialog", "DownloadRow", "Drawer", "EmptyState", "ErrorState", "FilterChip", "FrameSweep", "GlobalSearch", "GpuAccelerationStatus", "GpuSettingsFields", "HelpLink", "HfDetailsPane", "HfHitCard", "Highlight", "Icon", "IndexScan", "InstanceCard", "Kbd", "LanguageSwitch", "LiveDeviceMark", "LogoProgress", "MadeInSwitzerland", "MainLayout", "Menu", "MenuItem", "ModelCapabilityBadges", "ModelDeviceSelect", "ModelLoadProgressBar", "ModelResourceLimits", "ModelResourceLimitsDialog", "ModelRuntimeEditor", "ModelRuntimePanel", "ModelStateChip", "ModelWarmupMeter", "NotificationBell", "NumberField", "Orbit", "PageHeader", "Pagination", "ProgressBar", "ProjectSwitcher", "Routes", "RuntimeSettingsFields", "SearchField", "Section", "SegmentedControl", "Select", "SelectOption", "SideNav", "Skeleton", "SortHeader", "StatusChip", "SystemIndicator", "TextField", "ThemeToggle", "ThinkingShimmer", "ToastHost", "TopBar", "TypingIndicator", "UserMenu", "WhatsNewNotice"],
         "sources": ["src/ContextIndex.Web/Components/Pages/Admin/AiModelsPage.razor", "src/ContextIndex.Web/Components/Pages/Admin/AiModelsPage.razor.css"]
       },
-      "uiIds": ["admin.ai-models", "admin.ai-models.catalog.device", "admin.ai-models.loaded-card", "admin.ai-models.loaded-card.eject", "admin.ai-models.loaded-card.warm-up"],
+      "uiIds": ["admin.ai-models", "admin.ai-models.catalog.device", "admin.ai-models.hardware-limits", "admin.ai-models.hardware-limits.dialog", "admin.ai-models.loaded-card", "admin.ai-models.loaded-card.eject", "admin.ai-models.loaded-card.warm-up", "admin.models.hardware-tab.profiles.hardware-limits", "admin.models.hardware-tab.profiles.hardware-limits.dialog"],
       "dependencies": {
-        "components": 78,
+        "components": 80,
         "typeFiles": 47,
-        "resourceKeys": 919,
+        "resourceKeys": 951,
         "styleRules": 821,
         "designTokens": 181,
         "scriptBlocks": 50,
@@ -625,7 +625,7 @@
       "dependencies": {
         "components": 56,
         "typeFiles": 37,
-        "resourceKeys": 360,
+        "resourceKeys": 374,
         "styleRules": 529,
         "designTokens": 160,
         "scriptBlocks": 45,
@@ -944,7 +944,7 @@
       "dependencies": {
         "components": 60,
         "typeFiles": 41,
-        "resourceKeys": 447,
+        "resourceKeys": 461,
         "styleRules": 578,
         "designTokens": 172,
         "scriptBlocks": 44,
@@ -1157,7 +1157,7 @@
       "dependencies": {
         "components": 52,
         "typeFiles": 37,
-        "resourceKeys": 344,
+        "resourceKeys": 358,
         "styleRules": 506,
         "designTokens": 142,
         "scriptBlocks": 44,
@@ -1317,7 +1317,7 @@
       "dependencies": {
         "components": 59,
         "typeFiles": 41,
-        "resourceKeys": 398,
+        "resourceKeys": 412,
         "styleRules": 579,
         "designTokens": 172,
         "scriptBlocks": 44,
@@ -1848,7 +1848,7 @@
       "dependencies": {
         "components": 79,
         "typeFiles": 48,
-        "resourceKeys": 679,
+        "resourceKeys": 693,
         "styleRules": 914,
         "designTokens": 176,
         "scriptBlocks": 51,
@@ -2432,7 +2432,7 @@
       "dependencies": {
         "components": 79,
         "typeFiles": 48,
-        "resourceKeys": 679,
+        "resourceKeys": 693,
         "styleRules": 914,
         "designTokens": 176,
         "scriptBlocks": 51,
@@ -2592,7 +2592,7 @@
       "dependencies": {
         "components": 65,
         "typeFiles": 38,
-        "resourceKeys": 553,
+        "resourceKeys": 567,
         "styleRules": 607,
         "designTokens": 164,
         "scriptBlocks": 48,
@@ -2752,7 +2752,7 @@
       "dependencies": {
         "components": 54,
         "typeFiles": 38,
-        "resourceKeys": 396,
+        "resourceKeys": 410,
         "styleRules": 517,
         "designTokens": 160,
         "scriptBlocks": 48,
@@ -3178,7 +3178,7 @@
       "dependencies": {
         "components": 55,
         "typeFiles": 38,
-        "resourceKeys": 357,
+        "resourceKeys": 371,
         "styleRules": 512,
         "designTokens": 164,
         "scriptBlocks": 47,
@@ -3285,7 +3285,7 @@
       "dependencies": {
         "components": 54,
         "typeFiles": 39,
-        "resourceKeys": 384,
+        "resourceKeys": 398,
         "styleRules": 525,
         "designTokens": 166,
         "scriptBlocks": 47,
@@ -3331,14 +3331,14 @@
       "marks": ["cpu", "gpu", "default", "speed", "confidence"],
       "components": {
         "primary": ["ModelsPage"],
-        "all": ["App", "Badge", "BrandWordmark", "BrandedPageTitle", "Breathe", "Button", "Callout", "Card", "Checkbox", "CodeBlock", "CopyButton", "DataTable", "Dialog", "DirectMlRedistributablePanel", "Disclosure", "EmbeddingDeviceSelect", "EmbeddingHardwarePanel", "EmbeddingLiveSection", "EmbeddingLiveStatus", "EmbeddingLiveUsage", "EmbeddingModelPicker", "EmbeddingPlacement", "EmbeddingProfileSpeeds", "EmbeddingSpeedBlock", "EmbeddingSpeedEstimate", "EmbeddingVectorSpaceState", "EmptyState", "ErrorState", "FrameSweep", "HfEmbeddingChecks", "HfEmbeddingHitCard", "HfEmbeddingSection", "Icon", "IndexScan", "IndexingServerUse", "InfoHint", "Kbd", "LiveDeviceMark", "LiveIndexingOverall", "LogoProgress", "Menu", "MenuItem", "ModelHardwareCompatibility", "ModelsPage", "NumberField", "Orbit", "PageHeader", "Pagination", "ProgressBar", "ProjectEmbeddingsPanel", "RadioCards", "Routes", "RowAction", "RowActions", "RunStatusChip", "SearchField", "Section", "Select", "SelectOption", "Skeleton", "SortHeader", "StatusChip", "TabBar", "TabPanel", "Tabs", "TextField"],
+        "all": ["App", "Badge", "BrandWordmark", "BrandedPageTitle", "Breathe", "Button", "Callout", "Card", "Checkbox", "CodeBlock", "CopyButton", "DataTable", "Dialog", "DirectMlRedistributablePanel", "Disclosure", "EmbeddingDeviceSelect", "EmbeddingHardwarePanel", "EmbeddingLiveSection", "EmbeddingLiveStatus", "EmbeddingLiveUsage", "EmbeddingModelPicker", "EmbeddingPlacement", "EmbeddingProfileSpeeds", "EmbeddingSpeedBlock", "EmbeddingSpeedEstimate", "EmbeddingVectorSpaceState", "EmptyState", "ErrorState", "FrameSweep", "HfEmbeddingChecks", "HfEmbeddingHitCard", "HfEmbeddingSection", "Icon", "IndexScan", "IndexingServerUse", "InfoHint", "Kbd", "LiveDeviceMark", "LiveIndexingOverall", "LogoProgress", "Menu", "MenuItem", "ModelHardwareCompatibility", "ModelResourceLimits", "ModelResourceLimitsDialog", "ModelsPage", "NumberField", "Orbit", "PageHeader", "Pagination", "ProgressBar", "ProjectEmbeddingsPanel", "RadioCards", "Routes", "RowAction", "RowActions", "RunStatusChip", "SearchField", "Section", "Select", "SelectOption", "Skeleton", "SortHeader", "StatusChip", "TabBar", "TabPanel", "Tabs", "TextField"],
         "sources": ["src/ContextIndex.Web/Components/Pages/Admin/ModelsPage.razor", "src/ContextIndex.Web/Components/Pages/Admin/ModelsPage.razor.css"]
       },
-      "uiIds": ["admin.models.hardware-tab.gpu-sessions", "admin.models.hardware-tab.gpus", "admin.models.hardware-tab.placement-plugins", "admin.models.hardware-tab.placement-plugins.strategy", "admin.models.hardware-tab.profiles", "admin.models.hardware-tab.profiles.check-vectors", "admin.models.hardware-tab.profiles.re-embed", "admin.models.hardware-tab.profiles.vector-space", "admin.models.hardware-tab.profiles.vector-space.decision", "admin.models.hardware-tab.profiles.vector-space.decision.continue-mark", "admin.models.hardware-tab.profiles.vector-space.decision.keep-waiting", "admin.models.hardware-tab.profiles.vector-space.decision.re-embed-here", "admin.models.hardware-tab.profiles.vector-space.details", "admin.models.hardware-tab.profiles.vector-space.paused", "admin.models.hardware-tab.vector-consistency", "admin.models.hardware-tab.vector-consistency.device-gone", "admin.models.hardware-tab.vector-consistency.policy", "admin.models.hardware-tab.vector-consistency.spot-check", "admin.models.hardware-tab.vector-consistency.threshold", "admin.models.hardware-tab.vector-consistency.when-re-embedded", "admin.models.models-tab.catalog", "admin.models.models-tab.huggingface", "admin.models.models-tab.profiles", "admin.models.models-tab.profiles.vector-space", "indexing.indexing-now.overall", "indexing.indexing-now.overall.hint", "indexing.indexing-now.overall.resources", "indexing.indexing-now.overall.system-monitor", "indexing.indexing-now.overall.totals"],
+      "uiIds": ["admin.ai-models.hardware-limits", "admin.ai-models.hardware-limits.dialog", "admin.models.hardware-tab.gpu-sessions", "admin.models.hardware-tab.gpus", "admin.models.hardware-tab.placement-plugins", "admin.models.hardware-tab.placement-plugins.strategy", "admin.models.hardware-tab.profiles", "admin.models.hardware-tab.profiles.check-vectors", "admin.models.hardware-tab.profiles.hardware-limits", "admin.models.hardware-tab.profiles.hardware-limits.dialog", "admin.models.hardware-tab.profiles.re-embed", "admin.models.hardware-tab.profiles.vector-space", "admin.models.hardware-tab.profiles.vector-space.decision", "admin.models.hardware-tab.profiles.vector-space.decision.continue-mark", "admin.models.hardware-tab.profiles.vector-space.decision.keep-waiting", "admin.models.hardware-tab.profiles.vector-space.decision.re-embed-here", "admin.models.hardware-tab.profiles.vector-space.details", "admin.models.hardware-tab.profiles.vector-space.paused", "admin.models.hardware-tab.vector-consistency", "admin.models.hardware-tab.vector-consistency.device-gone", "admin.models.hardware-tab.vector-consistency.policy", "admin.models.hardware-tab.vector-consistency.spot-check", "admin.models.hardware-tab.vector-consistency.threshold", "admin.models.hardware-tab.vector-consistency.when-re-embedded", "admin.models.models-tab.catalog", "admin.models.models-tab.huggingface", "admin.models.models-tab.profiles", "admin.models.models-tab.profiles.vector-space", "indexing.indexing-now.overall", "indexing.indexing-now.overall.hint", "indexing.indexing-now.overall.resources", "indexing.indexing-now.overall.system-monitor", "indexing.indexing-now.overall.totals"],
       "dependencies": {
-        "components": 66,
+        "components": 68,
         "typeFiles": 31,
-        "resourceKeys": 710,
+        "resourceKeys": 728,
         "styleRules": 588,
         "designTokens": 168,
         "scriptBlocks": 43,
@@ -3436,14 +3436,14 @@
       "marks": ["state", "progress"],
       "components": {
         "primary": ["ModelsPage"],
-        "all": ["App", "Badge", "BrandWordmark", "BrandedPageTitle", "Breathe", "Button", "Callout", "Card", "Checkbox", "CodeBlock", "CopyButton", "DataTable", "Dialog", "DirectMlRedistributablePanel", "Disclosure", "EmbeddingDeviceSelect", "EmbeddingHardwarePanel", "EmbeddingLiveSection", "EmbeddingLiveStatus", "EmbeddingLiveUsage", "EmbeddingModelPicker", "EmbeddingPlacement", "EmbeddingProfileSpeeds", "EmbeddingSpeedBlock", "EmbeddingSpeedEstimate", "EmbeddingVectorSpaceState", "EmptyState", "ErrorState", "FrameSweep", "HfEmbeddingChecks", "HfEmbeddingHitCard", "HfEmbeddingSection", "Icon", "IndexScan", "IndexingServerUse", "InfoHint", "Kbd", "LiveDeviceMark", "LiveIndexingOverall", "LogoProgress", "Menu", "MenuItem", "ModelHardwareCompatibility", "ModelsPage", "NumberField", "Orbit", "PageHeader", "Pagination", "ProgressBar", "ProjectEmbeddingsPanel", "RadioCards", "Routes", "RowAction", "RowActions", "RunStatusChip", "SearchField", "Section", "Select", "SelectOption", "Skeleton", "SortHeader", "StatusChip", "TabBar", "TabPanel", "Tabs", "TextField"],
+        "all": ["App", "Badge", "BrandWordmark", "BrandedPageTitle", "Breathe", "Button", "Callout", "Card", "Checkbox", "CodeBlock", "CopyButton", "DataTable", "Dialog", "DirectMlRedistributablePanel", "Disclosure", "EmbeddingDeviceSelect", "EmbeddingHardwarePanel", "EmbeddingLiveSection", "EmbeddingLiveStatus", "EmbeddingLiveUsage", "EmbeddingModelPicker", "EmbeddingPlacement", "EmbeddingProfileSpeeds", "EmbeddingSpeedBlock", "EmbeddingSpeedEstimate", "EmbeddingVectorSpaceState", "EmptyState", "ErrorState", "FrameSweep", "HfEmbeddingChecks", "HfEmbeddingHitCard", "HfEmbeddingSection", "Icon", "IndexScan", "IndexingServerUse", "InfoHint", "Kbd", "LiveDeviceMark", "LiveIndexingOverall", "LogoProgress", "Menu", "MenuItem", "ModelHardwareCompatibility", "ModelResourceLimits", "ModelResourceLimitsDialog", "ModelsPage", "NumberField", "Orbit", "PageHeader", "Pagination", "ProgressBar", "ProjectEmbeddingsPanel", "RadioCards", "Routes", "RowAction", "RowActions", "RunStatusChip", "SearchField", "Section", "Select", "SelectOption", "Skeleton", "SortHeader", "StatusChip", "TabBar", "TabPanel", "Tabs", "TextField"],
         "sources": ["src/ContextIndex.Web/Components/Pages/Admin/ModelsPage.razor", "src/ContextIndex.Web/Components/Pages/Admin/ModelsPage.razor.css"]
       },
-      "uiIds": ["admin.models.hardware-tab.gpu-sessions", "admin.models.hardware-tab.gpus", "admin.models.hardware-tab.placement-plugins", "admin.models.hardware-tab.placement-plugins.strategy", "admin.models.hardware-tab.profiles", "admin.models.hardware-tab.profiles.check-vectors", "admin.models.hardware-tab.profiles.re-embed", "admin.models.hardware-tab.profiles.vector-space", "admin.models.hardware-tab.profiles.vector-space.decision", "admin.models.hardware-tab.profiles.vector-space.decision.continue-mark", "admin.models.hardware-tab.profiles.vector-space.decision.keep-waiting", "admin.models.hardware-tab.profiles.vector-space.decision.re-embed-here", "admin.models.hardware-tab.profiles.vector-space.details", "admin.models.hardware-tab.profiles.vector-space.paused", "admin.models.hardware-tab.vector-consistency", "admin.models.hardware-tab.vector-consistency.device-gone", "admin.models.hardware-tab.vector-consistency.policy", "admin.models.hardware-tab.vector-consistency.spot-check", "admin.models.hardware-tab.vector-consistency.threshold", "admin.models.hardware-tab.vector-consistency.when-re-embedded", "admin.models.models-tab.catalog", "admin.models.models-tab.huggingface", "admin.models.models-tab.profiles", "admin.models.models-tab.profiles.vector-space", "indexing.indexing-now.overall", "indexing.indexing-now.overall.hint", "indexing.indexing-now.overall.resources", "indexing.indexing-now.overall.system-monitor", "indexing.indexing-now.overall.totals"],
+      "uiIds": ["admin.ai-models.hardware-limits", "admin.ai-models.hardware-limits.dialog", "admin.models.hardware-tab.gpu-sessions", "admin.models.hardware-tab.gpus", "admin.models.hardware-tab.placement-plugins", "admin.models.hardware-tab.placement-plugins.strategy", "admin.models.hardware-tab.profiles", "admin.models.hardware-tab.profiles.check-vectors", "admin.models.hardware-tab.profiles.hardware-limits", "admin.models.hardware-tab.profiles.hardware-limits.dialog", "admin.models.hardware-tab.profiles.re-embed", "admin.models.hardware-tab.profiles.vector-space", "admin.models.hardware-tab.profiles.vector-space.decision", "admin.models.hardware-tab.profiles.vector-space.decision.continue-mark", "admin.models.hardware-tab.profiles.vector-space.decision.keep-waiting", "admin.models.hardware-tab.profiles.vector-space.decision.re-embed-here", "admin.models.hardware-tab.profiles.vector-space.details", "admin.models.hardware-tab.profiles.vector-space.paused", "admin.models.hardware-tab.vector-consistency", "admin.models.hardware-tab.vector-consistency.device-gone", "admin.models.hardware-tab.vector-consistency.policy", "admin.models.hardware-tab.vector-consistency.spot-check", "admin.models.hardware-tab.vector-consistency.threshold", "admin.models.hardware-tab.vector-consistency.when-re-embedded", "admin.models.models-tab.catalog", "admin.models.models-tab.huggingface", "admin.models.models-tab.profiles", "admin.models.models-tab.profiles.vector-space", "indexing.indexing-now.overall", "indexing.indexing-now.overall.hint", "indexing.indexing-now.overall.resources", "indexing.indexing-now.overall.system-monitor", "indexing.indexing-now.overall.totals"],
       "dependencies": {
-        "components": 66,
+        "components": 68,
         "typeFiles": 31,
-        "resourceKeys": 710,
+        "resourceKeys": 728,
         "styleRules": 588,
         "designTokens": 168,
         "scriptBlocks": 43,
@@ -3490,14 +3490,14 @@
       "components": {
         "primary": ["ModelsPage"],
         "layout": "MainLayout",
-        "all": ["App", "AppShell", "Avatar", "Badge", "BrandMark", "BrandWordmark", "BrandedPageTitle", "Breadcrumbs", "Breathe", "Button", "Callout", "Card", "Checkbox", "CodeBlock", "ConfirmHost", "CopyButton", "DataTable", "Dialog", "DirectMlRedistributablePanel", "Disclosure", "Drawer", "EmbeddingDeviceSelect", "EmbeddingHardwarePanel", "EmbeddingLiveSection", "EmbeddingLiveStatus", "EmbeddingLiveUsage", "EmbeddingModelPicker", "EmbeddingPlacement", "EmbeddingProfileSpeeds", "EmbeddingSpeedBlock", "EmbeddingSpeedEstimate", "EmbeddingVectorSpaceState", "EmptyState", "ErrorState", "FrameSweep", "GlobalSearch", "HelpLink", "HfEmbeddingChecks", "HfEmbeddingHitCard", "HfEmbeddingSection", "Highlight", "Icon", "IndexScan", "IndexingServerUse", "InfoHint", "InstanceCard", "Kbd", "LanguageSwitch", "LiveDeviceMark", "LiveIndexingOverall", "LogoProgress", "MadeInSwitzerland", "MainLayout", "Menu", "MenuItem", "ModelHardwareCompatibility", "ModelsPage", "NotificationBell", "NumberField", "Orbit", "PageHeader", "Pagination", "ProgressBar", "ProjectEmbeddingsPanel", "ProjectSwitcher", "RadioCards", "Routes", "RowAction", "RowActions", "RunStatusChip", "SearchField", "Section", "Select", "SelectOption", "SideNav", "Skeleton", "SortHeader", "StatusChip", "SystemIndicator", "TabBar", "TabPanel", "Tabs", "TextField", "ThemeToggle", "ToastHost", "TopBar", "UserMenu", "WhatsNewNotice"],
+        "all": ["App", "AppShell", "Avatar", "Badge", "BrandMark", "BrandWordmark", "BrandedPageTitle", "Breadcrumbs", "Breathe", "Button", "Callout", "Card", "Checkbox", "CodeBlock", "ConfirmHost", "CopyButton", "DataTable", "Dialog", "DirectMlRedistributablePanel", "Disclosure", "Drawer", "EmbeddingDeviceSelect", "EmbeddingHardwarePanel", "EmbeddingLiveSection", "EmbeddingLiveStatus", "EmbeddingLiveUsage", "EmbeddingModelPicker", "EmbeddingPlacement", "EmbeddingProfileSpeeds", "EmbeddingSpeedBlock", "EmbeddingSpeedEstimate", "EmbeddingVectorSpaceState", "EmptyState", "ErrorState", "FrameSweep", "GlobalSearch", "HelpLink", "HfEmbeddingChecks", "HfEmbeddingHitCard", "HfEmbeddingSection", "Highlight", "Icon", "IndexScan", "IndexingServerUse", "InfoHint", "InstanceCard", "Kbd", "LanguageSwitch", "LiveDeviceMark", "LiveIndexingOverall", "LogoProgress", "MadeInSwitzerland", "MainLayout", "Menu", "MenuItem", "ModelHardwareCompatibility", "ModelResourceLimits", "ModelResourceLimitsDialog", "ModelsPage", "NotificationBell", "NumberField", "Orbit", "PageHeader", "Pagination", "ProgressBar", "ProjectEmbeddingsPanel", "ProjectSwitcher", "RadioCards", "Routes", "RowAction", "RowActions", "RunStatusChip", "SearchField", "Section", "Select", "SelectOption", "SideNav", "Skeleton", "SortHeader", "StatusChip", "SystemIndicator", "TabBar", "TabPanel", "Tabs", "TextField", "ThemeToggle", "ToastHost", "TopBar", "UserMenu", "WhatsNewNotice"],
         "sources": ["src/ContextIndex.Web/Components/Pages/Admin/ModelsPage.razor", "src/ContextIndex.Web/Components/Pages/Admin/ModelsPage.razor.css"]
       },
-      "uiIds": ["admin.models.hardware-tab.gpu-sessions", "admin.models.hardware-tab.gpus", "admin.models.hardware-tab.placement-plugins", "admin.models.hardware-tab.placement-plugins.strategy", "admin.models.hardware-tab.profiles", "admin.models.hardware-tab.profiles.check-vectors", "admin.models.hardware-tab.profiles.re-embed", "admin.models.hardware-tab.profiles.vector-space", "admin.models.hardware-tab.profiles.vector-space.decision", "admin.models.hardware-tab.profiles.vector-space.decision.continue-mark", "admin.models.hardware-tab.profiles.vector-space.decision.keep-waiting", "admin.models.hardware-tab.profiles.vector-space.decision.re-embed-here", "admin.models.hardware-tab.profiles.vector-space.details", "admin.models.hardware-tab.profiles.vector-space.paused", "admin.models.hardware-tab.vector-consistency", "admin.models.hardware-tab.vector-consistency.device-gone", "admin.models.hardware-tab.vector-consistency.policy", "admin.models.hardware-tab.vector-consistency.spot-check", "admin.models.hardware-tab.vector-consistency.threshold", "admin.models.hardware-tab.vector-consistency.when-re-embedded", "admin.models.models-tab.catalog", "admin.models.models-tab.huggingface", "admin.models.models-tab.profiles", "admin.models.models-tab.profiles.vector-space", "indexing.indexing-now.overall", "indexing.indexing-now.overall.hint", "indexing.indexing-now.overall.resources", "indexing.indexing-now.overall.system-monitor", "indexing.indexing-now.overall.totals"],
+      "uiIds": ["admin.ai-models.hardware-limits", "admin.ai-models.hardware-limits.dialog", "admin.models.hardware-tab.gpu-sessions", "admin.models.hardware-tab.gpus", "admin.models.hardware-tab.placement-plugins", "admin.models.hardware-tab.placement-plugins.strategy", "admin.models.hardware-tab.profiles", "admin.models.hardware-tab.profiles.check-vectors", "admin.models.hardware-tab.profiles.hardware-limits", "admin.models.hardware-tab.profiles.hardware-limits.dialog", "admin.models.hardware-tab.profiles.re-embed", "admin.models.hardware-tab.profiles.vector-space", "admin.models.hardware-tab.profiles.vector-space.decision", "admin.models.hardware-tab.profiles.vector-space.decision.continue-mark", "admin.models.hardware-tab.profiles.vector-space.decision.keep-waiting", "admin.models.hardware-tab.profiles.vector-space.decision.re-embed-here", "admin.models.hardware-tab.profiles.vector-space.details", "admin.models.hardware-tab.profiles.vector-space.paused", "admin.models.hardware-tab.vector-consistency", "admin.models.hardware-tab.vector-consistency.device-gone", "admin.models.hardware-tab.vector-consistency.policy", "admin.models.hardware-tab.vector-consistency.spot-check", "admin.models.hardware-tab.vector-consistency.threshold", "admin.models.hardware-tab.vector-consistency.when-re-embedded", "admin.models.models-tab.catalog", "admin.models.models-tab.huggingface", "admin.models.models-tab.profiles", "admin.models.models-tab.profiles.vector-space", "indexing.indexing-now.overall", "indexing.indexing-now.overall.hint", "indexing.indexing-now.overall.resources", "indexing.indexing-now.overall.system-monitor", "indexing.indexing-now.overall.totals"],
       "dependencies": {
-        "components": 88,
+        "components": 90,
         "typeFiles": 44,
-        "resourceKeys": 969,
+        "resourceKeys": 1001,
         "styleRules": 802,
         "designTokens": 184,
         "scriptBlocks": 48,
@@ -3757,14 +3757,14 @@
       "marks": ["terms", "accept", "download"],
       "components": {
         "primary": ["ModelsPage"],
-        "all": ["App", "Badge", "BrandWordmark", "BrandedPageTitle", "Breathe", "Button", "Callout", "Card", "Checkbox", "CodeBlock", "CopyButton", "DataTable", "Dialog", "DirectMlRedistributablePanel", "Disclosure", "EmbeddingDeviceSelect", "EmbeddingHardwarePanel", "EmbeddingLiveSection", "EmbeddingLiveStatus", "EmbeddingLiveUsage", "EmbeddingModelPicker", "EmbeddingPlacement", "EmbeddingProfileSpeeds", "EmbeddingSpeedBlock", "EmbeddingSpeedEstimate", "EmbeddingVectorSpaceState", "EmptyState", "ErrorState", "FrameSweep", "HfEmbeddingChecks", "HfEmbeddingHitCard", "HfEmbeddingSection", "Icon", "IndexScan", "IndexingServerUse", "InfoHint", "Kbd", "LiveDeviceMark", "LiveIndexingOverall", "LogoProgress", "Menu", "MenuItem", "ModelHardwareCompatibility", "ModelsPage", "NumberField", "Orbit", "PageHeader", "Pagination", "ProgressBar", "ProjectEmbeddingsPanel", "RadioCards", "Routes", "RowAction", "RowActions", "RunStatusChip", "SearchField", "Section", "Select", "SelectOption", "Skeleton", "SortHeader", "StatusChip", "TabBar", "TabPanel", "Tabs", "TextField"],
+        "all": ["App", "Badge", "BrandWordmark", "BrandedPageTitle", "Breathe", "Button", "Callout", "Card", "Checkbox", "CodeBlock", "CopyButton", "DataTable", "Dialog", "DirectMlRedistributablePanel", "Disclosure", "EmbeddingDeviceSelect", "EmbeddingHardwarePanel", "EmbeddingLiveSection", "EmbeddingLiveStatus", "EmbeddingLiveUsage", "EmbeddingModelPicker", "EmbeddingPlacement", "EmbeddingProfileSpeeds", "EmbeddingSpeedBlock", "EmbeddingSpeedEstimate", "EmbeddingVectorSpaceState", "EmptyState", "ErrorState", "FrameSweep", "HfEmbeddingChecks", "HfEmbeddingHitCard", "HfEmbeddingSection", "Icon", "IndexScan", "IndexingServerUse", "InfoHint", "Kbd", "LiveDeviceMark", "LiveIndexingOverall", "LogoProgress", "Menu", "MenuItem", "ModelHardwareCompatibility", "ModelResourceLimits", "ModelResourceLimitsDialog", "ModelsPage", "NumberField", "Orbit", "PageHeader", "Pagination", "ProgressBar", "ProjectEmbeddingsPanel", "RadioCards", "Routes", "RowAction", "RowActions", "RunStatusChip", "SearchField", "Section", "Select", "SelectOption", "Skeleton", "SortHeader", "StatusChip", "TabBar", "TabPanel", "Tabs", "TextField"],
         "sources": ["src/ContextIndex.Web/Components/Pages/Admin/ModelsPage.razor", "src/ContextIndex.Web/Components/Pages/Admin/ModelsPage.razor.css"]
       },
-      "uiIds": ["admin.models.hardware-tab.gpu-sessions", "admin.models.hardware-tab.gpus", "admin.models.hardware-tab.placement-plugins", "admin.models.hardware-tab.placement-plugins.strategy", "admin.models.hardware-tab.profiles", "admin.models.hardware-tab.profiles.check-vectors", "admin.models.hardware-tab.profiles.re-embed", "admin.models.hardware-tab.profiles.vector-space", "admin.models.hardware-tab.profiles.vector-space.decision", "admin.models.hardware-tab.profiles.vector-space.decision.continue-mark", "admin.models.hardware-tab.profiles.vector-space.decision.keep-waiting", "admin.models.hardware-tab.profiles.vector-space.decision.re-embed-here", "admin.models.hardware-tab.profiles.vector-space.details", "admin.models.hardware-tab.profiles.vector-space.paused", "admin.models.hardware-tab.vector-consistency", "admin.models.hardware-tab.vector-consistency.device-gone", "admin.models.hardware-tab.vector-consistency.policy", "admin.models.hardware-tab.vector-consistency.spot-check", "admin.models.hardware-tab.vector-consistency.threshold", "admin.models.hardware-tab.vector-consistency.when-re-embedded", "admin.models.models-tab.catalog", "admin.models.models-tab.huggingface", "admin.models.models-tab.profiles", "admin.models.models-tab.profiles.vector-space", "indexing.indexing-now.overall", "indexing.indexing-now.overall.hint", "indexing.indexing-now.overall.resources", "indexing.indexing-now.overall.system-monitor", "indexing.indexing-now.overall.totals"],
+      "uiIds": ["admin.ai-models.hardware-limits", "admin.ai-models.hardware-limits.dialog", "admin.models.hardware-tab.gpu-sessions", "admin.models.hardware-tab.gpus", "admin.models.hardware-tab.placement-plugins", "admin.models.hardware-tab.placement-plugins.strategy", "admin.models.hardware-tab.profiles", "admin.models.hardware-tab.profiles.check-vectors", "admin.models.hardware-tab.profiles.hardware-limits", "admin.models.hardware-tab.profiles.hardware-limits.dialog", "admin.models.hardware-tab.profiles.re-embed", "admin.models.hardware-tab.profiles.vector-space", "admin.models.hardware-tab.profiles.vector-space.decision", "admin.models.hardware-tab.profiles.vector-space.decision.continue-mark", "admin.models.hardware-tab.profiles.vector-space.decision.keep-waiting", "admin.models.hardware-tab.profiles.vector-space.decision.re-embed-here", "admin.models.hardware-tab.profiles.vector-space.details", "admin.models.hardware-tab.profiles.vector-space.paused", "admin.models.hardware-tab.vector-consistency", "admin.models.hardware-tab.vector-consistency.device-gone", "admin.models.hardware-tab.vector-consistency.policy", "admin.models.hardware-tab.vector-consistency.spot-check", "admin.models.hardware-tab.vector-consistency.threshold", "admin.models.hardware-tab.vector-consistency.when-re-embedded", "admin.models.models-tab.catalog", "admin.models.models-tab.huggingface", "admin.models.models-tab.profiles", "admin.models.models-tab.profiles.vector-space", "indexing.indexing-now.overall", "indexing.indexing-now.overall.hint", "indexing.indexing-now.overall.resources", "indexing.indexing-now.overall.system-monitor", "indexing.indexing-now.overall.totals"],
       "dependencies": {
-        "components": 66,
+        "components": 68,
         "typeFiles": 31,
-        "resourceKeys": 710,
+        "resourceKeys": 728,
         "styleRules": 588,
         "designTokens": 168,
         "scriptBlocks": 43,
@@ -3810,14 +3810,14 @@
       "marks": ["activity", "device", "memory", "projects", "progress"],
       "components": {
         "primary": ["ModelsPage"],
-        "all": ["App", "Badge", "BrandWordmark", "BrandedPageTitle", "Breathe", "Button", "Callout", "Card", "ChatLiveUsage", "Checkbox", "CodeBlock", "CopyButton", "DataTable", "Dialog", "DirectMlRedistributablePanel", "Disclosure", "EmbeddingDeviceSelect", "EmbeddingHardwarePanel", "EmbeddingLiveSection", "EmbeddingLiveStatus", "EmbeddingLiveUsage", "EmbeddingModelPicker", "EmbeddingPlacement", "EmbeddingProfileSpeeds", "EmbeddingSpeedBlock", "EmbeddingSpeedEstimate", "EmbeddingVectorSpaceState", "EmptyState", "ErrorState", "FrameSweep", "HfEmbeddingChecks", "HfEmbeddingHitCard", "HfEmbeddingSection", "Icon", "IndexScan", "IndexingServerUse", "InfoHint", "Kbd", "LiveDeviceMark", "LiveIndexingOverall", "LogoProgress", "Menu", "MenuItem", "ModelHardwareCompatibility", "ModelsPage", "NumberField", "Orbit", "PageHeader", "Pagination", "ProgressBar", "ProjectEmbeddingsPanel", "RadioCards", "Routes", "RowAction", "RowActions", "RunStatusChip", "SearchField", "Section", "Select", "SelectOption", "Skeleton", "SortHeader", "StatusChip", "TabBar", "TabPanel", "Tabs", "TextField"],
+        "all": ["App", "Badge", "BrandWordmark", "BrandedPageTitle", "Breathe", "Button", "Callout", "Card", "ChatLiveUsage", "Checkbox", "CodeBlock", "CopyButton", "DataTable", "Dialog", "DirectMlRedistributablePanel", "Disclosure", "EmbeddingDeviceSelect", "EmbeddingHardwarePanel", "EmbeddingLiveSection", "EmbeddingLiveStatus", "EmbeddingLiveUsage", "EmbeddingModelPicker", "EmbeddingPlacement", "EmbeddingProfileSpeeds", "EmbeddingSpeedBlock", "EmbeddingSpeedEstimate", "EmbeddingVectorSpaceState", "EmptyState", "ErrorState", "FrameSweep", "HfEmbeddingChecks", "HfEmbeddingHitCard", "HfEmbeddingSection", "Icon", "IndexScan", "IndexingServerUse", "InfoHint", "Kbd", "LiveDeviceMark", "LiveIndexingOverall", "LogoProgress", "Menu", "MenuItem", "ModelHardwareCompatibility", "ModelResourceLimits", "ModelResourceLimitsDialog", "ModelsPage", "NumberField", "Orbit", "PageHeader", "Pagination", "ProgressBar", "ProjectEmbeddingsPanel", "RadioCards", "Routes", "RowAction", "RowActions", "RunStatusChip", "SearchField", "Section", "Select", "SelectOption", "Skeleton", "SortHeader", "StatusChip", "TabBar", "TabPanel", "Tabs", "TextField"],
         "sources": ["src/ContextIndex.Web/Components/Pages/Admin/ModelsPage.razor", "src/ContextIndex.Web/Components/Pages/Admin/ModelsPage.razor.css"]
       },
-      "uiIds": ["admin.models.hardware-tab.gpu-sessions", "admin.models.hardware-tab.gpus", "admin.models.hardware-tab.placement-plugins", "admin.models.hardware-tab.placement-plugins.strategy", "admin.models.hardware-tab.profiles", "admin.models.hardware-tab.profiles.check-vectors", "admin.models.hardware-tab.profiles.re-embed", "admin.models.hardware-tab.profiles.vector-space", "admin.models.hardware-tab.profiles.vector-space.decision", "admin.models.hardware-tab.profiles.vector-space.decision.continue-mark", "admin.models.hardware-tab.profiles.vector-space.decision.keep-waiting", "admin.models.hardware-tab.profiles.vector-space.decision.re-embed-here", "admin.models.hardware-tab.profiles.vector-space.details", "admin.models.hardware-tab.profiles.vector-space.paused", "admin.models.hardware-tab.vector-consistency", "admin.models.hardware-tab.vector-consistency.device-gone", "admin.models.hardware-tab.vector-consistency.policy", "admin.models.hardware-tab.vector-consistency.spot-check", "admin.models.hardware-tab.vector-consistency.threshold", "admin.models.hardware-tab.vector-consistency.when-re-embedded", "admin.models.models-tab.catalog", "admin.models.models-tab.huggingface", "admin.models.models-tab.profiles", "admin.models.models-tab.profiles.vector-space", "indexing.indexing-now.overall", "indexing.indexing-now.overall.hint", "indexing.indexing-now.overall.resources", "indexing.indexing-now.overall.system-monitor", "indexing.indexing-now.overall.totals"],
+      "uiIds": ["admin.ai-models.hardware-limits", "admin.ai-models.hardware-limits.dialog", "admin.models.hardware-tab.gpu-sessions", "admin.models.hardware-tab.gpus", "admin.models.hardware-tab.placement-plugins", "admin.models.hardware-tab.placement-plugins.strategy", "admin.models.hardware-tab.profiles", "admin.models.hardware-tab.profiles.check-vectors", "admin.models.hardware-tab.profiles.hardware-limits", "admin.models.hardware-tab.profiles.hardware-limits.dialog", "admin.models.hardware-tab.profiles.re-embed", "admin.models.hardware-tab.profiles.vector-space", "admin.models.hardware-tab.profiles.vector-space.decision", "admin.models.hardware-tab.profiles.vector-space.decision.continue-mark", "admin.models.hardware-tab.profiles.vector-space.decision.keep-waiting", "admin.models.hardware-tab.profiles.vector-space.decision.re-embed-here", "admin.models.hardware-tab.profiles.vector-space.details", "admin.models.hardware-tab.profiles.vector-space.paused", "admin.models.hardware-tab.vector-consistency", "admin.models.hardware-tab.vector-consistency.device-gone", "admin.models.hardware-tab.vector-consistency.policy", "admin.models.hardware-tab.vector-consistency.spot-check", "admin.models.hardware-tab.vector-consistency.threshold", "admin.models.hardware-tab.vector-consistency.when-re-embedded", "admin.models.models-tab.catalog", "admin.models.models-tab.huggingface", "admin.models.models-tab.profiles", "admin.models.models-tab.profiles.vector-space", "indexing.indexing-now.overall", "indexing.indexing-now.overall.hint", "indexing.indexing-now.overall.resources", "indexing.indexing-now.overall.system-monitor", "indexing.indexing-now.overall.totals"],
       "dependencies": {
-        "components": 67,
+        "components": 69,
         "typeFiles": 31,
-        "resourceKeys": 712,
+        "resourceKeys": 730,
         "styleRules": 603,
         "designTokens": 168,
         "scriptBlocks": 43,
@@ -3863,14 +3863,14 @@
       "marks": ["name", "badges", "advice", "facts", "measured", "actions", "manual"],
       "components": {
         "primary": ["ModelsPage"],
-        "all": ["App", "Badge", "BrandWordmark", "BrandedPageTitle", "Breathe", "Button", "Callout", "Card", "Checkbox", "CodeBlock", "CopyButton", "DataTable", "Dialog", "DirectMlRedistributablePanel", "Disclosure", "EmbeddingDeviceSelect", "EmbeddingHardwarePanel", "EmbeddingLiveSection", "EmbeddingLiveStatus", "EmbeddingLiveUsage", "EmbeddingModelPicker", "EmbeddingPlacement", "EmbeddingProfileSpeeds", "EmbeddingSpeedBlock", "EmbeddingSpeedEstimate", "EmbeddingVectorSpaceState", "EmptyState", "ErrorState", "FrameSweep", "HfEmbeddingChecks", "HfEmbeddingHitCard", "HfEmbeddingSection", "Icon", "IndexScan", "IndexingServerUse", "InfoHint", "Kbd", "LiveDeviceMark", "LiveIndexingOverall", "LogoProgress", "Menu", "MenuItem", "ModelHardwareCompatibility", "ModelsPage", "NumberField", "Orbit", "PageHeader", "Pagination", "ProgressBar", "ProjectEmbeddingsPanel", "RadioCards", "Routes", "RowAction", "RowActions", "RunStatusChip", "SearchField", "Section", "Select", "SelectOption", "Skeleton", "SortHeader", "StatusChip", "TabBar", "TabPanel", "Tabs", "TextField"],
+        "all": ["App", "Badge", "BrandWordmark", "BrandedPageTitle", "Breathe", "Button", "Callout", "Card", "Checkbox", "CodeBlock", "CopyButton", "DataTable", "Dialog", "DirectMlRedistributablePanel", "Disclosure", "EmbeddingDeviceSelect", "EmbeddingHardwarePanel", "EmbeddingLiveSection", "EmbeddingLiveStatus", "EmbeddingLiveUsage", "EmbeddingModelPicker", "EmbeddingPlacement", "EmbeddingProfileSpeeds", "EmbeddingSpeedBlock", "EmbeddingSpeedEstimate", "EmbeddingVectorSpaceState", "EmptyState", "ErrorState", "FrameSweep", "HfEmbeddingChecks", "HfEmbeddingHitCard", "HfEmbeddingSection", "Icon", "IndexScan", "IndexingServerUse", "InfoHint", "Kbd", "LiveDeviceMark", "LiveIndexingOverall", "LogoProgress", "Menu", "MenuItem", "ModelHardwareCompatibility", "ModelResourceLimits", "ModelResourceLimitsDialog", "ModelsPage", "NumberField", "Orbit", "PageHeader", "Pagination", "ProgressBar", "ProjectEmbeddingsPanel", "RadioCards", "Routes", "RowAction", "RowActions", "RunStatusChip", "SearchField", "Section", "Select", "SelectOption", "Skeleton", "SortHeader", "StatusChip", "TabBar", "TabPanel", "Tabs", "TextField"],
         "sources": ["src/ContextIndex.Web/Components/Pages/Admin/ModelsPage.razor", "src/ContextIndex.Web/Components/Pages/Admin/ModelsPage.razor.css"]
       },
-      "uiIds": ["admin.models.hardware-tab.gpu-sessions", "admin.models.hardware-tab.gpus", "admin.models.hardware-tab.placement-plugins", "admin.models.hardware-tab.placement-plugins.strategy", "admin.models.hardware-tab.profiles", "admin.models.hardware-tab.profiles.check-vectors", "admin.models.hardware-tab.profiles.re-embed", "admin.models.hardware-tab.profiles.vector-space", "admin.models.hardware-tab.profiles.vector-space.decision", "admin.models.hardware-tab.profiles.vector-space.decision.continue-mark", "admin.models.hardware-tab.profiles.vector-space.decision.keep-waiting", "admin.models.hardware-tab.profiles.vector-space.decision.re-embed-here", "admin.models.hardware-tab.profiles.vector-space.details", "admin.models.hardware-tab.profiles.vector-space.paused", "admin.models.hardware-tab.vector-consistency", "admin.models.hardware-tab.vector-consistency.device-gone", "admin.models.hardware-tab.vector-consistency.policy", "admin.models.hardware-tab.vector-consistency.spot-check", "admin.models.hardware-tab.vector-consistency.threshold", "admin.models.hardware-tab.vector-consistency.when-re-embedded", "admin.models.models-tab.catalog", "admin.models.models-tab.huggingface", "admin.models.models-tab.profiles", "admin.models.models-tab.profiles.vector-space", "indexing.indexing-now.overall", "indexing.indexing-now.overall.hint", "indexing.indexing-now.overall.resources", "indexing.indexing-now.overall.system-monitor", "indexing.indexing-now.overall.totals"],
+      "uiIds": ["admin.ai-models.hardware-limits", "admin.ai-models.hardware-limits.dialog", "admin.models.hardware-tab.gpu-sessions", "admin.models.hardware-tab.gpus", "admin.models.hardware-tab.placement-plugins", "admin.models.hardware-tab.placement-plugins.strategy", "admin.models.hardware-tab.profiles", "admin.models.hardware-tab.profiles.check-vectors", "admin.models.hardware-tab.profiles.hardware-limits", "admin.models.hardware-tab.profiles.hardware-limits.dialog", "admin.models.hardware-tab.profiles.re-embed", "admin.models.hardware-tab.profiles.vector-space", "admin.models.hardware-tab.profiles.vector-space.decision", "admin.models.hardware-tab.profiles.vector-space.decision.continue-mark", "admin.models.hardware-tab.profiles.vector-space.decision.keep-waiting", "admin.models.hardware-tab.profiles.vector-space.decision.re-embed-here", "admin.models.hardware-tab.profiles.vector-space.details", "admin.models.hardware-tab.profiles.vector-space.paused", "admin.models.hardware-tab.vector-consistency", "admin.models.hardware-tab.vector-consistency.device-gone", "admin.models.hardware-tab.vector-consistency.policy", "admin.models.hardware-tab.vector-consistency.spot-check", "admin.models.hardware-tab.vector-consistency.threshold", "admin.models.hardware-tab.vector-consistency.when-re-embedded", "admin.models.models-tab.catalog", "admin.models.models-tab.huggingface", "admin.models.models-tab.profiles", "admin.models.models-tab.profiles.vector-space", "indexing.indexing-now.overall", "indexing.indexing-now.overall.hint", "indexing.indexing-now.overall.resources", "indexing.indexing-now.overall.system-monitor", "indexing.indexing-now.overall.totals"],
       "dependencies": {
-        "components": 66,
+        "components": 68,
         "typeFiles": 31,
-        "resourceKeys": 710,
+        "resourceKeys": 728,
         "styleRules": 588,
         "designTokens": 168,
         "scriptBlocks": 43,
@@ -3917,14 +3917,14 @@
       "components": {
         "primary": ["ModelsPage"],
         "layout": "MainLayout",
-        "all": ["App", "AppShell", "Avatar", "Badge", "BrandMark", "BrandWordmark", "BrandedPageTitle", "Breadcrumbs", "Breathe", "Button", "Callout", "Card", "Checkbox", "CodeBlock", "ConfirmHost", "CopyButton", "DataTable", "Dialog", "DirectMlRedistributablePanel", "Disclosure", "Drawer", "EmbeddingDeviceSelect", "EmbeddingHardwarePanel", "EmbeddingLiveSection", "EmbeddingLiveStatus", "EmbeddingLiveUsage", "EmbeddingModelPicker", "EmbeddingPlacement", "EmbeddingProfileSpeeds", "EmbeddingSpeedBlock", "EmbeddingSpeedEstimate", "EmbeddingVectorSpaceState", "EmptyState", "ErrorState", "FrameSweep", "GlobalSearch", "HelpLink", "HfEmbeddingChecks", "HfEmbeddingHitCard", "HfEmbeddingSection", "Highlight", "Icon", "IndexScan", "IndexingServerUse", "InfoHint", "InstanceCard", "Kbd", "LanguageSwitch", "LiveDeviceMark", "LiveIndexingOverall", "LogoProgress", "MadeInSwitzerland", "MainLayout", "Menu", "MenuItem", "ModelHardwareCompatibility", "ModelsPage", "NotificationBell", "NumberField", "Orbit", "PageHeader", "Pagination", "ProgressBar", "ProjectEmbeddingsPanel", "ProjectSwitcher", "RadioCards", "Routes", "RowAction", "RowActions", "RunStatusChip", "SearchField", "Section", "Select", "SelectOption", "SideNav", "Skeleton", "SortHeader", "StatusChip", "SystemIndicator", "TabBar", "TabPanel", "Tabs", "TextField", "ThemeToggle", "ToastHost", "TopBar", "UserMenu", "WhatsNewNotice"],
+        "all": ["App", "AppShell", "Avatar", "Badge", "BrandMark", "BrandWordmark", "BrandedPageTitle", "Breadcrumbs", "Breathe", "Button", "Callout", "Card", "Checkbox", "CodeBlock", "ConfirmHost", "CopyButton", "DataTable", "Dialog", "DirectMlRedistributablePanel", "Disclosure", "Drawer", "EmbeddingDeviceSelect", "EmbeddingHardwarePanel", "EmbeddingLiveSection", "EmbeddingLiveStatus", "EmbeddingLiveUsage", "EmbeddingModelPicker", "EmbeddingPlacement", "EmbeddingProfileSpeeds", "EmbeddingSpeedBlock", "EmbeddingSpeedEstimate", "EmbeddingVectorSpaceState", "EmptyState", "ErrorState", "FrameSweep", "GlobalSearch", "HelpLink", "HfEmbeddingChecks", "HfEmbeddingHitCard", "HfEmbeddingSection", "Highlight", "Icon", "IndexScan", "IndexingServerUse", "InfoHint", "InstanceCard", "Kbd", "LanguageSwitch", "LiveDeviceMark", "LiveIndexingOverall", "LogoProgress", "MadeInSwitzerland", "MainLayout", "Menu", "MenuItem", "ModelHardwareCompatibility", "ModelResourceLimits", "ModelResourceLimitsDialog", "ModelsPage", "NotificationBell", "NumberField", "Orbit", "PageHeader", "Pagination", "ProgressBar", "ProjectEmbeddingsPanel", "ProjectSwitcher", "RadioCards", "Routes", "RowAction", "RowActions", "RunStatusChip", "SearchField", "Section", "Select", "SelectOption", "SideNav", "Skeleton", "SortHeader", "StatusChip", "SystemIndicator", "TabBar", "TabPanel", "Tabs", "TextField", "ThemeToggle", "ToastHost", "TopBar", "UserMenu", "WhatsNewNotice"],
         "sources": ["src/ContextIndex.Web/Components/Pages/Admin/ModelsPage.razor", "src/ContextIndex.Web/Components/Pages/Admin/ModelsPage.razor.css"]
       },
-      "uiIds": ["admin.models.hardware-tab.gpu-sessions", "admin.models.hardware-tab.gpus", "admin.models.hardware-tab.placement-plugins", "admin.models.hardware-tab.placement-plugins.strategy", "admin.models.hardware-tab.profiles", "admin.models.hardware-tab.profiles.check-vectors", "admin.models.hardware-tab.profiles.re-embed", "admin.models.hardware-tab.profiles.vector-space", "admin.models.hardware-tab.profiles.vector-space.decision", "admin.models.hardware-tab.profiles.vector-space.decision.continue-mark", "admin.models.hardware-tab.profiles.vector-space.decision.keep-waiting", "admin.models.hardware-tab.profiles.vector-space.decision.re-embed-here", "admin.models.hardware-tab.profiles.vector-space.details", "admin.models.hardware-tab.profiles.vector-space.paused", "admin.models.hardware-tab.vector-consistency", "admin.models.hardware-tab.vector-consistency.device-gone", "admin.models.hardware-tab.vector-consistency.policy", "admin.models.hardware-tab.vector-consistency.spot-check", "admin.models.hardware-tab.vector-consistency.threshold", "admin.models.hardware-tab.vector-consistency.when-re-embedded", "admin.models.models-tab.catalog", "admin.models.models-tab.huggingface", "admin.models.models-tab.profiles", "admin.models.models-tab.profiles.vector-space", "indexing.indexing-now.overall", "indexing.indexing-now.overall.hint", "indexing.indexing-now.overall.resources", "indexing.indexing-now.overall.system-monitor", "indexing.indexing-now.overall.totals"],
+      "uiIds": ["admin.ai-models.hardware-limits", "admin.ai-models.hardware-limits.dialog", "admin.models.hardware-tab.gpu-sessions", "admin.models.hardware-tab.gpus", "admin.models.hardware-tab.placement-plugins", "admin.models.hardware-tab.placement-plugins.strategy", "admin.models.hardware-tab.profiles", "admin.models.hardware-tab.profiles.check-vectors", "admin.models.hardware-tab.profiles.hardware-limits", "admin.models.hardware-tab.profiles.hardware-limits.dialog", "admin.models.hardware-tab.profiles.re-embed", "admin.models.hardware-tab.profiles.vector-space", "admin.models.hardware-tab.profiles.vector-space.decision", "admin.models.hardware-tab.profiles.vector-space.decision.continue-mark", "admin.models.hardware-tab.profiles.vector-space.decision.keep-waiting", "admin.models.hardware-tab.profiles.vector-space.decision.re-embed-here", "admin.models.hardware-tab.profiles.vector-space.details", "admin.models.hardware-tab.profiles.vector-space.paused", "admin.models.hardware-tab.vector-consistency", "admin.models.hardware-tab.vector-consistency.device-gone", "admin.models.hardware-tab.vector-consistency.policy", "admin.models.hardware-tab.vector-consistency.spot-check", "admin.models.hardware-tab.vector-consistency.threshold", "admin.models.hardware-tab.vector-consistency.when-re-embedded", "admin.models.models-tab.catalog", "admin.models.models-tab.huggingface", "admin.models.models-tab.profiles", "admin.models.models-tab.profiles.vector-space", "indexing.indexing-now.overall", "indexing.indexing-now.overall.hint", "indexing.indexing-now.overall.resources", "indexing.indexing-now.overall.system-monitor", "indexing.indexing-now.overall.totals"],
       "dependencies": {
-        "components": 88,
+        "components": 90,
         "typeFiles": 44,
-        "resourceKeys": 969,
+        "resourceKeys": 1001,
         "styleRules": 802,
         "designTokens": 184,
         "scriptBlocks": 48,
@@ -3970,14 +3970,14 @@
       "marks": ["id", "name", "provider", "model", "dimensions", "tokens", "batch", "revision", "prefixes", "switches"],
       "components": {
         "primary": ["ModelsPage"],
-        "all": ["App", "Badge", "BrandWordmark", "BrandedPageTitle", "Breathe", "Button", "Callout", "Card", "Checkbox", "CodeBlock", "CopyButton", "DataTable", "Dialog", "DirectMlRedistributablePanel", "Disclosure", "EmbeddingDeviceSelect", "EmbeddingHardwarePanel", "EmbeddingLiveSection", "EmbeddingLiveStatus", "EmbeddingLiveUsage", "EmbeddingModelPicker", "EmbeddingPlacement", "EmbeddingProfileSpeeds", "EmbeddingSpeedBlock", "EmbeddingSpeedEstimate", "EmbeddingVectorSpaceState", "EmptyState", "ErrorState", "FrameSweep", "HfEmbeddingChecks", "HfEmbeddingHitCard", "HfEmbeddingSection", "Icon", "IndexScan", "IndexingServerUse", "InfoHint", "Kbd", "LiveDeviceMark", "LiveIndexingOverall", "LogoProgress", "Menu", "MenuItem", "ModelHardwareCompatibility", "ModelsPage", "NumberField", "Orbit", "PageHeader", "Pagination", "ProgressBar", "ProjectEmbeddingsPanel", "RadioCards", "Routes", "RowAction", "RowActions", "RunStatusChip", "SearchField", "Section", "Select", "SelectOption", "Skeleton", "SortHeader", "StatusChip", "TabBar", "TabPanel", "Tabs", "TextField"],
+        "all": ["App", "Badge", "BrandWordmark", "BrandedPageTitle", "Breathe", "Button", "Callout", "Card", "Checkbox", "CodeBlock", "CopyButton", "DataTable", "Dialog", "DirectMlRedistributablePanel", "Disclosure", "EmbeddingDeviceSelect", "EmbeddingHardwarePanel", "EmbeddingLiveSection", "EmbeddingLiveStatus", "EmbeddingLiveUsage", "EmbeddingModelPicker", "EmbeddingPlacement", "EmbeddingProfileSpeeds", "EmbeddingSpeedBlock", "EmbeddingSpeedEstimate", "EmbeddingVectorSpaceState", "EmptyState", "ErrorState", "FrameSweep", "HfEmbeddingChecks", "HfEmbeddingHitCard", "HfEmbeddingSection", "Icon", "IndexScan", "IndexingServerUse", "InfoHint", "Kbd", "LiveDeviceMark", "LiveIndexingOverall", "LogoProgress", "Menu", "MenuItem", "ModelHardwareCompatibility", "ModelResourceLimits", "ModelResourceLimitsDialog", "ModelsPage", "NumberField", "Orbit", "PageHeader", "Pagination", "ProgressBar", "ProjectEmbeddingsPanel", "RadioCards", "Routes", "RowAction", "RowActions", "RunStatusChip", "SearchField", "Section", "Select", "SelectOption", "Skeleton", "SortHeader", "StatusChip", "TabBar", "TabPanel", "Tabs", "TextField"],
         "sources": ["src/ContextIndex.Web/Components/Pages/Admin/ModelsPage.razor", "src/ContextIndex.Web/Components/Pages/Admin/ModelsPage.razor.css"]
       },
-      "uiIds": ["admin.models.hardware-tab.gpu-sessions", "admin.models.hardware-tab.gpus", "admin.models.hardware-tab.placement-plugins", "admin.models.hardware-tab.placement-plugins.strategy", "admin.models.hardware-tab.profiles", "admin.models.hardware-tab.profiles.check-vectors", "admin.models.hardware-tab.profiles.re-embed", "admin.models.hardware-tab.profiles.vector-space", "admin.models.hardware-tab.profiles.vector-space.decision", "admin.models.hardware-tab.profiles.vector-space.decision.continue-mark", "admin.models.hardware-tab.profiles.vector-space.decision.keep-waiting", "admin.models.hardware-tab.profiles.vector-space.decision.re-embed-here", "admin.models.hardware-tab.profiles.vector-space.details", "admin.models.hardware-tab.profiles.vector-space.paused", "admin.models.hardware-tab.vector-consistency", "admin.models.hardware-tab.vector-consistency.device-gone", "admin.models.hardware-tab.vector-consistency.policy", "admin.models.hardware-tab.vector-consistency.spot-check", "admin.models.hardware-tab.vector-consistency.threshold", "admin.models.hardware-tab.vector-consistency.when-re-embedded", "admin.models.models-tab.catalog", "admin.models.models-tab.huggingface", "admin.models.models-tab.profiles", "admin.models.models-tab.profiles.vector-space", "indexing.indexing-now.overall", "indexing.indexing-now.overall.hint", "indexing.indexing-now.overall.resources", "indexing.indexing-now.overall.system-monitor", "indexing.indexing-now.overall.totals"],
+      "uiIds": ["admin.ai-models.hardware-limits", "admin.ai-models.hardware-limits.dialog", "admin.models.hardware-tab.gpu-sessions", "admin.models.hardware-tab.gpus", "admin.models.hardware-tab.placement-plugins", "admin.models.hardware-tab.placement-plugins.strategy", "admin.models.hardware-tab.profiles", "admin.models.hardware-tab.profiles.check-vectors", "admin.models.hardware-tab.profiles.hardware-limits", "admin.models.hardware-tab.profiles.hardware-limits.dialog", "admin.models.hardware-tab.profiles.re-embed", "admin.models.hardware-tab.profiles.vector-space", "admin.models.hardware-tab.profiles.vector-space.decision", "admin.models.hardware-tab.profiles.vector-space.decision.continue-mark", "admin.models.hardware-tab.profiles.vector-space.decision.keep-waiting", "admin.models.hardware-tab.profiles.vector-space.decision.re-embed-here", "admin.models.hardware-tab.profiles.vector-space.details", "admin.models.hardware-tab.profiles.vector-space.paused", "admin.models.hardware-tab.vector-consistency", "admin.models.hardware-tab.vector-consistency.device-gone", "admin.models.hardware-tab.vector-consistency.policy", "admin.models.hardware-tab.vector-consistency.spot-check", "admin.models.hardware-tab.vector-consistency.threshold", "admin.models.hardware-tab.vector-consistency.when-re-embedded", "admin.models.models-tab.catalog", "admin.models.models-tab.huggingface", "admin.models.models-tab.profiles", "admin.models.models-tab.profiles.vector-space", "indexing.indexing-now.overall", "indexing.indexing-now.overall.hint", "indexing.indexing-now.overall.resources", "indexing.indexing-now.overall.system-monitor", "indexing.indexing-now.overall.totals"],
       "dependencies": {
-        "components": 66,
+        "components": 68,
         "typeFiles": 31,
-        "resourceKeys": 710,
+        "resourceKeys": 728,
         "styleRules": 588,
         "designTokens": 168,
         "scriptBlocks": 43,
@@ -4023,14 +4023,14 @@
       "marks": ["profile", "status", "progress", "actions"],
       "components": {
         "primary": ["ModelsPage"],
-        "all": ["App", "Badge", "BrandWordmark", "BrandedPageTitle", "Breathe", "Button", "Callout", "Card", "Checkbox", "CodeBlock", "CopyButton", "DataTable", "Dialog", "DirectMlRedistributablePanel", "Disclosure", "EmbeddingDeviceSelect", "EmbeddingHardwarePanel", "EmbeddingLiveSection", "EmbeddingLiveStatus", "EmbeddingLiveUsage", "EmbeddingModelPicker", "EmbeddingPlacement", "EmbeddingProfileSpeeds", "EmbeddingSpeedBlock", "EmbeddingSpeedEstimate", "EmbeddingVectorSpaceState", "EmptyState", "ErrorState", "FrameSweep", "HfEmbeddingChecks", "HfEmbeddingHitCard", "HfEmbeddingSection", "Icon", "IndexScan", "IndexingServerUse", "InfoHint", "Kbd", "LiveDeviceMark", "LiveIndexingOverall", "LogoProgress", "Menu", "MenuItem", "ModelHardwareCompatibility", "ModelsPage", "NumberField", "Orbit", "PageHeader", "Pagination", "ProgressBar", "ProjectEmbeddingsPanel", "RadioCards", "Routes", "RowAction", "RowActions", "RunStatusChip", "SearchField", "Section", "Select", "SelectOption", "Skeleton", "SortHeader", "StatusChip", "TabBar", "TabPanel", "Tabs", "TextField"],
+        "all": ["App", "Badge", "BrandWordmark", "BrandedPageTitle", "Breathe", "Button", "Callout", "Card", "Checkbox", "CodeBlock", "CopyButton", "DataTable", "Dialog", "DirectMlRedistributablePanel", "Disclosure", "EmbeddingDeviceSelect", "EmbeddingHardwarePanel", "EmbeddingLiveSection", "EmbeddingLiveStatus", "EmbeddingLiveUsage", "EmbeddingModelPicker", "EmbeddingPlacement", "EmbeddingProfileSpeeds", "EmbeddingSpeedBlock", "EmbeddingSpeedEstimate", "EmbeddingVectorSpaceState", "EmptyState", "ErrorState", "FrameSweep", "HfEmbeddingChecks", "HfEmbeddingHitCard", "HfEmbeddingSection", "Icon", "IndexScan", "IndexingServerUse", "InfoHint", "Kbd", "LiveDeviceMark", "LiveIndexingOverall", "LogoProgress", "Menu", "MenuItem", "ModelHardwareCompatibility", "ModelResourceLimits", "ModelResourceLimitsDialog", "ModelsPage", "NumberField", "Orbit", "PageHeader", "Pagination", "ProgressBar", "ProjectEmbeddingsPanel", "RadioCards", "Routes", "RowAction", "RowActions", "RunStatusChip", "SearchField", "Section", "Select", "SelectOption", "Skeleton", "SortHeader", "StatusChip", "TabBar", "TabPanel", "Tabs", "TextField"],
         "sources": ["src/ContextIndex.Web/Components/Pages/Admin/ModelsPage.razor", "src/ContextIndex.Web/Components/Pages/Admin/ModelsPage.razor.css"]
       },
-      "uiIds": ["admin.models.hardware-tab.gpu-sessions", "admin.models.hardware-tab.gpus", "admin.models.hardware-tab.placement-plugins", "admin.models.hardware-tab.placement-plugins.strategy", "admin.models.hardware-tab.profiles", "admin.models.hardware-tab.profiles.check-vectors", "admin.models.hardware-tab.profiles.re-embed", "admin.models.hardware-tab.profiles.vector-space", "admin.models.hardware-tab.profiles.vector-space.decision", "admin.models.hardware-tab.profiles.vector-space.decision.continue-mark", "admin.models.hardware-tab.profiles.vector-space.decision.keep-waiting", "admin.models.hardware-tab.profiles.vector-space.decision.re-embed-here", "admin.models.hardware-tab.profiles.vector-space.details", "admin.models.hardware-tab.profiles.vector-space.paused", "admin.models.hardware-tab.vector-consistency", "admin.models.hardware-tab.vector-consistency.device-gone", "admin.models.hardware-tab.vector-consistency.policy", "admin.models.hardware-tab.vector-consistency.spot-check", "admin.models.hardware-tab.vector-consistency.threshold", "admin.models.hardware-tab.vector-consistency.when-re-embedded", "admin.models.models-tab.catalog", "admin.models.models-tab.huggingface", "admin.models.models-tab.profiles", "admin.models.models-tab.profiles.vector-space", "indexing.indexing-now.overall", "indexing.indexing-now.overall.hint", "indexing.indexing-now.overall.resources", "indexing.indexing-now.overall.system-monitor", "indexing.indexing-now.overall.totals"],
+      "uiIds": ["admin.ai-models.hardware-limits", "admin.ai-models.hardware-limits.dialog", "admin.models.hardware-tab.gpu-sessions", "admin.models.hardware-tab.gpus", "admin.models.hardware-tab.placement-plugins", "admin.models.hardware-tab.placement-plugins.strategy", "admin.models.hardware-tab.profiles", "admin.models.hardware-tab.profiles.check-vectors", "admin.models.hardware-tab.profiles.hardware-limits", "admin.models.hardware-tab.profiles.hardware-limits.dialog", "admin.models.hardware-tab.profiles.re-embed", "admin.models.hardware-tab.profiles.vector-space", "admin.models.hardware-tab.profiles.vector-space.decision", "admin.models.hardware-tab.profiles.vector-space.decision.continue-mark", "admin.models.hardware-tab.profiles.vector-space.decision.keep-waiting", "admin.models.hardware-tab.profiles.vector-space.decision.re-embed-here", "admin.models.hardware-tab.profiles.vector-space.details", "admin.models.hardware-tab.profiles.vector-space.paused", "admin.models.hardware-tab.vector-consistency", "admin.models.hardware-tab.vector-consistency.device-gone", "admin.models.hardware-tab.vector-consistency.policy", "admin.models.hardware-tab.vector-consistency.spot-check", "admin.models.hardware-tab.vector-consistency.threshold", "admin.models.hardware-tab.vector-consistency.when-re-embedded", "admin.models.models-tab.catalog", "admin.models.models-tab.huggingface", "admin.models.models-tab.profiles", "admin.models.models-tab.profiles.vector-space", "indexing.indexing-now.overall", "indexing.indexing-now.overall.hint", "indexing.indexing-now.overall.resources", "indexing.indexing-now.overall.system-monitor", "indexing.indexing-now.overall.totals"],
       "dependencies": {
-        "components": 66,
+        "components": 68,
         "typeFiles": 31,
-        "resourceKeys": 710,
+        "resourceKeys": 728,
         "styleRules": 588,
         "designTokens": 168,
         "scriptBlocks": 43,
@@ -4129,14 +4129,14 @@
       "marks": ["size", "default", "affected", "estimate", "reembed"],
       "components": {
         "primary": ["ModelsPage"],
-        "all": ["App", "Badge", "BrandWordmark", "BrandedPageTitle", "Breathe", "Button", "Callout", "Card", "Checkbox", "CodeBlock", "CopyButton", "DataTable", "Dialog", "DirectMlRedistributablePanel", "Disclosure", "EmbeddingDeviceSelect", "EmbeddingHardwarePanel", "EmbeddingLiveSection", "EmbeddingLiveStatus", "EmbeddingLiveUsage", "EmbeddingModelPicker", "EmbeddingPlacement", "EmbeddingProfileSpeeds", "EmbeddingSpeedBlock", "EmbeddingSpeedEstimate", "EmbeddingVectorSpaceState", "EmptyState", "ErrorState", "FrameSweep", "HfEmbeddingChecks", "HfEmbeddingHitCard", "HfEmbeddingSection", "Icon", "IndexScan", "IndexingServerUse", "InfoHint", "Kbd", "LiveDeviceMark", "LiveIndexingOverall", "LogoProgress", "Menu", "MenuItem", "ModelHardwareCompatibility", "ModelsPage", "NumberField", "Orbit", "PageHeader", "Pagination", "ProgressBar", "ProjectEmbeddingsPanel", "RadioCards", "Routes", "RowAction", "RowActions", "RunStatusChip", "SearchField", "Section", "Select", "SelectOption", "Skeleton", "SortHeader", "StatusChip", "TabBar", "TabPanel", "Tabs", "TextField"],
+        "all": ["App", "Badge", "BrandWordmark", "BrandedPageTitle", "Breathe", "Button", "Callout", "Card", "Checkbox", "CodeBlock", "CopyButton", "DataTable", "Dialog", "DirectMlRedistributablePanel", "Disclosure", "EmbeddingDeviceSelect", "EmbeddingHardwarePanel", "EmbeddingLiveSection", "EmbeddingLiveStatus", "EmbeddingLiveUsage", "EmbeddingModelPicker", "EmbeddingPlacement", "EmbeddingProfileSpeeds", "EmbeddingSpeedBlock", "EmbeddingSpeedEstimate", "EmbeddingVectorSpaceState", "EmptyState", "ErrorState", "FrameSweep", "HfEmbeddingChecks", "HfEmbeddingHitCard", "HfEmbeddingSection", "Icon", "IndexScan", "IndexingServerUse", "InfoHint", "Kbd", "LiveDeviceMark", "LiveIndexingOverall", "LogoProgress", "Menu", "MenuItem", "ModelHardwareCompatibility", "ModelResourceLimits", "ModelResourceLimitsDialog", "ModelsPage", "NumberField", "Orbit", "PageHeader", "Pagination", "ProgressBar", "ProjectEmbeddingsPanel", "RadioCards", "Routes", "RowAction", "RowActions", "RunStatusChip", "SearchField", "Section", "Select", "SelectOption", "Skeleton", "SortHeader", "StatusChip", "TabBar", "TabPanel", "Tabs", "TextField"],
         "sources": ["src/ContextIndex.Web/Components/Pages/Admin/ModelsPage.razor", "src/ContextIndex.Web/Components/Pages/Admin/ModelsPage.razor.css"]
       },
-      "uiIds": ["admin.models.hardware-tab.gpu-sessions", "admin.models.hardware-tab.gpus", "admin.models.hardware-tab.placement-plugins", "admin.models.hardware-tab.placement-plugins.strategy", "admin.models.hardware-tab.profiles", "admin.models.hardware-tab.profiles.check-vectors", "admin.models.hardware-tab.profiles.re-embed", "admin.models.hardware-tab.profiles.vector-space", "admin.models.hardware-tab.profiles.vector-space.decision", "admin.models.hardware-tab.profiles.vector-space.decision.continue-mark", "admin.models.hardware-tab.profiles.vector-space.decision.keep-waiting", "admin.models.hardware-tab.profiles.vector-space.decision.re-embed-here", "admin.models.hardware-tab.profiles.vector-space.details", "admin.models.hardware-tab.profiles.vector-space.paused", "admin.models.hardware-tab.vector-consistency", "admin.models.hardware-tab.vector-consistency.device-gone", "admin.models.hardware-tab.vector-consistency.policy", "admin.models.hardware-tab.vector-consistency.spot-check", "admin.models.hardware-tab.vector-consistency.threshold", "admin.models.hardware-tab.vector-consistency.when-re-embedded", "admin.models.models-tab.catalog", "admin.models.models-tab.huggingface", "admin.models.models-tab.profiles", "admin.models.models-tab.profiles.vector-space", "indexing.indexing-now.overall", "indexing.indexing-now.overall.hint", "indexing.indexing-now.overall.resources", "indexing.indexing-now.overall.system-monitor", "indexing.indexing-now.overall.totals"],
+      "uiIds": ["admin.ai-models.hardware-limits", "admin.ai-models.hardware-limits.dialog", "admin.models.hardware-tab.gpu-sessions", "admin.models.hardware-tab.gpus", "admin.models.hardware-tab.placement-plugins", "admin.models.hardware-tab.placement-plugins.strategy", "admin.models.hardware-tab.profiles", "admin.models.hardware-tab.profiles.check-vectors", "admin.models.hardware-tab.profiles.hardware-limits", "admin.models.hardware-tab.profiles.hardware-limits.dialog", "admin.models.hardware-tab.profiles.re-embed", "admin.models.hardware-tab.profiles.vector-space", "admin.models.hardware-tab.profiles.vector-space.decision", "admin.models.hardware-tab.profiles.vector-space.decision.continue-mark", "admin.models.hardware-tab.profiles.vector-space.decision.keep-waiting", "admin.models.hardware-tab.profiles.vector-space.decision.re-embed-here", "admin.models.hardware-tab.profiles.vector-space.details", "admin.models.hardware-tab.profiles.vector-space.paused", "admin.models.hardware-tab.vector-consistency", "admin.models.hardware-tab.vector-consistency.device-gone", "admin.models.hardware-tab.vector-consistency.policy", "admin.models.hardware-tab.vector-consistency.spot-check", "admin.models.hardware-tab.vector-consistency.threshold", "admin.models.hardware-tab.vector-consistency.when-re-embedded", "admin.models.models-tab.catalog", "admin.models.models-tab.huggingface", "admin.models.models-tab.profiles", "admin.models.models-tab.profiles.vector-space", "indexing.indexing-now.overall", "indexing.indexing-now.overall.hint", "indexing.indexing-now.overall.resources", "indexing.indexing-now.overall.system-monitor", "indexing.indexing-now.overall.totals"],
       "dependencies": {
-        "components": 66,
+        "components": 68,
         "typeFiles": 31,
-        "resourceKeys": 710,
+        "resourceKeys": 728,
         "styleRules": 588,
         "designTokens": 168,
         "scriptBlocks": 43,
@@ -4190,7 +4190,7 @@
       "dependencies": {
         "components": 71,
         "typeFiles": 37,
-        "resourceKeys": 446,
+        "resourceKeys": 460,
         "styleRules": 650,
         "designTokens": 173,
         "scriptBlocks": 50,
@@ -4244,7 +4244,7 @@
       "dependencies": {
         "components": 51,
         "typeFiles": 37,
-        "resourceKeys": 322,
+        "resourceKeys": 336,
         "styleRules": 481,
         "designTokens": 162,
         "scriptBlocks": 44,
@@ -4298,7 +4298,7 @@
       "dependencies": {
         "components": 58,
         "typeFiles": 37,
-        "resourceKeys": 362,
+        "resourceKeys": 376,
         "styleRules": 535,
         "designTokens": 149,
         "scriptBlocks": 44,
@@ -4352,7 +4352,7 @@
       "dependencies": {
         "components": 60,
         "typeFiles": 37,
-        "resourceKeys": 383,
+        "resourceKeys": 397,
         "styleRules": 541,
         "designTokens": 172,
         "scriptBlocks": 48,
@@ -4406,7 +4406,7 @@
       "dependencies": {
         "components": 73,
         "typeFiles": 38,
-        "resourceKeys": 488,
+        "resourceKeys": 502,
         "styleRules": 658,
         "designTokens": 173,
         "scriptBlocks": 49,
@@ -4512,7 +4512,7 @@
       "dependencies": {
         "components": 73,
         "typeFiles": 38,
-        "resourceKeys": 488,
+        "resourceKeys": 502,
         "styleRules": 658,
         "designTokens": 173,
         "scriptBlocks": 49,
@@ -4618,7 +4618,7 @@
       "dependencies": {
         "components": 73,
         "typeFiles": 38,
-        "resourceKeys": 488,
+        "resourceKeys": 502,
         "styleRules": 658,
         "designTokens": 173,
         "scriptBlocks": 49,
@@ -4672,7 +4672,7 @@
       "dependencies": {
         "components": 73,
         "typeFiles": 38,
-        "resourceKeys": 488,
+        "resourceKeys": 502,
         "styleRules": 658,
         "designTokens": 173,
         "scriptBlocks": 49,
@@ -4726,7 +4726,7 @@
       "dependencies": {
         "components": 73,
         "typeFiles": 38,
-        "resourceKeys": 488,
+        "resourceKeys": 502,
         "styleRules": 658,
         "designTokens": 173,
         "scriptBlocks": 49,
@@ -4832,7 +4832,7 @@
       "dependencies": {
         "components": 73,
         "typeFiles": 38,
-        "resourceKeys": 488,
+        "resourceKeys": 502,
         "styleRules": 658,
         "designTokens": 173,
         "scriptBlocks": 49,
@@ -4938,7 +4938,7 @@
       "dependencies": {
         "components": 69,
         "typeFiles": 37,
-        "resourceKeys": 426,
+        "resourceKeys": 440,
         "styleRules": 629,
         "designTokens": 171,
         "scriptBlocks": 51,
@@ -5203,7 +5203,7 @@
       "dependencies": {
         "components": 65,
         "typeFiles": 41,
-        "resourceKeys": 450,
+        "resourceKeys": 464,
         "styleRules": 673,
         "designTokens": 162,
         "scriptBlocks": 44,
@@ -5257,7 +5257,7 @@
       "dependencies": {
         "components": 59,
         "typeFiles": 39,
-        "resourceKeys": 430,
+        "resourceKeys": 444,
         "styleRules": 647,
         "designTokens": 184,
         "scriptBlocks": 44,
@@ -5470,7 +5470,7 @@
       "dependencies": {
         "components": 57,
         "typeFiles": 39,
-        "resourceKeys": 430,
+        "resourceKeys": 444,
         "styleRules": 578,
         "designTokens": 174,
         "scriptBlocks": 47,
@@ -5629,7 +5629,7 @@
       "dependencies": {
         "components": 30,
         "typeFiles": 34,
-        "resourceKeys": 323,
+        "resourceKeys": 337,
         "styleRules": 318,
         "designTokens": 157,
         "scriptBlocks": 37,
@@ -5682,7 +5682,7 @@
       "dependencies": {
         "components": 30,
         "typeFiles": 34,
-        "resourceKeys": 323,
+        "resourceKeys": 337,
         "styleRules": 318,
         "designTokens": 157,
         "scriptBlocks": 37,
@@ -5736,7 +5736,7 @@
       "dependencies": {
         "components": 57,
         "typeFiles": 39,
-        "resourceKeys": 430,
+        "resourceKeys": 444,
         "styleRules": 578,
         "designTokens": 174,
         "scriptBlocks": 47,
@@ -5790,7 +5790,7 @@
       "dependencies": {
         "components": 60,
         "typeFiles": 39,
-        "resourceKeys": 431,
+        "resourceKeys": 445,
         "styleRules": 587,
         "designTokens": 174,
         "scriptBlocks": 48,
@@ -5949,7 +5949,7 @@
       "dependencies": {
         "components": 19,
         "typeFiles": 33,
-        "resourceKeys": 230,
+        "resourceKeys": 244,
         "styleRules": 195,
         "designTokens": 109,
         "scriptBlocks": 42,
@@ -6268,7 +6268,7 @@
       "dependencies": {
         "components": 59,
         "typeFiles": 38,
-        "resourceKeys": 420,
+        "resourceKeys": 434,
         "styleRules": 544,
         "designTokens": 166,
         "scriptBlocks": 45,
@@ -6322,7 +6322,7 @@
       "dependencies": {
         "components": 59,
         "typeFiles": 38,
-        "resourceKeys": 420,
+        "resourceKeys": 434,
         "styleRules": 544,
         "designTokens": 166,
         "scriptBlocks": 45,
@@ -6482,7 +6482,7 @@
       "dependencies": {
         "components": 60,
         "typeFiles": 41,
-        "resourceKeys": 447,
+        "resourceKeys": 461,
         "styleRules": 578,
         "designTokens": 172,
         "scriptBlocks": 44,
@@ -6695,7 +6695,7 @@
       "dependencies": {
         "components": 51,
         "typeFiles": 38,
-        "resourceKeys": 352,
+        "resourceKeys": 366,
         "styleRules": 494,
         "designTokens": 145,
         "scriptBlocks": 43,
@@ -6802,7 +6802,7 @@
       "dependencies": {
         "components": 52,
         "typeFiles": 37,
-        "resourceKeys": 405,
+        "resourceKeys": 419,
         "styleRules": 531,
         "designTokens": 164,
         "scriptBlocks": 44,
@@ -7015,7 +7015,7 @@
       "dependencies": {
         "components": 54,
         "typeFiles": 38,
-        "resourceKeys": 367,
+        "resourceKeys": 381,
         "styleRules": 499,
         "designTokens": 166,
         "scriptBlocks": 44,
@@ -7175,7 +7175,7 @@
       "dependencies": {
         "components": 62,
         "typeFiles": 40,
-        "resourceKeys": 438,
+        "resourceKeys": 452,
         "styleRules": 598,
         "designTokens": 173,
         "scriptBlocks": 44,
@@ -7229,7 +7229,7 @@
       "dependencies": {
         "components": 62,
         "typeFiles": 40,
-        "resourceKeys": 438,
+        "resourceKeys": 452,
         "styleRules": 598,
         "designTokens": 173,
         "scriptBlocks": 44,
@@ -7600,7 +7600,7 @@
       "dependencies": {
         "components": 63,
         "typeFiles": 38,
-        "resourceKeys": 468,
+        "resourceKeys": 482,
         "styleRules": 571,
         "designTokens": 168,
         "scriptBlocks": 44,
@@ -7918,7 +7918,7 @@
       "dependencies": {
         "components": 44,
         "typeFiles": 37,
-        "resourceKeys": 303,
+        "resourceKeys": 317,
         "styleRules": 417,
         "designTokens": 137,
         "scriptBlocks": 44,
@@ -7971,7 +7971,7 @@
       "dependencies": {
         "components": 44,
         "typeFiles": 37,
-        "resourceKeys": 303,
+        "resourceKeys": 317,
         "styleRules": 417,
         "designTokens": 137,
         "scriptBlocks": 44,
@@ -8131,7 +8131,7 @@
       "dependencies": {
         "components": 54,
         "typeFiles": 37,
-        "resourceKeys": 347,
+        "resourceKeys": 361,
         "styleRules": 532,
         "designTokens": 163,
         "scriptBlocks": 48,
@@ -8345,7 +8345,7 @@
       "dependencies": {
         "components": 52,
         "typeFiles": 38,
-        "resourceKeys": 413,
+        "resourceKeys": 427,
         "styleRules": 495,
         "designTokens": 163,
         "scriptBlocks": 44,
@@ -8558,7 +8558,7 @@
       "dependencies": {
         "components": 53,
         "typeFiles": 39,
-        "resourceKeys": 403,
+        "resourceKeys": 417,
         "styleRules": 546,
         "designTokens": 169,
         "scriptBlocks": 43,
@@ -8611,7 +8611,7 @@
       "dependencies": {
         "components": 30,
         "typeFiles": 34,
-        "resourceKeys": 323,
+        "resourceKeys": 337,
         "styleRules": 318,
         "designTokens": 157,
         "scriptBlocks": 37,
@@ -8665,7 +8665,7 @@
       "dependencies": {
         "components": 57,
         "typeFiles": 39,
-        "resourceKeys": 430,
+        "resourceKeys": 444,
         "styleRules": 578,
         "designTokens": 174,
         "scriptBlocks": 47,
@@ -8931,7 +8931,7 @@
       "dependencies": {
         "components": 68,
         "typeFiles": 37,
-        "resourceKeys": 634,
+        "resourceKeys": 648,
         "styleRules": 599,
         "designTokens": 168,
         "scriptBlocks": 49,
@@ -9299,12 +9299,12 @@
         "all": ["App", "AppShell", "Avatar", "Badge", "BrandMark", "BrandWordmark", "BrandedPageTitle", "Breadcrumbs", "Breathe", "Button", "Callout", "Card", "Checkbox", "ConfirmHost", "CopyButton", "DataTable", "Dialog", "Drawer", "EmbeddingModelPicker", "EmptyState", "ErrorState", "ErrorSummary", "FilterChip", "FolderEditor", "FrameSweep", "GlobalSearch", "HelpLink", "Highlight", "Icon", "IndexProgressView", "IndexScan", "InfoHint", "InstanceCard", "Kbd", "LanguageSwitch", "LogoProgress", "MadeInSwitzerland", "MainLayout", "Menu", "MenuItem", "NotificationBell", "NumberField", "Orbit", "PageHeader", "Pagination", "PathInput", "ProgressBar", "ProjectDatabasePanel", "ProjectDetailPage", "ProjectStructurePanel", "ProjectSwitcher", "RadioCards", "Routes", "RowAction", "RowActions", "RunStatusChip", "RunsTable", "Section", "Select", "SelectOption", "SideNav", "Skeleton", "SortHeader", "StatTile", "StatusChip", "StorageBadge", "SystemIndicator", "TextField", "ThemeToggle", "ToastHost", "Tooltip", "TopBar", "Truncated", "UserMenu", "WhatsNewNotice"],
         "sources": ["src/ContextIndex.Web/Components/Pages/Projects/ProjectDetailPage.razor", "src/ContextIndex.Web/Components/Pages/Projects/ProjectDetailPage.razor.css"]
       },
-      "uiIds": ["indexing.indexing-now.cancel", "indexing.indexing-now.pause", "indexing.indexing-now.progress", "indexing.indexing-now.progress.counts", "indexing.indexing-now.progress.details", "indexing.indexing-now.progress.phase", "indexing.indexing-now.progress.stage", "indexing.indexing-now.progress.stage.detail", "indexing.indexing-now.progress.stage.worker-count", "indexing.indexing-now.progress.stage.workers", "indexing.indexing-now.progress.whole-run", "indexing.indexing-now.progress.whole-run.hint", "projects.id.indexing-now", "projects.id.indexing-performance", "projects.id.indexing-performance.embedding-batch-size", "projects.id.indexing-performance.embedding-queue-depth", "projects.id.indexing-performance.embedding-sessions", "projects.id.indexing-performance.parse-workers", "projects.id.indexing-performance.sessions-memory-warning"],
+      "uiIds": ["indexing.indexing-now.cancel", "indexing.indexing-now.pause", "indexing.indexing-now.progress", "indexing.indexing-now.progress.counts", "indexing.indexing-now.progress.details", "indexing.indexing-now.progress.phase", "indexing.indexing-now.progress.stage", "indexing.indexing-now.progress.stage.detail", "indexing.indexing-now.progress.stage.worker-count", "indexing.indexing-now.progress.stage.workers", "indexing.indexing-now.progress.whole-run", "indexing.indexing-now.progress.whole-run.hint", "projects.id.indexing-now", "projects.id.indexing-performance", "projects.id.indexing-performance.cpu-limit", "projects.id.indexing-performance.embedding-batch-size", "projects.id.indexing-performance.embedding-queue-depth", "projects.id.indexing-performance.embedding-sessions", "projects.id.indexing-performance.gpu-limit", "projects.id.indexing-performance.parse-workers", "projects.id.indexing-performance.resource-limit-warning", "projects.id.indexing-performance.resource-limits", "projects.id.indexing-performance.sessions-memory-warning"],
       "dependencies": {
         "components": 75,
         "typeFiles": 43,
-        "resourceKeys": 654,
-        "styleRules": 782,
+        "resourceKeys": 676,
+        "styleRules": 783,
         "designTokens": 193,
         "scriptBlocks": 45,
         "fonts": ["inter-greek.woff2", "inter-latin-ext.woff2", "inter-latin.woff2", "jetbrains-mono-greek.woff2", "jetbrains-mono-latin-ext.woff2", "jetbrains-mono-latin.woff2", "noto-sans-arabic.woff2", "space-grotesk-latin-ext.woff2", "space-grotesk-latin.woff2"],
@@ -9405,12 +9405,12 @@
         "all": ["App", "Badge", "BrandWordmark", "BrandedPageTitle", "Breathe", "Button", "Callout", "Card", "Checkbox", "CopyButton", "DataTable", "Dialog", "EmbeddingModelPicker", "EmptyState", "ErrorState", "ErrorSummary", "FilterChip", "FolderEditor", "FrameSweep", "Icon", "IndexProgressView", "IndexScan", "InfoHint", "LogoProgress", "Menu", "MenuItem", "NumberField", "Orbit", "PageHeader", "Pagination", "PathInput", "ProgressBar", "ProjectDatabasePanel", "ProjectDetailPage", "ProjectStructurePanel", "RadioCards", "Routes", "RowAction", "RowActions", "RunStatusChip", "RunsTable", "Section", "Select", "SelectOption", "Skeleton", "SortHeader", "StatTile", "StatusChip", "StorageBadge", "TextField", "Tooltip", "Truncated"],
         "sources": ["src/ContextIndex.Web/Components/Pages/Projects/ProjectDetailPage.razor", "src/ContextIndex.Web/Components/Pages/Projects/ProjectDetailPage.razor.css"]
       },
-      "uiIds": ["indexing.indexing-now.cancel", "indexing.indexing-now.pause", "indexing.indexing-now.progress", "indexing.indexing-now.progress.counts", "indexing.indexing-now.progress.details", "indexing.indexing-now.progress.phase", "indexing.indexing-now.progress.stage", "indexing.indexing-now.progress.stage.detail", "indexing.indexing-now.progress.stage.worker-count", "indexing.indexing-now.progress.stage.workers", "indexing.indexing-now.progress.whole-run", "indexing.indexing-now.progress.whole-run.hint", "projects.id.indexing-now", "projects.id.indexing-performance", "projects.id.indexing-performance.embedding-batch-size", "projects.id.indexing-performance.embedding-queue-depth", "projects.id.indexing-performance.embedding-sessions", "projects.id.indexing-performance.parse-workers", "projects.id.indexing-performance.sessions-memory-warning"],
+      "uiIds": ["indexing.indexing-now.cancel", "indexing.indexing-now.pause", "indexing.indexing-now.progress", "indexing.indexing-now.progress.counts", "indexing.indexing-now.progress.details", "indexing.indexing-now.progress.phase", "indexing.indexing-now.progress.stage", "indexing.indexing-now.progress.stage.detail", "indexing.indexing-now.progress.stage.worker-count", "indexing.indexing-now.progress.stage.workers", "indexing.indexing-now.progress.whole-run", "indexing.indexing-now.progress.whole-run.hint", "projects.id.indexing-now", "projects.id.indexing-performance", "projects.id.indexing-performance.cpu-limit", "projects.id.indexing-performance.embedding-batch-size", "projects.id.indexing-performance.embedding-queue-depth", "projects.id.indexing-performance.embedding-sessions", "projects.id.indexing-performance.gpu-limit", "projects.id.indexing-performance.parse-workers", "projects.id.indexing-performance.resource-limit-warning", "projects.id.indexing-performance.resource-limits", "projects.id.indexing-performance.sessions-memory-warning"],
       "dependencies": {
         "components": 52,
         "typeFiles": 28,
-        "resourceKeys": 402,
-        "styleRules": 567,
+        "resourceKeys": 412,
+        "styleRules": 568,
         "designTokens": 176,
         "scriptBlocks": 38,
         "fonts": ["inter-greek.woff2", "inter-latin-ext.woff2", "inter-latin.woff2", "jetbrains-mono-greek.woff2", "jetbrains-mono-latin-ext.woff2", "jetbrains-mono-latin.woff2", "noto-sans-arabic.woff2", "space-grotesk-latin-ext.woff2", "space-grotesk-latin.woff2"],
@@ -9463,7 +9463,7 @@
       "dependencies": {
         "components": 54,
         "typeFiles": 37,
-        "resourceKeys": 344,
+        "resourceKeys": 358,
         "styleRules": 512,
         "designTokens": 143,
         "scriptBlocks": 44,
@@ -9618,12 +9618,12 @@
         "all": ["App", "Badge", "BrandWordmark", "BrandedPageTitle", "Breathe", "Button", "Callout", "Card", "Checkbox", "CopyButton", "DataTable", "Dialog", "EmbeddingModelPicker", "EmptyState", "ErrorState", "ErrorSummary", "FilterChip", "FolderEditor", "FrameSweep", "Icon", "IndexProgressView", "IndexScan", "InfoHint", "LogoProgress", "Menu", "MenuItem", "NumberField", "Orbit", "PageHeader", "Pagination", "PathInput", "ProgressBar", "ProjectDatabasePanel", "ProjectDetailPage", "ProjectStructurePanel", "RadioCards", "Routes", "RowAction", "RowActions", "RunStatusChip", "RunsTable", "Section", "Select", "SelectOption", "Skeleton", "SortHeader", "StatTile", "StatusChip", "StorageBadge", "TextField", "Tooltip", "Truncated"],
         "sources": ["src/ContextIndex.Web/Components/Pages/Projects/ProjectDetailPage.razor", "src/ContextIndex.Web/Components/Pages/Projects/ProjectDetailPage.razor.css"]
       },
-      "uiIds": ["indexing.indexing-now.cancel", "indexing.indexing-now.pause", "indexing.indexing-now.progress", "indexing.indexing-now.progress.counts", "indexing.indexing-now.progress.details", "indexing.indexing-now.progress.phase", "indexing.indexing-now.progress.stage", "indexing.indexing-now.progress.stage.detail", "indexing.indexing-now.progress.stage.worker-count", "indexing.indexing-now.progress.stage.workers", "indexing.indexing-now.progress.whole-run", "indexing.indexing-now.progress.whole-run.hint", "projects.id.indexing-now", "projects.id.indexing-performance", "projects.id.indexing-performance.embedding-batch-size", "projects.id.indexing-performance.embedding-queue-depth", "projects.id.indexing-performance.embedding-sessions", "projects.id.indexing-performance.parse-workers", "projects.id.indexing-performance.sessions-memory-warning"],
+      "uiIds": ["indexing.indexing-now.cancel", "indexing.indexing-now.pause", "indexing.indexing-now.progress", "indexing.indexing-now.progress.counts", "indexing.indexing-now.progress.details", "indexing.indexing-now.progress.phase", "indexing.indexing-now.progress.stage", "indexing.indexing-now.progress.stage.detail", "indexing.indexing-now.progress.stage.worker-count", "indexing.indexing-now.progress.stage.workers", "indexing.indexing-now.progress.whole-run", "indexing.indexing-now.progress.whole-run.hint", "projects.id.indexing-now", "projects.id.indexing-performance", "projects.id.indexing-performance.cpu-limit", "projects.id.indexing-performance.embedding-batch-size", "projects.id.indexing-performance.embedding-queue-depth", "projects.id.indexing-performance.embedding-sessions", "projects.id.indexing-performance.gpu-limit", "projects.id.indexing-performance.parse-workers", "projects.id.indexing-performance.resource-limit-warning", "projects.id.indexing-performance.resource-limits", "projects.id.indexing-performance.sessions-memory-warning"],
       "dependencies": {
         "components": 52,
         "typeFiles": 28,
-        "resourceKeys": 402,
-        "styleRules": 567,
+        "resourceKeys": 412,
+        "styleRules": 568,
         "designTokens": 176,
         "scriptBlocks": 38,
         "fonts": ["inter-greek.woff2", "inter-latin-ext.woff2", "inter-latin.woff2", "jetbrains-mono-greek.woff2", "jetbrains-mono-latin-ext.woff2", "jetbrains-mono-latin.woff2", "noto-sans-arabic.woff2", "space-grotesk-latin-ext.woff2", "space-grotesk-latin.woff2"],
@@ -9671,12 +9671,12 @@
         "all": ["App", "Badge", "BrandWordmark", "BrandedPageTitle", "Breathe", "Button", "Callout", "Card", "Checkbox", "CopyButton", "DataTable", "Dialog", "EmbeddingModelPicker", "EmptyState", "ErrorState", "ErrorSummary", "FilterChip", "FolderEditor", "FrameSweep", "Icon", "IndexProgressView", "IndexScan", "InfoHint", "LogoProgress", "Menu", "MenuItem", "NumberField", "Orbit", "PageHeader", "Pagination", "PathInput", "ProgressBar", "ProjectDatabasePanel", "ProjectDetailPage", "ProjectStructurePanel", "RadioCards", "Routes", "RowAction", "RowActions", "RunStatusChip", "RunsTable", "Section", "Select", "SelectOption", "Skeleton", "SortHeader", "StatTile", "StatusChip", "StorageBadge", "TextField", "Tooltip", "Truncated"],
         "sources": ["src/ContextIndex.Web/Components/Pages/Projects/ProjectDetailPage.razor", "src/ContextIndex.Web/Components/Pages/Projects/ProjectDetailPage.razor.css"]
       },
-      "uiIds": ["indexing.indexing-now.cancel", "indexing.indexing-now.pause", "indexing.indexing-now.progress", "indexing.indexing-now.progress.counts", "indexing.indexing-now.progress.details", "indexing.indexing-now.progress.phase", "indexing.indexing-now.progress.stage", "indexing.indexing-now.progress.stage.detail", "indexing.indexing-now.progress.stage.worker-count", "indexing.indexing-now.progress.stage.workers", "indexing.indexing-now.progress.whole-run", "indexing.indexing-now.progress.whole-run.hint", "projects.id.indexing-now", "projects.id.indexing-performance", "projects.id.indexing-performance.embedding-batch-size", "projects.id.indexing-performance.embedding-queue-depth", "projects.id.indexing-performance.embedding-sessions", "projects.id.indexing-performance.parse-workers", "projects.id.indexing-performance.sessions-memory-warning"],
+      "uiIds": ["indexing.indexing-now.cancel", "indexing.indexing-now.pause", "indexing.indexing-now.progress", "indexing.indexing-now.progress.counts", "indexing.indexing-now.progress.details", "indexing.indexing-now.progress.phase", "indexing.indexing-now.progress.stage", "indexing.indexing-now.progress.stage.detail", "indexing.indexing-now.progress.stage.worker-count", "indexing.indexing-now.progress.stage.workers", "indexing.indexing-now.progress.whole-run", "indexing.indexing-now.progress.whole-run.hint", "projects.id.indexing-now", "projects.id.indexing-performance", "projects.id.indexing-performance.cpu-limit", "projects.id.indexing-performance.embedding-batch-size", "projects.id.indexing-performance.embedding-queue-depth", "projects.id.indexing-performance.embedding-sessions", "projects.id.indexing-performance.gpu-limit", "projects.id.indexing-performance.parse-workers", "projects.id.indexing-performance.resource-limit-warning", "projects.id.indexing-performance.resource-limits", "projects.id.indexing-performance.sessions-memory-warning"],
       "dependencies": {
         "components": 52,
         "typeFiles": 28,
-        "resourceKeys": 402,
-        "styleRules": 567,
+        "resourceKeys": 412,
+        "styleRules": 568,
         "designTokens": 176,
         "scriptBlocks": 38,
         "fonts": ["inter-greek.woff2", "inter-latin-ext.woff2", "inter-latin.woff2", "jetbrains-mono-greek.woff2", "jetbrains-mono-latin-ext.woff2", "jetbrains-mono-latin.woff2", "noto-sans-arabic.woff2", "space-grotesk-latin-ext.woff2", "space-grotesk-latin.woff2"],
@@ -9729,7 +9729,7 @@
       "dependencies": {
         "components": 66,
         "typeFiles": 41,
-        "resourceKeys": 516,
+        "resourceKeys": 530,
         "styleRules": 709,
         "designTokens": 187,
         "scriptBlocks": 44,
@@ -9885,12 +9885,12 @@
         "all": ["App", "AppShell", "Avatar", "Badge", "BrandMark", "BrandWordmark", "BrandedPageTitle", "Breadcrumbs", "Breathe", "Button", "Callout", "Card", "Checkbox", "ConfirmHost", "CopyButton", "DataTable", "Dialog", "Drawer", "EmbeddingModelPicker", "EmptyState", "ErrorState", "ErrorSummary", "FilterChip", "FolderEditor", "FrameSweep", "GlobalSearch", "HelpLink", "Highlight", "Icon", "IndexProgressView", "IndexScan", "InfoHint", "InstanceCard", "Kbd", "LanguageSwitch", "LogoProgress", "MadeInSwitzerland", "MainLayout", "Menu", "MenuItem", "NotificationBell", "NumberField", "Orbit", "PageHeader", "Pagination", "PathInput", "ProgressBar", "ProjectCreatePage", "ProjectDatabasePanel", "ProjectDetailPage", "ProjectStructurePanel", "ProjectSwitcher", "RadioCards", "Routes", "RowAction", "RowActions", "RunStatusChip", "RunsTable", "Section", "Select", "SelectOption", "SideNav", "Skeleton", "SortHeader", "SourceFolderRow", "StatTile", "StatusChip", "Stepper", "StorageBadge", "SystemIndicator", "TextField", "ThemeToggle", "ToastHost", "Tooltip", "TopBar", "Truncated", "UserMenu", "WhatsNewNotice"],
         "sources": ["src/ContextIndex.Web/Components/Pages/Projects/ProjectCreatePage.razor", "src/ContextIndex.Web/Components/Pages/Projects/ProjectCreatePage.razor.css"]
       },
-      "uiIds": ["indexing.indexing-now.cancel", "indexing.indexing-now.pause", "indexing.indexing-now.progress", "indexing.indexing-now.progress.counts", "indexing.indexing-now.progress.details", "indexing.indexing-now.progress.phase", "indexing.indexing-now.progress.stage", "indexing.indexing-now.progress.stage.detail", "indexing.indexing-now.progress.stage.worker-count", "indexing.indexing-now.progress.stage.workers", "indexing.indexing-now.progress.whole-run", "indexing.indexing-now.progress.whole-run.hint", "projects.id.indexing-now", "projects.id.indexing-performance", "projects.id.indexing-performance.embedding-batch-size", "projects.id.indexing-performance.embedding-queue-depth", "projects.id.indexing-performance.embedding-sessions", "projects.id.indexing-performance.parse-workers", "projects.id.indexing-performance.sessions-memory-warning"],
+      "uiIds": ["indexing.indexing-now.cancel", "indexing.indexing-now.pause", "indexing.indexing-now.progress", "indexing.indexing-now.progress.counts", "indexing.indexing-now.progress.details", "indexing.indexing-now.progress.phase", "indexing.indexing-now.progress.stage", "indexing.indexing-now.progress.stage.detail", "indexing.indexing-now.progress.stage.worker-count", "indexing.indexing-now.progress.stage.workers", "indexing.indexing-now.progress.whole-run", "indexing.indexing-now.progress.whole-run.hint", "projects.id.indexing-now", "projects.id.indexing-performance", "projects.id.indexing-performance.cpu-limit", "projects.id.indexing-performance.embedding-batch-size", "projects.id.indexing-performance.embedding-queue-depth", "projects.id.indexing-performance.embedding-sessions", "projects.id.indexing-performance.gpu-limit", "projects.id.indexing-performance.parse-workers", "projects.id.indexing-performance.resource-limit-warning", "projects.id.indexing-performance.resource-limits", "projects.id.indexing-performance.sessions-memory-warning"],
       "dependencies": {
         "components": 78,
         "typeFiles": 43,
-        "resourceKeys": 731,
-        "styleRules": 822,
+        "resourceKeys": 753,
+        "styleRules": 823,
         "designTokens": 194,
         "scriptBlocks": 45,
         "fonts": ["inter-greek.woff2", "inter-latin-ext.woff2", "inter-latin.woff2", "jetbrains-mono-greek.woff2", "jetbrains-mono-latin-ext.woff2", "jetbrains-mono-latin.woff2", "noto-sans-arabic.woff2", "space-grotesk-latin-ext.woff2", "space-grotesk-latin.woff2"],
@@ -9939,12 +9939,12 @@
         "all": ["App", "AppShell", "Avatar", "Badge", "BrandMark", "BrandWordmark", "BrandedPageTitle", "Breadcrumbs", "Breathe", "Button", "Callout", "Card", "Checkbox", "ConfirmHost", "CopyButton", "DataTable", "Dialog", "Drawer", "EmbeddingModelPicker", "EmptyState", "ErrorState", "ErrorSummary", "FilterChip", "FolderEditor", "FrameSweep", "GlobalSearch", "HelpLink", "Highlight", "Icon", "IndexProgressView", "IndexScan", "InfoHint", "InstanceCard", "Kbd", "LanguageSwitch", "LogoProgress", "MadeInSwitzerland", "MainLayout", "Menu", "MenuItem", "NotificationBell", "NumberField", "Orbit", "PageHeader", "Pagination", "PathInput", "ProgressBar", "ProjectCreatePage", "ProjectDatabasePanel", "ProjectDetailPage", "ProjectStructurePanel", "ProjectSwitcher", "RadioCards", "Routes", "RowAction", "RowActions", "RunStatusChip", "RunsTable", "Section", "Select", "SelectOption", "SideNav", "Skeleton", "SortHeader", "SourceFolderRow", "StatTile", "StatusChip", "Stepper", "StorageBadge", "SystemIndicator", "TextField", "ThemeToggle", "ToastHost", "Tooltip", "TopBar", "Truncated", "UserMenu", "WhatsNewNotice"],
         "sources": ["src/ContextIndex.Web/Components/Pages/Projects/ProjectCreatePage.razor", "src/ContextIndex.Web/Components/Pages/Projects/ProjectCreatePage.razor.css"]
       },
-      "uiIds": ["indexing.indexing-now.cancel", "indexing.indexing-now.pause", "indexing.indexing-now.progress", "indexing.indexing-now.progress.counts", "indexing.indexing-now.progress.details", "indexing.indexing-now.progress.phase", "indexing.indexing-now.progress.stage", "indexing.indexing-now.progress.stage.detail", "indexing.indexing-now.progress.stage.worker-count", "indexing.indexing-now.progress.stage.workers", "indexing.indexing-now.progress.whole-run", "indexing.indexing-now.progress.whole-run.hint", "projects.id.indexing-now", "projects.id.indexing-performance", "projects.id.indexing-performance.embedding-batch-size", "projects.id.indexing-performance.embedding-queue-depth", "projects.id.indexing-performance.embedding-sessions", "projects.id.indexing-performance.parse-workers", "projects.id.indexing-performance.sessions-memory-warning"],
+      "uiIds": ["indexing.indexing-now.cancel", "indexing.indexing-now.pause", "indexing.indexing-now.progress", "indexing.indexing-now.progress.counts", "indexing.indexing-now.progress.details", "indexing.indexing-now.progress.phase", "indexing.indexing-now.progress.stage", "indexing.indexing-now.progress.stage.detail", "indexing.indexing-now.progress.stage.worker-count", "indexing.indexing-now.progress.stage.workers", "indexing.indexing-now.progress.whole-run", "indexing.indexing-now.progress.whole-run.hint", "projects.id.indexing-now", "projects.id.indexing-performance", "projects.id.indexing-performance.cpu-limit", "projects.id.indexing-performance.embedding-batch-size", "projects.id.indexing-performance.embedding-queue-depth", "projects.id.indexing-performance.embedding-sessions", "projects.id.indexing-performance.gpu-limit", "projects.id.indexing-performance.parse-workers", "projects.id.indexing-performance.resource-limit-warning", "projects.id.indexing-performance.resource-limits", "projects.id.indexing-performance.sessions-memory-warning"],
       "dependencies": {
         "components": 78,
         "typeFiles": 43,
-        "resourceKeys": 731,
-        "styleRules": 822,
+        "resourceKeys": 753,
+        "styleRules": 823,
         "designTokens": 194,
         "scriptBlocks": 45,
         "fonts": ["inter-greek.woff2", "inter-latin-ext.woff2", "inter-latin.woff2", "jetbrains-mono-greek.woff2", "jetbrains-mono-latin-ext.woff2", "jetbrains-mono-latin.woff2", "noto-sans-arabic.woff2", "space-grotesk-latin-ext.woff2", "space-grotesk-latin.woff2"],
@@ -10103,7 +10103,7 @@
       "dependencies": {
         "components": 60,
         "typeFiles": 42,
-        "resourceKeys": 509,
+        "resourceKeys": 523,
         "styleRules": 613,
         "designTokens": 168,
         "scriptBlocks": 45,
@@ -10157,7 +10157,7 @@
       "dependencies": {
         "components": 60,
         "typeFiles": 42,
-        "resourceKeys": 509,
+        "resourceKeys": 523,
         "styleRules": 613,
         "designTokens": 168,
         "scriptBlocks": 45,
@@ -10211,7 +10211,7 @@
       "dependencies": {
         "components": 60,
         "typeFiles": 42,
-        "resourceKeys": 509,
+        "resourceKeys": 523,
         "styleRules": 613,
         "designTokens": 168,
         "scriptBlocks": 45,
@@ -10265,7 +10265,7 @@
       "dependencies": {
         "components": 48,
         "typeFiles": 38,
-        "resourceKeys": 349,
+        "resourceKeys": 363,
         "styleRules": 500,
         "designTokens": 178,
         "scriptBlocks": 43,
@@ -10319,7 +10319,7 @@
       "dependencies": {
         "components": 48,
         "typeFiles": 38,
-        "resourceKeys": 349,
+        "resourceKeys": 363,
         "styleRules": 500,
         "designTokens": 178,
         "scriptBlocks": 43,
@@ -10373,7 +10373,7 @@
       "dependencies": {
         "components": 56,
         "typeFiles": 38,
-        "resourceKeys": 370,
+        "resourceKeys": 384,
         "styleRules": 533,
         "designTokens": 154,
         "scriptBlocks": 44,
@@ -10533,7 +10533,7 @@
       "dependencies": {
         "components": 75,
         "typeFiles": 42,
-        "resourceKeys": 633,
+        "resourceKeys": 647,
         "styleRules": 672,
         "designTokens": 184,
         "scriptBlocks": 44,
@@ -10640,7 +10640,7 @@
       "dependencies": {
         "components": 48,
         "typeFiles": 37,
-        "resourceKeys": 337,
+        "resourceKeys": 351,
         "styleRules": 458,
         "designTokens": 142,
         "scriptBlocks": 45,
@@ -10694,7 +10694,7 @@
       "dependencies": {
         "components": 60,
         "typeFiles": 37,
-        "resourceKeys": 396,
+        "resourceKeys": 410,
         "styleRules": 562,
         "designTokens": 165,
         "scriptBlocks": 45,
@@ -10800,7 +10800,7 @@
       "dependencies": {
         "components": 60,
         "typeFiles": 37,
-        "resourceKeys": 396,
+        "resourceKeys": 410,
         "styleRules": 562,
         "designTokens": 165,
         "scriptBlocks": 45,
@@ -10898,16 +10898,16 @@
       "marks": ["documentation", "code", "exclude"],
       "components": {
         "primary": ["SettingsPage"],
-        "all": ["App", "Badge", "BrandWordmark", "BrandedPageTitle", "Button", "Callout", "Card", "Checkbox", "ErrorSummary", "FrameSweep", "Icon", "IndexScan", "NumberField", "PageHeader", "Routes", "Section", "Select", "SelectOption", "SettingsPage", "TextField"],
+        "all": ["App", "Badge", "BrandWordmark", "BrandedPageTitle", "Button", "Callout", "Card", "Checkbox", "ErrorSummary", "FrameSweep", "Icon", "IndexScan", "NumberField", "PageHeader", "ResourceLimitsPanel", "Routes", "Section", "Select", "SelectOption", "SettingsPage", "TextField"],
         "sources": ["src/ContextIndex.Web/Components/Pages/Admin/SettingsPage.razor", "src/ContextIndex.Web/Components/Pages/Admin/SettingsPage.razor.css"]
       },
-      "uiIds": ["admin.settings.indexing-performance", "admin.settings.indexing-performance.embedding-batch-size", "admin.settings.indexing-performance.embedding-overlap", "admin.settings.indexing-performance.embedding-queue-depth", "admin.settings.indexing-performance.embedding-scheduler", "admin.settings.indexing-performance.embedding-sessions", "admin.settings.indexing-performance.embedding-sessions-max", "admin.settings.indexing-performance.embedding-sessions-min", "admin.settings.indexing-performance.parse-workers", "admin.settings.indexing-performance.progress-persist-seconds", "admin.settings.indexing-performance.sessions-memory-warning", "admin.settings.indexing-performance.skip-explanation", "admin.settings.indexing-performance.skip-folders", "admin.settings.indexing-performance.skip-min-chunks", "admin.settings.indexing-performance.skip-test-and-generated-folders", "admin.settings.indexing-performance.vector-index-build-memory", "admin.settings.indexing-performance.vector-index-defer-min-vectors", "admin.settings.indexing-performance.vector-index-deferred-build", "admin.settings.indexing-performance.write-batch-size"],
+      "uiIds": ["admin.settings.indexing-performance", "admin.settings.indexing-performance.embedding-batch-size", "admin.settings.indexing-performance.embedding-overlap", "admin.settings.indexing-performance.embedding-queue-depth", "admin.settings.indexing-performance.embedding-scheduler", "admin.settings.indexing-performance.embedding-sessions", "admin.settings.indexing-performance.embedding-sessions-max", "admin.settings.indexing-performance.embedding-sessions-min", "admin.settings.indexing-performance.parse-workers", "admin.settings.indexing-performance.progress-persist-seconds", "admin.settings.indexing-performance.sessions-memory-warning", "admin.settings.indexing-performance.skip-explanation", "admin.settings.indexing-performance.skip-folders", "admin.settings.indexing-performance.skip-min-chunks", "admin.settings.indexing-performance.skip-test-and-generated-folders", "admin.settings.indexing-performance.vector-index-build-memory", "admin.settings.indexing-performance.vector-index-defer-min-vectors", "admin.settings.indexing-performance.vector-index-deferred-build", "admin.settings.indexing-performance.write-batch-size", "admin.settings.resource-limits", "admin.settings.resource-limits.background-priority", "admin.settings.resource-limits.chat-cpu", "admin.settings.resource-limits.chat-gpu", "admin.settings.resource-limits.cpu-limit", "admin.settings.resource-limits.device", "admin.settings.resource-limits.device.limit", "admin.settings.resource-limits.device.now", "admin.settings.resource-limits.devices", "admin.settings.resource-limits.embedding-cpu", "admin.settings.resource-limits.embedding-gpu", "admin.settings.resource-limits.explanation", "admin.settings.resource-limits.gpu-limit", "admin.settings.resource-limits.indexing-cpu", "admin.settings.resource-limits.no-devices", "admin.settings.resource-limits.npu", "admin.settings.resource-limits.npu-note", "admin.settings.resource-limits.warning"],
       "dependencies": {
-        "components": 20,
-        "typeFiles": 20,
-        "resourceKeys": 128,
-        "styleRules": 189,
-        "designTokens": 142,
+        "components": 21,
+        "typeFiles": 21,
+        "resourceKeys": 187,
+        "styleRules": 208,
+        "designTokens": 143,
         "scriptBlocks": 34,
         "fonts": ["inter-greek.woff2", "inter-latin-ext.woff2", "inter-latin.woff2", "jetbrains-mono-greek.woff2", "jetbrains-mono-latin-ext.woff2", "jetbrains-mono-latin.woff2", "noto-sans-arabic.woff2", "space-grotesk-latin-ext.woff2", "space-grotesk-latin.woff2"],
         "assets": [],
@@ -10951,16 +10951,16 @@
       "marks": ["depth", "max-depth", "nodes", "max-nodes"],
       "components": {
         "primary": ["SettingsPage"],
-        "all": ["App", "Badge", "BrandWordmark", "BrandedPageTitle", "Button", "Callout", "Card", "Checkbox", "ErrorSummary", "FrameSweep", "Icon", "IndexScan", "NumberField", "PageHeader", "Routes", "Section", "Select", "SelectOption", "SettingsPage", "TextField"],
+        "all": ["App", "Badge", "BrandWordmark", "BrandedPageTitle", "Button", "Callout", "Card", "Checkbox", "ErrorSummary", "FrameSweep", "Icon", "IndexScan", "NumberField", "PageHeader", "ResourceLimitsPanel", "Routes", "Section", "Select", "SelectOption", "SettingsPage", "TextField"],
         "sources": ["src/ContextIndex.Web/Components/Pages/Admin/SettingsPage.razor", "src/ContextIndex.Web/Components/Pages/Admin/SettingsPage.razor.css"]
       },
-      "uiIds": ["admin.settings.indexing-performance", "admin.settings.indexing-performance.embedding-batch-size", "admin.settings.indexing-performance.embedding-overlap", "admin.settings.indexing-performance.embedding-queue-depth", "admin.settings.indexing-performance.embedding-scheduler", "admin.settings.indexing-performance.embedding-sessions", "admin.settings.indexing-performance.embedding-sessions-max", "admin.settings.indexing-performance.embedding-sessions-min", "admin.settings.indexing-performance.parse-workers", "admin.settings.indexing-performance.progress-persist-seconds", "admin.settings.indexing-performance.sessions-memory-warning", "admin.settings.indexing-performance.skip-explanation", "admin.settings.indexing-performance.skip-folders", "admin.settings.indexing-performance.skip-min-chunks", "admin.settings.indexing-performance.skip-test-and-generated-folders", "admin.settings.indexing-performance.vector-index-build-memory", "admin.settings.indexing-performance.vector-index-defer-min-vectors", "admin.settings.indexing-performance.vector-index-deferred-build", "admin.settings.indexing-performance.write-batch-size"],
+      "uiIds": ["admin.settings.indexing-performance", "admin.settings.indexing-performance.embedding-batch-size", "admin.settings.indexing-performance.embedding-overlap", "admin.settings.indexing-performance.embedding-queue-depth", "admin.settings.indexing-performance.embedding-scheduler", "admin.settings.indexing-performance.embedding-sessions", "admin.settings.indexing-performance.embedding-sessions-max", "admin.settings.indexing-performance.embedding-sessions-min", "admin.settings.indexing-performance.parse-workers", "admin.settings.indexing-performance.progress-persist-seconds", "admin.settings.indexing-performance.sessions-memory-warning", "admin.settings.indexing-performance.skip-explanation", "admin.settings.indexing-performance.skip-folders", "admin.settings.indexing-performance.skip-min-chunks", "admin.settings.indexing-performance.skip-test-and-generated-folders", "admin.settings.indexing-performance.vector-index-build-memory", "admin.settings.indexing-performance.vector-index-defer-min-vectors", "admin.settings.indexing-performance.vector-index-deferred-build", "admin.settings.indexing-performance.write-batch-size", "admin.settings.resource-limits", "admin.settings.resource-limits.background-priority", "admin.settings.resource-limits.chat-cpu", "admin.settings.resource-limits.chat-gpu", "admin.settings.resource-limits.cpu-limit", "admin.settings.resource-limits.device", "admin.settings.resource-limits.device.limit", "admin.settings.resource-limits.device.now", "admin.settings.resource-limits.devices", "admin.settings.resource-limits.embedding-cpu", "admin.settings.resource-limits.embedding-gpu", "admin.settings.resource-limits.explanation", "admin.settings.resource-limits.gpu-limit", "admin.settings.resource-limits.indexing-cpu", "admin.settings.resource-limits.no-devices", "admin.settings.resource-limits.npu", "admin.settings.resource-limits.npu-note", "admin.settings.resource-limits.warning"],
       "dependencies": {
-        "components": 20,
-        "typeFiles": 20,
-        "resourceKeys": 128,
-        "styleRules": 189,
-        "designTokens": 142,
+        "components": 21,
+        "typeFiles": 21,
+        "resourceKeys": 187,
+        "styleRules": 208,
+        "designTokens": 143,
         "scriptBlocks": 34,
         "fonts": ["inter-greek.woff2", "inter-latin-ext.woff2", "inter-latin.woff2", "jetbrains-mono-greek.woff2", "jetbrains-mono-latin-ext.woff2", "jetbrains-mono-latin.woff2", "noto-sans-arabic.woff2", "space-grotesk-latin-ext.woff2", "space-grotesk-latin.woff2"],
         "assets": [],
@@ -11004,16 +11004,16 @@
       "marks": ["mode", "interval", "debounce", "retries", "file-size", "cpu", "startup", "after-download", "worktrees"],
       "components": {
         "primary": ["SettingsPage"],
-        "all": ["App", "Badge", "BrandWordmark", "BrandedPageTitle", "Button", "Callout", "Card", "Checkbox", "ErrorSummary", "FrameSweep", "Icon", "IndexScan", "NumberField", "PageHeader", "Routes", "Section", "Select", "SelectOption", "SettingsPage", "TextField"],
+        "all": ["App", "Badge", "BrandWordmark", "BrandedPageTitle", "Button", "Callout", "Card", "Checkbox", "ErrorSummary", "FrameSweep", "Icon", "IndexScan", "NumberField", "PageHeader", "ResourceLimitsPanel", "Routes", "Section", "Select", "SelectOption", "SettingsPage", "TextField"],
         "sources": ["src/ContextIndex.Web/Components/Pages/Admin/SettingsPage.razor", "src/ContextIndex.Web/Components/Pages/Admin/SettingsPage.razor.css"]
       },
-      "uiIds": ["admin.settings.indexing-performance", "admin.settings.indexing-performance.embedding-batch-size", "admin.settings.indexing-performance.embedding-overlap", "admin.settings.indexing-performance.embedding-queue-depth", "admin.settings.indexing-performance.embedding-scheduler", "admin.settings.indexing-performance.embedding-sessions", "admin.settings.indexing-performance.embedding-sessions-max", "admin.settings.indexing-performance.embedding-sessions-min", "admin.settings.indexing-performance.parse-workers", "admin.settings.indexing-performance.progress-persist-seconds", "admin.settings.indexing-performance.sessions-memory-warning", "admin.settings.indexing-performance.skip-explanation", "admin.settings.indexing-performance.skip-folders", "admin.settings.indexing-performance.skip-min-chunks", "admin.settings.indexing-performance.skip-test-and-generated-folders", "admin.settings.indexing-performance.vector-index-build-memory", "admin.settings.indexing-performance.vector-index-defer-min-vectors", "admin.settings.indexing-performance.vector-index-deferred-build", "admin.settings.indexing-performance.write-batch-size"],
+      "uiIds": ["admin.settings.indexing-performance", "admin.settings.indexing-performance.embedding-batch-size", "admin.settings.indexing-performance.embedding-overlap", "admin.settings.indexing-performance.embedding-queue-depth", "admin.settings.indexing-performance.embedding-scheduler", "admin.settings.indexing-performance.embedding-sessions", "admin.settings.indexing-performance.embedding-sessions-max", "admin.settings.indexing-performance.embedding-sessions-min", "admin.settings.indexing-performance.parse-workers", "admin.settings.indexing-performance.progress-persist-seconds", "admin.settings.indexing-performance.sessions-memory-warning", "admin.settings.indexing-performance.skip-explanation", "admin.settings.indexing-performance.skip-folders", "admin.settings.indexing-performance.skip-min-chunks", "admin.settings.indexing-performance.skip-test-and-generated-folders", "admin.settings.indexing-performance.vector-index-build-memory", "admin.settings.indexing-performance.vector-index-defer-min-vectors", "admin.settings.indexing-performance.vector-index-deferred-build", "admin.settings.indexing-performance.write-batch-size", "admin.settings.resource-limits", "admin.settings.resource-limits.background-priority", "admin.settings.resource-limits.chat-cpu", "admin.settings.resource-limits.chat-gpu", "admin.settings.resource-limits.cpu-limit", "admin.settings.resource-limits.device", "admin.settings.resource-limits.device.limit", "admin.settings.resource-limits.device.now", "admin.settings.resource-limits.devices", "admin.settings.resource-limits.embedding-cpu", "admin.settings.resource-limits.embedding-gpu", "admin.settings.resource-limits.explanation", "admin.settings.resource-limits.gpu-limit", "admin.settings.resource-limits.indexing-cpu", "admin.settings.resource-limits.no-devices", "admin.settings.resource-limits.npu", "admin.settings.resource-limits.npu-note", "admin.settings.resource-limits.warning"],
       "dependencies": {
-        "components": 20,
-        "typeFiles": 20,
-        "resourceKeys": 128,
-        "styleRules": 189,
-        "designTokens": 142,
+        "components": 21,
+        "typeFiles": 21,
+        "resourceKeys": 187,
+        "styleRules": 208,
+        "designTokens": 143,
         "scriptBlocks": 34,
         "fonts": ["inter-greek.woff2", "inter-latin-ext.woff2", "inter-latin.woff2", "jetbrains-mono-greek.woff2", "jetbrains-mono-latin-ext.woff2", "jetbrains-mono-latin.woff2", "noto-sans-arabic.woff2", "space-grotesk-latin-ext.woff2", "space-grotesk-latin.woff2"],
         "assets": [],
@@ -11058,15 +11058,15 @@
       "components": {
         "primary": ["SettingsPage"],
         "layout": "MainLayout",
-        "all": ["App", "AppShell", "Avatar", "Badge", "BrandMark", "BrandWordmark", "BrandedPageTitle", "Breadcrumbs", "Button", "Callout", "Card", "Checkbox", "ConfirmHost", "Dialog", "Drawer", "EmptyState", "ErrorState", "ErrorSummary", "FrameSweep", "GlobalSearch", "HelpLink", "Highlight", "Icon", "IndexScan", "InstanceCard", "Kbd", "LanguageSwitch", "LogoProgress", "MadeInSwitzerland", "MainLayout", "Menu", "MenuItem", "NotificationBell", "NumberField", "Orbit", "PageHeader", "ProjectSwitcher", "Routes", "Section", "Select", "SelectOption", "SettingsPage", "SideNav", "StatusChip", "SystemIndicator", "TextField", "ThemeToggle", "ToastHost", "TopBar", "UserMenu", "WhatsNewNotice"],
+        "all": ["App", "AppShell", "Avatar", "Badge", "BrandMark", "BrandWordmark", "BrandedPageTitle", "Breadcrumbs", "Button", "Callout", "Card", "Checkbox", "ConfirmHost", "Dialog", "Drawer", "EmptyState", "ErrorState", "ErrorSummary", "FrameSweep", "GlobalSearch", "HelpLink", "Highlight", "Icon", "IndexScan", "InstanceCard", "Kbd", "LanguageSwitch", "LogoProgress", "MadeInSwitzerland", "MainLayout", "Menu", "MenuItem", "NotificationBell", "NumberField", "Orbit", "PageHeader", "ProjectSwitcher", "ResourceLimitsPanel", "Routes", "Section", "Select", "SelectOption", "SettingsPage", "SideNav", "StatusChip", "SystemIndicator", "TextField", "ThemeToggle", "ToastHost", "TopBar", "UserMenu", "WhatsNewNotice"],
         "sources": ["src/ContextIndex.Web/Components/Pages/Admin/SettingsPage.razor", "src/ContextIndex.Web/Components/Pages/Admin/SettingsPage.razor.css"]
       },
-      "uiIds": ["admin.settings.indexing-performance", "admin.settings.indexing-performance.embedding-batch-size", "admin.settings.indexing-performance.embedding-overlap", "admin.settings.indexing-performance.embedding-queue-depth", "admin.settings.indexing-performance.embedding-scheduler", "admin.settings.indexing-performance.embedding-sessions", "admin.settings.indexing-performance.embedding-sessions-max", "admin.settings.indexing-performance.embedding-sessions-min", "admin.settings.indexing-performance.parse-workers", "admin.settings.indexing-performance.progress-persist-seconds", "admin.settings.indexing-performance.sessions-memory-warning", "admin.settings.indexing-performance.skip-explanation", "admin.settings.indexing-performance.skip-folders", "admin.settings.indexing-performance.skip-min-chunks", "admin.settings.indexing-performance.skip-test-and-generated-folders", "admin.settings.indexing-performance.vector-index-build-memory", "admin.settings.indexing-performance.vector-index-defer-min-vectors", "admin.settings.indexing-performance.vector-index-deferred-build", "admin.settings.indexing-performance.write-batch-size"],
+      "uiIds": ["admin.settings.indexing-performance", "admin.settings.indexing-performance.embedding-batch-size", "admin.settings.indexing-performance.embedding-overlap", "admin.settings.indexing-performance.embedding-queue-depth", "admin.settings.indexing-performance.embedding-scheduler", "admin.settings.indexing-performance.embedding-sessions", "admin.settings.indexing-performance.embedding-sessions-max", "admin.settings.indexing-performance.embedding-sessions-min", "admin.settings.indexing-performance.parse-workers", "admin.settings.indexing-performance.progress-persist-seconds", "admin.settings.indexing-performance.sessions-memory-warning", "admin.settings.indexing-performance.skip-explanation", "admin.settings.indexing-performance.skip-folders", "admin.settings.indexing-performance.skip-min-chunks", "admin.settings.indexing-performance.skip-test-and-generated-folders", "admin.settings.indexing-performance.vector-index-build-memory", "admin.settings.indexing-performance.vector-index-defer-min-vectors", "admin.settings.indexing-performance.vector-index-deferred-build", "admin.settings.indexing-performance.write-batch-size", "admin.settings.resource-limits", "admin.settings.resource-limits.background-priority", "admin.settings.resource-limits.chat-cpu", "admin.settings.resource-limits.chat-gpu", "admin.settings.resource-limits.cpu-limit", "admin.settings.resource-limits.device", "admin.settings.resource-limits.device.limit", "admin.settings.resource-limits.device.now", "admin.settings.resource-limits.devices", "admin.settings.resource-limits.embedding-cpu", "admin.settings.resource-limits.embedding-gpu", "admin.settings.resource-limits.explanation", "admin.settings.resource-limits.gpu-limit", "admin.settings.resource-limits.indexing-cpu", "admin.settings.resource-limits.no-devices", "admin.settings.resource-limits.npu", "admin.settings.resource-limits.npu-note", "admin.settings.resource-limits.warning"],
       "dependencies": {
-        "components": 51,
+        "components": 52,
         "typeFiles": 37,
-        "resourceKeys": 358,
-        "styleRules": 481,
+        "resourceKeys": 417,
+        "styleRules": 497,
         "designTokens": 165,
         "scriptBlocks": 44,
         "fonts": ["inter-greek.woff2", "inter-latin-ext.woff2", "inter-latin.woff2", "jetbrains-mono-greek.woff2", "jetbrains-mono-latin-ext.woff2", "jetbrains-mono-latin.woff2", "noto-sans-arabic.woff2", "space-grotesk-latin-ext.woff2", "space-grotesk-latin.woff2"],
@@ -11111,16 +11111,16 @@
       "marks": ["query-text", "usage", "audit", "diagnostics", "statistics"],
       "components": {
         "primary": ["SettingsPage"],
-        "all": ["App", "Badge", "BrandWordmark", "BrandedPageTitle", "Button", "Callout", "Card", "Checkbox", "ErrorSummary", "FrameSweep", "Icon", "IndexScan", "NumberField", "PageHeader", "Routes", "Section", "Select", "SelectOption", "SettingsPage", "TextField"],
+        "all": ["App", "Badge", "BrandWordmark", "BrandedPageTitle", "Button", "Callout", "Card", "Checkbox", "ErrorSummary", "FrameSweep", "Icon", "IndexScan", "NumberField", "PageHeader", "ResourceLimitsPanel", "Routes", "Section", "Select", "SelectOption", "SettingsPage", "TextField"],
         "sources": ["src/ContextIndex.Web/Components/Pages/Admin/SettingsPage.razor", "src/ContextIndex.Web/Components/Pages/Admin/SettingsPage.razor.css"]
       },
-      "uiIds": ["admin.settings.indexing-performance", "admin.settings.indexing-performance.embedding-batch-size", "admin.settings.indexing-performance.embedding-overlap", "admin.settings.indexing-performance.embedding-queue-depth", "admin.settings.indexing-performance.embedding-scheduler", "admin.settings.indexing-performance.embedding-sessions", "admin.settings.indexing-performance.embedding-sessions-max", "admin.settings.indexing-performance.embedding-sessions-min", "admin.settings.indexing-performance.parse-workers", "admin.settings.indexing-performance.progress-persist-seconds", "admin.settings.indexing-performance.sessions-memory-warning", "admin.settings.indexing-performance.skip-explanation", "admin.settings.indexing-performance.skip-folders", "admin.settings.indexing-performance.skip-min-chunks", "admin.settings.indexing-performance.skip-test-and-generated-folders", "admin.settings.indexing-performance.vector-index-build-memory", "admin.settings.indexing-performance.vector-index-defer-min-vectors", "admin.settings.indexing-performance.vector-index-deferred-build", "admin.settings.indexing-performance.write-batch-size"],
+      "uiIds": ["admin.settings.indexing-performance", "admin.settings.indexing-performance.embedding-batch-size", "admin.settings.indexing-performance.embedding-overlap", "admin.settings.indexing-performance.embedding-queue-depth", "admin.settings.indexing-performance.embedding-scheduler", "admin.settings.indexing-performance.embedding-sessions", "admin.settings.indexing-performance.embedding-sessions-max", "admin.settings.indexing-performance.embedding-sessions-min", "admin.settings.indexing-performance.parse-workers", "admin.settings.indexing-performance.progress-persist-seconds", "admin.settings.indexing-performance.sessions-memory-warning", "admin.settings.indexing-performance.skip-explanation", "admin.settings.indexing-performance.skip-folders", "admin.settings.indexing-performance.skip-min-chunks", "admin.settings.indexing-performance.skip-test-and-generated-folders", "admin.settings.indexing-performance.vector-index-build-memory", "admin.settings.indexing-performance.vector-index-defer-min-vectors", "admin.settings.indexing-performance.vector-index-deferred-build", "admin.settings.indexing-performance.write-batch-size", "admin.settings.resource-limits", "admin.settings.resource-limits.background-priority", "admin.settings.resource-limits.chat-cpu", "admin.settings.resource-limits.chat-gpu", "admin.settings.resource-limits.cpu-limit", "admin.settings.resource-limits.device", "admin.settings.resource-limits.device.limit", "admin.settings.resource-limits.device.now", "admin.settings.resource-limits.devices", "admin.settings.resource-limits.embedding-cpu", "admin.settings.resource-limits.embedding-gpu", "admin.settings.resource-limits.explanation", "admin.settings.resource-limits.gpu-limit", "admin.settings.resource-limits.indexing-cpu", "admin.settings.resource-limits.no-devices", "admin.settings.resource-limits.npu", "admin.settings.resource-limits.npu-note", "admin.settings.resource-limits.warning"],
       "dependencies": {
-        "components": 20,
-        "typeFiles": 20,
-        "resourceKeys": 128,
-        "styleRules": 189,
-        "designTokens": 142,
+        "components": 21,
+        "typeFiles": 21,
+        "resourceKeys": 187,
+        "styleRules": 208,
+        "designTokens": 143,
         "scriptBlocks": 34,
         "fonts": ["inter-greek.woff2", "inter-latin-ext.woff2", "inter-latin.woff2", "jetbrains-mono-greek.woff2", "jetbrains-mono-latin-ext.woff2", "jetbrains-mono-latin.woff2", "noto-sans-arabic.woff2", "space-grotesk-latin-ext.woff2", "space-grotesk-latin.woff2"],
         "assets": [],
@@ -11164,16 +11164,16 @@
       "marks": ["mode", "page-size", "max-page-size", "chunk-target", "chunk-max"],
       "components": {
         "primary": ["SettingsPage"],
-        "all": ["App", "Badge", "BrandWordmark", "BrandedPageTitle", "Button", "Callout", "Card", "Checkbox", "ErrorSummary", "FrameSweep", "Icon", "IndexScan", "NumberField", "PageHeader", "Routes", "Section", "Select", "SelectOption", "SettingsPage", "TextField"],
+        "all": ["App", "Badge", "BrandWordmark", "BrandedPageTitle", "Button", "Callout", "Card", "Checkbox", "ErrorSummary", "FrameSweep", "Icon", "IndexScan", "NumberField", "PageHeader", "ResourceLimitsPanel", "Routes", "Section", "Select", "SelectOption", "SettingsPage", "TextField"],
         "sources": ["src/ContextIndex.Web/Components/Pages/Admin/SettingsPage.razor", "src/ContextIndex.Web/Components/Pages/Admin/SettingsPage.razor.css"]
       },
-      "uiIds": ["admin.settings.indexing-performance", "admin.settings.indexing-performance.embedding-batch-size", "admin.settings.indexing-performance.embedding-overlap", "admin.settings.indexing-performance.embedding-queue-depth", "admin.settings.indexing-performance.embedding-scheduler", "admin.settings.indexing-performance.embedding-sessions", "admin.settings.indexing-performance.embedding-sessions-max", "admin.settings.indexing-performance.embedding-sessions-min", "admin.settings.indexing-performance.parse-workers", "admin.settings.indexing-performance.progress-persist-seconds", "admin.settings.indexing-performance.sessions-memory-warning", "admin.settings.indexing-performance.skip-explanation", "admin.settings.indexing-performance.skip-folders", "admin.settings.indexing-performance.skip-min-chunks", "admin.settings.indexing-performance.skip-test-and-generated-folders", "admin.settings.indexing-performance.vector-index-build-memory", "admin.settings.indexing-performance.vector-index-defer-min-vectors", "admin.settings.indexing-performance.vector-index-deferred-build", "admin.settings.indexing-performance.write-batch-size"],
+      "uiIds": ["admin.settings.indexing-performance", "admin.settings.indexing-performance.embedding-batch-size", "admin.settings.indexing-performance.embedding-overlap", "admin.settings.indexing-performance.embedding-queue-depth", "admin.settings.indexing-performance.embedding-scheduler", "admin.settings.indexing-performance.embedding-sessions", "admin.settings.indexing-performance.embedding-sessions-max", "admin.settings.indexing-performance.embedding-sessions-min", "admin.settings.indexing-performance.parse-workers", "admin.settings.indexing-performance.progress-persist-seconds", "admin.settings.indexing-performance.sessions-memory-warning", "admin.settings.indexing-performance.skip-explanation", "admin.settings.indexing-performance.skip-folders", "admin.settings.indexing-performance.skip-min-chunks", "admin.settings.indexing-performance.skip-test-and-generated-folders", "admin.settings.indexing-performance.vector-index-build-memory", "admin.settings.indexing-performance.vector-index-defer-min-vectors", "admin.settings.indexing-performance.vector-index-deferred-build", "admin.settings.indexing-performance.write-batch-size", "admin.settings.resource-limits", "admin.settings.resource-limits.background-priority", "admin.settings.resource-limits.chat-cpu", "admin.settings.resource-limits.chat-gpu", "admin.settings.resource-limits.cpu-limit", "admin.settings.resource-limits.device", "admin.settings.resource-limits.device.limit", "admin.settings.resource-limits.device.now", "admin.settings.resource-limits.devices", "admin.settings.resource-limits.embedding-cpu", "admin.settings.resource-limits.embedding-gpu", "admin.settings.resource-limits.explanation", "admin.settings.resource-limits.gpu-limit", "admin.settings.resource-limits.indexing-cpu", "admin.settings.resource-limits.no-devices", "admin.settings.resource-limits.npu", "admin.settings.resource-limits.npu-note", "admin.settings.resource-limits.warning"],
       "dependencies": {
-        "components": 20,
-        "typeFiles": 20,
-        "resourceKeys": 128,
-        "styleRules": 189,
-        "designTokens": 142,
+        "components": 21,
+        "typeFiles": 21,
+        "resourceKeys": 187,
+        "styleRules": 208,
+        "designTokens": 143,
         "scriptBlocks": 34,
         "fonts": ["inter-greek.woff2", "inter-latin-ext.woff2", "inter-latin.woff2", "jetbrains-mono-greek.woff2", "jetbrains-mono-latin-ext.woff2", "jetbrains-mono-latin.woff2", "noto-sans-arabic.woff2", "space-grotesk-latin-ext.woff2", "space-grotesk-latin.woff2"],
         "assets": [],
@@ -11217,16 +11217,16 @@
       "marks": ["invalid", "field"],
       "components": {
         "primary": ["SettingsPage"],
-        "all": ["App", "Badge", "BrandWordmark", "BrandedPageTitle", "Button", "Callout", "Card", "Checkbox", "ErrorSummary", "FrameSweep", "Icon", "IndexScan", "NumberField", "PageHeader", "Routes", "Section", "Select", "SelectOption", "SettingsPage", "TextField"],
+        "all": ["App", "Badge", "BrandWordmark", "BrandedPageTitle", "Button", "Callout", "Card", "Checkbox", "ErrorSummary", "FrameSweep", "Icon", "IndexScan", "NumberField", "PageHeader", "ResourceLimitsPanel", "Routes", "Section", "Select", "SelectOption", "SettingsPage", "TextField"],
         "sources": ["src/ContextIndex.Web/Components/Pages/Admin/SettingsPage.razor", "src/ContextIndex.Web/Components/Pages/Admin/SettingsPage.razor.css"]
       },
-      "uiIds": ["admin.settings.indexing-performance", "admin.settings.indexing-performance.embedding-batch-size", "admin.settings.indexing-performance.embedding-overlap", "admin.settings.indexing-performance.embedding-queue-depth", "admin.settings.indexing-performance.embedding-scheduler", "admin.settings.indexing-performance.embedding-sessions", "admin.settings.indexing-performance.embedding-sessions-max", "admin.settings.indexing-performance.embedding-sessions-min", "admin.settings.indexing-performance.parse-workers", "admin.settings.indexing-performance.progress-persist-seconds", "admin.settings.indexing-performance.sessions-memory-warning", "admin.settings.indexing-performance.skip-explanation", "admin.settings.indexing-performance.skip-folders", "admin.settings.indexing-performance.skip-min-chunks", "admin.settings.indexing-performance.skip-test-and-generated-folders", "admin.settings.indexing-performance.vector-index-build-memory", "admin.settings.indexing-performance.vector-index-defer-min-vectors", "admin.settings.indexing-performance.vector-index-deferred-build", "admin.settings.indexing-performance.write-batch-size"],
+      "uiIds": ["admin.settings.indexing-performance", "admin.settings.indexing-performance.embedding-batch-size", "admin.settings.indexing-performance.embedding-overlap", "admin.settings.indexing-performance.embedding-queue-depth", "admin.settings.indexing-performance.embedding-scheduler", "admin.settings.indexing-performance.embedding-sessions", "admin.settings.indexing-performance.embedding-sessions-max", "admin.settings.indexing-performance.embedding-sessions-min", "admin.settings.indexing-performance.parse-workers", "admin.settings.indexing-performance.progress-persist-seconds", "admin.settings.indexing-performance.sessions-memory-warning", "admin.settings.indexing-performance.skip-explanation", "admin.settings.indexing-performance.skip-folders", "admin.settings.indexing-performance.skip-min-chunks", "admin.settings.indexing-performance.skip-test-and-generated-folders", "admin.settings.indexing-performance.vector-index-build-memory", "admin.settings.indexing-performance.vector-index-defer-min-vectors", "admin.settings.indexing-performance.vector-index-deferred-build", "admin.settings.indexing-performance.write-batch-size", "admin.settings.resource-limits", "admin.settings.resource-limits.background-priority", "admin.settings.resource-limits.chat-cpu", "admin.settings.resource-limits.chat-gpu", "admin.settings.resource-limits.cpu-limit", "admin.settings.resource-limits.device", "admin.settings.resource-limits.device.limit", "admin.settings.resource-limits.device.now", "admin.settings.resource-limits.devices", "admin.settings.resource-limits.embedding-cpu", "admin.settings.resource-limits.embedding-gpu", "admin.settings.resource-limits.explanation", "admin.settings.resource-limits.gpu-limit", "admin.settings.resource-limits.indexing-cpu", "admin.settings.resource-limits.no-devices", "admin.settings.resource-limits.npu", "admin.settings.resource-limits.npu-note", "admin.settings.resource-limits.warning"],
       "dependencies": {
-        "components": 20,
-        "typeFiles": 20,
-        "resourceKeys": 128,
-        "styleRules": 189,
-        "designTokens": 142,
+        "components": 21,
+        "typeFiles": 21,
+        "resourceKeys": 187,
+        "styleRules": 208,
+        "designTokens": 143,
         "scriptBlocks": 34,
         "fonts": ["inter-greek.woff2", "inter-latin-ext.woff2", "inter-latin.woff2", "jetbrains-mono-greek.woff2", "jetbrains-mono-latin-ext.woff2", "jetbrains-mono-latin.woff2", "noto-sans-arabic.woff2", "space-grotesk-latin-ext.woff2", "space-grotesk-latin.woff2"],
         "assets": [],
@@ -12131,7 +12131,7 @@
       "dependencies": {
         "components": 52,
         "typeFiles": 37,
-        "resourceKeys": 361,
+        "resourceKeys": 375,
         "styleRules": 495,
         "designTokens": 163,
         "scriptBlocks": 44,
@@ -12236,7 +12236,7 @@
       "dependencies": {
         "components": 59,
         "typeFiles": 50,
-        "resourceKeys": 463,
+        "resourceKeys": 477,
         "styleRules": 512,
         "designTokens": 163,
         "scriptBlocks": 49,
@@ -12342,7 +12342,7 @@
       "dependencies": {
         "components": 61,
         "typeFiles": 50,
-        "resourceKeys": 504,
+        "resourceKeys": 518,
         "styleRules": 516,
         "designTokens": 164,
         "scriptBlocks": 53,
@@ -12448,7 +12448,7 @@
       "dependencies": {
         "components": 58,
         "typeFiles": 49,
-        "resourceKeys": 476,
+        "resourceKeys": 490,
         "styleRules": 515,
         "designTokens": 164,
         "scriptBlocks": 53,
@@ -12610,7 +12610,7 @@
       "dependencies": {
         "components": 47,
         "typeFiles": 38,
-        "resourceKeys": 322,
+        "resourceKeys": 336,
         "styleRules": 483,
         "designTokens": 165,
         "scriptBlocks": 43,
@@ -12929,7 +12929,7 @@
       "dependencies": {
         "components": 71,
         "typeFiles": 42,
-        "resourceKeys": 570,
+        "resourceKeys": 584,
         "styleRules": 638,
         "designTokens": 180,
         "scriptBlocks": 44,
@@ -13300,7 +13300,7 @@
       "dependencies": {
         "components": 60,
         "typeFiles": 50,
-        "resourceKeys": 476,
+        "resourceKeys": 490,
         "styleRules": 512,
         "designTokens": 163,
         "scriptBlocks": 53,
@@ -13354,7 +13354,7 @@
       "dependencies": {
         "components": 52,
         "typeFiles": 38,
-        "resourceKeys": 396,
+        "resourceKeys": 410,
         "styleRules": 498,
         "designTokens": 167,
         "scriptBlocks": 48,
@@ -13408,7 +13408,7 @@
       "dependencies": {
         "components": 52,
         "typeFiles": 38,
-        "resourceKeys": 396,
+        "resourceKeys": 410,
         "styleRules": 498,
         "designTokens": 167,
         "scriptBlocks": 48,
@@ -13568,7 +13568,7 @@
       "dependencies": {
         "components": 51,
         "typeFiles": 37,
-        "resourceKeys": 367,
+        "resourceKeys": 381,
         "styleRules": 465,
         "designTokens": 166,
         "scriptBlocks": 47,
@@ -13887,7 +13887,7 @@
       "dependencies": {
         "components": 57,
         "typeFiles": 38,
-        "resourceKeys": 400,
+        "resourceKeys": 414,
         "styleRules": 527,
         "designTokens": 162,
         "scriptBlocks": 44,

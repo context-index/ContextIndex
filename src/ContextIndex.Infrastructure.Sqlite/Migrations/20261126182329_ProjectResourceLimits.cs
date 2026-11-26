@@ -1,0 +1,37 @@
+using Microsoft.EntityFrameworkCore.Migrations;
+
+#nullable disable
+
+namespace ContextIndex.Infrastructure.Sqlite.Migrations;
+
+/// <inheritdoc />
+public partial class _20261126182329_ProjectResourceLimits : Migration
+{
+    /// <inheritdoc />
+    protected override void Up(MigrationBuilder migrationBuilder)
+    {
+        migrationBuilder.AddColumn<int>(
+            name: "CpuLimitPercent",
+            table: "ci_projects",
+            type: "INTEGER",
+            nullable: true);
+
+        migrationBuilder.AddColumn<int>(
+            name: "GpuLimitPercent",
+            table: "ci_projects",
+            type: "INTEGER",
+            nullable: true);
+    }
+
+    /// <inheritdoc />
+    protected override void Down(MigrationBuilder migrationBuilder)
+    {
+        migrationBuilder.DropColumn(
+            name: "CpuLimitPercent",
+            table: "ci_projects");
+
+        migrationBuilder.DropColumn(
+            name: "GpuLimitPercent",
+            table: "ci_projects");
+    }
+}

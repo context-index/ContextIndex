@@ -281,6 +281,8 @@
 {"asset": "screenshot:ai-models/status", "feature": "admin.ai-models.download-row.discard", "relation": "shows", "origin": "auto", "rule": "string AiDiscard"}
 {"asset": "screenshot:ai-models/status", "feature": "admin.ai-models.download-row.failed", "relation": "shows", "origin": "auto", "rule": "string AiDownloadFailedDetail"}
 {"asset": "screenshot:ai-models/status", "feature": "admin.ai-models.download-row.resume", "relation": "shows", "origin": "auto", "rule": "string AiResume"}
+{"asset": "screenshot:ai-models/status", "feature": "admin.ai-models.hardware-limits", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/status", "feature": "admin.ai-models.hardware-limits.dialog", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:ai-models/status", "feature": "admin.ai-models.hugging-face", "relation": "shows", "origin": "auto", "rule": "string AiHuggingFace"}
 {"asset": "screenshot:ai-models/status", "feature": "admin.ai-models.hugging-face.find-model", "relation": "shows", "origin": "auto", "rule": "string AiHfOpenSearch"}
 {"asset": "screenshot:ai-models/status", "feature": "admin.ai-models.hugging-face.find-model.count", "relation": "shows", "origin": "auto", "rule": "string AiHfFound"}
@@ -384,6 +386,8 @@
 {"asset": "screenshot:ai-models/status", "feature": "admin.ai-models.status.native-runtime", "relation": "shows", "origin": "auto", "rule": "string AiNativeRuntime"}
 {"asset": "screenshot:ai-models/status", "feature": "admin.ai-models.status.refresh", "relation": "shows", "origin": "auto", "rule": "string Refresh"}
 {"asset": "screenshot:ai-models/status", "feature": "admin.ai-models.web-consent", "relation": "shows", "origin": "auto", "rule": "string AiWebConsentTitle"}
+{"asset": "screenshot:ai-models/status", "feature": "admin.models.hardware-tab.profiles.hardware-limits", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/status", "feature": "admin.models.hardware-tab.profiles.hardware-limits.dialog", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:ai-models/totals", "feature": "admin.ai-models", "relation": "shows", "origin": "auto", "rule": "route /admin/ai-models"}
 {"asset": "screenshot:ai-models/totals", "feature": "admin.ai-models.deep-links", "relation": "shows", "origin": "auto", "rule": "subject component"}
 {"asset": "screenshot:ai-models/totals", "feature": "admin.ai-models.live-refresh", "relation": "shows", "origin": "auto", "rule": "subject component"}
@@ -1621,6 +1625,8 @@
 {"asset": "screenshot:diagnostics/page", "feature": "admin.diagnostics.source-policy", "relation": "shows", "origin": "auto", "rule": "string SourcePolicyTitle"}
 {"asset": "screenshot:diagnostics/page", "feature": "admin.diagnostics.storage", "relation": "shows", "origin": "auto", "rule": "string StorageAndTools"}
 {"asset": "screenshot:diagnostics/page", "feature": "admin.diagnostics.system", "relation": "shows", "origin": "auto", "rule": "string System"}
+{"asset": "screenshot:embeddings/catalog-compatibility", "feature": "admin.ai-models.hardware-limits", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:embeddings/catalog-compatibility", "feature": "admin.ai-models.hardware-limits.dialog", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/catalog-compatibility", "feature": "admin.models", "relation": "shows", "origin": "auto", "rule": "route /admin/models"}
 {"asset": "screenshot:embeddings/catalog-compatibility", "feature": "admin.models.access", "relation": "shows", "origin": "auto", "rule": "string EmbeddingModels"}
 {"asset": "screenshot:embeddings/catalog-compatibility", "feature": "admin.models.hardware-tab", "relation": "shows", "origin": "auto", "rule": "string EmbeddingTabHardware"}
@@ -1638,6 +1644,8 @@
 {"asset": "screenshot:embeddings/catalog-compatibility", "feature": "admin.models.hardware-tab.profiles", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/catalog-compatibility", "feature": "admin.models.hardware-tab.profiles.check-vectors", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/catalog-compatibility", "feature": "admin.models.hardware-tab.profiles.hardware", "relation": "shows", "origin": "auto", "rule": "string EmbHwFor"}
+{"asset": "screenshot:embeddings/catalog-compatibility", "feature": "admin.models.hardware-tab.profiles.hardware-limits", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:embeddings/catalog-compatibility", "feature": "admin.models.hardware-tab.profiles.hardware-limits.dialog", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/catalog-compatibility", "feature": "admin.models.hardware-tab.profiles.load-now", "relation": "shows", "origin": "auto", "rule": "string EmbHwLoadNow"}
 {"asset": "screenshot:embeddings/catalog-compatibility", "feature": "admin.models.hardware-tab.profiles.re-embed", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/catalog-compatibility", "feature": "admin.models.hardware-tab.profiles.unload", "relation": "shows", "origin": "auto", "rule": "string EmbHwUnload"}
@@ -1769,12 +1777,16 @@
 {"asset": "screenshot:embeddings/change-model", "feature": "admin.models.projects-tab.table.progress", "relation": "shows", "origin": "auto", "rule": "string ProjectEmbeddingsNoChunks"}
 {"asset": "screenshot:embeddings/change-model", "feature": "admin.models.projects-tab.table.project", "relation": "shows", "origin": "auto", "rule": "string Project"}
 {"asset": "screenshot:embeddings/change-model", "feature": "admin.models.projects-tab.table.select", "relation": "shows", "origin": "auto", "rule": "string ProjectEmbeddingsSelectProject"}
+{"asset": "screenshot:embeddings/downloading", "feature": "admin.ai-models.hardware-limits", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:embeddings/downloading", "feature": "admin.ai-models.hardware-limits.dialog", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/downloading", "feature": "admin.models.hardware-tab.gpu-sessions", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/downloading", "feature": "admin.models.hardware-tab.gpus", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/downloading", "feature": "admin.models.hardware-tab.placement-plugins", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/downloading", "feature": "admin.models.hardware-tab.placement-plugins.strategy", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/downloading", "feature": "admin.models.hardware-tab.profiles", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/downloading", "feature": "admin.models.hardware-tab.profiles.check-vectors", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:embeddings/downloading", "feature": "admin.models.hardware-tab.profiles.hardware-limits", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:embeddings/downloading", "feature": "admin.models.hardware-tab.profiles.hardware-limits.dialog", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/downloading", "feature": "admin.models.hardware-tab.profiles.re-embed", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/downloading", "feature": "admin.models.hardware-tab.profiles.vector-space", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/downloading", "feature": "admin.models.hardware-tab.profiles.vector-space.decision", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -1798,6 +1810,8 @@
 {"asset": "screenshot:embeddings/downloading", "feature": "indexing.indexing-now.overall.resources", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/downloading", "feature": "indexing.indexing-now.overall.system-monitor", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/downloading", "feature": "indexing.indexing-now.overall.totals", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:embeddings/hardware", "feature": "admin.ai-models.hardware-limits", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:embeddings/hardware", "feature": "admin.ai-models.hardware-limits.dialog", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/hardware", "feature": "admin.models", "relation": "shows", "origin": "auto", "rule": "route /admin/models"}
 {"asset": "screenshot:embeddings/hardware", "feature": "admin.models.access", "relation": "shows", "origin": "auto", "rule": "string EmbeddingModels"}
 {"asset": "screenshot:embeddings/hardware", "feature": "admin.models.hardware-tab", "relation": "shows", "origin": "auto", "rule": "string EmbeddingTabHardware"}
@@ -1815,6 +1829,8 @@
 {"asset": "screenshot:embeddings/hardware", "feature": "admin.models.hardware-tab.profiles", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/hardware", "feature": "admin.models.hardware-tab.profiles.check-vectors", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/hardware", "feature": "admin.models.hardware-tab.profiles.hardware", "relation": "shows", "origin": "auto", "rule": "string EmbHwFor"}
+{"asset": "screenshot:embeddings/hardware", "feature": "admin.models.hardware-tab.profiles.hardware-limits", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:embeddings/hardware", "feature": "admin.models.hardware-tab.profiles.hardware-limits.dialog", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/hardware", "feature": "admin.models.hardware-tab.profiles.load-now", "relation": "shows", "origin": "auto", "rule": "string EmbHwLoadNow"}
 {"asset": "screenshot:embeddings/hardware", "feature": "admin.models.hardware-tab.profiles.re-embed", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/hardware", "feature": "admin.models.hardware-tab.profiles.unload", "relation": "shows", "origin": "auto", "rule": "string EmbHwUnload"}
@@ -2099,6 +2115,8 @@
 {"asset": "screenshot:embeddings/hf-search", "feature": "admin.models.models-tab.huggingface.search-dialog.hit.check", "relation": "shows", "origin": "auto", "rule": "string HfEmbCheckButton"}
 {"asset": "screenshot:embeddings/hf-search", "feature": "admin.models.models-tab.huggingface.search-dialog.query", "relation": "shows", "origin": "auto", "rule": "string HfEmbSearchLabel"}
 {"asset": "screenshot:embeddings/hf-search", "feature": "admin.models.models-tab.huggingface.search-dialog.search", "relation": "shows", "origin": "auto", "rule": "string Search"}
+{"asset": "screenshot:embeddings/license", "feature": "admin.ai-models.hardware-limits", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:embeddings/license", "feature": "admin.ai-models.hardware-limits.dialog", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/license", "feature": "admin.models", "relation": "shows", "origin": "auto", "rule": "route /admin/models"}
 {"asset": "screenshot:embeddings/license", "feature": "admin.models.access", "relation": "shows", "origin": "auto", "rule": "string EmbeddingModels"}
 {"asset": "screenshot:embeddings/license", "feature": "admin.models.hardware-tab", "relation": "shows", "origin": "auto", "rule": "string EmbeddingTabHardware"}
@@ -2116,6 +2134,8 @@
 {"asset": "screenshot:embeddings/license", "feature": "admin.models.hardware-tab.profiles", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/license", "feature": "admin.models.hardware-tab.profiles.check-vectors", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/license", "feature": "admin.models.hardware-tab.profiles.hardware", "relation": "shows", "origin": "auto", "rule": "string EmbHwFor"}
+{"asset": "screenshot:embeddings/license", "feature": "admin.models.hardware-tab.profiles.hardware-limits", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:embeddings/license", "feature": "admin.models.hardware-tab.profiles.hardware-limits.dialog", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/license", "feature": "admin.models.hardware-tab.profiles.load-now", "relation": "shows", "origin": "auto", "rule": "string EmbHwLoadNow"}
 {"asset": "screenshot:embeddings/license", "feature": "admin.models.hardware-tab.profiles.re-embed", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/license", "feature": "admin.models.hardware-tab.profiles.unload", "relation": "shows", "origin": "auto", "rule": "string EmbHwUnload"}
@@ -2219,6 +2239,8 @@
 {"asset": "screenshot:embeddings/license", "feature": "indexing.indexing-now.overall.resources", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/license", "feature": "indexing.indexing-now.overall.system-monitor", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/license", "feature": "indexing.indexing-now.overall.totals", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:embeddings/live-usage", "feature": "admin.ai-models.hardware-limits", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:embeddings/live-usage", "feature": "admin.ai-models.hardware-limits.dialog", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/live-usage", "feature": "admin.models", "relation": "shows", "origin": "auto", "rule": "route /admin/models"}
 {"asset": "screenshot:embeddings/live-usage", "feature": "admin.models.access", "relation": "shows", "origin": "auto", "rule": "string EmbeddingModels"}
 {"asset": "screenshot:embeddings/live-usage", "feature": "admin.models.hardware-tab", "relation": "shows", "origin": "auto", "rule": "string EmbeddingTabHardware"}
@@ -2236,6 +2258,8 @@
 {"asset": "screenshot:embeddings/live-usage", "feature": "admin.models.hardware-tab.profiles", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/live-usage", "feature": "admin.models.hardware-tab.profiles.check-vectors", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/live-usage", "feature": "admin.models.hardware-tab.profiles.hardware", "relation": "shows", "origin": "auto", "rule": "string EmbHwFor"}
+{"asset": "screenshot:embeddings/live-usage", "feature": "admin.models.hardware-tab.profiles.hardware-limits", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:embeddings/live-usage", "feature": "admin.models.hardware-tab.profiles.hardware-limits.dialog", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/live-usage", "feature": "admin.models.hardware-tab.profiles.load-now", "relation": "shows", "origin": "auto", "rule": "string EmbHwLoadNow"}
 {"asset": "screenshot:embeddings/live-usage", "feature": "admin.models.hardware-tab.profiles.re-embed", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/live-usage", "feature": "admin.models.hardware-tab.profiles.unload", "relation": "shows", "origin": "auto", "rule": "string EmbHwUnload"}
@@ -2339,6 +2363,8 @@
 {"asset": "screenshot:embeddings/live-usage", "feature": "indexing.indexing-now.overall.resources", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/live-usage", "feature": "indexing.indexing-now.overall.system-monitor", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/live-usage", "feature": "indexing.indexing-now.overall.totals", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:embeddings/model-card", "feature": "admin.ai-models.hardware-limits", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:embeddings/model-card", "feature": "admin.ai-models.hardware-limits.dialog", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/model-card", "feature": "admin.models", "relation": "shows", "origin": "auto", "rule": "route /admin/models"}
 {"asset": "screenshot:embeddings/model-card", "feature": "admin.models.access", "relation": "shows", "origin": "auto", "rule": "string EmbeddingModels"}
 {"asset": "screenshot:embeddings/model-card", "feature": "admin.models.hardware-tab", "relation": "shows", "origin": "auto", "rule": "string EmbeddingTabHardware"}
@@ -2356,6 +2382,8 @@
 {"asset": "screenshot:embeddings/model-card", "feature": "admin.models.hardware-tab.profiles", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/model-card", "feature": "admin.models.hardware-tab.profiles.check-vectors", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/model-card", "feature": "admin.models.hardware-tab.profiles.hardware", "relation": "shows", "origin": "auto", "rule": "string EmbHwFor"}
+{"asset": "screenshot:embeddings/model-card", "feature": "admin.models.hardware-tab.profiles.hardware-limits", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:embeddings/model-card", "feature": "admin.models.hardware-tab.profiles.hardware-limits.dialog", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/model-card", "feature": "admin.models.hardware-tab.profiles.load-now", "relation": "shows", "origin": "auto", "rule": "string EmbHwLoadNow"}
 {"asset": "screenshot:embeddings/model-card", "feature": "admin.models.hardware-tab.profiles.re-embed", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/model-card", "feature": "admin.models.hardware-tab.profiles.unload", "relation": "shows", "origin": "auto", "rule": "string EmbHwUnload"}
@@ -2459,6 +2487,8 @@
 {"asset": "screenshot:embeddings/model-card", "feature": "indexing.indexing-now.overall.resources", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/model-card", "feature": "indexing.indexing-now.overall.system-monitor", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/model-card", "feature": "indexing.indexing-now.overall.totals", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:embeddings/page", "feature": "admin.ai-models.hardware-limits", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:embeddings/page", "feature": "admin.ai-models.hardware-limits.dialog", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/page", "feature": "admin.models", "relation": "shows", "origin": "auto", "rule": "route /admin/models"}
 {"asset": "screenshot:embeddings/page", "feature": "admin.models.access", "relation": "shows", "origin": "auto", "rule": "string EmbeddingModels"}
 {"asset": "screenshot:embeddings/page", "feature": "admin.models.hardware-tab", "relation": "shows", "origin": "auto", "rule": "string EmbeddingTabHardware"}
@@ -2476,6 +2506,8 @@
 {"asset": "screenshot:embeddings/page", "feature": "admin.models.hardware-tab.profiles", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/page", "feature": "admin.models.hardware-tab.profiles.check-vectors", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/page", "feature": "admin.models.hardware-tab.profiles.hardware", "relation": "shows", "origin": "auto", "rule": "string EmbHwFor"}
+{"asset": "screenshot:embeddings/page", "feature": "admin.models.hardware-tab.profiles.hardware-limits", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:embeddings/page", "feature": "admin.models.hardware-tab.profiles.hardware-limits.dialog", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/page", "feature": "admin.models.hardware-tab.profiles.load-now", "relation": "shows", "origin": "auto", "rule": "string EmbHwLoadNow"}
 {"asset": "screenshot:embeddings/page", "feature": "admin.models.hardware-tab.profiles.re-embed", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/page", "feature": "admin.models.hardware-tab.profiles.unload", "relation": "shows", "origin": "auto", "rule": "string EmbHwUnload"}
@@ -2580,6 +2612,8 @@
 {"asset": "screenshot:embeddings/page", "feature": "indexing.indexing-now.overall.resources", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/page", "feature": "indexing.indexing-now.overall.system-monitor", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/page", "feature": "indexing.indexing-now.overall.totals", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:embeddings/profile-editor", "feature": "admin.ai-models.hardware-limits", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:embeddings/profile-editor", "feature": "admin.ai-models.hardware-limits.dialog", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/profile-editor", "feature": "admin.models", "relation": "shows", "origin": "auto", "rule": "route /admin/models"}
 {"asset": "screenshot:embeddings/profile-editor", "feature": "admin.models.access", "relation": "shows", "origin": "auto", "rule": "string EmbeddingModels"}
 {"asset": "screenshot:embeddings/profile-editor", "feature": "admin.models.hardware-tab", "relation": "shows", "origin": "auto", "rule": "string EmbeddingTabHardware"}
@@ -2597,6 +2631,8 @@
 {"asset": "screenshot:embeddings/profile-editor", "feature": "admin.models.hardware-tab.profiles", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/profile-editor", "feature": "admin.models.hardware-tab.profiles.check-vectors", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/profile-editor", "feature": "admin.models.hardware-tab.profiles.hardware", "relation": "shows", "origin": "auto", "rule": "string EmbHwFor"}
+{"asset": "screenshot:embeddings/profile-editor", "feature": "admin.models.hardware-tab.profiles.hardware-limits", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:embeddings/profile-editor", "feature": "admin.models.hardware-tab.profiles.hardware-limits.dialog", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/profile-editor", "feature": "admin.models.hardware-tab.profiles.load-now", "relation": "shows", "origin": "auto", "rule": "string EmbHwLoadNow"}
 {"asset": "screenshot:embeddings/profile-editor", "feature": "admin.models.hardware-tab.profiles.re-embed", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/profile-editor", "feature": "admin.models.hardware-tab.profiles.unload", "relation": "shows", "origin": "auto", "rule": "string EmbHwUnload"}
@@ -2700,6 +2736,8 @@
 {"asset": "screenshot:embeddings/profile-editor", "feature": "indexing.indexing-now.overall.resources", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/profile-editor", "feature": "indexing.indexing-now.overall.system-monitor", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/profile-editor", "feature": "indexing.indexing-now.overall.totals", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:embeddings/profiles", "feature": "admin.ai-models.hardware-limits", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:embeddings/profiles", "feature": "admin.ai-models.hardware-limits.dialog", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/profiles", "feature": "admin.models", "relation": "shows", "origin": "auto", "rule": "route /admin/models"}
 {"asset": "screenshot:embeddings/profiles", "feature": "admin.models.access", "relation": "shows", "origin": "auto", "rule": "string EmbeddingModels"}
 {"asset": "screenshot:embeddings/profiles", "feature": "admin.models.hardware-tab", "relation": "shows", "origin": "auto", "rule": "string EmbeddingTabHardware"}
@@ -2717,6 +2755,8 @@
 {"asset": "screenshot:embeddings/profiles", "feature": "admin.models.hardware-tab.profiles", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/profiles", "feature": "admin.models.hardware-tab.profiles.check-vectors", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/profiles", "feature": "admin.models.hardware-tab.profiles.hardware", "relation": "shows", "origin": "auto", "rule": "string EmbHwFor"}
+{"asset": "screenshot:embeddings/profiles", "feature": "admin.models.hardware-tab.profiles.hardware-limits", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:embeddings/profiles", "feature": "admin.models.hardware-tab.profiles.hardware-limits.dialog", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/profiles", "feature": "admin.models.hardware-tab.profiles.load-now", "relation": "shows", "origin": "auto", "rule": "string EmbHwLoadNow"}
 {"asset": "screenshot:embeddings/profiles", "feature": "admin.models.hardware-tab.profiles.re-embed", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/profiles", "feature": "admin.models.hardware-tab.profiles.unload", "relation": "shows", "origin": "auto", "rule": "string EmbHwUnload"}
@@ -2848,6 +2888,8 @@
 {"asset": "screenshot:embeddings/projects", "feature": "admin.models.projects-tab.table.progress", "relation": "shows", "origin": "auto", "rule": "string ProjectEmbeddingsNoChunks"}
 {"asset": "screenshot:embeddings/projects", "feature": "admin.models.projects-tab.table.project", "relation": "shows", "origin": "auto", "rule": "string Project"}
 {"asset": "screenshot:embeddings/projects", "feature": "admin.models.projects-tab.table.select", "relation": "shows", "origin": "auto", "rule": "string ProjectEmbeddingsSelectProject"}
+{"asset": "screenshot:embeddings/use-model", "feature": "admin.ai-models.hardware-limits", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:embeddings/use-model", "feature": "admin.ai-models.hardware-limits.dialog", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/use-model", "feature": "admin.models", "relation": "shows", "origin": "auto", "rule": "route /admin/models"}
 {"asset": "screenshot:embeddings/use-model", "feature": "admin.models.access", "relation": "shows", "origin": "auto", "rule": "string EmbeddingModels"}
 {"asset": "screenshot:embeddings/use-model", "feature": "admin.models.hardware-tab", "relation": "shows", "origin": "auto", "rule": "string EmbeddingTabHardware"}
@@ -2865,6 +2907,8 @@
 {"asset": "screenshot:embeddings/use-model", "feature": "admin.models.hardware-tab.profiles", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/use-model", "feature": "admin.models.hardware-tab.profiles.check-vectors", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/use-model", "feature": "admin.models.hardware-tab.profiles.hardware", "relation": "shows", "origin": "auto", "rule": "string EmbHwFor"}
+{"asset": "screenshot:embeddings/use-model", "feature": "admin.models.hardware-tab.profiles.hardware-limits", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:embeddings/use-model", "feature": "admin.models.hardware-tab.profiles.hardware-limits.dialog", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/use-model", "feature": "admin.models.hardware-tab.profiles.load-now", "relation": "shows", "origin": "auto", "rule": "string EmbHwLoadNow"}
 {"asset": "screenshot:embeddings/use-model", "feature": "admin.models.hardware-tab.profiles.re-embed", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/use-model", "feature": "admin.models.hardware-tab.profiles.unload", "relation": "shows", "origin": "auto", "rule": "string EmbHwUnload"}
@@ -5908,10 +5952,14 @@
 {"asset": "screenshot:projects/detail", "feature": "indexing.indexing-now.progress.whole-run.hint", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:projects/detail", "feature": "projects.id.indexing-now", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:projects/detail", "feature": "projects.id.indexing-performance", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:projects/detail", "feature": "projects.id.indexing-performance.cpu-limit", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:projects/detail", "feature": "projects.id.indexing-performance.embedding-batch-size", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:projects/detail", "feature": "projects.id.indexing-performance.embedding-queue-depth", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:projects/detail", "feature": "projects.id.indexing-performance.embedding-sessions", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:projects/detail", "feature": "projects.id.indexing-performance.gpu-limit", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:projects/detail", "feature": "projects.id.indexing-performance.parse-workers", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:projects/detail", "feature": "projects.id.indexing-performance.resource-limit-warning", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:projects/detail", "feature": "projects.id.indexing-performance.resource-limits", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:projects/detail", "feature": "projects.id.indexing-performance.sessions-memory-warning", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:projects/links", "feature": "indexing.indexing-now.cancel", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:projects/links", "feature": "indexing.indexing-now.pause", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -5927,10 +5975,14 @@
 {"asset": "screenshot:projects/links", "feature": "indexing.indexing-now.progress.whole-run.hint", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:projects/links", "feature": "projects.id.indexing-now", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:projects/links", "feature": "projects.id.indexing-performance", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:projects/links", "feature": "projects.id.indexing-performance.cpu-limit", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:projects/links", "feature": "projects.id.indexing-performance.embedding-batch-size", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:projects/links", "feature": "projects.id.indexing-performance.embedding-queue-depth", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:projects/links", "feature": "projects.id.indexing-performance.embedding-sessions", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:projects/links", "feature": "projects.id.indexing-performance.gpu-limit", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:projects/links", "feature": "projects.id.indexing-performance.parse-workers", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:projects/links", "feature": "projects.id.indexing-performance.resource-limit-warning", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:projects/links", "feature": "projects.id.indexing-performance.resource-limits", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:projects/links", "feature": "projects.id.indexing-performance.sessions-memory-warning", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:projects/list", "feature": "projects", "relation": "shows", "origin": "auto", "rule": "route /projects"}
 {"asset": "screenshot:projects/list", "feature": "projects.list", "relation": "shows", "origin": "auto", "rule": "string ProjectCount"}
@@ -5978,10 +6030,14 @@
 {"asset": "screenshot:projects/savebar", "feature": "indexing.indexing-now.progress.whole-run.hint", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:projects/savebar", "feature": "projects.id.indexing-now", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:projects/savebar", "feature": "projects.id.indexing-performance", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:projects/savebar", "feature": "projects.id.indexing-performance.cpu-limit", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:projects/savebar", "feature": "projects.id.indexing-performance.embedding-batch-size", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:projects/savebar", "feature": "projects.id.indexing-performance.embedding-queue-depth", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:projects/savebar", "feature": "projects.id.indexing-performance.embedding-sessions", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:projects/savebar", "feature": "projects.id.indexing-performance.gpu-limit", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:projects/savebar", "feature": "projects.id.indexing-performance.parse-workers", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:projects/savebar", "feature": "projects.id.indexing-performance.resource-limit-warning", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:projects/savebar", "feature": "projects.id.indexing-performance.resource-limits", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:projects/savebar", "feature": "projects.id.indexing-performance.sessions-memory-warning", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:projects/savebar-dirty", "feature": "indexing.indexing-now.cancel", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:projects/savebar-dirty", "feature": "indexing.indexing-now.pause", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -5997,10 +6053,14 @@
 {"asset": "screenshot:projects/savebar-dirty", "feature": "indexing.indexing-now.progress.whole-run.hint", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:projects/savebar-dirty", "feature": "projects.id.indexing-now", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:projects/savebar-dirty", "feature": "projects.id.indexing-performance", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:projects/savebar-dirty", "feature": "projects.id.indexing-performance.cpu-limit", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:projects/savebar-dirty", "feature": "projects.id.indexing-performance.embedding-batch-size", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:projects/savebar-dirty", "feature": "projects.id.indexing-performance.embedding-queue-depth", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:projects/savebar-dirty", "feature": "projects.id.indexing-performance.embedding-sessions", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:projects/savebar-dirty", "feature": "projects.id.indexing-performance.gpu-limit", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:projects/savebar-dirty", "feature": "projects.id.indexing-performance.parse-workers", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:projects/savebar-dirty", "feature": "projects.id.indexing-performance.resource-limit-warning", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:projects/savebar-dirty", "feature": "projects.id.indexing-performance.resource-limits", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:projects/savebar-dirty", "feature": "projects.id.indexing-performance.sessions-memory-warning", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:projects/statistics", "feature": "indexing.indexing-now.cancel", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:projects/statistics", "feature": "indexing.indexing-now.pause", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -6029,10 +6089,14 @@
 {"asset": "screenshot:projects/wizard-details", "feature": "indexing.indexing-now.progress.whole-run.hint", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:projects/wizard-details", "feature": "projects.id.indexing-now", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:projects/wizard-details", "feature": "projects.id.indexing-performance", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:projects/wizard-details", "feature": "projects.id.indexing-performance.cpu-limit", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:projects/wizard-details", "feature": "projects.id.indexing-performance.embedding-batch-size", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:projects/wizard-details", "feature": "projects.id.indexing-performance.embedding-queue-depth", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:projects/wizard-details", "feature": "projects.id.indexing-performance.embedding-sessions", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:projects/wizard-details", "feature": "projects.id.indexing-performance.gpu-limit", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:projects/wizard-details", "feature": "projects.id.indexing-performance.parse-workers", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:projects/wizard-details", "feature": "projects.id.indexing-performance.resource-limit-warning", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:projects/wizard-details", "feature": "projects.id.indexing-performance.resource-limits", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:projects/wizard-details", "feature": "projects.id.indexing-performance.sessions-memory-warning", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:projects/wizard-details", "feature": "projects.new", "relation": "shows", "origin": "auto", "rule": "route /projects/new"}
 {"asset": "screenshot:projects/wizard-details", "feature": "projects.new.access", "relation": "shows", "origin": "auto", "rule": "string NewProject"}
@@ -6089,10 +6153,14 @@
 {"asset": "screenshot:projects/wizard-errors", "feature": "indexing.indexing-now.progress.whole-run.hint", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:projects/wizard-errors", "feature": "projects.id.indexing-now", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:projects/wizard-errors", "feature": "projects.id.indexing-performance", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:projects/wizard-errors", "feature": "projects.id.indexing-performance.cpu-limit", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:projects/wizard-errors", "feature": "projects.id.indexing-performance.embedding-batch-size", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:projects/wizard-errors", "feature": "projects.id.indexing-performance.embedding-queue-depth", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:projects/wizard-errors", "feature": "projects.id.indexing-performance.embedding-sessions", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:projects/wizard-errors", "feature": "projects.id.indexing-performance.gpu-limit", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:projects/wizard-errors", "feature": "projects.id.indexing-performance.parse-workers", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:projects/wizard-errors", "feature": "projects.id.indexing-performance.resource-limit-warning", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:projects/wizard-errors", "feature": "projects.id.indexing-performance.resource-limits", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:projects/wizard-errors", "feature": "projects.id.indexing-performance.sessions-memory-warning", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:projects/wizard-errors", "feature": "projects.new", "relation": "shows", "origin": "auto", "rule": "route /projects/new"}
 {"asset": "screenshot:projects/wizard-errors", "feature": "projects.new.access", "relation": "shows", "origin": "auto", "rule": "string NewProject"}
@@ -6592,7 +6660,24 @@
 {"asset": "screenshot:settings/file-types", "feature": "admin.settings.privacy-retention.record-query-text", "relation": "shows", "origin": "auto", "rule": "string RecordQueryText"}
 {"asset": "screenshot:settings/file-types", "feature": "admin.settings.privacy-retention.usage-retention", "relation": "shows", "origin": "auto", "rule": "string UsageRetentionDays"}
 {"asset": "screenshot:settings/file-types", "feature": "admin.settings.privacy-retention.usage-statistics", "relation": "shows", "origin": "auto", "rule": "string UsageStatsTitle"}
-{"asset": "screenshot:settings/file-types", "feature": "admin.settings.resource-limits", "relation": "shows", "origin": "auto", "rule": "string ResLimTitle"}
+{"asset": "screenshot:settings/file-types", "feature": "admin.settings.resource-limits", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:settings/file-types", "feature": "admin.settings.resource-limits.background-priority", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:settings/file-types", "feature": "admin.settings.resource-limits.chat-cpu", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:settings/file-types", "feature": "admin.settings.resource-limits.chat-gpu", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:settings/file-types", "feature": "admin.settings.resource-limits.cpu-limit", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:settings/file-types", "feature": "admin.settings.resource-limits.device", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:settings/file-types", "feature": "admin.settings.resource-limits.device.limit", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:settings/file-types", "feature": "admin.settings.resource-limits.device.now", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:settings/file-types", "feature": "admin.settings.resource-limits.devices", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:settings/file-types", "feature": "admin.settings.resource-limits.embedding-cpu", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:settings/file-types", "feature": "admin.settings.resource-limits.embedding-gpu", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:settings/file-types", "feature": "admin.settings.resource-limits.explanation", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:settings/file-types", "feature": "admin.settings.resource-limits.gpu-limit", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:settings/file-types", "feature": "admin.settings.resource-limits.indexing-cpu", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:settings/file-types", "feature": "admin.settings.resource-limits.no-devices", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:settings/file-types", "feature": "admin.settings.resource-limits.npu", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:settings/file-types", "feature": "admin.settings.resource-limits.npu-note", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:settings/file-types", "feature": "admin.settings.resource-limits.warning", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:settings/file-types", "feature": "admin.settings.restore-defaults", "relation": "shows", "origin": "auto", "rule": "string RestoreDefaults"}
 {"asset": "screenshot:settings/file-types", "feature": "admin.settings.save", "relation": "shows", "origin": "auto", "rule": "string Save"}
 {"asset": "screenshot:settings/file-types", "feature": "admin.settings.search-defaults", "relation": "shows", "origin": "auto", "rule": "string SearchDefaults"}
@@ -6652,7 +6737,24 @@
 {"asset": "screenshot:settings/graph", "feature": "admin.settings.privacy-retention.record-query-text", "relation": "shows", "origin": "auto", "rule": "string RecordQueryText"}
 {"asset": "screenshot:settings/graph", "feature": "admin.settings.privacy-retention.usage-retention", "relation": "shows", "origin": "auto", "rule": "string UsageRetentionDays"}
 {"asset": "screenshot:settings/graph", "feature": "admin.settings.privacy-retention.usage-statistics", "relation": "shows", "origin": "auto", "rule": "string UsageStatsTitle"}
-{"asset": "screenshot:settings/graph", "feature": "admin.settings.resource-limits", "relation": "shows", "origin": "auto", "rule": "string ResLimTitle"}
+{"asset": "screenshot:settings/graph", "feature": "admin.settings.resource-limits", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:settings/graph", "feature": "admin.settings.resource-limits.background-priority", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:settings/graph", "feature": "admin.settings.resource-limits.chat-cpu", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:settings/graph", "feature": "admin.settings.resource-limits.chat-gpu", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:settings/graph", "feature": "admin.settings.resource-limits.cpu-limit", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:settings/graph", "feature": "admin.settings.resource-limits.device", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:settings/graph", "feature": "admin.settings.resource-limits.device.limit", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:settings/graph", "feature": "admin.settings.resource-limits.device.now", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:settings/graph", "feature": "admin.settings.resource-limits.devices", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:settings/graph", "feature": "admin.settings.resource-limits.embedding-cpu", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:settings/graph", "feature": "admin.settings.resource-limits.embedding-gpu", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:settings/graph", "feature": "admin.settings.resource-limits.explanation", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:settings/graph", "feature": "admin.settings.resource-limits.gpu-limit", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:settings/graph", "feature": "admin.settings.resource-limits.indexing-cpu", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:settings/graph", "feature": "admin.settings.resource-limits.no-devices", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:settings/graph", "feature": "admin.settings.resource-limits.npu", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:settings/graph", "feature": "admin.settings.resource-limits.npu-note", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:settings/graph", "feature": "admin.settings.resource-limits.warning", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:settings/graph", "feature": "admin.settings.restore-defaults", "relation": "shows", "origin": "auto", "rule": "string RestoreDefaults"}
 {"asset": "screenshot:settings/graph", "feature": "admin.settings.save", "relation": "shows", "origin": "auto", "rule": "string Save"}
 {"asset": "screenshot:settings/graph", "feature": "admin.settings.search-defaults", "relation": "shows", "origin": "auto", "rule": "string SearchDefaults"}
@@ -6712,7 +6814,24 @@
 {"asset": "screenshot:settings/indexing", "feature": "admin.settings.privacy-retention.record-query-text", "relation": "shows", "origin": "auto", "rule": "string RecordQueryText"}
 {"asset": "screenshot:settings/indexing", "feature": "admin.settings.privacy-retention.usage-retention", "relation": "shows", "origin": "auto", "rule": "string UsageRetentionDays"}
 {"asset": "screenshot:settings/indexing", "feature": "admin.settings.privacy-retention.usage-statistics", "relation": "shows", "origin": "auto", "rule": "string UsageStatsTitle"}
-{"asset": "screenshot:settings/indexing", "feature": "admin.settings.resource-limits", "relation": "shows", "origin": "auto", "rule": "string ResLimTitle"}
+{"asset": "screenshot:settings/indexing", "feature": "admin.settings.resource-limits", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:settings/indexing", "feature": "admin.settings.resource-limits.background-priority", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:settings/indexing", "feature": "admin.settings.resource-limits.chat-cpu", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:settings/indexing", "feature": "admin.settings.resource-limits.chat-gpu", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:settings/indexing", "feature": "admin.settings.resource-limits.cpu-limit", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:settings/indexing", "feature": "admin.settings.resource-limits.device", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:settings/indexing", "feature": "admin.settings.resource-limits.device.limit", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:settings/indexing", "feature": "admin.settings.resource-limits.device.now", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:settings/indexing", "feature": "admin.settings.resource-limits.devices", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:settings/indexing", "feature": "admin.settings.resource-limits.embedding-cpu", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:settings/indexing", "feature": "admin.settings.resource-limits.embedding-gpu", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:settings/indexing", "feature": "admin.settings.resource-limits.explanation", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:settings/indexing", "feature": "admin.settings.resource-limits.gpu-limit", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:settings/indexing", "feature": "admin.settings.resource-limits.indexing-cpu", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:settings/indexing", "feature": "admin.settings.resource-limits.no-devices", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:settings/indexing", "feature": "admin.settings.resource-limits.npu", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:settings/indexing", "feature": "admin.settings.resource-limits.npu-note", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:settings/indexing", "feature": "admin.settings.resource-limits.warning", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:settings/indexing", "feature": "admin.settings.restore-defaults", "relation": "shows", "origin": "auto", "rule": "string RestoreDefaults"}
 {"asset": "screenshot:settings/indexing", "feature": "admin.settings.save", "relation": "shows", "origin": "auto", "rule": "string Save"}
 {"asset": "screenshot:settings/indexing", "feature": "admin.settings.search-defaults", "relation": "shows", "origin": "auto", "rule": "string SearchDefaults"}
@@ -6771,7 +6890,24 @@
 {"asset": "screenshot:settings/page", "feature": "admin.settings.privacy-retention.record-query-text", "relation": "shows", "origin": "auto", "rule": "string RecordQueryText"}
 {"asset": "screenshot:settings/page", "feature": "admin.settings.privacy-retention.usage-retention", "relation": "shows", "origin": "auto", "rule": "string UsageRetentionDays"}
 {"asset": "screenshot:settings/page", "feature": "admin.settings.privacy-retention.usage-statistics", "relation": "shows", "origin": "auto", "rule": "string UsageStatsTitle"}
-{"asset": "screenshot:settings/page", "feature": "admin.settings.resource-limits", "relation": "shows", "origin": "auto", "rule": "string ResLimTitle"}
+{"asset": "screenshot:settings/page", "feature": "admin.settings.resource-limits", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:settings/page", "feature": "admin.settings.resource-limits.background-priority", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:settings/page", "feature": "admin.settings.resource-limits.chat-cpu", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:settings/page", "feature": "admin.settings.resource-limits.chat-gpu", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:settings/page", "feature": "admin.settings.resource-limits.cpu-limit", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:settings/page", "feature": "admin.settings.resource-limits.device", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:settings/page", "feature": "admin.settings.resource-limits.device.limit", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:settings/page", "feature": "admin.settings.resource-limits.device.now", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:settings/page", "feature": "admin.settings.resource-limits.devices", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:settings/page", "feature": "admin.settings.resource-limits.embedding-cpu", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:settings/page", "feature": "admin.settings.resource-limits.embedding-gpu", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:settings/page", "feature": "admin.settings.resource-limits.explanation", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:settings/page", "feature": "admin.settings.resource-limits.gpu-limit", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:settings/page", "feature": "admin.settings.resource-limits.indexing-cpu", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:settings/page", "feature": "admin.settings.resource-limits.no-devices", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:settings/page", "feature": "admin.settings.resource-limits.npu", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:settings/page", "feature": "admin.settings.resource-limits.npu-note", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:settings/page", "feature": "admin.settings.resource-limits.warning", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:settings/page", "feature": "admin.settings.restore-defaults", "relation": "shows", "origin": "auto", "rule": "string RestoreDefaults"}
 {"asset": "screenshot:settings/page", "feature": "admin.settings.save", "relation": "shows", "origin": "auto", "rule": "string Save"}
 {"asset": "screenshot:settings/page", "feature": "admin.settings.search-defaults", "relation": "shows", "origin": "auto", "rule": "string SearchDefaults"}
@@ -6830,7 +6966,24 @@
 {"asset": "screenshot:settings/privacy", "feature": "admin.settings.privacy-retention.record-query-text", "relation": "shows", "origin": "auto", "rule": "string RecordQueryText"}
 {"asset": "screenshot:settings/privacy", "feature": "admin.settings.privacy-retention.usage-retention", "relation": "shows", "origin": "auto", "rule": "string UsageRetentionDays"}
 {"asset": "screenshot:settings/privacy", "feature": "admin.settings.privacy-retention.usage-statistics", "relation": "shows", "origin": "auto", "rule": "string UsageStatsTitle"}
-{"asset": "screenshot:settings/privacy", "feature": "admin.settings.resource-limits", "relation": "shows", "origin": "auto", "rule": "string ResLimTitle"}
+{"asset": "screenshot:settings/privacy", "feature": "admin.settings.resource-limits", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:settings/privacy", "feature": "admin.settings.resource-limits.background-priority", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:settings/privacy", "feature": "admin.settings.resource-limits.chat-cpu", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:settings/privacy", "feature": "admin.settings.resource-limits.chat-gpu", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:settings/privacy", "feature": "admin.settings.resource-limits.cpu-limit", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:settings/privacy", "feature": "admin.settings.resource-limits.device", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:settings/privacy", "feature": "admin.settings.resource-limits.device.limit", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:settings/privacy", "feature": "admin.settings.resource-limits.device.now", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:settings/privacy", "feature": "admin.settings.resource-limits.devices", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:settings/privacy", "feature": "admin.settings.resource-limits.embedding-cpu", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:settings/privacy", "feature": "admin.settings.resource-limits.embedding-gpu", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:settings/privacy", "feature": "admin.settings.resource-limits.explanation", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:settings/privacy", "feature": "admin.settings.resource-limits.gpu-limit", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:settings/privacy", "feature": "admin.settings.resource-limits.indexing-cpu", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:settings/privacy", "feature": "admin.settings.resource-limits.no-devices", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:settings/privacy", "feature": "admin.settings.resource-limits.npu", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:settings/privacy", "feature": "admin.settings.resource-limits.npu-note", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:settings/privacy", "feature": "admin.settings.resource-limits.warning", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:settings/privacy", "feature": "admin.settings.restore-defaults", "relation": "shows", "origin": "auto", "rule": "string RestoreDefaults"}
 {"asset": "screenshot:settings/privacy", "feature": "admin.settings.save", "relation": "shows", "origin": "auto", "rule": "string Save"}
 {"asset": "screenshot:settings/privacy", "feature": "admin.settings.search-defaults", "relation": "shows", "origin": "auto", "rule": "string SearchDefaults"}
@@ -6890,7 +7043,24 @@
 {"asset": "screenshot:settings/search", "feature": "admin.settings.privacy-retention.record-query-text", "relation": "shows", "origin": "auto", "rule": "string RecordQueryText"}
 {"asset": "screenshot:settings/search", "feature": "admin.settings.privacy-retention.usage-retention", "relation": "shows", "origin": "auto", "rule": "string UsageRetentionDays"}
 {"asset": "screenshot:settings/search", "feature": "admin.settings.privacy-retention.usage-statistics", "relation": "shows", "origin": "auto", "rule": "string UsageStatsTitle"}
-{"asset": "screenshot:settings/search", "feature": "admin.settings.resource-limits", "relation": "shows", "origin": "auto", "rule": "string ResLimTitle"}
+{"asset": "screenshot:settings/search", "feature": "admin.settings.resource-limits", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:settings/search", "feature": "admin.settings.resource-limits.background-priority", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:settings/search", "feature": "admin.settings.resource-limits.chat-cpu", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:settings/search", "feature": "admin.settings.resource-limits.chat-gpu", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:settings/search", "feature": "admin.settings.resource-limits.cpu-limit", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:settings/search", "feature": "admin.settings.resource-limits.device", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:settings/search", "feature": "admin.settings.resource-limits.device.limit", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:settings/search", "feature": "admin.settings.resource-limits.device.now", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:settings/search", "feature": "admin.settings.resource-limits.devices", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:settings/search", "feature": "admin.settings.resource-limits.embedding-cpu", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:settings/search", "feature": "admin.settings.resource-limits.embedding-gpu", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:settings/search", "feature": "admin.settings.resource-limits.explanation", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:settings/search", "feature": "admin.settings.resource-limits.gpu-limit", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:settings/search", "feature": "admin.settings.resource-limits.indexing-cpu", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:settings/search", "feature": "admin.settings.resource-limits.no-devices", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:settings/search", "feature": "admin.settings.resource-limits.npu", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:settings/search", "feature": "admin.settings.resource-limits.npu-note", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:settings/search", "feature": "admin.settings.resource-limits.warning", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:settings/search", "feature": "admin.settings.restore-defaults", "relation": "shows", "origin": "auto", "rule": "string RestoreDefaults"}
 {"asset": "screenshot:settings/search", "feature": "admin.settings.save", "relation": "shows", "origin": "auto", "rule": "string Save"}
 {"asset": "screenshot:settings/search", "feature": "admin.settings.search-defaults", "relation": "shows", "origin": "auto", "rule": "string SearchDefaults"}
@@ -6950,7 +7120,24 @@
 {"asset": "screenshot:settings/validation", "feature": "admin.settings.privacy-retention.record-query-text", "relation": "shows", "origin": "auto", "rule": "string RecordQueryText"}
 {"asset": "screenshot:settings/validation", "feature": "admin.settings.privacy-retention.usage-retention", "relation": "shows", "origin": "auto", "rule": "string UsageRetentionDays"}
 {"asset": "screenshot:settings/validation", "feature": "admin.settings.privacy-retention.usage-statistics", "relation": "shows", "origin": "auto", "rule": "string UsageStatsTitle"}
-{"asset": "screenshot:settings/validation", "feature": "admin.settings.resource-limits", "relation": "shows", "origin": "auto", "rule": "string ResLimTitle"}
+{"asset": "screenshot:settings/validation", "feature": "admin.settings.resource-limits", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:settings/validation", "feature": "admin.settings.resource-limits.background-priority", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:settings/validation", "feature": "admin.settings.resource-limits.chat-cpu", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:settings/validation", "feature": "admin.settings.resource-limits.chat-gpu", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:settings/validation", "feature": "admin.settings.resource-limits.cpu-limit", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:settings/validation", "feature": "admin.settings.resource-limits.device", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:settings/validation", "feature": "admin.settings.resource-limits.device.limit", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:settings/validation", "feature": "admin.settings.resource-limits.device.now", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:settings/validation", "feature": "admin.settings.resource-limits.devices", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:settings/validation", "feature": "admin.settings.resource-limits.embedding-cpu", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:settings/validation", "feature": "admin.settings.resource-limits.embedding-gpu", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:settings/validation", "feature": "admin.settings.resource-limits.explanation", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:settings/validation", "feature": "admin.settings.resource-limits.gpu-limit", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:settings/validation", "feature": "admin.settings.resource-limits.indexing-cpu", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:settings/validation", "feature": "admin.settings.resource-limits.no-devices", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:settings/validation", "feature": "admin.settings.resource-limits.npu", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:settings/validation", "feature": "admin.settings.resource-limits.npu-note", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:settings/validation", "feature": "admin.settings.resource-limits.warning", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:settings/validation", "feature": "admin.settings.restore-defaults", "relation": "shows", "origin": "auto", "rule": "string RestoreDefaults"}
 {"asset": "screenshot:settings/validation", "feature": "admin.settings.save", "relation": "shows", "origin": "auto", "rule": "string Save"}
 {"asset": "screenshot:settings/validation", "feature": "admin.settings.search-defaults", "relation": "shows", "origin": "auto", "rule": "string SearchDefaults"}
@@ -7800,6 +7987,8 @@
 {"asset": "video:feature-clip", "feature": "home.throughput", "relation": "shows", "origin": "auto", "rule": "via screenshot:overview/health"}
 {"asset": "video:intro-animated", "feature": "account.consent.mcp-write", "relation": "shows", "origin": "auto", "rule": "via screenshot:chat/page"}
 {"asset": "video:intro-animated", "feature": "admin.ai-models", "relation": "shows", "origin": "auto", "rule": "records or recreates src/ContextIndex.Web/Components/UI/ModelWarmupMeter.razor"}
+{"asset": "video:intro-animated", "feature": "admin.ai-models.hardware-limits", "relation": "shows", "origin": "auto", "rule": "via screenshot:embeddings/hardware"}
+{"asset": "video:intro-animated", "feature": "admin.ai-models.hardware-limits.dialog", "relation": "shows", "origin": "auto", "rule": "via screenshot:embeddings/hardware"}
 {"asset": "video:intro-animated", "feature": "admin.ai-models.load-progress.warmup-meter", "relation": "shows", "origin": "auto", "rule": "records or recreates src/ContextIndex.Web/Components/UI/ModelWarmupMeter.razor"}
 {"asset": "video:intro-animated", "feature": "admin.ai-models.loaded-card.warm-up", "relation": "shows", "origin": "auto", "rule": "via screenshot:chat/page"}
 {"asset": "video:intro-animated", "feature": "admin.models", "relation": "shows", "origin": "auto", "rule": "via screenshot:embeddings/hardware"}
@@ -7819,6 +8008,8 @@
 {"asset": "video:intro-animated", "feature": "admin.models.hardware-tab.profiles", "relation": "shows", "origin": "auto", "rule": "via screenshot:embeddings/hardware"}
 {"asset": "video:intro-animated", "feature": "admin.models.hardware-tab.profiles.check-vectors", "relation": "shows", "origin": "auto", "rule": "via screenshot:embeddings/hardware"}
 {"asset": "video:intro-animated", "feature": "admin.models.hardware-tab.profiles.hardware", "relation": "shows", "origin": "auto", "rule": "via screenshot:embeddings/hardware"}
+{"asset": "video:intro-animated", "feature": "admin.models.hardware-tab.profiles.hardware-limits", "relation": "shows", "origin": "auto", "rule": "via screenshot:embeddings/hardware"}
+{"asset": "video:intro-animated", "feature": "admin.models.hardware-tab.profiles.hardware-limits.dialog", "relation": "shows", "origin": "auto", "rule": "via screenshot:embeddings/hardware"}
 {"asset": "video:intro-animated", "feature": "admin.models.hardware-tab.profiles.load-now", "relation": "shows", "origin": "auto", "rule": "via screenshot:embeddings/hardware"}
 {"asset": "video:intro-animated", "feature": "admin.models.hardware-tab.profiles.re-embed", "relation": "shows", "origin": "auto", "rule": "via screenshot:embeddings/hardware"}
 {"asset": "video:intro-animated", "feature": "admin.models.hardware-tab.profiles.unload", "relation": "shows", "origin": "auto", "rule": "via screenshot:embeddings/hardware"}
@@ -8818,6 +9009,8 @@
 {"asset": "video:intro-narrated", "feature": "admin.ai-models.download-row.discard", "relation": "shows", "origin": "auto", "rule": "via screenshot:ai-models/status"}
 {"asset": "video:intro-narrated", "feature": "admin.ai-models.download-row.failed", "relation": "shows", "origin": "auto", "rule": "via screenshot:ai-models/status"}
 {"asset": "video:intro-narrated", "feature": "admin.ai-models.download-row.resume", "relation": "shows", "origin": "auto", "rule": "via screenshot:ai-models/status"}
+{"asset": "video:intro-narrated", "feature": "admin.ai-models.hardware-limits", "relation": "shows", "origin": "auto", "rule": "via screenshot:ai-models/status"}
+{"asset": "video:intro-narrated", "feature": "admin.ai-models.hardware-limits.dialog", "relation": "shows", "origin": "auto", "rule": "via screenshot:ai-models/status"}
 {"asset": "video:intro-narrated", "feature": "admin.ai-models.hugging-face", "relation": "shows", "origin": "auto", "rule": "via screenshot:ai-models/status"}
 {"asset": "video:intro-narrated", "feature": "admin.ai-models.hugging-face.find-model", "relation": "shows", "origin": "auto", "rule": "via screenshot:ai-models/status"}
 {"asset": "video:intro-narrated", "feature": "admin.ai-models.hugging-face.find-model.count", "relation": "shows", "origin": "auto", "rule": "via screenshot:ai-models/status"}
@@ -8921,6 +9114,8 @@
 {"asset": "video:intro-narrated", "feature": "admin.ai-models.status.native-runtime", "relation": "shows", "origin": "auto", "rule": "via screenshot:ai-models/status"}
 {"asset": "video:intro-narrated", "feature": "admin.ai-models.status.refresh", "relation": "shows", "origin": "auto", "rule": "via screenshot:ai-models/status"}
 {"asset": "video:intro-narrated", "feature": "admin.ai-models.web-consent", "relation": "shows", "origin": "auto", "rule": "via screenshot:ai-models/status"}
+{"asset": "video:intro-narrated", "feature": "admin.models.hardware-tab.profiles.hardware-limits", "relation": "shows", "origin": "auto", "rule": "via screenshot:ai-models/status"}
+{"asset": "video:intro-narrated", "feature": "admin.models.hardware-tab.profiles.hardware-limits.dialog", "relation": "shows", "origin": "auto", "rule": "via screenshot:ai-models/status"}
 {"asset": "video:intro-narrated", "feature": "chat", "relation": "shows", "origin": "auto", "rule": "via screenshot:chat/page"}
 {"asset": "video:intro-narrated", "feature": "chat.composer.footer", "relation": "shows", "origin": "auto", "rule": "via screenshot:chat/page"}
 {"asset": "video:intro-narrated", "feature": "chat.composer.input", "relation": "shows", "origin": "auto", "rule": "via screenshot:chat/page"}
