@@ -36,8 +36,9 @@ else if (original is null || edit is null)
 }
 else
 {
-    // The live run, or (after it ended while this page was open) its last snapshot with every stage in its final state.
-    var running = Progress.Get(original.Id) ?? finishedRun;
+    // The live run, otherwise the last run that ended with every stage in its final state: its snapshot in this process, or the stages
+    // stored with the run (after a restart).
+    var running = Progress.Get(original.Id) ?? Progress.LastFinished(original.Id) ?? LastStoredRun;
     <PageHeader Title="@original.Name">
         <Description>
             <div class="ci-cluster">
@@ -743,8 +744,8 @@ else
         }
     }
 
-    /// <summary>The last snapshot of a run that ended while this page was open (its view keeps every stage bar).</summary>
-    private IndexProgress? finishedRun;
+    /// <summary>The last run that ended, from the stages stored with it (the recent runs are newest first).</summary>
+    private IndexProgress? LastStoredRun => runs.FirstOrDefault(r => r.StartedAt is not null && r.Status is not ("Queued" or "Running"))?.ToProgress();
 
     private void OnProgress(IndexProgress progress)
     {
@@ -756,7 +757,6 @@ else
         if (projectId != Id) return;
         _ = InvokeAsync(async () =>
         {
-            finishedRun = Progress.LastFinished(projectId);
             await ReloadStatusAsync();
             StateHasChanged();
         });

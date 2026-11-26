@@ -167,12 +167,16 @@
 
     private string StateLabel(string state) => Localized("StageState_" + state, state);
 
-    private static bool Started(IndexStageProgress stage) => stage.State is not (IndexStageStates.Pending or IndexStageStates.Skipped);
+    private static bool Started(IndexStageProgress stage) => IndexStageStates.HasResult(stage.State);
+
+    /// <summary>A step without a count (linking finds mentions, the vector index is built): the count slot stays empty, never "0 references".</summary>
+    private static bool Uncounted(IndexStageProgress stage) =>
+        stage.Total is null && stage.Step is IndexStageSteps.Mentions or IndexStageSteps.BuildingIndex;
 
     /// <summary>"25,183 / 490,540 texts", "12,034 files" (no total yet), empty for a stage that has not started or was skipped.</summary>
     private string CountText(IndexStageProgress stage)
     {
-        if (!Started(stage)) return "";
+        if (!Started(stage) || Uncounted(stage)) return "";
         var text = stage.Total is { } total
             ? L["StageCountOf_" + stage.Unit, Count(stage.Done), Count(total)]
             : L["StageCount_" + stage.Unit, Count(stage.Done)];
@@ -223,7 +227,7 @@
     private static double? StagePercent(IndexStageProgress stage) => stage.State switch
     {
         IndexStageStates.Done => 100,
-        IndexStageStates.Pending or IndexStageStates.Skipped => 0,
+        IndexStageStates.Pending or IndexStageStates.Skipped or IndexStageStates.NotRecorded => 0,
         _ when stage.Total is > 0 and var total => 100.0 * stage.Done / total,
         IndexStageStates.Running or IndexStageStates.Waiting or IndexStageStates.Paused => null,
         _ => 0,
@@ -266,7 +270,7 @@
     {
         IndexStageStates.Done => Tone.Success,
         IndexStageStates.Failed => Tone.Error,
-        IndexStageStates.Waiting or IndexStageStates.Stopped => Tone.Neutral,
+        IndexStageStates.Waiting or IndexStageStates.Stopped or IndexStageStates.NotRecorded => Tone.Neutral,
         IndexStageStates.Paused => Tone.Warning,
         _ => Tone.Info,
     };

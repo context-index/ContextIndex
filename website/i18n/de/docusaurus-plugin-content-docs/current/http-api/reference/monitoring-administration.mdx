@@ -1156,6 +1156,8 @@ Die JSON-Objekte der Anfragen und Antworten auf dieser Seite. Eigenschaftsnamen 
 | `queueDevice` | Zeichenfolge, null zulässig | nein |  |
 | `elapsedSeconds` | Zahl (double), null zulässig | nein |  |
 | `step` | Zeichenfolge, null zulässig | nein |  |
+| `startedAt` | Zeichenfolge (date-time), null zulässig | nein |  |
+| `finishedAt` | Zeichenfolge (date-time), null zulässig | nein |  |
 | `percent` | Zahl (double), null zulässig | nein |  |
 | `estimating` | boolesch | nein |  |
 
@@ -1483,6 +1485,7 @@ Die JSON-Objekte der Anfragen und Antworten auf dieser Seite. Eigenschaftsnamen 
 | `running` | boolesch | nein |  |
 | `queuedRuns` | Ganzzahl (int32) | nein |  |
 | `progress` | [`IndexProgress`](#schema-indexprogress), null zulässig | nein |  |
+| `lastRun` | [`IndexProgress`](#schema-indexprogress), null zulässig | nein |  |
 | `effectiveIndexingMode` | Zeichenfolge | nein |  |
 
 ### `ProjectFreshnessItem` {#schema-projectfreshnessitem}

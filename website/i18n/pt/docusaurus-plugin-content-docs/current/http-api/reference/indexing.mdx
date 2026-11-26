@@ -301,6 +301,7 @@ Os objetos JSON dos pedidos e das respostas desta página. Os nomes das propried
 | `filesProcessed` | inteiro (int32) | não |  |
 | `embeddingsTotal` | inteiro (int32) | não |  |
 | `progressUpdatedAt` | cadeia de caracteres (date-time), anulável | não |  |
+| `stages` | array de [`IndexStageProgress`](#schema-indexstageprogress), anulável | não |  |
 
 ### `IndexRunTimings` {#schema-indexruntimings}
 
@@ -320,6 +321,41 @@ Os objetos JSON dos pedidos e das respostas desta página. Os nomes das propried
 | `peakWorkingSetBytes` | inteiro (int64) | não |  |
 | `filesPerSecond` | número (double), anulável | não |  |
 | `embeddingsPerSecond` | número (double), anulável | não |  |
+
+### `IndexStageProgress` {#schema-indexstageprogress}
+
+| Propriedade | Tipo | Obrigatório | Descrição |
+|---|---|---|---|
+| `stage` | cadeia de caracteres | sim |  |
+| `state` | cadeia de caracteres | sim |  |
+| `done` | inteiro (int64) | sim |  |
+| `total` | inteiro (int64), anulável | sim |  |
+| `perSecond` | número (double), anulável | sim |  |
+| `etaSeconds` | número (double), anulável | sim |  |
+| `queueDepth` | inteiro (int32) | não | Predefinição: `0`. |
+| `unit` | cadeia de caracteres | não | Predefinição: `items`. |
+| `workers` | array de [`IndexWorkerProgress`](#schema-indexworkerprogress) | não |  |
+| `note` | cadeia de caracteres, anulável | não |  |
+| `queuedItems` | inteiro (int64) | não |  |
+| `queueDevice` | cadeia de caracteres, anulável | não |  |
+| `elapsedSeconds` | número (double), anulável | não |  |
+| `step` | cadeia de caracteres, anulável | não |  |
+| `startedAt` | cadeia de caracteres (date-time), anulável | não |  |
+| `finishedAt` | cadeia de caracteres (date-time), anulável | não |  |
+| `percent` | número (double), anulável | não |  |
+| `estimating` | booleano | não |  |
+
+### `IndexWorkerProgress` {#schema-indexworkerprogress}
+
+| Propriedade | Tipo | Obrigatório | Descrição |
+|---|---|---|---|
+| `id` | cadeia de caracteres | sim |  |
+| `label` | cadeia de caracteres | sim |  |
+| `state` | cadeia de caracteres | sim |  |
+| `done` | inteiro (int64) | sim |  |
+| `perSecond` | número (double), anulável | sim |  |
+| `current` | cadeia de caracteres, anulável | não |  |
+| `device` | cadeia de caracteres, anulável | não |  |
 
 ### `IndexingWatchStatus` {#schema-indexingwatchstatus}
 

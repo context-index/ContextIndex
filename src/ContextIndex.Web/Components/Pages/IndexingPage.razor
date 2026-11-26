@@ -294,11 +294,27 @@
     /// <summary>How many finished runs (one per project) "Indexing now" keeps showing below the active ones.</summary>
     private const int FinishedRunsShown = 3;
 
-    /// <summary>The last finished run of the projects that are not indexing now (only those this user may see).</summary>
-    private IReadOnlyList<IndexProgress> FinishedRuns => Prerendering || CurrentScope is null ? []
-        : Progress.RecentlyFinished(FinishedRunsShown + Progress.Current.Count)
-            .Where(f => Progress.Get(f.ProjectId) is null && CurrentScope.CanRead(f.ProjectId))
-            .Take(FinishedRunsShown).ToList();
+    /// <summary>
+    /// The last finished run of the projects that are not indexing now (only those this user may see), newest first: the snapshot this
+    /// process kept, otherwise the stages stored with the project's last run (after a restart).
+    /// </summary>
+    private IReadOnlyList<IndexProgress> FinishedRuns
+    {
+        get
+        {
+            if (Prerendering || CurrentScope is null) return [];
+            var kept = Progress.RecentlyFinished(FinishedRunsShown + Progress.Current.Count);
+            var stored = (status?.Projects ?? []).Select(p => p.LastRun)
+                .Where(r => r is not null && r.StartedAt is not null && r.Status is not ("Queued" or "Running"))
+                .Select(r => r!.ToProgress()).OfType<IndexProgress>()
+                .Where(r => kept.All(k => k.RunId != r.RunId));
+            return kept.Concat(stored)
+                .Where(f => Progress.Get(f.ProjectId) is null && CurrentScope.CanRead(f.ProjectId))
+                .OrderByDescending(f => f.FinishedAt ?? f.UpdatedAt)
+                .DistinctBy(f => f.ProjectId, StringComparer.Ordinal)
+                .Take(FinishedRunsShown).ToList();
+        }
+    }
 
     /// <summary>The status is shown, its knowledge counts are not there yet (placeholders in the count columns).</summary>
     private bool countsPending => status is not null && status.Projects.Any(p => !p.HasCounts);

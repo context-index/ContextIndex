@@ -279,8 +279,10 @@ projenin altında <span class="ci-ui">Çalışma …</span> gösterir.
 5. [Çalışma günlüğü](#the-run-log).
 
 Çalışma etkinken bu sayfadaki <span class="ci-ui">Şu anda dizinleniyor</span> bölümü canlı ilerlemeyi gösterir; çalışma bittikten sonra
-<span class="ci-ui">Çalışmanın aşamaları</span> bölümü her aşamanın çubuğunu son durumuyla birlikte tutar (sunucu yeniden başlatılana kadar). Başarısız
-bir çalışma, hatasını kırmızı bir <span class="ci-ui">Çalışma hatası</span> kutusunda gösterir.
+<span class="ci-ui">Çalışmanın aşamaları</span> bölümü her aşamanın çubuğunu son durumuyla birlikte, sunucu yeniden başlatıldıktan sonra da tutar
+(aşamalar çalışmayla birlikte saklanır; ContextIndex aşamaları saklamaya başlamadan önce kaydedilmiş bir çalışma her aşamayı
+<span class="ci-ui">kaydedilmedi</span> olarak gösterir). Başarısız bir çalışma, hatasını kırmızı bir <span class="ci-ui">Çalışma hatası</span>
+kutusunda gösterir.
 
 ### Aşamalar, işçiler, duraklatma ve sürdürme {#stages-workers-pause}
 
@@ -293,7 +295,7 @@ vardır: aşama başlamadan önce (<span class="ci-ui">başlamadı</span>), çal
 çalışma iptal edildiğinde veya duraklatıldığında <span class="ci-ui">durduruldu</span>). Çalışma sürerken hiçbir çubuk belirmez ya da kaybolmaz ve kart
 boyutunu korur. Aşamalar örtüşür: dosyalar hâlâ saklanırken embedding çalışır. Dizinleme sayfası ve proje sayfası aynı çubukları işçiler olmadan gösterir
 ve çalışma bittiğinde onları korur: dizinleme sayfası <span class="ci-ui">Son tamamlananlar</span> altında (en fazla üç projenin son çalışması), proje
-sayfası ise açık kaldığı sürece <span class="ci-ui">Son çalışma</span> altında.
+sayfası ve istatistikleri ise sunucu yeniden başlatıldıktan sonra da <span class="ci-ui">Son çalışma</span> altında.
 
 <span class="ci-ui">Duraklat</span>, çalışan veya kuyruktaki bir çalışmayı işlemdeki işi yazıldıktan sonra durdurur; durumu
 <span class="ci-ui">Duraklatıldı</span> olur. <span class="ci-ui">Devam et</span>, bitmiş işi yeniden yapmadan aynı çalışmayı sürdürür.

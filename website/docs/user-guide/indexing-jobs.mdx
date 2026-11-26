@@ -279,7 +279,9 @@ The stages are `scan` (listing the folders), `read`, `parse`/`analyze`, `store`,
 5. The [run log](#the-run-log).
 
 While the run is active, the section <span class="ci-ui">Indexing now</span> on this page shows its live progress; once it has ended,
-the section <span class="ci-ui">Stages of the run</span> keeps every stage bar with its final state (until the server restarts). A failed
+the section <span class="ci-ui">Stages of the run</span> keeps every stage bar with its final state, also after a restart of the server
+(the stages are stored with the run; a run recorded before ContextIndex stored them shows every stage as
+<span class="ci-ui">not recorded</span>). A failed
 run shows its error in a red box <span class="ci-ui">Run error</span>.
 
 ### Stages, workers, pause and resume {#stages-workers-pause}
@@ -293,8 +295,8 @@ ended (<span class="ci-ui">done</span> with a check mark and how long it took, <
 it, <span class="ci-ui">failed</span>, or <span class="ci-ui">stopped</span> when the run was cancelled or paused). No bar appears or
 disappears while the run works, and the card keeps its size. Stages overlap: embedding works while files are still being stored. The
 indexing page and the project page show the same bars without the workers and keep them when the run ends: the indexing page under
-<span class="ci-ui">Recently finished</span> (the last run of up to three projects), the project page under
-<span class="ci-ui">Last run</span> while it stays open.
+<span class="ci-ui">Recently finished</span> (the last run of up to three projects), the project page and its statistics under
+<span class="ci-ui">Last run</span>, also after a restart of the server.
 
 <span class="ci-ui">Pause</span> stops a running or queued run after its in-flight work was written; its status becomes
 <span class="ci-ui">Paused</span>. <span class="ci-ui">Resume</span> continues the same run without redoing finished work. Details,

@@ -45,6 +45,32 @@ public sealed record IndexRunSummary
     public int EmbeddingsTotal { get; init; }
     /// <summary>When the progress columns were last written (every IndexingProgressPersistSeconds while the run works).</summary>
     public DateTimeOffset? ProgressUpdatedAt { get; init; }
+    /// <summary>
+    /// Every stage of the run as stored with it (state, done / total with the unit, step, duration, start and end), in the pipeline's order;
+    /// a run that ended has final states, a run recorded before the stages were stored has every stage as "not-recorded"; null for a run that
+    /// never started.
+    /// </summary>
+    public IReadOnlyList<IndexStageProgress>? Stages { get; init; }
+
+    /// <summary>
+    /// The run's progress view from its stored data (the stage bars after a restart): null for a run that never started. A run that ended has
+    /// its <see cref="IndexProgress.Outcome"/> set.
+    /// </summary>
+    public IndexProgress? ToProgress()
+    {
+        if (Stages is not { Count: > 0 } stages) return null;
+        var ended = Status is not (nameof(IndexRunStatus.Running) or nameof(IndexRunStatus.Queued));
+        var recorded = stages.Any(s => s.State != IndexStageStates.NotRecorded);
+        return new IndexProgress
+        {
+            RunId = Id, ProjectId = ProjectId, Phase = Phase ?? (Status == nameof(IndexRunStatus.Failed) ? IndexPhases.Failed : IndexPhases.Completed),
+            FilesTotal = FilesDiscovered, FilesProcessed = FilesProcessed, EmbeddingsTotal = EmbeddingsTotal, EmbeddingsDone = ChunksEmbedded,
+            Errors = FilesFailed, StartedAt = StartedAt ?? QueuedAt, UpdatedAt = ProgressUpdatedAt ?? FinishedAt ?? QueuedAt, Stages = stages,
+            OverallPercent = recorded ? IndexStageWeights.Overall(stages)
+                : Status is nameof(IndexRunStatus.Succeeded) or nameof(IndexRunStatus.CompletedWithErrors) ? 100 : null,
+            Outcome = ended ? Status : null, FinishedAt = ended ? FinishedAt ?? ProgressUpdatedAt : null,
+        };
+    }
 
     public static IndexRunSummary From(IndexRun r) => new()
     {
@@ -56,6 +82,7 @@ public sealed record IndexRunSummary
         RelationsExtracted = r.RelationsExtracted, Summary = r.Summary, Error = r.Error, RequestedBy = r.RequestedBy,
         Timings = IndexRunTimings.From(r),
         Phase = r.Phase, FilesProcessed = r.FilesProcessed, EmbeddingsTotal = r.EmbeddingsTotal, ProgressUpdatedAt = r.ProgressUpdatedAt,
+        Stages = IndexRunStages.Of(r),
     };
 }
 

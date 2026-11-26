@@ -2041,13 +2041,13 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
     - Source policy at index time `indexing.engine.source-policy` (behavior): 0 / 0 / 1 — **changed**
     - Index on startup `indexing.engine.startup` (behavior): 0 / 0 / 1
     - File watcher `indexing.engine.watcher` (behavior): 0 / 0 / 1
-  - Indexing now `indexing.indexing-now` (section): 4 / 2 / 1 — **changed**
+  - Indexing now `indexing.indexing-now` (section): 4 / 2 / 1
     - Cancel run `indexing.indexing-now.cancel` (action): 4 / 2 / 1 — **changed**
     - No indexing run is active. `indexing.indexing-now.empty` (element): 4 / 2 / 1 — **changed**
     - Recently finished `indexing.indexing-now.finished` (element): 4 / 2 / 0
     - All running indexing `indexing.indexing-now.overall` (element): 0 / 0 / 1
     - Pause run `indexing.indexing-now.pause` (action): 4 / 2 / 0 — **changed**
-    - Indexing progress of {0} `indexing.indexing-now.progress` (element): 0 / 1 / 1 — **changed**
+    - Indexing progress of {0} `indexing.indexing-now.progress` (element): 0 / 1 / 1
       - Details `indexing.indexing-now.progress.details` (action): 0 / 1 / 0
       - Stage progress `indexing.indexing-now.progress.stage` (element): 0 / 1 / 0
         - Stage detail `indexing.indexing-now.progress.stage.detail` (element): 0 / 1 / 0
@@ -2058,7 +2058,7 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
   - Project status `indexing.project-status` (section): 4 / 2 / 1 — **changed**
     - No projects yet. `indexing.project-status.empty` (element): 4 / 2 / 1 — **changed**
     - Index now `indexing.project-status.index-now` (action): 4 / 2 / 1 — **changed**
-    - Loading project status `indexing.project-status.loading` (element): 4 / 2 / 0
+    - Loading project status `indexing.project-status.loading` (element): 4 / 2 / 0 — **changed**
     - Problems `indexing.project-status.problems` (action): 4 / 2 / 1 — **changed**
     - Status `indexing.project-status.status` (element): 4 / 2 / 1 — **changed**
   - Refresh `indexing.refresh` (action): 4 / 2 / 1 — **changed**
@@ -2080,7 +2080,7 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
       - Run kind `indexing.runs.filters.run-kind` (element): 4 / 2 / 1 — **changed**
       - Status `indexing.runs.filters.status` (element): 4 / 2 / 1 — **changed**
       - Trigger `indexing.runs.filters.trigger` (element): 4 / 2 / 1 — **changed**
-    - Loading run history `indexing.runs.loading` (element): 4 / 2 / 0
+    - Loading run history `indexing.runs.loading` (element): 4 / 2 / 0 — **changed**
     - Indexing run `indexing.runs.run-id` (page): 0 / 0 / 1 — **changed**
       - Embedding paused to keep the vectors consistent `indexing.runs.run-id.embedding-paused` (element): 0 / 0 / 0 — **changed**
         - Show the vector space `indexing.runs.run-id.embedding-paused.vector-space` (action): 0 / 0 / 0
@@ -2108,7 +2108,7 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
         - Throughput `indexing.runs.run-id.metrics.throughput` (element): 0 / 0 / 1
       - Run not found `indexing.runs.run-id.not-found` (element): 0 / 0 / 1
       - Phase timings (ms) `indexing.runs.run-id.phase-timings` (element): 0 / 0 / 1
-      - Indexing now `indexing.runs.run-id.progress` (section): 0 / 1 / 1 — **changed**
+      - Indexing now `indexing.runs.run-id.progress` (section): 0 / 1 / 1
       - Results `indexing.runs.run-id.results` (element): 0 / 0 / 1
       - Retry queued `indexing.runs.run-id.retry-result` (element): 0 / 0 / 1
     - Recent runs `indexing.runs.table` (element): 5 / 2 / 1 — **changed**
@@ -2570,7 +2570,7 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
       - Search `projects.id.header.search` (action): 0 / 0 / 1
       - Statistics & quality `projects.id.header.statistics` (action): 0 / 0 / 1
       - Watching for changes `projects.id.header.watch-active` (element): 0 / 0 / 1
-    - Indexing now `projects.id.indexing-now` (section): 0 / 1 / 1 — **changed**
+    - Indexing now `projects.id.indexing-now` (section): 0 / 1 / 1
       - Cancel run `projects.id.indexing-now.cancel` (action): 0 / 1 / 1 — **changed**
       - Pause run `projects.id.indexing-now.pause` (action): 0 / 1 / 0
     - Indexing performance (this project) `projects.id.indexing-performance` (section): 0 / 0 / 0

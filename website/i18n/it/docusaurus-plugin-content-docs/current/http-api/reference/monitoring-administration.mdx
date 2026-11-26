@@ -1156,6 +1156,8 @@ Gli oggetti JSON delle richieste e delle risposte di questa pagina. I nomi delle
 | `queueDevice` | stringa, ammette null | no |  |
 | `elapsedSeconds` | numero (double), ammette null | no |  |
 | `step` | stringa, ammette null | no |  |
+| `startedAt` | stringa (date-time), ammette null | no |  |
+| `finishedAt` | stringa (date-time), ammette null | no |  |
 | `percent` | numero (double), ammette null | no |  |
 | `estimating` | booleano | no |  |
 
@@ -1483,6 +1485,7 @@ Gli oggetti JSON delle richieste e delle risposte di questa pagina. I nomi delle
 | `running` | booleano | no |  |
 | `queuedRuns` | intero (int32) | no |  |
 | `progress` | [`IndexProgress`](#schema-indexprogress), ammette null | no |  |
+| `lastRun` | [`IndexProgress`](#schema-indexprogress), ammette null | no |  |
 | `effectiveIndexingMode` | stringa | no |  |
 
 ### `ProjectFreshnessItem` {#schema-projectfreshnessitem}

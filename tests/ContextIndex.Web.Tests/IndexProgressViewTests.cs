@@ -110,7 +110,8 @@ public sealed class IndexProgressViewTests : IAsyncDisposable
     {
         var cut = context.Render<IndexProgressView>(p => p.Add(c => c.Progress, Linking()).Add(c => c.ShowProject, false));
         Assert.Equal(IndexStages.All, StageOrder(cut));
-        Assert.Equal("0 references", cut.Find("[data-testid='stage-count-link']").TextContent);
+        // No count while it finds mentions (the slot stays, empty): never "0 references".
+        Assert.Equal("", cut.Find("[data-testid='stage-count-link']").TextContent);
         Assert.Equal("", cut.Find("[data-testid='stage-percent-link']").TextContent);
         Assert.Equal("", cut.Find("[data-testid='stage-rate-link']").TextContent);
         Assert.Equal("", cut.Find("[data-testid='stage-eta-link']").TextContent);
@@ -179,6 +180,25 @@ public sealed class IndexProgressViewTests : IAsyncDisposable
         // No buttons for a run that ended, its details instead.
         Assert.Empty(cut.FindAll("[data-testid='pause-run']"));
         Assert.NotNull(cut.Find("[data-testid='finished-run-details']"));
+    }
+
+    [Fact]
+    public void A_run_recorded_before_the_stages_were_stored_shows_every_stage_as_not_recorded()
+    {
+        var older = new IndexProgress
+        {
+            RunId = Guid.NewGuid(), ProjectId = "p", Phase = IndexPhases.Completed, Outcome = "Succeeded", OverallPercent = 100,
+            StartedAt = DateTimeOffset.UtcNow.AddHours(-3), FinishedAt = DateTimeOffset.UtcNow.AddHours(-2), Stages = IndexStages.NotRecorded(),
+        };
+        var cut = context.Render<IndexProgressView>(p => p.Add(c => c.Progress, older));
+        Assert.Equal(IndexStages.All, StageOrder(cut));
+        Assert.All(cut.FindAll("li.ci-stage"), e => Assert.Equal(IndexStageStates.NotRecorded, e.GetAttribute("data-state")));
+        Assert.Equal("not recorded", cut.Find("[data-testid='stage-state-embed']").TextContent);
+        Assert.Equal("", cut.Find("[data-testid='stage-count-embed']").TextContent);
+        Assert.Equal("", cut.Find("[data-testid='stage-eta-embed']").TextContent);
+        Assert.Equal("0", cut.Find("[data-testid='stage-bar-embed']").GetAttribute("aria-valuenow"));
+        Assert.Equal(IndexStageStates.Done, cut.Find("[data-testid='stage-total']").GetAttribute("data-state"));
+        Assert.Equal("took 1h 00m", cut.Find("[data-testid='overall-eta']").TextContent);
     }
 
     [Fact]

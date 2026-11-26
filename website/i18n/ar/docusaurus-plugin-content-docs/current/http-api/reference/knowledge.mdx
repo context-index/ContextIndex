@@ -1085,6 +1085,7 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 | `filesProcessed` | عدد صحيح (int32) | لا |  |
 | `embeddingsTotal` | عدد صحيح (int32) | لا |  |
 | `progressUpdatedAt` | سلسلة نصية (date-time)، يقبل null | لا |  |
+| `stages` | مصفوفة من [`IndexStageProgress`](#schema-indexstageprogress)، يقبل null | لا |  |
 
 ### `IndexRunTimings` {#schema-indexruntimings}
 
@@ -1123,6 +1124,8 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 | `queueDevice` | سلسلة نصية، يقبل null | لا |  |
 | `elapsedSeconds` | عدد (double)، يقبل null | لا |  |
 | `step` | سلسلة نصية، يقبل null | لا |  |
+| `startedAt` | سلسلة نصية (date-time)، يقبل null | لا |  |
+| `finishedAt` | سلسلة نصية (date-time)، يقبل null | لا |  |
 | `percent` | عدد (double)، يقبل null | لا |  |
 | `estimating` | قيمة منطقية | لا |  |
 

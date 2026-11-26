@@ -345,6 +345,16 @@ public sealed class ParallelPipelineTests
             }
         // The tracker keeps the final snapshot for the run's views after the run (the coordinator completes it; here the test does).
         tracker.Complete("ov", run.Status.ToString());
+        // The stages are stored with the run (they survive a restart): read back from the database, every stage in its final state.
+        var stored = await env.WithScopeAsync(sp => sp.GetRequiredService<IIndexingDb>().IndexRuns.AsNoTracking().SingleAsync(r => r.Id == run.Id, Ct));
+        var storedStages = IndexRunStages.Of(stored)!;
+        Assert.Equal(IndexStages.All, storedStages.Select(st => st.Stage));
+        Assert.All(storedStages, st => Assert.True(IndexStageStates.IsFinal(st.State), $"{st.Stage} stored as {st.State}"));
+        Assert.Equal((60L, (long?)60), (storedStages[0].Done, storedStages[0].Total));
+        Assert.All(storedStages.Where(st => st.State == IndexStageStates.Done), st => Assert.NotNull(st.FinishedAt));
+        var view = IndexRunSummary.From(stored).ToProgress()!;
+        Assert.Equal(nameof(IndexRunStatus.Succeeded), view.Outcome);
+        Assert.Equal(100, view.OverallPercent);
         Assert.Null(tracker.Get("ov"));
         Assert.Equal(nameof(IndexRunStatus.Succeeded), tracker.Finished(run.Id)?.Outcome);
         Assert.Equal(IndexStages.All, tracker.Finished(run.Id)!.Stages.Select(st => st.Stage));

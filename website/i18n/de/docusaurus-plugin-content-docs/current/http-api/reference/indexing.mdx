@@ -301,6 +301,7 @@ Die JSON-Objekte der Anfragen und Antworten auf dieser Seite. Eigenschaftsnamen 
 | `filesProcessed` | Ganzzahl (int32) | nein |  |
 | `embeddingsTotal` | Ganzzahl (int32) | nein |  |
 | `progressUpdatedAt` | Zeichenfolge (date-time), null zulässig | nein |  |
+| `stages` | Array von [`IndexStageProgress`](#schema-indexstageprogress), null zulässig | nein |  |
 
 ### `IndexRunTimings` {#schema-indexruntimings}
 
@@ -320,6 +321,41 @@ Die JSON-Objekte der Anfragen und Antworten auf dieser Seite. Eigenschaftsnamen 
 | `peakWorkingSetBytes` | Ganzzahl (int64) | nein |  |
 | `filesPerSecond` | Zahl (double), null zulässig | nein |  |
 | `embeddingsPerSecond` | Zahl (double), null zulässig | nein |  |
+
+### `IndexStageProgress` {#schema-indexstageprogress}
+
+| Eigenschaft | Typ | Erforderlich | Beschreibung |
+|---|---|---|---|
+| `stage` | Zeichenfolge | ja |  |
+| `state` | Zeichenfolge | ja |  |
+| `done` | Ganzzahl (int64) | ja |  |
+| `total` | Ganzzahl (int64), null zulässig | ja |  |
+| `perSecond` | Zahl (double), null zulässig | ja |  |
+| `etaSeconds` | Zahl (double), null zulässig | ja |  |
+| `queueDepth` | Ganzzahl (int32) | nein | Standard: `0`. |
+| `unit` | Zeichenfolge | nein | Standard: `items`. |
+| `workers` | Array von [`IndexWorkerProgress`](#schema-indexworkerprogress) | nein |  |
+| `note` | Zeichenfolge, null zulässig | nein |  |
+| `queuedItems` | Ganzzahl (int64) | nein |  |
+| `queueDevice` | Zeichenfolge, null zulässig | nein |  |
+| `elapsedSeconds` | Zahl (double), null zulässig | nein |  |
+| `step` | Zeichenfolge, null zulässig | nein |  |
+| `startedAt` | Zeichenfolge (date-time), null zulässig | nein |  |
+| `finishedAt` | Zeichenfolge (date-time), null zulässig | nein |  |
+| `percent` | Zahl (double), null zulässig | nein |  |
+| `estimating` | boolesch | nein |  |
+
+### `IndexWorkerProgress` {#schema-indexworkerprogress}
+
+| Eigenschaft | Typ | Erforderlich | Beschreibung |
+|---|---|---|---|
+| `id` | Zeichenfolge | ja |  |
+| `label` | Zeichenfolge | ja |  |
+| `state` | Zeichenfolge | ja |  |
+| `done` | Ganzzahl (int64) | ja |  |
+| `perSecond` | Zahl (double), null zulässig | ja |  |
+| `current` | Zeichenfolge, null zulässig | nein |  |
+| `device` | Zeichenfolge, null zulässig | nein |  |
 
 ### `IndexingWatchStatus` {#schema-indexingwatchstatus}
 

@@ -275,9 +275,11 @@ Le fasi sono `scan` (elenco delle cartelle), `read`, `parse`/`analyze`, `store`,
    <span class="ci-ui">Avvio – fine</span>, <span class="ci-ui">Diagnostica per livello</span>, <span class="ci-ui">Diagnostica per fase</span> e il <span class="ci-ui">Riepilogo</span> dell'esecuzione.
 5. Il [log dell'esecuzione](#the-run-log).
 
-Mentre l'esecuzione è attiva, la sezione <span class="ci-ui">Indicizzazione in corso</span> in questa pagina ne mostra l'avanzamento in tempo reale; una
-volta terminata, la sezione <span class="ci-ui">Fasi dell'esecuzione</span> conserva la barra di ogni fase con il suo stato finale (fino al riavvio del
-server). Un'esecuzione non riuscita mostra l'errore in un riquadro rosso <span class="ci-ui">Errore dell'esecuzione</span>.
+Mentre l'esecuzione è attiva, la sezione <span class="ci-ui">Indicizzazione in corso</span> in questa pagina ne mostra l'avanzamento in tempo reale;
+una volta terminata, la sezione <span class="ci-ui">Fasi dell'esecuzione</span> conserva la barra di ogni fase con il suo stato finale, anche dopo
+un riavvio del server (le fasi vengono salvate con l'esecuzione; un'esecuzione registrata prima che ContextIndex le salvasse mostra ogni fase come
+<span class="ci-ui">non registrata</span>). Un'esecuzione non riuscita mostra l'errore in un riquadro rosso <span class="ci-ui">Errore
+dell'esecuzione</span>.
 
 ### Fasi, worker, pausa e ripresa {#stages-workers-pause}
 
@@ -291,7 +293,7 @@ ha la sua barra fin dall'avvio dell'esecuzione: prima di iniziare (<span class="
 compare o scompare mentre l'esecuzione lavora, e la scheda mantiene le sue dimensioni. Le fasi si sovrappongono: l'embedding lavora mentre i file vengono
 ancora salvati. La pagina di indicizzazione e la pagina del progetto mostrano le stesse barre senza i worker e le conservano quando l'esecuzione termina: la
 pagina di indicizzazione sotto <span class="ci-ui">Terminate di recente</span> (l'ultima esecuzione di un massimo di tre progetti), la pagina del progetto
-sotto <span class="ci-ui">Ultima esecuzione</span> finché resta aperta.
+e le sue statistiche sotto <span class="ci-ui">Ultima esecuzione</span>, anche dopo un riavvio del server.
 
 <span class="ci-ui">Metti in pausa</span> ferma un'esecuzione in corso o in coda dopo la scrittura del lavoro in corso; il suo stato diventa
 <span class="ci-ui">In pausa</span>. <span class="ci-ui">Riprendi</span> continua la stessa esecuzione senza rifare il lavoro già completato. Dettagli,
