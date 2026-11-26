@@ -13,7 +13,7 @@ composition). AI agents and people follow [AGENTS.md](../../AGENTS.md) when they
 | `dependencies/components.json` | generated: every Razor component with its files, routes, layout, child components, types, icons, test ids, resource keys and screenshots |
 | `videos/videos.registry.json` | every video composition: project and renderer, scenes, screenshots/footage/audio/strings it uses, UI it recreates, inputs with checksums, render settings, outputs per language |
 | `videos/VIDEO_INDEX.md` | generated from the video registry |
-| `catalog/` | the feature catalog: `media-catalog.sqlite` (the database: main data and query store, committed), `CATALOG.md` (generated, readable), `schema.sql`, `features.jsonl` (pages, sections, elements, behaviours, settings, dialogs, actions), `tutorials.jsonl`, `asset-features.jsonl` (which asset shows which feature), `feature-state.jsonl` (fingerprints), `asset-flags.jsonl` (assets that need regeneration, with the reason chain) |
+| `catalog/` | the feature catalog: `media-catalog.sqlite` (the database: main data and query store, committed), `CATALOG.md` (generated, readable), `schema.sql`, `features.jsonl` (pages, sections, elements, behaviours, settings, dialogs, actions), `tutorials.jsonl`, `asset-features.jsonl` (which asset shows which feature), `feature-state.jsonl` (fingerprints), `asset-flags.jsonl` (assets that need regeneration, with the reason chain); the translation catalog: `translations.jsonl` (per UI string the English text its translations were made for, translation hashes, stale marks, notes), `translation-context.jsonl` (generated: where each string appears), `glossary.jsonl` (approved translations of terms), `TRANSLATIONS.md` (generated, readable) |
 | `ContextIndex.Media/` | the tool (C#, no dependencies): analysis, registries, change detection, planner, regeneration, renderer adapters, commands |
 | `remotion/` | the video project: `src/compositions/<id>/` (one folder per composition), `src/shared/`, `narration/<id>/` (texts), `scripts/<id>/` (voice, timeline, stills), `recorder/<id>/` (screencast recorders), `package.json` and lockfile; `public/<id>/` (inputs) and `out/<id>/` (work files) are not in Git |
 
@@ -55,6 +55,13 @@ Every command that writes something has `--dry-run`.
 | Propagate feature changes to their assets | `media catalog check [--dry-run]`, then `media catalog confirm <asset>` after regenerating it |
 | Coverage (features without a tutorial, screenshot, video) | `media catalog coverage [--type tutorial]` |
 | Any question as SQL | `media catalog query "SELECT … FROM feature_coverage …"` |
+| Translations: counts per language, stale ones, one key's context | `media translations status`, `media translations stale [--lang ar]`, `media translations context <key> [--lang ar]` |
+| Record the translation state and context (part of `sync`) | `media translations check [--dry-run]` |
+| A stale translation still fits the new English text (after checking it) | `media translations confirm <key\|Prefix*> [--lang ar,de]` |
+| Translator note | `media translations note <key> "<text>"` (`--clear` removes it) |
+| Hand strings to a translator and take them back | `media translations export [--lang ar] [--stale] [--keys Prefix*] --out <file>`, then `media translations import <file>` |
+| UI quotes of the documentation | `media translations docs [--lang ar]` (check), `media translations docs annotate [--write]` (give quotes their key) |
+| Glossary check | `media translations glossary [--lang ar] [--all]` |
 
 `regenerate` options: `--work` is the generator's work folder (data directories, clones, raw captures; the workspace, admin and
 troubleshooting steps need the models step's installation in it), `--cache` the model cache (shared read-only), `--target` the checkout
@@ -158,12 +165,16 @@ every gap fail; `--dry-run` writes nothing). It
 2. recomputes the status of every screenshot variant and video output against the working tree;
 3. refreshes the automatic asset links, recomputes every feature's fingerprint and flags every screenshot, video and tutorial that
    covers a changed feature (or one it is shown in, or a related one) with the reason chain;
-4. reports the gaps: `data-ui-id` values without a catalog entry (exit code 1), changed Razor components that no feature lists as a
-   source or that carry no `data-ui-id` yet, and resource keys a language lacks (missing translations);
-5. writes the registries, the catalog (JSON Lines, `media-catalog.sqlite`, `CATALOG.md`) and the indexes.
+4. updates the translation catalog: marks the translations of changed English texts stale, clears re-translated ones, and rebuilds the
+   context of every UI string (see *Translation catalog*);
+5. reports the gaps: `data-ui-id` values without a catalog entry (exit code 1), changed Razor components that no feature lists as a
+   source or that carry no `data-ui-id` yet, resource keys a language lacks (missing translations), stale translations, documentation
+   quotes that differ from their resource text, and the number of translations without the glossary's wording;
+6. writes the registries, the catalog (JSON Lines, `media-catalog.sqlite`, `CATALOG.md`, `TRANSLATIONS.md`) and the indexes.
 
-`media validate` fails on a `data-ui-id` without a catalog entry, on a database, text or Markdown that are out of sync, and on every
-registry inconsistency, so CI and agents notice. **Pre-commit hook (opt-in):** `git config core.hooksPath tools/media/hooks` enables
+`media validate` fails on a `data-ui-id` without a catalog entry, on a database, text or Markdown that are out of sync, on a keyed
+documentation quote that differs from its resource text, and on every registry inconsistency, so CI and agents notice (a translation
+state behind the resource files is a warning: the next `media sync` records it). **Pre-commit hook (opt-in):** `git config core.hooksPath tools/media/hooks` enables
 `tools/media/hooks/pre-commit`, which runs `media sync` when the staged change touches the web UI, the screenshot generator, the video
 project or the catalog, and stops the commit when sync changed files (stage them) or found gaps; `git config --unset core.hooksPath`
 disables it.
@@ -228,6 +239,64 @@ registry lists the ui ids in every screenshot (`uiIds`: static from the componen
 `media catalog link --auto` links a screenshot to every feature whose id it shows. So far the ids are on the Overview page and its health
 panel, the Local AI models page, the loaded-model card and its Eject button, the device list and the warm-up meter; the rest follows the
 catalog.
+
+## Translation catalog
+
+Every UI string already has a stable id, its resource key (`SharedResource` keys by name, the keys of the API reference's sets as
+`ApiDocs:Key` and `ScalarUi:Key`; the sets are `translations.resourceSets` in the configuration). The translation catalog adds what the
+tests of the resource files cannot see: whether a translation still fits its English text, and where a string appears.
+
+**Source-change staleness:** `translations.jsonl` records per key the English text the translations were made for and an 8-character
+hash of every language's translation (a language has a value when its resource file of that set has the key; Arabic, for example, has no
+`ScalarUi` file). On every `media sync` (and `media translations check`):
+
+| What changed since the last run | Result |
+|---|---|
+| a new key | current in every language that has a value; a language without one is a missing translation (reported by sync) |
+| the English text, and a translation with it (the same change, or any time before the next run) | current |
+| the English text, a translation not | **stale** in that language, with the English text it was made for (`en_was`), the date and the commit |
+| a stale translation | current (re-translated) |
+| the English text, back to `en_was` | current (English text restored) |
+| the English text again, while a translation is stale | stays stale with its first `en_was` (the text the translation was made for) |
+| a translation only | current (its hash is updated) |
+
+`media translations confirm <key|Prefix*> [--lang …]` clears stale marks after someone checked that the translation fits the new text.
+The result depends only on the recorded state and the resource files (no Git history, no network); the records were seeded from the
+resource files as they were (every translation current at its English text). A stale translation is a gap of `media sync` (exit code 1
+with `--strict`) and listed in `TRANSLATIONS.md`.
+
+**Context** (`translation-context.jsonl`, rebuilt by `media sync`): per key its placeholders and plural arguments, the components that
+use it (string literals and interpolated key prefixes, as in the dependency graph), the `data-ui-id` of the innermost element around it
+in the markup, the catalog features (those that list the key, those of its `data-ui-id`, else the most specific features that list one of
+its components), the screenshots that show it (runtime evidence where recorded, else the static keys; the first eight and the total),
+the documentation pages that quote it by key, and its glossary terms. `media translations context <key>` prints it with every
+translation, its status and the note; `media translations export` writes the same per key as JSON Lines for a translator, and
+`media translations import` writes the edited translations back into the resource files (one value in place, the rest of the file
+byte for byte) and clears the stale marks they answer. **Notes** come from `media translations note` or, when none is set, from the
+`<comment>` of the English resource entry.
+
+**Glossary** (`glossary.jsonl`): terms with an id (`vector-space`), the English forms that identify them (whole words, any case; parts of
+paths and identifiers do not count), the approved translations per language (forms found anywhere in the translation, any case, so
+inflected and prefixed forms count, for example an Arabic word with its article) and keys that may use another wording (`exceptions`).
+Ids are per term, not per word: grammar (cases, plurals, the Arabic dual) makes word-level ids useless. `media translations glossary`
+lists the translations of texts with a term that use none of its approved forms; the context of a key names its terms. The first terms
+(chat model, embedding, licence, plugin, project, repository, seat, vector space, workspace) took their approved forms from the
+wording the resource files already use most.
+
+**Documentation quotes by key:** a page quotes the product as `<span class="ci-ui" data-key="AiModelsTitle">Local AI models</span>`
+(`ci-msg` for messages; `data-quote="partial"` for a part of a text). The quote must be the resource text in the page's language
+(placeholders `{0}` and plural counts `#` match any text, `{0, plural, …}` any of its forms); `media validate` and `media catalog
+validate` fail when a keyed quote differs or names an unknown key, so a changed English text or translation shows every page that still
+quotes the old one. `media translations docs` reports the quotes per language and the keys an English page quotes that the translated
+page does not quote by key (drift candidates); `media translations docs annotate --write` gives the key to every unkeyed quote whose
+text is exactly one resource text of its language (equal texts: the key the English page quotes, else the user-interface key, else the
+first by name; otherwise it stays unkeyed), keeping the files' line ends.
+
+**Storage:** like the feature catalog: the JSON Lines are the source (canonical, sorted, mergeable), `media-catalog.sqlite` has the
+tables `translations` (with the hashes as JSON), `translation_stale`, `translation_context`, `glossary_terms` and `glossary_forms` and the
+views `translation_languages`, `stale_translations`, `translation_status` and `translation_usage` (for example
+`media catalog query "SELECT key FROM translation_usage WHERE kind = 'ui-id' AND value = 'admin.ai-models'"`), and `TRANSLATIONS.md` is
+the readable summary (counts per language, every stale translation with its old and new English text, the glossary, the notes).
 
 ## Videos
 
@@ -306,7 +375,10 @@ published by the tool.
 
 ## Tests
 
-`tests/ContextIndex.UnitTests/Media/` (part of the normal unit test run): the catalog (lossless text and SQLite round trip, schema,
+`tests/ContextIndex.UnitTests/Media/` (part of the normal unit test run): the translation catalog (staleness raised, kept with its first
+English text, cleared by re-translation, by the English text returning and by confirmation; seeding; per-set languages; the context of
+a key with its innermost `data-ui-id`; the glossary; keyed documentation quotes with placeholders and plural forms, their annotation
+with line ends kept; the in-place resx edit; the command line in a scratch repository), the catalog (lossless text and SQLite round trip, schema,
 read-only queries, validation, automatic links, change propagation through parents and related features, persistent flags and
 confirmation, strings and settings changes), component-to-screenshot mapping, shared component propagation,
 language-, theme-, direction- and font-specific change detection, icons member by member, script hooks, capture-call and composition

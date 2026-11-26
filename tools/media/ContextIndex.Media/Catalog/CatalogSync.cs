@@ -1,5 +1,6 @@
 using System.Text;
 using ContextIndex.Media.Screenshots;
+using ContextIndex.Media.Translations;
 using Microsoft.Data.Sqlite;
 
 namespace ContextIndex.Media.Catalog;
@@ -33,6 +34,13 @@ public static class CatalogSync
         {
             File.WriteAllText(markdownPath, markdown);
             written.Add(config.Catalog.Directory + MarkdownFile);
+        }
+        var translationsPath = Path.Combine(root, config.Catalog.Directory, TranslationCatalog.MarkdownFile);
+        var translations = TranslationCatalog.Markdown(set, FirstSet(config));
+        if (!File.Exists(translationsPath) || File.ReadAllText(translationsPath).Replace("\r\n", "\n", StringComparison.Ordinal) != translations)
+        {
+            File.WriteAllText(translationsPath, translations);
+            written.Add(config.Catalog.Directory + TranslationCatalog.MarkdownFile);
         }
         return written;
     }
@@ -162,5 +170,10 @@ public static class CatalogSync
         var markdownPath = Path.Combine(root, config.Catalog.Directory, MarkdownFile);
         if (!File.Exists(markdownPath) || File.ReadAllText(markdownPath).Replace("\r\n", "\n", StringComparison.Ordinal) != Markdown(set))
             yield return new Finding("error", $"{config.Catalog.Directory}{MarkdownFile} is not up to date: run media catalog build");
+        var translationsPath = Path.Combine(root, config.Catalog.Directory, TranslationCatalog.MarkdownFile);
+        if (!File.Exists(translationsPath) || File.ReadAllText(translationsPath).Replace("\r\n", "\n", StringComparison.Ordinal) != TranslationCatalog.Markdown(set, FirstSet(config)))
+            yield return new Finding("error", $"{config.Catalog.Directory}{TranslationCatalog.MarkdownFile} is not up to date: run media catalog build");
     }
+
+    private static string FirstSet(MediaConfig config) => config.Translations.ResourceSets.FirstOrDefault() ?? "SharedResource";
 }
