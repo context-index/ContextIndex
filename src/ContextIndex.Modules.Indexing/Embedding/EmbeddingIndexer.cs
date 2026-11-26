@@ -491,13 +491,27 @@ public sealed class EmbeddingIndexer(IKnowledgeIndexWriter writer, IEmbeddingSer
 
         // ------------------------------------------------------------------ total
 
-        /// <summary>Recounts the texts that need a vector at a low, measured cost until the fetcher has found all work.</summary>
+        /// <summary>
+        /// Recounts the texts that need a vector at a low, measured cost until the fetcher has found all work. The completion of the file
+        /// stage wakes the loop at once: no more chunks come, so that count is the final total (up to vectors stored while it ran, which the
+        /// next recount adds), and a slow count (a large project, a loaded machine) whose cost stretched the pause does not leave the total
+        /// behind for that long.
+        /// </summary>
         private async Task RecountLoopAsync(CancellationToken token)
         {
             var pause = options.RecountInterval;
+            var completionCounted = signal.IsCompleted;
             while (!token.IsCancellationRequested)
             {
-                await Task.Delay(pause, token);
+                if (completionCounted) await Task.Delay(pause, token);
+                else
+                {
+                    using var wake = CancellationTokenSource.CreateLinkedTokenSource(token);
+                    var delay = Task.Delay(pause, wake.Token);
+                    if (await Task.WhenAny(delay, signal.Completion) != delay) await wake.CancelAsync();
+                    token.ThrowIfCancellationRequested();
+                    completionCounted = signal.IsCompleted;
+                }
                 var started = Stopwatch.GetTimestamp();
                 try
                 {
