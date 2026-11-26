@@ -6395,4 +6395,53 @@
   <data name="Svc_StorageCleanupUnknown" xml:space="preserve"><value>'{0}' non è (più) un database orfano di questa installazione. Aggiornare l'elenco.</value></data>
   <data name="Svc_StorageCleanupPostgresUnchecked" xml:space="preserve"><value>Non è stato possibile controllare il server PostgreSQL alla ricerca di database di progetto orfani; vedere il log del server.</value></data>
   <data name="Svc_StorageCleanupPostgresPartial" xml:space="preserve"><value>Non è stato possibile controllare alcuni database di progetto PostgreSQL; vedere il log del server.</value></data>
+  <data name="ResLimTitle" xml:space="preserve"><value>Limiti delle risorse</value></data>
+  <data name="ResLimHint" xml:space="preserve"><value>Quanta parte di processori, GPU e NPU può usare ContextIndex, perché il resto del computer resti reattivo durante l'indicizzazione o le risposte.</value></data>
+  <data name="ResLimExplainTitle" xml:space="preserve"><value>Che cosa significa un limite</value></data>
+  <data name="ResLimExplainGpu" xml:space="preserve"><value>Limite GPU: la quota di tempo in cui il lavoro di ContextIndex stesso può tenere occupata una GPU o una NPU. ContextIndex fa delle pause tra i lotti di embedding e i token della chat per restare al di sotto; 80 % lascia quindi almeno un quinto del tempo del dispositivo al desktop e alle altre applicazioni. Non può limitare le altre applicazioni e nessun driver offre un tetto valido per tutti i produttori: ContextIndex rispetta il limite da solo e lo corregge con l'utilizzo misurato dove il sistema operativo lo fornisce (su Windows anche la quota di ContextIndex).</value></data>
+  <data name="ResLimExplainCpu" xml:space="preserve"><value>Limite CPU: la quota di thread del processore che i thread di lavoro di una funzione possono tenere occupati; sotto il 100 % un thread resta sempre libero. Le ricerche e l'interfaccia web non sono mai limitate.</value></data>
+  <data name="ResLimSystem" xml:space="preserve"><value>Predefinito di sistema</value></data>
+  <data name="ResLimGpu" xml:space="preserve"><value>Limite GPU</value></data>
+  <data name="ResLimCpu" xml:space="preserve"><value>Limite CPU</value></data>
+  <data name="ResLimCpuHint" xml:space="preserve"><value>Per ogni funzione senza un valore proprio.</value></data>
+  <data name="ResLimBackgroundPriority" xml:space="preserve"><value>Eseguire il lavoro in background con priorità bassa</value></data>
+  <data name="ResLimBackgroundPriorityHint" xml:space="preserve"><value>Indicizzazione ed embedding girano con priorità CPU inferiore al normale e su Windows il lavoro GPU di ContextIndex è pianificato sotto il normale: il desktop e le altre applicazioni hanno la precedenza, la capacità libera viene comunque usata.</value></data>
+  <data name="ResLimFeatures" xml:space="preserve"><value>Per funzione</value></data>
+  <data name="ResLimFeaturesHint" xml:space="preserve"><value>I campi vuoti usano il predefinito di sistema.</value></data>
+  <data name="ResLimEmbeddingGpu" xml:space="preserve"><value>Limite GPU per gli embedding</value></data>
+  <data name="ResLimEmbeddingGpuHint" xml:space="preserve"><value>Embedding delle indicizzazioni e della costruzione degli spazi vettoriali. Le ricerche non sono limitate.</value></data>
+  <data name="ResLimEmbeddingCpu" xml:space="preserve"><value>Limite CPU per gli embedding</value></data>
+  <data name="ResLimEmbeddingCpuHint" xml:space="preserve"><value>Embedding sul processore; vale anche il limite CPU per l'indicizzazione.</value></data>
+  <data name="ResLimChatGpu" xml:space="preserve"><value>Limite GPU per la chat</value></data>
+  <data name="ResLimChatGpuHint" xml:space="preserve"><value>Risposte dei modelli di chat locali: un limite più basso fa apparire le risposte più lentamente.</value></data>
+  <data name="ResLimChatCpu" xml:space="preserve"><value>Limite CPU per la chat</value></data>
+  <data name="ResLimChatCpuHint" xml:space="preserve"><value>Thread di generazione dei modelli di chat locali.</value></data>
+  <data name="ResLimInherited" xml:space="preserve"><value>Ereditato: {0}</value></data>
+  <data name="ResLimNoLimit" xml:space="preserve"><value>nessun limite</value></data>
+  <data name="ResLimDeviceLimit" xml:space="preserve"><value>Limite del dispositivo</value></data>
+  <data name="ResLimDeviceMissing" xml:space="preserve"><value>Non presente</value></data>
+  <data name="ResLimDeviceMissingHint" xml:space="preserve"><value>Questo dispositivo ora non è presente; il suo limite vale quando torna. Svuota il campo per rimuovere il limite.</value></data>
+  <data name="ResLimDeviceKeyHint" xml:space="preserve"><value>L'identità stabile del dispositivo, con cui viene salvato il suo limite.</value></data>
+  <data name="ResLimUtilization" xml:space="preserve"><value>Utilizzo (tutte le applicazioni)</value></data>
+  <data name="ResLimOwnShare" xml:space="preserve"><value>Quota di ContextIndex</value></data>
+  <data name="ResLimWaited" xml:space="preserve"><value>Attesa per il limite (ultimo minuto)</value></data>
+  <data name="ResLimSeconds" xml:space="preserve"><value>{0} s</value></data>
+  <data name="ResLimTimed" xml:space="preserve"><value>{0} (cronometrato)</value></data>
+  <data name="ResLimNotUsed" xml:space="preserve"><value>Non usato</value></data>
+  <data name="ResLimNotReported" xml:space="preserve"><value>Non riportato</value></data>
+  <data name="ResLimThrottled" xml:space="preserve"><value>Limitato</value></data>
+  <data name="ResLimNoDevices" xml:space="preserve"><value>Nessuna GPU o NPU trovata</value></data>
+  <data name="ResLimNoDevicesHint" xml:space="preserve"><value>I limiti GPU valgono non appena ContextIndex usa una GPU o una NPU. I limiti CPU valgono sempre.</value></data>
+  <data name="ResLimWarningTitle" xml:space="preserve"><value>Oltre l'80 % consigliato</value></data>
+  <data name="ResLimWarningText" xml:space="preserve"><value>Mentre ContextIndex lavora con questi limiti, le altre applicazioni, il desktop e questa pagina possono rallentare o scattare.</value></data>
+  <data name="ResLimGpuPriority" xml:space="preserve"><value>Priorità di pianificazione GPU di ContextIndex: {0}.</value></data>
+  <data name="ResLimPriorityBelowNormal" xml:space="preserve"><value>inferiore al normale</value></data>
+  <data name="ResLimPriorityNormal" xml:space="preserve"><value>normale</value></data>
+  <data name="ResLimProjectTitle" xml:space="preserve"><value>Limiti delle risorse (questo progetto)</value></data>
+  <data name="ResLimProjectHint" xml:space="preserve"><value>Limiti delle indicizzazioni di questo progetto. I campi vuoti usano i limiti in Amministrazione → Impostazioni → Limiti delle risorse.</value></data>
+  <data name="ResLimProjectCpuHint" xml:space="preserve"><value>Riduce i worker di questo progetto; il limite CPU per l'indicizzazione condiviso da tutte le esecuzioni vale comunque.</value></data>
+  <data name="ResLimProjectWarning" xml:space="preserve"><value>Durante l'indicizzazione di questo progetto, le altre applicazioni, il desktop e questa pagina possono rallentare o scattare.</value></data>
+  <data name="Svc_SettingsTooManyDeviceLimits" xml:space="preserve"><value>Al massimo {0} limiti GPU per dispositivo.</value></data>
+  <data name="Svc_SettingsGpuDeviceKeyInvalid" xml:space="preserve"><value>'{0}' non è una chiave di dispositivo valida (pci:..., uuid:... o name:...), oppure il dispositivo è elencato due volte.</value></data>
+  <data name="ResLimIndexingCpu" xml:space="preserve"><value>Indicizzazione: limite CPU {0} (si imposta in Impostazioni predefinite di indicizzazione; il suo predefinito è 50 %).</value></data>
 </root>

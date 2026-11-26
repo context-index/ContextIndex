@@ -159,6 +159,7 @@
                                 <ModelDeviceSelect Model="@installed.Ref" ModelName="@model.DisplayName" Device="@settings.Runtime.For(installed.Ref).Device"
                                                    DeviceName="@settings.Runtime.For(installed.Ref).DeviceName" Settings="settings" Devices="@Gpus"
                                                    Busy="@(busyModel == installed.Ref)" OnChange="d => SetDeviceAsync(installed.Ref, d)" />
+                                <ModelResourceLimits Kind="@ContextIndex.Core.Resources.ModelKinds.Chat" Model="@installed.Ref" DisplayName="@model.DisplayName" />
                             }
                             @if (download is { State: ChatDownloadStates.Downloading or ChatDownloadStates.Verifying or ChatDownloadStates.Paused or ChatDownloadStates.Failed })
                             {
@@ -238,6 +239,7 @@
                             <ModelDeviceSelect Model="@model.Ref" ModelName="@model.DisplayName" Device="@settings.Runtime.For(model.Ref).Device"
                                                DeviceName="@settings.Runtime.For(model.Ref).DeviceName" Settings="settings" Devices="@Gpus" HideLabel="true"
                                                Busy="@(busyModel == model.Ref)" OnChange="d => SetDeviceAsync(model.Ref, d)" />
+                            <ModelResourceLimits Kind="@ContextIndex.Core.Resources.ModelKinds.Chat" Model="@model.Ref" DisplayName="@(model.DisplayName ?? model.Ref)" />
                         </td>
                         <td class="ci-ai-row-actions">
                             @if (settings.DefaultModel != model.Ref)

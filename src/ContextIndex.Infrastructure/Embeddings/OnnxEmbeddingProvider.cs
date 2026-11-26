@@ -1,4 +1,5 @@
 using ContextIndex.Core.Indexing;
+using ContextIndex.Core.Resources;
 using System.Diagnostics;
 using System.Globalization;
 using ContextIndex.Core.Plugins;
@@ -408,7 +409,7 @@ public sealed class OnnxEmbeddingProvider : ITokenCountingEmbeddingProvider, IRe
         var prefix = (purpose == EmbeddingPurpose.Query ? profile.QueryPrefix : profile.PassagePrefix) ?? "";
         var maxTokens = Math.Clamp(profile.MaxInputTokens, 16, catalogModel?.MaxTokens ?? 8192);
         var results = new float[inputs.Count][];
-        if (sessions.Pool is { } pool) return EmbedOnGpu(pool, inputs, prefix, maxTokens, cancellationToken);
+        if (sessions.Pool is { } pool) return EmbedOnGpu(pool, inputs, prefix, maxTokens, purpose, cancellationToken);
         var session = sessions.Cpu!;
         long tokens = 0;
         if (inputs.Count == 1 || parallelism == 1)
@@ -438,7 +439,8 @@ public sealed class OnnxEmbeddingProvider : ITokenCountingEmbeddingProvider, IRe
         var encoded = new int[inputs.Count][];
         // Passages (indexing) share the process-wide indexing CPU budget; queries (search, chat) are interactive and unlimited.
         var passage = purpose == EmbeddingPurpose.Passage;
-        var workers = passage ? Math.Min(parallelism, IndexingCpuBudget.MaxThreads) : parallelism;
+        // Passages: the indexing CPU budget (shared by all runs) and the Embedding CPU limit (with a project's override) both apply.
+        var workers = passage ? ResourceLimits.CpuThreads(ResourceFeature.Embedding, Math.Min(parallelism, IndexingCpuBudget.MaxThreads), profile.Model) : parallelism;
         if (passage) IndexingCpuBudget.ParallelFor(inputs.Count, i => encoded[i] = tokenizer!.Encode(prefix + inputs[i], maxTokens), cancellationToken, "ContextIndex tokenizer", workers);
         else RunParallel(() => Parallel.For(0, inputs.Count, new ParallelOptions { MaxDegreeOfParallelism = workers }, i => encoded[i] = tokenizer!.Encode(prefix + inputs[i], maxTokens)));
         foreach (var ids in encoded) tokens += ids.Length;
@@ -479,11 +481,27 @@ public sealed class OnnxEmbeddingProvider : ITokenCountingEmbeddingProvider, IRe
     /// Length-sorted, padded batches over the session pool: each worker leases a free session per batch (concurrent calls share the pool, and a
     /// session never runs two batches at once). A batch-dependent device embeds its batches one text per call.
     /// </summary>
-    private (float[][] Vectors, long Tokens) EmbedOnGpu(EmbeddingSessionPool pool, IReadOnlyList<string> inputs, string prefix, int maxTokens, CancellationToken cancellationToken)
+    /// <remarks>
+    /// Resource limits: every batch is recorded as GPU work of the device (<see cref="GpuBudget"/>); passages (indexing, vector-space builds)
+    /// wait before each batch until the device's busy share is within the Embedding GPU limit (with a project's override), and tokenize within
+    /// the CPU budget at background priority. Queries (search) never wait.
+    /// </remarks>
+    private (float[][] Vectors, long Tokens) EmbedOnGpu(EmbeddingSessionPool pool, IReadOnlyList<string> inputs, string prefix, int maxTokens, EmbeddingPurpose purpose,
+        CancellationToken cancellationToken)
     {
+        var passage = purpose == EmbeddingPurpose.Passage;
         var encoded = new int[inputs.Count][];
-        RunParallel(() => Parallel.For(0, inputs.Count, new ParallelOptions { MaxDegreeOfParallelism = parallelism },
-            i => encoded[i] = tokenizer!.Encode(prefix + inputs[i], maxTokens)));
+        if (passage)
+            IndexingCpuBudget.ParallelFor(inputs.Count, i => encoded[i] = tokenizer!.Encode(prefix + inputs[i], maxTokens), cancellationToken, "ContextIndex tokenizer",
+                ResourceLimits.CpuThreads(ResourceFeature.Embedding, parallelism, profile.Model));
+        else
+            RunParallel(() => Parallel.For(0, inputs.Count, new ParallelOptions { MaxDegreeOfParallelism = parallelism },
+                i => encoded[i] = tokenizer!.Encode(prefix + inputs[i], maxTokens)));
+        // One device for the whole pool (the usual case): wait for the limit before leasing a session, so a waiting batch never holds a session a
+        // search query could use. Several devices: wait after the lease, for the leased session's device.
+        var devices = pool.Replicas.Select(r => r.Gpu.DeviceRef).DistinctBy(d => d.Key).ToList();
+        var single = devices.Count == 1 ? devices[0] : null;
+        var budget = GpuBudget.Shared;
         var lengths = encoded.Select(e => e.Length).ToArray();
         var batches = GpuBatches(lengths, pool.BatchTokens);
         var results = new float[inputs.Count][];
@@ -494,9 +512,13 @@ public sealed class OnnxEmbeddingProvider : ITokenCountingEmbeddingProvider, IRe
             while (!cancellationToken.IsCancellationRequested && (position = Interlocked.Increment(ref next)) < batches.Count)
             {
                 var batch = batches[position];
+                if (passage && single is not null) budget.Wait(single, ResourceLimits.GpuPercent(ResourceFeature.Embedding, single, profile.Model), ResourceFeature.Embedding, cancellationToken);
                 var lease = pool.Rent(cancellationToken);
+                var device = single ?? lease.Replica.Gpu.DeviceRef;
                 try
                 {
+                    if (passage && single is null) budget.Wait(device, ResourceLimits.GpuPercent(ResourceFeature.Embedding, device, profile.Model), ResourceFeature.Embedding, cancellationToken);
+                    using var busy = budget.Busy(device, ResourceFeature.Embedding);
                     if (lease.Replica.BatchIndependent)
                     {
                         var vectors = Embed(lease.Session, batch.Select(i => encoded[i]).ToArray());

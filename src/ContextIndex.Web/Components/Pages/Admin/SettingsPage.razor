@@ -74,6 +74,9 @@
                 <p class="ci-help">@L["ChunkingHint"]</p>
             </Section>
         </div>
+        @* CPU and GPU limits of every consumer (system → feature → device), with the live use per device and the warnings above 80 %. *@
+        <ResourceLimitsPanel Settings="settings" FieldError="ErrorFor"
+                             ErrorCount="@ErrorCountFor("GpuLimitPercent", "CpuLimitPercent", "EmbeddingGpuLimitPercent", "EmbeddingCpuLimitPercent", "ChatGpuLimitPercent", "ChatCpuLimitPercent", "GpuDeviceLimits", "ModelResourceLimits")" />
         <Section Title="@L["IndexingPerformance"]" Description="@L["IndexingPerformanceHint"]" data-testid="settings-indexing-performance" data-ui-id="admin.settings.indexing-performance"
                  ErrorCount="@ErrorCountFor("IndexingParseWorkers", "IndexingWriteBatchSize", "IndexingProgressPersistSeconds", "EmbeddingBatchSize", "EmbeddingQueueDepth", "EmbeddingSessionsPerDevice", "EmbeddingSessionsMin", "EmbeddingSessionsMax", "EmbeddingScheduler", "EmbeddingSkipMinChunks", "EmbeddingSkipFolders", "VectorIndexDeferMinVectors", "VectorIndexBuildMemoryMb")">
             <div class="ci-form-grid" style="--ci-min:200px">
@@ -202,6 +205,14 @@
         new("WatchDebounceSeconds", L["WatchDebounceSeconds"], "settings-watch-debounce-seconds"),
         new("MaxRetryAttempts", L["MaxRetryAttempts"], "settings-max-retry-attempts"),
         new("MaxFileSizeKb", L["MaxFileSizeKb"], "settings-max-file-size-kb"),
+        new("GpuLimitPercent", L["ResLimGpu"], "settings-gpu-limit"),
+        new("CpuLimitPercent", L["ResLimCpu"], "settings-cpu-limit"),
+        new("EmbeddingGpuLimitPercent", L["ResLimEmbeddingGpu"], "settings-embedding-gpu-limit"),
+        new("EmbeddingCpuLimitPercent", L["ResLimEmbeddingCpu"], "settings-embedding-cpu-limit"),
+        new("ChatGpuLimitPercent", L["ResLimChatGpu"], "settings-chat-gpu-limit"),
+        new("ChatCpuLimitPercent", L["ResLimChatCpu"], "settings-chat-cpu-limit"),
+        new("GpuDeviceLimits", L["ResLimHardware"], "resource-limits"),
+        new("ModelResourceLimits", L["ResLimModelCustom"], "resource-limits"),
         new("DefaultSearchMode", L["DefaultSearchMode"], "settings-default-search-mode"),
         new("SearchDefaultPageSize", L["DefaultPageSize"], "settings-search-default-page-size"),
         new("SearchMaxPageSize", L["MaxPageSize"], "settings-search-max-page-size"),

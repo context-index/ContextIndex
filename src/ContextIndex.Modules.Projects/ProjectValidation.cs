@@ -54,6 +54,14 @@ public static partial class ProjectValidation
         Range(project.EmbeddingSessionsPerDevice, 16, nameof(Project.EmbeddingSessionsPerDevice));
         Range(project.EmbeddingBatchSize, 1024, nameof(Project.EmbeddingBatchSize));
         Range(project.EmbeddingQueueDepth, 64, nameof(Project.EmbeddingQueueDepth));
+        // Resource limits of this project's runs: 10-100 % (null: the feature's or the system's limit).
+        void Percent(int? value, string key)
+        {
+            if (value is { } v && (v < Core.Resources.ResourceLimits.MinPercent || v > Core.Resources.ResourceLimits.MaxPercent))
+                Add(key, ServiceMessages.Format(ServiceMessages.ChatRange, Core.Resources.ResourceLimits.MinPercent, Core.Resources.ResourceLimits.MaxPercent));
+        }
+        Percent(project.GpuLimitPercent, nameof(Project.GpuLimitPercent));
+        Percent(project.CpuLimitPercent, nameof(Project.CpuLimitPercent));
         if (project.Folders.Count > 64) Add(nameof(Project.Folders), ServiceMessages.ProjectTooManyFolders);
         var names = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         foreach (var folder in project.Folders)

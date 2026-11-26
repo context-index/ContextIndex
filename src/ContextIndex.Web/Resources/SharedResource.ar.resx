@@ -6395,4 +6395,53 @@
   <data name="Svc_StorageCleanupUnknown" xml:space="preserve"><value>'{0}' ليست (أو لم تعد) قاعدة بيانات متبقية من هذا التثبيت. حدّث القائمة.</value></data>
   <data name="Svc_StorageCleanupPostgresUnchecked" xml:space="preserve"><value>تعذّر فحص خادم PostgreSQL بحثًا عن قواعد بيانات مشاريع متبقية؛ راجع سجل الخادم.</value></data>
   <data name="Svc_StorageCleanupPostgresPartial" xml:space="preserve"><value>تعذّر فحص بعض قواعد بيانات المشاريع على PostgreSQL؛ راجع سجل الخادم.</value></data>
+  <data name="ResLimTitle" xml:space="preserve"><value>حدود الموارد</value></data>
+  <data name="ResLimHint" xml:space="preserve"><value>مقدار ما يمكن أن يستخدمه ContextIndex من المعالجات ووحدات GPU وNPU، حتى يبقى باقي الحاسوب سريع الاستجابة أثناء الفهرسة أو الإجابة.</value></data>
+  <data name="ResLimExplainTitle" xml:space="preserve"><value>ما يعنيه الحد</value></data>
+  <data name="ResLimExplainGpu" xml:space="preserve"><value>حد GPU: نسبة الوقت التي يمكن أن يُبقي فيها عملُ ContextIndex نفسه وحدةَ GPU أو NPU مشغولة. يتوقف ContextIndex لحظات بين دفعات التضمين ورموز المحادثة كي يبقى دونه، فحد 80 % يترك خُمس وقت الجهاز على الأقل لسطح المكتب والتطبيقات الأخرى. ولا يمكنه تقييد التطبيقات الأخرى، ولا يوفّر أي برنامج تشغيل حدًّا يعمل مع كل الشركات المصنّعة: لذلك يلتزم ContextIndex بالحد بنفسه ويصحّحه بالاستخدام المقيس حيث يوفّره نظام التشغيل (وفي Windows حصة ContextIndex نفسه أيضًا).</value></data>
+  <data name="ResLimExplainCpu" xml:space="preserve"><value>حد المعالج: نسبة مؤشرات ترابط المعالج التي يمكن أن تُبقيها مؤشراتُ العمل الخاصة بميزة ما مشغولة؛ وتحت 100 % يبقى مؤشر ترابط واحد حرًّا دائمًا. ولا تُقيَّد عمليات البحث وواجهة الويب أبدًا.</value></data>
+  <data name="ResLimSystem" xml:space="preserve"><value>الإعداد الافتراضي للنظام</value></data>
+  <data name="ResLimGpu" xml:space="preserve"><value>حد GPU</value></data>
+  <data name="ResLimCpu" xml:space="preserve"><value>حد المعالج</value></data>
+  <data name="ResLimCpuHint" xml:space="preserve"><value>لكل ميزة ليس لها قيمة خاصة.</value></data>
+  <data name="ResLimBackgroundPriority" xml:space="preserve"><value>تشغيل أعمال الخلفية بأولوية منخفضة</value></data>
+  <data name="ResLimBackgroundPriorityHint" xml:space="preserve"><value>تعمل الفهرسة والتضمين بأولوية معالج أدنى من العادية، وفي Windows تُجدوَل أعمال GPU الخاصة بـ ContextIndex بأولوية أدنى من العادية: يتقدّم سطح المكتب والتطبيقات الأخرى، وتُستخدم السعة الخاملة مع ذلك.</value></data>
+  <data name="ResLimFeatures" xml:space="preserve"><value>لكل ميزة</value></data>
+  <data name="ResLimFeaturesHint" xml:space="preserve"><value>تستخدم الحقول الفارغة الإعداد الافتراضي للنظام.</value></data>
+  <data name="ResLimEmbeddingGpu" xml:space="preserve"><value>حد GPU للتضمين</value></data>
+  <data name="ResLimEmbeddingGpuHint" xml:space="preserve"><value>التضمين أثناء تشغيلات الفهرسة وبناء فضاءات المتجهات. لا تُقيَّد عمليات البحث.</value></data>
+  <data name="ResLimEmbeddingCpu" xml:space="preserve"><value>حد المعالج للتضمين</value></data>
+  <data name="ResLimEmbeddingCpuHint" xml:space="preserve"><value>التضمين على المعالج؛ ويسري حد المعالج للفهرسة أيضًا.</value></data>
+  <data name="ResLimChatGpu" xml:space="preserve"><value>حد GPU للمحادثة</value></data>
+  <data name="ResLimChatGpuHint" xml:space="preserve"><value>إجابات نماذج المحادثة المحلية: الحد الأدنى يجعل الإجابات تظهر أبطأ.</value></data>
+  <data name="ResLimChatCpu" xml:space="preserve"><value>حد المعالج للمحادثة</value></data>
+  <data name="ResLimChatCpuHint" xml:space="preserve"><value>مؤشرات ترابط التوليد في نماذج المحادثة المحلية.</value></data>
+  <data name="ResLimInherited" xml:space="preserve"><value>موروث: {0}</value></data>
+  <data name="ResLimNoLimit" xml:space="preserve"><value>بلا حد</value></data>
+  <data name="ResLimDeviceLimit" xml:space="preserve"><value>حد الجهاز</value></data>
+  <data name="ResLimDeviceMissing" xml:space="preserve"><value>غير موجود</value></data>
+  <data name="ResLimDeviceMissingHint" xml:space="preserve"><value>هذا الجهاز غير موجود الآن؛ ويسري حده عند عودته. أفرِغ الحقل لإزالة الحد.</value></data>
+  <data name="ResLimDeviceKeyHint" xml:space="preserve"><value>الهوية الثابتة للجهاز، التي يُحفظ حده تحتها.</value></data>
+  <data name="ResLimUtilization" xml:space="preserve"><value>الاستخدام (كل التطبيقات)</value></data>
+  <data name="ResLimOwnShare" xml:space="preserve"><value>حصة ContextIndex</value></data>
+  <data name="ResLimWaited" xml:space="preserve"><value>الانتظار بسبب الحد (الدقيقة الأخيرة)</value></data>
+  <data name="ResLimSeconds" xml:space="preserve"><value>{0} ث</value></data>
+  <data name="ResLimTimed" xml:space="preserve"><value>{0} (حسب التوقيت)</value></data>
+  <data name="ResLimNotUsed" xml:space="preserve"><value>غير مستخدم</value></data>
+  <data name="ResLimNotReported" xml:space="preserve"><value>غير متوفر</value></data>
+  <data name="ResLimThrottled" xml:space="preserve"><value>مقيَّد</value></data>
+  <data name="ResLimNoDevices" xml:space="preserve"><value>لم يُعثر على وحدة GPU أو NPU</value></data>
+  <data name="ResLimNoDevicesHint" xml:space="preserve"><value>تسري حدود GPU بمجرد أن يستخدم ContextIndex وحدة GPU أو NPU. أما حدود المعالج فتسري دائمًا.</value></data>
+  <data name="ResLimWarningTitle" xml:space="preserve"><value>أعلى من 80 % الموصى بها</value></data>
+  <data name="ResLimWarningText" xml:space="preserve"><value>بينما يعمل ContextIndex بهذه الحدود، قد تصبح التطبيقات الأخرى وسطح المكتب وهذه الصفحة بطيئة أو متقطعة.</value></data>
+  <data name="ResLimGpuPriority" xml:space="preserve"><value>أولوية جدولة GPU لـ ContextIndex: {0}.</value></data>
+  <data name="ResLimPriorityBelowNormal" xml:space="preserve"><value>أدنى من العادية</value></data>
+  <data name="ResLimPriorityNormal" xml:space="preserve"><value>عادية</value></data>
+  <data name="ResLimProjectTitle" xml:space="preserve"><value>حدود الموارد (هذا المشروع)</value></data>
+  <data name="ResLimProjectHint" xml:space="preserve"><value>حدود تشغيلات الفهرسة لهذا المشروع. تستخدم الحقول الفارغة الحدود الموجودة في الإدارة ← الإعدادات ← حدود الموارد.</value></data>
+  <data name="ResLimProjectCpuHint" xml:space="preserve"><value>يخفّض عمّال هذا المشروع؛ ويبقى حد المعالج للفهرسة المشترك بين كل التشغيلات ساريًا.</value></data>
+  <data name="ResLimProjectWarning" xml:space="preserve"><value>أثناء فهرسة هذا المشروع، قد تصبح التطبيقات الأخرى وسطح المكتب وهذه الصفحة بطيئة أو متقطعة.</value></data>
+  <data name="Svc_SettingsTooManyDeviceLimits" xml:space="preserve"><value>{0} حدًّا لـ GPU لكل جهاز على الأكثر.</value></data>
+  <data name="Svc_SettingsGpuDeviceKeyInvalid" xml:space="preserve"><value>'{0}' ليس مفتاح جهاز صالحًا (pci:... أو uuid:... أو name:...)، أو أن الجهاز مُدرج مرتين.</value></data>
+  <data name="ResLimIndexingCpu" xml:space="preserve"><value>الفهرسة: حد المعالج {0} (يُضبط في الإعدادات الافتراضية للفهرسة؛ وقيمته الافتراضية الخاصة 50 %).</value></data>
 </root>

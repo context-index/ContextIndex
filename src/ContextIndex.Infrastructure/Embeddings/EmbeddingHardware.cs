@@ -180,6 +180,12 @@ public sealed record EmbeddingGpu
     [System.Text.Json.Serialization.JsonIgnore]
     public string? Luid { get; init; }
 
+    /// <summary>The device for the resource limits (<see cref="Core.Resources.GpuBudget"/>): its LUID, the Vulkan identity it was matched to, its name.</summary>
+    [System.Text.Json.Serialization.JsonIgnore]
+    public Core.Resources.GpuDeviceRef DeviceRef => new(Luid,
+        StableId.StartsWith("pci:", StringComparison.Ordinal) ? StableId[4..] : null,
+        StableId.StartsWith("uuid:", StringComparison.Ordinal) ? StableId[5..] : null, Name);
+
     /// <summary>A discrete GPU, or one of unknown kind with at least 2 GB of its own memory.</summary>
     public bool DiscreteLike => Kind == GpuDeviceKind.Discrete || (Kind is GpuDeviceKind.Other && DedicatedMemoryBytes >= 2L << 30);
 

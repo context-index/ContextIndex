@@ -75,6 +75,7 @@ public sealed class MonitoringApiTests(MonitoringApiTests.Fixture fixture) : ICl
         "/api/v1/admin/monitoring/resources",
         "/api/v1/admin/monitoring/resources/history?range=1h",
         "/api/v1/admin/monitoring/resources/gpus",
+        "/api/v1/admin/monitoring/resources/limits",
         "/api/v1/admin/monitoring/requests?range=1h",
         "/api/v1/admin/monitoring/requests/export?range=1h&format=csv",
         "/api/v1/admin/monitoring/mcp?range=1h",
@@ -463,6 +464,13 @@ public sealed class MonitoringApiTests(MonitoringApiTests.Fixture fixture) : ICl
             Assert.True(device.TryGetProperty("hasUtilization", out _));
         }
         Assert.Equal(JsonValueKind.Object, gpus.GetProperty("averageUtilizationPercent").ValueKind);
+        // The resource limits: the effective limit per feature and every device of the list with its limit and use (any hardware).
+        var limits = await admin.GetFromJsonAsync<JsonElement>("/api/v1/admin/monitoring/resources/limits", TestContext.Current.CancellationToken);
+        Assert.InRange(limits.GetProperty("gpuLimitPercent").GetInt32(), 10, 100);
+        Assert.Equal(["indexing", "embedding", "chat"], limits.GetProperty("features").EnumerateArray().Select(f => f.GetProperty("feature").GetString()));
+        Assert.Equal(gpus.GetProperty("devices").GetArrayLength(), limits.GetProperty("devices").EnumerateArray()
+            .Count(d => gpus.GetProperty("devices").EnumerateArray().Any(g => g.GetProperty("id").GetString() == d.GetProperty("id").GetString())));
+        Assert.Equal(JsonValueKind.Array, limits.GetProperty("warnings").ValueKind);
 
         var dashboard = await admin.GetFromJsonAsync<JsonElement>("/api/v1/admin/monitoring/dashboard", TestContext.Current.CancellationToken);
         Assert.True(dashboard.GetProperty("projects").GetProperty("total").GetInt32() >= 2);

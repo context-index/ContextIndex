@@ -88,6 +88,7 @@ const sidebars: SidebarsConfig = {
         'administration/database-connections',
         'administration/settings',
         'administration/indexing-performance',
+        'administration/resource-limits',
         'administration/plugins',
         'administration/updates',
         'administration/usage-statistics',

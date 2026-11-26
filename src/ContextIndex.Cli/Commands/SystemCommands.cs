@@ -224,6 +224,9 @@ public static class SystemCommands
         }
         foreach (var change in changes) c.Line(change);
         c.Line(changes.Count == 0 ? "No changes." : "Saved.");
+        // Resource limits above the recommended 80 % (the settings page shows them in red): said once more, also when they did not change.
+        if (next.Deserialize<SystemSettings>(CliOutput.Web) is { } saved)
+            foreach (var warning in Core.Resources.ResourceLimits.Warnings(saved)) c.Error.WriteLine("warning: " + warning.Message);
         return 0;
     }
 

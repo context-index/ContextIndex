@@ -22,6 +22,55 @@ public sealed class SystemSettings
     /// </summary>
     public int IndexingMaxCpuPercent { get; set; } = Indexing.IndexingCpuBudget.DefaultPercent;
 
+    // ------------------------------------------------------------------ resource limits (Resources.ResourceLimits; docs: "Resource limits")
+    // General hardware settings (a limit per device: the CPU, each GPU and NPU; default 80 %) → feature → model (ModelResourceLimits) → project
+    // (Project.GpuLimitPercent / CpuLimitPercent): the most specific wins. 10-100 %; 100 % = no limit; above 80 % is allowed and warned about.
+
+    /// <summary>
+    /// GPU limit of every feature (system default, 10-100 %, default 80): the share of time ContextIndex's own work may keep a GPU or NPU busy.
+    /// ContextIndex pauses between embedding batches and chat tokens to stay below it; other applications' GPU use is not limited.
+    /// </summary>
+    public int GpuLimitPercent { get; set; } = Resources.ResourceLimits.DefaultGpuPercent;
+
+    /// <summary>
+    /// The CPU's general limit (10-100 %, default 80), for every feature and model without its own value: the share of the logical processors their
+    /// worker threads may keep busy; below 100 % one processor always stays free. Indexing has its own value (<see cref="IndexingMaxCpuPercent"/>).
+    /// </summary>
+    public int CpuLimitPercent { get; set; } = Resources.ResourceLimits.DefaultCpuPercent;
+
+    /// <summary>
+    /// Background work (indexing, embedding of passages) runs at below-normal CPU priority, and on Windows ContextIndex's GPU work is scheduled
+    /// below normal, so the desktop and other applications go first. Default on.
+    /// </summary>
+    public bool BackgroundPriority { get; set; } = true;
+
+    /// <summary>GPU limit of embedding passages (indexing runs, vector-space builds); null: the system default.</summary>
+    public int? EmbeddingGpuLimitPercent { get; set; }
+
+    /// <summary>CPU limit of embedding passages on the CPU (embedding workers; the indexing CPU budget applies on top); null: the system default.</summary>
+    public int? EmbeddingCpuLimitPercent { get; set; }
+
+    /// <summary>GPU limit of chat answers of the local chat models; null: the system default.</summary>
+    public int? ChatGpuLimitPercent { get; set; }
+
+    /// <summary>CPU limit of chat answers (generation threads of the local chat models); null: the system default.</summary>
+    public int? ChatCpuLimitPercent { get; set; }
+
+    /// <summary>
+    /// The general limit of individual GPUs and NPUs (at most 32; a device without one has <see cref="GpuLimitPercent"/>). A feature's, a model's
+    /// or a project's limit takes precedence.
+    /// </summary>
+    public List<Resources.GpuDeviceLimit> GpuDeviceLimits { get; set; } = [];
+
+    /// <summary>
+    /// Models compatible with the NPU use it by default (default off). Only effective on a computer with an NPU and for models whose runtime can
+    /// run on it; a model's custom settings can switch it off (or on) for that model.
+    /// </summary>
+    public bool UseNpu { get; set; }
+
+    /// <summary>The custom hardware settings of individual chat and embedding models (at most 200): limits per device and NPU use.</summary>
+    public List<Resources.ModelResourceLimit> ModelResourceLimits { get; set; } = [];
+
     // ------------------------------------------------------------------ indexing pipeline (docs/EMBEDDINGS.md, "Indexing pipeline")
     // 0 means "automatic" for every count below: the defaults adapt to the machine (cores, CPU budget, memory) and stay within
     // IndexingMaxCpuPercent. Every change is audited (settings.updated) like the other settings.
@@ -239,6 +288,8 @@ public sealed class SystemSettings
         copy.CodeExtensions = [.. CodeExtensions];
         copy.GlobalExcludePatterns = [.. GlobalExcludePatterns];
         copy.EmbeddingSkipFolders = [.. EmbeddingSkipFolders];
+        copy.GpuDeviceLimits = GpuDeviceLimits.Select(d => d with { }).ToList();
+        copy.ModelResourceLimits = ModelResourceLimits.Select(m => m.Copy()).ToList();
         return copy;
     }
 }

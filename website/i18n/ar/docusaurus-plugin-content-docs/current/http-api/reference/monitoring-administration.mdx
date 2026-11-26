@@ -24,6 +24,7 @@ toc_max_heading_level: 2
 | [`GET /api/v1/admin/monitoring/resource-indicator`](#get-admin-monitoring-resource-indicator) | مؤشر موارد مباشر ومختصر (CPU وRAM وGPU عند توفرها) لشريط التنقل. | مسؤول |
 | [`GET /api/v1/admin/monitoring/resources`](#get-admin-monitoring-resources) | الموارد الحالية للمضيف والعملية والحاوية وGPU والقرص والشبكة والمستشعرات. | مسؤول |
 | [`GET /api/v1/admin/monitoring/resources/gpus`](#get-admin-monitoring-resources-gpus) | جميع وحدات GPU وNPU في المضيف، أيًّا كانت الشركة المصنّعة (النوع، والشركة المصنّعة، وبرنامج التشغيل، والاستخدام لكل محرك، والذاكرة، ودرجة الحرارة، والقدرة)، مع متوسط استخدام كل جهاز خلال النافذة الزمنية (1-900 ث، والافتراضي 60). | مسؤول |
+| [`GET /api/v1/admin/monitoring/resources/limits`](#get-admin-monitoring-resources-limits) | The CPU, GPU and NPU resource limits and what they do now: the effective limit per feature, every GPU and NPU with its general limit, measured utilization, ContextIndex's own share and the time work waited for the limit, the NPU option and what each kind of model can do with the NPU, the models with custom settings, and the limits above the recommended 80 %. | مسؤول |
 | [`GET /api/v1/admin/monitoring/resources/live`](#get-admin-monitoring-resources-live) | العينات المحفوظة في الذاكرة (الافتراضي آخر 5 دقائق، و15 كحد أقصى؛ عينة واحدة لكل فاصل أخذ عينات، الأقدم أولًا). | مسؤول |
 | [`GET /api/v1/admin/monitoring/resources/history`](#get-admin-monitoring-resources-history) | سلاسل زمنية للموارد: عينات خام حتى 1 h (في الذاكرة)، وفئات بالدقيقة حتى يومين، وتجميعات بالساعة حتى 60 يومًا، وتجميعات يومية لما بعد ذلك (النطاق 1h/24h/7d/30d/90d/1y أو from/to). | مسؤول |
 | [`GET /api/v1/admin/monitoring/storage`](#get-admin-monitoring-storage) | عدد الصفوف يوميًا، وتقدير حجم الصف، ومدة الاحتفاظ لكل نوع من السجل المخزَّن (تكلفة التخزين لخيارات الاحتفاظ). | مسؤول |
@@ -268,6 +269,36 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 ```bash
 curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   "http://127.0.0.1:5184/api/v1/admin/monitoring/resources/gpus"
+```
+
+## `GET /api/v1/admin/monitoring/resources/limits` {#get-admin-monitoring-resources-limits}
+
+The CPU, GPU and NPU resource limits and what they do now: the effective limit per feature, every GPU and NPU with its general limit, measured utilization, ContextIndex's own share and the time work waited for the limit, the NPU option and what each kind of model can do with the NPU, the models with custom settings, and the limits above the recommended 80 %.
+
+A GPU limit is the share of time ContextIndex's own work may keep a device busy: ContextIndex pauses between embedding batches and chat tokens to stay below it. Other applications' GPU use is not limited. The most specific limit wins: project, model, feature, device, system default. The limits are changed with PUT /api/v1/admin/settings (general, feature and model settings) and PUT /api/v1/manage/projects/\{id\} (project limits).
+
+| | |
+|---|---|
+| الوصول | المسؤول: دور المسؤول (جلسة متصفح، أو مفتاح API لمسؤول بالنطاق `admin`). |
+| المصادقة | مفتاح API في `X-Api-Key`؛ `Authorization: Bearer` مع مفتاح API (`cix_…`) أو رمز وصول OAuth (النطاق `contextindex.read`)؛ جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`)؛ تحتاج مفاتيح API إلى النطاق `admin`؛ وتتلقى رموز وصول OAuth الاستجابة `403` |
+| حد المعدل | [API](../versioning#rate-limits): لكل مفتاح API، وإلا فلكل مستخدم، وإلا فلكل عنوان عميل |
+
+**الاستجابات**
+
+| الحالة | المعنى | المتن |
+|---|---|---|
+| `200` | تم بنجاح | `application/json`: [`ResourceLimitReport`](#schema-resourcelimitreport) |
+| `400` | طلب غير صالح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `401` | غير مصرَّح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `403` | محظور | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `404` | غير موجود | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `429` | طلبات كثيرة جدًا | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+
+**مثال**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/admin/monitoring/resources/limits"
 ```
 
 ## `GET /api/v1/admin/monitoring/resources/live` {#get-admin-monitoring-resources-live}
@@ -1076,6 +1107,14 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 | `processReadBytesPerSecond` | عدد (double)، يقبل null | لا |  |
 | `processWriteBytesPerSecond` | عدد (double)، يقبل null | لا |  |
 
+### `GpuDeviceLimit` {#schema-gpudevicelimit}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `deviceKey` | سلسلة نصية | لا |  |
+| `name` | سلسلة نصية، يقبل null | لا |  |
+| `percent` | عدد صحيح (int32) | لا |  |
+
 ### `GpuDeviceReport` {#schema-gpudevicereport}
 
 | الخاصية | النوع | مطلوب | الوصف |
@@ -1107,6 +1146,7 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 | `driverVersion` | سلسلة نصية، يقبل null | لا |  |
 | `hasUtilization` | قيمة منطقية | لا |  |
 | `utilizationPercent` | عدد (double)، يقبل null | لا |  |
+| `processUtilizationPercent` | عدد (double)، يقبل null | لا |  |
 | `engines` | مصفوفة من [`GpuEngineMetrics`](#schema-gpuenginemetrics) | لا |  |
 | `memoryUsedBytes` | عدد صحيح (int64)، يقبل null | لا |  |
 | `memoryTotalBytes` | عدد صحيح (int64)، يقبل null | لا |  |
@@ -1343,6 +1383,15 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 | `modelsDirectoryBytes` | عدد صحيح (int64) | لا |  |
 | `note` | سلسلة نصية | لا |  |
 
+### `ModelResourceLimit` {#schema-modelresourcelimit}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `kind` | سلسلة نصية | لا |  |
+| `model` | سلسلة نصية | لا |  |
+| `useNpu` | قيمة منطقية، يقبل null | لا |  |
+| `devices` | مصفوفة من [`GpuDeviceLimit`](#schema-gpudevicelimit) | لا |  |
+
 ### `MonitoringCleanupResult` {#schema-monitoringcleanupresult}
 
 | الخاصية | النوع | مطلوب | الوصف |
@@ -1442,6 +1491,15 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 | `critical` | عدد صحيح (int32) | نعم |  |
 | `warning` | عدد صحيح (int32) | نعم |  |
 | `items` | مصفوفة من [`NotificationItem`](#schema-notificationitem) | نعم |  |
+
+### `NpuSupportStatus` {#schema-npusupportstatus}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `kind` | سلسلة نصية | نعم |  |
+| `supported` | قيمة منطقية | نعم |  |
+| `reason` | سلسلة نصية | نعم |  |
+| `detail` | سلسلة نصية، يقبل null | نعم |  |
 
 ### `OperationsDashboard` {#schema-operationsdashboard}
 
@@ -1720,6 +1778,66 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 | `sampleIntervalSeconds` | عدد صحيح (int32) | لا |  |
 | `activeIndexingRuns` | عدد صحيح (int32) | لا |  |
 | `status` | سلسلة نصية | لا |  |
+
+### `ResourceLimitDeviceReport` {#schema-resourcelimitdevicereport}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `id` | سلسلة نصية | نعم |  |
+| `name` | سلسلة نصية | نعم |  |
+| `kind` | سلسلة نصية | نعم |  |
+| `deviceType` | سلسلة نصية | نعم |  |
+| `vendor` | سلسلة نصية | نعم |  |
+| `stableKey` | سلسلة نصية | نعم |  |
+| `deviceLimitPercent` | عدد صحيح (int32)، يقبل null | نعم |  |
+| `utilizationPercent` | عدد (double)، يقبل null | نعم |  |
+| `processUtilizationPercent` | عدد (double)، يقبل null | نعم |  |
+| `contextIndexBusyPercent` | عدد (double)، يقبل null | نعم |  |
+| `activeLimitPercent` | عدد صحيح (int32)، يقبل null | نعم |  |
+| `throttledSecondsLastMinute` | عدد (double) | نعم |  |
+| `throttledSecondsTotal` | عدد (double) | نعم |  |
+| `waits` | عدد صحيح (int64) | نعم |  |
+| `active` | قيمة منطقية | نعم |  |
+| `hasUtilization` | قيمة منطقية | نعم |  |
+
+### `ResourceLimitFeatureReport` {#schema-resourcelimitfeaturereport}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `feature` | سلسلة نصية | نعم |  |
+| `gpuLimitPercent` | عدد صحيح (int32)، يقبل null | نعم |  |
+| `gpuSource` | سلسلة نصية، يقبل null | نعم |  |
+| `cpuLimitPercent` | عدد صحيح (int32) | نعم |  |
+| `cpuSource` | سلسلة نصية | نعم |  |
+| `cpuThreads` | عدد صحيح (int32) | نعم |  |
+| `throttledSecondsTotal` | عدد (double) | نعم |  |
+
+### `ResourceLimitReport` {#schema-resourcelimitreport}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `sampledAt` | سلسلة نصية (date-time)، يقبل null | نعم |  |
+| `gpuLimitPercent` | عدد صحيح (int32) | نعم |  |
+| `cpuLimitPercent` | عدد صحيح (int32) | نعم |  |
+| `backgroundPriority` | قيمة منطقية | نعم |  |
+| `gpuSchedulingPriority` | سلسلة نصية، يقبل null | نعم |  |
+| `logicalProcessors` | عدد صحيح (int32) | نعم |  |
+| `features` | مصفوفة من [`ResourceLimitFeatureReport`](#schema-resourcelimitfeaturereport) | نعم |  |
+| `devices` | مصفوفة من [`ResourceLimitDeviceReport`](#schema-resourcelimitdevicereport) | نعم |  |
+| `warnings` | مصفوفة من [`ResourceLimitWarning`](#schema-resourcelimitwarning) | نعم |  |
+| `gpuStatus` | سلسلة نصية | نعم |  |
+| `useNpu` | قيمة منطقية | لا | القيمة الافتراضية: `false`. |
+| `npuDetected` | قيمة منطقية | لا | القيمة الافتراضية: `false`. |
+| `npuSupport` | مصفوفة من [`NpuSupportStatus`](#schema-npusupportstatus)، يقبل null | لا |  |
+| `models` | مصفوفة من [`ModelResourceLimit`](#schema-modelresourcelimit)، يقبل null | لا |  |
+
+### `ResourceLimitWarning` {#schema-resourcelimitwarning}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `setting` | سلسلة نصية | نعم |  |
+| `percent` | عدد صحيح (int32) | نعم |  |
+| `message` | سلسلة نصية | لا |  |
 
 ### `ResourceSnapshot` {#schema-resourcesnapshot}
 

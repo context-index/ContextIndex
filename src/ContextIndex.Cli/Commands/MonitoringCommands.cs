@@ -64,6 +64,9 @@ public static class MonitoringCommands
         yield return Api.Get("monitoring gpus", "", "Every GPU and NPU of the server (any vendor): kind, vendor, driver, utilization, memory, temperature and the average utilization over a window.",
             "GET /api/v1/admin/monitoring/resources/gpus", c => RemoteApi.Query("api/v1/admin/monitoring/resources/gpus", ("window", c.IntValue("window"))), null,
             [CliOption.Text("window", "n", "Seconds of the average, 1-900 (default 60).")]);
+        yield return Api.Get("monitoring limits", "", "The CPU and GPU resource limits per feature and device, with measured use, ContextIndex's share, time waited for the limit and warnings above 80 %.",
+            "GET /api/v1/admin/monitoring/resources/limits", _ => "api/v1/admin/monitoring/resources/limits",
+            details: "Change the limits with 'settings set --set gpuLimitPercent=70' (system and feature limits, gpuDeviceLimits) and 'projects update <id> --gpu-limit 60'.");
         yield return Api.Get("monitoring resources-live", "", "The samples kept in memory (default the last 5 minutes).", "GET /api/v1/admin/monitoring/resources/live",
             c => RemoteApi.Query("api/v1/admin/monitoring/resources/live", ("seconds", c.IntValue("seconds"))), null, [CliOption.Text("seconds", "n", "1-900 (default 300).")]);
         yield return Api.Get("monitoring resources-history", "", "Resource history (per metric, range, instance).", "GET /api/v1/admin/monitoring/resources/history",

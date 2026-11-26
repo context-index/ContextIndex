@@ -88,6 +88,53 @@ public sealed class AdministrationTests(AdministrationServerFixture fixture, Pla
     }
 
     [Fact]
+    public async Task Resource_limits_explain_warn_above_eighty_percent_save_and_are_audited()
+    {
+        await GotoAsync("/admin/settings");
+        var section = Page.Locator("[data-ui-id='admin.settings.resource-limits']");
+        await Expect(section).ToBeVisibleAsync();
+        await Expect(section.Locator("[data-ui-id='admin.settings.resource-limits.explanation']")).ToContainTextAsync("cannot limit other applications");
+        var gpu = Page.Locator("#settings-gpu-limit");
+        await Expect(gpu).ToHaveValueAsync("80");
+        await Expect(Page.Locator("#settings-chat-gpu-limit")).ToHaveAttributeAsync("placeholder", "Inherited: 80 %");
+        await Expect(Page.GetByTestId("resource-limit-warning")).ToHaveCountAsync(0);
+
+        // Above 80 %: allowed, with the red warning naming the limit; saved and still there after a reload.
+        await gpu.FillAsync("95");
+        await gpu.BlurAsync();
+        var warning = Page.GetByTestId("resource-limit-warning");
+        await Expect(warning).ToBeVisibleAsync();
+        await Expect(warning).ToContainTextAsync("GPU limit: 95 %");
+        await Page.GetByRole(AriaRole.Button, new() { Name = "Save", Exact = true }).ClickAsync();
+        await ExpectSnackbarAsync("Settings saved.");
+        await Page.ReloadAsync();
+        await WaitForInteractiveAsync();
+        await Expect(Page.Locator("#settings-gpu-limit")).ToHaveValueAsync("95");
+        await Expect(Page.GetByTestId("resource-limit-warning")).ToBeVisibleAsync();
+
+        // Out of range is refused at the field.
+        await Page.Locator("#settings-chat-cpu-limit").FillAsync("5");
+        await Page.Locator("#settings-chat-cpu-limit").BlurAsync();
+        await Page.GetByRole(AriaRole.Button, new() { Name = "Save", Exact = true }).ClickAsync();
+        await Expect(Page.Locator("#settings-chat-cpu-limit")).ToHaveAttributeAsync("aria-invalid", "true");
+        await Page.Locator("#settings-chat-cpu-limit").FillAsync("");
+        await Page.Locator("#settings-chat-cpu-limit").BlurAsync();
+        await Page.Locator("#settings-gpu-limit").FillAsync("80");
+        await Page.Locator("#settings-gpu-limit").BlurAsync();
+        await Page.GetByRole(AriaRole.Button, new() { Name = "Save", Exact = true }).ClickAsync();
+        await ExpectSnackbarAsync("Settings saved.");
+
+        // The section in Arabic (right to left), then the audit entries with old → new.
+        await SwitchLanguageAsync("ar");
+        await Expect(Page.Locator("html")).ToHaveAttributeAsync("dir", "rtl");
+        await Expect(Page.Locator("[data-ui-id='admin.settings.resource-limits']")).ToContainTextAsync("حدود الموارد");
+        await SwitchLanguageAsync("en");
+        await GotoAsync("/admin/audit");
+        await Expect(AuditRows.Filter(new() { HasText = "GpuLimitPercent" }).First).ToContainTextAsync("95");
+        await AssertHealthyAsync();
+    }
+
+    [Fact]
     public async Task Users_can_be_created_granted_disabled_reset_and_deleted()
     {
         await GotoAsync("/admin/users");
