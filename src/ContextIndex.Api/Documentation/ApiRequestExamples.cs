@@ -313,6 +313,11 @@ public static class ApiRequestExamples
         [
             new("accept", "Accept the license shown by the download", new InstallDirectMlRequest(true, "4e1f8a7b2c9d0e3f5a6b7c8d9e0f1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f")),
         ],
+        [typeof(ContextIndex.Infrastructure.Npu.InstallNpuProviderRequest)] =
+        [
+            new("amd", "NPU support for AMD Ryzen AI (VitisAI)", new ContextIndex.Infrastructure.Npu.InstallNpuProviderRequest("VitisAIExecutionProvider")),
+            new("intel", "NPU support for Intel Core Ultra (OpenVINO)", new ContextIndex.Infrastructure.Npu.InstallNpuProviderRequest("OpenVINOExecutionProvider")),
+        ],
         [typeof(LoadModelRequest)] = [new("model", "Load a model", new LoadModelRequest("qwen2.5-7b-instruct-q4_k_m"))],
         [typeof(EjectModelRequest)] =
         [

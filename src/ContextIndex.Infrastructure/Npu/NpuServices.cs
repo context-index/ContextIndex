@@ -35,10 +35,16 @@ public static class NpuServices
         if (services.GetService<NpuModelPreparationService>() is not { } npu) return;
         NpuExecutionProviders.Shared = npu.Providers;
         NpuModelPreparationService.Shared = npu;
+        // A host that stops gives the process-wide instances up (tests start several hosts in one process; a stopped host's services are disposed).
+        services.GetService<Microsoft.Extensions.Hosting.IHostApplicationLifetime>()?.ApplicationStopping.Register(() =>
+        {
+            if (ReferenceEquals(NpuModelPreparationService.Shared, npu)) NpuModelPreparationService.Shared = null;
+            if (ReferenceEquals(NpuExecutionProviders.Shared, npu.Providers)) NpuExecutionProviders.Shared = null;
+        });
     }
 
     /// <summary>The selected, licensed pack of the extension point and the folder its plugin was installed into.</summary>
-    private static NpuPackHandle? ResolvePack(IServiceProvider services)
+    internal static NpuPackHandle? ResolvePack(IServiceProvider services)
     {
         if (services.GetService<IExtensionPointResolver>()?.Resolve<INpuAccelerationPack>(PluginExtensionPoints.NpuAcceleration) is not { } active) return null;
         string? directory = null;

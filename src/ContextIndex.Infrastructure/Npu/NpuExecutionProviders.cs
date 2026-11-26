@@ -167,8 +167,38 @@ public sealed class NpuExecutionProviders
     public string CacheDirectory(string provider) =>
         Path.Combine(dataDirectory, "npu", "cache", provider.Replace("ExecutionProvider", "", StringComparison.Ordinal).ToLowerInvariant());
 
-    /// <summary>The last detection (made without registering anything when there is none, or when the pack changed).</summary>
-    public NpuEnvironment Current => Volatile.Read(ref last) is { } known && lastPack == pack()?.Key ? known : Detect(register: false);
+    /// <summary>
+    /// The last detection (made without registering anything when there is none, or when the pack changed). Never throws: page renders (the top
+    /// bar, the settings) read it, so a failure (a host that is shutting down, a pack that fails) is a detection without the pack.
+    /// </summary>
+    public NpuEnvironment Current
+    {
+        get
+        {
+            try
+            {
+                return Volatile.Read(ref last) is { } known && lastPack == Pack()?.Key ? known : Detect(register: false);
+            }
+            catch (Exception ex) when (ex is not OutOfMemoryException)
+            {
+                logger.LogDebug(ex, "The NPU environment could not be detected");
+                return Volatile.Read(ref last) ?? new NpuEnvironment { Unavailable = NpuSupportReasons.ProviderFailed, Detail = ex.Message };
+            }
+        }
+    }
+
+    /// <summary>The pack in use; null also when it cannot be resolved (the host's services were disposed: shutdown, another test host).</summary>
+    private NpuPackHandle? Pack()
+    {
+        try
+        {
+            return pack();
+        }
+        catch (ObjectDisposedException)
+        {
+            return null;
+        }
+    }
 
     /// <summary>
     /// Detects the providers; with <paramref name="register"/> the installed ones are made loadable by the pack and registered with ONNX Runtime
@@ -180,7 +210,7 @@ public sealed class NpuExecutionProviders
         {
             var environment = DetectLocked(register);
             Volatile.Write(ref last, environment);
-            lastPack = pack()?.Key;
+            lastPack = Pack()?.Key;
             return environment;
         }
     }
@@ -189,7 +219,7 @@ public sealed class NpuExecutionProviders
     public NpuEnvironment Install(string provider, CancellationToken cancellationToken)
     {
         if (!options.Enabled) throw new InvalidOperationException("NPU support is switched off (ContextIndex:Embeddings:Npu:Enabled = false).");
-        var handle = pack() ?? throw new InvalidOperationException($"NPU acceleration needs the plugin '{PluginName}' ({PluginId}).");
+        var handle = Pack() ?? throw new InvalidOperationException("NPU acceleration needs a plugin of the npu-acceleration extension point.");
         var detection = Run(() => handle.Pack.InstallAsync(Request(handle, prepare: true), provider, cancellationToken));
         logger.LogInformation("NPU execution provider {Provider} installed: {State}.", provider, detection.Providers.FirstOrDefault(p => p.Name == provider)?.State);
         lock (gate) failures.Remove(provider);
@@ -217,7 +247,7 @@ public sealed class NpuExecutionProviders
     /// <summary>The pack's session options of one shape of a model on a device (throws when the pack is gone or refuses: the caller falls back).</summary>
     public NpuSessionDescription Describe(NpuDeviceStatus device, string model, NpuShape shape, string cacheKey)
     {
-        var handle = pack() ?? throw new InvalidOperationException($"NPU acceleration needs the plugin '{PluginName}' ({PluginId}).");
+        var handle = Pack() ?? throw new InvalidOperationException("NPU acceleration needs a plugin of the npu-acceleration extension point.");
         var cache = CacheDirectory(device.Provider);
         Directory.CreateDirectory(cache);
         return Run(() => handle.Pack.DescribeSessionAsync(new NpuSessionRequest(device.Provider, device.ProviderVersion, model, shape.Batch, shape.Sequence, cache, cacheKey),
@@ -263,7 +293,7 @@ public sealed class NpuExecutionProviders
             return new NpuEnvironment { Enabled = false, Unavailable = NpuSupportReasons.Disabled, Detail = "ContextIndex:Embeddings:Npu:Enabled is false.", OnnxRuntimeVersion = ort };
         if (SystemUnsupported() is { } unsupported)
             return new NpuEnvironment { Unavailable = NpuSupportReasons.UnsupportedOs, Detail = unsupported + ".", OnnxRuntimeVersion = ort };
-        var handle = pack();
+        var handle = Pack();
         var status = SafeLicense();
         var trialEndsAt = status is { Trial: true } ? status.ValidUntil : null;
         // The trial ended: the resolver no longer offers the pack (its licence is not usable) and the pack refuses; every setting stays.
@@ -328,6 +358,16 @@ public sealed class NpuExecutionProviders
     {
         try { return license(); }
         catch (Exception ex) when (ex is not OutOfMemoryException) { return null; }
+    }
+
+    /// <summary>
+    /// Whether the plugin is active (licensed or in its trial) for a page render: false on any failure. Renders must never throw (a thrown
+    /// exception ends the Blazor circuit of the page).
+    /// </summary>
+    public bool PluginActiveSafe()
+    {
+        try { return Current.PluginActive; }
+        catch (Exception ex) when (ex is not OutOfMemoryException) { return false; }
     }
 
     private NpuPackRequest Request(NpuPackHandle handle, bool prepare) => new(
