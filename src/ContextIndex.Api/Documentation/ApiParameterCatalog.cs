@@ -704,6 +704,12 @@ public static partial class ApiParameterCatalog
         },
         new()
         {
+            Name = "window", Routes = ["api/v1/admin/monitoring/resources/gpus"],
+            Description = "Seconds of in-memory samples each device's average utilization covers (1-900).", Default = "60", Minimum = 1, Maximum = 900,
+            Examples = [new("default", "One minute", 60), new("five-minutes", "Five minutes", 300)],
+        },
+        new()
+        {
             Name = "metric", Description = "Metrics to return (repeat), for example host.cpu.percent, process.cpu.percent, host.memory.used_percent.",
             Examples = [new("cpu", "CPU", new[] { "host.cpu.percent", "process.cpu.percent" }), new("memory", "Memory", new[] { "host.memory.used_percent" })],
         },

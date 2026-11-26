@@ -74,6 +74,7 @@ public sealed class MonitoringApiTests(MonitoringApiTests.Fixture fixture) : ICl
         "/api/v1/admin/monitoring/resource-indicator",
         "/api/v1/admin/monitoring/resources",
         "/api/v1/admin/monitoring/resources/history?range=1h",
+        "/api/v1/admin/monitoring/resources/gpus",
         "/api/v1/admin/monitoring/requests?range=1h",
         "/api/v1/admin/monitoring/requests/export?range=1h&format=csv",
         "/api/v1/admin/monitoring/mcp?range=1h",
@@ -450,6 +451,18 @@ public sealed class MonitoringApiTests(MonitoringApiTests.Fixture fixture) : ICl
         var series = Assert.Single(history.GetProperty("series").EnumerateArray());
         Assert.True(series.GetProperty("points").GetArrayLength() >= 1);
         Assert.Equal(HttpStatusCode.BadRequest, (await admin.GetAsync("/api/v1/admin/monitoring/resources/history?metric=unknown", TestContext.Current.CancellationToken)).StatusCode);
+        // The GPU/NPU list is the System monitor's (any hardware: the list is empty on a machine without GPU).
+        var gpus = await admin.GetFromJsonAsync<JsonElement>("/api/v1/admin/monitoring/resources/gpus?window=30", TestContext.Current.CancellationToken);
+        Assert.Equal(30, gpus.GetProperty("windowSeconds").GetInt32());
+        Assert.False(string.IsNullOrEmpty(gpus.GetProperty("status").GetString()));
+        foreach (var device in gpus.GetProperty("devices").EnumerateArray())
+        {
+            Assert.False(string.IsNullOrEmpty(device.GetProperty("id").GetString()));
+            Assert.Contains(device.GetProperty("kind").GetString(), new[] { "gpu", "npu" });
+            Assert.Contains(device.GetProperty("deviceType").GetString(), new[] { "discrete", "integrated", "npu", "unknown" });
+            Assert.True(device.TryGetProperty("hasUtilization", out _));
+        }
+        Assert.Equal(JsonValueKind.Object, gpus.GetProperty("averageUtilizationPercent").ValueKind);
 
         var dashboard = await admin.GetFromJsonAsync<JsonElement>("/api/v1/admin/monitoring/dashboard", TestContext.Current.CancellationToken);
         Assert.True(dashboard.GetProperty("projects").GetProperty("total").GetInt32() >= 2);

@@ -75,7 +75,7 @@
                 <HintContent><Sparkline Values="@view.Recent(s => Sum(s.NetworkReceiveBytesPerSecond, s.NetworkSendBytesPerSecond))" Label="@L["MonTrendLastMinute", L["MonNetwork"]]" Width="120" Height="22" /></HintContent>
             </StatTile>
             <StatTile Label="@L["Gpu"]" Value="@(snapshot.Gpus.Count == 0 ? L["Unavailable"].Value : MonitoringUi.Percent(snapshot.GpuUtilizationPercent))" Icon="@Icons.Cube" Href="@SectionLink("gpu")"
-                      Hint="@(snapshot.Gpus.Count == 0 ? L["MonSeeReason"].Value : L["MonGpuTileHint", snapshot.Gpus.Count(g => g.Kind == "gpu")].Value)" data-testid="gpu-tile" />
+                      Hint="@GpuTileHint(snapshot)" data-testid="gpu-tile" data-ui-id="monitoring.system.kpis.gpu" />
             <StatTile Label="@L["MonSensors"]" Value="@MonitoringUi.Celsius(snapshot.TemperatureMaxCelsius)" Icon="@Icons.Activity" Href="@SectionLink("sensors")"
                       Hint="@(snapshot.TemperatureMaxCelsius is null ? L["MonSeeReason"].Value : L["MonHottestSensor"].Value)" />
         </div>
@@ -204,6 +204,15 @@
             TimeRangeSelection.ResolutionLabel(L, history.ResolutionMinutes, Monitor.IntervalSeconds), history.Instance];
 
     private static double? Sum(double? a, double? b) => a is null && b is null ? null : (a ?? 0) + (b ?? 0);
+
+    /// <summary>"2 GPUs, busiest engine" or "2 GPUs and 1 NPU, busiest GPU engine"; the reason link without devices.</summary>
+    private string GpuTileHint(ResourceSnapshot s)
+    {
+        if (s.Gpus.Count == 0) return L["MonSeeReason"];
+        var gpus = s.Gpus.Count(g => g.Kind == GpuKinds.Gpu);
+        var npus = s.Gpus.Count(g => g.Kind == GpuKinds.Npu);
+        return npus == 0 ? L["MonGpuTileHint", gpus] : L["MonGpuTileHintNpu", gpus, npus];
+    }
 
     protected override async Task OnInitializedAsync()
     {

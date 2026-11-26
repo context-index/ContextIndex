@@ -206,25 +206,36 @@ Sanal bağdaştırıcılar (Hyper-V, WSL, Docker köprüleri, VPN ve tünel bağ
   ]}
 />
 
-<span class="ci-ui">Kullanım, en meşgul motorun kullanımıdır (Görev Yöneticisi'ndeki gibi); bellek, kullanımdaki ayrılmış video belleğidir.</span>
+<span class="ci-ui">Bilgisayardaki tüm GPU ve NPU'lar, hangi üreticiden olursa olsun. Kullanım, en meşgul motorun kullanımıdır (Görev Yöneticisi'ndeki gibi); ayrılmış bellek aygıtın kendi belleği, paylaşılan bellek ise kullandığı sistem belleğidir.</span>
 
-1. <span class="ci-ui">GPU kullanımı</span>: canlı görünümde bağdaştırıcı başına bir çizgi (en fazla dört); kayıtlı bir aralıkta en meşgul GPU.
-2. Bağdaştırıcı başına bir kart: adı, sinirsel işlem birimi (görüntü çıkışı olmayan bir YZ hızlandırıcısı) için <span class="ci-ui">NPU</span>
-   rozeti, değerlerin kaynağı (örneğin NVIDIA sürücü kitaplığı `nvml`), <span class="ci-ui">Kullanım</span>,
-   motor başına bir çubuk (<span class="ci-ui">3D</span>, <span class="ci-ui">Hesaplama</span>, <span class="ci-ui">Kopyalama</span>,
-   <span class="ci-ui">Video kod çözme</span>, <span class="ci-ui">Video kodlama</span>, <span class="ci-ui">Diğer</span>),
-   <span class="ci-ui">Ayrılmış bellek</span>, <span class="ci-ui">Paylaşılan bellek</span>, <span class="ci-ui">Sıcaklık</span> ve
-   <span class="ci-ui">Güç</span>.
+1. <span class="ci-ui">GPU kullanımı</span>: canlı görünümde kullanım değeri olan her aygıt için bir çizgi (en fazla sekiz); kayıtlı bir aralıkta en meşgul GPU.
+2. Her aygıt için bir kart – her üreticinin tümleşik ve harici GPU'ları ile sinirsel işlem birimleri (bir dGPU'nun yanında bir iGPU, birden çok kart,
+   tek başına bir NPU): adı, türü: <span class="ci-ui">Tümleşik GPU</span>, <span class="ci-ui">Harici GPU</span>, <span class="ci-ui">GPU, türü bilinmiyor</span> (işletim sistemi bildirmediğinde; asla tahmin edilmez) veya <span class="ci-ui">NPU · yapay zekâ hızlandırıcısı</span> (ekran çıkışı yok), değerlerin
+   kaynağı (örneğin `dxcore+pdh+kmt+nvml`), son dakikanın eğilimiyle <span class="ci-ui">Kullanım</span>, her motor için bir çubuk (<span class="ci-ui">3D</span>, <span class="ci-ui">Hesaplama</span>, <span class="ci-ui">Kopyalama</span>,
+   <span class="ci-ui">Video kod çözme</span>, <span class="ci-ui">Video kodlama</span>, <span class="ci-ui">Diğer</span>), <span class="ci-ui">Üretici</span>, <span class="ci-ui">Sürücü sürümü</span>, <span class="ci-ui">Ayrılmış bellek</span>,
+   <span class="ci-ui">Paylaşılan bellek</span>, <span class="ci-ui">Sıcaklık</span> ve <span class="ci-ui">Güç</span>. İşletim sisteminin kullanım değeri olmadan listelediği bir aygıt, sayfada
+   <span class="ci-ui">Bu sistemde kullanım verisi yok</span> ifadesiyle kalır.
 
-Windows'ta NVIDIA sürücü kitaplığı yoksa şu not görünür: <span class="ci-ui">Sıcaklık ve güç için üreticinin sürücü
-kitaplığı gerekir (NVIDIA: sürücüyle kurulur); Windows GPU sayaçları bunları bildirmez.</span> GPU değerleri yoksa bölümde
-<span class="ci-ui">GPU metriği yok</span> ile birlikte <span class="ci-ui">GPU bulunamadı.</span> veya <span class="ci-ui">Kullanılamıyor:
-…</span> ve nedeni gösterilir (örneğin macOS'ta veya `ContextIndex:Monitoring:SystemMonitor:CollectGpu=false` ayarı kullanıldığında). Bunlar
-işletim sisteminin değerleridir; [yerel yapay zekâ modellerinin](./local-ai-models#the-gpu-vulkan-panel) GPU kullanıp kullanamadığı
-kendi sayfalarında gösterilir.
+### Değerler nereden gelir {#gpu-sources}
 
-Hibrit dizüstü bilgisayarlarda NVIDIA sürücüsünü sorgulamak, harici GPU'nun uyanık kalmasına neden olabilir: Windows sayaçları
-bağdaştırıcıyı zaten bildirirken sürücü en sık `ContextIndex:Monitoring:SystemMonitor:NvidiaQueryIntervalSeconds` ayarının belirttiği aralıkla sorgulanır (varsayılan 10, 0 =
+| Sistem | Aygıtlar | Kullanım ve bellek | Sıcaklık ve güç |
+|---|---|---|---|
+| Windows | DXCore, DirectML'nin ve Görev Yöneticisi'nin bağdaştırıcı listesi: üretici, sürücü sürümü ve tümleşik ya da harici bilgisiyle her GPU, NPU ve hesaplama hızlandırıcısı (Microsoft Basic Render Driver gibi yazılım bağdaştırıcıları dışarıda bırakılır) | Görev Yöneticisi'nin okuduğu GPU performans sayaçları: bağdaştırıcı başına her motor türünün kullanımı; aygıtın değeri en meşgul olanınkidir (toplam değil); kullanımdaki ayrılmış ve paylaşılan bellek | Sürücünün Windows'a bildirdiği sıcaklık (Görev Yöneticisi'nin GPU sıcaklığı); güç, NVIDIA sürücü kitaplığından |
+| Linux | `/sys/class/drm` (çekirdek sürücüsü olan her GPU) ve `/sys/class/accel` (NPU'lar) | amdgpu: aygıtın meşguliyet oranı, VRAM ve GTT (paylaşılan) bellek; Intel (i915, xe) ve diğer sürücüler: `/proc/*/fdinfo` içindeki istemci motor sürelerinden en meşgul motor (`intel_gpu_top` gibi; yalnızca ContextIndex'in okuyabildiği işlemler sayılır, bu yüzden tümünü görmek için root olarak ya da kendi kapsayıcısında çalıştır); NVIDIA: sürücü kitaplığı; Intel NPU: meşgul süresi | Aygıtın hwmon'u; NVIDIA: sürücü kitaplığı |
+| macOS | IOKit hızlandırıcıları | `Device Utilization %` (Etkinlik Monitörü'nün GPU geçmişi), renderer ve tiler, kullanımdaki bellek | – |
+
+NVIDIA sürücü kitaplığı, bağdaştırıcısıyla PCI adresi üzerinden (olmazsa yalnızca bir GPU'nun taşıdığı ad üzerinden) eşleştirilir; bu yüzden bir GPU
+asla iki kez listelenmez; ekran bağdaştırıcısı olmayan bir NVIDIA GPU'su (hesaplama modu) yalnızca kitaplıktan listelenir. Apple yongalarının Neural
+Engine'i için herkese açık bir kullanım arayüzü yoktur ve listelenmez. Aynı liste `GET /api/v1/admin/monitoring/resources/gpus` ve `contextindex monitoring gpus` ile (her aygıtın bir pencere boyunca ortalama
+kullanımıyla) ve aygıt başına OpenTelemetry metrikleri `hw.gpu.*` olarak da sunulur.
+
+<span class="ci-ui">Sıcaklık ve güç, sürücü bildirdiğinde görünür: sıcaklık Görev Yöneticisi'ndeki gibi, güç yalnızca üreticinin sürücü kitaplığıyla (NVIDIA: sürücüyle kurulur).</span>
+Hiç aygıt yoksa bölüm, <span class="ci-ui">GPU metriği yok</span> ile birlikte <span class="ci-ui">GPU bulunamadı.</span> veya <span class="ci-ui">Kullanılamıyor: …</span> ve nedenini gösterir (örneğin
+`ContextIndex:Monitoring:SystemMonitor:CollectGpu=false` ile). Bunlar işletim sisteminin değerleridir; [yerel yapay zekâ modellerinin](./local-ai-models#the-gpu-vulkan-panel) bir GPU
+kullanıp kullanamayacağı kendi sayfalarında gösterilir.
+
+Hibrit dizüstü bilgisayarlarda sürücü sorguları harici GPU'yu uyanık tutabilir: Windows sayaçları bağdaştırıcıyı zaten bildirirken NVIDIA sürücü
+kitaplığı en fazla `ContextIndex:Monitoring:SystemMonitor:NvidiaQueryIntervalSeconds` saniyede bir sorgulanır ve bağdaştırıcı sıcaklığı en fazla `ContextIndex:Monitoring:SystemMonitor:AdapterQueryIntervalSeconds` saniyede bir okunur (ikisi de varsayılan 10, 0 =
 hiçbir zaman).
 
 ## Sıcaklıklar {#temperatures}

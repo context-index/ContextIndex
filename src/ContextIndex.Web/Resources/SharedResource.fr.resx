@@ -3332,9 +3332,22 @@
   <data name="MonNicCellular" xml:space="preserve"><value>Mobile</value></data>
   <data name="MonNicVirtual" xml:space="preserve"><value>Virtuelle</value></data>
   <data name="MonNicOther" xml:space="preserve"><value>Autre</value></data>
-  <data name="MonGpuHint" xml:space="preserve"><value>L'utilisation est celle du moteur le plus occupé (comme dans le Gestionnaire des tâches) ; la mémoire est la mémoire vidéo dédiée utilisée.</value></data>
+  <data name="MonGpuHint" xml:space="preserve"><value>Tous les GPU et NPU de l'ordinateur, quel que soit le fabricant. L'utilisation est celle du moteur le plus occupé (comme dans le Gestionnaire des tâches) ; la mémoire dédiée est la mémoire propre de l'appareil, la mémoire partagée la mémoire système qu'il utilise.</value></data>
   <data name="MonNpu" xml:space="preserve"><value>NPU</value></data>
   <data name="MonNpuHint" xml:space="preserve"><value>Unité de traitement neuronal : un accélérateur pour l'IA sans sortie d'affichage.</value></data>
+  <data name="MonGpuIntegrated" xml:space="preserve"><value>GPU intégré</value></data>
+  <data name="MonGpuDiscrete" xml:space="preserve"><value>GPU dédié</value></data>
+  <data name="MonGpuIntegratedHint" xml:space="preserve"><value>GPU intégré : partie du processeur ; il utilise la mémoire système (mémoire partagée).</value></data>
+  <data name="MonGpuDiscreteHint" xml:space="preserve"><value>GPU dédié : une puce graphique à part entière avec sa propre mémoire.</value></data>
+  <data name="MonGpuKindNpu" xml:space="preserve"><value>NPU · accélérateur d'IA</value></data>
+  <data name="MonGpuKindUnknown" xml:space="preserve"><value>GPU, type inconnu</value></data>
+  <data name="MonGpuKindUnknownHint" xml:space="preserve"><value>Le système d'exploitation n'indique pas si ce GPU est intégré ou dédié.</value></data>
+  <data name="MonGpuVendor" xml:space="preserve"><value>Fabricant</value></data>
+  <data name="MonGpuDriver" xml:space="preserve"><value>Version du pilote</value></data>
+  <data name="MonGpuNoUtilization" xml:space="preserve"><value>Aucune donnée d'utilisation sur ce système</value></data>
+  <data name="MonGpuNoUtilizationHint" xml:space="preserve"><value>Le système d'exploitation répertorie cet appareil, mais ne fournit aucune donnée d'utilisation pour lui.</value></data>
+  <data name="MonTrendGpu" xml:space="preserve"><value>{0} : utilisation de la dernière minute, au plus {1}</value></data>
+  <data name="MonGpuTileHintNpu" xml:space="preserve"><value>{0, plural, one {# GPU} other {# GPU}} et {1, plural, one {# NPU} other {# NPU}}, moteur GPU le plus occupé</value></data>
   <data name="MonEngines" xml:space="preserve"><value>Moteurs</value></data>
   <data name="MonEngine3d" xml:space="preserve"><value>3D</value></data>
   <data name="MonEngineCompute" xml:space="preserve"><value>Calcul</value></data>
@@ -3345,7 +3358,7 @@
   <data name="MonDedicatedMemory" xml:space="preserve"><value>Mémoire dédiée</value></data>
   <data name="MonSharedMemory" xml:space="preserve"><value>Mémoire partagée</value></data>
   <data name="MonPower" xml:space="preserve"><value>Puissance</value></data>
-  <data name="MonGpuCounterHint" xml:space="preserve"><value>La température et la puissance nécessitent la bibliothèque du pilote du fabricant (NVIDIA : installée avec le pilote) ; les compteurs GPU de Windows ne les fournissent pas.</value></data>
+  <data name="MonGpuCounterHint" xml:space="preserve"><value>La température et la puissance s'affichent lorsque le pilote les fournit : la température comme dans le Gestionnaire des tâches, la puissance uniquement avec la bibliothèque du pilote du fabricant (NVIDIA : installée avec le pilote).</value></data>
   <data name="MonSensorsHint" xml:space="preserve"><value>Capteurs que le système fournit sans droits d'administrateur, ainsi que les températures des GPU.</value></data>
   <data name="MonHottestSensor" xml:space="preserve"><value>Capteur le plus chaud</value></data>
   <data name="MonNoSensors" xml:space="preserve"><value>Aucun capteur de température</value></data>
