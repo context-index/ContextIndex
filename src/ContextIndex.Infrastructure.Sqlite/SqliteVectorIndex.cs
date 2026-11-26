@@ -76,8 +76,9 @@ public sealed class SqliteVectorIndex
     /// <summary>Approximate memory of this index's snapshots.</summary>
     public long CachedBytes => models.Values.Sum(m => m.Snapshot.ApproximateBytes);
 
+    /// <param name="allowedHashes">The hashes that pass the search's filters; null when every vector of the database passes.</param>
     public async Task<IReadOnlyList<(string TextHash, float Similarity)>> SearchAsync(SqliteConnection connection, string modelKey,
-        float[] query, IReadOnlySet<string> allowedHashes, int limit, CancellationToken cancellationToken)
+        float[] query, IReadOnlySet<string>? allowedHashes, int limit, CancellationToken cancellationToken)
     {
         var snapshot = await GetAsync(connection, modelKey, cancellationToken);
         if (!snapshot.Quantized) return snapshot.Search(query, allowedHashes, limit);
@@ -113,6 +114,9 @@ public sealed class SqliteVectorIndex
         }
         return exact.OrderByDescending(e => e.Similarity).ThenBy(e => e.TextHash, StringComparer.Ordinal).Take(limit).ToList();
     }
+
+    /// <summary>Loads (or refreshes) the cached vectors of a model without searching them.</summary>
+    public Task LoadAsync(SqliteConnection connection, string modelKey, CancellationToken cancellationToken) => GetAsync(connection, modelKey, cancellationToken);
 
     public void Invalidate(string? modelKey = null)
     {
@@ -243,25 +247,103 @@ public sealed class SqliteVectorIndex
         if (current.Loaded && maxId == current.MaxId && count == current.Count) return current;
         // Rows were only appended (ids are monotonic): load just the new ones. Otherwise something was deleted: reload.
         var incremental = current.Loaded && maxId >= current.MaxId && count >= current.Count && current.Quantized == QuantizeInt8;
-        var fromId = incremental ? current.MaxId : 0;
-        var rows = (await connection.QueryAsync<(long Id, string TextHash, int Dimensions, byte[] Vector)>(new CommandDefinition(
-            "SELECT id, text_hash, dimensions, vector FROM kn_embeddings WHERE model_key = @modelKey AND id > @fromId AND id <= @maxId ORDER BY id",
-            new { modelKey, fromId, maxId }))).ToList();
-        var next = incremental ? current.Append(rows, maxId, state.KnownHashes) : null;
+        // Streamed: each vector is quantized as it is read (the float32 rows of a large project are 1.5 GB, read once, never held at once).
+        var next = incremental ? await LoadAsync(connection, modelKey, current, current.MaxId, maxId, count - current.Count, state.KnownHashes) : null;
         if (next is null)
         {
-            if (incremental)
-            {
-                // A hash re-appeared (deleted and re-embedded elsewhere): rebuild from scratch.
-                rows = (await connection.QueryAsync<(long Id, string TextHash, int Dimensions, byte[] Vector)>(new CommandDefinition(
-                    "SELECT id, text_hash, dimensions, vector FROM kn_embeddings WHERE model_key = @modelKey AND id <= @maxId ORDER BY id",
-                    new { modelKey, maxId }))).ToList();
-            }
+            // A full load, or an incremental one that met a hash again (deleted and re-embedded elsewhere): rebuild from scratch.
             state.KnownHashes.Clear();
-            next = VectorSnapshot.Create(QuantizeInt8).Append(rows, maxId, state.KnownHashes)!;
+            next = open is not null && count >= ParallelLoadRows
+                ? await LoadInParallelAsync(connection, modelKey, maxId, count, state.KnownHashes)
+                : null;
+            next ??= (await LoadAsync(connection, modelKey, VectorSnapshot.Create(QuantizeInt8), 0, maxId, count, state.KnownHashes))!;
         }
         state.Snapshot = next;
         return next;
+    }
+
+    /// <summary>
+    /// Reads the vectors with <paramref name="fromId"/> &lt; id &lt;= <paramref name="maxId"/> in id order straight into a new segment of
+    /// <paramref name="current"/> (int8 or float32). Null when a hash is already in the snapshot (the caller reloads everything).
+    /// </summary>
+    private static async Task<VectorSnapshot?> LoadAsync(SqliteConnection connection, string modelKey, VectorSnapshot current, long fromId, long maxId,
+        long expected, HashSet<string> knownHashes)
+    {
+        var builder = await ReadAsync(connection, modelKey, current.Dimensions, current.Quantized, fromId, maxId, expected, knownHashes);
+        return builder is null ? null : current.Append(builder, maxId);
+    }
+
+    /// <summary>A full load of at least this many vectors reads id ranges on several connections at once.</summary>
+    internal const int ParallelLoadRows = 100_000;
+
+    /// <summary>
+    /// A full load split into id ranges read concurrently, each on its own connection (a large project's vectors are read and quantized several
+    /// times faster than on one connection). The ranges become consecutive segments. Null when the ranges cannot be planned or a hash occurs
+    /// twice (the caller then loads on one connection).
+    /// </summary>
+    private async Task<VectorSnapshot?> LoadInParallelAsync(SqliteConnection connection, string modelKey, long maxId, long count, HashSet<string> knownHashes)
+    {
+        var minId = await connection.ExecuteScalarAsync<long?>(new CommandDefinition(
+            "SELECT MIN(id) FROM kn_embeddings WHERE model_key = @modelKey", new { modelKey }));
+        if (minId is not { } first || first > maxId) return null;
+        var parts = (int)Math.Clamp(Math.Min(Environment.ProcessorCount / 2, count / (ParallelLoadRows / 2)), 1, 8);
+        if (parts < 2) return null;
+        var span = (maxId - first + 1 + parts - 1) / parts;
+        var bounds = Enumerable.Range(0, parts).Select(i => (From: first - 1 + i * span, To: Math.Min(maxId, first - 1 + (i + 1) * span))).ToList();
+        var builders = await Task.WhenAll(bounds.Select(range => Task.Run(async () =>
+        {
+            await using var own = await open!(CancellationToken.None);
+            return await ReadAsync(own, modelKey, 0, QuantizeInt8, range.From, range.To, count / parts, new HashSet<string>(StringComparer.Ordinal));
+        })));
+        var dimensions = builders.Select(b => b?.Dimensions ?? 0).FirstOrDefault(d => d > 0);
+        if (builders.Any(b => b is null || (b.Count > 0 && b.Dimensions != dimensions))) return null;
+        foreach (var builder in builders)
+        {
+            foreach (var hash in builder!.Hashes)
+            {
+                if (knownHashes.Add(hash)) continue;
+                knownHashes.Clear();
+                return null;
+            }
+        }
+        var snapshot = VectorSnapshot.Create(QuantizeInt8);
+        foreach (var builder in builders) snapshot = snapshot.Append(builder!, maxId);
+        return snapshot;
+    }
+
+    /// <summary>
+    /// Streams the vectors with <paramref name="fromId"/> &lt; id &lt;= <paramref name="toId"/> in id order into a segment builder; null when a hash
+    /// is already in <paramref name="knownHashes"/> (the hashes added so far are removed again).
+    /// </summary>
+    private static async Task<VectorSnapshot.SegmentBuilder?> ReadAsync(SqliteConnection connection, string modelKey, int dimensions, bool quantized,
+        long fromId, long toId, long expected, HashSet<string> knownHashes)
+    {
+        var maxId = toId;
+        var builder = new VectorSnapshot.SegmentBuilder(dimensions, quantized, (int)Math.Clamp(expected, 0, int.MaxValue));
+        await using var command = connection.CreateCommand();
+        command.CommandText = "SELECT text_hash, vector FROM kn_embeddings WHERE model_key = $model AND id > $from AND id <= $max ORDER BY id";
+        command.Parameters.AddWithValue("$model", modelKey);
+        command.Parameters.AddWithValue("$from", fromId);
+        command.Parameters.AddWithValue("$max", maxId);
+        await using var reader = await command.ExecuteReaderAsync();
+        var buffer = Array.Empty<byte>();
+        while (await reader.ReadAsync())
+        {
+            var hash = reader.GetString(0);
+            var length = (int)reader.GetBytes(1, 0, null, 0, 0);
+            if (buffer.Length < length) buffer = new byte[Math.Max(length, buffer.Length * 2)];
+            reader.GetBytes(1, 0, buffer, 0, length);
+            var vector = MemoryMarshal.Cast<byte, float>(buffer.AsSpan(0, length));
+            // A different vector space can never be compared: skipped defensively.
+            if (!builder.Accepts(vector.Length)) continue;
+            if (!knownHashes.Add(hash))
+            {
+                foreach (var added in builder.Hashes) knownHashes.Remove(added);
+                return null;
+            }
+            builder.Add(hash, vector);
+        }
+        return builder;
     }
 
     private sealed class ModelState
@@ -356,19 +438,28 @@ internal sealed class VectorSnapshot
     /// Top-<paramref name="limit"/> by dot product among vectors whose hash is allowed (best first): exact for float32
     /// snapshots, int8 approximations (re-ranked by the caller) for quantized ones.
     /// </summary>
-    public List<(string TextHash, float Similarity)> Search(float[] query, IReadOnlySet<string> allowedHashes, int limit)
+    public List<(string TextHash, float Similarity)> Search(float[] query, IReadOnlySet<string>? allowedHashes, int limit)
     {
-        if (Count == 0 || limit <= 0 || allowedHashes.Count == 0 || (Dimensions != 0 && Dimensions != query.Length)) return [];
-        var top = new PriorityQueue<string, float>(limit + 1);
+        if (Count == 0 || limit <= 0 || allowedHashes is { Count: 0 } || (Dimensions != 0 && Dimensions != query.Length)) return [];
         var dims = Dimensions;
         var quantizedQuery = Quantized ? new sbyte[dims] : null;
         var queryScale = quantizedQuery is null ? 1f : Quantize(query, quantizedQuery);
+        // Ranges of rows are scored in parallel, each keeping its own best `limit`, and merged; a small snapshot is one range.
+        var ranges = new List<(Segment Segment, int Start, int End)>();
         foreach (var segment in segments)
         {
-            for (var i = 0; i < segment.Hashes.Length; i++)
+            for (var start = 0; start < segment.Hashes.Length; start += SearchRangeRows)
+                ranges.Add((segment, start, Math.Min(segment.Hashes.Length, start + SearchRangeRows)));
+        }
+        var partial = new List<(string Hash, float Similarity)>[ranges.Count];
+        void Score(int r)
+        {
+            var (segment, start, end) = ranges[r];
+            var top = new PriorityQueue<string, float>(limit + 1);
+            for (var i = start; i < end; i++)
             {
                 var hash = segment.Hashes[i];
-                if (!allowedHashes.Contains(hash)) continue;
+                if (allowedHashes is not null && !allowedHashes.Contains(hash)) continue;
                 var similarity = quantizedQuery is null
                     ? TensorPrimitives.Dot(query, new ReadOnlySpan<float>(segment.Floats, i * dims, dims))
                     : DotInt8(quantizedQuery, new ReadOnlySpan<sbyte>(segment.Bytes, i * dims, dims)) * queryScale * segment.Scales![i];
@@ -379,11 +470,87 @@ internal sealed class VectorSnapshot
                     top.Enqueue(hash, similarity);
                 }
             }
+            var list = new List<(string, float)>(top.Count);
+            while (top.TryDequeue(out var hash, out var similarity)) list.Add((hash, similarity));
+            partial[r] = list;
         }
-        var results = new List<(string, float)>(top.Count);
-        while (top.TryDequeue(out var hash, out var similarity)) results.Add((hash, similarity));
-        results.Reverse();
-        return results;
+        if (ranges.Count <= 1)
+        {
+            for (var r = 0; r < ranges.Count; r++) Score(r);
+        }
+        else Parallel.For(0, ranges.Count, new ParallelOptions { MaxDegreeOfParallelism = SearchParallelism }, Score);
+        return partial.SelectMany(p => p).OrderByDescending(p => p.Similarity).ThenBy(p => p.Hash, StringComparer.Ordinal).Take(limit).ToList();
+    }
+
+    /// <summary>Rows scored per parallel range (6 to 12 MB of int8 values at 384 to 768 dimensions).</summary>
+    internal const int SearchRangeRows = 16_384;
+
+    /// <summary>Threads of one search: at most half the processors (concurrent searches and the host keep the rest).</summary>
+    private static int SearchParallelism => Math.Clamp(Environment.ProcessorCount / 2, 1, 8);
+
+    /// <summary>A snapshot with the vectors of <paramref name="builder"/> appended as a new segment (merged beyond the segment limit).</summary>
+    public VectorSnapshot Append(SegmentBuilder builder, long maxId)
+    {
+        var dimensions = Dimensions == 0 ? builder.Dimensions : Dimensions;
+        if (builder.Count == 0) return new VectorSnapshot(segments, maxId, Count, dimensions, loaded: true, Quantized);
+        var segment = builder.Build();
+        Segment[] next = segments.Length + 1 > MaxSegmentsBeforeMerge ? [Segment.Merge([.. segments, segment], dimensions)] : [.. segments, segment];
+        return new VectorSnapshot(next, maxId, Count + builder.Count, dimensions, loaded: true, Quantized);
+    }
+
+    /// <summary>Collects streamed vectors of one segment, quantized (int8) or as float32, in arrays grown as needed.</summary>
+    internal sealed class SegmentBuilder(int dimensions, bool quantized, int expected)
+    {
+        private readonly List<string> hashes = new(Math.Clamp(expected, 0, 1 << 22));
+        private sbyte[] bytes = [];
+        private float[] floats = [];
+        private float[] scales = [];
+        private int capacity;
+
+        public int Dimensions { get; private set; } = dimensions;
+        public int Count => hashes.Count;
+        public IReadOnlyList<string> Hashes => hashes;
+
+        /// <summary>Whether a vector of this length belongs to the segment's vector space (the first vector sets it).</summary>
+        public bool Accepts(int length)
+        {
+            if (Dimensions == 0 && length > 0) Dimensions = length;
+            return length > 0 && length == Dimensions;
+        }
+
+        public void Add(string hash, ReadOnlySpan<float> vector)
+        {
+            var index = hashes.Count;
+            if (index == capacity) Grow(Math.Max(index + 1, Math.Max(capacity == 0 ? expected : 0, capacity * 2)));
+            if (quantized) scales[index] = Quantize(vector, bytes.AsSpan(index * Dimensions, Dimensions));
+            else vector.CopyTo(floats.AsSpan(index * Dimensions, Dimensions));
+            hashes.Add(hash);
+        }
+
+        private void Grow(int rows)
+        {
+            rows = Math.Max(rows, 16);
+            if (quantized)
+            {
+                Array.Resize(ref bytes, rows * Dimensions);
+                Array.Resize(ref scales, rows);
+            }
+            else Array.Resize(ref floats, rows * Dimensions);
+            capacity = rows;
+        }
+
+        public Segment Build()
+        {
+            var count = hashes.Count;
+            if (quantized)
+            {
+                if (bytes.Length != count * Dimensions) Array.Resize(ref bytes, count * Dimensions);
+                if (scales.Length != count) Array.Resize(ref scales, count);
+                return new Segment([.. hashes], null, bytes, scales);
+            }
+            if (floats.Length != count * Dimensions) Array.Resize(ref floats, count * Dimensions);
+            return new Segment([.. hashes], floats, null, null);
+        }
     }
 
     /// <summary>Symmetric int8 quantization (±127); returns the scale (value ≈ scale × int8). A zero vector gets scale 0.</summary>
@@ -424,7 +591,7 @@ internal sealed class VectorSnapshot
         return sum;
     }
 
-    private sealed class Segment(string[] hashes, float[]? floats, sbyte[]? bytes, float[]? scales)
+    internal sealed class Segment(string[] hashes, float[]? floats, sbyte[]? bytes, float[]? scales)
     {
         public string[] Hashes { get; } = hashes;
         public float[]? Floats { get; } = floats;

@@ -209,10 +209,11 @@
   <data name="Dismiss_a_proposed_memory_c8b9187c" xml:space="preserve"><value>تجاهل ملاحظة ذاكرة مقترحة (لا يُخزَّن شيء).</value></data>
   <data name="Distinguishes_approved_central_knowledge_4aaa2148" xml:space="preserve"><value>يميّز المعرفة المعتمدة/المركزية من نسخ العمل المحلية للمطورين.</value></data>
   <data name="Document_id_documentId_in_dfb340a2" xml:space="preserve"><value>معرّف المستند (documentId في نتائج البحث).</value></data>
-  <data name="Document_kinds_to_include_ed79b64a" xml:space="preserve"><value>أنواع المستندات المراد تضمينها (كرّر المعلمة لعدة أنواع)، مثل markdown وcsharp وsql وtypescript وyaml.</value></data>
+  <data name="Document_kinds_to_include_8230d32b" xml:space="preserve"><value>أنواع المستندات المراد تضمينها (كرّر المعلمة لعدة أنواع)، مثل markdown وcsharp وsql وtypescript وyaml، أو مجموعة: documentation (docs) وcode وschema وconfiguration. يُحدَّد النوع من الملف نفسه، حتى في المجلدات المفهرسة بوصفها مجلدات للكود البرمجي.</value></data>
   <data name="Document_path_source_relative_4f915492" xml:space="preserve"><value>مسار المستند: source/relative/path أو relative/path داخل المشروع.</value></data>
   <data name="Documentation_folder_indexed_every_8c3225f4" xml:space="preserve"><value>مجلد توثيق، يُفهرَس كل ساعة</value></data>
   <data name="Documentation_hierarchy_with_missing_c9410e4f" xml:space="preserve"><value>التسلسل الهرمي للتوثيق مع اكتشاف العناصر الأصل المفقودة/الملتبسة.</value></data>
+  <data name="Documentation_of_every_format_820b9571" xml:space="preserve"><value>التوثيق بجميع صيغه (markdown وtext وhtml وsvg وmermaid)</value></data>
   <data name="Documentation_only_4ef8be60" xml:space="preserve"><value>التوثيق فقط</value></data>
   <data name="Documented_features_255ae4e3" xml:space="preserve"><value>الميزات الموثَّقة</value></data>
   <data name="Documents_per_page_at_80c974fa" xml:space="preserve"><value>عدد المستندات في الصفحة (500 كحد أقصى).</value></data>
@@ -598,6 +599,7 @@
   <data name="Run_every_reference_query_b8f7819d" xml:space="preserve"><value>تشغيل كل استعلام مرجعي على الفهرس الحي (أفضل 10) وتخزين الترتيب وزمن الاستجابة.</value></data>
   <data name="Running_paused_resumable_failed_d2e4a3e3" xml:space="preserve"><value>التنزيلات الجارية، والمتوقفة مؤقتًا (القابلة للاستئناف)، والفاشلة، والمكتملة.</value></data>
   <data name="SHA_256_hex_of_8b4d4817" xml:space="preserve"><value>SHA-256 (بالنظام الست عشري) للتجميع الرئيسي للمكوّن الإضافي.</value></data>
+  <data name="Source_code_of_every_4f57fb62" xml:space="preserve"><value>الكود البرمجي بجميع اللغات باستثناء SQL</value></data>
   <data name="SQL_scripts_and_schemas_86580ce8" xml:space="preserve"><value>نصوص SQL البرمجية والمخططات</value></data>
   <data name="SQLite_file_6531212d" xml:space="preserve"><value>ملف SQLite</value></data>
   <data name="Same_parameters_as_the_5263a085" xml:space="preserve"><value>المعلمات نفسها التي يستخدمها العرض؛ وتصبح المجموعات رسومًا فرعية. الأسهم المصمتة: متحقَّق منه/موثَّق؛ المنقَّطة: مستنتَج؛ '?': غير معروف.</value></data>

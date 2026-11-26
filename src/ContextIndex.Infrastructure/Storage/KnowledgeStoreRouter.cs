@@ -604,6 +604,14 @@ public sealed partial class KnowledgeStoreRouter(
         return Merge(lists.Select(l => ("cosine", (IReadOnlyList<ChunkScore>)l.Result.Select(h => Encode(l.Group.Slot, h)).ToList())).ToList(), request.Limit);
     }
 
+    public async Task PrepareVectorSearchAsync(VectorSearchRequest request, CancellationToken cancellationToken) =>
+        await FanOutAsync(request.Filter.ProjectIds, request.Failures,
+            async (store, group, ct) =>
+            {
+                await store.PrepareVectorSearchAsync(request with { Filter = request.Filter with { ProjectIds = group.Projects }, Failures = null }, ct);
+                return true;
+            }, cancellationToken);
+
     private static ChunkScore Encode(int slot, ChunkScore hit) =>
         slot == 0 ? hit : hit with { ChunkId = KnowledgeIds.Encode(slot, hit.ChunkId), DocumentId = KnowledgeIds.Encode(slot, hit.DocumentId) };
 
@@ -714,8 +722,15 @@ public sealed partial class KnowledgeStoreRouter(
                 selective && group.Database is not null && !await digests.MayContainAsync(group.Slot, store, query.Keys, query.ExactName, ct)
                     ? [] : await store.FindEntitiesAsync(window with { ProjectIds = group.Projects }, ct),
             cancellationToken, selective ? g => g.Database is not null && digests.CertainlyAbsent(g.Slot, query.Keys, query.ExactName) : null);
-        return results.SelectMany(r => r.Result.Select(e => Encode(r.Group.Slot, e)))
-            .OrderBy(e => e.Certainty).ThenBy(e => e.Key, StringComparer.Ordinal).ThenBy(e => e.Id)
+        var merged = results.SelectMany(r => r.Result.Select(e => Encode(r.Group.Slot, e)));
+        if (query.RankByName && (query.ExactName ?? query.NameContains) is { Length: > 0 } term)
+        {
+            // The stores' rank order (EntityNameRanking), merged across databases; a key-only match ranks last.
+            return merged.OrderBy(e => EntityNameRanking.MatchTier(e.Name, term)).ThenBy(e => EntityNameRanking.KindTier(e.Kind))
+                .ThenBy(e => e.Name.Length).ThenBy(e => e.Certainty).ThenBy(e => e.Key, StringComparer.Ordinal).ThenBy(e => e.Id)
+                .Skip(query.Offset).Take(query.Limit).ToList();
+        }
+        return merged.OrderBy(e => e.Certainty).ThenBy(e => e.Key, StringComparer.Ordinal).ThenBy(e => e.Id)
             .Skip(query.Offset).Take(query.Limit).ToList();
     }
 

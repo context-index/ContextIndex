@@ -1123,14 +1123,20 @@ public sealed partial class PostgresKnowledgeStore : IKnowledgeStore, IKeywordCo
 
     public async Task<DocumentRecord?> FindDocumentByPathAsync(string projectId, string path, bool includeContent, CancellationToken cancellationToken)
     {
-        // Accept "source/relative/path" or a plain relative path (if unique within the project).
+        // Accept "source/relative/path" or a plain relative path (if unique within the project). Two lookups on the (project, path) index:
+        // an OR of both forms made the database read every document of the project (seconds on a large one with a cold cache).
+        var slash = path.IndexOf('/', StringComparison.Ordinal);
+        var (source, rest) = slash > 0 ? (path[..slash], path[(slash + 1)..]) : ((string?)null, (string?)null);
         await using var connection = await dataSource.OpenConnectionAsync(cancellationToken);
         var rows = (await connection.QueryAsync<KnowledgeRows.DocumentRow>(new CommandDefinition(
             $"""
             SELECT {DocumentColumns}{(includeContent ? ", d.content AS Content" : "")} FROM kn_documents d
-            WHERE d.project_id = @projectId AND (d.path = @path OR (d.source_name || '/' || d.path) = @path)
+            WHERE d.project_id = @projectId AND d.path = @path
+            UNION ALL
+            SELECT {DocumentColumns}{(includeContent ? ", d.content AS Content" : "")} FROM kn_documents d
+            WHERE d.project_id = @projectId AND d.path = @rest AND d.source_name = @source
             LIMIT 2
-            """, new { projectId, path }, cancellationToken: cancellationToken))).ToList();
+            """, new { projectId, path, source, rest }, cancellationToken: cancellationToken))).ToList();
         return rows.Count == 1 ? rows[0].ToRecord() : rows.FirstOrDefault(r => r.SourceName + "/" + r.Path == path)?.ToRecord();
     }
 
@@ -1155,6 +1161,9 @@ public sealed partial class PostgresKnowledgeStore : IKnowledgeStore, IKeywordCo
     {
         if (query.ProjectIds.Count == 0) return [];
         await using var connection = await dataSource.OpenConnectionAsync(cancellationToken);
+        var ranked = query.RankByName && (!string.IsNullOrEmpty(query.ExactName) || !string.IsNullOrEmpty(query.NameContains)) && query.Keys is not { Count: > 0 }
+                     && query.DocumentId is null && query.ContainerKey is null && query.Evidence is not { IsEmpty: false };
+        if (ranked) return await FindRankedAsync(connection, query, cancellationToken);
         await using var command = new NpgsqlCommand { Connection = connection };
         var sql = new StringBuilder($"SELECT {EntityColumns} FROM kn_entities e JOIN kn_documents d ON d.id = e.document_id WHERE e.project_id = ANY(@projects)");
         Add(command, "projects", query.ProjectIds.ToArray());
@@ -1163,8 +1172,11 @@ public sealed partial class PostgresKnowledgeStore : IKnowledgeStore, IKeywordCo
         if (!string.IsNullOrEmpty(query.ExactName)) { sql.Append(" AND e.name_lower = @exact"); Add(command, "exact", query.ExactName.ToLowerInvariant()); }
         if (!string.IsNullOrEmpty(query.NameContains))
         {
-            // SQLite LIKE is case-insensitive; ILIKE keeps the key match case-insensitive here as well.
-            sql.Append(@" AND (e.name_lower LIKE @contains ESCAPE '\' OR e.key ILIKE @contains ESCAPE '\')");
+            // SQLite LIKE is case-insensitive; ILIKE keeps the key match case-insensitive here as well. A name-only match can use the
+            // trigram index of knowledge schema version 4 (when pg_trgm is available).
+            sql.Append(query.NameContainsMatchesKeys
+                ? @" AND (e.name_lower LIKE @contains ESCAPE '\' OR e.key ILIKE @contains ESCAPE '\')"
+                : @" AND e.name_lower LIKE @contains ESCAPE '\'");
             Add(command, "contains", "%" + EscapeLike(query.NameContains.ToLowerInvariant()) + "%");
         }
         if (query.DocumentId is { } documentId) { sql.Append(" AND e.document_id = @document"); Add(command, "document", documentId); }
@@ -1175,6 +1187,52 @@ public sealed partial class PostgresKnowledgeStore : IKnowledgeStore, IKeywordCo
         Add(command, "offset", Math.Max(0, query.Offset));
         command.CommandText = sql.ToString();
         return (await ReadAsync<KnowledgeRows.EntityRow>(command, cancellationToken)).Select(r => r.ToRecord()).ToList();
+    }
+
+    /// <summary>
+    /// <see cref="EntityQuery.RankByName"/> (the same order as the SQLite store): the page of ids in rank order (name match, definitions
+    /// before members, shorter names, certainty), then the rows of that page with their documents.
+    /// </summary>
+    private static async Task<IReadOnlyList<EntityRecord>> FindRankedAsync(NpgsqlConnection connection, EntityQuery query, CancellationToken cancellationToken)
+    {
+        var exact = !string.IsNullOrEmpty(query.ExactName);
+        var term = (exact ? query.ExactName! : query.NameContains!).ToLowerInvariant();
+        var ids = new List<long>();
+        await using (var command = new NpgsqlCommand { Connection = connection })
+        {
+            Add(command, "projects", query.ProjectIds.ToArray());
+            Add(command, "term", term);
+            var kinds = "";
+            if (query.Kinds is { Count: > 0 }) { kinds = " AND e.kind = ANY(@kinds)"; Add(command, "kinds", query.Kinds.ToArray()); }
+            var kindTier = EntityNameRanking.KindTierSql("e.kind");
+            string sql;
+            if (exact)
+            {
+                sql = $"SELECT e.id, 0 AS tier, {kindTier} AS kt, length(e.name_lower) AS len, e.certainty FROM kn_entities e " +
+                      $"WHERE e.name_lower = @term AND e.project_id = ANY(@projects){kinds}";
+            }
+            else
+            {
+                Add(command, "contains", "%" + EscapeLike(term) + "%");
+                sql = "SELECT e.id, CASE WHEN e.name_lower = @term THEN 0 WHEN left(e.name_lower, length(@term)) = @term THEN 1 ELSE 2 END AS tier, " +
+                      $"{kindTier} AS kt, length(e.name_lower) AS len, e.certainty FROM kn_entities e " +
+                      $@"WHERE e.name_lower LIKE @contains ESCAPE '\' AND e.project_id = ANY(@projects){kinds}";
+                if (query.NameContainsMatchesKeys)
+                    sql += $" UNION ALL SELECT e.id, 3, {kindTier}, length(e.name_lower), e.certainty FROM kn_entities e " +
+                           $@"WHERE e.key ILIKE @contains ESCAPE '\' AND e.name_lower NOT LIKE @contains ESCAPE '\' AND e.project_id = ANY(@projects){kinds}";
+            }
+            command.CommandText = $"SELECT id FROM ({sql}) r ORDER BY tier, kt, len, certainty, id LIMIT @limit OFFSET @offset";
+            Add(command, "limit", Math.Clamp(query.Limit, 1, 20000));
+            Add(command, "offset", Math.Max(0, query.Offset));
+            await using var reader = await command.ExecuteReaderAsync(cancellationToken);
+            while (await reader.ReadAsync(cancellationToken)) ids.Add(reader.GetInt64(0));
+        }
+        if (ids.Count == 0) return [];
+        await using var rows = new NpgsqlCommand($"SELECT {EntityColumns} FROM kn_entities e JOIN kn_documents d ON d.id = e.document_id WHERE e.id = ANY(@ids)", connection);
+        Add(rows, "ids", ids.ToArray());
+        var position = new Dictionary<long, int>(ids.Count);
+        for (var i = 0; i < ids.Count; i++) position[ids[i]] = i;
+        return (await ReadAsync<KnowledgeRows.EntityRow>(rows, cancellationToken)).Select(r => r.ToRecord()).OrderBy(r => position[r.Id]).ToList();
     }
 
     public async Task<IReadOnlyList<RelationRecord>> GetRelationsAsync(RelationQuery query, CancellationToken cancellationToken)

@@ -102,9 +102,14 @@ public static partial class ApiParameterCatalog
         },
         new()
         {
-            Name = "kind", Description = "Document kinds to include (repeat for several), for example markdown, csharp, sql, typescript, yaml.",
-            Values = [new("markdown", "Markdown documentation"), new("csharp", "C# source files"), new("sql", "SQL scripts and schemas"), new("typescript", "TypeScript source files")],
-            Examples = [new("docs", "Documentation only", new[] { "markdown" }), new("code", "C# and SQL", new[] { "csharp", "sql" })],
+            Name = "kind",
+            Description = "Document kinds to include (repeat for several), for example markdown, csharp, sql, typescript, yaml, or a group: documentation (docs), code, schema, configuration. The kind comes from the file, also in folders indexed as code.",
+            Values =
+            [
+                new("documentation", "Documentation of every format (markdown, text, html, svg, mermaid)"), new("code", "Source code of every language except SQL"),
+                new("markdown", "Markdown documentation"), new("csharp", "C# source files"), new("sql", "SQL scripts and schemas"), new("typescript", "TypeScript source files"),
+            ],
+            Examples = [new("docs", "Documentation only", new[] { "documentation" }), new("code", "C# and SQL", new[] { "csharp", "sql" })],
         },
         new()
         {

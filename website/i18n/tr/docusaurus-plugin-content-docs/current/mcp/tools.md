@@ -160,7 +160,7 @@ yöneticilerin sistem ayarlarıdır (bkz. [Ayarlar](../administration/settings.m
 | `mode` | string | `hybrid` | `hybrid`, `keyword` veya `semantic`. |
 | `page` | integer | `1` | 1 tabanlı. |
 | `pageSize` | integer | `10` | 1–50 aralığıyla sınırlandırılır (yapılandırılmış üst sınır). |
-| `documentKinds` | string[] | – | Örneğin `markdown`, `text`, `csharp`, `sql`, `dart`, `html`, `svg`, `mermaid`. |
+| `documentKinds` | string[] | – | `markdown`, `text`, `html`, `csharp`, `sql`, `typescript`, `yaml` gibi belge türleri veya bir grup: `documentation` (ayrıca `docs`: Markdown, metin, HTML, SVG, Mermaid), `code` (SQL dışındaki tüm programlama dilleri), `schema` (`sql`), `configuration` (ayrıca `config`). Büyük/küçük harfe duyarsız. Tür klasörden değil dosyadan gelir: kod olarak dizinlenen bir klasördeki Markdown dosyası `markdown` türündedir ve `documentation` grubuna aittir. |
 | `branch` | string | – | Yalnızca bu Git dalından dizinlenen belgeler. |
 | `pathPrefix` | string | – | Yalnızca bu önekle başlayan yollar (`docs/` veya `source/docs/`; ters eğik çizgiler kabul edilir). |
 | `includeLinkedProjects` | boolean | `false` | Seçili projelerden bağlantı verilen projelerde de arama yapın. |
@@ -269,7 +269,7 @@ hierarchy derived from heading numbering and document structure. It is not a cod
 
 | Bağımsız değişken | Tür | Varsayılan | Kurallar |
 |---|---|---|---|
-| `name` | string | **zorunlu** | Bir ad veya adın bir kısmı (büyük/küçük harfe duyarsız). |
+| `name` | string | **zorunlu** | Bir ad veya adın bir kısmı (büyük/küçük harfe duyarsız). Yalın bir ad (`Dictionary`, `TryInsert`) varlık adlarıyla eşleşir; `.`, `:` veya `/` içeren nitelikli bir ad (`Collections.Generic.Dictionary`, `sales.orders`, `table:sales.orders`) varlık anahtarlarıyla da eşleşir, örneğin eşleşen bir türün üyeleriyle. |
 | `kinds` | string[] | tümü | Örneğin `table`, `view`, `trigger`, `procedure`, `class`, `interface`, `method`, `endpoint`, `feature`, `service`. |
 | `projectIds` | string[] | okunabilen tüm projeler | |
 | `exact` | boolean | `false` | Tam, büyük/küçük harfe duyarsız ad eşleşmesi. |
@@ -277,7 +277,19 @@ hierarchy derived from heading numbering and document structure. It is not a cod
 | `pageSize` | integer | `25` | 1–100 aralığıyla sınırlandırılır. |
 | `branch`, `approvedOnly`, `committedOnly` | | | Bkz. [Kanıt filtreleri](#common-filters). |
 
-**Sonuç.** `page`, `pageSize`, `hasMore` ve `entities[]` (varlık özetleri). Tam ad eşleşmeleri önce gelir, ardından türe (uygulama, özellik, hizmet, modül, uç nokta, sınıflar … tablolar, sütunlar … belgeler) ve ada göre sıralanır. Eşleşme bulunmadığında hata yerine boş bir liste döndürülür.
+**Sonuç.** `page`, `pageSize`, `hasMore` ve `entities[]` (varlık özetleri). Eşleşme bulunmadığında hata yerine boş bir liste döndürülür. Sıralama:
+
+1. Adın nasıl eşleştiği: önce aynı ad, sonra onunla başlayan adlar, sonra onu içeren adlar (ardından, nitelikli adlarda, yalnızca
+   anahtarda eşleşenler).
+2. Adlandırılmış öğelerin tanımları (uygulamalar, hizmetler, modüller, uç noktalar, türler, tablolar, görünümler, yordamlar) üyelerden
+   (metotlar, oluşturucular, özellikler, alanlar, sütunlar) önce gelir; belgeler ve bölümler en sondadır.
+3. Tam yazım (`Span`, `span` adlı bir alandan önce gelir).
+4. Tanımın yeri, yola göre: gerçekleştirim; üretilmiş koddan (`*.g.cs`, `*.Designer.cs`, `*.pb.go`, `generated/`), başvuru derlemesi
+   kaynaklarından (bir `ref/` klasörü), örneklerden (`samples/`, `examples/`, `benchmarks/`) ve testlerden önce gelir.
+5. Görünürlük (public, internal ve private'tan önce), kesinlik, daha kısa ad, ardından tür ve ad.
+
+Birden çok dosyada tanımlanan bir varlık (bir başvuru derlemesi kaynağında bildirilip `src/` içinde gerçekleştirilen bir tür, kısmi bir
+sınıf) tek bir giriştir; `primaryLocation` değeri en güçlü tanımdır ve eşit kesinlikteki tanımlar arasında gerçekleştirimdir.
 
 ## get_entity_relationships {#get_entity_relationships}
 
