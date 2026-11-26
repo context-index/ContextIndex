@@ -4849,7 +4849,9 @@
   <data name="UnlockUser" xml:space="preserve"><value>Entsperren</value></data>
   <data name="UnlockNamed" xml:space="preserve"><value>{0} entsperren</value></data>
   <data name="UserUnlocked" xml:space="preserve"><value>{0} wurde entsperrt und kann sich wieder anmelden.</value></data>
-  <data name="CliOnPathHint" xml:space="preserve"><value>Neben diesem Server wurde keine CLI gefunden, daher rufen die Befehle contextindex aus dem PATH auf. Installiere die CLI als .NET-Tool (die ContextIndex.Cli-Pakete des Release, siehe DEPLOYMENT.md) oder ersetze contextindex durch den Pfad von cli/contextindex aus dem Release-Archiv.</value></data>
+  <data name="CliOnPathHint" xml:space="preserve"><value>Neben diesem Server wurde keine CLI gefunden, daher rufen die Befehle contextindex aus dem PATH auf. Der Befehl muss im PATH deines Terminals und deines Coding-Agenten liegen: Installiere die CLI als .NET-Tool oder füge den Ordner cli des Release-Archivs zum PATH hinzu.</value></data>
+  <data name="CliPathHint" xml:space="preserve"><value>Coding-Agenten starten die CLI über diesen vollständigen Pfad. Damit du contextindex im Terminal eingeben kannst, füge den Ordner der CLI zum PATH hinzu.</value></data>
+  <data name="CliInstallDocsLink" xml:space="preserve"><value>Die CLI installieren</value></data>
   <data name="Svc_PgTooManyClients" xml:space="preserve"><value>Der Server {0} nimmt keine weitere Verbindung an: Das Verbindungslimit des Servers (max_connections) oder dieser Rolle (CONNECTION LIMIT) ist erreicht. Schliesse ungenutzte Verbindungen oder erhöhe das Limit und teste dann erneut.</value></data>
   <data name="Svc_PgNotAcceptingConnections" xml:space="preserve"><value>Der Server {0} nimmt gerade keine Verbindungen an (er startet, fährt herunter oder stellt sich wieder her). Teste gleich noch einmal.</value></data>
   <data name="Svc_PgCannotConnect" xml:space="preserve"><value>Verbindung zu {0} nicht möglich. Prüfe Hostname, Port, Firewall und ob PostgreSQL auf dieser Adresse lauscht.</value></data>

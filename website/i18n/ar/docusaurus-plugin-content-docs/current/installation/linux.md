@@ -62,6 +62,9 @@ ln -sf ~/.local/opt/contextindex-<version>-linux-x64/cli/contextindex ~/.local/b
 contextindex info
 ```
 
+لإتاحة الأمر لجميع الحسابات، أو عندما لا يكون `~/.local/bin` ضمن `PATH` أو تظهر الرسالة *command not found*، راجع
+[تثبيت CLI](../cli/install.md#linux).
+
 ### البدء عند تسجيل الدخول (خدمة مستخدم systemd) {#start-at-sign-in-systemd-user-service}
 
 ```ini title="~/.config/systemd/user/contextindex.service"

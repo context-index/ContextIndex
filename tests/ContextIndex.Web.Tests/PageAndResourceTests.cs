@@ -68,6 +68,10 @@ public sealed partial class PageAndResourceTests : IAsyncDisposable
 
         Assert.Equal(cli, One(cut, "[data-testid=cli-command] code").TextContent);
         Assert.Empty(All(cut, "[data-testid=cli-on-path]"));
+        // The PATH hint is still there (typing contextindex in a terminal needs the PATH), with the link to "Installing the CLI".
+        Assert.Equal("developers.local.cli-path-hint", One(cut, "[data-testid=cli-path-hint]").GetAttribute("data-ui-id"));
+        Assert.Contains("PATH", One(cut, "[data-testid=cli-path-hint]").TextContent, StringComparison.Ordinal);
+        Assert.Equal(DocumentationOptions.DefaultBaseUrl + "docs/cli/install", One(cut, "[data-testid=cli-install-docs]").GetAttribute("href"));
         // The path contains spaces: quoted in shell commands.
         Assert.Contains(All(cut, ".ci-codeblock code"), c => c.TextContent.EndsWith($"-- \"{cli}\" mcp", StringComparison.Ordinal));
         All(cut, "[role=radio]").First(b => b.TextContent.Trim() == "Codex CLI").Click();
@@ -89,8 +93,29 @@ public sealed partial class PageAndResourceTests : IAsyncDisposable
         var cut = context.Render<DevelopersPage>();
 
         Assert.Equal("contextindex", One(cut, "[data-testid=cli-command] code").TextContent);
-        Assert.Contains("DEPLOYMENT.md", One(cut, "[data-testid=cli-on-path]").TextContent, StringComparison.Ordinal);
+        Assert.Contains("PATH", One(cut, "[data-testid=cli-on-path]").TextContent, StringComparison.Ordinal);
+        Assert.DoesNotContain("DEPLOYMENT.md", One(cut, "[data-testid=cli-on-path]").TextContent, StringComparison.Ordinal);
+        var docs = One(cut, "[data-testid=cli-install-docs]");
+        Assert.Equal(DocumentationOptions.DefaultBaseUrl + "docs/cli/install", docs.GetAttribute("href"));
+        Assert.Equal("_blank", docs.GetAttribute("target"));
         Assert.Contains(All(cut, ".ci-codeblock code"), c => c.TextContent.EndsWith(" -- contextindex mcp", StringComparison.Ordinal));
+    }
+
+    /// <summary>Without a documentation address (ContextIndex:Documentation:BaseUrl empty) the PATH hint has no link.</summary>
+    [Fact]
+    public void DevelopersPage_cli_path_hint_has_no_link_without_a_documentation_address()
+    {
+        var web = Directory.CreateDirectory(Path.Combine(dataDirectory, "web")).FullName;
+        context.Services.AddSingleton(new ContextIndexOptions { Documentation = new DocumentationOptions { BaseUrl = "" } });
+        context.Services.AddSingleton(new DataPaths(dataDirectory));
+        context.Services.AddSingleton(new CliInstallation(web, OperatingSystem.IsWindows()));
+        context.ComponentFactories.AddStub<McpCredentialsPanel>();
+        context.Services.GetRequiredService<NavigationManager>().NavigateTo("http://localhost/developers");
+
+        var cut = context.Render<DevelopersPage>();
+
+        Assert.NotNull(cut.Nodes.QuerySelector("[data-testid=cli-on-path]"));
+        Assert.Empty(All(cut, "[data-testid=cli-install-docs]"));
     }
 
     [Theory]

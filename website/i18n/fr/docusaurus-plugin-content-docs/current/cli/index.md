@@ -83,6 +83,8 @@ plateformes (par exemple `win-arm64` ou Alpine/musl) ne disposent d'aucun paquet
 
 Les agents de programmation lancent eux-mêmes `contextindex mcp`. Indiquez-leur le chemin complet de l'exécutable ou ajoutez le dossier `cli` de
 l'installation au `PATH`, afin que la simple commande `contextindex` fonctionne dans tous les interpréteurs de commandes.
+[Installer la CLI](./install.md) explique comment procéder sous Windows, Linux, macOS et dans Docker, et que faire lorsque la commande n'est
+*pas reconnue*.
 
 :::
 

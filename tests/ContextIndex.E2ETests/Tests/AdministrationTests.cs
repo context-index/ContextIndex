@@ -354,6 +354,12 @@ public sealed class AdministrationTests(AdministrationServerFixture fixture, Pla
     {
         await Context.GrantPermissionsAsync(["clipboard-read", "clipboard-write"]);
         await GotoAsync("/developers");
+        // The local tab (default): the CLI must be on the PATH, with the link to "Installing the CLI" of the docs site in a new tab.
+        var pathHint = Page.Locator("[data-ui-id='developers.local.cli-path-hint']");
+        await Expect(pathHint).ToContainTextAsync("PATH");
+        var installDocs = pathHint.GetByRole(AriaRole.Link, new() { NameRegex = new Regex("^Installing the CLI") });
+        await Expect(installDocs).ToHaveAttributeAsync("href", new Regex("/docs/cli/install$"));
+        await Expect(installDocs).ToHaveAttributeAsync("target", "_blank");
         var mcpUrl = Server.BaseUrl + "/mcp";
         // The remote (HTTP) tab shows this host's MCP endpoint.
         await Page.GetByRole(AriaRole.Tab, new() { Name = "Remote · HTTP" }).ClickAsync();

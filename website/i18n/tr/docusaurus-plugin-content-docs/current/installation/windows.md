@@ -85,6 +85,8 @@ contextindex info
 
 `contextindex info` komutu sürümü, veri dizinini, veritabanını ve kurulu modelleri JSON olarak yazdırır. Bir yükseltmeden sonra
 `PATH` girdisini yeni klasöre göre değiştirin (veya MCP yapılandırmanızda mutlak yolu kullanın).
+PowerShell yerine ayarlar iletişim kutusunu kullanma ve `contextindex` komutu *not recognized* hatası verdiğinde yapılacaklar:
+[CLI'yi kurma](../cli/install.md#windows).
 
 ## 5. Oturum açıldığında otomatik başlatın {#5-start-automatically-at-sign-in}
 

@@ -62,6 +62,9 @@ ln -sf ~/.local/opt/contextindex-<version>-linux-x64/cli/contextindex ~/.local/b
 contextindex info
 ```
 
+Όταν το `~/.local/bin` δεν βρίσκεται στο `PATH`, για σύνδεσμο για όλους τους λογαριασμούς και για το σφάλμα *command not found*, δείτε
+[Εγκατάσταση του CLI](../cli/install.md#linux).
+
 ### Εκκίνηση κατά τη σύνδεση (υπηρεσία χρήστη systemd) {#start-at-sign-in-systemd-user-service}
 
 ```ini title="~/.config/systemd/user/contextindex.service"

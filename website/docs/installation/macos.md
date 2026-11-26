@@ -75,6 +75,8 @@ ln -sf ~/Applications/ContextIndex/contextindex-<version>-osx-arm64/cli/contexti
 contextindex info
 ```
 
+More, also for apps started from the Dock and for *command not found*: [Installing the CLI](../cli/install.md#macos).
+
 ## 4. Start at login (launchd) {#4-start-at-login-launchd}
 
 ContextIndex has no menu bar item and no login item of its own. A launch agent starts it when you log in and restarts it if it stops.
