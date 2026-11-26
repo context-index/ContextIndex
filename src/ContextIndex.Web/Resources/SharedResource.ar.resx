@@ -6026,7 +6026,7 @@
   <data name="ApiKeyAccessWrite" xml:space="preserve"><value>قراءة وكتابة</value></data>
   <data name="ApiKeyAccessAdmin" xml:space="preserve"><value>الإدارة</value></data>
   <data name="ApiKeyAccessHint" xml:space="preserve"><value>الكتابة: إدارة مشاريعك والفهرسة والمحادثة وإعدادات الإشعارات عبر واجهة HTTP البرمجية. الإدارة: إضافةً إلى ذلك كل ما يقوم به المسؤول، لجميع المشاريع. لا تعمل أيٌّ منهما عبر MCP، ولا تستطيع أيٌّ منهما تغيير كلمة المرور أو طرق تسجيل الدخول.</value></data>
-  <data name="Svc_ApiKeyScopeUnknown" xml:space="preserve"><value>نطاق غير معروف: استخدم read أو write أو admin.</value></data>
+  <data name="Svc_ApiKeyScopeUnknown" xml:space="preserve"><value>نطاق غير معروف: استخدم read أو write أو admin أو mcp:write.</value></data>
   <data name="Svc_ApiKeyScopeExceedsCaller" xml:space="preserve"><value>لا يمكن لمفتاح API إنشاء مفتاح بنطاقات أكثر مما يملكه هو نفسه.</value></data>
   <data name="Svc_ApiKeyAdminScopeNeedsAdministrator" xml:space="preserve"><value>لا يمكن أن يحمل نطاق admin إلا مفاتيح المسؤولين.</value></data>
   <data name="Svc_ApiKeyAdminScopeAllProjects" xml:space="preserve"><value>لا يمكن قصر المفاتيح ذات نطاق admin على مشاريع بعينها.</value></data>

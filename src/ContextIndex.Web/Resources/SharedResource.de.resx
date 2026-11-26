@@ -6026,7 +6026,7 @@
   <data name="ApiKeyAccessWrite" xml:space="preserve"><value>Lesen und schreiben</value></data>
   <data name="ApiKeyAccessAdmin" xml:space="preserve"><value>Administration</value></data>
   <data name="ApiKeyAccessHint" xml:space="preserve"><value>Schreiben: deine Projektverwaltung, Indexierung, Chat und Benachrichtigungseinstellungen über die HTTP-API. Administration: zusätzlich alles, was ein Administrator tut, für alle Projekte. Beides gilt nicht über MCP und kann weder dein Passwort noch deine Anmeldemethoden ändern.</value></data>
-  <data name="Svc_ApiKeyScopeUnknown" xml:space="preserve"><value>Unbekannter Bereich: verwende read, write oder admin.</value></data>
+  <data name="Svc_ApiKeyScopeUnknown" xml:space="preserve"><value>Unbekannter Bereich: verwende read, write, admin oder mcp:write.</value></data>
   <data name="Svc_ApiKeyScopeExceedsCaller" xml:space="preserve"><value>Ein API-Schlüssel kann keinen Schlüssel mit mehr Bereichen erstellen, als er selbst hat.</value></data>
   <data name="Svc_ApiKeyAdminScopeNeedsAdministrator" xml:space="preserve"><value>Nur Schlüssel von Administratoren können den Bereich admin haben.</value></data>
   <data name="Svc_ApiKeyAdminScopeAllProjects" xml:space="preserve"><value>Schlüssel mit dem Bereich admin können nicht auf Projekte beschränkt werden.</value></data>

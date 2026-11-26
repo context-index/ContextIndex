@@ -6026,7 +6026,7 @@
   <data name="ApiKeyAccessWrite" xml:space="preserve"><value>Okuma ve yazma</value></data>
   <data name="ApiKeyAccessAdmin" xml:space="preserve"><value>Yönetim</value></data>
   <data name="ApiKeyAccessHint" xml:space="preserve"><value>Yazma: HTTP API üzerinden proje yönetiminiz, dizinleme, sohbet ve bildirim ayarlarınız. Yönetim: buna ek olarak bir yöneticinin yaptığı her şey, tüm projeler için. İkisi de MCP üzerinden çalışmaz ve parolanızı ya da oturum açma yöntemlerinizi değiştiremez.</value></data>
-  <data name="Svc_ApiKeyScopeUnknown" xml:space="preserve"><value>Bilinmeyen kapsam: read, write veya admin kullanın.</value></data>
+  <data name="Svc_ApiKeyScopeUnknown" xml:space="preserve"><value>Bilinmeyen kapsam: read, write, admin veya mcp:write kullanın.</value></data>
   <data name="Svc_ApiKeyScopeExceedsCaller" xml:space="preserve"><value>Bir API anahtarı, kendisinde olandan daha fazla kapsama sahip bir anahtar oluşturamaz.</value></data>
   <data name="Svc_ApiKeyAdminScopeNeedsAdministrator" xml:space="preserve"><value>Yalnızca yöneticilerin anahtarları admin kapsamına sahip olabilir.</value></data>
   <data name="Svc_ApiKeyAdminScopeAllProjects" xml:space="preserve"><value>admin kapsamına sahip anahtarlar projelerle sınırlandırılamaz.</value></data>

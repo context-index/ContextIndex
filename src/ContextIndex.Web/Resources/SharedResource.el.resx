@@ -6026,7 +6026,7 @@
   <data name="ApiKeyAccessWrite" xml:space="preserve"><value>Ανάγνωση και εγγραφή</value></data>
   <data name="ApiKeyAccessAdmin" xml:space="preserve"><value>Διαχείριση</value></data>
   <data name="ApiKeyAccessHint" xml:space="preserve"><value>Εγγραφή: η διαχείριση των έργων σας, η ευρετηρίαση, η συνομιλία και οι ρυθμίσεις ειδοποιήσεων μέσω του HTTP API. Διαχείριση: επιπλέον ό,τι κάνει ένας διαχειριστής, για όλα τα έργα. Κανένα από τα δύο δεν λειτουργεί μέσω MCP ούτε μπορεί να αλλάξει τον κωδικό πρόσβασης ή τις μεθόδους σύνδεσής σας.</value></data>
-  <data name="Svc_ApiKeyScopeUnknown" xml:space="preserve"><value>Άγνωστο εύρος: χρησιμοποιήστε read, write ή admin.</value></data>
+  <data name="Svc_ApiKeyScopeUnknown" xml:space="preserve"><value>Άγνωστο εύρος: χρησιμοποιήστε read, write, admin ή mcp:write.</value></data>
   <data name="Svc_ApiKeyScopeExceedsCaller" xml:space="preserve"><value>Ένα κλειδί API δεν μπορεί να δημιουργήσει κλειδί με περισσότερα εύρη από όσα έχει το ίδιο.</value></data>
   <data name="Svc_ApiKeyAdminScopeNeedsAdministrator" xml:space="preserve"><value>Μόνο κλειδιά διαχειριστών μπορούν να έχουν το εύρος admin.</value></data>
   <data name="Svc_ApiKeyAdminScopeAllProjects" xml:space="preserve"><value>Τα κλειδιά με το εύρος admin δεν μπορούν να περιοριστούν σε έργα.</value></data>

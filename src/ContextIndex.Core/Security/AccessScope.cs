@@ -75,7 +75,7 @@ public static class ApiKeyScopes
             foreach (var part in raw.Split([',', ' '], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
             {
                 var value = part.ToLowerInvariant();
-                if (!All.Contains(value)) throw new ArgumentException($"Unknown API key scope '{part}'. Use read, write or admin.", nameof(scopes));
+                if (!All.Contains(value)) throw new ArgumentException($"Unknown API key scope '{part}'. Use read, write, admin or mcp:write.", nameof(scopes));
                 set.Add(value);
             }
         }
