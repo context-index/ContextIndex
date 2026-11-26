@@ -8,7 +8,7 @@
 @inject IStringLocalizer<SharedResource> L
 @inject IOpenIddictApplicationManager Applications
 
-<PageTitle>@L["OAuthConsentTitle"] · ContextIndex</PageTitle>
+<BrandedPageTitle>@L["OAuthConsentTitle"]</BrandedPageTitle>
 
 <h1>@L["OAuthConsentTitle"]</h1>
 @if (clientName is null)
@@ -29,7 +29,14 @@ else
             <li><Badge Mono="true" Tone="Tone.Accent">@scope</Badge> <span>@ScopeText(scope)</span></li>
         }
     </ul>
-    <Callout Tone="Tone.Success" Icon="@Icons.ShieldCheck" Dense="true">@L["OAuthConsentReadOnly"]</Callout>
+    @if (scopes.Contains(OAuthConstants.McpWriteScope))
+    {
+        <Callout Tone="Tone.Warning" Icon="@Icons.Warning" Dense="true" data-testid="oauth-consent-mcp-write" data-ui-id="account.consent.mcp-write">@L["OAuthConsentMcpWrite"]</Callout>
+    }
+    else
+    {
+        <Callout Tone="Tone.Success" Icon="@Icons.ShieldCheck" Dense="true">@L["OAuthConsentReadOnly"]</Callout>
+    }
     <form method="post" action="/connect/authorize" class="ci-consent-actions">
         <AntiforgeryToken />
         @foreach (var (key, value) in parameters)
@@ -37,7 +44,7 @@ else
             <input type="hidden" name="@key" value="@value" />
         }
         <Button Type="submit" Variant="ButtonVariant.Secondary" Size="ControlSize.Large" name="@OAuthEndpoints.DecisionField" value="deny">@L["OAuthConsentDeny"]</Button>
-        <Button Type="submit" Variant="ButtonVariant.Primary" Size="ControlSize.Large" name="@OAuthEndpoints.DecisionField" value="approve">@L["OAuthConsentApprove"]</Button>
+        <Button Type="submit" Variant="ButtonVariant.Primary" Size="ControlSize.Large" name="@OAuthEndpoints.DecisionField" value="approve">@(scopes.Contains(OAuthConstants.McpWriteScope) ? L["OAuthConsentApproveWrite"] : L["OAuthConsentApprove"])</Button>
     </form>
 }
 
@@ -70,6 +77,7 @@ else
     private string ScopeText(string scope) => scope switch
     {
         OAuthConstants.ReadScope => L["OAuthScopeRead"],
+        OAuthConstants.McpWriteScope => L["OAuthScopeMcpWrite"],
         "openid" => L["OAuthScopeOpenId"],
         "profile" => L["OAuthScopeProfile"],
         "offline_access" => L["OAuthScopeOffline"],

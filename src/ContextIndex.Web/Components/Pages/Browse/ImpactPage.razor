@@ -8,7 +8,7 @@
 @inject ISettingsStore SettingsStore
 @inject IJSRuntime JS
 
-<PageTitle>@(report is null ? L["NavImpactAnalysis"] : $"{report.Target.Name} · {L["NavImpactAnalysis"]}") · ContextIndex</PageTitle>
+<BrandedPageTitle>@(report is null ? L["NavImpactAnalysis"] : $"{report.Target.Name} · {L["NavImpactAnalysis"]}")</BrandedPageTitle>
 
 <div class="ci-page">
     @if (report is not null)

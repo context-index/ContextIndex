@@ -1122,7 +1122,7 @@
   <data name="Delete_a_project_composition_d5a7caab" xml:space="preserve"><value>حذف تركيبة مشاريع (تبقى المشاريع الأعضاء).</value></data>
   <data name="Estimated_tokens_of_reading_b7557969" xml:space="preserve"><value>الرموز المقدّرة لقراءة المستندات كاملة التي جاءت منها النتائج (0 عند تعذّر الحساب).</value></data>
   <data name="Estimated_tokens_of_the_d90cbcd1" xml:space="preserve"><value>الرموز المقدّرة للسياق المُعاد (الأحرف / 4).</value></data>
-  <data name="Extension_point_name_the_97c1a058" xml:space="preserve"><value>اسم نقطة التوسيع (القدرة في بيانات الإضافات).</value></data>
+  <data name="Extension_point_name_the_97c1a058" xml:space="preserve"><value>اسم نقطة التوسعة (القدرة في بيانات الإضافات).</value></data>
   <data name="Fetch_the_catalog_and_f9811f67" xml:space="preserve"><value>جلب الدليل وتوقيعه والتحقق منهما بمفاتيح الناشرين الموثوقين (لا يُثبَّت أي شيء).</value></data>
   <data name="First_UTC_day_yyyy_49b28be7" xml:space="preserve"><value>أول يوم بتوقيت UTC (yyyy-MM-dd)؛ الافتراضي قبل 30 يومًا.</value></data>
   <data name="Keys_are_plugin_id_4fb506ca" xml:space="preserve"><value>المفاتيح بصيغة '&lt;plugin id&gt;/&lt;extension id&gt;'. تقبل النقاط ذات المساهمة الواحدة مفتاحًا واحدًا على الأكثر، ولا تقبل projectId إلا النقاط الخاصة بالمشاريع (vector-search).</value></data>
@@ -1136,7 +1136,7 @@
   <data name="Remove_a_retired_or_8e68e7b6" xml:space="preserve"><value>إزالة إصدار متقاعد أو فاشل من الفضاء المتجهي (تحذف الصيانة التالية متجهاته).</value></data>
   <data name="Return_the_project_to_5f12474d" xml:space="preserve"><value>إعادة المشروع إلى إصدار الفضاء المتجهي السابق.</value></data>
   <data name="Search_the_features_of_2e7d91e2" xml:space="preserve"><value>البحث في ميزات مشروع (يتطلب إضافة feature-map).</value></data>
-  <data name="Select_the_contributions_of_c634ba26" xml:space="preserve"><value>اختيار مساهمات نقطة توسيع (مفاتيح فارغة: السلوك المدمج)، على مستوى عام أو لمشروع واحد.</value></data>
+  <data name="Select_the_contributions_of_c634ba26" xml:space="preserve"><value>اختيار مساهمات نقطة توسعة (مفاتيح فارغة: السلوك المدمج)، على مستوى عام أو لمشروع واحد.</value></data>
   <data name="Stable_id_of_the_80f95a4a" xml:space="preserve"><value>المعرّف الثابت للإصدار.</value></data>
   <data name="Stage_times_in_milliseconds_f5101dce" xml:space="preserve"><value>أزمنة المراحل بالمللي ثانية: scan وread وparse وstore وcorpus وlink وembed.</value></data>
   <data name="Switch_the_catalog_off_97fc2632" xml:space="preserve"><value>تعطيل الدليل</value></data>
@@ -1148,7 +1148,7 @@
   <data name="The_branding_in_use_76a087a6" xml:space="preserve"><value>العلامة التجارية المستخدمة: مصدرها وما تستبدله وما استبعده التحقق.</value></data>
   <data name="The_caller_s_user_2d2299c2" xml:space="preserve"><value>معرّف المستخدم المستدعي (محليًا فقط) أو null.</value></data>
   <data name="The_embedding_profile_whose_8a27d94c" xml:space="preserve"><value>ملف تعريف التضمين الذي ينتج نموذجه المتجهات.</value></data>
-  <data name="The_extension_points_of_6aeb9cfe" xml:space="preserve"><value>نقاط التوسيع في واجهة الإضافات 1.3 مع مساهمات الإضافات النشطة وتراخيصها والاختيارات.</value></data>
+  <data name="The_extension_points_of_6aeb9cfe" xml:space="preserve"><value>نقاط التوسعة في واجهة الإضافات 1.3 مع مساهمات الإضافات النشطة وتراخيصها والاختيارات.</value></data>
   <data name="The_feature_map_of_c4761f6f" xml:space="preserve"><value>خريطة ميزات المشروع (الميزات، البنية، البنية التحتية) من إضافة feature-map؛ ومن دونها تكون قيمة 'available' هي false.</value></data>
   <data name="The_host_s_stable_b6325e1f" xml:space="preserve"><value>المعرّف الثابت للجهاز لدى المضيف.</value></data>
   <data name="The_id_searches_use_8f832791" xml:space="preserve"><value>المعرّف الذي تستخدمه عمليات البحث (معرّف مشروع لا يخص أي مشروع).</value></data>

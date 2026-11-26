@@ -8,9 +8,9 @@ namespace ContextIndex.Modules.Identity;
 /// <summary>
 /// Computes the effective permissions of a principal. The user's role is the ceiling of every grant (<see cref="Roles.Ceiling(IEnumerable{string})"/>):
 /// grants to the user, to a role and to an identity-provider group all count at most at the level the role allows, so only
-/// Maintainers (and Administrators, who manage everything) manage projects. OAuth access tokens are read-only; API keys are read-only unless
-/// they have the write or admin scope (HTTP API only). API-key access is the intersection of the key's scopes, its project list and the
-/// owner's current access.
+/// Maintainers (and Administrators, who manage everything) manage projects. OAuth access tokens are read-only (with the mcp:write scope they
+/// manage on MCP only, for plugin MCP tools); API keys are read-only unless they have the write or admin scope (HTTP API only) or mcp:write
+/// (MCP only). API-key access is the intersection of the key's scopes, its project list and the owner's current access.
 /// </summary>
 public sealed class AccessScopeResolver(IIdentityDb db, IMemoryCache cache) : IAccessScopeResolver
 {
@@ -78,7 +78,10 @@ public sealed class AccessScopeResolver(IIdentityDb db, IMemoryCache cache) : IA
         }
         if (authMethod == "oauth")
         {
-            // Delegated OAuth tokens (remote MCP) are read-only.
+            // Delegated OAuth tokens (remote MCP) are read-only, except that a token with the mcp:write scope lets plugin MCP tools that change
+            // data (extension point mcp-tools) act with the user's manage rights, on MCP only; the built-in MCP tools stay read-only.
+            if (channel == "mcp" && principal.FindAll(ContextIndexClaims.OAuthScope).Any(c => c.Value == ApiKeyScopes.McpWrite))
+                return userScope with { IsAdministrator = false, Channel = channel };
             return userScope with { IsAdministrator = false, CanManageAll = false, ManageableProjects = new HashSet<string>(), Channel = channel };
         }
         return userScope with { Channel = channel };

@@ -274,6 +274,9 @@ con `sandbox` (sin scripts ni acceso al mismo origen).
 - **Nombres.** Los botones que solo muestran un icono requieren `AriaLabel` (de lo contrario, el componente lanza una excepción); los botones de copia indican qué copian.
 - **Regiones activas.** Las notificaciones emergentes utilizan una región de estado no intrusiva (para los errores, una región de alerta de anuncio inmediato, que se mantiene hasta que se descarta); las tareas prolongadas muestran
   un progreso determinado cuando se puede medir (`LogoProgress`), y los estados de carga describen su animación con palabras ([Movimiento](#motion)).
+- **Títulos de página.** Una página establece el título de su pestaña con `<BrandedPageTitle>…</BrandedPageTitle>`, nunca directamente con
+  `PageTitle`: el componente añade `· ContextIndex`, o el nombre de producto de un plugin de imagen de marca (marca blanca). Una prueba
+  falla con cualquier otro `PageTitle`.
 - **Secretos y rutas.** Los secretos se muestran una sola vez (al crear una clave de API) y nunca más; las rutas del servidor solo se muestran a los administradores.
 - **Localización.** Todo el texto procede de los archivos de recursos; la prueba de integridad falla si encuentra texto en inglés escrito directamente en el marcado (consulte
   [Localización](./localization.md)).

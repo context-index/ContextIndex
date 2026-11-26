@@ -4,7 +4,7 @@
 @using ContextIndex.Modules.Knowledge
 @using ContextIndex.Modules.Knowledge.Graph
 
-<PageTitle>@(table?.Table.Name ?? L["TableDetails"]) · ContextIndex</PageTitle>
+<BrandedPageTitle>@(table?.Table.Name ?? L["TableDetails"])</BrandedPageTitle>
 
 <div class="ci-page">
 @if (string.IsNullOrWhiteSpace(Name))

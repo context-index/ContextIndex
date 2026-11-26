@@ -18,7 +18,7 @@
    and shows the stream so far plus the live tokens; leaving the conversation or the page only detaches (the answer continues and is stored),
    and the conversation list shows which conversations are answering, waiting for a slot or have an answer the user has not seen yet. *@
 
-<PageTitle>@(details?.Conversation.Title is { Length: > 0 } t ? $"{t} · {L["NavChat"]}" : L["NavChat"]) · ContextIndex</PageTitle>
+<BrandedPageTitle>@(details?.Conversation.Title is { Length: > 0 } t ? $"{t} · {L["NavChat"]}" : L["NavChat"])</BrandedPageTitle>
 
 <div class="ci-page ci-page-fullbleed ci-chat-page" data-testid="chat-page" data-sidebar="@(sidebarCollapsed ? "collapsed" : "expanded")">
     <h1 class="visually-hidden" tabindex="-1">@L["NavChat"]</h1>

@@ -6,7 +6,7 @@
 @using System.Diagnostics
 @inject IStringLocalizer<SharedResource> L
 
-<PageTitle>@(StatusCode == 404 ? L["PageNotFound"] : L["UnexpectedError"])</PageTitle>
+<BrandedPageTitle>@(StatusCode == 404 ? L["PageNotFound"] : L["UnexpectedError"])</BrandedPageTitle>
 @if (StatusCode == 404)
 {
     <h1>@L["PageNotFoundTitle"]</h1>

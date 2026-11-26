@@ -8,7 +8,7 @@
 @inject AnalyzerRegistry Registry
 @inject ContextIndex.Infrastructure.Embeddings.EmbeddingService Embeddings
 
-<PageTitle>@L["Plugins"] · ContextIndex</PageTitle>
+<BrandedPageTitle>@L["Plugins"]</BrandedPageTitle>
 
 <div class="ci-page" data-ui-id="admin.plugins">
     <PageHeader Title="@L["Plugins"]" Subtitle="@L["PluginsSubtitle"]">
@@ -258,8 +258,11 @@
 
     <PluginPublisherKeys Publishers="publishers" Policy="policy" OnChanged="LoadAsync" />
 
-    @* Extension points of plugin API 1.3 (premium plugins) and the signed plugin catalog (opt-in). *@
-    <PluginExtensionPointsSection />
+    @* Extension points of plugin API 1.3 (premium plugins), the vector spaces and compositions they manage (rebuilt when a selection
+       changes, so they show whether their plugin is in use) and the signed plugin catalog (opt-in). *@
+    <PluginExtensionPointsSection OnChanged="() => extensionSelections++" />
+    <PluginVectorSpacesSection @key="@("vector-spaces-" + extensionSelections)" />
+    <PluginCompositionsSection @key="@("compositions-" + extensionSelections)" />
     <PluginCatalogSection />
 
     <div class="ci-page-grid">
@@ -444,6 +447,8 @@
     private IReadOnlyList<PluginApprovalInfo> approvals = [];
     private IReadOnlyList<string> warnings = [];
     private IReadOnlyList<AnalyzerDescriptor> analyzers = [];
+    /// <summary>Counts the extension-point selection changes; part of the keys of the sections that depend on them.</summary>
+    private int extensionSelections;
 
     private IReadOnlyList<LanguageAnalysis> languages = [];
     private bool treeSitterEnabled;

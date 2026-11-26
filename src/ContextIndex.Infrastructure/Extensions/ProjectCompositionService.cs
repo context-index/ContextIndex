@@ -97,6 +97,7 @@ public sealed partial class ProjectCompositionService(ExtensionStateStore state,
         if (!removed) throw new NotFoundException($"Project composition '{id}' was not found.");
         using var services = scopes.CreateScope();
         await AuditAsync(services.ServiceProvider, scope, "project-composition.deleted", id, "deleted", cancellationToken);
+        meter?.Count("project-compositions.deleted");
     }
 
     /// <summary>The partitioner's proposal for a project (read-only; nothing is created).</summary>

@@ -12,7 +12,7 @@
 @inject ISettingsStore SettingsStore
 
 
-<PageTitle>@(IsLanding ? L["NavGraphExplorer"] : $"{ViewTitle} · {L["NavGraphExplorer"]}") · ContextIndex</PageTitle>
+<BrandedPageTitle>@(IsLanding ? L["NavGraphExplorer"] : $"{ViewTitle} · {L["NavGraphExplorer"]}")</BrandedPageTitle>
 
 <div class="ci-page gx-page">
     @if (IsLanding)

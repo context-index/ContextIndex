@@ -1,0 +1,15 @@
+@* The browser tab title of a page: "<page> · <product name>". The product name is the branding plugin's (extension point branding) or
+   ContextIndex. Every page sets its title with this component instead of PageTitle, so a white-label installation never shows the built-in
+   name (developer guide, design system: page titles). *@
+@inject IServiceProvider Services
+<PageTitle>@ChildContent · @ProductName</PageTitle>
+
+@code {
+    /// <summary>The page's own part of the title (localized).</summary>
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+
+    /// <summary>The branding plugin's product name, or ContextIndex (also when the host registers no branding service, e.g. in component tests).</summary>
+    private string ProductName =>
+        (Services.GetService(typeof(ContextIndex.Infrastructure.Extensions.BrandingService)) as ContextIndex.Infrastructure.Extensions.BrandingService)?.ProductName
+        ?? BrandWordmark.BrandName;
+}

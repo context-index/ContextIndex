@@ -17,7 +17,8 @@ namespace ContextIndex.Web.Security.OAuth;
 /// Authenticates OAuth access tokens issued by the embedded authorization server. OpenIddict validates signature,
 /// encryption, lifetime, issuer and the token/authorization entries (revocation); this handler additionally requires the
 /// MCP resource as audience and the <c>contextindex.read</c> scope, and re-validates the user (exists, enabled, not
-/// locked out, unchanged security stamp). The resulting principal carries no roles: tokens are always read-only.
+/// locked out, unchanged security stamp). The resulting principal carries no roles: tokens read knowledge only, except that a token with the
+/// <c>mcp:write</c> scope may run plugin MCP tools that change data, within the user's own manage rights (MCP only).
 /// </summary>
 public sealed class OAuthTokenAuthenticationHandler(
     IOptionsMonitor<AuthenticationSchemeOptions> options,
@@ -57,6 +58,7 @@ public sealed class OAuthTokenAuthenticationHandler(
             new(ContextIndexClaims.Channel, Request.Path.StartsWithSegments(OAuthConstants.McpPath) ? "mcp" : "api"),
         };
         if (token.GetClaim(Claims.ClientId) is { Length: > 0 } clientId) claims.Add(new Claim(ClientIdClaim, clientId));
+        if (token.HasScope(OAuthConstants.McpWriteScope)) claims.Add(new Claim(ContextIndexClaims.OAuthScope, OAuthConstants.McpWriteScope));
         var principal = new ClaimsPrincipal(new ClaimsIdentity(claims, Scheme.Name, ClaimTypes.Name, ClaimTypes.Role));
         return AuthenticateResult.Success(new AuthenticationTicket(principal, Scheme.Name));
     }

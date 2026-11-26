@@ -16,8 +16,9 @@ public sealed record OAuthClientSummary(string ClientId, string DisplayName, IRe
     DateTimeOffset? CreatedAt, string? CreatedBy);
 
 /// <summary>
-/// Manages the public OAuth clients (MCP clients, CLI agents, IDE extensions) allowed to request read-only tokens.
-/// Clients are public (no secret), must use PKCE (S256) and may only use the authorization code and refresh token grants.
+/// Manages the public OAuth clients (MCP clients, CLI agents, IDE extensions) allowed to request tokens: read-only, and with the user's explicit
+/// consent the <c>mcp:write</c> scope for plugin MCP tools that change data. Clients are public (no secret), must use PKCE (S256) and may only
+/// use the authorization code and refresh token grants.
 /// Loopback redirect URIs registered without a port accept any port (RFC 8252, section 7.3).
 /// </summary>
 public sealed partial class OAuthClientService(IOpenIddictApplicationManager applications, IOpenIddictAuthorizationManager authorizations,
@@ -65,6 +66,35 @@ public sealed partial class OAuthClientService(IOpenIddictApplicationManager app
             Details = $"name: {summary.DisplayName}; redirect URIs: {string.Join(" ", summary.RedirectUris)}",
         }, cancellationToken);
         return summary;
+    }
+
+    /// <summary>
+    /// Gives clients registered before a scope existed the scope permissions every client has now (<see cref="OAuthConstants.ClientScopePermissions"/>;
+    /// since plugin API 1.3: <c>mcp:write</c>, which still needs the user's consent). Runs at startup; each upgraded client is audited.
+    /// </summary>
+    public async Task<int> EnsureScopePermissionsAsync(CancellationToken cancellationToken)
+    {
+        var upgraded = 0;
+        var pending = new List<object>();
+        await foreach (var application in applications.ListAsync(null, null, cancellationToken)) pending.Add(application);
+        foreach (var application in pending)
+        {
+            var permissions = await applications.GetPermissionsAsync(application, cancellationToken);
+            var missing = OAuthConstants.ClientScopePermissions.Where(p => !permissions.Contains(p)).ToList();
+            if (missing.Count == 0) continue;
+            var descriptor = new OpenIddictApplicationDescriptor();
+            await applications.PopulateAsync(descriptor, application, cancellationToken);
+            foreach (var permission in missing) descriptor.Permissions.Add(permission);
+            await applications.UpdateAsync(application, descriptor, cancellationToken);
+            await audit.WriteAsync(new AuditEvent
+            {
+                Actor = "system", Action = "oauth.client-updated", Target = descriptor.ClientId, Channel = AuditChannels.System,
+                Details = AuditChanges.Describe(("Permissions", permissions.Order(StringComparer.Ordinal).ToList(),
+                    permissions.Concat(missing).Order(StringComparer.Ordinal).ToList())) ?? "scope permissions added",
+            }, cancellationToken);
+            upgraded++;
+        }
+        return upgraded;
     }
 
     public async Task<OAuthClientSummary> UpdateAsync(AccessScope scope, string clientId, OAuthClientRequest request, CancellationToken cancellationToken)
@@ -123,10 +153,10 @@ public sealed partial class OAuthClientService(IOpenIddictApplicationManager app
             {
                 Permissions.Endpoints.Authorization, Permissions.Endpoints.Token, Permissions.Endpoints.Revocation,
                 Permissions.GrantTypes.AuthorizationCode, Permissions.GrantTypes.RefreshToken, Permissions.ResponseTypes.Code,
-                Permissions.Prefixes.Scope + OAuthConstants.ReadScope, Permissions.Scopes.Profile,
             },
             Requirements = { Requirements.Features.ProofKeyForCodeExchange },
         };
+        foreach (var permission in OAuthConstants.ClientScopePermissions) descriptor.Permissions.Add(permission);
         foreach (var uri in uris) descriptor.RedirectUris.Add(uri);
         descriptor.Properties[OAuthConstants.DynamicProperty] = JsonSerializer.SerializeToElement(dynamic);
         descriptor.Properties[OAuthConstants.CreatedAtProperty] = JsonSerializer.SerializeToElement(DateTimeOffset.UtcNow.ToString("O", CultureInfo.InvariantCulture));

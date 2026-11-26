@@ -70,6 +70,49 @@ public sealed class AccountSelfServiceTests(SeededServerFixture fixture, Playwri
     }
 
     [Fact]
+    public async Task Api_key_with_the_mcp_write_scope_shows_it_and_stays_read_only_on_the_http_api()
+    {
+        await GotoAsync("/account/api-keys");
+        await Expect(Page).ToHaveTitleAsync("API keys · ContextIndex");
+        await Page.GetByLabel("Name", new() { Exact = true }).FillAsync("plugin-writer");
+        var mcpWrite = Page.Locator("[data-ui-id='account.api-keys.create.mcp-write']");
+        await Expect(mcpWrite).Not.ToBeCheckedAsync();
+        await Page.GetByText("Plugin MCP tools may change data (mcp:write)").ClickAsync();
+        await Expect(mcpWrite).ToBeCheckedAsync();
+        await Page.GetByRole(AriaRole.Button, new() { Name = "Create API key" }).ClickAsync();
+        var secret = (await Dialog.Locator(".ci-secret").InnerTextAsync()).Trim();
+        await Dialog.GetByRole(AriaRole.Button, new() { Name = "I have stored the key" }).ClickAsync();
+        // The switch is reset for the next key; the list shows the scope under the access.
+        await Expect(mcpWrite).Not.ToBeCheckedAsync();
+        var row = Page.Locator(".ci-table tbody tr").Filter(new() { HasText = "plugin-writer" });
+        await Expect(row.GetByTestId("api-key-mcp-write-badge")).ToHaveTextAsync("mcp:write");
+        await Expect(row.GetByTestId("api-key-access")).ToContainTextAsync("Read only");
+        if (Environment.GetEnvironmentVariable("CONTEXTINDEX_E2E_SCREENSHOTS") is { Length: > 0 } directory)
+        {
+            Directory.CreateDirectory(directory);
+            foreach (var (culture, width) in new[] { ("en", 1200), ("ar", 1200), ("ar", 390) })
+            {
+                await GotoAsync($"/culture/set?culture={culture}&returnUrl=%2Faccount%2Fapi-keys");
+                await Page.SetViewportSizeAsync(width, 1400);
+                foreach (var theme in new[] { "light", "dark" })
+                {
+                    await Page.EvaluateAsync("t => window.ci.theme.set(t)", theme);
+                    await Page.WaitForTimeoutAsync(400);
+                    await Page.ScreenshotAsync(new() { Path = Path.Combine(directory, $"api-keys-mcp-write-{culture}-{width}-{theme}.png"), FullPage = true });
+                }
+            }
+            await GotoAsync("/culture/set?culture=en&returnUrl=%2Faccount%2Fapi-keys");
+        }
+
+        // Over the HTTP API the key only reads.
+        using var http = new HttpClient { BaseAddress = Server.BaseUri };
+        http.DefaultRequestHeaders.Add("X-Api-Key", secret);
+        Assert.Equal(HttpStatusCode.OK, (await http.GetAsync("/api/v1/search?q=orders&mode=keyword")).StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, (await http.GetAsync("/api/v1/manage/projects")).StatusCode);
+        await AssertHealthyAsync();
+    }
+
+    [Fact]
     public async Task Password_change_rejects_a_wrong_current_password_and_the_new_one_works_for_sign_in()
     {
         const string user = "pw-user";

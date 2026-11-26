@@ -274,6 +274,9 @@ con `sandbox` (nessuno script, nessun accesso alla stessa origine).
 - **Nomi.** I pulsanti con la sola icona richiedono `AriaLabel` (altrimenti il componente genera un'eccezione); i pulsanti di copia indicano ciò che copiano.
 - **Regioni live.** Le notifiche toast usano una regione di stato non intrusiva (per gli errori: una regione di avviso assertiva, mantenuta fino alla chiusura); le attività di lunga durata mostrano
   un avanzamento determinato quando è misurabile (`LogoProgress`), gli stati di caricamento mostrano la propria animazione accompagnata da parole ([Animazioni](#motion)).
+- **Titoli delle pagine.** Una pagina imposta il titolo della sua scheda con `<BrandedPageTitle>…</BrandedPageTitle>`, mai direttamente con
+  `PageTitle`: il componente aggiunge `· ContextIndex`, oppure il nome del prodotto di un plugin di branding (white label). Un test
+  fallisce per qualsiasi altro `PageTitle`.
 - **Segreti e percorsi.** I segreti vengono mostrati una sola volta (creazione di una chiave API) e mai più; i percorsi del server sono mostrati solo agli amministratori.
 - **Localizzazione.** Tutti i testi provengono dai file di risorse; il test di completezza fallisce se trova testo inglese scritto direttamente nel markup (vedi
   [Localizzazione](./localization.md)).
