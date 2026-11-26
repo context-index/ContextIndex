@@ -112,7 +112,8 @@ public sealed class AdministrationTests(AdministrationServerFixture fixture, Pla
             await Expect(dialog).ToContainTextAsync("Your NPU can run this model. NPU acceleration is provided by the paid plugin NPU acceleration.");
             await Expect(option).Not.ToBeCheckedAsync();
             await Page.GetByTestId("npu-plugin-open").ClickAsync();
-            await Page.WaitForURLAsync("**/admin/plugins?plugin=contextindex.npu-acceleration*");
+            // Blazor navigates within the page (no load event to wait for under load): the address and the filtered catalog are what count.
+            await Expect(Page).ToHaveURLAsync(new System.Text.RegularExpressions.Regex(@"/admin/plugins\?plugin=contextindex\.npu-acceleration"), new() { Timeout = 30_000 });
             await WaitForInteractiveAsync();
             await Expect(Page.GetByTestId("plugin-catalog-filter")).ToHaveAttributeAsync("data-plugin", "contextindex.npu-acceleration");
         }

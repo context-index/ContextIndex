@@ -107,8 +107,8 @@ public sealed class NpuUiTests : IAsyncDisposable
         var usage = context.Services.GetRequiredService<Core.Usage.FeatureUsageCounters>();
         Assert.Contains(usage.Snapshot(), c => c.Key == "feature:plugins.upsell.npu.shown");
 
+        Assert.Equal(NpuPluginDialog.StoreLink, One(cut, "[data-testid=npu-plugin-open]").GetAttribute("href"));
         One(cut, "[data-testid=npu-plugin-open]").Click();
-        Assert.EndsWith("/admin/plugins?plugin=contextindex.npu-acceleration#plugin-catalog", context.Services.GetRequiredService<NavigationManager>().Uri, StringComparison.Ordinal);
         Assert.Contains(usage.Snapshot(), c => c.Key == "feature:plugins.upsell.npu.opened");
     }
 
@@ -132,6 +132,44 @@ public sealed class NpuUiTests : IAsyncDisposable
         var cut = Panel(new SystemSettings());
         Assert.True(One(cut, "#settings-use-npu").HasAttribute("disabled"));
         Assert.Equal("Unavailable: this computer has no NPU.", One(cut, "[data-testid=resource-limits-npu-note]").TextContent.Trim());
+    }
+
+    /// <summary>
+    /// Regression (the merge's E2E run): the NPU support of a host whose services were disposed (another test host stopped, a host shutting
+    /// down) threw ObjectDisposedException while the top bar rendered, which ended the circuit of every page. Reading it never throws now:
+    /// the top bar shows no NPU figure and the settings page renders.
+    /// </summary>
+    [Fact]
+    public void The_NPU_support_of_a_disposed_host_never_breaks_a_render()
+    {
+        var data = Path.Combine(Path.GetTempPath(), "ci-npu-ui-" + Guid.NewGuid().ToString("N"));
+        var host = new ServiceCollection();
+        host.AddSingleton<IDataPaths>(new Infrastructure.Configuration.DataPaths(data));
+        host.AddSingleton<Core.Extensions.IExtensionPointResolver>(Core.Extensions.NoExtensionPoints.Instance);
+        Infrastructure.Npu.NpuServices.AddNpuSupport(host, new Infrastructure.Configuration.ContextIndexOptions());
+        var provider = host.BuildServiceProvider();
+        var npu = provider.GetRequiredService<Infrastructure.Npu.NpuExecutionProviders>();
+        provider.Dispose();
+        try
+        {
+            var indicator = new Modules.Monitoring.ResourceIndicator { NpuPercent = 12 };
+            Assert.Null(SystemIndicator.NpuFigure(indicator, npu));
+            Assert.False(npu.PluginActiveSafe());
+            _ = npu.Current;
+
+            // The settings page renders with that NPU support registered (the trial line reads it).
+            reading = new GpuUtilizationReading(DateTimeOffset.UtcNow, [Npu], "available");
+            Embedding(NpuSupportReasons.PluginRequired);
+            context.Services.AddSingleton(npu);
+            var cut = Panel(new SystemSettings());
+            Assert.NotNull(One(cut, "#settings-use-npu"));
+            Assert.Empty(All(cut, "[data-testid=resource-limits-npu-trial]"));
+        }
+        finally
+        {
+            try { Directory.Delete(data, recursive: true); }
+            catch (IOException) { }
+        }
     }
 
     [Theory]

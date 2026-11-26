@@ -35,8 +35,8 @@
                             }
                         </ChildContent>
                         <Actions>
-                            <Button Size="ControlSize.Small" Variant="ButtonVariant.Primary" Icon="@Icons.External" OnClick="OpenStore" data-testid="npu-plugin-store"
-                                    data-ui-id="admin.models.hardware-tab.npu.plugin.open">@L["NpuPluginOpen"]</Button>
+                            <a href="@NpuPluginDialog.StoreLink" class="ci-btn ci-btn-primary ci-btn-sm" @onclick="CountOpened" data-testid="npu-plugin-store"
+                               data-ui-id="admin.models.hardware-tab.npu.plugin.open"><Icon Path="@Icons.External" Size="14" StrokeWidth="2" /><span>@L["NpuPluginOpen"]</span></a>
                         </Actions>
                     </Callout>
                 }
@@ -219,11 +219,10 @@
         busy = false;
     }
 
-    private void OpenStore()
+    private void CountOpened()
     {
-        using (var scope = ScopeFactory.CreateScope())
-            scope.ServiceProvider.GetService<ContextIndex.Core.Usage.FeatureUsageCounters>()?.Count(ContextIndex.Core.Usage.FeatureUsageKeys.Feature, "plugins.upsell.npu.opened");
-        Navigation.NavigateTo(NpuPluginDialog.StoreLink);
+        using var scope = ScopeFactory.CreateScope();
+        scope.ServiceProvider.GetService<ContextIndex.Core.Usage.FeatureUsageCounters>()?.Count(ContextIndex.Core.Usage.FeatureUsageKeys.Feature, "plugins.upsell.npu.opened");
     }
 
     private static Tone StateTone(string state) => state switch
