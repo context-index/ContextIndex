@@ -1,5 +1,9 @@
 using ContextIndex.Web;
 
+// The NPU preparation worker (Infrastructure/Npu/NpuPreparation.cs): this executable started again to compile a model for the NPU in its own
+// process, so that a vendor compiler that fails cannot end the server.
+if (args is [ContextIndex.Infrastructure.Npu.NpuPreparationWorker.Argument, var npuRequest]) return ContextIndex.Infrastructure.Npu.NpuPreparationWorker.Main(npuRequest);
+
 // A restart (requested by the first-run setup after a database was chosen) builds a new host in the same process: the
 // management database is selected before the service container is built. Only when this assembly started the process;
 // test hosts (WebApplicationFactory) restart their own host. Under a Windows service or systemd the process ends with

@@ -76,6 +76,8 @@ public sealed class AuditGuardTests(AuditGuardTests.Fixture fixture) : IClassFix
         "notifications.email.last-test", "sign-in.sms.last-test",
         // Feature usage keys counted next to audited code (not audit actions).
         "oauth.consent.mcp-write",
+        // Usage counts of the NPU support (feature usage keys, not audit actions).
+        "npu.model.removed", "npu.provider.install-failed",
         // Observability: the encrypted headers row, metric label names and an OAuth event prefix of the metrics.
         "observability.secret.headers", "user.name", "oauth.token-",
         // Notification kinds of the monitoring module.

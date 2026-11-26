@@ -357,6 +357,11 @@ public static class ParityCatalog
             "POST /api/v1/admin/embedding-hardware/directml/download, POST /api/v1/admin/embedding-hardware/directml/install, DELETE /api/v1/admin/embedding-hardware/directml",
             "embedding directml download, embedding directml install, embedding directml remove", Admin,
             "embedding-hardware.directml-downloaded embedding-hardware.directml-installed embedding-hardware.directml-removed", "api"),
+        R("AI models (embeddings)", "NpuAccelerationPanel", "NPU: overview, install a vendor's execution provider, prepare a model, forget a preparation", true,
+            "NpuModelPreparationService (an NPU plugin: npu-acceleration extension point)",
+            "GET /api/v1/admin/npu, POST /api/v1/admin/npu/providers/install, POST /api/v1/admin/npu/models/{model}/prepare, DELETE /api/v1/admin/npu/models/{model}/preparation",
+            "embedding npu, embedding npu install, embedding npu prepare, embedding npu forget", Admin,
+            "npu.provider-installed npu.model-preparation-started npu.model-preparation-removed", "api"),
         R("AI models (embeddings)", "ProjectEmbeddingsPanel", "Embedding model of every project; preview and change (selected or all, CHANGE ALL)", true,
             "ProjectEmbeddingService.GetOverviewAsync / PreviewAsync / ChangeAsync",
             "GET /api/v1/admin/project-embeddings, POST /api/v1/admin/project-embeddings/preview, POST /api/v1/admin/project-embeddings/change",
@@ -533,6 +538,7 @@ public static class ParityCatalog
     /// </summary>
     public static IReadOnlyDictionary<string, string> SystemActions { get; } = new Dictionary<string, string>(StringComparer.Ordinal)
     {
+        ["npu.model-prepared"] = "Written when a model's preparation for the NPU (started by an administrator: npu.model-preparation-started) ends in its worker process: supported, unsupported or failed.",
         ["access.denied"] = "Written when a caller without permission is refused.",
         ["indexing.embedding-scheduler-fell-back"] = "Written by an indexing run when the configured embedding scheduler is unknown, inactive or unlicensed (the built-in scheduler runs).",
         ["extension-point.fell-back"] = "Written when a selected extension-point contribution is not used (unlicensed, slow, failed), at most once an hour.",

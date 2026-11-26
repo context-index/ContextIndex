@@ -5,19 +5,20 @@ namespace ContextIndex.Infrastructure.Resources;
 
 /// <summary>
 /// Whether local embedding models (ONNX Runtime) can run on an NPU in this process. NPUs need an NPU execution provider: Qualcomm (QNN),
-/// Intel (OpenVINO) or AMD XDNA (VitisAI, Ryzen AI). ContextIndex's ONNX Runtime has the CPU and DirectML (Windows) or CoreML (macOS) providers:
-/// DirectML is used with DXGI adapters, which are GPUs only, and CoreML decides on the Neural Engine by itself. So no NPU is supported today,
-/// and the reason says which providers exist. If a build or a plugin brings an NPU provider, it is named, but embedding models are not
-/// placed on it until the host can configure such a session (the extension point: an NPU evaluator registered with <see cref="NpuSupport"/>).
+/// Intel (OpenVINO) or AMD XDNA (VitisAI, Ryzen AI), registered with ContextIndex's ONNX Runtime by the built-in NPU support
+/// (<see cref="Npu.NpuModelPreparationService"/>: the Windows ML catalog, configured libraries, CoreML's Neural Engine on Apple Silicon), and a
+/// model prepared for the NPU (compiled once for fixed shapes and checked). Hosts without the NPU support (the command-line tool) only
+/// report the execution providers built into their ONNX Runtime: DirectML is used with DXGI adapters, which are GPUs only.
 /// </summary>
 public static class EmbeddingNpuSupport
 {
     /// <summary>The ONNX Runtime execution providers that run models on NPUs.</summary>
     public static readonly IReadOnlyList<string> NpuProviders = ["QNNExecutionProvider", "OpenVINOExecutionProvider", "VitisAIExecutionProvider"];
 
-    public static void Register() => NpuSupport.Register(ModelKinds.Embedding, () => Evaluate(EmbeddingGpuSupport.AvailableProviders));
+    public static void Register() => NpuSupport.Register(ModelKinds.Embedding, model =>
+        Npu.NpuModelPreparationService.Shared is { } npu ? npu.Evaluate(model) : Evaluate(EmbeddingGpuSupport.AvailableProviders));
 
-    /// <summary>The status for the execution providers of this process (pure; unit-tested).</summary>
+    /// <summary>The status for the execution providers built into this process's ONNX Runtime, without the NPU support (pure; unit-tested).</summary>
     public static NpuSupportStatus Evaluate(IReadOnlyList<string> providers)
     {
         var available = string.Join(", ", providers.Select(p => p.Replace("ExecutionProvider", "", StringComparison.Ordinal)));

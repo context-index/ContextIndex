@@ -306,7 +306,8 @@ public sealed class EmbeddingDevicePlanner(EmbeddingHardwareStore store, Embeddi
     private readonly System.Collections.Concurrent.ConcurrentDictionary<string, string> auditedFallbacks = new(StringComparer.Ordinal);
     private readonly SemaphoreSlim initializeGate = new(1, 1);
 
-    public long Version => store.Version * 1_000_000 + probe.Version;
+    // The NPU support's version changes when a provider is installed, a model is prepared or the NPU options change: loaded models are planned again.
+    public long Version => store.Version * 1_000_000 + probe.Version + (Npu.NpuModelPreparationService.Shared?.Version ?? 0) * 1_000_000_000_000;
 
     /// <summary>Where each profile's model ran when it was last loaded in this process.</summary>
     public IReadOnlyDictionary<string, EmbeddingExecution> Executions => executions;
@@ -320,10 +321,16 @@ public sealed class EmbeddingDevicePlanner(EmbeddingHardwareStore store, Embeddi
     public double ConsistencyThreshold => store.Current.Threshold;
 
     public IReadOnlyCollection<string> AvailableDevices() =>
-        probe.Last is { GpuSelectable: true } environment ? [EmbeddingDevices.Cpu, .. environment.Gpus.Select(EmbeddingDevices.Of)] : [EmbeddingDevices.Cpu];
+        [.. (probe.Last is { GpuSelectable: true } environment ? [EmbeddingDevices.Cpu, .. environment.Gpus.Select(EmbeddingDevices.Of)] : new[] { EmbeddingDevices.Cpu }),
+            .. RegisteredNpus().Select(EmbeddingDevices.Of)];
 
     public EmbeddingGpu? FindGpu(string device) =>
-        probe.Last is { GpuSelectable: true } environment ? environment.Gpus.FirstOrDefault(g => EmbeddingDevices.Of(g) == device) : null;
+        (probe.Last is { GpuSelectable: true } environment ? environment.Gpus.FirstOrDefault(g => EmbeddingDevices.Of(g) == device) : null)
+        ?? RegisteredNpus().FirstOrDefault(g => EmbeddingDevices.Of(g) == device);
+
+    /// <summary>The NPUs registered in this process, as embedding devices (none before the NPU support registered a provider).</summary>
+    private static IEnumerable<EmbeddingGpu> RegisteredNpus() =>
+        Npu.NpuExecutionProviders.Shared?.Current is { Registered: true } npu ? npu.Devices.Select(Npu.NpuModelPreparationService.GpuOf) : [];
 
     public async ValueTask<EmbeddingDevicePlan> PlanAsync(EmbeddingProfile profile, CancellationToken cancellationToken)
     {
@@ -347,6 +354,7 @@ public sealed class EmbeddingDevicePlanner(EmbeddingHardwareStore store, Embeddi
     public EmbeddingDevicePlan Plan(EmbeddingHardwareEnvironment environment, EmbeddingHardwareSettings settings, EmbeddingProfile profile)
     {
         var plan = EmbeddingHardwareResolver.Resolve(environment, settings, profile.Id, profile.Model);
+        if (NpuPlan(environment, plan, profile) is { } npu) return npu;
         if (plan.Choice != EmbeddingDeviceChoices.Auto || Guard is not { } guard || guard.AutomaticKeeps(profile, plan.Device) is not { } reference) return plan;
         if (EmbeddingDevices.IsCpu(reference))
             return plan with { Gpu = null, Replicas = [], Reason = EmbeddingHardwareReasons.VectorSpace, Sessions = EmbeddingSessionPolicy.DefaultSessions };
@@ -356,6 +364,33 @@ public sealed class EmbeddingDevicePlanner(EmbeddingHardwareStore store, Embeddi
             if (pinned.Gpu is not null) return pinned with { Choice = plan.Choice, Reason = EmbeddingHardwareReasons.VectorSpace };
         }
         return plan;
+    }
+
+    /// <summary>
+    /// The NPU instead of the core plan, when the NPU option applies to the profile's model and the model is prepared for the NPU here: the
+    /// model's own NPU option "on" always (like a chosen device), the general "Use the NPU" when the profile's hardware is automatic and the
+    /// vector space does not keep another device (its vectors were made elsewhere and the NPU's are known to differ: re-embedding on the NPU,
+    /// the Hardware tab's "Re-embed on", moves it). Never with <c>ContextIndex:Embeddings:Acceleration = Cpu</c>. Null: the core plan applies.
+    /// </summary>
+    internal EmbeddingDevicePlan? NpuPlan(EmbeddingHardwareEnvironment environment, EmbeddingDevicePlan plan, EmbeddingProfile profile)
+    {
+        if (environment.Configured == EmbeddingAcceleration.Cpu || Npu.NpuModelPreparationService.Shared is not { } npu) return null;
+        var (enabled, source) = Core.Resources.ResourceLimits.Policy.ResolveNpu(Core.Resources.ModelKinds.Embedding, profile.Model);
+        if (!enabled) return null;
+        var own = source == Core.Resources.ResourceLimitSources.Model;
+        if (!own && plan.Choice != EmbeddingDeviceChoices.Auto) return null;
+        try
+        {
+            if (npu.SessionPlan(profile.Model, profile.MaxInputTokens, out _) is not { } session) return null;
+            var gpu = Npu.NpuModelPreparationService.GpuOf(session.Device);
+            if (!own && Guard?.AutomaticKeeps(profile, EmbeddingDevices.Of(gpu)) is not null) return null;
+            return plan with { Gpu = gpu, Replicas = [], Sessions = 1, Reason = null, Detail = null, GpuMemoryBytes = 0 };
+        }
+        catch (Exception ex) when (ex is not OutOfMemoryException)
+        {
+            logger.LogDebug(ex, "The NPU plan of {Model} could not be made", profile.Model);
+            return null;
+        }
     }
 
     private async Task<IReadOnlyList<Core.Plugins.EmbeddingPlacementSpeed>> SpeedsAsync(EmbeddingProfile profile, CancellationToken cancellationToken)
@@ -730,6 +765,8 @@ public sealed record EmbeddingProfileHardware
     public string? DeviceName { get; init; }
     /// <summary>Where the model is to run (local profiles).</summary>
     public EmbeddingDevicePlan? Plan { get; init; }
+    /// <summary>The NPU the profile's model can run on now (prepared, the NPU option on), also when its vector space keeps another device; else null.</summary>
+    public EmbeddingGpu? Npu { get; init; }
     /// <summary>Where it runs now (a loaded local model), else null.</summary>
     public EmbeddingExecution? Running { get; init; }
     /// <summary>The last unload of its model in this process (manual, idle or for a chat model), else null.</summary>
@@ -970,6 +1007,7 @@ public sealed class EmbeddingHardwareService(
                 Device = own?.Device, DeviceName = own?.DeviceName,
                 Plan = local ? Planner?.Plan(environment, settings, profile) ?? EmbeddingHardwareResolver.Resolve(environment, settings, profile.Id, profile.Model) : null,
                 Running = running,
+                Npu = local && Npu.NpuModelPreparationService.Shared?.SessionPlan(profile.Model, profile.MaxInputTokens, out _) is { } npu ? Npu.NpuModelPreparationService.GpuOf(npu.Device) : null,
                 LastUnload = residency.LastUnload, UnloadsAt = residency.UnloadsAt(settings.IdleMinutes(options.Embeddings)),
                 Options = local ? EmbeddingHardwareResolver.Options(environment, profile.Model) : [],
                 VectorSpace = local ? VectorSpaceOf(profile, environment, settings, model as OnnxEmbeddingProvider) : null,
@@ -1275,6 +1313,9 @@ public sealed class EmbeddingHardwareService(
         string? name = null;
         if (target == EmbeddingDevices.Cpu) { }
         else if (target is not null && environment.GpuSelectable && environment.Gpus.FirstOrDefault(g => EmbeddingDevices.Of(g) == target) is { } gpu) name = gpu.Name;
+        // An NPU the profile's model is prepared for (Npu/NpuModelPreparationService.cs).
+        else if (target is not null && Npu.NpuModelPreparationService.Shared?.SessionPlan(profile.Model, profile.MaxInputTokens, out _) is { } npu
+                 && EmbeddingDevices.Of(Npu.NpuModelPreparationService.GpuOf(npu.Device)) == target) name = Npu.NpuModelPreparationService.GpuOf(npu.Device).Name;
         else throw Invalid("device", ServiceMessages.EmbeddingVectorSpaceDeviceInvalid);
         if (Planner is not { } planner) return new EmbeddingVectorSpaceSwitchResult { ProfileId = profile.Id, ModelKey = profile.ModelKey };
         var key = await planner.SwitchVectorSpaceAsync(profile.Id, target, name, scope.DisplayName, cancellationToken, scope.UserId);
