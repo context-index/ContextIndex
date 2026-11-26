@@ -5,9 +5,9 @@
 **Run `media sync` before committing any change to the product** (`dotnet run --project tools/media/ContextIndex.Media -- sync`, or
 `--base main` for a whole branch) and commit what it writes (`tools/media/**`) with the change. It marks the affected screenshots,
 videos and tutorials, updates the feature catalog (SQLite, JSON Lines, CATALOG.md) and lists the gaps you must close: a `data-ui-id`
-without a catalog entry (an error: `media validate` fails), changed components without a catalog entry or without a `data-ui-id`, and
-missing translations of new strings (every UI language needs every key). The opt-in hook `git config core.hooksPath tools/media/hooks`
-runs it for you.
+without a catalog entry (an error: `media validate` fails), changed components without a catalog entry or without a `data-ui-id`,
+missing translations of new strings (every UI language needs every key) and stale translations (below). The opt-in hook
+`git config core.hooksPath tools/media/hooks` runs it for you.
 
 The documentation screenshots and the product videos are generated from the real application and tracked in registries
 (`tools/media/README.md`). Whenever you modify the UI (components, style sheets, design tokens, scripts, fonts, icons, UI strings in any
@@ -35,14 +35,35 @@ language) or the screenshot generator (`tools/showcase`) or a video (`tools/medi
    `tools/media/catalog/features.jsonl` (`media catalog import-features`), then `media catalog link --auto` and `media catalog check`.
    Tutorials flagged `needs-regeneration` are re-recorded (or their flag is cleared with `media catalog confirm <asset>` after checking
    that the change does not show); never clear a flag without that check. `media catalog validate` must pass.
-10. **Report** the affected, regenerated, preserved (no visual change), unchanged/skipped and failed assets, and the catalog flags raised
-   and cleared, with the numbers from the tool's output.
+10. **Report** the affected, regenerated, preserved (no visual change), unchanged/skipped and failed assets, the catalog flags raised
+   and cleared, and the stale translations raised, cleared and still open, with the numbers from the tool's output.
 
 **Stable UI ids:** a page, section, element, setting, dialog or action of the feature catalog carries `data-ui-id="<catalog id>"` (not
 the HTML `id`; repeated items add `data-ui-key="<item key>"`). Page ids come from the route (`/admin/ai-models` → `admin.ai-models`, `/` →
 `home`), everything else nests below with dots (`admin.ai-models.loaded-card.eject`); the ids are the catalog's `features.jsonl` ids.
 Never rename or remove an existing `data-ui-id` without changing the catalog in the same change. Capture code selects by
 `[data-ui-id='…']`.
+
+**Translations (every UI string has a stable id: its resx key):** the translation catalog (`tools/media/catalog/translations.jsonl`,
+`TRANSLATIONS.md`, tables in the SQLite) records the English text every translation was made for. When you change an English text,
+`media sync` marks every translation that did not change with it **stale** (`en_was` keeps the text it was made for).
+
+- **Translate in the same change** whenever you can: change the English value and all eight translations together; `media sync` then
+  records them as current. Before translating, read `media translations context <key>` (where the string appears: components,
+  `data-ui-id`, features, screenshots, docs pages; placeholders and plural arguments; the translator note; the glossary terms with
+  their approved translations) and keep the glossary's wording (`tools/media/catalog/glossary.jsonl`, `media translations glossary`).
+- **Stale translations are gaps:** `media translations stale [--lang <code>]` lists them with the old and new English text. Re-translate
+  them (the next `media sync` clears the mark), or, only after checking in that language that the translation still fits the new text
+  (a typo or punctuation fix in English), `media translations confirm <key> --lang <code>` (a `Prefix*` pattern confirms several
+  keys). Never confirm without that check. `media translations export --stale --lang <code> --out <file>` / `media translations import
+  <file>` hand them to a translator with their context. Leave what you cannot translate stale and say so in your report.
+- **Translator notes:** `media translations note <key> "<text>"` when a string is ambiguous (a verb or a noun, a button or a heading, a
+  term that must stay English).
+- **Docs quote UI strings by key:** `<span class="ci-ui" data-key="<resx key>">…</span>` (`ci-msg` for messages; `data-quote="partial"`
+  for a part of the text). The quoted text must be the resource text in the page's language (placeholders `{0}` and plural counts match
+  any text); `media validate` fails when it is not, so after changing a quoted string fix the quotes the error lists.
+  `media translations docs` checks the quotes, `media translations docs annotate --write` keys every quote whose text is exactly one
+  resource text.
 
 **Catalog storage:** `tools/media/catalog/media-catalog.sqlite` is committed and rebuilt by the tool; never edit it by hand without
 `media catalog export`. On a merge conflict in it, resolve the JSON Lines and run `media catalog build`.

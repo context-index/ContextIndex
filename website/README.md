@@ -63,7 +63,11 @@ cause and its solution, readable by users and by new developers.
   solutions, use cases and related pages.
 - **Quote the product exactly.** Take labels from `src/ContextIndex.Web/Resources/SharedResource.resx` and messages from the code
   (`ServiceMessages.cs`, the resx). Mark UI labels with `<span class="ci-ui">…</span>` and quoted messages with
-  `<span class="ci-msg">…</span>`.
+  `<span class="ci-msg">…</span>`, and name the resource key: `<span class="ci-ui" data-key="AiModelsTitle">Local AI models</span>`
+  (`data-quote="partial"` when the quote is a part of the text). A keyed quote must be the resource text in the page's language;
+  `media validate` fails when it differs, so a changed label shows every page that still quotes the old one
+  (`tools/media/README.md`, "Translation catalog"). `media translations docs annotate --write` adds the key to every quote whose text
+  is exactly one resource text.
 - **Admonitions**: `:::tip`, `:::info`, `:::note`, `:::warning`, `:::danger` with a title in brackets, for example
   `:::warning[Choose now]`.
 - **Unwritten pages** keep the info box "This page is being written" and the list of what they will cover.
