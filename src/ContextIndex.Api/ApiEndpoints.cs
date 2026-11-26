@@ -515,9 +515,10 @@ public static class ApiEndpoints
                              "(measured on an AMD Ryzen AI NPU: 2-4 minutes); the compiled shapes are cached in the data directory and load in seconds afterwards.")
             .Produces<ContextIndex.Infrastructure.Npu.NpuModelPreparation>();
         admin.MapDelete("/npu/models/{model}/preparation", async (HttpContext http, ContextIndex.Infrastructure.Npu.NpuModelPreparationService service, string model) =>
-                Results.Ok(new { removed = await service.RemovePreparationAsync(await http.GetAccessScopeAsync(), model, http.RequestAborted) }))
+                Results.Ok(new ContextIndex.Infrastructure.Npu.NpuPreparationRemoval(await service.RemovePreparationAsync(await http.GetAccessScopeAsync(), model, http.RequestAborted))))
             .Audited("npu.model-preparation-removed")
-            .WithSummary("Forget a model's NPU preparation and delete its compiled shapes (audited): the model runs on the GPU or the CPU again until it is prepared anew.");
+            .WithSummary("Forget a model's NPU preparation and delete its compiled shapes (audited): the model runs on the GPU or the CPU again until it is prepared anew.")
+            .Produces<ContextIndex.Infrastructure.Npu.NpuPreparationRemoval>();
         admin.MapGet("/embedding-speed", async (HttpContext http, EmbeddingSpeedService service) =>
                 Results.Ok(await service.GetOverviewAsync(await http.GetAccessScopeAsync(), http.RequestAborted)))
             .WithSummary("Expected indexing speed of every catalog model and local profile on the CPU and each GPU of this machine, with the measured speed where there is one.")

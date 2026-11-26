@@ -51,6 +51,10 @@ public sealed record NpuOverview
 /// <summary>An administrator's request to install an NPU execution provider (Windows ML catalog).</summary>
 public sealed record InstallNpuProviderRequest(string Provider);
 
+/// <summary>The outcome of forgetting a model's NPU preparation.</summary>
+/// <param name="Removed">False when the model had no preparation.</param>
+public sealed record NpuPreparationRemoval(bool Removed);
+
 /// <summary>
 /// The NPU support of local embedding models for administrators: installs NPU execution providers (only on an explicit request, audited
 /// <c>npu.provider-installed</c>), prepares a model for the NPU (compiles every input shape in a worker process and checks it; audited
