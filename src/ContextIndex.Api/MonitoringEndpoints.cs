@@ -131,6 +131,10 @@ public static class MonitoringEndpoints
             })
             .WithSummary("Every GPU and NPU of the host, of any vendor (kind, vendor, driver, utilization per engine, memory, temperature, power), with each device's average utilization over the window (1-900 s, default 60).")
             .Produces<GpuDeviceReport>().ProducesProblem(StatusCodes.Status404NotFound);
+        admin.MapGet("/resources/limits", async (HttpContext http, ResourceLimitStatusService limits) => Results.Ok(await limits.GetAsync(http.RequestAborted)))
+            .WithSummary("The CPU, GPU and NPU resource limits and what they do now: the effective limit per feature, every GPU and NPU with its general limit, measured utilization, ContextIndex's own share and the time work waited for the limit, the NPU option and what each kind of model can do with the NPU, the models with custom settings, and the limits above the recommended 80 %.")
+            .WithDescription("A GPU limit is the share of time ContextIndex's own work may keep a device busy: ContextIndex pauses between embedding batches and chat tokens to stay below it. Other applications' GPU use is not limited. The most specific limit wins: project, model, feature, device, system default. The limits are changed with PUT /api/v1/admin/settings (general, feature and model settings) and PUT /api/v1/manage/projects/{id} (project limits).")
+            .Produces<ResourceLimitReport>();
         admin.MapGet("/resources/live", (ResourceMonitor monitor, int? seconds) =>
                 Results.Ok(monitor.Recent(TimeSpan.FromSeconds(Math.Clamp(seconds ?? 300, 1, 900)))))
             .WithSummary("The samples kept in memory (default the last 5 minutes, at most 15; one per sampling interval, oldest first).")

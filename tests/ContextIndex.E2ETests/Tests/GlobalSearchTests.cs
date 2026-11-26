@@ -126,7 +126,7 @@ public sealed class GlobalSearchTests(SeededServerFixture fixture, PlaywrightFix
     public async Task A_setting_opens_its_page_with_the_field_focused()
     {
         await GotoAsync("/projects");
-        await SearchAsync("cpu limit");
+        await SearchAsync("indexing cpu limit");
         var setting = Group("pages").GetByRole(AriaRole.Option).First;
         await Expect(setting).ToContainTextAsync("Indexing CPU limit");
         await Page.Keyboard.PressAsync("ArrowDown");

@@ -1,0 +1,38 @@
+@using ContextIndex.Core.Resources
+@inject IStringLocalizer<SharedResource> L
+@* The "Hardware limits" button of a chat or embedding model: it says whether the model has custom settings and opens their dialog
+   (ModelResourceLimitsDialog, which loads the settings and the devices only when it opens). *@
+@* The catalog ids are literal per host page (chat models on AI models, embedding models on the Hardware tab). *@
+@if (Kind == ModelKinds.Chat)
+{
+    <Button Variant="ButtonVariant.Ghost" Size="ControlSize.Small" Icon="@Icons.Sliders" OnClick="() => open = true" data-testid="model-hardware-limits" data-model="@Model"
+            data-custom="@(Custom ? "true" : "false")" data-ui-id="admin.ai-models.hardware-limits" data-ui-key="@Model" aria-label="@L["ResLimModelTitle", DisplayName]">
+        @(Custom ? L["ResLimModelButtonCustom"] : L["ResLimModelButton"])
+    </Button>
+}
+else
+{
+    <Button Variant="ButtonVariant.Ghost" Size="ControlSize.Small" Icon="@Icons.Sliders" OnClick="() => open = true" data-testid="model-hardware-limits" data-model="@Model"
+            data-custom="@(Custom ? "true" : "false")" data-ui-id="admin.models.hardware-tab.profiles.hardware-limits" data-ui-key="@Model" aria-label="@L["ResLimModelTitle", DisplayName]">
+        @(Custom ? L["ResLimModelButtonCustom"] : L["ResLimModelButton"])
+    </Button>
+}
+@if (open)
+{
+    <ModelResourceLimitsDialog Kind="@Kind" Model="@Model" DisplayName="@DisplayName" UiId="@UiId" OnClosed="() => open = false" />
+}
+
+@code {
+    /// <summary><c>embedding</c> or <c>chat</c>.</summary>
+    [Parameter, EditorRequired] public string Kind { get; set; } = ModelKinds.Embedding;
+    /// <summary>The model: an embedding profile's model id or a chat model's reference.</summary>
+    [Parameter, EditorRequired] public string Model { get; set; } = "";
+    [Parameter] public string DisplayName { get; set; } = "";
+    /// <summary>The catalog id of the button (the dialog's parts nest below it): the host page's id for this kind of model.</summary>
+    private string UiId => Kind == ModelKinds.Chat ? "admin.ai-models.hardware-limits" : "admin.models.hardware-tab.profiles.hardware-limits";
+
+    private bool open;
+
+    /// <summary>The model has custom hardware settings (the running process's policy).</summary>
+    private bool Custom => ResourceLimits.Policy.ModelLimit(Kind, Model) is not null;
+}

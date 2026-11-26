@@ -24,6 +24,7 @@ toc_max_heading_level: 2
 | [`GET /api/v1/admin/monitoring/resource-indicator`](#get-admin-monitoring-resource-indicator) | Συμπαγής ζωντανή ένδειξη πόρων (CPU, RAM, GPU όταν υπάρχει) για τη γραμμή πλοήγησης. | Διαχειριστής |
 | [`GET /api/v1/admin/monitoring/resources`](#get-admin-monitoring-resources) | Τρέχοντες πόροι συστήματος υποδοχής, διεργασίας, κοντέινερ, GPU, δίσκου, δικτύου και αισθητήρων. | Διαχειριστής |
 | [`GET /api/v1/admin/monitoring/resources/gpus`](#get-admin-monitoring-resources-gpus) | Όλες οι GPU και NPU του κεντρικού υπολογιστή, οποιουδήποτε κατασκευαστή (είδος, κατασκευαστής, πρόγραμμα οδήγησης, χρήση ανά μηχανή, μνήμη, θερμοκρασία, ισχύς), με τη μέση χρήση κάθε συσκευής στο χρονικό παράθυρο (1-900 s, προεπιλογή 60). | Διαχειριστής |
+| [`GET /api/v1/admin/monitoring/resources/limits`](#get-admin-monitoring-resources-limits) | The CPU, GPU and NPU resource limits and what they do now: the effective limit per feature, every GPU and NPU with its general limit, measured utilization, ContextIndex's own share and the time work waited for the limit, the NPU option and what each kind of model can do with the NPU, the models with custom settings, and the limits above the recommended 80 %. | Διαχειριστής |
 | [`GET /api/v1/admin/monitoring/resources/live`](#get-admin-monitoring-resources-live) | Τα δείγματα που διατηρούνται στη μνήμη (προεπιλογή τα τελευταία 5 λεπτά, έως 15· ένα ανά διάστημα δειγματοληψίας, πρώτα τα παλαιότερα). | Διαχειριστής |
 | [`GET /api/v1/admin/monitoring/resources/history`](#get-admin-monitoring-resources-history) | Χρονοσειρές πόρων: ακατέργαστα δείγματα έως 1 h (στη μνήμη), διαστήματα ανά λεπτό έως 2 ημέρες, ωριαίες συγκεντρώσεις έως 60 ημέρες, ημερήσιες συγκεντρώσεις πέραν αυτών (εύρος 1h/24h/7d/30d/90d/1y ή from/to). | Διαχειριστής |
 | [`GET /api/v1/admin/monitoring/storage`](#get-admin-monitoring-storage) | Γραμμές ανά ημέρα, εκτίμηση μεγέθους γραμμής και διατήρηση κάθε είδους αποθηκευμένου ιστορικού (κόστος αποθήκευσης των επιλογών διατήρησης). | Διαχειριστής |
@@ -268,6 +269,36 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 ```bash
 curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   "http://127.0.0.1:5184/api/v1/admin/monitoring/resources/gpus"
+```
+
+## `GET /api/v1/admin/monitoring/resources/limits` {#get-admin-monitoring-resources-limits}
+
+The CPU, GPU and NPU resource limits and what they do now: the effective limit per feature, every GPU and NPU with its general limit, measured utilization, ContextIndex's own share and the time work waited for the limit, the NPU option and what each kind of model can do with the NPU, the models with custom settings, and the limits above the recommended 80 %.
+
+A GPU limit is the share of time ContextIndex's own work may keep a device busy: ContextIndex pauses between embedding batches and chat tokens to stay below it. Other applications' GPU use is not limited. The most specific limit wins: project, model, feature, device, system default. The limits are changed with PUT /api/v1/admin/settings (general, feature and model settings) and PUT /api/v1/manage/projects/\{id\} (project limits).
+
+| | |
+|---|---|
+| Πρόσβαση | Διαχειριστής: ο ρόλος διαχειριστή (συνεδρία προγράμματος περιήγησης ή κλειδί API ενός διαχειριστή με το εύρος `admin`). |
+| Έλεγχος ταυτότητας | Κλειδί API στο `X-Api-Key`· `Authorization: Bearer` με κλειδί API (`cix_…`) ή token πρόσβασης OAuth (εύρος `contextindex.read`)· συνεδρία προγράμματος περιήγησης (cookie `ContextIndex.Auth`)· Τα κλειδιά API απαιτούν το εύρος `admin`· τα tokens πρόσβασης OAuth λαμβάνουν `403` |
+| Όριο ρυθμού αιτημάτων | [API](../versioning#rate-limits): ανά κλειδί API, διαφορετικά ανά χρήστη, διαφορετικά ανά διεύθυνση πελάτη |
+
+**Αποκρίσεις**
+
+| Κατάσταση | Σημασία | Σώμα |
+|---|---|---|
+| `200` | OK | `application/json`: [`ResourceLimitReport`](#schema-resourcelimitreport) |
+| `400` | Μη έγκυρο αίτημα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `401` | Μη εξουσιοδοτημένο | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `403` | Απαγορεύεται | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `404` | Δεν βρέθηκε | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `429` | Πάρα πολλά αιτήματα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+
+**Παράδειγμα**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/admin/monitoring/resources/limits"
 ```
 
 ## `GET /api/v1/admin/monitoring/resources/live` {#get-admin-monitoring-resources-live}
@@ -1076,6 +1107,14 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 | `processReadBytesPerSecond` | αριθμός (double), με δυνατότητα null | όχι |  |
 | `processWriteBytesPerSecond` | αριθμός (double), με δυνατότητα null | όχι |  |
 
+### `GpuDeviceLimit` {#schema-gpudevicelimit}
+
+| Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
+|---|---|---|---|
+| `deviceKey` | συμβολοσειρά | όχι |  |
+| `name` | συμβολοσειρά, με δυνατότητα null | όχι |  |
+| `percent` | ακέραιος (int32) | όχι |  |
+
 ### `GpuDeviceReport` {#schema-gpudevicereport}
 
 | Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
@@ -1107,6 +1146,7 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 | `driverVersion` | συμβολοσειρά, με δυνατότητα null | όχι |  |
 | `hasUtilization` | λογική τιμή | όχι |  |
 | `utilizationPercent` | αριθμός (double), με δυνατότητα null | όχι |  |
+| `processUtilizationPercent` | αριθμός (double), με δυνατότητα null | όχι |  |
 | `engines` | πίνακας από [`GpuEngineMetrics`](#schema-gpuenginemetrics) | όχι |  |
 | `memoryUsedBytes` | ακέραιος (int64), με δυνατότητα null | όχι |  |
 | `memoryTotalBytes` | ακέραιος (int64), με δυνατότητα null | όχι |  |
@@ -1343,6 +1383,15 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 | `modelsDirectoryBytes` | ακέραιος (int64) | όχι |  |
 | `note` | συμβολοσειρά | όχι |  |
 
+### `ModelResourceLimit` {#schema-modelresourcelimit}
+
+| Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
+|---|---|---|---|
+| `kind` | συμβολοσειρά | όχι |  |
+| `model` | συμβολοσειρά | όχι |  |
+| `useNpu` | λογική τιμή, με δυνατότητα null | όχι |  |
+| `devices` | πίνακας από [`GpuDeviceLimit`](#schema-gpudevicelimit) | όχι |  |
+
 ### `MonitoringCleanupResult` {#schema-monitoringcleanupresult}
 
 | Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
@@ -1442,6 +1491,15 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 | `critical` | ακέραιος (int32) | ναι |  |
 | `warning` | ακέραιος (int32) | ναι |  |
 | `items` | πίνακας από [`NotificationItem`](#schema-notificationitem) | ναι |  |
+
+### `NpuSupportStatus` {#schema-npusupportstatus}
+
+| Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
+|---|---|---|---|
+| `kind` | συμβολοσειρά | ναι |  |
+| `supported` | λογική τιμή | ναι |  |
+| `reason` | συμβολοσειρά | ναι |  |
+| `detail` | συμβολοσειρά, με δυνατότητα null | ναι |  |
 
 ### `OperationsDashboard` {#schema-operationsdashboard}
 
@@ -1720,6 +1778,66 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 | `sampleIntervalSeconds` | ακέραιος (int32) | όχι |  |
 | `activeIndexingRuns` | ακέραιος (int32) | όχι |  |
 | `status` | συμβολοσειρά | όχι |  |
+
+### `ResourceLimitDeviceReport` {#schema-resourcelimitdevicereport}
+
+| Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
+|---|---|---|---|
+| `id` | συμβολοσειρά | ναι |  |
+| `name` | συμβολοσειρά | ναι |  |
+| `kind` | συμβολοσειρά | ναι |  |
+| `deviceType` | συμβολοσειρά | ναι |  |
+| `vendor` | συμβολοσειρά | ναι |  |
+| `stableKey` | συμβολοσειρά | ναι |  |
+| `deviceLimitPercent` | ακέραιος (int32), με δυνατότητα null | ναι |  |
+| `utilizationPercent` | αριθμός (double), με δυνατότητα null | ναι |  |
+| `processUtilizationPercent` | αριθμός (double), με δυνατότητα null | ναι |  |
+| `contextIndexBusyPercent` | αριθμός (double), με δυνατότητα null | ναι |  |
+| `activeLimitPercent` | ακέραιος (int32), με δυνατότητα null | ναι |  |
+| `throttledSecondsLastMinute` | αριθμός (double) | ναι |  |
+| `throttledSecondsTotal` | αριθμός (double) | ναι |  |
+| `waits` | ακέραιος (int64) | ναι |  |
+| `active` | λογική τιμή | ναι |  |
+| `hasUtilization` | λογική τιμή | ναι |  |
+
+### `ResourceLimitFeatureReport` {#schema-resourcelimitfeaturereport}
+
+| Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
+|---|---|---|---|
+| `feature` | συμβολοσειρά | ναι |  |
+| `gpuLimitPercent` | ακέραιος (int32), με δυνατότητα null | ναι |  |
+| `gpuSource` | συμβολοσειρά, με δυνατότητα null | ναι |  |
+| `cpuLimitPercent` | ακέραιος (int32) | ναι |  |
+| `cpuSource` | συμβολοσειρά | ναι |  |
+| `cpuThreads` | ακέραιος (int32) | ναι |  |
+| `throttledSecondsTotal` | αριθμός (double) | ναι |  |
+
+### `ResourceLimitReport` {#schema-resourcelimitreport}
+
+| Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
+|---|---|---|---|
+| `sampledAt` | συμβολοσειρά (date-time), με δυνατότητα null | ναι |  |
+| `gpuLimitPercent` | ακέραιος (int32) | ναι |  |
+| `cpuLimitPercent` | ακέραιος (int32) | ναι |  |
+| `backgroundPriority` | λογική τιμή | ναι |  |
+| `gpuSchedulingPriority` | συμβολοσειρά, με δυνατότητα null | ναι |  |
+| `logicalProcessors` | ακέραιος (int32) | ναι |  |
+| `features` | πίνακας από [`ResourceLimitFeatureReport`](#schema-resourcelimitfeaturereport) | ναι |  |
+| `devices` | πίνακας από [`ResourceLimitDeviceReport`](#schema-resourcelimitdevicereport) | ναι |  |
+| `warnings` | πίνακας από [`ResourceLimitWarning`](#schema-resourcelimitwarning) | ναι |  |
+| `gpuStatus` | συμβολοσειρά | ναι |  |
+| `useNpu` | λογική τιμή | όχι | Προεπιλογή: `false`. |
+| `npuDetected` | λογική τιμή | όχι | Προεπιλογή: `false`. |
+| `npuSupport` | πίνακας από [`NpuSupportStatus`](#schema-npusupportstatus), με δυνατότητα null | όχι |  |
+| `models` | πίνακας από [`ModelResourceLimit`](#schema-modelresourcelimit), με δυνατότητα null | όχι |  |
+
+### `ResourceLimitWarning` {#schema-resourcelimitwarning}
+
+| Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
+|---|---|---|---|
+| `setting` | συμβολοσειρά | ναι |  |
+| `percent` | ακέραιος (int32) | ναι |  |
+| `message` | συμβολοσειρά | όχι |  |
 
 ### `ResourceSnapshot` {#schema-resourcesnapshot}
 

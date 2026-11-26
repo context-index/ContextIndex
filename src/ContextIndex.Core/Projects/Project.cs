@@ -25,6 +25,16 @@ public sealed class Project
     public int? EmbeddingBatchSize { get; set; }
     /// <summary>Embedding batches prepared ahead (0-64; null: global).</summary>
     public int? EmbeddingQueueDepth { get; set; }
+    /// <summary>
+    /// GPU limit of this project's indexing runs (embedding passages; 10-100 %, 100 = no limit; null: the Embedding feature's or the system's
+    /// limit). A per-device limit still caps it.
+    /// </summary>
+    public int? GpuLimitPercent { get; set; }
+    /// <summary>
+    /// CPU limit of this project's indexing runs (parse and embedding workers; 10-100 %; null: the feature limits). It lowers this project's
+    /// share; the Indexing CPU limit shared by all runs still applies.
+    /// </summary>
+    public int? CpuLimitPercent { get; set; }
     public DateTimeOffset CreatedAt { get; set; } = DateTimeOffset.UtcNow;
     public DateTimeOffset UpdatedAt { get; set; } = DateTimeOffset.UtcNow;
     public List<SourceFolder> Folders { get; set; } = [];

@@ -168,6 +168,8 @@ public static class DependencyInjection
 
         // Shared services
         services.AddSingleton<ISettingsStore, SettingsStore>();
+        // NPU support of local embedding models: decided from the execution providers of this process's ONNX Runtime (never guessed).
+        Resources.EmbeddingNpuSupport.Register();
         services.AddScoped<IEmbeddingProfileStore, EmbeddingProfileStore>();
         services.AddSingleton<DomainEventPublisher>();
         // The command-line tool also signals project and settings changes to a running web host on the same data directory.

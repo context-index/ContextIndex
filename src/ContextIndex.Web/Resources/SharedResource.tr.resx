@@ -6395,4 +6395,53 @@
   <data name="Svc_StorageCleanupUnknown" xml:space="preserve"><value>'{0}' bu kurulumun sahipsiz bir veritabanı değil (artık). Listeyi yenileyin.</value></data>
   <data name="Svc_StorageCleanupPostgresUnchecked" xml:space="preserve"><value>PostgreSQL sunucusu sahipsiz proje veritabanları için denetlenemedi; sunucu günlüğüne bakın.</value></data>
   <data name="Svc_StorageCleanupPostgresPartial" xml:space="preserve"><value>Bazı PostgreSQL proje veritabanları denetlenemedi; sunucu günlüğüne bakın.</value></data>
+  <data name="ResLimTitle" xml:space="preserve"><value>Kaynak sınırları</value></data>
+  <data name="ResLimHint" xml:space="preserve"><value>ContextIndex'in işlemcilerin, GPU'ların ve NPU'ların ne kadarını kullanabileceği; böylece dizinleme veya yanıt verme sırasında bilgisayarın geri kalanı tepki vermeye devam eder.</value></data>
+  <data name="ResLimExplainTitle" xml:space="preserve"><value>Sınır ne anlama gelir</value></data>
+  <data name="ResLimExplainGpu" xml:space="preserve"><value>GPU sınırı: ContextIndex'in kendi işinin bir GPU'yu veya NPU'yu meşgul tutabileceği zaman payı. ContextIndex bunun altında kalmak için embedding grupları ve sohbet token'ları arasında duraklar; böylece %80, cihaz zamanının en az beşte birini masaüstüne ve diğer uygulamalara bırakır. Diğer uygulamaları sınırlayamaz ve hiçbir sürücü tüm üreticilerde çalışan bir üst sınır sunmaz: ContextIndex sınırı kendisi uygular ve işletim sisteminin bildirdiği yerlerde ölçülen kullanımla düzeltir (Windows'ta ContextIndex'in kendi payıyla da).</value></data>
+  <data name="ResLimExplainCpu" xml:space="preserve"><value>CPU sınırı: bir özelliğin çalışan iş parçacıklarının meşgul tutabileceği işlemci iş parçacığı payı; %100'ün altında bir iş parçacığı her zaman boş kalır. Aramalar ve web arayüzü hiçbir zaman sınırlanmaz.</value></data>
+  <data name="ResLimSystem" xml:space="preserve"><value>Sistem varsayılanı</value></data>
+  <data name="ResLimGpu" xml:space="preserve"><value>GPU sınırı</value></data>
+  <data name="ResLimCpu" xml:space="preserve"><value>CPU sınırı</value></data>
+  <data name="ResLimCpuHint" xml:space="preserve"><value>Kendi değeri olmayan her özellik için.</value></data>
+  <data name="ResLimBackgroundPriority" xml:space="preserve"><value>Arka plan işini düşük öncelikle çalıştır</value></data>
+  <data name="ResLimBackgroundPriorityHint" xml:space="preserve"><value>Dizinleme ve embedding normalin altında CPU önceliğiyle çalışır; Windows'ta ContextIndex'in GPU işi normalin altında zamanlanır: masaüstü ve diğer uygulamalar önce gelir, boşta kalan kapasite yine kullanılır.</value></data>
+  <data name="ResLimFeatures" xml:space="preserve"><value>Özellik başına</value></data>
+  <data name="ResLimFeaturesHint" xml:space="preserve"><value>Boş alanlar sistem varsayılanını kullanır.</value></data>
+  <data name="ResLimEmbeddingGpu" xml:space="preserve"><value>Embedding GPU sınırı</value></data>
+  <data name="ResLimEmbeddingGpuHint" xml:space="preserve"><value>Dizinleme çalıştırmalarında ve vektör alanı oluşturmada embedding. Aramalar sınırlanmaz.</value></data>
+  <data name="ResLimEmbeddingCpu" xml:space="preserve"><value>Embedding CPU sınırı</value></data>
+  <data name="ResLimEmbeddingCpuHint" xml:space="preserve"><value>İşlemcide embedding; dizinleme CPU sınırı da geçerlidir.</value></data>
+  <data name="ResLimChatGpu" xml:space="preserve"><value>Sohbet GPU sınırı</value></data>
+  <data name="ResLimChatGpuHint" xml:space="preserve"><value>Yerel sohbet modellerinin yanıtları: daha düşük bir sınır yanıtların daha yavaş görünmesine yol açar.</value></data>
+  <data name="ResLimChatCpu" xml:space="preserve"><value>Sohbet CPU sınırı</value></data>
+  <data name="ResLimChatCpuHint" xml:space="preserve"><value>Yerel sohbet modellerinin üretim iş parçacıkları.</value></data>
+  <data name="ResLimInherited" xml:space="preserve"><value>Devralınan: {0}</value></data>
+  <data name="ResLimNoLimit" xml:space="preserve"><value>sınır yok</value></data>
+  <data name="ResLimDeviceLimit" xml:space="preserve"><value>Cihaz sınırı</value></data>
+  <data name="ResLimDeviceMissing" xml:space="preserve"><value>Mevcut değil</value></data>
+  <data name="ResLimDeviceMissingHint" xml:space="preserve"><value>Bu cihaz şu anda mevcut değil; sınırı geri geldiğinde geçerli olur. Sınırı kaldırmak için alanı boşaltın.</value></data>
+  <data name="ResLimDeviceKeyHint" xml:space="preserve"><value>Cihazın, sınırının altında saklandığı kalıcı kimliği.</value></data>
+  <data name="ResLimUtilization" xml:space="preserve"><value>Kullanım (tüm uygulamalar)</value></data>
+  <data name="ResLimOwnShare" xml:space="preserve"><value>ContextIndex payı</value></data>
+  <data name="ResLimWaited" xml:space="preserve"><value>Sınır nedeniyle bekleme (son dakika)</value></data>
+  <data name="ResLimSeconds" xml:space="preserve"><value>{0} sn</value></data>
+  <data name="ResLimTimed" xml:space="preserve"><value>{0} (süreye göre)</value></data>
+  <data name="ResLimNotUsed" xml:space="preserve"><value>Kullanılmıyor</value></data>
+  <data name="ResLimNotReported" xml:space="preserve"><value>Bildirilmiyor</value></data>
+  <data name="ResLimThrottled" xml:space="preserve"><value>Sınırlandı</value></data>
+  <data name="ResLimNoDevices" xml:space="preserve"><value>GPU veya NPU bulunamadı</value></data>
+  <data name="ResLimNoDevicesHint" xml:space="preserve"><value>GPU sınırları ContextIndex bir GPU veya NPU kullandığı anda geçerli olur. CPU sınırları her zaman geçerlidir.</value></data>
+  <data name="ResLimWarningTitle" xml:space="preserve"><value>Önerilen %80'in üzerinde</value></data>
+  <data name="ResLimWarningText" xml:space="preserve"><value>ContextIndex bu sınırlarla çalışırken diğer uygulamalar, masaüstü ve bu sayfa yavaşlayabilir veya takılabilir.</value></data>
+  <data name="ResLimGpuPriority" xml:space="preserve"><value>ContextIndex'in GPU zamanlama önceliği: {0}.</value></data>
+  <data name="ResLimPriorityBelowNormal" xml:space="preserve"><value>normalin altında</value></data>
+  <data name="ResLimPriorityNormal" xml:space="preserve"><value>normal</value></data>
+  <data name="ResLimProjectTitle" xml:space="preserve"><value>Kaynak sınırları (bu proje)</value></data>
+  <data name="ResLimProjectHint" xml:space="preserve"><value>Bu projenin dizinleme çalıştırmalarının sınırları. Boş alanlar Yönetim → Ayarlar → Kaynak sınırları altındaki sınırları kullanır.</value></data>
+  <data name="ResLimProjectCpuHint" xml:space="preserve"><value>Bu projenin işçilerini azaltır; tüm çalıştırmaların paylaştığı dizinleme CPU sınırı yine geçerlidir.</value></data>
+  <data name="ResLimProjectWarning" xml:space="preserve"><value>Bu proje dizinlenirken diğer uygulamalar, masaüstü ve bu sayfa yavaşlayabilir veya takılabilir.</value></data>
+  <data name="Svc_SettingsTooManyDeviceLimits" xml:space="preserve"><value>En fazla {0} cihaz başına GPU sınırı.</value></data>
+  <data name="Svc_SettingsGpuDeviceKeyInvalid" xml:space="preserve"><value>'{0}' geçerli bir cihaz anahtarı değil (pci:..., uuid:... veya name:...) ya da cihaz iki kez listelenmiş.</value></data>
+  <data name="ResLimIndexingCpu" xml:space="preserve"><value>Dizinleme: CPU sınırı {0} (Dizinleme varsayılanları altında ayarlanır; kendi varsayılanı %50).</value></data>
 </root>

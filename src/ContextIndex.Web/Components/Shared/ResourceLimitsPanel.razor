@@ -1,0 +1,241 @@
+@inherits AppComponentBase
+@using ContextIndex.Core.Resources
+@using ContextIndex.Core.Settings
+@using ContextIndex.Modules.Monitoring.SystemResources
+@* Resource limits of every CPU, GPU and NPU consumer (Administration → Settings): the general hardware settings (a limit per device, the
+   processor, every GPU and NPU, 80 % by default, with what each device does now: measured use, ContextIndex's share, time waited for the
+   limit; the NPU option), the per-feature overrides, a red warning for every limit above 80 %, and what a limit means and what it cannot do.
+   Models have their own custom settings on their pages. Edits change the bound settings; the page saves them (audited, settings.updated). *@
+<Section Title="@L["ResLimTitle"]" Description="@L["ResLimHint"]" Id="resource-limits" data-testid="settings-resource-limits" data-ui-id="admin.settings.resource-limits"
+         ErrorCount="@ErrorCount">
+    <Callout Tone="Tone.Info" Title="@L["ResLimExplainTitle"]" data-testid="resource-limits-explanation" data-ui-id="admin.settings.resource-limits.explanation">
+        <p>@L["ResLimExplainGpu"]</p>
+        <p>@L["ResLimExplainCpu"]</p>
+        <p>@L["ResLimExplainScope2"]</p>
+    </Callout>
+
+    <h3 class="ci-settings-sub">@L["ResLimHardware"]</h3>
+    <p class="ci-help">@L["ResLimHardwareHint"]</p>
+    <div class="ci-form-grid" style="--ci-min:200px">
+        <NumberField TValue="int" @bind-Value="Settings.GpuLimitPercent" Label="@L["ResLimGpu"]" Min="10" Max="100" Step="5" Suffix="%" HelperText="@L["ResLimGpuDefaultHint"]"
+                     Error="@FieldError("GpuLimitPercent")" Id="settings-gpu-limit" data-ui-id="admin.settings.resource-limits.gpu-limit" />
+    </div>
+    <div class="ci-reslim-devices" data-testid="resource-limits-devices" data-ui-id="admin.settings.resource-limits.devices">
+        @* The processor: its general limit is the CPU limit of every feature and model without its own. *@
+        <article class="ci-reslim-device" data-testid="resource-limit-device" data-ui-id="admin.settings.resource-limits.device" data-ui-key="@ResourceLimits.CpuDeviceKey">
+            <header class="ci-reslim-device-head">
+                <strong class="ci-reslim-device-name">@L["ResLimCpuDevice"]</strong>
+                <Badge Variant="BadgeVariant.Outline">@L["ResLimThreads", Environment.ProcessorCount]</Badge>
+            </header>
+            <div class="ci-reslim-device-body">
+                <NumberField TValue="int" @bind-Value="Settings.CpuLimitPercent" Label="@L["ResLimDeviceLimit"]" Min="10" Max="100" Step="5" Suffix="%"
+                             HelperText="@CpuHint(Settings.CpuLimitPercent)" Error="@FieldError("CpuLimitPercent")" Id="settings-cpu-limit"
+                             data-ui-id="admin.settings.resource-limits.cpu-limit" />
+            </div>
+        </article>
+        @foreach (var row in DeviceRows)
+        {
+            <article class="ci-reslim-device" data-testid="resource-limit-device" data-ui-id="admin.settings.resource-limits.device" data-ui-key="@row.Key">
+                <header class="ci-reslim-device-head">
+                    <strong class="ci-reslim-device-name">@row.Name</strong>
+                    @if (row.Status is { } kind)
+                    {
+                        <Badge Variant="BadgeVariant.Outline">@KindLabel(kind)</Badge>
+                    }
+                    else
+                    {
+                        <Badge Variant="BadgeVariant.Dashed" Title="@L["ResLimDeviceMissingHint"]">@L["ResLimDeviceMissing"]</Badge>
+                    }
+                    @if (row.Status is { ThrottledSecondsLastMinute: > 0 })
+                    {
+                        <Badge Tone="Tone.Warning" data-testid="resource-limit-throttled">@L["ResLimThrottled"]</Badge>
+                    }
+                </header>
+                <div class="ci-reslim-device-body">
+                    <NumberField TValue="int?" Value="@DeviceLimit(row.Key)" ValueChanged="@(v => SetDeviceLimit(row.Key, row.Name, v))" Label="@L["ResLimDeviceLimit"]"
+                                 Min="10" Max="100" Step="5" Suffix="%" Placeholder="@Inherited(Settings.GpuLimitPercent)" Id="@("device-limit-" + row.Index)"
+                                 data-testid="resource-limit-device-limit" data-ui-id="admin.settings.resource-limits.device.limit" data-ui-key="@row.Key" />
+                    @if (row.Status is { } now)
+                    {
+                        <dl class="ci-facts ci-reslim-facts" data-ui-id="admin.settings.resource-limits.device.now" data-ui-key="@row.Key">
+                            <div><dt>@L["ResLimUtilization"]</dt><dd class="ci-num">@(now.HasUtilization ? MonitoringUi.Percent(now.UtilizationPercent) : L["ResLimNotReported"].Value)</dd></div>
+                            <div><dt>@L["ResLimOwnShare"]</dt><dd class="ci-num" data-testid="resource-limit-own">@OwnShare(now)</dd></div>
+                            <div><dt>@L["ResLimWaited"]</dt><dd class="ci-num">@L["ResLimSeconds", now.ThrottledSecondsLastMinute.ToString("0.#", Culture)]</dd></div>
+                        </dl>
+                    }
+                    <p class="ci-small ci-muted ci-mono" title="@L["ResLimDeviceKeyHint"]">@row.Key</p>
+                </div>
+            </article>
+        }
+    </div>
+    @if (DeviceRows.Count == 0)
+    {
+        <p class="ci-small ci-muted" data-testid="resource-limits-no-devices" data-ui-id="admin.settings.resource-limits.no-devices">
+            <strong>@L["ResLimNoDevices"]</strong> · @L["ResLimNoDevicesHint"]
+        </p>
+    }
+    @* Use the NPU: always shown, enabled only on a computer with an NPU; what each kind of model can do with it is said next to it. *@
+    <Checkbox Switch="true" @bind-Value="Settings.UseNpu" Label="@L["ResLimNpu"]" Description="@L["ResLimNpuHint"]" Disabled="@(!NpuDetected)"
+              Id="settings-use-npu" data-testid="resource-limits-npu" data-ui-id="admin.settings.resource-limits.npu" />
+    <div class="ci-small ci-muted" data-testid="resource-limits-npu-note" data-ui-id="admin.settings.resource-limits.npu-note">
+        @if (!NpuDetected)
+        {
+            <p class="ci-m0">@L["ResLimNpuNoNpu"]</p>
+        }
+        else
+        {
+            @foreach (var support in status?.NpuSupport ?? [])
+            {
+                <p class="ci-m0" data-kind="@support.Kind" data-reason="@support.Reason">
+                    @(support.Kind == ModelKinds.Chat ? L["ResLimNpuChat"] : L["ResLimNpuEmbedding"]): @L["ResLimNpuReason_" + support.Reason]
+                </p>
+            }
+        }
+    </div>
+    <Checkbox Switch="true" @bind-Value="Settings.BackgroundPriority" Label="@L["ResLimBackgroundPriority"]" Description="@L["ResLimBackgroundPriorityHint"]"
+              Id="settings-background-priority" data-ui-id="admin.settings.resource-limits.background-priority" />
+
+    <h3 class="ci-settings-sub">@L["ResLimFeatures"]</h3>
+    <p class="ci-help">@L["ResLimFeaturesHint"]</p>
+    @* Indexing keeps its own CPU limit (Indexing defaults above, default 50 %); shown here so every feature's limit is in one place. *@
+    <p class="ci-small" data-testid="resource-limits-indexing-cpu" data-ui-id="admin.settings.resource-limits.indexing-cpu">
+        @L["ResLimIndexingCpu", Settings.IndexingMaxCpuPercent + " %"]
+    </p>
+    <div class="ci-form-grid" style="--ci-min:200px" data-testid="resource-limits-features">
+        <NumberField TValue="int?" @bind-Value="Settings.EmbeddingGpuLimitPercent" Label="@L["ResLimEmbeddingGpu"]" Min="10" Max="100" Step="5" Suffix="%"
+                     Placeholder="@Inherited(Settings.GpuLimitPercent)" HelperText="@L["ResLimEmbeddingGpuHint"]" Error="@FieldError("EmbeddingGpuLimitPercent")"
+                     Id="settings-embedding-gpu-limit" data-ui-id="admin.settings.resource-limits.embedding-gpu" />
+        <NumberField TValue="int?" @bind-Value="Settings.EmbeddingCpuLimitPercent" Label="@L["ResLimEmbeddingCpu"]" Min="10" Max="100" Step="5" Suffix="%"
+                     Placeholder="@Inherited(Settings.CpuLimitPercent)" HelperText="@L["ResLimEmbeddingCpuHint"]" Error="@FieldError("EmbeddingCpuLimitPercent")"
+                     Id="settings-embedding-cpu-limit" data-ui-id="admin.settings.resource-limits.embedding-cpu" />
+        <NumberField TValue="int?" @bind-Value="Settings.ChatGpuLimitPercent" Label="@L["ResLimChatGpu"]" Min="10" Max="100" Step="5" Suffix="%"
+                     Placeholder="@Inherited(Settings.GpuLimitPercent)" HelperText="@L["ResLimChatGpuHint"]" Error="@FieldError("ChatGpuLimitPercent")"
+                     Id="settings-chat-gpu-limit" data-ui-id="admin.settings.resource-limits.chat-gpu" />
+        <NumberField TValue="int?" @bind-Value="Settings.ChatCpuLimitPercent" Label="@L["ResLimChatCpu"]" Min="10" Max="100" Step="5" Suffix="%"
+                     Placeholder="@Inherited(Settings.CpuLimitPercent)" HelperText="@L["ResLimChatCpuHint"]" Error="@FieldError("ChatCpuLimitPercent")"
+                     Id="settings-chat-cpu-limit" data-ui-id="admin.settings.resource-limits.chat-cpu" />
+    </div>
+
+    @if (Warnings.Count > 0)
+    {
+        <Callout Tone="Tone.Error" Title="@L["ResLimWarningTitle"]" Live="true" data-testid="resource-limit-warning" data-ui-id="admin.settings.resource-limits.warning">
+            <ul class="ci-reslim-warnings">
+                @foreach (var warning in Warnings)
+                {
+                    <li>@WarningLabel(warning.Setting): <strong class="ci-num">@(warning.Percent >= 100 ? L["ResLimNoLimit"].Value : warning.Percent + " %")</strong></li>
+                }
+            </ul>
+            <p>@L["ResLimWarningText"]</p>
+        </Callout>
+    }
+    @if (status?.GpuSchedulingPriority is { } priority)
+    {
+        <p class="ci-small ci-muted" data-testid="resource-limits-gpu-priority">@L["ResLimGpuPriority", priority == "below-normal" ? L["ResLimPriorityBelowNormal"] : L["ResLimPriorityNormal"]]</p>
+    }
+</Section>
+
+@code {
+    /// <summary>The settings being edited (the page saves them).</summary>
+    [Parameter, EditorRequired] public SystemSettings Settings { get; set; } = default!;
+
+    /// <summary>The page's validation message of a setting.</summary>
+    [Parameter] public Func<string, string?> FieldError { get; set; } = _ => null;
+
+    /// <summary>Validation messages in this section (the section's error badge).</summary>
+    [Parameter] public int ErrorCount { get; set; }
+
+    private ResourceLimitReport? status;
+    private System.Globalization.CultureInfo Culture => System.Globalization.CultureInfo.CurrentCulture;
+
+    private sealed record DeviceRow(int Index, string Key, string Name, ResourceLimitDeviceReport? Status);
+
+    /// <summary>The devices of the server now, then saved device limits of devices that are not present (so they can be removed).</summary>
+    private IReadOnlyList<DeviceRow> DeviceRows
+    {
+        get
+        {
+            var rows = new List<DeviceRow>();
+            foreach (var device in status?.Devices ?? [])
+                if (rows.All(r => !string.Equals(r.Key, device.StableKey, StringComparison.OrdinalIgnoreCase))) rows.Add(new DeviceRow(rows.Count, device.StableKey, device.Name, device));
+            foreach (var saved in Settings.GpuDeviceLimits)
+                if (rows.All(r => !string.Equals(r.Key, saved.DeviceKey, StringComparison.OrdinalIgnoreCase)))
+                    rows.Add(new DeviceRow(rows.Count, saved.DeviceKey, saved.Name ?? saved.DeviceKey, null));
+            return rows;
+        }
+    }
+
+    private IReadOnlyList<ResourceLimitWarning> Warnings => ResourceLimits.Warnings(Settings);
+
+    /// <summary>The computer has an NPU (from the resource monitor's device list).</summary>
+    private bool NpuDetected => status?.NpuDetected == true;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await RefreshAsync();
+        if (Prerendering) return;
+        var token = Aborted;
+        _ = InvokeAsync(async () =>
+        {
+            using var timer = new PeriodicTimer(TimeSpan.FromSeconds(3));
+            try
+            {
+                while (await timer.WaitForNextTickAsync(token))
+                {
+                    await RefreshAsync();
+                    StateHasChanged();
+                }
+            }
+            catch (OperationCanceledException)
+            {
+            }
+        });
+    }
+
+    private async Task RefreshAsync()
+    {
+        try
+        {
+            status = await WithServicesAsync((services, ct) => services.GetRequiredService<ResourceLimitStatusService>().GetAsync(ct));
+        }
+        catch (Exception) when (!Aborted.IsCancellationRequested)
+        {
+            // The live figures are informational; the settings stay editable without them.
+        }
+    }
+
+    private string CpuHint(int percent) => L["ResLimCpuHint"] + " " + L["IndexingMaxCpuThreads", ResourceLimits.ThreadsFor(percent, Environment.ProcessorCount), Environment.ProcessorCount];
+
+    private string Inherited(int percent) => L["ResLimInherited", percent >= 100 ? L["ResLimNoLimit"].Value : percent + " %"];
+
+    private int? DeviceLimit(string key) => Settings.GpuDeviceLimits.FirstOrDefault(d => string.Equals(d.DeviceKey, key, StringComparison.OrdinalIgnoreCase))?.Percent;
+
+    private void SetDeviceLimit(string key, string name, int? percent)
+    {
+        Settings.GpuDeviceLimits.RemoveAll(d => string.Equals(d.DeviceKey, key, StringComparison.OrdinalIgnoreCase));
+        if (percent is { } value) Settings.GpuDeviceLimits.Add(new GpuDeviceLimit { DeviceKey = key, Name = name, Percent = value });
+    }
+
+    private string OwnShare(ResourceLimitDeviceReport now) =>
+        now.ProcessUtilizationPercent is { } own ? MonitoringUi.Percent(own)
+        : now.ContextIndexBusyPercent is { } busy ? L["ResLimTimed", MonitoringUi.Percent(busy)]
+        : L["ResLimNotUsed"];
+
+    private string KindLabel(ResourceLimitDeviceReport device) =>
+        device.Kind == GpuKinds.Npu || device.DeviceType == GpuDeviceTypes.Npu ? L["MonGpuKindNpu"]
+        : device.DeviceType == GpuDeviceTypes.Integrated ? L["MonGpuIntegrated"]
+        : device.DeviceType == GpuDeviceTypes.Discrete ? L["MonGpuDiscrete"] : L["MonGpuKindUnknown"];
+
+    private string WarningLabel(string setting) => setting switch
+    {
+        nameof(SystemSettings.GpuLimitPercent) => L["ResLimSystem"] + " · " + L["ResLimGpu"],
+        nameof(SystemSettings.CpuLimitPercent) => L["ResLimSystem"] + " · " + L["ResLimCpu"],
+        nameof(SystemSettings.IndexingMaxCpuPercent) => L["IndexingMaxCpuPercent"],
+        nameof(SystemSettings.EmbeddingGpuLimitPercent) => L["ResLimEmbeddingGpu"],
+        nameof(SystemSettings.EmbeddingCpuLimitPercent) => L["ResLimEmbeddingCpu"],
+        nameof(SystemSettings.ChatGpuLimitPercent) => L["ResLimChatGpu"],
+        nameof(SystemSettings.ChatCpuLimitPercent) => L["ResLimChatCpu"],
+        _ when setting.StartsWith(nameof(SystemSettings.GpuDeviceLimits) + ".", StringComparison.Ordinal) =>
+            L["ResLimDeviceLimit"] + " · " + (Settings.GpuDeviceLimits.FirstOrDefault(d => setting.EndsWith("." + d.DeviceKey, StringComparison.Ordinal))?.Name ?? setting),
+        _ => setting,
+    };
+}

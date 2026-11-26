@@ -133,6 +133,7 @@ internal sealed class GpuCollector(SystemMonitorOptions options, GpuSources sour
                 Vendor = GpuVendorCodes.Of(adapter.VendorId, adapter.Name), VendorId = adapter.VendorId, DriverVersion = adapter.DriverVersion,
                 HasUtilization = counter is not null,
                 UtilizationPercent = counter?.Utilization ?? (counter is not null && rates ? 0 : null),
+                ProcessUtilizationPercent = counter?.ProcessUtilization ?? (counter is not null && rates ? 0 : null),
                 Engines = counter?.Engines ?? [],
                 MemoryUsedBytes = dedicatedUsed, MemoryTotalBytes = adapter.DedicatedBytes,
                 SharedMemoryUsedBytes = counter?.Shared, SharedMemoryTotalBytes = adapter.SharedBytes,
@@ -150,7 +151,7 @@ internal sealed class GpuCollector(SystemMonitorOptions options, GpuSources sour
             {
                 Id = "luid:" + counter.Luid, Name = npu ? $"NPU {unnamedNpus++}" : $"GPU {unnamedGpus++}", Source = "pdh",
                 Kind = npu ? GpuKinds.Npu : GpuKinds.Gpu, DeviceType = npu ? GpuDeviceTypes.Npu : GpuDeviceTypes.Unknown,
-                UtilizationPercent = counter.Utilization, Engines = counter.Engines, MemoryUsedBytes = counter.Dedicated is 0 ? null : counter.Dedicated,
+                UtilizationPercent = counter.Utilization, ProcessUtilizationPercent = counter.ProcessUtilization, Engines = counter.Engines, MemoryUsedBytes = counter.Dedicated is 0 ? null : counter.Dedicated,
                 SharedMemoryUsedBytes = counter.Shared, Luid = counter.Luid,
             });
         }

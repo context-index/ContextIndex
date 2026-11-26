@@ -5,9 +5,11 @@ using System.Text.Json;
 using ContextIndex.Core.Auditing;
 using ContextIndex.Core.Events;
 using ContextIndex.Core.Plugins;
+using ContextIndex.Core.Resources;
 using ContextIndex.Core.Settings;
 using ContextIndex.Infrastructure.Embeddings;
 using ContextIndex.Infrastructure.Persistence;
+using ContextIndex.Infrastructure.Resources;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -38,7 +40,7 @@ public sealed class SettingsStore(IServiceScopeFactory scopeFactory) : ISettings
             // Settings stored by an earlier version get the defaults added since (new code extensions, exclusions).
             cached = (row is null ? new SystemSettings() : JsonSerializer.Deserialize<SystemSettings>(row.Value, Json) ?? new SystemSettings()).UpgradeDefaults();
             cachedAt = DateTimeOffset.UtcNow;
-            IndexingCpuBudget.Configure(cached.IndexingMaxCpuPercent);
+            ApplyLimits(cached);
             return cached.Clone();
         }
         finally
@@ -76,7 +78,7 @@ public sealed class SettingsStore(IServiceScopeFactory scopeFactory) : ISettings
         await db.SaveChangesAsync(cancellationToken);
         cached = settings.Clone();
         cachedAt = DateTimeOffset.UtcNow;
-        IndexingCpuBudget.Configure(settings.IndexingMaxCpuPercent);
+        ApplyLimits(settings);
         // Every change path (UI, HTTP API) goes through this method, so the audit entry is written here.
         if (scope.ServiceProvider.GetService<IAuditLog>() is { } audit && ConfigurationAudit.DescribeChanges(previous, settings) is { } changes)
         {
@@ -85,8 +87,20 @@ public sealed class SettingsStore(IServiceScopeFactory scopeFactory) : ISettings
                 Actor = actor ?? "system", Action = "settings.updated", Target = "system", Details = changes,
             }, cancellationToken);
         }
+        ResourceLimitUsage.Count(scope.ServiceProvider.GetService<Core.Usage.FeatureUsageCounters>(), ResourceLimitUsage.SettingsChanges(previous, settings));
         var publisher = scope.ServiceProvider.GetService<IDomainEventPublisher>();
         if (publisher is not null) await publisher.PublishAsync(new SettingsChanged("system"), cancellationToken);
+    }
+
+    /// <summary>
+    /// Applies the CPU and GPU limits of the stored settings to the running process: the indexing CPU budget, the resource limits of every
+    /// consumer (<see cref="ResourceLimits"/>) and, on Windows, the GPU scheduling priority of background work.
+    /// </summary>
+    private static void ApplyLimits(SystemSettings settings)
+    {
+        IndexingCpuBudget.Configure(settings.IndexingMaxCpuPercent);
+        ResourceLimits.Configure(settings);
+        GpuSchedulingPriority.Apply(settings.BackgroundPriority);
     }
 
     /// <summary>Throws <see cref="ArgumentException"/> with the first problem (see <see cref="ValidateFields"/>).</summary>
@@ -147,6 +161,39 @@ public sealed class SettingsStore(IServiceScopeFactory scopeFactory) : ISettings
             Check(IsFolderName(folder), nameof(s.EmbeddingSkipFolders), ServiceMessages.Format(ServiceMessages.SettingsEmbeddingSkipFolderInvalid, folder));
         Range(s.VectorIndexDeferMinVectors, 0, 10_000_000, nameof(s.VectorIndexDeferMinVectors));
         Range(s.VectorIndexBuildMemoryMb, 64, 65_536, nameof(s.VectorIndexBuildMemoryMb));
+        // Resource limits: 10-100 % (100 = no limit; above 80 % is allowed and shown with a warning).
+        void Percent(int? value, string field)
+        {
+            if (value is { } v) Range(v, ResourceLimits.MinPercent, ResourceLimits.MaxPercent, field);
+        }
+        Percent(s.GpuLimitPercent, nameof(s.GpuLimitPercent));
+        Percent(s.CpuLimitPercent, nameof(s.CpuLimitPercent));
+        Percent(s.EmbeddingGpuLimitPercent, nameof(s.EmbeddingGpuLimitPercent));
+        Percent(s.EmbeddingCpuLimitPercent, nameof(s.EmbeddingCpuLimitPercent));
+        Percent(s.ChatGpuLimitPercent, nameof(s.ChatGpuLimitPercent));
+        Percent(s.ChatCpuLimitPercent, nameof(s.ChatCpuLimitPercent));
+        Check(s.GpuDeviceLimits.Count <= ResourceLimits.MaxDeviceLimits, nameof(s.GpuDeviceLimits),
+            ServiceMessages.Format(ServiceMessages.SettingsTooManyDeviceLimits, ResourceLimits.MaxDeviceLimits));
+        var deviceKeys = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var device in s.GpuDeviceLimits)
+        {
+            Check(IsDeviceKey(device.DeviceKey) && deviceKeys.Add(device.DeviceKey), nameof(s.GpuDeviceLimits),
+                ServiceMessages.Format(ServiceMessages.SettingsGpuDeviceKeyInvalid, device.DeviceKey));
+            Check(device.Percent is >= ResourceLimits.MinPercent and <= ResourceLimits.MaxPercent && (device.Name?.Length ?? 0) <= 200, nameof(s.GpuDeviceLimits),
+                ServiceMessages.Format(ServiceMessages.ChatRange, ResourceLimits.MinPercent, ResourceLimits.MaxPercent));
+        }
+        Check(s.ModelResourceLimits.Count <= ResourceLimits.MaxModelLimits, nameof(s.ModelResourceLimits),
+            ServiceMessages.Format(ServiceMessages.SettingsTooManyModelLimits, ResourceLimits.MaxModelLimits));
+        var models = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var model in s.ModelResourceLimits)
+        {
+            var keys = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            var valid = ModelKinds.IsValid(model.Kind) && model.Model is { Length: > 0 and <= 300 } && model.Model.Trim() == model.Model
+                        && !model.Model.Any(char.IsControl) && models.Add(model.Kind + ":" + model.Model) && model.Devices.Count <= ResourceLimits.MaxDeviceLimits + 1
+                        && model.Devices.All(d => (d.DeviceKey == ResourceLimits.CpuDeviceKey || IsDeviceKey(d.DeviceKey)) && keys.Add(d.DeviceKey)
+                                                  && d.Percent is >= ResourceLimits.MinPercent and <= ResourceLimits.MaxPercent && (d.Name?.Length ?? 0) <= 200);
+            Check(valid, nameof(s.ModelResourceLimits), ServiceMessages.Format(ServiceMessages.SettingsModelLimitInvalid, model.Kind + ":" + model.Model));
+        }
         return errors;
     }
 
@@ -154,6 +201,12 @@ public sealed class SettingsStore(IServiceScopeFactory scopeFactory) : ISettings
     internal static bool IsFolderName(string? name) =>
         name is { Length: >= 1 and <= 100 } && name is not ("." or "..") && name.Trim() == name
         && !name.Any(c => c is '/' or '\\' or '*' or '?' or '[' or ']' or ':' || char.IsControl(c));
+
+    /// <summary>A stable device key of a per-device GPU limit: <c>pci:</c>, <c>uuid:</c> or <c>name:</c> and up to 200 printable characters.</summary>
+    internal static bool IsDeviceKey(string? key) =>
+        key is { Length: > 4 and <= 205 } && (key.StartsWith("pci:", StringComparison.Ordinal) || key.StartsWith("uuid:", StringComparison.Ordinal)
+                                              || key.StartsWith("name:", StringComparison.Ordinal))
+        && key.Trim() == key && !key.Any(char.IsControl) && key[(key.IndexOf(':') + 1)..].Length > 0;
 
     private static bool IsExtension(string ext) => ext.StartsWith('.') && ext.Length <= 16 && ext.Skip(1).All(char.IsAsciiLetterOrDigit);
 }

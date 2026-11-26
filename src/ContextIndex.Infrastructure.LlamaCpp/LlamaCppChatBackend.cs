@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using System.Runtime.CompilerServices;
 using ContextIndex.Core.Plugins;
+using ContextIndex.Core.Resources;
 using ContextIndex.Core.Text;
 using ContextIndex.Modules.Chat;
 using ContextIndex.Modules.Chat.Models;
@@ -142,13 +143,18 @@ public sealed class LlamaCppChatBackend : IChatBackend, IAcceleratedBackend, IRe
             for (var attempt = 0; ; attempt++)
             {
                 var gpu = entry.Plan?.UsesGpu == true;
-                var threadCount = request.Settings.Threads > 0 ? request.Settings.Threads : SharedThreads(entry);
+                // The Chat CPU limit caps the generation threads (also an explicitly configured count).
+                var threadCount = ResourceLimits.CpuThreads(ResourceFeature.Chat, request.Settings.Threads > 0 ? request.Settings.Threads : SharedThreads(entry), model.Ref);
                 threads = threadCount;
                 contextLength = request.Settings.ContextLength;
                 stats.Accelerator = GpuNames.Accelerator(gpu ? GpuBackends.Vulkan : GpuBackends.Cpu, entry.DeviceName);
                 var tokens = current.GenerateAsync(prompt, new LlamaGenerateOptions(request.Settings.ContextLength, threadCount, gpu), request, stats, cancellationToken)
                     .GetAsyncEnumerator(cancellationToken);
                 var retryOnCpu = false;
+                // The Chat GPU limit: every token (the first one includes the prompt) is recorded as GPU work of the device, and the next one waits
+                // until the device's busy share is within the limit (GpuBudget).
+                var device = gpu && entry.Plan?.Device is { } planned ? new GpuDeviceRef(planned.Luid, planned.PciAddress, planned.Uuid, planned.Name) : null;
+                var gpuLimit = device is null ? ResourceLimits.MaxPercent : ResourceLimits.GpuPercent(ResourceFeature.Chat, device, model.Ref);
                 // A driver that takes the process down while generating leaves the marker: the next start uses the CPU.
                 if (gpu) guard.Begin("generate");
                 try
@@ -157,6 +163,8 @@ public sealed class LlamaCppChatBackend : IChatBackend, IAcceleratedBackend, IRe
                     {
                         try
                         {
+                            if (device is not null) await GpuBudget.Shared.WaitAsync(device, gpuLimit, ResourceFeature.Chat, cancellationToken);
+                            using var busy = device is null ? default : GpuBudget.Shared.Busy(device, ResourceFeature.Chat);
                             if (!await tokens.MoveNextAsync()) break;
                         }
                         catch (Exception ex) when (gpu && ex is not OperationCanceledException)

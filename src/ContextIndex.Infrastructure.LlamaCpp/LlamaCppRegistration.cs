@@ -12,6 +12,9 @@ public static class LlamaCppRegistration
     /// </summary>
     public static IServiceCollection AddLlamaCppChat(this IServiceCollection services)
     {
+        // llama.cpp's builds used here (CPU, Vulkan, CUDA through a plugin) have no backend for NPUs: chat models never run on one.
+        Core.Resources.NpuSupport.Register(Core.Resources.ModelKinds.Chat, () => new Core.Resources.NpuSupportStatus(Core.Resources.ModelKinds.Chat, false,
+            Core.Resources.NpuSupportReasons.NoLlamaNpuBackend, "llama.cpp backends of this build: CPU, Vulkan (CUDA with a plugin); none for NPUs."));
         services.TryAddSingleton<ILlamaRuntime, LlamaNativeRuntime>();
         services.TryAddSingleton<IGpuProbe, VulkanGpuProbe>();
         services.AddSingleton<LlamaCppChatBackend>();
