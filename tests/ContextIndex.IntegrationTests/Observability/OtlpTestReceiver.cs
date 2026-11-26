@@ -84,6 +84,13 @@ public sealed class OtlpTestReceiver : IAsyncDisposable
         return received.Any(r => r.Signal == signal && (protocol is null || r.Protocol == protocol) && r.Body.AsSpan().IndexOf(needle) >= 0);
     }
 
+    /// <summary>The payloads of <paramref name="signal"/> received at or after <paramref name="since"/>, in the order they arrived.</summary>
+    public IReadOnlyList<byte[]> Since(DateTimeOffset since, string signal) =>
+        received.Where(r => r.Signal == signal && r.At >= since).Select(r => r.Body).ToList();
+
+    /// <summary>True when <paramref name="payload"/> contains <paramref name="text"/> (UTF-8).</summary>
+    public static bool Holds(byte[] payload, string text) => payload.AsSpan().IndexOf(Encoding.UTF8.GetBytes(text)) >= 0;
+
     public bool AnyContains(string text)
     {
         var needle = Encoding.UTF8.GetBytes(text);

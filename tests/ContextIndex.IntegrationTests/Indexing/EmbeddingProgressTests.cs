@@ -32,9 +32,22 @@ public sealed class EmbeddingProgressTests(SqliteTestDatabase database) : IClass
 {
     private static CancellationToken Ct => TestContext.Current.CancellationToken;
 
-    private sealed class SlowGpuProvider(string modelKey, TimeSpan delay) : IEmbeddingProvider, IEmbeddingCapacity
+    /// <summary>
+    /// A GPU that needs <paramref name="delay"/> per batch and holds every batch after the first <paramref name="holdAfter"/> texts until
+    /// <see cref="Release"/>. A loaded machine slows the database count (and so the recount) but not a timer: without the hold, the stage
+    /// could race to its end before the recount, and where the stage stands would depend on the machine instead of on the test.
+    /// </summary>
+    private sealed class SlowGpuProvider(string modelKey, TimeSpan delay, long holdAfter = long.MaxValue) : IEmbeddingProvider, IEmbeddingCapacity
     {
+        private readonly TaskCompletionSource released = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        private long served;
+        private long passed;
+        private int holding;
         public string ModelKey => modelKey;
+        /// <summary>A batch waits for <see cref="Release"/> (the GPU computes nothing else meanwhile: one call at a time).</summary>
+        public bool Holding => Volatile.Read(ref holding) == 1;
+        /// <summary>Texts whose vectors were returned.</summary>
+        public long Passed => Interlocked.Read(ref passed);
         public int Dimensions => 8;
         public int PreferredBatchSize => 8;
         public int MaxConcurrentCalls => 1;
@@ -42,9 +55,20 @@ public sealed class EmbeddingProgressTests(SqliteTestDatabase database) : IClass
         public int BatchTokens => 512;
         public Task<EmbeddingAvailability> CheckAvailabilityAsync(CancellationToken cancellationToken) => Task.FromResult(new EmbeddingAvailability(true, "ok"));
 
+        public void Release() => released.TrySetResult();
+
         public async Task<IReadOnlyList<float[]>> EmbedAsync(IReadOnlyList<string> inputs, EmbeddingPurpose purpose, CancellationToken cancellationToken)
         {
-            if (purpose == EmbeddingPurpose.Passage) await Task.Delay(delay, cancellationToken);
+            if (purpose == EmbeddingPurpose.Passage)
+            {
+                await Task.Delay(delay, cancellationToken);
+                if (Interlocked.Add(ref served, inputs.Count) > holdAfter)
+                {
+                    Volatile.Write(ref holding, 1);
+                    await released.Task.WaitAsync(cancellationToken);
+                }
+                Interlocked.Add(ref passed, inputs.Count);
+            }
             return inputs.Select((_, i) => PipelineStore.Vector(i)).ToList();
         }
     }
@@ -73,49 +97,110 @@ public sealed class EmbeddingProgressTests(SqliteTestDatabase database) : IClass
         // Texts embedded by an earlier run are not part of this run's work.
         await store.StoreEmbeddingsAsync(project, model, 8, Enumerable.Range(0, 10).Select(d => ($"h-text {d}-0", PipelineStore.Vector(d))).ToList(), Ct);
 
-        var provider = new SlowGpuProvider(model, TimeSpan.FromMilliseconds(15));
+        // The GPU stops after 2,000 texts until the test has seen the total: the fetcher alone never knows more than what is stored plus
+        // its prefetch window (a page of 64 and a queued batch of 16), so a total of every stored text can only come from the recount.
+        var provider = new SlowGpuProvider(model, TimeSpan.FromMilliseconds(15), holdAfter: Held);
         var indexer = new EmbeddingIndexer(store, new FixedEmbeddingService(provider), NullLogger<EmbeddingIndexer>.Instance);
         var signal = new EmbeddingWorkSignal();
         var context = new EmbeddingStageContext();
         // A small prefetch window: one queued batch of 16 texts, pages of 64.
         var options = new EmbeddingStageOptions { BatchSize = 16, QueueDepth = 1, RecountInterval = TimeSpan.FromMilliseconds(100) };
         var stage = Task.Run(() => indexer.EmbedProjectAsync(project, options, signal, context, Ct), Ct);
-
-        var snapshots = new ConcurrentQueue<IndexStageProgress>();
-        await WaitAsync(() => context.Embed.Done > 0, "the first vectors");
-        var first = context.Embed.Snapshot();
-        Assert.Equal(490, first.Total); // 500 texts, 10 already embedded: the count at the stage start, not the 64 texts fetched so far
-
-        // The file stage stores the rest while the GPU works.
-        for (var batch = 0; batch < 19; batch++)
+        try
         {
-            await store.UpsertDocumentsAsync(Documents(project, source, 50 + batch * 50, 50, 10), Ct);
-            signal.Pulse(500);
-            snapshots.Enqueue(context.Embed.Snapshot());
+            var snapshots = new ConcurrentQueue<IndexStageProgress>();
+            await WaitAsync(() => context.Embed.Done > 0, "the first vectors");
+            var first = context.Embed.Snapshot();
+            Assert.Equal(490, first.Total); // 500 texts, 10 already embedded: the count at the stage start, not the 64 texts fetched so far
+
+            // The file stage stores the rest while the GPU works.
+            for (var batch = 0; batch < 19; batch++)
+            {
+                await store.UpsertDocumentsAsync(Documents(project, source, 50 + batch * 50, 50, 10), Ct);
+                signal.Pulse(500);
+                snapshots.Enqueue(context.Embed.Snapshot());
+            }
+            // The file stage is still running (not completed): the timed recount follows it.
+            await WaitAsync(() => context.Embed.Total == All, "the recount to see every stored text");
+            var midway = context.Embed.Snapshot();
+            Assert.Equal(All, midway.Total);
+            Assert.InRange(midway.Done, 1, Held);
+            Assert.True(midway.Done < All / 2, $"the total is known long before the stage nears its end ({midway.Done} of {All} done)");
+            // The bar's fill and percent are done / real total.
+            Assert.InRange(midway.Percent!.Value, 0, 50);
+            Assert.Equal(Math.Round(100.0 * midway.Done / All, 1), midway.Percent!.Value);
+            // The prepared batches say what they hold and what they wait for.
+            Assert.Equal(EmbeddingDeviceKinds.Gpu, midway.QueueDevice);
+            Assert.InRange(midway.QueueDepth, 0, 1);
+            Assert.InRange(midway.QueuedItems, 0, (midway.QueueDepth + 1) * 16L);
+            // The total never shrinks below what was stored and fetched, and never counts a text twice.
+            Assert.All(snapshots, s => Assert.InRange(s.Total!.Value, s.Done, All));
         }
-        const long all = 10_000 - 10;
-        await WaitAsync(() => context.Embed.Total == all, "the recount to see every stored text");
-        var midway = context.Embed.Snapshot();
-        Assert.Equal(all, midway.Total);
-        Assert.True(midway.Done < all / 2, $"the total is known long before the stage nears its end ({midway.Done} of {all} done)");
-        // The bar's fill and percent are done / real total.
-        Assert.InRange(midway.Percent!.Value, 0, 50);
-        Assert.Equal(Math.Round(100.0 * midway.Done / all, 1), midway.Percent!.Value);
-        // The prepared batches say what they hold and what they wait for.
-        Assert.Equal(EmbeddingDeviceKinds.Gpu, midway.QueueDevice);
-        Assert.InRange(midway.QueueDepth, 0, 1);
-        Assert.InRange(midway.QueuedItems, 0, (midway.QueueDepth + 1) * 16L);
-        // The total never shrinks below what was stored and fetched, and never counts a text twice.
-        Assert.All(snapshots, s => Assert.InRange(s.Total!.Value, s.Done, all));
+        finally
+        {
+            provider.Release();
+        }
 
         signal.Complete();
+        await AssertCompletedAsync(stage, context, store, model, project);
+    }
+
+    [Fact]
+    public async Task The_embedding_total_is_final_as_soon_as_the_file_stage_completes_even_when_the_recount_waits_long()
+    {
+        var store = await database.CreateStoreAsync();
+        var project = PipelineStore.NewProject();
+        var source = Guid.NewGuid();
+        const string model = "test:progress-final@1";
+        await store.UpsertDocumentsAsync(Documents(project, source, 0, 50, 10), Ct);
+        await store.StoreEmbeddingsAsync(project, model, 8, Enumerable.Range(0, 10).Select(d => ($"h-text {d}-0", PipelineStore.Vector(d))).ToList(), Ct);
+
+        var provider = new SlowGpuProvider(model, TimeSpan.FromMilliseconds(15), holdAfter: Held);
+        var indexer = new EmbeddingIndexer(store, new FixedEmbeddingService(provider), NullLogger<EmbeddingIndexer>.Instance);
+        var signal = new EmbeddingWorkSignal();
+        var context = new EmbeddingStageContext();
+        // A pause between recounts far longer than the test (what a slow count on a large project or a loaded machine stretches it to).
+        var options = new EmbeddingStageOptions { BatchSize = 16, QueueDepth = 1, RecountInterval = TimeSpan.FromHours(1) };
+        var stage = Task.Run(() => indexer.EmbedProjectAsync(project, options, signal, context, Ct), Ct);
+        try
+        {
+            await WaitAsync(() => context.Embed.Done > 0, "the first vectors");
+            for (var batch = 0; batch < 19; batch++)
+            {
+                await store.UpsertDocumentsAsync(Documents(project, source, 50 + batch * 50, 50, 10), Ct);
+                signal.Pulse(500);
+            }
+            // A count taken while vectors are stored is a lower bound (a vector committed during the count is in neither number) that the
+            // next recount corrects: count while the GPU holds and every vector it returned is stored, so this one count is exact.
+            await WaitAsync(() => provider.Holding && context.Embed.Done == provider.Passed, "the GPU to hold with its vectors stored");
+            // No more chunks come: the stage counts the final total at once instead of after the pause.
+            signal.Complete();
+            await WaitAsync(() => context.Embed.Total == All, "the count after the file stage completed");
+            var final = context.Embed.Snapshot();
+            Assert.InRange(final.Done, 1, Held);
+            Assert.Equal(Math.Round(100.0 * final.Done / All, 1), final.Percent!.Value);
+        }
+        finally
+        {
+            provider.Release();
+        }
+        await AssertCompletedAsync(stage, context, store, model, project);
+    }
+
+    /// <summary>Texts of the two tests above that need a vector: 1,000 files of 10 texts, 10 of them embedded by an earlier run.</summary>
+    private const long All = 10_000 - 10;
+    /// <summary>Texts the GPU embeds before it holds (well below half of <see cref="All"/>).</summary>
+    private const long Held = 2_000;
+
+    private static async Task AssertCompletedAsync(Task<EmbeddingRunResult> stage, EmbeddingStageContext context, IKnowledgeIndexWriter store, string model, string project)
+    {
         var result = await stage;
         Assert.False(result.Degraded, result.Message);
-        Assert.Equal((int)all, result.Embedded);
+        Assert.Equal((int)All, result.Embedded);
         var end = context.Embed.Snapshot();
         Assert.Equal(IndexStageStates.Done, end.State);
-        Assert.Equal(all, end.Total);
-        Assert.Equal(all, end.Done);
+        Assert.Equal(All, end.Total);
+        Assert.Equal(All, end.Done);
         Assert.Equal(0, await store.CountPendingEmbeddingsAsync(model, [project], Ct));
     }
 
