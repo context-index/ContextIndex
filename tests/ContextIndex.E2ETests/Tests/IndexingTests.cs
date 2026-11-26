@@ -109,7 +109,7 @@ public sealed class IndexingTests(IndexingServerFixture fixture, PlaywrightFixtu
         var row = Page.GetByTestId("runs-table").Locator("tbody tr").Filter(new() { HasText = "large" }).First;
         await Expect(row).ToContainTextAsync("Cancelled", new() { Timeout = 30_000 });
         // The cancelled run keeps its view with every stage bar: the stages that were working are stopped, none is removed.
-        var finished = Page.GetByTestId("finished-runs").Locator("[data-testid=index-progress][data-ui-key=large]");
+        var finished = await OpenFinishedRunAsync("[data-ui-key=large]");
         await Expect(finished).ToHaveAttributeAsync("data-outcome", "Cancelled");
         await Expect(finished.Locator("li.ci-stage")).ToHaveCountAsync(IndexStages.All.Count);
         await Expect(finished.Locator("li.ci-stage[data-state=running]")).ToHaveCountAsync(0);

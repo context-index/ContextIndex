@@ -8318,6 +8318,7 @@
 {"asset": "video:intro-animated", "feature": "indexing.indexing-now.cancel", "relation": "shows", "origin": "auto", "rule": "via screenshot:indexing/page"}
 {"asset": "video:intro-animated", "feature": "indexing.indexing-now.empty", "relation": "shows", "origin": "auto", "rule": "via screenshot:indexing/page"}
 {"asset": "video:intro-animated", "feature": "indexing.indexing-now.finished", "relation": "shows", "origin": "auto", "rule": "via screenshot:indexing/page"}
+{"asset": "video:intro-animated", "feature": "indexing.indexing-now.finished.run.stages", "relation": "shows", "origin": "auto", "rule": "records or recreates src/ContextIndex.Web/Components/Shared/IndexProgressView.razor"}
 {"asset": "video:intro-animated", "feature": "indexing.indexing-now.overall", "relation": "shows", "origin": "auto", "rule": "via screenshot:embeddings/hardware"}
 {"asset": "video:intro-animated", "feature": "indexing.indexing-now.overall.hint", "relation": "shows", "origin": "auto", "rule": "via screenshot:embeddings/hardware"}
 {"asset": "video:intro-animated", "feature": "indexing.indexing-now.overall.resources", "relation": "shows", "origin": "auto", "rule": "via screenshot:embeddings/hardware"}

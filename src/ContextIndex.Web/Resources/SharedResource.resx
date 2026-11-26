@@ -6260,6 +6260,13 @@
   <data name="StageState_paused" xml:space="preserve"><value>paused — waiting for its device</value></data>
   <data name="IndexingStages" xml:space="preserve"><value>Stages of the run</value></data>
   <data name="RecentlyFinishedRuns" xml:space="preserve"><value>Recently finished</value></data>
+  <data name="FinishedRunsCountHint" xml:space="preserve"><value>{0, plural, one {# finished run} other {# finished runs}}</value></data>
+  <data name="ShowRunStages" xml:space="preserve"><value>Show the stages of {0}</value></data>
+  <data name="HideRunStages" xml:space="preserve"><value>Hide the stages of {0}</value></data>
+  <data name="FinishedRunAt" xml:space="preserve"><value>Finished {0}</value></data>
+  <data name="OpenFinishedRun" xml:space="preserve"><value>Open the run of {0}</value></data>
+  <data name="ShowMoreFinishedRuns" xml:space="preserve"><value>Show {0} more</value></data>
+  <data name="ShowFewerFinishedRuns" xml:space="preserve"><value>Show fewer</value></data>
   <data name="StageState_stopped" xml:space="preserve"><value>stopped</value></data>
   <data name="StageState_not-recorded" xml:space="preserve"><value>not recorded</value></data>
   <data name="StageTook" xml:space="preserve"><value>took {0}</value></data>

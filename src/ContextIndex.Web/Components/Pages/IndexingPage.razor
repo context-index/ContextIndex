@@ -53,18 +53,9 @@
                 }
             }
         </div>
-        @* A run that ended keeps its view with every stage bar in its final state (done with a check mark, skipped, failed or stopped): the
-           most recent run of each project that is not indexing now, newest first. *@
-        @if (FinishedRuns is { Count: > 0 } finishedRuns)
-        {
-            <div class="ci-finished-runs" data-testid="finished-runs" data-ui-id="indexing.indexing-now.finished">
-                <h3 class="ci-finished-runs-title">@L["RecentlyFinishedRuns"]</h3>
-                @foreach (var finished in finishedRuns)
-                {
-                    <IndexProgressView @key="finished.ProjectId" Progress="finished" Accent="0" />
-                }
-            </div>
-        }
+        @* "Recently finished": the most recent run of each project that is not indexing now, newest first; folded by default, one compact row
+           per run whose expander shows every stage bar in its final state (done with a check mark, skipped, failed or stopped). *@
+        <FinishedRunList Runs="FinishedRuns" UserId="@CurrentScope?.UserId" />
     </Section>
 
     @* Every section loads on its own (OnInitializedAsync): none waits for another, and the knowledge counts of the project status, which
@@ -307,8 +298,11 @@
 
     private int DiagnosticPages => (int)Math.Ceiling(diagnosticsTotal / (double)DiagnosticsPageSize);
 
-    /// <summary>How many finished runs (one per project) "Indexing now" keeps showing below the active ones.</summary>
-    private const int FinishedRunsShown = 3;
+    /// <summary>
+    /// How many finished runs (one per project) "Recently finished" keeps below the active ones (the newest <see cref="FinishedRunList.Shown"/>
+    /// first, the rest behind "Show more").
+    /// </summary>
+    private const int FinishedRunsKept = 20;
 
     /// <summary>
     /// The last finished run of the projects that are not indexing now (only those this user may see), newest first: the snapshot this
@@ -319,7 +313,7 @@
         get
         {
             if (Prerendering || CurrentScope is null) return [];
-            var kept = Progress.RecentlyFinished(FinishedRunsShown + Progress.Current.Count);
+            var kept = Progress.RecentlyFinished(FinishedRunsKept + Progress.Current.Count);
             var stored = (status?.Projects ?? []).Select(p => p.LastRun)
                 .Where(r => r is not null && r.StartedAt is not null && r.Status is not ("Queued" or "Running"))
                 .Select(r => r!.ToProgress()).OfType<IndexProgress>()
@@ -328,7 +322,7 @@
                 .Where(f => Progress.Get(f.ProjectId) is null && CurrentScope.CanRead(f.ProjectId))
                 .OrderByDescending(f => f.FinishedAt ?? f.UpdatedAt)
                 .DistinctBy(f => f.ProjectId, StringComparer.Ordinal)
-                .Take(FinishedRunsShown).ToList();
+                .Take(FinishedRunsKept).ToList();
         }
     }
 

@@ -145,6 +145,25 @@ public abstract partial class BrowserTest<TFixture> : IAsyncLifetime where TFixt
     protected Task WaitForInteractiveAsync() => WaitForInteractiveAsync(Page);
 
     /// <summary>
+    /// The full view (every stage bar) of a run in "Recently finished" on the indexing page: opens the folded list when it is closed and
+    /// expands the run's row (<paramref name="row"/> filters the rows, e.g. <c>[data-run='…']</c> or <c>[data-ui-key=alpha]</c>).
+    /// </summary>
+    protected async Task<ILocator> OpenFinishedRunAsync(string row)
+    {
+        var section = Page.GetByTestId("finished-runs");
+        var toggle = section.GetByTestId("finished-runs-toggle");
+        await Expect(toggle).ToBeVisibleAsync();
+        if (await toggle.GetAttributeAsync("aria-expanded") != "true") await toggle.ClickAsync();
+        await Expect(toggle).ToHaveAttributeAsync("aria-expanded", "true");
+        var item = section.Locator($"[data-testid=finished-run]{row}");
+        var expand = item.GetByTestId("finished-run-expand");
+        await Expect(expand).ToBeVisibleAsync();
+        if (await expand.GetAttributeAsync("aria-expanded") != "true") await expand.ClickAsync();
+        await Expect(expand).ToHaveAttributeAsync("aria-expanded", "true");
+        return item.GetByTestId("finished-run-stages").Locator("[data-testid=index-progress]");
+    }
+
+    /// <summary>
     /// Chooses a UI language in the top bar's language picker and waits until the page has been loaded again in that language and is
     /// interactive. The option is a link through /culture/set: until the new page replaces it, the old one is still there - and still
     /// interactive, so waiting for interactivity alone could return at once and the next action would hit the page being replaced.
