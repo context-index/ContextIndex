@@ -46,8 +46,10 @@ public sealed class ResourceHistoryService(IMonitoringDb db, MonitoringInstance 
         var current = now ?? DateTimeOffset.UtcNow;
         var window = TimeRange.Parse(range, from, to, current, ResolutionPolicy.Resources, settings.ResourceRetentionDays);
         var requested = metrics is { Count: > 0 } ? metrics.Distinct(StringComparer.Ordinal).ToList() : ResourceMetrics.All.ToList();
-        var unknown = requested.Where(m => !ResourceMetrics.All.Contains(m, StringComparer.Ordinal)).ToList();
-        if (unknown.Count > 0) throw new ArgumentException("Unknown metric(s): " + string.Join(", ", unknown) + ". Known: " + string.Join(", ", ResourceMetrics.All) + ".");
+        var unknown = requested.Where(m => !ResourceMetrics.All.Contains(m, StringComparer.Ordinal) && !GpuDeviceHistory.IsDeviceMetric(m)).ToList();
+        if (unknown.Count > 0)
+            throw new ArgumentException("Unknown metric(s): " + string.Join(", ", unknown) + ". Known: " + string.Join(", ", ResourceMetrics.All)
+                + ", and per GPU/NPU " + GpuDeviceHistory.Prefix + "<key>" + GpuDeviceHistory.UtilizationSuffix + " / " + GpuDeviceHistory.MemorySuffix + ".");
         var target = string.IsNullOrWhiteSpace(instanceName) ? instance.Name : instanceName.Trim();
         // Raw samples only exist in this process's memory, and only when they cover the whole range (otherwise minute buckets).
         if (window.ResolutionMinutes == Resolution.Raw

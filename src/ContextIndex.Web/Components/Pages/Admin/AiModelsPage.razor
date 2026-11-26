@@ -279,7 +279,9 @@
             {
                 <DownloadRow Download="download" OnCancel="() => CancelAsync(download.ModelId, false)" OnDiscard="() => CancelAsync(download.ModelId, true)" />
             }
-            <Dialog @bind-Open="searchOpen" Title="@L["AiHfOpenSearch"]" Icon="@Icons.Search" Size="DialogSize.Wide" TestId="ai-hf-dialog" OnClose="SearchClosed">
+            @* A click outside the dialog closes it like Escape, unless the license step of a download is open in the pane (not yet confirmed). *@
+            <Dialog @bind-Open="searchOpen" Title="@L["AiHfOpenSearch"]" Icon="@Icons.Search" Size="DialogSize.Wide" TestId="ai-hf-dialog" OnClose="SearchClosed"
+                    LightDismiss="@(!licenseInPane)">
                 <div class="ci-hf-browser" data-view="@hfView" data-testid="ai-hf-browser">
                     <div class="ci-hf-master">
                         <form class="ci-ai-hf-form" @onsubmit="SearchAsync" role="search" aria-label="@L["AiSearchHuggingFace"]" data-testid="ai-hf-form">
@@ -330,7 +332,12 @@
                                        Placeholder="https://huggingface.co/Qwen/Qwen3-4B-GGUF" HelperText="@L["AiRepositoryOrLinkHint"]" data-testid="ai-hf-link" />
                             <Button Type="submit" Icon="@Icons.ArrowRight" Disabled="@string.IsNullOrWhiteSpace(link)" data-testid="ai-hf-link-open">@L["AiOpen"]</Button>
                         </form>
-                        @if (hits is not null)
+                        @if (hits is null)
+                        {
+                            <HfSearchStart Title="@L["AiHfStartTitle"]" Description="@L["AiHfStartText"]" Suggestions="ChatSuggestions" OnPick="SearchSuggestionAsync"
+                                           Busy="searching" UiId="admin.ai-models.hugging-face.find-model.start" TestId="ai-hf-start" />
+                        }
+                        else
                         {
                             <p class="ci-help ci-m0" role="status" data-testid="ai-hf-count">@L["AiHfFound", hits.Count, hfFound]</p>
                             <ul class="ci-hf-hits" role="list" aria-label="@L["AiSearchHuggingFace"]" data-ci-roving="vertical">
@@ -1413,6 +1420,16 @@
     private async Task CancelHitDownloadAsync(string repositoryId, bool discard)
     {
         if (DownloadOf(repositoryId) is { } download) await CancelAsync(download.ModelId, discard);
+    }
+
+    /// <summary>Suggested searches before the first search: chat model families with GGUF files for llama.cpp.</summary>
+    internal static readonly IReadOnlyList<string> ChatSuggestions = ["Qwen3", "Llama 3.2", "Gemma 3", "Phi-4", "Mistral", "SmolLM"];
+
+    /// <summary>A suggested search: fills the search field and searches (counted without the text).</summary>
+    private async Task SearchSuggestionAsync(string suggestion)
+    {
+        CountFeature("huggingface.search-suggestion.chat");
+        await SearchForAsync(suggestion);
     }
 
     private async Task SearchForAsync(string query)

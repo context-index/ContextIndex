@@ -7,11 +7,14 @@
 <Section Flush="true" data-testid="plugin-extension-points" data-ui-id="admin.plugins.extension-points">
     <TitleContent>@L["ExtensionPointsTitle"] <Badge>@points.Count(p => p.Effective.Count > 0)</Badge></TitleContent>
     <ChildContent>
-        <p class="ci-help">@L["ExtensionPointsHint"]</p>
-        @if (points.Any(p => p.Name == PluginExtensionPoints.McpTools && p.Effective.Count > 0))
-        {
-            <Callout Tone="Tone.Warning" Dense="true" Icon="@Icons.Warning" data-testid="extension-mcp-warning">@L["ExtensionPointsMcpWarning"]</Callout>
-        }
+        @* A flush section (the table touches the card's edges); the description and the warning keep the section padding. *@
+        <div class="ci-section-inset">
+            <p class="ci-help ci-m0">@L["ExtensionPointsHint"]</p>
+            @if (points.Any(p => p.Name == PluginExtensionPoints.McpTools && p.Effective.Count > 0))
+            {
+                <Callout Tone="Tone.Warning" Dense="true" Icon="@Icons.Warning" data-testid="extension-mcp-warning">@L["ExtensionPointsMcpWarning"]</Callout>
+            }
+        </div>
         <DataTable Items="points" Caption="@L["ExtensionPointsTitle"]" MinWidth="760px">
             <HeaderContent>
                 <th scope="col">@L["ExtensionPointColumn"]</th>

@@ -555,6 +555,36 @@ public sealed class ChatAssistantTests(AssistantServerFixture fixture, Playwrigh
         await AssertHealthyAsync();
     }
 
+    /// <summary>
+    /// The chat-model search starts with suggested searches in the results pane (the details pane says to pick a result); a suggestion
+    /// searches; a click on the dimmed page around the dialog closes it like Escape.
+    /// </summary>
+    [Fact]
+    public async Task The_chat_model_search_starts_with_suggestions_and_closes_on_a_click_outside()
+    {
+        await Page.SetViewportSizeAsync(1440, 1000);
+        await GotoAsync("/admin/ai-models");
+        await Page.GetByTestId("ai-hf-open").ClickAsync();
+        var hub = Page.GetByTestId("ai-hf-dialog");
+        var start = hub.GetByTestId("ai-hf-start");
+        await Expect(start).ToBeVisibleAsync();
+        await Expect(start).ToContainTextAsync("Search Hugging Face for chat models");
+        await Expect(start.GetByTestId("ai-hf-start-suggestion")).ToHaveCountAsync(6);
+        await Expect(hub.GetByTestId("ai-hf-details-empty")).ToBeVisibleAsync();
+        await ShootAsync("hf-dialog-start");
+        await Page.Mouse.ClickAsync(6, 6);
+        await Expect(hub).Not.ToBeVisibleAsync();
+
+        await Page.GetByTestId("ai-hf-open").ClickAsync();
+        await start.Locator("[data-testid=ai-hf-start-suggestion][data-ui-key=Qwen3]").ClickAsync();
+        await Expect(hub.GetByTestId("ai-hf-hit")).ToHaveCountAsync(3);
+        await Expect(hub.GetByTestId("ai-hf-query")).ToHaveValueAsync("Qwen3");
+        await Expect(hub.GetByTestId("ai-hf-start")).ToHaveCountAsync(0);
+        await Page.Keyboard.PressAsync("Escape");
+        await Expect(hub).Not.ToBeVisibleAsync();
+        await AssertHealthyAsync();
+    }
+
     /// <summary>Result cards with content outside their box (either side, so right-to-left pages are covered as well).</summary>
     private const string OverflowingCards = """
         cards => cards.filter(card => {

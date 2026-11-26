@@ -68,9 +68,10 @@ const dialog = {
             element.addEventListener("cancel", event => {
                 if (element.dataset.dismissible === "false") event.preventDefault();
             });
-            // Side sheets with data-ci-light-dismiss (the notifications of the top bar) also close on a click or tap on the scrim around
-            // them, like the other popups of the top bar (popup, below). Both the press and the release must be on the scrim: a text
-            // selection dragged out of the sheet does not close it. The close event tells the component (Components/UI/Drawer).
+            // Side sheets and dialogs with data-ci-light-dismiss (the notifications of the top bar, the Hugging Face searches) also close
+            // on a click or tap on the scrim around them, like the other popups of the top bar (popup, below). Both the press and the
+            // release must be on the scrim: a text selection dragged out of the sheet does not close it. The close event tells the
+            // component (Components/UI/Drawer, Components/UI/Dialog).
             const onScrim = (event) => {
                 if (event.target !== element) return false;
                 const box = element.getBoundingClientRect();

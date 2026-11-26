@@ -206,6 +206,7 @@
 {"asset": "screenshot:ai-models/events", "feature": "admin.ai-models.events.table.model", "relation": "shows", "origin": "auto", "rule": "string ChatModel"}
 {"asset": "screenshot:ai-models/events", "feature": "admin.ai-models.events.table.time", "relation": "shows", "origin": "auto", "rule": "string Time"}
 {"asset": "screenshot:ai-models/events", "feature": "admin.ai-models.events.table.what", "relation": "shows", "origin": "auto", "rule": "string AiEventsEvent"}
+{"asset": "screenshot:ai-models/events", "feature": "layout.top-bar.resource-indicator.npu", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:ai-models/gpu-panel", "feature": "admin.ai-models", "relation": "shows", "origin": "auto", "rule": "route /admin/ai-models"}
 {"asset": "screenshot:ai-models/gpu-panel", "feature": "admin.ai-models.status.gpu", "relation": "shows", "origin": "auto", "rule": "subject component"}
 {"asset": "screenshot:ai-models/gpu-panel", "feature": "admin.ai-models.status.gpu.backend", "relation": "shows", "origin": "auto", "rule": "string AiGpuBackendGpu"}
@@ -302,6 +303,7 @@
 {"asset": "screenshot:ai-models/status", "feature": "admin.ai-models.hugging-face.find-model.hit.estimate", "relation": "shows", "origin": "auto", "rule": "string AiHfEstimate"}
 {"asset": "screenshot:ai-models/status", "feature": "admin.ai-models.hugging-face.find-model.link", "relation": "shows", "origin": "auto", "rule": "string AiRepositoryOrLink"}
 {"asset": "screenshot:ai-models/status", "feature": "admin.ai-models.hugging-face.find-model.query", "relation": "shows", "origin": "auto", "rule": "string AiSearchHuggingFace"}
+{"asset": "screenshot:ai-models/status", "feature": "admin.ai-models.hugging-face.find-model.start", "relation": "shows", "origin": "auto", "rule": "string AiHfStartTitle"}
 {"asset": "screenshot:ai-models/status", "feature": "admin.ai-models.hugging-face.open-search", "relation": "shows", "origin": "auto", "rule": "string AiHfOpenSearch"}
 {"asset": "screenshot:ai-models/status", "feature": "admin.ai-models.license-dialog", "relation": "shows", "origin": "auto", "rule": "string AiLicenseTitle"}
 {"asset": "screenshot:ai-models/status", "feature": "admin.ai-models.license-dialog.special-terms", "relation": "shows", "origin": "auto", "rule": "string AiSpecialTerms"}
@@ -388,6 +390,7 @@
 {"asset": "screenshot:ai-models/status", "feature": "admin.ai-models.web-consent", "relation": "shows", "origin": "auto", "rule": "string AiWebConsentTitle"}
 {"asset": "screenshot:ai-models/status", "feature": "admin.models.hardware-tab.profiles.hardware-limits", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:ai-models/status", "feature": "admin.models.hardware-tab.profiles.hardware-limits.dialog", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/status", "feature": "layout.top-bar.resource-indicator.npu", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:ai-models/totals", "feature": "admin.ai-models", "relation": "shows", "origin": "auto", "rule": "route /admin/ai-models"}
 {"asset": "screenshot:ai-models/totals", "feature": "admin.ai-models.deep-links", "relation": "shows", "origin": "auto", "rule": "subject component"}
 {"asset": "screenshot:ai-models/totals", "feature": "admin.ai-models.live-refresh", "relation": "shows", "origin": "auto", "rule": "subject component"}
@@ -487,6 +490,7 @@
 {"asset": "screenshot:api-access/page", "feature": "account.api-keys.list.show-revoked", "relation": "shows", "origin": "auto", "rule": "string ShowRevokedKeys"}
 {"asset": "screenshot:api-access/page", "feature": "account.api-keys.list.status", "relation": "shows", "origin": "auto", "rule": "string Status"}
 {"asset": "screenshot:api-access/page", "feature": "account.api-keys.secret", "relation": "shows", "origin": "auto", "rule": "string ApiKeyCreated"}
+{"asset": "screenshot:api-access/page", "feature": "layout.top-bar.resource-indicator.npu", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:api-access/secret", "feature": "account.api-keys", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:api-access/secret", "feature": "account.api-keys.create", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:api-access/secret", "feature": "account.api-keys.create.access", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -526,11 +530,15 @@
 {"asset": "screenshot:api-analytics/custom-range", "feature": "monitoring.api", "relation": "shows", "origin": "auto", "rule": "route /monitoring/api"}
 {"asset": "screenshot:api-analytics/custom-range", "feature": "monitoring.system.gpu", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:api-analytics/custom-range", "feature": "monitoring.system.gpu.card", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
-{"asset": "screenshot:api-analytics/custom-range", "feature": "monitoring.system.gpu.card.kind", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:api-analytics/custom-range", "feature": "monitoring.system.gpu.card.chart", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:api-analytics/custom-range", "feature": "monitoring.system.gpu.card.memory", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:api-analytics/custom-range", "feature": "monitoring.system.gpu.card.no-utilization", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
-{"asset": "screenshot:api-analytics/custom-range", "feature": "monitoring.system.gpu.card.trend", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
-{"asset": "screenshot:api-analytics/custom-range", "feature": "monitoring.system.gpu.chart", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:api-analytics/custom-range", "feature": "monitoring.system.gpu.driver-hint", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:api-analytics/custom-range", "feature": "monitoring.system.gpu.more", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:api-analytics/custom-range", "feature": "monitoring.system.gpu.row", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:api-analytics/custom-range", "feature": "monitoring.system.gpu.row.toggle", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:api-analytics/custom-range", "feature": "monitoring.system.gpu.row.trend", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:api-analytics/custom-range", "feature": "monitoring.system.gpu.sort", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:api-analytics/custom-range", "feature": "monitoring.system.gpu.unavailable", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:api-analytics/custom-range", "feature": "monitoring.system.kpis.gpu", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:api-analytics/filters", "feature": "monitoring.api", "relation": "shows", "origin": "auto", "rule": "route /monitoring/api"}
@@ -588,6 +596,7 @@
 {"asset": "screenshot:api-analytics/groups", "feature": "monitoring.api.view.slowest", "relation": "shows", "origin": "auto", "rule": "string SlowestGroups"}
 {"asset": "screenshot:api-analytics/groups", "feature": "monitoring.api.view.status-codes", "relation": "shows", "origin": "auto", "rule": "string StatusDistribution"}
 {"asset": "screenshot:api-analytics/groups", "feature": "monitoring.api.view.warnings", "relation": "shows", "origin": "auto", "rule": "string WarnErrorRate"}
+{"asset": "screenshot:api-analytics/page", "feature": "layout.top-bar.resource-indicator.npu", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:api-analytics/page", "feature": "monitoring.api", "relation": "shows", "origin": "auto", "rule": "route /monitoring/api"}
 {"asset": "screenshot:api-analytics/page", "feature": "monitoring.api.filters", "relation": "shows", "origin": "auto", "rule": "string AnalyticsFilters"}
 {"asset": "screenshot:api-analytics/page", "feature": "monitoring.api.filters.api-key", "relation": "shows", "origin": "auto", "rule": "string ApiKey"}
@@ -672,6 +681,7 @@
 {"asset": "screenshot:audit/page", "feature": "admin.audit.table.details", "relation": "shows", "origin": "auto", "rule": "string Details"}
 {"asset": "screenshot:audit/page", "feature": "admin.audit.table.empty", "relation": "shows", "origin": "auto", "rule": "string NoAuditEvents"}
 {"asset": "screenshot:audit/page", "feature": "admin.audit.table.result", "relation": "shows", "origin": "auto", "rule": "string Result"}
+{"asset": "screenshot:audit/page", "feature": "layout.top-bar.resource-indicator.npu", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:chat-analytics/by-model", "feature": "monitoring.chat", "relation": "shows", "origin": "auto", "rule": "route /monitoring/chat"}
 {"asset": "screenshot:chat-analytics/by-model", "feature": "monitoring.chat.usage", "relation": "shows", "origin": "auto", "rule": "subject component"}
 {"asset": "screenshot:chat-analytics/by-model", "feature": "monitoring.chat.usage.by-model", "relation": "shows", "origin": "auto", "rule": "string ChatUsageByModel"}
@@ -698,6 +708,7 @@
 {"asset": "screenshot:chat-analytics/by-user", "feature": "monitoring.chat.usage.questions-chart", "relation": "shows", "origin": "auto", "rule": "string ChatUsageQuestionsPerDay"}
 {"asset": "screenshot:chat-analytics/by-user", "feature": "monitoring.chat.usage.tokens-chart", "relation": "shows", "origin": "auto", "rule": "string ChatUsageTokensPerDay"}
 {"asset": "screenshot:chat-analytics/by-user", "feature": "monitoring.chat.usage.truncated", "relation": "shows", "origin": "auto", "rule": "string ChatUsageTruncated"}
+{"asset": "screenshot:chat-analytics/page", "feature": "layout.top-bar.resource-indicator.npu", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:chat-analytics/page", "feature": "monitoring.chat", "relation": "shows", "origin": "auto", "rule": "route /monitoring/chat"}
 {"asset": "screenshot:chat-analytics/page", "feature": "monitoring.chat.filters", "relation": "shows", "origin": "auto", "rule": "string AnalyticsFilters"}
 {"asset": "screenshot:chat-analytics/page", "feature": "monitoring.chat.header", "relation": "shows", "origin": "auto", "rule": "string NavChatAnalytics"}
@@ -942,6 +953,7 @@
 {"asset": "screenshot:chat/page", "feature": "chat.welcome.mode-cards", "relation": "shows", "origin": "auto", "rule": "string ChatModeGroup"}
 {"asset": "screenshot:chat/page", "feature": "chat.welcome.suggestions", "relation": "shows", "origin": "auto", "rule": "string ChatSuggestions"}
 {"asset": "screenshot:chat/page", "feature": "chat.welcome.web-setup-card", "relation": "shows", "origin": "auto", "rule": "string ChatWebSetup"}
+{"asset": "screenshot:chat/page", "feature": "layout.top-bar.resource-indicator.npu", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:chat/picker-busy", "feature": "chat", "relation": "shows", "origin": "auto", "rule": "route /chat"}
 {"asset": "screenshot:chat/picker-busy", "feature": "chat.composer.model-picker", "relation": "shows", "origin": "auto", "rule": "string ChatModel"}
 {"asset": "screenshot:chat/picker-busy", "feature": "chat.composer.model-picker.capabilities", "relation": "shows", "origin": "auto", "rule": "string ModelPickerThinksAlways"}
@@ -1303,6 +1315,7 @@
 {"asset": "screenshot:chat/welcome", "feature": "chat.welcome.mode-cards", "relation": "shows", "origin": "auto", "rule": "string ChatModeGroup"}
 {"asset": "screenshot:chat/welcome", "feature": "chat.welcome.suggestions", "relation": "shows", "origin": "auto", "rule": "string ChatSuggestions"}
 {"asset": "screenshot:chat/welcome", "feature": "chat.welcome.web-setup-card", "relation": "shows", "origin": "auto", "rule": "string ChatWebSetup"}
+{"asset": "screenshot:chat/welcome", "feature": "layout.top-bar.resource-indicator.npu", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:database-connections/checks", "feature": "admin.database-connections", "relation": "shows", "origin": "auto", "rule": "route /admin/database-connections"}
 {"asset": "screenshot:database-connections/checks", "feature": "admin.database-connections.connector-checks", "relation": "shows", "origin": "auto", "rule": "string ConnectorReady"}
 {"asset": "screenshot:database-connections/checks", "feature": "admin.database-connections.connector-checks.checks", "relation": "shows", "origin": "auto", "rule": "string CheckConnectivity"}
@@ -1394,6 +1407,7 @@
 {"asset": "screenshot:database-connections/page", "feature": "admin.database-connections.storage-cleanup.orphans.select", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:database-connections/page", "feature": "admin.database-connections.storage-cleanup.refresh", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:database-connections/page", "feature": "admin.database-connections.storage-cleanup.unrecognized", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:database-connections/page", "feature": "layout.top-bar.resource-indicator.npu", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:database-connections/project-databases", "feature": "admin.database-connections", "relation": "shows", "origin": "auto", "rule": "route /admin/database-connections"}
 {"asset": "screenshot:database-connections/project-databases", "feature": "admin.database-connections.connection-usage", "relation": "shows", "origin": "auto", "rule": "string DbConnUsage"}
 {"asset": "screenshot:database-connections/project-databases", "feature": "admin.database-connections.connector-checks", "relation": "shows", "origin": "auto", "rule": "string ConnectorReady"}
@@ -1467,6 +1481,7 @@
 {"asset": "screenshot:database/page", "feature": "admin.database.current-database", "relation": "shows", "origin": "auto", "rule": "string CurrentDatabase"}
 {"asset": "screenshot:database/page", "feature": "admin.database.current-database.pending", "relation": "shows", "origin": "auto", "rule": "string PendingSelection"}
 {"asset": "screenshot:database/page", "feature": "admin.database.pgvector-guide", "relation": "shows", "origin": "auto", "rule": "string PgvGuideTitle"}
+{"asset": "screenshot:database/page", "feature": "layout.top-bar.resource-indicator.npu", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:database/postgres-selected", "feature": "admin.database", "relation": "shows", "origin": "auto", "rule": "route /admin/database"}
 {"asset": "screenshot:database/postgres-selected", "feature": "admin.database.change-database", "relation": "shows", "origin": "auto", "rule": "string ChangeDatabase"}
 {"asset": "screenshot:database/postgres-selected", "feature": "admin.database.change-database.connection-source", "relation": "shows", "origin": "auto", "rule": "string DbConnectionSource"}
@@ -1602,6 +1617,7 @@
 {"asset": "screenshot:developers/page", "feature": "developers.remote.create-key", "relation": "shows", "origin": "auto", "rule": "string CreateApiKey"}
 {"asset": "screenshot:developers/page", "feature": "developers.tools", "relation": "shows", "origin": "auto", "rule": "string McpTools"}
 {"asset": "screenshot:developers/page", "feature": "developers.transport", "relation": "shows", "origin": "auto", "rule": "string McpTransport"}
+{"asset": "screenshot:developers/page", "feature": "layout.top-bar.resource-indicator.npu", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:developers/remote", "feature": "developers", "relation": "shows", "origin": "auto", "rule": "route /developers"}
 {"asset": "screenshot:developers/remote", "feature": "developers.examples", "relation": "shows", "origin": "auto", "rule": "string HttpApiExamples"}
 {"asset": "screenshot:developers/remote", "feature": "developers.http-api", "relation": "shows", "origin": "auto", "rule": "string HttpApiTitle"}
@@ -1625,6 +1641,7 @@
 {"asset": "screenshot:diagnostics/page", "feature": "admin.diagnostics.source-policy", "relation": "shows", "origin": "auto", "rule": "string SourcePolicyTitle"}
 {"asset": "screenshot:diagnostics/page", "feature": "admin.diagnostics.storage", "relation": "shows", "origin": "auto", "rule": "string StorageAndTools"}
 {"asset": "screenshot:diagnostics/page", "feature": "admin.diagnostics.system", "relation": "shows", "origin": "auto", "rule": "string System"}
+{"asset": "screenshot:diagnostics/page", "feature": "layout.top-bar.resource-indicator.npu", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/catalog-compatibility", "feature": "admin.ai-models.hardware-limits", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/catalog-compatibility", "feature": "admin.ai-models.hardware-limits.dialog", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/catalog-compatibility", "feature": "admin.models", "relation": "shows", "origin": "auto", "rule": "route /admin/models"}
@@ -1639,6 +1656,19 @@
 {"asset": "screenshot:embeddings/catalog-compatibility", "feature": "admin.models.hardware-tab.gpus", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/catalog-compatibility", "feature": "admin.models.hardware-tab.gpus.detect-again", "relation": "shows", "origin": "auto", "rule": "string EmbHwDetectAgain"}
 {"asset": "screenshot:embeddings/catalog-compatibility", "feature": "admin.models.hardware-tab.idle-unload", "relation": "shows", "origin": "auto", "rule": "string EmbHwIdle"}
+{"asset": "screenshot:embeddings/catalog-compatibility", "feature": "admin.models.hardware-tab.npu", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:embeddings/catalog-compatibility", "feature": "admin.models.hardware-tab.npu.detect", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:embeddings/catalog-compatibility", "feature": "admin.models.hardware-tab.npu.device", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:embeddings/catalog-compatibility", "feature": "admin.models.hardware-tab.npu.model", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:embeddings/catalog-compatibility", "feature": "admin.models.hardware-tab.npu.model.forget", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:embeddings/catalog-compatibility", "feature": "admin.models.hardware-tab.npu.model.prepare", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:embeddings/catalog-compatibility", "feature": "admin.models.hardware-tab.npu.models", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:embeddings/catalog-compatibility", "feature": "admin.models.hardware-tab.npu.plugin", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:embeddings/catalog-compatibility", "feature": "admin.models.hardware-tab.npu.plugin.open", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:embeddings/catalog-compatibility", "feature": "admin.models.hardware-tab.npu.provider", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:embeddings/catalog-compatibility", "feature": "admin.models.hardware-tab.npu.provider.install", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:embeddings/catalog-compatibility", "feature": "admin.models.hardware-tab.npu.providers", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:embeddings/catalog-compatibility", "feature": "admin.models.hardware-tab.npu.trial", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/catalog-compatibility", "feature": "admin.models.hardware-tab.placement-plugins", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/catalog-compatibility", "feature": "admin.models.hardware-tab.placement-plugins.strategy", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/catalog-compatibility", "feature": "admin.models.hardware-tab.profiles", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -1781,6 +1811,19 @@
 {"asset": "screenshot:embeddings/downloading", "feature": "admin.ai-models.hardware-limits.dialog", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/downloading", "feature": "admin.models.hardware-tab.gpu-sessions", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/downloading", "feature": "admin.models.hardware-tab.gpus", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:embeddings/downloading", "feature": "admin.models.hardware-tab.npu", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:embeddings/downloading", "feature": "admin.models.hardware-tab.npu.detect", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:embeddings/downloading", "feature": "admin.models.hardware-tab.npu.device", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:embeddings/downloading", "feature": "admin.models.hardware-tab.npu.model", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:embeddings/downloading", "feature": "admin.models.hardware-tab.npu.model.forget", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:embeddings/downloading", "feature": "admin.models.hardware-tab.npu.model.prepare", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:embeddings/downloading", "feature": "admin.models.hardware-tab.npu.models", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:embeddings/downloading", "feature": "admin.models.hardware-tab.npu.plugin", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:embeddings/downloading", "feature": "admin.models.hardware-tab.npu.plugin.open", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:embeddings/downloading", "feature": "admin.models.hardware-tab.npu.provider", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:embeddings/downloading", "feature": "admin.models.hardware-tab.npu.provider.install", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:embeddings/downloading", "feature": "admin.models.hardware-tab.npu.providers", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:embeddings/downloading", "feature": "admin.models.hardware-tab.npu.trial", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/downloading", "feature": "admin.models.hardware-tab.placement-plugins", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/downloading", "feature": "admin.models.hardware-tab.placement-plugins.strategy", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/downloading", "feature": "admin.models.hardware-tab.profiles", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -1824,6 +1867,19 @@
 {"asset": "screenshot:embeddings/hardware", "feature": "admin.models.hardware-tab.gpus", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/hardware", "feature": "admin.models.hardware-tab.gpus.detect-again", "relation": "shows", "origin": "auto", "rule": "string EmbHwDetectAgain"}
 {"asset": "screenshot:embeddings/hardware", "feature": "admin.models.hardware-tab.idle-unload", "relation": "shows", "origin": "auto", "rule": "string EmbHwIdle"}
+{"asset": "screenshot:embeddings/hardware", "feature": "admin.models.hardware-tab.npu", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:embeddings/hardware", "feature": "admin.models.hardware-tab.npu.detect", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:embeddings/hardware", "feature": "admin.models.hardware-tab.npu.device", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:embeddings/hardware", "feature": "admin.models.hardware-tab.npu.model", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:embeddings/hardware", "feature": "admin.models.hardware-tab.npu.model.forget", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:embeddings/hardware", "feature": "admin.models.hardware-tab.npu.model.prepare", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:embeddings/hardware", "feature": "admin.models.hardware-tab.npu.models", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:embeddings/hardware", "feature": "admin.models.hardware-tab.npu.plugin", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:embeddings/hardware", "feature": "admin.models.hardware-tab.npu.plugin.open", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:embeddings/hardware", "feature": "admin.models.hardware-tab.npu.provider", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:embeddings/hardware", "feature": "admin.models.hardware-tab.npu.provider.install", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:embeddings/hardware", "feature": "admin.models.hardware-tab.npu.providers", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:embeddings/hardware", "feature": "admin.models.hardware-tab.npu.trial", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/hardware", "feature": "admin.models.hardware-tab.placement-plugins", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/hardware", "feature": "admin.models.hardware-tab.placement-plugins.strategy", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/hardware", "feature": "admin.models.hardware-tab.profiles", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -1935,6 +1991,7 @@
 {"asset": "screenshot:embeddings/hardware", "feature": "indexing.indexing-now.overall.resources", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/hardware", "feature": "indexing.indexing-now.overall.system-monitor", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/hardware", "feature": "indexing.indexing-now.overall.totals", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:embeddings/hardware", "feature": "layout.top-bar.resource-indicator.npu", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/hf-check-incompatible", "feature": "admin.models", "relation": "shows", "origin": "auto", "rule": "route /admin/models"}
 {"asset": "screenshot:embeddings/hf-check-incompatible", "feature": "admin.models.models-tab.huggingface", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/hf-check-incompatible", "feature": "admin.models.models-tab.huggingface.download", "relation": "shows", "origin": "auto", "rule": "string DownloadProgress"}
@@ -1980,6 +2037,9 @@
 {"asset": "screenshot:embeddings/hf-check-incompatible", "feature": "admin.models.models-tab.huggingface.search-dialog.hit.check", "relation": "shows", "origin": "auto", "rule": "string HfEmbCheckButton"}
 {"asset": "screenshot:embeddings/hf-check-incompatible", "feature": "admin.models.models-tab.huggingface.search-dialog.query", "relation": "shows", "origin": "auto", "rule": "string HfEmbSearchLabel"}
 {"asset": "screenshot:embeddings/hf-check-incompatible", "feature": "admin.models.models-tab.huggingface.search-dialog.search", "relation": "shows", "origin": "auto", "rule": "string Search"}
+{"asset": "screenshot:embeddings/hf-check-incompatible", "feature": "admin.models.models-tab.huggingface.search-dialog.start", "relation": "shows", "origin": "auto", "rule": "string HfEmbStartTitle"}
+{"asset": "screenshot:embeddings/hf-check-incompatible", "feature": "admin.models.models-tab.huggingface.search-dialog.start.popular", "relation": "shows", "origin": "auto", "rule": "string HfShowMostDownloaded"}
+{"asset": "screenshot:embeddings/hf-check-incompatible", "feature": "admin.models.models-tab.huggingface.search-dialog.start.suggestion", "relation": "shows", "origin": "auto", "rule": "subject component"}
 {"asset": "screenshot:embeddings/hf-check-ok", "feature": "admin.models", "relation": "shows", "origin": "auto", "rule": "route /admin/models"}
 {"asset": "screenshot:embeddings/hf-check-ok", "feature": "admin.models.models-tab.huggingface", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/hf-check-ok", "feature": "admin.models.models-tab.huggingface.download", "relation": "shows", "origin": "auto", "rule": "string DownloadProgress"}
@@ -2025,6 +2085,9 @@
 {"asset": "screenshot:embeddings/hf-check-ok", "feature": "admin.models.models-tab.huggingface.search-dialog.hit.check", "relation": "shows", "origin": "auto", "rule": "string HfEmbCheckButton"}
 {"asset": "screenshot:embeddings/hf-check-ok", "feature": "admin.models.models-tab.huggingface.search-dialog.query", "relation": "shows", "origin": "auto", "rule": "string HfEmbSearchLabel"}
 {"asset": "screenshot:embeddings/hf-check-ok", "feature": "admin.models.models-tab.huggingface.search-dialog.search", "relation": "shows", "origin": "auto", "rule": "string Search"}
+{"asset": "screenshot:embeddings/hf-check-ok", "feature": "admin.models.models-tab.huggingface.search-dialog.start", "relation": "shows", "origin": "auto", "rule": "string HfEmbStartTitle"}
+{"asset": "screenshot:embeddings/hf-check-ok", "feature": "admin.models.models-tab.huggingface.search-dialog.start.popular", "relation": "shows", "origin": "auto", "rule": "string HfShowMostDownloaded"}
+{"asset": "screenshot:embeddings/hf-check-ok", "feature": "admin.models.models-tab.huggingface.search-dialog.start.suggestion", "relation": "shows", "origin": "auto", "rule": "subject component"}
 {"asset": "screenshot:embeddings/hf-installed", "feature": "admin.models", "relation": "shows", "origin": "auto", "rule": "route /admin/models"}
 {"asset": "screenshot:embeddings/hf-installed", "feature": "admin.models.models-tab.huggingface", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/hf-installed", "feature": "admin.models.models-tab.huggingface.download", "relation": "shows", "origin": "auto", "rule": "string DownloadProgress"}
@@ -2070,6 +2133,9 @@
 {"asset": "screenshot:embeddings/hf-installed", "feature": "admin.models.models-tab.huggingface.search-dialog.hit.check", "relation": "shows", "origin": "auto", "rule": "string HfEmbCheckButton"}
 {"asset": "screenshot:embeddings/hf-installed", "feature": "admin.models.models-tab.huggingface.search-dialog.query", "relation": "shows", "origin": "auto", "rule": "string HfEmbSearchLabel"}
 {"asset": "screenshot:embeddings/hf-installed", "feature": "admin.models.models-tab.huggingface.search-dialog.search", "relation": "shows", "origin": "auto", "rule": "string Search"}
+{"asset": "screenshot:embeddings/hf-installed", "feature": "admin.models.models-tab.huggingface.search-dialog.start", "relation": "shows", "origin": "auto", "rule": "string HfEmbStartTitle"}
+{"asset": "screenshot:embeddings/hf-installed", "feature": "admin.models.models-tab.huggingface.search-dialog.start.popular", "relation": "shows", "origin": "auto", "rule": "string HfShowMostDownloaded"}
+{"asset": "screenshot:embeddings/hf-installed", "feature": "admin.models.models-tab.huggingface.search-dialog.start.suggestion", "relation": "shows", "origin": "auto", "rule": "subject component"}
 {"asset": "screenshot:embeddings/hf-search", "feature": "admin.models", "relation": "shows", "origin": "auto", "rule": "route /admin/models"}
 {"asset": "screenshot:embeddings/hf-search", "feature": "admin.models.models-tab.huggingface", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/hf-search", "feature": "admin.models.models-tab.huggingface.download", "relation": "shows", "origin": "auto", "rule": "string DownloadProgress"}
@@ -2115,6 +2181,9 @@
 {"asset": "screenshot:embeddings/hf-search", "feature": "admin.models.models-tab.huggingface.search-dialog.hit.check", "relation": "shows", "origin": "auto", "rule": "string HfEmbCheckButton"}
 {"asset": "screenshot:embeddings/hf-search", "feature": "admin.models.models-tab.huggingface.search-dialog.query", "relation": "shows", "origin": "auto", "rule": "string HfEmbSearchLabel"}
 {"asset": "screenshot:embeddings/hf-search", "feature": "admin.models.models-tab.huggingface.search-dialog.search", "relation": "shows", "origin": "auto", "rule": "string Search"}
+{"asset": "screenshot:embeddings/hf-search", "feature": "admin.models.models-tab.huggingface.search-dialog.start", "relation": "shows", "origin": "auto", "rule": "string HfEmbStartTitle"}
+{"asset": "screenshot:embeddings/hf-search", "feature": "admin.models.models-tab.huggingface.search-dialog.start.popular", "relation": "shows", "origin": "auto", "rule": "string HfShowMostDownloaded"}
+{"asset": "screenshot:embeddings/hf-search", "feature": "admin.models.models-tab.huggingface.search-dialog.start.suggestion", "relation": "shows", "origin": "auto", "rule": "subject component"}
 {"asset": "screenshot:embeddings/license", "feature": "admin.ai-models.hardware-limits", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/license", "feature": "admin.ai-models.hardware-limits.dialog", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/license", "feature": "admin.models", "relation": "shows", "origin": "auto", "rule": "route /admin/models"}
@@ -2129,6 +2198,19 @@
 {"asset": "screenshot:embeddings/license", "feature": "admin.models.hardware-tab.gpus", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/license", "feature": "admin.models.hardware-tab.gpus.detect-again", "relation": "shows", "origin": "auto", "rule": "string EmbHwDetectAgain"}
 {"asset": "screenshot:embeddings/license", "feature": "admin.models.hardware-tab.idle-unload", "relation": "shows", "origin": "auto", "rule": "string EmbHwIdle"}
+{"asset": "screenshot:embeddings/license", "feature": "admin.models.hardware-tab.npu", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:embeddings/license", "feature": "admin.models.hardware-tab.npu.detect", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:embeddings/license", "feature": "admin.models.hardware-tab.npu.device", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:embeddings/license", "feature": "admin.models.hardware-tab.npu.model", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:embeddings/license", "feature": "admin.models.hardware-tab.npu.model.forget", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:embeddings/license", "feature": "admin.models.hardware-tab.npu.model.prepare", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:embeddings/license", "feature": "admin.models.hardware-tab.npu.models", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:embeddings/license", "feature": "admin.models.hardware-tab.npu.plugin", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:embeddings/license", "feature": "admin.models.hardware-tab.npu.plugin.open", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:embeddings/license", "feature": "admin.models.hardware-tab.npu.provider", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:embeddings/license", "feature": "admin.models.hardware-tab.npu.provider.install", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:embeddings/license", "feature": "admin.models.hardware-tab.npu.providers", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:embeddings/license", "feature": "admin.models.hardware-tab.npu.trial", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/license", "feature": "admin.models.hardware-tab.placement-plugins", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/license", "feature": "admin.models.hardware-tab.placement-plugins.strategy", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/license", "feature": "admin.models.hardware-tab.profiles", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -2253,6 +2335,19 @@
 {"asset": "screenshot:embeddings/live-usage", "feature": "admin.models.hardware-tab.gpus", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/live-usage", "feature": "admin.models.hardware-tab.gpus.detect-again", "relation": "shows", "origin": "auto", "rule": "string EmbHwDetectAgain"}
 {"asset": "screenshot:embeddings/live-usage", "feature": "admin.models.hardware-tab.idle-unload", "relation": "shows", "origin": "auto", "rule": "string EmbHwIdle"}
+{"asset": "screenshot:embeddings/live-usage", "feature": "admin.models.hardware-tab.npu", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:embeddings/live-usage", "feature": "admin.models.hardware-tab.npu.detect", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:embeddings/live-usage", "feature": "admin.models.hardware-tab.npu.device", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:embeddings/live-usage", "feature": "admin.models.hardware-tab.npu.model", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:embeddings/live-usage", "feature": "admin.models.hardware-tab.npu.model.forget", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:embeddings/live-usage", "feature": "admin.models.hardware-tab.npu.model.prepare", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:embeddings/live-usage", "feature": "admin.models.hardware-tab.npu.models", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:embeddings/live-usage", "feature": "admin.models.hardware-tab.npu.plugin", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:embeddings/live-usage", "feature": "admin.models.hardware-tab.npu.plugin.open", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:embeddings/live-usage", "feature": "admin.models.hardware-tab.npu.provider", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:embeddings/live-usage", "feature": "admin.models.hardware-tab.npu.provider.install", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:embeddings/live-usage", "feature": "admin.models.hardware-tab.npu.providers", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:embeddings/live-usage", "feature": "admin.models.hardware-tab.npu.trial", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/live-usage", "feature": "admin.models.hardware-tab.placement-plugins", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/live-usage", "feature": "admin.models.hardware-tab.placement-plugins.strategy", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/live-usage", "feature": "admin.models.hardware-tab.profiles", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -2377,6 +2472,19 @@
 {"asset": "screenshot:embeddings/model-card", "feature": "admin.models.hardware-tab.gpus", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/model-card", "feature": "admin.models.hardware-tab.gpus.detect-again", "relation": "shows", "origin": "auto", "rule": "string EmbHwDetectAgain"}
 {"asset": "screenshot:embeddings/model-card", "feature": "admin.models.hardware-tab.idle-unload", "relation": "shows", "origin": "auto", "rule": "string EmbHwIdle"}
+{"asset": "screenshot:embeddings/model-card", "feature": "admin.models.hardware-tab.npu", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:embeddings/model-card", "feature": "admin.models.hardware-tab.npu.detect", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:embeddings/model-card", "feature": "admin.models.hardware-tab.npu.device", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:embeddings/model-card", "feature": "admin.models.hardware-tab.npu.model", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:embeddings/model-card", "feature": "admin.models.hardware-tab.npu.model.forget", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:embeddings/model-card", "feature": "admin.models.hardware-tab.npu.model.prepare", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:embeddings/model-card", "feature": "admin.models.hardware-tab.npu.models", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:embeddings/model-card", "feature": "admin.models.hardware-tab.npu.plugin", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:embeddings/model-card", "feature": "admin.models.hardware-tab.npu.plugin.open", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:embeddings/model-card", "feature": "admin.models.hardware-tab.npu.provider", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:embeddings/model-card", "feature": "admin.models.hardware-tab.npu.provider.install", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:embeddings/model-card", "feature": "admin.models.hardware-tab.npu.providers", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:embeddings/model-card", "feature": "admin.models.hardware-tab.npu.trial", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/model-card", "feature": "admin.models.hardware-tab.placement-plugins", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/model-card", "feature": "admin.models.hardware-tab.placement-plugins.strategy", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/model-card", "feature": "admin.models.hardware-tab.profiles", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -2501,6 +2609,19 @@
 {"asset": "screenshot:embeddings/page", "feature": "admin.models.hardware-tab.gpus", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/page", "feature": "admin.models.hardware-tab.gpus.detect-again", "relation": "shows", "origin": "auto", "rule": "string EmbHwDetectAgain"}
 {"asset": "screenshot:embeddings/page", "feature": "admin.models.hardware-tab.idle-unload", "relation": "shows", "origin": "auto", "rule": "string EmbHwIdle"}
+{"asset": "screenshot:embeddings/page", "feature": "admin.models.hardware-tab.npu", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:embeddings/page", "feature": "admin.models.hardware-tab.npu.detect", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:embeddings/page", "feature": "admin.models.hardware-tab.npu.device", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:embeddings/page", "feature": "admin.models.hardware-tab.npu.model", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:embeddings/page", "feature": "admin.models.hardware-tab.npu.model.forget", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:embeddings/page", "feature": "admin.models.hardware-tab.npu.model.prepare", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:embeddings/page", "feature": "admin.models.hardware-tab.npu.models", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:embeddings/page", "feature": "admin.models.hardware-tab.npu.plugin", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:embeddings/page", "feature": "admin.models.hardware-tab.npu.plugin.open", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:embeddings/page", "feature": "admin.models.hardware-tab.npu.provider", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:embeddings/page", "feature": "admin.models.hardware-tab.npu.provider.install", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:embeddings/page", "feature": "admin.models.hardware-tab.npu.providers", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:embeddings/page", "feature": "admin.models.hardware-tab.npu.trial", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/page", "feature": "admin.models.hardware-tab.placement-plugins", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/page", "feature": "admin.models.hardware-tab.placement-plugins.strategy", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/page", "feature": "admin.models.hardware-tab.profiles", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -2612,6 +2733,7 @@
 {"asset": "screenshot:embeddings/page", "feature": "indexing.indexing-now.overall.resources", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/page", "feature": "indexing.indexing-now.overall.system-monitor", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/page", "feature": "indexing.indexing-now.overall.totals", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:embeddings/page", "feature": "layout.top-bar.resource-indicator.npu", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/profile-editor", "feature": "admin.ai-models.hardware-limits", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/profile-editor", "feature": "admin.ai-models.hardware-limits.dialog", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/profile-editor", "feature": "admin.models", "relation": "shows", "origin": "auto", "rule": "route /admin/models"}
@@ -2626,6 +2748,19 @@
 {"asset": "screenshot:embeddings/profile-editor", "feature": "admin.models.hardware-tab.gpus", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/profile-editor", "feature": "admin.models.hardware-tab.gpus.detect-again", "relation": "shows", "origin": "auto", "rule": "string EmbHwDetectAgain"}
 {"asset": "screenshot:embeddings/profile-editor", "feature": "admin.models.hardware-tab.idle-unload", "relation": "shows", "origin": "auto", "rule": "string EmbHwIdle"}
+{"asset": "screenshot:embeddings/profile-editor", "feature": "admin.models.hardware-tab.npu", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:embeddings/profile-editor", "feature": "admin.models.hardware-tab.npu.detect", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:embeddings/profile-editor", "feature": "admin.models.hardware-tab.npu.device", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:embeddings/profile-editor", "feature": "admin.models.hardware-tab.npu.model", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:embeddings/profile-editor", "feature": "admin.models.hardware-tab.npu.model.forget", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:embeddings/profile-editor", "feature": "admin.models.hardware-tab.npu.model.prepare", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:embeddings/profile-editor", "feature": "admin.models.hardware-tab.npu.models", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:embeddings/profile-editor", "feature": "admin.models.hardware-tab.npu.plugin", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:embeddings/profile-editor", "feature": "admin.models.hardware-tab.npu.plugin.open", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:embeddings/profile-editor", "feature": "admin.models.hardware-tab.npu.provider", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:embeddings/profile-editor", "feature": "admin.models.hardware-tab.npu.provider.install", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:embeddings/profile-editor", "feature": "admin.models.hardware-tab.npu.providers", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:embeddings/profile-editor", "feature": "admin.models.hardware-tab.npu.trial", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/profile-editor", "feature": "admin.models.hardware-tab.placement-plugins", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/profile-editor", "feature": "admin.models.hardware-tab.placement-plugins.strategy", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/profile-editor", "feature": "admin.models.hardware-tab.profiles", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -2750,6 +2885,19 @@
 {"asset": "screenshot:embeddings/profiles", "feature": "admin.models.hardware-tab.gpus", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/profiles", "feature": "admin.models.hardware-tab.gpus.detect-again", "relation": "shows", "origin": "auto", "rule": "string EmbHwDetectAgain"}
 {"asset": "screenshot:embeddings/profiles", "feature": "admin.models.hardware-tab.idle-unload", "relation": "shows", "origin": "auto", "rule": "string EmbHwIdle"}
+{"asset": "screenshot:embeddings/profiles", "feature": "admin.models.hardware-tab.npu", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:embeddings/profiles", "feature": "admin.models.hardware-tab.npu.detect", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:embeddings/profiles", "feature": "admin.models.hardware-tab.npu.device", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:embeddings/profiles", "feature": "admin.models.hardware-tab.npu.model", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:embeddings/profiles", "feature": "admin.models.hardware-tab.npu.model.forget", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:embeddings/profiles", "feature": "admin.models.hardware-tab.npu.model.prepare", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:embeddings/profiles", "feature": "admin.models.hardware-tab.npu.models", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:embeddings/profiles", "feature": "admin.models.hardware-tab.npu.plugin", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:embeddings/profiles", "feature": "admin.models.hardware-tab.npu.plugin.open", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:embeddings/profiles", "feature": "admin.models.hardware-tab.npu.provider", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:embeddings/profiles", "feature": "admin.models.hardware-tab.npu.provider.install", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:embeddings/profiles", "feature": "admin.models.hardware-tab.npu.providers", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:embeddings/profiles", "feature": "admin.models.hardware-tab.npu.trial", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/profiles", "feature": "admin.models.hardware-tab.placement-plugins", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/profiles", "feature": "admin.models.hardware-tab.placement-plugins.strategy", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/profiles", "feature": "admin.models.hardware-tab.profiles", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -2902,6 +3050,19 @@
 {"asset": "screenshot:embeddings/use-model", "feature": "admin.models.hardware-tab.gpus", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/use-model", "feature": "admin.models.hardware-tab.gpus.detect-again", "relation": "shows", "origin": "auto", "rule": "string EmbHwDetectAgain"}
 {"asset": "screenshot:embeddings/use-model", "feature": "admin.models.hardware-tab.idle-unload", "relation": "shows", "origin": "auto", "rule": "string EmbHwIdle"}
+{"asset": "screenshot:embeddings/use-model", "feature": "admin.models.hardware-tab.npu", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:embeddings/use-model", "feature": "admin.models.hardware-tab.npu.detect", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:embeddings/use-model", "feature": "admin.models.hardware-tab.npu.device", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:embeddings/use-model", "feature": "admin.models.hardware-tab.npu.model", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:embeddings/use-model", "feature": "admin.models.hardware-tab.npu.model.forget", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:embeddings/use-model", "feature": "admin.models.hardware-tab.npu.model.prepare", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:embeddings/use-model", "feature": "admin.models.hardware-tab.npu.models", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:embeddings/use-model", "feature": "admin.models.hardware-tab.npu.plugin", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:embeddings/use-model", "feature": "admin.models.hardware-tab.npu.plugin.open", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:embeddings/use-model", "feature": "admin.models.hardware-tab.npu.provider", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:embeddings/use-model", "feature": "admin.models.hardware-tab.npu.provider.install", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:embeddings/use-model", "feature": "admin.models.hardware-tab.npu.providers", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:embeddings/use-model", "feature": "admin.models.hardware-tab.npu.trial", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/use-model", "feature": "admin.models.hardware-tab.placement-plugins", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/use-model", "feature": "admin.models.hardware-tab.placement-plugins.strategy", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/use-model", "feature": "admin.models.hardware-tab.profiles", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -3044,6 +3205,7 @@
 {"asset": "screenshot:explorer/entity", "feature": "explore.entity.trace.entities", "relation": "shows", "origin": "auto", "rule": "string NodesCount"}
 {"asset": "screenshot:explorer/entity", "feature": "explore.entity.trace.run", "relation": "shows", "origin": "auto", "rule": "string RunTrace"}
 {"asset": "screenshot:explorer/entity", "feature": "explore.entity.trace.unresolved", "relation": "shows", "origin": "auto", "rule": "string UnresolvedReferences"}
+{"asset": "screenshot:explorer/entity", "feature": "layout.top-bar.resource-indicator.npu", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:explorer/hierarchy", "feature": "explore.hierarchy", "relation": "shows", "origin": "auto", "rule": "route /explore/hierarchy"}
 {"asset": "screenshot:explorer/hierarchy", "feature": "explore.hierarchy.issues", "relation": "shows", "origin": "auto", "rule": "string HierarchyIssues"}
 {"asset": "screenshot:explorer/hierarchy", "feature": "explore.hierarchy.no-projects", "relation": "shows", "origin": "auto", "rule": "string NoProjectsYet"}
@@ -3058,6 +3220,7 @@
 {"asset": "screenshot:explorer/hierarchy", "feature": "explore.hierarchy.sections.empty", "relation": "shows", "origin": "auto", "rule": "string NoSections"}
 {"asset": "screenshot:explorer/hierarchy", "feature": "explore.hierarchy.sections.expand-all", "relation": "shows", "origin": "auto", "rule": "string ExpandAll"}
 {"asset": "screenshot:explorer/hierarchy", "feature": "explore.hierarchy.sections.truncated", "relation": "shows", "origin": "auto", "rule": "string HierarchyTruncated"}
+{"asset": "screenshot:explorer/hierarchy", "feature": "layout.top-bar.resource-indicator.npu", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:explorer/page", "feature": "explore", "relation": "shows", "origin": "auto", "rule": "route /explore"}
 {"asset": "screenshot:explorer/page", "feature": "explore.find-entities", "relation": "shows", "origin": "auto", "rule": "string FindEntities"}
 {"asset": "screenshot:explorer/page", "feature": "explore.find-entities.approved-only", "relation": "shows", "origin": "auto", "rule": "string ApprovedOnly"}
@@ -3076,6 +3239,7 @@
 {"asset": "screenshot:explorer/page", "feature": "explore.results.location", "relation": "shows", "origin": "auto", "rule": "string Location"}
 {"asset": "screenshot:explorer/page", "feature": "explore.results.name", "relation": "shows", "origin": "auto", "rule": "string Name"}
 {"asset": "screenshot:explorer/page", "feature": "explore.table-entry", "relation": "shows", "origin": "auto", "rule": "string TableDetails"}
+{"asset": "screenshot:explorer/page", "feature": "layout.top-bar.resource-indicator.npu", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:explorer/table", "feature": "explore.table", "relation": "shows", "origin": "auto", "rule": "route /explore/table"}
 {"asset": "screenshot:explorer/table", "feature": "explore.table.ambiguous", "relation": "shows", "origin": "auto", "rule": "string AmbiguousEntity"}
 {"asset": "screenshot:explorer/table", "feature": "explore.table.columns", "relation": "shows", "origin": "auto", "rule": "string Columns"}
@@ -3092,6 +3256,11 @@
 {"asset": "screenshot:explorer/table", "feature": "explore.table.referenced-by", "relation": "shows", "origin": "auto", "rule": "string ReferencedBy"}
 {"asset": "screenshot:explorer/table", "feature": "explore.table.triggers", "relation": "shows", "origin": "auto", "rule": "string Triggers"}
 {"asset": "screenshot:explorer/table", "feature": "explore.table.used-by", "relation": "shows", "origin": "auto", "rule": "string UsedBy"}
+{"asset": "screenshot:explorer/table", "feature": "layout.top-bar.resource-indicator.npu", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:graph/architecture", "feature": "layout.top-bar.resource-indicator.npu", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:graph/cross-project", "feature": "layout.top-bar.resource-indicator.npu", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:graph/files", "feature": "layout.top-bar.resource-indicator.npu", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:graph/knowledge", "feature": "layout.top-bar.resource-indicator.npu", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:graph/landing", "feature": "graph", "relation": "shows", "origin": "auto", "rule": "route /graph"}
 {"asset": "screenshot:graph/landing", "feature": "graph.ambiguous", "relation": "shows", "origin": "auto", "rule": "string AmbiguousEntityHint"}
 {"asset": "screenshot:graph/landing", "feature": "graph.architecture", "relation": "shows", "origin": "auto", "rule": "string GxArchitectureTitle"}
@@ -3126,6 +3295,8 @@
 {"asset": "screenshot:graph/landing", "feature": "graph.unknown-view", "relation": "shows", "origin": "auto", "rule": "string GxUnknownView"}
 {"asset": "screenshot:graph/landing", "feature": "graph.view-nav", "relation": "shows", "origin": "auto", "rule": "string GxViews"}
 {"asset": "screenshot:graph/landing", "feature": "graph.workbench.empty", "relation": "shows", "origin": "auto", "rule": "string GxEmptyTitle"}
+{"asset": "screenshot:graph/landing", "feature": "layout.top-bar.resource-indicator.npu", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:graph/table", "feature": "layout.top-bar.resource-indicator.npu", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:impact/page", "feature": "impact", "relation": "shows", "origin": "auto", "rule": "route /impact"}
 {"asset": "screenshot:impact/page", "feature": "impact.ambiguous", "relation": "shows", "origin": "auto", "rule": "string AmbiguousEntityHint"}
 {"asset": "screenshot:impact/page", "feature": "impact.empty", "relation": "shows", "origin": "auto", "rule": "string ImpactEmptyTitle"}
@@ -3141,6 +3312,7 @@
 {"asset": "screenshot:impact/page", "feature": "impact.parameters.depth", "relation": "shows", "origin": "auto", "rule": "string MaxDepth"}
 {"asset": "screenshot:impact/page", "feature": "impact.parameters.minimum-certainty", "relation": "shows", "origin": "auto", "rule": "string MinimumCertainty"}
 {"asset": "screenshot:impact/page", "feature": "impact.parameters.target", "relation": "shows", "origin": "auto", "rule": "string TargetEntity"}
+{"asset": "screenshot:impact/page", "feature": "layout.top-bar.resource-indicator.npu", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:impact/report", "feature": "impact", "relation": "shows", "origin": "auto", "rule": "route /impact"}
 {"asset": "screenshot:impact/report", "feature": "impact.disclaimer", "relation": "shows", "origin": "auto", "rule": "subject component"}
 {"asset": "screenshot:impact/report", "feature": "impact.report", "relation": "shows", "origin": "auto", "rule": "subject component"}
@@ -3164,6 +3336,12 @@
 {"asset": "screenshot:indexing/all-running", "feature": "indexing.indexing-now.cancel", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:indexing/all-running", "feature": "indexing.indexing-now.empty", "relation": "shows", "origin": "auto", "rule": "string NothingIndexing"}
 {"asset": "screenshot:indexing/all-running", "feature": "indexing.indexing-now.finished", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:indexing/all-running", "feature": "indexing.indexing-now.finished.run", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:indexing/all-running", "feature": "indexing.indexing-now.finished.run.expand", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:indexing/all-running", "feature": "indexing.indexing-now.finished.run.open", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:indexing/all-running", "feature": "indexing.indexing-now.finished.run.stages", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:indexing/all-running", "feature": "indexing.indexing-now.finished.show-more", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:indexing/all-running", "feature": "indexing.indexing-now.finished.toggle", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:indexing/all-running", "feature": "indexing.indexing-now.overall", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:indexing/all-running", "feature": "indexing.indexing-now.overall.hint", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:indexing/all-running", "feature": "indexing.indexing-now.overall.resources", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -3214,6 +3392,12 @@
 {"asset": "screenshot:indexing/diagnostics", "feature": "indexing.indexing-now.cancel", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:indexing/diagnostics", "feature": "indexing.indexing-now.empty", "relation": "shows", "origin": "auto", "rule": "string NothingIndexing"}
 {"asset": "screenshot:indexing/diagnostics", "feature": "indexing.indexing-now.finished", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:indexing/diagnostics", "feature": "indexing.indexing-now.finished.run", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:indexing/diagnostics", "feature": "indexing.indexing-now.finished.run.expand", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:indexing/diagnostics", "feature": "indexing.indexing-now.finished.run.open", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:indexing/diagnostics", "feature": "indexing.indexing-now.finished.run.stages", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:indexing/diagnostics", "feature": "indexing.indexing-now.finished.show-more", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:indexing/diagnostics", "feature": "indexing.indexing-now.finished.toggle", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:indexing/diagnostics", "feature": "indexing.indexing-now.overall", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:indexing/diagnostics", "feature": "indexing.indexing-now.overall.hint", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:indexing/diagnostics", "feature": "indexing.indexing-now.overall.resources", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -3257,6 +3441,12 @@
 {"asset": "screenshot:indexing/now", "feature": "indexing.indexing-now", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:indexing/now", "feature": "indexing.indexing-now.cancel", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:indexing/now", "feature": "indexing.indexing-now.finished", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:indexing/now", "feature": "indexing.indexing-now.finished.run", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:indexing/now", "feature": "indexing.indexing-now.finished.run.expand", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:indexing/now", "feature": "indexing.indexing-now.finished.run.open", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:indexing/now", "feature": "indexing.indexing-now.finished.run.stages", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:indexing/now", "feature": "indexing.indexing-now.finished.show-more", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:indexing/now", "feature": "indexing.indexing-now.finished.toggle", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:indexing/now", "feature": "indexing.indexing-now.overall", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:indexing/now", "feature": "indexing.indexing-now.overall.hint", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:indexing/now", "feature": "indexing.indexing-now.overall.resources", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -3290,6 +3480,12 @@
 {"asset": "screenshot:indexing/page", "feature": "indexing.indexing-now.cancel", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:indexing/page", "feature": "indexing.indexing-now.empty", "relation": "shows", "origin": "auto", "rule": "string NothingIndexing"}
 {"asset": "screenshot:indexing/page", "feature": "indexing.indexing-now.finished", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:indexing/page", "feature": "indexing.indexing-now.finished.run", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:indexing/page", "feature": "indexing.indexing-now.finished.run.expand", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:indexing/page", "feature": "indexing.indexing-now.finished.run.open", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:indexing/page", "feature": "indexing.indexing-now.finished.run.stages", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:indexing/page", "feature": "indexing.indexing-now.finished.show-more", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:indexing/page", "feature": "indexing.indexing-now.finished.toggle", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:indexing/page", "feature": "indexing.indexing-now.overall", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:indexing/page", "feature": "indexing.indexing-now.overall.hint", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:indexing/page", "feature": "indexing.indexing-now.overall.resources", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -3326,6 +3522,7 @@
 {"asset": "screenshot:indexing/page", "feature": "indexing.runs.loading", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:indexing/page", "feature": "indexing.runs.table", "relation": "shows", "origin": "auto", "rule": "string RecentRuns"}
 {"asset": "screenshot:indexing/page", "feature": "indexing.runs.table.show-diagnostics", "relation": "shows", "origin": "auto", "rule": "string ShowDiagnostics"}
+{"asset": "screenshot:indexing/page", "feature": "layout.top-bar.resource-indicator.npu", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:indexing/run", "feature": "indexing.indexing-now.cancel", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:indexing/run", "feature": "indexing.indexing-now.pause", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:indexing/run", "feature": "indexing.indexing-now.progress", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -3345,6 +3542,7 @@
 {"asset": "screenshot:indexing/run", "feature": "indexing.runs.run-id.header.resume", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:indexing/run", "feature": "indexing.runs.run-id.log", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:indexing/run", "feature": "indexing.runs.run-id.progress", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:indexing/run", "feature": "layout.top-bar.resource-indicator.npu", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:indexing/run-filters", "feature": "indexing", "relation": "shows", "origin": "auto", "rule": "route /indexing"}
 {"asset": "screenshot:indexing/run-filters", "feature": "indexing.diagnostics", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:indexing/run-filters", "feature": "indexing.diagnostics.empty", "relation": "shows", "origin": "auto", "rule": "string NoDiagnostics"}
@@ -3356,6 +3554,12 @@
 {"asset": "screenshot:indexing/run-filters", "feature": "indexing.indexing-now.cancel", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:indexing/run-filters", "feature": "indexing.indexing-now.empty", "relation": "shows", "origin": "auto", "rule": "string NothingIndexing"}
 {"asset": "screenshot:indexing/run-filters", "feature": "indexing.indexing-now.finished", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:indexing/run-filters", "feature": "indexing.indexing-now.finished.run", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:indexing/run-filters", "feature": "indexing.indexing-now.finished.run.expand", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:indexing/run-filters", "feature": "indexing.indexing-now.finished.run.open", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:indexing/run-filters", "feature": "indexing.indexing-now.finished.run.stages", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:indexing/run-filters", "feature": "indexing.indexing-now.finished.show-more", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:indexing/run-filters", "feature": "indexing.indexing-now.finished.toggle", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:indexing/run-filters", "feature": "indexing.indexing-now.overall", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:indexing/run-filters", "feature": "indexing.indexing-now.overall.hint", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:indexing/run-filters", "feature": "indexing.indexing-now.overall.resources", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -3465,6 +3669,7 @@
 {"asset": "screenshot:interface/collapsed", "feature": "home.recent-activity", "relation": "shows", "origin": "auto", "rule": "string RecentActivity"}
 {"asset": "screenshot:interface/collapsed", "feature": "home.source-policy", "relation": "shows", "origin": "auto", "rule": "string SourcePolicyTitle"}
 {"asset": "screenshot:interface/collapsed", "feature": "home.throughput", "relation": "shows", "origin": "auto", "rule": "string IndexingThroughput"}
+{"asset": "screenshot:interface/collapsed", "feature": "layout.top-bar.resource-indicator.npu", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:interface/language", "feature": "home", "relation": "shows", "origin": "auto", "rule": "route /"}
 {"asset": "screenshot:interface/language", "feature": "layout.top-bar.language", "relation": "shows", "origin": "auto", "rule": "string Language"}
 {"asset": "screenshot:interface/language", "feature": "layout.top-bar.language.persistence", "relation": "shows", "origin": "auto", "rule": "string Language"}
@@ -3616,6 +3821,7 @@
 {"asset": "screenshot:interface/search", "feature": "home.recent-activity", "relation": "shows", "origin": "auto", "rule": "string RecentActivity"}
 {"asset": "screenshot:interface/search", "feature": "home.source-policy", "relation": "shows", "origin": "auto", "rule": "string SourcePolicyTitle"}
 {"asset": "screenshot:interface/search", "feature": "home.throughput", "relation": "shows", "origin": "auto", "rule": "string IndexingThroughput"}
+{"asset": "screenshot:interface/search", "feature": "layout.top-bar.resource-indicator.npu", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:interface/shell", "feature": "home", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:interface/shell", "feature": "home.first-run", "relation": "shows", "origin": "auto", "rule": "string FirstRunTitle"}
 {"asset": "screenshot:interface/shell", "feature": "home.header", "relation": "shows", "origin": "auto", "rule": "string NavOverview"}
@@ -3661,6 +3867,7 @@
 {"asset": "screenshot:interface/shell", "feature": "home.recent-activity", "relation": "shows", "origin": "auto", "rule": "string RecentActivity"}
 {"asset": "screenshot:interface/shell", "feature": "home.source-policy", "relation": "shows", "origin": "auto", "rule": "string SourcePolicyTitle"}
 {"asset": "screenshot:interface/shell", "feature": "home.throughput", "relation": "shows", "origin": "auto", "rule": "string IndexingThroughput"}
+{"asset": "screenshot:interface/shell", "feature": "layout.top-bar.resource-indicator.npu", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:interface/sidenav", "feature": "home", "relation": "shows", "origin": "auto", "rule": "route /"}
 {"asset": "screenshot:interface/sidenav", "feature": "layout", "relation": "shows", "origin": "auto", "rule": "string NavWorkspace"}
 {"asset": "screenshot:interface/sidenav", "feature": "layout.phone-drawer", "relation": "shows", "origin": "auto", "rule": "string CloseNavigation"}
@@ -3676,6 +3883,7 @@
 {"asset": "screenshot:interface/topbar", "feature": "layout.top-bar.language", "relation": "shows", "origin": "auto", "rule": "string Language"}
 {"asset": "screenshot:interface/topbar", "feature": "layout.top-bar.open-navigation", "relation": "shows", "origin": "auto", "rule": "string OpenNavigation"}
 {"asset": "screenshot:interface/topbar", "feature": "layout.top-bar.phone-layout", "relation": "shows", "origin": "auto", "rule": "string GsLabel"}
+{"asset": "screenshot:interface/topbar", "feature": "layout.top-bar.resource-indicator.npu", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:interface/topbar", "feature": "layout.top-bar.search-fallback", "relation": "shows", "origin": "auto", "rule": "string CommandSearchPlaceholder"}
 {"asset": "screenshot:interface/topbar", "feature": "layout.top-bar.support-heart", "relation": "shows", "origin": "auto", "rule": "string TopBarSupport"}
 {"asset": "screenshot:interface/user-menu", "feature": "config.documentation.base-url", "relation": "shows", "origin": "auto", "rule": "subject component"}
@@ -3818,6 +4026,7 @@
 {"asset": "screenshot:logs/page", "feature": "admin.logs.header.live-tail", "relation": "shows", "origin": "auto", "rule": "string LogsLiveTail"}
 {"asset": "screenshot:logs/page", "feature": "admin.logs.store-facts", "relation": "shows", "origin": "auto", "rule": "string LogsStoreFacts"}
 {"asset": "screenshot:logs/page", "feature": "admin.logs.tabs", "relation": "shows", "origin": "auto", "rule": "string ObsApplicationLog"}
+{"asset": "screenshot:logs/page", "feature": "layout.top-bar.resource-indicator.npu", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:logs/security", "feature": "admin.logs", "relation": "shows", "origin": "auto", "rule": "route /admin/logs"}
 {"asset": "screenshot:logs/security", "feature": "admin.logs.delete", "relation": "shows", "origin": "auto", "rule": "string LogsDelete"}
 {"asset": "screenshot:logs/security", "feature": "admin.logs.delete.confirm", "relation": "shows", "origin": "auto", "rule": "string LogsDeleteConfirm"}
@@ -3843,6 +4052,7 @@
 {"asset": "screenshot:logs/security", "feature": "admin.logs.header.live-tail", "relation": "shows", "origin": "auto", "rule": "string LogsLiveTail"}
 {"asset": "screenshot:logs/security", "feature": "admin.logs.store-facts", "relation": "shows", "origin": "auto", "rule": "string LogsStoreFacts"}
 {"asset": "screenshot:logs/security", "feature": "admin.logs.tabs", "relation": "shows", "origin": "auto", "rule": "string ObsApplicationLog"}
+{"asset": "screenshot:logs/security", "feature": "layout.top-bar.resource-indicator.npu", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:mcp-analytics/breakdowns", "feature": "monitoring.mcp", "relation": "shows", "origin": "auto", "rule": "route /monitoring/mcp"}
 {"asset": "screenshot:mcp-analytics/breakdowns", "feature": "monitoring.mcp.breakdowns", "relation": "shows", "origin": "auto", "rule": "string ByTransport"}
 {"asset": "screenshot:mcp-analytics/breakdowns", "feature": "monitoring.mcp.client-labels", "relation": "shows", "origin": "auto", "rule": "subject component"}
@@ -3867,6 +4077,7 @@
 {"asset": "screenshot:mcp-analytics/filters", "feature": "monitoring.mcp.header.refresh", "relation": "shows", "origin": "auto", "rule": "string Refresh"}
 {"asset": "screenshot:mcp-analytics/filters", "feature": "monitoring.mcp.sessions", "relation": "shows", "origin": "auto", "rule": "string ActiveStdioSessions"}
 {"asset": "screenshot:mcp-analytics/filters", "feature": "monitoring.mcp.view", "relation": "shows", "origin": "auto", "rule": "string ChannelMcpTools"}
+{"asset": "screenshot:mcp-analytics/page", "feature": "layout.top-bar.resource-indicator.npu", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:mcp-analytics/page", "feature": "monitoring.mcp", "relation": "shows", "origin": "auto", "rule": "route /monitoring/mcp"}
 {"asset": "screenshot:mcp-analytics/page", "feature": "monitoring.mcp.breakdowns", "relation": "shows", "origin": "auto", "rule": "string ByTransport"}
 {"asset": "screenshot:mcp-analytics/page", "feature": "monitoring.mcp.filters", "relation": "shows", "origin": "auto", "rule": "string AnalyticsFilters"}
@@ -3892,6 +4103,7 @@
 {"asset": "screenshot:mcp-analytics/sessions", "feature": "monitoring.mcp.view", "relation": "shows", "origin": "auto", "rule": "string ChannelMcpTools"}
 {"asset": "screenshot:mcp-analytics/tools", "feature": "monitoring.mcp", "relation": "shows", "origin": "auto", "rule": "route /monitoring/mcp"}
 {"asset": "screenshot:mcp-analytics/totals", "feature": "monitoring.mcp", "relation": "shows", "origin": "auto", "rule": "route /monitoring/mcp"}
+{"asset": "screenshot:model-performance/page", "feature": "layout.top-bar.resource-indicator.npu", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:model-performance/page", "feature": "monitoring.models", "relation": "shows", "origin": "auto", "rule": "route /monitoring/models"}
 {"asset": "screenshot:model-performance/page", "feature": "monitoring.models.check-availability", "relation": "shows", "origin": "auto", "rule": "string CheckAvailability"}
 {"asset": "screenshot:model-performance/page", "feature": "monitoring.models.error", "relation": "shows", "origin": "auto", "rule": "string ModelPerformanceLoadFailed"}
@@ -4009,6 +4221,7 @@
 {"asset": "screenshot:monitoring-settings/page", "feature": "admin.monitoring.save-bar.discard", "relation": "shows", "origin": "auto", "rule": "string DiscardChanges"}
 {"asset": "screenshot:monitoring-settings/page", "feature": "admin.monitoring.save-bar.save", "relation": "shows", "origin": "auto", "rule": "string Save"}
 {"asset": "screenshot:monitoring-settings/page", "feature": "admin.monitoring.validation", "relation": "shows", "origin": "auto", "rule": "string RangeError"}
+{"asset": "screenshot:monitoring-settings/page", "feature": "layout.top-bar.resource-indicator.npu", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:monitoring-settings/retention", "feature": "admin.monitoring", "relation": "shows", "origin": "auto", "rule": "route /admin/monitoring"}
 {"asset": "screenshot:monitoring-settings/retention", "feature": "admin.monitoring.alerts", "relation": "shows", "origin": "auto", "rule": "string AlertThresholds"}
 {"asset": "screenshot:monitoring-settings/retention", "feature": "admin.monitoring.alerts.api-error-rate", "relation": "shows", "origin": "auto", "rule": "string ApiErrorRateWarning"}
@@ -4142,6 +4355,7 @@
 {"asset": "screenshot:my-notifications/page", "feature": "account.notifications.targets.telegram.disconnect", "relation": "shows", "origin": "auto", "rule": "string NtfDisconnect"}
 {"asset": "screenshot:my-notifications/page", "feature": "account.notifications.targets.telegram.send-test", "relation": "shows", "origin": "auto", "rule": "string NtfSendTest"}
 {"asset": "screenshot:my-notifications/page", "feature": "account.notifications.targets.telegram.steps", "relation": "shows", "origin": "auto", "rule": "string NtfTelegramStep1"}
+{"asset": "screenshot:my-notifications/page", "feature": "layout.top-bar.resource-indicator.npu", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:my-notifications/quiet-hours", "feature": "account.notifications", "relation": "shows", "origin": "auto", "rule": "route /account/notifications"}
 {"asset": "screenshot:my-notifications/targets", "feature": "account.notifications", "relation": "shows", "origin": "auto", "rule": "route /account/notifications"}
 {"asset": "screenshot:my-usage/mcp", "feature": "account.usage", "relation": "shows", "origin": "auto", "rule": "route /account/usage"}
@@ -4155,6 +4369,7 @@
 {"asset": "screenshot:my-usage/mcp", "feature": "account.usage.mcp.view", "relation": "shows", "origin": "auto", "rule": "string GroupBy_operation"}
 {"asset": "screenshot:my-usage/mcp", "feature": "account.usage.range", "relation": "shows", "origin": "auto", "rule": "string TimeRange"}
 {"asset": "screenshot:my-usage/mcp", "feature": "account.usage.tabs", "relation": "shows", "origin": "auto", "rule": "string MyUsageChat"}
+{"asset": "screenshot:my-usage/mcp", "feature": "layout.top-bar.resource-indicator.npu", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:my-usage/page", "feature": "account.usage", "relation": "shows", "origin": "auto", "rule": "route /account/usage"}
 {"asset": "screenshot:my-usage/page", "feature": "account.usage.chat", "relation": "shows", "origin": "auto", "rule": "string MyUsageChat"}
 {"asset": "screenshot:my-usage/page", "feature": "account.usage.header", "relation": "shows", "origin": "auto", "rule": "string NavMyUsage"}
@@ -4166,6 +4381,7 @@
 {"asset": "screenshot:my-usage/page", "feature": "account.usage.mcp.view", "relation": "shows", "origin": "auto", "rule": "string GroupBy_operation"}
 {"asset": "screenshot:my-usage/page", "feature": "account.usage.range", "relation": "shows", "origin": "auto", "rule": "string TimeRange"}
 {"asset": "screenshot:my-usage/page", "feature": "account.usage.tabs", "relation": "shows", "origin": "auto", "rule": "string MyUsageChat"}
+{"asset": "screenshot:my-usage/page", "feature": "layout.top-bar.resource-indicator.npu", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:my-usage/range", "feature": "account.usage", "relation": "shows", "origin": "auto", "rule": "route /account/usage"}
 {"asset": "screenshot:my-usage/range", "feature": "account.usage.chat", "relation": "shows", "origin": "auto", "rule": "string MyUsageChat"}
 {"asset": "screenshot:my-usage/range", "feature": "account.usage.header", "relation": "shows", "origin": "auto", "rule": "string NavMyUsage"}
@@ -4644,6 +4860,7 @@
 {"asset": "screenshot:notifications/page", "feature": "admin.notifications.webhook-dialog.signing-key", "relation": "shows", "origin": "auto", "rule": "string NtfSigningKey"}
 {"asset": "screenshot:notifications/page", "feature": "admin.notifications.webhook-dialog.teams-hint", "relation": "shows", "origin": "auto", "rule": "string NtfTeamsHint"}
 {"asset": "screenshot:notifications/page", "feature": "admin.notifications.webhook-dialog.url", "relation": "shows", "origin": "auto", "rule": "string NtfWebhookUrl"}
+{"asset": "screenshot:notifications/page", "feature": "layout.top-bar.resource-indicator.npu", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:notifications/telegram", "feature": "admin.notifications", "relation": "shows", "origin": "auto", "rule": "route /admin/notifications"}
 {"asset": "screenshot:notifications/telegram", "feature": "admin.notifications.announcer", "relation": "shows", "origin": "auto", "rule": "string NtfSaved"}
 {"asset": "screenshot:notifications/telegram", "feature": "admin.notifications.behaviors.permission", "relation": "shows", "origin": "auto", "rule": "subject component"}
@@ -4965,6 +5182,7 @@
 {"asset": "screenshot:oauth-clients/consent", "feature": "layout.top-bar", "relation": "shows", "origin": "auto", "rule": "string GsLabel"}
 {"asset": "screenshot:oauth-clients/consent", "feature": "layout.top-bar.breadcrumbs", "relation": "shows", "origin": "auto", "rule": "string NavWorkspace"}
 {"asset": "screenshot:oauth-clients/consent", "feature": "layout.top-bar.collapse-navigation", "relation": "shows", "origin": "auto", "rule": "string CollapseNavigation"}
+{"asset": "screenshot:oauth-clients/consent", "feature": "layout.top-bar.resource-indicator.npu", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:oauth-clients/consent", "feature": "layout.top-bar.support-heart", "relation": "shows", "origin": "auto", "rule": "string TopBarSupport"}
 {"asset": "screenshot:oauth-clients/consent", "feature": "layout.top-bar.theme.static", "relation": "shows", "origin": "auto", "rule": "string ToggleTheme"}
 {"asset": "screenshot:oauth-clients/consent", "feature": "layout.whats-new-notice", "relation": "shows", "origin": "auto", "rule": "string RnNoticeTitle"}
@@ -4991,6 +5209,7 @@
 {"asset": "screenshot:oauth-clients/consent-dynamic", "feature": "layout.top-bar", "relation": "shows", "origin": "auto", "rule": "string GsLabel"}
 {"asset": "screenshot:oauth-clients/consent-dynamic", "feature": "layout.top-bar.breadcrumbs", "relation": "shows", "origin": "auto", "rule": "string NavWorkspace"}
 {"asset": "screenshot:oauth-clients/consent-dynamic", "feature": "layout.top-bar.collapse-navigation", "relation": "shows", "origin": "auto", "rule": "string CollapseNavigation"}
+{"asset": "screenshot:oauth-clients/consent-dynamic", "feature": "layout.top-bar.resource-indicator.npu", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:oauth-clients/consent-dynamic", "feature": "layout.top-bar.support-heart", "relation": "shows", "origin": "auto", "rule": "string TopBarSupport"}
 {"asset": "screenshot:oauth-clients/consent-dynamic", "feature": "layout.top-bar.theme.static", "relation": "shows", "origin": "auto", "rule": "string ToggleTheme"}
 {"asset": "screenshot:oauth-clients/consent-dynamic", "feature": "layout.whats-new-notice", "relation": "shows", "origin": "auto", "rule": "string RnNoticeTitle"}
@@ -5027,6 +5246,7 @@
 {"asset": "screenshot:oauth-clients/page", "feature": "admin.oauth-clients.list", "relation": "shows", "origin": "auto", "rule": "string OAuthRegisteredClients"}
 {"asset": "screenshot:oauth-clients/page", "feature": "admin.oauth-clients.list.delete", "relation": "shows", "origin": "auto", "rule": "string Delete"}
 {"asset": "screenshot:oauth-clients/page", "feature": "admin.oauth-clients.list.edit", "relation": "shows", "origin": "auto", "rule": "string Edit"}
+{"asset": "screenshot:oauth-clients/page", "feature": "layout.top-bar.resource-indicator.npu", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:observability/export", "feature": "admin.observability", "relation": "shows", "origin": "auto", "rule": "route /admin/observability"}
 {"asset": "screenshot:observability/export", "feature": "admin.observability.export", "relation": "shows", "origin": "auto", "rule": "string ObsExportTitle"}
 {"asset": "screenshot:observability/export", "feature": "admin.observability.export-status", "relation": "shows", "origin": "auto", "rule": "string ObsExportStatus"}
@@ -5227,6 +5447,7 @@
 {"asset": "screenshot:observability/page", "feature": "admin.observability.traces.enabled", "relation": "shows", "origin": "auto", "rule": "string ObsTracesEnabled"}
 {"asset": "screenshot:observability/page", "feature": "admin.observability.traces.sample-ratio", "relation": "shows", "origin": "auto", "rule": "string ObsSampleRatio"}
 {"asset": "screenshot:observability/page", "feature": "admin.observability.validation", "relation": "shows", "origin": "auto", "rule": "string ValidationFailedMessage"}
+{"asset": "screenshot:observability/page", "feature": "layout.top-bar.resource-indicator.npu", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:observability/status-failing", "feature": "admin.observability", "relation": "shows", "origin": "auto", "rule": "route /admin/observability"}
 {"asset": "screenshot:observability/status-failing", "feature": "admin.observability.export", "relation": "shows", "origin": "auto", "rule": "string ObsExportTitle"}
 {"asset": "screenshot:observability/status-failing", "feature": "admin.observability.export-status", "relation": "shows", "origin": "auto", "rule": "string ObsExportStatus"}
@@ -5345,6 +5566,7 @@
 {"asset": "screenshot:operations/kpis", "feature": "operations.storage", "relation": "shows", "origin": "auto", "rule": "string Storage"}
 {"asset": "screenshot:operations/kpis", "feature": "operations.trends", "relation": "shows", "origin": "auto", "rule": "string McpApiTrends"}
 {"asset": "screenshot:operations/kpis", "feature": "operations.trends.chart", "relation": "shows", "origin": "auto", "rule": "string RequestsPerBucket"}
+{"asset": "screenshot:operations/page", "feature": "layout.top-bar.resource-indicator.npu", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:operations/page", "feature": "operations", "relation": "shows", "origin": "auto", "rule": "route /operations"}
 {"asset": "screenshot:operations/page", "feature": "operations.errors", "relation": "shows", "origin": "auto", "rule": "string IndexingErrors"}
 {"asset": "screenshot:operations/page", "feature": "operations.errors.table", "relation": "shows", "origin": "auto", "rule": "string IndexingErrors"}
@@ -5465,6 +5687,7 @@
 {"asset": "screenshot:overview/page", "feature": "home.recent-activity", "relation": "shows", "origin": "auto", "rule": "string RecentActivity"}
 {"asset": "screenshot:overview/page", "feature": "home.source-policy", "relation": "shows", "origin": "auto", "rule": "string SourcePolicyTitle"}
 {"asset": "screenshot:overview/page", "feature": "home.throughput", "relation": "shows", "origin": "auto", "rule": "string IndexingThroughput"}
+{"asset": "screenshot:overview/page", "feature": "layout.top-bar.resource-indicator.npu", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:plugins/analyzers", "feature": "admin.plugins", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:plugins/analyzers", "feature": "admin.plugins.analyzer-registry", "relation": "shows", "origin": "auto", "rule": "string AnalyzerRegistry"}
 {"asset": "screenshot:plugins/analyzers", "feature": "admin.plugins.approvals", "relation": "shows", "origin": "auto", "rule": "string PluginApprovals"}
@@ -5494,12 +5717,17 @@
 {"asset": "screenshot:plugins/analyzers", "feature": "admin.plugins.assemblies.card.license.seats.request-dialog", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:plugins/analyzers", "feature": "admin.plugins.assemblies.card.license.seats.transfer", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:plugins/analyzers", "feature": "admin.plugins.assemblies.card.license.state", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:plugins/analyzers", "feature": "admin.plugins.assemblies.card.license.trial", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:plugins/analyzers", "feature": "admin.plugins.assemblies.card.license.trial-ended", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:plugins/analyzers", "feature": "admin.plugins.assemblies.card.license.trial-ended.buy", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:plugins/analyzers", "feature": "admin.plugins.assemblies.card.license.upload", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:plugins/analyzers", "feature": "admin.plugins.assemblies.card.revoke", "relation": "shows", "origin": "auto", "rule": "string Revoke"}
 {"asset": "screenshot:plugins/analyzers", "feature": "admin.plugins.assemblies.card.uninstall", "relation": "shows", "origin": "auto", "rule": "string PluginUninstall"}
 {"asset": "screenshot:plugins/analyzers", "feature": "admin.plugins.assemblies.card.verification", "relation": "shows", "origin": "auto", "rule": "string PluginUnverifiedWarning"}
 {"asset": "screenshot:plugins/analyzers", "feature": "admin.plugins.catalog", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:plugins/analyzers", "feature": "admin.plugins.catalog.enabled", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:plugins/analyzers", "feature": "admin.plugins.catalog.filter", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:plugins/analyzers", "feature": "admin.plugins.catalog.filter.show-all", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:plugins/analyzers", "feature": "admin.plugins.catalog.refresh", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:plugins/analyzers", "feature": "admin.plugins.catalog.save", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:plugins/analyzers", "feature": "admin.plugins.catalog.url", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -5581,12 +5809,17 @@
 {"asset": "screenshot:plugins/install-unavailable", "feature": "admin.plugins.assemblies.card.license.seats.request-dialog", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:plugins/install-unavailable", "feature": "admin.plugins.assemblies.card.license.seats.transfer", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:plugins/install-unavailable", "feature": "admin.plugins.assemblies.card.license.state", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:plugins/install-unavailable", "feature": "admin.plugins.assemblies.card.license.trial", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:plugins/install-unavailable", "feature": "admin.plugins.assemblies.card.license.trial-ended", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:plugins/install-unavailable", "feature": "admin.plugins.assemblies.card.license.trial-ended.buy", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:plugins/install-unavailable", "feature": "admin.plugins.assemblies.card.license.upload", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:plugins/install-unavailable", "feature": "admin.plugins.assemblies.card.revoke", "relation": "shows", "origin": "auto", "rule": "string Revoke"}
 {"asset": "screenshot:plugins/install-unavailable", "feature": "admin.plugins.assemblies.card.uninstall", "relation": "shows", "origin": "auto", "rule": "string PluginUninstall"}
 {"asset": "screenshot:plugins/install-unavailable", "feature": "admin.plugins.assemblies.card.verification", "relation": "shows", "origin": "auto", "rule": "string PluginUnverifiedWarning"}
 {"asset": "screenshot:plugins/install-unavailable", "feature": "admin.plugins.catalog", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:plugins/install-unavailable", "feature": "admin.plugins.catalog.enabled", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:plugins/install-unavailable", "feature": "admin.plugins.catalog.filter", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:plugins/install-unavailable", "feature": "admin.plugins.catalog.filter.show-all", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:plugins/install-unavailable", "feature": "admin.plugins.catalog.refresh", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:plugins/install-unavailable", "feature": "admin.plugins.catalog.save", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:plugins/install-unavailable", "feature": "admin.plugins.catalog.url", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -5668,12 +5901,17 @@
 {"asset": "screenshot:plugins/languages", "feature": "admin.plugins.assemblies.card.license.seats.request-dialog", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:plugins/languages", "feature": "admin.plugins.assemblies.card.license.seats.transfer", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:plugins/languages", "feature": "admin.plugins.assemblies.card.license.state", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:plugins/languages", "feature": "admin.plugins.assemblies.card.license.trial", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:plugins/languages", "feature": "admin.plugins.assemblies.card.license.trial-ended", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:plugins/languages", "feature": "admin.plugins.assemblies.card.license.trial-ended.buy", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:plugins/languages", "feature": "admin.plugins.assemblies.card.license.upload", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:plugins/languages", "feature": "admin.plugins.assemblies.card.revoke", "relation": "shows", "origin": "auto", "rule": "string Revoke"}
 {"asset": "screenshot:plugins/languages", "feature": "admin.plugins.assemblies.card.uninstall", "relation": "shows", "origin": "auto", "rule": "string PluginUninstall"}
 {"asset": "screenshot:plugins/languages", "feature": "admin.plugins.assemblies.card.verification", "relation": "shows", "origin": "auto", "rule": "string PluginUnverifiedWarning"}
 {"asset": "screenshot:plugins/languages", "feature": "admin.plugins.catalog", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:plugins/languages", "feature": "admin.plugins.catalog.enabled", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:plugins/languages", "feature": "admin.plugins.catalog.filter", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:plugins/languages", "feature": "admin.plugins.catalog.filter.show-all", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:plugins/languages", "feature": "admin.plugins.catalog.refresh", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:plugins/languages", "feature": "admin.plugins.catalog.save", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:plugins/languages", "feature": "admin.plugins.catalog.url", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -5755,12 +5993,17 @@
 {"asset": "screenshot:plugins/loading", "feature": "admin.plugins.assemblies.card.license.seats.request-dialog", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:plugins/loading", "feature": "admin.plugins.assemblies.card.license.seats.transfer", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:plugins/loading", "feature": "admin.plugins.assemblies.card.license.state", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:plugins/loading", "feature": "admin.plugins.assemblies.card.license.trial", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:plugins/loading", "feature": "admin.plugins.assemblies.card.license.trial-ended", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:plugins/loading", "feature": "admin.plugins.assemblies.card.license.trial-ended.buy", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:plugins/loading", "feature": "admin.plugins.assemblies.card.license.upload", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:plugins/loading", "feature": "admin.plugins.assemblies.card.revoke", "relation": "shows", "origin": "auto", "rule": "string Revoke"}
 {"asset": "screenshot:plugins/loading", "feature": "admin.plugins.assemblies.card.uninstall", "relation": "shows", "origin": "auto", "rule": "string PluginUninstall"}
 {"asset": "screenshot:plugins/loading", "feature": "admin.plugins.assemblies.card.verification", "relation": "shows", "origin": "auto", "rule": "string PluginUnverifiedWarning"}
 {"asset": "screenshot:plugins/loading", "feature": "admin.plugins.catalog", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:plugins/loading", "feature": "admin.plugins.catalog.enabled", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:plugins/loading", "feature": "admin.plugins.catalog.filter", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:plugins/loading", "feature": "admin.plugins.catalog.filter.show-all", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:plugins/loading", "feature": "admin.plugins.catalog.refresh", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:plugins/loading", "feature": "admin.plugins.catalog.save", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:plugins/loading", "feature": "admin.plugins.catalog.url", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -5842,12 +6085,17 @@
 {"asset": "screenshot:plugins/page", "feature": "admin.plugins.assemblies.card.license.seats.request-dialog", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:plugins/page", "feature": "admin.plugins.assemblies.card.license.seats.transfer", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:plugins/page", "feature": "admin.plugins.assemblies.card.license.state", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:plugins/page", "feature": "admin.plugins.assemblies.card.license.trial", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:plugins/page", "feature": "admin.plugins.assemblies.card.license.trial-ended", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:plugins/page", "feature": "admin.plugins.assemblies.card.license.trial-ended.buy", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:plugins/page", "feature": "admin.plugins.assemblies.card.license.upload", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:plugins/page", "feature": "admin.plugins.assemblies.card.revoke", "relation": "shows", "origin": "auto", "rule": "string Revoke"}
 {"asset": "screenshot:plugins/page", "feature": "admin.plugins.assemblies.card.uninstall", "relation": "shows", "origin": "auto", "rule": "string PluginUninstall"}
 {"asset": "screenshot:plugins/page", "feature": "admin.plugins.assemblies.card.verification", "relation": "shows", "origin": "auto", "rule": "string PluginUnverifiedWarning"}
 {"asset": "screenshot:plugins/page", "feature": "admin.plugins.catalog", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:plugins/page", "feature": "admin.plugins.catalog.enabled", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:plugins/page", "feature": "admin.plugins.catalog.filter", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:plugins/page", "feature": "admin.plugins.catalog.filter.show-all", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:plugins/page", "feature": "admin.plugins.catalog.refresh", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:plugins/page", "feature": "admin.plugins.catalog.save", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:plugins/page", "feature": "admin.plugins.catalog.url", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -5899,6 +6147,7 @@
 {"asset": "screenshot:plugins/page", "feature": "admin.plugins.vector-spaces.version.activate", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:plugins/page", "feature": "admin.plugins.vector-spaces.version.cancel", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:plugins/page", "feature": "admin.plugins.vector-spaces.version.remove", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:plugins/page", "feature": "layout.top-bar.resource-indicator.npu", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:plugins/publisher-dialog", "feature": "admin.plugins", "relation": "shows", "origin": "auto", "rule": "route /admin/plugins"}
 {"asset": "screenshot:plugins/publisher-dialog", "feature": "admin.plugins.publishers", "relation": "shows", "origin": "auto", "rule": "string PluginPublishersTitle"}
 {"asset": "screenshot:plugins/publisher-dialog", "feature": "admin.plugins.publishers.add", "relation": "shows", "origin": "auto", "rule": "string PluginPublisherAdd"}
@@ -5950,6 +6199,7 @@
 {"asset": "screenshot:projects/detail", "feature": "indexing.indexing-now.progress.stage.workers", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:projects/detail", "feature": "indexing.indexing-now.progress.whole-run", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:projects/detail", "feature": "indexing.indexing-now.progress.whole-run.hint", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:projects/detail", "feature": "layout.top-bar.resource-indicator.npu", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:projects/detail", "feature": "projects.id.indexing-now", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:projects/detail", "feature": "projects.id.indexing-performance", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:projects/detail", "feature": "projects.id.indexing-performance.cpu-limit", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -5984,6 +6234,7 @@
 {"asset": "screenshot:projects/links", "feature": "projects.id.indexing-performance.resource-limit-warning", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:projects/links", "feature": "projects.id.indexing-performance.resource-limits", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:projects/links", "feature": "projects.id.indexing-performance.sessions-memory-warning", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:projects/list", "feature": "layout.top-bar.resource-indicator.npu", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:projects/list", "feature": "projects", "relation": "shows", "origin": "auto", "rule": "route /projects"}
 {"asset": "screenshot:projects/list", "feature": "projects.list", "relation": "shows", "origin": "auto", "rule": "string ProjectCount"}
 {"asset": "screenshot:projects/list", "feature": "projects.list.empty", "relation": "shows", "origin": "auto", "rule": "string NoProjectsYet"}
@@ -6074,6 +6325,7 @@
 {"asset": "screenshot:projects/statistics", "feature": "indexing.indexing-now.progress.stage.workers", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:projects/statistics", "feature": "indexing.indexing-now.progress.whole-run", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:projects/statistics", "feature": "indexing.indexing-now.progress.whole-run.hint", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:projects/statistics", "feature": "layout.top-bar.resource-indicator.npu", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:projects/statistics", "feature": "projects.id.statistics.indexing-now", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:projects/wizard-details", "feature": "indexing.indexing-now.cancel", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:projects/wizard-details", "feature": "indexing.indexing-now.pause", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -6087,6 +6339,7 @@
 {"asset": "screenshot:projects/wizard-details", "feature": "indexing.indexing-now.progress.stage.workers", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:projects/wizard-details", "feature": "indexing.indexing-now.progress.whole-run", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:projects/wizard-details", "feature": "indexing.indexing-now.progress.whole-run.hint", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:projects/wizard-details", "feature": "layout.top-bar.resource-indicator.npu", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:projects/wizard-details", "feature": "projects.id.indexing-now", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:projects/wizard-details", "feature": "projects.id.indexing-performance", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:projects/wizard-details", "feature": "projects.id.indexing-performance.cpu-limit", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -6151,6 +6404,7 @@
 {"asset": "screenshot:projects/wizard-errors", "feature": "indexing.indexing-now.progress.stage.workers", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:projects/wizard-errors", "feature": "indexing.indexing-now.progress.whole-run", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:projects/wizard-errors", "feature": "indexing.indexing-now.progress.whole-run.hint", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:projects/wizard-errors", "feature": "layout.top-bar.resource-indicator.npu", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:projects/wizard-errors", "feature": "projects.id.indexing-now", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:projects/wizard-errors", "feature": "projects.id.indexing-performance", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:projects/wizard-errors", "feature": "projects.id.indexing-performance.cpu-limit", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -6252,6 +6506,7 @@
 {"asset": "screenshot:projects/wizard-folder", "feature": "projects.new.folder-row.folder-name", "relation": "shows", "origin": "auto", "rule": "string FolderName"}
 {"asset": "screenshot:projects/wizard-folder", "feature": "projects.new.folder-row.path-state", "relation": "shows", "origin": "auto", "rule": "string PathChecking"}
 {"asset": "screenshot:projects/wizard-folder", "feature": "projects.new.folder-row.remove", "relation": "shows", "origin": "auto", "rule": "string RemoveFolder"}
+{"asset": "screenshot:projects/wizard-indexing", "feature": "layout.top-bar.resource-indicator.npu", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:projects/wizard-indexing", "feature": "projects.new", "relation": "shows", "origin": "auto", "rule": "route /projects/new"}
 {"asset": "screenshot:projects/wizard-indexing", "feature": "projects.new.access", "relation": "shows", "origin": "auto", "rule": "string NewProject"}
 {"asset": "screenshot:projects/wizard-indexing", "feature": "projects.new.back", "relation": "shows", "origin": "auto", "rule": "string Back"}
@@ -6293,6 +6548,7 @@
 {"asset": "screenshot:projects/wizard-indexing", "feature": "projects.new.sources.deployment-hint", "relation": "shows", "origin": "auto", "rule": "string LocalPathsTitle"}
 {"asset": "screenshot:projects/wizard-indexing", "feature": "projects.new.stepper", "relation": "shows", "origin": "auto", "rule": "string ProjectSetupSteps"}
 {"asset": "screenshot:projects/wizard-indexing", "feature": "projects.new.summary", "relation": "shows", "origin": "auto", "rule": "string ProjectSummary"}
+{"asset": "screenshot:projects/wizard-review", "feature": "layout.top-bar.resource-indicator.npu", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:projects/wizard-review", "feature": "projects.new", "relation": "shows", "origin": "auto", "rule": "route /projects/new"}
 {"asset": "screenshot:projects/wizard-review", "feature": "projects.new.access", "relation": "shows", "origin": "auto", "rule": "string NewProject"}
 {"asset": "screenshot:projects/wizard-review", "feature": "projects.new.back", "relation": "shows", "origin": "auto", "rule": "string Back"}
@@ -6334,6 +6590,7 @@
 {"asset": "screenshot:projects/wizard-review", "feature": "projects.new.sources.deployment-hint", "relation": "shows", "origin": "auto", "rule": "string LocalPathsTitle"}
 {"asset": "screenshot:projects/wizard-review", "feature": "projects.new.stepper", "relation": "shows", "origin": "auto", "rule": "string ProjectSetupSteps"}
 {"asset": "screenshot:projects/wizard-review", "feature": "projects.new.summary", "relation": "shows", "origin": "auto", "rule": "string ProjectSummary"}
+{"asset": "screenshot:projects/wizard-sources", "feature": "layout.top-bar.resource-indicator.npu", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:projects/wizard-sources", "feature": "projects.new", "relation": "shows", "origin": "auto", "rule": "route /projects/new"}
 {"asset": "screenshot:projects/wizard-sources", "feature": "projects.new.access", "relation": "shows", "origin": "auto", "rule": "string NewProject"}
 {"asset": "screenshot:projects/wizard-sources", "feature": "projects.new.back", "relation": "shows", "origin": "auto", "rule": "string Back"}
@@ -6375,6 +6632,7 @@
 {"asset": "screenshot:projects/wizard-sources", "feature": "projects.new.sources.deployment-hint", "relation": "shows", "origin": "auto", "rule": "string LocalPathsTitle"}
 {"asset": "screenshot:projects/wizard-sources", "feature": "projects.new.stepper", "relation": "shows", "origin": "auto", "rule": "string ProjectSetupSteps"}
 {"asset": "screenshot:projects/wizard-sources", "feature": "projects.new.summary", "relation": "shows", "origin": "auto", "rule": "string ProjectSummary"}
+{"asset": "screenshot:release-notes/new-for-you", "feature": "layout.top-bar.resource-indicator.npu", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:release-notes/new-for-you", "feature": "release-notes", "relation": "shows", "origin": "auto", "rule": "route /release-notes"}
 {"asset": "screenshot:release-notes/new-for-you", "feature": "release-notes.empty", "relation": "shows", "origin": "auto", "rule": "string RnEmptyTitle"}
 {"asset": "screenshot:release-notes/new-for-you", "feature": "release-notes.english-note", "relation": "shows", "origin": "auto", "rule": "string RnEnglishOnly"}
@@ -6390,6 +6648,7 @@
 {"asset": "screenshot:release-notes/new-for-you", "feature": "release-notes.release.sections", "relation": "shows", "origin": "auto", "rule": "string RnSectionAdded"}
 {"asset": "screenshot:release-notes/new-for-you", "feature": "release-notes.result", "relation": "shows", "origin": "auto", "rule": "string RnMatchCount"}
 {"asset": "screenshot:release-notes/new-for-you", "feature": "release-notes.search", "relation": "shows", "origin": "auto", "rule": "string RnSearchLabel"}
+{"asset": "screenshot:release-notes/page", "feature": "layout.top-bar.resource-indicator.npu", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:release-notes/page", "feature": "release-notes", "relation": "shows", "origin": "auto", "rule": "route /release-notes"}
 {"asset": "screenshot:release-notes/page", "feature": "release-notes.empty", "relation": "shows", "origin": "auto", "rule": "string RnEmptyTitle"}
 {"asset": "screenshot:release-notes/page", "feature": "release-notes.english-note", "relation": "shows", "origin": "auto", "rule": "string RnEnglishOnly"}
@@ -6405,6 +6664,7 @@
 {"asset": "screenshot:release-notes/page", "feature": "release-notes.release.sections", "relation": "shows", "origin": "auto", "rule": "string RnSectionAdded"}
 {"asset": "screenshot:release-notes/page", "feature": "release-notes.result", "relation": "shows", "origin": "auto", "rule": "string RnMatchCount"}
 {"asset": "screenshot:release-notes/page", "feature": "release-notes.search", "relation": "shows", "origin": "auto", "rule": "string RnSearchLabel"}
+{"asset": "screenshot:reports/page", "feature": "layout.top-bar.resource-indicator.npu", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:reports/page", "feature": "reports", "relation": "shows", "origin": "auto", "rule": "route /reports"}
 {"asset": "screenshot:reports/page", "feature": "reports.breakdowns", "relation": "shows", "origin": "auto", "rule": "string DocumentsByKind"}
 {"asset": "screenshot:reports/page", "feature": "reports.filters", "relation": "shows", "origin": "auto", "rule": "string Project"}
@@ -6448,6 +6708,7 @@
 {"asset": "screenshot:search-quality/kpis", "feature": "monitoring.search.reference-queries.table", "relation": "shows", "origin": "auto", "rule": "string Query"}
 {"asset": "screenshot:search-quality/kpis", "feature": "monitoring.search.reference-queries.table.delete", "relation": "shows", "origin": "auto", "rule": "string DeleteReferenceQuery"}
 {"asset": "screenshot:search-quality/kpis", "feature": "monitoring.search.zero-result-queries", "relation": "shows", "origin": "auto", "rule": "string TopZeroResultQueries"}
+{"asset": "screenshot:search-quality/page", "feature": "layout.top-bar.resource-indicator.npu", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:search-quality/page", "feature": "monitoring.search", "relation": "shows", "origin": "auto", "rule": "route /monitoring/search"}
 {"asset": "screenshot:search-quality/page", "feature": "monitoring.search.days-chart", "relation": "shows", "origin": "auto", "rule": "string SearchSignalsPerDay"}
 {"asset": "screenshot:search-quality/page", "feature": "monitoring.search.freshness", "relation": "shows", "origin": "auto", "rule": "string IndexFreshness"}
@@ -6472,11 +6733,15 @@
 {"asset": "screenshot:search-quality/page", "feature": "monitoring.search.zero-result-queries", "relation": "shows", "origin": "auto", "rule": "string TopZeroResultQueries"}
 {"asset": "screenshot:search-quality/page", "feature": "monitoring.system.gpu", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:search-quality/page", "feature": "monitoring.system.gpu.card", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
-{"asset": "screenshot:search-quality/page", "feature": "monitoring.system.gpu.card.kind", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:search-quality/page", "feature": "monitoring.system.gpu.card.chart", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:search-quality/page", "feature": "monitoring.system.gpu.card.memory", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:search-quality/page", "feature": "monitoring.system.gpu.card.no-utilization", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
-{"asset": "screenshot:search-quality/page", "feature": "monitoring.system.gpu.card.trend", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
-{"asset": "screenshot:search-quality/page", "feature": "monitoring.system.gpu.chart", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:search-quality/page", "feature": "monitoring.system.gpu.driver-hint", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:search-quality/page", "feature": "monitoring.system.gpu.more", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:search-quality/page", "feature": "monitoring.system.gpu.row", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:search-quality/page", "feature": "monitoring.system.gpu.row.toggle", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:search-quality/page", "feature": "monitoring.system.gpu.row.trend", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:search-quality/page", "feature": "monitoring.system.gpu.sort", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:search-quality/page", "feature": "monitoring.system.gpu.unavailable", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:search-quality/page", "feature": "monitoring.system.kpis.gpu", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:search-quality/reference", "feature": "monitoring.search", "relation": "shows", "origin": "auto", "rule": "route /monitoring/search"}
@@ -6503,7 +6768,9 @@
 {"asset": "screenshot:search-quality/reference", "feature": "monitoring.search.reference-queries.table.delete", "relation": "shows", "origin": "auto", "rule": "string DeleteReferenceQuery"}
 {"asset": "screenshot:search-quality/reference", "feature": "monitoring.search.zero-result-queries", "relation": "shows", "origin": "auto", "rule": "string TopZeroResultQueries"}
 {"asset": "screenshot:search/document", "feature": "documents", "relation": "shows", "origin": "auto", "rule": "string Document"}
+{"asset": "screenshot:search/document", "feature": "layout.top-bar.resource-indicator.npu", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:search/empty", "feature": "layout.degraded-mode-notice", "relation": "shows", "origin": "auto", "rule": "string DegradedModeTitle"}
+{"asset": "screenshot:search/empty", "feature": "layout.top-bar.resource-indicator.npu", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:search/empty", "feature": "search", "relation": "shows", "origin": "auto", "rule": "route /search"}
 {"asset": "screenshot:search/empty", "feature": "search.behavior.defaults", "relation": "shows", "origin": "auto", "rule": "string SearchDefaults"}
 {"asset": "screenshot:search/empty", "feature": "search.empty", "relation": "shows", "origin": "auto", "rule": "string SearchEmptyTitle"}
@@ -6559,6 +6826,7 @@
 {"asset": "screenshot:search/empty", "feature": "search.results.type-tabs", "relation": "shows", "origin": "auto", "rule": "string ResultTypes"}
 {"asset": "screenshot:search/filters", "feature": "layout.degraded-mode-notice", "relation": "shows", "origin": "auto", "rule": "string DegradedModeTitle"}
 {"asset": "screenshot:search/page", "feature": "layout.degraded-mode-notice", "relation": "shows", "origin": "auto", "rule": "string DegradedModeTitle"}
+{"asset": "screenshot:search/page", "feature": "layout.top-bar.resource-indicator.npu", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:search/page", "feature": "search", "relation": "shows", "origin": "auto", "rule": "route /search"}
 {"asset": "screenshot:search/page", "feature": "search.behavior.defaults", "relation": "shows", "origin": "auto", "rule": "string SearchDefaults"}
 {"asset": "screenshot:search/page", "feature": "search.empty", "relation": "shows", "origin": "auto", "rule": "string SearchEmptyTitle"}
@@ -6677,6 +6945,8 @@
 {"asset": "screenshot:settings/file-types", "feature": "admin.settings.resource-limits.no-devices", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:settings/file-types", "feature": "admin.settings.resource-limits.npu", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:settings/file-types", "feature": "admin.settings.resource-limits.npu-note", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:settings/file-types", "feature": "admin.settings.resource-limits.npu-note.plugin", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:settings/file-types", "feature": "admin.settings.resource-limits.npu-trial", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:settings/file-types", "feature": "admin.settings.resource-limits.warning", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:settings/file-types", "feature": "admin.settings.restore-defaults", "relation": "shows", "origin": "auto", "rule": "string RestoreDefaults"}
 {"asset": "screenshot:settings/file-types", "feature": "admin.settings.save", "relation": "shows", "origin": "auto", "rule": "string Save"}
@@ -6754,6 +7024,8 @@
 {"asset": "screenshot:settings/graph", "feature": "admin.settings.resource-limits.no-devices", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:settings/graph", "feature": "admin.settings.resource-limits.npu", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:settings/graph", "feature": "admin.settings.resource-limits.npu-note", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:settings/graph", "feature": "admin.settings.resource-limits.npu-note.plugin", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:settings/graph", "feature": "admin.settings.resource-limits.npu-trial", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:settings/graph", "feature": "admin.settings.resource-limits.warning", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:settings/graph", "feature": "admin.settings.restore-defaults", "relation": "shows", "origin": "auto", "rule": "string RestoreDefaults"}
 {"asset": "screenshot:settings/graph", "feature": "admin.settings.save", "relation": "shows", "origin": "auto", "rule": "string Save"}
@@ -6831,6 +7103,8 @@
 {"asset": "screenshot:settings/indexing", "feature": "admin.settings.resource-limits.no-devices", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:settings/indexing", "feature": "admin.settings.resource-limits.npu", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:settings/indexing", "feature": "admin.settings.resource-limits.npu-note", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:settings/indexing", "feature": "admin.settings.resource-limits.npu-note.plugin", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:settings/indexing", "feature": "admin.settings.resource-limits.npu-trial", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:settings/indexing", "feature": "admin.settings.resource-limits.warning", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:settings/indexing", "feature": "admin.settings.restore-defaults", "relation": "shows", "origin": "auto", "rule": "string RestoreDefaults"}
 {"asset": "screenshot:settings/indexing", "feature": "admin.settings.save", "relation": "shows", "origin": "auto", "rule": "string Save"}
@@ -6907,6 +7181,8 @@
 {"asset": "screenshot:settings/page", "feature": "admin.settings.resource-limits.no-devices", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:settings/page", "feature": "admin.settings.resource-limits.npu", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:settings/page", "feature": "admin.settings.resource-limits.npu-note", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:settings/page", "feature": "admin.settings.resource-limits.npu-note.plugin", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:settings/page", "feature": "admin.settings.resource-limits.npu-trial", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:settings/page", "feature": "admin.settings.resource-limits.warning", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:settings/page", "feature": "admin.settings.restore-defaults", "relation": "shows", "origin": "auto", "rule": "string RestoreDefaults"}
 {"asset": "screenshot:settings/page", "feature": "admin.settings.save", "relation": "shows", "origin": "auto", "rule": "string Save"}
@@ -6918,6 +7194,7 @@
 {"asset": "screenshot:settings/page", "feature": "admin.settings.search-defaults.default-search-mode", "relation": "shows", "origin": "auto", "rule": "string DefaultSearchMode"}
 {"asset": "screenshot:settings/page", "feature": "admin.settings.search-defaults.max-page-size", "relation": "shows", "origin": "auto", "rule": "string MaxPageSize"}
 {"asset": "screenshot:settings/page", "feature": "admin.settings.search-defaults.test-file-penalty", "relation": "shows", "origin": "auto", "rule": "string TestFilePenalty"}
+{"asset": "screenshot:settings/page", "feature": "layout.top-bar.resource-indicator.npu", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:settings/privacy", "feature": "admin.settings", "relation": "shows", "origin": "auto", "rule": "route /admin/settings"}
 {"asset": "screenshot:settings/privacy", "feature": "admin.settings.apply-hint", "relation": "shows", "origin": "auto", "rule": "string SettingsApplyHint"}
 {"asset": "screenshot:settings/privacy", "feature": "admin.settings.discard-changes", "relation": "shows", "origin": "auto", "rule": "string DiscardChanges"}
@@ -6983,6 +7260,8 @@
 {"asset": "screenshot:settings/privacy", "feature": "admin.settings.resource-limits.no-devices", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:settings/privacy", "feature": "admin.settings.resource-limits.npu", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:settings/privacy", "feature": "admin.settings.resource-limits.npu-note", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:settings/privacy", "feature": "admin.settings.resource-limits.npu-note.plugin", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:settings/privacy", "feature": "admin.settings.resource-limits.npu-trial", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:settings/privacy", "feature": "admin.settings.resource-limits.warning", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:settings/privacy", "feature": "admin.settings.restore-defaults", "relation": "shows", "origin": "auto", "rule": "string RestoreDefaults"}
 {"asset": "screenshot:settings/privacy", "feature": "admin.settings.save", "relation": "shows", "origin": "auto", "rule": "string Save"}
@@ -7060,6 +7339,8 @@
 {"asset": "screenshot:settings/search", "feature": "admin.settings.resource-limits.no-devices", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:settings/search", "feature": "admin.settings.resource-limits.npu", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:settings/search", "feature": "admin.settings.resource-limits.npu-note", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:settings/search", "feature": "admin.settings.resource-limits.npu-note.plugin", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:settings/search", "feature": "admin.settings.resource-limits.npu-trial", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:settings/search", "feature": "admin.settings.resource-limits.warning", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:settings/search", "feature": "admin.settings.restore-defaults", "relation": "shows", "origin": "auto", "rule": "string RestoreDefaults"}
 {"asset": "screenshot:settings/search", "feature": "admin.settings.save", "relation": "shows", "origin": "auto", "rule": "string Save"}
@@ -7137,6 +7418,8 @@
 {"asset": "screenshot:settings/validation", "feature": "admin.settings.resource-limits.no-devices", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:settings/validation", "feature": "admin.settings.resource-limits.npu", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:settings/validation", "feature": "admin.settings.resource-limits.npu-note", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:settings/validation", "feature": "admin.settings.resource-limits.npu-note.plugin", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:settings/validation", "feature": "admin.settings.resource-limits.npu-trial", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:settings/validation", "feature": "admin.settings.resource-limits.warning", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:settings/validation", "feature": "admin.settings.restore-defaults", "relation": "shows", "origin": "auto", "rule": "string RestoreDefaults"}
 {"asset": "screenshot:settings/validation", "feature": "admin.settings.save", "relation": "shows", "origin": "auto", "rule": "string Save"}
@@ -7416,6 +7699,7 @@
 {"asset": "screenshot:sign-in-methods/page", "feature": "admin.sign-in.sms.provider", "relation": "shows", "origin": "auto", "rule": "string SmsProvider"}
 {"asset": "screenshot:sign-in-methods/page", "feature": "admin.sign-in.sms.test", "relation": "shows", "origin": "auto", "rule": "string SmsTestTo"}
 {"asset": "screenshot:sign-in-methods/page", "feature": "admin.sign-in.sms.twilio", "relation": "shows", "origin": "auto", "rule": "string SmsTwilioAccountSid"}
+{"asset": "screenshot:sign-in-methods/page", "feature": "layout.top-bar.resource-indicator.npu", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:sign-in-methods/sms", "feature": "admin.sign-in", "relation": "shows", "origin": "auto", "rule": "route /admin/sign-in"}
 {"asset": "screenshot:sign-in-methods/sms", "feature": "admin.sign-in.discard", "relation": "shows", "origin": "auto", "rule": "string DiscardChanges"}
 {"asset": "screenshot:sign-in-methods/sms", "feature": "admin.sign-in.loading", "relation": "shows", "origin": "auto", "rule": "subject component"}
@@ -7458,6 +7742,7 @@
 {"asset": "screenshot:sign-in/forgot-password", "feature": "layout.top-bar", "relation": "shows", "origin": "auto", "rule": "string GsLabel"}
 {"asset": "screenshot:sign-in/forgot-password", "feature": "layout.top-bar.breadcrumbs", "relation": "shows", "origin": "auto", "rule": "string NavWorkspace"}
 {"asset": "screenshot:sign-in/forgot-password", "feature": "layout.top-bar.collapse-navigation", "relation": "shows", "origin": "auto", "rule": "string CollapseNavigation"}
+{"asset": "screenshot:sign-in/forgot-password", "feature": "layout.top-bar.resource-indicator.npu", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:sign-in/forgot-password", "feature": "layout.top-bar.support-heart", "relation": "shows", "origin": "auto", "rule": "string TopBarSupport"}
 {"asset": "screenshot:sign-in/forgot-password", "feature": "layout.top-bar.theme.static", "relation": "shows", "origin": "auto", "rule": "string ToggleTheme"}
 {"asset": "screenshot:sign-in/forgot-password", "feature": "layout.whats-new-notice", "relation": "shows", "origin": "auto", "rule": "string RnNoticeTitle"}
@@ -7495,6 +7780,7 @@
 {"asset": "screenshot:sign-in/recover", "feature": "layout.top-bar", "relation": "shows", "origin": "auto", "rule": "string GsLabel"}
 {"asset": "screenshot:sign-in/recover", "feature": "layout.top-bar.breadcrumbs", "relation": "shows", "origin": "auto", "rule": "string NavWorkspace"}
 {"asset": "screenshot:sign-in/recover", "feature": "layout.top-bar.collapse-navigation", "relation": "shows", "origin": "auto", "rule": "string CollapseNavigation"}
+{"asset": "screenshot:sign-in/recover", "feature": "layout.top-bar.resource-indicator.npu", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:sign-in/recover", "feature": "layout.top-bar.support-heart", "relation": "shows", "origin": "auto", "rule": "string TopBarSupport"}
 {"asset": "screenshot:sign-in/recover", "feature": "layout.top-bar.theme.static", "relation": "shows", "origin": "auto", "rule": "string ToggleTheme"}
 {"asset": "screenshot:sign-in/recover", "feature": "layout.whats-new-notice", "relation": "shows", "origin": "auto", "rule": "string RnNoticeTitle"}
@@ -7530,6 +7816,7 @@
 {"asset": "screenshot:sign-in/two-factor", "feature": "layout.top-bar", "relation": "shows", "origin": "auto", "rule": "string GsLabel"}
 {"asset": "screenshot:sign-in/two-factor", "feature": "layout.top-bar.breadcrumbs", "relation": "shows", "origin": "auto", "rule": "string NavWorkspace"}
 {"asset": "screenshot:sign-in/two-factor", "feature": "layout.top-bar.collapse-navigation", "relation": "shows", "origin": "auto", "rule": "string CollapseNavigation"}
+{"asset": "screenshot:sign-in/two-factor", "feature": "layout.top-bar.resource-indicator.npu", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:sign-in/two-factor", "feature": "layout.top-bar.support-heart", "relation": "shows", "origin": "auto", "rule": "string TopBarSupport"}
 {"asset": "screenshot:sign-in/two-factor", "feature": "layout.top-bar.theme.static", "relation": "shows", "origin": "auto", "rule": "string ToggleTheme"}
 {"asset": "screenshot:sign-in/two-factor", "feature": "layout.whats-new-notice", "relation": "shows", "origin": "auto", "rule": "string RnNoticeTitle"}
@@ -7553,6 +7840,7 @@
 {"asset": "screenshot:sso/login", "feature": "account.login.password-changed", "relation": "shows", "origin": "auto", "rule": "string PasswordChangedSignIn"}
 {"asset": "screenshot:sso/login", "feature": "account.login.recovery-code-link", "relation": "shows", "origin": "auto", "rule": "string UseRecoveryCode"}
 {"asset": "screenshot:sso/login", "feature": "account.login.sign-in-link-offer", "relation": "shows", "origin": "auto", "rule": "string SignInLinkOffer"}
+{"asset": "screenshot:support/page", "feature": "layout.top-bar.resource-indicator.npu", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:support/page", "feature": "support", "relation": "shows", "origin": "auto", "rule": "route /support"}
 {"asset": "screenshot:support/page", "feature": "support.disabled", "relation": "shows", "origin": "auto", "rule": "string SupportNoLinks"}
 {"asset": "screenshot:support/page", "feature": "support.other-ways", "relation": "shows", "origin": "auto", "rule": "string SupportOtherWaysTitle"}
@@ -7578,11 +7866,15 @@
 {"asset": "screenshot:system-monitor/gpu", "feature": "monitoring.system", "relation": "shows", "origin": "auto", "rule": "route /monitoring/system"}
 {"asset": "screenshot:system-monitor/gpu", "feature": "monitoring.system.gpu", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:system-monitor/gpu", "feature": "monitoring.system.gpu.card", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
-{"asset": "screenshot:system-monitor/gpu", "feature": "monitoring.system.gpu.card.kind", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:system-monitor/gpu", "feature": "monitoring.system.gpu.card.chart", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:system-monitor/gpu", "feature": "monitoring.system.gpu.card.memory", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:system-monitor/gpu", "feature": "monitoring.system.gpu.card.no-utilization", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
-{"asset": "screenshot:system-monitor/gpu", "feature": "monitoring.system.gpu.card.trend", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
-{"asset": "screenshot:system-monitor/gpu", "feature": "monitoring.system.gpu.chart", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:system-monitor/gpu", "feature": "monitoring.system.gpu.driver-hint", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:system-monitor/gpu", "feature": "monitoring.system.gpu.more", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:system-monitor/gpu", "feature": "monitoring.system.gpu.row", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:system-monitor/gpu", "feature": "monitoring.system.gpu.row.toggle", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:system-monitor/gpu", "feature": "monitoring.system.gpu.row.trend", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:system-monitor/gpu", "feature": "monitoring.system.gpu.sort", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:system-monitor/gpu", "feature": "monitoring.system.gpu.unavailable", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:system-monitor/memory", "feature": "monitoring.system", "relation": "shows", "origin": "auto", "rule": "route /monitoring/system"}
 {"asset": "screenshot:system-monitor/memory", "feature": "monitoring.system.memory", "relation": "shows", "origin": "auto", "rule": "string MonMemory"}
@@ -7594,6 +7886,7 @@
 {"asset": "screenshot:system-monitor/network", "feature": "monitoring.system.network.chart", "relation": "shows", "origin": "auto", "rule": "string MonNetworkChart"}
 {"asset": "screenshot:system-monitor/network", "feature": "monitoring.system.network.interfaces", "relation": "shows", "origin": "auto", "rule": "string MonInterfaces"}
 {"asset": "screenshot:system-monitor/network", "feature": "monitoring.system.network.unit", "relation": "shows", "origin": "auto", "rule": "string MonNetworkUnit"}
+{"asset": "screenshot:system-monitor/page", "feature": "layout.top-bar.resource-indicator.npu", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:system-monitor/page", "feature": "monitoring.system", "relation": "shows", "origin": "auto", "rule": "route /monitoring/system"}
 {"asset": "screenshot:system-monitor/page", "feature": "monitoring.system.container", "relation": "shows", "origin": "auto", "rule": "string ContainerLimits"}
 {"asset": "screenshot:system-monitor/page", "feature": "monitoring.system.container.facts", "relation": "shows", "origin": "auto", "rule": "string CgroupVersion"}
@@ -7612,11 +7905,15 @@
 {"asset": "screenshot:system-monitor/page", "feature": "monitoring.system.disks.volumes-table", "relation": "shows", "origin": "auto", "rule": "string MonVolumes"}
 {"asset": "screenshot:system-monitor/page", "feature": "monitoring.system.gpu", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:system-monitor/page", "feature": "monitoring.system.gpu.card", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
-{"asset": "screenshot:system-monitor/page", "feature": "monitoring.system.gpu.card.kind", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:system-monitor/page", "feature": "monitoring.system.gpu.card.chart", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:system-monitor/page", "feature": "monitoring.system.gpu.card.memory", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:system-monitor/page", "feature": "monitoring.system.gpu.card.no-utilization", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
-{"asset": "screenshot:system-monitor/page", "feature": "monitoring.system.gpu.card.trend", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
-{"asset": "screenshot:system-monitor/page", "feature": "monitoring.system.gpu.chart", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:system-monitor/page", "feature": "monitoring.system.gpu.driver-hint", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:system-monitor/page", "feature": "monitoring.system.gpu.more", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:system-monitor/page", "feature": "monitoring.system.gpu.row", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:system-monitor/page", "feature": "monitoring.system.gpu.row.toggle", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:system-monitor/page", "feature": "monitoring.system.gpu.row.trend", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:system-monitor/page", "feature": "monitoring.system.gpu.sort", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:system-monitor/page", "feature": "monitoring.system.gpu.unavailable", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:system-monitor/page", "feature": "monitoring.system.header", "relation": "shows", "origin": "auto", "rule": "string NavSystemMonitor"}
 {"asset": "screenshot:system-monitor/page", "feature": "monitoring.system.header.pause", "relation": "shows", "origin": "auto", "rule": "string MonPause"}
@@ -7702,6 +7999,7 @@
 {"asset": "screenshot:troubleshooting/sign-in-locked", "feature": "layout.top-bar", "relation": "shows", "origin": "auto", "rule": "string GsLabel"}
 {"asset": "screenshot:troubleshooting/sign-in-locked", "feature": "layout.top-bar.breadcrumbs", "relation": "shows", "origin": "auto", "rule": "string NavWorkspace"}
 {"asset": "screenshot:troubleshooting/sign-in-locked", "feature": "layout.top-bar.collapse-navigation", "relation": "shows", "origin": "auto", "rule": "string CollapseNavigation"}
+{"asset": "screenshot:troubleshooting/sign-in-locked", "feature": "layout.top-bar.resource-indicator.npu", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:troubleshooting/sign-in-locked", "feature": "layout.top-bar.support-heart", "relation": "shows", "origin": "auto", "rule": "string TopBarSupport"}
 {"asset": "screenshot:troubleshooting/sign-in-locked", "feature": "layout.top-bar.theme.static", "relation": "shows", "origin": "auto", "rule": "string ToggleTheme"}
 {"asset": "screenshot:troubleshooting/sign-in-locked", "feature": "layout.whats-new-notice", "relation": "shows", "origin": "auto", "rule": "string RnNoticeTitle"}
@@ -7731,6 +8029,7 @@
 {"asset": "screenshot:updates/page", "feature": "admin.updates.upgrade.progress", "relation": "shows", "origin": "auto", "rule": "string UpdDownloadProgress"}
 {"asset": "screenshot:updates/page", "feature": "admin.updates.upgrade.rollback-warning", "relation": "shows", "origin": "auto", "rule": "string UpdRollbackWarning"}
 {"asset": "screenshot:updates/page", "feature": "admin.updates.upgrade.verified", "relation": "shows", "origin": "auto", "rule": "string UpdDownloadVerified"}
+{"asset": "screenshot:updates/page", "feature": "layout.top-bar.resource-indicator.npu", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:updates/page", "feature": "release-notes.update-check-timeline", "relation": "shows", "origin": "auto", "rule": "string UpdNoReleases"}
 {"asset": "screenshot:updates/security-release", "feature": "admin.updates", "relation": "shows", "origin": "auto", "rule": "route /admin/updates"}
 {"asset": "screenshot:updates/security-release", "feature": "admin.updates.availability", "relation": "shows", "origin": "auto", "rule": "string UpdDisabledByConfiguration"}
@@ -7758,6 +8057,7 @@
 {"asset": "screenshot:updates/security-release", "feature": "admin.updates.upgrade.progress", "relation": "shows", "origin": "auto", "rule": "string UpdDownloadProgress"}
 {"asset": "screenshot:updates/security-release", "feature": "admin.updates.upgrade.rollback-warning", "relation": "shows", "origin": "auto", "rule": "string UpdRollbackWarning"}
 {"asset": "screenshot:updates/security-release", "feature": "admin.updates.upgrade.verified", "relation": "shows", "origin": "auto", "rule": "string UpdDownloadVerified"}
+{"asset": "screenshot:updates/security-release", "feature": "layout.top-bar.resource-indicator.npu", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:updates/security-release", "feature": "release-notes.update-check-timeline", "relation": "shows", "origin": "auto", "rule": "string UpdNoReleases"}
 {"asset": "screenshot:updates/settings", "feature": "admin.updates", "relation": "shows", "origin": "auto", "rule": "route /admin/updates"}
 {"asset": "screenshot:updates/settings", "feature": "admin.updates.announcer", "relation": "shows", "origin": "auto", "rule": "subject component"}
@@ -7814,6 +8114,7 @@
 {"asset": "screenshot:usage-statistics/page", "feature": "admin.usage-statistics.status.delete", "relation": "shows", "origin": "auto", "rule": "string UsageStatsDelete"}
 {"asset": "screenshot:usage-statistics/page", "feature": "admin.usage-statistics.status.result", "relation": "shows", "origin": "auto", "rule": "string UsageStatsResultSent"}
 {"asset": "screenshot:usage-statistics/page", "feature": "admin.usage-statistics.status.send-now", "relation": "shows", "origin": "auto", "rule": "string UsageStatsSendNow"}
+{"asset": "screenshot:usage-statistics/page", "feature": "layout.top-bar.resource-indicator.npu", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:usage-statistics/settings", "feature": "admin.usage-statistics", "relation": "shows", "origin": "auto", "rule": "route /admin/usage-statistics"}
 {"asset": "screenshot:usage-statistics/settings", "feature": "admin.usage-statistics.explanation", "relation": "shows", "origin": "auto", "rule": "string UsageStatsPurpose"}
 {"asset": "screenshot:usage-statistics/status", "feature": "admin.usage-statistics", "relation": "shows", "origin": "auto", "rule": "route /admin/usage-statistics"}
@@ -7912,6 +8213,7 @@
 {"asset": "screenshot:users/page", "feature": "admin.users.user-dialog.enabled", "relation": "shows", "origin": "auto", "rule": "string Enabled"}
 {"asset": "screenshot:users/page", "feature": "admin.users.user-dialog.role", "relation": "shows", "origin": "auto", "rule": "string Role"}
 {"asset": "screenshot:users/page", "feature": "admin.users.user-dialog.save", "relation": "shows", "origin": "auto", "rule": "string Save"}
+{"asset": "screenshot:users/page", "feature": "layout.top-bar.resource-indicator.npu", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:users/permissions", "feature": "admin.users", "relation": "shows", "origin": "auto", "rule": "route /admin/users"}
 {"asset": "screenshot:users/permissions", "feature": "admin.users.accounts", "relation": "shows", "origin": "auto", "rule": "string UserAccounts"}
 {"asset": "screenshot:users/permissions", "feature": "admin.users.accounts.actions", "relation": "shows", "origin": "auto", "rule": "string Actions"}
@@ -7985,6 +8287,7 @@
 {"asset": "video:feature-clip", "feature": "home.recent-activity", "relation": "shows", "origin": "auto", "rule": "via screenshot:overview/health"}
 {"asset": "video:feature-clip", "feature": "home.source-policy", "relation": "shows", "origin": "auto", "rule": "via screenshot:overview/health"}
 {"asset": "video:feature-clip", "feature": "home.throughput", "relation": "shows", "origin": "auto", "rule": "via screenshot:overview/health"}
+{"asset": "video:feature-clip", "feature": "layout.top-bar.resource-indicator.npu", "relation": "shows", "origin": "auto", "rule": "via screenshot:overview/page"}
 {"asset": "video:intro-animated", "feature": "account.consent.mcp-write", "relation": "shows", "origin": "auto", "rule": "via screenshot:chat/page"}
 {"asset": "video:intro-animated", "feature": "admin.ai-models", "relation": "shows", "origin": "auto", "rule": "records or recreates src/ContextIndex.Web/Components/UI/ModelWarmupMeter.razor"}
 {"asset": "video:intro-animated", "feature": "admin.ai-models.hardware-limits", "relation": "shows", "origin": "auto", "rule": "via screenshot:embeddings/hardware"}
@@ -8003,6 +8306,19 @@
 {"asset": "video:intro-animated", "feature": "admin.models.hardware-tab.gpus", "relation": "shows", "origin": "auto", "rule": "via screenshot:embeddings/hardware"}
 {"asset": "video:intro-animated", "feature": "admin.models.hardware-tab.gpus.detect-again", "relation": "shows", "origin": "auto", "rule": "via screenshot:embeddings/hardware"}
 {"asset": "video:intro-animated", "feature": "admin.models.hardware-tab.idle-unload", "relation": "shows", "origin": "auto", "rule": "via screenshot:embeddings/hardware"}
+{"asset": "video:intro-animated", "feature": "admin.models.hardware-tab.npu", "relation": "shows", "origin": "auto", "rule": "via screenshot:embeddings/hardware"}
+{"asset": "video:intro-animated", "feature": "admin.models.hardware-tab.npu.detect", "relation": "shows", "origin": "auto", "rule": "via screenshot:embeddings/hardware"}
+{"asset": "video:intro-animated", "feature": "admin.models.hardware-tab.npu.device", "relation": "shows", "origin": "auto", "rule": "via screenshot:embeddings/hardware"}
+{"asset": "video:intro-animated", "feature": "admin.models.hardware-tab.npu.model", "relation": "shows", "origin": "auto", "rule": "via screenshot:embeddings/hardware"}
+{"asset": "video:intro-animated", "feature": "admin.models.hardware-tab.npu.model.forget", "relation": "shows", "origin": "auto", "rule": "via screenshot:embeddings/hardware"}
+{"asset": "video:intro-animated", "feature": "admin.models.hardware-tab.npu.model.prepare", "relation": "shows", "origin": "auto", "rule": "via screenshot:embeddings/hardware"}
+{"asset": "video:intro-animated", "feature": "admin.models.hardware-tab.npu.models", "relation": "shows", "origin": "auto", "rule": "via screenshot:embeddings/hardware"}
+{"asset": "video:intro-animated", "feature": "admin.models.hardware-tab.npu.plugin", "relation": "shows", "origin": "auto", "rule": "via screenshot:embeddings/hardware"}
+{"asset": "video:intro-animated", "feature": "admin.models.hardware-tab.npu.plugin.open", "relation": "shows", "origin": "auto", "rule": "via screenshot:embeddings/hardware"}
+{"asset": "video:intro-animated", "feature": "admin.models.hardware-tab.npu.provider", "relation": "shows", "origin": "auto", "rule": "via screenshot:embeddings/hardware"}
+{"asset": "video:intro-animated", "feature": "admin.models.hardware-tab.npu.provider.install", "relation": "shows", "origin": "auto", "rule": "via screenshot:embeddings/hardware"}
+{"asset": "video:intro-animated", "feature": "admin.models.hardware-tab.npu.providers", "relation": "shows", "origin": "auto", "rule": "via screenshot:embeddings/hardware"}
+{"asset": "video:intro-animated", "feature": "admin.models.hardware-tab.npu.trial", "relation": "shows", "origin": "auto", "rule": "via screenshot:embeddings/hardware"}
 {"asset": "video:intro-animated", "feature": "admin.models.hardware-tab.placement-plugins", "relation": "shows", "origin": "auto", "rule": "via screenshot:embeddings/hardware"}
 {"asset": "video:intro-animated", "feature": "admin.models.hardware-tab.placement-plugins.strategy", "relation": "shows", "origin": "auto", "rule": "via screenshot:embeddings/hardware"}
 {"asset": "video:intro-animated", "feature": "admin.models.hardware-tab.profiles", "relation": "shows", "origin": "auto", "rule": "via screenshot:embeddings/hardware"}
@@ -8318,7 +8634,12 @@
 {"asset": "video:intro-animated", "feature": "indexing.indexing-now.cancel", "relation": "shows", "origin": "auto", "rule": "via screenshot:indexing/page"}
 {"asset": "video:intro-animated", "feature": "indexing.indexing-now.empty", "relation": "shows", "origin": "auto", "rule": "via screenshot:indexing/page"}
 {"asset": "video:intro-animated", "feature": "indexing.indexing-now.finished", "relation": "shows", "origin": "auto", "rule": "via screenshot:indexing/page"}
-{"asset": "video:intro-animated", "feature": "indexing.indexing-now.finished.run.stages", "relation": "shows", "origin": "auto", "rule": "records or recreates src/ContextIndex.Web/Components/Shared/IndexProgressView.razor"}
+{"asset": "video:intro-animated", "feature": "indexing.indexing-now.finished.run", "relation": "shows", "origin": "auto", "rule": "via screenshot:indexing/page"}
+{"asset": "video:intro-animated", "feature": "indexing.indexing-now.finished.run.expand", "relation": "shows", "origin": "auto", "rule": "via screenshot:indexing/page"}
+{"asset": "video:intro-animated", "feature": "indexing.indexing-now.finished.run.open", "relation": "shows", "origin": "auto", "rule": "via screenshot:indexing/page"}
+{"asset": "video:intro-animated", "feature": "indexing.indexing-now.finished.run.stages", "relation": "shows", "origin": "auto", "rule": "via screenshot:indexing/page"}
+{"asset": "video:intro-animated", "feature": "indexing.indexing-now.finished.show-more", "relation": "shows", "origin": "auto", "rule": "via screenshot:indexing/page"}
+{"asset": "video:intro-animated", "feature": "indexing.indexing-now.finished.toggle", "relation": "shows", "origin": "auto", "rule": "via screenshot:indexing/page"}
 {"asset": "video:intro-animated", "feature": "indexing.indexing-now.overall", "relation": "shows", "origin": "auto", "rule": "via screenshot:embeddings/hardware"}
 {"asset": "video:intro-animated", "feature": "indexing.indexing-now.overall.hint", "relation": "shows", "origin": "auto", "rule": "via screenshot:embeddings/hardware"}
 {"asset": "video:intro-animated", "feature": "indexing.indexing-now.overall.resources", "relation": "shows", "origin": "auto", "rule": "via screenshot:embeddings/hardware"}
@@ -8357,6 +8678,7 @@
 {"asset": "video:intro-animated", "feature": "indexing.runs.table", "relation": "shows", "origin": "auto", "rule": "via screenshot:indexing/page"}
 {"asset": "video:intro-animated", "feature": "indexing.runs.table.show-diagnostics", "relation": "shows", "origin": "auto", "rule": "via screenshot:indexing/page"}
 {"asset": "video:intro-animated", "feature": "layout.degraded-mode-notice", "relation": "shows", "origin": "auto", "rule": "via screenshot:search/page"}
+{"asset": "video:intro-animated", "feature": "layout.top-bar.resource-indicator.npu", "relation": "shows", "origin": "auto", "rule": "via screenshot:chat/page"}
 {"asset": "video:intro-animated", "feature": "monitoring.system", "relation": "shows", "origin": "auto", "rule": "via screenshot:system-monitor/page"}
 {"asset": "video:intro-animated", "feature": "monitoring.system.container", "relation": "shows", "origin": "auto", "rule": "via screenshot:system-monitor/page"}
 {"asset": "video:intro-animated", "feature": "monitoring.system.container.facts", "relation": "shows", "origin": "auto", "rule": "via screenshot:system-monitor/page"}
@@ -8375,11 +8697,15 @@
 {"asset": "video:intro-animated", "feature": "monitoring.system.disks.volumes-table", "relation": "shows", "origin": "auto", "rule": "via screenshot:system-monitor/page"}
 {"asset": "video:intro-animated", "feature": "monitoring.system.gpu", "relation": "shows", "origin": "auto", "rule": "via screenshot:system-monitor/page"}
 {"asset": "video:intro-animated", "feature": "monitoring.system.gpu.card", "relation": "shows", "origin": "auto", "rule": "via screenshot:system-monitor/page"}
-{"asset": "video:intro-animated", "feature": "monitoring.system.gpu.card.kind", "relation": "shows", "origin": "auto", "rule": "via screenshot:system-monitor/page"}
+{"asset": "video:intro-animated", "feature": "monitoring.system.gpu.card.chart", "relation": "shows", "origin": "auto", "rule": "via screenshot:system-monitor/page"}
+{"asset": "video:intro-animated", "feature": "monitoring.system.gpu.card.memory", "relation": "shows", "origin": "auto", "rule": "via screenshot:system-monitor/page"}
 {"asset": "video:intro-animated", "feature": "monitoring.system.gpu.card.no-utilization", "relation": "shows", "origin": "auto", "rule": "via screenshot:system-monitor/page"}
-{"asset": "video:intro-animated", "feature": "monitoring.system.gpu.card.trend", "relation": "shows", "origin": "auto", "rule": "via screenshot:system-monitor/page"}
-{"asset": "video:intro-animated", "feature": "monitoring.system.gpu.chart", "relation": "shows", "origin": "auto", "rule": "via screenshot:system-monitor/page"}
 {"asset": "video:intro-animated", "feature": "monitoring.system.gpu.driver-hint", "relation": "shows", "origin": "auto", "rule": "via screenshot:system-monitor/page"}
+{"asset": "video:intro-animated", "feature": "monitoring.system.gpu.more", "relation": "shows", "origin": "auto", "rule": "via screenshot:system-monitor/page"}
+{"asset": "video:intro-animated", "feature": "monitoring.system.gpu.row", "relation": "shows", "origin": "auto", "rule": "via screenshot:system-monitor/page"}
+{"asset": "video:intro-animated", "feature": "monitoring.system.gpu.row.toggle", "relation": "shows", "origin": "auto", "rule": "via screenshot:system-monitor/page"}
+{"asset": "video:intro-animated", "feature": "monitoring.system.gpu.row.trend", "relation": "shows", "origin": "auto", "rule": "via screenshot:system-monitor/page"}
+{"asset": "video:intro-animated", "feature": "monitoring.system.gpu.sort", "relation": "shows", "origin": "auto", "rule": "via screenshot:system-monitor/page"}
 {"asset": "video:intro-animated", "feature": "monitoring.system.gpu.unavailable", "relation": "shows", "origin": "auto", "rule": "via screenshot:system-monitor/page"}
 {"asset": "video:intro-animated", "feature": "monitoring.system.header", "relation": "shows", "origin": "auto", "rule": "via screenshot:system-monitor/page"}
 {"asset": "video:intro-animated", "feature": "monitoring.system.header.pause", "relation": "shows", "origin": "auto", "rule": "via screenshot:system-monitor/page"}
@@ -9031,6 +9357,7 @@
 {"asset": "video:intro-narrated", "feature": "admin.ai-models.hugging-face.find-model.hit.estimate", "relation": "shows", "origin": "auto", "rule": "via screenshot:ai-models/status"}
 {"asset": "video:intro-narrated", "feature": "admin.ai-models.hugging-face.find-model.link", "relation": "shows", "origin": "auto", "rule": "via screenshot:ai-models/status"}
 {"asset": "video:intro-narrated", "feature": "admin.ai-models.hugging-face.find-model.query", "relation": "shows", "origin": "auto", "rule": "via screenshot:ai-models/status"}
+{"asset": "video:intro-narrated", "feature": "admin.ai-models.hugging-face.find-model.start", "relation": "shows", "origin": "auto", "rule": "via screenshot:ai-models/status"}
 {"asset": "video:intro-narrated", "feature": "admin.ai-models.hugging-face.open-search", "relation": "shows", "origin": "auto", "rule": "via screenshot:ai-models/status"}
 {"asset": "video:intro-narrated", "feature": "admin.ai-models.license-dialog", "relation": "shows", "origin": "auto", "rule": "via screenshot:ai-models/status"}
 {"asset": "video:intro-narrated", "feature": "admin.ai-models.license-dialog.special-terms", "relation": "shows", "origin": "auto", "rule": "via screenshot:ai-models/status"}
@@ -9278,6 +9605,7 @@
 {"asset": "video:intro-narrated", "feature": "home.source-policy", "relation": "shows", "origin": "auto", "rule": "via screenshot:overview/page"}
 {"asset": "video:intro-narrated", "feature": "home.throughput", "relation": "shows", "origin": "auto", "rule": "via screenshot:overview/page"}
 {"asset": "video:intro-narrated", "feature": "layout.degraded-mode-notice", "relation": "shows", "origin": "auto", "rule": "via screenshot:search/page"}
+{"asset": "video:intro-narrated", "feature": "layout.top-bar.resource-indicator.npu", "relation": "shows", "origin": "auto", "rule": "via screenshot:ai-models/status"}
 {"asset": "video:intro-narrated", "feature": "monitoring.system", "relation": "shows", "origin": "auto", "rule": "via screenshot:system-monitor/page"}
 {"asset": "video:intro-narrated", "feature": "monitoring.system.container", "relation": "shows", "origin": "auto", "rule": "via screenshot:system-monitor/page"}
 {"asset": "video:intro-narrated", "feature": "monitoring.system.container.facts", "relation": "shows", "origin": "auto", "rule": "via screenshot:system-monitor/page"}
@@ -9296,11 +9624,15 @@
 {"asset": "video:intro-narrated", "feature": "monitoring.system.disks.volumes-table", "relation": "shows", "origin": "auto", "rule": "via screenshot:system-monitor/page"}
 {"asset": "video:intro-narrated", "feature": "monitoring.system.gpu", "relation": "shows", "origin": "auto", "rule": "via screenshot:system-monitor/page"}
 {"asset": "video:intro-narrated", "feature": "monitoring.system.gpu.card", "relation": "shows", "origin": "auto", "rule": "via screenshot:system-monitor/page"}
-{"asset": "video:intro-narrated", "feature": "monitoring.system.gpu.card.kind", "relation": "shows", "origin": "auto", "rule": "via screenshot:system-monitor/page"}
+{"asset": "video:intro-narrated", "feature": "monitoring.system.gpu.card.chart", "relation": "shows", "origin": "auto", "rule": "via screenshot:system-monitor/page"}
+{"asset": "video:intro-narrated", "feature": "monitoring.system.gpu.card.memory", "relation": "shows", "origin": "auto", "rule": "via screenshot:system-monitor/page"}
 {"asset": "video:intro-narrated", "feature": "monitoring.system.gpu.card.no-utilization", "relation": "shows", "origin": "auto", "rule": "via screenshot:system-monitor/page"}
-{"asset": "video:intro-narrated", "feature": "monitoring.system.gpu.card.trend", "relation": "shows", "origin": "auto", "rule": "via screenshot:system-monitor/page"}
-{"asset": "video:intro-narrated", "feature": "monitoring.system.gpu.chart", "relation": "shows", "origin": "auto", "rule": "via screenshot:system-monitor/page"}
 {"asset": "video:intro-narrated", "feature": "monitoring.system.gpu.driver-hint", "relation": "shows", "origin": "auto", "rule": "via screenshot:system-monitor/page"}
+{"asset": "video:intro-narrated", "feature": "monitoring.system.gpu.more", "relation": "shows", "origin": "auto", "rule": "via screenshot:system-monitor/page"}
+{"asset": "video:intro-narrated", "feature": "monitoring.system.gpu.row", "relation": "shows", "origin": "auto", "rule": "via screenshot:system-monitor/page"}
+{"asset": "video:intro-narrated", "feature": "monitoring.system.gpu.row.toggle", "relation": "shows", "origin": "auto", "rule": "via screenshot:system-monitor/page"}
+{"asset": "video:intro-narrated", "feature": "monitoring.system.gpu.row.trend", "relation": "shows", "origin": "auto", "rule": "via screenshot:system-monitor/page"}
+{"asset": "video:intro-narrated", "feature": "monitoring.system.gpu.sort", "relation": "shows", "origin": "auto", "rule": "via screenshot:system-monitor/page"}
 {"asset": "video:intro-narrated", "feature": "monitoring.system.gpu.unavailable", "relation": "shows", "origin": "auto", "rule": "via screenshot:system-monitor/page"}
 {"asset": "video:intro-narrated", "feature": "monitoring.system.header", "relation": "shows", "origin": "auto", "rule": "via screenshot:system-monitor/page"}
 {"asset": "video:intro-narrated", "feature": "monitoring.system.header.pause", "relation": "shows", "origin": "auto", "rule": "via screenshot:system-monitor/page"}
@@ -9459,6 +9791,8 @@
 {"asset": "video:tutorial-load-chat-model", "feature": "admin.ai-models.hugging-face.find-model.hit.select", "relation": "shows", "origin": "auto", "rule": "records or recreates src/ContextIndex.Web/Components/Pages/Admin/AiModelsPage.razor"}
 {"asset": "video:tutorial-load-chat-model", "feature": "admin.ai-models.hugging-face.find-model.link", "relation": "shows", "origin": "auto", "rule": "records or recreates src/ContextIndex.Web/Components/Pages/Admin/AiModelsPage.razor"}
 {"asset": "video:tutorial-load-chat-model", "feature": "admin.ai-models.hugging-face.find-model.query", "relation": "shows", "origin": "auto", "rule": "records or recreates src/ContextIndex.Web/Components/Pages/Admin/AiModelsPage.razor"}
+{"asset": "video:tutorial-load-chat-model", "feature": "admin.ai-models.hugging-face.find-model.start", "relation": "shows", "origin": "auto", "rule": "records or recreates src/ContextIndex.Web/Components/Pages/Admin/AiModelsPage.razor"}
+{"asset": "video:tutorial-load-chat-model", "feature": "admin.ai-models.hugging-face.find-model.start.suggestion", "relation": "shows", "origin": "auto", "rule": "records or recreates src/ContextIndex.Web/Components/Pages/Admin/AiModelsPage.razor"}
 {"asset": "video:tutorial-load-chat-model", "feature": "admin.ai-models.hugging-face.mirror-only", "relation": "shows", "origin": "auto", "rule": "records or recreates src/ContextIndex.Web/Components/Pages/Admin/AiModelsPage.razor"}
 {"asset": "video:tutorial-load-chat-model", "feature": "admin.ai-models.hugging-face.open-search", "relation": "shows", "origin": "auto", "rule": "records or recreates src/ContextIndex.Web/Components/Pages/Admin/AiModelsPage.razor"}
 {"asset": "video:tutorial-load-chat-model", "feature": "admin.ai-models.license-dialog", "relation": "shows", "origin": "auto", "rule": "records or recreates src/ContextIndex.Web/Components/Pages/Admin/AiModelsPage.razor"}

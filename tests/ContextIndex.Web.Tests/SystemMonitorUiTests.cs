@@ -249,8 +249,8 @@ public sealed class SystemMonitorUiTests : IAsyncDisposable
     public void GpuPanel_shows_engines_memory_npus_or_the_reason()
     {
         var cut = context.Render<GpuPanel>(p => p.Add(c => c.View, View()));
-        var cards = All(cut, "[data-testid=gpu-card]");
-        Assert.Equal(4, cards.Count);
+        var cards = All(cut, "[data-testid=gpu-cards] > [data-testid=gpu-card]");
+        Assert.Equal(3, cards.Count);
         Assert.Contains("3D", cards[0].TextContent, StringComparison.Ordinal);
         Assert.Contains("4.0 GB of 16.0 GB", cards[0].TextContent, StringComparison.Ordinal);
         Assert.Contains("65 °C", cards[0].TextContent, StringComparison.Ordinal);
@@ -272,10 +272,20 @@ public sealed class SystemMonitorUiTests : IAsyncDisposable
     public void GpuPanel_lists_every_vendor_with_kind_vendor_driver_and_devices_without_utilization()
     {
         var cut = context.Render<GpuPanel>(p => p.Add(c => c.View, View()));
-        var cards = All(cut, "[data-testid=gpu-card]");
+        // Busiest first: three cards, the device without figures as a compact row (opened here to see its card).
+        var cards = All(cut, "[data-testid=gpu-cards] > [data-testid=gpu-card]");
+        Assert.Equal(["luid:0x0_0x1", "luid:0x0_0x2", "luid:0x0_0x3"], cards.Select(c => c.GetAttribute("data-ui-key")));
+        var row = One(cut, "[data-testid=gpu-row]");
+        Assert.Equal("accel:accel0", row.GetAttribute("data-ui-key"));
+        Assert.Equal("monitoring.system.gpu.row", row.GetAttribute("data-ui-id"));
+        Assert.Contains("No data", row.QuerySelector("[data-testid=gpu-row-utilization]")!.TextContent, StringComparison.Ordinal);
+        Assert.Equal("NPU · AI accelerator", row.QuerySelector("[data-testid=gpu-kind]")!.TextContent.Trim());
+        Assert.Empty(row.QuerySelectorAll("[data-testid=gpu-card]"));
+        cut.Find("[data-testid=gpu-row-toggle]").Click();
+        Assert.Equal("true", cut.Find("[data-testid=gpu-row-toggle]").GetAttribute("aria-expanded"));
+        cards = All(cut, "[data-testid=gpu-card]");
         Assert.Equal(["discrete", "integrated", "npu", "npu"], cards.Select(c => c.GetAttribute("data-kind")));
         Assert.All(cards, c => Assert.Equal("monitoring.system.gpu.card", c.GetAttribute("data-ui-id")));
-        Assert.Equal(["luid:0x0_0x1", "luid:0x0_0x2", "luid:0x0_0x3", "accel:accel0"], cards.Select(c => c.GetAttribute("data-ui-key")));
         // Kind badge with its explanation, vendor and driver version.
         Assert.Equal(["Discrete GPU", "Integrated GPU", "NPU · AI accelerator", "NPU · AI accelerator"], cards.Select(c => c.QuerySelector("[data-testid=gpu-kind]")!.TextContent.Trim()));
         Assert.Equal("Integrated GPU: part of the processor; it uses the system memory (shared memory).", cards[1].QuerySelector("[data-testid=gpu-kind]")!.GetAttribute("title"));
@@ -292,12 +302,60 @@ public sealed class SystemMonitorUiTests : IAsyncDisposable
         Assert.Equal("monitoring.system.gpu.card.no-utilization", noData.GetAttribute("data-ui-id"));
         Assert.Empty(cards[3].QuerySelectorAll("[data-testid=gpu-utilization]"));
         Assert.Equal("12 %", cards[1].QuerySelector("[data-testid=gpu-utilization]")!.TextContent);
-        // Live: a last-minute trend per device and one chart line per device with figures (by id, not by name).
-        Assert.Equal(3, All(cut, "[data-ui-id='monitoring.system.gpu.card.trend']").Count);
-        Assert.Equal(3, All(cut, "[data-testid=gpu-chart] .ci-linechart-legend li").Count);
+        // Live: every card has its own chart, processing and memory in use (dedicated for the discrete GPU, shared for the integrated one).
+        Assert.Equal(["Processing", "Dedicated memory in use"], Legend(cards[0]));
+        Assert.Equal(["Processing", "Shared memory in use"], Legend(cards[1]));
+        Assert.Equal("monitoring.system.gpu.card.chart", cards[0].QuerySelector("[data-testid=gpu-device-chart]")!.ParentElement!.GetAttribute("data-ui-id"));
+        // Four devices: a sort control (busiest, memory in use, name).
+        Assert.Equal(3, All(cut, "[data-testid=gpu-sort] [role=radio]").Count);
         // The AMD GPU and the NPUs have no power figure: the hint explains where temperature and power come from.
         Assert.Contains("Temperature and power appear where the driver reports them", One(cut, "[data-testid=gpu-driver-hint]").TextContent, StringComparison.Ordinal);
     }
+
+    [Fact]
+    public void GpuPanel_sorts_by_memory_or_name_and_shows_three_devices_without_a_sort()
+    {
+        var cut = context.Render<GpuPanel>(p => p.Add(c => c.View, View()));
+        var sort = cut.FindAll("[data-testid=gpu-sort] [role=radio]");
+        Assert.Equal(["Busiest", "Memory in use", "Name"], sort.Select(b => b.TextContent.Trim()));
+        sort[1].Click();
+        // Memory: discrete 25 % dedicated, integrated 12.5 % shared, NPUs without a size last.
+        Assert.Equal(["luid:0x0_0x1", "luid:0x0_0x2", "luid:0x0_0x3"], All(cut, "[data-testid=gpu-cards] > [data-testid=gpu-card]").Select(c => c.GetAttribute("data-ui-key")));
+        cut.FindAll("[data-testid=gpu-sort] [role=radio]")[2].Click();
+        Assert.Equal(["luid:0x0_0x2", "luid:0x0_0x3", "luid:0x0_0x1"], All(cut, "[data-testid=gpu-cards] > [data-testid=gpu-card]").Select(c => c.GetAttribute("data-ui-key")));
+        Assert.Equal("accel:accel0", One(cut, "[data-testid=gpu-row]").GetAttribute("data-ui-key"));
+
+        var view = View();
+        var three = context.Render<GpuPanel>(p => p.Add(c => c.View, new MonitorView { Current = view.Current with { Gpus = view.Current.Gpus.Take(3).ToList() }, Live = view.Live }));
+        Assert.Equal(3, All(three, "[data-testid=gpu-card]").Count);
+        Assert.Empty(All(three, "[data-testid=gpu-row]"));
+        Assert.Empty(All(three, "[data-testid=gpu-sort]"));
+    }
+
+    [Fact]
+    public void GpuPanel_charts_the_stored_history_of_each_device()
+    {
+        var view = View();
+        var keys = GpuDeviceHistory.Keys(view.Current.Gpus);
+        var at = T0.AddHours(-1);
+        var history = new ContextIndex.Modules.Monitoring.Analytics.ResourceHistory
+        {
+            Range = "1h", From = at, To = T0, ResolutionMinutes = 1, Instance = "test",
+            Series =
+            [
+                new(GpuDeviceHistory.Utilization(keys["luid:0x0_0x1"]), [new(at, 50, 10, 90, 60), new(at.AddMinutes(1), 70, 60, 80, 60)]),
+                new(GpuDeviceHistory.Memory(keys["luid:0x0_0x1"]), [new(at, 20, 20, 25, 60), new(at.AddMinutes(1), 25, 25, 25, 60)]),
+            ],
+        };
+        var cut = context.Render<GpuPanel>(p => p.Add(c => c.View, new MonitorView { Current = view.Current, History = history }));
+        var card = All(cut, "[data-testid=gpu-cards] > [data-testid=gpu-card]")[0];
+        Assert.Equal(["Processing", "Dedicated memory in use"], Legend(card));
+        // A device without stored figures in the range says so instead of an empty chart.
+        Assert.Contains("No stored figures of this device in this range yet.", All(cut, "[data-testid=gpu-cards] > [data-testid=gpu-card]")[1].TextContent, StringComparison.Ordinal);
+    }
+
+    private static string[] Legend(AngleSharp.Dom.IElement card) =>
+        card.QuerySelectorAll("[data-testid=gpu-device-chart] .ci-linechart-legend li").Select(li => li.QuerySelector("span")!.TextContent.Trim()).ToArray();
 
     [Fact]
     public void GpuPanel_shows_an_unknown_vendor_and_type_as_unknown_never_guessed()
@@ -316,6 +374,8 @@ public sealed class SystemMonitorUiTests : IAsyncDisposable
         // No vendor name is invented for an unknown vendor; the device stays listed with the not-available state.
         Assert.Null(card.QuerySelector("[data-testid=gpu-vendor]"));
         Assert.Equal("No utilization data on this system", card.QuerySelector("[data-testid=gpu-no-utilization]")!.TextContent.Trim());
+        // Neither utilization nor memory figures: no chart.
+        Assert.Null(card.QuerySelector("[data-testid=gpu-device-chart]"));
     }
 
     [Theory]
@@ -337,10 +397,12 @@ public sealed class SystemMonitorUiTests : IAsyncDisposable
         var twin = view.Current.Gpus[0] with { Id = "luid:0x0_0x9" };
         var current = view.Current with { Gpus = [view.Current.Gpus[0], twin] };
         var cut = context.Render<GpuPanel>(p => p.Add(c => c.View, new MonitorView { Current = current, Live = [current] }));
-        Assert.Equal(["NVIDIA GeForce (1)", "NVIDIA GeForce (2)"], All(cut, "[data-testid=gpu-chart] .ci-linechart-legend li").Select(li => li.QuerySelector("span")!.TextContent.Trim()));
+        Assert.Equal(["NVIDIA GeForce (1): processing and memory over time", "NVIDIA GeForce (2): processing and memory over time"],
+            All(cut, "[data-testid=gpu-device-chart] caption").Select(c => c.TextContent.Trim()));
 
         CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo("ar");
         var arabic = context.Render<GpuPanel>(p => p.Add(c => c.View, View()));
+        arabic.Find("[data-testid=gpu-row-toggle]").Click();
         var cards = All(arabic, "[data-testid=gpu-card]");
         Assert.Equal("وحدة GPU مدمجة", cards[1].QuerySelector("[data-testid=gpu-kind]")!.TextContent.Trim());
         Assert.Equal("لا تتوفر بيانات الاستخدام على هذا النظام", cards[3].QuerySelector("[data-testid=gpu-no-utilization]")!.TextContent.Trim());

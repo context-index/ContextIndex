@@ -470,6 +470,51 @@ public sealed class GpuDevicesTests : IDisposable
         catch (IOException) { }
     }
 
+    // ---------------------------------------------------------------- Per-device history (System monitor charts over stored ranges)
+
+    [Fact]
+    public void Device_history_keys_survive_a_reboot_and_keep_identical_devices_apart()
+    {
+        GpuMetrics Device(string id, string name, string? pci = null, string? uuid = null, string kind = GpuKinds.Gpu) =>
+            new() { Id = id, Name = name, Source = "test", Kind = kind, Vendor = GpuVendorCodes.Nvidia, PciAddress = pci, Uuid = uuid };
+        var before = GpuDeviceHistory.Keys(
+        [
+            Device("luid:0x0_0x1", "NVIDIA RTX A4000", pci: "0000:01:00.0"), Device("luid:0x0_0x2", "NVIDIA RTX A4000", pci: "0000:02:00.0"),
+            Device("luid:0x0_0x3", "Twin"), Device("luid:0x0_0x4", "Twin"), Device("uuid:abc", "NVIDIA L4", uuid: "ABC"), Device("accel:accel0", "NPU", kind: GpuKinds.Npu),
+        ]);
+        // After a reboot the Windows LUIDs are new: the keys stay (PCI address, UUID, position among identical devices, Linux name).
+        var after = GpuDeviceHistory.Keys(
+        [
+            Device("luid:0x9_0x1", "NVIDIA RTX A4000", pci: "0000:01:00.0"), Device("luid:0x9_0x2", "NVIDIA RTX A4000", pci: "0000:02:00.0"),
+            Device("luid:0x9_0x3", "Twin"), Device("luid:0x9_0x4", "Twin"), Device("uuid:abc", "NVIDIA L4", uuid: "abc"), Device("accel:accel0", "NPU", kind: GpuKinds.Npu),
+        ]);
+        Assert.Equal(before.Values, after.Values);
+        Assert.Equal(6, before.Values.Distinct().Count());
+        Assert.All(before.Values, key => Assert.Matches("^[0-9a-f]{12}$", key));
+        // Never the name or the address in clear text.
+        Assert.All(before.Values, key => Assert.DoesNotContain("0000", key, StringComparison.Ordinal));
+        var metric = GpuDeviceHistory.Utilization(before["luid:0x0_0x1"]);
+        Assert.True(GpuDeviceHistory.IsDeviceMetric(metric));
+        Assert.True(GpuDeviceHistory.IsDeviceMetric(GpuDeviceHistory.Memory(before["luid:0x0_0x1"])));
+        Assert.True(metric.Length <= 64, "The metric name must fit the 64-character column.");
+        Assert.False(GpuDeviceHistory.IsDeviceMetric("gpu.device.ABC.utilization_percent"));
+        Assert.False(GpuDeviceHistory.IsDeviceMetric("gpu.device.0123456789ab.temperature"));
+    }
+
+    [Fact]
+    public void The_memory_figure_is_dedicated_for_discrete_gpus_and_shared_for_integrated_gpus_and_npus()
+    {
+        var discrete = new GpuMetrics { Name = "d", Source = "t", DeviceType = GpuDeviceTypes.Discrete, MemoryUsedBytes = 4L << 30, MemoryTotalBytes = 16L << 30,
+            SharedMemoryUsedBytes = 1L << 30, SharedMemoryTotalBytes = 8L << 30 };
+        Assert.Equal((25.0, 4L << 30, 16L << 30, false), GpuDeviceHistory.MemoryFigure(discrete));
+        var integrated = discrete with { DeviceType = GpuDeviceTypes.Integrated, MemoryUsedBytes = 233_472, MemoryTotalBytes = 302_563_328 };
+        Assert.Equal((12.5, 1L << 30, 8L << 30, true), GpuDeviceHistory.MemoryFigure(integrated));
+        // Only the other figure is reported: that one; neither has a size: none.
+        Assert.Equal(true, GpuDeviceHistory.MemoryFigure(discrete with { MemoryTotalBytes = null })?.Shared);
+        Assert.Equal(false, GpuDeviceHistory.MemoryFigure(integrated with { SharedMemoryTotalBytes = null })?.Shared);
+        Assert.Null(GpuDeviceHistory.MemoryFigure(new GpuMetrics { Name = "n", Source = "t", Kind = GpuKinds.Npu, DeviceType = GpuDeviceTypes.Npu, SharedMemoryUsedBytes = 1 }));
+    }
+
     private sealed class FakeAdapters(IReadOnlyList<WindowsAdapterInfo> adapters) : IWindowsAdapters
     {
         public Dictionary<string, WindowsAdapterInfo> Extra { get; } = new(StringComparer.Ordinal);
