@@ -4849,7 +4849,9 @@
   <data name="UnlockUser" xml:space="preserve"><value>Desbloquear</value></data>
   <data name="UnlockNamed" xml:space="preserve"><value>Desbloquear {0}</value></data>
   <data name="UserUnlocked" xml:space="preserve"><value>{0} foi desbloqueado e pode voltar a iniciar sessão.</value></data>
-  <data name="CliOnPathHint" xml:space="preserve"><value>Não foi encontrada nenhuma CLI junto deste servidor, pelo que os comandos chamam contextindex a partir do PATH. Instale a CLI como ferramenta .NET (os pacotes ContextIndex.Cli da versão, consulte DEPLOYMENT.md) ou substitua contextindex pelo caminho de cli/contextindex do arquivo da versão.</value></data>
+  <data name="CliOnPathHint" xml:space="preserve"><value>Não foi encontrada nenhuma CLI junto deste servidor, pelo que os comandos chamam contextindex a partir do PATH. O comando tem de estar no PATH do seu terminal e do seu agente de programação: instale a CLI como ferramenta .NET ou adicione ao PATH a pasta cli do arquivo da versão.</value></data>
+  <data name="CliPathHint" xml:space="preserve"><value>Os agentes de programação iniciam a CLI por este caminho completo. Para escrever contextindex num terminal, adicione a pasta da CLI ao PATH.</value></data>
+  <data name="CliInstallDocsLink" xml:space="preserve"><value>Instalar a CLI</value></data>
   <data name="Svc_PgTooManyClients" xml:space="preserve"><value>O servidor {0} não aceita mais ligações: foi atingido o limite de ligações do servidor (max_connections) ou desta função (CONNECTION LIMIT). Feche as ligações inativas ou aumente o limite e teste novamente.</value></data>
   <data name="Svc_PgNotAcceptingConnections" xml:space="preserve"><value>O servidor {0} não aceita ligações neste momento (está a iniciar, a encerrar ou em recuperação). Teste novamente dentro de instantes.</value></data>
   <data name="Svc_PgCannotConnect" xml:space="preserve"><value>Não foi possível ligar a {0}. Verifique o nome do anfitrião, a porta, a firewall e se o PostgreSQL está à escuta neste endereço.</value></data>

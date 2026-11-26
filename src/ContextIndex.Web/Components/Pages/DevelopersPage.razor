@@ -39,10 +39,23 @@
                                 <h3>@L["StepUseCli"]</h3>
                                 <p class="ci-small ci-text-2">@L["StepUseCliHint"]</p>
                                 <CodeBlock Code="@CliCommand" Language="shell" Title="@L["CliLocation"]" TestId="cli-command" />
-                                @if (bundledCli is null)
-                                {
-                                    <p class="ci-help" data-testid="cli-on-path">@L["CliOnPathHint"]</p>
-                                }
+                                @* The plain command contextindex works only with the CLI on the PATH (the user's terminal and the agent's process):
+                                   the hint says so and links to "Installing the CLI" of the docs site (when a documentation address is set). *@
+                                <p class="ci-help" data-testid="cli-path-hint" data-ui-id="developers.local.cli-path-hint">
+                                    @if (bundledCli is null)
+                                    {
+                                        <span data-testid="cli-on-path">@L["CliOnPathHint"]</span>
+                                    }
+                                    else
+                                    {
+                                        <span>@L["CliPathHint"]</span>
+                                    }
+                                    @if (CliInstallDocs is { } docs)
+                                    {
+                                        @(" ")<a href="@docs" target="_blank" rel="noopener noreferrer" class="ci-link" data-testid="cli-install-docs"
+                                           aria-label="@($"{L["CliInstallDocsLink"]} {L["ChatOpensInNewTab"]}")">@L["CliInstallDocsLink"]</a>
+                                    }
+                                </p>
                             </div>
                         </li>
                         <li>
@@ -256,6 +269,10 @@
 
     /// <summary>The CLI installed with the web host (next to it, or the release archive's cli/ folder), else <c>contextindex</c> on the PATH.</summary>
     private string CliCommand => bundledCli ?? CliLocator.PathCommand;
+
+    /// <summary>"Installing the CLI" on the documentation site in the UI language, or null without a documentation address.</summary>
+    private string? CliInstallDocs =>
+        DocumentationLinks.ForPage(Options.Documentation.BaseUrl, DocumentationLinks.CliInstallPage, System.Globalization.CultureInfo.CurrentUICulture);
 
     private static string Quote(string value) => value.Contains(' ', StringComparison.Ordinal) ? $"\"{value}\"" : value;
 

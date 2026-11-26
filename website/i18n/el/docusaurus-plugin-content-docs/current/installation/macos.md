@@ -75,6 +75,9 @@ ln -sf ~/Applications/ContextIndex/contextindex-<version>-osx-arm64/cli/contexti
 contextindex info
 ```
 
+Περισσότερες πληροφορίες, μεταξύ άλλων για εφαρμογές που εκκινούνται από το Dock και για το σφάλμα *command not found*:
+[Εγκατάσταση του CLI](../cli/install.md#macos).
+
 ## 4. Εκκίνηση κατά τη σύνδεση (launchd) {#4-start-at-login-launchd}
 
 Το ContextIndex δεν διαθέτει στοιχείο στη γραμμή μενού ούτε δικό του στοιχείο σύνδεσης. Ένας πράκτορας εκκίνησης το εκκινεί όταν συνδέεστε και το επανεκκινεί αν σταματήσει.

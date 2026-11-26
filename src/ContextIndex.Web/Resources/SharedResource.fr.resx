@@ -4849,7 +4849,9 @@
   <data name="UnlockUser" xml:space="preserve"><value>Déverrouiller</value></data>
   <data name="UnlockNamed" xml:space="preserve"><value>Déverrouiller {0}</value></data>
   <data name="UserUnlocked" xml:space="preserve"><value>{0} a été déverrouillé et peut se reconnecter.</value></data>
-  <data name="CliOnPathHint" xml:space="preserve"><value>Aucune CLI n'a été trouvée à côté de ce serveur ; les commandes appellent donc contextindex depuis le PATH. Installez la CLI comme outil .NET (les paquets ContextIndex.Cli de la version, voir DEPLOYMENT.md) ou remplacez contextindex par le chemin de cli/contextindex de l'archive de la version.</value></data>
+  <data name="CliOnPathHint" xml:space="preserve"><value>Aucune CLI n'a été trouvée à côté de ce serveur ; les commandes appellent donc contextindex depuis le PATH. La commande doit se trouver dans le PATH de votre terminal et de votre agent de programmation : installez la CLI comme outil .NET ou ajoutez au PATH le dossier cli de l'archive de la version.</value></data>
+  <data name="CliPathHint" xml:space="preserve"><value>Les agents de programmation lancent la CLI par ce chemin complet. Pour saisir contextindex dans un terminal, ajoutez le dossier de la CLI au PATH.</value></data>
+  <data name="CliInstallDocsLink" xml:space="preserve"><value>Installer la CLI</value></data>
   <data name="Svc_PgTooManyClients" xml:space="preserve"><value>Le serveur {0} n'accepte plus de connexion : la limite de connexions du serveur (max_connections) ou de ce rôle (CONNECTION LIMIT) est atteinte. Fermez les connexions inactives ou augmentez la limite, puis testez à nouveau.</value></data>
   <data name="Svc_PgNotAcceptingConnections" xml:space="preserve"><value>Le serveur {0} n'accepte pas de connexions pour le moment (il démarre, s'arrête ou est en récupération). Testez à nouveau dans un instant.</value></data>
   <data name="Svc_PgCannotConnect" xml:space="preserve"><value>Impossible de se connecter à {0}. Vérifiez le nom d'hôte, le port, le pare-feu et que PostgreSQL écoute sur cette adresse.</value></data>

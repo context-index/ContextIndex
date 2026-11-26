@@ -82,7 +82,8 @@ platforms (for example `win-arm64` or Alpine/musl) have no tool package; use the
 :::tip[Put it on the PATH]
 
 Coding agents start `contextindex mcp` themselves. Either give them the full path of the executable, or add the `cli` folder of the
-installation to the `PATH`, so that the plain command `contextindex` works in every shell.
+installation to the `PATH`, so that the plain command `contextindex` works in every shell. [Installing the CLI](./install.md) shows how
+on Windows, Linux, macOS and in Docker, and what to do when the command is *not recognized*.
 
 :::
 

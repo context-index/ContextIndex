@@ -4849,7 +4849,9 @@
   <data name="UnlockUser" xml:space="preserve"><value>Desbloquear</value></data>
   <data name="UnlockNamed" xml:space="preserve"><value>Desbloquear a {0}</value></data>
   <data name="UserUnlocked" xml:space="preserve"><value>{0} se ha desbloqueado y puede volver a iniciar sesión.</value></data>
-  <data name="CliOnPathHint" xml:space="preserve"><value>No se encontró ninguna CLI junto a este servidor, por lo que los comandos llaman a contextindex desde el PATH. Instale la CLI como herramienta de .NET (los paquetes ContextIndex.Cli de la versión, consulte DEPLOYMENT.md) o sustituya contextindex por la ruta de cli/contextindex del archivo de la versión.</value></data>
+  <data name="CliOnPathHint" xml:space="preserve"><value>No se encontró ninguna CLI junto a este servidor, por lo que los comandos llaman a contextindex desde el PATH. El comando debe estar en el PATH de su terminal y de su agente de programación: instale la CLI como herramienta de .NET o añada al PATH la carpeta cli del archivo de la versión.</value></data>
+  <data name="CliPathHint" xml:space="preserve"><value>Los agentes de programación inician la CLI con esta ruta completa. Para escribir contextindex en un terminal, añada la carpeta de la CLI al PATH.</value></data>
+  <data name="CliInstallDocsLink" xml:space="preserve"><value>Instalar la CLI</value></data>
   <data name="Svc_PgTooManyClients" xml:space="preserve"><value>El servidor {0} no acepta más conexiones: se ha alcanzado el límite de conexiones del servidor (max_connections) o de este rol (CONNECTION LIMIT). Cierre las conexiones inactivas o aumente el límite y vuelva a probar.</value></data>
   <data name="Svc_PgNotAcceptingConnections" xml:space="preserve"><value>El servidor {0} no acepta conexiones en este momento (se está iniciando, deteniendo o recuperando). Vuelva a probar en breve.</value></data>
   <data name="Svc_PgCannotConnect" xml:space="preserve"><value>No se pudo conectar con {0}. Compruebe el nombre de host, el puerto, el firewall y que PostgreSQL escuche en esta dirección.</value></data>

@@ -1505,6 +1505,7 @@
 {"asset": "screenshot:developers/http-api", "feature": "developers.http-api", "relation": "shows", "origin": "auto", "rule": "string HttpApiTitle"}
 {"asset": "screenshot:developers/http-api", "feature": "developers.local", "relation": "shows", "origin": "auto", "rule": "string LocalStdioTab"}
 {"asset": "screenshot:developers/http-api", "feature": "developers.local.cli-command", "relation": "shows", "origin": "auto", "rule": "string CliLocation"}
+{"asset": "screenshot:developers/http-api", "feature": "developers.local.cli-path-hint", "relation": "shows", "origin": "auto", "rule": "string CliPathHint"}
 {"asset": "screenshot:developers/http-api", "feature": "developers.local.client", "relation": "shows", "origin": "auto", "rule": "string Client"}
 {"asset": "screenshot:developers/http-api", "feature": "developers.local.config", "relation": "shows", "origin": "auto", "rule": "string StepRegisterServer"}
 {"asset": "screenshot:developers/http-api", "feature": "developers.read-only-badge", "relation": "shows", "origin": "auto", "rule": "string AllToolsReadOnly"}
@@ -1518,6 +1519,7 @@
 {"asset": "screenshot:developers/local", "feature": "developers.http-api", "relation": "shows", "origin": "auto", "rule": "string HttpApiTitle"}
 {"asset": "screenshot:developers/local", "feature": "developers.local", "relation": "shows", "origin": "auto", "rule": "string LocalStdioTab"}
 {"asset": "screenshot:developers/local", "feature": "developers.local.cli-command", "relation": "shows", "origin": "auto", "rule": "string CliLocation"}
+{"asset": "screenshot:developers/local", "feature": "developers.local.cli-path-hint", "relation": "shows", "origin": "auto", "rule": "string CliPathHint"}
 {"asset": "screenshot:developers/local", "feature": "developers.local.client", "relation": "shows", "origin": "auto", "rule": "string Client"}
 {"asset": "screenshot:developers/local", "feature": "developers.local.config", "relation": "shows", "origin": "auto", "rule": "string StepRegisterServer"}
 {"asset": "screenshot:developers/local", "feature": "developers.read-only-badge", "relation": "shows", "origin": "auto", "rule": "string AllToolsReadOnly"}
@@ -1531,6 +1533,7 @@
 {"asset": "screenshot:developers/page", "feature": "developers.http-api", "relation": "shows", "origin": "auto", "rule": "string HttpApiTitle"}
 {"asset": "screenshot:developers/page", "feature": "developers.local", "relation": "shows", "origin": "auto", "rule": "string LocalStdioTab"}
 {"asset": "screenshot:developers/page", "feature": "developers.local.cli-command", "relation": "shows", "origin": "auto", "rule": "string CliLocation"}
+{"asset": "screenshot:developers/page", "feature": "developers.local.cli-path-hint", "relation": "shows", "origin": "auto", "rule": "string CliPathHint"}
 {"asset": "screenshot:developers/page", "feature": "developers.local.client", "relation": "shows", "origin": "auto", "rule": "string Client"}
 {"asset": "screenshot:developers/page", "feature": "developers.local.config", "relation": "shows", "origin": "auto", "rule": "string StepRegisterServer"}
 {"asset": "screenshot:developers/page", "feature": "developers.read-only-badge", "relation": "shows", "origin": "auto", "rule": "string AllToolsReadOnly"}
@@ -1544,6 +1547,7 @@
 {"asset": "screenshot:developers/remote", "feature": "developers.http-api", "relation": "shows", "origin": "auto", "rule": "string HttpApiTitle"}
 {"asset": "screenshot:developers/remote", "feature": "developers.local", "relation": "shows", "origin": "auto", "rule": "string LocalStdioTab"}
 {"asset": "screenshot:developers/remote", "feature": "developers.local.cli-command", "relation": "shows", "origin": "auto", "rule": "string CliLocation"}
+{"asset": "screenshot:developers/remote", "feature": "developers.local.cli-path-hint", "relation": "shows", "origin": "auto", "rule": "string CliPathHint"}
 {"asset": "screenshot:developers/remote", "feature": "developers.local.client", "relation": "shows", "origin": "auto", "rule": "string Client"}
 {"asset": "screenshot:developers/remote", "feature": "developers.local.config", "relation": "shows", "origin": "auto", "rule": "string StepRegisterServer"}
 {"asset": "screenshot:developers/remote", "feature": "developers.read-only-badge", "relation": "shows", "origin": "auto", "rule": "string AllToolsReadOnly"}
@@ -7248,6 +7252,7 @@
 {"asset": "video:intro-animated", "feature": "developers.http-api", "relation": "shows", "origin": "auto", "rule": "via screenshot:developers/page"}
 {"asset": "video:intro-animated", "feature": "developers.local", "relation": "shows", "origin": "auto", "rule": "via screenshot:developers/page"}
 {"asset": "video:intro-animated", "feature": "developers.local.cli-command", "relation": "shows", "origin": "auto", "rule": "via screenshot:developers/page"}
+{"asset": "video:intro-animated", "feature": "developers.local.cli-path-hint", "relation": "shows", "origin": "auto", "rule": "via screenshot:developers/page"}
 {"asset": "video:intro-animated", "feature": "developers.local.client", "relation": "shows", "origin": "auto", "rule": "via screenshot:developers/page"}
 {"asset": "video:intro-animated", "feature": "developers.local.config", "relation": "shows", "origin": "auto", "rule": "via screenshot:developers/page"}
 {"asset": "video:intro-animated", "feature": "developers.read-only-badge", "relation": "shows", "origin": "auto", "rule": "via screenshot:developers/page"}
@@ -7698,6 +7703,7 @@
 {"asset": "video:intro-footage", "feature": "developers.http-api", "relation": "shows", "origin": "auto", "rule": "records or recreates src/ContextIndex.Web/Components/Pages/DevelopersPage.razor"}
 {"asset": "video:intro-footage", "feature": "developers.local", "relation": "shows", "origin": "auto", "rule": "records or recreates src/ContextIndex.Web/Components/Pages/DevelopersPage.razor"}
 {"asset": "video:intro-footage", "feature": "developers.local.cli-command", "relation": "shows", "origin": "auto", "rule": "records or recreates src/ContextIndex.Web/Components/Pages/DevelopersPage.razor"}
+{"asset": "video:intro-footage", "feature": "developers.local.cli-path-hint", "relation": "shows", "origin": "auto", "rule": "records or recreates src/ContextIndex.Web/Components/Pages/DevelopersPage.razor"}
 {"asset": "video:intro-footage", "feature": "developers.local.client", "relation": "shows", "origin": "auto", "rule": "records or recreates src/ContextIndex.Web/Components/Pages/DevelopersPage.razor"}
 {"asset": "video:intro-footage", "feature": "developers.local.config", "relation": "shows", "origin": "auto", "rule": "records or recreates src/ContextIndex.Web/Components/Pages/DevelopersPage.razor"}
 {"asset": "video:intro-footage", "feature": "developers.read-only-badge", "relation": "shows", "origin": "auto", "rule": "records or recreates src/ContextIndex.Web/Components/Pages/DevelopersPage.razor"}

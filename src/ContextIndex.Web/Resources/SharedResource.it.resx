@@ -4849,7 +4849,9 @@
   <data name="UnlockUser" xml:space="preserve"><value>Sblocca</value></data>
   <data name="UnlockNamed" xml:space="preserve"><value>Sblocca {0}</value></data>
   <data name="UserUnlocked" xml:space="preserve"><value>{0} è stato sbloccato e può accedere di nuovo.</value></data>
-  <data name="CliOnPathHint" xml:space="preserve"><value>Accanto a questo server non è stata trovata alcuna CLI, quindi i comandi richiamano contextindex dal PATH. Installare la CLI come strumento .NET (i pacchetti ContextIndex.Cli della release, vedere DEPLOYMENT.md) oppure sostituire contextindex con il percorso di cli/contextindex dall'archivio della release.</value></data>
+  <data name="CliOnPathHint" xml:space="preserve"><value>Accanto a questo server non è stata trovata alcuna CLI, quindi i comandi richiamano contextindex dal PATH. Il comando deve trovarsi nel PATH del terminale e dell'agente di programmazione: installare la CLI come strumento .NET oppure aggiungere al PATH la cartella cli dell'archivio della release.</value></data>
+  <data name="CliPathHint" xml:space="preserve"><value>Gli agenti di programmazione avviano la CLI con questo percorso completo. Per digitare contextindex in un terminale, aggiungere al PATH la cartella della CLI.</value></data>
+  <data name="CliInstallDocsLink" xml:space="preserve"><value>Installare la CLI</value></data>
   <data name="Svc_PgTooManyClients" xml:space="preserve"><value>Il server {0} non accetta altre connessioni: è stato raggiunto il limite di connessioni del server (max_connections) o di questo ruolo (CONNECTION LIMIT). Chiudere le connessioni inattive o aumentare il limite, quindi ripetere il test.</value></data>
   <data name="Svc_PgNotAcceptingConnections" xml:space="preserve"><value>Il server {0} al momento non accetta connessioni (è in avvio, in arresto o in ripristino). Ripetere il test tra poco.</value></data>
   <data name="Svc_PgCannotConnect" xml:space="preserve"><value>Impossibile connettersi a {0}. Verificare nome host, porta, firewall e che PostgreSQL sia in ascolto su questo indirizzo.</value></data>

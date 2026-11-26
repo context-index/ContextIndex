@@ -835,10 +835,10 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | `deployment/central-policy` | all | outdated | changed: code |
 | `deployment/central-system` | all | outdated | changed: code |
 | `developers/credentials` | all | outdated | changed: code |
-| `developers/http-api` | all | outdated | changed: code |
-| `developers/local` | all | outdated | changed: code |
+| `developers/http-api` | all | outdated | changed: code, text |
+| `developers/local` | all | outdated | changed: code, text |
 | `developers/page` | all | outdated | changed: code, style, text |
-| `developers/remote` | all | outdated | changed: code |
+| `developers/remote` | all | outdated | changed: code, text |
 | `diagnostics/page` | all | outdated | changed: code, style, text |
 | `embeddings/catalog-compatibility` | all | outdated | changed: code, style, text |
 | `embeddings/change-model` | all | outdated | changed: code, style |

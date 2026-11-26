@@ -75,6 +75,8 @@ ln -sf ~/Applications/ContextIndex/contextindex-<version>-osx-arm64/cli/contexti
 contextindex info
 ```
 
+Altri dettagli, anche per le app avviate dal Dock e per *command not found*: [Installare la CLI](../cli/install.md#macos).
+
 ## 4. Avvia all'accesso (launchd) {#4-start-at-login-launchd}
 
 ContextIndex non ha un elemento nella barra dei menu né un proprio elemento di login. Un agente launchd lo avvia quando accedi e lo riavvia se si arresta.

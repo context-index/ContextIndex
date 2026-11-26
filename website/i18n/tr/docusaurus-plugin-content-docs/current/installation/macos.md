@@ -75,6 +75,8 @@ ln -sf ~/Applications/ContextIndex/contextindex-<version>-osx-arm64/cli/contexti
 contextindex info
 ```
 
+Dock'tan başlatılan uygulamalar ve *command not found* hatası dahil daha fazla bilgi: [CLI'yi kurma](../cli/install.md#macos).
+
 ## 4. Oturum açıldığında başlatın (launchd) {#4-start-at-login-launchd}
 
 ContextIndex'in menü çubuğunda bir öğesi ve kendine ait bir oturum açma öğesi yoktur. Bir başlatma aracısı, oturum açtığınızda uygulamayı başlatır ve durursa yeniden başlatır.

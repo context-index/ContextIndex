@@ -82,7 +82,8 @@ plataformas (por exemplo, `win-arm64` ou Alpine/musl) não têm pacote de ferram
 :::tip[Adicione ao PATH]
 
 Os agentes de programação iniciam `contextindex mcp` por si próprios. Forneça-lhes o caminho completo do executável ou adicione a pasta `cli` da
-instalação ao `PATH`, para que o comando simples `contextindex` funcione em qualquer shell.
+instalação ao `PATH`, para que o comando simples `contextindex` funcione em qualquer shell. [Instalar a CLI](./install.md) mostra como fazê-lo
+no Windows, Linux, macOS e em Docker, e o que fazer quando o comando *não é reconhecido*.
 
 :::
 
