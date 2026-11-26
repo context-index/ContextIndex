@@ -62,6 +62,7 @@ public static class NotificationCatalog
         new(NotificationEventTypes.StorageChangeFailed, NotificationGroups.System, NotificationSeverity.Warning, true, InAppEmail, ScopeProject),
         new(NotificationEventTypes.LargeSqliteProject, NotificationGroups.System, NotificationSeverity.Info, true, InApp, ScopeProject),
         new(NotificationEventTypes.DatabaseConnectorCheckFailed, NotificationGroups.System, NotificationSeverity.Warning, true, InAppEmail, ScopeSystem),
+        new(NotificationEventTypes.StorageCleanupNeeded, NotificationGroups.System, NotificationSeverity.Warning, true, InAppEmail, ScopeSystem),
         new(NotificationEventTypes.IndexingFailed, NotificationGroups.System, NotificationSeverity.Critical, false, InAppEmail, ScopeProject),
         new(NotificationEventTypes.IndexingFileErrors, NotificationGroups.System, NotificationSeverity.Warning, false, InApp, ScopeProject),
         new(NotificationEventTypes.IndexStale, NotificationGroups.System, NotificationSeverity.Warning, false, InApp, ScopeProject),

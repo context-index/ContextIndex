@@ -1,0 +1,48 @@
+using Microsoft.EntityFrameworkCore.Migrations;
+
+#nullable disable
+
+namespace ContextIndex.Infrastructure.Sqlite.Migrations;
+
+/// <inheritdoc />
+public partial class _20261126164032_ProjectDeletions : Migration
+{
+    /// <inheritdoc />
+    protected override void Up(MigrationBuilder migrationBuilder)
+    {
+        migrationBuilder.CreateTable(
+            name: "ci_project_deletions",
+            columns: table => new
+            {
+                ProjectId = table.Column<string>(type: "TEXT", maxLength: 63, nullable: false),
+                ProjectName = table.Column<string>(type: "TEXT", maxLength: 120, nullable: false),
+                State = table.Column<string>(type: "TEXT", maxLength: 16, nullable: false),
+                RequestedAt = table.Column<long>(type: "INTEGER", nullable: false),
+                RequestedBy = table.Column<string>(type: "TEXT", maxLength: 256, nullable: false),
+                RequestedById = table.Column<string>(type: "TEXT", maxLength: 450, nullable: true),
+                RequestedChannel = table.Column<string>(type: "TEXT", maxLength: 16, nullable: true),
+                RequestedCredential = table.Column<string>(type: "TEXT", maxLength: 200, nullable: true),
+                Attempts = table.Column<int>(type: "INTEGER", nullable: false),
+                StartedAt = table.Column<long>(type: "INTEGER", nullable: true),
+                CompletedAt = table.Column<long>(type: "INTEGER", nullable: true),
+                Error = table.Column<string>(type: "TEXT", maxLength: 2000, nullable: true),
+                Summary = table.Column<string>(type: "TEXT", maxLength: 4000, nullable: true)
+            },
+            constraints: table =>
+            {
+                table.PrimaryKey("PK_ci_project_deletions", x => x.ProjectId);
+            });
+
+        migrationBuilder.CreateIndex(
+            name: "IX_ci_project_deletions_State",
+            table: "ci_project_deletions",
+            column: "State");
+    }
+
+    /// <inheritdoc />
+    protected override void Down(MigrationBuilder migrationBuilder)
+    {
+        migrationBuilder.DropTable(
+            name: "ci_project_deletions");
+    }
+}

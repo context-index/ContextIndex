@@ -4,6 +4,7 @@ using ContextIndex.Modules.Knowledge.Graph;
 using ContextIndex.Modules.Projects;
 using ContextIndex.Web.Security;
 using Microsoft.AspNetCore.Components;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Localization;
 using ContextIndex.Web.Components.UI;
 
@@ -155,6 +156,36 @@ public abstract class AppComponentBase : CultureAwareComponentBase, IDisposable
     /// Runs work with injected (singleton) services off the circuit's dispatcher, like <see cref="WithServicesAsync{T}"/>.
     /// </summary>
     protected Task<T> InBackgroundAsync<T>(Func<CancellationToken, Task<T>> work) => CircuitWork.RunAsync(work, Aborted);
+
+    /// <summary>How long a page waits for a project deletion before it reports that the deletion continues in the background.</summary>
+    protected static readonly TimeSpan ProjectDeletionWait = TimeSpan.FromSeconds(20);
+
+    /// <summary>
+    /// Deletes a project (the deletion runs in the background and is never stopped by leaving the page) and reports the outcome: deleted,
+    /// still running (it continues on the server) or failed with the reason. True when the project is gone or being deleted.
+    /// </summary>
+    protected async Task<bool> DeleteProjectAsync(string projectId, string name)
+    {
+        Modules.Projects.ProjectDeletionStatus? status = null;
+        if (!await TryAsync(async () =>
+            {
+                var scope = await GetScopeAsync();
+                status = await WithServicesAsync((sp, ct) => sp.GetRequiredService<Modules.Projects.ProjectService>().DeleteAndWaitAsync(scope, projectId, ProjectDeletionWait, ct));
+            }) || status is null)
+            return false;
+        switch (status.State)
+        {
+            case Modules.Projects.ProjectDeletionStates.Completed:
+                Toast.Success(L["ProjectDeleted", name]);
+                return true;
+            case Modules.Projects.ProjectDeletionStates.Failed:
+                Toast.Error(L["ProjectDeletionFailedToast", name, L.Localize(status.Error ?? "")]);
+                return true;
+            default:
+                Toast.Info(L["ProjectDeletionContinues", name]);
+                return true;
+        }
+    }
 
     /// <summary>
     /// Executes <paramref name="action"/> and reports failures as toasts. Validation errors are also stored per field

@@ -182,8 +182,7 @@ else if (projects is not null)
     {
         var confirmed = await Confirm.AskAsync(L["DeleteProject"], L["DeleteProjectConfirm", project.Name], L["Delete"], L["Cancel"]);
         if (!confirmed) return;
-        if (await TryAsync(() => ExecuteAsync((sp, scope, ct) => sp.Get<ProjectService>().DeleteAsync(scope, project.Id, ct)), L["ProjectDeleted", project.Name]))
-            await LoadAsync();
+        if (await DeleteProjectAsync(project.Id, project.Name)) await LoadAsync();
     }
 
     private void OnProgress(IndexProgress _) => InvokeAsync(StateHasChanged);

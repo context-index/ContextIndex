@@ -57,6 +57,8 @@ La lista sigue la indexación en tiempo real y se vuelve a cargar cuando termina
 datos de índice? Los archivos de código fuente originales y los repositorios nunca se tocan.</span> y confirma <span class="ci-ui">Proyecto «…» eliminado.
 Los archivos de código fuente no se han tocado.</span> **Indexar ahora** confirma <span class="ci-ui">Indexación de … en cola.</span>
 
+La eliminación se ejecuta en el servidor y también quita las bases de datos del proyecto; salir de la página no la detiene. Si tarda más de 20 segundos, el aviso indica <span class="ci-ui">El proyecto «…» se está eliminando en segundo plano. Ya no aparece en las listas y la eliminación termina en el servidor aunque salga de esta página.</span> Una eliminación fallida aparece con su motivo en [Limpieza del almacenamiento](../administration/database-connections#storage-cleanup), donde se puede reintentar.
+
 Los lectores sin ningún proyecto ven <span class="ci-ui">Aún no hay proyectos.</span> y <span class="ci-msg">Pida a un administrador que le conceda
 acceso a un proyecto.</span>
 

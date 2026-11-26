@@ -147,7 +147,7 @@ PostgreSQL seçildiğinde önce bağlantı test edilir. Proje sihirbazı yine de
   alt="Sağlayıcı, durum, dosya, oluşturulma zamanı ve veritabanı durumuyla birlikte proje veritabanlarının listesi"
 />
 
-<span class="ci-ui">Etkin veritabanları ve bir değişiklik veya proje silme işleminden sonra saklanan veritabanları.</span>
+<span class="ci-ui">Etkin veritabanları ve bir veritabanı değişikliğinden sonra saklanan veritabanları.</span>
 
 | Sütun | İçerik |
 |---|---|
@@ -160,6 +160,38 @@ PostgreSQL seçildiğinde önce bağlantı test edilir. Proje sihirbazı yine de
 
 Proje yoksa: <span class="ci-ui">Henüz proje veritabanı yok.</span> Bir proje, kendi sayfasındaki *Veritabanını değiştir* ile
 başka bir veritabanına taşınır ([Projeler](../user-guide/projects)).
+
+## Depolama temizliği {#storage-cleanup}
+
+<span class="ci-ui">Proje silme işlemlerinden kalanlar: tamamlanmamış silme işlemleri ve projesi olmayan proje veritabanları. Yalnızca bu kurulumun oluşturduğu veritabanları listelenir.</span>
+
+Bir projeyi silmek sunucuda arka planda çalışır: projenin dizinleme çalıştırmalarını iptal eder, veritabanlarını (`-wal`, `-shm` ve
+`.schema.lock` dosyalarıyla birlikte SQLite dosyasını ya da PostgreSQL veritabanını), ardından projeyi ve izinlerini kaldırır. Sayfayı
+kapatmak, kopan bir bağlantı veya beklemeyi bırakan bir CLI bu işlemi asla yarıda kesmez; sunucu durursa işlem bir sonraki başlangıçta
+sürdürülür. İşlem sürerken proje gizlidir, değiştirilemez veya dizinlenemez ve kimliği yeni bir proje için kullanılamaz. Kullanımdan
+kaldırılan veritabanları yalnızca bir veritabanı değişikliğinden sonra saklanır.
+
+| Bölüm | İçerik |
+|---|---|
+| <span class="ci-ui">Tamamlanmamış silme işlemleri</span> | Proje, durum (<span class="ci-ui">Bekliyor</span>, <span class="ci-ui">Sürüyor</span>, nedeniyle birlikte <span class="ci-ui">Başarısız</span>), kimin ne zaman istediği. <span class="ci-ui">Silmeyi yeniden dene</span> projeyi yeniden siler. |
+| <span class="ci-ui">Sahipsiz veritabanları</span> | Projesi artık olmayan veritabanları (önceki bir sürümde yarıda kalan bir silme işleminden kalan) ve bu kuruluma ait olup hiçbir projenin kullanmadığı SQLite dosyaları veya PostgreSQL veritabanları. Bunları seçin ve <span class="ci-ui">Seçilenleri kaldır</span> düğmesine basın; onay, kaldırılacakları listeler. Her kaldırma denetim kaydına yazılır (`project.storage.orphan-removed`). |
+
+Bir dosya veya veritabanı yalnızca adı, ContextIndex'in projelerinden biri için ürettiği adla tam olarak aynıysa bu kuruluma ait sayılır
+(ad, kurulum kimliğinin bir karmasını içerir). Başka kurulumların veya programların dosyaları asla listelenmez ya da kaldırılmaz, yalnızca
+sayılır. Son 10 dakikada yazılan dosyalar listelenmez (o sırada bir proje oluşturuluyor olabilir).
+
+Sunucu her başlangıçta tamamlanmamış silme işlemlerini sürdürür ve kalıntıları arar; bulursa yöneticiler *Sahipsiz proje veritabanlarının
+temizlenmesi gerekiyor* (`storage.cleanup_needed`) bildirimini alır; bildirim temizlikten sonra kendiliğinden kapanır.
+
+Aynısı komut satırından: `contextindex storage orphans` ve `contextindex storage orphans-remove <key> … | --all` (veri dizininde yerel
+mod veya `--server` ile uzaktan); `contextindex projects deletion <id>` bir silme işleminin durumunu gösterir. HTTP API:
+`GET /api/v1/admin/storage/orphans`, `POST /api/v1/admin/storage/orphans/remove`, `GET /api/v1/manage/projects/{id}/deletion`.
+
+| Mesaj | Neden | Çözüm |
+|---|---|---|
+| <span class="ci-msg">'…' kimlikli önceki bir proje hâlâ etkin olarak işaretli veritabanları bıraktı (…).</span> | Önceki bir sürümdeki silme işlemi yarıda kaldı. | Kalıntıları burada kaldırın, ardından projeyi oluşturun. |
+| <span class="ci-msg">'…' kimliği, bu kimliğe sahip önceki projenin silinmesi tamamlandığında yeniden kullanılabilir.</span> | Bu kimliğe sahip proje hâlâ siliniyor. | Bekleyin veya başarısız bir silme işlemini yeniden deneyin. |
+| <span class="ci-msg">'…' projesinin silinmesi başarısız oldu: …</span> | Bir veritabanı dosyası kullanımda (örneğin başka bir programda açık) veya PostgreSQL sunucusu reddetti. | Diğer programı kapatın, ardından <span class="ci-ui">Silmeyi yeniden dene</span> düğmesine basın. |
 
 ## Bağlantılar {#connections}
 

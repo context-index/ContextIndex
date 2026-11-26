@@ -17,7 +17,7 @@ partial class ContextIndexDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261126114542_IndexRunStages";
+    public override string LastMigrationId => "20261126164039_ProjectDeletions";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -2392,6 +2392,66 @@ partial class ContextIndexDbContextModelSnapshot : ModelSnapshot
                 b.HasIndex("OwnerUserId");
 
                 b.ToTable("ci_notification_webhooks");
+            });
+
+        modelBuilder.Entity("ContextIndex.Modules.Projects.ProjectDeletion", b =>
+            {
+                b.Property<string>("ProjectId")
+                    .HasMaxLength(63)
+                    .HasColumnType("character varying(63)");
+
+                b.Property<int>("Attempts")
+                    .HasColumnType("integer");
+
+                b.Property<DateTimeOffset?>("CompletedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("Error")
+                    .HasMaxLength(2000)
+                    .HasColumnType("character varying(2000)");
+
+                b.Property<string>("ProjectName")
+                    .IsRequired()
+                    .HasMaxLength(120)
+                    .HasColumnType("character varying(120)");
+
+                b.Property<DateTimeOffset>("RequestedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("RequestedBy")
+                    .IsRequired()
+                    .HasMaxLength(256)
+                    .HasColumnType("character varying(256)");
+
+                b.Property<string>("RequestedById")
+                    .HasMaxLength(450)
+                    .HasColumnType("character varying(450)");
+
+                b.Property<string>("RequestedChannel")
+                    .HasMaxLength(16)
+                    .HasColumnType("character varying(16)");
+
+                b.Property<string>("RequestedCredential")
+                    .HasMaxLength(200)
+                    .HasColumnType("character varying(200)");
+
+                b.Property<DateTimeOffset?>("StartedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("State")
+                    .IsRequired()
+                    .HasMaxLength(16)
+                    .HasColumnType("character varying(16)");
+
+                b.Property<string>("Summary")
+                    .HasMaxLength(4000)
+                    .HasColumnType("character varying(4000)");
+
+                b.HasKey("ProjectId");
+
+                b.HasIndex("State");
+
+                b.ToTable("ci_project_deletions");
             });
 
         modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRole", b =>

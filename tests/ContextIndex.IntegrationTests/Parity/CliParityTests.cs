@@ -146,6 +146,55 @@ public sealed class CliParityTests(CliParityTests.Fixture fixture) : IClassFixtu
         Assert.Contains("--yes", remove.Error, StringComparison.Ordinal);
     }
 
+    /// <summary>Counts the requests of each HTTP method (the CLI must send exactly one DELETE, however long the deletion takes).</summary>
+    private sealed class MethodCounter(HttpMessageHandler inner, List<string> methods) : DelegatingHandler(inner)
+    {
+        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+        {
+            lock (methods) methods.Add($"{request.Method} {request.RequestUri?.AbsolutePath}");
+            return base.SendAsync(request, cancellationToken);
+        }
+    }
+
+    [Fact]
+    public async Task Remote_project_removal_sends_exactly_one_delete_and_reports_what_was_removed()
+    {
+        await fixture.CreateIndexedProjectAsync("removed-by-cli", new Dictionary<string, string> { ["removed.md"] = "# Removed\n" });
+        var requests = new List<string>();
+        RemoteApi.HandlerFactory = () => new MethodCounter(fixture.Server.CreateHandler(), requests);
+        Result result;
+        try
+        {
+            result = await RemoteAsync("projects", "remove", "removed-by-cli", "--yes");
+        }
+        finally
+        {
+            RemoteApi.HandlerFactory = () => fixture.Server.CreateHandler();
+        }
+        Assert.True(result.ExitCode == 0, result.Error);
+        Assert.Contains("Project 'removed-by-cli' deleted (databases removed: sqlite removed-by-cli-", result.Output, StringComparison.Ordinal);
+        Assert.Single(requests, r => r.StartsWith("DELETE ", StringComparison.Ordinal));
+
+        var status = JsonDocument.Parse((await RemoteAsync("projects", "deletion", "removed-by-cli", "--json")).Output).RootElement;
+        Assert.Equal("completed", status.GetProperty("state").GetString());
+        var again = await RemoteAsync("projects", "remove", "removed-by-cli", "--yes");
+        Assert.Equal(2, again.ExitCode);
+        Assert.Contains("(404)", again.Error, StringComparison.Ordinal);
+
+        var orphans = await RemoteAsync("storage", "orphans", "--json");
+        Assert.True(orphans.ExitCode == 0, orphans.Error);
+        Assert.Empty(JsonDocument.Parse(orphans.Output).RootElement.GetProperty("orphans").EnumerateArray());
+        // Removing databases with an API key is infrastructure (off by default); local mode on the data directory works.
+        var remote = await RemoteAsync("storage", "orphans-remove", "--all", "--yes");
+        Assert.Equal(4, remote.ExitCode);
+        Assert.Contains("AllowInfrastructureWithApiKeys", remote.Error, StringComparison.Ordinal);
+        var local = await LocalAsync("storage", "orphans-remove", "--all", "--yes");
+        Assert.True(local.ExitCode == 0, local.Error);
+        Assert.Contains("Removed 0, failed 0.", local.Output, StringComparison.Ordinal);
+        var unconfirmed = await LocalAsync("storage", "orphans-remove", "--all");
+        Assert.Equal(2, unconfirmed.ExitCode);
+    }
+
     [Fact]
     public async Task Remote_settings_change_one_value_and_print_the_change()
     {

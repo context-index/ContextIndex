@@ -141,7 +141,7 @@ Se scegli PostgreSQL, viene prima verificata la connessione. Nella procedura gui
   alt="L'elenco dei database di progetto con provider, stato, file, data e ora di creazione e stato di integrità"
 />
 
-<span class="ci-ui">Database attivi e database conservati dopo un cambio o l'eliminazione di un progetto.</span>
+<span class="ci-ui">Database attivi e database conservati dopo un cambio di database.</span>
 
 | Colonna | Contenuto |
 |---|---|
@@ -154,6 +154,39 @@ Se scegli PostgreSQL, viene prima verificata la connessione. Nella procedura gui
 
 Senza progetti: <span class="ci-ui">Ancora nessun database di progetto.</span> Puoi spostare un progetto in un altro database con *Cambia database* nella
 sua pagina ([Progetti](../user-guide/projects)).
+
+## Pulizia dell'archiviazione {#storage-cleanup}
+
+<span class="ci-ui">Residui di eliminazioni di progetti: eliminazioni non completate e database di progetto senza progetto. Vengono elencati solo i database creati da questa installazione.</span>
+
+L'eliminazione di un progetto viene eseguita in background sul server: annulla le indicizzazioni del progetto, rimuove i suoi database
+(il file SQLite con i file `-wal`, `-shm` e `.schema.lock`, oppure il database PostgreSQL), poi il progetto e i suoi permessi. Chiudere
+la pagina, una connessione interrotta o una CLI che smette di attendere non la interrompono mai; un arresto del server viene ripreso
+all'avvio successivo. Nel frattempo il progetto è nascosto, non può essere modificato né indicizzato e il suo ID non può essere usato
+per un nuovo progetto. I database dismessi vengono conservati solo dopo un cambio di database.
+
+| Parte | Contenuto |
+|---|---|
+| <span class="ci-ui">Eliminazioni non completate</span> | Progetto, stato (<span class="ci-ui">In attesa</span>, <span class="ci-ui">In corso</span>, <span class="ci-ui">Non riuscita</span> con il motivo), chi l'ha richiesta e quando. <span class="ci-ui">Riprova eliminazione</span> elimina di nuovo il progetto. |
+| <span class="ci-ui">Database orfani</span> | Database il cui progetto non esiste più (lasciati da un'eliminazione interrotta di una versione precedente) e file SQLite o database PostgreSQL di questa installazione non usati da alcun progetto. Selezionarli e scegliere <span class="ci-ui">Rimuovi selezionati</span>; la conferma elenca cosa viene rimosso. Ogni rimozione viene registrata (`project.storage.orphan-removed`). |
+
+Un file o un database appartiene a questa installazione solo se il suo nome corrisponde esattamente al nome che ContextIndex genera per
+uno dei suoi progetti (il nome contiene un hash dell'ID dell'installazione). I file di altre installazioni o programmi non vengono mai
+elencati né rimossi, solo contati. I file scritti negli ultimi 10 minuti non vengono elencati (un progetto potrebbe essere in fase di
+creazione).
+
+A ogni avvio il server riprende le eliminazioni non completate e cerca i residui; se ne trova, gli amministratori ricevono la notifica
+*Database di progetto orfani da pulire* (`storage.cleanup_needed`), che si risolve da sola dopo la pulizia.
+
+Lo stesso dalla riga di comando: `contextindex storage orphans` e `contextindex storage orphans-remove <key> … | --all` (modalità
+locale sulla directory dei dati, o remota con `--server`); `contextindex projects deletion <id>` mostra lo stato di un'eliminazione.
+API HTTP: `GET /api/v1/admin/storage/orphans`, `POST /api/v1/admin/storage/orphans/remove`, `GET /api/v1/manage/projects/{id}/deletion`.
+
+| Messaggio | Causa | Soluzione |
+|---|---|---|
+| <span class="ci-msg">Un progetto precedente con ID '…' ha lasciato database ancora contrassegnati come attivi (…).</span> | Un'eliminazione di una versione precedente si è fermata a metà. | Rimuovere qui i residui, poi creare il progetto. |
+| <span class="ci-msg">L'ID '…' potrà essere riutilizzato al termine dell'eliminazione del progetto precedente con questo ID.</span> | Il progetto con questo ID è ancora in fase di eliminazione. | Attendere o ritentare un'eliminazione non riuscita. |
+| <span class="ci-msg">L'eliminazione del progetto '…' non è riuscita: …</span> | Un file di database è in uso (ad esempio aperto da un altro programma) oppure il server PostgreSQL ha rifiutato. | Chiudere l'altro programma, poi scegliere <span class="ci-ui">Riprova eliminazione</span>. |
 
 ## Connessioni {#connections}
 

@@ -189,7 +189,6 @@
   <data name="Defaults_stored_secrets_are_9ecc6314" xml:space="preserve"><value>Προεπιλογές (τα αποθηκευμένα μυστικά διατηρούνται)</value></data>
   <data name="Delete_a_client_and_34295bac" xml:space="preserve"><value>Διαγραφή ενός πελάτη και ανάκληση των συναινέσεων και των tokens του.</value></data>
   <data name="Delete_a_conversation_with_432e2dcb" xml:space="preserve"><value>Διαγραφή μιας συνομιλίας με όλα τα μηνύματά της.</value></data>
-  <data name="Delete_a_project_and_1d03872e" xml:space="preserve"><value>Διαγραφή ενός έργου και των δεδομένων ευρετηρίου του (τα αρχεία πηγών δεν αγγίζονται ποτέ).</value></data>
   <data name="Delete_a_reference_query_6f853ec2" xml:space="preserve"><value>Διαγραφή ενός ερωτήματος αναφοράς.</value></data>
   <data name="Delete_all_conversations_of_4b22d95b" xml:space="preserve"><value>Διαγραφή όλων των συνομιλιών του καλούντος.</value></data>
   <data name="Delete_the_files_of_27a3095c" xml:space="preserve"><value>Διαγραφή των αρχείων ενός εγκατεστημένου ενσωματωμένου μοντέλου ενσωματώσεων (με καταγραφή ελέγχου). Τα αποθηκευμένα διανύσματα διατηρούνται μέχρι η συντήρηση να αφαιρέσει όσα δεν χρησιμοποιούνται.</value></data>
@@ -1176,4 +1175,16 @@ strings, οι τιμές null παραλείπονται.
   <data name="feature_structure_or_infrastructure_364e5631" xml:space="preserve"><value>feature, structure ή infrastructure.</value></data>
   <data name="succeeded_completed_with_errors_09001f78" xml:space="preserve"><value>succeeded, completed-with-errors, failed, cancelled ή interrupted.</value></data>
   <data name="ui_api_mcp_or_c675e1e9" xml:space="preserve"><value>ui, api, mcp ή chat.</value></data>
+  <data name="Delete_a_project_its_3a5f9178" xml:space="preserve"><value>Διαγραφή ενός έργου, των βάσεων δεδομένων του και των δεδομένων ευρετηρίου του (τα αρχεία πηγών δεν αγγίζονται ποτέ).</value></data>
+  <data name="Each_removal_is_audited_394e4e2c" xml:space="preserve"><value>Κάθε αφαίρεση καταγράφεται (project.storage.orphan-removed, παλιό → νέο). Οι εγγραφές των οποίων το αρχείο έχει χαθεί κλείνουν· τα αρχεία και οι βάσεις δεδομένων αφαιρούνται. Η αφαίρεση δεν εξαρτάται από το αίτημα: ολοκληρώνεται ακόμη κι αν ο πελάτης αποσυνδεθεί.</value></data>
+  <data name="Leftovers_of_project_deletions_cdd48f59" xml:space="preserve"><value>Υπολείμματα διαγραφών έργων: μη ολοκληρωμένες διαγραφές, εγγραφές βάσεων δεδομένων χωρίς έργο και αρχεία βάσεων δεδομένων έργων ή βάσεις δεδομένων PostgreSQL αυτής της εγκατάστασης χωρίς εγγραφή.</value></data>
+  <data name="Only_names_this_installation_06f03586" xml:space="preserve"><value>Εμφανίζονται μόνο ονόματα που παράγει αυτή η εγκατάσταση (το hash στο όνομα περιλαμβάνει το αναγνωριστικό της εγκατάστασης)· άλλα αρχεία και βάσεις δεδομένων δεν εμφανίζονται και δεν αγγίζονται ποτέ (το unrecognized μετρά τα παρόμοια). Μόνο ανάγνωση.</value></data>
+  <data name="Remove_leftover_project_databases_90da6ade" xml:space="preserve"><value>Αφαίρεση ορφανών βάσεων δεδομένων έργων (κλειδιά από GET /orphans ή all=true) μετά την πληκτρολογημένη επιβεβαίωση REMOVE.</value></data>
+  <data name="The_deletion_runs_in_73779d1c" xml:space="preserve"><value>Η διαγραφή εκτελείται στο παρασκήνιο και δεν τη σταματά ποτέ το αίτημα: ακυρώνει τις ευρετηριάσεις του έργου, αφαιρεί τις βάσεις δεδομένων του (αρχεία SQLite, βάσεις δεδομένων PostgreSQL) και έπειτα το έργο. Το αίτημα περιμένει έως wait δευτερόλεπτα (προεπιλογή 10, 0-60): 204 όταν το έργο δεν υπάρχει πια, 202 με την κατάσταση της διαγραφής (Location: GET .../deletion) όσο εκτελείται, 409 με τον κωδικό project-deletion-failed αν απέτυχε (επαναλάβετε το DELETE για νέα προσπάθεια). Η επανάληψη του αιτήματος κατά τη διαγραφή συνδέεται με αυτήν· τίποτα δεν εκτελείται δύο φορές. Καταγράφεται ως project.deletion-requested και, όταν τελειώσει, ως project.deleted.</value></data>
+  <data name="The_state_of_a_476c5b6c" xml:space="preserve"><value>Η κατάσταση μιας διαγραφής έργου: pending, running, failed (με την αιτία) ή completed.</value></data>
+  <data name="Remove_every_listed_leftover_5bb7de41" xml:space="preserve"><value>Αφαίρεση όλων των υπολειμμάτων της λίστας</value></data>
+  <data name="Remove_two_listed_leftovers_346462d3" xml:space="preserve"><value>Αφαίρεση δύο υπολειμμάτων της λίστας</value></data>
+  <data name="Return_at_once_202_6998fc0b" xml:space="preserve"><value>Άμεση επιστροφή (202)</value></data>
+  <data name="Seconds_the_request_waits_5434b019" xml:space="preserve"><value>Δευτερόλεπτα αναμονής του αιτήματος για τη διαγραφή (εκτελείται έτσι κι αλλιώς στο παρασκήνιο): 204 όταν ολοκληρώθηκε, αλλιώς 202 με την κατάστασή της.</value></data>
+  <data name="Wait_up_to_10_e0271279" xml:space="preserve"><value>Αναμονή έως 10 δευτερόλεπτα</value></data>
 </root>

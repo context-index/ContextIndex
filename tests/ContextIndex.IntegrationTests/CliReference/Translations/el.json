@@ -76,7 +76,6 @@
   "Enable or disable the project.": "Ενεργοποίηση ή απενεργοποίηση του έργου.",
   "Enable a project (indexed by its schedule and searchable).": "Ενεργοποίηση ενός έργου (ευρετηριάζεται βάσει του χρονοδιαγράμματός του και είναι διαθέσιμο στην αναζήτηση).",
   "Disable a project (not indexed; its documents are not searched).": "Απενεργοποίηση ενός έργου (δεν ευρετηριάζεται· τα έγγραφά του δεν περιλαμβάνονται στην αναζήτηση).",
-  "Delete a project and its index data (source files are never touched).": "Διαγραφή ενός έργου και των δεδομένων ευρετηρίου του (τα αρχεία πηγής δεν αγγίζονται ποτέ).",
   "List a project's source folders.": "Λίστα των φακέλων πηγής ενός έργου.",
   "Add source folders to a project.": "Προσθήκη φακέλων πηγής σε ένα έργο.",
   "Change a source folder (path, kind, Git, scope, file rules).": "Αλλαγή ενός φακέλου πηγής (διαδρομή, είδος, Git, εύρος, κανόνες αρχείων).",
@@ -663,5 +662,15 @@
   "Fetch the catalog and verify its signature with the trusted publisher keys (nothing is installed).": "Λήψη του καταλόγου και επαλήθευση της υπογραφής του με τα κλειδιά αξιόπιστων εκδοτών (τίποτα δεν εγκαθίσταται).",
   "The feature map of a project from the feature-map plugin.": "Ο χάρτης λειτουργιών ενός έργου από το πρόσθετο feature-map.",
   "Search the features of a project (feature-map plugin).": "Αναζήτηση στις λειτουργίες ενός έργου (πρόσθετο feature-map).",
-  "At most n hits (default 20).": "Το πολύ n αποτελέσματα (προεπιλογή 20)."
+  "At most n hits (default 20).": "Το πολύ n αποτελέσματα (προεπιλογή 20).",
+  "Delete a project, its databases and its index data (source files are never touched).": "Διαγραφή ενός έργου, των βάσεων δεδομένων του και των δεδομένων ευρετηρίου του (τα αρχεία πηγών δεν αγγίζονται ποτέ).",
+  "Sends exactly one DELETE; the server deletes in the background (cancels indexing, removes the SQLite files or PostgreSQL databases, then the project) and the command waits by polling the deletion status. Interrupting the command never interrupts the deletion. Running it again joins a running deletion or retries a failed one.": "Στέλνει ακριβώς ένα DELETE· ο διακομιστής διαγράφει στο παρασκήνιο (ακυρώνει την ευρετηρίαση, αφαιρεί τα αρχεία SQLite ή τις βάσεις δεδομένων PostgreSQL και έπειτα το έργο) και η εντολή περιμένει ρωτώντας την κατάσταση της διαγραφής. Η διακοπή της εντολής δεν διακόπτει ποτέ τη διαγραφή. Η επανεκτέλεσή της συνδέεται με μια διαγραφή σε εξέλιξη ή επαναλαμβάνει μια αποτυχημένη.",
+  "Remote: return once the server has started the deletion (check it with 'projects deletion').": "Απομακρυσμένα: επιστροφή μόλις ο διακομιστής ξεκινήσει τη διαγραφή (ελέγξτε την με 'projects deletion').",
+  "Remote: how long to wait for the deletion (default 30); it continues on the server after that.": "Απομακρυσμένα: πόση ώρα αναμονής για τη διαγραφή (προεπιλογή 30)· μετά συνεχίζεται στον διακομιστή.",
+  "The state of a project deletion (pending, running, failed with the reason, or completed).": "Η κατάσταση μιας διαγραφής έργου (σε αναμονή, σε εξέλιξη, αποτυχημένη με την αιτία ή ολοκληρωμένη).",
+  "Leftover project databases (rows without a project, files and PostgreSQL databases without a row) and unfinished deletions.": "Ορφανές βάσεις δεδομένων έργων (εγγραφές χωρίς έργο, αρχεία και βάσεις δεδομένων PostgreSQL χωρίς εγγραφή) και μη ολοκληρωμένες διαγραφές.",
+  "Only names this installation generates are listed (the hash in the name includes the installation id); other files and databases are never listed or touched. Remove them with 'contextindex storage orphans-remove'. Local mode works on the data directory (also while the server runs); remote mode needs ContextIndex:Api:AllowInfrastructureWithApiKeys for the removal.": "Εμφανίζονται μόνο ονόματα που παράγει αυτή η εγκατάσταση (το hash στο όνομα περιλαμβάνει το αναγνωριστικό της εγκατάστασης)· άλλα αρχεία και βάσεις δεδομένων δεν εμφανίζονται και δεν αγγίζονται ποτέ. Αφαιρέστε τα με 'contextindex storage orphans-remove'. Η τοπική λειτουργία δουλεύει στον κατάλογο δεδομένων (ακόμη και όταν τρέχει ο διακομιστής)· η απομακρυσμένη λειτουργία χρειάζεται ContextIndex:Api:AllowInfrastructureWithApiKeys για την αφαίρεση.",
+  "Remove leftover project databases (keys from 'storage orphans', or --all; you type REMOVE).": "Αφαίρεση ορφανών βάσεων δεδομένων έργων (κλειδιά από 'storage orphans' ή --all· πληκτρολογείτε REMOVE).",
+  "Each removal is audited (project.storage.orphan-removed). Every key is checked again; a name that cannot be proven to be this installation's is refused.": "Κάθε αφαίρεση καταγράφεται (project.storage.orphan-removed). Κάθε κλειδί ελέγχεται ξανά· ένα όνομα που δεν αποδεικνύεται ότι ανήκει σε αυτή την εγκατάσταση απορρίπτεται.",
+  "Remove every leftover that is listed.": "Αφαίρεση όλων των υπολειμμάτων της λίστας."
 }

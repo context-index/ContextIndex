@@ -18,7 +18,8 @@ How to read this page and the `curl` examples: [API reference](../reference).
 | [`POST /api/v1/manage/projects`](#post-manage-projects) | Create a project and its knowledge database. | Administrator |
 | [`GET /api/v1/manage/projects/{id}`](#get-manage-projects-id) | One project configuration (folder paths only when the caller can manage the project); the Location of a created project. | Session |
 | [`PUT /api/v1/manage/projects/{id}`](#put-manage-projects-id) | Update a project (settings, folders, links). | Session |
-| [`DELETE /api/v1/manage/projects/{id}`](#delete-manage-projects-id) | Delete a project and its index data (source files are never touched). | Administrator |
+| [`DELETE /api/v1/manage/projects/{id}`](#delete-manage-projects-id) | Delete a project, its databases and its index data (source files are never touched). | Administrator |
+| [`GET /api/v1/manage/projects/{id}/deletion`](#get-manage-projects-id-deletion) | The state of a project deletion: pending, running, failed (with the reason) or completed. | Administrator |
 | [`POST /api/v1/manage/projects/{id}/index`](#post-manage-projects-id-index) | Queue an indexing run. | Session |
 | [`GET /api/v1/manage/projects/{id}/git`](#get-manage-projects-id-git) | Git branch, commit, worktrees and uncommitted changes of the project's folders. | Session |
 
@@ -251,7 +252,9 @@ curl -X PUT \
 
 ## `DELETE /api/v1/manage/projects/{id}` {#delete-manage-projects-id}
 
-Delete a project and its index data (source files are never touched).
+Delete a project, its databases and its index data (source files are never touched).
+
+The deletion runs in the background and is never stopped by the request: it cancels the project's indexing runs, removes its databases (SQLite files, PostgreSQL databases), then the project. The request waits up to wait seconds (default 10, 0-60): 204 when the project is gone, 202 with the deletion status (Location: GET .../deletion) while it runs, 409 with code project-deletion-failed when it failed (repeat the DELETE to retry). Repeating the request while the deletion runs joins it; nothing is done twice. Audited as project.deletion-requested and, when it ends, project.deleted.
 
 | | |
 |---|---|
@@ -265,17 +268,20 @@ Delete a project and its index data (source files are never touched).
 | Name | In | Type | Required | Default | Description |
 |---|---|---|---|---|---|
 | `id` | path | string | yes |  | Project id (lowercase slug). |
+| `wait` | query | integer (int32) | no | `10` | Seconds the request waits for the deletion (it runs in the background either way): 204 when it finished, 202 with its status otherwise.<br/>Range: 0 to 60. |
 | `X-Requested-With` | header | string, one of `ContextIndex` | yes | `ContextIndex` | CSRF protection of the browser session: state-changing requests must send exactly this header and value (prefilled here). |
 
 **Responses**
 
 | Status | Meaning | Body |
 |---|---|---|
+| `202` | Accepted | `application/json`: [`ProjectDeletionStatus`](#schema-projectdeletionstatus) |
 | `204` | No Content | No body |
 | `400` | Bad Request | `application/problem+json`: [problem details](../errors#the-format) |
 | `401` | Unauthorized | `application/problem+json`: [problem details](../errors#the-format) |
 | `403` | Forbidden | `application/problem+json`: [problem details](../errors#the-format) |
 | `404` | Not Found | `application/problem+json`: [problem details](../errors#the-format) |
+| `409` | Conflict | `application/problem+json`: [problem details](../errors#the-format) |
 | `429` | Too Many Requests | `application/problem+json`: [problem details](../errors#the-format) |
 
 **Example**
@@ -285,6 +291,40 @@ curl -X DELETE \
   -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   -H "X-Requested-With: ContextIndex" \
   "http://127.0.0.1:5184/api/v1/manage/projects/shop-backend"
+```
+
+## `GET /api/v1/manage/projects/{id}/deletion` {#get-manage-projects-id-deletion}
+
+The state of a project deletion: pending, running, failed (with the reason) or completed.
+
+| | |
+|---|---|
+| Access | Administrator: the administrator role (browser session, or an API key of an administrator with the `admin` scope). |
+| Authentication | API key in `X-Api-Key`; `Authorization: Bearer` with an API key (`cix_…`) or an OAuth access token (scope `contextindex.read`); browser session (cookie `ContextIndex.Auth`); API keys need the scope `admin`; OAuth access tokens get `403` |
+| Rate limit | [API](../versioning#rate-limits): per API key, else per user, else per client address |
+
+**Parameters**
+
+| Name | In | Type | Required | Default | Description |
+|---|---|---|---|---|---|
+| `id` | path | string | yes |  | Project id (lowercase slug). |
+
+**Responses**
+
+| Status | Meaning | Body |
+|---|---|---|
+| `200` | OK | `application/json`: [`ProjectDeletionStatus`](#schema-projectdeletionstatus) |
+| `400` | Bad Request | `application/problem+json`: [problem details](../errors#the-format) |
+| `401` | Unauthorized | `application/problem+json`: [problem details](../errors#the-format) |
+| `403` | Forbidden | `application/problem+json`: [problem details](../errors#the-format) |
+| `404` | Not Found | `application/problem+json`: [problem details](../errors#the-format) |
+| `429` | Too Many Requests | `application/problem+json`: [problem details](../errors#the-format) |
+
+**Example**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/manage/projects/shop-backend/deletion"
 ```
 
 ## `POST /api/v1/manage/projects/{id}/index` {#post-manage-projects-id-index}
@@ -539,6 +579,22 @@ Type: one of `Local`, `Approved`.
 | `updatedAt` | string (date-time) | no |  |
 | `folders` | array of [`SourceFolder`](#schema-sourcefolder) | no |  |
 | `links` | array of [`ProjectLink`](#schema-projectlink) | no |  |
+
+### `ProjectDeletionStatus` {#schema-projectdeletionstatus}
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `projectId` | string | yes |  |
+| `projectName` | string | yes |  |
+| `state` | string | yes |  |
+| `requestedAt` | string (date-time) | no |  |
+| `requestedBy` | string | yes |  |
+| `attempts` | integer (int32) | no |  |
+| `startedAt` | string (date-time), nullable | no |  |
+| `completedAt` | string (date-time), nullable | no |  |
+| `error` | string, nullable | no |  |
+| `summary` | string, nullable | no |  |
+| `done` | boolean | no |  |
 
 ### `ProjectLink` {#schema-projectlink}
 

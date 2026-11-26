@@ -460,6 +460,15 @@ public sealed partial class PostgreSqlServerConnector(ILogger<PostgreSqlServerCo
             new { databaseName }, cancellationToken: cancellationToken));
     }
 
+    public async Task<IReadOnlyList<string>> ListDatabasesAsync(ConnectorSettings settings, string prefix, CancellationToken cancellationToken)
+    {
+        await using var admin = await OpenAsync(Build(settings, settings.MaintenanceDatabase, runtime: false, pooling: false), settings, cancellationToken);
+        var names = await admin.QueryAsync<string>(new CommandDefinition(
+            "SELECT datname FROM pg_database WHERE NOT datistemplate AND left(datname, length(@prefix)) = @prefix ORDER BY datname",
+            new { prefix }, cancellationToken: cancellationToken));
+        return names.ToList();
+    }
+
     public async Task DropDatabaseAsync(ConnectorSettings settings, string databaseName, CancellationToken cancellationToken)
     {
         // Only databases that ContextIndex names itself can be dropped through the connector.

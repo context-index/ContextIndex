@@ -2090,7 +2090,7 @@
   <data name="PostgresUnavailableText" xml:space="preserve"><value>PostgreSQL konnte die Projektdatenbank nicht bereitstellen, daher wurde das Projekt nicht angelegt:</value></data>
   <data name="PostgresUnavailableTitle" xml:space="preserve"><value>PostgreSQL ist für dieses Projekt nicht verfügbar</value></data>
   <data name="ProjectDatabases" xml:space="preserve"><value>Projektdatenbanken</value></data>
-  <data name="ProjectDatabasesHint" xml:space="preserve"><value>Aktive Datenbanken und solche, die nach einem Wechsel oder dem Löschen eines Projekts aufbewahrt werden.</value></data>
+  <data name="ProjectDatabasesHint" xml:space="preserve"><value>Aktive Datenbanken und solche, die nach einem Datenbankwechsel aufbewahrt werden.</value></data>
   <data name="ProvisioningProbeConfirm" xml:space="preserve"><value>Der Test legt eine temporäre Datenbank auf dem Server an und entfernt sie wieder. Fortfahren?</value></data>
   <data name="ProvisioningUser" xml:space="preserve"><value>Bereitstellungsbenutzer</value></data>
   <data name="ProvisioningUserHint" xml:space="preserve"><value>Benötigt CREATEDB; besitzt die Projektdatenbanken und ihr Schema.</value></data>
@@ -6356,4 +6356,43 @@
   <data name="CompositionProposedPaths" xml:space="preserve"><value>Ordner und Pfade</value></data>
   <data name="CompositionProposedOwner" xml:space="preserve"><value>Verantwortlich: {0}</value></data>
   <data name="OAuthConsentApproveWrite" xml:space="preserve"><value>Zugriff erlauben</value></data>
+  <data name="ProjectDeletionFailedToast" xml:space="preserve"><value>Projekt „{0}“ konnte nicht gelöscht werden: {1} Es bleibt ausgeblendet; versuche es unter Administration → Datenbankverbindungen → Speicherbereinigung erneut.</value></data>
+  <data name="ProjectDeletionContinues" xml:space="preserve"><value>Projekt „{0}“ wird im Hintergrund gelöscht. Es erscheint nicht mehr in den Listen, und die Löschung läuft auf dem Server zu Ende, auch wenn du diese Seite verlässt.</value></data>
+  <data name="StorageCleanup" xml:space="preserve"><value>Speicherbereinigung</value></data>
+  <data name="StorageCleanupHint" xml:space="preserve"><value>Reste von Projektlöschungen: nicht abgeschlossene Löschungen und Projektdatenbanken ohne Projekt. Aufgeführt werden nur Datenbanken, die diese Installation angelegt hat.</value></data>
+  <data name="StorageCleanupNothing" xml:space="preserve"><value>Nichts zu bereinigen: Jede Projektdatenbank gehört zu einem Projekt.</value></data>
+  <data name="UnfinishedDeletions" xml:space="preserve"><value>Nicht abgeschlossene Löschungen</value></data>
+  <data name="DeletionRequested" xml:space="preserve"><value>Angefordert</value></data>
+  <data name="DeletionRequestedBy" xml:space="preserve"><value>{0}, {1}</value></data>
+  <data name="RetryDeletion" xml:space="preserve"><value>Löschung wiederholen</value></data>
+  <data name="DeletionFailed" xml:space="preserve"><value>Fehlgeschlagen</value></data>
+  <data name="DeletionRunning" xml:space="preserve"><value>Läuft</value></data>
+  <data name="DeletionPending" xml:space="preserve"><value>Wartet</value></data>
+  <data name="OrphanedDatabases" xml:space="preserve"><value>Verwaiste Datenbanken</value></data>
+  <data name="OrphanedDatabasesHint" xml:space="preserve"><value>Beim Entfernen werden die Dateien oder PostgreSQL-Datenbanken endgültig gelöscht. Quellordner werden nie verändert.</value></data>
+  <data name="OrphanReason" xml:space="preserve"><value>Grund</value></data>
+  <data name="RemoveSelectedOrphans" xml:space="preserve"><value>Ausgewählte entfernen ({0})</value></data>
+  <data name="OrphansUnrecognized" xml:space="preserve"><value>Dateien oder Datenbanken, die wie Projektdatenbanken aussehen, aber nicht von dieser Installation stammen, bleiben unverändert: {0}.</value></data>
+  <data name="RemoveOrphansTitle" xml:space="preserve"><value>Verwaiste Datenbanken entfernen</value></data>
+  <data name="RemoveOrphansConfirm" xml:space="preserve"><value>Die ausgewählten verwaisten Datenbanken ({0}) endgültig entfernen? Das kann nicht rückgängig gemacht werden.</value></data>
+  <data name="OrphansRemoved" xml:space="preserve"><value>Verwaiste Datenbanken entfernt: {0}.</value></data>
+  <data name="OrphansRemoveFailed" xml:space="preserve"><value>Entfernt: {0}. Nicht entfernt: {1} ({2}).</value></data>
+  <data name="OrphanRowWithoutProject" xml:space="preserve"><value>Das Projekt existiert nicht mehr (die Löschung wurde unterbrochen).</value></data>
+  <data name="OrphanRowWithoutFile" xml:space="preserve"><value>Das Projekt existiert nicht mehr und die Datei ist schon weg; nur der Eintrag wird abgeschlossen.</value></data>
+  <data name="OrphanFileWithoutRow" xml:space="preserve"><value>Eine Datei dieser Installation, die kein Projekt verwendet.</value></data>
+  <data name="OrphanDatabaseWithoutRow" xml:space="preserve"><value>Eine PostgreSQL-Datenbank dieser Installation, die kein Projekt verwendet.</value></data>
+  <data name="NotifyStorageCleanupNeeded" xml:space="preserve"><value>Verwaiste Projektdatenbanken müssen bereinigt werden</value></data>
+  <data name="NtfTitle_storage_cleanup_needed" xml:space="preserve"><value>Verwaiste Projektdatenbanken müssen bereinigt werden</value></data>
+  <data name="NtfType_storage_cleanup_needed" xml:space="preserve"><value>Speicherbereinigung nötig</value></data>
+  <data name="NtfBody_storage_cleanup_needed" xml:space="preserve"><value>Verwaiste Projektdatenbanken oder nicht abgeschlossene Projektlöschungen: {0} ({1}). Prüfe sie unter Administration → Datenbankverbindungen → Speicherbereinigung.</value></data>
+  <data name="Svc_ProjectBeingDeleted" xml:space="preserve"><value>Projekt '{0}' wird gelöscht.</value></data>
+  <data name="Svc_ProjectIdBeingDeleted" xml:space="preserve"><value>Die ID '{0}' kann wieder verwendet werden, sobald die Löschung des früheren Projekts mit dieser ID abgeschlossen ist.</value></data>
+  <data name="Svc_ProjectDeletionFailed" xml:space="preserve"><value>Das Löschen von Projekt '{0}' ist fehlgeschlagen: {1} Es wird beim nächsten Serverstart oder beim erneuten Löschen des Projekts wiederholt.</value></data>
+  <data name="Svc_ProjectDeletionStorageFailed" xml:space="preserve"><value>Die Datenbank {0} konnte nicht entfernt werden ({1}).</value></data>
+  <data name="Svc_StorageLeftoverDatabases" xml:space="preserve"><value>Ein früheres Projekt mit der ID '{0}' hat Datenbanken hinterlassen, die noch als aktiv markiert sind ({1}). Entferne sie unter Administration → Datenbankverbindungen → Speicherbereinigung und lege das Projekt dann erneut an.</value></data>
+  <data name="Svc_StorageCleanupConfirm" xml:space="preserve"><value>Gib zur Bestätigung REMOVE ein.</value></data>
+  <data name="Svc_StorageCleanupNothingSelected" xml:space="preserve"><value>Wähle mindestens einen Eintrag zum Entfernen aus.</value></data>
+  <data name="Svc_StorageCleanupUnknown" xml:space="preserve"><value>'{0}' ist (nicht mehr) eine verwaiste Datenbank dieser Installation. Aktualisiere die Liste.</value></data>
+  <data name="Svc_StorageCleanupPostgresUnchecked" xml:space="preserve"><value>Der PostgreSQL-Server konnte nicht auf verwaiste Projektdatenbanken geprüft werden; siehe Serverprotokoll.</value></data>
+  <data name="Svc_StorageCleanupPostgresPartial" xml:space="preserve"><value>Einige PostgreSQL-Projektdatenbanken konnten nicht geprüft werden; siehe Serverprotokoll.</value></data>
 </root>

@@ -32,6 +32,7 @@ public sealed class ContextIndexDbContext(DbContextOptions<ContextIndexDbContext
     public DbSet<Project> Projects => Set<Project>();
     public DbSet<SourceFolder> SourceFolders => Set<SourceFolder>();
     public DbSet<ProjectLink> ProjectLinks => Set<ProjectLink>();
+    public DbSet<ProjectDeletion> ProjectDeletions => Set<ProjectDeletion>();
     public DbSet<IndexRun> IndexRuns => Set<IndexRun>();
     public DbSet<IndexDiagnostic> IndexDiagnostics => Set<IndexDiagnostic>();
     public DbSet<ProjectPermission> ProjectPermissions => Set<ProjectPermission>();
@@ -134,6 +135,22 @@ public sealed class ContextIndexDbContext(DbContextOptions<ContextIndexDbContext
             e.Property(l => l.LinkedProjectId).HasMaxLength(63);
             e.Property(l => l.Kind).HasConversion<string>().HasMaxLength(24);
             e.HasIndex(l => l.LinkedProjectId);
+        });
+        builder.Entity<ProjectDeletion>(e =>
+        {
+            // No foreign key to ci_projects: the journal outlives the project row (it is removed last) and records the outcome.
+            e.ToTable("ci_project_deletions");
+            e.HasKey(d => d.ProjectId);
+            e.Property(d => d.ProjectId).HasMaxLength(63);
+            e.Property(d => d.ProjectName).HasMaxLength(120);
+            e.Property(d => d.State).HasMaxLength(16);
+            e.Property(d => d.RequestedBy).HasMaxLength(256);
+            e.Property(d => d.RequestedById).HasMaxLength(450);
+            e.Property(d => d.RequestedChannel).HasMaxLength(16);
+            e.Property(d => d.RequestedCredential).HasMaxLength(200);
+            e.Property(d => d.Error).HasMaxLength(2000);
+            e.Property(d => d.Summary).HasMaxLength(4000);
+            e.HasIndex(d => d.State);
         });
         builder.Entity<IndexRun>(e =>
         {

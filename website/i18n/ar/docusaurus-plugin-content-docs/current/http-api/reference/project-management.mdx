@@ -16,7 +16,8 @@ toc_max_heading_level: 2
 | [`POST /api/v1/manage/projects`](#post-manage-projects) | إنشاء مشروع وقاعدة بيانات المعرفة الخاصة به. | مسؤول |
 | [`GET /api/v1/manage/projects/{id}`](#get-manage-projects-id) | إعداد مشروع واحد (مسارات المجلدات فقط عندما يستطيع المستدعي إدارة المشروع)؛ عنوان Location لمشروع مُنشأ. | جلسة |
 | [`PUT /api/v1/manage/projects/{id}`](#put-manage-projects-id) | تحديث مشروع (الإعدادات، والمجلدات، والروابط). | جلسة |
-| [`DELETE /api/v1/manage/projects/{id}`](#delete-manage-projects-id) | حذف مشروع وبيانات فهرسه (لا تُمَس الملفات المصدرية أبدًا). | مسؤول |
+| [`DELETE /api/v1/manage/projects/{id}`](#delete-manage-projects-id) | حذف مشروع وقواعد بياناته وبيانات فهرسه (لا تُمسّ الملفات المصدرية أبدًا). | مسؤول |
+| [`GET /api/v1/manage/projects/{id}/deletion`](#get-manage-projects-id-deletion) | حالة عملية حذف مشروع: pending أو running أو failed (مع السبب) أو completed. | مسؤول |
 | [`POST /api/v1/manage/projects/{id}/index`](#post-manage-projects-id-index) | إضافة تشغيل فهرسة إلى قائمة الانتظار. | جلسة |
 | [`GET /api/v1/manage/projects/{id}/git`](#get-manage-projects-id-git) | فرع Git والإيداع وأشجار العمل والتغييرات غير المودَعة لمجلدات المشروع. | جلسة |
 
@@ -249,7 +250,9 @@ curl -X PUT \
 
 ## `DELETE /api/v1/manage/projects/{id}` {#delete-manage-projects-id}
 
-حذف مشروع وبيانات فهرسه (لا تُمَس الملفات المصدرية أبدًا).
+حذف مشروع وقواعد بياناته وبيانات فهرسه (لا تُمسّ الملفات المصدرية أبدًا).
+
+يجري الحذف في الخلفية ولا يوقفه الطلب أبدًا: يلغي عمليات الفهرسة الخاصة بالمشروع، ويزيل قواعد بياناته (ملفات SQLite وقواعد بيانات PostgreSQL)، ثم المشروع. وينتظر الطلب حتى wait ثانية (الافتراضي 10، من 0 إلى 60): 204 عند اختفاء المشروع، و202 مع حالة الحذف (Location: GET .../deletion) أثناء التنفيذ، و409 مع الرمز project-deletion-failed عند الفشل (كرّر DELETE لإعادة المحاولة). وتكرار الطلب أثناء الحذف ينضم إليه، ولا يُنفَّذ شيء مرتين. يُسجَّل بوصفه project.deletion-requested، ثم project.deleted عند انتهائه.
 
 | | |
 |---|---|
@@ -263,17 +266,20 @@ curl -X PUT \
 | الاسم | الموضع | النوع | مطلوب | الافتراضي | الوصف |
 |---|---|---|---|---|---|
 | `id` | المسار | سلسلة نصية | نعم |  | معرّف المشروع (slug بأحرف صغيرة). |
+| `wait` | الاستعلام | عدد صحيح (int32) | لا | `10` | عدد الثواني التي ينتظر فيها الطلب اكتمال الحذف (يجري الحذف في الخلفية في كل الأحوال): 204 عند اكتماله، وإلا 202 مع حالته.<br/>النطاق: من 0 إلى 60. |
 | `X-Requested-With` | الترويسة | سلسلة نصية، إحدى القيم `ContextIndex` | نعم | `ContextIndex` | حماية CSRF لجلسة المتصفح: يجب أن ترسل الطلبات التي تغيّر الحالة هذه الترويسة وهذه القيمة بالضبط (معبّأة مسبقًا هنا). |
 
 **الاستجابات**
 
 | الحالة | المعنى | المتن |
 |---|---|---|
+| `202` | مقبول | `application/json`: [`ProjectDeletionStatus`](#schema-projectdeletionstatus) |
 | `204` | لا يوجد محتوى | بلا متن |
 | `400` | طلب غير صالح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
 | `401` | غير مصرَّح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
 | `403` | محظور | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
 | `404` | غير موجود | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `409` | تعارض | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
 | `429` | طلبات كثيرة جدًا | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
 
 **مثال**
@@ -283,6 +289,40 @@ curl -X DELETE \
   -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   -H "X-Requested-With: ContextIndex" \
   "http://127.0.0.1:5184/api/v1/manage/projects/shop-backend"
+```
+
+## `GET /api/v1/manage/projects/{id}/deletion` {#get-manage-projects-id-deletion}
+
+حالة عملية حذف مشروع: pending أو running أو failed (مع السبب) أو completed.
+
+| | |
+|---|---|
+| الوصول | المسؤول: دور المسؤول (جلسة متصفح، أو مفتاح API لمسؤول بالنطاق `admin`). |
+| المصادقة | مفتاح API في `X-Api-Key`؛ `Authorization: Bearer` مع مفتاح API (`cix_…`) أو رمز وصول OAuth (النطاق `contextindex.read`)؛ جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`)؛ تحتاج مفاتيح API إلى النطاق `admin`؛ وتتلقى رموز وصول OAuth الاستجابة `403` |
+| حد المعدل | [API](../versioning#rate-limits): لكل مفتاح API، وإلا فلكل مستخدم، وإلا فلكل عنوان عميل |
+
+**المعلمات**
+
+| الاسم | الموضع | النوع | مطلوب | الافتراضي | الوصف |
+|---|---|---|---|---|---|
+| `id` | المسار | سلسلة نصية | نعم |  | معرّف المشروع (slug بأحرف صغيرة). |
+
+**الاستجابات**
+
+| الحالة | المعنى | المتن |
+|---|---|---|
+| `200` | تم بنجاح | `application/json`: [`ProjectDeletionStatus`](#schema-projectdeletionstatus) |
+| `400` | طلب غير صالح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `401` | غير مصرَّح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `403` | محظور | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `404` | غير موجود | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `429` | طلبات كثيرة جدًا | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+
+**مثال**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/manage/projects/shop-backend/deletion"
 ```
 
 ## `POST /api/v1/manage/projects/{id}/index` {#post-manage-projects-id-index}
@@ -537,6 +577,22 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 | `updatedAt` | سلسلة نصية (date-time) | لا |  |
 | `folders` | مصفوفة من [`SourceFolder`](#schema-sourcefolder) | لا |  |
 | `links` | مصفوفة من [`ProjectLink`](#schema-projectlink) | لا |  |
+
+### `ProjectDeletionStatus` {#schema-projectdeletionstatus}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `projectId` | سلسلة نصية | نعم |  |
+| `projectName` | سلسلة نصية | نعم |  |
+| `state` | سلسلة نصية | نعم |  |
+| `requestedAt` | سلسلة نصية (date-time) | لا |  |
+| `requestedBy` | سلسلة نصية | نعم |  |
+| `attempts` | عدد صحيح (int32) | لا |  |
+| `startedAt` | سلسلة نصية (date-time)، يقبل null | لا |  |
+| `completedAt` | سلسلة نصية (date-time)، يقبل null | لا |  |
+| `error` | سلسلة نصية، يقبل null | لا |  |
+| `summary` | سلسلة نصية، يقبل null | لا |  |
+| `done` | قيمة منطقية | لا |  |
 
 ### `ProjectLink` {#schema-projectlink}
 

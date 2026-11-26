@@ -134,7 +134,7 @@ Ao escolher PostgreSQL, a ligação é testada primeiro. O assistente de projeto
   alt="A lista de bases de dados de projetos com fornecedor, estado, ficheiro, data de criação e estado da base de dados"
 />
 
-<span class="ci-ui">Bases de dados ativas e bases de dados mantidas após uma mudança ou a eliminação de um projeto.</span>
+<span class="ci-ui">Bases de dados ativas e bases de dados mantidas após uma mudança de base de dados.</span>
 
 | Coluna | Conteúdo |
 |---|---|
@@ -147,6 +147,38 @@ Ao escolher PostgreSQL, a ligação é testada primeiro. O assistente de projeto
 
 Sem projetos: <span class="ci-ui">Ainda não há bases de dados de projetos.</span> Um projeto é movido para outra base de dados com *Mudar base de dados* na
 respetiva página ([Projetos](../user-guide/projects)).
+
+## Limpeza do armazenamento {#storage-cleanup}
+
+<span class="ci-ui">Restos de eliminações de projetos: eliminações por concluir e bases de dados de projetos sem projeto. Só são listadas as bases de dados criadas por esta instalação.</span>
+
+A eliminação de um projeto é executada em segundo plano no servidor: cancela as indexações do projeto, remove as suas bases de dados
+(o ficheiro SQLite com os ficheiros `-wal`, `-shm` e `.schema.lock`, ou a base de dados PostgreSQL) e depois o projeto e as suas
+permissões. Fechar a página, uma ligação interrompida ou uma CLI que deixa de esperar nunca a interrompem; uma paragem do servidor é
+retomada no arranque seguinte. Entretanto, o projeto fica oculto, não pode ser alterado nem indexado e o seu id não pode ser usado num
+projeto novo. As bases de dados retiradas só são mantidas após uma mudança de base de dados.
+
+| Parte | Conteúdo |
+|---|---|
+| <span class="ci-ui">Eliminações por concluir</span> | Projeto, estado (<span class="ci-ui">Em espera</span>, <span class="ci-ui">Em curso</span>, <span class="ci-ui">Falhou</span> com o motivo), quem a pediu e quando. <span class="ci-ui">Repetir a eliminação</span> elimina novamente o projeto. |
+| <span class="ci-ui">Bases de dados órfãs</span> | Bases de dados cujo projeto já não existe (deixadas por uma eliminação interrompida de uma versão anterior) e ficheiros SQLite ou bases de dados PostgreSQL desta instalação que nenhum projeto usa. Selecione-as e escolha <span class="ci-ui">Remover selecionadas</span>; a confirmação lista o que é removido. Cada remoção fica registada na auditoria (`project.storage.orphan-removed`). |
+
+Um ficheiro ou uma base de dados só pertence a esta instalação se o nome corresponder exatamente ao nome que o ContextIndex gera para
+um dos seus projetos (o nome contém um hash do id da instalação). Os ficheiros de outras instalações ou programas nunca são listados nem
+removidos, apenas contados. Os ficheiros escritos nos últimos 10 minutos não são listados (pode estar a ser criado um projeto).
+
+Em cada arranque, o servidor retoma as eliminações por concluir e procura restos; se encontrar algum, os administradores recebem a
+notificação *Há bases de dados de projetos órfãs para limpar* (`storage.cleanup_needed`), que se resolve sozinha após a limpeza.
+
+O mesmo na linha de comandos: `contextindex storage orphans` e `contextindex storage orphans-remove <key> … | --all` (modo local no
+diretório de dados, ou remoto com `--server`); `contextindex projects deletion <id>` mostra o estado de uma eliminação. API HTTP:
+`GET /api/v1/admin/storage/orphans`, `POST /api/v1/admin/storage/orphans/remove`, `GET /api/v1/manage/projects/{id}/deletion`.
+
+| Mensagem | Causa | Solução |
+|---|---|---|
+| <span class="ci-msg">Um projeto anterior com o id '…' deixou bases de dados ainda marcadas como ativas (…).</span> | Uma eliminação de uma versão anterior parou a meio. | Remova aqui os restos e depois crie o projeto. |
+| <span class="ci-msg">O id '…' poderá ser usado novamente quando terminar a eliminação do projeto anterior com este id.</span> | O projeto com este id ainda está a ser eliminado. | Aguarde ou repita uma eliminação que falhou. |
+| <span class="ci-msg">A eliminação do projeto '…' falhou: …</span> | Um ficheiro de base de dados está em uso (por exemplo, aberto por outro programa) ou o servidor PostgreSQL recusou. | Feche o outro programa e escolha <span class="ci-ui">Repetir a eliminação</span>. |
 
 ## Ligações {#connections}
 
