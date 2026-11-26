@@ -2,7 +2,6 @@
 @using ContextIndex.Core.Usage
 @using ContextIndex.Infrastructure.Npu
 @inject IStringLocalizer<SharedResource> L
-@inject NavigationManager Navigation
 @inject IServiceProvider Services
 @* Shown when an administrator switches the NPU on where the NPU could run the model but no NPU plugin is installed, selected or
    licensed: where to get one, nothing is changed. Counted (plugins.upsell.npu.shown / .opened), not audited. *@
@@ -19,7 +18,11 @@
     </ChildContent>
     <Footer>
         <Button Variant="ButtonVariant.Ghost" OnClick="CancelAsync" data-testid="npu-plugin-cancel" data-ui-id="@(UiId + ".cancel")">@L["Cancel"]</Button>
-        <Button Variant="ButtonVariant.Primary" Icon="@Icons.External" OnClick="OpenStore" data-testid="npu-plugin-open" data-ui-id="@(UiId + ".open")">@L["NpuPluginOpen"]</Button>
+        @* A link (the browser navigates even while the circuit is busy); the click is counted on the way. *@
+        <a href="@StoreLink" class="ci-btn ci-btn-primary ci-btn-md" @onclick="CountOpened" data-testid="npu-plugin-open" data-ui-id="@(UiId + ".open")">
+            <Icon Path="@Icons.External" Size="16" StrokeWidth="2" />
+            <span>@L["NpuPluginOpen"]</span>
+        </a>
     </Footer>
 </Dialog>
 
@@ -49,9 +52,5 @@
 
     private Task CancelAsync() => OpenChanged.InvokeAsync(false);
 
-    private void OpenStore()
-    {
-        Count("plugins.upsell.npu.opened");
-        Navigation.NavigateTo(StoreLink);
-    }
+    private void CountOpened() => Count("plugins.upsell.npu.opened");
 }

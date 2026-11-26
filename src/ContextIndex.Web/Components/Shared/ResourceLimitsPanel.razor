@@ -78,7 +78,7 @@
     @* Use the NPU: always shown, enabled only on a computer with an NPU; what each kind of model can do with it is said next to it. *@
     <Checkbox @key="npuRender" Switch="true" Value="Settings.UseNpu" ValueChanged="SetUseNpu" Label="@L["ResLimNpu"]" Description="@L["ResLimNpuHint"]" Disabled="@(!NpuDetected)"
               Id="settings-use-npu" data-testid="resource-limits-npu" data-ui-id="admin.settings.resource-limits.npu" />
-    @if (NpuExecutionProviders.Shared?.Current.TrialDaysLeft is { } trialLeft && NpuDetected)
+    @if (TrialDaysLeft is { } trialLeft && NpuDetected)
     {
         <Badge Tone="@(trialLeft <= 1 ? Tone.Warning : Tone.Info)" data-testid="resource-limits-npu-trial" data-ui-id="admin.settings.resource-limits.npu-trial">@L[trialLeft == 1 ? "NpuTrialOneDayLeft" : "NpuTrialDaysLeft", trialLeft]</Badge>
     }
@@ -181,6 +181,23 @@
 
     private bool pluginDialog;
     private int npuRender;
+
+    /// <summary>Days left of the NPU plugin's trial (this host's NPU support; null on any failure: a render never throws).</summary>
+    private int? TrialDaysLeft
+    {
+        get
+        {
+            try
+            {
+                using var scope = ScopeFactory.CreateScope();
+                return scope.ServiceProvider.GetService<NpuExecutionProviders>()?.Current.TrialDaysLeft;
+            }
+            catch (Exception ex) when (ex is not OutOfMemoryException)
+            {
+                return null;
+            }
+        }
+    }
 
     /// <summary>What embedding models can do with the NPU here (the plugin may be needed).</summary>
     private string? EmbeddingNpuReason => status?.NpuSupport?.FirstOrDefault(s => s.Kind == ModelKinds.Embedding)?.Reason;

@@ -6,6 +6,7 @@
 @inject UiSession Session
 @inject PageVisibility Visibility
 @inject ILoggerFactory LoggerFactory
+@inject IServiceProvider Services
 @* Compact live resource indicator of the top bar (administrators): "CPU 24 % | RAM 18.4 GB | GPU 42 % | NPU 12 %" (GPU only when
    available, NPU only while NPU acceleration is active), refreshed every few seconds while the tab is visible; an icon with a status mark on narrow screens. Opens the
    system monitor. Values come from /api/v1/admin/monitoring/resource-indicator (OperationsService). *@
@@ -97,8 +98,17 @@
     }
 
     /// <summary>The NPU's use, shown only while NPU acceleration (an NPU plugin, licensed or in its trial) is active and the computer has an NPU.</summary>
-    private static double? NpuShown(ContextIndex.Modules.Monitoring.ResourceIndicator value) =>
-        value.NpuPercent is { } npu && ContextIndex.Infrastructure.Npu.NpuExecutionProviders.Shared?.Current is { PluginActive: true } ? npu : null;
+    private double? NpuShown(ContextIndex.Modules.Monitoring.ResourceIndicator value) => NpuFigure(value, Npu);
+
+    /// <summary>
+    /// The NPU figure of the indicator: the NPU's use while NPU acceleration is active, else null. Never throws (this runs while the page
+    /// renders; an exception would end the circuit): an unavailable NPU support (a host shutting down, a failing pack) means "not shown".
+    /// </summary>
+    internal static double? NpuFigure(ContextIndex.Modules.Monitoring.ResourceIndicator value, ContextIndex.Infrastructure.Npu.NpuExecutionProviders? npu) =>
+        value.NpuPercent is { } percent && npu?.PluginActiveSafe() == true ? percent : null;
+
+    /// <summary>This host's NPU support (null in hosts without it).</summary>
+    private ContextIndex.Infrastructure.Npu.NpuExecutionProviders? Npu => Services.GetService(typeof(ContextIndex.Infrastructure.Npu.NpuExecutionProviders)) as ContextIndex.Infrastructure.Npu.NpuExecutionProviders;
 
     public void Dispose()
     {
