@@ -79,6 +79,24 @@ Encima de los trabajos en curso, <span class="ci-ui">Toda la indexación en curs
 del ritmo de cada ejecución hasta ese momento; la ejecución más lenta determina la estimación. Los totales aumentan a medida que las ejecuciones descubren archivos, por lo que la estimación es aproximada al principio. Las mismas
 cifras aparecen en las tarjetas de los modelos de embeddings: [Uso en directo](./models-and-embeddings#live-usage).
 
+En la página de indexación el panel muestra también los totales de todas las ejecuciones: <span class="ci-ui">Archivos</span>, <span class="ci-ui">Embeddings</span> y
+los trabajadores de las etapas en curso (<span class="ci-ui">10 trabajadores · 7 ocupados</span>). Los administradores ven una línea <span class="ci-ui">Servidor</span> con el
+uso de CPU de todo el equipo (la cifra que muestra el monitor del sistema operativo, por ejemplo la pestaña Rendimiento del Administrador
+de tareas), la parte del proceso de ContextIndex, cada GPU con su carga y memoria, y un enlace al <span class="ci-ui">Monitor del sistema</span>. La (i) junto
+a <span class="ci-ui">Toda la indexación en curso</span> y junto a <span class="ci-ui">Ejecución completa</span> explica la diferencia: *Toda la indexación en curso* reúne todos
+los proyectos que se están indexando, *Ejecución completa* es la ejecución de un proyecto con todas sus etapas.
+
+Cada proyecto en curso es una tarjeta propia con una franja de color en el lateral, para distinguir varias ejecuciones de un vistazo. La
+cabecera de una tarjeta tiene dos líneas: el proyecto con su etapa actual como etiqueta con icono y, después, los contadores rotulados
+(<span class="ci-ui">Archivos</span>, <span class="ci-ui">Embeddings</span>, los trabajadores, los errores). Los administradores ven una tercera línea <span class="ci-ui">Embedding en</span> con el
+dispositivo del modelo de embedding del proyecto y su carga (la carga de una GPU es la del propio dispositivo, compartida con todas las
+ejecuciones y modelos que lo usan). Cada fila de etapa tiene su icono y su número de trabajadores (<span class="ci-ui">8 trabajadores</span>; la información
+emergente indica cuántos están ocupados). Mientras aún se analizan archivos, la etapa de embedding muestra el número final estimado de
+textos (<span class="ci-ui">14.435 / ≈ 490.000 textos</span>, a partir de los textos por archivo procesado hasta ahora; exacto cuando se procesen todos) y mide
+su barra y el tiempo restante respecto a él. La parte más clara de la barra de embedding son los vectores calculados pero aún no
+escritos, así que la barra avanza con cada lote; el análisis de código indica qué analizador trabaja en qué carpeta (<span class="ci-ui">ahora: …</span>) y
+cuenta ejecuciones de analizadores (cada analizador una vez por carpeta de origen).
+
 <Screenshot
   name="indexing/all-running"
   alt="Indexando ahora con la barra de toda la indexación en curso encima de la ejecución"

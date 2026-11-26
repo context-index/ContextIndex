@@ -6243,4 +6243,29 @@
   <data name="StageCountOf_texts" xml:space="preserve"><value>{0} / {1, plural, one {# Text} other {# Texte}}</value></data>
   <data name="StageCount_indexes" xml:space="preserve"><value>{0, plural, one {# Index} other {# Indizes}}</value></data>
   <data name="StageCountOf_indexes" xml:space="preserve"><value>{0} / {1, plural, one {# Index} other {# Indizes}}</value></data>
+  <data name="RunFilesLabel" xml:space="preserve"><value>Dateien</value></data>
+  <data name="RunEmbeddingsLabel" xml:space="preserve"><value>Embeddings</value></data>
+  <data name="WorkersCount" xml:space="preserve"><value>{0, plural, one {# Worker} other {# Worker}}</value></data>
+  <data name="WorkersBusy" xml:space="preserve"><value>{0} beschäftigt</value></data>
+  <data name="RunWorkersHint" xml:space="preserve"><value>{0} Worker der Stufen, die gerade arbeiten, davon {1} beschäftigt (die anderen warten auf Arbeit): Parse-Worker lesen und analysieren Dateien auf der CPU, Embedding-Sitzungen berechnen Vektoren auf ihrem Gerät.</value></data>
+  <data name="EstimatedTotalHint" xml:space="preserve"><value>Etwa {0} erwartet: geschätzt aus den Texten der bisher verarbeiteten Dateien (bisher {1} gefunden); genau, sobald jede Datei verarbeitet ist.</value></data>
+  <data name="EmbeddingsTotalHint" xml:space="preserve"><value>Texte, die in diesem Lauf einen Vektor brauchen (verschiedene Texte ohne Vektor des Embedding-Modells): erledigt / insgesamt.</value></data>
+  <data name="StageCountOfEstimated_texts" xml:space="preserve"><value>{0} / ≈ {1, plural, one {# Text} other {# Texte}}</value></data>
+  <data name="StageCountHint_corpus" xml:space="preserve"><value>Analyzer-Läufe: Jeder Code-Analyzer (zum Beispiel das C#-Semantikmodell oder der Aufrufgraph) läuft einmal pro Quellordner ({0} insgesamt).</value></data>
+  <data name="StageWorkersHint_parse" xml:space="preserve"><value>{0} Worker lesen und parsen Dateien gleichzeitig (CPU-Threads); {1} gerade beschäftigt.</value></data>
+  <data name="StageWorkersHint_embed" xml:space="preserve"><value>{0} Modellsitzungen berechnen gleichzeitig Vektoren, jede auf ihrem Gerät; {1} gerade beschäftigt.</value></data>
+  <data name="StageWorkersHint" xml:space="preserve"><value>{0} Worker; {1} gerade beschäftigt.</value></data>
+  <data name="ComputedAhead" xml:space="preserve"><value>+{0} berechnet, werden geschrieben</value></data>
+  <data name="StageNow" xml:space="preserve"><value>gerade: {0}</value></data>
+  <data name="WholeRunHintLabel" xml:space="preserve"><value>Über „Gesamter Lauf“</value></data>
+  <data name="WholeRunHint" xml:space="preserve"><value>Dieser Lauf dieses Projekts, alle seine Stufen zusammen, vom Start bis zum Ende. Jede Stufe zählt mit der Zeit, die sie wirklich braucht, deshalb hält eine lange Embedding-Stufe den Balken tief, bis sie fast fertig ist. „Gesamte laufende Indizierung“ oben fasst alle Projekte zusammen, die gerade indiziert werden.</value></data>
+  <data name="LuOverallHintLabel" xml:space="preserve"><value>Über „Gesamte laufende Indizierung“</value></data>
+  <data name="LuOverallHint" xml:space="preserve"><value>Alle Projekte, die gerade indiziert werden, zusammen: wie viele Läufe, ihr gemeinsamer Fortschritt (jeder Lauf gewichtet nach seiner Arbeit), die Zeit, bis der letzte fertig ist, und die Dateien, Texte und Worker aller Läufe. Der eigene Lauf jedes Projekts hat seinen Balken „Gesamter Lauf“ auf seiner Karte.</value></data>
+  <data name="LuServerUse" xml:space="preserve"><value>Server</value></data>
+  <data name="LuHostCpuShort" xml:space="preserve"><value>CPU {0}</value></data>
+  <data name="LuHostCpuHint" xml:space="preserve"><value>Die CPU-Auslastung des ganzen Computers: der Wert, den der Monitor des Betriebssystems zeigt (Leistung im Task-Manager, Aktivitätsanzeige, top).</value></data>
+  <data name="LuProcessCpuShort" xml:space="preserve"><value>ContextIndex {0}</value></data>
+  <data name="RunDeviceLabel" xml:space="preserve"><value>Embedding auf</value></data>
+  <data name="RunDeviceHint" xml:space="preserve"><value>Das Gerät, auf dem das Embedding-Modell dieses Projekts läuft, und seine Auslastung gerade jetzt. Die Auslastung ist die des Geräts, geteilt mit allen Läufen und Modellen darauf; die CPU-Nutzung wird für den ganzen ContextIndex-Prozess gemessen (siehe die Serverzeile oben).</value></data>
+  <data name="RunNoEmbeddingModel" xml:space="preserve"><value>Kein Embedding-Modell (nur Stichwortsuche)</value></data>
 </root>

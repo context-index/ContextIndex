@@ -1,6 +1,7 @@
 using System.Globalization;
 using ContextIndex.Core.Indexing;
 using ContextIndex.Web.Components.Shared;
+using Microsoft.AspNetCore.Components;
 
 namespace ContextIndex.Web.Tests;
 
@@ -150,12 +151,14 @@ public sealed class IndexProgressViewTests : IAsyncDisposable
     public void The_head_line_uses_the_culture_separators_like_the_stage_rows()
     {
         var cut = context.Render<IndexProgressView>(p => p.Add(c => c.Progress, Linking()));
-        Assert.Equal("47,527 / 47,527 files · 20,090 / 499,153 embeddings", cut.Find("[data-testid='progress-counts']").TextContent);
+        Assert.Equal("Files 47,527 / 47,527 · Embeddings 20,090 / 499,153", cut.Find("[data-testid='progress-counts']").GetAttribute("title"));
+        Assert.Equal("47,527 / 47,527", cut.Find("[data-testid='progress-files'] .ci-pc-value").TextContent);
+        Assert.Equal("20,090 / 499,153", cut.Find("[data-testid='progress-embeddings'] .ci-pc-value").TextContent);
 
         CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo("de");
         CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo("de");
         cut = context.Render<IndexProgressView>(p => p.Add(c => c.Progress, Linking()));
-        Assert.Equal("47.527 / 47.527 Dateien · 20.090 / 499.153 Embeddings", cut.Find("[data-testid='progress-counts']").TextContent);
+        Assert.Equal("Dateien 47.527 / 47.527 · Embeddings 20.090 / 499.153", cut.Find("[data-testid='progress-counts']").GetAttribute("title"));
         Assert.Equal("20.090 / 499.153 Texte", cut.Find("[data-testid='stage-count-embed']").TextContent);
     }
 
@@ -217,9 +220,12 @@ public sealed class IndexProgressViewTests : IAsyncDisposable
         foreach (var row in cut.FindAll(".ci-stage-head"))
         {
             var slots = row.Children.Select(c => c.ClassList.First(n => n.StartsWith("ci-stage-", StringComparison.Ordinal))).ToArray();
-            Assert.Equal(["ci-stage-mark", "ci-stage-name", "ci-stage-state", "ci-stage-count", "ci-stage-pct", "ci-stage-rate", "ci-stage-time", "ci-stage-detail"], slots);
+            Assert.Equal(["ci-stage-mark", "ci-stage-name", "ci-stage-state", "ci-stage-count", "ci-stage-pct", "ci-stage-rate", "ci-stage-workers", "ci-stage-time", "ci-stage-detail"], slots);
         }
         Assert.NotNull(cut.Find("[data-testid='progress-file']"));
+        // The head's counter line keeps a slot for every counter (files, embeddings, workers, errors), also when there is nothing to count.
+        Assert.Equal(["progress-files", "progress-embeddings", "progress-workers", "progress-errors"],
+            cut.Find("[data-testid='progress-counts']").Children.Select(c => c.GetAttribute("data-testid")).ToArray());
     }
 
     [Theory]
@@ -274,5 +280,145 @@ public sealed class IndexProgressViewTests : IAsyncDisposable
             }
         }
         Assert.False(string.IsNullOrWhiteSpace(cut.Find("[data-testid='stage-detail-link']").TextContent));
+    }
+
+    /// <summary>A run while it parses: 8 parse workers (6 busy) and 2 embedding sessions on the GPU, the embedding total estimated.</summary>
+    private static IndexProgress Parsing() => new()
+    {
+        RunId = Guid.NewGuid(), ProjectId = "workers-test", Phase = IndexPhases.Indexing, FilesProcessed = 3_000, FilesTotal = 47_527,
+        EmbeddingsDone = 14_435, EmbeddingsTotal = 27_293, OverallPercent = 6.5, StartedAt = DateTimeOffset.UtcNow.AddMinutes(-4),
+        Stages =
+        [
+            new IndexStageProgress(IndexStages.Scan, IndexStageStates.Done, 47_527, 47_527, null, null, 0, "files") { ElapsedSeconds = 12 },
+            new IndexStageProgress(IndexStages.Parse, IndexStageStates.Running, 3_000, 47_527, 120, 370, 0, "files")
+            {
+                ElapsedSeconds = 30,
+                Workers = Enumerable.Range(1, 8).Select(i => new IndexWorkerProgress($"parse-{i}", $"Worker {i}",
+                    i <= 6 ? IndexStageStates.Running : IndexStageStates.Waiting, 300, 12, i <= 6 ? "src/a.cs" : null)).ToList(),
+            },
+            new IndexStageProgress(IndexStages.Write, IndexStageStates.Running, 2_900, 3_000, null, null, 0, "documents") { ElapsedSeconds = 30 },
+            new IndexStageProgress(IndexStages.Corpus, IndexStageStates.Running, 1, 3, null, null, 0, "analyzers")
+            {
+                ElapsedSeconds = 20, Current = "C# semantic model · src",
+            },
+            new IndexStageProgress(IndexStages.Embed, IndexStageStates.Running, 14_435, 27_293, 400, 1_200, 0, "texts")
+            {
+                ElapsedSeconds = 30, EstimatedTotal = 490_000, ComputedAhead = 384,
+                Workers =
+                [
+                    new IndexWorkerProgress("gpu#1", "gpu · session 1", IndexStageStates.Running, 7_400, 200, "192 texts", "gpu: RTX 5080"),
+                    new IndexWorkerProgress("gpu#2", "gpu · session 2", IndexStageStates.Waiting, 7_419, 200, null, "gpu: RTX 5080"),
+                ],
+            },
+        ],
+    };
+
+    [Fact]
+    public void The_embedding_total_is_estimated_from_the_start_and_says_what_it_rests_on()
+    {
+        var cut = context.Render<IndexProgressView>(p => p.Add(c => c.Progress, Parsing()));
+        Assert.Equal("14,435 / ≈ 490,000 texts", cut.Find("[data-testid='stage-count-embed']").TextContent);
+        Assert.Contains("27,293 found so far", cut.Find("[data-testid='stage-count-embed']").GetAttribute("title"), StringComparison.Ordinal);
+        Assert.Equal("14,435 / ≈ 490,000", cut.Find("[data-testid='progress-embeddings'] .ci-pc-value").TextContent);
+        // The bar is measured against the estimate (14,435 of 490,000 ≈ 2.9 %), not against the texts found so far (53 %).
+        Assert.Equal("3", cut.Find("[data-testid='stage-bar-embed']").GetAttribute("aria-valuenow"));
+        Assert.Equal("2.9 %", cut.Find("[data-testid='stage-percent-embed']").TextContent);
+    }
+
+    [Fact]
+    public void Workers_are_counted_per_stage_and_for_the_run_with_how_many_are_busy()
+    {
+        var cut = context.Render<IndexProgressView>(p => p.Add(c => c.Progress, Parsing()));
+        Assert.Equal("8 workers", cut.Find("[data-testid='stage-workers-parse']").TextContent);
+        Assert.Contains("6 busy now", cut.Find("[data-testid='stage-workers-parse']").GetAttribute("title"), StringComparison.Ordinal);
+        Assert.Equal("2 workers", cut.Find("[data-testid='stage-workers-embed']").TextContent);
+        Assert.Contains("model sessions", cut.Find("[data-testid='stage-workers-embed']").GetAttribute("title"), StringComparison.Ordinal);
+        Assert.Equal("", cut.Find("[data-testid='stage-workers-write']").TextContent);
+        Assert.Equal("10 workers", cut.Find("[data-testid='progress-workers'] .ci-pc-value").TextContent);
+        Assert.Contains("7 of them busy", cut.Find("[data-testid='progress-workers']").GetAttribute("title"), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void The_embedding_bar_moves_with_every_computed_batch_and_the_code_analysis_says_what_it_analyzes()
+    {
+        var cut = context.Render<IndexProgressView>(p => p.Add(c => c.Progress, Parsing()));
+        var buffer = cut.Find("[data-testid='stage-bar-embed-buffer']");
+        Assert.Contains("--ci-b:3.02%", buffer.GetAttribute("style"), StringComparison.Ordinal);
+        Assert.Contains("+384 computed, being written", cut.Find("[data-testid='stage-detail-embed']").TextContent, StringComparison.Ordinal);
+        Assert.Equal("now: C# semantic model · src", cut.Find("[data-testid='stage-detail-corpus']").TextContent);
+        Assert.Equal("1 / 3 analyzers", cut.Find("[data-testid='stage-count-corpus']").TextContent);
+        Assert.Contains("once per source folder", cut.Find("[data-testid='stage-count-corpus']").GetAttribute("title"), StringComparison.Ordinal);
+        // A stage that ended has no lighter part.
+        var done = Parsing() with { Outcome = "Succeeded", FinishedAt = DateTimeOffset.UtcNow, Stages = IndexStages.Settle(Parsing().Stages, "Succeeded") };
+        cut = context.Render<IndexProgressView>(p => p.Add(c => c.Progress, done));
+        Assert.Empty(cut.FindAll("[data-testid='stage-bar-embed-buffer']"));
+        Assert.Equal("", cut.Find("[data-testid='progress-workers']").TextContent.Trim());
+    }
+
+    [Fact]
+    public void The_head_has_two_lines_the_project_with_the_current_stage_chip_and_the_labelled_counters()
+    {
+        var cut = context.Render<IndexProgressView>(p => p.Add(c => c.Progress, Parsing()).Add(c => c.Accent, 5)
+            .Add(c => c.Resources, (RenderFragment)(b => b.AddMarkupContent(0, "<span data-testid='uses'>GPU</span>"))));
+        var view = cut.Find("[data-testid='index-progress']");
+        Assert.Contains("ci-progress-card", view.ClassList);
+        Assert.Contains("ci-run-accent-1", view.ClassList);
+        Assert.Equal("workers-test", cut.Find(".ci-progress-title a").TextContent);
+        var chip = cut.Find("[data-testid='progress-phase'] .ci-progress-chip");
+        Assert.Equal("Indexing files", chip.TextContent.Trim());
+        Assert.NotNull(chip.QuerySelector("svg"));
+        Assert.Equal("Files", cut.Find("[data-testid='progress-files'] .ci-pc-label").TextContent);
+        Assert.NotNull(cut.Find(".ci-progress-resources [data-testid='uses']"));
+        // Every stage row has its icon.
+        Assert.Equal(IndexStages.All.Count, cut.FindAll("li.ci-stage .ci-stage-name svg.ci-stage-icon").Count);
+        // Whole run explains itself (and All running indexing) in a hint.
+        Assert.Contains("All running indexing", cut.Find("[data-testid='whole-run-hint-text']").TextContent, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void The_whole_run_bar_of_a_running_run_never_moves_backwards()
+    {
+        var first = Parsing();
+        var cut = context.Render<IndexProgressView>(p => p.Add(c => c.Progress, first with { OverallPercent = 40 }));
+        cut.Render(p => p.Add(c => c.Progress, first with { OverallPercent = 35 }));
+        Assert.Equal("40 %", cut.Find("[data-testid='progress-percent']").TextContent);
+        Assert.Equal("40", cut.Find("[data-testid='overall-progress-bar']").GetAttribute("aria-valuenow"));
+        cut.Render(p => p.Add(c => c.Progress, first with { OverallPercent = 41.5 }));
+        Assert.Equal("42 %", cut.Find("[data-testid='progress-percent']").TextContent);
+        // Another run of the project starts from its own value.
+        cut.Render(p => p.Add(c => c.Progress, first with { RunId = Guid.NewGuid(), OverallPercent = 2 }));
+        Assert.Equal("2 %", cut.Find("[data-testid='progress-percent']").TextContent);
+    }
+
+    [Theory]
+    [InlineData("en")]
+    [InlineData("de")]
+    [InlineData("ar")]
+    [InlineData("el")]
+    [InlineData("fr")]
+    [InlineData("pt")]
+    [InlineData("it")]
+    [InlineData("es")]
+    [InlineData("tr")]
+    public void Workers_estimates_and_hints_are_said_in_every_language(string language)
+    {
+        CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo(language);
+        CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo(language);
+        var cut = context.Render<IndexProgressView>(p => p.Add(c => c.Progress, Parsing()));
+        var count = cut.Find("[data-testid='stage-count-embed']").TextContent;
+        Assert.Contains("≈", count, StringComparison.Ordinal);
+        Assert.Contains(490_000.ToString("N0", CultureInfo.CurrentCulture), count, StringComparison.Ordinal);
+        Assert.Matches(@"\p{L}", count);
+        Assert.Matches(@"\p{L}", cut.Find("[data-testid='stage-workers-parse']").TextContent);
+        Assert.Contains("8", cut.Find("[data-testid='stage-workers-parse']").GetAttribute("title"), StringComparison.Ordinal);
+        Assert.False(string.IsNullOrWhiteSpace(cut.Find("[data-testid='progress-files'] .ci-pc-label").TextContent));
+        Assert.False(string.IsNullOrWhiteSpace(cut.Find("[data-testid='whole-run-hint-text']").TextContent));
+        foreach (var key in new[] { "RunFilesLabel", "RunEmbeddingsLabel", "WorkersCount", "StageNow", "ComputedAhead", "WholeRunHint", "EstimatedTotalHint" })
+            Assert.DoesNotContain(key, cut.Markup, StringComparison.Ordinal);
+        if (language != "en")
+        {
+            Assert.DoesNotContain("8 workers", cut.Markup, StringComparison.Ordinal);
+            Assert.DoesNotContain("found so far", cut.Markup, StringComparison.Ordinal);
+        }
     }
 }

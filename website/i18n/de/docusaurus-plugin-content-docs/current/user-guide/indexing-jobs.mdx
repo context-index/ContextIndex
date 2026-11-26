@@ -79,6 +79,24 @@ Ohne aktiven Lauf steht im Abschnitt <span class="ci-ui">Kein Indizierungslauf a
 der bisherigen Verarbeitungsgeschwindigkeit jedes Laufs; der langsamste Lauf gibt den Ausschlag. Die Gesamtzahlen steigen, während die Läufe Dateien finden, daher ist die Schätzung zu Beginn ungenau. Dieselben
 Zahlen erscheinen auf den Karten der Embedding-Modelle: [Live-Nutzung](./models-and-embeddings#live-usage).
 
+Auf der Indizierungsseite zeigt das Feld auch die Summen aller Läufe: <span class="ci-ui">Dateien</span>, <span class="ci-ui">Embeddings</span> und die Worker der
+Stufen, die gerade arbeiten (<span class="ci-ui">10 Worker · 7 beschäftigt</span>). Administratorinnen und Administratoren sehen die Zeile <span class="ci-ui">Server</span> mit
+der CPU-Auslastung des ganzen Computers (der Wert, den der Monitor des Betriebssystems zeigt, zum Beispiel die Registerkarte Leistung im
+Task-Manager), dem Anteil des ContextIndex-Prozesses, jeder GPU mit Auslastung und Speicher und einem Link zum <span class="ci-ui">Systemmonitor</span>.
+Das (i) neben <span class="ci-ui">Gesamte laufende Indizierung</span> und neben <span class="ci-ui">Gesamter Lauf</span> erklärt den Unterschied: *Gesamte laufende Indizierung*
+fasst alle Projekte zusammen, die gerade indiziert werden, *Gesamter Lauf* ist der Lauf eines Projekts mit all seinen Stufen.
+
+Jedes laufende Projekt ist eine eigene Karte mit einem farbigen Streifen am Rand, so unterscheidest du mehrere Läufe auf einen Blick. Der
+Kopf einer Karte hat zwei Zeilen: das Projekt mit seiner aktuellen Stufe als Chip mit Symbol, dann die beschrifteten Zähler
+(<span class="ci-ui">Dateien</span>, <span class="ci-ui">Embeddings</span>, die Worker, Fehler). Administratorinnen und Administratoren sehen eine dritte Zeile
+<span class="ci-ui">Embedding auf</span> mit dem Gerät des Embedding-Modells des Projekts und seiner Auslastung (die Auslastung einer GPU ist die des Geräts,
+geteilt mit allen Läufen und Modellen darauf). Jede Stufenzeile hat ihr Symbol und ihre Anzahl Worker (<span class="ci-ui">8 Worker</span>; der Tooltip sagt,
+wie viele beschäftigt sind). Solange noch Dateien geparst werden, zeigt die Embedding-Stufe die geschätzte endgültige Anzahl Texte
+(<span class="ci-ui">14.435 / ≈ 490.000 Texte</span>, aus den Texten pro bisher verarbeiteter Datei; genau, sobald jede Datei verarbeitet ist) und misst ihren
+Balken und die Restzeit daran. Der hellere Teil des Embedding-Balkens sind die Vektoren, die berechnet, aber noch nicht geschrieben sind,
+so bewegt sich der Balken mit jedem Stapel; die Codeanalyse sagt, welcher Analyzer gerade welchen Ordner analysiert (<span class="ci-ui">gerade: …</span>),
+und zählt Analyzer-Läufe (jeder Code-Analyzer einmal pro Quellordner).
+
 <Screenshot
   name="indexing/all-running"
   alt="Aktuelle Indizierung mit dem Balken der gesamten laufenden Indizierung über dem Lauf"

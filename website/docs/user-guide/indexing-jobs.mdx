@@ -79,6 +79,23 @@ Above the running jobs, <span class="ci-ui">All running indexing</span> takes ev
 each run's pace so far; the slowest run decides. Totals grow while runs discover files, so the estimate is rough at the start. The same
 figures appear on the embedding model cards: [Live usage](./models-and-embeddings#live-usage).
 
+On the indexing page the panel also shows the totals of all runs: <span class="ci-ui">Files</span>, <span class="ci-ui">Embeddings</span> and the workers of the stages
+working now (<span class="ci-ui">10 workers · 7 busy</span>). Administrators see a line <span class="ci-ui">Server</span> with the whole computer's CPU use (the figure the
+operating system's monitor shows, for example the Performance tab of the Task Manager), the share of the ContextIndex process, every GPU
+with its load and memory, and a link to the <span class="ci-ui">System monitor</span>. The (i) next to <span class="ci-ui">All running indexing</span> and next to
+<span class="ci-ui">Whole run</span> explains the difference: *All running indexing* is every project indexing now taken together, *Whole run* is the run of
+one project with all its stages.
+
+Each running project is a card of its own with a coloured stripe on its side, so several runs are told apart at a glance. The head of a
+card has two lines: the project with its current stage as a chip with an icon, then the labelled counters (<span class="ci-ui">Files</span>,
+<span class="ci-ui">Embeddings</span>, the workers, errors). Administrators see a third line <span class="ci-ui">Embedding on</span> with the device of the project's embedding
+model and its load (a GPU's load is the device's own, shared with every run and model on it). Every stage row has its icon and its number
+of workers (<span class="ci-ui">8 workers</span>; the tooltip says how many are busy). While files are still parsed, the embedding stage shows the estimated
+final number of texts (<span class="ci-ui">14,435 / ≈ 490,000 texts</span>, from the texts per file processed so far; exact once every file is processed)
+and measures its bar and time left against it. The lighter part of the embedding bar is the vectors computed but not yet written, so the
+bar moves with every batch; code analysis says which analyzer works on which folder (<span class="ci-ui">now: …</span>) and counts analyzer runs (each code
+analyzer once per source folder).
+
 <Screenshot
   name="indexing/all-running"
   alt="Indexing now with the bar of all running indexing above the run"

@@ -211,4 +211,104 @@ public sealed class StageListTests
         Assert.DoesNotContain("0/1", link, StringComparison.Ordinal);
         Assert.Contains("skipped", stageLines[IndexStages.All.ToList().IndexOf(IndexStages.Embed)], StringComparison.Ordinal);
     }
+
+    [Fact]
+    public void The_embedding_total_is_estimated_from_the_texts_per_file_processed_since_the_stage_started()
+    {
+        // 600 texts known, 100 of them waited from an earlier run; 50 files processed since the stage started, 950 of 1,000 still to process:
+        // 500 new texts / 50 files * 950 files = 9,500 more.
+        Assert.Equal(10_100, IndexStageEstimates.EmbedTotal(texts: 600, textsAtStart: 100, filesAtStart: 0, files: 50, filesTotal: 1_000));
+        // Too few files for an estimate, every file processed, no new text (an incremental run with unchanged files): none.
+        Assert.Null(IndexStageEstimates.EmbedTotal(600, 100, 0, IndexStageEstimates.MinFiles - 1, 1_000));
+        Assert.Null(IndexStageEstimates.EmbedTotal(600, 100, 0, 1_000, 1_000));
+        Assert.Null(IndexStageEstimates.EmbedTotal(100, 100, 0, 500, 1_000));
+        // Files processed before the stage started do not count: 500 new texts in 100 files since then.
+        Assert.Equal(600 + 500 / 100 * 800, IndexStageEstimates.EmbedTotal(600, 100, 100, 200, 1_000));
+    }
+
+    [Fact]
+    public void A_stage_reports_its_estimate_workers_computed_ahead_and_what_it_works_on_while_it_works()
+    {
+        var clock = new SteppedClock();
+        var embed = new StageMeter(IndexStages.Embed, "texts", clock) { WorkersRunAhead = true };
+        embed.SetTotal(1_000);
+        embed.Start();
+        Assert.Equal(1_000, embed.TotalAtStart);
+        var one = embed.Worker("gpu#1", "gpu · session 1", "gpu");
+        var two = embed.Worker("gpu#2", "gpu · session 2", "gpu");
+        one.Begin("192 texts");
+        one.End(192);
+        two.Begin("192 texts");
+        two.End(192);
+        two.Begin("192 texts");
+        embed.Add(192);
+        embed.SetEstimatedTotal(40_000);
+        var snapshot = embed.Snapshot();
+        Assert.Equal(40_000, snapshot.EstimatedTotal);
+        Assert.Equal(40_000, snapshot.ExpectedTotal);
+        Assert.Equal(192, snapshot.ComputedAhead);
+        Assert.Equal(2, snapshot.Parallelism);
+        Assert.Equal(1, snapshot.BusyWorkers);
+        Assert.Equal(0.5, snapshot.Percent);
+
+        // An estimate below the known total is no estimate; finishing clears it.
+        embed.SetEstimatedTotal(500);
+        Assert.Null(embed.Snapshot().EstimatedTotal);
+        embed.SetEstimatedTotal(40_000);
+        embed.Finish();
+        Assert.Null(embed.Snapshot().EstimatedTotal);
+        Assert.Equal(0, embed.Snapshot().ComputedAhead);
+
+        // The parse stage's workers do not run ahead of its count (unchanged files are counted without a worker).
+        var parse = new StageMeter(IndexStages.Parse, "files", clock);
+        parse.Start();
+        parse.Worker("parse-1", "Worker 1").End();
+        Assert.Equal(0, parse.Snapshot().ComputedAhead);
+
+        var corpus = new StageMeter(IndexStages.Corpus, "analyzers", clock);
+        corpus.Start();
+        corpus.SetCurrent("C# semantic model · src");
+        Assert.Equal("C# semantic model · src", corpus.Snapshot().Current);
+        corpus.Finish();
+        Assert.Null(corpus.Snapshot().Current);
+    }
+
+    [Fact]
+    public void The_run_estimates_the_embedding_total_while_files_are_still_processed()
+    {
+        var run = new IndexRun { ProjectId = "p", StartedAt = DateTimeOffset.UtcNow };
+        var state = new RunState(run, new IndexProgressTracker(), new ContextIndex.Modules.Indexing.Engine.EmptyIndexingEngineSource(),
+            Microsoft.Extensions.Logging.Abstractions.NullLogger.Instance);
+        state.Scan.Start();
+        state.Scan.SetDone(1_000);
+        state.Scan.SetTotal(1_000);
+        state.Scan.Finish();
+        state.AddToTotal(1_000);
+        state.Parse.Start();
+        state.Embed.SetTotal(100);
+        state.Embed.Start();
+        Assert.Null(state.Snapshot(IndexPhases.Indexing).Stages.Single(s => s.Stage == IndexStages.Embed).EstimatedTotal);
+        for (var i = 0; i < 50; i++) state.FileDone();
+        state.Embed.SetTotal(600);
+        var embed = state.Snapshot(IndexPhases.Indexing).Stages.Single(s => s.Stage == IndexStages.Embed);
+        Assert.Equal(10_100, embed.EstimatedTotal);
+        Assert.Equal(600, embed.Total);
+
+        // Every file processed: the total is the real one, no estimate.
+        state.Parse.Finish();
+        Assert.Null(state.Snapshot(IndexPhases.Embedding).Stages.Single(s => s.Stage == IndexStages.Embed).EstimatedTotal);
+    }
+
+    [Fact]
+    public void The_workers_of_a_stage_are_stored_with_the_run()
+    {
+        var parse = Stage(IndexStages.Parse, IndexStageStates.Done, 10, 10) with
+        {
+            Workers = [new IndexWorkerProgress("parse-1", "Worker 1", IndexStageStates.Done, 5, null), new IndexWorkerProgress("parse-2", "Worker 2", IndexStageStates.Done, 5, null)],
+        };
+        var parsed = IndexRunStages.Parse(IndexRunStages.Serialize([parse, Stage(IndexStages.Write, IndexStageStates.Done, 10, 10)]))!;
+        Assert.Equal(2, parsed[0].WorkerCount);
+        Assert.Empty(parsed[0].Workers);
+        Assert.Equal(0, parsed[1].WorkerCount);
+    }
 }

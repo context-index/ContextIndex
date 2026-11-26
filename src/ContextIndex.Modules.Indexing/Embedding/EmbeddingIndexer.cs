@@ -129,7 +129,7 @@ public sealed class EmbeddingWorkSignal
 /// <summary>Progress sinks of an embedding stage.</summary>
 public sealed class EmbeddingStageContext
 {
-    public StageMeter Embed { get; init; } = new(IndexStages.Embed, "texts");
+    public StageMeter Embed { get; init; } = new(IndexStages.Embed, "texts") { WorkersRunAhead = true };
     public StageMeter VectorIndex { get; init; } = new(IndexStages.VectorIndex, "indexes");
     /// <summary>Called when the stage changes the run's visible phase (embedding, building the vector index).</summary>
     public Action<string>? OnPhase { get; init; }
