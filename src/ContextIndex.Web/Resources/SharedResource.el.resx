@@ -1202,6 +1202,17 @@
   <data name="UnhandledError" xml:space="preserve"><value>Παρουσιάστηκε σφάλμα που δεν αντιμετωπίστηκε.</value></data>
   <data name="Reload" xml:space="preserve"><value>Επαναφόρτωση</value></data>
   <data name="Dismiss" xml:space="preserve"><value>Απόρριψη</value></data>
+  <data name="ReconnectTitle" xml:space="preserve"><value>Η σύνδεση με τον διακομιστή χάθηκε</value></data>
+  <data name="ReconnectReconnecting" xml:space="preserve"><value>Επανασύνδεση με τον διακομιστή…</value></data>
+  <data name="ReconnectRetrying" xml:space="preserve"><value>Δεν ήταν δυνατή η αποκατάσταση της σύνδεσης. Νέα προσπάθεια σε {0, plural, one {# δευτερόλεπτο} other {# δευτερόλεπτα}}.</value></data>
+  <data name="ReconnectUnavailableTitle" xml:space="preserve"><value>Ο διακομιστής δεν είναι διαθέσιμος</value></data>
+  <data name="ReconnectFailed" xml:space="preserve"><value>Δεν είναι δυνατή η πρόσβαση στον διακομιστή. Ελέγξτε ότι λειτουργεί και, στη συνέχεια, δοκιμάστε ξανά ή φορτώστε ξανά τη σελίδα.</value></data>
+  <data name="ReconnectPausedTitle" xml:space="preserve"><value>Η συνεδρία τέθηκε σε παύση</value></data>
+  <data name="ReconnectPaused" xml:space="preserve"><value>Ο διακομιστής έθεσε αυτή τη συνεδρία σε παύση. Συνεχίστε τη για να επιστρέψετε εκεί όπου σταματήσατε.</value></data>
+  <data name="ReconnectResumeFailed" xml:space="preserve"><value>Δεν ήταν δυνατή η συνέχιση της συνεδρίας. Δοκιμάστε ξανά ή φορτώστε ξανά τη σελίδα.</value></data>
+  <data name="ReconnectRetry" xml:space="preserve"><value>Νέα δοκιμή</value></data>
+  <data name="ReconnectResume" xml:space="preserve"><value>Συνέχιση</value></data>
+  <data name="ReconnectReloadPage" xml:space="preserve"><value>Επαναφόρτωση σελίδας</value></data>
   <data name="FileErrorsCount" xml:space="preserve"><value>{0, plural, one {# σφάλμα αρχείου} other {# σφάλματα αρχείων}}</value></data>
   <data name="PageNotFound" xml:space="preserve"><value>Η σελίδα δεν βρέθηκε.</value></data>
   <data name="BackToDashboard" xml:space="preserve"><value>Επιστροφή στον πίνακα ελέγχου</value></data>

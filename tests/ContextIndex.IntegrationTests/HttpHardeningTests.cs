@@ -44,13 +44,12 @@ public sealed class HttpHardeningTests : IClassFixture<HttpHardeningTests.Fixtur
         var scripts = csp.Split(';').Select(d => d.Trim()).Single(d => d.StartsWith("script-src ", StringComparison.Ordinal));
         Assert.DoesNotContain("unsafe-inline", scripts, StringComparison.Ordinal);
         Assert.Matches("^script-src 'self' 'nonce-[0-9a-f]{32}'$", scripts);
-        // Style elements: this origin, the same nonce and the hash of Blazor's reconnection style sheet, never 'unsafe-inline'. Style
-        // attributes stay allowed (dynamic widths and positions); style-src is only the fallback of browsers without the two.
+        // Style elements: this origin and the same nonce only, never 'unsafe-inline' and no hashes (the reconnection dialog is the
+        // application's own, so Blazor inserts no style sheet). Style attributes stay allowed (dynamic widths and positions); style-src
+        // is only the fallback of browsers without the two.
         var directives = csp.Split(';').Select(d => d.Trim()).ToList();
         var nonce = scripts["script-src 'self' 'nonce-".Length..^1];
-        Assert.Equal($"style-src-elem 'self' 'nonce-{nonce}' {ContextIndex.Web.Security.ContentSecurityPolicy.BlazorReconnectStyleHash}",
-            directives.Single(d => d.StartsWith("style-src-elem ", StringComparison.Ordinal)));
-        Assert.Matches("^'sha256-[A-Za-z0-9+/]{43}='$", ContextIndex.Web.Security.ContentSecurityPolicy.BlazorReconnectStyleHash);
+        Assert.Equal($"style-src-elem 'self' 'nonce-{nonce}'", directives.Single(d => d.StartsWith("style-src-elem ", StringComparison.Ordinal)));
         Assert.Equal("style-src-attr 'unsafe-inline'", directives.Single(d => d.StartsWith("style-src-attr ", StringComparison.Ordinal)));
         Assert.Equal("style-src 'self' 'unsafe-inline'", directives.Single(d => d.StartsWith("style-src ", StringComparison.Ordinal)));
         var connect = csp.Split(';').Select(d => d.Trim()).Single(d => d.StartsWith("connect-src ", StringComparison.Ordinal));
