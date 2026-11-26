@@ -75,6 +75,8 @@ ln -sf ~/Applications/ContextIndex/contextindex-<version>-osx-arm64/cli/contexti
 contextindex info
 ```
 
+للمزيد، بما في ذلك التطبيقات التي تُشغَّل من Dock وظهور الرسالة *command not found*، راجع [تثبيت CLI](../cli/install.md#macos).
+
 ## 4. التشغيل عند تسجيل الدخول (launchd) {#4-start-at-login-launchd}
 
 لا يتوفر لـ ContextIndex عنصر في شريط القوائم أو عنصر خاص به ضمن عناصر تسجيل الدخول. يشغّله وكيل تشغيل عند تسجيل دخولك، ويعيد تشغيله إذا توقف.

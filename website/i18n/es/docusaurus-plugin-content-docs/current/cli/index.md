@@ -82,7 +82,8 @@ plataformas (por ejemplo, `win-arm64` o Alpine/musl) no disponen de un paquete d
 :::tip[Añádala al PATH]
 
 Los agentes de programación inician `contextindex mcp` por sí mismos. Facilíteles la ruta completa del ejecutable o añada la carpeta `cli` de la
-instalación al `PATH`, para que el comando `contextindex` funcione en cualquier intérprete de comandos.
+instalación al `PATH`, para que el comando `contextindex` funcione en cualquier intérprete de comandos. [Instalar la CLI](./install.md) explica
+cómo hacerlo en Windows, Linux, macOS y Docker, y qué hacer cuando el comando *no se reconoce*.
 
 :::
 

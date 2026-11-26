@@ -62,6 +62,8 @@ ln -sf ~/.local/opt/contextindex-<version>-linux-x64/cli/contextindex ~/.local/b
 contextindex info
 ```
 
+`~/.local/bin` fehlt im `PATH`, ein Link für alle Konten, *command not found*: [Die CLI installieren](../cli/install.md#linux).
+
 ### Bei der Anmeldung starten (systemd-Benutzerdienst) {#start-at-sign-in-systemd-user-service}
 
 ```ini title="~/.config/systemd/user/contextindex.service"

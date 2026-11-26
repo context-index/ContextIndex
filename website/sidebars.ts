@@ -121,6 +121,7 @@ const sidebars: SidebarsConfig = {
       collapsed: true,
       link: {type: 'doc', id: 'cli/index'},
       items: [
+        'cli/install',
         'cli/reference',
         'cli/remote-mode',
         'cli/mcp',

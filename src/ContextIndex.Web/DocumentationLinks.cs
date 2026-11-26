@@ -85,6 +85,18 @@ public static class DocumentationLinks
     public static string? For(string? baseUrl, string relativePath, CultureInfo uiCulture) =>
         Link(baseUrl, Find(relativePath)?.Page, uiCulture);
 
+    /// <summary>The docs page "Installing the CLI" (the command on the PATH): linked from the CLI hints of Integrations &amp; MCP.</summary>
+    public const string CliInstallPage = "cli/install";
+
+    /// <summary>Docs pages that screens link to inline (besides <see cref="Pages"/>); DocumentationLinksTests checks that each exists.</summary>
+    public static IReadOnlyList<string> Topics { get; } = [CliInstallPage];
+
+    /// <summary>
+    /// The address of the docs page <paramref name="page"/> (below <c>docs/</c>, without extension) in the language of
+    /// <paramref name="uiCulture"/>; null without a valid base URL (no link).
+    /// </summary>
+    public static string? ForPage(string? baseUrl, string page, CultureInfo uiCulture) => Link(baseUrl, page, uiCulture);
+
     /// <summary>The start page of the site in the language of <paramref name="uiCulture"/>; null without a valid base URL.</summary>
     public static string? StartPage(string? baseUrl, CultureInfo uiCulture) => Link(baseUrl, null, uiCulture);
 

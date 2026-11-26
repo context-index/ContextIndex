@@ -75,6 +75,8 @@ ln -sf ~/Applications/ContextIndex/contextindex-<version>-osx-arm64/cli/contexti
 contextindex info
 ```
 
+Mais informações, também sobre as aplicações iniciadas a partir da Dock e sobre *command not found*: [Instalar a CLI](../cli/install.md#macos).
+
 ## 4. Arrancar ao iniciar sessão (launchd) {#4-start-at-login-launchd}
 
 O ContextIndex não tem um ícone na barra de menus nem um elemento de início de sessão próprio. Um agente de lançamento inicia-o quando inicia sessão e reinicia-o se parar.

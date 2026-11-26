@@ -62,6 +62,8 @@ ln -sf ~/.local/opt/contextindex-<version>-linux-x64/cli/contextindex ~/.local/b
 contextindex info
 ```
 
+`~/.local/bin` klasörü `PATH` üzerinde değilse, tüm hesaplar için bir bağlantı ve *command not found* hatası: [CLI'yi kurma](../cli/install.md#linux).
+
 ### Oturum açıldığında başlatma (systemd kullanıcı hizmeti) {#start-at-sign-in-systemd-user-service}
 
 ```ini title="~/.config/systemd/user/contextindex.service"

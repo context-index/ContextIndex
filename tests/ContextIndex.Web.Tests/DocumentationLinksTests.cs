@@ -30,7 +30,7 @@ public sealed class DocumentationLinksTests : IAsyncDisposable
     /// <summary>Screens with the top bar that have no page of their own: the help opens the start page of the site.</summary>
     private static readonly string[] WithoutPage = ["/ui-kit"];
 
-    public static TheoryData<string> MappedPages() => new(DocumentationLinks.Pages.Select(p => p.Page).Distinct());
+    public static TheoryData<string> MappedPages() => new(DocumentationLinks.Pages.Select(p => p.Page).Concat(DocumentationLinks.Topics).Distinct());
 
     // ------------------------------------------------------------------ the map against the docs site
 
@@ -124,7 +124,15 @@ public sealed class DocumentationLinksTests : IAsyncDisposable
     {
         Assert.Null(DocumentationLinks.For(baseUrl, "projects", CultureInfo.GetCultureInfo("en")));
         Assert.Null(DocumentationLinks.StartPage(baseUrl, CultureInfo.GetCultureInfo("en")));
+        Assert.Null(DocumentationLinks.ForPage(baseUrl, DocumentationLinks.CliInstallPage, CultureInfo.GetCultureInfo("en")));
     }
+
+    [Theory]
+    [InlineData("en", "https://context-index.github.io/ContextIndex/docs/cli/install")]
+    [InlineData("ar", "https://context-index.github.io/ContextIndex/ar/docs/cli/install")]
+    [InlineData("pt-PT", "https://context-index.github.io/ContextIndex/pt/docs/cli/install")]
+    public void An_inline_topic_link_follows_the_ui_language(string culture, string expected) =>
+        Assert.Equal(expected, DocumentationLinks.ForPage(Site, DocumentationLinks.CliInstallPage, CultureInfo.GetCultureInfo(culture)));
 
     [Fact]
     public void The_default_is_the_project_site_and_an_empty_value_turns_it_off()
