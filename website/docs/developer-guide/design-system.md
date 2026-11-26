@@ -157,7 +157,7 @@ in plain CSS and SVG (SMIL only for `Orbit` and `SparkMorph`), in `wwwroot/css/m
 | # | Component | Meaning | Where |
 |---|---|---|---|
 | A1 | `IndexScan` | Generic loading: the index lines draw in | Page and section loading (`Block`), the first load after sign-in (`Routes` *Authorizing*), more lines of a document, a download being verified |
-| A2 | `FrameSweep` | Busy button / short inline wait | `Button Loading` (mono, in the button's colour; also the log e-mail, exports and sign-in methods), the submit button of the static account pages after a post (sign-in, two-factor, sign-in link, recovery, setup: `js/motion.js` copies the layout's `#ci-busy-mark`), path checks, the global search's *Searching*, the chat's queue, model load and tool lookups |
+| A2 | `FrameSweep` | Busy button / short inline wait | `Button Loading` (mono, in the button's colour; also the log e-mail, exports and sign-in methods), the submit button of the static account pages after a post (sign-in, two-factor, sign-in link, recovery, setup: `js/motion.js` copies the layout's `#ci-busy-mark`), path checks, the global search's *Searching*, the chat's queue, model load and tool lookups, the reconnection dialog |
 | A3 | `Breathe` | Live / healthy | System monitor live view, the Logs live tail, Observability *Exporting*, a project in watch mode (*Watching for changes*), the remote MCP endpoint (*Listening for MCP clients*) |
 | A4 | `Orbit` | Background activity | `StatusChip Running` (indexing runs, also scheduled ones; model instances loading) |
 | A5 | `SparkMorph` | An answer starts | The avatar of the answer being written: the brand dot turns into the assistant's sparkle, then pulses |
@@ -228,6 +228,25 @@ Every validation problem is shown where it is, and nothing relies on colour alon
 - Colours: `error` for borders and markers (non-text 3:1: 8.3 dark, 4.7 light on `surface`), `error-text` for messages (9.4 dark, 5.9
   light on `error-soft`).
 
+## Reconnection {#reconnection}
+
+When the live connection to the server (the Blazor circuit) drops, `Components/Layout/ReconnectModal.razor` shows a modal dialog
+instead of the framework's default one, which ignored the theme (a white box with the dark theme's light text).
+
+- **Works without the server.** `App.razor` renders it statically into every page, outside the interactive tree: the texts of every
+  state are in the markup in the UI language, the countdown as one pattern per plural category (`data-retrying`), and the colours are
+  theme tokens, so it follows `data-theme`, also after a theme change while the server cannot be reached.
+- **States.** `wwwroot/js/reconnect.js` follows the `components-reconnect-state-changed` events of `blazor.web.js`: reconnecting (A2
+  `FrameSweep`), the countdown to the next attempt (the plural rules of `PluralRules`, mirrored in the script), *Server unavailable*
+  with **Retry** and **Reload page** once the framework gives up, *Session paused* with **Resume**; a circuit the server no longer has
+  reloads the page.
+- **Accessibility.** A native `<dialog>` opened with `showModal()` (the page behind it is inert), named by its title and described by
+  its message. Each state is announced once in a polite live region (the countdown is not), the focus moves to the main action, Escape
+  does not close it while the connection is down, and logical properties mirror it in Arabic.
+- **Tests.** `ReconnectModalTests` (bUnit: the texts in all nine languages, the countdown forms against the server's plural
+  formatting) and `ReconnectDialogTests` (E2E: the browser refuses the circuit's connections; contrast in both themes, English and
+  Arabic, the failed state and the recovery).
+
 ## Content-Security-Policy {#content-security-policy}
 
 Every page of the application is served with a Content-Security-Policy and a per-response nonce
@@ -235,7 +254,7 @@ Every page of the application is served with a Content-Security-Policy and a per
 
 ```text
 default-src 'self'; script-src 'self' 'nonce-…';
-style-src 'self' 'unsafe-inline'; style-src-elem 'self' 'nonce-…' 'sha256-…'; style-src-attr 'unsafe-inline';
+style-src 'self' 'unsafe-inline'; style-src-elem 'self' 'nonce-…'; style-src-attr 'unsafe-inline';
 img-src 'self' data:; font-src 'self' data:; connect-src 'self' ws://<host> wss://<host>; frame-ancestors 'none'; base-uri 'self';
 form-action 'self' <form targets>; object-src 'none'
 ```
@@ -245,9 +264,8 @@ What this means for components:
 - **Scripts**: files under `wwwroot/js`, or inline scripts that carry the nonce (`ContentSecurityPolicy.Nonce(HttpContext)`): the Blazor
   import map, the API reference page and the setup page do. There is no `'unsafe-inline'` for scripts; any other inline script or
   event-handler attribute is blocked.
-- **Style elements**: style sheets of this origin, inline `<style>` elements **with the nonce**, and the one inline style sheet of the
-  Blazor framework (its default reconnection dialog), allowed by its SHA-256 (`BlazorReconnectStyleHash`). A framework update that
-  changes that style sheet makes the E2E `ContentSecurityPolicyTests` fail with the new hash. The API reference (Scalar) gives the style
+- **Style elements**: style sheets of this origin, inline `<style>` elements **with the nonce**, and nothing else. The reconnection dialog is the application's own ([Reconnection](#reconnection)), so
+  Blazor never inserts the inline style sheet of its default dialog. The API reference (Scalar) gives the style
   elements it creates the nonce through `<meta property="csp-nonce">` and `js/api-docs-csp.js`. Injected `<style>` elements without
   the nonce are blocked.
 - **Style attributes** stay allowed (`style-src-attr 'unsafe-inline'`): components set dynamic widths, heights, colours and positions

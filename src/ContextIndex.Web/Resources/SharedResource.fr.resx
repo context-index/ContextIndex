@@ -1202,6 +1202,17 @@
   <data name="UnhandledError" xml:space="preserve"><value>Une erreur non gérée s'est produite.</value></data>
   <data name="Reload" xml:space="preserve"><value>Recharger</value></data>
   <data name="Dismiss" xml:space="preserve"><value>Fermer</value></data>
+  <data name="ReconnectTitle" xml:space="preserve"><value>Connexion au serveur perdue</value></data>
+  <data name="ReconnectReconnecting" xml:space="preserve"><value>Reconnexion au serveur…</value></data>
+  <data name="ReconnectRetrying" xml:space="preserve"><value>La connexion n'a pas pu être rétablie. Nouvelle tentative dans {0, plural, one {# seconde} other {# secondes}}.</value></data>
+  <data name="ReconnectUnavailableTitle" xml:space="preserve"><value>Serveur indisponible</value></data>
+  <data name="ReconnectFailed" xml:space="preserve"><value>Le serveur est injoignable. Vérifiez qu'il est en marche, puis réessayez ou rechargez la page.</value></data>
+  <data name="ReconnectPausedTitle" xml:space="preserve"><value>Session suspendue</value></data>
+  <data name="ReconnectPaused" xml:space="preserve"><value>Le serveur a suspendu cette session. Reprenez-la pour continuer là où vous en étiez.</value></data>
+  <data name="ReconnectResumeFailed" xml:space="preserve"><value>La session n'a pas pu être reprise. Réessayez ou rechargez la page.</value></data>
+  <data name="ReconnectRetry" xml:space="preserve"><value>Réessayer</value></data>
+  <data name="ReconnectResume" xml:space="preserve"><value>Reprendre</value></data>
+  <data name="ReconnectReloadPage" xml:space="preserve"><value>Recharger la page</value></data>
   <data name="FileErrorsCount" xml:space="preserve"><value>{0, plural, one {# erreur de fichier} other {# erreurs de fichiers}}</value></data>
   <data name="PageNotFound" xml:space="preserve"><value>Page introuvable.</value></data>
   <data name="BackToDashboard" xml:space="preserve"><value>Retour au tableau de bord</value></data>

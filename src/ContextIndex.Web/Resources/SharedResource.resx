@@ -1202,6 +1202,17 @@
   <data name="UnhandledError" xml:space="preserve"><value>An unhandled error has occurred.</value></data>
   <data name="Reload" xml:space="preserve"><value>Reload</value></data>
   <data name="Dismiss" xml:space="preserve"><value>Dismiss</value></data>
+  <data name="ReconnectTitle" xml:space="preserve"><value>Connection to the server lost</value></data>
+  <data name="ReconnectReconnecting" xml:space="preserve"><value>Reconnecting to the server…</value></data>
+  <data name="ReconnectRetrying" xml:space="preserve"><value>The connection could not be restored. Trying again in {0, plural, one {# second} other {# seconds}}.</value></data>
+  <data name="ReconnectUnavailableTitle" xml:space="preserve"><value>Server unavailable</value></data>
+  <data name="ReconnectFailed" xml:space="preserve"><value>The server cannot be reached. Check that it is running, then retry or reload the page.</value></data>
+  <data name="ReconnectPausedTitle" xml:space="preserve"><value>Session paused</value></data>
+  <data name="ReconnectPaused" xml:space="preserve"><value>The server paused this session. Resume it to continue where you left off.</value></data>
+  <data name="ReconnectResumeFailed" xml:space="preserve"><value>The session could not be resumed. Retry or reload the page.</value></data>
+  <data name="ReconnectRetry" xml:space="preserve"><value>Retry</value></data>
+  <data name="ReconnectResume" xml:space="preserve"><value>Resume</value></data>
+  <data name="ReconnectReloadPage" xml:space="preserve"><value>Reload page</value></data>
   <data name="FileErrorsCount" xml:space="preserve"><value>{0, plural, one {# file error} other {# file errors}}</value></data>
   <data name="PageNotFound" xml:space="preserve"><value>Page not found.</value></data>
   <data name="BackToDashboard" xml:space="preserve"><value>Back to the dashboard</value></data>

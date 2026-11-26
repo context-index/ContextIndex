@@ -1,0 +1,46 @@
+/* The reconnection dialog (ReconnectModal.razor): a small modal in the theme tokens of the document, so it follows the dark and the
+   light theme (and a theme change while the connection is down) without the server. Logical properties only (Arabic mirrors). */
+.ci-reconnect {
+    width: min(440px, calc(100vw - 32px));
+    max-height: calc(100vh - 48px);
+    padding: 20px;
+    border: 1px solid var(--ci-border-strong);
+    border-radius: var(--ci-radius-xl);
+    background: var(--ci-surface);
+    color: var(--ci-text);
+    box-shadow: var(--ci-shadow-overlay);
+    font-family: var(--ci-font-ui);
+    overflow: auto;
+}
+.ci-reconnect[open] { display: flex; flex-direction: column; gap: 12px; }
+.ci-reconnect:focus { outline: none; }
+.ci-reconnect::backdrop { background: var(--ci-scrim, rgba(4, 6, 10, 0.68)); }
+.ci-reconnect [hidden], .ci-reconnect ::deep [hidden] { display: none !important; }
+
+.ci-reconnect-head { display: flex; align-items: center; gap: 12px; }
+.ci-reconnect-icon {
+    width: 34px;
+    height: 34px;
+    flex: none;
+    display: grid;
+    place-items: center;
+    border-radius: 10px;
+    background: var(--ci-surface-2);
+    color: var(--ci-text-2);
+}
+.ci-reconnect-alert { background: var(--ci-warning-soft); color: var(--ci-warning-text); border: 1px solid var(--ci-warning-border); }
+/* The busy mark while a reconnection runs, the warning sign once it has stopped. */
+.ci-reconnect:not([data-state="reconnecting"]):not([data-state="retrying"]) .ci-reconnect-busy,
+.ci-reconnect:is([data-state="reconnecting"], [data-state="retrying"]) .ci-reconnect-alert { display: none; }
+
+.ci-reconnect-title {
+    margin: 0;
+    font-family: var(--ci-font-display);
+    font-size: var(--ci-text-xl);
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    line-height: 1.3;
+    color: var(--ci-text-strong);
+}
+.ci-reconnect-message { margin: 0; color: var(--ci-text-2); font-size: var(--ci-text-md); line-height: 1.5; }
+.ci-reconnect-foot { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; padding-block-start: 4px; }

@@ -8,7 +8,8 @@ namespace ContextIndex.Web.Security;
 /// <item>Scripts (<c>script-src 'self' 'nonce-…'</c>, no <c>'unsafe-inline'</c>): inline scripts the application renders itself (the
 /// Blazor import map, the API reference page, the setup page) carry the nonce; anything else inline is blocked by the browser.</item>
 /// <item>Style elements (<c>style-src-elem 'self' 'nonce-…'</c>): style sheets of this origin, inline <c>&lt;style&gt;</c> elements
-/// with the nonce, and the one inline style sheet of the Blazor framework (its default reconnection dialog), allowed by its hash.
+/// with the nonce; nothing else. The reconnection dialog is the application's own (<c>ReconnectModal</c>, styled by the bundled
+/// component styles), so Blazor never inserts its default dialog with an inline style sheet.
 /// The API reference (Scalar) gives the style elements it creates the nonce (<c>&lt;meta property="csp-nonce"&gt;</c> and
 /// <c>js/api-docs-csp.js</c>) and its layout corrections are the style sheet <c>css/api-docs.css</c>; the graph explorer's Cytoscape rule is in <c>css/utilities.css</c>. Injected <c>&lt;style&gt;</c>
 /// elements without the nonce (CSS injection through markup) are blocked.</item>
@@ -26,19 +27,12 @@ public static class ContentSecurityPolicy
     private const string ItemKey = "ContextIndex.CspNonce";
 
     /// <summary>
-    /// SHA-256 of the style sheet that Blazor's default reconnection dialog (<c>DefaultReconnectDisplay</c> in <c>blazor.web.js</c>)
-    /// inserts when the circuit's connection drops. It has no nonce, so the policy allows exactly this content. A framework update that
-    /// changes the style sheet makes <c>ContentSecurityPolicyTests</c> (E2E) fail with the new hash.
-    /// </summary>
-    public const string BlazorReconnectStyleHash = "'sha256-SfuC48/zZyM2iVQsbRmS3bpkry8OrkY1Mxt9WZ6EYU0='";
-
-    /// <summary>
     /// The policy of a response with <paramref name="nonce"/>: <paramref name="host"/> is the request's host for the circuit's
     /// WebSocket, <paramref name="formTargets"/> further form targets (the OIDC authority, an OAuth client's redirect origin).
     /// </summary>
     public static string Header(string nonce, string host, string formTargets) =>
         $"default-src 'self'; script-src 'self' 'nonce-{nonce}'; " +
-        $"style-src 'self' 'unsafe-inline'; style-src-elem 'self' 'nonce-{nonce}' {BlazorReconnectStyleHash}; style-src-attr 'unsafe-inline'; " +
+        $"style-src 'self' 'unsafe-inline'; style-src-elem 'self' 'nonce-{nonce}'; style-src-attr 'unsafe-inline'; " +
         $"img-src 'self' data:; font-src 'self' data:; connect-src 'self' ws://{host} wss://{host}; frame-ancestors 'none'; base-uri 'self'; " +
         $"form-action 'self' {formTargets}; object-src 'none'";
 
