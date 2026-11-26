@@ -6,7 +6,7 @@
 @using ContextIndex.Modules.Monitoring.Diagnostics
 @inject IIndexProgressTracker Progress
 
-<PageTitle>@L["ProjectStatistics"] · @(stats?.Name ?? Id) · ContextIndex</PageTitle>
+<BrandedPageTitle>@L["ProjectStatistics"] · @(stats?.Name ?? Id)</BrandedPageTitle>
 
 <div class="ci-page">
     @if (stats is null)

@@ -274,6 +274,9 @@ com `sandbox` (sem scripts, sem acesso à mesma origem).
 - **Nomes.** Os botões que apresentam apenas um ícone exigem `AriaLabel` (caso contrário, o componente lança uma exceção); os botões de cópia identificam o que copiam.
 - **Regiões dinâmicas.** As notificações breves usam uma região de estado não intrusiva (erros: uma região de alerta assertiva, mantida até ser dispensada); o trabalho de longa duração apresenta
   progresso determinado quando é mensurável (`LogoProgress`), e os estados de carregamento acompanham a sua animação com palavras ([Movimento](#motion)).
+- **Títulos de página.** Uma página define o título do seu separador com `<BrandedPageTitle>…</BrandedPageTitle>`, nunca diretamente com
+  `PageTitle`: o componente acrescenta `· ContextIndex`, ou o nome do produto de um plugin de imagem de marca (marca branca). Um teste
+  falha com qualquer outro `PageTitle`.
 - **Segredos e caminhos.** Os segredos são apresentados uma vez (criação de chaves de API) e nunca mais; os caminhos do servidor são apresentados apenas aos administradores.
 - **Localização.** Todo o texto provém dos ficheiros de recursos; o teste de completude falha se existir inglês fixo na marcação (consulte
   [Localização](./localization.md)).

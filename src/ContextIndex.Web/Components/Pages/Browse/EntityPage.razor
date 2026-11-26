@@ -6,7 +6,7 @@
 @using ContextIndex.Modules.Knowledge.Graph
 @inject ISettingsStore SettingsStore
 
-<PageTitle>@(details?.Entity.Name ?? L["Entity"]) · ContextIndex</PageTitle>
+<BrandedPageTitle>@(details?.Entity.Name ?? L["Entity"])</BrandedPageTitle>
 
 <div class="ci-page">
 @if (string.IsNullOrWhiteSpace(Key))

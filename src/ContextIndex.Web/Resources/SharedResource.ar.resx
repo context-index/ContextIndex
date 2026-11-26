@@ -2849,11 +2849,11 @@
   <data name="PluginUninstallConfirm" xml:space="preserve"><value>هل تريد إزالة المكوّن الإضافي {0}؟ يُبطَل اعتماده ويُعطَّل دون إعادة تشغيل وتُحذف ملفاته. يُحتفظ بترخيصه وبياناته.</value></data>
   <data name="PluginUninstalled" xml:space="preserve"><value>أُزيل {0} دون إعادة تشغيل.</value></data>
   <data name="PluginUninstalledRestart" xml:space="preserve"><value>أُزيل {0}، لكنه يقدّم خدمات فيبقى نشطًا حتى إعادة تشغيل ContextIndex.</value></data>
-  <data name="ExtensionPointsTitle" xml:space="preserve"><value>نقاط التوسيع</value></data>
+  <data name="ExtensionPointsTitle" xml:space="preserve"><value>نقاط التوسعة</value></data>
   <data name="ExtensionPointsHint" xml:space="preserve"><value>يمكن للإضافات أن تستبدل هذه الأجزاء من ContextIndex أو توسّعها. لا يتغير شيء حتى تختار مساهمة، ومن دون ترخيص صالح يبقى السلوك المدمج كما هو.</value></data>
   <data name="ExtensionPointsMcpWarning" xml:space="preserve"><value>أدوات MCP الخاصة بالإضافات مفعّلة. الأدوات التي تغيّر البيانات متاحة فقط لمفاتيح API والرموز التي تملك النطاق mcp:write، ويُسجَّل كل استدعاء في سجل التدقيق.</value></data>
   <data name="ExtensionPointsMcpConfirm" xml:space="preserve"><value>هل تريد تفعيل أدوات MCP لهذه الإضافة؟ سيتمكن وكلاء البرمجة الذين يملكون مفتاحًا أو رمزًا بالنطاق mcp:write من تغيير البيانات عبرها.</value></data>
-  <data name="ExtensionPointColumn" xml:space="preserve"><value>نقطة التوسيع</value></data>
+  <data name="ExtensionPointColumn" xml:space="preserve"><value>نقطة التوسعة</value></data>
   <data name="ExtensionPointInUse" xml:space="preserve"><value>قيد الاستخدام</value></data>
   <data name="ExtensionPointSelection" xml:space="preserve"><value>الاختيار</value></data>
   <data name="ExtensionPointBuiltIn" xml:space="preserve"><value>مدمج</value></data>
@@ -6268,4 +6268,68 @@
   <data name="RunDeviceLabel" xml:space="preserve"><value>التضمين على</value></data>
   <data name="RunDeviceHint" xml:space="preserve"><value>الجهاز الذي يعمل عليه نموذج التضمين لهذا المشروع وحِمله الآن. الحِمل حِمل الجهاز نفسه، تتقاسمه كل عمليات التشغيل والنماذج العاملة عليه؛ أما استخدام المعالج المركزي فيُقاس لعملية ContextIndex كلها (انظر سطر الخادم في الأعلى).</value></data>
   <data name="RunNoEmbeddingModel" xml:space="preserve"><value>لا يوجد نموذج تضمين (البحث بالكلمات المفتاحية فقط)</value></data>
+  <data name="ApiKeyMcpWrite" xml:space="preserve"><value>السماح لأدوات MCP الخاصة بالإضافات بتغيير البيانات (mcp:write)</value></data>
+  <data name="ApiKeyMcpWriteHint" xml:space="preserve"><value>عبر MCP فقط، ولأدوات MCP الخاصة بالإضافات التي تغيّر البيانات فقط (يجب أن يفعّلها مسؤول)، وضمن المشاريع التي يحق لك إدارتها. تبقى أدوات MCP المدمجة للقراءة فقط، ويُسجَّل كل استدعاء في سجل التدقيق.</value></data>
+  <data name="OAuthScopeMcpWrite" xml:space="preserve"><value>تغيير البيانات في المشاريع التي تديرها عبر أدوات MCP الخاصة بالإضافات</value></data>
+  <data name="OAuthConsentMcpWrite" xml:space="preserve"><value>يطلب التطبيق أيضًا تغيير البيانات: يمكن لأدوات MCP الخاصة بالإضافات أن تنشئ المحتوى أو تغيّره أو تحذفه نيابةً عنك في المشاريع التي يحق لك إدارتها. ويُسجَّل كل استدعاء في سجل التدقيق. لا توافق إلا على التطبيقات التي تثق بها.</value></data>
+  <data name="VectorSpacesTitle" xml:space="preserve"><value>فضاءات المتجهات</value></data>
+  <data name="VectorSpacesHint" xml:space="preserve"><value>انقل مشروعًا إلى نموذج تضمين آخر دون توقف: يُبنى فضاء متجهات جديد في الخلفية بينما يواصل الفضاء النشط الإجابة عن عمليات البحث، ثم يُفعَّل في خطوة واحدة. وتبقى النسخة السابقة متاحة للتراجع إليها حتى تزيلها.</value></data>
+  <data name="VectorSpacesNoBuilder" xml:space="preserve"><value>يتطلب بناء فضاء متجهات جديد إضافةً لبناء فضاءات المتجهات (اخترها ضمن نقاط التوسعة). ويظل بإمكانك تفعيل النسخ الموجودة والتراجع إليها وإزالتها.</value></data>
+  <data name="VectorSpacesNoProjects" xml:space="preserve"><value>لا توجد مشاريع بعد.</value></data>
+  <data name="VectorSearchBackend" xml:space="preserve"><value>البحث المتجهي لهذا المشروع</value></data>
+  <data name="VectorSearchBackendHint" xml:space="preserve"><value>تستخدم المشاريع التي لا تملك اختيارًا خاصًا بها: {0}.</value></data>
+  <data name="VectorSearchSameAsAll" xml:space="preserve"><value>مثل جميع المشاريع ({0})</value></data>
+  <data name="VectorSpaceProfile" xml:space="preserve"><value>نموذج التضمين لفضاء المتجهات الجديد</value></data>
+  <data name="VectorSpaceChooseProfile" xml:space="preserve"><value>اختر نموذج تضمين</value></data>
+  <data name="VectorSpaceBuild" xml:space="preserve"><value>بناء فضاء المتجهات</value></data>
+  <data name="VectorSpaceBuildStarted" xml:space="preserve"><value>يجري بناء فضاء المتجهات في الخلفية.</value></data>
+  <data name="VectorSpaceRollback" xml:space="preserve"><value>التراجع</value></data>
+  <data name="VectorSpaceRollbackConfirm" xml:space="preserve"><value>هل تريد إعادة المشروع إلى فضاء المتجهات السابق؟ ستستخدم عمليات البحث نموذج التضمين السابق بدءًا من الاستدعاء التالي.</value></data>
+  <data name="VectorSpaceRolledBack" xml:space="preserve"><value>يستخدم المشروع فضاء المتجهات السابق مجددًا.</value></data>
+  <data name="VectorSpaceVersion" xml:space="preserve"><value>النسخة</value></data>
+  <data name="VectorSpaceVersionNumber" xml:space="preserve"><value>النسخة {0}</value></data>
+  <data name="VectorSpaceProgress" xml:space="preserve"><value>التقدم</value></data>
+  <data name="VectorSpaceProgressOf" xml:space="preserve"><value>{0} من {1} ({2}٪)</value></data>
+  <data name="VectorSpaceState_building" xml:space="preserve"><value>قيد البناء</value></data>
+  <data name="VectorSpaceState_ready" xml:space="preserve"><value>جاهز</value></data>
+  <data name="VectorSpaceState_active" xml:space="preserve"><value>نشط</value></data>
+  <data name="VectorSpaceState_retired" xml:space="preserve"><value>مُستبدَل</value></data>
+  <data name="VectorSpaceState_failed" xml:space="preserve"><value>فشل</value></data>
+  <data name="VectorSpaceActivate" xml:space="preserve"><value>تفعيل</value></data>
+  <data name="VectorSpaceActivateNamed" xml:space="preserve"><value>تفعيل النسخة {0}</value></data>
+  <data name="VectorSpaceActivateConfirm" xml:space="preserve"><value>هل تريد جعل النسخة {0} ({1}) فضاء المتجهات النشط للمشروع؟ ستستخدمها عمليات البحث والفهرسة بدءًا من الاستدعاء التالي، وتبقى النسخة الحالية متاحة للتراجع إليها.</value></data>
+  <data name="VectorSpaceActivated" xml:space="preserve"><value>أصبحت النسخة {0} نشطة الآن.</value></data>
+  <data name="VectorSpaceCancelTitle" xml:space="preserve"><value>إلغاء البناء</value></data>
+  <data name="VectorSpaceCancelBuild" xml:space="preserve"><value>إلغاء البناء</value></data>
+  <data name="VectorSpaceCancelNamed" xml:space="preserve"><value>إلغاء بناء النسخة {0}</value></data>
+  <data name="VectorSpaceCancelConfirm" xml:space="preserve"><value>هل تريد إلغاء بناء النسخة {0}؟ ستُحذف المتجهات التي أُنشئت حتى الآن في الصيانة التالية.</value></data>
+  <data name="VectorSpaceCancelled" xml:space="preserve"><value>أُلغي بناء النسخة {0}.</value></data>
+  <data name="VectorSpaceRemoveNamed" xml:space="preserve"><value>إزالة النسخة {0}</value></data>
+  <data name="VectorSpaceRemoveConfirm" xml:space="preserve"><value>هل تريد إزالة النسخة {0}؟ ستُحذف متجهاتها في الصيانة التالية، ولن يعود بالإمكان تفعيلها.</value></data>
+  <data name="VectorSpaceRemoved" xml:space="preserve"><value>أُزيلت النسخة {0}.</value></data>
+  <data name="VectorSpacesEmpty" xml:space="preserve"><value>لا توجد نسخ بعد. يسجّل البناء الأول فضاء المتجهات المستخدم حاليًا بوصفه النسخة 1.</value></data>
+  <data name="CompositionsTitle" xml:space="preserve"><value>تركيبات المشاريع</value></data>
+  <data name="CompositionsHint" xml:space="preserve"><value>التركيبة مشروع منطقي واحد مكوَّن من مشاريع أعضاء، مثل أجزاء مستودع أحادي. وعندما تطلب عمليات البحث أو أدوات MCP أو المحادثة معرّف التركيبة، يجري البحث في كل مشروع عضو يحق للمستخدم قراءته.</value></data>
+  <data name="CompositionsNoPlugin" xml:space="preserve"><value>تتطلب التركيبات إضافةً لتقسيم المشاريع (اخترها ضمن نقاط التوسعة). وتبقى التركيبات المحفوظة كما هي وتعمل مجددًا عند عودة الإضافة.</value></data>
+  <data name="CompositionNew" xml:space="preserve"><value>تركيبة جديدة</value></data>
+  <data name="CompositionEdit" xml:space="preserve"><value>تعديل التركيبة</value></data>
+  <data name="CompositionEditNamed" xml:space="preserve"><value>تعديل التركيبة {0}</value></data>
+  <data name="CompositionDeleteNamed" xml:space="preserve"><value>حذف التركيبة {0}</value></data>
+  <data name="CompositionDeleteConfirm" xml:space="preserve"><value>هل تريد حذف التركيبة «{0}» ({1})؟ تبقى المشاريع الأعضاء، ولن تجد عمليات البحث عن {1} شيئًا بعد ذلك.</value></data>
+  <data name="CompositionDeleted" xml:space="preserve"><value>حُذفت التركيبة «{0}».</value></data>
+  <data name="CompositionSaved" xml:space="preserve"><value>حُفظت التركيبة «{0}».</value></data>
+  <data name="CompositionsEmpty" xml:space="preserve"><value>لا توجد تركيبات مشاريع بعد.</value></data>
+  <data name="CompositionMembers" xml:space="preserve"><value>المشاريع الأعضاء</value></data>
+  <data name="CompositionMembersHint" xml:space="preserve"><value>يُبحث فيها معًا تحت معرّف التركيبة</value></data>
+  <data name="CompositionUpdated" xml:space="preserve"><value>آخر تحديث</value></data>
+  <data name="CompositionId" xml:space="preserve"><value>معرّف التركيبة</value></data>
+  <data name="CompositionIdHint" xml:space="preserve"><value>تستخدم عمليات البحث هذا المعرّف كما تستخدم معرّف المشروع: من 1 إلى 64 حرفًا لاتينيًا صغيرًا أو رقمًا أو - أو _، ولا يجوز أن يكون معرّف مشروع قائم.</value></data>
+  <data name="CompositionProposalTitle" xml:space="preserve"><value>اقتراح التقسيم</value></data>
+  <data name="CompositionProposalHint" xml:space="preserve"><value>تقترح إضافة التقسيم طريقةً لتقسيم مشروع كبير إلى عدة مشاريع، دون أن تُنشئ شيئًا.</value></data>
+  <data name="CompositionPropose" xml:space="preserve"><value>اقتراح التقسيم</value></data>
+  <data name="CompositionProposalEmpty" xml:space="preserve"><value>لا تقترح الإضافة أي تقسيم لهذا المشروع.</value></data>
+  <data name="CompositionProposedProject" xml:space="preserve"><value>المشروع المقترح</value></data>
+  <data name="CompositionProposedPaths" xml:space="preserve"><value>المجلد والمسارات</value></data>
+  <data name="CompositionProposedOwner" xml:space="preserve"><value>المسؤول: {0}</value></data>
+  <data name="OAuthConsentApproveWrite" xml:space="preserve"><value>السماح بالوصول</value></data>
 </root>

@@ -49,10 +49,10 @@
                     {
                         <Select TValue="string" Value="@(context.Selected.FirstOrDefault() ?? "")" ValueChanged="v => SelectAsync(context, string.IsNullOrEmpty(v) ? [] : [v])"
                                 Disabled="busy" Label="@L["ExtensionPointSelection"]" HideLabel="true" data-ui-id="admin.plugins.extension-points.select" data-ui-key="@context.Name">
-                            <option value="">@L["ExtensionPointBuiltIn"]</option>
+                            <SelectOption Value="@string.Empty">@L["ExtensionPointBuiltIn"]</SelectOption>
                             @foreach (var contribution in context.Contributions)
                             {
-                                <option value="@contribution.Key">@contribution.DisplayName (@contribution.PluginName @contribution.Version)</option>
+                                <SelectOption Value="@contribution.Key">@contribution.DisplayName (@contribution.PluginName @contribution.Version)</SelectOption>
                             }
                         </Select>
                     }
@@ -78,6 +78,9 @@
     private IReadOnlyList<ExtensionPointInfo> points = [];
     private bool busy;
 
+    /// <summary>Raised after a selection changed (the sections of the vector spaces and compositions reload).</summary>
+    [Parameter] public EventCallback OnChanged { get; set; }
+
     protected override async Task OnInitializedAsync() => await LoadAsync();
 
     private async Task LoadAsync() =>
@@ -93,7 +96,10 @@
         busy = true;
         if (await TryAsync(() => ExecuteAdminAsync((sp, scope, ct) => sp.Get<ExtensionPointHost>().SelectAsync(scope, point.Name, new ExtensionSelectionRequest(keys, null), ct)),
                 L["ExtensionPointSaved"]))
+        {
             await LoadAsync();
+            await OnChanged.InvokeAsync();
+        }
         busy = false;
     }
 }

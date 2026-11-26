@@ -114,6 +114,9 @@ public static class OAuthEndpoints
             {
                 Actor = user.UserName!, ActorId = user.Id, Action = "oauth.consent-granted", Target = clientId, Details = "scopes: " + string.Join(" ", scopes),
             });
+            // Feature usage: how often users let an OAuth client change data through plugin MCP tools (feature:oauth.consent.mcp-write).
+            if (scopes.Contains(OAuthConstants.McpWriteScope))
+                http.RequestServices.GetService<ContextIndex.Core.Usage.FeatureUsageCounters>()?.Count(ContextIndex.Core.Usage.FeatureUsageKeys.Feature, "oauth.consent.mcp-write");
             return await IssueCodeAsync(principal, user, clientId, audit);
         }
 

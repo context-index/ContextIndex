@@ -3,7 +3,7 @@
 @inherits AppComponentBase
 @using ContextIndex.Core.Projects
 
-<PageTitle>@L["ApiKeys"] · ContextIndex</PageTitle>
+<BrandedPageTitle>@L["ApiKeys"]</BrandedPageTitle>
 
 <div class="ci-page" data-ui-id="account.api-keys">
     <PageHeader Title="@L["ApiKeys"]" Subtitle="@L["ApiKeysSubtitle"]">
@@ -43,6 +43,8 @@
                     <SelectOption Value="@ApiKeyScopes.Admin">@L["ApiKeyAccessAdmin"]</SelectOption>
                 }
             </Select>
+            <Checkbox Value="mcpWrite" ValueChanged="v => mcpWrite = v" Label="@L["ApiKeyMcpWrite"]" Description="@L["ApiKeyMcpWriteHint"]" Id="key-mcp-write"
+                      data-testid="api-key-mcp-write" data-ui-id="account.api-keys.create.mcp-write" />
             <Button Variant="ButtonVariant.Primary" Icon="@Icons.Plus" FullWidth="true" OnClick="CreateAsync" data-ui-id="account.api-keys.create.submit" Loading="creating" Disabled="@string.IsNullOrWhiteSpace(name)">@L["CreateApiKey"]</Button>
         </Section>
 
@@ -97,7 +99,13 @@
                                 }
                             </div>
                         </td>
-                        <td class="ci-col-md" data-testid="api-key-access" data-ui-id="account.api-keys.list.access">@AccessLabel(context)</td>
+                        <td class="ci-col-md" data-testid="api-key-access" data-ui-id="account.api-keys.list.access">
+                            @AccessLabel(context)
+                            @if (context.Scopes.Contains(ApiKeyScopes.McpWrite))
+                            {
+                                <div><Badge Mono="true" Tone="Tone.Warning" Title="@L["ApiKeyMcpWriteHint"]" data-testid="api-key-mcp-write-badge">@ApiKeyScopes.McpWrite</Badge></div>
+                            }
+                        </td>
                         <td class="ci-nowrap ci-col-xl">@Ui.Date(context.CreatedAt)</td>
                         <td class="ci-nowrap ci-col-lg">@(context.LastUsedAt is null ? L["NeverUsed"] : Ui.Relative(L, context.LastUsedAt))</td>
                         <td class="ci-nowrap ci-col-md">@(context.ExpiresAt is null ? L["Never"] : Ui.Date(context.ExpiresAt))</td>
@@ -158,6 +166,7 @@
     private List<string> selectedProjects = [];
     private int expiryDays = 90;
     private string access = ApiKeyScopes.Read;
+    private bool mcpWrite;
     private bool showAll;
     private bool showInactive;
     private bool loading;
@@ -199,10 +208,10 @@
         var keyName = name ?? "";
         var scopeProjects = selectedProjects.Count > 0 ? selectedProjects.ToList() : null;
         int? expiry = expiryDays > 0 ? expiryDays : null;
-        var keyAccess = access;
+        IReadOnlyList<string> keyScopes = mcpWrite ? [access, ApiKeyScopes.McpWrite] : [access];
         CreatedApiKey? created = null;
         var ok = await TryAsync(async () =>
-            created = await QueryAsync((sp, scope, ct) => sp.Get<ApiKeyService>().CreateAsync(scope, keyName, scopeProjects, expiry, null, [keyAccess], ct)));
+            created = await QueryAsync((sp, scope, ct) => sp.Get<ApiKeyService>().CreateAsync(scope, keyName, scopeProjects, expiry, null, keyScopes, ct)));
         creating = false;
         if (!ok || created is null) return;
         secret = created.Secret;
@@ -210,6 +219,7 @@
         name = null;
         selectedProjects = [];
         access = ApiKeyScopes.Read;
+        mcpWrite = false;
         await LoadAsync();
     }
 

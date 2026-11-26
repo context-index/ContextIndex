@@ -288,6 +288,9 @@ mit `sandbox` ausgeliefert (keine Skripte, kein Zugriff auf denselben Ursprung).
 - **Namen.** Schaltflächen, die nur ein Symbol zeigen, benötigen `AriaLabel` (andernfalls löst die Komponente eine Ausnahme aus); Kopierschaltflächen benennen, was sie kopieren.
 - **Live-Regionen.** Toasts verwenden eine Statusregion mit höflicher Ankündigung (Fehler: eine Warnregion mit sofortiger Ankündigung, die bis zum Schliessen bestehen bleibt); länger dauernde Vorgänge zeigen
   einen bestimmten Fortschritt an, wenn er messbar ist (`LogoProgress`); Ladezustände beschreiben ihre Animation mit Worten ([Bewegung](#motion)).
+- **Seitentitel.** Eine Seite setzt ihren Titel im Browser-Tab mit `<BrandedPageTitle>…</BrandedPageTitle>`, nie direkt mit
+  `PageTitle`: Die Komponente hängt `· ContextIndex` an, oder den Produktnamen eines Branding-Plugins (White Label). Ein Test schlägt bei
+  jedem anderen `PageTitle` fehl.
 - **Geheimnisse und Pfade.** Geheimnisse werden einmal angezeigt (beim Erstellen eines API-Schlüssels) und danach nie wieder; Serverpfade werden nur Administratoren angezeigt.
 - **Lokalisierung.** Alle Texte stammen aus den Ressourcendateien; der Vollständigkeitstest schlägt bei fest codiertem Englisch im Markup fehl (siehe
   [Lokalisierung](./localization.md)).

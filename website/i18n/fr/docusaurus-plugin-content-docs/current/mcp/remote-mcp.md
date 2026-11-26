@@ -29,9 +29,14 @@ L'URL de base est `ContextIndex:PublicBaseUrl` lorsque ce paramètre est défini
 | **Jeton d'accès OAuth** | `Authorization: Bearer <token>` | L'accès en lecture de l'utilisateur connecté, après consentement |
 | Session du navigateur | Le cookie de session de l'interface web | L'accès en lecture de l'utilisateur (utile uniquement pour les outils exécutés dans le navigateur sur la même origine) |
 
-Tous donnent un accès **en lecture seule** à `/mcp` : aucun outil ne permet d'écrire, et les clés d'API et les jetons OAuth ne confèrent jamais de droits d'administrateur ou de gestionnaire,
+Tous donnent un accès **en lecture seule** à `/mcp` : les outils intégrés ne font que lire, et les clés d'API et les jetons OAuth ne confèrent jamais de droits d'administrateur ou de gestionnaire,
 même lorsqu'ils appartiennent à un administrateur. Les changements d'autorisations (droits accordés, rôles, compte désactivé) prennent effet dans un délai de 20
 secondes.
+
+La seule exception est la portée `mcp:write` (un paramètre de la clé d'API ou une portée OAuth acceptée par l'utilisateur) : elle permet
+aux **outils MCP des plugins** qui modifient des données d'agir dans les projets que l'utilisateur peut gérer, une fois qu'un
+administrateur a activé ces outils sous [Points d'extension](../administration/plugins.mdx#extension-points). Chacun de ces appels est
+audité.
 
 ### Clés d'API {#api-keys}
 
@@ -78,7 +83,7 @@ navigateur et actualisent eux-mêmes leurs jetons. Aucune clé n'est copiée man
      "resource": "https://contextindex.example.org/mcp",
      "authorization_servers": ["https://contextindex.example.org/"],
      "bearer_methods_supported": ["header"],
-     "scopes_supported": ["contextindex.read"],
+     "scopes_supported": ["contextindex.read", "mcp:write"],
      "resource_name": "ContextIndex",
      "resource_documentation": "https://contextindex.example.org/developers"
    }
@@ -111,12 +116,14 @@ navigateur et actualisent eux-mêmes leurs jetons. Aucune clé n'est copiée man
 
 | Portée | Libellé sur la page de consentement | Signification |
 |---|---|---|
-| `contextindex.read` | <span class="ci-ui">rechercher et lire les connaissances de vos projets</span> | La seule portée d'accès. Toujours accordée, même si le client ne la demande pas. Requise dans chaque jeton. |
+| `contextindex.read` | <span class="ci-ui">rechercher et lire les connaissances de vos projets</span> | La portée de lecture. Toujours accordée, même si le client ne la demande pas. Requise dans chaque jeton. |
+| `mcp:write` | <span class="ci-ui">modifier des données dans les projets que vous gérez par les outils MCP des plugins</span> | Uniquement si elle est demandée et acceptée. Sur `/mcp` uniquement, pour les outils MCP des plugins qui modifient des données ; l'API HTTP reste en lecture seule. |
 | `openid` | <span class="ci-ui">confirmer votre identité</span> | Connexion OpenID Connect |
 | `profile` | <span class="ci-ui">votre nom d'utilisateur</span> | Le nom d'utilisateur dans le jeton d'identité |
 | `offline_access` | <span class="ci-ui">rester connecté jusqu'à révocation (jetons d'actualisation)</span> | Émet un jeton d'actualisation |
 
-Les autres portées demandées sont ignorées.
+Les autres portées demandées sont ignorées. Les clients enregistrés avant l'existence de `mcp:write` peuvent aussi la demander : ContextIndex ajoute la portée à
+chaque client au démarrage (audité comme `oauth.client-updated`) ; l'utilisateur décide toujours sur la page de consentement.
 
 #### La page de consentement {#consent}
 
@@ -128,12 +135,18 @@ Après s'être connecté, l'utilisateur voit <span class="ci-ui">Autoriser l'app
 - Pour les clients qui se sont enregistrés eux-mêmes, un avertissement : <span class="ci-ui">Cette application s'est enregistrée elle-même et n'a pas été examinée par un administrateur. Ne continuez que si vous avez vous-même lancé cette connexion.</span>
 - Les portées demandées et leur signification (tableau ci-dessus).
 - <span class="ci-ui">L'accès est en lecture seule : l'application peut rechercher et lire les projets auxquels vous avez accès, mais ne peut jamais modifier de données ni administrer ContextIndex. Il prend fin lorsque vous changez votre mot de passe ou qu'un administrateur supprime l'application.</span>
-- Les boutons <span class="ci-ui">Refuser</span> et <span class="ci-ui">Autoriser l'accès en lecture seule</span>.
+  Lorsque le client demande `mcp:write`, un avertissement le remplace : <span class="ci-ui">L'application demande aussi à modifier des
+  données : les outils MCP des plugins peuvent créer, modifier ou supprimer du contenu en votre nom dans les projets que vous pouvez gérer.
+  Chaque appel est enregistré dans le journal d'audit. N'approuvez que les applications de confiance.</span>
+- Les boutons <span class="ci-ui">Refuser</span> et <span class="ci-ui">Autoriser l'accès en lecture seule</span> (avec `mcp:write`: <span class="ci-ui">Autoriser l'accès</span>).
 
 La décision est mémorisée pour chaque utilisateur et chaque client : lors de la connexion suivante du même client, la page n'est pas affichée, sauf si le client la demande
 à nouveau (`prompt=consent`) ou s'il s'est enregistré lui-même (ces clients demandent toujours le consentement). <span class="ci-ui">Refuser</span> renvoie
 l'erreur OAuth `access_denied` au client. Lorsque la requête est mal formée ou que le client est inconnu, la page affiche
 <span class="ci-msg">Cette demande d'autorisation n'est pas valide ou l'application n'est pas enregistrée.</span>
+
+La décision vaut pour les portées acceptées : lorsqu'un client demande une portée qui n'a pas encore été acceptée (comme `mcp:write`), la
+page s'affiche de nouveau.
 
 #### Jetons {#tokens}
 

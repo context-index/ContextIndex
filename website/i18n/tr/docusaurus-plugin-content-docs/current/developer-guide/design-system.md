@@ -276,6 +276,9 @@ başka hiçbir şeye izin vermez ve `sandbox` ile sunulur (betik yok, aynı kök
 - **Canlı bölgeler.** Geçici bildirimler, duyurusu uygun zamanda yapılan bir durum bölgesi kullanır (hatalar: kapatılana kadar
   korunan, hemen duyurulan bir uyarı bölgesi); uzun süren işler, ölçülebildiklerinde belirli bir ilerleme gösterir (`LogoProgress`);
   yükleme durumları animasyonlarını sözcüklerle belirtir ([Hareket](#motion)).
+- **Sayfa başlıkları.** Bir sayfa, tarayıcı sekmesindeki başlığını hiçbir zaman doğrudan `PageTitle` ile değil,
+  `<BrandedPageTitle>…</BrandedPageTitle>` ile ayarlar: bileşen `· ContextIndex` ekler veya bir marka eklentisinin ürün adını (beyaz
+  etiket). Başka bir `PageTitle` kullanıldığında bir test başarısız olur.
 - **Gizli bilgiler ve yollar.** Gizli bilgiler bir kez gösterilir (API anahtarı oluşturma) ve bir daha gösterilmez; sunucu
   yolları yalnızca yöneticilere gösterilir.
 - **Yerelleştirme.** Tüm metinler kaynak dosyalarından gelir; işaretlemede doğrudan yazılmış İngilizce metin bulunursa eksiksizlik
