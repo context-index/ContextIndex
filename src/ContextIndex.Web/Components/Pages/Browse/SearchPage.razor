@@ -9,7 +9,7 @@
 @inject ISettingsStore SettingsStore
 @inject IProjectStorageDirectory StorageDirectory
 
-<PageTitle>@(string.IsNullOrWhiteSpace(Q) ? L["Search"] : $"{Q} · {L["Search"]}") · ContextIndex</PageTitle>
+<BrandedPageTitle>@(string.IsNullOrWhiteSpace(Q) ? L["Search"] : $"{Q} · {L["Search"]}")</BrandedPageTitle>
 
 <div class="ci-page">
     <h1 class="visually-hidden" tabindex="-1">@L["Search"]</h1>

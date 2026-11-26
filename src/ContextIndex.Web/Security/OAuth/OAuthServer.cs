@@ -16,6 +16,11 @@ public static class OAuthConstants
 {
     /// <summary>Read-only knowledge access (search, documents, graph) through MCP and the read API.</summary>
     public const string ReadScope = "contextindex.read";
+    /// <summary>
+    /// The MCP tools of plugins that change data (extension point <c>mcp-tools</c>; the API key scope <c>mcp:write</c>): requested in addition to
+    /// <see cref="ReadScope"/>, granted only with the user's explicit consent, and acting within the user's own manage rights on MCP only.
+    /// </summary>
+    public const string McpWriteScope = ContextIndex.Core.Security.ApiKeyScopes.McpWrite;
     /// <summary>Authentication scheme for OAuth bearer access tokens (wraps OpenIddict validation with ContextIndex checks).</summary>
     public const string TokenScheme = "ContextIndex.OAuth";
     /// <summary>MCP authentication scheme: serves RFC 9728 metadata and issues the <c>resource_metadata</c> challenge.</summary>
@@ -28,7 +33,11 @@ public static class OAuthConstants
     public const string CreatedByProperty = "ci_created_by";
     public const string McpPath = "/mcp";
 
-    public static readonly IReadOnlyList<string> SupportedScopes = [ReadScope, Scopes.OpenId, Scopes.Profile, Scopes.OfflineAccess];
+    public static readonly IReadOnlyList<string> SupportedScopes = [ReadScope, McpWriteScope, Scopes.OpenId, Scopes.Profile, Scopes.OfflineAccess];
+
+    /// <summary>The scope permissions every client gets (all clients are public PKCE clients with the same rights).</summary>
+    public static readonly IReadOnlyList<string> ClientScopePermissions =
+        [Permissions.Prefixes.Scope + ReadScope, Permissions.Prefixes.Scope + McpWriteScope, Permissions.Scopes.Profile];
 }
 
 /// <summary>Resolves issuer and resource identifiers for the current request.</summary>
@@ -148,7 +157,7 @@ public static class OAuthServerRegistration
                 {
                     Resource = OAuthUris.McpResource(request, options),
                     AuthorizationServers = [OAuthUris.Issuer(request, options)],
-                    ScopesSupported = [OAuthConstants.ReadScope],
+                    ScopesSupported = [OAuthConstants.ReadScope, OAuthConstants.McpWriteScope],
                     BearerMethodsSupported = ["header"],
                     ResourceName = "ContextIndex",
                     ResourceDocumentation = OAuthUris.BaseUrl(request, options) + "/developers",

@@ -274,6 +274,9 @@ with `sandbox` (no scripts, no same-origin access).
 - **Names.** Icon-only buttons require `AriaLabel` (the component throws otherwise); copy buttons name what they copy.
 - **Live regions.** Toasts use a polite status region (errors: an assertive alert region, kept until dismissed); long-running work shows
   determinate progress when it is measurable (`LogoProgress`), loading states their animation with words ([Motion](#motion)).
+- **Page titles.** A page sets its browser tab title with `<BrandedPageTitle>…</BrandedPageTitle>`, never with `PageTitle` directly:
+  the component appends `· ContextIndex`, or the product name of a branding plugin (white label). A test fails on any other
+  `PageTitle`.
 - **Secrets and paths.** Secrets are shown once (API key creation) and never again; server paths are shown only to administrators.
 - **Localization.** All text comes from the resource files; the completeness test fails on hard-coded English in markup (see
   [Localization](./localization.md)).

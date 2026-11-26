@@ -6268,4 +6268,68 @@
   <data name="RunDeviceLabel" xml:space="preserve"><value>Embedding sur</value></data>
   <data name="RunDeviceHint" xml:space="preserve"><value>L’appareil sur lequel tourne le modèle d’embedding de ce projet et sa charge en ce moment. La charge est celle de l’appareil, partagée avec toutes les exécutions et tous les modèles qui l’utilisent ; l’utilisation du CPU est mesurée pour l’ensemble du processus ContextIndex (voir la ligne du serveur ci-dessus).</value></data>
   <data name="RunNoEmbeddingModel" xml:space="preserve"><value>Aucun modèle d’embedding (recherche par mots-clés uniquement)</value></data>
+  <data name="ApiKeyMcpWrite" xml:space="preserve"><value>Les outils MCP des plugins peuvent modifier des données (mcp:write)</value></data>
+  <data name="ApiKeyMcpWriteHint" xml:space="preserve"><value>Uniquement par MCP et uniquement pour les outils MCP des plugins qui modifient des données (un administrateur doit les activer), dans les projets que vous pouvez gérer. Les outils MCP intégrés restent en lecture seule et chaque appel est audité.</value></data>
+  <data name="OAuthScopeMcpWrite" xml:space="preserve"><value>modifier des données dans les projets que vous gérez par les outils MCP des plugins</value></data>
+  <data name="OAuthConsentMcpWrite" xml:space="preserve"><value>L'application demande aussi à modifier des données : les outils MCP des plugins peuvent créer, modifier ou supprimer du contenu en votre nom dans les projets que vous pouvez gérer. Chaque appel est enregistré dans le journal d'audit. N'approuvez que les applications de confiance.</value></data>
+  <data name="VectorSpacesTitle" xml:space="preserve"><value>Espaces vectoriels</value></data>
+  <data name="VectorSpacesHint" xml:space="preserve"><value>Passez un projet à un autre modèle d'embedding sans interruption : un nouvel espace vectoriel est construit en arrière-plan pendant que l'espace actif continue de répondre aux recherches, puis il est activé en une seule étape. La version précédente est conservée pour un retour arrière jusqu'à ce que vous la supprimiez.</value></data>
+  <data name="VectorSpacesNoBuilder" xml:space="preserve"><value>La construction d'un nouvel espace vectoriel nécessite un plugin de construction d'espaces vectoriels (sélectionnez-le sous Points d'extension). Les versions existantes peuvent toujours être activées, restaurées et supprimées.</value></data>
+  <data name="VectorSpacesNoProjects" xml:space="preserve"><value>Il n'y a encore aucun projet.</value></data>
+  <data name="VectorSearchBackend" xml:space="preserve"><value>Recherche vectorielle de ce projet</value></data>
+  <data name="VectorSearchBackendHint" xml:space="preserve"><value>Les projets sans choix propre utilisent : {0}.</value></data>
+  <data name="VectorSearchSameAsAll" xml:space="preserve"><value>Comme tous les projets ({0})</value></data>
+  <data name="VectorSpaceProfile" xml:space="preserve"><value>Modèle d'embedding du nouvel espace vectoriel</value></data>
+  <data name="VectorSpaceChooseProfile" xml:space="preserve"><value>Choisir un modèle d'embedding</value></data>
+  <data name="VectorSpaceBuild" xml:space="preserve"><value>Construire l'espace vectoriel</value></data>
+  <data name="VectorSpaceBuildStarted" xml:space="preserve"><value>L'espace vectoriel est en cours de construction en arrière-plan.</value></data>
+  <data name="VectorSpaceRollback" xml:space="preserve"><value>Restaurer la version précédente</value></data>
+  <data name="VectorSpaceRollbackConfirm" xml:space="preserve"><value>Ramener le projet à son espace vectoriel précédent ? Les recherches utilisent le modèle d'embedding précédent dès leur prochain appel.</value></data>
+  <data name="VectorSpaceRolledBack" xml:space="preserve"><value>Le projet utilise de nouveau son espace vectoriel précédent.</value></data>
+  <data name="VectorSpaceVersion" xml:space="preserve"><value>Version</value></data>
+  <data name="VectorSpaceVersionNumber" xml:space="preserve"><value>Version {0}</value></data>
+  <data name="VectorSpaceProgress" xml:space="preserve"><value>Progression</value></data>
+  <data name="VectorSpaceProgressOf" xml:space="preserve"><value>{0} sur {1} ({2} %)</value></data>
+  <data name="VectorSpaceState_building" xml:space="preserve"><value>En construction</value></data>
+  <data name="VectorSpaceState_ready" xml:space="preserve"><value>Prêt</value></data>
+  <data name="VectorSpaceState_active" xml:space="preserve"><value>Actif</value></data>
+  <data name="VectorSpaceState_retired" xml:space="preserve"><value>Remplacé</value></data>
+  <data name="VectorSpaceState_failed" xml:space="preserve"><value>Échec</value></data>
+  <data name="VectorSpaceActivate" xml:space="preserve"><value>Activer</value></data>
+  <data name="VectorSpaceActivateNamed" xml:space="preserve"><value>Activer la version {0}</value></data>
+  <data name="VectorSpaceActivateConfirm" xml:space="preserve"><value>Faire de la version {0} ({1}) l'espace vectoriel actif du projet ? Les recherches et l'indexation l'utilisent dès leur prochain appel ; la version actuelle est conservée pour un retour arrière.</value></data>
+  <data name="VectorSpaceActivated" xml:space="preserve"><value>La version {0} est désormais active.</value></data>
+  <data name="VectorSpaceCancelTitle" xml:space="preserve"><value>Annuler la construction</value></data>
+  <data name="VectorSpaceCancelBuild" xml:space="preserve"><value>Annuler la construction</value></data>
+  <data name="VectorSpaceCancelNamed" xml:space="preserve"><value>Annuler la construction de la version {0}</value></data>
+  <data name="VectorSpaceCancelConfirm" xml:space="preserve"><value>Annuler la construction de la version {0} ? Les vecteurs déjà créés sont supprimés par la prochaine maintenance.</value></data>
+  <data name="VectorSpaceCancelled" xml:space="preserve"><value>La construction de la version {0} a été annulée.</value></data>
+  <data name="VectorSpaceRemoveNamed" xml:space="preserve"><value>Supprimer la version {0}</value></data>
+  <data name="VectorSpaceRemoveConfirm" xml:space="preserve"><value>Supprimer la version {0} ? Ses vecteurs sont supprimés par la prochaine maintenance et elle ne peut plus être activée.</value></data>
+  <data name="VectorSpaceRemoved" xml:space="preserve"><value>La version {0} a été supprimée.</value></data>
+  <data name="VectorSpacesEmpty" xml:space="preserve"><value>Aucune version pour l'instant. La première construction enregistre l'espace vectoriel utilisé comme version 1.</value></data>
+  <data name="CompositionsTitle" xml:space="preserve"><value>Compositions de projets</value></data>
+  <data name="CompositionsHint" xml:space="preserve"><value>Une composition est un projet logique composé de projets membres, par exemple les partitions d'un monorepo. Les recherches, les outils MCP et le chat qui demandent l'identifiant de la composition parcourent chaque membre que l'utilisateur peut lire.</value></data>
+  <data name="CompositionsNoPlugin" xml:space="preserve"><value>Les compositions nécessitent un plugin de partitionnement de projets (sélectionnez-le sous Points d'extension). Les compositions enregistrées sont conservées et refonctionnent dès le retour du plugin.</value></data>
+  <data name="CompositionNew" xml:space="preserve"><value>Nouvelle composition</value></data>
+  <data name="CompositionEdit" xml:space="preserve"><value>Modifier la composition</value></data>
+  <data name="CompositionEditNamed" xml:space="preserve"><value>Modifier la composition {0}</value></data>
+  <data name="CompositionDeleteNamed" xml:space="preserve"><value>Supprimer la composition {0}</value></data>
+  <data name="CompositionDeleteConfirm" xml:space="preserve"><value>Supprimer la composition « {0} » ({1}) ? Les projets membres restent ; les recherches pour {1} ne trouvent plus rien ensuite.</value></data>
+  <data name="CompositionDeleted" xml:space="preserve"><value>La composition « {0} » a été supprimée.</value></data>
+  <data name="CompositionSaved" xml:space="preserve"><value>La composition « {0} » a été enregistrée.</value></data>
+  <data name="CompositionsEmpty" xml:space="preserve"><value>Aucune composition de projets pour l'instant.</value></data>
+  <data name="CompositionMembers" xml:space="preserve"><value>Projets membres</value></data>
+  <data name="CompositionMembersHint" xml:space="preserve"><value>recherchés ensemble sous l'identifiant de la composition</value></data>
+  <data name="CompositionUpdated" xml:space="preserve"><value>Mise à jour</value></data>
+  <data name="CompositionId" xml:space="preserve"><value>Identifiant de la composition</value></data>
+  <data name="CompositionIdHint" xml:space="preserve"><value>Les recherches utilisent cet identifiant comme un identifiant de projet : 1 à 64 lettres minuscules, chiffres, - ou _, mais pas l'identifiant d'un projet.</value></data>
+  <data name="CompositionProposalTitle" xml:space="preserve"><value>Proposition de partitionnement</value></data>
+  <data name="CompositionProposalHint" xml:space="preserve"><value>Le plugin de partitionnement suggère comment un grand projet pourrait être découpé en projets. Rien n'est créé.</value></data>
+  <data name="CompositionPropose" xml:space="preserve"><value>Proposer des partitions</value></data>
+  <data name="CompositionProposalEmpty" xml:space="preserve"><value>Le plugin ne propose aucune partition pour ce projet.</value></data>
+  <data name="CompositionProposedProject" xml:space="preserve"><value>Projet proposé</value></data>
+  <data name="CompositionProposedPaths" xml:space="preserve"><value>Dossier et chemins</value></data>
+  <data name="CompositionProposedOwner" xml:space="preserve"><value>Responsable : {0}</value></data>
+  <data name="OAuthConsentApproveWrite" xml:space="preserve"><value>Autoriser l'accès</value></data>
 </root>

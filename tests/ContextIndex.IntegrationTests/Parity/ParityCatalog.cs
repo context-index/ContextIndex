@@ -88,7 +88,7 @@ public static class ParityCatalog
             "PUT /api/v1/account/language", "account language", User, "user.language-changed", "none"),
         R("Sign-in and account", "ApiKeysPage", "List API keys (administrators: every user's)", false, "ApiKeyService.ListAsync", "GET /api/v1/account/api-keys", "api-keys list",
             User, "", "api"),
-        R("Sign-in and account", "ApiKeysPage", "Create an API key (name, projects, expiry, access: read, write, admin)", true, "ApiKeyService.CreateAsync",
+        R("Sign-in and account", "ApiKeysPage", "Create an API key (name, projects, expiry, access: read, write, admin; mcp:write for plugin MCP tools)", true, "ApiKeyService.CreateAsync",
             "POST /api/v1/account/api-keys", "api-keys create", User + "; admin scope and other owners: administrator", "apikey.created", "api",
             Note: "Local CLI: issuing a key for a named user is within the trust boundary of the data directory, like reset-password."),
         R("Sign-in and account", "ApiKeysPage", "Revoke an API key", true, "ApiKeyService.RevokeAsync", "DELETE /api/v1/account/api-keys/{id}", "api-keys revoke", User,
@@ -436,21 +436,21 @@ public static class ParityCatalog
         // Extension points of plugin API 1.3 and the signed plugin catalog
         R("Administration", "PluginExtensionPointsSection", "Extension points: contributions, licences and selections", false, "ExtensionPointHost.DescribeAsync",
             "GET /api/v1/admin/extension-points", "extensions list", Admin, "", "none"),
-        R("Administration", "PluginExtensionPointsSection", "Select the contributions of an extension point (global; per project for vector-search over API/CLI)", true,
+        R("Administration", "PluginExtensionPointsSection, PluginVectorSpacesSection", "Select the contributions of an extension point (global; per project for vector-search)", true,
             "ExtensionPointHost.SelectAsync", "PUT /api/v1/admin/extension-points/{point}/selection", "extensions select", Admin, "extension-point.selection-changed", "none",
-            Note: "The per-project selection of the vector-search point is API and CLI only (it exists only with a vector search plugin)."),
-        R("Administration", "(no UI: premium plugin)", "Vector space versions: list, build, cancel, activate, roll back, remove", true, "VectorSpaceService",
+            Note: "The per-project selection of the vector-search point is in the vector spaces section (shown when a vector search plugin contributes)."),
+        R("Administration", "PluginVectorSpacesSection", "Vector space versions: list, build, cancel, activate, roll back, remove", true, "VectorSpaceService",
             "GET /api/v1/admin/extension-points/vector-space-builder/projects/{projectId}/versions, POST /api/v1/admin/extension-points/vector-space-builder/projects/{projectId}/versions, " +
             "POST /api/v1/admin/extension-points/vector-space-builder/versions/{versionId}/cancel, POST /api/v1/admin/extension-points/vector-space-builder/versions/{versionId}/activate, " +
             "POST /api/v1/admin/extension-points/vector-space-builder/projects/{projectId}/rollback, DELETE /api/v1/admin/extension-points/vector-space-builder/versions/{versionId}",
             "extensions vector-spaces, extensions vector-space-build, extensions vector-space-cancel, extensions vector-space-activate, extensions vector-space-rollback, extensions vector-space-remove",
             Admin, "vector-space.version-created vector-space.build-cancelled vector-space.version-activated vector-space.rolled-back vector-space.version-removed", "none",
-            ParityStatus.Gap, "Only meaningful with a vector-space-builder plugin; the UI follows with the plugin."),
-        R("Administration", "(no UI: premium plugin)", "Project compositions: list, save, delete, partition proposal", true, "ProjectCompositionService",
+            Note: "Building needs a vector-space-builder plugin; existing versions can be activated, rolled back and removed without it."),
+        R("Administration", "PluginCompositionsSection", "Project compositions: list, save, delete, partition proposal", true, "ProjectCompositionService",
             "GET /api/v1/admin/extension-points/project-partitioning/compositions, PUT /api/v1/admin/extension-points/project-partitioning/compositions/{id}, " +
             "DELETE /api/v1/admin/extension-points/project-partitioning/compositions/{id}, GET /api/v1/admin/extension-points/project-partitioning/projects/{projectId}/proposal",
             "extensions compositions, extensions composition-set, extensions composition-delete, extensions composition-proposal", Admin,
-            "project-composition.saved project-composition.deleted", "none", ParityStatus.Gap, "Only meaningful with a project-partitioning plugin; the UI follows with the plugin."),
+            "project-composition.saved project-composition.deleted", "none", Note: "Changes and proposals need a project-partitioning plugin; the list is shown without it."),
         R("Administration", "(no UI: plugin views)", "Run metrics, execution provider detection, branding status, savings facts", false,
             "IndexRunAnalytics / ExecutionProviderHost / BrandingService / SavingsMeter",
             "GET /api/v1/admin/extension-points/indexing-analytics/runs, GET /api/v1/admin/extension-points/execution-providers/detection, " +

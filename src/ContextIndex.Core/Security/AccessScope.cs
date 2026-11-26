@@ -34,6 +34,8 @@ public static class ContextIndexClaims
     public const string ProjectScope = "contextindex:project";
     public const string Channel = "contextindex:channel";
     public const string AuthMethod = "contextindex:auth_method";
+    /// <summary>A scope of the OAuth access token of the request beyond the read scope (only <see cref="ApiKeyScopes.McpWrite"/>), one claim per scope.</summary>
+    public const string OAuthScope = "scope";
     /// <summary>When an external (OIDC) sign-in happened (Unix seconds): the session ends after the configured absolute lifetime.</summary>
     public const string ExternalAuthenticatedAt = "contextindex:external_auth_at";
     /// <summary>When the session signed in (Unix seconds): changes of sign-in methods shortly after a sign-in need no new confirmation.</summary>

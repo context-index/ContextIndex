@@ -1,0 +1,260 @@
+@inherits AppComponentBase
+@using System.Globalization
+@using ContextIndex.Core.Plugins
+@using ContextIndex.Core.Projects
+@using ContextIndex.Core.Settings
+@using ContextIndex.Infrastructure.Extensions
+
+@* The vector spaces of a project (extension points vector-space-builder and vector-search, docs/PREMIUM-EXTENSION-POINTS.md): the vector
+   search backend of the project, building a new vector space with another embedding model while the active one keeps answering, and the
+   versions with activate, roll back, cancel and remove. Building needs a selected, licensed builder plugin; everything is audited. *@
+<Section data-testid="plugin-vector-spaces" data-ui-id="admin.plugins.vector-spaces">
+    <TitleContent>@L["VectorSpacesTitle"] <Badge>@versions.Count</Badge></TitleContent>
+    <Actions>
+        <Button Size="ControlSize.Small" Variant="ButtonVariant.Secondary" Icon="@Icons.Refresh" OnClick="LoadVersionsAsync" Disabled="@(busy || project is null)"
+                data-testid="vector-spaces-refresh" data-ui-id="admin.plugins.vector-spaces.refresh">@L["Refresh"]</Button>
+    </Actions>
+    <ChildContent>
+        <div class="ci-stack">
+            <p class="ci-help">@L["VectorSpacesHint"]</p>
+            @if (!builderInUse)
+            {
+                <Callout Tone="Tone.Info" Dense="true" data-testid="vector-spaces-no-builder">@L["VectorSpacesNoBuilder"]</Callout>
+            }
+            @if (projects.Count == 0)
+            {
+                <p class="ci-muted ci-small" data-testid="vector-spaces-no-projects">@L["VectorSpacesNoProjects"]</p>
+            }
+            else
+            {
+                <div class="ci-form-row">
+                    <Select TValue="string" Value="@project" ValueChanged="ProjectChangedAsync" Disabled="busy" Label="@L["Project"]" Id="vector-space-project"
+                            data-testid="vector-spaces-project" data-ui-id="admin.plugins.vector-spaces.project">
+                        @foreach (var p in projects)
+                        {
+                            <SelectOption Value="@p.Id">@p.Name (@p.Id)</SelectOption>
+                        }
+                    </Select>
+                    @if (searchPoint is { Contributions.Count: > 0 })
+                    {
+                        <Select TValue="string" Value="@ProjectSearchSelection" ValueChanged="SelectSearchBackendAsync" Disabled="busy" Label="@L["VectorSearchBackend"]"
+                                Id="vector-search-backend" HelperText="@L["VectorSearchBackendHint", GlobalSearchName]"
+                                data-testid="vector-search-backend" data-ui-id="admin.plugins.vector-spaces.search-backend">
+                            <SelectOption Value="@string.Empty">@L["VectorSearchSameAsAll", GlobalSearchName]</SelectOption>
+                            @foreach (var contribution in searchPoint.Contributions)
+                            {
+                                <SelectOption Value="@contribution.Key">@contribution.DisplayName (@contribution.PluginName @contribution.Version)</SelectOption>
+                            }
+                        </Select>
+                    }
+                </div>
+                <div class="ci-form-row">
+                    <Select TValue="string" @bind-Value="profileId" Disabled="@(busy || !builderInUse)" Label="@L["VectorSpaceProfile"]" Id="vector-space-profile"
+                            Error="@ErrorFor("profileId")" data-testid="vector-spaces-profile" data-ui-id="admin.plugins.vector-spaces.profile">
+                        <SelectOption Value="@string.Empty">@L["VectorSpaceChooseProfile"]</SelectOption>
+                        @foreach (var profile in profiles.Where(p => p.Enabled))
+                        {
+                            <SelectOption Value="@profile.Id">@profile.DisplayName (@profile.Model)</SelectOption>
+                        }
+                    </Select>
+                    <div class="ci-cluster">
+                        <Button Variant="ButtonVariant.Primary" Icon="@Icons.Play" OnClick="BuildAsync" Disabled="@(busy || !builderInUse || string.IsNullOrEmpty(profileId))"
+                                data-testid="vector-spaces-build" data-ui-id="admin.plugins.vector-spaces.build">@L["VectorSpaceBuild"]</Button>
+                        <Button Variant="ButtonVariant.Secondary" Icon="@Icons.History" OnClick="RollbackAsync" Disabled="@(busy || !CanRollBack)"
+                                data-testid="vector-spaces-rollback" data-ui-id="admin.plugins.vector-spaces.rollback">@L["VectorSpaceRollback"]</Button>
+                    </div>
+                </div>
+                @if (versions.Count == 0 && !loading)
+                {
+                    @* Outside the table: on a phone the table scrolls in its own region, the empty state must not. *@
+                    <EmptyState Compact="true" Icon="@Icons.Layers" Title="@L["VectorSpacesEmpty"]" data-testid="vector-spaces-empty" />
+                }
+                else
+                {
+                    <DataTable Items="versions" Caption="@L["VectorSpacesTitle"]" Loading="loading" Key="v => v.Id" Paginate="false">
+                        <HeaderContent>
+                            <th scope="col">@L["VectorSpaceVersion"]</th>
+                            <th scope="col">@L["Status"]</th>
+                            <th scope="col" class="ci-col-md">@L["VectorSpaceProgress"]</th>
+                            <th scope="col" class="ci-col-lg">@L["Created"]</th>
+                            <th scope="col"><span class="visually-hidden">@L["Actions"]</span></th>
+                        </HeaderContent>
+                        <RowTemplate>
+                            <td data-ui-id="admin.plugins.vector-spaces.version" data-ui-key="@context.Version">
+                                <span class="ci-cell-title">@L["VectorSpaceVersionNumber", context.Version]</span>
+                                <div class="ci-cell-sub">@ProfileName(context.ProfileId)</div>
+                                <div class="ci-cell-sub ci-mono ci-break">@context.ModelKey</div>
+                                @if (context.Note is { Length: > 0 } note)
+                                {
+                                    <div class="ci-cell-sub">@note</div>
+                                }
+                                <div class="ci-cell-sub ci-merge-md">@Progress(context)</div>
+                                <div class="ci-cell-sub ci-merge-lg">@Ui.Date(context.CreatedAt)</div>
+                            </td>
+                            <td><StatusChip Kind="@StateKind(context.State)" Label="@L["VectorSpaceState_" + context.State]" data-testid="vector-space-state" /></td>
+                            <td class="ci-nowrap ci-col-md">@Progress(context)</td>
+                            <td class="ci-nowrap ci-col-lg">@Ui.Date(context.CreatedAt)</td>
+                            <td class="ci-actions">
+                                <RowActions LabelsFrom="lg">
+                                    @if (context.State == VectorSpaceStates.Building)
+                                    {
+                                        <RowAction Icon="@Icons.Ban" Label="@L["Cancel"]" OnClick="() => CancelAsync(context)" Disabled="busy"
+                                                   AriaLabel="@L["VectorSpaceCancelNamed", context.Version]" data-ui-id="admin.plugins.vector-spaces.version.cancel" data-ui-key="@context.Version" />
+                                    }
+                                    @if (context.State == VectorSpaceStates.Ready)
+                                    {
+                                        <RowAction Icon="@Icons.Check" Label="@L["VectorSpaceActivate"]" OnClick="() => ActivateAsync(context)" Disabled="busy"
+                                                   AriaLabel="@L["VectorSpaceActivateNamed", context.Version]" data-ui-id="admin.plugins.vector-spaces.version.activate" data-ui-key="@context.Version" />
+                                    }
+                                    @if (context.State is VectorSpaceStates.Retired or VectorSpaceStates.Failed)
+                                    {
+                                        <RowAction Icon="@Icons.Trash" Label="@L["Remove"]" Variant="ButtonVariant.Danger" OnClick="() => RemoveAsync(context)" Disabled="busy"
+                                                   AriaLabel="@L["VectorSpaceRemoveNamed", context.Version]" data-ui-id="admin.plugins.vector-spaces.version.remove" data-ui-key="@context.Version" />
+                                    }
+                                </RowActions>
+                            </td>
+                        </RowTemplate>
+                    </DataTable>
+                }
+            }
+        </div>
+    </ChildContent>
+</Section>
+
+@code {
+    private IReadOnlyList<Project> projects = [];
+    private IReadOnlyList<EmbeddingProfile> profiles = [];
+    private IReadOnlyList<VectorSpaceVersionInfo> versions = [];
+    private ExtensionPointInfo? searchPoint;
+    private bool builderInUse;
+    private string? project;
+    private string? profileId;
+    private bool busy;
+    private bool loading;
+
+    /// <summary>The project's own vector search selection ("" = the selection of all projects).</summary>
+    private string ProjectSearchSelection =>
+        project is not null && searchPoint?.ProjectSelections.GetValueOrDefault(project) is { Count: > 0 } own ? own[0] : "";
+
+    /// <summary>What the projects without their own selection use: the selected contribution or the built-in search.</summary>
+    private string GlobalSearchName =>
+        searchPoint?.Effective.FirstOrDefault() is { } key ? searchPoint.Contributions.FirstOrDefault(c => c.Key == key)?.DisplayName ?? key : L["ExtensionPointBuiltIn"];
+
+    /// <summary>A rollback needs a retired version and no version being built (the service checks again).</summary>
+    private bool CanRollBack => versions.Any(v => v.State == VectorSpaceStates.Retired) && versions.Any(v => v.State == VectorSpaceStates.Active);
+
+    protected override async Task OnInitializedAsync()
+    {
+        await TryAsync(async () =>
+        {
+            (projects, profiles) = await QueryAdminAsync(async (sp, scope, ct) =>
+                ((await sp.Get<ProjectService>().ListAsync(scope, ct)).OrderBy(p => p.Name, StringComparer.CurrentCultureIgnoreCase).ToList(),
+                 await sp.Get<IEmbeddingProfileStore>().ListAsync(ct)));
+        });
+        project = projects.FirstOrDefault()?.Id;
+        await LoadPointsAsync();
+        await LoadVersionsAsync();
+    }
+
+    private async Task LoadPointsAsync() =>
+        await TryAsync(async () =>
+        {
+            var points = await QueryAdminAsync((sp, scope, ct) => sp.Get<ExtensionPointHost>().DescribeAsync(scope, ct));
+            searchPoint = points.FirstOrDefault(p => p.Name == PluginExtensionPoints.VectorSearch);
+            builderInUse = points.Any(p => p.Name == PluginExtensionPoints.VectorSpaceBuilder && p.Effective.Count > 0);
+        });
+
+    private async Task LoadVersionsAsync()
+    {
+        if (project is not { } id) return;
+        loading = true;
+        await TryAsync(async () => versions = await QueryAdminAsync((sp, scope, ct) => sp.Get<VectorSpaceService>().ListAsync(scope, id, ct)));
+        loading = false;
+    }
+
+    private async Task ProjectChangedAsync(string? value)
+    {
+        project = value;
+        versions = [];
+        FieldErrors.Clear();
+        await LoadVersionsAsync();
+    }
+
+    private async Task SelectSearchBackendAsync(string? key)
+    {
+        if (project is not { } id) return;
+        busy = true;
+        IReadOnlyList<string> keys = string.IsNullOrEmpty(key) ? [] : [key];
+        if (await TryAsync(() => ExecuteAdminAsync((sp, scope, ct) =>
+                sp.Get<ExtensionPointHost>().SelectAsync(scope, PluginExtensionPoints.VectorSearch, new ExtensionSelectionRequest(keys, id), ct)), L["ExtensionPointSaved"]))
+            await LoadPointsAsync();
+        busy = false;
+    }
+
+    private async Task BuildAsync()
+    {
+        if (project is not { } id) return;
+        busy = true;
+        var request = new VectorSpaceCreateRequest(profileId);
+        if (await TryAsync(() => ExecuteAdminAsync((sp, scope, ct) => sp.Get<VectorSpaceService>().CreateAsync(scope, id, request, ct)), L["VectorSpaceBuildStarted"]))
+        {
+            profileId = null;
+            await LoadVersionsAsync();
+        }
+        busy = false;
+    }
+
+    private async Task CancelAsync(VectorSpaceVersionInfo version)
+    {
+        if (!await Confirm.AskAsync(L["VectorSpaceCancelTitle"], L["VectorSpaceCancelConfirm", version.Version], L["VectorSpaceCancelBuild"], L["Cancel"])) return;
+        await RunAsync((sp, scope, ct) => sp.Get<VectorSpaceService>().CancelAsync(scope, version.Id, ct), L["VectorSpaceCancelled", version.Version]);
+    }
+
+    private async Task ActivateAsync(VectorSpaceVersionInfo version)
+    {
+        if (!await Confirm.AskAsync(L["VectorSpaceActivate"], L["VectorSpaceActivateConfirm", version.Version, ProfileName(version.ProfileId)], L["VectorSpaceActivate"], L["Cancel"],
+                destructive: false)) return;
+        await RunAsync((sp, scope, ct) => sp.Get<VectorSpaceService>().ActivateAsync(scope, version.Id, ct), L["VectorSpaceActivated", version.Version]);
+    }
+
+    private async Task RollbackAsync()
+    {
+        if (project is not { } id) return;
+        if (!await Confirm.AskAsync(L["VectorSpaceRollback"], L["VectorSpaceRollbackConfirm"], L["VectorSpaceRollback"], L["Cancel"], destructive: false)) return;
+        await RunAsync((sp, scope, ct) => sp.Get<VectorSpaceService>().RollbackAsync(scope, id, ct), L["VectorSpaceRolledBack"]);
+    }
+
+    private async Task RemoveAsync(VectorSpaceVersionInfo version)
+    {
+        if (!await Confirm.AskAsync(L["Remove"], L["VectorSpaceRemoveConfirm", version.Version], L["Remove"], L["Cancel"])) return;
+        await RunAsync((sp, scope, ct) => sp.Get<VectorSpaceService>().RemoveAsync(scope, version.Id, ct), L["VectorSpaceRemoved", version.Version]);
+    }
+
+    /// <summary>Runs a version change as administrator, reports it and reloads the versions.</summary>
+    private async Task RunAsync(Func<IServiceProvider, ContextIndex.Core.Security.AccessScope, CancellationToken, Task> action, string success)
+    {
+        busy = true;
+        if (await TryAsync(() => ExecuteAdminAsync(action), success))
+            await LoadVersionsAsync();
+        busy = false;
+    }
+
+    private string ProfileName(string id) => profiles.FirstOrDefault(p => p.Id == id)?.DisplayName ?? id;
+
+    private string Progress(VectorSpaceVersionInfo version) => version switch
+    {
+        { Embedded: { } done, Total: > 0 and var total } => L["VectorSpaceProgressOf", done.ToString("N0", CultureInfo.CurrentCulture),
+            total.ToString("N0", CultureInfo.CurrentCulture), (int)Math.Floor(100.0 * Math.Min(done, total) / total)],
+        _ => "–",
+    };
+
+    private static StatusKind StateKind(string state) => state switch
+    {
+        VectorSpaceStates.Building => StatusKind.Running,
+        VectorSpaceStates.Ready => StatusKind.Info,
+        VectorSpaceStates.Active => StatusKind.Success,
+        VectorSpaceStates.Retired => StatusKind.Neutral,
+        VectorSpaceStates.Failed => StatusKind.Failed,
+        _ => StatusKind.Neutral,
+    };
+}

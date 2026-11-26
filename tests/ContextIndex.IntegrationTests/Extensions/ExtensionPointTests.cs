@@ -38,10 +38,11 @@ public sealed class ExtensionPointTests
 {
     private static CancellationToken Ct => TestContext.Current.CancellationToken;
 
-    private static async Task<(TestEnvironment Env, FakeExtensionResolver Resolver)> CreateAsync(Action<IServiceCollection>? configure = null)
+    private static async Task<(TestEnvironment Env, FakeExtensionResolver Resolver)> CreateAsync(Action<IServiceCollection>? configure = null,
+        TestDatabase database = TestDatabase.Sqlite)
     {
         var resolver = new FakeExtensionResolver();
-        var env = await TestEnvironment.CreateAsync(configureServices: s =>
+        var env = await TestEnvironment.CreateAsync(database: database, configureServices: s =>
         {
             s.AddSingleton<IExtensionPointResolver>(resolver);
             configure?.Invoke(s);
@@ -70,10 +71,12 @@ public sealed class ExtensionPointTests
     private static async Task<List<AuditEvent>> AuditAsync(TestEnvironment env, string action) =>
         await env.WithScopeAsync(async sp => await sp.GetRequiredService<ContextIndexDbContext>().AuditEvents.AsNoTracking().Where(a => a.Action == action).ToListAsync(Ct));
 
-    [Fact]
-    public async Task Without_plugins_the_host_lists_every_extension_point_with_the_built_in_behaviour_and_validates_selections()
+    [Theory]
+    [InlineData(TestDatabase.Sqlite)]
+    [InlineData(TestDatabase.PostgreSql)]
+    public async Task Without_plugins_the_host_lists_every_extension_point_with_the_built_in_behaviour_and_validates_selections(TestDatabase database)
     {
-        await using var env = await TestEnvironment.CreateAsync();
+        await using var env = await TestEnvironment.CreateAsync(database: database);
         var host = env.Services.GetRequiredService<ExtensionPointHost>();
         var points = await host.DescribeAsync(TestEnvironment.Admin, Ct);
         Assert.Equal(PluginExtensionPoints.All.Select(p => p.Name), points.Select(p => p.Name));
@@ -163,10 +166,12 @@ public sealed class ExtensionPointTests
         public Task<AccessScope> GetScopeAsync(CancellationToken cancellationToken) => Task.FromResult(scope);
     }
 
-    [Fact]
-    public async Task The_embedding_cache_supplies_hits_embeds_only_misses_and_falls_back_when_it_is_slow()
+    [Theory]
+    [InlineData(TestDatabase.Sqlite)]
+    [InlineData(TestDatabase.PostgreSql)]
+    public async Task The_embedding_cache_supplies_hits_embeds_only_misses_and_falls_back_when_it_is_slow(TestDatabase database)
     {
-        var (env, resolver) = await CreateAsync();
+        var (env, resolver) = await CreateAsync(database: database);
         await using (env)
         {
             var gate = env.Services.GetRequiredService<EmbeddingCacheGate>();
@@ -211,11 +216,13 @@ public sealed class ExtensionPointTests
         }
     }
 
-    [Fact]
-    public async Task A_vector_space_is_built_in_the_background_activated_atomically_and_rolled_back()
+    [Theory]
+    [InlineData(TestDatabase.Sqlite)]
+    [InlineData(TestDatabase.PostgreSql)]
+    public async Task A_vector_space_is_built_in_the_background_activated_atomically_and_rolled_back(TestDatabase database)
     {
         var small = new RecordingHashEmbeddingFactory("hash-small", 32);
-        var (env, resolver) = await CreateAsync(s => s.AddSingleton<IEmbeddingProviderFactory>(small));
+        var (env, resolver) = await CreateAsync(s => s.AddSingleton<IEmbeddingProviderFactory>(small), database);
         await using (env)
         {
             await env.WithScopeAsync(async sp =>
@@ -259,10 +266,12 @@ public sealed class ExtensionPointTests
         }
     }
 
-    [Fact]
-    public async Task A_vector_search_backend_answers_semantic_searches_with_the_filters_applied_and_the_built_in_search_answers_otherwise()
+    [Theory]
+    [InlineData(TestDatabase.Sqlite)]
+    [InlineData(TestDatabase.PostgreSql)]
+    public async Task A_vector_search_backend_answers_semantic_searches_with_the_filters_applied_and_the_built_in_search_answers_otherwise(TestDatabase database)
     {
-        var (env, resolver) = await CreateAsync();
+        var (env, resolver) = await CreateAsync(database: database);
         await using (env)
         {
             await CreateIndexedAsync(env, "alpha", ("guide/shipping.md", "# Shipping\n\nParcels are shipped by the warehouse.\n"),
@@ -345,10 +354,12 @@ public sealed class ExtensionPointTests
         }
     }
 
-    [Fact]
-    public async Task A_composition_is_searched_as_its_members_only_while_the_partitioning_plugin_is_in_use()
+    [Theory]
+    [InlineData(TestDatabase.Sqlite)]
+    [InlineData(TestDatabase.PostgreSql)]
+    public async Task A_composition_is_searched_as_its_members_only_while_the_partitioning_plugin_is_in_use(TestDatabase database)
     {
-        var (env, resolver) = await CreateAsync();
+        var (env, resolver) = await CreateAsync(database: database);
         await using (env)
         {
             await CreateIndexedAsync(env, "shop-orders", ("a.md", "# Orders\n\nOrders are shipped by the warehouse.\n"));
@@ -376,10 +387,12 @@ public sealed class ExtensionPointTests
         }
     }
 
-    [Fact]
-    public async Task The_feature_map_uses_the_viewers_graph_and_savings_facts_are_measured_and_delivered()
+    [Theory]
+    [InlineData(TestDatabase.Sqlite)]
+    [InlineData(TestDatabase.PostgreSql)]
+    public async Task The_feature_map_uses_the_viewers_graph_and_savings_facts_are_measured_and_delivered(TestDatabase database)
     {
-        var (env, resolver) = await CreateAsync();
+        var (env, resolver) = await CreateAsync(database: database);
         await using (env)
         {
             await CreateIndexedAsync(env, "alpha", ("a.md", "# Orders\n\nOrders are shipped daily by the warehouse team.\n"));

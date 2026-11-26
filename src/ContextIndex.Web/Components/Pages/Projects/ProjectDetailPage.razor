@@ -17,7 +17,7 @@
 @inject SourcePathPolicy PathPolicy
 @inject WorktreeMixingGuard MixingGuard
 
-<PageTitle>@(original?.Name ?? L["Project"]) · ContextIndex</PageTitle>
+<BrandedPageTitle>@(original?.Name ?? L["Project"])</BrandedPageTitle>
 
 <NavigationLock OnBeforeInternalNavigation="ConfirmLeaveAsync" ConfirmExternalNavigation="@(canManage && IsDirty && !leaving)" />
 

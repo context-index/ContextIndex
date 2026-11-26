@@ -29,9 +29,13 @@ O URL base é `ContextIndex:PublicBaseUrl` quando está definido; caso contrári
 | **Token de acesso OAuth** | `Authorization: Bearer <token>` | O acesso de leitura do utilizador com sessão iniciada, após consentimento |
 | Sessão do navegador | O cookie de sessão da interface web | O acesso de leitura do utilizador (útil apenas para ferramentas baseadas no navegador com a mesma origem) |
 
-Todas estas credenciais dão acesso **só de leitura** em `/mcp`: não há ferramentas de escrita e as chaves de API e os tokens OAuth nunca conferem direitos de administrador ou de gestor,
+Todas estas credenciais dão acesso **só de leitura** em `/mcp`: as ferramentas integradas apenas leem e as chaves de API e os tokens OAuth nunca conferem direitos de administrador ou de gestor,
 mesmo quando pertencem a um administrador. As alterações de permissões (concessões, funções, uma conta desativada) produzem efeito no prazo de 20
 segundos.
+
+A única exceção é o âmbito `mcp:write` (uma definição da chave de API ou um âmbito OAuth que o utilizador aceita): permite que as
+**ferramentas MCP dos plugins** que alteram dados atuem nos projetos que o utilizador pode gerir, depois de um administrador ter ativado
+essas ferramentas em [Pontos de extensão](../administration/plugins.mdx#extension-points). Cada uma dessas chamadas é auditada.
 
 ### Chaves de API {#api-keys}
 
@@ -78,7 +82,7 @@ navegador e atualizam os seus tokens automaticamente. Nenhuma chave é copiada m
      "resource": "https://contextindex.example.org/mcp",
      "authorization_servers": ["https://contextindex.example.org/"],
      "bearer_methods_supported": ["header"],
-     "scopes_supported": ["contextindex.read"],
+     "scopes_supported": ["contextindex.read", "mcp:write"],
      "resource_name": "ContextIndex",
      "resource_documentation": "https://contextindex.example.org/developers"
    }
@@ -111,12 +115,14 @@ navegador e atualizam os seus tokens automaticamente. Nenhuma chave é copiada m
 
 | Âmbito | Apresentado na página de consentimento como | Significado |
 |---|---|---|
-| `contextindex.read` | <span class="ci-ui">pesquisar e ler o conhecimento dos seus projetos</span> | O único âmbito de acesso. Sempre concedido, mesmo quando o cliente não o pede. Obrigatório em todos os tokens. |
+| `contextindex.read` | <span class="ci-ui">pesquisar e ler o conhecimento dos seus projetos</span> | O âmbito de leitura. Sempre concedido, mesmo quando o cliente não o pede. Obrigatório em todos os tokens. |
+| `mcp:write` | <span class="ci-ui">alterar dados nos projetos que gere através das ferramentas MCP dos plugins</span> | Apenas quando pedido e aceite. Apenas em `/mcp`, para as ferramentas MCP dos plugins que alteram dados; a API HTTP continua só de leitura. |
 | `openid` | <span class="ci-ui">confirmar a sua identidade</span> | Início de sessão OpenID Connect |
 | `profile` | <span class="ci-ui">o seu nome de utilizador</span> | O nome de utilizador no token de identidade |
 | `offline_access` | <span class="ci-ui">manter a ligação até ser revogada (tokens de atualização)</span> | Emite um token de atualização |
 
-Os outros âmbitos pedidos são ignorados.
+Os outros âmbitos pedidos são ignorados. Os clientes registados antes de existir `mcp:write` também o podem pedir: o ContextIndex acrescenta o âmbito a todos os
+clientes ao iniciar (auditado como `oauth.client-updated`); o utilizador continua a decidir na página de consentimento.
 
 #### A página de consentimento {#consent}
 
@@ -129,12 +135,18 @@ Após iniciar sessão, o utilizador vê <span class="ci-ui">Autorizar aplicaçã
   administrador. Continue apenas se tiver sido o próprio a iniciar este início de sessão.</span>
 - Os âmbitos pedidos e o seu significado (tabela acima).
 - <span class="ci-ui">O acesso é só de leitura: a aplicação pode pesquisar e ler os projetos a que tem acesso, mas nunca pode alterar dados nem administrar o ContextIndex. O acesso termina quando alterar a sua palavra-passe ou quando um administrador remover a aplicação.</span>
-- Os botões <span class="ci-ui">Recusar</span> e <span class="ci-ui">Permitir acesso só de leitura</span>.
+  Quando o cliente pede `mcp:write`, substitui-o um aviso: <span class="ci-ui">A aplicação também pede para alterar dados: as ferramentas
+  MCP dos plugins podem criar, alterar ou eliminar conteúdo em seu nome nos projetos que pode gerir. Cada chamada fica registada no registo
+  de auditoria. Aprove apenas aplicações em que confia.</span>
+- Os botões <span class="ci-ui">Recusar</span> e <span class="ci-ui">Permitir acesso só de leitura</span> (com `mcp:write`: <span class="ci-ui">Permitir o acesso</span>).
 
 A decisão é memorizada por utilizador e cliente: o início de sessão seguinte do mesmo cliente ignora a página, a menos que o cliente a peça
 novamente (`prompt=consent`) ou se tenha registado a si próprio (os clientes que se registaram a si próprios pedem sempre consentimento). <span class="ci-ui">Recusar</span> devolve o
 erro OAuth `access_denied` ao cliente. Quando o pedido é inválido ou o cliente é desconhecido, a página mostra
 <span class="ci-msg">Este pedido de autorização é inválido ou a aplicação não está registada.</span>
+
+A decisão aplica-se aos âmbitos aceites: se um cliente pedir um âmbito ainda não aceite (como `mcp:write`), a página volta a ser
+apresentada.
 
 #### Tokens {#tokens}
 

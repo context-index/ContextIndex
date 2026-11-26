@@ -1,5 +1,6 @@
 using System.Net;
 using System.Net.Http.Json;
+using System.Security.Claims;
 using System.Text.Json;
 using ContextIndex.Core.Security;
 using ContextIndex.Modules.Identity;
@@ -314,6 +315,7 @@ public sealed class OAuthAuthorizationServerTests(OAuthWebFactory factory) : ICl
             Assert.Equal("http://localhost/mcp", metadata.GetProperty("resource").GetString());
             Assert.Equal(["http://localhost/"], metadata.GetProperty("authorization_servers").EnumerateArray().Select(e => e.GetString()));
             Assert.Contains("contextindex.read", metadata.GetProperty("scopes_supported").EnumerateArray().Select(e => e.GetString()));
+            Assert.Contains("mcp:write", metadata.GetProperty("scopes_supported").EnumerateArray().Select(e => e.GetString()));
         }
 
         foreach (var path in new[] { "/.well-known/oauth-authorization-server", "/.well-known/openid-configuration" })
@@ -366,6 +368,83 @@ public sealed class OAuthAuthorizationServerTests(OAuthWebFactory factory) : ICl
         header.DefaultRequestHeaders.Add("X-Api-Key", key);
         Assert.Equal(HttpStatusCode.OK, (await header.GetAsync("/api/v1/projects")).StatusCode);
         Assert.Equal(HttpStatusCode.Forbidden, (await header.GetAsync("/api/v1/admin/oauth-clients")).StatusCode);
+    }
+
+    [Fact]
+    public async Task The_mcp_write_scope_needs_its_own_consent_and_lets_tokens_manage_on_mcp_only()
+    {
+        using var browser = factory.NewBrowser();
+        await browser.SignInAsync("admin", OAuthWebFactory.AdminPassword);
+        // A consent to read only does not cover mcp:write: the consent page asks again, names the scope and warns.
+        await GetTokensAsync(browser, "admin", OAuthWebFactory.AdminPassword, signIn: false);
+        var (verifier, challenge) = NewPkce();
+        var url = AuthorizeUrl(challenge, scope: "contextindex.read mcp:write offline_access");
+        var start = await browser.GetAsync(url);
+        Assert.Equal(HttpStatusCode.Redirect, start.StatusCode);
+        Assert.StartsWith("/account/consent", start.Headers.Location!.OriginalString, StringComparison.Ordinal);
+        var html = await browser.GetStringAsync(start.Headers.Location!.OriginalString);
+        Assert.Contains("mcp:write", html, StringComparison.Ordinal);
+        Assert.Contains("data-testid=\"oauth-consent-mcp-write\"", html, StringComparison.Ordinal);
+        Assert.Contains("change data in the projects you manage through plugin MCP tools", html, StringComparison.Ordinal);
+
+        var redirect = await AuthorizeAsync(browser, url);
+        var (status, tokens) = await RedeemAsync(browser, Query(redirect)["code"], verifier);
+        Assert.Equal(HttpStatusCode.OK, status);
+        if (tokens.TryGetProperty("scope", out var grantedScopes)) Assert.Contains("mcp:write", grantedScopes.GetString()!.Split(' '));
+        // Over the HTTP API the token stays read-only.
+        using var api = Bearer(factory, tokens.GetProperty("access_token").GetString()!);
+        Assert.Equal(HttpStatusCode.Forbidden, (await api.PostAsJsonAsync("/api/v1/manage/projects", new { id = "x", name = "x" })).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await api.GetAsync("/api/v1/projects")).StatusCode);
+
+        // The resolved permissions: manage rights on MCP with the scope (never administration), read-only without it or elsewhere.
+        var adminId = await factory.UserIdAsync("admin");
+        using var scope = factory.Services.CreateScope();
+        var resolver = scope.ServiceProvider.GetRequiredService<IAccessScopeResolver>();
+        static ClaimsPrincipal Token(string userId, string channel, bool mcpWrite) => new(new ClaimsIdentity(
+            new[] { new Claim(ClaimTypes.NameIdentifier, userId), new Claim(ContextIndexClaims.AuthMethod, "oauth"), new Claim(ContextIndexClaims.Channel, channel) }
+                .Concat(mcpWrite ? [new Claim(ContextIndexClaims.OAuthScope, ApiKeyScopes.McpWrite)] : []), "test"));
+        var writer = await resolver.ResolveAsync(Token(adminId, "mcp", mcpWrite: true), CancellationToken.None);
+        Assert.True(writer.CanManageAll);
+        Assert.False(writer.IsAdministrator);
+        var reader = await resolver.ResolveAsync(Token(adminId, "mcp", mcpWrite: false), CancellationToken.None);
+        Assert.False(reader.CanManageAll);
+        Assert.Empty(reader.ManageableProjects!);
+        var onApi = await resolver.ResolveAsync(Token(adminId, "api", mcpWrite: true), CancellationToken.None);
+        Assert.False(onApi.CanManageAll);
+        Assert.Empty(onApi.ManageableProjects!);
+
+        var granted = scope.ServiceProvider.GetRequiredService<IIdentityDb>().AuditEvents.Where(a => a.Action == "oauth.consent-granted").Select(a => a.Details).ToList();
+        Assert.Contains(granted, d => d!.Contains("mcp:write", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public async Task Clients_registered_before_the_mcp_write_scope_get_its_permission_at_startup_and_it_is_audited()
+    {
+        using var scope = factory.Services.CreateScope();
+        var applications = scope.ServiceProvider.GetRequiredService<OpenIddict.Abstractions.IOpenIddictApplicationManager>();
+        var descriptor = new OpenIddict.Abstractions.OpenIddictApplicationDescriptor
+        {
+            ClientId = "legacy-client", DisplayName = "Legacy", ClientType = OpenIddict.Abstractions.OpenIddictConstants.ClientTypes.Public,
+            Permissions =
+            {
+                OpenIddict.Abstractions.OpenIddictConstants.Permissions.Endpoints.Authorization,
+                OpenIddict.Abstractions.OpenIddictConstants.Permissions.Prefixes.Scope + "contextindex.read",
+            },
+        };
+        descriptor.RedirectUris.Add(new Uri("http://127.0.0.1/legacy"));
+        var application = await applications.CreateAsync(descriptor);
+        var clients = scope.ServiceProvider.GetRequiredService<ContextIndex.Web.Security.OAuth.OAuthClientService>();
+
+        Assert.True(await clients.EnsureScopePermissionsAsync(CancellationToken.None) >= 1);
+        Assert.Contains("scp:mcp:write", await applications.GetPermissionsAsync(application));
+        var audit = scope.ServiceProvider.GetRequiredService<IIdentityDb>().AuditEvents
+            .Where(a => a.Action == "oauth.client-updated" && a.Target == "legacy-client").ToList();
+        var upgraded = Assert.Single(audit);
+        Assert.Equal("system", upgraded.Actor);
+        Assert.Contains("scp:mcp:write", upgraded.Details, StringComparison.Ordinal);
+        // Idempotent: nothing left to add.
+        await clients.EnsureScopePermissionsAsync(CancellationToken.None);
+        Assert.Single(scope.ServiceProvider.GetRequiredService<IIdentityDb>().AuditEvents.Where(a => a.Action == "oauth.client-updated" && a.Target == "legacy-client"));
     }
 
     [Fact]

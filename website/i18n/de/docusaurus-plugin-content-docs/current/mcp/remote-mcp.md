@@ -29,9 +29,14 @@ Die Basis-URL ist `ContextIndex:PublicBaseUrl`, falls gesetzt, andernfalls das S
 | **OAuth-Zugriffstoken** | `Authorization: Bearer <token>` | Der Lesezugriff des angemeldeten Benutzers nach dessen Zustimmung |
 | Browsersitzung | Das Sitzungscookie der Weboberfläche | Der Lesezugriff des Benutzers (nur für browserbasierte Tools desselben Ursprungs nützlich) |
 
-Alle erlauben auf `/mcp` **nur lesenden** Zugriff: Es gibt keine schreibenden Tools, und API-Schlüssel und OAuth-Token enthalten niemals Administrator- oder Verwaltungsrechte,
+Alle erlauben auf `/mcp` **nur lesenden** Zugriff: Die eingebauten Tools lesen nur, und API-Schlüssel und OAuth-Token enthalten niemals Administrator- oder Verwaltungsrechte,
 auch dann nicht, wenn sie einem Administrator gehören. Berechtigungsänderungen (Freigaben, Rollen, ein deaktiviertes Konto) werden innerhalb von 20
 Sekunden wirksam.
+
+Die einzige Ausnahme ist der Scope `mcp:write` (eine Einstellung des API-Schlüssels oder ein OAuth-Scope, dem die Person zustimmt): Er
+erlaubt **MCP-Tools von Plugins**, die Daten ändern, in den Projekten zu handeln, die die Person verwalten darf, sobald ein Administrator
+diese Tools unter [Erweiterungspunkte](../administration/plugins.mdx#extension-points) eingeschaltet hat. Jeder solche Aufruf wird
+protokolliert.
 
 ### API-Schlüssel {#api-keys}
 
@@ -79,7 +84,7 @@ Browser an und erneuern ihre Token selbst. Kein Schlüssel muss von Hand kopiert
      "resource": "https://contextindex.example.org/mcp",
      "authorization_servers": ["https://contextindex.example.org/"],
      "bearer_methods_supported": ["header"],
-     "scopes_supported": ["contextindex.read"],
+     "scopes_supported": ["contextindex.read", "mcp:write"],
      "resource_name": "ContextIndex",
      "resource_documentation": "https://contextindex.example.org/developers"
    }
@@ -112,12 +117,14 @@ Browser an und erneuern ihre Token selbst. Kein Schlüssel muss von Hand kopiert
 
 | Scope | Anzeige auf der Zustimmungsseite | Bedeutung |
 |---|---|---|
-| `contextindex.read` | <span class="ci-ui">Wissen deiner Projekte durchsuchen und lesen</span> | Der einzige Zugriffsscope. Wird immer gewährt, auch wenn der Client ihn nicht anfordert. Für jedes Token erforderlich. |
+| `contextindex.read` | <span class="ci-ui">Wissen deiner Projekte durchsuchen und lesen</span> | Der Lesescope. Wird immer gewährt, auch wenn der Client ihn nicht anfordert. Für jedes Token erforderlich. |
+| `mcp:write` | <span class="ci-ui">Daten in den Projekten, die du verwaltest, über MCP-Tools von Plugins ändern</span> | Nur wenn angefordert und bestätigt. Nur auf `/mcp`, für MCP-Tools von Plugins, die Daten ändern; die HTTP-API bleibt schreibgeschützt. |
 | `openid` | <span class="ci-ui">Deine Identität bestätigen</span> | OpenID-Connect-Anmeldung |
 | `profile` | <span class="ci-ui">Deinen Benutzernamen</span> | Der Benutzername im Identitätstoken |
 | `offline_access` | <span class="ci-ui">verbunden bleiben, bis der Zugriff widerrufen wird (Refresh-Tokens)</span> | Stellt ein Refresh-Token aus |
 
-Andere angeforderte Scopes werden ignoriert.
+Andere angeforderte Scopes werden ignoriert. Auch Clients, die vor `mcp:write` registriert wurden, dürfen ihn anfordern: ContextIndex ergänzt den Scope beim Start bei
+jedem Client (protokolliert als `oauth.client-updated`); die Person entscheidet weiterhin auf der Zustimmungsseite.
 
 #### Die Zustimmungsseite {#consent}
 
@@ -131,12 +138,18 @@ Nach der Anmeldung sieht der Benutzer <span class="ci-ui">Anwendung autorisieren
 - Die angeforderten Scopes mit ihrer Bedeutung (Tabelle oben).
 - <span class="ci-ui">Der Zugriff ist schreibgeschützt: Die Anwendung kann die für dich freigegebenen Projekte durchsuchen und lesen, aber niemals
   Daten ändern oder ContextIndex verwalten. Er endet, wenn du dein Passwort änderst oder ein Administrator die Anwendung entfernt.</span>
-- Die Schaltflächen <span class="ci-ui">Ablehnen</span> und <span class="ci-ui">Lesezugriff erlauben</span>.
+  Fordert der Client `mcp:write` an, ersetzt ihn eine Warnung: <span class="ci-ui">Die Anwendung möchte auch Daten ändern: MCP-Tools von
+  Plugins dürfen in deinem Namen Inhalte in den Projekten, die du verwalten darfst, anlegen, ändern oder löschen. Jeder Aufruf wird im
+  Audit-Protokoll festgehalten. Erlaube das nur Anwendungen, denen du vertraust.</span>
+- Die Schaltflächen <span class="ci-ui">Ablehnen</span> und <span class="ci-ui">Lesezugriff erlauben</span> (mit `mcp:write`: <span class="ci-ui">Zugriff erlauben</span>).
 
 Die Entscheidung wird pro Benutzer und Client gespeichert: Bei der nächsten Anmeldung desselben Clients wird die Seite übersprungen, es sei denn, der Client fordert sie
 erneut an (`prompt=consent`) oder hat sich selbst registriert (selbst registrierte Clients fragen immer nach). <span class="ci-ui">Ablehnen</span> gibt den
 OAuth-Fehler `access_denied` an den Client zurück. Ist die Anfrage fehlerhaft oder der Client unbekannt, zeigt die Seite
 <span class="ci-msg">Diese Autorisierungsanfrage ist ungültig oder die Anwendung ist nicht registriert.</span>
+
+Die Entscheidung gilt für die zugestimmten Scopes: Fordert ein Client einen Scope an, dem noch nicht zugestimmt wurde (etwa `mcp:write`),
+erscheint die Seite wieder.
 
 #### Token {#tokens}
 

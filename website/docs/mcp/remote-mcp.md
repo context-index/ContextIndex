@@ -29,8 +29,11 @@ The base URL is `ContextIndex:PublicBaseUrl` when it is set, otherwise the schem
 | **OAuth access token** | `Authorization: Bearer <token>` | The signed-in user's read access, after consent |
 | Browser session | The session cookie of the web interface | The user's read access (useful only for browser-based tools on the same origin) |
 
-All of them are **read-only** on `/mcp`: there are no write tools, and API keys and OAuth tokens never carry administrator rights or the
-right to manage a project (a Manage grant), not even when they belong to an administrator. Permission changes (grants, roles, a disabled account) take effect within 20
+All of them are **read-only** on `/mcp`: the built-in tools only read, and API keys and OAuth tokens never carry administrator rights or
+the right to manage a project (a Manage grant), not even when they belong to an administrator. The one exception is the scope
+`mcp:write` (an API key setting or an OAuth scope the user consents to): it lets **MCP tools of plugins** that change data act within the
+projects the user may manage, once an administrator has switched those tools on under
+[Extension points](../administration/plugins.mdx#extension-points). Every such call is audited. Permission changes (grants, roles, a disabled account) take effect within 20
 seconds.
 
 ### API keys {#api-keys}
@@ -79,7 +82,7 @@ browser and refresh their tokens themselves. No key is copied by hand. The serve
      "resource": "https://contextindex.example.org/mcp",
      "authorization_servers": ["https://contextindex.example.org/"],
      "bearer_methods_supported": ["header"],
-     "scopes_supported": ["contextindex.read"],
+     "scopes_supported": ["contextindex.read", "mcp:write"],
      "resource_name": "ContextIndex",
      "resource_documentation": "https://contextindex.example.org/developers"
    }
@@ -112,12 +115,14 @@ browser and refresh their tokens themselves. No key is copied by hand. The serve
 
 | Scope | Shown on the consent page as | Meaning |
 |---|---|---|
-| `contextindex.read` | <span class="ci-ui">search and read knowledge of your projects</span> | The only access scope. Always granted, also when the client does not ask for it. Required on every token. |
+| `contextindex.read` | <span class="ci-ui">search and read knowledge of your projects</span> | The read scope. Always granted, also when the client does not ask for it. Required on every token. |
+| `mcp:write` | <span class="ci-ui">change data in the projects you manage through plugin MCP tools</span> | Only when requested and consented. On `/mcp` only, for plugin MCP tools that change data; the HTTP API stays read-only. |
 | `openid` | <span class="ci-ui">confirm your identity</span> | OpenID Connect sign-in |
 | `profile` | <span class="ci-ui">your user name</span> | The user name in the identity token |
 | `offline_access` | <span class="ci-ui">stay connected until revoked (refresh tokens)</span> | Issues a refresh token |
 
-Other requested scopes are ignored.
+Other requested scopes are ignored. Clients registered before `mcp:write` existed may request it too: ContextIndex adds the scope to
+every client when it starts (audited as `oauth.client-updated`); the user still decides on the consent page.
 
 #### The consent page {#consent}
 
@@ -131,10 +136,14 @@ After signing in, the user sees <span class="ci-ui">Authorize application</span>
 - The requested scopes with their meaning (table above).
 - <span class="ci-ui">Access is read-only: the application can search and read the projects you can access, but can never change
   data or administer ContextIndex. It ends when you change your password or an administrator removes the application.</span>
-- The buttons <span class="ci-ui">Deny</span> and <span class="ci-ui">Allow read-only access</span>.
+  When the client asks for `mcp:write`, a warning replaces it: <span class="ci-ui">The application also asks to change data: MCP tools
+  of plugins may create, change or delete content in the projects you may manage, on your behalf. Every call is recorded in the audit
+  log. Approve only applications you trust.</span>
+- The buttons <span class="ci-ui">Deny</span> and <span class="ci-ui">Allow read-only access</span> (with `mcp:write`:
+  <span class="ci-ui">Allow access</span>).
 
-The decision is remembered per user and client: the next sign-in of the same client skips the page, unless the client asks for it
-again (`prompt=consent`) or registered itself (self-registered clients always ask). <span class="ci-ui">Deny</span> returns the
+The decision is remembered per user, client and scopes: the next sign-in of the same client skips the page, unless it asks for a scope
+not consented yet (such as `mcp:write`), asks for the page again (`prompt=consent`) or registered itself (self-registered clients always ask). <span class="ci-ui">Deny</span> returns the
 OAuth error `access_denied` to the client. When the request is broken or the client is unknown, the page shows
 <span class="ci-msg">This authorization request is invalid or the application is not registered.</span>
 

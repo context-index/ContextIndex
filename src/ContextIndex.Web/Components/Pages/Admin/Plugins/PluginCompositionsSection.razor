@@ -1,0 +1,238 @@
+@inherits AppComponentBase
+@using ContextIndex.Core.Plugins
+@using ContextIndex.Core.Projects
+@using ContextIndex.Infrastructure.Extensions
+
+@* Project compositions (extension point project-partitioning, docs/PREMIUM-EXTENSION-POINTS.md): one logical project made of member
+   projects that searches, MCP and chat search together under the composition id, and the partitioning plugin's read-only proposal for a
+   project. Changes need a selected, licensed partitioning plugin; stored compositions are kept without it. Everything is audited. *@
+<Section data-testid="plugin-compositions" data-ui-id="admin.plugins.compositions">
+    <TitleContent>@L["CompositionsTitle"] <Badge>@compositions.Count</Badge></TitleContent>
+    <Actions>
+        <Button Size="ControlSize.Small" Variant="ButtonVariant.Primary" Icon="@Icons.Plus" OnClick="() => Edit(null)" Disabled="@(busy || !partitionerInUse || projects.Count == 0)"
+                data-testid="compositions-new" data-ui-id="admin.plugins.compositions.new">@L["CompositionNew"]</Button>
+    </Actions>
+    <ChildContent>
+        <div class="ci-stack">
+            <p class="ci-help">@L["CompositionsHint"]</p>
+            @if (!partitionerInUse)
+            {
+                <Callout Tone="Tone.Info" Dense="true" data-testid="compositions-no-plugin">@L["CompositionsNoPlugin"]</Callout>
+            }
+            @if (compositions.Count == 0 && !loading)
+            {
+                @* Outside the table: on a phone the table scrolls in its own region, the empty state must not. *@
+                <EmptyState Compact="true" Icon="@Icons.Layers" Title="@L["CompositionsEmpty"]" data-testid="compositions-empty" />
+            }
+            else
+            {
+                <DataTable Items="compositions" Caption="@L["CompositionsTitle"]" Loading="loading" Key="c => c.Id">
+                    <HeaderContent>
+                        <th scope="col">@L["Name"]</th>
+                        <th scope="col" class="ci-col-sm">@L["CompositionMembers"]</th>
+                        <th scope="col" class="ci-col-md">@L["CompositionUpdated"]</th>
+                        <th scope="col"><span class="visually-hidden">@L["Actions"]</span></th>
+                    </HeaderContent>
+                    <RowTemplate>
+                        <td data-ui-id="admin.plugins.compositions.composition" data-ui-key="@context.Id">
+                            <span class="ci-cell-title">@context.Name</span>
+                            <div class="ci-cell-sub ci-mono">@context.Id</div>
+                            <div class="ci-cell-sub ci-merge-sm">@string.Join(", ", context.Members)</div>
+                            <div class="ci-cell-sub ci-merge-md">@Ui.Date(context.UpdatedAt)</div>
+                        </td>
+                        <td class="ci-col-sm">
+                            <div class="ci-cluster">
+                                @foreach (var member in context.Members)
+                                {
+                                    <Badge Mono="true">@member</Badge>
+                                }
+                            </div>
+                        </td>
+                        <td class="ci-nowrap ci-col-md">
+                            @Ui.Date(context.UpdatedAt)
+                            @if (context.UpdatedBy is { Length: > 0 } by)
+                            {
+                                <div class="ci-cell-sub">@by</div>
+                            }
+                        </td>
+                        <td class="ci-actions">
+                            <RowActions LabelsFrom="lg">
+                                <RowAction Icon="@Icons.Edit" Label="@L["Edit"]" OnClick="() => Edit(context)" Disabled="@(busy || !partitionerInUse)"
+                                           AriaLabel="@L["CompositionEditNamed", context.Name]" data-ui-id="admin.plugins.compositions.composition.edit" data-ui-key="@context.Id" />
+                                <RowAction Icon="@Icons.Trash" Label="@L["Delete"]" Variant="ButtonVariant.Danger" OnClick="() => DeleteAsync(context)" Disabled="@(busy || !partitionerInUse)"
+                                           AriaLabel="@L["CompositionDeleteNamed", context.Name]" data-ui-id="admin.plugins.compositions.composition.delete" data-ui-key="@context.Id" />
+                            </RowActions>
+                        </td>
+                    </RowTemplate>
+                </DataTable>
+            }
+
+            @if (partitionerInUse && projects.Count > 0)
+            {
+                <div class="ci-stack-sm" data-ui-id="admin.plugins.compositions.proposal">
+                    <h3 class="ci-subheading">@L["CompositionProposalTitle"]</h3>
+                    <p class="ci-help">@L["CompositionProposalHint"]</p>
+                    <div class="ci-form-row">
+                        <Select TValue="string" @bind-Value="proposalProject" Disabled="busy" Label="@L["Project"]" Id="composition-proposal-project"
+                                data-testid="compositions-proposal-project" data-ui-id="admin.plugins.compositions.proposal.project">
+                            @foreach (var p in projects)
+                            {
+                                <SelectOption Value="@p.Id">@p.Name (@p.Id)</SelectOption>
+                            }
+                        </Select>
+                        <div>
+                            <Button Variant="ButtonVariant.Secondary" Icon="@Icons.Sparkle" OnClick="ProposeAsync" Disabled="@(busy || string.IsNullOrEmpty(proposalProject))"
+                                    data-testid="compositions-propose" data-ui-id="admin.plugins.compositions.proposal.propose">@L["CompositionPropose"]</Button>
+                        </div>
+                    </div>
+                    @if (proposals is not null)
+                    {
+                        @if (proposals.Count == 0)
+                        {
+                            <p class="ci-muted ci-small" data-testid="compositions-proposal-empty">@L["CompositionProposalEmpty"]</p>
+                        }
+                        else
+                        {
+                            <DataTable Items="proposals" Caption="@L["CompositionProposalTitle"]" Dense="true" Paginate="false" RowTestId="composition-proposal">
+                                <HeaderContent>
+                                    <th scope="col">@L["CompositionProposedProject"]</th>
+                                    <th scope="col">@L["CompositionProposedPaths"]</th>
+                                </HeaderContent>
+                                <RowTemplate>
+                                    <td>
+                                        <span class="ci-cell-title">@context.Name</span>
+                                        <div class="ci-cell-sub ci-mono">@context.ProjectId</div>
+                                        @if (context.Owner is { Length: > 0 } owner)
+                                        {
+                                            <div class="ci-cell-sub">@L["CompositionProposedOwner", owner]</div>
+                                        }
+                                    </td>
+                                    <td class="ci-mono ci-xs ci-break">@context.Folder: @string.Join(", ", context.Paths.Take(8))@(context.Paths.Count > 8 ? " …" : "")</td>
+                                </RowTemplate>
+                            </DataTable>
+                        }
+                    }
+                </div>
+            }
+        </div>
+    </ChildContent>
+</Section>
+
+<Dialog @bind-Open="editorOpen" Title="@(editing is null ? L["CompositionNew"] : L["CompositionEdit"])" Icon="@Icons.Layers" TestId="composition-editor">
+    <ChildContent>
+        <div class="ci-stack" data-ui-id="admin.plugins.compositions.editor">
+            <ErrorSummary Issues="Issues" Attempt="ValidationAttempt" />
+            <TextField @bind-Value="draftId" Immediate="true" Label="@L["CompositionId"]" HelperText="@L["CompositionIdHint"]" Id="composition-id" Mono="true" MaxLength="64"
+                       Required="true" ReadOnly="@(editing is not null)" Error="@ErrorFor("id")" data-testid="composition-id" data-ui-id="admin.plugins.compositions.editor.id" />
+            <TextField @bind-Value="draftName" Immediate="true" Label="@L["Name"]" Id="composition-name" MaxLength="200" Required="true" Error="@ErrorFor("name")"
+                       data-testid="composition-name" data-ui-id="admin.plugins.compositions.editor.name" />
+            <fieldset class="ci-fieldset @(HasError("members") ? "ci-fieldset-invalid" : null)" id="composition-members" data-ui-id="admin.plugins.compositions.editor.members"
+                      aria-describedby="@(HasError("members") ? "composition-members-error" : null)">
+                <legend>@L["CompositionMembers"] <span class="ci-muted">· @L["CompositionMembersHint"]</span></legend>
+                <div class="ci-stack ci-stack-sm">
+                    @foreach (var p in projects)
+                    {
+                        <Checkbox Label="@($"{p.Name} ({p.Id})")" Value="@draftMembers.Contains(p.Id)" ValueChanged="v => ToggleMember(p.Id, v)" data-testid="composition-member" />
+                    }
+                </div>
+                @if (ErrorFor("members") is { } membersError)
+                {
+                    <div class="ci-field-error" id="composition-members-error"><Icon Path="@Icons.ErrorCircle" Size="14" />@membersError</div>
+                }
+            </fieldset>
+        </div>
+    </ChildContent>
+    <Footer>
+        <Button Variant="ButtonVariant.Secondary" OnClick="() => editorOpen = false">@L["Cancel"]</Button>
+        <Button Variant="ButtonVariant.Primary" OnClick="SaveAsync" Loading="busy" Disabled="@(string.IsNullOrWhiteSpace(draftId) || string.IsNullOrWhiteSpace(draftName))"
+                data-testid="composition-save" data-ui-id="admin.plugins.compositions.editor.save">@L["Save"]</Button>
+    </Footer>
+</Dialog>
+
+@code {
+    private IReadOnlyList<ValidationIssue> Issues => IssuesFor(
+        new("id", L["CompositionId"], "composition-id"),
+        new("name", L["Name"], "composition-name"),
+        new("members", L["CompositionMembers"], "composition-members"));
+
+    private IReadOnlyList<Project> projects = [];
+    private IReadOnlyList<ProjectCompositionInfo> compositions = [];
+    private IReadOnlyList<ProjectPartitionProposal>? proposals;
+    private bool partitionerInUse;
+    private bool busy;
+    private bool loading;
+    private bool editorOpen;
+    private ProjectCompositionInfo? editing;
+    private string? draftId;
+    private string? draftName;
+    private List<string> draftMembers = [];
+    private string? proposalProject;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await TryAsync(async () =>
+        {
+            var (list, points) = await QueryAdminAsync(async (sp, scope, ct) =>
+                ((await sp.Get<ProjectService>().ListAsync(scope, ct)).OrderBy(p => p.Name, StringComparer.CurrentCultureIgnoreCase).ToList(),
+                 await sp.Get<ExtensionPointHost>().DescribeAsync(scope, ct)));
+            projects = list;
+            partitionerInUse = points.Any(p => p.Name == PluginExtensionPoints.ProjectPartitioning && p.Effective.Count > 0);
+        });
+        proposalProject = projects.FirstOrDefault()?.Id;
+        await LoadAsync();
+    }
+
+    private async Task LoadAsync()
+    {
+        loading = true;
+        await TryAsync(async () => compositions = await QueryAdminAsync((sp, scope, ct) => sp.Get<ProjectCompositionService>().ListAsync(scope, ct)));
+        loading = false;
+    }
+
+    private void Edit(ProjectCompositionInfo? composition)
+    {
+        FieldErrors.Clear();
+        editing = composition;
+        draftId = composition?.Id;
+        draftName = composition?.Name;
+        draftMembers = composition?.Members.ToList() ?? [];
+        editorOpen = true;
+    }
+
+    private void ToggleMember(string id, bool on)
+    {
+        if (on && !draftMembers.Contains(id)) draftMembers.Add(id);
+        else if (!on) draftMembers.Remove(id);
+    }
+
+    private async Task SaveAsync()
+    {
+        busy = true;
+        var id = draftId ?? "";
+        var request = new ProjectCompositionRequest(draftName, draftMembers.ToList());
+        if (await TryAsync(() => ExecuteAdminAsync((sp, scope, ct) => sp.Get<ProjectCompositionService>().SaveAsync(scope, id, request, ct)), L["CompositionSaved", draftName ?? id]))
+        {
+            editorOpen = false;
+            await LoadAsync();
+        }
+        busy = false;
+    }
+
+    private async Task DeleteAsync(ProjectCompositionInfo composition)
+    {
+        if (!await Confirm.AskAsync(L["Delete"], L["CompositionDeleteConfirm", composition.Name, composition.Id], L["Delete"], L["Cancel"])) return;
+        busy = true;
+        if (await TryAsync(() => ExecuteAdminAsync((sp, scope, ct) => sp.Get<ProjectCompositionService>().DeleteAsync(scope, composition.Id, ct)),
+                L["CompositionDeleted", composition.Name]))
+            await LoadAsync();
+        busy = false;
+    }
+
+    private async Task ProposeAsync()
+    {
+        if (proposalProject is not { } id) return;
+        busy = true;
+        await TryAsync(async () => proposals = await QueryAdminAsync((sp, scope, ct) => sp.Get<ProjectCompositionService>().ProposeAsync(scope, id, ct)));
+        busy = false;
+    }
+}
