@@ -139,10 +139,13 @@ public sealed class IndexingPipeline(
             var folderWork = new List<FolderWork>();
             var revisions = new List<(string Folder, SourceRevision Revision)>();
             state.Scan.Start();
-            foreach (var folder in folders)
+            state.Scan.SetStep(IndexStageSteps.Discovering);
+            for (var f = 0; f < folders.Count; f++)
             {
+                var folder = folders[f];
                 cancellationToken.ThrowIfCancellationRequested();
-                var work = await IndexFolderFilesAsync(project, folder, settings, config, state, changedDocuments, checkpoints, signal, cancellationToken);
+                var work = await IndexFolderFilesAsync(project, folder, settings, config, state, changedDocuments, checkpoints, signal,
+                    last: f == folders.Count - 1, cancellationToken);
                 if (work is not null)
                 {
                     folderWork.Add(work);
@@ -150,7 +153,12 @@ public sealed class IndexingPipeline(
                 }
                 await FlushDiagnosticsAsync(state, cancellationToken);
             }
-            state.Scan.Finish();
+            // Normally finished after the last folder's scan (before its files were read); a folder that could not be scanned ends it here.
+            if (!IndexStageStates.IsFinal(state.Scan.State))
+            {
+                state.Scan.SetTotal(state.Scan.Done);
+                state.Scan.Finish();
+            }
             state.Parse.Finish();
             state.Write.Finish();
             signal.Complete();
@@ -182,7 +190,9 @@ public sealed class IndexingPipeline(
             await PurgeRemovedSourcesAsync(project, cancellationToken);
 
             state.Report(IndexPhases.Linking, null, null);
-            state.Link.SetTotal(1);
+            // Linking counts references (relations) resolved of all references; before that it reads the documents for mentions (no total
+            // yet: the bar shows a calm state without rate and time left).
+            state.Link.SetStep(IndexStageSteps.Mentions);
             state.Link.Start();
             var linkStarted = System.Diagnostics.Stopwatch.GetTimestamp();
             LinkResult link;
@@ -192,10 +202,11 @@ public sealed class IndexingPipeline(
             using (await IndexingCpuBudget.AcquireAsync(cancellationToken))
             {
                 var scopedLinker = linkScope?.ServiceProvider.GetService(typeof(KnowledgeLinker)) as KnowledgeLinker ?? linker;
-                link = await scopedLinker.LinkProjectAsync(project.Id, changedDocuments.Distinct().ToList(), run.FullRebuild, cancellationToken);
+                link = await scopedLinker.LinkProjectAsync(project.Id, changedDocuments.Distinct().ToList(), run.FullRebuild, cancellationToken,
+                    new LinkProgress(state.Link));
             }
             state.Linking = System.Diagnostics.Stopwatch.GetElapsedTime(linkStarted);
-            state.Link.Add();
+            if (state.Link.Total is null) state.Link.SetTotal(state.Link.Done);
             state.Link.Finish();
             await checkpoints.LinkedAsync(cancellationToken);
             logger.LogInformation("Linked {Project}: {Resolved} resolved, {Unresolved} unresolved, {Ambiguous} ambiguous, {Mentions} inferred mentions",
@@ -284,6 +295,8 @@ public sealed class IndexingPipeline(
                 run.ChunksEmbedded);
             try { await FlushDiagnosticsAsync(state, CancellationToken.None); }
             catch (Exception ex) { logger.LogWarning(ex, "Could not persist indexing diagnostics"); }
+            // The last snapshot keeps every stage with its final state (done, skipped, failed or stopped); the tracker keeps it after the run.
+            state.Settle(run.Status);
             progress.Report(state.Snapshot(run.Status == IndexRunStatus.Failed ? IndexPhases.Failed : IndexPhases.Completed));
         }
     }
@@ -345,7 +358,7 @@ public sealed class IndexingPipeline(
 
     /// <summary>The file stage of one folder; returns what its corpus analysis needs (null when the folder could not be scanned).</summary>
     private async Task<FolderWork?> IndexFolderFilesAsync(Project project, SourceFolder folder, SystemSettings settings, PipelineConfig config, RunState state,
-        List<long> changedDocuments, RunCheckpoints checkpoints, EmbeddingWorkSignal signal, CancellationToken cancellationToken)
+        List<long> changedDocuments, RunCheckpoints checkpoints, EmbeddingWorkSignal signal, bool last, CancellationToken cancellationToken)
     {
         var run = state.Run;
         // Re-check the server's source policy (allowed roots, denied data directory, remote hosts) on every run.
@@ -365,10 +378,19 @@ public sealed class IndexingPipeline(
         }
         var filter = FileFilter.Create(folder, settings);
         state.Report(IndexPhases.Scanning, folder.Name, null);
+        // The scan stage counts the files found so far (every included file the connector lists; corrected to the distinct entries below).
+        state.Scan.Resume();
+        state.Scan.SetStep(IndexStageSteps.Discovering);
+        var foundBefore = state.Scan.Done;
         var scanStarted = System.Diagnostics.Stopwatch.GetTimestamp();
         var (snapshot, scanError, attempts) = await RetryPolicy.ExecuteAsync(ct => connector.ScanAsync(folder, new SourceScanOptions
         {
-            IsIncluded = filter.IsIncluded,
+            IsIncluded = path =>
+            {
+                if (!filter.IsIncluded(path)) return false;
+                state.Scan.Add();
+                return true;
+            },
             IsDirectoryExcluded = filter.IsDirectoryExcluded,
             MaxFileSizeBytes = folder.MaxFileSizeKb * 1024L,
             WorkDirectory = paths.GitMirrorsDirectory,
@@ -376,6 +398,7 @@ public sealed class IndexingPipeline(
         state.ScanTime += System.Diagnostics.Stopwatch.GetElapsedTime(scanStarted);
         if (snapshot is null)
         {
+            state.Scan.SetDone(foundBefore);
             // Keep the existing index for this folder; never delete on a failed scan.
             state.Diagnostic(folder.Id, null, "scan", connector.Id, DiagnosticSeverity.Error,
                 $"Scanning '{folder.Name}' failed after {attempts} attempt(s): {scanError?.Message}", attempts: attempts);
@@ -391,6 +414,18 @@ public sealed class IndexingPipeline(
         var entries = snapshot.Entries.DistinctBy(e => e.RelativePath, StringComparer.Ordinal).ToList();
         run.FilesDiscovered += entries.Count;
         state.AddToTotal(entries.Count);
+        state.Scan.SetDone(foundBefore + entries.Count);
+        if (last)
+        {
+            // Every folder is listed: the scan's total is known and it is done (the files of the last folder are read next).
+            state.Scan.SetTotal(state.Scan.Done);
+            state.Scan.Finish();
+        }
+        else
+        {
+            state.Scan.Wait();
+            state.Scan.SetStep(IndexStageSteps.BetweenFolders);
+        }
         var stored = (await writer.GetDocumentStatesAsync(project.Id, folder.Id, cancellationToken))
             .ToDictionary(s => s.Path, StringComparer.Ordinal);
         var entryPaths = new HashSet<string>(entries.Select(e => e.RelativePath), StringComparer.Ordinal);
@@ -641,6 +676,8 @@ public sealed class IndexingPipeline(
                             previousVersion = SourceFileOf(previous.Path, write.Content, folder.Kind);
                         }
                         documents.Add(new PendingDocument(write, outcome, renamed, previousVersion));
+                        // The write stage counts documents written of the documents parsed so far.
+                        State.Write.AddTotal(1);
                         documentBytes += write.Content.Length * 2L + write.Chunks.Sum(c => (long)c.Text.Length * 2);
                         break;
                 }

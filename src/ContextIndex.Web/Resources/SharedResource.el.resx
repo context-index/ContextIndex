@@ -6221,4 +6221,25 @@
   <data name="ParseWorkersPerProjectHint" xml:space="preserve"><value>Τα έργα μπορούν να το αλλάξουν στη σελίδα τους.</value></data>
   <data name="EmbeddingSessionsMemoryWarning" xml:space="preserve"><value>Οι {0} ταυτόχρονες δέσμες είναι περισσότερες από όσες υπολογίζει τώρα το μοντέλο μαζί ({1} συνεδρίες)· οι επιπλέον δέσμες περιμένουν ελεύθερη συνεδρία και στο μεταξύ κρατούν τα κείμενά τους στη μνήμη. Περισσότερες συνεδρίες (και τη μνήμη γραφικών που καταλαμβάνουν) ορίζετε στην καρτέλα «Υλικό» του μοντέλου. Επιλέξτε 0 (αυτόματα) αν δεν είστε σίγουροι.</value></data>
   <data name="StageState_paused" xml:space="preserve"><value>σε παύση — αναμένει τη συσκευή του</value></data>
+  <data name="IndexingStages" xml:space="preserve"><value>Στάδια της εκτέλεσης</value></data>
+  <data name="RecentlyFinishedRuns" xml:space="preserve"><value>Ολοκληρώθηκαν πρόσφατα</value></data>
+  <data name="StageState_stopped" xml:space="preserve"><value>διακόπηκε</value></data>
+  <data name="StageTook" xml:space="preserve"><value>διήρκεσε {0}</value></data>
+  <data name="StageStep_discovering" xml:space="preserve"><value>αναζήτηση αρχείων σε εξέλιξη…</value></data>
+  <data name="StageStep_between-folders" xml:space="preserve"><value>συνεχίζει με τον επόμενο φάκελο</value></data>
+  <data name="StageStep_mentions" xml:space="preserve"><value>αναζήτηση μνειών στα έγγραφα…</value></data>
+  <data name="StageStep_resolving" xml:space="preserve"><value>επίλυση αναφορών</value></data>
+  <data name="StageStep_building-index" xml:space="preserve"><value>δημιουργία του προσεγγιστικού ευρετηρίου (στο μεταξύ η αναζήτηση παραμένει ακριβής)</value></data>
+  <data name="StageCount_files" xml:space="preserve"><value>{0, plural, one {# αρχείο} other {# αρχεία}}</value></data>
+  <data name="StageCountOf_files" xml:space="preserve"><value>{0} / {1, plural, one {# αρχείο} other {# αρχεία}}</value></data>
+  <data name="StageCount_documents" xml:space="preserve"><value>{0, plural, one {# έγγραφο} other {# έγγραφα}}</value></data>
+  <data name="StageCountOf_documents" xml:space="preserve"><value>{0} / {1, plural, one {# έγγραφο} other {# έγγραφα}}</value></data>
+  <data name="StageCount_analyzers" xml:space="preserve"><value>{0, plural, one {# αναλυτής} other {# αναλυτές}}</value></data>
+  <data name="StageCountOf_analyzers" xml:space="preserve"><value>{0} / {1, plural, one {# αναλυτής} other {# αναλυτές}}</value></data>
+  <data name="StageCount_references" xml:space="preserve"><value>{0, plural, one {# αναφορά} other {# αναφορές}}</value></data>
+  <data name="StageCountOf_references" xml:space="preserve"><value>{0} / {1, plural, one {# αναφορά} other {# αναφορές}}</value></data>
+  <data name="StageCount_texts" xml:space="preserve"><value>{0, plural, one {# κείμενο} other {# κείμενα}}</value></data>
+  <data name="StageCountOf_texts" xml:space="preserve"><value>{0} / {1, plural, one {# κείμενο} other {# κείμενα}}</value></data>
+  <data name="StageCount_indexes" xml:space="preserve"><value>{0, plural, one {# ευρετήριο} other {# ευρετήρια}}</value></data>
+  <data name="StageCountOf_indexes" xml:space="preserve"><value>{0} / {1, plural, one {# ευρετήριο} other {# ευρετήρια}}</value></data>
 </root>

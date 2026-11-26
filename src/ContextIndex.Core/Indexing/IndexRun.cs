@@ -146,6 +146,15 @@ public sealed record IndexProgress
     /// <summary>Estimated seconds until the whole run ends: the stages run concurrently, so the latest-ending stage decides (null: unknown).</summary>
     public double? EtaSeconds { get; init; }
 
+    /// <summary>
+    /// The run's final status (<see cref="IndexRunStatus"/> name: Succeeded, CompletedWithErrors, Failed, Cancelled, Paused, Interrupted) once it
+    /// ended; null while it works. The last snapshot of a finished run keeps every stage with its final state (done, skipped, failed, stopped).
+    /// </summary>
+    public string? Outcome { get; init; }
+
+    /// <summary>When the run ended (null while it works).</summary>
+    public DateTimeOffset? FinishedAt { get; init; }
+
     public double Percent
     {
         get
@@ -182,7 +191,37 @@ public static class IndexStages
     /// <summary>Building the approximate vector index after a bulk load (PostgreSQL).</summary>
     public const string VectorIndex = "vector-index";
 
+    /// <summary>Every stage in the order of the pipeline (the order every surface shows them in).</summary>
     public static IReadOnlyList<string> All { get; } = [Scan, Parse, Write, Corpus, Link, Embed, VectorIndex];
+
+    /// <summary>
+    /// Every stage of <see cref="All"/> exactly once, in the pipeline's order: the reported stages, and a stage that was not reported (older
+    /// code, a run that did not get that far) as <see cref="IndexStageStates.Pending"/>. Stages a plugin adds follow in their reported order.
+    /// An empty list stays empty only when <paramref name="fill"/> is false.
+    /// </summary>
+    public static IReadOnlyList<IndexStageProgress> Complete(IReadOnlyList<IndexStageProgress> stages, bool fill = true)
+    {
+        if (!fill && stages.Count == 0) return stages;
+        var byStage = new Dictionary<string, IndexStageProgress>(StringComparer.Ordinal);
+        foreach (var stage in stages) byStage.TryAdd(stage.Stage, stage);
+        var result = new List<IndexStageProgress>(Math.Max(All.Count, byStage.Count));
+        foreach (var stage in All)
+            result.Add(byStage.TryGetValue(stage, out var reported) ? reported : new IndexStageProgress(stage, IndexStageStates.Pending, 0, null, null, null, 0, UnitOf(stage)));
+        result.AddRange(byStage.Values.Where(s => !All.Contains(s.Stage, StringComparer.Ordinal)));
+        return result;
+    }
+
+    /// <summary>What a stage counts (<see cref="IndexStageProgress.Unit"/>).</summary>
+    public static string UnitOf(string stage) => stage switch
+    {
+        Scan or Parse => "files",
+        Write => "documents",
+        Corpus => "analyzers",
+        Link => "references",
+        Embed => "texts",
+        VectorIndex => "indexes",
+        _ => "items",
+    };
 }
 
 /// <summary>
@@ -273,6 +312,16 @@ public static class IndexStageStates
     public const string Failed = "failed";
     /// <summary>Paused by its device (the embedding provider waits for the device that matches the vector space); resumes by itself.</summary>
     public const string Paused = "paused";
+    /// <summary>Did not finish because the run ended early (cancelled, paused by a user, interrupted by a restart); its work so far is kept.</summary>
+    public const string Stopped = "stopped";
+
+    public static IReadOnlyList<string> All { get; } = [Pending, Running, Waiting, Done, Skipped, Failed, Paused, Stopped];
+
+    /// <summary>The stage is working or about to continue (running, waiting for work of an earlier stage, paused by its device).</summary>
+    public static bool IsActive(string state) => state is Running or Waiting or Paused;
+
+    /// <summary>The stage has ended (done, skipped, failed, stopped).</summary>
+    public static bool IsFinal(string state) => state is Done or Skipped or Failed or Stopped;
 }
 
 /// <summary>Live progress of one stage of a run: counters, throughput over the last seconds and the estimated time left.</summary>
@@ -308,11 +357,34 @@ public sealed record IndexStageProgress(string Stage, string State, long Done, l
     /// <summary>Seconds the stage has run so far (or took, once done); null when it has not started.</summary>
     public double? ElapsedSeconds { get; init; }
 
+    /// <summary>
+    /// What the stage does right now, when it has several steps (<see cref="IndexStageSteps"/>: the scan still discovering files, linking
+    /// finding mentions before it resolves references); null otherwise.
+    /// </summary>
+    public string? Step { get; init; }
+
     /// <summary>Items done in percent of <see cref="Total"/> (100 when done; null while the total is unknown).</summary>
     public double? Percent => State == IndexStageStates.Done ? 100 : Total is > 0 ? Math.Round(100 * IndexStageWeights.Completion(this), 1) : null;
 
     /// <summary>A running stage whose time left is not known yet although its total is (the rate is still being measured).</summary>
     public bool Estimating => State is IndexStageStates.Running or IndexStageStates.Waiting && EtaSeconds is null && Total is > 0 && Done < Total;
+}
+
+/// <summary>Steps of a stage (<see cref="IndexStageProgress.Step"/>; the UI shows them as <c>StageStep_&lt;step&gt;</c>).</summary>
+public static class IndexStageSteps
+{
+    /// <summary>The scan lists the folders: files found so far, the total is not known yet.</summary>
+    public const string Discovering = "discovering";
+    /// <summary>The scan waits while the files of the folders scanned so far are read (one folder after the other).</summary>
+    public const string BetweenFolders = "between-folders";
+    /// <summary>Linking reads the documents for names of known entities (no total yet).</summary>
+    public const string Mentions = "mentions";
+    /// <summary>Linking resolves the references (relations) to their targets: done / total references.</summary>
+    public const string Resolving = "resolving";
+    /// <summary>PostgreSQL builds the approximate vector index (one build without a count; searches stay exact meanwhile).</summary>
+    public const string BuildingIndex = "building-index";
+
+    public static IReadOnlyList<string> All { get; } = [Discovering, BetweenFolders, Mentions, Resolving, BuildingIndex];
 }
 
 /// <summary>One worker of a stage: what it finished, how fast, and what it works on now.</summary>

@@ -36,7 +36,8 @@ else if (original is null || edit is null)
 }
 else
 {
-    var running = Progress.Get(original.Id);
+    // The live run, or (after it ended while this page was open) its last snapshot with every stage in its final state.
+    var running = Progress.Get(original.Id) ?? finishedRun;
     <PageHeader Title="@original.Name">
         <Description>
             <div class="ci-cluster">
@@ -76,7 +77,7 @@ else
 
     @if (running is not null)
     {
-        <Section Title="@L["IndexingNow"]" data-ui-id="projects.id.indexing-now">
+        <Section Title="@(running.Outcome is null ? L["IndexingNow"] : L["LastRun"])" data-ui-id="projects.id.indexing-now">
             <div role="status" aria-live="polite">
                 @if (canManage)
                 {
@@ -742,6 +743,9 @@ else
         }
     }
 
+    /// <summary>The last snapshot of a run that ended while this page was open (its view keeps every stage bar).</summary>
+    private IndexProgress? finishedRun;
+
     private void OnProgress(IndexProgress progress)
     {
         if (progress.ProjectId == Id) _ = InvokeAsync(StateHasChanged);
@@ -752,6 +756,7 @@ else
         if (projectId != Id) return;
         _ = InvokeAsync(async () =>
         {
+            finishedRun = Progress.LastFinished(projectId);
             await ReloadStatusAsync();
             StateHasChanged();
         });

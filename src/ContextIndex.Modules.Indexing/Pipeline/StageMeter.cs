@@ -87,6 +87,7 @@ public sealed class StageMeter(string stage, string unit, TimeProvider? clock = 
             finishedAt = time.GetTimestamp();
             state = finalState;
         }
+        Volatile.Write(ref step, null);
     }
 
     public void Add(long count = 1) => Interlocked.Add(ref done, count);
@@ -118,9 +119,36 @@ public sealed class StageMeter(string stage, string unit, TimeProvider? clock = 
     }
 
     private string? note;
+    private string? step;
 
     /// <summary>Why the stage is in its state (shown with its bar).</summary>
     public void SetNote(string? value) => Volatile.Write(ref note, value);
+
+    /// <summary>What the stage does right now when it has several steps (<see cref="IndexStageSteps"/>; null: none).</summary>
+    public void SetStep(string? value) => Volatile.Write(ref step, value);
+
+    /// <summary>
+    /// The run ended: a stage that still works ends as <paramref name="activeState"/> (failed, stopped, done), a stage that never started as
+    /// <paramref name="pendingState"/> (skipped when the run succeeded without needing it, otherwise still not started). Final states stay, and
+    /// so does a stage paused by its device in a run that succeeded.
+    /// </summary>
+    public void Settle(string activeState, string pendingState)
+    {
+        lock (gate)
+        {
+            if (state is IndexStageStates.Pending)
+            {
+                state = pendingState;
+                return;
+            }
+            if (!IndexStageStates.IsActive(state)) return;
+            // Paused by its device in a run that succeeded: the rest waits for the device (the next run embeds it); the state says so.
+            if (state is IndexStageStates.Paused && activeState is IndexStageStates.Done) return;
+            finishedAt = time.GetTimestamp();
+            state = activeState;
+        }
+        Volatile.Write(ref step, null);
+    }
 
     /// <summary>Items per second over the recent window (null until two samples a second apart exist).</summary>
     public double? PerSecond()
@@ -212,6 +240,7 @@ public sealed class StageMeter(string stage, string unit, TimeProvider? clock = 
             QueuedItems = Interlocked.Read(ref queuedItems),
             QueueDevice = Volatile.Read(ref queueDevice),
             ElapsedSeconds = started ? Math.Round(Elapsed.TotalSeconds, 1) : null,
+            Step = Volatile.Read(ref step),
         };
     }
 }
@@ -261,5 +290,27 @@ public sealed class WorkerMeter(string id, string label, string? device)
             ? item is null ? IndexStageStates.Waiting : IndexStageStates.Running
             : stageState;
         return new IndexWorkerProgress(Id, Label, state, value, rate, item, Device);
+    }
+}
+
+/// <summary>The linker's progress on the run's linking bar: references resolved of all references, after the mention scan (no total).</summary>
+internal sealed class LinkProgress(StageMeter meter) : Linking.ILinkProgress
+{
+    public void FindingMentions()
+    {
+        meter.SetStep(IndexStageSteps.Mentions);
+        meter.SetTotal(null);
+    }
+
+    public void Resolving(long total)
+    {
+        meter.SetStep(IndexStageSteps.Resolving);
+        meter.SetDone(0);
+        meter.SetTotal(total);
+    }
+
+    public void Resolved(long count)
+    {
+        if (count > 0) meter.Add(count);
     }
 }

@@ -91,6 +91,10 @@ public sealed record IndexRunPage(int Total, IReadOnlyList<IndexRunSummary> Item
 public sealed record IndexRunDetail
 {
     public required IndexRunSummary Run { get; init; }
+    /// <summary>
+    /// The live progress while the run works; after it ended (in this process), its last snapshot with every stage in its final state and
+    /// <see cref="IndexProgress.Outcome"/> set; null otherwise.
+    /// </summary>
     public IndexProgress? Progress { get; init; }
     public IReadOnlyList<NamedCount> DiagnosticsBySeverity { get; init; } = [];
     public IReadOnlyList<NamedCount> DiagnosticsByStage { get; init; } = [];
@@ -149,7 +153,8 @@ public sealed class IndexingLogService(IMonitoringDb db, IProjectsDb projectsDb,
         return new IndexRunDetail
         {
             Run = Sanitize(IndexRunSummary.From(run), scope),
-            Progress = live?.RunId == runId ? live : null,
+            // A run that ended in this process keeps its last snapshot: every stage with its final state (outcome set).
+            Progress = live?.RunId == runId ? live : progress.Finished(runId),
             DiagnosticsBySeverity = counts.GroupBy(c => LevelOf(c.Severity)).Select(g => new NamedCount(g.Key, g.Sum(c => c.Count))).OrderByDescending(c => c.Count).ToList(),
             DiagnosticsByStage = counts.GroupBy(c => c.Stage).Select(g => new NamedCount(g.Key, g.Sum(c => c.Count))).OrderByDescending(c => c.Count).ToList(),
             FailedFiles = failed,

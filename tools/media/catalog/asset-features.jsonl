@@ -2926,6 +2926,7 @@
 {"asset": "screenshot:indexing/all-running", "feature": "indexing.indexing-now", "relation": "shows", "origin": "auto", "rule": "string IndexingNow"}
 {"asset": "screenshot:indexing/all-running", "feature": "indexing.indexing-now.cancel", "relation": "shows", "origin": "auto", "rule": "string CancelRun"}
 {"asset": "screenshot:indexing/all-running", "feature": "indexing.indexing-now.empty", "relation": "shows", "origin": "auto", "rule": "string NothingIndexing"}
+{"asset": "screenshot:indexing/all-running", "feature": "indexing.indexing-now.finished", "relation": "shows", "origin": "auto", "rule": "string RecentlyFinishedRuns"}
 {"asset": "screenshot:indexing/all-running", "feature": "indexing.indexing-now.pause", "relation": "shows", "origin": "auto", "rule": "string PauseRun"}
 {"asset": "screenshot:indexing/all-running", "feature": "indexing.live-updates", "relation": "shows", "origin": "auto", "rule": "subject component"}
 {"asset": "screenshot:indexing/all-running", "feature": "indexing.project-filter-query", "relation": "shows", "origin": "auto", "rule": "subject component"}
@@ -2959,6 +2960,7 @@
 {"asset": "screenshot:indexing/diagnostics", "feature": "indexing.indexing-now", "relation": "shows", "origin": "auto", "rule": "string IndexingNow"}
 {"asset": "screenshot:indexing/diagnostics", "feature": "indexing.indexing-now.cancel", "relation": "shows", "origin": "auto", "rule": "string CancelRun"}
 {"asset": "screenshot:indexing/diagnostics", "feature": "indexing.indexing-now.empty", "relation": "shows", "origin": "auto", "rule": "string NothingIndexing"}
+{"asset": "screenshot:indexing/diagnostics", "feature": "indexing.indexing-now.finished", "relation": "shows", "origin": "auto", "rule": "string RecentlyFinishedRuns"}
 {"asset": "screenshot:indexing/diagnostics", "feature": "indexing.indexing-now.pause", "relation": "shows", "origin": "auto", "rule": "string PauseRun"}
 {"asset": "screenshot:indexing/diagnostics", "feature": "indexing.live-updates", "relation": "shows", "origin": "auto", "rule": "subject component"}
 {"asset": "screenshot:indexing/diagnostics", "feature": "indexing.project-filter-query", "relation": "shows", "origin": "auto", "rule": "subject component"}
@@ -2992,6 +2994,7 @@
 {"asset": "screenshot:indexing/page", "feature": "indexing.indexing-now", "relation": "shows", "origin": "auto", "rule": "string IndexingNow"}
 {"asset": "screenshot:indexing/page", "feature": "indexing.indexing-now.cancel", "relation": "shows", "origin": "auto", "rule": "string CancelRun"}
 {"asset": "screenshot:indexing/page", "feature": "indexing.indexing-now.empty", "relation": "shows", "origin": "auto", "rule": "string NothingIndexing"}
+{"asset": "screenshot:indexing/page", "feature": "indexing.indexing-now.finished", "relation": "shows", "origin": "auto", "rule": "string RecentlyFinishedRuns"}
 {"asset": "screenshot:indexing/page", "feature": "indexing.indexing-now.pause", "relation": "shows", "origin": "auto", "rule": "string PauseRun"}
 {"asset": "screenshot:indexing/page", "feature": "indexing.project-status", "relation": "shows", "origin": "auto", "rule": "string ProjectStatus"}
 {"asset": "screenshot:indexing/page", "feature": "indexing.project-status.empty", "relation": "shows", "origin": "auto", "rule": "string NoProjectsYet"}
@@ -3022,6 +3025,7 @@
 {"asset": "screenshot:indexing/run-filters", "feature": "indexing.indexing-now", "relation": "shows", "origin": "auto", "rule": "string IndexingNow"}
 {"asset": "screenshot:indexing/run-filters", "feature": "indexing.indexing-now.cancel", "relation": "shows", "origin": "auto", "rule": "string CancelRun"}
 {"asset": "screenshot:indexing/run-filters", "feature": "indexing.indexing-now.empty", "relation": "shows", "origin": "auto", "rule": "string NothingIndexing"}
+{"asset": "screenshot:indexing/run-filters", "feature": "indexing.indexing-now.finished", "relation": "shows", "origin": "auto", "rule": "string RecentlyFinishedRuns"}
 {"asset": "screenshot:indexing/run-filters", "feature": "indexing.indexing-now.pause", "relation": "shows", "origin": "auto", "rule": "string PauseRun"}
 {"asset": "screenshot:indexing/run-filters", "feature": "indexing.live-updates", "relation": "shows", "origin": "auto", "rule": "subject component"}
 {"asset": "screenshot:indexing/run-filters", "feature": "indexing.project-filter-query", "relation": "shows", "origin": "auto", "rule": "subject component"}
@@ -7331,10 +7335,12 @@
 {"asset": "video:intro-animated", "feature": "indexing.indexing-now", "relation": "shows", "origin": "auto", "rule": "via screenshot:indexing/page"}
 {"asset": "video:intro-animated", "feature": "indexing.indexing-now.cancel", "relation": "shows", "origin": "auto", "rule": "via screenshot:indexing/page"}
 {"asset": "video:intro-animated", "feature": "indexing.indexing-now.empty", "relation": "shows", "origin": "auto", "rule": "via screenshot:indexing/page"}
+{"asset": "video:intro-animated", "feature": "indexing.indexing-now.finished", "relation": "shows", "origin": "auto", "rule": "via screenshot:indexing/page"}
 {"asset": "video:intro-animated", "feature": "indexing.indexing-now.pause", "relation": "shows", "origin": "auto", "rule": "via screenshot:indexing/page"}
 {"asset": "video:intro-animated", "feature": "indexing.indexing-now.progress", "relation": "shows", "origin": "auto", "rule": "records or recreates src/ContextIndex.Web/Components/Shared/IndexProgressView.razor"}
+{"asset": "video:intro-animated", "feature": "indexing.indexing-now.progress.details", "relation": "shows", "origin": "auto", "rule": "records or recreates src/ContextIndex.Web/Components/Shared/IndexProgressView.razor"}
 {"asset": "video:intro-animated", "feature": "indexing.indexing-now.progress.stage", "relation": "shows", "origin": "auto", "rule": "records or recreates src/ContextIndex.Web/Components/Shared/IndexProgressView.razor"}
-{"asset": "video:intro-animated", "feature": "indexing.indexing-now.progress.stage.note", "relation": "shows", "origin": "auto", "rule": "records or recreates src/ContextIndex.Web/Components/Shared/IndexProgressView.razor"}
+{"asset": "video:intro-animated", "feature": "indexing.indexing-now.progress.stage.detail", "relation": "shows", "origin": "auto", "rule": "records or recreates src/ContextIndex.Web/Components/Shared/IndexProgressView.razor"}
 {"asset": "video:intro-animated", "feature": "indexing.indexing-now.progress.stage.workers", "relation": "shows", "origin": "auto", "rule": "records or recreates src/ContextIndex.Web/Components/Shared/IndexProgressView.razor"}
 {"asset": "video:intro-animated", "feature": "indexing.indexing-now.progress.whole-run", "relation": "shows", "origin": "auto", "rule": "records or recreates src/ContextIndex.Web/Components/Shared/IndexProgressView.razor"}
 {"asset": "video:intro-animated", "feature": "indexing.project-status", "relation": "shows", "origin": "auto", "rule": "via screenshot:indexing/page"}
@@ -7821,6 +7827,7 @@
 {"asset": "video:intro-footage", "feature": "indexing.indexing-now", "relation": "shows", "origin": "auto", "rule": "records or recreates src/ContextIndex.Web/Components/Pages/IndexingPage.razor"}
 {"asset": "video:intro-footage", "feature": "indexing.indexing-now.cancel", "relation": "shows", "origin": "auto", "rule": "records or recreates src/ContextIndex.Web/Components/Pages/IndexingPage.razor"}
 {"asset": "video:intro-footage", "feature": "indexing.indexing-now.empty", "relation": "shows", "origin": "auto", "rule": "records or recreates src/ContextIndex.Web/Components/Pages/IndexingPage.razor"}
+{"asset": "video:intro-footage", "feature": "indexing.indexing-now.finished", "relation": "shows", "origin": "auto", "rule": "records or recreates src/ContextIndex.Web/Components/Pages/IndexingPage.razor"}
 {"asset": "video:intro-footage", "feature": "indexing.indexing-now.pause", "relation": "shows", "origin": "auto", "rule": "records or recreates src/ContextIndex.Web/Components/Pages/IndexingPage.razor"}
 {"asset": "video:intro-footage", "feature": "indexing.live-updates", "relation": "shows", "origin": "auto", "rule": "records or recreates src/ContextIndex.Web/Components/Pages/IndexingPage.razor"}
 {"asset": "video:intro-footage", "feature": "indexing.project-filter-query", "relation": "shows", "origin": "auto", "rule": "records or recreates src/ContextIndex.Web/Components/Pages/IndexingPage.razor"}

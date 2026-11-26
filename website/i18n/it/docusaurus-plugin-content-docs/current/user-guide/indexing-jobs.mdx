@@ -275,16 +275,23 @@ Le fasi sono `scan` (elenco delle cartelle), `read`, `parse`/`analyze`, `store`,
    <span class="ci-ui">Avvio – fine</span>, <span class="ci-ui">Diagnostica per livello</span>, <span class="ci-ui">Diagnostica per fase</span> e il <span class="ci-ui">Riepilogo</span> dell'esecuzione.
 5. Il [log dell'esecuzione](#the-run-log).
 
-Mentre l'esecuzione è attiva, la sezione <span class="ci-ui">Indicizzazione in corso</span> in questa pagina ne mostra l'avanzamento in tempo reale. Un'esecuzione non riuscita mostra
-l'errore in un riquadro rosso <span class="ci-ui">Errore dell'esecuzione</span>.
+Mentre l'esecuzione è attiva, la sezione <span class="ci-ui">Indicizzazione in corso</span> in questa pagina ne mostra l'avanzamento in tempo reale; una
+volta terminata, la sezione <span class="ci-ui">Fasi dell'esecuzione</span> conserva la barra di ogni fase con il suo stato finale (fino al riavvio del
+server). Un'esecuzione non riuscita mostra l'errore in un riquadro rosso <span class="ci-ui">Errore dell'esecuzione</span>.
 
 ### Fasi, worker, pausa e ripresa {#stages-workers-pause}
 
 Mentre un'esecuzione lavora, <span class="ci-ui">Indicizzazione in corso</span> nella pagina dell'esecuzione mostra una barra per l'intera esecuzione
-(<span class="ci-ui">Esecuzione completa</span>, con il tempo rimanente stimato), una barra per ogni fase (scansione, lettura e analisi, scrittura dei documenti,
-analisi del codice, collegamento, embedding, indice vettoriale) con conteggi, throughput e stima, e sotto ogni fase una barra per ogni worker (ogni worker di
-analisi con il file che sta leggendo, ogni sessione di embedding con il suo dispositivo e il suo lotto). Le fasi si sovrappongono: l'embedding lavora mentre i
-file vengono ancora salvati. La pagina di indicizzazione e la pagina del progetto mostrano la barra dell'intera esecuzione e le fasi attive in quel momento.
+(<span class="ci-ui">Esecuzione completa</span>, con il tempo rimanente stimato), una barra per ogni fase nell'ordine della pipeline (scansione, lettura e
+analisi, scrittura dei documenti, analisi del codice, collegamento, embedding, indice vettoriale) con stato, conteggi, throughput e stima, e sotto ogni fase
+una barra per ogni worker (ogni worker di analisi con il file che sta leggendo, ogni sessione di embedding con il suo dispositivo e il suo lotto). Ogni fase
+ha la sua barra fin dall'avvio dell'esecuzione: prima di iniziare (<span class="ci-ui">non avviata</span>), mentre lavora e dopo la fine
+(<span class="ci-ui">completata</span> con un segno di spunta e la sua durata, <span class="ci-ui">saltata</span> quando l'esecuzione non ne aveva bisogno,
+<span class="ci-ui">non riuscita</span> oppure <span class="ci-ui">interrotta</span> quando l'esecuzione è stata annullata o messa in pausa). Nessuna barra
+compare o scompare mentre l'esecuzione lavora, e la scheda mantiene le sue dimensioni. Le fasi si sovrappongono: l'embedding lavora mentre i file vengono
+ancora salvati. La pagina di indicizzazione e la pagina del progetto mostrano le stesse barre senza i worker e le conservano quando l'esecuzione termina: la
+pagina di indicizzazione sotto <span class="ci-ui">Terminate di recente</span> (l'ultima esecuzione di un massimo di tre progetti), la pagina del progetto
+sotto <span class="ci-ui">Ultima esecuzione</span> finché resta aperta.
 
 <span class="ci-ui">Metti in pausa</span> ferma un'esecuzione in corso o in coda dopo la scrittura del lavoro in corso; il suo stato diventa
 <span class="ci-ui">In pausa</span>. <span class="ci-ui">Riprendi</span> continua la stessa esecuzione senza rifare il lavoro già completato. Dettagli,

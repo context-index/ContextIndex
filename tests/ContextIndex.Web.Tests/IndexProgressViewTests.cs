@@ -5,9 +5,11 @@ using ContextIndex.Web.Components.Shared;
 namespace ContextIndex.Web.Tests;
 
 /// <summary>
-/// The live progress of a run: every stage bar is filled with done / real total and says its percent, a stage whose rate is still being
-/// measured says it is estimating (instead of a misleading time), and the batches prepared for the model say what they hold and where they
-/// wait (in every language, plural forms included).
+/// The live progress of a run: EVERY stage of the pipeline has its bar from the first update to after the run, in the pipeline's order and
+/// with its state (not started, running, done with a check mark, skipped, failed, stopped); each bar is filled with done / real total and
+/// says its percent; a stage whose rate is still being measured says it is estimating; a stage without a total (linking while it finds
+/// mentions, the scan while it discovers files) shows what it does instead of "0 / 1 0 % 0.0/s"; the batches prepared for the model say what
+/// they hold and where they wait (in every language, plural forms included); the counters use the UI culture's separators everywhere.
 /// </summary>
 public sealed class IndexProgressViewTests : IAsyncDisposable
 {
@@ -35,6 +37,27 @@ public sealed class IndexProgressViewTests : IAsyncDisposable
         ],
     };
 
+    /// <summary>A run while it links: the file stage is done, linking finds mentions (no total yet), embedding runs, the vector index waits.</summary>
+    private static IndexProgress Linking(string? outcome = null) => new()
+    {
+        RunId = Guid.NewGuid(), ProjectId = "large", Phase = IndexPhases.Linking, FilesProcessed = 47_527, FilesTotal = 47_527,
+        EmbeddingsDone = 20_090, EmbeddingsTotal = 499_153, OverallPercent = 31, Outcome = outcome,
+        StartedAt = DateTimeOffset.UtcNow.AddMinutes(-20), FinishedAt = outcome is null ? null : DateTimeOffset.UtcNow,
+        Stages =
+        [
+            new IndexStageProgress(IndexStages.Scan, IndexStageStates.Done, 47_527, 47_527, null, null, 0, "files") { ElapsedSeconds = 12 },
+            new IndexStageProgress(IndexStages.Parse, IndexStageStates.Done, 47_527, 47_527, null, null, 0, "files") { ElapsedSeconds = 600 },
+            new IndexStageProgress(IndexStages.Write, IndexStageStates.Done, 31_200, 31_200, null, null, 0, "documents") { ElapsedSeconds = 610 },
+            new IndexStageProgress(IndexStages.Corpus, IndexStageStates.Done, 3, 3, null, null, 0, "analyzers") { ElapsedSeconds = 120 },
+            new IndexStageProgress(IndexStages.Link, IndexStageStates.Running, 0, null, 0, null, 0, "references") { ElapsedSeconds = 300, Step = IndexStageSteps.Mentions },
+            new IndexStageProgress(IndexStages.Embed, IndexStageStates.Running, 20_090, 499_153, 21.5, 13_940, 4, "texts") { ElapsedSeconds = 1_100, QueuedItems = 768, QueueDevice = EmbeddingDeviceKinds.Gpu },
+            new IndexStageProgress(IndexStages.VectorIndex, IndexStageStates.Pending, 0, null, null, null, 0, "indexes"),
+        ],
+    };
+
+    private static string[] StageOrder(IRenderedComponent<IndexProgressView> cut) =>
+        cut.FindAll("li.ci-stage").Select(e => e.GetAttribute("data-ui-key")!).ToArray();
+
     [Fact]
     public void Each_stage_bar_is_done_of_the_real_total_with_its_percent_the_eta_and_the_prepared_batches()
     {
@@ -43,9 +66,11 @@ public sealed class IndexProgressViewTests : IAsyncDisposable
         Assert.Equal("5", bar.GetAttribute("aria-valuenow"));
         Assert.Contains("25,183 / 490,540 (5.1 %)", bar.GetAttribute("aria-valuetext"), StringComparison.Ordinal);
         Assert.Equal("5.1 %", cut.Find("[data-testid='stage-percent-embed']").TextContent);
+        Assert.Equal("25,183 / 490,540 texts", cut.Find("[data-testid='stage-count-embed']").TextContent);
         Assert.Equal("100 %", cut.Find("[data-testid='stage-percent-parse']").TextContent);
-        Assert.Equal("about 6h 43m left", cut.Find("[data-testid='stage-eta-embed']").TextContent.Replace(' ', ' '));
-        Assert.Equal("4 batches (≈ 768 texts) ready for the GPU", cut.Find("[data-testid='stage-queue-embed']").TextContent);
+        Assert.Equal("about 6h 43m left", cut.Find("[data-testid='stage-eta-embed']").TextContent.Replace(' ', ' '));
+        Assert.Equal("19.2/s", cut.Find("[data-testid='stage-rate-embed']").TextContent);
+        Assert.Equal("4 batches (≈ 768 texts) ready for the GPU", cut.Find("[data-testid='stage-detail-embed']").TextContent);
         Assert.Equal("12", cut.Find("[data-testid='overall-progress-bar']").GetAttribute("aria-valuenow"));
         Assert.DoesNotContain("queued", cut.Markup, StringComparison.Ordinal);
     }
@@ -56,7 +81,125 @@ public sealed class IndexProgressViewTests : IAsyncDisposable
         var cut = context.Render<IndexProgressView>(p => p.Add(c => c.Progress, Progress(null, queued: 1)).Add(c => c.ShowProject, false));
         Assert.Equal("estimating time left…", cut.Find("[data-testid='stage-eta-embed']").TextContent);
         Assert.Equal("estimating time left…", cut.Find("[data-testid='overall-eta']").TextContent);
-        Assert.Equal("1 batch (≈ 192 texts) ready for the GPU", cut.Find("[data-testid='stage-queue-embed']").TextContent);
+        Assert.Equal("1 batch (≈ 192 texts) ready for the GPU", cut.Find("[data-testid='stage-detail-embed']").TextContent);
+    }
+
+    [Fact]
+    public void Every_stage_has_its_bar_in_the_pipeline_order_also_before_it_starts_and_in_the_compact_view()
+    {
+        // Only two stages reported (older code): the others are there as "not started".
+        var cut = context.Render<IndexProgressView>(p => p.Add(c => c.Progress, Progress(24_237)).Add(c => c.ShowProject, false));
+        Assert.Equal(IndexStages.All, StageOrder(cut));
+        Assert.Equal(IndexStageStates.Pending, cut.Find("[data-testid='stage-scan']").GetAttribute("data-state"));
+        Assert.Equal("not started", cut.Find("[data-testid='stage-state-scan']").TextContent);
+        Assert.Equal("0", cut.Find("[data-testid='stage-bar-scan']").GetAttribute("aria-valuenow"));
+        Assert.Equal("", cut.Find("[data-testid='stage-count-scan']").TextContent);
+        Assert.Equal(IndexStageStates.Done, cut.Find("[data-testid='stage-parse']").GetAttribute("data-state"));
+        Assert.NotNull(cut.Find("[data-testid='stage-parse'] .ci-stage-mark-done svg"));
+        Assert.Equal("took 15m 00s", cut.Find("[data-testid='stage-eta-parse']").TextContent);
+
+        // A run whose stages have not reported yet shows every stage waiting to start.
+        var starting = new IndexProgress { RunId = Guid.NewGuid(), ProjectId = "p", Phase = IndexPhases.Starting };
+        cut.Render(p => p.Add(c => c.Progress, starting));
+        Assert.Equal(IndexStages.All, StageOrder(cut));
+        Assert.All(cut.FindAll("li.ci-stage"), e => Assert.Equal(IndexStageStates.Pending, e.GetAttribute("data-state")));
+    }
+
+    [Fact]
+    public void Linking_without_a_total_shows_what_it_does_and_no_rate_or_time_left()
+    {
+        var cut = context.Render<IndexProgressView>(p => p.Add(c => c.Progress, Linking()).Add(c => c.ShowProject, false));
+        Assert.Equal(IndexStages.All, StageOrder(cut));
+        Assert.Equal("0 references", cut.Find("[data-testid='stage-count-link']").TextContent);
+        Assert.Equal("", cut.Find("[data-testid='stage-percent-link']").TextContent);
+        Assert.Equal("", cut.Find("[data-testid='stage-rate-link']").TextContent);
+        Assert.Equal("", cut.Find("[data-testid='stage-eta-link']").TextContent);
+        Assert.Equal("finding mentions in the documents…", cut.Find("[data-testid='stage-detail-link']").TextContent);
+        // No count to fill the bar with: no value (a calm pulse), never "0 / 1".
+        Assert.Null(cut.Find("[data-testid='stage-bar-link']").GetAttribute("aria-valuenow"));
+        Assert.Contains("ci-progress-calm", cut.Find("[data-testid='stage-bar-link']").ClassName, StringComparison.Ordinal);
+        Assert.DoesNotContain("0 / 1", cut.Find("[data-testid='stage-link']").TextContent, StringComparison.Ordinal);
+
+        // Resolving: references resolved of all references.
+        var resolving = Linking() with
+        {
+            Stages = Linking().Stages.Select(s => s.Stage == IndexStages.Link ? s with { Done = 120_000, Total = 480_000, Step = IndexStageSteps.Resolving } : s).ToList(),
+        };
+        cut.Render(p => p.Add(c => c.Progress, resolving));
+        Assert.Equal("120,000 / 480,000 references", cut.Find("[data-testid='stage-count-link']").TextContent);
+        Assert.Equal("25 %", cut.Find("[data-testid='stage-percent-link']").TextContent);
+        Assert.Equal("resolving references", cut.Find("[data-testid='stage-detail-link']").TextContent);
+    }
+
+    [Fact]
+    public void The_scan_counts_the_files_found_so_far_while_it_still_discovers()
+    {
+        var scanning = new IndexProgress
+        {
+            RunId = Guid.NewGuid(), ProjectId = "p", Phase = IndexPhases.Scanning,
+            Stages = [new IndexStageProgress(IndexStages.Scan, IndexStageStates.Running, 12_034, null, 3_000, null, 0, "files") { Step = IndexStageSteps.Discovering }],
+        };
+        var cut = context.Render<IndexProgressView>(p => p.Add(c => c.Progress, scanning).Add(c => c.ShowProject, false));
+        Assert.Equal("12,034 files", cut.Find("[data-testid='stage-count-scan']").TextContent);
+        Assert.Equal("still discovering files…", cut.Find("[data-testid='stage-detail-scan']").TextContent);
+        Assert.Equal("", cut.Find("[data-testid='stage-rate-scan']").TextContent);
+    }
+
+    [Fact]
+    public void The_head_line_uses_the_culture_separators_like_the_stage_rows()
+    {
+        var cut = context.Render<IndexProgressView>(p => p.Add(c => c.Progress, Linking()));
+        Assert.Equal("47,527 / 47,527 files · 20,090 / 499,153 embeddings", cut.Find("[data-testid='progress-counts']").TextContent);
+
+        CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo("de");
+        CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo("de");
+        cut = context.Render<IndexProgressView>(p => p.Add(c => c.Progress, Linking()));
+        Assert.Equal("47.527 / 47.527 Dateien · 20.090 / 499.153 Embeddings", cut.Find("[data-testid='progress-counts']").TextContent);
+        Assert.Equal("20.090 / 499.153 Texte", cut.Find("[data-testid='stage-count-embed']").TextContent);
+    }
+
+    [Fact]
+    public void A_finished_run_keeps_every_stage_bar_with_its_final_state()
+    {
+        var done = Linking("Succeeded") with
+        {
+            OverallPercent = 100,
+            Stages = Linking().Stages.Select(s => s.Stage == IndexStages.VectorIndex
+                ? s with { State = IndexStageStates.Skipped }
+                : s with { State = IndexStageStates.Done, Done = s.Total ?? s.Done, Step = null }).ToList(),
+        };
+        var cut = context.Render<IndexProgressView>(p => p.Add(c => c.Progress, done).Add(c => c.OnCancel, (Guid _) => { }).Add(c => c.OnPause, (Guid _) => { }));
+        Assert.Equal(IndexStages.All, StageOrder(cut));
+        Assert.Equal(6, cut.FindAll("li.ci-stage[data-state='done'] .ci-stage-mark-done svg").Count);
+        Assert.Equal("skipped", cut.Find("[data-testid='stage-state-vector-index']").TextContent);
+        Assert.Equal("100", cut.Find("[data-testid='stage-bar-link']").GetAttribute("aria-valuenow"));
+        Assert.Equal("Succeeded", cut.Find("[data-testid='index-progress']").GetAttribute("data-outcome"));
+        Assert.Equal(IndexStageStates.Done, cut.Find("[data-testid='stage-total']").GetAttribute("data-state"));
+        Assert.StartsWith("took ", cut.Find("[data-testid='overall-eta']").TextContent, StringComparison.Ordinal);
+        // No buttons for a run that ended, its details instead.
+        Assert.Empty(cut.FindAll("[data-testid='pause-run']"));
+        Assert.NotNull(cut.Find("[data-testid='finished-run-details']"));
+    }
+
+    [Fact]
+    public void Pause_keeps_its_place_while_the_run_pauses()
+    {
+        var pausing = Linking() with { Phase = IndexPhases.Pausing };
+        var cut = context.Render<IndexProgressView>(p => p.Add(c => c.Progress, pausing).Add(c => c.OnCancel, (Guid _) => { }).Add(c => c.OnPause, (Guid _) => { }));
+        Assert.True(cut.Find("[data-testid='pause-run']").HasAttribute("disabled"));
+    }
+
+    [Fact]
+    public void Every_row_has_all_its_slots_whatever_it_shows()
+    {
+        // The slots for optional parts are always rendered (empty when there is nothing to say), so a value that appears never moves the others.
+        var cut = context.Render<IndexProgressView>(p => p.Add(c => c.Progress, Linking()).Add(c => c.ShowProject, false));
+        foreach (var row in cut.FindAll(".ci-stage-head"))
+        {
+            var slots = row.Children.Select(c => c.ClassList.First(n => n.StartsWith("ci-stage-", StringComparison.Ordinal))).ToArray();
+            Assert.Equal(["ci-stage-mark", "ci-stage-name", "ci-stage-state", "ci-stage-count", "ci-stage-pct", "ci-stage-rate", "ci-stage-time", "ci-stage-detail"], slots);
+        }
+        Assert.NotNull(cut.Find("[data-testid='progress-file']"));
     }
 
     [Theory]
@@ -71,6 +214,45 @@ public sealed class IndexProgressViewTests : IAsyncDisposable
         CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo(language);
         CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo(language);
         var cut = context.Render<IndexProgressView>(p => p.Add(c => c.Progress, Progress(24_237, batches)).Add(c => c.ShowProject, false));
-        Assert.Contains(expected, cut.Find("[data-testid='stage-queue-embed']").TextContent, StringComparison.Ordinal);
+        Assert.Contains(expected, cut.Find("[data-testid='stage-detail-embed']").TextContent, StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData("en")]
+    [InlineData("de")]
+    [InlineData("ar")]
+    [InlineData("el")]
+    [InlineData("fr")]
+    [InlineData("pt")]
+    [InlineData("it")]
+    [InlineData("es")]
+    [InlineData("tr")]
+    public void Every_stage_state_count_and_step_is_said_in_every_language(string language)
+    {
+        CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo(language);
+        CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo(language);
+        var states = IndexStageStates.All;
+        // Running, waiting, done, skipped, running (linking: its step), paused, stopped (not started: the other tests).
+        var stages = IndexStages.All.Select((s, i) => new IndexStageProgress(s, s == IndexStages.Link ? IndexStageStates.Running : states[(i + 1) % states.Count],
+            1_234, 5_678, null, null, 0, IndexStages.UnitOf(s))
+        {
+            Step = s == IndexStages.Link ? IndexStageSteps.Resolving : null, ElapsedSeconds = 10,
+        }).ToList();
+        var cut = context.Render<IndexProgressView>(p => p.Add(c => c.Progress, new IndexProgress
+        {
+            RunId = Guid.NewGuid(), ProjectId = "p", Phase = IndexPhases.Linking, Stages = stages,
+        }));
+        foreach (var stage in stages)
+        {
+            Assert.False(string.IsNullOrWhiteSpace(cut.Find($"[data-testid='stage-state-{stage.Stage}']").TextContent));
+            var count = cut.Find($"[data-testid='stage-count-{stage.Stage}']").TextContent;
+            if (stage.State is not (IndexStageStates.Pending or IndexStageStates.Skipped))
+            {
+                Assert.Contains(1_234.ToString("N0", CultureInfo.CurrentCulture), count, StringComparison.Ordinal);
+                Assert.Contains(5_678.ToString("N0", CultureInfo.CurrentCulture), count, StringComparison.Ordinal);
+                Assert.Matches(@"\p{L}", count);
+            }
+        }
+        Assert.False(string.IsNullOrWhiteSpace(cut.Find("[data-testid='stage-detail-link']").TextContent));
     }
 }

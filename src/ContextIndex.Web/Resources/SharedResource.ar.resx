@@ -6221,4 +6221,25 @@
   <data name="ParseWorkersPerProjectHint" xml:space="preserve"><value>يمكن لكل مشروع تجاوزه في صفحته.</value></data>
   <data name="EmbeddingSessionsMemoryWarning" xml:space="preserve"><value>{0} دفعات متزامنة أكثر مما يحسبه النموذج الآن في آن واحد ({1} جلسات)، فتنتظر الدفعات الزائدة جلسةً متاحة وتبقى نصوصها في الذاكرة في أثناء ذلك. ويُزاد عدد الجلسات (ومعه ذاكرة الرسوميات التي تشغلها) من تبويب «العتاد» الخاص بالنموذج. اختر 0 (تلقائي) إن لم تكن متأكدًا.</value></data>
   <data name="StageState_paused" xml:space="preserve"><value>متوقف مؤقتًا بانتظار الجهاز المناسب</value></data>
+  <data name="IndexingStages" xml:space="preserve"><value>مراحل التشغيل</value></data>
+  <data name="RecentlyFinishedRuns" xml:space="preserve"><value>انتهت مؤخرًا</value></data>
+  <data name="StageState_stopped" xml:space="preserve"><value>توقّف</value></data>
+  <data name="StageTook" xml:space="preserve"><value>استغرق {0}</value></data>
+  <data name="StageStep_discovering" xml:space="preserve"><value>لا يزال يكتشف الملفات…</value></data>
+  <data name="StageStep_between-folders" xml:space="preserve"><value>يتابع بالمجلد التالي</value></data>
+  <data name="StageStep_mentions" xml:space="preserve"><value>جارٍ البحث عن الإشارات في المستندات…</value></data>
+  <data name="StageStep_resolving" xml:space="preserve"><value>جارٍ حلّ المراجع</value></data>
+  <data name="StageStep_building-index" xml:space="preserve"><value>جارٍ بناء الفهرس التقريبي (يبقى البحث دقيقًا إلى حين اكتماله)</value></data>
+  <data name="StageCount_files" xml:space="preserve"><value>{0, plural, zero {# ملف} one {# ملف} two {# ملف} few {# ملفات} many {# ملفًا} other {# ملف}}</value></data>
+  <data name="StageCountOf_files" xml:space="preserve"><value>{0} / {1, plural, zero {# ملف} one {# ملف} two {# ملف} few {# ملفات} many {# ملفًا} other {# ملف}}</value></data>
+  <data name="StageCount_documents" xml:space="preserve"><value>{0, plural, zero {# مستند} one {# مستند} two {# مستند} few {# مستندات} many {# مستندًا} other {# مستند}}</value></data>
+  <data name="StageCountOf_documents" xml:space="preserve"><value>{0} / {1, plural, zero {# مستند} one {# مستند} two {# مستند} few {# مستندات} many {# مستندًا} other {# مستند}}</value></data>
+  <data name="StageCount_analyzers" xml:space="preserve"><value>{0, plural, zero {# محلّل} one {# محلّل} two {# محلّل} few {# محلّلات} many {# محلّلًا} other {# محلّل}}</value></data>
+  <data name="StageCountOf_analyzers" xml:space="preserve"><value>{0} / {1, plural, zero {# محلّل} one {# محلّل} two {# محلّل} few {# محلّلات} many {# محلّلًا} other {# محلّل}}</value></data>
+  <data name="StageCount_references" xml:space="preserve"><value>{0, plural, zero {# مرجع} one {# مرجع} two {# مرجع} few {# مراجع} many {# مرجعًا} other {# مرجع}}</value></data>
+  <data name="StageCountOf_references" xml:space="preserve"><value>{0} / {1, plural, zero {# مرجع} one {# مرجع} two {# مرجع} few {# مراجع} many {# مرجعًا} other {# مرجع}}</value></data>
+  <data name="StageCount_texts" xml:space="preserve"><value>{0, plural, zero {# نص} one {# نص} two {# نص} few {# نصوص} many {# نصًا} other {# نص}}</value></data>
+  <data name="StageCountOf_texts" xml:space="preserve"><value>{0} / {1, plural, zero {# نص} one {# نص} two {# نص} few {# نصوص} many {# نصًا} other {# نص}}</value></data>
+  <data name="StageCount_indexes" xml:space="preserve"><value>{0, plural, zero {# فهرس} one {# فهرس} two {# فهرس} few {# فهارس} many {# فهرسًا} other {# فهرس}}</value></data>
+  <data name="StageCountOf_indexes" xml:space="preserve"><value>{0} / {1, plural, zero {# فهرس} one {# فهرس} two {# فهرس} few {# فهارس} many {# فهرسًا} other {# فهرس}}</value></data>
 </root>

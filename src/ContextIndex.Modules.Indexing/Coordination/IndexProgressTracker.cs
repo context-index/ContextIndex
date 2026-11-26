@@ -3,7 +3,10 @@ using ContextIndex.Core.Indexing;
 
 namespace ContextIndex.Modules.Indexing.Coordination;
 
-/// <summary>Live, in-memory progress of running indexing jobs. UI components subscribe to <see cref="Changed"/>.</summary>
+/// <summary>
+/// Live, in-memory progress of running indexing jobs. UI components subscribe to <see cref="Changed"/>. The last snapshot of a run that ended
+/// stays available (<see cref="Finished"/>, <see cref="RecentlyFinished"/>), so its view keeps every stage bar with its final state.
+/// </summary>
 public interface IIndexProgressTracker
 {
     event Action<IndexProgress>? Changed;
@@ -11,13 +14,35 @@ public interface IIndexProgressTracker
     IReadOnlyCollection<IndexProgress> Current { get; }
     IndexProgress? Get(string projectId);
     void Report(IndexProgress progress);
-    void Complete(string projectId);
+
+    /// <summary>The run of the project ended; <paramref name="outcome"/> (its final status) replaces the one of its last snapshot when given.</summary>
+    void Complete(string projectId, string? outcome = null);
+
+    /// <summary>The last snapshot of a run that ended in this process (null: unknown, still running, or forgotten).</summary>
+    IndexProgress? Finished(Guid runId) => null;
+
+    /// <summary>The last snapshot of the project's most recently ended run in this process (null: none).</summary>
+    IndexProgress? LastFinished(string projectId) => null;
+
+    /// <summary>The last snapshot of each project's most recently ended run (newest first, at most <paramref name="limit"/> projects).</summary>
+    IReadOnlyList<IndexProgress> RecentlyFinished(int limit) => [];
 }
 
 public sealed class IndexProgressTracker : IIndexProgressTracker
 {
+    /// <summary>How many finished runs keep their last snapshot (the oldest are forgotten first).</summary>
+    public const int FinishedCapacity = 64;
+
+    /// <summary>
+    /// Minimum time between two UI notifications of a project (progress re-renders about four times per second); the first report of a run,
+    /// a change of phase and the end of a run are always sent.
+    /// </summary>
+    public static readonly TimeSpan NotifyInterval = TimeSpan.FromMilliseconds(250);
+
     private readonly ConcurrentDictionary<string, IndexProgress> current = new(StringComparer.Ordinal);
     private readonly ConcurrentDictionary<string, long> lastNotified = new(StringComparer.Ordinal);
+    private readonly ConcurrentDictionary<Guid, IndexProgress> finished = new();
+    private readonly ConcurrentQueue<Guid> finishedOrder = new();
 
     public event Action<IndexProgress>? Changed;
     public event Action<string>? Completed;
@@ -28,19 +53,58 @@ public sealed class IndexProgressTracker : IIndexProgressTracker
 
     public void Report(IndexProgress progress)
     {
+        current.TryGetValue(progress.ProjectId, out var previous);
         current[progress.ProjectId] = progress;
-        // Throttle UI notifications to ~4 per second per project.
         var now = Environment.TickCount64;
         var last = lastNotified.GetOrAdd(progress.ProjectId, 0);
-        if (now - last < 250 && progress.Phase is not (IndexPhases.Completed or IndexPhases.Failed)) return;
+        var always = previous is null || previous.RunId != progress.RunId || previous.Phase != progress.Phase
+            || progress.Phase is IndexPhases.Completed or IndexPhases.Failed;
+        if (!always && now - last < (long)NotifyInterval.TotalMilliseconds) return;
         lastNotified[progress.ProjectId] = now;
         try { Changed?.Invoke(progress); } catch (Exception) { /* subscriber failures must not break indexing */ }
     }
 
-    public void Complete(string projectId)
+    public void Complete(string projectId, string? outcome = null)
     {
-        current.TryRemove(projectId, out _);
+        if (current.TryRemove(projectId, out var last))
+        {
+            var final = outcome ?? last.Outcome;
+            last = last with
+            {
+                Outcome = final ?? nameof(IndexRunStatus.Succeeded),
+                FinishedAt = last.FinishedAt ?? DateTimeOffset.UtcNow,
+                // A snapshot reported before the run settled its stages (older code paths): no stage stays "running" after the run.
+                Stages = Settle(last.Stages, final),
+                EtaSeconds = null,
+            };
+            finished[last.RunId] = last;
+            finishedOrder.Enqueue(last.RunId);
+            while (finishedOrder.Count > FinishedCapacity && finishedOrder.TryDequeue(out var oldest)) finished.TryRemove(oldest, out _);
+        }
         lastNotified.TryRemove(projectId, out _);
         try { Completed?.Invoke(projectId); } catch (Exception) { /* ignore subscriber failures */ }
+    }
+
+    public IndexProgress? Finished(Guid runId) => finished.TryGetValue(runId, out var p) ? p : null;
+
+    public IndexProgress? LastFinished(string projectId) =>
+        finished.Values.Where(p => p.ProjectId == projectId).OrderByDescending(p => p.FinishedAt).FirstOrDefault();
+
+    public IReadOnlyList<IndexProgress> RecentlyFinished(int limit) =>
+        finished.Values.OrderByDescending(p => p.FinishedAt).ThenBy(p => p.ProjectId, StringComparer.Ordinal)
+            .DistinctBy(p => p.ProjectId, StringComparer.Ordinal).Take(Math.Max(0, limit)).ToList();
+
+    private static IReadOnlyList<IndexStageProgress> Settle(IReadOnlyList<IndexStageProgress> stages, string? outcome)
+    {
+        var succeeded = outcome is null or nameof(IndexRunStatus.Succeeded) or nameof(IndexRunStatus.CompletedWithErrors);
+        var failed = outcome == nameof(IndexRunStatus.Failed);
+        return stages.Select(s => IndexStageStates.IsActive(s.State) && !(succeeded && s.State == IndexStageStates.Paused)
+                ? s with
+                {
+                    State = succeeded ? IndexStageStates.Done : failed ? IndexStageStates.Failed : IndexStageStates.Stopped,
+                    EtaSeconds = null, QueueDepth = 0, QueuedItems = 0, Step = null,
+                }
+                : s)
+            .ToList();
     }
 }

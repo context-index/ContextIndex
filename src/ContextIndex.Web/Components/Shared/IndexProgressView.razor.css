@@ -1,26 +1,103 @@
-.ci-progress-view { display: flex; flex-direction: column; gap: 8px; padding: 12px 0; }
-.ci-progress-view + .ci-progress-view { border-top: 1px solid var(--ci-border-subtle); }
-.ci-progress-line { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; font-size: var(--ci-text-md); }
-.ci-progress-file { font-family: var(--ci-font-mono); font-size: 11.5px; color: var(--ci-text-muted); overflow-wrap: anywhere; }
-.ci-progress-phase { display: inline-flex; align-items: center; gap: 8px; color: var(--ci-info-text); font-weight: 500; }
-.ci-stage-list { display: flex; flex-direction: column; gap: 10px; }
-.ci-stage { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
-.ci-stage-total { padding-bottom: 6px; border-bottom: 1px solid var(--ci-border-subtle); }
-.ci-stage-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; font-size: var(--ci-text-sm); }
-.ci-stage-name { font-weight: 600; min-width: 9rem; }
-.ci-stage-state { font-size: 11.5px; color: var(--ci-text-muted); }
-.ci-stage-state-running { color: var(--ci-info-text); }
-.ci-stage-state-done { color: var(--ci-success-text, var(--ci-text-muted)); }
-.ci-stage-state-failed { color: var(--ci-error-text, var(--ci-text-muted)); }
-.ci-worker-list { display: grid; grid-template-columns: minmax(7rem, auto) minmax(80px, 1fr) auto; gap: 4px 12px; align-items: center;
-    padding-inline-start: 16px; font-size: 12px; }
-.ci-worker { display: contents; }
-.ci-worker-name { color: var(--ci-text-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.ci-worker-current { grid-column: 2 / -1; font-family: var(--ci-font-mono); font-size: 11px; color: var(--ci-text-muted); overflow-wrap: anywhere;
-    margin-block-end: 2px; }
-@media (max-width: 640px) {
-    .ci-worker-list { grid-template-columns: 1fr; padding-inline-start: 8px; }
-    .ci-worker-current { grid-column: auto; }
-    .ci-stage-name { min-width: 0; }
+/* The live (and finished) indexing run. No layout shift while it works: every row has a fixed height, every slot a fixed column, every text
+   one line with an ellipsis (the full text is the tooltip), optional parts keep their (empty) slot, numbers are tabular. The layout follows
+   the card's own width (container queries): one line per stage on wide cards, three lines on narrow ones. */
+.ci-progress-view {
+    container-type: inline-size; container-name: ci-progress;
+    display: flex; flex-direction: column; gap: 8px; padding: 12px 0; min-width: 0;
+    font-variant-numeric: tabular-nums;
 }
-.ci-stage-note { font-size: 12px; color: var(--ci-warning-text, var(--ci-text-muted)); overflow-wrap: anywhere; }
+.ci-progress-view + .ci-progress-view { border-top: 1px solid var(--ci-border-subtle); }
+
+/* Head line: title (project, phase), counters, percent, buttons. */
+.ci-progress-line {
+    display: grid; align-items: center; column-gap: 12px; row-gap: 4px; font-size: var(--ci-text-md);
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) 6.5ch max-content;
+    grid-template-areas: "title counts percent actions";
+    grid-template-rows: 30px;
+}
+.ci-progress-title { grid-area: title; display: flex; align-items: center; gap: 10px; min-width: 0; overflow: hidden; white-space: nowrap; }
+/* The project name keeps its width (at most 45 % of the title), the phase takes the rest: a longer phase never moves the name or the mark. */
+.ci-progress-project { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 0 0 auto; max-width: 45%; }
+.ci-progress-phase { display: flex; align-items: center; gap: 8px; flex: 1 1 0; min-width: 0; color: var(--ci-info-text); font-weight: 500; }
+.ci-progress-phase ::deep .ci-logo-progress { flex: none; }
+.ci-progress-phase-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; flex: 1 1 0; }
+.ci-progress-counts { grid-area: counts; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ci-progress-percent { grid-area: percent; text-align: end; white-space: nowrap; }
+.ci-progress-actions { grid-area: actions; display: flex; align-items: center; justify-content: flex-end; gap: 8px; white-space: nowrap; }
+.ci-progress-file {
+    font-family: var(--ci-font-mono); font-size: 11.5px; line-height: 16px; height: 16px; color: var(--ci-text-muted);
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap; direction: ltr; text-align: start; unicode-bidi: isolate;
+}
+
+/* Stage rows: mark, name, state, count, percent, rate, time, detail; then the bar. */
+.ci-stage-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.ci-stage { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.ci-stage-total { padding-bottom: 8px; border-bottom: 1px solid var(--ci-border-subtle); }
+.ci-stage-head {
+    display: grid; align-items: center; column-gap: 10px; font-size: var(--ci-text-sm); line-height: 20px;
+    grid-template-columns: 16px minmax(0, 10.5rem) minmax(0, 8rem) minmax(0, 15rem) 6.5ch 9ch minmax(0, 11rem) minmax(0, 1fr);
+    grid-template-areas: "mark name state count pct rate time detail";
+    grid-template-rows: 20px;
+}
+.ci-stage-head > * { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; height: 20px; }
+.ci-stage-mark { grid-area: mark; display: inline-flex; align-items: center; justify-content: center; width: 16px; color: var(--ci-text-muted); }
+.ci-stage-name { grid-area: name; font-weight: 600; }
+.ci-stage-state { grid-area: state; font-size: 11.5px; color: var(--ci-text-muted); }
+.ci-stage-count { grid-area: count; color: var(--ci-text-2, inherit); }
+.ci-stage-pct { grid-area: pct; text-align: end; }
+.ci-stage-rate { grid-area: rate; text-align: end; }
+.ci-stage-time { grid-area: time; }
+.ci-stage-detail { grid-area: detail; font-size: 11.5px; color: var(--ci-text-muted); }
+.ci-stage-detail.is-note { color: var(--ci-warning-text, var(--ci-text-muted)); }
+[dir="rtl"] .ci-stage-pct, [dir="rtl"] .ci-stage-rate { text-align: left; }
+
+/* State colours and marks: a ring before the stage starts, a dot while it works, icons once it ended. */
+.ci-stage-state-running, .ci-stage-mark-running { color: var(--ci-info-text); }
+.ci-stage-state-done, .ci-stage-mark-done { color: var(--ci-success-text, var(--ci-text-muted)); }
+.ci-stage-state-failed, .ci-stage-mark-failed { color: var(--ci-error-text, var(--ci-text-muted)); }
+.ci-stage-state-paused, .ci-stage-mark-paused { color: var(--ci-warning-text, var(--ci-text-muted)); }
+.ci-stage-dot { display: block; width: 8px; height: 8px; border-radius: 50%; box-sizing: border-box; border: 1.5px solid currentColor; opacity: .7; }
+.ci-stage-mark-running .ci-stage-dot, .ci-stage-mark-waiting .ci-stage-dot { background: currentColor; border-color: transparent; opacity: 1; }
+.ci-stage-mark-running .ci-stage-dot { animation: ci-stage-breathe 2.8s ease-in-out infinite alternate; }
+@keyframes ci-stage-breathe { from { opacity: .45; } to { opacity: 1; } }
+.ci-tab-hidden .ci-stage-mark-running .ci-stage-dot { animation-play-state: paused; }
+.ci-rm .ci-stage-mark-running .ci-stage-dot { animation: none; }
+.ci-stage[data-state="pending"] .ci-stage-name, .ci-stage[data-state="skipped"] .ci-stage-name { color: var(--ci-text-muted); font-weight: 500; }
+.ci-stage[data-state="pending"] ::deep .ci-progress, .ci-stage[data-state="skipped"] ::deep .ci-progress { opacity: .6; }
+
+/* Workers of a stage (the run page): one line each, fixed height. */
+.ci-worker-list { display: grid; grid-template-columns: minmax(0, 9rem) minmax(80px, 1fr) minmax(0, 12rem) minmax(0, 1.4fr); gap: 4px 12px;
+    align-items: center; padding-inline-start: 26px; font-size: 12px; }
+.ci-worker { display: contents; }
+.ci-worker > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; line-height: 18px; }
+.ci-worker-name { color: var(--ci-text-2); }
+.ci-worker-current { font-family: var(--ci-font-mono); font-size: 11px; color: var(--ci-text-muted); direction: ltr; text-align: start; unicode-bidi: isolate; }
+
+/* Medium and narrow cards: three fixed lines per stage (name, state and percent; count and rate; time left or duration and the detail), and
+   the head line on three fixed lines (title and percent; counters; buttons). */
+@container ci-progress (max-width: 760px) {
+    .ci-stage-head {
+        grid-template-columns: 16px minmax(0, 1fr) minmax(0, 7rem) 8ch;
+        grid-template-areas:
+            "mark name   state  pct"
+            ".    count  count  rate"
+            ".    time   detail detail";
+        grid-template-rows: 20px 18px 16px;
+        row-gap: 1px;
+    }
+    .ci-stage-count, .ci-stage-rate { height: 18px; line-height: 18px; font-size: 12px; }
+    .ci-stage-time, .ci-stage-detail { height: 16px; line-height: 16px; font-size: 11.5px; }
+    .ci-stage-state { text-align: end; }
+    .ci-progress-line {
+        grid-template-columns: minmax(0, 1fr) 6.5ch;
+        grid-template-areas: "title percent" "counts counts" "actions actions";
+        grid-template-rows: 30px 22px 30px;
+    }
+    .ci-progress-actions { justify-content: flex-start; }
+    .ci-worker-list { grid-template-columns: minmax(0, 7rem) minmax(60px, 1fr) minmax(0, 8rem); padding-inline-start: 8px; }
+    .ci-worker-current { grid-column: 2 / -1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .ci-stage-mark-running .ci-stage-dot { animation: none; }
+}

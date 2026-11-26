@@ -6221,4 +6221,25 @@
   <data name="ParseWorkersPerProjectHint" xml:space="preserve"><value>Projeler bunu kendi sayfalarında değiştirebilir.</value></data>
   <data name="EmbeddingSessionsMemoryWarning" xml:space="preserve"><value>{0} eşzamanlı grup, modelin şu anda aynı anda hesapladığından ({1} oturum) fazla; fazladan gruplar boş bir oturum bekler ve bu sırada metinlerini bellekte tutar. Daha fazla oturum (ve kapladıkları grafik belleği) modelin «Donanım» sekmesinden belirlenir. Emin değilseniz 0 (otomatik) seçin.</value></data>
   <data name="StageState_paused" xml:space="preserve"><value>duraklatıldı — kendi cihazını bekliyor</value></data>
+  <data name="IndexingStages" xml:space="preserve"><value>Çalışmanın aşamaları</value></data>
+  <data name="RecentlyFinishedRuns" xml:space="preserve"><value>Son tamamlananlar</value></data>
+  <data name="StageState_stopped" xml:space="preserve"><value>durduruldu</value></data>
+  <data name="StageTook" xml:space="preserve"><value>{0} sürdü</value></data>
+  <data name="StageStep_discovering" xml:space="preserve"><value>dosyalar hâlâ aranıyor…</value></data>
+  <data name="StageStep_between-folders" xml:space="preserve"><value>sonraki klasörle devam ediyor</value></data>
+  <data name="StageStep_mentions" xml:space="preserve"><value>belgelerdeki anmalar aranıyor…</value></data>
+  <data name="StageStep_resolving" xml:space="preserve"><value>başvurular çözümleniyor</value></data>
+  <data name="StageStep_building-index" xml:space="preserve"><value>yaklaşık dizin oluşturuluyor (bu sırada arama tam kalır)</value></data>
+  <data name="StageCount_files" xml:space="preserve"><value>{0, plural, one {# dosya} other {# dosya}}</value></data>
+  <data name="StageCountOf_files" xml:space="preserve"><value>{0} / {1, plural, one {# dosya} other {# dosya}}</value></data>
+  <data name="StageCount_documents" xml:space="preserve"><value>{0, plural, one {# belge} other {# belge}}</value></data>
+  <data name="StageCountOf_documents" xml:space="preserve"><value>{0} / {1, plural, one {# belge} other {# belge}}</value></data>
+  <data name="StageCount_analyzers" xml:space="preserve"><value>{0, plural, one {# çözümleyici} other {# çözümleyici}}</value></data>
+  <data name="StageCountOf_analyzers" xml:space="preserve"><value>{0} / {1, plural, one {# çözümleyici} other {# çözümleyici}}</value></data>
+  <data name="StageCount_references" xml:space="preserve"><value>{0, plural, one {# başvuru} other {# başvuru}}</value></data>
+  <data name="StageCountOf_references" xml:space="preserve"><value>{0} / {1, plural, one {# başvuru} other {# başvuru}}</value></data>
+  <data name="StageCount_texts" xml:space="preserve"><value>{0, plural, one {# metin} other {# metin}}</value></data>
+  <data name="StageCountOf_texts" xml:space="preserve"><value>{0} / {1, plural, one {# metin} other {# metin}}</value></data>
+  <data name="StageCount_indexes" xml:space="preserve"><value>{0, plural, one {# dizin} other {# dizin}}</value></data>
+  <data name="StageCountOf_indexes" xml:space="preserve"><value>{0} / {1, plural, one {# dizin} other {# dizin}}</value></data>
 </root>

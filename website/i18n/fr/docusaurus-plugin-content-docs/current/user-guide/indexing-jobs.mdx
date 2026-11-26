@@ -278,17 +278,23 @@ Les étapes sont `scan` (énumération des dossiers), `read`, `parse`/`analyze`,
    étape</span> et <span class="ci-ui">Résumé</span> de l'exécution.
 5. Le [journal d'exécution](#the-run-log).
 
-Pendant l'exécution, la section <span class="ci-ui">Indexation en cours</span> de cette page affiche sa progression en direct. Une exécution en échec affiche
-son erreur dans un encadré rouge <span class="ci-ui">Erreur d'exécution</span>.
+Pendant l'exécution, la section <span class="ci-ui">Indexation en cours</span> de cette page affiche sa progression en direct ; une fois l'exécution
+terminée, la section <span class="ci-ui">Étapes de l'exécution</span> conserve la barre de chaque étape avec son état final (jusqu'au redémarrage du
+serveur). Une exécution en échec affiche son erreur dans un encadré rouge <span class="ci-ui">Erreur d'exécution</span>.
 
 ### Étapes, processus, pause et reprise {#stages-workers-pause}
 
-Pendant qu'une exécution travaille, <span class="ci-ui">Indexation en cours</span> sur la page de l'exécution affiche une barre pour l'ensemble de l'exécution
-(<span class="ci-ui">Exécution complète</span>, avec le temps restant estimé), une barre par étape (analyse des dossiers, lecture et analyse, écriture des
-documents, analyse du code, liaison, embeddings, index vectoriel) avec ses compteurs, son débit et son estimation, et, sous chaque étape, une barre par
-processus (chaque processus d'analyse avec le fichier qu'il lit, chaque session d'embedding avec son appareil et son lot). Les étapes se chevauchent : les
-embeddings sont calculés pendant que des fichiers sont encore enregistrés. La page d'indexation et la page du projet affichent la barre de l'exécution
-complète et les étapes qui travaillent à ce moment-là.
+Pendant qu'une exécution travaille, <span class="ci-ui">Indexation en cours</span> sur la page de l'exécution affiche une barre pour l'ensemble de
+l'exécution (<span class="ci-ui">Exécution complète</span>, avec le temps restant estimé), une barre pour chaque étape dans l'ordre du pipeline (analyse
+des dossiers, lecture et analyse, écriture des documents, analyse du code, liaison, embeddings, index vectoriel) avec son état, ses compteurs, son débit et
+son estimation, et, sous chaque étape, une barre par processus (chaque processus d'analyse avec le fichier qu'il lit, chaque session d'embedding avec son
+appareil et son lot). Chaque étape a sa barre dès le début de l'exécution : avant de commencer (<span class="ci-ui">pas commencée</span>), pendant son
+travail et après sa fin (<span class="ci-ui">terminée</span> avec une coche et sa durée, <span class="ci-ui">ignorée</span> lorsque l'exécution n'en avait
+pas besoin, <span class="ci-ui">en échec</span>, ou <span class="ci-ui">arrêtée</span> lorsque l'exécution a été annulée ou mise en pause). Aucune barre
+n'apparaît ni ne disparaît pendant que l'exécution travaille, et la carte garde sa taille. Les étapes se chevauchent : les embeddings sont calculés pendant
+que des fichiers sont encore enregistrés. La page d'indexation et la page du projet affichent les mêmes barres sans les processus et les conservent à la fin
+de l'exécution : la page d'indexation sous <span class="ci-ui">Terminées récemment</span> (la dernière exécution de trois projets au plus), la page du
+projet sous <span class="ci-ui">Dernière exécution</span> tant qu'elle reste ouverte.
 
 <span class="ci-ui">Mettre en pause</span> arrête une exécution en cours ou en file d'attente après l'écriture de son travail en cours ; son statut devient
 <span class="ci-ui">En pause</span>. <span class="ci-ui">Reprendre</span> poursuit la même exécution sans refaire le travail déjà terminé. Détails,
