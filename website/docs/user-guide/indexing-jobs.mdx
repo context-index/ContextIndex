@@ -312,8 +312,11 @@ ended (<span class="ci-ui">done</span> with a check mark and how long it took, <
 it, <span class="ci-ui">failed</span>, or <span class="ci-ui">stopped</span> when the run was cancelled or paused). No bar appears or
 disappears while the run works, and the card keeps its size. Stages overlap: embedding works while files are still being stored. The
 indexing page and the project page show the same bars without the workers and keep them when the run ends: the indexing page under
-<span class="ci-ui">Recently finished</span> (the last run of up to three projects), the project page and its statistics under
-<span class="ci-ui">Last run</span>, also after a restart of the server.
+<span class="ci-ui">Recently finished</span>, the project page and its statistics under <span class="ci-ui">Last run</span>, also after a
+restart of the server. <span class="ci-ui">Recently finished</span> is folded until you open it (the page remembers your choice in this
+browser): it lists the last run of each project that is not indexing now as one compact row (outcome, project, when it finished, how long
+it took, files, embeddings, errors and <span class="ci-ui">Details</span> for the run page), the newest five first and the others behind
+<span class="ci-ui">Show more</span>; the arrow at the start of a row shows that run's stage bars.
 
 <span class="ci-ui">Pause</span> stops a running or queued run after its in-flight work was written; its status becomes
 <span class="ci-ui">Paused</span>. <span class="ci-ui">Resume</span> continues the same run without redoing finished work. Details,

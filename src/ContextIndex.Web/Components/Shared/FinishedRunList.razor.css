@@ -1,0 +1,68 @@
+/* "Recently finished" below the running runs: a header that folds the list, then one compact row per run. No layout shift: every row has a
+   fixed height and fixed columns, every value its own one-line slot with an ellipsis, numbers are tabular; the layout follows the list's own
+   width (container query): one line on wide lists, two fixed lines on narrow ones. */
+.ci-finished-runs {
+    container-type: inline-size; container-name: ci-finished;
+    display: flex; flex-direction: column; gap: 4px; margin-top: 16px; padding-top: 8px; border-top: 1px solid var(--ci-border-subtle);
+    font-variant-numeric: tabular-nums;
+}
+.ci-finished-runs-title { margin: 0; font-size: var(--ci-text-sm); font-weight: 600; }
+.ci-finished-toggle {
+    display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 8px; margin-inline-start: -8px;
+    border: 0; border-radius: var(--ci-radius-md); background: none; color: var(--ci-text-muted); font: inherit; cursor: pointer;
+}
+.ci-finished-toggle:hover { color: var(--ci-text-strong); background: var(--ci-surface-2); }
+.ci-finished-toggle ::deep .ci-icon { flex: none; }
+.ci-finished-count {
+    min-width: 20px; height: 20px; padding: 0 6px; border-radius: 99px; font-size: var(--ci-text-xs); line-height: 20px; text-align: center;
+    color: var(--ci-text-muted); background: var(--ci-surface-2);
+}
+
+.ci-finished-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.ci-finished-item + .ci-finished-item { border-top: 1px solid var(--ci-border-subtle); }
+
+/* One run, wide: expander, outcome, project, finished at, took, files, embeddings, errors, details. */
+.ci-finished-row {
+    display: grid; align-items: center; column-gap: 10px; min-width: 0; height: 40px; font-size: var(--ci-text-sm);
+    grid-template-columns: 28px 10rem minmax(5rem, 1fr) 9rem 4.5rem 5rem 5.5rem 5.5rem max-content;
+    grid-template-areas: "expand outcome project at took files embeddings errors open";
+}
+.ci-finished-row > *, .ci-finished-meta > * { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.ci-finished-row ::deep .ci-finished-expand { grid-area: expand; }
+.ci-finished-outcome { grid-area: outcome; display: flex; align-items: center; }
+.ci-finished-project { grid-area: project; }
+.ci-finished-meta { display: contents; }
+.ci-finished-at { grid-area: at; }
+.ci-finished-took { grid-area: took; }
+.ci-finished-files { grid-area: files; }
+.ci-finished-embeddings { grid-area: embeddings; }
+.ci-finished-errors { grid-area: errors; }
+.ci-finished-files, .ci-finished-embeddings, .ci-finished-errors { display: flex; align-items: center; gap: 5px; height: 20px; }
+.ci-finished-files ::deep .ci-icon, .ci-finished-embeddings ::deep .ci-icon { flex: none; color: var(--ci-text-muted); }
+.ci-finished-errors, .ci-finished-errors ::deep .ci-icon { flex: none; color: var(--ci-warning-text, var(--ci-text-muted)); }
+.ci-finished-value { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.ci-finished-open { grid-area: open; display: flex; justify-content: flex-end; overflow: visible; }
+
+/* The stages of an expanded run: the full view (every stage bar in its final state, the run's counters), aligned with the row's text; its
+   head line (outcome, percent, details) is the row itself, so it is not repeated. */
+.ci-finished-stages { padding: 0 0 8px; padding-inline-start: 38px; }
+.ci-finished-stages ::deep .ci-progress-view { padding-top: 0; }
+.ci-finished-stages ::deep .ci-progress-line { display: none; }
+
+.ci-finished-more { display: flex; padding-top: 4px; }
+
+/* Narrow: line 1 expander, outcome, project, details; line 2 the values side by side (the errors, then the date give way). Both lines have a fixed
+   height. */
+@container ci-finished (max-width: 879.98px) {
+    .ci-finished-row {
+        height: 58px; row-gap: 2px; column-gap: 8px;
+        grid-template-columns: 28px max-content minmax(0, 1fr) max-content;
+        grid-template-rows: 32px 20px;
+        grid-template-areas: "expand outcome project open" ". meta meta meta";
+    }
+    .ci-finished-meta { grid-area: meta; display: flex; align-items: center; gap: 10px; height: 20px; overflow: hidden; }
+    .ci-finished-meta > * { flex: none; }
+    .ci-finished-at { flex: 0 1 auto; }
+    .ci-finished-errors { flex: 0 6 auto; }
+    .ci-finished-stages { padding-inline-start: 0; }
+}
