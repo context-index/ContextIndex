@@ -134,7 +134,7 @@ Bei der Auswahl von PostgreSQL wird zuerst die Verbindung getestet. Im Projektas
   alt="Die Liste der Projektdatenbanken mit Anbieter, Status, Datei, Erstellungszeitpunkt und Zustand"
 />
 
-<span class="ci-ui">Aktive Datenbanken und solche, die nach einem Wechsel oder dem Löschen eines Projekts aufbewahrt werden.</span>
+<span class="ci-ui">Aktive Datenbanken und solche, die nach einem Datenbankwechsel aufbewahrt werden.</span>
 
 | Spalte | Inhalt |
 |---|---|
@@ -147,6 +147,41 @@ Bei der Auswahl von PostgreSQL wird zuerst die Verbindung getestet. Im Projektas
 
 Ohne Projekte: <span class="ci-ui">Noch keine Projektdatenbanken.</span> Ein Projekt wird mit *Datenbank wechseln* auf
 seiner Projektseite in eine andere Datenbank verschoben ([Projekte](../user-guide/projects)).
+
+## Speicherbereinigung {#storage-cleanup}
+
+<span class="ci-ui">Reste von Projektlöschungen: nicht abgeschlossene Löschungen und Projektdatenbanken ohne Projekt. Aufgeführt werden nur Datenbanken, die diese Installation angelegt hat.</span>
+
+Das Löschen eines Projekts läuft im Hintergrund auf dem Server: Es bricht die Indexierungsläufe des Projekts ab, entfernt seine
+Datenbanken (die SQLite-Datei mit ihren Dateien `-wal`, `-shm` und `.schema.lock` oder die PostgreSQL-Datenbank), danach das Projekt
+und seine Berechtigungen. Das Schliessen der Seite, eine abgebrochene Verbindung oder eine CLI, die nicht mehr wartet, unterbrechen
+es nie; ein Stopp des Servers wird beim nächsten Start fortgesetzt. Während es läuft, ist das Projekt ausgeblendet, kann weder
+geändert noch indexiert werden, und seine ID ist für ein neues Projekt gesperrt. Stillgelegte Datenbanken bleiben nur nach einem
+Datenbankwechsel erhalten.
+
+| Teil | Inhalt |
+|---|---|
+| <span class="ci-ui">Nicht abgeschlossene Löschungen</span> | Projekt, Zustand (<span class="ci-ui">Wartet</span>, <span class="ci-ui">Läuft</span>, <span class="ci-ui">Fehlgeschlagen</span> mit dem Grund), wer sie wann angefordert hat. <span class="ci-ui">Löschung wiederholen</span> löscht das Projekt erneut. |
+| <span class="ci-ui">Verwaiste Datenbanken</span> | Datenbanken, deren Projekt nicht mehr existiert (von einer unterbrochenen Löschung einer früheren Version), sowie SQLite-Dateien oder PostgreSQL-Datenbanken dieser Installation, die kein Projekt verwendet. Wähle sie aus und klicke auf <span class="ci-ui">Ausgewählte entfernen</span>; die Bestätigung listet auf, was entfernt wird. Jedes Entfernen wird protokolliert (`project.storage.orphan-removed`). |
+
+Eine Datei oder Datenbank gilt nur dann als Teil dieser Installation, wenn ihr Name genau dem Namen entspricht, den ContextIndex für
+eines ihrer Projekte erzeugt (der Name enthält einen Hash der Installations-ID). Dateien anderer Installationen oder Programme werden
+nie aufgeführt oder entfernt, nur gezählt. Dateien, die in den letzten 10 Minuten geschrieben wurden, erscheinen nicht (vielleicht
+wird gerade ein Projekt angelegt).
+
+Bei jedem Start setzt der Server nicht abgeschlossene Löschungen fort und sucht nach Resten; findet er welche, erhalten die
+Administratoren die Benachrichtigung *Verwaiste Projektdatenbanken müssen bereinigt werden* (`storage.cleanup_needed`), die sich nach
+der Bereinigung von selbst erledigt.
+
+Dasselbe auf der Kommandozeile: `contextindex storage orphans` und `contextindex storage orphans-remove <key> … | --all` (lokaler
+Modus im Datenverzeichnis oder remote mit `--server`); `contextindex projects deletion <id>` zeigt den Zustand einer Löschung.
+HTTP-API: `GET /api/v1/admin/storage/orphans`, `POST /api/v1/admin/storage/orphans/remove`, `GET /api/v1/manage/projects/{id}/deletion`.
+
+| Meldung | Ursache | Lösung |
+|---|---|---|
+| <span class="ci-msg">Ein früheres Projekt mit der ID '…' hat Datenbanken hinterlassen, die noch als aktiv markiert sind (…).</span> | Eine Löschung einer früheren Version ist mittendrin stehen geblieben. | Entferne die Reste hier und lege dann das Projekt an. |
+| <span class="ci-msg">Die ID '…' kann wieder verwendet werden, sobald die Löschung des früheren Projekts mit dieser ID abgeschlossen ist.</span> | Das Projekt mit dieser ID wird noch gelöscht. | Warte oder wiederhole eine fehlgeschlagene Löschung. |
+| <span class="ci-msg">Das Löschen von Projekt '…' ist fehlgeschlagen: …</span> | Eine Datenbankdatei ist in Gebrauch (zum Beispiel von einem anderen Programm geöffnet) oder der PostgreSQL-Server hat abgelehnt. | Schliesse das andere Programm und klicke dann auf <span class="ci-ui">Löschung wiederholen</span>. |
 
 ## Verbindungen {#connections}
 

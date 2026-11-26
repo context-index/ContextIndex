@@ -104,7 +104,8 @@ public static partial class AuditActions
         // Projects, folders, indexing
         new("project.created", "A project was created (folders, schedule, embedding profile, storage)."),
         new("project.updated", "A project was changed (name, description, folders, links, schedule, filters, embedding profile: old → new)."),
-        new("project.deleted", "A project and its index data were deleted (source files are never touched)."),
+        new("project.deletion-requested", "The deletion of a project was requested (the project is hidden and locked; a repeated request joins or retries it)."),
+        new("project.deleted", "A project, its databases and its index data were deleted, or the deletion failed with its reason (source files are never touched)."),
         new("project.access-removed", "The permission grants of a deleted project were removed."),
         new("project.embedding-changed", "The embedding profile of a project was changed (old → new)."),
         new("project.embedding-bulk-changed", "The embedding profile of several projects was changed at once."),
@@ -118,6 +119,7 @@ public static partial class AuditActions
         new("project.storage.reverted", "A project was switched back to its previous database."),
         new("project.storage.database-deleted", "A retired project database was deleted."),
         new("project.storage.shared-copy-removed", "The copy of a project in the shared database was removed."),
+        new("project.storage.orphan-removed", "A leftover project database (a file or database without a project, or a row without its project) was removed by the storage cleanup."),
         new("indexing.run-queued", "An indexing run was queued (trigger: manual, API, schedule, watcher, startup, configuration change, CLI; full rebuild; retry of failed files)."),
         new("indexing.run-cancelled", "An indexing run was cancelled."),
         new("indexing.run-finished", "An indexing run finished (status, trigger, files, duration)."),

@@ -57,6 +57,8 @@ La liste suit l'indexation en direct et se recharge à la fin d'une exécution. 
 données d'index ? Les fichiers sources et les dépôts d'origine ne sont jamais modifiés.</span> et confirme <span class="ci-ui">Projet « … » supprimé.
 Les fichiers sources n'ont pas été modifiés.</span> **Indexer maintenant** confirme <span class="ci-ui">Indexation de … mise en file d'attente.</span>
 
+La suppression s'exécute sur le serveur et supprime aussi les bases de données du projet ; quitter la page ne l'arrête pas. Si elle dure plus de 20 secondes, le message indique <span class="ci-ui">Le projet « … » est en cours de suppression en arrière-plan. Il n'apparaît plus dans les listes, et la suppression se termine sur le serveur même si vous quittez cette page.</span> Une suppression qui échoue est listée avec sa raison sous [Nettoyage du stockage](../administration/database-connections#storage-cleanup), où elle peut être relancée.
+
 Les lecteurs sans aucun projet voient <span class="ci-ui">Aucun projet pour l'instant.</span> et <span class="ci-msg">Demandez à un administrateur de vous accorder
 l'accès à un projet.</span>
 

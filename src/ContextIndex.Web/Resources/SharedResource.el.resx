@@ -2079,7 +2079,7 @@
   <data name="PostgresUnavailableText" xml:space="preserve"><value>Το PostgreSQL δεν μπόρεσε να παράσχει τη βάση δεδομένων του έργου, οπότε το έργο δεν δημιουργήθηκε:</value></data>
   <data name="PostgresUnavailableTitle" xml:space="preserve"><value>Το PostgreSQL δεν είναι διαθέσιμο για αυτό το έργο</value></data>
   <data name="ProjectDatabases" xml:space="preserve"><value>Βάσεις δεδομένων έργων</value></data>
-  <data name="ProjectDatabasesHint" xml:space="preserve"><value>Ενεργές βάσεις δεδομένων και βάσεις δεδομένων που διατηρήθηκαν μετά από αλλαγή ή διαγραφή έργου.</value></data>
+  <data name="ProjectDatabasesHint" xml:space="preserve"><value>Ενεργές βάσεις δεδομένων και βάσεις δεδομένων που διατηρήθηκαν μετά από αλλαγή βάσης δεδομένων.</value></data>
   <data name="ProvisioningProbeConfirm" xml:space="preserve"><value>Η δοκιμή δημιουργεί προσωρινή βάση δεδομένων στον διακομιστή και την αφαιρεί ξανά. Συνέχεια;</value></data>
   <data name="ProvisioningUser" xml:space="preserve"><value>Χρήστης παροχής</value></data>
   <data name="ProvisioningUserHint" xml:space="preserve"><value>Χρειάζεται CREATEDB· είναι κάτοχος των βάσεων δεδομένων έργων και του σχήματός τους.</value></data>
@@ -6268,4 +6268,43 @@
   <data name="RunDeviceLabel" xml:space="preserve"><value>Ενσωμάτωση σε</value></data>
   <data name="RunDeviceHint" xml:space="preserve"><value>Η συσκευή όπου εκτελείται το μοντέλο ενσωμάτωσης αυτού του έργου και το φορτίο της αυτή τη στιγμή. Το φορτίο είναι της ίδιας της συσκευής, κοινό για κάθε εκτέλεση και μοντέλο σε αυτή· η χρήση CPU μετριέται για ολόκληρη τη διεργασία ContextIndex (δείτε τη γραμμή διακομιστή επάνω).</value></data>
   <data name="RunNoEmbeddingModel" xml:space="preserve"><value>Χωρίς μοντέλο ενσωμάτωσης (μόνο αναζήτηση λέξεων-κλειδιών)</value></data>
+  <data name="ProjectDeletionFailedToast" xml:space="preserve"><value>Το έργο «{0}» δεν ήταν δυνατό να διαγραφεί: {1} Παραμένει κρυφό· δοκιμάστε ξανά από Διαχείριση → Συνδέσεις βάσεων δεδομένων → Εκκαθάριση αποθήκευσης.</value></data>
+  <data name="ProjectDeletionContinues" xml:space="preserve"><value>Το έργο «{0}» διαγράφεται στο παρασκήνιο. Δεν εμφανίζεται πλέον στις λίστες και η διαγραφή ολοκληρώνεται στον διακομιστή ακόμη κι αν φύγετε από αυτή τη σελίδα.</value></data>
+  <data name="StorageCleanup" xml:space="preserve"><value>Εκκαθάριση αποθήκευσης</value></data>
+  <data name="StorageCleanupHint" xml:space="preserve"><value>Υπολείμματα διαγραφών έργων: διαγραφές που δεν ολοκληρώθηκαν και βάσεις δεδομένων έργων χωρίς έργο. Εμφανίζονται μόνο βάσεις δεδομένων που δημιούργησε αυτή η εγκατάσταση.</value></data>
+  <data name="StorageCleanupNothing" xml:space="preserve"><value>Δεν υπάρχει τίποτα για εκκαθάριση: κάθε βάση δεδομένων έργου ανήκει σε ένα έργο.</value></data>
+  <data name="UnfinishedDeletions" xml:space="preserve"><value>Μη ολοκληρωμένες διαγραφές</value></data>
+  <data name="DeletionRequested" xml:space="preserve"><value>Ζητήθηκε</value></data>
+  <data name="DeletionRequestedBy" xml:space="preserve"><value>{0}, {1}</value></data>
+  <data name="RetryDeletion" xml:space="preserve"><value>Επανάληψη διαγραφής</value></data>
+  <data name="DeletionFailed" xml:space="preserve"><value>Απέτυχε</value></data>
+  <data name="DeletionRunning" xml:space="preserve"><value>Σε εξέλιξη</value></data>
+  <data name="DeletionPending" xml:space="preserve"><value>Σε αναμονή</value></data>
+  <data name="OrphanedDatabases" xml:space="preserve"><value>Ορφανές βάσεις δεδομένων</value></data>
+  <data name="OrphanedDatabasesHint" xml:space="preserve"><value>Η αφαίρεσή τους διαγράφει οριστικά τα αρχεία ή τις βάσεις δεδομένων PostgreSQL. Οι φάκελοι πηγών δεν αγγίζονται ποτέ.</value></data>
+  <data name="OrphanReason" xml:space="preserve"><value>Αιτία</value></data>
+  <data name="RemoveSelectedOrphans" xml:space="preserve"><value>Αφαίρεση επιλεγμένων ({0})</value></data>
+  <data name="OrphansUnrecognized" xml:space="preserve"><value>Αρχεία ή βάσεις δεδομένων που μοιάζουν με βάσεις έργων αλλά δεν δημιουργήθηκαν από αυτή την εγκατάσταση μένουν ανέγγιχτα: {0}.</value></data>
+  <data name="RemoveOrphansTitle" xml:space="preserve"><value>Αφαίρεση ορφανών βάσεων δεδομένων</value></data>
+  <data name="RemoveOrphansConfirm" xml:space="preserve"><value>Οριστική αφαίρεση των επιλεγμένων ορφανών βάσεων δεδομένων ({0}); Η ενέργεια δεν αναιρείται.</value></data>
+  <data name="OrphansRemoved" xml:space="preserve"><value>Αφαιρέθηκαν ορφανές βάσεις δεδομένων: {0}.</value></data>
+  <data name="OrphansRemoveFailed" xml:space="preserve"><value>Αφαιρέθηκαν: {0}. Δεν αφαιρέθηκαν: {1} ({2}).</value></data>
+  <data name="OrphanRowWithoutProject" xml:space="preserve"><value>Το έργο της δεν υπάρχει πλέον (η διαγραφή διακόπηκε).</value></data>
+  <data name="OrphanRowWithoutFile" xml:space="preserve"><value>Το έργο της δεν υπάρχει πλέον και το αρχείο έχει ήδη χαθεί· κλείνει μόνο η εγγραφή.</value></data>
+  <data name="OrphanFileWithoutRow" xml:space="preserve"><value>Αρχείο αυτής της εγκατάστασης που δεν χρησιμοποιεί κανένα έργο.</value></data>
+  <data name="OrphanDatabaseWithoutRow" xml:space="preserve"><value>Βάση δεδομένων PostgreSQL αυτής της εγκατάστασης που δεν χρησιμοποιεί κανένα έργο.</value></data>
+  <data name="NotifyStorageCleanupNeeded" xml:space="preserve"><value>Ορφανές βάσεις δεδομένων έργων χρειάζονται εκκαθάριση</value></data>
+  <data name="NtfTitle_storage_cleanup_needed" xml:space="preserve"><value>Ορφανές βάσεις δεδομένων έργων χρειάζονται εκκαθάριση</value></data>
+  <data name="NtfType_storage_cleanup_needed" xml:space="preserve"><value>Απαιτείται εκκαθάριση αποθήκευσης</value></data>
+  <data name="NtfBody_storage_cleanup_needed" xml:space="preserve"><value>Ορφανές βάσεις δεδομένων έργων ή μη ολοκληρωμένες διαγραφές έργων: {0} ({1}). Ελέγξτε τις από Διαχείριση → Συνδέσεις βάσεων δεδομένων → Εκκαθάριση αποθήκευσης.</value></data>
+  <data name="Svc_ProjectBeingDeleted" xml:space="preserve"><value>Το έργο '{0}' διαγράφεται.</value></data>
+  <data name="Svc_ProjectIdBeingDeleted" xml:space="preserve"><value>Το αναγνωριστικό '{0}' θα μπορεί να χρησιμοποιηθεί ξανά όταν ολοκληρωθεί η διαγραφή του προηγούμενου έργου με αυτό το αναγνωριστικό.</value></data>
+  <data name="Svc_ProjectDeletionFailed" xml:space="preserve"><value>Η διαγραφή του έργου '{0}' απέτυχε: {1} Επαναλαμβάνεται κατά την εκκίνηση του διακομιστή ή όταν διαγράψετε ξανά το έργο.</value></data>
+  <data name="Svc_ProjectDeletionStorageFailed" xml:space="preserve"><value>Δεν ήταν δυνατή η αφαίρεση της βάσης δεδομένων {0} ({1}).</value></data>
+  <data name="Svc_StorageLeftoverDatabases" xml:space="preserve"><value>Ένα προηγούμενο έργο με αναγνωριστικό '{0}' άφησε βάσεις δεδομένων που εξακολουθούν να είναι ενεργές ({1}). Αφαιρέστε τις από Διαχείριση → Συνδέσεις βάσεων δεδομένων → Εκκαθάριση αποθήκευσης και δημιουργήστε ξανά το έργο.</value></data>
+  <data name="Svc_StorageCleanupConfirm" xml:space="preserve"><value>Πληκτρολογήστε REMOVE για επιβεβαίωση.</value></data>
+  <data name="Svc_StorageCleanupNothingSelected" xml:space="preserve"><value>Επιλέξτε τουλάχιστον μία εγγραφή για αφαίρεση.</value></data>
+  <data name="Svc_StorageCleanupUnknown" xml:space="preserve"><value>Το '{0}' δεν είναι (πλέον) ορφανή βάση δεδομένων αυτής της εγκατάστασης. Ανανεώστε τη λίστα.</value></data>
+  <data name="Svc_StorageCleanupPostgresUnchecked" xml:space="preserve"><value>Δεν ήταν δυνατός ο έλεγχος του διακομιστή PostgreSQL για ορφανές βάσεις δεδομένων έργων· δείτε το αρχείο καταγραφής του διακομιστή.</value></data>
+  <data name="Svc_StorageCleanupPostgresPartial" xml:space="preserve"><value>Δεν ήταν δυνατός ο έλεγχος ορισμένων βάσεων δεδομένων έργων PostgreSQL· δείτε το αρχείο καταγραφής του διακομιστή.</value></data>
 </root>

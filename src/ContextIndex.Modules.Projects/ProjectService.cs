@@ -24,7 +24,9 @@ public sealed class ProjectService(
     IEnumerable<IProjectDeletionParticipant>? deletionParticipants = null,
     WorktreeMixingGuard? mixingGuard = null,
     IProjectStorageProvisioner? storageProvisioner = null,
-    IEmbeddingProfileStore? embeddingProfiles = null)
+    IEmbeddingProfileStore? embeddingProfiles = null,
+    IProjectDeletionQueue? deletionQueue = null,
+    Core.Usage.FeatureUsageCounters? usage = null)
 {
     private readonly SourcePathPolicy policy = pathPolicy ?? SourcePathPolicy.Unrestricted;
 
@@ -56,18 +58,18 @@ public sealed class ProjectService(
 
     public async Task<IReadOnlyList<Project>> ListAsync(AccessScope scope, CancellationToken cancellationToken = default)
     {
-        var projects = await db.Projects.AsNoTracking()
+        var projects = await db.NotBeingDeleted().AsNoTracking()
             .Include(p => p.Folders).Include(p => p.Links).AsSplitQuery()
             .OrderBy(p => p.Name).ToListAsync(cancellationToken);
         return projects.Where(p => scope.CanRead(p.Id)).ToList();
     }
 
     public async Task<IReadOnlyList<string>> GetAllIdsAsync(CancellationToken cancellationToken = default) =>
-        await db.Projects.AsNoTracking().Select(p => p.Id).ToListAsync(cancellationToken);
+        await db.NotBeingDeleted().AsNoTracking().Select(p => p.Id).ToListAsync(cancellationToken);
 
     public async Task<Project?> GetAsync(AccessScope scope, string id, CancellationToken cancellationToken = default)
     {
-        var project = await db.Projects.AsNoTracking().Include(p => p.Folders).Include(p => p.Links).AsSplitQuery()
+        var project = await db.NotBeingDeleted().AsNoTracking().Include(p => p.Folders).Include(p => p.Links).AsSplitQuery()
             .FirstOrDefaultAsync(p => p.Id == id, cancellationToken);
         return project is not null && scope.CanRead(project.Id) ? project : null;
     }
@@ -86,6 +88,10 @@ public sealed class ProjectService(
         ProjectValidation.ValidateProject(project);
         ThrowIfAny(policy.ValidateFolders(project.Folders));
         if (mixingGuard is not null) await mixingGuard.EnsureAllowedAsync(project.Folders, cancellationToken);
+        // An id whose earlier project is still being deleted is refused until that deletion finished: the new project must never meet
+        // the old project's databases, grants or runs.
+        if (await IsBeingDeletedAsync(project.Id, cancellationToken))
+            throw new InvalidOperationException(ServiceMessages.Format(ServiceMessages.ProjectIdBeingDeleted, project.Id));
         if (await db.Projects.AnyAsync(p => p.Id == project.Id, cancellationToken))
             throw ValidationException.For(nameof(Project.Id), ServiceMessages.Format(ServiceMessages.ProjectIdExists, project.Id));
         await EnsureEmbeddingProfileExistsAsync(project.EmbeddingProfileId, cancellationToken);
@@ -162,6 +168,8 @@ public sealed class ProjectService(
         var existing = await db.Projects.Include(p => p.Folders).Include(p => p.Links).AsSplitQuery()
             .FirstOrDefaultAsync(p => p.Id == update.Id, cancellationToken)
             ?? throw new NotFoundException(ServiceMessages.Format(ServiceMessages.ProjectNotFound, update.Id));
+        if (await IsBeingDeletedAsync(existing.Id, cancellationToken))
+            throw new InvalidOperationException(ServiceMessages.Format(ServiceMessages.ProjectBeingDeleted, existing.Id));
         var previousProfile = existing.EmbeddingProfileId;
         var before = AuditState(existing);
         if (!string.Equals(previousProfile, update.EmbeddingProfileId, StringComparison.Ordinal))
@@ -228,27 +236,225 @@ public sealed class ProjectService(
         return existing;
     }
 
+    /// <summary>
+    /// Deletes a project and waits until the deletion has finished (UI, local CLI, tests). <paramref name="cancellationToken"/> only stops
+    /// waiting: the deletion itself runs in the background and always runs to the end (or is resumed after a restart). Throws when it failed.
+    /// </summary>
     public async Task DeleteAsync(AccessScope scope, string id, CancellationToken cancellationToken = default)
     {
-        if (!scope.IsAdministrator) throw new AccessDeniedException(ServiceMessages.ProjectDeleteAdminOnly);
-        var existing = await db.Projects.Include(p => p.Folders).Include(p => p.Links).AsSplitQuery()
-            .FirstOrDefaultAsync(p => p.Id == id, cancellationToken)
-            ?? throw new NotFoundException(ServiceMessages.Format(ServiceMessages.ProjectNotFound, id));
-        var participants = deletionParticipants?.ToList() ?? [];
-        // Cancel and await running indexing first, so no run writes documents after the index data is removed.
-        foreach (var participant in participants) await participant.OnProjectDeletingAsync(id, cancellationToken);
-        var inbound = await db.ProjectLinks.Where(l => l.LinkedProjectId == id).ToListAsync(cancellationToken);
-        db.ProjectLinks.RemoveRange(inbound);
-        db.Projects.Remove(existing);
-        await db.SaveChangesAsync(cancellationToken);
-        await index.DeleteProjectAsync(id, cancellationToken);
-        if (storageProvisioner is not null) await storageProvisioner.OnProjectDeletedAsync(id, scope.DisplayName, cancellationToken);
-        // Permissions, API-key project scopes, runs and diagnostics (the audit log is kept).
-        foreach (var participant in participants) await participant.OnProjectDeletedAsync(id, cancellationToken);
-        await audit.WriteAsync(new AuditEvent { Actor = scope.DisplayName, ActorId = scope.UserId, Action = "project.deleted", Target = id,
-            Details = "Index data removed. Original source files are untouched." }, cancellationToken);
-        await events.PublishAsync(new ProjectChanged(id, "deleted"), cancellationToken);
+        var status = await DeleteAndWaitAsync(scope, id, Timeout.InfiniteTimeSpan, cancellationToken);
+        if (status.State == ProjectDeletionStates.Failed)
+            throw new InvalidOperationException(ServiceMessages.Format(ServiceMessages.ProjectDeletionFailed, status.ProjectId, status.Error ?? ""));
     }
+
+    /// <summary>Requests the deletion and waits for it up to <paramref name="wait"/>; the status says whether it finished.</summary>
+    public async Task<ProjectDeletionStatus> DeleteAndWaitAsync(AccessScope scope, string id, TimeSpan wait, CancellationToken cancellationToken = default)
+    {
+        var requested = await RequestDeletionAsync(scope, id, cancellationToken);
+        return await WaitForDeletionAsync(requested.ProjectId, wait, cancellationToken);
+    }
+
+    /// <summary>
+    /// Marks the project as being deleted (journal row <c>ci_project_deletions</c>, audited as <c>project.deletion-requested</c>) and starts the
+    /// deletion in the background. Idempotent: a deletion that is already pending or running is joined (nothing is done twice), a failed one is
+    /// retried. Not tied to <paramref name="cancellationToken"/> once the journal row is written.
+    /// </summary>
+    public async Task<ProjectDeletionStatus> RequestDeletionAsync(AccessScope scope, string id, CancellationToken cancellationToken = default)
+    {
+        if (!scope.IsAdministrator || scope.IsReadOnlyApiKey) throw new AccessDeniedException(ServiceMessages.ProjectDeleteAdminOnly);
+        id = id.Trim().ToLowerInvariant();
+        var actor = await AuditContext.CurrentAsync();
+        var journal = await db.ProjectDeletions.FirstOrDefaultAsync(d => d.ProjectId == id, cancellationToken);
+        if (journal is not null && ProjectDeletionStates.IsUnfinished(journal.State))
+        {
+            var retry = journal.State == ProjectDeletionStates.Failed;
+            if (retry)
+            {
+                journal.State = ProjectDeletionStates.Pending;
+                journal.Error = null;
+                await db.SaveChangesAsync(CancellationToken.None);
+            }
+            await audit.WriteAsync(new AuditEvent
+            {
+                Actor = scope.DisplayName, ActorId = scope.UserId, Action = "project.deletion-requested", Target = id,
+                Details = retry
+                    ? $"Retry of the failed deletion of project '{journal.ProjectName}' (attempts so far: {journal.Attempts})."
+                    : $"The deletion of project '{journal.ProjectName}' requested by {journal.RequestedBy} at {journal.RequestedAt:u} is still running; this request joined it.",
+            }, CancellationToken.None);
+            Schedule(id);
+            return ProjectDeletionStatus.From(journal);
+        }
+        var project = await db.Projects.AsNoTracking().FirstOrDefaultAsync(p => p.Id == id, cancellationToken)
+            ?? throw new NotFoundException(ServiceMessages.Format(ServiceMessages.ProjectNotFound, id));
+        if (journal is null)
+        {
+            journal = new ProjectDeletion { ProjectId = id };
+            db.ProjectDeletions.Add(journal);
+        }
+        journal.ProjectName = project.Name;
+        journal.State = ProjectDeletionStates.Pending;
+        journal.RequestedAt = DateTimeOffset.UtcNow;
+        journal.RequestedBy = scope.DisplayName;
+        journal.RequestedById = scope.UserId == "local" ? null : scope.UserId;
+        journal.RequestedChannel = actor?.Channel;
+        journal.RequestedCredential = actor?.Credential;
+        journal.Attempts = 0;
+        journal.StartedAt = journal.CompletedAt = null;
+        journal.Error = journal.Summary = null;
+        try
+        {
+            // From here on the deletion no longer depends on the caller: the journal row is the commitment to finish it.
+            await db.SaveChangesAsync(CancellationToken.None);
+        }
+        catch (DbUpdateException)
+        {
+            // Another request marked the project at the same moment: join it.
+            db.ProjectDeletions.Entry(journal).State = EntityState.Detached;
+            var current = await db.ProjectDeletions.AsNoTracking().FirstOrDefaultAsync(d => d.ProjectId == id, CancellationToken.None)
+                          ?? throw new NotFoundException(ServiceMessages.Format(ServiceMessages.ProjectNotFound, id));
+            Schedule(id);
+            return ProjectDeletionStatus.From(current);
+        }
+        await audit.WriteAsync(new AuditEvent
+        {
+            Actor = scope.DisplayName, ActorId = scope.UserId, Action = "project.deletion-requested", Target = id,
+            Details = $"Project '{project.Name}' is being deleted: indexing is cancelled, its databases are removed, then the project. " +
+                      "Original source files are untouched.",
+        }, CancellationToken.None);
+        logger.LogInformation("Deletion of project {ProjectId} requested by {Actor}", id, scope.DisplayName);
+        Schedule(id);
+        return ProjectDeletionStatus.From(journal);
+    }
+
+    /// <summary>The deletion state of a project (null when it was never deleted); administrators only.</summary>
+    public async Task<ProjectDeletionStatus?> GetDeletionAsync(AccessScope scope, string id, CancellationToken cancellationToken = default)
+    {
+        if (!scope.IsAdministrator) throw new AccessDeniedException(ServiceMessages.ProjectDeleteAdminOnly);
+        id = id.Trim().ToLowerInvariant();
+        var row = await db.ProjectDeletions.AsNoTracking().FirstOrDefaultAsync(d => d.ProjectId == id, cancellationToken);
+        return row is null ? null : ProjectDeletionStatus.From(row);
+    }
+
+    /// <summary>Deletions that have not finished (pending, running or failed), oldest first; administrators only.</summary>
+    public async Task<IReadOnlyList<ProjectDeletionStatus>> ListUnfinishedDeletionsAsync(AccessScope scope, CancellationToken cancellationToken = default)
+    {
+        if (!scope.IsAdministrator) throw new AccessDeniedException(ServiceMessages.ProjectDeleteAdminOnly);
+        var rows = await db.ProjectDeletions.AsNoTracking().Where(d => ProjectDeletionStates.Unfinished.Contains(d.State)).ToListAsync(cancellationToken);
+        return rows.OrderBy(r => r.RequestedAt).Select(ProjectDeletionStatus.From).ToList();
+    }
+
+    /// <summary>Waits until the deletion finished or failed (at most <paramref name="wait"/>; the token only stops waiting) and returns its state.</summary>
+    public async Task<ProjectDeletionStatus> WaitForDeletionAsync(string id, TimeSpan wait, CancellationToken cancellationToken = default)
+    {
+        if (deletionQueue is null) await RunDeletionAsync(id, CancellationToken.None);
+        else await deletionQueue.WaitAsync(id, wait, cancellationToken);
+        var row = await db.ProjectDeletions.AsNoTracking().FirstOrDefaultAsync(d => d.ProjectId == id, CancellationToken.None)
+                  ?? throw new NotFoundException(ServiceMessages.Format(ServiceMessages.ProjectNotFound, id));
+        return ProjectDeletionStatus.From(row);
+    }
+
+    /// <summary>Starts every deletion that has not finished (after a restart): called once at startup.</summary>
+    public async Task<int> ResumeDeletionsAsync(CancellationToken cancellationToken = default)
+    {
+        var ids = await db.ProjectDeletions.AsNoTracking().Where(d => d.State == ProjectDeletionStates.Pending || d.State == ProjectDeletionStates.Running
+                || d.State == ProjectDeletionStates.Failed)
+            .Select(d => d.ProjectId).ToListAsync(cancellationToken);
+        foreach (var id in ids)
+        {
+            logger.LogWarning("Resuming the unfinished deletion of project {ProjectId}", id);
+            usage?.Count(ProjectDeletionUsage.Category, ProjectDeletionUsage.Resumed);
+            Schedule(id);
+        }
+        return ids.Count;
+    }
+
+    private void Schedule(string id)
+    {
+        // Without a queue (a host that runs the deletion itself) WaitForDeletionAsync runs it.
+        deletionQueue?.Schedule(id);
+    }
+
+    /// <summary>
+    /// The deletion steps (background, one at a time per project; resumable: every step is idempotent). 1. cancel queued runs and cancel and
+    /// await the running run; 2. retire the project's databases and remove them (files and PostgreSQL databases), and its rows in the shared
+    /// tables; 3. remove the project, its links and its grants, permissions, runs and diagnostics; 4. record the outcome: one
+    /// <c>project.deleted</c> audit entry (success or failure with its reason). <paramref name="cancellationToken"/> is the host's stop.
+    /// </summary>
+    public async Task RunDeletionAsync(string id, CancellationToken cancellationToken)
+    {
+        var journal = await db.ProjectDeletions.FirstOrDefaultAsync(d => d.ProjectId == id, cancellationToken);
+        if (journal is null || journal.State == ProjectDeletionStates.Completed) return;
+        var resumed = journal.Attempts > 0;
+        journal.State = ProjectDeletionStates.Running;
+        journal.Attempts++;
+        journal.StartedAt = DateTimeOffset.UtcNow;
+        journal.Error = null;
+        await db.SaveChangesAsync(cancellationToken);
+        var project = await db.Projects.Include(p => p.Folders).Include(p => p.Links).AsSplitQuery().FirstOrDefaultAsync(p => p.Id == id, cancellationToken);
+        var participants = deletionParticipants?.ToList() ?? [];
+        try
+        {
+            // 1. No run may write into a database that is about to be removed.
+            foreach (var participant in participants) await participant.OnProjectDeletingAsync(id, cancellationToken);
+            // 2. The project's own databases (retired first, so nothing routes to them, then removed), then its rows in the shared tables
+            //    (projects without an own database, and copies left there by a database change).
+            var removal = storageProvisioner is null ? ProjectStorageRemoval.None : await storageProvisioner.RemoveProjectStorageAsync(id, cancellationToken);
+            await index.DeleteProjectAsync(id, cancellationToken);
+            // 3. The project last: until here it stays hidden but present, so an interrupted deletion knows what to resume.
+            var inbound = await db.ProjectLinks.Where(l => l.LinkedProjectId == id).ToListAsync(cancellationToken);
+            db.ProjectLinks.RemoveRange(inbound);
+            if (project is not null) db.Projects.Remove(project);
+            await db.SaveChangesAsync(cancellationToken);
+            // Permissions, API-key project scopes, runs and diagnostics (the audit log is kept).
+            foreach (var participant in participants) await participant.OnProjectDeletedAsync(id, cancellationToken);
+
+            journal.State = ProjectDeletionStates.Completed;
+            journal.CompletedAt = DateTimeOffset.UtcNow;
+            journal.Summary = Clip($"databases removed: {removal.Describe()}; folders: {project?.Folders.Count ?? 0}; inbound links removed: {inbound.Count}", 4000);
+            await db.SaveChangesAsync(CancellationToken.None);
+            await audit.WriteAsync(new AuditEvent
+            {
+                Actor = journal.RequestedBy, ActorId = journal.RequestedById, Channel = journal.RequestedChannel, Credential = journal.RequestedCredential,
+                Action = "project.deleted", Target = id,
+                Details = Clip($"Project '{journal.ProjectName}': active → deleted ({journal.Summary}; requested {journal.RequestedAt:u}, attempt {journal.Attempts}" +
+                               (resumed ? ", resumed" : "") + "). Original source files are untouched.", 4000),
+            }, CancellationToken.None);
+            usage?.Count(ProjectDeletionUsage.Category, resumed ? ProjectDeletionUsage.CompletedAfterResume : ProjectDeletionUsage.Completed);
+            logger.LogInformation("Project {ProjectId} deleted ({Summary})", id, journal.Summary);
+            await events.PublishAsync(new ProjectChanged(id, "deleted"), CancellationToken.None);
+        }
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+        {
+            // The host stops: the journal stays "running" and the deletion is resumed at the next start.
+            throw;
+        }
+        catch (Exception ex)
+        {
+            var reason = SafeErrors.MessageFor(ex);
+            logger.LogError(ex, "Deleting project {ProjectId} failed (attempt {Attempt})", id, journal.Attempts);
+            // Nothing half-done of the failed step may be saved with the failure record.
+            Microsoft.EntityFrameworkCore.Infrastructure.AccessorExtensions.GetService<Microsoft.EntityFrameworkCore.Infrastructure.ICurrentDbContext>(db.Projects)
+                .Context.ChangeTracker.Clear();
+            var failed = await db.ProjectDeletions.FirstAsync(d => d.ProjectId == id, CancellationToken.None);
+            failed.State = ProjectDeletionStates.Failed;
+            failed.Error = Clip(reason, 2000);
+            await db.SaveChangesAsync(CancellationToken.None);
+            await audit.WriteAsync(new AuditEvent
+            {
+                Actor = failed.RequestedBy, ActorId = failed.RequestedById, Channel = failed.RequestedChannel, Credential = failed.RequestedCredential,
+                Action = "project.deleted", Target = id, Success = false,
+                Details = Clip($"Project '{failed.ProjectName}' could not be deleted (attempt {failed.Attempts}): {reason} It stays hidden and is retried at the next " +
+                               "start or when it is deleted again.", 4000),
+            }, CancellationToken.None);
+            usage?.Count(ProjectDeletionUsage.Category, ProjectDeletionUsage.Failed);
+        }
+    }
+
+    /// <summary>True while the project is being deleted (it is hidden, cannot be changed or indexed, and its id cannot be reused).</summary>
+    public Task<bool> IsBeingDeletedAsync(string id, CancellationToken cancellationToken = default) =>
+        db.ProjectDeletions.AnyAsync(d => d.ProjectId == id && d.State != ProjectDeletionStates.Completed, cancellationToken);
+
+    private static string Clip(string value, int max) => value.Length <= max ? value : value[..(max - 1)] + "…";
 
     /// <summary>Projects linked from <paramref name="projectId"/> (outgoing) that the caller may read.</summary>
     public async Task<IReadOnlyList<string>> GetLinkedProjectIdsAsync(AccessScope scope, string projectId, CancellationToken cancellationToken = default)

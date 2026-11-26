@@ -409,6 +409,12 @@ public static partial class ApiParameterCatalog
         },
         new()
         {
+            Name = "wait", Routes = ["api/v1/manage/projects/{id}"],
+            Description = "Seconds the request waits for the deletion (it runs in the background either way): 204 when it finished, 202 with its status otherwise.",
+            Default = "10", Minimum = 0, Maximum = 60, Examples = [new("default", "Wait up to 10 seconds", 10), new("now", "Return at once (202)", 0)],
+        },
+        new()
+        {
             Name = "storage", Description = "Database of the new project (default: the installation default under Administration > Database connections).", Closed = true,
             Aliases = ["postgres", "pgsql"],
             Values =

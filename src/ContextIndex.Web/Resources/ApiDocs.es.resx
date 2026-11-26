@@ -187,7 +187,6 @@
   <data name="Defaults_stored_secrets_are_9ecc6314" xml:space="preserve"><value>Valores predeterminados (los secretos almacenados se conservan)</value></data>
   <data name="Delete_a_client_and_34295bac" xml:space="preserve"><value>Eliminar un cliente y revocar sus consentimientos y tokens.</value></data>
   <data name="Delete_a_conversation_with_432e2dcb" xml:space="preserve"><value>Eliminar una conversación con todos sus mensajes.</value></data>
-  <data name="Delete_a_project_and_1d03872e" xml:space="preserve"><value>Eliminar un proyecto y sus datos de índice (los archivos de origen nunca se modifican).</value></data>
   <data name="Delete_a_reference_query_6f853ec2" xml:space="preserve"><value>Eliminar una consulta de referencia.</value></data>
   <data name="Delete_all_conversations_of_4b22d95b" xml:space="preserve"><value>Eliminar todas las conversaciones del autor de la llamada.</value></data>
   <data name="Delete_the_files_of_27a3095c" xml:space="preserve"><value>Eliminar los archivos de un modelo de embeddings integrado instalado (auditado). Los vectores almacenados se conservan hasta que el mantenimiento elimina los que no se usan.</value></data>
@@ -1174,4 +1173,16 @@ servidor y se responden con un **500** genérico.</value></data>
   <data name="feature_structure_or_infrastructure_364e5631" xml:space="preserve"><value>feature, structure o infrastructure.</value></data>
   <data name="succeeded_completed_with_errors_09001f78" xml:space="preserve"><value>succeeded, completed-with-errors, failed, cancelled o interrupted.</value></data>
   <data name="ui_api_mcp_or_c675e1e9" xml:space="preserve"><value>ui, api, mcp o chat.</value></data>
+  <data name="Delete_a_project_its_3a5f9178" xml:space="preserve"><value>Eliminar un proyecto, sus bases de datos y sus datos de índice (los archivos de código fuente nunca se tocan).</value></data>
+  <data name="Each_removal_is_audited_394e4e2c" xml:space="preserve"><value>Cada eliminación queda auditada (project.storage.orphan-removed, anterior → nuevo). Las filas cuyo archivo ya no existe se cierran; los archivos y las bases de datos se quitan. La eliminación no depende de la solicitud: termina aunque el cliente se desconecte.</value></data>
+  <data name="Leftovers_of_project_deletions_cdd48f59" xml:space="preserve"><value>Restos de eliminaciones de proyectos: eliminaciones sin terminar, filas de base de datos sin proyecto y archivos de bases de datos de proyecto o bases de datos PostgreSQL de esta instalación sin fila.</value></data>
+  <data name="Only_names_this_installation_06f03586" xml:space="preserve"><value>Solo se muestran los nombres que genera esta instalación (el hash del nombre incluye el id de la instalación); otros archivos y bases de datos nunca se muestran ni se tocan (unrecognized cuenta los parecidos). Solo lectura.</value></data>
+  <data name="Remove_leftover_project_databases_90da6ade" xml:space="preserve"><value>Quitar bases de datos de proyecto huérfanas (claves de GET /orphans, o all=true) tras la confirmación escrita REMOVE.</value></data>
+  <data name="The_deletion_runs_in_73779d1c" xml:space="preserve"><value>La eliminación se ejecuta en segundo plano y la solicitud nunca la detiene: cancela las indexaciones del proyecto, quita sus bases de datos (archivos SQLite, bases de datos PostgreSQL) y después el proyecto. La solicitud espera hasta wait segundos (10 por defecto, 0-60): 204 cuando el proyecto ya no existe, 202 con el estado de la eliminación (Location: GET .../deletion) mientras se ejecuta, 409 con el código project-deletion-failed si ha fallado (repita el DELETE para reintentarlo). Repetir la solicitud durante la eliminación se une a ella; nada se hace dos veces. Auditada como project.deletion-requested y, al terminar, project.deleted.</value></data>
+  <data name="The_state_of_a_476c5b6c" xml:space="preserve"><value>El estado de una eliminación de proyecto: pending, running, failed (con el motivo) o completed.</value></data>
+  <data name="Remove_every_listed_leftover_5bb7de41" xml:space="preserve"><value>Quitar todos los restos mostrados</value></data>
+  <data name="Remove_two_listed_leftovers_346462d3" xml:space="preserve"><value>Quitar dos restos mostrados</value></data>
+  <data name="Return_at_once_202_6998fc0b" xml:space="preserve"><value>Volver de inmediato (202)</value></data>
+  <data name="Seconds_the_request_waits_5434b019" xml:space="preserve"><value>Segundos que la solicitud espera a la eliminación (se ejecuta en segundo plano en cualquier caso): 204 si ha terminado; si no, 202 con su estado.</value></data>
+  <data name="Wait_up_to_10_e0271279" xml:space="preserve"><value>Esperar hasta 10 segundos</value></data>
 </root>

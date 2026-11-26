@@ -18,7 +18,8 @@ Hinweise zum Lesen dieser Seite und der `curl`-Beispiele: [API-Referenz](../refe
 | [`POST /api/v1/manage/projects`](#post-manage-projects) | Ein Projekt und seine Wissensdatenbank anlegen. | Administrator |
 | [`GET /api/v1/manage/projects/{id}`](#get-manage-projects-id) | Eine Projektkonfiguration (Ordnerpfade nur, wenn der Aufrufer das Projekt verwalten darf); die Location eines erstellten Projekts. | Sitzung |
 | [`PUT /api/v1/manage/projects/{id}`](#put-manage-projects-id) | Ein Projekt aktualisieren (Einstellungen, Ordner, Verknüpfungen). | Sitzung |
-| [`DELETE /api/v1/manage/projects/{id}`](#delete-manage-projects-id) | Ein Projekt und seine Indexdaten löschen (Quelldateien werden nie angetastet). | Administrator |
+| [`DELETE /api/v1/manage/projects/{id}`](#delete-manage-projects-id) | Ein Projekt, seine Datenbanken und seine Indexdaten löschen (Quelldateien werden nie angetastet). | Administrator |
+| [`GET /api/v1/manage/projects/{id}/deletion`](#get-manage-projects-id-deletion) | Der Zustand einer Projektlöschung: pending, running, failed (mit dem Grund) oder completed. | Administrator |
 | [`POST /api/v1/manage/projects/{id}/index`](#post-manage-projects-id-index) | Einen Indizierungslauf einreihen. | Sitzung |
 | [`GET /api/v1/manage/projects/{id}/git`](#get-manage-projects-id-git) | Git-Branch, Commit, Worktrees und nicht committete Änderungen der Projektordner. | Sitzung |
 
@@ -251,7 +252,9 @@ curl -X PUT \
 
 ## `DELETE /api/v1/manage/projects/{id}` {#delete-manage-projects-id}
 
-Ein Projekt und seine Indexdaten löschen (Quelldateien werden nie angetastet).
+Ein Projekt, seine Datenbanken und seine Indexdaten löschen (Quelldateien werden nie angetastet).
+
+Die Löschung läuft im Hintergrund und wird nie durch die Anfrage beendet: Sie bricht die Indexierungsläufe des Projekts ab, entfernt seine Datenbanken (SQLite-Dateien, PostgreSQL-Datenbanken) und danach das Projekt. Die Anfrage wartet bis zu wait Sekunden (Standard 10, 0-60): 204, wenn das Projekt weg ist, 202 mit dem Status der Löschung (Location: GET .../deletion), solange sie läuft, 409 mit dem Code project-deletion-failed, wenn sie fehlgeschlagen ist (wiederhole das DELETE für einen neuen Versuch). Eine Wiederholung der Anfrage während der Löschung schliesst sich ihr an; nichts wird doppelt ausgeführt. Protokolliert als project.deletion-requested und, wenn sie endet, project.deleted.
 
 | | |
 |---|---|
@@ -265,17 +268,20 @@ Ein Projekt und seine Indexdaten löschen (Quelldateien werden nie angetastet).
 | Name | Ort | Typ | Erforderlich | Standardwert | Beschreibung |
 |---|---|---|---|---|---|
 | `id` | Pfad | Zeichenfolge | ja |  | Projekt-ID (Slug in Kleinbuchstaben). |
+| `wait` | Abfrage | Ganzzahl (int32) | nein | `10` | Sekunden, die die Anfrage auf die Löschung wartet (sie läuft so oder so im Hintergrund): 204, wenn sie abgeschlossen ist, sonst 202 mit ihrem Status.<br/>Bereich: 0 bis 60. |
 | `X-Requested-With` | Header | Zeichenfolge, einer der Werte `ContextIndex` | ja | `ContextIndex` | CSRF-Schutz der Browser-Sitzung: Zustandsändernde Anfragen müssen genau diesen Header mit diesem Wert senden (hier vorausgefüllt). |
 
 **Antworten**
 
 | Status | Bedeutung | Inhalt |
 |---|---|---|
+| `202` | Akzeptiert | `application/json`: [`ProjectDeletionStatus`](#schema-projectdeletionstatus) |
 | `204` | Kein Inhalt | Kein Inhalt |
 | `400` | Ungültige Anfrage | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `401` | Nicht autorisiert | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `403` | Verboten | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `404` | Nicht gefunden | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `409` | Konflikt | `application/problem+json`: [Problemdetails](../errors#the-format) |
 | `429` | Zu viele Anfragen | `application/problem+json`: [Problemdetails](../errors#the-format) |
 
 **Beispiel**
@@ -285,6 +291,40 @@ curl -X DELETE \
   -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   -H "X-Requested-With: ContextIndex" \
   "http://127.0.0.1:5184/api/v1/manage/projects/shop-backend"
+```
+
+## `GET /api/v1/manage/projects/{id}/deletion` {#get-manage-projects-id-deletion}
+
+Der Zustand einer Projektlöschung: pending, running, failed (mit dem Grund) oder completed.
+
+| | |
+|---|---|
+| Zugriff | Administrator: die Administratorrolle (Browser-Sitzung oder ein API-Schlüssel eines Administrators mit dem Scope `admin`). |
+| Authentifizierung | API-Schlüssel in `X-Api-Key`; `Authorization: Bearer` mit einem API-Schlüssel (`cix_…`) oder einem OAuth-Zugriffstoken (Scope `contextindex.read`); Browsersitzung (Cookie `ContextIndex.Auth`); API-Schlüssel benötigen den Scope `admin`; OAuth-Zugriffstoken erhalten `403` |
+| Ratenlimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
+
+**Parameter**
+
+| Name | Ort | Typ | Erforderlich | Standardwert | Beschreibung |
+|---|---|---|---|---|---|
+| `id` | Pfad | Zeichenfolge | ja |  | Projekt-ID (Slug in Kleinbuchstaben). |
+
+**Antworten**
+
+| Status | Bedeutung | Inhalt |
+|---|---|---|
+| `200` | OK | `application/json`: [`ProjectDeletionStatus`](#schema-projectdeletionstatus) |
+| `400` | Ungültige Anfrage | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `401` | Nicht autorisiert | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `403` | Verboten | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `404` | Nicht gefunden | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `429` | Zu viele Anfragen | `application/problem+json`: [Problemdetails](../errors#the-format) |
+
+**Beispiel**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/manage/projects/shop-backend/deletion"
 ```
 
 ## `POST /api/v1/manage/projects/{id}/index` {#post-manage-projects-id-index}
@@ -539,6 +579,22 @@ Typ: einer der Werte `Local`, `Approved`.
 | `updatedAt` | Zeichenfolge (date-time) | nein |  |
 | `folders` | Array von [`SourceFolder`](#schema-sourcefolder) | nein |  |
 | `links` | Array von [`ProjectLink`](#schema-projectlink) | nein |  |
+
+### `ProjectDeletionStatus` {#schema-projectdeletionstatus}
+
+| Eigenschaft | Typ | Erforderlich | Beschreibung |
+|---|---|---|---|
+| `projectId` | Zeichenfolge | ja |  |
+| `projectName` | Zeichenfolge | ja |  |
+| `state` | Zeichenfolge | ja |  |
+| `requestedAt` | Zeichenfolge (date-time) | nein |  |
+| `requestedBy` | Zeichenfolge | ja |  |
+| `attempts` | Ganzzahl (int32) | nein |  |
+| `startedAt` | Zeichenfolge (date-time), null zulässig | nein |  |
+| `completedAt` | Zeichenfolge (date-time), null zulässig | nein |  |
+| `error` | Zeichenfolge, null zulässig | nein |  |
+| `summary` | Zeichenfolge, null zulässig | nein |  |
+| `done` | boolesch | nein |  |
 
 ### `ProjectLink` {#schema-projectlink}
 

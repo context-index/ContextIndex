@@ -232,11 +232,42 @@ public static class ApiEndpoints
             .WithDescription("embeddingProfileId selects the project's embedding profile (null: the system default). embeddingModel=<catalog model id> " +
                              "assigns an installed catalog model instead; creating its preset profile (when no profile uses the model) needs an administrator.")
             .Produces<Project>();
-        projects.MapDelete("/{id}", async (HttpContext http, ProjectService service, string id) =>
+        projects.MapDelete("/{id}", async (HttpContext http, ProjectService service, string id, [FromQuery] int? wait) =>
             {
-                await service.DeleteAsync(await http.GetAccessScopeAsync(), id, http.RequestAborted);
-                return Results.NoContent();
-            }).Audited("project.deleted").RequireAuthorization(Policies.Administrator).WithSummary("Delete a project and its index data (source files are never touched).").Produces(StatusCodes.Status204NoContent);
+                var requested = await service.RequestDeletionAsync(await http.GetAccessScopeAsync(), id, http.RequestAborted);
+                ProjectDeletionStatus status;
+                try
+                {
+                    // The deletion runs in the background; the request only waits for it (a client that disconnects or times out stops
+                    // waiting, never the deletion).
+                    status = await service.WaitForDeletionAsync(requested.ProjectId, TimeSpan.FromSeconds(Math.Clamp(wait ?? 10, 0, 60)), http.RequestAborted);
+                }
+                catch (OperationCanceledException) when (http.RequestAborted.IsCancellationRequested)
+                {
+                    return Results.Empty;
+                }
+                return status.State switch
+                {
+                    ProjectDeletionStates.Completed => Results.NoContent(),
+                    ProjectDeletionStates.Failed => Results.Problem(
+                        Core.Text.ServiceMessages.Format(Core.Text.ServiceMessages.ProjectDeletionFailed, status.ProjectId, status.Error ?? ""),
+                        statusCode: StatusCodes.Status409Conflict, title: "Project deletion failed",
+                        extensions: new Dictionary<string, object?> { ["code"] = "project-deletion-failed", ["deletion"] = status }),
+                    _ => Results.Accepted(DeletionLocation(status.ProjectId), status),
+                };
+            }).Audited("project.deleted").RequireAuthorization(Policies.Administrator)
+            .WithSummary("Delete a project, its databases and its index data (source files are never touched).")
+            .WithDescription("The deletion runs in the background and is never stopped by the request: it cancels the project's indexing runs, " +
+                             "removes its databases (SQLite files, PostgreSQL databases), then the project. The request waits up to wait seconds " +
+                             "(default 10, 0-60): 204 when the project is gone, 202 with the deletion status (Location: GET .../deletion) while it " +
+                             "runs, 409 with code project-deletion-failed when it failed (repeat the DELETE to retry). Repeating the request while the " +
+                             "deletion runs joins it; nothing is done twice. Audited as project.deletion-requested and, when it ends, project.deleted.")
+            .Produces(StatusCodes.Status204NoContent).Produces<ProjectDeletionStatus>(StatusCodes.Status202Accepted).ProducesProblem(StatusCodes.Status409Conflict);
+        projects.MapGet("/{id}/deletion", async (HttpContext http, ProjectService service, string id) =>
+                await service.GetDeletionAsync(await http.GetAccessScopeAsync(), id, http.RequestAborted) is { } status
+                    ? Results.Ok(status) : throw new NotFoundException("This project was never deleted."))
+            .RequireAuthorization(Policies.Administrator)
+            .WithSummary("The state of a project deletion: pending, running, failed (with the reason) or completed.").Produces<ProjectDeletionStatus>();
         projects.MapPost("/{id}/index", async (HttpContext http, IIndexingCoordinator coordinator, string id, IndexRequest? request) =>
             {
                 var scope = await http.GetAccessScopeAsync();
@@ -640,6 +671,9 @@ public static class ApiEndpoints
 
     /// <summary>The URL of an indexing run (status, timings, live progress): the Location of every response that queues a run.</summary>
     public static string IndexRunLocation(Guid runId) => $"/api/v1/monitoring/indexing/runs/{runId}";
+
+    /// <summary>The status of a project deletion (Location of a 202 DELETE).</summary>
+    public static string DeletionLocation(string projectId) => $"/api/v1/manage/projects/{Uri.EscapeDataString(projectId)}/deletion";
 
     private static ApiKeyResponse ToResponse(ApiKey k) =>
         new(k.Id, k.Name, k.Prefix, k.OwnerUserId, k.ProjectIds, k.CreatedAt, k.ExpiresAt, k.LastUsedAt, k.RevokedAt, ApiKeyScopes.Normalize(k.Scopes));

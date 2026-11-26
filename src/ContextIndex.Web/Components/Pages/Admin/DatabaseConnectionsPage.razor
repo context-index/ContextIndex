@@ -4,6 +4,7 @@
 @using ContextIndex.Core.Storage
 @using ContextIndex.Infrastructure.Configuration
 @using ContextIndex.Infrastructure.Storage
+@using ContextIndex.Modules.Projects
 @inject ContextIndexOptions Options
 
 <PageTitle>@L["DatabaseConnections"] · ContextIndex</PageTitle>
@@ -137,6 +138,98 @@
                 </DataTable>
             </Section>
 
+            <Section Title="@L["StorageCleanup"]" Description="@L["StorageCleanupHint"]" data-testid="storage-cleanup" data-ui-id="admin.database-connections.storage-cleanup">
+                <Actions>
+                    <Button Variant="ButtonVariant.Secondary" Icon="@Icons.Refresh" OnClick="LoadCleanupAsync" Loading="loadingCleanup"
+                            data-testid="storage-cleanup-refresh" data-ui-id="admin.database-connections.storage-cleanup.refresh">@L["Refresh"]</Button>
+                </Actions>
+                <ChildContent>
+                    @if (cleanup is null)
+                    {
+                        <Skeleton Lines="2" Height="16" />
+                    }
+                    else
+                    {
+                        @if (cleanup.UnfinishedDeletions.Count == 0 && cleanup.Orphans.Count == 0)
+                        {
+                            <p class="ci-muted" data-testid="storage-cleanup-empty" data-ui-id="admin.database-connections.storage-cleanup.empty">@L["StorageCleanupNothing"]</p>
+                        }
+                        @if (cleanup.UnfinishedDeletions.Count > 0)
+                        {
+                            <div class="ci-stack ci-stack-xs" data-testid="storage-cleanup-deletions" data-ui-id="admin.database-connections.storage-cleanup.deletions">
+                                <h3 class="ci-h4">@L["UnfinishedDeletions"]</h3>
+                                <DataTable Items="cleanup.UnfinishedDeletions" Caption="@L["UnfinishedDeletions"]" MinWidth="320px" Key="d => d.ProjectId">
+                                    <HeaderContent>
+                                        <th scope="col">@L["Project"]</th>
+                                        <th scope="col">@L["Status"]</th>
+                                        <th scope="col" class="ci-col-md">@L["DeletionRequested"]</th>
+                                        <th scope="col"><span class="visually-hidden">@L["Actions"]</span></th>
+                                    </HeaderContent>
+                                    <RowTemplate>
+                                        <td>
+                                            <span class="ci-cell-title">@context.ProjectName</span>
+                                            <div class="ci-cell-sub ci-mono">@context.ProjectId</div>
+                                            @if (context.Error is { } error)
+                                            {
+                                                <div class="ci-cell-sub ci-danger-text">@L.Localize(error)</div>
+                                            }
+                                        </td>
+                                        <td><Badge Tone="@(context.State == ProjectDeletionStates.Failed ? Tone.Error : Tone.Neutral)">@DeletionStateLabel(context.State)</Badge></td>
+                                        <td class="ci-col-md ci-muted">@L["DeletionRequestedBy", context.RequestedBy, Ui.Relative(L, context.RequestedAt)]</td>
+                                        <td class="ci-actions">
+                                            @if (context.State == ProjectDeletionStates.Failed)
+                                            {
+                                                <Button Size="ControlSize.Small" Variant="ButtonVariant.Secondary" Icon="@Icons.Refresh" OnClick="() => RetryDeletionAsync(context)"
+                                                        data-testid="storage-cleanup-retry" data-ui-id="admin.database-connections.storage-cleanup.deletions.retry"
+                                                        data-ui-key="@context.ProjectId">@L["RetryDeletion"]</Button>
+                                            }
+                                        </td>
+                                    </RowTemplate>
+                                </DataTable>
+                            </div>
+                        }
+                        @if (cleanup.Orphans.Count > 0)
+                        {
+                            <div class="ci-stack ci-stack-xs" data-testid="storage-cleanup-orphans" data-ui-id="admin.database-connections.storage-cleanup.orphans">
+                                <h3 class="ci-h4">@L["OrphanedDatabases"]</h3>
+                                <p class="ci-help">@L["OrphanedDatabasesHint"]</p>
+                                <DataTable Items="cleanup.Orphans" Caption="@L["OrphanedDatabases"]" MinWidth="320px" Key="o => o.Key">
+                                    <HeaderContent>
+                                        <th scope="col">@L["DatabaseLocation"]</th>
+                                        <th scope="col" class="ci-col-md">@L["Project"]</th>
+                                        <th scope="col" class="ci-col-lg">@L["OrphanReason"]</th>
+                                        <th scope="col" class="ci-num">@L["Size"]</th>
+                                    </HeaderContent>
+                                    <RowTemplate>
+                                        <td>
+                                            <Checkbox Label="@context.Location" Value="@selectedOrphans.Contains(context.Key)" ValueChanged="(bool on) => ToggleOrphan(context.Key, on)"
+                                                      data-testid="storage-cleanup-select" data-ui-id="admin.database-connections.storage-cleanup.orphans.select" data-ui-key="@context.Key" />
+                                            <div class="ci-cluster"><StorageBadge Storage="@context.Provider" /></div>
+                                            <div class="ci-cell-sub ci-merge-lg">@OrphanReason(context)</div>
+                                        </td>
+                                        <td class="ci-col-md ci-mono">@(context.ProjectId ?? "–")</td>
+                                        <td class="ci-col-lg ci-muted">@OrphanReason(context)</td>
+                                        <td class="ci-num ci-nowrap">@(context.SizeBytes is { } size ? Ui.Bytes(size) : "–")</td>
+                                    </RowTemplate>
+                                </DataTable>
+                                <div class="ci-cluster">
+                                    <Button Variant="ButtonVariant.Danger" Icon="@Icons.Trash" OnClick="RemoveOrphansAsync" Loading="removingOrphans" Disabled="@(selectedOrphans.Count == 0)"
+                                            data-testid="storage-cleanup-remove" data-ui-id="admin.database-connections.storage-cleanup.orphans.remove">@L["RemoveSelectedOrphans", selectedOrphans.Count]</Button>
+                                </div>
+                            </div>
+                        }
+                        @if (cleanup.Unrecognized > 0)
+                        {
+                            <p class="ci-help" data-testid="storage-cleanup-unrecognized" data-ui-id="admin.database-connections.storage-cleanup.unrecognized">@L["OrphansUnrecognized", cleanup.Unrecognized]</p>
+                        }
+                        @foreach (var warning in cleanup.Warnings)
+                        {
+                            <Callout Tone="Tone.Warning">@L.Localize(warning)</Callout>
+                        }
+                    }
+                </ChildContent>
+            </Section>
+
             <DatabaseConnectionUsage Report="connections" @bind-Processes="processes" Loading="loadingConnections" OnRefresh="LoadConnectionsAsync" />
         </div>
 
@@ -193,11 +286,81 @@
     private int processes = ContextIndex.Api.DatabaseConnectionsResponse.DefaultProcesses;
     private bool loadingConnections;
 
+    private StorageCleanupReport? cleanup;
+    private readonly HashSet<string> selectedOrphans = new(StringComparer.Ordinal);
+    private bool loadingCleanup;
+    private bool removingOrphans;
+
     protected override async Task OnInitializedAsync()
     {
         await LoadAsync();
+        await LoadCleanupAsync();
         await LoadConnectionsAsync();
     }
+
+    /// <summary>Unfinished project deletions and leftover project databases (read separately: a slow PostgreSQL server never blocks the form).</summary>
+    private async Task LoadCleanupAsync()
+    {
+        loadingCleanup = true;
+        await TryAsync(async () =>
+        {
+            cleanup = await QueryAdminAsync((sp, scope, ct) => sp.Get<ProjectStorageCleanupService>().ListAsync(scope, ct));
+            selectedOrphans.IntersectWith(cleanup.Orphans.Select(o => o.Key));
+        });
+        loadingCleanup = false;
+    }
+
+    private void ToggleOrphan(string key, bool on)
+    {
+        if (on) selectedOrphans.Add(key);
+        else selectedOrphans.Remove(key);
+    }
+
+    private async Task RemoveOrphansAsync()
+    {
+        if (cleanup is null || selectedOrphans.Count == 0) return;
+        var chosen = cleanup.Orphans.Where(o => selectedOrphans.Contains(o.Key)).ToList();
+        var confirmed = await Confirm.AskAsync(new ContextIndex.Web.Components.UI.ConfirmRequest
+        {
+            Title = L["RemoveOrphansTitle"], Message = L["RemoveOrphansConfirm", chosen.Count], ConfirmText = L["RemoveSelectedOrphans", chosen.Count], CancelText = L["Cancel"],
+            Details = @<ul class="ci-list ci-mono ci-small">@foreach (var orphan in chosen) { <li>@orphan.Provider @orphan.Location @(orphan.SizeBytes is { } size ? $"({Ui.Bytes(size)})" : "")</li> }</ul>,
+        });
+        if (!confirmed) return;
+        removingOrphans = true;
+        StorageCleanupResult? result = null;
+        var keys = chosen.Select(o => o.Key).ToList();
+        if (await TryAsync(async () => result = await QueryAdminAsync((sp, scope, ct) =>
+                sp.Get<ProjectStorageCleanupService>().RemoveAsync(scope, new StorageCleanupRequest(keys, false, ProjectStorageCleanupService.Confirmation), ct))) && result is not null)
+        {
+            if (result.Failed == 0) Toast.Success(L["OrphansRemoved", result.Removed]);
+            else Toast.Error(L["OrphansRemoveFailed", result.Removed, result.Failed, string.Join("; ", result.Outcomes.Where(o => o.Error is not null).Select(o => $"{o.Location}: {o.Error}"))]);
+            selectedOrphans.Clear();
+            await ExecuteAdminAsync(async (sp, _, ct) => await StorageSelfCheckService.NotifyAsync(sp, await sp.Get<ProjectStorageCleanupService>().InspectAsync(ct),
+                sp.Get<Microsoft.Extensions.Logging.ILogger<ProjectStorageCleanupService>>(), ct));
+        }
+        removingOrphans = false;
+        await LoadCleanupAsync();
+        await LoadAsync();
+    }
+
+    private async Task RetryDeletionAsync(ProjectDeletionStatus deletion)
+    {
+        if (await DeleteProjectAsync(deletion.ProjectId, deletion.ProjectName)) await LoadCleanupAsync();
+    }
+
+    private string DeletionStateLabel(string state) => state switch
+    {
+        ProjectDeletionStates.Failed => L["DeletionFailed"],
+        ProjectDeletionStates.Running => L["DeletionRunning"],
+        _ => L["DeletionPending"],
+    };
+
+    private string OrphanReason(StorageOrphan orphan) => orphan.Kind switch
+    {
+        StorageOrphanKinds.RowWithoutProject => orphan.Exists ? L["OrphanRowWithoutProject"] : L["OrphanRowWithoutFile"],
+        StorageOrphanKinds.DatabaseWithoutRow => L["OrphanDatabaseWithoutRow"],
+        _ => L["OrphanFileWithoutRow"],
+    };
 
     /// <summary>Pools, connections in use and the server limits (read separately: a slow or unreachable server never blocks the form).</summary>
     private async Task LoadConnectionsAsync()

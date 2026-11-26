@@ -188,7 +188,6 @@
   <data name="Defaults_stored_secrets_are_9ecc6314" xml:space="preserve"><value>Defaults (stored secrets are kept)</value></data>
   <data name="Delete_a_client_and_34295bac" xml:space="preserve"><value>Delete a client and revoke its consents and tokens.</value></data>
   <data name="Delete_a_conversation_with_432e2dcb" xml:space="preserve"><value>Delete a conversation with all its messages.</value></data>
-  <data name="Delete_a_project_and_1d03872e" xml:space="preserve"><value>Delete a project and its index data (source files are never touched).</value></data>
   <data name="Delete_a_reference_query_6f853ec2" xml:space="preserve"><value>Delete a reference query.</value></data>
   <data name="Delete_all_conversations_of_4b22d95b" xml:space="preserve"><value>Delete all conversations of the caller.</value></data>
   <data name="Delete_the_files_of_27a3095c" xml:space="preserve"><value>Delete the files of an installed built-in embedding model (audited). Stored vectors are kept until maintenance removes unused ones.</value></data>
@@ -1175,4 +1174,16 @@ server and answered with a generic **500**.</value></data>
   <data name="feature_structure_or_infrastructure_364e5631" xml:space="preserve"><value>feature, structure or infrastructure.</value></data>
   <data name="succeeded_completed_with_errors_09001f78" xml:space="preserve"><value>succeeded, completed-with-errors, failed, cancelled or interrupted.</value></data>
   <data name="ui_api_mcp_or_c675e1e9" xml:space="preserve"><value>ui, api, mcp or chat.</value></data>
+  <data name="Delete_a_project_its_3a5f9178" xml:space="preserve"><value>Delete a project, its databases and its index data (source files are never touched).</value></data>
+  <data name="Each_removal_is_audited_394e4e2c" xml:space="preserve"><value>Each removal is audited (project.storage.orphan-removed, old → new). Rows whose file is gone are closed; files and databases are removed. The removal is not tied to the request: it finishes when the client disconnects.</value></data>
+  <data name="Leftovers_of_project_deletions_cdd48f59" xml:space="preserve"><value>Leftovers of project deletions: unfinished deletions, database rows without a project and project database files or PostgreSQL databases of this installation without a row.</value></data>
+  <data name="Only_names_this_installation_06f03586" xml:space="preserve"><value>Only names this installation generates are listed (the hash in the name includes the installation id); other files and databases are never listed or touched (unrecognized counts look-alikes). Read-only.</value></data>
+  <data name="Remove_leftover_project_databases_90da6ade" xml:space="preserve"><value>Remove leftover project databases (keys from GET /orphans, or all=true) after the typed confirmation REMOVE.</value></data>
+  <data name="The_deletion_runs_in_73779d1c" xml:space="preserve"><value>The deletion runs in the background and is never stopped by the request: it cancels the project's indexing runs, removes its databases (SQLite files, PostgreSQL databases), then the project. The request waits up to wait seconds (default 10, 0-60): 204 when the project is gone, 202 with the deletion status (Location: GET .../deletion) while it runs, 409 with code project-deletion-failed when it failed (repeat the DELETE to retry). Repeating the request while the deletion runs joins it; nothing is done twice. Audited as project.deletion-requested and, when it ends, project.deleted.</value></data>
+  <data name="The_state_of_a_476c5b6c" xml:space="preserve"><value>The state of a project deletion: pending, running, failed (with the reason) or completed.</value></data>
+  <data name="Remove_every_listed_leftover_5bb7de41" xml:space="preserve"><value>Remove every listed leftover</value></data>
+  <data name="Remove_two_listed_leftovers_346462d3" xml:space="preserve"><value>Remove two listed leftovers</value></data>
+  <data name="Return_at_once_202_6998fc0b" xml:space="preserve"><value>Return at once (202)</value></data>
+  <data name="Seconds_the_request_waits_5434b019" xml:space="preserve"><value>Seconds the request waits for the deletion (it runs in the background either way): 204 when it finished, 202 with its status otherwise.</value></data>
+  <data name="Wait_up_to_10_e0271279" xml:space="preserve"><value>Wait up to 10 seconds</value></data>
 </root>

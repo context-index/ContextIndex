@@ -20,6 +20,8 @@ toc_max_heading_level: 2
 | [`PUT /api/v1/admin/storage/defaults`](#put-admin-storage-defaults) | Ορισμός του παρόχου βάσης δεδομένων των νέων έργων (sqlite, postgresql ή shared σε λειτουργία συμβατότητας). | Διαχειριστής |
 | [`GET /api/v1/admin/storage/databases`](#get-admin-storage-databases) | Βάσεις δεδομένων έργων (ενεργές, αποσυρμένες μετά από μετάβαση, αποτυχημένες) με πάροχο, τοποθεσία και υγεία. | Διαχειριστής |
 | [`DELETE /api/v1/admin/storage/databases/{id}`](#delete-admin-storage-databases-id) | Οριστική αφαίρεση μιας αποσυρμένης ή αποτυχημένης βάσης δεδομένων έργου (το confirmProjectName πρέπει να είναι ίσο με το όνομα του έργου). | Διαχειριστής |
+| [`GET /api/v1/admin/storage/orphans`](#get-admin-storage-orphans) | Υπολείμματα διαγραφών έργων: μη ολοκληρωμένες διαγραφές, εγγραφές βάσεων δεδομένων χωρίς έργο και αρχεία βάσεων δεδομένων έργων ή βάσεις δεδομένων PostgreSQL αυτής της εγκατάστασης χωρίς εγγραφή. | Διαχειριστής |
+| [`POST /api/v1/admin/storage/orphans/remove`](#post-admin-storage-orphans-remove) | Αφαίρεση ορφανών βάσεων δεδομένων έργων (κλειδιά από GET /orphans ή all=true) μετά την πληκτρολογημένη επιβεβαίωση REMOVE. | Διαχειριστής |
 | [`GET /api/v1/admin/storage/jobs`](#get-admin-storage-jobs) | Μεταβάσεις βάσεων δεδομένων και εργασίες επανευρετηρίασης (οι νεότερες πρώτα). | Διαχειριστής |
 | [`GET /api/v1/admin/storage/jobs/{id}`](#get-admin-storage-jobs-id) | Πρόοδος, αναφορά επικύρωσης και σφάλματα μιας αλλαγής βάσης δεδομένων. | Διαχειριστής |
 | [`GET /api/v1/manage/projects/{projectId}/storage`](#get-manage-projects-projectid-storage) | Πάροχος βάσης δεδομένων, υγεία, μέγεθος, τελευταίος έλεγχος σύνδεσης, κατάσταση ευρετηρίασης και μετάβασης ενός έργου (τοποθεσία: μόνο για διαχειριστές). | Συνεδρία |
@@ -224,6 +226,98 @@ curl -X DELETE \
   -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   -H "X-Requested-With: ContextIndex" \
   "http://127.0.0.1:5184/api/v1/admin/storage/databases/3f9c2a7e-5b1d-4c8e-9a6f-2d7b8e1c4a90"
+```
+
+## `GET /api/v1/admin/storage/orphans` {#get-admin-storage-orphans}
+
+Υπολείμματα διαγραφών έργων: μη ολοκληρωμένες διαγραφές, εγγραφές βάσεων δεδομένων χωρίς έργο και αρχεία βάσεων δεδομένων έργων ή βάσεις δεδομένων PostgreSQL αυτής της εγκατάστασης χωρίς εγγραφή.
+
+Εμφανίζονται μόνο ονόματα που παράγει αυτή η εγκατάσταση (το hash στο όνομα περιλαμβάνει το αναγνωριστικό της εγκατάστασης)· άλλα αρχεία και βάσεις δεδομένων δεν εμφανίζονται και δεν αγγίζονται ποτέ (το unrecognized μετρά τα παρόμοια). Μόνο ανάγνωση.
+
+| | |
+|---|---|
+| Πρόσβαση | Διαχειριστής: ο ρόλος διαχειριστή (συνεδρία προγράμματος περιήγησης ή κλειδί API ενός διαχειριστή με το εύρος `admin`). |
+| Έλεγχος ταυτότητας | Κλειδί API στο `X-Api-Key`· `Authorization: Bearer` με κλειδί API (`cix_…`) ή token πρόσβασης OAuth (εύρος `contextindex.read`)· συνεδρία προγράμματος περιήγησης (cookie `ContextIndex.Auth`)· Τα κλειδιά API απαιτούν το εύρος `admin`· τα tokens πρόσβασης OAuth λαμβάνουν `403` |
+| Όριο ρυθμού αιτημάτων | [API](../versioning#rate-limits): ανά κλειδί API, διαφορετικά ανά χρήστη, διαφορετικά ανά διεύθυνση πελάτη |
+
+**Αποκρίσεις**
+
+| Κατάσταση | Σημασία | Σώμα |
+|---|---|---|
+| `200` | OK | `application/json`: [`StorageCleanupReport`](#schema-storagecleanupreport) |
+| `400` | Μη έγκυρο αίτημα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `401` | Μη εξουσιοδοτημένο | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `403` | Απαγορεύεται | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `404` | Δεν βρέθηκε | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `409` | Σύγκρουση | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `429` | Πάρα πολλά αιτήματα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+
+**Παράδειγμα**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/admin/storage/orphans"
+```
+
+## `POST /api/v1/admin/storage/orphans/remove` {#post-admin-storage-orphans-remove}
+
+Αφαίρεση ορφανών βάσεων δεδομένων έργων (κλειδιά από GET /orphans ή all=true) μετά την πληκτρολογημένη επιβεβαίωση REMOVE.
+
+Κάθε αφαίρεση καταγράφεται (project.storage.orphan-removed, παλιό → νέο). Οι εγγραφές των οποίων το αρχείο έχει χαθεί κλείνουν· τα αρχεία και οι βάσεις δεδομένων αφαιρούνται. Η αφαίρεση δεν εξαρτάται από το αίτημα: ολοκληρώνεται ακόμη κι αν ο πελάτης αποσυνδεθεί.
+
+| | |
+|---|---|
+| Πρόσβαση | Διαχειριστής: ο ρόλος διαχειριστή (συνεδρία προγράμματος περιήγησης ή κλειδί API ενός διαχειριστή με το εύρος `admin`). |
+| Έλεγχος ταυτότητας | Κλειδί API στο `X-Api-Key`· `Authorization: Bearer` με κλειδί API (`cix_…`) ή token πρόσβασης OAuth (εύρος `contextindex.read`)· συνεδρία προγράμματος περιήγησης (cookie `ContextIndex.Auth`)· Τα κλειδιά API απαιτούν το εύρος `admin`· τα tokens πρόσβασης OAuth λαμβάνουν `403` |
+| Κεφαλίδα CSRF | `X-Requested-With: ContextIndex` με τη συνεδρία προγράμματος περιήγησης ([γιατί](../authentication#the-csrf-header)) |
+| Όριο ρυθμού αιτημάτων | [API](../versioning#rate-limits): ανά κλειδί API, διαφορετικά ανά χρήστη, διαφορετικά ανά διεύθυνση πελάτη |
+
+**Παράμετροι**
+
+| Όνομα | Θέση | Τύπος | Υποχρεωτικό | Προεπιλογή | Περιγραφή |
+|---|---|---|---|---|---|
+| `X-Requested-With` | κεφαλίδα | συμβολοσειρά, μία από τις τιμές `ContextIndex` | ναι | `ContextIndex` | Προστασία CSRF της συνεδρίας προγράμματος περιήγησης: τα αιτήματα που αλλάζουν κατάσταση πρέπει να στέλνουν ακριβώς αυτή την κεφαλίδα και αυτή την τιμή (προσυμπληρωμένη εδώ). |
+
+**Σώμα αιτήματος** (υποχρεωτικό)
+
+| Τύπος περιεχομένου | Σχήμα |
+|---|---|
+| `application/json` | [`StorageCleanupRequest`](#schema-storagecleanuprequest) |
+
+Παράδειγμα (Αφαίρεση δύο υπολειμμάτων της λίστας):
+
+```json
+{
+  "keys": [
+    "row:3f9c2a7e-5b1d-4c8e-9a6f-2d7b8e1c4a90",
+    "sqlite:shop-backend-3f2a9c1b.db"
+  ],
+  "all": false,
+  "confirmation": "REMOVE"
+}
+```
+
+**Αποκρίσεις**
+
+| Κατάσταση | Σημασία | Σώμα |
+|---|---|---|
+| `200` | OK | `application/json`: [`StorageCleanupResult`](#schema-storagecleanupresult) |
+| `400` | Μη έγκυρο αίτημα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `401` | Μη εξουσιοδοτημένο | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `403` | Απαγορεύεται | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `404` | Δεν βρέθηκε | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `409` | Σύγκρουση | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `429` | Πάρα πολλά αιτήματα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+
+**Παράδειγμα**
+
+```bash
+curl -X POST \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  -H "X-Requested-With: ContextIndex" \
+  -H "Content-Type: application/json" \
+  -d '{"keys":["row:3f9c2a7e-5b1d-4c8e-9a6f-2d7b8e1c4a90","sqlite:shop-backend-3f2a9c1b.db"],"all":false,"confirmation":"REMOVE"}' \
+  "http://127.0.0.1:5184/api/v1/admin/storage/orphans/remove"
 ```
 
 ## `GET /api/v1/admin/storage/jobs` {#get-admin-storage-jobs}
@@ -715,6 +809,22 @@ curl -X POST \
 | `lastCheckHealthy` | λογική τιμή, με δυνατότητα null | όχι |  |
 | `lastCheckMessage` | συμβολοσειρά, με δυνατότητα null | όχι |  |
 
+### `ProjectDeletionStatus` {#schema-projectdeletionstatus}
+
+| Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
+|---|---|---|---|
+| `projectId` | συμβολοσειρά | ναι |  |
+| `projectName` | συμβολοσειρά | ναι |  |
+| `state` | συμβολοσειρά | ναι |  |
+| `requestedAt` | συμβολοσειρά (date-time) | όχι |  |
+| `requestedBy` | συμβολοσειρά | ναι |  |
+| `attempts` | ακέραιος (int32) | όχι |  |
+| `startedAt` | συμβολοσειρά (date-time), με δυνατότητα null | όχι |  |
+| `completedAt` | συμβολοσειρά (date-time), με δυνατότητα null | όχι |  |
+| `error` | συμβολοσειρά, με δυνατότητα null | όχι |  |
+| `summary` | συμβολοσειρά, με δυνατότητα null | όχι |  |
+| `done` | λογική τιμή | όχι |  |
+
 ### `ProjectStorageDefaults` {#schema-projectstoragedefaults}
 
 | Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
@@ -807,6 +917,41 @@ curl -X POST \
 | `confirmed` | λογική τιμή | όχι |  |
 | `confirmProjectName` | συμβολοσειρά, με δυνατότητα null | όχι |  |
 
+### `StorageCleanupOutcome` {#schema-storagecleanupoutcome}
+
+| Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
+|---|---|---|---|
+| `key` | συμβολοσειρά | ναι |  |
+| `location` | συμβολοσειρά | ναι |  |
+| `outcome` | συμβολοσειρά | ναι |  |
+| `error` | συμβολοσειρά, με δυνατότητα null | ναι |  |
+
+### `StorageCleanupReport` {#schema-storagecleanupreport}
+
+| Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
+|---|---|---|---|
+| `unfinishedDeletions` | πίνακας από [`ProjectDeletionStatus`](#schema-projectdeletionstatus) | ναι |  |
+| `orphans` | πίνακας από [`StorageOrphan`](#schema-storageorphan) | ναι |  |
+| `unrecognized` | ακέραιος (int32) | ναι |  |
+| `warnings` | πίνακας συμβολοσειρών | ναι |  |
+| `checkedAt` | συμβολοσειρά (date-time) | ναι |  |
+
+### `StorageCleanupRequest` {#schema-storagecleanuprequest}
+
+| Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
+|---|---|---|---|
+| `keys` | πίνακας συμβολοσειρών, με δυνατότητα null | ναι |  |
+| `all` | λογική τιμή | ναι |  |
+| `confirmation` | συμβολοσειρά, με δυνατότητα null | ναι |  |
+
+### `StorageCleanupResult` {#schema-storagecleanupresult}
+
+| Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
+|---|---|---|---|
+| `outcomes` | πίνακας από [`StorageCleanupOutcome`](#schema-storagecleanupoutcome) | ναι |  |
+| `removed` | ακέραιος (int32) | όχι |  |
+| `failed` | ακέραιος (int32) | όχι |  |
+
 ### `StorageConfirmationRequest` {#schema-storageconfirmationrequest}
 
 | Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
@@ -845,6 +990,20 @@ curl -X POST \
 ### `StorageLayout` {#schema-storagelayout}
 
 Τύπος: μία από τις τιμές `Shared`, `Dedicated`.
+
+### `StorageOrphan` {#schema-storageorphan}
+
+| Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
+|---|---|---|---|
+| `key` | συμβολοσειρά | ναι |  |
+| `kind` | συμβολοσειρά | ναι |  |
+| `provider` | συμβολοσειρά | ναι |  |
+| `location` | συμβολοσειρά | ναι |  |
+| `projectId` | συμβολοσειρά, με δυνατότητα null | όχι |  |
+| `state` | συμβολοσειρά, με δυνατότητα null | όχι |  |
+| `exists` | λογική τιμή | όχι |  |
+| `sizeBytes` | ακέραιος (int64), με δυνατότητα null | όχι |  |
+| `createdAt` | συμβολοσειρά (date-time), με δυνατότητα null | όχι |  |
 
 ### `StoragePlanRequest` {#schema-storageplanrequest}
 

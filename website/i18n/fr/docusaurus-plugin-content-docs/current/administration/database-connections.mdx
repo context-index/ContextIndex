@@ -134,7 +134,7 @@ Le choix de PostgreSQL déclenche d'abord un test de la connexion. L'assistant d
   alt="La liste des bases de données de projet avec le fournisseur, le statut, le fichier, la date de création et l'état"
 />
 
-<span class="ci-ui">Bases de données actives et bases conservées après un changement ou la suppression d'un projet.</span>
+<span class="ci-ui">Bases de données actives et bases conservées après un changement de base de données.</span>
 
 | Colonne | Contenu |
 |---|---|
@@ -147,6 +147,40 @@ Le choix de PostgreSQL déclenche d'abord un test de la connexion. L'assistant d
 
 En l'absence de projets : <span class="ci-ui">Aucune base de données de projet pour l'instant.</span> Un projet peut être déplacé vers une autre base de données avec *Changer de base de données* sur
 sa page ([Projets](../user-guide/projects)).
+
+## Nettoyage du stockage {#storage-cleanup}
+
+<span class="ci-ui">Restes de suppressions de projets : suppressions inachevées et bases de données de projet sans projet. Seules les bases créées par cette installation sont listées.</span>
+
+La suppression d'un projet s'exécute en arrière-plan sur le serveur : elle annule les indexations du projet, supprime ses bases de
+données (le fichier SQLite avec ses fichiers `-wal`, `-shm` et `.schema.lock`, ou la base PostgreSQL), puis le projet et ses droits.
+Fermer la page, une connexion coupée ou une CLI qui cesse d'attendre ne l'interrompent jamais ; un arrêt du serveur est repris au
+démarrage suivant. Pendant ce temps, le projet est masqué, ne peut être ni modifié ni indexé, et son identifiant ne peut pas servir à
+un nouveau projet. Les bases retirées ne sont conservées qu'après un changement de base de données.
+
+| Partie | Contenu |
+|---|---|
+| <span class="ci-ui">Suppressions inachevées</span> | Projet, état (<span class="ci-ui">En attente</span>, <span class="ci-ui">En cours</span>, <span class="ci-ui">Échec</span> avec la raison), qui l'a demandée et quand. <span class="ci-ui">Relancer la suppression</span> supprime à nouveau le projet. |
+| <span class="ci-ui">Bases de données orphelines</span> | Bases dont le projet n'existe plus (laissées par une suppression interrompue d'une version antérieure) et fichiers SQLite ou bases PostgreSQL de cette installation qu'aucun projet n'utilise. Sélectionnez-les puis choisissez <span class="ci-ui">Supprimer la sélection</span> ; la confirmation liste ce qui est supprimé. Chaque suppression est journalisée (`project.storage.orphan-removed`). |
+
+Un fichier ou une base n'appartient à cette installation que si son nom correspond exactement au nom que ContextIndex génère pour l'un
+de ses projets (le nom contient un hachage de l'identifiant d'installation). Les fichiers d'autres installations ou programmes ne sont
+jamais listés ni supprimés, seulement comptés. Les fichiers écrits au cours des 10 dernières minutes ne sont pas listés (un projet est
+peut-être en cours de création).
+
+À chaque démarrage, le serveur reprend les suppressions inachevées et recherche les restes ; s'il en trouve, les administrateurs
+reçoivent la notification *Des bases de projet orphelines doivent être nettoyées* (`storage.cleanup_needed`), qui se résout d'elle-même
+après le nettoyage.
+
+La même chose en ligne de commande : `contextindex storage orphans` et `contextindex storage orphans-remove <key> … | --all` (mode local
+sur le répertoire de données, ou à distance avec `--server`) ; `contextindex projects deletion <id>` affiche l'état d'une suppression.
+API HTTP : `GET /api/v1/admin/storage/orphans`, `POST /api/v1/admin/storage/orphans/remove`, `GET /api/v1/manage/projects/{id}/deletion`.
+
+| Message | Cause | Solution |
+|---|---|---|
+| <span class="ci-msg">Un ancien projet avec l'identifiant '…' a laissé des bases encore marquées comme actives (…).</span> | Une suppression d'une version antérieure s'est arrêtée en cours de route. | Supprimez les restes ici, puis créez le projet. |
+| <span class="ci-msg">L'identifiant '…' pourra être réutilisé une fois la suppression de l'ancien projet portant cet identifiant terminée.</span> | Le projet portant cet identifiant est encore en cours de suppression. | Patientez, ou relancez une suppression qui a échoué. |
+| <span class="ci-msg">La suppression du projet '…' a échoué : …</span> | Un fichier de base de données est utilisé (par exemple ouvert par un autre programme) ou le serveur PostgreSQL a refusé. | Fermez l'autre programme, puis choisissez <span class="ci-ui">Relancer la suppression</span>. |
 
 ## Connexions {#connections}
 

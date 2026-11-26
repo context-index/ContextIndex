@@ -2079,7 +2079,7 @@
   <data name="PostgresUnavailableText" xml:space="preserve"><value>PostgreSQL no pudo aprovisionar la base de datos del proyecto, por lo que el proyecto no se creó:</value></data>
   <data name="PostgresUnavailableTitle" xml:space="preserve"><value>PostgreSQL no está disponible para este proyecto</value></data>
   <data name="ProjectDatabases" xml:space="preserve"><value>Bases de datos de proyecto</value></data>
-  <data name="ProjectDatabasesHint" xml:space="preserve"><value>Bases de datos activas y bases de datos conservadas tras un cambio o la eliminación de un proyecto.</value></data>
+  <data name="ProjectDatabasesHint" xml:space="preserve"><value>Bases de datos activas y bases de datos conservadas tras un cambio de base de datos.</value></data>
   <data name="ProvisioningProbeConfirm" xml:space="preserve"><value>La prueba crea una base de datos temporal en el servidor y la vuelve a eliminar. ¿Desea continuar?</value></data>
   <data name="ProvisioningUser" xml:space="preserve"><value>Usuario de aprovisionamiento</value></data>
   <data name="ProvisioningUserHint" xml:space="preserve"><value>Necesita CREATEDB; es propietario de las bases de datos de proyecto y de su esquema.</value></data>
@@ -6268,4 +6268,43 @@
   <data name="RunDeviceLabel" xml:space="preserve"><value>Embedding en</value></data>
   <data name="RunDeviceHint" xml:space="preserve"><value>El dispositivo en el que se ejecuta el modelo de embedding de este proyecto y su carga en este momento. La carga es la del propio dispositivo, compartida con todas las ejecuciones y modelos que lo usan; el uso de CPU se mide para todo el proceso de ContextIndex (consulta la línea del servidor arriba).</value></data>
   <data name="RunNoEmbeddingModel" xml:space="preserve"><value>Sin modelo de embedding (solo búsqueda por palabras clave)</value></data>
+  <data name="ProjectDeletionFailedToast" xml:space="preserve"><value>No se ha podido eliminar el proyecto «{0}»: {1} Sigue oculto; vuelva a intentarlo en Administración → Conexiones de base de datos → Limpieza del almacenamiento.</value></data>
+  <data name="ProjectDeletionContinues" xml:space="preserve"><value>El proyecto «{0}» se está eliminando en segundo plano. Ya no aparece en las listas y la eliminación termina en el servidor aunque salga de esta página.</value></data>
+  <data name="StorageCleanup" xml:space="preserve"><value>Limpieza del almacenamiento</value></data>
+  <data name="StorageCleanupHint" xml:space="preserve"><value>Restos de eliminaciones de proyectos: eliminaciones sin terminar y bases de datos de proyecto sin proyecto. Solo se muestran las bases de datos que creó esta instalación.</value></data>
+  <data name="StorageCleanupNothing" xml:space="preserve"><value>No hay nada que limpiar: cada base de datos de proyecto pertenece a un proyecto.</value></data>
+  <data name="UnfinishedDeletions" xml:space="preserve"><value>Eliminaciones sin terminar</value></data>
+  <data name="DeletionRequested" xml:space="preserve"><value>Solicitada</value></data>
+  <data name="DeletionRequestedBy" xml:space="preserve"><value>{0}, {1}</value></data>
+  <data name="RetryDeletion" xml:space="preserve"><value>Reintentar la eliminación</value></data>
+  <data name="DeletionFailed" xml:space="preserve"><value>Fallida</value></data>
+  <data name="DeletionRunning" xml:space="preserve"><value>En curso</value></data>
+  <data name="DeletionPending" xml:space="preserve"><value>En espera</value></data>
+  <data name="OrphanedDatabases" xml:space="preserve"><value>Bases de datos huérfanas</value></data>
+  <data name="OrphanedDatabasesHint" xml:space="preserve"><value>Al quitarlas se eliminan definitivamente los archivos o las bases de datos PostgreSQL. Las carpetas de origen nunca se modifican.</value></data>
+  <data name="OrphanReason" xml:space="preserve"><value>Motivo</value></data>
+  <data name="RemoveSelectedOrphans" xml:space="preserve"><value>Quitar seleccionadas ({0})</value></data>
+  <data name="OrphansUnrecognized" xml:space="preserve"><value>Los archivos o bases de datos que parecen de proyecto pero no los creó esta instalación no se tocan: {0}.</value></data>
+  <data name="RemoveOrphansTitle" xml:space="preserve"><value>Quitar bases de datos huérfanas</value></data>
+  <data name="RemoveOrphansConfirm" xml:space="preserve"><value>¿Quitar definitivamente las bases de datos huérfanas seleccionadas ({0})? No se puede deshacer.</value></data>
+  <data name="OrphansRemoved" xml:space="preserve"><value>Bases de datos huérfanas quitadas: {0}.</value></data>
+  <data name="OrphansRemoveFailed" xml:space="preserve"><value>Quitadas: {0}. No se pudieron quitar: {1} ({2}).</value></data>
+  <data name="OrphanRowWithoutProject" xml:space="preserve"><value>Su proyecto ya no existe (la eliminación se interrumpió).</value></data>
+  <data name="OrphanRowWithoutFile" xml:space="preserve"><value>Su proyecto ya no existe y el archivo ya no está; solo se cierra el registro.</value></data>
+  <data name="OrphanFileWithoutRow" xml:space="preserve"><value>Un archivo de esta instalación que ningún proyecto usa.</value></data>
+  <data name="OrphanDatabaseWithoutRow" xml:space="preserve"><value>Una base de datos PostgreSQL de esta instalación que ningún proyecto usa.</value></data>
+  <data name="NotifyStorageCleanupNeeded" xml:space="preserve"><value>Hay bases de datos de proyecto huérfanas que limpiar</value></data>
+  <data name="NtfTitle_storage_cleanup_needed" xml:space="preserve"><value>Hay bases de datos de proyecto huérfanas que limpiar</value></data>
+  <data name="NtfType_storage_cleanup_needed" xml:space="preserve"><value>Limpieza del almacenamiento necesaria</value></data>
+  <data name="NtfBody_storage_cleanup_needed" xml:space="preserve"><value>Bases de datos de proyecto huérfanas o eliminaciones de proyectos sin terminar: {0} ({1}). Revíselas en Administración → Conexiones de base de datos → Limpieza del almacenamiento.</value></data>
+  <data name="Svc_ProjectBeingDeleted" xml:space="preserve"><value>El proyecto '{0}' se está eliminando.</value></data>
+  <data name="Svc_ProjectIdBeingDeleted" xml:space="preserve"><value>El id '{0}' podrá volver a usarse cuando termine la eliminación del proyecto anterior con este id.</value></data>
+  <data name="Svc_ProjectDeletionFailed" xml:space="preserve"><value>La eliminación del proyecto '{0}' ha fallado: {1} Se reintenta al iniciar el servidor o cuando vuelva a eliminar el proyecto.</value></data>
+  <data name="Svc_ProjectDeletionStorageFailed" xml:space="preserve"><value>No se ha podido quitar la base de datos {0} ({1}).</value></data>
+  <data name="Svc_StorageLeftoverDatabases" xml:space="preserve"><value>Un proyecto anterior con el id '{0}' dejó bases de datos aún marcadas como activas ({1}). Quítelas en Administración → Conexiones de base de datos → Limpieza del almacenamiento y vuelva a crear el proyecto.</value></data>
+  <data name="Svc_StorageCleanupConfirm" xml:space="preserve"><value>Escriba REMOVE para confirmar.</value></data>
+  <data name="Svc_StorageCleanupNothingSelected" xml:space="preserve"><value>Seleccione al menos una entrada para quitar.</value></data>
+  <data name="Svc_StorageCleanupUnknown" xml:space="preserve"><value>'{0}' no es (o ya no es) una base de datos huérfana de esta instalación. Actualice la lista.</value></data>
+  <data name="Svc_StorageCleanupPostgresUnchecked" xml:space="preserve"><value>No se ha podido comprobar el servidor PostgreSQL en busca de bases de datos de proyecto huérfanas; consulte el registro del servidor.</value></data>
+  <data name="Svc_StorageCleanupPostgresPartial" xml:space="preserve"><value>No se han podido comprobar algunas bases de datos de proyecto PostgreSQL; consulte el registro del servidor.</value></data>
 </root>

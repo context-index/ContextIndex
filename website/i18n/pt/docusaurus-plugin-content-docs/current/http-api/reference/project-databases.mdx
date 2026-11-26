@@ -20,6 +20,8 @@ Como ler esta página e os exemplos de `curl`: [Referência da API](../reference
 | [`PUT /api/v1/admin/storage/defaults`](#put-admin-storage-defaults) | Definir o fornecedor de base de dados dos novos projetos (sqlite, postgresql ou shared no modo de compatibilidade). | Administrador |
 | [`GET /api/v1/admin/storage/databases`](#get-admin-storage-databases) | Bases de dados de projeto (ativas, retiradas após uma migração, com falha) com fornecedor, localização e estado. | Administrador |
 | [`DELETE /api/v1/admin/storage/databases/{id}`](#delete-admin-storage-databases-id) | Remover permanentemente uma base de dados de projeto retirada ou com falha (confirmProjectName tem de ser igual ao nome do projeto). | Administrador |
+| [`GET /api/v1/admin/storage/orphans`](#get-admin-storage-orphans) | Restos de eliminações de projetos: eliminações por concluir, linhas de base de dados sem projeto e ficheiros de bases de dados de projetos ou bases de dados PostgreSQL desta instalação sem linha. | Administrador |
+| [`POST /api/v1/admin/storage/orphans/remove`](#post-admin-storage-orphans-remove) | Remover bases de dados de projetos órfãs (chaves de GET /orphans, ou all=true) após a confirmação escrita REMOVE. | Administrador |
 | [`GET /api/v1/admin/storage/jobs`](#get-admin-storage-jobs) | Migrações de bases de dados e tarefas de reindexação (mais recentes primeiro). | Administrador |
 | [`GET /api/v1/admin/storage/jobs/{id}`](#get-admin-storage-jobs-id) | Progresso, relatório de validação e erros de uma alteração da base de dados. | Administrador |
 | [`GET /api/v1/manage/projects/{projectId}/storage`](#get-manage-projects-projectid-storage) | Fornecedor da base de dados, estado, tamanho, última verificação de ligação, estado da indexação e da migração de um projeto (localização: apenas administradores). | Sessão |
@@ -224,6 +226,98 @@ curl -X DELETE \
   -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   -H "X-Requested-With: ContextIndex" \
   "http://127.0.0.1:5184/api/v1/admin/storage/databases/3f9c2a7e-5b1d-4c8e-9a6f-2d7b8e1c4a90"
+```
+
+## `GET /api/v1/admin/storage/orphans` {#get-admin-storage-orphans}
+
+Restos de eliminações de projetos: eliminações por concluir, linhas de base de dados sem projeto e ficheiros de bases de dados de projetos ou bases de dados PostgreSQL desta instalação sem linha.
+
+Só são listados os nomes gerados por esta instalação (o hash no nome inclui o id da instalação); outros ficheiros e bases de dados nunca são listados nem tocados (unrecognized conta os semelhantes). Só leitura.
+
+| | |
+|---|---|
+| Acesso | Administrador: a função de administrador (sessão do navegador, ou uma chave de API de um administrador com o âmbito `admin`). |
+| Autenticação | Chave de API em `X-Api-Key`; `Authorization: Bearer` com uma chave de API (`cix_…`) ou um token de acesso OAuth (âmbito `contextindex.read`); sessão do navegador (cookie `ContextIndex.Auth`); As chaves de API precisam do âmbito `admin`; os tokens de acesso OAuth recebem `403` |
+| Limite de pedidos | [API](../versioning#rate-limits): por chave de API, caso contrário por utilizador, caso contrário por endereço do cliente |
+
+**Respostas**
+
+| Estado | Significado | Corpo |
+|---|---|---|
+| `200` | OK | `application/json`: [`StorageCleanupReport`](#schema-storagecleanupreport) |
+| `400` | Pedido inválido | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `401` | Não autorizado | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `403` | Proibido | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `404` | Não encontrado | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `409` | Conflito | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `429` | Demasiados pedidos | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+
+**Exemplo**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/admin/storage/orphans"
+```
+
+## `POST /api/v1/admin/storage/orphans/remove` {#post-admin-storage-orphans-remove}
+
+Remover bases de dados de projetos órfãs (chaves de GET /orphans, ou all=true) após a confirmação escrita REMOVE.
+
+Cada remoção fica registada na auditoria (project.storage.orphan-removed, antigo → novo). As linhas cujo ficheiro desapareceu são fechadas; os ficheiros e as bases de dados são removidos. A remoção não depende do pedido: termina mesmo que o cliente se desligue.
+
+| | |
+|---|---|
+| Acesso | Administrador: a função de administrador (sessão do navegador, ou uma chave de API de um administrador com o âmbito `admin`). |
+| Autenticação | Chave de API em `X-Api-Key`; `Authorization: Bearer` com uma chave de API (`cix_…`) ou um token de acesso OAuth (âmbito `contextindex.read`); sessão do navegador (cookie `ContextIndex.Auth`); As chaves de API precisam do âmbito `admin`; os tokens de acesso OAuth recebem `403` |
+| Cabeçalho CSRF | `X-Requested-With: ContextIndex` com a sessão do navegador ([porquê](../authentication#the-csrf-header)) |
+| Limite de pedidos | [API](../versioning#rate-limits): por chave de API, caso contrário por utilizador, caso contrário por endereço do cliente |
+
+**Parâmetros**
+
+| Nome | Localização | Tipo | Obrigatório | Predefinição | Descrição |
+|---|---|---|---|---|---|
+| `X-Requested-With` | cabeçalho | cadeia de caracteres, um dos valores `ContextIndex` | sim | `ContextIndex` | Proteção CSRF da sessão do navegador: os pedidos que alteram o estado têm de enviar exatamente este cabeçalho e este valor (pré-preenchido aqui). |
+
+**Corpo do pedido** (obrigatório)
+
+| Tipo de conteúdo | Esquema |
+|---|---|
+| `application/json` | [`StorageCleanupRequest`](#schema-storagecleanuprequest) |
+
+Exemplo (Remover dois restos listados):
+
+```json
+{
+  "keys": [
+    "row:3f9c2a7e-5b1d-4c8e-9a6f-2d7b8e1c4a90",
+    "sqlite:shop-backend-3f2a9c1b.db"
+  ],
+  "all": false,
+  "confirmation": "REMOVE"
+}
+```
+
+**Respostas**
+
+| Estado | Significado | Corpo |
+|---|---|---|
+| `200` | OK | `application/json`: [`StorageCleanupResult`](#schema-storagecleanupresult) |
+| `400` | Pedido inválido | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `401` | Não autorizado | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `403` | Proibido | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `404` | Não encontrado | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `409` | Conflito | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `429` | Demasiados pedidos | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+
+**Exemplo**
+
+```bash
+curl -X POST \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  -H "X-Requested-With: ContextIndex" \
+  -H "Content-Type: application/json" \
+  -d '{"keys":["row:3f9c2a7e-5b1d-4c8e-9a6f-2d7b8e1c4a90","sqlite:shop-backend-3f2a9c1b.db"],"all":false,"confirmation":"REMOVE"}' \
+  "http://127.0.0.1:5184/api/v1/admin/storage/orphans/remove"
 ```
 
 ## `GET /api/v1/admin/storage/jobs` {#get-admin-storage-jobs}
@@ -715,6 +809,22 @@ Os objetos JSON dos pedidos e das respostas desta página. Os nomes das propried
 | `lastCheckHealthy` | booleano, anulável | não |  |
 | `lastCheckMessage` | cadeia de caracteres, anulável | não |  |
 
+### `ProjectDeletionStatus` {#schema-projectdeletionstatus}
+
+| Propriedade | Tipo | Obrigatório | Descrição |
+|---|---|---|---|
+| `projectId` | cadeia de caracteres | sim |  |
+| `projectName` | cadeia de caracteres | sim |  |
+| `state` | cadeia de caracteres | sim |  |
+| `requestedAt` | cadeia de caracteres (date-time) | não |  |
+| `requestedBy` | cadeia de caracteres | sim |  |
+| `attempts` | inteiro (int32) | não |  |
+| `startedAt` | cadeia de caracteres (date-time), anulável | não |  |
+| `completedAt` | cadeia de caracteres (date-time), anulável | não |  |
+| `error` | cadeia de caracteres, anulável | não |  |
+| `summary` | cadeia de caracteres, anulável | não |  |
+| `done` | booleano | não |  |
+
 ### `ProjectStorageDefaults` {#schema-projectstoragedefaults}
 
 | Propriedade | Tipo | Obrigatório | Descrição |
@@ -807,6 +917,41 @@ Os objetos JSON dos pedidos e das respostas desta página. Os nomes das propried
 | `confirmed` | booleano | não |  |
 | `confirmProjectName` | cadeia de caracteres, anulável | não |  |
 
+### `StorageCleanupOutcome` {#schema-storagecleanupoutcome}
+
+| Propriedade | Tipo | Obrigatório | Descrição |
+|---|---|---|---|
+| `key` | cadeia de caracteres | sim |  |
+| `location` | cadeia de caracteres | sim |  |
+| `outcome` | cadeia de caracteres | sim |  |
+| `error` | cadeia de caracteres, anulável | sim |  |
+
+### `StorageCleanupReport` {#schema-storagecleanupreport}
+
+| Propriedade | Tipo | Obrigatório | Descrição |
+|---|---|---|---|
+| `unfinishedDeletions` | array de [`ProjectDeletionStatus`](#schema-projectdeletionstatus) | sim |  |
+| `orphans` | array de [`StorageOrphan`](#schema-storageorphan) | sim |  |
+| `unrecognized` | inteiro (int32) | sim |  |
+| `warnings` | array de cadeias de caracteres | sim |  |
+| `checkedAt` | cadeia de caracteres (date-time) | sim |  |
+
+### `StorageCleanupRequest` {#schema-storagecleanuprequest}
+
+| Propriedade | Tipo | Obrigatório | Descrição |
+|---|---|---|---|
+| `keys` | array de cadeias de caracteres, anulável | sim |  |
+| `all` | booleano | sim |  |
+| `confirmation` | cadeia de caracteres, anulável | sim |  |
+
+### `StorageCleanupResult` {#schema-storagecleanupresult}
+
+| Propriedade | Tipo | Obrigatório | Descrição |
+|---|---|---|---|
+| `outcomes` | array de [`StorageCleanupOutcome`](#schema-storagecleanupoutcome) | sim |  |
+| `removed` | inteiro (int32) | não |  |
+| `failed` | inteiro (int32) | não |  |
+
 ### `StorageConfirmationRequest` {#schema-storageconfirmationrequest}
 
 | Propriedade | Tipo | Obrigatório | Descrição |
@@ -845,6 +990,20 @@ Os objetos JSON dos pedidos e das respostas desta página. Os nomes das propried
 ### `StorageLayout` {#schema-storagelayout}
 
 Tipo: um dos valores `Shared`, `Dedicated`.
+
+### `StorageOrphan` {#schema-storageorphan}
+
+| Propriedade | Tipo | Obrigatório | Descrição |
+|---|---|---|---|
+| `key` | cadeia de caracteres | sim |  |
+| `kind` | cadeia de caracteres | sim |  |
+| `provider` | cadeia de caracteres | sim |  |
+| `location` | cadeia de caracteres | sim |  |
+| `projectId` | cadeia de caracteres, anulável | não |  |
+| `state` | cadeia de caracteres, anulável | não |  |
+| `exists` | booleano | não |  |
+| `sizeBytes` | inteiro (int64), anulável | não |  |
+| `createdAt` | cadeia de caracteres (date-time), anulável | não |  |
 
 ### `StoragePlanRequest` {#schema-storageplanrequest}
 

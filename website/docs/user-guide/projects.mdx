@@ -57,6 +57,8 @@ The list follows indexing live and reloads when a run ends. **Delete** asks <spa
 index data? The original source files and repositories are never touched.</span> and confirms <span class="ci-ui">Project "…" deleted.
 Source files were not touched.</span> **Index now** confirms <span class="ci-ui">Indexing of … queued.</span>
 
+The deletion runs on the server and removes the project's databases too; leaving the page does not stop it. When it takes longer than 20 seconds the toast says <span class="ci-ui">Project "…" is being deleted in the background. It no longer appears in the lists, and the deletion finishes on the server even if you leave this page.</span> A deletion that fails is listed with its reason under [Storage cleanup](../administration/database-connections#storage-cleanup), where it can be retried.
+
 Readers without any project read <span class="ci-ui">No projects yet.</span> and <span class="ci-msg">Ask an administrator to grant you
 access to a project.</span>
 
