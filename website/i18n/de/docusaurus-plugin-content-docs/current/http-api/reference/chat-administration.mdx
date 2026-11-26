@@ -1175,7 +1175,7 @@ Die gespeicherten Ereignisse der Chat-Modelle (Laden, Entladen, Fehler, Platzier
 | Name | Ort | Typ | Erforderlich | Standardwert | Beschreibung |
 |---|---|---|---|---|---|
 | `model` | Abfrage | Zeichenfolge | nein |  | Nur dieses Chat-Modell (Modell-ID). |
-| `kind` | Abfrage | Zeichenfolge | nein |  | Einzubeziehende Dokumentarten (für mehrere wiederholen), zum Beispiel markdown, csharp, sql, typescript, yaml.<br/>Übliche Werte:<br/>- `markdown`: Markdown-Dokumentation<br/>- `csharp`: C#-Quelldateien<br/>- `sql`: SQL-Skripte und Schemas<br/>- `typescript`: TypeScript-Quelldateien |
+| `kind` | Abfrage | Zeichenfolge | nein |  | Einzubeziehende Dokumentarten (für mehrere wiederholen), zum Beispiel markdown, csharp, sql, typescript, yaml, oder eine Gruppe: documentation (docs), code, schema, configuration. Die Art ergibt sich aus der Datei, auch in Ordnern, die als Code indiziert werden.<br/>Übliche Werte:<br/>- `documentation`: Dokumentation in jedem Format (markdown, text, html, svg, mermaid)<br/>- `code`: Quellcode in jeder Sprache ausser SQL<br/>- `markdown`: Markdown-Dokumentation<br/>- `csharp`: C#-Quelldateien<br/>- `sql`: SQL-Skripte und Schemas<br/>- `typescript`: TypeScript-Quelldateien |
 | `from` | Abfrage | Zeichenfolge (date-time) | nein |  | Beginn des Zeitfensters (ISO 8601, UTC empfohlen). |
 | `to` | Abfrage | Zeichenfolge (date-time) | nein |  | Ende des Zeitfensters (ISO 8601); Standard: jetzt. |
 | `page` | Abfrage | Ganzzahl (int32) | nein | `1` | Ergebnisseite, beginnend bei 1.<br/>Bereich: 1 bis zum Serverlimit. |

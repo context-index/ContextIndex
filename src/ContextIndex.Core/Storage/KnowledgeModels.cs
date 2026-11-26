@@ -320,8 +320,20 @@ public sealed record SectionRecord(long Id, long DocumentId, string ProjectId, G
 public sealed record EntityQuery
 {
     public required IReadOnlyCollection<string> ProjectIds { get; init; }
+    /// <summary>Case-insensitive part of the name (and, with <see cref="NameContainsMatchesKeys"/>, of the key).</summary>
     public string? NameContains { get; init; }
+    /// <summary>
+    /// <see cref="NameContains"/> also matches the entity key (qualified names such as <c>sales.orders</c>, members of a matching
+    /// container). Matching names alone reads the name index only; keys add a scan of the key index (much larger on big projects).
+    /// </summary>
+    public bool NameContainsMatchesKeys { get; init; } = true;
     public string? ExactName { get; init; }
+    /// <summary>
+    /// Orders rows by how well their name matches <see cref="ExactName"/> or <see cref="NameContains"/> (the same name, a name that
+    /// starts with it, a name that contains it, a key-only match), then type definitions before members, then shorter names, certainty
+    /// and key, so that a <see cref="Limit"/> keeps the best matches. Otherwise rows are ordered by certainty and key.
+    /// </summary>
+    public bool RankByName { get; init; }
     public IReadOnlyCollection<string>? Keys { get; init; }
     public IReadOnlyCollection<string>? Kinds { get; init; }
     public long? DocumentId { get; init; }

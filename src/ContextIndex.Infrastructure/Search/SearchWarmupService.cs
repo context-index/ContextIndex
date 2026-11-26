@@ -22,7 +22,7 @@ namespace ContextIndex.Infrastructure.Search;
 public sealed record SearchWarmupResult(int Projects, int Models, int SkippedModels, int VectorCaches, TimeSpan Elapsed);
 
 /// <summary>
-/// Prepares the first search in the background once the web host has started, so that it does not pay for everything that is loaded
+/// Prepares the first search in the background once the web host or the stdio MCP server has started, so that it does not pay for everything that is loaded
 /// lazily: the project databases and their full-text indexes, the database queries and the compiled code of the search (one keyword
 /// search over the enabled projects, through a search service that records no usage), and, with <see cref="SearchWarmUpMode.Auto"/>,
 /// the local ONNX embedding models the projects use (session and tokenizer) and their vectors (SQLite: the in-memory vector cache;
@@ -142,15 +142,19 @@ public sealed class SearchWarmupService(
                 logger.LogDebug("Search warm-up skips the embedding model {Model} (not installed or not enough free memory)", modelKey);
                 continue;
             }
-            var query = await provider.EmbedAsync([Query], EmbeddingPurpose.Query, cancellationToken);
-            loaded++;
             // The in-memory vectors (SQLite) take about one byte per dimension and vector plus bookkeeping.
             var vectors = modelProjects.Sum(p => statistics.GetValueOrDefault(p)?.EmbeddingsByModel
                 .Where(m => string.Equals(m.Key, modelKey, StringComparison.Ordinal)).Sum(m => m.Count) ?? 0);
-            if (!EnoughMemory(modelBytes + vectors * (query[0].Length + VectorOverheadBytes))) continue;
-            await reader.VectorSearchAsync(new VectorSearchRequest(modelKey, query[0], new KnowledgeFilter { ProjectIds = modelProjects }, 5)
-                { Failures = new PartialFailureCollector() }, cancellationToken);
-            vectorCaches++;
+            var withVectors = provider.Dimensions > 0 && EnoughMemory(modelBytes + vectors * (provider.Dimensions + VectorOverheadBytes));
+            // The model and the vectors load at the same time (on a large project each takes many seconds).
+            var embed = provider.EmbedAsync([Query], EmbeddingPurpose.Query, cancellationToken);
+            var load = withVectors
+                ? Task.Run(() => reader.PrepareVectorSearchAsync(new VectorSearchRequest(modelKey, [], new KnowledgeFilter { ProjectIds = modelProjects }, 5)
+                    { Failures = new PartialFailureCollector() }, cancellationToken), cancellationToken)
+                : Task.CompletedTask;
+            await Task.WhenAll(embed, load);
+            loaded++;
+            if (withVectors) vectorCaches++;
         }
         return new SearchWarmupResult(projects.Count, loaded, skipped, vectorCaches, stopwatch.Elapsed);
     }

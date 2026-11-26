@@ -210,10 +210,11 @@
   <data name="Dismiss_a_proposed_memory_c8b9187c" xml:space="preserve"><value>Dismiss a proposed memory note (nothing is stored).</value></data>
   <data name="Distinguishes_approved_central_knowledge_4aaa2148" xml:space="preserve"><value>Distinguishes approved/central knowledge from local developer working copies.</value></data>
   <data name="Document_id_documentId_in_dfb340a2" xml:space="preserve"><value>Document id (documentId in search results).</value></data>
-  <data name="Document_kinds_to_include_ed79b64a" xml:space="preserve"><value>Document kinds to include (repeat for several), for example markdown, csharp, sql, typescript, yaml.</value></data>
+  <data name="Document_kinds_to_include_8230d32b" xml:space="preserve"><value>Document kinds to include (repeat for several), for example markdown, csharp, sql, typescript, yaml, or a group: documentation (docs), code, schema, configuration. The kind comes from the file, also in folders indexed as code.</value></data>
   <data name="Document_path_source_relative_4f915492" xml:space="preserve"><value>Document path: source/relative/path or relative/path within the project.</value></data>
   <data name="Documentation_folder_indexed_every_8c3225f4" xml:space="preserve"><value>Documentation folder, indexed every hour</value></data>
   <data name="Documentation_hierarchy_with_missing_c9410e4f" xml:space="preserve"><value>Documentation hierarchy with missing/ambiguous parent detection.</value></data>
+  <data name="Documentation_of_every_format_820b9571" xml:space="preserve"><value>Documentation of every format (markdown, text, html, svg, mermaid)</value></data>
   <data name="Documentation_only_4ef8be60" xml:space="preserve"><value>Documentation only</value></data>
   <data name="Documented_features_255ae4e3" xml:space="preserve"><value>Documented features</value></data>
   <data name="Documents_per_page_at_80c974fa" xml:space="preserve"><value>Documents per page (at most 500).</value></data>
@@ -599,6 +600,7 @@ server and answered with a generic **500**.</value></data>
   <data name="Run_every_reference_query_b8f7819d" xml:space="preserve"><value>Run every reference query against the live index (top 10) and store rank and latency.</value></data>
   <data name="Running_paused_resumable_failed_d2e4a3e3" xml:space="preserve"><value>Running, paused (resumable), failed and completed downloads.</value></data>
   <data name="SHA_256_hex_of_8b4d4817" xml:space="preserve"><value>SHA-256 (hex) of the plugin's main assembly.</value></data>
+  <data name="Source_code_of_every_4f57fb62" xml:space="preserve"><value>Source code of every language except SQL</value></data>
   <data name="SQL_scripts_and_schemas_86580ce8" xml:space="preserve"><value>SQL scripts and schemas</value></data>
   <data name="SQLite_file_6531212d" xml:space="preserve"><value>SQLite file</value></data>
   <data name="Same_parameters_as_the_5263a085" xml:space="preserve"><value>Same parameters as the view; groups become subgraphs. Solid arrows: verified/documented; dotted: inferred; '?': unknown.</value></data>

@@ -54,7 +54,7 @@ public sealed class KnowledgeTools(IServiceProvider services)
         [Description("hybrid (default), keyword or semantic.")] string mode = "hybrid",
         [Description("1-based page number.")] int page = 1,
         [Description("Results per page (default 10, max 50).")] int pageSize = 10,
-        [Description("Filter by document kind: markdown, text, csharp, sql, dart, html, svg, mermaid.")] string[]? documentKinds = null,
+        [Description("Filter by document kind (markdown, text, html, csharp, sql, typescript, yaml, ...) or kind group: documentation (all documentation formats, also in folders indexed as code), code, schema, configuration.")] string[]? documentKinds = null,
         [Description("Only documents indexed from this Git branch.")] string? branch = null,
         [Description("Only paths starting with this prefix (relative path or source/relative path).")] string? pathPrefix = null,
         [Description("Also search projects linked from the selected projects (cross-project dependencies).")] bool includeLinkedProjects = false,

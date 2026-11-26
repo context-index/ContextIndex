@@ -161,7 +161,7 @@ administrators (see [Settings](../administration/settings.mdx)).
 | `mode` | string | `hybrid` | `hybrid`, `keyword` or `semantic`. |
 | `page` | integer | `1` | 1-based. |
 | `pageSize` | integer | `10` | Clamped to 1–50 (the configured maximum). |
-| `documentKinds` | string[] | – | For example `markdown`, `text`, `csharp`, `sql`, `dart`, `html`, `svg`, `mermaid`. |
+| `documentKinds` | string[] | – | Document kinds such as `markdown`, `text`, `html`, `csharp`, `sql`, `typescript`, `yaml`, or a group: `documentation` (also `docs`: Markdown, text, HTML, SVG, Mermaid), `code` (every programming language except SQL), `schema` (`sql`), `configuration` (also `config`). Case-insensitive. The kind comes from the file, not from the folder: a Markdown file in a folder indexed as code is `markdown` and belongs to `documentation`. |
 | `branch` | string | – | Only documents indexed from this Git branch. |
 | `pathPrefix` | string | – | Only paths starting with this prefix (`docs/` or `source/docs/`; backslashes are accepted). |
 | `includeLinkedProjects` | boolean | `false` | Also search projects linked from the selected ones. |
@@ -270,7 +270,7 @@ example `missing-parent`), `sectionId`, `path`, `numbering`, `message` (<span cl
 
 | Argument | Type | Default | Rules |
 |---|---|---|---|
-| `name` | string | **required** | A name or part of a name (case-insensitive). |
+| `name` | string | **required** | A name or part of a name (case-insensitive). A plain name (`Dictionary`, `TryInsert`) matches entity names; a qualified one with `.`, `:` or `/` (`Collections.Generic.Dictionary`, `sales.orders`, `table:sales.orders`) also matches entity keys, for example the members of a matching type. |
 | `kinds` | string[] | all | For example `table`, `view`, `trigger`, `procedure`, `class`, `interface`, `method`, `endpoint`, `feature`, `service`. |
 | `projectIds` | string[] | all readable | |
 | `exact` | boolean | `false` | Exact, case-insensitive name match. |
@@ -278,8 +278,19 @@ example `missing-parent`), `sectionId`, `path`, `numbering`, `message` (<span cl
 | `pageSize` | integer | `25` | Clamped to 1–100. |
 | `branch`, `approvedOnly`, `committedOnly` | | | See [Evidence filters](#common-filters). |
 
-**Result.** `page`, `pageSize`, `hasMore` and `entities[]` (entity summaries). Exact name matches come first, then by kind (application,
-feature, service, module, endpoint, classes … tables, columns … documents) and name. No match is an empty list, not an error.
+**Result.** `page`, `pageSize`, `hasMore` and `entities[]` (entity summaries). No match is an empty list, not an error. The order:
+
+1. How the name matches: the same name first, then names that start with it, then names that contain it (then, for qualified names,
+   key-only matches).
+2. Definitions of named things (applications, services, modules, endpoints, types, tables, views, procedures) before members (methods,
+   constructors, properties, fields, columns), documents and sections last.
+3. The exact spelling (`Span` before a field `span`).
+4. Where the definition is, from the path: the implementation before generated code (`*.g.cs`, `*.Designer.cs`, `*.pb.go`,
+   `generated/`), reference-assembly sources (a `ref/` folder), samples (`samples/`, `examples/`, `benchmarks/`) and tests.
+5. Visibility (public before internal and private), certainty, the shorter name, then kind and name.
+
+An entity defined in several files (a type declared in a reference-assembly source and implemented in `src/`, a partial class) is one
+entry; its `primaryLocation` is the strongest definition and, among equally certain ones, the implementation.
 
 ## get_entity_relationships {#get_entity_relationships}
 

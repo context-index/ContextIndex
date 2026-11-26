@@ -209,10 +209,11 @@
   <data name="Dismiss_a_proposed_memory_c8b9187c" xml:space="preserve"><value>Önerilen bir hafıza notunu reddet (hiçbir şey saklanmaz).</value></data>
   <data name="Distinguishes_approved_central_knowledge_4aaa2148" xml:space="preserve"><value>Onaylı/merkezi bilgiyi yerel geliştirici çalışma kopyalarından ayırır.</value></data>
   <data name="Document_id_documentId_in_dfb340a2" xml:space="preserve"><value>Belge kimliği (arama sonuçlarındaki documentId).</value></data>
-  <data name="Document_kinds_to_include_ed79b64a" xml:space="preserve"><value>Dahil edilecek belge türleri (birden fazlası için tekrarlayın), örneğin markdown, csharp, sql, typescript, yaml.</value></data>
+  <data name="Document_kinds_to_include_8230d32b" xml:space="preserve"><value>Dahil edilecek belge türleri (birden fazlası için tekrarlayın), örneğin markdown, csharp, sql, typescript, yaml veya bir grup: documentation (docs), code, schema, configuration. Tür, kod olarak dizinlenen klasörlerde de dosyanın kendisinden belirlenir.</value></data>
   <data name="Document_path_source_relative_4f915492" xml:space="preserve"><value>Belge yolu: proje içinde source/relative/path veya relative/path.</value></data>
   <data name="Documentation_folder_indexed_every_8c3225f4" xml:space="preserve"><value>Saatte bir dizinlenen dokümantasyon klasörü</value></data>
   <data name="Documentation_hierarchy_with_missing_c9410e4f" xml:space="preserve"><value>Eksik/belirsiz üst öğe tespitiyle dokümantasyon hiyerarşisi.</value></data>
+  <data name="Documentation_of_every_format_820b9571" xml:space="preserve"><value>Her biçimdeki dokümantasyon (markdown, text, html, svg, mermaid)</value></data>
   <data name="Documentation_only_4ef8be60" xml:space="preserve"><value>Yalnızca dokümantasyon</value></data>
   <data name="Documented_features_255ae4e3" xml:space="preserve"><value>Belgelenmiş özellikler</value></data>
   <data name="Documents_per_page_at_80c974fa" xml:space="preserve"><value>Sayfa başına belge sayısı (en fazla 500).</value></data>
@@ -598,6 +599,7 @@ sunucuda günlüğe kaydedilir ve genel bir **500** ile yanıtlanır.</value></d
   <data name="Run_every_reference_query_b8f7819d" xml:space="preserve"><value>Her referans sorgusunu canlı dizine karşı çalıştır (ilk 10 sonuç) ve sırayı ve gecikmeyi kaydet.</value></data>
   <data name="Running_paused_resumable_failed_d2e4a3e3" xml:space="preserve"><value>Devam eden, duraklatılmış (sürdürülebilir), başarısız ve tamamlanmış indirmeler.</value></data>
   <data name="SHA_256_hex_of_8b4d4817" xml:space="preserve"><value>Eklentinin ana derlemesinin SHA-256 değeri (hex).</value></data>
+  <data name="Source_code_of_every_4f57fb62" xml:space="preserve"><value>SQL dışındaki tüm dillerde kaynak kod</value></data>
   <data name="SQL_scripts_and_schemas_86580ce8" xml:space="preserve"><value>SQL betikleri ve şemaları</value></data>
   <data name="SQLite_file_6531212d" xml:space="preserve"><value>SQLite dosyası</value></data>
   <data name="Same_parameters_as_the_5263a085" xml:space="preserve"><value>Görünümle aynı parametreler; gruplar alt graflara dönüşür. Düz oklar: doğrulanmış/belgelenmiş; noktalı: çıkarımsal; '?': bilinmiyor.</value></data>

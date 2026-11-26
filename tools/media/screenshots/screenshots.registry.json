@@ -15,7 +15,7 @@
   "themes": ["light", "dark"],
   "storage": { "branch": "docs-screenshots", "pattern": "img/docs/{name}.{lang}.{theme}.webp", "metadata": "website/src/data/screenshots.json", "policy": "Images are binaries and live on the orphan branch only (one commit per language); sources, registries and the site metadata are on main." },
   "capture": { "browser": "Chromium of Microsoft.Playwright (version pinned in Directory.Packages.props), headless", "viewport": "1200 x 900 CSS px (a page view grows to its content, a wide table widens it up to 2000 px)", "deviceScaleFactor": 2, "timeZone": "Europe/Zurich; browser locale of the language (pt-PT for pt)", "motion": "reduced motion; animations disabled in the screenshot; readiness: interactive marker, document.fonts.ready, settle delay", "fonts": "the product's self-hosted fonts (src/ContextIndex.Web/wwwroot/fonts), no system fonts in the UI", "data": "fresh data directories, public example repositories at pinned commits, local chat models from the catalog", "format": "WebP quality 0.80, composed with frame and numbered marks (tools/showcase/templates/docs)" },
-  "scannedAt": "c177193d9a5ba4fd1163fc0463e0319b8d79c41d",
+  "scannedAt": "9d5478195b14849ac1ae649399fbcccde2178993",
   "shots": [
     {
       "id": "ai-models/card-generating",

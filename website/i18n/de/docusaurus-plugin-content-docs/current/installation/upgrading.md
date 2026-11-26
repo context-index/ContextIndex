@@ -62,9 +62,29 @@ Der Schlüssel lautet `ContextIndex:Database:Migrations:AutomaticUpgrade` (Umgeb
 `AutomaticUpgrade=Always`), jeweils in einer Transaktion. Eine Projektdatenbank einer neueren Version macht nur dieses Projekt nicht verfügbar; die Datenbank
 wird nie verändert.
 
+### Wissensschema-Version 4: schnellere Suchen in grossen Projekten {#knowledge-schema-version-4}
+
+Version 4 des Wissensschemas ist aktuell. Sie legt in jeder Projektdatenbank (und in den gemeinsamen Wissenstabellen der
+Verwaltungsdatenbank) Indizes an, die grosse Projekte für schnelle Suchen brauchen:
+
+- `ix_kn_entities_name_rank` (SQLite und PostgreSQL): Entitätssuchen nach Namen (`find_entities`, die Entitätssuche von API, CLI und
+  Chat) gleichen ihre Kandidaten im Index ab, gewichten sie dort und lesen nur die Entitäten, die sie zurückgeben. Bei einem Projekt mit
+  900,000 Entitäten liest eine Suche nicht mehr jede Entität.
+- `ix_kn_chunks_document_hash` (SQLite): Eine semantische oder hybride Suche mit Dokumentfiltern (Arten, Pfadpräfix, Branch) findet die
+  passenden Chunks, ohne deren Text zu lesen.
+- `ix_kn_entities_name_trgm` (PostgreSQL, sofern die Erweiterung `pg_trgm` angelegt werden kann; sie gehört zu den Standard-contrib-Modulen
+  von PostgreSQL): Teilstringsuchen in Entitätsnamen nutzen einen Trigramm-Index. Ohne die Erweiterung oder ohne das Recht, sie anzulegen,
+  gelingt der Schritt trotzdem, und Namenssuchen durchsuchen die Namen wie bisher.
+
+Der Schritt **legt nur Indizes an** und ändert keine Daten: SQLite-Datenbanken werden ohne Backup-Kopie aktualisiert,
+PostgreSQL-Projektdatenbanken ohne `--confirm-backup` (auch mit der Voreinstellung `AutomaticUpgrade=Safe`). Die Indizes werden einmal
+aufgebaut, wenn die neue Version eine Projektdatenbank öffnet: Sekunden bei kleinen Projekten, etwa eine Minute bei einem Projekt
+mit 500,000 Chunks. Bis eine Datenbank aktualisiert ist (der stdio-MCP-Server aktualisiert nie), funktionieren Suchen wie bisher, nur
+langsamer.
+
 ### Wissensschema-Version 3: schnellere Projektstatistiken {#knowledge-schema-version-3}
 
-Version 3 des Wissensschemas ist aktuell. Sie legt in jeder Projektdatenbank (und in den gemeinsamen Wissenstabellen der
+Version 3 des Wissensschemas legt in jeder Projektdatenbank (und in den gemeinsamen Wissenstabellen der
 Verwaltungsdatenbank) zwei Indizes an, aus denen die Projektstatistiken (Dokumente je Art mit ihrer Größe, Beziehungen je Gewissheit)
 gelesen werden statt aus den Tabellenzeilen: Bei einem Projekt mit einer Million Beziehungen warten die Seite *Indizierung*, die
 Übersicht und die Projektlisten nicht mehr Dutzende Sekunden auf diese Zahlen.

@@ -43,17 +43,64 @@ public sealed class GraphService(
             ProjectIds = projects,
             ExactName = request.Exact ? name : null,
             NameContains = request.Exact || string.IsNullOrEmpty(name) ? null : name,
+            // A plain name matches names only (the name index); a qualified one (Collections.Generic.Dictionary, sales.orders,
+            // table:sales.orders) also keys, which hold the container path.
+            NameContainsMatchesKeys = name is not null && IsQualified(name),
+            RankByName = !string.IsNullOrEmpty(name),
             Kinds = request.Kinds is { Count: > 0 } k ? k.Select(x => x.ToLowerInvariant()).ToList() : null,
             Evidence = EvidenceFilter.Create(request.Branch, request.ApprovedOnly, request.CommittedOnly),
             Offset = 0,
             Limit = Math.Min(2000, page * pageSize * 4 + 50),
         }, cancellationToken);
-        var summaries = Mapping.Summarize(records)
-            .OrderBy(s => string.Equals(s.Name, name, StringComparison.OrdinalIgnoreCase) ? 0 : 1)
-            .ThenBy(s => KindRank(s.Kind)).ThenBy(s => s.Name, StringComparer.OrdinalIgnoreCase).ThenBy(s => s.Key, StringComparer.Ordinal)
-            .ToList();
+        var summaries = Rank(records, name);
         var items = summaries.Skip((page - 1) * pageSize).Take(pageSize).ToList();
         return (items, summaries.Count > page * pageSize);
+    }
+
+    /// <summary>A name with a qualifier: a dot, colon or slash between its parts (namespace, schema, key prefix, path).</summary>
+    internal static bool IsQualified(string name) => name.Trim().AsSpan().IndexOfAny(".:/\\") > 0;
+
+    /// <summary>
+    /// The order of found entities (general signals only, no repository-specific paths):
+    /// <list type="number">
+    /// <item>how the name matches: the same name, a name starting with the query, containing it, a key-only match;</item>
+    /// <item>definitions of named things (types, modules, services, endpoints, tables) before members, documentation structure last;</item>
+    /// <item>the exact spelling (<c>Span</c> before a field <c>span</c>);</item>
+    /// <item>where the primary definition is: implementation before generated code, reference-assembly sources, samples, tests
+    /// (<see cref="Search.SourceFileRoles"/>);</item>
+    /// <item>visibility (public API before internal and private members), certainty, the shorter name, the kind order, name and key.</item>
+    /// </list>
+    /// </summary>
+    internal static List<EntitySummary> Rank(IReadOnlyList<EntityRecord> records, string? name)
+    {
+        var primary = records.GroupBy(r => r.Key, StringComparer.Ordinal).ToDictionary(g => g.Key, g => Mapping.DefinitionOrder(g).First(), StringComparer.Ordinal);
+        var term = name ?? "";
+        return Mapping.Summarize(records)
+            .Select(s => (Summary: s, Record: primary[s.Key]))
+            .OrderBy(x => term.Length == 0 ? 0 : EntityNameRanking.MatchTier(x.Summary.Name, term))
+            .ThenBy(x => EntityNameRanking.KindTier(x.Summary.Kind))
+            .ThenBy(x => string.Equals(x.Summary.Name, term, StringComparison.Ordinal) ? 0 : 1)
+            .ThenBy(x => Search.SourceFileRoles.Classify(x.Record.DocumentPath))
+            .ThenBy(x => VisibilityRank(x.Record.PropertiesJson))
+            .ThenBy(x => x.Record.Certainty)
+            .ThenBy(x => x.Summary.Name.Length)
+            .ThenBy(x => KindRank(x.Summary.Kind)).ThenBy(x => x.Summary.Name, StringComparer.OrdinalIgnoreCase).ThenBy(x => x.Summary.Key, StringComparer.Ordinal)
+            .Select(x => x.Summary)
+            .ToList();
+    }
+
+    /// <summary>0 public or protected (API surface), 1 unknown (languages without modifiers), 2 internal, 3 private.</summary>
+    internal static int VisibilityRank(string? propertiesJson)
+    {
+        var accessibility = Mapping.Properties(propertiesJson)?.GetValueOrDefault("accessibility")?.Trim().ToLowerInvariant();
+        return accessibility switch
+        {
+            null or "" => 1,
+            "public" or "protected" or "protected internal" or "export" or "exported" or "open" => 0,
+            "internal" or "fileprivate" or "file" or "package" => 2,
+            _ when accessibility.StartsWith("private", StringComparison.Ordinal) => 3,
+            _ => 1,
+        };
     }
 
     public Task<EntityDetails> GetEntityAsync(AccessScope scope, string keyOrName, IReadOnlyList<string>? projectFilter,

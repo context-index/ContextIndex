@@ -161,7 +161,7 @@ administradores (consulte [Definições](../administration/settings.mdx)).
 | `mode` | string | `hybrid` | `hybrid`, `keyword` ou `semantic`. |
 | `page` | integer | `1` | Numeração a partir de 1. |
 | `pageSize` | integer | `10` | Limitado ao intervalo 1–50 (o máximo configurado). |
-| `documentKinds` | string[] | – | Por exemplo, `markdown`, `text`, `csharp`, `sql`, `dart`, `html`, `svg`, `mermaid`. |
+| `documentKinds` | string[] | – | Tipos de documento como `markdown`, `text`, `html`, `csharp`, `sql`, `typescript`, `yaml`, ou um grupo: `documentation` (também `docs`: Markdown, texto, HTML, SVG, Mermaid), `code` (todas as linguagens de programação exceto SQL), `schema` (`sql`), `configuration` (também `config`). Sem distinção entre maiúsculas e minúsculas. O tipo vem do ficheiro, não da pasta: um ficheiro Markdown numa pasta indexada como código é `markdown` e pertence a `documentation`. |
 | `branch` | string | – | Apenas documentos indexados a partir desta branch Git. |
 | `pathPrefix` | string | – | Apenas caminhos que comecem por este prefixo (`docs/` ou `source/docs/`; são aceites barras invertidas). |
 | `includeLinkedProjects` | boolean | `false` | Pesquisar também os projetos ligados a partir dos selecionados. |
@@ -270,7 +270,7 @@ exemplo, `missing-parent`), `sectionId`, `path`, `numbering`, `message` (<span c
 
 | Argumento | Tipo | Predefinição | Regras |
 |---|---|---|---|
-| `name` | string | **obrigatório** | Um nome ou parte de um nome (sem distinção entre maiúsculas e minúsculas). |
+| `name` | string | **obrigatório** | Um nome ou parte de um nome (sem distinção entre maiúsculas e minúsculas). Um nome simples (`Dictionary`, `TryInsert`) corresponde a nomes de entidades; um nome qualificado com `.`, `:` ou `/` (`Collections.Generic.Dictionary`, `sales.orders`, `table:sales.orders`) corresponde também a chaves de entidades, por exemplo aos membros de um tipo correspondente. |
 | `kinds` | string[] | todos | Por exemplo, `table`, `view`, `trigger`, `procedure`, `class`, `interface`, `method`, `endpoint`, `feature`, `service`. |
 | `projectIds` | string[] | todos com permissão de leitura | |
 | `exact` | boolean | `false` | Correspondência exata de nome, sem distinção entre maiúsculas e minúsculas. |
@@ -278,8 +278,20 @@ exemplo, `missing-parent`), `sectionId`, `path`, `numbering`, `message` (<span c
 | `pageSize` | integer | `25` | Limitado ao intervalo 1–100. |
 | `branch`, `approvedOnly`, `committedOnly` | | | Consulte [Filtros de evidências](#common-filters). |
 
-**Resultado.** `page`, `pageSize`, `hasMore` e `entities[]` (resumos das entidades). As correspondências exatas de nome surgem primeiro, seguindo-se a ordenação por tipo (aplicação,
-funcionalidade, serviço, módulo, endpoint, classes … tabelas, colunas … documentos) e nome. A ausência de correspondências resulta numa lista vazia, não num erro.
+**Resultado.** `page`, `pageSize`, `hasMore` e `entities[]` (resumos das entidades). A ausência de correspondências resulta numa lista vazia, não num erro. A ordem:
+
+1. Como o nome corresponde: primeiro o mesmo nome, depois os nomes que começam por ele e depois os nomes que o contêm (seguidos, para nomes
+   qualificados, das correspondências apenas na chave).
+2. Definições de elementos com nome (aplicações, serviços, módulos, endpoints, tipos, tabelas, vistas, procedimentos) antes dos membros
+   (métodos, construtores, propriedades, campos, colunas), com os documentos e as secções no fim.
+3. A grafia exata (`Span` antes de um campo `span`).
+4. Onde está a definição, a partir do caminho: a implementação antes do código gerado (`*.g.cs`, `*.Designer.cs`, `*.pb.go`,
+   `generated/`), das fontes de assemblies de referência (uma pasta `ref/`), dos exemplos (`samples/`, `examples/`, `benchmarks/`) e dos
+   testes.
+5. Visibilidade (public antes de internal e private), certeza, o nome mais curto e, por fim, tipo e nome.
+
+Uma entidade definida em vários ficheiros (um tipo declarado numa fonte de assembly de referência e implementado em `src/`, uma classe
+parcial) é uma única entrada; o respetivo `primaryLocation` é a definição mais forte e, entre definições igualmente certas, a implementação.
 
 ## get_entity_relationships {#get_entity_relationships}
 

@@ -1175,7 +1175,7 @@ Los eventos almacenados de los modelos de chat (cargas, descargas de memoria, er
 | Nombre | Ubicación | Tipo | Obligatorio | Predeterminado | Descripción |
 |---|---|---|---|---|---|
 | `model` | consulta | cadena | no |  | Solo este modelo de chat (id del modelo). |
-| `kind` | consulta | cadena | no |  | Tipos de documento que se incluyen (repita el parámetro para varios), por ejemplo markdown, csharp, sql, typescript, yaml.<br/>Valores habituales:<br/>- `markdown`: Documentación Markdown<br/>- `csharp`: Archivos de código fuente C#<br/>- `sql`: Scripts y esquemas SQL<br/>- `typescript`: Archivos de código fuente TypeScript |
+| `kind` | consulta | cadena | no |  | Tipos de documento que se incluyen (repita el parámetro para varios), por ejemplo markdown, csharp, sql, typescript, yaml, o un grupo: documentation (docs), code, schema, configuration. El tipo lo determina el archivo, también en carpetas indexadas como código.<br/>Valores habituales:<br/>- `documentation`: Documentación en cualquier formato (markdown, text, html, svg, mermaid)<br/>- `code`: Código fuente en cualquier lenguaje excepto SQL<br/>- `markdown`: Documentación Markdown<br/>- `csharp`: Archivos de código fuente C#<br/>- `sql`: Scripts y esquemas SQL<br/>- `typescript`: Archivos de código fuente TypeScript |
 | `from` | consulta | cadena (date-time) | no |  | Inicio del intervalo de tiempo (ISO 8601; se recomienda UTC). |
 | `to` | consulta | cadena (date-time) | no |  | Fin del intervalo de tiempo (ISO 8601); predeterminado: ahora. |
 | `page` | consulta | entero (int32) | no | `1` | Página de resultados, empezando por 1.<br/>Intervalo: de 1 hasta el límite del servidor. |

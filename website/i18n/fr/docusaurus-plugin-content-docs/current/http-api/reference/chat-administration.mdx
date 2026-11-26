@@ -1175,7 +1175,7 @@ Les événements enregistrés des modèles de chat (chargements, déchargements,
 | Nom | Emplacement | Type | Obligatoire | Valeur par défaut | Description |
 |---|---|---|---|---|---|
 | `model` | requête | chaîne | non |  | Uniquement ce modèle de chat (id du modèle). |
-| `kind` | requête | chaîne | non |  | Types de documents à inclure (répétez pour plusieurs), par exemple markdown, csharp, sql, typescript, yaml.<br/>Valeurs courantes :<br/>- `markdown`: Documentation Markdown<br/>- `csharp`: Fichiers source C#<br/>- `sql`: Scripts et schémas SQL<br/>- `typescript`: Fichiers source TypeScript |
+| `kind` | requête | chaîne | non |  | Types de documents à inclure (répétez pour plusieurs), par exemple markdown, csharp, sql, typescript, yaml, ou un groupe : documentation (docs), code, schema, configuration. Le type vient du fichier, y compris dans les dossiers indexés comme code.<br/>Valeurs courantes :<br/>- `documentation`: Documentation de tous formats (markdown, text, html, svg, mermaid)<br/>- `code`: Code source de tous les langages sauf SQL<br/>- `markdown`: Documentation Markdown<br/>- `csharp`: Fichiers source C#<br/>- `sql`: Scripts et schémas SQL<br/>- `typescript`: Fichiers source TypeScript |
 | `from` | requête | chaîne (date-time) | non |  | Début de la fenêtre temporelle (ISO 8601, UTC recommandé). |
 | `to` | requête | chaîne (date-time) | non |  | Fin de la fenêtre temporelle (ISO 8601) ; par défaut, maintenant. |
 | `page` | requête | entier (int32) | non | `1` | Page de résultats, à partir de 1.<br/>Plage : de 1 à la limite du serveur. |
