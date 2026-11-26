@@ -20,5 +20,9 @@
   </ItemGroup>
   <ItemGroup>
     <EmbeddedResource Include="..\catalog\schema.sql" Link="Catalog\schema.sql" LogicalName="ContextIndex.Media.Catalog.schema.sql" />
+    <!-- The catalog viewer's page (media catalog view): inlined into one HTML document, no external resource. -->
+    <EmbeddedResource Include="Catalog\Viewer\viewer.html" LogicalName="ContextIndex.Media.Catalog.Viewer.viewer.html" />
+    <EmbeddedResource Include="Catalog\Viewer\viewer.css" LogicalName="ContextIndex.Media.Catalog.Viewer.viewer.css" />
+    <EmbeddedResource Include="Catalog\Viewer\viewer.js" LogicalName="ContextIndex.Media.Catalog.Viewer.viewer.js" />
   </ItemGroup>
 </Project>
