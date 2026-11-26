@@ -242,4 +242,40 @@ public sealed class ProjectDatabaseTests(ServerFixture fixture, PlaywrightFixtur
         }
         await AssertHealthyAsync();
     }
+
+    [Fact]
+    public async Task A_leftover_database_of_an_interrupted_deletion_is_listed_and_removed_after_confirmation()
+    {
+        await Server.CreateProjectAsync("orphan-e2e", "Orphan E2E");
+        var database = await Server.WithScopeAsync(sp => sp.GetRequiredService<ContextIndexDbContext>().ProjectDatabases.SingleAsync(d => d.ProjectId == "orphan-e2e"));
+        var file = Server.Services.GetRequiredService<ProjectDatabaseLocator>().SqliteFile(database);
+        Assert.True(File.Exists(file));
+        // What an interrupted deletion of an earlier version left: the project is gone, its database row (active) and its file are not.
+        await Server.WithScopeAsync(async sp =>
+        {
+            var db = sp.GetRequiredService<ContextIndexDbContext>();
+            db.Projects.Remove(await db.Projects.SingleAsync(p => p.Id == "orphan-e2e"));
+            return await db.SaveChangesAsync();
+        });
+        await Server.Services.GetRequiredService<KnowledgeStorePool>().CloseAsync(database.Id);
+
+        await GotoAsync("/admin/database-connections");
+        var cleanup = Page.GetByTestId("storage-cleanup");
+        var orphans = cleanup.GetByTestId("storage-cleanup-orphans");
+        await Expect(orphans).ToBeVisibleAsync();
+        await Expect(orphans.GetByRole(AriaRole.Checkbox, new() { Name = database.Location, Exact = true })).ToBeVisibleAsync();
+        // The reason is a column on wide screens and a line under the location on narrow ones.
+        await Expect(orphans.GetByText("Its project no longer exists (the deletion was interrupted).").First).ToBeAttachedAsync();
+        await Expect(cleanup.GetByTestId("storage-cleanup-remove")).ToBeDisabledAsync();
+        await orphans.GetByRole(AriaRole.Checkbox, new() { Name = database.Location, Exact = true }).CheckAsync();
+        await cleanup.GetByTestId("storage-cleanup-remove").ClickAsync();
+        await Expect(Dialog.Last.GetByText(database.Location, new() { Exact = false })).ToBeVisibleAsync();
+        await ConfirmDialogAsync("Remove selected (1)");
+        await ExpectSnackbarAsync("Leftover databases removed: 1.");
+        await Expect(orphans.GetByRole(AriaRole.Checkbox, new() { Name = database.Location, Exact = true })).ToHaveCountAsync(0);
+        Assert.False(File.Exists(file));
+        Assert.Equal(ProjectDatabaseStates.Deleted,
+            (await Server.WithScopeAsync(sp => sp.GetRequiredService<ContextIndexDbContext>().ProjectDatabases.SingleAsync(d => d.Id == database.Id))).State);
+        await AssertHealthyAsync();
+    }
 }

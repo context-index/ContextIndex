@@ -36,6 +36,10 @@ public static class ServiceMessages
     public const string ProjectDeleteAdminOnly = "Only administrators can delete projects.";
     public const string ProjectCannotManage = "You cannot manage project '{0}'.";
     public const string ProjectNotFound = "Project '{0}' was not found.";
+    public const string ProjectBeingDeleted = "Project '{0}' is being deleted.";
+    public const string ProjectIdBeingDeleted = "The id '{0}' can be used again when the deletion of the earlier project with this id has finished.";
+    public const string ProjectDeletionFailed = "Deleting project '{0}' failed: {1} It is retried when the server starts or when you delete the project again.";
+    public const string ProjectDeletionStorageFailed = "The database {0} could not be removed ({1}).";
     public const string ProjectLocationAdminOnly = "Only administrators can add folders or change folder paths, Git modes, remote URLs, Git refs, kinds, file extensions, .gitignore handling or knowledge scopes.";
     public const string ProjectLinkRejected = "Unknown project or no permission to link it: {0}";
     public const string WorktreeMixingBlocked =
@@ -246,6 +250,14 @@ public static class ServiceMessages
     public const string StorageProjectIndexing = "The project is being indexed; try again when the run has finished.";
     public const string StorageOnlyRetiredDelete = "Only retired or failed databases can be removed; the active database of a project cannot be deleted.";
     public const string StorageStillShared = "The project still uses the shared database.";
+    public const string StorageLeftoverDatabases =
+        "An earlier project with id '{0}' left databases that are still marked active ({1}). Remove them under Administration → Database connections → " +
+        "Storage cleanup, then create the project again.";
+    public const string StorageCleanupConfirm = "Type REMOVE to confirm.";
+    public const string StorageCleanupNothingSelected = "Select at least one entry to remove.";
+    public const string StorageCleanupPostgresUnchecked = "The PostgreSQL server could not be checked for leftover project databases; see the server log.";
+    public const string StorageCleanupPostgresPartial = "Some PostgreSQL project databases could not be checked; see the server log.";
+    public const string StorageCleanupUnknown ="'{0}' is not a leftover database of this installation (any more). Refresh the list.";
     public const string StorageAdministratorRequired = "Administrator permission is required to change project databases.";
     public const string JobRestarted = "The application was restarted while the change was running.";
     public const string JobWaitingForIndexing = "Waiting until the project is not being indexed.";

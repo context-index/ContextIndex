@@ -148,7 +148,7 @@ Choosing PostgreSQL tests the connection first. The project wizard can still cho
   alt="The list of project databases with provider, status, file, creation time and health"
 />
 
-<span class="ci-ui">Active databases and databases kept after a change or project deletion.</span>
+<span class="ci-ui">Active databases and databases kept after a change of database.</span>
 
 | Column | Content |
 |---|---|
@@ -161,6 +161,38 @@ Choosing PostgreSQL tests the connection first. The project wizard can still cho
 
 Without projects: <span class="ci-ui">No project databases yet.</span> A project moves to another database with *Change database* on
 its project page ([Projects](../user-guide/projects)).
+
+## Storage cleanup {#storage-cleanup}
+
+<span class="ci-ui">Leftovers of project deletions: deletions that have not finished and project databases without a project. Only databases that this installation created are listed.</span>
+
+Deleting a project runs in the background on the server: it cancels the project's indexing runs, removes its databases (the SQLite
+file with its `-wal`, `-shm` and `.schema.lock` files, or the PostgreSQL database), then the project and its grants. Closing the page,
+a dropped connection or a CLI that stops waiting never interrupts it; a stop of the server is resumed at the next start. While it runs
+the project is hidden, cannot be changed or indexed, and its id cannot be used for a new project. Retired databases are kept only after
+a change of database.
+
+| Part | Content |
+|---|---|
+| <span class="ci-ui">Unfinished deletions</span> | Project, state (<span class="ci-ui">Waiting</span>, <span class="ci-ui">Running</span>, <span class="ci-ui">Failed</span> with the reason), who requested it and when. <span class="ci-ui">Retry deletion</span> deletes the project again. |
+| <span class="ci-ui">Leftover databases</span> | Databases whose project no longer exists (left by an interrupted deletion of an earlier version) and SQLite files or PostgreSQL databases of this installation that no project uses. Select them and choose <span class="ci-ui">Remove selected</span>; the confirmation lists what is removed. Each removal is audited (`project.storage.orphan-removed`). |
+
+A file or database counts as this installation's only when its name is exactly the name ContextIndex generates for one of its
+projects (the name contains a hash of the installation id). Files of other installations or programs are never listed or removed, only
+counted. Files written in the last 10 minutes are not listed (a project may be being created).
+
+At every start the server resumes unfinished deletions and checks for leftovers; when it finds some, administrators get the
+notification *Leftover project databases need a cleanup* (`storage.cleanup_needed`), which resolves itself after the cleanup.
+
+The same from the command line: `contextindex storage orphans` and `contextindex storage orphans-remove <key> … | --all` (local mode
+on the data directory, or remote with `--server`); `contextindex projects deletion <id>` shows the state of a deletion. HTTP API:
+`GET /api/v1/admin/storage/orphans`, `POST /api/v1/admin/storage/orphans/remove`, `GET /api/v1/manage/projects/{id}/deletion`.
+
+| Message | Cause | Solution |
+|---|---|---|
+| <span class="ci-msg">An earlier project with id '…' left databases that are still marked active (…).</span> | A deletion of an earlier version stopped halfway. | Remove the leftovers here, then create the project. |
+| <span class="ci-msg">The id '…' can be used again when the deletion of the earlier project with this id has finished.</span> | The project with this id is still being deleted. | Wait, or retry a failed deletion. |
+| <span class="ci-msg">Deleting project '…' failed: …</span> | A database file is in use (for example opened by another program) or the PostgreSQL server refused. | Close the other program, then choose <span class="ci-ui">Retry deletion</span>. |
 
 ## Connections {#connections}
 

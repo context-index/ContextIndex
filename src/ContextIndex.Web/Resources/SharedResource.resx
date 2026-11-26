@@ -2085,7 +2085,7 @@
   <data name="PostgresUnavailableText" xml:space="preserve"><value>PostgreSQL could not provision the project database, so the project was not created:</value></data>
   <data name="PostgresUnavailableTitle" xml:space="preserve"><value>PostgreSQL is not available for this project</value></data>
   <data name="ProjectDatabases" xml:space="preserve"><value>Project databases</value></data>
-  <data name="ProjectDatabasesHint" xml:space="preserve"><value>Active databases and databases kept after a change or project deletion.</value></data>
+  <data name="ProjectDatabasesHint" xml:space="preserve"><value>Active databases and databases kept after a change of database.</value></data>
   <data name="ProvisioningProbeConfirm" xml:space="preserve"><value>The test creates a temporary database on the server and removes it again. Continue?</value></data>
   <data name="ProvisioningUser" xml:space="preserve"><value>Provisioning user</value></data>
   <data name="ProvisioningUserHint" xml:space="preserve"><value>Needs CREATEDB; owns the project databases and their schema.</value></data>
@@ -6281,4 +6281,43 @@
   <data name="RunDeviceLabel" xml:space="preserve"><value>Embedding on</value></data>
   <data name="RunDeviceHint" xml:space="preserve"><value>The device this project’s embedding model runs on and its load right now. The load is the device’s own, shared with every run and model on it; CPU use is measured for the ContextIndex process as a whole (see the server line above).</value></data>
   <data name="RunNoEmbeddingModel" xml:space="preserve"><value>No embedding model (keyword search only)</value></data>
+  <data name="ProjectDeletionFailedToast" xml:space="preserve"><value>Project "{0}" could not be deleted: {1} It stays hidden; retry under Administration → Database connections → Storage cleanup.</value></data>
+  <data name="ProjectDeletionContinues" xml:space="preserve"><value>Project "{0}" is being deleted in the background. It no longer appears in the lists, and the deletion finishes on the server even if you leave this page.</value></data>
+  <data name="StorageCleanup" xml:space="preserve"><value>Storage cleanup</value></data>
+  <data name="StorageCleanupHint" xml:space="preserve"><value>Leftovers of project deletions: deletions that have not finished and project databases without a project. Only databases that this installation created are listed.</value></data>
+  <data name="StorageCleanupNothing" xml:space="preserve"><value>Nothing to clean up: every project database belongs to a project.</value></data>
+  <data name="UnfinishedDeletions" xml:space="preserve"><value>Unfinished deletions</value></data>
+  <data name="DeletionRequested" xml:space="preserve"><value>Requested</value></data>
+  <data name="DeletionRequestedBy" xml:space="preserve"><value>{0}, {1}</value></data>
+  <data name="RetryDeletion" xml:space="preserve"><value>Retry deletion</value></data>
+  <data name="DeletionFailed" xml:space="preserve"><value>Failed</value></data>
+  <data name="DeletionRunning" xml:space="preserve"><value>Running</value></data>
+  <data name="DeletionPending" xml:space="preserve"><value>Waiting</value></data>
+  <data name="OrphanedDatabases" xml:space="preserve"><value>Leftover databases</value></data>
+  <data name="OrphanedDatabasesHint" xml:space="preserve"><value>Removing them deletes the files or PostgreSQL databases permanently. Source folders are never touched.</value></data>
+  <data name="OrphanReason" xml:space="preserve"><value>Why it is left over</value></data>
+  <data name="RemoveSelectedOrphans" xml:space="preserve"><value>Remove selected ({0})</value></data>
+  <data name="OrphansUnrecognized" xml:space="preserve"><value>Files or databases that look like project databases but were not created by this installation are left untouched: {0}.</value></data>
+  <data name="RemoveOrphansTitle" xml:space="preserve"><value>Remove leftover databases</value></data>
+  <data name="RemoveOrphansConfirm" xml:space="preserve"><value>Permanently remove the selected leftover databases ({0})? This cannot be undone.</value></data>
+  <data name="OrphansRemoved" xml:space="preserve"><value>Leftover databases removed: {0}.</value></data>
+  <data name="OrphansRemoveFailed" xml:space="preserve"><value>Removed: {0}. Could not be removed: {1} ({2}).</value></data>
+  <data name="OrphanRowWithoutProject" xml:space="preserve"><value>Its project no longer exists (the deletion was interrupted).</value></data>
+  <data name="OrphanRowWithoutFile" xml:space="preserve"><value>Its project no longer exists and the file is already gone; only the record is closed.</value></data>
+  <data name="OrphanFileWithoutRow" xml:space="preserve"><value>A file of this installation that no project uses.</value></data>
+  <data name="OrphanDatabaseWithoutRow" xml:space="preserve"><value>A PostgreSQL database of this installation that no project uses.</value></data>
+  <data name="NotifyStorageCleanupNeeded" xml:space="preserve"><value>Leftover project databases need a cleanup</value></data>
+  <data name="NtfTitle_storage_cleanup_needed" xml:space="preserve"><value>Leftover project databases need a cleanup</value></data>
+  <data name="NtfType_storage_cleanup_needed" xml:space="preserve"><value>Storage cleanup needed</value></data>
+  <data name="NtfBody_storage_cleanup_needed" xml:space="preserve"><value>Leftover project databases or unfinished project deletions: {0} ({1}). Review them under Administration → Database connections → Storage cleanup.</value></data>
+  <data name="Svc_ProjectBeingDeleted" xml:space="preserve"><value>Project '{0}' is being deleted.</value></data>
+  <data name="Svc_ProjectIdBeingDeleted" xml:space="preserve"><value>The id '{0}' can be used again when the deletion of the earlier project with this id has finished.</value></data>
+  <data name="Svc_ProjectDeletionFailed" xml:space="preserve"><value>Deleting project '{0}' failed: {1} It is retried when the server starts or when you delete the project again.</value></data>
+  <data name="Svc_ProjectDeletionStorageFailed" xml:space="preserve"><value>The database {0} could not be removed ({1}).</value></data>
+  <data name="Svc_StorageLeftoverDatabases" xml:space="preserve"><value>An earlier project with id '{0}' left databases that are still marked active ({1}). Remove them under Administration → Database connections → Storage cleanup, then create the project again.</value></data>
+  <data name="Svc_StorageCleanupConfirm" xml:space="preserve"><value>Type REMOVE to confirm.</value></data>
+  <data name="Svc_StorageCleanupNothingSelected" xml:space="preserve"><value>Select at least one entry to remove.</value></data>
+  <data name="Svc_StorageCleanupUnknown" xml:space="preserve"><value>'{0}' is not a leftover database of this installation (any more). Refresh the list.</value></data>
+  <data name="Svc_StorageCleanupPostgresUnchecked" xml:space="preserve"><value>The PostgreSQL server could not be checked for leftover project databases; see the server log.</value></data>
+  <data name="Svc_StorageCleanupPostgresPartial" xml:space="preserve"><value>Some PostgreSQL project databases could not be checked; see the server log.</value></data>
 </root>

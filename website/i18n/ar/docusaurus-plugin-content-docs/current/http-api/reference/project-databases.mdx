@@ -20,6 +20,8 @@ toc_max_heading_level: 2
 | [`PUT /api/v1/admin/storage/defaults`](#put-admin-storage-defaults) | تعيين مزوّد قاعدة البيانات للمشاريع الجديدة (sqlite أو postgresql أو shared في وضع التوافق). | مسؤول |
 | [`GET /api/v1/admin/storage/databases`](#get-admin-storage-databases) | قواعد بيانات المشاريع (النشطة، والمتقاعدة بعد ترحيل، والفاشلة) مع المزوّد والموقع والحالة الصحية. | مسؤول |
 | [`DELETE /api/v1/admin/storage/databases/{id}`](#delete-admin-storage-databases-id) | إزالة قاعدة بيانات مشروع متقاعدة أو فاشلة نهائيًا (يجب أن يساوي confirmProjectName اسم المشروع). | مسؤول |
+| [`GET /api/v1/admin/storage/orphans`](#get-admin-storage-orphans) | بقايا عمليات حذف المشاريع: عمليات حذف غير مكتملة، وسجلات قواعد بيانات بلا مشروع، وملفات قواعد بيانات مشاريع أو قواعد بيانات PostgreSQL من هذا التثبيت بلا سجل. | مسؤول |
+| [`POST /api/v1/admin/storage/orphans/remove`](#post-admin-storage-orphans-remove) | إزالة قواعد بيانات المشاريع المتبقية (مفاتيح من GET /orphans، أو all=true) بعد التأكيد المكتوب REMOVE. | مسؤول |
 | [`GET /api/v1/admin/storage/jobs`](#get-admin-storage-jobs) | مهام ترحيل قواعد البيانات وإعادة الفهرسة (الأحدث أولًا). | مسؤول |
 | [`GET /api/v1/admin/storage/jobs/{id}`](#get-admin-storage-jobs-id) | تقدم تغيير قاعدة البيانات وتقرير التحقق منه وأخطاؤه. | مسؤول |
 | [`GET /api/v1/manage/projects/{projectId}/storage`](#get-manage-projects-projectid-storage) | مزوّد قاعدة بيانات المشروع وحالتها الصحية وحجمها وآخر فحص للاتصال وحالة الفهرسة والترحيل (الموقع: للمسؤولين فقط). | جلسة |
@@ -224,6 +226,98 @@ curl -X DELETE \
   -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   -H "X-Requested-With: ContextIndex" \
   "http://127.0.0.1:5184/api/v1/admin/storage/databases/3f9c2a7e-5b1d-4c8e-9a6f-2d7b8e1c4a90"
+```
+
+## `GET /api/v1/admin/storage/orphans` {#get-admin-storage-orphans}
+
+بقايا عمليات حذف المشاريع: عمليات حذف غير مكتملة، وسجلات قواعد بيانات بلا مشروع، وملفات قواعد بيانات مشاريع أو قواعد بيانات PostgreSQL من هذا التثبيت بلا سجل.
+
+لا تُعرض إلا الأسماء التي يولّدها هذا التثبيت (تتضمن التجزئة في الاسم معرّف التثبيت)؛ ولا تُعرض الملفات وقواعد البيانات الأخرى ولا تُمسّ أبدًا (يعدّ unrecognized ما يشبهها). للقراءة فقط.
+
+| | |
+|---|---|
+| الوصول | المسؤول: دور المسؤول (جلسة متصفح، أو مفتاح API لمسؤول بالنطاق `admin`). |
+| المصادقة | مفتاح API في `X-Api-Key`؛ `Authorization: Bearer` مع مفتاح API (`cix_…`) أو رمز وصول OAuth (النطاق `contextindex.read`)؛ جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`)؛ تحتاج مفاتيح API إلى النطاق `admin`؛ وتتلقى رموز وصول OAuth الاستجابة `403` |
+| حد المعدل | [API](../versioning#rate-limits): لكل مفتاح API، وإلا فلكل مستخدم، وإلا فلكل عنوان عميل |
+
+**الاستجابات**
+
+| الحالة | المعنى | المتن |
+|---|---|---|
+| `200` | تم بنجاح | `application/json`: [`StorageCleanupReport`](#schema-storagecleanupreport) |
+| `400` | طلب غير صالح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `401` | غير مصرَّح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `403` | محظور | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `404` | غير موجود | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `409` | تعارض | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `429` | طلبات كثيرة جدًا | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+
+**مثال**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/admin/storage/orphans"
+```
+
+## `POST /api/v1/admin/storage/orphans/remove` {#post-admin-storage-orphans-remove}
+
+إزالة قواعد بيانات المشاريع المتبقية (مفاتيح من GET /orphans، أو all=true) بعد التأكيد المكتوب REMOVE.
+
+تُسجَّل كل إزالة في سجل التدقيق (project.storage.orphan-removed، القديم ← الجديد). وتُغلق السجلات التي اختفى ملفها، وتُزال الملفات وقواعد البيانات. ولا ترتبط الإزالة بالطلب: فهي تكتمل حتى إن انقطع اتصال العميل.
+
+| | |
+|---|---|
+| الوصول | المسؤول: دور المسؤول (جلسة متصفح، أو مفتاح API لمسؤول بالنطاق `admin`). |
+| المصادقة | مفتاح API في `X-Api-Key`؛ `Authorization: Bearer` مع مفتاح API (`cix_…`) أو رمز وصول OAuth (النطاق `contextindex.read`)؛ جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`)؛ تحتاج مفاتيح API إلى النطاق `admin`؛ وتتلقى رموز وصول OAuth الاستجابة `403` |
+| ترويسة CSRF | `X-Requested-With: ContextIndex` مع جلسة المتصفح ([السبب](../authentication#the-csrf-header)) |
+| حد المعدل | [API](../versioning#rate-limits): لكل مفتاح API، وإلا فلكل مستخدم، وإلا فلكل عنوان عميل |
+
+**المعلمات**
+
+| الاسم | الموضع | النوع | مطلوب | الافتراضي | الوصف |
+|---|---|---|---|---|---|
+| `X-Requested-With` | الترويسة | سلسلة نصية، إحدى القيم `ContextIndex` | نعم | `ContextIndex` | حماية CSRF لجلسة المتصفح: يجب أن ترسل الطلبات التي تغيّر الحالة هذه الترويسة وهذه القيمة بالضبط (معبّأة مسبقًا هنا). |
+
+**متن الطلب** (مطلوب)
+
+| نوع المحتوى | المخطط |
+|---|---|
+| `application/json` | [`StorageCleanupRequest`](#schema-storagecleanuprequest) |
+
+مثال (إزالة بقيتين معروضتين):
+
+```json
+{
+  "keys": [
+    "row:3f9c2a7e-5b1d-4c8e-9a6f-2d7b8e1c4a90",
+    "sqlite:shop-backend-3f2a9c1b.db"
+  ],
+  "all": false,
+  "confirmation": "REMOVE"
+}
+```
+
+**الاستجابات**
+
+| الحالة | المعنى | المتن |
+|---|---|---|
+| `200` | تم بنجاح | `application/json`: [`StorageCleanupResult`](#schema-storagecleanupresult) |
+| `400` | طلب غير صالح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `401` | غير مصرَّح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `403` | محظور | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `404` | غير موجود | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `409` | تعارض | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `429` | طلبات كثيرة جدًا | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+
+**مثال**
+
+```bash
+curl -X POST \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  -H "X-Requested-With: ContextIndex" \
+  -H "Content-Type: application/json" \
+  -d '{"keys":["row:3f9c2a7e-5b1d-4c8e-9a6f-2d7b8e1c4a90","sqlite:shop-backend-3f2a9c1b.db"],"all":false,"confirmation":"REMOVE"}' \
+  "http://127.0.0.1:5184/api/v1/admin/storage/orphans/remove"
 ```
 
 ## `GET /api/v1/admin/storage/jobs` {#get-admin-storage-jobs}
@@ -715,6 +809,22 @@ curl -X POST \
 | `lastCheckHealthy` | قيمة منطقية، يقبل null | لا |  |
 | `lastCheckMessage` | سلسلة نصية، يقبل null | لا |  |
 
+### `ProjectDeletionStatus` {#schema-projectdeletionstatus}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `projectId` | سلسلة نصية | نعم |  |
+| `projectName` | سلسلة نصية | نعم |  |
+| `state` | سلسلة نصية | نعم |  |
+| `requestedAt` | سلسلة نصية (date-time) | لا |  |
+| `requestedBy` | سلسلة نصية | نعم |  |
+| `attempts` | عدد صحيح (int32) | لا |  |
+| `startedAt` | سلسلة نصية (date-time)، يقبل null | لا |  |
+| `completedAt` | سلسلة نصية (date-time)، يقبل null | لا |  |
+| `error` | سلسلة نصية، يقبل null | لا |  |
+| `summary` | سلسلة نصية، يقبل null | لا |  |
+| `done` | قيمة منطقية | لا |  |
+
 ### `ProjectStorageDefaults` {#schema-projectstoragedefaults}
 
 | الخاصية | النوع | مطلوب | الوصف |
@@ -807,6 +917,41 @@ curl -X POST \
 | `confirmed` | قيمة منطقية | لا |  |
 | `confirmProjectName` | سلسلة نصية، يقبل null | لا |  |
 
+### `StorageCleanupOutcome` {#schema-storagecleanupoutcome}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `key` | سلسلة نصية | نعم |  |
+| `location` | سلسلة نصية | نعم |  |
+| `outcome` | سلسلة نصية | نعم |  |
+| `error` | سلسلة نصية، يقبل null | نعم |  |
+
+### `StorageCleanupReport` {#schema-storagecleanupreport}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `unfinishedDeletions` | مصفوفة من [`ProjectDeletionStatus`](#schema-projectdeletionstatus) | نعم |  |
+| `orphans` | مصفوفة من [`StorageOrphan`](#schema-storageorphan) | نعم |  |
+| `unrecognized` | عدد صحيح (int32) | نعم |  |
+| `warnings` | مصفوفة من السلاسل النصية | نعم |  |
+| `checkedAt` | سلسلة نصية (date-time) | نعم |  |
+
+### `StorageCleanupRequest` {#schema-storagecleanuprequest}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `keys` | مصفوفة من السلاسل النصية، يقبل null | نعم |  |
+| `all` | قيمة منطقية | نعم |  |
+| `confirmation` | سلسلة نصية، يقبل null | نعم |  |
+
+### `StorageCleanupResult` {#schema-storagecleanupresult}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `outcomes` | مصفوفة من [`StorageCleanupOutcome`](#schema-storagecleanupoutcome) | نعم |  |
+| `removed` | عدد صحيح (int32) | لا |  |
+| `failed` | عدد صحيح (int32) | لا |  |
+
 ### `StorageConfirmationRequest` {#schema-storageconfirmationrequest}
 
 | الخاصية | النوع | مطلوب | الوصف |
@@ -845,6 +990,20 @@ curl -X POST \
 ### `StorageLayout` {#schema-storagelayout}
 
 النوع: إحدى القيم `Shared`، `Dedicated`.
+
+### `StorageOrphan` {#schema-storageorphan}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `key` | سلسلة نصية | نعم |  |
+| `kind` | سلسلة نصية | نعم |  |
+| `provider` | سلسلة نصية | نعم |  |
+| `location` | سلسلة نصية | نعم |  |
+| `projectId` | سلسلة نصية، يقبل null | لا |  |
+| `state` | سلسلة نصية، يقبل null | لا |  |
+| `exists` | قيمة منطقية | لا |  |
+| `sizeBytes` | عدد صحيح (int64)، يقبل null | لا |  |
+| `createdAt` | سلسلة نصية (date-time)، يقبل null | لا |  |
 
 ### `StoragePlanRequest` {#schema-storageplanrequest}
 

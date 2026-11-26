@@ -33,6 +33,11 @@ public static class NotificationKinds
     /// when a check passes again.
     /// </summary>
     public const string DatabaseConnectorCheckFailed = "storage.connector_check_failed";
+    /// <summary>
+    /// The storage self-check at startup found leftover project databases (files or databases without a project) or project deletions that
+    /// failed. One open notification for administrators, resolved when a later check finds nothing.
+    /// </summary>
+    public const string StorageCleanupNeeded = "storage.cleanup_needed";
 
     /// <summary>Project notifications that only administrators see (they concern server configuration, not the project's content).</summary>
     public static readonly IReadOnlySet<string> AdministratorOnly = new HashSet<string>(StringComparer.Ordinal) { LargeSqliteProject };
@@ -129,7 +134,7 @@ public sealed class NotificationService(IMonitoringDb db, NotificationCenter cen
         NotificationKinds.McpAuthFailures => "/monitoring/mcp",
         NotificationKinds.EmbeddingUnavailable => "/monitoring/models",
         NotificationKinds.DatabaseUnreachable => "/operations",
-        NotificationKinds.DatabaseConnectorCheckFailed => "/admin/database-connections",
+        NotificationKinds.DatabaseConnectorCheckFailed or NotificationKinds.StorageCleanupNeeded => "/admin/database-connections",
         _ => null,
     };
 

@@ -276,6 +276,13 @@ public sealed class ProjectTests(SeededServerFixture fixture, PlaywrightFixture 
         await ConfirmDialogAsync("Delete");
         await ExpectSnackbarAsync("Project \"Delete me\" deleted. Source files were not touched.");
         await Expect(Page.GetByRole(AriaRole.Link, new() { Name = "Delete me", Exact = true })).ToHaveCountAsync(0);
+        // The project's database went with it (nothing is left for a storage cleanup).
+        var databases = await Server.WithScopeAsync(sp => Microsoft.EntityFrameworkCore.EntityFrameworkQueryableExtensions.ToListAsync(
+            sp.GetRequiredService<ContextIndex.Infrastructure.Persistence.ContextIndexDbContext>().ProjectDatabases.Where(d => d.ProjectId == "delete-me")));
+        Assert.All(databases, d => Assert.Equal(ContextIndex.Infrastructure.Storage.ProjectDatabaseStates.Deleted, d.State));
+        Assert.All(databases, d => Assert.False(File.Exists(Path.Combine(Server.DataDirectory, "projects", d.Location))));
+        Assert.Equal(ProjectDeletionStates.Completed,
+            (await Server.WithScopeAsync(sp => sp.GetRequiredService<ProjectService>().GetDeletionAsync(AppServer.AdminScope, "delete-me")))!.State);
 
         // From the project page (danger zone).
         await GotoAsync("/projects/delete-me-too");

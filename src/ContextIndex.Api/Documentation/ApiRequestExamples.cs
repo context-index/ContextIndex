@@ -183,6 +183,12 @@ public static class ApiRequestExamples
             new("sqlite", "New projects use SQLite", new ProjectStorageDefaults { DefaultProvider = ProjectStorageProviders.Sqlite }),
             new("postgresql", "New projects use PostgreSQL", new ProjectStorageDefaults { DefaultProvider = ProjectStorageProviders.PostgreSql }),
         ],
+        [typeof(StorageCleanupRequest)] =
+        [
+            new("selected", "Remove two listed leftovers", new StorageCleanupRequest(["row:3f9c2a7e-5b1d-4c8e-9a6f-2d7b8e1c4a90", "sqlite:shop-backend-3f2a9c1b.db"], false,
+                ProjectStorageCleanupService.Confirmation)),
+            new("all", "Remove every listed leftover", new StorageCleanupRequest(null, true, ProjectStorageCleanupService.Confirmation)),
+        ],
         [typeof(StoragePlanRequest)] =
         [
             new("copy", "Copy to PostgreSQL", new StoragePlanRequest(ProjectStorageProviders.PostgreSql, "copy")),

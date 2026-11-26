@@ -56,6 +56,8 @@ Le sorgenti **non vengono mai modificate**: ContextIndex si limita a leggere le 
 L'elenco segue l'indicizzazione in tempo reale e si ricarica al termine di un'esecuzione. **Elimina** chiede <span class="ci-ui">Eliminare il progetto «…» e tutti i suoi
 dati di indicizzazione? I file sorgente e i repository originali non vengono mai modificati.</span> e conferma <span class="ci-ui">Progetto «…» eliminato. I file sorgente non sono stati toccati.</span> **Indicizza ora** conferma <span class="ci-ui">Indicizzazione di … in coda.</span>
 
+L'eliminazione viene eseguita sul server e rimuove anche i database del progetto; lasciare la pagina non la interrompe. Se dura più di 20 secondi, il messaggio indica <span class="ci-ui">Il progetto «…» viene eliminato in background. Non compare più negli elenchi e l'eliminazione si conclude sul server anche se si lascia questa pagina.</span> Un'eliminazione non riuscita viene elencata con il motivo in [Pulizia dell'archiviazione](../administration/database-connections#storage-cleanup), dove può essere ritentata.
+
 I lettori senza progetti visualizzano <span class="ci-ui">Ancora nessun progetto.</span> e <span class="ci-msg">Chiedere a un amministratore di concedere l'accesso a un progetto.</span>
 
 ## Aggiungere un progetto {#add-a-project}

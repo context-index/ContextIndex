@@ -187,7 +187,6 @@
   <data name="Defaults_stored_secrets_are_9ecc6314" xml:space="preserve"><value>Valeurs par défaut (les secrets stockés sont conservés)</value></data>
   <data name="Delete_a_client_and_34295bac" xml:space="preserve"><value>Supprimer un client et révoquer ses consentements et jetons.</value></data>
   <data name="Delete_a_conversation_with_432e2dcb" xml:space="preserve"><value>Supprimer une conversation avec tous ses messages.</value></data>
-  <data name="Delete_a_project_and_1d03872e" xml:space="preserve"><value>Supprimer un projet et ses données d'index (les fichiers source ne sont jamais modifiés).</value></data>
   <data name="Delete_a_reference_query_6f853ec2" xml:space="preserve"><value>Supprimer une requête de référence.</value></data>
   <data name="Delete_all_conversations_of_4b22d95b" xml:space="preserve"><value>Supprimer toutes les conversations de l'appelant.</value></data>
   <data name="Delete_the_files_of_27a3095c" xml:space="preserve"><value>Supprimer les fichiers d'un modèle d'embedding intégré installé (audité). Les vecteurs stockés sont conservés jusqu'à ce que la maintenance supprime ceux qui ne sont plus utilisés.</value></data>
@@ -1174,4 +1173,16 @@ serveur et reçoivent une réponse **500** générique.</value></data>
   <data name="feature_structure_or_infrastructure_364e5631" xml:space="preserve"><value>feature, structure ou infrastructure.</value></data>
   <data name="succeeded_completed_with_errors_09001f78" xml:space="preserve"><value>succeeded, completed-with-errors, failed, cancelled ou interrupted.</value></data>
   <data name="ui_api_mcp_or_c675e1e9" xml:space="preserve"><value>ui, api, mcp ou chat.</value></data>
+  <data name="Delete_a_project_its_3a5f9178" xml:space="preserve"><value>Supprimer un projet, ses bases de données et ses données d'index (les fichiers sources ne sont jamais touchés).</value></data>
+  <data name="Each_removal_is_audited_394e4e2c" xml:space="preserve"><value>Chaque suppression est journalisée (project.storage.orphan-removed, ancien → nouveau). Les lignes dont le fichier a disparu sont clôturées ; les fichiers et les bases sont supprimés. La suppression n'est pas liée à la requête : elle se termine même si le client se déconnecte.</value></data>
+  <data name="Leftovers_of_project_deletions_cdd48f59" xml:space="preserve"><value>Restes de suppressions de projets : suppressions inachevées, lignes de base de données sans projet, et fichiers de bases de projet ou bases PostgreSQL de cette installation sans ligne.</value></data>
+  <data name="Only_names_this_installation_06f03586" xml:space="preserve"><value>Seuls les noms générés par cette installation sont listés (le hachage du nom inclut l'identifiant d'installation) ; les autres fichiers et bases ne sont jamais listés ni touchés (unrecognized compte les sosies). Lecture seule.</value></data>
+  <data name="Remove_leftover_project_databases_90da6ade" xml:space="preserve"><value>Supprimer des bases de projet orphelines (clés issues de GET /orphans, ou all=true) après la confirmation saisie REMOVE.</value></data>
+  <data name="The_deletion_runs_in_73779d1c" xml:space="preserve"><value>La suppression s'exécute en arrière-plan et n'est jamais arrêtée par la requête : elle annule les indexations du projet, supprime ses bases (fichiers SQLite, bases PostgreSQL), puis le projet. La requête attend jusqu'à wait secondes (10 par défaut, 0-60) : 204 quand le projet a disparu, 202 avec l'état de la suppression (Location : GET .../deletion) tant qu'elle s'exécute, 409 avec le code project-deletion-failed en cas d'échec (répétez le DELETE pour réessayer). Répéter la requête pendant la suppression la rejoint ; rien n'est fait deux fois. Journalisé comme project.deletion-requested puis, à la fin, project.deleted.</value></data>
+  <data name="The_state_of_a_476c5b6c" xml:space="preserve"><value>L'état d'une suppression de projet : pending, running, failed (avec la raison) ou completed.</value></data>
+  <data name="Remove_every_listed_leftover_5bb7de41" xml:space="preserve"><value>Supprimer tous les restes listés</value></data>
+  <data name="Remove_two_listed_leftovers_346462d3" xml:space="preserve"><value>Supprimer deux restes listés</value></data>
+  <data name="Return_at_once_202_6998fc0b" xml:space="preserve"><value>Rendre la main tout de suite (202)</value></data>
+  <data name="Seconds_the_request_waits_5434b019" xml:space="preserve"><value>Secondes pendant lesquelles la requête attend la suppression (elle s'exécute en arrière-plan dans tous les cas) : 204 si elle est terminée, sinon 202 avec son état.</value></data>
+  <data name="Wait_up_to_10_e0271279" xml:space="preserve"><value>Attendre jusqu'à 10 secondes</value></data>
 </root>

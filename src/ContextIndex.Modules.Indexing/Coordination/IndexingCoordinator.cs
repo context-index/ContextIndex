@@ -103,6 +103,9 @@ public sealed class IndexingCoordinator(
             var projects = scope.ServiceProvider.GetRequiredService<IProjectsDb>();
             if (!await projects.Projects.AnyAsync(p => p.Id == projectId, cancellationToken))
                 throw new NotFoundException($"Project '{projectId}' was not found.");
+            // A project that is being deleted is never indexed again (its databases are about to be removed).
+            if (await projects.ProjectDeletions.AnyAsync(d => d.ProjectId == projectId && d.State != ProjectDeletionStates.Completed, cancellationToken))
+                throw new InvalidOperationException(ServiceMessages.Format(ServiceMessages.ProjectBeingDeleted, projectId));
             // Coalesce: an already queued run for the project absorbs the request.
             var queued = await db.IndexRuns.Where(r => r.ProjectId == projectId && r.Status == IndexRunStatus.Queued)
                 .OrderBy(r => r.QueuedAt).FirstOrDefaultAsync(cancellationToken);
@@ -259,7 +262,8 @@ public sealed class IndexingCoordinator(
             if (!options.EnableBackgroundScheduling) return;
             var settings = await scope.ServiceProvider.GetRequiredService<ISettingsStore>().GetAsync(stoppingToken);
             if (!settings.IndexOnStartup) return;
-            var projects = await scope.ServiceProvider.GetRequiredService<IProjectsDb>().Projects.AsNoTracking()
+            var projectsDb = scope.ServiceProvider.GetRequiredService<IProjectsDb>();
+            var projects = await projectsDb.NotBeingDeleted().AsNoTracking()
                 .Where(p => p.Enabled).ToListAsync(stoppingToken);
             foreach (var project in projects.Where(p => EffectiveMode(p, settings) != IndexingMode.Manual))
                 await EnqueueAsync(project.Id, IndexTrigger.Startup, false, "system", stoppingToken);
@@ -395,7 +399,7 @@ public sealed class IndexingCoordinator(
     {
         using var scope = scopeFactory.CreateScope();
         var settings = await scope.ServiceProvider.GetRequiredService<ISettingsStore>().GetAsync(cancellationToken);
-        var projects = await scope.ServiceProvider.GetRequiredService<IProjectsDb>().Projects.AsNoTracking()
+        var projects = await scope.ServiceProvider.GetRequiredService<IProjectsDb>().NotBeingDeleted().AsNoTracking()
             .Where(p => p.Enabled).ToListAsync(cancellationToken);
         var db = scope.ServiceProvider.GetRequiredService<IIndexingDb>();
         foreach (var project in projects)
@@ -414,7 +418,7 @@ public sealed class IndexingCoordinator(
         watchersDirty = false;
         using var scope = scopeFactory.CreateScope();
         var settings = await scope.ServiceProvider.GetRequiredService<ISettingsStore>().GetAsync(cancellationToken);
-        var projects = await scope.ServiceProvider.GetRequiredService<IProjectsDb>().Projects.AsNoTracking()
+        var projects = await scope.ServiceProvider.GetRequiredService<IProjectsDb>().NotBeingDeleted().AsNoTracking()
             .Include(p => p.Folders).Where(p => p.Enabled).ToListAsync(cancellationToken);
         DisposeWatchers();
         var problems = new Dictionary<string, WatchProblem>(StringComparer.Ordinal);

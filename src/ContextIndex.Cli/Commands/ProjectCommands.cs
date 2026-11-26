@@ -47,8 +47,17 @@ public static class ProjectCommands
             ["project.updated"], c => ModifyAsync(c, p => p.Enabled = true, null));
         yield return new("projects disable", "<id>", "Disable a project (not indexed; its documents are not searched).", CliModes.Both, [], "PUT /api/v1/manage/projects/{id}",
             ["project.updated"], c => ModifyAsync(c, p => p.Enabled = false, null));
-        yield return new("projects remove", "<id>", "Delete a project and its index data (source files are never touched).", CliModes.Both, [],
-            "DELETE /api/v1/manage/projects/{id}", ["project.deleted"], RemoveAsync, Confirm: true);
+        yield return new("projects remove", "<id>", "Delete a project, its databases and its index data (source files are never touched).", CliModes.Both,
+            [
+                CliOption.Flag("no-wait", "Remote: return once the server has started the deletion (check it with 'projects deletion')."),
+                CliOption.Text("timeout", "minutes", $"Remote: how long to wait for the deletion (default {DefaultRemoveWaitMinutes}); it continues on the server after that."),
+            ],
+            "DELETE /api/v1/manage/projects/{id}", ["project.deletion-requested", "project.deleted"], RemoveAsync, Confirm: true,
+            Details: "Sends exactly one DELETE; the server deletes in the background (cancels indexing, removes the SQLite files or PostgreSQL databases, " +
+                     "then the project) and the command waits by polling the deletion status. Interrupting the command never interrupts the deletion. " +
+                     "Running it again joins a running deletion or retries a failed one.");
+        yield return new("projects deletion", "<id>", "The state of a project deletion (pending, running, failed with the reason, or completed).", CliModes.Both, [],
+            "GET /api/v1/manage/projects/{id}/deletion", [], DeletionAsync);
         yield return new("projects folders list", "<id>", "List a project's source folders.", CliModes.Both, [], "GET /api/v1/manage/projects/{id}", [], FoldersListAsync);
         yield return new("projects folders add", "<id>", "Add source folders to a project.", CliModes.Both, [Folder], "PUT /api/v1/manage/projects/{id}",
             ["project.updated"], FoldersAddAsync);
@@ -268,17 +277,76 @@ public static class ProjectCommands
         return ModifyAsync(c, p => ApplySettings(c, p), c.Value("embedding-model"));
     }
 
+    /// <summary>How long <c>projects remove</c> waits for a deletion by default (it continues on the server after that).</summary>
+    private const int DefaultRemoveWaitMinutes = 30;
+
     private static async Task<int> RemoveAsync(CliContext c)
     {
         var id = c.Argument(0, "project id").Trim().ToLowerInvariant();
-        c.Confirm($"Delete project '{id}' and its index data (the source files stay)?");
-        if (c.IsRemote) await c.Remote.DeleteAsync($"api/v1/manage/projects/{E(id)}");
+        c.Confirm($"Delete project '{id}', its databases and its index data (the source files stay)?");
+        ProjectDeletionStatus status;
+        if (c.IsRemote)
+        {
+            // Exactly one DELETE: the server runs the deletion in the background and answers within seconds (204 done, 202 running,
+            // 409 failed); waiting longer only polls its status, so a slow deletion or an impatient client never sends it twice.
+            using (var response = await c.Remote.SendRawAsync(HttpMethod.Delete, $"api/v1/manage/projects/{E(id)}?wait=10", null))
+            {
+                var text = await response.Content.ReadAsStringAsync();
+                status = text.Length > 0 && JsonSerializer.Deserialize<ProjectDeletionStatus>(text, CliOutput.Web) is { } accepted ? accepted : await DeletionStatusAsync(c, id);
+            }
+            if (!status.Done && !c.Has("no-wait"))
+            {
+                var limit = TimeSpan.FromMinutes(c.IntValue("timeout") ?? DefaultRemoveWaitMinutes);
+                var started = DateTimeOffset.UtcNow;
+                if (!c.Json) c.Error.WriteLine($"Deleting project '{id}' on the server (cancelling its indexing, removing its databases) ...");
+                while (status.State is ProjectDeletionStates.Pending or ProjectDeletionStates.Running && DateTimeOffset.UtcNow - started < limit)
+                {
+                    await Task.Delay(TimeSpan.FromSeconds(2));
+                    status = await DeletionStatusAsync(c, id);
+                }
+            }
+        }
         else
         {
             using var scope = c.CreateScope();
-            await scope.ServiceProvider.GetRequiredService<ProjectService>().DeleteAsync(Admin, id);
+            status = await scope.ServiceProvider.GetRequiredService<ProjectService>().DeleteAndWaitAsync(Admin, id, Timeout.InfiniteTimeSpan);
         }
-        c.Line("Removed (index data deleted; source files untouched).");
+        if (c.Json) c.Print(status);
+        switch (status.State)
+        {
+            case ProjectDeletionStates.Completed:
+                if (!c.Json) c.Line($"Project '{id}' deleted ({status.Summary ?? "index data removed"}). Source files untouched.");
+                return 0;
+            case ProjectDeletionStates.Failed:
+                throw new CliException($"Deleting project '{id}' failed: {status.Error} The project stays hidden; run 'contextindex projects remove {id}' again to retry " +
+                                       "(the server also retries at its next start).");
+            default:
+                if (!c.Json)
+                    c.Line($"The deletion of project '{id}' continues on the server ({status.State}). Check it with 'contextindex projects deletion {id}'.");
+                return c.Has("no-wait") ? 0 : CliExitCodes.Negative;
+        }
+    }
+
+    private static async Task<ProjectDeletionStatus> DeletionStatusAsync(CliContext c, string id) =>
+        (await c.Remote.GetAsync($"api/v1/manage/projects/{E(id)}/deletion"))?.Deserialize<ProjectDeletionStatus>(CliOutput.Web)
+        ?? throw new CliException($"The server returned no deletion status for '{id}'.");
+
+    private static async Task<int> DeletionAsync(CliContext c)
+    {
+        var id = c.Argument(0, "project id").Trim().ToLowerInvariant();
+        ProjectDeletionStatus? status;
+        if (c.IsRemote) status = await DeletionStatusAsync(c, id);
+        else
+        {
+            using var scope = c.CreateScope();
+            status = await scope.ServiceProvider.GetRequiredService<ProjectService>().GetDeletionAsync(Admin, id)
+                     ?? throw new CliException($"Project '{id}' was never deleted.");
+        }
+        if (c.Json) { c.Print(status); return 0; }
+        c.Line($"{status.ProjectId} ({status.ProjectName}): {status.State}, requested by {status.RequestedBy} at {status.RequestedAt:u}, attempts {status.Attempts}" +
+               (status.CompletedAt is { } done ? $", completed {done:u}" : ""));
+        if (status.Summary is { } summary) c.Line("  " + summary);
+        if (status.Error is { } error) c.Line("  error: " + error);
         return 0;
     }
 

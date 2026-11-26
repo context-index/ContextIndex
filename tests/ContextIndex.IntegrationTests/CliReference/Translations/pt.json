@@ -76,7 +76,6 @@
   "Enable or disable the project.": "Ativa ou desativa o projeto.",
   "Enable a project (indexed by its schedule and searchable).": "Ativa um projeto (indexado pelo seu agendamento e pesquisável).",
   "Disable a project (not indexed; its documents are not searched).": "Desativa um projeto (não é indexado; os seus documentos não são pesquisados).",
-  "Delete a project and its index data (source files are never touched).": "Elimina um projeto e os dados do respetivo índice (os ficheiros de origem nunca são alterados).",
   "List a project's source folders.": "Lista as pastas de origem de um projeto.",
   "Add source folders to a project.": "Adiciona pastas de origem a um projeto.",
   "Change a source folder (path, kind, Git, scope, file rules).": "Altera uma pasta de origem (caminho, tipo, Git, âmbito, regras de ficheiros).",
@@ -661,5 +660,15 @@
   "Fetch the catalog and verify its signature with the trusted publisher keys (nothing is installed).": "Transferir o catálogo e verificar a sua assinatura com as chaves de editores fidedignos (nada é instalado).",
   "The feature map of a project from the feature-map plugin.": "O mapa de funcionalidades de um projeto do plugin feature-map.",
   "Search the features of a project (feature-map plugin).": "Pesquisar as funcionalidades de um projeto (plugin feature-map).",
-  "At most n hits (default 20).": "No máximo n resultados (20 por predefinição)."
+  "At most n hits (default 20).": "No máximo n resultados (20 por predefinição).",
+  "Delete a project, its databases and its index data (source files are never touched).": "Eliminar um projeto, as suas bases de dados e os seus dados de índice (os ficheiros de origem nunca são tocados).",
+  "Sends exactly one DELETE; the server deletes in the background (cancels indexing, removes the SQLite files or PostgreSQL databases, then the project) and the command waits by polling the deletion status. Interrupting the command never interrupts the deletion. Running it again joins a running deletion or retries a failed one.": "Envia exatamente um DELETE; o servidor elimina em segundo plano (cancela a indexação, remove os ficheiros SQLite ou as bases de dados PostgreSQL e depois o projeto) e o comando aguarda consultando o estado da eliminação. Interromper o comando nunca interrompe a eliminação. Executá-lo novamente junta-se a uma eliminação em curso ou repete uma que falhou.",
+  "Remote: return once the server has started the deletion (check it with 'projects deletion').": "Remoto: regressar assim que o servidor tiver iniciado a eliminação (verifique-a com 'projects deletion').",
+  "Remote: how long to wait for the deletion (default 30); it continues on the server after that.": "Remoto: quanto tempo aguardar pela eliminação (predefinição 30); depois continua no servidor.",
+  "The state of a project deletion (pending, running, failed with the reason, or completed).": "O estado de uma eliminação de projeto (em espera, em curso, falhou com o motivo, ou concluída).",
+  "Leftover project databases (rows without a project, files and PostgreSQL databases without a row) and unfinished deletions.": "Bases de dados de projetos órfãs (linhas sem projeto, ficheiros e bases de dados PostgreSQL sem linha) e eliminações por concluir.",
+  "Only names this installation generates are listed (the hash in the name includes the installation id); other files and databases are never listed or touched. Remove them with 'contextindex storage orphans-remove'. Local mode works on the data directory (also while the server runs); remote mode needs ContextIndex:Api:AllowInfrastructureWithApiKeys for the removal.": "Só são listados os nomes gerados por esta instalação (o hash no nome inclui o id da instalação); outros ficheiros e bases de dados nunca são listados nem tocados. Remova-as com 'contextindex storage orphans-remove'. O modo local trabalha no diretório de dados (também com o servidor em execução); o modo remoto precisa de ContextIndex:Api:AllowInfrastructureWithApiKeys para remover.",
+  "Remove leftover project databases (keys from 'storage orphans', or --all; you type REMOVE).": "Remover bases de dados de projetos órfãs (chaves de 'storage orphans', ou --all; escreve REMOVE).",
+  "Each removal is audited (project.storage.orphan-removed). Every key is checked again; a name that cannot be proven to be this installation's is refused.": "Cada remoção fica registada na auditoria (project.storage.orphan-removed). Cada chave é verificada novamente; um nome que não se possa provar pertencer a esta instalação é recusado.",
+  "Remove every leftover that is listed.": "Remover todos os restos listados."
 }

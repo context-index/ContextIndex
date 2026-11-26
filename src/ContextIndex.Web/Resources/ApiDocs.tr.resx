@@ -187,7 +187,6 @@
   <data name="Defaults_stored_secrets_are_9ecc6314" xml:space="preserve"><value>Varsayılanlar (kayıtlı gizli değerler korunur)</value></data>
   <data name="Delete_a_client_and_34295bac" xml:space="preserve"><value>Bir istemciyi sil; onayları ve token'ları iptal edilir.</value></data>
   <data name="Delete_a_conversation_with_432e2dcb" xml:space="preserve"><value>Bir konuşmayı tüm mesajlarıyla birlikte sil.</value></data>
-  <data name="Delete_a_project_and_1d03872e" xml:space="preserve"><value>Bir projeyi ve dizin verilerini sil (kaynak dosyalara asla dokunulmaz).</value></data>
   <data name="Delete_a_reference_query_6f853ec2" xml:space="preserve"><value>Bir referans sorgusunu sil.</value></data>
   <data name="Delete_all_conversations_of_4b22d95b" xml:space="preserve"><value>Çağıranın tüm konuşmalarını sil.</value></data>
   <data name="Delete_the_files_of_27a3095c" xml:space="preserve"><value>Kurulu bir yerleşik embedding modelinin dosyalarını sil (denetim kaydına alınır). Kayıtlı vektörler, bakım işlemi kullanılmayanları kaldırana kadar korunur.</value></data>
@@ -1174,4 +1173,16 @@ sunucuda günlüğe kaydedilir ve genel bir **500** ile yanıtlanır.</value></d
   <data name="feature_structure_or_infrastructure_364e5631" xml:space="preserve"><value>feature, structure veya infrastructure.</value></data>
   <data name="succeeded_completed_with_errors_09001f78" xml:space="preserve"><value>succeeded, completed-with-errors, failed, cancelled veya interrupted.</value></data>
   <data name="ui_api_mcp_or_c675e1e9" xml:space="preserve"><value>ui, api, mcp veya chat.</value></data>
+  <data name="Delete_a_project_its_3a5f9178" xml:space="preserve"><value>Bir projeyi, veritabanlarını ve dizin verilerini sil (kaynak dosyalara asla dokunulmaz).</value></data>
+  <data name="Each_removal_is_audited_394e4e2c" xml:space="preserve"><value>Her kaldırma denetim kaydına yazılır (project.storage.orphan-removed, eski → yeni). Dosyası kaybolmuş satırlar kapatılır; dosyalar ve veritabanları kaldırılır. Kaldırma işlemi isteğe bağlı değildir: istemcinin bağlantısı kopsa bile tamamlanır.</value></data>
+  <data name="Leftovers_of_project_deletions_cdd48f59" xml:space="preserve"><value>Proje silme işlemlerinden kalanlar: tamamlanmamış silme işlemleri, projesi olmayan veritabanı satırları ve bu kuruluma ait, satırı olmayan proje veritabanı dosyaları veya PostgreSQL veritabanları.</value></data>
+  <data name="Only_names_this_installation_06f03586" xml:space="preserve"><value>Yalnızca bu kurulumun ürettiği adlar listelenir (addaki karma, kurulum kimliğini içerir); diğer dosya ve veritabanları asla listelenmez veya dokunulmaz (unrecognized benzerlerini sayar). Salt okunur.</value></data>
+  <data name="Remove_leftover_project_databases_90da6ade" xml:space="preserve"><value>Yazılan REMOVE onayından sonra sahipsiz proje veritabanlarını kaldır (GET /orphans anahtarları veya all=true).</value></data>
+  <data name="The_deletion_runs_in_73779d1c" xml:space="preserve"><value>Silme işlemi arka planda çalışır ve istek onu asla durdurmaz: projenin dizinleme çalıştırmalarını iptal eder, veritabanlarını (SQLite dosyaları, PostgreSQL veritabanları), ardından projeyi kaldırır. İstek en fazla wait saniye bekler (varsayılan 10, 0-60): proje kaldırıldığında 204, sürerken silme durumuyla birlikte 202 (Location: GET .../deletion), başarısız olduğunda project-deletion-failed koduyla 409 (yeniden denemek için DELETE isteğini tekrarlayın). Silme sürerken isteği tekrarlamak ona katılır; hiçbir şey iki kez yapılmaz. project.deletion-requested ve bittiğinde project.deleted olarak denetim kaydına yazılır.</value></data>
+  <data name="The_state_of_a_476c5b6c" xml:space="preserve"><value>Bir proje silme işleminin durumu: pending, running, failed (nedeniyle birlikte) veya completed.</value></data>
+  <data name="Remove_every_listed_leftover_5bb7de41" xml:space="preserve"><value>Listelenen tüm kalıntıları kaldır</value></data>
+  <data name="Remove_two_listed_leftovers_346462d3" xml:space="preserve"><value>Listelenen iki kalıntıyı kaldır</value></data>
+  <data name="Return_at_once_202_6998fc0b" xml:space="preserve"><value>Hemen dön (202)</value></data>
+  <data name="Seconds_the_request_waits_5434b019" xml:space="preserve"><value>İsteğin silme işlemini beklediği saniye (silme her durumda arka planda çalışır): tamamlandığında 204, aksi halde durumuyla birlikte 202.</value></data>
+  <data name="Wait_up_to_10_e0271279" xml:space="preserve"><value>10 saniyeye kadar bekle</value></data>
 </root>

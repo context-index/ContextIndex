@@ -8,6 +8,7 @@ using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Routing;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace ContextIndex.Api;
 
@@ -168,6 +169,29 @@ public static class StorageEndpoints
             })
             .Audited("project.storage.database-deleted").WithSummary("Permanently remove a retired or failed project database (confirmProjectName must equal the project name).")
             .Produces(StatusCodes.Status204NoContent);
+
+        storage.MapGet("/orphans", async (HttpContext http, ProjectStorageCleanupService cleanup) =>
+                Results.Ok(await cleanup.ListAsync(await http.GetAccessScopeAsync(), http.RequestAborted)))
+            .WithSummary("Leftovers of project deletions: unfinished deletions, database rows without a project and project database files or " +
+                         "PostgreSQL databases of this installation without a row.")
+            .WithDescription("Only names this installation generates are listed (the hash in the name includes the installation id); other files " +
+                             "and databases are never listed or touched (unrecognized counts look-alikes). Read-only.")
+            .Produces<StorageCleanupReport>();
+
+        storage.MapPost("/orphans/remove", async (HttpContext http, ProjectStorageCleanupService cleanup, StorageCleanupRequest request) =>
+            {
+                var scope = await http.GetAccessScopeAsync();
+                var result = await cleanup.RemoveAsync(scope, request, CancellationToken.None);
+                // The bell notification of the startup self-check follows the new state.
+                await StorageSelfCheckService.NotifyAsync(http.RequestServices, await cleanup.InspectAsync(CancellationToken.None),
+                    http.RequestServices.GetRequiredService<Microsoft.Extensions.Logging.ILogger<ProjectStorageCleanupService>>(), CancellationToken.None);
+                return Results.Ok(result);
+            })
+            .Audited("project.storage.orphan-removed", "storage cleanup")
+            .WithSummary("Remove leftover project databases (keys from GET /orphans, or all=true) after the typed confirmation REMOVE.")
+            .WithDescription("Each removal is audited (project.storage.orphan-removed, old → new). Rows whose file is gone are closed; files and " +
+                             "databases are removed. The removal is not tied to the request: it finishes when the client disconnects.")
+            .Produces<StorageCleanupResult>();
 
         storage.MapGet("/jobs", async (HttpContext http, StorageJobService jobs, string? projectId, int? limit) =>
                 Results.Ok(await jobs.ListJobsAsync(await http.GetAccessScopeAsync(), projectId, limit ?? 50, http.RequestAborted)))

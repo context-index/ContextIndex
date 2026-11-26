@@ -145,9 +145,37 @@ public sealed record ProjectStorageRequest
 public interface IProjectStorageProvisioner
 {
     Task<IProvisionedProjectStorage> PrepareAsync(string projectId, string actor, string? actorId, ProjectStorageRequest? request, CancellationToken cancellationToken);
-    /// <summary>Called after a project was deleted: retires its storage assignments (databases are kept until an administrator removes them).</summary>
-    Task OnProjectDeletedAsync(string projectId, string actor, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// A step of a project deletion: retires every database of the project (it is no longer routed to), then removes them (SQLite files with
+    /// their -wal, -shm and .schema.lock files; PostgreSQL databases) and marks them deleted. Idempotent: a database that was already removed is
+    /// skipped, so an interrupted deletion can run this again. Throws when a database cannot be removed (it stays retired and is retried).
+    /// </summary>
+    Task<ProjectStorageRemoval> RemoveProjectStorageAsync(string projectId, CancellationToken cancellationToken);
 }
+
+/// <summary>The databases a project deletion removed.</summary>
+public sealed record ProjectStorageRemoval(IReadOnlyList<RemovedProjectDatabase> Databases)
+{
+    public static readonly ProjectStorageRemoval None = new([]);
+
+    /// <summary>"sqlite alpha-3f2a9c1b.db (5.8 GB), postgresql ci_alpha_0a1b2c3d4e" or "no dedicated database".</summary>
+    public string Describe() => Databases.Count == 0 ? "no dedicated database"
+        : string.Join(", ", Databases.Select(d => $"{d.Provider} {d.Location}" + (d.SizeBytes is { } size ? $" ({FormatSize(size)})" : "")));
+
+    public static string FormatSize(long bytes) => bytes switch
+    {
+        >= 1L << 30 => string.Create(System.Globalization.CultureInfo.InvariantCulture, $"{bytes / (double)(1L << 30):0.0} GB"),
+        >= 1L << 20 => string.Create(System.Globalization.CultureInfo.InvariantCulture, $"{bytes / (double)(1L << 20):0.0} MB"),
+        >= 1L << 10 => string.Create(System.Globalization.CultureInfo.InvariantCulture, $"{bytes / (double)(1L << 10):0.0} KB"),
+        _ => string.Create(System.Globalization.CultureInfo.InvariantCulture, $"{bytes} bytes"),
+    };
+}
+
+/// <param name="Provider">sqlite or postgresql.</param>
+/// <param name="Location">The file name or database name.</param>
+/// <param name="SizeBytes">The size before removal, when known.</param>
+public sealed record RemovedProjectDatabase(string Provider, string Location, long? SizeBytes);
 
 public interface IProvisionedProjectStorage
 {

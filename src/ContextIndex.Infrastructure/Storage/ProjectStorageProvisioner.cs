@@ -106,6 +106,7 @@ public sealed class ProjectStorageProvisioner(
     public async Task<IProvisionedProjectStorage> PrepareAsync(string projectId, string actor, string? actorId, ProjectStorageRequest? request,
         CancellationToken cancellationToken)
     {
+        await EnsureNoLeftoversAsync(projectId, cancellationToken);
         var defaults = await settings.GetDefaultsAsync(cancellationToken);
         var provider = ProjectStorageProviders.Normalize(request?.Provider) ?? defaults.DefaultProvider;
         if (request?.FallbackConfirmed == true && provider != ProjectStorageProviders.Sqlite)
@@ -127,7 +128,9 @@ public sealed class ProjectStorageProvisioner(
     private async Task<IProvisionedProjectStorage> PrepareSqliteAsync(string projectId, string actor, string? fallbackReason, CancellationToken cancellationToken)
     {
         var installation = await settings.GetInstallationIdAsync(cancellationToken);
-        var generation = await db.ProjectDatabases.CountAsync(d => d.ProjectId == projectId, cancellationToken) + 1;
+        var directory = locator.SqliteDirectory;
+        var generation = await FreeGenerationAsync(projectId, g => DatabaseNames.SqliteFile(installation, projectId, g),
+            name => Task.FromResult(SqliteNameTaken(Path.Combine(directory, name))), cancellationToken);
         var row = new ProjectDatabase
         {
             ProjectId = projectId, Provider = StorageProviderKind.Sqlite, CreatedBy = actor, FallbackReason = fallbackReason,
@@ -164,15 +167,9 @@ public sealed class ProjectStorageProvisioner(
             throw Unavailable(problems.Count > 0 ? problems : [ServiceMessages.StoragePostgresNotVerified]);
         }
         var installation = await settings.GetInstallationIdAsync(cancellationToken);
-        var generation = await db.ProjectDatabases.CountAsync(d => d.ProjectId == projectId, cancellationToken) + 1;
-        string name;
-        for (var attempt = 0; ; attempt++)
-        {
-            name = DatabaseNames.PostgresDatabase(installation, projectId, generation + attempt);
-            if (!await db.ProjectDatabases.AnyAsync(d => d.Provider == StorageProviderKind.PostgreSql && d.Location == name, cancellationToken)
-                && !await driver.DatabaseExistsAsync(connector, name, cancellationToken)) break;
-            if (attempt > 20) throw Unavailable([ServiceMessages.StorageNoFreeName]);
-        }
+        var generation = await FreeGenerationAsync(projectId, g => DatabaseNames.PostgresDatabase(installation, projectId, g),
+            candidate => driver.DatabaseExistsAsync(connector, candidate, cancellationToken), cancellationToken);
+        var name = DatabaseNames.PostgresDatabase(installation, projectId, generation);
         var row = new ProjectDatabase
         {
             ProjectId = projectId, Provider = StorageProviderKind.PostgreSql, ConnectorId = profile.Id, Location = name, CreatedBy = actor,
@@ -245,27 +242,138 @@ public sealed class ProjectStorageProvisioner(
         }
     }
 
-    public async Task OnProjectDeletedAsync(string projectId, string actor, CancellationToken cancellationToken)
+    /// <summary>The reason recorded on the databases of a deleted project.</summary>
+    public const string DeletedProjectReason = "The project was deleted.";
+
+    public async Task<ProjectStorageRemoval> RemoveProjectStorageAsync(string projectId, CancellationToken cancellationToken)
     {
-        var rows = await db.ProjectDatabases.Where(d => d.ProjectId == projectId &&
-                (d.State == ProjectDatabaseStates.Active || d.State == ProjectDatabaseStates.Provisioning || d.State == ProjectDatabaseStates.Preparing))
-            .ToListAsync(cancellationToken);
-        foreach (var row in rows)
+        // Open database changes of the project end first: their target database is one of the rows removed below.
+        var jobs = await db.StorageJobs.Where(j => j.ProjectId == projectId && StorageJobStatuses.Open.Contains(j.Status)).ToListAsync(cancellationToken);
+        foreach (var job in jobs)
+        {
+            job.Status = StorageJobStatuses.Cancelled;
+            job.Message = ServiceMessages.JobCancelled;
+            job.FinishedAt = DateTimeOffset.UtcNow;
+        }
+        // 1. Retire: nothing routes to the project's databases any more (one transaction, then the routing cache is dropped).
+        var rows = await db.ProjectDatabases.Where(d => d.ProjectId == projectId && d.State != ProjectDatabaseStates.Deleted)
+            .OrderBy(d => d.CreatedAt).ToListAsync(cancellationToken);
+        foreach (var row in rows.Where(r => r.State is ProjectDatabaseStates.Active or ProjectDatabaseStates.Provisioning or ProjectDatabaseStates.Preparing))
         {
             row.State = ProjectDatabaseStates.Retired;
             row.RetiredAt = DateTimeOffset.UtcNow;
-            row.RetiredReason = "The project was deleted.";
-            await pool.CloseAsync(row.Id);
+            row.RetiredReason = DeletedProjectReason;
         }
-        if (rows.Count == 0) return;
         await db.SaveChangesAsync(cancellationToken);
         catalog.Invalidate();
-        await audit.WriteAsync(new AuditEvent
+
+        // 2. Remove each database and mark it deleted (one by one: an interrupted run skips what is gone already).
+        var removed = new List<RemovedProjectDatabase>();
+        foreach (var row in rows)
         {
-            Actor = actor, Action = "project.storage.retired", Target = projectId,
-            Details = $"{rows.Count} project database(s) retired after the project was deleted; they are kept until an administrator removes them.",
-        }, cancellationToken);
+            cancellationToken.ThrowIfCancellationRequested();
+            var size = await SizeAsync(row);
+            try
+            {
+                await StorageJobRunner.DropAsync(row, pool, locator, logger, throwOnError: true);
+                if (row.Provider == StorageProviderKind.Sqlite) DeleteSchemaLock(locator.SqliteFile(row));
+            }
+            catch (Exception ex) when (ex is not OperationCanceledException)
+            {
+                logger.LogWarning(ex, "Removing the database {Location} of the deleted project {Project} failed", row.Location, projectId);
+                await db.SaveChangesAsync(CancellationToken.None);
+                var reason = ex switch
+                {
+                    IOException or UnauthorizedAccessException => "the file is in use or not writable",
+                    ProjectStorageUnavailableException unavailable => unavailable.Message,
+                    System.Data.Common.DbException => "the database server refused or could not be reached",
+                    _ => ex.GetType().Name,
+                };
+                throw new InvalidOperationException(ServiceMessages.Format(ServiceMessages.ProjectDeletionStorageFailed, row.Location, reason), ex);
+            }
+            row.State = ProjectDatabaseStates.Deleted;
+            row.RetiredAt ??= DateTimeOffset.UtcNow;
+            row.RetiredReason = DeletedProjectReason;
+            await db.SaveChangesAsync(CancellationToken.None);
+            removed.Add(new RemovedProjectDatabase(ProjectStorageProviders.For(row.Provider), row.Location, size));
+        }
+        catalog.Invalidate();
+        return new ProjectStorageRemoval(removed);
     }
+
+    private async Task<long?> SizeAsync(ProjectDatabase row)
+    {
+        try
+        {
+            if (row.Provider == StorageProviderKind.Sqlite)
+            {
+                var file = locator.SqliteFile(row);
+                long total = 0;
+                var any = false;
+                foreach (var path in new[] { file, file + "-wal" })
+                {
+                    if (!File.Exists(path)) continue;
+                    total += new FileInfo(path).Length;
+                    any = true;
+                }
+                return any ? total : null;
+            }
+            var (connector, driver) = await locator.ConnectorAsync(row, CancellationToken.None);
+            return (await driver.GetDatabaseSizesAsync(connector, [row.Location], CancellationToken.None)).TryGetValue(row.Location, out var bytes) ? bytes : null;
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            logger.LogDebug(ex, "The size of {Location} is unknown", row.Location);
+            return null;
+        }
+    }
+
+    /// <summary>The lock file next to a SQLite project database (created while its schema is checked or upgraded).</summary>
+    internal static void DeleteSchemaLock(string file)
+    {
+        try
+        {
+            if (File.Exists(file + ".schema.lock")) File.Delete(file + ".schema.lock");
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            // Held by another process for a moment: harmless (a few bytes), listed by the storage cleanup.
+        }
+    }
+
+    /// <summary>
+    /// The databases left by an earlier project with this id that are still marked active (provisioning or preparing): a deletion of an older
+    /// version that never finished. A new project must not start on them (it would see the old knowledge or collide with the "one active
+    /// database" rule).
+    /// </summary>
+    private async Task EnsureNoLeftoversAsync(string projectId, CancellationToken cancellationToken)
+    {
+        var leftovers = await db.ProjectDatabases.AsNoTracking().Where(d => d.ProjectId == projectId &&
+                (d.State == ProjectDatabaseStates.Active || d.State == ProjectDatabaseStates.Provisioning || d.State == ProjectDatabaseStates.Preparing))
+            .Select(d => d.Location).ToListAsync(cancellationToken);
+        if (leftovers.Count > 0)
+            throw new InvalidOperationException(ServiceMessages.Format(ServiceMessages.StorageLeftoverDatabases, projectId, string.Join(", ", leftovers)));
+    }
+
+    /// <summary>
+    /// The next generation whose name is free: no row (in any state) uses it and nothing exists under it (SQLite: the file or its -wal, -shm,
+    /// .schema.lock companions; PostgreSQL: a database). Provisioning never reuses something it did not create in this attempt.
+    /// </summary>
+    private async Task<int> FreeGenerationAsync(string projectId, Func<int, string> name, Func<string, Task<bool>> exists, CancellationToken cancellationToken)
+    {
+        var generation = await db.ProjectDatabases.CountAsync(d => d.ProjectId == projectId, cancellationToken) + 1;
+        for (var attempt = 0; attempt <= 50; attempt++, generation++)
+        {
+            var candidate = name(generation);
+            if (await db.ProjectDatabases.AnyAsync(d => d.Location == candidate, cancellationToken)) continue;
+            if (await exists(candidate)) continue;
+            return generation;
+        }
+        throw Unavailable([ServiceMessages.StorageNoFreeName]);
+    }
+
+    private static bool SqliteNameTaken(string file) =>
+        new[] { file, file + "-wal", file + "-shm", file + "-journal", file + ".schema.lock" }.Any(File.Exists);
 
     private IAuditLog Audit => audit;
 
@@ -406,4 +514,47 @@ public static class DatabaseNames
     /// <summary>e.g. <c>ci_orders_api_3f2a9c1b07</c> (at most 63 characters, only <c>[a-z0-9_]</c>).</summary>
     public static string PostgresDatabase(string installationId, string projectId, int generation) =>
         $"ci_{Slug(projectId, 40)}_{Hash(installationId, projectId, generation, 10)}";
+
+    /// <summary>The shape of a SQLite project database file name (<see cref="SqliteFile"/>); the slug and the hash.</summary>
+    public static readonly System.Text.RegularExpressions.Regex SqlitePattern =
+        new("^(?<slug>[a-z0-9][a-z0-9-]{0,39})-(?<hash>[0-9a-f]{8})\\.db$", System.Text.RegularExpressions.RegexOptions.CultureInvariant);
+
+    /// <summary>The shape of a PostgreSQL project database name (<see cref="PostgresDatabase"/>); the slug and the hash.</summary>
+    public static readonly System.Text.RegularExpressions.Regex PostgresPattern =
+        new("^ci_(?<slug>[a-z0-9][a-z0-9_]{0,39})_(?<hash>[0-9a-f]{10})$", System.Text.RegularExpressions.RegexOptions.CultureInvariant);
+
+    /// <summary>
+    /// The project id and generation for which this installation generates <paramref name="name"/> (SQLite file or PostgreSQL database), tried
+    /// with <paramref name="candidateProjectIds"/> and generations 1 to <paramref name="maxGeneration"/>; null when the name was not made by this
+    /// installation for any of them. The hash covers the installation id, so names of other installations never match.
+    /// </summary>
+    public static (string ProjectId, int Generation)? Owner(string installationId, string name, StorageProviderKind provider, IEnumerable<string> candidateProjectIds,
+        int maxGeneration)
+    {
+        var match = (provider == StorageProviderKind.Sqlite ? SqlitePattern : PostgresPattern).Match(name);
+        if (!match.Success) return null;
+        var slug = match.Groups["slug"].Value;
+        foreach (var projectId in candidateProjectIds.Distinct(StringComparer.Ordinal))
+        {
+            var own = provider == StorageProviderKind.Sqlite ? Slug(projectId, 40).Replace('_', '-') : Slug(projectId, 40);
+            if (!string.Equals(own, slug, StringComparison.Ordinal)) continue;
+            for (var generation = 1; generation <= maxGeneration; generation++)
+            {
+                var expected = provider == StorageProviderKind.Sqlite ? SqliteFile(installationId, projectId, generation) : PostgresDatabase(installationId, projectId, generation);
+                if (string.Equals(expected, name, StringComparison.Ordinal)) return (projectId, generation);
+            }
+        }
+        return null;
+    }
+
+    /// <summary>Project ids a name's slug may come from when no row names it (the slug itself, with '_' or '-' as separator).</summary>
+    public static IEnumerable<string> GuessProjectIds(string name, StorageProviderKind provider)
+    {
+        var match = (provider == StorageProviderKind.Sqlite ? SqlitePattern : PostgresPattern).Match(name);
+        if (!match.Success) yield break;
+        var slug = match.Groups["slug"].Value;
+        yield return slug;
+        yield return slug.Replace('-', '_');
+        yield return slug.Replace('_', '-');
+    }
 }

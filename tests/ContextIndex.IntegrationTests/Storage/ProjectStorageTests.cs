@@ -122,7 +122,7 @@ public sealed class ProjectStorageTests
     }
 
     [Fact]
-    public async Task Deleting_a_project_retires_its_database_and_keeps_it_until_an_administrator_removes_it()
+    public async Task Deleting_a_project_removes_its_database_and_a_new_project_with_the_same_id_gets_a_new_one()
     {
         await using var env = await TestEnvironment.CreateAsync();
         await CreateAndIndexAsync(env, "alpha", null);
@@ -132,27 +132,43 @@ public sealed class ProjectStorageTests
             await sp.GetRequiredService<ProjectService>().DeleteAsync(Admin, "alpha", Ct);
             return true;
         });
-        var retired = Assert.Single(await DatabasesAsync(env, "alpha"));
-        Assert.Equal(ProjectDatabaseStates.Retired, retired.State);
-        Assert.True(File.Exists(SqliteFile(env, database)));
+        // The deletion removes the project's database (a deleted project has no page to remove it from later).
+        Assert.Equal(ProjectDatabaseStates.Deleted, Assert.Single(await DatabasesAsync(env, "alpha")).State);
+        Assert.False(File.Exists(SqliteFile(env, database)));
 
-        // Removing it is an explicit, confirmed administrator action.
+        // A new project with the same id gets a new database under a new name.
+        await CreateAndIndexAsync(env, "alpha", null);
+        var databases = await DatabasesAsync(env, "alpha");
+        Assert.Equal(2, databases.Count);
+        Assert.NotEqual(databases[0].Location, databases[1].Location);
+    }
+
+    [Fact]
+    public async Task A_retired_database_is_removed_only_by_an_explicit_confirmed_administrator_action()
+    {
+        await using var env = await TestEnvironment.CreateAsync();
+        await CreateAndIndexAsync(env, "alpha", null);
+        var database = Assert.Single(await DatabasesAsync(env, "alpha"));
+        // A database replaced by a change of database is retired and kept (for a rollback).
+        await env.WithScopeAsync(async sp =>
+        {
+            var db = sp.GetRequiredService<ContextIndexDbContext>();
+            (await db.ProjectDatabases.FirstAsync(d => d.Id == database.Id)).State = ProjectDatabaseStates.Retired;
+            return await db.SaveChangesAsync();
+        });
         await Assert.ThrowsAsync<ArgumentException>(() => env.WithScopeAsync(async sp =>
         {
             await sp.GetRequiredService<StorageJobService>().DeleteDatabaseAsync(Admin, database.Id, "wrong", Ct);
             return true;
         }));
+        Assert.True(File.Exists(SqliteFile(env, database)));
         await env.WithScopeAsync(async sp =>
         {
-            await sp.GetRequiredService<StorageJobService>().DeleteDatabaseAsync(Admin, database.Id, "alpha", Ct);
+            await sp.GetRequiredService<StorageJobService>().DeleteDatabaseAsync(Admin, database.Id, "Project alpha", Ct);
             return true;
         });
         Assert.False(File.Exists(SqliteFile(env, database)));
         Assert.Equal(ProjectDatabaseStates.Deleted, Assert.Single(await DatabasesAsync(env, "alpha")).State);
-
-        // A new project with the same id gets a new database.
-        await CreateAndIndexAsync(env, "alpha", null);
-        Assert.Equal(2, (await DatabasesAsync(env, "alpha")).Count);
     }
 
     [Fact]
