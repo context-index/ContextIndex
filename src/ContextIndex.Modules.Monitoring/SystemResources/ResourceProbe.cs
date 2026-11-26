@@ -20,7 +20,8 @@ public interface IResourceProbe : IDisposable
 /// <item>Linux: <c>/proc</c> (stat, meminfo, diskstats, net/dev, loadavg, uptime), <c>/sys</c> (cpufreq, hwmon, thermal, DRM,
 /// net) and cgroup v1/v2 files for container limits.</item>
 /// <item>macOS: sysctl, Mach host statistics (per-processor ticks, VM statistics), getloadavg and interface statistics.</item>
-/// <item>NVIDIA GPUs: the driver's management library (NVML) when the driver is installed.</item>
+/// <item>GPUs and NPUs of every vendor: <see cref="GpuCollector"/> (Windows DXCore, GPU counters and kernel adapter data; Linux DRM,
+/// accel and fdinfo; macOS IOKit; NVIDIA's NVML as an extra source, matched by PCI address).</item>
 /// </list>
 /// Every platform call is guarded: what cannot be read is reported as null/unavailable with a reason code. No process command
 /// lines, environments or details of other users' processes are read.
@@ -32,9 +33,8 @@ public sealed partial class ResourceProbe : IResourceProbe
     private readonly SystemMonitorOptions options;
     private readonly string platform;
     private readonly Lazy<(string? Model, int? PhysicalCores)> cpuInfo;
-    private readonly Nvml? nvml;
     private readonly object? pdh; // PdhCounters on Windows
-    private readonly string gpuUnavailableReason;
+    private readonly GpuCollector gpuCollector;
     private readonly NetworkCollector network;
     private readonly VolumeCollector volumes = new();
     private readonly LinuxDiskCollector? linuxDisks;
@@ -55,8 +55,6 @@ public sealed partial class ResourceProbe : IResourceProbe
     private (ulong Usage, long Timestamp)? lastCgroupCpu;
     private (int Threads, int? Handles, DateTime At) processCounts;
     private (int? Processes, DateTime At) linuxProcesses;
-    private (IReadOnlyList<GpuMetrics> Gpus, DateTime At) nvmlCache = ([], DateTime.MinValue);
-    private (Dictionary<string, WindowsGpu.AdapterInfo> Adapters, DateTime At) adapterNames = (new(StringComparer.Ordinal), DateTime.MinValue);
     private (string? Disk, DateTime At) linuxDataDisk;
     private (WindowsNative.PerformanceInformation? Info, DateTime At) performanceInfo;
 
@@ -72,6 +70,7 @@ public sealed partial class ResourceProbe : IResourceProbe
         network = new NetworkCollector(options);
         if (OperatingSystem.IsLinux()) linuxDisks = new LinuxDiskCollector(linuxRoot);
         var collectGpu = options.CollectGpu;
+        Nvml? nvml = null;
         if (collectGpu && (OperatingSystem.IsWindows() || OperatingSystem.IsLinux()) && (OperatingSystem.IsLinux() || options.NvidiaQueryIntervalSeconds > 0))
             nvml = Safe(Nvml.TryLoad);
         if (OperatingSystem.IsWindows())
@@ -84,11 +83,15 @@ public sealed partial class ResourceProbe : IResourceProbe
             macHost = Safe(MacNative.mach_host_self);
             macTask = Safe(MacNative.TaskSelf);
         }
-        gpuUnavailableReason = !collectGpu ? "GPU metrics are disabled."
-            : OperatingSystem.IsMacOS() ? "GPU metrics are unavailable on macOS (they require IOKit/Metal performance APIs)."
-            : OperatingSystem.IsWindows() ? "No GPU reported by the NVIDIA driver library or the Windows GPU performance counters."
-            : OperatingSystem.IsLinux() ? "No GPU reported by the NVIDIA driver library or /sys/class/drm."
-            : "GPU metrics are not collected on this platform.";
+        gpuCollector = new GpuCollector(options, new GpuSources
+        {
+            Platform = platform,
+            WindowsAdapters = OperatingSystem.IsWindows() && collectGpu ? Safe(WindowsAdapters.Create) : null,
+            WindowsCounters = OperatingSystem.IsWindows() && pdh is PdhCounters { HasGpuCounters: true } counters ? counters.GpuAdapters : null,
+            Nvidia = nvml,
+            Linux = OperatingSystem.IsLinux() && collectGpu ? new LinuxGpus(linuxRoot) : null,
+            Mac = OperatingSystem.IsMacOS() && collectGpu ? new MacAcceleratorReader() : null,
+        });
         using (var process = Process.GetCurrentProcess())
             processStarted = Safe(() => (DateTimeOffset?)new DateTimeOffset(process.StartTime.ToUniversalTime(), TimeSpan.Zero)) ?? DateTimeOffset.UtcNow;
         lastTimestamp = Stopwatch.GetTimestamp();
@@ -131,7 +134,7 @@ public sealed partial class ResourceProbe : IResourceProbe
             var memory = Memory(unavailable);
             var system = SystemFacts(unavailable);
             var container = OperatingSystem.IsLinux() ? Safe(() => LinuxContainer(started, memory.HostTotalBytes)) : null;
-            var (gpus, gpuStatus) = Gpus();
+            var (gpus, gpuStatus) = Gpus(started);
             var (volumeList, dataVolume) = Safe(() => volumes.Sample(dataDirectory));
             var disks = Disks(started, dataVolume, unavailable, elapsed);
             var interfaces = Safe(() => network.Sample(started)) ?? [];

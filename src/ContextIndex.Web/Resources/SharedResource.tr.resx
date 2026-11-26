@@ -3321,9 +3321,22 @@
   <data name="MonNicCellular" xml:space="preserve"><value>Mobil</value></data>
   <data name="MonNicVirtual" xml:space="preserve"><value>Sanal</value></data>
   <data name="MonNicOther" xml:space="preserve"><value>Diğer</value></data>
-  <data name="MonGpuHint" xml:space="preserve"><value>Kullanım, en meşgul motorun kullanımıdır (Görev Yöneticisi'ndeki gibi); bellek, kullanımdaki ayrılmış video belleğidir.</value></data>
+  <data name="MonGpuHint" xml:space="preserve"><value>Bilgisayardaki tüm GPU ve NPU'lar, hangi üreticiden olursa olsun. Kullanım, en meşgul motorun kullanımıdır (Görev Yöneticisi'ndeki gibi); ayrılmış bellek aygıtın kendi belleği, paylaşılan bellek ise kullandığı sistem belleğidir.</value></data>
   <data name="MonNpu" xml:space="preserve"><value>NPU</value></data>
   <data name="MonNpuHint" xml:space="preserve"><value>Sinirsel işlem birimi: ekran çıkışı olmayan, yapay zekâ işleri için bir hızlandırıcı.</value></data>
+  <data name="MonGpuIntegrated" xml:space="preserve"><value>Tümleşik GPU</value></data>
+  <data name="MonGpuDiscrete" xml:space="preserve"><value>Harici GPU</value></data>
+  <data name="MonGpuIntegratedHint" xml:space="preserve"><value>Tümleşik GPU: işlemcinin bir parçasıdır; sistem belleğini kullanır (paylaşılan bellek).</value></data>
+  <data name="MonGpuDiscreteHint" xml:space="preserve"><value>Harici GPU: kendine ait belleği olan ayrı bir grafik yongası.</value></data>
+  <data name="MonGpuKindNpu" xml:space="preserve"><value>NPU · yapay zekâ hızlandırıcısı</value></data>
+  <data name="MonGpuKindUnknown" xml:space="preserve"><value>GPU, türü bilinmiyor</value></data>
+  <data name="MonGpuKindUnknownHint" xml:space="preserve"><value>İşletim sistemi bu GPU'nun tümleşik mi harici mi olduğunu bildirmiyor.</value></data>
+  <data name="MonGpuVendor" xml:space="preserve"><value>Üretici</value></data>
+  <data name="MonGpuDriver" xml:space="preserve"><value>Sürücü sürümü</value></data>
+  <data name="MonGpuNoUtilization" xml:space="preserve"><value>Bu sistemde kullanım verisi yok</value></data>
+  <data name="MonGpuNoUtilizationHint" xml:space="preserve"><value>İşletim sistemi bu aygıtı listeliyor ancak kullanım değerlerini bildirmiyor.</value></data>
+  <data name="MonTrendGpu" xml:space="preserve"><value>{0}: son dakikadaki kullanım, en fazla {1}</value></data>
+  <data name="MonGpuTileHintNpu" xml:space="preserve"><value>{0, plural, one {# GPU} other {# GPU}} ve {1, plural, one {# NPU} other {# NPU}}, en meşgul GPU motoru</value></data>
   <data name="MonEngines" xml:space="preserve"><value>Motorlar</value></data>
   <data name="MonEngine3d" xml:space="preserve"><value>3D</value></data>
   <data name="MonEngineCompute" xml:space="preserve"><value>Hesaplama</value></data>
@@ -3334,7 +3347,7 @@
   <data name="MonDedicatedMemory" xml:space="preserve"><value>Ayrılmış bellek</value></data>
   <data name="MonSharedMemory" xml:space="preserve"><value>Paylaşılan bellek</value></data>
   <data name="MonPower" xml:space="preserve"><value>Güç</value></data>
-  <data name="MonGpuCounterHint" xml:space="preserve"><value>Sıcaklık ve güç için üreticinin sürücü kitaplığı gerekir (NVIDIA: sürücüyle kurulur); Windows GPU sayaçları bunları bildirmez.</value></data>
+  <data name="MonGpuCounterHint" xml:space="preserve"><value>Sıcaklık ve güç, sürücü bildirdiğinde görünür: sıcaklık Görev Yöneticisi'ndeki gibi, güç yalnızca üreticinin sürücü kitaplığıyla (NVIDIA: sürücüyle kurulur).</value></data>
   <data name="MonSensorsHint" xml:space="preserve"><value>İşletim sisteminin yönetici hakları olmadan sunduğu sensörler ve GPU sıcaklıkları.</value></data>
   <data name="MonHottestSensor" xml:space="preserve"><value>En sıcak sensör</value></data>
   <data name="MonNoSensors" xml:space="preserve"><value>Sıcaklık sensörü yok</value></data>

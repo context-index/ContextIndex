@@ -61,6 +61,9 @@ public static class MonitoringCommands
             "GET /api/v1/admin/monitoring/dashboard", _ => "api/v1/admin/monitoring/dashboard");
         yield return Api.Get("monitoring resources", "", "Current CPU, memory, disks, GPUs, network and the process (the System monitor).", "GET /api/v1/admin/monitoring/resources",
             _ => "api/v1/admin/monitoring/resources");
+        yield return Api.Get("monitoring gpus", "", "Every GPU and NPU of the server (any vendor): kind, vendor, driver, utilization, memory, temperature and the average utilization over a window.",
+            "GET /api/v1/admin/monitoring/resources/gpus", c => RemoteApi.Query("api/v1/admin/monitoring/resources/gpus", ("window", c.IntValue("window"))), null,
+            [CliOption.Text("window", "n", "Seconds of the average, 1-900 (default 60).")]);
         yield return Api.Get("monitoring resources-live", "", "The samples kept in memory (default the last 5 minutes).", "GET /api/v1/admin/monitoring/resources/live",
             c => RemoteApi.Query("api/v1/admin/monitoring/resources/live", ("seconds", c.IntValue("seconds"))), null, [CliOption.Text("seconds", "n", "1-900 (default 300).")]);
         yield return Api.Get("monitoring resources-history", "", "Resource history (per metric, range, instance).", "GET /api/v1/admin/monitoring/resources/history",

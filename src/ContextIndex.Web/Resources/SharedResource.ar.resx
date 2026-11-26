@@ -3321,9 +3321,22 @@
   <data name="MonNicCellular" xml:space="preserve"><value>جوّال</value></data>
   <data name="MonNicVirtual" xml:space="preserve"><value>افتراضية</value></data>
   <data name="MonNicOther" xml:space="preserve"><value>أخرى</value></data>
-  <data name="MonGpuHint" xml:space="preserve"><value>الاستخدام هو استخدام المحرك الأكثر انشغالًا (كما في إدارة المهام)؛ والذاكرة هي ذاكرة الفيديو المخصصة المستخدمة.</value></data>
+  <data name="MonGpuHint" xml:space="preserve"><value>جميع وحدات GPU وNPU في الحاسوب، أيًّا كانت الشركة المصنّعة. الاستخدام هو استخدام المحرك الأكثر انشغالًا (كما في إدارة المهام)؛ والذاكرة المخصصة هي ذاكرة الجهاز نفسه، والذاكرة المشتركة هي ذاكرة النظام التي يستخدمها.</value></data>
   <data name="MonNpu" xml:space="preserve"><value>NPU</value></data>
   <data name="MonNpuHint" xml:space="preserve"><value>وحدة معالجة عصبية: مسرِّع لمهام الذكاء الاصطناعي بلا مخرج عرض.</value></data>
+  <data name="MonGpuIntegrated" xml:space="preserve"><value>وحدة GPU مدمجة</value></data>
+  <data name="MonGpuDiscrete" xml:space="preserve"><value>وحدة GPU منفصلة</value></data>
+  <data name="MonGpuIntegratedHint" xml:space="preserve"><value>وحدة معالجة رسومات مدمجة: جزء من المعالج، وتستخدم ذاكرة النظام (الذاكرة المشتركة).</value></data>
+  <data name="MonGpuDiscreteHint" xml:space="preserve"><value>وحدة معالجة رسومات منفصلة: شريحة رسومات مستقلة بذاكرة مخصصة.</value></data>
+  <data name="MonGpuKindNpu" xml:space="preserve"><value>NPU · مسرّع ذكاء اصطناعي</value></data>
+  <data name="MonGpuKindUnknown" xml:space="preserve"><value>وحدة GPU، نوعها غير معروف</value></data>
+  <data name="MonGpuKindUnknownHint" xml:space="preserve"><value>لا يُبلغ نظام التشغيل عمّا إذا كانت وحدة GPU هذه مدمجة أم منفصلة.</value></data>
+  <data name="MonGpuVendor" xml:space="preserve"><value>الشركة المصنّعة</value></data>
+  <data name="MonGpuDriver" xml:space="preserve"><value>إصدار برنامج التشغيل</value></data>
+  <data name="MonGpuNoUtilization" xml:space="preserve"><value>لا تتوفر بيانات الاستخدام على هذا النظام</value></data>
+  <data name="MonGpuNoUtilizationHint" xml:space="preserve"><value>يُدرج نظام التشغيل هذا الجهاز، لكنه لا يُبلغ عن أي أرقام لاستخدامه.</value></data>
+  <data name="MonTrendGpu" xml:space="preserve"><value>{0}: الاستخدام في الدقيقة الأخيرة، بحد أقصى {1}</value></data>
+  <data name="MonGpuTileHintNpu" xml:space="preserve"><value>{0, plural, zero {# وحدة GPU} one {وحدة GPU واحدة} two {وحدتا GPU} few {# وحدات GPU} many {# وحدة GPU} other {# وحدة GPU}} و{1, plural, zero {# وحدة NPU} one {وحدة NPU واحدة} two {وحدتا NPU} few {# وحدات NPU} many {# وحدة NPU} other {# وحدة NPU}}، محرك GPU الأكثر انشغالًا</value></data>
   <data name="MonEngines" xml:space="preserve"><value>المحركات</value></data>
   <data name="MonEngine3d" xml:space="preserve"><value>ثلاثي الأبعاد</value></data>
   <data name="MonEngineCompute" xml:space="preserve"><value>الحوسبة</value></data>
@@ -3334,7 +3347,7 @@
   <data name="MonDedicatedMemory" xml:space="preserve"><value>الذاكرة المخصصة</value></data>
   <data name="MonSharedMemory" xml:space="preserve"><value>الذاكرة المشتركة</value></data>
   <data name="MonPower" xml:space="preserve"><value>القدرة</value></data>
-  <data name="MonGpuCounterHint" xml:space="preserve"><value>تتطلب درجة الحرارة والقدرة مكتبة برنامج تشغيل الشركة المصنِّعة (NVIDIA: تُثبَّت مع برنامج التشغيل)؛ ولا توفرها عدادات GPU في Windows.</value></data>
+  <data name="MonGpuCounterHint" xml:space="preserve"><value>تظهر درجة الحرارة والقدرة حيث يُبلغ عنهما برنامج التشغيل: درجة الحرارة كما في إدارة المهام، والقدرة فقط مع مكتبة برنامج تشغيل الشركة المصنِّعة (NVIDIA: تُثبَّت مع برنامج التشغيل).</value></data>
   <data name="MonSensorsHint" xml:space="preserve"><value>المستشعرات التي يتيحها نظام التشغيل دون صلاحيات المسؤول، إضافة إلى درجات حرارة GPU.</value></data>
   <data name="MonHottestSensor" xml:space="preserve"><value>أكثر المستشعرات حرارة</value></data>
   <data name="MonNoSensors" xml:space="preserve"><value>لا توجد مستشعرات حرارة</value></data>

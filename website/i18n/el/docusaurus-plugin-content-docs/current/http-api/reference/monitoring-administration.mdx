@@ -23,6 +23,7 @@ toc_max_heading_level: 2
 | [`GET /api/v1/admin/monitoring/dashboard`](#get-admin-monitoring-dashboard) | Πίνακας ελέγχου λειτουργιών: έργα, γνώση, υγεία ευρετηρίου, δραστηριότητα API/MCP, πόροι, αποθηκευτικός χώρος και ανοιχτές ειδοποιήσεις. | Διαχειριστής |
 | [`GET /api/v1/admin/monitoring/resource-indicator`](#get-admin-monitoring-resource-indicator) | Συμπαγής ζωντανή ένδειξη πόρων (CPU, RAM, GPU όταν υπάρχει) για τη γραμμή πλοήγησης. | Διαχειριστής |
 | [`GET /api/v1/admin/monitoring/resources`](#get-admin-monitoring-resources) | Τρέχοντες πόροι συστήματος υποδοχής, διεργασίας, κοντέινερ, GPU, δίσκου, δικτύου και αισθητήρων. | Διαχειριστής |
+| [`GET /api/v1/admin/monitoring/resources/gpus`](#get-admin-monitoring-resources-gpus) | Όλες οι GPU και NPU του κεντρικού υπολογιστή, οποιουδήποτε κατασκευαστή (είδος, κατασκευαστής, πρόγραμμα οδήγησης, χρήση ανά μηχανή, μνήμη, θερμοκρασία, ισχύς), με τη μέση χρήση κάθε συσκευής στο χρονικό παράθυρο (1-900 s, προεπιλογή 60). | Διαχειριστής |
 | [`GET /api/v1/admin/monitoring/resources/live`](#get-admin-monitoring-resources-live) | Τα δείγματα που διατηρούνται στη μνήμη (προεπιλογή τα τελευταία 5 λεπτά, έως 15· ένα ανά διάστημα δειγματοληψίας, πρώτα τα παλαιότερα). | Διαχειριστής |
 | [`GET /api/v1/admin/monitoring/resources/history`](#get-admin-monitoring-resources-history) | Χρονοσειρές πόρων: ακατέργαστα δείγματα έως 1 h (στη μνήμη), διαστήματα ανά λεπτό έως 2 ημέρες, ωριαίες συγκεντρώσεις έως 60 ημέρες, ημερήσιες συγκεντρώσεις πέραν αυτών (εύρος 1h/24h/7d/30d/90d/1y ή from/to). | Διαχειριστής |
 | [`GET /api/v1/admin/monitoring/storage`](#get-admin-monitoring-storage) | Γραμμές ανά ημέρα, εκτίμηση μεγέθους γραμμής και διατήρηση κάθε είδους αποθηκευμένου ιστορικού (κόστος αποθήκευσης των επιλογών διατήρησης). | Διαχειριστής |
@@ -233,6 +234,40 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 ```bash
 curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   "http://127.0.0.1:5184/api/v1/admin/monitoring/resources"
+```
+
+## `GET /api/v1/admin/monitoring/resources/gpus` {#get-admin-monitoring-resources-gpus}
+
+Όλες οι GPU και NPU του κεντρικού υπολογιστή, οποιουδήποτε κατασκευαστή (είδος, κατασκευαστής, πρόγραμμα οδήγησης, χρήση ανά μηχανή, μνήμη, θερμοκρασία, ισχύς), με τη μέση χρήση κάθε συσκευής στο χρονικό παράθυρο (1-900 s, προεπιλογή 60).
+
+| | |
+|---|---|
+| Πρόσβαση | Διαχειριστής: ο ρόλος διαχειριστή (συνεδρία προγράμματος περιήγησης ή κλειδί API ενός διαχειριστή με το εύρος `admin`). |
+| Έλεγχος ταυτότητας | Κλειδί API στο `X-Api-Key`· `Authorization: Bearer` με κλειδί API (`cix_…`) ή token πρόσβασης OAuth (εύρος `contextindex.read`)· συνεδρία προγράμματος περιήγησης (cookie `ContextIndex.Auth`)· Τα κλειδιά API απαιτούν το εύρος `admin`· τα tokens πρόσβασης OAuth λαμβάνουν `403` |
+| Όριο ρυθμού αιτημάτων | [API](../versioning#rate-limits): ανά κλειδί API, διαφορετικά ανά χρήστη, διαφορετικά ανά διεύθυνση πελάτη |
+
+**Παράμετροι**
+
+| Όνομα | Θέση | Τύπος | Υποχρεωτικό | Προεπιλογή | Περιγραφή |
+|---|---|---|---|---|---|
+| `window` | ερώτημα | ακέραιος (int32) | όχι | `60` | Δευτερόλεπτα δειγμάτων στη μνήμη που καλύπτει η μέση αξιοποίηση κάθε συσκευής (1-900).<br/>Εύρος: 1 έως 900. |
+
+**Αποκρίσεις**
+
+| Κατάσταση | Σημασία | Σώμα |
+|---|---|---|
+| `200` | OK | `application/json`: [`GpuDeviceReport`](#schema-gpudevicereport) |
+| `400` | Μη έγκυρο αίτημα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `401` | Μη εξουσιοδοτημένο | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `403` | Απαγορεύεται | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `404` | Δεν βρέθηκε | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `429` | Πάρα πολλά αιτήματα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+
+**Παράδειγμα**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/admin/monitoring/resources/gpus"
 ```
 
 ## `GET /api/v1/admin/monitoring/resources/live` {#get-admin-monitoring-resources-live}
@@ -1041,6 +1076,16 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 | `processReadBytesPerSecond` | αριθμός (double), με δυνατότητα null | όχι |  |
 | `processWriteBytesPerSecond` | αριθμός (double), με δυνατότητα null | όχι |  |
 
+### `GpuDeviceReport` {#schema-gpudevicereport}
+
+| Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
+|---|---|---|---|
+| `sampledAt` | συμβολοσειρά (date-time), με δυνατότητα null | ναι |  |
+| `status` | συμβολοσειρά | ναι |  |
+| `devices` | πίνακας από [`GpuMetrics`](#schema-gpumetrics) | ναι |  |
+| `windowSeconds` | ακέραιος (int32) | ναι |  |
+| `averageUtilizationPercent` | αντιστοίχιση συμβολοσειρών σε τιμές τύπου αριθμός (double) | ναι |  |
+
 ### `GpuEngineMetrics` {#schema-gpuenginemetrics}
 
 | Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
@@ -1052,9 +1097,15 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 
 | Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
 |---|---|---|---|
+| `id` | συμβολοσειρά | όχι |  |
 | `name` | συμβολοσειρά | ναι |  |
 | `source` | συμβολοσειρά | ναι |  |
 | `kind` | συμβολοσειρά | όχι |  |
+| `deviceType` | συμβολοσειρά | όχι |  |
+| `vendor` | συμβολοσειρά | όχι |  |
+| `vendorId` | ακέραιος (int32), με δυνατότητα null | όχι |  |
+| `driverVersion` | συμβολοσειρά, με δυνατότητα null | όχι |  |
+| `hasUtilization` | λογική τιμή | όχι |  |
 | `utilizationPercent` | αριθμός (double), με δυνατότητα null | όχι |  |
 | `engines` | πίνακας από [`GpuEngineMetrics`](#schema-gpuenginemetrics) | όχι |  |
 | `memoryUsedBytes` | ακέραιος (int64), με δυνατότητα null | όχι |  |

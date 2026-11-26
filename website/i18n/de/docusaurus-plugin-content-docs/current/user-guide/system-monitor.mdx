@@ -206,26 +206,37 @@ Virtuelle Adapter (Hyper-V, WSL, Docker-Bridges, VPN- und Tunneladapter) werden 
   ]}
 />
 
-<span class="ci-ui">Die Auslastung ist die der ausgelastetsten Engine (wie im Task-Manager); Speicher ist der belegte dedizierte Videospeicher.</span>
+<span class="ci-ui">Alle GPUs und NPUs des Computers, jedes Herstellers. Die Auslastung ist die der ausgelastetsten Engine (wie im Task-Manager); dedizierter Speicher ist der eigene Speicher des Geräts, gemeinsamer Speicher der Arbeitsspeicher, den es nutzt.</span>
 
-1. <span class="ci-ui">GPU-Auslastung</span>: live eine Linie pro Adapter (bis zu vier); in einem gespeicherten Zeitraum die ausgelastetste GPU.
-2. Eine Karte pro Adapter: sein Name, die Kennzeichnung <span class="ci-ui">NPU</span> für eine neuronale Verarbeitungseinheit (ein KI-Beschleuniger ohne
-   Bildschirmausgabe), die Quelle der Werte (zum Beispiel `nvml`, die NVIDIA-Treiberbibliothek), <span class="ci-ui">Auslastung</span>,
-   ein Balken pro Engine (<span class="ci-ui">3D</span>, <span class="ci-ui">Compute</span>, <span class="ci-ui">Kopieren</span>,
-   <span class="ci-ui">Video-Decodierung</span>, <span class="ci-ui">Video-Codierung</span>, <span class="ci-ui">Andere</span>),
-   <span class="ci-ui">Dedizierter Speicher</span>, <span class="ci-ui">Gemeinsamer Speicher</span>, <span class="ci-ui">Temperatur</span> und
-   <span class="ci-ui">Leistung</span>.
+1. <span class="ci-ui">GPU-Auslastung</span>: live eine Linie pro Gerät mit Auslastungswerten (bis zu acht); in einem gespeicherten Zeitraum die ausgelastetste GPU.
+2. Eine Karte pro Gerät – integrierte und dedizierte GPUs und neuronale Verarbeitungseinheiten jedes Herstellers (eine iGPU neben einer dGPU,
+   mehrere Karten, eine NPU allein): sein Name, seine Art <span class="ci-ui">Integrierte GPU</span>, <span class="ci-ui">Dedizierte GPU</span>, <span class="ci-ui">GPU, Typ unbekannt</span> (wenn das Betriebssystem es nicht meldet; es wird nie geraten) oder <span class="ci-ui">NPU · KI-Beschleuniger</span> (ohne
+   Bildschirmausgabe), die Quelle der Werte (zum Beispiel `dxcore+pdh+kmt+nvml`), <span class="ci-ui">Auslastung</span> mit dem Verlauf der letzten Minute, ein Balken pro Engine
+   (<span class="ci-ui">3D</span>, <span class="ci-ui">Compute</span>, <span class="ci-ui">Kopieren</span>, <span class="ci-ui">Video-Decodierung</span>, <span class="ci-ui">Video-Codierung</span>, <span class="ci-ui">Andere</span>), <span class="ci-ui">Hersteller</span>,
+   <span class="ci-ui">Treiberversion</span>, <span class="ci-ui">Dedizierter Speicher</span>, <span class="ci-ui">Gemeinsamer Speicher</span>, <span class="ci-ui">Temperatur</span> und <span class="ci-ui">Leistung</span>. Ein Gerät, das das
+   Betriebssystem ohne Auslastungswerte aufführt, bleibt mit <span class="ci-ui">Keine Auslastungsdaten auf diesem System</span> auf der Seite.
 
-Unter Windows ohne die NVIDIA-Treiberbibliothek lautet der Hinweis <span class="ci-ui">Temperatur und Leistung brauchen die Treiberbibliothek des
-Herstellers (NVIDIA: mit dem Treiber installiert); die GPU-Leistungsindikatoren von Windows liefern sie nicht.</span> Ohne GPU-Werte zeigt der Abschnitt
-<span class="ci-ui">Keine GPU-Messwerte</span> mit <span class="ci-ui">Keine GPU gefunden.</span> oder <span class="ci-ui">Nicht verfügbar:
-…</span> und dem Grund (zum Beispiel unter macOS oder mit `ContextIndex:Monitoring:SystemMonitor:CollectGpu=false`). Dies sind die
-Werte des Betriebssystems; ob die [lokalen KI-Modelle](./local-ai-models#the-gpu-vulkan-panel) eine GPU nutzen können, steht auf
-ihrer eigenen Seite.
+### Woher die Werte kommen {#gpu-sources}
 
-Auf Hybrid-Laptops kann das Abfragen des NVIDIA-Treibers die dedizierte GPU wach halten: Während die Windows-Leistungsindikatoren den
-Adapter bereits melden, wird der Treiber höchstens alle `ContextIndex:Monitoring:SystemMonitor:NvidiaQueryIntervalSeconds` abgefragt (standardmässig 10, 0 =
-nie).
+| System | Geräte | Auslastung und Speicher | Temperatur und Leistung |
+|---|---|---|---|
+| Windows | DXCore, die Adapterliste von DirectML und Task-Manager: jede GPU, NPU und jeder Rechenbeschleuniger mit Hersteller, Treiberversion und integriert oder dediziert (Software-Adapter wie der Microsoft Basic Render Driver werden ausgelassen) | Die GPU-Leistungsindikatoren, die der Task-Manager liest: pro Adapter die Auslastung jedes Engine-Typs; der ausgelastetste ist der Wert des Geräts (nicht die Summe); belegter dedizierter und gemeinsamer Speicher | Die Temperatur, die der Treiber an Windows meldet (die GPU-Temperatur des Task-Managers); die Leistung aus der NVIDIA-Treiberbibliothek |
+| Linux | `/sys/class/drm` (jede GPU mit Kerneltreiber) und `/sys/class/accel` (NPUs) | amdgpu: der Auslastungsanteil des Geräts, VRAM und GTT (gemeinsamer Speicher); Intel (i915, xe) und andere Treiber: die ausgelastetste Engine aus den Engine-Zeiten der Clients in `/proc/*/fdinfo` (wie `intel_gpu_top`; es zählen nur Prozesse, die ContextIndex lesen darf – lass es als root oder in seinem Container laufen, um alle zu sehen); NVIDIA: die Treiberbibliothek; Intel-NPU: ihre Aktivzeit | hwmon des Geräts; NVIDIA: die Treiberbibliothek |
+| macOS | IOKit-Beschleuniger | `Device Utilization %` (der GPU-Verlauf der Aktivitätsanzeige), Renderer und Tiler, belegter Speicher | – |
+
+Die NVIDIA-Treiberbibliothek wird ihrem Adapter über die PCI-Adresse zugeordnet (sonst über einen Namen, den nur eine GPU hat), deshalb erscheint
+eine GPU nie doppelt; eine NVIDIA-GPU ohne Grafikadapter (Compute-Modus) wird allein aus der Bibliothek aufgeführt. Die Neural Engine von Apple
+Silicon hat keine öffentliche Auslastungsschnittstelle und wird nicht aufgeführt. Dieselbe Liste liefern `GET /api/v1/admin/monitoring/resources/gpus` und `contextindex monitoring gpus` (mit der
+durchschnittlichen Auslastung jedes Geräts über ein Zeitfenster) sowie pro Gerät die OpenTelemetry-Metriken `hw.gpu.*`.
+
+<span class="ci-ui">Temperatur und Leistung erscheinen, wo der Treiber sie meldet: die Temperatur wie im Task-Manager, die Leistung nur mit der Treiberbibliothek des Herstellers (NVIDIA: mit dem Treiber installiert).</span>
+Ohne Gerät zeigt der Abschnitt <span class="ci-ui">Keine GPU-Messwerte</span> mit <span class="ci-ui">Keine GPU gefunden.</span> oder <span class="ci-ui">Nicht verfügbar: …</span> und dem Grund (zum
+Beispiel mit `ContextIndex:Monitoring:SystemMonitor:CollectGpu=false`). Dies sind die Werte des Betriebssystems; ob die [lokalen KI-Modelle](./local-ai-models#the-gpu-vulkan-panel) eine GPU
+nutzen können, steht auf ihrer eigenen Seite.
+
+Auf Hybrid-Laptops können Treiberabfragen die dedizierte GPU wach halten: Während die Windows-Leistungsindikatoren den Adapter bereits melden, wird
+die NVIDIA-Treiberbibliothek höchstens alle `ContextIndex:Monitoring:SystemMonitor:NvidiaQueryIntervalSeconds` und die Adaptertemperatur höchstens alle `ContextIndex:Monitoring:SystemMonitor:AdapterQueryIntervalSeconds` Sekunden gelesen (beide standardmässig 10,
+0 = nie).
 
 ## Temperaturen {#temperatures}
 

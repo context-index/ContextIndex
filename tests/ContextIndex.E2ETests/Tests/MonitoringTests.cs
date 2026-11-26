@@ -129,6 +129,27 @@ public sealed class MonitoringTests(SeededServerFixture fixture, PlaywrightFixtu
     }
 
     [Fact]
+    public async Task System_monitor_shows_every_gpu_and_npu_this_machine_reports()
+    {
+        // The machine's own devices (any vendor, or none): every device of the monitor's sample has its card, never only some of them.
+        await GotoAsync("/monitoring/system#gpu");
+        await WaitForLoadedAsync();
+        var devices = Server.Services.GetRequiredService<ContextIndex.Modules.Monitoring.SystemResources.IGpuUtilizationSource>().Current.Devices;
+        var cards = Page.Locator("[data-ui-id='monitoring.system.gpu.card']");
+        if (devices.Count == 0)
+        {
+            await Expect(Page.GetByTestId("gpu-unavailable")).ToBeVisibleAsync();
+        }
+        else
+        {
+            await Expect(cards).ToHaveCountAsync(devices.Count);
+            foreach (var device in devices)
+                await Expect(Page.Locator($"[data-ui-key='{device.Id}']").First).ToContainTextAsync(device.Name);
+        }
+        await AssertHealthyAsync();
+    }
+
+    [Fact]
     public async Task System_monitor_offers_tables_instead_of_charts_and_works_in_both_themes()
     {
         await GotoAsync("/monitoring/system");

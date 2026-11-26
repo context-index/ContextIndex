@@ -23,6 +23,7 @@ So liest du diese Seite und die `curl`-Beispiele: [API-Referenz](../reference).
 | [`GET /api/v1/admin/monitoring/dashboard`](#get-admin-monitoring-dashboard) | Betriebs-Dashboard: Projekte, Wissen, Indexzustand, API/MCP-Aktivität, Ressourcen, Speicher und offene Benachrichtigungen. | Administrator |
 | [`GET /api/v1/admin/monitoring/resource-indicator`](#get-admin-monitoring-resource-indicator) | Kompakte Live-Ressourcenanzeige (CPU, RAM, GPU falls verfügbar) für die Navigationsleiste. | Administrator |
 | [`GET /api/v1/admin/monitoring/resources`](#get-admin-monitoring-resources) | Aktuelle Ressourcen von Host, Prozess, Container, GPU, Datenträgern, Netzwerk und Sensoren. | Administrator |
+| [`GET /api/v1/admin/monitoring/resources/gpus`](#get-admin-monitoring-resources-gpus) | Alle GPUs und NPUs des Hosts, jedes Herstellers (Art, Hersteller, Treiber, Auslastung pro Engine, Speicher, Temperatur, Leistung), mit der durchschnittlichen Auslastung jedes Geräts im Zeitfenster (1-900 s, Standard 60). | Administrator |
 | [`GET /api/v1/admin/monitoring/resources/live`](#get-admin-monitoring-resources-live) | Die im Arbeitsspeicher gehaltenen Messwerte (Standard: die letzten 5 Minuten, höchstens 15; einer pro Messintervall, älteste zuerst). | Administrator |
 | [`GET /api/v1/admin/monitoring/resources/history`](#get-admin-monitoring-resources-history) | Ressourcen-Zeitreihen: Rohwerte bis 1 h (im Arbeitsspeicher), Minutenwerte bis 2 Tage, Stundenwerte bis 60 Tage, darüber hinaus Tageswerte (Zeitraum 1h/24h/7d/30d/90d/1y oder from/to). | Administrator |
 | [`GET /api/v1/admin/monitoring/storage`](#get-admin-monitoring-storage) | Zeilen pro Tag, geschätzte Zeilengrösse und Aufbewahrung jeder Art gespeicherter Verläufe (Speicherkosten der gewählten Aufbewahrung). | Administrator |
@@ -233,6 +234,40 @@ Aktuelle Ressourcen von Host, Prozess, Container, GPU, Datenträgern, Netzwerk u
 ```bash
 curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   "http://127.0.0.1:5184/api/v1/admin/monitoring/resources"
+```
+
+## `GET /api/v1/admin/monitoring/resources/gpus` {#get-admin-monitoring-resources-gpus}
+
+Alle GPUs und NPUs des Hosts, jedes Herstellers (Art, Hersteller, Treiber, Auslastung pro Engine, Speicher, Temperatur, Leistung), mit der durchschnittlichen Auslastung jedes Geräts im Zeitfenster (1-900 s, Standard 60).
+
+| | |
+|---|---|
+| Zugriff | Administrator: die Administratorrolle (Browser-Sitzung oder ein API-Schlüssel eines Administrators mit dem Scope `admin`). |
+| Authentifizierung | API-Schlüssel in `X-Api-Key`; `Authorization: Bearer` mit einem API-Schlüssel (`cix_…`) oder einem OAuth-Zugriffstoken (Scope `contextindex.read`); Browsersitzung (Cookie `ContextIndex.Auth`); API-Schlüssel benötigen den Scope `admin`; OAuth-Zugriffstoken erhalten `403` |
+| Ratenlimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
+
+**Parameter**
+
+| Name | Ort | Typ | Erforderlich | Standardwert | Beschreibung |
+|---|---|---|---|---|---|
+| `window` | Abfrage | Ganzzahl (int32) | nein | `60` | Sekunden der Stichproben im Arbeitsspeicher, über die die durchschnittliche Auslastung jedes Geräts gebildet wird (1-900).<br/>Bereich: 1 bis 900. |
+
+**Antworten**
+
+| Status | Bedeutung | Inhalt |
+|---|---|---|
+| `200` | OK | `application/json`: [`GpuDeviceReport`](#schema-gpudevicereport) |
+| `400` | Ungültige Anfrage | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `401` | Nicht autorisiert | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `403` | Verboten | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `404` | Nicht gefunden | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `429` | Zu viele Anfragen | `application/problem+json`: [Problemdetails](../errors#the-format) |
+
+**Beispiel**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/admin/monitoring/resources/gpus"
 ```
 
 ## `GET /api/v1/admin/monitoring/resources/live` {#get-admin-monitoring-resources-live}
@@ -1041,6 +1076,16 @@ Die JSON-Objekte der Anfragen und Antworten auf dieser Seite. Eigenschaftsnamen 
 | `processReadBytesPerSecond` | Zahl (double), null zulässig | nein |  |
 | `processWriteBytesPerSecond` | Zahl (double), null zulässig | nein |  |
 
+### `GpuDeviceReport` {#schema-gpudevicereport}
+
+| Eigenschaft | Typ | Erforderlich | Beschreibung |
+|---|---|---|---|
+| `sampledAt` | Zeichenfolge (date-time), null zulässig | ja |  |
+| `status` | Zeichenfolge | ja |  |
+| `devices` | Array von [`GpuMetrics`](#schema-gpumetrics) | ja |  |
+| `windowSeconds` | Ganzzahl (int32) | ja |  |
+| `averageUtilizationPercent` | Zuordnung von Zeichenfolgen zu Werten vom Typ Zahl (double) | ja |  |
+
 ### `GpuEngineMetrics` {#schema-gpuenginemetrics}
 
 | Eigenschaft | Typ | Erforderlich | Beschreibung |
@@ -1052,9 +1097,15 @@ Die JSON-Objekte der Anfragen und Antworten auf dieser Seite. Eigenschaftsnamen 
 
 | Eigenschaft | Typ | Erforderlich | Beschreibung |
 |---|---|---|---|
+| `id` | Zeichenfolge | nein |  |
 | `name` | Zeichenfolge | ja |  |
 | `source` | Zeichenfolge | ja |  |
 | `kind` | Zeichenfolge | nein |  |
+| `deviceType` | Zeichenfolge | nein |  |
+| `vendor` | Zeichenfolge | nein |  |
+| `vendorId` | Ganzzahl (int32), null zulässig | nein |  |
+| `driverVersion` | Zeichenfolge, null zulässig | nein |  |
+| `hasUtilization` | boolesch | nein |  |
 | `utilizationPercent` | Zahl (double), null zulässig | nein |  |
 | `engines` | Array von [`GpuEngineMetrics`](#schema-gpuenginemetrics) | nein |  |
 | `memoryUsedBytes` | Ganzzahl (int64), null zulässig | nein |  |

@@ -3333,9 +3333,22 @@
   <data name="MonNicCellular" xml:space="preserve"><value>Mobile</value></data>
   <data name="MonNicVirtual" xml:space="preserve"><value>Virtual</value></data>
   <data name="MonNicOther" xml:space="preserve"><value>Other</value></data>
-  <data name="MonGpuHint" xml:space="preserve"><value>Utilization is the busiest engine (as Task Manager shows it); memory is the dedicated video memory in use.</value></data>
+  <data name="MonGpuHint" xml:space="preserve"><value>Every GPU and NPU of the computer, of any vendor. Utilization is the busiest engine (as Task Manager shows it); dedicated memory is the device's own memory, shared memory the system memory it uses.</value></data>
   <data name="MonNpu" xml:space="preserve"><value>NPU</value></data>
   <data name="MonNpuHint" xml:space="preserve"><value>Neural processing unit: an accelerator for AI workloads without display output.</value></data>
+  <data name="MonGpuIntegrated" xml:space="preserve"><value>Integrated GPU</value></data>
+  <data name="MonGpuDiscrete" xml:space="preserve"><value>Discrete GPU</value></data>
+  <data name="MonGpuIntegratedHint" xml:space="preserve"><value>Integrated GPU: part of the processor; it uses the system memory (shared memory).</value></data>
+  <data name="MonGpuDiscreteHint" xml:space="preserve"><value>Discrete GPU: a graphics chip of its own with dedicated memory.</value></data>
+  <data name="MonGpuKindNpu" xml:space="preserve"><value>NPU · AI accelerator</value></data>
+  <data name="MonGpuKindUnknown" xml:space="preserve"><value>GPU, type unknown</value></data>
+  <data name="MonGpuKindUnknownHint" xml:space="preserve"><value>The operating system does not report whether this GPU is integrated or discrete.</value></data>
+  <data name="MonGpuVendor" xml:space="preserve"><value>Vendor</value></data>
+  <data name="MonGpuDriver" xml:space="preserve"><value>Driver version</value></data>
+  <data name="MonGpuNoUtilization" xml:space="preserve"><value>No utilization data on this system</value></data>
+  <data name="MonGpuNoUtilizationHint" xml:space="preserve"><value>The operating system lists this device but reports no utilization figures for it.</value></data>
+  <data name="MonTrendGpu" xml:space="preserve"><value>{0}: utilization in the last minute, at most {1}</value></data>
+  <data name="MonGpuTileHintNpu" xml:space="preserve"><value>{0, plural, one {# GPU} other {# GPUs}} and {1, plural, one {# NPU} other {# NPUs}}, busiest GPU engine</value></data>
   <data name="MonEngines" xml:space="preserve"><value>Engines</value></data>
   <data name="MonEngine3d" xml:space="preserve"><value>3D</value></data>
   <data name="MonEngineCompute" xml:space="preserve"><value>Compute</value></data>
@@ -3346,7 +3359,7 @@
   <data name="MonDedicatedMemory" xml:space="preserve"><value>Dedicated memory</value></data>
   <data name="MonSharedMemory" xml:space="preserve"><value>Shared memory</value></data>
   <data name="MonPower" xml:space="preserve"><value>Power</value></data>
-  <data name="MonGpuCounterHint" xml:space="preserve"><value>Temperature and power need the vendor's driver library (NVIDIA: installed with the driver); the Windows GPU counters do not report them.</value></data>
+  <data name="MonGpuCounterHint" xml:space="preserve"><value>Temperature and power appear where the driver reports them: the temperature as in Task Manager, the power only with the vendor's driver library (NVIDIA: installed with the driver).</value></data>
   <data name="MonSensorsHint" xml:space="preserve"><value>Sensors the operating system exposes without administrator rights, plus GPU temperatures.</value></data>
   <data name="MonHottestSensor" xml:space="preserve"><value>Hottest sensor</value></data>
   <data name="MonNoSensors" xml:space="preserve"><value>No temperature sensors</value></data>
