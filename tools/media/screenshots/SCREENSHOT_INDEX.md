@@ -1017,7 +1017,7 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | `support/page` | all | outdated | changed: code, style, text |
 | `system-monitor/cpu` | all | outdated | changed: code |
 | `system-monitor/disks` | all | outdated | changed: code, style |
-| `system-monitor/gpu` | all | outdated | changed: code, style |
+| `system-monitor/gpu` | all | outdated | changed: code, style, text |
 | `system-monitor/memory` | all | outdated | changed: code, style |
 | `system-monitor/network` | all | outdated | changed: code |
 | `system-monitor/page` | all | outdated | changed: code, style, text |

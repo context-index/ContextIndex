@@ -1428,7 +1428,7 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
     - CSRF protection of the browser session: state-changing requests must send exactly this header and value (prefilled here). `api.docs.csrf` (element): 0 / 0 / 1
     - Read-only knowledge retrieval (search, documents, hierarchy, entities, graph traces, impact analysis, tables, graph explorer) `api.docs.introduction` (element): 0 / 0 / 1
     - API docs `api.docs.language` (behavior): 0 / 0 / 1 — **changed**
-    - Allowed values: `api.docs.parameters` (element): 0 / 0 / 1 — **changed**
+    - Allowed values: `api.docs.parameters` (element): 0 / 0 / 1
 - AI chat `chat` (page, /chat): 6 / 3 / 1 — **changed**
   - How an answer is made `chat.answer-pipeline` (behavior): 0 / 0 / 1 — **changed**
     - Citation checking `chat.answer-pipeline.citation-validation` (behavior): 0 / 0 / 1 — **changed**
@@ -2083,7 +2083,7 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
       - Details `indexing.indexing-now.progress.details` (action): 0 / 1 / 0
       - Current stage `indexing.indexing-now.progress.phase` (element): 0 / 1 / 0
       - Run device `indexing.indexing-now.progress.resources` (element): 0 / 0 / 0
-      - Stage progress `indexing.indexing-now.progress.stage` (element): 0 / 1 / 0
+      - Stage progress `indexing.indexing-now.progress.stage` (element): 0 / 1 / 0 — **changed**
         - Stage detail `indexing.indexing-now.progress.stage.detail` (element): 0 / 1 / 0
         - Stage workers `indexing.indexing-now.progress.stage.worker-count` (element): 0 / 1 / 0
         - Workers `indexing.indexing-now.progress.stage.workers` (element): 0 / 1 / 0
@@ -2130,8 +2130,8 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
       - Live updates `indexing.runs.run-id.live-updates` (behavior): 0 / 0 / 1
       - The run could not be loaded. `indexing.runs.run-id.load-error` (element): 0 / 0 / 1
       - Run log `indexing.runs.run-id.log` (section): 0 / 0 / 1
-        - Export CSV `indexing.runs.run-id.log.export-csv` (action): 0 / 0 / 1
-        - Export JSON `indexing.runs.run-id.log.export-json` (action): 0 / 0 / 1
+        - Export CSV `indexing.runs.run-id.log.export-csv` (action): 0 / 0 / 1 — **changed**
+        - Export JSON `indexing.runs.run-id.log.export-json` (action): 0 / 0 / 1 — **changed**
         - Log filters `indexing.runs.run-id.log.filters` (element): 0 / 0 / 1
         - Server paths are hidden because you cannot manage this project. `indexing.runs.run-id.log.paths-redacted` (element): 0 / 0 / 1
         - Run log `indexing.runs.run-id.log.table` (element): 0 / 0 / 1
@@ -2317,7 +2317,7 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
   - Source-available under CISAL 1.0 `license.summary` (element): 0 / 0 / 1
   - License text `license.text` (section): 0 / 0 / 1
 - Monitoring `monitoring` (section): 0 / 0 / 1
-  - Administrator-only monitoring pages `monitoring.access` (behavior): 1 / 0 / 1
+  - Administrator-only monitoring pages `monitoring.access` (behavior): 1 / 0 / 1 — **changed**
   - API analytics `monitoring.api` (page): 6 / 0 / 1
     - Analytics filters `monitoring.api.filters` (section): 2 / 0 / 1
       - API key `monitoring.api.filters.api-key` (setting): 2 / 0 / 1
@@ -2448,54 +2448,54 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
       - Whole computer / ContextIndex / Other programs / Clock `monitoring.system.cpu.figures` (element): 2 / 2 / 1 — **changed**
       - How CPU % is measured (matches the OS monitor) `monitoring.system.cpu.host-cpu-calculation` (behavior): 0 / 0 / 1 — **changed**
       - CPU use `monitoring.system.cpu.share-bar` (element): 2 / 2 / 1 — **changed**
-    - Monitoring is disabled `monitoring.system.disabled` (element): 1 / 2 / 1
+    - Monitoring is disabled `monitoring.system.disabled` (element): 1 / 2 / 1 — **changed**
     - Disks `monitoring.system.disks` (section): 2 / 2 / 1 — **changed**
       - Active time of the busiest disk `monitoring.system.disks.active-chart` (element): 2 / 2 / 1 — **changed**
-      - Disk facts `monitoring.system.disks.facts` (element): 2 / 2 / 1
+      - Disk facts `monitoring.system.disks.facts` (element): 2 / 2 / 1 — **changed**
       - Physical disks `monitoring.system.disks.physical-table` (element): 2 / 2 / 1 — **changed**
       - Disk throughput (host) `monitoring.system.disks.throughput-chart` (element): 2 / 2 / 1 — **changed**
       - Volumes `monitoring.system.disks.volumes-table` (element): 2 / 2 / 1 — **changed**
     - GPU `monitoring.system.gpu` (section): 2 / 2 / 1 — **changed**
-      - GPU card `monitoring.system.gpu.card` (element): 2 / 2 / 1
+      - GPU card `monitoring.system.gpu.card` (element): 2 / 2 / 1 — **changed**
         - Device kind `monitoring.system.gpu.card.kind` (element): 1 / 0 / 0
         - No utilization data on this system `monitoring.system.gpu.card.no-utilization` (element): 1 / 0 / 0 — **changed**
         - Last minute `monitoring.system.gpu.card.trend` (element): 1 / 0 / 0 — **changed**
       - GPU utilization `monitoring.system.gpu.chart` (element): 2 / 2 / 1 — **changed**
       - Temperature and power appear where the driver reports them `monitoring.system.gpu.driver-hint` (element): 2 / 2 / 1 — **changed**
-      - Where the GPU and NPU figures come from `monitoring.system.gpu.sources` (behavior): 0 / 0 / 0 — **changed**
+      - Where the GPU and NPU figures come from `monitoring.system.gpu.sources` (behavior): 0 / 0 / 0
       - No GPU metrics `monitoring.system.gpu.unavailable` (element): 2 / 2 / 1 — **changed**
     - System monitor `monitoring.system.header` (section): 1 / 2 / 1 — **changed**
       - Pause `monitoring.system.header.pause` (action): 1 / 2 / 1 — **changed**
       - Settings `monitoring.system.header.settings` (action): 1 / 2 / 1 — **changed**
       - Time range `monitoring.system.header.time-range` (setting): 1 / 2 / 1 — **changed**
       - Display `monitoring.system.header.view-mode` (setting): 1 / 2 / 1 — **changed**
-    - Instance `monitoring.system.instance` (setting): 1 / 2 / 1
-    - Resource tiles `monitoring.system.kpis` (section): 0 / 0 / 1
-      - CPU `monitoring.system.kpis.cpu` (element): 1 / 2 / 1
-      - Disks `monitoring.system.kpis.disks` (element): 1 / 2 / 1
-      - GPU `monitoring.system.kpis.gpu` (element): 1 / 2 / 1
+    - Instance `monitoring.system.instance` (setting): 1 / 2 / 1 — **changed**
+    - Resource tiles `monitoring.system.kpis` (section): 0 / 0 / 1 — **changed**
+      - CPU `monitoring.system.kpis.cpu` (element): 1 / 2 / 1 — **changed**
+      - Disks `monitoring.system.kpis.disks` (element): 1 / 2 / 1 — **changed**
+      - GPU `monitoring.system.kpis.gpu` (element): 1 / 2 / 1 — **changed**
       - Memory `monitoring.system.kpis.memory` (element): 1 / 2 / 1 — **changed**
       - Network `monitoring.system.kpis.network` (element): 1 / 2 / 1 — **changed**
       - Temperatures `monitoring.system.kpis.temperatures` (element): 1 / 2 / 1 — **changed**
     - Live updates pushed every sample `monitoring.system.live-push` (behavior): 0 / 0 / 1 — **changed**
     - The resource data could not be loaded. `monitoring.system.load-error` (element): 1 / 2 / 1 — **changed**
-    - Loading `monitoring.system.loading` (element): 0 / 0 / 1
-    - Memory `monitoring.system.memory` (section): 2 / 2 / 1
+    - Loading `monitoring.system.loading` (element): 0 / 0 / 1 — **changed**
+    - Memory `monitoring.system.memory` (section): 2 / 2 / 1 — **changed**
       - Memory breakdown `monitoring.system.memory.breakdown` (element): 2 / 2 / 1 — **changed**
       - Memory: in use and available cache `monitoring.system.memory.chart` (element): 2 / 2 / 1 — **changed**
       - Memory facts `monitoring.system.memory.facts` (element): 2 / 2 / 1 — **changed**
-    - Network `monitoring.system.network` (section): 2 / 2 / 1
+    - Network `monitoring.system.network` (section): 2 / 2 / 1 — **changed**
       - Network traffic (all shown interfaces) `monitoring.system.network.chart` (element): 2 / 2 / 1 — **changed**
       - Network interfaces `monitoring.system.network.interfaces` (element): 2 / 2 / 1 — **changed**
       - Unit `monitoring.system.network.unit` (setting): 2 / 2 / 1 — **changed**
     - ContextIndex process `monitoring.system.process` (section): 2 / 2 / 1 — **changed**
       - ContextIndex CPU `monitoring.system.process.cpu-chart` (element): 2 / 2 / 1 — **changed**
-      - Process facts `monitoring.system.process.facts` (element): 2 / 2 / 1
+      - Process facts `monitoring.system.process.facts` (element): 2 / 2 / 1 — **changed**
       - ContextIndex memory `monitoring.system.process.memory-chart` (element): 2 / 2 / 1 — **changed**
     - The last automatic refresh failed; the values shown may be outdated. `monitoring.system.refresh-failed` (element): 1 / 2 / 1 — **changed**
     - Resource sampler `monitoring.system.sampler` (behavior): 0 / 0 / 1 — **changed**
     - Sections `monitoring.system.section-nav` (element): 1 / 2 / 1 — **changed**
-    - Temperatures `monitoring.system.sensors` (section): 2 / 2 / 1
+    - Temperatures `monitoring.system.sensors` (section): 2 / 2 / 1 — **changed**
       - Hottest sensor `monitoring.system.sensors.chart` (element): 2 / 2 / 1 — **changed**
       - No temperature sensors `monitoring.system.sensors.empty` (element): 2 / 2 / 1 — **changed**
       - Temperatures table `monitoring.system.sensors.table` (element): 2 / 2 / 1 — **changed**
