@@ -183,12 +183,11 @@ public sealed partial class ContentSecurityPolicyTests(SeededServerFixture fixtu
     }
 
     /// <summary>
-    /// Blazor's default reconnection dialog inserts its own <c>&lt;style&gt;</c> element (in a shadow root) when the circuit's
-    /// WebSocket drops. It cannot carry the nonce; the policy allows it by hash. The test drops the connection, checks that the dialog
-    /// is styled and reports the hash the policy needs when the framework's style sheet changes.
+    /// The reconnection dialog is the application's own (ReconnectModal, styled by the bundled component styles): when the circuit's
+    /// WebSocket drops it opens without Blazor's default dialog, which would insert an inline style sheet the policy does not allow.
     /// </summary>
     [Fact]
-    public async Task The_reconnection_dialog_is_styled_when_the_connection_drops()
+    public async Task The_reconnection_dialog_is_styled_without_inline_style_sheets_when_the_connection_drops()
     {
         IWebSocketRoute? circuit = null;
         await Page.RouteWebSocketAsync(new Regex("/_blazor"), ws =>
@@ -198,29 +197,25 @@ public sealed partial class ContentSecurityPolicyTests(SeededServerFixture fixtu
         });
         await GotoAsync("/");
         await EventuallyAsync(() => Task.FromResult(circuit is not null), found => found, "the circuit's WebSocket");
+        var styleElements = await Page.EvaluateAsync<int>("() => document.querySelectorAll('style').length");
         await circuit!.CloseAsync(new() { Code = 1011, Reason = "test: connection lost" });
 
-        var host = Page.Locator("#components-reconnect-modal");
-        await Expect(host).ToBeAttachedAsync(new() { Timeout = 20_000 });
-        var style = await host.EvaluateAsync<JsonElement>("""
-            async h => {
-                const sheet = h.shadowRoot && h.shadowRoot.querySelector('style');
-                const text = sheet ? sheet.textContent : '';
-                const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
-                const overlay = h.shadowRoot && h.shadowRoot.querySelector('.components-reconnect-overlay');
-                return {
-                    hash: btoa(String.fromCharCode(...new Uint8Array(digest))),
-                    rules: sheet && sheet.sheet ? sheet.sheet.cssRules.length : -1,
-                    position: overlay ? getComputedStyle(overlay).position : null,
-                };
-            }
+        var dialog = Page.Locator("dialog#components-reconnect-modal[open]");
+        await Expect(dialog).ToBeVisibleAsync(new() { Timeout = 20_000 });
+        var state = await dialog.EvaluateAsync<JsonElement>("""
+            d => ({
+                shadow: !!d.shadowRoot,
+                styles: document.querySelectorAll('style').length,
+                background: getComputedStyle(d).backgroundColor,
+                radius: getComputedStyle(d).borderTopLeftRadius,
+            })
             """);
-        var hash = $"'sha256-{style.GetProperty("hash").GetString()}'";
-        Assert.True(hash == ContextIndex.Web.Security.ContentSecurityPolicy.BlazorReconnectStyleHash,
-            $"Blazor's reconnection style sheet changed: set ContentSecurityPolicy.BlazorReconnectStyleHash to {hash}.");
-        Assert.True(style.GetProperty("rules").GetInt32() > 0, "the reconnection style sheet was not applied");
-        Assert.Equal("fixed", style.GetProperty("position").GetString());
+        Assert.False(state.GetProperty("shadow").GetBoolean(), state.ToString());
+        Assert.Equal(styleElements, state.GetProperty("styles").GetInt32());
+        Assert.NotEqual("rgba(0, 0, 0, 0)", state.GetProperty("background").GetString());
+        Assert.NotEqual("0px", state.GetProperty("radius").GetString());
         // The circuit reconnects (the server kept it) and the dialog goes away again.
+        await Expect(dialog).ToBeHiddenAsync(new() { Timeout = 20_000 });
         await WaitForInteractiveAsync();
         CspViolations.AssertNone(violations);
         // The dropped connection itself is reported by Blazor on the console.

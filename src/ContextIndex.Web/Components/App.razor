@@ -44,6 +44,9 @@
 </head>
 <body>
     <Routes @rendermode="PageRenderMode" />
+    @* The reconnection dialog: static (outside the interactive tree), so it is there while the circuit is down; js/reconnect.js runs it. *@
+    <ReconnectModal />
+    <script src="@Assets["js/reconnect.js"]"></script>
     <script type="module" src="@Assets["js/ci.js"]"></script>
     <script src="@Assets["js/motion.js"]"></script>
     @* Passkeys (WebAuthn): after ci.js, it adds window.ci.passkeys. *@

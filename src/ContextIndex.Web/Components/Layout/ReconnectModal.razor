@@ -1,0 +1,66 @@
+@using System.Globalization
+@using System.Text.Json
+@using ContextIndex.Web.Localization
+@inject IStringLocalizer<SharedResource> L
+@* The reconnection dialog (docs/design-system.md#reconnection). blazor.web.js uses the element with the id
+   "components-reconnect-modal" instead of its own default dialog when the circuit's connection drops, and reports every state change
+   as a "components-reconnect-state-changed" event; js/reconnect.js opens the dialog, shows the text of the state and runs the buttons.
+   It works while the server is down: App.razor renders it statically into every page in the UI language, the texts of all states (the
+   countdown as one pattern per plural category) are in the markup, and the colours are the theme tokens of the document's data-theme. *@
+<dialog id="components-reconnect-modal" class="ci-reconnect" data-nosnippet data-ui-id="layout.reconnect-dialog" data-testid="reconnect-dialog"
+        data-state="reconnecting" data-plural-lang="@language" data-retrying="@RetryingForms()"
+        tabindex="-1" aria-labelledby="ci-reconnect-title" aria-describedby="ci-reconnect-message">
+    <div class="ci-reconnect-head">
+        <span class="ci-reconnect-icon ci-reconnect-busy" aria-hidden="true">
+            @* A2 Frame sweep: a short wait (docs/design-system.md#motion); decorative, the message says what happens. *@
+            <FrameSweep Size="22" TestId="reconnect-busy" />
+        </span>
+        <span class="ci-reconnect-icon ci-reconnect-alert" aria-hidden="true"><Icon Path="@Icons.Warning" Size="18" StrokeWidth="2" /></span>
+        <h2 id="ci-reconnect-title" class="ci-reconnect-title">
+            <span data-reconnect-for="reconnecting retrying">@L["ReconnectTitle"]</span>
+            <span data-reconnect-for="failed" hidden>@L["ReconnectUnavailableTitle"]</span>
+            <span data-reconnect-for="paused resume-failed" hidden>@L["ReconnectPausedTitle"]</span>
+        </h2>
+    </div>
+    <p id="ci-reconnect-message" class="ci-reconnect-message" data-testid="reconnect-message">
+        <span data-reconnect-for="reconnecting">@L["ReconnectReconnecting"]</span>
+        <span data-reconnect-for="retrying" hidden data-reconnect-countdown></span>
+        <span data-reconnect-for="failed" hidden>@L["ReconnectFailed"]</span>
+        <span data-reconnect-for="paused" hidden>@L["ReconnectPaused"]</span>
+        <span data-reconnect-for="resume-failed" hidden>@L["ReconnectResumeFailed"]</span>
+    </p>
+    <div class="ci-reconnect-foot" hidden>
+        <Button Variant="ButtonVariant.Secondary" Icon="@Icons.Refresh" data-reconnect-for="failed resume-failed" hidden data-reconnect-action="reload"
+                data-testid="reconnect-reload">@L["ReconnectReloadPage"]</Button>
+        <Button Variant="ButtonVariant.Primary" data-reconnect-for="failed" hidden data-reconnect-action="retry" data-testid="reconnect-retry">@L["ReconnectRetry"]</Button>
+        <Button Variant="ButtonVariant.Primary" data-reconnect-for="paused resume-failed" hidden data-reconnect-action="resume"
+                data-testid="reconnect-resume">@L["ReconnectResume"]</Button>
+    </div>
+    @* Announces each state once (the countdown above changes every second and is not a live region). *@
+    <div class="visually-hidden" role="status" aria-live="polite" aria-atomic="true" data-reconnect-live data-testid="reconnect-live"></div>
+</dialog>
+
+@code {
+    private readonly string language = UiLanguages.Current.Code;
+
+    /// <summary>The smallest counts that select each plural category, to resolve the countdown's pattern per category.</summary>
+    private static readonly int[] SampleCounts = [0, 1, 2, 3, 11, 100];
+
+    /// <summary>
+    /// The countdown "trying again in N seconds" as one pattern per plural category of the UI language, as JSON
+    /// (<c>{"one": "… {0} second.", "other": "… {0} seconds."}</c>): js/reconnect.js picks the form with the same rules as
+    /// <see cref="PluralRules.Select"/> and puts the number in for <c>{0}</c>.
+    /// </summary>
+    private string RetryingForms()
+    {
+        var pattern = L["ReconnectRetrying"].Value;
+        var forms = new Dictionary<string, string>(StringComparer.Ordinal);
+        foreach (var category in PluralRules.Categories(language))
+        {
+            var count = SampleCounts.First(n => PluralRules.Select(language, n) == category);
+            var resolved = PluralFormat.Resolve(CultureInfo.CurrentCulture, language, pattern, [count]);
+            forms[category] = string.Format(CultureInfo.CurrentCulture, resolved, "{0}");
+        }
+        return JsonSerializer.Serialize(forms);
+    }
+}

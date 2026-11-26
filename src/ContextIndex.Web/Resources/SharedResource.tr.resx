@@ -1202,6 +1202,17 @@
   <data name="UnhandledError" xml:space="preserve"><value>İşlenmeyen bir hata oluştu.</value></data>
   <data name="Reload" xml:space="preserve"><value>Yeniden yükle</value></data>
   <data name="Dismiss" xml:space="preserve"><value>Kapat</value></data>
+  <data name="ReconnectTitle" xml:space="preserve"><value>Sunucu bağlantısı kesildi</value></data>
+  <data name="ReconnectReconnecting" xml:space="preserve"><value>Sunucuya yeniden bağlanılıyor…</value></data>
+  <data name="ReconnectRetrying" xml:space="preserve"><value>Bağlantı yeniden kurulamadı. {0, plural, one {# saniye} other {# saniye}} sonra yeniden denenecek.</value></data>
+  <data name="ReconnectUnavailableTitle" xml:space="preserve"><value>Sunucuya ulaşılamıyor</value></data>
+  <data name="ReconnectFailed" xml:space="preserve"><value>Sunucuya ulaşılamıyor. Sunucunun çalıştığını kontrol edin, ardından yeniden deneyin veya sayfayı yeniden yükleyin.</value></data>
+  <data name="ReconnectPausedTitle" xml:space="preserve"><value>Oturum duraklatıldı</value></data>
+  <data name="ReconnectPaused" xml:space="preserve"><value>Sunucu bu oturumu duraklattı. Kaldığınız yerden devam etmek için oturumu sürdürün.</value></data>
+  <data name="ReconnectResumeFailed" xml:space="preserve"><value>Oturum sürdürülemedi. Yeniden deneyin veya sayfayı yeniden yükleyin.</value></data>
+  <data name="ReconnectRetry" xml:space="preserve"><value>Yeniden dene</value></data>
+  <data name="ReconnectResume" xml:space="preserve"><value>Sürdür</value></data>
+  <data name="ReconnectReloadPage" xml:space="preserve"><value>Sayfayı yeniden yükle</value></data>
   <data name="FileErrorsCount" xml:space="preserve"><value>{0, plural, one {# dosya hatası} other {# dosya hatası}}</value></data>
   <data name="PageNotFound" xml:space="preserve"><value>Sayfa bulunamadı.</value></data>
   <data name="BackToDashboard" xml:space="preserve"><value>Panoya dön</value></data>

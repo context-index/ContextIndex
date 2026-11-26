@@ -157,7 +157,7 @@ yalın CSS ve SVG ile (SMIL yalnızca `Orbit` ve `SparkMorph` için) `wwwroot/cs
 | # | Bileşen | Anlam | Nerede |
 |---|---|---|---|
 | A1 | `IndexScan` | Genel yükleme: dizin çizgileri çizilerek belirir | Sayfa ve bölüm yükleme (`Block`), oturum açıldıktan sonraki ilk yükleme (`Routes` *Yetkilendiriliyor*), bir belgenin ek satırları, indirilen bir dosyanın doğrulanması |
-| A2 | `FrameSweep` | Meşgul düğme / satır içinde kısa bekleme | `Button Loading` (tek renkli, düğmenin renginde; günlük e-postası, dışa aktarmalar ve oturum açma yöntemlerinde de), statik hesap sayfalarında gönderimden sonra gönder düğmesi (oturum açma, iki faktörlü doğrulama, oturum açma bağlantısı, kurtarma, kurulum: `js/motion.js`, yerleşimdeki `#ci-busy-mark` öğesini kopyalar), yol denetimleri, genel aramanın *Aranıyor* durumu, sohbet kuyruğu, model yükleme ve araç aramaları |
+| A2 | `FrameSweep` | Meşgul düğme / satır içinde kısa bekleme | `Button Loading` (tek renkli, düğmenin renginde; günlük e-postası, dışa aktarmalar ve oturum açma yöntemlerinde de), statik hesap sayfalarında gönderimden sonra gönder düğmesi (oturum açma, iki faktörlü doğrulama, oturum açma bağlantısı, kurtarma, kurulum: `js/motion.js`, yerleşimdeki `#ci-busy-mark` öğesini kopyalar), yol denetimleri, genel aramanın *Aranıyor* durumu, sohbet kuyruğu, model yükleme ve araç aramaları, yeniden bağlanma iletişim kutusu |
 | A3 | `Breathe` | Canlı / sağlıklı | Sistem izleyicisi canlı görünümü, Günlükler canlı takibi, Gözlemlenebilirlik *Dışa aktarılıyor* durumu, izleme modundaki bir proje (*Değişiklikler izleniyor*), uzak MCP uç noktası (*MCP istemcileri dinleniyor*) |
 | A4 | `Orbit` | Arka plan etkinliği | `StatusChip Running` (zamanlanmış olanlar dahil dizinleme çalışmaları; yüklenen model örnekleri) |
 | A5 | `SparkMorph` | Bir yanıt başlar | Yazılmakta olan yanıtın avatarı: marka noktası asistanın ışıltısına dönüşür, ardından titreşir |
@@ -228,6 +228,25 @@ Her doğrulama sorunu bulunduğu yerde gösterilir ve hiçbir şey yalnızca ren
 - Renkler: kenarlıklar ve işaretler için `error` (`surface` üzerinde metin dışı 3:1: koyu temada 8,3, açık temada 4,7), mesajlar için
   `error-text` (`error-soft` üzerinde koyu temada 9,4, açık temada 5,9).
 
+## Yeniden bağlanma {#reconnection}
+
+Sunucuyla canlı bağlantı (Blazor devresi) koptuğunda `Components/Layout/ReconnectModal.razor`, temayı yok sayan çatının varsayılan
+iletişim kutusu (koyu temanın açık renkli metniyle beyaz bir kutu) yerine kalıcı bir iletişim kutusu gösterir.
+
+- **Sunucu olmadan çalışır.** `App.razor` onu etkileşimli ağacın dışında, her sayfaya statik olarak işler: tüm durumların metinleri
+  arayüz dilinde işaretlemededir, geri sayım çoğul kategorisi başına bir kalıptır (`data-retrying`) ve renkler tema belirteçleridir;
+  böylece sunucuya ulaşılamazken tema değiştirildikten sonra da `data-theme` değerini izler.
+- **Durumlar.** `wwwroot/js/reconnect.js`, `blazor.web.js` tarafından gönderilen `components-reconnect-state-changed` olaylarını izler:
+  yeniden bağlanma (A2 `FrameSweep`), sonraki denemeye kadar geri sayım (betikte yinelenen `PluralRules` çoğul kuralları), çatı
+  denemeyi bıraktığında **Yeniden dene** ve **Sayfayı yeniden yükle** ile *Sunucuya ulaşılamıyor*, **Sürdür** ile *Oturum
+  duraklatıldı*; sunucunun artık tanımadığı bir devre sayfayı yeniden yükler.
+- **Erişilebilirlik.** `showModal()` ile açılan yerel bir `<dialog>` (arkasındaki sayfa etkisizdir); adı başlığı, açıklaması iletisidir.
+  Her durum kibar bir canlı bölgede bir kez duyurulur (geri sayım duyurulmaz), odak ana eyleme geçer, bağlantı yokken Escape onu
+  kapatmaz ve mantıksal özellikler onu Arapçada yansıtır.
+- **Testler.** `ReconnectModalTests` (bUnit: dokuz dilin tümünde metinler, sunucunun çoğul biçimlendirmesine karşı geri sayım
+  biçimleri) ve `ReconnectDialogTests` (E2E: tarayıcı devrenin bağlantılarını reddeder; iki temada karşıtlık, İngilizce ve Arapça,
+  başarısız durum ve toparlanma).
+
 ## Content-Security-Policy {#content-security-policy}
 
 Uygulamanın her sayfası bir Content-Security-Policy ve her yanıta özgü bir nonce ile sunulur
@@ -235,7 +254,7 @@ Uygulamanın her sayfası bir Content-Security-Policy ve her yanıta özgü bir 
 
 ```text
 default-src 'self'; script-src 'self' 'nonce-…';
-style-src 'self' 'unsafe-inline'; style-src-elem 'self' 'nonce-…' 'sha256-…'; style-src-attr 'unsafe-inline';
+style-src 'self' 'unsafe-inline'; style-src-elem 'self' 'nonce-…'; style-src-attr 'unsafe-inline';
 img-src 'self' data:; font-src 'self' data:; connect-src 'self' ws://<host> wss://<host>; frame-ancestors 'none'; base-uri 'self';
 form-action 'self' <form targets>; object-src 'none'
 ```
@@ -245,10 +264,8 @@ Bunun bileşenler için anlamı:
 - **Betikler**: `wwwroot/js` altındaki dosyalar veya nonce taşıyan satır içi betikler (`ContentSecurityPolicy.Nonce(HttpContext)`):
   Blazor içe aktarma haritası, API başvuru sayfası ve kurulum sayfası bunu yapar. Betikler için `'unsafe-inline'` yoktur; diğer tüm
   satır içi betikler veya olay işleyici öznitelikleri engellenir.
-- **Stil öğeleri**: bu kökene ait stil sayfaları, **nonce içeren** satır içi `<style>` öğeleri ve Blazor çatısının tek satır içi
-  stil sayfası (varsayılan yeniden bağlanma iletişim kutusu), SHA-256 özeti (`BlazorReconnectStyleHash`) ile izin alır. Bu stil
-  sayfasını değiştiren bir çatı güncellemesi, E2E `ContentSecurityPolicyTests` testlerinin yeni özeti bildirerek başarısız olmasına
-  neden olur. API başvurusu (Scalar), oluşturduğu stil öğelerine nonce değerini `<meta property="csp-nonce">` ve `js/api-docs-csp.js`
+- **Stil öğeleri**: bu kökene ait stil sayfaları, **nonce içeren** satır içi `<style>` öğeleri; başka hiçbir şey. Yeniden bağlanma iletişim kutusu uygulamanın kendisine aittir
+  ([Yeniden bağlanma](#reconnection)); bu nedenle Blazor, varsayılan iletişim kutusunun satır içi stil sayfasını hiçbir zaman eklemez. API başvurusu (Scalar), oluşturduğu stil öğelerine nonce değerini `<meta property="csp-nonce">` ve `js/api-docs-csp.js`
   aracılığıyla verir. Nonce içermeyen, sonradan eklenen `<style>` öğeleri engellenir.
 - **Stil özniteliklerine** izin verilmeye devam edilir (`style-src-attr 'unsafe-inline'`): bileşenler dinamik genişlikleri,
   yükseklikleri, renkleri ve konumları (ilerleme çubukları, göstergeler, grafikler, graf gezgini) `style="…"` ile ayarlar.
