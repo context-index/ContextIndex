@@ -166,7 +166,7 @@ Administratorseite `/ui-kit` zeigt jede Animation, live und mit reduzierter Bewe
 | # | Komponente | Bedeutung | Einsatzort |
 |---|---|---|---|
 | A1 | `IndexScan` | Allgemeines Laden: Die Indexlinien werden eingezeichnet | Laden von Seiten und Abschnitten (`Block`), erstes Laden nach der Anmeldung (`Routes` *Autorisierung*), weitere Zeilen eines Dokuments, ein Download während der Überprüfung |
-| A2 | `FrameSweep` | Beschäftigte Schaltfläche / kurze Wartezeit im Textfluss | `Button Loading` (einfarbig, in der Farbe der Schaltfläche; auch die Protokoll-E-Mail, Exporte und Anmeldemethoden), die Absenden-Schaltfläche der statischen Kontoseiten nach einem Post (Anmeldung, zweiter Faktor, Anmeldelink, Wiederherstellung, Einrichtung: `js/motion.js` kopiert `#ci-busy-mark` aus dem Layout), Pfadprüfungen, *Suche läuft…* der globalen Suche, die Chat-Warteschlange, Laden von Modellen und Tool-Abfragen |
+| A2 | `FrameSweep` | Beschäftigte Schaltfläche / kurze Wartezeit im Textfluss | `Button Loading` (einfarbig, in der Farbe der Schaltfläche; auch die Protokoll-E-Mail, Exporte und Anmeldemethoden), die Absenden-Schaltfläche der statischen Kontoseiten nach einem Post (Anmeldung, zweiter Faktor, Anmeldelink, Wiederherstellung, Einrichtung: `js/motion.js` kopiert `#ci-busy-mark` aus dem Layout), Pfadprüfungen, *Suche läuft…* der globalen Suche, die Chat-Warteschlange, Laden von Modellen und Tool-Abfragen, der Dialog für die Wiederverbindung |
 | A3 | `Breathe` | Live / fehlerfrei | Live-Ansicht des Systemmonitors, Live-Anzeige neuer Einträge in Protokolle, Observability *Export aktiv*, ein Projekt im Überwachungsmodus (*Überwacht Änderungen*), der Remote-MCP-Endpunkt (*Wartet auf MCP-Clients*) |
 | A4 | `Orbit` | Hintergrundaktivität | `StatusChip Running` (Indizierungsläufe, auch geplante; ladende Modellinstanzen) |
 | A5 | `SparkMorph` | Eine Antwort beginnt | Der Avatar der gerade geschriebenen Antwort: Der Markenpunkt verwandelt sich in das Funkeln des Assistenten und pulsiert dann |
@@ -242,6 +242,25 @@ Jedes Validierungsproblem wird direkt an der betroffenen Stelle angezeigt, und n
 - Farben: `error` für Rahmen und Markierungen (Nicht-Text-Kontrast 3:1: 8.3 im dunklen, 4.7 im hellen Modus auf `surface`), `error-text` für Meldungen (9.4 im dunklen, 5.9
   im hellen Modus auf `error-soft`).
 
+## Wiederverbindung {#reconnection}
+
+Bricht die Live-Verbindung zum Server (der Blazor-Circuit) ab, zeigt `Components/Layout/ReconnectModal.razor` einen modalen Dialog
+statt des Standarddialogs des Frameworks, der das Theme ignorierte (ein weisser Kasten mit der hellen Schrift des dunklen Themes).
+
+- **Funktioniert ohne Server.** `App.razor` rendert ihn statisch in jede Seite, ausserhalb des interaktiven Baums: Die Texte aller
+  Zustände stehen in der UI-Sprache im Markup, der Countdown als ein Muster pro Pluralkategorie (`data-retrying`), und die Farben sind
+  Theme-Tokens. So folgt er `data-theme`, auch nach einem Theme-Wechsel, während der Server nicht erreichbar ist.
+- **Zustände.** `wwwroot/js/reconnect.js` folgt den Ereignissen `components-reconnect-state-changed` von `blazor.web.js`: Wiederverbindung
+  (A2 `FrameSweep`), der Countdown bis zum nächsten Versuch (die Pluralregeln von `PluralRules`, im Skript nachgebildet), *Server nicht
+  erreichbar* mit **Erneut versuchen** und **Seite neu laden**, sobald das Framework aufgibt, *Sitzung pausiert* mit **Fortsetzen**; ein
+  Circuit, den der Server nicht mehr kennt, lädt die Seite neu.
+- **Barrierefreiheit.** Ein natives `<dialog>`, geöffnet mit `showModal()` (die Seite dahinter ist inert), benannt durch seinen Titel
+  und beschrieben durch seine Meldung. Jeder Zustand wird einmal in einer höflichen Live-Region angesagt (der Countdown nicht), der Fokus
+  geht zur Hauptaktion, Escape schliesst ihn nicht, solange die Verbindung fehlt, und logische Eigenschaften spiegeln ihn auf Arabisch.
+- **Tests.** `ReconnectModalTests` (bUnit: die Texte in allen neun Sprachen, die Countdown-Formen gegen die Pluralformatierung des
+  Servers) und `ReconnectDialogTests` (E2E: Der Browser verweigert die Verbindungen des Circuits; Kontrast in beiden Themes, Englisch und
+  Arabisch, der fehlgeschlagene Zustand und die Wiederherstellung).
+
 ## Content-Security-Policy {#content-security-policy}
 
 Jede Seite der Anwendung wird mit einer Content-Security-Policy und einer Nonce pro Antwort ausgeliefert
@@ -249,7 +268,7 @@ Jede Seite der Anwendung wird mit einer Content-Security-Policy und einer Nonce 
 
 ```text
 default-src 'self'; script-src 'self' 'nonce-…';
-style-src 'self' 'unsafe-inline'; style-src-elem 'self' 'nonce-…' 'sha256-…'; style-src-attr 'unsafe-inline';
+style-src 'self' 'unsafe-inline'; style-src-elem 'self' 'nonce-…'; style-src-attr 'unsafe-inline';
 img-src 'self' data:; font-src 'self' data:; connect-src 'self' ws://<host> wss://<host>; frame-ancestors 'none'; base-uri 'self';
 form-action 'self' <form targets>; object-src 'none'
 ```
@@ -259,9 +278,8 @@ Was das für Komponenten bedeutet:
 - **Skripte**: Dateien unter `wwwroot/js` oder Inline-Skripte mit der Nonce (`ContentSecurityPolicy.Nonce(HttpContext)`): Die Blazor-Import-Map,
   die API-Referenzseite und die Einrichtungsseite verwenden sie. Für Skripte gibt es kein `'unsafe-inline'`; alle anderen Inline-Skripte und
   Event-Handler-Attribute werden blockiert.
-- **Style-Elemente**: Stylesheets dieses Ursprungs, Inline-`<style>`-Elemente **mit der Nonce** und das eine Inline-Stylesheet des
-  Blazor-Frameworks (dessen Standarddialog für die Wiederverbindung), das über seinen SHA-256-Hash (`BlazorReconnectStyleHash`) zugelassen wird. Ein Framework-Update, das
-  dieses Stylesheet ändert, lässt die E2E-Tests `ContentSecurityPolicyTests` mit dem neuen Hash fehlschlagen. Die API-Referenz (Scalar) übergibt den von ihr
+- **Style-Elemente**: Stylesheets dieses Ursprungs, Inline-`<style>`-Elemente **mit der Nonce**, sonst nichts. Der Dialog für die Wiederverbindung gehört zur Anwendung ([Wiederverbindung](#reconnection)),
+  deshalb fügt Blazor das Inline-Stylesheet seines Standarddialogs nie ein. Die API-Referenz (Scalar) übergibt den von ihr
   erzeugten Style-Elementen die Nonce über `<meta property="csp-nonce">` und `js/api-docs-csp.js`. Eingefügte `<style>`-Elemente ohne
   die Nonce werden blockiert.
 - **Style-Attribute** bleiben erlaubt (`style-src-attr 'unsafe-inline'`): Komponenten setzen dynamische Breiten, Höhen, Farben und Positionen

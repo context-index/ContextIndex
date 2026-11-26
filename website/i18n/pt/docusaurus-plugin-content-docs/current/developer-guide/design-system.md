@@ -157,7 +157,7 @@ em CSS e SVG simples (SMIL apenas para `Orbit` e `SparkMorph`), em `wwwroot/css/
 | # | Componente | Significado | Onde |
 |---|---|---|---|
 | A1 | `IndexScan` | Carregamento genérico: as linhas do índice são desenhadas progressivamente | Carregamento de páginas e secções (`Block`), o primeiro carregamento após o início de sessão (`Routes` *A autorizar*), mais linhas de um documento, uma transferência a ser verificada |
-| A2 | `FrameSweep` | Botão ocupado / espera breve em linha | `Button Loading` (monocromático, na cor do botão; também no envio de registos por correio eletrónico, nas exportações e nos métodos de início de sessão), o botão de submissão das páginas estáticas da conta após um envio (início de sessão, dois fatores, ligação de início de sessão, recuperação, configuração: `js/motion.js` copia `#ci-busy-mark` da disposição), verificações de caminhos, *A pesquisar* da pesquisa global, a fila do chat, o carregamento de modelos e as pesquisas de ferramentas |
+| A2 | `FrameSweep` | Botão ocupado / espera breve em linha | `Button Loading` (monocromático, na cor do botão; também no envio de registos por correio eletrónico, nas exportações e nos métodos de início de sessão), o botão de submissão das páginas estáticas da conta após um envio (início de sessão, dois fatores, ligação de início de sessão, recuperação, configuração: `js/motion.js` copia `#ci-busy-mark` da disposição), verificações de caminhos, *A pesquisar* da pesquisa global, a fila do chat, o carregamento de modelos e as pesquisas de ferramentas, o diálogo de restabelecimento de ligação |
 | A3 | `Breathe` | Em direto / em bom estado | Vista em direto do Monitor do sistema, acompanhamento em direto dos Registos, *A exportar* da Observabilidade, um projeto em modo de monitorização (*A monitorizar alterações*), o endpoint MCP remoto (*À escuta de clientes MCP*) |
 | A4 | `Orbit` | Atividade em segundo plano | `StatusChip Running` (execuções de indexação, incluindo as agendadas; instâncias de modelos a carregar) |
 | A5 | `SparkMorph` | Uma resposta começa | O avatar da resposta a ser escrita: o ponto da marca transforma-se na centelha do assistente e depois pulsa |
@@ -228,6 +228,26 @@ Cada problema de validação é apresentado no local onde ocorre, e nada depende
 - Cores: `error` para contornos e marcadores (elementos não textuais 3:1: 8.3 no tema escuro, 4.7 no tema claro sobre `surface`), `error-text` para mensagens (9.4 no tema escuro, 5.9
   no tema claro sobre `error-soft`).
 
+## Restabelecimento da ligação {#reconnection}
+
+Quando a ligação em tempo real ao servidor (o circuito Blazor) cai, `Components/Layout/ReconnectModal.razor` mostra um diálogo modal em
+vez do predefinido da framework, que ignorava o tema (uma caixa branca com o texto claro do tema escuro).
+
+- **Funciona sem o servidor.** `App.razor` apresenta-o de forma estática em todas as páginas, fora da árvore interativa: os textos de
+  todos os estados estão na marcação no idioma da interface, a contagem decrescente como um padrão por categoria de plural
+  (`data-retrying`), e as cores são tokens do tema, pelo que segue `data-theme`, também após uma mudança de tema enquanto o servidor
+  não está acessível.
+- **Estados.** `wwwroot/js/reconnect.js` segue os eventos `components-reconnect-state-changed` de `blazor.web.js`: restabelecimento (A2
+  `FrameSweep`), a contagem decrescente até à tentativa seguinte (as regras de plural de `PluralRules`, reproduzidas no script),
+  *Servidor indisponível* com **Tentar novamente** e **Recarregar a página** quando a framework desiste, *Sessão em pausa* com
+  **Retomar**; um circuito que o servidor já não tem recarrega a página.
+- **Acessibilidade.** Um `<dialog>` nativo aberto com `showModal()` (a página por trás fica inerte), nomeado pelo título e descrito pela
+  mensagem. Cada estado é anunciado uma vez numa região dinâmica cortês (a contagem decrescente não), o foco passa para a ação principal,
+  Escape não o fecha enquanto faltar a ligação e as propriedades lógicas espelham-no em árabe.
+- **Testes.** `ReconnectModalTests` (bUnit: os textos nos nove idiomas, as formas da contagem decrescente comparadas com a formatação de
+  plurais do servidor) e `ReconnectDialogTests` (E2E: o navegador recusa as ligações do circuito; contraste nos dois temas, inglês e
+  árabe, o estado de falha e a recuperação).
+
 ## Content-Security-Policy {#content-security-policy}
 
 Todas as páginas da aplicação são servidas com uma Content-Security-Policy e um nonce por resposta
@@ -235,7 +255,7 @@ Todas as páginas da aplicação são servidas com uma Content-Security-Policy e
 
 ```text
 default-src 'self'; script-src 'self' 'nonce-…';
-style-src 'self' 'unsafe-inline'; style-src-elem 'self' 'nonce-…' 'sha256-…'; style-src-attr 'unsafe-inline';
+style-src 'self' 'unsafe-inline'; style-src-elem 'self' 'nonce-…'; style-src-attr 'unsafe-inline';
 img-src 'self' data:; font-src 'self' data:; connect-src 'self' ws://<host> wss://<host>; frame-ancestors 'none'; base-uri 'self';
 form-action 'self' <form targets>; object-src 'none'
 ```
@@ -245,9 +265,8 @@ O que isto significa para os componentes:
 - **Scripts**: ficheiros em `wwwroot/js`, ou scripts em linha que incluam o nonce (`ContentSecurityPolicy.Nonce(HttpContext)`): o mapa de importações do Blazor,
   a página de referência da API e a página de configuração fazem-no. Não existe `'unsafe-inline'` para scripts; qualquer outro script em linha ou
   atributo de tratamento de eventos é bloqueado.
-- **Elementos de estilo**: folhas de estilo desta origem, elementos `<style>` em linha **com o nonce**, e a única folha de estilo em linha da
-  framework Blazor (o seu diálogo de restabelecimento de ligação predefinido), permitida pelo seu SHA-256 (`BlazorReconnectStyleHash`). Uma atualização da framework que
-  altere essa folha de estilo faz com que o teste E2E `ContentSecurityPolicyTests` falhe, indicando o novo hash. A referência da API (Scalar) atribui o nonce aos elementos de estilo
+- **Elementos de estilo**: folhas de estilo desta origem, elementos `<style>` em linha **com o nonce**, e nada mais. O diálogo de restabelecimento de ligação é o da própria aplicação ([Restabelecimento da ligação](#reconnection)),
+  pelo que a Blazor nunca insere a folha de estilo em linha do seu diálogo predefinido. A referência da API (Scalar) atribui o nonce aos elementos de estilo
   que cria através de `<meta property="csp-nonce">` e `js/api-docs-csp.js`. Os elementos `<style>` injetados sem
   o nonce são bloqueados.
 - **Os atributos de estilo** continuam permitidos (`style-src-attr 'unsafe-inline'`): os componentes definem larguras, alturas, cores e posições dinâmicas

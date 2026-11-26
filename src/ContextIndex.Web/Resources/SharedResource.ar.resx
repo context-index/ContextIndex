@@ -1202,6 +1202,17 @@
   <data name="UnhandledError" xml:space="preserve"><value>حدث خطأ غير معالَج.</value></data>
   <data name="Reload" xml:space="preserve"><value>إعادة التحميل</value></data>
   <data name="Dismiss" xml:space="preserve"><value>تجاهل</value></data>
+  <data name="ReconnectTitle" xml:space="preserve"><value>انقطع الاتصال بالخادم</value></data>
+  <data name="ReconnectReconnecting" xml:space="preserve"><value>جارٍ إعادة الاتصال بالخادم…</value></data>
+  <data name="ReconnectRetrying" xml:space="preserve"><value>تعذّرت استعادة الاتصال. ستُعاد المحاولة بعد {0, plural, zero {# ثانية} one {ثانية واحدة} two {ثانيتين} few {# ثوانٍ} many {# ثانيةً} other {# ثانية}}.</value></data>
+  <data name="ReconnectUnavailableTitle" xml:space="preserve"><value>الخادم غير متاح</value></data>
+  <data name="ReconnectFailed" xml:space="preserve"><value>يتعذّر الوصول إلى الخادم. تحقّق من أنه يعمل، ثم أعد المحاولة أو أعد تحميل الصفحة.</value></data>
+  <data name="ReconnectPausedTitle" xml:space="preserve"><value>الجلسة متوقفة مؤقتًا</value></data>
+  <data name="ReconnectPaused" xml:space="preserve"><value>أوقف الخادم هذه الجلسة مؤقتًا. استأنفها لتتابع من حيث توقفت.</value></data>
+  <data name="ReconnectResumeFailed" xml:space="preserve"><value>تعذّر استئناف الجلسة. أعد المحاولة أو أعد تحميل الصفحة.</value></data>
+  <data name="ReconnectRetry" xml:space="preserve"><value>إعادة المحاولة</value></data>
+  <data name="ReconnectResume" xml:space="preserve"><value>استئناف</value></data>
+  <data name="ReconnectReloadPage" xml:space="preserve"><value>إعادة تحميل الصفحة</value></data>
   <data name="FileErrorsCount" xml:space="preserve"><value>{0, plural, zero {# خطأ في الملفات} one {خطأ واحد في الملفات} two {خطآن في الملفات} few {# أخطاء في الملفات} many {# خطأً في الملفات} other {# خطأ في الملفات}}</value></data>
   <data name="PageNotFound" xml:space="preserve"><value>الصفحة غير موجودة.</value></data>
   <data name="BackToDashboard" xml:space="preserve"><value>العودة إلى لوحة المعلومات</value></data>

@@ -1202,6 +1202,17 @@
   <data name="UnhandledError" xml:space="preserve"><value>Ein unerwarteter Fehler ist aufgetreten.</value></data>
   <data name="Reload" xml:space="preserve"><value>Neu laden</value></data>
   <data name="Dismiss" xml:space="preserve"><value>Schliessen</value></data>
+  <data name="ReconnectTitle" xml:space="preserve"><value>Verbindung zum Server unterbrochen</value></data>
+  <data name="ReconnectReconnecting" xml:space="preserve"><value>Verbindung zum Server wird wiederhergestellt…</value></data>
+  <data name="ReconnectRetrying" xml:space="preserve"><value>Die Verbindung konnte nicht wiederhergestellt werden. Neuer Versuch in {0, plural, one {# Sekunde} other {# Sekunden}}.</value></data>
+  <data name="ReconnectUnavailableTitle" xml:space="preserve"><value>Server nicht erreichbar</value></data>
+  <data name="ReconnectFailed" xml:space="preserve"><value>Der Server ist nicht erreichbar. Prüfe, ob er läuft, und versuche es dann erneut oder lade die Seite neu.</value></data>
+  <data name="ReconnectPausedTitle" xml:space="preserve"><value>Sitzung pausiert</value></data>
+  <data name="ReconnectPaused" xml:space="preserve"><value>Der Server hat diese Sitzung pausiert. Setze sie fort, um dort weiterzumachen, wo du aufgehört hast.</value></data>
+  <data name="ReconnectResumeFailed" xml:space="preserve"><value>Die Sitzung konnte nicht fortgesetzt werden. Versuche es erneut oder lade die Seite neu.</value></data>
+  <data name="ReconnectRetry" xml:space="preserve"><value>Erneut versuchen</value></data>
+  <data name="ReconnectResume" xml:space="preserve"><value>Fortsetzen</value></data>
+  <data name="ReconnectReloadPage" xml:space="preserve"><value>Seite neu laden</value></data>
   <data name="FileErrorsCount" xml:space="preserve"><value>{0, plural, one {# Dateifehler} other {# Dateifehler}}</value></data>
   <data name="PageNotFound" xml:space="preserve"><value>Seite nicht gefunden.</value></data>
   <data name="BackToDashboard" xml:space="preserve"><value>Zurück zum Dashboard</value></data>
