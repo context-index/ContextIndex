@@ -82,7 +82,8 @@ Plattformen (zum Beispiel `win-arm64` oder Alpine/musl) gibt es kein Tool-Paket;
 :::tip[Zum PATH hinzufügen]
 
 Coding-Agenten starten `contextindex mcp` selbst. Gib ihnen entweder den vollständigen Pfad der ausführbaren Datei oder füge den Ordner `cli` der
-Installation zum `PATH` hinzu, damit der einfache Befehl `contextindex` in jeder Shell funktioniert.
+Installation zum `PATH` hinzu, damit der einfache Befehl `contextindex` in jeder Shell funktioniert. [Die CLI installieren](./install.md)
+zeigt, wie das unter Windows, Linux, macOS und in Docker geht und was zu tun ist, wenn der Befehl *nicht erkannt* wird.
 
 :::
 

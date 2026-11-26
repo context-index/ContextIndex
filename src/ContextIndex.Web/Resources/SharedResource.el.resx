@@ -4849,7 +4849,9 @@
   <data name="UnlockUser" xml:space="preserve"><value>Ξεκλείδωμα</value></data>
   <data name="UnlockNamed" xml:space="preserve"><value>Ξεκλείδωμα του {0}</value></data>
   <data name="UserUnlocked" xml:space="preserve"><value>Ο λογαριασμός {0} ξεκλειδώθηκε και μπορεί να συνδεθεί ξανά.</value></data>
-  <data name="CliOnPathHint" xml:space="preserve"><value>Δεν βρέθηκε CLI δίπλα σε αυτόν τον διακομιστή, οπότε οι εντολές καλούν το contextindex από το PATH. Εγκαταστήστε το CLI ως εργαλείο .NET (τα πακέτα ContextIndex.Cli της έκδοσης, βλ. DEPLOYMENT.md) ή αντικαταστήστε το contextindex με τη διαδρομή του cli/contextindex από το αρχείο της έκδοσης.</value></data>
+  <data name="CliOnPathHint" xml:space="preserve"><value>Δεν βρέθηκε CLI δίπλα σε αυτόν τον διακομιστή, οπότε οι εντολές καλούν το contextindex από το PATH. Η εντολή πρέπει να βρίσκεται στο PATH του τερματικού σας και του πράκτορα προγραμματισμού: εγκαταστήστε το CLI ως εργαλείο .NET ή προσθέστε στο PATH τον φάκελο cli του αρχείου της έκδοσης.</value></data>
+  <data name="CliPathHint" xml:space="preserve"><value>Οι πράκτορες προγραμματισμού εκκινούν το CLI με αυτή την πλήρη διαδρομή. Για να πληκτρολογείτε contextindex σε ένα τερματικό, προσθέστε τον φάκελο του CLI στο PATH.</value></data>
+  <data name="CliInstallDocsLink" xml:space="preserve"><value>Εγκατάσταση του CLI</value></data>
   <data name="Svc_PgTooManyClients" xml:space="preserve"><value>Ο διακομιστής {0} δεν δέχεται άλλη σύνδεση: έχει εξαντληθεί το όριο συνδέσεων του διακομιστή (max_connections) ή αυτού του ρόλου (CONNECTION LIMIT). Κλείστε αδρανείς συνδέσεις ή αυξήστε το όριο και δοκιμάστε ξανά.</value></data>
   <data name="Svc_PgNotAcceptingConnections" xml:space="preserve"><value>Ο διακομιστής {0} δεν δέχεται συνδέσεις αυτή τη στιγμή (ξεκινά, τερματίζεται ή βρίσκεται σε ανάκτηση). Δοκιμάστε ξανά σε λίγο.</value></data>
   <data name="Svc_PgCannotConnect" xml:space="preserve"><value>Δεν ήταν δυνατή η σύνδεση με {0}. Ελέγξτε το όνομα host, τη θύρα, το τείχος προστασίας και ότι το PostgreSQL ακούει σε αυτή τη διεύθυνση.</value></data>

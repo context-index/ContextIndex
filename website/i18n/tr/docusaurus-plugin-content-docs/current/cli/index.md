@@ -84,6 +84,8 @@ platformlar (örneğin `win-arm64` veya Alpine/musl) için araç paketi yoktur; 
 
 Kodlama ajanları `contextindex mcp` komutunu kendileri başlatır. Düz `contextindex` komutunun her kabukta çalışması için ajanlara
 yürütülebilir dosyanın tam yolunu verin veya kurulumun `cli` klasörünü `PATH` ortam değişkenine ekleyin.
+[CLI'yi kurma](./install.md) sayfası bunun Windows, Linux, macOS ve Docker'da nasıl yapılacağını ve komut *not recognized* hatası
+verdiğinde ne yapmanız gerektiğini gösterir.
 
 :::
 

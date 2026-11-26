@@ -85,7 +85,8 @@ contextindex info
 ```
 
 `contextindex info` gibt die Version, das Datenverzeichnis, die Datenbank und die installierten Modelle als JSON aus. Ändere nach einem Upgrade
-den `PATH`-Eintrag auf den neuen Ordner (oder verwende den absoluten Pfad in deiner MCP-Konfiguration).
+den `PATH`-Eintrag auf den neuen Ordner (oder verwende den absoluten Pfad in deiner MCP-Konfiguration). Den Einstellungsdialog statt
+PowerShell und was zu tun ist, wenn `contextindex` *nicht erkannt* wird, findest du unter [Die CLI installieren](../cli/install.md#windows).
 
 ## 5. Bei der Anmeldung automatisch starten {#5-start-automatically-at-sign-in}
 

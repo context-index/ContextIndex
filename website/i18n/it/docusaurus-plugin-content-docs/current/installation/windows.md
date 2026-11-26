@@ -85,7 +85,8 @@ contextindex info
 ```
 
 `contextindex info` stampa la versione, la directory dei dati, il database e i modelli installati in formato JSON. Dopo un aggiornamento, modifica
-la voce nel `PATH` in modo che punti alla nuova cartella (oppure usa il percorso assoluto nella configurazione MCP).
+la voce nel `PATH` in modo che punti alla nuova cartella (oppure usa il percorso assoluto nella configurazione MCP). La finestra delle impostazioni
+al posto di PowerShell, e cosa fare quando `contextindex` *non viene riconosciuto*: [Installare la CLI](../cli/install.md#windows).
 
 ## 5. Avvia automaticamente all'accesso {#5-start-automatically-at-sign-in}
 
