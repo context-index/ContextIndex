@@ -126,7 +126,7 @@ public sealed class CliReferencePagesTests
         text.Append(string.Format(CultureInfo.InvariantCulture, t("{0} commands in {1} groups."), commands.Count, groups.Count)).Append("\n\n");
         text.Append("| ").Append(t("Command")).Append(" | ").Append(t("Mode")).Append(" | ").Append(t("Summary")).Append(" |\n|---|---|---|\n");
         foreach (var command in commands)
-            text.Append("| [`").Append(command.Name).Append("`](#").Append(Anchor(command)).Append(") | ").Append(Mode(command, t)).Append(" | ")
+            text.Append("| [").Append(CodeCell(command.Name)).Append("](#").Append(Anchor(command)).Append(") | ").Append(Mode(command, t)).Append(" | ")
                 .Append(Cell(t(command.Summary))).Append(" |\n");
         foreach (var group in groups)
         {
@@ -139,15 +139,15 @@ public sealed class CliReferencePagesTests
                 text.Append("```text\n").Append(command.Usage).Append("\n```\n\n");
                 text.Append("| | |\n|---|---|\n");
                 text.Append("| ").Append(t("Mode")).Append(" | ").Append(Mode(command, t)).Append(" |\n");
-                text.Append("| ").Append(t("HTTP API")).Append(" | ").Append(command.Api is null ? t("None") : string.Join("<br/>", command.Api.Split(", ").Select(a => "`" + a + "`")))
+                text.Append("| ").Append(t("HTTP API")).Append(" | ").Append(command.Api is null ? t("None") : string.Join("<br/>", command.Api.Split(", ").Select(CodeCell)))
                     .Append(" |\n");
-                text.Append("| ").Append(t("Audited")).Append(" | ").Append(command.Audit.Count == 0 ? t("None") : string.Join("<br/>", command.Audit.Select(a => "`" + a + "`")))
+                text.Append("| ").Append(t("Audited")).Append(" | ").Append(command.Audit.Count == 0 ? t("None") : string.Join("<br/>", command.Audit.Select(CodeCell)))
                     .Append(" |\n");
                 if (command.Options.Count > 0)
                 {
                     text.Append("\n| ").Append(t("Option")).Append(" | ").Append(t("Description")).Append(" |\n|---|---|\n");
                     foreach (var option in command.Options)
-                        text.Append("| `").Append(option.Usage).Append("` | ").Append(Cell(t(option.Help))).Append(option.Repeatable ? " " + t("(repeatable)") : "").Append(" |\n");
+                        text.Append("| ").Append(CodeCell(option.Usage)).Append(" | ").Append(Cell(t(option.Help))).Append(option.Repeatable ? " " + t("(repeatable)") : "").Append(" |\n");
                 }
             }
         }
@@ -166,5 +166,39 @@ public sealed class CliReferencePagesTests
     /// <summary>Text in a table cell: no pipes or line breaks; MDX-sensitive characters are escaped.</summary>
     private static string Cell(string text) => Prose(text).Replace("|", "\\|", StringComparison.Ordinal).ReplaceLineEndings(" ");
 
+    /// <summary>
+    /// Code in a table cell (<c>`--enabled &lt;true\|false&gt;`</c>): a pipe ends the cell even inside a code span in a GFM table, and the rest
+    /// (<c>&lt;true</c>) is then read as a JSX tag and breaks the MDX build, so it is escaped (shown as <c>|</c>).
+    /// </summary>
+    private static string CodeCell(string code) => "`" + code.Replace("|", "\\|", StringComparison.Ordinal) + "`";
+
     private static string Prose(string text) => OpenApi.ApiReferenceGenerator.Prose(text);
+
+    /// <summary>The code spans of the table rows of a page that contain a pipe without a backslash before it.</summary>
+    public static List<string> UnescapedPipesInTableCode(string page) =>
+        page.Split('\n').Where(line => line.StartsWith('|'))
+            .SelectMany(line => System.Text.RegularExpressions.Regex.Matches(line, "`[^`]*`").Select(m => m.Value))
+            .Where(span => System.Text.RegularExpressions.Regex.IsMatch(span, @"(?<!\\)\|"))
+            .Distinct(StringComparer.Ordinal).ToList();
+
+    [Fact]
+    public void Table_cells_escape_the_pipes_of_their_code()
+    {
+        var root = PluginLoaderTests.FindRepositoryRoot()!;
+        // The commands have options such as --enabled <true|false>; a table cell must not end inside their code.
+        Assert.Contains(CliCatalog.All.SelectMany(c => c.Options), o => o.Usage.Contains('|', StringComparison.Ordinal));
+        Assert.Equal(["`a|b`"], UnescapedPipesInTableCode("| `a|b` | x |\n| `c\\|d` | `e` |\n`f|g` outside a table"));
+        foreach (var code in UiLanguages.All.Select(l => l.Code))
+        {
+            var translations = Translations(root, code);
+            var generated = UnescapedPipesInTableCode(Generate(t => translations.TryGetValue(t, out var value) && value.Length > 0 ? value : t));
+            Assert.True(generated.Count == 0, $"{code}: unescaped '|' in table code: {string.Join(", ", generated)}");
+            var path = PagePath(root, code);
+            if (File.Exists(path))
+            {
+                var committed = UnescapedPipesInTableCode(File.ReadAllText(path).ReplaceLineEndings("\n"));
+                Assert.True(committed.Count == 0, $"{Path.GetRelativePath(root, path)}: unescaped '|' in table code: {string.Join(", ", committed)}");
+            }
+        }
+    }
 }
