@@ -466,6 +466,8 @@ Les objets JSON des requêtes et des réponses de cette page. Les noms des propr
 | `stages` | tableau de [`IndexStageProgress`](#schema-indexstageprogress) | non |  |
 | `overallPercent` | nombre (double), accepte null | non |  |
 | `etaSeconds` | nombre (double), accepte null | non |  |
+| `outcome` | chaîne, accepte null | non |  |
+| `finishedAt` | chaîne (date-time), accepte null | non |  |
 | `percent` | nombre (double) | non |  |
 
 ### `IndexRunCounters` {#schema-indexruncounters}
@@ -536,6 +538,7 @@ Les objets JSON des requêtes et des réponses de cette page. Les noms des propr
 | `filesProcessed` | entier (int32) | non |  |
 | `embeddingsTotal` | entier (int32) | non |  |
 | `progressUpdatedAt` | chaîne (date-time), accepte null | non |  |
+| `stages` | tableau de [`IndexStageProgress`](#schema-indexstageprogress), accepte null | non |  |
 
 ### `IndexRunTimings` {#schema-indexruntimings}
 
@@ -573,6 +576,16 @@ Les objets JSON des requêtes et des réponses de cette page. Les noms des propr
 | `queuedItems` | entier (int64) | non |  |
 | `queueDevice` | chaîne, accepte null | non |  |
 | `elapsedSeconds` | nombre (double), accepte null | non |  |
+| `step` | chaîne, accepte null | non |  |
+| `current` | chaîne, accepte null | non |  |
+| `startedAt` | chaîne (date-time), accepte null | non |  |
+| `finishedAt` | chaîne (date-time), accepte null | non |  |
+| `estimatedTotal` | entier (int64), accepte null | non |  |
+| `computedAhead` | entier (int64) | non |  |
+| `parallelism` | entier (int32) | non |  |
+| `expectedTotal` | entier (int64), accepte null | non |  |
+| `workerCount` | entier (int32) | non |  |
+| `busyWorkers` | entier (int32) | non |  |
 | `percent` | nombre (double), accepte null | non |  |
 | `estimating` | booléen | non |  |
 
@@ -713,6 +726,7 @@ Les objets JSON des requêtes et des réponses de cette page. Les noms des propr
 | `running` | booléen | non |  |
 | `queuedRuns` | entier (int32) | non |  |
 | `progress` | [`IndexProgress`](#schema-indexprogress), accepte null | non |  |
+| `lastRun` | [`IndexProgress`](#schema-indexprogress), accepte null | non |  |
 | `effectiveIndexingMode` | chaîne | non |  |
 
 ### `ProjectIndexingAnalytics` {#schema-projectindexinganalytics}

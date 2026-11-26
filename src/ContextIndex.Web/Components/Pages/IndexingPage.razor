@@ -15,28 +15,56 @@
     </PageHeader>
 
     <Section Title="@L["IndexingNow"]" data-testid="indexing-now" data-ui-id="indexing.indexing-now">
-        @if (Progress.Current.Count > 0)
-        {
-            @* All runs together, as the live model cards show them (same percent units, the slowest run's time left); outside the live region. *@
-            <LiveIndexingOverall Indexing="@ContextIndex.Infrastructure.LiveUsage.LiveIndexing.Of(Progress.Current, DateTimeOffset.UtcNow)" TestId="indexing-overall" />
+        @{
+            var running = Progress.Current;
+            var accents = RunAccents.Assign(running.Select(p => p.ProjectId));
+            // What the runs use (devices, CPU, GPUs) is the system monitor's data: administrators only, like the system monitor itself.
+            var resources = CurrentScope?.IsAdministrator == true;
         }
-        <div role="status" aria-live="polite" aria-relevant="additions text">
-            @if (Progress.Current.Count == 0)
+        @if (running.Count > 0)
+        {
+            @* All runs together, as the live model cards show them (same percent units, the slowest run's time left), with the files, texts and
+               workers of all runs and (administrators) what the server uses; outside the live region. *@
+            <LiveIndexingOverall Indexing="@ContextIndex.Infrastructure.LiveUsage.LiveIndexing.Of(running, DateTimeOffset.UtcNow)" TestId="indexing-overall"
+                                 Totals="true" Resources="@resources" />
+        }
+        @* Each running project is a card of its own with its accent colour. *@
+        <div class="ci-running-runs" role="status" aria-live="polite" aria-relevant="additions text">
+            @if (running.Count == 0)
             {
                 <EmptyState Compact="true" Icon="@Icons.Check" Title="@L["NothingIndexing"]" />
             }
-            @foreach (var progress in Progress.Current.OrderBy(p => p.ProjectId, StringComparer.Ordinal))
+            @foreach (var progress in running.OrderBy(p => p.ProjectId, StringComparer.Ordinal))
             {
+                var projectId = progress.ProjectId;
+                RenderFragment? uses = null;
+                if (resources)
+                {
+                    uses = @<IndexRunResources ProjectId="@projectId" TestId="@($"run-resources-{projectId}")" />;
+                }
                 if (CurrentScope?.CanManage(progress.ProjectId) == true)
                 {
-                    <IndexProgressView @key="progress.ProjectId" Progress="progress" OnCancel="CancelAsync" OnPause="PauseAsync" />
+                    <IndexProgressView @key="progress.ProjectId" Progress="progress" Accent="@accents[progress.ProjectId]" Resources="uses"
+                                       OnCancel="CancelAsync" OnPause="PauseAsync" />
                 }
                 else
                 {
-                    <IndexProgressView @key="progress.ProjectId" Progress="progress" />
+                    <IndexProgressView @key="progress.ProjectId" Progress="progress" Accent="@accents[progress.ProjectId]" Resources="uses" />
                 }
             }
         </div>
+        @* A run that ended keeps its view with every stage bar in its final state (done with a check mark, skipped, failed or stopped): the
+           most recent run of each project that is not indexing now, newest first. *@
+        @if (FinishedRuns is { Count: > 0 } finishedRuns)
+        {
+            <div class="ci-finished-runs" data-testid="finished-runs" data-ui-id="indexing.indexing-now.finished">
+                <h3 class="ci-finished-runs-title">@L["RecentlyFinishedRuns"]</h3>
+                @foreach (var finished in finishedRuns)
+                {
+                    <IndexProgressView @key="finished.ProjectId" Progress="finished" Accent="0" />
+                }
+            </div>
+        }
     </Section>
 
     @* Every section loads on its own (OnInitializedAsync): none waits for another, and the knowledge counts of the project status, which
@@ -278,6 +306,31 @@
     private DateTime lastLiveRefresh, lastCountsRefresh;
 
     private int DiagnosticPages => (int)Math.Ceiling(diagnosticsTotal / (double)DiagnosticsPageSize);
+
+    /// <summary>How many finished runs (one per project) "Indexing now" keeps showing below the active ones.</summary>
+    private const int FinishedRunsShown = 3;
+
+    /// <summary>
+    /// The last finished run of the projects that are not indexing now (only those this user may see), newest first: the snapshot this
+    /// process kept, otherwise the stages stored with the project's last run (after a restart).
+    /// </summary>
+    private IReadOnlyList<IndexProgress> FinishedRuns
+    {
+        get
+        {
+            if (Prerendering || CurrentScope is null) return [];
+            var kept = Progress.RecentlyFinished(FinishedRunsShown + Progress.Current.Count);
+            var stored = (status?.Projects ?? []).Select(p => p.LastRun)
+                .Where(r => r is not null && r.StartedAt is not null && r.Status is not ("Queued" or "Running"))
+                .Select(r => r!.ToProgress()).OfType<IndexProgress>()
+                .Where(r => kept.All(k => k.RunId != r.RunId));
+            return kept.Concat(stored)
+                .Where(f => Progress.Get(f.ProjectId) is null && CurrentScope.CanRead(f.ProjectId))
+                .OrderByDescending(f => f.FinishedAt ?? f.UpdatedAt)
+                .DistinctBy(f => f.ProjectId, StringComparer.Ordinal)
+                .Take(FinishedRunsShown).ToList();
+        }
+    }
 
     /// <summary>The status is shown, its knowledge counts are not there yet (placeholders in the count columns).</summary>
     private bool countsPending => status is not null && status.Projects.Any(p => !p.HasCounts);

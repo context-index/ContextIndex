@@ -62,6 +62,11 @@ public sealed record ProjectFreshness
     public bool Running { get; init; }
     public int QueuedRuns { get; init; }
     public IndexProgress? Progress { get; init; }
+    /// <summary>
+    /// The last run that ended with every stage bar: its snapshot in this process, otherwise from the stages stored with it (after a
+    /// restart); null when no run ended.
+    /// </summary>
+    public IndexProgress? LastRun { get; init; }
     public string EffectiveIndexingMode { get; init; } = "";
 }
 
@@ -193,6 +198,8 @@ public sealed class IndexingAnalyticsService(
                     Running = coordinator?.IsRunning(project.Id) ?? runCounts.GetValueOrDefault(project.Id).Running > 0,
                     QueuedRuns = runCounts.GetValueOrDefault(project.Id).Queued,
                     Progress = progress.Get(project.Id),
+                    LastRun = progress.LastFinished(project.Id) is { } kept && (lastFinished is null || kept.RunId == lastFinished.Id || kept.FinishedAt >= lastFinished.FinishedAt)
+                        ? kept : lastFinished is null ? null : IndexRunSummary.From(lastFinished).ToProgress(),
                     EffectiveIndexingMode = mode.ToString(),
                 },
                 Embedding = new ProjectEmbeddingInfo(profile?.Id, profile?.Provider, profile?.Model, profile?.Dimensions is > 0 ? profile.Dimensions : null, profile?.ModelKey,

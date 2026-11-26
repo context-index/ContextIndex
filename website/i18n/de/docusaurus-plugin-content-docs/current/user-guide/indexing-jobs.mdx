@@ -79,6 +79,24 @@ Ohne aktiven Lauf steht im Abschnitt <span class="ci-ui">Kein Indizierungslauf a
 der bisherigen Verarbeitungsgeschwindigkeit jedes Laufs; der langsamste Lauf gibt den Ausschlag. Die Gesamtzahlen steigen, während die Läufe Dateien finden, daher ist die Schätzung zu Beginn ungenau. Dieselben
 Zahlen erscheinen auf den Karten der Embedding-Modelle: [Live-Nutzung](./models-and-embeddings#live-usage).
 
+Auf der Indizierungsseite zeigt das Feld auch die Summen aller Läufe: <span class="ci-ui">Dateien</span>, <span class="ci-ui">Embeddings</span> und die Worker der
+Stufen, die gerade arbeiten (<span class="ci-ui">10 Worker · 7 beschäftigt</span>). Administratorinnen und Administratoren sehen die Zeile <span class="ci-ui">Server</span> mit
+der CPU-Auslastung des ganzen Computers (der Wert, den der Monitor des Betriebssystems zeigt, zum Beispiel die Registerkarte Leistung im
+Task-Manager), dem Anteil des ContextIndex-Prozesses, jeder GPU mit Auslastung und Speicher und einem Link zum <span class="ci-ui">Systemmonitor</span>.
+Das (i) neben <span class="ci-ui">Gesamte laufende Indizierung</span> und neben <span class="ci-ui">Gesamter Lauf</span> erklärt den Unterschied: *Gesamte laufende Indizierung*
+fasst alle Projekte zusammen, die gerade indiziert werden, *Gesamter Lauf* ist der Lauf eines Projekts mit all seinen Stufen.
+
+Jedes laufende Projekt ist eine eigene Karte mit einem farbigen Streifen am Rand, so unterscheidest du mehrere Läufe auf einen Blick. Der
+Kopf einer Karte hat zwei Zeilen: das Projekt mit seiner aktuellen Stufe als Chip mit Symbol, dann die beschrifteten Zähler
+(<span class="ci-ui">Dateien</span>, <span class="ci-ui">Embeddings</span>, die Worker, Fehler). Administratorinnen und Administratoren sehen eine dritte Zeile
+<span class="ci-ui">Embedding auf</span> mit dem Gerät des Embedding-Modells des Projekts und seiner Auslastung (die Auslastung einer GPU ist die des Geräts,
+geteilt mit allen Läufen und Modellen darauf). Jede Stufenzeile hat ihr Symbol und ihre Anzahl Worker (<span class="ci-ui">8 Worker</span>; der Tooltip sagt,
+wie viele beschäftigt sind). Solange noch Dateien geparst werden, zeigt die Embedding-Stufe die geschätzte endgültige Anzahl Texte
+(<span class="ci-ui">14.435 / ≈ 490.000 Texte</span>, aus den Texten pro bisher verarbeiteter Datei; genau, sobald jede Datei verarbeitet ist) und misst ihren
+Balken und die Restzeit daran. Der hellere Teil des Embedding-Balkens sind die Vektoren, die berechnet, aber noch nicht geschrieben sind,
+so bewegt sich der Balken mit jedem Stapel; die Codeanalyse sagt, welcher Analyzer gerade welchen Ordner analysiert (<span class="ci-ui">gerade: …</span>),
+und zählt Analyzer-Läufe (jeder Code-Analyzer einmal pro Quellordner).
+
 <Screenshot
   name="indexing/all-running"
   alt="Aktuelle Indizierung mit dem Balken der gesamten laufenden Indizierung über dem Lauf"
@@ -278,16 +296,25 @@ Die Phasen sind `scan` (Auflisten der Ordner), `read`, `parse`/`analyze`, `store
    Phase</span> und die <span class="ci-ui">Zusammenfassung</span> des Laufs.
 5. Das [Laufprotokoll](#the-run-log).
 
-Während der Lauf aktiv ist, zeigt der Abschnitt <span class="ci-ui">Aktuelle Indizierung</span> auf dieser Seite seinen Fortschritt live. Ein fehlgeschlagener Lauf zeigt
-seinen Fehler in einem roten Kasten <span class="ci-ui">Fehler des Laufs</span>.
+Während der Lauf aktiv ist, zeigt der Abschnitt <span class="ci-ui">Aktuelle Indizierung</span> auf dieser Seite seinen Fortschritt live; sobald er
+beendet ist, behält der Abschnitt <span class="ci-ui">Phasen des Laufs</span> jeden Phasenbalken mit seinem Endzustand, auch nach einem Neustart des
+Servers (die Phasen werden mit dem Lauf gespeichert; ein Lauf, der aufgezeichnet wurde, bevor ContextIndex sie speicherte, zeigt jede Phase als
+<span class="ci-ui">nicht erfasst</span>). Ein fehlgeschlagener Lauf zeigt seinen Fehler in einem roten Kasten <span class="ci-ui">Fehler des
+Laufs</span>.
 
 ### Phasen, Worker, Pausieren und Fortsetzen {#stages-workers-pause}
 
 Während ein Lauf arbeitet, zeigt <span class="ci-ui">Aktuelle Indizierung</span> auf der Laufseite einen Balken für den ganzen Lauf
-(<span class="ci-ui">Gesamter Lauf</span>, mit der geschätzten Restzeit), einen Balken pro Phase (Scannen, Lesen und Analysieren, Dokumente schreiben,
-Code-Analyse, Verknüpfen, Einbetten, Vektorindex) mit Zählern, Durchsatz und Schätzung und unter jeder Phase einen Balken pro Worker (jeder
-Analyse-Worker mit der Datei, die er gerade liest, jede Einbettungssitzung mit ihrem Gerät und ihrem Batch). Die Phasen überlappen sich: Das Einbetten
-arbeitet, während noch Dateien gespeichert werden. Die Seite Indizierung und die Projektseite zeigen den Balken des ganzen Laufs und die Phasen, die gerade arbeiten.
+(<span class="ci-ui">Gesamter Lauf</span>, mit der geschätzten Restzeit), einen Balken für jede Phase in der Reihenfolge der Pipeline (Scannen, Lesen und
+Analysieren, Dokumente schreiben, Code-Analyse, Verknüpfen, Einbetten, Vektorindex) mit ihrem Zustand, ihren Zählern, ihrem Durchsatz und ihrer Schätzung
+und unter jeder Phase einen Balken pro Worker (jeder Analyse-Worker mit der Datei, die er gerade liest, jede Einbettungssitzung mit ihrem Gerät und ihrem
+Batch). Jede Phase hat ihren Balken vom Start des Laufs an: bevor sie beginnt (<span class="ci-ui">nicht gestartet</span>), während sie arbeitet und nachdem
+sie geendet hat (<span class="ci-ui">fertig</span> mit einem Häkchen und ihrer Dauer, <span class="ci-ui">übersprungen</span>, wenn der Lauf sie nicht
+brauchte, <span class="ci-ui">fehlgeschlagen</span> oder <span class="ci-ui">angehalten</span>, wenn der Lauf abgebrochen oder pausiert wurde). Während der
+Lauf arbeitet, erscheint und verschwindet kein Balken, und die Karte behält ihre Grösse. Die Phasen überlappen sich: Das Einbetten arbeitet, während noch
+Dateien gespeichert werden. Die Seite Indizierung und die Projektseite zeigen dieselben Balken ohne die Worker und behalten sie, wenn der Lauf endet: die
+Seite Indizierung unter <span class="ci-ui">Kürzlich beendet</span> (der letzte Lauf von bis zu drei Projekten), die Projektseite und
+ihre Statistik unter <span class="ci-ui">Letzter Lauf</span>, auch nach einem Neustart des Servers.
 
 <span class="ci-ui">Pausieren</span> hält einen laufenden oder eingereihten Lauf an, nachdem seine laufende Arbeit geschrieben wurde; sein Status wird
 <span class="ci-ui">Pausiert</span>. <span class="ci-ui">Fortsetzen</span> setzt denselben Lauf fort, ohne fertige Arbeit zu wiederholen. Details,

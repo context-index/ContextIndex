@@ -193,7 +193,7 @@ public sealed class StorageJobRunner(IServiceScopeFactory scopeFactory, ILogger<
             // The pipeline records folder revisions in the management database; they describe the new database after the switch.
             await sp.GetRequiredService<IndexingPipeline>().ExecuteAsync(run, cancellationToken);
         }
-        progress.Complete(job.ProjectId);
+        progress.Complete(job.ProjectId, run.Status.ToString());
         run.FinishedAt = DateTimeOffset.UtcNow;
         await runs.SaveChangesAsync(CancellationToken.None);
         job.Message = ServiceMessages.Format(ServiceMessages.JobReindexFinished, run.Status, run.Summary);

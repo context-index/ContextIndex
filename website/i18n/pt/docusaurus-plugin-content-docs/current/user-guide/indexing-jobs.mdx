@@ -79,6 +79,24 @@ Acima das tarefas em curso, <span class="ci-ui">Toda a indexação em curso</spa
 o ritmo de cada execução até ao momento; a execução mais lenta determina a estimativa. Os totais aumentam à medida que as execuções descobrem ficheiros, pelo que a estimativa é aproximada no início. Os mesmos
 valores aparecem nos cartões dos modelos de embedding: [Utilização em tempo real](./models-and-embeddings#live-usage).
 
+Na página de indexação o painel mostra também os totais de todas as execuções: <span class="ci-ui">Ficheiros</span>, <span class="ci-ui">Embeddings</span> e os processos
+das etapas em curso (<span class="ci-ui">10 processos · 7 ocupados</span>). Os administradores veem uma linha <span class="ci-ui">Servidor</span> com a utilização da CPU de todo o
+computador (o valor que o monitor do sistema operativo mostra, por exemplo o separador Desempenho do Gestor de Tarefas), a parte do
+processo ContextIndex, cada GPU com a respetiva carga e memória, e uma ligação para o <span class="ci-ui">Monitor do sistema</span>. O (i) junto a
+<span class="ci-ui">Toda a indexação em curso</span> e junto a <span class="ci-ui">Execução completa</span> explica a diferença: *Toda a indexação em curso* junta todos os
+projetos que estão a ser indexados, *Execução completa* é a execução de um projeto com todas as suas etapas.
+
+Cada projeto em curso é um cartão próprio com uma faixa colorida na lateral, para distinguir várias execuções num relance. O cabeçalho de
+um cartão tem duas linhas: o projeto com a etapa atual como etiqueta com ícone e, depois, os contadores identificados (<span class="ci-ui">Ficheiros</span>,
+<span class="ci-ui">Embeddings</span>, os processos, os erros). Os administradores veem uma terceira linha <span class="ci-ui">Embedding em</span> com o dispositivo do modelo de
+embedding do projeto e a respetiva carga (a carga de uma GPU é a do próprio dispositivo, partilhada com todas as execuções e modelos que o
+usam). Cada linha de etapa tem o seu ícone e o seu número de processos (<span class="ci-ui">8 processos</span>; a dica indica quantos estão ocupados).
+Enquanto ainda há ficheiros a analisar, a etapa de embedding mostra o número final estimado de textos (<span class="ci-ui">14 435 / ≈ 490 000 textos</span>, a
+partir dos textos por ficheiro processado até agora; exato quando todos os ficheiros estiverem processados) e mede a barra e o tempo
+restante em relação a ele. A parte mais clara da barra de embedding são os vetores calculados mas ainda não escritos, por isso a barra
+avança a cada lote; a análise de código indica que analisador trabalha em que pasta (<span class="ci-ui">agora: …</span>) e conta execuções de analisadores
+(cada analisador uma vez por pasta de origem).
+
 <Screenshot
   name="indexing/all-running"
   alt="A indexar agora com a barra de toda a indexação em curso acima da execução"
@@ -276,16 +294,24 @@ As fases são `scan` (listagem das pastas), `read`, `parse`/`analyze`, `store`, 
    e o <span class="ci-ui">Resumo</span> da execução.
 5. O [registo da execução](#the-run-log).
 
-Enquanto a execução está ativa, a secção <span class="ci-ui">A indexar agora</span> nesta página mostra o seu progresso em tempo real. Uma execução com falha mostra
-o seu erro numa caixa vermelha <span class="ci-ui">Erro da execução</span>.
+Enquanto a execução está ativa, a secção <span class="ci-ui">A indexar agora</span> nesta página mostra o seu progresso em tempo real; depois de
+terminar, a secção <span class="ci-ui">Fases da execução</span> mantém a barra de cada etapa com o seu estado final, mesmo depois de o servidor ser
+reiniciado (as etapas são guardadas com a execução; uma execução registada antes de o ContextIndex as guardar mostra cada etapa como
+<span class="ci-ui">não registada</span>). Uma execução com falha mostra o seu erro numa caixa vermelha <span class="ci-ui">Erro da execução</span>.
 
 ### Etapas, processos, pausa e retoma {#stages-workers-pause}
 
 Enquanto uma execução trabalha, <span class="ci-ui">A indexar agora</span> na página da execução mostra uma barra para toda a execução
-(<span class="ci-ui">Execução completa</span>, com o tempo restante estimado), uma barra por etapa (varrimento, leitura e análise, escrita de documentos,
-análise de código, ligação, embeddings, índice vetorial) com contagens, débito e estimativa e, sob cada etapa, uma barra por processo (cada
-processo de análise com o ficheiro que está a ler, cada sessão de embeddings com o seu dispositivo e lote). As etapas sobrepõem-se: os embeddings são calculados enquanto
-os ficheiros ainda estão a ser guardados. A página de indexação e a página do projeto mostram a barra da execução completa e as etapas que estão a trabalhar nesse momento.
+(<span class="ci-ui">Execução completa</span>, com o tempo restante estimado), uma barra para cada etapa pela ordem do pipeline (varrimento, leitura e
+análise, escrita de documentos, análise de código, ligação, embeddings, índice vetorial) com o seu estado, contagens, débito e estimativa e, sob cada etapa,
+uma barra por processo (cada processo de análise com o ficheiro que está a ler, cada sessão de embeddings com o seu dispositivo e lote). Cada etapa tem a
+sua barra desde o início da execução: antes de começar (<span class="ci-ui">não iniciada</span>), enquanto trabalha e depois de terminar
+(<span class="ci-ui">concluída</span> com um visto e o tempo que demorou, <span class="ci-ui">ignorada</span> quando a execução não precisou dela,
+<span class="ci-ui">falhou</span>, ou <span class="ci-ui">interrompida</span> quando a execução foi cancelada ou colocada em pausa). Nenhuma barra aparece
+ou desaparece enquanto a execução trabalha, e o cartão mantém o seu tamanho. As etapas sobrepõem-se: os embeddings são calculados enquanto os ficheiros
+ainda estão a ser guardados. A página de indexação e a página do projeto mostram as mesmas barras sem os processos e mantêm-nas quando a execução termina: a
+página de indexação em <span class="ci-ui">Terminadas recentemente</span> (a última execução de até três projetos), a página do projeto e as suas
+estatísticas em <span class="ci-ui">Última execução</span>, mesmo depois de o servidor ser reiniciado.
 
 <span class="ci-ui">Pausar</span> para uma execução em curso ou em fila depois de o trabalho em curso ter sido escrito; o seu estado passa a
 <span class="ci-ui">Em pausa</span>. <span class="ci-ui">Retomar</span> continua a mesma execução sem refazer o trabalho já concluído. Detalhes,

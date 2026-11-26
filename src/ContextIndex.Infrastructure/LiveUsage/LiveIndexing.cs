@@ -28,6 +28,15 @@ public sealed record LiveIndexing
     public double? WeightedPercent { get; init; }
     /// <summary>Estimated time until the slowest run is done; null while unknown.</summary>
     public TimeSpan? Remaining { get; init; }
+    /// <summary>Files of all runs: processed and in all (found so far while a run still scans).</summary>
+    public long FilesDone { get; init; }
+    public long FilesTotal { get; init; }
+    /// <summary>Texts of all runs: embedded and to embed (a run's estimate of its final total while it still finds texts).</summary>
+    public long EmbeddingsDone { get; init; }
+    public long EmbeddingsTotal { get; init; }
+    /// <summary>The workers of the stages working now in all runs (parse workers, embedding sessions), and how many of them are busy.</summary>
+    public int Workers { get; init; }
+    public int BusyWorkers { get; init; }
 
     public bool Running => Runs > 0;
 
@@ -35,7 +44,8 @@ public sealed record LiveIndexing
     {
         var list = runs.Where(r => r.Phase is not (IndexPhases.Completed or IndexPhases.Failed)).ToList();
         if (list.Count == 0) return None;
-        long done = 0, total = 0;
+        long done = 0, total = 0, filesDone = 0, filesTotal = 0, textsDone = 0, textsTotal = 0;
+        int workers = 0, busy = 0;
         TimeSpan? remaining = TimeSpan.Zero;
         var weights = new List<(double Percent, double? Seconds, long Units)>();
         foreach (var run in list)
@@ -44,6 +54,16 @@ public sealed record LiveIndexing
             var runTotal = (long)run.FilesTotal + run.EmbeddingsTotal;
             done += Math.Min(runDone, runTotal);
             total += runTotal;
+            filesDone += run.FilesProcessed;
+            filesTotal += run.FilesTotal;
+            var embed = run.Stages.FirstOrDefault(s => s.Stage == IndexStages.Embed);
+            textsDone += run.EmbeddingsDone;
+            textsTotal += Math.Max(run.EmbeddingsTotal, embed?.ExpectedTotal ?? 0);
+            foreach (var stage in run.Stages.Where(s => s.State is IndexStageStates.Running or IndexStageStates.Waiting))
+            {
+                workers += stage.WorkerCount;
+                busy += stage.BusyWorkers;
+            }
             var elapsed = now - run.StartedAt;
             // The run's own estimate (smoothed stage rates over its real totals); a run with stage progress but no estimate yet is still
             // estimating (unknown, like on its page); runs without stage progress at their pace so far.
@@ -57,6 +77,7 @@ public sealed record LiveIndexing
         {
             Runs = list.Count, ProjectIds = list.Select(r => r.ProjectId).Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal).ToList(),
             Done = done, Total = total, Remaining = remaining, WeightedPercent = Weighted(weights),
+            FilesDone = filesDone, FilesTotal = filesTotal, EmbeddingsDone = textsDone, EmbeddingsTotal = textsTotal, Workers = workers, BusyWorkers = busy,
         };
     }
 

@@ -6,8 +6,9 @@ namespace ContextIndex.Modules.Indexing.Coordination;
 
 /// <summary>
 /// The readable multi-line view of a run's live progress for terminals (the CLI's run status; <c>--json</c> prints the
-/// <see cref="IndexProgress"/> record itself): one total line with the run's ETA, one line per stage that took part, and one indented line per
-/// worker of a stage (parse workers, embedding sessions per device). Invariant culture, English (like the CLI's other output).
+/// <see cref="IndexProgress"/> record itself): one total line with the run's ETA, one line for every stage of the pipeline in its order (also the
+/// stages that have not started yet, were skipped or are done: the same list the web UI and the API show), and one indented line per worker of a
+/// stage (parse workers, embedding sessions per device). Invariant culture, English (like the CLI's other output).
 /// </summary>
 public static class IndexProgressText
 {
@@ -15,24 +16,44 @@ public static class IndexProgressText
     {
         var text = new StringBuilder();
         var overall = progress.OverallPercent ?? progress.Percent;
-        text.Append(CultureInfo.InvariantCulture, $"{progress.ProjectId}  {progress.Phase}  {overall,5:0.0} %");
-        if (progress.EtaSeconds is { } eta) text.Append("  ~").Append(Duration(eta)).Append(" left");
+        text.Append(CultureInfo.InvariantCulture, $"{progress.ProjectId}  {progress.Outcome?.ToLowerInvariant() ?? progress.Phase}  {overall,5:0.0} %");
+        if (progress.Outcome is not null) text.Append("  finished");
+        else if (progress.EtaSeconds is { } eta) text.Append("  ~").Append(Duration(eta)).Append(" left");
         else if (progress.Stages.Any(s => s.State is IndexStageStates.Running or IndexStageStates.Waiting)) text.Append("  estimating time left");
         text.Append(CultureInfo.InvariantCulture, $"  files {progress.FilesProcessed}/{progress.FilesTotal}");
         if (progress.EmbeddingsTotal > 0) text.Append(CultureInfo.InvariantCulture, $"  texts {progress.EmbeddingsDone}/{progress.EmbeddingsTotal}");
         if (progress.Errors > 0) text.Append(CultureInfo.InvariantCulture, $"  errors {progress.Errors}");
         text.AppendLine();
         text.Append("  ").Append(Bar(overall, 40)).AppendLine("  total");
-        foreach (var stage in progress.Stages.Where(s => s.State is not (IndexStageStates.Pending or IndexStageStates.Skipped)))
+        foreach (var stage in IndexStages.Complete(progress.Stages))
         {
             var percent = stage.Percent;
-            text.Append("  ").Append(percent is { } p ? Bar(p, 40) : Bar(null, 40)).Append("  ").Append(stage.Stage.PadRight(12)).Append(stage.State.PadRight(8));
-            text.Append(CultureInfo.InvariantCulture, $" {stage.Done}").Append(stage.Total is { } t ? "/" + t.ToString(CultureInfo.InvariantCulture) : "").Append(' ').Append(stage.Unit);
+            var active = stage.State is IndexStageStates.Running or IndexStageStates.Waiting;
+            var bar = stage.State switch
+            {
+                IndexStageStates.Pending or IndexStageStates.Skipped or IndexStageStates.NotRecorded => Bar(0, 40),
+                _ when percent is { } p => Bar(p, 40),
+                _ => Bar(null, 40),
+            };
+            text.Append("  ").Append(bar).Append("  ").Append(stage.Stage.PadRight(12)).Append(' ').Append(stage.State.PadRight(8));
+            if (!IndexStageStates.HasResult(stage.State))
+            {
+                text.AppendLine();
+                continue;
+            }
+            // A step without a count (finding mentions, building the vector index) shows no "0 references".
+            if (stage.Total is not null || stage.Step is not (IndexStageSteps.Mentions or IndexStageSteps.BuildingIndex))
+                text.Append(CultureInfo.InvariantCulture, $" {stage.Done}").Append(stage.Total is { } t ? "/" + t.ToString(CultureInfo.InvariantCulture) : "").Append(' ').Append(stage.Unit);
+            // While earlier stages still find work: the total the stage will most likely reach.
+            if (stage.EstimatedTotal is { } estimate && active) text.Append(CultureInfo.InvariantCulture, $" (~{estimate} expected)");
             if (percent is { } shown) text.Append(CultureInfo.InvariantCulture, $" ({shown:0.0} %)");
-            if (stage.PerSecond is { } rate && stage.State is IndexStageStates.Running or IndexStageStates.Waiting)
-                text.Append(CultureInfo.InvariantCulture, $"  {rate:0.#}/s");
-            if (stage.EtaSeconds is { } stageEta) text.Append("  ~").Append(Duration(stageEta)).Append(" left");
+            if (stage.WorkerCount > 0) text.Append(CultureInfo.InvariantCulture, $"  {stage.WorkerCount} {(stage.WorkerCount == 1 ? "worker" : "workers")}");
+            if (stage.Step is { } step) text.Append("  ").Append(StepText(step));
+            // A rate and a time left only where they mean something: the stage works on a known total.
+            if (stage.PerSecond is { } rate && active && stage.Total is > 0) text.Append(CultureInfo.InvariantCulture, $"  {rate:0.#}/s");
+            if (stage.EtaSeconds is { } stageEta && active) text.Append("  ~").Append(Duration(stageEta)).Append(" left");
             else if (stage.Estimating) text.Append("  estimating time left");
+            else if (IndexStageStates.IsFinal(stage.State) && stage.ElapsedSeconds is { } took) text.Append("  took ").Append(Duration(took));
             if (stage.QueueDepth > 0) text.Append("  ").Append(QueueText(stage));
             text.AppendLine();
             if (!workers || stage.Workers.Count == 0) continue;
@@ -63,7 +84,18 @@ public static class IndexProgressText
             $"{stage.QueueDepth} {(stage.QueueDepth == 1 ? "batch" : "batches")} (~{stage.QueuedItems} {(stage.QueuedItems == 1 ? "text" : "texts")}) ready for {target}");
     }
 
-    /// <summary>"[#####.....]" (ASCII, so every terminal shows it); dots only for an unknown share.</summary>
+    /// <summary>What a stage with several steps does now (<see cref="IndexStageSteps"/>).</summary>
+    public static string StepText(string step) => step switch
+    {
+        IndexStageSteps.Discovering => "still discovering files",
+        IndexStageSteps.BetweenFolders => "next folder after the files of this one",
+        IndexStageSteps.Mentions => "finding mentions in documents",
+        IndexStageSteps.Resolving => "resolving references",
+        IndexStageSteps.BuildingIndex => "building the approximate index (searches stay exact meanwhile)",
+        _ => step,
+    };
+
+    /// <summary>"[#####.....]" (ASCII, so every terminal shows it); tildes only for an unknown share.</summary>
     public static string Bar(double? percent, int width)
     {
         if (percent is not { } p) return "[" + new string('~', width) + "]";

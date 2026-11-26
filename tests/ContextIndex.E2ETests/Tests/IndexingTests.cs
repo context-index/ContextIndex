@@ -95,9 +95,12 @@ public sealed class IndexingTests(IndexingServerFixture fixture, PlaywrightFixtu
         // toasts are covered by the other tests.
 
         // Live progress pushed from the server: phase, file counter and percentage change while the run is active.
-        var progress = Page.GetByTestId("index-progress");
+        var progress = LiveProgress();
         await Expect(progress).ToBeVisibleAsync();
-        await Expect(progress).ToContainTextAsync(new Regex($"[1-9][0-9]* / {IndexingServerFixture.LargeCorpusFiles} files"), new() { Timeout = 60_000 });
+        await Expect(progress).ToContainTextAsync(new Regex($"[1-9][0-9,]* / {IndexingServerFixture.LargeCorpusFiles.ToString("N0", CultureInfo.GetCultureInfo("en"))} files"), new() { Timeout = 60_000 });
+        // Every stage of the pipeline has its bar, in its order, while the run works (not only the stages working right now).
+        await Expect(progress.Locator("li.ci-stage")).ToHaveCountAsync(IndexStages.All.Count);
+        Assert.Equal(IndexStages.All, await progress.Locator("li.ci-stage").EvaluateAllAsync<string[]>("rows => rows.map(r => r.dataset.uiKey)"));
         var first = await progress.InnerTextAsync();
         await EventuallyAsync(() => progress.InnerTextAsync(), text => text != first, "progress to advance");
 
@@ -105,8 +108,16 @@ public sealed class IndexingTests(IndexingServerFixture fixture, PlaywrightFixtu
         await Expect(Page.GetByText("No indexing run is active.")).ToBeVisibleAsync(new() { Timeout = 60_000 });
         var row = Page.GetByTestId("runs-table").Locator("tbody tr").Filter(new() { HasText = "large" }).First;
         await Expect(row).ToContainTextAsync("Cancelled", new() { Timeout = 30_000 });
+        // The cancelled run keeps its view with every stage bar: the stages that were working are stopped, none is removed.
+        var finished = Page.GetByTestId("finished-runs").Locator("[data-testid=index-progress][data-ui-key=large]");
+        await Expect(finished).ToHaveAttributeAsync("data-outcome", "Cancelled");
+        await Expect(finished.Locator("li.ci-stage")).ToHaveCountAsync(IndexStages.All.Count);
+        await Expect(finished.Locator("li.ci-stage[data-state=running]")).ToHaveCountAsync(0);
         await AssertHealthyAsync();
     }
+
+    /// <summary>The live view of the running run ("Indexing now" also keeps the views of runs that ended, below it).</summary>
+    private ILocator LiveProgress() => Page.GetByTestId("indexing-now").Locator("[role=status] [data-testid=index-progress]");
 
     private static readonly ResourceManager Resources = new("ContextIndex.Web.Resources.SharedResource", typeof(SharedResource).Assembly);
 
@@ -128,12 +139,15 @@ public sealed class IndexingTests(IndexingServerFixture fixture, PlaywrightFixtu
         await Expect(Page.GetByText(Arabic("NothingIndexing"))).ToBeVisibleAsync();
         await Page.GetByRole(AriaRole.Button, new() { Name = Arabic("IndexNowFor", "large") }).ClickAsync();
 
-        var progress = Page.GetByTestId("index-progress");
+        var progress = LiveProgress();
         var arabic = CultureInfo.GetCultureInfo("ar");
         // The total picks its plural form (FilesProgress is an ICU plural text); the done count stays a placeholder.
         var template = ContextIndex.Web.Localization.PluralFormat.Resolve(arabic, "ar", Resources.GetString("FilesProgress", arabic)!,
             [1, IndexingServerFixture.LargeCorpusFiles]);
-        var files = new Regex(Regex.Escape(template).Replace(@"\{0}", "[1-9][0-9]*").Replace(@"\{1}", IndexingServerFixture.LargeCorpusFiles.ToString(CultureInfo.InvariantCulture)));
+        // The counts use the Arabic formatting culture's digit grouping (like the stage rows).
+        var formatting = UiLanguages.FormattingCulture("ar");
+        var files = new Regex(Regex.Escape(template).Replace(@"\{0}", "[1-9][0-9" + Regex.Escape(formatting.NumberFormat.NumberGroupSeparator) + "]*")
+            .Replace(@"\{1}", Regex.Escape(IndexingServerFixture.LargeCorpusFiles.ToString("N0", formatting))));
         await Expect(progress).ToContainTextAsync(files, new() { Timeout = 60_000 });
         var first = await progress.InnerTextAsync();
         // Several pushed updates: each one renders Arabic (the English "files" would be the worker thread's culture).

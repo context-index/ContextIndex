@@ -17,7 +17,7 @@ partial class ContextIndexDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261125202626_KnowledgeSchemaV3";
+    public override string LastMigrationId => "20261126114542_IndexRunStages";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -324,6 +324,9 @@ partial class ContextIndexDbContextModelSnapshot : ModelSnapshot
 
                 b.Property<long>("ScanMs")
                     .HasColumnType("bigint");
+
+                b.Property<string>("StagesJson")
+                    .HasColumnType("text");
 
                 b.Property<DateTimeOffset?>("StartedAt")
                     .HasColumnType("timestamp with time zone");

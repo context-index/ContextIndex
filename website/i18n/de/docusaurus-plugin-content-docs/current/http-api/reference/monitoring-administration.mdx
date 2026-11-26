@@ -1098,6 +1098,8 @@ Die JSON-Objekte der Anfragen und Antworten auf dieser Seite. Eigenschaftsnamen 
 | `stages` | Array von [`IndexStageProgress`](#schema-indexstageprogress) | nein |  |
 | `overallPercent` | Zahl (double), null zulässig | nein |  |
 | `etaSeconds` | Zahl (double), null zulässig | nein |  |
+| `outcome` | Zeichenfolge, null zulässig | nein |  |
+| `finishedAt` | Zeichenfolge (date-time), null zulässig | nein |  |
 | `percent` | Zahl (double) | nein |  |
 
 ### `IndexRunCounters` {#schema-indexruncounters}
@@ -1153,6 +1155,16 @@ Die JSON-Objekte der Anfragen und Antworten auf dieser Seite. Eigenschaftsnamen 
 | `queuedItems` | Ganzzahl (int64) | nein |  |
 | `queueDevice` | Zeichenfolge, null zulässig | nein |  |
 | `elapsedSeconds` | Zahl (double), null zulässig | nein |  |
+| `step` | Zeichenfolge, null zulässig | nein |  |
+| `current` | Zeichenfolge, null zulässig | nein |  |
+| `startedAt` | Zeichenfolge (date-time), null zulässig | nein |  |
+| `finishedAt` | Zeichenfolge (date-time), null zulässig | nein |  |
+| `estimatedTotal` | Ganzzahl (int64), null zulässig | nein |  |
+| `computedAhead` | Ganzzahl (int64) | nein |  |
+| `parallelism` | Ganzzahl (int32) | nein |  |
+| `expectedTotal` | Ganzzahl (int64), null zulässig | nein |  |
+| `workerCount` | Ganzzahl (int32) | nein |  |
+| `busyWorkers` | Ganzzahl (int32) | nein |  |
 | `percent` | Zahl (double), null zulässig | nein |  |
 | `estimating` | boolesch | nein |  |
 
@@ -1480,6 +1492,7 @@ Die JSON-Objekte der Anfragen und Antworten auf dieser Seite. Eigenschaftsnamen 
 | `running` | boolesch | nein |  |
 | `queuedRuns` | Ganzzahl (int32) | nein |  |
 | `progress` | [`IndexProgress`](#schema-indexprogress), null zulässig | nein |  |
+| `lastRun` | [`IndexProgress`](#schema-indexprogress), null zulässig | nein |  |
 | `effectiveIndexingMode` | Zeichenfolge | nein |  |
 
 ### `ProjectFreshnessItem` {#schema-projectfreshnessitem}

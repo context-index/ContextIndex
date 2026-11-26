@@ -37,6 +37,28 @@ public static class LiveUsageUi
         return busy + " · " + localizer["LuGpuMemory", Ui.Bytes(used), gpu.MemoryTotalBytes is { } total ? Ui.Bytes(total) : "–"].Value;
     }
 
+    /// <summary>
+    /// Fixed-width figures for live lines whose boxes must not change size as the values change (the indexing page): the number is padded
+    /// with figure spaces (the width of a tabular digit) to <paramref name="digits"/> characters, so "9 %" and "89 %" take the same room.
+    /// </summary>
+    public static string PadFigure(string text, int digits)
+    {
+        var end = 0;
+        while (end < text.Length && (char.IsDigit(text[end]) || text[end] is '.' or ',' or '\u066B' or '\u066C')) end++;
+        return end == 0 || end >= digits ? text : new string('\u2007', digits - end) + text;
+    }
+
+    /// <summary><see cref="Percent"/> with room for three digits ("  9 %", "100 %").</summary>
+    public static string PercentFixed(double? value) => value is null ? "–" : PadFigure(Percent(value), 3);
+
+    /// <summary><see cref="GpuLoad"/> with fixed-width figures (busy with room for three digits, the memory in use for five characters).</summary>
+    public static string GpuLoadFixed(IStringLocalizer localizer, ContextIndex.Modules.Monitoring.SystemResources.GpuMetrics gpu)
+    {
+        var busy = localizer["LuGpuBusy", PercentFixed(gpu.UtilizationPercent)].Value;
+        if (gpu.MemoryUsedBytes is not { } used) return busy;
+        return busy + " · " + localizer["LuGpuMemory", PadFigure(Ui.Bytes(used), 5), gpu.MemoryTotalBytes is { } total ? Ui.Bytes(total) : "–"].Value;
+    }
+
     /// <summary>"1,234 rows/s · 2.3 MB/s", or "None right now".</summary>
     public static string Writes(IStringLocalizer localizer, KnowledgeWriteRate rate) => !rate.Writing
         ? localizer["LuDbWritesNone"]

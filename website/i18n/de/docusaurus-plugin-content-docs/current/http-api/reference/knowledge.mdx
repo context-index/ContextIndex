@@ -1035,6 +1035,8 @@ Ein Verweis: eine Entität (per Schlüssel) oder ein Dokument (per ID oder Pfad)
 | `stages` | Array von [`IndexStageProgress`](#schema-indexstageprogress) | nein |  |
 | `overallPercent` | Zahl (double), null zulässig | nein |  |
 | `etaSeconds` | Zahl (double), null zulässig | nein |  |
+| `outcome` | Zeichenfolge, null zulässig | nein |  |
+| `finishedAt` | Zeichenfolge (date-time), null zulässig | nein |  |
 | `percent` | Zahl (double) | nein |  |
 
 ### `IndexRunCounters` {#schema-indexruncounters}
@@ -1087,6 +1089,7 @@ Ein Verweis: eine Entität (per Schlüssel) oder ein Dokument (per ID oder Pfad)
 | `filesProcessed` | Ganzzahl (int32) | nein |  |
 | `embeddingsTotal` | Ganzzahl (int32) | nein |  |
 | `progressUpdatedAt` | Zeichenfolge (date-time), null zulässig | nein |  |
+| `stages` | Array von [`IndexStageProgress`](#schema-indexstageprogress), null zulässig | nein |  |
 
 ### `IndexRunTimings` {#schema-indexruntimings}
 
@@ -1124,6 +1127,16 @@ Ein Verweis: eine Entität (per Schlüssel) oder ein Dokument (per ID oder Pfad)
 | `queuedItems` | Ganzzahl (int64) | nein |  |
 | `queueDevice` | Zeichenfolge, null zulässig | nein |  |
 | `elapsedSeconds` | Zahl (double), null zulässig | nein |  |
+| `step` | Zeichenfolge, null zulässig | nein |  |
+| `current` | Zeichenfolge, null zulässig | nein |  |
+| `startedAt` | Zeichenfolge (date-time), null zulässig | nein |  |
+| `finishedAt` | Zeichenfolge (date-time), null zulässig | nein |  |
+| `estimatedTotal` | Ganzzahl (int64), null zulässig | nein |  |
+| `computedAhead` | Ganzzahl (int64) | nein |  |
+| `parallelism` | Ganzzahl (int32) | nein |  |
+| `expectedTotal` | Ganzzahl (int64), null zulässig | nein |  |
+| `workerCount` | Ganzzahl (int32) | nein |  |
+| `busyWorkers` | Ganzzahl (int32) | nein |  |
 | `percent` | Zahl (double), null zulässig | nein |  |
 | `estimating` | boolesch | nein |  |
 

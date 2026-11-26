@@ -73,6 +73,12 @@ public sealed class IndexRun
     /// <summary>When the progress columns were last written.</summary>
     public DateTimeOffset? ProgressUpdatedAt { get; set; }
 
+    /// <summary>
+    /// Every stage of the run with its state, counts, step and times (JSON, <see cref="IndexRunStages"/>): written with the progress columns
+    /// while the run works and with the final states when it ends, so its stage bars survive a restart; null for runs recorded before.
+    /// </summary>
+    public string? StagesJson { get; set; }
+
     public TimeSpan? Duration => StartedAt is { } s && FinishedAt is { } f ? f - s : null;
 }
 
@@ -146,6 +152,15 @@ public sealed record IndexProgress
     /// <summary>Estimated seconds until the whole run ends: the stages run concurrently, so the latest-ending stage decides (null: unknown).</summary>
     public double? EtaSeconds { get; init; }
 
+    /// <summary>
+    /// The run's final status (<see cref="IndexRunStatus"/> name: Succeeded, CompletedWithErrors, Failed, Cancelled, Paused, Interrupted) once it
+    /// ended; null while it works. The last snapshot of a finished run keeps every stage with its final state (done, skipped, failed, stopped).
+    /// </summary>
+    public string? Outcome { get; init; }
+
+    /// <summary>When the run ended (null while it works).</summary>
+    public DateTimeOffset? FinishedAt { get; init; }
+
     public double Percent
     {
         get
@@ -182,7 +197,60 @@ public static class IndexStages
     /// <summary>Building the approximate vector index after a bulk load (PostgreSQL).</summary>
     public const string VectorIndex = "vector-index";
 
+    /// <summary>Every stage in the order of the pipeline (the order every surface shows them in).</summary>
     public static IReadOnlyList<string> All { get; } = [Scan, Parse, Write, Corpus, Link, Embed, VectorIndex];
+
+    /// <summary>
+    /// Every stage of <see cref="All"/> exactly once, in the pipeline's order: the reported stages, and a stage that was not reported (older
+    /// code, a run that did not get that far) as <see cref="IndexStageStates.Pending"/>. Stages a plugin adds follow in their reported order.
+    /// An empty list stays empty only when <paramref name="fill"/> is false.
+    /// </summary>
+    public static IReadOnlyList<IndexStageProgress> Complete(IReadOnlyList<IndexStageProgress> stages, bool fill = true)
+    {
+        if (!fill && stages.Count == 0) return stages;
+        var byStage = new Dictionary<string, IndexStageProgress>(StringComparer.Ordinal);
+        foreach (var stage in stages) byStage.TryAdd(stage.Stage, stage);
+        var result = new List<IndexStageProgress>(Math.Max(All.Count, byStage.Count));
+        foreach (var stage in All)
+            result.Add(byStage.TryGetValue(stage, out var reported) ? reported : new IndexStageProgress(stage, IndexStageStates.Pending, 0, null, null, null, 0, UnitOf(stage)));
+        result.AddRange(byStage.Values.Where(s => !All.Contains(s.Stage, StringComparer.Ordinal)));
+        return result;
+    }
+
+    /// <summary>
+    /// The stages of a run that ended with <paramref name="outcome"/> (an <see cref="IndexRunStatus"/> name): a stage that still worked when
+    /// the run ended is done (the run succeeded), failed (the run failed) or stopped (cancelled, paused, interrupted); a stage paused by its
+    /// device stays paused in a run that succeeded. Used for snapshots and stored stages written before the run settled them (a crash).
+    /// </summary>
+    public static IReadOnlyList<IndexStageProgress> Settle(IReadOnlyList<IndexStageProgress> stages, string? outcome)
+    {
+        var succeeded = outcome is null or nameof(IndexRunStatus.Succeeded) or nameof(IndexRunStatus.CompletedWithErrors);
+        var failed = outcome == nameof(IndexRunStatus.Failed);
+        return stages.Select(s => IndexStageStates.IsActive(s.State) && !(succeeded && s.State == IndexStageStates.Paused)
+                ? s with
+                {
+                    State = succeeded ? IndexStageStates.Done : failed ? IndexStageStates.Failed : IndexStageStates.Stopped,
+                    EtaSeconds = null, QueueDepth = 0, QueuedItems = 0, Step = null, EstimatedTotal = null, ComputedAhead = 0, Current = null,
+                }
+                : s)
+            .ToList();
+    }
+
+    /// <summary>Every stage as "not recorded" (a run stored before the stages were stored with it).</summary>
+    public static IReadOnlyList<IndexStageProgress> NotRecorded() =>
+        All.Select(s => new IndexStageProgress(s, IndexStageStates.NotRecorded, 0, null, null, null, 0, UnitOf(s))).ToList();
+
+    /// <summary>What a stage counts (<see cref="IndexStageProgress.Unit"/>).</summary>
+    public static string UnitOf(string stage) => stage switch
+    {
+        Scan or Parse => "files",
+        Write => "documents",
+        Corpus => "analyzers",
+        Link => "references",
+        Embed => "texts",
+        VectorIndex => "indexes",
+        _ => "items",
+    };
 }
 
 /// <summary>
@@ -234,7 +302,7 @@ public static class IndexStageWeights
 
     /// <summary>Share of a stage's items done, 0-1 (the fill of its bar).</summary>
     public static double Completion(IndexStageProgress stage) => stage.State == IndexStageStates.Done ? 1
-        : stage.Total is > 0 and var total ? Math.Clamp((double)stage.Done / total, 0, 1)
+        : stage.ExpectedTotal is > 0 and var total ? Math.Clamp((double)stage.Done / total, 0, 1)
         : 0;
 
     /// <summary>The seconds a stage takes in all: done (the time it took) or running with an estimate (time so far + time left); null otherwise.</summary>
@@ -273,6 +341,21 @@ public static class IndexStageStates
     public const string Failed = "failed";
     /// <summary>Paused by its device (the embedding provider waits for the device that matches the vector space); resumes by itself.</summary>
     public const string Paused = "paused";
+    /// <summary>Did not finish because the run ended early (cancelled, paused by a user, interrupted by a restart); its work so far is kept.</summary>
+    public const string Stopped = "stopped";
+    /// <summary>A run recorded before the stages were stored with it: the stage existed, its result is not known.</summary>
+    public const string NotRecorded = "not-recorded";
+
+    public static IReadOnlyList<string> All { get; } = [Pending, Running, Waiting, Done, Skipped, Failed, Paused, Stopped, NotRecorded];
+
+    /// <summary>The stage is working or about to continue (running, waiting for work of an earlier stage, paused by its device).</summary>
+    public static bool IsActive(string state) => state is Running or Waiting or Paused;
+
+    /// <summary>The stage has ended (done, skipped, failed, stopped).</summary>
+    public static bool IsFinal(string state) => state is Done or Skipped or Failed or Stopped;
+
+    /// <summary>The stage has a count, a percent or a duration to show (it started; not pending, skipped or not recorded).</summary>
+    public static bool HasResult(string state) => state is not (Pending or Skipped or NotRecorded);
 }
 
 /// <summary>Live progress of one stage of a run: counters, throughput over the last seconds and the estimated time left.</summary>
@@ -308,11 +391,100 @@ public sealed record IndexStageProgress(string Stage, string State, long Done, l
     /// <summary>Seconds the stage has run so far (or took, once done); null when it has not started.</summary>
     public double? ElapsedSeconds { get; init; }
 
-    /// <summary>Items done in percent of <see cref="Total"/> (100 when done; null while the total is unknown).</summary>
-    public double? Percent => State == IndexStageStates.Done ? 100 : Total is > 0 ? Math.Round(100 * IndexStageWeights.Completion(this), 1) : null;
+    /// <summary>
+    /// What the stage does right now, when it has several steps (<see cref="IndexStageSteps"/>: the scan still discovering files, linking
+    /// finding mentions before it resolves references); null otherwise.
+    /// </summary>
+    public string? Step { get; init; }
+
+    /// <summary>What a stage that does one thing at a time works on now ("C# semantic model · src"); null otherwise.</summary>
+    public string? Current { get; init; }
+
+    /// <summary>When the stage started (null: not started).</summary>
+    public DateTimeOffset? StartedAt { get; init; }
+
+    /// <summary>When the stage ended (null: not ended).</summary>
+    public DateTimeOffset? FinishedAt { get; init; }
+
+    /// <summary>
+    /// The total the stage will most likely reach, estimated while earlier stages still produce its work (the embedding stage while files are
+    /// still parsed: the texts found per file processed so far, times the files still to process); null when <see cref="Total"/> is all
+    /// there is to know (the earlier stages are done, or too little is known for an estimate). Always above <see cref="Total"/> when set.
+    /// </summary>
+    public long? EstimatedTotal { get; init; }
+
+    /// <summary>
+    /// Items the stage's workers have finished that the stage does not count as done yet (the embedding stage: vectors computed, waiting to be
+    /// written to the database in the next write batch). Shown as the lighter part of the stage's bar, so the bar moves with every batch.
+    /// </summary>
+    public long ComputedAhead { get; init; }
+
+    /// <summary>
+    /// The workers the stage uses or used at most (parse workers, embedding sessions); 0 for a stage without parallel workers. Kept when the
+    /// stages are stored with the run, unlike <see cref="Workers"/>.
+    /// </summary>
+    public int Parallelism { get; init; }
+
+    /// <summary>The total the bar and the percent are measured against: the estimate while there is one, else <see cref="Total"/>.</summary>
+    public long? ExpectedTotal => EstimatedTotal is { } estimate && estimate > (Total ?? 0) ? estimate : Total;
+
+    /// <summary>The workers of the stage (the larger of the live list and <see cref="Parallelism"/>).</summary>
+    public int WorkerCount => Math.Max(Workers.Count, Parallelism);
+
+    /// <summary>Workers busy with an item right now (the others wait for work).</summary>
+    public int BusyWorkers => Workers.Count(w => w.State == IndexStageStates.Running);
+
+    /// <summary>Items done in percent of <see cref="ExpectedTotal"/> (100 when done; null while the total is unknown).</summary>
+    public double? Percent => State == IndexStageStates.Done ? 100 : ExpectedTotal is > 0 ? Math.Round(100 * IndexStageWeights.Completion(this), 1) : null;
 
     /// <summary>A running stage whose time left is not known yet although its total is (the rate is still being measured).</summary>
-    public bool Estimating => State is IndexStageStates.Running or IndexStageStates.Waiting && EtaSeconds is null && Total is > 0 && Done < Total;
+    public bool Estimating => State is IndexStageStates.Running or IndexStageStates.Waiting && EtaSeconds is null && ExpectedTotal is > 0 && Done < ExpectedTotal;
+}
+
+/// <summary>Estimates of a stage's final total while earlier stages still produce its work (<see cref="IndexStageProgress.EstimatedTotal"/>).</summary>
+public static class IndexStageEstimates
+{
+    /// <summary>Files processed since the embedding stage started that an estimate needs at least (fewer say too little about the rest).</summary>
+    public const int MinFiles = 20;
+
+    /// <summary>
+    /// The texts the embedding stage will most likely have to embed in all: the texts known now plus, for the files still to process, as many
+    /// texts per file as the files processed since the stage started brought (unchanged files bring none, so an incremental run estimates few).
+    /// Texts that waited from earlier runs when the stage started (<paramref name="textsAtStart"/>) are not scaled. Null while too few files
+    /// were processed for an estimate, every file is processed, or the estimate would not be above <paramref name="texts"/>.
+    /// </summary>
+    /// <param name="texts">The embedding stage's total now (texts that need a vector, found so far).</param>
+    /// <param name="textsAtStart">The embedding stage's total when it started.</param>
+    /// <param name="filesAtStart">Files processed (read, parsed and written, or found unchanged) when the embedding stage started.</param>
+    /// <param name="files">Files processed now.</param>
+    /// <param name="filesTotal">Files of the run in all (final: the scan is done).</param>
+    public static long? EmbedTotal(long texts, long textsAtStart, long filesAtStart, long files, long filesTotal)
+    {
+        var processed = files - filesAtStart;
+        var left = filesTotal - files;
+        if (processed < MinFiles || left <= 0) return null;
+        var found = Math.Max(0, texts - textsAtStart);
+        if (found == 0) return null;
+        var estimate = texts + (long)Math.Round((double)found / processed * left);
+        return estimate > texts ? estimate : null;
+    }
+}
+
+/// <summary>Steps of a stage (<see cref="IndexStageProgress.Step"/>; the UI shows them as <c>StageStep_&lt;step&gt;</c>).</summary>
+public static class IndexStageSteps
+{
+    /// <summary>The scan lists the folders: files found so far, the total is not known yet.</summary>
+    public const string Discovering = "discovering";
+    /// <summary>The scan waits while the files of the folders scanned so far are read (one folder after the other).</summary>
+    public const string BetweenFolders = "between-folders";
+    /// <summary>Linking reads the documents for names of known entities (no total yet).</summary>
+    public const string Mentions = "mentions";
+    /// <summary>Linking resolves the references (relations) to their targets: done / total references.</summary>
+    public const string Resolving = "resolving";
+    /// <summary>PostgreSQL builds the approximate vector index (one build without a count; searches stay exact meanwhile).</summary>
+    public const string BuildingIndex = "building-index";
+
+    public static IReadOnlyList<string> All { get; } = [Discovering, BetweenFolders, Mentions, Resolving, BuildingIndex];
 }
 
 /// <summary>One worker of a stage: what it finished, how fast, and what it works on now.</summary>
@@ -324,3 +496,57 @@ public sealed record IndexStageProgress(string Stage, string State, long Done, l
 /// <param name="Current">What it works on now (a file path, "192 texts"); null when idle.</param>
 /// <param name="Device">For embedding workers: the device kind and name.</param>
 public sealed record IndexWorkerProgress(string Id, string Label, string State, long Done, double? PerSecond, string? Current = null, string? Device = null);
+
+/// <summary>
+/// The stages of a run as stored with it (<see cref="IndexRun.StagesJson"/>): state, done / total with the unit, step, duration and the
+/// start and end of every stage. A stable, compact JSON form (camelCase names); unknown names are ignored when read.
+/// </summary>
+public static class IndexRunStages
+{
+    private static readonly System.Text.Json.JsonSerializerOptions Options = new(System.Text.Json.JsonSerializerDefaults.Web)
+    {
+        DefaultIgnoreCondition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull,
+    };
+
+    private sealed record Stored(string Stage, string State, long Done, long? Total, string? Unit, string? Step, double? ElapsedSeconds,
+        DateTimeOffset? StartedAt, DateTimeOffset? FinishedAt, int? Workers = null);
+
+    public static string Serialize(IEnumerable<IndexStageProgress> stages) => System.Text.Json.JsonSerializer.Serialize(
+        stages.Select(s => new Stored(s.Stage, s.State, s.Done, s.Total, s.Unit, s.Step, s.ElapsedSeconds, s.StartedAt, s.FinishedAt,
+            s.WorkerCount > 0 ? s.WorkerCount : null)).ToList(), Options);
+
+    /// <summary>The stored stages (null when nothing was stored or the text cannot be read).</summary>
+    public static IReadOnlyList<IndexStageProgress>? Parse(string? json)
+    {
+        if (string.IsNullOrWhiteSpace(json)) return null;
+        try
+        {
+            var stored = System.Text.Json.JsonSerializer.Deserialize<List<Stored>>(json, Options);
+            if (stored is null || stored.Count == 0) return null;
+            return stored.Where(s => !string.IsNullOrEmpty(s.Stage) && !string.IsNullOrEmpty(s.State))
+                .Select(s => new IndexStageProgress(s.Stage, s.State, s.Done, s.Total, null, null, 0, s.Unit ?? IndexStages.UnitOf(s.Stage))
+                {
+                    Step = s.Step, ElapsedSeconds = s.ElapsedSeconds, StartedAt = s.StartedAt, FinishedAt = s.FinishedAt, Parallelism = s.Workers ?? 0,
+                })
+                .ToList();
+        }
+        catch (System.Text.Json.JsonException)
+        {
+            return null;
+        }
+    }
+
+    /// <summary>
+    /// The stages to show for a run from its stored data: every stage of the pipeline in its order; a run that ended has them settled to
+    /// final states; a run recorded before the stages were stored shows every stage as not recorded. Null for a run that never started.
+    /// </summary>
+    public static IReadOnlyList<IndexStageProgress>? Of(IndexRun run)
+    {
+        if (run.StartedAt is null && run.StagesJson is null) return null;
+        var stored = Parse(run.StagesJson);
+        if (stored is null) return IndexStages.NotRecorded();
+        var all = IndexStages.Complete(stored);
+        return run.Status is IndexRunStatus.Running or IndexRunStatus.Queued ? all : IndexStages.Settle(all, run.Status.ToString());
+    }
+}
+

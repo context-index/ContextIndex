@@ -447,6 +447,7 @@ Tipo: uno dei valori `Auto`, `WorkingTree`, `Ref`, `RemoteMirror`, `None`.
 | `filesProcessed` | intero (int32) | no |  |
 | `embeddingsTotal` | intero (int32) | no |  |
 | `progressUpdatedAt` | stringa (date-time), ammette null | no |  |
+| `stages` | array di [`IndexStageProgress`](#schema-indexstageprogress), ammette null | no |  |
 
 ### `IndexRunTimings` {#schema-indexruntimings}
 
@@ -466,6 +467,48 @@ Tipo: uno dei valori `Auto`, `WorkingTree`, `Ref`, `RemoteMirror`, `None`.
 | `peakWorkingSetBytes` | intero (int64) | no |  |
 | `filesPerSecond` | numero (double), ammette null | no |  |
 | `embeddingsPerSecond` | numero (double), ammette null | no |  |
+
+### `IndexStageProgress` {#schema-indexstageprogress}
+
+| Proprietà | Tipo | Obbligatorio | Descrizione |
+|---|---|---|---|
+| `stage` | stringa | sì |  |
+| `state` | stringa | sì |  |
+| `done` | intero (int64) | sì |  |
+| `total` | intero (int64), ammette null | sì |  |
+| `perSecond` | numero (double), ammette null | sì |  |
+| `etaSeconds` | numero (double), ammette null | sì |  |
+| `queueDepth` | intero (int32) | no | Predefinito: `0`. |
+| `unit` | stringa | no | Predefinito: `items`. |
+| `workers` | array di [`IndexWorkerProgress`](#schema-indexworkerprogress) | no |  |
+| `note` | stringa, ammette null | no |  |
+| `queuedItems` | intero (int64) | no |  |
+| `queueDevice` | stringa, ammette null | no |  |
+| `elapsedSeconds` | numero (double), ammette null | no |  |
+| `step` | stringa, ammette null | no |  |
+| `current` | stringa, ammette null | no |  |
+| `startedAt` | stringa (date-time), ammette null | no |  |
+| `finishedAt` | stringa (date-time), ammette null | no |  |
+| `estimatedTotal` | intero (int64), ammette null | no |  |
+| `computedAhead` | intero (int64) | no |  |
+| `parallelism` | intero (int32) | no |  |
+| `expectedTotal` | intero (int64), ammette null | no |  |
+| `workerCount` | intero (int32) | no |  |
+| `busyWorkers` | intero (int32) | no |  |
+| `percent` | numero (double), ammette null | no |  |
+| `estimating` | booleano | no |  |
+
+### `IndexWorkerProgress` {#schema-indexworkerprogress}
+
+| Proprietà | Tipo | Obbligatorio | Descrizione |
+|---|---|---|---|
+| `id` | stringa | sì |  |
+| `label` | stringa | sì |  |
+| `state` | stringa | sì |  |
+| `done` | intero (int64) | sì |  |
+| `perSecond` | numero (double), ammette null | sì |  |
+| `current` | stringa, ammette null | no |  |
+| `device` | stringa, ammette null | no |  |
 
 ### `IndexingMode` {#schema-indexingmode}
 

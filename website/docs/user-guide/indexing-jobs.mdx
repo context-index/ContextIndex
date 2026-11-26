@@ -79,6 +79,23 @@ Above the running jobs, <span class="ci-ui">All running indexing</span> takes ev
 each run's pace so far; the slowest run decides. Totals grow while runs discover files, so the estimate is rough at the start. The same
 figures appear on the embedding model cards: [Live usage](./models-and-embeddings#live-usage).
 
+On the indexing page the panel also shows the totals of all runs: <span class="ci-ui">Files</span>, <span class="ci-ui">Embeddings</span> and the workers of the stages
+working now (<span class="ci-ui">10 workers · 7 busy</span>). Administrators see a line <span class="ci-ui">Server</span> with the whole computer's CPU use (the figure the
+operating system's monitor shows, for example the Performance tab of the Task Manager), the share of the ContextIndex process, every GPU
+with its load and memory, and a link to the <span class="ci-ui">System monitor</span>. The (i) next to <span class="ci-ui">All running indexing</span> and next to
+<span class="ci-ui">Whole run</span> explains the difference: *All running indexing* is every project indexing now taken together, *Whole run* is the run of
+one project with all its stages.
+
+Each running project is a card of its own with a coloured stripe on its side, so several runs are told apart at a glance. The head of a
+card has two lines: the project with its current stage as a chip with an icon, then the labelled counters (<span class="ci-ui">Files</span>,
+<span class="ci-ui">Embeddings</span>, the workers, errors). Administrators see a third line <span class="ci-ui">Embedding on</span> with the device of the project's embedding
+model and its load (a GPU's load is the device's own, shared with every run and model on it). Every stage row has its icon and its number
+of workers (<span class="ci-ui">8 workers</span>; the tooltip says how many are busy). While files are still parsed, the embedding stage shows the estimated
+final number of texts (<span class="ci-ui">14,435 / ≈ 490,000 texts</span>, from the texts per file processed so far; exact once every file is processed)
+and measures its bar and time left against it. The lighter part of the embedding bar is the vectors computed but not yet written, so the
+bar moves with every batch; code analysis says which analyzer works on which folder (<span class="ci-ui">now: …</span>) and counts analyzer runs (each code
+analyzer once per source folder).
+
 <Screenshot
   name="indexing/all-running"
   alt="Indexing now with the bar of all running indexing above the run"
@@ -278,16 +295,25 @@ The stages are `scan` (listing the folders), `read`, `parse`/`analyze`, `store`,
    stage</span> and the run's <span class="ci-ui">Summary</span>.
 5. The [run log](#the-run-log).
 
-While the run is active, the section <span class="ci-ui">Indexing now</span> on this page shows its live progress. A failed run shows
-its error in a red box <span class="ci-ui">Run error</span>.
+While the run is active, the section <span class="ci-ui">Indexing now</span> on this page shows its live progress; once it has ended,
+the section <span class="ci-ui">Stages of the run</span> keeps every stage bar with its final state, also after a restart of the server
+(the stages are stored with the run; a run recorded before ContextIndex stored them shows every stage as
+<span class="ci-ui">not recorded</span>). A failed
+run shows its error in a red box <span class="ci-ui">Run error</span>.
 
 ### Stages, workers, pause and resume {#stages-workers-pause}
 
 While a run works, <span class="ci-ui">Indexing now</span> on the run page shows one bar for the whole run
-(<span class="ci-ui">Whole run</span>, with the estimated time left), one bar per stage (scanning, reading and parsing, writing documents,
-code analysis, linking, embedding, vector index) with counts, throughput and estimate, and under each stage one bar per worker (every
-parse worker with the file it reads, every embedding session with its device and batch). Stages overlap: embedding works while files are
-still being stored. The indexing page and the project page show the whole-run bar and the stages that work right now.
+(<span class="ci-ui">Whole run</span>, with the estimated time left), one bar for every stage in the order of the pipeline (scanning,
+reading and parsing, writing documents, code analysis, linking, embedding, vector index) with its state, counts, throughput and estimate,
+and under each stage one bar per worker (every parse worker with the file it reads, every embedding session with its device and batch).
+Every stage has its bar from the start of the run: before it starts (<span class="ci-ui">not started</span>), while it works, and after it
+ended (<span class="ci-ui">done</span> with a check mark and how long it took, <span class="ci-ui">skipped</span> when the run did not need
+it, <span class="ci-ui">failed</span>, or <span class="ci-ui">stopped</span> when the run was cancelled or paused). No bar appears or
+disappears while the run works, and the card keeps its size. Stages overlap: embedding works while files are still being stored. The
+indexing page and the project page show the same bars without the workers and keep them when the run ends: the indexing page under
+<span class="ci-ui">Recently finished</span> (the last run of up to three projects), the project page and its statistics under
+<span class="ci-ui">Last run</span>, also after a restart of the server.
 
 <span class="ci-ui">Pause</span> stops a running or queued run after its in-flight work was written; its status becomes
 <span class="ci-ui">Paused</span>. <span class="ci-ui">Resume</span> continues the same run without redoing finished work. Details,

@@ -18,3 +18,37 @@
 @media (prefers-reduced-motion: reduce) {
     .ci-progress-indeterminate .ci-progress-fill { width: 100%; opacity: .45; animation: none; }
 }
+
+/* Calm (live indexing): the fill is always full width and slides in with transform, so a new value never changes layout or paints the
+   track. It glides linearly for --ci-glide (1.5 s) towards each new value: progress reported every few hundred milliseconds or in batches
+   reads as steady movement instead of stalls and jumps (a new value retargets the glide from where the bar is). Running work gets a slow,
+   low-contrast shimmer, unmeasurable work a slow pulse. The buffer (work computed ahead of the count) is a lighter layer behind the fill.
+   Paused in hidden tabs (js/motion.js sets html.ci-tab-hidden), still under reduced motion (html.ci-rm and the media query). */
+.ci-progress-calm { --ci-glide: 1.5s; }
+.ci-progress-calm .ci-progress-fill {
+    position: relative; width: 100%; min-width: 0; overflow: hidden;
+    transform: translateX(calc(var(--ci-p, 0%) - 100%)); transition: transform var(--ci-glide) linear;
+}
+[dir="rtl"] .ci-progress-calm .ci-progress-fill { transform: translateX(calc(100% - var(--ci-p, 0%))); }
+.ci-progress-calm .ci-progress-buffer {
+    position: absolute; inset: 0; border-radius: 99px; background-color: var(--p-color); opacity: .3;
+    transform: translateX(calc(var(--ci-b, 0%) - 100%)); transition: transform var(--ci-glide) linear;
+}
+[dir="rtl"] .ci-progress-calm .ci-progress-buffer { transform: translateX(calc(100% - var(--ci-b, 0%))); }
+.ci-progress-calm .ci-progress-shimmer::after {
+    content: ""; position: absolute; inset: 0; width: 40%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .22), transparent);
+    transform: translateX(-100%); animation: ci-calm-shimmer 2.8s ease-in-out infinite;
+}
+[dir="rtl"] .ci-progress-calm .ci-progress-shimmer::after { animation-name: ci-calm-shimmer-rtl; }
+.ci-progress-calm.ci-progress-indeterminate .ci-progress-fill { --ci-p: 100%; opacity: .35; animation: ci-calm-pulse 2.8s ease-in-out infinite alternate; }
+@keyframes ci-calm-shimmer { 0% { transform: translateX(-100%); } 70%, 100% { transform: translateX(250%); } }
+@keyframes ci-calm-shimmer-rtl { 0% { transform: translateX(100%); } 70%, 100% { transform: translateX(-250%); } }
+@keyframes ci-calm-pulse { from { opacity: .22; } to { opacity: .5; } }
+.ci-tab-hidden .ci-progress-calm .ci-progress-fill, .ci-tab-hidden .ci-progress-calm .ci-progress-fill::after { animation-play-state: paused; }
+.ci-rm .ci-progress-calm .ci-progress-fill, .ci-rm .ci-progress-calm .ci-progress-buffer { transition: none; animation: none; }
+.ci-rm .ci-progress-calm .ci-progress-fill::after { animation: none; display: none; }
+@media (prefers-reduced-motion: reduce) {
+    .ci-progress-calm .ci-progress-fill, .ci-progress-calm .ci-progress-buffer { transition: none; animation: none; }
+    .ci-progress-calm .ci-progress-fill::after { animation: none; display: none; }
+}

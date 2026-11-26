@@ -1035,6 +1035,8 @@ Bir başvuru: bir varlık (anahtarla) veya bir belge (kimlik ya da yolla), iste�
 | `stages` | [`IndexStageProgress`](#schema-indexstageprogress) dizisi | hayır |  |
 | `overallPercent` | sayı (double), null olabilir | hayır |  |
 | `etaSeconds` | sayı (double), null olabilir | hayır |  |
+| `outcome` | dize, null olabilir | hayır |  |
+| `finishedAt` | dize (date-time), null olabilir | hayır |  |
 | `percent` | sayı (double) | hayır |  |
 
 ### `IndexRunCounters` {#schema-indexruncounters}
@@ -1087,6 +1089,7 @@ Bir başvuru: bir varlık (anahtarla) veya bir belge (kimlik ya da yolla), iste�
 | `filesProcessed` | tam sayı (int32) | hayır |  |
 | `embeddingsTotal` | tam sayı (int32) | hayır |  |
 | `progressUpdatedAt` | dize (date-time), null olabilir | hayır |  |
+| `stages` | [`IndexStageProgress`](#schema-indexstageprogress) dizisi, null olabilir | hayır |  |
 
 ### `IndexRunTimings` {#schema-indexruntimings}
 
@@ -1124,6 +1127,16 @@ Bir başvuru: bir varlık (anahtarla) veya bir belge (kimlik ya da yolla), iste�
 | `queuedItems` | tam sayı (int64) | hayır |  |
 | `queueDevice` | dize, null olabilir | hayır |  |
 | `elapsedSeconds` | sayı (double), null olabilir | hayır |  |
+| `step` | dize, null olabilir | hayır |  |
+| `current` | dize, null olabilir | hayır |  |
+| `startedAt` | dize (date-time), null olabilir | hayır |  |
+| `finishedAt` | dize (date-time), null olabilir | hayır |  |
+| `estimatedTotal` | tam sayı (int64), null olabilir | hayır |  |
+| `computedAhead` | tam sayı (int64) | hayır |  |
+| `parallelism` | tam sayı (int32) | hayır |  |
+| `expectedTotal` | tam sayı (int64), null olabilir | hayır |  |
+| `workerCount` | tam sayı (int32) | hayır |  |
+| `busyWorkers` | tam sayı (int32) | hayır |  |
 | `percent` | sayı (double), null olabilir | hayır |  |
 | `estimating` | mantıksal | hayır |  |
 

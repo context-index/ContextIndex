@@ -1,0 +1,59 @@
+@using ContextIndex.Infrastructure.LiveUsage
+@inherits LiveUsageComponentBase
+@inject IStringLocalizer<SharedResource> L
+@* What one running indexing run uses, on its card (the indexing page, administrators): the device its project's embedding model runs on (the
+   GPU with its vendor's name, the CPU with its threads, or its own server) and that device's load now from the system monitor (a GPU: busy
+   and memory; the CPU: the ContextIndex process's share, measured for the process as a whole). A device's load is the device's own, shared
+   with every run and model on it; the tooltip says so. Updated by the live clock every second while something is in use. One line of a fixed
+   height; the text ends with an ellipsis and its tooltip. *@
+<div class="ci-run-res" data-testid="@TestId" data-ui-id="indexing.indexing-now.progress.resources" data-project="@ProjectId" data-kind="@Usage?.Device.Kind"
+     title="@Hint">
+    <span class="ci-run-res-label">@L["RunDeviceLabel"]</span>
+    @if (Live is null)
+    {
+        <span class="ci-muted" data-testid="@($"{TestId}-load")">…</span>
+    }
+    else if (Usage is not { } usage)
+    {
+        <span class="ci-muted" data-testid="@($"{TestId}-load")">@L["RunNoEmbeddingModel"]</span>
+    }
+    else
+    {
+        <LiveDeviceMark Device="usage.Device" TestId="@($"{TestId}-device")" />
+        <span class="ci-run-res-load" data-testid="@($"{TestId}-load")" data-available="@(Available(usage) ? "true" : "false")">@LoadText(usage)</span>
+    }
+</div>
+
+@code {
+    [Parameter, EditorRequired] public string ProjectId { get; set; } = "";
+    [Parameter] public string TestId { get; set; } = "run-resources";
+
+    /// <summary>The embedding profile the project indexes with now (its own or the default one).</summary>
+    private LiveEmbeddingUsage? Usage => Live?.Embeddings.FirstOrDefault(e => e.Indexing.ProjectIds.Contains(ProjectId, StringComparer.Ordinal));
+
+    private bool Available(LiveEmbeddingUsage usage) => usage.Device.Kind switch
+    {
+        LiveDeviceKinds.Gpu => usage.Gpu is not null,
+        LiveDeviceKinds.Cpu => Live?.System.ProcessCpuPercent is not null,
+        _ => false,
+    };
+
+    /// <summary>"37 % busy · 2.1 GB of 16 GB memory" (a GPU), "ContextIndex 63 %" (the CPU), or why it is not shown.</summary>
+    private string LoadText(LiveEmbeddingUsage usage)
+    {
+        switch (usage.Device.Kind)
+        {
+            case LiveDeviceKinds.Server:
+                return L["LuRemoteHint"];
+            case LiveDeviceKinds.Gpu:
+                return usage.Gpu is { } gpu ? LiveUsageUi.GpuLoadFixed(L, gpu) : LiveUsageUi.Unavailable(L, usage.GpuUnavailable);
+            default:
+                if (Live?.System.Unavailable is { } off) return LiveUsageUi.Unavailable(L, off);
+                return Live?.System.ProcessCpuPercent is { } cpu ? L["LuProcessCpuShort", LiveUsageUi.PercentFixed(cpu)] : L["LuNotAvailable"];
+        }
+    }
+
+    private string Hint => Usage is { } usage && usage.Device.Kind == LiveDeviceKinds.Gpu && usage.GpuUnavailable is { } reason
+        ? L["RunDeviceHint"] + " " + LiveUsageUi.UnavailableHint(L, reason)
+        : L["RunDeviceHint"];
+}

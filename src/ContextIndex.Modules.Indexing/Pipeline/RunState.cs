@@ -60,15 +60,39 @@ internal sealed class RunState
     public int ErrorCount => Volatile.Read(ref errorCount);
     public TimeSpan Elapsed => System.Diagnostics.Stopwatch.GetElapsedTime(started);
 
-    public StageMeter Scan { get; } = new(IndexStages.Scan, "folders");
-    public StageMeter Parse { get; } = new(IndexStages.Parse, "files");
-    public StageMeter Write { get; } = new(IndexStages.Write, "documents");
-    public StageMeter Corpus { get; } = new(IndexStages.Corpus, "analyzers");
-    public StageMeter Link { get; } = new(IndexStages.Link, "projects");
-    public StageMeter Embed { get; } = new(IndexStages.Embed, "texts");
-    public StageMeter VectorIndex { get; } = new(IndexStages.VectorIndex, "indexes");
+    // Every stage exists from the start of the run (pending until it starts), so every surface shows all of them in the pipeline's order.
+    public StageMeter Scan { get; } = new(IndexStages.Scan, IndexStages.UnitOf(IndexStages.Scan));
+    public StageMeter Parse { get; } = new(IndexStages.Parse, IndexStages.UnitOf(IndexStages.Parse));
+    public StageMeter Write { get; } = new(IndexStages.Write, IndexStages.UnitOf(IndexStages.Write));
+    public StageMeter Corpus { get; } = new(IndexStages.Corpus, IndexStages.UnitOf(IndexStages.Corpus));
+    public StageMeter Link { get; } = new(IndexStages.Link, IndexStages.UnitOf(IndexStages.Link));
+    public StageMeter Embed { get; } = new(IndexStages.Embed, IndexStages.UnitOf(IndexStages.Embed)) { WorkersRunAhead = true };
+    public StageMeter VectorIndex { get; } = new(IndexStages.VectorIndex, IndexStages.UnitOf(IndexStages.VectorIndex));
 
+    /// <summary>The stages in the pipeline's order (<see cref="IndexStages.All"/>).</summary>
     public IEnumerable<StageMeter> Stages => [Scan, Parse, Write, Corpus, Link, Embed, VectorIndex];
+
+    private volatile string? outcome;
+    private DateTimeOffset? finishedAt;
+
+    /// <summary>
+    /// The run ended with <paramref name="status"/>: every stage gets its final state, so the last snapshot keeps all of them. Stages that
+    /// still worked end as failed (the run failed) or stopped (cancelled, paused, interrupted); stages that never started are skipped when the
+    /// run succeeded without them and stay "not started" otherwise.
+    /// </summary>
+    public void Settle(IndexRunStatus status)
+    {
+        var succeeded = status is IndexRunStatus.Succeeded or IndexRunStatus.CompletedWithErrors;
+        var active = succeeded ? IndexStageStates.Done : status == IndexRunStatus.Failed ? IndexStageStates.Failed : IndexStageStates.Stopped;
+        var pending = succeeded ? IndexStageStates.Skipped : IndexStageStates.Pending;
+        foreach (var stage in Stages) stage.Settle(active, pending);
+        outcome = status.ToString();
+        finishedAt = DateTimeOffset.UtcNow;
+        StoreStages();
+    }
+
+    /// <summary>Writes every stage (state, counts, step, times) to the run row (saved with it), so the stage bars survive a restart.</summary>
+    public void StoreStages() => Run.StagesJson = IndexRunStages.Serialize(Stages.Select(s => s.Snapshot()));
 
     // Phase timings (wall clock of each phase; reads, parses and stores are summed over files and workers).
     public TimeSpan ScanTime { get; set; }
@@ -140,6 +164,7 @@ internal sealed class RunState
         Run.FilesProcessed = Volatile.Read(ref filesProcessed);
         Run.EmbeddingsTotal = (int)Math.Min(int.MaxValue, (Embed.Total ?? 0) + baseline.ChunksEmbedded);
         Run.ChunksEmbedded = (int)Math.Min(int.MaxValue, Math.Max(Run.ChunksEmbedded, baseline.ChunksEmbedded + Embed.Done));
+        StoreStages();
         Run.ProgressUpdatedAt = DateTimeOffset.UtcNow;
     }
 
@@ -186,14 +211,44 @@ internal sealed class RunState
         FilesTotal = Volatile.Read(ref filesTotal), FilesProcessed = Volatile.Read(ref filesProcessed),
         EmbeddingsTotal = (int)Math.Min(int.MaxValue, Embed.Total ?? 0), EmbeddingsDone = (int)Math.Min(int.MaxValue, Embed.Done),
         Errors = ErrorCount, StartedAt = StartedAt, Counters = IndexRunCounters.Of(Run), Stages = StageSnapshots(out var overall, out var eta), OverallPercent = overall, EtaSeconds = eta,
+        Outcome = outcome, FinishedAt = finishedAt,
     };
 
     private IReadOnlyList<IndexStageProgress> StageSnapshots(out double? overall, out double? eta)
     {
+        EstimateEmbedTotal();
         var stages = Stages.Select(s => s.Snapshot()).ToList();
         overall = IndexStageWeights.Overall(stages);
         eta = IndexStageWeights.Eta(stages);
         return stages;
+    }
+
+    // Files processed when the embedding stage started (-1: not started yet when last looked): the texts per file since then scale the
+    // embedding total to the files still to process.
+    private long filesAtEmbedStart = -1;
+
+    /// <summary>
+    /// While the files are still parsed and written, the embedding stage's total only counts the texts found so far: it gets an estimate of
+    /// its final total (<see cref="IndexStageEstimates.EmbedTotal"/>) once the scan knows every file, so its bar, percent and time left are
+    /// measured against the whole run's texts from early on instead of a total that keeps growing.
+    /// </summary>
+    private void EstimateEmbedTotal()
+    {
+        var embedState = Embed.State;
+        if (embedState is IndexStageStates.Pending)
+        {
+            Interlocked.Exchange(ref filesAtEmbedStart, -1);
+            return;
+        }
+        var processed = Parse.Done;
+        Interlocked.CompareExchange(ref filesAtEmbedStart, processed, -1);
+        long? estimate = null;
+        if (embedState is IndexStageStates.Running or IndexStageStates.Waiting && Scan.State is IndexStageStates.Done
+            && Parse.State is not (IndexStageStates.Done or IndexStageStates.Skipped) && Embed.Total is { } texts && Parse.Total is { } files)
+        {
+            estimate = IndexStageEstimates.EmbedTotal(texts, Embed.TotalAtStart ?? 0, Interlocked.Read(ref filesAtEmbedStart), processed, files);
+        }
+        Embed.SetEstimatedTotal(estimate);
     }
 
     public void Diagnostic(Guid? sourceId, string? path, string stage, string? component, DiagnosticSeverity severity, string message,

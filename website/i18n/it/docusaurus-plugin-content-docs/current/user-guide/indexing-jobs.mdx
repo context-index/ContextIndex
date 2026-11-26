@@ -79,6 +79,23 @@ e il tempo rimanente (<span class="ci-ui">circa … rimanenti</span>, <span clas
 in base alla velocità di ciascuna esecuzione fino a quel momento; a determinarlo è l'esecuzione più lenta. I totali aumentano man mano che vengono rilevati file, quindi all'inizio la stima è approssimativa. Gli stessi
 dati compaiono nelle schede dei modelli di embedding: [Utilizzo in tempo reale](./models-and-embeddings#live-usage).
 
+Nella pagina di indicizzazione il pannello mostra anche i totali di tutte le esecuzioni: <span class="ci-ui">File</span>, <span class="ci-ui">Embedding</span> e i worker
+delle fasi in corso (<span class="ci-ui">10 worker · 7 occupati</span>). Gli amministratori vedono una riga <span class="ci-ui">Server</span> con l’uso della CPU dell’intero
+computer (il valore mostrato dal monitor del sistema operativo, ad esempio la scheda Prestazioni di Gestione attività), la quota del
+processo ContextIndex, ogni GPU con carico e memoria e un collegamento al <span class="ci-ui">Monitor di sistema</span>. La (i) accanto a
+<span class="ci-ui">Tutta l'indicizzazione in corso</span> e a <span class="ci-ui">Esecuzione completa</span> spiega la differenza: *Tutta l’indicizzazione in corso* riunisce tutti
+i progetti in indicizzazione, *Esecuzione completa* è l’esecuzione di un progetto con tutte le sue fasi.
+
+Ogni progetto in corso è una scheda a sé con una striscia colorata sul lato, così distingui più esecuzioni a colpo d’occhio. L’intestazione
+di una scheda ha due righe: il progetto con la fase attuale come etichetta con icona, poi i contatori con le loro etichette (<span class="ci-ui">File</span>,
+<span class="ci-ui">Embedding</span>, i worker, gli errori). Gli amministratori vedono una terza riga <span class="ci-ui">Embedding su</span> con il dispositivo del modello di
+embedding del progetto e il suo carico (il carico di una GPU è quello del dispositivo, condiviso con ogni esecuzione e modello che lo usa).
+Ogni riga di fase ha la sua icona e il numero dei suoi worker (<span class="ci-ui">8 worker</span>; il suggerimento dice quanti sono occupati). Finché si
+analizzano ancora file, la fase di embedding mostra il numero finale stimato di testi (<span class="ci-ui">14.435 / ≈ 490.000 testi</span>, dai testi per file
+elaborato finora; esatto quando ogni file è elaborato) e misura barra e tempo rimanente rispetto a esso. La parte più chiara della barra di
+embedding sono i vettori calcolati ma non ancora scritti, così la barra avanza a ogni lotto; l’analisi del codice dice quale analizzatore
+lavora su quale cartella (<span class="ci-ui">ora: …</span>) e conta le esecuzioni degli analizzatori (ogni analizzatore una volta per cartella sorgente).
+
 <Screenshot
   name="indexing/all-running"
   alt="Indicizzazione in corso con la barra di tutta l'indicizzazione in corso sopra l'esecuzione"
@@ -275,16 +292,25 @@ Le fasi sono `scan` (elenco delle cartelle), `read`, `parse`/`analyze`, `store`,
    <span class="ci-ui">Avvio – fine</span>, <span class="ci-ui">Diagnostica per livello</span>, <span class="ci-ui">Diagnostica per fase</span> e il <span class="ci-ui">Riepilogo</span> dell'esecuzione.
 5. Il [log dell'esecuzione](#the-run-log).
 
-Mentre l'esecuzione è attiva, la sezione <span class="ci-ui">Indicizzazione in corso</span> in questa pagina ne mostra l'avanzamento in tempo reale. Un'esecuzione non riuscita mostra
-l'errore in un riquadro rosso <span class="ci-ui">Errore dell'esecuzione</span>.
+Mentre l'esecuzione è attiva, la sezione <span class="ci-ui">Indicizzazione in corso</span> in questa pagina ne mostra l'avanzamento in tempo reale;
+una volta terminata, la sezione <span class="ci-ui">Fasi dell'esecuzione</span> conserva la barra di ogni fase con il suo stato finale, anche dopo
+un riavvio del server (le fasi vengono salvate con l'esecuzione; un'esecuzione registrata prima che ContextIndex le salvasse mostra ogni fase come
+<span class="ci-ui">non registrata</span>). Un'esecuzione non riuscita mostra l'errore in un riquadro rosso <span class="ci-ui">Errore
+dell'esecuzione</span>.
 
 ### Fasi, worker, pausa e ripresa {#stages-workers-pause}
 
 Mentre un'esecuzione lavora, <span class="ci-ui">Indicizzazione in corso</span> nella pagina dell'esecuzione mostra una barra per l'intera esecuzione
-(<span class="ci-ui">Esecuzione completa</span>, con il tempo rimanente stimato), una barra per ogni fase (scansione, lettura e analisi, scrittura dei documenti,
-analisi del codice, collegamento, embedding, indice vettoriale) con conteggi, throughput e stima, e sotto ogni fase una barra per ogni worker (ogni worker di
-analisi con il file che sta leggendo, ogni sessione di embedding con il suo dispositivo e il suo lotto). Le fasi si sovrappongono: l'embedding lavora mentre i
-file vengono ancora salvati. La pagina di indicizzazione e la pagina del progetto mostrano la barra dell'intera esecuzione e le fasi attive in quel momento.
+(<span class="ci-ui">Esecuzione completa</span>, con il tempo rimanente stimato), una barra per ogni fase nell'ordine della pipeline (scansione, lettura e
+analisi, scrittura dei documenti, analisi del codice, collegamento, embedding, indice vettoriale) con stato, conteggi, throughput e stima, e sotto ogni fase
+una barra per ogni worker (ogni worker di analisi con il file che sta leggendo, ogni sessione di embedding con il suo dispositivo e il suo lotto). Ogni fase
+ha la sua barra fin dall'avvio dell'esecuzione: prima di iniziare (<span class="ci-ui">non avviata</span>), mentre lavora e dopo la fine
+(<span class="ci-ui">completata</span> con un segno di spunta e la sua durata, <span class="ci-ui">saltata</span> quando l'esecuzione non ne aveva bisogno,
+<span class="ci-ui">non riuscita</span> oppure <span class="ci-ui">interrotta</span> quando l'esecuzione è stata annullata o messa in pausa). Nessuna barra
+compare o scompare mentre l'esecuzione lavora, e la scheda mantiene le sue dimensioni. Le fasi si sovrappongono: l'embedding lavora mentre i file vengono
+ancora salvati. La pagina di indicizzazione e la pagina del progetto mostrano le stesse barre senza i worker e le conservano quando l'esecuzione termina: la
+pagina di indicizzazione sotto <span class="ci-ui">Terminate di recente</span> (l'ultima esecuzione di un massimo di tre progetti), la pagina del progetto
+e le sue statistiche sotto <span class="ci-ui">Ultima esecuzione</span>, anche dopo un riavvio del server.
 
 <span class="ci-ui">Metti in pausa</span> ferma un'esecuzione in corso o in coda dopo la scrittura del lavoro in corso; il suo stato diventa
 <span class="ci-ui">In pausa</span>. <span class="ci-ui">Riprendi</span> continua la stessa esecuzione senza rifare il lavoro già completato. Dettagli,

@@ -6234,4 +6234,51 @@
   <data name="ParseWorkersPerProjectHint" xml:space="preserve"><value>Projects can override it on their page.</value></data>
   <data name="EmbeddingSessionsMemoryWarning" xml:space="preserve"><value>{0} batches in flight is more than the model computes at once now ({1} sessions); the extra batches wait for a free session and keep their texts in memory meanwhile. More sessions (and the video memory they take) are set on the model's Hardware tab. Choose 0 (automatic) if unsure.</value></data>
   <data name="StageState_paused" xml:space="preserve"><value>paused — waiting for its device</value></data>
+  <data name="IndexingStages" xml:space="preserve"><value>Stages of the run</value></data>
+  <data name="RecentlyFinishedRuns" xml:space="preserve"><value>Recently finished</value></data>
+  <data name="StageState_stopped" xml:space="preserve"><value>stopped</value></data>
+  <data name="StageState_not-recorded" xml:space="preserve"><value>not recorded</value></data>
+  <data name="StageTook" xml:space="preserve"><value>took {0}</value></data>
+  <data name="StageStep_discovering" xml:space="preserve"><value>still discovering files…</value></data>
+  <data name="StageStep_between-folders" xml:space="preserve"><value>continues with the next folder</value></data>
+  <data name="StageStep_mentions" xml:space="preserve"><value>finding mentions in the documents…</value></data>
+  <data name="StageStep_resolving" xml:space="preserve"><value>resolving references</value></data>
+  <data name="StageStep_building-index" xml:space="preserve"><value>building the approximate index (searches stay exact meanwhile)</value></data>
+  <data name="StageCount_files" xml:space="preserve"><value>{0, plural, one {# file} other {# files}}</value></data>
+  <data name="StageCountOf_files" xml:space="preserve"><value>{0} / {1, plural, one {# file} other {# files}}</value></data>
+  <data name="StageCount_documents" xml:space="preserve"><value>{0, plural, one {# document} other {# documents}}</value></data>
+  <data name="StageCountOf_documents" xml:space="preserve"><value>{0} / {1, plural, one {# document} other {# documents}}</value></data>
+  <data name="StageCount_analyzers" xml:space="preserve"><value>{0, plural, one {# analyzer} other {# analyzers}}</value></data>
+  <data name="StageCountOf_analyzers" xml:space="preserve"><value>{0} / {1, plural, one {# analyzer} other {# analyzers}}</value></data>
+  <data name="StageCount_references" xml:space="preserve"><value>{0, plural, one {# reference} other {# references}}</value></data>
+  <data name="StageCountOf_references" xml:space="preserve"><value>{0} / {1, plural, one {# reference} other {# references}}</value></data>
+  <data name="StageCount_texts" xml:space="preserve"><value>{0, plural, one {# text} other {# texts}}</value></data>
+  <data name="StageCountOf_texts" xml:space="preserve"><value>{0} / {1, plural, one {# text} other {# texts}}</value></data>
+  <data name="StageCount_indexes" xml:space="preserve"><value>{0, plural, one {# index} other {# indexes}}</value></data>
+  <data name="StageCountOf_indexes" xml:space="preserve"><value>{0} / {1, plural, one {# index} other {# indexes}}</value></data>
+  <data name="RunFilesLabel" xml:space="preserve"><value>Files</value></data>
+  <data name="RunEmbeddingsLabel" xml:space="preserve"><value>Embeddings</value></data>
+  <data name="WorkersCount" xml:space="preserve"><value>{0, plural, one {# worker} other {# workers}}</value></data>
+  <data name="WorkersBusy" xml:space="preserve"><value>{0} busy</value></data>
+  <data name="RunWorkersHint" xml:space="preserve"><value>{0} workers of the stages working now, {1} of them busy (the others wait for work): parse workers read and analyze files on the CPU, embedding sessions compute vectors on their device.</value></data>
+  <data name="EstimatedTotalHint" xml:space="preserve"><value>About {0} expected: estimated from the texts found in the files processed so far ({1} found so far); exact once every file is processed.</value></data>
+  <data name="EmbeddingsTotalHint" xml:space="preserve"><value>Texts that need a vector in this run (distinct texts without a vector of the embedding model): done / in all.</value></data>
+  <data name="StageCountOfEstimated_texts" xml:space="preserve"><value>{0} / ≈ {1, plural, one {# text} other {# texts}}</value></data>
+  <data name="StageCountHint_corpus" xml:space="preserve"><value>Analyzer runs: each code analyzer (for example the C# semantic model or the call graph) runs once per source folder ({0} in all).</value></data>
+  <data name="StageWorkersHint_parse" xml:space="preserve"><value>{0} workers read and parse files at the same time (CPU threads); {1} busy now.</value></data>
+  <data name="StageWorkersHint_embed" xml:space="preserve"><value>{0} model sessions compute vectors at the same time, each on its device; {1} busy now.</value></data>
+  <data name="StageWorkersHint" xml:space="preserve"><value>{0} workers; {1} busy now.</value></data>
+  <data name="ComputedAhead" xml:space="preserve"><value>+{0} computed, being written</value></data>
+  <data name="StageNow" xml:space="preserve"><value>now: {0}</value></data>
+  <data name="WholeRunHintLabel" xml:space="preserve"><value>About “Whole run”</value></data>
+  <data name="WholeRunHint" xml:space="preserve"><value>This run of this project, all its stages together, from its start to its end. Each stage counts with the time it really takes, so a long embedding stage keeps the bar low until it nears its end. “All running indexing” at the top takes every project indexing now together.</value></data>
+  <data name="LuOverallHintLabel" xml:space="preserve"><value>About “All running indexing”</value></data>
+  <data name="LuOverallHint" xml:space="preserve"><value>Every project indexing right now, taken together: how many runs, their combined progress (each run weighted by the work it takes), the time until the last one is done, and the files, texts and workers of all runs. Each project’s own run has its “Whole run” bar on its card.</value></data>
+  <data name="LuServerUse" xml:space="preserve"><value>Server</value></data>
+  <data name="LuHostCpuShort" xml:space="preserve"><value>CPU {0}</value></data>
+  <data name="LuHostCpuHint" xml:space="preserve"><value>The whole computer’s CPU use: the figure the operating system’s monitor shows (Task Manager’s Performance tab, Activity Monitor, top).</value></data>
+  <data name="LuProcessCpuShort" xml:space="preserve"><value>ContextIndex {0}</value></data>
+  <data name="RunDeviceLabel" xml:space="preserve"><value>Embedding on</value></data>
+  <data name="RunDeviceHint" xml:space="preserve"><value>The device this project’s embedding model runs on and its load right now. The load is the device’s own, shared with every run and model on it; CPU use is measured for the ContextIndex process as a whole (see the server line above).</value></data>
+  <data name="RunNoEmbeddingModel" xml:space="preserve"><value>No embedding model (keyword search only)</value></data>
 </root>
