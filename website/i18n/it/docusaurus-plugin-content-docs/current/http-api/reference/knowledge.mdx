@@ -1035,6 +1035,8 @@ Un riferimento: un'entità (per chiave) o un documento (per id o percorso), faco
 | `stages` | array di [`IndexStageProgress`](#schema-indexstageprogress) | no |  |
 | `overallPercent` | numero (double), ammette null | no |  |
 | `etaSeconds` | numero (double), ammette null | no |  |
+| `outcome` | stringa, ammette null | no |  |
+| `finishedAt` | stringa (date-time), ammette null | no |  |
 | `percent` | numero (double) | no |  |
 
 ### `IndexRunCounters` {#schema-indexruncounters}
@@ -1124,6 +1126,7 @@ Un riferimento: un'entità (per chiave) o un documento (per id o percorso), faco
 | `queuedItems` | intero (int64) | no |  |
 | `queueDevice` | stringa, ammette null | no |  |
 | `elapsedSeconds` | numero (double), ammette null | no |  |
+| `step` | stringa, ammette null | no |  |
 | `percent` | numero (double), ammette null | no |  |
 | `estimating` | booleano | no |  |
 

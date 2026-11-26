@@ -1031,6 +1031,8 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 | `stages` | مصفوفة من [`IndexStageProgress`](#schema-indexstageprogress) | لا |  |
 | `overallPercent` | عدد (double)، يقبل null | لا |  |
 | `etaSeconds` | عدد (double)، يقبل null | لا |  |
+| `outcome` | سلسلة نصية، يقبل null | لا |  |
+| `finishedAt` | سلسلة نصية (date-time)، يقبل null | لا |  |
 | `percent` | عدد (double) | لا |  |
 
 ### `IndexRunCounters` {#schema-indexruncounters}
@@ -1120,6 +1122,7 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 | `queuedItems` | عدد صحيح (int64) | لا |  |
 | `queueDevice` | سلسلة نصية، يقبل null | لا |  |
 | `elapsedSeconds` | عدد (double)، يقبل null | لا |  |
+| `step` | سلسلة نصية، يقبل null | لا |  |
 | `percent` | عدد (double)، يقبل null | لا |  |
 | `estimating` | قيمة منطقية | لا |  |
 

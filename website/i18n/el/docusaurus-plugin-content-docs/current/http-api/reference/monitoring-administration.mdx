@@ -1098,6 +1098,8 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 | `stages` | πίνακας από [`IndexStageProgress`](#schema-indexstageprogress) | όχι |  |
 | `overallPercent` | αριθμός (double), με δυνατότητα null | όχι |  |
 | `etaSeconds` | αριθμός (double), με δυνατότητα null | όχι |  |
+| `outcome` | συμβολοσειρά, με δυνατότητα null | όχι |  |
+| `finishedAt` | συμβολοσειρά (date-time), με δυνατότητα null | όχι |  |
 | `percent` | αριθμός (double) | όχι |  |
 
 ### `IndexRunCounters` {#schema-indexruncounters}
@@ -1153,6 +1155,7 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 | `queuedItems` | ακέραιος (int64) | όχι |  |
 | `queueDevice` | συμβολοσειρά, με δυνατότητα null | όχι |  |
 | `elapsedSeconds` | αριθμός (double), με δυνατότητα null | όχι |  |
+| `step` | συμβολοσειρά, με δυνατότητα null | όχι |  |
 | `percent` | αριθμός (double), με δυνατότητα null | όχι |  |
 | `estimating` | λογική τιμή | όχι |  |
 

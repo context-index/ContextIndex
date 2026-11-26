@@ -60,15 +60,35 @@ internal sealed class RunState
     public int ErrorCount => Volatile.Read(ref errorCount);
     public TimeSpan Elapsed => System.Diagnostics.Stopwatch.GetElapsedTime(started);
 
-    public StageMeter Scan { get; } = new(IndexStages.Scan, "folders");
-    public StageMeter Parse { get; } = new(IndexStages.Parse, "files");
-    public StageMeter Write { get; } = new(IndexStages.Write, "documents");
-    public StageMeter Corpus { get; } = new(IndexStages.Corpus, "analyzers");
-    public StageMeter Link { get; } = new(IndexStages.Link, "projects");
-    public StageMeter Embed { get; } = new(IndexStages.Embed, "texts");
-    public StageMeter VectorIndex { get; } = new(IndexStages.VectorIndex, "indexes");
+    // Every stage exists from the start of the run (pending until it starts), so every surface shows all of them in the pipeline's order.
+    public StageMeter Scan { get; } = new(IndexStages.Scan, IndexStages.UnitOf(IndexStages.Scan));
+    public StageMeter Parse { get; } = new(IndexStages.Parse, IndexStages.UnitOf(IndexStages.Parse));
+    public StageMeter Write { get; } = new(IndexStages.Write, IndexStages.UnitOf(IndexStages.Write));
+    public StageMeter Corpus { get; } = new(IndexStages.Corpus, IndexStages.UnitOf(IndexStages.Corpus));
+    public StageMeter Link { get; } = new(IndexStages.Link, IndexStages.UnitOf(IndexStages.Link));
+    public StageMeter Embed { get; } = new(IndexStages.Embed, IndexStages.UnitOf(IndexStages.Embed));
+    public StageMeter VectorIndex { get; } = new(IndexStages.VectorIndex, IndexStages.UnitOf(IndexStages.VectorIndex));
 
+    /// <summary>The stages in the pipeline's order (<see cref="IndexStages.All"/>).</summary>
     public IEnumerable<StageMeter> Stages => [Scan, Parse, Write, Corpus, Link, Embed, VectorIndex];
+
+    private volatile string? outcome;
+    private DateTimeOffset? finishedAt;
+
+    /// <summary>
+    /// The run ended with <paramref name="status"/>: every stage gets its final state, so the last snapshot keeps all of them. Stages that
+    /// still worked end as failed (the run failed) or stopped (cancelled, paused, interrupted); stages that never started are skipped when the
+    /// run succeeded without them and stay "not started" otherwise.
+    /// </summary>
+    public void Settle(IndexRunStatus status)
+    {
+        var succeeded = status is IndexRunStatus.Succeeded or IndexRunStatus.CompletedWithErrors;
+        var active = succeeded ? IndexStageStates.Done : status == IndexRunStatus.Failed ? IndexStageStates.Failed : IndexStageStates.Stopped;
+        var pending = succeeded ? IndexStageStates.Skipped : IndexStageStates.Pending;
+        foreach (var stage in Stages) stage.Settle(active, pending);
+        outcome = status.ToString();
+        finishedAt = DateTimeOffset.UtcNow;
+    }
 
     // Phase timings (wall clock of each phase; reads, parses and stores are summed over files and workers).
     public TimeSpan ScanTime { get; set; }
@@ -186,6 +206,7 @@ internal sealed class RunState
         FilesTotal = Volatile.Read(ref filesTotal), FilesProcessed = Volatile.Read(ref filesProcessed),
         EmbeddingsTotal = (int)Math.Min(int.MaxValue, Embed.Total ?? 0), EmbeddingsDone = (int)Math.Min(int.MaxValue, Embed.Done),
         Errors = ErrorCount, StartedAt = StartedAt, Counters = IndexRunCounters.Of(Run), Stages = StageSnapshots(out var overall, out var eta), OverallPercent = overall, EtaSeconds = eta,
+        Outcome = outcome, FinishedAt = finishedAt,
     };
 
     private IReadOnlyList<IndexStageProgress> StageSnapshots(out double? overall, out double? eta)

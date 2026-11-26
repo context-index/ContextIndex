@@ -276,16 +276,23 @@ As fases são `scan` (listagem das pastas), `read`, `parse`/`analyze`, `store`, 
    e o <span class="ci-ui">Resumo</span> da execução.
 5. O [registo da execução](#the-run-log).
 
-Enquanto a execução está ativa, a secção <span class="ci-ui">A indexar agora</span> nesta página mostra o seu progresso em tempo real. Uma execução com falha mostra
-o seu erro numa caixa vermelha <span class="ci-ui">Erro da execução</span>.
+Enquanto a execução está ativa, a secção <span class="ci-ui">A indexar agora</span> nesta página mostra o seu progresso em tempo real; depois de
+terminar, a secção <span class="ci-ui">Fases da execução</span> mantém a barra de cada etapa com o seu estado final (até o servidor ser reiniciado). Uma
+execução com falha mostra o seu erro numa caixa vermelha <span class="ci-ui">Erro da execução</span>.
 
 ### Etapas, processos, pausa e retoma {#stages-workers-pause}
 
 Enquanto uma execução trabalha, <span class="ci-ui">A indexar agora</span> na página da execução mostra uma barra para toda a execução
-(<span class="ci-ui">Execução completa</span>, com o tempo restante estimado), uma barra por etapa (varrimento, leitura e análise, escrita de documentos,
-análise de código, ligação, embeddings, índice vetorial) com contagens, débito e estimativa e, sob cada etapa, uma barra por processo (cada
-processo de análise com o ficheiro que está a ler, cada sessão de embeddings com o seu dispositivo e lote). As etapas sobrepõem-se: os embeddings são calculados enquanto
-os ficheiros ainda estão a ser guardados. A página de indexação e a página do projeto mostram a barra da execução completa e as etapas que estão a trabalhar nesse momento.
+(<span class="ci-ui">Execução completa</span>, com o tempo restante estimado), uma barra para cada etapa pela ordem do pipeline (varrimento, leitura e
+análise, escrita de documentos, análise de código, ligação, embeddings, índice vetorial) com o seu estado, contagens, débito e estimativa e, sob cada etapa,
+uma barra por processo (cada processo de análise com o ficheiro que está a ler, cada sessão de embeddings com o seu dispositivo e lote). Cada etapa tem a
+sua barra desde o início da execução: antes de começar (<span class="ci-ui">não iniciada</span>), enquanto trabalha e depois de terminar
+(<span class="ci-ui">concluída</span> com um visto e o tempo que demorou, <span class="ci-ui">ignorada</span> quando a execução não precisou dela,
+<span class="ci-ui">falhou</span>, ou <span class="ci-ui">interrompida</span> quando a execução foi cancelada ou colocada em pausa). Nenhuma barra aparece
+ou desaparece enquanto a execução trabalha, e o cartão mantém o seu tamanho. As etapas sobrepõem-se: os embeddings são calculados enquanto os ficheiros
+ainda estão a ser guardados. A página de indexação e a página do projeto mostram as mesmas barras sem os processos e mantêm-nas quando a execução termina: a
+página de indexação em <span class="ci-ui">Terminadas recentemente</span> (a última execução de até três projetos), a página do projeto em
+<span class="ci-ui">Última execução</span> enquanto se mantiver aberta.
 
 <span class="ci-ui">Pausar</span> para uma execução em curso ou em fila depois de o trabalho em curso ter sido escrito; o seu estado passa a
 <span class="ci-ui">Em pausa</span>. <span class="ci-ui">Retomar</span> continua a mesma execução sem refazer o trabalho já concluído. Detalhes,

@@ -35,9 +35,9 @@
             <Button Variant="ButtonVariant.Secondary" Icon="@Icons.Refresh" OnClick="LoadAsync" Loading="loading">@L["Refresh"]</Button>
         </PageHeader>
 
-        @if (Progress.Get(s.ProjectId) is { } running)
+        @if ((Progress.Get(s.ProjectId) ?? finishedRun) is { } running)
         {
-            <Section Title="@L["IndexingNow"]">
+            <Section Title="@(running.Outcome is null ? L["IndexingNow"] : L["LastRun"])" data-ui-id="projects.id.statistics.indexing-now">
                 <div role="status" aria-live="polite"><IndexProgressView Progress="running" ShowProject="false" /></div>
             </Section>
         }
@@ -226,6 +226,7 @@
 
     protected override void OnInitialized()
     {
+        Progress.Changed += OnProgress;
         Progress.Completed += OnCompleted;
     }
 
@@ -288,15 +289,29 @@
         return text.ResourceNotFound ? status : text.Value;
     }
 
+    /// <summary>The last snapshot of a run that ended while this page was open (its view keeps every stage bar).</summary>
+    private ContextIndex.Core.Indexing.IndexProgress? finishedRun;
+
+    /// <summary>The live view follows the run (the tracker sends a few updates per second).</summary>
+    private void OnProgress(ContextIndex.Core.Indexing.IndexProgress progress)
+    {
+        if (progress.ProjectId == Id) _ = InvokeAsync(StateHasChanged);
+    }
+
     private void OnCompleted(string projectId)
     {
         if (projectId != Id) return;
         _ = InvokeAsync(async () =>
         {
+            finishedRun = Progress.LastFinished(projectId);
             await LoadAsync();
             StateHasChanged();
         });
     }
 
-    protected override void OnDispose() => Progress.Completed -= OnCompleted;
+    protected override void OnDispose()
+    {
+        Progress.Changed -= OnProgress;
+        Progress.Completed -= OnCompleted;
+    }
 }

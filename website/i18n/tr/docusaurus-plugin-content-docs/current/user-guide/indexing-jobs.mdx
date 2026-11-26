@@ -278,16 +278,22 @@ projenin altında <span class="ci-ui">Çalışma …</span> gösterir.
    tanılama</span> ve çalışmanın <span class="ci-ui">Özet</span> bilgisi.
 5. [Çalışma günlüğü](#the-run-log).
 
-Çalışma etkinken bu sayfadaki <span class="ci-ui">Şu anda dizinleniyor</span> bölümü canlı ilerlemeyi gösterir. Başarısız bir çalışma,
-hatasını kırmızı bir <span class="ci-ui">Çalışma hatası</span> kutusunda gösterir.
+Çalışma etkinken bu sayfadaki <span class="ci-ui">Şu anda dizinleniyor</span> bölümü canlı ilerlemeyi gösterir; çalışma bittikten sonra
+<span class="ci-ui">Çalışmanın aşamaları</span> bölümü her aşamanın çubuğunu son durumuyla birlikte tutar (sunucu yeniden başlatılana kadar). Başarısız
+bir çalışma, hatasını kırmızı bir <span class="ci-ui">Çalışma hatası</span> kutusunda gösterir.
 
 ### Aşamalar, işçiler, duraklatma ve sürdürme {#stages-workers-pause}
 
 Bir çalışma sürerken çalışma sayfasındaki <span class="ci-ui">Şu anda dizinleniyor</span> bölümü, çalışmanın tamamı için bir çubuk
-(<span class="ci-ui">Tüm çalışma</span>, tahmini kalan süreyle), her aşama için bir çubuk (tarama, okuma ve ayrıştırma, belgelerin
-yazılması, kod analizi, bağlama, embedding, vektör dizini; sayılar, saniye başına işlem ve tahminle) ve her aşamanın altında işçi başına
-bir çubuk gösterir (okuduğu dosyayla her ayrıştırma işçisi, cihazı ve grubuyla her embedding oturumu). Aşamalar örtüşür: dosyalar hâlâ
-saklanırken embedding çalışır. Dizinleme sayfası ve proje sayfası, tüm çalışma çubuğunu ve o anda çalışan aşamaları gösterir.
+(<span class="ci-ui">Tüm çalışma</span>, tahmini kalan süreyle), işlem hattındaki sırasıyla her aşama için bir çubuk (tarama, okuma ve ayrıştırma,
+belgelerin yazılması, kod analizi, bağlama, embedding, vektör dizini; durum, sayılar, saniye başına işlem ve tahminle) ve her aşamanın altında işçi başına
+bir çubuk gösterir (okuduğu dosyayla her ayrıştırma işçisi, cihazı ve grubuyla her embedding oturumu). Her aşamanın çubuğu çalışmanın başından itibaren
+vardır: aşama başlamadan önce (<span class="ci-ui">başlamadı</span>), çalışırken ve bittikten sonra (onay işareti ve ne kadar sürdüğüyle
+<span class="ci-ui">bitti</span>, çalışma ona ihtiyaç duymadığında <span class="ci-ui">atlandı</span>, <span class="ci-ui">başarısız</span> ya da
+çalışma iptal edildiğinde veya duraklatıldığında <span class="ci-ui">durduruldu</span>). Çalışma sürerken hiçbir çubuk belirmez ya da kaybolmaz ve kart
+boyutunu korur. Aşamalar örtüşür: dosyalar hâlâ saklanırken embedding çalışır. Dizinleme sayfası ve proje sayfası aynı çubukları işçiler olmadan gösterir
+ve çalışma bittiğinde onları korur: dizinleme sayfası <span class="ci-ui">Son tamamlananlar</span> altında (en fazla üç projenin son çalışması), proje
+sayfası ise açık kaldığı sürece <span class="ci-ui">Son çalışma</span> altında.
 
 <span class="ci-ui">Duraklat</span>, çalışan veya kuyruktaki bir çalışmayı işlemdeki işi yazıldıktan sonra durdurur; durumu
 <span class="ci-ui">Duraklatıldı</span> olur. <span class="ci-ui">Devam et</span>, bitmiş işi yeniden yapmadan aynı çalışmayı sürdürür.

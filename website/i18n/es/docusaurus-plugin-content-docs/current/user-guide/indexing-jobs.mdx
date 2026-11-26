@@ -278,16 +278,23 @@ Las fases son `scan` (enumeración de las carpetas), `read`, `parse`/`analyze`, 
    fase</span> y el <span class="ci-ui">Resumen</span> de la ejecución.
 5. El [registro de ejecución](#the-run-log).
 
-Mientras la ejecución está activa, la sección <span class="ci-ui">Indexando ahora</span> de esta página muestra su progreso en directo. Una ejecución con errores muestra
-su error en un recuadro rojo <span class="ci-ui">Error de ejecución</span>.
+Mientras la ejecución está activa, la sección <span class="ci-ui">Indexando ahora</span> de esta página muestra su progreso en directo; cuando ha
+terminado, la sección <span class="ci-ui">Fases de la ejecución</span> conserva la barra de cada etapa con su estado final (hasta que se reinicia el
+servidor). Una ejecución con errores muestra su error en un recuadro rojo <span class="ci-ui">Error de ejecución</span>.
 
 ### Etapas, trabajadores, pausa y reanudación {#stages-workers-pause}
 
 Mientras una ejecución trabaja, <span class="ci-ui">Indexando ahora</span> en la página de la ejecución muestra una barra para toda la ejecución
-(<span class="ci-ui">Ejecución completa</span>, con el tiempo restante estimado), una barra por etapa (exploración, lectura y análisis, escritura de documentos,
-análisis de código, vinculación, embeddings, índice vectorial) con recuentos, rendimiento y estimación, y bajo cada etapa una barra por trabajador (cada
-trabajador de análisis con el archivo que lee, cada sesión de embeddings con su dispositivo y su lote). Las etapas se solapan: los embeddings se calculan
-mientras todavía se guardan archivos. La página de indexación y la página del proyecto muestran la barra de toda la ejecución y las etapas que trabajan en ese momento.
+(<span class="ci-ui">Ejecución completa</span>, con el tiempo restante estimado), una barra para cada etapa en el orden de la canalización (exploración,
+lectura y análisis, escritura de documentos, análisis de código, vinculación, embeddings, índice vectorial) con su estado, recuentos, rendimiento y
+estimación, y bajo cada etapa una barra por trabajador (cada trabajador de análisis con el archivo que lee, cada sesión de embeddings con su dispositivo y su
+lote). Cada etapa tiene su barra desde el inicio de la ejecución: antes de empezar (<span class="ci-ui">sin iniciar</span>), mientras trabaja y después de
+terminar (<span class="ci-ui">terminado</span> con una marca de verificación y lo que tardó, <span class="ci-ui">omitido</span> cuando la ejecución no la
+necesitaba, <span class="ci-ui">fallido</span>, o <span class="ci-ui">detenido</span> cuando la ejecución se canceló o se pausó). Ninguna barra aparece ni
+desaparece mientras la ejecución trabaja, y la tarjeta conserva su tamaño. Las etapas se solapan: los embeddings se calculan mientras todavía se guardan
+archivos. La página de indexación y la página del proyecto muestran las mismas barras sin los trabajadores y las conservan cuando la ejecución termina: la
+página de indexación en <span class="ci-ui">Finalizadas recientemente</span> (la última ejecución de hasta tres proyectos), la página del proyecto en
+<span class="ci-ui">Última ejecución</span> mientras sigue abierta.
 
 <span class="ci-ui">Pausar</span> detiene una ejecución en curso o en cola después de escribir su trabajo en curso; su estado pasa a ser
 <span class="ci-ui">En pausa</span>. <span class="ci-ui">Reanudar</span> continúa la misma ejecución sin repetir el trabajo terminado. Detalles,

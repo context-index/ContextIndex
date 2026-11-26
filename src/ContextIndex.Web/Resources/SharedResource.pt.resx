@@ -6221,4 +6221,25 @@
   <data name="ParseWorkersPerProjectHint" xml:space="preserve"><value>Os projetos podem substituí-lo na sua página.</value></data>
   <data name="EmbeddingSessionsMemoryWarning" xml:space="preserve"><value>{0} lotes em simultâneo são mais do que o modelo calcula de uma vez neste momento ({1} sessões); os lotes a mais aguardam uma sessão livre e, entretanto, mantêm os seus textos em memória. Mais sessões (e a memória de vídeo que ocupam) configuram-se no separador «Hardware» do modelo. Escolha 0 (automático) em caso de dúvida.</value></data>
   <data name="StageState_paused" xml:space="preserve"><value>em pausa — à espera do seu dispositivo</value></data>
+  <data name="IndexingStages" xml:space="preserve"><value>Fases da execução</value></data>
+  <data name="RecentlyFinishedRuns" xml:space="preserve"><value>Terminadas recentemente</value></data>
+  <data name="StageState_stopped" xml:space="preserve"><value>interrompida</value></data>
+  <data name="StageTook" xml:space="preserve"><value>demorou {0}</value></data>
+  <data name="StageStep_discovering" xml:space="preserve"><value>ainda a procurar ficheiros…</value></data>
+  <data name="StageStep_between-folders" xml:space="preserve"><value>continua com a pasta seguinte</value></data>
+  <data name="StageStep_mentions" xml:space="preserve"><value>a procurar menções nos documentos…</value></data>
+  <data name="StageStep_resolving" xml:space="preserve"><value>a resolver referências</value></data>
+  <data name="StageStep_building-index" xml:space="preserve"><value>a criar o índice aproximado (entretanto, a pesquisa continua exata)</value></data>
+  <data name="StageCount_files" xml:space="preserve"><value>{0, plural, one {# ficheiro} other {# ficheiros}}</value></data>
+  <data name="StageCountOf_files" xml:space="preserve"><value>{0} / {1, plural, one {# ficheiro} other {# ficheiros}}</value></data>
+  <data name="StageCount_documents" xml:space="preserve"><value>{0, plural, one {# documento} other {# documentos}}</value></data>
+  <data name="StageCountOf_documents" xml:space="preserve"><value>{0} / {1, plural, one {# documento} other {# documentos}}</value></data>
+  <data name="StageCount_analyzers" xml:space="preserve"><value>{0, plural, one {# analisador} other {# analisadores}}</value></data>
+  <data name="StageCountOf_analyzers" xml:space="preserve"><value>{0} / {1, plural, one {# analisador} other {# analisadores}}</value></data>
+  <data name="StageCount_references" xml:space="preserve"><value>{0, plural, one {# referência} other {# referências}}</value></data>
+  <data name="StageCountOf_references" xml:space="preserve"><value>{0} / {1, plural, one {# referência} other {# referências}}</value></data>
+  <data name="StageCount_texts" xml:space="preserve"><value>{0, plural, one {# texto} other {# textos}}</value></data>
+  <data name="StageCountOf_texts" xml:space="preserve"><value>{0} / {1, plural, one {# texto} other {# textos}}</value></data>
+  <data name="StageCount_indexes" xml:space="preserve"><value>{0, plural, one {# índice} other {# índices}}</value></data>
+  <data name="StageCountOf_indexes" xml:space="preserve"><value>{0} / {1, plural, one {# índice} other {# índices}}</value></data>
 </root>

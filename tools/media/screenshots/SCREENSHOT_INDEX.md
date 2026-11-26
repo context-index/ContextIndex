@@ -778,21 +778,21 @@ Components rendered in many screenshots: a change to one of them propagates to a
 
 | Screenshot | Variants | Status | Reason |
 |---|---|---|---|
-| `ai-models/card-generating` | all | outdated | changed: code |
-| `ai-models/card-idle` | all | outdated | changed: code |
-| `ai-models/card-loading` | all | outdated | changed: code |
-| `ai-models/card-pinned` | all | outdated | changed: code |
+| `ai-models/card-generating` | all | outdated | changed: code, style |
+| `ai-models/card-idle` | all | outdated | changed: code, style |
+| `ai-models/card-loading` | all | outdated | changed: code, style |
+| `ai-models/card-pinned` | all | outdated | changed: code, style |
 | `ai-models/events` | all | outdated | changed: code, style, text |
 | `ai-models/gpu-panel` | all | outdated | changed: code |
 | `ai-models/model-editor` | all | outdated | changed: code |
 | `ai-models/status` | all | outdated | changed: code, style, text |
-| `ai-models/totals` | all | outdated | changed: code |
+| `ai-models/totals` | all | outdated | changed: code, style |
 | `api-access/create` | all | outdated | changed: code, style, text |
 | `api-access/list` | all | outdated | changed: code, style, text |
 | `api-access/page` | all | outdated | changed: code, style, text |
 | `api-access/secret` | all | outdated | changed: code, style, text |
 | `api-analytics/charts` | all | outdated | changed: code |
-| `api-analytics/custom-range` | all | outdated | changed: code |
+| `api-analytics/custom-range` | all | outdated | changed: code, style |
 | `api-analytics/filters` | all | outdated | changed: code |
 | `api-analytics/groups` | all | outdated | changed: code |
 | `api-analytics/page` | all | outdated | changed: code, style, text |
@@ -1016,9 +1016,9 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | `sso/login` | all | outdated | changed: code |
 | `support/page` | all | outdated | changed: code, style, text |
 | `system-monitor/cpu` | all | outdated | changed: code |
-| `system-monitor/disks` | all | outdated | changed: code |
-| `system-monitor/gpu` | all | outdated | changed: code |
-| `system-monitor/memory` | all | outdated | changed: code |
+| `system-monitor/disks` | all | outdated | changed: code, style |
+| `system-monitor/gpu` | all | outdated | changed: code, style |
+| `system-monitor/memory` | all | outdated | changed: code, style |
 | `system-monitor/network` | all | outdated | changed: code |
 | `system-monitor/page` | all | outdated | changed: code, style, text |
 | `system-monitor/process` | all | outdated | changed: code |

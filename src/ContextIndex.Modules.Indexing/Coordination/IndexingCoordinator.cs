@@ -363,7 +363,7 @@ public sealed class IndexingCoordinator(
             pausing.TryRemove(run.Id, out _);
             running.TryRemove(run.Id, out _);
             runningProjects.TryRemove(run.ProjectId, out _);
-            progress.Complete(run.ProjectId);
+            progress.Complete(run.ProjectId, run.Status is IndexRunStatus.Running or IndexRunStatus.Queued ? null : run.Status.ToString());
             completions.TryRemove(run.Id, out _);
             done.TrySetResult();
         }
