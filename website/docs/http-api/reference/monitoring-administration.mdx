@@ -23,6 +23,7 @@ How to read this page and the `curl` examples: [API reference](../reference).
 | [`GET /api/v1/admin/monitoring/dashboard`](#get-admin-monitoring-dashboard) | Operations dashboard: projects, knowledge, index health, API/MCP activity, resources, storage and open notifications. | Administrator |
 | [`GET /api/v1/admin/monitoring/resource-indicator`](#get-admin-monitoring-resource-indicator) | Compact live resource indicator (CPU, RAM, GPU when available) for the navigation bar. | Administrator |
 | [`GET /api/v1/admin/monitoring/resources`](#get-admin-monitoring-resources) | Current host, process, container, GPU, disk, network and sensor resources. | Administrator |
+| [`GET /api/v1/admin/monitoring/resources/gpus`](#get-admin-monitoring-resources-gpus) | Every GPU and NPU of the host, of any vendor (kind, vendor, driver, utilization per engine, memory, temperature, power), with each device's average utilization over the window (1-900 s, default 60). | Administrator |
 | [`GET /api/v1/admin/monitoring/resources/live`](#get-admin-monitoring-resources-live) | The samples kept in memory (default the last 5 minutes, at most 15; one per sampling interval, oldest first). | Administrator |
 | [`GET /api/v1/admin/monitoring/resources/history`](#get-admin-monitoring-resources-history) | Resource time series: raw samples up to 1 h (in memory), minute buckets up to 2 days, hourly rollups up to 60 days, daily rollups beyond (range 1h/24h/7d/30d/90d/1y or from/to). | Administrator |
 | [`GET /api/v1/admin/monitoring/storage`](#get-admin-monitoring-storage) | Rows per day, row size estimate and retention of every kind of stored history (storage cost of retention choices). | Administrator |
@@ -233,6 +234,40 @@ Current host, process, container, GPU, disk, network and sensor resources.
 ```bash
 curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   "http://127.0.0.1:5184/api/v1/admin/monitoring/resources"
+```
+
+## `GET /api/v1/admin/monitoring/resources/gpus` {#get-admin-monitoring-resources-gpus}
+
+Every GPU and NPU of the host, of any vendor (kind, vendor, driver, utilization per engine, memory, temperature, power), with each device's average utilization over the window (1-900 s, default 60).
+
+| | |
+|---|---|
+| Access | Administrator: the administrator role (browser session, or an API key of an administrator with the `admin` scope). |
+| Authentication | API key in `X-Api-Key`; `Authorization: Bearer` with an API key (`cix_…`) or an OAuth access token (scope `contextindex.read`); browser session (cookie `ContextIndex.Auth`); API keys need the scope `admin`; OAuth access tokens get `403` |
+| Rate limit | [API](../versioning#rate-limits): per API key, else per user, else per client address |
+
+**Parameters**
+
+| Name | In | Type | Required | Default | Description |
+|---|---|---|---|---|---|
+| `window` | query | integer (int32) | no | `60` | Seconds of in-memory samples each device's average utilization covers (1-900).<br/>Range: 1 to 900. |
+
+**Responses**
+
+| Status | Meaning | Body |
+|---|---|---|
+| `200` | OK | `application/json`: [`GpuDeviceReport`](#schema-gpudevicereport) |
+| `400` | Bad Request | `application/problem+json`: [problem details](../errors#the-format) |
+| `401` | Unauthorized | `application/problem+json`: [problem details](../errors#the-format) |
+| `403` | Forbidden | `application/problem+json`: [problem details](../errors#the-format) |
+| `404` | Not Found | `application/problem+json`: [problem details](../errors#the-format) |
+| `429` | Too Many Requests | `application/problem+json`: [problem details](../errors#the-format) |
+
+**Example**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/admin/monitoring/resources/gpus"
 ```
 
 ## `GET /api/v1/admin/monitoring/resources/live` {#get-admin-monitoring-resources-live}
@@ -1041,6 +1076,16 @@ The JSON objects of the requests and responses on this page. Property names are 
 | `processReadBytesPerSecond` | number (double), nullable | no |  |
 | `processWriteBytesPerSecond` | number (double), nullable | no |  |
 
+### `GpuDeviceReport` {#schema-gpudevicereport}
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `sampledAt` | string (date-time), nullable | yes |  |
+| `status` | string | yes |  |
+| `devices` | array of [`GpuMetrics`](#schema-gpumetrics) | yes |  |
+| `windowSeconds` | integer (int32) | yes |  |
+| `averageUtilizationPercent` | map of string to number (double) | yes |  |
+
 ### `GpuEngineMetrics` {#schema-gpuenginemetrics}
 
 | Property | Type | Required | Description |
@@ -1052,9 +1097,15 @@ The JSON objects of the requests and responses on this page. Property names are 
 
 | Property | Type | Required | Description |
 |---|---|---|---|
+| `id` | string | no |  |
 | `name` | string | yes |  |
 | `source` | string | yes |  |
 | `kind` | string | no |  |
+| `deviceType` | string | no |  |
+| `vendor` | string | no |  |
+| `vendorId` | integer (int32), nullable | no |  |
+| `driverVersion` | string, nullable | no |  |
+| `hasUtilization` | boolean | no |  |
 | `utilizationPercent` | number (double), nullable | no |  |
 | `engines` | array of [`GpuEngineMetrics`](#schema-gpuenginemetrics) | no |  |
 | `memoryUsedBytes` | integer (int64), nullable | no |  |

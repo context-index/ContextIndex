@@ -171,6 +171,8 @@
   <data name="Created_d70b9e24" xml:space="preserve"><value>Created</value></data>
   <data name="Cross_project_map_projects_5e19479a" xml:space="preserve"><value>Cross-project map: projects, their databases, project links and resolved cross-project relations.</value></data>
   <data name="Current_host_process_container_2709ff07" xml:space="preserve"><value>Current host, process, container, GPU, disk, network and sensor resources.</value></data>
+  <data name="Every_GPU_and_NPU_65e6a1f9" xml:space="preserve"><value>Every GPU and NPU of the host, of any vendor (kind, vendor, driver, utilization per engine, memory, temperature, power), with each device's average utilization over the window (1-900 s, default 60).</value></data>
+  <data name="Seconds_of_in_memory_567ce5d7" xml:space="preserve"><value>Seconds of in-memory samples each device's average utilization covers (1-900).</value></data>
   <data name="Data_access_0ea0a945" xml:space="preserve"><value>Data access</value></data>
   <data name="Database_change_420dc166" xml:space="preserve"><value>Database change</value></data>
   <data name="Database_connections_effective_pool_9822d444" xml:space="preserve"><value>Database connections: effective pool settings (never passwords), connections in use, the server's limits and the worst-case connection budget.</value></data>

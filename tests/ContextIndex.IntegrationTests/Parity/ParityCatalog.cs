@@ -360,6 +360,8 @@ public static class ParityCatalog
         R("Monitoring", "SystemMonitorPage, SystemIndicator", "Resources now, live samples, history, indicator", false, "OperationsService, ResourceMonitor, ResourceHistoryService",
             "GET /api/v1/admin/monitoring/resources, GET /api/v1/admin/monitoring/resources/live, GET /api/v1/admin/monitoring/resources/history, GET /api/v1/admin/monitoring/resource-indicator",
             "monitoring resources, monitoring resources-live, monitoring resources-history, monitoring resource-indicator", Admin, "", "api"),
+        R("Monitoring", "GpuPanel", "GPUs and NPUs of every vendor with utilization", false, "IGpuUtilizationSource", "GET /api/v1/admin/monitoring/resources/gpus",
+            "monitoring gpus", Admin, "", "api"),
         R("Monitoring", "SystemMonitorPage", "Knowledge storage size", false, "IKnowledgeIndexReader.GetStorageInfoAsync", "GET /api/v1/admin/monitoring/knowledge-storage",
             "monitoring knowledge-storage", Admin, "", "none"),
         R("Monitoring", "ApiAnalyticsPage, McpAnalyticsPage", "Request analytics and export", false, "RequestAnalyticsService",

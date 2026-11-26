@@ -206,26 +206,36 @@ Virtual adapters (Hyper-V, WSL, Docker bridges, VPN and tunnel adapters) are sho
   ]}
 />
 
-<span class="ci-ui">Utilization is the busiest engine (as Task Manager shows it); memory is the dedicated video memory in use.</span>
+<span class="ci-ui">Every GPU and NPU of the computer, of any vendor. Utilization is the busiest engine (as Task Manager shows it); dedicated memory is the device's own memory, shared memory the system memory it uses.</span>
 
-1. <span class="ci-ui">GPU utilization</span>: live one line per adapter (up to four); in a stored range the busiest GPU.
-2. One card per adapter: its name, the badge <span class="ci-ui">NPU</span> for a neural processing unit (an AI accelerator without
-   display output), the source of the figures (for example `nvml`, the NVIDIA driver library), <span class="ci-ui">Utilization</span>,
-   a bar per engine (<span class="ci-ui">3D</span>, <span class="ci-ui">Compute</span>, <span class="ci-ui">Copy</span>,
-   <span class="ci-ui">Video decode</span>, <span class="ci-ui">Video encode</span>, <span class="ci-ui">Other</span>),
-   <span class="ci-ui">Dedicated memory</span>, <span class="ci-ui">Shared memory</span>, <span class="ci-ui">Temperature</span> and
-   <span class="ci-ui">Power</span>.
+1. <span class="ci-ui">GPU utilization</span>: live one line per device with utilization figures (up to eight); in a stored range the busiest GPU.
+2. One card per device – integrated and discrete GPUs and neural processing units of every vendor (an iGPU next to a dGPU, several cards, an NPU
+   alone): its name, its kind <span class="ci-ui">Integrated GPU</span>, <span class="ci-ui">Discrete GPU</span>, <span class="ci-ui">GPU, type unknown</span> (when the operating system does not report it; it is never guessed) or <span class="ci-ui">NPU · AI accelerator</span> (no display output), the source of the
+   figures (for example `dxcore+pdh+kmt+nvml`), <span class="ci-ui">Utilization</span> with the trend of the last minute, a bar per engine (<span class="ci-ui">3D</span>, <span class="ci-ui">Compute</span>,
+   <span class="ci-ui">Copy</span>, <span class="ci-ui">Video decode</span>, <span class="ci-ui">Video encode</span>, <span class="ci-ui">Other</span>), <span class="ci-ui">Vendor</span>, <span class="ci-ui">Driver version</span>, <span class="ci-ui">Dedicated memory</span>,
+   <span class="ci-ui">Shared memory</span>, <span class="ci-ui">Temperature</span> and <span class="ci-ui">Power</span>. A device the operating system lists without utilization figures stays on the page
+   with <span class="ci-ui">No utilization data on this system</span>.
 
-On Windows without the NVIDIA driver library the note says <span class="ci-ui">Temperature and power need the vendor's driver
-library (NVIDIA: installed with the driver); the Windows GPU counters do not report them.</span> Without GPU figures the section
-shows <span class="ci-ui">No GPU metrics</span> with <span class="ci-ui">No GPU found.</span> or <span class="ci-ui">Unavailable:
-…</span> and the reason (for example on macOS, or with `ContextIndex:Monitoring:SystemMonitor:CollectGpu=false`). These are the
-figures of the operating system; whether the [local AI models](./local-ai-models#the-gpu-vulkan-panel) can use a GPU is shown on
-their own page.
+### Where the figures come from {#gpu-sources}
 
-On hybrid laptops, querying the NVIDIA driver can keep the discrete GPU awake: while the Windows counters already report the
-adapter, the driver is asked at most every `ContextIndex:Monitoring:SystemMonitor:NvidiaQueryIntervalSeconds` (default 10, 0 =
-never).
+| System | Devices | Utilization and memory | Temperature and power |
+|---|---|---|---|
+| Windows | DXCore, the adapter list of DirectML and Task Manager: every GPU, NPU and compute accelerator with vendor, driver version and integrated or discrete (software adapters such as the Microsoft Basic Render Driver are left out) | The GPU performance counters Task Manager reads: per adapter the utilization of each engine type; the busiest one is the device's value (not the sum); dedicated and shared memory in use | The temperature the driver reports to Windows (Task Manager's GPU temperature); power from the NVIDIA driver library |
+| Linux | `/sys/class/drm` (every GPU with a kernel driver) and `/sys/class/accel` (NPUs) | amdgpu: the device's busy share, VRAM and GTT (shared) memory; Intel (i915, xe) and other drivers: the busiest engine from the clients' engine times in `/proc/*/fdinfo` (as `intel_gpu_top`; only processes ContextIndex may read count, so run it as root or in its container to see every process); NVIDIA: the driver library; Intel NPU: its busy time | hwmon of the device; NVIDIA: the driver library |
+| macOS | IOKit accelerators | `Device Utilization %` (Activity Monitor's GPU history), renderer and tiler, memory in use | – |
+
+The NVIDIA driver library is matched to its adapter by PCI address (else by a name only one GPU has), so a GPU is never listed twice; an NVIDIA GPU
+without a display adapter (compute mode) is listed from the library alone. The Neural Engine of Apple silicon has no public utilization interface
+and is not listed. The same list is available as `GET /api/v1/admin/monitoring/resources/gpus` and `contextindex monitoring gpus` (with each device's average utilization over a window), and per device as the
+OpenTelemetry metrics `hw.gpu.*`.
+
+<span class="ci-ui">Temperature and power appear where the driver reports them: the temperature as in Task Manager, the power only with the vendor's driver library (NVIDIA: installed with the driver).</span>
+Without any device the section shows <span class="ci-ui">No GPU metrics</span> with <span class="ci-ui">No GPU found.</span> or <span class="ci-ui">Unavailable: …</span> and the reason (for example with
+`ContextIndex:Monitoring:SystemMonitor:CollectGpu=false`). These are the figures of the operating system; whether the [local AI models](./local-ai-models#the-gpu-vulkan-panel) can use a
+GPU is shown on their own page.
+
+On hybrid laptops, driver queries can keep the discrete GPU awake: while the Windows counters already report the adapter, the NVIDIA driver
+library is asked at most every `ContextIndex:Monitoring:SystemMonitor:NvidiaQueryIntervalSeconds` and the adapter temperature read at most every `ContextIndex:Monitoring:SystemMonitor:AdapterQueryIntervalSeconds` seconds (both default 10, 0 = never).
 
 ## Temperatures {#temperatures}
 

@@ -3332,9 +3332,22 @@
   <data name="MonNicCellular" xml:space="preserve"><value>Κινητό</value></data>
   <data name="MonNicVirtual" xml:space="preserve"><value>Εικονική</value></data>
   <data name="MonNicOther" xml:space="preserve"><value>Άλλη</value></data>
-  <data name="MonGpuHint" xml:space="preserve"><value>Η χρήση είναι αυτή της πιο απασχολημένης μηχανής (όπως στη Διαχείριση εργασιών)· η μνήμη είναι η αποκλειστική μνήμη βίντεο σε χρήση.</value></data>
+  <data name="MonGpuHint" xml:space="preserve"><value>Όλες οι GPU και NPU του υπολογιστή, οποιουδήποτε κατασκευαστή. Η χρήση είναι αυτή της πιο απασχολημένης μηχανής (όπως στη Διαχείριση εργασιών)· η αποκλειστική μνήμη είναι η μνήμη της ίδιας της συσκευής, η κοινόχρηστη μνήμη η μνήμη συστήματος που χρησιμοποιεί.</value></data>
   <data name="MonNpu" xml:space="preserve"><value>NPU</value></data>
   <data name="MonNpuHint" xml:space="preserve"><value>Μονάδα νευρωνικής επεξεργασίας: επιταχυντής για εργασίες AI χωρίς έξοδο οθόνης.</value></data>
+  <data name="MonGpuIntegrated" xml:space="preserve"><value>Ενσωματωμένη GPU</value></data>
+  <data name="MonGpuDiscrete" xml:space="preserve"><value>Αυτόνομη GPU</value></data>
+  <data name="MonGpuIntegratedHint" xml:space="preserve"><value>Ενσωματωμένη GPU: μέρος του επεξεργαστή· χρησιμοποιεί τη μνήμη του συστήματος (κοινόχρηστη μνήμη).</value></data>
+  <data name="MonGpuDiscreteHint" xml:space="preserve"><value>Αυτόνομη GPU: ξεχωριστό κύκλωμα γραφικών με αποκλειστική μνήμη.</value></data>
+  <data name="MonGpuKindNpu" xml:space="preserve"><value>NPU · επιταχυντής AI</value></data>
+  <data name="MonGpuKindUnknown" xml:space="preserve"><value>GPU, άγνωστος τύπος</value></data>
+  <data name="MonGpuKindUnknownHint" xml:space="preserve"><value>Το λειτουργικό σύστημα δεν αναφέρει αν αυτή η GPU είναι ενσωματωμένη ή αυτόνομη.</value></data>
+  <data name="MonGpuVendor" xml:space="preserve"><value>Κατασκευαστής</value></data>
+  <data name="MonGpuDriver" xml:space="preserve"><value>Έκδοση προγράμματος οδήγησης</value></data>
+  <data name="MonGpuNoUtilization" xml:space="preserve"><value>Δεν υπάρχουν δεδομένα αξιοποίησης σε αυτό το σύστημα</value></data>
+  <data name="MonGpuNoUtilizationHint" xml:space="preserve"><value>Το λειτουργικό σύστημα εμφανίζει αυτή τη συσκευή, αλλά δεν αναφέρει στοιχεία αξιοποίησής της.</value></data>
+  <data name="MonTrendGpu" xml:space="preserve"><value>{0}: αξιοποίηση στο τελευταίο λεπτό, έως {1}</value></data>
+  <data name="MonGpuTileHintNpu" xml:space="preserve"><value>{0, plural, one {# GPU} other {# GPU}} και {1, plural, one {# NPU} other {# NPU}}, πιο απασχολημένη μηχανή GPU</value></data>
   <data name="MonEngines" xml:space="preserve"><value>Μηχανές</value></data>
   <data name="MonEngine3d" xml:space="preserve"><value>3D</value></data>
   <data name="MonEngineCompute" xml:space="preserve"><value>Υπολογισμός</value></data>
@@ -3345,7 +3358,7 @@
   <data name="MonDedicatedMemory" xml:space="preserve"><value>Αποκλειστική μνήμη</value></data>
   <data name="MonSharedMemory" xml:space="preserve"><value>Κοινόχρηστη μνήμη</value></data>
   <data name="MonPower" xml:space="preserve"><value>Ισχύς</value></data>
-  <data name="MonGpuCounterHint" xml:space="preserve"><value>Η θερμοκρασία και η ισχύς απαιτούν τη βιβλιοθήκη του προγράμματος οδήγησης του κατασκευαστή (NVIDIA: εγκαθίσταται με τον οδηγό)· οι μετρητές GPU των Windows δεν τις παρέχουν.</value></data>
+  <data name="MonGpuCounterHint" xml:space="preserve"><value>Η θερμοκρασία και η ισχύς εμφανίζονται όπου τις αναφέρει το πρόγραμμα οδήγησης: η θερμοκρασία όπως στη Διαχείριση εργασιών, η ισχύς μόνο με τη βιβλιοθήκη του προγράμματος οδήγησης του κατασκευαστή (NVIDIA: εγκαθίσταται με το πρόγραμμα οδήγησης).</value></data>
   <data name="MonSensorsHint" xml:space="preserve"><value>Αισθητήρες που διαθέτει το λειτουργικό σύστημα χωρίς δικαιώματα διαχειριστή, μαζί με τις θερμοκρασίες των GPU.</value></data>
   <data name="MonHottestSensor" xml:space="preserve"><value>Θερμότερος αισθητήρας</value></data>
   <data name="MonNoSensors" xml:space="preserve"><value>Δεν υπάρχουν αισθητήρες θερμοκρασίας</value></data>

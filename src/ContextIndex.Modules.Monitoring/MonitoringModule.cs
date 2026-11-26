@@ -27,6 +27,8 @@ public static class MonitoringModule
         services.AddHostedService(sp => sp.GetRequiredService<TelemetryFlushService>());
         services.TryAddSingleton<IResourceProbe>(_ => new ResourceProbe(options.SystemMonitor));
         services.TryAddSingleton<ResourceMonitor>();
+        // Per-device GPU/NPU utilization of the monitor's samples (resource budgets read it; no extra driver queries).
+        services.TryAddSingleton<IGpuUtilizationSource, ResourceMonitorGpuSource>();
         services.TryAddSingleton<IndexingThrottle>();
         // The pipeline only waits on a throttle when a budget is configured (otherwise no per-file call at all).
         if (options.Enabled && (options.Budgets.IndexingCpuLimitPercent > 0 || options.Budgets.IndexingMemoryLimitMb > 0))

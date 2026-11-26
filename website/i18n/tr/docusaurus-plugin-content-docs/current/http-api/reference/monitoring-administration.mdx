@@ -23,6 +23,7 @@ Bu sayfanın ve `curl` örneklerinin nasıl okunacağı: [API başvurusu](../ref
 | [`GET /api/v1/admin/monitoring/dashboard`](#get-admin-monitoring-dashboard) | İşlemler panosu: projeler, bilgi, dizin durumu, API/MCP etkinliği, kaynaklar, depolama ve açık bildirimler. | Yönetici |
 | [`GET /api/v1/admin/monitoring/resource-indicator`](#get-admin-monitoring-resource-indicator) | Gezinme çubuğu için kompakt canlı kaynak göstergesi (CPU, RAM, varsa GPU). | Yönetici |
 | [`GET /api/v1/admin/monitoring/resources`](#get-admin-monitoring-resources) | Ana bilgisayar, işlem, kapsayıcı, GPU, disk, ağ ve sensör kaynaklarının güncel durumu. | Yönetici |
+| [`GET /api/v1/admin/monitoring/resources/gpus`](#get-admin-monitoring-resources-gpus) | Ana bilgisayardaki tüm GPU ve NPU'lar, hangi üreticiden olursa olsun (tür, üretici, sürücü, motor başına kullanım, bellek, sıcaklık, güç), her aygıtın pencere boyunca ortalama kullanımıyla (1-900 sn, varsayılan 60). | Yönetici |
 | [`GET /api/v1/admin/monitoring/resources/live`](#get-admin-monitoring-resources-live) | Bellekte tutulan örnekler (varsayılan son 5 dakika, en fazla 15; örnekleme aralığı başına bir örnek, en eskisi önce). | Yönetici |
 | [`GET /api/v1/admin/monitoring/resources/history`](#get-admin-monitoring-resources-history) | Kaynak zaman serileri: 1 saate kadar ham örnekler (bellekte), 2 güne kadar dakikalık dilimler, 60 güne kadar saatlik özetler, daha eskisi için günlük özetler (aralık 1h/24h/7d/30d/90d/1y veya from/to). | Yönetici |
 | [`GET /api/v1/admin/monitoring/storage`](#get-admin-monitoring-storage) | Saklanan her geçmiş türü için günlük satır sayısı, satır boyutu tahmini ve saklama süresi (saklama seçeneklerinin depolama maliyeti). | Yönetici |
@@ -233,6 +234,40 @@ Ana bilgisayar, işlem, kapsayıcı, GPU, disk, ağ ve sensör kaynaklarının g
 ```bash
 curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   "http://127.0.0.1:5184/api/v1/admin/monitoring/resources"
+```
+
+## `GET /api/v1/admin/monitoring/resources/gpus` {#get-admin-monitoring-resources-gpus}
+
+Ana bilgisayardaki tüm GPU ve NPU'lar, hangi üreticiden olursa olsun (tür, üretici, sürücü, motor başına kullanım, bellek, sıcaklık, güç), her aygıtın pencere boyunca ortalama kullanımıyla (1-900 sn, varsayılan 60).
+
+| | |
+|---|---|
+| Erişim | Yönetici: yönetici rolü (tarayıcı oturumu veya bir yöneticinin `admin` kapsamına sahip API anahtarı). |
+| Kimlik doğrulama | `X-Api-Key` içinde API anahtarı; API anahtarı (`cix_…`) veya OAuth erişim token'ı (`contextindex.read` kapsamı) ile `Authorization: Bearer`; tarayıcı oturumu (`ContextIndex.Auth` çerezi); API anahtarları `admin` kapsamını gerektirir; OAuth erişim token'ları `403` alır |
+| Hız sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
+
+**Parametreler**
+
+| Ad | Konum | Tür | Zorunlu | Varsayılan | Açıklama |
+|---|---|---|---|---|---|
+| `window` | sorgu | tam sayı (int32) | hayır | `60` | Her aygıtın ortalama kullanımının kapsadığı, bellekteki örneklerin saniyesi (1-900).<br/>Aralık: 1 ile 900 arası. |
+
+**Yanıtlar**
+
+| Durum | Anlamı | Gövde |
+|---|---|---|
+| `200` | OK | `application/json`: [`GpuDeviceReport`](#schema-gpudevicereport) |
+| `400` | Hatalı İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `401` | Yetkisiz | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `403` | Yasak | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `404` | Bulunamadı | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `429` | Çok Fazla İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+
+**Örnek**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/admin/monitoring/resources/gpus"
 ```
 
 ## `GET /api/v1/admin/monitoring/resources/live` {#get-admin-monitoring-resources-live}
@@ -1041,6 +1076,16 @@ Bu sayfadaki istek ve yanıtların JSON nesneleri. Özellik adları `camelCase` 
 | `processReadBytesPerSecond` | sayı (double), null olabilir | hayır |  |
 | `processWriteBytesPerSecond` | sayı (double), null olabilir | hayır |  |
 
+### `GpuDeviceReport` {#schema-gpudevicereport}
+
+| Özellik | Tür | Zorunlu | Açıklama |
+|---|---|---|---|
+| `sampledAt` | dize (date-time), null olabilir | evet |  |
+| `status` | dize | evet |  |
+| `devices` | [`GpuMetrics`](#schema-gpumetrics) dizisi | evet |  |
+| `windowSeconds` | tam sayı (int32) | evet |  |
+| `averageUtilizationPercent` | dize anahtarlardan sayı (double) değerlerine eşleme | evet |  |
+
 ### `GpuEngineMetrics` {#schema-gpuenginemetrics}
 
 | Özellik | Tür | Zorunlu | Açıklama |
@@ -1052,9 +1097,15 @@ Bu sayfadaki istek ve yanıtların JSON nesneleri. Özellik adları `camelCase` 
 
 | Özellik | Tür | Zorunlu | Açıklama |
 |---|---|---|---|
+| `id` | dize | hayır |  |
 | `name` | dize | evet |  |
 | `source` | dize | evet |  |
 | `kind` | dize | hayır |  |
+| `deviceType` | dize | hayır |  |
+| `vendor` | dize | hayır |  |
+| `vendorId` | tam sayı (int32), null olabilir | hayır |  |
+| `driverVersion` | dize, null olabilir | hayır |  |
+| `hasUtilization` | mantıksal | hayır |  |
 | `utilizationPercent` | sayı (double), null olabilir | hayır |  |
 | `engines` | [`GpuEngineMetrics`](#schema-gpuenginemetrics) dizisi | hayır |  |
 | `memoryUsedBytes` | tam sayı (int64), null olabilir | hayır |  |

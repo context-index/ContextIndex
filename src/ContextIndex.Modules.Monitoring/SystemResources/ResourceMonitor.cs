@@ -24,13 +24,16 @@ public sealed class ResourceMonitor : BackgroundService
     private readonly MonitoringOptions options;
     private readonly IIndexingCoordinator? coordinator;
     private readonly KnowledgeWriteMeter? writes;
+    private readonly ContextIndex.Core.Usage.FeatureUsageCounters? usage;
+    private readonly HashSet<string> countedGpus = new(StringComparer.Ordinal);
     private readonly ILogger<ResourceMonitor> logger;
     private readonly Lock gate = new();
     private readonly Queue<ResourceSnapshot> recent = new();
     private ResourceSnapshot? latest;
 
     public ResourceMonitor(IResourceProbe probe, IMonitoringHostInfo host, IMonitoringSettingsStore settings, MetricAggregator aggregator,
-        MonitoringOptions options, ILogger<ResourceMonitor> logger, IIndexingCoordinator? coordinator = null, KnowledgeWriteMeter? writes = null)
+        MonitoringOptions options, ILogger<ResourceMonitor> logger, IIndexingCoordinator? coordinator = null, KnowledgeWriteMeter? writes = null,
+        ContextIndex.Core.Usage.FeatureUsageCounters? usage = null)
     {
         this.probe = probe;
         this.host = host;
@@ -39,6 +42,7 @@ public sealed class ResourceMonitor : BackgroundService
         this.options = options;
         this.coordinator = coordinator;
         this.writes = writes;
+        this.usage = usage;
         this.logger = logger;
         active = this;
         _ = Gauges.Value;
@@ -70,6 +74,7 @@ public sealed class ResourceMonitor : BackgroundService
         meter.CreateObservableGauge("hw.gpu.utilization", () => Gpus(g => g.UtilizationPercent is { } p ? p / 100.0 : null), "1", "GPU (and NPU) use, busiest engine (0-1).");
         meter.CreateObservableGauge("hw.gpu.memory.usage", () => Gpus(g => g.MemoryUsedBytes), "By", "Dedicated GPU memory in use.");
         meter.CreateObservableGauge("hw.gpu.memory.limit", () => Gpus(g => g.MemoryTotalBytes), "By", "Dedicated GPU memory in total.");
+        meter.CreateObservableGauge("hw.gpu.memory.shared.usage", () => Gpus(g => g.SharedMemoryUsedBytes), "By", "System memory the GPU or NPU uses (shared GPU memory).");
         meter.CreateObservableGauge("hw.temperature", Temperatures, "Cel", "GPU and sensor temperatures where the driver reports them.");
         return true;
     });
@@ -94,12 +99,13 @@ public sealed class ResourceMonitor : BackgroundService
         yield return new(free, mount, new("system.filesystem.state", "free"));
     }
 
+    /// <summary>One measurement per GPU/NPU of every vendor: hw.id (the device id), hw.name, hw.vendor, hw.type (gpu or npu), hw.gpu.kind.</summary>
     private static IEnumerable<Measurement<double>> Gpus(Func<GpuMetrics, double?> value)
     {
         var gpus = active?.Latest?.Gpus ?? [];
         for (var i = 0; i < gpus.Count; i++)
             if (value(gpus[i]) is { } v)
-                yield return new(v, new("hw.id", i.ToString(System.Globalization.CultureInfo.InvariantCulture)), new("hw.name", gpus[i].Name), new("hw.type", gpus[i].Kind));
+                yield return new(v, GpuTags(gpus[i], i));
     }
 
     private static IEnumerable<Measurement<long>> Gpus(Func<GpuMetrics, long?> value)
@@ -107,8 +113,15 @@ public sealed class ResourceMonitor : BackgroundService
         var gpus = active?.Latest?.Gpus ?? [];
         for (var i = 0; i < gpus.Count; i++)
             if (value(gpus[i]) is { } v)
-                yield return new(v, new("hw.id", i.ToString(System.Globalization.CultureInfo.InvariantCulture)), new("hw.name", gpus[i].Name), new("hw.type", gpus[i].Kind));
+                yield return new(v, GpuTags(gpus[i], i));
     }
+
+    private static KeyValuePair<string, object?>[] GpuTags(GpuMetrics gpu, int index) =>
+    [
+        new("hw.id", gpu.Id.Length > 0 ? gpu.Id : index.ToString(System.Globalization.CultureInfo.InvariantCulture)), new("hw.name", gpu.Name),
+        new("hw.vendor", GpuVendorCodes.DisplayName(gpu.Vendor) is { Length: > 0 } vendor ? vendor : gpu.Vendor), new("hw.type", gpu.Kind),
+        new("hw.gpu.kind", gpu.DeviceType),
+    ];
 
     private static IEnumerable<Measurement<double>> Temperatures()
     {
@@ -116,7 +129,8 @@ public sealed class ResourceMonitor : BackgroundService
         if (latest is null) yield break;
         for (var i = 0; i < latest.Gpus.Count; i++)
             if (latest.Gpus[i].TemperatureCelsius is { } celsius)
-                yield return new(celsius, new("hw.id", "gpu" + i.ToString(System.Globalization.CultureInfo.InvariantCulture)), new("hw.type", "gpu"));
+                yield return new(celsius, new("hw.id", latest.Gpus[i].Id.Length > 0 ? latest.Gpus[i].Id : "gpu" + i.ToString(System.Globalization.CultureInfo.InvariantCulture)),
+                    new("hw.name", latest.Gpus[i].Name), new("hw.type", latest.Gpus[i].Kind));
         foreach (var sensor in latest.Temperatures)
             yield return new(sensor.Celsius, new("hw.id", sensor.Name), new("hw.type", "temperature"));
     }
@@ -163,7 +177,8 @@ public sealed class ResourceMonitor : BackgroundService
             IntervalSeconds = Math.Clamp(current.ResourceSampleIntervalSeconds, 1, 300);
             try
             {
-                if (current.CollectionEnabled) SampleNow();
+                // The device classes are counted by the scheduled sampler only (once per device and process), never by on-demand samples.
+                if (current.CollectionEnabled) GpuUsage.Count(usage, SampleNow(), countedGpus);
             }
             catch (Exception ex) when (ex is not OperationCanceledException)
             {

@@ -122,6 +122,15 @@ public static class MonitoringEndpoints
         admin.MapGet("/resources", (OperationsService operations) =>
                 operations.Current() is { } snapshot ? Results.Ok(snapshot) : Results.Problem("Monitoring is disabled by configuration.", statusCode: StatusCodes.Status404NotFound))
             .WithSummary("Current host, process, container, GPU, disk, network and sensor resources.").Produces<ResourceSnapshot>();
+        admin.MapGet("/resources/gpus", (OperationsService operations, IGpuUtilizationSource gpus, int? window) =>
+            {
+                if (operations.Current() is null) return Results.Problem("Monitoring is disabled by configuration.", statusCode: StatusCodes.Status404NotFound);
+                var seconds = Math.Clamp(window ?? 60, 1, 900);
+                var current = gpus.Current;
+                return Results.Ok(new GpuDeviceReport(current.SampledAt, current.Status, current.Devices, seconds, gpus.AverageUtilization(TimeSpan.FromSeconds(seconds))));
+            })
+            .WithSummary("Every GPU and NPU of the host, of any vendor (kind, vendor, driver, utilization per engine, memory, temperature, power), with each device's average utilization over the window (1-900 s, default 60).")
+            .Produces<GpuDeviceReport>().ProducesProblem(StatusCodes.Status404NotFound);
         admin.MapGet("/resources/live", (ResourceMonitor monitor, int? seconds) =>
                 Results.Ok(monitor.Recent(TimeSpan.FromSeconds(Math.Clamp(seconds ?? 300, 1, 900)))))
             .WithSummary("The samples kept in memory (default the last 5 minutes, at most 15; one per sampling interval, oldest first).")

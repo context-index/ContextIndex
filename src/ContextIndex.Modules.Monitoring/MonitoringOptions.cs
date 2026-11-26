@@ -21,8 +21,15 @@ public sealed class MonitoringOptions
 /// <summary>Collection switches of the resource probe (all on by default; everything is read from operating-system interfaces).</summary>
 public sealed class SystemMonitorOptions
 {
-    /// <summary>GPU utilization and memory (Windows GPU counters, NVIDIA driver library, Linux DRM).</summary>
+    /// <summary>
+    /// GPU and NPU inventory, utilization and memory of every vendor (Windows DXCore and GPU counters, NVIDIA driver library, Linux DRM,
+    /// accel and fdinfo, macOS IOKit).
+    /// </summary>
     public bool CollectGpu { get; set; } = true;
+    /// <summary>
+    /// Windows: read the kernel adapter data (GPU temperature, as Task Manager shows it) at most every this many seconds. 0 = never.
+    /// </summary>
+    public int AdapterQueryIntervalSeconds { get; set; } = 10;
     /// <summary>
     /// Query the NVIDIA driver library (temperature, power, total memory) at most every this many seconds when the Windows GPU
     /// counters already report the adapter (on hybrid laptops driver queries can keep the discrete GPU awake). 0 = never.
