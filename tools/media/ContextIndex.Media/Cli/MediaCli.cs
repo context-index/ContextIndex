@@ -122,6 +122,8 @@ public sealed partial class MediaCli
               catalog build [--db f] | export [--db f] | validate | import-features <jsonl> | import-tutorials <jsonl> | link --auto | check
                       | confirm <asset> [--feature f]
                       | coverage [--type tutorial] | query "<SELECT ...>"   the feature catalog (tools/media/catalog)
+              catalog view [--port 5317] [--open] [--images dir | --images-ref rev | --no-images] [--no-strings] [--db f] | --out <file.html>
+                                           read-only viewer of the catalog database: features, assets, flags, coverage, translations
               translations status | stale [--lang l,..] | context <key> | check | confirm <key|Prefix*> [--lang l,..]
                       | note <key> "<text>" [--clear] | export [--lang l,..] [--stale] [--keys Prefix*] [--out f] | import <f>
                       | docs [annotate [--write]] [--lang l,..] | glossary [--lang l,..]   the translation catalog (tools/media/catalog)
@@ -720,6 +722,7 @@ public sealed partial class MediaCli
     private int Catalog()
     {
         var sub = args.SkipWhile(a => a != "catalog").Skip(1).FirstOrDefault(a => !a.StartsWith("--", StringComparison.Ordinal)) ?? "validate";
+        if (sub == "view") return CatalogView();
         var argument = args.SkipWhile(a => a != sub).Skip(1).FirstOrDefault(a => !a.StartsWith("--", StringComparison.Ordinal));
         var set = CatalogSet.Load(root, config);
         var files = new WorkingTreeFiles(root);

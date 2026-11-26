@@ -55,6 +55,7 @@ Every command that writes something has `--dry-run`.
 | Propagate feature changes to their assets | `media catalog check [--dry-run]`, then `media catalog confirm <asset>` after regenerating it |
 | Coverage (features without a tutorial, screenshot, video) | `media catalog coverage [--type tutorial]` |
 | Any question as SQL | `media catalog query "SELECT … FROM feature_coverage …"` |
+| Browse the catalog (features, assets, flags, coverage, translations) | `media catalog view [--port 5317] [--open]` (local, read only) or `media catalog view --out <file.html>` (static report) |
 | Translations: counts per language, stale ones, one key's context | `media translations status`, `media translations stale [--lang ar]`, `media translations context <key> [--lang ar]` |
 | Record the translation state and context (part of `sync`) | `media translations check [--dry-run]` |
 | A stale translation still fits the new English text (after checking it) | `media translations confirm <key\|Prefix*> [--lang ar,de]` |
@@ -240,6 +241,35 @@ registry lists the ui ids in every screenshot (`uiIds`: static from the componen
 panel, the Local AI models page, the loaded-model card and its Eject button, the device list and the warm-up meter; the rest follows the
 catalog.
 
+## Catalog viewer
+
+`media catalog view` is a read-only web view of the catalog database for maintainers (a developer tool, not part of the product: its
+interface is English only and it is not translated or covered by the documentation screenshots). It opens
+`tools/media/catalog/media-catalog.sqlite` read only (`--db <file>` for another one; without a database it builds one in memory from the
+text) and serves one page on `http://127.0.0.1:5317/` (`--port`, `--open` starts the browser; the server binds the loopback address only,
+answers only `GET` requests for `127.0.0.1`/`localhost`, and reloads the data when the database file changes). `--out <file.html>`
+writes the same page as a self-contained static report instead (about 13 MB with every part embedded).
+
+| View | What it shows |
+|---|---|
+| Overview | counts (features, screenshots, videos, tutorials, open flags, UI strings), coverage per kind (screenshot, tutorial, `data-ui-id`), asset status per type, the gaps (features without a screenshot, tutorial, video or any asset, markup features without `data-ui-id`, changed features, features with open flags) and the translation state per language |
+| Features | the tree (pages → sections → elements → actions, by `parent`) with a coverage dot per feature, a filter by text, kind and gap; per feature its parents, children, state, `data-ui-id` (and the files that carry it), screenshots as thumbnails, videos and tutorials with status, open flags with their reason chains, sources, resource keys, settings, API, CLI, related features and tutorial notes |
+| Assets | screenshots, videos and tutorials with a filter by type and status; per asset the image of the chosen variant, the language × theme matrix of the variants with their status and reason, the linked features (relation, origin, rule) and the open flags |
+| Flags | the flagged assets by number of open flags, with the features that raised them |
+| Translations | the keys with a filter (stale or missing in a language, with a note, with a glossary finding); per key the English text, every language's status and text (with the English text a stale translation was made for), the note and the context (placeholders, components, `data-ui-id`, features, screenshots, documentation pages, terms); the glossary with its approved forms and findings |
+
+A search box covers features, assets and UI strings; light and dark follow the system (or the toggle), and the layout works at phone
+width. The page loads nothing from the network: style sheet, script and data are inline (a content security policy forbids anything
+else), and the long parts (feature details, flag reason chains, translation context and texts, glossary findings) load when a view needs
+them. The data comes from the database; besides it the viewer reads the `data-ui-id` values in the markup and the resource files (the
+database keeps only hashes of the translations; `--no-strings` skips them, and with them the glossary findings).
+
+**Screenshot thumbnails** come from the `docs-screenshots` branch: `--images <dir>` (a checkout, as made by
+`npm run fetch-screenshots -- --worktree` in `website/`; default `website/screenshots` when it exists), `--images-ref <rev>`, or else the
+local or `origin/` branch `docs-screenshots`, read with Git without a checkout (served mode only; `--no-images` turns it off). A static
+report links the images relative to its own folder (`--images`), so keep it next to the checkout; without images the viewer shows a
+placeholder. The image picker in the header chooses the language and theme of the thumbnails (by default the page's theme).
+
 ## Translation catalog
 
 Every UI string already has a stable id, its resource key (`SharedResource` keys by name, the keys of the API reference's sets as
@@ -375,7 +405,9 @@ published by the tool.
 
 ## Tests
 
-`tests/ContextIndex.UnitTests/Media/` (part of the normal unit test run): the translation catalog (staleness raised, kept with its first
+`tests/ContextIndex.UnitTests/Media/` (part of the normal unit test run): the catalog viewer (summary and coverage queries on the
+database, the parts, a self-contained page that keeps catalog text inside its data block, the server's routes, loopback binding and host
+check, the read-only database, the command with a report and a served page), the translation catalog (staleness raised, kept with its first
 English text, cleared by re-translation, by the English text returning and by confirmation; seeding; per-set languages; the context of
 a key with its innermost `data-ui-id`; the glossary; keyed documentation quotes with placeholders and plural forms, their annotation
 with line ends kept; the in-place resx edit; the command line in a scratch repository), the catalog (lossless text and SQLite round trip, schema,

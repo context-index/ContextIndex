@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src 'self' data: file:; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="color-scheme" content="light dark">
+<meta name="robots" content="noindex">
+<title>Media catalog</title>
+<style>
+/*CSS*/
+</style>
+</head>
+<body data-mode="/*MODE*/">
+<header class="top">
+  <div class="brand">
+    <span class="logo" aria-hidden="true"></span>
+    <div>
+      <h1>Media catalog</h1>
+      <p class="meta" id="meta"></p>
+    </div>
+  </div>
+  <form class="search" id="global-search" role="search">
+    <input type="search" id="global-q" placeholder="Search features, assets, UI strings" aria-label="Search the catalog" autocomplete="off">
+  </form>
+  <div class="tools">
+    <label class="pick" title="Language of the screenshot thumbnails">Images
+      <select id="img-lang" aria-label="Screenshot language"></select>
+      <select id="img-theme" aria-label="Screenshot theme">
+        <option value="auto">auto</option>
+        <option value="light">light</option>
+        <option value="dark">dark</option>
+      </select>
+    </label>
+    <button type="button" id="theme" class="btn ghost" aria-label="Colour theme" title="Colour theme: auto, light, dark">auto</button>
+  </div>
+</header>
+<nav class="tabs" id="tabs" aria-label="Views">
+  <a href="#overview" data-tab="overview">Overview</a>
+  <a href="#features" data-tab="features">Features</a>
+  <a href="#assets" data-tab="assets">Assets</a>
+  <a href="#flags" data-tab="flags">Flags</a>
+  <a href="#translations" data-tab="translations">Translations</a>
+</nav>
+<main id="main" tabindex="-1"></main>
+<footer class="foot">Read-only view of the media catalog (tools/media/README.md, &ldquo;Catalog viewer&rdquo;). Change the catalog with the <code>media catalog</code> and <code>media translations</code> commands.</footer>
+<script type="application/json" id="core">/*CORE*/</script>
+/*PARTS*/
+<script>
+/*JS*/
+</script>
+</body>
+</html>
