@@ -32,6 +32,49 @@
 .ci-monitor ::deep .ci-mon-card-title { margin: 0; font-size: var(--ci-text-base, 14px); font-weight: 600; color: var(--ci-text-strong); flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
 .ci-monitor ::deep .ci-mon-bars { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
 
+/* One GPU/NPU: the chart (processing and memory over the range) next to the figures, memory bars, engines and facts; stacked when the
+   card is narrow (a container query: the card's own width, also inside a compact row). */
+.ci-monitor ::deep .ci-mon-gpus { display: flex; flex-direction: column; gap: 12px; }
+.ci-monitor ::deep .ci-mon-gpu { container-type: inline-size; }
+.ci-monitor ::deep .ci-mon-gpu-body { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); gap: 14px 20px; align-items: start; }
+.ci-monitor ::deep .ci-mon-gpu-chart { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.ci-monitor ::deep .ci-mon-gpu-side { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.ci-monitor ::deep .ci-mon-gpu-figures { display: grid; grid-template-columns: repeat(auto-fit, minmax(84px, 1fr)); gap: 8px 12px; }
+.ci-monitor ::deep .ci-mon-gpu-figures .ci-mon-figure-value { font-size: var(--ci-text-lg); }
+.ci-monitor ::deep .ci-mon-gpu-mem-text { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 8px; font-size: var(--ci-text-xs); color: var(--ci-text-2); }
+.ci-monitor ::deep .ci-mon-gpu-mem-text .ci-num { color: var(--ci-text-strong); font-weight: 600; white-space: nowrap; }
+.ci-monitor ::deep .ci-mon-gpu-facts { margin: 0; display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 4px 12px; font-size: var(--ci-text-xs); }
+.ci-monitor ::deep .ci-mon-gpu-facts > div { display: contents; }
+.ci-monitor ::deep .ci-mon-gpu-facts dt { color: var(--ci-text-muted); }
+.ci-monitor ::deep .ci-mon-gpu-facts dd { margin: 0; min-width: 0; overflow-wrap: anywhere; color: var(--ci-text-2); text-align: start; }
+@container (max-width: 620px) {
+    .ci-monitor ::deep .ci-mon-gpu-body { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* More devices than cards: compact rows (name, kind, utilization, memory, last-minute trend) that open into the full card. */
+.ci-monitor ::deep .ci-mon-gpu-more { display: flex; flex-direction: column; gap: 8px; }
+.ci-monitor ::deep .ci-mon-gpu-rows { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; border: 1px solid var(--ci-border); border-radius: var(--ci-radius-lg); background: var(--ci-surface-2); }
+.ci-monitor ::deep .ci-mon-gpu-row + .ci-mon-gpu-row { border-top: 1px solid var(--ci-border-subtle); }
+.ci-monitor ::deep .ci-mon-gpu-row-head {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; width: 100%; min-height: 44px; padding: 8px 12px;
+    background: none; border: 0; border-radius: var(--ci-radius-lg); color: inherit; font: inherit; text-align: start; cursor: pointer;
+}
+.ci-monitor ::deep .ci-mon-gpu-row-head:hover { background: var(--ci-surface-3); }
+.ci-monitor ::deep .ci-mon-gpu-row-head:focus-visible { outline: 2px solid var(--ci-accent); outline-offset: -2px; }
+.ci-monitor ::deep .ci-mon-gpu-row-chevron { display: inline-flex; color: var(--ci-text-muted); transition: transform 0.15s ease; }
+.ci-monitor ::deep .ci-mon-gpu-row-open .ci-mon-gpu-row-chevron { transform: rotate(90deg); }
+[dir="rtl"] .ci-monitor ::deep .ci-mon-gpu-row-chevron { transform: scaleX(-1); }
+[dir="rtl"] .ci-monitor ::deep .ci-mon-gpu-row-open .ci-mon-gpu-row-chevron { transform: rotate(90deg); }
+.ci-monitor ::deep .ci-mon-gpu-row-name { flex: 1 1 160px; min-width: 0; font-weight: 600; color: var(--ci-text-strong); overflow-wrap: anywhere; }
+.ci-monitor ::deep .ci-mon-gpu-row-figures { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; margin-inline-start: auto; }
+.ci-monitor ::deep .ci-mon-gpu-row-figure { display: inline-flex; align-items: baseline; gap: 6px; font-size: var(--ci-text-sm); white-space: nowrap; }
+.ci-monitor ::deep .ci-mon-gpu-row-figure .ci-num { color: var(--ci-text-strong); font-weight: 600; }
+.ci-monitor ::deep .ci-mon-gpu-row-label { font-size: var(--ci-text-xs); color: var(--ci-text-muted); }
+.ci-monitor ::deep .ci-mon-gpu-row-trend { display: inline-flex; color: var(--ci-accent); }
+.ci-monitor ::deep .ci-mon-gpu-row-body { padding: 0 12px 12px; }
+.ci-monitor ::deep .ci-mon-gpu-row-body[hidden] { display: none; }
+@media (prefers-reduced-motion: reduce) { .ci-monitor ::deep .ci-mon-gpu-row-chevron { transition: none; } }
+
 @media (max-width: 899.98px) {
     .ci-monitor ::deep .ci-mon-split { grid-template-columns: minmax(0, 1fr); }
 }

@@ -1,6 +1,7 @@
 .ci-mon-meter { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
-.ci-mon-meter-text { display: flex; justify-content: space-between; gap: 8px; font-size: var(--ci-text-xs); color: var(--ci-text-2); }
-.ci-mon-meter-text .ci-num { color: var(--ci-text-strong); font-weight: 600; }
-.ci-mon-meter-inline { flex-direction: row; align-items: center; gap: 8px; }
+/* The value text is never cut off: it keeps its line (tabular digits) and moves below the label or the bar when the row is too narrow. */
+.ci-mon-meter-text { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 8px; font-size: var(--ci-text-xs); color: var(--ci-text-2); }
+.ci-mon-meter-text .ci-num { color: var(--ci-text-strong); font-weight: 600; white-space: nowrap; }
+.ci-mon-meter-inline { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
 .ci-mon-meter-inline ::deep .ci-mon-meter-bar { flex: 1 1 80px; min-width: 60px; }
 .ci-mon-meter-value { font-size: var(--ci-text-xs); color: var(--ci-text-strong); white-space: nowrap; }

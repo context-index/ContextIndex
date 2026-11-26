@@ -128,11 +128,13 @@
     </div>
 </Section>
 
-<Dialog @bind-Open="searchOpen" Title="@(repository is null ? L["HfEmbOpenSearch"] : repository.Id)" Icon="@Icons.Search" Size="DialogSize.Wide" TestId="hf-emb-dialog">
+@* A click outside the dialog closes it like Escape, unless a download is being started or its license was accepted (input not yet used). *@
+<Dialog @bind-Open="searchOpen" Title="@(repository is null ? L["HfEmbOpenSearch"] : repository.Id)" Icon="@Icons.Search" Size="DialogSize.Wide" TestId="hf-emb-dialog"
+        LightDismiss="@(!starting && !licenseAccepted)">
     <ChildContent>
         @if (repository is null)
         {
-            <div class="ci-stack">
+            <div class="ci-stack ci-hfe-pane">
                 <form class="ci-stack-sm" @onsubmit="SearchAsync" role="search" aria-label="@L["HfEmbSearchLabel"]" data-testid="hf-emb-form">
                     <div class="ci-hfe-search">
                         <TextField Label="@L["HfEmbSearchLabel"]" @bind-Value="query" Immediate="true" MaxLength="100" Placeholder="multilingual-e5, bge-small, MiniLM"
@@ -175,7 +177,12 @@
                         </div>
                     </details>
                 </form>
-                @if (hits is not null)
+                @if (hits is null)
+                {
+                    <HfSearchStart Title="@L["HfEmbStartTitle"]" Description="@L["HfEmbStartText"]" Suggestions="Suggestions" OnPick="SearchSuggestionAsync"
+                                   OnPopular="SearchPopularAsync" Busy="searching" UiId="admin.models.models-tab.huggingface.search-dialog.start" TestId="hf-emb-start" />
+                }
+                else
                 {
                     <p class="ci-help ci-m0" role="status" data-testid="hf-emb-count">@L["AiHfFound", hits.Count, found]</p>
                     @if (hits.Count == 0)
@@ -193,7 +200,7 @@
         }
         else
         {
-            <div class="ci-stack" data-testid="hf-emb-details">
+            <div class="ci-stack ci-hfe-pane" data-testid="hf-emb-details">
                 <div class="ci-cluster">
                     <Button Variant="ButtonVariant.Ghost" Size="ControlSize.Small" Icon="@Icons.ArrowLeft" OnClick="BackToResults" data-testid="hf-emb-back">@L["Back"]</Button>
                     <Button Variant="ButtonVariant.Ghost" Size="ControlSize.Small" Icon="@Icons.External" Href="@($"https://huggingface.co/{repository.Id}")" Target="_blank">@L["AiHfOpenOnHub"]</Button>
@@ -280,6 +287,9 @@
 
 @code {
     private static readonly long[] Sizes = [100L * 1024 * 1024, 250L * 1024 * 1024, 500L * 1024 * 1024, 1024L * 1024 * 1024, 2048L * 1024 * 1024];
+
+    /// <summary>Suggested searches before the first search: embedding model families with ONNX exports the built-in provider runs.</summary>
+    internal static readonly IReadOnlyList<string> Suggestions = ["multilingual-e5", "bge-small", "all-MiniLM", "gte-small", "nomic-embed", "snowflake-arctic-embed"];
 
     /// <summary>Opens the profile dialog of the page for an installed model ("Use this model").</summary>
     [Parameter] public EventCallback<CatalogModel> OnUse { get; set; }
@@ -372,6 +382,24 @@
         });
         searching = false;
     }
+
+    /// <summary>A suggested search: fills the search field and searches (counted without the text).</summary>
+    private async Task SearchSuggestionAsync(string suggestion)
+    {
+        query = suggestion;
+        CountSuggestion();
+        await SearchAsync();
+    }
+
+    /// <summary>The most downloaded compatible models (a search without a name, the current filters apply).</summary>
+    private async Task SearchPopularAsync()
+    {
+        query = "";
+        CountSuggestion();
+        await SearchAsync();
+    }
+
+    private void CountSuggestion() => CountFeature("huggingface.search-suggestion.embedding");
 
     private async Task OpenRepositoryAsync(string id)
     {

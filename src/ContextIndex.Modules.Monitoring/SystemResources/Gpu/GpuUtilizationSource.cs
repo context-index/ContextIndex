@@ -18,8 +18,12 @@ public sealed record GpuUtilizationReading(DateTimeOffset? SampledAt, IReadOnlyL
 /// <param name="Devices">Every device of every vendor (the System monitor's list).</param>
 /// <param name="WindowSeconds">The window of <paramref name="AverageUtilizationPercent"/>.</param>
 /// <param name="AverageUtilizationPercent">Average utilization per device id over the window (devices with figures only).</param>
+/// <param name="HistoryKeys">
+/// The stored-history key per device id: <c>GET /api/v1/admin/monitoring/resources/history?metric=gpu.device.&lt;key&gt;.utilization_percent</c>
+/// (and <c>.memory_used_percent</c>) returns the device's own series (<see cref="GpuDeviceHistory"/>).
+/// </param>
 public sealed record GpuDeviceReport(DateTimeOffset? SampledAt, string Status, IReadOnlyList<GpuMetrics> Devices, int WindowSeconds,
-    IReadOnlyDictionary<string, double> AverageUtilizationPercent);
+    IReadOnlyDictionary<string, double> AverageUtilizationPercent, IReadOnlyDictionary<string, string>? HistoryKeys = null);
 
 /// <summary>
 /// Per-device GPU and NPU utilization for consumers outside the system monitor (resource budgets and throttling, live model usage):
