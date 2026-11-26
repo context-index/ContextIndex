@@ -2,7 +2,8 @@
 @using ContextIndex.Infrastructure.Extensions
 
 @* The plugin store's signed catalog (opt-in, off by default): fetched only when switched on, shown only when signed by a trusted publisher.
-   Nothing is installed from here; packages are installed and approved as before. *@
+   Nothing is installed from here; packages are installed and approved as before. A flush section (the entries table touches the card's
+   edges); the description, settings, status and filter keep the section padding (ci-section-inset). *@
 <Section Flush="true" data-testid="plugin-catalog" data-ui-id="admin.plugins.catalog" Id="plugin-catalog">
     <TitleContent>@L["PluginCatalogTitle"] <Badge>@(catalog?.Entries.Count ?? 0)</Badge></TitleContent>
     <Actions>
@@ -10,8 +11,8 @@
                 data-testid="plugin-catalog-refresh" data-ui-id="admin.plugins.catalog.refresh">@L["PluginCatalogRefresh"]</Button>
     </Actions>
     <ChildContent>
-        <div class="ci-stack">
-            <p class="ci-help">@L["PluginCatalogHint"]</p>
+        <div class="ci-section-inset" data-testid="plugin-catalog-settings">
+            <p class="ci-help ci-m0">@L["PluginCatalogHint"]</p>
             <Checkbox Switch="true" Value="@enabled" ValueChanged="v => enabled = v" Disabled="busy" Label="@L["PluginCatalogEnable"]"
                       data-testid="plugin-catalog-enabled" data-ui-id="admin.plugins.catalog.enabled" />
             <TextField @bind-Value="url" Immediate="true" Label="@L["PluginCatalogUrl"]" Id="plugin-catalog-url" Mono="true" MaxLength="500"
@@ -47,32 +48,32 @@
                     </Actions>
                 </Callout>
             }
-            @if (catalog is { Entries.Count: > 0 } && Entries.Count > 0)
-            {
-                <DataTable Items="Entries" Caption="@L["PluginCatalogTitle"]" MinWidth="680px">
-                    <HeaderContent>
-                        <th scope="col">@L["Plugin"]</th>
-                        <th scope="col">@L["PluginCatalogCapabilities"]</th>
-                        <th scope="col"><span class="visually-hidden">@L["Actions"]</span></th>
-                    </HeaderContent>
-                    <RowTemplate>
-                        <td>
-                            <span class="ci-cell-title">@context.Name</span> <span class="ci-mono ci-xs">@context.Version</span>
-                            @if (context.Premium) { <Badge Tone="Tone.Info">@L["PluginCatalogPremium"]</Badge> }
-                            @if (!context.Compatible) { <Badge Tone="Tone.Warning">@L["PluginCatalogIncompatible"]</Badge> }
-                            <div class="ci-cell-sub">@context.Description</div>
-                        </td>
-                        <td class="ci-mono ci-xs">@string.Join(", ", context.Capabilities)</td>
-                        <td class="ci-actions">
-                            @if (context.Url is { } link)
-                            {
-                                <a href="@link" target="_blank" rel="noopener noreferrer">@L["PluginCatalogDetails"]</a>
-                            }
-                        </td>
-                    </RowTemplate>
-                </DataTable>
-            }
         </div>
+        @if (catalog is { Entries.Count: > 0 } && Entries.Count > 0)
+        {
+            <DataTable Items="Entries" Caption="@L["PluginCatalogTitle"]" MinWidth="680px">
+                <HeaderContent>
+                    <th scope="col">@L["Plugin"]</th>
+                    <th scope="col">@L["PluginCatalogCapabilities"]</th>
+                    <th scope="col"><span class="visually-hidden">@L["Actions"]</span></th>
+                </HeaderContent>
+                <RowTemplate>
+                    <td>
+                        <span class="ci-cell-title">@context.Name</span> <span class="ci-mono ci-xs">@context.Version</span>
+                        @if (context.Premium) { <Badge Tone="Tone.Info">@L["PluginCatalogPremium"]</Badge> }
+                        @if (!context.Compatible) { <Badge Tone="Tone.Warning">@L["PluginCatalogIncompatible"]</Badge> }
+                        <div class="ci-cell-sub">@context.Description</div>
+                    </td>
+                    <td class="ci-mono ci-xs">@string.Join(", ", context.Capabilities)</td>
+                    <td class="ci-actions">
+                        @if (context.Url is { } link)
+                        {
+                            <a href="@link" target="_blank" rel="noopener noreferrer">@L["PluginCatalogDetails"]</a>
+                        }
+                    </td>
+                </RowTemplate>
+            </DataTable>
+        }
     </ChildContent>
 </Section>
 

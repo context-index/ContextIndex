@@ -100,6 +100,80 @@ public sealed class HfEmbeddingModelsTests(HfEmbeddingServerFixture fixture, Pla
         await AssertHealthyAsync();
     }
 
+    /// <summary>
+    /// Before the first search the dialog explains what it finds and offers suggested searches (nothing is contacted until one is chosen);
+    /// a suggestion runs the search; Escape and a click on the dimmed page around the dialog close it. Screenshots (en/ar, light/dark,
+    /// 1280 and 390 px) with CONTEXTINDEX_E2E_SCREENSHOTS.
+    /// </summary>
+    [Theory]
+    [InlineData("en")]
+    [InlineData("ar")]
+    public async Task The_search_dialog_starts_with_suggestions_and_closes_on_escape_or_a_click_outside(string culture)
+    {
+        await Page.SetViewportSizeAsync(1280, 900);
+        await GotoAsync($"/culture/set?culture={culture}&returnUrl=%2Fadmin%2Fmodels");
+        var requests = Fixture.Hub.Requests.Count;
+        await Section.GetByTestId("hf-emb-open").ClickAsync();
+        var start = SearchDialog.GetByTestId("hf-emb-start");
+        await Expect(start).ToBeVisibleAsync();
+        await Expect(start.GetByTestId("hf-emb-start-suggestion")).ToHaveCountAsync(6);
+        await Expect(start.GetByTestId("hf-emb-start-popular")).ToBeVisibleAsync();
+        if (culture == "en") await Expect(start).ToContainTextAsync("Search Hugging Face for embedding models");
+        Assert.Equal(requests, Fixture.Hub.Requests.Count);
+        // The start block sits in the middle of the dialog's free space, not at the top.
+        var dialogBox = (await SearchDialog.BoundingBoxAsync())!;
+        var startBox = (await start.Locator(".ci-empty").BoundingBoxAsync())!;
+        Assert.True(startBox.Y > dialogBox.Y + dialogBox.Height * 0.25, $"The start block is at {startBox.Y - dialogBox.Y:0} px of a {dialogBox.Height:0} px dialog.");
+        await ShootStartAsync(culture, 1280);
+
+        // A click on the dimmed page closes the dialog; so does Escape.
+        await Page.Mouse.ClickAsync(6, 6);
+        await Expect(SearchDialog).ToBeHiddenAsync();
+        await Section.GetByTestId("hf-emb-open").ClickAsync();
+        await Expect(start).ToBeVisibleAsync();
+        await Page.Keyboard.PressAsync("Escape");
+        await Expect(SearchDialog).ToBeHiddenAsync();
+
+        // A suggestion fills the search field and searches.
+        await Section.GetByTestId("hf-emb-open").ClickAsync();
+        await start.Locator("[data-testid=hf-emb-start-suggestion][data-ui-key=bge-small]").ClickAsync();
+        await Expect(SearchDialog.GetByTestId("hf-emb-count")).ToBeVisibleAsync();
+        await Expect(SearchDialog.GetByTestId("hf-emb-start")).ToHaveCountAsync(0);
+        await Expect(SearchDialog.GetByTestId("hf-emb-query")).ToHaveValueAsync("bge-small");
+        Assert.True(Fixture.Hub.Requests.Count > requests, "The suggestion did not search.");
+        await Page.Keyboard.PressAsync("Escape");
+        await Expect(SearchDialog).ToBeHiddenAsync();
+
+        // Phone width: the dialog is full screen; the start block fits without sideways scrolling.
+        await Page.ReloadAsync();
+        await WaitForInteractiveAsync();
+        await Page.SetViewportSizeAsync(390, 844);
+        await Section.GetByTestId("hf-emb-open").ClickAsync();
+        await Expect(start).ToBeVisibleAsync();
+        var overflow = await SearchDialog.EvaluateAsync<double>("d => d.scrollWidth - d.clientWidth");
+        Assert.True(overflow <= 1, $"The search dialog scrolls sideways by {overflow} px at 390 px ({culture}).");
+        await ShootStartAsync(culture, 390);
+        await Page.Keyboard.PressAsync("Escape");
+        await Page.SetViewportSizeAsync(1280, 900);
+        await GotoAsync("/culture/set?culture=en&returnUrl=%2Fadmin%2Fmodels");
+        await AssertHealthyAsync();
+        // The other tests of the class check that nothing was contacted before their own search.
+        Fixture.Hub.Requests.Clear();
+    }
+
+    private async Task ShootStartAsync(string culture, int width)
+    {
+        if (Environment.GetEnvironmentVariable("CONTEXTINDEX_E2E_SCREENSHOTS") is not { Length: > 0 } directory) return;
+        Directory.CreateDirectory(directory);
+        foreach (var theme in new[] { "light", "dark" })
+        {
+            await Page.EvaluateAsync("t => window.ci.theme.set(t)", theme);
+            await Page.WaitForTimeoutAsync(300);
+            await Page.ScreenshotAsync(new() { Path = Path.Combine(directory, $"hf-embedding-start-{culture}-{width}-{theme}.png") });
+        }
+        await Page.EvaluateAsync("t => window.ci.theme.set(t)", "light");
+    }
+
     /// <summary>Documentation screenshots (light and dark) when CONTEXTINDEX_E2E_SCREENSHOTS names a folder.</summary>
     private async Task ScreenshotAsync(ILocator target, string name)
     {

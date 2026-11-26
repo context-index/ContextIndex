@@ -1,147 +1,163 @@
+@using ContextIndex.Core.Usage
 @using ContextIndex.Modules.Monitoring.SystemResources
 @inject IStringLocalizer<SharedResource> L
-@* GPUs and NPUs of every vendor: utilization over time (live one line per device, history the busiest GPU), and per device its kind
-   (integrated, discrete, NPU), vendor, driver version, busiest engine with the last minute's trend, every engine type, dedicated and
-   shared memory, temperature and power where the driver reports them. A device without utilization figures is still listed ("No
-   utilization data on this system"); without any device the reason is shown. *@
-<Section Title="@L["Gpu"]" Description="@(View.Current.Gpus.Count == 0 ? null : L["MonGpuHint"].Value)" Id="gpu" data-testid="gpu-facts" data-ui-id="monitoring.system.gpu">
-    @if (View.Current.Gpus.Count == 0)
-    {
-        <EmptyState Compact="true" Icon="@Icons.Info" Title="@L["GpuUnavailable"]" Description="@GpuReason" data-testid="gpu-unavailable" data-ui-id="monitoring.system.gpu.unavailable" />
-    }
-    else
-    {
-        <div data-ui-id="monitoring.system.gpu.chart">
-            <LineChart Resolution="@View.ResolutionLabel" Title="@L["GpuUsage"]" Height="140" MaxValue="100" Fill="true" ShowLegend="true" ShowTable="View.Tables" From="View.From" To="View.To" MaxGap="View.MaxGap"
-                       ValueFormat="v => MonitoringUi.Percent(v)" EmptyText="@L["LiveUsageEmpty"]" TestId="gpu-chart" Series="@ChartSeries" />
-        </div>
-        <div class="ci-grid" style="--ci-min:280px">
-            @foreach (var gpu in View.Current.Gpus)
-            {
-                <article class="ci-mon-card" data-testid="gpu-card" data-ui-id="monitoring.system.gpu.card" data-ui-key="@gpu.Id" data-kind="@gpu.DeviceType" aria-label="@gpu.Name">
-                    <header class="ci-mon-card-head">
-                        <h3 class="ci-mon-card-title">@gpu.Name</h3>
-                        @* The kind, always shown: an NPU (AI accelerator), or a GPU that is integrated, discrete or of unknown type (never guessed). *@
-                        @if (gpu.Kind == GpuKinds.Npu || gpu.DeviceType == GpuDeviceTypes.Npu)
-                        {
-                            <Badge Tone="Tone.Violet" Title="@L["MonNpuHint"]" data-testid="gpu-kind" data-ui-id="monitoring.system.gpu.card.kind">@L["MonGpuKindNpu"]</Badge>
-                        }
-                        else if (gpu.DeviceType == GpuDeviceTypes.Integrated)
-                        {
-                            <Badge Title="@L["MonGpuIntegratedHint"]" data-testid="gpu-kind" data-ui-id="monitoring.system.gpu.card.kind">@L["MonGpuIntegrated"]</Badge>
-                        }
-                        else if (gpu.DeviceType == GpuDeviceTypes.Discrete)
-                        {
-                            <Badge Title="@L["MonGpuDiscreteHint"]" data-testid="gpu-kind" data-ui-id="monitoring.system.gpu.card.kind">@L["MonGpuDiscrete"]</Badge>
-                        }
-                        else
-                        {
-                            <Badge Variant="BadgeVariant.Outline" Title="@L["MonGpuKindUnknownHint"]" data-testid="gpu-kind" data-ui-id="monitoring.system.gpu.card.kind">@L["MonGpuKindUnknown"]</Badge>
-                        }
-                        <Badge Variant="BadgeVariant.Outline" Mono="true" Title="@L["Source"]">@gpu.Source</Badge>
-                    </header>
-                    @if (gpu.HasUtilization)
-                    {
-                        <div class="ci-mon-figure">
-                            <span class="ci-mon-figure-label">@L["GpuUtilization"]</span>
-                            <span class="ci-mon-figure-value ci-num" data-testid="gpu-utilization">@MonitoringUi.Percent(gpu.UtilizationPercent)</span>
-                        </div>
-                        @if (View.IsLive)
-                        {
-                            var trend = View.Recent(s => s.Gpus.FirstOrDefault(g => g.Id == gpu.Id)?.UtilizationPercent);
-                            <div data-ui-id="monitoring.system.gpu.card.trend" data-ui-key="@gpu.Id">
-                                <Sparkline Values="trend" Width="120" Height="22" Label="@L["MonTrendGpu", gpu.Name, MonitoringUi.Percent(trend.DefaultIfEmpty(0).Max())]" />
-                            </div>
-                        }
-                        @if (gpu.Engines.Count > 0)
-                        {
-                            <ul class="ci-mon-bars" role="list" aria-label="@L["MonEngines"]">
-                                @foreach (var engine in gpu.Engines)
-                                {
-                                    <li>
-                                        <MeterRow Value="engine.Percent" Label="@MonitorText.EngineType(L, engine.Type)"
-                                                  ValueText="@MonitoringUi.Percent(engine.Percent)" Tone="Tone.Accent" />
-                                    </li>
-                                }
-                            </ul>
-                        }
-                    }
-                    else
-                    {
-                        <p class="ci-small ci-muted" title="@L["MonGpuNoUtilizationHint"]" data-testid="gpu-no-utilization" data-ui-id="monitoring.system.gpu.card.no-utilization">
-                            @L["MonGpuNoUtilization"]
-                        </p>
-                    }
-                    <dl class="ci-facts ci-mon-facts">
-                        @if (GpuVendorCodes.DisplayName(gpu.Vendor) is { Length: > 0 } vendor)
-                        {
-                            <div><dt>@L["MonGpuVendor"]</dt><dd data-testid="gpu-vendor">@vendor</dd></div>
-                        }
-                        @if (gpu.DriverVersion is { } driver)
-                        {
-                            <div><dt>@L["MonGpuDriver"]</dt><dd class="ci-num"><bdi>@driver</bdi></dd></div>
-                        }
-                        @if (gpu.MemoryTotalBytes is > 0 || gpu.MemoryUsedBytes is not null)
-                        {
-                            <div>
-                                <dt>@L["MonDedicatedMemory"]</dt>
-                                <dd>
-                                    @if (gpu.MemoryTotalBytes is > 0)
-                                    {
-                                        <MeterRow Value="gpu.MemoryUsedPercent" Inline="true" Label="@L["MonDedicatedMemory"]"
-                                                  Tone="@MonitoringUi.UsageTone(gpu.MemoryUsedPercent, View.Settings.GpuMemoryWarningPercent > 0 ? View.Settings.GpuMemoryWarningPercent : 95)"
-                                                  ValueText="@L["UsedOfTotal", MonitoringUi.Bytes(gpu.MemoryUsedBytes), MonitoringUi.Bytes(gpu.MemoryTotalBytes)]" />
-                                    }
-                                    else
-                                    {
-                                        @MonitoringUi.Bytes(gpu.MemoryUsedBytes)
-                                    }
-                                </dd>
-                            </div>
-                        }
-                        @if (gpu.SharedMemoryUsedBytes is not null)
-                        {
-                            <div><dt>@L["MonSharedMemory"]</dt><dd class="ci-num">@(gpu.SharedMemoryTotalBytes is { } shared ? L["UsedOfTotal", MonitoringUi.Bytes(gpu.SharedMemoryUsedBytes), MonitoringUi.Bytes(shared)].Value : MonitoringUi.Bytes(gpu.SharedMemoryUsedBytes))</dd></div>
-                        }
-                        <div><dt>@L["Temperature"]</dt><dd class="ci-num">@MonitoringUi.Celsius(gpu.TemperatureCelsius)</dd></div>
-                        @if (gpu.Kind == GpuKinds.Gpu || gpu.PowerWatts is not null)
-                        {
-                            <div><dt>@L["MonPower"]</dt><dd class="ci-num">@MonitoringUi.Watts(gpu.PowerWatts)</dd></div>
-                        }
-                    </dl>
-                </article>
-            }
-        </div>
-        @if (View.Current.Gpus.Any(g => g.Kind == GpuKinds.Gpu && (g.TemperatureCelsius is null || g.PowerWatts is null)))
+@inject IServiceProvider Services
+@* GPUs and NPUs of every vendor, one card per device with its own line chart (processing and memory in use over the page's range) next
+   to its figures: kind (integrated, discrete, NPU), vendor, driver version, every engine type, dedicated and shared memory, temperature
+   and power where the driver reports them. A device without utilization figures is still listed ("No utilization data on this system");
+   without any device the reason is shown. With more than MaxExpanded devices they are sorted (busiest first, by memory or by name; the
+   busiest by the average of the last minute or of the range, so the order does not jump with every sample): the first MaxExpanded are
+   cards, the others compact rows (name, kind, utilization, memory, trend) that open into the full card. *@
+<Section Description="@(View.Current.Gpus.Count == 0 ? null : L["MonGpuHint"].Value)" Id="gpu" data-testid="gpu-facts" data-ui-id="monitoring.system.gpu">
+    <TitleContent>@L["Gpu"]</TitleContent>
+    <Actions>
+        @if (View.Current.Gpus.Count > MaxExpanded)
         {
-            <p class="ci-xs ci-muted" data-testid="gpu-driver-hint" data-ui-id="monitoring.system.gpu.driver-hint">@L["MonGpuCounterHint"]</p>
+            <SegmentedControl TValue="string" Label="@L["MonGpuSort"]" Size="ControlSize.Small" Value="@sort" ValueChanged="ChangeSort"
+                              Options="@([new(SortBusiest, L["MonGpuSortBusiest"]), new(SortMemory, L["MonGpuSortMemory"]), new(SortName, L["MonGpuSortName"])])"
+                              data-testid="gpu-sort" data-ui-id="monitoring.system.gpu.sort" />
         }
-    }
+    </Actions>
+    <ChildContent>
+        @if (View.Current.Gpus.Count == 0)
+        {
+            <EmptyState Compact="true" Icon="@Icons.Info" Title="@L["GpuUnavailable"]" Description="@GpuReason" data-testid="gpu-unavailable" data-ui-id="monitoring.system.gpu.unavailable" />
+        }
+        else
+        {
+            var keys = GpuDeviceHistory.Keys(View.Current.Gpus);
+            var ordered = Ordered(keys);
+            <div class="ci-mon-gpus" data-testid="gpu-cards">
+                @foreach (var gpu in ordered.Take(MaxExpanded))
+                {
+                    <GpuDeviceCard @key="gpu.Id" Gpu="gpu" View="View" HistoryKey="@keys.GetValueOrDefault(gpu.Id)" Name="@SeriesName(gpu)" />
+                }
+            </div>
+            @if (ordered.Count > MaxExpanded)
+            {
+                <div class="ci-mon-gpu-more" data-testid="gpu-more" data-ui-id="monitoring.system.gpu.more">
+                    <h3 class="ci-mon-subtitle" id="gpu-more-title">@L["MonGpuMoreDevices", ordered.Count - MaxExpanded]</h3>
+                    <ul class="ci-mon-gpu-rows" role="list" aria-labelledby="gpu-more-title">
+                        @foreach (var (gpu, index) in ordered.Skip(MaxExpanded).Select((g, i) => (g, i)))
+                        {
+                            var open = expanded.Contains(gpu.Id);
+                            var bodyId = "gpu-row-body-" + index;
+                            var trend = Trend(gpu, keys.GetValueOrDefault(gpu.Id));
+                            var figure = GpuDeviceHistory.MemoryFigure(gpu);
+                            <li @key="gpu.Id" class="ci-mon-gpu-row @(open ? "ci-mon-gpu-row-open" : "")" data-testid="gpu-row" data-ui-id="monitoring.system.gpu.row" data-ui-key="@gpu.Id">
+                                <button type="button" class="ci-mon-gpu-row-head" aria-expanded="@(open ? "true" : "false")" aria-controls="@bodyId"
+                                        @onclick="() => Toggle(gpu.Id)" data-testid="gpu-row-toggle" data-ui-id="monitoring.system.gpu.row.toggle" data-ui-key="@gpu.Id">
+                                    <span class="ci-mon-gpu-row-chevron" aria-hidden="true"><Icon Path="@Icons.ChevronRight" Size="14" StrokeWidth="2.2" /></span>
+                                    <span class="ci-mon-gpu-row-name">@gpu.Name</span>
+                                    <GpuKindBadge Gpu="gpu" UiId="monitoring.system.gpu.row.kind" />
+                                    <span class="ci-mon-gpu-row-figures">
+                                        <span class="ci-mon-gpu-row-figure" data-testid="gpu-row-utilization">
+                                            <span class="ci-mon-gpu-row-label">@L["GpuUtilization"]</span>
+                                            <span class="ci-num">@(gpu.HasUtilization ? MonitoringUi.Percent(gpu.UtilizationPercent) : L["MonGpuNoData"].Value)</span>
+                                        </span>
+                                        @if (figure is { } used)
+                                        {
+                                            <span class="ci-mon-gpu-row-figure" data-testid="gpu-row-memory">
+                                                <span class="ci-mon-gpu-row-label">@(used.Shared ? L["MonSharedMemory"] : L["MonDedicatedMemory"])</span>
+                                                <span class="ci-num">@L["UsedOfTotal", MonitoringUi.Bytes(used.Used), MonitoringUi.Bytes(used.Total)]</span>
+                                            </span>
+                                        }
+                                        @if (gpu.HasUtilization)
+                                        {
+                                            <span class="ci-mon-gpu-row-trend" data-ui-id="monitoring.system.gpu.row.trend" data-ui-key="@gpu.Id">
+                                                <Sparkline Values="trend" Width="80" Height="20" Label="@L["MonTrendGpu", gpu.Name, MonitoringUi.Percent(trend.DefaultIfEmpty(0).Max())]" />
+                                            </span>
+                                        }
+                                    </span>
+                                </button>
+                                <div class="ci-mon-gpu-row-body" id="@bodyId" hidden="@(!open)">
+                                    @if (open)
+                                    {
+                                        <GpuDeviceCard Gpu="gpu" View="View" HistoryKey="@keys.GetValueOrDefault(gpu.Id)" Name="@SeriesName(gpu)" />
+                                    }
+                                </div>
+                            </li>
+                        }
+                    </ul>
+                </div>
+            }
+            @if (View.Current.Gpus.Any(g => g.Kind == GpuKinds.Gpu && (g.TemperatureCelsius is null || g.PowerWatts is null)))
+            {
+                <p class="ci-xs ci-muted ci-m0" data-testid="gpu-driver-hint" data-ui-id="monitoring.system.gpu.driver-hint">@L["MonGpuCounterHint"]</p>
+            }
+        }
+    </ChildContent>
 </Section>
 
 @code {
-    /// <summary>Lines of the live chart: one per device with utilization figures (the legend shows at most this many).</summary>
-    internal const int MaxLiveSeries = 8;
+    /// <summary>Devices shown as full cards; the others are compact rows that open on demand.</summary>
+    internal const int MaxExpanded = 3;
+    internal const string SortBusiest = "busiest";
+    internal const string SortMemory = "memory";
+    internal const string SortName = "name";
 
     [Parameter, EditorRequired] public MonitorView View { get; set; } = default!;
 
+    private string sort = SortBusiest;
+    private readonly HashSet<string> expanded = new(StringComparer.Ordinal);
+
     private string GpuReason => View.Current.GpuStatus == "available" ? L["GpuNoDevices"] : L["GpuUnavailableReason", View.Current.GpuStatus];
 
-    /// <summary>Live: one line per device (by its id, so two identical cards stay apart); history: the stored busiest-GPU series.</summary>
-    private IReadOnlyList<ChartSeries> ChartSeries
+    /// <summary>
+    /// The devices in display order. Busiest: devices with utilization figures first, by their average utilization over the last minute
+    /// (live) or the range (history), so that the order stays calm; memory: by the share of memory in use; name: alphabetically. Ties keep
+    /// the operating system's order.
+    /// </summary>
+    private List<GpuMetrics> Ordered(IReadOnlyDictionary<string, string> keys)
     {
-        get
+        var devices = View.Current.Gpus.Select((gpu, index) => (gpu, index)).ToList();
+        IEnumerable<(GpuMetrics gpu, int index)> ordered = sort switch
         {
-            if (!View.IsLive) return [View.Series(L["GpuUtilization"], s => s.GpuUtilizationPercent, ResourceMetrics.GpuUtilizationPercent)];
-            var devices = View.Current.Gpus.Where(g => g.HasUtilization).Take(MaxLiveSeries).ToList();
-            return devices.Select(gpu => View.Series(SeriesName(devices, gpu), s => s.Gpus.FirstOrDefault(g => g.Id == gpu.Id)?.UtilizationPercent, null)).ToList();
-        }
+            SortMemory => devices.OrderByDescending(d => GpuDeviceHistory.MemoryFigure(d.gpu)?.Percent ?? -1).ThenBy(d => d.index),
+            SortName => devices.OrderBy(d => d.gpu.Name, StringComparer.CurrentCultureIgnoreCase).ThenBy(d => d.index),
+            _ => devices.OrderByDescending(d => d.gpu.HasUtilization)
+                .ThenByDescending(d => AverageUtilization(d.gpu, keys.GetValueOrDefault(d.gpu.Id)) ?? -1).ThenBy(d => d.index),
+        };
+        return ordered.Select(d => d.gpu).ToList();
+    }
+
+    private double? AverageUtilization(GpuMetrics gpu, string? key)
+    {
+        var values = Trend(gpu, key);
+        return values.Count > 0 ? values.Average() : gpu.UtilizationPercent;
+    }
+
+    /// <summary>The device's utilization trend: the last minute (live) or the stored averages of the range (history).</summary>
+    private IReadOnlyList<double> Trend(GpuMetrics gpu, string? key)
+    {
+        if (View.History is { } history)
+            return key is null ? [] : history.Series.FirstOrDefault(s => s.Metric == GpuDeviceHistory.Utilization(key))?.Points.Select(p => p.Average).ToList() ?? [];
+        return View.Recent(s => s.Gpus.FirstOrDefault(g => g.Id == gpu.Id)?.UtilizationPercent);
     }
 
     /// <summary>The device's name, numbered when several devices share it ("NVIDIA RTX A4000 (2)").</summary>
-    private static string SeriesName(List<GpuMetrics> devices, GpuMetrics gpu)
+    private string SeriesName(GpuMetrics gpu)
     {
-        var same = devices.Where(d => d.Name == gpu.Name).ToList();
+        var same = View.Current.Gpus.Where(d => d.Name == gpu.Name).ToList();
         return same.Count == 1 ? gpu.Name : $"{gpu.Name} ({same.IndexOf(gpu) + 1})";
     }
+
+    private void ChangeSort(string? value)
+    {
+        if (value is not (SortBusiest or SortMemory or SortName) || value == sort) return;
+        sort = value;
+        Count("monitoring.gpu.sort." + value);
+    }
+
+    private void Toggle(string id)
+    {
+        if (!expanded.Remove(id))
+        {
+            expanded.Add(id);
+            Count("monitoring.gpu.row-opened");
+        }
+    }
+
+    /// <summary>Counts a use (usage statistics; hosts without the counters count nothing).</summary>
+    private void Count(string key) => (Services.GetService(typeof(FeatureUsageCounters)) as FeatureUsageCounters)?.Count(FeatureUsageKeys.Feature, key);
 }

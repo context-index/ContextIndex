@@ -272,12 +272,12 @@ public sealed partial class DocsPartC
             { "chart", "[data-testid=network-chart]" },
             { "interfaces", "[data-testid=network-table], [data-testid=network-unavailable]" },
         });
-        // GPU: the chart and the adapters when this machine reports any, otherwise the reason (marked twice: same numbers).
+        // GPU: the first device's chart and its figures when this machine reports any, otherwise the reason (marked twice: same numbers).
         var gpu = await page.Locator("[data-testid=gpu-card]").CountAsync() > 0;
         await DetailAsync(page, variant, "system-monitor/gpu", "[data-testid=gpu-facts]", new Regions
         {
-            { "chart", gpu ? "[data-testid=gpu-chart]" : "[data-testid=gpu-unavailable]" },
-            { "adapter", gpu ? "[data-testid=gpu-card]" : "[data-testid=gpu-unavailable]" },
+            { "chart", gpu ? "[data-testid=gpu-device-chart]" : "[data-testid=gpu-unavailable]" },
+            { "adapter", gpu ? "[data-testid=gpu-card] .ci-mon-gpu-side" : "[data-testid=gpu-unavailable]" },
         });
         await DetailAsync(page, variant, "system-monitor/sensors", "[data-testid=monitor-sensors]");
         await DetailAsync(page, variant, "system-monitor/process", "[data-testid=process-facts]", new Regions

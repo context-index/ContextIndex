@@ -6565,4 +6565,21 @@
   <data name="PluginLicenseState_trial-ended" xml:space="preserve"><value>Trial ended</value></data>
   <data name="NpuShort" xml:space="preserve"><value>NPU</value></data>
   <data name="ResourceIndicatorNpu" xml:space="preserve"><value>NPU {0}.</value></data>
+  <data name="MonGpuSort" xml:space="preserve"><value>Sort devices</value></data>
+  <data name="MonGpuSortBusiest" xml:space="preserve"><value>Busiest</value></data>
+  <data name="MonGpuSortMemory" xml:space="preserve"><value>Memory in use</value></data>
+  <data name="MonGpuSortName" xml:space="preserve"><value>Name</value></data>
+  <data name="MonGpuDeviceChart" xml:space="preserve"><value>{0}: processing and memory over time</value></data>
+  <data name="MonGpuSeriesProcessing" xml:space="preserve"><value>Processing</value></data>
+  <data name="MonGpuSeriesDedicated" xml:space="preserve"><value>Dedicated memory in use</value></data>
+  <data name="MonGpuSeriesShared" xml:space="preserve"><value>Shared memory in use</value></data>
+  <data name="MonGpuHistoryEmpty" xml:space="preserve"><value>No stored figures of this device in this range yet.</value></data>
+  <data name="MonGpuMoreDevices" xml:space="preserve"><value>More devices ({0})</value></data>
+  <data name="MonGpuNoData" xml:space="preserve"><value>No data</value></data>
+  <data name="HfSuggestedSearches" xml:space="preserve"><value>Suggested searches</value></data>
+  <data name="HfShowMostDownloaded" xml:space="preserve"><value>Show the most downloaded</value></data>
+  <data name="HfEmbStartTitle" xml:space="preserve"><value>Search Hugging Face for embedding models</value></data>
+  <data name="HfEmbStartText" xml:space="preserve"><value>Type a model name above, or start with one of these suggestions. The results list only models with an ONNX export that this server can run.</value></data>
+  <data name="AiHfStartTitle" xml:space="preserve"><value>Search Hugging Face for chat models</value></data>
+  <data name="AiHfStartText" xml:space="preserve"><value>Type a model name above or paste a repository link, or start with one of these suggestions.</value></data>
 </root>

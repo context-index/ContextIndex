@@ -243,6 +243,13 @@ public abstract class AppComponentBase : CultureAwareComponentBase, IDisposable
     private void CountError(string kind) =>
         ComponentServices.GetService<ContextIndex.Core.Usage.FeatureUsageCounters>()?.Count(ContextIndex.Core.Usage.FeatureUsageKeys.Error, kind);
 
+    /// <summary>
+    /// Counts a use of a feature for the anonymous usage statistics (<c>feature:name</c> from the allow-list
+    /// src/ContextIndex.Core/Usage/feature-usage-keys.json; hosts without the counters count nothing).
+    /// </summary>
+    protected void CountFeature(string name) =>
+        ComponentServices.GetService<ContextIndex.Core.Usage.FeatureUsageCounters>()?.Count(ContextIndex.Core.Usage.FeatureUsageKeys.Feature, name);
+
     /// <summary>First validation message for a field key (exact or "…key" suffix match), or null.</summary>
     protected string? ErrorFor(string key)
     {

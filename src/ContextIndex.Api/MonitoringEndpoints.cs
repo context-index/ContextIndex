@@ -127,7 +127,8 @@ public static class MonitoringEndpoints
                 if (operations.Current() is null) return Results.Problem("Monitoring is disabled by configuration.", statusCode: StatusCodes.Status404NotFound);
                 var seconds = Math.Clamp(window ?? 60, 1, 900);
                 var current = gpus.Current;
-                return Results.Ok(new GpuDeviceReport(current.SampledAt, current.Status, current.Devices, seconds, gpus.AverageUtilization(TimeSpan.FromSeconds(seconds))));
+                return Results.Ok(new GpuDeviceReport(current.SampledAt, current.Status, current.Devices, seconds, gpus.AverageUtilization(TimeSpan.FromSeconds(seconds)),
+                    GpuDeviceHistory.Keys(current.Devices)));
             })
             .WithSummary("Every GPU and NPU of the host, of any vendor (kind, vendor, driver, utilization per engine, memory, temperature, power), with each device's average utilization over the window (1-900 s, default 60).")
             .Produces<GpuDeviceReport>().ProducesProblem(StatusCodes.Status404NotFound);

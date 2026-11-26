@@ -199,7 +199,7 @@ Virtual adapters (Hyper-V, WSL, Docker bridges, VPN and tunnel adapters) are sho
 
 <Screenshot
   name="system-monitor/gpu"
-  alt="The GPU section: the utilization chart and a card per graphics adapter with its engines, memory, temperature and power"
+  alt="The GPU section: a card per device with its chart of processing and memory in use, next to its engines, memory, temperature and power"
   marks={[
     {n: 1, region: 'chart'},
     {n: 2, region: 'adapter'},
@@ -208,13 +208,20 @@ Virtual adapters (Hyper-V, WSL, Docker bridges, VPN and tunnel adapters) are sho
 
 <span class="ci-ui">Every GPU and NPU of the computer, of any vendor. Utilization is the busiest engine (as Task Manager shows it); dedicated memory is the device's own memory, shared memory the system memory it uses.</span>
 
-1. <span class="ci-ui">GPU utilization</span>: live one line per device with utilization figures (up to eight); in a stored range the busiest GPU.
-2. One card per device – integrated and discrete GPUs and neural processing units of every vendor (an iGPU next to a dGPU, several cards, an NPU
+1. A line chart per device with two lines over the page's range: <span class="ci-ui">Processing</span> (the utilization, busiest engine) and the memory in use –
+   <span class="ci-ui">Dedicated memory in use</span> for a discrete GPU, <span class="ci-ui">Shared memory in use</span> for an integrated GPU or an NPU (their dedicated memory is
+   only a small reserved window). Live shows the last five minutes; 1 h, 24 h, 7 d and custom ranges show the device's own stored history (kept from
+   this version on; an older range says <span class="ci-ui">No stored figures of this device in this range yet.</span>).
+2. Next to the chart, per device – integrated and discrete GPUs and neural processing units of every vendor (an iGPU next to a dGPU, several cards, an NPU
    alone): its name, its kind <span class="ci-ui">Integrated GPU</span>, <span class="ci-ui">Discrete GPU</span>, <span class="ci-ui">GPU, type unknown</span> (when the operating system does not report it; it is never guessed) or <span class="ci-ui">NPU · AI accelerator</span> (no display output), the source of the
-   figures (for example `dxcore+pdh+kmt+nvml`), <span class="ci-ui">Utilization</span> with the trend of the last minute, a bar per engine (<span class="ci-ui">3D</span>, <span class="ci-ui">Compute</span>,
-   <span class="ci-ui">Copy</span>, <span class="ci-ui">Video decode</span>, <span class="ci-ui">Video encode</span>, <span class="ci-ui">Other</span>), <span class="ci-ui">Vendor</span>, <span class="ci-ui">Driver version</span>, <span class="ci-ui">Dedicated memory</span>,
-   <span class="ci-ui">Shared memory</span>, <span class="ci-ui">Temperature</span> and <span class="ci-ui">Power</span>. A device the operating system lists without utilization figures stays on the page
+   figures (for example `dxcore+pdh+kmt+nvml`), <span class="ci-ui">Utilization</span>, <span class="ci-ui">Temperature</span>, <span class="ci-ui">Power</span>, the
+   <span class="ci-ui">Dedicated memory</span> and <span class="ci-ui">Shared memory</span> bars with the full "used of total" values, a bar per engine (<span class="ci-ui">3D</span>, <span class="ci-ui">Compute</span>,
+   <span class="ci-ui">Copy</span>, <span class="ci-ui">Video decode</span>, <span class="ci-ui">Video encode</span>, <span class="ci-ui">Other</span>), <span class="ci-ui">Vendor</span> and <span class="ci-ui">Driver version</span>. A device the operating system lists without utilization figures stays on the page
    with <span class="ci-ui">No utilization data on this system</span>.
+
+With more than three devices, <span class="ci-ui">Sort devices</span> orders them by <span class="ci-ui">Busiest</span> (the default; the average of the last minute or of the
+range, so the order does not jump with every sample), <span class="ci-ui">Memory in use</span> or <span class="ci-ui">Name</span>. The first three are shown as cards; the others are
+listed under <span class="ci-ui">More devices</span> as compact rows with their kind, utilization, memory and trend, and open into the full card with a click.
 
 ### Where the figures come from {#gpu-sources}
 
@@ -226,8 +233,9 @@ Virtual adapters (Hyper-V, WSL, Docker bridges, VPN and tunnel adapters) are sho
 
 The NVIDIA driver library is matched to its adapter by PCI address (else by a name only one GPU has), so a GPU is never listed twice; an NVIDIA GPU
 without a display adapter (compute mode) is listed from the library alone. The Neural Engine of Apple silicon has no public utilization interface
-and is not listed. The same list is available as `GET /api/v1/admin/monitoring/resources/gpus` and `contextindex monitoring gpus` (with each device's average utilization over a window), and per device as the
-OpenTelemetry metrics `hw.gpu.*`.
+and is not listed. The same list is available as `GET /api/v1/admin/monitoring/resources/gpus` and `contextindex monitoring gpus` (with each device's average utilization over a window
+and its history key: `GET /api/v1/admin/monitoring/resources/history?metric=gpu.device.<key>.utilization_percent` and `…memory_used_percent` return the
+device's stored series), and per device as the OpenTelemetry metrics `hw.gpu.*`.
 
 <span class="ci-ui">Temperature and power appear where the driver reports them: the temperature as in Task Manager, the power only with the vendor's driver library (NVIDIA: installed with the driver).</span>
 Without any device the section shows <span class="ci-ui">No GPU metrics</span> with <span class="ci-ui">No GPU found.</span> or <span class="ci-ui">Unavailable: …</span> and the reason (for example with

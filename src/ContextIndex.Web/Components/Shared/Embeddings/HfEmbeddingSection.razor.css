@@ -15,6 +15,9 @@
 .ci-hfe-model-icon { flex: none; display: inline-flex; color: var(--ci-accent); margin-top: 2px; }
 .ci-hfe-model-body { flex: 1 1 320px; min-width: 0; }
 .ci-hfe-model-name { margin: 0; font-size: 14px; font-weight: 600; overflow-wrap: anywhere; }
+/* The dialog body of a wide dialog does not scroll (Components/UI/Dialog.razor.css): the search view and the repository view scroll here. */
+.ci-hfe-pane { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; margin: -16px -20px 0; padding: 16px 20px 20px; }
+@media (max-width: 899.98px) { .ci-hfe-pane { margin: -10px -12px 0; padding: 10px 12px 16px; } }
 .ci-hfe-search { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px; min-width: 0; }
 .ci-hfe-search ::deep .ci-field { flex: 1 1 260px; min-width: 0; }
 .ci-hfe-filters > summary { cursor: pointer; font-size: 13px; color: var(--ci-text-2); padding: 2px 0; }

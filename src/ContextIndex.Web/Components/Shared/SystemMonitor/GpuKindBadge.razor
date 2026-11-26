@@ -1,0 +1,26 @@
+@using ContextIndex.Modules.Monitoring.SystemResources
+@inject IStringLocalizer<SharedResource> L
+@* The kind of a GPU or NPU, always shown (device card and compact row): an NPU (AI accelerator), or a GPU that is integrated, discrete
+   or of unknown type (never guessed). *@
+@if (Gpu.Kind == GpuKinds.Npu || Gpu.DeviceType == GpuDeviceTypes.Npu)
+{
+    <Badge Tone="Tone.Violet" Title="@L["MonNpuHint"]" data-testid="gpu-kind" data-ui-id="@UiId">@L["MonGpuKindNpu"]</Badge>
+}
+else if (Gpu.DeviceType == GpuDeviceTypes.Integrated)
+{
+    <Badge Title="@L["MonGpuIntegratedHint"]" data-testid="gpu-kind" data-ui-id="@UiId">@L["MonGpuIntegrated"]</Badge>
+}
+else if (Gpu.DeviceType == GpuDeviceTypes.Discrete)
+{
+    <Badge Title="@L["MonGpuDiscreteHint"]" data-testid="gpu-kind" data-ui-id="@UiId">@L["MonGpuDiscrete"]</Badge>
+}
+else
+{
+    <Badge Variant="BadgeVariant.Outline" Title="@L["MonGpuKindUnknownHint"]" data-testid="gpu-kind" data-ui-id="@UiId">@L["MonGpuKindUnknown"]</Badge>
+}
+
+@code {
+    [Parameter, EditorRequired] public GpuMetrics Gpu { get; set; } = default!;
+    /// <summary>The catalog id of the badge (the card's and the compact row's).</summary>
+    [Parameter] public string UiId { get; set; } = "monitoring.system.gpu.card.kind";
+}

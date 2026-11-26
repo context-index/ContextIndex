@@ -355,9 +355,17 @@
         historyError = null;
         var ok = await TryAsync(async () =>
             history = await QueryAdminAsync((sp, _, ct) =>
-                sp.Get<ResourceHistoryService>().GetAsync(HistoryMetrics, selection.Query.Range, selection.Query.From, selection.Query.To, instance, ct)));
+                sp.Get<ResourceHistoryService>().GetAsync(HistoryMetricsFor(snapshot), selection.Query.Range, selection.Query.From, selection.Query.To, instance, ct)));
         if (!ok) historyError = L["ResourceHistoryLoadFailed"];
         else instance = history?.Instance;
+    }
+
+    /// <summary>The page's stored series plus every GPU and NPU's own utilization and memory (the per-device charts of the GPU section).</summary>
+    private static IReadOnlyList<string> HistoryMetricsFor(ResourceSnapshot? current)
+    {
+        if (current is not { Gpus.Count: > 0 }) return HistoryMetrics;
+        var keys = GpuDeviceHistory.Keys(current.Gpus).Values;
+        return [.. HistoryMetrics, .. keys.SelectMany(key => new[] { GpuDeviceHistory.Utilization(key), GpuDeviceHistory.Memory(key) })];
     }
 
     private IEnumerable<UsageWarning> Warnings(ResourceSnapshot s)
