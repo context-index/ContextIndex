@@ -35,7 +35,10 @@ public sealed class TranslationEntry
     /// <summary>Further fields, kept unchanged.</summary>
     public JsonObject Extra { get; init; } = [];
 
-    /// <summary>The status of a language: <c>current</c>, <c>stale</c> or <c>missing</c>.</summary>
+    /// <summary>
+    /// The status of a language: <c>current</c>, <c>stale</c> or <c>missing</c> (a pending translation: the language lacks the key, the UI shows
+    /// the English text until the pre-public translation pass, <see cref="PendingWork"/>).
+    /// </summary>
     public string StatusOf(string language) => Stale.ContainsKey(language) ? "stale" : Hashes.ContainsKey(language) ? "current" : "missing";
 }
 

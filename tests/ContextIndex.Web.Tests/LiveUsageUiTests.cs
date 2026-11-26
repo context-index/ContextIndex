@@ -462,6 +462,8 @@ public sealed class LiveUsageUiTests : IAsyncDisposable
         Assert.DoesNotContain(">Lu", text, StringComparison.Ordinal);
         Assert.DoesNotMatch(@"[>""](Run|Workers)[A-Z]", text);
         Assert.DoesNotContain("\"Lu", text, StringComparison.Ordinal);
+        // No key is shown raw (above, also for pending texts); the English texts below are gone once the language has its own.
+        PendingTranslations.SkipIfUiTextPending(language, "LuNotAvailable", "LuNotIndexing");
         if (language != "en")
         {
             Assert.DoesNotContain("Not available on this system", text, StringComparison.Ordinal);

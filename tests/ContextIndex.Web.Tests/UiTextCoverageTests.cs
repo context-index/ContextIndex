@@ -12,8 +12,9 @@ using ModelContextProtocol.Server;
 namespace ContextIndex.Web.Tests;
 
 /// <summary>
-/// UI texts that are looked up by an id at run time (run triggers, MCP tool names, usage channels) exist in every language, and
-/// hints that name another part of the UI use that part's real label.
+/// UI texts that are looked up by an id at run time (run triggers, MCP tool names, usage channels) exist in English and in every other
+/// language (where a missing one is a pending translation, see <see cref="PendingTranslations"/>), and hints that name another part of the
+/// UI use that part's real label.
 /// </summary>
 public sealed class UiTextCoverageTests : IAsyncDisposable
 {
@@ -37,14 +38,27 @@ public sealed class UiTextCoverageTests : IAsyncDisposable
                 code == UiLanguages.DefaultCode ? "SharedResource.resx" : $"SharedResource.{code}.resx"))
             .Root!.Elements("data").Select(e => (string)e.Attribute("name")!).ToHashSet(StringComparer.Ordinal);
 
+    /// <summary>
+    /// The keys exist in English; a key another language lacks is pending there (the UI shows the English text): reported, and a failure
+    /// in strict mode (<see cref="PendingTranslations"/>).
+    /// </summary>
+    private static void RequireKeys(string code, string what, IEnumerable<string> needed)
+    {
+        var list = needed.ToList();
+        var english = Keys(UiLanguages.DefaultCode);
+        Assert.All(list, key => Assert.True(english.Contains(key), $"{UiLanguages.DefaultCode}: {key} is missing"));
+        if (code == UiLanguages.DefaultCode) return;
+        var keys = Keys(code);
+        PendingTranslations.Report($"{code}: {what}", list.Where(key => !keys.Contains(key)));
+    }
+
     private void Use(string code) => CultureInfo.CurrentUICulture = CultureInfo.CurrentCulture = UiLanguages.FormattingCulture(code);
 
     [Theory]
     [MemberData(nameof(Languages))]
     public void Every_index_trigger_has_a_name_in_every_language(string code)
     {
-        var keys = Keys(code);
-        Assert.All(Enum.GetNames<IndexTrigger>(), name => Assert.True(keys.Contains("Trigger_" + name), $"{code}: Trigger_{name} is missing"));
+        RequireKeys(code, "index triggers", Enum.GetNames<IndexTrigger>().Select(name => "Trigger_" + name));
         Use(code);
         Assert.NotEqual(nameof(IndexTrigger.StorageMigration), MonitoringUi.TriggerName(L, nameof(IndexTrigger.StorageMigration)));
     }
@@ -54,8 +68,7 @@ public sealed class UiTextCoverageTests : IAsyncDisposable
     [MemberData(nameof(Languages))]
     public void Every_indexing_phase_has_a_name_in_every_language(string code)
     {
-        var keys = Keys(code);
-        Assert.All(IndexPhases.All, phase => Assert.True(keys.Contains("Phase_" + phase), $"{code}: Phase_{phase} is missing"));
+        RequireKeys(code, "indexing phases", IndexPhases.All.Select(phase => "Phase_" + phase));
         Use(code);
         var cut = context.Render<IndexProgressView>(p => p.Add(v => v.Progress, new IndexProgress
         {
@@ -74,8 +87,7 @@ public sealed class UiTextCoverageTests : IAsyncDisposable
             .Select(m => m.GetCustomAttribute<McpServerToolAttribute>()?.Name).OfType<string>().ToList();
         Assert.Contains("get_project_structure", tools);
         Assert.Contains("get_cross_project_map", tools);
-        var keys = Keys(code);
-        Assert.All(tools, tool => Assert.True(keys.Contains("Tool_" + tool), $"{code}: Tool_{tool} is missing"));
+        RequireKeys(code, "MCP tool texts", tools.Select(tool => "Tool_" + tool));
         Use(code);
         // Short: one line on the tool card, not the agent-facing description.
         Assert.All(tools, tool => Assert.InRange(L["Tool_" + tool].Value.Length, 10, 160));

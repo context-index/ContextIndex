@@ -11,6 +11,11 @@ namespace ContextIndex.IntegrationTests.OpenApi;
 /// and every page must be in the sidebar. A new or changed endpoint, or a changed text in <c>ApiDocs.&lt;code&gt;.resx</c>, therefore
 /// fails this test until the pages are regenerated.
 /// <para>
+/// Pending translations (<see cref="PendingTranslations"/>): the translated document shows the English text of a text without a
+/// translation, so a regenerated page of a language has those texts in English; a page that only English has yet is pending (the
+/// documentation site shows the English page), reported and a failure only with <c>CONTEXTINDEX_STRICT_TRANSLATIONS=1</c>.
+/// </para>
+/// <para>
 /// Generator: with the environment variable <c>CONTEXTINDEX_API_REFERENCE_OUT</c> set to a <c>website</c> directory (normally
 /// <c>website</c> of the repository), the test (re)writes the pages of every language there (<c>docs/http-api/reference</c> and
 /// <c>i18n/&lt;code&gt;/docusaurus-plugin-content-docs/current/http-api/reference</c>). Only the part between the markers is replaced;
@@ -35,6 +40,8 @@ public sealed class ApiReferencePagesTests(LocalizedOpenApiFixture fixture) : IC
         var website = Path.Combine(root!, "website");
         var output = Environment.GetEnvironmentVariable(OutputVariable) is { Length: > 0 } value ? value : null;
         var problems = new List<string>();
+        // A page that only English has is pending (the documentation site shows the English page in that language).
+        var pending = new List<string>();
         IReadOnlyList<ApiReferenceGenerator.Page> english = [];
 
         foreach (var code in UiLanguages.All.Select(l => l.Code))
@@ -63,7 +70,8 @@ public sealed class ApiReferencePagesTests(LocalizedOpenApiFixture fixture) : IC
                 var path = Path.Combine(directory, page.FileName);
                 if (!File.Exists(path))
                 {
-                    problems.Add($"missing page: {shown}/{page.FileName}");
+                    if (code == UiLanguages.DefaultCode) problems.Add($"missing page: {shown}/{page.FileName}");
+                    else pending.Add($"{shown}/{page.FileName}");
                     continue;
                 }
                 var actual = ApiReferenceGenerator.GeneratedPart(File.ReadAllText(path));
@@ -98,6 +106,7 @@ public sealed class ApiReferencePagesTests(LocalizedOpenApiFixture fixture) : IC
             "The API reference (website/docs/http-api/reference and its translations) does not match the OpenAPI document. Regenerate it: set "
             + $"{OutputVariable}={website} and run this test again, then review the diff and the introductions of new pages.\n"
             + string.Join('\n', problems));
+        PendingTranslations.Report("API reference pages", pending);
     }
 
     [Fact]
