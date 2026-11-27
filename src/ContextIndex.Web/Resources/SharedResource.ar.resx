@@ -2852,7 +2852,7 @@
   <data name="PluginInvalidSignatureWarning" xml:space="preserve"><value>عُدِّلت الملفات بعد أن وقّعها الناشر، لذا لا يمكن اعتماد الحزمة.</value></data>
   <data name="PluginPublisherLabel" xml:space="preserve"><value>الناشر</value></data>
   <data name="PluginFingerprintLabel" xml:space="preserve"><value>بصمة المفتاح</value></data>
-  <data name="PluginActiveVersion" xml:space="preserve"><value>الإصدار قيد التشغيل</value></data>
+  <data name="PluginActiveVersion" xml:space="preserve"><value>رقم الإصدار قيد التشغيل</value></data>
   <data name="PluginUpdateReplaces" xml:space="preserve"><value>يستمر تشغيل الإصدار {0} حتى يُعتمد هذا التحديث؛ ويؤدي الاعتماد إلى التبديل دون إعادة تشغيل.</value></data>
   <data name="PluginUninstall" xml:space="preserve"><value>إزالة</value></data>
   <data name="PluginUninstallNamed" xml:space="preserve"><value>إزالة المكوّن الإضافي {0}</value></data>
@@ -6622,7 +6622,7 @@
   <data name="DevicePoolVectorsDiffer" xml:space="preserve"><value>متجهات مختلفة</value></data>
   <data name="DevicePoolVectorsMatch" xml:space="preserve"><value>المتجهات نفسها</value></data>
   <data name="FreePluginTermsAccept" xml:space="preserve"><value>قرأت هذا وأريد المتابعة</value></data>
-  <data name="FreePluginTermsAccepted" xml:space="preserve"><value>قبِل {1} شروط المكوّنات الإضافية المجانية في {0} (الإصدار {2})</value></data>
+  <data name="FreePluginTermsAccepted" xml:space="preserve"><value>قبِل {1} شروط المكوّنات الإضافية المجانية في {0} (رقم الإصدار {2})</value></data>
   <data name="FreePluginTermsText" xml:space="preserve"><value>هذا المكوّن الإضافي مجاني اليوم، وقد يصبح مدفوعًا لاحقًا؛ ولا يمنح تنزيله الآن حقًا دائمًا في استخدامه إن أصبح مدفوعًا.</value></data>
   <data name="PluginCatalogCompatible" xml:space="preserve"><value>متوافق</value></data>
   <data name="PluginCatalogFree" xml:space="preserve"><value>مجاني</value></data>
@@ -6794,10 +6794,10 @@
   <data name="CloudStorePage" xml:space="preserve"><value>صفحة المتجر</value></data>
   <data name="CloudStoreRefresh" xml:space="preserve"><value>التحقق من الكتالوج</value></data>
   <data name="CloudStoreTitle" xml:space="preserve"><value>متجر السحابة</value></data>
-  <data name="CloudStoreVerified" xml:space="preserve"><value>الكتالوج {0} لإصدار ContextIndex {1}، وقد جرى التحقق منه بمفتاح ContextIndex Cloud في {2}.</value></data>
+  <data name="CloudStoreVerified" xml:space="preserve"><value>الكتالوج {0} لرقم الإصدار {1} من ContextIndex، وقد جرى التحقق منه بمفتاح ContextIndex Cloud في {2}.</value></data>
   <data name="CloudSyncLicenses" xml:space="preserve"><value>التحقق من التراخيص الآن</value></data>
   <data name="CloudSyncedToast" xml:space="preserve"><value>تم التحقق من التراخيص: ثُبِّت {0}، وجُدِّد {1}، ولم يتغير {2}، وفشل {3}.</value></data>
-  <data name="CloudTermsLink" xml:space="preserve"><value>{0} (الإصدار {1})</value></data>
+  <data name="CloudTermsLink" xml:space="preserve"><value>{0} (رقم الإصدار {1})</value></data>
   <data name="CloudTitle" xml:space="preserve"><value>ContextIndex Cloud</value></data>
   <data name="CloudTrialEmail" xml:space="preserve"><value>بريدك الإلكتروني</value></data>
   <data name="CloudTrialHardware" xml:space="preserve"><value>لا تُرسَل إلا قيم تجزئة أجهزة هذا الحاسوب (فترة تجريبية واحدة لكل حاسوب)، ولا تُرسَل قيم الأجهزة نفسها أبدًا.</value></data>
@@ -6820,7 +6820,7 @@
   <data name="Svc_CloudCatalogInvalid" xml:space="preserve"><value>تتعذّر قراءة كتالوج السحابة: {0}</value></data>
   <data name="Svc_CloudCatalogNoKeys" xml:space="preserve"><value>لم يُضبط أي مفتاح ترخيص لخدمة ContextIndex Cloud (ContextIndex:Commerce:LicenseKeys)، لذا يتعذّر التحقق من كتالوج السحابة.</value></data>
   <data name="Svc_CloudCatalogUntrusted" xml:space="preserve"><value>كتالوج السحابة غير موقَّع بمفتاح موثوق من ContextIndex Cloud: {0}</value></data>
-  <data name="Svc_CloudCatalogWrongVersion" xml:space="preserve"><value>كتالوج السحابة مخصص لإصدار ContextIndex {0}، لا لهذا الإصدار {1}.</value></data>
+  <data name="Svc_CloudCatalogWrongVersion" xml:space="preserve"><value>كتالوج السحابة مخصص لرقم الإصدار {0} من ContextIndex، لا لرقم الإصدار الحالي {1}.</value></data>
   <data name="Svc_CloudDisabled" xml:space="preserve"><value>خدمة ContextIndex Cloud متوقفة على هذا الخادم (ContextIndex:Commerce:Enabled).</value></data>
   <data name="Svc_CloudEmailDomainBlocked" xml:space="preserve"><value>الفترات التجريبية غير متاحة لعناوين البريد الإلكتروني المؤقتة.</value></data>
   <data name="Svc_CloudFreeLicenseOwned" xml:space="preserve"><value>الترخيص المجاني لهذا التثبيت يخص حسابًا آخر في ContextIndex Cloud: اربط هذا التثبيت بذلك الحساب أو أدخل بريده الإلكتروني.</value></data>
@@ -6838,12 +6838,12 @@
   <data name="Svc_CloudNotLinked" xml:space="preserve"><value>هذا التثبيت غير مرتبط بحساب في ContextIndex Cloud؛ اربطه أولًا.</value></data>
   <data name="Svc_CloudPersonalUnavailable" xml:space="preserve"><value>لا يقدّم {0} ترخيص Personal مجانيًا.</value></data>
   <data name="Svc_CloudPluginBecamePaid" xml:space="preserve"><value>لم يعد {0} يقدّم ترخيص Personal مجانيًا. يستمر الترخيص الحالي حتى انتهاء صلاحيته.</value></data>
-  <data name="Svc_CloudPluginNotListed" xml:space="preserve"><value>لا يتضمن كتالوج السحابة مكوّنًا إضافيًا باسم '{0}' لإصدار ContextIndex {1}؛ تحقّق من الكتالوج أولًا.</value></data>
+  <data name="Svc_CloudPluginNotListed" xml:space="preserve"><value>لا يتضمن كتالوج السحابة مكوّنًا إضافيًا باسم '{0}' لرقم الإصدار {1} من ContextIndex؛ تحقّق من الكتالوج أولًا.</value></data>
   <data name="Svc_CloudReconfirmRequired" xml:space="preserve"><value>أكِّد مجددًا أنك تستخدم {0} لأغراض غير تجارية فقط (مرة كل عام، وفق شروط الترخيص {1}).</value></data>
   <data name="Svc_CloudRefused" xml:space="preserve"><value>رفضت خدمة ContextIndex Cloud على {0} الطلب ({1}): {2}</value></data>
   <data name="Svc_CloudSeatEmailMissing" xml:space="preserve"><value>عيِّن البريد الإلكتروني للترخيص (البريد الإلكتروني لحساب في هذا التثبيت) حتى يمكن تفعيل المقعد.</value></data>
-  <data name="Svc_CloudTermsOutdated" xml:space="preserve"><value>تغيّرت شروط الترخيص (الإصدار {0})؛ اقرأها وأكِّدها مجددًا.</value></data>
-  <data name="Svc_CloudTermsVersionRequired" xml:space="preserve"><value>اقرأ شروط الترخيص وأكِّدها (إصدار الشروط التي عُرضت مفقود).</value></data>
+  <data name="Svc_CloudTermsOutdated" xml:space="preserve"><value>تغيّرت شروط الترخيص (رقم الإصدار {0})؛ اقرأها وأكِّدها مجددًا.</value></data>
+  <data name="Svc_CloudTermsVersionRequired" xml:space="preserve"><value>اقرأ شروط الترخيص وأكِّدها (رقم إصدار الشروط التي عُرضت مفقود).</value></data>
   <data name="Svc_CloudTokenRejected" xml:space="preserve"><value>لم تعد خدمة ContextIndex Cloud تقبل ربط هذا التثبيت (أُلغي أو انتهت صلاحيته)؛ اربطه مجددًا.</value></data>
   <data name="Svc_CloudTokenUnreadable" xml:space="preserve"><value>لم تعد قراءة الربط المخزَّن بخدمة ContextIndex Cloud ممكنة (تغيّرت مفاتيح التشفير)؛ اربط هذا التثبيت مجددًا.</value></data>
   <data name="Svc_CloudTrialAlreadyUsed" xml:space="preserve"><value>سبق أن حصل هذا الحاسوب أو هذا الحساب أو هذا التثبيت على فترة تجريبية لـ {0}.</value></data>
