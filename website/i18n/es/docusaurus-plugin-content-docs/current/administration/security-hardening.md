@@ -1,6 +1,6 @@
 ---
 title: Refuerzo de la seguridad
-description: Lista de comprobación para ejecutar ContextIndex como servidor de equipo - TLS y proxies, inicio de sesión, orígenes, roles de base de datos con privilegios mínimos, secretos y el anillo de claves, conexiones salientes, plugins, supervisión y auditoría.
+description: Lista de comprobación para ejecutar ContextIndex como servidor de equipo – TLS y proxies, inicio de sesión, orígenes, roles de base de datos con privilegios mínimos, secretos y el anillo de claves, conexiones salientes, plugins, supervisión y auditoría.
 ---
 
 ContextIndex es seguro de forma predeterminada en un único equipo: en modo local solo escucha en `127.0.0.1`, no establece conexiones salientes salvo que

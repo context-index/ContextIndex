@@ -19,8 +19,8 @@ toc_max_heading_level: 2
 | [`GET /api/v1/search`](#get-search) | Υβριδική αναζήτηση, αναζήτηση λέξεων-κλειδιών ή σημασιολογική αναζήτηση σε ένα, σε πολλά (project=a&project=b) ή σε όλα τα προσβάσιμα έργα. | Ανάγνωση |
 | [`GET /api/v1/documents/{id}`](#get-documents-id) | Ανάγνωση εγγράφου (σελιδοποίηση ανά εύρος γραμμών). | Ανάγνωση |
 | [`GET /api/v1/projects/{projectId}/document`](#get-projects-projectid-document) | Ανάγνωση εγγράφου βάσει έργου και διαδρομής. | Ανάγνωση |
-| [`GET /api/v1/documents/{id}/json`](#get-documents-id-json) | Read one value of an indexed JSON document by JSON Pointer (read-only). | Ανάγνωση |
-| [`GET /api/v1/projects/{projectId}/document/json`](#get-projects-projectid-document-json) | Read one value of an indexed JSON document by project, path and JSON Pointer (read-only). | Ανάγνωση |
+| [`GET /api/v1/documents/{id}/json`](#get-documents-id-json) | Ανάγνωση μίας τιμής ενός ευρετηριασμένου εγγράφου JSON με JSON Pointer (μόνο ανάγνωση). | Ανάγνωση |
+| [`GET /api/v1/projects/{projectId}/document/json`](#get-projects-projectid-document-json) | Ανάγνωση μίας τιμής ενός ευρετηριασμένου εγγράφου JSON με βάση το έργο, τη διαδρομή και το JSON Pointer (μόνο ανάγνωση). | Ανάγνωση |
 | [`GET /api/v1/projects/{projectId}/documents`](#get-projects-projectid-documents) | Λίστα των ευρετηριασμένων εγγράφων ενός έργου. | Ανάγνωση |
 | [`GET /api/v1/projects/{projectId}/hierarchy`](#get-projects-projectid-hierarchy) | Ιεραρχία τεκμηρίωσης με εντοπισμό γονικών στοιχείων που λείπουν ή είναι αμφίσημα. | Ανάγνωση |
 | [`GET /api/v1/entities`](#get-entities) | Εύρεση οντοτήτων κατά όνομα και είδος. | Ανάγνωση |
@@ -162,9 +162,9 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 
 ## `GET /api/v1/documents/{id}/json` {#get-documents-id-json}
 
-Read one value of an indexed JSON document by JSON Pointer (read-only).
+Ανάγνωση μίας τιμής ενός ευρετηριασμένου εγγράφου JSON με JSON Pointer (μόνο ανάγνωση).
 
-The value at the pointer (for example /cases/12/result; empty for the whole document) exactly as indexed, with its type, line range, size, value hash and the pointers of its first members or elements, read from the index as a stream: large JSON files are never loaded at once. Found is false with an error when the pointer does not exist.
+Η τιμή στον δείκτη (για παράδειγμα /cases/12/result· κενό για ολόκληρο το έγγραφο) ακριβώς όπως ευρετηριάστηκε, με τον τύπο της, το εύρος γραμμών, το μέγεθος, το hash της τιμής και τους δείκτες των πρώτων μελών ή στοιχείων της, όπως διαβάζεται από το ευρετήριο ως ροή: τα μεγάλα αρχεία JSON δεν φορτώνονται ποτέ ολόκληρα. Το found είναι false με σφάλμα όταν ο δείκτης δεν υπάρχει.
 
 | | |
 |---|---|
@@ -176,10 +176,10 @@ The value at the pointer (for example /cases/12/result; empty for the whole docu
 
 | Όνομα | Θέση | Τύπος | Υποχρεωτικό | Προεπιλογή | Περιγραφή |
 |---|---|---|---|---|---|
-| `id` | διαδρομή | ακέραιος (int64) | ναι |  | Document id of an indexed JSON document (documentId in search results).<br/>Εύρος: 1 έως το όριο του διακομιστή. |
-| `pointer` | ερώτημα | συμβολοσειρά | όχι | `` | JSON Pointer (RFC 6901) of the value: /cases/12/result; ~1 is a slash and ~0 a tilde in a key. Empty for the whole document. |
-| `maxCharacters` | ερώτημα | ακέραιος (int32) | όχι | `20000` | Characters of the value's JSON text to return at most (default 20000, at most 200000); longer values are truncated.<br/>Εύρος: 100 έως 200000. |
-| `maxChildren` | ερώτημα | ακέραιος (int32) | όχι | `50` | Pointers of the value's first members or elements to list (default 50, at most 500).<br/>Εύρος: 0 έως 500. |
+| `id` | διαδρομή | ακέραιος (int64) | ναι |  | Αναγνωριστικό ενός ευρετηριασμένου εγγράφου JSON (documentId στα αποτελέσματα αναζήτησης).<br/>Εύρος: 1 έως το όριο του διακομιστή. |
+| `pointer` | ερώτημα | συμβολοσειρά | όχι | `` | JSON Pointer (RFC 6901) της τιμής: /cases/12/result· σε ένα κλειδί, το ~1 είναι κάθετος και το ~0 περισπωμένη (tilde). Κενό για ολόκληρο το έγγραφο. |
+| `maxCharacters` | ερώτημα | ακέραιος (int32) | όχι | `20000` | Μέγιστος αριθμός χαρακτήρων του κειμένου JSON της τιμής που επιστρέφονται (προεπιλογή 20000, το πολύ 200000)· οι μεγαλύτερες τιμές περικόπτονται.<br/>Εύρος: 100 έως 200000. |
+| `maxChildren` | ερώτημα | ακέραιος (int32) | όχι | `50` | Πόσοι δείκτες των πρώτων μελών ή στοιχείων της τιμής θα παρατεθούν (προεπιλογή 50, το πολύ 500).<br/>Εύρος: 0 έως 500. |
 
 **Αποκρίσεις**
 
@@ -201,7 +201,7 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 
 ## `GET /api/v1/projects/{projectId}/document/json` {#get-projects-projectid-document-json}
 
-Read one value of an indexed JSON document by project, path and JSON Pointer (read-only).
+Ανάγνωση μίας τιμής ενός ευρετηριασμένου εγγράφου JSON με βάση το έργο, τη διαδρομή και το JSON Pointer (μόνο ανάγνωση).
 
 | | |
 |---|---|
@@ -214,10 +214,10 @@ Read one value of an indexed JSON document by project, path and JSON Pointer (re
 | Όνομα | Θέση | Τύπος | Υποχρεωτικό | Προεπιλογή | Περιγραφή |
 |---|---|---|---|---|---|
 | `projectId` | διαδρομή | συμβολοσειρά | ναι |  | Αναγνωριστικό έργου (slug με πεζά, το id που εμφανίζεται στα Έργα). |
-| `path` | ερώτημα | συμβολοσειρά | ναι |  | Path of an indexed JSON document: source/relative/path or relative/path within the project. |
-| `pointer` | ερώτημα | συμβολοσειρά | όχι | `` | JSON Pointer (RFC 6901) of the value: /cases/12/result; ~1 is a slash and ~0 a tilde in a key. Empty for the whole document. |
-| `maxCharacters` | ερώτημα | ακέραιος (int32) | όχι | `20000` | Characters of the value's JSON text to return at most (default 20000, at most 200000); longer values are truncated.<br/>Εύρος: 100 έως 200000. |
-| `maxChildren` | ερώτημα | ακέραιος (int32) | όχι | `50` | Pointers of the value's first members or elements to list (default 50, at most 500).<br/>Εύρος: 0 έως 500. |
+| `path` | ερώτημα | συμβολοσειρά | ναι |  | Διαδρομή ενός ευρετηριασμένου εγγράφου JSON: source/relative/path ή relative/path μέσα στο έργο. |
+| `pointer` | ερώτημα | συμβολοσειρά | όχι | `` | JSON Pointer (RFC 6901) της τιμής: /cases/12/result· σε ένα κλειδί, το ~1 είναι κάθετος και το ~0 περισπωμένη (tilde). Κενό για ολόκληρο το έγγραφο. |
+| `maxCharacters` | ερώτημα | ακέραιος (int32) | όχι | `20000` | Μέγιστος αριθμός χαρακτήρων του κειμένου JSON της τιμής που επιστρέφονται (προεπιλογή 20000, το πολύ 200000)· οι μεγαλύτερες τιμές περικόπτονται.<br/>Εύρος: 100 έως 200000. |
+| `maxChildren` | ερώτημα | ακέραιος (int32) | όχι | `50` | Πόσοι δείκτες των πρώτων μελών ή στοιχείων της τιμής θα παρατεθούν (προεπιλογή 50, το πολύ 500).<br/>Εύρος: 0 έως 500. |
 
 **Αποκρίσεις**
 

@@ -2860,14 +2860,14 @@
   <data name="PluginUninstalled" xml:space="preserve"><value>أُزيل {0} دون إعادة تشغيل.</value></data>
   <data name="PluginUninstalledRestart" xml:space="preserve"><value>أُزيل {0}، لكنه يقدّم خدمات فيبقى نشطًا حتى إعادة تشغيل ContextIndex.</value></data>
   <data name="ExtensionPointsTitle" xml:space="preserve"><value>نقاط التوسعة</value></data>
-  <data name="ExtensionPointsHint" xml:space="preserve"><value>يمكن للإضافات أن تستبدل هذه الأجزاء من ContextIndex أو توسّعها. لا يتغير شيء حتى تختار مساهمة، ومن دون ترخيص صالح يبقى السلوك المدمج كما هو.</value></data>
-  <data name="ExtensionPointsMcpWarning" xml:space="preserve"><value>أدوات MCP الخاصة بالإضافات مفعّلة. الأدوات التي تغيّر البيانات متاحة فقط لمفاتيح API والرموز التي تملك النطاق mcp:write، ويُسجَّل كل استدعاء في سجل التدقيق.</value></data>
-  <data name="ExtensionPointsMcpConfirm" xml:space="preserve"><value>هل تريد تفعيل أدوات MCP لهذه الإضافة؟ سيتمكن وكلاء البرمجة الذين يملكون مفتاحًا أو رمزًا بالنطاق mcp:write من تغيير البيانات عبرها.</value></data>
+  <data name="ExtensionPointsHint" xml:space="preserve"><value>يمكن للمكوّنات الإضافية أن تستبدل هذه الأجزاء من ContextIndex أو توسّعها. لا يتغير شيء حتى تختار مساهمة، ومن دون ترخيص صالح يبقى السلوك المدمج كما هو.</value></data>
+  <data name="ExtensionPointsMcpWarning" xml:space="preserve"><value>أدوات MCP في المكوّنات الإضافية مفعّلة. الأدوات التي تغيّر البيانات متاحة فقط لمفاتيح API والرموز التي تملك النطاق mcp:write، ويُسجَّل كل استدعاء في سجل التدقيق.</value></data>
+  <data name="ExtensionPointsMcpConfirm" xml:space="preserve"><value>هل تريد تفعيل أدوات MCP لهذا المكوّن الإضافي؟ سيتمكن وكلاء البرمجة الذين يملكون مفتاحًا أو رمزًا بالنطاق mcp:write من تغيير البيانات عبره.</value></data>
   <data name="ExtensionPointColumn" xml:space="preserve"><value>نقطة التوسعة</value></data>
   <data name="ExtensionPointInUse" xml:space="preserve"><value>قيد الاستخدام</value></data>
   <data name="ExtensionPointSelection" xml:space="preserve"><value>الاختيار</value></data>
   <data name="ExtensionPointBuiltIn" xml:space="preserve"><value>مدمج</value></data>
-  <data name="ExtensionPointNoContributions" xml:space="preserve"><value>لا توجد إضافة نشطة تساهم فيها.</value></data>
+  <data name="ExtensionPointNoContributions" xml:space="preserve"><value>لا يوجد مكوّن إضافي نشط يساهم فيها.</value></data>
   <data name="ExtensionPointLicenceProblem" xml:space="preserve"><value>لا يُستخدم {0}: {1}</value></data>
   <data name="ExtensionPointEnable" xml:space="preserve"><value>تفعيل</value></data>
   <data name="ExtensionPointSaved" xml:space="preserve"><value>حُفظ الاختيار.</value></data>
@@ -2882,9 +2882,9 @@
   <data name="ExtensionPoint_project-partitioning" xml:space="preserve"><value>تقسيم المستودع الأحادي</value></data>
   <data name="ExtensionPoint_feature-map" xml:space="preserve"><value>خريطة ميزات المشروع</value></data>
   <data name="ExtensionPoint_savings-report" xml:space="preserve"><value>تقرير التوفير</value></data>
-  <data name="PluginCatalogTitle" xml:space="preserve"><value>دليل الإضافات</value></data>
+  <data name="PluginCatalogTitle" xml:space="preserve"><value>دليل المكوّنات الإضافية</value></data>
   <data name="PluginCatalogRefresh" xml:space="preserve"><value>تحقق من الدليل</value></data>
-  <data name="PluginCatalogEnable" xml:space="preserve"><value>استخدام دليل الإضافات</value></data>
+  <data name="PluginCatalogEnable" xml:space="preserve"><value>استخدام دليل المكوّنات الإضافية</value></data>
   <data name="PluginCatalogUrl" xml:space="preserve"><value>عنوان الدليل (https)</value></data>
   <data name="PluginCatalogVerified" xml:space="preserve"><value>موقّع من {0}، وجرى التحقق منه في {1}.</value></data>
   <data name="PluginCatalogCapabilities" xml:space="preserve"><value>القدرات</value></data>
@@ -2893,7 +2893,7 @@
   <data name="PluginCatalogDetails" xml:space="preserve"><value>التفاصيل</value></data>
   <data name="PluginCatalogSaved" xml:space="preserve"><value>حُفظت إعدادات الدليل.</value></data>
   <data name="FeatureMapTitle" xml:space="preserve"><value>خريطة الميزات</value></data>
-  <data name="FeatureMapUnavailable" xml:space="preserve"><value>لا تتوفر خريطة ميزات: يلزم اختيار إضافة feature-map من الإدارة ← الإضافات.</value></data>
+  <data name="FeatureMapUnavailable" xml:space="preserve"><value>لا تتوفر خريطة ميزات: يلزم اختيار مكوّن إضافي من نوع feature-map من الإدارة ← المكوّنات الإضافية.</value></data>
   <data name="FeatureMapSearch" xml:space="preserve"><value>البحث في الميزات</value></data>
   <data name="FeatureMapKind_feature" xml:space="preserve"><value>ميزة</value></data>
   <data name="FeatureMapKind_structure" xml:space="preserve"><value>البنية</value></data>
@@ -5902,8 +5902,8 @@
   <data name="EmbHwSessionsNoGpu" xml:space="preserve"><value>لا يمكن استخدام أي وحدة GPU هنا: تتشارك خيوط وحدة المعالجة المركزية جلسة واحدة.</value></data>
   <data name="EmbHwSessionsSaved" xml:space="preserve"><value>تم الحفظ: يُعاد تحميل النماذج المحمّلة عند استدعائها التالي.</value></data>
   <data name="EmbHwConsistencySaved" xml:space="preserve"><value>تم الحفظ: يسري عند تحميل النموذج في المرة التالية.</value></data>
-  <data name="EmbHwPlacement" xml:space="preserve"><value>إضافات توزيع النماذج</value></data>
-  <data name="EmbHwPlacementHint" xml:space="preserve"><value>تستطيع الإضافات ذات قدرة embedding-placement تشغيل نموذج الملف التعريفي على عدة وحدات GPU في آن واحد. وعند غياب ترخيص صالح أو إخفاق الإضافة يُستخدَم التوزيع التلقائي المدمج (مع تسجيل ذلك في سجل التدقيق). ويجب أن تنتج كل وحدة GPU متجهات فضاء المتجهات نفسها قبل أن تتلقى أي عمل.</value></data>
+  <data name="EmbHwPlacement" xml:space="preserve"><value>مكوّنات إضافية لتوزيع النماذج</value></data>
+  <data name="EmbHwPlacementHint" xml:space="preserve"><value>تستطيع المكوّنات الإضافية ذات قدرة embedding-placement تشغيل نموذج الملف التعريفي على عدة وحدات GPU في آن واحد. وعند غياب ترخيص صالح أو إخفاق المكوّن الإضافي يُستخدَم التوزيع التلقائي المدمج (مع تسجيل ذلك في سجل التدقيق). ويجب أن تنتج كل وحدة GPU متجهات فضاء المتجهات نفسها قبل أن تتلقى أي عمل.</value></data>
   <data name="EmbHwPlacementFor" xml:space="preserve"><value>توزيع {0}</value></data>
   <data name="EmbHwPlacementSaved" xml:space="preserve"><value>تم حفظ التوزيع: يسري عند تحميل النموذج في المرة التالية.</value></data>
   <data name="EmbHwDeviceCpu" xml:space="preserve"><value>وحدة المعالجة المركزية</value></data>
@@ -5948,7 +5948,7 @@
   <data name="EmbHwDecided" xml:space="preserve"><value>حُفظ القرار.</value></data>
   <data name="EmbHwCheckedOk" xml:space="preserve"><value>فُحص في {0}: المتجهات متطابقة</value></data>
   <data name="EmbHwCheckedDiffers" xml:space="preserve"><value>فُحص في {0}: المتجهات مختلفة</value></data>
-  <data name="EmbHwDrifted" xml:space="preserve"><value>التضمين متوقف مؤقتًا: صار {0} ينتج متجهات تختلف عن متجهات هذا الفضاء ({1}). أعد التضمين عليه أو اختر سياسة بديل أخرى.</value></data>
+  <data name="EmbHwDrifted" xml:space="preserve"><value>التضمين متوقف مؤقتًا: صار {0} ينتج متجهات تختلف عن المتجهات التي يحويها فضاء المتجهات هذا ({1}). أعد التضمين عليه أو اختر سياسة بديل أخرى.</value></data>
   <data name="EmbHwDecisionTitle" xml:space="preserve"><value>الجهاز الذي أنشأ هذه المتجهات غير متاح على هذا الجهاز</value></data>
   <data name="EmbHwDecisionMachine" xml:space="preserve"><value>أنشأ {0} هذه المتجهات على جهاز آخر.</value></data>
   <data name="EmbHwDecisionDeviceGone" xml:space="preserve"><value>أنشأ {0} هذه المتجهات، وهو غائب منذ {1}.</value></data>
@@ -5971,7 +5971,7 @@
   <data name="EmbHwSpaceNextCheck" xml:space="preserve"><value>الفحص الدوري التالي</value></data>
   <data name="EmbHwSpaceThreshold" xml:space="preserve"><value>العتبة</value></data>
   <data name="EmbHwSpacePolicy" xml:space="preserve"><value>سياسة البديل</value></data>
-  <data name="EmbHwSpacePolicyOwn" xml:space="preserve"><value>{0} (مختارة لهذا الفضاء)</value></data>
+  <data name="EmbHwSpacePolicyOwn" xml:space="preserve"><value>{0} (مختارة لفضاء المتجهات هذا)</value></data>
   <data name="EmbHwSpaceCheckOff" xml:space="preserve"><value>متوقف</value></data>
   <data name="EmbHwSpaceNotMeasured" xml:space="preserve"><value>لم يُقَس بعد</value></data>
   <data name="EmbHwSpaceDevices" xml:space="preserve"><value>كل جهاز قورن بهذه المتجهات</value></data>
@@ -5995,7 +5995,7 @@
   <data name="LuUnloadedDriverChanged" xml:space="preserve"><value>أُلغي تحميله لتغيُّر برنامج تشغيل وحدة GPU، ويعيد فحص متجهاته عند تحميله</value></data>
   <data name="NtfType_embedding_vectors_drifted" xml:space="preserve"><value>تغيُّر المتجهات على جهاز (اتساق المتجهات)</value></data>
   <data name="NtfTitle_embedding_vectors_drifted" xml:space="preserve"><value>متجهات مختلفة على {1} لملف التعريف "{0}"</value></data>
-  <data name="NtfBody_embedding_vectors_drifted" xml:space="preserve"><value>صار {1} ينتج متجهات تختلف عن متجهات الفضاء (أدنى تشابه جيب التمام {2})، فطُبِّقت سياسة البديل، ولا تُخلط المتجهات أبدًا. أعد التضمين على هذا الجهاز من تبويب العتاد للمتابعة عليه.</value></data>
+  <data name="NtfBody_embedding_vectors_drifted" xml:space="preserve"><value>صار {1} ينتج متجهات تختلف عن متجهات فضاء المتجهات (أدنى تشابه جيب التمام {2})، فطُبِّقت سياسة البديل، ولا تُخلط المتجهات أبدًا. أعد التضمين على هذا الجهاز من تبويب العتاد للمتابعة عليه.</value></data>
   <data name="NtfType_embedding_decision_needed" xml:space="preserve"><value>فضاء المتجهات يحتاج إلى قرار</value></data>
   <data name="NtfTitle_embedding_decision_needed" xml:space="preserve"><value>الجهاز الذي أنشأ متجهات "{0}" غير متاح</value></data>
   <data name="NtfBody_embedding_decision_needed" xml:space="preserve"><value>أنشأ {1} هذه المتجهات، وهو غير متاح على هذا الجهاز. اتخذ القرار في تبويب العتاد: إعادة التضمين هنا (تُحفظ المتجهات القديمة مدة 30 يومًا)، أو المتابعة مع الوسم، أو مواصلة الانتظار.</value></data>
@@ -6011,7 +6011,7 @@
   <data name="Svc_EmbeddingFallbackPolicyInvalid" xml:space="preserve"><value>اختر "pause" أو "continue-mark" أو "switch-space" (الفارغ يعني pause).</value></data>
   <data name="Svc_EmbeddingConsistencyThresholdRange" xml:space="preserve"><value>يجب أن تكون عتبة الاتساق بين 0.9 و0.999999 (الفارغ يعني 0.999).</value></data>
   <data name="Svc_EmbeddingSessionsRange" xml:space="preserve"><value>يجب أن يكون عدد الجلسات لكل وحدة GPU بين 1 و4 (الفارغ يعني تلقائي).</value></data>
-  <data name="Svc_EmbeddingPlacementStrategyUnknown" xml:space="preserve"><value>لا توفر أي إضافة نشطة استراتيجية التوزيع '{0}'.</value></data>
+  <data name="Svc_EmbeddingPlacementStrategyUnknown" xml:space="preserve"><value>لا يوفر أي مكوّن إضافي نشط استراتيجية التوزيع '{0}'.</value></data>
   <data name="Svc_EmbeddingPlacementSettingsInvalid" xml:space="preserve"><value>إعدادات استراتيجية التوزيع غير صالحة: {0}</value></data>
   <data name="Svc_EmbeddingVectorSpaceDeviceInvalid" xml:space="preserve"><value>اختر "cpu" أو "gpu:&lt;id&gt;" لوحدة GPU قادرة على تشغيل هذا النموذج الآن.</value></data>
   <data name="EmbHwIdle" xml:space="preserve"><value>إلغاء التحميل عند الخمول</value></data>
@@ -6137,7 +6137,7 @@
   <data name="NtfType_plugin_license_problem" xml:space="preserve"><value>مشكلة في ترخيص مكوّن إضافي</value></data>
   <data name="NtfTitle_plugin_license_problem" xml:space="preserve"><value>مشكلة في ترخيص {0}: {1}</value></data>
   <data name="NtfBody_plugin_license_problem" xml:space="preserve"><value>{2} قد تكون الوظائف المرخَّصة معطَّلة، ويُحتفظ بالبيانات الموجودة.</value></data>
-  <data name="PluginActivationInternetRequired" xml:space="preserve"><value>يتطلب تثبيت هذه الإضافة وتفعيلها اتصالًا بالإنترنت لإتمام التفعيل، ولا يمكن المطالبة بالمقاعد المحجوزة إلا عبر الإنترنت.</value></data>
+  <data name="PluginActivationInternetRequired" xml:space="preserve"><value>يتطلب تثبيت هذا المكوّن الإضافي وتفعيله اتصالًا بالإنترنت لإتمام التفعيل، ولا يمكن المطالبة بالمقاعد المحجوزة إلا عبر الإنترنت.</value></data>
   <data name="PluginLicenseState_hardware-changed" xml:space="preserve"><value>تغيَّرت الأجهزة</value></data>
   <data name="PluginSeatHardware" xml:space="preserve"><value>الربط بالأجهزة: يجب أن يتطابق {0} من المكوّنات المرتبطة · هذا الجهاز: {1}</value></data>
   <data name="PluginSeatHardwareContainer" xml:space="preserve"><value>حاوية: احفظ مجلد البيانات على وحدة تخزين دائمة</value></data>
@@ -6156,7 +6156,7 @@
   <data name="Svc_LicenseOfflineNotInLicense" xml:space="preserve"><value>لا يسمح الترخيص {0} إلا بالتفعيل عبر الإنترنت، ويتطلب التفعيل دون اتصال ترخيصًا أصدره الناشر للاستخدام دون اتصال.</value></data>
   <data name="Svc_LicenseReservedSeatOnlineOnly" xml:space="preserve"><value>لا يمكن المطالبة بالمقاعد المحجوزة إلا عبر الإنترنت: فعِّل المقعد {0} عبر الإنترنت (يتطلب ذلك اتصالًا بالإنترنت).</value></data>
   <data name="Svc_LicenseNoService" xml:space="preserve"><value>لا يذكر الترخيص {0} أي خدمة ترخيص، لذا لا يمكن تفعيل أي مقعد عبر الإنترنت. اطلب من الناشر ترخيصًا يدعم التفعيل عبر الإنترنت.</value></data>
-  <data name="Svc_LicenseServiceUnreachable" xml:space="preserve"><value>لا يوجد اتصال بخدمة الترخيص {0}. يتطلب تثبيت هذه الإضافة وتفعيلها اتصالًا بالإنترنت: صِل هذا الخادم بالإنترنت ثم حاول مرة أخرى.</value></data>
+  <data name="Svc_LicenseServiceUnreachable" xml:space="preserve"><value>لا يوجد اتصال بخدمة الترخيص {0}. يتطلب تثبيت هذا المكوّن الإضافي وتفعيله اتصالًا بالإنترنت: صِل هذا الخادم بالإنترنت ثم حاول مرة أخرى.</value></data>
   <data name="Svc_LicenseServiceUnavailable" xml:space="preserve"><value>خدمة الترخيص {0} غير متاحة حاليًا ({1})؛ حاول مرة أخرى لاحقًا.</value></data>
   <data name="Svc_LicenseServiceRefused" xml:space="preserve"><value>رفضت خدمة الترخيص {0} التفعيل ({1}): {2}</value></data>
   <data name="Svc_LicenseServiceSeatUnavailable" xml:space="preserve"><value>جميع مقاعد الترخيص {0} مستخدمة: حرِّر مقعدًا في تثبيت آخر أو اشترِ مقاعد إضافية.</value></data>
@@ -6220,7 +6220,7 @@
   <data name="EmbeddingSessionsMin" xml:space="preserve"><value>الحد الأدنى في الوضع التلقائي</value></data>
   <data name="EmbeddingSessionsMax" xml:space="preserve"><value>الحد الأقصى في الوضع التلقائي</value></data>
   <data name="EmbeddingScheduler" xml:space="preserve"><value>مجدول التضمين</value></data>
-  <data name="EmbeddingSchedulerHint" xml:space="preserve"><value>يوزّع core.default الدفعات على الجلسات. وتأتي إضافة محرك الفهرسة المرخّصة (عدة معالجات رسوميات) بمجدولها الخاص، وبدونها يُستخدم المجدول المدمج.</value></data>
+  <data name="EmbeddingSchedulerHint" xml:space="preserve"><value>يوزّع core.default الدفعات على الجلسات. ويأتي المكوّن الإضافي المرخّص لمحرك الفهرسة (عدة معالجات رسوميات) بمجدوله الخاص، ودونه يُستخدم المجدول المدمج.</value></data>
   <data name="VectorIndexDeferredBuild" xml:space="preserve"><value>بناء فهرس المتجهات في PostgreSQL بعد التحميل المجمّع</value></data>
   <data name="VectorIndexDeferredBuildHint" xml:space="preserve"><value>يبني التحميل الأول الكبير الفهرس التقريبي (HNSW) مرة واحدة في النهاية، وهذا أسرع بكثير. وإلى أن يتوفر يكون البحث الدلالي دقيقًا: صحيحًا لكنه أبطأ في المشاريع الكبيرة، ويعرض التشغيل «بناء فهرس المتجهات». وتُحدِّث المتجهات اللاحقة الفهرس.</value></data>
   <data name="VectorIndexDeferMinVectors" xml:space="preserve"><value>التأجيل ابتداءً من (متجهات جديدة)</value></data>
@@ -6234,7 +6234,7 @@
   <data name="EmbeddingSkipFolders" xml:space="preserve"><value>أسماء المجلدات بلا متجهات</value></data>
   <data name="EmbeddingSkipFoldersHint" xml:space="preserve"><value>اسم مجلد واحد في كل سطر، على أي عمق، مطابقًا تمامًا (مع مراعاة حالة الأحرف).</value></data>
   <data name="Svc_SettingsEmbeddingSessionsOrder" xml:space="preserve"><value>يجب ألا يتجاوز الحد الأدنى لجلسات النموذج الحد الأقصى.</value></data>
-  <data name="Svc_SettingsEmbeddingSchedulerInvalid" xml:space="preserve"><value>معرّف مجدول التضمين غير صالح: استخدم core.default أو معرّف مجدول إضافة (أحرف لاتينية صغيرة وأرقام تفصل بينها '.' أو '-' أو '/').</value></data>
+  <data name="Svc_SettingsEmbeddingSchedulerInvalid" xml:space="preserve"><value>معرّف مجدول التضمين غير صالح: استخدم core.default أو معرّف مجدول مكوّن إضافي (أحرف لاتينية صغيرة وأرقام تفصل بينها '.' أو '-' أو '/').</value></data>
   <data name="Svc_SettingsEmbeddingSkipFolderInvalid" xml:space="preserve"><value>'{0}' ليس اسم مجلد صالحًا (اسم واحد دون شرطات مائلة أو أحرف بدل).</value></data>
   <data name="ProjectIndexingPerformance" xml:space="preserve"><value>أداء الفهرسة (هذا المشروع)</value></data>
   <data name="ProjectIndexingPerformanceHint" xml:space="preserve"><value>قيم تتجاوز الإعدادات العامة لهذا المشروع، مثل عدد أكبر من العمّال لمستودع ضخم أو أقل لمستودع صغير. ويبقى حد استخدام المعالج للفهرسة ساريًا دائمًا.</value></data>
@@ -6290,13 +6290,13 @@
   <data name="RunDeviceLabel" xml:space="preserve"><value>التضمين على</value></data>
   <data name="RunDeviceHint" xml:space="preserve"><value>الجهاز الذي يعمل عليه نموذج التضمين لهذا المشروع وحِمله الآن. الحِمل حِمل الجهاز نفسه، تتقاسمه كل عمليات التشغيل والنماذج العاملة عليه؛ أما استخدام المعالج المركزي فيُقاس لعملية ContextIndex كلها (انظر سطر الخادم في الأعلى).</value></data>
   <data name="RunNoEmbeddingModel" xml:space="preserve"><value>لا يوجد نموذج تضمين (البحث بالكلمات المفتاحية فقط)</value></data>
-  <data name="ApiKeyMcpWrite" xml:space="preserve"><value>السماح لأدوات MCP الخاصة بالإضافات بتغيير البيانات (mcp:write)</value></data>
-  <data name="ApiKeyMcpWriteHint" xml:space="preserve"><value>عبر MCP فقط، ولأدوات MCP الخاصة بالإضافات التي تغيّر البيانات فقط (يجب أن يفعّلها مسؤول)، وضمن المشاريع التي يحق لك إدارتها. تبقى أدوات MCP المدمجة للقراءة فقط، ويُسجَّل كل استدعاء في سجل التدقيق.</value></data>
-  <data name="OAuthScopeMcpWrite" xml:space="preserve"><value>تغيير البيانات في المشاريع التي تديرها عبر أدوات MCP الخاصة بالإضافات</value></data>
-  <data name="OAuthConsentMcpWrite" xml:space="preserve"><value>يطلب التطبيق أيضًا تغيير البيانات: يمكن لأدوات MCP الخاصة بالإضافات أن تنشئ المحتوى أو تغيّره أو تحذفه نيابةً عنك في المشاريع التي يحق لك إدارتها. ويُسجَّل كل استدعاء في سجل التدقيق. لا توافق إلا على التطبيقات التي تثق بها.</value></data>
+  <data name="ApiKeyMcpWrite" xml:space="preserve"><value>السماح لأدوات MCP في المكوّنات الإضافية بتغيير البيانات (mcp:write)</value></data>
+  <data name="ApiKeyMcpWriteHint" xml:space="preserve"><value>عبر MCP فقط، ولأدوات MCP في المكوّنات الإضافية التي تغيّر البيانات فقط (يجب أن يفعّلها مسؤول)، وضمن المشاريع التي يحق لك إدارتها. تبقى أدوات MCP المدمجة للقراءة فقط، ويُسجَّل كل استدعاء في سجل التدقيق.</value></data>
+  <data name="OAuthScopeMcpWrite" xml:space="preserve"><value>تغيير البيانات في المشاريع التي تديرها عبر أدوات MCP في المكوّنات الإضافية</value></data>
+  <data name="OAuthConsentMcpWrite" xml:space="preserve"><value>يطلب التطبيق أيضًا تغيير البيانات: يمكن لأدوات MCP في المكوّنات الإضافية أن تنشئ المحتوى أو تغيّره أو تحذفه نيابةً عنك في المشاريع التي يحق لك إدارتها. ويُسجَّل كل استدعاء في سجل التدقيق. لا توافق إلا على التطبيقات التي تثق بها.</value></data>
   <data name="VectorSpacesTitle" xml:space="preserve"><value>فضاءات المتجهات</value></data>
   <data name="VectorSpacesHint" xml:space="preserve"><value>انقل مشروعًا إلى نموذج تضمين آخر دون توقف: يُبنى فضاء متجهات جديد في الخلفية بينما يواصل الفضاء النشط الإجابة عن عمليات البحث، ثم يُفعَّل في خطوة واحدة. وتبقى النسخة السابقة متاحة للتراجع إليها حتى تزيلها.</value></data>
-  <data name="VectorSpacesNoBuilder" xml:space="preserve"><value>يتطلب بناء فضاء متجهات جديد إضافةً لبناء فضاءات المتجهات (اخترها ضمن نقاط التوسعة). ويظل بإمكانك تفعيل النسخ الموجودة والتراجع إليها وإزالتها.</value></data>
+  <data name="VectorSpacesNoBuilder" xml:space="preserve"><value>يتطلب بناء فضاء متجهات جديد مكوّنًا إضافيًا لبناء فضاءات المتجهات (اختره ضمن نقاط التوسعة). ويظل بإمكانك تفعيل النسخ الموجودة والتراجع إليها وإزالتها.</value></data>
   <data name="VectorSpacesNoProjects" xml:space="preserve"><value>لا توجد مشاريع بعد.</value></data>
   <data name="VectorSearchBackend" xml:space="preserve"><value>البحث المتجهي لهذا المشروع</value></data>
   <data name="VectorSearchBackendHint" xml:space="preserve"><value>تستخدم المشاريع التي لا تملك اختيارًا خاصًا بها: {0}.</value></data>
@@ -6332,7 +6332,7 @@
   <data name="VectorSpacesEmpty" xml:space="preserve"><value>لا توجد نسخ بعد. يسجّل البناء الأول فضاء المتجهات المستخدم حاليًا بوصفه النسخة 1.</value></data>
   <data name="CompositionsTitle" xml:space="preserve"><value>تركيبات المشاريع</value></data>
   <data name="CompositionsHint" xml:space="preserve"><value>التركيبة مشروع منطقي واحد مكوَّن من مشاريع أعضاء، مثل أجزاء مستودع أحادي. وعندما تطلب عمليات البحث أو أدوات MCP أو المحادثة معرّف التركيبة، يجري البحث في كل مشروع عضو يحق للمستخدم قراءته.</value></data>
-  <data name="CompositionsNoPlugin" xml:space="preserve"><value>تتطلب التركيبات إضافةً لتقسيم المشاريع (اخترها ضمن نقاط التوسعة). وتبقى التركيبات المحفوظة كما هي وتعمل مجددًا عند عودة الإضافة.</value></data>
+  <data name="CompositionsNoPlugin" xml:space="preserve"><value>تتطلب التركيبات مكوّنًا إضافيًا لتقسيم المشاريع (اختره ضمن نقاط التوسعة). وتبقى التركيبات المحفوظة كما هي وتعمل مجددًا عند عودة المكوّن الإضافي.</value></data>
   <data name="CompositionNew" xml:space="preserve"><value>تركيبة جديدة</value></data>
   <data name="CompositionEdit" xml:space="preserve"><value>تعديل التركيبة</value></data>
   <data name="CompositionEditNamed" xml:space="preserve"><value>تعديل التركيبة {0}</value></data>
@@ -6347,9 +6347,9 @@
   <data name="CompositionId" xml:space="preserve"><value>معرّف التركيبة</value></data>
   <data name="CompositionIdHint" xml:space="preserve"><value>تستخدم عمليات البحث هذا المعرّف كما تستخدم معرّف المشروع: من 1 إلى 64 حرفًا لاتينيًا صغيرًا أو رقمًا أو - أو _، ولا يجوز أن يكون معرّف مشروع قائم.</value></data>
   <data name="CompositionProposalTitle" xml:space="preserve"><value>اقتراح التقسيم</value></data>
-  <data name="CompositionProposalHint" xml:space="preserve"><value>تقترح إضافة التقسيم طريقةً لتقسيم مشروع كبير إلى عدة مشاريع، دون أن تُنشئ شيئًا.</value></data>
+  <data name="CompositionProposalHint" xml:space="preserve"><value>يقترح المكوّن الإضافي للتقسيم طريقةً لتقسيم مشروع كبير إلى عدة مشاريع، دون أن يُنشئ شيئًا.</value></data>
   <data name="CompositionPropose" xml:space="preserve"><value>اقتراح التقسيم</value></data>
-  <data name="CompositionProposalEmpty" xml:space="preserve"><value>لا تقترح الإضافة أي تقسيم لهذا المشروع.</value></data>
+  <data name="CompositionProposalEmpty" xml:space="preserve"><value>لا يقترح المكوّن الإضافي أي تقسيم لهذا المشروع.</value></data>
   <data name="CompositionProposedProject" xml:space="preserve"><value>المشروع المقترح</value></data>
   <data name="CompositionProposedPaths" xml:space="preserve"><value>المجلد والمسارات</value></data>
   <data name="CompositionProposedOwner" xml:space="preserve"><value>المسؤول: {0}</value></data>
@@ -6442,4 +6442,272 @@
   <data name="Svc_SettingsTooManyDeviceLimits" xml:space="preserve"><value>{0} حدًّا لـ GPU لكل جهاز على الأكثر.</value></data>
   <data name="Svc_SettingsGpuDeviceKeyInvalid" xml:space="preserve"><value>'{0}' ليس مفتاح جهاز صالحًا (pci:... أو uuid:... أو name:...)، أو أن الجهاز مُدرج مرتين.</value></data>
   <data name="ResLimIndexingCpu" xml:space="preserve"><value>الفهرسة: حد المعالج {0} (يُضبط في الإعدادات الافتراضية للفهرسة؛ وقيمته الافتراضية الخاصة 50 %).</value></data>
+  <data name="AiHfStartText" xml:space="preserve"><value>اكتب اسم نموذج في الحقل أعلاه أو الصق رابط مستودع، أو ابدأ بأحد هذه الاقتراحات.</value></data>
+  <data name="AiHfStartTitle" xml:space="preserve"><value>البحث في Hugging Face عن نماذج المحادثة</value></data>
+  <data name="FinishedRunAt" xml:space="preserve"><value>انتهى في {0}</value></data>
+  <data name="FinishedRunsCountHint" xml:space="preserve"><value>{0, plural, zero {# تشغيل منتهٍ} one {تشغيل منتهٍ واحد} two {تشغيلان منتهيان} few {# تشغيلات منتهية} many {# تشغيلًا منتهيًا} other {# تشغيل منتهٍ}}</value></data>
+  <data name="HfEmbStartText" xml:space="preserve"><value>اكتب اسم نموذج في الحقل أعلاه، أو ابدأ بأحد هذه الاقتراحات. ولا تعرض النتائج إلا النماذج ذات تصدير ONNX التي يستطيع هذا الخادم تشغيلها.</value></data>
+  <data name="HfEmbStartTitle" xml:space="preserve"><value>البحث في Hugging Face عن نماذج التضمين</value></data>
+  <data name="HfShowMostDownloaded" xml:space="preserve"><value>عرض الأكثر تنزيلًا</value></data>
+  <data name="HfSuggestedSearches" xml:space="preserve"><value>عمليات بحث مقترحة</value></data>
+  <data name="HideRunStages" xml:space="preserve"><value>إخفاء مراحل {0}</value></data>
+  <data name="MonGpuDeviceChart" xml:space="preserve"><value>{0}: المعالجة والذاكرة عبر الزمن</value></data>
+  <data name="MonGpuHistoryEmpty" xml:space="preserve"><value>لا توجد بعد أرقام مخزَّنة لهذا الجهاز في هذا النطاق.</value></data>
+  <data name="MonGpuMoreDevices" xml:space="preserve"><value>أجهزة أخرى ({0})</value></data>
+  <data name="MonGpuNoData" xml:space="preserve"><value>لا توجد بيانات</value></data>
+  <data name="MonGpuSeriesDedicated" xml:space="preserve"><value>الذاكرة المخصصة المستخدمة</value></data>
+  <data name="MonGpuSeriesProcessing" xml:space="preserve"><value>المعالجة</value></data>
+  <data name="MonGpuSeriesShared" xml:space="preserve"><value>الذاكرة المشتركة المستخدمة</value></data>
+  <data name="MonGpuSort" xml:space="preserve"><value>ترتيب الأجهزة</value></data>
+  <data name="MonGpuSortBusiest" xml:space="preserve"><value>الأكثر انشغالًا</value></data>
+  <data name="MonGpuSortMemory" xml:space="preserve"><value>الذاكرة المستخدمة</value></data>
+  <data name="MonGpuSortName" xml:space="preserve"><value>الاسم</value></data>
+  <data name="NpuDetect" xml:space="preserve"><value>اكتشاف وحدات NPU</value></data>
+  <data name="NpuForget" xml:space="preserve"><value>إلغاء التجهيز</value></data>
+  <data name="NpuForgetText" xml:space="preserve"><value>تُحذف الأشكال المترجَمة للنموذج {0}، ويعمل النموذج على GPU أو المعالج إلى أن يُجهَّز من جديد.</value></data>
+  <data name="NpuForgetTitle" xml:space="preserve"><value>هل تريد إلغاء تجهيز NPU؟</value></data>
+  <data name="NpuHint" xml:space="preserve"><value>يشغّل نماذج التضمين المحلية على وحدة NPU (وحدة المعالجة العصبية) في هذا الحاسوب، فتبقى وحدة GPU والمعالج متفرغين. ويُجهَّز كل نموذج مرة واحدة، إذ يُترجَم برمجيًا لأشكال المدخلات الثابتة في وحدة NPU ثم يُفحَص بالمقارنة مع المعالج.</value></data>
+  <data name="NpuInstall" xml:space="preserve"><value>تثبيت دعم NPU لـ {0}</value></data>
+  <data name="NpuInstallText" xml:space="preserve"><value>ينزّل Windows ML مزوّد التنفيذ {0} المعتمد من Microsoft عبر Microsoft Store (بضع مئات من الميغابايت) ويثبّته لهذا الحاسوب. ويحتاج ذلك إلى الإنترنت مرة واحدة، ويستغرق من ثوانٍ إلى دقائق. وتستمر نماذج التضمين في العمل على GPU أو المعالج إلى أن يُجهَّز نموذج لوحدة NPU.</value></data>
+  <data name="NpuInstallTitle" xml:space="preserve"><value>هل تريد تثبيت دعم NPU لـ {0}؟</value></data>
+  <data name="NpuInstalled" xml:space="preserve"><value>ثُبِّت دعم NPU: {0}.</value></data>
+  <data name="NpuModelMeasured" xml:space="preserve"><value>القياس: {0} من وقت الحوسبة على وحدة NPU، ومتجهات مطابقة لمتجهات المعالج (جيب التمام {1})، و{2} نص في الثانية عند كل طول للمدخلات.</value></data>
+  <data name="NpuModelOff" xml:space="preserve"><value>وحدة NPU متوقفة لهذا النموذج (الإدارة › الإعدادات › حدود الموارد).</value></data>
+  <data name="NpuModelReady" xml:space="preserve"><value>يعمل على NPU</value></data>
+  <data name="NpuModelReason_no-npu" xml:space="preserve"><value>لا توجد وحدة NPU</value></data>
+  <data name="NpuModelReason_no-onnx-npu-provider" xml:space="preserve"><value>لا يوجد مزوّد تنفيذ لوحدة NPU هذه</value></data>
+  <data name="NpuModelReason_npu-disabled" xml:space="preserve"><value>متوقف</value></data>
+  <data name="NpuModelReason_npu-model-incompatible" xml:space="preserve"><value>لا يمكن تشغيله على NPU</value></data>
+  <data name="NpuModelReason_npu-model-not-prepared" xml:space="preserve"><value>غير مجهَّز</value></data>
+  <data name="NpuModelReason_npu-model-preparing" xml:space="preserve"><value>قيد التجهيز</value></data>
+  <data name="NpuModelReason_npu-model-unsupported" xml:space="preserve"><value>لا يعمل على وحدة NPU هذه</value></data>
+  <data name="NpuModelReason_npu-plugin-required" xml:space="preserve"><value>يحتاج إلى مكوّن إضافي لوحدة NPU</value></data>
+  <data name="NpuModelReason_npu-plugin-unlicensed" xml:space="preserve"><value>يحتاج المكوّن الإضافي لوحدة NPU إلى ترخيص</value></data>
+  <data name="NpuModelReason_npu-provider-failed" xml:space="preserve"><value>فشل دعم NPU</value></data>
+  <data name="NpuModelReason_npu-provider-not-installed" xml:space="preserve"><value>ثبّت دعم NPU أولًا</value></data>
+  <data name="NpuModelReason_npu-trial-ended" xml:space="preserve"><value>انتهت الفترة التجريبية</value></data>
+  <data name="NpuModelReason_npu-unsupported-os" xml:space="preserve"><value>غير متاح على هذا النظام</value></data>
+  <data name="NpuModelReason_supported" xml:space="preserve"><value>يعمل على NPU</value></data>
+  <data name="NpuPluginKeep" xml:space="preserve"><value>لن يتغير شيء: تبقى الإعدادات كما هي، وتستمر النماذج في العمل على GPU أو المعالج.</value></data>
+  <data name="NpuPluginOpen" xml:space="preserve"><value>فتح في متجر المكوّنات الإضافية</value></data>
+  <data name="NpuPluginShort" xml:space="preserve"><value>تستطيع وحدة NPU في هذا الحاسوب تشغيل هذا النموذج بمكوّن إضافي لوحدة NPU. واختيار «مفعَّل» يعرض مكان الحصول عليه.</value></data>
+  <data name="NpuPluginText" xml:space="preserve"><value>تستطيع وحدة NPU في هذا الحاسوب تشغيل هذا النموذج، ويوفّر مكوّن إضافي التسريع على NPU.</value></data>
+  <data name="NpuPluginTitle" xml:space="preserve"><value>تسريع NPU</value></data>
+  <data name="NpuPluginUnlicensed" xml:space="preserve"><value>المكوّن الإضافي مثبَّت لكن ليس له ترخيص صالح: أضف ترخيصه ضمن الإدارة › المكوّنات الإضافية › التراخيص.</value></data>
+  <data name="NpuPrepare" xml:space="preserve"><value>التجهيز لوحدة NPU</value></data>
+  <data name="NpuPrepareAgain" xml:space="preserve"><value>إعادة التجهيز</value></data>
+  <data name="NpuPrepareStarted" xml:space="preserve"><value>يجري تجهيز {0} لوحدة NPU. ويستغرق ذلك دقائق، وتظهر النتيجة هنا.</value></data>
+  <data name="NpuPreparing" xml:space="preserve"><value>جارٍ التجهيز لوحدة NPU (منذ {0} دقيقة؛ وتستغرق الترجمة البرمجية لكل شكل من أشكال المدخلات دقائق)…</value></data>
+  <data name="NpuProviderState_failed" xml:space="preserve"><value>فشل</value></data>
+  <data name="NpuProviderState_installed" xml:space="preserve"><value>مثبَّت</value></data>
+  <data name="NpuProviderState_not-installed" xml:space="preserve"><value>غير مثبَّت</value></data>
+  <data name="NpuProviderState_ready" xml:space="preserve"><value>جاهز</value></data>
+  <data name="NpuShort" xml:space="preserve"><value>NPU</value></data>
+  <data name="NpuTitle" xml:space="preserve"><value>NPU</value></data>
+  <data name="NpuTrialDaysLeft" xml:space="preserve"><value>الفترة التجريبية: الأيام المتبقية {0}</value></data>
+  <data name="NpuTrialEnded" xml:space="preserve"><value>انتهت الفترة التجريبية: تعود النماذج إلى العمل على GPU أو المعالج، وتبقى الإعدادات محفوظة.</value></data>
+  <data name="NpuTrialOneDayLeft" xml:space="preserve"><value>الفترة التجريبية: بقي يوم واحد</value></data>
+  <data name="OpenFinishedRun" xml:space="preserve"><value>فتح تشغيل {0}</value></data>
+  <data name="PluginCatalogFiltered" xml:space="preserve"><value>يُعرض {0}. ثبّته من هنا، ثم اختره ضمن نقاط التوسعة.</value></data>
+  <data name="PluginCatalogNotListed" xml:space="preserve"><value>لا يتضمن دليل المكوّنات الإضافية {0}. ثبّت حزمته ضمن «التثبيت»، أو اطلبها من ناشره.</value></data>
+  <data name="PluginCatalogOffFor" xml:space="preserve"><value>دليل المكوّنات الإضافية متوقف: فعّله أعلاه للعثور على {0}، أو ثبّت حزمته ضمن «التثبيت».</value></data>
+  <data name="PluginCatalogShowAll" xml:space="preserve"><value>عرض الكل</value></data>
+  <data name="PluginLicenseState_trial-ended" xml:space="preserve"><value>انتهت الفترة التجريبية</value></data>
+  <data name="PluginTrialEnded" xml:space="preserve"><value>انتهت الفترة التجريبية. وتبقى إعداداته محفوظة، ويعود إلى العمل فور إضافة ترخيصه.</value></data>
+  <data name="ResLimCpuDevice" xml:space="preserve"><value>المعالج (CPU)</value></data>
+  <data name="ResLimExplainScope2" xml:space="preserve"><value>يسري الحد الأكثر تحديدًا: حد المشروع، ثم الإعدادات المخصصة للنموذج، ثم حد الميزة، ثم الحد العام للجهاز، ثم الإعداد الافتراضي للنظام. وتعني 100 % عدم وجود حد، فينتهي العمل أسرع، لكن الحاسوب قد يبطؤ في أثناء ذلك.</value></data>
+  <data name="ResLimGpuDefaultHint" xml:space="preserve"><value>لكل وحدة GPU وNPU ليس لها حد خاص أدناه. 100 % = بلا حد.</value></data>
+  <data name="ResLimHardware" xml:space="preserve"><value>إعدادات العتاد العامة</value></data>
+  <data name="ResLimHardwareHint" xml:space="preserve"><value>حد كل جهاز: المعالج وكل وحدة GPU وكل وحدة NPU، و80 % افتراضيًا. ويتقدم عليه الحد الخاص بميزة أو نموذج أو مشروع.</value></data>
+  <data name="ResLimModelButton" xml:space="preserve"><value>حدود العتاد</value></data>
+  <data name="ResLimModelButtonCustom" xml:space="preserve"><value>حدود العتاد: مخصصة</value></data>
+  <data name="ResLimModelCustom" xml:space="preserve"><value>إعدادات مخصصة لهذا النموذج</value></data>
+  <data name="ResLimModelDevices" xml:space="preserve"><value>الحد لكل جهاز</value></data>
+  <data name="ResLimModelHint" xml:space="preserve"><value>يستخدم هذا النموذج افتراضيًا إعدادات العتاد العامة (الإدارة ← الإعدادات ← حدود الموارد)، وتظهر قيمها في الحقول الفارغة. أما الإعدادات المخصصة فتسري على هذا النموذج وحده، ويبقى حد المشروع مقدَّمًا عليها في تشغيلات الفهرسة الخاصة به.</value></data>
+  <data name="ResLimModelInheritedValue" xml:space="preserve"><value>عام: {0}</value></data>
+  <data name="ResLimModelNpu" xml:space="preserve"><value>استخدام NPU لهذا النموذج</value></data>
+  <data name="ResLimModelNpuInherit" xml:space="preserve"><value>كما في الإعدادات العامة ({0})</value></data>
+  <data name="ResLimModelSaved" xml:space="preserve"><value>حُفظت حدود العتاد.</value></data>
+  <data name="ResLimModelTitle" xml:space="preserve"><value>حدود العتاد: {0}</value></data>
+  <data name="ResLimNpu" xml:space="preserve"><value>استخدام NPU</value></data>
+  <data name="ResLimNpuChat" xml:space="preserve"><value>نماذج المحادثة</value></data>
+  <data name="ResLimNpuEmbedding" xml:space="preserve"><value>نماذج التضمين</value></data>
+  <data name="ResLimNpuHint" xml:space="preserve"><value>تستخدم النماذج القادرة على العمل على وحدة NPU هذه الوحدة افتراضيًا، فتبقى وحدة GPU والمعالج متفرغين. ويمكن للإعدادات المخصصة لنموذج ما إيقافها (أو تفعيلها) له.</value></data>
+  <data name="ResLimNpuNoNpu" xml:space="preserve"><value>غير متاح: لا توجد وحدة NPU في هذا الحاسوب.</value></data>
+  <data name="ResLimNpuReason_no-llama-npu-backend" xml:space="preserve"><value>غير ممكن: لا تملك llama.cpp، وهي بيئة تشغيل المحادثة، واجهة خلفية لوحدات NPU (فهي تعمل على المعالج وعلى وحدات GPU عبر Vulkan أو CUDA).</value></data>
+  <data name="ResLimNpuReason_no-npu" xml:space="preserve"><value>لا توجد وحدة NPU في هذا الحاسوب.</value></data>
+  <data name="ResLimNpuReason_no-onnx-npu-provider" xml:space="preserve"><value>غير ممكن بعد: لا يملك ONNX Runtime في هذا البناء مزوّد تنفيذ لوحدات NPU (QNN أو OpenVINO أو VitisAI)، ولا يصل DirectML إلا إلى وحدات GPU.</value></data>
+  <data name="ResLimNpuReason_npu-disabled" xml:space="preserve"><value>دعم NPU متوقف في الإعدادات (ContextIndex:Embeddings:Npu:Enabled).</value></data>
+  <data name="ResLimNpuReason_npu-model-incompatible" xml:space="preserve"><value>لا يمكن تشغيل هذا النموذج على وحدة NPU.</value></data>
+  <data name="ResLimNpuReason_npu-model-not-prepared" xml:space="preserve"><value>ممكن بعد تجهيز النموذج لوحدة NPU (الإدارة › نماذج التضمين › العتاد).</value></data>
+  <data name="ResLimNpuReason_npu-model-preparing" xml:space="preserve"><value>يجري تجهيز النموذج لوحدة NPU.</value></data>
+  <data name="ResLimNpuReason_npu-model-unsupported" xml:space="preserve"><value>لا يعمل هذا النموذج على وحدة NPU هذه.</value></data>
+  <data name="ResLimNpuReason_npu-plugin-required" xml:space="preserve"><value>ممكن بمكوّن إضافي لوحدة NPU.</value></data>
+  <data name="ResLimNpuReason_npu-plugin-unlicensed" xml:space="preserve"><value>ممكن بعد حصول المكوّن الإضافي لوحدة NPU على ترخيص صالح.</value></data>
+  <data name="ResLimNpuReason_npu-provider-failed" xml:space="preserve"><value>تعذّر تحميل مزوّد التنفيذ لوحدة NPU (تعرض الإدارة › نماذج التضمين › العتاد السبب).</value></data>
+  <data name="ResLimNpuReason_npu-provider-not-installed" xml:space="preserve"><value>ممكن بعد تثبيت دعم NPU لوحدة NPU هذه (الإدارة › نماذج التضمين › العتاد).</value></data>
+  <data name="ResLimNpuReason_npu-trial-ended" xml:space="preserve"><value>انتهت الفترة التجريبية: تعود النماذج إلى العمل على GPU أو المعالج.</value></data>
+  <data name="ResLimNpuReason_npu-unsupported-os" xml:space="preserve"><value>غير ممكن على هذا النظام: يحتاج مزوّدو التنفيذ لوحدات NPU إلى Windows 11 24H2 أو أحدث، أو جهاز Mac بمعالج Apple Silicon، أو Linux مع مكتبة مزوّد.</value></data>
+  <data name="ResLimNpuReason_onnx-npu-provider-not-used" xml:space="preserve"><value>غير ممكن بعد: لا يضع ContextIndex نماذج التضمين على مزوّد التنفيذ لوحدات NPU في هذا البناء حتى الآن.</value></data>
+  <data name="ResLimNpuReason_remote" xml:space="preserve"><value>يعمل النموذج على خادم، لا على هذا الحاسوب.</value></data>
+  <data name="ResLimNpuReason_supported" xml:space="preserve"><value>يمكنه استخدام NPU.</value></data>
+  <data name="ResLimNpuUnavailableFor" xml:space="preserve"><value>غير متاح لهذا النموذج: {0}</value></data>
+  <data name="ResLimOff" xml:space="preserve"><value>متوقف</value></data>
+  <data name="ResLimOn" xml:space="preserve"><value>مفعَّل</value></data>
+  <data name="ResLimProjectGpuHint2" xml:space="preserve"><value>التضمين في تشغيلات هذا المشروع، على كل جهاز، ويتقدم على الحدود العامة وحدود الميزات والنماذج.</value></data>
+  <data name="ResLimThreads" xml:space="preserve"><value>{0, plural, zero {# مؤشر ترابط} one {مؤشر ترابط واحد} two {مؤشرا ترابط} few {# مؤشرات ترابط} many {# مؤشرَ ترابط} other {# مؤشر ترابط}}</value></data>
+  <data name="ResourceIndicatorNpu" xml:space="preserve"><value>NPU {0}.</value></data>
+  <data name="ShowFewerFinishedRuns" xml:space="preserve"><value>عرض أقل</value></data>
+  <data name="ShowMoreFinishedRuns" xml:space="preserve"><value>عرض {0} أخرى</value></data>
+  <data name="ShowRunStages" xml:space="preserve"><value>عرض مراحل {0}</value></data>
+  <data name="Svc_NpuAdminOnly" xml:space="preserve"><value>لا يستطيع تثبيت مزوّدي التنفيذ لوحدات NPU وتجهيز النماذج لها إلا المسؤولون.</value></data>
+  <data name="Svc_NpuCannotPrepare" xml:space="preserve"><value>لا يمكن تجهيز '{0}' لوحدة NPU الآن: {1}</value></data>
+  <data name="Svc_NpuModelNotInstalled" xml:space="preserve"><value>نموذج التضمين '{0}' غير مثبَّت.</value></data>
+  <data name="Svc_NpuProviderInstallFailed" xml:space="preserve"><value>تعذّر تثبيت دعم NPU لـ {0}: {1}</value></data>
+  <data name="Svc_NpuProviderUnknown" xml:space="preserve"><value>لا يعرض كتالوج Windows ML لهذا الحاسوب مزوّد تنفيذ لوحدات NPU باسم '{0}'.</value></data>
+  <data name="Svc_SettingsModelLimitInvalid" xml:space="preserve"><value>'{0}' ليس إعداد نموذج صالحًا (النوع embedding أو chat، ومعرّف نموذج، ومفاتيح الأجهزة cpu أو pci:... أو uuid:... أو name:... مرة واحدة لكل منها)، أو أن النموذج مُدرَج مرتين.</value></data>
+  <data name="Svc_SettingsTooManyModelLimits" xml:space="preserve"><value>الحد الأقصى لعدد النماذج ذات إعدادات العتاد المخصصة: {0}.</value></data>
+  <data name="AccelerationAcceptLicenses" xml:space="preserve"><value>أوافق على شروط التراخيص المذكورة أعلاه</value></data>
+  <data name="AccelerationAuto" xml:space="preserve"><value>تلقائي (أول حزمة يمكنها استخدامه)</value></data>
+  <data name="AccelerationBuiltIn" xml:space="preserve"><value>مدمج ({0})</value></data>
+  <data name="AccelerationComponent" xml:space="preserve"><value>المكوّن</value></data>
+  <data name="AccelerationComponents" xml:space="preserve"><value>المكوّنات</value></data>
+  <data name="AccelerationCpu" xml:space="preserve"><value>المعالج</value></data>
+  <data name="AccelerationDevice" xml:space="preserve"><value>وحدة GPU</value></data>
+  <data name="AccelerationDevices" xml:space="preserve"><value>وحدات GPU</value></data>
+  <data name="AccelerationHint" xml:space="preserve"><value>تضيف حزم التسريع مزوّدي تنفيذ على وحدات GPU لنماذج التضمين المحلية (NVIDIA CUDA وTensorRT for RTX، وAMD MIGraphX، وIntel OpenVINO). ويمكن أن تعمل عدة حزم معًا، فاختر المزوّد لكل وحدة GPU. ويعمل كل مزوّد ضمن ONNX Runtime {0} في ContextIndex؛ وعند غياب الحزمة أو تعذّر استخدامها يُستخدم {1}.</value></data>
+  <data name="AccelerationInEffect" xml:space="preserve"><value>قيد الاستخدام</value></data>
+  <data name="AccelerationInstall" xml:space="preserve"><value>تثبيت</value></data>
+  <data name="AccelerationInstallStarted" xml:space="preserve"><value>يجري تثبيت {0} في الخلفية.</value></data>
+  <data name="AccelerationInstallText" xml:space="preserve"><value>ينزّل {1} المكوّن {0} ({2}) من الشركة المصنّعة إلى دليل البيانات ويتحقق من كل ملف (SHA-256). ولا يُثبَّت شيء على مستوى النظام.</value></data>
+  <data name="AccelerationInstallTitle" xml:space="preserve"><value>تثبيت {0}</value></data>
+  <data name="AccelerationInstallWindowsMl" xml:space="preserve"><value>يثبّت {1} المكوّن {0} عبر كتالوج Windows ML (حزمة معتمدة من Microsoft تُنزَّل عبر Microsoft Store).</value></data>
+  <data name="AccelerationNoPack" xml:space="preserve"><value>لم تُختر أي حزمة تسريع. ثبّت حزمة من دليل المكوّنات الإضافية، ثم اعتمدها واخترها ضمن نقاط التوسعة (التسريع العتادي).</value></data>
+  <data name="AccelerationOpenCatalog" xml:space="preserve"><value>فتح الدليل</value></data>
+  <data name="AccelerationProvider" xml:space="preserve"><value>مزوّد التنفيذ</value></data>
+  <data name="AccelerationRefresh" xml:space="preserve"><value>إعادة الاكتشاف</value></data>
+  <data name="AccelerationSaved" xml:space="preserve"><value>حُفظ مزوّد التنفيذ.</value></data>
+  <data name="AccelerationSource_built-in" xml:space="preserve"><value>مدمج</value></data>
+  <data name="AccelerationSource_configured" xml:space="preserve"><value>مكتبة مُعدّة</value></data>
+  <data name="AccelerationSource_container" xml:space="preserve"><value>صورة الحاوية</value></data>
+  <data name="AccelerationSource_download" xml:space="preserve"><value>مُنزَّل من الشركة المصنّعة</value></data>
+  <data name="AccelerationSource_windows-ml" xml:space="preserve"><value>كتالوج Windows ML</value></data>
+  <data name="AccelerationState" xml:space="preserve"><value>الحالة</value></data>
+  <data name="AccelerationState_failed" xml:space="preserve"><value>فاشل</value></data>
+  <data name="AccelerationState_installed" xml:space="preserve"><value>مثبّت</value></data>
+  <data name="AccelerationState_not-installed" xml:space="preserve"><value>غير مثبّت</value></data>
+  <data name="AccelerationState_ready" xml:space="preserve"><value>جاهز</value></data>
+  <data name="AccelerationState_unavailable" xml:space="preserve"><value>غير متاح</value></data>
+  <data name="AccelerationTitle" xml:space="preserve"><value>تسريع GPU</value></data>
+  <data name="DevicePoolActive" xml:space="preserve"><value>يشغّل {0} ({1}) مرحلة التضمين على الأجهزة المختارة في آن واحد.</value></data>
+  <data name="DevicePoolAllDevices" xml:space="preserve"><value>استخدام جميع الأجهزة المناسبة</value></data>
+  <data name="DevicePoolAllDevicesHint" xml:space="preserve"><value>كل جهاز يستطيع تشغيل النموذج وينتج المتجهات نفسها، وتُستخدم كذلك الأجهزة المضافة لاحقًا. أوقف هذا الخيار لاختيار الأجهزة.</value></data>
+  <data name="DevicePoolChooseOne" xml:space="preserve"><value>اختر جهازًا واحدًا على الأقل.</value></data>
+  <data name="DevicePoolDevices" xml:space="preserve"><value>أجهزة التضمين المتوازي</value></data>
+  <data name="DevicePoolHint" xml:space="preserve"><value>يمكن أن تستخدم مرحلة التضمين في عملية الفهرسة عدة أجهزة في آن واحد: المعالج وكل وحدة GPU ووحدة NPU مُهيّأة. ويقيس مجدول مجمّعات الأجهزة في المكوّن الإضافي لمحرك الفهرسة كل جهاز ويرسل إليه قدر ما يحتمله من العمل ضمن حدّه العتادي. ولا يُستخدم في فضاء المتجهات أبدًا جهاز تختلف متجهاته عن متجهات هذا الفضاء.</value></data>
+  <data name="DevicePoolIntegrated" xml:space="preserve"><value>مدمجة</value></data>
+  <data name="DevicePoolKindCpu" xml:space="preserve"><value>CPU</value></data>
+  <data name="DevicePoolKindGpu" xml:space="preserve"><value>GPU</value></data>
+  <data name="DevicePoolKindNpu" xml:space="preserve"><value>NPU</value></data>
+  <data name="DevicePoolLastRun_failed" xml:space="preserve"><value>فشل في آخر عملية</value></data>
+  <data name="DevicePoolLastRun_paused" xml:space="preserve"><value>توقف مؤقتًا في آخر عملية</value></data>
+  <data name="DevicePoolLastRun_refused" xml:space="preserve"><value>لم يُستخدم في آخر عملية</value></data>
+  <data name="DevicePoolMeasured" xml:space="preserve"><value>آخر عملية: {0} نص/ث، و{1} % من النصوص ({2})</value></data>
+  <data name="DevicePoolMinCosine" xml:space="preserve"><value>أدنى تشابه جيب التمام مقارنةً بجهاز فضاء المتجهات: {0}</value></data>
+  <data name="DevicePoolNotMeasured" xml:space="preserve"><value>لم يُقَس بعد: تقيسه أول عملية تستخدم هذا الجهاز.</value></data>
+  <data name="DevicePoolReference" xml:space="preserve"><value>فضاء المتجهات</value></data>
+  <data name="DevicePoolReferenceHint" xml:space="preserve"><value>أنتج هذا الجهاز فضاء المتجهات، وتُقارَن به الأجهزة الأخرى.</value></data>
+  <data name="DevicePoolSaved" xml:space="preserve"><value>حُفظت أجهزة التضمين المتوازي.</value></data>
+  <data name="DevicePoolTitle" xml:space="preserve"><value>التضمين المتوازي: الأجهزة</value></data>
+  <data name="DevicePoolVectorsDiffer" xml:space="preserve"><value>متجهات مختلفة</value></data>
+  <data name="DevicePoolVectorsMatch" xml:space="preserve"><value>المتجهات نفسها</value></data>
+  <data name="FreePluginTermsAccept" xml:space="preserve"><value>قرأت هذا وأريد المتابعة</value></data>
+  <data name="FreePluginTermsAccepted" xml:space="preserve"><value>قبِل {1} شروط المكوّنات الإضافية المجانية في {0} (الإصدار {2})</value></data>
+  <data name="FreePluginTermsText" xml:space="preserve"><value>هذا المكوّن الإضافي مجاني اليوم، وقد يصبح مدفوعًا لاحقًا؛ ولا يمنح تنزيله الآن حقًا دائمًا في استخدامه إن أصبح مدفوعًا.</value></data>
+  <data name="PluginCatalogCompatible" xml:space="preserve"><value>متوافق</value></data>
+  <data name="PluginCatalogFree" xml:space="preserve"><value>مجاني</value></data>
+  <data name="PluginCatalogHint" xml:space="preserve"><value>معطّل افتراضيًا. عند تفعيله ينزّل ContextIndex الدليل من العنوان أدناه ولا يعرضه إلا إذا وقّعه ناشر موثوق. ويبيّن كل مكوّن إضافي هل يلائم هذا الحاسوب، ويمكن تثبيت المكوّن الإضافي ذي التنزيل المُتحقَّق منه من هنا، ولا يعمل إلا بعد أن تعتمده.</value></data>
+  <data name="PluginCatalogInstall" xml:space="preserve"><value>تثبيت</value></data>
+  <data name="PluginCatalogInstallButton" xml:space="preserve"><value>تنزيل وتثبيت</value></data>
+  <data name="PluginCatalogInstallSize" xml:space="preserve"><value>حجم التنزيل: {0}</value></data>
+  <data name="PluginCatalogInstallText" xml:space="preserve"><value>يُنزَّل {0} {1} (الناشر: {2}) ويُتحقَّق منه وفق الدليل الموقَّع (SHA-256) ثم يُثبَّت، ولا يعمل إلا بعد أن تعتمده.</value></data>
+  <data name="PluginCatalogInstallTitle" xml:space="preserve"><value>تثبيت {0}</value></data>
+  <data name="PluginCatalogInstalled" xml:space="preserve"><value>مثبّت: {0}</value></data>
+  <data name="PluginCatalogInstalledToast" xml:space="preserve"><value>ثُبِّت {0} {1}. اعتمده لتفعيله.</value></data>
+  <data name="PluginCatalogNotCompatible" xml:space="preserve"><value>غير متوافق</value></data>
+  <data name="PluginCatalogNotInstallable" xml:space="preserve"><value>لا يمكن تثبيته هنا</value></data>
+  <data name="PluginCatalogPaid" xml:space="preserve"><value>مدفوع</value></data>
+  <data name="PluginCatalogThisComputer" xml:space="preserve"><value>هذا الحاسوب</value></data>
+  <data name="PluginCatalogUndeclared" xml:space="preserve"><value>لم تُذكر متطلبات</value></data>
+  <data name="PluginCatalogUpdate" xml:space="preserve"><value>تحديث</value></data>
+  <data name="PluginUploadInstallAccepted" xml:space="preserve"><value>تثبيت {0}</value></data>
+  <data name="PoolDeviceBusy" xml:space="preserve"><value>نسبة انشغال {0}</value></data>
+  <data name="PoolDeviceFailed" xml:space="preserve"><value>فشل، ونُقل عمله إلى الأجهزة الأخرى: {0}</value></data>
+  <data name="PoolDevicePaused" xml:space="preserve"><value>متوقف مؤقتًا، ونُقل عمله إلى الأجهزة الأخرى: {0}</value></data>
+  <data name="PoolDeviceRate" xml:space="preserve"><value>{0} · {1} % من النصوص</value></data>
+  <data name="PoolDeviceRefused" xml:space="preserve"><value>غير مستخدم: {0}</value></data>
+  <data name="PoolDeviceSessions" xml:space="preserve"><value>الجلسات: {0}</value></data>
+  <data name="PoolDevices" xml:space="preserve"><value>أجهزة التضمين</value></data>
+  <data name="EmbeddingMaxChunksPerFile" xml:space="preserve"><value>حد التضمين لكل ملف (بالمقاطع)</value></data>
+  <data name="EmbeddingMaxChunksPerFileHint" xml:space="preserve"><value>لا تحصل مقاطع الملف الواحد التي تتجاوز هذا العدد على متجه: يظل البحث بالكلمات المفتاحية والبحث الهجين يجدان النص في أي موضع من الملف، بينما يغطي البحث الدلالي جزأه الأول. القيمة الافتراضية 20,000؛ و0 = بلا حد.</value></data>
+  <data name="FileLimitReason_analyzer" xml:space="preserve"><value>حد المحلّل</value></data>
+  <data name="FileLimitReason_binary" xml:space="preserve"><value>ملف ثنائي</value></data>
+  <data name="FileLimitReason_embedding" xml:space="preserve"><value>حد التضمين</value></data>
+  <data name="FileLimitReason_encoding" xml:space="preserve"><value>الترميز</value></data>
+  <data name="FileLimitReason_generated" xml:space="preserve"><value>ملف مولَّد</value></data>
+  <data name="FileLimitReason_size" xml:space="preserve"><value>كبير جدًا</value></data>
+  <data name="FileLimitReason_streamed" xml:space="preserve"><value>ملف كبير</value></data>
+  <data name="FileLimitSource_folder" xml:space="preserve"><value>محدَّد لهذا المجلد</value></data>
+  <data name="FileLimitSource_project" xml:space="preserve"><value>حدّ المشروع</value></data>
+  <data name="FileLimitSource_server" xml:space="preserve"><value>القيمة الافتراضية للخادم</value></data>
+  <data name="FileLimitsFiles" xml:space="preserve"><value>الملفات</value></data>
+  <data name="FileLimitsFolders" xml:space="preserve"><value>الحد الأقصى لحجم الملف لكل مجلد</value></data>
+  <data name="FileLimitsHint" xml:space="preserve"><value>كل ملف تخطّاه التشغيل (بسبب الحجم، أو لأنه ثنائي أو مولَّد، أو بسبب الترميز) أو فهرسه بحدّ (المحلّل، أو التضمين)، والملفات الكبيرة المقروءة تدفقيًا. ارفع حدّ المجلد لفهرسة الملفات التي تخطّاها بسبب حجمها.</value></data>
+  <data name="FileLimitsNone" xml:space="preserve"><value>لم يُتخطَّ أي ملف ولم يُقيَّد.</value></data>
+  <data name="FileLimitsRaise" xml:space="preserve"><value>رفع الحد إلى {0}</value></data>
+  <data name="FileLimitsRaiseConfirm" xml:space="preserve"><value>هل تريد رفع الحد الأقصى لحجم الملف في المجلد '{0}' من {1} إلى {2}؟ يفهرس التشغيل التالي الملفات التي تخطّاها الحد السابق (ويُدرج تشغيل في قائمة الانتظار ما لم يكن المشروع يُفهرس يدويًا).</value></data>
+  <data name="FileLimitsRaiseTitle" xml:space="preserve"><value>رفع الحد لهذا المجلد</value></data>
+  <data name="FileLimitsRaisedText" xml:space="preserve"><value>صار المجلد '{0}' يفهرس الملفات حتى {1}. وتُفهرس الملفات المتخطّاة في التشغيل التالي.</value></data>
+  <data name="FileLimitsRaisedTitle" xml:space="preserve"><value>رُفع الحد</value></data>
+  <data name="FileLimitsRaisedToast" xml:space="preserve"><value>رُفع الحد الأقصى لحجم الملف في المجلد '{0}'.</value></data>
+  <data name="FileLimitsReason" xml:space="preserve"><value>السبب</value></data>
+  <data name="FileLimitsSkippedCount" xml:space="preserve"><value>{0} (أكبرها {1})</value></data>
+  <data name="FileLimitsSkippedForSize" xml:space="preserve"><value>متخطّاة بسبب حجمها</value></data>
+  <data name="FileLimitsTitle" xml:space="preserve"><value>الملفات المتخطّاة والمقيَّدة</value></data>
+  <data name="FileLimitsTruncated" xml:space="preserve"><value>تُسرد أول {0} من الملفات.</value></data>
+  <data name="FolderMaxFileSizeInherited" xml:space="preserve"><value>0: حدّ المشروع أو حدّ الخادم ({0}).</value></data>
+  <data name="FolderMaxFileSizeInheritedUnknown" xml:space="preserve"><value>0: حدّ المشروع أو حدّ الخادم.</value></data>
+  <data name="FolderMaxFileSizeOwn" xml:space="preserve"><value>هذا المجلد: {0}. وتعني 0 استخدام حدّ المشروع أو حدّ الخادم.</value></data>
+  <data name="LargeFilesEstimate" xml:space="preserve"><value>ملفات يتجاوز حجمها 50 MB: {0} ({1})؛ نحو {2} من المقاطع، منها {3} بمتجهات. يستغرق التشغيل الكامل نحو {4} لهذه الملفات ونحو {5} لتضمينها.</value></data>
+  <data name="LargeFilesEstimateSkipped" xml:space="preserve"><value>يُتخطّى منها الآن {0} بسبب حجمها.</value></data>
+  <data name="LargeFilesEstimateTitle" xml:space="preserve"><value>ملفات يتجاوز حجمها 50 MB</value></data>
+  <data name="LargeFilesTitle" xml:space="preserve"><value>الملفات الكبيرة</value></data>
+  <data name="MaxFileSize" xml:space="preserve"><value>الحد الأقصى لحجم الملف</value></data>
+  <data name="MaxFileSizeHint" xml:space="preserve"><value>{0}. تُتخطّى الملفات الأكبر وتُسرد في صفحة التشغيل؛ ويمكن للمشاريع والمجلدات تعيين حدّها الخاص (من 1 KB إلى 4 GB).</value></data>
+  <data name="MaxFileSizeProjectHint" xml:space="preserve"><value>فارغ: القيمة الافتراضية للخادم. والأولوية لحدّ المجلد الخاص. تُقرأ الملفات التي يتجاوز حجمها 16 MB تدفقيًا، فيبقى استهلاك الذاكرة محدودًا.</value></data>
+  <data name="MaxFileSizeWarning" xml:space="preserve"><value>يُسمح بحدود تتجاوز 50 MB، لكن فهرسة الملفات الكبيرة جدًّا تستغرق وقتًا أطول، وتحتاج إلى مساحة قرص أكبر (نحو 2.5 ضعف نصها)، وتنتج مقاطع أكثر بكثير للتضمين؛ وتبقى المقاطع التي تتجاوز حد التضمين لكل ملف قابلة للبحث بالكلمات المفتاحية فقط.</value></data>
+  <data name="Svc_FolderMaxFileSizeInheritRange" xml:space="preserve"><value>يجب أن يكون الحد الأقصى لحجم الملف 0 (حدّ المشروع أو حدّ الخادم) أو بين 1 KB و4 GB.</value></data>
+  <data name="Svc_FolderNotFound" xml:space="preserve"><value>لم يُعثر على مجلد المصدر '{0}' في هذا المشروع.</value></data>
+  <data name="Svc_MaxFileSizeRange" xml:space="preserve"><value>يجب أن يكون الحد الأقصى لحجم الملف بين 1 KB و4 GB.</value></data>
+  <data name="Tool_get_json_value" xml:space="preserve"><value>قراءة قيمة واحدة من مستند JSON عبر JSON Pointer، دون قراءة الملف كله.</value></data>
+  <data name="TopBarOpenSettings" xml:space="preserve"><value>{0}: انقر لاختيار ما يُعرض.</value></data>
+  <data name="TopBarSettingsNoOptions" xml:space="preserve"><value>لا يوجد ما يمكن اختياره حاليًا.</value></data>
+  <data name="TopBarSettingsSaved" xml:space="preserve"><value>حُفظت إعدادات الشريط العلوي.</value></data>
+  <data name="TopBarSettingsTitle" xml:space="preserve"><value>أرقام الشريط العلوي</value></data>
+  <data name="TopBarSettingsUnavailable" xml:space="preserve"><value>هذه الإعدادات غير متاحة الآن: المكوّن الإضافي ليس قيد الاستخدام، أو غير مرخَّص، أو لم يستجب. وتبقى إعداداتك محفوظة.</value></data>
+  <data name="AiEvtKind_load_cancelled" xml:space="preserve"><value>أُلغي التحميل</value></data>
+  <data name="AiEvtLoadCancelled" xml:space="preserve"><value>ألغى {0} التحميل</value></data>
+  <data name="AiRtCancelLoad" xml:space="preserve"><value>إلغاء التحميل</value></data>
+  <data name="AiRtCancelLoadHint" xml:space="preserve"><value>يوقف تحميل النموذج فورًا ويحرّر الذاكرة التي شغلها، ويبقى النموذج غير محمَّل.</value></data>
+  <data name="AiRtCancelLoadNamed" xml:space="preserve"><value>إلغاء تحميل {0}</value></data>
+  <data name="AiRtCancellingLoad" xml:space="preserve"><value>جارٍ الإلغاء…</value></data>
+  <data name="AiRtLoadCancelStopping" xml:space="preserve"><value>يجري إلغاء تحميل {0}، وتُحرَّر ذاكرته فور توقف التحميل.</value></data>
+  <data name="AiRtLoadCancelled" xml:space="preserve"><value>أُلغي تحميل {0}: توقف بعد {1} ث من الإلغاء، وحُرِّرت ذاكرته.</value></data>
+  <data name="EmbHwLoadCancelNothing" xml:space="preserve"><value>لم يكن {0} قيد التحميل.</value></data>
+  <data name="EmbHwLoadCancelled" xml:space="preserve"><value>أُلغي تحميل {0}، وسيُحمَّل مجددًا عند استخدامه التالي.</value></data>
+  <data name="EmbHwLoadCancelling" xml:space="preserve"><value>جارٍ الإلغاء: تُحرَّر الذاكرة بعد أن ينتهي ONNX Runtime من إنشاء الجلسة الحالية…</value></data>
+  <data name="EmbHwLoading" xml:space="preserve"><value>جارٍ التحميل…</value></data>
+  <data name="Svc_ChatModelLoadCancelled" xml:space="preserve"><value>ألغى أحد المسؤولين تحميل النموذج '{0}'.</value></data>
+  <data name="Svc_ChatModelNotLoading" xml:space="preserve"><value>النموذج '{0}' ليس قيد التحميل.</value></data>
+  <data name="Svc_EmbeddingLoadCancelled" xml:space="preserve"><value>ألغى {1} تحميل نموذج التضمين '{0}'، وسيُحمَّل مجددًا عند استخدامه التالي.</value></data>
 </root>

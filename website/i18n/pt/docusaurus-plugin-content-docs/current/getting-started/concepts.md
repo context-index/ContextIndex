@@ -47,7 +47,8 @@ caminho no servidor, não no seu computador). Cada pasta tem um **nome de pasta*
 
 Os tipos de ficheiro podem ser alterados por pasta (<span class="ci-ui">Incluir extensões</span>, <span class="ci-ui">Padrões de exclusão</span>,
 <span class="ci-ui">Tamanho máximo do ficheiro (KB)</span>, <span class="ci-ui">Respeitar .gitignore</span>) e globalmente em
-Administração → Definições. Os ficheiros com segredos (`.env`, chaves, certificados, ficheiros de credenciais) nunca são indexados.
+Administração → Definições. Os ficheiros com segredos (`.env`, chaves, certificados, ficheiros de credenciais) nunca são indexados. Por predefinição, são indexados
+ficheiros até 256 MB (os projetos e as pastas podem aumentar o limite até 4 GB); os ficheiros acima de 16 MB são lidos como fluxo, consulte [Ficheiros grandes](../user-guide/large-files.md).
 
 **Modo Git.** A forma como é lida uma pasta que é um repositório Git:
 
@@ -194,7 +195,7 @@ ficheiro de bloqueio por projeto garante que apenas um deles indexa um projeto d
 |---|---|
 | <span class="ci-ui">Administrador</span> | Acesso completo, incluindo utilizadores, definições e todos os projetos. |
 | <span class="ci-ui">Responsável de manutenção</span> | Gere projetos com uma concessão de permissão para Gerir; lê os projetos aos quais lhe foi concedido acesso. |
-| <span class="ci-ui">Leitor</span> | Lê os projetos aos quais lhe foi concedido acesso; gere um projeto apenas através de uma concessão de permissão para Gerir a um dos seus grupos do fornecedor de identidade. |
+| <span class="ci-ui">Leitor</span> | Lê os projetos aos quais lhe foi concedido acesso e nunca gere nenhum: a função limita todas as concessões, incluindo as concessões de permissão para Gerir aos seus grupos do fornecedor de identidade. |
 
 **Permissão de projeto** (concessão). Acesso de leitura ou de gestão a um projeto (ou `*` para todos os projetos) para um utilizador, uma função ou um grupo do
 fornecedor de identidade.
@@ -205,7 +206,7 @@ fornecedor de identidade.
 
 ## IA {#ai}
 
-**MCP (Model Context Protocol).** A interface normalizada que os agentes de programação usam para chamar ferramentas. O ContextIndex oferece 16 ferramentas apenas de leitura,
+**MCP (Model Context Protocol).** A interface normalizada que os agentes de programação usam para chamar ferramentas. O ContextIndex oferece 15 ferramentas apenas de leitura,
 localmente através de **stdio** (`contextindex mcp`, iniciado pelo agente) e remotamente através de **Streamable HTTP** em `/mcp` (chave de API ou OAuth).
 
 **Chat de IA.** Opcional, desativado por predefinição. Um modelo de linguagem local responde a perguntas sobre os seus projetos a partir das evidências que a

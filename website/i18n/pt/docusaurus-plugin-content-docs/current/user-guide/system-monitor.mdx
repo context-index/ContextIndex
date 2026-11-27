@@ -199,7 +199,7 @@ Os adaptadores virtuais (Hyper-V, WSL, bridges do Docker, adaptadores de VPN e d
 
 <Screenshot
   name="system-monitor/gpu"
-  alt="A secção da GPU: o gráfico de utilização e um cartão por adaptador gráfico com os respetivos motores, memória, temperatura e potência"
+  alt="A secção da GPU: um cartão por dispositivo com o seu gráfico de processamento e de memória em utilização, ao lado dos respetivos motores, memória, temperatura e potência"
   marks={[
     {n: 1, region: 'chart'},
     {n: 2, region: 'adapter'},
@@ -208,13 +208,21 @@ Os adaptadores virtuais (Hyper-V, WSL, bridges do Docker, adaptadores de VPN e d
 
 <span class="ci-ui">Todas as GPU e NPU do computador, de qualquer fabricante. A utilização é a do motor mais ocupado (como no Gestor de Tarefas); a memória dedicada é a memória própria do dispositivo e a memória partilhada, a memória do sistema que utiliza.</span>
 
-1. <span class="ci-ui">Utilização da GPU</span>: em direto, uma linha por dispositivo com valores de utilização (até oito); num intervalo armazenado, a GPU mais ocupada.
-2. Um cartão por dispositivo: GPU integradas e dedicadas e unidades de processamento neural de qualquer fabricante (uma iGPU ao lado de uma dGPU,
+1. Um gráfico de linhas por dispositivo com duas linhas ao longo do intervalo da página: <span class="ci-ui">Processamento</span> (a utilização, motor mais ocupado) e a memória em utilização:
+   <span class="ci-ui">Memória dedicada em utilização</span> para uma GPU dedicada, <span class="ci-ui">Memória partilhada em utilização</span> para uma GPU integrada ou uma NPU (a sua memória dedicada é
+   apenas uma pequena janela reservada). Em direto, mostra os últimos cinco minutos; 1 h, 24 h, 7 d e os intervalos personalizados mostram o histórico guardado do próprio dispositivo (mantido a partir
+   desta versão; um intervalo mais antigo indica <span class="ci-ui">Ainda não há valores guardados deste dispositivo neste intervalo.</span>).
+2. Ao lado do gráfico, por dispositivo: GPU integradas e dedicadas e unidades de processamento neural de qualquer fabricante (uma iGPU ao lado de uma dGPU,
    várias placas, uma NPU sozinha). Mostra o nome, o tipo <span class="ci-ui">GPU integrada</span>, <span class="ci-ui">GPU dedicada</span>, <span class="ci-ui">GPU, tipo desconhecido</span> (quando o sistema operativo não o indica; nunca é adivinhado) ou <span class="ci-ui">NPU · acelerador de IA</span> (sem saída de
-   ecrã), a origem dos valores (por exemplo `dxcore+pdh+kmt+nvml`), <span class="ci-ui">Utilização</span> com a tendência do último minuto, uma barra por motor (<span class="ci-ui">3D</span>,
-   <span class="ci-ui">Computação</span>, <span class="ci-ui">Cópia</span>, <span class="ci-ui">Descodificação de vídeo</span>, <span class="ci-ui">Codificação de vídeo</span>, <span class="ci-ui">Outro</span>), <span class="ci-ui">Fabricante</span>,
-   <span class="ci-ui">Versão do controlador</span>, <span class="ci-ui">Memória dedicada</span>, <span class="ci-ui">Memória partilhada</span>, <span class="ci-ui">Temperatura</span> e <span class="ci-ui">Potência</span>. Um dispositivo que o
+   ecrã), a origem dos valores (por exemplo `dxcore+pdh+kmt+nvml`), <span class="ci-ui">Utilização</span>, <span class="ci-ui">Temperatura</span>, <span class="ci-ui">Potência</span>, as barras
+   <span class="ci-ui">Memória dedicada</span> e <span class="ci-ui">Memória partilhada</span> com os valores completos «utilizado de total», uma barra por motor (<span class="ci-ui">3D</span>,
+   <span class="ci-ui">Computação</span>, <span class="ci-ui">Cópia</span>, <span class="ci-ui">Descodificação de vídeo</span>, <span class="ci-ui">Codificação de vídeo</span>, <span class="ci-ui">Outro</span>), <span class="ci-ui">Fabricante</span> e
+   <span class="ci-ui">Versão do controlador</span>. Um dispositivo que o
    sistema operativo lista sem valores de utilização permanece na página com <span class="ci-ui">Sem dados de utilização neste sistema</span>.
+
+Com mais de dois dispositivos, <span class="ci-ui">Ordenar dispositivos</span> ordena-os por <span class="ci-ui">Mais ocupado</span> (a predefinição; a média do último minuto ou do
+intervalo, para que a ordem não salte a cada amostra), <span class="ci-ui">Memória em utilização</span> ou <span class="ci-ui">Nome</span>. Os dois primeiros são mostrados como cartões; os outros são
+listados em <span class="ci-ui">Mais dispositivos</span> como linhas compactas com o seu tipo, utilização, memória e tendência, e abrem-se no cartão completo com um clique.
 
 ### De onde vêm os valores {#gpu-sources}
 
@@ -227,7 +235,8 @@ Os adaptadores virtuais (Hyper-V, WSL, bridges do Docker, adaptadores de VPN e d
 A biblioteca do controlador NVIDIA é associada ao respetivo adaptador pelo endereço PCI (caso contrário, por um nome que só uma GPU tem), pelo que uma
 GPU nunca aparece duas vezes; uma GPU NVIDIA sem adaptador de ecrã (modo de computação) é listada apenas a partir da biblioteca. O Neural Engine dos
 chips da Apple não tem uma interface pública de utilização e não é listado. A mesma lista está disponível através de `GET /api/v1/admin/monitoring/resources/gpus` e `contextindex monitoring gpus` (com a utilização
-média de cada dispositivo numa janela) e, por dispositivo, como métricas OpenTelemetry `hw.gpu.*`.
+média de cada dispositivo numa janela e a sua chave de histórico: `GET /api/v1/admin/monitoring/resources/history?metric=gpu.device.<key>.utilization_percent` e `…memory_used_percent` devolvem a
+série guardada do dispositivo) e, por dispositivo, como métricas OpenTelemetry `hw.gpu.*`.
 
 <span class="ci-ui">A temperatura e a potência aparecem quando o controlador as fornece: a temperatura como no Gestor de Tarefas, a potência apenas com a biblioteca do controlador do fabricante (NVIDIA: instalada com o controlador).</span>
 Sem nenhum dispositivo, a secção mostra <span class="ci-ui">Sem métricas de GPU</span> com <span class="ci-ui">Nenhuma GPU encontrada.</span> ou <span class="ci-ui">Indisponível: …</span> e o motivo (por

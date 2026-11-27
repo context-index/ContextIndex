@@ -199,7 +199,7 @@ Sanal bağdaştırıcılar (Hyper-V, WSL, Docker köprüleri, VPN ve tünel bağ
 
 <Screenshot
   name="system-monitor/gpu"
-  alt="GPU bölümü: kullanım grafiği ve her grafik bağdaştırıcısı için motorları, belleği, sıcaklığı ve gücü içeren bir kart"
+  alt="GPU bölümü: her aygıt için, motorları, belleği, sıcaklığı ve gücünün yanında işlem ve kullanılan bellek grafiğini içeren bir kart"
   marks={[
     {n: 1, region: 'chart'},
     {n: 2, region: 'adapter'},
@@ -208,13 +208,20 @@ Sanal bağdaştırıcılar (Hyper-V, WSL, Docker köprüleri, VPN ve tünel bağ
 
 <span class="ci-ui">Bilgisayardaki tüm GPU ve NPU'lar, hangi üreticiden olursa olsun. Kullanım, en meşgul motorun kullanımıdır (Görev Yöneticisi'ndeki gibi); ayrılmış bellek aygıtın kendi belleği, paylaşılan bellek ise kullandığı sistem belleğidir.</span>
 
-1. <span class="ci-ui">GPU kullanımı</span>: canlı görünümde kullanım değeri olan her aygıt için bir çizgi (en fazla sekiz); kayıtlı bir aralıkta en meşgul GPU.
-2. Her aygıt için bir kart – her üreticinin tümleşik ve harici GPU'ları ile sinirsel işlem birimleri (bir dGPU'nun yanında bir iGPU, birden çok kart,
+1. Her aygıt için, sayfanın aralığı boyunca iki çizgili bir çizgi grafiği: <span class="ci-ui">İşlem</span> (kullanım, en meşgul motor) ve kullanılan bellek –
+   harici bir GPU için <span class="ci-ui">Kullanılan ayrılmış bellek</span>, tümleşik bir GPU veya bir NPU için <span class="ci-ui">Kullanılan paylaşılan bellek</span> (bunların ayrılmış belleği
+   yalnızca küçük bir ayrılmış penceredir). Canlı görünüm son beş dakikayı gösterir; 1 sa, 24 sa, 7 g ve özel aralıklar aygıtın kendi kayıtlı geçmişini gösterir
+   (bu sürümden itibaren saklanır; daha eski bir aralıkta <span class="ci-ui">Bu aralıkta bu aygıta ait kayıtlı değer henüz yok.</span> yazar).
+2. Grafiğin yanında, aygıt başına – her üreticinin tümleşik ve harici GPU'ları ile sinirsel işlem birimleri (bir dGPU'nun yanında bir iGPU, birden çok kart,
    tek başına bir NPU): adı, türü: <span class="ci-ui">Tümleşik GPU</span>, <span class="ci-ui">Harici GPU</span>, <span class="ci-ui">GPU, türü bilinmiyor</span> (işletim sistemi bildirmediğinde; asla tahmin edilmez) veya <span class="ci-ui">NPU · yapay zekâ hızlandırıcısı</span> (ekran çıkışı yok), değerlerin
-   kaynağı (örneğin `dxcore+pdh+kmt+nvml`), son dakikanın eğilimiyle <span class="ci-ui">Kullanım</span>, her motor için bir çubuk (<span class="ci-ui">3D</span>, <span class="ci-ui">Hesaplama</span>, <span class="ci-ui">Kopyalama</span>,
-   <span class="ci-ui">Video kod çözme</span>, <span class="ci-ui">Video kodlama</span>, <span class="ci-ui">Diğer</span>), <span class="ci-ui">Üretici</span>, <span class="ci-ui">Sürücü sürümü</span>, <span class="ci-ui">Ayrılmış bellek</span>,
-   <span class="ci-ui">Paylaşılan bellek</span>, <span class="ci-ui">Sıcaklık</span> ve <span class="ci-ui">Güç</span>. İşletim sisteminin kullanım değeri olmadan listelediği bir aygıt, sayfada
+   kaynağı (örneğin `dxcore+pdh+kmt+nvml`), <span class="ci-ui">Kullanım</span>, <span class="ci-ui">Sıcaklık</span>, <span class="ci-ui">Güç</span>, tam "kullanılan / toplam" değerleriyle
+   <span class="ci-ui">Ayrılmış bellek</span> ve <span class="ci-ui">Paylaşılan bellek</span> çubukları, her motor için bir çubuk (<span class="ci-ui">3D</span>, <span class="ci-ui">Hesaplama</span>, <span class="ci-ui">Kopyalama</span>,
+   <span class="ci-ui">Video kod çözme</span>, <span class="ci-ui">Video kodlama</span>, <span class="ci-ui">Diğer</span>), <span class="ci-ui">Üretici</span> ve <span class="ci-ui">Sürücü sürümü</span>. İşletim sisteminin kullanım değeri olmadan listelediği bir aygıt, sayfada
    <span class="ci-ui">Bu sistemde kullanım verisi yok</span> ifadesiyle kalır.
+
+İkiden fazla aygıt olduğunda <span class="ci-ui">Aygıtları sırala</span> onları <span class="ci-ui">En meşgul</span> (varsayılan; son dakikanın veya aralığın ortalaması,
+böylece sıra her örnekte zıplamaz), <span class="ci-ui">Kullanılan bellek</span> veya <span class="ci-ui">Ad</span> ölçütüne göre sıralar. İlk ikisi kart olarak gösterilir; diğerleri
+<span class="ci-ui">Diğer aygıtlar</span> altında türleri, kullanımları, bellekleri ve eğilimleriyle sıkı satırlar olarak listelenir ve bir tıklamayla tam karta açılır.
 
 ### Değerler nereden gelir {#gpu-sources}
 
@@ -227,7 +234,8 @@ Sanal bağdaştırıcılar (Hyper-V, WSL, Docker köprüleri, VPN ve tünel bağ
 NVIDIA sürücü kitaplığı, bağdaştırıcısıyla PCI adresi üzerinden (olmazsa yalnızca bir GPU'nun taşıdığı ad üzerinden) eşleştirilir; bu yüzden bir GPU
 asla iki kez listelenmez; ekran bağdaştırıcısı olmayan bir NVIDIA GPU'su (hesaplama modu) yalnızca kitaplıktan listelenir. Apple yongalarının Neural
 Engine'i için herkese açık bir kullanım arayüzü yoktur ve listelenmez. Aynı liste `GET /api/v1/admin/monitoring/resources/gpus` ve `contextindex monitoring gpus` ile (her aygıtın bir pencere boyunca ortalama
-kullanımıyla) ve aygıt başına OpenTelemetry metrikleri `hw.gpu.*` olarak da sunulur.
+kullanımı ve geçmiş anahtarıyla: `GET /api/v1/admin/monitoring/resources/history?metric=gpu.device.<key>.utilization_percent` ve `…memory_used_percent`
+aygıtın kayıtlı serisini döndürür) ve aygıt başına OpenTelemetry metrikleri `hw.gpu.*` olarak da sunulur.
 
 <span class="ci-ui">Sıcaklık ve güç, sürücü bildirdiğinde görünür: sıcaklık Görev Yöneticisi'ndeki gibi, güç yalnızca üreticinin sürücü kitaplığıyla (NVIDIA: sürücüyle kurulur).</span>
 Hiç aygıt yoksa bölüm, <span class="ci-ui">GPU metriği yok</span> ile birlikte <span class="ci-ui">GPU bulunamadı.</span> veya <span class="ci-ui">Kullanılamıyor: …</span> ve nedenini gösterir (örneğin

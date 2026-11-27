@@ -309,8 +309,12 @@ ha la sua barra fin dall'avvio dell'esecuzione: prima di iniziare (<span class="
 <span class="ci-ui">non riuscita</span> oppure <span class="ci-ui">interrotta</span> quando l'esecuzione è stata annullata o messa in pausa). Nessuna barra
 compare o scompare mentre l'esecuzione lavora, e la scheda mantiene le sue dimensioni. Le fasi si sovrappongono: l'embedding lavora mentre i file vengono
 ancora salvati. La pagina di indicizzazione e la pagina del progetto mostrano le stesse barre senza i worker e le conservano quando l'esecuzione termina: la
-pagina di indicizzazione sotto <span class="ci-ui">Terminate di recente</span> (l'ultima esecuzione di un massimo di tre progetti), la pagina del progetto
-e le sue statistiche sotto <span class="ci-ui">Ultima esecuzione</span>, anche dopo un riavvio del server.
+pagina di indicizzazione sotto <span class="ci-ui">Terminate di recente</span>, la pagina del progetto e le sue statistiche sotto
+<span class="ci-ui">Ultima esecuzione</span>, anche dopo un riavvio del server. <span class="ci-ui">Terminate di recente</span> resta chiusa finché
+non la apri (la pagina ricorda la tua scelta in questo browser): elenca l'ultima esecuzione di ogni progetto che ora non è in indicizzazione come
+una riga compatta (esito, progetto, quando è terminata, quanto è durata, file, embedding, errori e <span class="ci-ui">Dettagli</span> per la pagina
+dell'esecuzione), prima le cinque più recenti e le altre dietro <span class="ci-ui">Mostra altre</span> (con il loro numero); la freccia all'inizio
+di una riga mostra le barre delle fasi di quell'esecuzione.
 
 <span class="ci-ui">Metti in pausa</span> ferma un'esecuzione in corso o in coda dopo la scrittura del lavoro in corso; il suo stato diventa
 <span class="ci-ui">In pausa</span>. <span class="ci-ui">Riprendi</span> continua la stessa esecuzione senza rifare il lavoro già completato. Dettagli,

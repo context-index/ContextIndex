@@ -6,7 +6,7 @@ description: "Quite ContextIndex: deténgalo, quite el programa y decida qué ha
 La desinstalación de ContextIndex consta de dos partes independientes: quitar el **programa** (una carpeta o un contenedor) y, si lo desea, eliminar los
 **datos** (el directorio de datos, las bases de datos PostgreSQL, los volúmenes de Docker). Puede quitar el programa en cualquier momento sin perder datos: una
 instalación posterior con el mismo directorio de datos continuará donde lo dejó. **Sus carpetas de origen nunca se modifican**: ContextIndex
-solo las ha leído.
+solo las lee.
 
 :::tip[Haga primero una copia de seguridad si cree que podría volver]
 

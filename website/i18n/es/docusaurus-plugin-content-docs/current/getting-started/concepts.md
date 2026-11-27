@@ -47,7 +47,8 @@ ruta del servidor, no de su equipo). Cada carpeta tiene un **nombre de carpeta**
 
 Los tipos de archivo se pueden cambiar por carpeta (<span class="ci-ui">Extensiones incluidas</span>, <span class="ci-ui">Patrones
 de exclusión</span>, <span class="ci-ui">Tamaño máximo de archivo (KB)</span>, <span class="ci-ui">Respetar .gitignore</span>) y globalmente en
-Administración → Configuración. Los archivos con secretos (`.env`, claves, certificados, archivos de credenciales) nunca se indexan.
+Administración → Configuración. Los archivos con secretos (`.env`, claves, certificados, archivos de credenciales) nunca se indexan. De forma predeterminada se indexan
+archivos de hasta 256 MB (los proyectos y las carpetas pueden subirlo a 4 GB); los archivos de más de 16 MB se leen como flujo, consulte [Archivos grandes](../user-guide/large-files.md).
 
 **Modo Git.** Cómo se lee una carpeta que es un repositorio Git:
 
@@ -194,7 +195,7 @@ archivo de bloqueo por proyecto garantiza que solo uno de ellos indexe un proyec
 |---|---|
 | <span class="ci-ui">Administrador</span> | Acceso completo, incluidos usuarios, configuración y todos los proyectos. |
 | <span class="ci-ui">Mantenedor</span> | Administra los proyectos con una concesión de administración; lee los proyectos concedidos. |
-| <span class="ci-ui">Lector</span> | Lee los proyectos concedidos; solo administra un proyecto mediante una concesión de administración a uno de sus grupos del proveedor de identidad. |
+| <span class="ci-ui">Lector</span> | Lee los proyectos concedidos y nunca administra ninguno: el rol limita cada concesión, también las concesiones de administración a sus grupos del proveedor de identidad. |
 
 **Permiso de proyecto** (concesión). Acceso de lectura o administración a un proyecto (o `*` para todos los proyectos) para un usuario, un rol o un grupo del
 proveedor de identidad.
@@ -205,7 +206,7 @@ proveedor de identidad.
 
 ## IA {#ai}
 
-**MCP (Model Context Protocol).** La interfaz estándar que utilizan los agentes de programación para llamar a herramientas. ContextIndex ofrece 16 herramientas de solo lectura,
+**MCP (Model Context Protocol).** La interfaz estándar que utilizan los agentes de programación para llamar a herramientas. ContextIndex ofrece 15 herramientas de solo lectura,
 localmente mediante **stdio** (`contextindex mcp`, iniciado por el agente) y de forma remota mediante **Streamable HTTP** en `/mcp` (clave de API u OAuth).
 
 **Chat de IA.** Opcional, desactivado de forma predeterminada. Un modelo de lenguaje local responde a las preguntas sobre sus proyectos a partir de la evidencia que

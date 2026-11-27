@@ -1835,7 +1835,7 @@
   <data name="ModelPerformanceLoadFailed" xml:space="preserve"><value>Die Modell-Leistung konnte nicht geladen werden.</value></data>
   <data name="CheckAvailability" xml:space="preserve"><value>Verfügbarkeit prüfen</value></data>
   <data name="ManageEmbeddingModels" xml:space="preserve"><value>Embedding-Modelle verwalten</value></data>
-  <data name="ReindexRequiredCount" xml:space="preserve"><value>{0} mit ausstehenden Chunks</value></data>
+  <data name="ReindexRequiredCount" xml:space="preserve"><value>{0} brauchen Embeddings für ausstehende Chunks</value></data>
   <data name="ModelMemoryNote" xml:space="preserve"><value>Prozessinterne Modelle teilen sich diesen Speicher</value></data>
   <data name="EmbeddingWorkers" xml:space="preserve"><value>Embedding-Worker</value></data>
   <data name="AccelerationValue" xml:space="preserve"><value>Beschleunigung: {0}</value></data>
@@ -1948,7 +1948,7 @@
   <data name="ModelInUseBy" xml:space="preserve"><value>Verwendet von den Profilen: {0}</value></data>
   <data name="DeleteModel" xml:space="preserve"><value>Dateien löschen</value></data>
   <data name="DeleteModelNamed" xml:space="preserve"><value>Dateien von {0} löschen</value></data>
-  <data name="DeleteModelConfirm" xml:space="preserve"><value>Die Dateien von {0} ({1}) löschen? Profile, die es verwenden ({2}), berechnen keine Vektoren mehr, bis es erneut heruntergeladen wird; gespeicherte Vektoren bleiben erhalten, bis die Wartung nicht mehr verwendete Vektoren entfernt.</value></data>
+  <data name="DeleteModelConfirm" xml:space="preserve"><value>Die Dateien von {0} ({1}) löschen? Profile, die es verwenden ({2}), berechnen keine Embeddings mehr, bis es erneut heruntergeladen wird; gespeicherte Vektoren bleiben erhalten, bis die Wartung nicht mehr verwendete Vektoren entfernt.</value></data>
   <data name="NoProfilesUseModel" xml:space="preserve"><value>keine</value></data>
   <data name="ModelDeleted" xml:space="preserve"><value>Modell {0} gelöscht.</value></data>
   <data name="UseThisModel" xml:space="preserve"><value>Dieses Modell verwenden</value></data>
@@ -6442,4 +6442,272 @@
   <data name="Svc_SettingsTooManyDeviceLimits" xml:space="preserve"><value>Höchstens {0} GPU-Limits pro Gerät.</value></data>
   <data name="Svc_SettingsGpuDeviceKeyInvalid" xml:space="preserve"><value>'{0}' ist keine gültige Gerätekennung (pci:..., uuid:... oder name:...), oder das Gerät ist doppelt aufgeführt.</value></data>
   <data name="ResLimIndexingCpu" xml:space="preserve"><value>Indizierung: CPU-Limit {0} (einstellbar unter Indizierungsstandards; eigener Standard 50 %).</value></data>
+  <data name="AiHfStartText" xml:space="preserve"><value>Gib oben einen Modellnamen ein oder füge einen Repository-Link ein, oder beginne mit einem dieser Vorschläge.</value></data>
+  <data name="AiHfStartTitle" xml:space="preserve"><value>Hugging Face nach Chat-Modellen durchsuchen</value></data>
+  <data name="FinishedRunAt" xml:space="preserve"><value>Beendet {0}</value></data>
+  <data name="FinishedRunsCountHint" xml:space="preserve"><value>{0, plural, one {# beendeter Lauf} other {# beendete Läufe}}</value></data>
+  <data name="HfEmbStartText" xml:space="preserve"><value>Gib oben einen Modellnamen ein, oder beginne mit einem dieser Vorschläge. Die Ergebnisse zeigen nur Modelle mit einem ONNX-Export, den dieser Server ausführen kann.</value></data>
+  <data name="HfEmbStartTitle" xml:space="preserve"><value>Hugging Face nach Embedding-Modellen durchsuchen</value></data>
+  <data name="HfShowMostDownloaded" xml:space="preserve"><value>Die meistgeladenen anzeigen</value></data>
+  <data name="HfSuggestedSearches" xml:space="preserve"><value>Vorgeschlagene Suchen</value></data>
+  <data name="HideRunStages" xml:space="preserve"><value>Phasen von {0} ausblenden</value></data>
+  <data name="MonGpuDeviceChart" xml:space="preserve"><value>{0}: Verarbeitung und Speicher im Zeitverlauf</value></data>
+  <data name="MonGpuHistoryEmpty" xml:space="preserve"><value>Für dieses Gerät sind in diesem Zeitraum noch keine Werte gespeichert.</value></data>
+  <data name="MonGpuMoreDevices" xml:space="preserve"><value>Weitere Geräte ({0})</value></data>
+  <data name="MonGpuNoData" xml:space="preserve"><value>Keine Daten</value></data>
+  <data name="MonGpuSeriesDedicated" xml:space="preserve"><value>Belegter dedizierter Speicher</value></data>
+  <data name="MonGpuSeriesProcessing" xml:space="preserve"><value>Verarbeitung</value></data>
+  <data name="MonGpuSeriesShared" xml:space="preserve"><value>Belegter gemeinsamer Speicher</value></data>
+  <data name="MonGpuSort" xml:space="preserve"><value>Geräte sortieren</value></data>
+  <data name="MonGpuSortBusiest" xml:space="preserve"><value>Am stärksten ausgelastet</value></data>
+  <data name="MonGpuSortMemory" xml:space="preserve"><value>Belegter Speicher</value></data>
+  <data name="MonGpuSortName" xml:space="preserve"><value>Name</value></data>
+  <data name="NpuDetect" xml:space="preserve"><value>NPUs erkennen</value></data>
+  <data name="NpuForget" xml:space="preserve"><value>Vorbereitung verwerfen</value></data>
+  <data name="NpuForgetText" xml:space="preserve"><value>Die kompilierten Shapes von {0} werden gelöscht, und das Modell läuft auf der GPU oder dem Prozessor, bis es erneut vorbereitet wird.</value></data>
+  <data name="NpuForgetTitle" xml:space="preserve"><value>NPU-Vorbereitung verwerfen?</value></data>
+  <data name="NpuHint" xml:space="preserve"><value>Führt lokale Embedding-Modelle auf der NPU (Neural Processing Unit) dieses Computers aus, sodass GPU und Prozessor frei bleiben. Jedes Modell wird einmal vorbereitet: für die festen Eingabe-Shapes der NPU kompiliert und mit dem Prozessor abgeglichen.</value></data>
+  <data name="NpuInstall" xml:space="preserve"><value>NPU-Unterstützung für {0} installieren</value></data>
+  <data name="NpuInstallText" xml:space="preserve"><value>Windows ML lädt den von Microsoft zertifizierten Execution-Provider {0} über den Microsoft Store herunter (einige hundert MB) und installiert ihn für diesen Computer. Das braucht einmal Internet und dauert Sekunden bis Minuten. Embedding-Modelle laufen weiter auf der GPU oder dem Prozessor, bis ein Modell für die NPU vorbereitet ist.</value></data>
+  <data name="NpuInstallTitle" xml:space="preserve"><value>NPU-Unterstützung für {0} installieren?</value></data>
+  <data name="NpuInstalled" xml:space="preserve"><value>NPU-Unterstützung installiert: {0}.</value></data>
+  <data name="NpuModelMeasured" xml:space="preserve"><value>Gemessen: {0} seiner Rechenzeit auf der NPU, Vektoren wie die des Prozessors (Kosinus {1}); {2} Texte pro Sekunde bei jeder Eingabelänge.</value></data>
+  <data name="NpuModelOff" xml:space="preserve"><value>Die NPU ist für dieses Modell ausgeschaltet (Administration › Einstellungen › Ressourcenlimits).</value></data>
+  <data name="NpuModelReady" xml:space="preserve"><value>Läuft auf der NPU</value></data>
+  <data name="NpuModelReason_no-npu" xml:space="preserve"><value>Keine NPU</value></data>
+  <data name="NpuModelReason_no-onnx-npu-provider" xml:space="preserve"><value>Kein Execution-Provider für diese NPU</value></data>
+  <data name="NpuModelReason_npu-disabled" xml:space="preserve"><value>Ausgeschaltet</value></data>
+  <data name="NpuModelReason_npu-model-incompatible" xml:space="preserve"><value>Kann nicht auf einer NPU laufen</value></data>
+  <data name="NpuModelReason_npu-model-not-prepared" xml:space="preserve"><value>Nicht vorbereitet</value></data>
+  <data name="NpuModelReason_npu-model-preparing" xml:space="preserve"><value>Wird vorbereitet</value></data>
+  <data name="NpuModelReason_npu-model-unsupported" xml:space="preserve"><value>Läuft nicht auf dieser NPU</value></data>
+  <data name="NpuModelReason_npu-plugin-required" xml:space="preserve"><value>Braucht ein NPU-Plugin</value></data>
+  <data name="NpuModelReason_npu-plugin-unlicensed" xml:space="preserve"><value>Das NPU-Plugin braucht eine Lizenz</value></data>
+  <data name="NpuModelReason_npu-provider-failed" xml:space="preserve"><value>NPU-Unterstützung fehlgeschlagen</value></data>
+  <data name="NpuModelReason_npu-provider-not-installed" xml:space="preserve"><value>Zuerst NPU-Unterstützung installieren</value></data>
+  <data name="NpuModelReason_npu-trial-ended" xml:space="preserve"><value>Testphase beendet</value></data>
+  <data name="NpuModelReason_npu-unsupported-os" xml:space="preserve"><value>Nicht auf diesem System</value></data>
+  <data name="NpuModelReason_supported" xml:space="preserve"><value>Läuft auf der NPU</value></data>
+  <data name="NpuPluginKeep" xml:space="preserve"><value>Es wird nichts geändert: Deine Einstellungen bleiben, wie sie sind, und Modelle laufen weiter auf der GPU oder dem Prozessor.</value></data>
+  <data name="NpuPluginOpen" xml:space="preserve"><value>Im Plugin-Store öffnen</value></data>
+  <data name="NpuPluginShort" xml:space="preserve"><value>Deine NPU kann dieses Modell mit einem NPU-Plugin ausführen. Wenn du „ein“ wählst, siehst du, wo du es bekommst.</value></data>
+  <data name="NpuPluginText" xml:space="preserve"><value>Deine NPU kann dieses Modell ausführen. Die NPU-Beschleunigung bietet ein Plugin.</value></data>
+  <data name="NpuPluginTitle" xml:space="preserve"><value>NPU-Beschleunigung</value></data>
+  <data name="NpuPluginUnlicensed" xml:space="preserve"><value>Das Plugin ist installiert, hat aber keine gültige Lizenz: Füge seine Lizenz unter Administration › Plugins › Lizenzen hinzu.</value></data>
+  <data name="NpuPrepare" xml:space="preserve"><value>Für die NPU vorbereiten</value></data>
+  <data name="NpuPrepareAgain" xml:space="preserve"><value>Erneut vorbereiten</value></data>
+  <data name="NpuPrepareStarted" xml:space="preserve"><value>{0} wird für die NPU vorbereitet. Das dauert Minuten; das Ergebnis erscheint hier.</value></data>
+  <data name="NpuPreparing" xml:space="preserve"><value>Wird für die NPU vorbereitet (läuft seit {0} Min.; jede Eingabe-Shape braucht Minuten zum Kompilieren) …</value></data>
+  <data name="NpuProviderState_failed" xml:space="preserve"><value>Fehlgeschlagen</value></data>
+  <data name="NpuProviderState_installed" xml:space="preserve"><value>Installiert</value></data>
+  <data name="NpuProviderState_not-installed" xml:space="preserve"><value>Nicht installiert</value></data>
+  <data name="NpuProviderState_ready" xml:space="preserve"><value>Bereit</value></data>
+  <data name="NpuShort" xml:space="preserve"><value>NPU</value></data>
+  <data name="NpuTitle" xml:space="preserve"><value>NPU</value></data>
+  <data name="NpuTrialDaysLeft" xml:space="preserve"><value>Testphase: noch {0} Tage</value></data>
+  <data name="NpuTrialEnded" xml:space="preserve"><value>Testphase beendet: Modelle laufen wieder auf der GPU oder dem Prozessor; deine Einstellungen bleiben erhalten.</value></data>
+  <data name="NpuTrialOneDayLeft" xml:space="preserve"><value>Testphase: noch 1 Tag</value></data>
+  <data name="OpenFinishedRun" xml:space="preserve"><value>Lauf von {0} öffnen</value></data>
+  <data name="PluginCatalogFiltered" xml:space="preserve"><value>Angezeigt wird {0}. Installiere es von hier und wähle es dann unter Erweiterungspunkte.</value></data>
+  <data name="PluginCatalogNotListed" xml:space="preserve"><value>Der Plugin-Katalog führt {0} nicht. Installiere sein Paket unter Installieren, oder frage seinen Herausgeber.</value></data>
+  <data name="PluginCatalogOffFor" xml:space="preserve"><value>Der Plugin-Katalog ist ausgeschaltet: Schalte ihn oben ein, um {0} zu finden, oder installiere sein Paket unter Installieren.</value></data>
+  <data name="PluginCatalogShowAll" xml:space="preserve"><value>Alle anzeigen</value></data>
+  <data name="PluginLicenseState_trial-ended" xml:space="preserve"><value>Testphase beendet</value></data>
+  <data name="PluginTrialEnded" xml:space="preserve"><value>Testphase beendet. Seine Einstellungen bleiben erhalten; es funktioniert wieder, sobald seine Lizenz hinzugefügt ist.</value></data>
+  <data name="ResLimCpuDevice" xml:space="preserve"><value>Prozessor (CPU)</value></data>
+  <data name="ResLimExplainScope2" xml:space="preserve"><value>Das spezifischste Limit gilt: das Limit eines Projekts, dann die eigenen Einstellungen eines Modells, dann das Limit der Funktion, dann das allgemeine Limit des Geräts, dann der Systemstandard. 100 % heisst kein Limit: Die Arbeit ist schneller fertig, aber der Computer kann in der Zwischenzeit langsam werden.</value></data>
+  <data name="ResLimGpuDefaultHint" xml:space="preserve"><value>Für jede GPU und NPU ohne eigenes Limit unten. 100 % = kein Limit.</value></data>
+  <data name="ResLimHardware" xml:space="preserve"><value>Allgemeine Hardware-Einstellungen</value></data>
+  <data name="ResLimHardwareHint" xml:space="preserve"><value>Das Limit jedes Geräts: der Prozessor, jede GPU und jede NPU, standardmässig 80 %. Ein eigenes Limit einer Funktion, eines Modells oder eines Projekts hat Vorrang.</value></data>
+  <data name="ResLimModelButton" xml:space="preserve"><value>Hardware-Limits</value></data>
+  <data name="ResLimModelButtonCustom" xml:space="preserve"><value>Hardware-Limits: eigene</value></data>
+  <data name="ResLimModelCustom" xml:space="preserve"><value>Eigene Einstellungen für dieses Modell</value></data>
+  <data name="ResLimModelDevices" xml:space="preserve"><value>Limit pro Gerät</value></data>
+  <data name="ResLimModelHint" xml:space="preserve"><value>Standardmässig verwendet dieses Modell die allgemeinen Hardware-Einstellungen (Administration → Einstellungen → Ressourcenlimits); ihre Werte stehen in den leeren Feldern. Eigene Einstellungen gelten nur für dieses Modell; das Limit eines Projekts hat für dessen Indizierungsläufe weiterhin Vorrang.</value></data>
+  <data name="ResLimModelInheritedValue" xml:space="preserve"><value>Allgemein: {0}</value></data>
+  <data name="ResLimModelNpu" xml:space="preserve"><value>NPU für dieses Modell verwenden</value></data>
+  <data name="ResLimModelNpuInherit" xml:space="preserve"><value>Wie in den allgemeinen Einstellungen ({0})</value></data>
+  <data name="ResLimModelSaved" xml:space="preserve"><value>Hardware-Limits gespeichert.</value></data>
+  <data name="ResLimModelTitle" xml:space="preserve"><value>Hardware-Limits: {0}</value></data>
+  <data name="ResLimNpu" xml:space="preserve"><value>NPU verwenden</value></data>
+  <data name="ResLimNpuChat" xml:space="preserve"><value>Chat-Modelle</value></data>
+  <data name="ResLimNpuEmbedding" xml:space="preserve"><value>Embedding-Modelle</value></data>
+  <data name="ResLimNpuHint" xml:space="preserve"><value>Modelle, die auf der NPU laufen können, nutzen sie standardmässig, sodass GPU und Prozessor frei bleiben. Die eigenen Einstellungen eines Modells können sie für dieses Modell ausschalten (oder einschalten).</value></data>
+  <data name="ResLimNpuNoNpu" xml:space="preserve"><value>Nicht verfügbar: Dieser Computer hat keine NPU.</value></data>
+  <data name="ResLimNpuReason_no-llama-npu-backend" xml:space="preserve"><value>nicht möglich: llama.cpp, die Chat-Laufzeit, hat kein Backend für NPUs (sie läuft auf dem Prozessor und auf GPUs über Vulkan oder CUDA).</value></data>
+  <data name="ResLimNpuReason_no-npu" xml:space="preserve"><value>dieser Computer hat keine NPU.</value></data>
+  <data name="ResLimNpuReason_no-onnx-npu-provider" xml:space="preserve"><value>noch nicht möglich: Die ONNX Runtime dieses Builds hat keinen Execution-Provider für NPUs (QNN, OpenVINO oder VitisAI), und DirectML erreicht nur GPUs.</value></data>
+  <data name="ResLimNpuReason_npu-disabled" xml:space="preserve"><value>die NPU-Unterstützung ist in der Konfiguration ausgeschaltet (ContextIndex:Embeddings:Npu:Enabled).</value></data>
+  <data name="ResLimNpuReason_npu-model-incompatible" xml:space="preserve"><value>dieses Modell kann nicht auf einer NPU laufen.</value></data>
+  <data name="ResLimNpuReason_npu-model-not-prepared" xml:space="preserve"><value>möglich, sobald das Modell für die NPU vorbereitet ist (Administration › Embedding-Modelle › Hardware).</value></data>
+  <data name="ResLimNpuReason_npu-model-preparing" xml:space="preserve"><value>das Modell wird für die NPU vorbereitet.</value></data>
+  <data name="ResLimNpuReason_npu-model-unsupported" xml:space="preserve"><value>dieses Modell läuft nicht auf dieser NPU.</value></data>
+  <data name="ResLimNpuReason_npu-plugin-required" xml:space="preserve"><value>möglich mit einem NPU-Plugin.</value></data>
+  <data name="ResLimNpuReason_npu-plugin-unlicensed" xml:space="preserve"><value>möglich, sobald das NPU-Plugin eine gültige Lizenz hat.</value></data>
+  <data name="ResLimNpuReason_npu-provider-failed" xml:space="preserve"><value>der Execution-Provider der NPU konnte nicht geladen werden (Administration › Embedding-Modelle › Hardware zeigt den Grund).</value></data>
+  <data name="ResLimNpuReason_npu-provider-not-installed" xml:space="preserve"><value>möglich, nachdem die NPU-Unterstützung für diese NPU installiert ist (Administration › Embedding-Modelle › Hardware).</value></data>
+  <data name="ResLimNpuReason_npu-trial-ended" xml:space="preserve"><value>Testphase beendet: Modelle laufen wieder auf der GPU oder dem Prozessor.</value></data>
+  <data name="ResLimNpuReason_npu-unsupported-os" xml:space="preserve"><value>auf diesem System nicht möglich: NPU-Execution-Provider brauchen Windows 11 24H2 oder neuer, einen Mac mit Apple Silicon oder Linux mit einer Provider-Bibliothek.</value></data>
+  <data name="ResLimNpuReason_onnx-npu-provider-not-used" xml:space="preserve"><value>noch nicht möglich: ContextIndex platziert Embedding-Modelle noch nicht auf dem NPU-Execution-Provider dieses Builds.</value></data>
+  <data name="ResLimNpuReason_remote" xml:space="preserve"><value>das Modell läuft auf einem Server, nicht auf diesem Computer.</value></data>
+  <data name="ResLimNpuReason_supported" xml:space="preserve"><value>kann die NPU nutzen.</value></data>
+  <data name="ResLimNpuUnavailableFor" xml:space="preserve"><value>Für dieses Modell nicht verfügbar: {0}</value></data>
+  <data name="ResLimOff" xml:space="preserve"><value>aus</value></data>
+  <data name="ResLimOn" xml:space="preserve"><value>ein</value></data>
+  <data name="ResLimProjectGpuHint2" xml:space="preserve"><value>Embedding der Läufe dieses Projekts, auf jedem Gerät; hat Vorrang vor den allgemeinen, Funktions- und Modelllimits.</value></data>
+  <data name="ResLimThreads" xml:space="preserve"><value>{0, plural, one {# Thread} other {# Threads}}</value></data>
+  <data name="ResourceIndicatorNpu" xml:space="preserve"><value>NPU {0}.</value></data>
+  <data name="ShowFewerFinishedRuns" xml:space="preserve"><value>Weniger anzeigen</value></data>
+  <data name="ShowMoreFinishedRuns" xml:space="preserve"><value>{0} weitere anzeigen</value></data>
+  <data name="ShowRunStages" xml:space="preserve"><value>Phasen von {0} anzeigen</value></data>
+  <data name="Svc_NpuAdminOnly" xml:space="preserve"><value>Nur Administratoren können NPU-Execution-Provider installieren und Modelle für die NPU vorbereiten.</value></data>
+  <data name="Svc_NpuCannotPrepare" xml:space="preserve"><value>'{0}' kann gerade nicht für die NPU vorbereitet werden: {1}</value></data>
+  <data name="Svc_NpuModelNotInstalled" xml:space="preserve"><value>Das Embedding-Modell '{0}' ist nicht installiert.</value></data>
+  <data name="Svc_NpuProviderInstallFailed" xml:space="preserve"><value>Die NPU-Unterstützung für {0} konnte nicht installiert werden: {1}</value></data>
+  <data name="Svc_NpuProviderUnknown" xml:space="preserve"><value>Der Windows-ML-Katalog bietet für diesen Computer keinen NPU-Execution-Provider '{0}' an.</value></data>
+  <data name="Svc_SettingsModelLimitInvalid" xml:space="preserve"><value>'{0}' ist keine gültige Modelleinstellung (Art embedding oder chat, eine Modell-ID, Geräteschlüssel cpu, pci:..., uuid:... oder name:... je einmal), oder das Modell ist doppelt aufgeführt.</value></data>
+  <data name="Svc_SettingsTooManyModelLimits" xml:space="preserve"><value>Höchstens {0} Modelle mit eigenen Hardware-Einstellungen.</value></data>
+  <data name="AccelerationAcceptLicenses" xml:space="preserve"><value>Ich akzeptiere die oben aufgeführten Lizenzbedingungen</value></data>
+  <data name="AccelerationAuto" xml:space="preserve"><value>Automatisch (das erste Paket, das sie nutzen kann)</value></data>
+  <data name="AccelerationBuiltIn" xml:space="preserve"><value>Eingebaut ({0})</value></data>
+  <data name="AccelerationComponent" xml:space="preserve"><value>Komponente</value></data>
+  <data name="AccelerationComponents" xml:space="preserve"><value>Komponenten</value></data>
+  <data name="AccelerationCpu" xml:space="preserve"><value>der Prozessor</value></data>
+  <data name="AccelerationDevice" xml:space="preserve"><value>GPU</value></data>
+  <data name="AccelerationDevices" xml:space="preserve"><value>GPUs</value></data>
+  <data name="AccelerationHint" xml:space="preserve"><value>Beschleunigungspakete fügen GPU-Execution-Provider für lokale Embedding-Modelle hinzu (NVIDIA CUDA und TensorRT for RTX, AMD MIGraphX, Intel OpenVINO). Mehrere Pakete arbeiten zusammen; wähle den Provider pro GPU. Jeder Provider läuft in der ONNX Runtime {0} von ContextIndex; ohne Paket, oder wenn es nicht genutzt werden kann, wird {1} verwendet.</value></data>
+  <data name="AccelerationInEffect" xml:space="preserve"><value>In Verwendung</value></data>
+  <data name="AccelerationInstall" xml:space="preserve"><value>Installieren</value></data>
+  <data name="AccelerationInstallStarted" xml:space="preserve"><value>{0} wird im Hintergrund installiert.</value></data>
+  <data name="AccelerationInstallText" xml:space="preserve"><value>{1} lädt {0} ({2}) vom Hersteller ins Datenverzeichnis herunter und prüft jede Datei (SHA-256). Systemweit wird nichts installiert.</value></data>
+  <data name="AccelerationInstallTitle" xml:space="preserve"><value>{0} installieren</value></data>
+  <data name="AccelerationInstallWindowsMl" xml:space="preserve"><value>{1} installiert {0} über den Windows-ML-Katalog (ein von Microsoft zertifiziertes Paket, heruntergeladen über den Microsoft Store).</value></data>
+  <data name="AccelerationNoPack" xml:space="preserve"><value>Kein Beschleunigungspaket ausgewählt. Installiere ein Paket aus dem Plugin-Katalog, gib es frei und wähle es unter Erweiterungspunkte (Hardwarebeschleunigung).</value></data>
+  <data name="AccelerationOpenCatalog" xml:space="preserve"><value>Katalog öffnen</value></data>
+  <data name="AccelerationProvider" xml:space="preserve"><value>Execution-Provider</value></data>
+  <data name="AccelerationRefresh" xml:space="preserve"><value>Erneut erkennen</value></data>
+  <data name="AccelerationSaved" xml:space="preserve"><value>Execution-Provider gespeichert.</value></data>
+  <data name="AccelerationSource_built-in" xml:space="preserve"><value>Eingebaut</value></data>
+  <data name="AccelerationSource_configured" xml:space="preserve"><value>Konfigurierte Bibliothek</value></data>
+  <data name="AccelerationSource_container" xml:space="preserve"><value>Container-Image</value></data>
+  <data name="AccelerationSource_download" xml:space="preserve"><value>Vom Hersteller heruntergeladen</value></data>
+  <data name="AccelerationSource_windows-ml" xml:space="preserve"><value>Windows-ML-Katalog</value></data>
+  <data name="AccelerationState" xml:space="preserve"><value>Status</value></data>
+  <data name="AccelerationState_failed" xml:space="preserve"><value>Fehlgeschlagen</value></data>
+  <data name="AccelerationState_installed" xml:space="preserve"><value>Installiert</value></data>
+  <data name="AccelerationState_not-installed" xml:space="preserve"><value>Nicht installiert</value></data>
+  <data name="AccelerationState_ready" xml:space="preserve"><value>Bereit</value></data>
+  <data name="AccelerationState_unavailable" xml:space="preserve"><value>Nicht verfügbar</value></data>
+  <data name="AccelerationTitle" xml:space="preserve"><value>GPU-Beschleunigung</value></data>
+  <data name="DevicePoolActive" xml:space="preserve"><value>{0} ({1}) führt die Embedding-Phase gleichzeitig auf den ausgewählten Geräten aus.</value></data>
+  <data name="DevicePoolAllDevices" xml:space="preserve"><value>Alle geeigneten Geräte verwenden</value></data>
+  <data name="DevicePoolAllDevicesHint" xml:space="preserve"><value>Jedes Gerät, das das Modell ausführen kann und dieselben Vektoren erzeugt; später hinzukommende Geräte werden ebenfalls verwendet. Schalte es aus, um Geräte auszuwählen.</value></data>
+  <data name="DevicePoolChooseOne" xml:space="preserve"><value>Wähle mindestens ein Gerät.</value></data>
+  <data name="DevicePoolDevices" xml:space="preserve"><value>Geräte für paralleles Embedding</value></data>
+  <data name="DevicePoolHint" xml:space="preserve"><value>Die Embedding-Phase eines Indexierungslaufs kann mehrere Geräte gleichzeitig nutzen: die CPU, jede GPU und eine vorbereitete NPU. Der Gerätepool-Scheduler eines Indexing-Engine-Plugins misst jedes Gerät und schickt ihm so viel Arbeit, wie es innerhalb seines Hardwarelimits schafft. Ein Gerät, dessen Vektoren von denen des Vektorraums abweichen, wird dafür nie verwendet.</value></data>
+  <data name="DevicePoolIntegrated" xml:space="preserve"><value>Integriert</value></data>
+  <data name="DevicePoolKindCpu" xml:space="preserve"><value>CPU</value></data>
+  <data name="DevicePoolKindGpu" xml:space="preserve"><value>GPU</value></data>
+  <data name="DevicePoolKindNpu" xml:space="preserve"><value>NPU</value></data>
+  <data name="DevicePoolLastRun_failed" xml:space="preserve"><value>Im letzten Lauf fehlgeschlagen</value></data>
+  <data name="DevicePoolLastRun_paused" xml:space="preserve"><value>Im letzten Lauf pausiert</value></data>
+  <data name="DevicePoolLastRun_refused" xml:space="preserve"><value>Im letzten Lauf nicht verwendet</value></data>
+  <data name="DevicePoolMeasured" xml:space="preserve"><value>Letzter Lauf: {0} Texte/s, {1} % der Texte ({2})</value></data>
+  <data name="DevicePoolMinCosine" xml:space="preserve"><value>Minimaler Kosinus gegenüber dem Gerät des Vektorraums: {0}</value></data>
+  <data name="DevicePoolNotMeasured" xml:space="preserve"><value>Noch nicht gemessen: Der erste Lauf mit diesem Gerät misst es.</value></data>
+  <data name="DevicePoolReference" xml:space="preserve"><value>Vektorraum</value></data>
+  <data name="DevicePoolReferenceHint" xml:space="preserve"><value>Dieses Gerät hat den Vektorraum erzeugt: Die anderen Geräte werden mit ihm verglichen.</value></data>
+  <data name="DevicePoolSaved" xml:space="preserve"><value>Geräte für paralleles Embedding gespeichert.</value></data>
+  <data name="DevicePoolTitle" xml:space="preserve"><value>Paralleles Embedding: Geräte</value></data>
+  <data name="DevicePoolVectorsDiffer" xml:space="preserve"><value>Vektoren weichen ab</value></data>
+  <data name="DevicePoolVectorsMatch" xml:space="preserve"><value>Gleiche Vektoren</value></data>
+  <data name="FreePluginTermsAccept" xml:space="preserve"><value>Ich habe das gelesen und möchte fortfahren</value></data>
+  <data name="FreePluginTermsAccepted" xml:space="preserve"><value>Bedingungen für kostenlose Plugins am {0} von {1} akzeptiert (Version {2})</value></data>
+  <data name="FreePluginTermsText" xml:space="preserve"><value>Dieses Plugin ist heute kostenlos. Es kann später kostenpflichtig werden; wenn du es jetzt herunterlädst, erhältst du kein dauerhaftes Nutzungsrecht, falls es kostenpflichtig wird.</value></data>
+  <data name="PluginCatalogCompatible" xml:space="preserve"><value>Kompatibel</value></data>
+  <data name="PluginCatalogFree" xml:space="preserve"><value>Kostenlos</value></data>
+  <data name="PluginCatalogHint" xml:space="preserve"><value>Standardmässig aus. Eingeschaltet lädt ContextIndex den Katalog von der Adresse unten und zeigt ihn nur, wenn ein vertrauenswürdiger Herausgeber ihn signiert hat. Jedes Plugin zeigt, ob es zu diesem Computer passt; ein Plugin mit geprüftem Download kann von hier installiert werden und läuft erst, nachdem du es freigegeben hast.</value></data>
+  <data name="PluginCatalogInstall" xml:space="preserve"><value>Installieren</value></data>
+  <data name="PluginCatalogInstallButton" xml:space="preserve"><value>Herunterladen und installieren</value></data>
+  <data name="PluginCatalogInstallSize" xml:space="preserve"><value>Downloadgrösse: {0}</value></data>
+  <data name="PluginCatalogInstallText" xml:space="preserve"><value>{0} {1} (Herausgeber: {2}) wird heruntergeladen, mit dem signierten Katalog abgeglichen (SHA-256) und installiert. Es läuft erst, nachdem du es freigegeben hast.</value></data>
+  <data name="PluginCatalogInstallTitle" xml:space="preserve"><value>{0} installieren</value></data>
+  <data name="PluginCatalogInstalled" xml:space="preserve"><value>Installiert: {0}</value></data>
+  <data name="PluginCatalogInstalledToast" xml:space="preserve"><value>{0} {1} wurde installiert. Gib es frei, um es zu aktivieren.</value></data>
+  <data name="PluginCatalogNotCompatible" xml:space="preserve"><value>Nicht kompatibel</value></data>
+  <data name="PluginCatalogNotInstallable" xml:space="preserve"><value>Hier nicht installierbar</value></data>
+  <data name="PluginCatalogPaid" xml:space="preserve"><value>Kostenpflichtig</value></data>
+  <data name="PluginCatalogThisComputer" xml:space="preserve"><value>Dieser Computer</value></data>
+  <data name="PluginCatalogUndeclared" xml:space="preserve"><value>Keine Anforderungen angegeben</value></data>
+  <data name="PluginCatalogUpdate" xml:space="preserve"><value>Aktualisieren</value></data>
+  <data name="PluginUploadInstallAccepted" xml:space="preserve"><value>{0} installieren</value></data>
+  <data name="PoolDeviceBusy" xml:space="preserve"><value>Auslastungsanteil von {0}</value></data>
+  <data name="PoolDeviceFailed" xml:space="preserve"><value>Fehlgeschlagen, seine Arbeit ging an die anderen Geräte: {0}</value></data>
+  <data name="PoolDevicePaused" xml:space="preserve"><value>Pausiert, seine Arbeit ging an die anderen Geräte: {0}</value></data>
+  <data name="PoolDeviceRate" xml:space="preserve"><value>{0} · {1} % der Texte</value></data>
+  <data name="PoolDeviceRefused" xml:space="preserve"><value>Nicht verwendet: {0}</value></data>
+  <data name="PoolDeviceSessions" xml:space="preserve"><value>{0} Sitzungen</value></data>
+  <data name="PoolDevices" xml:space="preserve"><value>Embedding-Geräte</value></data>
+  <data name="EmbeddingMaxChunksPerFile" xml:space="preserve"><value>Embedding-Limit pro Datei (Chunks)</value></data>
+  <data name="EmbeddingMaxChunksPerFileHint" xml:space="preserve"><value>Chunks einer Datei über diese Anzahl hinaus erhalten keinen Vektor: Stichwort- und hybride Suche finden Text weiterhin überall in der Datei, die semantische Suche deckt ihren ersten Teil ab. Standard 20,000; 0 = kein Limit.</value></data>
+  <data name="FileLimitReason_analyzer" xml:space="preserve"><value>Analyzer-Limit</value></data>
+  <data name="FileLimitReason_binary" xml:space="preserve"><value>Binär</value></data>
+  <data name="FileLimitReason_embedding" xml:space="preserve"><value>Embedding-Limit</value></data>
+  <data name="FileLimitReason_encoding" xml:space="preserve"><value>Codierung</value></data>
+  <data name="FileLimitReason_generated" xml:space="preserve"><value>Generiert</value></data>
+  <data name="FileLimitReason_size" xml:space="preserve"><value>Zu gross</value></data>
+  <data name="FileLimitReason_streamed" xml:space="preserve"><value>Grosse Datei</value></data>
+  <data name="FileLimitSource_folder" xml:space="preserve"><value>Für diesen Ordner festgelegt</value></data>
+  <data name="FileLimitSource_project" xml:space="preserve"><value>Das Limit des Projekts</value></data>
+  <data name="FileLimitSource_server" xml:space="preserve"><value>Der Serverstandard</value></data>
+  <data name="FileLimitsFiles" xml:space="preserve"><value>Dateien</value></data>
+  <data name="FileLimitsFolders" xml:space="preserve"><value>Maximale Dateigrösse pro Ordner</value></data>
+  <data name="FileLimitsHint" xml:space="preserve"><value>Jede Datei, die der Lauf übersprungen (Grösse, binär, generiert, Codierung) oder mit einem Limit indiziert hat (Analyzer, Embedding), sowie grosse Dateien, die als Stream gelesen wurden. Erhöhe das Limit eines Ordners, um Dateien zu indizieren, die wegen ihrer Grösse übersprungen wurden.</value></data>
+  <data name="FileLimitsNone" xml:space="preserve"><value>Keine Datei wurde übersprungen oder begrenzt.</value></data>
+  <data name="FileLimitsRaise" xml:space="preserve"><value>Auf {0} erhöhen</value></data>
+  <data name="FileLimitsRaiseConfirm" xml:space="preserve"><value>Die maximale Dateigrösse des Ordners '{0}' von {1} auf {2} erhöhen? Der nächste Lauf indiziert die Dateien, die das alte Limit übersprungen hat (ein Lauf wird eingereiht, ausser das Projekt wird manuell indiziert).</value></data>
+  <data name="FileLimitsRaiseTitle" xml:space="preserve"><value>Limit für diesen Ordner erhöhen</value></data>
+  <data name="FileLimitsRaisedText" xml:space="preserve"><value>Der Ordner '{0}' indiziert jetzt Dateien bis {1}. Die übersprungenen Dateien indiziert der nächste Lauf.</value></data>
+  <data name="FileLimitsRaisedTitle" xml:space="preserve"><value>Limit erhöht</value></data>
+  <data name="FileLimitsRaisedToast" xml:space="preserve"><value>Die maximale Dateigrösse des Ordners '{0}' wurde erhöht.</value></data>
+  <data name="FileLimitsReason" xml:space="preserve"><value>Grund</value></data>
+  <data name="FileLimitsSkippedCount" xml:space="preserve"><value>{0} (grösste {1})</value></data>
+  <data name="FileLimitsSkippedForSize" xml:space="preserve"><value>Wegen ihrer Grösse übersprungen</value></data>
+  <data name="FileLimitsTitle" xml:space="preserve"><value>Übersprungene und begrenzte Dateien</value></data>
+  <data name="FileLimitsTruncated" xml:space="preserve"><value>Die ersten {0} Dateien werden aufgelistet.</value></data>
+  <data name="FolderMaxFileSizeInherited" xml:space="preserve"><value>0: das Limit des Projekts oder des Servers ({0}).</value></data>
+  <data name="FolderMaxFileSizeInheritedUnknown" xml:space="preserve"><value>0: das Limit des Projekts oder des Servers.</value></data>
+  <data name="FolderMaxFileSizeOwn" xml:space="preserve"><value>Dieser Ordner: {0}. 0 verwendet das Limit des Projekts oder des Servers.</value></data>
+  <data name="LargeFilesEstimate" xml:space="preserve"><value>Dateien über 50 MB: {0} ({1}): etwa {2} Chunks, davon {3} mit Vektoren. Ein vollständiger Lauf braucht für diese Dateien etwa {4} und etwa {5} für ihr Embedding.</value></data>
+  <data name="LargeFilesEstimateSkipped" xml:space="preserve"><value>{0} davon werden derzeit wegen ihrer Grösse übersprungen.</value></data>
+  <data name="LargeFilesEstimateTitle" xml:space="preserve"><value>Dateien über 50 MB</value></data>
+  <data name="LargeFilesTitle" xml:space="preserve"><value>Grosse Dateien</value></data>
+  <data name="MaxFileSize" xml:space="preserve"><value>Maximale Dateigrösse</value></data>
+  <data name="MaxFileSizeHint" xml:space="preserve"><value>{0}. Grössere Dateien werden übersprungen und auf der Seite des Laufs aufgelistet; Projekte und Ordner können ein eigenes Limit festlegen (1 KB bis 4 GB).</value></data>
+  <data name="MaxFileSizeProjectHint" xml:space="preserve"><value>Leer: der Serverstandard. Das eigene Limit eines Ordners hat Vorrang. Dateien über 16 MB werden als Stream gelesen, damit der Speicherbedarf begrenzt bleibt.</value></data>
+  <data name="MaxFileSizeWarning" xml:space="preserve"><value>Limits über 50 MB sind erlaubt, aber sehr grosse Dateien brauchen länger zum Indizieren, mehr Speicherplatz (etwa das 2,5-Fache ihres Texts) und erzeugen viel mehr Chunks für das Embedding; Chunks über dem Embedding-Limit pro Datei bleiben nur per Stichwort durchsuchbar.</value></data>
+  <data name="Svc_FolderMaxFileSizeInheritRange" xml:space="preserve"><value>Die maximale Dateigrösse muss 0 (das Limit des Projekts oder des Servers) oder zwischen 1 KB und 4 GB sein.</value></data>
+  <data name="Svc_FolderNotFound" xml:space="preserve"><value>Der Quellordner '{0}' wurde in diesem Projekt nicht gefunden.</value></data>
+  <data name="Svc_MaxFileSizeRange" xml:space="preserve"><value>Die maximale Dateigrösse muss zwischen 1 KB und 4 GB liegen.</value></data>
+  <data name="Tool_get_json_value" xml:space="preserve"><value>Einen Wert eines JSON-Dokuments per JSON Pointer lesen, ohne die ganze Datei zu lesen.</value></data>
+  <data name="TopBarOpenSettings" xml:space="preserve"><value>{0}: Klicke, um auszuwählen, was angezeigt wird.</value></data>
+  <data name="TopBarSettingsNoOptions" xml:space="preserve"><value>Im Moment gibt es nichts auszuwählen.</value></data>
+  <data name="TopBarSettingsSaved" xml:space="preserve"><value>Einstellungen der oberen Leiste gespeichert.</value></data>
+  <data name="TopBarSettingsTitle" xml:space="preserve"><value>Kennzahlen der oberen Leiste</value></data>
+  <data name="TopBarSettingsUnavailable" xml:space="preserve"><value>Diese Einstellungen sind gerade nicht verfügbar: Das Plugin wird nicht verwendet, ist nicht lizenziert oder hat nicht geantwortet. Deine Einstellungen bleiben erhalten.</value></data>
+  <data name="AiEvtKind_load_cancelled" xml:space="preserve"><value>Laden abgebrochen</value></data>
+  <data name="AiEvtLoadCancelled" xml:space="preserve"><value>Laden abgebrochen von {0}</value></data>
+  <data name="AiRtCancelLoad" xml:space="preserve"><value>Laden abbrechen</value></data>
+  <data name="AiRtCancelLoadHint" xml:space="preserve"><value>Bricht das Laden des Modells sofort ab und gibt den belegten Speicher frei; das Modell bleibt ungeladen.</value></data>
+  <data name="AiRtCancelLoadNamed" xml:space="preserve"><value>Laden von {0} abbrechen</value></data>
+  <data name="AiRtCancellingLoad" xml:space="preserve"><value>Wird abgebrochen…</value></data>
+  <data name="AiRtLoadCancelStopping" xml:space="preserve"><value>Das Laden von {0} wird abgebrochen; der Speicher wird freigegeben, sobald das Laden angehalten hat.</value></data>
+  <data name="AiRtLoadCancelled" xml:space="preserve"><value>Das Laden von {0} wurde abgebrochen: Es hielt {1} s nach dem Abbruch an, und der Speicher ist freigegeben.</value></data>
+  <data name="EmbHwLoadCancelNothing" xml:space="preserve"><value>{0} wurde nicht geladen.</value></data>
+  <data name="EmbHwLoadCancelled" xml:space="preserve"><value>Das Laden von {0} wurde abgebrochen; es wird bei der nächsten Verwendung erneut geladen.</value></data>
+  <data name="EmbHwLoadCancelling" xml:space="preserve"><value>Wird abgebrochen: Der Speicher wird freigegeben, sobald ONNX Runtime die aktuelle Session erstellt hat…</value></data>
+  <data name="EmbHwLoading" xml:space="preserve"><value>Wird geladen…</value></data>
+  <data name="Svc_ChatModelLoadCancelled" xml:space="preserve"><value>Das Laden des Modells '{0}' wurde von einem Administrator abgebrochen.</value></data>
+  <data name="Svc_ChatModelNotLoading" xml:space="preserve"><value>Das Modell '{0}' wird nicht geladen.</value></data>
+  <data name="Svc_EmbeddingLoadCancelled" xml:space="preserve"><value>Das Laden des Embedding-Modells '{0}' wurde von {1} abgebrochen; es wird bei der nächsten Verwendung erneut geladen.</value></data>
 </root>

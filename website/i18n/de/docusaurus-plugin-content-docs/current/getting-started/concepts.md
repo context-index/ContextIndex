@@ -47,7 +47,9 @@ Pfad auf dem Server, nicht auf deinem Computer). Jeder Ordner hat einen **Ordner
 
 Die Dateitypen können pro Ordner (<span class="ci-ui">Einzuschliessende Endungen</span>, <span class="ci-ui">Ausschlussmuster</span>,
 <span class="ci-ui">Maximale Dateigrösse (KB)</span>, <span class="ci-ui">.gitignore beachten</span>) und global unter
-Administration → Einstellungen geändert werden. Dateien mit Geheimnissen (`.env`, Schlüssel, Zertifikate, Dateien mit Zugangsdaten) werden nie indiziert.
+Administration → Einstellungen geändert werden. Dateien mit Geheimnissen (`.env`, Schlüssel, Zertifikate, Dateien mit Zugangsdaten) werden nie indiziert. Dateien bis 256 MB werden
+standardmässig indiziert (Projekte und Ordner können das auf 4 GB erhöhen); Dateien über 16 MB werden als Stream gelesen, siehe
+[Grosse Dateien](../user-guide/large-files.md).
 
 **Git-Modus.** Wie ein Ordner gelesen wird, der ein Git-Repository ist:
 
@@ -194,7 +196,7 @@ Sperrdatei pro Projekt stellt sicher, dass jeweils nur einer von beiden ein Proj
 |---|---|
 | <span class="ci-ui">Administrator</span> | Vollzugriff, einschliesslich Benutzer, Einstellungen und aller Projekte. |
 | <span class="ci-ui">Maintainer</span> | Verwaltet Projekte mit einer Freigabe zum Verwalten; liest freigegebene Projekte. |
-| <span class="ci-ui">Leser</span> | Liest freigegebene Projekte; verwaltet ein Projekt nur über eine Freigabe zum Verwalten für eine seiner Gruppen beim Identitätsanbieter. |
+| <span class="ci-ui">Leser</span> | Liest freigegebene Projekte und verwaltet nie eines: Die Rolle begrenzt jede Freigabe, auch Freigaben zum Verwalten für seine Gruppen beim Identitätsanbieter. |
 
 **Projektberechtigung** (Freigabe). Lese- oder Verwaltungszugriff auf ein Projekt (oder `*` für alle Projekte) für einen Benutzer, eine Rolle oder eine Gruppe des
 Identitätsanbieters.
@@ -205,7 +207,7 @@ Identitätsanbieters.
 
 ## KI {#ai}
 
-**MCP (Model Context Protocol).** Die Standardschnittstelle, über die Coding-Agenten Tools aufrufen. ContextIndex bietet 16 schreibgeschützte Tools,
+**MCP (Model Context Protocol).** Die Standardschnittstelle, über die Coding-Agenten Tools aufrufen. ContextIndex bietet 15 schreibgeschützte Tools,
 lokal über **stdio** (`contextindex mcp`, vom Agenten gestartet) und remote über **Streamable HTTP** unter `/mcp` (API-Schlüssel oder OAuth).
 
 **KI-Chat.** Optional, standardmässig ausgeschaltet. Ein lokales Sprachmodell beantwortet Fragen zu deinen Projekten anhand der Belege, die

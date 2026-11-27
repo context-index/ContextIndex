@@ -416,16 +416,24 @@ Contenuto di ciascun archivio (decisione del proprietario: embedding su GPU ovun
 
 | Archivio | ONNX Runtime | Embedding su GPU |
 |---|---|---|
-| `win-x64` (e `win-arm64` quando viene compilato) | Build DirectML, 1.24.4 (`-p:ContextIndexDirectML=true`) | DirectML su qualsiasi GPU DirectX 12. Windows 11 include una versione sufficientemente recente di `DirectML.dll`; su Windows 10 (e sulle versioni meno recenti di Windows 11) puoi installare il ridistribuibile Microsoft dalla scheda Hardware. |
+| `win-x64` (e `win-arm64` quando viene compilato) | Build DirectML, 1.24.4 (`-p:ContextIndexDirectML=true`, anche il predefinito di ogni build su Windows) | DirectML su qualsiasi GPU DirectX 12. Windows 11 include una versione sufficientemente recente di `DirectML.dll`; su Windows 10 (e sulle versioni meno recenti di Windows 11) puoi installare il ridistribuibile Microsoft dalla scheda Hardware. |
 | `osx-arm64` | Pacchetto CPU, 1.32 (contiene il provider di esecuzione CoreML) | CoreML (*GPU Apple / Neural Engine*), solo quando un amministratore lo sceglie; **non ancora verificato su hardware reale**, in caso di errore si passa sempre alla CPU come ripiego. |
 | `linux-x64`, `linux-arm64`, l'immagine del container | Pacchetto CPU, 1.32 | Nessuno: CUDA richiederebbe CUDA 12 e cuDNN 9 installati dall'utente e pacchetti GPU di diverse centinaia di MB. |
 | Pacchetti dello strumento CLI .NET | Pacchetto CPU, 1.32 | Nessuno (pacchetti indipendenti dal RID). |
 
 `scripts/release/onnx-flavor.sh <rid>` determina la variante (`directml` per `win-*`, `cpu` negli altri casi); `build-artifact.sh` passa
-`-p:ContextIndexDirectML=true` per `directml` e poi esegue `scripts/release/check-onnx-runtime.sh`, che fa fallire la compilazione quando `web/` o
+`-p:ContextIndexDirectML=true` per `directml` e `-p:ContextIndexDirectML=false` per `cpu` (sempre in modo esplicito: il predefinito della build
+segue la macchina di compilazione, non il runtime identifier dell'archivio) e poi esegue `scripts/release/check-onnx-runtime.sh`, che fa fallire la compilazione quando `web/` o
 `cli/` contiene l'altra build di `onnxruntime.dll` o quando un qualsiasi `DirectML*.dll` è presente nell'archivio. `CONTEXTINDEX_DIRECTML` nell'ambiente
 di `build-artifact.sh`: `auto` (predefinito; il valore impostato da `release.yml`), `true` (equivalente) o `false` (la build CPU anche per `win-*`,
 ad esempio per un archivio locale destinato allo sviluppo). `scripts/release/self-test.sh` copre entrambi gli script.
+
+**Le build dal sorgente seguono la stessa suddivisione** (`Directory.Build.props`): una build su Windows (`dotnet build`, `dotnet run`, `dotnet test`,
+Aspire, Visual Studio) e una build per un runtime identifier `win-*` usano la build DirectML; Linux, macOS e le build per i loro runtime
+identifier usano la build CPU. La CPU funziona anche con la build DirectML, quindi una macchina Windows senza una GPU utilizzabile calcola gli
+embedding sulla CPU come prima. `-p:ContextIndexDirectML=false` passa una build Windows alla build CPU; ne ha bisogno anche una build per Linux o macOS
+fatta su Windows (le librerie vengono ripristinate senza il runtime identifier; una build del genere si ferma con questo suggerimento invece di produrre
+un archivio senza un ONNX Runtime nativo). Il codice si compila con entrambe le versioni di ONNX Runtime (1.24.4 e 1.32).
 
 **`DirectML.dll` non viene mai distribuita.** Il ridistribuibile (`Microsoft.AI.DirectML`, 18,5 MB per architettura) non è soggetto alla licenza MIT
 (`THIRD-PARTY-NOTICES.md` nel repository); viene referenziato con `ExcludeAssets="all"` solo per impedire a NuGet di copiarlo.
@@ -467,20 +475,20 @@ Misurazioni su un singolo portatile (Ryzen AI 9 HX 370, RTX 5080 Laptop GPU, Rad
 | Modello fp16 sulla Radeon 890M | – | La GPU si reimposta (`887A0006`); **disabilitato**: i modelli a mezza precisione non vengono mai eseguiti su una GPU integrata tramite DirectML |
 
 I vincoli rimanenti: ONNX Runtime 1.24.4 è l'ultima versione per DirectML, quindi Windows rimane su questa mentre le altre piattaforme passano alle versioni successive (la CI esegue
-i test sulla build CPU e compila la build DirectML su Windows); inoltre, CoreML non è stato testato (proposto come un unico dispositivo, mai scelto
+i test di Windows sulla build DirectML e lì compila la build solo CPU); inoltre, CoreML non è stato testato (proposto come un unico dispositivo, mai scelto
 automaticamente, contrassegnato con `coreml-unverified` nell'interfaccia e nell'API, con la CPU come ripiego in caso di qualsiasi errore).
 
-**Verifica locale della build DirectML** (Windows; la CI si limita a compilarla):
+**Verifica locale della build DirectML** (Windows, dove è la build predefinita):
 
 ```bash
-dotnet build ContextIndex.sln -c Release -p:ContextIndexDirectML=true        # 0 warnings expected
+dotnet build ContextIndex.sln -c Release                                          # the DirectML build on Windows; 0 warnings expected
 export CONTEXTINDEX_TEST_MODEL_DIR="$LOCALAPPDATA/ContextIndex/models/multilingual-e5-small"
 export CONTEXTINDEX_TEST_FP16_MODEL_DIR="$LOCALAPPDATA/ContextIndex/models/multilingual-e5-small-fp16"
 dotnet test --project tests/ContextIndex.IntegrationTests -c Release --no-build      # GPU equivalence and fallback tests run on a real GPU
 CONTEXTINDEX_TEST_DIRECTML_REDIST=1 dotnet test --project tests/ContextIndex.IntegrationTests -c Release --no-build \
   -- --filter-class "*DirectMlRedistributableHardwareTests"                         # alone: the redistributable from the NuGet cache
 CONTEXTINDEX_DIRECTML=auto scripts/release/build-artifact.sh dev win-x64 dist     # the archive as released (checks onnxruntime.dll)
-dotnet build ContextIndex.sln -c Release                                          # back to the CPU build before other tests
+dotnet build ContextIndex.sln -c Release -p:ContextIndexDirectML=false       # the CPU-only build (what Linux and macOS get), 0 warnings
 ```
 
 Alternative esaminate: il provider di esecuzione del plugin WebGPU (in anteprima; sulla macchina usata per le misurazioni ha terminato il processo durante la creazione di una sessione

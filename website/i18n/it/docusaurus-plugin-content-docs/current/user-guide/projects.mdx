@@ -388,7 +388,11 @@ class="ci-ui">Aggiungi cartella</span>. <span class="ci-ui">Aggiorna informazion
 6. <span class="ci-ui">Ref Git</span>: il branch, tag o commit per *Branch / tag / commit* e *Mirror remoto* (testo segnaposto `main`).
    Messaggi: <span class="ci-msg">Per indicizzare un ref Git è richiesto un branch, un tag o un commit.</span>, <span class="ci-msg">Per i mirror remoti è richiesto un branch, un tag o un commit.</span>, <span class="ci-msg">Il ref Git contiene caratteri non supportati.</span>
 7. <span class="ci-ui">Ambito</span>: <span class="ci-ui">locale</span> o <span class="ci-ui">approvato</span> — <span class="ci-ui">Approvato = conoscenza centrale e revisionata</span>. Le ricerche e gli strumenti di esplorazione possono essere limitati alla conoscenza approvata.
-8. <span class="ci-ui">Dimensione massima del file (KB)</span>, da 1 a 102.400: i file più grandi vengono ignorati. <span class="ci-msg">La dimensione massima del file deve essere compresa tra 1 KB e 100 MB.</span>
+8. <span class="ci-ui">Dimensione massima del file (KB)</span>, 0 oppure da 1 a 4.194.304 (4 GB): 0 (il valore predefinito delle nuove cartelle) usa il
+   limite del progetto, altrimenti il valore predefinito del server (il suggerimento lo mostra, ad esempio <span class="ci-ui">0: il limite del progetto o del server (256 MB).</span>).
+   I file più grandi vengono ignorati ed elencati nella pagina dell'esecuzione con <span class="ci-ui">Aumenta a …</span>; oltre 50 MB un avviso spiega il costo.
+   <span class="ci-msg">La dimensione massima del file deve essere 0 (il limite del progetto o del server) oppure compresa tra 1 KB e 4 GB.</span> Vedi
+   [File di grandi dimensioni](./large-files.md).
 9. <span class="ci-ui">Estensioni incluse</span>: <span class="ci-ui">Vuoto = valori predefiniti per il tipo di cartella</span>; ad esempio `.md, .txt,
    .sql`. Ogni estensione diventa un'etichetta che puoi rimuovere. <span class="ci-msg">'…' non è un'estensione di file valida (ad es. .md).</span>
 10. <span class="ci-ui">Rispetta .gitignore</span>.

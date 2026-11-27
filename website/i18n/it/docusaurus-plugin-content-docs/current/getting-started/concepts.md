@@ -48,6 +48,8 @@ percorso sul server, non sul tuo computer). Ogni cartella ha un **nome cartella*
 I tipi di file possono essere modificati per ogni cartella (<span class="ci-ui">Estensioni incluse</span>, <span class="ci-ui">Modelli di esclusione</span>,
 <span class="ci-ui">Dimensione massima del file (KB)</span>, <span class="ci-ui">Rispetta .gitignore</span>) e globalmente in
 Amministrazione → Impostazioni. I file contenenti segreti (`.env`, chiavi, certificati, file di credenziali) non vengono mai indicizzati.
+Per impostazione predefinita vengono indicizzati i file fino a 256 MB (progetti e cartelle possono aumentare il limite fino a 4 GB); i file
+oltre 16 MB vengono letti come flusso, vedi [File di grandi dimensioni](../user-guide/large-files.md).
 
 **Modalità Git.** Il modo in cui viene letta una cartella che è un repository Git:
 

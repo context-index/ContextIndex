@@ -19,7 +19,7 @@ toc_max_heading_level: 2
 | [`GET /api/v1/manage/projects/{id}`](#get-manage-projects-id) | Μία διαμόρφωση έργου (διαδρομές φακέλων μόνο όταν ο καλών μπορεί να διαχειριστεί το έργο)· το Location ενός έργου που δημιουργήθηκε. | Συνεδρία |
 | [`PUT /api/v1/manage/projects/{id}`](#put-manage-projects-id) | Ενημέρωση ενός έργου (ρυθμίσεις, φάκελοι, συνδέσεις). | Συνεδρία |
 | [`DELETE /api/v1/manage/projects/{id}`](#delete-manage-projects-id) | Διαγραφή ενός έργου, των βάσεων δεδομένων του και των δεδομένων ευρετηρίου του (τα αρχεία πηγών δεν αγγίζονται ποτέ). | Διαχειριστής |
-| [`PUT /api/v1/manage/projects/{id}/file-size-limit`](#put-manage-projects-id-file-size-limit) | Set the maximum file size of a source folder (folderId or folder name) or of the project (neither), in KB; null inherits. | Συνεδρία |
+| [`PUT /api/v1/manage/projects/{id}/file-size-limit`](#put-manage-projects-id-file-size-limit) | Ορίζει το μέγιστο μέγεθος αρχείου ενός φακέλου πηγών (folderId ή όνομα φακέλου) ή του έργου (κανένα από τα δύο), σε KB· το null κληρονομεί. | Συνεδρία |
 | [`GET /api/v1/manage/projects/{id}/deletion`](#get-manage-projects-id-deletion) | Η κατάσταση μιας διαγραφής έργου: pending, running, failed (με την αιτία) ή completed. | Διαχειριστής |
 | [`POST /api/v1/manage/projects/{id}/index`](#post-manage-projects-id-index) | Θέτει σε αναμονή μια εκτέλεση ευρετηρίασης. | Συνεδρία |
 | [`GET /api/v1/manage/projects/{id}/git`](#get-manage-projects-id-git) | Κλάδος Git, commit, worktrees και αλλαγές χωρίς commit των φακέλων του έργου. | Συνεδρία |
@@ -296,9 +296,9 @@ curl -X DELETE \
 
 ## `PUT /api/v1/manage/projects/{id}/file-size-limit` {#put-manage-projects-id-file-size-limit}
 
-Set the maximum file size of a source folder (folderId or folder name) or of the project (neither), in KB; null inherits.
+Ορίζει το μέγιστο μέγεθος αρχείου ενός φακέλου πηγών (folderId ή όνομα φακέλου) ή του έργου (κανένα από τα δύο), σε KB· το null κληρονομεί.
 
-1 KB to 4 GB (4194304 KB). A folder without its own limit uses the project's, a project without one the server default (Administration > Settings, 256 MB unless changed). Larger files are skipped and reported in the run's diagnostics; the change queues a run that indexes the files the old limit skipped. Limits above 50 MB are allowed: indexing time, disk space and embedding cost grow with the size.
+1 KB έως 4 GB (4194304 KB). Ένας φάκελος χωρίς δικό του όριο χρησιμοποιεί το όριο του έργου, ένα έργο χωρίς όριο την προεπιλογή του διακομιστή (Διαχείριση > Ρυθμίσεις, 256 MB αν δεν αλλάξει). Τα μεγαλύτερα αρχεία παραλείπονται και αναφέρονται στα διαγνωστικά της εκτέλεσης· η αλλαγή βάζει στην ουρά μια εκτέλεση που ευρετηριάζει τα αρχεία που παρέλειψε το παλιό όριο. Επιτρέπονται όρια πάνω από 50 MB: ο χρόνος ευρετηρίασης, ο χώρος στον δίσκο και το κόστος ενσωμάτωσης αυξάνονται με το μέγεθος.
 
 | | |
 |---|---|
@@ -320,7 +320,7 @@ Set the maximum file size of a source folder (folderId or folder name) or of the
 |---|---|
 | `application/json` | [`FileSizeLimitUpdate`](#schema-filesizelimitupdate) |
 
-Παράδειγμα (Raise the limit of the docs folder to 512 MB):
+Παράδειγμα (Αύξηση του ορίου του φακέλου docs στα 512 MB):
 
 ```json
 {
@@ -712,7 +712,7 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 | `remoteUrl` | συμβολοσειρά, με δυνατότητα null | όχι | URL απομακρυσμένου αποθετηρίου για το GitMode.RemoteMirror. |
 | `scope` | [`KnowledgeScope`](#schema-knowledgescope) | όχι |  |
 | `respectGitIgnore` | λογική τιμή | όχι |  |
-| `maxFileSizeKb` | ακέραιος (int32) | όχι | Maximum size of a file this folder indexes, in KB (1 KB to 4 GB); 0 (the default): the project's limit, else the server default.<br/>Larger files are skipped and reported (never silently); binary files are excluded by their content, not by their size. |
+| `maxFileSizeKb` | ακέραιος (int32) | όχι | Μέγιστο μέγεθος ενός αρχείου που ευρετηριάζει αυτός ο φάκελος, σε KB (1 KB έως 4 GB)· 0 (η προεπιλογή): το όριο του έργου, αλλιώς η προεπιλογή του διακομιστή.<br/>Τα μεγαλύτερα αρχεία παραλείπονται και αναφέρονται (ποτέ σιωπηλά)· τα δυαδικά αρχεία εξαιρούνται με βάση το περιεχόμενό τους, όχι το μέγεθός τους. |
 | `lastIndexedAt` | συμβολοσειρά (date-time), με δυνατότητα null | όχι |  |
 | `lastIndexedCommit` | συμβολοσειρά, με δυνατότητα null | όχι |  |
 | `lastIndexedBranch` | συμβολοσειρά, με δυνατότητα null | όχι |  |

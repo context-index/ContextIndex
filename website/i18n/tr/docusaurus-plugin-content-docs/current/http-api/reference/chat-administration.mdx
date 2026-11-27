@@ -30,7 +30,7 @@ Bu sayfanın ve `curl` örneklerinin nasıl okunacağı: [API başvurusu](../ref
 | [`POST /api/v1/admin/chat/runtime/load`](#post-admin-chat-runtime-load) | Bir modeli ilk sorudan önce, zaten yüklü modellerin yanına belleğe yükle (yüklü model sayısı ve bellek bütçesi dahilinde; yer açmak için boştaki modeller bellekten kaldırılabilir). Denetim kaydına alınır. | Yönetici |
 | [`POST /api/v1/admin/chat/runtime/reload`](#post-admin-chat-runtime-reload) | Bir modeli yeniden yükle (yeni ayarlar, yeni bir GPU planı); model üretim yaparken 409 ile reddedilir. Denetim kaydına alınır. | Yönetici |
 | [`POST /api/v1/admin/chat/runtime/eject`](#post-admin-chat-runtime-eject) | Tek bir modeli bellekten kaldır. Modelin çalışan yanıtları beklenir (yeni sorular bekler ve otomatik yükleme izin verdiğinde modeli yeniden yükler); force=true bunları açık bir mesajla hemen durdurur. Denetim kaydına alınır. | Yönetici |
-| [`POST /api/v1/admin/chat/runtime/cancel-load`](#post-admin-chat-runtime-cancel-load) | Cancel a model's load in progress (also one waiting for room or for another load): llama.cpp stops loading within a moment, the memory it took is released and the model is left not loaded; questions that waited for it end with model-load-cancelled. Waits up to 15 s for the load to stop (stopped, stopMilliseconds). 409 when the model is not loading. Audited. | Yönetici |
+| [`POST /api/v1/admin/chat/runtime/cancel-load`](#post-admin-chat-runtime-cancel-load) | Bir modelin süren yüklemesini iptal eder (yer ya da başka bir yüklemeyi bekleyen yüklemeler dahil): llama.cpp yüklemeyi kısa sürede durdurur, kapladığı bellek serbest bırakılır ve model yüklenmemiş kalır; onu bekleyen sorular model-load-cancelled ile biter. Yüklemenin durması için en çok 15 sn bekler (stopped, stopMilliseconds). Model yüklenmiyorsa 409. Denetim kaydına yazılır. | Yönetici |
 | [`POST /api/v1/admin/chat/runtime/unload`](#post-admin-chat-runtime-unload) | Yüklü tüm modelleri bellekten kaldır (her biri çalışan yanıtlarını bekler). | Yönetici |
 | [`GET /api/v1/admin/chat/huggingface/search`](#get-admin-chat-huggingface-search) | Hugging Face üzerinde GGUF depoları ara (dışarıya tek bir HTTPS isteği). | Yönetici |
 | [`GET /api/v1/admin/chat/huggingface/models`](#get-admin-chat-huggingface-models) | Hugging Face üzerinde filtrelerle GGUF modelleri ara: parametreler (milyar), nicemleme, dosya boyutu, bu makinenin belleğine sığma, serbest lisans, dil, chat/instruct görevi; indirme, beğeni, güncellenme veya popülerliğe göre sırala (dışarıya tek bir HTTPS isteği). | Yönetici |
@@ -756,7 +756,7 @@ curl -X POST \
 
 ## `POST /api/v1/admin/chat/runtime/cancel-load` {#post-admin-chat-runtime-cancel-load}
 
-Cancel a model's load in progress (also one waiting for room or for another load): llama.cpp stops loading within a moment, the memory it took is released and the model is left not loaded; questions that waited for it end with model-load-cancelled. Waits up to 15 s for the load to stop (stopped, stopMilliseconds). 409 when the model is not loading. Audited.
+Bir modelin süren yüklemesini iptal eder (yer ya da başka bir yüklemeyi bekleyen yüklemeler dahil): llama.cpp yüklemeyi kısa sürede durdurur, kapladığı bellek serbest bırakılır ve model yüklenmemiş kalır; onu bekleyen sorular model-load-cancelled ile biter. Yüklemenin durması için en çok 15 sn bekler (stopped, stopMilliseconds). Model yüklenmiyorsa 409. Denetim kaydına yazılır.
 
 | | |
 |---|---|

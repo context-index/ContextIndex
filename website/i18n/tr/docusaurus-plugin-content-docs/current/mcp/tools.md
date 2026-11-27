@@ -3,7 +3,7 @@ title: Araç başvurusu
 description: ContextIndex'in her MCP aracının bağımsız değişkenleri (tür, varsayılan değer, sınırlar), sonuç alanları ve hata mesajları ile varlık anahtarları, kesinlik ve graf araçlarının ortak kanıt filtreleri.
 ---
 
-ContextIndex **15 salt okunur araç** kaydeder. Bunlar yerel stdio sunucusunda ve uzak `/mcp` uç noktasında aynıdır;
+ContextIndex **16 salt okunur araç** kaydeder. Bunlar yerel stdio sunucusunda ve uzak `/mcp` uç noktasında aynıdır;
 [Entegrasyonlar ve MCP](./connect-a-client.md#the-integrations-mcp-page) sayfasında <span class="ci-ui">MCP araçları</span> altında listelenirler.
 Bu sayfa, her bağımsız değişkeni ve her sonuç alanını sunucudaki uygulamasına göre açıklar. Tırnak içindeki araç açıklamaları, ajanların `tools/list` içinde aldığı açıklamalardır.
 
@@ -13,6 +13,7 @@ Bu sayfa, her bağımsız değişkeni ve her sonuç alanını sunucudaki uygulam
 |---|---|---|
 | [`search_knowledge`](#search_knowledge) | Kaynak atıflarıyla birlikte belge ve kod bölümleri | "Sipariş durumu nerede değiştiriliyor?" |
 | [`get_document`](#get_document) | Satır aralıklarına göre tek bir belgenin metni | "schema.sql dosyasının 40–80. satırlarını gösterin." |
+| [`get_json_value`](#get_json_value) | Dosyayı okumadan, JSON Pointer ile bir JSON belgesinin tek bir değeri | "evidence.json içinde 12. vakanın sonucu nedir?" |
 | [`get_document_hierarchy`](#get_document_hierarchy) | Numaralandırılmış belge ağacı (1, 1.1, 1.1.2 …) | "1.2 bölümünün altında neler var?" |
 | [`get_table_details`](#get_table_details) | Bir tablonun veya görünümün sütunları, anahtarları, dizinleri, tetikleyicileri ve kullanımları | "Orders tablosunun yapısı nasıl ve bu tabloya kim yazıyor?" |
 | [`find_entities`](#find_entities) | Ada göre varlıklar: tablolar, sınıflar, metotlar, uç noktalar, özellikler … | "PaymentService adlı bir sınıf var mı?" |
@@ -220,6 +221,30 @@ the request.</span> uyarısını içerir.
 `level`, `startLine`, `endLine`).
 
 Hatalar: <span class="ci-msg">Specify a documentId, or a projectId together with a path (source/relative/path.md).</span> ·
+<span class="ci-msg">The document was not found or you do not have access to it.</span>
+
+## get_json_value {#get_json_value}
+
+> Read one value of an indexed JSON document by JSON Pointer (RFC 6901, e.g. /cases/12/result) without reading the whole file: its JSON
+> text as indexed (truncated at maxCharacters), type, line range, size, value hash and the pointers of its first members or elements to
+> drill down. Search results of JSON files carry the pointer of each chunk as their heading path; JSON value entities (kind json_value)
+> carry it as their qualified name.
+
+| Bağımsız değişken | Tür | Varsayılan | Kurallar |
+|---|---|---|---|
+| `pointer` | string | `""` | `/cases/12/result`; bir anahtarda `~1` eğik çizgi, `~0` yaklaşık işaretidir; boş: belgenin tamamı. |
+| `documentId` | integer | – | Bir arama sonucundan alınır. Ya bu değer ya da `path` ile birlikte `projectId` gereklidir. |
+| `projectId` | string | – | `path` ile birlikte. |
+| `path` | string | – | Kaynak klasöre göre göreli yol; isteğe bağlı olarak başına kaynak adı eklenebilir (`docs/evidence.json`). |
+| `maxCharacters` | integer | `20000` | 100–200000 aralığıyla sınırlandırılır. |
+| `maxChildren` | integer | `50` | 0–500 aralığıyla sınırlandırılır. |
+
+**Sonuç.** `document` (`get_document` ile aynı) ve `value`: `pointer`, `found`, `kind` (`object`, `array`, `string`, `number`,
+`boolean`, `null`), `startLine`, `endLine`, `json`, `truncated`, `sizeBytes`, `childCount`, `children[]` (işaretçiler), `childrenTruncated`,
+`hash` (16 onaltılık basamak; varlığın `valueHash` değeriyle aynı) ve hiçbir şey bulunamadığında `error` (işaretçi yok ya da JSON ondan önce
+geçersiz). Değer dizinden akış olarak okunur: 45 MB'lık bir JSON dosyası asla tek seferde yüklenmez. Salt okunur.
+
+Hatalar: <span class="ci-msg">A JSON Pointer is empty or starts with '/', e.g. /cases/12/result.</span> ·
 <span class="ci-msg">The document was not found or you do not have access to it.</span>
 
 ## get_document_hierarchy {#get_document_hierarchy}

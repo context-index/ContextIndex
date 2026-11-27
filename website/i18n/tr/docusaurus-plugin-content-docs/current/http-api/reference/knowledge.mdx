@@ -19,8 +19,8 @@ Bu sayfanın ve `curl` örneklerinin nasıl okunacağı: [API başvurusu](../ref
 | [`GET /api/v1/search`](#get-search) | Bir, birkaç (project=a&project=b) veya erişilebilir tüm projelerde hibrit, anahtar kelime veya anlamsal arama. | Okuma |
 | [`GET /api/v1/documents/{id}`](#get-documents-id) | Bir belgeyi oku (satır aralığıyla sayfalama). | Okuma |
 | [`GET /api/v1/projects/{projectId}/document`](#get-projects-projectid-document) | Bir belgeyi proje ve yola göre oku. | Okuma |
-| [`GET /api/v1/documents/{id}/json`](#get-documents-id-json) | Read one value of an indexed JSON document by JSON Pointer (read-only). | Okuma |
-| [`GET /api/v1/projects/{projectId}/document/json`](#get-projects-projectid-document-json) | Read one value of an indexed JSON document by project, path and JSON Pointer (read-only). | Okuma |
+| [`GET /api/v1/documents/{id}/json`](#get-documents-id-json) | Dizinlenmiş bir JSON belgesinin tek bir değerini JSON Pointer ile oku (salt okunur). | Okuma |
+| [`GET /api/v1/projects/{projectId}/document/json`](#get-projects-projectid-document-json) | Dizinlenmiş bir JSON belgesinin tek bir değerini proje, yol ve JSON Pointer ile oku (salt okunur). | Okuma |
 | [`GET /api/v1/projects/{projectId}/documents`](#get-projects-projectid-documents) | Bir projenin dizinlenmiş belgelerini listele. | Okuma |
 | [`GET /api/v1/projects/{projectId}/hierarchy`](#get-projects-projectid-hierarchy) | Eksik/belirsiz üst öğe tespitiyle dokümantasyon hiyerarşisi. | Okuma |
 | [`GET /api/v1/entities`](#get-entities) | Varlıkları ada ve türe göre bul. | Okuma |
@@ -162,9 +162,9 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 
 ## `GET /api/v1/documents/{id}/json` {#get-documents-id-json}
 
-Read one value of an indexed JSON document by JSON Pointer (read-only).
+Dizinlenmiş bir JSON belgesinin tek bir değerini JSON Pointer ile oku (salt okunur).
 
-The value at the pointer (for example /cases/12/result; empty for the whole document) exactly as indexed, with its type, line range, size, value hash and the pointers of its first members or elements, read from the index as a stream: large JSON files are never loaded at once. Found is false with an error when the pointer does not exist.
+İşaretçideki değer (örneğin /cases/12/result; belgenin tamamı için boş), dizinlendiği haliyle; türü, satır aralığı, boyutu, değer özeti ve ilk üyelerinin veya öğelerinin işaretçileriyle birlikte dizinden akış olarak okunur: büyük JSON dosyaları asla tek seferde yüklenmez. İşaretçi yoksa Found false olur ve bir hata döner.
 
 | | |
 |---|---|
@@ -176,10 +176,10 @@ The value at the pointer (for example /cases/12/result; empty for the whole docu
 
 | Ad | Konum | Tür | Zorunlu | Varsayılan | Açıklama |
 |---|---|---|---|---|---|
-| `id` | yol | tam sayı (int64) | evet |  | Document id of an indexed JSON document (documentId in search results).<br/>Aralık: 1 ile sunucu sınırı arası. |
-| `pointer` | sorgu | dize | hayır | `` | JSON Pointer (RFC 6901) of the value: /cases/12/result; ~1 is a slash and ~0 a tilde in a key. Empty for the whole document. |
-| `maxCharacters` | sorgu | tam sayı (int32) | hayır | `20000` | Characters of the value's JSON text to return at most (default 20000, at most 200000); longer values are truncated.<br/>Aralık: 100 ile 200000 arası. |
-| `maxChildren` | sorgu | tam sayı (int32) | hayır | `50` | Pointers of the value's first members or elements to list (default 50, at most 500).<br/>Aralık: 0 ile 500 arası. |
+| `id` | yol | tam sayı (int64) | evet |  | Dizinlenmiş bir JSON belgesinin belge kimliği (arama sonuçlarındaki documentId).<br/>Aralık: 1 ile sunucu sınırı arası. |
+| `pointer` | sorgu | dize | hayır | `` | Değerin JSON Pointer'ı (RFC 6901): /cases/12/result; bir anahtarda ~1 eğik çizgi, ~0 ise yaklaşık işaretidir. Belgenin tamamı için boş. |
+| `maxCharacters` | sorgu | tam sayı (int32) | hayır | `20000` | Değerin JSON metninden döndürülecek en fazla karakter sayısı (varsayılan 20000, en fazla 200000); daha uzun değerler kısaltılır.<br/>Aralık: 100 ile 200000 arası. |
+| `maxChildren` | sorgu | tam sayı (int32) | hayır | `50` | Değerin listelenecek ilk üyelerinin veya öğelerinin işaretçileri (varsayılan 50, en fazla 500).<br/>Aralık: 0 ile 500 arası. |
 
 **Yanıtlar**
 
@@ -201,7 +201,7 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 
 ## `GET /api/v1/projects/{projectId}/document/json` {#get-projects-projectid-document-json}
 
-Read one value of an indexed JSON document by project, path and JSON Pointer (read-only).
+Dizinlenmiş bir JSON belgesinin tek bir değerini proje, yol ve JSON Pointer ile oku (salt okunur).
 
 | | |
 |---|---|
@@ -214,10 +214,10 @@ Read one value of an indexed JSON document by project, path and JSON Pointer (re
 | Ad | Konum | Tür | Zorunlu | Varsayılan | Açıklama |
 |---|---|---|---|---|---|
 | `projectId` | yol | dize | evet |  | Proje kimliği (küçük harfli slug, Projeler altında gösterilen kimlik). |
-| `path` | sorgu | dize | evet |  | Path of an indexed JSON document: source/relative/path or relative/path within the project. |
-| `pointer` | sorgu | dize | hayır | `` | JSON Pointer (RFC 6901) of the value: /cases/12/result; ~1 is a slash and ~0 a tilde in a key. Empty for the whole document. |
-| `maxCharacters` | sorgu | tam sayı (int32) | hayır | `20000` | Characters of the value's JSON text to return at most (default 20000, at most 200000); longer values are truncated.<br/>Aralık: 100 ile 200000 arası. |
-| `maxChildren` | sorgu | tam sayı (int32) | hayır | `50` | Pointers of the value's first members or elements to list (default 50, at most 500).<br/>Aralık: 0 ile 500 arası. |
+| `path` | sorgu | dize | evet |  | Dizinlenmiş bir JSON belgesinin yolu: proje içinde source/relative/path veya relative/path. |
+| `pointer` | sorgu | dize | hayır | `` | Değerin JSON Pointer'ı (RFC 6901): /cases/12/result; bir anahtarda ~1 eğik çizgi, ~0 ise yaklaşık işaretidir. Belgenin tamamı için boş. |
+| `maxCharacters` | sorgu | tam sayı (int32) | hayır | `20000` | Değerin JSON metninden döndürülecek en fazla karakter sayısı (varsayılan 20000, en fazla 200000); daha uzun değerler kısaltılır.<br/>Aralık: 100 ile 200000 arası. |
+| `maxChildren` | sorgu | tam sayı (int32) | hayır | `50` | Değerin listelenecek ilk üyelerinin veya öğelerinin işaretçileri (varsayılan 50, en fazla 500).<br/>Aralık: 0 ile 500 arası. |
 
 **Yanıtlar**
 

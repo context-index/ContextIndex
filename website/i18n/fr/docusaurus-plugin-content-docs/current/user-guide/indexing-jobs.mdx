@@ -313,8 +313,12 @@ travail et après sa fin (<span class="ci-ui">terminée</span> avec une coche et
 pas besoin, <span class="ci-ui">en échec</span>, ou <span class="ci-ui">arrêtée</span> lorsque l'exécution a été annulée ou mise en pause). Aucune barre
 n'apparaît ni ne disparaît pendant que l'exécution travaille, et la carte garde sa taille. Les étapes se chevauchent : les embeddings sont calculés pendant
 que des fichiers sont encore enregistrés. La page d'indexation et la page du projet affichent les mêmes barres sans les processus et les conservent à la fin
-de l'exécution : la page d'indexation sous <span class="ci-ui">Terminées récemment</span> (la dernière exécution de trois projets au plus), la page du
-projet et ses statistiques sous <span class="ci-ui">Dernière exécution</span>, même après un redémarrage du serveur.
+de l'exécution : la page d'indexation sous <span class="ci-ui">Terminées récemment</span>, la page du projet et ses statistiques sous
+<span class="ci-ui">Dernière exécution</span>, même après un redémarrage du serveur. <span class="ci-ui">Terminées récemment</span> reste replié jusqu'à ce que
+vous l'ouvriez (la page mémorise votre choix dans ce navigateur) : la section liste la dernière exécution de chaque projet qui n'est pas en cours d'indexation,
+sous forme d'une ligne compacte (résultat, projet, fin de l'exécution, durée, fichiers, embeddings, erreurs et <span class="ci-ui">Détails</span> pour la page de
+l'exécution), les cinq plus récentes d'abord et les autres derrière <span class="ci-ui">Afficher plus</span> ; la flèche au début d'une ligne affiche les barres
+des étapes de cette exécution.
 
 <span class="ci-ui">Mettre en pause</span> arrête une exécution en cours ou en file d'attente après l'écriture de son travail en cours ; son statut devient
 <span class="ci-ui">En pause</span>. <span class="ci-ui">Reprendre</span> poursuit la même exécution sans refaire le travail déjà terminé. Détails,

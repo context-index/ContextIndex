@@ -19,7 +19,7 @@ Cómo interpretar esta página y los ejemplos de `curl`: [referencia de la API](
 | [`GET /api/v1/manage/projects/{id}`](#get-manage-projects-id) | Una configuración de proyecto (rutas de carpetas solo si el autor de la llamada puede gestionar el proyecto); la Location de un proyecto creado. | Sesión |
 | [`PUT /api/v1/manage/projects/{id}`](#put-manage-projects-id) | Actualizar un proyecto (configuración, carpetas, vínculos). | Sesión |
 | [`DELETE /api/v1/manage/projects/{id}`](#delete-manage-projects-id) | Eliminar un proyecto, sus bases de datos y sus datos de índice (los archivos de código fuente nunca se tocan). | Administrador |
-| [`PUT /api/v1/manage/projects/{id}/file-size-limit`](#put-manage-projects-id-file-size-limit) | Set the maximum file size of a source folder (folderId or folder name) or of the project (neither), in KB; null inherits. | Sesión |
+| [`PUT /api/v1/manage/projects/{id}/file-size-limit`](#put-manage-projects-id-file-size-limit) | Establecer el tamaño máximo de archivo de una carpeta de origen (folderId o nombre de la carpeta) o del proyecto (ninguno de los dos), en KB; null hereda el límite. | Sesión |
 | [`GET /api/v1/manage/projects/{id}/deletion`](#get-manage-projects-id-deletion) | El estado de una eliminación de proyecto: pending, running, failed (con el motivo) o completed. | Administrador |
 | [`POST /api/v1/manage/projects/{id}/index`](#post-manage-projects-id-index) | Poner en cola una ejecución de indexación. | Sesión |
 | [`GET /api/v1/manage/projects/{id}/git`](#get-manage-projects-id-git) | Rama de Git, commit, worktrees y cambios sin confirmar de las carpetas del proyecto. | Sesión |
@@ -296,9 +296,9 @@ curl -X DELETE \
 
 ## `PUT /api/v1/manage/projects/{id}/file-size-limit` {#put-manage-projects-id-file-size-limit}
 
-Set the maximum file size of a source folder (folderId or folder name) or of the project (neither), in KB; null inherits.
+Establecer el tamaño máximo de archivo de una carpeta de origen (folderId o nombre de la carpeta) o del proyecto (ninguno de los dos), en KB; null hereda el límite.
 
-1 KB to 4 GB (4194304 KB). A folder without its own limit uses the project's, a project without one the server default (Administration > Settings, 256 MB unless changed). Larger files are skipped and reported in the run's diagnostics; the change queues a run that indexes the files the old limit skipped. Limits above 50 MB are allowed: indexing time, disk space and embedding cost grow with the size.
+De 1 KB a 4 GB (4194304 KB). Una carpeta sin límite propio usa el del proyecto, y un proyecto sin límite propio, el predeterminado del servidor (Administración > Configuración, 256 MB salvo que se cambie). Los archivos más grandes se omiten y se notifican en el diagnóstico de la ejecución; el cambio pone en cola una ejecución que indexa los archivos que omitió el límite anterior. Se permiten límites superiores a 50 MB: el tiempo de indexación, el espacio en disco y el coste de los embeddings crecen con el tamaño.
 
 | | |
 |---|---|
@@ -320,7 +320,7 @@ Set the maximum file size of a source folder (folderId or folder name) or of the
 |---|---|
 | `application/json` | [`FileSizeLimitUpdate`](#schema-filesizelimitupdate) |
 
-Ejemplo (Raise the limit of the docs folder to 512 MB):
+Ejemplo (Subir el límite de la carpeta docs a 512 MB):
 
 ```json
 {
@@ -712,7 +712,7 @@ Una carpeta (o referencia de Git) que se indexa en modo de solo lectura.
 | `remoteUrl` | cadena, admite null | no | URL del repositorio remoto para GitMode.RemoteMirror. |
 | `scope` | [`KnowledgeScope`](#schema-knowledgescope) | no |  |
 | `respectGitIgnore` | booleano | no |  |
-| `maxFileSizeKb` | entero (int32) | no | Maximum size of a file this folder indexes, in KB (1 KB to 4 GB); 0 (the default): the project's limit, else the server default.<br/>Larger files are skipped and reported (never silently); binary files are excluded by their content, not by their size. |
+| `maxFileSizeKb` | entero (int32) | no | Tamaño máximo de un archivo que indexa esta carpeta, en KB (de 1 KB a 4 GB); 0 (el valor predeterminado): el límite del proyecto o, si no lo hay, el predeterminado del servidor.<br/>Los archivos más grandes se omiten y se notifican (nunca en silencio); los archivos binarios se excluyen por su contenido, no por su tamaño. |
 | `lastIndexedAt` | cadena (date-time), admite null | no |  |
 | `lastIndexedCommit` | cadena, admite null | no |  |
 | `lastIndexedBranch` | cadena, admite null | no |  |

@@ -370,7 +370,7 @@ import Screenshot from '@site/src/components/Screenshot';
   ويمكنك اختيارها صراحةً.
 - <span class="ci-ui">ملفات التضمين التعريفية</span>: يتبع كل ملف تعريفي محلي الإعداد الافتراضي، أو يكون له اختيار خاص. يعرض العمودان
   <span class="ci-ui">المخطَّط</span> (مكان تشغيل نموذجه، مع السبب إذا لم يكن على وحدة GPU) و<span class="ci-ui">يعمل الآن</span>
-  (مكان تشغيل النموذج المحمَّل) في صورة شارات تشرح أيقونة (i) فيها السبب. وفي القائمة "⋯" للصف، يحمّل <span class="ci-ui">التحميل الآن</span> النموذج، ويحرّر <span class="ci-ui">إلغاء التحميل</span> ذاكرته (تكتمل الاستدعاءات الجارية أولًا، ويُحمَّل من جديد عند الاستخدام التالي، ويُسجَّل في التدقيق بالحدث `embedding-profile.model-unloaded`، ويتوفر أيضًا عبر `POST /api/v1/admin/embedding-hardware/profiles/{id}/unload`). ولا يُلغى تحميل النموذج تلقائيًا عند خموله. وتعرض الملفات التعريفية لخوادم التضمين
+  (مكان تشغيل النموذج المحمَّل) في صورة شارات تشرح أيقونة (i) فيها السبب. وفي القائمة "⋯" للصف، يحمّل <span class="ci-ui">التحميل الآن</span> النموذج، ويحرّر <span class="ci-ui">إلغاء التحميل</span> ذاكرته (تكتمل الاستدعاءات الجارية أولًا، ويُحمَّل من جديد عند الاستخدام التالي، ويُسجَّل في التدقيق بالحدث `embedding-profile.model-unloaded`، ويتوفر أيضًا عبر `POST /api/v1/admin/embedding-hardware/profiles/{id}/unload`). وفي أثناء تحميل نموذج يعرض <span class="ci-ui">يعمل الآن</span> العبارة <span class="ci-ui">جارٍ التحميل…</span> مع <span class="ci-ui">إلغاء التحميل</span>: تتوقف الاستدعاءات التي تنتظره فورًا، وتُحرَّر الجلسات التي أنشأها فور انتهاء ONNX Runtime من إنشاء الجلسة الحالية (ويُسجَّل ذلك في سجل التدقيق باسم `embedding-profile.model-load-cancelled`، ويتاح أيضًا عبر `POST /api/v1/admin/embedding-hardware/profiles/{id}/cancel-load`)، ويُحمَّل النموذج مجددًا عند استخدامه التالي. ولا يُلغى تحميل النموذج تلقائيًا عند خموله. وتعرض الملفات التعريفية لخوادم التضمين
   <span class="ci-ui">يعمل على خادمه (…)؛ ويُختار عتاده هناك.</span>
 - <span class="ci-ui">إلغاء التحميل عند الخمول</span>: عدد الدقائق دون استخدام التي يُلغى بعدها تحميل النموذج المحلي المحمَّل
   ([أدناه](#idle-unload)). وفي القائمة "⋯" لصف الملف التعريفي، يحرِّر <span class="ci-ui">إلغاء التحميل</span> الذاكرة فورًا (تكتمل
@@ -441,7 +441,7 @@ EmbeddingGemma. وتتطلب نسخة fp32، كالنموذج 4-bit، قبول �
 `PUT /api/v1/admin/embedding-hardware/sessions`، ويُسجَّل `embedding-hardware.sessions-changed`.
 
 **إضافات توزيع النماذج.** باستخدام إضافة `embedding-placement` (واجهة الإضافات 1.2) يمكن تشغيل نموذج الملف التعريفي على عدة وحدات GPU
-في آن واحد (<span class="ci-ui">إضافات توزيع النماذج</span>، `PUT /api/v1/admin/embedding-hardware/profiles/{id}/placement`). وعند غياب
+في آن واحد (<span class="ci-ui">مكوّنات إضافية لتوزيع النماذج</span>، `PUT /api/v1/admin/embedding-hardware/profiles/{id}/placement`). وعند غياب
 ترخيص صالح أو إخفاق الإضافة يُستخدَم التوزيع المدمج (`embedding-hardware.placement-fell-back`).
 
 ### متى يُعاد تضمين المتجهات {#vector-checks}
@@ -665,7 +665,9 @@ DRM في Linux (AMD وبعض أجهزة Intel)؛ ولا يوفّر macOS هذه 
 والترخيص المتساهل، و<span class="ci-ui">أكبر ملف (تقديري)</span>، و<span class="ci-ui">الدقة</span>
 (int8 لـ CPU، وfp32، وfp16 لـ GPU، و4 بت). يمكنك الترتيب حسب عدد التنزيلات أو الإعجابات أو آخر تحديث. تعرض النتيجة الترخيص وقيود الوصول واللغات
 والشعبية وتصديرات ONNX حسب الدقة وتقديرًا تقريبيًا للسرعة في سطر واحد؛ ويُشار إلى المستودع الذي يفتقر إلى `tokenizer.json`
-بالعبارة <span class="ci-ui">لا يوجد tokenizer.json</span> في القائمة نفسها.
+بالعبارة <span class="ci-ui">لا يوجد tokenizer.json</span> في القائمة نفسها. وقبل البحث الأول تعرض النافذة عمليات بحث مقترحة (multilingual-e5،
+وbge-small، وall-MiniLM، وgte-small، وnomic-embed، وsnowflake-arctic-embed) والزر <span class="ci-ui">عرض الأكثر تنزيلًا</span>، ولا يُتصل بأي جهة
+حتى تختار أحدها. وتُغلق النافذة بالضغط على Escape أو بالنقر خارجها (إلا في أثناء بدء تنزيل أو بعد الموافقة على ترخيصه).
 
 <Screenshot
   name="embeddings/hf-search"

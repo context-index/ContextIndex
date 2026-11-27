@@ -19,11 +19,11 @@ Bu sayfanın ve `curl` örneklerinin nasıl okunacağı: [API başvurusu](../ref
 | [`POST /api/v1/monitoring/notifications/{id}/acknowledge`](#post-monitoring-notifications-id-acknowledge) | Bir bildirimi onayla (proje uyarıları: proje bakımcıları; sistem uyarıları: yöneticiler). | Oturum |
 | [`GET /api/v1/monitoring/projects/{projectId}/indexing`](#get-monitoring-projects-projectid-indexing) | Bir projenin dizinleme istatistikleri: dosyalar, içerik, süreler, işlem hızı, güncellik, embedding modeli, yeniden dizinleme tahmini ve çalışma performansı geçmişi. | Oturum |
 | [`GET /api/v1/monitoring/projects/{projectId}/quality`](#get-monitoring-projects-projectid-quality) | Bilgi kalitesi raporu: çözümlenmemiş ilişkiler, bozuk belge başvuruları, hiyerarşi sorunları, yinelenen ve belgelenmemiş varlıklar. | Oturum |
-| [`GET /api/v1/monitoring/projects/{projectId}/file-limits`](#get-monitoring-projects-projectid-file-limits) | Files the project's latest finished run skipped or indexed with a limit (size, binary, generated, encoding, analyzer, embedding) and the maximum file size of each folder. | Oturum |
+| [`GET /api/v1/monitoring/projects/{projectId}/file-limits`](#get-monitoring-projects-projectid-file-limits) | Projenin son tamamlanan çalışmasının atladığı veya sınırla dizinlediği dosyalar (boyut, ikili, üretilmiş, kodlama, analizci, embedding) ve her klasörün maksimum dosya boyutu. | Oturum |
 | [`GET /api/v1/monitoring/projects/{projectId}/usage`](#get-monitoring-projects-projectid-usage) | Bir projenin HTTP API ve MCP kullanımı (aralık 15m … 1y veya from/to; işlemler ve durum kodları, kullanıcı veya anahtar bazında döküm yoktur). | Oturum |
 | [`GET /api/v1/monitoring/indexing/runs`](#get-monitoring-indexing-runs) | Okunabilir projelerin aşama süreleriyle birlikte dizinleme çalışmaları; projeye, duruma, tetikleyiciye, tarih aralığına ve dosyaya göre filtrelenebilir. | Oturum |
 | [`GET /api/v1/monitoring/indexing/runs/{runId}`](#get-monitoring-indexing-runs-runid) | Tek bir dizinleme çalışması: metrikler, süreler, canlı ilerleme ve tanılama sayıları. | Oturum |
-| [`GET /api/v1/monitoring/indexing/runs/{runId}/file-limits`](#get-monitoring-indexing-runs-runid-file-limits) | Files a run skipped or indexed with a limit, by reason, with the maximum file size of each folder and the limit that would include a skipped file. | Oturum |
+| [`GET /api/v1/monitoring/indexing/runs/{runId}/file-limits`](#get-monitoring-indexing-runs-runid-file-limits) | Bir çalışmanın atladığı veya sınırla dizinlediği dosyalar; nedene göre, her klasörün maksimum dosya boyutu ve atlanan bir dosyayı kapsayacak sınırla birlikte. | Oturum |
 | [`GET /api/v1/monitoring/indexing/runs/{runId}/log`](#get-monitoring-indexing-runs-runid-log) | Bir dizinleme çalışmasının kronolojik, aranabilir günlüğü (Debug/Information/Warning/Error; düzeye, aşamaya, dosyaya ve metne göre filtrelenebilir). | Oturum |
 | [`GET /api/v1/monitoring/indexing/runs/{runId}/log/export`](#get-monitoring-indexing-runs-runid-log-export) | Bir dizinleme çalışmasının günlüğünü JSON veya CSV olarak dışa aktar (sunucu yolları gizlenir). | Oturum |
 | [`POST /api/v1/monitoring/indexing/runs/{runId}/retry-failed`](#post-monitoring-indexing-runs-runid-retry-failed) | Bir çalışmanın başarısız dosyalarını yeniden deneyen bir çalışmayı kuyruğa al (proje bakımcıları). | Oturum |
@@ -173,7 +173,7 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 
 ## `GET /api/v1/monitoring/projects/{projectId}/file-limits` {#get-monitoring-projects-projectid-file-limits}
 
-Files the project's latest finished run skipped or indexed with a limit (size, binary, generated, encoding, analyzer, embedding) and the maximum file size of each folder.
+Projenin son tamamlanan çalışmasının atladığı veya sınırla dizinlediği dosyalar (boyut, ikili, üretilmiş, kodlama, analizci, embedding) ve her klasörün maksimum dosya boyutu.
 
 | | |
 |---|---|
@@ -321,7 +321,7 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 
 ## `GET /api/v1/monitoring/indexing/runs/{runId}/file-limits` {#get-monitoring-indexing-runs-runid-file-limits}
 
-Files a run skipped or indexed with a limit, by reason, with the maximum file size of each folder and the limit that would include a skipped file.
+Bir çalışmanın atladığı veya sınırla dizinlediği dosyalar; nedene göre, her klasörün maksimum dosya boyutu ve atlanan bir dosyayı kapsayacak sınırla birlikte.
 
 | | |
 |---|---|

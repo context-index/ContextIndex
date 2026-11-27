@@ -7,7 +7,7 @@ ContextIndex bir **MCP sunucusudur**. Bir kodlama ajanı (Claude Code, Codex CLI
 istemcileri) sunucuya bağlanır ve binlerce dosyayı okumak yerine onun araçlarını çağırır: satır referanslarıyla hibrit arama, tam
 belgeler, veritabanı tabloları, varlık ilişkileri, bağımlılık izleri, etki analizi, mimari ve proje yapısı.
 
-Aynı 15 araç, iki aktarım yöntemi üzerinden sunulur. Her ikisi de **salt okunurdur**: hiçbir araç bir kaynak dosyasını, belgeleri, Git
+Aynı 16 araç, iki aktarım yöntemi üzerinden sunulur. Her ikisi de **salt okunurdur**: hiçbir araç bir kaynak dosyasını, belgeleri, Git
 geçmişini, dizini veya ContextIndex yapılandırmasını değiştiremez.
 
 ## Yerel veya uzak {#local-or-remote}
