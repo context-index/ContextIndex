@@ -1,4 +1,6 @@
 @inherits CultureAwareComponentBase
+@using ContextIndex.Core.Extensions
+@using ContextIndex.Core.Plugins
 @using ContextIndex.Modules.Monitoring
 @implements IDisposable
 @inject IStringLocalizer<SharedResource> L
@@ -9,7 +11,9 @@
 @inject IServiceProvider Services
 @* Compact live resource indicator of the top bar (administrators): "CPU 24 % | RAM 18.4 GB | GPU 42 % | NPU 12 %" (GPU only when
    available, NPU only while NPU acceleration is active), refreshed every few seconds while the tab is visible; an icon with a status mark on narrow screens. Opens the
-   system monitor. Values come from /api/v1/admin/monitoring/resource-indicator (OperationsService). *@
+   system monitor. Values come from /api/v1/admin/monitoring/resource-indicator (OperationsService). Next to it the figures of plugins
+   (extension point top-bar-indicators, ITopBarIndicators: e.g. the use of each GPU); clicking them opens their settings. A plugin may replace
+   a built-in figure (the GPU). Nothing of a plugin is shown when it is not in use, refuses, fails or the host's services are gone. *@
 @if (indicator is { } value)
 {
     <a href="@MonitoringUi.SystemMonitorUrl" class="ci-sysind ci-sysind-@value.Status" data-testid="resource-indicator" data-status="@value.Status"
@@ -19,7 +23,7 @@
             <span class="ci-sysind-metric">@L["CpuShort"] <b>@MonitoringUi.Percent(value.CpuPercent)</b><span class="ci-sysind-wide ci-sysind-own"> (@L["MonIndicatorOwn", MonitoringUi.Percent(value.ProcessCpuPercent)])</span></span>
             <span class="ci-sysind-sep">|</span>
             <span class="ci-sysind-metric">@L["RamShort"] <b>@MonitoringUi.Gigabytes(value.MemoryUsedBytes)</b></span>
-            @if (value.GpuAvailable && value.GpuPercent is not null)
+            @if (BuiltInGpu(value))
             {
                 <span class="ci-sysind-sep">|</span>
                 <span class="ci-sysind-metric">@L["GpuShort"] <b>@MonitoringUi.Percent(value.GpuPercent)</b></span>
@@ -36,13 +40,54 @@
             }
         </span>
     </a>
+    @foreach (var contribution in Shown)
+    {
+        var warning = contribution.Figures.Any(f => f.Status == "warning");
+        <button type="button" class="ci-sysind ci-sysind-extra @(warning ? "ci-sysind-warning" : "")" data-testid="top-bar-contribution"
+                data-ui-id="layout.top-bar.resource-indicator.contribution" data-ui-key="@contribution.Key" title="@ContributionName(contribution)"
+                aria-label="@ContributionName(contribution)" @onclick="() => OpenSettings(contribution.Key)">
+            <Icon Path="@Icons.Chip" Size="16" StrokeWidth="2" Class="ci-sysind-icon" />
+            <span class="ci-sysind-text" aria-hidden="true">
+                @for (var i = 0; i < contribution.Figures.Count; i++)
+                {
+                    var figure = contribution.Figures[i];
+                    @* Below 1600 px the first figure and "+n" (all of them in the tooltip); the further figures where the top bar has room. *@
+                    if (i > 0)
+                    {
+                        <span class="ci-sysind-sep ci-sysind-wide">|</span>
+                    }
+                    <span class="ci-sysind-metric @(i > 0 ? "ci-sysind-wide" : "")" data-testid="top-bar-figure" data-ui-key="@figure.Key">@figure.Label <b>@FigureValue(figure)</b></span>
+                }
+                @if (contribution.Figures.Count > 1)
+                {
+                    <span class="ci-sysind-more" data-testid="top-bar-figures-more">+@(contribution.Figures.Count - 1)</span>
+                }
+            </span>
+        </button>
+    }
+}
+@if (settingsKey is not null)
+{
+    <TopBarSettingsDialog Key="@settingsKey" Open="settingsOpen" OpenChanged="v => settingsOpen = v" OnSaved="AfterSettingsSaved" />
 }
 
 @code {
     private static readonly TimeSpan Interval = TimeSpan.FromSeconds(5);
     private ContextIndex.Modules.Monitoring.ResourceIndicator? indicator;
+    private TopBarIndicatorsView extras = TopBarIndicatorsView.Empty;
+    private ITopBarIndicators? topBar;
     private Poller? poller;
     private bool disposed;
+    private string? settingsKey;
+    private bool settingsOpen;
+
+    protected override void OnInitialized()
+    {
+        base.OnInitialized();
+        // Resolved once from this circuit's own host while it is alive (never in a render or timer callback); hosts without it show no plugin figures.
+        try { topBar = Services.GetService(typeof(ITopBarIndicators)) as ITopBarIndicators; }
+        catch (Exception ex) when (ex is ObjectDisposedException or InvalidOperationException) { topBar = null; }
+    }
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
@@ -73,6 +118,7 @@
                     await using var services = ScopeFactory.CreateAsyncScope();
                     return await services.ServiceProvider.GetRequiredService<OperationsService>().GetIndicatorAsync(ct);
                 }, CancellationToken.None);
+                await RefreshExtrasAsync(scope);
             }
         }
         catch (Exception ex) when (ex is not OutOfMemoryException)
@@ -83,12 +129,53 @@
         if (!disposed) StateHasChanged();
     }
 
+    /// <summary>The plugins' figures (failures: none are shown, never an exception in the circuit).</summary>
+    private async Task RefreshExtrasAsync(ContextIndex.Core.Security.AccessScope scope)
+    {
+        if (topBar is not { } bar)
+        {
+            extras = TopBarIndicatorsView.Empty;
+            return;
+        }
+        try { extras = await CircuitWork.RunAsync(ct => bar.GetAsync(scope, ct), CancellationToken.None); }
+        catch (Exception ex) when (ex is not OutOfMemoryException)
+        {
+            extras = TopBarIndicatorsView.Empty;
+            LoggerFactory.CreateLogger<SystemIndicator>().LogDebug(ex, "Top-bar contributions refresh failed");
+        }
+    }
+
+    /// <summary>The contributions with something to show (one that shows nothing now keeps its settings in the System monitor's header).</summary>
+    private IEnumerable<TopBarContributionView> Shown => extras.Contributions.Where(c => c.Figures.Count > 0);
+
+    /// <summary>The built-in GPU figure: when a GPU is available and no plugin replaces it.</summary>
+    private bool BuiltInGpu(ContextIndex.Modules.Monitoring.ResourceIndicator value) =>
+        value.GpuAvailable && value.GpuPercent is not null && !extras.Replaced.Contains(TopBarBuiltInFigures.Gpu, StringComparer.Ordinal);
+
+    /// <summary>The figure's value: its text, else its percentage formatted like the CPU's, else a dash.</summary>
+    internal static string FigureValue(TopBarFigure figure) => figure.Value ?? (figure.Percent is null ? "–" : MonitoringUi.Percent(figure.Percent));
+
+    private string ContributionName(TopBarContributionView contribution)
+    {
+        var figures = string.Join("; ", contribution.Figures.Select(f => f.Detail ?? $"{f.Label} {FigureValue(f)}"));
+        return $"{figures}. {L["TopBarOpenSettings", contribution.DisplayName]}";
+    }
+
+    /// <summary>The figures with the new settings at once (the poller refreshes again later).</summary>
+    private Task AfterSettingsSaved() => InvokeAsync(RefreshAsync);
+
+    private void OpenSettings(string key)
+    {
+        settingsKey = key;
+        settingsOpen = true;
+    }
+
     private string AccessibleName(ContextIndex.Modules.Monitoring.ResourceIndicator value)
     {
         var text = L["ResourceIndicatorName", MonitoringUi.Percent(value.CpuPercent), MonitoringUi.Gigabytes(value.MemoryUsedBytes),
             MonitoringUi.Gigabytes(value.MemoryTotalBytes)].Value;
         text += " " + L["MonIndicatorOwnName", MonitoringUi.Percent(value.ProcessCpuPercent)];
-        if (value.GpuAvailable && value.GpuPercent is not null) text += " " + L["ResourceIndicatorGpu", MonitoringUi.Percent(value.GpuPercent)];
+        if (BuiltInGpu(value)) text += " " + L["ResourceIndicatorGpu", MonitoringUi.Percent(value.GpuPercent)];
         if (NpuShown(value) is { } npu) text += " " + L["ResourceIndicatorNpu", MonitoringUi.Percent(npu)];
         if (value.NetworkReceiveBytesPerSecond is not null || value.NetworkSendBytesPerSecond is not null)
             text += " " + L["MonIndicatorNetworkName", MonitoringUi.BitsPerSecond(value.NetworkReceiveBytesPerSecond), MonitoringUi.BitsPerSecond(value.NetworkSendBytesPerSecond)];

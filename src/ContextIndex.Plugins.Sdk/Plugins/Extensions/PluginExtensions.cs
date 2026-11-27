@@ -147,6 +147,8 @@ public static partial class PluginExtensionPoints
             "No feature map: the knowledge explorer and the graph show entities, files and relationships."),
         new(SavingsReport, typeof(ISavingsReportProvider), 1, ExtensionCardinality.Multiple, false, "savings-report",
             "The savings facts are measured and stored locally; only the API shows them."),
+        new(TopBarIndicators, typeof(ITopBarIndicatorProvider), 1, ExtensionCardinality.Multiple, false, "top-bar-indicators",
+            "The top bar shows the resource indicator only (CPU, RAM, the busiest GPU, the NPU while NPU acceleration is active)."),
     ];
 
     /// <summary>The extension point of a capability name, or null.</summary>

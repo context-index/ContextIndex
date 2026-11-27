@@ -35,6 +35,8 @@ public static class ExtensionPointServices
         services.AddSingleton<FeatureMapService>();
         services.AddSingleton<SavingsMeter>();
         services.AddSingleton<ISavingsMeter>(sp => sp.GetRequiredService<SavingsMeter>());
+        services.AddSingleton<TopBarIndicatorService>();
+        services.AddSingleton<ContextIndex.Core.Extensions.ITopBarIndicators>(sp => sp.GetRequiredService<TopBarIndicatorService>());
         services.AddHttpClient(PluginCatalogService.HttpClientName, c => c.Timeout = TimeSpan.FromSeconds(30))
             .ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { AllowAutoRedirect = false });
         services.AddHostedService<ExtensionHooksService>();

@@ -23,8 +23,8 @@ public sealed class ExtensionPointManifestTests
         Assert.Equal(PluginApiRevisions.Current, PluginSdk.ApiMinorVersion);
         Assert.Equal(3, PluginApiRevisions.ExtensionPoints);
         Assert.True(PluginApiRevisions.RepositoryConnectors > PluginApiRevisions.Current);
-        // 11 of the first release of plugin API 1.3, plus npu-acceleration (the NPU acceleration plugin).
-        Assert.Equal(12, PluginExtensionPoints.All.Count);
+        // 11 of the first release of plugin API 1.3, plus npu-acceleration (the NPU plugin) and top-bar-indicators (top-bar indicators).
+        Assert.Equal(13, PluginExtensionPoints.All.Count);
         Assert.Equal(PluginExtensionPoints.All.Count, PluginExtensionPoints.All.Select(p => p.Name).Distinct().Count());
         foreach (var point in PluginExtensionPoints.All)
         {
