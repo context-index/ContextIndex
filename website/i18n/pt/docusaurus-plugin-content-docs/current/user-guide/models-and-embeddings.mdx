@@ -391,7 +391,7 @@ O que o separador contém, de cima para baixo:
 - <span class="ci-ui">Descarregar quando inativo</span>: após quantos minutos sem utilização um modelo local carregado é
   descarregado ([mais abaixo](#idle-unload)). No menu "⋯" de uma linha de perfil, <span class="ci-ui">Descarregar da memória</span>
   liberta a memória de imediato (as chamadas em curso terminam primeiro; a utilização seguinte volta a carregá-lo; auditado como
-  `embedding-profile.model-unloaded`, também `POST /api/v1/admin/embedding-hardware/profiles/{id}/unload`). Quando um modelo não está
+  `embedding-profile.model-unloaded`, também `POST /api/v1/admin/embedding-hardware/profiles/{id}/unload`). Enquanto um modelo carrega, <span class="ci-ui">Em execução</span> indica <span class="ci-ui">A carregar…</span> com <span class="ci-ui">Cancelar o carregamento</span>: as chamadas que o aguardam param de imediato e as sessões já criadas são libertadas assim que o ONNX Runtime tiver criado a atual (auditado como `embedding-profile.model-load-cancelled`, também `POST /api/v1/admin/embedding-hardware/profiles/{id}/cancel-load`); a utilização seguinte volta a carregá-lo. Quando um modelo não está
   carregado, <span class="ci-ui">Em execução</span> indica porquê, por exemplo <span class="ci-ui">Descarregado após 15 min de
   inatividade</span>; um modelo carregado e sem utilização mostra <span class="ci-ui">Descarrega dentro de … se continuar inativo (após …
   min)</span>.

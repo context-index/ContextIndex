@@ -19,11 +19,11 @@ toc_max_heading_level: 2
 | [`POST /api/v1/monitoring/notifications/{id}/acknowledge`](#post-monitoring-notifications-id-acknowledge) | إقرار إشعار (تنبيهات المشروع: مشرفو المشاريع؛ تنبيهات النظام: المسؤولون). | جلسة |
 | [`GET /api/v1/monitoring/projects/{projectId}/indexing`](#get-monitoring-projects-projectid-indexing) | إحصاءات الفهرسة لمشروع: الملفات، والمحتوى، والمدد، والإنتاجية، والحداثة، ونموذج التضمين، وتقدير إعادة الفهرسة، وسجل أداء التشغيلات. | جلسة |
 | [`GET /api/v1/monitoring/projects/{projectId}/quality`](#get-monitoring-projects-projectid-quality) | تقرير جودة المعرفة: العلاقات غير المحلولة، ومراجع المستندات المعطوبة، ومشكلات التسلسل الهرمي، والكيانات المكررة وغير الموثَّقة. | جلسة |
-| [`GET /api/v1/monitoring/projects/{projectId}/file-limits`](#get-monitoring-projects-projectid-file-limits) | Files the project's latest finished run skipped or indexed with a limit (size, binary, generated, encoding, analyzer, embedding) and the maximum file size of each folder. | جلسة |
+| [`GET /api/v1/monitoring/projects/{projectId}/file-limits`](#get-monitoring-projects-projectid-file-limits) | الملفات التي تخطّاها آخر تشغيل مكتمل للمشروع أو فهرسها بحدّ (الحجم، أو ملف ثنائي، أو ملف مولَّد، أو الترميز، أو المحلّل، أو التضمين)، مع الحد الأقصى لحجم الملف في كل مجلد. | جلسة |
 | [`GET /api/v1/monitoring/projects/{projectId}/usage`](#get-monitoring-projects-projectid-usage) | استخدام مشروع لواجهة HTTP API وMCP (النطاق 15m … 1y، أو from/to؛ العمليات ورموز الحالة، دون تفصيل لكل مستخدم أو لكل مفتاح). | جلسة |
 | [`GET /api/v1/monitoring/indexing/runs`](#get-monitoring-indexing-runs) | تشغيلات الفهرسة للمشاريع القابلة للقراءة مع توقيتات المراحل، قابلة للتصفية حسب المشروع والحالة والمشغّل ونطاق التاريخ والملف. | جلسة |
 | [`GET /api/v1/monitoring/indexing/runs/{runId}`](#get-monitoring-indexing-runs-runid) | تشغيل فهرسة واحد: المقاييس، والتوقيتات، والتقدم المباشر، وأعداد التشخيصات. | جلسة |
-| [`GET /api/v1/monitoring/indexing/runs/{runId}/file-limits`](#get-monitoring-indexing-runs-runid-file-limits) | Files a run skipped or indexed with a limit, by reason, with the maximum file size of each folder and the limit that would include a skipped file. | جلسة |
+| [`GET /api/v1/monitoring/indexing/runs/{runId}/file-limits`](#get-monitoring-indexing-runs-runid-file-limits) | الملفات التي تخطّاها تشغيل أو فهرسها بحدّ، مصنّفة حسب السبب، مع الحد الأقصى لحجم الملف في كل مجلد والحد الذي يكفي لتضمين الملف المتخطّى. | جلسة |
 | [`GET /api/v1/monitoring/indexing/runs/{runId}/log`](#get-monitoring-indexing-runs-runid-log) | سجل زمني قابل للبحث لتشغيل فهرسة (Debug/Information/Warning/Error؛ مع التصفية حسب المستوى والمرحلة والملف والنص). | جلسة |
 | [`GET /api/v1/monitoring/indexing/runs/{runId}/log/export`](#get-monitoring-indexing-runs-runid-log-export) | تصدير سجل تشغيل فهرسة بتنسيق JSON أو CSV (مع تنقيح مسارات الخادم). | جلسة |
 | [`POST /api/v1/monitoring/indexing/runs/{runId}/retry-failed`](#post-monitoring-indexing-runs-runid-retry-failed) | إضافة تشغيل إلى قائمة الانتظار يعيد محاولة الملفات الفاشلة في تشغيل ما (لمشرفي المشاريع). | جلسة |
@@ -173,7 +173,7 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 
 ## `GET /api/v1/monitoring/projects/{projectId}/file-limits` {#get-monitoring-projects-projectid-file-limits}
 
-Files the project's latest finished run skipped or indexed with a limit (size, binary, generated, encoding, analyzer, embedding) and the maximum file size of each folder.
+الملفات التي تخطّاها آخر تشغيل مكتمل للمشروع أو فهرسها بحدّ (الحجم، أو ملف ثنائي، أو ملف مولَّد، أو الترميز، أو المحلّل، أو التضمين)، مع الحد الأقصى لحجم الملف في كل مجلد.
 
 | | |
 |---|---|
@@ -321,7 +321,7 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 
 ## `GET /api/v1/monitoring/indexing/runs/{runId}/file-limits` {#get-monitoring-indexing-runs-runid-file-limits}
 
-Files a run skipped or indexed with a limit, by reason, with the maximum file size of each folder and the limit that would include a skipped file.
+الملفات التي تخطّاها تشغيل أو فهرسها بحدّ، مصنّفة حسب السبب، مع الحد الأقصى لحجم الملف في كل مجلد والحد الذي يكفي لتضمين الملف المتخطّى.
 
 | | |
 |---|---|

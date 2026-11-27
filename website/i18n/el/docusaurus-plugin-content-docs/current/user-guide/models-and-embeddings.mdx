@@ -375,7 +375,7 @@ import Screenshot from '@site/src/components/Screenshot';
 - <span class="ci-ui">Αποφόρτωση σε αδράνεια</span>: μετά από πόσα λεπτά χωρίς χρήση αποφορτώνεται ένα φορτωμένο τοπικό μοντέλο
   ([παρακάτω](#idle-unload)). Στο μενού "⋯" μιας γραμμής προφίλ, η <span class="ci-ui">Αποφόρτωση</span> ελευθερώνει αμέσως τη μνήμη (οι
   κλήσεις που εκτελούνται ολοκληρώνονται πρώτα· η επόμενη χρήση το φορτώνει ξανά· καταγράφεται ως `embedding-profile.model-unloaded`,
-  επίσης `POST /api/v1/admin/embedding-hardware/profiles/{id}/unload`). Όταν ένα μοντέλο δεν είναι φορτωμένο, η στήλη
+  επίσης `POST /api/v1/admin/embedding-hardware/profiles/{id}/unload`). Όσο ένα μοντέλο φορτώνεται, το <span class="ci-ui">Εκτελείται τώρα</span> δείχνει <span class="ci-ui">Φόρτωση…</span> με <span class="ci-ui">Ακύρωση φόρτωσης</span>: οι κλήσεις που το περιμένουν σταματούν αμέσως και οι συνεδρίες που δημιούργησε αποδεσμεύονται μόλις το ONNX Runtime δημιουργήσει την τρέχουσα (καταγράφεται ως `embedding-profile.model-load-cancelled`, επίσης `POST /api/v1/admin/embedding-hardware/profiles/{id}/cancel-load`)· η επόμενη χρήση το φορτώνει ξανά. Όταν ένα μοντέλο δεν είναι φορτωμένο, η στήλη
   <span class="ci-ui">Εκτελείται τώρα</span> λέει γιατί, για παράδειγμα <span class="ci-ui">Αποφορτώθηκε μετά από 15 λεπτά
   αδράνειας</span>· ένα φορτωμένο μοντέλο που δεν χρησιμοποιείται δείχνει <span class="ci-ui">Αποφορτώνεται σε … αν μείνει αδρανές (μετά
   από … λεπτά)</span>.

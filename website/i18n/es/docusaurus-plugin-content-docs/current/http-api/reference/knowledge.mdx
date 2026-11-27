@@ -19,8 +19,8 @@ Cómo interpretar esta página y los ejemplos de `curl`: [referencia de la API](
 | [`GET /api/v1/search`](#get-search) | Búsqueda híbrida, por palabras clave o semántica en uno, varios (project=a&project=b) o todos los proyectos accesibles. | Lectura |
 | [`GET /api/v1/documents/{id}`](#get-documents-id) | Leer un documento (paginación por rango de líneas). | Lectura |
 | [`GET /api/v1/projects/{projectId}/document`](#get-projects-projectid-document) | Leer un documento por proyecto y ruta. | Lectura |
-| [`GET /api/v1/documents/{id}/json`](#get-documents-id-json) | Read one value of an indexed JSON document by JSON Pointer (read-only). | Lectura |
-| [`GET /api/v1/projects/{projectId}/document/json`](#get-projects-projectid-document-json) | Read one value of an indexed JSON document by project, path and JSON Pointer (read-only). | Lectura |
+| [`GET /api/v1/documents/{id}/json`](#get-documents-id-json) | Leer un valor de un documento JSON indexado mediante JSON Pointer (solo lectura). | Lectura |
+| [`GET /api/v1/projects/{projectId}/document/json`](#get-projects-projectid-document-json) | Leer un valor de un documento JSON indexado por proyecto, ruta y JSON Pointer (solo lectura). | Lectura |
 | [`GET /api/v1/projects/{projectId}/documents`](#get-projects-projectid-documents) | Enumerar los documentos indexados de un proyecto. | Lectura |
 | [`GET /api/v1/projects/{projectId}/hierarchy`](#get-projects-projectid-hierarchy) | Jerarquía de la documentación con detección de capítulos superiores ausentes o ambiguos. | Lectura |
 | [`GET /api/v1/entities`](#get-entities) | Buscar entidades por nombre y tipo. | Lectura |
@@ -162,9 +162,9 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 
 ## `GET /api/v1/documents/{id}/json` {#get-documents-id-json}
 
-Read one value of an indexed JSON document by JSON Pointer (read-only).
+Leer un valor de un documento JSON indexado mediante JSON Pointer (solo lectura).
 
-The value at the pointer (for example /cases/12/result; empty for the whole document) exactly as indexed, with its type, line range, size, value hash and the pointers of its first members or elements, read from the index as a stream: large JSON files are never loaded at once. Found is false with an error when the pointer does not exist.
+El valor en el puntero (por ejemplo /cases/12/result; vacío para el documento completo) exactamente como se indexó, con su tipo, rango de líneas, tamaño, hash del valor y los punteros de sus primeros miembros o elementos, leído del índice como flujo: los archivos JSON grandes nunca se cargan de una vez. Found es false con un error cuando el puntero no existe.
 
 | | |
 |---|---|
@@ -176,10 +176,10 @@ The value at the pointer (for example /cases/12/result; empty for the whole docu
 
 | Nombre | Ubicación | Tipo | Obligatorio | Predeterminado | Descripción |
 |---|---|---|---|---|---|
-| `id` | ruta | entero (int64) | sí |  | Document id of an indexed JSON document (documentId in search results).<br/>Intervalo: de 1 hasta el límite del servidor. |
-| `pointer` | consulta | cadena | no | `` | JSON Pointer (RFC 6901) of the value: /cases/12/result; ~1 is a slash and ~0 a tilde in a key. Empty for the whole document. |
-| `maxCharacters` | consulta | entero (int32) | no | `20000` | Characters of the value's JSON text to return at most (default 20000, at most 200000); longer values are truncated.<br/>Intervalo: de 100 hasta 200000. |
-| `maxChildren` | consulta | entero (int32) | no | `50` | Pointers of the value's first members or elements to list (default 50, at most 500).<br/>Intervalo: de 0 hasta 500. |
+| `id` | ruta | entero (int64) | sí |  | Id de documento de un documento JSON indexado (documentId en los resultados de búsqueda).<br/>Intervalo: de 1 hasta el límite del servidor. |
+| `pointer` | consulta | cadena | no | `` | JSON Pointer (RFC 6901) del valor: /cases/12/result; en una clave, ~1 es una barra y ~0 una tilde. Vacío para el documento completo. |
+| `maxCharacters` | consulta | entero (int32) | no | `20000` | Número máximo de caracteres del texto JSON del valor que se devuelven (20000 de forma predeterminada, 200000 como máximo); los valores más largos se truncan.<br/>Intervalo: de 100 hasta 200000. |
+| `maxChildren` | consulta | entero (int32) | no | `50` | Número de punteros de los primeros miembros o elementos del valor que se listan (50 de forma predeterminada, 500 como máximo).<br/>Intervalo: de 0 hasta 500. |
 
 **Respuestas**
 
@@ -201,7 +201,7 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 
 ## `GET /api/v1/projects/{projectId}/document/json` {#get-projects-projectid-document-json}
 
-Read one value of an indexed JSON document by project, path and JSON Pointer (read-only).
+Leer un valor de un documento JSON indexado por proyecto, ruta y JSON Pointer (solo lectura).
 
 | | |
 |---|---|
@@ -214,10 +214,10 @@ Read one value of an indexed JSON document by project, path and JSON Pointer (re
 | Nombre | Ubicación | Tipo | Obligatorio | Predeterminado | Descripción |
 |---|---|---|---|---|---|
 | `projectId` | ruta | cadena | sí |  | Id del proyecto (slug en minúsculas, el id que se muestra en Proyectos). |
-| `path` | consulta | cadena | sí |  | Path of an indexed JSON document: source/relative/path or relative/path within the project. |
-| `pointer` | consulta | cadena | no | `` | JSON Pointer (RFC 6901) of the value: /cases/12/result; ~1 is a slash and ~0 a tilde in a key. Empty for the whole document. |
-| `maxCharacters` | consulta | entero (int32) | no | `20000` | Characters of the value's JSON text to return at most (default 20000, at most 200000); longer values are truncated.<br/>Intervalo: de 100 hasta 200000. |
-| `maxChildren` | consulta | entero (int32) | no | `50` | Pointers of the value's first members or elements to list (default 50, at most 500).<br/>Intervalo: de 0 hasta 500. |
+| `path` | consulta | cadena | sí |  | Ruta de un documento JSON indexado: source/relative/path o relative/path dentro del proyecto. |
+| `pointer` | consulta | cadena | no | `` | JSON Pointer (RFC 6901) del valor: /cases/12/result; en una clave, ~1 es una barra y ~0 una tilde. Vacío para el documento completo. |
+| `maxCharacters` | consulta | entero (int32) | no | `20000` | Número máximo de caracteres del texto JSON del valor que se devuelven (20000 de forma predeterminada, 200000 como máximo); los valores más largos se truncan.<br/>Intervalo: de 100 hasta 200000. |
+| `maxChildren` | consulta | entero (int32) | no | `50` | Número de punteros de los primeros miembros o elementos del valor que se listan (50 de forma predeterminada, 500 como máximo).<br/>Intervalo: de 0 hasta 500. |
 
 **Respuestas**
 

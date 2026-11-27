@@ -6695,4 +6695,19 @@
   <data name="TopBarSettingsSaved" xml:space="preserve"><value>Üst çubuk ayarları kaydedildi.</value></data>
   <data name="TopBarSettingsTitle" xml:space="preserve"><value>Üst çubuk göstergeleri</value></data>
   <data name="TopBarSettingsUnavailable" xml:space="preserve"><value>Bu ayarlar şu anda kullanılamıyor: eklenti kullanımda değil, lisanslı değil veya yanıt vermedi. Ayarlarınız korunur.</value></data>
+  <data name="AiEvtKind_load_cancelled" xml:space="preserve"><value>Yükleme iptal edildi</value></data>
+  <data name="AiEvtLoadCancelled" xml:space="preserve"><value>Yükleme iptal edildi: {0}</value></data>
+  <data name="AiRtCancelLoad" xml:space="preserve"><value>Yüklemeyi iptal et</value></data>
+  <data name="AiRtCancelLoadHint" xml:space="preserve"><value>Modelin yüklenmesini hemen durdurur ve kapladığı belleği serbest bırakır; model yüklenmemiş olarak kalır.</value></data>
+  <data name="AiRtCancelLoadNamed" xml:space="preserve"><value>Yüklemeyi iptal et: {0}</value></data>
+  <data name="AiRtCancellingLoad" xml:space="preserve"><value>İptal ediliyor…</value></data>
+  <data name="AiRtLoadCancelStopping" xml:space="preserve"><value>{0} yüklemesi iptal ediliyor; yükleme durur durmaz belleği serbest bırakılır.</value></data>
+  <data name="AiRtLoadCancelled" xml:space="preserve"><value>{0} yüklemesi iptal edildi: iptalden {1} sn sonra durdu ve belleği serbest bırakıldı.</value></data>
+  <data name="EmbHwLoadCancelNothing" xml:space="preserve"><value>{0} yüklenmiyordu.</value></data>
+  <data name="EmbHwLoadCancelled" xml:space="preserve"><value>{0} yüklemesi iptal edildi; bir sonraki kullanımda yeniden yüklenir.</value></data>
+  <data name="EmbHwLoadCancelling" xml:space="preserve"><value>İptal ediliyor: ONNX Runtime geçerli oturumu oluşturduğunda bellek serbest bırakılır…</value></data>
+  <data name="EmbHwLoading" xml:space="preserve"><value>Yükleniyor…</value></data>
+  <data name="Svc_ChatModelLoadCancelled" xml:space="preserve"><value>'{0}' modelinin yüklenmesi bir yönetici tarafından iptal edildi.</value></data>
+  <data name="Svc_ChatModelNotLoading" xml:space="preserve"><value>'{0}' modeli yüklenmiyor.</value></data>
+  <data name="Svc_EmbeddingLoadCancelled" xml:space="preserve"><value>'{0}' embedding modelinin yüklenmesi {1} tarafından iptal edildi; bir sonraki kullanımda yeniden yüklenir.</value></data>
 </root>

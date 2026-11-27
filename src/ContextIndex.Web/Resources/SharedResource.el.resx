@@ -6695,4 +6695,19 @@
   <data name="TopBarSettingsSaved" xml:space="preserve"><value>Οι ρυθμίσεις της επάνω γραμμής αποθηκεύτηκαν.</value></data>
   <data name="TopBarSettingsTitle" xml:space="preserve"><value>Ενδείξεις της επάνω γραμμής</value></data>
   <data name="TopBarSettingsUnavailable" xml:space="preserve"><value>Αυτές οι ρυθμίσεις δεν είναι διαθέσιμες τώρα: το πρόσθετο δεν χρησιμοποιείται, δεν έχει άδεια ή δεν απάντησε. Οι ρυθμίσεις σας διατηρούνται.</value></data>
+  <data name="AiEvtKind_load_cancelled" xml:space="preserve"><value>Η φόρτωση ακυρώθηκε</value></data>
+  <data name="AiEvtLoadCancelled" xml:space="preserve"><value>Η φόρτωση ακυρώθηκε από {0}</value></data>
+  <data name="AiRtCancelLoad" xml:space="preserve"><value>Ακύρωση φόρτωσης</value></data>
+  <data name="AiRtCancelLoadHint" xml:space="preserve"><value>Σταματά αμέσως τη φόρτωση του μοντέλου και αποδεσμεύει τη μνήμη που κατέλαβε· το μοντέλο παραμένει μη φορτωμένο.</value></data>
+  <data name="AiRtCancelLoadNamed" xml:space="preserve"><value>Ακύρωση φόρτωσης του {0}</value></data>
+  <data name="AiRtCancellingLoad" xml:space="preserve"><value>Ακύρωση…</value></data>
+  <data name="AiRtLoadCancelStopping" xml:space="preserve"><value>Η φόρτωση του {0} ακυρώνεται· η μνήμη του αποδεσμεύεται μόλις σταματήσει η φόρτωση.</value></data>
+  <data name="AiRtLoadCancelled" xml:space="preserve"><value>Η φόρτωση του {0} ακυρώθηκε: σταμάτησε {1} s μετά την ακύρωση και η μνήμη του αποδεσμεύτηκε.</value></data>
+  <data name="EmbHwLoadCancelNothing" xml:space="preserve"><value>Το {0} δεν φορτωνόταν.</value></data>
+  <data name="EmbHwLoadCancelled" xml:space="preserve"><value>Η φόρτωση του {0} ακυρώθηκε· θα φορτωθεί ξανά στην επόμενη χρήση του.</value></data>
+  <data name="EmbHwLoadCancelling" xml:space="preserve"><value>Ακύρωση: η μνήμη αποδεσμεύεται όταν το ONNX Runtime δημιουργήσει την τρέχουσα συνεδρία…</value></data>
+  <data name="EmbHwLoading" xml:space="preserve"><value>Φόρτωση…</value></data>
+  <data name="Svc_ChatModelLoadCancelled" xml:space="preserve"><value>Η φόρτωση του μοντέλου '{0}' ακυρώθηκε από διαχειριστή.</value></data>
+  <data name="Svc_ChatModelNotLoading" xml:space="preserve"><value>Το μοντέλο '{0}' δεν φορτώνεται.</value></data>
+  <data name="Svc_EmbeddingLoadCancelled" xml:space="preserve"><value>Η φόρτωση του μοντέλου ενσωμάτωσης '{0}' ακυρώθηκε από {1}· θα φορτωθεί ξανά στην επόμενη χρήση του.</value></data>
 </root>

@@ -19,11 +19,11 @@ Come leggere questa pagina e gli esempi `curl`: [Riferimento API](../reference).
 | [`POST /api/v1/monitoring/notifications/{id}/acknowledge`](#post-monitoring-notifications-id-acknowledge) | Confermare la lettura di una notifica (avvisi di progetto: responsabili del progetto; avvisi di sistema: amministratori). | Sessione |
 | [`GET /api/v1/monitoring/projects/{projectId}/indexing`](#get-monitoring-projects-projectid-indexing) | Statistiche di indicizzazione di un progetto: file, contenuto, durate, throughput, aggiornamento, modello di embedding, stima di reindicizzazione e cronologia delle prestazioni delle esecuzioni. | Sessione |
 | [`GET /api/v1/monitoring/projects/{projectId}/quality`](#get-monitoring-projects-projectid-quality) | Report sulla qualità della conoscenza: relazioni non risolte, riferimenti a documenti non validi, problemi della gerarchia, entità duplicate e non documentate. | Sessione |
-| [`GET /api/v1/monitoring/projects/{projectId}/file-limits`](#get-monitoring-projects-projectid-file-limits) | Files the project's latest finished run skipped or indexed with a limit (size, binary, generated, encoding, analyzer, embedding) and the maximum file size of each folder. | Sessione |
+| [`GET /api/v1/monitoring/projects/{projectId}/file-limits`](#get-monitoring-projects-projectid-file-limits) | I file che l'ultima esecuzione completata del progetto ha ignorato o indicizzato con un limite (size, binary, generated, encoding, analyzer, embedding) e la dimensione massima dei file di ogni cartella. | Sessione |
 | [`GET /api/v1/monitoring/projects/{projectId}/usage`](#get-monitoring-projects-projectid-usage) | Utilizzo dell'API HTTP e di MCP di un progetto (intervallo 15m … 1y, oppure from/to; operazioni e codici di stato, nessuna ripartizione per utente o per chiave). | Sessione |
 | [`GET /api/v1/monitoring/indexing/runs`](#get-monitoring-indexing-runs) | Esecuzioni di indicizzazione dei progetti leggibili con i tempi delle fasi, filtrabili per progetto, stato, trigger, intervallo di date e file. | Sessione |
 | [`GET /api/v1/monitoring/indexing/runs/{runId}`](#get-monitoring-indexing-runs-runid) | Un'esecuzione di indicizzazione: metriche, tempi, avanzamento in tempo reale e conteggi della diagnostica. | Sessione |
-| [`GET /api/v1/monitoring/indexing/runs/{runId}/file-limits`](#get-monitoring-indexing-runs-runid-file-limits) | Files a run skipped or indexed with a limit, by reason, with the maximum file size of each folder and the limit that would include a skipped file. | Sessione |
+| [`GET /api/v1/monitoring/indexing/runs/{runId}/file-limits`](#get-monitoring-indexing-runs-runid-file-limits) | I file che un'esecuzione ha ignorato o indicizzato con un limite, per motivo, con la dimensione massima dei file di ogni cartella e il limite che includerebbe un file ignorato. | Sessione |
 | [`GET /api/v1/monitoring/indexing/runs/{runId}/log`](#get-monitoring-indexing-runs-runid-log) | Log cronologico e ricercabile di un'esecuzione di indicizzazione (Debug/Information/Warning/Error; filtrabile per livello, fase, file e testo). | Sessione |
 | [`GET /api/v1/monitoring/indexing/runs/{runId}/log/export`](#get-monitoring-indexing-runs-runid-log-export) | Esportare il log di un'esecuzione di indicizzazione in JSON o CSV (percorsi del server oscurati). | Sessione |
 | [`POST /api/v1/monitoring/indexing/runs/{runId}/retry-failed`](#post-monitoring-indexing-runs-runid-retry-failed) | Mettere in coda un'esecuzione che riprova i file non riusciti di un'esecuzione (responsabili del progetto). | Sessione |
@@ -173,7 +173,7 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 
 ## `GET /api/v1/monitoring/projects/{projectId}/file-limits` {#get-monitoring-projects-projectid-file-limits}
 
-Files the project's latest finished run skipped or indexed with a limit (size, binary, generated, encoding, analyzer, embedding) and the maximum file size of each folder.
+I file che l'ultima esecuzione completata del progetto ha ignorato o indicizzato con un limite (size, binary, generated, encoding, analyzer, embedding) e la dimensione massima dei file di ogni cartella.
 
 | | |
 |---|---|
@@ -321,7 +321,7 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 
 ## `GET /api/v1/monitoring/indexing/runs/{runId}/file-limits` {#get-monitoring-indexing-runs-runid-file-limits}
 
-Files a run skipped or indexed with a limit, by reason, with the maximum file size of each folder and the limit that would include a skipped file.
+I file che un'esecuzione ha ignorato o indicizzato con un limite, per motivo, con la dimensione massima dei file di ogni cartella e il limite che includerebbe un file ignorato.
 
 | | |
 |---|---|
