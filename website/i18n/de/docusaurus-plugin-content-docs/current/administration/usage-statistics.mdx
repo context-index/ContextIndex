@@ -203,7 +203,7 @@ Wenn <span class="ci-ui">Funktionsnutzung einbeziehen</span> eingeschaltet ist, 
 ressourcenschonenden Zählern im Arbeitsspeicher (kein Datenbankschreibzugriff pro Nutzung); jeder Prozess (Webhost, stdio-MCP-Server, CLI-Befehl) speichert seine Zählungen
 alle fünf Minuten und beim Beenden in der Verwaltungsdatenbank. Der nächste Bericht übernimmt sie; ein Bericht, der nach einer verlorenen Antwort erneut gesendet wird, enthält
 genau denselben Abschnitt; sobald der Empfänger ihn bestätigt hat, werden die Zählungen gelöscht und ein neuer Zeitraum beginnt. Gezählt werden nur Schlüssel einer integrierten
-Zulassungsliste (höchstens 1,024 Schlüssel, jeweils auf 1,000,000,000 begrenzt).
+Zulassungsliste (höchstens 4,096 Schlüssel, jeweils auf 1,000,000,000 begrenzt).
 
 | Feld | Inhalt |
 |---|---|

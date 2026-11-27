@@ -199,7 +199,7 @@ Con <span class="ci-ui">Incluir el uso de funciones</span> activado, un informe 
 contadores de bajo coste en memoria (sin escritura en la base de datos por cada uso); cada proceso (host web, servidor MCP stdio, comando de CLI) almacena sus recuentos en la
 base de datos de gestión cada cinco minutos y cuando se detiene. El próximo informe los recoge; un informe reenviado tras perderse una respuesta incluye
 exactamente la misma sección; una vez que el receptor confirma su recepción, los recuentos se eliminan y comienza un nuevo periodo. Solo se cuentan las claves de una
-lista integrada de claves permitidas (como máximo 1024 claves, cada una limitada a 1 000 000 000).
+lista integrada de claves permitidas (como máximo 4096 claves, cada una limitada a 1 000 000 000).
 
 | Campo | Contenido |
 |---|---|

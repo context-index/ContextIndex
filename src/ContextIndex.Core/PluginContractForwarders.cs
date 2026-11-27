@@ -47,3 +47,4 @@ using System.Runtime.CompilerServices;
 [assembly: TypeForwardedTo(typeof(ContextIndex.Core.Projects.KnowledgeScope))]
 [assembly: TypeForwardedTo(typeof(ContextIndex.Core.Text.LineIndex))]
 [assembly: TypeForwardedTo(typeof(ContextIndex.Core.Text.TextUtilities))]
+[assembly: TypeForwardedTo(typeof(ContextIndex.Core.Plugins.SkippedSourceEntry))]
