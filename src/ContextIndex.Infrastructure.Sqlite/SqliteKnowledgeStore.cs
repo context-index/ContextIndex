@@ -52,6 +52,8 @@ public sealed partial class SqliteKnowledgeStore : IKnowledgeStore, IKeywordCorp
     private readonly GenerationCache<IReadOnlySet<string>> allowedHashes = new(capacity: 64);
     private readonly ConcurrentDictionary<string, CachedStatistics> statistics = new(StringComparer.Ordinal);
     private readonly SemaphoreSlim statisticsGate = new(1, 1);
+    // The statistics computations running now, by requested projects: callers join them, the last one to give up interrupts them.
+    private readonly Dictionary<string, StatisticsFlight> statisticsFlights = new(StringComparer.Ordinal);
     private readonly ConcurrentDictionary<string, CachedCount> pendingCounts = new(StringComparer.Ordinal);
     private readonly StrongBox<long> writeCounter;
     private int statisticsComputations;
@@ -1237,36 +1239,150 @@ public sealed partial class SqliteKnowledgeStore : IKnowledgeStore, IKeywordCorp
     /// Dashboards, project pages, reports and the alert evaluator all ask for these counts, often several times per page and
     /// from several circuits at once. Results are cached per project for one <see cref="StatisticsVersion"/> (knowledge
     /// generation, newest embedding id and this process's write counter), so repeated requests between writes cost one
-    /// version query; concurrent misses are computed once (single flight). SQLite commands are not cancellable once
-    /// running, so every query here must stay index-driven: on a large project a nested-loop scan never finishes.
+    /// version query; concurrent misses are computed once (single flight): a request for projects whose counts are being
+    /// computed joins that computation. The computation stops (its running statement is interrupted, <c>sqlite3_interrupt</c>)
+    /// when every request waiting for it was cancelled and none joined within <see cref="AbandonedStatisticsGrace"/>: a page left
+    /// while its counts were read (seconds of database work on a project with half a million chunks, minutes on a busy machine)
+    /// no longer keeps the database, the disk and the statistics gate busy for the next pages, and a next page that needs the
+    /// same counts joins the computation instead of waiting for it and starting again. Every query here must stay index-driven: on a large project a nested-loop scan never finishes.
     /// </remarks>
     public async Task<IReadOnlyList<ProjectKnowledgeStatistics>> GetStatisticsAsync(IReadOnlyCollection<string> projectIds, CancellationToken cancellationToken)
     {
         if (projectIds.Count == 0) return [];
-        var ids = projectIds.Distinct(StringComparer.Ordinal).ToList();
-        await using var connection = await OpenAsync(cancellationToken);
-        var version = await ReadStatisticsVersionAsync(connection, null, cancellationToken);
+        var ids = projectIds.Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal).ToList();
+        StatisticsVersion version;
+        await using (var connection = await OpenAsync(cancellationToken))
+            version = await ReadStatisticsVersionAsync(connection, null, cancellationToken);
         if (TryGetCachedStatistics(ids, version) is { } hit) return Ordered(projectIds, hit);
+        while (true)
+        {
+            var flight = JoinStatisticsFlight(ids);
+            try
+            {
+                return Ordered(projectIds, await flight.Task.WaitAsync(cancellationToken));
+            }
+            catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested && flight.Cancelled)
+            {
+                // The computation was stopped by its last other waiter just before this request joined it: compute again.
+            }
+            finally
+            {
+                LeaveStatisticsFlight(flight);
+            }
+        }
+
+        static List<ProjectKnowledgeStatistics> Ordered(IReadOnlyCollection<string> requested, IReadOnlyDictionary<string, ProjectKnowledgeStatistics> byId) =>
+            requested.Select(p => byId[p]).ToList();
+    }
+
+    /// <summary>The running computation of these projects' statistics (one is started when none runs), with this request counted as its waiter.</summary>
+    private StatisticsFlight JoinStatisticsFlight(List<string> ids)
+    {
+        var key = string.Join('\n', ids);
+        lock (statisticsFlights)
+        {
+            if (!statisticsFlights.TryGetValue(key, out var flight) || flight.Cancelled)
+            {
+                flight = new StatisticsFlight(key);
+                statisticsFlights[key] = flight;
+                var started = flight;
+                started.Task = Task.Run(() => ComputeStatisticsFlightAsync(ids, started.Token), CancellationToken.None);
+                _ = started.Task.ContinueWith(_ =>
+                {
+                    lock (statisticsFlights)
+                    {
+                        if (statisticsFlights.TryGetValue(started.Key, out var current) && ReferenceEquals(current, started)) statisticsFlights.Remove(started.Key);
+                    }
+                }, CancellationToken.None, TaskContinuationOptions.ExecuteSynchronously, TaskScheduler.Default);
+            }
+            flight.Waiters++;
+            return flight;
+        }
+    }
+
+    /// <summary>
+    /// How long a computation nobody waits for anymore goes on before it is stopped: the page opened next usually asks for the same
+    /// counts within milliseconds (the overview, a project page) and joins it instead of starting again.
+    /// </summary>
+    internal TimeSpan AbandonedStatisticsGrace { get; set; } = TimeSpan.FromSeconds(2);
+
+    /// <summary>A waiter of a computation is done (answered or cancelled); the last one to leave an unfinished computation stops it after the grace.</summary>
+    private void LeaveStatisticsFlight(StatisticsFlight flight)
+    {
+        TimeSpan grace;
+        lock (statisticsFlights)
+        {
+            if (--flight.Waiters > 0 || flight.Task.IsCompleted) return;
+            grace = AbandonedStatisticsGrace;
+            if (grace <= TimeSpan.Zero)
+            {
+                StopAbandonedLocked(flight);
+                return;
+            }
+        }
+        _ = Task.Delay(grace).ContinueWith(_ =>
+        {
+            lock (statisticsFlights)
+            {
+                if (flight.Waiters == 0 && !flight.Task.IsCompleted) StopAbandonedLocked(flight);
+            }
+        }, CancellationToken.None, TaskContinuationOptions.ExecuteSynchronously, TaskScheduler.Default);
+    }
+
+    private void StopAbandonedLocked(StatisticsFlight flight)
+    {
+        flight.Cancel();
+        if (statisticsFlights.TryGetValue(flight.Key, out var current) && ReferenceEquals(current, flight)) statisticsFlights.Remove(flight.Key);
+    }
+
+    private async Task<IReadOnlyDictionary<string, ProjectKnowledgeStatistics>> ComputeStatisticsFlightAsync(List<string> ids, CancellationToken cancellationToken)
+    {
         await statisticsGate.WaitAsync(cancellationToken);
         try
         {
-            // One read transaction: the counts and the version they are cached under come from the same snapshot.
-            await using var tx = connection.BeginTransaction(deferred: true);
-            version = await ReadStatisticsVersionAsync(connection, tx, cancellationToken);
-            if (TryGetCachedStatistics(ids, version) is { } waited) return Ordered(projectIds, waited);
-            var computed = await ComputeStatisticsAsync(connection, tx, ids, cancellationToken);
-            await tx.CommitAsync(cancellationToken);
-            var now = Environment.TickCount64;
-            foreach (var item in computed) statistics[item.ProjectId] = new CachedStatistics(version, now, item);
-            return Ordered(projectIds, computed.ToDictionary(s => s.ProjectId, StringComparer.Ordinal));
+            return await ReadInterruptiblyAsync(async connection =>
+            {
+                // One read transaction: the counts and the version they are cached under come from the same snapshot.
+                await using var tx = connection.BeginTransaction(deferred: true);
+                var version = await ReadStatisticsVersionAsync(connection, tx, cancellationToken);
+                if (TryGetCachedStatistics(ids, version) is { } waited) return waited;
+                var computed = await ComputeStatisticsAsync(connection, tx, ids, cancellationToken);
+                await tx.CommitAsync(cancellationToken);
+                var now = Environment.TickCount64;
+                foreach (var item in computed) statistics[item.ProjectId] = new CachedStatistics(version, now, item);
+                return (IReadOnlyDictionary<string, ProjectKnowledgeStatistics>)computed.ToDictionary(s => s.ProjectId, StringComparer.Ordinal);
+            }, cancellationToken);
         }
         finally
         {
             statisticsGate.Release();
         }
+    }
 
-        static List<ProjectKnowledgeStatistics> Ordered(IReadOnlyCollection<string> requested, IReadOnlyDictionary<string, ProjectKnowledgeStatistics> byId) =>
-            requested.Select(p => byId[p]).ToList();
+    /// <summary>One statistics computation and the requests waiting for it (guarded by the lock on the flights).</summary>
+    private sealed class StatisticsFlight(string key)
+    {
+        private readonly CancellationTokenSource stop = new();
+        public string Key { get; } = key;
+        public Task<IReadOnlyDictionary<string, ProjectKnowledgeStatistics>> Task { get; set; } = default!;
+        public int Waiters { get; set; }
+        public bool Cancelled { get; private set; }
+        public CancellationToken Token => stop.Token;
+
+        public void Cancel()
+        {
+            Cancelled = true;
+            stop.Cancel();
+        }
+    }
+
+    /// <summary>The gate of the statistics computations (tests hold it to keep requests waiting).</summary>
+    internal SemaphoreSlim StatisticsGateForTesting => statisticsGate;
+
+    /// <summary>Statistics computations running now (tests: a computation nobody waits for anymore is stopped).</summary>
+    internal int StatisticsComputationsRunning
+    {
+        get { lock (statisticsFlights) return statisticsFlights.Count; }
     }
 
     /// <summary>Longest time a cached statistics entry is served without recomputing (bounds staleness after external writes that bump no version).</summary>

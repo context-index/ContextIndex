@@ -250,12 +250,12 @@ public sealed class SystemMonitorUiTests : IAsyncDisposable
     {
         var cut = context.Render<GpuPanel>(p => p.Add(c => c.View, View()));
         var cards = All(cut, "[data-testid=gpu-cards] > [data-testid=gpu-card]");
-        Assert.Equal(3, cards.Count);
+        Assert.Equal(2, cards.Count);
         Assert.Contains("3D", cards[0].TextContent, StringComparison.Ordinal);
         Assert.Contains("4.0 GB of 16.0 GB", cards[0].TextContent, StringComparison.Ordinal);
         Assert.Contains("65 °C", cards[0].TextContent, StringComparison.Ordinal);
         Assert.Contains("40.5 W", cards[0].TextContent, StringComparison.Ordinal);
-        Assert.Contains("NPU", cards[2].TextContent, StringComparison.Ordinal);
+        Assert.Contains("NPU", All(cut, "[data-testid=gpu-row]")[0].TextContent, StringComparison.Ordinal);
 
         var view = View();
         var none = context.Render<GpuPanel>(p => p.Add(c => c.View, new MonitorView
@@ -272,17 +272,19 @@ public sealed class SystemMonitorUiTests : IAsyncDisposable
     public void GpuPanel_lists_every_vendor_with_kind_vendor_driver_and_devices_without_utilization()
     {
         var cut = context.Render<GpuPanel>(p => p.Add(c => c.View, View()));
-        // Busiest first: three cards, the device without figures as a compact row (opened here to see its card).
+        // Busiest first: two cards, the other devices (the idle NPU, the one without figures) as compact rows (opened here to see their cards).
         var cards = All(cut, "[data-testid=gpu-cards] > [data-testid=gpu-card]");
-        Assert.Equal(["luid:0x0_0x1", "luid:0x0_0x2", "luid:0x0_0x3"], cards.Select(c => c.GetAttribute("data-ui-key")));
-        var row = One(cut, "[data-testid=gpu-row]");
-        Assert.Equal("accel:accel0", row.GetAttribute("data-ui-key"));
+        Assert.Equal(["luid:0x0_0x1", "luid:0x0_0x2"], cards.Select(c => c.GetAttribute("data-ui-key")));
+        var rows = All(cut, "[data-testid=gpu-row]");
+        Assert.Equal(["luid:0x0_0x3", "accel:accel0"], rows.Select(r => r.GetAttribute("data-ui-key")));
+        var row = rows[1];
         Assert.Equal("monitoring.system.gpu.row", row.GetAttribute("data-ui-id"));
         Assert.Contains("No data", row.QuerySelector("[data-testid=gpu-row-utilization]")!.TextContent, StringComparison.Ordinal);
         Assert.Equal("NPU · AI accelerator", row.QuerySelector("[data-testid=gpu-kind]")!.TextContent.Trim());
-        Assert.Empty(row.QuerySelectorAll("[data-testid=gpu-card]"));
-        cut.Find("[data-testid=gpu-row-toggle]").Click();
-        Assert.Equal("true", cut.Find("[data-testid=gpu-row-toggle]").GetAttribute("aria-expanded"));
+        Assert.Empty(All(cut, "[data-testid=gpu-row] [data-testid=gpu-card]"));
+        cut.FindAll("[data-testid=gpu-row-toggle]")[0].Click();
+        cut.FindAll("[data-testid=gpu-row-toggle]")[1].Click();
+        Assert.All(cut.FindAll("[data-testid=gpu-row-toggle]"), t => Assert.Equal("true", t.GetAttribute("aria-expanded")));
         cards = All(cut, "[data-testid=gpu-card]");
         Assert.Equal(["discrete", "integrated", "npu", "npu"], cards.Select(c => c.GetAttribute("data-kind")));
         Assert.All(cards, c => Assert.Equal("monitoring.system.gpu.card", c.GetAttribute("data-ui-id")));
@@ -313,23 +315,30 @@ public sealed class SystemMonitorUiTests : IAsyncDisposable
     }
 
     [Fact]
-    public void GpuPanel_sorts_by_memory_or_name_and_shows_three_devices_without_a_sort()
+    public void GpuPanel_sorts_by_memory_or_name_and_shows_two_devices_without_a_sort()
     {
         var cut = context.Render<GpuPanel>(p => p.Add(c => c.View, View()));
         var sort = cut.FindAll("[data-testid=gpu-sort] [role=radio]");
         Assert.Equal(["Busiest", "Memory in use", "Name"], sort.Select(b => b.TextContent.Trim()));
         sort[1].Click();
         // Memory: discrete 25 % dedicated, integrated 12.5 % shared, NPUs without a size last.
-        Assert.Equal(["luid:0x0_0x1", "luid:0x0_0x2", "luid:0x0_0x3"], All(cut, "[data-testid=gpu-cards] > [data-testid=gpu-card]").Select(c => c.GetAttribute("data-ui-key")));
+        Assert.Equal(["luid:0x0_0x1", "luid:0x0_0x2"], All(cut, "[data-testid=gpu-cards] > [data-testid=gpu-card]").Select(c => c.GetAttribute("data-ui-key")));
+        Assert.Equal(["luid:0x0_0x3", "accel:accel0"], All(cut, "[data-testid=gpu-row]").Select(r => r.GetAttribute("data-ui-key")));
         cut.FindAll("[data-testid=gpu-sort] [role=radio]")[2].Click();
-        Assert.Equal(["luid:0x0_0x2", "luid:0x0_0x3", "luid:0x0_0x1"], All(cut, "[data-testid=gpu-cards] > [data-testid=gpu-card]").Select(c => c.GetAttribute("data-ui-key")));
-        Assert.Equal("accel:accel0", One(cut, "[data-testid=gpu-row]").GetAttribute("data-ui-key"));
+        Assert.Equal(["luid:0x0_0x2", "luid:0x0_0x3"], All(cut, "[data-testid=gpu-cards] > [data-testid=gpu-card]").Select(c => c.GetAttribute("data-ui-key")));
+        Assert.Equal(["luid:0x0_0x1", "accel:accel0"], All(cut, "[data-testid=gpu-row]").Select(r => r.GetAttribute("data-ui-key")));
 
+        // Three devices (the owner's machine): two cards, the third a compact row, with the sort control.
         var view = View();
         var three = context.Render<GpuPanel>(p => p.Add(c => c.View, new MonitorView { Current = view.Current with { Gpus = view.Current.Gpus.Take(3).ToList() }, Live = view.Live }));
-        Assert.Equal(3, All(three, "[data-testid=gpu-card]").Count);
-        Assert.Empty(All(three, "[data-testid=gpu-row]"));
-        Assert.Empty(All(three, "[data-testid=gpu-sort]"));
+        Assert.Equal(["luid:0x0_0x1", "luid:0x0_0x2"], All(three, "[data-testid=gpu-cards] > [data-testid=gpu-card]").Select(c => c.GetAttribute("data-ui-key")));
+        Assert.Equal("luid:0x0_0x3", One(three, "[data-testid=gpu-row]").GetAttribute("data-ui-key"));
+        One(three, "[data-testid=gpu-sort]");
+
+        var two = context.Render<GpuPanel>(p => p.Add(c => c.View, new MonitorView { Current = view.Current with { Gpus = view.Current.Gpus.Take(2).ToList() }, Live = view.Live }));
+        Assert.Equal(2, All(two, "[data-testid=gpu-card]").Count);
+        Assert.Empty(All(two, "[data-testid=gpu-row]"));
+        Assert.Empty(All(two, "[data-testid=gpu-sort]"));
     }
 
     [Fact]
@@ -402,7 +411,9 @@ public sealed class SystemMonitorUiTests : IAsyncDisposable
 
         CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo("ar");
         var arabic = context.Render<GpuPanel>(p => p.Add(c => c.View, View()));
-        arabic.Find("[data-testid=gpu-row-toggle]").Click();
+        // Two cards; the NPUs are compact rows, opened here.
+        arabic.FindAll("[data-testid=gpu-row-toggle]")[0].Click();
+        arabic.FindAll("[data-testid=gpu-row-toggle]")[1].Click();
         var cards = All(arabic, "[data-testid=gpu-card]");
         Assert.Equal("وحدة GPU مدمجة", cards[1].QuerySelector("[data-testid=gpu-kind]")!.TextContent.Trim());
         Assert.Equal("لا تتوفر بيانات الاستخدام على هذا النظام", cards[3].QuerySelector("[data-testid=gpu-no-utilization]")!.TextContent.Trim());

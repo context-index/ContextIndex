@@ -56,6 +56,26 @@ public sealed class IndexProgressViewTests : IAsyncDisposable
         ],
     };
 
+    /// <summary>
+    /// Only the icons of the stages that work right now breathe (".ci-motion.ci-stage-alive": paused off-screen and in hidden tabs, still under
+    /// reduced motion); done, waiting and pending stages are still, and every icon keeps its wrapper (no layout shift when a stage starts). After
+    /// the run nothing breathes.
+    /// </summary>
+    [Fact]
+    public void Only_the_icons_of_running_stages_breathe()
+    {
+        var cut = context.Render<IndexProgressView>(p => p.Add(c => c.Progress, Linking()).Add(c => c.ShowProject, false));
+        string[] Alive() => cut.FindAll("li.ci-stage").Where(e => e.QuerySelector(".ci-stage-icon-wrap")!.ClassList.Contains("ci-stage-alive"))
+            .Select(e => e.GetAttribute("data-ui-key")!).ToArray();
+        Assert.Equal([IndexStages.Link, IndexStages.Embed], Alive());
+        Assert.Equal(IndexStages.All.Count, cut.FindAll("li.ci-stage .ci-stage-icon-wrap svg.ci-stage-icon").Count);
+        Assert.Contains("ci-motion", cut.Find("[data-testid='stage-icon-link']").ClassList);
+        Assert.DoesNotContain("ci-motion", cut.Find("[data-testid='stage-icon-scan']").ClassList);
+
+        var finished = context.Render<IndexProgressView>(p => p.Add(c => c.Progress, Linking(nameof(IndexRunStatus.Succeeded))).Add(c => c.ShowProject, false));
+        Assert.Empty(finished.FindAll(".ci-stage-alive"));
+    }
+
     private static string[] StageOrder(IRenderedComponent<IndexProgressView> cut) =>
         cut.FindAll("li.ci-stage").Select(e => e.GetAttribute("data-ui-key")!).ToArray();
 
