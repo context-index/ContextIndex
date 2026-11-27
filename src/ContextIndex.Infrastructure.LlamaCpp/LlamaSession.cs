@@ -99,7 +99,8 @@ internal sealed class LlamaSession : ILlamaModel
                 {
                     vulkan = metadata.UseVulkan;
                     description = Describe(metadata.ToString() ?? "");
-                    ggmlBasePath = GgmlBasePath(metadata);
+                    // A pack's build (CUDA) brings its own ggml-base next to its llama library.
+                    ggmlBasePath = PackGgmlBase(pack?.LlamaLibraryPath) ?? GgmlBasePath(metadata);
                 }
             }
             // The first native call initializes llama.cpp and ggml's backend registry (the Vulkan backend enumerates its devices here).
@@ -146,6 +147,15 @@ internal sealed class LlamaSession : ILlamaModel
         foreach (var candidate in new[] { System.IO.Path.Combine(root, folder, prefix + "ggml-base" + extension), System.IO.Path.Combine(root, prefix + "ggml-base" + extension) })
             if (File.Exists(candidate)) return candidate;
         return null;
+    }
+
+    /// <summary>ggml-base next to an acceleration pack's llama library (its device functions), or null.</summary>
+    internal static string? PackGgmlBase(string? llamaLibrary)
+    {
+        if (llamaLibrary is null || System.IO.Path.GetDirectoryName(llamaLibrary) is not { } folder) return null;
+        var (prefix, extension) = OperatingSystem.IsWindows() ? ("", ".dll") : OperatingSystem.IsMacOS() ? ("lib", ".dylib") : ("lib", ".so");
+        var candidate = System.IO.Path.Combine(folder, prefix + "ggml-base" + extension);
+        return File.Exists(candidate) ? candidate : null;
     }
 
     /// <summary>"llama.cpp CPU (AVX512)" from the library description "(NativeLibraryName: LLama, UseCuda: False, UseVulkan: False, AvxLevel: Avx512)".</summary>

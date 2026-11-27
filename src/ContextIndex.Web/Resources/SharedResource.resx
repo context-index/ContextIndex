@@ -2895,7 +2895,7 @@
   <data name="ExtensionPoint_savings-report" xml:space="preserve"><value>Savings report</value></data>
   <data name="PluginCatalogTitle" xml:space="preserve"><value>Plugin catalog</value></data>
   <data name="PluginCatalogRefresh" xml:space="preserve"><value>Check catalog</value></data>
-  <data name="PluginCatalogHint" xml:space="preserve"><value>Off by default. When on, ContextIndex downloads the catalog from the address below and shows it only if a trusted publisher signed it. Nothing is installed from here.</value></data>
+  <data name="PluginCatalogHint" xml:space="preserve"><value>Off by default. When on, ContextIndex downloads the catalog from the address below and shows it only if a trusted publisher signed it. Every plugin shows whether it fits this computer; a plugin with a verified download can be installed from here and runs only after you approve it.</value></data>
   <data name="PluginCatalogEnable" xml:space="preserve"><value>Use the plugin catalog</value></data>
   <data name="PluginCatalogUrl" xml:space="preserve"><value>Catalog address (https)</value></data>
   <data name="PluginCatalogVerified" xml:space="preserve"><value>Signed by {0}; checked {1}.</value></data>
@@ -6611,4 +6611,55 @@
   <data name="PoolDevicePaused" xml:space="preserve"><value>Paused, its work moved to the other devices: {0}</value></data>
   <data name="PoolDeviceRefused" xml:space="preserve"><value>Not used: {0}</value></data>
   <data name="PoolDeviceSessions" xml:space="preserve"><value>{0} sessions</value></data>
+  <data name="PluginCatalogThisComputer" xml:space="preserve"><value>This computer</value></data>
+  <data name="PluginCatalogFree" xml:space="preserve"><value>Free</value></data>
+  <data name="PluginCatalogPaid" xml:space="preserve"><value>Paid</value></data>
+  <data name="PluginCatalogInstalled" xml:space="preserve"><value>Installed {0}</value></data>
+  <data name="FreePluginTermsAccepted" xml:space="preserve"><value>Free-plugin terms accepted on {0} by {1} (version {2})</value></data>
+  <data name="PluginCatalogNotCompatible" xml:space="preserve"><value>Not compatible</value></data>
+  <data name="PluginCatalogCompatible" xml:space="preserve"><value>Compatible</value></data>
+  <data name="PluginCatalogUndeclared" xml:space="preserve"><value>No requirements stated</value></data>
+  <data name="PluginCatalogInstall" xml:space="preserve"><value>Install</value></data>
+  <data name="PluginCatalogUpdate" xml:space="preserve"><value>Update</value></data>
+  <data name="PluginCatalogNotInstallable" xml:space="preserve"><value>Not installable here</value></data>
+  <data name="PluginCatalogInstallTitle" xml:space="preserve"><value>Install {0}</value></data>
+  <data name="PluginCatalogInstallText" xml:space="preserve"><value>{0} {1} (publisher: {2}) is downloaded, checked against the signed catalog (SHA-256) and installed. It runs only after you approve it.</value></data>
+  <data name="PluginCatalogInstallSize" xml:space="preserve"><value>Download size: {0}</value></data>
+  <data name="FreePluginTermsText" xml:space="preserve"><value>This plugin is free today. It may become paid later; downloading it now does not grant a permanent right to use it if it becomes paid.</value></data>
+  <data name="FreePluginTermsAccept" xml:space="preserve"><value>I have read this and want to continue</value></data>
+  <data name="PluginCatalogInstallButton" xml:space="preserve"><value>Download and install</value></data>
+  <data name="PluginCatalogInstalledToast" xml:space="preserve"><value>{0} {1} was installed. Approve it to activate it.</value></data>
+  <data name="PluginUploadInstallAccepted" xml:space="preserve"><value>Install {0}</value></data>
+  <data name="AccelerationTitle" xml:space="preserve"><value>GPU acceleration</value></data>
+  <data name="AccelerationRefresh" xml:space="preserve"><value>Detect again</value></data>
+  <data name="AccelerationHint" xml:space="preserve"><value>Acceleration packs add GPU execution providers for local embedding models (NVIDIA CUDA and TensorRT for RTX, AMD MIGraphX, Intel OpenVINO). Several packs work together; choose the provider per GPU. Every provider runs in ContextIndex&apos;s ONNX Runtime {0}; without a pack, or when it cannot be used, {1} is used.</value></data>
+  <data name="AccelerationNoPack" xml:space="preserve"><value>No acceleration pack is selected. Install a pack from the plugin catalog, approve it and select it under Extension points (hardware acceleration).</value></data>
+  <data name="AccelerationOpenCatalog" xml:space="preserve"><value>Open the catalog</value></data>
+  <data name="AccelerationDevices" xml:space="preserve"><value>GPUs</value></data>
+  <data name="AccelerationDevice" xml:space="preserve"><value>GPU</value></data>
+  <data name="AccelerationProvider" xml:space="preserve"><value>Execution provider</value></data>
+  <data name="AccelerationInEffect" xml:space="preserve"><value>In use</value></data>
+  <data name="AccelerationAuto" xml:space="preserve"><value>Automatic (the first pack that can use it)</value></data>
+  <data name="AccelerationBuiltIn" xml:space="preserve"><value>Built-in ({0})</value></data>
+  <data name="AccelerationCpu" xml:space="preserve"><value>the processor</value></data>
+  <data name="AccelerationComponents" xml:space="preserve"><value>Components</value></data>
+  <data name="AccelerationComponent" xml:space="preserve"><value>Component</value></data>
+  <data name="AccelerationState" xml:space="preserve"><value>State</value></data>
+  <data name="AccelerationSource_download" xml:space="preserve"><value>Downloaded from the vendor</value></data>
+  <data name="AccelerationSource_windows-ml" xml:space="preserve"><value>Windows ML catalog</value></data>
+  <data name="AccelerationSource_configured" xml:space="preserve"><value>Configured library</value></data>
+  <data name="AccelerationSource_container" xml:space="preserve"><value>Container image</value></data>
+  <data name="AccelerationSource_built-in" xml:space="preserve"><value>Built in</value></data>
+  <data name="AccelerationState_ready" xml:space="preserve"><value>Ready</value></data>
+  <data name="AccelerationState_installed" xml:space="preserve"><value>Installed</value></data>
+  <data name="AccelerationState_not-installed" xml:space="preserve"><value>Not installed</value></data>
+  <data name="AccelerationState_unavailable" xml:space="preserve"><value>Not available</value></data>
+  <data name="AccelerationState_failed" xml:space="preserve"><value>Failed</value></data>
+  <data name="AccelerationInstall" xml:space="preserve"><value>Install</value></data>
+  <data name="AccelerationInstallTitle" xml:space="preserve"><value>Install {0}</value></data>
+  <data name="AccelerationInstallText" xml:space="preserve"><value>{1} downloads {0} ({2}) from the vendor into the data directory and checks every file (SHA-256). Nothing is installed system-wide.</value></data>
+  <data name="AccelerationInstallWindowsMl" xml:space="preserve"><value>{1} installs {0} through the Windows ML catalog (a package certified by Microsoft, downloaded through the Microsoft Store).</value></data>
+  <data name="AccelerationAcceptLicenses" xml:space="preserve"><value>I accept the licence terms listed above</value></data>
+  <data name="AccelerationSaved" xml:space="preserve"><value>Execution provider saved.</value></data>
+  <data name="AccelerationInstallStarted" xml:space="preserve"><value>Installing {0} in the background.</value></data>
 </root>

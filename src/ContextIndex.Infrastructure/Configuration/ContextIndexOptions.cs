@@ -14,6 +14,8 @@ public sealed class ContextIndexOptions
     /// <summary>Per-project knowledge databases (layout for new projects, connection and resource limits).</summary>
     public ProjectStorageOptions Storage { get; set; } = new();
     public PluginOptions Plugins { get; set; } = new();
+    /// <summary>GPU acceleration packs (<c>ContextIndex:Acceleration</c>, extension point <c>execution-providers</c>): configured provider libraries and vendor downloads.</summary>
+    public AccelerationOptions Acceleration { get; set; } = new();
     public ModelOptions Models { get; set; } = new();
     public EmbeddingOptions Embeddings { get; set; } = new();
     /// <summary>Search behavior of the web host and the stdio MCP server (<c>ContextIndex:Search</c>): the startup warm-up.</summary>
@@ -176,6 +178,24 @@ public sealed class ProjectStorageOptions
     public int ProjectQueryTimeoutSeconds { get; set; } = 30;
     /// <summary>How long assignments are cached before they are re-read (changes made by this process apply immediately).</summary>
     public int CatalogRefreshSeconds { get; set; } = 15;
+}
+
+/// <summary>
+/// The GPU acceleration packs (<c>ContextIndex:Acceleration</c>; plugins of the extension point <c>execution-providers</c>: NVIDIA, AMD, Intel).
+/// </summary>
+public sealed class AccelerationOptions
+{
+    /// <summary>
+    /// ONNX Runtime execution-provider libraries the packs use instead of installing their own, by provider name, e.g.
+    /// <c>"MIGraphXExecutionProvider": "/opt/rocm/lib/libonnxruntime_providers_migraphx.so"</c> (it must be built for this ContextIndex's ONNX Runtime).
+    /// </summary>
+    public Dictionary<string, string> ProviderLibraries { get; set; } = new(StringComparer.Ordinal);
+
+    /// <summary>
+    /// Packs may download vendor runtimes (CUDA, cuDNN, OpenVINO) on an administrator's request. Default true; false: offline installations,
+    /// the packs then use configured libraries and Windows ML providers that are installed already.
+    /// </summary>
+    public bool AllowDownloads { get; set; } = true;
 }
 
 public sealed class PluginOptions

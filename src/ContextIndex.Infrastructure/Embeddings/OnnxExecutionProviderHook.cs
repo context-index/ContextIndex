@@ -11,6 +11,15 @@ public static class OnnxExecutionProviderHook
     /// <summary>Adds the pack's execution provider to the options; returns its name, or null for the built-in one.</summary>
     public static Func<SessionOptions, EmbeddingGpu, string, string?>? Configure { get; set; }
 
+    /// <summary>Told when a pack's provider was added but the session could not be created or run (GPU, provider, reason).</summary>
+    public static Action<EmbeddingGpu, string, string>? Failed { get; set; }
+
+    internal static void ReportFailure(EmbeddingGpu gpu, string provider, string reason)
+    {
+        try { Failed?.Invoke(gpu, provider, reason); }
+        catch (Exception ex) when (ex is not OutOfMemoryException) { }
+    }
+
     internal static string? TryConfigure(SessionOptions options, EmbeddingGpu gpu, string model)
     {
         try { return Configure?.Invoke(options, gpu, model); }

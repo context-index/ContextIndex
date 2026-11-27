@@ -685,7 +685,6 @@ servidor e respondidos com um **500** genérico.</value></data>
   <data name="The_next_page_of_9086ba11" xml:space="preserve"><value>A página seguinte de 100</value></data>
   <data name="The_password_is_encrypted_0a0d9506" xml:space="preserve"><value>A palavra-passe é encriptada com o ASP.NET Core Data Protection. Uma função de runtime separada (sem CREATEDB) é opcional e recomendada. Os valores são testados antes de serem guardados: quando a função de aprovisionamento inicia sessão mas não pode criar bases de dados (sem CREATEDB nem superutilizador), nada é guardado e a resposta é 409 com o código create-database-privilege-missing, a função e a correção (ALTER ROLE ... CREATEDB;). Um servidor inacessível é guardado com o respetivo teste falhado.</value></data>
   <data name="The_project_s_name_c662b5af" xml:space="preserve"><value>O nome do projeto, introduzido novamente para confirmar a remoção permanente.</value></data>
-  <data name="The_request_body_is_362aaa0b" xml:space="preserve"><value>O corpo do pedido é o ficheiro do pacote (ZIP). É totalmente validado (caminhos, tipos de ficheiro, tamanhos, manifesto, compatibilidade com o anfitrião, assinatura do editor, política de pacotes) antes de ser movido para &lt;plugins&gt;/&lt;plugin id&gt;/. Uma atualização mantém a versão em execução ativa até a nova versão ser aprovada; a aprovação troca-a sem reinício. As rejeições devolvem 400 e são auditadas. Enquanto não houver plugins publicados (ContextIndex:Plugins:PackageInstallAvailable está desativado, o valor predefinido), o endpoint devolve 409 com o código de problema plugin-install-unavailable e, quando conhecida, a página de versões (releasesUrl) onde os novos plugins são anunciados.</value></data>
   <data name="The_same_report_as_346e883d" xml:space="preserve"><value>O mesmo relatório em PDF</value></data>
   <data name="The_samples_kept_in_f78290a5" xml:space="preserve"><value>As amostras mantidas em memória (predefinição: os últimos 5 minutos, no máximo 15; uma por intervalo de amostragem, as mais antigas primeiro).</value></data>
   <data name="The_shared_tables_of_825ea36d" xml:space="preserve"><value>As tabelas partilhadas da base de dados de gestão (modo de compatibilidade; tem de ser permitido).</value></data>
@@ -1147,13 +1146,11 @@ servidor e respondidos com um **500** genérico.</value></data>
   <data name="Texts_of_the_project_7a26074c" xml:space="preserve"><value>Textos do projeto (último relatório).</value></data>
   <data name="Texts_with_a_vector_3919804a" xml:space="preserve"><value>Textos com um vetor (último relatório).</value></data>
   <data name="The_DXGI_adapter_index_a40a00a7" xml:space="preserve"><value>O índice do adaptador DXGI (Windows) ou -1.</value></data>
-  <data name="The_GPUs_and_what_d60618d8" xml:space="preserve"><value>As GPU e o que o pacote de fornecedores de execução selecionado pode usar nelas (caso contrário, a execução integrada).</value></data>
   <data name="The_branding_in_use_76a087a6" xml:space="preserve"><value>A marca em uso: a sua origem, o que substitui e o que a validação descartou.</value></data>
   <data name="The_caller_s_user_2d2299c2" xml:space="preserve"><value>O id de utilizador de quem chama (apenas local) ou null.</value></data>
   <data name="The_embedding_profile_whose_8a27d94c" xml:space="preserve"><value>O perfil de embeddings cujo modelo cria os vetores.</value></data>
   <data name="The_extension_points_of_6aeb9cfe" xml:space="preserve"><value>Os pontos de extensão da API de plugins 1.3 com as contribuições dos plugins ativos, as suas licenças e as seleções.</value></data>
   <data name="The_feature_map_of_c4761f6f" xml:space="preserve"><value>O mapa de funcionalidades de um projeto (funcionalidades, estrutura, infraestrutura) do plugin feature-map; sem ele 'available' é false.</value></data>
-  <data name="The_host_s_stable_b6325e1f" xml:space="preserve"><value>O id estável do dispositivo segundo o anfitrião.</value></data>
   <data name="The_id_searches_use_8f832791" xml:space="preserve"><value>O id que as pesquisas usam (um id de projeto que não pertence a nenhum projeto).</value></data>
   <data name="The_measured_savings_facts_60f8a58b" xml:space="preserve"><value>Os dados de poupança medidos por dia, canal e operação (opcionalmente por utilizador): chamadas, tokens de contexto, tokens ingénuos de ficheiros inteiros, tempo.</value></data>
   <data name="The_member_project_ids_d5307618" xml:space="preserve"><value>Os ids dos projetos membros.</value></data>
@@ -1172,7 +1169,6 @@ servidor e respondidos com um **500** genérico.</value></data>
   <data name="Use_a_plugin_s_593313fb" xml:space="preserve"><value>Usar a contribuição de um plugin</value></data>
   <data name="Use_the_signed_catalog_77e005d2" xml:space="preserve"><value>Usar o catálogo assinado</value></data>
   <data name="Vector_space_version_id_ef8156cf" xml:space="preserve"><value>Id da versão do espaço vetorial (id na lista de versões).</value></data>
-  <data name="Vendor_name_when_known_d229458c" xml:space="preserve"><value>Nome do fabricante quando conhecido (`NVIDIA`, `AMD`, `Intel`, `Apple`).</value></data>
   <data name="Waiting_time_in_the_193182cd" xml:space="preserve"><value>Tempo de espera na fila (início - colocação na fila).</value></data>
   <data name="feature_structure_or_infrastructure_364e5631" xml:space="preserve"><value>feature, structure ou infrastructure.</value></data>
   <data name="succeeded_completed_with_errors_09001f78" xml:space="preserve"><value>succeeded, completed-with-errors, failed, cancelled ou interrupted.</value></data>

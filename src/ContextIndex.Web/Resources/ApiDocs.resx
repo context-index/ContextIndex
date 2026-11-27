@@ -686,7 +686,6 @@ server and answered with a generic **500**.</value></data>
   <data name="The_next_page_of_9086ba11" xml:space="preserve"><value>The next page of 100</value></data>
   <data name="The_password_is_encrypted_0a0d9506" xml:space="preserve"><value>The password is encrypted with ASP.NET Core Data Protection. A separate runtime role (without CREATEDB) is optional and recommended. The values are tested before they are saved: when the provisioning role signs in but cannot create databases (no CREATEDB or superuser) nothing is saved and the response is 409 with code create-database-privilege-missing, the role and the fix (ALTER ROLE ... CREATEDB;). An unreachable server is saved with its failed test.</value></data>
   <data name="The_project_s_name_c662b5af" xml:space="preserve"><value>The project's name, typed again to confirm the permanent removal.</value></data>
-  <data name="The_request_body_is_362aaa0b" xml:space="preserve"><value>The request body is the package file (ZIP). It is validated completely (paths, file types, sizes, manifest, host compatibility, publisher signature, package policy) before it is moved into &lt;plugins&gt;/&lt;plugin id&gt;/. An update keeps the running version active until the new version is approved; approving swaps it without a restart. Rejections return 400 and are audited. While no plugins are published (ContextIndex:Plugins:PackageInstallAvailable is off, the default) the endpoint returns 409 with the problem code plugin-install-unavailable and, when known, the release page (releasesUrl) where new plugins are announced.</value></data>
   <data name="The_same_report_as_346e883d" xml:space="preserve"><value>The same report as PDF</value></data>
   <data name="The_samples_kept_in_f78290a5" xml:space="preserve"><value>The samples kept in memory (default the last 5 minutes, at most 15; one per sampling interval, oldest first).</value></data>
   <data name="The_shared_tables_of_825ea36d" xml:space="preserve"><value>The shared tables of the management database (compatibility mode; must be allowed).</value></data>
@@ -1148,13 +1147,11 @@ server and answered with a generic **500**.</value></data>
   <data name="Texts_of_the_project_7a26074c" xml:space="preserve"><value>Texts of the project (last report).</value></data>
   <data name="Texts_with_a_vector_3919804a" xml:space="preserve"><value>Texts with a vector (last report).</value></data>
   <data name="The_DXGI_adapter_index_a40a00a7" xml:space="preserve"><value>The DXGI adapter index (Windows) or -1.</value></data>
-  <data name="The_GPUs_and_what_d60618d8" xml:space="preserve"><value>The GPUs and what the selected execution provider pack can use on them (the built-in execution otherwise).</value></data>
   <data name="The_branding_in_use_76a087a6" xml:space="preserve"><value>The branding in use: its source, what it replaces and what was dropped by the validation.</value></data>
   <data name="The_caller_s_user_2d2299c2" xml:space="preserve"><value>The caller's user id (local only), or null.</value></data>
   <data name="The_embedding_profile_whose_8a27d94c" xml:space="preserve"><value>The embedding profile whose model makes the vectors.</value></data>
   <data name="The_extension_points_of_6aeb9cfe" xml:space="preserve"><value>The extension points of plugin API 1.3 with the contributions of the active plugins, their licences and the selections.</value></data>
   <data name="The_feature_map_of_c4761f6f" xml:space="preserve"><value>The feature map of a project (features, structure, infrastructure) from the feature-map plugin; 'available' is false without one.</value></data>
-  <data name="The_host_s_stable_b6325e1f" xml:space="preserve"><value>The host's stable device id.</value></data>
   <data name="The_id_searches_use_8f832791" xml:space="preserve"><value>The id searches use (a project id that does not belong to a project).</value></data>
   <data name="The_measured_savings_facts_60f8a58b" xml:space="preserve"><value>The measured savings facts per day, channel and operation (optionally per user): calls, context tokens, naive whole-file tokens, time.</value></data>
   <data name="The_member_project_ids_d5307618" xml:space="preserve"><value>The member project ids.</value></data>
@@ -1173,7 +1170,6 @@ server and answered with a generic **500**.</value></data>
   <data name="Use_a_plugin_s_593313fb" xml:space="preserve"><value>Use a plugin's contribution</value></data>
   <data name="Use_the_signed_catalog_77e005d2" xml:space="preserve"><value>Use the signed catalog</value></data>
   <data name="Vector_space_version_id_ef8156cf" xml:space="preserve"><value>Vector space version id (id in the version list).</value></data>
-  <data name="Vendor_name_when_known_d229458c" xml:space="preserve"><value>Vendor name when known (`NVIDIA`, `AMD`, `Intel`, `Apple`).</value></data>
   <data name="Waiting_time_in_the_193182cd" xml:space="preserve"><value>Waiting time in the queue (start - queued).</value></data>
   <data name="feature_structure_or_infrastructure_364e5631" xml:space="preserve"><value>feature, structure or infrastructure.</value></data>
   <data name="succeeded_completed_with_errors_09001f78" xml:space="preserve"><value>succeeded, completed-with-errors, failed, cancelled or interrupted.</value></data>
@@ -1208,4 +1204,57 @@ server and answered with a generic **500**.</value></data>
   <data name="The_local_embedding_profile_812b426f" xml:space="preserve"><value>The local embedding profile whose model the devices are listed for (default: the default local profile).</value></data>
   <data name="The_next_embedding_stage_4f69fce5" xml:space="preserve"><value>The next embedding stage uses the selection. Devices whose vectors differ from the vector space's are refused whatever the selection says; a selected device that is missing or cannot run the model is left out with the reason. Without a device-pool scheduler the selection is kept and has no effect.</value></data>
   <data name="Two_GPUs_and_the_6335bf6b" xml:space="preserve"><value>Two GPUs and the NPU</value></data>
+  <data name="A_device_a_plugin_450c554f" xml:space="preserve"><value>A device a plugin needs.</value></data>
+  <data name="A_free_plugin_that_201cae56" xml:space="preserve"><value>A free plugin that may become paid later: installing it requires accepting `FreePluginTerms`.</value></data>
+  <data name="A_plugin_s_fit_7c1096cf" xml:space="preserve"><value>A plugin's fit for this machine.</value></data>
+  <data name="A_provider_the_pack_4b248657" xml:space="preserve"><value>A provider the pack can use for a device.</value></data>
+  <data name="A_vendor_licence_name_28129a88" xml:space="preserve"><value>A vendor licence (name and where to read it).</value></data>
+  <data name="An_administrator_can_install_3fcdbf11" xml:space="preserve"><value>An administrator can install it here now.</value></data>
+  <data name="Answers_202_with_the_1a3fa5ea" xml:space="preserve"><value>Answers 202 with the install's status; GET .../detection shows its progress ('installs'). The licence acceptance and the outcome are audited.</value></data>
+  <data name="Back_to_automatic_0c2860d8" xml:space="preserve"><value>Back to automatic</value></data>
+  <data name="CUDA_for_a_GPU_c7b5876f" xml:space="preserve"><value>CUDA for a GPU</value></data>
+  <data name="Choose_the_execution_provider_49cd4a0d" xml:space="preserve"><value>Choose the execution provider of a GPU: auto (the first pack that can use it), built-in, or one pack's provider ('&lt;plugin id&gt;/&lt;extension id&gt;#&lt;provider&gt;').</value></data>
+  <data name="Devices_the_plugin_needs_41abab2e" xml:space="preserve"><value>Devices the plugin needs (any of them).</value></data>
+  <data name="Download_a_plugin_of_addbdf8b" xml:space="preserve"><value>Download a plugin of the verified catalog, check its SHA-256 and install it (it still needs an approval to run).</value></data>
+  <data name="Download_the_CUDA_runtime_47c849fe" xml:space="preserve"><value>Download the CUDA runtime</value></data>
+  <data name="ExecutionProviderStates_3a31a25b" xml:space="preserve"><value>ExecutionProviderStates.</value></data>
+  <data name="Install_a_component_an_c672028b" xml:space="preserve"><value>Install a component an acceleration pack lists (a vendor runtime download, a Windows ML provider) in the background; vendor licences must be accepted.</value></data>
+  <data name="Install_a_free_plugin_1a07ee9b" xml:space="preserve"><value>Install a free plugin that may become paid</value></data>
+  <data name="Install_a_plugin_without_698cf068" xml:space="preserve"><value>Install a plugin without free-plugin terms</value></data>
+  <data name="It_can_run_here_3b549858" xml:space="preserve"><value>It can run here (as far as the declaration tells).</value></data>
+  <data name="Only_on_these_operating_52af5ae4" xml:space="preserve"><value>Only on these operating systems (empty: on all the plugin supports).</value></data>
+  <data name="PluginPricingModels_c7f1e22d" xml:space="preserve"><value>PluginPricingModels.</value></data>
+  <data name="Refused_for_a_plugin_396be4a4" xml:space="preserve"><value>Refused for a plugin that does not fit this computer. A free plugin that may become paid needs acceptFreeTerms with the terms version (the acceptance is stored with the plugin's install record and audited).</value></data>
+  <data name="Several_packs_can_be_a61644b8" xml:space="preserve"><value>Several packs can be active together (NVIDIA, AMD, Intel). 'choices' shows per GPU the selection (auto, built-in or '&lt;key&gt;#&lt;provider&gt;') and the provider in effect; 'packs[].components' lists what a pack installs (vendor runtimes, Windows ML providers) with its licences.</value></data>
+  <data name="Something_the_pack_installs_0997e1d6" xml:space="preserve"><value>Something the pack installs or uses: a vendor runtime it downloads, a Windows ML provider, a configured library.</value></data>
+  <data name="Stable_id_within_the_4dc98d60" xml:space="preserve"><value>Stable id within the pack (`cuda-runtime`, `windows-ml:NvTensorRTRTXExecutionProvider`).</value></data>
+  <data name="The_GPU_driver_version_f7fff546" xml:space="preserve"><value>The GPU driver version, when known.</value></data>
+  <data name="The_GPUs_every_selected_eadd6b27" xml:space="preserve"><value>The GPUs, every selected acceleration pack, what each can use on every GPU, the provider chosen per GPU and the installs.</value></data>
+  <data name="The_PCI_device_id_e2ad2bed" xml:space="preserve"><value>The PCI device id, 0 when unknown.</value></data>
+  <data name="The_PCI_vendor_id_42d1164c" xml:space="preserve"><value>The PCI vendor id (0x10DE NVIDIA, 0x1002 AMD, 0x8086 Intel), 0 when unknown.</value></data>
+  <data name="The_Windows_adapter_LUID_5c008808" xml:space="preserve"><value>The Windows adapter LUID (decimal, as ONNX Runtime reports it), when known.</value></data>
+  <data name="The_administrator_must_accept_ebc804ac" xml:space="preserve"><value>The administrator must accept Licenses before the install.</value></data>
+  <data name="The_built_in_provider_1d626b3f" xml:space="preserve"><value>The built-in provider (DirectML)</value></data>
+  <data name="The_catalog_s_plugins_20a9f469" xml:space="preserve"><value>The catalog's plugins with their verdict for this computer (compatible or not, and why), the installed version and whether each can be installed here.</value></data>
+  <data name="The_components_it_needs_b9ab5c46" xml:space="preserve"><value>The components it needs (string ExecutionProviderComponent.Id).</value></data>
+  <data name="The_host_s_stable_b35e89c3" xml:space="preserve"><value>The host's stable device id (the embedding device id: the Vulkan device's stable id when it was matched, else `dxgi:&amp;lt;index&amp;gt;`).</value></data>
+  <data name="The_oldest_Windows_build_e9d082b1" xml:space="preserve"><value>The oldest Windows build (26100 = Windows 11 24H2), null: any.</value></data>
+  <data name="The_pack_s_provider_2da33411" xml:space="preserve"><value>The pack's provider id (one of IReadOnlyList&amp;lt;string&amp;gt; IExecutionProviderPack.Providers).</value></data>
+  <data name="The_plugin_declared_its_3dcb7a5f" xml:space="preserve"><value>The plugin declared its requirements (false: compatible because nothing is known against it).</value></data>
+  <data name="The_request_body_is_c4863f7d" xml:space="preserve"><value>The request body is the package file (ZIP). It is validated completely (paths, file types, sizes, manifest, host compatibility, publisher signature, package policy) before it is moved into &lt;plugins&gt;/&lt;plugin id&gt;/. An update keeps the running version active until the new version is approved; approving swaps it without a restart. Rejections return 400 and are audited. While no plugins are published (ContextIndex:Plugins:PackageInstallAvailable is off, the default) the endpoint returns 409 with the problem code plugin-install-unavailable and, when known, the release page (releasesUrl) where new plugins are announced. A free plugin that may become paid (manifest pricing) needs acceptFreeTerms=&lt;terms version&gt; (the free-plugin terms were shown and accepted).</value></data>
+  <data name="The_vendor_licences_that_8c7e1248" xml:space="preserve"><value>The vendor licences that apply to what is downloaded.</value></data>
+  <data name="The_version_of_the_77681f0b" xml:space="preserve"><value>The version of the free-plugin terms the administrator accepted (required for a free plugin that may become paid later; GET /api/v1/admin/plugins/catalog/plugins shows the terms).</value></data>
+  <data name="Vendor_name_when_known_11e8c997" xml:space="preserve"><value>Vendor name when known (`NVIDIA`, `AMD`, `Intel`, `Apple`, `Qualcomm`).</value></data>
+  <data name="What_an_administrator_can_ecffaf31" xml:space="preserve"><value>What an administrator can do, or why it cannot be used (English).</value></data>
+  <data name="What_an_install_downloads_3ea66fea" xml:space="preserve"><value>What an install downloads (0: nothing or unknown).</value></data>
+  <data name="What_else_it_needs_e4bb237a" xml:space="preserve"><value>What else it needs, shown with the verdict (English, at most 500 characters).</value></data>
+  <data name="Whether_a_plugin_is_b469201e" xml:space="preserve"><value>Whether a plugin is free (manifest and catalog `pricing`).</value></data>
+  <data name="Why_it_cannot_be_72246353" xml:space="preserve"><value>Why it cannot be installed (offline, unsupported), or what it is (English).</value></data>
+  <data name="Why_not_English_empty_f46c9866" xml:space="preserve"><value>Why not (English), empty when compatible.</value></data>
+  <data name="download_windows_ml_configured_1463411c" xml:space="preserve"><value>download, windows-ml, configured, container or built-in.</value></data>
+  <data name="gpu_or_npu_177aebc0" xml:space="preserve"><value>gpu or npu.</value></data>
+  <data name="nvidia_amd_intel_apple_1f635f9a" xml:space="preserve"><value>nvidia, amd, intel, apple, qualcomm (empty: any vendor).</value></data>
+  <data name="windows_linux_macos_d0db69ee" xml:space="preserve"><value>windows, linux, macos.</value></data>
+  <data name="x64_arm64_a22f9b32" xml:space="preserve"><value>x64, arm64.</value></data>
+  <data name="Where_a_plugin_can_b3785bc7" xml:space="preserve"><value>Where a plugin can run (manifest and catalog `requirements`): each non-empty list must contain the machine's value; one hardware entry suffices.</value></data>
 </root>
