@@ -79,7 +79,7 @@ public sealed class KnowledgeQualityService(IKnowledgeIndexWriter index, Hierarc
             .Select(r => r.ResolvedKey!).ToHashSet(StringComparer.Ordinal);
         var documentable = entities.Where(e => DocumentableKinds.Contains(e.Kind)).GroupBy(e => e.Key, StringComparer.Ordinal).Select(g => g.First()).ToList();
         var undocumented = documentable.Where(e => !documented.Contains(e.Key)).ToList();
-        var duplicates = entities.Where(e => e.Kind is not (EntityKinds.Document or EntityKinds.Section or EntityKinds.Column or EntityKinds.DiagramNode))
+        var duplicates = entities.Where(e => e.Kind is not (EntityKinds.Document or EntityKinds.Section or EntityKinds.Column or EntityKinds.DiagramNode or EntityKinds.JsonValue))
             .GroupBy(e => (e.Kind, Name: e.Name.ToLowerInvariant()))
             .Select(g => new { g.Key.Kind, g.Key.Name, Keys = g.Select(e => e.Key).Distinct(StringComparer.Ordinal).ToList() })
             .Where(g => g.Keys.Count > 1).OrderByDescending(g => g.Keys.Count).ToList();

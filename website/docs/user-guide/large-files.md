@@ -37,8 +37,9 @@ Server settings that still had 2,048 KB get 256 MB. A limit someone chose is kep
 ## How large files are indexed {#how-large-files-are-indexed}
 
 Files up to 16 MB are read whole and analyzed by every analyzer, as before. Files above 16 MB are read as a **stream**: ContextIndex never
-holds the whole file in memory (measured: 262 MB peak for a 50 MB handbook, 181 MB for a 45 MB JSON file, 820 MB for the whole run
-of a 200 MB handbook including the SQLite database cache). The text is cut into chunks at the structure of its format:
+holds the whole file in memory. Measured on SQLite (peak working set of the whole indexing process, database cache included): 230 to
+380 MB for a 50 MB handbook, 180 to 230 MB for a 45 MB JSON file and about 410 MB for a 200 MB handbook; reading the 50 MB and 45 MB
+files whole took 830 and 730 MB. The text is cut into chunks at the structure of its format:
 
 | Format | Chunks end at |
 |---|---|

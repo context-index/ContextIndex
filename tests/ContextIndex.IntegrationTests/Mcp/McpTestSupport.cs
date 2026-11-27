@@ -9,7 +9,7 @@ internal static class McpTestSupport
 {
     public static readonly string[] ExpectedTools =
     [
-        "search_knowledge", "get_document", "get_document_hierarchy", "get_table_details", "find_entities", "get_entity_relationships",
+        "search_knowledge", "get_document", "get_json_value", "get_document_hierarchy", "get_table_details", "find_entities", "get_entity_relationships",
         "trace_dependencies", "analyze_impact", "get_impact_diagram", "get_project_information", "get_indexing_status",
         "get_architecture_map", "get_file_dependencies", "get_cross_project_map", "get_project_structure",
     ];
@@ -19,6 +19,7 @@ internal static class McpTestSupport
     {
         ["search_knowledge"] = ["query"],
         ["get_document"] = [],
+        ["get_json_value"] = [],
         ["get_document_hierarchy"] = ["projectId"],
         ["get_table_details"] = ["table"],
         ["find_entities"] = ["name"],
@@ -162,6 +163,12 @@ internal static class McpTestSupport
         Assert.Equal(2, byPath.GetProperty("startLine").GetInt32());
         Assert.Equal(4, byPath.GetProperty("endLine").GetInt32());
         Assert.StartsWith("CREATE TABLE sales.Customers", byPath.GetProperty("content").GetString());
+
+        // get_json_value: a document that is not JSON answers with found = false and the reason (a result, not a tool error).
+        var json = await CallOkAsync(client, "get_json_value", new() { ["projectId"] = "shop-db", ["path"] = "schema.sql", ["pointer"] = "/tables/0" });
+        Assert.Equal("schema.sql", json.GetProperty("document").GetProperty("path").GetString());
+        Assert.False(json.GetProperty("value").GetProperty("found").GetBoolean());
+        Assert.Contains("invalid", json.GetProperty("value").GetProperty("error").GetString(), StringComparison.OrdinalIgnoreCase);
 
         // get_document_hierarchy
         var hierarchy = await CallOkAsync(client, "get_document_hierarchy", new() { ["projectId"] = "shop-docs" });
