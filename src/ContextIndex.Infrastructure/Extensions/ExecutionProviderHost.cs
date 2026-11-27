@@ -1,109 +1,545 @@
+using System.Collections.Concurrent;
 using System.Runtime.InteropServices;
+using ContextIndex.Core.Auditing;
 using ContextIndex.Core.Extensions;
 using ContextIndex.Core.Plugins;
+using ContextIndex.Core.Security;
+using ContextIndex.Core.Settings;
+using ContextIndex.Infrastructure.Configuration;
 using ContextIndex.Infrastructure.Embeddings;
+using ContextIndex.Infrastructure.Npu;
+using ContextIndex.Infrastructure.Plugins;
+using ContextIndex.Modules.Chat.Runtime;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Microsoft.ML.OnnxRuntime;
 
 namespace ContextIndex.Infrastructure.Extensions;
 
 /// <summary>A pack's report for the administration page and the API.</summary>
+/// <param name="Key">The contribution key (<c>&lt;plugin id&gt;/&lt;extension id&gt;</c>).</param>
+public sealed record ExecutionProviderPackReport(string Key, string PluginId, string PluginName, string Version, string? Name, int ContractVersion,
+    IReadOnlyList<string> Providers, IReadOnlyDictionary<string, string> Usable, IReadOnlyList<string> Problems, IReadOnlyList<ExecutionProviderOffer> Offers,
+    IReadOnlyList<ExecutionProviderComponent> Components);
+
+/// <summary>Which provider a GPU uses.</summary>
+/// <param name="Selection"><see cref="ExecutionProviderSelections.Auto"/>, <see cref="ExecutionProviderSelections.BuiltIn"/> or <c>&lt;key&gt;#&lt;provider&gt;</c>.</param>
+/// <param name="EffectiveKey">The pack in use for the device (null: the built-in execution).</param>
+/// <param name="Reason">Why the selection is not in effect (English), null when it is.</param>
+public sealed record ExecutionProviderDeviceChoice(string DeviceId, string DeviceName, string? Vendor, string Selection, string? EffectiveKey, string? EffectiveProvider,
+    string? Reason);
+
+/// <summary>An install of a pack's component (in memory; the audit log keeps the record).</summary>
+/// <param name="State">running, succeeded or failed.</param>
+public sealed record ExecutionProviderInstallStatus(string Key, string Component, string State, string? Stage, long BytesDone, long BytesTotal, DateTimeOffset StartedAt,
+    DateTimeOffset? FinishedAt, string? Error, string Actor);
+
+/// <summary>The GPUs, every active acceleration pack, the per-device choice and the installs (administration page, API, CLI).</summary>
+/// <param name="Key">The first pack's key (contract 1 view; see <see cref="Packs"/>).</param>
+/// <param name="BuiltIn">The built-in execution of this platform (directml, coreml or cpu).</param>
 public sealed record ExecutionProviderReport(string? Key, string? Name, IReadOnlyList<string> Providers, IReadOnlyDictionary<string, string> Usable,
-    IReadOnlyList<string> Problems, IReadOnlyList<ExecutionDevice> Devices, string BuiltIn);
+    IReadOnlyList<string> Problems, IReadOnlyList<ExecutionDevice> Devices, string BuiltIn)
+{
+    public IReadOnlyList<ExecutionProviderPackReport> Packs { get; init; } = [];
+    public IReadOnlyList<ExecutionProviderDeviceChoice> Choices { get; init; } = [];
+    public IReadOnlyList<ExecutionProviderInstallStatus> Installs { get; init; } = [];
+    /// <summary>The ONNX Runtime of this process (one per process; every pack's provider must work with it).</summary>
+    public string OnnxRuntimeVersion { get; init; } = "";
+    /// <summary>windows, linux, macos or other.</summary>
+    public string Platform { get; init; } = "other";
+}
+
+/// <summary>The administrators' per-device choice (document <c>extension-points.execution-providers.devices</c>).</summary>
+public sealed class ExecutionProviderSelections
+{
+    public const string Auto = "auto";
+    public const string BuiltIn = "built-in";
+
+    /// <summary>Device id → <see cref="BuiltIn"/> or <c>&lt;key&gt;#&lt;provider&gt;</c> (absent: <see cref="Auto"/>).</summary>
+    public Dictionary<string, string> Devices { get; set; } = new(StringComparer.Ordinal);
+}
+
+/// <summary>A per-device change (API, UI, CLI).</summary>
+/// <param name="DeviceId">The GPU's device id (<see cref="ExecutionDevice.Id"/>).</param>
+/// <param name="Selection"><see cref="ExecutionProviderSelections.Auto"/>, <see cref="ExecutionProviderSelections.BuiltIn"/> or <c>&lt;key&gt;#&lt;provider&gt;</c>.</param>
+public sealed record ExecutionProviderDeviceRequest(string? DeviceId, string? Selection);
+
+/// <summary>An administrator's install of a pack's component.</summary>
+/// <param name="Key">The pack (<c>&lt;plugin id&gt;/&lt;extension id&gt;</c>).</param>
+/// <param name="Component">The component id the detection lists.</param>
+/// <param name="AcceptLicenses">The administrator accepted the vendor licences the component lists.</param>
+public sealed record ExecutionProviderInstallRequestBody(string Key, string Component, bool AcceptLicenses);
 
 /// <summary>
-/// The <c>execution-providers</c> extension point: lets the selected acceleration pack configure the ONNX Runtime sessions of GPU embedding
-/// models (CUDA, TensorRT, ...) and choose the native llama.cpp build of chat models. The built-in choice (DirectML on Windows, CoreML on
-/// macOS, the CPU; Vulkan or the CPU for chat) stays whenever there is no pack, it declines, fails or throws.
+/// The <c>execution-providers</c> extension point: every selected acceleration pack (one per vendor: NVIDIA, AMD, Intel) together. The host
+/// asks each what it can use on this machine, keeps the administrators' choice per GPU (automatic, the built-in provider or one pack's
+/// provider), registers the packs' provider libraries with its own ONNX Runtime (one ONNX Runtime per process; shared with the NPU support),
+/// configures the ONNX Runtime sessions of GPU embedding models with the chosen pack, installs the packs' components on an administrator's
+/// request (audited) and chooses the native llama.cpp build of chat models. The built-in choice (DirectML on Windows, CoreML on macOS, the
+/// CPU; Vulkan or the CPU for chat) stays whenever there is no pack, it declines, fails or throws.
 /// </summary>
-public sealed class ExecutionProviderHost(IExtensionPointResolver resolver, IEmbeddingGpuDetector detector, ILogger<ExecutionProviderHost> logger,
-    ExtensionUsageMeter? meter = null)
+public sealed class ExecutionProviderHost
 {
+    public const string SelectionsDocument = "execution-providers.devices";
+    private static readonly TimeSpan DetectionLifetime = TimeSpan.FromSeconds(30);
+
+    private readonly IExtensionPointResolver resolver;
+    private readonly IEmbeddingGpuDetector detector;
+    private readonly ILogger<ExecutionProviderHost> logger;
+    private readonly ExtensionUsageMeter? meter;
+    private readonly IServiceProvider? services;
+    private readonly ConcurrentDictionary<string, (DateTimeOffset At, bool Prepared, ExecutionProviderDetection Detection)> detections = new(StringComparer.Ordinal);
+    private readonly ConcurrentDictionary<string, ExecutionProviderInstallStatus> installs = new(StringComparer.Ordinal);
+    private readonly ConcurrentDictionary<string, string> registrationFailures = new(StringComparer.Ordinal);
+    // Device id + '#' + provider → why the provider could not run the model there (this process; a pack update or install clears it).
+    private readonly ConcurrentDictionary<string, string> sessionFailures = new(StringComparer.Ordinal);
+    private readonly ConcurrentDictionary<string, string> configuredBy = new(StringComparer.Ordinal);
+    private long version;
+
+    public ExecutionProviderHost(IExtensionPointResolver resolver, IEmbeddingGpuDetector detector, ILogger<ExecutionProviderHost> logger,
+        ExtensionUsageMeter? meter = null, IServiceProvider? services = null)
+    {
+        this.resolver = resolver;
+        this.detector = detector;
+        this.logger = logger;
+        this.meter = meter;
+        this.services = services;
+    }
+
     /// <summary>The built-in execution of this platform.</summary>
     public static string BuiltIn => OperatingSystem.IsWindows() ? "directml" : OperatingSystem.IsMacOS() ? "coreml" : "cpu";
 
-    /// <summary>The GPUs as packs see them.</summary>
+    /// <summary>windows, linux, macos or other.</summary>
+    public static string Platform => OperatingSystem.IsWindows() ? "windows" : OperatingSystem.IsLinux() ? "linux" : OperatingSystem.IsMacOS() ? "macos" : "other";
+
+    /// <summary>Incremented when an install, a registration or a per-device choice changed what the packs can do (loaded models are planned again).</summary>
+    public long Version => Interlocked.Read(ref version);
+
+    /// <summary>The ONNX Runtime registry (shared with the NPU support; replaced in tests).</summary>
+    private IOrtEpRegistry Registry => services?.GetService<IOrtEpRegistry>() ?? DefaultRegistry;
+    private static readonly IOrtEpRegistry DefaultRegistry = new OrtEpRegistry();
+
+    /// <summary>
+    /// The GPUs as packs see them: the embedding devices of the hardware probe (the Vulkan device's stable id when matched; on Linux and
+    /// macOS the Vulkan devices), else the DXGI adapters.
+    /// </summary>
     public IReadOnlyList<ExecutionDevice> Devices()
     {
         try
         {
+            if (services?.GetService<EmbeddingHardwareProbe>()?.Last is { } environment)
+            {
+                var gpus = environment.SystemGpus.Count > 0 ? environment.SystemGpus : environment.Gpus;
+                var listed = gpus.Where(g => g.Backend != EmbeddingGpuBackend.CoreML && g.Backend != EmbeddingGpuBackend.Npu).Select(DeviceOf).ToList();
+                if (listed.Count > 0) return listed;
+            }
             return detector.Adapters().Where(a => !a.Software)
-                .Select(a => new ExecutionDevice("dxgi:" + a.Index, a.Name, Vendor(a.VendorId), a.Index, a.DedicatedVideoMemory, a.DedicatedVideoMemory < 512L << 20)).ToList();
+                .Select(a => new ExecutionDevice("dxgi:" + a.Index, a.Name, Vendor(a.VendorId), a.Index, a.DedicatedVideoMemory, a.DedicatedVideoMemory < 512L << 20)
+                {
+                    VendorId = a.VendorId, DeviceId = a.DeviceId, Luid = a.Luid, DriverVersion = a.DriverVersion,
+                }).ToList();
         }
         catch (Exception ex) when (ex is not OutOfMemoryException)
         {
-            logger.LogDebug(ex, "Listing the GPUs for the execution provider pack failed");
+            logger.LogDebug(ex, "Listing the GPUs for the execution provider packs failed");
             return [];
         }
     }
 
-    /// <summary>What the selected pack can use here (administration page, API, CLI).</summary>
-    public ExecutionProviderReport Describe()
+    /// <summary>The device of an embedding GPU.</summary>
+    public static ExecutionDevice DeviceOf(EmbeddingGpu gpu) =>
+        new(gpu.StableId, gpu.Name, Vendor(gpu.VendorId), gpu.AdapterIndex, gpu.DedicatedMemoryBytes, gpu.Kind == GpuDeviceKind.Integrated)
+        {
+            VendorId = gpu.VendorId, Luid = gpu.Luid, DriverVersion = gpu.DriverVersion,
+        };
+
+    /// <summary>The active packs, in the order of the selection.</summary>
+    public IReadOnlyList<ActiveExtension<IExecutionProviderPack>> Packs()
+    {
+        try { return resolver.ResolveAll<IExecutionProviderPack>(PluginExtensionPoints.ExecutionProviders); }
+        catch (Exception ex) when (ex is not OutOfMemoryException)
+        {
+            logger.LogDebug(ex, "Resolving the execution provider packs failed");
+            return [];
+        }
+    }
+
+    /// <summary>What the packs can use here (administration page, API, CLI); refreshes the hardware probe first.</summary>
+    public async Task<ExecutionProviderReport> DescribeAsync(CancellationToken cancellationToken = default)
+    {
+        if (services?.GetService<EmbeddingHardwareProbe>() is { } probe)
+        {
+            try { await probe.GetAsync(false, cancellationToken); }
+            catch (Exception ex) when (ex is not OperationCanceledException and not OutOfMemoryException) { logger.LogDebug(ex, "The hardware probe failed"); }
+        }
+        var selections = services?.GetService<ExtensionStateStore>() is { } state ? await state.GetAsync<ExecutionProviderSelections>(SelectionsDocument, cancellationToken) : new ExecutionProviderSelections();
+        return Describe(selections);
+    }
+
+    /// <summary>What the packs can use here (synchronous; the last hardware probe and the cached selection).</summary>
+    public ExecutionProviderReport Describe() => Describe(CachedSelections());
+
+    private ExecutionProviderReport Describe(ExecutionProviderSelections selections)
     {
         var devices = Devices();
-        var pack = resolver.Resolve<IExecutionProviderPack>(PluginExtensionPoints.ExecutionProviders);
-        if (pack is null) return new ExecutionProviderReport(null, null, [], new Dictionary<string, string>(), [], devices, BuiltIn);
+        var reports = new List<ExecutionProviderPackReport>();
+        foreach (var pack in Packs())
+        {
+            var detection = Detect(pack, devices, prepare: false, out var failure);
+            reports.Add(new ExecutionProviderPackReport(pack.Key, pack.PluginId, pack.PluginName, pack.Version, SafeName(pack), SafeContract(pack), SafeProviders(pack),
+                detection?.Usable ?? new Dictionary<string, string>(), failure is null ? detection?.Problems ?? [] : [failure],
+                detection?.Offers ?? [], detection?.Components ?? []));
+        }
+        var choices = devices.Select(d => Choice(d, selections, reports)).Select(c => c.EffectiveProvider is { } p && sessionFailures.TryGetValue(c.DeviceId + "#" + p, out var failed)
+            ? c with { EffectiveKey = null, EffectiveProvider = null, Reason = $"{p} could not run on this GPU ({failed}): the built-in provider is used." }
+            : c).ToList();
+        var first = reports.FirstOrDefault();
+        return new ExecutionProviderReport(first?.Key, first?.Name, first?.Providers ?? [], first?.Usable ?? new Dictionary<string, string>(), first?.Problems ?? [],
+            devices, BuiltIn)
+        {
+            Packs = reports, Choices = choices, Installs = installs.Values.OrderByDescending(i => i.StartedAt).Take(20).ToList(),
+            OnnxRuntimeVersion = OrtVersion(), Platform = Platform,
+        };
+    }
+
+    /// <summary>Changes the provider of a GPU (administrators only; audited).</summary>
+    public async Task<ExecutionProviderReport> SelectDeviceAsync(AccessScope scope, ExecutionProviderDeviceRequest request, CancellationToken cancellationToken)
+    {
+        PluginAccess.EnsureAdministrator(scope);
+        var state = services?.GetService<ExtensionStateStore>() ?? throw new InvalidOperationException("The extension state store is not available.");
+        var id = (request.DeviceId ?? "").Trim();
+        var selection = string.IsNullOrWhiteSpace(request.Selection) ? ExecutionProviderSelections.Auto : request.Selection.Trim();
+        var errors = new Dictionary<string, string[]>(StringComparer.Ordinal);
+        if (id.Length is 0 or > 200) errors["deviceId"] = ["A device id is required (at most 200 characters)."];
+        if (selection.Length > 300) errors["selection"] = ["The selection is too long."];
+        else if (selection is not (ExecutionProviderSelections.Auto or ExecutionProviderSelections.BuiltIn))
+        {
+            var (key, provider) = Split(selection);
+            if (key is null || provider is null || !key.Contains('/', StringComparison.Ordinal))
+                errors["selection"] = ["The selection is 'auto', 'built-in' or '<plugin id>/<extension id>#<provider>'."];
+            else if (Packs().FirstOrDefault(p => p.Key == key) is not { } pack)
+                errors["selection"] = [$"The acceleration pack '{key}' is not active (install it and select it under Extension points)."];
+            else if (!SafeProviders(pack).Contains(provider, StringComparer.Ordinal))
+                errors["selection"] = [$"'{pack.PluginName}' offers no provider '{provider}' (it offers {string.Join(", ", SafeProviders(pack))})."];
+        }
+        if (errors.Count == 0 && !Devices().Any(d => d.Id == id)) errors["deviceId"] = [$"No GPU '{id}' was found on this machine."];
+        if (errors.Count > 0) throw new ContextIndex.Modules.Projects.ValidationException(errors);
+        string? old = null;
+        await state.UpdateAsync<ExecutionProviderSelections>(SelectionsDocument, scope.DisplayName, current =>
+        {
+            old = current.Devices.GetValueOrDefault(id) ?? ExecutionProviderSelections.Auto;
+            if (selection == ExecutionProviderSelections.Auto) current.Devices.Remove(id);
+            else current.Devices[id] = selection;
+            return current;
+        }, cancellationToken);
+        if (old != selection)
+        {
+            Interlocked.Increment(ref version);
+            await RefreshHardwareAsync();
+            using var audit = services!.CreateScope();
+            await PluginAccess.AuditAsync(audit.ServiceProvider.GetRequiredService<IAuditLog>(), scope, "execution-provider.device-selection-changed", "gpu " + id, true,
+                AuditChanges.Change("provider", old, selection) ?? "", cancellationToken);
+            meter?.Count(selection switch
+            {
+                ExecutionProviderSelections.Auto => "execution-provider.device.auto",
+                ExecutionProviderSelections.BuiltIn => "execution-provider.device.built-in",
+                _ => "execution-provider.device.selected." + ProviderKind(Split(selection).Provider ?? "other"),
+            });
+        }
+        return await DescribeAsync(cancellationToken);
+    }
+
+    /// <summary>
+    /// Starts the install of a pack's component (administrators only): checks that the pack offers it, that the vendor licences were accepted
+    /// where the vendor requires it, audits the acceptance and the outcome. Runs in the background; <see cref="Describe()"/> reports the progress.
+    /// </summary>
+    public async Task<ExecutionProviderInstallStatus> InstallAsync(AccessScope scope, ExecutionProviderInstallRequestBody request, CancellationToken cancellationToken)
+    {
+        PluginAccess.EnsureAdministrator(scope);
+        var errors = new Dictionary<string, string[]>(StringComparer.Ordinal);
+        var pack = Packs().FirstOrDefault(p => p.Key == request.Key?.Trim());
+        if (pack is null) errors["key"] = [$"The acceleration pack '{Clip(request.Key ?? "", 200)}' is not active."];
+        var detection = pack is null ? null : Detect(pack, Devices(), prepare: false, out _);
+        var component = detection?.Components.FirstOrDefault(c => c.Id == request.Component?.Trim());
+        if (pack is not null && component is null) errors["component"] = [$"'{pack.PluginName}' lists no component '{Clip(request.Component ?? "", 200)}' here."];
+        else if (component is { CanInstall: false })
+            errors["component"] = [$"'{component.DisplayName}' cannot be installed here ({component.State}{(component.Detail is { } d ? ": " + d : "")})."];
+        else if (component is { RequiresLicenseAcceptance: true } && !request.AcceptLicenses)
+            errors["acceptLicenses"] = [$"Accept the licence terms of {string.Join(", ", component.Licenses.Select(l => l.Name))} to install '{component.DisplayName}'."];
+        if (pack is not null && component is not null && installs.TryGetValue(pack.Key + "|" + component.Id, out var running) && running.State == "running")
+            errors["component"] = [$"'{component.DisplayName}' is being installed already."];
+        if (errors.Count > 0) throw new ContextIndex.Modules.Projects.ValidationException(errors);
+
+        var auditLog = services?.CreateScope();
         try
         {
-            var detection = pack.Extension.Detect(DetectionRequest(devices));
-            return new ExecutionProviderReport(pack.Key, pack.Extension.DisplayName, pack.Extension.Providers ?? [], detection.Usable, detection.Problems, devices, BuiltIn);
+            if (auditLog is not null && component!.Licenses.Count > 0 && request.AcceptLicenses)
+            {
+                await PluginAccess.AuditAsync(auditLog.ServiceProvider.GetRequiredService<IAuditLog>(), scope, "execution-provider.license-accepted",
+                    pack!.Key + ":" + component.Id, true,
+                    "Accepted: " + string.Join("; ", component.Licenses.Select(l => l.Name + " <" + l.Url + ">")) + $" (component {component.DisplayName} {component.Version})",
+                    cancellationToken);
+                meter?.Count("execution-provider.license.accepted");
+            }
+        }
+        finally
+        {
+            auditLog?.Dispose();
+        }
+
+        var key = pack!.Key + "|" + component!.Id;
+        var status = new ExecutionProviderInstallStatus(pack.Key, component.Id, "running", "Starting", 0, component.DownloadBytes, DateTimeOffset.UtcNow, null, null, scope.DisplayName);
+        installs[key] = status;
+        meter?.Count("execution-provider.install.started");
+        var progress = new Progress(this, key);
+        var devices = Devices();
+        _ = Task.Run(async () =>
+        {
+            string? error = null;
+            try
+            {
+                await pack.Extension.InstallAsync(new ExecutionProviderInstallRequest(Request(pack, devices, prepare: false), component.Id, request.AcceptLicenses)
+                {
+                    Progress = progress,
+                }, CancellationToken.None);
+            }
+            catch (PluginWorkRefusedException ex) { error = "The plugin refused: " + ex.Message; }
+            catch (Exception ex) when (ex is not OutOfMemoryException) { error = Clip(ex.Message, 1000); }
+            detections.TryRemove(pack.Key, out _);
+            registrationFailures.Clear();
+            sessionFailures.Clear();
+            Interlocked.Increment(ref version);
+            installs[key] = installs[key] with { State = error is null ? "succeeded" : "failed", FinishedAt = DateTimeOffset.UtcNow, Error = error, Stage = error is null ? "Installed" : "Failed" };
+            meter?.Count(error is null ? "execution-provider.install.succeeded" : "execution-provider.install.failed");
+            await RefreshHardwareAsync();
+            if (error is null) logger.LogInformation("Acceleration pack {Key}: {Component} installed", pack.Key, component.Id);
+            else logger.LogWarning("Acceleration pack {Key}: installing {Component} failed: {Error}", pack.Key, component.Id, error);
+            try
+            {
+                if (services is null) return;
+                using var scopeAfter = services.CreateScope();
+                await PluginAccess.AuditAsync(scopeAfter.ServiceProvider.GetRequiredService<IAuditLog>(), scope, "execution-provider.component-installed",
+                    pack.Key + ":" + component.Id, error is null,
+                    AuditChanges.Change("state", component.State, error is null ? ExecutionProviderStates.Ready : ExecutionProviderStates.Failed)
+                    + $"; {component.DisplayName} {component.Version} ({component.Source}{(component.DownloadBytes > 0 ? $", {component.DownloadBytes / (1024 * 1024)} MB" : "")})"
+                    + (error is null ? "" : "; " + error), CancellationToken.None);
+            }
+            catch (Exception ex) when (ex is not OutOfMemoryException)
+            {
+                logger.LogDebug(ex, "Auditing an acceleration install failed");
+            }
+        });
+        return status;
+    }
+
+    /// <summary>Forgets the packs' detections (a pack was selected or removed) and detects the hardware again.</summary>
+    public async Task InvalidateAsync()
+    {
+        detections.Clear();
+        registrationFailures.Clear();
+        sessionFailures.Clear();
+        Interlocked.Increment(ref version);
+        await RefreshHardwareAsync();
+    }
+
+    private async Task RefreshHardwareAsync()
+    {
+        if (services?.GetService<EmbeddingHardwareProbe>() is not { } probe) return;
+        try { await probe.GetAsync(true, CancellationToken.None); }
+        catch (Exception ex) when (ex is not OutOfMemoryException) { logger.LogDebug(ex, "Detecting the hardware again failed"); }
+    }
+
+    /// <summary>The state of an install (null: none in this process).</summary>
+    public ExecutionProviderInstallStatus? InstallStatus(string key, string component) => installs.GetValueOrDefault(key + "|" + component);
+
+    /// <summary>
+    /// Lets the chosen pack configure a GPU embedding session. Returns the provider the pack added, or null for the built-in execution provider
+    /// (no pack, the built-in choice, declined, failed).
+    /// </summary>
+    public string? ConfigureEmbeddingSession(SessionOptions options, EmbeddingGpu gpu, string model)
+    {
+        if (gpu.Backend is EmbeddingGpuBackend.CoreML or EmbeddingGpuBackend.Npu) return null;
+        var packs = Packs();
+        if (packs.Count == 0) return null;
+        var device = DeviceOf(gpu);
+        var devices = Devices();
+        if (!devices.Any(d => d.Id == device.Id)) devices = [.. devices, device];
+        var selection = CachedSelections().Devices.GetValueOrDefault(device.Id) ?? ExecutionProviderSelections.Auto;
+        if (selection == ExecutionProviderSelections.BuiltIn) return null;
+        var (wantedKey, wantedProvider) = selection == ExecutionProviderSelections.Auto ? (null, null) : Split(selection);
+        foreach (var pack in packs)
+        {
+            if (wantedKey is not null && pack.Key != wantedKey) continue;
+            var detection = Detect(pack, devices, prepare: true, out var failure);
+            if (detection is null)
+            {
+                if (wantedKey is not null) resolver.ReportFallback(PluginExtensionPoints.ExecutionProviders, pack.Key, failure ?? "Detection failed.");
+                continue;
+            }
+            var provider = wantedProvider ?? detection.Usable.GetValueOrDefault(device.Id);
+            if (provider is not null && sessionFailures.ContainsKey(device.Id + "#" + provider))
+            {
+                if (wantedKey is not null) return null;
+                continue;
+            }
+            if (provider is null)
+            {
+                if (wantedKey is not null) resolver.ReportFallback(PluginExtensionPoints.ExecutionProviders, pack.Key, $"{wantedProvider} cannot be used for {Clip(gpu.Name, 80)}.");
+                continue;
+            }
+            if (Configure(pack, detection, options, device, model, provider) is { } configured) return configured;
+            if (wantedKey is not null) return null;
+        }
+        if (wantedKey is not null && packs.All(p => p.Key != wantedKey))
+            resolver.ReportFallback(PluginExtensionPoints.ExecutionProviders, wantedKey, "The pack chosen for the GPU is not active.");
+        return null;
+    }
+
+    private string? Configure(ActiveExtension<IExecutionProviderPack> pack, ExecutionProviderDetection detection, SessionOptions options, ExecutionDevice device, string model,
+        string provider)
+    {
+        try
+        {
+            var request = new EmbeddingSessionRequest(options, device, model)
+            {
+                Provider = provider, CacheDirectory = CacheDirectory(pack.PluginId, provider), DataDirectory = DataDirectory(pack.PluginId),
+            };
+            if (pack.Extension.ContractVersion >= 2 && pack.Extension.PlanEmbeddingSession(request) is { } plan)
+            {
+                if (!RegisterLibraries(pack, detection, plan.OrtProvider)) return null;
+                foreach (var (key, value) in plan.SessionConfig) options.AddSessionConfigEntry(key, value);
+                Registry.AppendGpu(options, plan.OrtProvider, device.VendorId, device.DeviceId, device.Luid, plan.ProviderOptions);
+                configuredBy[device.Id + "#" + plan.Provider] = pack.Key;
+                meter?.Count("execution-provider.embedding." + ProviderKind(plan.Provider));
+                return plan.Provider;
+            }
+            var result = pack.Extension.ConfigureEmbeddingSession(request);
+            if (result is { Configured: true, Provider: { Length: > 0 } configured })
+            {
+                meter?.Count("execution-provider.embedding." + ProviderKind(configured));
+                return configured;
+            }
+            if (result?.Problem is { } problem) resolver.ReportFallback(PluginExtensionPoints.ExecutionProviders, pack.Key, Clip(problem, 300));
+            return null;
+        }
+        catch (PluginWorkRefusedException ex)
+        {
+            resolver.ReportFallback(PluginExtensionPoints.ExecutionProviders, pack.Key, "The plugin refused: " + Clip(ex.Message, 200));
+            return null;
         }
         catch (Exception ex) when (ex is not OutOfMemoryException)
         {
-            resolver.ReportFallback(PluginExtensionPoints.ExecutionProviders, pack.Key, "Detection failed: " + ex.GetType().Name);
-            return new ExecutionProviderReport(pack.Key, null, [], new Dictionary<string, string>(), ["The pack's detection failed."], devices, BuiltIn);
+            resolver.ReportFallback(PluginExtensionPoints.ExecutionProviders, pack.Key, "Configuring a session failed: " + ex.GetType().Name + ": " + Clip(ex.Message, 200));
+            return null;
         }
     }
 
     /// <summary>
-    /// Lets the pack configure a GPU embedding session. Returns the provider the pack added, or null for the built-in execution provider
-    /// (no pack, declined, failed).
+    /// A pack's provider was added to a session but could not create or run it on the GPU (the embedding provider then uses the built-in one):
+    /// reported as a fallback of the pack and remembered, so the provider is not used for that GPU again in this process.
     /// </summary>
-    public string? ConfigureEmbeddingSession(SessionOptions options, EmbeddingGpu gpu, string model)
+    public void ReportSessionFailure(EmbeddingGpu gpu, string provider, string reason)
     {
-        var pack = resolver.Resolve<IExecutionProviderPack>(PluginExtensionPoints.ExecutionProviders);
-        if (pack is null || gpu.Backend == EmbeddingGpuBackend.CoreML) return null;
-        try
-        {
-            var device = new ExecutionDevice(gpu.StableId, gpu.Name, Vendor(gpu.VendorId), gpu.AdapterIndex, gpu.DedicatedMemoryBytes, gpu.Kind == ContextIndex.Modules.Chat.Runtime.GpuDeviceKind.Integrated);
-            var result = pack.Extension.ConfigureEmbeddingSession(new EmbeddingSessionRequest(options, device, model));
-            if (result is { Configured: true, Provider: { Length: > 0 } provider })
-            {
-                meter?.Count("execution-provider.embedding." + ProviderKind(provider));
-                return provider;
-            }
-            if (result?.Problem is { } problem) resolver.ReportFallback(PluginExtensionPoints.ExecutionProviders, pack.Key, Clip(problem));
-            return null;
-        }
-        catch (Exception ex) when (ex is not OutOfMemoryException)
-        {
-            resolver.ReportFallback(PluginExtensionPoints.ExecutionProviders, pack.Key, "Configuring a session failed: " + ex.GetType().Name);
-            return null;
-        }
+        var key = gpu.StableId + "#" + provider;
+        sessionFailures[key] = Clip(reason, 300);
+        resolver.ReportFallback(PluginExtensionPoints.ExecutionProviders, configuredBy.GetValueOrDefault(key) ?? provider,
+            $"{provider} could not run the model on {Clip(gpu.Name, 80)}: {Clip(reason, 200)}");
+        meter?.Count("execution-provider.session-failed." + ProviderKind(provider));
     }
 
-    /// <summary>The native llama.cpp build the pack chooses for chat models, or null for the built-in choice.</summary>
+    /// <summary>Registers the libraries of a pack's provider with the host's ONNX Runtime (once per process); false when that failed.</summary>
+    private bool RegisterLibraries(ActiveExtension<IExecutionProviderPack> pack, ExecutionProviderDetection detection, string ortProvider)
+    {
+        var libraries = detection.Libraries.Where(l => l.Provider == ortProvider).ToList();
+        if (libraries.Count == 0)
+        {
+            // A provider built into this ONNX Runtime, or one another pack or the NPU support registered.
+            if (OrtEpRegistry.Libraries.ContainsKey(ortProvider) || SafeDevicesOf(ortProvider)) return true;
+            resolver.ReportFallback(PluginExtensionPoints.ExecutionProviders, pack.Key, $"{ortProvider} has no library to register.");
+            return false;
+        }
+        foreach (var library in libraries)
+        {
+            if (registrationFailures.TryGetValue(library.Path, out var known))
+            {
+                resolver.ReportFallback(PluginExtensionPoints.ExecutionProviders, pack.Key, known);
+                return false;
+            }
+            if (!Path.IsPathFullyQualified(library.Path) || !File.Exists(library.Path))
+            {
+                registrationFailures[library.Path] = $"The library of {ortProvider} does not exist.";
+                resolver.ReportFallback(PluginExtensionPoints.ExecutionProviders, pack.Key, registrationFailures[library.Path]);
+                return false;
+            }
+            try
+            {
+                var started = System.Diagnostics.Stopwatch.GetTimestamp();
+                Registry.Register(library.Provider, library.Path);
+                logger.LogInformation("Execution provider {Provider} of {Pack} registered from {Library} in {Ms:0} ms", library.Provider, pack.Key, library.Path,
+                    System.Diagnostics.Stopwatch.GetElapsedTime(started).TotalMilliseconds);
+            }
+            catch (Exception ex) when (ex is OnnxRuntimeException or DllNotFoundException or EntryPointNotFoundException or InvalidOperationException or ArgumentException)
+            {
+                registrationFailures[library.Path] = $"Registering {ortProvider} with ONNX Runtime {OrtVersion()} failed: {Clip(ex.Message, 200)}";
+                resolver.ReportFallback(PluginExtensionPoints.ExecutionProviders, pack.Key, registrationFailures[library.Path]);
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private bool SafeDevicesOf(string ortProvider)
+    {
+        try { return Registry.Devices().Any(d => d.EpName == ortProvider && d.Type == "GPU"); }
+        catch (Exception ex) when (ex is not OutOfMemoryException) { return false; }
+    }
+
+    /// <summary>The native llama.cpp build the packs choose for chat models (the first pack that offers one), or null for the built-in choice.</summary>
     public ChatNativeBackend? SelectChatBackend()
     {
-        var pack = resolver.Resolve<IExecutionProviderPack>(PluginExtensionPoints.ExecutionProviders);
-        if (pack is null) return null;
-        try
+        var devices = Devices();
+        foreach (var pack in Packs())
         {
-            var backend = pack.Extension.SelectChatBackend(new ChatBackendRequest(Devices(), RuntimeInformation.OSDescription, RuntimeInformation.ProcessArchitecture.ToString()));
-            if (backend is null) return null;
-            if (backend.LlamaLibraryPath is { } path && (!Path.IsPathFullyQualified(path) || !File.Exists(path)))
+            try
             {
-                resolver.ReportFallback(PluginExtensionPoints.ExecutionProviders, pack.Key, "The chat backend's library does not exist.");
-                return null;
+                var backend = pack.Extension.SelectChatBackend(new ChatBackendRequest(devices, RuntimeInformation.OSDescription, RuntimeInformation.ProcessArchitecture.ToString())
+                {
+                    Platform = Platform, DataDirectory = DataDirectory(pack.PluginId),
+                    LlamaSharpVersion = AppDomain.CurrentDomain.GetAssemblies().FirstOrDefault(a => a.GetName().Name == "LLamaSharp")?.GetName().Version?.ToString(3),
+                });
+                if (backend is null) continue;
+                if (backend.LlamaLibraryPath is { } path && (!Path.IsPathFullyQualified(path) || !File.Exists(path)))
+                {
+                    resolver.ReportFallback(PluginExtensionPoints.ExecutionProviders, pack.Key, "The chat backend's library does not exist.");
+                    continue;
+                }
+                meter?.Count("execution-provider.chat." + (backend.UseCuda ? "cuda" : "other"));
+                return backend;
             }
-            meter?.Count("execution-provider.chat." + (backend.UseCuda ? "cuda" : "other"));
-            return backend;
+            catch (Exception ex) when (ex is not OutOfMemoryException)
+            {
+                resolver.ReportFallback(PluginExtensionPoints.ExecutionProviders, pack.Key, "Choosing the chat backend failed: " + ex.GetType().Name);
+            }
         }
-        catch (Exception ex) when (ex is not OutOfMemoryException)
-        {
-            resolver.ReportFallback(PluginExtensionPoints.ExecutionProviders, pack.Key, "Choosing the chat backend failed: " + ex.GetType().Name);
-            return null;
-        }
+        return null;
+    }
+
+    /// <summary>
+    /// The GPUs a pack can run embedding models on although this build has no built-in GPU provider for them (Linux: no DirectML), by
+    /// device id. The hardware probe lists them as GPUs of <see cref="EmbeddingGpuBackend.ExecutionProvider"/>.
+    /// </summary>
+    public IReadOnlySet<string> PackOnlyDevices(IReadOnlyList<EmbeddingGpu> systemGpus)
+    {
+        var packs = Packs();
+        if (packs.Count == 0 || systemGpus.Count == 0) return new HashSet<string>(StringComparer.Ordinal);
+        var devices = systemGpus.Where(g => g.Backend != EmbeddingGpuBackend.CoreML && g.Backend != EmbeddingGpuBackend.Npu).Select(DeviceOf).ToList();
+        var selections = CachedSelections();
+        var usable = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var pack in packs)
+            if (Detect(pack, devices, prepare: false, out _) is { } detection)
+                foreach (var id in detection.Usable.Keys)
+                    if (selections.Devices.GetValueOrDefault(id) != ExecutionProviderSelections.BuiltIn) usable.Add(id);
+        return usable;
     }
 
     /// <summary>A known execution provider name for the usage statistics, else "other".</summary>
@@ -113,11 +549,133 @@ public sealed class ExecutionProviderHost(IExtensionPointResolver resolver, IEmb
         return ExtensionUsageMeter.KnownExecutionProviders.Contains(name) ? name : "other";
     }
 
-    private static ExecutionProviderDetectionRequest DetectionRequest(IReadOnlyList<ExecutionDevice> devices) =>
-        new(devices, RuntimeInformation.OSDescription, RuntimeInformation.ProcessArchitecture.ToString(),
-            typeof(InferenceSession).Assembly.GetName().Version?.ToString() ?? "unknown");
+    private ExecutionProviderDeviceChoice Choice(ExecutionDevice device, ExecutionProviderSelections selections, IReadOnlyList<ExecutionProviderPackReport> packs)
+    {
+        var selection = selections.Devices.GetValueOrDefault(device.Id) ?? ExecutionProviderSelections.Auto;
+        if (selection == ExecutionProviderSelections.BuiltIn) return new(device.Id, device.Name, device.Vendor, selection, null, null, null);
+        if (selection == ExecutionProviderSelections.Auto)
+        {
+            var pack = packs.FirstOrDefault(p => p.Usable.ContainsKey(device.Id));
+            return new(device.Id, device.Name, device.Vendor, selection, pack?.Key, pack?.Usable[device.Id], null);
+        }
+        var (key, provider) = Split(selection);
+        var chosen = packs.FirstOrDefault(p => p.Key == key);
+        if (chosen is null) return new(device.Id, device.Name, device.Vendor, selection, null, null, "The chosen pack is not active: the built-in provider is used.");
+        var offer = chosen.Offers.FirstOrDefault(o => o.DeviceId == device.Id && o.Provider == provider);
+        var ready = offer is { State: ExecutionProviderStates.Ready or ExecutionProviderStates.Installed } || chosen.Usable.GetValueOrDefault(device.Id) == provider;
+        return ready
+            ? new(device.Id, device.Name, device.Vendor, selection, key, provider, null)
+            : new(device.Id, device.Name, device.Vendor, selection, null, null,
+                (offer?.Detail ?? $"{provider} is not ready for this GPU") + ": the built-in provider is used until it is.");
+    }
+
+    private ExecutionProviderDetection? Detect(ActiveExtension<IExecutionProviderPack> pack, IReadOnlyList<ExecutionDevice> devices, bool prepare, out string? failure)
+    {
+        failure = null;
+        var now = DateTimeOffset.UtcNow;
+        if (detections.TryGetValue(pack.Key, out var cached) && now - cached.At < DetectionLifetime && (cached.Prepared || !prepare)) return cached.Detection;
+        try
+        {
+            var detection = pack.Extension.Detect(Request(pack, devices, prepare)) ?? ExecutionProviderDetection.None("The pack detected nothing.");
+            detections[pack.Key] = (now, prepare, detection);
+            return detection;
+        }
+        catch (PluginWorkRefusedException ex)
+        {
+            failure = "The plugin refused: " + Clip(ex.Message, 200);
+        }
+        catch (Exception ex) when (ex is not OutOfMemoryException)
+        {
+            failure = "The pack's detection failed.";
+            resolver.ReportFallback(PluginExtensionPoints.ExecutionProviders, pack.Key, "Detection failed: " + ex.GetType().Name);
+        }
+        return null;
+    }
+
+    private ExecutionProviderDetectionRequest Request(ActiveExtension<IExecutionProviderPack> pack, IReadOnlyList<ExecutionDevice> devices, bool prepare)
+    {
+        var options = services?.GetService<ContextIndexOptions>();
+        return new ExecutionProviderDetectionRequest(devices, RuntimeInformation.OSDescription, RuntimeInformation.ProcessArchitecture.ToString().ToLowerInvariant(), OrtVersion())
+        {
+            Platform = Platform, OsBuild = OperatingSystem.IsWindows() ? Environment.OSVersion.Version.Build : 0, DataDirectory = DataDirectory(pack.PluginId),
+            PluginDirectory = PluginDirectory(pack.PluginId), ConfiguredLibraries = options?.Acceleration.ProviderLibraries ?? new Dictionary<string, string>(),
+            Prepare = prepare, Container = Environment.GetEnvironmentVariable("DOTNET_RUNNING_IN_CONTAINER") == "true",
+            DownloadsAllowed = options?.Acceleration.AllowDownloads ?? true,
+        };
+    }
+
+    /// <summary>The pack's folder in the data directory (<c>&lt;data&gt;/acceleration/&lt;plugin id&gt;</c>), created on demand.</summary>
+    private string? DataDirectory(string pluginId)
+    {
+        if (services?.GetService<IDataPaths>() is not { } paths) return null;
+        var directory = Path.Combine(paths.DataDirectory, "acceleration", pluginId);
+        try { Directory.CreateDirectory(directory); }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { logger.LogDebug(ex, "Creating {Directory} failed", directory); }
+        return directory;
+    }
+
+    private string? CacheDirectory(string pluginId, string provider) =>
+        DataDirectory(pluginId) is { } data ? Path.Combine(data, "cache", string.Concat(provider.Where(c => char.IsAsciiLetterOrDigit(c) || c is '-' or '.'))) : null;
+
+    private string? PluginDirectory(string pluginId)
+    {
+        if (services?.GetService<PluginRuntime>() is not { } runtime) return null;
+        try
+        {
+            return runtime.Describe().FirstOrDefault(p => string.Equals(p.PluginId, pluginId, StringComparison.Ordinal)) is { } plugin
+                ? Path.GetDirectoryName(Path.Combine(runtime.PluginsDirectory, plugin.RelativePath))
+                : null;
+        }
+        catch (Exception ex) when (ex is not OutOfMemoryException) { return null; }
+    }
+
+    private ExecutionProviderSelections CachedSelections()
+    {
+        try { return services?.GetService<ExtensionStateStore>()?.GetCached<ExecutionProviderSelections>(SelectionsDocument) ?? new ExecutionProviderSelections(); }
+        catch (Exception ex) when (ex is not OutOfMemoryException) { return new ExecutionProviderSelections(); }
+    }
+
+    private static (string? Key, string? Provider) Split(string selection)
+    {
+        var hash = selection.LastIndexOf('#');
+        return hash <= 0 || hash == selection.Length - 1 ? (null, null) : (selection[..hash], selection[(hash + 1)..]);
+    }
+
+    private static string? SafeName(ActiveExtension<IExecutionProviderPack> pack)
+    {
+        try { return pack.Extension.DisplayName; }
+        catch (Exception ex) when (ex is not OutOfMemoryException) { return null; }
+    }
+
+    private static int SafeContract(ActiveExtension<IExecutionProviderPack> pack)
+    {
+        try { return pack.Extension.ContractVersion; }
+        catch (Exception ex) when (ex is not OutOfMemoryException) { return 0; }
+    }
+
+    private static IReadOnlyList<string> SafeProviders(ActiveExtension<IExecutionProviderPack> pack)
+    {
+        try { return pack.Extension.Providers ?? []; }
+        catch (Exception ex) when (ex is not OutOfMemoryException) { return []; }
+    }
+
+    private static string OrtVersion()
+    {
+        try { return OrtEnv.Instance().GetVersionString(); }
+        catch (Exception ex) when (ex is not OutOfMemoryException) { return typeof(InferenceSession).Assembly.GetName().Version?.ToString() ?? "unknown"; }
+    }
 
     private static string? Vendor(uint id) => id switch { 0x10DE => "NVIDIA", 0x1002 or 0x1022 => "AMD", 0x8086 => "Intel", 0x106B => "Apple", 0x5143 => "Qualcomm", _ => null };
 
-    private static string Clip(string text) => text.Length > 300 ? text[..300] : text;
+    private static string Clip(string text, int max) => text.Length > max ? text[..max] : text;
+
+    /// <summary>Reports a pack's install progress into the status (thread-safe; the UI polls it).</summary>
+    private sealed class Progress(ExecutionProviderHost host, string key) : IProgress<ExecutionProviderInstallProgress>
+    {
+        public void Report(ExecutionProviderInstallProgress value)
+        {
+            if (host.installs.TryGetValue(key, out var current) && current.State == "running")
+                host.installs[key] = current with { Stage = Clip(value.Stage ?? "", 200), BytesDone = value.BytesDone, BytesTotal = value.BytesTotal };
+        }
+    }
 }

@@ -102,6 +102,9 @@ public sealed class EmbeddingSessionPool : IDisposable
 /// <param name="NpuShapes">On an NPU: the compiled shapes, one session each (<see cref="Sessions"/> in the same order).</param>
 public sealed record EmbeddingGpuReplica(EmbeddingGpu Gpu, InferenceSession[] Sessions, int BatchTokens, bool BatchIndependent, IReadOnlyList<NpuShape>? NpuShapes = null)
 {
+    /// <summary>The acceleration pack's provider the sessions use (<c>cuda</c>, <c>tensorrt-rtx</c>), null for the built-in one.</summary>
+    public string? Provider { get; init; }
+
     /// <summary>The session of an NPU shape.</summary>
     public InferenceSession SessionOf(NpuShape shape)
     {

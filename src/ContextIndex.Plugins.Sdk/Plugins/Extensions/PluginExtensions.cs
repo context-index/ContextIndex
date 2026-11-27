@@ -72,7 +72,18 @@ public enum ExtensionCardinality
 /// </param>
 /// <param name="Default">What the host does without a contribution (English, for the documentation and the administration page).</param>
 public sealed record PluginExtensionPoint(string Name, Type Contract, int ContractVersion, ExtensionCardinality Cardinality, bool ProjectScoped,
-    string LicenseFeature, string Default);
+    string LicenseFeature, string Default)
+{
+    /// <summary>
+    /// Further licence features that allow the point (a point several separately sold plugins contribute to, such as the acceleration packs
+    /// of each vendor): a licence that lists features must list <see cref="LicenseFeature"/> or one of these.
+    /// </summary>
+    public IReadOnlyList<string> AlternativeLicenseFeatures { get; init; } = [];
+
+    /// <summary>Whether a licence's feature list allows this point.</summary>
+    public bool AllowsFeature(IEnumerable<string> features) =>
+        features.Any(f => string.Equals(f, LicenseFeature, StringComparison.Ordinal) || AlternativeLicenseFeatures.Contains(f, StringComparer.Ordinal));
+}
 
 /// <summary>
 /// The extension points of plugin API 1.3. Each is a manifest capability of revision <see cref="PluginApiRevisions.ExtensionPoints"/> and an
@@ -92,7 +103,10 @@ public static partial class PluginExtensionPoints
     /// <summary>An alternative vector search backend (<see cref="IVectorSearchBackend"/>).</summary>
     public const string VectorSearch = "vector-search";
 
-    /// <summary>ONNX Runtime execution providers for embeddings and a native backend choice for chat models (<see cref="IExecutionProviderPack"/>).</summary>
+    /// <summary>
+    /// ONNX Runtime execution providers for embeddings and a native backend choice for chat models (<see cref="IExecutionProviderPack"/>).
+    /// Several packs can be active together (one per vendor); the provider is chosen per GPU.
+    /// </summary>
     public const string ExecutionProviders = "execution-providers";
 
     /// <summary>
@@ -131,8 +145,13 @@ public static partial class PluginExtensionPoints
             "Vectors are reused within each database by model and text hash (local, per installation)."),
         new(VectorSearch, typeof(IVectorSearchBackend), 1, ExtensionCardinality.Single, true, "gpu-vector-search",
             "Exact search in SQLite, pgvector (HNSW or exact) in PostgreSQL."),
-        new(ExecutionProviders, typeof(IExecutionProviderPack), 1, ExtensionCardinality.Single, false, "nvidia-acceleration",
-            "Embeddings on DirectML (Windows), CoreML (macOS) or the CPU; chat models on Vulkan or the CPU."),
+        // Several packs together (NVIDIA, AMD, Intel); the provider is chosen per GPU (ExecutionProviderHost). Each pack may be sold on its
+        // own: a licence lists its vendor's feature. The free packs have no licence check (usable like any approved plugin).
+        new(ExecutionProviders, typeof(IExecutionProviderPack), 2, ExtensionCardinality.Multiple, false, "nvidia-acceleration",
+            "Embeddings on DirectML (Windows), CoreML (macOS) or the CPU; chat models on Vulkan or the CPU.")
+        {
+            AlternativeLicenseFeatures = ["amd-acceleration", "intel-acceleration", "gpu-acceleration"],
+        },
         new(NpuAcceleration, typeof(INpuAccelerationPack), 1, ExtensionCardinality.Single, false, "npu-acceleration",
             "Embedding models run on the CPU and GPUs; the NPU option is offered where the NPU could run a model, with the plugin that provides it."),
         new(Branding, typeof(IBrandingProvider), 1, ExtensionCardinality.Single, false, "branding",

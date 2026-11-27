@@ -91,12 +91,37 @@ public interface IOrtEpRegistry
     /// <summary>Adds the provider of the device (by provider name and PCI ids) to the session options with its options.</summary>
     void Append(SessionOptions options, string provider, uint vendorId, uint deviceId, IReadOnlyDictionary<string, string> providerOptions);
     string Version { get; }
+
+    /// <summary>
+    /// Adds a provider's GPU device (by provider name, PCI ids and - when several GPUs share the ids - the adapter LUID) to the session options
+    /// (the GPU acceleration packs, extension point <c>execution-providers</c>).
+    /// </summary>
+    void AppendGpu(SessionOptions options, string provider, uint vendorId, uint deviceId, string? luid, IReadOnlyDictionary<string, string> providerOptions) =>
+        throw new NotSupportedException("This registry cannot add GPU devices.");
 }
 
-/// <summary>The real <see cref="OrtEnv"/>.</summary>
+/// <summary>
+/// The real <see cref="OrtEnv"/>. A library is registered once per process and name, whoever asks (the NPU support and the GPU acceleration
+/// packs share one ONNX Runtime and can name the same provider: OpenVINO of the Windows ML catalog serves Intel NPUs and GPUs); a second
+/// registration under a registered name is a no-op (the provider's devices are there already; ONNX Runtime refuses a name twice).
+/// </summary>
 public sealed class OrtEpRegistry : IOrtEpRegistry
 {
-    public void Register(string name, string libraryPath) => OrtEnv.Instance().RegisterExecutionProviderLibrary(name, libraryPath);
+    private static readonly System.Collections.Concurrent.ConcurrentDictionary<string, string> Registered = new(StringComparer.Ordinal);
+    private static readonly Lock RegisterGate = new();
+
+    /// <summary>The libraries registered in this process (name → path of the first registration).</summary>
+    public static IReadOnlyDictionary<string, string> Libraries => Registered;
+
+    public void Register(string name, string libraryPath)
+    {
+        lock (RegisterGate)
+        {
+            if (Registered.ContainsKey(name)) return;
+            OrtEnv.Instance().RegisterExecutionProviderLibrary(name, libraryPath);
+            Registered[name] = libraryPath;
+        }
+    }
 
     public IReadOnlyList<OrtEpDeviceInfo> Devices() => OrtEnv.Instance().GetEpDevices()
         .Select(d => new OrtEpDeviceInfo(d.EpName, d.EpVendor, d.HardwareDevice.Type.ToString(), d.HardwareDevice.VendorId, d.HardwareDevice.DeviceId,
@@ -113,6 +138,20 @@ public sealed class OrtEpRegistry : IOrtEpRegistry
     }
 
     public string Version => OrtEnv.Instance().GetVersionString();
+
+    public void AppendGpu(SessionOptions options, string provider, uint vendorId, uint deviceId, string? luid, IReadOnlyDictionary<string, string> providerOptions)
+    {
+        var candidates = OrtEnv.Instance().GetEpDevices().Where(d => d.EpName == provider && d.HardwareDevice.Type == OrtHardwareDeviceType.GPU
+                                                                    && d.HardwareDevice.VendorId == vendorId && (deviceId == 0 || d.HardwareDevice.DeviceId == deviceId)).ToList();
+        // ONNX Runtime reports the LUID in decimal; the host's devices carry DeviceIdentity.Luid ("0x00000000_0x00016cc4").
+        var device = (luid is not null && candidates.Count > 1
+                         ? candidates.FirstOrDefault(d => d.HardwareDevice.Metadata.Entries.GetValueOrDefault("LUID") is { } raw
+                                                          && long.TryParse(raw, NumberStyles.Integer, CultureInfo.InvariantCulture, out var value) && DeviceIdentity.Luid(value) == luid)
+                         : null)
+                     ?? candidates.FirstOrDefault()
+                     ?? throw new InvalidOperationException($"{provider} has no GPU {vendorId:x4}:{deviceId:x4} in this process.");
+        options.AppendExecutionProvider(OrtEnv.Instance(), [device], providerOptions.ToDictionary(p => p.Key, p => p.Value, StringComparer.Ordinal));
+    }
 }
 
 /// <summary>The NPU acceleration pack in use (extension point <c>npu-acceleration</c>) and the folder it was installed into.</summary>

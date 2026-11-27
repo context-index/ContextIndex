@@ -67,8 +67,20 @@ public static class ExtensionPointCommands
             ["runId", "projectId", "status", "durationMs", "chunksWritten", "chunksEmbedded"],
             [CliOption.Text("project", "id", "Only this project."), CliOption.Text("since", "time", "Only runs finished at or after this time (ISO 8601)."),
              CliOption.Text("limit", "n", "At most n runs (default 100, at most 500).")]);
-        yield return Get("extensions acceleration", "", "The GPUs and what the selected execution provider pack can use on them.",
+        yield return Get("extensions acceleration", "", "The GPUs, every selected acceleration pack, what each can use per GPU, the provider chosen per GPU and the installs.",
             "GET /api/v1/admin/extension-points/execution-providers/detection", _ => $"{Base}/execution-providers/detection");
+        yield return Send("extensions acceleration-device", "<device-id> <auto|built-in|key#provider>",
+            "Choose the execution provider of a GPU: auto, built-in, or one pack's provider (<plugin id>/<extension id>#<provider>).",
+            "PUT /api/v1/admin/extension-points/execution-providers/devices", ["execution-provider.device-selection-changed"], _ => $"{Base}/execution-providers/devices",
+            c => new JsonObject { ["deviceId"] = c.Argument(0, "device id"), ["selection"] = c.Argument(1, "selection") },
+            details: "Device ids and the packs' providers: contextindex extensions acceleration (choices[].deviceId, packs[].key, packs[].providers).");
+        yield return Send("extensions acceleration-install", "<key> <component>",
+            "Install a component an acceleration pack lists (a vendor runtime download, a Windows ML provider); runs in the background.",
+            "POST /api/v1/admin/extension-points/execution-providers/install", ["execution-provider.component-installed", "execution-provider.license-accepted"],
+            _ => $"{Base}/execution-providers/install",
+            c => new JsonObject { ["key"] = c.Argument(0, "key"), ["component"] = c.Argument(1, "component"), ["acceptLicenses"] = c.Has("accept-licenses") },
+            [CliOption.Flag("accept-licenses", "Accept the vendor licences the component lists (required when it lists any; read them first).")],
+            details: "Components and their licences: contextindex extensions acceleration (packs[].components). The progress: installs[] of the same command.");
         yield return Get("extensions branding", "", "The branding in use and what the validation dropped.", "GET /api/v1/admin/extension-points/branding",
             _ => $"{Base}/branding");
         yield return Get("extensions savings", "", "The measured savings facts per day, channel and operation.", "GET /api/v1/admin/extension-points/savings/facts",
@@ -93,6 +105,15 @@ public static class ExtensionPointCommands
             }, [CliOption.Text("url", "https-url", "The address of index.json (required to switch it on).")]);
         yield return Send("plugins catalog-refresh", "", "Fetch the catalog and verify its signature with the trusted publisher keys (nothing is installed).",
             "POST /api/v1/admin/plugins/catalog/refresh", ["plugin.catalog.refreshed"], _ => "api/v1/admin/plugins/catalog/refresh");
+        yield return Get("plugins catalog-plugins", "", "The catalog's plugins with their verdict for this computer (compatible or not, and why) and whether each can be installed.",
+            "GET /api/v1/admin/plugins/catalog/plugins", _ => "api/v1/admin/plugins/catalog/plugins", ["entry.id", "entry.version", "platform.compatible", "installable", "installedVersion"]);
+        yield return Send("plugins catalog-install", "<plugin-id>", "Download a plugin of the verified catalog, check its SHA-256 and install it (approve it afterwards).",
+            "POST /api/v1/admin/plugins/catalog/plugins/{pluginId}/install", ["plugin.catalog.installed", "plugin.free-terms.accepted"],
+            c => $"api/v1/admin/plugins/catalog/plugins/{E(c.Argument(0, "plugin id"))}/install",
+            c => new JsonObject { ["acceptFreeTerms"] = c.Has("accept-free-terms"), ["termsVersion"] = c.Has("accept-free-terms") ? FreeTermsVersion : null },
+            [CliOption.Flag("accept-free-terms", "Accept the free-plugin terms: " + FreeTermsText)],
+            details: "A free plugin that may become paid is installed only with --accept-free-terms. " + FreeTermsText);
+
 
         // Feature map of a project (its readers)
         yield return Get("projects features", "<project>", "The feature map of a project from the feature-map plugin.", "GET /api/v1/projects/{projectId}/features",
@@ -102,6 +123,10 @@ public static class ExtensionPointCommands
             c => RemoteApi.Query($"api/v1/projects/{E(c.Argument(0, "project"))}/features/search", ("q", c.Argument(1, "query")), ("limit", c.IntValue("limit"))),
             ["featureId", "title", "score"], [CliOption.Text("limit", "n", "At most n hits (default 20).")]);
     }
+
+    /// <summary>The free-plugin terms (the server's FreePluginTerms; the CLI sends the version it showed).</summary>
+    internal const string FreeTermsVersion = "2026-11-26";
+    internal const string FreeTermsText = "This plugin is free today. It may become paid later; downloading it now does not grant a permanent right to use it if it becomes paid.";
 
     private static JsonArray Keys(string text) =>
         text == "builtin" ? [] : new JsonArray(text.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).Select(k => (JsonNode)k).ToArray());

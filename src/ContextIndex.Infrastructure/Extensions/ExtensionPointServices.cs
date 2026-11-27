@@ -32,11 +32,15 @@ public static class ExtensionPointServices
         services.AddSingleton<ProjectCompositionService>();
         services.AddSingleton<IProjectCompositionExpander>(sp => sp.GetRequiredService<ProjectCompositionService>());
         services.AddSingleton<PluginCatalogService>();
+        services.AddSingleton<FreePluginTermsStore>();
         services.AddSingleton<FeatureMapService>();
         services.AddSingleton<SavingsMeter>();
         services.AddSingleton<ISavingsMeter>(sp => sp.GetRequiredService<SavingsMeter>());
         services.AddHttpClient(PluginCatalogService.HttpClientName, c => c.Timeout = TimeSpan.FromSeconds(30))
             .ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { AllowAutoRedirect = false });
+        // Plugin packages from the catalog (release assets redirect to their storage; the package's SHA-256 from the signed catalog is verified).
+        services.AddHttpClient(PluginCatalogService.DownloadClientName, c => c.Timeout = TimeSpan.FromMinutes(10))
+            .ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { AllowAutoRedirect = true, MaxAutomaticRedirections = 5 });
         services.AddHostedService<ExtensionHooksService>();
         if (host == ContextIndexHostKind.Web)
         {
@@ -58,6 +62,8 @@ public sealed class ExtensionHooksService(ExecutionProviderHost executionProvide
     public Task StartAsync(CancellationToken cancellationToken)
     {
         OnnxExecutionProviderHook.Configure = executionProviders.ConfigureEmbeddingSession;
+        OnnxExecutionProviderHook.Failed = executionProviders.ReportSessionFailure;
+        PluginHostPlatformProvider.Use(services);
         ChatNativeBackendHook.Selector = executionProviders.SelectChatBackend;
         EmailLayout.Branding = () => branding.Current is { IsCustom: true } brand
             ? new EmailBrandOverride(brand.EmailSenderName ?? brand.ProductName, brand.EmailLogoPng, brand.EmailAccent)
@@ -71,12 +77,19 @@ public sealed class ExtensionHooksService(ExecutionProviderHost executionProvide
         host.SelectionChanged -= OnSelectionChanged;
         // Only clear the hooks this host set (tests run several hosts in one process).
         if (OnnxExecutionProviderHook.Configure?.Target == executionProviders) OnnxExecutionProviderHook.Configure = null;
+        if (OnnxExecutionProviderHook.Failed?.Target == executionProviders) OnnxExecutionProviderHook.Failed = null;
         if (ChatNativeBackendHook.Selector?.Target == executionProviders) ChatNativeBackendHook.Selector = null;
         return Task.CompletedTask;
     }
 
     private void OnSelectionChanged(string point, string? projectId)
     {
+        if (point == PluginExtensionPoints.ExecutionProviders)
+        {
+            // Another set of acceleration packs: their GPUs (on Linux the only GPUs embedding models can use) are detected again.
+            _ = executionProviders.InvalidateAsync();
+            return;
+        }
         if (point != PluginExtensionPoints.VectorSearch) return;
         if (projectId is not null)
         {
