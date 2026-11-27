@@ -16,7 +16,7 @@ Come leggere questa pagina e gli esempi `curl`: [Riferimento API](../reference).
 
 | Endpoint | Riepilogo | Accesso |
 |---|---|---|
-| [`GET /api/v1/attachments/download`](#get-attachments-download) | Download an attachment with a download link (no other credentials). | Pubblico |
+| [`GET /api/v1/attachments/download`](#get-attachments-download) | Scaricare un allegato con un link di download (senza altre credenziali). | Pubblico |
 | [`GET /api/v1/search`](#get-search) | Ricerca ibrida, per parole chiave o semantica in uno, più (project=a&project=b) o tutti i progetti accessibili. | Lettura |
 | [`GET /api/v1/documents/{id}`](#get-documents-id) | Leggere un documento (paginazione per intervallo di righe). | Lettura |
 | [`GET /api/v1/projects/{projectId}/document`](#get-projects-projectid-document) | Leggere un documento tramite progetto e percorso. | Lettura |
@@ -33,18 +33,18 @@ Come leggere questa pagina e gli esempi `curl`: [Riferimento API](../reference).
 | [`GET /api/v1/projects`](#get-projects) | Progetti accessibili con statistiche. | Lettura |
 | [`GET /api/v1/projects/{projectId}`](#get-projects-projectid) | Dettagli del progetto. | Lettura |
 | [`GET /api/v1/indexing/status`](#get-indexing-status) | Stato dell'indicizzazione ed esecuzioni recenti. | Lettura |
-| [`GET /api/v1/documents/{id}/attachment`](#get-documents-id-attachment) | Details of an attachment (PDF, Word, PowerPoint, Excel file or image). | Lettura |
-| [`GET /api/v1/documents/{id}/file`](#get-documents-id-file) | The original file of an attachment (download, or inline for images and PDF files). | Lettura |
-| [`POST /api/v1/documents/{id}/download-link`](#post-documents-id-download-link) | Issue a short-lived download link of an attachment. | Lettura |
+| [`GET /api/v1/documents/{id}/attachment`](#get-documents-id-attachment) | Dettagli di un allegato (file PDF, Word, PowerPoint, Excel o immagine). | Lettura |
+| [`GET /api/v1/documents/{id}/file`](#get-documents-id-file) | Il file originale di un allegato (download, oppure inline per immagini e file PDF). | Lettura |
+| [`POST /api/v1/documents/{id}/download-link`](#post-documents-id-download-link) | Emettere un link di download di breve durata per un allegato. | Lettura |
 | [`GET /api/v1/projects/{projectId}/features`](#get-projects-projectid-features) | La mappa delle funzionalità di un progetto (funzionalità, struttura, infrastruttura) dal plugin feature-map; senza di esso 'available' è false. | Lettura |
 | [`GET /api/v1/projects/{projectId}/features/search`](#get-projects-projectid-features-search) | Cercare le funzionalità di un progetto (richiede un plugin feature-map). | Lettura |
 | [`GET /api/v1/projects/{projectId}/structure`](#get-projects-projectid-structure) | I sottoprogetti di un progetto (soluzioni, pacchetti, moduli) con le loro dipendenze, i punti di ingresso e i progetti di test, e l'albero delle cartelle. | Lettura |
 
 ## `GET /api/v1/attachments/download` {#get-attachments-download}
 
-Download an attachment with a download link (no other credentials).
+Scaricare un allegato con un link di download (senza altre credenziali).
 
-The token of POST /api/v1/documents/\{id\}/download-link. 403 when the token is invalid or expired or its user lost access, 404 when the file was indexed again with other content (request a new link).
+Il token di POST /api/v1/documents/\{id\}/download-link. 403 quando il token non è valido o è scaduto o il suo utente ha perso l'accesso, 404 quando il file è stato indicizzato di nuovo con un altro contenuto (richiedere un nuovo link).
 
 | | |
 |---|---|
@@ -56,7 +56,7 @@ The token of POST /api/v1/documents/\{id\}/download-link. 403 when the token is 
 
 | Nome | Posizione | Tipo | Obbligatorio | Valore predefinito | Descrizione |
 |---|---|---|---|---|---|
-| `token` | query | stringa | no |  | The token of a download link (POST /api/v1/documents/\{id\}/download-link): signed, bound to its user and to the indexed version, valid for minutes. |
+| `token` | query | stringa | no |  | Il token di un link di download (POST /api/v1/documents/\{id\}/download-link): firmato, legato al suo utente e alla versione indicizzata, valido per alcuni minuti. |
 
 **Risposte**
 
@@ -712,9 +712,9 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 
 ## `GET /api/v1/documents/{id}/attachment` {#get-documents-id-attachment}
 
-Details of an attachment (PDF, Word, PowerPoint, Excel file or image).
+Dettagli di un allegato (file PDF, Word, PowerPoint, Excel o immagine).
 
-Format, media type, size, the pages, slides or sheets with the lines of their text in the indexed document, image dimensions, the file's metadata and the documents that show or link it (with their alt texts and link texts). 404 for other documents.
+Formato, tipo di media, dimensione, le pagine, le diapositive o i fogli con le righe del loro testo nel documento indicizzato, le dimensioni dell'immagine, i metadati del file e i documenti che lo mostrano o vi rimandano (con i loro testi alternativi e testi dei link). 404 per gli altri documenti.
 
 | | |
 |---|---|
@@ -726,7 +726,7 @@ Format, media type, size, the pages, slides or sheets with the lines of their te
 
 | Nome | Posizione | Tipo | Obbligatorio | Valore predefinito | Descrizione |
 |---|---|---|---|---|---|
-| `id` | percorso | intero (int64) | sì |  | Document id of an attachment: a PDF, Word, PowerPoint, Excel file or image (documentId in search results, attachment.documentId in chat sources).<br/>Intervallo: minimo 1, massimo il limite del server. |
+| `id` | percorso | intero (int64) | sì |  | Id del documento di un allegato: un file PDF, Word, PowerPoint, Excel o un'immagine (documentId nei risultati di ricerca, attachment.documentId nelle sorgenti della chat).<br/>Intervallo: minimo 1, massimo il limite del server. |
 
 **Risposte**
 
@@ -748,9 +748,9 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 
 ## `GET /api/v1/documents/{id}/file` {#get-documents-id-file}
 
-The original file of an attachment (download, or inline for images and PDF files).
+Il file originale di un allegato (download, oppure inline per immagini e file PDF).
 
-Streams the file from its source folder (reader of the project; session or API key). inline=true opens images and PDF files in the browser (append #page=N to open a PDF at a page); other formats are always downloaded. Downloads are audited (attachment.downloaded), inline previews are not. 404 when the file is no longer in its folder.
+Trasmette il file dalla sua cartella sorgente (lettore del progetto; sessione o chiave API). inline=true apre immagini e file PDF nel browser (aggiungere #page=N per aprire un PDF a una determinata pagina); gli altri formati vengono sempre scaricati. I download vengono registrati nell'audit (attachment.downloaded), le anteprime inline no. 404 quando il file non si trova più nella sua cartella.
 
 | | |
 |---|---|
@@ -762,8 +762,8 @@ Streams the file from its source folder (reader of the project; session or API k
 
 | Nome | Posizione | Tipo | Obbligatorio | Valore predefinito | Descrizione |
 |---|---|---|---|---|---|
-| `id` | percorso | intero (int64) | sì |  | Document id of an attachment: a PDF, Word, PowerPoint, Excel file or image (documentId in search results, attachment.documentId in chat sources).<br/>Intervallo: minimo 1, massimo il limite del server. |
-| `inline` | query | booleano | no | `false` | Open images and PDF files in the browser instead of downloading them (other formats are always downloaded). Default false. |
+| `id` | percorso | intero (int64) | sì |  | Id del documento di un allegato: un file PDF, Word, PowerPoint, Excel o un'immagine (documentId nei risultati di ricerca, attachment.documentId nelle sorgenti della chat).<br/>Intervallo: minimo 1, massimo il limite del server. |
+| `inline` | query | booleano | no | `false` | Aprire immagini e file PDF nel browser invece di scaricarli (gli altri formati vengono sempre scaricati). Predefinito false. |
 
 **Risposte**
 
@@ -785,9 +785,9 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 
 ## `POST /api/v1/documents/{id}/download-link` {#post-documents-id-download-link}
 
-Issue a short-lived download link of an attachment.
+Emettere un link di download di breve durata per un allegato.
 
-The link downloads the file without other credentials until expiresAt (settings: Attachments, 1-60 minutes, default 10). It is bound to the caller (who must still be able to read the project) and to the indexed version of the file. inline=true opens images and PDF files in the browser. Every link issued is audited.
+Il link scarica il file senza altre credenziali fino a expiresAt (impostazioni: Allegati, 1-60 minuti, predefinito 10). È legato al chiamante (che deve poter ancora leggere il progetto) e alla versione indicizzata del file. inline=true apre immagini e file PDF nel browser. Ogni link emesso viene registrato nell'audit.
 
 | | |
 |---|---|
@@ -800,8 +800,8 @@ The link downloads the file without other credentials until expiresAt (settings:
 
 | Nome | Posizione | Tipo | Obbligatorio | Valore predefinito | Descrizione |
 |---|---|---|---|---|---|
-| `id` | percorso | intero (int64) | sì |  | Document id of an attachment: a PDF, Word, PowerPoint, Excel file or image (documentId in search results, attachment.documentId in chat sources).<br/>Intervallo: minimo 1, massimo il limite del server. |
-| `inline` | query | booleano | no | `false` | Open images and PDF files in the browser instead of downloading them (other formats are always downloaded). Default false. |
+| `id` | percorso | intero (int64) | sì |  | Id del documento di un allegato: un file PDF, Word, PowerPoint, Excel o un'immagine (documentId nei risultati di ricerca, attachment.documentId nelle sorgenti della chat).<br/>Intervallo: minimo 1, massimo il limite del server. |
+| `inline` | query | booleano | no | `false` | Aprire immagini e file PDF nel browser invece di scaricarli (gli altri formati vengono sempre scaricati). Predefinito false. |
 | `X-Requested-With` | intestazione | stringa, uno dei valori `ContextIndex` | sì | `ContextIndex` | Protezione CSRF della sessione del browser: le richieste che modificano lo stato devono inviare esattamente questo header con questo valore (precompilato qui). |
 
 **Risposte**

@@ -6710,4 +6710,44 @@
   <data name="Svc_ChatModelLoadCancelled" xml:space="preserve"><value>Un administrador canceló la carga del modelo «{0}».</value></data>
   <data name="Svc_ChatModelNotLoading" xml:space="preserve"><value>El modelo «{0}» no se está cargando.</value></data>
   <data name="Svc_EmbeddingLoadCancelled" xml:space="preserve"><value>{1} canceló la carga del modelo de embedding «{0}»; se volverá a cargar en su próximo uso.</value></data>
+  <data name="AttachmentCopyLink" xml:space="preserve"><value>Copiar enlace</value></data>
+  <data name="AttachmentDownload" xml:space="preserve"><value>Descargar</value></data>
+  <data name="AttachmentIssueLink" xml:space="preserve"><value>Crear enlace de descarga</value></data>
+  <data name="AttachmentLinkExpires" xml:space="preserve"><value>Válido hasta {0}; hasta entonces, cualquier persona con el enlace puede descargar el archivo.</value></data>
+  <data name="AttachmentLinkMinutes" xml:space="preserve"><value>Validez de los enlaces de descarga</value></data>
+  <data name="AttachmentLinkMinutesHint" xml:space="preserve"><value>Los enlaces de descarga (chat, MCP, API, CLI) dejan de funcionar pasado este tiempo (de 1 a 60 minutos). Cada enlace emitido se audita.</value></data>
+  <data name="AttachmentMaxSize" xml:space="preserve"><value>Tamaño máximo</value></data>
+  <data name="AttachmentNotIndexed" xml:space="preserve"><value>no indexado</value></data>
+  <data name="AttachmentOpen" xml:space="preserve"><value>Abrir</value></data>
+  <data name="AttachmentParts_page" xml:space="preserve"><value>{0} páginas</value></data>
+  <data name="AttachmentParts_sheet" xml:space="preserve"><value>{0} hojas</value></data>
+  <data name="AttachmentParts_slide" xml:space="preserve"><value>{0} diapositivas</value></data>
+  <data name="AttachmentPixels" xml:space="preserve"><value>{0} × {1} px</value></data>
+  <data name="AttachmentReferencedBy" xml:space="preserve"><value>Se muestra o enlaza en</value></data>
+  <data name="AttachmentReferences" xml:space="preserve"><value>Imágenes y archivos de este pasaje ({0})</value></data>
+  <data name="AttachmentSection" xml:space="preserve"><value>Adjunto</value></data>
+  <data name="AttachmentSectionHint" xml:space="preserve"><value>El archivo original de este documento. Su texto, a continuación, se extrajo para la búsqueda y el chat.</value></data>
+  <data name="AttachmentTextHint" xml:space="preserve"><value>Las páginas, diapositivas y hojas empiezan con una línea como Page 3, Slide 4 o Sheet Revenue; los resultados de búsqueda y las fuentes del chat apuntan a ellas.</value></data>
+  <data name="AttachmentTimeout" xml:space="preserve"><value>Tiempo límite por archivo</value></data>
+  <data name="AttachmentTimeoutHint" xml:space="preserve"><value>Un archivo cuyo texto tarda más en extraerse se omite como ilegible (de 10 a 1800 segundos).</value></data>
+  <data name="AttachmentTypeExcel" xml:space="preserve"><value>Archivos de Excel (.xlsx)</value></data>
+  <data name="AttachmentTypeImages" xml:space="preserve"><value>Imágenes (.png, .jpg, .gif, .webp, .bmp)</value></data>
+  <data name="AttachmentTypePdf" xml:space="preserve"><value>Archivos PDF</value></data>
+  <data name="AttachmentTypePowerPoint" xml:space="preserve"><value>Archivos de PowerPoint (.pptx)</value></data>
+  <data name="AttachmentTypeWord" xml:space="preserve"><value>Archivos de Word (.docx)</value></data>
+  <data name="AttachmentType_excel" xml:space="preserve"><value>Libro de Excel</value></data>
+  <data name="AttachmentType_image" xml:space="preserve"><value>Imagen</value></data>
+  <data name="AttachmentType_pdf" xml:space="preserve"><value>PDF</value></data>
+  <data name="AttachmentType_powerpoint" xml:space="preserve"><value>Presentación de PowerPoint</value></data>
+  <data name="AttachmentType_word" xml:space="preserve"><value>Documento de Word</value></data>
+  <data name="Attachments" xml:space="preserve"><value>Adjuntos</value></data>
+  <data name="AttachmentsEnabled" xml:space="preserve"><value>Indexar adjuntos</value></data>
+  <data name="AttachmentsEnabledHint" xml:space="preserve"><value>Desactivado: no se indexa ningún adjunto y la siguiente ejecución elimina los adjuntos indexados hasta ahora.</value></data>
+  <data name="AttachmentsInCodeFolders" xml:space="preserve"><value>También en carpetas de código</value></data>
+  <data name="AttachmentsInCodeFoldersHint" xml:space="preserve"><value>Desactivado de forma predeterminada: las carpetas de código contienen iconos y recursos de aplicaciones. La lista de extensiones propia de una carpeta siempre se aplica.</value></data>
+  <data name="AttachmentsSettingsHint" xml:space="preserve"><value>Los archivos PDF, Word, PowerPoint, Excel y de imagen de las carpetas de documentación y mixtas se indexan como adjuntos: su texto con anclas de página, diapositiva y hoja, y las imágenes con su tamaño y los textos alternativos de los documentos que las muestran. Los resultados de búsqueda y las respuestas del chat los ofrecen para la vista previa y la descarga.</value></data>
+  <data name="ChatAnswerAttachments" xml:space="preserve"><value>Adjuntos de las fuentes</value></data>
+  <data name="FileLimitReason_attachment-size" xml:space="preserve"><value>Adjunto demasiado grande</value></data>
+  <data name="FileLimitReason_encrypted" xml:space="preserve"><value>Protegido con contraseña</value></data>
+  <data name="FileLimitReason_unreadable" xml:space="preserve"><value>Ilegible</value></data>
 </root>

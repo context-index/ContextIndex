@@ -203,7 +203,10 @@ the request.</span>
 ## get_document {#get_document}
 
 > Legge un documento indicizzato (tramite documentId oppure projectId + path) con paginazione per intervalli di righe. Il contenuto viene restituito esattamente come indicizzato, con la
-> riga iniziale numerata a partire da 1.
+> riga iniziale numerata a partire da 1. Per un allegato (file PDF, Word, PowerPoint, Excel o immagine) content è il testo estratto (le parti
+> iniziano con righe come 'Page 3', 'Slide 4 › Title', 'Sheet Revenue'); attachment descrive il file (formato, dimensione, pagine o diapositive,
+> dimensioni dell'immagine) e downloadLink è un link di breve durata al file originale (non vengono restituiti byte grezzi; il link viene
+> registrato nell'audit e scade dopo pochi minuti).
 
 | Argomento | Tipo | Predefinito | Regole |
 |---|---|---|---|
@@ -218,7 +221,11 @@ the request.</span>
 **Risultato.** `document` (`documentId`, `projectId`, `source`, `path`, `title`, `kind`, `numbering`, `language`, `lineCount`, `sizeBytes`,
 `branch`, `commit`, `uncommitted`, `scope`, `indexedAt`, `modifiedAt`, `analysisStatus`), `startLine`, `endLine`, `totalLines`,
 `truncated`, `nextStartLine` (in caso di troncamento: la riga da richiedere successivamente), `content` e, su richiesta, `outline[]` (`numbering`, `title`,
-`level`, `startLine`, `endLine`).
+`level`, `startLine`, `endLine`). Per gli allegati anche `attachment` (`documentId`, `format`, `type`, `mediaType`, `sizeBytes`, `title`,
+`parts`, `partKind`, `width`, `height`, `previewable`, `downloadUrl`, `previewUrl`) e `downloadLink` (`url`, `absoluteUrl`, `expiresAt`,
+`fileName`, `mediaType`, `sizeBytes`): vedi [Allegati](../user-guide/attachments.md#download-links). Ogni link emesso viene registrato
+nell'audit (`attachment.download-link-issued`). I risultati di ricerca (`search_knowledge`) riportano `attachment` per i passaggi degli allegati e
+`attachments[]` per le immagini e i file che un passaggio Markdown o HTML mostra o a cui rimanda.
 
 Errori: <span class="ci-msg">Specify a documentId, or a projectId together with a path (source/relative/path.md).</span> ·
 <span class="ci-msg">Il documento non è stato trovato oppure non si dispone dell'accesso.</span>

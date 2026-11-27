@@ -16,7 +16,7 @@ Pour comprendre cette page et les exemples `curl` : [Référence de l'API](../r
 
 | Point de terminaison | Résumé | Accès |
 |---|---|---|
-| [`GET /api/v1/attachments/download`](#get-attachments-download) | Download an attachment with a download link (no other credentials). | Public |
+| [`GET /api/v1/attachments/download`](#get-attachments-download) | Télécharger une pièce jointe avec un lien de téléchargement (sans autre identifiant). | Public |
 | [`GET /api/v1/search`](#get-search) | Recherche hybride, par mots-clés ou sémantique dans un, plusieurs (project=a&project=b) ou tous les projets accessibles. | Lecture |
 | [`GET /api/v1/documents/{id}`](#get-documents-id) | Lire un document (pagination par plages de lignes). | Lecture |
 | [`GET /api/v1/projects/{projectId}/document`](#get-projects-projectid-document) | Lire un document par projet et chemin. | Lecture |
@@ -33,18 +33,18 @@ Pour comprendre cette page et les exemples `curl` : [Référence de l'API](../r
 | [`GET /api/v1/projects`](#get-projects) | Projets accessibles avec leurs statistiques. | Lecture |
 | [`GET /api/v1/projects/{projectId}`](#get-projects-projectid) | Détails du projet. | Lecture |
 | [`GET /api/v1/indexing/status`](#get-indexing-status) | État de l'indexation et exécutions récentes. | Lecture |
-| [`GET /api/v1/documents/{id}/attachment`](#get-documents-id-attachment) | Details of an attachment (PDF, Word, PowerPoint, Excel file or image). | Lecture |
-| [`GET /api/v1/documents/{id}/file`](#get-documents-id-file) | The original file of an attachment (download, or inline for images and PDF files). | Lecture |
-| [`POST /api/v1/documents/{id}/download-link`](#post-documents-id-download-link) | Issue a short-lived download link of an attachment. | Lecture |
+| [`GET /api/v1/documents/{id}/attachment`](#get-documents-id-attachment) | Détails d'une pièce jointe (fichier PDF, Word, PowerPoint, Excel ou image). | Lecture |
+| [`GET /api/v1/documents/{id}/file`](#get-documents-id-file) | Le fichier original d'une pièce jointe (téléchargement, ou inline pour les images et les fichiers PDF). | Lecture |
+| [`POST /api/v1/documents/{id}/download-link`](#post-documents-id-download-link) | Émettre un lien de téléchargement de courte durée pour une pièce jointe. | Lecture |
 | [`GET /api/v1/projects/{projectId}/features`](#get-projects-projectid-features) | La carte des fonctionnalités d'un projet (fonctionnalités, structure, infrastructure) du plugin feature-map ; sans lui 'available' vaut false. | Lecture |
 | [`GET /api/v1/projects/{projectId}/features/search`](#get-projects-projectid-features-search) | Rechercher les fonctionnalités d'un projet (nécessite un plugin feature-map). | Lecture |
 | [`GET /api/v1/projects/{projectId}/structure`](#get-projects-projectid-structure) | Sous-projets d'un projet (solutions, paquets, modules) avec leurs dépendances, leurs points d'entrée et leurs projets de test, ainsi que l'arborescence des dossiers. | Lecture |
 
 ## `GET /api/v1/attachments/download` {#get-attachments-download}
 
-Download an attachment with a download link (no other credentials).
+Télécharger une pièce jointe avec un lien de téléchargement (sans autre identifiant).
 
-The token of POST /api/v1/documents/\{id\}/download-link. 403 when the token is invalid or expired or its user lost access, 404 when the file was indexed again with other content (request a new link).
+Le jeton de POST /api/v1/documents/\{id\}/download-link. 403 lorsque le jeton est invalide ou expiré ou que son utilisateur a perdu l'accès, 404 lorsque le fichier a été réindexé avec un autre contenu (demandez un nouveau lien).
 
 | | |
 |---|---|
@@ -56,7 +56,7 @@ The token of POST /api/v1/documents/\{id\}/download-link. 403 when the token is 
 
 | Nom | Emplacement | Type | Obligatoire | Valeur par défaut | Description |
 |---|---|---|---|---|---|
-| `token` | requête | chaîne | non |  | The token of a download link (POST /api/v1/documents/\{id\}/download-link): signed, bound to its user and to the indexed version, valid for minutes. |
+| `token` | requête | chaîne | non |  | Le jeton d'un lien de téléchargement (POST /api/v1/documents/\{id\}/download-link) : signé, lié à son utilisateur et à la version indexée, valable quelques minutes. |
 
 **Réponses**
 
@@ -712,9 +712,9 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 
 ## `GET /api/v1/documents/{id}/attachment` {#get-documents-id-attachment}
 
-Details of an attachment (PDF, Word, PowerPoint, Excel file or image).
+Détails d'une pièce jointe (fichier PDF, Word, PowerPoint, Excel ou image).
 
-Format, media type, size, the pages, slides or sheets with the lines of their text in the indexed document, image dimensions, the file's metadata and the documents that show or link it (with their alt texts and link texts). 404 for other documents.
+Format, type de média, taille, les pages, diapositives ou feuilles avec les lignes de leur texte dans le document indexé, dimensions de l'image, métadonnées du fichier et documents qui l'affichent ou y renvoient (avec leurs textes alternatifs et leurs textes de lien). 404 pour les autres documents.
 
 | | |
 |---|---|
@@ -726,7 +726,7 @@ Format, media type, size, the pages, slides or sheets with the lines of their te
 
 | Nom | Emplacement | Type | Obligatoire | Valeur par défaut | Description |
 |---|---|---|---|---|---|
-| `id` | chemin | entier (int64) | oui |  | Document id of an attachment: a PDF, Word, PowerPoint, Excel file or image (documentId in search results, attachment.documentId in chat sources).<br/>Plage : de 1 à la limite du serveur. |
+| `id` | chemin | entier (int64) | oui |  | Identifiant du document d'une pièce jointe : un fichier PDF, Word, PowerPoint, Excel ou une image (documentId dans les résultats de recherche, attachment.documentId dans les sources du chat).<br/>Plage : de 1 à la limite du serveur. |
 
 **Réponses**
 
@@ -748,9 +748,9 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 
 ## `GET /api/v1/documents/{id}/file` {#get-documents-id-file}
 
-The original file of an attachment (download, or inline for images and PDF files).
+Le fichier original d'une pièce jointe (téléchargement, ou inline pour les images et les fichiers PDF).
 
-Streams the file from its source folder (reader of the project; session or API key). inline=true opens images and PDF files in the browser (append #page=N to open a PDF at a page); other formats are always downloaded. Downloads are audited (attachment.downloaded), inline previews are not. 404 when the file is no longer in its folder.
+Transmet le fichier en flux depuis son dossier source (lecteur du projet ; session ou clé d'API). inline=true ouvre les images et les fichiers PDF dans le navigateur (ajoutez #page=N pour ouvrir un PDF à une page donnée) ; les autres formats sont toujours téléchargés. Les téléchargements sont audités (attachment.downloaded), les aperçus inline ne le sont pas. 404 lorsque le fichier ne se trouve plus dans son dossier.
 
 | | |
 |---|---|
@@ -762,8 +762,8 @@ Streams the file from its source folder (reader of the project; session or API k
 
 | Nom | Emplacement | Type | Obligatoire | Valeur par défaut | Description |
 |---|---|---|---|---|---|
-| `id` | chemin | entier (int64) | oui |  | Document id of an attachment: a PDF, Word, PowerPoint, Excel file or image (documentId in search results, attachment.documentId in chat sources).<br/>Plage : de 1 à la limite du serveur. |
-| `inline` | requête | booléen | non | `false` | Open images and PDF files in the browser instead of downloading them (other formats are always downloaded). Default false. |
+| `id` | chemin | entier (int64) | oui |  | Identifiant du document d'une pièce jointe : un fichier PDF, Word, PowerPoint, Excel ou une image (documentId dans les résultats de recherche, attachment.documentId dans les sources du chat).<br/>Plage : de 1 à la limite du serveur. |
+| `inline` | requête | booléen | non | `false` | Ouvrir les images et les fichiers PDF dans le navigateur au lieu de les télécharger (les autres formats sont toujours téléchargés). Par défaut false. |
 
 **Réponses**
 
@@ -785,9 +785,9 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 
 ## `POST /api/v1/documents/{id}/download-link` {#post-documents-id-download-link}
 
-Issue a short-lived download link of an attachment.
+Émettre un lien de téléchargement de courte durée pour une pièce jointe.
 
-The link downloads the file without other credentials until expiresAt (settings: Attachments, 1-60 minutes, default 10). It is bound to the caller (who must still be able to read the project) and to the indexed version of the file. inline=true opens images and PDF files in the browser. Every link issued is audited.
+Le lien télécharge le fichier sans autre identifiant jusqu'à expiresAt (paramètres : Pièces jointes, 1-60 minutes, 10 par défaut). Il est lié à l'appelant (qui doit toujours pouvoir lire le projet) et à la version indexée du fichier. inline=true ouvre les images et les fichiers PDF dans le navigateur. Chaque lien émis est audité.
 
 | | |
 |---|---|
@@ -800,8 +800,8 @@ The link downloads the file without other credentials until expiresAt (settings:
 
 | Nom | Emplacement | Type | Obligatoire | Valeur par défaut | Description |
 |---|---|---|---|---|---|
-| `id` | chemin | entier (int64) | oui |  | Document id of an attachment: a PDF, Word, PowerPoint, Excel file or image (documentId in search results, attachment.documentId in chat sources).<br/>Plage : de 1 à la limite du serveur. |
-| `inline` | requête | booléen | non | `false` | Open images and PDF files in the browser instead of downloading them (other formats are always downloaded). Default false. |
+| `id` | chemin | entier (int64) | oui |  | Identifiant du document d'une pièce jointe : un fichier PDF, Word, PowerPoint, Excel ou une image (documentId dans les résultats de recherche, attachment.documentId dans les sources du chat).<br/>Plage : de 1 à la limite du serveur. |
+| `inline` | requête | booléen | non | `false` | Ouvrir les images et les fichiers PDF dans le navigateur au lieu de les télécharger (les autres formats sont toujours téléchargés). Par défaut false. |
 | `X-Requested-With` | en-tête | chaîne, l'une des valeurs `ContextIndex` | oui | `ContextIndex` | Protection CSRF de la session du navigateur : les requêtes qui modifient l'état doivent envoyer exactement cet en-tête et cette valeur (prérempli ici). |
 
 **Réponses**

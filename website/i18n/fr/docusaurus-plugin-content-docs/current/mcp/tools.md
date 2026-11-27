@@ -204,7 +204,9 @@ the request.</span>
 ## get_document {#get_document}
 
 > Read an indexed document (by documentId, or projectId + path) with line-range paging. Content is returned exactly as indexed with its
-> 1-based start line.
+> 1-based start line. For an attachment (PDF, Word, PowerPoint, Excel file or image) content is its extracted text (parts start with lines
+> such as 'Page 3', 'Slide 4 › Title', 'Sheet Revenue'); attachment describes the file (format, size, pages or slides, image dimensions) and
+> downloadLink is a short-lived link to the original file (no raw bytes are returned; the link is audited and expires after a few minutes).
 
 | Argument | Type | Valeur par défaut | Règles |
 |---|---|---|---|
@@ -219,7 +221,11 @@ the request.</span>
 **Résultat.** `document` (`documentId`, `projectId`, `source`, `path`, `title`, `kind`, `numbering`, `language`, `lineCount`, `sizeBytes`,
 `branch`, `commit`, `uncommitted`, `scope`, `indexedAt`, `modifiedAt`, `analysisStatus`), `startLine`, `endLine`, `totalLines`,
 `truncated`, `nextStartLine` (en cas de troncature : la ligne à demander ensuite), `content` et, sur demande, `outline[]` (`numbering`, `title`,
-`level`, `startLine`, `endLine`).
+`level`, `startLine`, `endLine`). Pour les pièces jointes, également `attachment` (`documentId`, `format`, `type`, `mediaType`, `sizeBytes`, `title`,
+`parts`, `partKind`, `width`, `height`, `previewable`, `downloadUrl`, `previewUrl`) et `downloadLink` (`url`, `absoluteUrl`, `expiresAt`,
+`fileName`, `mediaType`, `sizeBytes`) : voir [Pièces jointes](../user-guide/attachments.md#download-links). Chaque lien émis est audité
+(`attachment.download-link-issued`). Les résultats de recherche (`search_knowledge`) contiennent `attachment` pour les passages de pièces jointes et `attachments[]`
+pour les images et fichiers qu'un passage Markdown ou HTML affiche ou vers lesquels il renvoie.
 
 Erreurs : <span class="ci-msg">Specify a documentId, or a projectId together with a path (source/relative/path.md).</span> ·
 <span class="ci-msg">Le document est introuvable ou vous n'y avez pas accès.</span>
