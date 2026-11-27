@@ -2,6 +2,7 @@
 @using System.Text
 @using ContextIndex.Infrastructure.Plugins
 @inject IJSRuntime JS
+@inject IServiceProvider ServiceProvider
 
 @* Seats of a format-2 license on this installation: the seat this server uses, its hardware binding, the seat e-mails and their account
    match, the seat certificates and receipts, and the seat actions. Seats are activated online against the publisher's license service
@@ -180,6 +181,23 @@
             <p class="ci-small">@(Offline ? L["PluginSeatRequestHint"] : L["PluginSeatActivateHint"])</p>
             <TextField @bind-Value="email" Immediate="true" Type="email" Label="@L["PluginSeatEmail"]" HelperText="@L["PluginSeatEmailHint"]" Id="plugin-seat-email"
                        Error="@ErrorFor("email")" MaxLength="254" data-testid="plugin-seat-email" />
+            @if (cloudSeats is { } choice)
+            {
+                @* The seat chooser of a ContextIndex Cloud licence: the subscription's seats with their state; a free seat is chosen here. *@
+                <fieldset class="ci-stack ci-stack-xs" data-testid="plugin-seat-chooser" data-ui-id="admin.plugins.assemblies.card.license.seats.chooser">
+                    <legend class="ci-label">@L["PluginSeatChooser"]</legend>
+                    @foreach (var option in choice.Seats)
+                    {
+                        <label class="ci-cluster ci-small" data-ui-key="@option.Seat">
+                            <input type="radio" name="@($"seat-{PluginId}")" checked="@(seatText == option.Seat.ToString(System.Globalization.CultureInfo.InvariantCulture))"
+                                   disabled="@(!option.Free && !option.ThisInstance)" @onchange="() => seatText = option.Seat.ToString(System.Globalization.CultureInfo.InvariantCulture)" />
+                            <span class="ci-mono">#@option.Seat</span>
+                            <span class="ci-muted">@(option.ThisInstance ? L["PluginSeatChooserThis"] : option.Free ? L["PluginSeatChooserFree"] : L["PluginSeatChooserTaken", option.Since is { } since ? Ui.Date(since) : "–"])</span>
+                        </label>
+                    }
+                    <p class="ci-xs ci-muted ci-m0" data-testid="plugin-seat-moves">@L["PluginSeatMovesPerYear"]</p>
+                </fieldset>
+            }
             <TextField @bind-Value="seatText" Immediate="true" Label="@L["PluginSeatNumber"]" HelperText="@L["PluginSeatNumberHint", Seats.Count]" Id="plugin-seat-number"
                        Error="@ErrorFor("seat")" MaxLength="5" />
             @if (Offline)
@@ -246,13 +264,36 @@
     private bool busy, requestOpen, deactivateOpen, online;
     private string? email, seatText, reason, replacesReceipt;
 
-    private void OpenRequest()
+    /// <summary>The seats of a ContextIndex Cloud licence (null for other licences, offline, or while the release switch is off).</summary>
+    private ContextIndex.Infrastructure.Cloud.CloudSeatChoice? cloudSeats;
+
+    /// <summary>The release switch of the ContextIndex Cloud (off when the host registers no options, as in component tests).</summary>
+    private ContextIndex.Infrastructure.Cloud.CommerceOptions Commerce =>
+        (ServiceProvider.GetService(typeof(ContextIndex.Infrastructure.Configuration.ContextIndexOptions)) as ContextIndex.Infrastructure.Configuration.ContextIndexOptions)?.Commerce
+        ?? new ContextIndex.Infrastructure.Cloud.CommerceOptions();
+
+    private async Task OpenRequest()
     {
         FieldErrors.Clear();
         email = DefaultEmail;
         seatText = null;
         replacesReceipt = null;
+        cloudSeats = null;
         requestOpen = true;
+        if (Commerce.Enabled && Activation?.ServiceHost is { } host && Uri.TryCreate(Commerce.CloudUrl, UriKind.Absolute, out var cloud)
+            && string.Equals(cloud.Host, host, StringComparison.OrdinalIgnoreCase) && Seats.Count > 1)
+        {
+            try
+            {
+                cloudSeats = await QueryAdminAsync((sp, scope, ct) => sp.Get<ContextIndex.Infrastructure.Cloud.CloudService>().ListSeatsAsync(scope, PluginId, ct));
+                seatText ??= cloudSeats.Seats.FirstOrDefault(s => s.ThisInstance)?.Seat.ToString(System.Globalization.CultureInfo.InvariantCulture);
+            }
+            catch (Exception ex) when (ex is ContextIndex.Modules.Projects.ValidationException or InvalidOperationException)
+            {
+                // Not linked or offline: the seat number can still be typed (or left empty for any free seat).
+                cloudSeats = null;
+            }
+        }
     }
 
     private SeatActivationBody? Body()

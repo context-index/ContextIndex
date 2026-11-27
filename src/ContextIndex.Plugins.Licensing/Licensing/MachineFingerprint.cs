@@ -140,6 +140,27 @@ public sealed class MachineIdentity
             values.ToDictionary(v => v.Key, v => MachineFingerprint.Hash(policy, instance, v.Key, v.Value), StringComparer.Ordinal));
     }
 
+    /// <summary>
+    /// A fingerprint that does NOT depend on the installation: the same hardware gives the same hashes after a reinstallation (the trial
+    /// fingerprint <c>trialMachine</c> and the device fingerprint <c>device</c> of the ContextIndex cloud). Each component is hashed with
+    /// PBKDF2-HMAC-SHA256 and the salt <c>&lt;tag&gt;|&lt;salt&gt;|&lt;component&gt;</c>; the instance key (it lives in the data folder, so a
+    /// reinstallation replaces it) is left out unless it is the only component. Cached per tag, salt and iterations.
+    /// </summary>
+    /// <param name="tag"><see cref="MachineFingerprint.TrialTag"/> or <see cref="MachineFingerprint.DeviceTag"/>.</param>
+    /// <param name="salt">The service's salt (the trial policy's per-plugin salt, the deployment-wide device salt).</param>
+    public IReadOnlyDictionary<string, string> IndependentFingerprint(string tag, string salt, int iterations)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(tag);
+        ArgumentNullException.ThrowIfNull(salt);
+        var rounds = Math.Clamp(iterations, LicenseHardwarePolicy.MinIterations, LicenseHardwarePolicy.MaxIterations);
+        return fingerprints.GetOrAdd($"independent|{tag}|{salt}|{rounds}", _ =>
+        {
+            var hardware = values.Where(v => v.Key != MachineFingerprint.InstanceKey).ToList();
+            var selected = hardware.Count > 0 ? hardware : values.ToList();
+            return selected.ToDictionary(v => v.Key, v => MachineFingerprint.HashIndependent(tag, salt, rounds, v.Key, v.Value), StringComparer.Ordinal);
+        });
+    }
+
     /// <summary>The component names and flags; never the values.</summary>
     public override string ToString() =>
         $"machine ({values.Count} component(s): {string.Join(", ", Components)}{(InContainer ? "; container" : "")}{(IsVirtualMachine ? "; virtual machine" : "")})";
@@ -197,6 +218,30 @@ public static partial class MachineFingerprint
         try
         {
             return Convert.ToHexStringLower(Rfc2898DeriveBytes.Pbkdf2(password, salt, policy.Iterations, HashAlgorithmName.SHA256, 16));
+        }
+        finally
+        {
+            CryptographicOperations.ZeroMemory(password);
+        }
+    }
+
+    /// <summary>The derivation tag of the instance-independent trial fingerprint (<c>trialMachine</c> of the ContextIndex cloud's trials).</summary>
+    public const string TrialTag = "contextindex-trial/1";
+
+    /// <summary>The derivation tag of the device fingerprint the ContextIndex cloud uses for abuse signals (trials, purchases, refunds).</summary>
+    public const string DeviceTag = "contextindex-device/1";
+
+    /// <summary>
+    /// PBKDF2-HMAC-SHA256 of one normalized component value (trimmed, upper case) with the salt <c>&lt;tag&gt;|&lt;salt&gt;|&lt;component&gt;</c>
+    /// (no installation id); the first 16 bytes as lower-case hex.
+    /// </summary>
+    public static string HashIndependent(string tag, string salt, int iterations, string component, string value)
+    {
+        var saltBytes = Encoding.UTF8.GetBytes($"{tag}|{salt}|{component}");
+        var password = Encoding.UTF8.GetBytes(value.Trim().ToUpperInvariant());
+        try
+        {
+            return Convert.ToHexStringLower(Rfc2898DeriveBytes.Pbkdf2(password, saltBytes, iterations, HashAlgorithmName.SHA256, 16));
         }
         finally
         {

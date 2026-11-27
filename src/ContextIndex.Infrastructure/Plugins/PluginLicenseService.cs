@@ -63,6 +63,9 @@ public static class PluginLicenseLifecycle
 }
 
 /// <summary>The format-2 contents of a license and this installation's seat.</summary>
+/// <param name="NonCommercial">The free Personal licence's non-commercial confirmation (confirmed at, terms version, re-confirmation after).</param>
+/// <param name="UserSeats">Named user seats of the licence (plugins licensed per device and per user).</param>
+/// <param name="AutoRenewed">The licence comes from the ContextIndex Cloud and is renewed automatically while online (its expiry warning is 7 days).</param>
 public sealed record PluginLicenseDetails(
     LicenseCustomer Customer,
     IReadOnlyList<string> PluginIds,
@@ -77,7 +80,10 @@ public sealed record PluginLicenseDetails(
     PluginLicenseSeatsInfo Seats,
     PluginLicenseAccountInfo Account,
     PluginLicenseActivationInfo? Activation = null,
-    PluginLicenseHardwareInfo? Hardware = null);
+    PluginLicenseHardwareInfo? Hardware = null,
+    LicenseNonCommercial? NonCommercial = null,
+    int? UserSeats = null,
+    bool AutoRenewed = false);
 
 /// <summary>How seats of the license are activated on this installation.</summary>
 /// <param name="ServiceHost">The host of the license's license service; null when the license names none (only seats assigned in the license work).</param>
@@ -171,8 +177,42 @@ public sealed record PluginLicenseAccountChoice(string UserId, string Name, stri
 /// </summary>
 public sealed partial class PluginLicenseService(ContextIndexDbContext db, PluginRuntime runtime, PluginTrustStore trust, IAuditLog audit,
     InstanceIdentity identity, InstallationKey installationKey, ILicenseAccountProvider accounts, LicenseServiceClient? licenseService = null,
-    FeatureUsageCounters? usage = null, TimeProvider? time = null, PluginOptions? pluginOptions = null, ILicenseMachine? machine = null)
+    FeatureUsageCounters? usage = null, TimeProvider? time = null, PluginOptions? pluginOptions = null, ILicenseMachine? machine = null,
+    ContextIndexOptions? productOptions = null)
 {
+    /// <summary>The expiry warning of licences the ContextIndex Cloud renews automatically while online (they run 30 days or a billing period).</summary>
+    public const int AutoRenewedWarningDays = 7;
+
+    /// <summary>
+    /// A licence of the ContextIndex Cloud (its seats are activated against the cloud) while the release switch is on: the cloud client renews it
+    /// automatically, so administrators are warned only in its last <see cref="AutoRenewedWarningDays"/> days (when the renewal did not arrive).
+    /// </summary>
+    private bool AutoRenewed(LicensePayload? payload) =>
+        productOptions?.Commerce is { Enabled: true } commerce && payload?.ServiceUrl is { } service
+        && Uri.TryCreate(service, UriKind.Absolute, out var serviceUri) && Uri.TryCreate(commerce.CloudUrl, UriKind.Absolute, out var cloudUri)
+        && string.Equals(serviceUri.Host, cloudUri.Host, StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>
+    /// The keys the host verifies licences and seat certificates with: the trusted publisher keys, plus - while the release switch is on - the
+    /// ContextIndex Cloud's licence-signing keys (<c>ContextIndex:Commerce:LicenseKeys</c>), which sign the cloud's licences and seat certificates.
+    /// </summary>
+    private async Task<Func<string, TrustedPublisherKey?>> LicenseKeysAsync(CancellationToken cancellationToken)
+    {
+        var trusted = await trust.LookupAsync(cancellationToken);
+        if (productOptions?.Commerce is not { Enabled: true } commerce || commerce.LicenseKeys.Count == 0) return trusted;
+        var cloud = new Dictionary<string, TrustedPublisherKey>(StringComparer.Ordinal);
+        foreach (var text in commerce.LicenseKeys.Where(k => !string.IsNullOrWhiteSpace(k)))
+        {
+            try
+            {
+                var spki = PublisherKeys.ParsePublicKey(text);
+                cloud[PublisherKeys.Fingerprint(spki)] = new TrustedPublisherKey("ContextIndex Cloud", spki);
+            }
+            catch (Exception ex) when (ex is FormatException or CryptographicException or ArgumentException) { }
+        }
+        return fingerprint => trusted(fingerprint) ?? cloud.GetValueOrDefault(fingerprint);
+    }
+
     private static readonly TimeSpan ClockTolerance = TimeSpan.FromHours(1);
 
     private DateTimeOffset Now => (time ?? TimeProvider.System).GetUtcNow();
@@ -347,7 +387,7 @@ public sealed partial class PluginLicenseService(ContextIndexDbContext db, Plugi
         if (!match.Matched) throw ValidationException.For("seat", $"The seat e-mail {reserved.Email} does not match an enabled account of this installation: {match.Reason}");
         var state = await LicenseSettingsStore.ReadSeatsAsync(db, payload.Subscription, cancellationToken);
         if (state.ActiveClaims.Any(c => c.Seat == request.Seat)) throw ValidationException.For("seat", $"Seat {request.Seat} is already activated on this installation.");
-        if (payload.Seats.Kind == LicenseSeatKinds.Installation && await HeldSeatAsync(payload, state, cancellationToken) is { } held)
+        if (!LicenseSeatKinds.IsPerServer(payload.Seats.Kind) && await HeldSeatAsync(payload, state, cancellationToken) is { } held)
             throw ValidationException.For("seat", $"This installation already holds seat {held.Seat} of the license (one seat per installation).");
         state.Claims.Add(new SeatClaimRecord(request.Seat, reserved.Email, Now, scope.DisplayName));
         await LicenseSettingsStore.WriteSeatsAsync(db, state, scope.DisplayName, cancellationToken);
@@ -426,7 +466,7 @@ public sealed partial class PluginLicenseService(ContextIndexDbContext db, Plugi
         {
             var record = state.Certificates[index];
             if (record.DeactivatedAt is not null || SeatFiles.PeekCertificate(Convert.FromBase64String(record.Content)) is not { } other) continue;
-            var sameSlot = payload.Seats.Kind == LicenseSeatKinds.Server
+            var sameSlot = LicenseSeatKinds.IsPerServer(payload.Seats.Kind)
                 ? other.HostFingerprint == certificate.HostFingerprint
                 : !hardwareBound || other.Machine is null || other.CertificateId == transferredCertificate
                   || MachineFingerprint.Compare(other.Machine, here, payload.Hardware!.Match).Satisfied;
@@ -771,7 +811,7 @@ public sealed partial class PluginLicenseService(ContextIndexDbContext db, Plugi
         }
         if (document is not null)
         {
-            var lookup = await trust.LookupAsync(cancellationToken);
+            var lookup = await LicenseKeysAsync(cancellationToken);
             var key = lookup(document.KeyFingerprint ?? "");
             if (key is null) hostSignature = "unknown";
             else
@@ -791,10 +831,11 @@ public sealed partial class PluginLicenseService(ContextIndexDbContext db, Plugi
             details = await DetailsAsync(payload, seatState, account, instance, hostFingerprint, bundle, verifier, effective, cancellationToken);
         var state = status?.State ?? hostState ?? PluginLicenseLifecycle.Unchecked;
         int? daysLeft = payload?.ExpiresAt is { } expires ? (int)Math.Ceiling((expires - effective).TotalDays) : null;
-        var lifecycle = state == PluginLicenseStates.Valid && daysLeft is { } left && left <= options.ExpiryWarningDays ? PluginLicenseLifecycle.ExpiringSoon : state;
+        var warningDays = AutoRenewed(payload) ? Math.Min(AutoRenewedWarningDays, options.ExpiryWarningDays) : options.ExpiryWarningDays;
+        var lifecycle = state == PluginLicenseStates.Valid && daysLeft is { } left && left <= warningDays ? PluginLicenseLifecycle.ExpiringSoon : state;
         var bound = payload?.InstanceId ?? (details?.Seats.ThisSeat is null ? null : instance);
         return new PluginLicenseInfo(true, licensed, row.FileName, row.Sha256, row.UploadedAt, row.UploadedBy, row.LicenseId, row.Licensee, row.ExpiresAt,
-            bound, payload?.Features ?? [], hostSignature, status, lifecycle, daysLeft, options.ExpiryWarningDays, document?.FormatVersion ?? 1, details, hostState, hostMessage);
+            bound, payload?.Features ?? [], hostSignature, status, lifecycle, daysLeft, warningDays, document?.FormatVersion ?? 1, details, hostState, hostMessage);
     }
 
     private async Task<PluginLicenseDetails> DetailsAsync(LicensePayload payload, LicenseSeatState state, PluginLicenseAccountInfo account, string instance, string hostFingerprint,
@@ -855,7 +896,7 @@ public sealed partial class PluginLicenseService(ContextIndexDbContext db, Plugi
                 receipts),
             account,
             new PluginLicenseActivationInfo(payload.ServiceUrl is null ? null : Host(payload.ServiceUrl), Settings.AllowOfflineActivation, payload.AllowsOfflineActivation),
-            hardware);
+            hardware, payload.NonCommercial, payload.UserSeats, AutoRenewed(payload));
     }
 
     private static int SeatOf(SeatCertificateRecord record) => SeatFiles.PeekCertificate(Convert.FromBase64String(record.Content))?.Seat ?? 0;
@@ -933,7 +974,7 @@ public sealed partial class PluginLicenseService(ContextIndexDbContext db, Plugi
             SubscriptionId = payload.Subscription,
             PluginIds = payload.CoveredPluginIds,
             InstanceId = instance,
-            HostFingerprint = payload.Seats!.Kind == LicenseSeatKinds.Server ? SeatBinding.CurrentHostFingerprint(instance) : null,
+            HostFingerprint = LicenseSeatKinds.IsPerServer(payload.Seats!.Kind) ? SeatBinding.CurrentHostFingerprint(instance) : null,
             Email = email,
             Seat = body.Seat,
             RequestedAt = Now,
@@ -951,7 +992,7 @@ public sealed partial class PluginLicenseService(ContextIndexDbContext db, Plugi
 
     private async Task<string> VerifyCertificateAsync(byte[] certificate, CancellationToken cancellationToken)
     {
-        var lookup = await trust.LookupAsync(cancellationToken);
+        var lookup = await LicenseKeysAsync(cancellationToken);
         var check = SeatFiles.VerifyCertificate(certificate, fingerprint => lookup(fingerprint)?.SubjectPublicKeyInfo);
         if (check.Valid) return "trusted";
         var document = SeatFiles.PeekCertificate(certificate);

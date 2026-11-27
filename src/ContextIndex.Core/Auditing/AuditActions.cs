@@ -300,6 +300,17 @@ public static partial class AuditActions
         new("plugin.catalog.settings-changed", "The plugin catalog was switched on or off or its address changed (old → new)."),
         new("plugin.catalog.refreshed", "The signed plugin catalog was fetched and verified (entries, publisher), or the fetch or the verification failed."),
         new("plugin.catalog.installed", "A plugin was downloaded from the verified catalog, checked against its SHA-256 and installed (it still needs an approval), or the download, the check or the install failed."),
+        // ContextIndex Cloud client (release switch ContextIndex:Commerce:Enabled)
+        new("cloud.link-started", "Linking the installation to a ContextIndex Cloud account was started (device flow: the user code and the approval address, never the device code), or the cloud refused it."),
+        new("cloud.linked", "The installation was linked to a ContextIndex Cloud account (old → new account, scopes; the instance token is stored encrypted and never recorded)."),
+        new("cloud.link-failed", "A link to a ContextIndex Cloud account ended without success (refused in the browser, the code expired)."),
+        new("cloud.unlinked", "The installation was unlinked from its ContextIndex Cloud account, or a link in progress was cancelled (old → new; whether the cloud was told)."),
+        new("cloud.settings-changed", "The ContextIndex Cloud settings changed (the licence e-mail seats are activated for: old → new)."),
+        new("cloud.catalog-refreshed", "The signed cloud catalog of this ContextIndex version was fetched and verified with the cloud's licence key (plugins, key), or the fetch or the verification failed."),
+        new("cloud.free-license.requested", "A free Personal licence was requested from the ContextIndex Cloud with the non-commercial confirmation (terms version), installed and its seat activated (old → new licence, expiry, renewal), or the cloud refused it (code)."),
+        new("cloud.free-license.renewed", "A free Personal licence was renewed automatically while online (old → new licence and expiry), or the renewal failed (no connection, re-confirmation needed, plugin became paid)."),
+        new("cloud.trial.started", "A trial licence was requested from the ContextIndex Cloud (hardware hashes only), installed and its seat activated, or the cloud refused it (code)."),
+        new("cloud.licenses-synced", "The licences of the linked ContextIndex Cloud account were fetched and installed or renewed (counts and outcome per licence), or the fetch failed."),
         new("plugin.free-terms.accepted", "An administrator accepted the free-plugin terms (a free plugin that may become paid later) before installing it: the terms version and text, upload or catalog."),
 
         // Extension points (plugin API 1.3)

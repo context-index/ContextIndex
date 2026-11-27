@@ -51,6 +51,11 @@ public sealed class ContextIndexOptions
     public ContextIndex.Modules.Notifications.NotificationOptions Notifications { get; set; } = new();
     /// <summary>Anonymous usage statistics (<c>ContextIndex:UsageStatistics</c>): the receiver and retention. On or off is the administrator's setting.</summary>
     public UsageStatistics.UsageStatisticsOptions UsageStatistics { get; set; } = new();
+    /// <summary>
+    /// The release switch of everything commercial (<c>ContextIndex:Commerce</c>): the ContextIndex Cloud connection, the cloud store,
+    /// trials, free Personal licences and the automatic licence install and renewal. Off by default.
+    /// </summary>
+    public Cloud.CommerceOptions Commerce { get; set; } = new();
     /// <summary>First-run setup (<c>ContextIndex:Setup</c>, docs/SECURITY.md#first-run-setup).</summary>
     public SetupOptions Setup { get; set; } = new();
     /// <summary>Passkeys behind a reverse proxy (<c>ContextIndex:Passkeys</c>, docs/CONFIGURATION.md): relying party id and allowed origins.</summary>

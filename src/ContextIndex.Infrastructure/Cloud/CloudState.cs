@@ -1,0 +1,153 @@
+using System.Security.Cryptography;
+using System.Text.Json;
+using System.Text.Json.Serialization;
+using ContextIndex.Infrastructure.Persistence;
+using Microsoft.AspNetCore.DataProtection;
+using ContextIndex.Core.Settings;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+
+namespace ContextIndex.Infrastructure.Cloud;
+
+/// <summary>A device-flow link in progress (the device code is encrypted; the user code is shown to the administrator).</summary>
+public sealed record CloudPendingLinkState
+{
+    public string ProtectedDeviceCode { get; init; } = "";
+    public string UserCode { get; init; } = "";
+    public string VerificationUri { get; init; } = "";
+    public string? VerificationUriComplete { get; init; }
+    public DateTimeOffset StartedAt { get; init; }
+    public string StartedBy { get; init; } = "";
+    public DateTimeOffset ExpiresAt { get; init; }
+    public int Interval { get; init; } = 5;
+    public DateTimeOffset? NextPollAt { get; init; }
+}
+
+/// <summary>A free Personal licence this installation renews automatically while online.</summary>
+/// <param name="SeatEmail">The e-mail the seat is activated for (an account of this installation).</param>
+public sealed record CloudFreeLicenseState
+{
+    public string PluginId { get; init; } = "";
+    public string SubscriptionId { get; init; } = "";
+    public string LicenseId { get; init; } = "";
+    public DateTimeOffset ExpiresAt { get; init; }
+    public DateTimeOffset? RenewAfter { get; init; }
+    public DateTimeOffset? ConfirmedAt { get; init; }
+    public string? TermsVersion { get; init; }
+    public DateTimeOffset? ReconfirmAfter { get; init; }
+    public string? SeatEmail { get; init; }
+    public DateTimeOffset? LastRenewalAt { get; init; }
+    public DateTimeOffset? LastAttemptAt { get; init; }
+    /// <summary>The code of the last failed renewal (<c>unreachable</c>, a problem code), null after a success.</summary>
+    public string? LastError { get; init; }
+    /// <summary>The cloud asks for the (yearly) non-commercial confirmation again or for new licence terms: the administrator must confirm.</summary>
+    public bool ConfirmationRequired { get; init; }
+    /// <summary>The plugin no longer offers a free Personal licence (<c>plugin-became-paid</c>): the current licence runs until its expiry.</summary>
+    public bool BecamePaid { get; init; }
+    public string? StoreUrl { get; init; }
+    public string? PromotionCode { get; init; }
+}
+
+/// <summary>The cloud connection of this installation (ci_settings key <c>cloud.connection</c>). The instance token is encrypted with Data Protection.</summary>
+public sealed record CloudConnectionState
+{
+    public string? ProtectedToken { get; init; }
+    public string? Scope { get; init; }
+    public string? AccountEmail { get; init; }
+    public string? InstanceName { get; init; }
+    public DateTimeOffset? LinkedAt { get; init; }
+    public string? LinkedBy { get; init; }
+    /// <summary>The e-mail seats are activated for and that is sent with trials (an account of this installation); null = the acting administrator's.</summary>
+    public string? LicenseEmail { get; init; }
+    public CloudPendingLinkState? PendingLink { get; init; }
+    public CloudStatus? Status { get; init; }
+    public DateTimeOffset? StatusAt { get; init; }
+    public DateTimeOffset? LastContactAt { get; init; }
+    public DateTimeOffset? LastFailureAt { get; init; }
+    public string? LastError { get; init; }
+    public DateTimeOffset? LastLicenseSyncAt { get; init; }
+    public string? LastLicenseSyncResult { get; init; }
+    public DateTimeOffset? LastReconnectAt { get; init; }
+    public Dictionary<string, CloudFreeLicenseState> FreeLicenses { get; init; } = new(StringComparer.Ordinal);
+
+    [JsonIgnore] public bool Linked => ProtectedToken is not null;
+}
+
+/// <summary>The last verified catalog of the cloud for this host version (ci_settings key <c>cloud.catalog</c>).</summary>
+public sealed record CloudCatalogState
+{
+    public string? HostVersion { get; init; }
+    public string? CatalogVersion { get; init; }
+    public DateTimeOffset? FetchedAt { get; init; }
+    public DateTimeOffset? GeneratedAt { get; init; }
+    public string? Fingerprint { get; init; }
+    public string? Error { get; init; }
+    public CloudCommerce? Commerce { get; init; }
+    public List<CloudCatalogPlugin> Plugins { get; init; } = [];
+}
+
+/// <summary>Reads and writes the cloud state in <c>ci_settings</c>; encrypts and decrypts the instance token and the device code.</summary>
+public sealed class CloudStateStore(IServiceProvider services)
+{
+    public const string ConnectionKey = "cloud.connection";
+    public const string CatalogKey = "cloud.catalog";
+    private const string Purpose = "ContextIndex.Cloud.InstanceToken.v1";
+
+    private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web) { DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull };
+
+    // Resolved on first use: reading the state needs no key ring (hosts without Data Protection can still read whether a link exists).
+    private IDataProtector Protector => services.GetRequiredService<IDataProtectionProvider>().CreateProtector(Purpose);
+
+    public string Protect(string secret) => Protector.Protect(secret);
+
+    /// <summary>The secret, or null when it cannot be decrypted any more (the key ring changed: the instance must be linked again).</summary>
+    public string? Unprotect(string? protectedSecret)
+    {
+        if (protectedSecret is null) return null;
+        try { return Protector.Unprotect(protectedSecret); }
+        catch (CryptographicException) { return null; }
+    }
+
+    public Task<CloudConnectionState> ReadConnectionAsync(ContextIndexDbContext db, CancellationToken cancellationToken) =>
+        ReadAsync<CloudConnectionState>(db, ConnectionKey, cancellationToken);
+
+    public Task WriteConnectionAsync(ContextIndexDbContext db, CloudConnectionState state, string actor, CancellationToken cancellationToken) =>
+        WriteAsync(db, ConnectionKey, state, actor, cancellationToken);
+
+    /// <summary>Reads, changes and writes the connection state (the change sees the newest state).</summary>
+    public async Task<CloudConnectionState> UpdateConnectionAsync(ContextIndexDbContext db, string actor, Func<CloudConnectionState, CloudConnectionState> change,
+        CancellationToken cancellationToken)
+    {
+        var updated = change(await ReadConnectionAsync(db, cancellationToken));
+        await WriteConnectionAsync(db, updated, actor, cancellationToken);
+        return updated;
+    }
+
+    public Task<CloudCatalogState> ReadCatalogAsync(ContextIndexDbContext db, CancellationToken cancellationToken) =>
+        ReadAsync<CloudCatalogState>(db, CatalogKey, cancellationToken);
+
+    public Task WriteCatalogAsync(ContextIndexDbContext db, CloudCatalogState state, string actor, CancellationToken cancellationToken) =>
+        WriteAsync(db, CatalogKey, state, actor, cancellationToken);
+
+    private static async Task<T> ReadAsync<T>(ContextIndexDbContext db, string key, CancellationToken cancellationToken) where T : new()
+    {
+        var row = await db.Settings.AsNoTracking().FirstOrDefaultAsync(s => s.Key == key, cancellationToken);
+        if (row is null) return new T();
+        try { return JsonSerializer.Deserialize<T>(row.Value, Json) ?? new T(); }
+        catch (JsonException) { return new T(); }
+    }
+
+    private static async Task WriteAsync<T>(ContextIndexDbContext db, string key, T value, string actor, CancellationToken cancellationToken)
+    {
+        var text = JsonSerializer.Serialize(value, Json);
+        var by = actor.Length > 256 ? actor[..256] : actor;
+        var row = await db.Settings.FirstOrDefaultAsync(s => s.Key == key, cancellationToken);
+        if (row is null) db.Settings.Add(new SettingEntry { Key = key, Value = text, UpdatedBy = by });
+        else
+        {
+            row.Value = text;
+            row.UpdatedBy = by;
+        }
+        await db.SaveChangesAsync(cancellationToken);
+    }
+}

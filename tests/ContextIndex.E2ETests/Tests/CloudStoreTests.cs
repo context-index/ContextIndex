@@ -1,0 +1,96 @@
+using ContextIndex.E2ETests.Infrastructure;
+using ContextIndex.Infrastructure.Cloud;
+using ContextIndex.Infrastructure.Plugins;
+using ContextIndex.Modules.Identity;
+using ContextIndex.Tests.Shared;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Playwright;
+using static Microsoft.Playwright.Assertions;
+
+namespace ContextIndex.E2ETests.Tests;
+
+/// <summary>A server with the release switch on, talking to a local fake ContextIndex Cloud (no network).</summary>
+public sealed class CloudServerFixture : ServerFixture
+{
+    public FakeCloud Cloud { get; } = new(CloudClient.HostVersion);
+
+    protected override AppServerOptions Options => new()
+    {
+        Settings = new Dictionary<string, string?>
+        {
+            ["ContextIndex:Commerce:Enabled"] = "true",
+            ["ContextIndex:Commerce:CloudUrl"] = FakeCloud.Origin,
+            ["ContextIndex:Commerce:LicenseKeys:0"] = Cloud.Key.PublicKey,
+            ["ContextIndex:Plugins:Licensing:ServiceAttempts"] = "1",
+        },
+        ConfigureServices = services =>
+        {
+            services.AddHttpClient(CloudClient.HttpClientName).ConfigurePrimaryHttpMessageHandler(() => Cloud);
+            services.AddHttpClient(LicenseServiceClient.HttpClientName).ConfigurePrimaryHttpMessageHandler(() => Cloud);
+        },
+    };
+
+    protected override async Task SeedAsync(AppServer app)
+    {
+        Cloud.Plugins.Add(new FakeCloud.Plugin("contextindex.npu-acceleration", "NPU acceleration", Personal: true, TrialDays: 3));
+        Cloud.Plugins.Add(new FakeCloud.Plugin("contextindex.old-plugin", "Old plugin", State: "retired"));
+        await using var scope = app.Services.CreateAsyncScope();
+        var users = scope.ServiceProvider.GetRequiredService<UserManager<ApplicationUser>>();
+        var admin = await users.FindByNameAsync(AppServer.AdminUser);
+        await users.SetEmailAsync(admin!, "admin@example.org");
+    }
+}
+
+/// <summary>
+/// Administration → Plugins → ContextIndex Cloud in the browser: link the server with the device code (the page notices the approval), check the
+/// signed catalog of this version, get a free Personal licence with the non-commercial confirmation (the licence is installed and its seat
+/// activated; the section says that it renews while online and needs the internet now and then), and the store shows retired plugins.
+/// </summary>
+public sealed class CloudStoreTests(CloudServerFixture fixture, PlaywrightFixture playwright)
+    : BrowserTest<CloudServerFixture>(fixture, playwright), IClassFixture<CloudServerFixture>
+{
+    [Fact]
+    public async Task An_administrator_links_the_server_and_gets_a_free_personal_licence()
+    {
+        await GotoAsync("/admin/plugins");
+        var cloud = Page.Locator("[data-ui-id='admin.plugins.cloud']");
+        await Expect(cloud).ToBeVisibleAsync();
+        await Expect(cloud.GetByTestId("plugin-cloud-link-state")).ToContainTextAsync("Not linked");
+
+        // Link: the code is shown; approving it in the cloud links the server without a reload.
+        await cloud.Locator("[data-ui-id='admin.plugins.cloud.link']").ClickAsync();
+        await Expect(cloud.GetByTestId("plugin-cloud-user-code")).ToHaveTextAsync("BCDF-GHJK");
+        await Expect(cloud.Locator("[data-ui-id='admin.plugins.cloud.pending.approve']")).ToHaveAttributeAsync("href", FakeCloud.Origin + "/device?code=BCDF-GHJK");
+        Fixture.Cloud.ApproveLink();
+        await Expect(cloud.GetByTestId("plugin-cloud-link-state")).ToContainTextAsync("Linked to owner@example.org", new() { Timeout = 15_000 });
+        await Expect(cloud.Locator("[data-ui-id='admin.plugins.cloud.sync']")).ToBeVisibleAsync();
+
+        // The signed catalog of this version: editions with CHF and USD, the retired plugin says so.
+        await cloud.Locator("[data-ui-id='admin.plugins.cloud.store.refresh']").ClickAsync();
+        var npu = cloud.Locator("[data-ui-id='admin.plugins.cloud.store.entry'][data-ui-key='contextindex.npu-acceleration']");
+        await Expect(npu).ToBeVisibleAsync();
+        await Expect(cloud.GetByTestId("plugin-cloud-prices").First).ToContainTextAsync("CHF 9.00 · USD 10.00 per month");
+        await Expect(cloud.Locator("[data-ui-id='admin.plugins.cloud.store.entry'][data-ui-key='contextindex.old-plugin']")).ToContainTextAsync("No longer sold");
+
+        // The free Personal licence needs the non-commercial confirmation with the shown terms.
+        await cloud.Locator("[data-ui-id='admin.plugins.cloud.store.free-license'][data-ui-key='contextindex.npu-acceleration']").ClickAsync();
+        var dialog = Page.GetByTestId("plugin-cloud-free-dialog");
+        await Expect(dialog.GetByTestId("plugin-cloud-terms")).ToContainTextAsync("version 2026-11");
+        await Expect(dialog.GetByTestId("plugin-cloud-free-internet")).ToContainTextAsync("needs an internet connection now and then");
+        var confirm = Page.Locator("[data-ui-id='admin.plugins.cloud.free-license.confirm']");
+        await Expect(confirm).ToBeDisabledAsync();
+        await Page.Locator("input[data-ui-id='admin.plugins.cloud.free-license.non-commercial']").CheckAsync();
+        await confirm.ClickAsync();
+        var free = cloud.Locator("[data-ui-id='admin.plugins.cloud.free-license'][data-ui-key='contextindex.npu-acceleration']");
+        await Expect(free).ToContainTextAsync("renews automatically", new() { Timeout = 15_000 });
+        await Expect(free).ToContainTextAsync("stops new work in 30 days; its data stays");
+        await Expect(npu.Locator("xpath=..").GetByTestId("plugin-cloud-licence")).ToContainTextAsync("Personal");
+        Assert.Contains(Fixture.Cloud.Calls, c => c.Path == "/license/v1/activations");
+
+        // No sideways scrolling at phone width.
+        await Page.SetViewportSizeAsync(390, 1200);
+        var overflow = await Page.EvaluateAsync<double>("() => document.documentElement.scrollWidth - document.documentElement.clientWidth");
+        Assert.True(overflow <= 1, $"The page scrolls sideways by {overflow} px at 390 px.");
+    }
+}
