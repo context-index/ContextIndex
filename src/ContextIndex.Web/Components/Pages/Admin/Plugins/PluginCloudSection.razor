@@ -1,0 +1,458 @@
+@inherits AppComponentBase
+@using System.Globalization
+@using ContextIndex.Infrastructure.Cloud
+@using ContextIndex.Infrastructure.Configuration
+@inject ContextIndexOptions ProductOptions
+
+@* The ContextIndex Cloud (release switch ContextIndex:Commerce:Enabled, off by default: then nothing is rendered and no request is made).
+   The connection (device-flow link to an account, the licence e-mail, the account's licences), the cloud's remote switches, and the store of the
+   signed cloud catalog of exactly this version: free Personal licences (non-commercial confirmation with the licence terms, renewed automatically
+   while online), trials (the cloud's length) and the editions with their CHF/USD prices. Every change is audited (cloud.*). *@
+@if (ProductOptions.Commerce.Enabled)
+{
+    <Section Flush="true" data-testid="plugin-cloud" data-ui-id="admin.plugins.cloud" Id="plugin-cloud">
+        <TitleContent>@L["CloudTitle"]</TitleContent>
+        <Actions>
+            <Button Size="ControlSize.Small" Variant="ButtonVariant.Secondary" Icon="@Icons.Refresh" OnClick="CheckAsync" Disabled="busy"
+                    data-testid="plugin-cloud-check" data-ui-id="admin.plugins.cloud.check">@L["CloudCheck"]</Button>
+        </Actions>
+        <ChildContent>
+            <div class="ci-section-inset ci-stack" data-testid="plugin-cloud-connection" data-ui-id="admin.plugins.cloud.connection">
+                <p class="ci-help ci-m0">@L["CloudHint"]</p>
+                @if (overview is { } o)
+                {
+                    <div class="ci-cluster" data-testid="plugin-cloud-switches" data-ui-id="admin.plugins.cloud.switches">
+                        <StatusChip Kind="@(o.Linked ? StatusKind.Success : StatusKind.Disabled)" Label="@(o.Linked ? L["CloudLinked", o.AccountEmail ?? "–"] : L["CloudNotLinked"])"
+                                    data-testid="plugin-cloud-link-state" />
+                        @if (o.Status is { } status)
+                        {
+                            <Badge Tone="@(status.TrialsOpen ? Tone.Success : Tone.Neutral)" data-testid="plugin-cloud-trials-open">@L[status.TrialsOpen ? "CloudTrialsOpen" : "CloudTrialsClosed"]</Badge>
+                            <Badge Tone="@(status.SalesOpen ? Tone.Success : Tone.Neutral)" data-testid="plugin-cloud-sales-open">@L[status.SalesOpen ? "CloudSalesOpen" : "CloudSalesClosed"]</Badge>
+                        }
+                        @if (o.LastContactAt is { } contact)
+                        {
+                            <span class="ci-xs ci-muted">@L["CloudLastContact", o.CloudHost ?? "", Ui.Date(contact)]</span>
+                        }
+                    </div>
+                    @if (o.LastError is { } lastError && o.LastFailureAt is { } failedAt && (o.LastContactAt is null || failedAt > o.LastContactAt))
+                    {
+                        <Callout Tone="Tone.Warning" Dense="true" Icon="@Icons.Warning" data-testid="plugin-cloud-offline">@L["CloudOffline", Ui.Date(failedAt), lastError]</Callout>
+                    }
+                    @if (o.TokenUnreadable)
+                    {
+                        <Callout Tone="Tone.Error" Dense="true" data-testid="plugin-cloud-token-unreadable">@L["Svc_CloudTokenUnreadable"]</Callout>
+                    }
+                    @if (o.PendingLink is { } pending)
+                    {
+                        <Callout Tone="Tone.Info" Live="true" data-testid="plugin-cloud-pending" data-ui-id="admin.plugins.cloud.pending">
+                            <ChildContent>
+                                <span>@L["CloudPendingText", Ui.Date(pending.ExpiresAt)]</span>
+                                <span class="ci-mono ci-cloud-code" data-testid="plugin-cloud-user-code">@pending.UserCode</span>
+                                <a href="@(pending.VerificationUriComplete ?? pending.VerificationUri)" target="_blank" rel="noopener noreferrer"
+                                   data-testid="plugin-cloud-approve" data-ui-id="admin.plugins.cloud.pending.approve">@L["CloudApprove"]</a>
+                            </ChildContent>
+                            <Actions>
+                                <Button Size="ControlSize.Small" Variant="ButtonVariant.Ghost" OnClick="UnlinkAsync" Disabled="busy"
+                                        data-testid="plugin-cloud-cancel-link" data-ui-id="admin.plugins.cloud.pending.cancel">@L["Cancel"]</Button>
+                            </Actions>
+                        </Callout>
+                    }
+                    else if (o.Linked)
+                    {
+                        <p class="ci-small ci-m0" data-testid="plugin-cloud-account">@L["CloudLinkedText", o.InstanceName ?? "–", o.LinkedBy ?? "–", o.LinkedAt is { } at ? Ui.Date(at) : "–"]</p>
+                        <div class="ci-cluster">
+                            <Button Size="ControlSize.Small" Variant="ButtonVariant.Secondary" Icon="@Icons.Refresh" OnClick="SyncAsync" Disabled="busy"
+                                    data-testid="plugin-cloud-sync" data-ui-id="admin.plugins.cloud.sync">@L["CloudSyncLicenses"]</Button>
+                            <Button Size="ControlSize.Small" Variant="ButtonVariant.Ghost" Icon="@Icons.Unlock" OnClick="UnlinkAsync" Disabled="busy"
+                                    data-testid="plugin-cloud-unlink" data-ui-id="admin.plugins.cloud.unlink">@L["CloudUnlink"]</Button>
+                        </div>
+                        @if (o.LastLicenseSyncAt is { } synced)
+                        {
+                            <p class="ci-xs ci-muted ci-m0" data-testid="plugin-cloud-last-sync">@L["CloudLastSync", Ui.Date(synced), o.LastLicenseSyncResult ?? ""]</p>
+                        }
+                    }
+                    else if (o.LinkingAvailable)
+                    {
+                        <div>
+                            <Button Size="ControlSize.Small" Variant="ButtonVariant.Primary" Icon="@Icons.Link" OnClick="LinkAsync" Disabled="busy"
+                                    data-testid="plugin-cloud-link" data-ui-id="admin.plugins.cloud.link">@L["CloudLink"]</Button>
+                            <p class="ci-xs ci-muted">@L["CloudLinkHint"]</p>
+                        </div>
+                    }
+                    <div class="ci-cluster ci-cloud-email">
+                        <TextField @bind-Value="licenseEmail" Immediate="true" Type="email" Label="@L["CloudLicenseEmail"]" HelperText="@L["CloudLicenseEmailHint"]"
+                                   Id="plugin-cloud-license-email" MaxLength="254" Error="@ErrorFor("licenseEmail")" data-testid="plugin-cloud-license-email"
+                                   data-ui-id="admin.plugins.cloud.license-email" />
+                        <Button Size="ControlSize.Small" Variant="ButtonVariant.Secondary" OnClick="SaveSettingsAsync" Disabled="busy" data-testid="plugin-cloud-save-settings"
+                                data-ui-id="admin.plugins.cloud.save-settings">@L["Save"]</Button>
+                    </div>
+                    @if (ErrorFor("cloud") is { } cloudError)
+                    {
+                        <Callout Tone="Tone.Error" Dense="true" data-testid="plugin-cloud-error">@cloudError</Callout>
+                    }
+                    @foreach (var free in o.FreeLicenses)
+                    {
+                        <Callout Tone="@(free.LastError is not null || free.ConfirmationRequired || free.BecamePaid ? Tone.Warning : Tone.Info)" Dense="true" Icon="@Icons.Globe"
+                                 data-testid="plugin-cloud-free-license" data-plugin="@free.PluginId" data-ui-id="admin.plugins.cloud.free-license" data-ui-key="@free.PluginId">
+                            <ChildContent>
+                                <span>@L["CloudFreeLicenseState", free.PluginId, Ui.Date(free.ExpiresAt), free.RenewAfter is { } renew ? Ui.Date(renew) : "–"]</span>
+                                <span>@L["CloudFreeLicenseInternet", Math.Max(0, free.DaysLeft)]</span>
+                                @if (free.LastError is { } error && !free.ConfirmationRequired && !free.BecamePaid)
+                                {
+                                    <span data-testid="plugin-cloud-free-license-failed">@L["CloudFreeLicenseRenewalFailed", error, Math.Max(0, free.DaysLeft)]</span>
+                                }
+                                @if (free.BecamePaid)
+                                {
+                                    <span data-testid="plugin-cloud-became-paid">@L["Svc_CloudPluginBecamePaid", free.PluginId]</span>
+                                    @if (free.PromotionCode is { } promo) { <span>@L["CloudPromotionCode", promo]</span> }
+                                    @if (free.StoreUrl is { } store) { <a href="@store" target="_blank" rel="noopener noreferrer">@L["CloudStorePage"]</a> }
+                                }
+                                else if (free.ConfirmationRequired || free.ReconfirmSoon)
+                                {
+                                    <span data-testid="plugin-cloud-reconfirm">@L["CloudReconfirmText", free.ReconfirmAfter is { } again ? Ui.Date(again) : "–"]</span>
+                                }
+                            </ChildContent>
+                            <Actions>
+                                @if (!free.BecamePaid && (free.ConfirmationRequired || free.ReconfirmSoon))
+                                {
+                                    <Button Size="ControlSize.Small" Variant="ButtonVariant.Secondary" OnClick="() => OpenFreeLicense(free.PluginId, free.PluginId)" Disabled="busy"
+                                            data-testid="plugin-cloud-reconfirm-open" data-ui-id="admin.plugins.cloud.free-license.reconfirm">@L["CloudReconfirm"]</Button>
+                                }
+                            </Actions>
+                        </Callout>
+                    }
+                }
+            </div>
+            <div class="ci-section-inset ci-cluster" data-testid="plugin-cloud-store-head">
+                <h3 class="ci-m0">@L["CloudStoreTitle"] <Badge>@(store?.Plugins.Count ?? 0)</Badge></h3>
+                <Button Size="ControlSize.Small" Variant="ButtonVariant.Secondary" Icon="@Icons.Refresh" OnClick="RefreshStoreAsync" Disabled="busy"
+                        data-testid="plugin-cloud-store-refresh" data-ui-id="admin.plugins.cloud.store.refresh">@L["CloudStoreRefresh"]</Button>
+                @if (store?.Error is { } storeError)
+                {
+                    <Callout Tone="Tone.Warning" Dense="true" data-testid="plugin-cloud-store-error">@storeError</Callout>
+                }
+                else if (store?.FetchedAt is { } fetched && store.CatalogVersion is { } catalogVersion)
+                {
+                    <span class="ci-xs ci-muted">@L["CloudStoreVerified", catalogVersion, store.HostVersion, Ui.Date(fetched)]</span>
+                }
+            </div>
+            @if (store is { Plugins.Count: > 0 } current)
+            {
+                <DataTable Items="current.Plugins" Caption="@L["CloudStoreTitle"]" MinWidth="760px">
+                    <HeaderContent>
+                        <th scope="col">@L["Plugin"]</th>
+                        <th scope="col">@L["CloudStoreEditions"]</th>
+                        <th scope="col">@L["CloudStoreLicence"]</th>
+                        <th scope="col"><span class="visually-hidden">@L["Actions"]</span></th>
+                    </HeaderContent>
+                    <RowTemplate>
+                        <td data-testid="plugin-cloud-store-entry" data-plugin="@context.Id" data-ui-id="admin.plugins.cloud.store.entry" data-ui-key="@context.Id">
+                            <span class="ci-cell-title">@context.Name</span> <span class="ci-mono ci-xs">@context.Version</span>
+                            @if (context.Retired) { <Badge Tone="Tone.Warning" data-testid="plugin-cloud-retired">@L["CloudRetired"]</Badge> }
+                            @if (context.Audience == "business") { <Badge Tone="Tone.Neutral">@L["CloudBusinessOnly"]</Badge> }
+                            @if (context.Licensing == "device+users") { <Badge Tone="Tone.Neutral">@L["CloudPerUser"]</Badge> }
+                            <div class="ci-cell-sub">@context.Description</div>
+                            @if (context.Retired) { <div class="ci-xs ci-muted">@L["CloudRetiredText"]</div> }
+                        </td>
+                        <td class="ci-small" data-testid="plugin-cloud-prices">
+                            @if (context.PersonalAvailable)
+                            {
+                                <div><Badge Tone="Tone.Success">@L["CloudEditionPersonal"]</Badge> <span class="ci-xs ci-muted">@L["CloudEditionPersonalText"]</span></div>
+                            }
+                            @foreach (var price in context.Prices)
+                            {
+                                <div data-testid="plugin-cloud-price" data-edition="@price.Edition">
+                                    <Badge Tone="Tone.Info">@price.Edition</Badge>
+                                    <span class="ci-xs">@Amounts(price)</span>
+                                </div>
+                            }
+                        </td>
+                        <td class="ci-small" data-testid="plugin-cloud-licence">
+                            @if (context.LicenseState is { } state)
+                            {
+                                <span>@(context.LicenseEdition ?? "–")</span> <span class="ci-xs ci-muted">@L["PluginLicenseState_" + state]</span>
+                                @if (context.LicenseExpiresAt is { } until) { <div class="ci-xs ci-muted">@L["CloudLicenceUntil", Ui.Date(until)]</div> }
+                            }
+                            else
+                            {
+                                <span class="ci-xs ci-muted">@L["CloudNoLicence"]</span>
+                            }
+                        </td>
+                        <td class="ci-actions">
+                            @if (context.StoreUrl is { } storePage)
+                            {
+                                <a href="@storePage" target="_blank" rel="noopener noreferrer">@L["PluginCatalogDetails"]</a>
+                            }
+                            @if (context.PersonalAvailable)
+                            {
+                                <Button Size="ControlSize.Small" Variant="ButtonVariant.Secondary" OnClick="() => OpenFreeLicense(context.Id, context.Name)" Disabled="busy"
+                                        data-testid="plugin-cloud-free" data-ui-id="admin.plugins.cloud.store.free-license" data-ui-key="@context.Id">@L["CloudGetFree"]</Button>
+                            }
+                            @if (context.TrialAvailable)
+                            {
+                                <Button Size="ControlSize.Small" Variant="ButtonVariant.Secondary" OnClick="() => OpenTrial(context)" Disabled="busy"
+                                        data-testid="plugin-cloud-trial" data-ui-id="admin.plugins.cloud.store.trial" data-ui-key="@context.Id">@L["CloudStartTrial", context.TrialDays ?? 0]</Button>
+                            }
+                        </td>
+                    </RowTemplate>
+                </DataTable>
+            }
+        </ChildContent>
+    </Section>
+
+    <Dialog @bind-Open="freeOpen" Title="@L["CloudFreeTitle", freeName ?? ""]" Size="DialogSize.Medium" Icon="@Icons.Key" TestId="plugin-cloud-free-dialog">
+        <ChildContent>
+            <div class="ci-stack" data-ui-id="admin.plugins.cloud.free-license.dialog">
+                <p class="ci-small ci-m0">@L["CloudFreeText"]</p>
+                <Callout Tone="Tone.Info" Dense="true" Icon="@Icons.Globe" data-testid="plugin-cloud-free-internet">@L["CloudFreeInternet"]</Callout>
+                @if (terms is { } t)
+                {
+                    <p class="ci-small ci-m0" data-testid="plugin-cloud-terms">
+                        @if (t.Url is { } termsUrl)
+                        {
+                            <a href="@termsUrl" target="_blank" rel="noopener noreferrer" data-ui-id="admin.plugins.cloud.free-license.terms">@L["CloudTermsLink", t.Title ?? "", t.Version]</a>
+                        }
+                        else
+                        {
+                            <span>@L["CloudTermsLink", t.Title ?? "", t.Version]</span>
+                        }
+                    </p>
+                }
+                <Checkbox @bind-Value="nonCommercial" Label="@L["CloudNonCommercialConfirm", freeName ?? ""]" Disabled="@(terms is null)"
+                          data-testid="plugin-cloud-non-commercial" data-ui-id="admin.plugins.cloud.free-license.non-commercial" />
+                @foreach (var field in new[] { "nonCommercial", "termsVersion", "email", "pluginId", "licenseEmail", "cloud", "license" })
+                {
+                    @if (ErrorFor(field) is { } error) { <Callout Tone="Tone.Error" Dense="true" data-testid="plugin-cloud-free-error">@error</Callout> }
+                }
+            </div>
+        </ChildContent>
+        <Footer>
+            <Button Variant="ButtonVariant.Secondary" OnClick="() => freeOpen = false" data-ui-id="admin.plugins.cloud.free-license.cancel">@L["Cancel"]</Button>
+            <Button Variant="ButtonVariant.Primary" Icon="@Icons.Key" Loading="busy" Disabled="@(!nonCommercial || terms is null)" OnClick="RequestFreeAsync"
+                    data-testid="plugin-cloud-free-confirm" data-ui-id="admin.plugins.cloud.free-license.confirm">@L["CloudGetFree"]</Button>
+        </Footer>
+    </Dialog>
+
+    <Dialog @bind-Open="trialOpen" Title="@L["CloudTrialTitle", trialItem?.Name ?? ""]" Size="DialogSize.Medium" Icon="@Icons.Play" TestId="plugin-cloud-trial-dialog">
+        <ChildContent>
+            <div class="ci-stack" data-ui-id="admin.plugins.cloud.trial.dialog">
+                <p class="ci-small ci-m0">@L["CloudTrialText", trialItem?.TrialDays ?? 0]</p>
+                <p class="ci-xs ci-muted ci-m0">@L["CloudTrialHardware"]</p>
+                @if (overview?.Linked != true)
+                {
+                    <TextField @bind-Value="trialEmail" Immediate="true" Type="email" Label="@L["CloudTrialEmail"]" Id="plugin-cloud-trial-email" MaxLength="254"
+                               Error="@ErrorFor("email")" data-testid="plugin-cloud-trial-email" data-ui-id="admin.plugins.cloud.trial.email" />
+                }
+                @foreach (var field in new[] { "pluginId", "licenseEmail", "cloud", "license" })
+                {
+                    @if (ErrorFor(field) is { } error) { <Callout Tone="Tone.Error" Dense="true" data-testid="plugin-cloud-trial-error">@error</Callout> }
+                }
+            </div>
+        </ChildContent>
+        <Footer>
+            <Button Variant="ButtonVariant.Secondary" OnClick="() => trialOpen = false" data-ui-id="admin.plugins.cloud.trial.cancel">@L["Cancel"]</Button>
+            <Button Variant="ButtonVariant.Primary" Icon="@Icons.Play" Loading="busy" OnClick="StartTrialAsync" data-testid="plugin-cloud-trial-confirm"
+                    data-ui-id="admin.plugins.cloud.trial.confirm">@L["CloudStartTrial", trialItem?.TrialDays ?? 0]</Button>
+        </Footer>
+    </Dialog>
+}
+
+@code {
+    /// <summary>Raised after a licence was installed (the page reloads its plugins and licences).</summary>
+    [Parameter] public EventCallback OnChanged { get; set; }
+
+    private CloudOverview? overview;
+    private CloudStore? store;
+    private CloudTerms? terms;
+    private CloudStoreItem? trialItem;
+    private string? licenseEmail, freePlugin, freeName, trialEmail;
+    private bool busy, freeOpen, trialOpen, nonCommercial, polling, disposed;
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (!ProductOptions.Commerce.Enabled) return;
+        await LoadAsync(refresh: false);
+    }
+
+    private async Task LoadAsync(bool refresh)
+    {
+        await TryAsync(async () =>
+        {
+            overview = await QueryAdminAsync((sp, scope, ct) => sp.Get<CloudService>().GetAsync(scope, refresh, ct));
+            store = await QueryAdminAsync((sp, scope, ct) => sp.Get<CloudService>().GetStoreAsync(scope, ct));
+        });
+        licenseEmail = overview?.LicenseEmail;
+        if (overview?.PendingLink is not null && !polling) _ = PollLoopAsync();
+    }
+
+    private async Task CheckAsync()
+    {
+        busy = true;
+        FieldErrors.Clear();
+        await LoadAsync(refresh: true);
+        busy = false;
+    }
+
+    private async Task LinkAsync()
+    {
+        busy = true;
+        FieldErrors.Clear();
+        if (await TryAsync(async () => overview = await QueryAdminAsync((sp, scope, ct) => sp.Get<CloudService>().StartLinkAsync(scope, ct))) && overview?.PendingLink is not null)
+            _ = PollLoopAsync();
+        busy = false;
+    }
+
+    /// <summary>Polls the device flow at the cloud's interval until the link is approved, refused or expired (or the page is left).</summary>
+    private async Task PollLoopAsync()
+    {
+        polling = true;
+        try
+        {
+            while (!disposed && overview?.PendingLink is { } pending)
+            {
+                await Task.Delay(TimeSpan.FromSeconds(Math.Clamp(pending.Interval, 1, 60)), Aborted);
+                if (disposed) break;
+                var linked = false;
+                await InvokeAsync(async () =>
+                {
+                    if (await TryAsync(async () => overview = await QueryAdminAsync((sp, scope, ct) => sp.Get<CloudService>().PollLinkAsync(scope, ct))))
+                    {
+                        linked = overview?.Linked == true;
+                    }
+                    else
+                    {
+                        overview = await QueryAdminAsync((sp, scope, ct) => sp.Get<CloudService>().GetAsync(scope, false, ct));
+                    }
+                    StateHasChanged();
+                });
+                if (linked)
+                {
+                    await InvokeAsync(async () =>
+                    {
+                        Toast.Success(L["CloudLinkedToast", overview?.AccountEmail ?? ""]);
+                        await LoadAsync(refresh: false);
+                        await OnChanged.InvokeAsync();
+                        StateHasChanged();
+                    });
+                }
+            }
+        }
+        catch (OperationCanceledException)
+        {
+        }
+        finally
+        {
+            polling = false;
+        }
+    }
+
+    private async Task UnlinkAsync()
+    {
+        busy = true;
+        FieldErrors.Clear();
+        if (await TryAsync(async () => overview = await QueryAdminAsync((sp, scope, ct) => sp.Get<CloudService>().UnlinkAsync(scope, ct)), L["CloudUnlinkedToast"]))
+            await LoadAsync(refresh: false);
+        busy = false;
+    }
+
+    private async Task SaveSettingsAsync()
+    {
+        busy = true;
+        FieldErrors.Clear();
+        var request = new CloudSettingsRequest(licenseEmail);
+        await TryAsync(async () => overview = await QueryAdminAsync((sp, scope, ct) => sp.Get<CloudService>().SetSettingsAsync(scope, request, ct)), L["CloudSettingsSaved"]);
+        busy = false;
+    }
+
+    private async Task SyncAsync()
+    {
+        busy = true;
+        FieldErrors.Clear();
+        CloudLicenseSync? result = null;
+        if (await TryAsync(async () => result = await QueryAdminAsync((sp, scope, ct) => sp.Get<CloudService>().SyncLicensesAsync(scope, ct))))
+        {
+            Toast.Success(L["CloudSyncedToast", result!.Installed, result.Renewed, result.Unchanged, result.Failed]);
+            await LoadAsync(refresh: false);
+            await OnChanged.InvokeAsync();
+        }
+        busy = false;
+    }
+
+    private async Task RefreshStoreAsync()
+    {
+        busy = true;
+        FieldErrors.Clear();
+        await TryAsync(async () => store = await QueryAdminAsync((sp, scope, ct) => sp.Get<CloudService>().RefreshCatalogAsync(scope, ct)));
+        busy = false;
+    }
+
+    private async Task OpenFreeLicense(string pluginId, string name)
+    {
+        FieldErrors.Clear();
+        freePlugin = pluginId;
+        freeName = name;
+        nonCommercial = false;
+        terms = null;
+        freeOpen = true;
+        await TryAsync(async () => terms = await QueryAdminAsync((sp, scope, ct) => sp.Get<CloudService>().GetTermsAsync(scope, ct)));
+    }
+
+    private async Task RequestFreeAsync()
+    {
+        if (freePlugin is not { } pluginId || terms is not { } shown) return;
+        busy = true;
+        FieldErrors.Clear();
+        var request = new CloudFreeLicenseRequest(nonCommercial, shown.Version);
+        CloudLicenseResult? result = null;
+        if (await TryAsync(async () => result = await QueryAdminAsync((sp, scope, ct) => sp.Get<CloudService>().RequestFreeLicenseAsync(scope, pluginId, request, ct))))
+        {
+            freeOpen = false;
+            Toast.Success(L["CloudFreeIssuedToast", freeName ?? pluginId, result!.ExpiresAt is { } until ? Ui.Date(until) : "–"]);
+            await LoadAsync(refresh: false);
+            await OnChanged.InvokeAsync();
+        }
+        else if (FieldErrors.ContainsKey("termsVersion"))
+        {
+            // The terms changed: show the new version; the administrator confirms again.
+            nonCommercial = false;
+            await TryAsync(async () => terms = await QueryAdminAsync((sp, scope, ct) => sp.Get<CloudService>().GetTermsAsync(scope, ct)));
+        }
+        busy = false;
+    }
+
+    private void OpenTrial(CloudStoreItem item)
+    {
+        FieldErrors.Clear();
+        trialItem = item;
+        trialEmail = overview?.LicenseEmail;
+        trialOpen = true;
+    }
+
+    private async Task StartTrialAsync()
+    {
+        if (trialItem is not { } item) return;
+        busy = true;
+        FieldErrors.Clear();
+        var request = new CloudTrialRequest(string.IsNullOrWhiteSpace(trialEmail) ? null : trialEmail);
+        CloudLicenseResult? result = null;
+        if (await TryAsync(async () => result = await QueryAdminAsync((sp, scope, ct) => sp.Get<CloudService>().StartTrialAsync(scope, item.Id, request, ct))))
+        {
+            trialOpen = false;
+            Toast.Success(L["CloudTrialStartedToast", item.Name, result!.ExpiresAt is { } until ? Ui.Date(until) : "–"]);
+            await LoadAsync(refresh: false);
+            await OnChanged.InvokeAsync();
+        }
+        busy = false;
+    }
+
+    /// <summary>The amounts of an edition in CHF and USD (smallest unit → two decimals), per interval.</summary>
+    private string Amounts(CloudStorePrice price)
+    {
+        var parts = price.Amounts.OrderBy(a => a.Key == "chf" ? 0 : a.Key == "usd" ? 1 : 2).ThenBy(a => a.Key, StringComparer.Ordinal)
+            .Select(a => $"{a.Key.ToUpperInvariant()} {(a.Value / 100m).ToString("0.00", CultureInfo.InvariantCulture)}");
+        var text = string.Join(" · ", parts);
+        return price.Interval is { Length: > 0 } interval ? L["CloudPricePer", text, interval] : text;
+    }
+
+    protected override void OnDispose() => disposed = true;
+}

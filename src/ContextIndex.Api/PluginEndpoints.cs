@@ -284,6 +284,8 @@ public static class PluginEndpoints
             .Produces<PluginLicenseSettings>();
         // The generic extension points of plugin API 1.3, the plugin catalog, the feature map and the branding assets.
         app.MapExtensionPoints();
+        // The ContextIndex Cloud client (release switch ContextIndex:Commerce:Enabled, off by default).
+        app.MapCloud();
         return app;
     }
 

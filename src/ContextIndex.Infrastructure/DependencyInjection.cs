@@ -92,12 +92,32 @@ public static class DependencyInjection
         services.AddScoped<PluginTrustStore>();
         services.AddScoped<PluginLicenseService>();
         services.AddSingleton<InstallationKey>();
-        services.AddScoped<ILicenseAccountProvider, LocalLicenseAccountProvider>();
+        services.AddScoped<LocalLicenseAccountProvider>();
+        services.AddScoped<ILicenseAccountProvider, Cloud.CloudLicenseAccountProvider>();
         services.AddSingleton<ILicenseMachine, LocalLicenseMachine>();
         services.AddSingleton<LicenseServiceClient>();
         // The license service client sets its own time limit per attempt; HTTPS redirects are not followed (contract: docs/LICENSE-SERVICE.md).
         services.AddHttpClient(LicenseServiceClient.HttpClientName, c => c.Timeout = Timeout.InfiniteTimeSpan)
             .ConfigurePrimaryHttpMessageHandler(() => new SocketsHttpHandler { AllowAutoRedirect = false, PooledConnectionLifetime = TimeSpan.FromMinutes(5) });
+        // The ContextIndex Cloud client (release switch ContextIndex:Commerce:Enabled, off by default): linking, signed catalog, free licences,
+        // trials, automatic licence install and renewal. The first contact after being offline sends the pending usage statistics (if enabled).
+        services.AddSingleton<Cloud.CloudStateStore>();
+        services.AddSingleton(sp =>
+        {
+            var connectivity = new Cloud.CloudConnectivity(sp.GetService<TimeProvider>());
+            connectivity.Reconnected += reason =>
+            {
+                sp.GetService<ContextIndex.Core.Usage.FeatureUsageCounters>()?.Count(ContextIndex.Core.Usage.FeatureUsageKeys.Feature, "commerce.reconnected");
+                if (sp.GetService<UsageStatistics.UsageStatisticsService>() is { } statistics)
+                    _ = Task.Run(() => statistics.SendOnReconnectAsync("ContextIndex Cloud reachable again " + reason, CancellationToken.None));
+            };
+            return connectivity;
+        });
+        services.AddSingleton<Cloud.CloudClient>();
+        services.AddHttpClient(Cloud.CloudClient.HttpClientName, c => c.Timeout = Timeout.InfiniteTimeSpan)
+            .ConfigurePrimaryHttpMessageHandler(() => new SocketsHttpHandler { AllowAutoRedirect = false, PooledConnectionLifetime = TimeSpan.FromMinutes(5) });
+        services.AddScoped<Cloud.CloudService>();
+        if (host == ContextIndexHostKind.Web && options.Commerce.Enabled) services.AddHostedService<Cloud.CloudBackgroundService>();
         services.AddSingleton<PluginLicenseMonitor>();
         if (host == ContextIndexHostKind.Web) services.AddHostedService(sp => sp.GetRequiredService<PluginLicenseMonitor>());
         services.AddScoped<PluginPackageInstaller>();

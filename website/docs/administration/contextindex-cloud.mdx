@@ -1,0 +1,164 @@
+---
+unlisted: true
+title: "ContextIndex Cloud"
+description: "Link the server to a ContextIndex Cloud account, the cloud store of this version, the free licence that free plugins get automatically, the automatic install and renewal of licences with grace, and what happens offline."
+---
+{/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
+{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+
+import Screenshot from '@site/src/components/Screenshot';
+
+The **ContextIndex Cloud** issues the licences of the plugins of ContextIndex, for example the free licences of free plugins. Under **Administration → Plugins → ContextIndex Cloud** an administrator links the server to a
+cloud account, sees the **cloud store** of exactly this ContextIndex version and gets licences; the server installs and renews them
+automatically.
+
+:::note[Store and offline installations]
+The beta connects to the production store at `https://account.contextindex.ch` by default. Its free plugins (Dark Mode and the NVIDIA, AMD and Intel acceleration plugins) get their free licence automatically when you install them; see [Free-plugin licences](#free-plugin-licences).
+
+For an air-gapped installation, set `ContextIndex:Commerce:Enabled` to `false` (environment variable `ContextIndex__Commerce__Enabled=false`) and restart the server. This hides the cloud store and stops requests to ContextIndex Cloud. The cloud overview reports `enabled=false`. Store operations return HTTP `409`.
+:::
+
+## Linking the server to an account
+
+As an administrator, open the user menu and select <span class="ci-ui" data-key="CloudTitle">ContextIndex Cloud</span> to go directly to the account section in the plugin store. The menu shows whether linking is pending, the server is unlinked, or it is linked to the displayed e-mail address.
+
+<Screenshot name="interface/user-menu-cloud" pending alt="The user menu shows the e-mail address of the linked cloud account" />
+
+1. Select <span class="ci-ui" data-key="CloudLink">Link to an account</span>. The server asks the cloud for a code (device authorization, RFC 8628).
+2. Open the approval page, sign in with the code sent to your e-mail, check the code and the server name, and approve.
+3. The page notices the approval within seconds. The server stores its **instance token encrypted** with the server's Data Protection keys
+   (never in clear text, never logged) and fetches the account's licences.
+
+While the link is pending, the section shows the code. <span class="ci-ui" data-key="CloudApprove">Open the approval page</span> opens the approval page with the code in a new tab; <span class="ci-ui" data-key="Cancel">Cancel</span> stops the linking.
+
+<Screenshot
+  name="plugins/cloud-pending"
+  pending
+  alt="A pending link: the code, the button to the approval page and Cancel"
+/>
+
+<span class="ci-ui" data-key="CloudUnlink">Unlink</span> removes the link (the cloud is told when it can be reached); installed licences stay. The <span class="ci-ui" data-key="CloudLicenseEmail">Licence e-mail</span> field names the account of
+this installation that seats are activated for (empty: the administrator who acts).
+
+Once the server is linked, the section shows the account, who linked the server and when. <span class="ci-ui" data-key="CloudSyncLicenses">Check licences now</span> fetches the account's licences, installs new and renewed ones and activates their seats; <span class="ci-ui" data-key="CloudCheck">Check</span> asks the cloud for its status and reloads the section.
+
+From the CLI: `contextindex cloud link --wait`, `contextindex cloud show`, `contextindex cloud unlink`.
+
+## The cloud store
+
+<span class="ci-ui" data-key="CloudStoreRefresh">Check the catalog</span> downloads the signed catalog of **exactly this ContextIndex version**
+(`/catalog/v1/hosts/<version>/index.json`) and verifies its signature with the cloud's **licence key** (`ContextIndex:Commerce:LicenseKeys`),
+not with the plugin-package publisher keys. A catalog that does not verify is not shown; the last verified one stays. Each plugin shows
+whether a free licence is offered and the licence installed here.
+
+**Download** installs the plugin's package for exactly this ContextIndex version: the server opens a download session with the linked
+account (`POST <CloudUrl>/api/v1/downloads/sessions`, with the exact version in the `ContextIndex-Version` header), downloads the parts directly from
+the storage links (HTTPS only), checks each part's size and SHA-256 against the session **and** the signed catalog, and installs the package
+like an upload: the publisher signature is verified and the plugin runs only after you approve it (`cloud.package.installed`). A damaged
+download or a missing licence (`not-entitled`) is refused with its reason; nothing is installed.
+
+### Plugins that are not compatible {#not-compatible}
+
+First-party plugins are released with every ContextIndex version under that same version, and the store offers the package released with this version. Whether a plugin can be used is decided by its real compatibility (see [Plugins](./plugins#version-lockstep)). A plugin that cannot be used here is **still listed** with the label **Not compatible** and the reason:
+
+- **Plugin API:** the plugin needs a plugin API this ContextIndex does not offer ("This plugin is not compatible: your ContextIndex version is 2.0.0 with plugin API 1.6, the plugin requires plugin API 1.7. …");
+- **Blocked by the signed catalog:** the version was revoked or withdrawn, or it is older than the minimum version ("This plugin version is blocked: version 1.9.0 of the plugin is older than the minimum version 1.9.5 (a security fix). Update the plugin to version 1.9.5 or later.");
+- **operating system**, **processor architecture** or **hardware**: the reason and what to do.
+
+A compatible first-party plugin shows <span class="ci-ui" data-key="PluginCompatTested">Compatible and tested with this version</span> or <span class="ci-ui" data-key="PluginCompatUntested">Compatible, not tested with this version — update recommended</span> (it runs; an update is recommended).
+
+**Download** and **Get the free licence** open a dialog with this reason, your ContextIndex version, the required version and the
+matching version when one exists, **before** anything is downloaded or licensed. Download and free licence stay blocked; the HTTP API and
+the CLI refuse them with the same reason (`compatibility.message` in the store, the error of `cloud install` and `cloud free-license`). Each refusal is audited (`plugin.compatibility.blocked`).
+
+### After a ContextIndex update {#after-an-update}
+
+An update of ContextIndex does not force a plugin update: the installed first-party plugins keep running while the plugin API they need is present. Those not tested with the new version are shown on their card and in the section **Plugins for this ContextIndex version** (see [Plugins](./plugins#version-lockstep)), which offers the version released with it. You keep them running with <span class="ci-ui" data-key="PluginCompatAcknowledge">Keep running untested</span> (`plugin.compatibility.untested-acknowledged`), or download the offered versions after you confirm **I agree to download these packages from the ContextIndex Cloud** (`plugin.host-version.updated`, one `cloud.package.installed` per package); the installed version keeps running until you approve the new one. Licences do not depend on the version: the offered version needs no new licence.
+
+## Free-plugin licences {#free-plugin-licences}
+
+Every free plugin gets a free-plugin licence, for **commercial and non-commercial use**, without any confirmation: ContextIndex requests it automatically on install (and, for free plugins installed earlier, on the next start while online), activates its seat and renews it while the server is online and the plugin is free. It runs **14 days** and, once activated, also works offline until it expires plus the **7 days** of the grace period. Without a valid licence a free plugin is loaded but inactive; see [Free plugins and their free licence](./plugins#free-licence).
+
+The store shows a free plugin as <span class="ci-ui" data-key="PluginCatalogFree">Free</span>, and its licence is requested when it is installed. Before the install, the dialog shows the [free-plugin terms](./plugins#free-plugin-terms) with a link to the licence terms that the ContextIndex Cloud has published (<span class="ci-ui" data-key="FreePluginLicenceTermsLink">Licence terms (version …)</span>); when none are published, the text is shown without the link.
+
+<Screenshot
+  name="plugins/cloud-install-free-terms"
+  pending
+  alt="Downloading a free plugin: the free-plugin terms with the link to the published licence terms, and the confirmation"
+/>
+
+## Automatic install and renewal
+
+When the server is linked, it fetches the account's licences **daily** (and every hour while a licence is in its last 7 days or in its grace
+period): new licences are installed, renewals replace the older licence of the same plugin **without reinstalling the plugin**, and
+the seats are activated online (one seat per plugin per device). **Check licences now** does the same at once.
+
+A licence keeps working for **7 days of grace** after its end while the renewal is fetched. If no renewal comes, the plugin stops after the
+grace period, also offline. Turning the system clock back does not help: the server compares
+with the newest time it recorded and reports **tampering suspected**.
+
+## Downloads
+
+While the server is linked, the <span class="ci-ui" data-key="CloudDownloadsTitle">Downloads</span> part of the section downloads what the
+account's licences include: the **plugin package of exactly this ContextIndex version**, **index bundles**, **models** and other files.
+
+Each download shows its state and progress. A completed plugin package can be installed with
+<span class="ci-ui" data-key="CloudDownloadInstall">Install</span> (the same signature, policy and licence checks as an upload).
+
+<Screenshot
+  name="plugins/cloud-artifacts"
+  pending
+  alt="The downloads of a plugin: kind, version and size, with Download"
+  marks={[
+    {n: 1, region: 'files'},
+    {n: 2, region: 'download'},
+  ]}
+/>
+
+1. The **Downloads** button of a store plugin lists its files with kind, version and size.
+2. **Download** starts the download in the background.
+
+How a download works:
+
+- Each download is a **session** in the cloud. A repeated request with the same session key is the same session.
+- The parts come **directly from the storage** (never through the cloud's API), each verified with its **SHA-256**; a part that does not
+  match is downloaded again.
+- A dropped connection or a restart leaves the download
+  <span class="ci-ui" data-key="CloudDownloadStatus_interrupted">Interrupted: resumes while online</span>: the next check continues it with
+  HTTP Range requests where it stopped.
+- Expired links are renewed for 72 hours; after that the session expires and a new download starts a new session.
+
+From the CLI: `contextindex cloud artifacts <plugin-id>`, `cloud downloads`, `cloud download <artifact-id>`,
+`cloud download-cancel <id>`, `cloud download-install <id>`.
+
+## New plugins in the store
+
+Once a day the server asks the cloud for plugins published since the last check and announces each one with the notification
+<span class="ci-ui" data-key="NtfType_plugin_new">New plugin in the store</span> (`plugin.new`; administrators, in-app by default). Turn it
+on or off and choose its channels in the [notification settings](./notifications) like every other type; it is listed there only while the
+release switch is on.
+
+## Usage statistics on reconnect
+
+When the server reaches the cloud again after being offline (for example a free-licence renewal after a month without internet), it also
+sends the pending [anonymous usage statistics](./usage-statistics) at once - **only if usage statistics are turned on**.
+
+## API and CLI
+
+| Action | API | CLI |
+|---|---|---|
+| Connection and switches | `GET /api/v1/admin/cloud` | `cloud show` |
+| Link, poll, unlink | `POST /api/v1/admin/cloud/link`, `POST /api/v1/admin/cloud/link/poll`, `DELETE /api/v1/admin/cloud/link` | `cloud link`, `cloud link-poll`, `cloud unlink` |
+| Licence e-mail | `PUT /api/v1/admin/cloud/settings` | `cloud settings` |
+| Store | `GET /api/v1/admin/cloud/store`, `POST /api/v1/admin/cloud/store/refresh` | `cloud store`, `cloud store-refresh` |
+| Free licence | `GET /api/v1/admin/cloud/terms`, `POST /api/v1/admin/cloud/store/{pluginId}/free-license` | `cloud terms`, `cloud free-license` |
+| Free-plugin licence (requested automatically) | `POST /api/v1/admin/cloud/free-plugin-licenses/{pluginId}` | `cloud free-plugin-license` |
+| Download and install (this exact version) | `POST /api/v1/admin/cloud/store/{pluginId}/install` | `cloud install` |
+| Matching versions after an update | `GET /api/v1/admin/plugins/host-version`, `POST /api/v1/admin/plugins/host-version/update` | `plugins host-version`, `plugins host-version-update --consent` |
+| Account licences | `POST /api/v1/admin/cloud/licenses/sync` | `cloud licenses-sync` |
+| Seats | `GET /api/v1/admin/cloud/licenses/{pluginId}/seats` | `cloud seats` |
+| Downloads | `GET /api/v1/admin/cloud/artifacts`, `GET /api/v1/admin/cloud/downloads`, `POST /api/v1/admin/cloud/downloads`, `DELETE /api/v1/admin/cloud/downloads/{id}`, `POST /api/v1/admin/cloud/downloads/{id}/install` | `cloud artifacts`, `cloud downloads`, `cloud download`, `cloud download-cancel`, `cloud download-install` |
+
+Every change is recorded in the [audit log](./security-and-audit) (`cloud.*`, `plugin.compatibility.blocked`, `plugin.host-version.updated`).

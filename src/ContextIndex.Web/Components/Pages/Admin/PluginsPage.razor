@@ -265,6 +265,7 @@
     <PluginAccelerationSection @key="@("acceleration-" + extensionSelections)" />
     <PluginVectorSpacesSection @key="@("vector-spaces-" + extensionSelections)" />
     <PluginCompositionsSection @key="@("compositions-" + extensionSelections)" />
+    <PluginCloudSection OnChanged="LoadAsync" />
     <PluginCatalogSection Highlight="@Plugin" OnInstalled="LoadAsync" />
 
     <div class="ci-page-grid">
