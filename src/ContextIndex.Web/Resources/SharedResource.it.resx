@@ -6567,4 +6567,85 @@
   <data name="Svc_NpuProviderUnknown" xml:space="preserve"><value>Il catalogo Windows ML non offre alcun provider di esecuzione NPU «{0}» per questo computer.</value></data>
   <data name="Svc_SettingsModelLimitInvalid" xml:space="preserve"><value>«{0}» non è un'impostazione di modello valida (tipo embedding o chat, un id di modello, chiavi di dispositivo cpu, pci:..., uuid:... o name:... una volta ciascuna), oppure il modello è elencato due volte.</value></data>
   <data name="Svc_SettingsTooManyModelLimits" xml:space="preserve"><value>Al massimo {0} modelli con impostazioni hardware personalizzate.</value></data>
+  <data name="AccelerationAcceptLicenses" xml:space="preserve"><value>Accetto le condizioni di licenza elencate sopra</value></data>
+  <data name="AccelerationAuto" xml:space="preserve"><value>Automatico (il primo pacchetto che può usarla)</value></data>
+  <data name="AccelerationBuiltIn" xml:space="preserve"><value>Integrato ({0})</value></data>
+  <data name="AccelerationComponent" xml:space="preserve"><value>Componente</value></data>
+  <data name="AccelerationComponents" xml:space="preserve"><value>Componenti</value></data>
+  <data name="AccelerationCpu" xml:space="preserve"><value>il processore</value></data>
+  <data name="AccelerationDevice" xml:space="preserve"><value>GPU</value></data>
+  <data name="AccelerationDevices" xml:space="preserve"><value>GPU</value></data>
+  <data name="AccelerationHint" xml:space="preserve"><value>I pacchetti di accelerazione aggiungono provider di esecuzione GPU per i modelli di embedding locali (NVIDIA CUDA e TensorRT for RTX, AMD MIGraphX, Intel OpenVINO). Più pacchetti funzionano insieme; scegli il provider per ogni GPU. Ogni provider viene eseguito nell'ONNX Runtime {0} di ContextIndex; senza un pacchetto, o quando non può essere usato, si usa {1}.</value></data>
+  <data name="AccelerationInEffect" xml:space="preserve"><value>In uso</value></data>
+  <data name="AccelerationInstall" xml:space="preserve"><value>Installa</value></data>
+  <data name="AccelerationInstallStarted" xml:space="preserve"><value>Installazione di {0} in background.</value></data>
+  <data name="AccelerationInstallText" xml:space="preserve"><value>{1} scarica {0} ({2}) dal produttore nella directory dei dati e verifica ogni file (SHA-256). Nulla viene installato a livello di sistema.</value></data>
+  <data name="AccelerationInstallTitle" xml:space="preserve"><value>Installa {0}</value></data>
+  <data name="AccelerationInstallWindowsMl" xml:space="preserve"><value>{1} installa {0} tramite il catalogo Windows ML (un pacchetto certificato da Microsoft, scaricato tramite il Microsoft Store).</value></data>
+  <data name="AccelerationNoPack" xml:space="preserve"><value>Nessun pacchetto di accelerazione è selezionato. Installa un pacchetto dal catalogo dei plugin, approvalo e selezionalo in Punti di estensione (accelerazione hardware).</value></data>
+  <data name="AccelerationOpenCatalog" xml:space="preserve"><value>Apri il catalogo</value></data>
+  <data name="AccelerationProvider" xml:space="preserve"><value>Provider di esecuzione</value></data>
+  <data name="AccelerationRefresh" xml:space="preserve"><value>Rileva di nuovo</value></data>
+  <data name="AccelerationSaved" xml:space="preserve"><value>Provider di esecuzione salvato.</value></data>
+  <data name="AccelerationSource_built-in" xml:space="preserve"><value>Integrato</value></data>
+  <data name="AccelerationSource_configured" xml:space="preserve"><value>Libreria configurata</value></data>
+  <data name="AccelerationSource_container" xml:space="preserve"><value>Immagine del container</value></data>
+  <data name="AccelerationSource_download" xml:space="preserve"><value>Scaricato dal produttore</value></data>
+  <data name="AccelerationSource_windows-ml" xml:space="preserve"><value>Catalogo Windows ML</value></data>
+  <data name="AccelerationState" xml:space="preserve"><value>Stato</value></data>
+  <data name="AccelerationState_failed" xml:space="preserve"><value>Non riuscito</value></data>
+  <data name="AccelerationState_installed" xml:space="preserve"><value>Installato</value></data>
+  <data name="AccelerationState_not-installed" xml:space="preserve"><value>Non installato</value></data>
+  <data name="AccelerationState_ready" xml:space="preserve"><value>Pronto</value></data>
+  <data name="AccelerationState_unavailable" xml:space="preserve"><value>Non disponibile</value></data>
+  <data name="AccelerationTitle" xml:space="preserve"><value>Accelerazione GPU</value></data>
+  <data name="DevicePoolActive" xml:space="preserve"><value>{0} ({1}) esegue la fase di embedding contemporaneamente sui dispositivi selezionati.</value></data>
+  <data name="DevicePoolAllDevices" xml:space="preserve"><value>Usa tutti i dispositivi idonei</value></data>
+  <data name="DevicePoolAllDevicesHint" xml:space="preserve"><value>Ogni dispositivo che può eseguire il modello e produce gli stessi vettori; vengono usati anche i dispositivi aggiunti in seguito. Disattiva per scegliere i dispositivi.</value></data>
+  <data name="DevicePoolChooseOne" xml:space="preserve"><value>Scegli almeno un dispositivo.</value></data>
+  <data name="DevicePoolDevices" xml:space="preserve"><value>Dispositivi per l'embedding parallelo</value></data>
+  <data name="DevicePoolHint" xml:space="preserve"><value>La fase di embedding di un'esecuzione di indicizzazione può usare più dispositivi contemporaneamente: la CPU, ogni GPU e una NPU preparata. Il pianificatore con pool di dispositivi di un plugin indexing-engine misura ogni dispositivo e gli invia tutto il lavoro che può gestire entro il suo limite hardware. Un dispositivo i cui vettori differiscono da quelli dello spazio vettoriale non viene mai usato per esso.</value></data>
+  <data name="DevicePoolIntegrated" xml:space="preserve"><value>Integrato</value></data>
+  <data name="DevicePoolKindCpu" xml:space="preserve"><value>CPU</value></data>
+  <data name="DevicePoolKindGpu" xml:space="preserve"><value>GPU</value></data>
+  <data name="DevicePoolKindNpu" xml:space="preserve"><value>NPU</value></data>
+  <data name="DevicePoolLastRun_failed" xml:space="preserve"><value>Non riuscito nell'ultima esecuzione</value></data>
+  <data name="DevicePoolLastRun_paused" xml:space="preserve"><value>In pausa nell'ultima esecuzione</value></data>
+  <data name="DevicePoolLastRun_refused" xml:space="preserve"><value>Non usato nell'ultima esecuzione</value></data>
+  <data name="DevicePoolMeasured" xml:space="preserve"><value>Ultima esecuzione: {0} testi/s, {1} % dei testi ({2})</value></data>
+  <data name="DevicePoolMinCosine" xml:space="preserve"><value>Coseno minimo rispetto al dispositivo dello spazio vettoriale: {0}</value></data>
+  <data name="DevicePoolNotMeasured" xml:space="preserve"><value>Non ancora misurato: la prima esecuzione con questo dispositivo lo misura.</value></data>
+  <data name="DevicePoolReference" xml:space="preserve"><value>Spazio vettoriale</value></data>
+  <data name="DevicePoolReferenceHint" xml:space="preserve"><value>Questo dispositivo ha creato lo spazio vettoriale: gli altri dispositivi vengono confrontati con esso.</value></data>
+  <data name="DevicePoolSaved" xml:space="preserve"><value>Dispositivi per l'embedding parallelo salvati.</value></data>
+  <data name="DevicePoolTitle" xml:space="preserve"><value>Embedding parallelo: dispositivi</value></data>
+  <data name="DevicePoolVectorsDiffer" xml:space="preserve"><value>Vettori diversi</value></data>
+  <data name="DevicePoolVectorsMatch" xml:space="preserve"><value>Stessi vettori</value></data>
+  <data name="FreePluginTermsAccept" xml:space="preserve"><value>Ho letto queste informazioni e voglio continuare</value></data>
+  <data name="FreePluginTermsAccepted" xml:space="preserve"><value>Condizioni per i plugin gratuiti accettate il {0} da {1} (versione {2})</value></data>
+  <data name="FreePluginTermsText" xml:space="preserve"><value>Oggi questo plugin è gratuito. In futuro potrebbe diventare a pagamento; scaricarlo ora non conferisce un diritto permanente di usarlo se diventa a pagamento.</value></data>
+  <data name="PluginCatalogCompatible" xml:space="preserve"><value>Compatibile</value></data>
+  <data name="PluginCatalogFree" xml:space="preserve"><value>Gratuito</value></data>
+  <data name="PluginCatalogHint" xml:space="preserve"><value>Disattivato per impostazione predefinita. Se attivo, ContextIndex scarica il catalogo dall'indirizzo sotto e lo mostra solo se firmato da un editore attendibile. Ogni plugin indica se è adatto a questo computer; un plugin con un download verificato può essere installato da qui e viene eseguito solo dopo che lo hai approvato.</value></data>
+  <data name="PluginCatalogInstall" xml:space="preserve"><value>Installa</value></data>
+  <data name="PluginCatalogInstallButton" xml:space="preserve"><value>Scarica e installa</value></data>
+  <data name="PluginCatalogInstallSize" xml:space="preserve"><value>Dimensione del download: {0}</value></data>
+  <data name="PluginCatalogInstallText" xml:space="preserve"><value>{0} {1} (editore: {2}) viene scaricato, verificato rispetto al catalogo firmato (SHA-256) e installato. Viene eseguito solo dopo che lo hai approvato.</value></data>
+  <data name="PluginCatalogInstallTitle" xml:space="preserve"><value>Installa {0}</value></data>
+  <data name="PluginCatalogInstalled" xml:space="preserve"><value>Installato: {0}</value></data>
+  <data name="PluginCatalogInstalledToast" xml:space="preserve"><value>{0} {1} è stato installato. Approvalo per attivarlo.</value></data>
+  <data name="PluginCatalogNotCompatible" xml:space="preserve"><value>Non compatibile</value></data>
+  <data name="PluginCatalogNotInstallable" xml:space="preserve"><value>Non installabile qui</value></data>
+  <data name="PluginCatalogPaid" xml:space="preserve"><value>A pagamento</value></data>
+  <data name="PluginCatalogThisComputer" xml:space="preserve"><value>Questo computer</value></data>
+  <data name="PluginCatalogUndeclared" xml:space="preserve"><value>Nessun requisito indicato</value></data>
+  <data name="PluginCatalogUpdate" xml:space="preserve"><value>Aggiorna</value></data>
+  <data name="PluginUploadInstallAccepted" xml:space="preserve"><value>Installa {0}</value></data>
+  <data name="PoolDeviceBusy" xml:space="preserve"><value>Quota di occupazione di {0}</value></data>
+  <data name="PoolDeviceFailed" xml:space="preserve"><value>Non riuscito, il suo lavoro è passato agli altri dispositivi: {0}</value></data>
+  <data name="PoolDevicePaused" xml:space="preserve"><value>In pausa, il suo lavoro è passato agli altri dispositivi: {0}</value></data>
+  <data name="PoolDeviceRate" xml:space="preserve"><value>{0} · {1} % dei testi</value></data>
+  <data name="PoolDeviceRefused" xml:space="preserve"><value>Non usato: {0}</value></data>
+  <data name="PoolDeviceSessions" xml:space="preserve"><value>Sessioni: {0}</value></data>
+  <data name="PoolDevices" xml:space="preserve"><value>Dispositivi di embedding</value></data>
 </root>

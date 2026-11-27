@@ -6567,4 +6567,85 @@
   <data name="Svc_NpuProviderUnknown" xml:space="preserve"><value>Windows ML kataloğu bu bilgisayar için '{0}' adlı bir NPU yürütme sağlayıcısı sunmuyor.</value></data>
   <data name="Svc_SettingsModelLimitInvalid" xml:space="preserve"><value>'{0}' geçerli bir model ayarı değil (tür embedding veya chat, bir model kimliği, cpu, pci:..., uuid:... veya name:... cihaz anahtarları her biri bir kez) ya da model iki kez listelenmiş.</value></data>
   <data name="Svc_SettingsTooManyModelLimits" xml:space="preserve"><value>Özel donanım ayarlarına sahip en fazla {0} model olabilir.</value></data>
+  <data name="AccelerationAcceptLicenses" xml:space="preserve"><value>Yukarıda listelenen lisans koşullarını kabul ediyorum</value></data>
+  <data name="AccelerationAuto" xml:space="preserve"><value>Otomatik (onu kullanabilen ilk paket)</value></data>
+  <data name="AccelerationBuiltIn" xml:space="preserve"><value>Yerleşik ({0})</value></data>
+  <data name="AccelerationComponent" xml:space="preserve"><value>Bileşen</value></data>
+  <data name="AccelerationComponents" xml:space="preserve"><value>Bileşenler</value></data>
+  <data name="AccelerationCpu" xml:space="preserve"><value>işlemci</value></data>
+  <data name="AccelerationDevice" xml:space="preserve"><value>GPU</value></data>
+  <data name="AccelerationDevices" xml:space="preserve"><value>GPU'lar</value></data>
+  <data name="AccelerationHint" xml:space="preserve"><value>Hızlandırma paketleri, yerel embedding modelleri için GPU yürütme sağlayıcıları ekler (NVIDIA CUDA ve TensorRT for RTX, AMD MIGraphX, Intel OpenVINO). Birden çok paket birlikte çalışır; sağlayıcıyı GPU başına seçin. Her sağlayıcı ContextIndex'in ONNX Runtime {0} sürümünde çalışır; paket yoksa veya kullanılamıyorsa {1} kullanılır.</value></data>
+  <data name="AccelerationInEffect" xml:space="preserve"><value>Kullanımda</value></data>
+  <data name="AccelerationInstall" xml:space="preserve"><value>Kur</value></data>
+  <data name="AccelerationInstallStarted" xml:space="preserve"><value>{0} arka planda kuruluyor.</value></data>
+  <data name="AccelerationInstallText" xml:space="preserve"><value>{1}, {0} ({2}) bileşenini üreticiden veri dizinine indirir ve her dosyayı denetler (SHA-256). Sistem genelinde hiçbir şey kurulmaz.</value></data>
+  <data name="AccelerationInstallTitle" xml:space="preserve"><value>Kur: {0}</value></data>
+  <data name="AccelerationInstallWindowsMl" xml:space="preserve"><value>{1}, {0} bileşenini Windows ML kataloğu üzerinden kurar (Microsoft sertifikalı, Microsoft Store üzerinden indirilen bir paket).</value></data>
+  <data name="AccelerationNoPack" xml:space="preserve"><value>Hiçbir hızlandırma paketi seçili değil. Eklenti kataloğundan bir paket kurun, onaylayın ve Genişletme noktaları altında (donanım hızlandırma) seçin.</value></data>
+  <data name="AccelerationOpenCatalog" xml:space="preserve"><value>Kataloğu aç</value></data>
+  <data name="AccelerationProvider" xml:space="preserve"><value>Yürütme sağlayıcısı</value></data>
+  <data name="AccelerationRefresh" xml:space="preserve"><value>Yeniden algıla</value></data>
+  <data name="AccelerationSaved" xml:space="preserve"><value>Yürütme sağlayıcısı kaydedildi.</value></data>
+  <data name="AccelerationSource_built-in" xml:space="preserve"><value>Yerleşik</value></data>
+  <data name="AccelerationSource_configured" xml:space="preserve"><value>Yapılandırılmış kitaplık</value></data>
+  <data name="AccelerationSource_container" xml:space="preserve"><value>Kapsayıcı görüntüsü</value></data>
+  <data name="AccelerationSource_download" xml:space="preserve"><value>Üreticiden indirildi</value></data>
+  <data name="AccelerationSource_windows-ml" xml:space="preserve"><value>Windows ML kataloğu</value></data>
+  <data name="AccelerationState" xml:space="preserve"><value>Durum</value></data>
+  <data name="AccelerationState_failed" xml:space="preserve"><value>Başarısız</value></data>
+  <data name="AccelerationState_installed" xml:space="preserve"><value>Kurulu</value></data>
+  <data name="AccelerationState_not-installed" xml:space="preserve"><value>Kurulu değil</value></data>
+  <data name="AccelerationState_ready" xml:space="preserve"><value>Hazır</value></data>
+  <data name="AccelerationState_unavailable" xml:space="preserve"><value>Kullanılamıyor</value></data>
+  <data name="AccelerationTitle" xml:space="preserve"><value>GPU hızlandırma</value></data>
+  <data name="DevicePoolActive" xml:space="preserve"><value>{0} ({1}), embedding aşamasını seçili cihazlarda aynı anda çalıştırır.</value></data>
+  <data name="DevicePoolAllDevices" xml:space="preserve"><value>Tüm uygun cihazları kullan</value></data>
+  <data name="DevicePoolAllDevicesHint" xml:space="preserve"><value>Modeli çalıştırabilen ve aynı vektörleri üreten her cihaz; sonradan eklenen cihazlar da kullanılır. Cihaz seçmek için kapatın.</value></data>
+  <data name="DevicePoolChooseOne" xml:space="preserve"><value>En az bir cihaz seçin.</value></data>
+  <data name="DevicePoolDevices" xml:space="preserve"><value>Paralel embedding için cihazlar</value></data>
+  <data name="DevicePoolHint" xml:space="preserve"><value>Bir dizinleme çalıştırmasının embedding aşaması aynı anda birden çok cihazı kullanabilir: CPU, her GPU ve hazırlanmış bir NPU. Bir indexing-engine eklentisinin cihaz havuzu zamanlayıcısı her cihazı ölçer ve ona donanım sınırı içinde kaldırabileceği kadar iş gönderir. Vektörleri vektör uzayınınkilerden farklı olan bir cihaz bunun için asla kullanılmaz.</value></data>
+  <data name="DevicePoolIntegrated" xml:space="preserve"><value>Tümleşik</value></data>
+  <data name="DevicePoolKindCpu" xml:space="preserve"><value>CPU</value></data>
+  <data name="DevicePoolKindGpu" xml:space="preserve"><value>GPU</value></data>
+  <data name="DevicePoolKindNpu" xml:space="preserve"><value>NPU</value></data>
+  <data name="DevicePoolLastRun_failed" xml:space="preserve"><value>Son çalıştırmada başarısız oldu</value></data>
+  <data name="DevicePoolLastRun_paused" xml:space="preserve"><value>Son çalıştırmada duraklatıldı</value></data>
+  <data name="DevicePoolLastRun_refused" xml:space="preserve"><value>Son çalıştırmada kullanılmadı</value></data>
+  <data name="DevicePoolMeasured" xml:space="preserve"><value>Son çalıştırma: {0} metin/sn, metinlerin %{1} kadarı ({2})</value></data>
+  <data name="DevicePoolMinCosine" xml:space="preserve"><value>Vektör uzayının cihazına karşı en düşük kosinüs: {0}</value></data>
+  <data name="DevicePoolNotMeasured" xml:space="preserve"><value>Henüz ölçülmedi: bu cihazla yapılan ilk çalıştırma onu ölçer.</value></data>
+  <data name="DevicePoolReference" xml:space="preserve"><value>Vektör uzayı</value></data>
+  <data name="DevicePoolReferenceHint" xml:space="preserve"><value>Vektör uzayını bu cihaz oluşturdu: diğer cihazlar onunla karşılaştırılır.</value></data>
+  <data name="DevicePoolSaved" xml:space="preserve"><value>Paralel embedding cihazları kaydedildi.</value></data>
+  <data name="DevicePoolTitle" xml:space="preserve"><value>Paralel embedding: cihazlar</value></data>
+  <data name="DevicePoolVectorsDiffer" xml:space="preserve"><value>Vektörler farklı</value></data>
+  <data name="DevicePoolVectorsMatch" xml:space="preserve"><value>Aynı vektörler</value></data>
+  <data name="FreePluginTermsAccept" xml:space="preserve"><value>Bunu okudum ve devam etmek istiyorum</value></data>
+  <data name="FreePluginTermsAccepted" xml:space="preserve"><value>Ücretsiz eklenti koşulları {0} tarihinde {1} tarafından kabul edildi (sürüm {2})</value></data>
+  <data name="FreePluginTermsText" xml:space="preserve"><value>Bu eklenti bugün ücretsizdir. İleride ücretli olabilir; şimdi indirmek, ücretli hâle gelirse onu kullanmak için kalıcı bir hak vermez.</value></data>
+  <data name="PluginCatalogCompatible" xml:space="preserve"><value>Uyumlu</value></data>
+  <data name="PluginCatalogFree" xml:space="preserve"><value>Ücretsiz</value></data>
+  <data name="PluginCatalogHint" xml:space="preserve"><value>Varsayılan olarak kapalıdır. Açıldığında ContextIndex kataloğu aşağıdaki adresten indirir ve yalnızca güvenilen bir yayıncı imzaladıysa gösterir. Her eklenti bu bilgisayara uyup uymadığını gösterir; doğrulanmış bir indirmesi olan eklenti buradan kurulabilir ve yalnızca siz onayladıktan sonra çalışır.</value></data>
+  <data name="PluginCatalogInstall" xml:space="preserve"><value>Kur</value></data>
+  <data name="PluginCatalogInstallButton" xml:space="preserve"><value>İndir ve kur</value></data>
+  <data name="PluginCatalogInstallSize" xml:space="preserve"><value>İndirme boyutu: {0}</value></data>
+  <data name="PluginCatalogInstallText" xml:space="preserve"><value>{0} {1} (yayıncı: {2}) indirilir, imzalı katalogla karşılaştırılarak denetlenir (SHA-256) ve kurulur. Yalnızca siz onayladıktan sonra çalışır.</value></data>
+  <data name="PluginCatalogInstallTitle" xml:space="preserve"><value>Kur: {0}</value></data>
+  <data name="PluginCatalogInstalled" xml:space="preserve"><value>Kurulu: {0}</value></data>
+  <data name="PluginCatalogInstalledToast" xml:space="preserve"><value>{0} {1} kuruldu. Etkinleştirmek için onaylayın.</value></data>
+  <data name="PluginCatalogNotCompatible" xml:space="preserve"><value>Uyumlu değil</value></data>
+  <data name="PluginCatalogNotInstallable" xml:space="preserve"><value>Burada kurulamaz</value></data>
+  <data name="PluginCatalogPaid" xml:space="preserve"><value>Ücretli</value></data>
+  <data name="PluginCatalogThisComputer" xml:space="preserve"><value>Bu bilgisayar</value></data>
+  <data name="PluginCatalogUndeclared" xml:space="preserve"><value>Gereksinim belirtilmemiş</value></data>
+  <data name="PluginCatalogUpdate" xml:space="preserve"><value>Güncelle</value></data>
+  <data name="PluginUploadInstallAccepted" xml:space="preserve"><value>Kur: {0}</value></data>
+  <data name="PoolDeviceBusy" xml:space="preserve"><value>{0} meşguliyet payı</value></data>
+  <data name="PoolDeviceFailed" xml:space="preserve"><value>Başarısız oldu, işi diğer cihazlara aktarıldı: {0}</value></data>
+  <data name="PoolDevicePaused" xml:space="preserve"><value>Duraklatıldı, işi diğer cihazlara aktarıldı: {0}</value></data>
+  <data name="PoolDeviceRate" xml:space="preserve"><value>{0} · metinlerin %{1} kadarı</value></data>
+  <data name="PoolDeviceRefused" xml:space="preserve"><value>Kullanılmadı: {0}</value></data>
+  <data name="PoolDeviceSessions" xml:space="preserve"><value>{0} oturum</value></data>
+  <data name="PoolDevices" xml:space="preserve"><value>Embedding cihazları</value></data>
 </root>
