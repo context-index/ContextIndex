@@ -137,6 +137,21 @@ The link opens <span class="ci-ui">Choose a new password</span> (`/account/reset
 <span class="ci-msg">This link is invalid, was already used or has expired (links are valid for 30 minutes).</span> with
 <span class="ci-ui">Request a new link</span>.
 
+<Screenshot
+  name="sign-in/reset-password"
+  pending
+  alt="Choose a new password: the new password twice and the button that sets it"
+  marks={[
+    {n: 1, region: 'password'},
+    {n: 2, region: 'confirm'},
+    {n: 3, region: 'submit'},
+  ]}
+/>
+
+1. The new password, with the rule <span class="ci-ui" data-key="PasswordRules">At least 12 characters with at least 4 different characters.</span>
+2. The same password again.
+3. <span class="ci-ui">Set the new password</span>: all sessions of the account end, and a lockout is lifted.
+
 ## Recovery codes {#recovery-codes}
 
 Every local account has **10 recovery codes**, each of the form `xxxxx-xxxxx` and each usable once. They are the only way to reset a
@@ -284,6 +299,32 @@ When an administrator allows them, <span class="ci-ui">E-mail me a sign-in link<
 link</span> (`/account/sign-in-link`): enter your <span class="ci-ui">User name or e-mail address</span> and select
 <span class="ci-ui">Send the link</span>. The answer is always <span class="ci-ui">If the details belong to an account with an e-mail
 address, a sign-in link is on its way.</span>
+
+<Screenshot
+  name="sign-in/sign-in-link"
+  pending
+  alt="Sign in with a link: the user name or e-mail address field and Send the link"
+  marks={[
+    {n: 1, region: 'name-or-email'},
+    {n: 2, region: 'send'},
+  ]}
+/>
+
+1. <span class="ci-ui">User name or e-mail address</span>.
+2. <span class="ci-ui" data-key="SignInLinkSend">Send the link</span>.
+
+The e-mail's link opens this page in the same browser:
+
+<Screenshot
+  name="sign-in/sign-in-link-confirm"
+  pending
+  alt="The page of a sign-in link: Continue signing in"
+  marks={[
+    {n: 1, region: 'continue'},
+  ]}
+/>
+
+1. <span class="ci-ui" data-key="SignInLinkContinue">Continue signing in</span>: signs you in (a second factor that is set up is asked next).
 
 - The link works **once**, for **15 minutes**, and **only in the browser that asked for it**. A forwarded link, or one opened in another
   browser, shows <span class="ci-msg">This sign-in link was requested in another browser. Open it in the browser where you asked for it,
