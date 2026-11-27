@@ -320,6 +320,12 @@ public static class ChatEndpoints
             .Audited("chat.model-unloaded").WithSummary("Unload one model. It waits for the model's running answers (new questions wait and load it again when automatic loading allows it); " +
                          "force=true stops them at once with a clear message. Audited.").Produces<EjectResult>();
 
+        admin.MapPost("/runtime/cancel-load", async (HttpContext http, ChatAdministrationService service, LoadModelRequest request) =>
+                Results.Ok(await service.CancelLoadAsync(await http.GetAccessScopeAsync(), request.Model)))
+            .Audited("chat.model-load-cancelled").WithSummary("Cancel a model's load in progress (also one waiting for room or for another load): llama.cpp stops loading within a moment, " +
+                         "the memory it took is released and the model is left not loaded; questions that waited for it end with model-load-cancelled. Waits up to 15 s " +
+                         "for the load to stop (stopped, stopMilliseconds). 409 when the model is not loading. Audited.").Produces<CancelLoadResult>();
+
         admin.MapPost("/runtime/unload", async (HttpContext http, ChatAdministrationService service) =>
             {
                 await service.UnloadAsync(await http.GetAccessScopeAsync());

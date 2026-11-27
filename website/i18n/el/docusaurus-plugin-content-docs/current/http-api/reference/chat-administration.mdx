@@ -30,6 +30,7 @@ toc_max_heading_level: 2
 | [`POST /api/v1/admin/chat/runtime/load`](#post-admin-chat-runtime-load) | Φόρτωση ενός μοντέλου στη μνήμη πριν από την πρώτη ερώτηση, δίπλα στα ήδη φορτωμένα μοντέλα (εντός του αριθμού φορτωμένων μοντέλων και του προϋπολογισμού μνήμης· αδρανή μοντέλα μπορεί να αποφορτωθούν για να ελευθερωθεί χώρος). Με καταγραφή ελέγχου. | Διαχειριστής |
 | [`POST /api/v1/admin/chat/runtime/reload`](#post-admin-chat-runtime-reload) | Επαναφόρτωση ενός μοντέλου (νέες ρυθμίσεις, νέο σχέδιο GPU)· απορρίπτεται με 409 όσο παράγει απάντηση. Με καταγραφή ελέγχου. | Διαχειριστής |
 | [`POST /api/v1/admin/chat/runtime/eject`](#post-admin-chat-runtime-eject) | Αποφόρτωση ενός μοντέλου. Περιμένει τις απαντήσεις του μοντέλου που βρίσκονται σε εξέλιξη (οι νέες ερωτήσεις περιμένουν και το φορτώνουν ξανά όταν το επιτρέπει η αυτόματη φόρτωση)· το force=true τις διακόπτει αμέσως με σαφές μήνυμα. Με καταγραφή ελέγχου. | Διαχειριστής |
+| [`POST /api/v1/admin/chat/runtime/cancel-load`](#post-admin-chat-runtime-cancel-load) | Cancel a model's load in progress (also one waiting for room or for another load): llama.cpp stops loading within a moment, the memory it took is released and the model is left not loaded; questions that waited for it end with model-load-cancelled. Waits up to 15 s for the load to stop (stopped, stopMilliseconds). 409 when the model is not loading. Audited. | Διαχειριστής |
 | [`POST /api/v1/admin/chat/runtime/unload`](#post-admin-chat-runtime-unload) | Αποφόρτωση κάθε φορτωμένου μοντέλου (το καθένα περιμένει τις απαντήσεις του που βρίσκονται σε εξέλιξη). | Διαχειριστής |
 | [`GET /api/v1/admin/chat/huggingface/search`](#get-admin-chat-huggingface-search) | Αναζήτηση αποθετηρίων GGUF στο Hugging Face (ένα εξερχόμενο αίτημα HTTPS). | Διαχειριστής |
 | [`GET /api/v1/admin/chat/huggingface/models`](#get-admin-chat-huggingface-models) | Αναζήτηση μοντέλων GGUF στο Hugging Face με φίλτρα: παράμετροι (δισεκατομμύρια), κβαντισμός, μέγεθος αρχείου, χωράει στη μνήμη αυτού του μηχανήματος, ελαστική άδεια, γλώσσα, εργασία chat/instruct· ταξινόμηση κατά λήψεις, likes, ενημέρωση ή τάση (ένα εξερχόμενο αίτημα HTTPS). | Διαχειριστής |
@@ -753,6 +754,59 @@ curl -X POST \
   "http://127.0.0.1:5184/api/v1/admin/chat/runtime/eject"
 ```
 
+## `POST /api/v1/admin/chat/runtime/cancel-load` {#post-admin-chat-runtime-cancel-load}
+
+Cancel a model's load in progress (also one waiting for room or for another load): llama.cpp stops loading within a moment, the memory it took is released and the model is left not loaded; questions that waited for it end with model-load-cancelled. Waits up to 15 s for the load to stop (stopped, stopMilliseconds). 409 when the model is not loading. Audited.
+
+| | |
+|---|---|
+| Πρόσβαση | Διαχειριστής: ο ρόλος διαχειριστή (συνεδρία προγράμματος περιήγησης ή κλειδί API ενός διαχειριστή με το εύρος `admin`). |
+| Έλεγχος ταυτότητας | Κλειδί API στο `X-Api-Key`· `Authorization: Bearer` με κλειδί API (`cix_…`) ή token πρόσβασης OAuth (εύρος `contextindex.read`)· συνεδρία προγράμματος περιήγησης (cookie `ContextIndex.Auth`)· Τα κλειδιά API απαιτούν το εύρος `admin`· τα tokens πρόσβασης OAuth λαμβάνουν `403` |
+| Κεφαλίδα CSRF | `X-Requested-With: ContextIndex` με τη συνεδρία προγράμματος περιήγησης ([γιατί](../authentication#the-csrf-header)) |
+| Όριο ρυθμού αιτημάτων | [API](../versioning#rate-limits): ανά κλειδί API, διαφορετικά ανά χρήστη, διαφορετικά ανά διεύθυνση πελάτη |
+
+**Παράμετροι**
+
+| Όνομα | Θέση | Τύπος | Υποχρεωτικό | Προεπιλογή | Περιγραφή |
+|---|---|---|---|---|---|
+| `X-Requested-With` | κεφαλίδα | συμβολοσειρά, μία από τις τιμές `ContextIndex` | ναι | `ContextIndex` | Προστασία CSRF της συνεδρίας προγράμματος περιήγησης: τα αιτήματα που αλλάζουν κατάσταση πρέπει να στέλνουν ακριβώς αυτή την κεφαλίδα και αυτή την τιμή (προσυμπληρωμένη εδώ). |
+
+**Σώμα αιτήματος** (υποχρεωτικό)
+
+| Τύπος περιεχομένου | Σχήμα |
+|---|---|
+| `application/json` | [`LoadModelRequest`](#schema-loadmodelrequest) |
+
+Παράδειγμα (Φόρτωση μοντέλου):
+
+```json
+{
+  "model": "qwen2.5-7b-instruct-q4_k_m"
+}
+```
+
+**Αποκρίσεις**
+
+| Κατάσταση | Σημασία | Σώμα |
+|---|---|---|
+| `200` | OK | `application/json`: [`CancelLoadResult`](#schema-cancelloadresult) |
+| `400` | Μη έγκυρο αίτημα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `401` | Μη εξουσιοδοτημένο | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `403` | Απαγορεύεται | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `404` | Δεν βρέθηκε | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `429` | Πάρα πολλά αιτήματα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+
+**Παράδειγμα**
+
+```bash
+curl -X POST \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  -H "X-Requested-With: ContextIndex" \
+  -H "Content-Type: application/json" \
+  -d '{"model":"qwen2.5-7b-instruct-q4_k_m"}' \
+  "http://127.0.0.1:5184/api/v1/admin/chat/runtime/cancel-load"
+```
+
 ## `POST /api/v1/admin/chat/runtime/unload` {#post-admin-chat-runtime-unload}
 
 Αποφόρτωση κάθε φορτωμένου μοντέλου (το καθένα περιμένει τις απαντήσεις του που βρίσκονται σε εξέλιξη).
@@ -1246,6 +1300,16 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 | `lastTokensPerSecond` | αριθμός (double), με δυνατότητα null | όχι |  |
 | `lastLoadMs` | ακέραιος (int32), με δυνατότητα null | όχι |  |
 | `acceleration` | [`AccelerationStatus`](#schema-accelerationstatus), με δυνατότητα null | όχι |  |
+
+### `CancelLoadResult` {#schema-cancelloadresult}
+
+| Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
+|---|---|---|---|
+| `model` | συμβολοσειρά | ναι |  |
+| `stopped` | λογική τιμή | ναι |  |
+| `stopMilliseconds` | ακέραιος (int32), με δυνατότητα null | ναι |  |
+| `phase` | συμβολοσειρά, με δυνατότητα null | ναι |  |
+| `percent` | ακέραιος (int32), με δυνατότητα null | ναι |  |
 
 ### `ChatCatalogEntryView` {#schema-chatcatalogentryview}
 
@@ -1899,6 +1963,7 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 | `ownIdleUnload` | λογική τιμή | όχι |  |
 | `unloadAt` | συμβολοσειρά (date-time), με δυνατότητα null | όχι |  |
 | `ejectPending` | λογική τιμή | όχι |  |
+| `loadCancelling` | λογική τιμή | όχι |  |
 | `reloadPending` | λογική τιμή | όχι |  |
 | `isDefault` | λογική τιμή | όχι |  |
 | `lastError` | συμβολοσειρά, με δυνατότητα null | όχι |  |

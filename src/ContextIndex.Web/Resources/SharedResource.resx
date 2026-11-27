@@ -6662,4 +6662,19 @@
   <data name="AccelerationAcceptLicenses" xml:space="preserve"><value>I accept the licence terms listed above</value></data>
   <data name="AccelerationSaved" xml:space="preserve"><value>Execution provider saved.</value></data>
   <data name="AccelerationInstallStarted" xml:space="preserve"><value>Installing {0} in the background.</value></data>
+  <data name="AiRtCancelLoad" xml:space="preserve"><value>Cancel loading</value></data>
+  <data name="AiRtCancellingLoad" xml:space="preserve"><value>Cancelling…</value></data>
+  <data name="AiRtCancelLoadHint" xml:space="preserve"><value>Stops loading the model at once and releases the memory it took; the model stays not loaded.</value></data>
+  <data name="AiRtCancelLoadNamed" xml:space="preserve"><value>Cancel loading {0}</value></data>
+  <data name="AiRtLoadCancelled" xml:space="preserve"><value>Loading {0} was cancelled: it stopped {1} s after the cancel and its memory is released.</value></data>
+  <data name="AiRtLoadCancelStopping" xml:space="preserve"><value>Loading {0} is being cancelled; its memory is released as soon as the load has stopped.</value></data>
+  <data name="AiEvtLoadCancelled" xml:space="preserve"><value>Loading cancelled by {0}</value></data>
+  <data name="AiEvtKind_load_cancelled" xml:space="preserve"><value>Loading cancelled</value></data>
+  <data name="EmbHwLoading" xml:space="preserve"><value>Loading…</value></data>
+  <data name="EmbHwLoadCancelling" xml:space="preserve"><value>Cancelling: the memory is released when ONNX Runtime has created the current session…</value></data>
+  <data name="EmbHwLoadCancelled" xml:space="preserve"><value>Loading {0} was cancelled; it is loaded again at its next use.</value></data>
+  <data name="EmbHwLoadCancelNothing" xml:space="preserve"><value>{0} was not loading.</value></data>
+  <data name="Svc_ChatModelLoadCancelled" xml:space="preserve"><value>Loading the model '{0}' was cancelled by an administrator.</value></data>
+  <data name="Svc_ChatModelNotLoading" xml:space="preserve"><value>The model '{0}' is not loading.</value></data>
+  <data name="Svc_EmbeddingLoadCancelled" xml:space="preserve"><value>Loading the embedding model '{0}' was cancelled by {1}; it is loaded again at its next use.</value></data>
 </root>

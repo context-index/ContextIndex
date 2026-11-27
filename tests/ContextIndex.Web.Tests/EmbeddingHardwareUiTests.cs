@@ -340,6 +340,42 @@ public sealed class EmbeddingHardwareUiTests : IAsyncDisposable
     /// empty); a row says why its model is not loaded and when an idle loaded model will be unloaded.
     /// </summary>
     [Fact]
+    public void A_loading_model_shows_loading_with_cancel_loading_and_cancelling_until_its_sessions_are_released()
+    {
+        var overview = Overview(Machine());
+        var loading = overview with
+        {
+            Profiles = [overview.Profiles[0] with { LoadingSince = DateTimeOffset.UtcNow }, overview.Profiles[1], overview.Profiles[2]],
+        };
+        var cancelled = new List<string>();
+        var cut = context.Render<EmbeddingHardwarePanel>(p => p.Add(s => s.Overview, loading).Add(s => s.OnCancelLoad, (string id) => cancelled.Add(id)));
+        var row = One(cut, "[data-testid=embedding-loading]");
+        Assert.Contains("Loading…", row.TextContent, StringComparison.Ordinal);
+        var button = One(cut, "[data-testid=embedding-cancel-load]");
+        Assert.Equal(("Cancel loading", "admin.models.hardware-tab.profiles.cancel-load", "Cancel loading e5"),
+            (button.TextContent.Trim(), button.GetAttribute("data-ui-id"), button.GetAttribute("aria-label")));
+        button.Click();
+        Assert.Equal(["e5"], cancelled);
+        // Only the loading profile; the other one is not loaded.
+        Assert.Single(All(cut, "[data-testid=embedding-loading]"));
+
+        // "Load now" on this page shows the load before the overview is refreshed; a cancel asked for here shows "Cancelling…".
+        cut.Render(p => p.Add(s => s.Overview, overview).Add(s => s.LoadingNow, new HashSet<string> { "e5-fp16" }).Add(s => s.CancellingLoads, new HashSet<string> { "e5-fp16" }));
+        var cancelling = One(cut, "[data-testid=embedding-loading]");
+        Assert.Equal("true", cancelling.GetAttribute("data-cancelling"));
+        Assert.Equal("Cancelling…", One(cut, "[data-testid=embedding-cancel-load]").TextContent.Trim());
+        Assert.True(One(cut, "[data-testid=embedding-cancel-load]").HasAttribute("disabled"));
+
+        // The cancelled load has not returned yet (the provider says so), then it has: not loaded.
+        cut.Render(p => p.Add(s => s.LoadingNow, new HashSet<string>()).Add(s => s.CancellingLoads, new HashSet<string>())
+            .Add(s => s.Overview, overview with { Profiles = [overview.Profiles[0] with { LoadCancelling = true }, overview.Profiles[1], overview.Profiles[2]] }));
+        Assert.Contains("the memory is released when ONNX Runtime", One(cut, "[data-testid=embedding-loading]").TextContent, StringComparison.Ordinal);
+        cut.Render(p => p.Add(s => s.Overview, overview));
+        Assert.Empty(All(cut, "[data-testid=embedding-loading]"));
+        Assert.Equal(2, All(cut, "[data-testid=embedding-not-loaded]").Count);
+    }
+
+    [Fact]
     public void The_idle_time_can_be_set_and_the_rows_say_why_a_model_is_not_loaded_and_when_it_will_be_unloaded()
     {
         var at = new DateTimeOffset(2026, 11, 25, 9, 0, 0, TimeSpan.Zero);

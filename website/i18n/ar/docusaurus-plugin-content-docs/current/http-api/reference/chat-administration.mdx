@@ -30,6 +30,7 @@ toc_max_heading_level: 2
 | [`POST /api/v1/admin/chat/runtime/load`](#post-admin-chat-runtime-load) | تحميل نموذج إلى الذاكرة قبل السؤال الأول، إلى جانب النماذج المحمَّلة بالفعل (ضمن عدد النماذج المحمَّلة وميزانية الذاكرة؛ وقد يُلغى تحميل النماذج الخاملة لإفساح المجال). يُسجَّل في سجل التدقيق. | مسؤول |
 | [`POST /api/v1/admin/chat/runtime/reload`](#post-admin-chat-runtime-reload) | إعادة تحميل نموذج (إعدادات جديدة، وخطة GPU جديدة)؛ يُرفض بـ 409 أثناء التوليد. يُسجَّل في سجل التدقيق. | مسؤول |
 | [`POST /api/v1/admin/chat/runtime/eject`](#post-admin-chat-runtime-eject) | إلغاء تحميل نموذج واحد. ينتظر الإجابات الجارية للنموذج (تنتظر الأسئلة الجديدة وتعيد تحميله عندما يسمح التحميل التلقائي بذلك)؛ ويوقفها force=true فورًا مع رسالة واضحة. يُسجَّل في سجل التدقيق. | مسؤول |
+| [`POST /api/v1/admin/chat/runtime/cancel-load`](#post-admin-chat-runtime-cancel-load) | Cancel a model's load in progress (also one waiting for room or for another load): llama.cpp stops loading within a moment, the memory it took is released and the model is left not loaded; questions that waited for it end with model-load-cancelled. Waits up to 15 s for the load to stop (stopped, stopMilliseconds). 409 when the model is not loading. Audited. | مسؤول |
 | [`POST /api/v1/admin/chat/runtime/unload`](#post-admin-chat-runtime-unload) | إلغاء تحميل كل نموذج محمَّل (ينتظر كل نموذج إجاباته الجارية). | مسؤول |
 | [`GET /api/v1/admin/chat/huggingface/search`](#get-admin-chat-huggingface-search) | البحث في Hugging Face عن مستودعات GGUF (طلب HTTPS صادر واحد). | مسؤول |
 | [`GET /api/v1/admin/chat/huggingface/models`](#get-admin-chat-huggingface-models) | البحث في Hugging Face عن نماذج GGUF باستخدام عوامل تصفية: المعلمات (بالمليارات)، والتكميم، وحجم الملف، والملاءمة لذاكرة هذا الجهاز، والترخيص المتساهل، واللغة، ومهمة chat/instruct؛ مع الفرز حسب التنزيلات أو الإعجابات أو التحديث أو الرواج (طلب HTTPS صادر واحد). | مسؤول |
@@ -753,6 +754,59 @@ curl -X POST \
   "http://127.0.0.1:5184/api/v1/admin/chat/runtime/eject"
 ```
 
+## `POST /api/v1/admin/chat/runtime/cancel-load` {#post-admin-chat-runtime-cancel-load}
+
+Cancel a model's load in progress (also one waiting for room or for another load): llama.cpp stops loading within a moment, the memory it took is released and the model is left not loaded; questions that waited for it end with model-load-cancelled. Waits up to 15 s for the load to stop (stopped, stopMilliseconds). 409 when the model is not loading. Audited.
+
+| | |
+|---|---|
+| الوصول | المسؤول: دور المسؤول (جلسة متصفح، أو مفتاح API لمسؤول بالنطاق `admin`). |
+| المصادقة | مفتاح API في `X-Api-Key`؛ `Authorization: Bearer` مع مفتاح API (`cix_…`) أو رمز وصول OAuth (النطاق `contextindex.read`)؛ جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`)؛ تحتاج مفاتيح API إلى النطاق `admin`؛ وتتلقى رموز وصول OAuth الاستجابة `403` |
+| ترويسة CSRF | `X-Requested-With: ContextIndex` مع جلسة المتصفح ([السبب](../authentication#the-csrf-header)) |
+| حد المعدل | [API](../versioning#rate-limits): لكل مفتاح API، وإلا فلكل مستخدم، وإلا فلكل عنوان عميل |
+
+**المعلمات**
+
+| الاسم | الموضع | النوع | مطلوب | الافتراضي | الوصف |
+|---|---|---|---|---|---|
+| `X-Requested-With` | الترويسة | سلسلة نصية، إحدى القيم `ContextIndex` | نعم | `ContextIndex` | حماية CSRF لجلسة المتصفح: يجب أن ترسل الطلبات التي تغيّر الحالة هذه الترويسة وهذه القيمة بالضبط (معبّأة مسبقًا هنا). |
+
+**متن الطلب** (مطلوب)
+
+| نوع المحتوى | المخطط |
+|---|---|
+| `application/json` | [`LoadModelRequest`](#schema-loadmodelrequest) |
+
+مثال (تحميل نموذج):
+
+```json
+{
+  "model": "qwen2.5-7b-instruct-q4_k_m"
+}
+```
+
+**الاستجابات**
+
+| الحالة | المعنى | المتن |
+|---|---|---|
+| `200` | تم بنجاح | `application/json`: [`CancelLoadResult`](#schema-cancelloadresult) |
+| `400` | طلب غير صالح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `401` | غير مصرَّح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `403` | محظور | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `404` | غير موجود | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `429` | طلبات كثيرة جدًا | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+
+**مثال**
+
+```bash
+curl -X POST \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  -H "X-Requested-With: ContextIndex" \
+  -H "Content-Type: application/json" \
+  -d '{"model":"qwen2.5-7b-instruct-q4_k_m"}' \
+  "http://127.0.0.1:5184/api/v1/admin/chat/runtime/cancel-load"
+```
+
 ## `POST /api/v1/admin/chat/runtime/unload` {#post-admin-chat-runtime-unload}
 
 إلغاء تحميل كل نموذج محمَّل (ينتظر كل نموذج إجاباته الجارية).
@@ -1246,6 +1300,16 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 | `lastTokensPerSecond` | عدد (double)، يقبل null | لا |  |
 | `lastLoadMs` | عدد صحيح (int32)، يقبل null | لا |  |
 | `acceleration` | [`AccelerationStatus`](#schema-accelerationstatus)، يقبل null | لا |  |
+
+### `CancelLoadResult` {#schema-cancelloadresult}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `model` | سلسلة نصية | نعم |  |
+| `stopped` | قيمة منطقية | نعم |  |
+| `stopMilliseconds` | عدد صحيح (int32)، يقبل null | نعم |  |
+| `phase` | سلسلة نصية، يقبل null | نعم |  |
+| `percent` | عدد صحيح (int32)، يقبل null | نعم |  |
 
 ### `ChatCatalogEntryView` {#schema-chatcatalogentryview}
 
@@ -1899,6 +1963,7 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 | `ownIdleUnload` | قيمة منطقية | لا |  |
 | `unloadAt` | سلسلة نصية (date-time)، يقبل null | لا |  |
 | `ejectPending` | قيمة منطقية | لا |  |
+| `loadCancelling` | قيمة منطقية | لا |  |
 | `reloadPending` | قيمة منطقية | لا |  |
 | `isDefault` | قيمة منطقية | لا |  |
 | `lastError` | سلسلة نصية، يقبل null | لا |  |

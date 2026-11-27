@@ -82,7 +82,7 @@ public sealed class FakeLlamaRuntime : ILlamaRuntime
     {
         Loads.Add(options);
         if (LoadFailure(options) is { } failure) throw failure;
-        return Task.FromResult<ILlamaModel>(new FakeModel(this, options));
+        return Task.FromResult<ILlamaModel>(Track(new FakeModel(this, options)));
     }
 
     /// <summary>Progress ticks of llama.cpp's callback per load (0: the callback never fires), each after <see cref="TickDelay"/>.</summary>
@@ -114,7 +114,25 @@ public sealed class FakeLlamaRuntime : ILlamaRuntime
                 }
             }
         }, CancellationToken.None, TaskCreationOptions.LongRunning, TaskScheduler.Default);
-        return new FakeModel(this, options);
+        return Track(new FakeModel(this, options));
+    }
+
+    /// <summary>Every model this runtime loaded (disposed ones included): a cancelled load must leave none undisposed.</summary>
+    public List<ILlamaModel> Created { get; } = [];
+
+    /// <summary>The loaded models that were not disposed.</summary>
+    public int Undisposed
+    {
+        get
+        {
+            lock (Created) return Created.Count(m => m is FakeModel { Disposed: false });
+        }
+    }
+
+    private ILlamaModel Track(ILlamaModel model)
+    {
+        lock (Created) Created.Add(model);
+        return model;
     }
 
     private sealed class FakeModel(FakeLlamaRuntime runtime, LlamaLoadOptions options) : ILlamaModel

@@ -119,6 +119,9 @@ public static class ChatCommands
             ["chat.model-eject-requested", "chat.model-unloaded"], _ => "api/v1/admin/chat/runtime/eject",
             c => new JsonObject { ["model"] = c.Argument(0, "model id"), ["force"] = c.Has("force") }, [CliOption.Flag("force", "Stop running answers and unload now.")],
             confirm: c => c.Has("force") ? $"Stop the running answers and unload {c.Argument(0, "model id")} now?" : $"Unload {c.Argument(0, "model id")}?");
+        yield return Api.Send("chat models cancel-load", "<model>", "Cancel a chat model's load in progress (it stops, its memory is released, it stays not loaded).",
+            "POST /api/v1/admin/chat/runtime/cancel-load", ["chat.model-load-cancelled"], _ => "api/v1/admin/chat/runtime/cancel-load",
+            c => new JsonObject { ["model"] = c.Argument(0, "model id") });
         yield return Api.Send("chat models unload-all", "", "Unload every chat model.", "POST /api/v1/admin/chat/runtime/unload", ["chat.model-unloaded"],
             _ => "api/v1/admin/chat/runtime/unload");
         yield return Api.Send("chat models device", "<model> <device>", "Pin a chat model to a device (auto, cpu or gpu:<id>).", "PUT /api/v1/admin/chat/models/{model}/device",

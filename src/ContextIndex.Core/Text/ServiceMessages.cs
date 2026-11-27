@@ -423,6 +423,9 @@ public static class ServiceMessages
     public const string ChatModelLoadFailed = "The model '{0}' could not be loaded: {1}";
     public const string ChatModelEjected = "An administrator unloaded the model '{0}' during this answer.";
     public const string ChatModelNotLoadedNow = "The model '{0}' is not loaded.";
+    public const string ChatModelLoadCancelled = "Loading the model '{0}' was cancelled by an administrator.";
+    public const string ChatModelNotLoading = "The model '{0}' is not loading.";
+    public const string EmbeddingLoadCancelled = "Loading the embedding model '{0}' was cancelled by {1}; it is loaded again at its next use.";
     public const string ChatScheduleInvalid = "A schedule needs a name of 1-60 characters, at least one weekday, times as HH:mm and a minimum idle time of 0-1440 minutes.";
     public const string ChatDevicePinInvalid = "Choose Automatic, CPU only or a detected GPU.";
     public const string ChatDeviceNotDetected = "The GPU '{0}' is not detected on this server: choose Automatic, CPU only or a detected GPU.";

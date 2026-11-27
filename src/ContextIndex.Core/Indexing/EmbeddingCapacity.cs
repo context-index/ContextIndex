@@ -26,3 +26,6 @@ public interface IEmbeddingCapacity
 /// device is back (a new indexing run is queued then). Queries are not affected.
 /// </summary>
 public sealed class EmbeddingPausedException(string message) : InvalidOperationException(message);
+
+/// <summary>An administrator cancelled loading the local embedding model this call waited for (the next call loads it again).</summary>
+public sealed class EmbeddingLoadCancelledException(string message) : InvalidOperationException(message);

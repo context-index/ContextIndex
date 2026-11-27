@@ -40,6 +40,12 @@ namespace ContextIndex.Infrastructure.Embeddings;
 /// which are disposed after them.
 /// </para>
 /// <para>
+/// Loading runs outside the provider's lock on the thread pool, one load at a time; the calls that need the model wait for it with their own
+/// cancellation. An administrator's <see cref="CancelLoad"/> abandons the load at once: the waiting calls end with
+/// <see cref="EmbeddingLoadCancelledException"/>, the load stops at its next step (ONNX Runtime cannot interrupt the creation of one
+/// session), and whatever it created is disposed as soon as that returns, so its memory is released and the model stays not loaded.
+/// </para>
+/// <para>
 /// Vector spaces: whenever the model loads, the vector-space guard (<see cref="EmbeddingVectorGuard"/>, from the planner) compares the device's
 /// vectors of fixed probe texts with those of the device that made the profile's vectors. Devices with the same vectors (fp32 and fp16 models:
 /// minimum cosine 0.99999 and better) embed seamlessly; for the others (4-bit and int8 models: 0.963 and 0.993) automatic keeps the original
@@ -104,6 +110,14 @@ public sealed partial class OnnxEmbeddingProvider : ITokenCountingEmbeddingProvi
     private DateTimeOffset? loadedAt;
     private EmbeddingDevicePlan? loadedPlan;
     private EmbeddingUnloadInfo? lastUnload;
+    /// <summary>The load in progress (null when none; under the load lock).</summary>
+    private PendingLoad? pending;
+    /// <summary>A cancelled load whose session creation has not returned yet: released when it does (under the load lock).</summary>
+    private PendingLoad? stopping;
+    /// <summary>One load at a time (a load abandoned for another placement ends before the next one starts).</summary>
+    private readonly SemaphoreSlim loadGate = new(1, 1);
+    /// <summary>The cancellation of the load that runs now (read at its steps; loads never overlap).</summary>
+    private CancellationToken loadToken;
 
     public OnnxEmbeddingProvider(EmbeddingProfile profile, string modelsDirectory) : this(profile, modelsDirectory, DefaultParallelism)
     {
@@ -205,7 +219,7 @@ public sealed partial class OnnxEmbeddingProvider : ITokenCountingEmbeddingProvi
         if (inputs.Count == 0) return ([], 0);
         cancellationToken.ThrowIfCancellationRequested();
         var placement = await CurrentPlanAsync(cancellationToken);
-        var sessions = Acquire(placement);
+        var sessions = await AcquireAsync(placement, cancellationToken);
         try
         {
             return Run(placement, sessions, inputs, purpose, cancellationToken);
@@ -219,7 +233,7 @@ public sealed partial class OnnxEmbeddingProvider : ITokenCountingEmbeddingProvi
         {
             Release(sessions);
         }
-        var cpu = Acquire(placement);
+        var cpu = await AcquireAsync(placement, cancellationToken);
         try
         {
             return Run(placement, cpu, inputs, purpose, cancellationToken);
@@ -679,31 +693,191 @@ public sealed partial class OnnxEmbeddingProvider : ITokenCountingEmbeddingProvi
         }
     }
 
-    /// <summary>The sessions for <paramref name="placement"/> (loaded when needed), counted as in use until <see cref="Release"/>.</summary>
-    private LoadedSessions Acquire(EmbeddingDevicePlan placement)
+    /// <summary>
+    /// The sessions for <paramref name="placement"/>, counted as in use until <see cref="Release"/>. When they are not loaded, one load runs
+    /// on the thread pool (shared by every call that needs it) and this call waits for it with its own cancellation; a load an administrator
+    /// cancelled ends the wait at once with <see cref="EmbeddingLoadCancelledException"/>.
+    /// </summary>
+    private async Task<LoadedSessions> AcquireAsync(EmbeddingDevicePlan placement, CancellationToken cancellationToken)
+    {
+        while (true)
+        {
+            PendingLoad load;
+            PendingLoad? abandoned = null;
+            lock (loadLock)
+            {
+                ObjectDisposedException.ThrowIf(disposed, this);
+                var effective = EffectivePlacement(placement);
+                if (current is { } existing && existing.Placement != effective)
+                {
+                    logger.LogInformation("Embedding model {Model}: the hardware changed ({From} → {To}); loading it again.", profile.Model, existing.Placement, effective);
+                    Retire(existing);
+                    Volatile.Write(ref current, null);
+                    Volatile.Write(ref loaded, false);
+                }
+                if (current is { } ready)
+                {
+                    ready.Users++;
+                    lastUsedAt = clock.GetUtcNow();
+                    return ready;
+                }
+                if (pending is { } running && running.Placement != effective)
+                {
+                    // The plan changed while it loaded: that load is abandoned (released when it returns), this placement is loaded next.
+                    abandoned = running;
+                    pending = null;
+                }
+                if (pending is null)
+                {
+                    var next = new PendingLoad(effective, placement, clock.GetUtcNow(), Stopwatch.GetTimestamp());
+                    pending = next;
+                    next.Task = Task.Run(() => RunLoadAsync(next), CancellationToken.None);
+                }
+                load = pending;
+            }
+            if (abandoned is not null) TryCancel(abandoned.Cancel);
+            using var wait = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, load.Cancel.Token);
+            try
+            {
+                await load.Task!.WaitAsync(wait.Token);
+            }
+            catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested && load.CancelledBy is { } by)
+            {
+                throw new EmbeddingLoadCancelledException(ServiceMessages.Format(ServiceMessages.EmbeddingLoadCancelled, profile.Model, by));
+            }
+            catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)
+            {
+                // Abandoned for another placement: the next round waits for (or starts) that load.
+            }
+        }
+    }
+
+    /// <summary>
+    /// The load itself, one at a time: the sessions become current unless the load was abandoned meanwhile (cancelled, another placement, the
+    /// provider disposed); then everything it created is disposed at once, so its memory is released.
+    /// </summary>
+    private async Task<LoadedSessions> RunLoadAsync(PendingLoad load)
+    {
+        var token = load.Cancel.Token;
+        try
+        {
+            await loadGate.WaitAsync(token);
+        }
+        catch (OperationCanceledException)
+        {
+            // Abandoned while an earlier load still ran: nothing was created.
+            Released(load);
+            throw;
+        }
+        try
+        {
+            token.ThrowIfCancellationRequested();
+            LoadedSessions sessions;
+            loadToken = token;
+            try
+            {
+                sessions = Load(load.Plan);
+            }
+            finally
+            {
+                loadToken = CancellationToken.None;
+            }
+            var kept = false;
+            lock (loadLock)
+            {
+                if (ReferenceEquals(pending, load) && !token.IsCancellationRequested && !disposed)
+                {
+                    Volatile.Write(ref current, sessions);
+                    Volatile.Write(ref loaded, true);
+                    loadedAt = clock.GetUtcNow();
+                    loadedPlan = load.Plan;
+                    pending = null;
+                    kept = true;
+                }
+                else if (current is null) Volatile.Write(ref execution, new EmbeddingExecution());
+            }
+            if (kept) return sessions;
+            sessions.DisposeSessions();
+            throw new OperationCanceledException(token);
+        }
+        catch (OperationCanceledException)
+        {
+            Released(load);
+            throw;
+        }
+        catch
+        {
+            lock (loadLock)
+            {
+                if (ReferenceEquals(pending, load)) pending = null;
+            }
+            throw;
+        }
+        finally
+        {
+            loadGate.Release();
+        }
+    }
+
+    /// <summary>An abandoned load has ended and released what it created.</summary>
+    private void Released(PendingLoad load)
     {
         lock (loadLock)
         {
-            ObjectDisposedException.ThrowIf(disposed, this);
-            var effective = EffectivePlacement(placement);
-            if (current is { } existing && existing.Placement != effective)
-            {
-                logger.LogInformation("Embedding model {Model}: the hardware changed ({From} → {To}); loading it again.", profile.Model, existing.Placement, effective);
-                Retire(existing);
-                Volatile.Write(ref current, null);
-                Volatile.Write(ref loaded, false);
-            }
-            if (current is null)
-            {
-                Volatile.Write(ref current, Load(placement));
-                Volatile.Write(ref loaded, true);
-                loadedAt = clock.GetUtcNow();
-                loadedPlan = placement;
-            }
-            current!.Users++;
-            lastUsedAt = clock.GetUtcNow();
-            return current;
+            if (ReferenceEquals(pending, load)) pending = null;
+            if (ReferenceEquals(stopping, load)) stopping = null;
         }
+        if (load.CancelledAt is { } at)
+            logger.LogInformation("Embedding model {Model}: the cancelled load ended and released its memory {Ms} ms after the cancel.", profile.Model,
+                (int)Stopwatch.GetElapsedTime(at).TotalMilliseconds);
+    }
+
+    private static void TryCancel(CancellationTokenSource source)
+    {
+        try { source.Cancel(); }
+        catch (ObjectDisposedException) { }
+    }
+
+    /// <summary>Throws when the load that runs now was abandoned (between the steps of a load; ONNX Runtime cannot stop a session's creation).</summary>
+    private void LoadStep() => loadToken.ThrowIfCancellationRequested();
+
+    /// <summary>
+    /// An administrator cancels the model's load in progress: the calls waiting for it end at once with
+    /// <see cref="EmbeddingLoadCancelledException"/>, the load stops at its next step, and the sessions it created are disposed as soon as
+    /// the running creation returns (<see cref="EmbeddingLoadCancel.Released"/> completes then). The next call loads the model again.
+    /// Null when the model is not loading.
+    /// </summary>
+    public EmbeddingLoadCancel? CancelLoad(string actor)
+    {
+        PendingLoad? load;
+        lock (loadLock)
+        {
+            load = pending;
+            if (load is null) return null;
+            load.CancelledBy = actor;
+            load.CancelledAt = Stopwatch.GetTimestamp();
+            pending = null;
+            stopping = load;
+        }
+        TryCancel(load.Cancel);
+        var task = load.Task ?? Task.CompletedTask;
+        var released = task.ContinueWith(static _ => { }, CancellationToken.None, TaskContinuationOptions.ExecuteSynchronously, TaskScheduler.Default);
+        logger.LogInformation("Embedding model {Model}: loading was cancelled by {Actor} after {Seconds:0.0} s.", profile.Model, actor,
+            Stopwatch.GetElapsedTime(load.StartedTimestamp).TotalSeconds);
+        return new EmbeddingLoadCancel(load.StartedAt, Stopwatch.GetElapsedTime(load.StartedTimestamp), released);
+    }
+
+    /// <summary>A load in progress: its placement, when it started, its cancellation, and who cancelled it.</summary>
+    private sealed class PendingLoad(string placement, EmbeddingDevicePlan plan, DateTimeOffset startedAt, long startedTimestamp)
+    {
+        public string Placement { get; } = placement;
+        public EmbeddingDevicePlan Plan { get; } = plan;
+        public DateTimeOffset StartedAt { get; } = startedAt;
+        public long StartedTimestamp { get; } = startedTimestamp;
+        public CancellationTokenSource Cancel { get; } = new();
+        public Task<LoadedSessions>? Task { get; set; }
+        public string? CancelledBy { get; set; }
+        public long? CancelledAt { get; set; }
     }
 
     private void Release(LoadedSessions sessions)
@@ -729,11 +903,13 @@ public sealed partial class OnnxEmbeddingProvider : ITokenCountingEmbeddingProvi
     /// </summary>
     private LoadedSessions Load(EmbeddingDevicePlan placement)
     {
+        LoadedSessions? sessions = null;
         try
         {
+            LoadStep();
             tokenizer = EmbeddingTokenizer.Load(Path.Combine(modelDirectory, ModelCatalog.TokenizerFileName));
             var modelPath = Path.Combine(modelDirectory, ModelCatalog.ModelFileName);
-            var sessions = new LoadedSessions(EffectivePlacement(placement));
+            sessions = new LoadedSessions(EffectivePlacement(placement));
             var planned = placement;
             string? failure = null;
             var lost = placement.Gpu is not null && sessions.Placement != placement.PlacementKey;
@@ -750,9 +926,12 @@ public sealed partial class OnnxEmbeddingProvider : ITokenCountingEmbeddingProvi
                 }
                 placement = admitted;
             }
+            LoadStep();
             var pool = placement.Gpu is not null && !lost ? TryLoadPool(modelPath, placement, out failure) : null;
+            if (pool is not null) sessions.Pool = pool;
+            LoadStep();
             if (pool is null) LoadCpu(sessions, modelPath);
-            else sessions.Pool = pool;
+            LoadStep();
             var reason = Fallback(placement, lost, failure, pool is not null);
             var fallback = planned.Gpu is not null && pool is null;
 
@@ -790,6 +969,7 @@ public sealed partial class OnnxEmbeddingProvider : ITokenCountingEmbeddingProvi
                 SafePlanner(() => planner.GuardDecided(profile, planned, verdict, sessions.Guard));
             }
 
+            LoadStep();
             var result = Describe(sessions, placement, reason, failure, lost);
             sessions.Execution = result;
             Volatile.Write(ref execution, result);
@@ -797,6 +977,12 @@ public sealed partial class OnnxEmbeddingProvider : ITokenCountingEmbeddingProvi
             planner.Loaded(profile, placement, result);
             loadError = null;
             return sessions;
+        }
+        catch (OperationCanceledException)
+        {
+            // Abandoned: whatever was created so far is released now.
+            sessions?.DisposeSessions();
+            throw;
         }
         catch (Exception ex) when (ex is OnnxRuntimeException or IOException or InvalidDataException or System.Text.Json.JsonException)
         {
@@ -1091,12 +1277,28 @@ public sealed partial class OnnxEmbeddingProvider : ITokenCountingEmbeddingProvi
     /// </summary>
     private EmbeddingSessionPool? TryLoadPool(string modelPath, EmbeddingDevicePlan placement, out string? reason)
     {
+        var replicas = new List<EmbeddingGpuReplica>();
+        try
+        {
+            return TryLoadPool(modelPath, placement, replicas, out reason);
+        }
+        catch (OperationCanceledException)
+        {
+            // The load was abandoned between two devices or sessions: the replicas created so far are released.
+            foreach (var replica in replicas)
+                foreach (var session in replica.Sessions) session.Dispose();
+            throw;
+        }
+    }
+
+    private EmbeddingSessionPool? TryLoadPool(string modelPath, EmbeddingDevicePlan placement, List<EmbeddingGpuReplica> replicas, out string? reason)
+    {
         var devices = new List<(EmbeddingGpu Gpu, int Sessions)> { (placement.Gpu!, Math.Max(1, placement.Sessions)) };
         devices.AddRange(placement.Replicas.Select(r => (r.Gpu, Math.Max(1, r.Sessions))));
-        var replicas = new List<EmbeddingGpuReplica>();
         reason = null;
         foreach (var (gpu, count) in devices)
         {
+            LoadStep();
             if (gpu.Backend == EmbeddingGpuBackend.Npu)
             {
                 if (TryLoadNpu(modelPath, gpu, out var npuFailure) is { } npuReplica) replicas.Add(npuReplica);
@@ -1139,6 +1341,7 @@ public sealed partial class OnnxEmbeddingProvider : ITokenCountingEmbeddingProvi
             string? directMlPath = null;
             for (var i = 0; i < count; i++)
             {
+                LoadStep();
                 using var gpuOptions = new SessionOptions
                 {
                     GraphOptimizationLevel = GraphOptimizationLevel.ORT_ENABLE_ALL,
@@ -1384,7 +1587,10 @@ public sealed partial class OnnxEmbeddingProvider : ITokenCountingEmbeddingProvi
             {
                 var sessions = current;
                 return new EmbeddingResidency(sessions is not null && !disposed, sessions is { Users: > 0 }, lastUsedAt, sessions is null ? null : loadedAt,
-                    sessions is null ? null : loadedPlan, Volatile.Read(ref execution), lastUnload);
+                    sessions is null ? null : loadedPlan, Volatile.Read(ref execution), lastUnload)
+                {
+                    LoadingSince = pending?.StartedAt, Cancelling = stopping is not null,
+                };
             }
         }
     }
@@ -1421,13 +1627,18 @@ public sealed partial class OnnxEmbeddingProvider : ITokenCountingEmbeddingProvi
     /// <remarks>Sessions still used by a running call are disposed when that call ends.</remarks>
     public void Dispose()
     {
+        PendingLoad? load;
         lock (loadLock)
         {
             disposed = true;
             if (current is { } sessions) Retire(sessions);
             Volatile.Write(ref current, null);
             Volatile.Write(ref loaded, false);
+            load = pending;
+            pending = null;
         }
+        // A load in progress is abandoned; it disposes what it created when it returns.
+        if (load is not null) TryCancel(load.Cancel);
     }
 
     /// <summary>The ONNX Runtime sessions of one placement and the calls that use them.</summary>
