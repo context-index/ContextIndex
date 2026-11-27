@@ -9,7 +9,7 @@ It is part of the documentation plan and will be completed in a later step.
 
 :::
 
-## What this page will cover
+## What this page will cover {#what-this-page-will-cover}
 
 - Indexing throughput on real public projects
 - Search latency and relevance
