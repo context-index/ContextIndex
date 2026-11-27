@@ -256,6 +256,51 @@ public sealed class AnalyzerRegistry
     }
 
     /// <summary>
+    /// The binary analyzer of a file (PDF, Office, images; the applicable <see cref="IBinaryContentAnalyzer"/> with the highest priority), or null
+    /// for files read as text. A tripped analyzer counts as absent, so its files are skipped rather than decoded as text.
+    /// </summary>
+    public IBinaryContentAnalyzer? BinaryAnalyzerFor(SourceFileDescriptor file) =>
+        ContentAnalyzersFor(file).OfType<IBinaryContentAnalyzer>().FirstOrDefault();
+
+    /// <summary>The contributors of text to the file's attachment (text recognition plugins, <see cref="IAttachmentTextContributor"/>).</summary>
+    public IReadOnlyList<IAttachmentTextContributor> TextContributorsFor(SourceFileDescriptor file) =>
+        ContentAnalyzersFor(file).OfType<IAttachmentTextContributor>().ToList();
+
+    /// <summary>Runs a text contributor isolated like every analyzer; null with the error when it failed, timed out or refused.</summary>
+    public async Task<(AttachmentTextContribution? Contribution, string? Error)> ContributeTextAsync(IAttachmentTextContributor contributor, AnalysisContext context,
+        BinarySourceFile file, BinaryDocumentAnalysis primary, BinaryAnalysisLimits limits, CancellationToken cancellationToken)
+    {
+        if (IsTripped(contributor.Id)) return (null, $"Analyzer '{contributor.Id}' is disabled for this run after repeated failures.");
+        var result = await SerializedForPluginsAsync(contributor, () => RunIsolatedAsync(contributor.Id, limits.Timeout,
+            async ct => await contributor.ContributeAsync(context, file, primary, limits, ct) ?? new AttachmentTextContribution(), cancellationToken), cancellationToken);
+        return (result.Analysis, result.Error);
+    }
+
+    /// <summary>True when a binary analyzer applies to the file (also when it is tripped for the run).</summary>
+    public bool IsBinary(SourceFileDescriptor file) => BinaryAnalyzerFor(file) is not null;
+
+    /// <summary>
+    /// Runs a binary analyzer with the same isolation as text analyzers (its own time limit <see cref="BinaryAnalysisLimits.Timeout"/>, the circuit
+    /// breaker, one call at a time for plugins). Null with the error when the analyzer failed, timed out or refused (never throws, except for
+    /// cancellation).
+    /// </summary>
+    public async Task<(BinaryDocumentAnalysis? Analysis, string? Error, bool Refused)> AnalyzeBinaryAsync(IBinaryContentAnalyzer analyzer, AnalysisContext context,
+        BinarySourceFile file, BinaryAnalysisLimits limits, CancellationToken cancellationToken)
+    {
+        if (IsTripped(analyzer.Id)) return (null, $"Analyzer '{analyzer.Id}' is disabled for this run after repeated failures.", false);
+        var context2 = new AnalysisContext
+        {
+            ProjectId = context.ProjectId, SourceName = context.SourceName, SourceKind = context.SourceKind,
+            DocumentKey = context.DocumentKey, FactCertainty = context.FactCertainty, Services = context.Services,
+            ChunkTargetCharacters = context.ChunkTargetCharacters, ChunkMaxCharacters = context.ChunkMaxCharacters,
+            Fragments = new FragmentRouter(this, depth: 0),
+        };
+        var result = await SerializedForPluginsAsync(analyzer, () => RunIsolatedAsync(analyzer.Id, limits.Timeout,
+            ct => analyzer.AnalyzeBinaryAsync(context2, file, limits, ct), cancellationToken), cancellationToken);
+        return (result.Analysis, result.Error, result.Refused);
+    }
+
+    /// <summary>
     /// True when a plugin analyzer refused to analyze the file (for example without a valid license). The pipeline then keeps the
     /// previously indexed version of the document and analyzes the file again in the next run.
     /// </summary>

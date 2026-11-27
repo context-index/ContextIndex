@@ -75,6 +75,10 @@ public sealed record SearchResultItem
     public string? Citation { get; init; }
     /// <summary>Identical passages in other searched projects (collapsed into this result).</summary>
     public IReadOnlyList<DuplicateLocation> AlsoFoundIn { get; init; } = [];
+    /// <summary>The result is a passage of an attachment (PDF, Office file, image): what it is, its page, slide or sheet, preview and download URLs.</summary>
+    public AttachmentInfo? Attachment { get; init; }
+    /// <summary>Images and files the passage shows or links (Markdown, HTML), with the indexed attachment when it is in the index.</summary>
+    public IReadOnlyList<AttachmentReference> Attachments { get; init; } = [];
 }
 
 /// <summary>An identical passage found in another project.</summary>
@@ -150,6 +154,13 @@ public sealed record DocumentContent
     public int? NextStartLine { get; init; }
     public required string Content { get; init; }
     public IReadOnlyList<OutlineItem>? Outline { get; init; }
+    /// <summary>
+    /// The document is an attachment (PDF, Office file, image): <see cref="Content"/> is its extracted text; the original file is downloaded with
+    /// <see cref="AttachmentInfo.DownloadUrl"/> or a short-lived link (<see cref="DownloadLink"/>).
+    /// </summary>
+    public AttachmentInfo? Attachment { get; init; }
+    /// <summary>A short-lived download link of the attachment (MCP <c>get_document</c>: agents never receive the raw bytes); null otherwise.</summary>
+    public AttachmentDownloadLink? DownloadLink { get; init; }
 }
 
 public sealed record OutlineItem(string? Numbering, string Title, int Level, int StartLine, int EndLine);

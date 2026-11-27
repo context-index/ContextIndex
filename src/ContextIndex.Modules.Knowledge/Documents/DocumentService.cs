@@ -12,7 +12,8 @@ namespace ContextIndex.Modules.Knowledge.Documents;
 /// Full document retrieval (line-range paging keeps responses token-efficient), document outlines and JSON values by JSON Pointer. Streamed
 /// large files keep their text in their chunks only: their pages are rebuilt from the chunks of the requested lines, never from the whole file.
 /// </summary>
-public sealed class DocumentService(IKnowledgeIndexReader reader, ProjectScopeService projectScope, IUsageRecorder usage)
+public sealed class DocumentService(IKnowledgeIndexReader reader, ProjectScopeService projectScope, IUsageRecorder usage,
+    Attachments.AttachmentLookup? attachments = null)
 {
     public const int DefaultMaxLines = 400;
     public const int HardMaxLines = 2000;
@@ -63,8 +64,12 @@ public sealed class DocumentService(IKnowledgeIndexReader reader, ProjectScopeSe
             Channel = scope.Channel, Operation = "get_document", ProjectId = record.ProjectId, UserId = scope.UserId,
             DurationMs = (int)stopwatch.ElapsedMilliseconds, ResultCount = 1,
         });
+        AttachmentInfo? attachment = null;
+        if (attachments is not null && ContextIndex.Core.Indexing.AttachmentFormats.IsAttachmentKind(record.Kind))
+            attachment = (await attachments.DecorateAsync([record.ProjectId], [record], [], cancellationToken)).Documents.GetValueOrDefault(record.Id);
         return new DocumentContent
         {
+            Attachment = attachment,
             Document = Mapping.ToSummary(record), StartLine = start, EndLine = end, TotalLines = total, Truncated = truncated,
             // A page cut inside a very long line continues with the next line (the rest of that line is too long for one page).
             NextStartLine = truncated ? Math.Min(end + 1, Math.Max(total, 1)) : null, Content = content, Outline = outline,

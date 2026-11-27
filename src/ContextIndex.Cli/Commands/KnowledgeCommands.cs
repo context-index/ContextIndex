@@ -46,6 +46,15 @@ public static class KnowledgeCommands
                 CliOption.Text("path-prefix", "path", "Only paths starting with this prefix."), CliOption.Text("kind", "kind", "Only this document kind."),
                 CliOption.Text("offset", "n", "Skip n documents."), CliOption.Text("limit", "n", "At most n documents (default 100)."),
             ]);
+        yield return Api.Get("documents attachment", "<id>", "Details of an attachment (PDF, Word, PowerPoint, Excel file or image): format, pages or slides, the documents that show it.",
+            "GET /api/v1/documents/{id}/attachment", c => $"api/v1/documents/{E(c.Argument(0, "document id"))}/attachment");
+        yield return Api.Send("documents download-link", "<id>", "Issue a short-lived download link of an attachment (audited; valid for the minutes of the settings).",
+            "POST /api/v1/documents/{id}/download-link", ["attachment.download-link-issued"],
+            c => RemoteApi.Query($"api/v1/documents/{E(c.Argument(0, "document id"))}/download-link", ("inline", c.Has("inline") ? true : null)),
+            options: [CliOption.Flag("inline", "The link opens images and PDF files in the browser instead of downloading them.")]);
+        yield return new CliCommand("documents download", "<id>", "Download the original file of an attachment (audited).", CliModes.Remote,
+            [Output], "GET /api/v1/documents/{id}/file", ["attachment.downloaded"],
+            c => DownloadAsync(c, $"api/v1/documents/{E(c.Argument(0, "document id"))}/file", $"attachment-{c.Argument(0, "document id")}"));
         yield return Api.Get("documents hierarchy", "<project>", "The documentation hierarchy of a project (numbering, missing or ambiguous parents).",
             "GET /api/v1/projects/{projectId}/hierarchy",
             c => RemoteApi.Query($"api/v1/projects/{E(c.Argument(0, "project id"))}/hierarchy", ("documentId", c.Value("document")),

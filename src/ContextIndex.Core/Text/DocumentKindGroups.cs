@@ -2,14 +2,17 @@ namespace ContextIndex.Core.Text;
 
 /// <summary>
 /// Groups of document kinds that search filters accept besides the kinds themselves: <c>documentation</c> (also <c>docs</c>),
-/// <c>code</c>, <c>schema</c> and <c>configuration</c>. A document's kind always comes from the file (its extension, file name or
+/// <c>code</c>, <c>schema</c>, <c>configuration</c> and <c>attachments</c>. A document's kind always comes from the file (its extension, file name or
 /// shebang), never from the source folder it was indexed from: a Markdown file in a folder indexed as code is <c>markdown</c> and
 /// belongs to <c>documentation</c>.
 /// </summary>
 public static class DocumentKindGroups
 {
-    /// <summary>Kinds of documentation formats: prose, web pages and diagrams.</summary>
-    public static IReadOnlyList<string> Documentation { get; } = ["markdown", "text", "html", "svg", "mermaid"];
+    /// <summary>Kinds of attachments: PDF, Word, PowerPoint, Excel and images (<see cref="Indexing.AttachmentFormats"/>).</summary>
+    public static IReadOnlyList<string> Attachments { get; } = ["pdf", "docx", "pptx", "xlsx", Indexing.AttachmentFormats.ImageKind];
+
+    /// <summary>Kinds of documentation formats: prose, web pages, diagrams and attachments.</summary>
+    public static IReadOnlyList<string> Documentation { get; } = ["markdown", "text", "html", "svg", "mermaid", .. Attachments];
 
     /// <summary>Kinds of database schemas and scripts.</summary>
     public static IReadOnlyList<string> Schema { get; } = ["sql"];
@@ -30,6 +33,7 @@ public static class DocumentKindGroups
         ["schema"] = Schema,
         ["configuration"] = Configuration,
         ["config"] = Configuration,
+        ["attachments"] = Attachments,
     };
 
     /// <summary>The group names a filter accepts (lower case).</summary>

@@ -37,6 +37,32 @@ else
 
     <div class="ci-page-grid">
         <div class="ci-stack">
+            @if (attachment is { } file)
+            {
+                <Section Title="@L["AttachmentSection"]" Description="@L["AttachmentSectionHint"]" data-ui-id="documents.id.attachment" data-testid="document-attachment">
+                    @if (file.Type == "image" && file.PreviewUrl is { } image)
+                    {
+                        <a class="ci-doc-attachment-image" href="@image" target="_blank" rel="noopener" data-ui-id="documents.id.attachment.preview">
+                            <img src="@image" alt="@(file.Title ?? file.FileName)" loading="lazy" decoding="async" />
+                        </a>
+                    }
+                    <AttachmentCard Attachment="file" UiId="documents.id.attachment.card" />
+                    <div class="ci-cluster">
+                        <Button Size="ControlSize.Small" Variant="ButtonVariant.Secondary" Icon="@Icons.Link" OnClick="IssueLinkAsync" Loading="issuing"
+                                data-ui-id="documents.id.attachment.download-link" data-testid="attachment-issue-link">@L["AttachmentIssueLink"]</Button>
+                        @if (link is { } issued)
+                        {
+                            <CopyButton Text="@(issued.AbsoluteUrl ?? Navigation.ToAbsoluteUri(issued.Url).ToString())" Label="@L["AttachmentCopyLink"]"
+                                        data-ui-id="documents.id.attachment.download-link.copy" />
+                            <span class="ci-help ci-m0" data-testid="attachment-link-expiry">@L["AttachmentLinkExpires", Ui.Date(issued.ExpiresAt)]</span>
+                        }
+                    </div>
+                    @if (file.Type != "image")
+                    {
+                        <p class="ci-help ci-m0">@L["AttachmentTextHint"]</p>
+                    }
+                </Section>
+            }
             <div class="ci-doc-toolbar">
                 <span class="ci-muted ci-small" aria-live="polite">@L["ShowingLines", firstLine, LastLine, totalLines]</span>
                 @if (highlight is { } h)
@@ -79,6 +105,23 @@ else
                             </a>
                         }
                     </nav>
+                </Section>
+            }
+            @if (details is { ReferencedBy.Count: > 0 } known)
+            {
+                <Section Title="@L["AttachmentReferencedBy"]" data-ui-id="documents.id.attachment.referenced-by" data-testid="attachment-referenced-by">
+                    <ul class="ci-doc-referrers" role="list">
+                        @foreach (var referrer in known.ReferencedBy)
+                        {
+                            <li @key="@($"{referrer.DocumentId}:{referrer.Line}:{referrer.Kind}")">
+                                <a href="@Ui.DocumentUrl(referrer.DocumentId, referrer.Line)" class="ci-mono ci-break">@($"{referrer.Source}/{referrer.Path}:{referrer.Line}")</a>
+                                @if (!string.IsNullOrWhiteSpace(referrer.Text))
+                                {
+                                    <span class="ci-help ci-m0">@referrer.Text</span>
+                                }
+                            </li>
+                        }
+                    </ul>
                 </Section>
             }
             <Section Title="@L["Details"]">
@@ -139,6 +182,10 @@ else
     private bool loading;
     private string? errorMessage;
     private long loadedId;
+    private AttachmentInfo? attachment;
+    private AttachmentDetails? details;
+    private AttachmentDownloadLink? link;
+    private bool issuing;
 
     private int LastLine => firstLine + lines.Count - 1;
 
@@ -193,7 +240,14 @@ else
                 var content = await QueryAsync((sp, scope, ct) =>
                     sp.Get<DocumentService>().GetAsync(scope, Id, null, null, start, null, PageLines, includeOutline, ct));
                 document = content.Document;
-                if (includeOutline) outline = content.Outline ?? [];
+                if (includeOutline)
+                {
+                    outline = content.Outline ?? [];
+                    attachment = content.Attachment;
+                    link = null;
+                    details = attachment is null ? null : await QueryAsync((sp, scope, ct) =>
+                        sp.Get<ContextIndex.Modules.Knowledge.Attachments.AttachmentService>().GetAsync(scope, Id, ct));
+                }
                 lines = LineNumberedContent.Split(content.Content).ToList();
                 firstLine = content.StartLine;
                 totalLines = content.TotalLines;
@@ -239,6 +293,19 @@ else
             firstLine = content.StartLine;
         });
         loading = false;
+    }
+
+    /// <summary>A short-lived download link of the attachment to share (audited; valid for the minutes of the settings).</summary>
+    private async Task IssueLinkAsync()
+    {
+        issuing = true;
+        await TryAsync(async () =>
+        {
+            var baseUrl = Navigation.BaseUri.TrimEnd('/');
+            link = await QueryAsync((sp, scope, ct) =>
+                sp.Get<ContextIndex.Modules.Knowledge.Attachments.AttachmentService>().IssueLinkAsync(scope, Id, inline: false, baseUrl, ct));
+        });
+        issuing = false;
     }
 
     private Task GoToLineAsync(int line)

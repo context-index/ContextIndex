@@ -403,12 +403,43 @@ public sealed class MarkdownAnalyzerTests
         Assert.Equal(5, Relation(analysis, documentKey, "document:docs/guides/setup.html", RelationKinds.LinksTo).Line);
         Assert.Equal(6, Relation(analysis, documentKey, "document:docs/glossary.md", RelationKinds.LinksTo).Line);
         Assert.Equal(7, Relation(analysis, documentKey, "document:docs/features/legacy/old.txt", RelationKinds.LinksTo).Line);
-        Assert.Equal(5, analysis.Relations.Count);
+        // A link to an image file is a reference to the attachment; an image of a non-image target is ignored.
+        var picture = Relation(analysis, documentKey, "attachment:docs/features/img/flow.png", RelationKinds.LinksTo);
+        Assert.Equal(5, picture.Line);
+        Assert.Equal("picture", Property(picture, "text"));
+        Assert.Equal(6, analysis.Relations.Count);
 
         var info = Assert.Single(analysis.Diagnostics);
         Assert.Equal(DiagnosticSeverity.Info, info.Severity);
         Assert.Equal(6, info.Line);
         Assert.Contains("../../../outside.md", info.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Images_and_linked_files_become_attachment_references_with_alt_texts()
+    {
+        const string path = "guides/setup.md";
+        var content = Doc(
+            "# Setup",                                                                   // 1
+            "",                                                                          // 2
+            "![Deployment overview](img/deploy.png \"The three tiers\")",                // 3
+            "",                                                                          // 4
+            "See the [slides](../slides/Roadmap.pptx) and the [handbook, page 3](manual.pdf#page=3).", // 5
+            "Remote images are not attachments: ![logo](https://example.com/logo.png).", // 6
+            "Vector diagrams stay unlinked: ![arch](arch.svg)");                         // 7
+
+        var analysis = await AnalyzeMarkdownAsync(path, content);
+        var documentKey = DocumentKey(path);
+
+        var image = Relation(analysis, documentKey, "attachment:docs/guides/img/deploy.png", RelationKinds.Embeds);
+        Assert.Equal(3, image.Line);
+        Assert.Equal("Deployment overview", Property(image, "text"));
+        Assert.Equal("The three tiers", Property(image, "title"));
+        Assert.Equal("true", Property(image, "attachment"));
+        Assert.Equal(5, Relation(analysis, documentKey, "attachment:docs/slides/roadmap.pptx", RelationKinds.LinksTo).Line);
+        var pdf = Relation(analysis, documentKey, "attachment:docs/guides/manual.pdf", RelationKinds.LinksTo);
+        Assert.Equal("page=3", Property(pdf, "anchor"));
+        Assert.Equal(3, analysis.Relations.Count);
     }
 
     [Fact]

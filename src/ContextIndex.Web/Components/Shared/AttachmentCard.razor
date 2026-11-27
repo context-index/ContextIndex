@@ -1,0 +1,65 @@
+@using ContextIndex.Modules.Knowledge
+@inject IStringLocalizer<SharedResource> L
+@* One attachment (PDF, Office file, image) of a search result, a chat source or a document: its icon or image preview, name, page/slide/sheet,
+   size and the actions to open it in the browser (images, PDF at the page) and to download it. Downloads use the viewer's own session. *@
+<div class="ci-attachment @(Compact ? "is-compact" : null)" data-ui-id="@UiId" data-ui-key="@Attachment.DocumentId" data-testid="attachment-card"
+     data-attachment-type="@Attachment.Type">
+    @if (Attachment.Type == "image" && Attachment.PreviewUrl is { } preview)
+    {
+        <a class="ci-attachment-thumb" href="@preview" target="_blank" rel="noopener" data-testid="attachment-preview" title="@L["AttachmentOpen"]">
+            <img src="@preview" alt="@(Caption ?? Attachment.Title ?? Attachment.FileName)" loading="lazy" decoding="async"
+                 width="@(Attachment.Width is > 0 ? Math.Min(Attachment.Width.Value, 240) : null)" />
+        </a>
+    }
+    else
+    {
+        <span class="ci-attachment-icon" aria-hidden="true"><Icon Path="@IconOf(Attachment.Type)" Size="20" /></span>
+    }
+    <div class="ci-attachment-body">
+        <div class="ci-attachment-head">
+            <a class="ci-attachment-name" href="@Ui.DocumentUrl(Attachment.DocumentId)" data-testid="attachment-name">@Attachment.FileName</a>
+            @if (Attachment.Anchor is { } anchor)
+            {
+                <Badge Tone="Tone.Accent" Mono="true" data-testid="attachment-anchor">@anchor.Label</Badge>
+            }
+        </div>
+        <span class="ci-help ci-m0" data-testid="attachment-meta">@Meta()</span>
+        @if (!string.IsNullOrWhiteSpace(Caption))
+        {
+            <span class="ci-attachment-caption" data-testid="attachment-caption">@Caption</span>
+        }
+        <div class="ci-cluster ci-attachment-actions">
+            @if (Attachment.PreviewUrl is { } open)
+            {
+                <Button Href="@open" Target="_blank" Size="ControlSize.Small" Variant="ButtonVariant.Ghost" Icon="@Icons.External" data-testid="attachment-open" data-ui-id="@(UiId + ".open")">@L["AttachmentOpen"]</Button>
+            }
+            <Button Href="@Attachment.DownloadUrl" Download="@Attachment.FileName" Size="ControlSize.Small" Variant="ButtonVariant.Ghost" Icon="@Icons.Download" data-testid="attachment-download" data-ui-id="@(UiId + ".download")">@L["AttachmentDownload"]</Button>
+        </div>
+    </div>
+</div>
+
+@code {
+    [Parameter, EditorRequired] public AttachmentInfo Attachment { get; set; } = default!;
+    /// <summary>The alt text or link text of the referencing passage.</summary>
+    [Parameter] public string? Caption { get; set; }
+    [Parameter] public bool Compact { get; set; }
+    /// <summary>The feature catalog id of the place that shows the card.</summary>
+    [Parameter, EditorRequired] public string UiId { get; set; } = "";
+
+    public static string IconOf(string type) => type switch
+    {
+        "image" => Icons.Image,
+        "powerpoint" => Icons.Presentation,
+        "excel" => Icons.Table,
+        "word" => Icons.FileText,
+        _ => Icons.File,
+    };
+
+    private string Meta()
+    {
+        var parts = new List<string> { L["AttachmentType_" + Attachment.Type], Ui.Bytes(Attachment.SizeBytes) };
+        if (Attachment.Width is { } width && Attachment.Height is { } height) parts.Add(L["AttachmentPixels", width, height]);
+        if (Attachment.Parts is { } count && Attachment.PartKind is { } kind) parts.Add(L["AttachmentParts_" + kind, count]);
+        return string.Join(" · ", parts);
+    }
+}

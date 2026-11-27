@@ -23,6 +23,7 @@
   <ItemGroup>
     <!-- Pending translations (AGENTS.md): missing translations are reported, CONTEXTINDEX_STRICT_TRANSLATIONS=1 makes them fail. -->
     <Compile Include="../Shared/PendingTranslations.cs" Link="Shared/PendingTranslations.cs" />
+    <Compile Include="../Shared/AttachmentFixtures.cs" Link="Shared/AttachmentFixtures.cs" />
     <Using Include="ContextIndex.Testing" />
   </ItemGroup>
 </Project>

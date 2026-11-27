@@ -6705,6 +6705,9 @@
   <data name="FileLimitReason_analyzer" xml:space="preserve"><value>Analyzer limit</value></data>
   <data name="FileLimitReason_embedding" xml:space="preserve"><value>Embedding limit</value></data>
   <data name="FileLimitReason_streamed" xml:space="preserve"><value>Large file</value></data>
+  <data name="FileLimitReason_encrypted" xml:space="preserve"><value>Password-protected</value></data>
+  <data name="FileLimitReason_unreadable" xml:space="preserve"><value>Unreadable</value></data>
+  <data name="FileLimitReason_attachment-size" xml:space="preserve"><value>Attachment too large</value></data>
   <data name="FileLimitSource_folder" xml:space="preserve"><value>Set for this folder</value></data>
   <data name="FileLimitSource_project" xml:space="preserve"><value>The project's limit</value></data>
   <data name="FileLimitSource_server" xml:space="preserve"><value>The server default</value></data>
@@ -6723,4 +6726,41 @@
   <data name="Svc_ChatModelLoadCancelled" xml:space="preserve"><value>Loading the model '{0}' was cancelled by an administrator.</value></data>
   <data name="Svc_ChatModelNotLoading" xml:space="preserve"><value>The model '{0}' is not loading.</value></data>
   <data name="Svc_EmbeddingLoadCancelled" xml:space="preserve"><value>Loading the embedding model '{0}' was cancelled by {1}; it is loaded again at its next use.</value></data>
+  <data name="AttachmentOpen" xml:space="preserve"><value>Open</value></data>
+  <data name="AttachmentDownload" xml:space="preserve"><value>Download</value></data>
+  <data name="AttachmentType_pdf" xml:space="preserve"><value>PDF</value></data>
+  <data name="AttachmentType_word" xml:space="preserve"><value>Word document</value></data>
+  <data name="AttachmentType_powerpoint" xml:space="preserve"><value>PowerPoint presentation</value></data>
+  <data name="AttachmentType_excel" xml:space="preserve"><value>Excel workbook</value></data>
+  <data name="AttachmentType_image" xml:space="preserve"><value>Image</value></data>
+  <data name="AttachmentPixels" xml:space="preserve"><value>{0} × {1} px</value></data>
+  <data name="AttachmentParts_page" xml:space="preserve"><value>{0} pages</value></data>
+  <data name="AttachmentParts_slide" xml:space="preserve"><value>{0} slides</value></data>
+  <data name="AttachmentParts_sheet" xml:space="preserve"><value>{0} sheets</value></data>
+  <data name="AttachmentReferences" xml:space="preserve"><value>Images and files in this passage ({0})</value></data>
+  <data name="AttachmentNotIndexed" xml:space="preserve"><value>not indexed</value></data>
+  <data name="ChatAnswerAttachments" xml:space="preserve"><value>Attachments of the sources</value></data>
+  <data name="AttachmentSection" xml:space="preserve"><value>Attachment</value></data>
+  <data name="AttachmentSectionHint" xml:space="preserve"><value>The original file of this document. Its text below was extracted for search and chat.</value></data>
+  <data name="AttachmentIssueLink" xml:space="preserve"><value>Create download link</value></data>
+  <data name="AttachmentCopyLink" xml:space="preserve"><value>Copy link</value></data>
+  <data name="AttachmentLinkExpires" xml:space="preserve"><value>Valid until {0}; anyone with the link can download the file until then.</value></data>
+  <data name="AttachmentTextHint" xml:space="preserve"><value>Pages, slides and sheets start with a line such as Page 3, Slide 4 or Sheet Revenue; search results and chat sources point to them.</value></data>
+  <data name="AttachmentReferencedBy" xml:space="preserve"><value>Shown or linked in</value></data>
+  <data name="Attachments" xml:space="preserve"><value>Attachments</value></data>
+  <data name="AttachmentsSettingsHint" xml:space="preserve"><value>PDF, Word, PowerPoint, Excel and image files in documentation and mixed folders are indexed as attachments: their text with page, slide and sheet anchors, images with their size and the alt texts of the documents that show them. Search results and chat answers offer them for preview and download.</value></data>
+  <data name="AttachmentsEnabled" xml:space="preserve"><value>Index attachments</value></data>
+  <data name="AttachmentsEnabledHint" xml:space="preserve"><value>Off: no attachment is indexed, and the next run removes the attachments indexed so far.</value></data>
+  <data name="AttachmentTypePdf" xml:space="preserve"><value>PDF files</value></data>
+  <data name="AttachmentTypeWord" xml:space="preserve"><value>Word files (.docx)</value></data>
+  <data name="AttachmentTypePowerPoint" xml:space="preserve"><value>PowerPoint files (.pptx)</value></data>
+  <data name="AttachmentTypeExcel" xml:space="preserve"><value>Excel files (.xlsx)</value></data>
+  <data name="AttachmentTypeImages" xml:space="preserve"><value>Images (.png, .jpg, .gif, .webp, .bmp)</value></data>
+  <data name="AttachmentMaxSize" xml:space="preserve"><value>Maximum size</value></data>
+  <data name="AttachmentsInCodeFolders" xml:space="preserve"><value>Also in code folders</value></data>
+  <data name="AttachmentsInCodeFoldersHint" xml:space="preserve"><value>Off by default: code folders hold icons and assets of applications. A folder's own extension list always applies.</value></data>
+  <data name="AttachmentTimeout" xml:space="preserve"><value>Time limit per file</value></data>
+  <data name="AttachmentTimeoutHint" xml:space="preserve"><value>A file whose text takes longer to extract is skipped as unreadable (10-1800 seconds).</value></data>
+  <data name="AttachmentLinkMinutes" xml:space="preserve"><value>Download links valid for</value></data>
+  <data name="AttachmentLinkMinutesHint" xml:space="preserve"><value>Download links (chat, MCP, API, CLI) stop working after this time (1-60 minutes). Every link issued is audited.</value></data>
 </root>

@@ -101,6 +101,12 @@ internal sealed class RunState
     public int LimitedFiles { get; set; }
     /// <summary>Files read as a stream (larger than 16 MB).</summary>
     public int StreamedFiles { get; set; }
+
+    /// <summary>Attachments indexed by this run per attachment type (pdf, word, powerpoint, excel, image); written by the committer.</summary>
+    public Dictionary<string, int> AttachmentsIndexed { get; } = new(StringComparer.Ordinal);
+
+    /// <summary>Attachments skipped by this run per reason (encrypted, unreadable, attachment-size); written by the committer.</summary>
+    public Dictionary<string, int> AttachmentsSkipped { get; } = new(StringComparer.Ordinal);
     /// <summary>Chunks that stay keyword-only because of the per-file embedding limit.</summary>
     public long KeywordOnlyChunks { get; set; }
     public TimeSpan ScanTime { get; set; }

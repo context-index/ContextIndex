@@ -57,6 +57,24 @@ public static class IndexingUsage
         if (embeddingLimit) Count(services, "indexing.large-files.embedding-limit");
     }
 
+    /// <summary>A run with attachments: the types it indexed (pdf, word, powerpoint, excel, image) and why it skipped some (no counts, no names).</summary>
+    public static void Attachments(IServiceProvider? services, IEnumerable<string> indexedTypes, IEnumerable<string> skipReasons)
+    {
+        foreach (var type in indexedTypes)
+            if (AttachmentTypes.All.Contains(type)) Count(services, "indexing.attachments.indexed." + type);
+        foreach (var reason in skipReasons)
+        {
+            var key = reason switch
+            {
+                FileLimitReasons.Encrypted => "encrypted",
+                FileLimitReasons.Unreadable => "unreadable",
+                FileLimitReasons.AttachmentSize => "too-large",
+                _ => null,
+            };
+            if (key is not null) Count(services, "indexing.attachments.skipped." + key);
+        }
+    }
+
     public static void Scheduler(IServiceProvider? services, bool plugin, bool fellBack)
     {
         if (fellBack) Count(services, "indexing.embedding-scheduler.fallback");

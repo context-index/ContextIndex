@@ -92,9 +92,15 @@ public static class FileLimitReasons
     public const string Embedding = "embedding";
     /// <summary>Indexed completely as a large file (read as a stream, larger than 16 MB): listed so large files and their cost are visible.</summary>
     public const string Streamed = "streamed";
+    /// <summary>Skipped: a password-protected or encrypted attachment (PDF, Office).</summary>
+    public const string Encrypted = Plugins.BinarySkipReasons.Encrypted;
+    /// <summary>Skipped: a malformed attachment, a suspicious container (zip bomb) or an extraction that did not finish in time.</summary>
+    public const string Unreadable = Plugins.BinarySkipReasons.Unreadable;
+    /// <summary>Skipped: larger than the maximum size of its attachment type (settings, "Attachments").</summary>
+    public const string AttachmentSize = "attachment-size";
 
-    public static IReadOnlyList<string> All { get; } = [Size, Binary, Generated, Encoding, Analyzer, Embedding, Streamed];
+    public static IReadOnlyList<string> All { get; } = [Size, Binary, Generated, Encoding, Analyzer, Embedding, Streamed, Encrypted, Unreadable, AttachmentSize];
 
     /// <summary>Reasons for which the file is not in the index at all.</summary>
-    public static bool IsSkip(string? reason) => reason is Size or Binary or Generated or Encoding;
+    public static bool IsSkip(string? reason) => reason is Size or Binary or Generated or Encoding or Encrypted or Unreadable or AttachmentSize;
 }
