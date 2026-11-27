@@ -19,6 +19,7 @@ How to read this page and the `curl` examples: [API reference](../reference).
 | [`GET /api/v1/manage/projects/{id}`](#get-manage-projects-id) | One project configuration (folder paths only when the caller can manage the project); the Location of a created project. | Session |
 | [`PUT /api/v1/manage/projects/{id}`](#put-manage-projects-id) | Update a project (settings, folders, links). | Session |
 | [`DELETE /api/v1/manage/projects/{id}`](#delete-manage-projects-id) | Delete a project, its databases and its index data (source files are never touched). | Administrator |
+| [`PUT /api/v1/manage/projects/{id}/file-size-limit`](#put-manage-projects-id-file-size-limit) | Set the maximum file size of a source folder (folderId or folder name) or of the project (neither), in KB; null inherits. | Session |
 | [`GET /api/v1/manage/projects/{id}/deletion`](#get-manage-projects-id-deletion) | The state of a project deletion: pending, running, failed (with the reason) or completed. | Administrator |
 | [`POST /api/v1/manage/projects/{id}/index`](#post-manage-projects-id-index) | Queue an indexing run. | Session |
 | [`GET /api/v1/manage/projects/{id}/git`](#get-manage-projects-id-git) | Git branch, commit, worktrees and uncommitted changes of the project's folders. | Session |
@@ -105,7 +106,7 @@ Example (Documentation folder, indexed every hour):
       "gitMode": "Auto",
       "scope": "Local",
       "respectGitIgnore": true,
-      "maxFileSizeKb": 2048
+      "maxFileSizeKb": 0
     }
   ],
   "links": []
@@ -131,7 +132,7 @@ curl -X POST \
   -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   -H "X-Requested-With: ContextIndex" \
   -H "Content-Type: application/json" \
-  -d '{"id":"shop-docs","name":"Shop documentation","description":"Architecture and operations handbook of the shop.","enabled":true,"indexingMode":"Interval","intervalMinutes":60,"createdAt":"2026-11-01T09:00:00+00:00","updatedAt":"2026-11-01T09:00:00+00:00","folders":[{"id":"3f9c2a7e-5b1d-4c8e-9a6f-2d7b8e1c4a90","projectId":"shop-docs","name":"docs","path":"/srv/repos/shop/docs","kind":"Documentation","enabled":true,"includeExtensions":[],"excludePatterns":[],"gitMode":"Auto","scope":"Local","respectGitIgnore":true,"maxFileSizeKb":2048}],"links":[]}' \
+  -d '{"id":"shop-docs","name":"Shop documentation","description":"Architecture and operations handbook of the shop.","enabled":true,"indexingMode":"Interval","intervalMinutes":60,"createdAt":"2026-11-01T09:00:00+00:00","updatedAt":"2026-11-01T09:00:00+00:00","folders":[{"id":"3f9c2a7e-5b1d-4c8e-9a6f-2d7b8e1c4a90","projectId":"shop-docs","name":"docs","path":"/srv/repos/shop/docs","kind":"Documentation","enabled":true,"includeExtensions":[],"excludePatterns":[],"gitMode":"Auto","scope":"Local","respectGitIgnore":true,"maxFileSizeKb":0}],"links":[]}' \
   "http://127.0.0.1:5184/api/v1/manage/projects"
 ```
 
@@ -221,7 +222,7 @@ Example (Documentation folder, indexed every hour):
       "gitMode": "Auto",
       "scope": "Local",
       "respectGitIgnore": true,
-      "maxFileSizeKb": 2048
+      "maxFileSizeKb": 0
     }
   ],
   "links": []
@@ -246,7 +247,7 @@ curl -X PUT \
   -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   -H "X-Requested-With: ContextIndex" \
   -H "Content-Type: application/json" \
-  -d '{"id":"shop-docs","name":"Shop documentation","description":"Architecture and operations handbook of the shop.","enabled":true,"indexingMode":"Interval","intervalMinutes":60,"createdAt":"2026-11-01T09:00:00+00:00","updatedAt":"2026-11-01T09:00:00+00:00","folders":[{"id":"3f9c2a7e-5b1d-4c8e-9a6f-2d7b8e1c4a90","projectId":"shop-docs","name":"docs","path":"/srv/repos/shop/docs","kind":"Documentation","enabled":true,"includeExtensions":[],"excludePatterns":[],"gitMode":"Auto","scope":"Local","respectGitIgnore":true,"maxFileSizeKb":2048}],"links":[]}' \
+  -d '{"id":"shop-docs","name":"Shop documentation","description":"Architecture and operations handbook of the shop.","enabled":true,"indexingMode":"Interval","intervalMinutes":60,"createdAt":"2026-11-01T09:00:00+00:00","updatedAt":"2026-11-01T09:00:00+00:00","folders":[{"id":"3f9c2a7e-5b1d-4c8e-9a6f-2d7b8e1c4a90","projectId":"shop-docs","name":"docs","path":"/srv/repos/shop/docs","kind":"Documentation","enabled":true,"includeExtensions":[],"excludePatterns":[],"gitMode":"Auto","scope":"Local","respectGitIgnore":true,"maxFileSizeKb":0}],"links":[]}' \
   "http://127.0.0.1:5184/api/v1/manage/projects/shop-backend"
 ```
 
@@ -291,6 +292,63 @@ curl -X DELETE \
   -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   -H "X-Requested-With: ContextIndex" \
   "http://127.0.0.1:5184/api/v1/manage/projects/shop-backend"
+```
+
+## `PUT /api/v1/manage/projects/{id}/file-size-limit` {#put-manage-projects-id-file-size-limit}
+
+Set the maximum file size of a source folder (folderId or folder name) or of the project (neither), in KB; null inherits.
+
+1 KB to 4 GB (4194304 KB). A folder without its own limit uses the project's, a project without one the server default (Administration > Settings, 256 MB unless changed). Larger files are skipped and reported in the run's diagnostics; the change queues a run that indexes the files the old limit skipped. Limits above 50 MB are allowed: indexing time, disk space and embedding cost grow with the size.
+
+| | |
+|---|---|
+| Access | Session: a signed-in user, or an API key with the `write` scope. Endpoints of a project also check the permission on that project ([who may call what](../authentication#who-may-call-what)). |
+| Authentication | API key in `X-Api-Key`; `Authorization: Bearer` with an API key (`cix_…`) or an OAuth access token (scope `contextindex.read`); browser session (cookie `ContextIndex.Auth`); API keys need the scope `write`; OAuth access tokens get `403` |
+| CSRF header | `X-Requested-With: ContextIndex` with the browser session ([why](../authentication#the-csrf-header)) |
+| Rate limit | [API](../versioning#rate-limits): per API key, else per user, else per client address |
+
+**Parameters**
+
+| Name | In | Type | Required | Default | Description |
+|---|---|---|---|---|---|
+| `id` | path | string | yes |  | Project id (lowercase slug). |
+| `X-Requested-With` | header | string, one of `ContextIndex` | yes | `ContextIndex` | CSRF protection of the browser session: state-changing requests must send exactly this header and value (prefilled here). |
+
+**Request body** (required)
+
+| Content type | Schema |
+|---|---|
+| `application/json` | [`FileSizeLimitUpdate`](#schema-filesizelimitupdate) |
+
+Example (Raise the limit of the docs folder to 512 MB):
+
+```json
+{
+  "folder": "docs",
+  "maxFileSizeKb": 524288
+}
+```
+
+**Responses**
+
+| Status | Meaning | Body |
+|---|---|---|
+| `200` | OK | `application/json`: [`Project`](#schema-project) |
+| `400` | Bad Request | `application/problem+json`: [problem details](../errors#the-format) |
+| `401` | Unauthorized | `application/problem+json`: [problem details](../errors#the-format) |
+| `403` | Forbidden | `application/problem+json`: [problem details](../errors#the-format) |
+| `404` | Not Found | `application/problem+json`: [problem details](../errors#the-format) |
+| `429` | Too Many Requests | `application/problem+json`: [problem details](../errors#the-format) |
+
+**Example**
+
+```bash
+curl -X PUT \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  -H "X-Requested-With: ContextIndex" \
+  -H "Content-Type: application/json" \
+  -d '{"folder":"docs","maxFileSizeKb":524288}' \
+  "http://127.0.0.1:5184/api/v1/manage/projects/shop-backend/file-size-limit"
 ```
 
 ## `GET /api/v1/manage/projects/{id}/deletion` {#get-manage-projects-id-deletion}
@@ -420,6 +478,14 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 ## Schemas {#schemas}
 
 The JSON objects of the requests and responses on this page. Property names are `camelCase`; properties whose value is `null` are left out of responses.
+
+### `FileSizeLimitUpdate` {#schema-filesizelimitupdate}
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `folderId` | string (uuid), nullable | yes |  |
+| `folder` | string, nullable | yes |  |
+| `maxFileSizeKb` | integer (int32), nullable | yes |  |
 
 ### `GitFolderInfo` {#schema-gitfolderinfo}
 
@@ -593,6 +659,7 @@ Type: one of `Local`, `Approved`.
 | `embeddingQueueDepth` | integer (int32), nullable | no |  |
 | `gpuLimitPercent` | integer (int32), nullable | no |  |
 | `cpuLimitPercent` | integer (int32), nullable | no |  |
+| `maxFileSizeKb` | integer (int32), nullable | no |  |
 | `createdAt` | string (date-time) | no |  |
 | `updatedAt` | string (date-time) | no |  |
 | `folders` | array of [`SourceFolder`](#schema-sourcefolder) | no |  |
@@ -645,7 +712,7 @@ A folder (or Git ref) that is indexed read-only.
 | `remoteUrl` | string, nullable | no | Remote repository URL for GitMode.RemoteMirror. |
 | `scope` | [`KnowledgeScope`](#schema-knowledgescope) | no |  |
 | `respectGitIgnore` | boolean | no |  |
-| `maxFileSizeKb` | integer (int32) | no |  |
+| `maxFileSizeKb` | integer (int32) | no | Maximum size of a file this folder indexes, in KB (1 KB to 4 GB); 0 (the default): the project's limit, else the server default.<br/>Larger files are skipped and reported (never silently); binary files are excluded by their content, not by their size. |
 | `lastIndexedAt` | string (date-time), nullable | no |  |
 | `lastIndexedCommit` | string, nullable | no |  |
 | `lastIndexedBranch` | string, nullable | no |  |

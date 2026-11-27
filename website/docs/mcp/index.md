@@ -7,7 +7,7 @@ ContextIndex is an **MCP server**. A coding agent (Claude Code, Codex CLI, GitHu
 client) connects to it and calls its tools instead of reading thousands of files: hybrid search with line citations, full
 documents, database tables, entity relationships, dependency traces, impact analysis, architecture and project structure.
 
-The same 15 tools are offered over two transports. Both are **read-only**: no tool can change a source file, documentation, Git
+The same 16 tools are offered over two transports. Both are **read-only**: no tool can change a source file, documentation, Git
 history, the index or the configuration of ContextIndex.
 
 ## Local or remote {#local-or-remote}

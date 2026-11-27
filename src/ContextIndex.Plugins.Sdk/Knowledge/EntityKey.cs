@@ -60,6 +60,8 @@ public static class EntityKey
     public static string Application(string projectId) => "application:" + Normalize(projectId);
     public static string Feature(string name) => "feature:" + Normalize(name);
     public static string Endpoint(string httpMethod, string route) => "endpoint:" + httpMethod.Trim().ToLowerInvariant() + " " + NormalizeRoute(route);
+    /// <summary>A JSON value of a document by its JSON Pointer (kept exactly: pointers are case-sensitive).</summary>
+    public static string JsonValue(string documentKey, string pointer) => "json_value:" + DocumentBody(documentKey) + "#" + pointer;
     public static string DiagramNode(string documentKey, string nodeId) => "diagram_node:" + DocumentBody(documentKey) + "#" + Normalize(nodeId);
 
     /// <summary>

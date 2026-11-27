@@ -19,6 +19,8 @@ toc_max_heading_level: 2
 | [`GET /api/v1/search`](#get-search) | Υβριδική αναζήτηση, αναζήτηση λέξεων-κλειδιών ή σημασιολογική αναζήτηση σε ένα, σε πολλά (project=a&project=b) ή σε όλα τα προσβάσιμα έργα. | Ανάγνωση |
 | [`GET /api/v1/documents/{id}`](#get-documents-id) | Ανάγνωση εγγράφου (σελιδοποίηση ανά εύρος γραμμών). | Ανάγνωση |
 | [`GET /api/v1/projects/{projectId}/document`](#get-projects-projectid-document) | Ανάγνωση εγγράφου βάσει έργου και διαδρομής. | Ανάγνωση |
+| [`GET /api/v1/documents/{id}/json`](#get-documents-id-json) | Read one value of an indexed JSON document by JSON Pointer (read-only). | Ανάγνωση |
+| [`GET /api/v1/projects/{projectId}/document/json`](#get-projects-projectid-document-json) | Read one value of an indexed JSON document by project, path and JSON Pointer (read-only). | Ανάγνωση |
 | [`GET /api/v1/projects/{projectId}/documents`](#get-projects-projectid-documents) | Λίστα των ευρετηριασμένων εγγράφων ενός έργου. | Ανάγνωση |
 | [`GET /api/v1/projects/{projectId}/hierarchy`](#get-projects-projectid-hierarchy) | Ιεραρχία τεκμηρίωσης με εντοπισμό γονικών στοιχείων που λείπουν ή είναι αμφίσημα. | Ανάγνωση |
 | [`GET /api/v1/entities`](#get-entities) | Εύρεση οντοτήτων κατά όνομα και είδος. | Ανάγνωση |
@@ -156,6 +158,83 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 ```bash
 curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   "http://127.0.0.1:5184/api/v1/projects/shop-backend/document?path=docs%2Farchitecture%2Forders.md"
+```
+
+## `GET /api/v1/documents/{id}/json` {#get-documents-id-json}
+
+Read one value of an indexed JSON document by JSON Pointer (read-only).
+
+The value at the pointer (for example /cases/12/result; empty for the whole document) exactly as indexed, with its type, line range, size, value hash and the pointers of its first members or elements, read from the index as a stream: large JSON files are never loaded at once. Found is false with an error when the pointer does not exist.
+
+| | |
+|---|---|
+| Πρόσβαση | Ανάγνωση: κάθε καλών με έλεγχο ταυτότητας. Είναι ορατά μόνο τα έργα που επιτρέπεται να διαβάσει ο καλών· για άλλο έργο επιστρέφεται `404`. |
+| Έλεγχος ταυτότητας | Κλειδί API στο `X-Api-Key`· `Authorization: Bearer` με κλειδί API (`cix_…`) ή token πρόσβασης OAuth (εύρος `contextindex.read`)· συνεδρία προγράμματος περιήγησης (cookie `ContextIndex.Auth`) |
+| Όριο ρυθμού αιτημάτων | [API](../versioning#rate-limits): ανά κλειδί API, διαφορετικά ανά χρήστη, διαφορετικά ανά διεύθυνση πελάτη |
+
+**Παράμετροι**
+
+| Όνομα | Θέση | Τύπος | Υποχρεωτικό | Προεπιλογή | Περιγραφή |
+|---|---|---|---|---|---|
+| `id` | διαδρομή | ακέραιος (int64) | ναι |  | Document id of an indexed JSON document (documentId in search results).<br/>Εύρος: 1 έως το όριο του διακομιστή. |
+| `pointer` | ερώτημα | συμβολοσειρά | όχι | `` | JSON Pointer (RFC 6901) of the value: /cases/12/result; ~1 is a slash and ~0 a tilde in a key. Empty for the whole document. |
+| `maxCharacters` | ερώτημα | ακέραιος (int32) | όχι | `20000` | Characters of the value's JSON text to return at most (default 20000, at most 200000); longer values are truncated.<br/>Εύρος: 100 έως 200000. |
+| `maxChildren` | ερώτημα | ακέραιος (int32) | όχι | `50` | Pointers of the value's first members or elements to list (default 50, at most 500).<br/>Εύρος: 0 έως 500. |
+
+**Αποκρίσεις**
+
+| Κατάσταση | Σημασία | Σώμα |
+|---|---|---|
+| `200` | OK | `application/json`: [`JsonValueResponse`](#schema-jsonvalueresponse) |
+| `400` | Μη έγκυρο αίτημα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `401` | Μη εξουσιοδοτημένο | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `403` | Απαγορεύεται | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `404` | Δεν βρέθηκε | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `429` | Πάρα πολλά αιτήματα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+
+**Παράδειγμα**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/documents/1042/json"
+```
+
+## `GET /api/v1/projects/{projectId}/document/json` {#get-projects-projectid-document-json}
+
+Read one value of an indexed JSON document by project, path and JSON Pointer (read-only).
+
+| | |
+|---|---|
+| Πρόσβαση | Ανάγνωση: κάθε καλών με έλεγχο ταυτότητας. Είναι ορατά μόνο τα έργα που επιτρέπεται να διαβάσει ο καλών· για άλλο έργο επιστρέφεται `404`. |
+| Έλεγχος ταυτότητας | Κλειδί API στο `X-Api-Key`· `Authorization: Bearer` με κλειδί API (`cix_…`) ή token πρόσβασης OAuth (εύρος `contextindex.read`)· συνεδρία προγράμματος περιήγησης (cookie `ContextIndex.Auth`) |
+| Όριο ρυθμού αιτημάτων | [API](../versioning#rate-limits): ανά κλειδί API, διαφορετικά ανά χρήστη, διαφορετικά ανά διεύθυνση πελάτη |
+
+**Παράμετροι**
+
+| Όνομα | Θέση | Τύπος | Υποχρεωτικό | Προεπιλογή | Περιγραφή |
+|---|---|---|---|---|---|
+| `projectId` | διαδρομή | συμβολοσειρά | ναι |  | Αναγνωριστικό έργου (slug με πεζά, το id που εμφανίζεται στα Έργα). |
+| `path` | ερώτημα | συμβολοσειρά | ναι |  | Path of an indexed JSON document: source/relative/path or relative/path within the project. |
+| `pointer` | ερώτημα | συμβολοσειρά | όχι | `` | JSON Pointer (RFC 6901) of the value: /cases/12/result; ~1 is a slash and ~0 a tilde in a key. Empty for the whole document. |
+| `maxCharacters` | ερώτημα | ακέραιος (int32) | όχι | `20000` | Characters of the value's JSON text to return at most (default 20000, at most 200000); longer values are truncated.<br/>Εύρος: 100 έως 200000. |
+| `maxChildren` | ερώτημα | ακέραιος (int32) | όχι | `50` | Pointers of the value's first members or elements to list (default 50, at most 500).<br/>Εύρος: 0 έως 500. |
+
+**Αποκρίσεις**
+
+| Κατάσταση | Σημασία | Σώμα |
+|---|---|---|
+| `200` | OK | `application/json`: [`JsonValueResponse`](#schema-jsonvalueresponse) |
+| `400` | Μη έγκυρο αίτημα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `401` | Μη εξουσιοδοτημένο | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `403` | Απαγορεύεται | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `404` | Δεν βρέθηκε | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `429` | Πάρα πολλά αιτήματα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+
+**Παράδειγμα**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/projects/shop-backend/document/json?path=docs%2Fevidence%2Frun-2026-11.json"
 ```
 
 ## `GET /api/v1/projects/{projectId}/documents` {#get-projects-projectid-documents}
@@ -1174,6 +1253,31 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 |---|---|---|---|
 | `projects` | πίνακας από [`ProjectIndexingStatus`](#schema-projectindexingstatus) | όχι |  |
 | `recentRuns` | πίνακας από [`IndexRunSummary`](#schema-indexrunsummary) | όχι |  |
+
+### `JsonPointerValue` {#schema-jsonpointervalue}
+
+| Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
+|---|---|---|---|
+| `pointer` | συμβολοσειρά | ναι |  |
+| `found` | λογική τιμή | όχι |  |
+| `kind` | συμβολοσειρά, με δυνατότητα null | όχι |  |
+| `startLine` | ακέραιος (int32), με δυνατότητα null | όχι |  |
+| `endLine` | ακέραιος (int32), με δυνατότητα null | όχι |  |
+| `json` | συμβολοσειρά, με δυνατότητα null | όχι |  |
+| `truncated` | λογική τιμή | όχι |  |
+| `sizeBytes` | ακέραιος (int64) | όχι |  |
+| `childCount` | ακέραιος (int32), με δυνατότητα null | όχι |  |
+| `children` | πίνακας συμβολοσειρών | όχι |  |
+| `childrenTruncated` | λογική τιμή | όχι |  |
+| `hash` | συμβολοσειρά, με δυνατότητα null | όχι |  |
+| `error` | συμβολοσειρά, με δυνατότητα null | όχι |  |
+
+### `JsonValueResponse` {#schema-jsonvalueresponse}
+
+| Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
+|---|---|---|---|
+| `document` | [`DocumentSummary`](#schema-documentsummary) | ναι |  |
+| `value` | [`JsonPointerValue`](#schema-jsonpointervalue) | ναι |  |
 
 ### `OutlineItem` {#schema-outlineitem}
 

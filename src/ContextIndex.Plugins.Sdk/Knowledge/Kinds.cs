@@ -40,6 +40,8 @@ public static class EntityKinds
     public const string Sequence = "sequence";
     public const string Diagram = "diagram";
     public const string DiagramNode = "diagram_node";
+    /// <summary>A value of a JSON document addressed by its JSON Pointer (<c>/cases/12/result</c>): type, line range, size and value hash.</summary>
+    public const string JsonValue = "json_value";
 
     /// <summary>Kinds that represent named types and share the <c>type:</c> key prefix.</summary>
     public static readonly IReadOnlySet<string> TypeKinds = new HashSet<string>(StringComparer.Ordinal)

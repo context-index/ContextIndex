@@ -44,6 +44,7 @@ public static class MonitoringModule
         services.TryAddScoped<SearchQualityService>();
         services.TryAddScoped<ModelPerformanceService>();
         services.TryAddScoped<IndexingLogService>();
+        services.TryAddScoped<FileLimitService>();
         services.TryAddScoped<KnowledgeQualityService>();
         services.TryAddScoped<DiagnosticsPackageService>();
         services.TryAddScoped<OperationsService>();

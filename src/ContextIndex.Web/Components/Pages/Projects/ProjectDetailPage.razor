@@ -141,7 +141,7 @@ else
     </Section>
 
     <Section Title="@L["ProjectIndexingPerformance"]" Description="@L["ProjectIndexingPerformanceHint"]" Id="project-indexing-performance" data-ui-id="projects.id.indexing-performance"
-             ErrorCount="@ErrorCountFor("IndexingParseWorkers", "EmbeddingSessionsPerDevice", "EmbeddingBatchSize", "EmbeddingQueueDepth", "GpuLimitPercent", "CpuLimitPercent")">
+             ErrorCount="@ErrorCountFor("IndexingParseWorkers", "EmbeddingSessionsPerDevice", "EmbeddingBatchSize", "EmbeddingQueueDepth", "GpuLimitPercent", "CpuLimitPercent", "MaxFileSizeKb")">
         <div class="ci-form-grid" style="--ci-min:200px">
             <NumberField TValue="int?" @bind-Value="edit.IndexingParseWorkers" Label="@L["IndexingParseWorkers"]" Min="0" Max="64" ReadOnly="@(!canManage)"
                          HelperText="@OverrideHint(ContextIndex.Modules.Indexing.Pipeline.PipelineConfig.AutomaticParseWorkers.ToString(System.Globalization.CultureInfo.CurrentCulture))"
@@ -173,6 +173,25 @@ else
         {
             <Callout Tone="Tone.Error" Dense="true" Live="true" Title="@L["ResLimWarningTitle"]" data-testid="project-resource-limit-warning"
                      data-ui-id="projects.id.indexing-performance.resource-limit-warning">@L["ResLimProjectWarning"]</Callout>
+        }
+        @* Large files: the project's maximum file size (a folder's own limit wins; empty inherits the server default). *@
+        <h3 class="ci-settings-sub" data-ui-id="projects.id.indexing-performance.large-files">@L["LargeFilesTitle"]</h3>
+        <div class="ci-form-grid" style="--ci-min:200px">
+            <NumberField TValue="int?" @bind-Value="edit.MaxFileSizeKb" Label="@L["MaxFileSizeKb"]" Min="1" Max="4194304" Suffix="KB"
+                         ReadOnly="@(!canManage)" Placeholder="@(fileLimits is { } limits ? ContextIndex.Core.Indexing.FileSizeLimits.Format(limits.ServerLimitKb) : null)"
+                         HelperText="@L["MaxFileSizeProjectHint"]" Error="@ErrorFor("MaxFileSizeKb")" Id="project-max-file-size" data-ui-id="projects.id.indexing-performance.max-file-size" />
+        </div>
+        @if (edit.MaxFileSizeKb > ContextIndex.Core.Indexing.FileSizeLimits.WarningKb)
+        {
+            <Callout Tone="Tone.Warning" Dense="true" Live="true" data-testid="project-max-file-size-warning" data-ui-id="projects.id.indexing-performance.max-file-size-warning">
+                @L["MaxFileSizeWarning"]
+            </Callout>
+        }
+        @if (fileLimits?.Estimate is { } estimate)
+        {
+            <Callout Tone="Tone.Info" Dense="true" Title="@L["LargeFilesEstimateTitle"]" data-testid="large-files-estimate" data-ui-id="projects.id.indexing-performance.large-files-estimate">
+                @LargeFilesEstimateText(estimate)
+            </Callout>
         }
     </Section>
 
@@ -236,6 +255,7 @@ else
             @foreach (var folder in edit.Folders)
             {
                 <FolderEditor @key="folder.Id" Folder="folder" ReadOnly="@(!canManage)" LocationReadOnly="@(!isAdministrator)" Errors="@FolderErrors(folder)" OnRemove="() => RemoveFolderAsync(folder)"
+                              InheritedMaxFileSizeKb="@(edit.MaxFileSizeKb ?? fileLimits?.ServerLimitKb)"
                               ShowGit="@(canManage && GitInspector.IsGitAvailable)" Git="@(git.TryGetValue(folder.Id, out var info) ? info : null)" GitLoading="@gitLoading.Contains(folder.Id)"
                               ValidateLocation="@(isAdministrator && canManage ? CheckLocationAsync : null)" Changed="FolderChanged" Siblings="edit.Folders" />
             }
@@ -423,6 +443,7 @@ else
             profiles = profileList;
             (choices, pendingByChoice) = loadedChoices;
             (info, runs) = await WithServicesAsync((sp, ct) => LoadStatusAsync(sp, scope, id, ct));
+            await LoadFileLimitsAsync(scope, id);
         });
         loading = false;
     }
@@ -498,7 +519,7 @@ else
         Id = p.Id, Name = p.Name, Description = p.Description, Enabled = p.Enabled, IndexingMode = p.IndexingMode,
         IntervalMinutes = p.IntervalMinutes, EmbeddingProfileId = p.EmbeddingProfileId, CreatedAt = p.CreatedAt, UpdatedAt = p.UpdatedAt,
         IndexingParseWorkers = p.IndexingParseWorkers, EmbeddingSessionsPerDevice = p.EmbeddingSessionsPerDevice, EmbeddingBatchSize = p.EmbeddingBatchSize,
-        EmbeddingQueueDepth = p.EmbeddingQueueDepth, GpuLimitPercent = p.GpuLimitPercent, CpuLimitPercent = p.CpuLimitPercent,
+        EmbeddingQueueDepth = p.EmbeddingQueueDepth, GpuLimitPercent = p.GpuLimitPercent, CpuLimitPercent = p.CpuLimitPercent, MaxFileSizeKb = p.MaxFileSizeKb,
         Folders = p.Folders.OrderBy(f => f.Name, StringComparer.Ordinal).Select(f => new SourceFolder
         {
             Id = f.Id, ProjectId = f.ProjectId, Name = f.Name, Path = f.Path, Kind = f.Kind, Enabled = f.Enabled,
@@ -570,6 +591,25 @@ else
     {
         var text = L[ModelAdvice.AdviceKey(model)];
         return text.ResourceNotFound ? null : text.Value;
+    }
+
+    /// <summary>Files above 50 MB of the latest run and the server's limit (the large-files estimate before a run, the folders' inherited limit).</summary>
+    private ContextIndex.Modules.Monitoring.Diagnostics.FileLimitReport? fileLimits;
+
+    private async Task LoadFileLimitsAsync(AccessScope scope, string id)
+    {
+        try { fileLimits = await WithServicesAsync((sp, ct) => sp.Get<ContextIndex.Modules.Monitoring.Diagnostics.FileLimitService>().GetForProjectAsync(scope, id, ct)); }
+        catch (Exception) when (!Aborted.IsCancellationRequested) { fileLimits = null; /* only the large-file hints depend on it */ }
+    }
+
+    /// <summary>"3 files above 50 MB (1.2 GB): about 780,000 chunks, 60,000 with vectors; files about 7 min, embedding about 20 min."</summary>
+    private string LargeFilesEstimateText(ContextIndex.Modules.Monitoring.Diagnostics.LargeFileEstimate estimate)
+    {
+        var profile = original?.EmbeddingProfileId is { } profileId ? profiles.FirstOrDefault(p => p.Id == profileId) : profiles.FirstOrDefault(p => p.IsDefault);
+        var embedding = profile is null ? L["EstimateUnknown"].Value : EstimateText(profile, estimate.EmbeddedChunks);
+        var text = L["LargeFilesEstimate", estimate.Files, Ui.Bytes(estimate.Bytes), estimate.Chunks.ToString("N0", System.Globalization.CultureInfo.CurrentCulture),
+            estimate.EmbeddedChunks.ToString("N0", System.Globalization.CultureInfo.CurrentCulture), Durations.Estimate(L, TimeSpan.FromSeconds(estimate.FileStageSeconds)), embedding].Value;
+        return estimate.SkippedFiles > 0 ? text + " " + L["LargeFilesEstimateSkipped", estimate.SkippedFiles].Value : text;
     }
 
     private string EstimateText(EmbeddingProfile profile, long chunks) =>
@@ -666,7 +706,9 @@ else
         }
         if (fullRebuild)
         {
-            var confirmed = await Confirm.AskAsync(L["FullRebuild"], L["FullRebuildConfirm"], L["FullRebuild"], L["Cancel"]);
+            // A folder with files above 50 MB: the confirmation shows what they cost (chunks, vectors, time) before the run starts.
+            var text = fileLimits?.Estimate is { } estimate ? L["FullRebuildConfirm"].Value + " " + LargeFilesEstimateText(estimate) : L["FullRebuildConfirm"].Value;
+            var confirmed = await Confirm.AskAsync(L["FullRebuild"], text, L["FullRebuild"], L["Cancel"]);
             if (confirmed != true) return;
         }
         var ok = await TryAsync(async () =>

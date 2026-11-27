@@ -38,7 +38,14 @@ public sealed record ExtractedChunk(int StartLine, int EndLine, string Text, str
 
 public enum DiagnosticSeverity { Info = 0, Warning = 1, Error = 2 }
 
-public sealed record AnalysisDiagnostic(DiagnosticSeverity Severity, string Message, int? Line = null, string? AnalyzerId = null);
+public sealed record AnalysisDiagnostic(DiagnosticSeverity Severity, string Message, int? Line = null, string? AnalyzerId = null)
+{
+    /// <summary>
+    /// A limit of the analyzer that applied to the file (<c>analyzer</c>: structure recorded only in part): the engine records such diagnostics
+    /// whatever their severity and lists the file on the run page and the project's quality tab. Null for other diagnostics.
+    /// </summary>
+    public string? Reason { get; init; }
+}
 
 /// <summary>Result of analyzing one document. Analyzers append to the lists; results of several analyzers are merged.</summary>
 public sealed class DocumentAnalysis

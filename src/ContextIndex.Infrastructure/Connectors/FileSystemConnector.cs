@@ -23,7 +23,9 @@ public sealed class FileSystemConnector : ISourceConnector
     {
         var root = Path.GetFullPath(folder.Path);
         var entries = new List<SourceEntry>();
+        var skipped = new List<SkippedSourceEntry>();
         var warnings = new List<string>();
+        ScanLimits.Remember(folder, options);
         var ignore = new IgnoreMatcher(ignoreCase: OperatingSystem.IsWindows());
         var pending = new Stack<string>();
         pending.Push(root);
@@ -68,28 +70,82 @@ public sealed class FileSystemConnector : ISourceConnector
                 FileInfo info;
                 try { info = new FileInfo(file); }
                 catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { warnings.Add($"Cannot stat '{rel}': {ex.Message}"); continue; }
-                if (info.Length > options.MaxFileSizeBytes) continue;
+                if (info.Length > options.MaxFileSizeBytes)
+                {
+                    skipped.Add(new SkippedSourceEntry(rel, info.Length, SkippedSourceEntry.TooLarge));
+                    continue;
+                }
                 entries.Add(new SourceEntry(rel, info.Length, new DateTimeOffset(info.LastWriteTimeUtc, TimeSpan.Zero), null, false));
             }
         }
-        // Oversized files are an intentional exclusion (not an incomplete scan), so they are not reported as warnings.
-        // Invalid .gitignore lines are skipped (reported as notices) instead of failing the scan on every run.
-        return Task.FromResult(new SourceSnapshot(Git.GitRepositoryProbe.NotRepository, entries, warnings) { Notices = ignore.Errors.ToList() });
+        // Oversized files are an intentional exclusion (not an incomplete scan): they are reported as skipped (the run records each), not as
+        // warnings. Invalid .gitignore lines are skipped (reported as notices) instead of failing the scan on every run.
+        return Task.FromResult(new SourceSnapshot(Git.GitRepositoryProbe.NotRepository, entries, warnings) { Notices = ignore.Errors.ToList(), Skipped = skipped });
     }
 
     public Task<byte[]> ReadAsync(SourceFolder folder, SourceEntry entry, CancellationToken cancellationToken) =>
-        ReadCheckedAsync(folder, entry.RelativePath, cancellationToken);
+        ReadCheckedAsync(folder, entry.RelativePath, ScanLimits.For(folder), cancellationToken);
+
+    public Task<Stream> OpenReadAsync(SourceFolder folder, SourceEntry entry, CancellationToken cancellationToken) =>
+        Task.FromResult(OpenChecked(folder, entry.RelativePath, ScanLimits.For(folder)));
 
     /// <summary>
     /// Reads a scanned file and re-checks it at open time, on the open handle: the file actually opened must be the file at the expected
     /// place inside the source folder (no link or junction on the way; Windows, Linux and macOS compare the handle's final path with the
-    /// folder's real path, other systems check the path again right after opening) and not larger than the folder's size limit. A file
+    /// folder's real path, other systems check the path again right after opening) and not larger than the size limit of the scan. A file
     /// replaced between the scan and the read is refused instead of read.
     /// </summary>
-    internal static async Task<byte[]> ReadCheckedAsync(SourceFolder folder, string relativePath, CancellationToken cancellationToken)
+    internal static async Task<byte[]> ReadCheckedAsync(SourceFolder folder, string relativePath, long limitBytes, CancellationToken cancellationToken)
+    {
+        using var handle = OpenCheckedHandle(folder, relativePath, limitBytes, FileOptions.Asynchronous);
+        var length = RandomAccess.GetLength(handle);
+        var buffer = new byte[length];
+        var read = 0;
+        while (read < buffer.Length)
+        {
+            var count = await RandomAccess.ReadAsync(handle, buffer.AsMemory(read), read, cancellationToken);
+            if (count == 0) break;
+            read += count;
+        }
+        return read == buffer.Length ? buffer : buffer[..read];
+    }
+
+    /// <summary>
+    /// Opens a scanned file as a read-only stream with the same checks as <see cref="ReadCheckedAsync"/> (large files are read in pieces;
+    /// the stream owns the checked handle, so the file read is the file that was checked).
+    /// </summary>
+    internal static Stream OpenChecked(SourceFolder folder, string relativePath, long limitBytes)
+    {
+        var handle = OpenCheckedHandle(folder, relativePath, limitBytes, FileOptions.SequentialScan);
+        try
+        {
+            return new FileStream(handle, FileAccess.Read, bufferSize: 1 << 16, isAsync: false);
+        }
+        catch
+        {
+            handle.Dispose();
+            throw;
+        }
+    }
+
+    private static Microsoft.Win32.SafeHandles.SafeFileHandle OpenCheckedHandle(SourceFolder folder, string relativePath, long limitBytes, FileOptions options)
     {
         var path = SafeCombine(folder.Path, relativePath);
-        using var handle = File.OpenHandle(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete, FileOptions.Asynchronous);
+        var handle = File.OpenHandle(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete, options);
+        try
+        {
+            CheckOpened(folder, relativePath, handle, limitBytes);
+            return handle;
+        }
+        catch
+        {
+            handle.Dispose();
+            throw;
+        }
+    }
+
+    private static void CheckOpened(SourceFolder folder, string relativePath, Microsoft.Win32.SafeHandles.SafeFileHandle handle, long limitBytes)
+    {
         var root = SourcePathPolicy.Canonical(folder.Path) ?? Path.GetFullPath(folder.Path);
         var relative = relativePath.Replace('/', Path.DirectorySeparatorChar);
         if (OpenedFiles.FinalPath(handle) is { } opened && OpenedFiles.FinalDirectoryPath(root) is { } realRoot)
@@ -102,17 +158,7 @@ public sealed class FileSystemConnector : ISourceConnector
             throw new UnauthorizedAccessException($"'{relativePath}' changed into a link after the scan and is not read.");
         }
         var length = RandomAccess.GetLength(handle);
-        var limit = folder.MaxFileSizeKb * 1024L;
-        if (limit > 0 && length > limit) throw new IOException($"'{relativePath}' grew beyond the folder's size limit after the scan and is not read.");
-        var buffer = new byte[length];
-        var read = 0;
-        while (read < buffer.Length)
-        {
-            var count = await RandomAccess.ReadAsync(handle, buffer.AsMemory(read), read, cancellationToken);
-            if (count == 0) break;
-            read += count;
-        }
-        return read == buffer.Length ? buffer : buffer[..read];
+        if (limitBytes > 0 && length > limitBytes) throw new IOException($"'{relativePath}' grew beyond the folder's size limit after the scan and is not read.");
     }
 
     /// <summary>True when the file or a folder between it and <paramref name="root"/> is a symbolic link, junction or other reparse point.</summary>

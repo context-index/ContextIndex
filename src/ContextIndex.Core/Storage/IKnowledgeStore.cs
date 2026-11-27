@@ -18,6 +18,19 @@ public interface IKnowledgeIndexWriter
         return ids;
     }
 
+    /// <summary>
+    /// Stores a streamed large file whose chunks arrive in batches (<see cref="DocumentWrite.ContentInChunks"/>; memory stays bounded): first the
+    /// document row with its sections and file facts, marked incomplete (an empty content hash), then the chunks batch by batch, each in its own
+    /// transaction (other writers, such as the embedding stage, are not blocked for the whole file), and last the content hash. A write that is
+    /// interrupted leaves an incomplete document that the next run indexes again. Default: every chunk collected and written at once.
+    /// </summary>
+    async Task<long> UpsertStreamedDocumentAsync(DocumentWrite document, IAsyncEnumerable<IReadOnlyList<ChunkWrite>> chunks, CancellationToken cancellationToken)
+    {
+        var all = new List<ChunkWrite>();
+        await foreach (var batch in chunks.WithCancellation(cancellationToken)) all.AddRange(batch);
+        return await UpsertDocumentAsync(document.WithChunks(all), cancellationToken);
+    }
+
     /// <summary>Updates the revision metadata of several unchanged documents in one transaction. Default: one call per document.</summary>
     async Task UpdateDocumentRevisionsAsync(IReadOnlyList<DocumentRevisionUpdate> updates, CancellationToken cancellationToken)
     {
@@ -132,6 +145,20 @@ public interface IKnowledgeIndexReader
     Task PrepareVectorSearchAsync(VectorSearchRequest request, CancellationToken cancellationToken) => Task.CompletedTask;
     Task<IReadOnlyList<ChunkRecord>> GetChunksAsync(IReadOnlyCollection<long> chunkIds, CancellationToken cancellationToken);
     Task<IReadOnlyList<ChunkRecord>> GetDocumentChunksAsync(long documentId, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// A page of a document's chunks in order (the text of a streamed large file, <see cref="DocumentWrite.ContentInChunks"/>): at most
+    /// <paramref name="limit"/> chunks after the chunk <paramref name="afterChunkId"/>, or (0) from the chunk that contains line
+    /// <paramref name="fromLine"/>. Default: filtered from <see cref="GetDocumentChunksAsync"/>.
+    /// </summary>
+    async Task<IReadOnlyList<ChunkRecord>> GetDocumentChunkPageAsync(long documentId, int fromLine, long afterChunkId, int limit, CancellationToken cancellationToken)
+    {
+        var chunks = (await GetDocumentChunksAsync(documentId, cancellationToken)).OrderBy(c => c.Ordinal).ToList();
+        var start = afterChunkId > 0 ? chunks.FindIndex(c => c.Id == afterChunkId) : chunks.FindIndex(c => c.EndLine >= fromLine);
+        if (start < 0) return [];
+        return chunks.Skip(afterChunkId > 0 ? start + 1 : start).Take(limit).ToList();
+    }
+
     Task<DocumentRecord?> GetDocumentAsync(long documentId, bool includeContent, CancellationToken cancellationToken);
     Task<IReadOnlyList<DocumentRecord>> GetDocumentsAsync(IReadOnlyCollection<long> documentIds, CancellationToken cancellationToken);
     Task<DocumentRecord?> FindDocumentByPathAsync(string projectId, string path, bool includeContent, CancellationToken cancellationToken);

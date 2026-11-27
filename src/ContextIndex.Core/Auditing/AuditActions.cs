@@ -104,6 +104,7 @@ public static partial class AuditActions
         // Projects, folders, indexing
         new("project.created", "A project was created (folders, schedule, embedding profile, storage)."),
         new("project.updated", "A project was changed (name, description, folders, links, schedule, filters, embedding profile: old → new)."),
+        new("project.file-size-limit-changed", "The maximum file size of a project or of one of its source folders was changed (old → new), for example with Raise on the run page."),
         new("project.deletion-requested", "The deletion of a project was requested (the project is hidden and locked; a repeated request joins or retries it)."),
         new("project.deleted", "A project, its databases and its index data were deleted, or the deletion failed with its reason (source files are never touched)."),
         new("project.access-removed", "The permission grants of a deleted project were removed."),

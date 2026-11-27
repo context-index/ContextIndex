@@ -19,9 +19,11 @@ Pour savoir comment lire cette page et les exemples `curl` : [Référence de l'
 | [`POST /api/v1/monitoring/notifications/{id}/acknowledge`](#post-monitoring-notifications-id-acknowledge) | Acquitter une notification (alertes de projet : gestionnaires de projet ; alertes système : administrateurs). | Session |
 | [`GET /api/v1/monitoring/projects/{projectId}/indexing`](#get-monitoring-projects-projectid-indexing) | Statistiques d'indexation d'un projet : fichiers, contenu, durées, débit, fraîcheur, modèle d'embedding, estimation de réindexation et historique des performances des exécutions. | Session |
 | [`GET /api/v1/monitoring/projects/{projectId}/quality`](#get-monitoring-projects-projectid-quality) | Rapport de qualité des connaissances : relations non résolues, références de documents cassées, problèmes de hiérarchie, entités en double et non documentées. | Session |
+| [`GET /api/v1/monitoring/projects/{projectId}/file-limits`](#get-monitoring-projects-projectid-file-limits) | Files the project's latest finished run skipped or indexed with a limit (size, binary, generated, encoding, analyzer, embedding) and the maximum file size of each folder. | Session |
 | [`GET /api/v1/monitoring/projects/{projectId}/usage`](#get-monitoring-projects-projectid-usage) | Utilisation de l'API HTTP et de MCP par un projet (plage 15m … 1y, ou from/to ; opérations et codes de statut, sans ventilation par utilisateur ni par clé). | Session |
 | [`GET /api/v1/monitoring/indexing/runs`](#get-monitoring-indexing-runs) | Exécutions d'indexation des projets lisibles avec la durée des phases, filtrables par projet, statut, déclencheur, période et fichier. | Session |
 | [`GET /api/v1/monitoring/indexing/runs/{runId}`](#get-monitoring-indexing-runs-runid) | Une exécution d'indexation : métriques, durées, progression en direct et nombre de diagnostics. | Session |
+| [`GET /api/v1/monitoring/indexing/runs/{runId}/file-limits`](#get-monitoring-indexing-runs-runid-file-limits) | Files a run skipped or indexed with a limit, by reason, with the maximum file size of each folder and the limit that would include a skipped file. | Session |
 | [`GET /api/v1/monitoring/indexing/runs/{runId}/log`](#get-monitoring-indexing-runs-runid-log) | Journal chronologique et consultable d'une exécution d'indexation (Debug/Information/Warning/Error ; filtre par niveau, étape, fichier et texte). | Session |
 | [`GET /api/v1/monitoring/indexing/runs/{runId}/log/export`](#get-monitoring-indexing-runs-runid-log-export) | Exporter le journal d'une exécution d'indexation en JSON ou CSV (chemins serveur masqués). | Session |
 | [`POST /api/v1/monitoring/indexing/runs/{runId}/retry-failed`](#post-monitoring-indexing-runs-runid-retry-failed) | Mettre en file d'attente une exécution qui retente les fichiers en échec d'une exécution (gestionnaires de projet). | Session |
@@ -169,6 +171,40 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   "http://127.0.0.1:5184/api/v1/monitoring/projects/shop-backend/quality"
 ```
 
+## `GET /api/v1/monitoring/projects/{projectId}/file-limits` {#get-monitoring-projects-projectid-file-limits}
+
+Files the project's latest finished run skipped or indexed with a limit (size, binary, generated, encoding, analyzer, embedding) and the maximum file size of each folder.
+
+| | |
+|---|---|
+| Accès | Session : un utilisateur connecté, ou une clé d'API avec la portée `write`. Les points de terminaison d'un projet vérifient également l'autorisation sur ce projet ([qui peut appeler quoi](../authentication#who-may-call-what)). |
+| Authentification | Clé d'API dans `X-Api-Key` ; `Authorization: Bearer` avec une clé d'API (`cix_…`) ou un jeton d'accès OAuth (portée `contextindex.read`) ; session du navigateur (cookie `ContextIndex.Auth`) ; Les clés d'API nécessitent la portée `write` ; les jetons d'accès OAuth reçoivent `403` |
+| Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
+
+**Paramètres**
+
+| Nom | Emplacement | Type | Obligatoire | Valeur par défaut | Description |
+|---|---|---|---|---|---|
+| `projectId` | chemin | chaîne | oui |  | Id du projet (slug en minuscules, l'id affiché sous Projets). |
+
+**Réponses**
+
+| Statut | Signification | Corps |
+|---|---|---|
+| `200` | OK | `application/json` : [`FileLimitReport`](#schema-filelimitreport) |
+| `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `401` | Non autorisé | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `403` | Interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `404` | Introuvable | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `429` | Trop de requêtes | `application/problem+json` : [détails du problème](../errors#the-format) |
+
+**Exemple**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/monitoring/projects/shop-backend/file-limits"
+```
+
 ## `GET /api/v1/monitoring/projects/{projectId}/usage` {#get-monitoring-projects-projectid-usage}
 
 Utilisation de l'API HTTP et de MCP par un projet (plage 15m … 1y, ou from/to ; opérations et codes de statut, sans ventilation par utilisateur ni par clé).
@@ -281,6 +317,40 @@ Une exécution d'indexation : métriques, durées, progression en direct et nom
 ```bash
 curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   "http://127.0.0.1:5184/api/v1/monitoring/indexing/runs/3f9c2a7e-5b1d-4c8e-9a6f-2d7b8e1c4a90"
+```
+
+## `GET /api/v1/monitoring/indexing/runs/{runId}/file-limits` {#get-monitoring-indexing-runs-runid-file-limits}
+
+Files a run skipped or indexed with a limit, by reason, with the maximum file size of each folder and the limit that would include a skipped file.
+
+| | |
+|---|---|
+| Accès | Session : un utilisateur connecté, ou une clé d'API avec la portée `write`. Les points de terminaison d'un projet vérifient également l'autorisation sur ce projet ([qui peut appeler quoi](../authentication#who-may-call-what)). |
+| Authentification | Clé d'API dans `X-Api-Key` ; `Authorization: Bearer` avec une clé d'API (`cix_…`) ou un jeton d'accès OAuth (portée `contextindex.read`) ; session du navigateur (cookie `ContextIndex.Auth`) ; Les clés d'API nécessitent la portée `write` ; les jetons d'accès OAuth reçoivent `403` |
+| Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
+
+**Paramètres**
+
+| Nom | Emplacement | Type | Obligatoire | Valeur par défaut | Description |
+|---|---|---|---|---|---|
+| `runId` | chemin | chaîne (uuid) | oui |  | Id de l'exécution d'indexation. |
+
+**Réponses**
+
+| Statut | Signification | Corps |
+|---|---|---|
+| `200` | OK | `application/json` : [`FileLimitReport`](#schema-filelimitreport) |
+| `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `401` | Non autorisé | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `403` | Interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `404` | Introuvable | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `429` | Trop de requêtes | `application/problem+json` : [détails du problème](../errors#the-format) |
+
+**Exemple**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/monitoring/indexing/runs/3f9c2a7e-5b1d-4c8e-9a6f-2d7b8e1c4a90/file-limits"
 ```
 
 ## `GET /api/v1/monitoring/indexing/runs/{runId}/log` {#get-monitoring-indexing-runs-runid-log}
@@ -414,6 +484,51 @@ Les objets JSON des requêtes et des réponses de cette page. Les noms des propr
 | `kind` | chaîne | oui |  |
 | `name` | chaîne | oui |  |
 | `keys` | tableau de chaînes | oui |  |
+
+### `FileLimitItem` {#schema-filelimititem}
+
+| Propriété | Type | Obligatoire | Description |
+|---|---|---|---|
+| `folderId` | chaîne (uuid), accepte null | oui |  |
+| `folder` | chaîne, accepte null | oui |  |
+| `path` | chaîne | oui |  |
+| `reason` | chaîne | oui |  |
+| `severity` | chaîne | oui |  |
+| `sizeBytes` | entier (int64), accepte null | oui |  |
+| `message` | chaîne | oui |  |
+| `canRaise` | booléen | oui |  |
+| `suggestedLimitKb` | entier (int32), accepte null | oui |  |
+
+### `FileLimitReport` {#schema-filelimitreport}
+
+| Propriété | Type | Obligatoire | Description |
+|---|---|---|---|
+| `runId` | chaîne (uuid), accepte null | non |  |
+| `projectId` | chaîne | oui |  |
+| `runFinishedAt` | chaîne (date-time), accepte null | non |  |
+| `byReason` | tableau de [`NamedCount`](#schema-namedcount) | non |  |
+| `items` | tableau de [`FileLimitItem`](#schema-filelimititem) | non |  |
+| `itemsTruncated` | booléen | non |  |
+| `folders` | tableau de [`FolderFileLimit`](#schema-folderfilelimit) | non |  |
+| `serverLimitKb` | entier (int32) | non |  |
+| `projectLimitKb` | entier (int32), accepte null | non |  |
+| `ceilingKb` | entier (int32) | non |  |
+| `warningKb` | entier (int32) | non |  |
+| `canManage` | booléen | non |  |
+| `estimate` | [`LargeFileEstimate`](#schema-largefileestimate), accepte null | non |  |
+
+### `FolderFileLimit` {#schema-folderfilelimit}
+
+| Propriété | Type | Obligatoire | Description |
+|---|---|---|---|
+| `folderId` | chaîne (uuid) | oui |  |
+| `folder` | chaîne | oui |  |
+| `limitKb` | entier (int32) | oui |  |
+| `source` | chaîne | oui |  |
+| `folderKb` | entier (int32), accepte null | oui |  |
+| `skippedFiles` | entier (int32) | oui |  |
+| `largestSkippedBytes` | entier (int64) | oui |  |
+| `suggestedLimitKb` | entier (int32), accepte null | oui |  |
 
 ### `HierarchyIssueSample` {#schema-hierarchyissuesample}
 
@@ -641,6 +756,18 @@ Les objets JSON des requêtes et des réponses de cette page. Les noms des propr
 | `entities` | entier (int32) | non |  |
 | `score` | nombre (double) | non |  |
 | `note` | chaîne | non |  |
+
+### `LargeFileEstimate` {#schema-largefileestimate}
+
+| Propriété | Type | Obligatoire | Description |
+|---|---|---|---|
+| `files` | entier (int32) | oui |  |
+| `bytes` | entier (int64) | oui |  |
+| `chunks` | entier (int64) | oui |  |
+| `embeddedChunks` | entier (int64) | oui |  |
+| `keywordOnlyChunks` | entier (int64) | oui |  |
+| `fileStageSeconds` | nombre (double) | oui |  |
+| `skippedFiles` | entier (int32) | oui |  |
 
 ### `NamedCount` {#schema-namedcount}
 

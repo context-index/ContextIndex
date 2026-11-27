@@ -62,7 +62,8 @@ public sealed class EntityResolver
         this.homeProject = homeProject;
         foreach (var item in catalog)
         {
-            if (item.Kind is EntityKinds.Document or EntityKinds.Section or EntityKinds.Diagram) { AddKey(item); continue; }
+            // JSON values are addressed by their pointer key only: their names ("id", "name", "result") must never resolve a reference.
+            if (item.Kind is EntityKinds.Document or EntityKinds.Section or EntityKinds.Diagram or EntityKinds.JsonValue) { AddKey(item); continue; }
             AddKey(item);
             var shortName = EntityKey.ShortName(item.Key);
             if (shortName.Length == 0) continue;

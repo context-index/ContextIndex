@@ -189,6 +189,51 @@ public sealed partial class SqliteKnowledgeStore : IKnowledgeStore, IKeywordCorp
         }
     }
 
+    /// <summary>
+    /// A streamed large file: the document row, sections and facts first (incomplete: empty content hash), then one transaction per chunk batch
+    /// (the write lock is released between batches, so the embedding stage keeps storing vectors), then the content hash and a generation bump.
+    /// </summary>
+    public async Task<long> UpsertStreamedDocumentAsync(DocumentWrite document, IAsyncEnumerable<IReadOnlyList<ChunkWrite>> chunks, CancellationToken cancellationToken)
+    {
+        var id = (await UpsertDocumentsAsync([document.AsIncomplete()], cancellationToken))[0];
+        await foreach (var batch in chunks.WithCancellation(cancellationToken))
+        {
+            if (batch.Count == 0) continue;
+            await writeGate.WaitAsync(cancellationToken);
+            try
+            {
+                await using var connection = await OpenAsync(cancellationToken);
+                await using var tx = (SqliteTransaction)await connection.BeginTransactionAsync(cancellationToken);
+                await using (var inserts = new DocumentInserts(connection, tx))
+                {
+                    foreach (var c in batch)
+                        await Execute(inserts.Chunks, cancellationToken, id, document.ProjectId, c.Ordinal, c.StartLine, c.EndLine, c.HeadingPath, c.Text, c.SearchText,
+                            c.TextHash, c.TokenEstimate);
+                }
+                await tx.CommitAsync(cancellationToken);
+            }
+            finally
+            {
+                ReleaseWrite();
+            }
+        }
+        await writeGate.WaitAsync(cancellationToken);
+        try
+        {
+            await using var connection = await OpenAsync(cancellationToken);
+            await using var tx = (SqliteTransaction)await connection.BeginTransactionAsync(cancellationToken);
+            await connection.ExecuteAsync(new CommandDefinition("UPDATE kn_documents SET content_hash = @hash, analyzer_fingerprint = @fingerprint WHERE id = @id",
+                new { hash = document.ContentHash, fingerprint = document.AnalyzerFingerprint, id }, tx, cancellationToken: cancellationToken));
+            await BumpGenerationAsync(connection, tx, cancellationToken);
+            await tx.CommitAsync(cancellationToken);
+        }
+        finally
+        {
+            ReleaseWrite();
+        }
+        return id;
+    }
+
     /// <summary>The chunk, section and fact inserts of one write transaction, prepared once.</summary>
     private sealed class DocumentInserts(SqliteConnection connection, SqliteTransaction tx) : IAsyncDisposable
     {
@@ -509,7 +554,7 @@ public sealed partial class SqliteKnowledgeStore : IKnowledgeStore, IKeywordCorp
             SELECT c.text_hash, d.title, c.heading_path, c.text
             FROM kn_chunks c JOIN kn_documents d ON d.id = c.document_id
             WHERE c.project_id IN @projectIds
-              AND NOT EXISTS (SELECT 1 FROM kn_embeddings e WHERE e.model_key = @modelKey AND e.text_hash = c.text_hash)
+              AND c.text_hash NOT LIKE 'kw:%' AND NOT EXISTS (SELECT 1 FROM kn_embeddings e WHERE e.model_key = @modelKey AND e.text_hash = c.text_hash)
             GROUP BY c.text_hash
             LIMIT @limit
             """, new { modelKey, projectIds, limit }, cancellationToken: cancellationToken));
@@ -534,7 +579,7 @@ public sealed partial class SqliteKnowledgeStore : IKnowledgeStore, IKeywordCorp
             SELECT c.id, c.text_hash, d.title, c.heading_path, c.text
             FROM kn_chunks AS c NOT INDEXED JOIN kn_documents d ON d.id = c.document_id
             WHERE c.id > @after AND c.id <= @maxId AND c.project_id IN @projectIds
-              AND NOT EXISTS (SELECT 1 FROM kn_embeddings e WHERE e.model_key = @modelKey AND e.text_hash = c.text_hash){exclusion}
+              AND c.text_hash NOT LIKE 'kw:%' AND NOT EXISTS (SELECT 1 FROM kn_embeddings e WHERE e.model_key = @modelKey AND e.text_hash = c.text_hash){exclusion}
             ORDER BY c.id
             LIMIT @limit
             """, parameters, cancellationToken: cancellationToken))).ToList();
@@ -558,10 +603,10 @@ public sealed partial class SqliteKnowledgeStore : IKnowledgeStore, IKeywordCorp
         var exclusion = ExclusionFilter(query.ExcludedFolders, parameters);
         var first = await connection.ExecuteScalarAsync<long?>(new CommandDefinition(exclusion.Length == 0 ? """
             SELECT MIN(c.id) FROM kn_chunks c
-            WHERE c.project_id IN @projectIds AND NOT EXISTS (SELECT 1 FROM kn_embeddings e WHERE e.model_key = @modelKey AND e.text_hash = c.text_hash)
+            WHERE c.project_id IN @projectIds AND c.text_hash NOT LIKE 'kw:%' AND NOT EXISTS (SELECT 1 FROM kn_embeddings e WHERE e.model_key = @modelKey AND e.text_hash = c.text_hash)
             """ : $"""
             SELECT MIN(c.id) FROM kn_chunks c JOIN kn_documents d ON d.id = c.document_id
-            WHERE c.project_id IN @projectIds AND NOT EXISTS (SELECT 1 FROM kn_embeddings e WHERE e.model_key = @modelKey AND e.text_hash = c.text_hash){exclusion}
+            WHERE c.project_id IN @projectIds AND c.text_hash NOT LIKE 'kw:%' AND NOT EXISTS (SELECT 1 FROM kn_embeddings e WHERE e.model_key = @modelKey AND e.text_hash = c.text_hash){exclusion}
             """, parameters, cancellationToken: cancellationToken));
         return new EmbeddingWorkStart(first, maxId);
     }
@@ -578,7 +623,7 @@ public sealed partial class SqliteKnowledgeStore : IKnowledgeStore, IKeywordCorp
             SELECT COUNT(*) FROM (
                 SELECT c.text_hash FROM kn_chunks c JOIN kn_documents d ON d.id = c.document_id
                 WHERE c.project_id IN @projectIds
-                  AND NOT EXISTS (SELECT 1 FROM kn_embeddings e WHERE e.model_key = @modelKey AND e.text_hash = c.text_hash)
+                  AND c.text_hash NOT LIKE 'kw:%' AND NOT EXISTS (SELECT 1 FROM kn_embeddings e WHERE e.model_key = @modelKey AND e.text_hash = c.text_hash)
                 GROUP BY c.text_hash
                 HAVING MIN(CASE WHEN {excluded} THEN 1 ELSE 0 END) = 1)
             """, parameters, cancellationToken: cancellationToken));
@@ -624,7 +669,7 @@ public sealed partial class SqliteKnowledgeStore : IKnowledgeStore, IKeywordCorp
         var count = await connection.ExecuteScalarAsync<long>(new CommandDefinition("""
             SELECT COUNT(DISTINCT c.text_hash) FROM kn_chunks c
             WHERE c.project_id IN @projectIds
-              AND NOT EXISTS (SELECT 1 FROM kn_embeddings e WHERE e.model_key = @modelKey AND e.text_hash = c.text_hash)
+              AND c.text_hash NOT LIKE 'kw:%' AND NOT EXISTS (SELECT 1 FROM kn_embeddings e WHERE e.model_key = @modelKey AND e.text_hash = c.text_hash)
             """, new { modelKey, projectIds }, tx, cancellationToken: cancellationToken));
         await tx.CommitAsync(cancellationToken);
         if (pendingCounts.Count >= 256) pendingCounts.Clear();
@@ -1115,6 +1160,42 @@ public sealed partial class SqliteKnowledgeStore : IKnowledgeStore, IKeywordCorp
                    heading_path AS HeadingPath, text_hash AS TextHash
             FROM kn_chunks WHERE document_id = @documentId ORDER BY ordinal
             """, new { documentId }, cancellationToken: cancellationToken));
+        return rows.Select(r => r.ToRecord()).ToList();
+    }
+
+    /// <summary>
+    /// A page of a document's chunks in order. Chunk ids grow with their ordinal within a document (they are inserted in order), so a page is an
+    /// id range of the (document) index; the first chunk of a line is found by a binary search over that range (a few index probes, one row each)
+    /// instead of reading every chunk before it.
+    /// </summary>
+    public async Task<IReadOnlyList<ChunkRecord>> GetDocumentChunkPageAsync(long documentId, int fromLine, long afterChunkId, int limit, CancellationToken cancellationToken)
+    {
+        await using var connection = await OpenAsync(cancellationToken);
+        long startId;
+        if (afterChunkId > 0) startId = afterChunkId + 1;
+        else
+        {
+            var range = await connection.QuerySingleAsync<(long? Low, long? High)>(new CommandDefinition(
+                "SELECT MIN(id), MAX(id) FROM kn_chunks WHERE document_id = @documentId", new { documentId }, cancellationToken: cancellationToken));
+            if (range.Low is not { } low || range.High is not { } high) return [];
+            // The first chunk whose last line is at or after the line.
+            while (low < high)
+            {
+                var middle = low + (high - low) / 2;
+                var probe = await connection.QueryFirstOrDefaultAsync<(long Id, int EndLine)?>(new CommandDefinition(
+                    "SELECT id, end_line FROM kn_chunks WHERE document_id = @documentId AND id >= @middle ORDER BY id LIMIT 1",
+                    new { documentId, middle }, cancellationToken: cancellationToken));
+                if (probe is not { } found) break;
+                if (found.EndLine >= fromLine) high = found.Id;
+                else low = found.Id + 1;
+            }
+            startId = low;
+        }
+        var rows = await connection.QueryAsync<KnowledgeRows.ChunkRow>(new CommandDefinition("""
+            SELECT id AS Id, document_id AS DocumentId, ordinal AS Ordinal, start_line AS StartLine, end_line AS EndLine, text AS Text,
+                   heading_path AS HeadingPath, text_hash AS TextHash
+            FROM kn_chunks WHERE document_id = @documentId AND id >= @startId ORDER BY id LIMIT @limit
+            """, new { documentId, startId, limit = Math.Clamp(limit, 1, 10_000) }, cancellationToken: cancellationToken));
         return rows.Select(r => r.ToRecord()).ToList();
     }
 

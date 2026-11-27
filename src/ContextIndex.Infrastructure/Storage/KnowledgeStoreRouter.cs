@@ -281,6 +281,22 @@ public sealed partial class KnowledgeStoreRouter(
         }
     }
 
+    /// <summary>A streamed large file of a project (its chunks arrive in batches), in the project's database.</summary>
+    public async Task<long> UpsertStreamedDocumentAsync(DocumentWrite document, IAsyncEnumerable<IReadOnlyList<ChunkWrite>> chunks, CancellationToken cancellationToken)
+    {
+        var (handle, slot) = await OpenProjectAsync(document.ProjectId, cancellationToken);
+        using (handle)
+        {
+            long? existing = document.ExistingId is { } id && KnowledgeIds.SlotOf(id) == slot ? KnowledgeIds.LocalOf(id) : null;
+            var write = existing == document.ExistingId ? document : CopyWithExistingId(document, existing);
+            digests.Invalidate(slot);
+            var stored = KnowledgeIds.Encode(slot, await handle.Store.UpsertStreamedDocumentAsync(write, chunks, cancellationToken));
+            digests.Invalidate(slot);
+            writes?.RecordDocument(document);
+            return stored;
+        }
+    }
+
     /// <summary>Documents of one project in one transaction of its database (the pipeline's batched writer); ids in input order.</summary>
     public async Task<IReadOnlyList<long>> UpsertDocumentsAsync(IReadOnlyList<DocumentWrite> documents, CancellationToken cancellationToken)
     {
@@ -637,6 +653,17 @@ public sealed partial class KnowledgeStoreRouter(
         if (handle is null) return [];
         using (handle)
             return (await handle.Store.GetDocumentChunksAsync(KnowledgeIds.LocalOf(documentId), cancellationToken)).Select(c => Encode(slot, c)).ToList();
+    }
+
+    public async Task<IReadOnlyList<ChunkRecord>> GetDocumentChunkPageAsync(long documentId, int fromLine, long afterChunkId, int limit, CancellationToken cancellationToken)
+    {
+        var slot = KnowledgeIds.SlotOf(documentId);
+        if (afterChunkId > 0 && KnowledgeIds.SlotOf(afterChunkId) != slot) return [];
+        var (handle, _) = await OpenSlotAsync(slot, cancellationToken);
+        if (handle is null) return [];
+        using (handle)
+            return (await handle.Store.GetDocumentChunkPageAsync(KnowledgeIds.LocalOf(documentId), fromLine, afterChunkId > 0 ? KnowledgeIds.LocalOf(afterChunkId) : 0,
+                limit, cancellationToken)).Select(c => Encode(slot, c)).ToList();
     }
 
     public async Task<DocumentRecord?> GetDocumentAsync(long documentId, bool includeContent, CancellationToken cancellationToken)

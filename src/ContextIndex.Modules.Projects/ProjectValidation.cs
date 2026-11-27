@@ -62,6 +62,8 @@ public static partial class ProjectValidation
         }
         Percent(project.GpuLimitPercent, nameof(Project.GpuLimitPercent));
         Percent(project.CpuLimitPercent, nameof(Project.CpuLimitPercent));
+        if (project.MaxFileSizeKb is { } maxFileSize && !Core.Indexing.FileSizeLimits.IsValidKb(maxFileSize))
+            Add(nameof(Project.MaxFileSizeKb), ServiceMessages.MaxFileSizeRange);
         if (project.Folders.Count > 64) Add(nameof(Project.Folders), ServiceMessages.ProjectTooManyFolders);
         var names = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         foreach (var folder in project.Folders)
@@ -108,7 +110,8 @@ public static partial class ProjectValidation
             errors[nameof(SourceFolder.GitRef)] = [ServiceMessages.GitRefRequired];
         if (folder.GitRef is { Length: > 0 } gitRef && !IsSafeRef(gitRef))
             errors[nameof(SourceFolder.GitRef)] = [ServiceMessages.GitRefInvalid];
-        if (folder.MaxFileSizeKb is < 1 or > 102_400) errors[nameof(SourceFolder.MaxFileSizeKb)] = [ServiceMessages.FolderMaxFileSizeRange];
+        if (folder.MaxFileSizeKb != Core.Indexing.FileSizeLimits.Inherit && !Core.Indexing.FileSizeLimits.IsValidKb(folder.MaxFileSizeKb))
+            errors[nameof(SourceFolder.MaxFileSizeKb)] = [ServiceMessages.FolderMaxFileSizeInheritRange];
         foreach (var ext in folder.IncludeExtensions)
         {
             if (!ext.StartsWith('.') || ext.Length > 16 || ext.Skip(1).Any(c => !char.IsAsciiLetterOrDigit(c)))

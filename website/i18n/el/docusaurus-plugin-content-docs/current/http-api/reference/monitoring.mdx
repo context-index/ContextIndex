@@ -19,9 +19,11 @@ toc_max_heading_level: 2
 | [`POST /api/v1/monitoring/notifications/{id}/acknowledge`](#post-monitoring-notifications-id-acknowledge) | Επιβεβαίωση μιας ειδοποίησης (ειδοποιήσεις έργου: υπεύθυνοι έργου· ειδοποιήσεις συστήματος: διαχειριστές). | Συνεδρία |
 | [`GET /api/v1/monitoring/projects/{projectId}/indexing`](#get-monitoring-projects-projectid-indexing) | Στατιστικά ευρετηρίασης ενός έργου: αρχεία, περιεχόμενο, διάρκειες, ρυθμαπόδοση, επικαιρότητα, μοντέλο ενσωματώσεων, εκτίμηση επανευρετηρίασης και ιστορικό απόδοσης εκτελέσεων. | Συνεδρία |
 | [`GET /api/v1/monitoring/projects/{projectId}/quality`](#get-monitoring-projects-projectid-quality) | Αναφορά ποιότητας γνώσης: ανεπίλυτες σχέσεις, κατεστραμμένες αναφορές εγγράφων, προβλήματα ιεραρχίας, διπλότυπες και μη τεκμηριωμένες οντότητες. | Συνεδρία |
+| [`GET /api/v1/monitoring/projects/{projectId}/file-limits`](#get-monitoring-projects-projectid-file-limits) | Files the project's latest finished run skipped or indexed with a limit (size, binary, generated, encoding, analyzer, embedding) and the maximum file size of each folder. | Συνεδρία |
 | [`GET /api/v1/monitoring/projects/{projectId}/usage`](#get-monitoring-projects-projectid-usage) | Χρήση του HTTP API και του MCP ενός έργου (εύρος 15m … 1y, ή from/to· λειτουργίες και κωδικοί κατάστασης, χωρίς ανάλυση ανά χρήστη ή ανά κλειδί). | Συνεδρία |
 | [`GET /api/v1/monitoring/indexing/runs`](#get-monitoring-indexing-runs) | Εκτελέσεις ευρετηρίασης αναγνώσιμων έργων με χρόνους φάσεων, με φιλτράρισμα κατά έργο, κατάσταση, έναυσμα, εύρος ημερομηνιών και αρχείο. | Συνεδρία |
 | [`GET /api/v1/monitoring/indexing/runs/{runId}`](#get-monitoring-indexing-runs-runid) | Μία εκτέλεση ευρετηρίασης: μετρήσεις, χρόνοι, ζωντανή πρόοδος και πλήθος διαγνωστικών. | Συνεδρία |
+| [`GET /api/v1/monitoring/indexing/runs/{runId}/file-limits`](#get-monitoring-indexing-runs-runid-file-limits) | Files a run skipped or indexed with a limit, by reason, with the maximum file size of each folder and the limit that would include a skipped file. | Συνεδρία |
 | [`GET /api/v1/monitoring/indexing/runs/{runId}/log`](#get-monitoring-indexing-runs-runid-log) | Χρονολογικό αρχείο καταγραφής μιας εκτέλεσης ευρετηρίασης με δυνατότητα αναζήτησης (Debug/Information/Warning/Error· φιλτράρισμα κατά επίπεδο, στάδιο, αρχείο και κείμενο). | Συνεδρία |
 | [`GET /api/v1/monitoring/indexing/runs/{runId}/log/export`](#get-monitoring-indexing-runs-runid-log-export) | Εξαγωγή του αρχείου καταγραφής μιας εκτέλεσης ευρετηρίασης ως JSON ή CSV (οι διαδρομές του διακομιστή αποκρύπτονται). | Συνεδρία |
 | [`POST /api/v1/monitoring/indexing/runs/{runId}/retry-failed`](#post-monitoring-indexing-runs-runid-retry-failed) | Θέτει σε αναμονή μια εκτέλεση που επαναλαμβάνει τα αποτυχημένα αρχεία μιας εκτέλεσης (υπεύθυνοι έργου). | Συνεδρία |
@@ -169,6 +171,40 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   "http://127.0.0.1:5184/api/v1/monitoring/projects/shop-backend/quality"
 ```
 
+## `GET /api/v1/monitoring/projects/{projectId}/file-limits` {#get-monitoring-projects-projectid-file-limits}
+
+Files the project's latest finished run skipped or indexed with a limit (size, binary, generated, encoding, analyzer, embedding) and the maximum file size of each folder.
+
+| | |
+|---|---|
+| Πρόσβαση | Συνεδρία: ένας συνδεδεμένος χρήστης ή ένα κλειδί API με το εύρος `write`. Τα τελικά σημεία ενός έργου ελέγχουν επίσης το δικαίωμα σε αυτό το έργο ([ποιος μπορεί να καλεί τι](../authentication#who-may-call-what)). |
+| Έλεγχος ταυτότητας | Κλειδί API στο `X-Api-Key`· `Authorization: Bearer` με κλειδί API (`cix_…`) ή token πρόσβασης OAuth (εύρος `contextindex.read`)· συνεδρία προγράμματος περιήγησης (cookie `ContextIndex.Auth`)· Τα κλειδιά API απαιτούν το εύρος `write`· τα tokens πρόσβασης OAuth λαμβάνουν `403` |
+| Όριο ρυθμού αιτημάτων | [API](../versioning#rate-limits): ανά κλειδί API, διαφορετικά ανά χρήστη, διαφορετικά ανά διεύθυνση πελάτη |
+
+**Παράμετροι**
+
+| Όνομα | Θέση | Τύπος | Υποχρεωτικό | Προεπιλογή | Περιγραφή |
+|---|---|---|---|---|---|
+| `projectId` | διαδρομή | συμβολοσειρά | ναι |  | Αναγνωριστικό έργου (slug με πεζά, το id που εμφανίζεται στα Έργα). |
+
+**Αποκρίσεις**
+
+| Κατάσταση | Σημασία | Σώμα |
+|---|---|---|
+| `200` | OK | `application/json`: [`FileLimitReport`](#schema-filelimitreport) |
+| `400` | Μη έγκυρο αίτημα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `401` | Μη εξουσιοδοτημένο | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `403` | Απαγορεύεται | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `404` | Δεν βρέθηκε | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `429` | Πάρα πολλά αιτήματα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+
+**Παράδειγμα**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/monitoring/projects/shop-backend/file-limits"
+```
+
 ## `GET /api/v1/monitoring/projects/{projectId}/usage` {#get-monitoring-projects-projectid-usage}
 
 Χρήση του HTTP API και του MCP ενός έργου (εύρος 15m … 1y, ή from/to· λειτουργίες και κωδικοί κατάστασης, χωρίς ανάλυση ανά χρήστη ή ανά κλειδί).
@@ -281,6 +317,40 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 ```bash
 curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   "http://127.0.0.1:5184/api/v1/monitoring/indexing/runs/3f9c2a7e-5b1d-4c8e-9a6f-2d7b8e1c4a90"
+```
+
+## `GET /api/v1/monitoring/indexing/runs/{runId}/file-limits` {#get-monitoring-indexing-runs-runid-file-limits}
+
+Files a run skipped or indexed with a limit, by reason, with the maximum file size of each folder and the limit that would include a skipped file.
+
+| | |
+|---|---|
+| Πρόσβαση | Συνεδρία: ένας συνδεδεμένος χρήστης ή ένα κλειδί API με το εύρος `write`. Τα τελικά σημεία ενός έργου ελέγχουν επίσης το δικαίωμα σε αυτό το έργο ([ποιος μπορεί να καλεί τι](../authentication#who-may-call-what)). |
+| Έλεγχος ταυτότητας | Κλειδί API στο `X-Api-Key`· `Authorization: Bearer` με κλειδί API (`cix_…`) ή token πρόσβασης OAuth (εύρος `contextindex.read`)· συνεδρία προγράμματος περιήγησης (cookie `ContextIndex.Auth`)· Τα κλειδιά API απαιτούν το εύρος `write`· τα tokens πρόσβασης OAuth λαμβάνουν `403` |
+| Όριο ρυθμού αιτημάτων | [API](../versioning#rate-limits): ανά κλειδί API, διαφορετικά ανά χρήστη, διαφορετικά ανά διεύθυνση πελάτη |
+
+**Παράμετροι**
+
+| Όνομα | Θέση | Τύπος | Υποχρεωτικό | Προεπιλογή | Περιγραφή |
+|---|---|---|---|---|---|
+| `runId` | διαδρομή | συμβολοσειρά (uuid) | ναι |  | Αναγνωριστικό εκτέλεσης ευρετηρίασης. |
+
+**Αποκρίσεις**
+
+| Κατάσταση | Σημασία | Σώμα |
+|---|---|---|
+| `200` | OK | `application/json`: [`FileLimitReport`](#schema-filelimitreport) |
+| `400` | Μη έγκυρο αίτημα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `401` | Μη εξουσιοδοτημένο | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `403` | Απαγορεύεται | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `404` | Δεν βρέθηκε | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `429` | Πάρα πολλά αιτήματα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+
+**Παράδειγμα**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/monitoring/indexing/runs/3f9c2a7e-5b1d-4c8e-9a6f-2d7b8e1c4a90/file-limits"
 ```
 
 ## `GET /api/v1/monitoring/indexing/runs/{runId}/log` {#get-monitoring-indexing-runs-runid-log}
@@ -414,6 +484,51 @@ curl -X POST \
 | `kind` | συμβολοσειρά | ναι |  |
 | `name` | συμβολοσειρά | ναι |  |
 | `keys` | πίνακας συμβολοσειρών | ναι |  |
+
+### `FileLimitItem` {#schema-filelimititem}
+
+| Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
+|---|---|---|---|
+| `folderId` | συμβολοσειρά (uuid), με δυνατότητα null | ναι |  |
+| `folder` | συμβολοσειρά, με δυνατότητα null | ναι |  |
+| `path` | συμβολοσειρά | ναι |  |
+| `reason` | συμβολοσειρά | ναι |  |
+| `severity` | συμβολοσειρά | ναι |  |
+| `sizeBytes` | ακέραιος (int64), με δυνατότητα null | ναι |  |
+| `message` | συμβολοσειρά | ναι |  |
+| `canRaise` | λογική τιμή | ναι |  |
+| `suggestedLimitKb` | ακέραιος (int32), με δυνατότητα null | ναι |  |
+
+### `FileLimitReport` {#schema-filelimitreport}
+
+| Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
+|---|---|---|---|
+| `runId` | συμβολοσειρά (uuid), με δυνατότητα null | όχι |  |
+| `projectId` | συμβολοσειρά | ναι |  |
+| `runFinishedAt` | συμβολοσειρά (date-time), με δυνατότητα null | όχι |  |
+| `byReason` | πίνακας από [`NamedCount`](#schema-namedcount) | όχι |  |
+| `items` | πίνακας από [`FileLimitItem`](#schema-filelimititem) | όχι |  |
+| `itemsTruncated` | λογική τιμή | όχι |  |
+| `folders` | πίνακας από [`FolderFileLimit`](#schema-folderfilelimit) | όχι |  |
+| `serverLimitKb` | ακέραιος (int32) | όχι |  |
+| `projectLimitKb` | ακέραιος (int32), με δυνατότητα null | όχι |  |
+| `ceilingKb` | ακέραιος (int32) | όχι |  |
+| `warningKb` | ακέραιος (int32) | όχι |  |
+| `canManage` | λογική τιμή | όχι |  |
+| `estimate` | [`LargeFileEstimate`](#schema-largefileestimate), με δυνατότητα null | όχι |  |
+
+### `FolderFileLimit` {#schema-folderfilelimit}
+
+| Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
+|---|---|---|---|
+| `folderId` | συμβολοσειρά (uuid) | ναι |  |
+| `folder` | συμβολοσειρά | ναι |  |
+| `limitKb` | ακέραιος (int32) | ναι |  |
+| `source` | συμβολοσειρά | ναι |  |
+| `folderKb` | ακέραιος (int32), με δυνατότητα null | ναι |  |
+| `skippedFiles` | ακέραιος (int32) | ναι |  |
+| `largestSkippedBytes` | ακέραιος (int64) | ναι |  |
+| `suggestedLimitKb` | ακέραιος (int32), με δυνατότητα null | ναι |  |
 
 ### `HierarchyIssueSample` {#schema-hierarchyissuesample}
 
@@ -641,6 +756,18 @@ curl -X POST \
 | `entities` | ακέραιος (int32) | όχι |  |
 | `score` | αριθμός (double) | όχι |  |
 | `note` | συμβολοσειρά | όχι |  |
+
+### `LargeFileEstimate` {#schema-largefileestimate}
+
+| Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
+|---|---|---|---|
+| `files` | ακέραιος (int32) | ναι |  |
+| `bytes` | ακέραιος (int64) | ναι |  |
+| `chunks` | ακέραιος (int64) | ναι |  |
+| `embeddedChunks` | ακέραιος (int64) | ναι |  |
+| `keywordOnlyChunks` | ακέραιος (int64) | ναι |  |
+| `fileStageSeconds` | αριθμός (double) | ναι |  |
+| `skippedFiles` | ακέραιος (int32) | ναι |  |
 
 ### `NamedCount` {#schema-namedcount}
 

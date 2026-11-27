@@ -1152,6 +1152,7 @@
   <data name="PluginState_invalid" xml:space="preserve"><value>Invalid</value></data>
   <data name="Tool_search_knowledge" xml:space="preserve"><value>Hybrid/keyword/semantic search with excerpts, paths and line numbers.</value></data>
   <data name="Tool_get_document" xml:space="preserve"><value>Read a document with line-range paging and optional outline.</value></data>
+  <data name="Tool_get_json_value" xml:space="preserve"><value>Read one value of a JSON document by JSON Pointer, without reading the whole file.</value></data>
   <data name="Tool_get_document_hierarchy" xml:space="preserve"><value>Chapter hierarchy from heading numbering with issue detection.</value></data>
   <data name="Tool_get_table_details" xml:space="preserve"><value>Columns, keys, indexes, triggers, usages and documentation of a table.</value></data>
   <data name="Tool_find_entities" xml:space="preserve"><value>Find tables, classes, methods, endpoints, features and more by name.</value></data>
@@ -1315,7 +1316,9 @@
   <data name="Svc_FolderPathMissing" xml:space="preserve"><value>The folder does not exist or is not accessible to the server.</value></data>
   <data name="Svc_GitRefRequired" xml:space="preserve"><value>A branch, tag or commit is required when indexing a Git ref.</value></data>
   <data name="Svc_GitRefInvalid" xml:space="preserve"><value>The Git ref contains unsupported characters.</value></data>
-  <data name="Svc_FolderMaxFileSizeRange" xml:space="preserve"><value>The maximum file size must be between 1 KB and 100 MB.</value></data>
+  <data name="Svc_FolderNotFound" xml:space="preserve"><value>Source folder '{0}' was not found in this project.</value></data>
+  <data name="Svc_MaxFileSizeRange" xml:space="preserve"><value>The maximum file size must be between 1 KB and 4 GB.</value></data>
+  <data name="Svc_FolderMaxFileSizeInheritRange" xml:space="preserve"><value>The maximum file size must be 0 (the project's or the server's limit) or between 1 KB and 4 GB.</value></data>
   <data name="Svc_FolderExtensionInvalid" xml:space="preserve"><value>'{0}' is not a valid file extension (e.g. .md).</value></data>
   <data name="Svc_FolderExcludesTooMany" xml:space="preserve"><value>Too many or too long exclusion patterns.</value></data>
   <data name="Svc_ProjectIdExists" xml:space="preserve"><value>A project with id '{0}' already exists.</value></data>
@@ -6667,4 +6670,42 @@
   <data name="AccelerationAcceptLicenses" xml:space="preserve"><value>I accept the licence terms listed above</value></data>
   <data name="AccelerationSaved" xml:space="preserve"><value>Execution provider saved.</value></data>
   <data name="AccelerationInstallStarted" xml:space="preserve"><value>Installing {0} in the background.</value></data>
+  <data name="MaxFileSize" xml:space="preserve"><value>Maximum file size</value></data>
+  <data name="MaxFileSizeHint" xml:space="preserve"><value>{0}. Larger files are skipped and listed on the run page; projects and folders can set their own limit (1 KB to 4 GB).</value></data>
+  <data name="MaxFileSizeWarning" xml:space="preserve"><value>Limits above 50 MB are allowed, but very large files take longer to index, need more disk space (about 2.5 times their text) and produce many more chunks to embed; chunks beyond the per-file embedding limit stay keyword-only.</value></data>
+  <data name="MaxFileSizeProjectHint" xml:space="preserve"><value>Empty: the server default. A folder's own limit wins. Files above 16 MB are read as a stream, so memory stays bounded.</value></data>
+  <data name="FolderMaxFileSizeOwn" xml:space="preserve"><value>This folder: {0}. 0 uses the project's or the server's limit.</value></data>
+  <data name="FolderMaxFileSizeInherited" xml:space="preserve"><value>0: the project's or the server's limit ({0}).</value></data>
+  <data name="FolderMaxFileSizeInheritedUnknown" xml:space="preserve"><value>0: the project's or the server's limit.</value></data>
+  <data name="EmbeddingMaxChunksPerFile" xml:space="preserve"><value>Embedding limit per file (chunks)</value></data>
+  <data name="EmbeddingMaxChunksPerFileHint" xml:space="preserve"><value>Chunks of one file beyond this many get no vector: keyword and hybrid search still find text anywhere in the file, semantic search covers its first part. Default 20,000; 0 = no limit.</value></data>
+  <data name="LargeFilesTitle" xml:space="preserve"><value>Large files</value></data>
+  <data name="LargeFilesEstimateTitle" xml:space="preserve"><value>Files above 50 MB</value></data>
+  <data name="LargeFilesEstimate" xml:space="preserve"><value>{0} file(s) above 50 MB ({1}): about {2} chunks, {3} of them with vectors. A full run takes about {4} for these files and about {5} to embed them.</value></data>
+  <data name="LargeFilesEstimateSkipped" xml:space="preserve"><value>{0} of them are skipped now because of their size.</value></data>
+  <data name="FileLimitsTitle" xml:space="preserve"><value>Skipped and limited files</value></data>
+  <data name="FileLimitsHint" xml:space="preserve"><value>Every file the run skipped (size, binary, generated, encoding) or indexed with a limit (analyzer, embedding), and large files read as a stream. Raise a folder's limit to index files it skipped for their size.</value></data>
+  <data name="FileLimitsNone" xml:space="preserve"><value>No file was skipped or limited.</value></data>
+  <data name="FileLimitsFolders" xml:space="preserve"><value>Maximum file size per folder</value></data>
+  <data name="FileLimitsFiles" xml:space="preserve"><value>Files</value></data>
+  <data name="FileLimitsSkippedForSize" xml:space="preserve"><value>Skipped for their size</value></data>
+  <data name="FileLimitsSkippedCount" xml:space="preserve"><value>{0} (largest {1})</value></data>
+  <data name="FileLimitsReason" xml:space="preserve"><value>Reason</value></data>
+  <data name="FileLimitsRaise" xml:space="preserve"><value>Raise to {0}</value></data>
+  <data name="FileLimitsRaiseTitle" xml:space="preserve"><value>Raise the limit for this folder</value></data>
+  <data name="FileLimitsRaiseConfirm" xml:space="preserve"><value>Raise the maximum file size of folder '{0}' from {1} to {2}? The next run indexes the files the old limit skipped (a run is queued unless the project is indexed manually).</value></data>
+  <data name="FileLimitsRaisedToast" xml:space="preserve"><value>The maximum file size of folder '{0}' was raised.</value></data>
+  <data name="FileLimitsRaisedTitle" xml:space="preserve"><value>Limit raised</value></data>
+  <data name="FileLimitsRaisedText" xml:space="preserve"><value>Folder '{0}' now indexes files up to {1}. The skipped files are indexed by the next run.</value></data>
+  <data name="FileLimitsTruncated" xml:space="preserve"><value>The first {0} files are listed.</value></data>
+  <data name="FileLimitReason_size" xml:space="preserve"><value>Too large</value></data>
+  <data name="FileLimitReason_binary" xml:space="preserve"><value>Binary</value></data>
+  <data name="FileLimitReason_generated" xml:space="preserve"><value>Generated</value></data>
+  <data name="FileLimitReason_encoding" xml:space="preserve"><value>Encoding</value></data>
+  <data name="FileLimitReason_analyzer" xml:space="preserve"><value>Analyzer limit</value></data>
+  <data name="FileLimitReason_embedding" xml:space="preserve"><value>Embedding limit</value></data>
+  <data name="FileLimitReason_streamed" xml:space="preserve"><value>Large file</value></data>
+  <data name="FileLimitSource_folder" xml:space="preserve"><value>Set for this folder</value></data>
+  <data name="FileLimitSource_project" xml:space="preserve"><value>The project's limit</value></data>
+  <data name="FileLimitSource_server" xml:space="preserve"><value>The server default</value></data>
 </root>

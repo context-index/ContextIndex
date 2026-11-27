@@ -538,6 +538,13 @@ public sealed partial class ProjectKnowledgeTools(IProjectsDb projectsDb, IKnowl
                     throw new ToolException($"Several files match '{path}' in {target.Name}: {string.Join(", ", candidates.Take(5).Select(c => c.SourceName + "/" + c.Path))}. Give the full path.");
                 if (candidates.Count == 1) document = await reader.GetDocumentAsync(candidates[0].Id, includeContent: true, cancellationToken);
             }
+            if (document is { Content: "", SizeBytes: > 0, LineCount: > 0 } && document.ProjectId == target.Id)
+            {
+                // A streamed large file keeps its text in its chunks: only the requested lines are read from them.
+                if (startLine > document.LineCount) throw new ToolException($"The file {document.SourceName}/{document.Path} has only {document.LineCount} lines.");
+                var window = await ChunkLinesAsync(document.Id, startLine, MaxExcerptLines, cancellationToken);
+                return Excerpt(target, document.SourceName + "/" + document.Path, window, startLine, document.LineCount, startLine, Int(args, "end_line"), "the index");
+            }
             if (document is { Content: { } content } && document.ProjectId == target.Id)
                 return Excerpt(target, document.SourceName + "/" + document.Path, content, startLine, Int(args, "end_line"), "the index");
         }
@@ -565,21 +572,60 @@ public sealed partial class ProjectKnowledgeTools(IProjectsDb projectsDb, IKnowl
     {
         var lines = content.Replace("\r\n", "\n", StringComparison.Ordinal).Split('\n');
         if (startLine > lines.Length) throw new ToolException($"The file {path} has only {lines.Length} lines.");
-        var last = Math.Min(lines.Length, Math.Min(endLine is { } e && e >= startLine ? e : startLine + MaxExcerptLines - 1, startLine + MaxExcerptLines - 1));
+        return Excerpt(project, path, lines, 1, lines.Length, startLine, endLine, origin);
+    }
+
+    /// <summary>The lines of a streamed large file from <paramref name="first"/> on (at most <paramref name="count"/>), rebuilt from its chunks.</summary>
+    private async Task<IReadOnlyList<string>> ChunkLinesAsync(long documentId, int first, int count, CancellationToken cancellationToken)
+    {
+        var lines = new List<string>(count);
+        var current = new StringBuilder();
+        var line = 0;
+        long after = 0;
+        while (lines.Count < count)
+        {
+            var chunks = await reader.GetDocumentChunkPageAsync(documentId, first, after, 100, cancellationToken);
+            if (chunks.Count == 0) break;
+            foreach (var chunk in chunks)
+            {
+                if (line == 0) line = chunk.StartLine;
+                foreach (var c in chunk.Text)
+                {
+                    if (c == '\n')
+                    {
+                        if (line >= first) lines.Add(current.ToString());
+                        current.Clear();
+                        line++;
+                        if (lines.Count >= count) return lines;
+                    }
+                    else if (c != '\r' && line >= first && current.Length <= MaxExcerptChars) current.Append(c);
+                }
+                after = chunk.Id;
+            }
+        }
+        if (current.Length > 0 && lines.Count < count) lines.Add(current.ToString());
+        return lines;
+    }
+
+    /// <param name="lines">Lines of the file from line <paramref name="firstLine"/> on.</param>
+    /// <param name="totalLines">The file's number of lines.</param>
+    private static ToolResult Excerpt(ProjectInScope project, string path, IReadOnlyList<string> lines, int firstLine, int totalLines, int startLine, int? endLine, string origin)
+    {
+        var last = Math.Min(firstLine + lines.Count - 1, Math.Min(endLine is { } e && e >= startLine ? e : startLine + MaxExcerptLines - 1, startLine + MaxExcerptLines - 1));
         var text = new StringBuilder();
         var chars = 0;
         var shownTo = startLine - 1;
         for (var i = startLine; i <= last; i++)
         {
-            var line = lines[i - 1];
+            var line = lines[i - firstLine];
             if (chars + line.Length > MaxExcerptChars) break;
             text.Append(i.ToString(CultureInfo.InvariantCulture)).Append(": ").Append(line).Append('\n');
             chars += line.Length + 8;
             shownTo = i;
         }
         var body = SecretRedactor.Redact(text.ToString(), out _);
-        var header = $"File {path} of {project.Name} (id: {project.Id}), lines {startLine}-{shownTo} of {lines.Length}, from {origin}:\n";
-        var footer = shownTo < lines.Length ? $"\n(The file continues; read more with start_line {shownTo + 1}.)" : "";
+        var header = $"File {path} of {project.Name} (id: {project.Id}), lines {startLine}-{shownTo} of {totalLines}, from {origin}:\n";
+        var footer = shownTo < totalLines ? $"\n(The file continues; read more with start_line {shownTo + 1}.)" : "";
         return new ToolResult(ChatTools.ReadFile, header + body.TrimEnd() + footer)
         {
             ProjectId = project.Id, ProjectName = project.Name, Subject = path, ResultCount = 1, ProjectIds = [project.Id],

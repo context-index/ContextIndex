@@ -198,6 +198,33 @@ public sealed partial class PostgresKnowledgeStore : IKnowledgeStore, IKeywordCo
             return ids;
         }, cancellationToken);
 
+    /// <summary>
+    /// A streamed large file: the document row, sections and facts first (incomplete: empty content hash), then one transaction per chunk batch,
+    /// then the content hash and a generation bump.
+    /// </summary>
+    public async Task<long> UpsertStreamedDocumentAsync(DocumentWrite document, IAsyncEnumerable<IReadOnlyList<ChunkWrite>> chunks, CancellationToken cancellationToken)
+    {
+        var header = document.AsIncomplete();
+        var id = await WriteAsync((connection, tx) => UpsertInTransactionAsync(connection, tx, header, cancellationToken), cancellationToken);
+        await foreach (var batch in chunks.WithCancellation(cancellationToken))
+        {
+            if (batch.Count == 0) continue;
+            await WriteAsync(async (connection, tx) =>
+            {
+                await InsertChunksAsync(connection, tx, id, document.ProjectId, batch, cancellationToken);
+                return true;
+            }, cancellationToken);
+        }
+        await WriteAsync(async (connection, tx) =>
+        {
+            await connection.ExecuteAsync(new CommandDefinition("UPDATE kn_documents SET content_hash = @hash, analyzer_fingerprint = @fingerprint WHERE id = @id",
+                new { hash = document.ContentHash, fingerprint = document.AnalyzerFingerprint, id }, tx, cancellationToken: cancellationToken));
+            await BumpGenerationAsync(connection, tx, cancellationToken);
+            return true;
+        }, cancellationToken);
+        return id;
+    }
+
     /// <summary>Revision metadata of several unchanged documents in one transaction.</summary>
     public async Task UpdateDocumentRevisionsAsync(IReadOnlyList<DocumentRevisionUpdate> updates, CancellationToken cancellationToken)
     {
@@ -401,7 +428,7 @@ public sealed partial class PostgresKnowledgeStore : IKnowledgeStore, IKeywordCo
             SELECT DISTINCT ON (c.text_hash) c.text_hash, d.title, c.heading_path, c.text
             FROM kn_chunks c JOIN kn_documents d ON d.id = c.document_id
             WHERE c.project_id = ANY(@projectIds)
-              AND NOT EXISTS (SELECT 1 FROM kn_embeddings e WHERE e.model_key = @modelKey AND e.text_hash = c.text_hash)
+              AND c.text_hash NOT LIKE 'kw:%' AND NOT EXISTS (SELECT 1 FROM kn_embeddings e WHERE e.model_key = @modelKey AND e.text_hash = c.text_hash)
             ORDER BY c.text_hash, c.id
             LIMIT @limit
             """, new { modelKey, projectIds = projectIds.ToArray(), limit = Math.Max(0, limit) }, cancellationToken: cancellationToken));
@@ -426,7 +453,7 @@ public sealed partial class PostgresKnowledgeStore : IKnowledgeStore, IKeywordCo
             SELECT c.id, c.text_hash, d.title, c.heading_path, c.text
             FROM kn_chunks c JOIN kn_documents d ON d.id = c.document_id
             WHERE c.id > @after AND c.id <= @maxId AND c.project_id = ANY(@projectIds)
-              AND NOT EXISTS (SELECT 1 FROM kn_embeddings e WHERE e.model_key = @modelKey AND e.text_hash = c.text_hash){exclusion}
+              AND c.text_hash NOT LIKE 'kw:%' AND NOT EXISTS (SELECT 1 FROM kn_embeddings e WHERE e.model_key = @modelKey AND e.text_hash = c.text_hash){exclusion}
             ORDER BY c.id
             LIMIT @limit
             """, parameters, cancellationToken: cancellationToken))).ToList();
@@ -447,7 +474,7 @@ public sealed partial class PostgresKnowledgeStore : IKnowledgeStore, IKeywordCo
         var first = await connection.ExecuteScalarAsync<long?>(new CommandDefinition($"""
             SELECT MIN(c.id) FROM kn_chunks c JOIN kn_documents d ON d.id = c.document_id
             WHERE c.project_id = ANY(@projectIds)
-              AND NOT EXISTS (SELECT 1 FROM kn_embeddings e WHERE e.model_key = @modelKey AND e.text_hash = c.text_hash){exclusion}
+              AND c.text_hash NOT LIKE 'kw:%' AND NOT EXISTS (SELECT 1 FROM kn_embeddings e WHERE e.model_key = @modelKey AND e.text_hash = c.text_hash){exclusion}
             """, parameters, commandTimeout: 0, cancellationToken: cancellationToken));
         return new EmbeddingWorkStart(first, maxId);
     }
@@ -464,7 +491,7 @@ public sealed partial class PostgresKnowledgeStore : IKnowledgeStore, IKeywordCo
             SELECT COUNT(*) FROM (
                 SELECT c.text_hash FROM kn_chunks c JOIN kn_documents d ON d.id = c.document_id
                 WHERE c.project_id = ANY(@projectIds)
-                  AND NOT EXISTS (SELECT 1 FROM kn_embeddings e WHERE e.model_key = @modelKey AND e.text_hash = c.text_hash)
+                  AND c.text_hash NOT LIKE 'kw:%' AND NOT EXISTS (SELECT 1 FROM kn_embeddings e WHERE e.model_key = @modelKey AND e.text_hash = c.text_hash)
                 GROUP BY c.text_hash
                 HAVING MIN(CASE WHEN {excluded} THEN 1 ELSE 0 END) = 1) s
             """, parameters, commandTimeout: 0, cancellationToken: cancellationToken));
@@ -509,7 +536,7 @@ public sealed partial class PostgresKnowledgeStore : IKnowledgeStore, IKeywordCo
         var count = await connection.ExecuteScalarAsync<long>(new CommandDefinition("""
             SELECT COUNT(DISTINCT c.text_hash) FROM kn_chunks c
             WHERE c.project_id = ANY(@projectIds)
-              AND NOT EXISTS (SELECT 1 FROM kn_embeddings e WHERE e.model_key = @modelKey AND e.text_hash = c.text_hash)
+              AND c.text_hash NOT LIKE 'kw:%' AND NOT EXISTS (SELECT 1 FROM kn_embeddings e WHERE e.model_key = @modelKey AND e.text_hash = c.text_hash)
             """, new { modelKey, projectIds = projectIds.ToArray() }, cancellationToken: cancellationToken));
         if (pendingCounts.Count >= 256) pendingCounts.Clear();
         pendingCounts[key] = new CachedCount(version, Environment.TickCount64, count);
@@ -1099,6 +1126,35 @@ public sealed partial class PostgresKnowledgeStore : IKnowledgeStore, IKeywordCo
         await using var connection = await dataSource.OpenConnectionAsync(cancellationToken);
         var rows = await connection.QueryAsync<KnowledgeRows.ChunkRow>(new CommandDefinition(
             $"SELECT {ChunkColumns} FROM kn_chunks WHERE document_id = @documentId ORDER BY ordinal", new { documentId }, cancellationToken: cancellationToken));
+        return rows.Select(r => r.ToRecord()).ToList();
+    }
+
+    /// <summary>A page of a document's chunks in order (ids grow with the ordinal within a document; the first chunk of a line by binary search).</summary>
+    public async Task<IReadOnlyList<ChunkRecord>> GetDocumentChunkPageAsync(long documentId, int fromLine, long afterChunkId, int limit, CancellationToken cancellationToken)
+    {
+        await using var connection = await dataSource.OpenConnectionAsync(cancellationToken);
+        long startId;
+        if (afterChunkId > 0) startId = afterChunkId + 1;
+        else
+        {
+            var range = await connection.QuerySingleAsync<(long? Low, long? High)>(new CommandDefinition(
+                "SELECT MIN(id), MAX(id) FROM kn_chunks WHERE document_id = @documentId", new { documentId }, cancellationToken: cancellationToken));
+            if (range.Low is not { } low || range.High is not { } high) return [];
+            while (low < high)
+            {
+                var middle = low + (high - low) / 2;
+                var probe = await connection.QueryFirstOrDefaultAsync<(long Id, int EndLine)?>(new CommandDefinition(
+                    "SELECT id, end_line FROM kn_chunks WHERE document_id = @documentId AND id >= @middle ORDER BY id LIMIT 1",
+                    new { documentId, middle }, cancellationToken: cancellationToken));
+                if (probe is not { } found) break;
+                if (found.EndLine >= fromLine) high = found.Id;
+                else low = found.Id + 1;
+            }
+            startId = low;
+        }
+        var rows = await connection.QueryAsync<KnowledgeRows.ChunkRow>(new CommandDefinition(
+            $"SELECT {ChunkColumns} FROM kn_chunks WHERE document_id = @documentId AND id >= @startId ORDER BY id LIMIT @limit",
+            new { documentId, startId, limit = Math.Clamp(limit, 1, 10_000) }, cancellationToken: cancellationToken));
         return rows.Select(r => r.ToRecord()).ToList();
     }
 

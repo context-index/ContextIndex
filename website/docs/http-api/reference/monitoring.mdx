@@ -19,9 +19,11 @@ How to read this page and the `curl` examples: [API reference](../reference).
 | [`POST /api/v1/monitoring/notifications/{id}/acknowledge`](#post-monitoring-notifications-id-acknowledge) | Acknowledge a notification (project alerts: project managers; system alerts: administrators). | Session |
 | [`GET /api/v1/monitoring/projects/{projectId}/indexing`](#get-monitoring-projects-projectid-indexing) | Indexing statistics of a project: files, content, durations, throughput, freshness, embedding model, reindex estimate and run performance history. | Session |
 | [`GET /api/v1/monitoring/projects/{projectId}/quality`](#get-monitoring-projects-projectid-quality) | Knowledge quality report: unresolved relations, broken document references, hierarchy issues, duplicate and undocumented entities. | Session |
+| [`GET /api/v1/monitoring/projects/{projectId}/file-limits`](#get-monitoring-projects-projectid-file-limits) | Files the project's latest finished run skipped or indexed with a limit (size, binary, generated, encoding, analyzer, embedding) and the maximum file size of each folder. | Session |
 | [`GET /api/v1/monitoring/projects/{projectId}/usage`](#get-monitoring-projects-projectid-usage) | HTTP API and MCP usage of a project (range 15m … 1y, or from/to; operations and status codes, no per-user or per-key breakdown). | Session |
 | [`GET /api/v1/monitoring/indexing/runs`](#get-monitoring-indexing-runs) | Indexing runs of readable projects with phase timings, filterable by project, status, trigger, date range and file. | Session |
 | [`GET /api/v1/monitoring/indexing/runs/{runId}`](#get-monitoring-indexing-runs-runid) | One indexing run: metrics, timings, live progress and diagnostic counts. | Session |
+| [`GET /api/v1/monitoring/indexing/runs/{runId}/file-limits`](#get-monitoring-indexing-runs-runid-file-limits) | Files a run skipped or indexed with a limit, by reason, with the maximum file size of each folder and the limit that would include a skipped file. | Session |
 | [`GET /api/v1/monitoring/indexing/runs/{runId}/log`](#get-monitoring-indexing-runs-runid-log) | Chronological, searchable log of an indexing run (Debug/Information/Warning/Error; filter by level, stage, file and text). | Session |
 | [`GET /api/v1/monitoring/indexing/runs/{runId}/log/export`](#get-monitoring-indexing-runs-runid-log-export) | Export the log of an indexing run as JSON or CSV (server paths redacted). | Session |
 | [`POST /api/v1/monitoring/indexing/runs/{runId}/retry-failed`](#post-monitoring-indexing-runs-runid-retry-failed) | Queue a run that retries the failed files of a run (project managers). | Session |
@@ -169,6 +171,40 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   "http://127.0.0.1:5184/api/v1/monitoring/projects/shop-backend/quality"
 ```
 
+## `GET /api/v1/monitoring/projects/{projectId}/file-limits` {#get-monitoring-projects-projectid-file-limits}
+
+Files the project's latest finished run skipped or indexed with a limit (size, binary, generated, encoding, analyzer, embedding) and the maximum file size of each folder.
+
+| | |
+|---|---|
+| Access | Session: a signed-in user, or an API key with the `write` scope. Endpoints of a project also check the permission on that project ([who may call what](../authentication#who-may-call-what)). |
+| Authentication | API key in `X-Api-Key`; `Authorization: Bearer` with an API key (`cix_…`) or an OAuth access token (scope `contextindex.read`); browser session (cookie `ContextIndex.Auth`); API keys need the scope `write`; OAuth access tokens get `403` |
+| Rate limit | [API](../versioning#rate-limits): per API key, else per user, else per client address |
+
+**Parameters**
+
+| Name | In | Type | Required | Default | Description |
+|---|---|---|---|---|---|
+| `projectId` | path | string | yes |  | Project id (lowercase slug, the id shown under Projects). |
+
+**Responses**
+
+| Status | Meaning | Body |
+|---|---|---|
+| `200` | OK | `application/json`: [`FileLimitReport`](#schema-filelimitreport) |
+| `400` | Bad Request | `application/problem+json`: [problem details](../errors#the-format) |
+| `401` | Unauthorized | `application/problem+json`: [problem details](../errors#the-format) |
+| `403` | Forbidden | `application/problem+json`: [problem details](../errors#the-format) |
+| `404` | Not Found | `application/problem+json`: [problem details](../errors#the-format) |
+| `429` | Too Many Requests | `application/problem+json`: [problem details](../errors#the-format) |
+
+**Example**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/monitoring/projects/shop-backend/file-limits"
+```
+
 ## `GET /api/v1/monitoring/projects/{projectId}/usage` {#get-monitoring-projects-projectid-usage}
 
 HTTP API and MCP usage of a project (range 15m … 1y, or from/to; operations and status codes, no per-user or per-key breakdown).
@@ -281,6 +317,40 @@ One indexing run: metrics, timings, live progress and diagnostic counts.
 ```bash
 curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   "http://127.0.0.1:5184/api/v1/monitoring/indexing/runs/3f9c2a7e-5b1d-4c8e-9a6f-2d7b8e1c4a90"
+```
+
+## `GET /api/v1/monitoring/indexing/runs/{runId}/file-limits` {#get-monitoring-indexing-runs-runid-file-limits}
+
+Files a run skipped or indexed with a limit, by reason, with the maximum file size of each folder and the limit that would include a skipped file.
+
+| | |
+|---|---|
+| Access | Session: a signed-in user, or an API key with the `write` scope. Endpoints of a project also check the permission on that project ([who may call what](../authentication#who-may-call-what)). |
+| Authentication | API key in `X-Api-Key`; `Authorization: Bearer` with an API key (`cix_…`) or an OAuth access token (scope `contextindex.read`); browser session (cookie `ContextIndex.Auth`); API keys need the scope `write`; OAuth access tokens get `403` |
+| Rate limit | [API](../versioning#rate-limits): per API key, else per user, else per client address |
+
+**Parameters**
+
+| Name | In | Type | Required | Default | Description |
+|---|---|---|---|---|---|
+| `runId` | path | string (uuid) | yes |  | Indexing run id. |
+
+**Responses**
+
+| Status | Meaning | Body |
+|---|---|---|
+| `200` | OK | `application/json`: [`FileLimitReport`](#schema-filelimitreport) |
+| `400` | Bad Request | `application/problem+json`: [problem details](../errors#the-format) |
+| `401` | Unauthorized | `application/problem+json`: [problem details](../errors#the-format) |
+| `403` | Forbidden | `application/problem+json`: [problem details](../errors#the-format) |
+| `404` | Not Found | `application/problem+json`: [problem details](../errors#the-format) |
+| `429` | Too Many Requests | `application/problem+json`: [problem details](../errors#the-format) |
+
+**Example**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/monitoring/indexing/runs/3f9c2a7e-5b1d-4c8e-9a6f-2d7b8e1c4a90/file-limits"
 ```
 
 ## `GET /api/v1/monitoring/indexing/runs/{runId}/log` {#get-monitoring-indexing-runs-runid-log}
@@ -414,6 +484,51 @@ The JSON objects of the requests and responses on this page. Property names are 
 | `kind` | string | yes |  |
 | `name` | string | yes |  |
 | `keys` | array of string | yes |  |
+
+### `FileLimitItem` {#schema-filelimititem}
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `folderId` | string (uuid), nullable | yes |  |
+| `folder` | string, nullable | yes |  |
+| `path` | string | yes |  |
+| `reason` | string | yes |  |
+| `severity` | string | yes |  |
+| `sizeBytes` | integer (int64), nullable | yes |  |
+| `message` | string | yes |  |
+| `canRaise` | boolean | yes |  |
+| `suggestedLimitKb` | integer (int32), nullable | yes |  |
+
+### `FileLimitReport` {#schema-filelimitreport}
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `runId` | string (uuid), nullable | no |  |
+| `projectId` | string | yes |  |
+| `runFinishedAt` | string (date-time), nullable | no |  |
+| `byReason` | array of [`NamedCount`](#schema-namedcount) | no |  |
+| `items` | array of [`FileLimitItem`](#schema-filelimititem) | no |  |
+| `itemsTruncated` | boolean | no |  |
+| `folders` | array of [`FolderFileLimit`](#schema-folderfilelimit) | no |  |
+| `serverLimitKb` | integer (int32) | no |  |
+| `projectLimitKb` | integer (int32), nullable | no |  |
+| `ceilingKb` | integer (int32) | no |  |
+| `warningKb` | integer (int32) | no |  |
+| `canManage` | boolean | no |  |
+| `estimate` | [`LargeFileEstimate`](#schema-largefileestimate), nullable | no |  |
+
+### `FolderFileLimit` {#schema-folderfilelimit}
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `folderId` | string (uuid) | yes |  |
+| `folder` | string | yes |  |
+| `limitKb` | integer (int32) | yes |  |
+| `source` | string | yes |  |
+| `folderKb` | integer (int32), nullable | yes |  |
+| `skippedFiles` | integer (int32) | yes |  |
+| `largestSkippedBytes` | integer (int64) | yes |  |
+| `suggestedLimitKb` | integer (int32), nullable | yes |  |
 
 ### `HierarchyIssueSample` {#schema-hierarchyissuesample}
 
@@ -641,6 +756,18 @@ The JSON objects of the requests and responses on this page. Property names are 
 | `entities` | integer (int32) | no |  |
 | `score` | number (double) | no |  |
 | `note` | string | no |  |
+
+### `LargeFileEstimate` {#schema-largefileestimate}
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `files` | integer (int32) | yes |  |
+| `bytes` | integer (int64) | yes |  |
+| `chunks` | integer (int64) | yes |  |
+| `embeddedChunks` | integer (int64) | yes |  |
+| `keywordOnlyChunks` | integer (int64) | yes |  |
+| `fileStageSeconds` | number (double) | yes |  |
+| `skippedFiles` | integer (int32) | yes |  |
 
 ### `NamedCount` {#schema-namedcount}
 

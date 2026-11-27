@@ -1,4 +1,5 @@
 using ContextIndex.Analyzers.Code;
+using ContextIndex.Core.Knowledge;
 using ContextIndex.Core.Plugins;
 using ContextIndex.Core.Projects;
 using static ContextIndex.UnitTests.Analyzers.Code.CodeTestHelper;
@@ -68,11 +69,19 @@ public sealed class ConfigFileAnalyzerTests
             "  \"files\": [{ \"a\": 1 },",    // 11
             "    { \"b\": 2 }]",              // 12
             "}"));
-        Assert.Contains(analysis.Sections, s => s is { Title: "name", Level: 1, StartLine: 3, EndLine: 3 });
-        Assert.Contains(analysis.Sections, s => s is { Title: "scripts", Level: 1, StartLine: 4, EndLine: 7 });
-        Assert.Contains(analysis.Sections, s => s is { Title: "build", Level: 2, StartLine: 5 });
-        Assert.Contains(analysis.Sections, s => s is { Title: "dependencies", Level: 1, StartLine: 8, EndLine: 10 });
-        Assert.Contains(analysis.Sections, s => s is { Title: "files", Level: 1, StartLine: 11, EndLine: 12 });
+        // Sections and JSON value entities are addressed by JSON Pointer.
+        Assert.Contains(analysis.Sections, s => s is { Title: "/name", Level: 1, StartLine: 3, EndLine: 3 });
+        Assert.Contains(analysis.Sections, s => s is { Title: "/scripts", Level: 1, StartLine: 4, EndLine: 7 });
+        Assert.Contains(analysis.Sections, s => s is { Title: "/dependencies", Level: 1, StartLine: 8, EndLine: 10 });
+        Assert.Contains(analysis.Sections, s => s is { Title: "/files", Level: 1, StartLine: 11, EndLine: 12 });
+        Assert.Contains(analysis.Sections, s => s is { Title: "/files/1", Level: 2, StartLine: 12 });
+        var build = Assert.Single(analysis.Entities, e => e.QualifiedName == "/scripts/build");
+        Assert.Equal(EntityKinds.JsonValue, build.Kind);
+        Assert.Equal("build", build.Name);
+        Assert.Equal("string", build.Properties!["type"]);
+        Assert.Equal("tsc", build.Properties["value"]);
+        Assert.Equal(5, build.StartLine);
+        Assert.Equal(EntityKey.JsonValue(EntityKey.Document("src", "package.json"), "/scripts"), build.ContainerKey);
     }
 
     [Fact]
@@ -93,9 +102,10 @@ public sealed class ConfigFileAnalyzerTests
         json.Add("    \"last\": \"1\"");
         json.AddRange(["  },", "  \"scripts\": { \"build\": \"" + padding + "\" }", "}"]);
         var package = AnalyzeConfig("package.json", Lines([.. json]), target: 300);
-        Assert.Contains(package.Chunks!, c => c.HeadingPath == "dependencies" && c.StartLine == 3);
-        Assert.Contains(package.Chunks!, c => c.HeadingPath?.StartsWith("dependencies > package-", StringComparison.Ordinal) == true);
-        Assert.Contains(package.Chunks!, c => c.HeadingPath == "scripts");
+        // JSON: the streaming structure analyzer cuts at values; each chunk names the JSON Pointer where it starts (and ends).
+        Assert.Contains(package.Chunks!, c => c.HeadingPath?.StartsWith("/dependencies/package-", StringComparison.Ordinal) == true);
+        Assert.Contains(package.Chunks!, c => c.HeadingPath?.Contains(" … /dependencies/package-", StringComparison.Ordinal) == true);
+        Assert.Equal(Lines([.. json]), string.Concat(package.Chunks!.Select(c => c.Text)));
         package.ChunksAreOrderedAndDisjoint();
     }
 

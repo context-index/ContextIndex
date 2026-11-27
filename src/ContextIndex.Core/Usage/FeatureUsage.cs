@@ -91,6 +91,7 @@ public static partial class FeatureUsageKeys
             "search" => "search." + (usage.Mode is "hybrid" or "keyword" or "semantic" ? usage.Mode : "none"),
             "quick_search" => "quick-search",
             "get_document" => "document.open",
+            "get_json_value" => "document.json-value",
             "get_entity" => "knowledge-explorer.entity",
             "trace_dependencies" => "knowledge-explorer.dependencies",
             "get_table_details" => "knowledge-explorer.table",

@@ -35,6 +35,11 @@ public sealed class Project
     /// share; the Indexing CPU limit shared by all runs still applies.
     /// </summary>
     public int? CpuLimitPercent { get; set; }
+    /// <summary>
+    /// Maximum size of a file this project indexes, in KB (1 KB to 4 GB; null: the server default). A source folder's own limit
+    /// (<see cref="SourceFolder.MaxFileSizeKb"/>) wins (<see cref="Indexing.FileSizeLimits"/>).
+    /// </summary>
+    public int? MaxFileSizeKb { get; set; }
     public DateTimeOffset CreatedAt { get; set; } = DateTimeOffset.UtcNow;
     public DateTimeOffset UpdatedAt { get; set; } = DateTimeOffset.UtcNow;
     public List<SourceFolder> Folders { get; set; } = [];

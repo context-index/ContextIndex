@@ -19,6 +19,7 @@ Como ler esta página e os exemplos de `curl`: [Referência da API](../reference
 | [`GET /api/v1/manage/projects/{id}`](#get-manage-projects-id) | Uma configuração de projeto (caminhos de pastas apenas quando o autor do pedido pode gerir o projeto); a Location de um projeto criado. | Sessão |
 | [`PUT /api/v1/manage/projects/{id}`](#put-manage-projects-id) | Atualizar um projeto (definições, pastas, ligações). | Sessão |
 | [`DELETE /api/v1/manage/projects/{id}`](#delete-manage-projects-id) | Eliminar um projeto, as suas bases de dados e os seus dados de índice (os ficheiros de origem nunca são tocados). | Administrador |
+| [`PUT /api/v1/manage/projects/{id}/file-size-limit`](#put-manage-projects-id-file-size-limit) | Set the maximum file size of a source folder (folderId or folder name) or of the project (neither), in KB; null inherits. | Sessão |
 | [`GET /api/v1/manage/projects/{id}/deletion`](#get-manage-projects-id-deletion) | O estado de uma eliminação de projeto: pending, running, failed (com o motivo) ou completed. | Administrador |
 | [`POST /api/v1/manage/projects/{id}/index`](#post-manage-projects-id-index) | Colocar em fila uma execução de indexação. | Sessão |
 | [`GET /api/v1/manage/projects/{id}/git`](#get-manage-projects-id-git) | Branch Git, commit, worktrees e alterações sem commit das pastas do projeto. | Sessão |
@@ -105,7 +106,7 @@ Exemplo (Pasta de documentação, indexada de hora a hora):
       "gitMode": "Auto",
       "scope": "Local",
       "respectGitIgnore": true,
-      "maxFileSizeKb": 2048
+      "maxFileSizeKb": 0
     }
   ],
   "links": []
@@ -131,7 +132,7 @@ curl -X POST \
   -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   -H "X-Requested-With: ContextIndex" \
   -H "Content-Type: application/json" \
-  -d '{"id":"shop-docs","name":"Shop documentation","description":"Architecture and operations handbook of the shop.","enabled":true,"indexingMode":"Interval","intervalMinutes":60,"createdAt":"2026-11-01T09:00:00+00:00","updatedAt":"2026-11-01T09:00:00+00:00","folders":[{"id":"3f9c2a7e-5b1d-4c8e-9a6f-2d7b8e1c4a90","projectId":"shop-docs","name":"docs","path":"/srv/repos/shop/docs","kind":"Documentation","enabled":true,"includeExtensions":[],"excludePatterns":[],"gitMode":"Auto","scope":"Local","respectGitIgnore":true,"maxFileSizeKb":2048}],"links":[]}' \
+  -d '{"id":"shop-docs","name":"Shop documentation","description":"Architecture and operations handbook of the shop.","enabled":true,"indexingMode":"Interval","intervalMinutes":60,"createdAt":"2026-11-01T09:00:00+00:00","updatedAt":"2026-11-01T09:00:00+00:00","folders":[{"id":"3f9c2a7e-5b1d-4c8e-9a6f-2d7b8e1c4a90","projectId":"shop-docs","name":"docs","path":"/srv/repos/shop/docs","kind":"Documentation","enabled":true,"includeExtensions":[],"excludePatterns":[],"gitMode":"Auto","scope":"Local","respectGitIgnore":true,"maxFileSizeKb":0}],"links":[]}' \
   "http://127.0.0.1:5184/api/v1/manage/projects"
 ```
 
@@ -221,7 +222,7 @@ Exemplo (Pasta de documentação, indexada de hora a hora):
       "gitMode": "Auto",
       "scope": "Local",
       "respectGitIgnore": true,
-      "maxFileSizeKb": 2048
+      "maxFileSizeKb": 0
     }
   ],
   "links": []
@@ -246,7 +247,7 @@ curl -X PUT \
   -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   -H "X-Requested-With: ContextIndex" \
   -H "Content-Type: application/json" \
-  -d '{"id":"shop-docs","name":"Shop documentation","description":"Architecture and operations handbook of the shop.","enabled":true,"indexingMode":"Interval","intervalMinutes":60,"createdAt":"2026-11-01T09:00:00+00:00","updatedAt":"2026-11-01T09:00:00+00:00","folders":[{"id":"3f9c2a7e-5b1d-4c8e-9a6f-2d7b8e1c4a90","projectId":"shop-docs","name":"docs","path":"/srv/repos/shop/docs","kind":"Documentation","enabled":true,"includeExtensions":[],"excludePatterns":[],"gitMode":"Auto","scope":"Local","respectGitIgnore":true,"maxFileSizeKb":2048}],"links":[]}' \
+  -d '{"id":"shop-docs","name":"Shop documentation","description":"Architecture and operations handbook of the shop.","enabled":true,"indexingMode":"Interval","intervalMinutes":60,"createdAt":"2026-11-01T09:00:00+00:00","updatedAt":"2026-11-01T09:00:00+00:00","folders":[{"id":"3f9c2a7e-5b1d-4c8e-9a6f-2d7b8e1c4a90","projectId":"shop-docs","name":"docs","path":"/srv/repos/shop/docs","kind":"Documentation","enabled":true,"includeExtensions":[],"excludePatterns":[],"gitMode":"Auto","scope":"Local","respectGitIgnore":true,"maxFileSizeKb":0}],"links":[]}' \
   "http://127.0.0.1:5184/api/v1/manage/projects/shop-backend"
 ```
 
@@ -291,6 +292,63 @@ curl -X DELETE \
   -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   -H "X-Requested-With: ContextIndex" \
   "http://127.0.0.1:5184/api/v1/manage/projects/shop-backend"
+```
+
+## `PUT /api/v1/manage/projects/{id}/file-size-limit` {#put-manage-projects-id-file-size-limit}
+
+Set the maximum file size of a source folder (folderId or folder name) or of the project (neither), in KB; null inherits.
+
+1 KB to 4 GB (4194304 KB). A folder without its own limit uses the project's, a project without one the server default (Administration > Settings, 256 MB unless changed). Larger files are skipped and reported in the run's diagnostics; the change queues a run that indexes the files the old limit skipped. Limits above 50 MB are allowed: indexing time, disk space and embedding cost grow with the size.
+
+| | |
+|---|---|
+| Acesso | Sessão: um utilizador com sessão iniciada, ou uma chave de API com o âmbito `write`. Os endpoints de um projeto verificam também a permissão nesse projeto ([quem pode chamar cada endpoint](../authentication#who-may-call-what)). |
+| Autenticação | Chave de API em `X-Api-Key`; `Authorization: Bearer` com uma chave de API (`cix_…`) ou um token de acesso OAuth (âmbito `contextindex.read`); sessão do navegador (cookie `ContextIndex.Auth`); As chaves de API precisam do âmbito `write`; os tokens de acesso OAuth recebem `403` |
+| Cabeçalho CSRF | `X-Requested-With: ContextIndex` com a sessão do navegador ([porquê](../authentication#the-csrf-header)) |
+| Limite de pedidos | [API](../versioning#rate-limits): por chave de API, caso contrário por utilizador, caso contrário por endereço do cliente |
+
+**Parâmetros**
+
+| Nome | Localização | Tipo | Obrigatório | Predefinição | Descrição |
+|---|---|---|---|---|---|
+| `id` | caminho | cadeia de caracteres | sim |  | ID do projeto (slug em minúsculas). |
+| `X-Requested-With` | cabeçalho | cadeia de caracteres, um dos valores `ContextIndex` | sim | `ContextIndex` | Proteção CSRF da sessão do navegador: os pedidos que alteram o estado têm de enviar exatamente este cabeçalho e este valor (pré-preenchido aqui). |
+
+**Corpo do pedido** (obrigatório)
+
+| Tipo de conteúdo | Esquema |
+|---|---|
+| `application/json` | [`FileSizeLimitUpdate`](#schema-filesizelimitupdate) |
+
+Exemplo (Raise the limit of the docs folder to 512 MB):
+
+```json
+{
+  "folder": "docs",
+  "maxFileSizeKb": 524288
+}
+```
+
+**Respostas**
+
+| Estado | Significado | Corpo |
+|---|---|---|
+| `200` | OK | `application/json`: [`Project`](#schema-project) |
+| `400` | Pedido inválido | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `401` | Não autorizado | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `403` | Proibido | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `404` | Não encontrado | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `429` | Demasiados pedidos | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+
+**Exemplo**
+
+```bash
+curl -X PUT \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  -H "X-Requested-With: ContextIndex" \
+  -H "Content-Type: application/json" \
+  -d '{"folder":"docs","maxFileSizeKb":524288}' \
+  "http://127.0.0.1:5184/api/v1/manage/projects/shop-backend/file-size-limit"
 ```
 
 ## `GET /api/v1/manage/projects/{id}/deletion` {#get-manage-projects-id-deletion}
@@ -420,6 +478,14 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 ## Esquemas {#schemas}
 
 Os objetos JSON dos pedidos e das respostas desta página. Os nomes das propriedades usam `camelCase`; as propriedades cujo valor é `null` são omitidas das respostas.
+
+### `FileSizeLimitUpdate` {#schema-filesizelimitupdate}
+
+| Propriedade | Tipo | Obrigatório | Descrição |
+|---|---|---|---|
+| `folderId` | cadeia de caracteres (uuid), anulável | sim |  |
+| `folder` | cadeia de caracteres, anulável | sim |  |
+| `maxFileSizeKb` | inteiro (int32), anulável | sim |  |
 
 ### `GitFolderInfo` {#schema-gitfolderinfo}
 
@@ -593,6 +659,7 @@ Tipo: um dos valores `Local`, `Approved`.
 | `embeddingQueueDepth` | inteiro (int32), anulável | não |  |
 | `gpuLimitPercent` | inteiro (int32), anulável | não |  |
 | `cpuLimitPercent` | inteiro (int32), anulável | não |  |
+| `maxFileSizeKb` | inteiro (int32), anulável | não |  |
 | `createdAt` | cadeia de caracteres (date-time) | não |  |
 | `updatedAt` | cadeia de caracteres (date-time) | não |  |
 | `folders` | array de [`SourceFolder`](#schema-sourcefolder) | não |  |
@@ -645,7 +712,7 @@ Uma pasta (ou referência Git) indexada só de leitura.
 | `remoteUrl` | cadeia de caracteres, anulável | não | URL do repositório remoto para GitMode.RemoteMirror. |
 | `scope` | [`KnowledgeScope`](#schema-knowledgescope) | não |  |
 | `respectGitIgnore` | booleano | não |  |
-| `maxFileSizeKb` | inteiro (int32) | não |  |
+| `maxFileSizeKb` | inteiro (int32) | não | Maximum size of a file this folder indexes, in KB (1 KB to 4 GB); 0 (the default): the project's limit, else the server default.<br/>Larger files are skipped and reported (never silently); binary files are excluded by their content, not by their size. |
 | `lastIndexedAt` | cadeia de caracteres (date-time), anulável | não |  |
 | `lastIndexedCommit` | cadeia de caracteres, anulável | não |  |
 | `lastIndexedBranch` | cadeia de caracteres, anulável | não |  |
