@@ -993,6 +993,51 @@ Die JSON-Objekte der Anfragen und Antworten auf dieser Seite. Eigenschaftsnamen 
 | `uiLanguage` | Zeichenfolge, null zulässig | nein |  |
 | `consentMessageId` | Ganzzahl (int64), null zulässig | nein |  |
 
+### `AttachmentAnchorInfo` {#schema-attachmentanchorinfo}
+
+| Eigenschaft | Typ | Erforderlich | Beschreibung |
+|---|---|---|---|
+| `kind` | Zeichenfolge | ja |  |
+| `number` | Ganzzahl (int32) | ja |  |
+| `name` | Zeichenfolge, null zulässig | ja |  |
+| `label` | Zeichenfolge | ja |  |
+| `fragment` | Zeichenfolge | ja |  |
+
+### `AttachmentInfo` {#schema-attachmentinfo}
+
+| Eigenschaft | Typ | Erforderlich | Beschreibung |
+|---|---|---|---|
+| `documentId` | Ganzzahl (int64) | ja |  |
+| `projectId` | Zeichenfolge | ja |  |
+| `source` | Zeichenfolge | ja |  |
+| `path` | Zeichenfolge | ja |  |
+| `fileName` | Zeichenfolge | ja |  |
+| `format` | Zeichenfolge | ja |  |
+| `type` | Zeichenfolge | ja |  |
+| `mediaType` | Zeichenfolge | ja |  |
+| `sizeBytes` | Ganzzahl (int64) | nein |  |
+| `title` | Zeichenfolge, null zulässig | nein |  |
+| `parts` | Ganzzahl (int32), null zulässig | nein |  |
+| `partKind` | Zeichenfolge, null zulässig | nein |  |
+| `width` | Ganzzahl (int32), null zulässig | nein |  |
+| `height` | Ganzzahl (int32), null zulässig | nein |  |
+| `anchor` | [`AttachmentAnchorInfo`](#schema-attachmentanchorinfo), null zulässig | nein |  |
+| `previewable` | boolesch | nein |  |
+| `downloadUrl` | Zeichenfolge | nein |  |
+| `previewUrl` | Zeichenfolge, null zulässig | nein |  |
+
+### `AttachmentReference` {#schema-attachmentreference}
+
+| Eigenschaft | Typ | Erforderlich | Beschreibung |
+|---|---|---|---|
+| `kind` | Zeichenfolge | ja |  |
+| `path` | Zeichenfolge | ja |  |
+| `text` | Zeichenfolge, null zulässig | nein |  |
+| `title` | Zeichenfolge, null zulässig | nein |  |
+| `line` | Ganzzahl (int32) | nein |  |
+| `fragment` | Zeichenfolge, null zulässig | nein |  |
+| `attachment` | [`AttachmentInfo`](#schema-attachmentinfo), null zulässig | nein |  |
+
 ### `ChatAttribution` {#schema-chatattribution}
 
 | Eigenschaft | Typ | Erforderlich | Beschreibung |
@@ -1104,6 +1149,8 @@ Die JSON-Objekte der Anfragen und Antworten auf dieser Seite. Eigenschaftsnamen 
 | `estimatedTokens` | Ganzzahl (int32) | nein |  |
 | `truncated` | boolesch | nein |  |
 | `redacted` | boolesch | nein |  |
+| `attachment` | [`AttachmentInfo`](#schema-attachmentinfo), null zulässig | nein |  |
+| `attachments` | Array von [`AttachmentReference`](#schema-attachmentreference) | nein |  |
 | `citation` | Zeichenfolge | nein |  |
 
 ### `ChatFeedbackRequest` {#schema-chatfeedbackrequest}

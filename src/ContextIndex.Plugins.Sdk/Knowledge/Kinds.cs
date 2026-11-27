@@ -42,6 +42,13 @@ public static class EntityKinds
     public const string DiagramNode = "diagram_node";
     /// <summary>A value of a JSON document addressed by its JSON Pointer (<c>/cases/12/result</c>): type, line range, size and value hash.</summary>
     public const string JsonValue = "json_value";
+    /// <summary>
+    /// A file referenced from documentation or found in a documentation folder: PDF, Word, PowerPoint, Excel or an image. Its properties name the
+    /// format, media type, size, the number of pages, slides or sheets, and for images the dimensions (<c>attachment:source/path</c>).
+    /// </summary>
+    public const string Attachment = "attachment";
+    /// <summary>A page, slide or sheet of an attachment (contained in it; its lines are those of the part's extracted text).</summary>
+    public const string AttachmentPart = "attachment_part";
 
     /// <summary>Kinds that represent named types and share the <c>type:</c> key prefix.</summary>
     public static readonly IReadOnlySet<string> TypeKinds = new HashSet<string>(StringComparer.Ordinal)
@@ -78,6 +85,8 @@ public static class RelationKinds
     public const string PartOf = "part_of";
     public const string Depicts = "depicts";
     public const string StateOf = "state_of";
+    /// <summary>A document shows an image inline (Markdown <c>![alt](diagram.png)</c>, HTML <c>&lt;img&gt;</c>); the alt text is the relation's <c>text</c>.</summary>
+    public const string Embeds = "embeds";
 
     /// <summary>
     /// Relation kinds along which a change of the target propagates to the source (the source depends on the target).
@@ -86,6 +95,6 @@ public static class RelationKinds
     public static readonly IReadOnlySet<string> DependencyKinds = new HashSet<string>(StringComparer.Ordinal)
     {
         DependsOn, References, ForeignKey, OnTable, Reads, Writes, Calls, Inherits, Implements, Uses, Imports,
-        MapsTo, FlowsTo, LinksTo, Mentions, Describes, Depicts, StateOf, Exposes, PartOf,
+        MapsTo, FlowsTo, LinksTo, Mentions, Describes, Depicts, StateOf, Exposes, PartOf, Embeds,
     };
 }

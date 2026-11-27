@@ -189,6 +189,17 @@
                 </div>
             }
 
+            @if (!Streaming && !Message.EvidenceHidden && AnswerAttachments is { Count: > 0 } answerAttachments)
+            {
+                @* The images and files of the cited sources (PDF pages, slides, images the cited Markdown shows), so an answer returns them directly. *@
+                <div class="ci-chat-attachments" role="group" aria-label="@L["ChatAnswerAttachments"]" data-ui-id="chat.log.answer.attachments" data-testid="chat-answer-attachments">
+                    <span class="ci-help ci-m0"><Icon Path="@Icons.Image" Size="13" />@L["ChatAnswerAttachments"]</span>
+                    @foreach (var (attachment, caption) in answerAttachments)
+                    {
+                        <AttachmentCard Attachment="attachment" Caption="@caption" Compact="true" UiId="chat.log.answer.attachments.card" @key="@($"{attachment.DocumentId}#{attachment.Anchor?.Fragment}")" />
+                    }
+                </div>
+            }
             @if (!Streaming && SourceCount > 0 && !Message.EvidenceHidden)
             {
                 <div class="ci-chat-source-cards" id="@sourcesId" role="list" aria-label="@L["ChatSourcesTitle"]" hidden="@(!sourcesExpanded)" data-testid="chat-source-cards">
@@ -200,8 +211,8 @@
                                     title="@($"{NameOf(evidence.ProjectId, evidence.ProjectName)} · {evidence.Source}/{evidence.Path}:{Ui.Lines(evidence.StartLine, evidence.EndLine)}")"
                                     @onclick="() => OnOpenSources.InvokeAsync(evidence.Id)">
                                 <span class="ci-chat-source-id">@evidence.Id</span>
-                                <Icon Path="@Icons.File" Size="13" />
-                                <span class="ci-chat-source-name ci-mono">@FileName(evidence.Path)</span>
+                                <Icon Path="@(evidence.Attachment is { } source ? AttachmentCard.IconOf(source.Type) : Icons.File)" Size="13" />
+                                <span class="ci-chat-source-name ci-mono">@FileName(evidence.Path)@(evidence.Attachment?.Anchor is { } part ? " · " + part.Label : "")</span>
                                 <span class="ci-chat-source-meta">@NameOf(evidence.ProjectId, evidence.ProjectName) · <span class="ci-mono">@Ui.Lines(evidence.StartLine, evidence.EndLine)</span></span>
                             </button>
                         </div>
@@ -306,6 +317,27 @@
 </article>
 
 @code {
+    /// <summary>
+    /// Attachments of the cited sources (uncited ones when nothing is cited): a source that is part of an attachment, and the indexed images and files
+    /// a source shows or links; each file and part once, at most eight.
+    /// </summary>
+    private IReadOnlyList<(ContextIndex.Modules.Knowledge.AttachmentInfo Attachment, string? Caption)> AnswerAttachments
+    {
+        get
+        {
+            var cited = Message.Evidence.Where(e => Message.Citations.Any(c => c.Id == e.Id)).ToList();
+            var sources = cited.Count > 0 ? cited : Message.Evidence.ToList();
+            var list = new List<(ContextIndex.Modules.Knowledge.AttachmentInfo, string?)>();
+            foreach (var evidence in sources)
+            {
+                if (evidence.Attachment is { } own) list.Add((own, null));
+                foreach (var reference in evidence.Attachments)
+                    if (reference.Attachment is { } referenced) list.Add((referenced, reference.Text));
+            }
+            return list.DistinctBy(a => (a.Item1.DocumentId, a.Item1.Anchor?.Fragment)).Take(8).ToList();
+        }
+    }
+
     private readonly string sourcesId = UiIds.Next("chat-src");
     private bool sourcesExpanded;
     private bool reveal;

@@ -993,6 +993,51 @@ Los objetos JSON de las solicitudes y respuestas de esta página. Los nombres de
 | `uiLanguage` | cadena, admite null | no |  |
 | `consentMessageId` | entero (int64), admite null | no |  |
 
+### `AttachmentAnchorInfo` {#schema-attachmentanchorinfo}
+
+| Propiedad | Tipo | Obligatorio | Descripción |
+|---|---|---|---|
+| `kind` | cadena | sí |  |
+| `number` | entero (int32) | sí |  |
+| `name` | cadena, admite null | sí |  |
+| `label` | cadena | sí |  |
+| `fragment` | cadena | sí |  |
+
+### `AttachmentInfo` {#schema-attachmentinfo}
+
+| Propiedad | Tipo | Obligatorio | Descripción |
+|---|---|---|---|
+| `documentId` | entero (int64) | sí |  |
+| `projectId` | cadena | sí |  |
+| `source` | cadena | sí |  |
+| `path` | cadena | sí |  |
+| `fileName` | cadena | sí |  |
+| `format` | cadena | sí |  |
+| `type` | cadena | sí |  |
+| `mediaType` | cadena | sí |  |
+| `sizeBytes` | entero (int64) | no |  |
+| `title` | cadena, admite null | no |  |
+| `parts` | entero (int32), admite null | no |  |
+| `partKind` | cadena, admite null | no |  |
+| `width` | entero (int32), admite null | no |  |
+| `height` | entero (int32), admite null | no |  |
+| `anchor` | [`AttachmentAnchorInfo`](#schema-attachmentanchorinfo), admite null | no |  |
+| `previewable` | booleano | no |  |
+| `downloadUrl` | cadena | no |  |
+| `previewUrl` | cadena, admite null | no |  |
+
+### `AttachmentReference` {#schema-attachmentreference}
+
+| Propiedad | Tipo | Obligatorio | Descripción |
+|---|---|---|---|
+| `kind` | cadena | sí |  |
+| `path` | cadena | sí |  |
+| `text` | cadena, admite null | no |  |
+| `title` | cadena, admite null | no |  |
+| `line` | entero (int32) | no |  |
+| `fragment` | cadena, admite null | no |  |
+| `attachment` | [`AttachmentInfo`](#schema-attachmentinfo), admite null | no |  |
+
 ### `ChatAttribution` {#schema-chatattribution}
 
 | Propiedad | Tipo | Obligatorio | Descripción |
@@ -1104,6 +1149,8 @@ Los objetos JSON de las solicitudes y respuestas de esta página. Los nombres de
 | `estimatedTokens` | entero (int32) | no |  |
 | `truncated` | booleano | no |  |
 | `redacted` | booleano | no |  |
+| `attachment` | [`AttachmentInfo`](#schema-attachmentinfo), admite null | no |  |
+| `attachments` | matriz de [`AttachmentReference`](#schema-attachmentreference) | no |  |
 | `citation` | cadena | no |  |
 
 ### `ChatFeedbackRequest` {#schema-chatfeedbackrequest}

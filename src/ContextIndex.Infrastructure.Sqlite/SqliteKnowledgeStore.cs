@@ -26,7 +26,7 @@ public sealed partial class SqliteKnowledgeStore : IKnowledgeStore, IKeywordCorp
         d.document_key AS DocumentKey, d.title AS Title, d.kind AS Kind, d.numbering AS Numbering, d.language AS Language,
         d.content_hash AS ContentHash, d.size_bytes AS SizeBytes, d.line_count AS LineCount, d.git_branch AS GitBranch,
         d.git_commit AS GitCommit, d.uncommitted AS Uncommitted, d.scope AS Scope, d.modified_at AS ModifiedAt,
-        d.indexed_at AS IndexedAt, d.analysis_status AS AnalysisStatus
+        d.indexed_at AS IndexedAt, d.analysis_status AS AnalysisStatus, d.change_token AS ChangeToken
         """;
     private const string EntityColumns = """
         e.id AS Id, e.project_id AS ProjectId, e.document_id AS DocumentId, d.path AS DocumentPath, d.source_name AS SourceName,

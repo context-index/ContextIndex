@@ -34,7 +34,7 @@ public sealed class AssistantFixture : IAsyncLifetime
         // Files on disk that are not indexed: build output, an image, a secret.
         Directory.CreateDirectory(Path.Combine(AdvancedCalculatorFolder, "bin", "Debug"));
         await File.WriteAllBytesAsync(Path.Combine(AdvancedCalculatorFolder, "bin", "Debug", "AdvancedCalculator.dll"), [0x4D, 0x5A, 0, 0, 1]);
-        await File.WriteAllBytesAsync(Path.Combine(AdvancedCalculatorFolder, "logo.png"), [0x89, 0x50, 0x4E, 0x47, 0]);
+        await File.WriteAllBytesAsync(Path.Combine(AdvancedCalculatorFolder, "logo.ico"), [0, 0, 1, 0, 0]);
         await File.WriteAllTextAsync(Path.Combine(AdvancedCalculatorFolder, ".env"), "DB_PASSWORD=very-secret-value-123\n");
         await File.WriteAllTextAsync(Path.Combine(AdvancedCalculatorFolder, "notes.unindexed"), "line one\nline two\n");
         // Indexed types written after the index run: the disk fallback reads them (an index run would include them).
@@ -124,7 +124,7 @@ public sealed class ChatAssistantPipelineTests(AssistantFixture fixture) : IClas
         Assert.Contains(".cs 3", data.Text, StringComparison.Ordinal);
         // The disk is counted too (all types, build folders separately); a reader sees no server paths.
         Assert.Contains("Files on disk in the source folders (all types", data.Text, StringComparison.Ordinal);
-        Assert.Contains(".png 1", data.Text, StringComparison.Ordinal);
+        Assert.Contains(".ico 1", data.Text, StringComparison.Ordinal);
         Assert.Contains("build or dependency folders", data.Text, StringComparison.Ordinal);
         Assert.DoesNotContain(fixture.AdvancedCalculatorFolder, data.Text, StringComparison.OrdinalIgnoreCase);
 
@@ -176,7 +176,7 @@ public sealed class ChatAssistantPipelineTests(AssistantFixture fixture) : IClas
                 await Run(ChatTools.FindFiles, """{"pattern":"*.cs"}"""),
                 await Run("delete_everything", "{}"),
                 await Run(ChatTools.ReadFile, """{"project":"advanced-calculator","path":"notes.unindexed"}"""),
-                await Run(ChatTools.ReadFile, """{"project":"advanced-calculator","path":"logo.png"}"""),
+                await Run(ChatTools.ReadFile, """{"project":"advanced-calculator","path":"logo.ico"}"""),
             };
         });
         Assert.Contains("not in this conversation's scope", outcome[0].Error, StringComparison.Ordinal);

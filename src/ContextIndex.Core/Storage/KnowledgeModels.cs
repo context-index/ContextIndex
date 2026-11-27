@@ -276,6 +276,8 @@ public sealed record DocumentRecord
     public DateTimeOffset IndexedAt { get; init; }
     public string AnalysisStatus { get; init; } = "ok";
     public string? Content { get; init; }
+    /// <summary>The connector's change identity of the indexed version (e.g. <c>blob:&lt;id&gt;</c> of a Git ref), used to read the original file again.</summary>
+    public string? ChangeToken { get; init; }
 }
 
 public sealed record ChunkRecord(long Id, long DocumentId, int Ordinal, int StartLine, int EndLine, string Text,

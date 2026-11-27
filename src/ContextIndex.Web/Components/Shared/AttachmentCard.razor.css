@@ -1,0 +1,42 @@
+.ci-attachment {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    padding: 8px 10px;
+    border: 1px solid var(--ci-border);
+    border-radius: var(--ci-radius-md);
+    background: var(--ci-surface-2);
+    min-width: 0;
+}
+.ci-attachment-thumb {
+    flex: 0 0 auto;
+    display: block;
+    max-width: 240px;
+    border-radius: var(--ci-radius-sm);
+    overflow: hidden;
+    border: 1px solid var(--ci-border);
+    background: var(--ci-inset);
+}
+.ci-attachment-thumb img { display: block; max-width: 100%; max-height: 160px; height: auto; object-fit: contain; }
+.is-compact .ci-attachment-thumb { max-width: 120px; }
+.is-compact .ci-attachment-thumb img { max-height: 90px; }
+.ci-attachment-icon {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border-radius: var(--ci-radius-sm);
+    background: var(--ci-inset);
+    color: var(--ci-text-muted);
+}
+.ci-attachment-body { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.ci-attachment-head { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.ci-attachment-name { font-weight: 600; overflow-wrap: anywhere; }
+.ci-attachment-caption { font-size: var(--ci-text-sm); color: var(--ci-text); overflow-wrap: anywhere; }
+.ci-attachment-actions { gap: 4px; }
+@media (max-width: 520px) {
+    .ci-attachment { flex-direction: column; }
+    .ci-attachment-thumb { max-width: 100%; }
+}

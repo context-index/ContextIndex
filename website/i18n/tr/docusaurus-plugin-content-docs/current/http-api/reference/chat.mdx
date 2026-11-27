@@ -993,6 +993,51 @@ Bu sayfadaki istek ve yanıtların JSON nesneleri. Özellik adları `camelCase` 
 | `uiLanguage` | dize, null olabilir | hayır |  |
 | `consentMessageId` | tam sayı (int64), null olabilir | hayır |  |
 
+### `AttachmentAnchorInfo` {#schema-attachmentanchorinfo}
+
+| Özellik | Tür | Zorunlu | Açıklama |
+|---|---|---|---|
+| `kind` | dize | evet |  |
+| `number` | tam sayı (int32) | evet |  |
+| `name` | dize, null olabilir | evet |  |
+| `label` | dize | evet |  |
+| `fragment` | dize | evet |  |
+
+### `AttachmentInfo` {#schema-attachmentinfo}
+
+| Özellik | Tür | Zorunlu | Açıklama |
+|---|---|---|---|
+| `documentId` | tam sayı (int64) | evet |  |
+| `projectId` | dize | evet |  |
+| `source` | dize | evet |  |
+| `path` | dize | evet |  |
+| `fileName` | dize | evet |  |
+| `format` | dize | evet |  |
+| `type` | dize | evet |  |
+| `mediaType` | dize | evet |  |
+| `sizeBytes` | tam sayı (int64) | hayır |  |
+| `title` | dize, null olabilir | hayır |  |
+| `parts` | tam sayı (int32), null olabilir | hayır |  |
+| `partKind` | dize, null olabilir | hayır |  |
+| `width` | tam sayı (int32), null olabilir | hayır |  |
+| `height` | tam sayı (int32), null olabilir | hayır |  |
+| `anchor` | [`AttachmentAnchorInfo`](#schema-attachmentanchorinfo), null olabilir | hayır |  |
+| `previewable` | mantıksal | hayır |  |
+| `downloadUrl` | dize | hayır |  |
+| `previewUrl` | dize, null olabilir | hayır |  |
+
+### `AttachmentReference` {#schema-attachmentreference}
+
+| Özellik | Tür | Zorunlu | Açıklama |
+|---|---|---|---|
+| `kind` | dize | evet |  |
+| `path` | dize | evet |  |
+| `text` | dize, null olabilir | hayır |  |
+| `title` | dize, null olabilir | hayır |  |
+| `line` | tam sayı (int32) | hayır |  |
+| `fragment` | dize, null olabilir | hayır |  |
+| `attachment` | [`AttachmentInfo`](#schema-attachmentinfo), null olabilir | hayır |  |
+
 ### `ChatAttribution` {#schema-chatattribution}
 
 | Özellik | Tür | Zorunlu | Açıklama |
@@ -1104,6 +1149,8 @@ Bu sayfadaki istek ve yanıtların JSON nesneleri. Özellik adları `camelCase` 
 | `estimatedTokens` | tam sayı (int32) | hayır |  |
 | `truncated` | mantıksal | hayır |  |
 | `redacted` | mantıksal | hayır |  |
+| `attachment` | [`AttachmentInfo`](#schema-attachmentinfo), null olabilir | hayır |  |
+| `attachments` | [`AttachmentReference`](#schema-attachmentreference) dizisi | hayır |  |
 | `citation` | dize | hayır |  |
 
 ### `ChatFeedbackRequest` {#schema-chatfeedbackrequest}

@@ -993,6 +993,51 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 | `uiLanguage` | συμβολοσειρά, με δυνατότητα null | όχι |  |
 | `consentMessageId` | ακέραιος (int64), με δυνατότητα null | όχι |  |
 
+### `AttachmentAnchorInfo` {#schema-attachmentanchorinfo}
+
+| Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
+|---|---|---|---|
+| `kind` | συμβολοσειρά | ναι |  |
+| `number` | ακέραιος (int32) | ναι |  |
+| `name` | συμβολοσειρά, με δυνατότητα null | ναι |  |
+| `label` | συμβολοσειρά | ναι |  |
+| `fragment` | συμβολοσειρά | ναι |  |
+
+### `AttachmentInfo` {#schema-attachmentinfo}
+
+| Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
+|---|---|---|---|
+| `documentId` | ακέραιος (int64) | ναι |  |
+| `projectId` | συμβολοσειρά | ναι |  |
+| `source` | συμβολοσειρά | ναι |  |
+| `path` | συμβολοσειρά | ναι |  |
+| `fileName` | συμβολοσειρά | ναι |  |
+| `format` | συμβολοσειρά | ναι |  |
+| `type` | συμβολοσειρά | ναι |  |
+| `mediaType` | συμβολοσειρά | ναι |  |
+| `sizeBytes` | ακέραιος (int64) | όχι |  |
+| `title` | συμβολοσειρά, με δυνατότητα null | όχι |  |
+| `parts` | ακέραιος (int32), με δυνατότητα null | όχι |  |
+| `partKind` | συμβολοσειρά, με δυνατότητα null | όχι |  |
+| `width` | ακέραιος (int32), με δυνατότητα null | όχι |  |
+| `height` | ακέραιος (int32), με δυνατότητα null | όχι |  |
+| `anchor` | [`AttachmentAnchorInfo`](#schema-attachmentanchorinfo), με δυνατότητα null | όχι |  |
+| `previewable` | λογική τιμή | όχι |  |
+| `downloadUrl` | συμβολοσειρά | όχι |  |
+| `previewUrl` | συμβολοσειρά, με δυνατότητα null | όχι |  |
+
+### `AttachmentReference` {#schema-attachmentreference}
+
+| Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
+|---|---|---|---|
+| `kind` | συμβολοσειρά | ναι |  |
+| `path` | συμβολοσειρά | ναι |  |
+| `text` | συμβολοσειρά, με δυνατότητα null | όχι |  |
+| `title` | συμβολοσειρά, με δυνατότητα null | όχι |  |
+| `line` | ακέραιος (int32) | όχι |  |
+| `fragment` | συμβολοσειρά, με δυνατότητα null | όχι |  |
+| `attachment` | [`AttachmentInfo`](#schema-attachmentinfo), με δυνατότητα null | όχι |  |
+
 ### `ChatAttribution` {#schema-chatattribution}
 
 | Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
@@ -1104,6 +1149,8 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 | `estimatedTokens` | ακέραιος (int32) | όχι |  |
 | `truncated` | λογική τιμή | όχι |  |
 | `redacted` | λογική τιμή | όχι |  |
+| `attachment` | [`AttachmentInfo`](#schema-attachmentinfo), με δυνατότητα null | όχι |  |
+| `attachments` | πίνακας από [`AttachmentReference`](#schema-attachmentreference) | όχι |  |
 | `citation` | συμβολοσειρά | όχι |  |
 
 ### `ChatFeedbackRequest` {#schema-chatfeedbackrequest}

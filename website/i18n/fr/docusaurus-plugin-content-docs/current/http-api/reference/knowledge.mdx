@@ -16,6 +16,7 @@ Pour comprendre cette page et les exemples `curl` : [Référence de l'API](../r
 
 | Point de terminaison | Résumé | Accès |
 |---|---|---|
+| [`GET /api/v1/attachments/download`](#get-attachments-download) | Download an attachment with a download link (no other credentials). | Public |
 | [`GET /api/v1/search`](#get-search) | Recherche hybride, par mots-clés ou sémantique dans un, plusieurs (project=a&project=b) ou tous les projets accessibles. | Lecture |
 | [`GET /api/v1/documents/{id}`](#get-documents-id) | Lire un document (pagination par plages de lignes). | Lecture |
 | [`GET /api/v1/projects/{projectId}/document`](#get-projects-projectid-document) | Lire un document par projet et chemin. | Lecture |
@@ -32,9 +33,42 @@ Pour comprendre cette page et les exemples `curl` : [Référence de l'API](../r
 | [`GET /api/v1/projects`](#get-projects) | Projets accessibles avec leurs statistiques. | Lecture |
 | [`GET /api/v1/projects/{projectId}`](#get-projects-projectid) | Détails du projet. | Lecture |
 | [`GET /api/v1/indexing/status`](#get-indexing-status) | État de l'indexation et exécutions récentes. | Lecture |
+| [`GET /api/v1/documents/{id}/attachment`](#get-documents-id-attachment) | Details of an attachment (PDF, Word, PowerPoint, Excel file or image). | Lecture |
+| [`GET /api/v1/documents/{id}/file`](#get-documents-id-file) | The original file of an attachment (download, or inline for images and PDF files). | Lecture |
+| [`POST /api/v1/documents/{id}/download-link`](#post-documents-id-download-link) | Issue a short-lived download link of an attachment. | Lecture |
 | [`GET /api/v1/projects/{projectId}/features`](#get-projects-projectid-features) | La carte des fonctionnalités d'un projet (fonctionnalités, structure, infrastructure) du plugin feature-map ; sans lui 'available' vaut false. | Lecture |
 | [`GET /api/v1/projects/{projectId}/features/search`](#get-projects-projectid-features-search) | Rechercher les fonctionnalités d'un projet (nécessite un plugin feature-map). | Lecture |
 | [`GET /api/v1/projects/{projectId}/structure`](#get-projects-projectid-structure) | Sous-projets d'un projet (solutions, paquets, modules) avec leurs dépendances, leurs points d'entrée et leurs projets de test, ainsi que l'arborescence des dossiers. | Lecture |
+
+## `GET /api/v1/attachments/download` {#get-attachments-download}
+
+Download an attachment with a download link (no other credentials).
+
+The token of POST /api/v1/documents/\{id\}/download-link. 403 when the token is invalid or expired or its user lost access, 404 when the file was indexed again with other content (request a new link).
+
+| | |
+|---|---|
+| Accès | Public : aucun identifiant requis. |
+| Authentification | Aucune |
+| Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
+
+**Paramètres**
+
+| Nom | Emplacement | Type | Obligatoire | Valeur par défaut | Description |
+|---|---|---|---|---|---|
+| `token` | requête | chaîne | non |  | The token of a download link (POST /api/v1/documents/\{id\}/download-link): signed, bound to its user and to the indexed version, valid for minutes. |
+
+**Réponses**
+
+| Statut | Signification | Corps |
+|---|---|---|
+| `200` | OK | Aucun corps |
+
+**Exemple**
+
+```bash
+curl "http://127.0.0.1:5184/api/v1/attachments/download"
+```
 
 ## `GET /api/v1/search` {#get-search}
 
@@ -676,6 +710,120 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   "http://127.0.0.1:5184/api/v1/indexing/status"
 ```
 
+## `GET /api/v1/documents/{id}/attachment` {#get-documents-id-attachment}
+
+Details of an attachment (PDF, Word, PowerPoint, Excel file or image).
+
+Format, media type, size, the pages, slides or sheets with the lines of their text in the indexed document, image dimensions, the file's metadata and the documents that show or link it (with their alt texts and link texts). 404 for other documents.
+
+| | |
+|---|---|
+| Accès | Lecture : tout appelant authentifié. Seuls les projets que l'appelant est autorisé à lire sont visibles ; un autre projet renvoie `404`. |
+| Authentification | Clé d'API dans `X-Api-Key` ; `Authorization: Bearer` avec une clé d'API (`cix_…`) ou un jeton d'accès OAuth (portée `contextindex.read`) ; session du navigateur (cookie `ContextIndex.Auth`) |
+| Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
+
+**Paramètres**
+
+| Nom | Emplacement | Type | Obligatoire | Valeur par défaut | Description |
+|---|---|---|---|---|---|
+| `id` | chemin | entier (int64) | oui |  | Document id of an attachment: a PDF, Word, PowerPoint, Excel file or image (documentId in search results, attachment.documentId in chat sources).<br/>Plage : de 1 à la limite du serveur. |
+
+**Réponses**
+
+| Statut | Signification | Corps |
+|---|---|---|
+| `200` | OK | `application/json` : [`AttachmentDetails`](#schema-attachmentdetails) |
+| `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `401` | Non autorisé | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `403` | Interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `404` | Introuvable | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `429` | Trop de requêtes | `application/problem+json` : [détails du problème](../errors#the-format) |
+
+**Exemple**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/documents/2048/attachment"
+```
+
+## `GET /api/v1/documents/{id}/file` {#get-documents-id-file}
+
+The original file of an attachment (download, or inline for images and PDF files).
+
+Streams the file from its source folder (reader of the project; session or API key). inline=true opens images and PDF files in the browser (append #page=N to open a PDF at a page); other formats are always downloaded. Downloads are audited (attachment.downloaded), inline previews are not. 404 when the file is no longer in its folder.
+
+| | |
+|---|---|
+| Accès | Lecture : tout appelant authentifié. Seuls les projets que l'appelant est autorisé à lire sont visibles ; un autre projet renvoie `404`. |
+| Authentification | Clé d'API dans `X-Api-Key` ; `Authorization: Bearer` avec une clé d'API (`cix_…`) ou un jeton d'accès OAuth (portée `contextindex.read`) ; session du navigateur (cookie `ContextIndex.Auth`) |
+| Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
+
+**Paramètres**
+
+| Nom | Emplacement | Type | Obligatoire | Valeur par défaut | Description |
+|---|---|---|---|---|---|
+| `id` | chemin | entier (int64) | oui |  | Document id of an attachment: a PDF, Word, PowerPoint, Excel file or image (documentId in search results, attachment.documentId in chat sources).<br/>Plage : de 1 à la limite du serveur. |
+| `inline` | requête | booléen | non | `false` | Open images and PDF files in the browser instead of downloading them (other formats are always downloaded). Default false. |
+
+**Réponses**
+
+| Statut | Signification | Corps |
+|---|---|---|
+| `200` | OK | Aucun corps |
+| `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `401` | Non autorisé | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `403` | Interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `404` | Introuvable | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `429` | Trop de requêtes | `application/problem+json` : [détails du problème](../errors#the-format) |
+
+**Exemple**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/documents/2048/file"
+```
+
+## `POST /api/v1/documents/{id}/download-link` {#post-documents-id-download-link}
+
+Issue a short-lived download link of an attachment.
+
+The link downloads the file without other credentials until expiresAt (settings: Attachments, 1-60 minutes, default 10). It is bound to the caller (who must still be able to read the project) and to the indexed version of the file. inline=true opens images and PDF files in the browser. Every link issued is audited.
+
+| | |
+|---|---|
+| Accès | Lecture : tout appelant authentifié. Seuls les projets que l'appelant est autorisé à lire sont visibles ; un autre projet renvoie `404`. |
+| Authentification | Clé d'API dans `X-Api-Key` ; `Authorization: Bearer` avec une clé d'API (`cix_…`) ou un jeton d'accès OAuth (portée `contextindex.read`) ; session du navigateur (cookie `ContextIndex.Auth`) |
+| En-tête CSRF | `X-Requested-With: ContextIndex` avec la session du navigateur ([pourquoi](../authentication#the-csrf-header)) |
+| Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
+
+**Paramètres**
+
+| Nom | Emplacement | Type | Obligatoire | Valeur par défaut | Description |
+|---|---|---|---|---|---|
+| `id` | chemin | entier (int64) | oui |  | Document id of an attachment: a PDF, Word, PowerPoint, Excel file or image (documentId in search results, attachment.documentId in chat sources).<br/>Plage : de 1 à la limite du serveur. |
+| `inline` | requête | booléen | non | `false` | Open images and PDF files in the browser instead of downloading them (other formats are always downloaded). Default false. |
+| `X-Requested-With` | en-tête | chaîne, l'une des valeurs `ContextIndex` | oui | `ContextIndex` | Protection CSRF de la session du navigateur : les requêtes qui modifient l'état doivent envoyer exactement cet en-tête et cette valeur (prérempli ici). |
+
+**Réponses**
+
+| Statut | Signification | Corps |
+|---|---|---|
+| `200` | OK | `application/json` : [`AttachmentDownloadLink`](#schema-attachmentdownloadlink) |
+| `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `401` | Non autorisé | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `403` | Interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `404` | Introuvable | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `429` | Trop de requêtes | `application/problem+json` : [détails du problème](../errors#the-format) |
+
+**Exemple**
+
+```bash
+curl -X POST \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  -H "X-Requested-With: ContextIndex" \
+  "http://127.0.0.1:5184/api/v1/documents/2048/download-link"
+```
+
 ## `GET /api/v1/projects/{projectId}/features` {#get-projects-projectid-features}
 
 La carte des fonctionnalités d'un projet (fonctionnalités, structure, infrastructure) du plugin feature-map ; sans lui 'available' vaut false.
@@ -789,6 +937,94 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 
 Les objets JSON des requêtes et des réponses de cette page. Les noms des propriétés sont en `camelCase` ; les propriétés dont la valeur est `null` sont omises des réponses.
 
+### `AttachmentAnchorInfo` {#schema-attachmentanchorinfo}
+
+| Propriété | Type | Obligatoire | Description |
+|---|---|---|---|
+| `kind` | chaîne | oui |  |
+| `number` | entier (int32) | oui |  |
+| `name` | chaîne, accepte null | oui |  |
+| `label` | chaîne | oui |  |
+| `fragment` | chaîne | oui |  |
+
+### `AttachmentDetails` {#schema-attachmentdetails}
+
+| Propriété | Type | Obligatoire | Description |
+|---|---|---|---|
+| `document` | [`DocumentSummary`](#schema-documentsummary) | oui |  |
+| `attachment` | [`AttachmentInfo`](#schema-attachmentinfo) | oui |  |
+| `parts` | tableau de [`AttachmentPartInfo`](#schema-attachmentpartinfo) | non |  |
+| `referencedBy` | tableau de [`AttachmentReferrer`](#schema-attachmentreferrer) | non |  |
+| `properties` | dictionnaire de chaînes vers des valeurs de type chaîne | non |  |
+
+### `AttachmentDownloadLink` {#schema-attachmentdownloadlink}
+
+| Propriété | Type | Obligatoire | Description |
+|---|---|---|---|
+| `url` | chaîne | oui |  |
+| `absoluteUrl` | chaîne, accepte null | non |  |
+| `expiresAt` | chaîne (date-time) | oui |  |
+| `fileName` | chaîne | oui |  |
+| `mediaType` | chaîne | oui |  |
+| `sizeBytes` | entier (int64) | non |  |
+| `inline` | booléen | non |  |
+
+### `AttachmentInfo` {#schema-attachmentinfo}
+
+| Propriété | Type | Obligatoire | Description |
+|---|---|---|---|
+| `documentId` | entier (int64) | oui |  |
+| `projectId` | chaîne | oui |  |
+| `source` | chaîne | oui |  |
+| `path` | chaîne | oui |  |
+| `fileName` | chaîne | oui |  |
+| `format` | chaîne | oui |  |
+| `type` | chaîne | oui |  |
+| `mediaType` | chaîne | oui |  |
+| `sizeBytes` | entier (int64) | non |  |
+| `title` | chaîne, accepte null | non |  |
+| `parts` | entier (int32), accepte null | non |  |
+| `partKind` | chaîne, accepte null | non |  |
+| `width` | entier (int32), accepte null | non |  |
+| `height` | entier (int32), accepte null | non |  |
+| `anchor` | [`AttachmentAnchorInfo`](#schema-attachmentanchorinfo), accepte null | non |  |
+| `previewable` | booléen | non |  |
+| `downloadUrl` | chaîne | non |  |
+| `previewUrl` | chaîne, accepte null | non |  |
+
+### `AttachmentPartInfo` {#schema-attachmentpartinfo}
+
+| Propriété | Type | Obligatoire | Description |
+|---|---|---|---|
+| `anchor` | [`AttachmentAnchorInfo`](#schema-attachmentanchorinfo) | oui |  |
+| `title` | chaîne | oui |  |
+| `startLine` | entier (int32) | oui |  |
+| `endLine` | entier (int32) | oui |  |
+
+### `AttachmentReference` {#schema-attachmentreference}
+
+| Propriété | Type | Obligatoire | Description |
+|---|---|---|---|
+| `kind` | chaîne | oui |  |
+| `path` | chaîne | oui |  |
+| `text` | chaîne, accepte null | non |  |
+| `title` | chaîne, accepte null | non |  |
+| `line` | entier (int32) | non |  |
+| `fragment` | chaîne, accepte null | non |  |
+| `attachment` | [`AttachmentInfo`](#schema-attachmentinfo), accepte null | non |  |
+
+### `AttachmentReferrer` {#schema-attachmentreferrer}
+
+| Propriété | Type | Obligatoire | Description |
+|---|---|---|---|
+| `documentId` | entier (int64) | oui |  |
+| `projectId` | chaîne | oui |  |
+| `source` | chaîne | oui |  |
+| `path` | chaîne | oui |  |
+| `line` | entier (int32) | oui |  |
+| `kind` | chaîne | oui |  |
+| `text` | chaîne, accepte null | oui |  |
+
 ### `DiagnosticSummary` {#schema-diagnosticsummary}
 
 | Propriété | Type | Obligatoire | Description |
@@ -817,6 +1053,8 @@ Les objets JSON des requêtes et des réponses de cette page. Les noms des propr
 | `nextStartLine` | entier (int32), accepte null | non |  |
 | `content` | chaîne | oui |  |
 | `outline` | tableau de [`OutlineItem`](#schema-outlineitem), accepte null | non |  |
+| `attachment` | [`AttachmentInfo`](#schema-attachmentinfo), accepte null | non |  |
+| `downloadLink` | [`AttachmentDownloadLink`](#schema-attachmentdownloadlink), accepte null | non |  |
 
 ### `DocumentSummary` {#schema-documentsummary}
 
@@ -1459,6 +1697,8 @@ Une référence : une entité (par clé) ou un document (par identifiant ou chem
 | `storage` | chaîne, accepte null | non |  |
 | `citation` | chaîne, accepte null | non |  |
 | `alsoFoundIn` | tableau de [`DuplicateLocation`](#schema-duplicatelocation) | non |  |
+| `attachment` | [`AttachmentInfo`](#schema-attachmentinfo), accepte null | non |  |
+| `attachments` | tableau de [`AttachmentReference`](#schema-attachmentreference) | non |  |
 
 ### `SearchedProject` {#schema-searchedproject}
 

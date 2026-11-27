@@ -993,6 +993,51 @@ Les objets JSON des requêtes et des réponses de cette page. Les noms des propr
 | `uiLanguage` | chaîne, accepte null | non |  |
 | `consentMessageId` | entier (int64), accepte null | non |  |
 
+### `AttachmentAnchorInfo` {#schema-attachmentanchorinfo}
+
+| Propriété | Type | Obligatoire | Description |
+|---|---|---|---|
+| `kind` | chaîne | oui |  |
+| `number` | entier (int32) | oui |  |
+| `name` | chaîne, accepte null | oui |  |
+| `label` | chaîne | oui |  |
+| `fragment` | chaîne | oui |  |
+
+### `AttachmentInfo` {#schema-attachmentinfo}
+
+| Propriété | Type | Obligatoire | Description |
+|---|---|---|---|
+| `documentId` | entier (int64) | oui |  |
+| `projectId` | chaîne | oui |  |
+| `source` | chaîne | oui |  |
+| `path` | chaîne | oui |  |
+| `fileName` | chaîne | oui |  |
+| `format` | chaîne | oui |  |
+| `type` | chaîne | oui |  |
+| `mediaType` | chaîne | oui |  |
+| `sizeBytes` | entier (int64) | non |  |
+| `title` | chaîne, accepte null | non |  |
+| `parts` | entier (int32), accepte null | non |  |
+| `partKind` | chaîne, accepte null | non |  |
+| `width` | entier (int32), accepte null | non |  |
+| `height` | entier (int32), accepte null | non |  |
+| `anchor` | [`AttachmentAnchorInfo`](#schema-attachmentanchorinfo), accepte null | non |  |
+| `previewable` | booléen | non |  |
+| `downloadUrl` | chaîne | non |  |
+| `previewUrl` | chaîne, accepte null | non |  |
+
+### `AttachmentReference` {#schema-attachmentreference}
+
+| Propriété | Type | Obligatoire | Description |
+|---|---|---|---|
+| `kind` | chaîne | oui |  |
+| `path` | chaîne | oui |  |
+| `text` | chaîne, accepte null | non |  |
+| `title` | chaîne, accepte null | non |  |
+| `line` | entier (int32) | non |  |
+| `fragment` | chaîne, accepte null | non |  |
+| `attachment` | [`AttachmentInfo`](#schema-attachmentinfo), accepte null | non |  |
+
 ### `ChatAttribution` {#schema-chatattribution}
 
 | Propriété | Type | Obligatoire | Description |
@@ -1104,6 +1149,8 @@ Les objets JSON des requêtes et des réponses de cette page. Les noms des propr
 | `estimatedTokens` | entier (int32) | non |  |
 | `truncated` | booléen | non |  |
 | `redacted` | booléen | non |  |
+| `attachment` | [`AttachmentInfo`](#schema-attachmentinfo), accepte null | non |  |
+| `attachments` | tableau de [`AttachmentReference`](#schema-attachmentreference) | non |  |
 | `citation` | chaîne | non |  |
 
 ### `ChatFeedbackRequest` {#schema-chatfeedbackrequest}

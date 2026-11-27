@@ -190,9 +190,11 @@ public sealed class MarkdownAnalyzer : IContentAnalyzer
         {
             foreach (var link in document.Descendants<LinkInline>())
             {
-                if (link.IsImage) continue;
                 var line = StartLine(link);
-                var resolution = MarkdownLinkResolver.Resolve(file.RelativePath, link.Url, out var path, out var anchor);
+                var resolution = MarkdownLinkResolver.Resolve(file.RelativePath, link.Url, allowAttachments: true, out var path, out var anchor);
+                var attachment = resolution == LinkResolution.Resolved ? ContextIndex.Core.Indexing.AttachmentFormats.ForPath(path) : null;
+                // Images are references to image attachments only (other image targets, e.g. SVG diagrams, stay unlinked as before).
+                if (link.IsImage && attachment is not { IsImage: true }) continue;
                 if (resolution == LinkResolution.EscapesRoot)
                 {
                     analysis.Diagnostics.Add(new AnalysisDiagnostic(DiagnosticSeverity.Info,
@@ -200,6 +202,23 @@ public sealed class MarkdownAnalyzer : IContentAnalyzer
                     continue;
                 }
                 if (resolution != LinkResolution.Resolved) continue;
+                if (attachment is not null)
+                {
+                    // An image shown in the text (embeds, its alt text and title) or a linked file (links_to): the reference edge to the attachment.
+                    var text = MarkdownInlines.ToText(link).Replace('\n', ' ').Trim();
+                    analysis.Relations.Add(new ExtractedRelation
+                    {
+                        FromKey = context.DocumentKey,
+                        ToKey = EntityKey.Attachment(context.SourceName, path),
+                        Kind = link.IsImage ? RelationKinds.Embeds : RelationKinds.LinksTo,
+                        Certainty = context.FactCertainty,
+                        Line = line,
+                        Description = text.Length > 0 ? text : null,
+                        Properties = AnalysisFactory.Props(("text", text), ("title", string.IsNullOrWhiteSpace(link.Title) ? null : link.Title.Trim()),
+                            ("anchor", anchor), ("path", path), ("attachment", "true")),
+                    });
+                    continue;
+                }
                 var target = EntityKey.Document(context.SourceName, path);
                 if (string.Equals(target, context.DocumentKey, StringComparison.Ordinal)) continue;
                 var linkText = MarkdownInlines.ToText(link).Replace('\n', ' ').Trim();

@@ -22,7 +22,8 @@ internal enum LinkResolution
 /// protocol-relative links (<c>//host</c>) and anchor-only links (<c>#section</c>) are ignored.</item>
 /// <item>Links starting with <c>/</c> are resolved against the source folder root (the convention of most static site generators).</item>
 /// <item><c>#anchor</c> and <c>?query</c> are stripped, percent-encoding is decoded and <c>\</c> is treated as <c>/</c>.</item>
-/// <item>Only targets with a linkable extension (<see cref="LinkableExtensions"/>) are resolved.</item>
+/// <item>Only targets with a linkable extension (<see cref="LinkableExtensions"/>) are resolved, and with <c>allowAttachments</c> also attachments
+/// (PDF, Office files, images: <see cref="ContextIndex.Core.Indexing.AttachmentFormats"/>).</item>
 /// </list>
 /// </remarks>
 internal static partial class MarkdownLinkResolver
@@ -33,7 +34,10 @@ internal static partial class MarkdownLinkResolver
     [GeneratedRegex(@"^[A-Za-z][A-Za-z0-9+.\-]*:", RegexOptions.CultureInvariant)]
     private static partial Regex SchemeRegex();
 
-    public static LinkResolution Resolve(string currentRelativePath, string? url, out string resolvedPath, out string? anchor)
+    public static LinkResolution Resolve(string currentRelativePath, string? url, out string resolvedPath, out string? anchor) =>
+        Resolve(currentRelativePath, url, allowAttachments: false, out resolvedPath, out anchor);
+
+    public static LinkResolution Resolve(string currentRelativePath, string? url, bool allowAttachments, out string resolvedPath, out string? anchor)
     {
         resolvedPath = "";
         anchor = null;
@@ -55,7 +59,9 @@ internal static partial class MarkdownLinkResolver
         if (query >= 0) target = target[..query];
         target = Decode(target).Replace('\\', '/').Trim();
         if (target.Length == 0) return LinkResolution.Ignored;
-        if (!LinkableExtensions.Contains(System.IO.Path.GetExtension(target))) return LinkResolution.Ignored;
+        var extension = System.IO.Path.GetExtension(target);
+        if (!LinkableExtensions.Contains(extension) && !(allowAttachments && ContextIndex.Core.Indexing.AttachmentFormats.ForPath(extension) is not null))
+            return LinkResolution.Ignored;
 
         var segments = new List<string>();
         if (target[0] != '/')

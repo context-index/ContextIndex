@@ -126,6 +126,13 @@ public sealed class SettingsStore(IServiceScopeFactory scopeFactory) : ISettings
         Check(s.MaxRetryAttempts is >= 1 and <= 10, nameof(s.MaxRetryAttempts), ServiceMessages.SettingsRetryRange);
         Check(Core.Indexing.FileSizeLimits.IsValidKb(s.MaxFileSizeKb), nameof(s.MaxFileSizeKb), ServiceMessages.MaxFileSizeRange);
         Range(s.EmbeddingMaxChunksPerFile, 0, 10_000_000, nameof(s.EmbeddingMaxChunksPerFile));
+        Range(s.AttachmentPdfMaxMb, AttachmentFormats.MinMb, AttachmentFormats.MaxMbCeiling, nameof(s.AttachmentPdfMaxMb));
+        Range(s.AttachmentWordMaxMb, AttachmentFormats.MinMb, AttachmentFormats.MaxMbCeiling, nameof(s.AttachmentWordMaxMb));
+        Range(s.AttachmentPowerPointMaxMb, AttachmentFormats.MinMb, AttachmentFormats.MaxMbCeiling, nameof(s.AttachmentPowerPointMaxMb));
+        Range(s.AttachmentExcelMaxMb, AttachmentFormats.MinMb, AttachmentFormats.MaxMbCeiling, nameof(s.AttachmentExcelMaxMb));
+        Range(s.AttachmentImageMaxMb, AttachmentFormats.MinMb, AttachmentFormats.MaxMbCeiling, nameof(s.AttachmentImageMaxMb));
+        Range(s.AttachmentTimeoutSeconds, AttachmentFormats.MinTimeoutSeconds, AttachmentFormats.MaxTimeoutSeconds, nameof(s.AttachmentTimeoutSeconds));
+        Range(s.AttachmentLinkMinutes, AttachmentFormats.MinLinkMinutes, AttachmentFormats.MaxLinkMinutes, nameof(s.AttachmentLinkMinutes));
         Check(s.ChunkTargetCharacters is >= 200 and <= 8000, nameof(s.ChunkTargetCharacters), ServiceMessages.SettingsChunkTargetRange);
         Check(s.ChunkMaxCharacters >= s.ChunkTargetCharacters && s.ChunkMaxCharacters <= 16000, nameof(s.ChunkMaxCharacters), ServiceMessages.SettingsChunkMaxRange);
         Check(s.SearchMaxPageSize is >= 1 and <= 50, nameof(s.SearchMaxPageSize), ServiceMessages.SettingsPageSizeRange);
