@@ -91,7 +91,7 @@ versteckte Ordner, `node_modules`, `bin`, `obj`, `build` und ähnliche überspri
 | Ein echter Anteil von beidem oder keines von beidem | `mixed` |
 | Ein Remote-Spiegel (`remote=`) | `mixed` |
 
-Sie meldet ihre Wahl auf der Standardfehlerausgabe, zum Beispiel <span class="ci-msg">note: Folder 'src': kind=code (412 code files, 9
+Die CLI meldet ihre Wahl auf der Standardfehlerausgabe, zum Beispiel <span class="ci-msg">note: Folder 'src': kind=code (412 code files, 9
 documentation files; add ;kind=... to choose).</span> Ein Ordner, der auf diesem Rechner nicht gelesen werden kann (zum Beispiel ein Serverpfad im Remote-Modus),
 benötigt `kind=`: <span class="ci-msg">error: Folder 'docs': '/srv/docs' cannot be read here to choose its kind; add ;kind=code,
 ;kind=documentation or ;kind=mixed.</span>

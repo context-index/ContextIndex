@@ -82,7 +82,7 @@ con un database **vuoto** nella nuova destinazione: utenti, impostazioni e proge
 2. <span class="ci-ui">Usa invece PostgreSQL</span> apre il modulo PostgreSQL. Viene mostrato solo se questa build include il
    provider PostgreSQL.
 
-Con SQLite non devi fare nulla nel passaggio 1: prosegui con [l'amministratore](#step-2--administrator).
+Con SQLite non devi fare nulla per il database: prosegui con [l'amministratore](#step-1--administrator).
 
 :::note[Usa SQLite (predefinito)]
 
@@ -231,7 +231,7 @@ Quando tutti i controlli hanno esito positivo, <span class="ci-ui">Verifica e us
 4. dopo il riavvio, le migrazioni creano il database di gestione (con il nome indicato nel campo 5) e le sue tabelle, e la connessione viene salvata
    in **Amministrazione → Connessioni ai database**, così puoi creare i database dei progetti senza inserire nuovamente i dati del server.
 
-La pagina di configurazione si apre quindi di nuovo con PostgreSQL come database corrente: prosegui con [l'amministratore](#step-2--administrator).
+La pagina di configurazione si apre quindi di nuovo con PostgreSQL come database corrente: prosegui con [l'amministratore](#step-1--administrator).
 
 :::note[Se la pagina non prosegue]
 
@@ -259,7 +259,7 @@ passaggio è quindi di sola lettura:
 Per usare un altro database, modifica la configurazione e riavvia ContextIndex. È la configurazione abituale per Docker Compose e per
 le distribuzioni gestite, in cui il database fa parte della distribuzione.
 
-## Passaggio 2 · Amministratore {#step-2--administrator}
+## Passaggio 1 · Amministratore {#step-1--administrator}
 
 <Screenshot
   name="setup/administrator"
@@ -285,7 +285,8 @@ Altre due parti del modulo non sono contrassegnate nell'immagine sopra:
 
 - <span class="ci-ui">Token di configurazione</span> (obbligatorio): <span class="ci-ui">Il token di configurazione dalla console o dal log del server (vedi «Token di configurazione» sopra).</span> Formato `XXXXX-XXXXX-XXXXX-XXXXX`.
 - <span class="ci-ui">Statistiche d'uso anonime</span>: <span class="ci-ui">Condividi statistiche d'uso anonime</span> e
-  <span class="ci-ui">Includi l'uso delle funzionalità</span>, entrambe preselezionate (<span class="ci-ui">Consigliato.</span>), con una spiegazione e
+  <span class="ci-ui">Includi l'uso delle funzionalità</span>, entrambe preselezionate (<span class="ci-ui">Consigliato. Puoi modificarlo in qualsiasi momento in Amministrazione → Statistiche d'uso.</span>
+  e <span class="ci-ui">Consigliato. Conta quali pagine e funzionalità vengono usate; nessun clic e nessun contenuto. Vale solo se le statistiche d'uso sono condivise.</span>), con una spiegazione e
   <span class="ci-ui">Anteprima del prossimo rapporto</span>, che apre in una nuova scheda il rapporto effettivo che verrebbe inviato (<span class="ci-ui">Prossimo rapporto (anteprima)</span>, `/account/setup/usage-statistics`). Puoi modificare entrambe in seguito in Amministrazione → Statistiche d'uso
   ([Statistiche d'uso anonime](../administration/usage-statistics)).
 

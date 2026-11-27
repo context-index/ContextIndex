@@ -152,11 +152,11 @@ gruppiert nach Art, mit den Pfaden, Zyklen und einem Hinweis zur Vollständigkei
 
 ## Datenbanken und Speicherung {#databases-and-storage}
 
-**Verwaltungsdatenbank.** Eine pro Installation. Sie enthält Benutzer, Rollen, Berechtigungen, API-Schlüssel, OAuth-Clients, Einstellungen, die Projekte und
+**Verwaltungsdatenbank.** Eine pro Installation; sie enthält Benutzer, Rollen, Berechtigungen, API-Schlüssel, OAuth-Clients, Einstellungen, die Projekte und
 ihre Ordner, Indizierungsläufe, Benachrichtigungen, Überwachung und das Audit-Protokoll. SQLite (`contextindex.db` im Datenverzeichnis) oder eine
 PostgreSQL-Datenbank. Die Auswahl erfolgt bei der [Ersteinrichtung](./first-run-setup).
 
-**Wissensdatenbank** (Projektdatenbank). Eine pro Projekt. Sie enthält die Dokumente, Chunks, Vektoren, Entitäten und
+**Wissensdatenbank** (Projektdatenbank). Eine pro Projekt; sie enthält die Dokumente, Chunks, Vektoren, Entitäten und
 Beziehungen des Projekts. SQLite-Dateien im Datenverzeichnis (`projects/<project-id>-<hash>.db`) oder PostgreSQL-Datenbanken auf dem konfigurierten Server
 (`ci_<project-id>_<hash>`). Jedes Projekt kann einen anderen Anbieter verwenden; die Suche funktioniert über alle hinweg.
 
@@ -207,7 +207,7 @@ Identitätsanbieters.
 
 ## KI {#ai}
 
-**MCP (Model Context Protocol).** Die Standardschnittstelle, über die Coding-Agenten Tools aufrufen. ContextIndex bietet 15 schreibgeschützte Tools,
+**MCP (Model Context Protocol).** Die Standardschnittstelle, über die Coding-Agenten Tools aufrufen. ContextIndex bietet 16 schreibgeschützte Tools,
 lokal über **stdio** (`contextindex mcp`, vom Agenten gestartet) und remote über **Streamable HTTP** unter `/mcp` (API-Schlüssel oder OAuth).
 
 **KI-Chat.** Optional, standardmässig ausgeschaltet. Ein lokales Sprachmodell beantwortet Fragen zu deinen Projekten anhand der Belege, die

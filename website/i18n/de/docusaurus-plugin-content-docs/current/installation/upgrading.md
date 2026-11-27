@@ -64,7 +64,7 @@ wird nie verändert.
 
 ### Wissensschema-Version 4: schnellere Suchen in grossen Projekten {#knowledge-schema-version-4}
 
-Version 4 des Wissensschemas ist aktuell. Sie legt in jeder Projektdatenbank (und in den gemeinsamen Wissenstabellen der
+Version 4 des Wissensschemas ist aktuell; sie legt in jeder Projektdatenbank (und in den gemeinsamen Wissenstabellen der
 Verwaltungsdatenbank) Indizes an, die grosse Projekte für schnelle Suchen brauchen:
 
 - `ix_kn_entities_name_rank` (SQLite und PostgreSQL): Entitätssuchen nach Namen (`find_entities`, die Entitätssuche von API, CLI und
@@ -85,7 +85,7 @@ langsamer.
 ### Wissensschema-Version 3: schnellere Projektstatistiken {#knowledge-schema-version-3}
 
 Version 3 des Wissensschemas legt in jeder Projektdatenbank (und in den gemeinsamen Wissenstabellen der
-Verwaltungsdatenbank) zwei Indizes an, aus denen die Projektstatistiken (Dokumente je Art mit ihrer Größe, Beziehungen je Gewissheit)
+Verwaltungsdatenbank) zwei Indizes an, aus denen die Projektstatistiken (Dokumente je Art mit ihrer Grösse, Beziehungen je Gewissheit)
 gelesen werden statt aus den Tabellenzeilen: Bei einem Projekt mit einer Million Beziehungen warten die Seite *Indizierung*, die
 Übersicht und die Projektlisten nicht mehr Dutzende Sekunden auf diese Zahlen.
 

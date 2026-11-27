@@ -1,6 +1,6 @@
 ---
 title: MCP remoto por HTTP
-description: O endpoint /mcp do anfitrião web - chaves de API, o servidor de autorização OAuth 2.1 integrado com descoberta, PKCE, consentimento e registo dinâmico de clientes, limites de pedidos, análise, configuração e todos os erros.
+description: O endpoint /mcp do anfitrião web – chaves de API, o servidor de autorização OAuth 2.1 integrado com descoberta, PKCE, consentimento e registo dinâmico de clientes, limites de pedidos, análise, configuração e todos os erros.
 ---
 
 Um anfitrião web do ContextIndex em execução disponibiliza MCP por **Streamable HTTP** em `/mcp`, para agentes noutras máquinas, em contentores ou para uma
@@ -29,8 +29,8 @@ O URL base é `ContextIndex:PublicBaseUrl` quando está definido; caso contrári
 | **Token de acesso OAuth** | `Authorization: Bearer <token>` | O acesso de leitura do utilizador com sessão iniciada, após consentimento |
 | Sessão do navegador | O cookie de sessão da interface web | O acesso de leitura do utilizador (útil apenas para ferramentas baseadas no navegador com a mesma origem) |
 
-Todas estas credenciais dão acesso **só de leitura** em `/mcp`: as ferramentas integradas apenas leem e as chaves de API e os tokens OAuth nunca conferem direitos de administrador ou de gestor,
-mesmo quando pertencem a um administrador. As alterações de permissões (concessões, funções, uma conta desativada) produzem efeito no prazo de 20
+Todas estas credenciais dão acesso **só de leitura** em `/mcp`: as ferramentas integradas apenas leem e as chaves de API e os tokens OAuth nunca conferem direitos de administrador nem o direito de gerir um
+projeto (uma concessão de permissão para Gerir), mesmo quando pertencem a um administrador. As alterações de permissões (concessões, funções, uma conta desativada) produzem efeito no prazo de 20
 segundos.
 
 A única exceção é o âmbito `mcp:write` (uma definição da chave de API ou um âmbito OAuth que o utilizador aceita): permite que as

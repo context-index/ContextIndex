@@ -1,6 +1,6 @@
 ---
 title: HTTP üzerinden uzak MCP
-description: Web sunucusunun /mcp uç noktası - API anahtarları, keşif, PKCE, onay ve dinamik istemci kaydı sunan gömülü OAuth 2.1 yetkilendirme sunucusu, hız sınırları, analiz, yapılandırma ve tüm hatalar.
+description: Web sunucusunun /mcp uç noktası – API anahtarları, keşif, PKCE, onay ve dinamik istemci kaydı sunan gömülü OAuth 2.1 yetkilendirme sunucusu, hız sınırları, analiz, yapılandırma ve tüm hatalar.
 ---
 
 Çalışan bir ContextIndex web sunucusu, diğer makinelerdeki veya kapsayıcılardaki ajanlar ya da tüm bir ekip için `/mcp` adresinde

@@ -229,7 +229,8 @@ Arapça arayüz, İngilizceden sözcük sözcük çevrilmiş gibi değil, Arapç
 3. Metni bileşende `L["Key"]` veya `L["Key", argument]` aracılığıyla kullanın (`@inject IStringLocalizer<SharedResource> L`). İşaretlemeye asla
    İngilizce metin yazmayın: `LocalizationTests` bu durumda başarısız olur (ürün ve protokol adları kısa bir izin listesindedir). `TranslationStyleTests`,
    bir çeviride İngilizce düz metin kaldığında, bir dilde hitap biçimleri karıştığında veya İspanyolca, Yunanca ya da Arapçada dile özgü
-   soru işaretleri eksik olduğunda (Arapçada ayrıca virgül ve noktalı virgül) başarısız olur.
+   soru işaretleri eksik olduğunda (Arapçada ayrıca virgül ve noktalı virgül) ya da Arapça "الكود" yerine "شيفرة" kullandığında başarısız olur
+   (bkz. [Arapça üslup](#arabic-style)).
 4. Kaynak denetimlerini çalıştırın:
 
    ```bash

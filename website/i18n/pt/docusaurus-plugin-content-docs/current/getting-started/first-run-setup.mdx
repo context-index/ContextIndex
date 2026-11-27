@@ -82,7 +82,7 @@ com uma base de dados **vazia** nesse destino: os utilizadores, as definições 
 2. <span class="ci-ui">Usar PostgreSQL em alternativa</span> abre o formulário do PostgreSQL. Só é apresentado quando esta compilação inclui o
    fornecedor PostgreSQL.
 
-Com SQLite, não há nada a fazer no passo 1: prossiga para [o administrador](#step-2--administrator).
+Com SQLite, não há nada a fazer quanto à base de dados: prossiga para [o administrador](#step-1--administrator).
 
 :::note[Usar SQLite (predefinido)]
 
@@ -231,7 +231,7 @@ Quando todas as verificações passam, <span class="ci-ui">Testar e usar Postgre
 4. após o reinício, as migrações criam a base de dados de gestão (com o nome indicado no campo 5) e as respetivas tabelas, e a ligação é guardada
    em **Administração → Ligações de base de dados**, para que as bases de dados de projetos possam ser criadas sem voltar a introduzir o servidor.
 
-Depois, a página de configuração abre novamente com PostgreSQL como base de dados atual: prossiga para [o administrador](#step-2--administrator).
+Depois, a página de configuração abre novamente com PostgreSQL como base de dados atual: prossiga para [o administrador](#step-1--administrator).
 
 :::note[Se a página não continuar]
 
@@ -259,7 +259,7 @@ passo passa então a ser só de leitura:
 Para utilizar outra base de dados, altere a configuração e reinicie o ContextIndex. Esta é a configuração habitual para Docker Compose e para
 implementações geridas, nas quais a base de dados faz parte da implementação.
 
-## Passo 2 · Administrador {#step-2--administrator}
+## Passo 1 · Administrador {#step-1--administrator}
 
 <Screenshot
   name="setup/administrator"
@@ -285,7 +285,9 @@ Há mais duas partes do formulário que não estão assinaladas na imagem acima:
 
 - <span class="ci-ui">Token de configuração</span> (obrigatório): <span class="ci-ui">O token de configuração da consola ou do registo do servidor (ver «Token de configuração» acima).</span> Formato `XXXXX-XXXXX-XXXXX-XXXXX`.
 - <span class="ci-ui">Estatísticas de utilização anónimas</span>: <span class="ci-ui">Partilhar estatísticas de utilização anónimas</span> e
-  <span class="ci-ui">Incluir a utilização de funcionalidades</span>, ambas pré-selecionadas (<span class="ci-ui">Recomendado</span>), com uma explicação e
+  <span class="ci-ui">Incluir a utilização de funcionalidades</span>, ambas pré-selecionadas (<span class="ci-ui">Recomendado. Pode alterar isto a qualquer momento em Administração → Estatísticas de utilização.</span>
+  e <span class="ci-ui">Recomendado. Conta que páginas e funcionalidades são utilizadas; sem cliques nem conteúdo. Só se aplica se as
+  estatísticas de utilização forem partilhadas.</span>), com uma explicação e
   <span class="ci-ui">Pré-visualizar o próximo relatório</span>, que abre o relatório real que seria enviado (<span class="ci-ui">Próximo relatório (pré-visualização)</span>, `/account/setup/usage-statistics`) num novo separador. Ambas podem ser alteradas mais tarde em Administração → Estatísticas de utilização
   ([Estatísticas de utilização anónimas](../administration/usage-statistics)).
 

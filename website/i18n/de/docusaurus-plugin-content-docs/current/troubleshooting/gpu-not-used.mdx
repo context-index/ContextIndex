@@ -13,7 +13,8 @@ langsamer. Diese Seite erklärt jeden Grund und was du dagegen tun kannst.
 :::info[Nur der KI-Chat verwendet die GPU]
 
 Indizierung, Suche und die Embeddings für die semantische Suche laufen in den Release-Archiven und im Container-Image auf der CPU. GPU-Embeddings
-(DirectML) gibt es nur in Windows-Builds, die mit `-p:ContextIndexDirectML=true` erstellt wurden; siehe [Embeddings auf der GPU](#embeddings-on-the-gpu).
+(DirectML) gibt es in den Windows-Builds: in den Windows-Release-Archiven und in jedem Build aus dem Quellcode unter Windows (ausser er
+wurde mit `-p:ContextIndexDirectML=false` erstellt); siehe [Embeddings auf der GPU](#embeddings-on-the-gpu).
 
 :::
 
@@ -195,7 +196,9 @@ Unter [Modelle & Embeddings → Hardware](../user-guide/models-and-embeddings#ha
 Unter Windows 10 ist das DirectML des Systems zu alt (1.14.0 oder neuer ist erforderlich): Installiere das DirectML-Redistributable von Microsoft über den Tab Hardware ([DirectML unter Windows 10](../user-guide/models-and-embeddings#directml-on-windows-10)) oder aktualisiere auf das aktuelle Windows 11. Modelle mit halber Genauigkeit (fp16) laufen nie auf einer integrierten GPU (Risiko eines GPU-Resets); int8-Modelle können das.
 
 Wenn DirectML nicht verwendet werden kann, zeigt der Embedding-Status `CPU (… threads); GPU unavailable: …` mit dem Grund an, zum Beispiel
-`DirectML is only available on Windows` oder `this build does not include DirectML (build with -p:ContextIndexDirectML=true)`.
+`DirectML is only available on Windows` oder `this build does not include DirectML (it was built with -p:ContextIndexDirectML=false)`.
+Der Tab Hardware führt die GPUs des Rechners auch in einem solchen Build auf, jede mit dem Grund, warum sie nicht für Embeddings verwendet
+werden kann.
 
 ### Das Embedding-Modell hat die GPU einem Chat-Modell überlassen {#embeddings-and-chat-share-a-gpu}
 
