@@ -100,6 +100,16 @@ public static class CloudEndpoints
             .WithSummary("Link this installation again with a licence key and the e-mail used at checkout, and install the account's licences.")
             .Produces<CloudPurchaseResult>();
 
+        cloud.MapGet("/subscriptions", async (HttpContext http, CloudService service) =>
+                Results.Ok(await service.GetSubscriptionsAsync(await http.GetAccessScopeAsync(), http.RequestAborted)))
+            .WithSummary("The paid subscriptions of this server: the licence with its grace period, the free device moves left and the refund window and state.")
+            .Produces<CloudSubscriptions>();
+        cloud.MapPost("/licenses/{pluginId}/refund", async (HttpContext http, CloudService service, string pluginId, CloudRefundRequest request) =>
+                Results.Ok(await service.RequestRefundAsync(await http.GetAccessScopeAsync(), pluginId, request, http.RequestAborted)))
+            .Audited("cloud.refund.requested")
+            .WithSummary("Request a refund of the plugin's subscription (voluntary window of 3 days after the first payment; every request is reviewed).")
+            .WithDescription("Normally the request is pending review and the plugin keeps working until the licence is revoked; with automatic refunds on, a request inside the window is refunded at once and the licence is removed.")
+            .Produces<CloudSubscriptions>();
         cloud.MapPost("/licenses/sync", async (HttpContext http, CloudService service) =>
                 Results.Ok(await service.SyncLicensesAsync(await http.GetAccessScopeAsync(), http.RequestAborted)))
             .Audited("cloud.licenses-synced")
@@ -129,6 +139,8 @@ public static class CloudEndpoints
         ]);
         Documentation.ApiRequestExamples.Register(typeof(CloudRecoverRequest),
             [new("recover", "Licence key and the e-mail used at checkout", new CloudRecoverRequest("CIK-0123-4567-89AB", "admin@example.org"))]);
+        Documentation.ApiRequestExamples.Register(typeof(CloudRefundRequest),
+            [new("reason", "With a reason for the reviewer", new CloudRefundRequest("The plugin does not support our GPU."))]);
         Documentation.ApiRequestExamples.Register(typeof(CloudTrialRequest),
         [
             new("linked", "This installation is linked to an account", new CloudTrialRequest()),

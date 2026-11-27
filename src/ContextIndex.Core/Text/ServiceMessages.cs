@@ -603,6 +603,9 @@ public static class ServiceMessages
     public const string CloudPurchaseExpired = "The checkout ended without a payment; start the purchase again.";
     public const string CloudLicenceKeyRequired = "Enter the licence key and the e-mail used at checkout.";
     public const string CloudLicenceKeyUnknown = "No licence matches this key and e-mail address.";
+    public const string CloudRefundNotPaid = "{0} has no paid ContextIndex Cloud licence on this server to refund.";
+    public const string CloudRefundUnavailable = "No refund is available for this subscription.";
+    public const string CloudRefundAlreadyRequested = "A refund was already requested for this subscription; the answer comes by e-mail.";
 
     /// <summary>Formats a template with invariant culture (the English text that services throw).</summary>
     public static string Format(string template, params object?[] arguments) => string.Format(CultureInfo.InvariantCulture, template, arguments);

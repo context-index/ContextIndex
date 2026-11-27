@@ -6906,4 +6906,23 @@
   <data name="Svc_CloudPurchaseExpired" xml:space="preserve"><value>The checkout ended without a payment; start the purchase again.</value></data>
   <data name="Svc_CloudLicenceKeyRequired" xml:space="preserve"><value>Enter the licence key and the e-mail used at checkout.</value></data>
   <data name="Svc_CloudLicenceKeyUnknown" xml:space="preserve"><value>No licence matches this key and e-mail address.</value></data>
+  <data name="CloudSubscriptionsTitle" xml:space="preserve"><value>Subscriptions</value></data>
+  <data name="CloudSubscriptionsHint" xml:space="preserve"><value>The paid licences of this server. A licence keeps working for {0} days of grace after its end while the renewal is fetched. Refunds are a goodwill offer within {1} days of the first payment.</value></data>
+  <data name="CloudSubscriptionSeats" xml:space="preserve"><value>{0} device seat(s)</value></data>
+  <data name="CloudSubscriptionUserSeats" xml:space="preserve"><value>{0} user seat(s)</value></data>
+  <data name="CloudSubscriptionUntil" xml:space="preserve"><value>Valid until {0}, with grace until {1}</value></data>
+  <data name="CloudSubscriptionInGrace" xml:space="preserve"><value>Grace period until {0}: the renewal has not arrived yet</value></data>
+  <data name="CloudFreeMoves" xml:space="preserve"><value>This device can be moved {0} more time(s) for free (period ends {1}).</value></data>
+  <data name="CloudRefund" xml:space="preserve"><value>Request a refund</value></data>
+  <data name="CloudRefundTitle" xml:space="preserve"><value>Request a refund for {0}</value></data>
+  <data name="CloudRefundText" xml:space="preserve"><value>Refunds are a goodwill offer within {0} days of the first payment: you waived the statutory withdrawal right at checkout. Every request is reviewed and answered by e-mail. The plugin keeps working until the licence is revoked.</value></data>
+  <data name="CloudRefundWindow" xml:space="preserve"><value>Refund window until {0}</value></data>
+  <data name="CloudRefundReason" xml:space="preserve"><value>Reason (optional)</value></data>
+  <data name="CloudRefundPending" xml:space="preserve"><value>Refund requested on {0}: being reviewed</value></data>
+  <data name="CloudRefundRefunded" xml:space="preserve"><value>Refunded on {0}</value></data>
+  <data name="CloudRefundSentToast" xml:space="preserve"><value>Your refund request is being reviewed; we answer by e-mail.</value></data>
+  <data name="CloudRefundDoneToast" xml:space="preserve"><value>Refunded; the licence of {0} was removed.</value></data>
+  <data name="Svc_CloudRefundNotPaid" xml:space="preserve"><value>{0} has no paid ContextIndex Cloud licence on this server to refund.</value></data>
+  <data name="Svc_CloudRefundUnavailable" xml:space="preserve"><value>No refund is available for this subscription.</value></data>
+  <data name="Svc_CloudRefundAlreadyRequested" xml:space="preserve"><value>A refund was already requested for this subscription; the answer comes by e-mail.</value></data>
 </root>

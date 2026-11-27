@@ -166,3 +166,21 @@ public sealed record CloudSeatChoice(string PluginId, string SubscriptionId, IRe
 
 /// <summary>What one maintenance pass of the background service did.</summary>
 public sealed record CloudMaintenance(int FreeRenewed, int FreeFailed, bool LicensesSynced, bool StatusRefreshed);
+
+/// <summary>A paid subscription of this server (a ContextIndex Cloud licence that is not Personal or a trial).</summary>
+/// <param name="GraceEndsAt">The licence keeps working until then while the renewal is fetched (expiry + grace days).</param>
+/// <param name="TransfersRemaining">Free device moves of this device's seat left in the current period, as the cloud last reported (null: not reported yet).</param>
+/// <param name="RefundWindowEndsAt">The end of the voluntary refund window (3 days after the first payment), when this server knows the first licence.</param>
+/// <param name="RefundAvailable">A refund can be requested (linked, none requested yet).</param>
+public sealed record CloudSubscriptionInfo(string PluginId, string? PluginName, string SubscriptionId, string LicenseId, string? Edition, int Seats, int? UserSeats,
+    DateTimeOffset? ExpiresAt, int GraceDays, DateTimeOffset? GraceEndsAt, bool InGrace, int? TransfersRemaining, DateTimeOffset? TransfersPeriodEndsAt,
+    DateTimeOffset? RefundWindowEndsAt, bool RefundAvailable, CloudRefundInfo? Refund);
+
+/// <summary>A refund request: <c>pending-review</c> (every refund is reviewed; the answer comes by e-mail) or <c>refunded</c>.</summary>
+public sealed record CloudRefundInfo(string RefundId, string Status, bool WithinWindow, DateTimeOffset? WindowEndsAt, DateTimeOffset RequestedAt, string RequestedBy);
+
+/// <summary>The paid subscriptions of this server with the refund window, the grace period and the free device moves.</summary>
+public sealed record CloudSubscriptions(IReadOnlyList<CloudSubscriptionInfo> Subscriptions, int RefundWindowDays, int GraceDays, int FreeMovesPerYear, string TransfersNote);
+
+/// <summary>Body of a refund request (the reason is optional and goes to the reviewer).</summary>
+public sealed record CloudRefundRequest(string? Reason = null);

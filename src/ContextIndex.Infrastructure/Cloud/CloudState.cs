@@ -82,6 +82,18 @@ public sealed record CloudCompletedPurchaseState
     public string? Licenses { get; init; }
 }
 
+/// <summary>A refund request of a subscription.</summary>
+public sealed record CloudRefundState
+{
+    public string RefundId { get; init; } = "";
+    public string PluginId { get; init; } = "";
+    public string Status { get; init; } = "pending-review";
+    public bool WithinWindow { get; init; }
+    public DateTimeOffset? WindowEndsAt { get; init; }
+    public DateTimeOffset RequestedAt { get; init; }
+    public string RequestedBy { get; init; } = "";
+}
+
 /// <summary>The cloud connection of this installation (ci_settings key <c>cloud.connection</c>). The instance token is encrypted with Data Protection.</summary>
 public sealed record CloudConnectionState
 {
@@ -105,6 +117,8 @@ public sealed record CloudConnectionState
     public Dictionary<string, CloudFreeLicenseState> FreeLicenses { get; init; } = new(StringComparer.Ordinal);
     public CloudPendingPurchaseState? PendingPurchase { get; init; }
     public CloudCompletedPurchaseState? CompletedPurchase { get; init; }
+    /// <summary>Refund requests per subscription id.</summary>
+    public Dictionary<string, CloudRefundState> Refunds { get; init; } = new(StringComparer.Ordinal);
 
     [JsonIgnore] public bool Linked => ProtectedToken is not null;
 }
