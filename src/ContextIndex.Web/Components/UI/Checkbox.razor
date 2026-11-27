@@ -1,6 +1,6 @@
 @* Labelled checkbox; Switch renders role="switch" (on/off settings that apply on save). *@
 <label class="ci-check @(Disabled ? "ci-check-disabled" : "") @Class" for="@InputId">
-    <input id="@InputId" type="checkbox" role="@(Switch ? "switch" : null)" checked="@Value" disabled="@Disabled"
+    <input id="@InputId" type="checkbox" role="@(Switch ? "switch" : null)" checked="@Shown" disabled="@Disabled"
            aria-describedby="@(string.IsNullOrEmpty(Description) ? null : InputId + "-desc")" @onchange="OnChange" @attributes="AdditionalAttributes" />
     <span class="ci-check-text">
         <span class="@(HideLabel ? "visually-hidden" : null)">@(LabelContent ?? (RenderFragment)(b => b.AddContent(0, Label)))</span>
@@ -28,9 +28,32 @@
 
     private string InputId => Id ?? generatedId;
 
+    /// <summary>
+    /// The value chosen by the user while its <see cref="ValueChanged"/> handler runs (null: none). A handler that saves asynchronously
+    /// re-renders its page during the save (busy) with the value still saved, which turned the box back until the save had ended (under
+    /// load long enough for a test to see "clicking did not change its state"); the chosen value is shown until the handler is done, then
+    /// the parameter again (the saved value, or the old one when the save failed or a confirmation was cancelled).
+    /// </summary>
+    private bool? pending;
+
+    private bool Shown => pending ?? Value;
+
     private async Task OnChange(ChangeEventArgs args)
     {
-        Value = args.Value is bool b ? b : string.Equals(args.Value?.ToString(), "true", StringComparison.OrdinalIgnoreCase);
-        await ValueChanged.InvokeAsync(Value);
+        var chosen = args.Value is bool b ? b : string.Equals(args.Value?.ToString(), "true", StringComparison.OrdinalIgnoreCase);
+        if (!ValueChanged.HasDelegate)
+        {
+            Value = chosen;
+            return;
+        }
+        pending = chosen;
+        try
+        {
+            await ValueChanged.InvokeAsync(chosen);
+        }
+        finally
+        {
+            pending = null;
+        }
     }
 }

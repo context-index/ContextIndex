@@ -11,7 +11,9 @@ namespace ContextIndex.Core.Indexing;
 /// processors</c>, at least one. CPU-heavy indexing work holds a <see cref="Permit"/> while it computes: embedding workers
 /// per text, parallel loops (<see cref="ParallelFor"/>) per item, an indexing run per changed file. Permits are never
 /// nested (a holder never waits for a second permit), so a budget of one thread cannot deadlock. Parallel loops run on
-/// dedicated below-normal-priority threads, never on the thread pool that serves requests and Blazor circuits. Configured by
+/// dedicated below-normal-priority threads, never on the thread pool that serves requests and Blazor circuits, and no thread-pool thread
+/// waits synchronously for a permit or a parallel loop (<see cref="AcquireAsync"/>, <see cref="ParallelForAsync"/>,
+/// <see cref="RunDedicatedAsync{T}"/>): on two processors the budget is one thread and the pool starts with two. Configured by
 /// the runtime setting <c>IndexingMaxCpuPercent</c> (Administration → Settings).
 /// </remarks>
 public static class IndexingCpuBudget
@@ -142,22 +144,173 @@ public static class IndexingCpuBudget
     }
 
     /// <summary>
-    /// Blocks the calling thread until an indexing thread slot is free. Only for dedicated worker threads (never thread-pool
-    /// threads that serve requests). Dispose the permit when the unit of work is done.
+    /// Blocks the calling thread until an indexing thread slot is free. Only for dedicated worker threads (<see cref="ParallelFor"/>,
+    /// <see cref="RunDedicatedAsync{T}"/>), never for thread-pool threads: a slot is handed to the oldest waiter, often an asynchronous
+    /// one that needs a pool thread to run and to release it again, so pool threads blocked here can starve the slot they wait for (two
+    /// processors: one slot, two pool threads). Dispose the permit when the unit of work is done.
     /// </summary>
     public static Permit Acquire(CancellationToken cancellationToken) => AcquireAsync(cancellationToken).AsTask().GetAwaiter().GetResult();
+
+    /// <summary>Asynchronous waiters for a slot (diagnostics, tests).</summary>
+    public static int Waiting
+    {
+        get { lock (Gate) return Waiters.Count; }
+    }
 
     /// <summary>
     /// Runs <paramref name="body"/> for 0..count-1 on dedicated below-normal-priority threads (at most <see cref="MaxThreads"/>),
     /// each item under a permit, so the parallel indexing work of all runs together stays within the budget. The calling
     /// thread only waits and holds no permit. Cancellation stops handing out items; the first failure is rethrown as itself.
     /// </summary>
+    /// <remarks>
+    /// For callers on dedicated threads (an analysis started with <see cref="RunDedicatedAsync{T}"/>, an embedding call). Asynchronous code
+    /// uses <see cref="ParallelForAsync"/>, which waits without a thread. A thread-pool caller waits on a task, so the pool adds a thread
+    /// meanwhile instead of starving.
+    /// </remarks>
     public static void ParallelFor(int count, Action<int> body, CancellationToken cancellationToken, string name = "ContextIndex indexing worker", int maxWorkers = int.MaxValue)
     {
         if (count <= 0) return;
-        var next = -1;
-        Exception? failure = null;
-        void Work()
+        var loop = new ParallelLoop(count, body, cancellationToken);
+        loop.Start(name, maxWorkers).GetAwaiter().GetResult();
+        loop.ThrowIfFailed();
+    }
+
+    /// <summary>
+    /// <see cref="ParallelFor"/> for asynchronous callers: the same dedicated workers and permits, but the caller awaits them and blocks no
+    /// thread (a thread-pool thread blocked for the length of a parallel loop is one fewer for web requests, MCP calls and the asynchronous
+    /// permit holders the loop waits for).
+    /// </summary>
+    public static async Task ParallelForAsync(int count, Action<int> body, CancellationToken cancellationToken, string name = "ContextIndex indexing worker",
+        int maxWorkers = int.MaxValue)
+    {
+        if (count <= 0) return;
+        var loop = new ParallelLoop(count, body, cancellationToken);
+        await loop.Start(name, maxWorkers).ConfigureAwait(false);
+        loop.ThrowIfFailed();
+    }
+
+    /// <summary>
+    /// Runs synchronous indexing work (a corpus analysis, an embedding call) on a dedicated background thread and completes the task when it
+    /// returns: the work may wait for permits (<see cref="Acquire"/>) and for its parallel loops without holding a thread-pool thread. The
+    /// work itself holds no permit (its parallel loops and per-text steps take them). Cancellation before the start cancels the task; an
+    /// <see cref="OperationCanceledException"/> after cancellation cancels it, any other failure is rethrown as itself.
+    /// </summary>
+    /// <remarks>
+    /// The threads are kept for <see cref="DedicatedIdleTimeout"/> and reused (one per concurrent call, never fewer than the calls that wait):
+    /// ONNX inference on a fresh thread per call measured about 100 ms more per 16 texts than on a warm thread, which made indexing on two
+    /// processors (one text at a time on this thread) about 15 % slower. They keep normal priority, like the pool threads that ran this work
+    /// before; the parallel loops and embedding workers run at background priority as before. The caller's execution context flows.
+    /// </remarks>
+    public static Task<T> RunDedicatedAsync<T>(Func<T> work, string name, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(work);
+        if (cancellationToken.IsCancellationRequested) return Task.FromCanceled<T>(cancellationToken);
+        var done = new TaskCompletionSource<T>(TaskCreationOptions.RunContinuationsAsynchronously);
+        var context = ExecutionContext.Capture();
+        void Run()
+        {
+            try
+            {
+                done.TrySetResult(work());
+            }
+            catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+            {
+                done.TrySetCanceled(cancellationToken);
+            }
+            catch (Exception ex)
+            {
+                done.TrySetException(ex);
+            }
+        }
+        DedicatedThreads.Post(context is null ? Run : () => ExecutionContext.Run(context, static state => ((Action)state!)(), (Action)Run), name);
+        return done.Task;
+    }
+
+    /// <summary>How long an idle dedicated thread (<see cref="RunDedicatedAsync{T}"/>) waits for the next call before it ends.</summary>
+    public static readonly TimeSpan DedicatedIdleTimeout = TimeSpan.FromSeconds(30);
+
+    /// <summary>Dedicated threads currently kept (busy or idle; diagnostics, tests).</summary>
+    public static int DedicatedThreadCount => DedicatedThreads.Count;
+
+    /// <summary>
+    /// Reusable dedicated threads: a call takes an idle thread or starts a new one, so a call never waits for another (they may block for as
+    /// long as their work waits for the budget); an idle thread ends after <see cref="DedicatedIdleTimeout"/>. Thread.Name is the name of the
+    /// call that started the thread.
+    /// </summary>
+    private static class DedicatedThreads
+    {
+        private static readonly System.Collections.Concurrent.ConcurrentQueue<Action> Work = new();
+        private static readonly SemaphoreSlim Signal = new(0);
+        private static int idle;
+        private static int count;
+
+        public static int Count => Volatile.Read(ref count);
+
+        /// <summary>Every item gets a thread of its own: an idle one that is claimed (and signalled) or a new one.</summary>
+        public static void Post(Action action, string name)
+        {
+            Work.Enqueue(action);
+            if (TryClaimIdle())
+            {
+                Signal.Release();
+                return;
+            }
+            Interlocked.Increment(ref count);
+            new Thread(Loop) { IsBackground = true, Name = name }.Start();
+        }
+
+        private static bool TryClaimIdle()
+        {
+            int current;
+            while ((current = Volatile.Read(ref idle)) > 0)
+                if (Interlocked.CompareExchange(ref idle, current - 1, current) == current) return true;
+            return false;
+        }
+
+        private static void Loop()
+        {
+            try
+            {
+                while (true)
+                {
+                    // One item per start or signal: an item never waits behind another one's (possibly long) work.
+                    if (Work.TryDequeue(out var action)) action();
+                    Interlocked.Increment(ref idle);
+                    if (Signal.Wait(DedicatedIdleTimeout)) continue;
+                    // Timed out: end, unless a call claimed this thread meanwhile (its signal is on the way).
+                    if (TryClaimIdle()) return;
+                    Signal.Wait();
+                }
+            }
+            finally
+            {
+                Interlocked.Decrement(ref count);
+            }
+        }
+    }
+
+    /// <summary>The workers of one parallel loop; the task completes when the last worker has stopped.</summary>
+    private sealed class ParallelLoop(int count, Action<int> body, CancellationToken cancellationToken)
+    {
+        private readonly TaskCompletionSource done = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        private int next = -1;
+        private int running;
+        private Exception? failure;
+
+        public Task Start(string name, int maxWorkers)
+        {
+            var workers = Math.Clamp(Math.Min(count, MaxThreads), 1, Math.Max(1, maxWorkers));
+            running = workers;
+            for (var i = 0; i < workers; i++)
+            {
+                var thread = new Thread(Work) { IsBackground = true, Name = name };
+                TrySetBelowNormal(thread);
+                thread.Start();
+            }
+            return done.Task;
+        }
+
+        private void Work()
         {
             try
             {
@@ -171,20 +324,18 @@ public static class IndexingCpuBudget
             {
                 Interlocked.CompareExchange(ref failure, ex, null);
             }
+            finally
+            {
+                if (Interlocked.Decrement(ref running) == 0) done.TrySetResult();
+            }
         }
 
-        var workers = Math.Clamp(Math.Min(count, MaxThreads), 1, Math.Max(1, maxWorkers));
-        var threads = new Thread[workers];
-        for (var i = 0; i < workers; i++)
+        public void ThrowIfFailed()
         {
-            threads[i] = new Thread(Work) { IsBackground = true, Name = name };
-            TrySetBelowNormal(threads[i]);
-            threads[i].Start();
+            if (failure is OperationCanceledException) cancellationToken.ThrowIfCancellationRequested();
+            if (failure is not null) System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(failure).Throw();
+            cancellationToken.ThrowIfCancellationRequested();
         }
-        foreach (var thread in threads) thread.Join();
-        if (failure is OperationCanceledException) cancellationToken.ThrowIfCancellationRequested();
-        if (failure is not null) System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(failure).Throw();
-        cancellationToken.ThrowIfCancellationRequested();
     }
 
     /// <summary>

@@ -56,8 +56,9 @@ public sealed class GitWorkingTreeConnector(GitClient git, GitRepositoryProbe pr
         var found = new SourceEntry?[candidates.Count];
         var tooLarge = new SkippedSourceEntry?[candidates.Count];
         ScanLimits.Remember(folder, options);
-        // Within the indexing CPU budget (at most 8 threads: the work is mostly file-system I/O).
-        ContextIndex.Core.Indexing.IndexingCpuBudget.ParallelFor(candidates.Count, i =>
+        // Within the indexing CPU budget (at most 8 threads: the work is mostly file-system I/O). Awaited: no thread-pool thread waits for the
+        // workers (and they for the budget shared by every run).
+        await ContextIndex.Core.Indexing.IndexingCpuBudget.ParallelForAsync(candidates.Count, i =>
         {
             var (relative, full) = candidates[i];
             var info = new FileInfo(full);
