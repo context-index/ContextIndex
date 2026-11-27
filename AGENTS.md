@@ -1,32 +1,27 @@
 # Instructions for AI agents
 
-## English only per ticket (owner decision 2026-11-26)
+## Translate every ticket immediately (owner decision 2026-11-27)
 
-Features keep changing until ContextIndex goes public, so translations and media are made **once**, in the pre-public preparation
-phase, not per ticket:
+Every new or changed text is translated **in the same ticket**, into all eight other languages (ar, de, el, es, fr, it, pt, tr):
 
-- **Write new UI strings, API and CLI reference texts and documentation pages in English only.** Add the key to the neutral
-  `SharedResource.resx` (or `ApiDocs.resx`, the English page to `website/docs`) and nothing to the other eight languages: no
-  `SharedResource.<code>.resx` entry, no page under `website/i18n`, no entry in `CliReference/Translations/<code>.json`. Never copy the
-  English text into a translation file to silence a report: it hides the pending state, and the style tests reject English prose there.
-- **A key or page that only English has is *pending*, not an error.** The UI shows the English text (resource fallback to the neutral
-  resources, in every culture including region cultures such as `pt-PT`), the API reference falls back per text, the documentation site
-  shows the English page, and the generated API and CLI reference pages show the English text: regenerate them in every language with
-  their generator as before (`CONTEXTINDEX_API_REFERENCE_OUT`, `CONTEXTINDEX_UPDATE_CLI_DOCS=1`; that is mechanical, not translating).
-- **Tests report pending translations instead of failing** (`tests/Shared/PendingTranslations.cs`: the count and the first keys in the
-  test output and as a test warning). A translation that exists must still pass every quality check (placeholders, plural forms, style,
-  stale texts, leftovers: a key that English no longer has must be removed from every language). A test that checks a text in every
-  language skips the languages where it is pending: `PendingTranslations.SkipIfUiTextPending(code, "Key1", "Key2")` (or
-  `PendingKeys(...)` + `Report(...)` for a list of keys), so a new feature's tests may assert English only.
-- **Changing an English text** makes its existing translations *stale* (`media sync` marks them): leave them stale (do not re-translate,
-  do not confirm) and report them.
-- **Do not regenerate documentation screenshots or videos per ticket.** Run `media sync` as below; it leaves the affected variants and
-  videos `outdated` and the tutorials flagged. Do not run `media regenerate` or `media video render`; report the affected assets.
-- **The pre-public pass** (when the owner starts it) translates every pending and stale key (`media translations status`,
-  `media translations export --pending --stale --lang <code> --out <file>`, `media translations import <file>`), the pending
-  documentation pages and CLI texts, regenerates the reference pages and every outdated screenshot and video, and ends with every test,
-  `media sync` and `media translations status` run with **`CONTEXTINDEX_STRICT_TRANSLATIONS=1`**: then a pending or stale translation
-  fails again exactly as before (`tools/media/README.md`, "English only per ticket").
+- **UI strings, API and CLI reference texts and documentation pages:** add the key to `SharedResource.resx` / `ApiDocs.resx` **and** to
+  every `SharedResource.<code>.resx` / `ApiDocs.<code>.resx`, the CLI texts to every `CliReference/Translations/<code>.json`, and every
+  new or changed docs page to `website/i18n/<code>/...`. Then regenerate the API and CLI reference pages in every language with their
+  generators (`CONTEXTINDEX_API_REFERENCE_OUT`, `CONTEXTINDEX_UPDATE_CLI_DOCS=1`).
+- **Changing an English text:** re-translate its translations in the same change, so nothing is left stale.
+- **How:** read `media translations context <key>` first and keep the glossary (`tools/media/catalog/glossary.jsonl`); placeholders,
+  plural forms and `ci-ui` quotes must match. Arabic: fluent Modern Standard Arabic, no literal possessives, "code" = "الكود البرمجي",
+  "Edition" = "الإصدار" (with a version next to it: version = "رقم الإصدار"). German: informal "du".
+- **Check:** `media sync`, `media translations status` and the translation and style tests with **`CONTEXTINDEX_STRICT_TRANSLATIONS=1`**:
+  the ticket's keys and pages are neither pending nor stale. Never copy the English text into a translation file.
+- The pending-translation mechanism (`tests/Shared/PendingTranslations.cs`, `PendingTranslations.SkipIfUiTextPending`) stays as a safety
+  net for older keys; it is not a reason to leave a new key untranslated.
+- **Screenshot and video generation stays deferred** to the pre-public pass: do not run `media regenerate` or `media video render`; run
+  `media sync`, which leaves the affected variants `outdated`. **Capture definitions are not deferred:** every new or changed page,
+  section, card, setting or dialog gets its capture call in `tools/showcase/Docs`, its catalog entry and `data-ui-id` in the same ticket
+  (then `media scan`), so the missing screenshot is registered.
+- **Tests per ticket:** run the tests of the feature (its test classes, the translation tests for its keys, the parity tests when it adds
+  operations). The full suites run after several features are merged.
 
 ## Screenshots and videos (mandatory when you change the UI)
 
@@ -50,7 +45,7 @@ language) or the screenshot generator (`tools/showcase`) or a video (`tools/medi
 4. **Run the relevant UI tests** (`tests/ContextIndex.Web.Tests`, the end-to-end tests of the pages you touched).
 5. **Run the dependency-aware change detection** again: `media affected --base main` and `media status`. A file reported as
    unmappable makes everything affected: check whether it really changes pages; if not, say so and use `--assume-neutral`.
-6. **Regeneration is deferred to the pre-public pass** (see *English only per ticket*): per ticket, leave the affected variants
+6. **Regeneration is deferred to the pre-public pass** (see *Translate every ticket immediately*): per ticket, leave the affected variants
    `outdated` in the registry and say so. When the owner asks for it (or in the pre-public pass), regenerate only the affected assets:
    `media regenerate --affected --base main --work <dir> --cache <dir>` (or `--outdated`; add `--lang` / `--theme` when only some
    variants are affected), and `media video render <id> --lang <l>` for the videos `media video status` reports. **Never** regenerate
@@ -78,9 +73,9 @@ Never rename or remove an existing `data-ui-id` without changing the catalog in 
 `TRANSLATIONS.md`, tables in the SQLite) records the English text every translation was made for. When you change an English text,
 `media sync` marks every translation that did not change with it **stale** (`en_was` keeps the text it was made for).
 
-- **Per ticket: English only** (see *English only per ticket*). A new key is pending in the other languages; a changed English text
-  leaves its translations stale. Both wait for the pre-public pass; report them.
-- **When translating (the pre-public pass, or when the owner asks for a translation):** read `media translations context <key>` first
+- **Per ticket: translate immediately** (see *Translate every ticket immediately*). A new key gets all eight translations, and a changed
+  English text gets its translations updated, in the same change.
+- **When translating:** read `media translations context <key>` first
   (where the string appears: components, `data-ui-id`, features, screenshots, docs pages; placeholders and plural arguments; the
   translator note; the glossary terms with their approved translations) and keep the glossary's wording
   (`tools/media/catalog/glossary.jsonl`, `media translations glossary`). `media translations export --pending --stale --lang <code> --out

@@ -133,7 +133,7 @@ in `tools/media/media.config.json`):
 ### Regeneration
 
 **Not per ticket** (AGENTS.md, owner decision 2026-11-26): a ticket runs `media sync`, which leaves the affected variants and videos
-`outdated` and the tutorials flagged, and regenerates nothing; the pre-public pass (*Translation catalog*, *English only per ticket*)
+`outdated` and the tutorials flagged, and regenerates nothing; the pre-public pass (*Translation catalog*)
 regenerates every outdated asset once, when the features have settled.
 
 `media regenerate` plans the fewest generator runs that produce exactly the selected variants (grouped by capture step and action; a
@@ -277,8 +277,10 @@ placeholder. The image picker in the header chooses the language and theme of th
 
 ## Translation catalog
 
-**English only per ticket** (owner decision 2026-11-26; [AGENTS.md](../../AGENTS.md)): a ticket writes new UI strings, API and CLI
-reference texts and documentation pages in English only and regenerates no documentation screenshots or videos. A key a language lacks
+**Translate every ticket immediately** (owner decision 2026-11-27, replacing *English only per ticket* of 2026-11-26;
+[AGENTS.md](../../AGENTS.md)): a ticket translates its new and changed UI strings, API and CLI reference texts and documentation pages
+into all eight languages in the same change, and checks its keys with `CONTEXTINDEX_STRICT_TRANSLATIONS=1`; it still regenerates no
+documentation screenshots or videos. The pending mode below remains as a safety net for older keys. A key a language lacks
 is **pending** (status `missing` in the catalog): the UI shows the English text (resource fallback to the neutral resources), the API
 reference falls back per text, and the documentation site shows the English page. `media sync` lists pending translations per language
 (`pending translations (de): …`) without failing, `media translations status` counts them with the pending documentation pages, and
