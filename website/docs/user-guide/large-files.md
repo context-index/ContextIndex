@@ -3,6 +3,8 @@ title: Large files
 description: "How ContextIndex indexes files of hundreds of megabytes: the maximum file size (server, project, folder), streaming and chunking by structure, JSON Pointer, the per-file embedding limit, and how skipped files are reported."
 ---
 
+import Screenshot from '@site/src/components/Screenshot';
+
 # Large files
 
 A project may contain a handbook of 200 MB, an exported evidence file of 45 MB in JSON, generated code or data files. ContextIndex indexes
@@ -94,6 +96,21 @@ limited files</span> on the run page and on the project's quality tab (*Project 
 | <span class="ci-ui">Analyzer limit</span> | Structure recorded in part (JSON entities, outline), or source code above 16 MB indexed as text |
 | <span class="ci-ui">Embedding limit</span> | Chunks beyond the per-file embedding limit are keyword-only |
 | <span class="ci-ui">Large file</span> | Read as a stream (information: size, chunks, lines) |
+
+<Screenshot
+  name="projects/file-limits"
+  pending
+  alt="Skipped and limited files on the quality tab of a project: the counts by reason and the maximum file size of every folder"
+  marks={[
+    {n: 1, region: 'reasons'},
+    {n: 2, region: 'folders'},
+  ]}
+/>
+
+1. The files of the latest run counted by reason, or <span class="ci-ui" data-key="FileLimitsNone">No file was skipped or limited.</span>
+2. <span class="ci-ui" data-key="FileLimitsFolders">Maximum file size per folder</span>: each folder's limit and where it comes from, the
+   files it skipped for their size, and <span class="ci-ui">Raise to …</span> when a larger limit would include them. Below, the files
+   themselves (25 per page) with their folder, path, reason, size and message.
 
 `contextindex projects file-limits <project> [--run <run>]` and `GET /api/v1/monitoring/projects/{projectId}/file-limits`
 (`…/indexing/runs/{runId}/file-limits`) show the same.
