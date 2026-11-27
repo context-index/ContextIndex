@@ -33,22 +33,43 @@ public sealed class IndexingCpuBudgetTests : IDisposable
     {
         IndexingCpuBudget.SetProcessorCountForTesting(8);
         IndexingCpuBudget.Configure(50); // 4 threads
+        Assert.Equal(0, IndexingCpuBudget.Active); // no permit leaked by an earlier test
+        IndexingCpuBudget.ResetPeak();
         var busy = 0;
         var maximum = 0;
+        var done = 0;
+        // The workers run at below-normal priority (by design). The previous version of this test spun for a fixed time per
+        // item and expected at least two items to overlap by chance; on a host whose processors are all busy with normal-priority
+        // work (parallel builds and test runs), below-normal threads are starved and ran one at a time, so it saw 1 and failed
+        // although the budget was correct. Now the first items hold their permits until the budget is completely in use, so
+        // "the runs together fill the budget" is proven deterministically, and the items keep overlapping afterwards, so a
+        // budget that let more than four items run at once would show up as a maximum above four.
+        using var full = new ManualResetEventSlim();
+        var filled = true;
         void Item(int _)
         {
             var now = Interlocked.Increment(ref busy);
             InterlockedMax(ref maximum, now);
-            Thread.SpinWait(20_000);
+            if (now >= 4) full.Set();
+            if (!full.Wait(TimeSpan.FromSeconds(60), Ct))
+            {
+                Volatile.Write(ref filled, false);
+                full.Set(); // fail once, not once per item
+            }
+            Thread.Sleep(1);
             Interlocked.Decrement(ref busy);
+            Interlocked.Increment(ref done);
         }
 
-        // Three "runs" at once, each asking for as many threads as the budget allows.
-        var runs = Enumerable.Range(0, 3).Select(_ => Task.Factory.StartNew(() => IndexingCpuBudget.ParallelFor(300, Item, Ct),
+        // Three "runs" at once, each asking for as many threads as the budget allows (12 worker threads for 4 slots).
+        var runs = Enumerable.Range(0, 3).Select(_ => Task.Factory.StartNew(() => IndexingCpuBudget.ParallelFor(100, Item, Ct),
             Ct, TaskCreationOptions.LongRunning, TaskScheduler.Default)).ToArray();
         await Task.WhenAll(runs);
 
-        Assert.InRange(maximum, 2, 4);
+        Assert.True(Volatile.Read(ref filled), "the three runs together never had all four budget threads busy");
+        Assert.Equal(300, done);
+        Assert.Equal(4, maximum); // the whole budget is used and never exceeded
+        Assert.Equal(4, IndexingCpuBudget.Peak);
         Assert.Equal(0, IndexingCpuBudget.Active);
     }
 
