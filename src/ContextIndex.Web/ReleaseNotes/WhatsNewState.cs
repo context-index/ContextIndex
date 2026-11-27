@@ -10,13 +10,22 @@ namespace ContextIndex.Web.ReleaseNotes;
 /// user last opened (a dot on the user menu and a "New" mark in the navigation), and whether the one-time update notice is shown.
 /// Loaded once per circuit (one row of the management database), written when the page is opened or the notice dismissed.
 /// </summary>
+/// <remarks>
+/// Dispose-safe: the circuit can end (its scope disposes this state) while a load or a write is still running, and a circuit can outlive its
+/// host, whose services are then disposed (Components/UI/RenderServices.cs). Disposing stops the waiting at once; a call that is running or
+/// comes afterwards returns quietly instead of throwing <see cref="ObjectDisposedException"/> into the layout's render (the gate is never
+/// disposed under a holder: it allocates no wait handle, so it needs no disposal).
+/// </remarks>
 public sealed class WhatsNewState(AuthenticationStateProvider authentication, IServiceScopeFactory scopes, ReleaseNotesCatalog catalog, ILogger<WhatsNewState> logger)
     : IDisposable
 {
     private readonly SemaphoreSlim gate = new(1, 1);
+    // Cancelled when the circuit ends (never disposed: calls still running link to it).
+    private readonly CancellationTokenSource lifetime = new();
     private string? userId;
     private bool loaded;
     private bool watchingAuthentication;
+    private volatile bool disposed;
 
     /// <summary>Raised when <see cref="HasUnseen"/> or <see cref="ShowNotice"/> changed.</summary>
     public event Action? Changed;
@@ -35,14 +44,18 @@ public sealed class WhatsNewState(AuthenticationStateProvider authentication, IS
     /// <summary>The installed version as shown ("0.9.0-beta.1", "0.9.0-dev+0123456789ab").</summary>
     public string InstalledVersion => catalog.Installed.Version;
 
-    /// <summary>Reads the user's state (once per circuit; later calls return at once). Failures leave the indicator off.</summary>
+    /// <summary>
+    /// Reads the user's state (once per circuit; later calls return at once). Failures leave the indicator off; so does the end of the
+    /// circuit or of the host meanwhile (no exception).
+    /// </summary>
     public async Task LoadAsync(CancellationToken cancellationToken)
     {
-        if (loaded) return;
-        await gate.WaitAsync(cancellationToken);
+        if (loaded || disposed) return;
+        using var linked = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, lifetime.Token);
+        if (!await EnterAsync(linked.Token)) return;
         try
         {
-            if (loaded) return;
+            if (loaded || disposed) return;
             if (!watchingAuthentication)
             {
                 // A circuit signed out by the revalidating provider must not keep the previous user's id.
@@ -64,10 +77,19 @@ public sealed class WhatsNewState(AuthenticationStateProvider authentication, IS
                 var result = catalog.Evaluate(seen);
                 if (result.RecordBaseline) await store.MarkSeenAsync(id, catalog.InstalledKey, ct);
                 return (result, seen?.SeenVersion);
-            }, cancellationToken);
+            }, linked.Token);
             loaded = true;
             NewSince = evaluation.HasUnseen ? seenVersion : null;
             Apply(evaluation.HasUnseen, evaluation.ShowNotice);
+        }
+        catch (OperationCanceledException) when (disposed)
+        {
+            // The circuit ended while the state was read: nobody shows it any more.
+        }
+        catch (ObjectDisposedException)
+        {
+            // The host stopped and disposed its services while this circuit lives on until its teardown; its loggers are disposed too.
+            loaded = true;
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
@@ -90,8 +112,10 @@ public sealed class WhatsNewState(AuthenticationStateProvider authentication, IS
 
     private async Task WriteAsync(Func<IReleaseNotesSeenStore, string, CancellationToken, Task> write, bool unseen, bool notice, CancellationToken cancellationToken)
     {
+        if (disposed) return;
+        using var linked = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, lifetime.Token);
         // After a running load (which would otherwise show the indicator again); a write before the load makes it unnecessary.
-        await gate.WaitAsync(cancellationToken);
+        if (!await EnterAsync(linked.Token)) return;
         try
         {
             // Hide at once; the write follows (a failed write shows the indicator again on the next visit).
@@ -103,7 +127,15 @@ public sealed class WhatsNewState(AuthenticationStateProvider authentication, IS
             {
                 await using var scope = scopes.CreateAsyncScope();
                 await write(scope.ServiceProvider.GetRequiredService<IReleaseNotesSeenStore>(), id, ct);
-            }, cancellationToken);
+            }, linked.Token);
+        }
+        catch (OperationCanceledException) when (disposed)
+        {
+            // The circuit ended: the write itself still runs to its end in the background (CircuitWork).
+        }
+        catch (ObjectDisposedException)
+        {
+            // The host stopped and disposed its services (see LoadAsync).
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
@@ -115,12 +147,26 @@ public sealed class WhatsNewState(AuthenticationStateProvider authentication, IS
         }
     }
 
+    /// <summary>Waits for the gate; false (nothing to do) when the circuit ended meanwhile. The caller's own cancellation still throws.</summary>
+    private async Task<bool> EnterAsync(CancellationToken cancellationToken)
+    {
+        try
+        {
+            await gate.WaitAsync(cancellationToken);
+        }
+        catch (OperationCanceledException) when (disposed)
+        {
+            return false;
+        }
+        return true;
+    }
+
     private void Apply(bool unseen, bool notice)
     {
         if (unseen == HasUnseen && notice == ShowNotice) return;
         HasUnseen = unseen;
         ShowNotice = notice;
-        Changed?.Invoke();
+        if (!disposed) Changed?.Invoke();
     }
 
     private async Task<string?> UserIdAsync() => IdOf((await authentication.GetAuthenticationStateAsync()).User);
@@ -135,8 +181,8 @@ public sealed class WhatsNewState(AuthenticationStateProvider authentication, IS
     {
         try
         {
-            if (IdOf((await state).User) == userId) return;
-            await gate.WaitAsync();
+            if (IdOf((await state).User) == userId || disposed) return;
+            if (!await EnterAsync(lifetime.Token)) return;
             try
             {
                 userId = null;
@@ -151,13 +197,15 @@ public sealed class WhatsNewState(AuthenticationStateProvider authentication, IS
         }
         catch (Exception ex) when (ex is not OutOfMemoryException)
         {
-            logger.LogDebug(ex, "Resetting the release notes state after an authentication change failed");
+            if (!disposed) logger.LogDebug(ex, "Resetting the release notes state after an authentication change failed");
         }
     }
 
     public void Dispose()
     {
+        if (disposed) return;
+        disposed = true;
         if (watchingAuthentication) authentication.AuthenticationStateChanged -= OnAuthenticationStateChanged;
-        gate.Dispose();
+        lifetime.Cancel();
     }
 }
