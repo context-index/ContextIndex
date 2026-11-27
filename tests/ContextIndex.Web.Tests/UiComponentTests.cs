@@ -374,5 +374,75 @@ public sealed class UiComponentTests : IAsyncDisposable
         Assert.Equal("Visual Studio Code Insiders with a very long extension name", One(cut, ".ci-clip > .ci-mono").TextContent);
     }
 
+    [Fact]
+    public async Task A_switch_keeps_the_chosen_value_while_its_change_is_saved_and_shows_the_saved_value_afterwards()
+    {
+        // The page re-renders during the save (busy) with the value still saved: the switch must not turn back meanwhile (the "flip-back"
+        // that Playwright reported as "clicking the checkbox did not change its state" on slow runners).
+        var cut = context.Render<SavingSwitchHost>();
+        var host = cut.Instance;
+        Assert.False(Checked(cut));
+
+        // The handler runs until the save completes: the event task is awaited after that.
+        var turnOn = cut.Find("input").ChangeAsync(new ChangeEventArgs { Value = true });
+        Assert.True(host.Busy);
+        Assert.True(Checked(cut));
+        Assert.True(cut.Find("input").HasAttribute("disabled"));
+
+        await cut.InvokeAsync(() => host.Complete(saved: true));
+        await turnOn;
+        Assert.False(host.Busy);
+        Assert.True(Checked(cut));
+
+        // A save that fails (or a cancelled confirmation) shows the saved value again once the handler is done.
+        var turnOff = cut.Find("input").ChangeAsync(new ChangeEventArgs { Value = false });
+        Assert.False(Checked(cut));
+        await cut.InvokeAsync(() => host.Complete(saved: false));
+        await turnOff;
+        Assert.False(host.Busy);
+        Assert.True(Checked(cut));
+        Assert.True(host.Saved);
+    }
+
+    [Fact]
+    public async Task A_checkbox_without_a_handler_keeps_the_value_it_was_given_by_the_click()
+    {
+        var cut = context.Render<Checkbox>(p => p.Add(c => c.Label, "Remember"));
+        await cut.Find("input").ChangeAsync(new ChangeEventArgs { Value = true });
+        Assert.True(cut.Find("input").HasAttribute("checked"));
+    }
+
+    private static bool Checked(IRenderedComponent<SavingSwitchHost> cut) => cut.Find("input").HasAttribute("checked");
+
+    /// <summary>A settings page with a switch that saves asynchronously and re-renders while it saves.</summary>
+    private sealed class SavingSwitchHost : ComponentBase
+    {
+        private TaskCompletionSource<bool> save = new();
+
+        public bool Saved { get; private set; }
+        public bool Busy { get; private set; }
+
+        public void Complete(bool saved) => save.SetResult(saved);
+
+        protected override void BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder builder)
+        {
+            builder.OpenComponent<Checkbox>(0);
+            builder.AddAttribute(1, nameof(Checkbox.Switch), true);
+            builder.AddAttribute(2, nameof(Checkbox.Label), "Enable");
+            builder.AddAttribute(3, nameof(Checkbox.Value), Saved);
+            builder.AddAttribute(4, nameof(Checkbox.Disabled), Busy);
+            builder.AddAttribute(5, nameof(Checkbox.ValueChanged), EventCallback.Factory.Create<bool>(this, SetAsync));
+            builder.CloseComponent();
+        }
+
+        private async Task SetAsync(bool value)
+        {
+            Busy = true;
+            save = new TaskCompletionSource<bool>();
+            if (await save.Task) Saved = value;
+            Busy = false;
+        }
+    }
+
     public async ValueTask DisposeAsync() => await context.DisposeAsync();
 }
