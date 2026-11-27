@@ -3,7 +3,7 @@ title: Tool reference
 description: Every MCP tool of ContextIndex with its arguments (type, default, limits), its result fields and its error messages, plus entity keys, certainty and the evidence filters shared by the graph tools.
 ---
 
-ContextIndex registers **15 read-only tools**. They are the same on the local stdio server and on the remote `/mcp` endpoint, and the
+ContextIndex registers **16 read-only tools**. They are the same on the local stdio server and on the remote `/mcp` endpoint, and the
 [Integrations &amp; MCP](./connect-a-client.md#the-integrations-mcp-page) page lists them under <span class="ci-ui">MCP tools</span>.
 This page describes each argument and each result field as the server implements them. The tool descriptions in quotes are the ones
 agents receive in `tools/list`.
