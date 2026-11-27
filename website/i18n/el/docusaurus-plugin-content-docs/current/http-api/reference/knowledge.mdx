@@ -16,6 +16,7 @@ toc_max_heading_level: 2
 
 | Τελικό σημείο | Σύνοψη | Πρόσβαση |
 |---|---|---|
+| [`GET /api/v1/attachments/download`](#get-attachments-download) | Download an attachment with a download link (no other credentials). | Δημόσια |
 | [`GET /api/v1/search`](#get-search) | Υβριδική αναζήτηση, αναζήτηση λέξεων-κλειδιών ή σημασιολογική αναζήτηση σε ένα, σε πολλά (project=a&project=b) ή σε όλα τα προσβάσιμα έργα. | Ανάγνωση |
 | [`GET /api/v1/documents/{id}`](#get-documents-id) | Ανάγνωση εγγράφου (σελιδοποίηση ανά εύρος γραμμών). | Ανάγνωση |
 | [`GET /api/v1/projects/{projectId}/document`](#get-projects-projectid-document) | Ανάγνωση εγγράφου βάσει έργου και διαδρομής. | Ανάγνωση |
@@ -32,9 +33,42 @@ toc_max_heading_level: 2
 | [`GET /api/v1/projects`](#get-projects) | Προσβάσιμα έργα με στατιστικά. | Ανάγνωση |
 | [`GET /api/v1/projects/{projectId}`](#get-projects-projectid) | Λεπτομέρειες έργου. | Ανάγνωση |
 | [`GET /api/v1/indexing/status`](#get-indexing-status) | Κατάσταση ευρετηρίασης και πρόσφατες εκτελέσεις. | Ανάγνωση |
+| [`GET /api/v1/documents/{id}/attachment`](#get-documents-id-attachment) | Details of an attachment (PDF, Word, PowerPoint, Excel file or image). | Ανάγνωση |
+| [`GET /api/v1/documents/{id}/file`](#get-documents-id-file) | The original file of an attachment (download, or inline for images and PDF files). | Ανάγνωση |
+| [`POST /api/v1/documents/{id}/download-link`](#post-documents-id-download-link) | Issue a short-lived download link of an attachment. | Ανάγνωση |
 | [`GET /api/v1/projects/{projectId}/features`](#get-projects-projectid-features) | Ο χάρτης λειτουργιών ενός έργου (λειτουργίες, δομή, υποδομή) από το πρόσθετο feature-map· χωρίς αυτό το 'available' είναι false. | Ανάγνωση |
 | [`GET /api/v1/projects/{projectId}/features/search`](#get-projects-projectid-features-search) | Αναζήτηση στις λειτουργίες ενός έργου (απαιτεί πρόσθετο feature-map). | Ανάγνωση |
 | [`GET /api/v1/projects/{projectId}/structure`](#get-projects-projectid-structure) | Υποέργα ενός έργου (solutions, πακέτα, modules) με τις εξαρτήσεις, τα σημεία εισόδου και τα έργα δοκιμών τους, καθώς και το δέντρο φακέλων. | Ανάγνωση |
+
+## `GET /api/v1/attachments/download` {#get-attachments-download}
+
+Download an attachment with a download link (no other credentials).
+
+The token of POST /api/v1/documents/\{id\}/download-link. 403 when the token is invalid or expired or its user lost access, 404 when the file was indexed again with other content (request a new link).
+
+| | |
+|---|---|
+| Πρόσβαση | Δημόσια: δεν απαιτούνται διαπιστευτήρια. |
+| Έλεγχος ταυτότητας | Κανένας |
+| Όριο ρυθμού αιτημάτων | [API](../versioning#rate-limits): ανά κλειδί API, διαφορετικά ανά χρήστη, διαφορετικά ανά διεύθυνση πελάτη |
+
+**Παράμετροι**
+
+| Όνομα | Θέση | Τύπος | Υποχρεωτικό | Προεπιλογή | Περιγραφή |
+|---|---|---|---|---|---|
+| `token` | ερώτημα | συμβολοσειρά | όχι |  | The token of a download link (POST /api/v1/documents/\{id\}/download-link): signed, bound to its user and to the indexed version, valid for minutes. |
+
+**Αποκρίσεις**
+
+| Κατάσταση | Σημασία | Σώμα |
+|---|---|---|
+| `200` | OK | Χωρίς σώμα |
+
+**Παράδειγμα**
+
+```bash
+curl "http://127.0.0.1:5184/api/v1/attachments/download"
+```
 
 ## `GET /api/v1/search` {#get-search}
 
@@ -676,6 +710,120 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   "http://127.0.0.1:5184/api/v1/indexing/status"
 ```
 
+## `GET /api/v1/documents/{id}/attachment` {#get-documents-id-attachment}
+
+Details of an attachment (PDF, Word, PowerPoint, Excel file or image).
+
+Format, media type, size, the pages, slides or sheets with the lines of their text in the indexed document, image dimensions, the file's metadata and the documents that show or link it (with their alt texts and link texts). 404 for other documents.
+
+| | |
+|---|---|
+| Πρόσβαση | Ανάγνωση: κάθε καλών με έλεγχο ταυτότητας. Είναι ορατά μόνο τα έργα που επιτρέπεται να διαβάσει ο καλών· για άλλο έργο επιστρέφεται `404`. |
+| Έλεγχος ταυτότητας | Κλειδί API στο `X-Api-Key`· `Authorization: Bearer` με κλειδί API (`cix_…`) ή token πρόσβασης OAuth (εύρος `contextindex.read`)· συνεδρία προγράμματος περιήγησης (cookie `ContextIndex.Auth`) |
+| Όριο ρυθμού αιτημάτων | [API](../versioning#rate-limits): ανά κλειδί API, διαφορετικά ανά χρήστη, διαφορετικά ανά διεύθυνση πελάτη |
+
+**Παράμετροι**
+
+| Όνομα | Θέση | Τύπος | Υποχρεωτικό | Προεπιλογή | Περιγραφή |
+|---|---|---|---|---|---|
+| `id` | διαδρομή | ακέραιος (int64) | ναι |  | Document id of an attachment: a PDF, Word, PowerPoint, Excel file or image (documentId in search results, attachment.documentId in chat sources).<br/>Εύρος: 1 έως το όριο του διακομιστή. |
+
+**Αποκρίσεις**
+
+| Κατάσταση | Σημασία | Σώμα |
+|---|---|---|
+| `200` | OK | `application/json`: [`AttachmentDetails`](#schema-attachmentdetails) |
+| `400` | Μη έγκυρο αίτημα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `401` | Μη εξουσιοδοτημένο | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `403` | Απαγορεύεται | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `404` | Δεν βρέθηκε | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `429` | Πάρα πολλά αιτήματα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+
+**Παράδειγμα**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/documents/2048/attachment"
+```
+
+## `GET /api/v1/documents/{id}/file` {#get-documents-id-file}
+
+The original file of an attachment (download, or inline for images and PDF files).
+
+Streams the file from its source folder (reader of the project; session or API key). inline=true opens images and PDF files in the browser (append #page=N to open a PDF at a page); other formats are always downloaded. Downloads are audited (attachment.downloaded), inline previews are not. 404 when the file is no longer in its folder.
+
+| | |
+|---|---|
+| Πρόσβαση | Ανάγνωση: κάθε καλών με έλεγχο ταυτότητας. Είναι ορατά μόνο τα έργα που επιτρέπεται να διαβάσει ο καλών· για άλλο έργο επιστρέφεται `404`. |
+| Έλεγχος ταυτότητας | Κλειδί API στο `X-Api-Key`· `Authorization: Bearer` με κλειδί API (`cix_…`) ή token πρόσβασης OAuth (εύρος `contextindex.read`)· συνεδρία προγράμματος περιήγησης (cookie `ContextIndex.Auth`) |
+| Όριο ρυθμού αιτημάτων | [API](../versioning#rate-limits): ανά κλειδί API, διαφορετικά ανά χρήστη, διαφορετικά ανά διεύθυνση πελάτη |
+
+**Παράμετροι**
+
+| Όνομα | Θέση | Τύπος | Υποχρεωτικό | Προεπιλογή | Περιγραφή |
+|---|---|---|---|---|---|
+| `id` | διαδρομή | ακέραιος (int64) | ναι |  | Document id of an attachment: a PDF, Word, PowerPoint, Excel file or image (documentId in search results, attachment.documentId in chat sources).<br/>Εύρος: 1 έως το όριο του διακομιστή. |
+| `inline` | ερώτημα | λογική τιμή | όχι | `false` | Open images and PDF files in the browser instead of downloading them (other formats are always downloaded). Default false. |
+
+**Αποκρίσεις**
+
+| Κατάσταση | Σημασία | Σώμα |
+|---|---|---|
+| `200` | OK | Χωρίς σώμα |
+| `400` | Μη έγκυρο αίτημα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `401` | Μη εξουσιοδοτημένο | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `403` | Απαγορεύεται | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `404` | Δεν βρέθηκε | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `429` | Πάρα πολλά αιτήματα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+
+**Παράδειγμα**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/documents/2048/file"
+```
+
+## `POST /api/v1/documents/{id}/download-link` {#post-documents-id-download-link}
+
+Issue a short-lived download link of an attachment.
+
+The link downloads the file without other credentials until expiresAt (settings: Attachments, 1-60 minutes, default 10). It is bound to the caller (who must still be able to read the project) and to the indexed version of the file. inline=true opens images and PDF files in the browser. Every link issued is audited.
+
+| | |
+|---|---|
+| Πρόσβαση | Ανάγνωση: κάθε καλών με έλεγχο ταυτότητας. Είναι ορατά μόνο τα έργα που επιτρέπεται να διαβάσει ο καλών· για άλλο έργο επιστρέφεται `404`. |
+| Έλεγχος ταυτότητας | Κλειδί API στο `X-Api-Key`· `Authorization: Bearer` με κλειδί API (`cix_…`) ή token πρόσβασης OAuth (εύρος `contextindex.read`)· συνεδρία προγράμματος περιήγησης (cookie `ContextIndex.Auth`) |
+| Κεφαλίδα CSRF | `X-Requested-With: ContextIndex` με τη συνεδρία προγράμματος περιήγησης ([γιατί](../authentication#the-csrf-header)) |
+| Όριο ρυθμού αιτημάτων | [API](../versioning#rate-limits): ανά κλειδί API, διαφορετικά ανά χρήστη, διαφορετικά ανά διεύθυνση πελάτη |
+
+**Παράμετροι**
+
+| Όνομα | Θέση | Τύπος | Υποχρεωτικό | Προεπιλογή | Περιγραφή |
+|---|---|---|---|---|---|
+| `id` | διαδρομή | ακέραιος (int64) | ναι |  | Document id of an attachment: a PDF, Word, PowerPoint, Excel file or image (documentId in search results, attachment.documentId in chat sources).<br/>Εύρος: 1 έως το όριο του διακομιστή. |
+| `inline` | ερώτημα | λογική τιμή | όχι | `false` | Open images and PDF files in the browser instead of downloading them (other formats are always downloaded). Default false. |
+| `X-Requested-With` | κεφαλίδα | συμβολοσειρά, μία από τις τιμές `ContextIndex` | ναι | `ContextIndex` | Προστασία CSRF της συνεδρίας προγράμματος περιήγησης: τα αιτήματα που αλλάζουν κατάσταση πρέπει να στέλνουν ακριβώς αυτή την κεφαλίδα και αυτή την τιμή (προσυμπληρωμένη εδώ). |
+
+**Αποκρίσεις**
+
+| Κατάσταση | Σημασία | Σώμα |
+|---|---|---|
+| `200` | OK | `application/json`: [`AttachmentDownloadLink`](#schema-attachmentdownloadlink) |
+| `400` | Μη έγκυρο αίτημα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `401` | Μη εξουσιοδοτημένο | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `403` | Απαγορεύεται | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `404` | Δεν βρέθηκε | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `429` | Πάρα πολλά αιτήματα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+
+**Παράδειγμα**
+
+```bash
+curl -X POST \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  -H "X-Requested-With: ContextIndex" \
+  "http://127.0.0.1:5184/api/v1/documents/2048/download-link"
+```
+
 ## `GET /api/v1/projects/{projectId}/features` {#get-projects-projectid-features}
 
 Ο χάρτης λειτουργιών ενός έργου (λειτουργίες, δομή, υποδομή) από το πρόσθετο feature-map· χωρίς αυτό το 'available' είναι false.
@@ -789,6 +937,94 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 
 Τα αντικείμενα JSON των αιτημάτων και των αποκρίσεων αυτής της σελίδας. Τα ονόματα ιδιοτήτων είναι σε `camelCase`· οι ιδιότητες με τιμή `null` παραλείπονται από τις αποκρίσεις.
 
+### `AttachmentAnchorInfo` {#schema-attachmentanchorinfo}
+
+| Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
+|---|---|---|---|
+| `kind` | συμβολοσειρά | ναι |  |
+| `number` | ακέραιος (int32) | ναι |  |
+| `name` | συμβολοσειρά, με δυνατότητα null | ναι |  |
+| `label` | συμβολοσειρά | ναι |  |
+| `fragment` | συμβολοσειρά | ναι |  |
+
+### `AttachmentDetails` {#schema-attachmentdetails}
+
+| Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
+|---|---|---|---|
+| `document` | [`DocumentSummary`](#schema-documentsummary) | ναι |  |
+| `attachment` | [`AttachmentInfo`](#schema-attachmentinfo) | ναι |  |
+| `parts` | πίνακας από [`AttachmentPartInfo`](#schema-attachmentpartinfo) | όχι |  |
+| `referencedBy` | πίνακας από [`AttachmentReferrer`](#schema-attachmentreferrer) | όχι |  |
+| `properties` | αντιστοίχιση συμβολοσειρών σε τιμές τύπου συμβολοσειρά | όχι |  |
+
+### `AttachmentDownloadLink` {#schema-attachmentdownloadlink}
+
+| Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
+|---|---|---|---|
+| `url` | συμβολοσειρά | ναι |  |
+| `absoluteUrl` | συμβολοσειρά, με δυνατότητα null | όχι |  |
+| `expiresAt` | συμβολοσειρά (date-time) | ναι |  |
+| `fileName` | συμβολοσειρά | ναι |  |
+| `mediaType` | συμβολοσειρά | ναι |  |
+| `sizeBytes` | ακέραιος (int64) | όχι |  |
+| `inline` | λογική τιμή | όχι |  |
+
+### `AttachmentInfo` {#schema-attachmentinfo}
+
+| Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
+|---|---|---|---|
+| `documentId` | ακέραιος (int64) | ναι |  |
+| `projectId` | συμβολοσειρά | ναι |  |
+| `source` | συμβολοσειρά | ναι |  |
+| `path` | συμβολοσειρά | ναι |  |
+| `fileName` | συμβολοσειρά | ναι |  |
+| `format` | συμβολοσειρά | ναι |  |
+| `type` | συμβολοσειρά | ναι |  |
+| `mediaType` | συμβολοσειρά | ναι |  |
+| `sizeBytes` | ακέραιος (int64) | όχι |  |
+| `title` | συμβολοσειρά, με δυνατότητα null | όχι |  |
+| `parts` | ακέραιος (int32), με δυνατότητα null | όχι |  |
+| `partKind` | συμβολοσειρά, με δυνατότητα null | όχι |  |
+| `width` | ακέραιος (int32), με δυνατότητα null | όχι |  |
+| `height` | ακέραιος (int32), με δυνατότητα null | όχι |  |
+| `anchor` | [`AttachmentAnchorInfo`](#schema-attachmentanchorinfo), με δυνατότητα null | όχι |  |
+| `previewable` | λογική τιμή | όχι |  |
+| `downloadUrl` | συμβολοσειρά | όχι |  |
+| `previewUrl` | συμβολοσειρά, με δυνατότητα null | όχι |  |
+
+### `AttachmentPartInfo` {#schema-attachmentpartinfo}
+
+| Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
+|---|---|---|---|
+| `anchor` | [`AttachmentAnchorInfo`](#schema-attachmentanchorinfo) | ναι |  |
+| `title` | συμβολοσειρά | ναι |  |
+| `startLine` | ακέραιος (int32) | ναι |  |
+| `endLine` | ακέραιος (int32) | ναι |  |
+
+### `AttachmentReference` {#schema-attachmentreference}
+
+| Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
+|---|---|---|---|
+| `kind` | συμβολοσειρά | ναι |  |
+| `path` | συμβολοσειρά | ναι |  |
+| `text` | συμβολοσειρά, με δυνατότητα null | όχι |  |
+| `title` | συμβολοσειρά, με δυνατότητα null | όχι |  |
+| `line` | ακέραιος (int32) | όχι |  |
+| `fragment` | συμβολοσειρά, με δυνατότητα null | όχι |  |
+| `attachment` | [`AttachmentInfo`](#schema-attachmentinfo), με δυνατότητα null | όχι |  |
+
+### `AttachmentReferrer` {#schema-attachmentreferrer}
+
+| Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
+|---|---|---|---|
+| `documentId` | ακέραιος (int64) | ναι |  |
+| `projectId` | συμβολοσειρά | ναι |  |
+| `source` | συμβολοσειρά | ναι |  |
+| `path` | συμβολοσειρά | ναι |  |
+| `line` | ακέραιος (int32) | ναι |  |
+| `kind` | συμβολοσειρά | ναι |  |
+| `text` | συμβολοσειρά, με δυνατότητα null | ναι |  |
+
 ### `DiagnosticSummary` {#schema-diagnosticsummary}
 
 | Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
@@ -817,6 +1053,8 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 | `nextStartLine` | ακέραιος (int32), με δυνατότητα null | όχι |  |
 | `content` | συμβολοσειρά | ναι |  |
 | `outline` | πίνακας από [`OutlineItem`](#schema-outlineitem), με δυνατότητα null | όχι |  |
+| `attachment` | [`AttachmentInfo`](#schema-attachmentinfo), με δυνατότητα null | όχι |  |
+| `downloadLink` | [`AttachmentDownloadLink`](#schema-attachmentdownloadlink), με δυνατότητα null | όχι |  |
 
 ### `DocumentSummary` {#schema-documentsummary}
 
@@ -1459,6 +1697,8 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 | `storage` | συμβολοσειρά, με δυνατότητα null | όχι |  |
 | `citation` | συμβολοσειρά, με δυνατότητα null | όχι |  |
 | `alsoFoundIn` | πίνακας από [`DuplicateLocation`](#schema-duplicatelocation) | όχι |  |
+| `attachment` | [`AttachmentInfo`](#schema-attachmentinfo), με δυνατότητα null | όχι |  |
+| `attachments` | πίνακας από [`AttachmentReference`](#schema-attachmentreference) | όχι |  |
 
 ### `SearchedProject` {#schema-searchedproject}
 

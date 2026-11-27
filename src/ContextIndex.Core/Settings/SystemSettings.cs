@@ -159,6 +159,39 @@ public sealed class SystemSettings
     /// <summary>PostgreSQL <c>maintenance_work_mem</c> for building a vector index, in MB (64-65,536, default 512).</summary>
     public int VectorIndexBuildMemoryMb { get; set; } = 512;
 
+    // ------------------------------------------------------------------ attachments (docs: "Attachments", Indexing.AttachmentFormats)
+    // PDF, Word, PowerPoint, Excel and image files in documentation and mixed folders are indexed as attachments: their text with page, slide or
+    // sheet anchors, images with their metadata (no text recognition yet). Every change is audited (settings.updated) like the other settings.
+
+    /// <summary>Index attachments at all (default on). Off: no attachment is indexed; indexed ones are removed by the next run.</summary>
+    public bool AttachmentsEnabled { get; set; } = true;
+    /// <summary>PDF files: the text of every page (default on).</summary>
+    public bool AttachmentPdfEnabled { get; set; } = true;
+    /// <summary>Largest PDF file indexed, in MB (1-4096, default 100).</summary>
+    public int AttachmentPdfMaxMb { get; set; } = 100;
+    /// <summary>Word files (.docx): paragraphs, headings and tables (default on).</summary>
+    public bool AttachmentWordEnabled { get; set; } = true;
+    /// <summary>Largest Word file indexed, in MB (1-4096, default 50).</summary>
+    public int AttachmentWordMaxMb { get; set; } = 50;
+    /// <summary>PowerPoint files (.pptx): the text and notes of every slide (default on).</summary>
+    public bool AttachmentPowerPointEnabled { get; set; } = true;
+    /// <summary>Largest PowerPoint file indexed, in MB (1-4096, default 200: presentations carry pictures).</summary>
+    public int AttachmentPowerPointMaxMb { get; set; } = 200;
+    /// <summary>Excel files (.xlsx): the cells of every sheet as rows (default on).</summary>
+    public bool AttachmentExcelEnabled { get; set; } = true;
+    /// <summary>Largest Excel file indexed, in MB (1-4096, default 50).</summary>
+    public int AttachmentExcelMaxMb { get; set; } = 50;
+    /// <summary>Images (.png, .jpg, .jpeg, .gif, .webp, .bmp): file name, size, dimensions and the alt texts of the documents that show them (default on).</summary>
+    public bool AttachmentImagesEnabled { get; set; } = true;
+    /// <summary>Largest image indexed, in MB (1-4096, default 25).</summary>
+    public int AttachmentImageMaxMb { get; set; } = 25;
+    /// <summary>Also index attachments in code folders without their own extension list (default off: icons and assets of applications).</summary>
+    public bool AttachmentsInCodeFolders { get; set; }
+    /// <summary>Seconds the text extraction of one attachment may take (10-1800, default 120); a slower file is skipped as unreadable.</summary>
+    public int AttachmentTimeoutSeconds { get; set; } = 120;
+    /// <summary>Minutes a download link of an attachment stays valid (1-60, default 10). Every link issued is audited.</summary>
+    public int AttachmentLinkMinutes { get; set; } = 10;
+
     /// <summary>Indexed in documentation folders (plus <c>.sql</c>, treated as documented DDL).</summary>
     public List<string> DocumentationExtensions { get; set; } = [".md", ".markdown", ".txt", ".html", ".htm", ".mmd", ".mermaid", ".svg"];
     /// <summary>

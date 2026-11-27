@@ -29,7 +29,9 @@ public sealed class SearchService(
     ILogger<SearchService> logger,
     IProjectStorageDirectory? storageDirectory = null,
     ContextIndex.Core.Extensions.IVectorSearchDispatcher? vectorSearch = null,
-    ContextIndex.Core.Extensions.ISavingsMeter? savings = null)
+    ContextIndex.Core.Extensions.ISavingsMeter? savings = null,
+    Attachments.AttachmentLookup? attachments = null,
+    ContextIndex.Core.Usage.FeatureUsageCounters? featureUsage = null)
 {
     private const int RrfK = 60;
     private const int MaxOffset = 1000;
@@ -173,6 +175,7 @@ public sealed class SearchService(
                         .OfType<DuplicateLocation>().ToList(),
                 });
             }
+            if (attachments is not null && results.Count > 0) results = await DecorateAttachmentsAsync(results, documents.Values, authorized, cancellationToken);
             resultCount = results.Count;
             success = true;
             // Savings facts (free core metering): the excerpts returned against reading the whole documents they come from.
@@ -203,6 +206,28 @@ public sealed class SearchService(
                 DurationMs = (int)stopwatch.ElapsedMilliseconds, ResultCount = resultCount, Success = success,
                 Mode = usedMode, LowConfidence = lowConfidence, Degraded = degraded, Detail = recordedQuery,
             });
+        }
+    }
+
+    /// <summary>
+    /// Attachments of the page's results: passages of PDF, Office files and images carry their attachment (with the page, slide or sheet), passages of
+    /// Markdown and HTML the images and files they reference. A failure leaves the results as they are (context only).
+    /// </summary>
+    private async Task<List<SearchResultItem>> DecorateAttachmentsAsync(List<SearchResultItem> results, IEnumerable<DocumentRecord> documents,
+        IReadOnlyCollection<string> authorized, CancellationToken cancellationToken)
+    {
+        try
+        {
+            var passages = results.Select(r => new Attachments.AttachmentPassage(r.DocumentId, r.StartLine, r.EndLine, r.HeadingPath)).ToList();
+            var found = await attachments!.DecorateAsync(authorized, documents.ToList(), passages, cancellationToken);
+            if (found.Documents.Count == 0 && found.References.Count == 0) return results;
+            featureUsage?.Count(ContextIndex.Core.Usage.FeatureUsageKeys.Feature, "search.attachment-results");
+            return results.Select((r, i) => r with { Attachment = found.For(passages[i]), Attachments = found.ReferencesOf(passages[i]) }).ToList();
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException || !cancellationToken.IsCancellationRequested)
+        {
+            logger.LogInformation(ex, "Attachments of the search results were not looked up");
+            return results;
         }
     }
 

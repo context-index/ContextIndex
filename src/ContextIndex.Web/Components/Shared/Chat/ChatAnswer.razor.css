@@ -287,3 +287,5 @@
     .ci-chat-msg-head { min-height: 26px; }
     .ci-chat-source-cards { grid-template-columns: minmax(0, 1fr); }
 }
+.ci-chat-attachments { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
+.ci-chat-attachments > .ci-help { display: inline-flex; align-items: center; gap: 6px; }

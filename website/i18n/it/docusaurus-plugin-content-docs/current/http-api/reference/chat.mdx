@@ -993,6 +993,51 @@ Gli oggetti JSON delle richieste e delle risposte di questa pagina. I nomi delle
 | `uiLanguage` | stringa, ammette null | no |  |
 | `consentMessageId` | intero (int64), ammette null | no |  |
 
+### `AttachmentAnchorInfo` {#schema-attachmentanchorinfo}
+
+| Proprietà | Tipo | Obbligatorio | Descrizione |
+|---|---|---|---|
+| `kind` | stringa | sì |  |
+| `number` | intero (int32) | sì |  |
+| `name` | stringa, ammette null | sì |  |
+| `label` | stringa | sì |  |
+| `fragment` | stringa | sì |  |
+
+### `AttachmentInfo` {#schema-attachmentinfo}
+
+| Proprietà | Tipo | Obbligatorio | Descrizione |
+|---|---|---|---|
+| `documentId` | intero (int64) | sì |  |
+| `projectId` | stringa | sì |  |
+| `source` | stringa | sì |  |
+| `path` | stringa | sì |  |
+| `fileName` | stringa | sì |  |
+| `format` | stringa | sì |  |
+| `type` | stringa | sì |  |
+| `mediaType` | stringa | sì |  |
+| `sizeBytes` | intero (int64) | no |  |
+| `title` | stringa, ammette null | no |  |
+| `parts` | intero (int32), ammette null | no |  |
+| `partKind` | stringa, ammette null | no |  |
+| `width` | intero (int32), ammette null | no |  |
+| `height` | intero (int32), ammette null | no |  |
+| `anchor` | [`AttachmentAnchorInfo`](#schema-attachmentanchorinfo), ammette null | no |  |
+| `previewable` | booleano | no |  |
+| `downloadUrl` | stringa | no |  |
+| `previewUrl` | stringa, ammette null | no |  |
+
+### `AttachmentReference` {#schema-attachmentreference}
+
+| Proprietà | Tipo | Obbligatorio | Descrizione |
+|---|---|---|---|
+| `kind` | stringa | sì |  |
+| `path` | stringa | sì |  |
+| `text` | stringa, ammette null | no |  |
+| `title` | stringa, ammette null | no |  |
+| `line` | intero (int32) | no |  |
+| `fragment` | stringa, ammette null | no |  |
+| `attachment` | [`AttachmentInfo`](#schema-attachmentinfo), ammette null | no |  |
+
 ### `ChatAttribution` {#schema-chatattribution}
 
 | Proprietà | Tipo | Obbligatorio | Descrizione |
@@ -1104,6 +1149,8 @@ Gli oggetti JSON delle richieste e delle risposte di questa pagina. I nomi delle
 | `estimatedTokens` | intero (int32) | no |  |
 | `truncated` | booleano | no |  |
 | `redacted` | booleano | no |  |
+| `attachment` | [`AttachmentInfo`](#schema-attachmentinfo), ammette null | no |  |
+| `attachments` | array di [`AttachmentReference`](#schema-attachmentreference) | no |  |
 | `citation` | stringa | no |  |
 
 ### `ChatFeedbackRequest` {#schema-chatfeedbackrequest}

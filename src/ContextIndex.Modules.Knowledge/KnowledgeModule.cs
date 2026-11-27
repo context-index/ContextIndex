@@ -23,6 +23,8 @@ public static class KnowledgeModule
         services.TryAddScoped<ProjectStructureService>();
         services.AddMemoryCache();
         services.TryAddScoped<GraphExplorerService>();
+        services.TryAddScoped<Attachments.AttachmentLookup>();
+        services.TryAddScoped<Attachments.AttachmentService>();
         return services;
     }
 }

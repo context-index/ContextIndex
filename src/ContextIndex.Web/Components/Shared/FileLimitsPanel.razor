@@ -176,6 +176,7 @@
     {
         FileLimitReasons.Size => Tone.Warning,
         FileLimitReasons.Encoding => Tone.Warning,
+        FileLimitReasons.Encrypted or FileLimitReasons.Unreadable or FileLimitReasons.AttachmentSize => Tone.Warning,
         FileLimitReasons.Binary or FileLimitReasons.Generated => Tone.Neutral,
         FileLimitReasons.Streamed => Tone.Info,
         _ => Tone.Info,

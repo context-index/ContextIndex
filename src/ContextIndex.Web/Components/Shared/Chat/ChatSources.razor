@@ -84,6 +84,11 @@
                         {
                             <p class="ci-help">@L["ChatExpansionReason", evidence.Reason]</p>
                         }
+                        @if (evidence.Attachment is { } attachment)
+                        {
+                            <AttachmentCard Attachment="attachment" Compact="true" UiId="chat.sources-drawer.projects.attachment" />
+                        }
+                        <AttachmentList References="evidence.Attachments" Compact="true" UiId="chat.sources-drawer.projects.references" />
                         @if (active)
                         {
                             <CodeBlock Code="@evidence.Text" LineNumbers="true" StartLine="@evidence.StartLine" Copy="false" MaxHeight="320px"

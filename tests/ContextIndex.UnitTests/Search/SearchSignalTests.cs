@@ -11,12 +11,13 @@ public sealed class SearchSignalTests
     [InlineData("Documentation")]
     [InlineData(" DOCS ")]
     public void The_documentation_group_selects_every_documentation_format(string value) =>
-        Assert.Equal(["markdown", "text", "html", "svg", "mermaid"], DocumentKindGroups.Expand([value]));
+        Assert.Equal(["markdown", "text", "html", "svg", "mermaid", "pdf", "docx", "pptx", "xlsx", "image"], DocumentKindGroups.Expand([value]));
 
     [Fact]
     public void Groups_and_kinds_combine_without_duplicates_and_keep_their_order()
     {
-        Assert.Equal(["sql", "markdown", "text", "html", "svg", "mermaid"], DocumentKindGroups.Expand(["SQL", "documentation", "markdown", null, ""]));
+        Assert.Equal(["sql", "markdown", "text", "html", "svg", "mermaid", "pdf", "docx", "pptx", "xlsx", "image"], DocumentKindGroups.Expand(["SQL", "documentation", "markdown", null, ""]));
+        Assert.Equal(["pdf", "docx", "pptx", "xlsx", "image"], DocumentKindGroups.Expand(["attachments"]));
         Assert.Equal(["csharp"], DocumentKindGroups.Expand(["CSharp"]));
         Assert.Empty(DocumentKindGroups.Expand(null));
         Assert.True(DocumentKindGroups.IsGroup("Code"));

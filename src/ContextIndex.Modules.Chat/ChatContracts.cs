@@ -45,6 +45,10 @@ public sealed record ChatEvidence
     public bool Truncated { get; init; }
     /// <summary>Secret-like values were replaced before the passage was given to the model.</summary>
     public bool Redacted { get; init; }
+    /// <summary>The passage is part of an attachment (PDF, Office file, image): its format, page, slide or sheet, preview and download URLs.</summary>
+    public ContextIndex.Modules.Knowledge.AttachmentInfo? Attachment { get; init; }
+    /// <summary>Images and files the passage shows or links (Markdown, HTML): the chat lists them with the answer.</summary>
+    public IReadOnlyList<ContextIndex.Modules.Knowledge.AttachmentReference> Attachments { get; init; } = [];
 
     /// <summary><c>project/source/path:start-end</c>.</summary>
     public string Citation => $"{ProjectId}/{Source}/{Path}:{StartLine}-{EndLine}";

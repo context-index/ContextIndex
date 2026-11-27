@@ -95,6 +95,7 @@ public static class KnowledgeRows
         public long IndexedAt { get; set; }
         public string AnalysisStatus { get; set; } = "ok";
         public string? Content { get; set; }
+        public string? ChangeToken { get; set; }
 
         public DocumentRecord ToRecord() => new()
         {
@@ -103,6 +104,7 @@ public static class KnowledgeRows
             ContentHash = ContentHash, SizeBytes = SizeBytes, LineCount = (int)LineCount, GitBranch = GitBranch, GitCommit = GitCommit,
             Uncommitted = Uncommitted, Scope = Enum.TryParse<KnowledgeScope>(Scope, true, out var s) ? s : KnowledgeScope.Local,
             ModifiedAt = ModifiedAt is { } m ? FromUnixMs(m) : null, IndexedAt = FromUnixMs(IndexedAt), AnalysisStatus = AnalysisStatus, Content = Content,
+            ChangeToken = ChangeToken,
         };
     }
 

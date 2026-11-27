@@ -154,6 +154,46 @@
             </div>
             <TextField Immediate="true" @bind-Value="excludePatterns" Id="settings-global-exclude-patterns" Error="@ErrorFor("GlobalExcludePatterns")" Label="@L["GlobalExcludePatterns"]" Lines="8" HelperText="@L["ExcludePatternsHint"]" Mono="true" />
         </Section>
+        <Section Title="@L["Attachments"]" Description="@L["AttachmentsSettingsHint"]" data-testid="settings-attachments" data-ui-id="admin.settings.attachments"
+                 ErrorCount="@ErrorCountFor("AttachmentPdfMaxMb", "AttachmentWordMaxMb", "AttachmentPowerPointMaxMb", "AttachmentExcelMaxMb", "AttachmentImageMaxMb", "AttachmentTimeoutSeconds", "AttachmentLinkMinutes")">
+            <Checkbox Switch="true" @bind-Value="settings.AttachmentsEnabled" Label="@L["AttachmentsEnabled"]" Description="@L["AttachmentsEnabledHint"]"
+                      Id="settings-attachments-enabled" data-ui-id="admin.settings.attachments.enabled" />
+            <div class="ci-form-grid" style="--ci-min:220px">
+                <div class="ci-stack-sm" data-ui-id="admin.settings.attachments.pdf">
+                    <Checkbox Switch="true" @bind-Value="settings.AttachmentPdfEnabled" Label="@L["AttachmentTypePdf"]" Disabled="@(!settings.AttachmentsEnabled)" Id="settings-attachments-pdf" />
+                    <NumberField TValue="int" @bind-Value="settings.AttachmentPdfMaxMb" Id="settings-attachments-pdf-max" Error="@ErrorFor("AttachmentPdfMaxMb")" Label="@L["AttachmentMaxSize"]"
+                                 Min="1" Max="4096" Suffix="MB" Disabled="@(!settings.AttachmentsEnabled || !settings.AttachmentPdfEnabled)" />
+                </div>
+                <div class="ci-stack-sm" data-ui-id="admin.settings.attachments.word">
+                    <Checkbox Switch="true" @bind-Value="settings.AttachmentWordEnabled" Label="@L["AttachmentTypeWord"]" Disabled="@(!settings.AttachmentsEnabled)" Id="settings-attachments-word" />
+                    <NumberField TValue="int" @bind-Value="settings.AttachmentWordMaxMb" Id="settings-attachments-word-max" Error="@ErrorFor("AttachmentWordMaxMb")" Label="@L["AttachmentMaxSize"]"
+                                 Min="1" Max="4096" Suffix="MB" Disabled="@(!settings.AttachmentsEnabled || !settings.AttachmentWordEnabled)" />
+                </div>
+                <div class="ci-stack-sm" data-ui-id="admin.settings.attachments.powerpoint">
+                    <Checkbox Switch="true" @bind-Value="settings.AttachmentPowerPointEnabled" Label="@L["AttachmentTypePowerPoint"]" Disabled="@(!settings.AttachmentsEnabled)" Id="settings-attachments-powerpoint" />
+                    <NumberField TValue="int" @bind-Value="settings.AttachmentPowerPointMaxMb" Id="settings-attachments-powerpoint-max" Error="@ErrorFor("AttachmentPowerPointMaxMb")" Label="@L["AttachmentMaxSize"]"
+                                 Min="1" Max="4096" Suffix="MB" Disabled="@(!settings.AttachmentsEnabled || !settings.AttachmentPowerPointEnabled)" />
+                </div>
+                <div class="ci-stack-sm" data-ui-id="admin.settings.attachments.excel">
+                    <Checkbox Switch="true" @bind-Value="settings.AttachmentExcelEnabled" Label="@L["AttachmentTypeExcel"]" Disabled="@(!settings.AttachmentsEnabled)" Id="settings-attachments-excel" />
+                    <NumberField TValue="int" @bind-Value="settings.AttachmentExcelMaxMb" Id="settings-attachments-excel-max" Error="@ErrorFor("AttachmentExcelMaxMb")" Label="@L["AttachmentMaxSize"]"
+                                 Min="1" Max="4096" Suffix="MB" Disabled="@(!settings.AttachmentsEnabled || !settings.AttachmentExcelEnabled)" />
+                </div>
+                <div class="ci-stack-sm" data-ui-id="admin.settings.attachments.images">
+                    <Checkbox Switch="true" @bind-Value="settings.AttachmentImagesEnabled" Label="@L["AttachmentTypeImages"]" Disabled="@(!settings.AttachmentsEnabled)" Id="settings-attachments-images" />
+                    <NumberField TValue="int" @bind-Value="settings.AttachmentImageMaxMb" Id="settings-attachments-images-max" Error="@ErrorFor("AttachmentImageMaxMb")" Label="@L["AttachmentMaxSize"]"
+                                 Min="1" Max="4096" Suffix="MB" Disabled="@(!settings.AttachmentsEnabled || !settings.AttachmentImagesEnabled)" />
+                </div>
+            </div>
+            <Checkbox Switch="true" @bind-Value="settings.AttachmentsInCodeFolders" Label="@L["AttachmentsInCodeFolders"]" Description="@L["AttachmentsInCodeFoldersHint"]"
+                      Disabled="@(!settings.AttachmentsEnabled)" Id="settings-attachments-code-folders" data-ui-id="admin.settings.attachments.in-code-folders" />
+            <div class="ci-form-grid" style="--ci-min:220px">
+                <NumberField TValue="int" @bind-Value="settings.AttachmentTimeoutSeconds" Id="settings-attachments-timeout" Error="@ErrorFor("AttachmentTimeoutSeconds")"
+                             Label="@L["AttachmentTimeout"]" HelperText="@L["AttachmentTimeoutHint"]" Min="10" Max="1800" Suffix="s" data-ui-id="admin.settings.attachments.timeout" />
+                <NumberField TValue="int" @bind-Value="settings.AttachmentLinkMinutes" Id="settings-attachments-link-minutes" Error="@ErrorFor("AttachmentLinkMinutes")"
+                             Label="@L["AttachmentLinkMinutes"]" HelperText="@L["AttachmentLinkMinutesHint"]" Min="1" Max="60" Suffix="min" data-ui-id="admin.settings.attachments.link-minutes" />
+            </div>
+        </Section>
         <div class="ci-grid-2">
             <Section Title="@L["GraphLimits"]" ErrorCount="@ErrorCountFor("GraphDefaultDepth", "GraphMaxDepth", "GraphDefaultNodeLimit", "GraphMaxNodeLimit")">
                 <div class="ci-form-grid" style="--ci-min:180px">

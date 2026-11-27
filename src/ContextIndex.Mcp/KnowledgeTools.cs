@@ -70,7 +70,10 @@ public sealed class KnowledgeTools(IServiceProvider services)
         }, cancellationToken), cancellationToken);
 
     [McpServerTool(Name = "get_document", ReadOnly = true, Destructive = false, Idempotent = true, OpenWorld = false)]
-    [Description("Read an indexed document (by documentId, or projectId + path) with line-range paging. Content is returned exactly as indexed with its 1-based start line.")]
+    [Description("Read an indexed document (by documentId, or projectId + path) with line-range paging. Content is returned exactly as indexed with its 1-based start line. " +
+                 "For an attachment (PDF, Word, PowerPoint, Excel file or image) content is its extracted text (parts start with lines such as 'Page 3', 'Slide 4 › Title', " +
+                 "'Sheet Revenue'); attachment describes the file (format, size, pages or slides, image dimensions) and downloadLink is a short-lived link to the original " +
+                 "file (no raw bytes are returned; the link is audited and expires after a few minutes).")]
     public Task<DocumentContent> GetDocument(
         [Description("Document id from a search result.")] long? documentId = null,
         [Description("Project id (with path).")] string? projectId = null,
@@ -80,8 +83,24 @@ public sealed class KnowledgeTools(IServiceProvider services)
         [Description("Maximum lines (default 400, max 2000).")] int maxLines = 400,
         [Description("Include the heading outline.")] bool includeOutline = false,
         CancellationToken cancellationToken = default) =>
-        RunAsync("get_document", (scope, sp) => sp.GetRequiredService<DocumentService>()
-            .GetAsync(scope, documentId, projectId, path, startLine, endLine, maxLines, includeOutline, cancellationToken), cancellationToken);
+        RunAsync("get_document", async (scope, sp) =>
+        {
+            var content = await sp.GetRequiredService<DocumentService>().GetAsync(scope, documentId, projectId, path, startLine, endLine, maxLines, includeOutline, cancellationToken);
+            if (content.Attachment is not { } attachment) return content;
+            // Attachments: metadata and a short-lived download link instead of the bytes (audited as attachment.download-link-issued).
+            var link = await sp.GetRequiredService<ContextIndex.Modules.Knowledge.Attachments.AttachmentService>()
+                .IssueLinkAsync(scope, attachment.DocumentId, inline: false, McpBaseUrl(sp), cancellationToken);
+            return content with { DownloadLink = link };
+        }, cancellationToken);
+
+    /// <summary>The server's address for absolute links: <c>ContextIndex:PublicBaseUrl</c>, else the HTTP request of a remote MCP session.</summary>
+    private static string? McpBaseUrl(IServiceProvider sp)
+    {
+        var configured = sp.GetService<ContextIndex.Infrastructure.Configuration.ContextIndexOptions>()?.PublicBaseUrl;
+        if (!string.IsNullOrWhiteSpace(configured)) return configured.TrimEnd('/');
+        var request = sp.GetService<Microsoft.AspNetCore.Http.IHttpContextAccessor>()?.HttpContext?.Request;
+        return request is { Host.HasValue: true } ? $"{request.Scheme}://{request.Host}{request.PathBase}" : null;
+    }
 
     [McpServerTool(Name = "get_json_value", ReadOnly = true, Destructive = false, Idempotent = true, OpenWorld = false)]
     [Description("Read one value of an indexed JSON document by JSON Pointer (RFC 6901, e.g. /cases/12/result) without reading the whole file: its JSON text as indexed (truncated at maxCharacters), type, line range, size, value hash and the pointers of its first members or elements to drill down. Search results of JSON files carry the pointer of each chunk as their heading path; JSON value entities (kind json_value) carry it as their qualified name.")]

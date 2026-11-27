@@ -993,6 +993,51 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 | `uiLanguage` | سلسلة نصية، يقبل null | لا |  |
 | `consentMessageId` | عدد صحيح (int64)، يقبل null | لا |  |
 
+### `AttachmentAnchorInfo` {#schema-attachmentanchorinfo}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `kind` | سلسلة نصية | نعم |  |
+| `number` | عدد صحيح (int32) | نعم |  |
+| `name` | سلسلة نصية، يقبل null | نعم |  |
+| `label` | سلسلة نصية | نعم |  |
+| `fragment` | سلسلة نصية | نعم |  |
+
+### `AttachmentInfo` {#schema-attachmentinfo}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `documentId` | عدد صحيح (int64) | نعم |  |
+| `projectId` | سلسلة نصية | نعم |  |
+| `source` | سلسلة نصية | نعم |  |
+| `path` | سلسلة نصية | نعم |  |
+| `fileName` | سلسلة نصية | نعم |  |
+| `format` | سلسلة نصية | نعم |  |
+| `type` | سلسلة نصية | نعم |  |
+| `mediaType` | سلسلة نصية | نعم |  |
+| `sizeBytes` | عدد صحيح (int64) | لا |  |
+| `title` | سلسلة نصية، يقبل null | لا |  |
+| `parts` | عدد صحيح (int32)، يقبل null | لا |  |
+| `partKind` | سلسلة نصية، يقبل null | لا |  |
+| `width` | عدد صحيح (int32)، يقبل null | لا |  |
+| `height` | عدد صحيح (int32)، يقبل null | لا |  |
+| `anchor` | [`AttachmentAnchorInfo`](#schema-attachmentanchorinfo)، يقبل null | لا |  |
+| `previewable` | قيمة منطقية | لا |  |
+| `downloadUrl` | سلسلة نصية | لا |  |
+| `previewUrl` | سلسلة نصية، يقبل null | لا |  |
+
+### `AttachmentReference` {#schema-attachmentreference}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `kind` | سلسلة نصية | نعم |  |
+| `path` | سلسلة نصية | نعم |  |
+| `text` | سلسلة نصية، يقبل null | لا |  |
+| `title` | سلسلة نصية، يقبل null | لا |  |
+| `line` | عدد صحيح (int32) | لا |  |
+| `fragment` | سلسلة نصية، يقبل null | لا |  |
+| `attachment` | [`AttachmentInfo`](#schema-attachmentinfo)، يقبل null | لا |  |
+
 ### `ChatAttribution` {#schema-chatattribution}
 
 | الخاصية | النوع | مطلوب | الوصف |
@@ -1104,6 +1149,8 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 | `estimatedTokens` | عدد صحيح (int32) | لا |  |
 | `truncated` | قيمة منطقية | لا |  |
 | `redacted` | قيمة منطقية | لا |  |
+| `attachment` | [`AttachmentInfo`](#schema-attachmentinfo)، يقبل null | لا |  |
+| `attachments` | مصفوفة من [`AttachmentReference`](#schema-attachmentreference) | لا |  |
 | `citation` | سلسلة نصية | لا |  |
 
 ### `ChatFeedbackRequest` {#schema-chatfeedbackrequest}

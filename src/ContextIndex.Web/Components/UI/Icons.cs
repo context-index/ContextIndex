@@ -47,6 +47,10 @@ public static class Icons
     // Objects
     public const string File = "M6 3h8l4 4v14H6zM14 3v4h4";
     public const string FileText = "M6 3h8l4 4v14H6zM14 3v4h4M9 13h6M9 17h4";
+    /// <summary>A picture (image attachments).</summary>
+    public const string Image = "M4 5h16v14H4zM4 16l5-5 4 4 2-2 5 5M15.5 8.5a1 1 0 1 0 0 2a1 1 0 1 0 0-2z";
+    /// <summary>A presentation board (PowerPoint attachments).</summary>
+    public const string Presentation = "M3 4h18M5 4v11h14V4M12 15v3M8 21l4-3 4 3";
     public const string Lines = "M4 6h16M4 12h16M4 18h10";
     public const string Cube = "M12 3l8 4.5v9L12 21l-8-4.5v-9zM12 12l8-4.5M12 12v9M12 12L4 7.5";
     public const string Relation = "M6 4a2 2 0 1 0 0 4a2 2 0 1 0 0-4zM18 16a2 2 0 1 0 0 4a2 2 0 1 0 0-4zM7.5 7.5l9 9";

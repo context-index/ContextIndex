@@ -31,7 +31,8 @@ public sealed record RetrievalLimits(int MaxEvidence, int BudgetTokens, bool Rel
 /// before the rest of the ranking, so it fits into the evidence limit.
 /// </para>
 /// </summary>
-public sealed class EvidenceRetriever(SearchService search, IKnowledgeIndexReader reader, ILogger<EvidenceRetriever> logger)
+public sealed class EvidenceRetriever(SearchService search, IKnowledgeIndexReader reader, ILogger<EvidenceRetriever> logger,
+    ContextIndex.Modules.Knowledge.Attachments.AttachmentLookup? attachments = null, ContextIndex.Core.Usage.FeatureUsageCounters? featureUsage = null)
 {
     private const int MaxPerDocument = 2;
     private const int MaxExpansions = 4;
@@ -89,7 +90,30 @@ public sealed class EvidenceRetriever(SearchService search, IKnowledgeIndexReade
         }
 
         var selected = Select(candidates, limits, warnings);
+        if (attachments is not null && selected.Count > 0) selected = await DecorateAttachmentsAsync(selected, authorized, cancellationToken);
         return new RetrievalResult(selected, warnings.Distinct(StringComparer.Ordinal).ToList(), response.ProjectsSearched, candidates.Count, started.ElapsedMilliseconds);
+    }
+
+    /// <summary>
+    /// The attachments of the selected passages (the passage of a PDF, Office file or image; the images and files a Markdown or HTML passage shows
+    /// or links), so the chat lists them with the answer. Context only: a failure leaves the evidence as it is.
+    /// </summary>
+    private async Task<List<ChatEvidence>> DecorateAttachmentsAsync(List<ChatEvidence> selected, IReadOnlyCollection<string> authorized, CancellationToken cancellationToken)
+    {
+        try
+        {
+            var documents = await reader.GetDocumentsAsync(selected.Select(e => e.DocumentId).Distinct().ToList(), cancellationToken);
+            var passages = selected.Select(e => new ContextIndex.Modules.Knowledge.Attachments.AttachmentPassage(e.DocumentId, e.StartLine, e.EndLine, e.HeadingPath)).ToList();
+            var found = await attachments!.DecorateAsync(authorized, documents.Where(d => authorized.Contains(d.ProjectId)).ToList(), passages, cancellationToken);
+            if (found.Documents.Count == 0 && found.References.Count == 0) return selected;
+            featureUsage?.Count(ContextIndex.Core.Usage.FeatureUsageKeys.Feature, "chat.attachment-sources");
+            return selected.Select((e, i) => e with { Attachment = found.For(passages[i]), Attachments = found.ReferencesOf(passages[i]) }).ToList();
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException || !cancellationToken.IsCancellationRequested)
+        {
+            logger.LogInformation(ex, "Attachments of the chat sources were not looked up");
+            return selected;
+        }
     }
 
     /// <summary>
