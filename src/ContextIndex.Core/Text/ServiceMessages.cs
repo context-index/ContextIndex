@@ -591,6 +591,18 @@ public static class ServiceMessages
     public const string CloudLicenseNotFromCloud = "The licence of {0} is not a ContextIndex Cloud licence.";
     public const string CloudLicenseInvalidFile = "The ContextIndex Cloud sent a licence that cannot be read.";
     public const string CloudLicenseOtherPlugin = "The licence from the ContextIndex Cloud is for {0}, not for {1}.";
+    public const string CloudPurchaseNeedsLink = "Paid plugins need a ContextIndex Cloud account: link this installation to an account first.";
+    public const string CloudSalesClosed = "Purchases are not available.";
+    public const string CloudNotForSale = "{0} is not for sale.";
+    public const string CloudEditionUnavailable = "{0} has no {1} edition for sale; choose Business or Professional.";
+    public const string CloudPurchaseSeats = "Choose between 1 and {0} device seat(s).";
+    public const string CloudUserSeatsRequired = "{0} is licensed per device and per user: enter the number of users (1-{1}).";
+    public const string CloudCurrencyInvalid = "Choose CHF or USD, or leave the currency to the checkout.";
+    public const string CloudPurchaseEmailRequired = "Enter the e-mail of the licence and confirm it: Checkout is prefilled with it, and the licence and its receipts go to it.";
+    public const string CloudNoPendingPurchase = "No purchase is in progress.";
+    public const string CloudPurchaseExpired = "The checkout ended without a payment; start the purchase again.";
+    public const string CloudLicenceKeyRequired = "Enter the licence key and the e-mail used at checkout.";
+    public const string CloudLicenceKeyUnknown = "No licence matches this key and e-mail address.";
 
     /// <summary>Formats a template with invariant culture (the English text that services throw).</summary>
     public static string Format(string template, params object?[] arguments) => string.Format(CultureInfo.InvariantCulture, template, arguments);

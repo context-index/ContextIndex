@@ -51,6 +51,23 @@ public static class CloudErrors
     public const string Unauthorized = "unauthorized";
     public const string NotFound = "not-found";
     public const string RateLimited = "rate-limited";
+    public const string PlanUnavailable = "plan-unavailable";
+    public const string DocumentsMissing = "documents-missing";
+    public const string ProfessionalSeatLimit = "professional-seat-limit";
+    public const string UserSeatsRequired = "user-seats-required";
+    public const string CurrencyUnavailable = "currency-unavailable";
+    public const string LicenceKeyUnknown = "licence-key-unknown";
+    public const string RefundUnavailable = "refund-unavailable";
+    public const string RefundAlreadyRequested = "refund-already-requested";
+    public const string UserSeatsExhausted = "user-seats-exhausted";
+    public const string LicenseExpired = "license-expired";
+    public const string SessionTakenOver = "session-taken-over";
+    public const string SessionExpired = "session-expired";
+    public const string SessionForeign = "session-foreign";
+    public const string VersionMismatch = "version-mismatch";
+    public const string NotEntitled = "not-entitled";
+    public const string QuotaExceeded = "quota-exceeded";
+    public const string ArtifactUnknown = "artifact-unknown";
 }
 
 /// <summary><c>GET /api/v1/status</c>: the cloud's remote release switch and modes.</summary>
@@ -238,3 +255,34 @@ public sealed record CloudCatalogPrice
 public sealed record CloudCatalogPackage(string? ArtifactId, string? Version, long SizeBytes, IReadOnlyList<CloudCatalogPart>? Parts);
 
 public sealed record CloudCatalogPart(long Size, string? Sha256);
+
+/// <summary><c>POST /api/v1/purchases</c>: the Stripe Checkout of an in-app purchase and the token to poll it with.</summary>
+public sealed record CloudPurchaseStart
+{
+    [JsonPropertyName("purchase_id")] public string PurchaseId { get; init; } = "";
+    [JsonPropertyName("poll_token")] public string PollToken { get; init; } = "";
+    [JsonPropertyName("checkout_url")] public string CheckoutUrl { get; init; } = "";
+    [JsonPropertyName("interval")] public int Interval { get; init; } = 5;
+    [JsonPropertyName("expires_in")] public int ExpiresIn { get; init; } = 86400;
+    /// <summary>This installation already holds a seat of the plugin: the new seat is for another device.</summary>
+    [JsonPropertyName("deviceAlreadyLicensed")] public bool DeviceAlreadyLicensed { get; init; }
+}
+
+/// <summary><c>POST /api/v1/purchases/token</c> after the payment (once): the instance token, the licence key and the account's licences.</summary>
+public sealed record CloudPurchaseToken
+{
+    [JsonPropertyName("access_token")] public string AccessToken { get; init; } = "";
+    [JsonPropertyName("token_type")] public string TokenType { get; init; } = "";
+    [JsonPropertyName("instance")] public CloudInstance? Instance { get; init; }
+    [JsonPropertyName("licence_key")] public string? LicenceKey { get; init; }
+    [JsonPropertyName("licenses")] public List<CloudLicense>? Licenses { get; init; }
+}
+
+/// <summary><c>POST /api/v1/instances/recover</c>: linked again with the licence key and the checkout e-mail.</summary>
+public sealed record CloudRecovery
+{
+    [JsonPropertyName("access_token")] public string AccessToken { get; init; } = "";
+    [JsonPropertyName("token_type")] public string TokenType { get; init; } = "";
+    [JsonPropertyName("instance")] public CloudInstance? Instance { get; init; }
+    [JsonPropertyName("licenses")] public List<CloudLicense>? Licenses { get; init; }
+}

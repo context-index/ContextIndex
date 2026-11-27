@@ -28,7 +28,11 @@ public sealed class FakeCloud : HttpMessageHandler
 
     /// <summary>A plugin of the catalog.</summary>
     public sealed record Plugin(string Id, string Name, bool Personal = true, int? TrialDays = 3, string Category = "feature", string State = "active",
-        string Audience = "all", bool ForSale = false);
+        string Audience = "all", bool ForSale = false, string Licensing = "device");
+
+    /// <summary>An in-app purchase (POST /api/v1/purchases) and whether it was paid.</summary>
+    public sealed record Purchase(string Id, string PollToken, string PluginId, string Edition, int Seats, int? UserSeats, string? Email, string? Currency, string? InstanceId,
+        bool DeviceAlreadyLicensed, bool Paid = false, bool Consumed = false, string? SubscriptionId = null);
 
     private sealed record Holder(string Subscription, int Seat, string InstanceId, string CertificateId, bool Active);
 
@@ -78,6 +82,30 @@ public sealed class FakeCloud : HttpMessageHandler
     public List<Plugin> Plugins { get; } = [];
     /// <summary>The account's licences (GET /api/v1/licenses).</summary>
     public List<byte[]> AccountLicenses { get; } = [];
+
+    /// <summary>The in-app purchases in the order they were started.</summary>
+    public List<Purchase> Purchases { get; } = [];
+    /// <summary>The licence key of every paid purchase (key → e-mail used at checkout), for the licence-key recovery.</summary>
+    public Dictionary<string, string> LicenceKeys { get; } = new(StringComparer.Ordinal);
+
+    /// <summary>Simulates the payment of the newest purchase in Stripe Checkout: the account gets the licence (seats, user seats) and a licence key.</summary>
+    public string CompletePurchase(int days = 30)
+    {
+        lock (gate)
+        {
+            var index = Purchases.FindLastIndex(p => !p.Paid);
+            var purchase = Purchases[index];
+            var license = IssueAccountLicense(purchase.PluginId, purchase.Edition, purchase.Seats, days, userSeats: purchase.UserSeats);
+            var subscription = LicenseVerifier.Peek(license).Payload!.Subscription;
+            Purchases[index] = purchase with { Paid = true, SubscriptionId = subscription };
+            var key = "CIK-" + Convert.ToHexString(RandomNumberGenerator.GetBytes(8));
+            LicenceKeys[key] = purchase.Email ?? AccountEmail;
+            lastLicenceKey = key;
+            return key;
+        }
+    }
+
+    private string? lastLicenceKey;
 
     public void ApproveLink() => approval = 1;
     public void DenyLink() => approval = -1;
@@ -151,23 +179,73 @@ public sealed class FakeCloud : HttpMessageHandler
                 ("POST", "/api/v1/free-licenses") => FreeLicense(body, authorized),
                 ("GET", "/api/v1/trials/policy") => TrialPolicy(uri.Query),
                 ("POST", "/api/v1/trials") => Trial(body, authorized),
-                ("GET", "/api/v1/licenses") => authorized
-                    ? Json(new
-                    {
-                        licenses = AccountLicenses.Select(l => LicenseVerifier.Peek(l).Payload!).Zip(AccountLicenses).Select(x => new
-                        {
-                            licenseId = x.First.LicenseId, subscriptionId = x.First.Subscription, pluginIds = x.First.CoveredPluginIds, trial = x.First.IsTrial,
-                            issuedAt = x.First.IssuedAt, expiresAt = x.First.ExpiresAt, status = "active", file = Convert.ToBase64String(x.Second),
-                        }),
-                    })
-                    : Problem(401, "unauthorized", "An instance token is required."),
+                ("GET", "/api/v1/licenses") => authorized ? Json(new { licenses = LicensesJson() }) : Problem(401, "unauthorized", "An instance token is required."),
                 ("GET", _) when path.StartsWith("/api/v1/subscriptions/", StringComparison.Ordinal) && path.EndsWith("/seats", StringComparison.Ordinal) =>
                     authorized ? Seats(path.Split('/')[4]) : Problem(401, "unauthorized", "An instance token is required."),
+                ("POST", "/api/v1/purchases") => PurchaseStart(body, authorized),
+                ("POST", "/api/v1/purchases/token") => PurchaseToken(body),
+                ("POST", "/api/v1/instances/recover") => Recover(body),
                 ("POST", "/license/v1/activations") => Activate(body, headers),
                 ("POST", "/license/v1/deactivations") => Deactivate(body),
                 _ => Problem(404, "not-found", $"{method} {path} is not part of the fake cloud."),
             };
         }
+    }
+
+    private object[] LicensesJson() =>
+        AccountLicenses.Select(l => LicenseVerifier.Peek(l).Payload!).Zip(AccountLicenses).Select(x => (object)new
+        {
+            licenseId = x.First.LicenseId, subscriptionId = x.First.Subscription, pluginIds = x.First.CoveredPluginIds, trial = x.First.IsTrial,
+            issuedAt = x.First.IssuedAt, expiresAt = x.First.ExpiresAt, status = "active", file = Convert.ToBase64String(x.Second),
+        }).ToArray();
+
+    // ------------------------------------------------------------------------------------------------ purchases and the licence-key recovery
+
+    private HttpResponseMessage PurchaseStart(byte[] body, bool authorized)
+    {
+        if (AccountMode == "accounts" && !authorized) return Problem(401, "account-required", "Paid plugins need a ContextIndex Cloud account: link this instance first.");
+        if (!SalesOpen) return Problem(403, "sales-closed", "Purchases are not available.");
+        var json = JsonNode.Parse(body)!;
+        var planId = json["planId"]?.GetValue<string>() ?? "";
+        var plugin = Plugins.FirstOrDefault(p => planId == "price_pro_" + p.Id || planId == "price_biz_" + p.Id);
+        if (plugin is null || !plugin.ForSale || plugin.State != "active") return Problem(404, "plan-unavailable", "Unknown plan.");
+        var edition = planId.StartsWith("price_pro_", StringComparison.Ordinal) ? LicenseEditions.Professional : LicenseEditions.Business;
+        var seats = json["seats"]?.GetValue<int>() ?? 1;
+        if (edition == LicenseEditions.Professional && seats != 1) return Problem(400, "professional-seat-limit", "Professional has one seat.");
+        var userSeats = json["userSeats"]?.GetValue<int?>();
+        if (plugin.Licensing == "device+users" && userSeats is null) return Problem(400, "user-seats-required", "The number of users is required.");
+        var instanceId = json["instanceId"]?.GetValue<string>();
+        var already = instanceId is not null && holders.Any(h => h.Active && h.InstanceId == instanceId && PluginsOf(h.Subscription).Contains(plugin.Id));
+        var id = "pur_" + Convert.ToHexStringLower(RandomNumberGenerator.GetBytes(6));
+        var poll = "pt_" + Convert.ToHexStringLower(RandomNumberGenerator.GetBytes(12));
+        Purchases.Add(new Purchase(id, poll, plugin.Id, edition, seats, userSeats, json["email"]?.GetValue<string>(), json["currency"]?.GetValue<string>(), instanceId, already));
+        return Json(new { purchase_id = id, poll_token = poll, checkout_url = "https://checkout.example.test/c/" + id, interval = 1, expires_in = 86400, deviceAlreadyLicensed = already }, 201);
+    }
+
+    private HttpResponseMessage PurchaseToken(byte[] body)
+    {
+        var poll = JsonNode.Parse(body)?["poll_token"]?.GetValue<string>();
+        var index = Purchases.FindIndex(p => p.PollToken == poll);
+        if (index < 0) return OAuth(400, "invalid_grant", "Unknown poll token.");
+        var purchase = Purchases[index];
+        if (purchase.Consumed) return OAuth(400, "invalid_grant", "Already consumed.");
+        if (!purchase.Paid) return OAuth(400, "authorization_pending", "Waiting for the payment.");
+        Purchases[index] = purchase with { Consumed = true };
+        return Json(new
+        {
+            access_token = Token, token_type = "Bearer", instance = new { id = "ins_123", name = "ContextIndex test" },
+            licence_key = lastLicenceKey, licenses = LicensesJson(),
+        });
+    }
+
+    private HttpResponseMessage Recover(byte[] body)
+    {
+        var json = JsonNode.Parse(body)!;
+        var key = json["licenceKey"]?.GetValue<string>() ?? "";
+        var email = json["email"]?.GetValue<string>() ?? "";
+        if (!LicenceKeys.TryGetValue(key, out var owner) || !string.Equals(owner, email, StringComparison.OrdinalIgnoreCase))
+            return Problem(404, "licence-key-unknown", "No licence matches this key and e-mail address.");
+        return Json(new { access_token = Token, token_type = "Bearer", instance = new { id = "ins_123", name = json["instanceName"]?.GetValue<string>() }, licenses = LicensesJson() }, 201);
     }
 
     // ------------------------------------------------------------------------------------------------ device flow
@@ -222,16 +300,16 @@ public sealed class FakeCloud : HttpMessageHandler
             {
                 id = p.Id, name = p.Name, version = HostVersion, description = p.Name + " for tests.", publisher = "ContextIndex", url = (string?)null, download = (string?)null,
                 sha256 = new string('b', 64), capabilities = new[] { "analyzers" }, pluginApi = "1.5", hostMinVersion = (string?)null, premium = true,
-                state = p.State, audience = p.Audience, licensing = "device", category = p.Category, forSale = p.ForSale && SalesOpen, publishedAt = CatalogGeneratedAt.AddDays(-10),
+                state = p.State, audience = p.Audience, licensing = p.Licensing, category = p.Category, forSale = p.ForSale && SalesOpen, publishedAt = CatalogGeneratedAt.AddDays(-10),
                 trial = new { available = p.TrialDays is not null && TrialsOpen && p.State == "active", days = p.TrialDays },
                 personal = new { available = p.Personal && !BecamePaid.Contains(p.Id) && p.State == "active", nonCommercialOnly = true, licenseDays = FreeLicenseDays },
                 compatibility = new { },
                 prices = new[]
                 {
-                    new { planId = "price_pro", name = p.Name + " Professional", edition = "Professional", audience = "professional", lookupKey = "x.professional.monthly",
+                    new { planId = "price_pro_" + p.Id, name = p.Name + " Professional", edition = "Professional", audience = "professional", lookupKey = "x.professional.monthly",
                           seatType = "device", kind = "subscription", interval = "month", amount = 900L, currency = "chf",
                           amounts = new Dictionary<string, long> { ["chf"] = 900, ["usd"] = 1000 }, seats = 1, maxQuantity = 1 },
-                    new { planId = "price_biz", name = p.Name + " Business", edition = "Business", audience = "business", lookupKey = "x.business.monthly",
+                    new { planId = "price_biz_" + p.Id, name = p.Name + " Business", edition = "Business", audience = "business", lookupKey = "x.business.monthly",
                           seatType = "device", kind = "subscription", interval = "month", amount = 1900L, currency = "chf",
                           amounts = new Dictionary<string, long> { ["chf"] = 1900, ["usd"] = 2100 }, seats = 1, maxQuantity = 100 },
                 },

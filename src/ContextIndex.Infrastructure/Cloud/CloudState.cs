@@ -48,6 +48,40 @@ public sealed record CloudFreeLicenseState
     public string? PromotionCode { get; init; }
 }
 
+/// <summary>An in-app purchase waiting for the payment in Stripe Checkout (the poll token is encrypted).</summary>
+public sealed record CloudPendingPurchaseState
+{
+    public string ProtectedPollToken { get; init; } = "";
+    public string PurchaseId { get; init; } = "";
+    public string PluginId { get; init; } = "";
+    public string? PluginName { get; init; }
+    public string Edition { get; init; } = "";
+    public string PlanId { get; init; } = "";
+    public int Seats { get; init; } = 1;
+    public int? UserSeats { get; init; }
+    public string? Currency { get; init; }
+    public string? Email { get; init; }
+    public string CheckoutUrl { get; init; } = "";
+    public DateTimeOffset StartedAt { get; init; }
+    public string StartedBy { get; init; } = "";
+    public DateTimeOffset ExpiresAt { get; init; }
+    public int Interval { get; init; } = 5;
+    public DateTimeOffset? NextPollAt { get; init; }
+    public bool DeviceAlreadyLicensed { get; init; }
+}
+
+/// <summary>A completed purchase; the licence key (encrypted) is shown until the administrator dismisses it.</summary>
+public sealed record CloudCompletedPurchaseState
+{
+    public string PluginId { get; init; } = "";
+    public string? PluginName { get; init; }
+    public string Edition { get; init; } = "";
+    public int Seats { get; init; } = 1;
+    public DateTimeOffset CompletedAt { get; init; }
+    public string? ProtectedLicenceKey { get; init; }
+    public string? Licenses { get; init; }
+}
+
 /// <summary>The cloud connection of this installation (ci_settings key <c>cloud.connection</c>). The instance token is encrypted with Data Protection.</summary>
 public sealed record CloudConnectionState
 {
@@ -69,6 +103,8 @@ public sealed record CloudConnectionState
     public string? LastLicenseSyncResult { get; init; }
     public DateTimeOffset? LastReconnectAt { get; init; }
     public Dictionary<string, CloudFreeLicenseState> FreeLicenses { get; init; } = new(StringComparer.Ordinal);
+    public CloudPendingPurchaseState? PendingPurchase { get; init; }
+    public CloudCompletedPurchaseState? CompletedPurchase { get; init; }
 
     [JsonIgnore] public bool Linked => ProtectedToken is not null;
 }
