@@ -140,10 +140,11 @@ public sealed partial class OnnxEmbeddingProvider : IEmbeddingDevicePoolSource
         else
         {
             var count = Math.Clamp(use.Sessions ?? EmbeddingSessionPolicy.Sessions(gpu, catalogModel?.TotalBytes ?? 0, planner.SessionsPerGpu), 1, IndexingEngineApi.MaxPoolSessionsPerDevice);
-            if (TryLoadGpu(modelPath, gpu, count, out var reason) is not { } loaded) return reason ?? "the model could not be loaded on the GPU";
+            if (TryLoadGpu(modelPath, gpu, count, out var reason, out var packProvider) is not { } loaded) return reason ?? "the model could not be loaded on the GPU";
             var probe = planner.Guard?.Probe(profile.Model, EmbeddingDevices.Of(gpu));
             var independent = probe?.BatchIndependent ?? catalogModel?.Precision != EmbeddingPrecisions.Int8;
-            sessions = new EmbeddingSessionPool([new EmbeddingGpuReplica(gpu, loaded, gpu.Kind == GpuDeviceKind.Integrated ? IntegratedGpuBatchTokens : GpuBatchTokens, independent)]);
+            sessions = new EmbeddingSessionPool([new EmbeddingGpuReplica(gpu, loaded, gpu.Kind == GpuDeviceKind.Integrated ? IntegratedGpuBatchTokens : GpuBatchTokens, independent)
+                { Provider = packProvider }]);
         }
         var kind = gpu.Backend == EmbeddingGpuBackend.Npu ? EmbeddingPoolDeviceKinds.Npu : EmbeddingPoolDeviceKinds.Gpu;
         var device = new DeviceExecutor(this, use.Id, kind, gpu.Name, sessions, null, 0, ownsPool);

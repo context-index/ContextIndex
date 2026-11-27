@@ -1,0 +1,238 @@
+@inherits AppComponentBase
+@using ContextIndex.Core.Plugins
+@using ContextIndex.Infrastructure.Extensions
+
+@* GPU acceleration packs (extension point execution-providers; several together: NVIDIA, AMD, Intel): the GPUs, the provider each uses
+   (automatic, the built-in DirectML/CoreML/CPU, or one pack's provider), what every pack needs on this machine (vendor runtimes it downloads,
+   Windows ML providers) with an install on an administrator's request (vendor licences accepted first; audited) and its progress. *@
+<Section data-testid="plugin-acceleration" data-ui-id="admin.plugins.acceleration" Id="plugin-acceleration">
+    <TitleContent>@L["AccelerationTitle"] <Badge>@(report?.Packs.Count ?? 0)</Badge></TitleContent>
+    <Actions>
+        <Button Size="ControlSize.Small" Variant="ButtonVariant.Secondary" Icon="@Icons.Refresh" OnClick="LoadAsync" Disabled="busy"
+                data-testid="plugin-acceleration-refresh" data-ui-id="admin.plugins.acceleration.refresh">@L["AccelerationRefresh"]</Button>
+    </Actions>
+    <ChildContent>
+        <div class="ci-stack">
+            <p class="ci-help">@L["AccelerationHint", report?.OnnxRuntimeVersion ?? "", BuiltInName]</p>
+            @if (report is { Packs.Count: 0 })
+            {
+                <Callout Tone="Tone.Info" Dense="true" data-testid="plugin-acceleration-none" data-ui-id="admin.plugins.acceleration.none">
+                    <ChildContent>@L["AccelerationNoPack"]</ChildContent>
+                    <Actions>
+                        <a class="ci-link" href="/admin/plugins#plugin-catalog">@L["AccelerationOpenCatalog"]</a>
+                    </Actions>
+                </Callout>
+            }
+            @if (report is { Devices.Count: > 0 })
+            {
+                <DataTable Items="report.Choices" Caption="@L["AccelerationDevices"]" MinWidth="680px">
+                    <HeaderContent>
+                        <th scope="col">@L["AccelerationDevice"]</th>
+                        <th scope="col">@L["AccelerationProvider"]</th>
+                        <th scope="col">@L["AccelerationInEffect"]</th>
+                    </HeaderContent>
+                    <RowTemplate>
+                        <td data-testid="plugin-acceleration-device" data-device="@context.DeviceId">
+                            <span class="ci-cell-title">@context.DeviceName</span>
+                            <div class="ci-cell-sub ci-mono ci-xs">@context.DeviceId</div>
+                        </td>
+                        <td>
+                            <Select Value="@context.Selection" ValueChanged="(string v) => SelectAsync(context.DeviceId, v)" Disabled="busy" Label="@L["AccelerationProvider"]" HideLabel="true"
+                                    data-testid="plugin-acceleration-select" data-ui-id="admin.plugins.acceleration.device.provider" data-ui-key="@context.DeviceId">
+                                <option value="@ExecutionProviderSelections.Auto">@L["AccelerationAuto"]</option>
+                                <option value="@ExecutionProviderSelections.BuiltIn">@L["AccelerationBuiltIn", BuiltInName]</option>
+                                @foreach (var (value, label) in Options(context.DeviceId))
+                                {
+                                    <option value="@value">@label</option>
+                                }
+                            </Select>
+                        </td>
+                        <td data-testid="plugin-acceleration-effective">
+                            @if (context.EffectiveKey is { } key)
+                            {
+                                <Badge Tone="Tone.Success">@ProviderName(key, context.EffectiveProvider)</Badge>
+                            }
+                            else
+                            {
+                                <Badge Tone="Tone.Neutral">@L["AccelerationBuiltIn", BuiltInName]</Badge>
+                            }
+                            @if (context.Reason is { } reason) { <div class="ci-cell-sub">@reason</div> }
+                        </td>
+                    </RowTemplate>
+                </DataTable>
+            }
+            @foreach (var pack in report?.Packs ?? [])
+            {
+                <div class="ci-stack ci-stack-sm" data-testid="plugin-acceleration-pack" data-pack="@pack.Key" data-ui-id="admin.plugins.acceleration.pack" data-ui-key="@pack.Key">
+                    <h3 class="ci-h4 ci-m0">@(pack.Name ?? pack.PluginName) <span class="ci-mono ci-xs ci-muted">@pack.Version</span></h3>
+                    @foreach (var problem in pack.Problems)
+                    {
+                        <p class="ci-m0 ci-small ci-text-2" data-testid="plugin-acceleration-problem">@problem</p>
+                    }
+                    @if (pack.Components.Count > 0)
+                    {
+                        <DataTable Items="pack.Components" Caption="@L["AccelerationComponents"]" MinWidth="680px">
+                            <HeaderContent>
+                                <th scope="col">@L["AccelerationComponent"]</th>
+                                <th scope="col">@L["AccelerationState"]</th>
+                                <th scope="col"><span class="visually-hidden">@L["Actions"]</span></th>
+                            </HeaderContent>
+                            <RowTemplate>
+                                <td data-testid="plugin-acceleration-component" data-component="@context.Id">
+                                    <span class="ci-cell-title">@context.DisplayName</span> <span class="ci-mono ci-xs">@context.Version</span>
+                                    <div class="ci-cell-sub">@L["AccelerationSource_" + context.Source]@(context.DownloadBytes > 0 ? " · " + Ui.Bytes(context.DownloadBytes) : "")</div>
+                                    @if (context.Detail is { } detail) { <div class="ci-cell-sub">@detail</div> }
+                                </td>
+                                <td>
+                                    @if (Install(pack.Key, context.Id) is { State: "running" } running)
+                                    {
+                                        <LogoProgress Value="@(running.BytesTotal > 0 ? 100.0 * running.BytesDone / running.BytesTotal : null)"
+                                                      Detail="@(running.Stage + (running.BytesTotal > 0 ? $" ({Ui.Bytes(running.BytesDone)} / {Ui.Bytes(running.BytesTotal)})" : ""))"
+                                                      Label="@(running.Stage ?? "")" TestId="plugin-acceleration-progress" />
+                                    }
+                                    else
+                                    {
+                                        <Badge Tone="@StateTone(context.State)" data-testid="plugin-acceleration-component-state">@L["AccelerationState_" + context.State]</Badge>
+                                        @if (Install(pack.Key, context.Id) is { State: "failed", Error: { } failure }) { <div class="ci-cell-sub ci-error">@failure</div> }
+                                    }
+                                </td>
+                                <td class="ci-actions">
+                                    @if (context.CanInstall && Install(pack.Key, context.Id) is not { State: "running" })
+                                    {
+                                        <Button Size="ControlSize.Small" Variant="ButtonVariant.Secondary" Icon="@Icons.Download" OnClick="() => OpenInstall(pack, context)" Disabled="busy"
+                                                data-testid="plugin-acceleration-install" data-ui-id="admin.plugins.acceleration.component.install" data-ui-key="@context.Id">@L["AccelerationInstall"]</Button>
+                                    }
+                                </td>
+                            </RowTemplate>
+                        </DataTable>
+                    }
+                </div>
+            }
+        </div>
+    </ChildContent>
+</Section>
+
+<Dialog @bind-Open="installOpen" Title="@L["AccelerationInstallTitle", component?.DisplayName ?? ""]" Size="DialogSize.Medium" Icon="@Icons.Download" TestId="plugin-acceleration-install-dialog">
+    <ChildContent>
+        @if (component is { } c && installPack is { } p)
+        {
+            <div class="ci-stack" data-ui-id="admin.plugins.acceleration.component.install.dialog">
+                <p class="ci-m0 ci-small">@L[c.Source == "windows-ml" ? "AccelerationInstallWindowsMl" : "AccelerationInstallText", c.DisplayName, p.Name ?? p.PluginName, c.DownloadBytes > 0 ? Ui.Bytes(c.DownloadBytes) : "–"]</p>
+                @if (c.Licenses.Count > 0)
+                {
+                    <ul class="ci-m0 ci-small" data-testid="plugin-acceleration-licenses">
+                        @foreach (var license in c.Licenses)
+                        {
+                            <li><a href="@license.Url" target="_blank" rel="noopener noreferrer" class="ci-link">@license.Name</a></li>
+                        }
+                    </ul>
+                }
+                @if (c.RequiresLicenseAcceptance)
+                {
+                    <Checkbox @bind-Value="licensesAccepted" Label="@L["AccelerationAcceptLicenses"]" data-testid="plugin-acceleration-accept"
+                              data-ui-id="admin.plugins.acceleration.component.install.accept" />
+                }
+                @if ((ErrorFor("acceptLicenses") ?? ErrorFor("component") ?? ErrorFor("key")) is { } error) { <Callout Tone="Tone.Error" Dense="true">@error</Callout> }
+            </div>
+        }
+    </ChildContent>
+    <Footer>
+        <Button Variant="ButtonVariant.Secondary" OnClick="() => installOpen = false" data-ui-id="admin.plugins.acceleration.component.install.cancel">@L["Cancel"]</Button>
+        <Button Variant="ButtonVariant.Primary" Icon="@Icons.Download" Loading="busy" Disabled="@(component?.RequiresLicenseAcceptance == true && !licensesAccepted)" OnClick="InstallAsync"
+                data-testid="plugin-acceleration-install-confirm" data-ui-id="admin.plugins.acceleration.component.install.confirm">@L["AccelerationInstall"]</Button>
+    </Footer>
+</Dialog>
+
+@code {
+    private ExecutionProviderReport? report;
+    private bool busy;
+    private bool installOpen;
+    private bool licensesAccepted;
+    private ExecutionProviderPackReport? installPack;
+    private ExecutionProviderComponent? component;
+    private Timer? poll;
+
+    private string BuiltInName => report?.BuiltIn switch { "directml" => "DirectML", "coreml" => "CoreML", _ => L["AccelerationCpu"] };
+
+    protected override async Task OnInitializedAsync() => await LoadAsync();
+
+    private async Task LoadAsync()
+    {
+        await TryAsync(async () => report = await QueryAdminAsync((sp, scope, ct) =>
+        {
+            ContextIndex.Infrastructure.Plugins.PluginAccessGuard.EnsureAdministrator(scope);
+            return sp.Get<ExecutionProviderHost>().DescribeAsync(ct);
+        }));
+        var running = report?.Installs.Any(i => i.State == "running") == true;
+        if (running && poll is null) poll = new Timer(_ => _ = InvokeAsync(async () => { await LoadAsync(); StateHasChanged(); }), null, 1500, 1500);
+        else if (!running && poll is not null)
+        {
+            poll.Dispose();
+            poll = null;
+        }
+    }
+
+    private IEnumerable<(string Value, string Label)> Options(string deviceId)
+    {
+        foreach (var pack in report?.Packs ?? [])
+        {
+            var offers = pack.Offers.Where(o => o.DeviceId == deviceId).ToList();
+            if (offers.Count == 0 && pack.Usable.TryGetValue(deviceId, out var usable)) offers.Add(new ExecutionProviderOffer(deviceId, usable, usable, ExecutionProviderStates.Ready, [], null));
+            foreach (var offer in offers)
+                yield return (pack.Key + "#" + offer.Provider,
+                    $"{pack.Name ?? pack.PluginName}: {offer.DisplayName}" + (offer.State == ExecutionProviderStates.Ready ? "" : $" ({L["AccelerationState_" + offer.State]})"));
+        }
+    }
+
+    private string ProviderName(string key, string? provider)
+    {
+        var pack = report?.Packs.FirstOrDefault(p => p.Key == key);
+        var offer = pack?.Offers.FirstOrDefault(o => o.Provider == provider);
+        return $"{pack?.Name ?? key}: {offer?.DisplayName ?? provider}";
+    }
+
+    private ExecutionProviderInstallStatus? Install(string key, string componentId) => report?.Installs.FirstOrDefault(i => i.Key == key && i.Component == componentId);
+
+    private static Tone StateTone(string state) => state switch
+    {
+        ExecutionProviderStates.Ready => Tone.Success,
+        ExecutionProviderStates.Installed => Tone.Success,
+        ExecutionProviderStates.NotInstalled => Tone.Info,
+        ExecutionProviderStates.Failed => Tone.Error,
+        _ => Tone.Neutral,
+    };
+
+    private async Task SelectAsync(string deviceId, string selection)
+    {
+        busy = true;
+        FieldErrors.Clear();
+        await TryAsync(async () => report = await QueryAdminAsync((sp, scope, ct) =>
+            sp.Get<ExecutionProviderHost>().SelectDeviceAsync(scope, new ExecutionProviderDeviceRequest(deviceId, selection), ct)), L["AccelerationSaved"]);
+        busy = false;
+    }
+
+    private void OpenInstall(ExecutionProviderPackReport pack, ExecutionProviderComponent item)
+    {
+        FieldErrors.Clear();
+        installPack = pack;
+        component = item;
+        licensesAccepted = false;
+        installOpen = true;
+    }
+
+    private async Task InstallAsync()
+    {
+        if (installPack is not { } pack || component is not { } item) return;
+        busy = true;
+        FieldErrors.Clear();
+        var request = new ExecutionProviderInstallRequestBody(pack.Key, item.Id, licensesAccepted);
+        if (await TryAsync(async () => await QueryAdminAsync((sp, scope, ct) => sp.Get<ExecutionProviderHost>().InstallAsync(scope, request, ct)), L["AccelerationInstallStarted", item.DisplayName]))
+        {
+            installOpen = false;
+            await LoadAsync();
+        }
+        busy = false;
+    }
+
+    protected override void OnDispose() => poll?.Dispose();
+}

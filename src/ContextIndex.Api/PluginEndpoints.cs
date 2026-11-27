@@ -80,13 +80,14 @@ public static class PluginEndpoints
 
         var pluginOptions = app.ServiceProvider.GetRequiredService<Infrastructure.Configuration.PluginOptions>();
         var maxPackageBytes = Math.Clamp(pluginOptions.MaxPackageSizeMegabytes, 1, 512) * 1024L * 1024;
-        plugins.MapPost("/packages", async (HttpContext http, PluginPackageInstaller installer, string? fileName) =>
+        plugins.MapPost("/packages", async (HttpContext http, PluginPackageInstaller installer, string? fileName, string? acceptFreeTerms) =>
             {
                 // Checked before the body is read: nothing is received, validated or audited while installation is not offered.
                 if (!pluginOptions.PackageInstallAvailable) return InstallUnavailable(http);
                 if (http.Request.ContentLength > maxPackageBytes)
                     return Results.Problem($"The package must not exceed {maxPackageBytes / (1024 * 1024)} MB.", statusCode: StatusCodes.Status413PayloadTooLarge, title: "Request too large");
-                return Results.Ok(await installer.InstallAsync(await http.GetAccessScopeAsync(), http.Request.Body, fileName, allowUnverifiedOverride: false, http.RequestAborted));
+                return Results.Ok(await installer.InstallAsync(await http.GetAccessScopeAsync(), http.Request.Body, fileName, allowUnverifiedOverride: false, http.RequestAborted,
+                    acceptedFreeTermsVersion: string.IsNullOrWhiteSpace(acceptFreeTerms) ? null : acceptFreeTerms.Trim()));
             })
             .Audited("plugin.package.installed").WithMetadata(new RequestSizeLimitAttribute(maxPackageBytes))
             .Accepts<Stream>("application/vnd.contextindex.plugin-package", "application/zip", "application/octet-stream")
@@ -95,7 +96,8 @@ public static class PluginEndpoints
                              "publisher signature, package policy) before it is moved into <plugins>/<plugin id>/. An update keeps the running version active until the " +
                              "new version is approved; approving swaps it without a restart. Rejections return 400 and are audited. " +
                              "While no plugins are published (ContextIndex:Plugins:PackageInstallAvailable is off, the default) the endpoint returns 409 " +
-                             "with the problem code plugin-install-unavailable and, when known, the release page (releasesUrl) where new plugins are announced.")
+                             "with the problem code plugin-install-unavailable and, when known, the release page (releasesUrl) where new plugins are announced. " +
+                             "A free plugin that may become paid (manifest pricing) needs acceptFreeTerms=<terms version> (the free-plugin terms were shown and accepted).")
             .Produces<PluginInstallResult>();
 
         plugins.MapDelete("/packages/{pluginId}", async (HttpContext http, PluginPackageInstaller installer, string pluginId) =>

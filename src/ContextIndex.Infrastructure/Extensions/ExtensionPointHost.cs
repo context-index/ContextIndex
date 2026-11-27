@@ -166,9 +166,9 @@ public sealed class ExtensionPointHost(PluginRuntime plugins, ExtensionStateStor
         var status = plugins.LicenseStatus(contribution.PluginId);
         if (status is null) return "The plugin has not reported its licence yet.";
         if (!status.IsUsable) return $"The plugin's licence is {status.State}.";
-        var feature = PluginExtensionPoints.Find(contribution.Point)?.LicenseFeature;
-        if (status.Features is { Count: > 0 } features && feature is not null && !features.Contains(feature, StringComparer.Ordinal))
-            return $"The plugin's licence does not include '{feature}'.";
+        var point = PluginExtensionPoints.Find(contribution.Point);
+        if (status.Features is { Count: > 0 } features && point is not null && !point.AllowsFeature(features))
+            return $"The plugin's licence does not include '{point.LicenseFeature}'.";
         return null;
     }
 
