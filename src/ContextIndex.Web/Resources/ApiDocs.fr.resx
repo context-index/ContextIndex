@@ -685,7 +685,6 @@ serveur et reçoivent une réponse **500** générique.</value></data>
   <data name="The_next_page_of_9086ba11" xml:space="preserve"><value>La page suivante de 100</value></data>
   <data name="The_password_is_encrypted_0a0d9506" xml:space="preserve"><value>Le mot de passe est chiffré avec ASP.NET Core Data Protection. Un rôle d'exécution distinct (sans CREATEDB) est facultatif et recommandé. Les valeurs sont testées avant d'être enregistrées : si le rôle de provisionnement se connecte mais ne peut pas créer de bases de données (ni CREATEDB ni superutilisateur), rien n'est enregistré et la réponse est 409 avec le code create-database-privilege-missing, le rôle et la correction (ALTER ROLE ... CREATEDB;). Un serveur injoignable est enregistré avec son test en échec.</value></data>
   <data name="The_project_s_name_c662b5af" xml:space="preserve"><value>Nom du projet, saisi à nouveau pour confirmer la suppression définitive.</value></data>
-  <data name="The_request_body_is_362aaa0b" xml:space="preserve"><value>Le corps de la requête est le fichier du paquet (ZIP). Il est entièrement validé (chemins, types de fichiers, tailles, manifeste, compatibilité avec l'hôte, signature de l'éditeur, politique des paquets) avant d'être déplacé dans &lt;plugins&gt;/&lt;id du plugin&gt;/. Une mise à jour conserve la version en cours active jusqu'à l'approbation de la nouvelle version ; l'approbation effectue la permutation sans redémarrage. Les refus renvoient 400 et sont audités. Tant qu'aucun plugin n'est publié (ContextIndex:Plugins:PackageInstallAvailable est désactivé, valeur par défaut), le point de terminaison renvoie 409 avec le code de problème plugin-install-unavailable et, s'il est connu, la page des versions (releasesUrl) où les nouveaux plugins sont annoncés.</value></data>
   <data name="The_same_report_as_346e883d" xml:space="preserve"><value>Le même rapport au format PDF</value></data>
   <data name="The_samples_kept_in_f78290a5" xml:space="preserve"><value>Échantillons conservés en mémoire (par défaut les 5 dernières minutes, 15 au maximum ; un par intervalle d'échantillonnage, les plus anciens en premier).</value></data>
   <data name="The_shared_tables_of_825ea36d" xml:space="preserve"><value>Tables partagées de la base de données de gestion (mode de compatibilité ; doit être autorisé).</value></data>
@@ -1147,13 +1146,11 @@ serveur et reçoivent une réponse **500** générique.</value></data>
   <data name="Texts_of_the_project_7a26074c" xml:space="preserve"><value>Textes du projet (dernier rapport).</value></data>
   <data name="Texts_with_a_vector_3919804a" xml:space="preserve"><value>Textes avec un vecteur (dernier rapport).</value></data>
   <data name="The_DXGI_adapter_index_a40a00a7" xml:space="preserve"><value>L'index de l'adaptateur DXGI (Windows) ou -1.</value></data>
-  <data name="The_GPUs_and_what_d60618d8" xml:space="preserve"><value>Les GPU et ce que le pack de fournisseurs d'exécution sélectionné peut y utiliser (sinon l'exécution intégrée).</value></data>
   <data name="The_branding_in_use_76a087a6" xml:space="preserve"><value>L'image de marque utilisée : sa source, ce qu'elle remplace et ce que la validation a écarté.</value></data>
   <data name="The_caller_s_user_2d2299c2" xml:space="preserve"><value>L'identifiant utilisateur de l'appelant (local uniquement) ou null.</value></data>
   <data name="The_embedding_profile_whose_8a27d94c" xml:space="preserve"><value>Le profil d'embedding dont le modèle produit les vecteurs.</value></data>
   <data name="The_extension_points_of_6aeb9cfe" xml:space="preserve"><value>Les points d'extension de l'API de plugins 1.3 avec les contributions des plugins actifs, leurs licences et les sélections.</value></data>
   <data name="The_feature_map_of_c4761f6f" xml:space="preserve"><value>La carte des fonctionnalités d'un projet (fonctionnalités, structure, infrastructure) du plugin feature-map ; sans lui 'available' vaut false.</value></data>
-  <data name="The_host_s_stable_b6325e1f" xml:space="preserve"><value>L'identifiant stable du périphérique selon l'hôte.</value></data>
   <data name="The_id_searches_use_8f832791" xml:space="preserve"><value>L'identifiant utilisé par les recherches (un identifiant de projet qui n'appartient à aucun projet).</value></data>
   <data name="The_measured_savings_facts_60f8a58b" xml:space="preserve"><value>Les données d'économies mesurées par jour, canal et opération (éventuellement par utilisateur) : appels, jetons de contexte, jetons naïfs de fichiers entiers, durée.</value></data>
   <data name="The_member_project_ids_d5307618" xml:space="preserve"><value>Les identifiants des projets membres.</value></data>
@@ -1172,7 +1169,6 @@ serveur et reçoivent une réponse **500** générique.</value></data>
   <data name="Use_a_plugin_s_593313fb" xml:space="preserve"><value>Utiliser la contribution d'un plugin</value></data>
   <data name="Use_the_signed_catalog_77e005d2" xml:space="preserve"><value>Utiliser le catalogue signé</value></data>
   <data name="Vector_space_version_id_ef8156cf" xml:space="preserve"><value>Identifiant de la version d'espace vectoriel (id dans la liste des versions).</value></data>
-  <data name="Vendor_name_when_known_d229458c" xml:space="preserve"><value>Nom du fabricant s'il est connu (`NVIDIA`, `AMD`, `Intel`, `Apple`).</value></data>
   <data name="Waiting_time_in_the_193182cd" xml:space="preserve"><value>Temps d'attente dans la file (début - mise en file).</value></data>
   <data name="feature_structure_or_infrastructure_364e5631" xml:space="preserve"><value>feature, structure ou infrastructure.</value></data>
   <data name="succeeded_completed_with_errors_09001f78" xml:space="preserve"><value>succeeded, completed-with-errors, failed, cancelled ou interrupted.</value></data>

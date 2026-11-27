@@ -131,18 +131,19 @@ public sealed class MonitoringTests(SeededServerFixture fixture, PlaywrightFixtu
     [Fact]
     public async Task System_monitor_shows_every_gpu_and_npu_this_machine_reports()
     {
-        // The machine's own devices (any vendor, or none): every device of the monitor's sample has its card, never only some of them.
+        // The machine's own devices (any vendor, or none): every device of the monitor's sample is listed, never only some of them; the
+        // first two as cards, the others as compact rows that open into their card.
         await GotoAsync("/monitoring/system#gpu");
         await WaitForLoadedAsync();
         var devices = Server.Services.GetRequiredService<ContextIndex.Modules.Monitoring.SystemResources.IGpuUtilizationSource>().Current.Devices;
-        var cards = Page.Locator("[data-ui-id='monitoring.system.gpu.card']");
         if (devices.Count == 0)
         {
             await Expect(Page.GetByTestId("gpu-unavailable")).ToBeVisibleAsync();
         }
         else
         {
-            await Expect(cards).ToHaveCountAsync(devices.Count);
+            await Expect(Page.Locator("[data-testid=gpu-cards] > [data-ui-id='monitoring.system.gpu.card']")).ToHaveCountAsync(Math.Min(devices.Count, 2));
+            await Expect(Page.Locator("[data-ui-id='monitoring.system.gpu.row']")).ToHaveCountAsync(Math.Max(0, devices.Count - 2));
             foreach (var device in devices)
                 await Expect(Page.Locator($"[data-ui-key='{device.Id}']").First).ToContainTextAsync(device.Name);
         }

@@ -262,9 +262,10 @@
        changes, so they show whether their plugin is in use) and the signed plugin catalog (opt-in). *@
     <PluginExtensionPointsSection OnChanged="() => extensionSelections++" />
     <PluginDevicePoolSection />
+    <PluginAccelerationSection @key="@("acceleration-" + extensionSelections)" />
     <PluginVectorSpacesSection @key="@("vector-spaces-" + extensionSelections)" />
     <PluginCompositionsSection @key="@("compositions-" + extensionSelections)" />
-    <PluginCatalogSection Highlight="@Plugin" />
+    <PluginCatalogSection Highlight="@Plugin" OnInstalled="LoadAsync" />
 
     <div class="ci-page-grid">
         <Section Flush="true" data-testid="analyzer-registry">

@@ -294,11 +294,16 @@ public static partial class AuditActions
         new("plugin.package-policy.changed", "The plugin package policy (unsigned packages) was changed (old → new)."),
         new("plugin.catalog.settings-changed", "The plugin catalog was switched on or off or its address changed (old → new)."),
         new("plugin.catalog.refreshed", "The signed plugin catalog was fetched and verified (entries, publisher), or the fetch or the verification failed."),
+        new("plugin.catalog.installed", "A plugin was downloaded from the verified catalog, checked against its SHA-256 and installed (it still needs an approval), or the download, the check or the install failed."),
+        new("plugin.free-terms.accepted", "An administrator accepted the free-plugin terms (a free plugin that may become paid later) before installing it: the terms version and text, upload or catalog."),
 
         // Extension points (plugin API 1.3)
         new("extension-point.selection-changed", "The contributions selected for an extension point changed, globally or for a project (old → new; empty: built in)."),
         new("extension-point.fell-back", "A selected extension-point contribution was not used (unlicensed, too slow, failed or an invalid answer); the built-in behaviour ran (at most once an hour per contribution and reason)."),
         new("top-bar.settings-changed", "A user changed his settings of a plugin's figures in the top bar (for example which GPUs are shown), old → new."),
+        new("execution-provider.device-selection-changed", "The execution provider of a GPU changed: automatic, the built-in one or an acceleration pack's provider (old → new)."),
+        new("execution-provider.license-accepted", "An administrator accepted the vendor licences of an acceleration pack's component before installing it (licence names and addresses, component and version)."),
+        new("execution-provider.component-installed", "An acceleration pack installed a component (a vendor runtime downloaded and verified, a Windows ML provider), or the install failed and why."),
         new("plugin.mcp-tool-called", "A plugin's MCP tool was called (tool, plugin, effect, outcome and the changes it reported: old → new)."),
         new("plugin.mcp-tool-denied", "A call of a plugin's MCP tool was refused (switched off, unlicensed or the credential lacks the mcp:write scope)."),
         new("vector-space.version-created", "A new vector space version of a project was created for an embedding profile (built in the background by a plugin)."),

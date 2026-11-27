@@ -19,7 +19,7 @@ public sealed class ExtensionUsageMeter(FeatureUsageCounters counters)
 
     /// <summary>Execution provider names that are reported by name; any other is "other".</summary>
     public static IReadOnlySet<string> KnownExecutionProviders { get; } =
-        new HashSet<string>(["cuda", "tensorrt", "directml", "coreml", "rocm", "migraphx", "openvino", "qnn"], StringComparer.Ordinal);
+        new HashSet<string>(["cuda", "tensorrt", "tensorrt-rtx", "directml", "coreml", "rocm", "migraphx", "amdgpu", "openvino", "qnn"], StringComparer.Ordinal);
 
     public void Count(string name) => counters.Count(FeatureUsageKeys.Feature, name);
 
