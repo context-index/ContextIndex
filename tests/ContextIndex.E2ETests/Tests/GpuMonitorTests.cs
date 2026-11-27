@@ -32,13 +32,13 @@ public sealed class GpuMonitorTests(GpuMonitorTests.GpuServerFixture fixture, Pl
         var section = Page.Locator("[data-ui-id='monitoring.system.gpu']");
         var cards = section.Locator("[data-testid=gpu-cards] > [data-ui-id='monitoring.system.gpu.card']");
         var rows = section.Locator("[data-ui-id='monitoring.system.gpu.row']");
-        // Six devices: the three busiest as cards (busiest first), the others as compact rows.
-        await Expect(cards).ToHaveCountAsync(3);
-        await Expect(rows).ToHaveCountAsync(MultiVendorGpuProbe.Devices.Count - 3);
+        // Six devices: the two busiest as cards (busiest first), the others as compact rows.
+        await Expect(cards).ToHaveCountAsync(2);
+        await Expect(rows).ToHaveCountAsync(MultiVendorGpuProbe.Devices.Count - 2);
         foreach (var device in MultiVendorGpuProbe.Devices)
             await Expect(section.Locator($"[data-ui-key='{device.Id}']").First).ToContainTextAsync(device.Name);
-        Assert.Equal(["pci:0000:02:00.0", "luid:0x00000000_0x00016cc4", "pci:0000:01:00.0"], await KeysAsync(cards));
-        Assert.Equal(["luid:0x00000000_0x0002e416", "luid:0x00000000_0x00028dca", "accel:accel0"], await KeysAsync(rows));
+        Assert.Equal(["pci:0000:02:00.0", "luid:0x00000000_0x00016cc4"], await KeysAsync(cards));
+        Assert.Equal(["pci:0000:01:00.0", "luid:0x00000000_0x0002e416", "luid:0x00000000_0x00028dca", "accel:accel0"], await KeysAsync(rows));
 
         // Every card has its own line chart with processing and memory in use.
         var nvidia = cards.Nth(1);
@@ -50,7 +50,7 @@ public sealed class GpuMonitorTests(GpuMonitorTests.GpuServerFixture fixture, Pl
         await Expect(nvidia.GetByTestId("gpu-memory")).ToContainTextAsync("3.4 GB of 15.6 GB");
 
         // A compact row shows the figures without opening; opening it shows the full card (vendor, driver, shared memory).
-        var amd = rows.Nth(1);
+        var amd = rows.Nth(2);
         await Expect(amd.GetByTestId("gpu-kind")).ToHaveTextAsync("Integrated GPU");
         await Expect(amd.GetByTestId("gpu-row-utilization")).ToContainTextAsync("6 %");
         await Expect(amd.GetByTestId("gpu-row-memory")).ToContainTextAsync("Shared memory");
@@ -66,12 +66,12 @@ public sealed class GpuMonitorTests(GpuMonitorTests.GpuServerFixture fixture, Pl
         await toggle.ClickAsync();
         await Expect(amd.Locator("[data-ui-id='monitoring.system.gpu.card']")).ToHaveCountAsync(0);
 
-        var npu = rows.Nth(0);
+        var npu = rows.Nth(1);
         await Expect(npu.GetByTestId("gpu-kind")).ToHaveTextAsync("NPU · AI accelerator");
         await npu.GetByTestId("gpu-row-toggle").ClickAsync();
         await Expect(npu.Locator("[data-ui-id='monitoring.system.gpu.card']")).Not.ToContainTextAsync("Dedicated memory");
         // Listed by the operating system without utilization figures: still shown, with the reason.
-        var silent = rows.Nth(2);
+        var silent = rows.Nth(3);
         await Expect(silent.GetByTestId("gpu-row-utilization")).ToContainTextAsync("No data");
         await silent.GetByTestId("gpu-row-toggle").ClickAsync();
         await Expect(silent.GetByTestId("gpu-no-utilization")).ToHaveTextAsync("No utilization data on this system");
@@ -79,7 +79,7 @@ public sealed class GpuMonitorTests(GpuMonitorTests.GpuServerFixture fixture, Pl
         // Sorted by name on request: the cards follow.
         await section.GetByTestId("gpu-sort").GetByRole(AriaRole.Radio, new() { Name = "Name" }).ClickAsync();
         await Expect(cards.First).ToHaveAttributeAsync("data-ui-key", "accel:accel0");
-        Assert.Equal(["accel:accel0", "luid:0x00000000_0x00028dca", "luid:0x00000000_0x0002e416"], await KeysAsync(cards));
+        Assert.Equal(["accel:accel0", "luid:0x00000000_0x00028dca"], await KeysAsync(cards));
         // The tile counts GPUs and NPUs.
         await Expect(Page.GetByTestId("gpu-tile")).ToContainTextAsync("4 GPUs and 2 NPUs, busiest GPU engine");
         await AssertHealthyAsync();
@@ -98,7 +98,7 @@ public sealed class GpuMonitorTests(GpuMonitorTests.GpuServerFixture fixture, Pl
         await WaitForInteractiveAsync();
         await WaitForLoadedAsync();
         var section = Page.Locator("[data-ui-id='monitoring.system.gpu']");
-        await Expect(section.Locator("[data-testid=gpu-cards] > [data-ui-id='monitoring.system.gpu.card']")).ToHaveCountAsync(3);
+        await Expect(section.Locator("[data-testid=gpu-cards] > [data-ui-id='monitoring.system.gpu.card']")).ToHaveCountAsync(2);
         // Open the integrated GPU (its dedicated memory is the 228 KB window of the report).
         var integrated = section.Locator("[data-ui-key='luid:0x00000000_0x00028dca']").First;
         await integrated.GetByTestId("gpu-row-toggle").ClickAsync();
