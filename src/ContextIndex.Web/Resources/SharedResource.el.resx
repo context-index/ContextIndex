@@ -6750,4 +6750,108 @@
   <data name="FileLimitReason_attachment-size" xml:space="preserve"><value>Πολύ μεγάλο συνημμένο</value></data>
   <data name="FileLimitReason_encrypted" xml:space="preserve"><value>Προστατευμένο με κωδικό πρόσβασης</value></data>
   <data name="FileLimitReason_unreadable" xml:space="preserve"><value>Μη αναγνώσιμο</value></data>
+  <data name="CloudApprove" xml:space="preserve"><value>Άνοιγμα σελίδας έγκρισης</value></data>
+  <data name="CloudBusinessOnly" xml:space="preserve"><value>Μόνο Business</value></data>
+  <data name="CloudCheck" xml:space="preserve"><value>Έλεγχος</value></data>
+  <data name="CloudEditionPersonal" xml:space="preserve"><value>Personal</value></data>
+  <data name="CloudEditionPersonalText" xml:space="preserve"><value>δωρεάν, μόνο για μη εμπορική χρήση</value></data>
+  <data name="CloudFreeInternet" xml:space="preserve"><value>Η δωρεάν άδεια ανανεώνεται αυτόματα κάθε 30 ημέρες όσο αυτός ο διακομιστής είναι online, επομένως χρειάζεται κατά διαστήματα σύνδεση στο Διαδίκτυο. Αν ο διακομιστής μείνει χωρίς σύνδεση, το πρόσθετο σταματά τις νέες εργασίες όταν λήξει η άδεια· τα δεδομένα σας διατηρούνται. Επιβεβαιώνετε ξανά τη μη εμπορική χρήση μία φορά τον χρόνο.</value></data>
+  <data name="CloudFreeIssuedToast" xml:space="preserve"><value>Η δωρεάν άδεια Personal του {0} εγκαταστάθηκε (ισχύει έως {1}).</value></data>
+  <data name="CloudFreeLicenseInternet" xml:space="preserve"><value>Χρειάζεται κατά διαστήματα σύνδεση στο Διαδίκτυο: αν αυτός ο διακομιστής μείνει χωρίς σύνδεση, το πρόσθετο σταματά τις νέες εργασίες σε {0, plural, one {# ημέρα} other {# ημέρες}}· τα δεδομένα του διατηρούνται.</value></data>
+  <data name="CloudFreeLicenseRenewalFailed" xml:space="preserve"><value>Η τελευταία ανανέωση απέτυχε ({0})· {1, plural, one {απομένει # ημέρα} other {απομένουν # ημέρες}}.</value></data>
+  <data name="CloudFreeLicenseState" xml:space="preserve"><value>Δωρεάν άδεια Personal του {0}: ισχύει έως {1}, ανανεώνεται αυτόματα μετά τις {2} όσο αυτός ο διακομιστής είναι online.</value></data>
+  <data name="CloudFreeText" xml:space="preserve"><value>Η έκδοση Personal είναι δωρεάν για ιδιώτες, αποκλειστικά για μη εμπορική χρήση· δεν καλύπτει την εμπορική χρήση.</value></data>
+  <data name="CloudFreeTitle" xml:space="preserve"><value>Δωρεάν άδεια Personal του {0}</value></data>
+  <data name="CloudGetFree" xml:space="preserve"><value>Λήψη της δωρεάν άδειας</value></data>
+  <data name="CloudHint" xml:space="preserve"><value>Δωρεάν άδειες Personal και οι άδειες χρήσης του λογαριασμού σας στο ContextIndex Cloud. Η σύνδεση, οι άδειες και η ανανέωσή τους απαιτούν σύνδεση στο Διαδίκτυο· αποστέλλονται μόνο κατακερματισμοί υλικού, ποτέ τιμές υλικού.</value></data>
+  <data name="CloudLastContact" xml:space="preserve"><value>Τελευταία επικοινωνία με {0}: {1}</value></data>
+  <data name="CloudLastSync" xml:space="preserve"><value>Τελευταίος έλεγχος αδειών {0}: {1}</value></data>
+  <data name="CloudLicenceUntil" xml:space="preserve"><value>έως {0}</value></data>
+  <data name="CloudLicenseEmail" xml:space="preserve"><value>E-mail άδειας</value></data>
+  <data name="CloudLicenseEmailHint" xml:space="preserve"><value>Ο λογαριασμός αυτής της εγκατάστασης για τον οποίο ενεργοποιούνται οι θέσεις. Κενό: ο διαχειριστής που ενεργεί.</value></data>
+  <data name="CloudLink" xml:space="preserve"><value>Σύνδεση με λογαριασμό</value></data>
+  <data name="CloudLinkHint" xml:space="preserve"><value>Τα πρόσθετα επί πληρωμή χρειάζονται λογαριασμό ContextIndex Cloud. Οι δωρεάν άδειες Personal δεν χρειάζονται λογαριασμό.</value></data>
+  <data name="CloudLinked" xml:space="preserve"><value>Συνδεδεμένο με {0}</value></data>
+  <data name="CloudLinkedText" xml:space="preserve"><value>Αυτός ο διακομιστής είναι συνδεδεμένος ως {0} (από {1}, {2}).</value></data>
+  <data name="CloudLinkedToast" xml:space="preserve"><value>Έγινε σύνδεση με τον λογαριασμό ContextIndex Cloud {0}.</value></data>
+  <data name="CloudNoLicence" xml:space="preserve"><value>Χωρίς άδεια</value></data>
+  <data name="CloudNonCommercialConfirm" xml:space="preserve"><value>Χρησιμοποιώ το {0} μόνο για μη εμπορικούς σκοπούς</value></data>
+  <data name="CloudNotLinked" xml:space="preserve"><value>Μη συνδεδεμένο</value></data>
+  <data name="CloudOffline" xml:space="preserve"><value>Καμία σύνδεση με το ContextIndex Cloud από {0} ({1}). Οι άδειες χρήσης συνεχίζουν να λειτουργούν μέχρι να λήξουν· οι ανανεώσεις επιχειρούνται ξανά αυτόματα.</value></data>
+  <data name="CloudPendingText" xml:space="preserve"><value>Ανοίξτε τη σελίδα έγκρισης, συνδεθείτε με τον κωδικό που λάβατε στο e-mail σας και εγκρίνετε αυτόν τον κωδικό (ισχύει έως {0}):</value></data>
+  <data name="CloudPerUser" xml:space="preserve"><value>Ανά χρήστη</value></data>
+  <data name="CloudPricePer" xml:space="preserve"><value>{0} ανά {1}</value></data>
+  <data name="CloudPromotionCode" xml:space="preserve"><value>Κωδικός προσφοράς: {0}</value></data>
+  <data name="CloudReconfirm" xml:space="preserve"><value>Νέα επιβεβαίωση</value></data>
+  <data name="CloudReconfirmText" xml:space="preserve"><value>Επιβεβαιώστε ξανά τη μη εμπορική χρήση (μία φορά τον χρόνο· έως {0}).</value></data>
+  <data name="CloudRetired" xml:space="preserve"><value>Δεν διατίθεται πλέον</value></data>
+  <data name="CloudRetiredText" xml:space="preserve"><value>Δεν διατίθεται πλέον: η συνδρομή σας λήγει με το τέλος της πληρωμένης περιόδου· οι λήψεις παραμένουν διαθέσιμες μέχρι τότε.</value></data>
+  <data name="CloudSalesOpen" xml:space="preserve"><value>Οι πωλήσεις είναι ανοιχτές</value></data>
+  <data name="CloudSettingsSaved" xml:space="preserve"><value>Οι ρυθμίσεις cloud αποθηκεύτηκαν.</value></data>
+  <data name="CloudStartTrial" xml:space="preserve"><value>Δοκιμή για {0, plural, one {# ημέρα} other {# ημέρες}}</value></data>
+  <data name="CloudStoreEditions" xml:space="preserve"><value>Εκδόσεις</value></data>
+  <data name="CloudStoreLicence" xml:space="preserve"><value>Άδεια εδώ</value></data>
+  <data name="CloudStorePage" xml:space="preserve"><value>Σελίδα καταστήματος</value></data>
+  <data name="CloudStoreRefresh" xml:space="preserve"><value>Έλεγχος καταλόγου</value></data>
+  <data name="CloudStoreTitle" xml:space="preserve"><value>Κατάστημα cloud</value></data>
+  <data name="CloudStoreVerified" xml:space="preserve"><value>Κατάλογος {0} για το ContextIndex {1}, επαληθευμένος με το κλειδί του ContextIndex Cloud στις {2}.</value></data>
+  <data name="CloudSyncLicenses" xml:space="preserve"><value>Έλεγχος αδειών τώρα</value></data>
+  <data name="CloudSyncedToast" xml:space="preserve"><value>Οι άδειες ελέγχθηκαν: {0} εγκαταστάθηκαν, {1} ανανεώθηκαν, {2} αμετάβλητες, {3} απέτυχαν.</value></data>
+  <data name="CloudTermsLink" xml:space="preserve"><value>{0} (έκδοση {1})</value></data>
+  <data name="CloudTitle" xml:space="preserve"><value>ContextIndex Cloud</value></data>
+  <data name="CloudTrialEmail" xml:space="preserve"><value>Το e-mail σας</value></data>
+  <data name="CloudTrialHardware" xml:space="preserve"><value>Αποστέλλονται μόνο κατακερματισμοί του υλικού αυτού του υπολογιστή (μία δοκιμαστική περίοδος ανά υπολογιστή), ποτέ τιμές υλικού.</value></data>
+  <data name="CloudTrialStartedToast" xml:space="preserve"><value>Η δοκιμαστική περίοδος του {0} ξεκίνησε (έως {1}).</value></data>
+  <data name="CloudTrialText" xml:space="preserve"><value>Η δοκιμαστική περίοδος διαρκεί {0, plural, one {# ημέρα} other {# ημέρες}} σε αυτόν τον υπολογιστή· έπειτα το πρόσθετο σταματά τις νέες εργασίες μέχρι να αποκτήσει άδεια χρήσης, ενώ τα δεδομένα του διατηρούνται.</value></data>
+  <data name="CloudTrialTitle" xml:space="preserve"><value>Δοκιμή του {0}</value></data>
+  <data name="CloudTrialsOpen" xml:space="preserve"><value>Οι δοκιμαστικές περίοδοι είναι ανοιχτές</value></data>
+  <data name="CloudUnlink" xml:space="preserve"><value>Αποσύνδεση</value></data>
+  <data name="CloudUnlinkedToast" xml:space="preserve"><value>Έγινε αποσύνδεση από τον λογαριασμό ContextIndex Cloud.</value></data>
+  <data name="PluginLicenseAutoRenewal" xml:space="preserve"><value>Ανανεώνεται αυτόματα από το ContextIndex Cloud όσο αυτός ο διακομιστής είναι online. Χωρίς σύνδεση, το πρόσθετο σταματά τις νέες εργασίες μετά τις {0} συν την περίοδο χάριτος· τα δεδομένα του διατηρούνται.</value></data>
+  <data name="PluginLicenseAutoRenewalFree" xml:space="preserve"><value>Δωρεάν άδεια, ανανεώνεται αυτόματα κάθε 30 ημέρες όσο αυτός ο διακομιστής είναι online. Χρειάζεται κατά διαστήματα σύνδεση στο Διαδίκτυο: χωρίς σύνδεση, το πρόσθετο σταματά τις νέες εργασίες μετά τις {0}· τα δεδομένα του διατηρούνται.</value></data>
+  <data name="PluginLicenseNonCommercial" xml:space="preserve"><value>Μη εμπορική χρήση</value></data>
+  <data name="PluginLicenseNonCommercialText" xml:space="preserve"><value>Μόνο μη εμπορική χρήση, επιβεβαιώθηκε στις {0} (όροι άδειας {1})· νέα επιβεβαίωση μετά τις {2}.</value></data>
+  <data name="PluginLicenseUserSeats" xml:space="preserve"><value>Θέσεις χρηστών</value></data>
+  <data name="PluginSeatChooser" xml:space="preserve"><value>Θέσεις της συνδρομής</value></data>
+  <data name="PluginSeatChooserFree" xml:space="preserve"><value>ελεύθερη</value></data>
+  <data name="PluginSeatChooserTaken" xml:space="preserve"><value>σε χρήση από {0}</value></data>
+  <data name="PluginSeatChooserThis" xml:space="preserve"><value>αυτή η εγκατάσταση</value></data>
+  <data name="PluginSeatMovesPerYear" xml:space="preserve"><value>Κάθε συσκευή μπορεί να μεταφερθεί δωρεάν δύο φορές τον χρόνο.</value></data>
+  <data name="Svc_CloudCatalogInvalid" xml:space="preserve"><value>Ο κατάλογος cloud δεν μπορεί να διαβαστεί: {0}</value></data>
+  <data name="Svc_CloudCatalogNoKeys" xml:space="preserve"><value>Δεν έχει ρυθμιστεί κλειδί αδειών του ContextIndex Cloud (ContextIndex:Commerce:LicenseKeys), επομένως ο κατάλογος cloud δεν μπορεί να επαληθευτεί.</value></data>
+  <data name="Svc_CloudCatalogUntrusted" xml:space="preserve"><value>Ο κατάλογος cloud δεν είναι υπογεγραμμένος με αξιόπιστο κλειδί του ContextIndex Cloud: {0}</value></data>
+  <data name="Svc_CloudCatalogWrongVersion" xml:space="preserve"><value>Ο κατάλογος cloud είναι για το ContextIndex {0}, όχι για αυτή την έκδοση {1}.</value></data>
+  <data name="Svc_CloudDisabled" xml:space="preserve"><value>Το ContextIndex Cloud είναι απενεργοποιημένο σε αυτόν τον διακομιστή (ContextIndex:Commerce:Enabled).</value></data>
+  <data name="Svc_CloudEmailDomainBlocked" xml:space="preserve"><value>Οι δοκιμαστικές περίοδοι δεν είναι διαθέσιμες για προσωρινές διευθύνσεις e-mail.</value></data>
+  <data name="Svc_CloudFreeLicenseOwned" xml:space="preserve"><value>Η δωρεάν άδεια αυτής της εγκατάστασης ανήκει σε άλλον λογαριασμό ContextIndex Cloud: συνδέστε αυτή την εγκατάσταση με εκείνον τον λογαριασμό ή εισαγάγετε το e-mail του.</value></data>
+  <data name="Svc_CloudInsufficientScope" xml:space="preserve"><value>Η σύνδεση με το ContextIndex Cloud δεν έχει το δικαίωμα {0}· συνδέστε ξανά αυτή την εγκατάσταση.</value></data>
+  <data name="Svc_CloudInvalidAnswer" xml:space="preserve"><value>Το ContextIndex Cloud {0} δεν έστειλε έγκυρη απάντηση· δοκιμάστε ξανά αργότερα.</value></data>
+  <data name="Svc_CloudLicenseEmailNoAccount" xml:space="preserve"><value>Το e-mail {0} δεν αντιστοιχεί σε ενεργό λογαριασμό αυτής της εγκατάστασης: {1}</value></data>
+  <data name="Svc_CloudLicenseInvalidFile" xml:space="preserve"><value>Το ContextIndex Cloud έστειλε μια άδεια που δεν μπορεί να διαβαστεί.</value></data>
+  <data name="Svc_CloudLicenseNotFromCloud" xml:space="preserve"><value>Η άδεια του {0} δεν είναι άδεια του ContextIndex Cloud.</value></data>
+  <data name="Svc_CloudLicenseOtherPlugin" xml:space="preserve"><value>Η άδεια από το ContextIndex Cloud είναι για το {0}, όχι για το {1}.</value></data>
+  <data name="Svc_CloudLinkDenied" xml:space="preserve"><value>Η σύνδεση απορρίφθηκε στο πρόγραμμα περιήγησης.</value></data>
+  <data name="Svc_CloudLinkExpired" xml:space="preserve"><value>Ο κωδικός έληξε πριν εγκριθεί· ξεκινήστε ξανά τη σύνδεση.</value></data>
+  <data name="Svc_CloudLinkingClosed" xml:space="preserve"><value>Η σύνδεση με λογαριασμό ContextIndex Cloud δεν είναι διαθέσιμη αυτή τη στιγμή.</value></data>
+  <data name="Svc_CloudNoPendingLink" xml:space="preserve"><value>Δεν υπάρχει σύνδεση σε εξέλιξη· ξεκινήστε πρώτα τη σύνδεση.</value></data>
+  <data name="Svc_CloudNonCommercialRequired" xml:space="preserve"><value>Επιβεβαιώστε ότι χρησιμοποιείτε το {0} μόνο για μη εμπορικούς σκοπούς: η δωρεάν άδεια Personal καλύπτει μόνο τη μη εμπορική χρήση από ιδιώτες.</value></data>
+  <data name="Svc_CloudNotLinked" xml:space="preserve"><value>Αυτή η εγκατάσταση δεν είναι συνδεδεμένη με λογαριασμό ContextIndex Cloud· συνδέστε την πρώτα.</value></data>
+  <data name="Svc_CloudPersonalUnavailable" xml:space="preserve"><value>Το {0} δεν προσφέρει δωρεάν άδεια Personal.</value></data>
+  <data name="Svc_CloudPluginBecamePaid" xml:space="preserve"><value>Το {0} δεν προσφέρει πλέον δωρεάν άδεια Personal. Η τρέχουσα άδεια ισχύει μέχρι να λήξει.</value></data>
+  <data name="Svc_CloudPluginNotListed" xml:space="preserve"><value>Ο κατάλογος cloud δεν περιλαμβάνει πρόσθετο '{0}' για το ContextIndex {1}· ελέγξτε πρώτα τον κατάλογο.</value></data>
+  <data name="Svc_CloudReconfirmRequired" xml:space="preserve"><value>Επιβεβαιώστε ξανά ότι χρησιμοποιείτε το {0} μόνο για μη εμπορικούς σκοπούς (μία φορά τον χρόνο, όροι άδειας {1}).</value></data>
+  <data name="Svc_CloudRefused" xml:space="preserve"><value>Το ContextIndex Cloud {0} απέρριψε το αίτημα ({1}): {2}</value></data>
+  <data name="Svc_CloudSeatEmailMissing" xml:space="preserve"><value>Ορίστε το e-mail άδειας (το e-mail ενός λογαριασμού αυτής της εγκατάστασης) ώστε να μπορεί να ενεργοποιηθεί η θέση.</value></data>
+  <data name="Svc_CloudTermsOutdated" xml:space="preserve"><value>Οι όροι άδειας χρήσης άλλαξαν (έκδοση {0})· διαβάστε τους και επιβεβαιώστε ξανά.</value></data>
+  <data name="Svc_CloudTermsVersionRequired" xml:space="preserve"><value>Διαβάστε τους όρους άδειας χρήσης και επιβεβαιώστε τους (λείπει η έκδοση των όρων που εμφανίστηκαν).</value></data>
+  <data name="Svc_CloudTokenRejected" xml:space="preserve"><value>Το ContextIndex Cloud δεν δέχεται πλέον τη σύνδεση αυτής της εγκατάστασης (ανακλήθηκε ή έληξε)· συνδέστε την ξανά.</value></data>
+  <data name="Svc_CloudTokenUnreadable" xml:space="preserve"><value>Η αποθηκευμένη σύνδεση με το ContextIndex Cloud δεν μπορεί πλέον να διαβαστεί (άλλαξαν τα κλειδιά κρυπτογράφησης)· συνδέστε ξανά αυτή την εγκατάσταση.</value></data>
+  <data name="Svc_CloudTrialAlreadyUsed" xml:space="preserve"><value>Αυτός ο υπολογιστής, αυτός ο λογαριασμός ή αυτή η εγκατάσταση είχε ήδη δοκιμαστική περίοδο του {0}.</value></data>
+  <data name="Svc_CloudTrialEmailRequired" xml:space="preserve"><value>Εισαγάγετε το e-mail του διαχειριστή (ή συνδέστε αυτή την εγκατάσταση με λογαριασμό ContextIndex Cloud) για να ξεκινήσει δοκιμαστική περίοδος.</value></data>
+  <data name="Svc_CloudTrialPaymentRequired" xml:space="preserve"><value>Η δοκιμαστική περίοδος του {0} απαιτεί μέθοδο πληρωμής (καμία χρέωση μέχρι το τέλος της δοκιμαστικής περιόδου)· συνεχίστε στο πρόγραμμα περιήγησης: {1}</value></data>
+  <data name="Svc_CloudTrialRateLimited" xml:space="preserve"><value>Πάρα πολλές δοκιμαστικές περίοδοι από αυτό το δίκτυο· δοκιμάστε ξανά αργότερα ή επικοινωνήστε με την υποστήριξη.</value></data>
+  <data name="Svc_CloudTrialRefused" xml:space="preserve"><value>Οι δοκιμαστικές περίοδοι δεν είναι διαθέσιμες για αυτόν τον λογαριασμό· επικοινωνήστε με την υποστήριξη.</value></data>
+  <data name="Svc_CloudTrialUnavailable" xml:space="preserve"><value>Το {0} δεν προσφέρει δοκιμαστική περίοδο.</value></data>
+  <data name="Svc_CloudTrialsClosed" xml:space="preserve"><value>Οι δοκιμαστικές περίοδοι δεν είναι διαθέσιμες.</value></data>
+  <data name="Svc_CloudUnreachable" xml:space="preserve"><value>Καμία σύνδεση με το ContextIndex Cloud {0}. Απαιτείται σύνδεση στο Διαδίκτυο: συνδέστε αυτόν τον διακομιστή στο Διαδίκτυο και δοκιμάστε ξανά.</value></data>
 </root>

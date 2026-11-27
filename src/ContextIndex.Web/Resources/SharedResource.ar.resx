@@ -6750,4 +6750,108 @@
   <data name="FileLimitReason_attachment-size" xml:space="preserve"><value>المرفق كبير جدًا</value></data>
   <data name="FileLimitReason_encrypted" xml:space="preserve"><value>محمي بكلمة مرور</value></data>
   <data name="FileLimitReason_unreadable" xml:space="preserve"><value>غير مقروء</value></data>
+  <data name="CloudApprove" xml:space="preserve"><value>فتح صفحة الاعتماد</value></data>
+  <data name="CloudBusinessOnly" xml:space="preserve"><value>Business فقط</value></data>
+  <data name="CloudCheck" xml:space="preserve"><value>التحقق</value></data>
+  <data name="CloudEditionPersonal" xml:space="preserve"><value>Personal</value></data>
+  <data name="CloudEditionPersonalText" xml:space="preserve"><value>مجاني، للاستخدام غير التجاري فقط</value></data>
+  <data name="CloudFreeInternet" xml:space="preserve"><value>يتجدد الترخيص المجاني تلقائيًا كل 30 يومًا ما دام هذا الخادم متصلًا بالإنترنت، لذا يحتاج إلى اتصال بالإنترنت بين حين وآخر. وإذا بقي الخادم دون اتصال، يتوقف المكوّن الإضافي عن العمل الجديد عند انتهاء صلاحية الترخيص، وتبقى بياناتك. وتؤكد الاستخدام غير التجاري مجددًا مرة كل عام.</value></data>
+  <data name="CloudFreeIssuedToast" xml:space="preserve"><value>ثُبِّت ترخيص Personal المجاني لـ {0} (صالح حتى {1}).</value></data>
+  <data name="CloudFreeLicenseInternet" xml:space="preserve"><value>يحتاج إلى اتصال بالإنترنت بين حين وآخر: إذا بقي هذا الخادم دون اتصال، يتوقف المكوّن الإضافي عن العمل الجديد خلال {0, plural, zero {# يوم} one {يوم واحد} two {يومين} few {# أيام} many {# يومًا} other {# يوم}}، وتبقى بياناته.</value></data>
+  <data name="CloudFreeLicenseRenewalFailed" xml:space="preserve"><value>فشل التجديد الأخير ({0})؛ ويتبقى {1, plural, zero {# يوم} one {يوم واحد} two {يومان} few {# أيام} many {# يومًا} other {# يوم}}.</value></data>
+  <data name="CloudFreeLicenseState" xml:space="preserve"><value>ترخيص Personal المجاني لـ {0}: صالح حتى {1}، ويتجدد تلقائيًا بعد {2} ما دام هذا الخادم متصلًا بالإنترنت.</value></data>
+  <data name="CloudFreeText" xml:space="preserve"><value>إصدار Personal مجاني للأفراد في الاستخدام غير التجاري فقط، ولا يشمل الاستخدام التجاري.</value></data>
+  <data name="CloudFreeTitle" xml:space="preserve"><value>ترخيص Personal المجاني لـ {0}</value></data>
+  <data name="CloudGetFree" xml:space="preserve"><value>الحصول على الترخيص المجاني</value></data>
+  <data name="CloudHint" xml:space="preserve"><value>تراخيص Personal المجانية وتراخيص حسابك في ContextIndex Cloud. يتطلب الربط والتراخيص وتجديدها اتصالًا بالإنترنت؛ ولا تُرسَل إلا قيم تجزئة الأجهزة، ولا تُرسَل قيم الأجهزة نفسها أبدًا.</value></data>
+  <data name="CloudLastContact" xml:space="preserve"><value>آخر اتصال بـ {0}: {1}</value></data>
+  <data name="CloudLastSync" xml:space="preserve"><value>آخر تحقق من التراخيص {0}: {1}</value></data>
+  <data name="CloudLicenceUntil" xml:space="preserve"><value>حتى {0}</value></data>
+  <data name="CloudLicenseEmail" xml:space="preserve"><value>البريد الإلكتروني للترخيص</value></data>
+  <data name="CloudLicenseEmailHint" xml:space="preserve"><value>حساب هذا التثبيت الذي تُفعَّل له المقاعد. إن تُرك فارغًا: المسؤول الذي ينفّذ الإجراء.</value></data>
+  <data name="CloudLink" xml:space="preserve"><value>الربط بحساب</value></data>
+  <data name="CloudLinkHint" xml:space="preserve"><value>تتطلب المكوّنات الإضافية المدفوعة حسابًا في ContextIndex Cloud. أما تراخيص Personal المجانية فلا تحتاج إلى حساب.</value></data>
+  <data name="CloudLinked" xml:space="preserve"><value>مرتبط بـ {0}</value></data>
+  <data name="CloudLinkedText" xml:space="preserve"><value>هذا الخادم مرتبط باسم {0} (بواسطة {1}، {2}).</value></data>
+  <data name="CloudLinkedToast" xml:space="preserve"><value>تم الربط بحساب ContextIndex Cloud {0}.</value></data>
+  <data name="CloudNoLicence" xml:space="preserve"><value>لا يوجد ترخيص</value></data>
+  <data name="CloudNonCommercialConfirm" xml:space="preserve"><value>أستخدم {0} لأغراض غير تجارية فقط</value></data>
+  <data name="CloudNotLinked" xml:space="preserve"><value>غير مرتبط</value></data>
+  <data name="CloudOffline" xml:space="preserve"><value>لا يوجد اتصال بخدمة ContextIndex Cloud منذ {0} ({1}). تظل التراخيص تعمل حتى انتهاء صلاحيتها، وتُعاد محاولة التجديد تلقائيًا.</value></data>
+  <data name="CloudPendingText" xml:space="preserve"><value>افتح صفحة الاعتماد، وسجّل الدخول بالرمز المرسَل إلى بريدك الإلكتروني، ثم اعتمد هذا الرمز (صالح حتى {0}):</value></data>
+  <data name="CloudPerUser" xml:space="preserve"><value>لكل مستخدم</value></data>
+  <data name="CloudPricePer" xml:space="preserve"><value>{0} لكل {1}</value></data>
+  <data name="CloudPromotionCode" xml:space="preserve"><value>الرمز الترويجي: {0}</value></data>
+  <data name="CloudReconfirm" xml:space="preserve"><value>التأكيد مجددًا</value></data>
+  <data name="CloudReconfirmText" xml:space="preserve"><value>أكِّد الاستخدام غير التجاري مجددًا (مرة كل عام؛ موعده {0}).</value></data>
+  <data name="CloudRetired" xml:space="preserve"><value>لم يعد يُباع</value></data>
+  <data name="CloudRetiredText" xml:space="preserve"><value>لم يعد يُباع: ينتهي اشتراكك بانتهاء الفترة المدفوعة، وتبقى التنزيلات متاحة حتى ذلك الحين.</value></data>
+  <data name="CloudSalesOpen" xml:space="preserve"><value>المبيعات مفتوحة</value></data>
+  <data name="CloudSettingsSaved" xml:space="preserve"><value>حُفظت إعدادات السحابة.</value></data>
+  <data name="CloudStartTrial" xml:space="preserve"><value>تجربة لمدة {0, plural, zero {# يوم} one {يوم واحد} two {يومين} few {# أيام} many {# يومًا} other {# يوم}}</value></data>
+  <data name="CloudStoreEditions" xml:space="preserve"><value>الإصدارات</value></data>
+  <data name="CloudStoreLicence" xml:space="preserve"><value>الترخيص هنا</value></data>
+  <data name="CloudStorePage" xml:space="preserve"><value>صفحة المتجر</value></data>
+  <data name="CloudStoreRefresh" xml:space="preserve"><value>التحقق من الكتالوج</value></data>
+  <data name="CloudStoreTitle" xml:space="preserve"><value>متجر السحابة</value></data>
+  <data name="CloudStoreVerified" xml:space="preserve"><value>الكتالوج {0} لإصدار ContextIndex {1}، وقد جرى التحقق منه بمفتاح ContextIndex Cloud في {2}.</value></data>
+  <data name="CloudSyncLicenses" xml:space="preserve"><value>التحقق من التراخيص الآن</value></data>
+  <data name="CloudSyncedToast" xml:space="preserve"><value>تم التحقق من التراخيص: ثُبِّت {0}، وجُدِّد {1}، ولم يتغير {2}، وفشل {3}.</value></data>
+  <data name="CloudTermsLink" xml:space="preserve"><value>{0} (الإصدار {1})</value></data>
+  <data name="CloudTitle" xml:space="preserve"><value>ContextIndex Cloud</value></data>
+  <data name="CloudTrialEmail" xml:space="preserve"><value>بريدك الإلكتروني</value></data>
+  <data name="CloudTrialHardware" xml:space="preserve"><value>لا تُرسَل إلا قيم تجزئة أجهزة هذا الحاسوب (فترة تجريبية واحدة لكل حاسوب)، ولا تُرسَل قيم الأجهزة نفسها أبدًا.</value></data>
+  <data name="CloudTrialStartedToast" xml:space="preserve"><value>بدأت الفترة التجريبية لـ {0} (حتى {1}).</value></data>
+  <data name="CloudTrialText" xml:space="preserve"><value>تستمر الفترة التجريبية {0, plural, zero {# يوم} one {يومًا واحدًا} two {يومين} few {# أيام} many {# يومًا} other {# يوم}} على هذا الحاسوب، ثم يتوقف المكوّن الإضافي عن العمل الجديد حتى يُرخَّص، وتبقى بياناته.</value></data>
+  <data name="CloudTrialTitle" xml:space="preserve"><value>تجربة {0}</value></data>
+  <data name="CloudTrialsOpen" xml:space="preserve"><value>الفترات التجريبية متاحة</value></data>
+  <data name="CloudUnlink" xml:space="preserve"><value>إلغاء الربط</value></data>
+  <data name="CloudUnlinkedToast" xml:space="preserve"><value>أُلغي الربط بحساب ContextIndex Cloud.</value></data>
+  <data name="PluginLicenseAutoRenewal" xml:space="preserve"><value>يتجدد تلقائيًا من ContextIndex Cloud ما دام هذا الخادم متصلًا بالإنترنت. ودون اتصال، يتوقف المكوّن الإضافي عن العمل الجديد بعد {0} مضافًا إليه فترة السماح، وتبقى بياناته.</value></data>
+  <data name="PluginLicenseAutoRenewalFree" xml:space="preserve"><value>ترخيص مجاني يتجدد تلقائيًا كل 30 يومًا ما دام هذا الخادم متصلًا بالإنترنت. ويحتاج إلى اتصال بالإنترنت بين حين وآخر: فدون اتصال يتوقف المكوّن الإضافي عن العمل الجديد بعد {0}، وتبقى بياناته.</value></data>
+  <data name="PluginLicenseNonCommercial" xml:space="preserve"><value>استخدام غير تجاري</value></data>
+  <data name="PluginLicenseNonCommercialText" xml:space="preserve"><value>للاستخدام غير التجاري فقط، أُكِّد في {0} (شروط الترخيص {1})؛ ويُؤكَّد مجددًا بعد {2}.</value></data>
+  <data name="PluginLicenseUserSeats" xml:space="preserve"><value>مقاعد المستخدمين</value></data>
+  <data name="PluginSeatChooser" xml:space="preserve"><value>مقاعد الاشتراك</value></data>
+  <data name="PluginSeatChooserFree" xml:space="preserve"><value>شاغر</value></data>
+  <data name="PluginSeatChooserTaken" xml:space="preserve"><value>مستخدَم منذ {0}</value></data>
+  <data name="PluginSeatChooserThis" xml:space="preserve"><value>هذا التثبيت</value></data>
+  <data name="PluginSeatMovesPerYear" xml:space="preserve"><value>يمكن نقل كل جهاز مرتين في السنة مجانًا.</value></data>
+  <data name="Svc_CloudCatalogInvalid" xml:space="preserve"><value>تتعذّر قراءة كتالوج السحابة: {0}</value></data>
+  <data name="Svc_CloudCatalogNoKeys" xml:space="preserve"><value>لم يُضبط أي مفتاح ترخيص لخدمة ContextIndex Cloud (ContextIndex:Commerce:LicenseKeys)، لذا يتعذّر التحقق من كتالوج السحابة.</value></data>
+  <data name="Svc_CloudCatalogUntrusted" xml:space="preserve"><value>كتالوج السحابة غير موقَّع بمفتاح موثوق من ContextIndex Cloud: {0}</value></data>
+  <data name="Svc_CloudCatalogWrongVersion" xml:space="preserve"><value>كتالوج السحابة مخصص لإصدار ContextIndex {0}، لا لهذا الإصدار {1}.</value></data>
+  <data name="Svc_CloudDisabled" xml:space="preserve"><value>خدمة ContextIndex Cloud متوقفة على هذا الخادم (ContextIndex:Commerce:Enabled).</value></data>
+  <data name="Svc_CloudEmailDomainBlocked" xml:space="preserve"><value>الفترات التجريبية غير متاحة لعناوين البريد الإلكتروني المؤقتة.</value></data>
+  <data name="Svc_CloudFreeLicenseOwned" xml:space="preserve"><value>الترخيص المجاني لهذا التثبيت يخص حسابًا آخر في ContextIndex Cloud: اربط هذا التثبيت بذلك الحساب أو أدخل بريده الإلكتروني.</value></data>
+  <data name="Svc_CloudInsufficientScope" xml:space="preserve"><value>يفتقر الربط بخدمة ContextIndex Cloud إلى الإذن {0}؛ اربط هذا التثبيت مجددًا.</value></data>
+  <data name="Svc_CloudInvalidAnswer" xml:space="preserve"><value>لم ترسل خدمة ContextIndex Cloud على {0} ردًّا صالحًا؛ حاول مجددًا لاحقًا.</value></data>
+  <data name="Svc_CloudLicenseEmailNoAccount" xml:space="preserve"><value>البريد الإلكتروني {0} لا يطابق حسابًا مفعَّلًا في هذا التثبيت: {1}</value></data>
+  <data name="Svc_CloudLicenseInvalidFile" xml:space="preserve"><value>أرسلت خدمة ContextIndex Cloud ترخيصًا تتعذّر قراءته.</value></data>
+  <data name="Svc_CloudLicenseNotFromCloud" xml:space="preserve"><value>ترخيص {0} ليس ترخيصًا صادرًا عن ContextIndex Cloud.</value></data>
+  <data name="Svc_CloudLicenseOtherPlugin" xml:space="preserve"><value>الترخيص الوارد من ContextIndex Cloud مخصص لـ {0}، لا لـ {1}.</value></data>
+  <data name="Svc_CloudLinkDenied" xml:space="preserve"><value>رُفض الربط في المتصفح.</value></data>
+  <data name="Svc_CloudLinkExpired" xml:space="preserve"><value>انتهت صلاحية الرمز قبل اعتماده؛ ابدأ الربط من جديد.</value></data>
+  <data name="Svc_CloudLinkingClosed" xml:space="preserve"><value>الربط بحساب في ContextIndex Cloud غير متاح حاليًا.</value></data>
+  <data name="Svc_CloudNoPendingLink" xml:space="preserve"><value>لا يوجد ربط قيد التنفيذ؛ ابدأ الربط أولًا.</value></data>
+  <data name="Svc_CloudNonCommercialRequired" xml:space="preserve"><value>أكِّد أنك تستخدم {0} لأغراض غير تجارية فقط: يقتصر ترخيص Personal المجاني على الاستخدام غير التجاري من قِبل الأفراد.</value></data>
+  <data name="Svc_CloudNotLinked" xml:space="preserve"><value>هذا التثبيت غير مرتبط بحساب في ContextIndex Cloud؛ اربطه أولًا.</value></data>
+  <data name="Svc_CloudPersonalUnavailable" xml:space="preserve"><value>لا يقدّم {0} ترخيص Personal مجانيًا.</value></data>
+  <data name="Svc_CloudPluginBecamePaid" xml:space="preserve"><value>لم يعد {0} يقدّم ترخيص Personal مجانيًا. يستمر الترخيص الحالي حتى انتهاء صلاحيته.</value></data>
+  <data name="Svc_CloudPluginNotListed" xml:space="preserve"><value>لا يتضمن كتالوج السحابة مكوّنًا إضافيًا باسم '{0}' لإصدار ContextIndex {1}؛ تحقّق من الكتالوج أولًا.</value></data>
+  <data name="Svc_CloudReconfirmRequired" xml:space="preserve"><value>أكِّد مجددًا أنك تستخدم {0} لأغراض غير تجارية فقط (مرة كل عام، وفق شروط الترخيص {1}).</value></data>
+  <data name="Svc_CloudRefused" xml:space="preserve"><value>رفضت خدمة ContextIndex Cloud على {0} الطلب ({1}): {2}</value></data>
+  <data name="Svc_CloudSeatEmailMissing" xml:space="preserve"><value>عيِّن البريد الإلكتروني للترخيص (البريد الإلكتروني لحساب في هذا التثبيت) حتى يمكن تفعيل المقعد.</value></data>
+  <data name="Svc_CloudTermsOutdated" xml:space="preserve"><value>تغيّرت شروط الترخيص (الإصدار {0})؛ اقرأها وأكِّدها مجددًا.</value></data>
+  <data name="Svc_CloudTermsVersionRequired" xml:space="preserve"><value>اقرأ شروط الترخيص وأكِّدها (إصدار الشروط التي عُرضت مفقود).</value></data>
+  <data name="Svc_CloudTokenRejected" xml:space="preserve"><value>لم تعد خدمة ContextIndex Cloud تقبل ربط هذا التثبيت (أُلغي أو انتهت صلاحيته)؛ اربطه مجددًا.</value></data>
+  <data name="Svc_CloudTokenUnreadable" xml:space="preserve"><value>لم تعد قراءة الربط المخزَّن بخدمة ContextIndex Cloud ممكنة (تغيّرت مفاتيح التشفير)؛ اربط هذا التثبيت مجددًا.</value></data>
+  <data name="Svc_CloudTrialAlreadyUsed" xml:space="preserve"><value>سبق أن حصل هذا الحاسوب أو هذا الحساب أو هذا التثبيت على فترة تجريبية لـ {0}.</value></data>
+  <data name="Svc_CloudTrialEmailRequired" xml:space="preserve"><value>أدخل البريد الإلكتروني للمسؤول (أو اربط هذا التثبيت بحساب في ContextIndex Cloud) لبدء فترة تجريبية.</value></data>
+  <data name="Svc_CloudTrialPaymentRequired" xml:space="preserve"><value>تتطلب الفترة التجريبية لـ {0} وسيلة دفع (دون أي رسوم حتى نهاية الفترة التجريبية)؛ تابع في المتصفح: {1}</value></data>
+  <data name="Svc_CloudTrialRateLimited" xml:space="preserve"><value>عدد كبير جدًا من الفترات التجريبية من هذه الشبكة؛ حاول مجددًا لاحقًا أو تواصل مع الدعم.</value></data>
+  <data name="Svc_CloudTrialRefused" xml:space="preserve"><value>الفترات التجريبية غير متاحة لهذا الحساب؛ تواصل مع الدعم.</value></data>
+  <data name="Svc_CloudTrialUnavailable" xml:space="preserve"><value>لا يقدّم {0} فترة تجريبية.</value></data>
+  <data name="Svc_CloudTrialsClosed" xml:space="preserve"><value>الفترات التجريبية غير متاحة.</value></data>
+  <data name="Svc_CloudUnreachable" xml:space="preserve"><value>لا يوجد اتصال بخدمة ContextIndex Cloud على {0}. يتطلب ذلك اتصالًا بالإنترنت: صِل هذا الخادم بالإنترنت وحاول مجددًا.</value></data>
 </root>

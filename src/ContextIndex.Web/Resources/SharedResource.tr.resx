@@ -6750,4 +6750,108 @@
   <data name="FileLimitReason_attachment-size" xml:space="preserve"><value>Ek çok büyük</value></data>
   <data name="FileLimitReason_encrypted" xml:space="preserve"><value>Parola korumalı</value></data>
   <data name="FileLimitReason_unreadable" xml:space="preserve"><value>Okunamıyor</value></data>
+  <data name="CloudApprove" xml:space="preserve"><value>Onay sayfasını aç</value></data>
+  <data name="CloudBusinessOnly" xml:space="preserve"><value>Yalnızca Business</value></data>
+  <data name="CloudCheck" xml:space="preserve"><value>Denetle</value></data>
+  <data name="CloudEditionPersonal" xml:space="preserve"><value>Personal</value></data>
+  <data name="CloudEditionPersonalText" xml:space="preserve"><value>ücretsiz, yalnızca ticari olmayan kullanım</value></data>
+  <data name="CloudFreeInternet" xml:space="preserve"><value>Ücretsiz lisans, bu sunucu çevrimiçi olduğu sürece her 30 günde bir otomatik olarak yenilenir; bu nedenle zaman zaman internet bağlantısı gerektirir. Sunucu çevrimdışı kalırsa lisansın süresi dolduğunda eklenti yeni iş yapmayı durdurur; verileriniz korunur. Ticari olmayan kullanımı yılda bir kez yeniden onaylarsınız.</value></data>
+  <data name="CloudFreeIssuedToast" xml:space="preserve"><value>{0} için ücretsiz Personal lisansı kuruldu ({1} tarihine kadar geçerli).</value></data>
+  <data name="CloudFreeLicenseInternet" xml:space="preserve"><value>Zaman zaman internet bağlantısı gerektirir: bu sunucu çevrimdışı kalırsa eklenti {0, plural, one {# gün} other {# gün}} içinde yeni iş yapmayı durdurur; verileri korunur.</value></data>
+  <data name="CloudFreeLicenseRenewalFailed" xml:space="preserve"><value>Son yenileme başarısız oldu ({0}); {1, plural, one {# gün} other {# gün}} kaldı.</value></data>
+  <data name="CloudFreeLicenseState" xml:space="preserve"><value>{0} için ücretsiz Personal lisansı: {1} tarihine kadar geçerli, bu sunucu çevrimiçi olduğu sürece {2} tarihinden sonra otomatik olarak yenilenir.</value></data>
+  <data name="CloudFreeText" xml:space="preserve"><value>Personal sürümü, yalnızca ticari olmayan kullanım için bireylere ücretsizdir; ticari kullanımı kapsamaz.</value></data>
+  <data name="CloudFreeTitle" xml:space="preserve"><value>{0} için ücretsiz Personal lisansı</value></data>
+  <data name="CloudGetFree" xml:space="preserve"><value>Ücretsiz lisansı al</value></data>
+  <data name="CloudHint" xml:space="preserve"><value>Ücretsiz Personal lisansları ve ContextIndex Cloud hesabınızın lisansları. Bağlama, lisanslar ve yenilenmeleri internet bağlantısı gerektirir; yalnızca donanım özetleri gönderilir, asla donanım değerleri gönderilmez.</value></data>
+  <data name="CloudLastContact" xml:space="preserve"><value>{0} ile son iletişim: {1}</value></data>
+  <data name="CloudLastSync" xml:space="preserve"><value>Son lisans denetimi {0}: {1}</value></data>
+  <data name="CloudLicenceUntil" xml:space="preserve"><value>{0} tarihine kadar</value></data>
+  <data name="CloudLicenseEmail" xml:space="preserve"><value>Lisans e-postası</value></data>
+  <data name="CloudLicenseEmailHint" xml:space="preserve"><value>Bu kurulumda koltukların etkinleştirildiği hesap. Boşsa: işlemi yapan yönetici.</value></data>
+  <data name="CloudLink" xml:space="preserve"><value>Bir hesaba bağla</value></data>
+  <data name="CloudLinkHint" xml:space="preserve"><value>Ücretli eklentiler bir ContextIndex Cloud hesabı gerektirir. Ücretsiz Personal lisansları hesap gerektirmez.</value></data>
+  <data name="CloudLinked" xml:space="preserve"><value>{0} hesabına bağlı</value></data>
+  <data name="CloudLinkedText" xml:space="preserve"><value>Bu sunucu {0} olarak bağlı ({1} tarafından, {2}).</value></data>
+  <data name="CloudLinkedToast" xml:space="preserve"><value>{0} ContextIndex Cloud hesabına bağlandı.</value></data>
+  <data name="CloudNoLicence" xml:space="preserve"><value>Lisans yok</value></data>
+  <data name="CloudNonCommercialConfirm" xml:space="preserve"><value>{0} eklentisini yalnızca ticari olmayan amaçlarla kullanıyorum</value></data>
+  <data name="CloudNotLinked" xml:space="preserve"><value>Bağlı değil</value></data>
+  <data name="CloudOffline" xml:space="preserve"><value>{0} tarihinden beri ContextIndex Cloud ile bağlantı yok ({1}). Lisanslar süreleri dolana kadar çalışmaya devam eder; yenilemeler otomatik olarak yeniden denenir.</value></data>
+  <data name="CloudPendingText" xml:space="preserve"><value>Onay sayfasını açın, e-postanıza gelen kodla oturum açın ve bu kodu onaylayın ({0} tarihine kadar geçerli):</value></data>
+  <data name="CloudPerUser" xml:space="preserve"><value>Kullanıcı başına</value></data>
+  <data name="CloudPricePer" xml:space="preserve"><value>{1} başına {0}</value></data>
+  <data name="CloudPromotionCode" xml:space="preserve"><value>Promosyon kodu: {0}</value></data>
+  <data name="CloudReconfirm" xml:space="preserve"><value>Yeniden onayla</value></data>
+  <data name="CloudReconfirmText" xml:space="preserve"><value>Ticari olmayan kullanımı yeniden onaylayın (yılda bir; son tarih {0}).</value></data>
+  <data name="CloudRetired" xml:space="preserve"><value>Artık satılmıyor</value></data>
+  <data name="CloudRetiredText" xml:space="preserve"><value>Artık satılmıyor: aboneliğiniz ödenen dönemle birlikte sona erer; indirmeler o zamana kadar kullanılabilir kalır.</value></data>
+  <data name="CloudSalesOpen" xml:space="preserve"><value>Satışlar açık</value></data>
+  <data name="CloudSettingsSaved" xml:space="preserve"><value>Bulut ayarları kaydedildi.</value></data>
+  <data name="CloudStartTrial" xml:space="preserve"><value>{0, plural, one {# gün} other {# gün}} dene</value></data>
+  <data name="CloudStoreEditions" xml:space="preserve"><value>Sürümler</value></data>
+  <data name="CloudStoreLicence" xml:space="preserve"><value>Buradaki lisans</value></data>
+  <data name="CloudStorePage" xml:space="preserve"><value>Mağaza sayfası</value></data>
+  <data name="CloudStoreRefresh" xml:space="preserve"><value>Kataloğu denetle</value></data>
+  <data name="CloudStoreTitle" xml:space="preserve"><value>Bulut mağazası</value></data>
+  <data name="CloudStoreVerified" xml:space="preserve"><value>ContextIndex {1} için {0} kataloğu, {2} tarihinde ContextIndex Cloud anahtarıyla doğrulandı.</value></data>
+  <data name="CloudSyncLicenses" xml:space="preserve"><value>Lisansları şimdi denetle</value></data>
+  <data name="CloudSyncedToast" xml:space="preserve"><value>Lisanslar denetlendi: {0} kuruldu, {1} yenilendi, {2} değişmedi, {3} başarısız.</value></data>
+  <data name="CloudTermsLink" xml:space="preserve"><value>{0} (sürüm {1})</value></data>
+  <data name="CloudTitle" xml:space="preserve"><value>ContextIndex Cloud</value></data>
+  <data name="CloudTrialEmail" xml:space="preserve"><value>E-postanız</value></data>
+  <data name="CloudTrialHardware" xml:space="preserve"><value>Yalnızca bu bilgisayarın donanımının özetleri gönderilir (bilgisayar başına bir deneme), asla donanım değerleri gönderilmez.</value></data>
+  <data name="CloudTrialStartedToast" xml:space="preserve"><value>{0} denemesi başladı ({1} tarihine kadar).</value></data>
+  <data name="CloudTrialText" xml:space="preserve"><value>Deneme bu bilgisayarda {0, plural, one {# gün} other {# gün}} sürer, ardından eklenti lisanslanana kadar yeni iş yapmayı durdurur; verileri korunur.</value></data>
+  <data name="CloudTrialTitle" xml:space="preserve"><value>{0} eklentisini dene</value></data>
+  <data name="CloudTrialsOpen" xml:space="preserve"><value>Denemeler açık</value></data>
+  <data name="CloudUnlink" xml:space="preserve"><value>Bağlantıyı kaldır</value></data>
+  <data name="CloudUnlinkedToast" xml:space="preserve"><value>ContextIndex Cloud hesabıyla bağlantı kaldırıldı.</value></data>
+  <data name="PluginLicenseAutoRenewal" xml:space="preserve"><value>Bu sunucu çevrimiçi olduğu sürece ContextIndex Cloud'dan otomatik olarak yenilenir. Çevrimdışıyken eklenti {0} ve ek sürenin ardından yeni iş yapmayı durdurur; verileri korunur.</value></data>
+  <data name="PluginLicenseAutoRenewalFree" xml:space="preserve"><value>Ücretsiz lisans, bu sunucu çevrimiçi olduğu sürece her 30 günde bir otomatik olarak yenilenir. Zaman zaman internet bağlantısı gerektirir: çevrimdışıyken eklenti {0} sonrasında yeni iş yapmayı durdurur; verileri korunur.</value></data>
+  <data name="PluginLicenseNonCommercial" xml:space="preserve"><value>Ticari olmayan kullanım</value></data>
+  <data name="PluginLicenseNonCommercialText" xml:space="preserve"><value>Yalnızca ticari olmayan kullanım, {0} tarihinde onaylandı (lisans koşulları {1}); {2} sonrasında yeniden onaylanır.</value></data>
+  <data name="PluginLicenseUserSeats" xml:space="preserve"><value>Kullanıcı koltukları</value></data>
+  <data name="PluginSeatChooser" xml:space="preserve"><value>Aboneliğin koltukları</value></data>
+  <data name="PluginSeatChooserFree" xml:space="preserve"><value>boş</value></data>
+  <data name="PluginSeatChooserTaken" xml:space="preserve"><value>{0} tarihinden beri kullanımda</value></data>
+  <data name="PluginSeatChooserThis" xml:space="preserve"><value>bu kurulum</value></data>
+  <data name="PluginSeatMovesPerYear" xml:space="preserve"><value>Her cihaz yılda iki kez ücretsiz taşınabilir.</value></data>
+  <data name="Svc_CloudCatalogInvalid" xml:space="preserve"><value>Bulut kataloğu okunamıyor: {0}</value></data>
+  <data name="Svc_CloudCatalogNoKeys" xml:space="preserve"><value>Hiçbir ContextIndex Cloud lisans anahtarı yapılandırılmamış (ContextIndex:Commerce:LicenseKeys); bu nedenle bulut kataloğu doğrulanamıyor.</value></data>
+  <data name="Svc_CloudCatalogUntrusted" xml:space="preserve"><value>Bulut kataloğu güvenilen bir ContextIndex Cloud anahtarıyla imzalanmamış: {0}</value></data>
+  <data name="Svc_CloudCatalogWrongVersion" xml:space="preserve"><value>Bulut kataloğu ContextIndex {0} içindir, bu sürüm ({1}) için değil.</value></data>
+  <data name="Svc_CloudDisabled" xml:space="preserve"><value>ContextIndex Cloud bu sunucuda kapalı (ContextIndex:Commerce:Enabled).</value></data>
+  <data name="Svc_CloudEmailDomainBlocked" xml:space="preserve"><value>Geçici e-posta adresleri için deneme kullanılamaz.</value></data>
+  <data name="Svc_CloudFreeLicenseOwned" xml:space="preserve"><value>Bu kurulumun ücretsiz lisansı başka bir ContextIndex Cloud hesabına ait: bu kurulumu o hesaba bağlayın veya o hesabın e-postasını girin.</value></data>
+  <data name="Svc_CloudInsufficientScope" xml:space="preserve"><value>ContextIndex Cloud bağlantısında {0} izni eksik; bu kurulumu yeniden bağlayın.</value></data>
+  <data name="Svc_CloudInvalidAnswer" xml:space="preserve"><value>ContextIndex Cloud ({0}) geçerli bir yanıt göndermedi; daha sonra yeniden deneyin.</value></data>
+  <data name="Svc_CloudLicenseEmailNoAccount" xml:space="preserve"><value>{0} e-postası bu kurulumun etkin bir hesabıyla eşleşmiyor: {1}</value></data>
+  <data name="Svc_CloudLicenseInvalidFile" xml:space="preserve"><value>ContextIndex Cloud okunamayan bir lisans gönderdi.</value></data>
+  <data name="Svc_CloudLicenseNotFromCloud" xml:space="preserve"><value>{0} lisansı bir ContextIndex Cloud lisansı değil.</value></data>
+  <data name="Svc_CloudLicenseOtherPlugin" xml:space="preserve"><value>ContextIndex Cloud'dan gelen lisans {1} için değil, {0} içindir.</value></data>
+  <data name="Svc_CloudLinkDenied" xml:space="preserve"><value>Bağlama tarayıcıda reddedildi.</value></data>
+  <data name="Svc_CloudLinkExpired" xml:space="preserve"><value>Kodun süresi onaylanmadan doldu; bağlamayı yeniden başlatın.</value></data>
+  <data name="Svc_CloudLinkingClosed" xml:space="preserve"><value>Bir ContextIndex Cloud hesabına bağlama şu anda kullanılamıyor.</value></data>
+  <data name="Svc_CloudNoPendingLink" xml:space="preserve"><value>Süren bir bağlama yok; önce bağlamayı başlatın.</value></data>
+  <data name="Svc_CloudNonCommercialRequired" xml:space="preserve"><value>{0} eklentisini yalnızca ticari olmayan amaçlarla kullandığınızı onaylayın: ücretsiz Personal lisansı yalnızca bireylerin ticari olmayan kullanımını kapsar.</value></data>
+  <data name="Svc_CloudNotLinked" xml:space="preserve"><value>Bu kurulum bir ContextIndex Cloud hesabına bağlı değil; önce bağlayın.</value></data>
+  <data name="Svc_CloudPersonalUnavailable" xml:space="preserve"><value>{0} ücretsiz Personal lisansı sunmuyor.</value></data>
+  <data name="Svc_CloudPluginBecamePaid" xml:space="preserve"><value>{0} artık ücretsiz Personal lisansı sunmuyor. Mevcut lisans süresi dolana kadar geçerlidir.</value></data>
+  <data name="Svc_CloudPluginNotListed" xml:space="preserve"><value>Bulut kataloğu ContextIndex {1} için '{0}' adlı bir eklenti listelemiyor; önce kataloğu denetleyin.</value></data>
+  <data name="Svc_CloudReconfirmRequired" xml:space="preserve"><value>{0} eklentisini yalnızca ticari olmayan amaçlarla kullandığınızı yeniden onaylayın (yılda bir, lisans koşulları {1}).</value></data>
+  <data name="Svc_CloudRefused" xml:space="preserve"><value>ContextIndex Cloud ({0}) isteği reddetti ({1}): {2}</value></data>
+  <data name="Svc_CloudSeatEmailMissing" xml:space="preserve"><value>Koltuğun etkinleştirilebilmesi için lisans e-postasını (bu kurulumdaki bir hesabın e-postası) ayarlayın.</value></data>
+  <data name="Svc_CloudTermsOutdated" xml:space="preserve"><value>Lisans koşulları değişti (sürüm {0}); okuyun ve yeniden onaylayın.</value></data>
+  <data name="Svc_CloudTermsVersionRequired" xml:space="preserve"><value>Lisans koşullarını okuyun ve onaylayın (gösterilen koşulların sürümü eksik).</value></data>
+  <data name="Svc_CloudTokenRejected" xml:space="preserve"><value>ContextIndex Cloud bu kurulumun bağlantısını artık kabul etmiyor (iptal edilmiş veya süresi dolmuş); yeniden bağlayın.</value></data>
+  <data name="Svc_CloudTokenUnreadable" xml:space="preserve"><value>ContextIndex Cloud'a kayıtlı bağlantı artık okunamıyor (şifreleme anahtarları değişti); bu kurulumu yeniden bağlayın.</value></data>
+  <data name="Svc_CloudTrialAlreadyUsed" xml:space="preserve"><value>Bu bilgisayar, bu hesap veya bu kurulum {0} için zaten bir deneme kullandı.</value></data>
+  <data name="Svc_CloudTrialEmailRequired" xml:space="preserve"><value>Deneme başlatmak için yöneticinin e-postasını girin (veya bu kurulumu bir ContextIndex Cloud hesabına bağlayın).</value></data>
+  <data name="Svc_CloudTrialPaymentRequired" xml:space="preserve"><value>{0} denemesi bir ödeme yöntemi gerektirir (deneme bitene kadar ücret alınmaz); tarayıcıda devam edin: {1}</value></data>
+  <data name="Svc_CloudTrialRateLimited" xml:space="preserve"><value>Bu ağdan çok fazla deneme yapıldı; daha sonra yeniden deneyin veya destekle iletişime geçin.</value></data>
+  <data name="Svc_CloudTrialRefused" xml:space="preserve"><value>Bu hesap için deneme kullanılamıyor; destekle iletişime geçin.</value></data>
+  <data name="Svc_CloudTrialUnavailable" xml:space="preserve"><value>{0} deneme sunmuyor.</value></data>
+  <data name="Svc_CloudTrialsClosed" xml:space="preserve"><value>Deneme kullanılamıyor.</value></data>
+  <data name="Svc_CloudUnreachable" xml:space="preserve"><value>ContextIndex Cloud ({0}) ile bağlantı yok. Bu işlem internet bağlantısı gerektirir: bu sunucuyu internete bağlayın ve yeniden deneyin.</value></data>
 </root>

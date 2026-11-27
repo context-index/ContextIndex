@@ -6750,4 +6750,108 @@
   <data name="FileLimitReason_attachment-size" xml:space="preserve"><value>Anhang zu gross</value></data>
   <data name="FileLimitReason_encrypted" xml:space="preserve"><value>Passwortgeschützt</value></data>
   <data name="FileLimitReason_unreadable" xml:space="preserve"><value>Unlesbar</value></data>
+  <data name="CloudApprove" xml:space="preserve"><value>Freigabeseite öffnen</value></data>
+  <data name="CloudBusinessOnly" xml:space="preserve"><value>Nur Business</value></data>
+  <data name="CloudCheck" xml:space="preserve"><value>Prüfen</value></data>
+  <data name="CloudEditionPersonal" xml:space="preserve"><value>Personal</value></data>
+  <data name="CloudEditionPersonalText" xml:space="preserve"><value>kostenlos, nur nicht-kommerzielle Nutzung</value></data>
+  <data name="CloudFreeInternet" xml:space="preserve"><value>Die kostenlose Lizenz verlängert sich automatisch alle 30 Tage, solange dieser Server online ist, und braucht deshalb ab und zu eine Internetverbindung. Bleibt der Server offline, nimmt das Plugin keine neue Arbeit mehr auf, wenn die Lizenz abläuft; deine Daten bleiben erhalten. Die nicht-kommerzielle Nutzung bestätigst du einmal im Jahr erneut.</value></data>
+  <data name="CloudFreeIssuedToast" xml:space="preserve"><value>Kostenlose Personal-Lizenz von {0} installiert (gültig bis {1}).</value></data>
+  <data name="CloudFreeLicenseInternet" xml:space="preserve"><value>Die Lizenz braucht ab und zu eine Internetverbindung: Bleibt dieser Server offline, nimmt das Plugin in {0, plural, one {# Tag} other {# Tagen}} keine neue Arbeit mehr auf; seine Daten bleiben erhalten.</value></data>
+  <data name="CloudFreeLicenseRenewalFailed" xml:space="preserve"><value>Die letzte Verlängerung ist fehlgeschlagen ({0}); noch {1, plural, one {# Tag} other {# Tage}}.</value></data>
+  <data name="CloudFreeLicenseState" xml:space="preserve"><value>Kostenlose Personal-Lizenz von {0}: gültig bis {1}, verlängert sich automatisch nach {2}, solange dieser Server online ist.</value></data>
+  <data name="CloudFreeText" xml:space="preserve"><value>Die Personal-Edition ist kostenlos für Einzelpersonen mit ausschliesslich nicht-kommerzieller Nutzung; sie deckt keine kommerzielle Nutzung ab.</value></data>
+  <data name="CloudFreeTitle" xml:space="preserve"><value>Kostenlose Personal-Lizenz von {0}</value></data>
+  <data name="CloudGetFree" xml:space="preserve"><value>Kostenlose Lizenz holen</value></data>
+  <data name="CloudHint" xml:space="preserve"><value>Kostenlose Personal-Lizenzen und die Lizenzen deines ContextIndex-Cloud-Kontos. Verknüpfung, Lizenzen und ihre Verlängerung brauchen eine Internetverbindung; gesendet werden nur Hardware-Hashes, nie Hardwarewerte.</value></data>
+  <data name="CloudLastContact" xml:space="preserve"><value>Letzter Kontakt mit {0}: {1}</value></data>
+  <data name="CloudLastSync" xml:space="preserve"><value>Letzte Lizenzprüfung {0}: {1}</value></data>
+  <data name="CloudLicenceUntil" xml:space="preserve"><value>bis {0}</value></data>
+  <data name="CloudLicenseEmail" xml:space="preserve"><value>Lizenz-E-Mail</value></data>
+  <data name="CloudLicenseEmailHint" xml:space="preserve"><value>Das Konto dieser Installation, für das Plätze aktiviert werden. Leer: der Administrator, der handelt.</value></data>
+  <data name="CloudLink" xml:space="preserve"><value>Mit einem Konto verknüpfen</value></data>
+  <data name="CloudLinkHint" xml:space="preserve"><value>Kostenpflichtige Plugins brauchen ein ContextIndex-Cloud-Konto. Kostenlose Personal-Lizenzen brauchen kein Konto.</value></data>
+  <data name="CloudLinked" xml:space="preserve"><value>Verknüpft mit {0}</value></data>
+  <data name="CloudLinkedText" xml:space="preserve"><value>Dieser Server ist als {0} verknüpft (von {1}, {2}).</value></data>
+  <data name="CloudLinkedToast" xml:space="preserve"><value>Mit dem ContextIndex-Cloud-Konto {0} verknüpft.</value></data>
+  <data name="CloudNoLicence" xml:space="preserve"><value>Keine Lizenz</value></data>
+  <data name="CloudNonCommercialConfirm" xml:space="preserve"><value>Ich nutze {0} ausschliesslich für nicht-kommerzielle Zwecke</value></data>
+  <data name="CloudNotLinked" xml:space="preserve"><value>Nicht verknüpft</value></data>
+  <data name="CloudOffline" xml:space="preserve"><value>Keine Verbindung zur ContextIndex Cloud seit {0} ({1}). Lizenzen funktionieren weiter, bis sie ablaufen; Verlängerungen werden automatisch erneut versucht.</value></data>
+  <data name="CloudPendingText" xml:space="preserve"><value>Öffne die Freigabeseite, melde dich mit deinem E-Mail-Code an und gib diesen Code frei (gültig bis {0}):</value></data>
+  <data name="CloudPerUser" xml:space="preserve"><value>Pro Benutzer</value></data>
+  <data name="CloudPricePer" xml:space="preserve"><value>{0} pro {1}</value></data>
+  <data name="CloudPromotionCode" xml:space="preserve"><value>Aktionscode: {0}</value></data>
+  <data name="CloudReconfirm" xml:space="preserve"><value>Erneut bestätigen</value></data>
+  <data name="CloudReconfirmText" xml:space="preserve"><value>Bestätige die nicht-kommerzielle Nutzung erneut (einmal im Jahr; fällig {0}).</value></data>
+  <data name="CloudRetired" xml:space="preserve"><value>Nicht mehr erhältlich</value></data>
+  <data name="CloudRetiredText" xml:space="preserve"><value>Nicht mehr erhältlich: Dein Abonnement endet mit der bezahlten Periode; Downloads bleiben bis dahin verfügbar.</value></data>
+  <data name="CloudSalesOpen" xml:space="preserve"><value>Verkauf eröffnet</value></data>
+  <data name="CloudSettingsSaved" xml:space="preserve"><value>Cloud-Einstellungen gespeichert.</value></data>
+  <data name="CloudStartTrial" xml:space="preserve"><value>{0, plural, one {# Tag} other {# Tage}} testen</value></data>
+  <data name="CloudStoreEditions" xml:space="preserve"><value>Editionen</value></data>
+  <data name="CloudStoreLicence" xml:space="preserve"><value>Lizenz hier</value></data>
+  <data name="CloudStorePage" xml:space="preserve"><value>Store-Seite</value></data>
+  <data name="CloudStoreRefresh" xml:space="preserve"><value>Katalog prüfen</value></data>
+  <data name="CloudStoreTitle" xml:space="preserve"><value>Cloud-Store</value></data>
+  <data name="CloudStoreVerified" xml:space="preserve"><value>Katalog {0} für ContextIndex {1}, geprüft mit dem Schlüssel der ContextIndex Cloud am {2}.</value></data>
+  <data name="CloudSyncLicenses" xml:space="preserve"><value>Lizenzen jetzt prüfen</value></data>
+  <data name="CloudSyncedToast" xml:space="preserve"><value>Lizenzen geprüft: {0} installiert, {1} verlängert, {2} unverändert, {3} fehlgeschlagen.</value></data>
+  <data name="CloudTermsLink" xml:space="preserve"><value>{0} (Version {1})</value></data>
+  <data name="CloudTitle" xml:space="preserve"><value>ContextIndex Cloud</value></data>
+  <data name="CloudTrialEmail" xml:space="preserve"><value>Deine E-Mail</value></data>
+  <data name="CloudTrialHardware" xml:space="preserve"><value>Gesendet werden nur Hashes der Hardware dieses Computers (eine Testphase pro Computer), nie Hardwarewerte.</value></data>
+  <data name="CloudTrialStartedToast" xml:space="preserve"><value>Testphase von {0} gestartet (bis {1}).</value></data>
+  <data name="CloudTrialText" xml:space="preserve"><value>Die Testphase läuft {0, plural, one {# Tag} other {# Tage}} auf diesem Computer, danach nimmt das Plugin keine neue Arbeit mehr auf, bis es lizenziert ist; seine Daten bleiben erhalten.</value></data>
+  <data name="CloudTrialTitle" xml:space="preserve"><value>{0} testen</value></data>
+  <data name="CloudTrialsOpen" xml:space="preserve"><value>Testphasen eröffnet</value></data>
+  <data name="CloudUnlink" xml:space="preserve"><value>Verknüpfung aufheben</value></data>
+  <data name="CloudUnlinkedToast" xml:space="preserve"><value>Verknüpfung mit dem ContextIndex-Cloud-Konto aufgehoben.</value></data>
+  <data name="PluginLicenseAutoRenewal" xml:space="preserve"><value>Wird automatisch über die ContextIndex Cloud verlängert, solange dieser Server online ist. Offline nimmt das Plugin nach {0} plus der Kulanzzeit keine neue Arbeit mehr auf; seine Daten bleiben erhalten.</value></data>
+  <data name="PluginLicenseAutoRenewalFree" xml:space="preserve"><value>Kostenlose Lizenz, automatisch alle 30 Tage verlängert, solange dieser Server online ist. Die Lizenz braucht ab und zu eine Internetverbindung: Offline nimmt das Plugin nach {0} keine neue Arbeit mehr auf; seine Daten bleiben erhalten.</value></data>
+  <data name="PluginLicenseNonCommercial" xml:space="preserve"><value>Nicht-kommerzielle Nutzung</value></data>
+  <data name="PluginLicenseNonCommercialText" xml:space="preserve"><value>Nur nicht-kommerzielle Nutzung, bestätigt {0} (Lizenzbedingungen {1}); erneute Bestätigung nach {2}.</value></data>
+  <data name="PluginLicenseUserSeats" xml:space="preserve"><value>Benutzerplätze</value></data>
+  <data name="PluginSeatChooser" xml:space="preserve"><value>Plätze des Abonnements</value></data>
+  <data name="PluginSeatChooserFree" xml:space="preserve"><value>frei</value></data>
+  <data name="PluginSeatChooserTaken" xml:space="preserve"><value>belegt seit {0}</value></data>
+  <data name="PluginSeatChooserThis" xml:space="preserve"><value>diese Installation</value></data>
+  <data name="PluginSeatMovesPerYear" xml:space="preserve"><value>Jedes Gerät kann zweimal im Jahr kostenlos umgezogen werden.</value></data>
+  <data name="Svc_CloudCatalogInvalid" xml:space="preserve"><value>Der Cloud-Katalog kann nicht gelesen werden: {0}</value></data>
+  <data name="Svc_CloudCatalogNoKeys" xml:space="preserve"><value>Es ist kein Lizenzschlüssel der ContextIndex Cloud konfiguriert (ContextIndex:Commerce:LicenseKeys), daher kann der Cloud-Katalog nicht geprüft werden.</value></data>
+  <data name="Svc_CloudCatalogUntrusted" xml:space="preserve"><value>Der Cloud-Katalog ist nicht mit einem vertrauenswürdigen Schlüssel der ContextIndex Cloud signiert: {0}</value></data>
+  <data name="Svc_CloudCatalogWrongVersion" xml:space="preserve"><value>Der Cloud-Katalog ist für ContextIndex {0}, nicht für diese Version {1}.</value></data>
+  <data name="Svc_CloudDisabled" xml:space="preserve"><value>Die ContextIndex Cloud ist auf diesem Server ausgeschaltet (ContextIndex:Commerce:Enabled).</value></data>
+  <data name="Svc_CloudEmailDomainBlocked" xml:space="preserve"><value>Testphasen sind für Wegwerf-E-Mail-Adressen nicht verfügbar.</value></data>
+  <data name="Svc_CloudFreeLicenseOwned" xml:space="preserve"><value>Die kostenlose Lizenz dieser Installation gehört zu einem anderen ContextIndex-Cloud-Konto: Verknüpfe diese Installation mit diesem Konto oder gib seine E-Mail ein.</value></data>
+  <data name="Svc_CloudInsufficientScope" xml:space="preserve"><value>Der Verknüpfung mit der ContextIndex Cloud fehlt die Berechtigung {0}; verknüpfe diese Installation erneut.</value></data>
+  <data name="Svc_CloudInvalidAnswer" xml:space="preserve"><value>Die ContextIndex Cloud {0} hat keine gültige Antwort gesendet; versuche es später erneut.</value></data>
+  <data name="Svc_CloudLicenseEmailNoAccount" xml:space="preserve"><value>Die E-Mail {0} passt zu keinem aktivierten Konto dieser Installation: {1}</value></data>
+  <data name="Svc_CloudLicenseInvalidFile" xml:space="preserve"><value>Die ContextIndex Cloud hat eine Lizenz gesendet, die nicht gelesen werden kann.</value></data>
+  <data name="Svc_CloudLicenseNotFromCloud" xml:space="preserve"><value>Die Lizenz von {0} ist keine Lizenz der ContextIndex Cloud.</value></data>
+  <data name="Svc_CloudLicenseOtherPlugin" xml:space="preserve"><value>Die Lizenz aus der ContextIndex Cloud ist für {0}, nicht für {1}.</value></data>
+  <data name="Svc_CloudLinkDenied" xml:space="preserve"><value>Die Verknüpfung wurde im Browser abgelehnt.</value></data>
+  <data name="Svc_CloudLinkExpired" xml:space="preserve"><value>Der Code ist abgelaufen, bevor er freigegeben wurde; starte die Verknüpfung erneut.</value></data>
+  <data name="Svc_CloudLinkingClosed" xml:space="preserve"><value>Die Verknüpfung mit einem ContextIndex-Cloud-Konto ist im Moment nicht verfügbar.</value></data>
+  <data name="Svc_CloudNoPendingLink" xml:space="preserve"><value>Es läuft keine Verknüpfung; starte zuerst die Verknüpfung.</value></data>
+  <data name="Svc_CloudNonCommercialRequired" xml:space="preserve"><value>Bestätige, dass du {0} ausschliesslich für nicht-kommerzielle Zwecke nutzt: Die kostenlose Personal-Lizenz deckt nur die nicht-kommerzielle Nutzung durch Einzelpersonen ab.</value></data>
+  <data name="Svc_CloudNotLinked" xml:space="preserve"><value>Diese Installation ist mit keinem ContextIndex-Cloud-Konto verknüpft; verknüpfe sie zuerst.</value></data>
+  <data name="Svc_CloudPersonalUnavailable" xml:space="preserve"><value>{0} bietet keine kostenlose Personal-Lizenz an.</value></data>
+  <data name="Svc_CloudPluginBecamePaid" xml:space="preserve"><value>{0} bietet keine kostenlose Personal-Lizenz mehr an. Die aktuelle Lizenz gilt bis zu ihrem Ablauf.</value></data>
+  <data name="Svc_CloudPluginNotListed" xml:space="preserve"><value>Der Cloud-Katalog führt kein Plugin '{0}' für ContextIndex {1}; prüfe zuerst den Katalog.</value></data>
+  <data name="Svc_CloudReconfirmRequired" xml:space="preserve"><value>Bestätige erneut, dass du {0} ausschliesslich für nicht-kommerzielle Zwecke nutzt (einmal im Jahr, Lizenzbedingungen {1}).</value></data>
+  <data name="Svc_CloudRefused" xml:space="preserve"><value>Die ContextIndex Cloud {0} hat die Anfrage abgelehnt ({1}): {2}</value></data>
+  <data name="Svc_CloudSeatEmailMissing" xml:space="preserve"><value>Setze die Lizenz-E-Mail (die E-Mail eines Kontos dieser Installation), damit der Platz aktiviert werden kann.</value></data>
+  <data name="Svc_CloudTermsOutdated" xml:space="preserve"><value>Die Lizenzbedingungen haben sich geändert (Version {0}); lies sie und bestätige erneut.</value></data>
+  <data name="Svc_CloudTermsVersionRequired" xml:space="preserve"><value>Lies die Lizenzbedingungen und bestätige sie (die Version der angezeigten Bedingungen fehlt).</value></data>
+  <data name="Svc_CloudTokenRejected" xml:space="preserve"><value>Die ContextIndex Cloud akzeptiert die Verknüpfung dieser Installation nicht mehr (widerrufen oder abgelaufen); verknüpfe sie erneut.</value></data>
+  <data name="Svc_CloudTokenUnreadable" xml:space="preserve"><value>Die gespeicherte Verknüpfung mit der ContextIndex Cloud kann nicht mehr gelesen werden (die Verschlüsselungsschlüssel haben sich geändert); verknüpfe diese Installation erneut.</value></data>
+  <data name="Svc_CloudTrialAlreadyUsed" xml:space="preserve"><value>Dieser Computer, dieses Konto oder diese Installation hatte schon eine Testphase von {0}.</value></data>
+  <data name="Svc_CloudTrialEmailRequired" xml:space="preserve"><value>Gib die E-Mail des Administrators ein (oder verknüpfe diese Installation mit einem ContextIndex-Cloud-Konto), um eine Testphase zu starten.</value></data>
+  <data name="Svc_CloudTrialPaymentRequired" xml:space="preserve"><value>Eine Testphase von {0} braucht eine Zahlungsmethode (keine Belastung bis zum Ende der Testphase); fahre im Browser fort: {1}</value></data>
+  <data name="Svc_CloudTrialRateLimited" xml:space="preserve"><value>Zu viele Testphasen aus diesem Netzwerk; versuche es später erneut oder wende dich an den Support.</value></data>
+  <data name="Svc_CloudTrialRefused" xml:space="preserve"><value>Testphasen sind für dieses Konto nicht verfügbar; wende dich an den Support.</value></data>
+  <data name="Svc_CloudTrialUnavailable" xml:space="preserve"><value>{0} bietet keine Testphase an.</value></data>
+  <data name="Svc_CloudTrialsClosed" xml:space="preserve"><value>Testphasen sind nicht verfügbar.</value></data>
+  <data name="Svc_CloudUnreachable" xml:space="preserve"><value>Keine Verbindung zur ContextIndex Cloud {0}. Dafür braucht es eine Internetverbindung: Verbinde diesen Server mit dem Internet und versuche es erneut.</value></data>
 </root>

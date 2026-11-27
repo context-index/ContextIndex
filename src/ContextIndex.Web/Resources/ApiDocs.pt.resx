@@ -1320,4 +1320,29 @@ Os ficheiros maiores são ignorados e indicados (nunca em silêncio); os ficheir
   <data name="The_original_file_of_36816867" xml:space="preserve"><value>O ficheiro original de um anexo (transferência, ou no navegador para imagens e ficheiros PDF).</value></data>
   <data name="The_token_of_POST_6c80d4a2" xml:space="preserve"><value>O token de POST /api/v1/documents/{id}/download-link. 403 quando o token é inválido ou expirou ou o respetivo utilizador perdeu o acesso, 404 quando o ficheiro foi novamente indexado com outro conteúdo (peça uma nova ligação).</value></data>
   <data name="The_token_of_a_5acc96f4" xml:space="preserve"><value>O token de uma ligação de transferência (POST /api/v1/documents/{id}/download-link): assinado, associado ao respetivo utilizador e à versão indexada, válido durante alguns minutos.</value></data>
+  <data name="A_refused_or_expired_6e4a06ad" xml:space="preserve"><value>Um código recusado ou expirado termina a vinculação (400 com o motivo).</value></data>
+  <data name="Activate_a_chosen_seat_000fa91e" xml:space="preserve"><value>Ative um lugar escolhido com POST /api/v1/admin/plugins/licenses/{pluginId}/seats/activate-online e o respetivo número de lugar.</value></data>
+  <data name="Activate_seats_for_this_8a642566" xml:space="preserve"><value>Ativar lugares para esta conta</value></data>
+  <data name="After_this_time_the_e09ba91f" xml:space="preserve"><value>Após este momento, a confirmação tem de ser repetida (anualmente).</value></data>
+  <data name="Check_once_whether_the_61e14a9e" xml:space="preserve"><value>Verificar uma vez se a vinculação foi aprovada (respeita o intervalo da nuvem); se tiver sido, o token de instância é armazenado encriptado.</value></data>
+  <data name="Fetch_the_licences_of_b4c9b675" xml:space="preserve"><value>Obter as licenças da conta vinculada, instalar as novas e as renovadas e ativar os respetivos lugares online.</value></data>
+  <data name="Fetch_the_signed_cloud_4de9d6b4" xml:space="preserve"><value>Obter o catálogo da nuvem assinado desta versão do ContextIndex e verificá-lo com a chave de licença da nuvem (não é instalado nada).</value></data>
+  <data name="Non_commercial_use_confirmed_28e3679e" xml:space="preserve"><value>Utilização não comercial confirmada para os termos apresentados</value></data>
+  <data name="Not_linked_the_administrator_fb86c6b2" xml:space="preserve"><value>Não vinculada: o e-mail do administrador</value></data>
+  <data name="Request_the_free_Personal_9baeb60e" xml:space="preserve"><value>Pedir a licença Personal gratuita de um plugin (apenas para utilização não comercial; sem necessidade de conta) e ativar o respetivo lugar online.</value></data>
+  <data name="Set_the_licence_e_a19fb5d7" xml:space="preserve"><value>Definir o e-mail da licença: a conta desta instalação para a qual os lugares são ativados (vazio: o administrador que age).</value></data>
+  <data name="Start_a_trial_of_fef67d21" xml:space="preserve"><value>Iniciar uma avaliação de um plugin (a duração é definida pela nuvem) e ativar o respetivo lugar; envia apenas hashes do hardware, nunca valores do hardware.</value></data>
+  <data name="Start_linking_this_installation_22fc5e62" xml:space="preserve"><value>Iniciar a vinculação desta instalação a uma conta do ContextIndex Cloud (fluxo de dispositivo): devolve o código a aprovar no navegador.</value></data>
+  <data name="The_ContextIndex_Cloud_connection_a249a1d5" xml:space="preserve"><value>A ligação ao ContextIndex Cloud: os interruptores de lançamento, a vinculação a uma conta, o e-mail da licença e as licenças gratuitas.</value></data>
+  <data name="The_acting_administrator_ce3d495f" xml:space="preserve"><value>O administrador que age</value></data>
+  <data name="The_cloud_store_the_b9e5b6ca" xml:space="preserve"><value>A loja da nuvem: o catálogo verificado exatamente desta versão do ContextIndex, com o que está instalado e licenciado aqui.</value></data>
+  <data name="The_current_licence_terms_567c425a" xml:space="preserve"><value>Os termos de licença atuais (versão e ligação), apresentados com a confirmação de utilização não comercial de uma licença Personal gratuita.</value></data>
+  <data name="The_non_commercial_confirmation_d74a1979" xml:space="preserve"><value>A confirmação de utilização não comercial de uma licença Personal gratuita.</value></data>
+  <data name="The_seats_of_the_89305245" xml:space="preserve"><value>Os lugares da licença da nuvem instalada de um plugin (livres, ocupados, esta instalação): o seletor de lugares na ativação.</value></data>
+  <data name="The_version_of_the_792bc049" xml:space="preserve"><value>A versão dos termos de licença apresentados com a confirmação.</value></data>
+  <data name="This_installation_is_linked_7e3b47bd" xml:space="preserve"><value>Esta instalação está vinculada a uma conta</value></data>
+  <data name="Unlink_this_installation_from_b4573002" xml:space="preserve"><value>Desvincular esta instalação da conta do ContextIndex Cloud (ou cancelar uma vinculação em curso); as licenças instaladas são mantidas.</value></data>
+  <data name="When_the_user_confirmed_857db6b4" xml:space="preserve"><value>Quando o utilizador confirmou a utilização não comercial.</value></data>
+  <data name="With_refresh_true_the_69eec55e" xml:space="preserve"><value>Com refresh=true, o estado da nuvem (o respetivo interruptor de lançamento remoto) é obtido primeiro. Enquanto ContextIndex:Commerce:Enabled estiver desativado, só é devolvido enabled=false e não é feito nenhum pedido.</value></data>
+  <data name="nonCommercial_must_be_true_14df36f7" xml:space="preserve"><value>nonCommercial tem de ser true e termsVersion a versão dos termos de licença que foram apresentados. A licença é renovada automaticamente a cada 30 dias enquanto este servidor estiver online; offline, o plugin deixa de fazer trabalho novo quando a licença expira e os respetivos dados são mantidos.</value></data>
 </root>
