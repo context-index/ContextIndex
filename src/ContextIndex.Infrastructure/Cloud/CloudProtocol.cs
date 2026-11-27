@@ -286,3 +286,6 @@ public sealed record CloudRecovery
     [JsonPropertyName("instance")] public CloudInstance? Instance { get; init; }
     [JsonPropertyName("licenses")] public List<CloudLicense>? Licenses { get; init; }
 }
+
+/// <summary><c>POST /api/v1/refunds</c>: 202 <c>pending-review</c> (the default) or 200 <c>refunded</c> (automatic refunds on).</summary>
+public sealed record CloudRefundAnswer(string? RefundId, string? Status, bool WithinWindow, DateTimeOffset? WindowEndsAt, string? ReviewId);

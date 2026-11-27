@@ -164,3 +164,57 @@ public sealed class CloudPurchaseTests
         Assert.All(audits, a => Assert.DoesNotContain(key, a.Details, StringComparison.Ordinal));
     }
 }
+
+/// <summary>
+/// The paid subscriptions of the server: the grace period, the free device moves the cloud reported at activation, the 3-day refund window,
+/// a refund request that is reviewed (the plugin keeps working) and one refunded at once with automatic refunds (the licence is removed).
+/// </summary>
+public sealed class CloudSubscriptionTests
+{
+    private static CancellationToken Ct => TestContext.Current.CancellationToken;
+
+    [Fact]
+    public async Task Subscriptions_show_grace_free_moves_and_the_refund_window_and_refunds_are_reviewed()
+    {
+        await using var setup = await CreateAsync();
+        await setup.RunAsync(s => s.RefreshCatalogAsync(TestEnvironment.Admin, Ct));
+        await LinkAsync(setup);
+        setup.Cloud.IssueAccountLicense(PluginId, LicenseEditions.Business, seats: 2, days: 30, userSeats: 4);
+        setup.Cloud.IssueAccountLicense("contextindex.dark-mode", LicenseEditions.Professional, seats: 1, days: 30);
+        await setup.RunAsync(s => s.SyncLicensesAsync(TestEnvironment.Admin, Ct));
+
+        var list = await setup.RunAsync(s => s.GetSubscriptionsAsync(TestEnvironment.Admin, Ct));
+        Assert.Equal((3, 7, 2), (list.RefundWindowDays, list.GraceDays, list.FreeMovesPerYear));
+        var npu = list.Subscriptions.Single(s => s.PluginId == PluginId);
+        Assert.Equal((LicenseEditions.Business, 2, (int?)4), (npu.Edition, npu.Seats, npu.UserSeats));
+        Assert.Equal(npu.ExpiresAt!.Value.AddDays(7), npu.GraceEndsAt);
+        Assert.False(npu.InGrace);
+        Assert.Equal(2, npu.TransfersRemaining);
+        Assert.NotNull(npu.RefundWindowEndsAt);
+        Assert.True(npu.RefundAvailable);
+
+        // Reviewed by the owner: pending, the plugin keeps working; a second request is refused.
+        var after = await setup.RunAsync(s => s.RequestRefundAsync(TestEnvironment.Admin, PluginId, new CloudRefundRequest("Does not fit."), Ct));
+        var refund = after.Subscriptions.Single(s => s.PluginId == PluginId).Refund!;
+        Assert.Equal(("pending-review", true), (refund.Status, refund.WithinWindow));
+        Assert.True((await setup.LicenseAsync()).Installed);
+        var again = await Assert.ThrowsAsync<ValidationException>(() => setup.RunAsync(s => s.RequestRefundAsync(TestEnvironment.Admin, PluginId, new CloudRefundRequest(), Ct)));
+        Assert.True(again.Errors.ContainsKey("refund"));
+
+        // Automatic refunds: refunded at once, the licence is removed.
+        setup.Cloud.AutomaticRefunds = true;
+        var refunded = await setup.RunAsync(s => s.RequestRefundAsync(TestEnvironment.Admin, "contextindex.dark-mode", new CloudRefundRequest(), Ct));
+        Assert.DoesNotContain(refunded.Subscriptions, s => s.PluginId == "contextindex.dark-mode");
+        Assert.False((await setup.LicenseAsync("contextindex.dark-mode")).Installed);
+        var audits = await setup.AuditAsync("cloud.refund.requested");
+        Assert.Equal([true, false, true], audits.Select(a => a.Success));
+        Assert.Contains("none → pending-review", audits[0].Details, StringComparison.Ordinal);
+        Assert.Contains("the licence was removed", audits[2].Details, StringComparison.Ordinal);
+
+        // A Personal licence is not refundable; in the grace period the subscription says so.
+        await Assert.ThrowsAsync<ValidationException>(() => setup.RunAsync(s => s.RequestRefundAsync(TestEnvironment.Admin, "contextindex.unknown", new CloudRefundRequest(), Ct)));
+        setup.Cloud.Offline = true;
+        setup.Time.Now += TimeSpan.FromDays(32);
+        Assert.True((await setup.RunAsync(s => s.GetSubscriptionsAsync(TestEnvironment.Admin, Ct))).Subscriptions.Single(s => s.PluginId == PluginId).InGrace);
+    }
+}

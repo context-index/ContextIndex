@@ -84,6 +84,14 @@ public static class CloudCommands
             [CliOption.Text("licence-key", "key", "The licence key shown after the purchase (also on the receipts)."),
              CliOption.Text("email", "e-mail", "The e-mail used at checkout.")],
             columns: ["completed"]);
+        yield return Get("cloud subscriptions", "", "The paid subscriptions of the server: grace period, free device moves left, refund window and state.",
+            "GET /api/v1/admin/cloud/subscriptions", _ => Base + "/subscriptions",
+            details: "Each device can be moved twice a year for free. Refunds are a goodwill offer within 3 days of the first payment; every request is reviewed.");
+        yield return Send("cloud refund", "<plugin-id>", "Request a refund of the plugin's subscription (reviewed; the answer comes by e-mail).",
+            "POST /api/v1/admin/cloud/licenses/{pluginId}/refund", ["cloud.refund.requested"], c => $"{Base}/licenses/{E(c.Argument(0, "plugin id"))}/refund",
+            c => new JsonObject { ["reason"] = c.Value("reason") }, [CliOption.Text("reason", "text", "Optional: why you ask for a refund (goes to the reviewer).")],
+            confirm: c => $"Request a refund of the subscription of {c.Argument(0, "plugin id")}?",
+            details: "The plugin keeps working until the licence is revoked. With automatic refunds on, a request inside the window is refunded at once and the licence is removed.");
         yield return Send("cloud licenses-sync", "", "Fetch the licences of the linked account, install new and renewed ones and activate their seats online.",
             "POST /api/v1/admin/cloud/licenses/sync", ["cloud.licenses-synced"], _ => Base + "/licenses/sync",
             columns: ["received", "installed", "renewed", "unchanged", "skipped", "failed"]);

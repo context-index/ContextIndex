@@ -107,6 +107,11 @@ public sealed class FakeCloud : HttpMessageHandler
 
     private string? lastLicenceKey;
 
+    /// <summary>The owner turned automatic refunds on: a request inside the window is refunded at once (200 refunded).</summary>
+    public bool AutomaticRefunds { get; set; }
+    /// <summary>Refund requests per subscription id.</summary>
+    public Dictionary<string, string> Refunds { get; } = new(StringComparer.Ordinal);
+
     public void ApproveLink() => approval = 1;
     public void DenyLink() => approval = -1;
 
@@ -185,6 +190,7 @@ public sealed class FakeCloud : HttpMessageHandler
                 ("POST", "/api/v1/purchases") => PurchaseStart(body, authorized),
                 ("POST", "/api/v1/purchases/token") => PurchaseToken(body),
                 ("POST", "/api/v1/instances/recover") => Recover(body),
+                ("POST", "/api/v1/refunds") => authorized ? Refund(body) : Problem(401, "unauthorized", "An instance token is required."),
                 ("POST", "/license/v1/activations") => Activate(body, headers),
                 ("POST", "/license/v1/deactivations") => Deactivate(body),
                 _ => Problem(404, "not-found", $"{method} {path} is not part of the fake cloud."),
@@ -246,6 +252,23 @@ public sealed class FakeCloud : HttpMessageHandler
         if (!LicenceKeys.TryGetValue(key, out var owner) || !string.Equals(owner, email, StringComparison.OrdinalIgnoreCase))
             return Problem(404, "licence-key-unknown", "No licence matches this key and e-mail address.");
         return Json(new { access_token = Token, token_type = "Bearer", instance = new { id = "ins_123", name = json["instanceName"]?.GetValue<string>() }, licenses = LicensesJson() }, 201);
+    }
+
+    private HttpResponseMessage Refund(byte[] body)
+    {
+        var subscription = JsonNode.Parse(body)?["subscriptionId"]?.GetValue<string>() ?? "";
+        var license = AccountLicenses.Select(l => LicenseVerifier.Peek(l).Payload!).Where(p => p.Subscription == subscription).MinBy(p => p.IssuedAt);
+        if (license is null) return Problem(404, "refund-unavailable", "Unknown subscription.");
+        if (Refunds.ContainsKey(subscription)) return Problem(409, "refund-already-requested", "A refund was already requested.");
+        var windowEnds = license.IssuedAt.AddDays(3);
+        var within = Now <= windowEnds;
+        var id = "ref_" + Convert.ToHexStringLower(RandomNumberGenerator.GetBytes(6));
+        var refunded = AutomaticRefunds && within;
+        Refunds[subscription] = refunded ? "refunded" : "pending-review";
+        if (refunded) AccountLicenses.RemoveAll(l => LicenseVerifier.Peek(l).Payload!.Subscription == subscription);
+        return refunded
+            ? Json(new { refundId = id, status = "refunded", withinWindow = true, windowEndsAt = windowEnds })
+            : Json(new { refundId = id, status = "pending-review", withinWindow = within, windowEndsAt = windowEnds, reviewId = "rev_" + id[4..] }, 202);
     }
 
     // ------------------------------------------------------------------------------------------------ device flow
