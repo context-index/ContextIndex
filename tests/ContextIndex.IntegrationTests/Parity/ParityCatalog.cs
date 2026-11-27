@@ -466,6 +466,10 @@ public static class ParityCatalog
             "DELETE /api/v1/admin/extension-points/project-partitioning/compositions/{id}, GET /api/v1/admin/extension-points/project-partitioning/projects/{projectId}/proposal",
             "extensions compositions, extensions composition-set, extensions composition-delete, extensions composition-proposal", Admin,
             "project-composition.saved project-composition.deleted", "none", Note: "Changes and proposals need a project-partitioning plugin; the list is shown without it."),
+        R("Administration", "SystemIndicator, TopBarSettingsDialog, SystemMonitorPage", "Plugin figures in the top bar (top-bar-indicators) and your own settings of them",
+            true, "TopBarIndicatorService", "GET /api/v1/admin/top-bar, GET /api/v1/admin/top-bar/settings, PUT /api/v1/admin/top-bar/settings",
+            "top-bar figures, top-bar settings, top-bar set", Admin, "top-bar.settings-changed", "none",
+            Note: "Each administrator's own settings; empty without a selected, licensed top-bar-indicators plugin (GPU usage in the top bar)."),
         R("Administration", "(no UI: plugin views)", "Run metrics, execution provider detection, branding status, savings facts", false,
             "IndexRunAnalytics / ExecutionProviderHost / BrandingService / SavingsMeter",
             "GET /api/v1/admin/extension-points/indexing-analytics/runs, GET /api/v1/admin/extension-points/execution-providers/detection, " +

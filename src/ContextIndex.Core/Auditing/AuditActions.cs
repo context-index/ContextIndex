@@ -295,6 +295,7 @@ public static partial class AuditActions
         // Extension points (plugin API 1.3)
         new("extension-point.selection-changed", "The contributions selected for an extension point changed, globally or for a project (old → new; empty: built in)."),
         new("extension-point.fell-back", "A selected extension-point contribution was not used (unlicensed, too slow, failed or an invalid answer); the built-in behaviour ran (at most once an hour per contribution and reason)."),
+        new("top-bar.settings-changed", "A user changed his settings of a plugin's figures in the top bar (for example which GPUs are shown), old → new."),
         new("plugin.mcp-tool-called", "A plugin's MCP tool was called (tool, plugin, effect, outcome and the changes it reported: old → new)."),
         new("plugin.mcp-tool-denied", "A call of a plugin's MCP tool was refused (switched off, unlicensed or the credential lacks the mcp:write scope)."),
         new("vector-space.version-created", "A new vector space version of a project was created for an embedding profile (built in the background by a plugin)."),

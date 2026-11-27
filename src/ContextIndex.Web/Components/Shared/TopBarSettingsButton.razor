@@ -1,0 +1,40 @@
+@inherits AppComponentBase
+@using ContextIndex.Core.Extensions
+@* The settings of the plugins' top-bar figures from the System monitor's header (extension point top-bar-indicators): reachable also when a
+   user chose to show no figure (the top bar then shows nothing to click). Nothing is rendered without a contribution in use. *@
+@foreach (var contribution in contributions)
+{
+    <Button Variant="ButtonVariant.Ghost" Size="ControlSize.Small" Icon="@Icons.Chip" OnClick="() => OpenSettings(contribution.Key)"
+            data-testid="top-bar-settings-open" data-ui-id="monitoring.system.top-bar-settings" data-ui-key="@contribution.Key">@contribution.DisplayName</Button>
+}
+@if (settingsKey is not null)
+{
+    <TopBarSettingsDialog Key="@settingsKey" Open="settingsOpen" OpenChanged="v => settingsOpen = v" />
+}
+
+@code {
+    private IReadOnlyList<TopBarContributionView> contributions = [];
+    private string? settingsKey;
+    private bool settingsOpen;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender) return;
+        try
+        {
+            contributions = (await QueryAdminAsync((services, scope, ct) => services.GetRequiredService<ITopBarIndicators>().GetAsync(scope, ct))).Contributions;
+        }
+        catch (Exception ex) when (ex is not OutOfMemoryException)
+        {
+            // Hosts without the extension point, a failing plugin: no button.
+            contributions = [];
+        }
+        if (contributions.Count > 0) StateHasChanged();
+    }
+
+    private void OpenSettings(string key)
+    {
+        settingsKey = key;
+        settingsOpen = true;
+    }
+}

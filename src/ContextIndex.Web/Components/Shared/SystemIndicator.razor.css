@@ -14,6 +14,9 @@
     white-space: nowrap;
 }
 .ci-sysind:hover { border-color: var(--ci-border-strong); color: var(--ci-text); text-decoration: none; }
+/* A plugin's figures (extension point top-bar-indicators): a button in the indicator's style that opens their settings. */
+.ci-sysind-extra { cursor: pointer; margin: 0; line-height: inherit; max-width: 40vw; overflow: hidden; }
+.ci-sysind-more { display: none; color: var(--ci-text-muted); }
 .ci-sysind-text { display: inline-flex; align-items: center; gap: 6px; }
 .ci-sysind-metric b { font-weight: 600; color: var(--ci-text-strong); }
 .ci-sysind-sep { color: var(--ci-text-dim); }
@@ -28,4 +31,5 @@
 /* Network and the ContextIndex share only where the top bar has room. */
 @media (max-width: 1599.98px) {
     .ci-sysind-wide { display: none; }
+    .ci-sysind-more { display: inline; }
 }

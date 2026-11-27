@@ -75,6 +75,7 @@ public static class ApiEndpoints
         app.MapIdentityAdministration();
         app.MapParityApi();
         app.MapDiagnosticsApi();
+        app.MapTopBarIndicators();
         return app;
     }
 
