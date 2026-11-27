@@ -9,7 +9,7 @@
    projects, conversations and the administrator groups, then code and symbols from every readable project. Up/Down move, Enter
    opens, Tab moves to the next group, Escape closes; Enter without a selection opens the search page. Recent searches and opened
    items are kept per user in this browser. *@
-<div class="ci-gs" data-ci-gs data-open="@(open ? "true" : "false")" data-groups="@(TabGroups ? "true" : "false")" @ref="root" data-testid="global-search">
+<div class="ci-gs" data-ci-gs data-open="@(open ? "true" : "false")" data-groups="@(TabGroups ? "true" : "false")" @ref="root" data-testid="global-search" data-ui-id="layout.top-bar.search">
     <div class="ci-gs-box">
         <span class="ci-gs-icon" aria-hidden="true"><Icon Path="@Icons.Search" Size="16" StrokeWidth="2" /></span>
         <input id="@InputId" class="ci-gs-input" type="text" role="combobox" autocomplete="off" spellcheck="false" enterkeyhint="search"
@@ -40,7 +40,7 @@
             }
             else if (Query.Length > 0 && pending.Count == 0 && !HasResults)
             {
-                <div class="ci-gs-empty" data-testid="gs-no-results">
+                <div class="ci-gs-empty" data-testid="gs-no-results" data-ui-id="layout.top-bar.search.no-results">
                     <p class="ci-gs-empty-title">@L["GsNoResults", Query]</p>
                     <p>@L["GsNoResultsHint"]</p>
                 </div>
@@ -103,7 +103,7 @@
             <div class="ci-gs-foot">
                 @if (pending.Count > 0 && Query.Length > 0)
                 {
-                    <span class="ci-gs-searching" data-testid="gs-searching"><FrameSweep Size="14" />@L["GsSearching"]</span>
+                    <span class="ci-gs-searching" data-testid="gs-searching" data-ui-id="layout.top-bar.search.searching"><FrameSweep Size="14" />@L["GsSearching"]</span>
                 }
                 else if (Query.Length == 0 && (recent.Searches.Count > 0 || recent.Items.Count > 0))
                 {
@@ -344,19 +344,33 @@
         expanded = null;
         activeKey = null;
         var token = Restart();
-        scope ??= await GetScopeAsync();
         var text = Query;
         if (text.Length == 0)
         {
             results.Clear();
             pending.Clear();
             announcement = null;
+        }
+        else
+        {
+            // Pending from the keystroke on: while the caller's permissions are still being resolved (the first keystroke after the
+            // field opened), the panel shows that it is searching, not a premature "No results".
+            foreach (var group in QuickSearchGroups.Fast.Concat(QuickSearchGroups.Knowledge)) pending.Add(group);
+        }
+        if (scope is null)
+        {
+            try { scope = await GetScopeAsync(); }
+            catch (OperationCanceledException) { return; }
+            // A later keystroke (or an opened item) has replaced this query while the permissions were resolved; it carries on.
+            if (token.IsCancellationRequested) return;
+        }
+        if (text.Length == 0)
+        {
             await LoadRecentAsync();
             return;
         }
         // Pages, settings and actions are matched on the circuit at once (in memory, no database).
         foreach (var group in Catalog.Search(scope, text, Limit)) results[group.Group] = group;
-        foreach (var group in QuickSearchGroups.Fast.Concat(QuickSearchGroups.Knowledge)) pending.Add(group);
         StateHasChanged();
         try { await Task.Delay(DebounceMs, token); }
         catch (OperationCanceledException) { return; }
