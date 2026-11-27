@@ -27,17 +27,27 @@ public sealed class TelemetryGaugeRefresher(
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
         ProductMetrics.EnsureGauges();
-        if (services.GetService<IIndexingCoordinator>() is { } coordinator) ProductMetrics.ActiveRunsSource = () => coordinator.RunningRuns.Count;
-        ConnectPools();
-        using var timer = new PeriodicTimer(Interval);
-        do
+        Func<int>? activeRuns = null;
+        if (services.GetService<IIndexingCoordinator>() is { } coordinator) ProductMetrics.ActiveRunsSource = activeRuns = () => coordinator.RunningRuns.Count;
+        var pools = ConnectPools();
+        try
         {
-            if (!export.Status.Active || !export.Status.Metrics) continue;
-            try { ProductMetrics.Snapshot = await RefreshAsync(stoppingToken); }
-            catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested) { return; }
-            catch (Exception ex) { logger.LogDebug(ex, "Refreshing the exported gauges failed"); }
+            using var timer = new PeriodicTimer(Interval);
+            do
+            {
+                if (!export.Status.Active || !export.Status.Metrics) continue;
+                try { ProductMetrics.Snapshot = await RefreshAsync(stoppingToken); }
+                catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested) { return; }
+                catch (Exception ex) { logger.LogDebug(ex, "Refreshing the exported gauges failed"); }
+            }
+            while (await WaitAsync(timer, stoppingToken));
         }
-        while (await WaitAsync(timer, stoppingToken));
+        finally
+        {
+            // The gauges are process-wide: a stopped host gives its sources up (they hold its services; tests run several hosts in one process).
+            if (activeRuns is not null && ReferenceEquals(ProductMetrics.ActiveRunsSource, activeRuns)) ProductMetrics.ActiveRunsSource = null;
+            if (pools is not null) ProductMetrics.ReleasePoolSource(pools);
+        }
     }
 
     private static async Task<bool> WaitAsync(PeriodicTimer timer, CancellationToken token)
@@ -86,16 +96,16 @@ public sealed class TelemetryGaugeRefresher(
     }
 
     /// <summary>db.client.connection.* from the Npgsql pool statistics of this process (the numbers of Administration → Database connections).</summary>
-    private void ConnectPools()
+    private Func<IReadOnlyList<PoolSnapshot>>? ConnectPools()
     {
         if (services.GetService<IPostgresConnectionInspector>() is not { } inspector || services.GetService<EffectiveDatabase>() is not { } database
-            || services.GetService<ContextIndexOptions>() is not { } options) return;
+            || services.GetService<ContextIndexOptions>() is not { } options) return null;
         var postgres = database.Provider == DatabaseProvider.PostgreSql;
         var managementServer = postgres ? inspector.Server(database.ConnectionString) : null;
         var managementDatabase = postgres ? inspector.Database(database.ConnectionString) : null;
         var managementMax = postgres ? inspector.Settings(database.ConnectionString).MaxPoolSize : 0;
         var perDatabase = Math.Clamp(options.Storage.PostgresMaxPoolSizePerDatabase, 1, 100);
-        ProductMetrics.SetPoolSource(() =>
+        Func<IReadOnlyList<PoolSnapshot>> source = () =>
         {
             var usage = inspector.PoolUsage();
             if (usage.Count == 0) return [];
@@ -111,6 +121,8 @@ public sealed class TelemetryGaugeRefresher(
             return groups.Where(g => g.Items.Count > 0)
                 .Select(g => new PoolSnapshot(g.Pool, g.Items.Sum(i => i.InUse), g.Items.Sum(i => i.Idle), g.Max > 0 ? g.Max : g.Items.Count * (g.Pool == "schema-owner" ? 1 : perDatabase)))
                 .ToList();
-        });
+        };
+        ProductMetrics.SetPoolSource(source);
+        return source;
     }
 }

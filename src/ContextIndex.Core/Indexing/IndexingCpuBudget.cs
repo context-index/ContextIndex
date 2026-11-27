@@ -256,7 +256,10 @@ public static class IndexingCpuBudget
                 return;
             }
             Interlocked.Increment(ref count);
-            new Thread(Loop) { IsBackground = true, Name = name }.Start();
+            // Without the caller's execution context: the thread outlives the call (it waits for the next one), and a captured context would
+            // keep whatever the caller's asynchronous locals hold (a request, a test and its host) for as long as the thread lives. Each item
+            // brings its own context (RunDedicatedAsync).
+            new Thread(Loop) { IsBackground = true, Name = name }.UnsafeStart();
         }
 
         private static bool TryClaimIdle()
@@ -274,7 +277,7 @@ public static class IndexingCpuBudget
                 while (true)
                 {
                     // One item per start or signal: an item never waits behind another one's (possibly long) work.
-                    if (Work.TryDequeue(out var action)) action();
+                    RunNext();
                     Interlocked.Increment(ref idle);
                     if (Signal.Wait(DedicatedIdleTimeout)) continue;
                     // Timed out: end, unless a call claimed this thread meanwhile (its signal is on the way).
@@ -286,6 +289,16 @@ public static class IndexingCpuBudget
             {
                 Interlocked.Decrement(ref count);
             }
+        }
+
+        /// <summary>
+        /// Runs the next item in a frame of its own: an idle thread then holds no reference to the item it ran (its closure, the services and
+        /// the host it used), which a local of the loop would keep until the next item.
+        /// </summary>
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
+        private static void RunNext()
+        {
+            if (Work.TryDequeue(out var action)) action();
         }
     }
 

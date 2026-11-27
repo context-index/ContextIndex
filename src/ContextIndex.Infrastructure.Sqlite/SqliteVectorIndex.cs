@@ -39,7 +39,7 @@ public sealed class SqliteVectorIndex
     internal static bool QuantizeInt8 { get; set; } = true;
 
     private static readonly List<WeakReference<SqliteVectorIndex>> Instances = [];
-    private static readonly Timer Sweeper = new(_ => SweepAll(), null, TimeSpan.FromMinutes(1), TimeSpan.FromMinutes(1));
+    private static readonly Timer Sweeper = CreateSweeper();
 
     private readonly ConcurrentDictionary<string, ModelState> models = new(StringComparer.Ordinal);
     private readonly TimeProvider time;
@@ -60,6 +60,16 @@ public sealed class SqliteVectorIndex
             Instances.Add(new WeakReference<SqliteVectorIndex>(this));
         }
         GC.KeepAlive(Sweeper);
+    }
+
+    /// <summary>
+    /// The process-wide sweeper, created without the execution context of the code that first used the type: a timer keeps the context it
+    /// captured for as long as it runs, and that context holds whatever its asynchronous locals hold (a request, a test and its host).
+    /// </summary>
+    private static Timer CreateSweeper()
+    {
+        if (ExecutionContext.IsFlowSuppressed()) return new Timer(_ => SweepAll(), null, TimeSpan.FromMinutes(1), TimeSpan.FromMinutes(1));
+        using (ExecutionContext.SuppressFlow()) return new Timer(_ => SweepAll(), null, TimeSpan.FromMinutes(1), TimeSpan.FromMinutes(1));
     }
 
     /// <summary>Approximate memory of all cached vector snapshots of the process (diagnostics).</summary>

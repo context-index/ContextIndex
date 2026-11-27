@@ -102,7 +102,13 @@ jobs:
             # Connector tests: password authentication and separate roles (created and dropped by the tests).
             export CONTEXTINDEX_TEST_POSTGRES_ADMIN="Host=127.0.0.1;Port=55433;Database=postgres;Username=postgres;Password=ci-only-password"
           fi
-          dotnet test --project tests/ContextIndex.IntegrationTests -c Release --no-build
+          # Memory of the test process once a minute (managed heap after a full collection, working set, test hosts built and still
+          # reachable): disposed hosts that stayed reachable grew the process to several GB and stalled the run (HostTracker.cs).
+          export CONTEXTINDEX_TEST_MEMPROBE="$RUNNER_TEMP/integration-memory.txt" CONTEXTINDEX_TEST_MEMPROBE_SECONDS=60
+          status=0
+          dotnet test --project tests/ContextIndex.IntegrationTests -c Release --no-build || status=$?
+          echo "Memory of the integration test process:"; cat "$CONTEXTINDEX_TEST_MEMPROBE" 2>/dev/null || true
+          exit $status
       # The server side of PostgreSQL failures (connection limits, crashes, slow checkpoints); only the failed step's log is at hand otherwise.
       - name: PostgreSQL service log
         if: failure() && matrix.os == 'ubuntu-latest'

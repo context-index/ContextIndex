@@ -27,6 +27,12 @@ public sealed class WebSecurityTests : IClassFixture<WebSecurityTests.Factory>
             builder.WithoutEventLog();
         }
 
+        protected override void Dispose(bool disposing)
+        {
+            base.Dispose(disposing);
+            if (disposing) Hosting.FactoryRelease.Release(this);
+        }
+
         public async Task<(string AdminId, string ReaderId)> EnsureUsersAsync()
         {
             using var scope = Services.CreateScope();

@@ -82,6 +82,7 @@ public class ContextIndexWebFactory : WebApplicationFactory<Program>
     public override async ValueTask DisposeAsync()
     {
         await base.DisposeAsync();
+        Hosting.FactoryRelease.Release(this);
         Microsoft.Data.Sqlite.SqliteConnection.ClearAllPools();
         TestPaths.TryDeleteDirectory(Root);
         GC.SuppressFinalize(this);

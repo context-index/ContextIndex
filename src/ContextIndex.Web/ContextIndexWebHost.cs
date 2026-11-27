@@ -223,7 +223,7 @@ public static class ContextIndexWebHost
                 o.ServerInstructions = McpRegistration.Instructions;
             })
             .WithHttpTransport(o => o.Stateless = true)
-            .WithTools<KnowledgeTools>(KnowledgeTools.Json)
+            .WithTools<KnowledgeTools>(KnowledgeTools.NewToolSerializerOptions())
             .WithContextIndexToolCalls("http")
             // Tools of mcp-tools plugins (plugin API 1.3): none unless an administrator enabled a licensed provider.
             .WithPluginTools("http");
@@ -483,14 +483,14 @@ public static class ContextIndexWebHost
         app.UseMiddleware<SetupRedirectMiddleware>();
         // Sign-in/setup and OAuth endpoints are limited per client address before authentication (the OAuth server rejects
         // invalid token/authorization requests during authentication; guessing codes or refresh tokens must be limited too).
-        app.UseWhen(RateLimiting.IsAnonymousPolicyEndpoint, limited => limited.UseRateLimiter());
+        app.UseWhen(RateLimiting.IsAnonymousPolicyEndpoint, limited => limited.UseContextIndexRateLimiter());
         app.UseAuthentication();
         // User, channel and project of the request on every log entry of the log store.
         app.UseMiddleware<ContextIndex.Web.Observability.RequestLogScopeMiddleware>();
         // The audit actor of the request (user, channel, credential, client address) for every audited action it performs.
         app.UseMiddleware<AuditContextMiddleware>();
         // After authentication so API/MCP limits are partitioned per API key / user (client address for anonymous requests).
-        app.UseWhen(context => !RateLimiting.IsAnonymousPolicyEndpoint(context), limited => limited.UseRateLimiter());
+        app.UseWhen(context => !RateLimiting.IsAnonymousPolicyEndpoint(context), limited => limited.UseContextIndexRateLimiter());
         app.UseAuthorization();
         // Sessions that still have to save recovery codes reach only the recovery codes page (and sign-out).
         app.UseMiddleware<RecoveryCodeGateMiddleware>();

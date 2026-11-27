@@ -283,6 +283,9 @@ public static class ProductMetrics
     /// <summary>The pool statistics source (set by the PostgreSQL provider; SQLite has no pool metrics).</summary>
     public static void SetPoolSource(Func<IReadOnlyList<PoolSnapshot>>? source) => pools = source;
 
+    /// <summary>Removes <paramref name="source"/> if it is still the pool statistics source (its host stopped).</summary>
+    public static void ReleasePoolSource(Func<IReadOnlyList<PoolSnapshot>> source) => Interlocked.CompareExchange(ref pools, null, source);
+
     /// <summary>Running indexing runs as the coordinator counts them (set by the coordinator).</summary>
     public static Func<int>? ActiveRunsSource { get; set; }
 
