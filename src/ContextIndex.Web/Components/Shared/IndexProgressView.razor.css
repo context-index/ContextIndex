@@ -75,6 +75,7 @@
 .ci-stage-mark { grid-area: mark; display: inline-flex; align-items: center; justify-content: center; width: 16px; color: var(--ci-text-muted); }
 .ci-stage-name { grid-area: name; font-weight: 600; display: flex; align-items: center; gap: 6px; }
 .ci-stage-name ::deep .ci-stage-icon { flex: none; color: var(--ci-text-muted); }
+.ci-stage-icon-wrap { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 14px; height: 14px; }
 .ci-stage-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
 .ci-stage-name ::deep .ci-infohint { flex: none; display: inline-flex; }
 .ci-stage-workers { grid-area: workers; font-size: 12px; }

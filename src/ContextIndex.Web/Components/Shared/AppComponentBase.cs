@@ -65,16 +65,24 @@ public abstract class AppComponentBase : CultureAwareComponentBase, IDisposable
     protected async Task<AccessScope> GetScopeAsync()
     {
         var gate = SessionGates.GetValue(Session, _ => new SemaphoreSlim(1, 1));
-        await gate.WaitAsync(Aborted);
-        try
+        var session = Session;
+        // Off the circuit's dispatcher: resolving the permissions reads the database (synchronously on SQLite) whenever the cached scope
+        // has expired, and every page and section load asks for it; on the dispatcher, a busy database (a large project's counts being
+        // read, an indexing run writing) would hold navigation and clicks for as long. The gate is released by the work itself, so a page
+        // left meanwhile never lets a second resolution use the circuit's database context at the same time.
+        CurrentScope = await CircuitWork.RunAsync(async ct =>
         {
-            CurrentScope = await Session.GetScopeAsync(Aborted);
-            return CurrentScope;
-        }
-        finally
-        {
-            gate.Release();
-        }
+            await gate.WaitAsync(ct);
+            try
+            {
+                return await session.GetScopeAsync(ct);
+            }
+            finally
+            {
+                gate.Release();
+            }
+        }, Aborted);
+        return CurrentScope;
     }
 
     /// <summary>
