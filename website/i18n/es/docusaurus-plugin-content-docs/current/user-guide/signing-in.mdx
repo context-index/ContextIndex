@@ -137,6 +137,22 @@ El enlace abre <span class="ci-ui">Elegir una contraseña nueva</span> (`/accoun
 <span class="ci-msg">Este enlace no es válido, ya se ha usado o ha caducado (los enlaces son válidos durante 30 minutos).</span> junto con
 <span class="ci-ui">Solicitar un enlace nuevo</span>.
 
+<Screenshot
+  name="sign-in/reset-password"
+  pending
+  alt="Elegir una contraseña nueva: la contraseña nueva dos veces y el botón que la establece"
+  marks={[
+    {n: 1, region: 'password'},
+    {n: 2, region: 'confirm'},
+    {n: 3, region: 'submit'},
+  ]}
+/>
+
+1. La contraseña nueva, con la regla <span class="ci-ui" data-key="PasswordRules">Al menos 12 caracteres, con al menos 4 caracteres distintos.</span>
+2. La misma contraseña otra vez.
+3. <span class="ci-ui" data-key="SetNewPassword">Establecer la contraseña nueva</span>: se cierran todas las sesiones de la cuenta y se
+   levanta un bloqueo.
+
 ## Códigos de recuperación {#recovery-codes}
 
 Cada cuenta local tiene **10 códigos de recuperación**, cada uno con el formato `xxxxx-xxxxx` y utilizable una sola vez. Son la única forma de restablecer una
@@ -284,6 +300,33 @@ Cuando un administrador los permite, <span class="ci-ui">Enviarme un enlace por 
 enlace</span> (`/account/sign-in-link`): introduzca su <span class="ci-ui">Nombre de usuario o dirección de correo electrónico</span> y seleccione
 <span class="ci-ui">Enviar el enlace</span>. La respuesta siempre es <span class="ci-ui">Si los datos pertenecen a una cuenta con dirección de correo
 electrónico, el enlace de inicio de sesión está en camino.</span>
+
+<Screenshot
+  name="sign-in/sign-in-link"
+  pending
+  alt="Iniciar sesión con un enlace: el campo del nombre de usuario o la dirección de correo electrónico y Enviar el enlace"
+  marks={[
+    {n: 1, region: 'name-or-email'},
+    {n: 2, region: 'send'},
+  ]}
+/>
+
+1. <span class="ci-ui" data-key="UserNameOrEmail">Nombre de usuario o dirección de correo electrónico</span>.
+2. <span class="ci-ui" data-key="SignInLinkSend">Enviar el enlace</span>.
+
+El enlace del correo abre esta página en el mismo navegador:
+
+<Screenshot
+  name="sign-in/sign-in-link-confirm"
+  pending
+  alt="La página de un enlace de inicio de sesión: Continuar con el inicio de sesión"
+  marks={[
+    {n: 1, region: 'continue'},
+  ]}
+/>
+
+1. <span class="ci-ui" data-key="SignInLinkContinue">Continuar con el inicio de sesión</span>: inicia la sesión (si hay un segundo factor
+   configurado, se solicita a continuación).
 
 - El enlace funciona **una sola vez**, durante **15 minutos** y **solo en el navegador desde el que se solicitó**. Un enlace reenviado o abierto en otro
   navegador muestra <span class="ci-msg">Este enlace de inicio de sesión se solicitó en otro navegador. Ábralo en el navegador donde lo pidió o solicite

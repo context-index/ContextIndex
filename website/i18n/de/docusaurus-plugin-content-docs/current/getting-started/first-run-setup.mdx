@@ -330,6 +330,23 @@ Unterhalb der Optionen steht die Erklärung (was gesendet wird, was nie gesendet
 1. <span class="ci-ui">Vorschau des nächsten Berichts</span>.
 2. <span class="ci-ui">Administrator anlegen</span>.
 
+Die Vorschau ist das echte JSON des nächsten Berichts dieser Installation, bevor etwas gesendet wurde:
+
+<Screenshot
+  name="setup/usage-statistics-preview"
+  pending
+  alt="Nächster Bericht (Vorschau) während der Ersteinrichtung: die Erklärung und das echte JSON, das der nächste Versand übertragen würde"
+  marks={[
+    {n: 1, region: 'report'},
+    {n: 2, region: 'back'},
+  ]}
+/>
+
+1. Der Bericht: <span class="ci-ui" data-key="UsageStatsPreviewHint">Das ist das echte JSON, das der nächste Versand überträgt. Die laufende Stunde
+   kommt hinzu, sobald sie vorbei ist.</span>
+2. <span class="ci-ui" data-key="UsageStatsBackToSetup">Zurück zur Einrichtung</span>. Die Vorschau gibt es nur, solange die Einrichtung nötig ist;
+   danach zeigt sie Administration → Nutzungsstatistik.
+
 Unterhalb der Schaltfläche: <span class="ci-ui">Danach: die Wiederherstellungscodes des Kontos speichern, optional E-Mail einrichten, dann ein Projekt mit
 Code- und Dokumentationsordnern hinzufügen und den Coding-Agenten verbinden.</span>
 

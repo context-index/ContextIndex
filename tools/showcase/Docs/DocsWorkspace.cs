@@ -70,6 +70,7 @@ public sealed partial class DocsScenario
         await Group("interface/", () => InterfaceShotsAsync(browser, host, state));
         await Group("overview/", () => EachVariantAsync(browser, host, state, OverviewShotsAsync));
         await Group("projects/", () => EachVariantAsync(browser, host, state, ProjectShotsAsync));
+        if (Wants("search/attachment")) await FindAttachmentAsync(host, scope);
         await Group("search/", () => EachVariantAsync(browser, host, state, SearchShotsAsync));
         await Group("explorer/", () => EachVariantAsync(browser, host, state, ExplorerShotsAsync));
         await Group("impact/", () => EachVariantAsync(browser, host, state, ImpactShotsAsync));
@@ -719,6 +720,14 @@ public sealed partial class DocsScenario
                 { "score", "[data-testid=quality-score]" },
                 { "tiles", ".ci-kpis" },
             }, pad: 0, focus: true);
+            // Skipped and limited files of the latest run, with the maximum file size of every folder (shown even when nothing was limited).
+            await page.Locator("[data-testid=file-limits] [data-testid=file-limits-folders]").WaitForAsync(new() { Timeout = 30_000 });
+            await SettleAsync(page);
+            await shots.DetailAsync(page, variant, "projects/file-limits", "[data-testid=file-limits]", new Regions
+            {
+                { "reasons", "[data-testid=file-limits-reasons]" },
+                { "folders", "[data-testid=file-limits-folders]" },
+            }, focus: true);
             await GotoAsync(page, "/projects/eshop/statistics?tab=usage&range=24h");
             await page.Locator("[data-testid=project-usage] [data-testid=project-usage-range]").WaitForAsync();
             await page.WaitForTimeoutAsync(1500);
@@ -806,13 +815,52 @@ public sealed partial class DocsScenario
             await page.Locator(".ci-doc-toolbar").WaitForAsync(new() { Timeout = 30_000 });
             await page.WaitForTimeoutAsync(1200);
             await SettleAsync(page);
-            await shots.PageAsync(page, variant, "search/document", "/documents", await PresentAsync(page, new Regions
+            await shots.PageAsync(page, variant, "search/document", "/documents/…", await PresentAsync(page, new Regions
             {
                 { "header", ".ci-page-header" },
                 { "toolbar", ".ci-doc-toolbar" },
                 { "facts", ".ci-doc-facts" },
                 { "outline", ".ci-outline" },
             }), until: ".ci-doc-toolbar", below: 520, fade: true);
+        });
+        // The document page of an image of the FastAPI documentation (an attachment): the preview, the file card with open and
+        // download, and the pages that show it.
+        await TryShotAsync("search/attachment", variant, async () =>
+        {
+            if (attachmentDocument is not { } id)
+                throw new InvalidOperationException("The FastAPI documentation has no image attachment that a page shows (index the example projects again).");
+            await GotoAsync(page, $"/documents/{id}");
+            await page.Locator("[data-testid=attachment-referenced-by]").WaitForAsync(new() { Timeout = 30_000 });
+            await page.WaitForFunctionAsync("() => [...document.querySelectorAll('.ci-doc-attachment-image img')].every(i => i.complete && i.naturalWidth > 0)");
+            await SettleAsync(page, 700);
+            await shots.PageAsync(page, variant, "search/attachment", "/documents/…", new Regions
+            {
+                { "preview", "[data-ui-id='documents.id.attachment.preview']" },
+                { "card", "[data-ui-id='documents.id.attachment.card']" },
+                { "referenced-by", "[data-testid=attachment-referenced-by]" },
+            }, until: "[data-testid=attachment-referenced-by]", below: 40, fade: true);
+        });
+    }
+
+    /// <summary>The document id of the attachment of <see cref="SearchShotsAsync"/>: the image of the FastAPI documentation that most pages show.</summary>
+    private long? attachmentDocument;
+
+    private async Task FindAttachmentAsync(DemoHost host, AccessScope scope)
+    {
+        attachmentDocument = await host.WithScopeAsync(async sp =>
+        {
+            var documents = sp.GetRequiredService<ContextIndex.Modules.Knowledge.Documents.DocumentService>();
+            var attachments = sp.GetRequiredService<ContextIndex.Modules.Knowledge.Attachments.AttachmentService>();
+            var images = await documents.ListAsync(scope, "fastapi", null, null, ContextIndex.Core.Indexing.AttachmentFormats.ImageKind, 0, 500, CancellationToken.None);
+            (long Id, int References, string Path)? best = null;
+            foreach (var image in images.OrderBy(i => i.Path, StringComparer.Ordinal))
+            {
+                var details = await attachments.GetAsync(scope, image.DocumentId, CancellationToken.None);
+                if (details.ReferencedBy.Count > 0 && (best is null || details.ReferencedBy.Count > best.Value.References))
+                    best = (image.DocumentId, details.ReferencedBy.Count, image.Path);
+            }
+            if (best is { } found) log($"  attachment: {found.Path} ({found.References} pages show it)");
+            return best?.Id;
         });
     }
 

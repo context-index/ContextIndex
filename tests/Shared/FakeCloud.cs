@@ -26,9 +26,9 @@ public sealed class FakeCloud : HttpMessageHandler
         public string Text => Encoding.UTF8.GetString(Body);
     }
 
-    /// <summary>A plugin of the catalog.</summary>
+    /// <summary>A plugin of the catalog (<paramref name="Description"/>: the store text, by default "<c>Name</c> for tests.").</summary>
     public sealed record Plugin(string Id, string Name, bool Personal = true, int? TrialDays = 3, string Category = "feature", string State = "active",
-        string Audience = "all", bool ForSale = false);
+        string Audience = "all", bool ForSale = false, string? Description = null);
 
     private sealed record Holder(string Subscription, int Seat, string InstanceId, string CertificateId, bool Active);
 
@@ -64,6 +64,8 @@ public sealed class FakeCloud : HttpMessageHandler
     public string AccountMode { get; set; } = "accounts";
     public string TermsVersion { get; set; } = "2026-11";
     public string AccountEmail { get; set; } = "owner@example.org";
+    /// <summary>The name the cloud gives the linked instance.</summary>
+    public string InstanceName { get; set; } = "ContextIndex test";
     public string Token { get; } = "cit_" + Convert.ToHexStringLower(RandomNumberGenerator.GetBytes(16));
     public int FreeLicenseDays { get; set; } = 30;
     /// <summary>Plugins whose free licence was withdrawn (<c>plugin-became-paid</c>).</summary>
@@ -206,7 +208,7 @@ public sealed class FakeCloud : HttpMessageHandler
         return Json(new
         {
             access_token = Token, token_type = "Bearer", scope = "licenses trials downloads purchases",
-            instance = new { id = "ins_123", name = "ContextIndex test" }, account = new { email = AccountEmail },
+            instance = new { id = "ins_123", name = InstanceName }, account = new { email = AccountEmail },
         });
     }
 
@@ -220,7 +222,7 @@ public sealed class FakeCloud : HttpMessageHandler
             commerce = new { salesOpen = SalesOpen, trialsOpen = TrialsOpen, signupOpen = true },
             plugins = Plugins.Select(p => new
             {
-                id = p.Id, name = p.Name, version = HostVersion, description = p.Name + " for tests.", publisher = "ContextIndex", url = (string?)null, download = (string?)null,
+                id = p.Id, name = p.Name, version = HostVersion, description = p.Description ?? p.Name + " for tests.", publisher = "ContextIndex", url = (string?)null, download = (string?)null,
                 sha256 = new string('b', 64), capabilities = new[] { "analyzers" }, pluginApi = "1.5", hostMinVersion = (string?)null, premium = true,
                 state = p.State, audience = p.Audience, licensing = "device", category = p.Category, forSale = p.ForSale && SalesOpen, publishedAt = CatalogGeneratedAt.AddDays(-10),
                 trial = new { available = p.TrialDays is not null && TrialsOpen && p.State == "active", days = p.TrialDays },

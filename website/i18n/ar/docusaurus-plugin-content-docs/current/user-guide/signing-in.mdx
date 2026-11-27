@@ -132,6 +132,21 @@ import Screenshot from '@site/src/components/Screenshot';
 <span class="ci-msg">هذا الرابط غير صالح أو سبق استخدامه أو انتهت صلاحيته (الروابط صالحة لمدة 30 دقيقة).</span> مع
 <span class="ci-ui">طلب رابط جديد</span>.
 
+<Screenshot
+  name="sign-in/reset-password"
+  pending
+  alt="اختيار كلمة مرور جديدة: كلمة المرور الجديدة مرتين والزر الذي يعيّنها"
+  marks={[
+    {n: 1, region: 'password'},
+    {n: 2, region: 'confirm'},
+    {n: 3, region: 'submit'},
+  ]}
+/>
+
+1. كلمة المرور الجديدة، مع القاعدة <span class="ci-ui" data-key="PasswordRules">12 حرفًا على الأقل، منها 4 أحرف مختلفة على الأقل.</span>
+2. كلمة المرور نفسها مرة أخرى.
+3. <span class="ci-ui" data-key="SetNewPassword">تعيين كلمة المرور الجديدة</span>: تنتهي جميع جلسات الحساب، ويُرفع أي قفل عنه.
+
 ## رموز الاسترداد {#recovery-codes}
 
 لكل حساب محلي **10 رموز استرداد**، كل منها بالصيغة `xxxxx-xxxxx` ويمكن استخدامه مرة واحدة. وهي الطريقة الوحيدة لإعادة تعيين
@@ -271,6 +286,32 @@ import Screenshot from '@site/src/components/Screenshot';
 
 عندما يسمح المسؤول باستخدامها، يفتح <span class="ci-ui">إرسال رابط لتسجيل الدخول بالبريد الإلكتروني</span> صفحة <span class="ci-ui">تسجيل الدخول برابط</span> (`/account/sign-in-link`): أدخل <span class="ci-ui">اسم المستخدم أو عنوان البريد الإلكتروني</span> واختر
 <span class="ci-ui">إرسال الرابط</span>. تكون الاستجابة دائمًا <span class="ci-ui">إذا كانت البيانات تخص حسابًا له عنوان بريد إلكتروني، فرابط تسجيل الدخول في طريقه إليك.</span>
+
+<Screenshot
+  name="sign-in/sign-in-link"
+  pending
+  alt="تسجيل الدخول برابط: حقل اسم المستخدم أو عنوان البريد الإلكتروني وزر إرسال الرابط"
+  marks={[
+    {n: 1, region: 'name-or-email'},
+    {n: 2, region: 'send'},
+  ]}
+/>
+
+1. <span class="ci-ui" data-key="UserNameOrEmail">اسم المستخدم أو عنوان البريد الإلكتروني</span>.
+2. <span class="ci-ui" data-key="SignInLinkSend">إرسال الرابط</span>.
+
+يفتح الرابط الوارد في البريد الإلكتروني هذه الصفحة في المتصفح نفسه:
+
+<Screenshot
+  name="sign-in/sign-in-link-confirm"
+  pending
+  alt="صفحة رابط تسجيل الدخول: متابعة تسجيل الدخول"
+  marks={[
+    {n: 1, region: 'continue'},
+  ]}
+/>
+
+1. <span class="ci-ui" data-key="SignInLinkContinue">متابعة تسجيل الدخول</span>: يسجّل دخولك (ويُطلب بعدها العامل الثاني إن كان مُعدًّا).
 
 - يعمل الرابط **مرة واحدة**، لمدة **15 دقيقة**، و**في المتصفح الذي طلبه فقط**. إذا أُعيد توجيه الرابط أو فُتح في متصفح آخر، تظهر الرسالة <span class="ci-msg">طُلب رابط تسجيل الدخول هذا في متصفح آخر. افتحه في المتصفح الذي طلبته منه، أو اطلب رابطًا جديدًا هنا.</span>
 - لا يؤدي فتح الرابط إلى تسجيل دخولك بعد: تعرض الصفحة <span class="ci-ui">متابعة تسجيل الدخول</span> (حتى لا تستهلك أدوات فحص البريد التي تفتح الروابط صلاحية الرابط).

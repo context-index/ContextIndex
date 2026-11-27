@@ -154,6 +154,14 @@ public sealed partial class DocsScenario(ShowcaseOptions options, Action<string>
                 { "preview", "[data-testid=setup-usage-preview-link]" },
                 { "create", "button[type=submit]" },
             }, pad: CardPad, focus: true);
+            // The preview link opens the real next usage statistics report (only while the setup is required).
+            await GotoStaticAsync(page, "/account/setup/usage-statistics");
+            await page.Locator("[data-testid=setup-usage-preview-json]").WaitForAsync();
+            await shots.PageAsync(page, variant, "setup/usage-statistics-preview", "/account/setup/usage-statistics", new Regions
+            {
+                { "report", "[data-testid=setup-usage-preview-json]" },
+                { "back", "[data-testid=setup-usage-preview] a[href='/account/setup']" },
+            });
 
             await GotoStaticAsync(page, "/account/setup?database=postgresql");
             await shots.DetailAsync(page, variant, "setup/postgres-form", "[data-testid=setup-database]", new Regions
@@ -584,6 +592,15 @@ public sealed partial class DocsScenario(ShowcaseOptions options, Action<string>
                     { "gpu", "[data-testid=gpu-status]" },
                     { "panel", "[data-testid=runtime-panel]" },
                 }, until: "[data-testid=runtime-totals]", below: 150, fade: true);
+                // The catalog card of the installed default model: its badges, the compatibility with this machine and the installed version.
+                const string entry = "[data-testid=ai-catalog-entry].ci-ai-installed:has([data-testid=ai-default-badge])";
+                await page.Locator(entry).First.WaitForAsync();
+                await shots.DetailAsync(page, variant, "ai-models/catalog-entry", entry, new Regions
+                {
+                    { "installed", "[data-testid=ai-installed-badge]" },
+                    { "compatibility", "[data-testid=ai-compatibility]" },
+                    { "version", "[data-testid=ai-installed-version]" },
+                });
             });
 
             // The per-model editor, opened from "Change for this model".

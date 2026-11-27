@@ -329,6 +329,23 @@ Seçeneklerin altında açıklama (nelerin gönderildiği, nelerin asla gönderi
 1. <span class="ci-ui">Sonraki raporun önizlemesi</span>.
 2. <span class="ci-ui">Yönetici oluştur</span>.
 
+Önizleme, bu kurulumun bir sonraki raporunun, henüz hiçbir şey gönderilmeden önceki gerçek JSON'udur:
+
+<Screenshot
+  name="setup/usage-statistics-preview"
+  pending
+  alt="İlk çalıştırma kurulumunda Sonraki rapor (önizleme): açıklama ve bir sonraki gönderimin ileteceği gerçek JSON"
+  marks={[
+    {n: 1, region: 'report'},
+    {n: 2, region: 'back'},
+  ]}
+/>
+
+1. Rapor: <span class="ci-ui" data-key="UsageStatsPreviewHint">Bu, bir sonraki gönderimin ileteceği gerçek JSON'dur. Devam eden saat,
+   bittiğinde eklenir.</span>
+2. <span class="ci-ui" data-key="UsageStatsBackToSetup">Kuruluma dön</span>. Önizleme yalnızca kurulum gerekli olduğu sürece vardır;
+   sonrasında Yönetim → Kullanım istatistikleri onu gösterir.
+
 Düğmenin altında: <span class="ci-ui">Sonraki adımlar: hesabın kurtarma kodlarını kaydedin, isteğe bağlı olarak e-postayı ayarlayın, ardından kod ve
 dokümantasyon klasörleriyle bir proje ekleyip kodlama ajanınızı bağlayın.</span>
 

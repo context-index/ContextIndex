@@ -3,6 +3,8 @@ title: Büyük dosyalar
 description: "ContextIndex'in yüzlerce megabaytlık dosyaları nasıl dizinlediği: maksimum dosya boyutu (sunucu, proje, klasör), akış olarak okuma ve yapıya göre parçalama, JSON Pointer, dosya başına embedding sınırı ve atlanan dosyaların nasıl bildirildiği."
 ---
 
+import Screenshot from '@site/src/components/Screenshot';
+
 # Büyük dosyalar
 
 Bir proje 200 MB'lık bir el kitabı, JSON biçiminde dışa aktarılmış 45 MB'lık bir kanıt dosyası, üretilmiş kod veya veri dosyaları
@@ -98,6 +100,21 @@ kalite sekmesinde (*Proje istatistikleri → Bilgi kalitesi*) <span class="ci-ui
 | <span class="ci-ui">Analizci sınırı</span> | Yapı kısmen kaydedildi (JSON varlıkları, ana hat) ya da 16 MB üzerindeki kaynak kod metin olarak dizinlendi |
 | <span class="ci-ui">Embedding sınırı</span> | Dosya başına embedding sınırını aşan parçalar yalnızca anahtar kelimeyle aranabilir |
 | <span class="ci-ui">Büyük dosya</span> | Akış olarak okundu (bilgi: boyut, parçalar, satırlar) |
+
+<Screenshot
+  name="projects/file-limits"
+  pending
+  alt="Bir projenin kalite sekmesinde atlanan ve sınırlanan dosyalar: nedene göre sayılar ve her klasörün maksimum dosya boyutu"
+  marks={[
+    {n: 1, region: 'reasons'},
+    {n: 2, region: 'folders'},
+  ]}
+/>
+
+1. Son çalıştırmanın dosyaları nedene göre sayılmış olarak ya da <span class="ci-ui" data-key="FileLimitsNone">Hiçbir dosya atlanmadı veya sınırlanmadı.</span>
+2. <span class="ci-ui" data-key="FileLimitsFolders">Klasör başına maksimum dosya boyutu</span>: her klasörün sınırı ve nereden geldiği,
+   boyutları nedeniyle atladığı dosyalar ve daha büyük bir sınır onları kapsayacaksa <span class="ci-ui">Yükselt: …</span>. Altında
+   dosyaların kendisi (sayfa başına 25) klasörü, yolu, nedeni, boyutu ve mesajıyla.
 
 `contextindex projects file-limits <project> [--run <run>]` ve `GET /api/v1/monitoring/projects/{projectId}/file-limits`
 (`…/indexing/runs/{runId}/file-limits`) aynısını gösterir.

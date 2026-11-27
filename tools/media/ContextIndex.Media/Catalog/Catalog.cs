@@ -525,6 +525,18 @@ public static class CatalogPropagation
     {
         var links = set.Links.Where(l => l.Origin == "manual").ToList();
         static string Path(string? route) => (route ?? "").Split('?', '#')[0].TrimEnd('/') is { Length: > 0 } p ? p : "/";
+        // A route with parameters (/projects/{id}) is the page of every address it matches (/projects/gin), unless another feature has
+        // that address literally (/projects/new is the wizard, not a project).
+        var literal = set.Features.Where(f => f.Route is not null && !f.Route.Contains('{', StringComparison.Ordinal))
+            .Select(f => Path(f.Route)).ToHashSet(StringComparer.Ordinal);
+        bool SamePath(string featureRoute, string shotRoute)
+        {
+            var (feature, shot) = (Path(featureRoute), Path(shotRoute));
+            if (feature == shot) return true;
+            if (!feature.Contains('{', StringComparison.Ordinal) || literal.Contains(shot)) return false;
+            var (a, b) = (feature.Split('/'), shot.Split('/'));
+            return a.Length == b.Length && a.Zip(b).All(p => p.First == p.Second || p.First.StartsWith('{') && p.First.EndsWith('}') && p.Second.Length > 0);
+        }
         var known = links.Select(l => (l.Asset, l.Feature)).ToHashSet();
         foreach (var shot in set.Screenshots.Shots)
         {
@@ -534,7 +546,7 @@ public static class CatalogPropagation
             foreach (var f in set.Features)
             {
                 // On the same page only (a feature without a route may be anywhere).
-                var samePage = f.Route is null || shot.Route is not null && Path(f.Route) == Path(shot.Route);
+                var samePage = f.Route is null || shot.Route is not null && SamePath(f.Route, shot.Route);
                 string? rule = null;
                 if (shot.UiIds.Contains(f.Id)) rule = "data-ui-id";
                 else if (!samePage) continue;

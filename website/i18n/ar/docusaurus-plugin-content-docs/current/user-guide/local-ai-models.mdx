@@ -501,6 +501,26 @@ import Screenshot from '@site/src/components/Screenshot';
 | <span class="ci-msg">تعذّر تحميل الأحداث.</span> | حاول مجددًا؛ وافحص سجل الخادم. |
 | <span class="ci-msg">يجب أن تكون النهاية بعد البداية.</span>، <span class="ci-msg">لا يمكن أن تكون البداية في المستقبل.</span>، <span class="ci-msg">لا يمكن أن يتجاوز النطاق … أيام</span>، <span class="ci-msg">يُحتفظ بهذه البيانات لمدة … أيام: اختر بداية لاحقة.</span> | صحّح النطاق المخصص. |
 
+## الكتالوج {#the-catalog}
+
+يسرد الكتالوج، أسفل النماذج المحمَّلة، كل نماذج المحادثة التي يستطيع ContextIndex تنزيلها، بطاقةً لكل نموذج، مع إبراز النماذج المثبَّتة.
+
+<Screenshot
+  name="ai-models/catalog-entry"
+  pending
+  alt="بطاقة نموذج المحادثة الافتراضي المثبَّت في الكتالوج: شاراته، وتوافقه مع هذا الحاسوب، والمراجعة المثبَّتة"
+  marks={[
+    {n: 1, region: 'installed'},
+    {n: 2, region: 'compatibility'},
+    {n: 3, region: 'version'},
+  ]}
+/>
+
+1. <span class="ci-ui" data-key="AiInstalled">مثبَّت</span>، إلى جانب <span class="ci-ui" data-key="AiIsDefault">افتراضي</span> و
+   <span class="ci-ui" data-key="AiActiveInChat">في المحادثة</span> عند انطباقهما.
+2. مدى ملاءمة النموذج لهذا الحاسوب (الذاكرة، وGPU)، ويُفحص ذلك قبل التنزيل.
+3. المراجعة المثبَّتة، وتاريخها، وما إذا جرى التحقق من التنزيل.
+
 ## الإعدادات المرتبطة بالبطاقات {#the-settings-behind-the-cards}
 
 تربط البطاقات بهذه الإعدادات الموجودة أسفل الصفحة (قسم *الإعدادات*، الذي تحفظه بزر <span class="ci-ui">حفظ</span> فيه):
