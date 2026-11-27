@@ -1208,4 +1208,29 @@ server and answered with a generic **500**.</value></data>
   <data name="The_local_embedding_profile_812b426f" xml:space="preserve"><value>The local embedding profile whose model the devices are listed for (default: the default local profile).</value></data>
   <data name="The_next_embedding_stage_4f69fce5" xml:space="preserve"><value>The next embedding stage uses the selection. Devices whose vectors differ from the vector space's are refused whatever the selection says; a selected device that is missing or cannot run the model is left out with the reason. Without a device-pool scheduler the selection is kept and has no effect.</value></data>
   <data name="Two_GPUs_and_the_6335bf6b" xml:space="preserve"><value>Two GPUs and the NPU</value></data>
+  <data name="A_percentage_the_host_8d7b5775" xml:space="preserve"><value>A percentage the host formats like the CPU figure (used when Value is null).</value></data>
+  <data name="A_second_line_optional_bb91b19a" xml:space="preserve"><value>A second line (optional).</value></data>
+  <data name="A_settings_field_a0024743" xml:space="preserve"><value>A settings field.</value></data>
+  <data name="An_option_of_a_de4999ab" xml:space="preserve"><value>An option of a field.</value></data>
+  <data name="Change_the_caller_s_5e7181ff" xml:space="preserve"><value>Change the caller's settings of a top-bar contribution (only values its form offers; fields left out keep their values).</value></data>
+  <data name="Empty_without_a_selected_4a31e435" xml:space="preserve"><value>Empty without a selected, licensed contribution. A contribution that refuses (no licence), fails or is too slow is left out.</value></data>
+  <data name="Show_no_GPU_771566c9" xml:space="preserve"><value>Show no GPU</value></data>
+  <data name="Show_the_default_GPU_54d72e39" xml:space="preserve"><value>Show the default GPU</value></data>
+  <data name="Show_the_field_only_a2eb3515" xml:space="preserve"><value>Show the field only while the choice field with this key has the value ShownWhenValue.</value></data>
+  <data name="Show_two_chosen_GPUs_b812910d" xml:space="preserve"><value>Show two chosen GPUs</value></data>
+  <data name="Stable_key_lower_case_ed273cc9" xml:space="preserve"><value>Stable key (lower-case letters, digits and '-'; at most 40 characters).</value></data>
+  <data name="Stable_within_the_provider_8f4a0a8f" xml:space="preserve"><value>Stable within the provider (lower-case letters, digits, '.', '-'; at most 80 characters), e.g. the device key.</value></data>
+  <data name="The_caller_s_settings_ced9e354" xml:space="preserve"><value>The caller's settings of a top-bar contribution: the form with its fields, options and current values.</value></data>
+  <data name="The_current_values_the_badfaed6" xml:space="preserve"><value>The current values (the stored ones, or the provider's default).</value></data>
+  <data name="The_figures_plugins_add_3545fbb3" xml:space="preserve"><value>The figures plugins add to the top bar for the caller (extension point top-bar-indicators), with the built-in figures they replace.</value></data>
+  <data name="The_settings_dialog_of_eef2e9b8" xml:space="preserve"><value>The settings dialog of a provider.</value></data>
+  <data name="The_short_label_RTX_50242c26" xml:space="preserve"><value>The short label ("RTX 4090"; at most 32 characters are shown).</value></data>
+  <data name="The_tooltip_and_accessible_b64eaf22" xml:space="preserve"><value>The tooltip and accessible description (memory in use, the full name; at most 400 characters).</value></data>
+  <data name="The_value_as_text_937a2748" xml:space="preserve"><value>The value as text ("–", "3.2 GB"); null: Percent.</value></data>
+  <data name="TopBarSettingKinds_2de49bc1" xml:space="preserve"><value>TopBarSettingKinds.</value></data>
+  <data name="What_is_stored_at_cd93b323" xml:space="preserve"><value>What is stored (at most 100 characters).</value></data>
+  <data name="What_the_user_reads_02b8520b" xml:space="preserve"><value>What the user reads.</value></data>
+  <data name="key_is_plugin_id_5d4b9a9b" xml:space="preserve"><value>key is '&lt;plugin id&gt;/&lt;extension id&gt;' (GET /api/v1/admin/top-bar). 404 when the contribution is not in use.</value></data>
+  <data name="null_or_warning_shown_5aaf5b21" xml:space="preserve"><value>null or "warning" (shown like the indicator's warning state).</value></data>
+  <data name="One_figure_its_label_aba7535f" xml:space="preserve"><value>One figure: its label, then its value in bold ("RTX 4090 42 %").</value></data>
 </root>

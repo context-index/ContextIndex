@@ -56,7 +56,7 @@ public sealed record TopBarDevice(string Key, string Name, string Kind, string D
 public sealed record TopBarIndicatorRequest(IReadOnlyList<TopBarDevice> Devices, IReadOnlyDictionary<string, IReadOnlyList<string>> Settings, string Culture,
     DateTimeOffset Timestamp);
 
-/// <summary>One figure: "<see cref="Label"/> <b>value</b>".</summary>
+/// <summary>One figure: its label, then its value in bold ("RTX 4090 42 %").</summary>
 /// <param name="Key">Stable within the provider (lower-case letters, digits, '.', '-'; at most 80 characters), e.g. the device key.</param>
 /// <param name="Label">The short label ("RTX 4090"; at most 32 characters are shown).</param>
 /// <param name="Percent">A percentage the host formats like the CPU figure (used when <paramref name="Value"/> is null).</param>
