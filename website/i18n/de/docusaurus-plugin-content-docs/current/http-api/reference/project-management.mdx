@@ -255,7 +255,7 @@ curl -X PUT \
 
 Ein Projekt, seine Datenbanken und seine Indexdaten löschen (Quelldateien werden nie angetastet).
 
-Die Löschung läuft im Hintergrund und wird nie durch die Anfrage beendet: Sie bricht die Indexierungsläufe des Projekts ab, entfernt seine Datenbanken (SQLite-Dateien, PostgreSQL-Datenbanken) und danach das Projekt. Die Anfrage wartet bis zu wait Sekunden (Standard 10, 0-60): 204, wenn das Projekt weg ist, 202 mit dem Status der Löschung (Location: GET .../deletion), solange sie läuft, 409 mit dem Code project-deletion-failed, wenn sie fehlgeschlagen ist (wiederhole das DELETE für einen neuen Versuch). Eine Wiederholung der Anfrage während der Löschung schliesst sich ihr an; nichts wird doppelt ausgeführt. Protokolliert als project.deletion-requested und, wenn sie endet, project.deleted.
+Die Löschung läuft im Hintergrund und wird nie durch die Anfrage beendet. Dabei bricht sie die Indexierungsläufe des Projekts ab, entfernt seine Datenbanken (SQLite-Dateien, PostgreSQL-Datenbanken) und danach das Projekt. Die Anfrage wartet bis zu wait Sekunden (Standard 10, 0-60): 204, wenn das Projekt weg ist, 202 mit dem Status der Löschung (Location: GET .../deletion), solange sie läuft, 409 mit dem Code project-deletion-failed, wenn sie fehlgeschlagen ist (wiederhole das DELETE für einen neuen Versuch). Eine Wiederholung der Anfrage während der Löschung schliesst sich ihr an; nichts wird doppelt ausgeführt. Protokolliert als project.deletion-requested und, wenn sie endet, project.deleted.
 
 | | |
 |---|---|

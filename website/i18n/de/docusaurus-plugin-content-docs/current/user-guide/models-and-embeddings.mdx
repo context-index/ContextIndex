@@ -503,7 +503,7 @@ Aufrufe werden zuerst beendet, ein Modell, auf dem ein Aufruf läuft, wird nie e
 (`… → not loaded; reason: idle (15 min without use)`); eine Änderung der Leerlaufzeit als `embedding-hardware.idle-unload-changed`
 (alt → neu; auch `PUT /api/v1/admin/embedding-hardware/idle-unload`).
 
-**Eine GPU wird mit den lokalen Chat-Modellen geteilt.** Die Chat-Modelle haben auf einer GPU Vorrang: Sie sind gross, laden langsam und
+**Eine GPU wird mit den lokalen Chat-Modellen geteilt.** Die Chat-Modelle haben auf einer GPU Vorrang, denn sie sind gross, laden langsam und
 sind auf der CPU viel langsamer, während ein Embedding-Modell in Sekunden lädt und die int8-Modelle auf der CPU schnell sind.
 
 - Bevor ein Chat-Modell auf einer GPU geladen wird (seiner fest zugewiesenen GPU, der GPU eines Platzierungs-Plugins oder der GPU, die die
