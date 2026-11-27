@@ -249,8 +249,18 @@ public sealed class EmbeddingHardwareProbe(ContextIndexOptions options, IService
             {
                 gpus = EmbeddingHardwareResolver.Match(adapters, vulkan);
             }
+            // No built-in GPU provider here (Linux, a build without DirectML): the GPUs an acceleration pack can use (CUDA, MIGraphX,
+            // OpenVINO; extension point execution-providers) become embedding GPUs of that pack.
+            else if (unsupported is EmbeddingHardwareReasons.UnsupportedOs or EmbeddingHardwareReasons.NoDirectMl
+                     && services.GetService<Extensions.ExecutionProviderHost>() is { } packs && packs.PackOnlyDevices(system) is { Count: > 0 } usable)
+            {
+                gpus = system.Where(g => usable.Contains(g.StableId)).Select(g => g with { Backend = EmbeddingGpuBackend.ExecutionProvider }).ToList();
+                unsupported = null;
+            }
             var detected = Environment(options.Embeddings, unsupported, gpus, detector.DirectMl(),
-                unsupported is null or EmbeddingHardwareReasons.DirectMlOutdated ? detector.Backend : null, system);
+                unsupported is null or EmbeddingHardwareReasons.DirectMlOutdated
+                    ? gpus.FirstOrDefault()?.Backend == EmbeddingGpuBackend.ExecutionProvider ? EmbeddingGpuBackend.ExecutionProvider : detector.Backend
+                    : null, system);
             var changed = last is not null && (!last.Gpus.SequenceEqual(detected.Gpus) || last.GpuUnsupported != detected.GpuUnsupported);
             if (last is null || changed || !last.SystemGpus.SequenceEqual(detected.SystemGpus))
             {
@@ -307,7 +317,9 @@ public sealed class EmbeddingDevicePlanner(EmbeddingHardwareStore store, Embeddi
     private readonly SemaphoreSlim initializeGate = new(1, 1);
 
     // The NPU support's version changes when a provider is installed, a model is prepared or the NPU options change: loaded models are planned again.
-    public long Version => store.Version * 1_000_000 + probe.Version + (Npu.NpuModelPreparationService.Shared?.Version ?? 0) * 1_000_000_000_000;
+    // So does the acceleration packs' (an installed vendor runtime, another provider chosen for a GPU).
+    public long Version => store.Version * 1_000_000 + probe.Version + (Npu.NpuModelPreparationService.Shared?.Version ?? 0) * 1_000_000_000_000
+                           + (services?.GetService<Extensions.ExecutionProviderHost>()?.Version ?? 0) * 1_000;
 
     /// <summary>Where each profile's model ran when it was last loaded in this process.</summary>
     public IReadOnlyDictionary<string, EmbeddingExecution> Executions => executions;

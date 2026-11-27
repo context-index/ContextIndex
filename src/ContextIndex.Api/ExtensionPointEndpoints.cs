@@ -93,10 +93,23 @@ public static class ExtensionPointEndpoints
         admin.MapGet("/execution-providers/detection", async (HttpContext http, ExecutionProviderHost host) =>
             {
                 Infrastructure.Plugins.PluginAccessGuard.EnsureAdministrator(await http.GetAccessScopeAsync());
-                return Results.Ok(host.Describe());
+                return Results.Ok(await host.DescribeAsync(http.RequestAborted));
             })
-            .WithSummary("The GPUs and what the selected execution provider pack can use on them (the built-in execution otherwise).")
+            .WithSummary("The GPUs, every selected acceleration pack, what each can use on every GPU, the provider chosen per GPU and the installs.")
+            .WithDescription("Several packs can be active together (NVIDIA, AMD, Intel). 'choices' shows per GPU the selection (auto, built-in or '<key>#<provider>') and " +
+                             "the provider in effect; 'packs[].components' lists what a pack installs (vendor runtimes, Windows ML providers) with its licences.")
             .Produces<ExecutionProviderReport>();
+        admin.MapPut("/execution-providers/devices", async (HttpContext http, ExecutionProviderHost host, ExecutionProviderDeviceRequest request) =>
+                Results.Ok(await host.SelectDeviceAsync(await http.GetAccessScopeAsync(), request, http.RequestAborted)))
+            .Audited("execution-provider.device-selection-changed")
+            .WithSummary("Choose the execution provider of a GPU: auto (the first pack that can use it), built-in, or one pack's provider ('<plugin id>/<extension id>#<provider>').")
+            .Produces<ExecutionProviderReport>();
+        admin.MapPost("/execution-providers/install", async (HttpContext http, ExecutionProviderHost host, ExecutionProviderInstallRequestBody request) =>
+                Results.Accepted(null, await host.InstallAsync(await http.GetAccessScopeAsync(), request, http.RequestAborted)))
+            .Audited("execution-provider.component-installed")
+            .WithSummary("Install a component an acceleration pack lists (a vendor runtime download, a Windows ML provider) in the background; vendor licences must be accepted.")
+            .WithDescription("Answers 202 with the install's status; GET .../detection shows its progress ('installs'). The licence acceptance and the outcome are audited.")
+            .Produces<ExecutionProviderInstallStatus>(StatusCodes.Status202Accepted);
         admin.MapGet("/branding", async (HttpContext http, BrandingService branding) =>
             {
                 Infrastructure.Plugins.PluginAccessGuard.EnsureAdministrator(await http.GetAccessScopeAsync());
@@ -131,7 +144,17 @@ public static class ExtensionPointEndpoints
                 Results.Ok(await service.RefreshAsync(await http.GetAccessScopeAsync(), http.RequestAborted)))
             .Audited("plugin.catalog.refreshed")
             .WithSummary("Fetch the catalog and its signature and verify them with the trusted publisher keys (nothing is installed).")
-            .Produces<PluginCatalogDocument>();
+            .Produces<PluginCatalogDocument>();        catalog.MapGet("/plugins", async (HttpContext http, PluginCatalogService service) => Results.Ok(await service.ListAsync(await http.GetAccessScopeAsync(), http.RequestAborted)))
+            .WithSummary("The catalog's plugins with their verdict for this computer (compatible or not, and why), the installed version and whether each can be installed here.")
+            .Produces<IReadOnlyList<PluginCatalogItem>>();
+        catalog.MapPost("/plugins/{pluginId}/install", async (HttpContext http, PluginCatalogService service, string pluginId, PluginCatalogInstallRequest request) =>
+                Results.Ok(await service.InstallAsync(await http.GetAccessScopeAsync(), pluginId, request, http.RequestAborted)))
+            .Audited("plugin.catalog.installed")
+            .WithSummary("Download a plugin of the verified catalog, check its SHA-256 and install it (it still needs an approval to run).")
+            .WithDescription("Refused for a plugin that does not fit this computer. A free plugin that may become paid needs acceptFreeTerms with the terms version " +
+                             "(the acceptance is stored with the plugin's install record and audited).")
+            .Produces<Infrastructure.Plugins.PluginInstallResult>();
+
 
         // Feature map of a project (its readers)
         var features = app.MapGroup("/api/v1/projects/{projectId}/features").RequireAuthorization(Policies.KnowledgeRead).AddEndpointFilter<DomainExceptionFilter>()
@@ -172,6 +195,19 @@ public static class ExtensionPointEndpoints
             new("on", "Use the signed catalog", new PluginCatalogSettingsRequest(true, "https://plugins.example.org/index.json")),
             new("off", "Switch the catalog off", new PluginCatalogSettingsRequest(false, null)),
         ]);
+        Documentation.ApiRequestExamples.Register(typeof(PluginCatalogInstallRequest),
+        [
+            new("free", "Install a free plugin that may become paid", new PluginCatalogInstallRequest(true, Infrastructure.Plugins.FreePluginTerms.Version)),
+            new("paid", "Install a plugin without free-plugin terms", new PluginCatalogInstallRequest(false, null)),
+        ]);
+        Documentation.ApiRequestExamples.Register(typeof(ExecutionProviderDeviceRequest),
+        [
+            new("cuda", "CUDA for a GPU", new ExecutionProviderDeviceRequest("vk:10de-2c59-0", "contextindex.nvidia-acceleration/nvidia#cuda")),
+            new("auto", "Back to automatic", new ExecutionProviderDeviceRequest("vk:10de-2c59-0", ExecutionProviderSelections.Auto)),
+            new("built-in", "The built-in provider (DirectML)", new ExecutionProviderDeviceRequest("vk:10de-2c59-0", ExecutionProviderSelections.BuiltIn)),
+        ]);
+        Documentation.ApiRequestExamples.Register(typeof(ExecutionProviderInstallRequestBody),
+            [new("cuda", "Download the CUDA runtime", new ExecutionProviderInstallRequestBody("contextindex.nvidia-acceleration/nvidia", "cuda-runtime", true))]);
     }
 
     private static IResult Asset(BrandingAsset? asset) => asset is null

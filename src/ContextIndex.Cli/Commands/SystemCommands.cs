@@ -98,8 +98,10 @@ public static class SystemCommands
 
         yield return new("plugins list", "", "List plugin packages with status and publisher verification.", CliModes.Both, [], "GET /api/v1/admin/plugins", [], PluginsListAsync);
         yield return new("plugins install", "<package.cipkg>", "Install or update a plugin package (validated and signature-checked like an upload; it runs only after approval).",
-            CliModes.Both, [CliOption.Flag("allow-unverified", "Local: accept a package without a trusted publisher signature.")], "POST /api/v1/admin/plugins/packages",
-            ["plugin.package.installed", "plugin.package.updated", "plugin.package.unchanged", "plugin.package.rejected"], PluginsInstallAsync);
+            CliModes.Both, [CliOption.Flag("allow-unverified", "Local: accept a package without a trusted publisher signature."),
+                CliOption.Flag("accept-free-terms", "Accept the free-plugin terms (needed for a free plugin that may become paid): " + ExtensionPointCommands.FreeTermsText)],
+            "POST /api/v1/admin/plugins/packages",
+            ["plugin.package.installed", "plugin.package.updated", "plugin.package.unchanged", "plugin.package.rejected", "plugin.free-terms.accepted"], PluginsInstallAsync);
         yield return new("plugins uninstall", "<plugin-id>", "Revoke, deactivate and remove an installed plugin package.", CliModes.Both, [], "DELETE /api/v1/admin/plugins/packages/{pluginId}",
             ["plugin.package.uninstalled"], PluginsUninstallAsync, Confirm: true);
         yield return new("plugins approve", "<plugin-id>", "Approve and activate a plugin (you type its id to confirm, like the page).", CliModes.Remote,
@@ -261,7 +263,8 @@ public static class SystemCommands
     {
         if (!c.IsRemote) return await PluginCommands.RunAsync(c.Services, ParsedCommand.From(c, "install"));
         if (c.Has("allow-unverified")) throw new CliException("--allow-unverified is a local option; the server follows its package policy (contextindex plugins policy).");
-        return await UploadAsync(c, HttpMethod.Post, RemoteApi.Query("api/v1/admin/plugins/packages", ("fileName", Path.GetFileName(c.Argument(0, "package")))),
+        return await UploadAsync(c, HttpMethod.Post, RemoteApi.Query("api/v1/admin/plugins/packages", ("fileName", Path.GetFileName(c.Argument(0, "package"))),
+                ("acceptFreeTerms", c.Has("accept-free-terms") ? ExtensionPointCommands.FreeTermsVersion : null)),
             c.Argument(0, "package"));
     }
 

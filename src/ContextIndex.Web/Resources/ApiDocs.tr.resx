@@ -685,7 +685,6 @@ sunucuda günlüğe kaydedilir ve genel bir **500** ile yanıtlanır.</value></d
   <data name="The_next_page_of_9086ba11" xml:space="preserve"><value>100 öğelik sonraki sayfa</value></data>
   <data name="The_password_is_encrypted_0a0d9506" xml:space="preserve"><value>Parola ASP.NET Core Data Protection ile şifrelenir. Ayrı bir çalışma zamanı rolü (CREATEDB yetkisi olmadan) isteğe bağlıdır ve önerilir. Değerler kaydedilmeden önce test edilir: hazırlama rolü oturum açabiliyor ancak veritabanı oluşturamıyorsa (CREATEDB veya süper kullanıcı yetkisi yoksa) hiçbir şey kaydedilmez ve yanıt; create-database-privilege-missing kodu, rol ve düzeltme (ALTER ROLE ... CREATEDB;) bilgileriyle 409 olur. Erişilemeyen bir sunucu, başarısız testiyle birlikte kaydedilir.</value></data>
   <data name="The_project_s_name_c662b5af" xml:space="preserve"><value>Kalıcı kaldırmayı onaylamak için yeniden yazılan proje adı.</value></data>
-  <data name="The_request_body_is_362aaa0b" xml:space="preserve"><value>İstek gövdesi paket dosyasıdır (ZIP). &lt;plugins&gt;/&lt;plugin id&gt;/ konumuna taşınmadan önce tamamen doğrulanır (yollar, dosya türleri, boyutlar, manifest, ana uygulama uyumluluğu, yayıncı imzası, paket politikası). Bir güncelleme, yeni sürüm onaylanana kadar çalışan sürümü etkin tutar; onay, yeniden başlatma gerektirmeden sürümü değiştirir. Reddedilen paketler 400 döndürür ve denetim kaydına alınır. Hiçbir eklenti yayımlanmadığı sürece (ContextIndex:Plugins:PackageInstallAvailable kapalıdır, varsayılan budur) uç nokta, plugin-install-unavailable sorun koduyla ve biliniyorsa yeni eklentilerin duyurulduğu sürüm sayfasıyla (releasesUrl) birlikte 409 döndürür.</value></data>
   <data name="The_same_report_as_346e883d" xml:space="preserve"><value>Aynı rapor, PDF olarak</value></data>
   <data name="The_samples_kept_in_f78290a5" xml:space="preserve"><value>Bellekte tutulan örnekler (varsayılan son 5 dakika, en fazla 15; örnekleme aralığı başına bir örnek, en eskisi önce).</value></data>
   <data name="The_shared_tables_of_825ea36d" xml:space="preserve"><value>Yönetim veritabanının paylaşılan tabloları (uyumluluk modu; izin verilmiş olmalıdır).</value></data>
@@ -1147,13 +1146,11 @@ sunucuda günlüğe kaydedilir ve genel bir **500** ile yanıtlanır.</value></d
   <data name="Texts_of_the_project_7a26074c" xml:space="preserve"><value>Projenin metinleri (son rapor).</value></data>
   <data name="Texts_with_a_vector_3919804a" xml:space="preserve"><value>Vektörü olan metinler (son rapor).</value></data>
   <data name="The_DXGI_adapter_index_a40a00a7" xml:space="preserve"><value>DXGI bağdaştırıcı dizini (Windows) veya -1.</value></data>
-  <data name="The_GPUs_and_what_d60618d8" xml:space="preserve"><value>GPU'lar ve seçili yürütme sağlayıcı paketinin bunlarda neyi kullanabileceği (aksi halde yerleşik yürütme).</value></data>
   <data name="The_branding_in_use_76a087a6" xml:space="preserve"><value>Kullanımdaki marka: kaynağı, neyin yerini aldığı ve doğrulamanın neyi bıraktığı.</value></data>
   <data name="The_caller_s_user_2d2299c2" xml:space="preserve"><value>Çağıranın kullanıcı kimliği (yalnızca yerel) veya null.</value></data>
   <data name="The_embedding_profile_whose_8a27d94c" xml:space="preserve"><value>Modeli vektörleri üreten gömme profili.</value></data>
   <data name="The_extension_points_of_6aeb9cfe" xml:space="preserve"><value>Eklenti API 1.3'ün genişletme noktaları; etkin eklentilerin katkıları, lisansları ve seçimlerle birlikte.</value></data>
   <data name="The_feature_map_of_c4761f6f" xml:space="preserve"><value>feature-map eklentisinden bir projenin özellik haritası (özellikler, yapı, altyapı); eklenti yoksa 'available' false olur.</value></data>
-  <data name="The_host_s_stable_b6325e1f" xml:space="preserve"><value>Ana makinenin kalıcı aygıt kimliği.</value></data>
   <data name="The_id_searches_use_8f832791" xml:space="preserve"><value>Aramaların kullandığı kimlik (hiçbir projeye ait olmayan bir proje kimliği).</value></data>
   <data name="The_measured_savings_facts_60f8a58b" xml:space="preserve"><value>Gün, kanal ve işlem başına ölçülen tasarruf verileri (isteğe bağlı olarak kullanıcı başına): çağrılar, bağlam belirteçleri, saf tüm dosya belirteçleri, süre.</value></data>
   <data name="The_member_project_ids_d5307618" xml:space="preserve"><value>Üye projelerin kimlikleri.</value></data>
@@ -1172,7 +1169,6 @@ sunucuda günlüğe kaydedilir ve genel bir **500** ile yanıtlanır.</value></d
   <data name="Use_a_plugin_s_593313fb" xml:space="preserve"><value>Bir eklentinin katkısını kullan</value></data>
   <data name="Use_the_signed_catalog_77e005d2" xml:space="preserve"><value>İmzalı kataloğu kullan</value></data>
   <data name="Vector_space_version_id_ef8156cf" xml:space="preserve"><value>Vektör uzayı sürüm kimliği (sürüm listesindeki id).</value></data>
-  <data name="Vendor_name_when_known_d229458c" xml:space="preserve"><value>Biliniyorsa üretici adı (`NVIDIA`, `AMD`, `Intel`, `Apple`).</value></data>
   <data name="Waiting_time_in_the_193182cd" xml:space="preserve"><value>Kuyrukta bekleme süresi (başlangıç - kuyruğa alınma).</value></data>
   <data name="feature_structure_or_infrastructure_364e5631" xml:space="preserve"><value>feature, structure veya infrastructure.</value></data>
   <data name="succeeded_completed_with_errors_09001f78" xml:space="preserve"><value>succeeded, completed-with-errors, failed, cancelled veya interrupted.</value></data>

@@ -822,6 +822,13 @@ public sealed partial class OnnxEmbeddingProvider : ITokenCountingEmbeddingProvi
         : placement.Reason == EmbeddingHardwareReasons.GpuChatMemory ? EmbeddingHardwareReasons.GpuChatMemory
         : failure is not null ? EmbeddingHardwareReasons.LoadFailed : placement.Reason;
 
+    /// <summary>"CUDA", "TensorRT for RTX", "MIGraphX", "OpenVINO" for a pack's provider id.</summary>
+    internal static string ProviderLabel(string provider) => provider switch
+    {
+        "cuda" => "CUDA", "tensorrt-rtx" => "TensorRT for RTX", "tensorrt" => "TensorRT", "migraphx" => "MIGraphX", "openvino" => "OpenVINO", "rocm" => "ROCm",
+        _ => provider,
+    };
+
     private EmbeddingExecution Describe(LoadedSessions sessions, EmbeddingDevicePlan placement, string? reason, string? failure, bool lost)
     {
         var guardNote = sessions.Guard switch
@@ -843,6 +850,7 @@ public sealed partial class OnnxEmbeddingProvider : ITokenCountingEmbeddingProvi
                 Replicas = pool.Replicas.Skip(1).Select(r => r.Gpu.Name).ToList(),
                 Status = (device.Backend == EmbeddingGpuBackend.CoreML ? $"CoreML ({device.Name})"
                           : device.Backend == EmbeddingGpuBackend.Npu ? $"NPU ({device.Name}; shapes {string.Join(", ", pool.Replicas[0].NpuShapes ?? [])})"
+                          : pool.Replicas[0].Provider is { } provider ? $"{ProviderLabel(provider)} (GPU {device.AdapterIndex}: {device.Name}; acceleration pack)"
                           : $"DirectML (GPU {device.AdapterIndex}: {device.Name})")
                          + $", {count} session{(count == 1 ? "" : "s")}{extra}"
                          + (pool.Replicas.Any(r => !r.BatchIndependent) ? ", one text per batch" : "")
@@ -1099,7 +1107,7 @@ public sealed partial class OnnxEmbeddingProvider : ITokenCountingEmbeddingProvi
                 }
                 continue;
             }
-            var sessions = TryLoadGpu(modelPath, gpu, count, out var failure);
+            var sessions = TryLoadGpu(modelPath, gpu, count, out var failure, out var packProvider);
             if (sessions is null)
             {
                 if (replicas.Count == 0)
@@ -1115,19 +1123,20 @@ public sealed partial class OnnxEmbeddingProvider : ITokenCountingEmbeddingProvi
             // unless the precision quantizes activations dynamically).
             var probe = planner.Guard?.Probe(profile.Model, EmbeddingDevices.Of(gpu));
             var independent = probe?.BatchIndependent ?? catalogModel?.Precision != EmbeddingPrecisions.Int8;
-            replicas.Add(new EmbeddingGpuReplica(gpu, sessions, batchTokens, independent));
+            replicas.Add(new EmbeddingGpuReplica(gpu, sessions, batchTokens, independent) { Provider = packProvider });
         }
         // The guard's probe may say otherwise for a device measured for the first time: RefreshBatchIndependence rebuilds the pool then.
         return new EmbeddingSessionPool(replicas);
     }
 
     /// <summary>Creates <paramref name="count"/> sessions on one GPU and verifies them with one inference; null (with the reason) when that fails.</summary>
-    private InferenceSession[]? TryLoadGpu(string modelPath, EmbeddingGpu gpu, int count, out string? reason)
+    private InferenceSession[]? TryLoadGpu(string modelPath, EmbeddingGpu gpu, int count, out string? reason, out string? packProvider)
     {
+        packProvider = null;
         var created = new List<InferenceSession>();
         try
         {
-            var path = gpu.Backend == EmbeddingGpuBackend.DirectML ? OnnxGraphAdapter.PathForDirectMl(modelPath) : modelPath;
+            string? directMlPath = null;
             for (var i = 0; i < count; i++)
             {
                 using var gpuOptions = new SessionOptions
@@ -1137,13 +1146,45 @@ public sealed partial class OnnxEmbeddingProvider : ITokenCountingEmbeddingProvi
                     // Required by the DirectML execution provider.
                     EnableMemoryPattern = false,
                 };
-                // An execution provider pack (execution-providers extension point, e.g. CUDA) first; the built-in provider otherwise.
-                reason = OnnxExecutionProviderHook.TryConfigure(gpuOptions, gpu, profile.Model) is not null ? null
-                    : gpu.Backend == EmbeddingGpuBackend.CoreML ? TryAddCoreMl(gpuOptions) : TryAddDirectML(gpuOptions, gpu.AdapterIndex);
+                // An execution provider pack (execution-providers extension point, e.g. CUDA) first; the built-in provider otherwise. A GPU only
+                // a pack can use (Linux) has no built-in fallback on the GPU.
+                var pack = OnnxExecutionProviderHook.TryConfigure(gpuOptions, gpu, profile.Model);
+                packProvider ??= pack;
+                reason = pack is not null ? null
+                    : gpu.Backend switch
+                    {
+                        EmbeddingGpuBackend.CoreML => TryAddCoreMl(gpuOptions),
+                        EmbeddingGpuBackend.ExecutionProvider => "no acceleration pack configured a session for this GPU",
+                        _ => TryAddDirectML(gpuOptions, gpu.AdapterIndex),
+                    };
                 if (reason is not null) return null;
-                created.Add(new InferenceSession(path, gpuOptions));
-                if (inputNames is null || i == 0) ReadMetadata(created[^1]);
-                Embed(created[^1], [tokenizer!.Encode("warm-up", 32)]);
+                // The DirectML-adapted graph only for DirectML; a pack's provider gets the model as it is.
+                var path = pack is null && gpu.Backend == EmbeddingGpuBackend.DirectML ? directMlPath ??= OnnxGraphAdapter.PathForDirectMl(modelPath) : modelPath;
+                InferenceSession? session = null;
+                try
+                {
+                    session = new InferenceSession(path, gpuOptions);
+                    if (inputNames is null || i == 0) ReadMetadata(session);
+                    Embed(session, [tokenizer!.Encode("warm-up", 32)]);
+                }
+                // Any failure of a plugin's provider (native faults surface as other exceptions, e.g. a division by zero) leaves the built-in one.
+                catch (Exception ex) when (pack is not null && gpu.Backend != EmbeddingGpuBackend.ExecutionProvider && ex is not OutOfMemoryException)
+                {
+                    // The pack's provider was added but cannot run the model on this GPU (a vendor runtime that finds no device, an unsupported
+                    // operator): reported once (the pack is not asked again for this GPU in this process) and the built-in provider is used.
+                    session?.Dispose();
+                    session = null;
+                    OnnxExecutionProviderHook.ReportFailure(gpu, pack, ex.Message);
+                    logger.LogWarning("Embedding model {Model}: {Provider} could not run on {Gpu} ({Reason}); the built-in provider is used.", profile.Model, pack, gpu.Name, ex.Message);
+                    if (packProvider == pack && created.Count == 0) packProvider = null;
+                    using var builtIn = new SessionOptions { GraphOptimizationLevel = GraphOptimizationLevel.ORT_ENABLE_ALL, ExecutionMode = ExecutionMode.ORT_SEQUENTIAL, EnableMemoryPattern = false };
+                    reason = gpu.Backend == EmbeddingGpuBackend.CoreML ? TryAddCoreMl(builtIn) : TryAddDirectML(builtIn, gpu.AdapterIndex);
+                    if (reason is not null) return null;
+                    session = new InferenceSession(gpu.Backend == EmbeddingGpuBackend.DirectML ? directMlPath ??= OnnxGraphAdapter.PathForDirectMl(modelPath) : modelPath, builtIn);
+                    if (inputNames is null || i == 0) ReadMetadata(session);
+                    Embed(session, [tokenizer!.Encode("warm-up", 32)]);
+                }
+                created.Add(session);
             }
             reason = null;
             var result = created.ToArray();
@@ -1151,7 +1192,7 @@ public sealed partial class OnnxEmbeddingProvider : ITokenCountingEmbeddingProvi
             return result;
         }
         catch (Exception ex) when (ex is OnnxRuntimeException or DllNotFoundException or EntryPointNotFoundException or InvalidDataException or NotSupportedException
-                                       or ArgumentException or InvalidOperationException)
+                                       or ArgumentException or InvalidOperationException or ArithmeticException)
         {
             reason = ex.Message;
             return null;

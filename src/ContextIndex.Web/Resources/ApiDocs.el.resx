@@ -685,7 +685,6 @@ strings, οι τιμές null παραλείπονται.
   <data name="The_next_page_of_9086ba11" xml:space="preserve"><value>Η επόμενη σελίδα των 100</value></data>
   <data name="The_password_is_encrypted_0a0d9506" xml:space="preserve"><value>Ο κωδικός πρόσβασης κρυπτογραφείται με το ASP.NET Core Data Protection. Ένας ξεχωριστός ρόλος εκτέλεσης (χωρίς CREATEDB) είναι προαιρετικός και συνιστάται. Οι τιμές ελέγχονται πριν αποθηκευτούν: όταν ο ρόλος παροχής συνδέεται αλλά δεν μπορεί να δημιουργεί βάσεις δεδομένων (ούτε CREATEDB ούτε superuser), δεν αποθηκεύεται τίποτα και η απάντηση είναι 409 με τον κωδικό create-database-privilege-missing, τον ρόλο και τη διόρθωση (ALTER ROLE ... CREATEDB;). Ένας μη προσβάσιμος διακομιστής αποθηκεύεται μαζί με τον αποτυχημένο έλεγχό του.</value></data>
   <data name="The_project_s_name_c662b5af" xml:space="preserve"><value>Το όνομα του έργου, πληκτρολογημένο ξανά για επιβεβαίωση της οριστικής αφαίρεσης.</value></data>
-  <data name="The_request_body_is_362aaa0b" xml:space="preserve"><value>Το σώμα του αιτήματος είναι το αρχείο του πακέτου (ZIP). Επικυρώνεται πλήρως (διαδρομές, τύποι αρχείων, μεγέθη, manifest, συμβατότητα με το σύστημα υποδοχής, υπογραφή εκδότη, πολιτική πακέτων) πριν μετακινηθεί στο &lt;plugins&gt;/&lt;plugin id&gt;/. Μια ενημέρωση διατηρεί ενεργή την τρέχουσα έκδοση μέχρι να εγκριθεί η νέα· η έγκριση τις εναλλάσσει χωρίς επανεκκίνηση. Οι απορρίψεις επιστρέφουν 400 και καταγράφονται στο αρχείο ελέγχου. Όσο δεν έχουν δημοσιευτεί πρόσθετα (το ContextIndex:Plugins:PackageInstallAvailable είναι απενεργοποιημένο, η προεπιλογή), το endpoint επιστρέφει 409 με τον κωδικό προβλήματος plugin-install-unavailable και, εφόσον είναι γνωστή, τη σελίδα εκδόσεων (releasesUrl) όπου ανακοινώνονται τα νέα πρόσθετα.</value></data>
   <data name="The_same_report_as_346e883d" xml:space="preserve"><value>Η ίδια αναφορά ως PDF</value></data>
   <data name="The_samples_kept_in_f78290a5" xml:space="preserve"><value>Τα δείγματα που διατηρούνται στη μνήμη (προεπιλογή τα τελευταία 5 λεπτά, έως 15· ένα ανά διάστημα δειγματοληψίας, πρώτα τα παλαιότερα).</value></data>
   <data name="The_shared_tables_of_825ea36d" xml:space="preserve"><value>Οι κοινόχρηστοι πίνακες της βάσης δεδομένων διαχείρισης (λειτουργία συμβατότητας· πρέπει να επιτρέπεται).</value></data>
@@ -1147,13 +1146,11 @@ strings, οι τιμές null παραλείπονται.
   <data name="Texts_of_the_project_7a26074c" xml:space="preserve"><value>Κείμενα του έργου (τελευταία αναφορά).</value></data>
   <data name="Texts_with_a_vector_3919804a" xml:space="preserve"><value>Κείμενα με διάνυσμα (τελευταία αναφορά).</value></data>
   <data name="The_DXGI_adapter_index_a40a00a7" xml:space="preserve"><value>Ο δείκτης προσαρμογέα DXGI (Windows) ή -1.</value></data>
-  <data name="The_GPUs_and_what_d60618d8" xml:space="preserve"><value>Οι GPU και τι μπορεί να χρησιμοποιήσει σε αυτές το επιλεγμένο πακέτο παρόχων εκτέλεσης (αλλιώς η ενσωματωμένη εκτέλεση).</value></data>
   <data name="The_branding_in_use_76a087a6" xml:space="preserve"><value>Η επωνυμία σε χρήση: η πηγή της, τι αντικαθιστά και τι απέρριψε ο έλεγχος.</value></data>
   <data name="The_caller_s_user_2d2299c2" xml:space="preserve"><value>Το id χρήστη του καλούντος (μόνο τοπικά) ή null.</value></data>
   <data name="The_embedding_profile_whose_8a27d94c" xml:space="preserve"><value>Το προφίλ ενσωματώσεων του οποίου το μοντέλο δημιουργεί τα διανύσματα.</value></data>
   <data name="The_extension_points_of_6aeb9cfe" xml:space="preserve"><value>Τα σημεία επέκτασης του API προσθέτων 1.3 με τις συνεισφορές των ενεργών προσθέτων, τις άδειές τους και τις επιλογές.</value></data>
   <data name="The_feature_map_of_c4761f6f" xml:space="preserve"><value>Ο χάρτης λειτουργιών ενός έργου (λειτουργίες, δομή, υποδομή) από το πρόσθετο feature-map· χωρίς αυτό το 'available' είναι false.</value></data>
-  <data name="The_host_s_stable_b6325e1f" xml:space="preserve"><value>Το σταθερό id συσκευής του κεντρικού υπολογιστή.</value></data>
   <data name="The_id_searches_use_8f832791" xml:space="preserve"><value>Το id που χρησιμοποιούν οι αναζητήσεις (ένα id έργου που δεν ανήκει σε έργο).</value></data>
   <data name="The_measured_savings_facts_60f8a58b" xml:space="preserve"><value>Τα μετρημένα στοιχεία εξοικονόμησης ανά ημέρα, κανάλι και λειτουργία (προαιρετικά ανά χρήστη): κλήσεις, tokens πλαισίου, αφελή tokens ολόκληρων αρχείων, χρόνος.</value></data>
   <data name="The_member_project_ids_d5307618" xml:space="preserve"><value>Τα id των έργων-μελών.</value></data>
@@ -1172,7 +1169,6 @@ strings, οι τιμές null παραλείπονται.
   <data name="Use_a_plugin_s_593313fb" xml:space="preserve"><value>Χρήση της συνεισφοράς ενός προσθέτου</value></data>
   <data name="Use_the_signed_catalog_77e005d2" xml:space="preserve"><value>Χρήση του υπογεγραμμένου καταλόγου</value></data>
   <data name="Vector_space_version_id_ef8156cf" xml:space="preserve"><value>Id έκδοσης διανυσματικού χώρου (id στη λίστα εκδόσεων).</value></data>
-  <data name="Vendor_name_when_known_d229458c" xml:space="preserve"><value>Όνομα κατασκευαστή όταν είναι γνωστό (`NVIDIA`, `AMD`, `Intel`, `Apple`).</value></data>
   <data name="Waiting_time_in_the_193182cd" xml:space="preserve"><value>Χρόνος αναμονής στην ουρά (έναρξη - προσθήκη).</value></data>
   <data name="feature_structure_or_infrastructure_364e5631" xml:space="preserve"><value>feature, structure ή infrastructure.</value></data>
   <data name="succeeded_completed_with_errors_09001f78" xml:space="preserve"><value>succeeded, completed-with-errors, failed, cancelled ή interrupted.</value></data>

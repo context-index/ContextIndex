@@ -142,6 +142,11 @@ public enum EmbeddingGpuBackend
     /// prepared for it runs in sessions compiled for fixed input shapes.
     /// </summary>
     Npu = 2,
+    /// <summary>
+    /// A GPU only an acceleration pack can use (extension point <c>execution-providers</c>; Linux has no built-in GPU provider): CUDA, MIGraphX
+    /// or OpenVINO from the pack, never a built-in fallback on the GPU (the CPU instead).
+    /// </summary>
+    ExecutionProvider = 3,
 }
 
 /// <summary>

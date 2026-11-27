@@ -580,6 +580,11 @@ public static partial class ApiParameterCatalog
         },
         new()
         {
+            Name = "acceptFreeTerms", Description = "The version of the free-plugin terms the administrator accepted (required for a free plugin that may become paid later; GET /api/v1/admin/plugins/catalog/plugins shows the terms).", MaxLength = 20,
+            Examples = [new("terms", "The terms version", Infrastructure.Plugins.FreePluginTerms.Version)],
+        },
+        new()
+        {
             Name = "pluginId", In = "path", Description = "Plugin id (id in the plugin manifest).", Examples = [new("plugin", "A plugin id", "acme.search-boost")],
         },
         new()

@@ -78,6 +78,9 @@ public sealed class AuditGuardTests(AuditGuardTests.Fixture fixture) : IClassFix
         "oauth.consent.mcp-write",
         // Usage counts of the NPU support (feature usage keys, not audit actions).
         "npu.model.removed", "npu.provider.install-failed",
+        // Usage counts of the acceleration packs and the catalog install (feature usage keys, not audit actions).
+        "execution-provider.device.auto", "execution-provider.device.built-in", "execution-provider.install.started", "execution-provider.install.succeeded",
+        "execution-provider.install.failed", "execution-provider.license.accepted", "plugin-catalog.install.ok", "plugin-catalog.install.failed",
         // Observability: the encrypted headers row, metric label names and an OAuth event prefix of the metrics.
         "observability.secret.headers", "user.name", "oauth.token-",
         // Notification kinds of the monitoring module.
