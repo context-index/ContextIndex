@@ -128,7 +128,11 @@
                 <div class="ci-stage-head">
                     <span class="ci-stage-mark ci-stage-mark-@stage.State" aria-hidden="true">@Mark(stage.State)</span>
                     <span class="ci-stage-name">
-                        <Icon Path="@StageIcon(stage.Stage)" Size="14" Class="ci-stage-icon" />
+                        @* The icon of the stage that works right now breathes (motion.css, "Stage alive"); the others are still. The wrapper is always
+                           there, so the row does not change its layout when a stage starts or ends. *@
+                        <span class="ci-stage-icon-wrap @(!Finished && stage.State == IndexStageStates.Running ? "ci-motion ci-stage-alive" : null)" data-testid="@($"stage-icon-{stage.Stage}")">
+                            <Icon Path="@StageIcon(stage.Stage)" Size="14" Class="ci-stage-icon" />
+                        </span>
                         <span class="ci-stage-label" title="@StageLabel(stage.Stage)">@StageLabel(stage.Stage)</span>
                     </span>
                     <span class="ci-stage-state ci-stage-state-@stage.State" title="@StateLabel(stage.State)" data-testid="@($"stage-state-{stage.Stage}")">@StateLabel(stage.State)</span>

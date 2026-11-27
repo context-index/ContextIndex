@@ -1,7 +1,8 @@
 @inherits AppComponentBase
 @using ContextIndex.Infrastructure.Plugins
 
-@* Upload of a plugin package (.cipkg): drag & drop or file picker, streamed to the installer with a determinate progress bar. *@
+@* Upload of a plugin package (.cipkg): drag & drop or file picker, streamed to the installer with a determinate progress bar. A free plugin
+   that may become paid is refused until the administrator confirms the free-plugin terms shown here; the same file is then sent again. *@
 <div class="ci-pkg-upload @(dragging ? "ci-pkg-upload-drag" : "") @(busy ? "ci-pkg-upload-busy" : "")" data-testid="plugin-upload">
     <div class="ci-pkg-drop">
         <span class="ci-pkg-drop-icon" aria-hidden="true"><Icon Path="@Icons.Upload" Size="22" /></span>
@@ -33,6 +34,18 @@
         {
             <Callout Tone="Tone.Error" Dense="true" data-testid="plugin-upload-error">@error</Callout>
         }
+        else if (pending is not null && ErrorFor("acceptFreeTerms") is not null)
+        {
+            <div class="ci-stack ci-stack-sm" data-testid="plugin-upload-free-terms" data-ui-id="admin.plugins.install.free-terms">
+                <Callout Tone="Tone.Info" Dense="true" Icon="@Icons.Info">@L["FreePluginTermsText"]</Callout>
+                <Checkbox @bind-Value="termsAccepted" Label="@L["FreePluginTermsAccept"]" data-testid="plugin-upload-free-terms-accept"
+                          data-ui-id="admin.plugins.install.free-terms.accept" />
+                <div>
+                    <Button Size="ControlSize.Small" Variant="ButtonVariant.Primary" Icon="@Icons.Upload" Disabled="@(!termsAccepted)" OnClick="RetryWithTermsAsync"
+                            data-testid="plugin-upload-free-terms-install" data-ui-id="admin.plugins.install.free-terms.install">@L["PluginUploadInstallAccepted", pending.Name]</Button>
+                </div>
+            </div>
+        }
     </div>
 </div>
 
@@ -48,11 +61,23 @@
     private string? fileName;
     private long lastRender;
 
+    /// <summary>The file refused for want of the free-plugin terms (sent again once they are accepted).</summary>
+    private IBrowserFile? pending;
+    private bool termsAccepted;
+
     private async Task UploadAsync(InputFileChangeEventArgs e)
+    {
+        pending = null;
+        termsAccepted = false;
+        await SendAsync(e.File, null);
+    }
+
+    private Task RetryWithTermsAsync() => pending is { } file && termsAccepted ? SendAsync(file, FreePluginTerms.Version) : Task.CompletedTask;
+
+    private async Task SendAsync(IBrowserFile file, string? acceptedTerms)
     {
         dragging = false;
         FieldErrors.Clear();
-        var file = e.File;
         var max = MaxMegabytes * 1024L * 1024;
         if (file.Size > max)
         {
@@ -77,9 +102,12 @@
                 lastRender = now;
                 _ = InvokeAsync(StateHasChanged);
             });
-            result = await QueryAdminAsync((sp, scope, ct) => sp.Get<PluginPackageInstaller>().InstallAsync(scope, counted, file.Name, allowUnverifiedOverride: false, ct));
+            result = await QueryAdminAsync((sp, scope, ct) => sp.Get<PluginPackageInstaller>().InstallAsync(scope, counted, file.Name, allowUnverifiedOverride: false, ct,
+                acceptedTerms));
         });
         busy = false;
+        // A free plugin that may become paid: keep the file and ask for the terms.
+        pending = result is null && ErrorFor("acceptFreeTerms") is not null ? file : null;
         if (result is not null)
         {
             Toast.Success(result.Outcome switch

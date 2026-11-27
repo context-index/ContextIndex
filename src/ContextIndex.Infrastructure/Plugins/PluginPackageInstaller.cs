@@ -64,13 +64,19 @@ public sealed class PluginPackageInstaller(
     PluginTrustStore trust,
     ContextIndexDbContext db,
     IAuditLog audit,
-    ILogger<PluginPackageInstaller> logger)
+    ILogger<PluginPackageInstaller> logger,
+    FreePluginTermsStore? terms = null)
 {
     public const string StagingFolder = ".staging";
     public const string TrashFolder = ".trash";
 
+    /// <param name="acceptedFreeTermsVersion">
+    /// The <see cref="FreePluginTerms.Version"/> the administrator accepted: required for a free plugin that may become paid (manifest
+    /// <c>pricing</c>); the acceptance is stored with the plugin's install record and audited.
+    /// </param>
+    /// <param name="source">upload or catalog (the install record).</param>
     public async Task<PluginInstallResult> InstallAsync(AccessScope scope, Stream upload, string? fileName, bool allowUnverifiedOverride,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken, string? acceptedFreeTermsVersion = null, string source = "upload")
     {
         PluginAccess.EnsureAdministrator(scope);
         if (!runtime.Options.Enabled)
@@ -101,7 +107,8 @@ public sealed class PluginPackageInstaller(
             await runtime.OperationGate.WaitAsync(cancellationToken);
             try
             {
-                return await InstallStagedAsync(scope, name, archivePath, extractTo, packageHash, packageSize, policy, allowUnverifiedOverride, cancellationToken);
+                return await InstallStagedAsync(scope, name, archivePath, extractTo, packageHash, packageSize, policy, allowUnverifiedOverride, acceptedFreeTermsVersion, source,
+                    cancellationToken);
             }
             finally
             {
@@ -116,7 +123,7 @@ public sealed class PluginPackageInstaller(
     }
 
     private async Task<PluginInstallResult> InstallStagedAsync(AccessScope scope, string name, string archivePath, string extractTo, string packageHash,
-        long packageSize, PluginPackagePolicy policy, bool allowUnverifiedOverride, CancellationToken cancellationToken)
+        long packageSize, PluginPackagePolicy policy, bool allowUnverifiedOverride, string? acceptedFreeTermsVersion, string source, CancellationToken cancellationToken)
     {
         PackageContents contents;
         PluginManifest manifest;
@@ -132,6 +139,12 @@ public sealed class PluginPackageInstaller(
             var host = Core.Versioning.ProductInfo.Current;
             if (PluginManifestReader.CheckCompatibility(manifest, host.Semantic, host.IsDevelopmentBuild, PluginSdk.ApiVersion) is { } incompatible)
                 throw new PluginPackageException("The plugin is not compatible with this ContextIndex: " + incompatible);
+            // A free plugin that may become paid: the administrator confirmed the terms before the install (catalog: before the download).
+            if (FreePluginTerms.Required(manifest.Pricing) && acceptedFreeTermsVersion != FreePluginTerms.Version)
+            {
+                await RejectAsync(scope, name, packageHash, FreePluginTerms.Missing(manifest.Name), cancellationToken);
+                throw ValidationException.For("acceptFreeTerms", FreePluginTerms.Missing(manifest.Name));
+            }
             CheckDeclaredFiles(manifest, contents);
             mainAssembly = FindMainAssembly(manifest, contents, extractTo);
             var lookup = await trust.LookupAsync(cancellationToken);
@@ -206,6 +219,16 @@ public sealed class PluginPackageInstaller(
         if (removed is not null) TryDeleteDirectory(removed);
 
         var warnings = new List<string>();
+        if (FreePluginTerms.Required(manifest.Pricing))
+        {
+            if (terms is not null)
+                await terms.RecordAsync(new FreePluginTermsAcceptance(pluginId, manifest.Version!, FreePluginTerms.Version, FreePluginTerms.Text, scope.DisplayName, scope.UserId,
+                    DateTimeOffset.UtcNow, source, packageHash), cancellationToken);
+            await PluginAccess.AuditAsync(audit, scope, "plugin.free-terms.accepted", $"{pluginId} {manifest.Version}", true,
+                $"Free-plugin terms version {FreePluginTerms.Version} accepted ({source}): {FreePluginTerms.Text}", cancellationToken);
+        }
+        var verdict = PluginPlatformCompatibility.Evaluate(manifest.Requirements, PluginHostPlatformProvider.Current());
+        if (!verdict.Compatible) warnings.Add("The plugin does not fit this computer: " + string.Join(" ", verdict.Reasons));
         var scan = runtime.Scan();
         var relative = pluginId + "/" + mainAssembly;
         var package = scan.Packages.FirstOrDefault(p => p.RelativePath == relative);

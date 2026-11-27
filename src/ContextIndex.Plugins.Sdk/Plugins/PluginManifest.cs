@@ -44,6 +44,13 @@ public sealed record PluginManifest
     public IReadOnlyList<PluginManifestFile> Files { get; init; } = [];
     public PluginActivation? Activation { get; init; }
     /// <summary>
+    /// Where the plugin can run (operating systems, architectures, the hardware it needs); null: anywhere. The plugin store shows every plugin
+    /// as compatible or not with this machine, with the reason (<see cref="PluginPlatformCompatibility"/>).
+    /// </summary>
+    public PluginRequirements? Requirements { get; init; }
+    /// <summary>Whether the plugin is free or paid (informational; the host never evaluates entitlements from it); null: not stated.</summary>
+    public PluginPricing? Pricing { get; init; }
+    /// <summary>
     /// Free-form metadata for future use (for example catalog or distribution information). The host ignores it; it must not carry
     /// secrets (no license keys or tokens - the host never evaluates entitlements).
     /// </summary>
@@ -171,6 +178,9 @@ public static partial class PluginManifestReader
             if (file.Sha256 is null || !Sha256Pattern().IsMatch(file.Sha256)) errors.Add("files[].sha256 must be 64 lower-case hex characters.");
         }
         if (manifest.Files.Count > 1000) errors.Add("files lists more than 1000 entries.");
+        errors.AddRange(PluginPlatformCompatibility.Validate(manifest.Requirements));
+        if (manifest.Pricing is { } pricing && !PluginPricingModels.All.Contains(pricing.Model ?? "", StringComparer.Ordinal))
+            errors.Add($"pricing.model must be one of {string.Join(", ", PluginPricingModels.All)}.");
         return errors;
     }
 

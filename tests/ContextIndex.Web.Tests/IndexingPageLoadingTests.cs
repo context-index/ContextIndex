@@ -121,6 +121,27 @@ public sealed class IndexingPageLoadingTests : IAsyncDisposable
         });
     }
 
+    /// <summary>
+    /// Leaving the page while the counts are read (the owner's 6 GB index: seconds to minutes) cancels the token the counts were requested
+    /// with, so the knowledge store stops the computation (SqliteKnowledgeStore interrupts its statement when nobody waits for it anymore)
+    /// instead of keeping the database busy for the next page; the page itself is gone at once.
+    /// </summary>
+    [Fact]
+    public async Task Leaving_the_page_while_the_counts_load_cancels_their_request()
+    {
+        var cut = context.Render<IndexingPage>();
+        await statistics.Started.WaitAsync(TestHost.Wait, Xunit.TestContext.Current.CancellationToken);
+        cut.WaitForAssertion(() => One(cut, "[data-testid=project-status-table] [data-testid=count-pending]"));
+        Assert.True(statistics.Token.CanBeCanceled);
+        Assert.False(statistics.Token.IsCancellationRequested);
+
+        var left = System.Diagnostics.Stopwatch.StartNew();
+        await context.DisposeComponentsAsync().WaitAsync(TestHost.Wait, Xunit.TestContext.Current.CancellationToken);
+        Assert.True(left.Elapsed < TimeSpan.FromSeconds(1), $"Leaving the page took {left.Elapsed}");
+        Assert.True(statistics.Token.IsCancellationRequested);
+        Assert.False(statistics.Finished.IsCompleted);
+    }
+
     [Fact]
     public void Prerendering_sends_the_skeletons_and_reads_nothing()
     {
@@ -179,8 +200,12 @@ public sealed class IndexingPageLoadingTests : IAsyncDisposable
         public Task Finished => finished.Task;
         public int Calls => Volatile.Read(ref calls);
 
-        public IReadOnlyList<ProjectKnowledgeStatistics> Get(IReadOnlyCollection<string> projectIds)
+        /// <summary>The token of the last request (cancelled when the page that asked was left).</summary>
+        public CancellationToken Token { get; private set; }
+
+        public IReadOnlyList<ProjectKnowledgeStatistics> Get(IReadOnlyCollection<string> projectIds, CancellationToken token)
         {
+            Token = token;
             Interlocked.Increment(ref calls);
             started.TrySetResult();
             release.Wait(TimeSpan.FromMinutes(2));
@@ -213,7 +238,7 @@ public sealed class IndexingPageLoadingTests : IAsyncDisposable
         {
             ArgumentNullException.ThrowIfNull(targetMethod);
             if (targetMethod.Name == nameof(IKnowledgeIndexReader.GetStatisticsAsync))
-                return Task.FromResult(statistics.Get((IReadOnlyCollection<string>)args![0]!));
+                return Task.FromResult(statistics.Get((IReadOnlyCollection<string>)args![0]!, (CancellationToken)args[1]!));
             var type = targetMethod.ReturnType;
             if (type == typeof(void)) return null;
             if (type == typeof(Task)) return Task.CompletedTask;

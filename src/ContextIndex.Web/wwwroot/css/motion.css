@@ -1,6 +1,7 @@
 /* Motion catalogue (docs/design-system.md#motion): fifteen animations, each with one fixed meaning, used only through the components
    in Components/UI (IndexScan, FrameSweep, Breathe, Orbit, SparkMorph, Assemble, ThinkingShimmer, SourcesFlyIn, Constellation,
-   StreamCaret, Skeleton, TypingIndicator, ModelWarmupMeter, LogoProgress, AuraBorder).
+   StreamCaret, Skeleton, TypingIndicator, ModelWarmupMeter, LogoProgress, AuraBorder), plus the breathing icon of the indexing stage
+   that works right now (Stage alive, in IndexProgressView).
    - Built from the real mark geometry (docs/brand: 64-unit grid; the simplified favicon geometry at 32 px and below) and the --ci-* tokens.
      The brand rule "no effects on the mark" has one exception, accepted for loading states: these animations move parts of the mark
      while something loads. The static logo (BrandMark, BrandLogo, AssistantMark) never animates.
@@ -340,3 +341,17 @@
 .ci-aura.is-active:is(.ci-rm *, .is-reduced, .is-reduced *)::before { animation: ci-aura-in .8s ease var(--ci-aura-delay, 0s) backwards; --ci-aura-a: 200deg; }
 .ci-aura.is-active:is(.ci-rm *, .is-reduced, .is-reduced *)::after { display: none; }
 @media (forced-colors: active) { .ci-aura.is-active::before, .ci-aura.is-active::after { display: none; } }
+
+/* ---------- Stage alive: the icon of the indexing stage that works right now (IndexProgressView) ----------
+   A calm breathing of the icon only: its opacity and a soft glow in its own colour rise and fall over 2.4 s. Nothing moves across the
+   screen and the size stays (no layout shift); finished, waiting and pending stages are still. Paused off-screen and in hidden tabs
+   (.ci-motion), still under reduced motion. */
+.ci-stage-alive svg { animation: ci-stage-alive 2.4s ease-in-out infinite; }
+@keyframes ci-stage-alive {
+    0%, 100% { opacity: .55; filter: drop-shadow(0 0 0 transparent); }
+    50% { opacity: 1; filter: drop-shadow(0 0 2.5px currentColor); }
+}
+.ci-stage-alive:is(.ci-rm *, .is-reduced, .is-reduced *) svg { animation: none; opacity: 1; filter: none; }
+@media (prefers-reduced-motion: reduce) {
+    .ci-stage-alive svg { animation: none; opacity: 1; filter: none; }
+}

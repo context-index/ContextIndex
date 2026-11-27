@@ -71,10 +71,18 @@
                 <div>
                     <dt>Git</dt>
                     <dd>
-                        <StatusChip Kind="@(Git.IsGitAvailable ? StatusKind.Success : StatusKind.Warning)" Label="@(Git.IsGitAvailable ? L["Available"] : L["NotAvailable"])" />
-                        @if (!Git.IsGitAvailable)
+                        @* Read with the other data, off the circuit: the first check starts "git --version" (seconds on a busy machine). *@
+                        @if (gitAvailable is not { } git)
                         {
-                            <div class="ci-help">@L["GitNotAvailableHint"]</div>
+                            <span class="ci-muted">–</span>
+                        }
+                        else
+                        {
+                            <StatusChip Kind="@(git ? StatusKind.Success : StatusKind.Warning)" Label="@(git ? L["Available"] : L["NotAvailable"])" />
+                            @if (!git)
+                            {
+                                <div class="ci-help">@L["GitNotAvailableHint"]</div>
+                            }
                         }
                     </dd>
                 </div>
@@ -125,6 +133,7 @@
     private IReadOnlyList<DiagnosticSummary> errors = [];
     private SourcePolicyReport? sourcePolicy;
     private bool? databaseOk;
+    private bool? gitAvailable;
     private string? databaseLatency;
     private bool loading;
 
@@ -174,13 +183,14 @@
                 }
                 var (items, _) = await sp.Get<IndexStatusService>().GetDiagnosticsAsync(scope, null, null, "error", 0, 25, ct);
                 var policy = await sp.Get<SourcePolicyService>().GetReportAsync(scope, ct);
-                return (Counts: loadedCounts, Ok: ok, Latency: latency, Errors: items, Policy: policy);
+                return (Counts: loadedCounts, Ok: ok, Latency: latency, Errors: items, Policy: policy, Git: Git.IsGitAvailable);
             });
             databaseOk = loaded.Ok;
             databaseLatency = loaded.Latency;
             if (loaded.Counts is not null) counts = loaded.Counts;
             errors = loaded.Errors;
             sourcePolicy = loaded.Policy;
+            gitAvailable = loaded.Git;
         });
         loading = false;
     }

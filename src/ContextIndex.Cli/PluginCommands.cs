@@ -42,7 +42,8 @@ public static class PluginCommands
                 if (!File.Exists(file)) return Fail($"'{file}' does not exist.");
                 await using var stream = File.OpenRead(file);
                 var result = await scope.ServiceProvider.GetRequiredService<PluginPackageInstaller>()
-                    .InstallAsync(Scope, stream, Path.GetFileName(file), parsed.Has("allow-unverified"), CancellationToken.None);
+                    .InstallAsync(Scope, stream, Path.GetFileName(file), parsed.Has("allow-unverified"), CancellationToken.None,
+                        parsed.Has("accept-free-terms") ? FreePluginTerms.Version : null);
                 Console.WriteLine($"{result.Outcome}: {result.PluginId} {result.Version}" + (result.PreviousVersion is null ? "" : $" (was {result.PreviousVersion})"));
                 Console.WriteLine($"Publisher: {result.Verification.State}" + (result.Verification.Publisher is null ? "" : $" '{result.Verification.Publisher}'") +
                                   (result.Verification.FormattedFingerprint is null ? "" : $", key {result.Verification.FormattedFingerprint}"));
