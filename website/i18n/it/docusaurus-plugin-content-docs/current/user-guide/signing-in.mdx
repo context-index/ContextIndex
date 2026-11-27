@@ -133,6 +133,22 @@ Il link apre <span class="ci-ui">Scegli una nuova password</span> (`/account/res
 <span class="ci-msg">Questo link non è valido, è già stato usato o è scaduto (i link valgono 30 minuti).</span> con
 <span class="ci-ui">Richiedi un nuovo link</span>.
 
+<Screenshot
+  name="sign-in/reset-password"
+  pending
+  alt="Scegli una nuova password: la nuova password due volte e il pulsante che la imposta"
+  marks={[
+    {n: 1, region: 'password'},
+    {n: 2, region: 'confirm'},
+    {n: 3, region: 'submit'},
+  ]}
+/>
+
+1. La nuova password, con la regola <span class="ci-ui" data-key="PasswordRules">Almeno 12 caratteri, di cui almeno 4 diversi.</span>
+2. La stessa password di nuovo.
+3. <span class="ci-ui" data-key="SetNewPassword">Imposta la nuova password</span>: tutte le sessioni dell'account terminano e un eventuale
+   blocco viene rimosso.
+
 ## Codici di recupero {#recovery-codes}
 
 Ogni account locale ha **10 codici di recupero**, ciascuno nel formato `xxxxx-xxxxx` e utilizzabile una sola volta. Sono l'unico modo per reimpostare una
@@ -271,6 +287,33 @@ Dove le passkey non possono funzionare, la pagina di accesso non mostra il pulsa
 
 Se un amministratore li consente, <span class="ci-ui">Inviami un link di accesso via e-mail</span> apre <span class="ci-ui">Accedi con un link</span> (`/account/sign-in-link`): inserisci il tuo <span class="ci-ui">Nome utente o indirizzo e-mail</span> e seleziona
 <span class="ci-ui">Invia il link</span>. La risposta è sempre <span class="ci-ui">Se i dati appartengono a un account con indirizzo e-mail, un link di accesso è in arrivo.</span>
+
+<Screenshot
+  name="sign-in/sign-in-link"
+  pending
+  alt="Accedi con un link: il campo nome utente o indirizzo e-mail e Invia il link"
+  marks={[
+    {n: 1, region: 'name-or-email'},
+    {n: 2, region: 'send'},
+  ]}
+/>
+
+1. <span class="ci-ui" data-key="UserNameOrEmail">Nome utente o indirizzo e-mail</span>.
+2. <span class="ci-ui" data-key="SignInLinkSend">Invia il link</span>.
+
+Il link dell'e-mail apre questa pagina nello stesso browser:
+
+<Screenshot
+  name="sign-in/sign-in-link-confirm"
+  pending
+  alt="La pagina di un link di accesso: Continua l'accesso"
+  marks={[
+    {n: 1, region: 'continue'},
+  ]}
+/>
+
+1. <span class="ci-ui" data-key="SignInLinkContinue">Continua l'accesso</span>: completa l'accesso (se è configurato un secondo fattore,
+   viene richiesto subito dopo).
 
 - Il link funziona **una sola volta**, per **15 minuti** e **solo nel browser da cui lo hai richiesto**. Un link inoltrato o aperto in un altro
   browser mostra <span class="ci-msg">Questo link di accesso è stato richiesto in un altro browser. Aprirlo nel browser in cui è stato richiesto o richiederne uno nuovo qui.</span>

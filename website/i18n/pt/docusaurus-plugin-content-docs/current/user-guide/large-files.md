@@ -3,6 +3,8 @@ title: Ficheiros grandes
 description: "Como o ContextIndex indexa ficheiros de centenas de megabytes: o tamanho máximo do ficheiro (servidor, projeto, pasta), a leitura como fluxo e a divisão em fragmentos pela estrutura, o JSON Pointer, o limite de embedding por ficheiro e a forma como os ficheiros ignorados são indicados."
 ---
 
+import Screenshot from '@site/src/components/Screenshot';
+
 # Ficheiros grandes
 
 Um projeto pode conter um manual de 200 MB, um ficheiro de provas exportado de 45 MB em JSON, código gerado ou ficheiros de dados. O
@@ -101,6 +103,21 @@ Cada ficheiro que uma execução ignorou ou indexou com um limite é um diagnós
 | <span class="ci-ui">Limite do analisador</span> | Estrutura registada em parte (entidades JSON, estrutura), ou código-fonte acima de 16 MB indexado como texto |
 | <span class="ci-ui">Limite de embedding</span> | Os fragmentos para além do limite de embedding por ficheiro ficam apenas com palavras-chave |
 | <span class="ci-ui">Ficheiro grande</span> | Lido como fluxo (informação: tamanho, fragmentos, linhas) |
+
+<Screenshot
+  name="projects/file-limits"
+  pending
+  alt="Ficheiros ignorados e limitados no separador de qualidade de um projeto: as contagens por motivo e o tamanho máximo do ficheiro de cada pasta"
+  marks={[
+    {n: 1, region: 'reasons'},
+    {n: 2, region: 'folders'},
+  ]}
+/>
+
+1. Os ficheiros da última execução contados por motivo, ou <span class="ci-ui" data-key="FileLimitsNone">Nenhum ficheiro foi ignorado nem limitado.</span>
+2. <span class="ci-ui" data-key="FileLimitsFolders">Tamanho máximo do ficheiro por pasta</span>: o limite de cada pasta e a sua origem, os
+   ficheiros que ignorou devido ao tamanho e <span class="ci-ui">Aumentar para …</span> quando um limite maior os incluiria. Por baixo, os
+   próprios ficheiros (25 por página) com a pasta, o caminho, o motivo, o tamanho e a mensagem.
 
 `contextindex projects file-limits <project> [--run <run>]` e `GET /api/v1/monitoring/projects/{projectId}/file-limits`
 (`…/indexing/runs/{runId}/file-limits`) mostram o mesmo.

@@ -3,6 +3,8 @@ title: Grosse Dateien
 description: "Wie ContextIndex Dateien von Hunderten Megabyte indiziert: die maximale Dateigrösse (Server, Projekt, Ordner), Streaming und Aufteilen nach Struktur, JSON Pointer, das Embedding-Limit pro Datei und wie übersprungene Dateien gemeldet werden."
 ---
 
+import Screenshot from '@site/src/components/Screenshot';
+
 # Grosse Dateien
 
 Ein Projekt kann ein Handbuch von 200 MB enthalten, eine exportierte Beweisdatei von 45 MB in JSON, generierten Code oder Datendateien.
@@ -100,6 +102,21 @@ Jede Datei, die ein Lauf übersprungen oder mit einem Limit indiziert hat, ist e
 | <span class="ci-ui">Analyzer-Limit</span> | Struktur teilweise erfasst (JSON-Entitäten, Gliederung), oder Quellcode über 16 MB als Text indiziert |
 | <span class="ci-ui">Embedding-Limit</span> | Chunks über dem Embedding-Limit pro Datei sind nur per Stichwort durchsuchbar |
 | <span class="ci-ui">Grosse Datei</span> | Als Stream gelesen (Information: Grösse, Chunks, Zeilen) |
+
+<Screenshot
+  name="projects/file-limits"
+  pending
+  alt="Übersprungene und begrenzte Dateien auf dem Qualitäts-Tab eines Projekts: die Anzahl je Grund und die maximale Dateigrösse jedes Ordners"
+  marks={[
+    {n: 1, region: 'reasons'},
+    {n: 2, region: 'folders'},
+  ]}
+/>
+
+1. Die Dateien des letzten Laufs, gezählt nach Grund, oder <span class="ci-ui" data-key="FileLimitsNone">Keine Datei wurde übersprungen oder begrenzt.</span>
+2. <span class="ci-ui" data-key="FileLimitsFolders">Maximale Dateigrösse pro Ordner</span>: das Limit jedes Ordners und woher es kommt, die Dateien,
+   die es wegen ihrer Grösse übersprungen hat, und <span class="ci-ui">Auf … erhöhen</span>, wenn ein grösseres Limit sie einschliessen würde.
+   Darunter die Dateien selbst (25 pro Seite) mit Ordner, Pfad, Grund, Grösse und Meldung.
 
 `contextindex projects file-limits <project> [--run <run>]` und `GET /api/v1/monitoring/projects/{projectId}/file-limits`
 (`…/indexing/runs/{runId}/file-limits`) zeigen dasselbe.

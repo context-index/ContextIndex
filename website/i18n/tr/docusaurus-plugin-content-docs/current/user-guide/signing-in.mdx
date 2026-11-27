@@ -137,6 +137,21 @@ Bağlantı, <span class="ci-ui">Yeni parola seçin</span> (`/account/reset-passw
 <span class="ci-msg">Bu bağlantı geçersiz, zaten kullanılmış veya süresi dolmuş (bağlantılar 30 dakika geçerlidir).</span> mesajı ve
 <span class="ci-ui">Yeni bağlantı iste</span> gösterilir.
 
+<Screenshot
+  name="sign-in/reset-password"
+  pending
+  alt="Yeni parola seçin: iki kez yeni parola ve onu belirleyen düğme"
+  marks={[
+    {n: 1, region: 'password'},
+    {n: 2, region: 'confirm'},
+    {n: 3, region: 'submit'},
+  ]}
+/>
+
+1. Yeni parola, şu kuralla: <span class="ci-ui" data-key="PasswordRules">En az 4 farklı karakter içeren en az 12 karakter.</span>
+2. Aynı parola yeniden.
+3. <span class="ci-ui" data-key="SetNewPassword">Yeni parolayı belirle</span>: hesabın tüm oturumları sona erer ve bir kilitlenme kaldırılır.
+
 ## Kurtarma kodları {#recovery-codes}
 
 Her yerel hesabın, her biri `xxxxx-xxxxx` biçiminde ve tek kullanımlık **10 kurtarma kodu** vardır. E-posta ve yönetici olmadan
@@ -284,6 +299,32 @@ Bir yönetici izin verdiğinde <span class="ci-ui">Bana e-postayla oturum açma 
 aç</span> (`/account/sign-in-link`) sayfasını açar: <span class="ci-ui">Kullanıcı adı veya e-posta adresi</span> alanını doldurun ve
 <span class="ci-ui">Bağlantıyı gönder</span> düğmesini seçin. Yanıt her zaman şöyledir: <span class="ci-ui">Bilgiler e-posta adresi olan bir hesaba
 aitse, oturum açma bağlantısı yolda.</span>
+
+<Screenshot
+  name="sign-in/sign-in-link"
+  pending
+  alt="Bağlantıyla oturum aç: kullanıcı adı veya e-posta adresi alanı ve Bağlantıyı gönder"
+  marks={[
+    {n: 1, region: 'name-or-email'},
+    {n: 2, region: 'send'},
+  ]}
+/>
+
+1. <span class="ci-ui" data-key="UserNameOrEmail">Kullanıcı adı veya e-posta adresi</span>.
+2. <span class="ci-ui" data-key="SignInLinkSend">Bağlantıyı gönder</span>.
+
+E-postadaki bağlantı bu sayfayı aynı tarayıcıda açar:
+
+<Screenshot
+  name="sign-in/sign-in-link-confirm"
+  pending
+  alt="Bir oturum açma bağlantısının sayfası: Oturum açmaya devam et"
+  marks={[
+    {n: 1, region: 'continue'},
+  ]}
+/>
+
+1. <span class="ci-ui" data-key="SignInLinkContinue">Oturum açmaya devam et</span>: oturumunuzu açar (ayarlanmış bir ikinci faktör varsa ardından o sorulur).
 
 - Bağlantı **bir kez**, **15 dakika** boyunca ve **yalnızca istendiği tarayıcıda** çalışır. Başkasına iletilen veya başka bir
   tarayıcıda açılan bağlantıda şu mesaj gösterilir: <span class="ci-msg">Bu oturum açma bağlantısı başka bir tarayıcıda istendi. Bağlantıyı istediğiniz tarayıcıda açın

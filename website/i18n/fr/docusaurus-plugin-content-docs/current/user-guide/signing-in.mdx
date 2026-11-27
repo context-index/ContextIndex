@@ -137,6 +137,22 @@ Le lien ouvre <span class="ci-ui">Choisir un nouveau mot de passe</span> (`/acco
 <span class="ci-msg">Ce lien n'est pas valide, a déjà été utilisé ou a expiré (les liens sont valables 30 minutes).</span> avec
 <span class="ci-ui">Demander un nouveau lien</span>.
 
+<Screenshot
+  name="sign-in/reset-password"
+  pending
+  alt="Choisir un nouveau mot de passe : le nouveau mot de passe deux fois et le bouton qui le définit"
+  marks={[
+    {n: 1, region: 'password'},
+    {n: 2, region: 'confirm'},
+    {n: 3, region: 'submit'},
+  ]}
+/>
+
+1. Le nouveau mot de passe, avec la règle <span class="ci-ui" data-key="PasswordRules">Au moins 12 caractères, dont au moins 4 caractères différents.</span>
+2. Le même mot de passe une seconde fois.
+3. <span class="ci-ui" data-key="SetNewPassword">Définir le nouveau mot de passe</span> : toutes les sessions du compte se terminent et un
+   verrouillage est levé.
+
 ## Codes de récupération {#recovery-codes}
 
 Chaque compte local dispose de **10 codes de récupération**, chacun au format `xxxxx-xxxxx` et utilisable une seule fois. Ils constituent le seul moyen de réinitialiser un
@@ -284,6 +300,33 @@ Lorsqu'un administrateur les autorise, <span class="ci-ui">M'envoyer un lien de 
 lien</span> (`/account/sign-in-link`) : saisissez votre <span class="ci-ui">Nom d'utilisateur ou adresse e-mail</span> et sélectionnez
 <span class="ci-ui">Envoyer le lien</span>. La réponse est toujours <span class="ci-ui">Si ces informations correspondent à un compte doté d'une adresse e-mail,
 un lien de connexion est en route.</span>
+
+<Screenshot
+  name="sign-in/sign-in-link"
+  pending
+  alt="Se connecter avec un lien : le champ du nom d'utilisateur ou de l'adresse e-mail et Envoyer le lien"
+  marks={[
+    {n: 1, region: 'name-or-email'},
+    {n: 2, region: 'send'},
+  ]}
+/>
+
+1. <span class="ci-ui" data-key="UserNameOrEmail">Nom d'utilisateur ou adresse e-mail</span>.
+2. <span class="ci-ui" data-key="SignInLinkSend">Envoyer le lien</span>.
+
+Le lien de l'e-mail ouvre cette page dans le même navigateur :
+
+<Screenshot
+  name="sign-in/sign-in-link-confirm"
+  pending
+  alt="La page d'un lien de connexion : Poursuivre la connexion"
+  marks={[
+    {n: 1, region: 'continue'},
+  ]}
+/>
+
+1. <span class="ci-ui" data-key="SignInLinkContinue">Poursuivre la connexion</span> : vous connecte (un second facteur configuré est demandé
+   ensuite).
 
 - Le lien fonctionne **une seule fois**, pendant **15 minutes**, et **uniquement dans le navigateur qui l'a demandé**. Un lien transféré ou ouvert dans un autre
   navigateur affiche <span class="ci-msg">Ce lien de connexion a été demandé dans un autre navigateur. Ouvrez-le dans le navigateur où vous l'avez demandé,
