@@ -74,12 +74,13 @@ public sealed record PluginRuntimeEvent(string Action, string Target, bool Succe
 /// activated and deactivated by a restart. No plugin code runs unless the plugin package is approved (by configuration or
 /// in the database) and unchanged since the approval.
 /// </summary>
-public sealed partial class PluginRuntime : IPluginAnalyzerSource
+public sealed partial class PluginRuntime : IPluginAnalyzerSource, IDisposable
 {
     private readonly Lock sync = new();
     private readonly Dictionary<string, Entry> entries = new(StringComparer.Ordinal);
     private readonly ConcurrentQueue<PluginRuntimeEvent> pendingEvents = new();
     private ILogger logger;
+    private readonly ForwardingLogger forwardingLogger;
     private volatile PluginAnalyzerSet current = PluginAnalyzerSet.Empty;
     private volatile IReadOnlyList<PluginPlacementContribution> placements = [];
     private volatile IReadOnlyList<PluginEmbeddingPlacementContribution> embeddingPlacements = [];
@@ -118,6 +119,7 @@ public sealed partial class PluginRuntime : IPluginAnalyzerSource
         PluginsDirectory = Path.GetFullPath(pluginsDirectory);
         NativeCacheDirectory = nativeCacheDirectory;
         this.logger = logger;
+        forwardingLogger = new ForwardingLogger(this);
         ConfigurationApprovals = new HashSet<string>(options.ApprovedSha256.Select(h => h.Trim().ToLowerInvariant()).Where(h => h.Length > 0), StringComparer.Ordinal);
     }
 
@@ -274,7 +276,7 @@ public sealed partial class PluginRuntime : IPluginAnalyzerSource
             LoadedPlugin loaded;
             try
             {
-                loaded = PluginLoader.Load(package, PluginsDirectory, approvedDependencyHashes, NativeCacheDirectory, new ForwardingLogger(this),
+                loaded = PluginLoader.Load(package, PluginsDirectory, approvedDependencyHashes, NativeCacheDirectory, forwardingLogger,
                     TimeSpan.FromSeconds(Math.Clamp(Options.RegistrationTimeoutSeconds, 1, 600)),
                     new PluginHostServices(this, package.Manifest?.Id ?? package.ExpectedPluginId, package.Sha256));
             }
@@ -567,13 +569,31 @@ public sealed partial class PluginRuntime : IPluginAnalyzerSource
         $"The plugin contributes {string.Join(", ", entry.Contributions.Where(c => c.StartsWith("source-connector:", StringComparison.Ordinal) || c.StartsWith("embedding-provider:", StringComparison.Ordinal)))}, " +
         "which are registered when ContextIndex starts. Restart ContextIndex to activate it.";
 
-    /// <summary>Load contexts log lazily (dependency resolution): always forward to the current logger.</summary>
+    /// <summary>
+    /// Disposed with the host's container: the runtime lets go of the host. The load contexts of loaded plugins stay loaded (their code may
+    /// still be referenced) and keep their logger, which then no longer leads to this runtime, its services and the stopped host (each host
+    /// of the integration tests stayed reachable through them).
+    /// </summary>
+    public void Dispose()
+    {
+        forwardingLogger.Detach();
+        services = null;
+        logger = Microsoft.Extensions.Logging.Abstractions.NullLogger.Instance;
+    }
+
+    /// <summary>Load contexts log lazily (dependency resolution): always forward to the current logger (none once the runtime is disposed).</summary>
     private sealed class ForwardingLogger(PluginRuntime runtime) : ILogger
     {
-        public IDisposable? BeginScope<TState>(TState state) where TState : notnull => runtime.logger.BeginScope(state);
-        public bool IsEnabled(LogLevel logLevel) => runtime.logger.IsEnabled(logLevel);
+        private volatile PluginRuntime? runtime = runtime;
+
+        private ILogger Current => runtime?.logger ?? Microsoft.Extensions.Logging.Abstractions.NullLogger.Instance;
+
+        public void Detach() => runtime = null;
+
+        public IDisposable? BeginScope<TState>(TState state) where TState : notnull => Current.BeginScope(state);
+        public bool IsEnabled(LogLevel logLevel) => Current.IsEnabled(logLevel);
         public void Log<TState>(LogLevel logLevel, EventId eventId, TState state, Exception? exception, Func<TState, Exception?, string> formatter) =>
-            runtime.logger.Log(logLevel, eventId, state, exception, formatter);
+            Current.Log(logLevel, eventId, state, exception, formatter);
     }
 
     private static PluginRuntimeInfo Describe(Entry e) => new(

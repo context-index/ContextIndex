@@ -17,6 +17,15 @@ public sealed class IgnoreMatcher
     private readonly List<string> errors = [];
     private static readonly TimeSpan MatchTimeout = TimeSpan.FromSeconds(1);
 
+    /// <summary>
+    /// Compiled patterns shared by all matchers of the process (a regular expression is immutable and safe to use from several threads):
+    /// a matcher is built per folder for every indexing run, watcher and file check, mostly from the same global exclusions, and building a
+    /// non-backtracking expression costs time and memory each time. Cleared when it grows past <see cref="MaxCachedPatterns"/> (patterns
+    /// are administrator input and may change).
+    /// </summary>
+    private static readonly System.Collections.Concurrent.ConcurrentDictionary<(string Pattern, RegexOptions Options), Regex> Compiled = new();
+    private const int MaxCachedPatterns = 4096;
+
     public IgnoreMatcher(bool ignoreCase = false) => this.ignoreCase = ignoreCase;
 
     public int Count => rules.Count;
@@ -156,7 +165,15 @@ public sealed class IgnoreMatcher
         regex.Append("$");
         if (line.Length > 1000) throw new ArgumentException("The pattern is too long.");
         var options = RegexOptions.CultureInvariant | RegexOptions.NonBacktracking | (ignoreCase ? RegexOptions.IgnoreCase : RegexOptions.None);
-        return new Rule(new Regex(regex.ToString(), options, MatchTimeout), negated, directoryOnly, baseDirectory);
+        return new Rule(Compile(regex.ToString(), options), negated, directoryOnly, baseDirectory);
+    }
+
+    /// <summary>The shared compiled expression; an invalid one throws <see cref="ArgumentException"/> and is not cached.</summary>
+    private static Regex Compile(string pattern, RegexOptions options)
+    {
+        if (Compiled.TryGetValue((pattern, options), out var cached)) return cached;
+        if (Compiled.Count >= MaxCachedPatterns) Compiled.Clear();
+        return Compiled.GetOrAdd((pattern, options), static key => new Regex(key.Pattern, key.Options, MatchTimeout));
     }
 
     private sealed record Rule(Regex Regex, bool Negated, bool DirectoryOnly, string BaseDirectory);

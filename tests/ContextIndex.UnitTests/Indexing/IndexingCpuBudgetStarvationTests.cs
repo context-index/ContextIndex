@@ -94,4 +94,44 @@ public sealed class IndexingCpuBudgetStarvationTests : IDisposable
         Assert.True(await blocked);
         Assert.Equal(4, finished.Length);
     }
+
+    private static readonly AsyncLocal<object?> CallerState = new();
+
+    [Fact]
+    public async Task An_idle_dedicated_thread_keeps_neither_the_execution_context_of_the_call_that_started_it_nor_its_last_work()
+    {
+        // A thread that waits for the next call must not keep what the caller's asynchronous locals held (in the integration tests: the test,
+        // its factory and the whole stopped host) or the closure of the work it ran last.
+        var (state, work) = await RunWithCallerStateAsync();
+        for (var attempt = 0; attempt < 20 && (state.IsAlive || work.IsAlive); attempt++)
+        {
+            GC.Collect();
+            GC.WaitForPendingFinalizers();
+            await Task.Delay(50, Ct);
+        }
+        Assert.True(IndexingCpuBudget.DedicatedThreadCount >= 1);
+        Assert.False(state.IsAlive, "The caller's asynchronous local is still reachable from the idle dedicated thread.");
+        Assert.False(work.IsAlive, "The last work item is still reachable from the idle dedicated thread.");
+    }
+
+    [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
+    private static async Task<(WeakReference State, WeakReference Work)> RunWithCallerStateAsync()
+    {
+        var state = new object();
+        CallerState.Value = state;
+        var payload = new object();
+        // More concurrent calls than idle threads: at least one thread is started by this caller. Each item still sees the caller's context.
+        using var release = new ManualResetEventSlim();
+        var calls = Enumerable.Range(0, IndexingCpuBudget.DedicatedThreadCount + 2).Select(_ => IndexingCpuBudget.RunDedicatedAsync(() =>
+        {
+            release.Wait(TimeSpan.FromSeconds(30));
+            GC.KeepAlive(payload);
+            return CallerState.Value;
+        }, "ContextIndex test work", Ct)).ToArray();
+        release.Set();
+        Assert.All(await Task.WhenAll(calls), seen => Assert.Same(state, seen));
+        await Task.Delay(20, Ct); // the threads have gone back to waiting for the next call
+        CallerState.Value = null;
+        return (new WeakReference(state), new WeakReference(payload));
+    }
 }

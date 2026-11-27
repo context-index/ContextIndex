@@ -61,13 +61,15 @@ public static class ExtensionPointServices
 public sealed class ExtensionHooksService(ExecutionProviderHost executionProviders, BrandingService branding, ExtensionPointHost host,
     VectorSearchDispatcher vectorSearch, IServiceProvider services) : IHostedService
 {
+    private Func<EmailBrandOverride?>? emailBranding;
+
     public Task StartAsync(CancellationToken cancellationToken)
     {
         OnnxExecutionProviderHook.Configure = executionProviders.ConfigureEmbeddingSession;
         OnnxExecutionProviderHook.Failed = executionProviders.ReportSessionFailure;
         PluginHostPlatformProvider.Use(services);
         ChatNativeBackendHook.Selector = executionProviders.SelectChatBackend;
-        EmailLayout.Branding = () => branding.Current is { IsCustom: true } brand
+        EmailLayout.Branding = emailBranding = () => branding.Current is { IsCustom: true } brand
             ? new EmailBrandOverride(brand.EmailSenderName ?? brand.ProductName, brand.EmailLogoPng, brand.EmailAccent)
             : null;
         host.SelectionChanged += OnSelectionChanged;
@@ -77,10 +79,13 @@ public sealed class ExtensionHooksService(ExecutionProviderHost executionProvide
     public Task StopAsync(CancellationToken cancellationToken)
     {
         host.SelectionChanged -= OnSelectionChanged;
-        // Only clear the hooks this host set (tests run several hosts in one process).
+        // Only clear the hooks this host set (tests run several hosts in one process). A hook left set would keep the stopped host's
+        // services reachable for the rest of the process.
         if (OnnxExecutionProviderHook.Configure?.Target == executionProviders) OnnxExecutionProviderHook.Configure = null;
         if (OnnxExecutionProviderHook.Failed?.Target == executionProviders) OnnxExecutionProviderHook.Failed = null;
         if (ChatNativeBackendHook.Selector?.Target == executionProviders) ChatNativeBackendHook.Selector = null;
+        PluginHostPlatformProvider.Release(services);
+        if (emailBranding is not null && ReferenceEquals(EmailLayout.Branding, emailBranding)) EmailLayout.Branding = null;
         return Task.CompletedTask;
     }
 
