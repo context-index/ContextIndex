@@ -1017,11 +1017,12 @@ public sealed class ChatService(
                     ChatModelNoRoomException noRoom => (noRoom.Message, "model-no-room"),
                     ChatModelLoadFailedException loadFailed => (loadFailed.Message, "model-load-failed"),
                     ChatModelEjectedException ejected => (ejected.Message, "model-ejected"),
+                    ChatModelLoadCancelledException cancelled => (cancelled.Message, "model-load-cancelled"),
                     _ => (SafeErrors.MessageFor(failure), "failed"),
                 };
                 // The runtime logged load failures, refusals and ejects already (application log, audit, the model's event log).
                 if (failure is not (ChatBusyException or ChatTimeoutException or ChatModelUnavailableException or ChatModelNotLoadedException or ChatModelNoRoomException
-                    or ChatModelLoadFailedException or ChatModelEjectedException))
+                    or ChatModelLoadFailedException or ChatModelEjectedException or ChatModelLoadCancelledException))
                     logger.LogError(failure, "Generation for conversation {Conversation} with {Model} failed", conversationId, modelText);
             }
             // A model that cannot answer now: offer the models the user can switch to.

@@ -274,6 +274,7 @@
     <TabPanel Key="@HardwareTab" Title="@L["EmbeddingTabHardware"]" Icon="@Icons.Chip">
         <EmbeddingHardwarePanel Overview="hardware" Speeds="speeds" Error="@hardwareError" Refreshing="hardwareRefreshing" Busy="hardwareBusy" LoadResults="hardwareLoads"
                                 OnDefaultChange="DefaultDeviceChangedAsync" OnProfileChange="ProfileDeviceChangedAsync" OnLoad="LoadNowAsync" OnUnload="UnloadAsync"
+                                OnCancelLoad="CancelLoadAsync" LoadingNow="hardwareLoadingNow" CancellingLoads="hardwareCancelling"
                                 OnIdleUnloadChange="IdleUnloadChangedAsync" OnConsistencyChange="ConsistencyChangedAsync" OnSessionsChange="SessionsChangedAsync"
                                 OnPlacementChange="PlacementChangedAsync" OnSwitchSpace="SwitchVectorSpaceAsync"
                                 OnVectorChecksChange="VectorChecksChangedAsync" OnDecide="DecideVectorSpaceAsync" OnCheckSpace="CheckVectorSpaceAsync"
@@ -771,6 +772,9 @@
     private string? hardwareError;
     private bool hardwareRefreshing;
     private readonly HashSet<string> hardwareBusy = new(StringComparer.Ordinal);
+    /// <summary>Profiles whose "Load now" runs, and those whose load cancel was asked for here.</summary>
+    private readonly HashSet<string> hardwareLoadingNow = new(StringComparer.Ordinal);
+    private readonly HashSet<string> hardwareCancelling = new(StringComparer.Ordinal);
     private readonly Dictionary<string, (bool Ok, string Message)> hardwareLoads = new(StringComparer.Ordinal);
 
     private async Task LoadHardwareAsync(bool refresh)
@@ -964,6 +968,7 @@
     private async Task LoadNowAsync(string profileId)
     {
         hardwareBusy.Add(profileId);
+        hardwareLoadingNow.Add(profileId);
         hardwareLoads.Remove(profileId);
         (bool Ok, string Message) outcome;
         try
@@ -980,11 +985,17 @@
                 outcome = (true, (await provider.CheckAvailabilityAsync(timeout.Token)).Message);
             }
         }
+        catch (ContextIndex.Core.Indexing.EmbeddingLoadCancelledException)
+        {
+            // Cancelled on this page or elsewhere: not a failure (the cancel is audited by the service).
+            outcome = (true, L["EmbHwLoadCancelled", profiles.FirstOrDefault(p => p.Id == profileId)?.DisplayName ?? profileId].Value);
+        }
         catch (Exception ex) when (ex is not OperationCanceledException || !Aborted.IsCancellationRequested)
         {
             outcome = (false, ex.Message);
         }
         hardwareLoads[profileId] = outcome;
+        hardwareLoadingNow.Remove(profileId);
         hardwareBusy.Remove(profileId);
         await TryAsync(() => ExecuteAdminAsync((sp, scope, ct) => sp.Get<IAuditLog>().WriteAsync(new AuditEvent
         {
@@ -998,6 +1009,31 @@
     /// and the next use loads it again. From the Hardware tab's row menu and the catalog card's live line.
     /// </summary>
     private async Task UnloadAsync(string profileId)
+    {
+        await UnloadCoreAsync(profileId);
+    }
+
+    /// <summary>
+    /// Cancels a profile's load in progress (audited by the service, embedding-profile.model-load-cancelled): the calls waiting for it stop at
+    /// once, and its sessions are released as soon as ONNX Runtime returns; the next use loads the model again.
+    /// </summary>
+    private async Task CancelLoadAsync(string profileId)
+    {
+        if (!hardwareCancelling.Add(profileId)) return;
+        EmbeddingCancelLoadResult? result = null;
+        await TryAsync(async () => result = await QueryAdminAsync((sp, scope, ct) => sp.Get<EmbeddingHardwareService>().CancelLoadAsync(scope, profileId, ct)));
+        hardwareCancelling.Remove(profileId);
+        if (result is not null)
+        {
+            var name = profiles.FirstOrDefault(p => p.Id == profileId)?.DisplayName ?? profileId;
+            var message = !result.Cancelled ? L["EmbHwLoadCancelNothing", name].Value : L["EmbHwLoadCancelled", name].Value;
+            hardwareLoads[profileId] = (true, message);
+            Toast.Success(message);
+        }
+        await LoadHardwareAsync(refresh: false);
+    }
+
+    private async Task UnloadCoreAsync(string profileId)
     {
         hardwareBusy.Add(profileId);
         hardwareLoads.Remove(profileId);

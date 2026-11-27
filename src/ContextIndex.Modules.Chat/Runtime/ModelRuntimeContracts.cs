@@ -137,6 +137,8 @@ public static class ModelRuntimeEventKinds
     /// <summary>Loaded again (an administrator's reload, or settings that need a new load).</summary>
     public const string Reloaded = "reloaded";
     public const string LoadFailed = "load-failed";
+    /// <summary>An administrator cancelled the load in progress: it stopped, the memory it took is released and the model is not loaded.</summary>
+    public const string LoadCancelled = "load-cancelled";
     /// <summary>An administrator asked to unload; it waits for the running answers.</summary>
     public const string EjectRequested = "eject-requested";
     public const string Ejected = "ejected";
@@ -159,7 +161,7 @@ public static class ModelRuntimeEventKinds
     public const string GpuShared = "gpu-shared";
 
     public static readonly IReadOnlyList<string> All =
-        [Loaded, AutoLoaded, Reloaded, LoadFailed, EjectRequested, Ejected, EjectedForced, UnloadedIdle, UnloadedSchedule, UnloadedForRoom, Refused, PlacementFallback, DevicePinFallback,
+        [Loaded, AutoLoaded, Reloaded, LoadFailed, LoadCancelled, EjectRequested, Ejected, EjectedForced, UnloadedIdle, UnloadedSchedule, UnloadedForRoom, Refused, PlacementFallback, DevicePinFallback,
             GpuShared];
 
     /// <summary>The <see cref="ModelRuntimeEvent.Reason"/> of a refusal because the model does not fit (memory budget).</summary>
@@ -272,6 +274,8 @@ public sealed record ModelRuntimeStatus
     public DateTimeOffset? UnloadAt { get; init; }
     /// <summary>An administrator asked to unload it: it unloads when its running answers are done.</summary>
     public bool EjectPending { get; init; }
+    /// <summary>An administrator cancelled the load in progress: it stops now (the bar stays until the memory is released).</summary>
+    public bool LoadCancelling { get; init; }
     /// <summary>It was loaded with other settings (context, GPU, parallel chats): it is loaded again when it is next idle and used.</summary>
     public bool ReloadPending { get; init; }
     public bool IsDefault { get; init; }
@@ -396,6 +400,14 @@ public sealed record ChatModelAlternative
 /// <param name="Waiting">Running answers it waits for (0 when unloaded or stopped).</param>
 public sealed record EjectResult(bool Unloaded, int Waiting);
 
+/// <summary>What cancelling a load did (<c>POST /api/v1/admin/chat/runtime/cancel-load</c>).</summary>
+/// <param name="Model">The model reference.</param>
+/// <param name="Stopped">The load has stopped: the memory it took is released and the model is not loaded (false: it is still stopping).</param>
+/// <param name="StopMilliseconds">From the cancel to the end of the load (null while it is still stopping).</param>
+/// <param name="Phase">The load's phase when it was cancelled (<see cref="ModelLoadPhases"/>).</param>
+/// <param name="Percent">The load's share done when it was cancelled.</param>
+public sealed record CancelLoadResult(string Model, bool Stopped, int? StopMilliseconds, string? Phase, int? Percent);
+
 /// <summary>Callbacks of a generation while it waits.</summary>
 /// <param name="Queued">Called with the position in the model's queue when the question has to wait.</param>
 /// <param name="Loading">Called when the model is loaded for this question.</param>
@@ -441,6 +453,9 @@ public sealed class ChatModelNoRoomException(string message) : InvalidOperationE
 
 /// <summary>Loading the model failed (the reason is in the message).</summary>
 public sealed class ChatModelLoadFailedException(string message, Exception? inner = null) : InvalidOperationException(message, inner);
+
+/// <summary>An administrator cancelled loading the model (the question that needed it is not answered).</summary>
+public sealed class ChatModelLoadCancelledException(string message) : InvalidOperationException(message);
 
 /// <summary>An administrator unloaded the model during the answer ("Eject now").</summary>
 public sealed class ChatModelEjectedException(string message) : InvalidOperationException(message);

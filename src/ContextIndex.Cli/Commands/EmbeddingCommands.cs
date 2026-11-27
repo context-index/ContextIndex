@@ -155,6 +155,9 @@ public static class EmbeddingCommands
             Details: "An option that is not given keeps its current value.");
         yield return Api.Send("embedding hardware load", "<profile>", "Load a profile's model now (a test embedding) and show where it runs.",
             "POST /api/v1/admin/embedding-profiles/{id}/test", ["embedding-profile.tested"], c => $"api/v1/admin/embedding-profiles/{E(c.Argument(0, "profile id"))}/test");
+        yield return Api.Send("embedding hardware cancel-load", "<profile>", "Cancel the load of a profile's model in progress (it stays not loaded until its next use).",
+            "POST /api/v1/admin/embedding-hardware/profiles/{id}/cancel-load", ["embedding-profile.model-load-cancelled"],
+            c => $"api/v1/admin/embedding-hardware/profiles/{E(c.Argument(0, "profile id"))}/cancel-load");
         yield return Api.Send("embedding hardware unload", "<profile>", "Unload a profile's model and free its memory (loaded again at the next use).",
             "POST /api/v1/admin/embedding-hardware/profiles/{id}/unload", ["embedding-profile.model-unloaded"],
             c => $"api/v1/admin/embedding-hardware/profiles/{E(c.Argument(0, "profile id"))}/unload");

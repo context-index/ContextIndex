@@ -30,6 +30,7 @@ Come leggere questa pagina e gli esempi `curl`: [Riferimento API](../reference).
 | [`POST /api/v1/admin/chat/runtime/load`](#post-admin-chat-runtime-load) | Caricare un modello in memoria prima della prima domanda, accanto ai modelli già caricati (entro il numero di modelli caricati e il budget di memoria; i modelli inattivi possono essere rimossi dalla memoria per fare spazio). Registrato nell'audit. | Amministratore |
 | [`POST /api/v1/admin/chat/runtime/reload`](#post-admin-chat-runtime-reload) | Ricaricare un modello (nuove impostazioni, un nuovo piano GPU); rifiutato con 409 mentre genera. Registrato nell'audit. | Amministratore |
 | [`POST /api/v1/admin/chat/runtime/eject`](#post-admin-chat-runtime-eject) | Rimuovere un modello dalla memoria. Attende le risposte in corso del modello (le nuove domande attendono e lo ricaricano quando il caricamento automatico lo consente); force=true le interrompe subito con un messaggio chiaro. Registrato nell'audit. | Amministratore |
+| [`POST /api/v1/admin/chat/runtime/cancel-load`](#post-admin-chat-runtime-cancel-load) | Cancel a model's load in progress (also one waiting for room or for another load): llama.cpp stops loading within a moment, the memory it took is released and the model is left not loaded; questions that waited for it end with model-load-cancelled. Waits up to 15 s for the load to stop (stopped, stopMilliseconds). 409 when the model is not loading. Audited. | Amministratore |
 | [`POST /api/v1/admin/chat/runtime/unload`](#post-admin-chat-runtime-unload) | Rimuovere dalla memoria tutti i modelli caricati (ciascuno attende le proprie risposte in corso). | Amministratore |
 | [`GET /api/v1/admin/chat/huggingface/search`](#get-admin-chat-huggingface-search) | Cercare su Hugging Face repository GGUF (una richiesta HTTPS in uscita). | Amministratore |
 | [`GET /api/v1/admin/chat/huggingface/models`](#get-admin-chat-huggingface-models) | Cercare su Hugging Face modelli GGUF con filtri: parametri (miliardi), quantizzazione, dimensione del file, compatibilità con la memoria di questa macchina, licenza permissiva, lingua, task chat/instruct; ordinamento per download, apprezzamenti, aggiornamento o tendenza (una richiesta HTTPS in uscita). | Amministratore |
@@ -753,6 +754,59 @@ curl -X POST \
   "http://127.0.0.1:5184/api/v1/admin/chat/runtime/eject"
 ```
 
+## `POST /api/v1/admin/chat/runtime/cancel-load` {#post-admin-chat-runtime-cancel-load}
+
+Cancel a model's load in progress (also one waiting for room or for another load): llama.cpp stops loading within a moment, the memory it took is released and the model is left not loaded; questions that waited for it end with model-load-cancelled. Waits up to 15 s for the load to stop (stopped, stopMilliseconds). 409 when the model is not loading. Audited.
+
+| | |
+|---|---|
+| Accesso | Amministratore: il ruolo di amministratore (sessione del browser, oppure una chiave API di un amministratore con l'ambito `admin`). |
+| Autenticazione | Chiave API in `X-Api-Key`; `Authorization: Bearer` con una chiave API (`cix_…`) o un token di accesso OAuth (ambito `contextindex.read`); sessione del browser (cookie `ContextIndex.Auth`); Le chiavi API richiedono l'ambito `admin`; i token di accesso OAuth ricevono `403` |
+| Intestazione CSRF | `X-Requested-With: ContextIndex` con la sessione del browser ([perché](../authentication#the-csrf-header)) |
+| Limite di frequenza | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
+
+**Parametri**
+
+| Nome | Posizione | Tipo | Obbligatorio | Valore predefinito | Descrizione |
+|---|---|---|---|---|---|
+| `X-Requested-With` | intestazione | stringa, uno dei valori `ContextIndex` | sì | `ContextIndex` | Protezione CSRF della sessione del browser: le richieste che modificano lo stato devono inviare esattamente questo header con questo valore (precompilato qui). |
+
+**Corpo della richiesta** (obbligatorio)
+
+| Tipo di contenuto | Schema |
+|---|---|
+| `application/json` | [`LoadModelRequest`](#schema-loadmodelrequest) |
+
+Esempio (Caricare un modello):
+
+```json
+{
+  "model": "qwen2.5-7b-instruct-q4_k_m"
+}
+```
+
+**Risposte**
+
+| Stato | Significato | Corpo |
+|---|---|---|
+| `200` | OK | `application/json`: [`CancelLoadResult`](#schema-cancelloadresult) |
+| `400` | Richiesta non valida | `application/problem+json`: [dettagli del problema](../errors#the-format) |
+| `401` | Non autorizzato | `application/problem+json`: [dettagli del problema](../errors#the-format) |
+| `403` | Accesso negato | `application/problem+json`: [dettagli del problema](../errors#the-format) |
+| `404` | Non trovato | `application/problem+json`: [dettagli del problema](../errors#the-format) |
+| `429` | Troppe richieste | `application/problem+json`: [dettagli del problema](../errors#the-format) |
+
+**Esempio**
+
+```bash
+curl -X POST \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  -H "X-Requested-With: ContextIndex" \
+  -H "Content-Type: application/json" \
+  -d '{"model":"qwen2.5-7b-instruct-q4_k_m"}' \
+  "http://127.0.0.1:5184/api/v1/admin/chat/runtime/cancel-load"
+```
+
 ## `POST /api/v1/admin/chat/runtime/unload` {#post-admin-chat-runtime-unload}
 
 Rimuovere dalla memoria tutti i modelli caricati (ciascuno attende le proprie risposte in corso).
@@ -1246,6 +1300,16 @@ Gli oggetti JSON delle richieste e delle risposte di questa pagina. I nomi delle
 | `lastTokensPerSecond` | numero (double), ammette null | no |  |
 | `lastLoadMs` | intero (int32), ammette null | no |  |
 | `acceleration` | [`AccelerationStatus`](#schema-accelerationstatus), ammette null | no |  |
+
+### `CancelLoadResult` {#schema-cancelloadresult}
+
+| Proprietà | Tipo | Obbligatorio | Descrizione |
+|---|---|---|---|
+| `model` | stringa | sì |  |
+| `stopped` | booleano | sì |  |
+| `stopMilliseconds` | intero (int32), ammette null | sì |  |
+| `phase` | stringa, ammette null | sì |  |
+| `percent` | intero (int32), ammette null | sì |  |
 
 ### `ChatCatalogEntryView` {#schema-chatcatalogentryview}
 
@@ -1899,6 +1963,7 @@ Tipo: uno dei valori `Other`, `Integrated`, `Discrete`, `Virtual`, `Cpu`.
 | `ownIdleUnload` | booleano | no |  |
 | `unloadAt` | stringa (date-time), ammette null | no |  |
 | `ejectPending` | booleano | no |  |
+| `loadCancelling` | booleano | no |  |
 | `reloadPending` | booleano | no |  |
 | `isDefault` | booleano | no |  |
 | `lastError` | stringa, ammette null | no |  |

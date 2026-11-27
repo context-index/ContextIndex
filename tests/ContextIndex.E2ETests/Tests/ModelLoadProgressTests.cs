@@ -166,6 +166,48 @@ public sealed partial class ModelLoadProgressTests(ModelRuntimeServerFixture fix
         }
     }
 
+    [Fact]
+    public async Task An_administrator_cancels_a_slow_load_on_the_card_and_the_waiting_question_says_so()
+    {
+        await ResetAsync();
+        Fixture.Backend.LoadDuration = TimeSpan.FromSeconds(40);
+        Fixture.Backend.ReportProgress = true;
+        try
+        {
+            var admin = await OpenAsync("/admin/ai-models");
+            await GotoAsync("/chat");
+            await ChooseModelAsync(FakeResidentChatBackend.Alpha);
+            await AskAsync(Page, "hello");
+
+            // The loading card offers Cancel loading instead of Eject.
+            var card = Card(admin, FakeResidentChatBackend.Alpha);
+            await Expect(card).ToHaveAttributeAsync("data-state", "loading", new() { Timeout = 20_000 });
+            var cancel = card.GetByTestId("runtime-cancel-load");
+            await Expect(cancel).ToHaveTextAsync("Cancel loading");
+            await Expect(cancel).ToHaveAttributeAsync("data-ui-id", "admin.ai-models.loaded-card.cancel-load");
+            await Expect(card.GetByTestId("runtime-eject")).ToHaveCountAsync(0);
+            await EventuallyAsync(() => PercentAsync(card.GetByTestId("runtime-load-progress")), p => p >= 5, "the load moves");
+            var watch = System.Diagnostics.Stopwatch.StartNew();
+            await cancel.ClickAsync();
+
+            // Stopped within a moment: not loaded, the event, the toast; the waiting question says why it has no answer.
+            await Expect(card).ToHaveAttributeAsync("data-state", "not-loaded", new() { Timeout = 10_000 });
+            Assert.True(watch.Elapsed < TimeSpan.FromSeconds(10), $"the cancel took {watch.Elapsed}");
+            await Expect(card.GetByTestId("runtime-cancel-load")).ToHaveCountAsync(0);
+            await Expect(card.GetByTestId("runtime-load-progress")).ToHaveCountAsync(0);
+            await Expect(card.Locator("[data-testid=runtime-event][data-kind=load-cancelled]")).ToHaveCountAsync(1);
+            await Expect(admin.Locator(".ci-toast-region").Filter(new() { HasText = "was cancelled" })).ToBeVisibleAsync(new() { Timeout = 10_000 });
+            await Expect(Page.GetByTestId("chat-answer").Last).ToContainTextAsync("was cancelled by an administrator", new() { Timeout = 15_000 });
+            Assert.False(Fixture.Runtime.IsLoaded(ChatModelRef.Parse(FakeResidentChatBackend.Alpha)));
+            await AssertHealthyAsync();
+        }
+        finally
+        {
+            Fixture.Backend.LoadDuration = TimeSpan.FromMilliseconds(150);
+            Fixture.Backend.ReportProgress = false;
+        }
+    }
+
     private static Regex PercentText() => PercentPattern();
 
     [GeneratedRegex(@"^\d{1,3} %$")]
