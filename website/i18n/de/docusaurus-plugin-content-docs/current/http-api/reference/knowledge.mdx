@@ -19,6 +19,8 @@ Hinweise zum Lesen dieser Seite und der `curl`-Beispiele: [API-Referenz](../refe
 | [`GET /api/v1/search`](#get-search) | Hybride, Stichwort- oder semantische Suche in einem, mehreren (project=a&project=b) oder allen zugänglichen Projekten. | Lesen |
 | [`GET /api/v1/documents/{id}`](#get-documents-id) | Ein Dokument lesen (Paging nach Zeilenbereich). | Lesen |
 | [`GET /api/v1/projects/{projectId}/document`](#get-projects-projectid-document) | Ein Dokument nach Projekt und Pfad lesen. | Lesen |
+| [`GET /api/v1/documents/{id}/json`](#get-documents-id-json) | Read one value of an indexed JSON document by JSON Pointer (read-only). | Lesen |
+| [`GET /api/v1/projects/{projectId}/document/json`](#get-projects-projectid-document-json) | Read one value of an indexed JSON document by project, path and JSON Pointer (read-only). | Lesen |
 | [`GET /api/v1/projects/{projectId}/documents`](#get-projects-projectid-documents) | Indizierte Dokumente eines Projekts auflisten. | Lesen |
 | [`GET /api/v1/projects/{projectId}/hierarchy`](#get-projects-projectid-hierarchy) | Dokumentationshierarchie mit Erkennung fehlender/mehrdeutiger Elternelemente. | Lesen |
 | [`GET /api/v1/entities`](#get-entities) | Entitäten nach Name und Art finden. | Lesen |
@@ -156,6 +158,83 @@ Ein Dokument nach Projekt und Pfad lesen.
 ```bash
 curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   "http://127.0.0.1:5184/api/v1/projects/shop-backend/document?path=docs%2Farchitecture%2Forders.md"
+```
+
+## `GET /api/v1/documents/{id}/json` {#get-documents-id-json}
+
+Read one value of an indexed JSON document by JSON Pointer (read-only).
+
+The value at the pointer (for example /cases/12/result; empty for the whole document) exactly as indexed, with its type, line range, size, value hash and the pointers of its first members or elements, read from the index as a stream: large JSON files are never loaded at once. Found is false with an error when the pointer does not exist.
+
+| | |
+|---|---|
+| Zugriff | Lesen: jeder authentifizierte Aufrufer. Nur Projekte, die der Aufrufer lesen darf, sind sichtbar; ein anderes Projekt antwortet mit `404`. |
+| Authentifizierung | API-Schlüssel in `X-Api-Key`; `Authorization: Bearer` mit einem API-Schlüssel (`cix_…`) oder einem OAuth-Zugriffstoken (Scope `contextindex.read`); Browsersitzung (Cookie `ContextIndex.Auth`) |
+| Ratenlimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
+
+**Parameter**
+
+| Name | Ort | Typ | Erforderlich | Standardwert | Beschreibung |
+|---|---|---|---|---|---|
+| `id` | Pfad | Ganzzahl (int64) | ja |  | Document id of an indexed JSON document (documentId in search results).<br/>Bereich: 1 bis zum Serverlimit. |
+| `pointer` | Abfrage | Zeichenfolge | nein | `` | JSON Pointer (RFC 6901) of the value: /cases/12/result; ~1 is a slash and ~0 a tilde in a key. Empty for the whole document. |
+| `maxCharacters` | Abfrage | Ganzzahl (int32) | nein | `20000` | Characters of the value's JSON text to return at most (default 20000, at most 200000); longer values are truncated.<br/>Bereich: 100 bis 200000. |
+| `maxChildren` | Abfrage | Ganzzahl (int32) | nein | `50` | Pointers of the value's first members or elements to list (default 50, at most 500).<br/>Bereich: 0 bis 500. |
+
+**Antworten**
+
+| Status | Bedeutung | Inhalt |
+|---|---|---|
+| `200` | OK | `application/json`: [`JsonValueResponse`](#schema-jsonvalueresponse) |
+| `400` | Ungültige Anfrage | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `401` | Nicht autorisiert | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `403` | Verboten | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `404` | Nicht gefunden | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `429` | Zu viele Anfragen | `application/problem+json`: [Problemdetails](../errors#the-format) |
+
+**Beispiel**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/documents/1042/json"
+```
+
+## `GET /api/v1/projects/{projectId}/document/json` {#get-projects-projectid-document-json}
+
+Read one value of an indexed JSON document by project, path and JSON Pointer (read-only).
+
+| | |
+|---|---|
+| Zugriff | Lesen: jeder authentifizierte Aufrufer. Nur Projekte, die der Aufrufer lesen darf, sind sichtbar; ein anderes Projekt antwortet mit `404`. |
+| Authentifizierung | API-Schlüssel in `X-Api-Key`; `Authorization: Bearer` mit einem API-Schlüssel (`cix_…`) oder einem OAuth-Zugriffstoken (Scope `contextindex.read`); Browsersitzung (Cookie `ContextIndex.Auth`) |
+| Ratenlimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
+
+**Parameter**
+
+| Name | Ort | Typ | Erforderlich | Standardwert | Beschreibung |
+|---|---|---|---|---|---|
+| `projectId` | Pfad | Zeichenfolge | ja |  | Projekt-ID (Slug in Kleinbuchstaben, die unter Projekte angezeigte ID). |
+| `path` | Abfrage | Zeichenfolge | ja |  | Path of an indexed JSON document: source/relative/path or relative/path within the project. |
+| `pointer` | Abfrage | Zeichenfolge | nein | `` | JSON Pointer (RFC 6901) of the value: /cases/12/result; ~1 is a slash and ~0 a tilde in a key. Empty for the whole document. |
+| `maxCharacters` | Abfrage | Ganzzahl (int32) | nein | `20000` | Characters of the value's JSON text to return at most (default 20000, at most 200000); longer values are truncated.<br/>Bereich: 100 bis 200000. |
+| `maxChildren` | Abfrage | Ganzzahl (int32) | nein | `50` | Pointers of the value's first members or elements to list (default 50, at most 500).<br/>Bereich: 0 bis 500. |
+
+**Antworten**
+
+| Status | Bedeutung | Inhalt |
+|---|---|---|
+| `200` | OK | `application/json`: [`JsonValueResponse`](#schema-jsonvalueresponse) |
+| `400` | Ungültige Anfrage | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `401` | Nicht autorisiert | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `403` | Verboten | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `404` | Nicht gefunden | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `429` | Zu viele Anfragen | `application/problem+json`: [Problemdetails](../errors#the-format) |
+
+**Beispiel**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/projects/shop-backend/document/json?path=docs%2Fevidence%2Frun-2026-11.json"
 ```
 
 ## `GET /api/v1/projects/{projectId}/documents` {#get-projects-projectid-documents}
@@ -1174,6 +1253,31 @@ Ein Verweis: eine Entität (per Schlüssel) oder ein Dokument (per ID oder Pfad)
 |---|---|---|---|
 | `projects` | Array von [`ProjectIndexingStatus`](#schema-projectindexingstatus) | nein |  |
 | `recentRuns` | Array von [`IndexRunSummary`](#schema-indexrunsummary) | nein |  |
+
+### `JsonPointerValue` {#schema-jsonpointervalue}
+
+| Eigenschaft | Typ | Erforderlich | Beschreibung |
+|---|---|---|---|
+| `pointer` | Zeichenfolge | ja |  |
+| `found` | boolesch | nein |  |
+| `kind` | Zeichenfolge, null zulässig | nein |  |
+| `startLine` | Ganzzahl (int32), null zulässig | nein |  |
+| `endLine` | Ganzzahl (int32), null zulässig | nein |  |
+| `json` | Zeichenfolge, null zulässig | nein |  |
+| `truncated` | boolesch | nein |  |
+| `sizeBytes` | Ganzzahl (int64) | nein |  |
+| `childCount` | Ganzzahl (int32), null zulässig | nein |  |
+| `children` | Array von Zeichenfolgen | nein |  |
+| `childrenTruncated` | boolesch | nein |  |
+| `hash` | Zeichenfolge, null zulässig | nein |  |
+| `error` | Zeichenfolge, null zulässig | nein |  |
+
+### `JsonValueResponse` {#schema-jsonvalueresponse}
+
+| Eigenschaft | Typ | Erforderlich | Beschreibung |
+|---|---|---|---|
+| `document` | [`DocumentSummary`](#schema-documentsummary) | ja |  |
+| `value` | [`JsonPointerValue`](#schema-jsonpointervalue) | ja |  |
 
 ### `OutlineItem` {#schema-outlineitem}
 

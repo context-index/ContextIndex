@@ -19,6 +19,7 @@ toc_max_heading_level: 2
 | [`GET /api/v1/manage/projects/{id}`](#get-manage-projects-id) | Μία διαμόρφωση έργου (διαδρομές φακέλων μόνο όταν ο καλών μπορεί να διαχειριστεί το έργο)· το Location ενός έργου που δημιουργήθηκε. | Συνεδρία |
 | [`PUT /api/v1/manage/projects/{id}`](#put-manage-projects-id) | Ενημέρωση ενός έργου (ρυθμίσεις, φάκελοι, συνδέσεις). | Συνεδρία |
 | [`DELETE /api/v1/manage/projects/{id}`](#delete-manage-projects-id) | Διαγραφή ενός έργου, των βάσεων δεδομένων του και των δεδομένων ευρετηρίου του (τα αρχεία πηγών δεν αγγίζονται ποτέ). | Διαχειριστής |
+| [`PUT /api/v1/manage/projects/{id}/file-size-limit`](#put-manage-projects-id-file-size-limit) | Set the maximum file size of a source folder (folderId or folder name) or of the project (neither), in KB; null inherits. | Συνεδρία |
 | [`GET /api/v1/manage/projects/{id}/deletion`](#get-manage-projects-id-deletion) | Η κατάσταση μιας διαγραφής έργου: pending, running, failed (με την αιτία) ή completed. | Διαχειριστής |
 | [`POST /api/v1/manage/projects/{id}/index`](#post-manage-projects-id-index) | Θέτει σε αναμονή μια εκτέλεση ευρετηρίασης. | Συνεδρία |
 | [`GET /api/v1/manage/projects/{id}/git`](#get-manage-projects-id-git) | Κλάδος Git, commit, worktrees και αλλαγές χωρίς commit των φακέλων του έργου. | Συνεδρία |
@@ -105,7 +106,7 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
       "gitMode": "Auto",
       "scope": "Local",
       "respectGitIgnore": true,
-      "maxFileSizeKb": 2048
+      "maxFileSizeKb": 0
     }
   ],
   "links": []
@@ -131,7 +132,7 @@ curl -X POST \
   -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   -H "X-Requested-With: ContextIndex" \
   -H "Content-Type: application/json" \
-  -d '{"id":"shop-docs","name":"Shop documentation","description":"Architecture and operations handbook of the shop.","enabled":true,"indexingMode":"Interval","intervalMinutes":60,"createdAt":"2026-11-01T09:00:00+00:00","updatedAt":"2026-11-01T09:00:00+00:00","folders":[{"id":"3f9c2a7e-5b1d-4c8e-9a6f-2d7b8e1c4a90","projectId":"shop-docs","name":"docs","path":"/srv/repos/shop/docs","kind":"Documentation","enabled":true,"includeExtensions":[],"excludePatterns":[],"gitMode":"Auto","scope":"Local","respectGitIgnore":true,"maxFileSizeKb":2048}],"links":[]}' \
+  -d '{"id":"shop-docs","name":"Shop documentation","description":"Architecture and operations handbook of the shop.","enabled":true,"indexingMode":"Interval","intervalMinutes":60,"createdAt":"2026-11-01T09:00:00+00:00","updatedAt":"2026-11-01T09:00:00+00:00","folders":[{"id":"3f9c2a7e-5b1d-4c8e-9a6f-2d7b8e1c4a90","projectId":"shop-docs","name":"docs","path":"/srv/repos/shop/docs","kind":"Documentation","enabled":true,"includeExtensions":[],"excludePatterns":[],"gitMode":"Auto","scope":"Local","respectGitIgnore":true,"maxFileSizeKb":0}],"links":[]}' \
   "http://127.0.0.1:5184/api/v1/manage/projects"
 ```
 
@@ -221,7 +222,7 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
       "gitMode": "Auto",
       "scope": "Local",
       "respectGitIgnore": true,
-      "maxFileSizeKb": 2048
+      "maxFileSizeKb": 0
     }
   ],
   "links": []
@@ -246,7 +247,7 @@ curl -X PUT \
   -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   -H "X-Requested-With: ContextIndex" \
   -H "Content-Type: application/json" \
-  -d '{"id":"shop-docs","name":"Shop documentation","description":"Architecture and operations handbook of the shop.","enabled":true,"indexingMode":"Interval","intervalMinutes":60,"createdAt":"2026-11-01T09:00:00+00:00","updatedAt":"2026-11-01T09:00:00+00:00","folders":[{"id":"3f9c2a7e-5b1d-4c8e-9a6f-2d7b8e1c4a90","projectId":"shop-docs","name":"docs","path":"/srv/repos/shop/docs","kind":"Documentation","enabled":true,"includeExtensions":[],"excludePatterns":[],"gitMode":"Auto","scope":"Local","respectGitIgnore":true,"maxFileSizeKb":2048}],"links":[]}' \
+  -d '{"id":"shop-docs","name":"Shop documentation","description":"Architecture and operations handbook of the shop.","enabled":true,"indexingMode":"Interval","intervalMinutes":60,"createdAt":"2026-11-01T09:00:00+00:00","updatedAt":"2026-11-01T09:00:00+00:00","folders":[{"id":"3f9c2a7e-5b1d-4c8e-9a6f-2d7b8e1c4a90","projectId":"shop-docs","name":"docs","path":"/srv/repos/shop/docs","kind":"Documentation","enabled":true,"includeExtensions":[],"excludePatterns":[],"gitMode":"Auto","scope":"Local","respectGitIgnore":true,"maxFileSizeKb":0}],"links":[]}' \
   "http://127.0.0.1:5184/api/v1/manage/projects/shop-backend"
 ```
 
@@ -291,6 +292,63 @@ curl -X DELETE \
   -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   -H "X-Requested-With: ContextIndex" \
   "http://127.0.0.1:5184/api/v1/manage/projects/shop-backend"
+```
+
+## `PUT /api/v1/manage/projects/{id}/file-size-limit` {#put-manage-projects-id-file-size-limit}
+
+Set the maximum file size of a source folder (folderId or folder name) or of the project (neither), in KB; null inherits.
+
+1 KB to 4 GB (4194304 KB). A folder without its own limit uses the project's, a project without one the server default (Administration > Settings, 256 MB unless changed). Larger files are skipped and reported in the run's diagnostics; the change queues a run that indexes the files the old limit skipped. Limits above 50 MB are allowed: indexing time, disk space and embedding cost grow with the size.
+
+| | |
+|---|---|
+| Πρόσβαση | Συνεδρία: ένας συνδεδεμένος χρήστης ή ένα κλειδί API με το εύρος `write`. Τα τελικά σημεία ενός έργου ελέγχουν επίσης το δικαίωμα σε αυτό το έργο ([ποιος μπορεί να καλεί τι](../authentication#who-may-call-what)). |
+| Έλεγχος ταυτότητας | Κλειδί API στο `X-Api-Key`· `Authorization: Bearer` με κλειδί API (`cix_…`) ή token πρόσβασης OAuth (εύρος `contextindex.read`)· συνεδρία προγράμματος περιήγησης (cookie `ContextIndex.Auth`)· Τα κλειδιά API απαιτούν το εύρος `write`· τα tokens πρόσβασης OAuth λαμβάνουν `403` |
+| Κεφαλίδα CSRF | `X-Requested-With: ContextIndex` με τη συνεδρία προγράμματος περιήγησης ([γιατί](../authentication#the-csrf-header)) |
+| Όριο ρυθμού αιτημάτων | [API](../versioning#rate-limits): ανά κλειδί API, διαφορετικά ανά χρήστη, διαφορετικά ανά διεύθυνση πελάτη |
+
+**Παράμετροι**
+
+| Όνομα | Θέση | Τύπος | Υποχρεωτικό | Προεπιλογή | Περιγραφή |
+|---|---|---|---|---|---|
+| `id` | διαδρομή | συμβολοσειρά | ναι |  | Αναγνωριστικό έργου (slug με πεζά). |
+| `X-Requested-With` | κεφαλίδα | συμβολοσειρά, μία από τις τιμές `ContextIndex` | ναι | `ContextIndex` | Προστασία CSRF της συνεδρίας προγράμματος περιήγησης: τα αιτήματα που αλλάζουν κατάσταση πρέπει να στέλνουν ακριβώς αυτή την κεφαλίδα και αυτή την τιμή (προσυμπληρωμένη εδώ). |
+
+**Σώμα αιτήματος** (υποχρεωτικό)
+
+| Τύπος περιεχομένου | Σχήμα |
+|---|---|
+| `application/json` | [`FileSizeLimitUpdate`](#schema-filesizelimitupdate) |
+
+Παράδειγμα (Raise the limit of the docs folder to 512 MB):
+
+```json
+{
+  "folder": "docs",
+  "maxFileSizeKb": 524288
+}
+```
+
+**Αποκρίσεις**
+
+| Κατάσταση | Σημασία | Σώμα |
+|---|---|---|
+| `200` | OK | `application/json`: [`Project`](#schema-project) |
+| `400` | Μη έγκυρο αίτημα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `401` | Μη εξουσιοδοτημένο | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `403` | Απαγορεύεται | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `404` | Δεν βρέθηκε | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `429` | Πάρα πολλά αιτήματα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+
+**Παράδειγμα**
+
+```bash
+curl -X PUT \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  -H "X-Requested-With: ContextIndex" \
+  -H "Content-Type: application/json" \
+  -d '{"folder":"docs","maxFileSizeKb":524288}' \
+  "http://127.0.0.1:5184/api/v1/manage/projects/shop-backend/file-size-limit"
 ```
 
 ## `GET /api/v1/manage/projects/{id}/deletion` {#get-manage-projects-id-deletion}
@@ -420,6 +478,14 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 ## Σχήματα {#schemas}
 
 Τα αντικείμενα JSON των αιτημάτων και των αποκρίσεων αυτής της σελίδας. Τα ονόματα ιδιοτήτων είναι σε `camelCase`· οι ιδιότητες με τιμή `null` παραλείπονται από τις αποκρίσεις.
+
+### `FileSizeLimitUpdate` {#schema-filesizelimitupdate}
+
+| Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
+|---|---|---|---|
+| `folderId` | συμβολοσειρά (uuid), με δυνατότητα null | ναι |  |
+| `folder` | συμβολοσειρά, με δυνατότητα null | ναι |  |
+| `maxFileSizeKb` | ακέραιος (int32), με δυνατότητα null | ναι |  |
 
 ### `GitFolderInfo` {#schema-gitfolderinfo}
 
@@ -593,6 +659,7 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 | `embeddingQueueDepth` | ακέραιος (int32), με δυνατότητα null | όχι |  |
 | `gpuLimitPercent` | ακέραιος (int32), με δυνατότητα null | όχι |  |
 | `cpuLimitPercent` | ακέραιος (int32), με δυνατότητα null | όχι |  |
+| `maxFileSizeKb` | ακέραιος (int32), με δυνατότητα null | όχι |  |
 | `createdAt` | συμβολοσειρά (date-time) | όχι |  |
 | `updatedAt` | συμβολοσειρά (date-time) | όχι |  |
 | `folders` | πίνακας από [`SourceFolder`](#schema-sourcefolder) | όχι |  |
@@ -645,7 +712,7 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 | `remoteUrl` | συμβολοσειρά, με δυνατότητα null | όχι | URL απομακρυσμένου αποθετηρίου για το GitMode.RemoteMirror. |
 | `scope` | [`KnowledgeScope`](#schema-knowledgescope) | όχι |  |
 | `respectGitIgnore` | λογική τιμή | όχι |  |
-| `maxFileSizeKb` | ακέραιος (int32) | όχι |  |
+| `maxFileSizeKb` | ακέραιος (int32) | όχι | Maximum size of a file this folder indexes, in KB (1 KB to 4 GB); 0 (the default): the project's limit, else the server default.<br/>Larger files are skipped and reported (never silently); binary files are excluded by their content, not by their size. |
 | `lastIndexedAt` | συμβολοσειρά (date-time), με δυνατότητα null | όχι |  |
 | `lastIndexedCommit` | συμβολοσειρά, με δυνατότητα null | όχι |  |
 | `lastIndexedBranch` | συμβολοσειρά, με δυνατότητα null | όχι |  |

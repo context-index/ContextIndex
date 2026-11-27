@@ -15,6 +15,8 @@ toc_max_heading_level: 2
 | [`GET /api/v1/search`](#get-search) | بحث هجين أو بالكلمات المفتاحية أو دلالي في مشروع واحد أو عدة مشاريع (project=a&project=b) أو كل المشاريع المتاحة. | قراءة |
 | [`GET /api/v1/documents/{id}`](#get-documents-id) | قراءة مستند (التقسيم إلى صفحات حسب نطاق الأسطر). | قراءة |
 | [`GET /api/v1/projects/{projectId}/document`](#get-projects-projectid-document) | قراءة مستند حسب المشروع والمسار. | قراءة |
+| [`GET /api/v1/documents/{id}/json`](#get-documents-id-json) | Read one value of an indexed JSON document by JSON Pointer (read-only). | قراءة |
+| [`GET /api/v1/projects/{projectId}/document/json`](#get-projects-projectid-document-json) | Read one value of an indexed JSON document by project, path and JSON Pointer (read-only). | قراءة |
 | [`GET /api/v1/projects/{projectId}/documents`](#get-projects-projectid-documents) | سرد المستندات المفهرسة لمشروع. | قراءة |
 | [`GET /api/v1/projects/{projectId}/hierarchy`](#get-projects-projectid-hierarchy) | التسلسل الهرمي للتوثيق مع اكتشاف العناصر الأصل المفقودة/الملتبسة. | قراءة |
 | [`GET /api/v1/entities`](#get-entities) | البحث عن الكيانات حسب الاسم والنوع. | قراءة |
@@ -152,6 +154,83 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 ```bash
 curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   "http://127.0.0.1:5184/api/v1/projects/shop-backend/document?path=docs%2Farchitecture%2Forders.md"
+```
+
+## `GET /api/v1/documents/{id}/json` {#get-documents-id-json}
+
+Read one value of an indexed JSON document by JSON Pointer (read-only).
+
+The value at the pointer (for example /cases/12/result; empty for the whole document) exactly as indexed, with its type, line range, size, value hash and the pointers of its first members or elements, read from the index as a stream: large JSON files are never loaded at once. Found is false with an error when the pointer does not exist.
+
+| | |
+|---|---|
+| الوصول | القراءة: أي مستدعٍ مصادَق عليه. لا تظهر إلا المشاريع التي يُسمح للمستدعي بقراءتها؛ ويُرجع أي مشروع آخر `404`. |
+| المصادقة | مفتاح API في `X-Api-Key`؛ `Authorization: Bearer` مع مفتاح API (`cix_…`) أو رمز وصول OAuth (النطاق `contextindex.read`)؛ جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`) |
+| حد المعدل | [API](../versioning#rate-limits): لكل مفتاح API، وإلا فلكل مستخدم، وإلا فلكل عنوان عميل |
+
+**المعلمات**
+
+| الاسم | الموضع | النوع | مطلوب | الافتراضي | الوصف |
+|---|---|---|---|---|---|
+| `id` | المسار | عدد صحيح (int64) | نعم |  | Document id of an indexed JSON document (documentId in search results).<br/>النطاق: من 1 إلى حد الخادم. |
+| `pointer` | الاستعلام | سلسلة نصية | لا | `` | JSON Pointer (RFC 6901) of the value: /cases/12/result; ~1 is a slash and ~0 a tilde in a key. Empty for the whole document. |
+| `maxCharacters` | الاستعلام | عدد صحيح (int32) | لا | `20000` | Characters of the value's JSON text to return at most (default 20000, at most 200000); longer values are truncated.<br/>النطاق: من 100 إلى 200000. |
+| `maxChildren` | الاستعلام | عدد صحيح (int32) | لا | `50` | Pointers of the value's first members or elements to list (default 50, at most 500).<br/>النطاق: من 0 إلى 500. |
+
+**الاستجابات**
+
+| الحالة | المعنى | المتن |
+|---|---|---|
+| `200` | تم بنجاح | `application/json`: [`JsonValueResponse`](#schema-jsonvalueresponse) |
+| `400` | طلب غير صالح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `401` | غير مصرَّح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `403` | محظور | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `404` | غير موجود | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `429` | طلبات كثيرة جدًا | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+
+**مثال**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/documents/1042/json"
+```
+
+## `GET /api/v1/projects/{projectId}/document/json` {#get-projects-projectid-document-json}
+
+Read one value of an indexed JSON document by project, path and JSON Pointer (read-only).
+
+| | |
+|---|---|
+| الوصول | القراءة: أي مستدعٍ مصادَق عليه. لا تظهر إلا المشاريع التي يُسمح للمستدعي بقراءتها؛ ويُرجع أي مشروع آخر `404`. |
+| المصادقة | مفتاح API في `X-Api-Key`؛ `Authorization: Bearer` مع مفتاح API (`cix_…`) أو رمز وصول OAuth (النطاق `contextindex.read`)؛ جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`) |
+| حد المعدل | [API](../versioning#rate-limits): لكل مفتاح API، وإلا فلكل مستخدم، وإلا فلكل عنوان عميل |
+
+**المعلمات**
+
+| الاسم | الموضع | النوع | مطلوب | الافتراضي | الوصف |
+|---|---|---|---|---|---|
+| `projectId` | المسار | سلسلة نصية | نعم |  | معرّف المشروع (slug بأحرف صغيرة، وهو المعرّف المعروض ضمن المشاريع). |
+| `path` | الاستعلام | سلسلة نصية | نعم |  | Path of an indexed JSON document: source/relative/path or relative/path within the project. |
+| `pointer` | الاستعلام | سلسلة نصية | لا | `` | JSON Pointer (RFC 6901) of the value: /cases/12/result; ~1 is a slash and ~0 a tilde in a key. Empty for the whole document. |
+| `maxCharacters` | الاستعلام | عدد صحيح (int32) | لا | `20000` | Characters of the value's JSON text to return at most (default 20000, at most 200000); longer values are truncated.<br/>النطاق: من 100 إلى 200000. |
+| `maxChildren` | الاستعلام | عدد صحيح (int32) | لا | `50` | Pointers of the value's first members or elements to list (default 50, at most 500).<br/>النطاق: من 0 إلى 500. |
+
+**الاستجابات**
+
+| الحالة | المعنى | المتن |
+|---|---|---|
+| `200` | تم بنجاح | `application/json`: [`JsonValueResponse`](#schema-jsonvalueresponse) |
+| `400` | طلب غير صالح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `401` | غير مصرَّح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `403` | محظور | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `404` | غير موجود | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `429` | طلبات كثيرة جدًا | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+
+**مثال**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/projects/shop-backend/document/json?path=docs%2Fevidence%2Frun-2026-11.json"
 ```
 
 ## `GET /api/v1/projects/{projectId}/documents` {#get-projects-projectid-documents}
@@ -1170,6 +1249,31 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 |---|---|---|---|
 | `projects` | مصفوفة من [`ProjectIndexingStatus`](#schema-projectindexingstatus) | لا |  |
 | `recentRuns` | مصفوفة من [`IndexRunSummary`](#schema-indexrunsummary) | لا |  |
+
+### `JsonPointerValue` {#schema-jsonpointervalue}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `pointer` | سلسلة نصية | نعم |  |
+| `found` | قيمة منطقية | لا |  |
+| `kind` | سلسلة نصية، يقبل null | لا |  |
+| `startLine` | عدد صحيح (int32)، يقبل null | لا |  |
+| `endLine` | عدد صحيح (int32)، يقبل null | لا |  |
+| `json` | سلسلة نصية، يقبل null | لا |  |
+| `truncated` | قيمة منطقية | لا |  |
+| `sizeBytes` | عدد صحيح (int64) | لا |  |
+| `childCount` | عدد صحيح (int32)، يقبل null | لا |  |
+| `children` | مصفوفة من السلاسل النصية | لا |  |
+| `childrenTruncated` | قيمة منطقية | لا |  |
+| `hash` | سلسلة نصية، يقبل null | لا |  |
+| `error` | سلسلة نصية، يقبل null | لا |  |
+
+### `JsonValueResponse` {#schema-jsonvalueresponse}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `document` | [`DocumentSummary`](#schema-documentsummary) | نعم |  |
+| `value` | [`JsonPointerValue`](#schema-jsonpointervalue) | نعم |  |
 
 ### `OutlineItem` {#schema-outlineitem}
 

@@ -19,6 +19,8 @@ Bu sayfanın ve `curl` örneklerinin nasıl okunacağı: [API başvurusu](../ref
 | [`GET /api/v1/search`](#get-search) | Bir, birkaç (project=a&project=b) veya erişilebilir tüm projelerde hibrit, anahtar kelime veya anlamsal arama. | Okuma |
 | [`GET /api/v1/documents/{id}`](#get-documents-id) | Bir belgeyi oku (satır aralığıyla sayfalama). | Okuma |
 | [`GET /api/v1/projects/{projectId}/document`](#get-projects-projectid-document) | Bir belgeyi proje ve yola göre oku. | Okuma |
+| [`GET /api/v1/documents/{id}/json`](#get-documents-id-json) | Read one value of an indexed JSON document by JSON Pointer (read-only). | Okuma |
+| [`GET /api/v1/projects/{projectId}/document/json`](#get-projects-projectid-document-json) | Read one value of an indexed JSON document by project, path and JSON Pointer (read-only). | Okuma |
 | [`GET /api/v1/projects/{projectId}/documents`](#get-projects-projectid-documents) | Bir projenin dizinlenmiş belgelerini listele. | Okuma |
 | [`GET /api/v1/projects/{projectId}/hierarchy`](#get-projects-projectid-hierarchy) | Eksik/belirsiz üst öğe tespitiyle dokümantasyon hiyerarşisi. | Okuma |
 | [`GET /api/v1/entities`](#get-entities) | Varlıkları ada ve türe göre bul. | Okuma |
@@ -156,6 +158,83 @@ Bir belgeyi proje ve yola göre oku.
 ```bash
 curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   "http://127.0.0.1:5184/api/v1/projects/shop-backend/document?path=docs%2Farchitecture%2Forders.md"
+```
+
+## `GET /api/v1/documents/{id}/json` {#get-documents-id-json}
+
+Read one value of an indexed JSON document by JSON Pointer (read-only).
+
+The value at the pointer (for example /cases/12/result; empty for the whole document) exactly as indexed, with its type, line range, size, value hash and the pointers of its first members or elements, read from the index as a stream: large JSON files are never loaded at once. Found is false with an error when the pointer does not exist.
+
+| | |
+|---|---|
+| Erişim | Okuma: kimliği doğrulanmış tüm çağıranlar. Yalnızca çağıranın okuyabildiği projeler görünür; diğer projeler için `404` döndürülür. |
+| Kimlik doğrulama | `X-Api-Key` içinde API anahtarı; API anahtarı (`cix_…`) veya OAuth erişim token'ı (`contextindex.read` kapsamı) ile `Authorization: Bearer`; tarayıcı oturumu (`ContextIndex.Auth` çerezi) |
+| Hız sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
+
+**Parametreler**
+
+| Ad | Konum | Tür | Zorunlu | Varsayılan | Açıklama |
+|---|---|---|---|---|---|
+| `id` | yol | tam sayı (int64) | evet |  | Document id of an indexed JSON document (documentId in search results).<br/>Aralık: 1 ile sunucu sınırı arası. |
+| `pointer` | sorgu | dize | hayır | `` | JSON Pointer (RFC 6901) of the value: /cases/12/result; ~1 is a slash and ~0 a tilde in a key. Empty for the whole document. |
+| `maxCharacters` | sorgu | tam sayı (int32) | hayır | `20000` | Characters of the value's JSON text to return at most (default 20000, at most 200000); longer values are truncated.<br/>Aralık: 100 ile 200000 arası. |
+| `maxChildren` | sorgu | tam sayı (int32) | hayır | `50` | Pointers of the value's first members or elements to list (default 50, at most 500).<br/>Aralık: 0 ile 500 arası. |
+
+**Yanıtlar**
+
+| Durum | Anlamı | Gövde |
+|---|---|---|
+| `200` | OK | `application/json`: [`JsonValueResponse`](#schema-jsonvalueresponse) |
+| `400` | Hatalı İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `401` | Yetkisiz | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `403` | Yasak | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `404` | Bulunamadı | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `429` | Çok Fazla İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+
+**Örnek**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/documents/1042/json"
+```
+
+## `GET /api/v1/projects/{projectId}/document/json` {#get-projects-projectid-document-json}
+
+Read one value of an indexed JSON document by project, path and JSON Pointer (read-only).
+
+| | |
+|---|---|
+| Erişim | Okuma: kimliği doğrulanmış tüm çağıranlar. Yalnızca çağıranın okuyabildiği projeler görünür; diğer projeler için `404` döndürülür. |
+| Kimlik doğrulama | `X-Api-Key` içinde API anahtarı; API anahtarı (`cix_…`) veya OAuth erişim token'ı (`contextindex.read` kapsamı) ile `Authorization: Bearer`; tarayıcı oturumu (`ContextIndex.Auth` çerezi) |
+| Hız sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
+
+**Parametreler**
+
+| Ad | Konum | Tür | Zorunlu | Varsayılan | Açıklama |
+|---|---|---|---|---|---|
+| `projectId` | yol | dize | evet |  | Proje kimliği (küçük harfli slug, Projeler altında gösterilen kimlik). |
+| `path` | sorgu | dize | evet |  | Path of an indexed JSON document: source/relative/path or relative/path within the project. |
+| `pointer` | sorgu | dize | hayır | `` | JSON Pointer (RFC 6901) of the value: /cases/12/result; ~1 is a slash and ~0 a tilde in a key. Empty for the whole document. |
+| `maxCharacters` | sorgu | tam sayı (int32) | hayır | `20000` | Characters of the value's JSON text to return at most (default 20000, at most 200000); longer values are truncated.<br/>Aralık: 100 ile 200000 arası. |
+| `maxChildren` | sorgu | tam sayı (int32) | hayır | `50` | Pointers of the value's first members or elements to list (default 50, at most 500).<br/>Aralık: 0 ile 500 arası. |
+
+**Yanıtlar**
+
+| Durum | Anlamı | Gövde |
+|---|---|---|
+| `200` | OK | `application/json`: [`JsonValueResponse`](#schema-jsonvalueresponse) |
+| `400` | Hatalı İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `401` | Yetkisiz | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `403` | Yasak | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `404` | Bulunamadı | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `429` | Çok Fazla İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+
+**Örnek**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/projects/shop-backend/document/json?path=docs%2Fevidence%2Frun-2026-11.json"
 ```
 
 ## `GET /api/v1/projects/{projectId}/documents` {#get-projects-projectid-documents}
@@ -1174,6 +1253,31 @@ Bir başvuru: bir varlık (anahtarla) veya bir belge (kimlik ya da yolla), iste�
 |---|---|---|---|
 | `projects` | [`ProjectIndexingStatus`](#schema-projectindexingstatus) dizisi | hayır |  |
 | `recentRuns` | [`IndexRunSummary`](#schema-indexrunsummary) dizisi | hayır |  |
+
+### `JsonPointerValue` {#schema-jsonpointervalue}
+
+| Özellik | Tür | Zorunlu | Açıklama |
+|---|---|---|---|
+| `pointer` | dize | evet |  |
+| `found` | mantıksal | hayır |  |
+| `kind` | dize, null olabilir | hayır |  |
+| `startLine` | tam sayı (int32), null olabilir | hayır |  |
+| `endLine` | tam sayı (int32), null olabilir | hayır |  |
+| `json` | dize, null olabilir | hayır |  |
+| `truncated` | mantıksal | hayır |  |
+| `sizeBytes` | tam sayı (int64) | hayır |  |
+| `childCount` | tam sayı (int32), null olabilir | hayır |  |
+| `children` | dize dizisi | hayır |  |
+| `childrenTruncated` | mantıksal | hayır |  |
+| `hash` | dize, null olabilir | hayır |  |
+| `error` | dize, null olabilir | hayır |  |
+
+### `JsonValueResponse` {#schema-jsonvalueresponse}
+
+| Özellik | Tür | Zorunlu | Açıklama |
+|---|---|---|---|
+| `document` | [`DocumentSummary`](#schema-documentsummary) | evet |  |
+| `value` | [`JsonPointerValue`](#schema-jsonpointervalue) | evet |  |
 
 ### `OutlineItem` {#schema-outlineitem}
 
