@@ -46,8 +46,11 @@ dil için kaynak kümesi başına bir dosya bulunur.
 | `ApiDocs` | `ApiDocs.resx` ve `ApiDocs.<code>.resx` (sekiz dosya) | `ApiDocsLocalizer` | `/api/docs` adresindeki API başvurusu için OpenAPI belgesinin insanlar tarafından okunabilen metinleri |
 | `ScalarUi` | `ScalarUi.resx`, `ScalarUi.it.resx`, `ScalarUi.tr.resx`, `ScalarUi.el.resx` | `ApiReferenceLocalization` | Scalar'ın sağlamadığı diller için API başvurusunun (Scalar) arayüz metinleri |
 
-Bir dilde eksik olan anahtar için İngilizce metin kullanılır. Testler, bu durumun hiçbir zaman bir sürüme yansımamasını sağlar (bkz.
-[Testler](#tests)).
+Bir dilde eksik olan anahtar için, o dilin her kültüründe İngilizce metin kullanılır (`pt-PT` ve `pt-BR` `pt` dosyasını,
+`de-CH` `de` dosyasını kullanır). Proje herkese açılana kadar böyle bir anahtar **bekleyen bir çeviridir**: değişiklikler yeni metinleri yalnızca
+İngilizce ekler, testler başarısız olmak yerine bekleyen anahtarları (sayılarını ve ilklerini) bildirir ve çeviriler bir kez, herkese açılmadan
+önceki çeviri geçişinde yapılır. Bu geçiş, testlerin `CONTEXTINDEX_STRICT_TRANSLATIONS=1` ile çalıştırılmasıyla biter; bu modda bekleyen bir
+çeviri yeniden başarısız olur, böylece hiçbiri bir sürüme ulaşmaz (bkz. [Testler](#tests)).
 
 ### Anahtar adları {#key-names}
 
@@ -183,12 +186,46 @@ hizalanması gereken yerlerde `font-variant-numeric: tabular-nums` kullanın.
 - Dilin noktalama işaretleri: İspanyolcada `¿…?`, Yunancada soru işareti olarak `;`, Arapçada `؟ ؛ ،`, Fransızca arayüz metinlerinde
   `: ; ? !` öncesinde bölünemez boşluk, İngilizcede bulunduğu yerlerde "…".
 - Mevcut çevirilerdeki terminolojiyi koruyun (proje, kaynak klasör, dizinleme çalışması, varlık, kanıt, parça, embedding …).
+  **Arapçanın** aşağıda kendi üslup kuralları vardır.
+
+### Arapça üslup {#arabic-style}
+
+Arapça arayüz, İngilizceden sözcük sözcük çevrilmiş gibi değil, Arapça yazılmış gibi okunmalıdır:
+
+- **"Code"**, bir metinde ilk geçtiği yerde "الكود البرمجي", sonrasında "الكود" olur; **"source code"** "الكود المصدري" olur.
+  "شيفرة" hiçbir biçimde kullanılmaz (الشيفرة، الشيفرة البرمجية، الشيفرة المصدرية، شيفرته): `TranslationStyleTests` bu durumda başarısız
+  olur. Yerin dar olduğu çok kısa etiketler yalnızca "الكود" veya "كود" kullanabilir (tür etiketi "كود", "نسخ الكود" düğmesi, `{0} كود`).
+  "الكود" erildir: sıfatlar, fiiller ve zamirler ona uyar ("الكود المصدري متاح"، "الكود البرمجي والتوثيق المفهرسَين"، "كوده المصدري").
+- **Sözcüğü sözcüğüne iyelik yok.** "your" mekanik olarak çevrilmez: "الخاص بك / الخاصة بك", "كودك", "شيفرتك", "وكيلك" kullanılmaz.
+  Bağlam açıksa iyelik atılır ("ربط وكلاء البرمجة"، "أضف أول مشروع"، "اسم المستخدم"); bitişik zamir yalnızca sahipliğin önemli olduğu yerde
+  kalır (diğer kullanıcıların projelerinden farklı olarak sizin projeleriniz: "مشاريعك"، "محادثاتك"، "كلمة مرورك").
+- **Fiil cümleleri.** Mesajlarda "تم + fiil ismi" yerine fiil tercih edilir: "تم حفظ / تم إنشاء / تم إبطال" yerine "حُفظت الإعدادات"، "أُنشئ
+  المشروع"، "أُبطل المفتاح". "بواسطة" yerine bir fiil veya ilgi cümlesi tercih edilir ("Used by" için "يستخدمه", "Requested by" için "طلبه").
+- **Doğal bağlaçlar.** Birbiriyle ilişkili ifadeler iki nokta ve noktalı virgülle sıralanmak yerine "و" "ف" "لذا" "إذ" "لكن" ile bağlanır;
+  "as" için "كـ" ("بوصفه"، "في صورة"), "بشكل + sıfat" (zarf kullanılır: "تطابقًا تامًا"، "على نحو سليم") ve "بدون" ("دون" kullanılır)
+  kullanılmaz.
+- **Etiketler kısadır.** Düğmeler ve menü öğeleri fiil isimleridir ("حذف"، "حفظ"، "تعيينه افتراضيًا"); durum etiketleri, tanımladıkları şeye
+  uyan sıfatlardır ("ناجح"، "فاشل"، "ملغى"; bir iş veya veritabanı için: "مكتملة"، "فاشلة"). Bir düğmenin ihtiyaç duymadığı sözcükler eklenmez.
+- Yalnızca **Modern Standart Arapça**, halk dili biçimleri yok; kullanıcıya hitap edildiğinde eril tekil ikinci kişi.
+- **Tutarlı terimler**: "الرسم البياني للمعرفة / للملفات" ("رسم المعرفة البياني" değil)، kullanıcının kendi profili dahil her profil için
+  "الملف التعريفي" (asla "الملف الشخصي" veya "ملفك الشخصي")، hız sınırının ilk geçtiği yerde "دلو الرموز (token bucket)" ve sonrasında
+  "دلو الرموز"، Data Protection anahtar halkası için "حلقة المفاتيح"، uzaktan MCP ve HTTP erişimi için "عن بُعد" ("MCP عن بُعد"، "عن بُعد · HTTP")،
+  dizinleme çalışmaları için "تشغيل الفهرسة" / "تشغيلات الفهرسة"، kullanımdan kaldırılmış bir veritabanı için "متقاعدة"، LLM ve embedding
+  token'ları için "الوحدات النصية" (sayılar çoğul metinlerdir, hızlar için "وحدة نصية/ث"; kod sembolleri için "الرموز", güvenlik token'ları için
+  "رمز الوصول" / "رمز الإعداد" kalır)، derleme (build) için "البناء" ve sürüm (release) için "الإصدار"، filtreler için "عوامل التصفية"،
+  "الإحصاءات"، parametreler için "المعلمات".
+- Her çoğul biçimi dilbilgisine uygun tutun (bir ve iki sözcükle, sayılan isim cümlenin gerektirdiği hâlde) ve yer tutucuları doğal sözcük
+  sırası için yeniden sıralayın. Bir servis mesajındaki (`Svc_…`) veya tanılama raporundaki (`DiagRpt…`) bir sayı çoğul metin olamaz: ifadeyi
+  her sayı doğru okunacak şekilde kurun ("المهلة المحددة (بالثواني: {0})"، "إجابات قيد الكتابة عددها {0}").
 
 ## Metin ekleme veya değiştirme {#adding-or-changing-a-text}
 
 1. İngilizce metni, ait olduğu alanın önekini taşıyan bir anahtarla `SharedResource.resx` dosyasına ekleyin veya dosyada değiştirin.
-2. Aynı çekme isteğinde, aynı anahtarı çevrilmiş metinle **tüm** `SharedResource.<code>.resx` dosyalarına ekleyin. Bir dilde
-   eksik anahtar, fazladan anahtar, boş değer veya farklı yer tutucular olduğunda testler başarısız olur.
+2. Diğer dillere dokunmayın: anahtar orada bekleyen durumdadır ve herkese açılmadan önceki çeviri geçişine kadar İngilizce metni gösterir
+   (`media translations export --pending`, `tools/media/README.md`). Testler anahtarı eksik olan bir dili bildirir; bir dilde fazladan anahtar,
+   boş değer veya farklı yer tutucular olduğunda (ve `CONTEXTINDEX_STRICT_TRANSLATIONS=1` ile eksik anahtarda da) başarısız olur. Metni her
+   dilde denetleyen bir test, metnin beklemede olduğu dilleri atlar:
+   `PendingTranslations.SkipIfUiTextPending(code, "Key")` (`tests/Shared/PendingTranslations.cs`).
 3. Metni bileşende `L["Key"]` veya `L["Key", argument]` aracılığıyla kullanın (`@inject IStringLocalizer<SharedResource> L`). İşaretlemeye asla
    İngilizce metin yazmayın: `LocalizationTests` bu durumda başarısız olur (ürün ve protokol adları kısa bir izin listesindedir). `TranslationStyleTests`,
    bir çeviride İngilizce düz metin kaldığında, bir dilde hitap biçimleri karıştığında veya İspanyolca, Yunanca ya da Arapçada dile özgü
@@ -239,11 +276,12 @@ gerektiren metinleri belirtir. Bkz. [API başvurusu](#the-api-reference).
 
 | Test sınıfı | Test paketi | Denetimler |
 |---|---|---|
-| `LanguageTests` | Web (bUnit) | Bayrakları, kendi dilindeki adları ve her biri için bir kaynak dosyasıyla dokuz dil; her dil için İngilizceyle aynı anahtar kümesi, boş değer bulunmaması ve aynı yer tutucular; her biçim dizesinin örnek argümanlarla oluşturulması (`FormatException` olmaması; çoğul metinler için ayrıca 0, 1, 2, 3, 11, 100 ve 1234 sayıları); her çoğul metnin tam olarak kendi dilinin kategorilerini sağlaması; her servis mesajının çevrilmesi; Almancanın "du" hitabını ve İsviçre yazımını kullanması; eksik anahtarlar için İngilizce kullanılması; Arapçanın Latin rakamları ve Miladi takvimle biçimlendirilmesi; seçicinin her dili listelemesi ve geçerli dili göstermesi; `<html>` öğesinin dil ve yön içermesi; yön belirten simgelerin aynalanması; yazı tiplerinin Yunan ve Arap yazı sistemlerini kapsaması |
+| `LanguageTests` | Web (bUnit) | Bayrakları, kendi dilindeki adları ve her biri için bir kaynak dosyasıyla dokuz dil; her dil için İngilizcede olmayan anahtar bulunmaması (dilde eksik olan anahtar beklemededir), boş değer bulunmaması ve aynı yer tutucular; her biçim dizesinin örnek argümanlarla oluşturulması (`FormatException` olmaması; çoğul metinler için ayrıca 0, 1, 2, 3, 11, 100 ve 1234 sayıları); her çoğul metnin tam olarak kendi dilinin kategorilerini sağlaması; her servis mesajının çevrilmesi; Almancanın "du" hitabını ve İsviçre yazımını kullanması; eksik anahtarlar için İngilizce kullanılması; Arapçanın Latin rakamları ve Miladi takvimle biçimlendirilmesi; seçicinin her dili listelemesi ve geçerli dili göstermesi; `<html>` öğesinin dil ve yön içermesi; yön belirten simgelerin aynalanması; yazı tiplerinin Yunan ve Arap yazı sistemlerini kapsaması |
 | `LocalizationTests` | Web (bUnit) | Servis mesajlarının aynı yer tutucuları içeren kaynaklara sahip olması ve arayüz kültüründe gösterilmesi; bileşen işaretlemesinin doğrudan yazılmış İngilizce içermemesi |
-| `PageAndResourceTests` | Web (bUnit) | Bir bileşende kullanılan her anahtarın tüm dillerde bulunması |
-| `ApiDocsResourceTests` | Web (bUnit) | Dokuz dilin tümünde eşleşen anahtarlar, kod aralıkları, yer tutucular ve Markdown satırları içeren `ApiDocs.*.resx`; Almancada İsviçre yazımı; Scalar arayüzünün her dil için yerleşik olması veya sağlanması |
+| `PageAndResourceTests` | Web (bUnit) | Bir bileşende kullanılan her anahtarın İngilizcede bulunması (başka bir dilde eksik olan beklemededir) |
+| `ApiDocsResourceTests` | Web (bUnit) | Dokuz dilin tümünde artık anahtar içermeyen (eksik olan beklemededir) ve kod aralıkları, yer tutucular ve Markdown satırları eşleşen `ApiDocs.*.resx`; Almancada İsviçre yazımı; Scalar arayüzünün her dil için yerleşik olması veya sağlanması |
 | `CircuitCultureTests` | Web (bUnit) | Arka plan iş parçacıklarından gelen canlı güncellemelerin devrenin kültürleriyle oluşturulması |
+| `PendingTranslationTests` | Web (bUnit) | Yalnızca İngilizcede bulunan bir anahtarın (bir test fikstürü) her kültürde (`pt-PT` gibi bölgesel olanlar ve desteklenmeyenler dahil), çoğul metin olarak da İngilizce gösterilmesi, asla anahtarı olarak gösterilmemesi; testlerin bunu bildirmesi ve katı modun (`CONTEXTINDEX_STRICT_TRANSLATIONS=1`) bu durumda başarısız olması |
 | `ApiDocsLocalizationTests` | Entegrasyon | Her dil için çevrilmiş OpenAPI belgesi; yalın belgenin İngilizce kalması |
 | `LanguageE2ETests` (`Tests/LanguageTests.cs` dosyası) | E2E (Playwright) | Her dilin seçilebilmesi ve hatırlanması; seçicinin klavyeyle ve oturum açma sayfasında çalışması; Arapçanın 1440 px ve 390 px boyutlarında sağdan sola düzenlenmesi (kenar çubuğu sağda, telefonlarda çekmece sağdan açılır, yatay kaydırma yoktur, eş aralıklı içerik soldan sağadır); Yunanca, Türkçe ve Arapçanın uygulamanın kendisinin barındırdığı yazı tiplerini kullanması |
 

@@ -83,7 +83,7 @@ dort mit einer **leeren** Datenbank: Benutzer, Einstellungen und Projekte werden
 2. <span class="ci-ui">Stattdessen PostgreSQL verwenden</span> öffnet das PostgreSQL-Formular. Die Schaltfläche wird nur angezeigt, wenn dieser Build den
    PostgreSQL-Provider enthält.
 
-Mit SQLite ist in Schritt 1 nichts zu tun: Fahre mit [dem Administrator](#step-2--administrator) fort.
+Mit SQLite ist für die Datenbank nichts zu tun: Fahre mit [dem Administrator](#step-1--administrator) fort.
 
 :::note[SQLite verwenden (Standard)]
 
@@ -242,7 +242,7 @@ Wenn alle Prüfungen bestehen, führt <span class="ci-ui">Testen und PostgreSQL 
 4. nach dem Neustart legen die Migrationen die Verwaltungsdatenbank (mit dem Namen aus Feld 5) und deren Tabellen an. Die Verbindung wird
    unter **Administration → Datenbankverbindungen** gespeichert, damit Projektdatenbanken angelegt werden können, ohne den Server erneut einzugeben.
 
-Danach öffnet sich die Einrichtungsseite erneut mit PostgreSQL als aktueller Datenbank: Fahre mit [dem Administrator](#step-2--administrator) fort.
+Danach öffnet sich die Einrichtungsseite erneut mit PostgreSQL als aktueller Datenbank: Fahre mit [dem Administrator](#step-1--administrator) fort.
 
 :::note[Wenn die Seite nicht fortfährt]
 
@@ -270,7 +270,7 @@ Schritt ist dann schreibgeschützt:
 Um eine andere Datenbank zu verwenden, ändere die Konfiguration und starte ContextIndex neu. Dies ist die übliche Einrichtung für Docker Compose und für
 verwaltete Bereitstellungen, bei denen die Datenbank Teil der Bereitstellung ist.
 
-## Schritt 2 · Administrator {#step-2--administrator}
+## Schritt 1 · Administrator {#step-1--administrator}
 
 <Screenshot
   name="setup/administrator"
@@ -297,7 +297,9 @@ Zwei weitere Teile des Formulars sind im Bild oben nicht markiert:
 - <span class="ci-ui">Einrichtungs-Token</span> (erforderlich): <span class="ci-ui">Das Einrichtungs-Token aus der Konsole oder dem Protokoll des Servers (siehe
   „Einrichtungs-Token“ oben).</span> Format `XXXXX-XXXXX-XXXXX-XXXXX`.
 - <span class="ci-ui">Anonyme Nutzungsstatistik</span>: <span class="ci-ui">Anonyme Nutzungsstatistik teilen</span> und
-  <span class="ci-ui">Funktionsnutzung einbeziehen</span>, beide vorausgewählt (<span class="ci-ui">Empfohlen</span>), mit einer Erklärung und
+  <span class="ci-ui">Funktionsnutzung einbeziehen</span>, beide vorausgewählt (<span class="ci-ui">Empfohlen. Du kannst das jederzeit unter Administration → Nutzungsstatistik ändern.</span>
+  und <span class="ci-ui">Empfohlen. Zählt, welche Seiten und Funktionen verwendet werden; keine Klicks und keine Inhalte. Gilt nur, wenn du
+  die Nutzungsstatistik teilst.</span>), mit einer Erklärung und
   <span class="ci-ui">Vorschau des nächsten Berichts</span>. Damit öffnest du den tatsächlichen Bericht, der gesendet würde (<span class="ci-ui">Nächster Bericht
   (Vorschau)</span>, `/account/setup/usage-statistics`), in einem neuen Tab. Beide Optionen lassen sich später unter Administration → Nutzungsstatistik ändern
   ([Anonyme Nutzungsstatistik](../administration/usage-statistics)).

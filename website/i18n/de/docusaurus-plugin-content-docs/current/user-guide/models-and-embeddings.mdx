@@ -696,7 +696,10 @@ mit einem ONNX-Export der Pipelines `feature-extraction` und `sentence-similarit
 Modelle</span>, permissive Lizenz, <span class="ci-ui">Grösste Datei (geschätzt)</span> und <span class="ci-ui">Genauigkeit</span>
 (int8 für die CPU, fp32, fp16 für die GPU, 4-Bit). Sortiere nach Downloads, Likes oder letzter Aktualisierung. Ein Ergebnis zeigt Lizenz, Zugriffsbeschränkung, Sprachen,
 Beliebtheit, die ONNX-Exporte nach Genauigkeit und eine einzeilige grobe Geschwindigkeitsschätzung; ein Repository ohne `tokenizer.json` wird
-bereits in der Liste mit <span class="ci-ui">Kein tokenizer.json</span> gekennzeichnet.
+bereits in der Liste mit <span class="ci-ui">Kein tokenizer.json</span> gekennzeichnet. Vor der ersten Suche bietet der Dialog vorgeschlagene Suchen
+(multilingual-e5, bge-small, all-MiniLM, gte-small, nomic-embed, snowflake-arctic-embed) und <span class="ci-ui">Die meistgeladenen anzeigen</span> an;
+es wird nichts kontaktiert, bis du eine davon wählst. Escape oder ein Klick ausserhalb des Dialogs schliesst ihn (nicht, während ein Download
+gestartet wird oder nachdem seine Lizenz akzeptiert wurde).
 
 <Screenshot
   name="embeddings/hf-search"

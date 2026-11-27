@@ -310,8 +310,11 @@ sua barra desde o início da execução: antes de começar (<span class="ci-ui">
 <span class="ci-ui">falhou</span>, ou <span class="ci-ui">interrompida</span> quando a execução foi cancelada ou colocada em pausa). Nenhuma barra aparece
 ou desaparece enquanto a execução trabalha, e o cartão mantém o seu tamanho. As etapas sobrepõem-se: os embeddings são calculados enquanto os ficheiros
 ainda estão a ser guardados. A página de indexação e a página do projeto mostram as mesmas barras sem os processos e mantêm-nas quando a execução termina: a
-página de indexação em <span class="ci-ui">Terminadas recentemente</span> (a última execução de até três projetos), a página do projeto e as suas
-estatísticas em <span class="ci-ui">Última execução</span>, mesmo depois de o servidor ser reiniciado.
+página de indexação em <span class="ci-ui">Terminadas recentemente</span>, a página do projeto e as suas
+estatísticas em <span class="ci-ui">Última execução</span>, mesmo depois de o servidor ser reiniciado. <span class="ci-ui">Terminadas recentemente</span> está recolhida até a
+abrir (a página memoriza a sua escolha neste navegador): lista a última execução de cada projeto que não está a ser indexado agora numa linha compacta
+(resultado, projeto, quando terminou, quanto tempo demorou, ficheiros, embeddings, erros e <span class="ci-ui">Detalhes</span> para a página da execução),
+as cinco mais recentes primeiro e as outras atrás de <span class="ci-ui">Mostrar mais</span>; a seta no início de uma linha mostra as barras das fases dessa execução.
 
 <span class="ci-ui">Pausar</span> para uma execução em curso ou em fila depois de o trabalho em curso ter sido escrito; o seu estado passa a
 <span class="ci-ui">Em pausa</span>. <span class="ci-ui">Retomar</span> continua a mesma execução sem refazer o trabalho já concluído. Detalhes,

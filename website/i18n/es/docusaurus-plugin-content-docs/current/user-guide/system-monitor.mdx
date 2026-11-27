@@ -199,7 +199,7 @@ Los adaptadores virtuales (Hyper-V, WSL, puentes de Docker, VPN y adaptadores de
 
 <Screenshot
   name="system-monitor/gpu"
-  alt="La sección de GPU: el gráfico de uso y una tarjeta por adaptador gráfico con sus motores, memoria, temperatura y potencia"
+  alt="La sección de GPU: una tarjeta por dispositivo con su gráfico de procesamiento y memoria en uso, junto a sus motores, memoria, temperatura y potencia"
   marks={[
     {n: 1, region: 'chart'},
     {n: 2, region: 'adapter'},
@@ -208,13 +208,21 @@ Los adaptadores virtuales (Hyper-V, WSL, puentes de Docker, VPN y adaptadores de
 
 <span class="ci-ui">Todas las GPU y NPU del equipo, de cualquier fabricante. El uso es el del motor más ocupado (como en el Administrador de tareas); la memoria dedicada es la memoria propia del dispositivo y la memoria compartida, la memoria del sistema que usa.</span>
 
-1. <span class="ci-ui">Uso de la GPU</span>: en directo, una línea por dispositivo con valores de uso (hasta ocho); en un intervalo almacenado, la GPU más ocupada.
-2. Una tarjeta por dispositivo: GPU integradas y dedicadas y unidades de procesamiento neuronal de cualquier fabricante (una iGPU junto a una dGPU,
-   varias tarjetas, una NPU sola). Muestra su nombre, su tipo <span class="ci-ui">GPU integrada</span>, <span class="ci-ui">GPU dedicada</span>, <span class="ci-ui">GPU, tipo desconocido</span> (cuando el sistema operativo no lo indica; nunca se adivina) o <span class="ci-ui">NPU · acelerador de IA</span> (sin salida de
-   pantalla), el origen de los valores (por ejemplo `dxcore+pdh+kmt+nvml`), <span class="ci-ui">Uso</span> con la tendencia del último minuto, una barra por motor (<span class="ci-ui">3D</span>,
-   <span class="ci-ui">Cálculo</span>, <span class="ci-ui">Copia</span>, <span class="ci-ui">Descodificación de vídeo</span>, <span class="ci-ui">Codificación de vídeo</span>, <span class="ci-ui">Otro</span>), <span class="ci-ui">Fabricante</span>,
-   <span class="ci-ui">Versión del controlador</span>, <span class="ci-ui">Memoria dedicada</span>, <span class="ci-ui">Memoria compartida</span>, <span class="ci-ui">Temperatura</span> y <span class="ci-ui">Potencia</span>. Un dispositivo que el
-   sistema operativo enumera sin valores de uso permanece en la página con <span class="ci-ui">No hay datos de uso en este sistema</span>.
+1. Un gráfico de líneas por dispositivo con dos líneas en el intervalo de la página: <span class="ci-ui">Procesamiento</span> (el uso, motor más ocupado) y la memoria en uso:
+   <span class="ci-ui">Memoria dedicada en uso</span> para una GPU dedicada, <span class="ci-ui">Memoria compartida en uso</span> para una GPU integrada o una NPU (su memoria dedicada es
+   solo una pequeña ventana reservada). En directo muestra los últimos cinco minutos; 1 h, 24 h, 7 d y los intervalos personalizados muestran el historial
+   guardado del propio dispositivo (conservado a partir de esta versión; un intervalo anterior indica <span class="ci-ui">Todavía no hay cifras guardadas de este dispositivo en este intervalo.</span>).
+2. Junto al gráfico, por dispositivo (GPU integradas y dedicadas y unidades de procesamiento neuronal de cualquier fabricante: una iGPU junto a una dGPU,
+   varias tarjetas, una NPU sola): su nombre, su tipo <span class="ci-ui">GPU integrada</span>, <span class="ci-ui">GPU dedicada</span>, <span class="ci-ui">GPU, tipo desconocido</span> (cuando el sistema operativo no lo indica; nunca se adivina) o <span class="ci-ui">NPU · acelerador de IA</span> (sin salida de
+   pantalla), el origen de los valores (por ejemplo `dxcore+pdh+kmt+nvml`), <span class="ci-ui">Uso</span>, <span class="ci-ui">Temperatura</span>, <span class="ci-ui">Potencia</span>, las barras
+   <span class="ci-ui">Memoria dedicada</span> y <span class="ci-ui">Memoria compartida</span> con los valores completos «usado de total», una barra por motor (<span class="ci-ui">3D</span>,
+   <span class="ci-ui">Cálculo</span>, <span class="ci-ui">Copia</span>, <span class="ci-ui">Descodificación de vídeo</span>, <span class="ci-ui">Codificación de vídeo</span>, <span class="ci-ui">Otro</span>), <span class="ci-ui">Fabricante</span> y
+   <span class="ci-ui">Versión del controlador</span>. Un dispositivo que el sistema operativo enumera sin valores de uso permanece en la página con
+   <span class="ci-ui">No hay datos de uso en este sistema</span>.
+
+Con más de tres dispositivos, <span class="ci-ui">Ordenar dispositivos</span> los ordena por <span class="ci-ui">Más ocupados</span> (el valor predeterminado; la media del último minuto o del
+intervalo, para que el orden no salte con cada muestra), <span class="ci-ui">Memoria en uso</span> o <span class="ci-ui">Nombre</span>. Los tres primeros se muestran como tarjetas; los demás se
+enumeran en <span class="ci-ui">Más dispositivos</span> como filas compactas con su tipo, uso, memoria y tendencia, y se abren en la tarjeta completa con un clic.
 
 ### De dónde proceden los valores {#gpu-sources}
 
@@ -227,7 +235,8 @@ Los adaptadores virtuales (Hyper-V, WSL, puentes de Docker, VPN y adaptadores de
 La biblioteca del controlador de NVIDIA se asocia a su adaptador por la dirección PCI (si no, por un nombre que solo tiene una GPU), de modo que una
 GPU nunca aparece dos veces; una GPU de NVIDIA sin adaptador de pantalla (modo de cálculo) se enumera solo a partir de la biblioteca. El Neural Engine
 de los chips de Apple no tiene una interfaz pública de uso y no se enumera. La misma lista está disponible mediante `GET /api/v1/admin/monitoring/resources/gpus` y `contextindex monitoring gpus` (con el uso medio de
-cada dispositivo en una ventana) y, por dispositivo, como métricas de OpenTelemetry `hw.gpu.*`.
+cada dispositivo en una ventana y su clave de historial: `GET /api/v1/admin/monitoring/resources/history?metric=gpu.device.<key>.utilization_percent` y `…memory_used_percent` devuelven
+la serie guardada del dispositivo) y, por dispositivo, como métricas de OpenTelemetry `hw.gpu.*`.
 
 <span class="ci-ui">La temperatura y la potencia aparecen cuando el controlador las informa: la temperatura como en el Administrador de tareas, la potencia solo con la biblioteca del controlador del fabricante (NVIDIA: se instala con el controlador).</span>
 Sin ningún dispositivo, la sección muestra <span class="ci-ui">No hay métricas de GPU</span> con <span class="ci-ui">No se encontró ninguna GPU.</span> o <span class="ci-ui">No disponible: …</span> y el

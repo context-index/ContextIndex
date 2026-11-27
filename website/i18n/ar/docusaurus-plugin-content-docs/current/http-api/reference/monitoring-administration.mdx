@@ -24,7 +24,7 @@ toc_max_heading_level: 2
 | [`GET /api/v1/admin/monitoring/resource-indicator`](#get-admin-monitoring-resource-indicator) | مؤشر موارد مباشر ومختصر (CPU وRAM وGPU عند توفرها) لشريط التنقل. | مسؤول |
 | [`GET /api/v1/admin/monitoring/resources`](#get-admin-monitoring-resources) | الموارد الحالية للمضيف والعملية والحاوية وGPU والقرص والشبكة والمستشعرات. | مسؤول |
 | [`GET /api/v1/admin/monitoring/resources/gpus`](#get-admin-monitoring-resources-gpus) | جميع وحدات GPU وNPU في المضيف، أيًّا كانت الشركة المصنّعة (النوع، والشركة المصنّعة، وبرنامج التشغيل، والاستخدام لكل محرك، والذاكرة، ودرجة الحرارة، والقدرة)، مع متوسط استخدام كل جهاز خلال النافذة الزمنية (1-900 ث، والافتراضي 60). | مسؤول |
-| [`GET /api/v1/admin/monitoring/resources/limits`](#get-admin-monitoring-resources-limits) | The CPU, GPU and NPU resource limits and what they do now: the effective limit per feature, every GPU and NPU with its general limit, measured utilization, ContextIndex's own share and the time work waited for the limit, the NPU option and what each kind of model can do with the NPU, the models with custom settings, and the limits above the recommended 80 %. | مسؤول |
+| [`GET /api/v1/admin/monitoring/resources/limits`](#get-admin-monitoring-resources-limits) | حدود موارد المعالج ووحدات GPU وNPU وأثرها الحالي: الحد الفعلي لكل ميزة، وكل وحدة GPU وNPU مع حدها العام واستخدامها المقيس وحصة ContextIndex نفسه منه والوقت الذي انتظره العمل بسبب الحد، وخيار NPU وما يمكن لكل نوع من النماذج فعله بوحدة NPU، والنماذج ذات الإعدادات المخصصة، والحدود التي تتجاوز 80 % الموصى بها. | مسؤول |
 | [`GET /api/v1/admin/monitoring/resources/live`](#get-admin-monitoring-resources-live) | العينات المحفوظة في الذاكرة (الافتراضي آخر 5 دقائق، و15 كحد أقصى؛ عينة واحدة لكل فاصل أخذ عينات، الأقدم أولًا). | مسؤول |
 | [`GET /api/v1/admin/monitoring/resources/history`](#get-admin-monitoring-resources-history) | سلاسل زمنية للموارد: عينات خام حتى 1 h (في الذاكرة)، وفئات بالدقيقة حتى يومين، وتجميعات بالساعة حتى 60 يومًا، وتجميعات يومية لما بعد ذلك (النطاق 1h/24h/7d/30d/90d/1y أو from/to). | مسؤول |
 | [`GET /api/v1/admin/monitoring/storage`](#get-admin-monitoring-storage) | عدد الصفوف يوميًا، وتقدير حجم الصف، ومدة الاحتفاظ لكل نوع من السجل المخزَّن (تكلفة التخزين لخيارات الاحتفاظ). | مسؤول |
@@ -273,9 +273,9 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 
 ## `GET /api/v1/admin/monitoring/resources/limits` {#get-admin-monitoring-resources-limits}
 
-The CPU, GPU and NPU resource limits and what they do now: the effective limit per feature, every GPU and NPU with its general limit, measured utilization, ContextIndex's own share and the time work waited for the limit, the NPU option and what each kind of model can do with the NPU, the models with custom settings, and the limits above the recommended 80 %.
+حدود موارد المعالج ووحدات GPU وNPU وأثرها الحالي: الحد الفعلي لكل ميزة، وكل وحدة GPU وNPU مع حدها العام واستخدامها المقيس وحصة ContextIndex نفسه منه والوقت الذي انتظره العمل بسبب الحد، وخيار NPU وما يمكن لكل نوع من النماذج فعله بوحدة NPU، والنماذج ذات الإعدادات المخصصة، والحدود التي تتجاوز 80 % الموصى بها.
 
-A GPU limit is the share of time ContextIndex's own work may keep a device busy: ContextIndex pauses between embedding batches and chat tokens to stay below it. Other applications' GPU use is not limited. The most specific limit wins: project, model, feature, device, system default. The limits are changed with PUT /api/v1/admin/settings (general, feature and model settings) and PUT /api/v1/manage/projects/\{id\} (project limits).
+حد GPU هو نسبة الوقت التي يمكن أن يُبقي فيها عملُ ContextIndex نفسه جهازًا مشغولًا: يتوقف ContextIndex لحظات بين دفعات التضمين والوحدات النصية للمحادثة كي يبقى دونه، ولا يُقيَّد استخدام التطبيقات الأخرى لوحدة GPU. ويسري الحد الأكثر تحديدًا: المشروع، ثم النموذج، ثم الميزة، ثم الجهاز، ثم الإعداد الافتراضي للنظام. وتُغيَّر الحدود عبر PUT /api/v1/admin/settings (الإعدادات العامة وإعدادات الميزات والنماذج) وPUT /api/v1/manage/projects/\{id\} (حدود المشروع).
 
 | | |
 |---|---|

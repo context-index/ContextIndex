@@ -46,8 +46,12 @@ Sprache hat eine Datei pro Ressourcensatz.
 | `ApiDocs` | `ApiDocs.resx` und `ApiDocs.<code>.resx` (acht Dateien) | `ApiDocsLocalizer` | Die menschenlesbaren Texte des OpenAPI-Dokuments für die API-Referenz unter `/api/docs` |
 | `ScalarUi` | `ScalarUi.resx`, `ScalarUi.it.resx`, `ScalarUi.tr.resx`, `ScalarUi.el.resx` | `ApiReferenceLocalization` | Die Oberflächentexte der API-Referenz (Scalar) für die Sprachen, die Scalar nicht mitliefert |
 
-Fehlt ein Schlüssel in einer Sprache, wird der englische Text verwendet. Die Tests stellen sicher, dass dies nie in eine Veröffentlichung gelangt (siehe
-[Tests](#tests)).
+Fehlt ein Schlüssel in einer Sprache, wird der englische Text verwendet, in jeder Kultur der Sprache (`pt-PT` und `pt-BR` verwenden `pt`,
+`de-CH` verwendet `de`). Bis das Projekt öffentlich wird, ist ein solcher Schlüssel eine **ausstehende Übersetzung**: Änderungen fügen neue
+Texte nur auf Englisch hinzu, die Tests melden die ausstehenden Schlüssel (ihre Anzahl und die ersten) statt fehlzuschlagen, und die
+Übersetzungen entstehen einmal, im Übersetzungsdurchgang vor der Veröffentlichung. Dieser Durchgang endet mit den Tests, ausgeführt mit
+`CONTEXTINDEX_STRICT_TRANSLATIONS=1`, bei denen eine ausstehende Übersetzung wieder fehlschlägt, sodass keine in eine Veröffentlichung gelangt
+(siehe [Tests](#tests)).
 
 ### Schlüsselnamen {#key-names}
 
@@ -183,16 +187,52 @@ Andere Schriftsysteme greifen auf die Systemschriftarten zurück. Text, der wede
 - Sprachspezifische Zeichensetzung: Spanisch `¿…?`, Griechisch `;` als Fragezeichen, Arabisch `؟ ؛ ،`, Französisch mit geschütztem Leerzeichen vor
   `: ; ? !` in den UI-Texten, „…“, wo es im Englischen steht.
 - Behalte die Terminologie der bestehenden Übersetzungen bei (Projekt, Quellordner, Indizierungslauf, Entität, Beleg, Chunk, Embedding …).
+  **Arabisch** hat unten eigene Stilregeln.
+
+### Arabischer Stil {#arabic-style}
+
+Die arabische Oberfläche muss sich lesen, als wäre sie auf Arabisch geschrieben, nicht Wort für Wort aus dem Englischen übersetzt:
+
+- **„Code“** ist „الكود البرمجي“ bei der ersten Erwähnung in einem Text und danach „الكود“; **„Quellcode“** ist „الكود المصدري“.
+  Nie „شيفرة“ in irgendeiner Form (الشيفرة، الشيفرة البرمجية، الشيفرة المصدرية، شيفرته): `TranslationStyleTests` schlägt dabei fehl. Sehr
+  kurze Beschriftungen, wo der Platz knapp ist, dürfen „الكود“ oder „كود“ allein verwenden (der Art-Chip „كود“, die Schaltfläche „نسخ الكود“, `{0} كود`).
+  „الكود“ ist maskulin: Adjektive, Verben und Pronomen richten sich danach („الكود المصدري متاح“، „الكود البرمجي والتوثيق
+  المفهرسَين“، „كوده المصدري“).
+- **Keine wörtlichen Possessive.** Übersetze „your“ nicht mechanisch: kein „الخاص بك / الخاصة بك“, kein „كودك“, „شيفرتك“,
+  „وكيلك“. Lass das Possessiv weg, wenn der Zusammenhang klar ist („ربط وكلاء البرمجة“، „أضف أول مشروع“، „اسم المستخدم“); behalte ein angehängtes
+  Pronomen nur, wo der Besitz wichtig ist (deine Projekte im Gegensatz zu den Projekten anderer Benutzer: „مشاريعك“، „محادثاتك“، „كلمة مرورك“).
+- **Verbalsätze.** Ziehe in Meldungen ein Verb einem „تم + Verbalnomen“ vor: „حُفظت الإعدادات“، „أُنشئ المشروع“، „أُبطل المفتاح“
+  statt „تم حفظ / تم إنشاء / تم إبطال“. Ziehe ein Verb oder einen Relativsatz einem „بواسطة“ vor („يستخدمه“ für „Used by“,
+  „طلبه“ für „Requested by“).
+- **Natürliche Verbindungen.** Verbinde zusammengehörige Aussagen mit „و“ „ف“ „لذا“ „إذ“ „لكن“, statt sie mit Doppelpunkten und
+  Semikolons aneinanderzureihen; vermeide „كـ“ für „als“ („بوصفه“، „في صورة“), „بشكل + Adjektiv“ (verwende das Adverb: „تطابقًا تامًا“، „على نحو سليم“)
+  und „بدون“ (verwende „دون“).
+- **Beschriftungen sind kurz.** Schaltflächen und Menüeinträge sind Verbalnomen („حذف“، „حفظ“، „تعيينه افتراضيًا“); Status-Chips sind Adjektive,
+  die sich nach dem Beschriebenen richten („ناجح“، „فاشل“، „ملغى“; ein Job oder eine Datenbank: „مكتملة“، „فاشلة“). Füge keine Wörter hinzu, die eine
+  Schaltfläche nicht braucht.
+- **Modernes Standardarabisch** allein, keine umgangssprachlichen Formen; die maskuline zweite Person Singular, wenn der Benutzer angesprochen wird.
+- **Einheitliche Begriffe**: „الرسم البياني للمعرفة / للملفات“ (nicht „رسم المعرفة البياني“)، „الملف التعريفي“ für jedes Profil, auch das eigene des
+  Benutzers (nie „الملف الشخصي“ oder „ملفك الشخصي“)، „دلو الرموز (token bucket)“ bei der ersten Erwähnung des Ratenlimits und danach „دلو الرموز“،
+  „حلقة المفاتيح“ für den Schlüsselring von Data Protection، „عن بُعد“ für Remote-MCP- und HTTP-Zugriff („MCP عن بُعد“، „عن بُعد · HTTP“)، „تشغيل الفهرسة“ / „تشغيلات الفهرسة“ für Indizierungsläufe، „متقاعدة“ für eine ausgemusterte
+  Datenbank، „الوحدات النصية“ für LLM- und Embedding-Tokens (Anzahlen sind Pluraltexte, „وحدة نصية/ث“ für Raten; „الرموز“ bleibt für Code-Symbole,
+  „رمز الوصول“ / „رمز الإعداد“ für Sicherheitstokens)، „البناء“ für einen Build und „الإصدار“ für ein Release، „عوامل التصفية“ für Filter، „الإحصاءات“، „المعلمات“ für Parameter.
+- Halte jede Pluralform grammatisch korrekt (eins und zwei als Wörter, das gezählte Nomen im Kasus, den der Satz verlangt), und ordne die
+  Platzhalter in natürlicher Wortfolge an. Eine Anzahl in einer Dienstmeldung (`Svc_…`) oder im Diagnosebericht (`DiagRpt…`) kann kein
+  Pluraltext sein: Formuliere sie so, dass jede Zahl korrekt gelesen wird („المهلة المحددة (بالثواني: {0})“، „إجابات قيد الكتابة عددها {0}“).
 
 ## Einen Text hinzufügen oder ändern {#adding-or-changing-a-text}
 
 1. Füge den englischen Text in `SharedResource.resx` hinzu oder ändere ihn dort, mit einem Schlüssel, der das Präfix seines Bereichs hat.
-2. Füge denselben Schlüssel im selben Pull Request mit dem übersetzten Text zu **jeder** `SharedResource.<code>.resx` hinzu. Die Tests schlagen fehl,
-   wenn einer Sprache ein Schlüssel fehlt, sie einen zusätzlichen Schlüssel, einen leeren Wert oder andere Platzhalter enthält.
+2. Lass die anderen Sprachen unverändert: Dort ist der Schlüssel ausstehend und zeigt den englischen Text bis zum Übersetzungsdurchgang vor der
+   Veröffentlichung (`media translations export --pending`, `tools/media/README.md`). Die Tests melden eine Sprache, der der Schlüssel fehlt, und
+   schlagen fehl, wenn eine Sprache einen zusätzlichen Schlüssel, einen leeren Wert oder andere Platzhalter enthält (und, mit
+   `CONTEXTINDEX_STRICT_TRANSLATIONS=1`, auch beim fehlenden Schlüssel). Ein Test, der den Text in jeder Sprache prüft, überspringt die Sprachen,
+   in denen er ausstehend ist: `PendingTranslations.SkipIfUiTextPending(code, "Key")` (`tests/Shared/PendingTranslations.cs`).
 3. Verwende den Text in der Komponente über `L["Key"]` oder `L["Key", argument]` (`@inject IStringLocalizer<SharedResource> L`). Schreibe niemals
    englischen Text direkt ins Markup: `LocalizationTests` schlägt dabei fehl (Produkt- und Protokollnamen stehen auf einer kurzen Ausnahmeliste). `TranslationStyleTests`
-   schlägt fehl, wenn eine Übersetzung englischen Fliesstext beibehält, eine Sprache Anredeformen mischt oder im Spanischen, Griechischen oder Arabischen die eigenen
-   Fragezeichen fehlen (im Arabischen auch Komma und Semikolon).
+   schlägt fehl, wenn eine Übersetzung englischen Fliesstext beibehält, eine Sprache Anredeformen mischt, im Spanischen, Griechischen oder Arabischen die eigenen
+   Fragezeichen fehlen (im Arabischen auch Komma und Semikolon) oder das Arabische „شيفرة“ statt „الكود“ verwendet (siehe
+   [Arabischer Stil](#arabic-style)).
 4. Führe die Ressourcenprüfungen aus:
 
    ```bash
@@ -239,11 +279,12 @@ Die API-Referenz unter `/api/docs` (Scalar) richtet sich nach der UI-Sprache der
 
 | Testklasse | Testsuite | Prüfungen |
 |---|---|---|
-| `LanguageTests` | Web (bUnit) | Neun Sprachen mit Flaggen, Eigenbezeichnungen und je einer Ressourcendatei; für jede Sprache derselbe Schlüsselsatz wie im Englischen, keine leeren Werte und dieselben Platzhalter; jede Formatzeichenfolge wird mit Beispielargumenten gerendert (keine `FormatException`; Pluraltexte auch mit den Anzahlen 0, 1, 2, 3, 11, 100 und 1234); jeder Pluraltext enthält genau die Kategorien seiner Sprache; jede Dienstmeldung ist übersetzt; Deutsch verwendet „du“ und Schweizer Rechtschreibung; fehlende Schlüssel fallen auf Englisch zurück; Arabisch formatiert mit lateinischen Ziffern und dem gregorianischen Kalender; die Auswahl listet jede Sprache auf und zeigt die aktuelle an; `<html>` hat die Sprache und Richtung; richtungsabhängige Symbole werden gespiegelt; die Schriftarten decken Griechisch und Arabisch ab |
+| `LanguageTests` | Web (bUnit) | Neun Sprachen mit Flaggen, Eigenbezeichnungen und je einer Ressourcendatei; für jede Sprache kein Schlüssel, den das Englische nicht hat (ein Schlüssel, der der Sprache fehlt, ist ausstehend), keine leeren Werte und dieselben Platzhalter; jede Formatzeichenfolge wird mit Beispielargumenten gerendert (keine `FormatException`; Pluraltexte auch mit den Anzahlen 0, 1, 2, 3, 11, 100 und 1234); jeder Pluraltext enthält genau die Kategorien seiner Sprache; jede Dienstmeldung ist übersetzt; Deutsch verwendet „du“ und Schweizer Rechtschreibung; fehlende Schlüssel fallen auf Englisch zurück; Arabisch formatiert mit lateinischen Ziffern und dem gregorianischen Kalender; die Auswahl listet jede Sprache auf und zeigt die aktuelle an; `<html>` hat die Sprache und Richtung; richtungsabhängige Symbole werden gespiegelt; die Schriftarten decken Griechisch und Arabisch ab |
 | `LocalizationTests` | Web (bUnit) | Dienstmeldungen haben Ressourcen mit denselben Platzhaltern und werden in der UI-Kultur angezeigt; das Komponenten-Markup enthält kein fest codiertes Englisch |
-| `PageAndResourceTests` | Web (bUnit) | Jeder in einer Komponente verwendete Schlüssel existiert in jeder Sprache |
-| `ApiDocsResourceTests` | Web (bUnit) | `ApiDocs.*.resx` in allen neun Sprachen mit übereinstimmenden Schlüsseln, Code-Spans, Platzhaltern und Markdown-Zeilen; Schweizer Rechtschreibung im Deutschen; die Oberfläche von Scalar ist für jede Sprache integriert oder wird bereitgestellt |
+| `PageAndResourceTests` | Web (bUnit) | Jeder in einer Komponente verwendete Schlüssel existiert im Englischen (in einer anderen Sprache ist ein fehlender ausstehend) |
+| `ApiDocsResourceTests` | Web (bUnit) | `ApiDocs.*.resx` in allen neun Sprachen ohne übrig gebliebene Schlüssel (ein fehlender ist ausstehend), Code-Spans, Platzhaltern und Markdown-Zeilen; Schweizer Rechtschreibung im Deutschen; die Oberfläche von Scalar ist für jede Sprache integriert oder wird bereitgestellt |
 | `CircuitCultureTests` | Web (bUnit) | Live-Aktualisierungen aus Hintergrundthreads werden mit den Kulturen des Circuits gerendert |
+| `PendingTranslationTests` | Web (bUnit) | Ein Schlüssel, den nur das Englische hat (eine Test-Fixture), wird in jeder Kultur auf Englisch angezeigt (auch regionale wie `pt-PT` und nicht unterstützte), auch als Pluraltext, nie als sein Schlüssel; die Tests melden ihn, und der strikte Modus (`CONTEXTINDEX_STRICT_TRANSLATIONS=1`) schlägt dabei fehl |
 | `ApiDocsLocalizationTests` | Integration | Das übersetzte OpenAPI-Dokument pro Sprache; das Dokument ohne Sprachparameter bleibt auf Englisch |
 | `LanguageE2ETests` (Datei `Tests/LanguageTests.cs`) | E2E (Playwright) | Jede Sprache kann gewählt werden und wird gespeichert; die Auswahl funktioniert mit der Tastatur und auf der Anmeldeseite; Arabisch wird bei 1440 px und 390 px von rechts nach links angeordnet (Seitenleiste rechts, ausziehbarer Bereich auf Mobiltelefonen von rechts, kein horizontales Scrollen, Inhalt mit fester Zeichenbreite von links nach rechts); Griechisch, Türkisch und Arabisch verwenden die lokal bereitgestellten Schriftarten |
 
