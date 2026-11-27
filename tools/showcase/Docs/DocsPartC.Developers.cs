@@ -75,6 +75,23 @@ public sealed partial class DocsPartC
         await CapturePluginsAsync(page, variant);
         await CaptureUpdatesAsync(page, variant);
         await CaptureUsageStatisticsAsync(page, variant);
+        await CaptureLicenseAsync(page, variant);
+    }
+
+    // ------------------------------------------------------------------ License (/license)
+
+    /// <summary>The licence page: the summary card with the version, the note that English is binding, and the licence text below.</summary>
+    private async Task CaptureLicenseAsync(IPage page, DocsVariant variant)
+    {
+        await GotoAsync(page, "/license");
+        await page.Locator("[data-testid=lic-summary]").WaitForAsync();
+        await SettleAsync(page);
+        await PageAsync(page, variant, "license/page", "/license", new Regions
+        {
+            { "summary", "[data-testid=lic-summary]" },
+            { "english", "[data-testid=lic-english-note]" },
+            { "text", "[data-testid=lic-text-section]" },
+        }, until: "[data-testid=lic-text-section]", below: 0, fade: true);
     }
 
     // ------------------------------------------------------------------ Integrations & MCP (/developers)
@@ -313,6 +330,16 @@ public sealed partial class DocsPartC
         await page.Locator($"{dialog} .ci-dialog-foot button.ci-btn-secondary").ClickAsync();
 
         await DetailAsync(page, variant, "plugins/analyzers", "[data-testid=analyzer-registry]");
+
+        // GPU acceleration without an acceleration pack: the hint where to get one, and every GPU of this machine on the built-in provider.
+        await page.Locator("[data-testid=plugin-acceleration] [data-testid=plugin-acceleration-effective]").First.WaitForAsync();
+        await DetailAsync(page, variant, "plugins/acceleration", "[data-testid=plugin-acceleration]", new Regions
+        {
+            { "refresh", "[data-testid=plugin-acceleration-refresh]" },
+            { "none", "[data-testid=plugin-acceleration-none]" },
+            { "provider", "[data-testid=plugin-acceleration-select]" },
+            { "effective", "[data-testid=plugin-acceleration-effective]" },
+        });
     }
 
     // ------------------------------------------------------------------ Updates (/admin/updates): no check is run (no network)

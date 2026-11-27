@@ -27,6 +27,10 @@
     <Using Include="Microsoft.Playwright" />
   </ItemGroup>
   <ItemGroup>
+    <!-- The local ContextIndex Cloud of the end-to-end tests, for the cloud section's screenshots (Docs/DocsPartC.Cloud.cs). -->
+    <Compile Include="../../tests/Shared/FakeCloud.cs" Link="Docs/FakeCloud.cs" />
+  </ItemGroup>
+  <ItemGroup>
     <!-- Handwritten demo sources (indexed by the demo app, never compiled) and the composition templates. -->
     <Compile Remove="demo-content/**" />
     <None Remove="demo-content/**" />
