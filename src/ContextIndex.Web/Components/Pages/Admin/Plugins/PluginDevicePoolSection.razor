@@ -1,0 +1,171 @@
+@inherits AppComponentBase
+@using System.Globalization
+@using ContextIndex.Core.Plugins
+@using ContextIndex.Infrastructure.Embeddings
+
+@* Embedding device pools (indexing-engine contract 2): the devices a device-pool scheduler may run the
+   embedding stage on at once - the CPU, every GPU, a prepared NPU - with their kind, vendor, vector-space consistency and the throughput
+   measured in the last run. Shown when an active plugin provides a device-pool scheduler; the selection is kept when the plugin is not
+   licensed (the run then uses one device). Changes are audited (indexing.embedding-device-pool-changed). *@
+@if (overview is { Schedulers.Count: > 0 } view)
+{
+    <Section data-testid="plugin-device-pool" data-ui-id="admin.plugins.device-pool">
+        <TitleContent>@L["DevicePoolTitle"] <Badge>@view.Devices.Count(d => d.Selected && d.Usable)</Badge></TitleContent>
+        <Actions>
+            <Button Size="ControlSize.Small" Variant="ButtonVariant.Secondary" Icon="@Icons.Refresh" OnClick="LoadAsync" Disabled="busy"
+                    data-testid="device-pool-refresh" data-ui-id="admin.plugins.device-pool.refresh">@L["Refresh"]</Button>
+        </Actions>
+        <ChildContent>
+            <div class="ci-stack">
+                <p class="ci-help">@L["DevicePoolHint"]</p>
+                @if (view.Active)
+                {
+                    var scheduler = view.Schedulers.First(s => s.Id == view.ConfiguredScheduler);
+                    <Callout Tone="Tone.Success" Dense="true" data-testid="device-pool-active" data-ui-id="admin.plugins.device-pool.status">
+                        @L["DevicePoolActive", scheduler.DisplayName, scheduler.PluginName]
+                        @if (scheduler is { Trial: true, TrialDaysLeft: { } days })
+                        {
+                            <Badge Tone="Tone.Warning" data-testid="device-pool-trial">@L["NpuTrialDaysLeft", days]</Badge>
+                        }
+                    </Callout>
+                }
+                else if (view.Inactive is { } inactive)
+                {
+                    <Callout Tone="Tone.Warning" Dense="true" data-testid="device-pool-inactive" data-ui-id="admin.plugins.device-pool.status">@inactive</Callout>
+                }
+                @if (view.DevicesUnavailable is { } unavailable)
+                {
+                    <p class="ci-muted ci-small" data-testid="device-pool-unavailable">@unavailable</p>
+                }
+                else
+                {
+                    <Checkbox Switch="true" Value="allDevices" ValueChanged="AllChanged" Disabled="busy" Label="@L["DevicePoolAllDevices"]"
+                              Description="@L["DevicePoolAllDevicesHint"]" data-testid="device-pool-all" data-ui-id="admin.plugins.device-pool.all-devices" />
+                    <ul class="ci-pool-devices" aria-label="@L["DevicePoolDevices"]" data-testid="device-pool-devices">
+                        @foreach (var device in view.Devices)
+                        {
+                            <li class="ci-pool-device @(device.Usable ? null : "is-unusable")" data-testid="device-pool-device" data-device="@device.Id"
+                                data-ui-id="admin.plugins.device-pool.device" data-ui-key="@device.Id">
+                                <Checkbox Value="@IsChecked(device)" ValueChanged="v => Toggle(device, v)" Disabled="@(busy || allDevices || !device.Usable)"
+                                          Label="@device.Name" data-testid="device-pool-device-check" />
+                                <div class="ci-cluster ci-pool-badges">
+                                    <Badge Tone="Tone.Info" data-testid="device-pool-kind">@KindLabel(device.Kind)</Badge>
+                                    @if (device.Vendor is { } vendor)
+                                    {
+                                        <Badge>@vendor</Badge>
+                                    }
+                                    @if (device.Integrated)
+                                    {
+                                        <Badge data-testid="device-pool-integrated">@L["DevicePoolIntegrated"]</Badge>
+                                    }
+                                    @if (device.Reference)
+                                    {
+                                        <Badge Tone="Tone.Accent" Title="@L["DevicePoolReferenceHint"]" data-testid="device-pool-reference">@L["DevicePoolReference"]</Badge>
+                                    }
+                                    else if (device.Consistent == false)
+                                    {
+                                        <Badge Tone="Tone.Error" Title="@CosineText(device)" data-testid="device-pool-inconsistent">@L["DevicePoolVectorsDiffer"]</Badge>
+                                    }
+                                    else if (device.Consistent == true)
+                                    {
+                                        <Badge Tone="Tone.Success" Title="@CosineText(device)" data-testid="device-pool-consistent">@L["DevicePoolVectorsMatch"]</Badge>
+                                    }
+                                </div>
+                                <div class="ci-small ci-muted" data-testid="device-pool-measured">@MeasuredText(device)</div>
+                                @if (!device.Usable && device.UnusableReason is { } why)
+                                {
+                                    <div class="ci-small ci-muted" data-testid="device-pool-unusable">@why</div>
+                                }
+                                else if (device.LastState is "failed" or "refused" or "paused" && device.LastReason is { } last)
+                                {
+                                    <div class="ci-small ci-muted" data-testid="device-pool-last-reason">@L["DevicePoolLastRun_" + device.LastState]: @last</div>
+                                }
+                                @if (device.Warning is { } warning)
+                                {
+                                    <div class="ci-small ci-muted" data-testid="device-pool-warning">@warning</div>
+                                }
+                            </li>
+                        }
+                    </ul>
+                    @if (!allDevices && selected.Count == 0)
+                    {
+                        <p class="ci-field-error" data-testid="device-pool-none">@L["DevicePoolChooseOne"]</p>
+                    }
+                    <div class="ci-cluster">
+                        <Button Variant="ButtonVariant.Primary" Icon="@Icons.Check" OnClick="SaveAsync" Disabled="@(busy || !Changed || (!allDevices && selected.Count == 0))"
+                                data-testid="device-pool-save" data-ui-id="admin.plugins.device-pool.save">@L["Save"]</Button>
+                    </div>
+                }
+            </div>
+        </ChildContent>
+    </Section>
+}
+
+@code {
+    private EmbeddingDevicePoolOverview? overview;
+    private bool allDevices = true;
+    private HashSet<string> selected = new(StringComparer.Ordinal);
+    private bool busy;
+
+    private bool Changed => overview is { } view && (allDevices != view.AllDevices || (!allDevices && !selected.SetEquals(view.Selected)));
+
+    protected override Task OnInitializedAsync() => LoadAsync();
+
+    private async Task LoadAsync()
+    {
+        busy = true;
+        // A host without device pool support (tools, tests) shows nothing.
+        await TryAsync(async () =>
+        {
+            if (await QueryAdminAsync((sp, scope, ct) => Overview(sp, scope, ct)) is { } view) Apply(view);
+        });
+        busy = false;
+    }
+
+    private static async Task<EmbeddingDevicePoolOverview?> Overview(IServiceProvider services, ContextIndex.Core.Security.AccessScope scope, CancellationToken cancellationToken) =>
+        services.GetService(typeof(EmbeddingDevicePoolService)) is EmbeddingDevicePoolService service ? await service.GetOverviewAsync(scope, null, cancellationToken) : null;
+
+    private void Apply(EmbeddingDevicePoolOverview view)
+    {
+        overview = view;
+        allDevices = view.AllDevices;
+        selected = view.AllDevices ? view.Devices.Where(d => d.Usable).Select(d => d.Id).ToHashSet(StringComparer.Ordinal) : view.Selected.ToHashSet(StringComparer.Ordinal);
+    }
+
+    private bool IsChecked(EmbeddingDevicePoolDeviceInfo device) => allDevices ? device.Usable : selected.Contains(device.Id);
+
+    private void AllChanged(bool value)
+    {
+        allDevices = value;
+        if (!value && overview is { } view && selected.Count == 0) selected = view.Devices.Where(d => d.Usable).Select(d => d.Id).ToHashSet(StringComparer.Ordinal);
+    }
+
+    private void Toggle(EmbeddingDevicePoolDeviceInfo device, bool value)
+    {
+        if (value) selected.Add(device.Id);
+        else selected.Remove(device.Id);
+    }
+
+    private async Task SaveAsync()
+    {
+        busy = true;
+        var request = new SetEmbeddingDevicePoolRequest(allDevices ? null : selected.Order(StringComparer.Ordinal).ToList());
+        await TryAsync(async () => Apply(await QueryAdminAsync((sp, scope, ct) => sp.Get<EmbeddingDevicePoolService>().SetDevicesAsync(scope, request, ct))), L["DevicePoolSaved"]);
+        busy = false;
+    }
+
+    private string KindLabel(string kind) => kind switch
+    {
+        EmbeddingPoolDeviceKinds.Cpu => L["DevicePoolKindCpu"],
+        EmbeddingPoolDeviceKinds.Npu => L["DevicePoolKindNpu"],
+        _ => L["DevicePoolKindGpu"],
+    };
+
+    private string CosineText(EmbeddingDevicePoolDeviceInfo device) =>
+        device.MinCosine is { } cosine ? L["DevicePoolMinCosine", cosine.ToString("0.00000", CultureInfo.CurrentCulture)] : "";
+
+    private string MeasuredText(EmbeddingDevicePoolDeviceInfo device) => device.TextsPerSecond is { } rate
+        ? L["DevicePoolMeasured", rate.ToString("N0", CultureInfo.CurrentCulture), Math.Round(100 * (device.Share ?? 0)).ToString(CultureInfo.CurrentCulture),
+            device.MeasuredAt is { } at ? Ui.Date(at) : "–"]
+        : L["DevicePoolNotMeasured"];
+}

@@ -1015,6 +1015,21 @@ Une référence : une entité (par clé) ou un document (par identifiant ou chem
 | `mermaid` | chaîne, accepte null | non |  |
 | `disclaimer` | chaîne | non |  |
 
+### `IndexDeviceProgress` {#schema-indexdeviceprogress}
+
+| Propriété | Type | Obligatoire | Description |
+|---|---|---|---|
+| `id` | chaîne | oui |  |
+| `label` | chaîne | oui |  |
+| `kind` | chaîne | oui |  |
+| `state` | chaîne | oui |  |
+| `done` | entier (int64) | oui |  |
+| `perSecond` | nombre (double), accepte null | oui |  |
+| `utilization` | nombre (double), accepte null | oui |  |
+| `sessions` | entier (int32) | oui |  |
+| `note` | chaîne, accepte null | non |  |
+| `share` | nombre (double) | non |  |
+
 ### `IndexProgress` {#schema-indexprogress}
 
 | Propriété | Type | Obligatoire | Description |
@@ -1123,6 +1138,7 @@ Une référence : une entité (par clé) ou un document (par identifiant ou chem
 | `queueDepth` | entier (int32) | non | Par défaut : `0`. |
 | `unit` | chaîne | non | Par défaut : `items`. |
 | `workers` | tableau de [`IndexWorkerProgress`](#schema-indexworkerprogress) | non |  |
+| `devices` | tableau de [`IndexDeviceProgress`](#schema-indexdeviceprogress) | non |  |
 | `note` | chaîne, accepte null | non |  |
 | `queuedItems` | entier (int64) | non |  |
 | `queueDevice` | chaîne, accepte null | non |  |

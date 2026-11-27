@@ -293,6 +293,11 @@ public static class ApiRequestExamples
             new("here", "Re-embed on this machine's device", new DecideEmbeddingVectorSpaceRequest("re-embed-here")),
             new("wait", "Keep waiting for the device", new DecideEmbeddingVectorSpaceRequest("keep-waiting")),
         ],
+        [typeof(SetEmbeddingDevicePoolRequest)] =
+        [
+            new("all", "All suitable devices", new SetEmbeddingDevicePoolRequest(null)),
+            new("chosen", "Two GPUs and the NPU", new SetEmbeddingDevicePoolRequest(["gpu:pci:10de-2c59-1", "gpu:pci:1002-150e-1", "gpu:npu:1022-17f0"])),
+        ],
         [typeof(SetEmbeddingSessionsRequest)] =
         [
             new("automatic", "Automatic", new SetEmbeddingSessionsRequest(null)),
