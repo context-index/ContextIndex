@@ -1,0 +1,445 @@
+using System.Net;
+using System.Net.Http.Headers;
+using System.Security.Cryptography;
+using System.Text;
+using System.Text.Json;
+using System.Text.Json.Nodes;
+using ContextIndex.Plugins.Licensing;
+using ContextIndex.Plugins.Signing;
+
+namespace ContextIndex.Tests.Shared;
+
+/// <summary>
+/// A local ContextIndex Cloud for tests: the client contract of the cloud repository (docs/CLIENT-CONTRACT.md: status, device flow, me, documents,
+/// the signed catalog per host version, free Personal licences, trials, device policy, the account's licences, the seat chooser) and the licence
+/// service (<c>/license/v1/activations</c>, <c>/deactivations</c>, protocol 1) behind the cloud's HTTP clients - no network. Licences, seat
+/// certificates and the catalog are signed with <see cref="Key"/> (the cloud's licence-signing key). Every call is recorded; tests take it
+/// offline, approve or deny the link, and script refusals.
+/// </summary>
+public sealed class FakeCloud : HttpMessageHandler
+{
+    public const string Origin = "https://cloud.example.test";
+    public const string ServiceUrl = Origin + "/license";
+
+    public sealed record Call(string Method, string Path, string Query, IReadOnlyDictionary<string, string> Headers, byte[] Body)
+    {
+        public string Text => Encoding.UTF8.GetString(Body);
+    }
+
+    /// <summary>A plugin of the catalog.</summary>
+    public sealed record Plugin(string Id, string Name, bool Personal = true, int? TrialDays = 3, string Category = "feature", string State = "active",
+        string Audience = "all", bool ForSale = false);
+
+    private sealed record Holder(string Subscription, int Seat, string InstanceId, string CertificateId, bool Active);
+
+    private sealed record Free(string Subscription, DateTimeOffset ConfirmedAt, string TermsVersion, DateTimeOffset ReconfirmAfter, LicenseHardwarePolicy Hardware, int Issued);
+
+    private readonly object gate = new();
+    private readonly List<Holder> holders = [];
+    private readonly Dictionary<string, Free> free = new(StringComparer.Ordinal);
+    private readonly Dictionary<string, LicenseHardwarePolicy> hardware = new(StringComparer.Ordinal);
+    private readonly Dictionary<string, byte[]> answers = new(StringComparer.Ordinal);
+    private readonly HashSet<string> trials = new(StringComparer.Ordinal);
+    private int approval; // 0 pending, 1 approved, -1 denied
+    private string? deviceCode;
+
+    public FakeCloud(string hostVersion, TimeProvider? time = null)
+    {
+        HostVersion = hostVersion;
+        Time = time ?? TimeProvider.System;
+    }
+
+    /// <summary>The cloud's licence-signing key (licences, seat certificates, catalog).</summary>
+    public PublisherKeyPair Key { get; } = PublisherKeys.Generate();
+
+    public string HostVersion { get; set; }
+    /// <summary>The catalog's generation time (fixed, so the index and its signature are fetched as the same bytes).</summary>
+    public DateTimeOffset CatalogGeneratedAt { get; } = new(2026, 11, 27, 12, 0, 0, TimeSpan.Zero);
+    public TimeProvider Time { get; set; }
+    public DateTimeOffset Now => Time.GetUtcNow();
+    public List<Call> Calls { get; } = [];
+    public bool Offline { get; set; }
+    public bool SalesOpen { get; set; }
+    public bool TrialsOpen { get; set; } = true;
+    public string AccountMode { get; set; } = "accounts";
+    public string TermsVersion { get; set; } = "2026-11";
+    public string AccountEmail { get; set; } = "owner@example.org";
+    public string Token { get; } = "cit_" + Convert.ToHexStringLower(RandomNumberGenerator.GetBytes(16));
+    public int FreeLicenseDays { get; set; } = 30;
+    /// <summary>Plugins whose free licence was withdrawn (<c>plugin-became-paid</c>).</summary>
+    public HashSet<string> BecamePaid { get; } = new(StringComparer.Ordinal);
+    /// <summary>The next free-licence request asks for the yearly re-confirmation (until confirmed with the current terms).</summary>
+    public bool RequireReconfirm { get; set; }
+    /// <summary>The next answers of the device token endpoint, before the approval state (for example <c>slow_down</c>).</summary>
+    public Queue<string> ScriptedTokenErrors { get; } = new();
+    /// <summary>Signs the catalog with this key instead of <see cref="Key"/> (a key the client must not trust).</summary>
+    public PublisherKeyPair? CatalogKeyOverride { get; set; }
+    public bool TamperCatalog { get; set; }
+    public List<Plugin> Plugins { get; } = [];
+    /// <summary>The account's licences (GET /api/v1/licenses).</summary>
+    public List<byte[]> AccountLicenses { get; } = [];
+
+    public void ApproveLink() => approval = 1;
+    public void DenyLink() => approval = -1;
+
+    public int ActiveSeats(string subscription) { lock (gate) return holders.Count(h => h.Subscription == subscription && h.Active); }
+
+    /// <summary>Issues a licence of the account (Professional, Business, ...) with online activation against this cloud.</summary>
+    public byte[] IssueAccountLicense(string pluginId, string edition = LicenseEditions.Professional, int seats = 1, int days = 30, string? subscriptionId = null,
+        int graceDays = 7, string? previousLicenseId = null, int? userSeats = null, DateTimeOffset? issuedAt = null)
+    {
+        var subscription = subscriptionId ?? "SUB-" + Convert.ToHexStringLower(RandomNumberGenerator.GetBytes(6));
+        var at = issuedAt ?? Now.AddMinutes(-1);
+        var license = Issue(new LicensePayload
+        {
+            FormatVersion = 2, LicenseId = "LIC-" + Convert.ToHexStringLower(RandomNumberGenerator.GetBytes(6)), PluginIds = [pluginId], Customer = new LicenseCustomer(AccountEmail),
+            Licensee = AccountEmail, IssuedAt = at, ExpiresAt = at.AddDays(days), GraceDays = graceDays, Features = [pluginId], Edition = edition,
+            Seats = new LicenseSeats { Count = seats }, SubscriptionId = subscription, PreviousLicenseId = previousLicenseId, UserSeats = userSeats,
+        });
+        AccountLicenses.RemoveAll(l => LicenseVerifier.Peek(l).Payload!.Subscription == subscription);
+        AccountLicenses.Add(license);
+        return license;
+    }
+
+    private byte[] Issue(LicensePayload payload)
+    {
+        LicenseHardwarePolicy policy;
+        lock (gate)
+        {
+            if (!hardware.TryGetValue(payload.Subscription, out policy!))
+                hardware[payload.Subscription] = policy = LicenseHardwarePolicy.Create(iterations: LicenseHardwarePolicy.MinIterations);
+        }
+        var file = LicenseIssuer.Issue(payload with { ServiceUrl = ServiceUrl, Hardware = policy }, Key.PrivateKeyPem);
+        lock (gate) issuedExpiry[payload.LicenseId] = payload.ExpiresAt?.AddDays(payload.GraceDays) ?? Now.AddYears(1);
+        return file;
+    }
+
+    // ------------------------------------------------------------------------------------------------ HTTP
+
+    protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+    {
+        var body = request.Content is null ? [] : await request.Content.ReadAsByteArrayAsync(cancellationToken);
+        var headers = request.Headers.ToDictionary(h => h.Key, h => string.Join(",", h.Value), StringComparer.OrdinalIgnoreCase);
+        if (request.Content?.Headers.ContentType is { } type) headers["Content-Type"] = type.ToString();
+        var uri = request.RequestUri!;
+        lock (gate) Calls.Add(new Call(request.Method.Method, uri.AbsolutePath, uri.Query, headers, body));
+        if (Offline) throw new HttpRequestException("No such host is known. (cloud.example.test:443)");
+        if (uri.Scheme != Uri.UriSchemeHttps) return Problem(400, "request-invalid", "HTTPS only.");
+        var path = uri.AbsolutePath;
+        var method = request.Method.Method;
+        var authorized = headers.TryGetValue("Authorization", out var auth) && auth == "Bearer " + Token;
+        lock (gate)
+        {
+            return (method, path) switch
+            {
+                ("GET", "/api/v1/status") => Json(new
+                {
+                    salesOpen = SalesOpen, trialsOpen = TrialsOpen, signupOpen = true, accountMode = AccountMode, catalogSource = "local", licenseProtocol = "1",
+                    deviceFlow = AccountMode == "accounts", purchaseNeedsAccount = AccountMode == "accounts", freeLicenseNeedsAccount = false,
+                }),
+                ("POST", "/api/v1/device/code") => DeviceCode(body),
+                ("POST", "/api/v1/device/token") => DeviceToken(body),
+                ("DELETE", "/api/v1/me") => authorized ? new HttpResponseMessage(HttpStatusCode.NoContent) : Problem(401, "unauthorized", "Unknown token."),
+                ("GET", "/api/v1/documents") => Json(new
+                {
+                    documents = new[] { new { kind = "licence-terms", version = TermsVersion, title = "Licence terms", sha256 = new string('a', 64), url = Origin + "/documents/licence-terms" } },
+                }),
+                ("GET", "/api/v1/device-policy") => Json(new { salt = "device-salt-0123456789", iterations = 100_000, match = 2, derivation = "pbkdf2-sha256" }),
+                ("GET", _) when path == $"/catalog/v1/hosts/{HostVersion}/index.json" => Raw(CatalogIndex()),
+                ("GET", _) when path == $"/catalog/v1/hosts/{HostVersion}/index.json.sig" => Raw(CatalogSignature()),
+                ("GET", _) when path.StartsWith("/catalog/v1/hosts/", StringComparison.Ordinal) => Problem(404, "not-found", "No catalog for this version."),
+                ("POST", "/api/v1/free-licenses") => FreeLicense(body, authorized),
+                ("GET", "/api/v1/trials/policy") => TrialPolicy(uri.Query),
+                ("POST", "/api/v1/trials") => Trial(body, authorized),
+                ("GET", "/api/v1/licenses") => authorized
+                    ? Json(new
+                    {
+                        licenses = AccountLicenses.Select(l => LicenseVerifier.Peek(l).Payload!).Zip(AccountLicenses).Select(x => new
+                        {
+                            licenseId = x.First.LicenseId, subscriptionId = x.First.Subscription, pluginIds = x.First.CoveredPluginIds, trial = x.First.IsTrial,
+                            issuedAt = x.First.IssuedAt, expiresAt = x.First.ExpiresAt, status = "active", file = Convert.ToBase64String(x.Second),
+                        }),
+                    })
+                    : Problem(401, "unauthorized", "An instance token is required."),
+                ("GET", _) when path.StartsWith("/api/v1/subscriptions/", StringComparison.Ordinal) && path.EndsWith("/seats", StringComparison.Ordinal) =>
+                    authorized ? Seats(path.Split('/')[4]) : Problem(401, "unauthorized", "An instance token is required."),
+                ("POST", "/license/v1/activations") => Activate(body, headers),
+                ("POST", "/license/v1/deactivations") => Deactivate(body),
+                _ => Problem(404, "not-found", $"{method} {path} is not part of the fake cloud."),
+            };
+        }
+    }
+
+    // ------------------------------------------------------------------------------------------------ device flow
+
+    private HttpResponseMessage DeviceCode(byte[] body)
+    {
+        var form = Form(body);
+        if (AccountMode != "accounts") return OAuth(400, "unsupported_grant_type", "Account linking is not enabled.");
+        if (!form.ContainsKey("instance_name") || !form.ContainsKey("instance_id")) return OAuth(400, "invalid_request", "instance_name and instance_id are required.");
+        deviceCode = "dc_" + Convert.ToHexStringLower(RandomNumberGenerator.GetBytes(12));
+        approval = 0;
+        return Json(new
+        {
+            device_code = deviceCode, user_code = "BCDF-GHJK", verification_uri = Origin + "/device", verification_uri_complete = Origin + "/device?code=BCDF-GHJK",
+            expires_in = 900, interval = 1,
+        });
+    }
+
+    private HttpResponseMessage DeviceToken(byte[] body)
+    {
+        var form = Form(body);
+        if (form.GetValueOrDefault("grant_type") != "urn:ietf:params:oauth:grant-type:device_code") return OAuth(400, "unsupported_grant_type", "Wrong grant type.");
+        if (deviceCode is null || form.GetValueOrDefault("device_code") != deviceCode) return OAuth(400, "invalid_grant", "Unknown device code.");
+        if (ScriptedTokenErrors.TryDequeue(out var scripted)) return OAuth(400, scripted, "Scripted.", scripted == "slow_down" ? new { interval = 2 } : null);
+        return approval switch
+        {
+            0 => OAuth(400, "authorization_pending", "Waiting for the approval."),
+            -1 => OAuth(400, "access_denied", "The user refused."),
+            _ => ConsumeDeviceCode(),
+        };
+    }
+
+    private HttpResponseMessage ConsumeDeviceCode()
+    {
+        deviceCode = null;
+        return Json(new
+        {
+            access_token = Token, token_type = "Bearer", scope = "licenses trials downloads purchases",
+            instance = new { id = "ins_123", name = "ContextIndex test" }, account = new { email = AccountEmail },
+        });
+    }
+
+    // ------------------------------------------------------------------------------------------------ catalog
+
+    public byte[] CatalogIndex()
+    {
+        var index = new
+        {
+            format = "contextindex-plugin-catalog", formatVersion = 1, version = "20261127T120000Z", hostVersion = HostVersion, generatedAt = CatalogGeneratedAt,
+            commerce = new { salesOpen = SalesOpen, trialsOpen = TrialsOpen, signupOpen = true },
+            plugins = Plugins.Select(p => new
+            {
+                id = p.Id, name = p.Name, version = HostVersion, description = p.Name + " for tests.", publisher = "ContextIndex", url = (string?)null, download = (string?)null,
+                sha256 = new string('b', 64), capabilities = new[] { "analyzers" }, pluginApi = "1.5", hostMinVersion = (string?)null, premium = true,
+                state = p.State, audience = p.Audience, licensing = "device", category = p.Category, forSale = p.ForSale && SalesOpen, publishedAt = CatalogGeneratedAt.AddDays(-10),
+                trial = new { available = p.TrialDays is not null && TrialsOpen && p.State == "active", days = p.TrialDays },
+                personal = new { available = p.Personal && !BecamePaid.Contains(p.Id) && p.State == "active", nonCommercialOnly = true, licenseDays = FreeLicenseDays },
+                compatibility = new { },
+                prices = new[]
+                {
+                    new { planId = "price_pro", name = p.Name + " Professional", edition = "Professional", audience = "professional", lookupKey = "x.professional.monthly",
+                          seatType = "device", kind = "subscription", interval = "month", amount = 900L, currency = "chf",
+                          amounts = new Dictionary<string, long> { ["chf"] = 900, ["usd"] = 1000 }, seats = 1, maxQuantity = 1 },
+                    new { planId = "price_biz", name = p.Name + " Business", edition = "Business", audience = "business", lookupKey = "x.business.monthly",
+                          seatType = "device", kind = "subscription", interval = "month", amount = 1900L, currency = "chf",
+                          amounts = new Dictionary<string, long> { ["chf"] = 1900, ["usd"] = 2100 }, seats = 1, maxQuantity = 100 },
+                },
+                storeUrl = Origin + "/store/" + p.Id,
+                package = new { artifactId = "art_" + p.Id, version = HostVersion, sizeBytes = 123456L, parts = new[] { new { size = 123456L, sha256 = new string('b', 64) } } },
+            }),
+        };
+        var bytes = JsonSerializer.SerializeToUtf8Bytes(index, new JsonSerializerOptions(JsonSerializerDefaults.Web));
+        return TamperCatalog ? [.. bytes, (byte)' '] : bytes;
+    }
+
+    public byte[] CatalogSignature()
+    {
+        var index = TamperCatalog ? CatalogIndex()[..^1] : CatalogIndex();
+        return PackageSigner.Sign(new Dictionary<string, string> { ["index.json"] = Convert.ToHexStringLower(SHA256.HashData(index)) },
+            "contextindex.plugin-catalog", "20261127T120000Z", "ContextIndex", (CatalogKeyOverride ?? Key).PrivateKeyPem);
+    }
+
+    // ------------------------------------------------------------------------------------------------ free licences and trials
+
+    private HttpResponseMessage FreeLicense(byte[] body, bool authorized)
+    {
+        var json = JsonNode.Parse(body)!;
+        var pluginId = json["pluginId"]?.GetValue<string>() ?? "";
+        var instanceId = json["instanceId"]?.GetValue<string>() ?? "";
+        var plugin = Plugins.FirstOrDefault(p => p.Id == pluginId);
+        if (plugin is null) return Problem(404, "plugin-unknown", "Unknown plugin.");
+        var key = pluginId + "|" + instanceId.ToLowerInvariant();
+        free.TryGetValue(key, out var existing);
+        if (BecamePaid.Contains(pluginId))
+            return Problem(409, "plugin-became-paid", "The plugin is paid now.", new { storeUrl = Origin + "/store/" + pluginId, promotionCode = "WELCOME20" });
+        var confirmed = json["nonCommercial"]?.GetValue<bool>() == true;
+        var terms = json["termsVersion"]?.GetValue<string>();
+        if (!confirmed) return Problem(409, "non-commercial-confirmation-required", "Confirm the non-commercial use.", new { termsVersion = TermsVersion, termsUrl = Origin + "/t", reconfirm = false });
+        if (terms != TermsVersion) return Problem(409, "terms-outdated", "The licence terms changed.", new { termsVersion = TermsVersion, termsUrl = Origin + "/t" });
+        if (RequireReconfirm)
+        {
+            RequireReconfirm = false;
+            return Problem(409, "non-commercial-confirmation-required", "Confirm again (yearly).", new { termsVersion = TermsVersion, termsUrl = Origin + "/t", reconfirm = true });
+        }
+        var now = Now;
+        var subscription = existing?.Subscription ?? "SUB-" + Convert.ToHexStringLower(RandomNumberGenerator.GetBytes(6));
+        var record = existing is null || existing.ReconfirmAfter <= now
+            ? new Free(subscription, now, TermsVersion, now.AddYears(1), LicenseHardwarePolicy.Create(iterations: LicenseHardwarePolicy.MinIterations), 0)
+            : existing;
+        record = record with { Issued = record.Issued + 1 };
+        free[key] = record;
+        hardware[subscription] = record.Hardware;
+        var license = Issue(new LicensePayload
+        {
+            FormatVersion = 2, LicenseId = "LIC-" + Convert.ToHexStringLower(RandomNumberGenerator.GetBytes(6)), PluginIds = [pluginId],
+            Customer = new LicenseCustomer($"installation-{Convert.ToHexStringLower(RandomNumberGenerator.GetBytes(8))}@{LicenseEditions.AnonymousPersonalDomain}"),
+            Licensee = "ContextIndex Personal (non-commercial)", IssuedAt = now.AddSeconds(-5), ExpiresAt = now.AddDays(FreeLicenseDays), GraceDays = 0, Features = [pluginId],
+            Edition = LicenseEditions.Personal, Seats = new LicenseSeats(), SubscriptionId = subscription,
+            NonCommercial = new LicenseNonCommercial(record.ConfirmedAt, record.TermsVersion, record.ReconfirmAfter),
+        });
+        var payload = LicenseVerifier.Peek(license).Payload!;
+        return Json(new
+        {
+            licenseId = payload.LicenseId, subscriptionId = subscription, edition = "Personal", expiresAt = payload.ExpiresAt, renewAfter = now.AddDays(FreeLicenseDays / 2.0),
+            renewed = existing is not null,
+            nonCommercial = new { confirmedAt = record.ConfirmedAt, termsVersion = record.TermsVersion, reconfirmAfter = record.ReconfirmAfter },
+            renewal = new { automatic = true, needsInternet = true }, file = Convert.ToBase64String(license),
+        }, existing is null ? 201 : 200);
+    }
+
+    private HttpResponseMessage TrialPolicy(string query)
+    {
+        var pluginId = Uri.UnescapeDataString(query.TrimStart('?').Split('&').Select(p => p.Split('=')).Where(p => p[0] == "pluginId").Select(p => p[1]).FirstOrDefault() ?? "");
+        var plugin = Plugins.FirstOrDefault(p => p.Id == pluginId);
+        if (plugin?.TrialDays is not { } days) return Problem(404, "trial-unavailable", "No trial.");
+        return Json(new { pluginId, days, hardware = new { match = 2, salt = Convert.ToBase64String(SHA256.HashData(Encoding.UTF8.GetBytes(pluginId))[..16]), iterations = 100_000 } });
+    }
+
+    private HttpResponseMessage Trial(byte[] body, bool authorized)
+    {
+        if (!TrialsOpen) return Problem(403, "trials-closed", "Trials are not available.");
+        var json = JsonNode.Parse(body)!;
+        var pluginId = json["pluginId"]?.GetValue<string>() ?? "";
+        var plugin = Plugins.FirstOrDefault(p => p.Id == pluginId);
+        if (plugin?.TrialDays is not { } days) return Problem(404, "trial-unavailable", "No trial.");
+        if (!authorized && json["email"]?.GetValue<string>() is not { Length: > 0 }) return Problem(400, "request-invalid", "email or an instance token is required.");
+        if (json["machine"] is not JsonObject || json["trialMachine"] is not JsonObject trialMachine) return Problem(400, "hardware-invalid", "Machine hashes are required.");
+        var fingerprint = pluginId + "|" + string.Join(",", trialMachine.OrderBy(p => p.Key).Select(p => p.Key + "=" + p.Value));
+        if (!trials.Add(fingerprint)) return Problem(409, "trial-already-used", "This computer already had a trial of this plugin.");
+        var subscription = "SUB-" + Convert.ToHexStringLower(RandomNumberGenerator.GetBytes(6));
+        var now = Now;
+        // With an instance token the trial belongs to the linked account, otherwise to the account of the given e-mail.
+        var owner = authorized ? AccountEmail : json["email"]!.GetValue<string>();
+        var license = Issue(new LicensePayload
+        {
+            FormatVersion = 2, LicenseId = "TRIAL-" + Convert.ToHexStringLower(RandomNumberGenerator.GetBytes(6)), PluginIds = [pluginId], Customer = new LicenseCustomer(owner),
+            Licensee = owner, IssuedAt = now.AddSeconds(-5), ExpiresAt = now.AddDays(days), GraceDays = 0, Features = [pluginId], Edition = LicenseEditions.Trial, Trial = true,
+            Seats = new LicenseSeats(), SubscriptionId = subscription,
+        });
+        var payload = LicenseVerifier.Peek(license).Payload!;
+        return Json(new { licenseId = payload.LicenseId, subscriptionId = subscription, expiresAt = payload.ExpiresAt, file = Convert.ToBase64String(license) }, 201);
+    }
+
+    private HttpResponseMessage Seats(string subscription)
+    {
+        var license = AccountLicenses.Select(l => LicenseVerifier.Peek(l).Payload!).FirstOrDefault(p => p.Subscription == subscription);
+        if (license is null) return Problem(404, "not-found", "Unknown subscription.");
+        var seats = Enumerable.Range(1, license.Seats!.Count).Select(n =>
+        {
+            var holder = holders.FirstOrDefault(h => h.Subscription == subscription && h.Seat == n && h.Active);
+            return new { seat = n, free = holder is null, thisInstance = holder is not null, since = holder is null ? (DateTimeOffset?)null : Now.AddDays(-1) };
+        });
+        return Json(new { subscriptionId = subscription, seats, userSeats = license.UserSeats });
+    }
+
+    // ------------------------------------------------------------------------------------------------ licence service (protocol 1)
+
+    private HttpResponseMessage Activate(byte[] body, IReadOnlyDictionary<string, string> headers)
+    {
+        if (headers.GetValueOrDefault(LicenseServiceProtocol.ProtocolHeader) != LicenseServiceProtocol.Version) return Problem(426, "protocol-unsupported", "Protocol 1.");
+        var key = headers.GetValueOrDefault(LicenseServiceProtocol.IdempotencyHeader) ?? "";
+        if (answers.TryGetValue(key, out var earlier)) return Raw(earlier);
+        var read = SeatFiles.ReadRequest(body);
+        if (!read.Valid || read.Payload is not { } r) return Problem(400, "request-invalid", read.Message);
+        if (read.Integrity != "installation") return Problem(400, "signature-invalid", "A signed request is required.");
+        if (r.Machine is null) return Problem(400, "hardware-invalid", "The machine hashes are required.");
+        var subscription = r.SubscriptionId;
+        var license = AccountLicenses.Select(l => LicenseVerifier.Peek(l).Payload!).FirstOrDefault(p => p.Subscription == subscription);
+        var seatCount = license?.Seats?.Count ?? 1;
+        // One seat per plugin per device: another subscription's active seat for the same plugin on this installation.
+        var others = holders.Where(h => h.Active && h.InstanceId == r.InstanceId && h.Subscription != subscription).ToList();
+        if (others.Count > 0 && r.Purpose == SeatActivationPurposes.Activation && others.Any(h => PluginsOf(h.Subscription).Intersect(r.PluginIds).Any()))
+            return Problem(409, "seat-unavailable", $"This device already has an active licence for {r.PluginIds[0]}; use the other seat on another device.");
+        var own = holders.FirstOrDefault(h => h.Active && h.Subscription == subscription && h.InstanceId == r.InstanceId);
+        int seat;
+        if (own is not null)
+        {
+            seat = own.Seat;
+            holders[holders.IndexOf(own)] = own with { Active = false };
+        }
+        else
+        {
+            var taken = holders.Where(h => h.Active && h.Subscription == subscription).Select(h => h.Seat).ToHashSet();
+            if (r.Seat is { } wanted)
+            {
+                if (wanted > seatCount || taken.Contains(wanted)) return Problem(409, "seat-reserved", $"Seat {wanted} is active on another installation.");
+                seat = wanted;
+            }
+            else
+            {
+                seat = Enumerable.Range(1, seatCount).FirstOrDefault(n => !taken.Contains(n));
+                if (seat == 0) return Problem(409, "seat-unavailable", "All seats are in use.");
+            }
+        }
+        var expires = license?.ExpiresAt?.AddDays(license.GraceDays) ?? Now.AddDays(FreeLicenseDays);
+        var certificate = new SeatCertificate
+        {
+            CertificateId = "CERT-" + Convert.ToHexStringLower(RandomNumberGenerator.GetBytes(6)), LicenseId = r.LicenseId, SubscriptionId = subscription, PluginIds = r.PluginIds,
+            Seat = seat, Email = r.Email, InstanceId = r.InstanceId, HostFingerprint = r.HostFingerprint, InstallationKeyFingerprint = r.InstallationKeyFingerprint, RequestId = r.RequestId,
+            IssuedAt = Now.AddSeconds(-5), ValidUntil = license is null ? ValidUntilOf(r) : expires, Machine = r.Machine,
+        };
+        var file = SeatFiles.IssueCertificate(certificate, Key.PrivateKeyPem);
+        holders.Add(new Holder(subscription, seat, r.InstanceId, certificate.CertificateId, true));
+        var answer = LicenseServiceProtocol.Write(new SeatActivationResponse { Certificate = Convert.ToBase64String(file), TransfersRemaining = 2 });
+        answers[key] = answer;
+        return Raw(answer);
+    }
+
+    /// <summary>The validity of a free or trial licence's certificate: the expiry of the newest licence of the request's licence id.</summary>
+    private DateTimeOffset? ValidUntilOf(SeatActivationRequest request) => issuedExpiry.TryGetValue(request.LicenseId, out var until) ? until : Now.AddDays(FreeLicenseDays);
+
+    private readonly Dictionary<string, DateTimeOffset> issuedExpiry = new(StringComparer.Ordinal);
+
+    private IEnumerable<string> PluginsOf(string subscription) =>
+        AccountLicenses.Select(l => LicenseVerifier.Peek(l).Payload!).FirstOrDefault(p => p.Subscription == subscription)?.CoveredPluginIds
+        ?? free.Where(f => f.Value.Subscription == subscription).Select(f => f.Key.Split('|')[0]);
+
+    private HttpResponseMessage Deactivate(byte[] body)
+    {
+        var read = SeatFiles.ReadReceipt(body);
+        if (!read.Valid || read.Payload is not { } r) return Problem(400, "receipt-invalid", read.Message);
+        var held = holders.FirstOrDefault(h => h.Active && h.InstanceId == r.InstanceId && h.Subscription == r.SubscriptionId);
+        if (held is not null) holders[holders.IndexOf(held)] = held with { Active = false };
+        return Raw(LicenseServiceProtocol.Write(new SeatDeactivationResponse { Status = held is null ? "already-released" : "released" }));
+    }
+
+    // ------------------------------------------------------------------------------------------------ helpers
+
+    private static Dictionary<string, string> Form(byte[] body) =>
+        Encoding.UTF8.GetString(body).Split('&', StringSplitOptions.RemoveEmptyEntries).Select(p => p.Split('=', 2))
+            .ToDictionary(p => Uri.UnescapeDataString(p[0].Replace('+', ' ')), p => p.Length > 1 ? Uri.UnescapeDataString(p[1].Replace('+', ' ')) : "", StringComparer.Ordinal);
+
+    private static HttpResponseMessage Json(object value, int status = 200) =>
+        Raw(JsonSerializer.SerializeToUtf8Bytes(value, new JsonSerializerOptions(JsonSerializerDefaults.Web)), status);
+
+    private static HttpResponseMessage Raw(byte[] body, int status = 200, string type = "application/json") =>
+        new((HttpStatusCode)status) { Content = new ByteArrayContent(body) { Headers = { ContentType = new MediaTypeHeaderValue(type) } } };
+
+    private static HttpResponseMessage Problem(int status, string code, string detail, object? extra = null)
+    {
+        var node = JsonSerializer.SerializeToNode(new { type = "about:blank", title = code, status, code, detail })!.AsObject();
+        if (extra is not null)
+            foreach (var (name, value) in JsonSerializer.SerializeToNode(extra, new JsonSerializerOptions(JsonSerializerDefaults.Web))!.AsObject().ToList())
+                node[name] = value?.DeepClone();
+        return Raw(Encoding.UTF8.GetBytes(node.ToJsonString()), status, "application/problem+json");
+    }
+
+    private static HttpResponseMessage OAuth(int status, string error, string description, object? extra = null)
+    {
+        var node = new JsonObject { ["error"] = error, ["error_description"] = description };
+        if (extra is not null)
+            foreach (var (name, value) in JsonSerializer.SerializeToNode(extra)!.AsObject().ToList()) node[name] = value?.DeepClone();
+        return Raw(Encoding.UTF8.GetBytes(node.ToJsonString()), status);
+    }
+}

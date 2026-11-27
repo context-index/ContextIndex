@@ -553,6 +553,45 @@ public static class ServiceMessages
     public const string LicenseNoSeatToTransfer = "This installation holds no seat that is bound to other hardware; activate a seat instead.";
     public const string LicenseOnlineUnavailable = "Online activation is not available in this process.";
 
+    // ------------------------------------------------------------------ ContextIndex Cloud (store client: linking, catalog, free licences, trials)
+    public const string CloudDisabled = "The ContextIndex Cloud is switched off on this server (ContextIndex:Commerce:Enabled).";
+    public const string CloudUnreachable = "No connection to the ContextIndex Cloud {0}. This needs an internet connection: connect this server to the internet and try again.";
+    public const string CloudInvalidAnswer = "The ContextIndex Cloud {0} sent no valid answer; try again later.";
+    public const string CloudRefused = "The ContextIndex Cloud {0} refused the request ({1}): {2}";
+    public const string CloudNotLinked = "This installation is not linked to a ContextIndex Cloud account; link it first.";
+    public const string CloudLinkingClosed = "Linking to a ContextIndex Cloud account is not available at the moment.";
+    public const string CloudNoPendingLink = "No link is in progress; start linking first.";
+    public const string CloudLinkDenied = "The link was refused in the browser.";
+    public const string CloudLinkExpired = "The code expired before it was approved; start linking again.";
+    public const string CloudTokenUnreadable = "The stored link to the ContextIndex Cloud cannot be read any more (the encryption keys changed); link this installation again.";
+    public const string CloudTokenRejected = "The ContextIndex Cloud no longer accepts the link of this installation (revoked or expired); link it again.";
+    public const string CloudInsufficientScope = "The link to the ContextIndex Cloud lacks the permission {0}; link this installation again.";
+    public const string CloudCatalogNoKeys = "No ContextIndex Cloud licence key is configured (ContextIndex:Commerce:LicenseKeys), so the cloud catalog cannot be verified.";
+    public const string CloudCatalogUntrusted = "The cloud catalog is not signed by a trusted ContextIndex Cloud key: {0}";
+    public const string CloudCatalogInvalid = "The cloud catalog cannot be read: {0}";
+    public const string CloudCatalogWrongVersion = "The cloud catalog is for ContextIndex {0}, not for this version {1}.";
+    public const string CloudPluginNotListed = "The cloud catalog lists no plugin '{0}' for ContextIndex {1}; check the catalog first.";
+    public const string CloudNonCommercialRequired = "Confirm that you use {0} for non-commercial purposes only: the free Personal licence covers non-commercial use by individuals only.";
+    public const string CloudReconfirmRequired = "Confirm again that you use {0} for non-commercial purposes only (once a year, licence terms {1}).";
+    public const string CloudTermsVersionRequired = "Read the licence terms and confirm them (the version of the terms that were shown is missing).";
+    public const string CloudTermsOutdated = "The licence terms changed (version {0}); read them and confirm again.";
+    public const string CloudFreeLicenseOwned = "The free licence of this installation belongs to another ContextIndex Cloud account: link this installation to that account or enter its e-mail.";
+    public const string CloudPluginBecamePaid = "{0} no longer offers a free Personal licence. The current licence runs until it expires.";
+    public const string CloudPersonalUnavailable = "{0} offers no free Personal licence.";
+    public const string CloudTrialUnavailable = "{0} offers no trial.";
+    public const string CloudTrialsClosed = "Trials are not available.";
+    public const string CloudTrialAlreadyUsed = "This computer, this account or this installation already had a trial of {0}.";
+    public const string CloudTrialRefused = "Trials are not available for this account; contact support.";
+    public const string CloudTrialPaymentRequired = "A trial of {0} needs a payment method (no charge until the trial ends); continue in the browser: {1}";
+    public const string CloudTrialRateLimited = "Too many trials from this network; try again later or contact support.";
+    public const string CloudEmailDomainBlocked = "Trials are not available for disposable e-mail addresses.";
+    public const string CloudTrialEmailRequired = "Enter the e-mail of the administrator (or link this installation to a ContextIndex Cloud account) to start a trial.";
+    public const string CloudSeatEmailMissing = "Set the licence e-mail (the e-mail of an account of this installation) so the seat can be activated.";
+    public const string CloudLicenseEmailNoAccount = "The e-mail {0} does not match an enabled account of this installation: {1}";
+    public const string CloudLicenseNotFromCloud = "The licence of {0} is not a ContextIndex Cloud licence.";
+    public const string CloudLicenseInvalidFile = "The ContextIndex Cloud sent a licence that cannot be read.";
+    public const string CloudLicenseOtherPlugin = "The licence from the ContextIndex Cloud is for {0}, not for {1}.";
+
     /// <summary>Formats a template with invariant culture (the English text that services throw).</summary>
     public static string Format(string template, params object?[] arguments) => string.Format(CultureInfo.InvariantCulture, template, arguments);
 
