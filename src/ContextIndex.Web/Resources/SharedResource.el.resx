@@ -6710,4 +6710,44 @@
   <data name="Svc_ChatModelLoadCancelled" xml:space="preserve"><value>Η φόρτωση του μοντέλου '{0}' ακυρώθηκε από διαχειριστή.</value></data>
   <data name="Svc_ChatModelNotLoading" xml:space="preserve"><value>Το μοντέλο '{0}' δεν φορτώνεται.</value></data>
   <data name="Svc_EmbeddingLoadCancelled" xml:space="preserve"><value>Η φόρτωση του μοντέλου ενσωμάτωσης '{0}' ακυρώθηκε από {1}· θα φορτωθεί ξανά στην επόμενη χρήση του.</value></data>
+  <data name="AttachmentCopyLink" xml:space="preserve"><value>Αντιγραφή συνδέσμου</value></data>
+  <data name="AttachmentDownload" xml:space="preserve"><value>Λήψη</value></data>
+  <data name="AttachmentIssueLink" xml:space="preserve"><value>Δημιουργία συνδέσμου λήψης</value></data>
+  <data name="AttachmentLinkExpires" xml:space="preserve"><value>Ισχύει έως {0}· όποιος έχει τον σύνδεσμο μπορεί να κατεβάσει το αρχείο μέχρι τότε.</value></data>
+  <data name="AttachmentLinkMinutes" xml:space="preserve"><value>Διάρκεια ισχύος συνδέσμων λήψης</value></data>
+  <data name="AttachmentLinkMinutesHint" xml:space="preserve"><value>Οι σύνδεσμοι λήψης (συνομιλία, MCP, API, CLI) παύουν να λειτουργούν μετά από αυτόν τον χρόνο (1-60 λεπτά). Κάθε σύνδεσμος που εκδίδεται καταγράφεται στο αρχείο ελέγχου.</value></data>
+  <data name="AttachmentMaxSize" xml:space="preserve"><value>Μέγιστο μέγεθος</value></data>
+  <data name="AttachmentNotIndexed" xml:space="preserve"><value>μη ευρετηριασμένο</value></data>
+  <data name="AttachmentOpen" xml:space="preserve"><value>Άνοιγμα</value></data>
+  <data name="AttachmentParts_page" xml:space="preserve"><value>{0} σελίδες</value></data>
+  <data name="AttachmentParts_sheet" xml:space="preserve"><value>{0} φύλλα</value></data>
+  <data name="AttachmentParts_slide" xml:space="preserve"><value>{0} διαφάνειες</value></data>
+  <data name="AttachmentPixels" xml:space="preserve"><value>{0} × {1} px</value></data>
+  <data name="AttachmentReferencedBy" xml:space="preserve"><value>Εμφανίζεται ή συνδέεται σε</value></data>
+  <data name="AttachmentReferences" xml:space="preserve"><value>Εικόνες και αρχεία σε αυτό το απόσπασμα ({0})</value></data>
+  <data name="AttachmentSection" xml:space="preserve"><value>Συνημμένο</value></data>
+  <data name="AttachmentSectionHint" xml:space="preserve"><value>Το αρχικό αρχείο αυτού του εγγράφου. Το παρακάτω κείμενό του εξήχθη για την αναζήτηση και τη συνομιλία.</value></data>
+  <data name="AttachmentTextHint" xml:space="preserve"><value>Οι σελίδες, οι διαφάνειες και τα φύλλα ξεκινούν με μια γραμμή όπως Page 3, Slide 4 ή Sheet Revenue· τα αποτελέσματα αναζήτησης και οι πηγές της συνομιλίας παραπέμπουν σε αυτές.</value></data>
+  <data name="AttachmentTimeout" xml:space="preserve"><value>Χρονικό όριο ανά αρχείο</value></data>
+  <data name="AttachmentTimeoutHint" xml:space="preserve"><value>Ένα αρχείο του οποίου η εξαγωγή κειμένου διαρκεί περισσότερο παραλείπεται ως μη αναγνώσιμο (10-1800 δευτερόλεπτα).</value></data>
+  <data name="AttachmentTypeExcel" xml:space="preserve"><value>Αρχεία Excel (.xlsx)</value></data>
+  <data name="AttachmentTypeImages" xml:space="preserve"><value>Εικόνες (.png, .jpg, .gif, .webp, .bmp)</value></data>
+  <data name="AttachmentTypePdf" xml:space="preserve"><value>Αρχεία PDF</value></data>
+  <data name="AttachmentTypePowerPoint" xml:space="preserve"><value>Αρχεία PowerPoint (.pptx)</value></data>
+  <data name="AttachmentTypeWord" xml:space="preserve"><value>Αρχεία Word (.docx)</value></data>
+  <data name="AttachmentType_excel" xml:space="preserve"><value>Βιβλίο εργασίας Excel</value></data>
+  <data name="AttachmentType_image" xml:space="preserve"><value>Εικόνα</value></data>
+  <data name="AttachmentType_pdf" xml:space="preserve"><value>PDF</value></data>
+  <data name="AttachmentType_powerpoint" xml:space="preserve"><value>Παρουσίαση PowerPoint</value></data>
+  <data name="AttachmentType_word" xml:space="preserve"><value>Έγγραφο Word</value></data>
+  <data name="Attachments" xml:space="preserve"><value>Συνημμένα</value></data>
+  <data name="AttachmentsEnabled" xml:space="preserve"><value>Ευρετηρίαση συνημμένων</value></data>
+  <data name="AttachmentsEnabledHint" xml:space="preserve"><value>Απενεργοποιημένο: δεν ευρετηριάζεται κανένα συνημμένο και η επόμενη εκτέλεση αφαιρεί τα συνημμένα που έχουν ευρετηριαστεί μέχρι τώρα.</value></data>
+  <data name="AttachmentsInCodeFolders" xml:space="preserve"><value>Και σε φακέλους κώδικα</value></data>
+  <data name="AttachmentsInCodeFoldersHint" xml:space="preserve"><value>Απενεργοποιημένο από προεπιλογή: οι φάκελοι κώδικα περιέχουν εικονίδια και πόρους εφαρμογών. Αν ένας φάκελος έχει δική του λίστα επεκτάσεων, αυτή ισχύει πάντα.</value></data>
+  <data name="AttachmentsSettingsHint" xml:space="preserve"><value>Τα αρχεία PDF, Word, PowerPoint, Excel και οι εικόνες σε φακέλους τεκμηρίωσης και μικτούς φακέλους ευρετηριάζονται ως συνημμένα: το κείμενό τους με αγκυρώσεις σελίδων, διαφανειών και φύλλων, οι εικόνες με το μέγεθός τους και τα εναλλακτικά κείμενα των εγγράφων που τις εμφανίζουν. Τα αποτελέσματα αναζήτησης και οι απαντήσεις της συνομιλίας τα προσφέρουν για προεπισκόπηση και λήψη.</value></data>
+  <data name="ChatAnswerAttachments" xml:space="preserve"><value>Συνημμένα των πηγών</value></data>
+  <data name="FileLimitReason_attachment-size" xml:space="preserve"><value>Πολύ μεγάλο συνημμένο</value></data>
+  <data name="FileLimitReason_encrypted" xml:space="preserve"><value>Προστατευμένο με κωδικό πρόσβασης</value></data>
+  <data name="FileLimitReason_unreadable" xml:space="preserve"><value>Μη αναγνώσιμο</value></data>
 </root>
