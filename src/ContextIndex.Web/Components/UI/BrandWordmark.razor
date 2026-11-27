@@ -14,9 +14,12 @@ else
 
 @code {
     /// <summary>The branding of the branding extension point (the built-in brand when the host registers none, e.g. in component tests).</summary>
-    private ContextIndex.Infrastructure.Extensions.EffectiveBranding Brand =>
-        (Services.GetService(typeof(ContextIndex.Infrastructure.Extensions.BrandingService)) as ContextIndex.Infrastructure.Extensions.BrandingService)?.Current
-        ?? ContextIndex.Infrastructure.Extensions.EffectiveBranding.Default;
+    private ContextIndex.Infrastructure.Extensions.EffectiveBranding Brand => RenderServices.Branding(branding);
+
+    // Resolved once (RenderServices): renders never resolve services, which fails once the host has disposed them.
+    private ContextIndex.Infrastructure.Extensions.BrandingService? branding;
+
+    protected override void OnInitialized() => branding = RenderServices.Optional<ContextIndex.Infrastructure.Extensions.BrandingService>(Services);
 
     /// <summary>The brand name: a proper name, never localized; "Index" is set in the accent colour.</summary>
     public const string BrandName = "ContextIndex";

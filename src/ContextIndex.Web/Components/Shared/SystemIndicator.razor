@@ -75,6 +75,13 @@
                 }, CancellationToken.None);
             }
         }
+        catch (ObjectDisposedException)
+        {
+            // The host stopped and disposed its services while this circuit lives on until its teardown (RenderServices): nothing to
+            // refresh, and its loggers are disposed too.
+            poller?.Stop();
+            return;
+        }
         catch (Exception ex) when (ex is not OutOfMemoryException)
         {
             // A transient failure keeps the last value; the system monitor shows errors in detail.
@@ -107,8 +114,10 @@
     internal static double? NpuFigure(ContextIndex.Modules.Monitoring.ResourceIndicator value, ContextIndex.Infrastructure.Npu.NpuExecutionProviders? npu) =>
         value.NpuPercent is { } percent && npu?.PluginActiveSafe() == true ? percent : null;
 
-    /// <summary>This host's NPU support (null in hosts without it).</summary>
-    private ContextIndex.Infrastructure.Npu.NpuExecutionProviders? Npu => Services.GetService(typeof(ContextIndex.Infrastructure.Npu.NpuExecutionProviders)) as ContextIndex.Infrastructure.Npu.NpuExecutionProviders;
+    /// <summary>This host's NPU support (null in hosts without it), resolved once: renders never resolve services (RenderServices).</summary>
+    private ContextIndex.Infrastructure.Npu.NpuExecutionProviders? Npu { get; set; }
+
+    protected override void OnInitialized() => Npu = RenderServices.Optional<ContextIndex.Infrastructure.Npu.NpuExecutionProviders>(Services);
 
     public void Dispose()
     {

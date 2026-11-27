@@ -8,8 +8,11 @@
     /// <summary>The page's own part of the title (localized).</summary>
     [Parameter] public RenderFragment? ChildContent { get; set; }
 
+    // Resolved once (RenderServices): the head outlet renders this title again while a circuit that outlived its host is torn down.
+    private ContextIndex.Infrastructure.Extensions.BrandingService? branding;
+
+    protected override void OnInitialized() => branding = RenderServices.Optional<ContextIndex.Infrastructure.Extensions.BrandingService>(Services);
+
     /// <summary>The branding plugin's product name, or ContextIndex (also when the host registers no branding service, e.g. in component tests).</summary>
-    private string ProductName =>
-        (Services.GetService(typeof(ContextIndex.Infrastructure.Extensions.BrandingService)) as ContextIndex.Infrastructure.Extensions.BrandingService)?.ProductName
-        ?? BrandWordmark.BrandName;
+    private string ProductName => RenderServices.Branding(branding).ProductName ?? BrandWordmark.BrandName;
 }
