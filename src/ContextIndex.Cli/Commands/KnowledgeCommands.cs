@@ -30,6 +30,14 @@ public static class KnowledgeCommands
         yield return Api.Get("documents get", "<project> <path>", "Read an indexed document by project and path.", "GET /api/v1/projects/{projectId}/document",
             c => RemoteApi.Query($"api/v1/projects/{E(c.Argument(0, "project id"))}/document", ("path", c.Argument(1, "path")), ("startLine", c.IntValue("start")),
                 ("endLine", c.IntValue("end")), ("maxLines", c.IntValue("max-lines")), ("outline", c.Has("outline") ? true : null)), null, DocumentOptions);
+        yield return Api.Get("documents json", "<id> [pointer]", "A value of an indexed JSON document by JSON Pointer (e.g. /cases/12/result), without reading the whole file.",
+            "GET /api/v1/documents/{id}/json",
+            c => RemoteApi.Query($"api/v1/documents/{E(c.Argument(0, "document id"))}/json", ("pointer", c.OptionalArgument(1) ?? ""),
+                ("maxCharacters", c.IntValue("max-chars")), ("maxChildren", c.IntValue("max-children"))), null, JsonValueOptions);
+        yield return Api.Get("documents json-get", "<project> <path> [pointer]", "A value of an indexed JSON document by project, path and JSON Pointer.",
+            "GET /api/v1/projects/{projectId}/document/json",
+            c => RemoteApi.Query($"api/v1/projects/{E(c.Argument(0, "project id"))}/document/json", ("path", c.Argument(1, "path")),
+                ("pointer", c.OptionalArgument(2) ?? ""), ("maxCharacters", c.IntValue("max-chars")), ("maxChildren", c.IntValue("max-children"))), null, JsonValueOptions);
         yield return Api.Get("documents list", "<project>", "List the indexed documents of a project.", "GET /api/v1/projects/{projectId}/documents",
             c => RemoteApi.Query($"api/v1/projects/{E(c.Argument(0, "project id"))}/documents", ("pathPrefix", c.Value("path-prefix")), ("kind", c.Value("kind")),
                 ("offset", c.IntValue("offset")), ("limit", c.IntValue("limit"))),
@@ -100,5 +108,11 @@ public static class KnowledgeCommands
     [
         CliOption.Text("start", "line", "First line."), CliOption.Text("end", "line", "Last line."), CliOption.Text("max-lines", "n", "At most n lines."),
         CliOption.Flag("outline", "Only the outline (headings, symbols)."),
+    ];
+
+    private static readonly CliOption[] JsonValueOptions =
+    [
+        CliOption.Text("max-chars", "n", "At most n characters of the value (default 20000)."),
+        CliOption.Text("max-children", "n", "List at most n members or elements (default 50)."),
     ];
 }

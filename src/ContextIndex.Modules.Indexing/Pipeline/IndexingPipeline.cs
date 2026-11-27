@@ -257,9 +257,14 @@ public sealed class IndexingPipeline(
             CountUsage(run, state, embedding, settings);
             run.FilesUnchanged = Math.Max(0, run.FilesUnchanged - storedBeforeResume);
             run.Summary = $"{run.FilesAdded} added, {run.FilesChanged} changed, {run.FilesRenamed} renamed, {run.FilesDeleted} deleted, " +
-                          $"{run.FilesUnchanged} unchanged, {run.FilesFailed} failed; {link.Unresolved} unresolved relations; " +
+                          $"{run.FilesUnchanged} unchanged, {run.FilesFailed} failed" +
+                          (run.FilesSkipped > 0 ? $", {run.FilesSkipped} skipped" + (state.SkippedTooLarge > 0 ? $" ({state.SkippedTooLarge} over the size limit)" : "") : "") +
+                          (state.StreamedFiles > 0 ? $", {state.StreamedFiles} large file(s) streamed" : "") +
+                          (state.LimitedFiles > 0 ? $", {state.LimitedFiles} indexed with a limit" : "") +
+                          $"; {link.Unresolved} unresolved relations; " +
                           $"{run.ChunksEmbedded} chunks embedded" + (run.EmbeddingsPending > 0 ? $", {run.EmbeddingsPending} pending" : "") +
-                          (embedding.KeywordOnly > 0 ? $", {embedding.KeywordOnly} keyword-only by the embedding scope" : "");
+                          (embedding.KeywordOnly > 0 ? $", {embedding.KeywordOnly} keyword-only by the embedding scope" : "") +
+                          (state.KeywordOnlyChunks > 0 ? $", {state.KeywordOnlyChunks} keyword-only by the per-file embedding limit" : "");
             run.Status = state.ErrorCount > 0 || run.FilesFailed > 0 ? IndexRunStatus.CompletedWithErrors : IndexRunStatus.Succeeded;
             logger.LogInformation("Indexed {Project} in {Total:0.0} s: scan and files {Files:0.0} s ({Workers} parse workers), corpus analysis {Corpus:0.0} s, " +
                                   "linking {Linking:0.0} s, embeddings {Embedding:0.0} s of which {Tail:0.0} s after linking ({Device}) ({Summary})",
@@ -336,6 +341,7 @@ public sealed class IndexingPipeline(
         }
         IndexingUsage.Scheduler(services, settings.EmbeddingScheduler != SystemSettings.DefaultEmbeddingScheduler, embedding.SchedulerFallback is not null);
         if (embedding.PoolDevices is { Count: > 0 } pool) IndexingUsage.DevicePool(services, pool);
+        IndexingUsage.LargeFiles(services, state.StreamedFiles > 0, state.SkippedTooLarge > 0, state.KeywordOnlyChunks > 0);
     }
 
     /// <summary>The run's diagnostic for a device of the device pool that did not work to the end.</summary>
@@ -419,6 +425,8 @@ public sealed class IndexingPipeline(
         state.Scan.Resume();
         state.Scan.SetStep(IndexStageSteps.Discovering);
         var foundBefore = state.Scan.Done;
+        // The folder's maximum file size, else the project's, else the server default (FileSizeLimits).
+        var limitKb = FileSizeLimits.ResolveKb(folder.MaxFileSizeKb, project.MaxFileSizeKb, settings.MaxFileSizeKb);
         var scanStarted = System.Diagnostics.Stopwatch.GetTimestamp();
         var (snapshot, scanError, attempts) = await RetryPolicy.ExecuteAsync(ct => connector.ScanAsync(folder, new SourceScanOptions
         {
@@ -429,7 +437,7 @@ public sealed class IndexingPipeline(
                 return true;
             },
             IsDirectoryExcluded = filter.IsDirectoryExcluded,
-            MaxFileSizeBytes = folder.MaxFileSizeKb * 1024L,
+            MaxFileSizeBytes = limitKb * 1024L,
             WorkDirectory = paths.GitMirrorsDirectory,
         }, ct), settings.MaxRetryAttempts, cancellationToken);
         state.ScanTime += System.Diagnostics.Stopwatch.GetElapsedTime(scanStarted);
@@ -447,6 +455,20 @@ public sealed class IndexingPipeline(
             state.Diagnostic(folder.Id, null, "scan", connector.Id, DiagnosticSeverity.Warning, notice);
         foreach (var error in filter.PatternErrors.Take(20))
             state.Diagnostic(folder.Id, null, "scan", null, DiagnosticSeverity.Warning, error);
+        // Files larger than the limit are not indexed, and never silently: each is a diagnostic with its size (the run page offers to raise the
+        // folder's limit). A file that was indexed before is removed from the index like any file that is no longer listed.
+        var limitSource = FileSizeLimits.SourceOf(folder.MaxFileSizeKb, project.MaxFileSizeKb);
+        foreach (var skipped in snapshot.Skipped.DistinctBy(s => s.RelativePath, StringComparer.Ordinal))
+        {
+            state.SkippedTooLarge++;
+            run.FilesSkipped++;
+            var raise = FileSizeLimits.BeyondCeiling(skipped.SizeBytes)
+                ? $"It is larger than the ceiling of {FileSizeLimits.Format(FileSizeLimits.CeilingKb)} and cannot be indexed."
+                : $"Raise the folder's limit to {FileSizeLimits.Format(FileSizeLimits.SuggestKbFor(skipped.SizeBytes))} to index it.";
+            state.Diagnostic(folder.Id, skipped.RelativePath, "scan", connector.Id, DiagnosticSeverity.Warning,
+                $"Skipped: {FileSizeLimits.FormatBytes(skipped.SizeBytes)} is larger than the maximum file size of {FileSizeLimits.Format(limitKb)} " +
+                $"(the {limitSource} limit). {raise}", reason: FileLimitReasons.Size, sizeBytes: skipped.SizeBytes);
+        }
 
         var entries = snapshot.Entries.DistinctBy(e => e.RelativePath, StringComparer.Ordinal).ToList();
         run.FilesDiscovered += entries.Count;
@@ -505,7 +527,7 @@ public sealed class IndexingPipeline(
         // Documents leaving the corpus (deleted, or now binary/generated): keep their last content for incremental corpus analyzers.
         if (toDelete.Count > 0 && analyzers.CorpusAnalyzers.Any(a => a is IIncrementalCorpusAnalyzer))
         {
-            var leaving = stored.Values.Where(s => toDelete.Contains(s.Id)
+            var leaving = stored.Values.Where(s => toDelete.Contains(s.Id) && !IsStreamed(s.SizeBytes)
                 && analyzers.CorpusAnalyzersFor(Descriptor(s.Path, s.SizeBytes, folder.Kind)).Any(a => a is IIncrementalCorpusAnalyzer));
             foreach (var document in leaving)
             {
@@ -543,7 +565,7 @@ public sealed class IndexingPipeline(
     private ValueTask<FileOutcome?> ClassifyAsync(FileStageContext context, SourceEntry entry, CancellationToken cancellationToken)
     {
         var descriptor = Descriptor(entry.RelativePath, entry.SizeBytes, context.Folder.Kind);
-        var fingerprint = analyzers.FingerprintFor(descriptor);
+        var fingerprint = FingerprintFor(descriptor);
         context.Stored.TryGetValue(entry.RelativePath, out var existing);
         if (existing is not null && !context.State.Run.FullRebuild && existing.AnalyzerFingerprint == fingerprint && IsUnchanged(entry, existing))
             return ValueTask.FromResult<FileOutcome?>(FileOutcome.Unchanged(entry, existing, revisionUpdate: NeedsRevisionUpdate(existing, entry, context.Revision)));
@@ -571,11 +593,12 @@ public sealed class IndexingPipeline(
         var run = state.Run;
         var folder = context.Folder;
         var descriptor = Descriptor(entry.RelativePath, entry.SizeBytes, folder.Kind);
-        var fingerprint = analyzers.FingerprintFor(descriptor);
+        var fingerprint = FingerprintFor(descriptor);
         context.Stored.TryGetValue(entry.RelativePath, out var existing);
         try
         {
             if (throttle is not null) await throttle.WaitAsync(cancellationToken);
+            if (IsStreamed(entry.SizeBytes)) return await ParseLargeFileAsync(context, entry, descriptor, fingerprint, existing, cancellationToken);
             var readStarted = System.Diagnostics.Stopwatch.GetTimestamp();
             var (bytes, readError, readAttempts) = await RetryPolicy.ExecuteAsync(ct => context.Connector.ReadAsync(folder, entry, ct),
                 context.Settings.MaxRetryAttempts, cancellationToken);
@@ -595,7 +618,7 @@ public sealed class IndexingPipeline(
                 contentHash = decoded.Outcome == DecodeOutcome.Text ? EmbeddingText.Sha256Hex(decoded.Content) : "";
             }
             if (decoded.Outcome != DecodeOutcome.Text)
-                return FileOutcome.Skipped(entry, existing, decoded.Outcome == DecodeOutcome.Binary ? "Skipped binary file." : "Skipped generated file.");
+                return SkippedByContent(entry, existing, decoded.Outcome);
 
             if (existing is not null && !run.FullRebuild && existing.ContentHash == contentHash && existing.AnalyzerFingerprint == fingerprint)
                 return FileOutcome.Unchanged(entry, existing, revisionUpdate: true);
@@ -627,7 +650,8 @@ public sealed class IndexingPipeline(
             // The analyzers' synchronous work (most of them complete synchronously) runs at background priority.
             using (BackgroundPriority.Enter()) analyzing = analyzers.AnalyzeAsync(analysisContext, file, cancellationToken);
             var analysis = await analyzing;
-            var diagnostics = analysis.Diagnostics.Where(d => d.Severity >= DiagnosticSeverity.Warning).Take(20).ToList();
+            // Warnings and errors, and every limit an analyzer reports (whatever its severity: never silent).
+            var diagnostics = analysis.Diagnostics.Where(d => d.Severity >= DiagnosticSeverity.Warning || d.Reason is not null).Take(20).ToList();
             if (analyzers.WasRefused(analysis))
             {
                 // A plugin refused the work (license): never replace what is indexed with a partial result. Existing documents stay as they are;
@@ -639,9 +663,13 @@ public sealed class IndexingPipeline(
             DocumentWrite write;
             using (BackgroundPriority.Enter())
                 write = DocumentBuilder.Build(context.Project.Id, folder, entry, context.Revision, decoded.Content, contentHash, analysis,
-                    fingerprint, existing?.Id, context.Settings.ChunkTargetCharacters, context.Settings.ChunkMaxCharacters);
+                    fingerprint, existing?.Id, context.Settings.ChunkTargetCharacters, context.Settings.ChunkMaxCharacters, context.Settings.EmbeddingMaxChunksPerFile);
             state.AddParse(System.Diagnostics.Stopwatch.GetElapsedTime(parseStarted));
-            return FileOutcome.Analyzed(entry, existing, write, descriptor, previousVersion, previousComplete, diagnostics);
+            IReadOnlyList<LargeFiles.FileLimitNote> notes = EmbeddingLimitNote(write.Chunks.Count, context.Settings.EmbeddingMaxChunksPerFile);
+            if (decoded.EncodingName == TextDecoder.Fallback.WebName)
+                notes = [new LargeFiles.FileLimitNote(FileLimitReasons.Encoding, DiagnosticSeverity.Info,
+                    $"The file is not valid UTF-8 and was read as {TextDecoder.Fallback.WebName}."), .. notes];
+            return FileOutcome.Analyzed(entry, existing, write, descriptor, previousVersion, previousComplete, diagnostics) with { Notes = notes };
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
         {
@@ -651,6 +679,98 @@ public sealed class IndexingPipeline(
         {
             logger.LogWarning(ex, "Indexing {Path} in {Project}/{Folder} failed", entry.RelativePath, context.Project.Id, folder.Name);
             return FileOutcome.Failed(entry, "store", null, $"{ex.GetType().Name}: {ex.Message}", 1);
+        }
+    }
+
+    /// <summary>Files above 16 MB are read as a stream and chunked in pieces (<see cref="LargeFiles.LargeFileIndexer"/>).</summary>
+    private static bool IsStreamed(long sizeBytes) => sizeBytes > FileSizeLimits.StreamingThresholdBytes;
+
+    /// <summary>The fingerprint a file is indexed with: the analyzers' for files read whole, the streaming chunker's for large files.</summary>
+    private string FingerprintFor(SourceFileDescriptor descriptor) =>
+        IsStreamed(descriptor.SizeBytes) ? LargeFiles.LargeFileIndexer.Fingerprint(descriptor.RelativePath) : analyzers.FingerprintFor(descriptor);
+
+    private static FileOutcome SkippedByContent(SourceEntry entry, StoredDocumentState? existing, DecodeOutcome outcome) => outcome == DecodeOutcome.Binary
+        ? FileOutcome.Skipped(entry, existing, "Skipped binary file.", FileLimitReasons.Binary)
+        : FileOutcome.Skipped(entry, existing, "Skipped generated file.", FileLimitReasons.Generated);
+
+    /// <summary>The per-file embedding limit applied to a file with <paramref name="chunks"/> chunks (none when it did not).</summary>
+    private static IReadOnlyList<LargeFiles.FileLimitNote> EmbeddingLimitNote(int chunks, int limit) => limit > 0 && chunks > limit
+        ? [new LargeFiles.FileLimitNote(FileLimitReasons.Embedding, DiagnosticSeverity.Info,
+            $"{(chunks - limit).ToString("N0", System.Globalization.CultureInfo.InvariantCulture)} of {chunks.ToString("N0", System.Globalization.CultureInfo.InvariantCulture)} chunks " +
+            $"are keyword-only (the per-file embedding limit is {limit.ToString("N0", System.Globalization.CultureInfo.InvariantCulture)}): keyword and hybrid search find text " +
+            "anywhere in the file, semantic search covers its first part.")]
+        : [];
+
+    private string SpoolDirectory => System.IO.Path.Combine(paths.DataDirectory, "tmp", "large-files");
+
+    /// <summary>
+    /// A parse worker on a file larger than 16 MB: streamed through <see cref="LargeFiles.LargeFileIndexer"/> (bounded memory), its chunks spooled to
+    /// a temporary file that the writer stores in batches. Binary and generated files are recognized by their first bytes.
+    /// </summary>
+    private async Task<FileOutcome> ParseLargeFileAsync(FileStageContext context, SourceEntry entry, SourceFileDescriptor descriptor, string fingerprint,
+        StoredDocumentState? existing, CancellationToken cancellationToken)
+    {
+        var state = context.State;
+        var folder = context.Folder;
+        var request = new LargeFiles.LargeFileRequest(OpenAsync, entry.RelativePath, EntityKey.Document(folder.Name, entry.RelativePath),
+            context.Settings.ChunkTargetCharacters, context.Settings.ChunkMaxCharacters, SpoolDirectory);
+        var started = System.Diagnostics.Stopwatch.GetTimestamp();
+        LargeFiles.LargeFileParse parse;
+        using (await IndexingCpuBudget.AcquireAsync(cancellationToken))
+            parse = await LargeFiles.LargeFileIndexer.ParseAsync(request, cancellationToken);
+        state.AddRead(TimeSpan.Zero, entry.SizeBytes);
+        state.AddParse(System.Diagnostics.Stopwatch.GetElapsedTime(started));
+        if (parse.Outcome != DecodeOutcome.Text)
+        {
+            parse.Dispose();
+            return SkippedByContent(entry, existing, parse.Outcome);
+        }
+        if (existing is not null && !state.Run.FullRebuild && existing.ContentHash == parse.ContentHash && existing.AnalyzerFingerprint == fingerprint)
+        {
+            parse.Dispose();
+            return FileOutcome.Unchanged(entry, existing, revisionUpdate: true);
+        }
+        var kind = FileFilter.DocumentKindFor(entry.RelativePath, parse.Head);
+        var header = DocumentBuilder.BuildStreamedHeader(context.Project.Id, folder, entry, context.Revision, parse.ContentHash, parse.Title, kind,
+            parse.LineCount, parse.Sections, parse.Entities, fingerprint, existing?.Id, partial: parse.Notes.Any(n => n.Severity >= DiagnosticSeverity.Warning));
+        return new FileOutcome
+        {
+            Kind = FileOutcomeKind.Analyzed, Entry = entry, Existing = existing, Write = header, Descriptor = descriptor, Large = parse,
+            Notes =
+            [
+                new LargeFiles.FileLimitNote(FileLimitReasons.Streamed, DiagnosticSeverity.Info,
+                    $"Indexed as a large file ({FileSizeLimits.FormatBytes(entry.SizeBytes)}): read as a stream and chunked by its {parse.Strategy} structure into " +
+                    $"{parse.Spool!.Count.ToString("N0", System.Globalization.CultureInfo.InvariantCulture)} chunks ({parse.LineCount.ToString("N0", System.Globalization.CultureInfo.InvariantCulture)} lines)."),
+                .. parse.Notes, .. EmbeddingLimitNote(parse.Spool.Count, context.Settings.EmbeddingMaxChunksPerFile),
+            ],
+        };
+
+        async Task<Stream> OpenAsync(CancellationToken ct)
+        {
+            var (stream, error, attempts) = await RetryPolicy.ExecuteAsync(c => context.Connector.OpenReadAsync(folder, entry, c), context.Settings.MaxRetryAttempts, ct);
+            return stream ?? throw new IOException($"Could not read file after {attempts} attempt(s): {error?.Message}", error);
+        }
+    }
+
+    /// <summary>The chunks of a streamed file from its spool, in batches, with ordinals, the per-file embedding limit and the keyword overlap.</summary>
+    private static async IAsyncEnumerable<IReadOnlyList<ChunkWrite>> SpooledChunksAsync(LargeFiles.LargeFileParse large, string title, string path, int embeddingLimit,
+        [System.Runtime.CompilerServices.EnumeratorCancellation] CancellationToken cancellationToken)
+    {
+        var ordinal = 0;
+        string? previous = null;
+        foreach (var batch in large.Spool!.Read(1000))
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            var writes = new List<ChunkWrite>(batch.Count);
+            foreach (var chunk in batch)
+            {
+                writes.Add(DocumentBuilder.CreateChunk(ordinal, chunk, title, path, DocumentBuilder.KeywordOnly(ordinal, embeddingLimit),
+                    previous is null ? null : DocumentBuilder.OverlapOf(previous)));
+                previous = chunk.Text;
+                ordinal++;
+            }
+            yield return writes;
+            await Task.Yield();
         }
     }
 
@@ -698,7 +818,8 @@ public sealed class IndexingPipeline(
                     case FileOutcomeKind.Skipped:
                         Run.FilesSkipped++;
                         if (outcome.Existing is not null) toDelete.Add(outcome.Existing.Id);
-                        State.Diagnostic(folder.Id, entry.RelativePath, "read", null, DiagnosticSeverity.Info, outcome.Message!);
+                        State.Diagnostic(folder.Id, entry.RelativePath, "read", null, DiagnosticSeverity.Info, outcome.Message!, reason: outcome.Reason,
+                            sizeBytes: entry.SizeBytes);
                         State.FileDone();
                         break;
                     case FileOutcomeKind.Failed:
@@ -709,7 +830,17 @@ public sealed class IndexingPipeline(
                         break;
                     case FileOutcomeKind.Analyzed:
                         foreach (var d in outcome.Diagnostics)
-                            State.Diagnostic(folder.Id, entry.RelativePath, "analyze", d.AnalyzerId, d.Severity, d.Message, d.Line);
+                            State.Diagnostic(folder.Id, entry.RelativePath, "analyze", d.AnalyzerId, d.Severity, d.Message, d.Line, reason: d.Reason,
+                                sizeBytes: d.Reason is null ? null : entry.SizeBytes);
+                        foreach (var note in outcome.Notes)
+                            State.Diagnostic(folder.Id, entry.RelativePath, note.Reason == FileLimitReasons.Embedding ? "embed" : "analyze",
+                                outcome.Large is null ? null : "large-file", note.Severity, note.Message, note.Line, reason: note.Reason, sizeBytes: entry.SizeBytes);
+                        if (outcome.Notes.Any(n => n.Reason is not (FileLimitReasons.Streamed or FileLimitReasons.Encoding)) || outcome.Diagnostics.Any(d => d.Reason is not null)) State.LimitedFiles++;
+                        if (outcome.Large is not null)
+                        {
+                            await WriteStreamedAsync(outcome, cancellationToken);
+                            break;
+                        }
                         var write = outcome.Write!;
                         var renamed = false;
                         var previousVersion = outcome.PreviousVersion;
@@ -735,6 +866,74 @@ public sealed class IndexingPipeline(
                 throw;
             }
             if (documents.Count >= batchSize || documentBytes >= MaxBatchBytes || revisions.Count >= 500) await FlushAsync(cancellationToken);
+        }
+
+        /// <summary>
+        /// A streamed large file: everything before it is written first (file order), then its document row and its spooled chunks in batches
+        /// (<see cref="IKnowledgeIndexWriter.UpsertStreamedDocumentAsync"/>); renames are detected by content hash as for other files.
+        /// </summary>
+        private async Task WriteStreamedAsync(FileOutcome outcome, CancellationToken cancellationToken)
+        {
+            var large = outcome.Large!;
+            try
+            {
+                await FlushAsync(cancellationToken);
+                var folder = context.Folder;
+                var write = outcome.Write!;
+                var renamed = false;
+                if (outcome.Existing is null && missingByHash.TryGetValue(write.ContentHash, out var candidates) && candidates.Count > 0)
+                {
+                    var previous = candidates.Dequeue();
+                    toDelete.Remove(previous.Id);
+                    write = write.WithExistingId(previous.Id);
+                    renamed = true;
+                }
+                State.Write.AddTotal(1);
+                State.StreamedFiles++;
+                var dirtyBefore = corpusDirty.Count;
+                foreach (var corpus in owner.Analyzers.CorpusAnalyzersFor(outcome.Descriptor!)) corpusDirty.Add(corpus.Id);
+                if (corpusDirty.Count != dirtyBefore) await checkpoints.MarkCorpusDirtyAsync(folder.Id, corpusDirty, cancellationToken);
+                var limit = context.Settings.EmbeddingMaxChunksPerFile;
+                var storeStarted = System.Diagnostics.Stopwatch.GetTimestamp();
+                long id;
+                try
+                {
+                    id = await owner.Writer.UpsertStreamedDocumentAsync(write, SpooledChunksAsync(large, write.Title, write.Path, limit, cancellationToken), cancellationToken);
+                }
+                catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+                {
+                    throw;
+                }
+                catch (Exception ex)
+                {
+                    owner.Logger.LogWarning(ex, "Indexing {Path} in {Project}/{Folder} failed", write.Path, context.Project.Id, folder.Name);
+                    State.Diagnostic(folder.Id, write.Path, "store", null, DiagnosticSeverity.Error, $"{ex.GetType().Name}: {ex.Message}");
+                    Run.FilesFailed++;
+                    State.FileDone();
+                    return;
+                }
+                finally
+                {
+                    State.AddStore(System.Diagnostics.Stopwatch.GetElapsedTime(storeStarted));
+                }
+                var chunks = large.Spool!.Count;
+                changedDocuments.Add(id);
+                if (renamed) Run.FilesRenamed++;
+                else if (outcome.Existing is null) Run.FilesAdded++;
+                else Run.FilesChanged++;
+                Run.ChunksWritten += chunks;
+                ContextIndex.Core.Diagnostics.ProductMetrics.ChunksWritten(context.Project.Id, chunks);
+                Run.EntitiesExtracted += write.Entities.Count;
+                Run.RelationsExtracted += write.Relations.Count;
+                if (limit > 0 && chunks > limit) State.KeywordOnlyChunks += chunks - limit;
+                State.Write.Add();
+                State.FileDone();
+                if (chunks > 0) signal.Pulse(chunks);
+            }
+            finally
+            {
+                large.Dispose();
+            }
         }
 
         /// <summary>The next result is not ready yet: write what is collected, so the database works while the workers parse.</summary>
@@ -812,6 +1011,8 @@ public sealed class IndexingPipeline(
                 Run.ChunksWritten += write.Chunks.Count;
                 chunks += write.Chunks.Count;
                 ContextIndex.Core.Diagnostics.ProductMetrics.ChunksWritten(context.Project.Id, write.Chunks.Count);
+                var embeddingLimit = context.Settings.EmbeddingMaxChunksPerFile;
+                if (embeddingLimit > 0 && write.Chunks.Count > embeddingLimit) State.KeywordOnlyChunks += write.Chunks.Count - embeddingLimit;
                 Run.EntitiesExtracted += write.Entities.Count;
                 Run.RelationsExtracted += write.Relations.Count;
                 if (owner.Analyzers.CorpusAnalyzersFor(pending.Outcome.Descriptor!).Count > 0) processed[pending.Outcome.Entry.RelativePath] = (id, write.Content);
@@ -856,7 +1057,8 @@ public sealed class IndexingPipeline(
             foreach (var entry in work.Entries)
             {
                 var descriptor = Descriptor(entry.RelativePath, entry.SizeBytes, folder.Kind);
-                if (!analyzer.CanAnalyze(descriptor)) continue;
+                // Streamed large files are not part of corpus analysis (their text is in their chunks; analyzers work on whole files).
+                if (IsStreamed(entry.SizeBytes) || !analyzer.CanAnalyze(descriptor)) continue;
                 long id;
                 string? content;
                 if (processed.TryGetValue(entry.RelativePath, out var fresh)) { id = fresh.Id; content = fresh.Content; }

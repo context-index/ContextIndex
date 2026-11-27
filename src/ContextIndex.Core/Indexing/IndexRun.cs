@@ -97,6 +97,13 @@ public sealed class IndexDiagnostic
     public string Message { get; set; } = "";
     public int? Line { get; set; }
     public int Attempts { get; set; } = 1;
+    /// <summary>
+    /// Why the file was skipped or not indexed completely (<see cref="FileLimitReasons"/>: size, binary, generated, encoding, analyzer,
+    /// embedding); null for other diagnostics.
+    /// </summary>
+    public string? Reason { get; set; }
+    /// <summary>The file's size in bytes (diagnostics with a <see cref="Reason"/>).</summary>
+    public long? SizeBytes { get; set; }
     public DateTimeOffset CreatedAt { get; set; } = DateTimeOffset.UtcNow;
 }
 

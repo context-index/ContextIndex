@@ -58,6 +58,12 @@ public sealed record FileOutcome
     public string? Component { get; init; }
     public string? Message { get; init; }
     public int Attempts { get; init; } = 1;
+    /// <summary>Why the file was skipped (<see cref="FileLimitReasons"/>).</summary>
+    public string? Reason { get; init; }
+    /// <summary>A streamed large file: its chunks are in the spool (the writer stores them in batches; disposed after the write).</summary>
+    internal LargeFiles.LargeFileParse? Large { get; init; }
+    /// <summary>Limits that applied to the file (recorded as diagnostics with their reason).</summary>
+    internal IReadOnlyList<LargeFiles.FileLimitNote> Notes { get; init; } = [];
 
     public static FileOutcome Unchanged(SourceEntry entry, StoredDocumentState existing, bool revisionUpdate) =>
         new() { Kind = FileOutcomeKind.Unchanged, Entry = entry, Existing = existing, RevisionUpdate = revisionUpdate };
@@ -65,8 +71,8 @@ public sealed record FileOutcome
     public static FileOutcome Refused(SourceEntry entry, IReadOnlyList<AnalysisDiagnostic> diagnostics) =>
         new() { Kind = FileOutcomeKind.Refused, Entry = entry, Diagnostics = diagnostics };
 
-    public static FileOutcome Skipped(SourceEntry entry, StoredDocumentState? existing, string message) =>
-        new() { Kind = FileOutcomeKind.Skipped, Entry = entry, Existing = existing, Message = message };
+    public static FileOutcome Skipped(SourceEntry entry, StoredDocumentState? existing, string message, string? reason = null) =>
+        new() { Kind = FileOutcomeKind.Skipped, Entry = entry, Existing = existing, Message = message, Reason = reason };
 
     public static FileOutcome Failed(SourceEntry entry, string stage, string? component, string message, int attempts) =>
         new() { Kind = FileOutcomeKind.Failed, Entry = entry, Stage = stage, Component = component, Message = message, Attempts = attempts };

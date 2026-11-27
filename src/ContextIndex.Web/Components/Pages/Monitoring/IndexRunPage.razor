@@ -172,6 +172,8 @@
             </Section>
         </div>
 
+        <FileLimitsPanel RunId="@RunId" UiId="indexing.runs.run-id.file-limits" />
+
         <Section data-ui-id="indexing.runs.run-id.log" Title="@L["RunLogTitle"]" Description="@L["RunLogHint"]" Flush="true" data-testid="run-log">
             <Actions>
                 <Button Variant="ButtonVariant.Secondary" Size="ControlSize.Small" Icon="@Icons.Download" Href="@ExportUrl("json")" Download="" data-testid="export-json">@L["ExportJson"]</Button>

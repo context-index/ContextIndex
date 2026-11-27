@@ -47,7 +47,8 @@ path on the server, not on your computer). Each folder has a **folder name** (a 
 
 The file types can be changed per folder (<span class="ci-ui">Include extensions</span>, <span class="ci-ui">Exclude
 patterns</span>, <span class="ci-ui">Maximum file size (KB)</span>, <span class="ci-ui">Respect .gitignore</span>) and globally under
-Administration → Settings. Secret files (`.env`, keys, certificates, credential files) are never indexed.
+Administration → Settings. Secret files (`.env`, keys, certificates, credential files) are never indexed. Files up to 256 MB are indexed by
+default (projects and folders can raise it to 4 GB); files above 16 MB are read as a stream, see [Large files](../user-guide/large-files.md).
 
 **Git mode.** How a folder that is a Git repository is read:
 

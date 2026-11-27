@@ -21,7 +21,11 @@ public sealed class SourceFolder
     public string? RemoteUrl { get; set; }
     public KnowledgeScope Scope { get; set; } = KnowledgeScope.Local;
     public bool RespectGitIgnore { get; set; } = true;
-    public int MaxFileSizeKb { get; set; } = 2048;
+    /// <summary>
+    /// Maximum size of a file this folder indexes, in KB (1 KB to 4 GB); 0 (the default): the project's limit, else the server default.
+    /// Larger files are skipped and reported (never silently); binary files are excluded by their content, not by their size.
+    /// </summary>
+    public int MaxFileSizeKb { get; set; }
     public DateTimeOffset? LastIndexedAt { get; set; }
     public string? LastIndexedCommit { get; set; }
     public string? LastIndexedBranch { get; set; }

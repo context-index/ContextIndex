@@ -61,6 +61,52 @@ public static class TextDecoder
         return new DecodedText(DecodeOutcome.Text, text, encoding);
     }
 
+    /// <summary>The text encoding a byte order mark announces (null: none).</summary>
+    public static (Encoding Encoding, int BomLength)? EncodingFromBom(ReadOnlySpan<byte> head)
+    {
+        if (head.StartsWith(new byte[] { 0xEF, 0xBB, 0xBF })) return (StrictUtf8, 3);
+        if (head.StartsWith(new byte[] { 0xFF, 0xFE, 0x00, 0x00 })) return (new UTF32Encoding(bigEndian: false, byteOrderMark: false, throwOnInvalidCharacters: true), 4);
+        if (head.StartsWith(new byte[] { 0xFF, 0xFE })) return (new UnicodeEncoding(bigEndian: false, byteOrderMark: false, throwOnInvalidBytes: true), 2);
+        if (head.StartsWith(new byte[] { 0xFE, 0xFF })) return (new UnicodeEncoding(bigEndian: true, byteOrderMark: false, throwOnInvalidBytes: true), 2);
+        return null;
+    }
+
+    /// <summary>
+    /// Classifies a large file by its first bytes (type detection, not size): binary (a NUL byte without a UTF-16/32 byte order mark, or mostly
+    /// control characters), generated (a generator marker near the top) or text. The head is decoded leniently (it may end inside a character).
+    /// </summary>
+    public static DecodeOutcome Sniff(ReadOnlySpan<byte> head, bool detectGenerated = true)
+    {
+        string text;
+        if (EncodingFromBom(head) is { } bom)
+        {
+            var body = head[bom.BomLength..];
+            text = bom.Encoding is UTF8Encoding ? Encoding.UTF8.GetString(body) : LenientUnicode(bom.Encoding, body);
+        }
+        else
+        {
+            var probe = head[..Math.Min(head.Length, 8000)];
+            if (probe.IndexOf((byte)0) >= 0) return DecodeOutcome.Binary;
+            text = Encoding.UTF8.GetString(head);
+        }
+        if (LooksBinary(text)) return DecodeOutcome.Binary;
+        if (detectGenerated && IsGenerated(text)) return DecodeOutcome.Generated;
+        return DecodeOutcome.Text;
+
+        static string LenientUnicode(Encoding strict, ReadOnlySpan<byte> bytes)
+        {
+            var lenient = (Encoding)strict.Clone();
+            lenient.DecoderFallback = DecoderFallback.ReplacementFallback;
+            return lenient.GetString(bytes);
+        }
+    }
+
+    /// <summary>Windows-1252 (Latin-1 where code pages are not available): the fallback for text that is not valid UTF-8.</summary>
+    public static Encoding Fallback => Windows1252.Value;
+
+    /// <summary>UTF-8 that throws on invalid bytes (a file that fails is read again as <see cref="Fallback"/>).</summary>
+    public static Encoding Utf8Strict => StrictUtf8;
+
     public static bool IsGenerated(string text)
     {
         var head = text.Length > 1500 ? text[..1500] : text;

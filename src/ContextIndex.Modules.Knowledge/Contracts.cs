@@ -508,3 +508,12 @@ public sealed record ProjectInformation
     /// </summary>
     public Projects.SubProjectsSummary? SubProjects { get; init; }
 }
+
+// ---------------------------------------------------------------- JSON values
+
+/// <summary>A JSON value of an indexed document by JSON Pointer (get_json_value; read-only).</summary>
+public sealed record JsonValueResponse
+{
+    public required DocumentSummary Document { get; init; }
+    public required ContextIndex.Core.Text.Json.JsonPointerValue Value { get; init; }
+}
