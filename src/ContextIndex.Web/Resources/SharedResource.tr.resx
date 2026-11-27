@@ -1935,7 +1935,7 @@
   <data name="ModelDescription_multilingual_e5_small" xml:space="preserve"><value>Çok dilli erişim modeli (Almanca, İngilizce, Fransızca, İtalyanca dahil yaklaşık 100 dil). CPU çıkarımı için nicemlenmiş; yaklaşık 135 MB.</value></data>
   <data name="ModelDescription_embeddinggemma_300m" xml:space="preserve"><value>Google'ın görev istemleri destekli çok dilli embedding modeli (100'den fazla dil); 4 bit ağırlıklar. Yaklaşık 217 MB.</value></data>
   <data name="ModelAdvice_embeddinggemma_300m_fp32" xml:space="preserve"><value>GPU'lar için tam hassasiyette EmbeddingGemma (DirectML): GPU'da ve CPU'da aynı vektörler, RTX 5080 dizüstü GPU'sunda saniyede yaklaşık 74 parça (CPU'daki 4 bit modelin yaklaşık 10 katı); CPU'da 4 bit model daha hızlıdır. Kendine ait bir vektör uzayı. Gemma Kullanım Koşulları'nın kabul edilmesini gerektirir.</value></data>
-  <data name="ModelDescription_embeddinggemma_300m_fp32" xml:space="preserve"><value>Google'ın görev istemleriyle çalışan çok dilli gömme modeli (100'den fazla dil), GPU çıkarımı için tam hassasiyette (Windows'ta DirectML); vektörleri kendine ait bir uzay oluşturur. Yaklaşık 1,2 GB.</value></data>
+  <data name="ModelDescription_embeddinggemma_300m_fp32" xml:space="preserve"><value>Google'ın görev istemleriyle çalışan çok dilli embedding modeli (100'den fazla dil), GPU çıkarımı için tam hassasiyette (Windows'ta DirectML); vektörleri kendine ait bir uzay oluşturur. Yaklaşık 1,2 GB.</value></data>
   <data name="ModelDescription_qwen3_embedding_0_6b" xml:space="preserve"><value>Alibaba'nın tam hassasiyetli (fp32) Qwen3 embedding modeli (100'den fazla doğal dil ve programlama dili). Yaklaşık 2,4 GB.</value></data>
   <data name="ModelDescription_bge_m3" xml:space="preserve"><value>BAAI'nin çok dilli erişim modeli (100'den fazla dil, 8.192 token'a kadar girdiler). Yalnızca tam hassasiyetle yayımlanmıştır: 2,3 GB'lık bir indirme.</value></data>
   <data name="ModelDescription_snowflake_arctic_embed_l_v2_0" xml:space="preserve"><value>Snowflake'in çok dilli erişim modeli (8.192 token'a kadar girdiler); int8. Yaklaşık 590 MB.</value></data>
@@ -2872,8 +2872,8 @@
   <data name="ExtensionPointEnable" xml:space="preserve"><value>Etkinleştir</value></data>
   <data name="ExtensionPointSaved" xml:space="preserve"><value>Seçim kaydedildi.</value></data>
   <data name="ExtensionPoint_mcp-tools" xml:space="preserve"><value>MCP araçları (yazma araçları dahil)</value></data>
-  <data name="ExtensionPoint_vector-space-builder" xml:space="preserve"><value>Kesintisiz gömme modeli değişimi</value></data>
-  <data name="ExtensionPoint_embedding-cache" xml:space="preserve"><value>Paylaşılan gömme önbelleği</value></data>
+  <data name="ExtensionPoint_vector-space-builder" xml:space="preserve"><value>Kesintisiz embedding modeli değişimi</value></data>
+  <data name="ExtensionPoint_embedding-cache" xml:space="preserve"><value>Paylaşılan embedding önbelleği</value></data>
   <data name="ExtensionPoint_vector-search" xml:space="preserve"><value>Vektör arama altyapısı</value></data>
   <data name="ExtensionPoint_execution-providers" xml:space="preserve"><value>Donanım hızlandırma (yürütme sağlayıcıları)</value></data>
   <data name="ExtensionPoint_branding" xml:space="preserve"><value>Marka ve tema</value></data>
@@ -5885,10 +5885,10 @@
   <data name="EmbHwConsistencyHint" xml:space="preserve"><value>Her yerel model, yüklendiği her cihazda sabit sınama metinleriyle denetlenir. Vektörleri eşleşen cihazlar (en düşük kosinüs en az eşik değeri kadar) kesintisiz olarak birbirinin yerine geçer. Bir model, vektörleri saklanmış olanlardan farklı olan bir cihazda gömme yapmak zorunda kalırsa aşağıdaki ilke karar verir: farklı cihazların vektörleri asla karıştırılmaz.</value></data>
   <data name="EmbHwPolicy" xml:space="preserve"><value>Vektörleri üreten cihaz kullanılamadığında</value></data>
   <data name="EmbHwPolicyDefault" xml:space="preserve"><value>Varsayılan: duraklat ve bildir</value></data>
-  <data name="EmbHwPolicyPause" xml:space="preserve"><value>Gömmeyi duraklat ve bildir; cihaz geri geldiğinde sürdür</value></data>
+  <data name="EmbHwPolicyPause" xml:space="preserve"><value>Embedding'i duraklat ve bildir; cihaz geri geldiğinde sürdür</value></data>
   <data name="EmbHwPolicyMark" xml:space="preserve"><value>Mevcut cihazda devam et ve bu vektörleri daha sonra yeniden göm</value></data>
   <data name="EmbHwPolicySwitch" xml:space="preserve"><value>Vektör uzayını değiştir ve her şeyi yeniden göm</value></data>
-  <data name="EmbHwPolicyPauseHelp" xml:space="preserve"><value>Hiçbir şey kaybolmaz: parçalar beklemede kalır, arama çalışmaya devam eder ve vektörleri üreten cihaz geri geldiğinde gömme kendiliğinden sürer.</value></data>
+  <data name="EmbHwPolicyPauseHelp" xml:space="preserve"><value>Hiçbir şey kaybolmaz: parçalar beklemede kalır, arama çalışmaya devam eder ve vektörleri üreten cihaz geri geldiğinde embedding kendiliğinden sürer.</value></data>
   <data name="EmbHwPolicyMarkHelp" xml:space="preserve"><value>Dizinleme sürer; diğer cihazda üretilen vektörler, özgün cihaz geri gelip yeniden gömülene kadar yaklaşık değerdedir.</value></data>
   <data name="EmbHwPolicySwitchHelp" xml:space="preserve"><value>Profil mevcut cihazın vektör uzayına geçer ve projelerinin her parçası orada yeniden gömülür; önceki vektörler 30 gün saklanır.</value></data>
   <data name="EmbHwThreshold" xml:space="preserve"><value>Tutarlılık eşiği (en düşük kosinüs)</value></data>
@@ -5908,21 +5908,21 @@
   <data name="EmbHwPlacementSaved" xml:space="preserve"><value>Yerleşim kaydedildi: model bir sonraki yüklenişinde uygulanır.</value></data>
   <data name="EmbHwDeviceCpu" xml:space="preserve"><value>CPU</value></data>
   <data name="EmbHwVectorsOn" xml:space="preserve"><value>Vektörler {0} üzerinde üretildi</value></data>
-  <data name="EmbHwVectorsNew" xml:space="preserve"><value>Henüz vektör yok: cihazı ilk gömme belirler.</value></data>
+  <data name="EmbHwVectorsNew" xml:space="preserve"><value>Henüz vektör yok: cihazı ilk embedding belirler.</value></data>
   <data name="EmbHwDeviceSame" xml:space="preserve"><value>{0}: aynı vektörler (en düşük kosinüs {1})</value></data>
   <data name="EmbHwDeviceDiffers" xml:space="preserve"><value>{0}: farklı vektörler (en düşük kosinüs {1})</value></data>
   <data name="EmbHwDeviceUnmeasured" xml:space="preserve"><value>{0}: henüz ölçülmedi</value></data>
   <data name="EmbHwBatchOne" xml:space="preserve"><value>grup başına bir metin</value></data>
-  <data name="EmbHwPaused" xml:space="preserve"><value>Gömme duraklatıldı: {0}, {1} cihazından farklı vektörler üretirdi. {1} geri geldiğinde sürer.</value></data>
+  <data name="EmbHwPaused" xml:space="preserve"><value>Embedding duraklatıldı: {0}, {1} cihazından farklı vektörler üretirdi. {1} geri geldiğinde sürer.</value></data>
   <data name="EmbHwSwitching" xml:space="preserve"><value>Vektör uzayı {0} cihazına geçiyor; her şey yeniden gömülüyor.</value></data>
-  <data name="EmbHwMarking" xml:space="preserve"><value>{0} üzerinde gömülüyor; {1} vektör {2} üzerinde yeniden gömülecek.</value></data>
+  <data name="EmbHwMarking" xml:space="preserve"><value>{0} üzerinde embedding oluşturuluyor; {1} vektörün embedding'i {2} üzerinde yeniden oluşturulacak.</value></data>
   <data name="EmbHwMarkedWaiting" xml:space="preserve"><value>{0} vektör özgün cihazda yeniden gömülmeyi bekliyor.</value></data>
   <data name="EmbHwMoveSpace" xml:space="preserve"><value>{0} üzerinde yeniden göm</value></data>
   <data name="EmbHwMoveSpaceConfirm" xml:space="preserve"><value>{0} vektörleri {1} cihazına taşınsın mı? Projelerinin her parçası orada yeniden gömülür; mevcut vektörler 30 gün saklanır.</value></data>
   <data name="EmbHwMoveSpaceDone" xml:space="preserve"><value>Vektör uzayı {0} cihazına geçiyor; dizinleme çalıştırmaları kuyruğa alındı.</value></data>
   <data name="EmbHwReasonVectorSpace" xml:space="preserve"><value>Bu profilin vektörleri, vektörleri farklı olan başka bir cihazda üretildi: otomatik seçim o cihazı korur. Taşımak için satırın menüsünden bu cihazda yeniden gömün.</value></data>
-  <data name="EmbRunPausedTitle" xml:space="preserve"><value>Vektörlerin tutarlı kalması için gömme duraklatıldı</value></data>
-  <data name="EmbRunPausedText" xml:space="preserve"><value>Kalan parçalar beklemede kalır ve vektörleri üreten cihaz geri geldiğinde yeni bir çalıştırmayla gömülür. Ayrıntılar: Yönetim › Gömme modelleri › Donanım.</value></data>
+  <data name="EmbRunPausedTitle" xml:space="preserve"><value>Vektörlerin tutarlı kalması için embedding duraklatıldı</value></data>
+  <data name="EmbRunPausedText" xml:space="preserve"><value>Kalan parçalar beklemede kalır ve vektörleri üreten cihaz geri geldiğinde embedding'leri yeni bir çalıştırmayla oluşturulur. Ayrıntılar: Yönetim › Embedding modelleri › Donanım.</value></data>
   <data name="EmbHwSpotCheck" xml:space="preserve"><value>Örnek denetim aralığı</value></data>
   <data name="EmbHwHoursShort" xml:space="preserve"><value>sa</value></data>
   <data name="EmbHwDaysShort" xml:space="preserve"><value>gün</value></data>
@@ -5948,7 +5948,7 @@
   <data name="EmbHwDecided" xml:space="preserve"><value>Karar kaydedildi.</value></data>
   <data name="EmbHwCheckedOk" xml:space="preserve"><value>{0} tarihinde denetlendi: vektörler eşleşiyor</value></data>
   <data name="EmbHwCheckedDiffers" xml:space="preserve"><value>{0} tarihinde denetlendi: vektörler farklı</value></data>
-  <data name="EmbHwDrifted" xml:space="preserve"><value>Gömme duraklatıldı: {0} artık bu vektör uzayındakilerden farklı vektörler üretiyor ({1}). Üzerinde yeniden gömün ya da başka bir yedek ilke seçin.</value></data>
+  <data name="EmbHwDrifted" xml:space="preserve"><value>Embedding duraklatıldı: {0} artık bu vektör uzayındakilerden farklı vektörler üretiyor ({1}). Embedding'leri bu cihazda yeniden oluşturun ya da başka bir yedek ilke seçin.</value></data>
   <data name="EmbHwDecisionTitle" xml:space="preserve"><value>Bu vektörleri üreten cihaz bu makinede kullanılamıyor</value></data>
   <data name="EmbHwDecisionMachine" xml:space="preserve"><value>{0} bu vektörleri başka bir makinede üretti.</value></data>
   <data name="EmbHwDecisionDeviceGone" xml:space="preserve"><value>{0} bu vektörleri üretti ve {1} tarihinden beri eksik.</value></data>
@@ -6002,11 +6002,11 @@
   <data name="Svc_EmbeddingSpotCheckHoursRange" xml:space="preserve"><value>Örnek denetim aralığı 0 (kapalı) ile 8760 saat arasında olmalıdır (boş: 168, haftada bir).</value></data>
   <data name="Svc_EmbeddingDeviceGoneDaysRange" xml:space="preserve"><value>Bir cihazın eksik kalabileceği gün sayısı 1 ile 365 arasında olmalıdır (boş: 7).</value></data>
   <data name="Svc_EmbeddingVectorSpaceDecisionInvalid" xml:space="preserve"><value>"re-embed-here", "continue-mark" ya da "keep-waiting" seçin.</value></data>
-  <data name="NtfType_embedding_paused" xml:space="preserve"><value>Gömme duraklatıldı (vektör tutarlılığı)</value></data>
-  <data name="NtfTitle_embedding_paused" xml:space="preserve"><value>"{0}" için gömme duraklatıldı</value></data>
-  <data name="NtfBody_embedding_paused" xml:space="preserve"><value>Mevcut cihaz, saklanmış olanlardan farklı vektörler üretirdi. Hiçbir şey kaybolmaz; o cihaz geri geldiğinde gömme sürer ya da Donanım sekmesinde başka bir ilke seçin.</value></data>
-  <data name="NtfType_embedding_resumed" xml:space="preserve"><value>Gömme sürdürüldü</value></data>
-  <data name="NtfTitle_embedding_resumed" xml:space="preserve"><value>"{0}" için gömme sürdürüldü</value></data>
+  <data name="NtfType_embedding_paused" xml:space="preserve"><value>Embedding duraklatıldı (vektör tutarlılığı)</value></data>
+  <data name="NtfTitle_embedding_paused" xml:space="preserve"><value>"{0}" için embedding duraklatıldı</value></data>
+  <data name="NtfBody_embedding_paused" xml:space="preserve"><value>Mevcut cihaz, saklanmış olanlardan farklı vektörler üretirdi. Hiçbir şey kaybolmaz; o cihaz geri geldiğinde embedding sürer ya da Donanım sekmesinde başka bir ilke seçin.</value></data>
+  <data name="NtfType_embedding_resumed" xml:space="preserve"><value>Embedding sürdürüldü</value></data>
+  <data name="NtfTitle_embedding_resumed" xml:space="preserve"><value>"{0}" için embedding sürdürüldü</value></data>
   <data name="NtfBody_embedding_resumed" xml:space="preserve"><value>Vektörleri üreten cihaz geri geldi; bekleyen parçalar şimdi gömülüyor.</value></data>
   <data name="Svc_EmbeddingFallbackPolicyInvalid" xml:space="preserve"><value>"pause", "continue-mark" veya "switch-space" seçin (boş: pause).</value></data>
   <data name="Svc_EmbeddingConsistencyThresholdRange" xml:space="preserve"><value>Tutarlılık eşiği 0,9 ile 0,999999 arasında olmalıdır (boş: 0,999).</value></data>
@@ -6215,8 +6215,8 @@
   <data name="EmbeddingBatchSizeHint" xml:space="preserve"><value>0 = modelin tercih ettiği boyut. Gruplar metin uzunluğuna göre sıralanır.</value></data>
   <data name="EmbeddingQueueDepth" xml:space="preserve"><value>Önceden hazırlanan gruplar</value></data>
   <data name="EmbeddingQueueDepthHint" xml:space="preserve"><value>0 = otomatik (4). Model hiçbir zaman veritabanını beklemez.</value></data>
-  <data name="EmbeddingSessionsPerDevice" xml:space="preserve"><value>Eşzamanlı gömme grupları</value></data>
-  <data name="EmbeddingSessionsPerDeviceHint" xml:space="preserve"><value>Gömme modeline aynı anda verilen gruplar (0 = otomatik: modelin oturum sayısı kadar, en az ile en çok arasında; CPU'da 1). GPU başına oturumlar modelin «Donanım» sekmesinden belirlenir (GPU başına oturum).</value></data>
+  <data name="EmbeddingSessionsPerDevice" xml:space="preserve"><value>Eşzamanlı embedding grupları</value></data>
+  <data name="EmbeddingSessionsPerDeviceHint" xml:space="preserve"><value>Embedding modeline aynı anda verilen gruplar (0 = otomatik: modelin oturum sayısı kadar, en az ile en çok arasında; CPU'da 1). GPU başına oturumlar modelin «Donanım» sekmesinden belirlenir (GPU başına oturum).</value></data>
   <data name="EmbeddingSessionsMin" xml:space="preserve"><value>Otomatikte en az</value></data>
   <data name="EmbeddingSessionsMax" xml:space="preserve"><value>Otomatikte en çok</value></data>
   <data name="EmbeddingScheduler" xml:space="preserve"><value>Embedding zamanlayıcısı</value></data>
@@ -6295,18 +6295,18 @@
   <data name="OAuthScopeMcpWrite" xml:space="preserve"><value>yönettiğiniz projelerdeki verileri eklenti MCP araçlarıyla değiştirme</value></data>
   <data name="OAuthConsentMcpWrite" xml:space="preserve"><value>Uygulama veri değiştirmeyi de istiyor: eklentilerin MCP araçları, yönetebildiğiniz projelerde sizin adınıza içerik oluşturabilir, değiştirebilir veya silebilir. Her çağrı denetim günlüğüne kaydedilir. Yalnızca güvendiğiniz uygulamaları onaylayın.</value></data>
   <data name="VectorSpacesTitle" xml:space="preserve"><value>Vektör uzayları</value></data>
-  <data name="VectorSpacesHint" xml:space="preserve"><value>Bir projeyi kesinti olmadan başka bir gömme modeline geçirin: etkin vektör uzayı aramaları yanıtlamaya devam ederken arka planda yeni bir vektör uzayı oluşturulur ve tek adımda etkinleştirilir. Önceki sürüm, siz kaldırana kadar geri almak için saklanır.</value></data>
+  <data name="VectorSpacesHint" xml:space="preserve"><value>Bir projeyi kesinti olmadan başka bir embedding modeline geçirin: etkin vektör uzayı aramaları yanıtlamaya devam ederken arka planda yeni bir vektör uzayı oluşturulur ve tek adımda etkinleştirilir. Önceki sürüm, siz kaldırana kadar geri almak için saklanır.</value></data>
   <data name="VectorSpacesNoBuilder" xml:space="preserve"><value>Yeni bir vektör uzayı oluşturmak için bir vektör uzayı oluşturma eklentisi gerekir (Genişletme noktaları altında seçin). Mevcut sürümler yine de etkinleştirilebilir, geri alınabilir ve kaldırılabilir.</value></data>
   <data name="VectorSpacesNoProjects" xml:space="preserve"><value>Henüz proje yok.</value></data>
   <data name="VectorSearchBackend" xml:space="preserve"><value>Bu projenin vektör araması</value></data>
   <data name="VectorSearchBackendHint" xml:space="preserve"><value>Kendi seçimi olmayan projeler şunu kullanır: {0}.</value></data>
   <data name="VectorSearchSameAsAll" xml:space="preserve"><value>Tüm projelerle aynı ({0})</value></data>
-  <data name="VectorSpaceProfile" xml:space="preserve"><value>Yeni vektör uzayının gömme modeli</value></data>
-  <data name="VectorSpaceChooseProfile" xml:space="preserve"><value>Bir gömme modeli seçin</value></data>
+  <data name="VectorSpaceProfile" xml:space="preserve"><value>Yeni vektör uzayının embedding modeli</value></data>
+  <data name="VectorSpaceChooseProfile" xml:space="preserve"><value>Bir embedding modeli seçin</value></data>
   <data name="VectorSpaceBuild" xml:space="preserve"><value>Vektör uzayı oluştur</value></data>
   <data name="VectorSpaceBuildStarted" xml:space="preserve"><value>Vektör uzayı arka planda oluşturuluyor.</value></data>
   <data name="VectorSpaceRollback" xml:space="preserve"><value>Geri al</value></data>
-  <data name="VectorSpaceRollbackConfirm" xml:space="preserve"><value>Proje önceki vektör uzayına döndürülsün mü? Aramalar bir sonraki çağrıdan itibaren önceki gömme modelini kullanır.</value></data>
+  <data name="VectorSpaceRollbackConfirm" xml:space="preserve"><value>Proje önceki vektör uzayına döndürülsün mü? Aramalar bir sonraki çağrıdan itibaren önceki embedding modelini kullanır.</value></data>
   <data name="VectorSpaceRolledBack" xml:space="preserve"><value>Proje yeniden önceki vektör uzayını kullanıyor.</value></data>
   <data name="VectorSpaceVersion" xml:space="preserve"><value>Sürüm</value></data>
   <data name="VectorSpaceVersionNumber" xml:space="preserve"><value>Sürüm {0}</value></data>
@@ -6442,4 +6442,129 @@
   <data name="Svc_SettingsTooManyDeviceLimits" xml:space="preserve"><value>En fazla {0} cihaz başına GPU sınırı.</value></data>
   <data name="Svc_SettingsGpuDeviceKeyInvalid" xml:space="preserve"><value>'{0}' geçerli bir cihaz anahtarı değil (pci:..., uuid:... veya name:...) ya da cihaz iki kez listelenmiş.</value></data>
   <data name="ResLimIndexingCpu" xml:space="preserve"><value>Dizinleme: CPU sınırı {0} (Dizinleme varsayılanları altında ayarlanır; kendi varsayılanı %50).</value></data>
+  <data name="AiHfStartText" xml:space="preserve"><value>Yukarıya bir model adı yazın ya da bir depo bağlantısı yapıştırın veya şu önerilerden biriyle başlayın.</value></data>
+  <data name="AiHfStartTitle" xml:space="preserve"><value>Hugging Face'te sohbet modeli arayın</value></data>
+  <data name="FinishedRunAt" xml:space="preserve"><value>Bitiş: {0}</value></data>
+  <data name="FinishedRunsCountHint" xml:space="preserve"><value>{0, plural, one {# tamamlanmış çalışma} other {# tamamlanmış çalışma}}</value></data>
+  <data name="HfEmbStartText" xml:space="preserve"><value>Yukarıya bir model adı yazın veya şu önerilerden biriyle başlayın. Sonuçlar yalnızca bu sunucunun çalıştırabildiği ONNX dışa aktarımı olan modelleri listeler.</value></data>
+  <data name="HfEmbStartTitle" xml:space="preserve"><value>Hugging Face'te embedding modeli arayın</value></data>
+  <data name="HfShowMostDownloaded" xml:space="preserve"><value>En çok indirilenleri göster</value></data>
+  <data name="HfSuggestedSearches" xml:space="preserve"><value>Önerilen aramalar</value></data>
+  <data name="HideRunStages" xml:space="preserve"><value>{0} için aşamaları gizle</value></data>
+  <data name="MonGpuDeviceChart" xml:space="preserve"><value>{0}: zaman içinde işlem ve bellek</value></data>
+  <data name="MonGpuHistoryEmpty" xml:space="preserve"><value>Bu aralıkta bu aygıta ait kayıtlı değer henüz yok.</value></data>
+  <data name="MonGpuMoreDevices" xml:space="preserve"><value>Diğer aygıtlar ({0})</value></data>
+  <data name="MonGpuNoData" xml:space="preserve"><value>Veri yok</value></data>
+  <data name="MonGpuSeriesDedicated" xml:space="preserve"><value>Kullanılan ayrılmış bellek</value></data>
+  <data name="MonGpuSeriesProcessing" xml:space="preserve"><value>İşlem</value></data>
+  <data name="MonGpuSeriesShared" xml:space="preserve"><value>Kullanılan paylaşılan bellek</value></data>
+  <data name="MonGpuSort" xml:space="preserve"><value>Aygıtları sırala</value></data>
+  <data name="MonGpuSortBusiest" xml:space="preserve"><value>En meşgul</value></data>
+  <data name="MonGpuSortMemory" xml:space="preserve"><value>Kullanılan bellek</value></data>
+  <data name="MonGpuSortName" xml:space="preserve"><value>Ad</value></data>
+  <data name="NpuDetect" xml:space="preserve"><value>NPU'ları algıla</value></data>
+  <data name="NpuForget" xml:space="preserve"><value>Hazırlığı unut</value></data>
+  <data name="NpuForgetText" xml:space="preserve"><value>Derlenmiş şekiller silinir ve model yeniden hazırlanana kadar GPU'da veya işlemcide çalışır. Model: {0}.</value></data>
+  <data name="NpuForgetTitle" xml:space="preserve"><value>NPU hazırlığı unutulsun mu?</value></data>
+  <data name="NpuHint" xml:space="preserve"><value>Yerel embedding modellerini bu bilgisayarın NPU'sunda (sinirsel işlem birimi) çalıştırır; böylece GPU ve işlemci boş kalır. Her model bir kez hazırlanır: NPU'nun sabit giriş şekilleri için derlenir ve işlemciye karşı denetlenir.</value></data>
+  <data name="NpuInstall" xml:space="preserve"><value>NPU desteğini kur: {0}</value></data>
+  <data name="NpuInstallText" xml:space="preserve"><value>Windows ML, Microsoft sertifikalı {0} yürütme sağlayıcısını Microsoft Store üzerinden indirir (birkaç yüz MB) ve bu bilgisayar için kurar. Bunun için bir kez internet gerekir; saniyeler ile dakikalar arasında sürer. Bir model NPU için hazırlanana kadar embedding modelleri GPU'da veya işlemcide çalışmaya devam eder.</value></data>
+  <data name="NpuInstallTitle" xml:space="preserve"><value>NPU desteği kurulsun mu? ({0})</value></data>
+  <data name="NpuInstalled" xml:space="preserve"><value>NPU desteği kuruldu: {0}.</value></data>
+  <data name="NpuModelMeasured" xml:space="preserve"><value>Ölçülen: hesaplama süresinin {0} kadarı NPU'da, vektörler işlemcininkiler gibi (kosinüs {1}); her giriş uzunluğunda saniyede {2} metin.</value></data>
+  <data name="NpuModelOff" xml:space="preserve"><value>NPU bu model için kapalı (Yönetim › Ayarlar › Kaynak sınırları).</value></data>
+  <data name="NpuModelReady" xml:space="preserve"><value>NPU'da çalışır</value></data>
+  <data name="NpuModelReason_no-npu" xml:space="preserve"><value>NPU yok</value></data>
+  <data name="NpuModelReason_no-onnx-npu-provider" xml:space="preserve"><value>Bu NPU için yürütme sağlayıcısı yok</value></data>
+  <data name="NpuModelReason_npu-disabled" xml:space="preserve"><value>Kapalı</value></data>
+  <data name="NpuModelReason_npu-model-incompatible" xml:space="preserve"><value>NPU'da çalışamaz</value></data>
+  <data name="NpuModelReason_npu-model-not-prepared" xml:space="preserve"><value>Hazırlanmadı</value></data>
+  <data name="NpuModelReason_npu-model-preparing" xml:space="preserve"><value>Hazırlanıyor</value></data>
+  <data name="NpuModelReason_npu-model-unsupported" xml:space="preserve"><value>Bu NPU'da çalışmaz</value></data>
+  <data name="NpuModelReason_npu-plugin-required" xml:space="preserve"><value>Bir NPU eklentisi gerekir</value></data>
+  <data name="NpuModelReason_npu-plugin-unlicensed" xml:space="preserve"><value>NPU eklentisi bir lisans gerektirir</value></data>
+  <data name="NpuModelReason_npu-provider-failed" xml:space="preserve"><value>NPU desteği başarısız oldu</value></data>
+  <data name="NpuModelReason_npu-provider-not-installed" xml:space="preserve"><value>Önce NPU desteğini kurun</value></data>
+  <data name="NpuModelReason_npu-trial-ended" xml:space="preserve"><value>Deneme süresi sona erdi</value></data>
+  <data name="NpuModelReason_npu-unsupported-os" xml:space="preserve"><value>Bu sistemde yok</value></data>
+  <data name="NpuModelReason_supported" xml:space="preserve"><value>NPU'da çalışır</value></data>
+  <data name="NpuPluginKeep" xml:space="preserve"><value>Hiçbir şey değiştirilmez: ayarlarınız olduğu gibi kalır ve modeller GPU'da veya işlemcide çalışmaya devam eder.</value></data>
+  <data name="NpuPluginOpen" xml:space="preserve"><value>Eklenti mağazasında aç</value></data>
+  <data name="NpuPluginShort" xml:space="preserve"><value>NPU'nuz bu modeli bir NPU eklentisiyle çalıştırabilir. Açık seçildiğinde eklentinin nereden edinileceği gösterilir.</value></data>
+  <data name="NpuPluginText" xml:space="preserve"><value>NPU'nuz bu modeli çalıştırabilir. NPU hızlandırmayı bir eklenti sağlar.</value></data>
+  <data name="NpuPluginTitle" xml:space="preserve"><value>NPU hızlandırma</value></data>
+  <data name="NpuPluginUnlicensed" xml:space="preserve"><value>Eklenti kurulu ancak geçerli bir lisansı yok: lisansını Yönetim › Eklentiler › Lisanslar altında ekleyin.</value></data>
+  <data name="NpuPrepare" xml:space="preserve"><value>NPU için hazırla</value></data>
+  <data name="NpuPrepareAgain" xml:space="preserve"><value>Yeniden hazırla</value></data>
+  <data name="NpuPrepareStarted" xml:space="preserve"><value>NPU için hazırlanıyor: {0}. Bu işlem dakikalar sürer; sonuç burada gösterilir.</value></data>
+  <data name="NpuPreparing" xml:space="preserve"><value>NPU için hazırlanıyor (süre: {0} dk; her giriş şeklinin derlenmesi dakikalar sürer)…</value></data>
+  <data name="NpuProviderState_failed" xml:space="preserve"><value>Başarısız</value></data>
+  <data name="NpuProviderState_installed" xml:space="preserve"><value>Kurulu</value></data>
+  <data name="NpuProviderState_not-installed" xml:space="preserve"><value>Kurulu değil</value></data>
+  <data name="NpuProviderState_ready" xml:space="preserve"><value>Hazır</value></data>
+  <data name="NpuShort" xml:space="preserve"><value>NPU</value></data>
+  <data name="NpuTitle" xml:space="preserve"><value>NPU</value></data>
+  <data name="NpuTrialDaysLeft" xml:space="preserve"><value>Deneme süresi: {0} gün kaldı</value></data>
+  <data name="NpuTrialEnded" xml:space="preserve"><value>Deneme süresi sona erdi: modeller yeniden GPU'da veya işlemcide çalışır; ayarlarınız korunur.</value></data>
+  <data name="NpuTrialOneDayLeft" xml:space="preserve"><value>Deneme süresi: 1 gün kaldı</value></data>
+  <data name="OpenFinishedRun" xml:space="preserve"><value>Çalışmayı aç: {0}</value></data>
+  <data name="PluginCatalogFiltered" xml:space="preserve"><value>Gösterilen: {0}. Buradan kurun, ardından Genişletme noktaları altında seçin.</value></data>
+  <data name="PluginCatalogNotListed" xml:space="preserve"><value>Eklenti kataloğu şu eklentiyi listelemiyor: {0}. Paketini Kur altında kurun veya yayıncısına sorun.</value></data>
+  <data name="PluginCatalogOffFor" xml:space="preserve"><value>Eklenti kataloğu kapalı: aranan eklenti {0}. Bulmak için kataloğu yukarıdan açın veya paketini Kur altında kurun.</value></data>
+  <data name="PluginCatalogShowAll" xml:space="preserve"><value>Tümünü göster</value></data>
+  <data name="PluginLicenseState_trial-ended" xml:space="preserve"><value>Deneme süresi sona erdi</value></data>
+  <data name="PluginTrialEnded" xml:space="preserve"><value>Deneme süresi sona erdi. Ayarları korunur; lisansı eklenir eklenmez yeniden çalışır.</value></data>
+  <data name="ResLimCpuDevice" xml:space="preserve"><value>İşlemci (CPU)</value></data>
+  <data name="ResLimExplainScope2" xml:space="preserve"><value>En özel sınır geçerli olur: önce projenin sınırı, sonra modelin özel ayarları, sonra özelliğin sınırı, sonra cihazın genel sınırı, en son sistem varsayılanı. %100 sınır yok demektir: iş daha erken biter ama bu sırada bilgisayar yavaşlayabilir.</value></data>
+  <data name="ResLimGpuDefaultHint" xml:space="preserve"><value>Aşağıda kendi sınırı olmayan her GPU ve NPU için. %100 = sınır yok.</value></data>
+  <data name="ResLimHardware" xml:space="preserve"><value>Genel donanım ayarları</value></data>
+  <data name="ResLimHardwareHint" xml:space="preserve"><value>Her cihazın sınırı: işlemci, her GPU ve her NPU, varsayılan olarak %80. Bir özelliğin, modelin veya projenin kendi sınırı önceliklidir.</value></data>
+  <data name="ResLimModelButton" xml:space="preserve"><value>Donanım sınırları</value></data>
+  <data name="ResLimModelButtonCustom" xml:space="preserve"><value>Donanım sınırları: özel</value></data>
+  <data name="ResLimModelCustom" xml:space="preserve"><value>Bu model için özel ayarlar</value></data>
+  <data name="ResLimModelDevices" xml:space="preserve"><value>Cihaz başına sınır</value></data>
+  <data name="ResLimModelHint" xml:space="preserve"><value>Bu model varsayılan olarak genel donanım ayarlarını kullanır (Yönetim → Ayarlar → Kaynak sınırları); bunların değerleri boş alanlarda gösterilir. Özel ayarlar yalnızca bu model için geçerlidir; bir projenin sınırı, o projenin dizinleme çalıştırmalarında yine önceliklidir.</value></data>
+  <data name="ResLimModelInheritedValue" xml:space="preserve"><value>Genel: {0}</value></data>
+  <data name="ResLimModelNpu" xml:space="preserve"><value>Bu model için NPU'yu kullan</value></data>
+  <data name="ResLimModelNpuInherit" xml:space="preserve"><value>Genel ayarlardaki gibi ({0})</value></data>
+  <data name="ResLimModelSaved" xml:space="preserve"><value>Donanım sınırları kaydedildi.</value></data>
+  <data name="ResLimModelTitle" xml:space="preserve"><value>Donanım sınırları: {0}</value></data>
+  <data name="ResLimNpu" xml:space="preserve"><value>NPU'yu kullan</value></data>
+  <data name="ResLimNpuChat" xml:space="preserve"><value>Sohbet modelleri</value></data>
+  <data name="ResLimNpuEmbedding" xml:space="preserve"><value>Embedding modelleri</value></data>
+  <data name="ResLimNpuHint" xml:space="preserve"><value>NPU'da çalışabilen modeller varsayılan olarak onu kullanır; böylece GPU ve işlemci boş kalır. Bir modelin özel ayarları bunu o model için kapatabilir (veya açabilir).</value></data>
+  <data name="ResLimNpuNoNpu" xml:space="preserve"><value>Kullanılamıyor: bu bilgisayarda NPU yok.</value></data>
+  <data name="ResLimNpuReason_no-llama-npu-backend" xml:space="preserve"><value>mümkün değil: sohbet çalışma zamanı olan llama.cpp'nin NPU'lar için bir arka ucu yok (işlemcide ve Vulkan veya CUDA üzerinden GPU'larda çalışır).</value></data>
+  <data name="ResLimNpuReason_no-npu" xml:space="preserve"><value>bu bilgisayarda NPU yok.</value></data>
+  <data name="ResLimNpuReason_no-onnx-npu-provider" xml:space="preserve"><value>henüz mümkün değil: bu derlemenin ONNX Runtime'ında NPU'lar için yürütme sağlayıcısı (QNN, OpenVINO veya VitisAI) yok ve DirectML yalnızca GPU'lara ulaşır.</value></data>
+  <data name="ResLimNpuReason_npu-disabled" xml:space="preserve"><value>NPU desteği yapılandırmayla kapatılmış (ContextIndex:Embeddings:Npu:Enabled).</value></data>
+  <data name="ResLimNpuReason_npu-model-incompatible" xml:space="preserve"><value>bu model NPU'da çalışamaz.</value></data>
+  <data name="ResLimNpuReason_npu-model-not-prepared" xml:space="preserve"><value>model NPU için hazırlandıktan sonra mümkün (Yönetim › Embedding modelleri › Donanım).</value></data>
+  <data name="ResLimNpuReason_npu-model-preparing" xml:space="preserve"><value>model NPU için hazırlanıyor.</value></data>
+  <data name="ResLimNpuReason_npu-model-unsupported" xml:space="preserve"><value>bu model bu NPU'da çalışmaz.</value></data>
+  <data name="ResLimNpuReason_npu-plugin-required" xml:space="preserve"><value>bir NPU eklentisiyle mümkün.</value></data>
+  <data name="ResLimNpuReason_npu-plugin-unlicensed" xml:space="preserve"><value>NPU eklentisinin geçerli bir lisansı olduğunda mümkün.</value></data>
+  <data name="ResLimNpuReason_npu-provider-failed" xml:space="preserve"><value>NPU'nun yürütme sağlayıcısı yüklenemedi (nedenini Yönetim › Embedding modelleri › Donanım gösterir).</value></data>
+  <data name="ResLimNpuReason_npu-provider-not-installed" xml:space="preserve"><value>bu NPU için NPU desteği kurulduktan sonra mümkün (Yönetim › Embedding modelleri › Donanım).</value></data>
+  <data name="ResLimNpuReason_npu-trial-ended" xml:space="preserve"><value>Deneme süresi sona erdi: modeller yeniden GPU'da veya işlemcide çalışır.</value></data>
+  <data name="ResLimNpuReason_npu-unsupported-os" xml:space="preserve"><value>bu sistemde mümkün değil: NPU yürütme sağlayıcıları Windows 11 24H2 veya üzeri, Apple Silicon işlemcili bir Mac ya da sağlayıcı kitaplığı olan Linux gerektirir.</value></data>
+  <data name="ResLimNpuReason_onnx-npu-provider-not-used" xml:space="preserve"><value>henüz mümkün değil: ContextIndex embedding modellerini henüz bu derlemenin NPU yürütme sağlayıcısına yerleştirmiyor.</value></data>
+  <data name="ResLimNpuReason_remote" xml:space="preserve"><value>model bu bilgisayarda değil, bir sunucuda çalışıyor.</value></data>
+  <data name="ResLimNpuReason_supported" xml:space="preserve"><value>NPU'yu kullanabilir.</value></data>
+  <data name="ResLimNpuUnavailableFor" xml:space="preserve"><value>Bu model için kullanılamıyor: {0}</value></data>
+  <data name="ResLimOff" xml:space="preserve"><value>kapalı</value></data>
+  <data name="ResLimOn" xml:space="preserve"><value>açık</value></data>
+  <data name="ResLimProjectGpuHint2" xml:space="preserve"><value>Bu projenin çalıştırmalarındaki embedding, her cihazda; genel, özellik ve model sınırlarına göre önceliklidir.</value></data>
+  <data name="ResLimThreads" xml:space="preserve"><value>{0, plural, one {# iş parçacığı} other {# iş parçacığı}}</value></data>
+  <data name="ResourceIndicatorNpu" xml:space="preserve"><value>NPU {0}.</value></data>
+  <data name="ShowFewerFinishedRuns" xml:space="preserve"><value>Daha az göster</value></data>
+  <data name="ShowMoreFinishedRuns" xml:space="preserve"><value>{0} tane daha göster</value></data>
+  <data name="ShowRunStages" xml:space="preserve"><value>{0} için aşamaları göster</value></data>
+  <data name="Svc_NpuAdminOnly" xml:space="preserve"><value>NPU yürütme sağlayıcılarını yalnızca yöneticiler kurabilir ve modelleri NPU için yalnızca yöneticiler hazırlayabilir.</value></data>
+  <data name="Svc_NpuCannotPrepare" xml:space="preserve"><value>'{0}' şu anda NPU için hazırlanamıyor: {1}</value></data>
+  <data name="Svc_NpuModelNotInstalled" xml:space="preserve"><value>'{0}' embedding modeli kurulu değil.</value></data>
+  <data name="Svc_NpuProviderInstallFailed" xml:space="preserve"><value>NPU desteği kurulamadı ({0}): {1}</value></data>
+  <data name="Svc_NpuProviderUnknown" xml:space="preserve"><value>Windows ML kataloğu bu bilgisayar için '{0}' adlı bir NPU yürütme sağlayıcısı sunmuyor.</value></data>
+  <data name="Svc_SettingsModelLimitInvalid" xml:space="preserve"><value>'{0}' geçerli bir model ayarı değil (tür embedding veya chat, bir model kimliği, cpu, pci:..., uuid:... veya name:... cihaz anahtarları her biri bir kez) ya da model iki kez listelenmiş.</value></data>
+  <data name="Svc_SettingsTooManyModelLimits" xml:space="preserve"><value>Özel donanım ayarlarına sahip en fazla {0} model olabilir.</value></data>
 </root>

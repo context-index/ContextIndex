@@ -199,7 +199,7 @@ Les adaptateurs virtuels (Hyper-V, WSL, ponts Docker, adaptateurs VPN et de tunn
 
 <Screenshot
   name="system-monitor/gpu"
-  alt="La section GPU : le graphique d'utilisation et une carte par adaptateur graphique avec ses moteurs, sa mémoire, sa température et sa puissance"
+  alt="La section GPU : une carte par appareil avec son graphique du traitement et de la mémoire utilisée, à côté de ses moteurs, de sa mémoire, de sa température et de sa puissance"
   marks={[
     {n: 1, region: 'chart'},
     {n: 2, region: 'adapter'},
@@ -208,13 +208,20 @@ Les adaptateurs virtuels (Hyper-V, WSL, ponts Docker, adaptateurs VPN et de tunn
 
 <span class="ci-ui">Tous les GPU et NPU de l'ordinateur, quel que soit le fabricant. L'utilisation est celle du moteur le plus occupé (comme dans le Gestionnaire des tâches) ; la mémoire dédiée est la mémoire propre de l'appareil, la mémoire partagée la mémoire système qu'il utilise.</span>
 
-1. <span class="ci-ui">Utilisation du GPU</span> : en direct, une ligne par appareil disposant de valeurs d'utilisation (jusqu'à huit) ; sur une période enregistrée, le GPU le plus occupé.
-2. Une carte par appareil – GPU intégrés et dédiés et unités de traitement neuronal de tout fabricant (un iGPU à côté d'un dGPU, plusieurs cartes,
+1. Un graphique linéaire par appareil, avec deux lignes sur la période de la page : <span class="ci-ui">Traitement</span> (l'utilisation, moteur le plus occupé) et la mémoire utilisée –
+   <span class="ci-ui">Mémoire dédiée utilisée</span> pour un GPU dédié, <span class="ci-ui">Mémoire partagée utilisée</span> pour un GPU intégré ou un NPU (leur mémoire dédiée n'est
+   qu'une petite fenêtre réservée). Le mode en direct affiche les cinq dernières minutes ; les périodes 1 h, 24 h, 7 jours et personnalisées affichent l'historique enregistré de l'appareil (conservé à partir
+   de cette version ; une période plus ancienne indique <span class="ci-ui">Aucune valeur enregistrée pour cet appareil sur cette période pour le moment.</span>).
+2. À côté du graphique, par appareil – GPU intégrés et dédiés et unités de traitement neuronal de tout fabricant (un iGPU à côté d'un dGPU, plusieurs cartes,
    un NPU seul) : son nom, son type <span class="ci-ui">GPU intégré</span>, <span class="ci-ui">GPU dédié</span>, <span class="ci-ui">GPU, type inconnu</span> (quand le système d'exploitation ne l'indique pas ; il n'est jamais deviné) ou <span class="ci-ui">NPU · accélérateur d'IA</span> (sans sortie d'affichage), la source des valeurs
-   (par exemple `dxcore+pdh+kmt+nvml`), <span class="ci-ui">Utilisation</span> avec la tendance de la dernière minute, une barre par moteur (<span class="ci-ui">3D</span>, <span class="ci-ui">Calcul</span>,
-   <span class="ci-ui">Copie</span>, <span class="ci-ui">Décodage vidéo</span>, <span class="ci-ui">Encodage vidéo</span>, <span class="ci-ui">Autre</span>), <span class="ci-ui">Fabricant</span>, <span class="ci-ui">Version du pilote</span>, <span class="ci-ui">Mémoire dédiée</span>,
-   <span class="ci-ui">Mémoire partagée</span>, <span class="ci-ui">Température</span> et <span class="ci-ui">Puissance</span>. Un appareil que le système d'exploitation répertorie sans valeurs d'utilisation
+   (par exemple `dxcore+pdh+kmt+nvml`), <span class="ci-ui">Utilisation</span>, <span class="ci-ui">Température</span>, <span class="ci-ui">Puissance</span>, les barres
+   <span class="ci-ui">Mémoire dédiée</span> et <span class="ci-ui">Mémoire partagée</span> avec les valeurs complètes « utilisé sur total », une barre par moteur (<span class="ci-ui">3D</span>, <span class="ci-ui">Calcul</span>,
+   <span class="ci-ui">Copie</span>, <span class="ci-ui">Décodage vidéo</span>, <span class="ci-ui">Encodage vidéo</span>, <span class="ci-ui">Autre</span>), <span class="ci-ui">Fabricant</span> et <span class="ci-ui">Version du pilote</span>. Un appareil que le système d'exploitation répertorie sans valeurs d'utilisation
    reste sur la page avec <span class="ci-ui">Aucune donnée d'utilisation sur ce système</span>.
+
+Avec plus de trois appareils, <span class="ci-ui">Trier les appareils</span> les ordonne par <span class="ci-ui">Les plus occupés</span> (par défaut ; la moyenne de la dernière minute ou de la
+période, de sorte que l'ordre ne saute pas à chaque mesure), <span class="ci-ui">Mémoire utilisée</span> ou <span class="ci-ui">Nom</span>. Les trois premiers sont affichés sous forme de cartes ; les autres sont
+listés sous <span class="ci-ui">Autres appareils</span> sous forme de lignes compactes avec leur type, leur utilisation, leur mémoire et leur tendance, et s'ouvrent en carte complète d'un clic.
 
 ### D'où viennent les valeurs {#gpu-sources}
 
@@ -227,7 +234,8 @@ Les adaptateurs virtuels (Hyper-V, WSL, ponts Docker, adaptateurs VPN et de tunn
 La bibliothèque du pilote NVIDIA est associée à son adaptateur par l'adresse PCI (sinon par un nom qu'un seul GPU porte) : un GPU n'apparaît donc
 jamais deux fois ; un GPU NVIDIA sans adaptateur d'affichage (mode calcul) est répertorié à partir de la seule bibliothèque. Le Neural Engine des
 puces Apple n'a pas d'interface publique d'utilisation et n'est pas répertorié. La même liste est disponible via `GET /api/v1/admin/monitoring/resources/gpus` et `contextindex monitoring gpus` (avec
-l'utilisation moyenne de chaque appareil sur une fenêtre), ainsi que par appareil via les métriques OpenTelemetry `hw.gpu.*`.
+l'utilisation moyenne de chaque appareil sur une fenêtre et sa clé d'historique : `GET /api/v1/admin/monitoring/resources/history?metric=gpu.device.<key>.utilization_percent` et `…memory_used_percent` renvoient la
+série enregistrée de l'appareil), ainsi que par appareil via les métriques OpenTelemetry `hw.gpu.*`.
 
 <span class="ci-ui">La température et la puissance s'affichent lorsque le pilote les fournit : la température comme dans le Gestionnaire des tâches, la puissance uniquement avec la bibliothèque du pilote du fabricant (NVIDIA : installée avec le pilote).</span>
 Sans aucun appareil, la section affiche <span class="ci-ui">Aucune métrique GPU</span> avec <span class="ci-ui">Aucun GPU trouvé.</span> ou <span class="ci-ui">Indisponible : …</span> et la raison (par

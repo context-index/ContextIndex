@@ -46,8 +46,11 @@ idiomas tem um ficheiro por conjunto de recursos.
 | `ApiDocs` | `ApiDocs.resx` e `ApiDocs.<code>.resx` (oito ficheiros) | `ApiDocsLocalizer` | O texto legível por humanos do documento OpenAPI para a referência da API em `/api/docs` |
 | `ScalarUi` | `ScalarUi.resx`, `ScalarUi.it.resx`, `ScalarUi.tr.resx`, `ScalarUi.el.resx` | `ApiReferenceLocalization` | Os textos da interface da referência da API (Scalar) para os idiomas que o Scalar não inclui |
 
-Quando falta uma chave num idioma, é utilizado o texto em inglês. Os testes garantem que isto nunca chega a uma versão publicada (consulte
-[Testes](#tests)).
+Quando falta uma chave num idioma, é utilizado o texto em inglês, em todas as culturas do idioma (`pt-PT` e `pt-BR` usam `pt`,
+`de-CH` usa `de`). Até o projeto se tornar público, uma chave assim é uma **tradução pendente**: as alterações acrescentam textos novos apenas em inglês, os
+testes indicam as chaves pendentes (o seu número e as primeiras) em vez de falharem, e as traduções são feitas uma única vez, na
+passagem de tradução anterior à publicação. Essa passagem termina com os testes executados com `CONTEXTINDEX_STRICT_TRANSLATIONS=1`, em que uma tradução pendente
+volta a falhar, pelo que nenhuma chega a uma versão publicada (consulte [Testes](#tests)).
 
 ### Nomes das chaves {#key-names}
 
@@ -183,16 +186,52 @@ Os outros sistemas de escrita recorrem aos tipos de letra do sistema. O texto qu
 - Pontuação do idioma: espanhol `¿…?`, grego `;` como ponto de interrogação, árabe `؟ ؛ ،`, francês com espaço inseparável antes de
   `: ; ? !` nos textos da interface, «…» onde o inglês o utiliza.
 - Mantenha a terminologia das traduções existentes (projeto, pasta de origem, execução de indexação, entidade, evidência, fragmento, embedding …).
+  O **árabe** tem as suas próprias regras de estilo, abaixo.
+
+### Estilo do árabe {#arabic-style}
+
+A interface em árabe deve ler-se como se tivesse sido escrita em árabe, e não traduzida palavra a palavra a partir do inglês:
+
+- **«Code»** é «الكود البرمجي» na primeira menção num texto e «الكود» a seguir; **«source code»** é «الكود المصدري».
+  Nunca «شيفرة» em nenhuma forma (الشيفرة، الشيفرة البرمجية، الشيفرة المصدرية، شيفرته): `TranslationStyleTests` falha quando a encontra. As etiquetas
+  muito curtas, onde o espaço é reduzido, podem usar apenas «الكود» ou «كود» (o chip de tipo «كود», o botão «نسخ الكود», `{0} كود`).
+  «الكود» é masculino: os adjetivos, os verbos e os pronomes concordam com ele («الكود المصدري متاح»، «الكود البرمجي والتوثيق
+  المفهرسَين»، «كوده المصدري»).
+- **Sem possessivos literais.** Não traduza «your» de forma mecânica: nada de «الخاص بك / الخاصة بك», «كودك», «شيفرتك»,
+  «وكيلك». Omita o possessivo quando o contexto é claro («ربط وكلاء البرمجة»، «أضف أول مشروع»، «اسم المستخدم»); mantenha um pronome
+  sufixo apenas quando a posse importa (os seus projetos por oposição aos projetos de outros utilizadores: «مشاريعك»، «محادثاتك»، «كلمة مرورك»).
+- **Frases verbais.** Nas mensagens, prefira um verbo a «تم + nome verbal»: «حُفظت الإعدادات»، «أُنشئ المشروع»، «أُبطل المفتاح»
+  em vez de «تم حفظ / تم إنشاء / تم إبطال». Prefira um verbo ou uma oração relativa a «بواسطة» («يستخدمه» para «Used by»,
+  «طلبه» para «Requested by»).
+- **Conectores naturais.** Ligue as afirmações relacionadas com «و» «ف» «لذا» «إذ» «لكن» em vez de as enfileirar com dois pontos e
+  pontos e vírgulas; evite «كـ» para «as» («بوصفه»، «في صورة»), «بشكل + adjetivo» (use o advérbio: «تطابقًا تامًا»، «على نحو سليم»)
+  e «بدون» (use «دون»).
+- **As etiquetas são curtas.** Os botões e os itens de menu são nomes verbais («حذف»، «حفظ»، «تعيينه افتراضيًا»); os chips de estado são adjetivos
+  que concordam com o que descrevem («ناجح»، «فاشل»، «ملغى»; uma tarefa ou uma base de dados: «مكتملة»، «فاشلة»). Não acrescente palavras de que um
+  botão não precisa.
+- Apenas **árabe-padrão moderno**, sem formas coloquiais; a segunda pessoa do singular masculino quando se dirige ao utilizador.
+- **Termos coerentes**: «الرسم البياني للمعرفة / للملفات» (e não «رسم المعرفة البياني»)، «الملف التعريفي» para todos os perfis, incluindo o do próprio
+  utilizador (nunca «الملف الشخصي» nem «ملفك الشخصي»)، «دلو الرموز (token bucket)» na primeira menção do limite de pedidos e «دلو الرموز»
+  a seguir، «حلقة المفاتيح» para o anel de chaves do Data Protection، «عن بُعد» para o acesso MCP e HTTP remoto («MCP عن بُعد»، «عن بُعد · HTTP»)، «تشغيل الفهرسة» / «تشغيلات الفهرسة» para as execuções de indexação، «متقاعدة» para uma
+  base de dados retirada، «الوحدات النصية» para os tokens de LLM e de embeddings (as contagens são textos com plurais, «وحدة نصية/ث» para as taxas; «الرموز» mantém-se para os
+  símbolos do código, «رمز الوصول» / «رمز الإعداد» para os tokens de segurança)، «البناء» para uma build e «الإصدار» para uma versão، «عوامل التصفية» para os filtros، «الإحصاءات»، «المعلمات» para os parâmetros.
+- Mantenha todas as formas do plural gramaticais (um e dois por extenso, o nome contado no caso de que a frase precisa) e reordene os
+  marcadores de posição para obter uma ordem natural das palavras. Uma contagem numa mensagem de serviço (`Svc_…`) ou no relatório de diagnóstico (`DiagRpt…`) não pode ser um
+  texto com plurais: formule-a de modo que qualquer número se leia corretamente («المهلة المحددة (بالثواني: {0})»، «إجابات قيد الكتابة عددها {0}»).
 
 ## Adicionar ou alterar um texto {#adding-or-changing-a-text}
 
 1. Adicione ou altere o texto em inglês em `SharedResource.resx`, com uma chave que tenha o prefixo da respetiva área.
-2. Adicione a mesma chave, no mesmo pull request, a **todos** os `SharedResource.<code>.resx` com o texto traduzido. Os testes falham
-   quando falta uma chave num idioma, existe uma chave a mais, um valor vazio ou marcadores de posição diferentes.
+2. Não altere os outros idiomas: a chave fica pendente neles e mostra o texto em inglês até à passagem de tradução anterior à publicação
+   (`media translations export --pending`, `tools/media/README.md`). Os testes indicam um idioma a que falte a chave, e falham quando um
+   idioma tem uma chave a mais, um valor vazio ou marcadores de posição diferentes (e, com `CONTEXTINDEX_STRICT_TRANSLATIONS=1`, também
+   quando falta a chave). Um teste que verifica o texto em todos os idiomas ignora os idiomas em que está pendente:
+   `PendingTranslations.SkipIfUiTextPending(code, "Key")` (`tests/Shared/PendingTranslations.cs`).
 3. Use o texto no componente através de `L["Key"]` ou `L["Key", argument]` (`@inject IStringLocalizer<SharedResource> L`). Nunca
    escreva texto em inglês na marcação: `LocalizationTests` falha quando o encontra (os nomes de produtos e protocolos constam de uma pequena lista de permissões). `TranslationStyleTests`
-   falha quando uma tradução mantém prosa em inglês, um idioma mistura formas de tratamento ou o espanhol, o grego ou o árabe não usam os seus próprios
-   pontos de interrogação (no árabe, também a vírgula e o ponto e vírgula).
+   falha quando uma tradução mantém prosa em inglês, um idioma mistura formas de tratamento, o espanhol, o grego ou o árabe não usam os seus próprios
+   pontos de interrogação (no árabe, também a vírgula e o ponto e vírgula), ou o árabe usa «شيفرة» em vez de «الكود» (consulte
+   [Estilo do árabe](#arabic-style)).
 4. Execute as verificações dos recursos:
 
    ```bash
@@ -239,11 +278,12 @@ A referência da API em `/api/docs` (Scalar) segue o idioma da interface do pedi
 
 | Classe de testes | Conjunto de testes | Verificações |
 |---|---|---|
-| `LanguageTests` | Web (bUnit) | Nove idiomas com bandeiras, nomes nativos e um ficheiro de recursos para cada um; para cada idioma, o mesmo conjunto de chaves do inglês, sem valores vazios e com os mesmos marcadores de posição; todas as cadeias de formatação são apresentadas com argumentos de exemplo (sem `FormatException`; os textos com plurais também com as contagens 0, 1, 2, 3, 11, 100 e 1234); todos os textos com plurais fornecem exatamente as categorias do respetivo idioma; todas as mensagens dos serviços são traduzidas; o alemão usa «du» e a ortografia suíça; as chaves em falta recorrem ao inglês; o árabe usa formatação com algarismos latinos e o calendário gregoriano; o seletor lista todos os idiomas e apresenta o atual; `<html>` tem o idioma e a direção; os ícones direcionais são espelhados; os tipos de letra abrangem grego e árabe |
+| `LanguageTests` | Web (bUnit) | Nove idiomas com bandeiras, nomes nativos e um ficheiro de recursos para cada um; para cada idioma, nenhuma chave que o inglês não tenha (uma chave que falte ao idioma fica pendente), sem valores vazios e com os mesmos marcadores de posição; todas as cadeias de formatação são apresentadas com argumentos de exemplo (sem `FormatException`; os textos com plurais também com as contagens 0, 1, 2, 3, 11, 100 e 1234); todos os textos com plurais fornecem exatamente as categorias do respetivo idioma; todas as mensagens dos serviços são traduzidas; o alemão usa «du» e a ortografia suíça; as chaves em falta recorrem ao inglês; o árabe usa formatação com algarismos latinos e o calendário gregoriano; o seletor lista todos os idiomas e apresenta o atual; `<html>` tem o idioma e a direção; os ícones direcionais são espelhados; os tipos de letra abrangem grego e árabe |
 | `LocalizationTests` | Web (bUnit) | As mensagens dos serviços têm recursos com os mesmos marcadores de posição e são apresentadas na cultura da interface; a marcação dos componentes não contém inglês escrito diretamente no código |
-| `PageAndResourceTests` | Web (bUnit) | Todas as chaves usadas num componente existem em todos os idiomas |
-| `ApiDocsResourceTests` | Web (bUnit) | `ApiDocs.*.resx` nos nove idiomas com chaves, trechos de código, marcadores de posição e linhas Markdown correspondentes; ortografia suíça no alemão; interface do Scalar incorporada ou fornecida para cada idioma |
+| `PageAndResourceTests` | Web (bUnit) | Todas as chaves usadas num componente existem em inglês (noutro idioma, uma chave em falta fica pendente) |
+| `ApiDocsResourceTests` | Web (bUnit) | `ApiDocs.*.resx` nos nove idiomas sem chaves a mais (uma em falta fica pendente), com trechos de código, marcadores de posição e linhas Markdown correspondentes; ortografia suíça no alemão; interface do Scalar incorporada ou fornecida para cada idioma |
 | `CircuitCultureTests` | Web (bUnit) | As atualizações em tempo real provenientes de threads em segundo plano são apresentadas com as culturas do circuito |
+| `PendingTranslationTests` | Web (bUnit) | Uma chave que só o inglês tem (um dado de teste) é mostrada em inglês em todas as culturas (incluindo as regionais, como `pt-PT`, e as não suportadas), também como texto com plurais, nunca como a sua chave; os testes indicam-na, e o modo estrito (`CONTEXTINDEX_STRICT_TRANSLATIONS=1`) falha com ela |
 | `ApiDocsLocalizationTests` | Integração | O documento OpenAPI traduzido para cada idioma; o documento simples mantém-se em inglês |
 | `LanguageE2ETests` (ficheiro `Tests/LanguageTests.cs`) | E2E (Playwright) | Todos os idiomas podem ser escolhidos e a escolha é memorizada; o seletor funciona com o teclado e na página de início de sessão; o árabe é disposto da direita para a esquerda a 1440 px e 390 px (barra lateral à direita, painel deslizante a partir da direita nos telemóveis, sem deslocamento horizontal, conteúdo monoespaçado da esquerda para a direita); o grego, o turco e o árabe usam os tipos de letra alojados localmente |
 

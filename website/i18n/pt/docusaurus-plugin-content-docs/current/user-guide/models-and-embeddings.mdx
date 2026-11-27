@@ -695,7 +695,9 @@ com uma exportação ONNX dos pipelines `feature-extraction` e `sentence-similar
 licença permissiva, <span class="ci-ui">Ficheiro maior (estimado)</span> e <span class="ci-ui">Precisão</span>
 (int8 para a CPU, fp32, fp16 para a GPU, 4 bits). Ordene por transferências, gostos ou última atualização. Um resultado mostra a licença, as restrições de acesso, os idiomas,
 a popularidade, as exportações ONNX por precisão e uma estimativa aproximada da velocidade numa linha; um repositório sem `tokenizer.json` é assinalado como
-<span class="ci-ui">Sem tokenizer.json</span> logo na lista.
+<span class="ci-ui">Sem tokenizer.json</span> logo na lista. Antes da primeira pesquisa, a caixa de diálogo oferece pesquisas sugeridas (multilingual-e5,
+bge-small, all-MiniLM, gte-small, nomic-embed, snowflake-arctic-embed) e <span class="ci-ui">Mostrar os mais transferidos</span>; nada é contactado
+até escolher uma delas. A tecla Escape ou um clique fora da caixa de diálogo fecha-a (exceto enquanto uma transferência está a ser iniciada ou depois de a respetiva licença ter sido aceite).
 
 <Screenshot
   name="embeddings/hf-search"

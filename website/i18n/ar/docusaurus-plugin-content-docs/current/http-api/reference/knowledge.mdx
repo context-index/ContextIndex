@@ -28,8 +28,8 @@ toc_max_heading_level: 2
 | [`GET /api/v1/projects`](#get-projects) | المشاريع المتاحة مع إحصاءاتها. | قراءة |
 | [`GET /api/v1/projects/{projectId}`](#get-projects-projectid) | تفاصيل المشروع. | قراءة |
 | [`GET /api/v1/indexing/status`](#get-indexing-status) | حالة الفهرسة والتشغيلات الأخيرة. | قراءة |
-| [`GET /api/v1/projects/{projectId}/features`](#get-projects-projectid-features) | خريطة ميزات المشروع (الميزات، البنية، البنية التحتية) من إضافة feature-map؛ ومن دونها تكون قيمة 'available' هي false. | قراءة |
-| [`GET /api/v1/projects/{projectId}/features/search`](#get-projects-projectid-features-search) | البحث في ميزات مشروع (يتطلب إضافة feature-map). | قراءة |
+| [`GET /api/v1/projects/{projectId}/features`](#get-projects-projectid-features) | خريطة ميزات المشروع (الميزات، البنية، البنية التحتية) من المكوّن الإضافي feature-map؛ ومن دونه تكون قيمة 'available' هي false. | قراءة |
+| [`GET /api/v1/projects/{projectId}/features/search`](#get-projects-projectid-features-search) | البحث في ميزات مشروع (يتطلب مكوّنًا إضافيًا من نوع feature-map). | قراءة |
 | [`GET /api/v1/projects/{projectId}/structure`](#get-projects-projectid-structure) | المشاريع الفرعية لمشروع (الحلول والحزم والوحدات) مع تبعياتها ونقاط دخولها ومشاريع الاختبار، وشجرة المجلدات. | قراءة |
 
 ## `GET /api/v1/search` {#get-search}
@@ -674,7 +674,7 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 
 ## `GET /api/v1/projects/{projectId}/features` {#get-projects-projectid-features}
 
-خريطة ميزات المشروع (الميزات، البنية، البنية التحتية) من إضافة feature-map؛ ومن دونها تكون قيمة 'available' هي false.
+خريطة ميزات المشروع (الميزات، البنية، البنية التحتية) من المكوّن الإضافي feature-map؛ ومن دونه تكون قيمة 'available' هي false.
 
 | | |
 |---|---|
@@ -708,7 +708,7 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 
 ## `GET /api/v1/projects/{projectId}/features/search` {#get-projects-projectid-features-search}
 
-البحث في ميزات مشروع (يتطلب إضافة feature-map).
+البحث في ميزات مشروع (يتطلب مكوّنًا إضافيًا من نوع feature-map).
 
 | | |
 |---|---|

@@ -5902,8 +5902,8 @@
   <data name="EmbHwSessionsNoGpu" xml:space="preserve"><value>Aquí no se puede usar ninguna GPU: la CPU comparte una sesión entre sus hilos.</value></data>
   <data name="EmbHwSessionsSaved" xml:space="preserve"><value>Guardado: los modelos cargados se vuelven a cargar en su próxima llamada.</value></data>
   <data name="EmbHwConsistencySaved" xml:space="preserve"><value>Guardado: se aplica la próxima vez que se cargue un modelo.</value></data>
-  <data name="EmbHwPlacement" xml:space="preserve"><value>Complementos de ubicación</value></data>
-  <data name="EmbHwPlacementHint" xml:space="preserve"><value>Los complementos con la capacidad embedding-placement pueden ejecutar el modelo de un perfil en varias GPU a la vez. Sin una licencia válida, o si un complemento falla, se usa la ubicación automática integrada (auditado). Cada GPU debe producir los vectores del espacio vectorial antes de recibir trabajo.</value></data>
+  <data name="EmbHwPlacement" xml:space="preserve"><value>Plugins de ubicación</value></data>
+  <data name="EmbHwPlacementHint" xml:space="preserve"><value>Los plugins con la capacidad embedding-placement pueden ejecutar el modelo de un perfil en varias GPU a la vez. Sin una licencia válida, o si un plugin falla, se usa la ubicación automática integrada (auditado). Cada GPU debe producir los vectores del espacio vectorial antes de recibir trabajo.</value></data>
   <data name="EmbHwPlacementFor" xml:space="preserve"><value>Ubicación de {0}</value></data>
   <data name="EmbHwPlacementSaved" xml:space="preserve"><value>Ubicación guardada: se aplica la próxima vez que se cargue el modelo.</value></data>
   <data name="EmbHwDeviceCpu" xml:space="preserve"><value>CPU</value></data>
@@ -5915,7 +5915,7 @@
   <data name="EmbHwBatchOne" xml:space="preserve"><value>un texto por lote</value></data>
   <data name="EmbHwPaused" xml:space="preserve"><value>Embeddings en pausa: {0} produciría otros vectores que {1}. Se reanudan cuando vuelva {1}.</value></data>
   <data name="EmbHwSwitching" xml:space="preserve"><value>Cambiando el espacio vectorial a {0}; se vuelve a generar todo.</value></data>
-  <data name="EmbHwMarking" xml:space="preserve"><value>Generando en {0}; {1} vectores se volverán a generar en {2}.</value></data>
+  <data name="EmbHwMarking" xml:space="preserve"><value>Generando embeddings en {0}; {1} vectores se volverán a generar en {2}.</value></data>
   <data name="EmbHwMarkedWaiting" xml:space="preserve"><value>{0} vectores esperan a volver a generarse en el dispositivo original.</value></data>
   <data name="EmbHwMoveSpace" xml:space="preserve"><value>Volver a generar en {0}</value></data>
   <data name="EmbHwMoveSpaceConfirm" xml:space="preserve"><value>¿Mover los vectores de {0} a {1}? Cada fragmento de sus proyectos se volverá a generar allí; los vectores actuales se conservan 30 días.</value></data>
@@ -6011,7 +6011,7 @@
   <data name="Svc_EmbeddingFallbackPolicyInvalid" xml:space="preserve"><value>Elija "pause", "continue-mark" o "switch-space" (vacío: pause).</value></data>
   <data name="Svc_EmbeddingConsistencyThresholdRange" xml:space="preserve"><value>El umbral de coherencia debe estar entre 0,9 y 0,999999 (vacío: 0,999).</value></data>
   <data name="Svc_EmbeddingSessionsRange" xml:space="preserve"><value>Las sesiones por GPU deben estar entre 1 y 4 (vacío: automático).</value></data>
-  <data name="Svc_EmbeddingPlacementStrategyUnknown" xml:space="preserve"><value>Ningún complemento activo ofrece la estrategia de ubicación '{0}'.</value></data>
+  <data name="Svc_EmbeddingPlacementStrategyUnknown" xml:space="preserve"><value>Ningún plugin activo ofrece la estrategia de ubicación '{0}'.</value></data>
   <data name="Svc_EmbeddingPlacementSettingsInvalid" xml:space="preserve"><value>La configuración de la estrategia de ubicación no es válida: {0}</value></data>
   <data name="Svc_EmbeddingVectorSpaceDeviceInvalid" xml:space="preserve"><value>Elija "cpu" o "gpu:&lt;id&gt;" de una GPU que pueda ejecutar este modelo ahora.</value></data>
   <data name="EmbHwIdle" xml:space="preserve"><value>Descargar de memoria tras inactividad</value></data>
@@ -6442,4 +6442,129 @@
   <data name="Svc_SettingsTooManyDeviceLimits" xml:space="preserve"><value>Como máximo {0} límites de GPU por dispositivo.</value></data>
   <data name="Svc_SettingsGpuDeviceKeyInvalid" xml:space="preserve"><value>'{0}' no es una clave de dispositivo válida (pci:..., uuid:... o name:...), o el dispositivo aparece dos veces.</value></data>
   <data name="ResLimIndexingCpu" xml:space="preserve"><value>Indexación: límite de CPU {0} (se ajusta en Valores predeterminados de indexación; su propio valor predeterminado es 50 %).</value></data>
+  <data name="AiHfStartText" xml:space="preserve"><value>Escriba un nombre de modelo arriba o pegue el enlace de un repositorio, o empiece con una de estas sugerencias.</value></data>
+  <data name="AiHfStartTitle" xml:space="preserve"><value>Buscar modelos de chat en Hugging Face</value></data>
+  <data name="FinishedRunAt" xml:space="preserve"><value>Finalizada {0}</value></data>
+  <data name="FinishedRunsCountHint" xml:space="preserve"><value>{0, plural, one {# ejecución finalizada} other {# ejecuciones finalizadas}}</value></data>
+  <data name="HfEmbStartText" xml:space="preserve"><value>Escriba un nombre de modelo arriba o empiece con una de estas sugerencias. Los resultados solo incluyen modelos con una exportación ONNX que este servidor puede ejecutar.</value></data>
+  <data name="HfEmbStartTitle" xml:space="preserve"><value>Buscar modelos de embeddings en Hugging Face</value></data>
+  <data name="HfShowMostDownloaded" xml:space="preserve"><value>Mostrar los más descargados</value></data>
+  <data name="HfSuggestedSearches" xml:space="preserve"><value>Búsquedas sugeridas</value></data>
+  <data name="HideRunStages" xml:space="preserve"><value>Ocultar las fases de {0}</value></data>
+  <data name="MonGpuDeviceChart" xml:space="preserve"><value>{0}: procesamiento y memoria a lo largo del tiempo</value></data>
+  <data name="MonGpuHistoryEmpty" xml:space="preserve"><value>Todavía no hay cifras guardadas de este dispositivo en este intervalo.</value></data>
+  <data name="MonGpuMoreDevices" xml:space="preserve"><value>Más dispositivos ({0})</value></data>
+  <data name="MonGpuNoData" xml:space="preserve"><value>Sin datos</value></data>
+  <data name="MonGpuSeriesDedicated" xml:space="preserve"><value>Memoria dedicada en uso</value></data>
+  <data name="MonGpuSeriesProcessing" xml:space="preserve"><value>Procesamiento</value></data>
+  <data name="MonGpuSeriesShared" xml:space="preserve"><value>Memoria compartida en uso</value></data>
+  <data name="MonGpuSort" xml:space="preserve"><value>Ordenar dispositivos</value></data>
+  <data name="MonGpuSortBusiest" xml:space="preserve"><value>Más ocupados</value></data>
+  <data name="MonGpuSortMemory" xml:space="preserve"><value>Memoria en uso</value></data>
+  <data name="MonGpuSortName" xml:space="preserve"><value>Nombre</value></data>
+  <data name="NpuDetect" xml:space="preserve"><value>Detectar NPU</value></data>
+  <data name="NpuForget" xml:space="preserve"><value>Olvidar la preparación</value></data>
+  <data name="NpuForgetText" xml:space="preserve"><value>Las formas compiladas de {0} se eliminan y el modelo se ejecuta en la GPU o el procesador hasta que se prepare de nuevo.</value></data>
+  <data name="NpuForgetTitle" xml:space="preserve"><value>¿Olvidar la preparación para la NPU?</value></data>
+  <data name="NpuHint" xml:space="preserve"><value>Ejecuta los modelos de embeddings locales en la NPU (unidad de procesamiento neuronal) de este equipo, lo que deja libres la GPU y el procesador. Cada modelo se prepara una vez: se compila para las formas de entrada fijas de la NPU y se comprueba frente al procesador.</value></data>
+  <data name="NpuInstall" xml:space="preserve"><value>Instalar la compatibilidad con NPU para {0}</value></data>
+  <data name="NpuInstallText" xml:space="preserve"><value>Windows ML descarga a través de Microsoft Store el proveedor de ejecución {0} certificado por Microsoft (unos cientos de MB) y lo instala para este equipo. Necesita Internet una vez y tarda de segundos a minutos. Los modelos de embeddings siguen ejecutándose en la GPU o el procesador hasta que se prepare un modelo para la NPU.</value></data>
+  <data name="NpuInstallTitle" xml:space="preserve"><value>¿Instalar la compatibilidad con NPU para {0}?</value></data>
+  <data name="NpuInstalled" xml:space="preserve"><value>Compatibilidad con NPU instalada: {0}.</value></data>
+  <data name="NpuModelMeasured" xml:space="preserve"><value>Medido: {0} de su tiempo de cálculo en la NPU, vectores como los del procesador (coseno {1}); {2} textos por segundo en cada longitud de entrada.</value></data>
+  <data name="NpuModelOff" xml:space="preserve"><value>La NPU está desactivada para este modelo (Administración › Configuración › Límites de recursos).</value></data>
+  <data name="NpuModelReady" xml:space="preserve"><value>Se ejecuta en la NPU</value></data>
+  <data name="NpuModelReason_no-npu" xml:space="preserve"><value>Sin NPU</value></data>
+  <data name="NpuModelReason_no-onnx-npu-provider" xml:space="preserve"><value>Ningún proveedor de ejecución para esta NPU</value></data>
+  <data name="NpuModelReason_npu-disabled" xml:space="preserve"><value>Desactivada</value></data>
+  <data name="NpuModelReason_npu-model-incompatible" xml:space="preserve"><value>No puede ejecutarse en una NPU</value></data>
+  <data name="NpuModelReason_npu-model-not-prepared" xml:space="preserve"><value>Sin preparar</value></data>
+  <data name="NpuModelReason_npu-model-preparing" xml:space="preserve"><value>Preparando</value></data>
+  <data name="NpuModelReason_npu-model-unsupported" xml:space="preserve"><value>No se ejecuta en esta NPU</value></data>
+  <data name="NpuModelReason_npu-plugin-required" xml:space="preserve"><value>Requiere un plugin de NPU</value></data>
+  <data name="NpuModelReason_npu-plugin-unlicensed" xml:space="preserve"><value>El plugin de NPU necesita una licencia</value></data>
+  <data name="NpuModelReason_npu-provider-failed" xml:space="preserve"><value>Falló la compatibilidad con NPU</value></data>
+  <data name="NpuModelReason_npu-provider-not-installed" xml:space="preserve"><value>Instale primero la compatibilidad con NPU</value></data>
+  <data name="NpuModelReason_npu-trial-ended" xml:space="preserve"><value>Prueba finalizada</value></data>
+  <data name="NpuModelReason_npu-unsupported-os" xml:space="preserve"><value>No disponible en este sistema</value></data>
+  <data name="NpuModelReason_supported" xml:space="preserve"><value>Se ejecuta en la NPU</value></data>
+  <data name="NpuPluginKeep" xml:space="preserve"><value>No se cambia nada: su configuración se mantiene y los modelos siguen ejecutándose en la GPU o el procesador.</value></data>
+  <data name="NpuPluginOpen" xml:space="preserve"><value>Abrir en la tienda de plugins</value></data>
+  <data name="NpuPluginShort" xml:space="preserve"><value>Su NPU puede ejecutar este modelo con un plugin de NPU. Al elegir «activada» se muestra dónde obtenerlo.</value></data>
+  <data name="NpuPluginText" xml:space="preserve"><value>Su NPU puede ejecutar este modelo. La aceleración por NPU la proporciona un plugin.</value></data>
+  <data name="NpuPluginTitle" xml:space="preserve"><value>Aceleración por NPU</value></data>
+  <data name="NpuPluginUnlicensed" xml:space="preserve"><value>El plugin está instalado, pero no tiene una licencia válida: añada su licencia en Administración › Plugins › Licencias.</value></data>
+  <data name="NpuPrepare" xml:space="preserve"><value>Preparar para la NPU</value></data>
+  <data name="NpuPrepareAgain" xml:space="preserve"><value>Preparar de nuevo</value></data>
+  <data name="NpuPrepareStarted" xml:space="preserve"><value>Preparando {0} para la NPU. Tarda minutos; el resultado se muestra aquí.</value></data>
+  <data name="NpuPreparing" xml:space="preserve"><value>Preparando para la NPU (en curso desde hace {0} min; cada forma de entrada tarda minutos en compilarse)…</value></data>
+  <data name="NpuProviderState_failed" xml:space="preserve"><value>Error</value></data>
+  <data name="NpuProviderState_installed" xml:space="preserve"><value>Instalado</value></data>
+  <data name="NpuProviderState_not-installed" xml:space="preserve"><value>No instalado</value></data>
+  <data name="NpuProviderState_ready" xml:space="preserve"><value>Listo</value></data>
+  <data name="NpuShort" xml:space="preserve"><value>NPU</value></data>
+  <data name="NpuTitle" xml:space="preserve"><value>NPU</value></data>
+  <data name="NpuTrialDaysLeft" xml:space="preserve"><value>Prueba: quedan {0} días</value></data>
+  <data name="NpuTrialEnded" xml:space="preserve"><value>Prueba finalizada: los modelos vuelven a ejecutarse en la GPU o el procesador; su configuración se conserva.</value></data>
+  <data name="NpuTrialOneDayLeft" xml:space="preserve"><value>Prueba: queda 1 día</value></data>
+  <data name="OpenFinishedRun" xml:space="preserve"><value>Abrir la ejecución de {0}</value></data>
+  <data name="PluginCatalogFiltered" xml:space="preserve"><value>Se muestra {0}. Instálelo desde aquí y después selecciónelo en Puntos de extensión.</value></data>
+  <data name="PluginCatalogNotListed" xml:space="preserve"><value>El catálogo de plugins no incluye {0}. Instale su paquete en Instalar o consulte a su editor.</value></data>
+  <data name="PluginCatalogOffFor" xml:space="preserve"><value>El catálogo de plugins está desactivado: actívelo arriba para encontrar {0} o instale su paquete en Instalar.</value></data>
+  <data name="PluginCatalogShowAll" xml:space="preserve"><value>Mostrar todos</value></data>
+  <data name="PluginLicenseState_trial-ended" xml:space="preserve"><value>Prueba finalizada</value></data>
+  <data name="PluginTrialEnded" xml:space="preserve"><value>Prueba finalizada. Su configuración se conserva; vuelve a funcionar en cuanto se añade su licencia.</value></data>
+  <data name="ResLimCpuDevice" xml:space="preserve"><value>Procesador (CPU)</value></data>
+  <data name="ResLimExplainScope2" xml:space="preserve"><value>Prevalece el límite más específico: el límite de un proyecto, después la configuración personalizada de un modelo, después el límite de la función, después el límite general del dispositivo y, por último, el predeterminado del sistema. 100 % significa sin límite: el trabajo termina antes, pero mientras tanto el equipo puede volverse lento.</value></data>
+  <data name="ResLimGpuDefaultHint" xml:space="preserve"><value>Para cada GPU y NPU sin límite propio más abajo. 100 % = sin límite.</value></data>
+  <data name="ResLimHardware" xml:space="preserve"><value>Configuración general del hardware</value></data>
+  <data name="ResLimHardwareHint" xml:space="preserve"><value>El límite de cada dispositivo: el procesador, cada GPU y cada NPU, 80 % de forma predeterminada. El límite propio de una función, de un modelo o de un proyecto tiene prioridad.</value></data>
+  <data name="ResLimModelButton" xml:space="preserve"><value>Límites de hardware</value></data>
+  <data name="ResLimModelButtonCustom" xml:space="preserve"><value>Límites de hardware: personalizados</value></data>
+  <data name="ResLimModelCustom" xml:space="preserve"><value>Configuración personalizada para este modelo</value></data>
+  <data name="ResLimModelDevices" xml:space="preserve"><value>Límite por dispositivo</value></data>
+  <data name="ResLimModelHint" xml:space="preserve"><value>De forma predeterminada, este modelo usa la configuración general del hardware (Administración → Configuración → Límites de recursos); sus valores se muestran en los campos vacíos. La configuración personalizada solo se aplica a este modelo; el límite de un proyecto sigue teniendo prioridad en sus indexaciones.</value></data>
+  <data name="ResLimModelInheritedValue" xml:space="preserve"><value>General: {0}</value></data>
+  <data name="ResLimModelNpu" xml:space="preserve"><value>Usar la NPU para este modelo</value></data>
+  <data name="ResLimModelNpuInherit" xml:space="preserve"><value>Como en la configuración general ({0})</value></data>
+  <data name="ResLimModelSaved" xml:space="preserve"><value>Límites de hardware guardados.</value></data>
+  <data name="ResLimModelTitle" xml:space="preserve"><value>Límites de hardware: {0}</value></data>
+  <data name="ResLimNpu" xml:space="preserve"><value>Usar la NPU</value></data>
+  <data name="ResLimNpuChat" xml:space="preserve"><value>Modelos de chat</value></data>
+  <data name="ResLimNpuEmbedding" xml:space="preserve"><value>Modelos de embeddings</value></data>
+  <data name="ResLimNpuHint" xml:space="preserve"><value>Los modelos que pueden ejecutarse en la NPU la usan de forma predeterminada, lo que deja libres la GPU y el procesador. La configuración personalizada de un modelo puede desactivarla (o activarla) para ese modelo.</value></data>
+  <data name="ResLimNpuNoNpu" xml:space="preserve"><value>No disponible: este equipo no tiene NPU.</value></data>
+  <data name="ResLimNpuReason_no-llama-npu-backend" xml:space="preserve"><value>no es posible: llama.cpp, el motor de ejecución del chat, no tiene backend para NPU (se ejecuta en el procesador y en las GPU mediante Vulkan o CUDA).</value></data>
+  <data name="ResLimNpuReason_no-npu" xml:space="preserve"><value>este equipo no tiene NPU.</value></data>
+  <data name="ResLimNpuReason_no-onnx-npu-provider" xml:space="preserve"><value>todavía no es posible: el ONNX Runtime de esta compilación no tiene ningún proveedor de ejecución para NPU (QNN, OpenVINO o VitisAI), y DirectML solo llega a las GPU.</value></data>
+  <data name="ResLimNpuReason_npu-disabled" xml:space="preserve"><value>la compatibilidad con NPU está desactivada en la configuración (ContextIndex:Embeddings:Npu:Enabled).</value></data>
+  <data name="ResLimNpuReason_npu-model-incompatible" xml:space="preserve"><value>este modelo no puede ejecutarse en una NPU.</value></data>
+  <data name="ResLimNpuReason_npu-model-not-prepared" xml:space="preserve"><value>posible una vez preparado el modelo para la NPU (Administración › Modelos de embeddings › Hardware).</value></data>
+  <data name="ResLimNpuReason_npu-model-preparing" xml:space="preserve"><value>el modelo se está preparando para la NPU.</value></data>
+  <data name="ResLimNpuReason_npu-model-unsupported" xml:space="preserve"><value>este modelo no se ejecuta en esta NPU.</value></data>
+  <data name="ResLimNpuReason_npu-plugin-required" xml:space="preserve"><value>posible con un plugin de NPU.</value></data>
+  <data name="ResLimNpuReason_npu-plugin-unlicensed" xml:space="preserve"><value>posible cuando el plugin de NPU tenga una licencia válida.</value></data>
+  <data name="ResLimNpuReason_npu-provider-failed" xml:space="preserve"><value>no se pudo cargar el proveedor de ejecución de la NPU (Administración › Modelos de embeddings › Hardware muestra el motivo).</value></data>
+  <data name="ResLimNpuReason_npu-provider-not-installed" xml:space="preserve"><value>posible una vez instalada la compatibilidad con esta NPU (Administración › Modelos de embeddings › Hardware).</value></data>
+  <data name="ResLimNpuReason_npu-trial-ended" xml:space="preserve"><value>Prueba finalizada: los modelos vuelven a ejecutarse en la GPU o el procesador.</value></data>
+  <data name="ResLimNpuReason_npu-unsupported-os" xml:space="preserve"><value>no es posible en este sistema: los proveedores de ejecución para NPU requieren Windows 11 24H2 o posterior, un Mac con Apple Silicon o Linux con una biblioteca de proveedor.</value></data>
+  <data name="ResLimNpuReason_onnx-npu-provider-not-used" xml:space="preserve"><value>todavía no es posible: ContextIndex aún no coloca los modelos de embeddings en el proveedor de ejecución para NPU de esta compilación.</value></data>
+  <data name="ResLimNpuReason_remote" xml:space="preserve"><value>el modelo se ejecuta en un servidor, no en este equipo.</value></data>
+  <data name="ResLimNpuReason_supported" xml:space="preserve"><value>puede usar la NPU.</value></data>
+  <data name="ResLimNpuUnavailableFor" xml:space="preserve"><value>No disponible para este modelo: {0}</value></data>
+  <data name="ResLimOff" xml:space="preserve"><value>desactivada</value></data>
+  <data name="ResLimOn" xml:space="preserve"><value>activada</value></data>
+  <data name="ResLimProjectGpuHint2" xml:space="preserve"><value>Embeddings de las indexaciones de este proyecto, en cada dispositivo; tiene prioridad sobre los límites generales, por función y por modelo.</value></data>
+  <data name="ResLimThreads" xml:space="preserve"><value>{0, plural, one {# hilo} other {# hilos}}</value></data>
+  <data name="ResourceIndicatorNpu" xml:space="preserve"><value>NPU {0}.</value></data>
+  <data name="ShowFewerFinishedRuns" xml:space="preserve"><value>Mostrar menos</value></data>
+  <data name="ShowMoreFinishedRuns" xml:space="preserve"><value>Mostrar {0} más</value></data>
+  <data name="ShowRunStages" xml:space="preserve"><value>Mostrar las fases de {0}</value></data>
+  <data name="Svc_NpuAdminOnly" xml:space="preserve"><value>Solo los administradores pueden instalar proveedores de ejecución para NPU y preparar modelos para la NPU.</value></data>
+  <data name="Svc_NpuCannotPrepare" xml:space="preserve"><value>«{0}» no se puede preparar para la NPU ahora: {1}</value></data>
+  <data name="Svc_NpuModelNotInstalled" xml:space="preserve"><value>El modelo de embeddings «{0}» no está instalado.</value></data>
+  <data name="Svc_NpuProviderInstallFailed" xml:space="preserve"><value>No se pudo instalar la compatibilidad con NPU para {0}: {1}</value></data>
+  <data name="Svc_NpuProviderUnknown" xml:space="preserve"><value>El catálogo de Windows ML no ofrece ningún proveedor de ejecución para NPU «{0}» para este equipo.</value></data>
+  <data name="Svc_SettingsModelLimitInvalid" xml:space="preserve"><value>«{0}» no es una configuración de modelo válida (tipo embedding o chat, un id de modelo, claves de dispositivo cpu, pci:..., uuid:... o name:..., cada una una sola vez), o el modelo aparece dos veces.</value></data>
+  <data name="Svc_SettingsTooManyModelLimits" xml:space="preserve"><value>Como máximo {0} modelos con configuración de hardware personalizada.</value></data>
 </root>

@@ -1,0 +1,161 @@
+---
+title: Kaynak sınırları
+description: ContextIndex'in işlemcinin, GPU'ların ve NPU'ların ne kadarını kullanabileceği. Genel donanım ayarları (cihaz başına bir sınır, varsayılan olarak %80), NPU seçeneği, özellik, model ve proje başına sınırlar, %80'in üzerindeki uyarı, bir sınırın neler yapıp neler yapamayacağı, maliyeti ve kullanıcı arayüzü, HTTP API ve CLI ile nasıl denetleneceği.
+---
+
+ContextIndex çok hesaplama yapar: dizinleme değişen her dosyayı okur ve analiz eder, embedding her parçayı GPU'da (veya işlemcide) bir
+vektöre dönüştürür ve yerel bir sohbet modeli yanıtlarını token token üretir. Bir sınır olmadan büyük bir dizinleme çalıştırması bir GPU'yu
+neredeyse %100'de tutabilir ve bilgisayarın geri kalanı (diğer uygulamalar, masaüstü, hatta bu web arayüzü) yavaşlar veya takılır.
+**Kaynak sınırları**, ContextIndex'in makinenin ne kadarını kullanabileceğini belirler; böylece bilgisayar ContextIndex çalışırken tepki
+vermeye devam eder.
+
+Bunları **Yönetim → Ayarlar → Kaynak sınırları** altında açın (adres `/admin/settings#resource-limits`). Yalnızca yöneticiler görebilir.
+Her modelin kendi sayfasında kendi **Donanım sınırları** düğmesi, her projenin de proje sayfasında kendi sınırları vardır.
+
+## Bir sınır ne anlama gelir {#meaning}
+
+**GPU sınırı** (NPU'lar için de). ContextIndex'in **kendi** işinin bir cihazı meşgul tutabileceği zaman payı. ContextIndex bir cihaza
+gönderdiği her çağrıyı (bir embedding grubu, bir sohbet token'ı) kaydeder ve bir sonrakinden önce duraklar; böylece yakın zamandaki her
+dönemde cihaz en çok sınır kadar onun işiyle meşgul olur: %80'de 100 ms'lik bir çağrıdan sonra cihaz 25 ms dinlenir. Böylece %80, her
+üreticide (NVIDIA, AMD, Intel, Apple, Qualcomm) ve her işletim sisteminde cihazın zamanının en az beşte birini masaüstüne ve diğer
+uygulamalara bırakır.
+
+- Sınırı ContextIndex'in kendisi uygular. Hiçbir sürücü her üreticide çalışan bir üst sınır sunmaz ve ContextIndex sürücü ayarlarını asla
+  değiştirmez.
+- **Diğer** uygulamaları sınırlayamaz: %100'de çalışan bir oyun veya video dışa aktarımı %100'de kalır. ContextIndex yalnızca kendi payını sınırlar.
+- İşletim sistemi GPU kullanımını bildirdiğinde ContextIndex kendini ölçüme göre denetler: Windows'ta kendi payını Görev Yöneticisi'nin
+  gösterdiği GPU sayaçlarından okur. Ölçülen kendi payı sınırın üzerindeyse hemen daha uzun duraklar; kendi zamanlamasının izin verdiğinden
+  fazlasını asla geçirmez.
+- %100 **sınır yok** demektir: hiç duraklama olmaz.
+
+**CPU sınırı.** Bir özelliğin çalışan iş parçacıklarının meşgul tutabileceği işlemci iş parçacığı payı. %100'ün altında bir iş parçacığı her
+zaman boş kalır; böylece web arayüzü ve sistemin geri kalanı her zaman bir işlemci bulur.
+
+**Arka plan önceliği** (varsayılan olarak açık). Dizinleme ve embedding normalin altında CPU önceliğiyle çalışır; böylece işletim sistemi önce
+web arayüzüne, arama isteklerine ve diğer uygulamalara hizmet eder; boştaki işlemciler yine tamamen kullanılır. Windows'ta ContextIndex'in GPU
+işi de normalin altında zamanlanır (sürecin GPU zamanlama önceliği sınıfı); böylece masaüstü ihtiyaç duyduğunda GPU'yu önce o alır.
+
+Arama sorguları, web arayüzü ve MCP araçları asla sınırlanmaz: kısa ve etkileşimlidirler.
+
+## Genel donanım ayarları {#general}
+
+Bölüm, bilgisayarın ContextIndex başlarken bulunan ve [Sistem izleyicisi](../user-guide/system-monitor) tarafından güncel tutulan tüm
+cihazlarını listeler: **işlemci**, her **GPU** (tümleşik veya harici, herhangi bir üreticiden) ve her **NPU**. Her cihazın bir sınırı vardır,
+**varsayılan olarak %80**:
+
+- <span class="ci-ui">İşlemci (CPU)</span>: kendi sınırı olmayan her özelliğin ve modelin CPU sınırı (varsayılan %80).
+- <span class="ci-ui">GPU sınırı</span> (en üstte): her GPU ve NPU için varsayılan. Bir cihazın kendi alanı o cihaz için bunu geçersiz kılar,
+  örneğin ekranı da süren tümleşik bir GPU için %50. Boş bir alan devralınan değeri gösterir.
+- Her cihaz ayrıca birkaç saniyede bir yenilenen şu anki durumunu gösterir: <span class="ci-ui">Kullanım (tüm uygulamalar)</span>,
+  <span class="ci-ui">ContextIndex payı</span> (işletim sistemi süreç başına bildirdiğinde, Windows'ta, kendi ölçülen kullanımı; aksi hâlde
+  çağrılarının çalıştığı zaman payı, *süreye göre* olarak işaretlenir) ve <span class="ci-ui">Sınır nedeniyle bekleme (son dakika)</span>.
+  İşin beklediği bir cihaz <span class="ci-ui">Sınırlandı</span> rozetini gösterir.
+
+Cihaz sınırları cihazın kalıcı kimliği altında saklanır (PCI adresi, yoksa UUID'si, yoksa adı); her yeniden başlatmada değişen Windows
+bağdaştırıcı LUID'si altında asla saklanmaz. Şu anda mevcut olmayan bir cihaz (çıkarılmış harici bir GPU) sınırını korur ve
+<span class="ci-ui">Mevcut değil</span> olarak gösterilir; sınırı kaldırmak için alanı boşaltın.
+
+### NPU'yu kullan {#npu}
+
+<span class="ci-ui">NPU'yu kullan</span> (varsayılan olarak kapalı), NPU'da çalışabilen modellerin onu varsayılan olarak kullanmasını sağlar;
+böylece GPU ve işlemci boş kalır. Seçenek her zaman gösterilir; NPU'su olmayan bir bilgisayarda
+<span class="ci-ui">Kullanılamıyor: bu bilgisayarda NPU yok.</span> notuyla devre dışıdır. NPU varsa not, embedding modelleri ve sohbet
+modelleri için çalışma zamanlarının onu kullanıp kullanamayacağını söyler. Bir modelin kendi ayarları NPU'yu o model için kapatabilir
+(veya açabilir).
+
+**Çalışma zamanlarının bugün yapabildikleri** (çalışma zamanının kendisinden belirlenir, asla tahmin edilmez):
+
+| Modeller | Çalışma zamanı | NPU |
+|---|---|---|
+| Yerel embedding modelleri | CPU ve DirectML (Windows) veya CoreML (macOS) yürütme sağlayıcılarıyla ONNX Runtime | **Henüz değil.** NPU'lar bir NPU yürütme sağlayıcısı gerektirir: Qualcomm (QNN), Intel (OpenVINO) veya AMD XDNA (VitisAI, Ryzen AI). Bu derlemede hiçbiri yok; DirectML yalnızca GPU olan DXGI bağdaştırıcılarıyla kullanılır. Bir derleme veya eklenti böyle bir sağlayıcı getirirse not onun adını verir, ancak ContextIndex böyle bir oturumu yapılandırabilene kadar modeller ona yerleştirilmez. |
+| Yerel sohbet modelleri | llama.cpp (CPU, Vulkan; bir eklentiyle CUDA) | **Mümkün değil:** llama.cpp'nin bu NPU'lar için bir arka ucu yok. |
+| Embedding ve sohbet sunucuları (Ollama, OpenAI uyumlu) | diğer sunucu | Bu bilgisayarın NPU'su değil. |
+
+Bu nedenle seçenek ve model seçimleri saklanır ve dürüstçe gösterilir, ancak bu sürümde hiçbir model NPU'da çalışmaz. Bir NPU'nun kendi
+sınırı (yukarıda) bir çalışma zamanı onu kullanmaya başladığı anda geçerli olur.
+
+## Özellik, model ve proje başına {#scopes}
+
+En özel sınır geçerli olur:
+
+1. **Proje**: bir projenin sayfasında <span class="ci-ui">Kaynak sınırları (bu proje)</span>, o projenin dizinleme çalıştırmalarının GPU ve
+   CPU sınırını belirler. Bir projenin CPU sınırı kendi işçilerini azaltır; tüm çalıştırmaların paylaştığı dizinleme CPU sınırı yine geçerlidir.
+2. **Model**: bir sohbet modelinin (*Yönetim → Yerel yapay zekâ modelleri*) veya bir embedding modelinin (*Yönetim → Embedding modelleri →
+   Donanım*, modelin satırında) <span class="ci-ui">Donanım sınırları</span> düğmesi, bu modelin kullandığı genel ayarları değerleriyle ve
+   <span class="ci-ui">Bu model için özel ayarlar</span> bölümünü gösterir: cihaz başına bir sınır (işlemci, her GPU ve NPU) ve
+   <span class="ci-ui">Bu model için NPU'yu kullan</span> (genel ayarlardaki gibi, açık veya kapalı; yalnızca modelin çalışma zamanı NPU'yu
+   kullanabildiğinde etkindir, aksi hâlde bir not nedenini söyler). Boş bırakılan cihazlar genel değeri korur. Bir modelin kendi ayarları
+   olduğunda düğmede <span class="ci-ui">Donanım sınırları: özel</span> yazar.
+3. **Özellik**: <span class="ci-ui">Özellik başına</span>, embedding'in ve sohbetin GPU ve CPU sınırını belirler. Dizinlemenin, kendi
+   varsayılanı %50 olan ve <span class="ci-ui">Dizinleme varsayılanları</span> altında ayarlanan kendi CPU sınırı vardır; bölüm bunu belirtir.
+4. **Cihaz**: yukarıdaki genel donanım ayarları.
+5. **Sistem varsayılanı**: <span class="ci-ui">GPU sınırı</span> (her GPU ve NPU) ve işlemcinin sınırı.
+
+| Sınır | Varsayılan | Aralık | Neyi sınırlar |
+|---|---|---|---|
+| <span class="ci-ui">GPU sınırı</span> (sistem varsayılanı) | **%80** | %10–100 | Kendi sınırı olmayan her GPU ve NPU. |
+| Cihaz sınırı (GPU veya NPU başına) | boş (GPU sınırı) | %10–100 | Daha özel bir sınırı olmayan, o cihazdaki her özellik ve model. |
+| <span class="ci-ui">İşlemci (CPU)</span> | **%80** | %10–100 | Kendi CPU sınırı olmayan her özellik ve model (bir işlemci iş parçacığı boş kalır). |
+| <span class="ci-ui">Dizinleme CPU sınırı</span> (<span class="ci-ui">Dizinleme varsayılanları</span> altında) | %50 | %10–100 | Dosyaları okuma, analiz etme ve parçalara ayırma, kod analizi, bağlama, çalışma ağaçlarının özetlerini hesaplama ve işlemcide embedding; tüm dizinleme çalıştırmaları birlikte ([Ayarlar](./settings#indexing-defaults)). |
+| <span class="ci-ui">Embedding GPU sınırı</span> / <span class="ci-ui">Embedding CPU sınırı</span> | boş | %10–100 | Dizinleme çalıştırmalarında ve vektör uzayı oluşturmada embedding; işlemcideki embedding işçileri. |
+| <span class="ci-ui">Sohbet GPU sınırı</span> / <span class="ci-ui">Sohbet CPU sınırı</span> | boş | %10–100 | Yerel sohbet modellerinin yanıtları (daha düşük bir sınır yanıtların daha yavaş görünmesine yol açar); üretim iş parçacıkları. |
+| Bir modelin özel ayarları | yok | cihaz başına %10–100 | Yalnızca o model. |
+| Bir projenin sınırları | boş | %10–100 | O projenin dizinleme çalıştırmaları. |
+| <span class="ci-ui">NPU'yu kullan</span> | kapalı | açık / kapalı | Bkz. [yukarısı](#npu). |
+| <span class="ci-ui">Arka plan işini düşük öncelikle çalıştır</span> | açık | açık / kapalı | Bkz. [yukarısı](#meaning). |
+
+## %80'in üzerindeki uyarı {#warning}
+
+Önerilen %80'in üzerindeki her sınıra izin verilir, ancak kırmızıyla gösterilir: <span class="ci-ui">Önerilen %80'in üzerinde</span>, ilgili
+sınırlar ve neden olabilecekleriyle (<span class="ci-ui">ContextIndex bu sınırlarla çalışırken diğer uygulamalar, masaüstü ve bu sayfa
+yavaşlayabilir veya takılabilir.</span>). Bir modelin ve bir projenin ayarları da aynı uyarıyı gösterir. CLI bir `warning:` satırı yazdırır
+ve HTTP API sınırları `warnings` içinde listeler (bkz. [aşağısı](#api)).
+
+## Maliyeti {#cost}
+
+Bir sınır, sınırlanan işi en çok bilgisayarın geri kalanına bıraktığı kadar yavaşlatır: %80'de bir dizinleme çalıştırmasının GPU'daki
+embedding aşaması en çok dörtte bir daha uzun sürer; okuma, analiz, yazma ve bağlama GPU sınırından etkilenmez. Bir dizüstü bilgisayarda
+ölçülmüştür (NVIDIA GeForce RTX 5080 Laptop GPU ve AMD Radeon 890M, 24 işlemci iş parçacığı, Windows): bu belgelerin ve ContextIndex'in
+kaynak kodunun sıfırdan dizinlenmesi (1.412 dosya, 19.097 parça, DirectML üzerinde multilingual-e5-small), GPU kullanımı Görev Yöneticisi'nin
+okuduğu aynı sayaçlardan saniyede bir örneklenerek (embedding yaparken ContextIndex'in RTX 5080 üzerindeki kendi payı):
+
+| GPU sınırı | Ortalama | 90. yüzdelik | En yüksek saniye | %85'in üzerindeki saniyeler | GPU'da embedding | Tüm çalıştırma |
+|---|---|---|---|---|---|---|
+| %80 (varsayılan) | %47–48 | %65–67 | %72–73 | 0 | 55–57 sn | 71 sn (sıcak önbellek) |
+| %100 (sınır yok) | %61–63 | %86–88 | %94–97 | 5–8 | 44–45 sn | 57–68 sn |
+
+Sınırla ContextIndex'in GPU payı hiçbir saniyede %80'e ulaşmadı; sınır olmadan ise GPU %97'ye kadar çalıştı. Embedding aşaması yaklaşık
+dörtte bir daha uzun sürdü, tüm çalıştırma %4–24 daha uzun (diğer aşamalar GPU'yu kullanmaz).
+
+## Her tüketici ve sınırı {#consumers}
+
+| İş | Nerede çalışır | Neyle sınırlanır |
+|---|---|---|
+| Dosyaları okuma, çözme, analiz etme ve parçalara ayırma (ayrıştırma işçileri) | İşlemci | Dizinleme CPU sınırı (işçi sayısı ve yuvalar), proje CPU sınırı, arka plan önceliği |
+| Kod analizi (C# anlamsal modeli, çağrı grafları), bağlama, Git çalışma ağaçlarının özetlerini hesaplama | İşlemci | Dizinleme CPU sınırı, arka plan önceliği |
+| Dizinleme çalıştırmalarında ve vektör uzayı oluşturmada embedding | GPU | Projenin, modelin, Embedding özelliğinin veya cihazın GPU sınırı (her gruptan önce bir duraklama), GPU zamanlama önceliği (Windows) |
+| İşlemcide embedding, token'lara ayırma | İşlemci | Dizinleme CPU sınırı; projenin, modelin, Embedding özelliğinin veya işlemcinin CPU sınırı; arka plan önceliği |
+| Yerel modellerin sohbet yanıtları (llama.cpp) | GPU ve işlemci | Modelin, Sohbet özelliğinin veya cihazın GPU sınırı (her token'dan önce bir duraklama), CPU sınırı (üretim iş parçacıkları) |
+| Arama sorguları, sorgu embedding'leri, web arayüzü, MCP araçları | İşlemci, GPU | Asla sınırlanmaz (etkileşimli); GPU süreleri ContextIndex'in payına sayılır |
+| Model yükleme, ısınma, bir sohbet modelinin öz testi, vektör uzayı örnek denetimi | GPU / işlemci | Sınırlanmaz (birkaç saniye) |
+| Embedding ve sohbet sunucuları (Ollama, OpenAI uyumlu) | Diğer sunucu | ContextIndex'in makinesi değil |
+| PostgreSQL vektör dizini oluşturma | Veritabanı sunucusu | `maintenance_work_mem` ([Dizinleme performansı](./indexing-performance#postgresql-vector-index)) |
+
+## HTTP API, CLI ve denetim {#api}
+
+- `GET /api/v1/admin/monitoring/resources/limits`, her özelliğin geçerli sınırını (nereden geldiğiyle birlikte), sınırı, ölçülen kullanımı,
+  ContextIndex'in payı ve işin beklediği süreyle her cihazı, GPU zamanlama önceliğini, %80'in üzerindeki `warnings` öğelerini, `useNpu`,
+  `npuDetected`, `npuSupport` (model türü başına: `supported`, `reason`, `detail`) ve özel ayarları olan modelleri döndürür. CLI:
+  `contextindex monitoring limits`.
+- Genel ve model başına ayarlar sistem ayarlarıdır: `gpuLimitPercent`, `cpuLimitPercent`, `backgroundPriority`, `useNpu`,
+  `indexingMaxCpuPercent`, `embeddingGpuLimitPercent`, `embeddingCpuLimitPercent`, `chatGpuLimitPercent`, `chatCpuLimitPercent`
+  (`null` = devral), `gpuDeviceLimits` (`{deviceKey, name, percent}` listesi) ve `modelResourceLimits`
+  (`{kind: "embedding"|"chat", model, useNpu, devices: [{deviceKey, name, percent}]}` listesi; işlemcinin anahtarı `cpu`) ile
+  `PUT /api/v1/admin/settings`. CLI: `contextindex settings set --set gpuLimitPercent=70` veya `--file settings.json`.
+- Bir projenin sınırları projenin alanlarıdır: `gpuLimitPercent` ve `cpuLimitPercent` ile `PUT /api/v1/manage/projects/{id}`. CLI:
+  `contextindex projects update <id> --gpu-limit 60 --cpu-limit inherit`.
+- Her değişiklik eski ve yeni değerle denetim günlüğüne yazılır: `settings.updated` (örneğin `GpuLimitPercent: 80 → 95`,
+  `UseNpu: false → true`, `ModelResourceLimits: +chat:local:qwen [cpu=40%, RTX=70%; npu off]`) ve `project.updated`
+  (`GpuLimitPercent: (global) → 60 %`).
+
+Ayarlar MCP araçları olarak sunulmaz (MCP araçları salt okunurdur ve kurulumu değiştirmez).

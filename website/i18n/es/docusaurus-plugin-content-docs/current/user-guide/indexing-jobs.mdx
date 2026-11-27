@@ -313,8 +313,12 @@ terminar (<span class="ci-ui">terminado</span> con una marca de verificación y 
 necesitaba, <span class="ci-ui">fallido</span>, o <span class="ci-ui">detenido</span> cuando la ejecución se canceló o se pausó). Ninguna barra aparece ni
 desaparece mientras la ejecución trabaja, y la tarjeta conserva su tamaño. Las etapas se solapan: los embeddings se calculan mientras todavía se guardan
 archivos. La página de indexación y la página del proyecto muestran las mismas barras sin los trabajadores y las conservan cuando la ejecución termina: la
-página de indexación en <span class="ci-ui">Finalizadas recientemente</span> (la última ejecución de hasta tres proyectos), la página del proyecto y sus
-estadísticas en <span class="ci-ui">Última ejecución</span>, también después de reiniciar el servidor.
+página de indexación en <span class="ci-ui">Finalizadas recientemente</span>, la página del proyecto y sus
+estadísticas en <span class="ci-ui">Última ejecución</span>, también después de reiniciar el servidor. <span class="ci-ui">Finalizadas recientemente</span> está
+plegada hasta que la abre (la página recuerda su elección en este navegador): muestra la última ejecución de cada proyecto que no se está indexando
+ahora como una fila compacta (resultado, proyecto, cuándo terminó, cuánto tardó, archivos, embeddings, errores y <span class="ci-ui">Detalles</span> para la
+página de la ejecución), las cinco más recientes primero y las demás tras <span class="ci-ui">Mostrar más</span>; la flecha al principio de una fila muestra
+las barras de etapas de esa ejecución.
 
 <span class="ci-ui">Pausar</span> detiene una ejecución en curso o en cola después de escribir su trabajo en curso; su estado pasa a ser
 <span class="ci-ui">En pausa</span>. <span class="ci-ui">Reanudar</span> continúa la misma ejecución sin repetir el trabajo terminado. Detalles,

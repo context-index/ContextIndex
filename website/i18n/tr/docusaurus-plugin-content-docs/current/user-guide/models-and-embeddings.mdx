@@ -438,8 +438,8 @@ yerine geçer; CPU ile RTX 5080 karşılaştırması: fp32 1,000000, fp16 0,9999
 seçim vektörleri üreten cihazı korur ve bir geri dönüş (GPU arızalandı, bir sohbet modeli ona ihtiyaç duyuyor, yok)
 <span class="ci-ui">Vektörleri üreten cihaz kullanılamadığında</span> ayarına uyar:
 
-- <span class="ci-ui">Gömmeyi duraklat ve bildir; cihaz geri geldiğinde sürdür</span> (varsayılan): parçalar beklemede kalır, arama
-  çalışmaya devam eder, yöneticiler *Gömme duraklatıldı* bildirimini alır ve cihaz geri geldiğinde bir dizinleme kuyruğa alınır.
+- <span class="ci-ui">Embedding'i duraklat ve bildir; cihaz geri geldiğinde sürdür</span> (varsayılan): parçalar beklemede kalır, arama
+  çalışmaya devam eder, yöneticiler *Embedding duraklatıldı* bildirimini alır ve cihaz geri geldiğinde bir dizinleme kuyruğa alınır.
 - <span class="ci-ui">Mevcut cihazda devam et ve bu vektörleri daha sonra yeniden göm</span>: orada üretilen vektörler kaydedilir ve
   özgün cihaz geri geldiğinde onda yeniden gömülür.
 - <span class="ci-ui">Vektör uzayını değiştir ve her şeyi yeniden göm</span>: profil mevcut cihazın vektör uzayına geçer; önceki
@@ -449,7 +449,7 @@ seçim vektörleri üreten cihazı korur ve bir geri dönüş (GPU arızalandı,
 
 Farklı cihazların vektörleri asla karıştırılmaz. Her profil satırı, vektörlerinin nerede üretildiğini, her cihazın ölçülen tutarlılığını
 ve durumu (duraklatıldı, işaretleniyor, değişiyor) gösterir; "⋯" menüsündeki <span class="ci-ui">… üzerinde yeniden göm</span> bir vektör
-uzayını bilinçli olarak taşır. Dizinleme çalıştırması sayfası <span class="ci-ui">Vektörlerin tutarlı kalması için gömme
+uzayını bilinçli olarak taşır. Dizinleme çalıştırması sayfası <span class="ci-ui">Vektörlerin tutarlı kalması için embedding
 duraklatıldı</span> bilgisini gösterir. API: `PUT /api/v1/admin/embedding-hardware/consistency` (`fallbackPolicy`: `pause`,
 `continue-mark`, `switch-space`; `threshold`: 0,9–0,999999) ve `POST /api/v1/admin/embedding-hardware/profiles/{id}/vector-space`.
 Denetim kaydı: `embedding-hardware.consistency-changed`, `embedding-hardware.vector-fallback`, `embedding-hardware.resumed`,
@@ -692,7 +692,10 @@ yalnızca arama yaptığınızda bağlanılır.</span>
 modeller</span>, izin verici lisans, <span class="ci-ui">En büyük dosya (tahmini)</span> ve <span class="ci-ui">Hassasiyet</span>
 (CPU için int8, fp32, GPU için fp16, 4-bit). İndirme sayısına, beğenilere veya son güncellemeye göre sıralayın. Bir sonuç; lisansı, erişim
 onayı gereksinimini, dilleri, popülerliği, hassasiyete göre ONNX dışa aktarımlarını ve tek satırlık yaklaşık hız tahminini gösterir;
-`tokenizer.json` dosyası olmayan bir depo, listede <span class="ci-ui">tokenizer.json yok</span> olarak işaretlenir.
+`tokenizer.json` dosyası olmayan bir depo, listede <span class="ci-ui">tokenizer.json yok</span> olarak işaretlenir. İlk aramadan önce iletişim kutusu
+önerilen aramalar (multilingual-e5, bge-small, all-MiniLM, gte-small, nomic-embed, snowflake-arctic-embed) ve
+<span class="ci-ui">En çok indirilenleri göster</span> seçeneğini sunar; siz birini seçene kadar hiçbir yere bağlanılmaz. Escape tuşu veya iletişim
+kutusunun dışına bir tıklama onu kapatır (bir indirme başlatılırken veya lisansı kabul edildikten sonra kapatmaz).
 
 <Screenshot
   name="embeddings/hf-search"

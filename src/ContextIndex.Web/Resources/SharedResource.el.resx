@@ -1934,7 +1934,7 @@
   <data name="ModelDescription_multilingual_e5_small_fp16" xml:space="preserve"><value>Το προεπιλεγμένο μοντέλο σε μισή ακρίβεια για εξαγωγή συμπερασμάτων σε GPU (DirectML στα Windows)· τα διανύσματά του σχηματίζουν δικό τους χώρο. Περίπου 252 MB.</value></data>
   <data name="ModelDescription_multilingual_e5_small" xml:space="preserve"><value>Πολύγλωσσο μοντέλο ανάκτησης (περίπου 100 γλώσσες, μεταξύ των οποίων γερμανικά, αγγλικά, γαλλικά, ιταλικά). Κβαντισμένο για εξαγωγή συμπερασμάτων σε CPU· περίπου 135 MB.</value></data>
   <data name="ModelDescription_embeddinggemma_300m" xml:space="preserve"><value>Το πολύγλωσσο μοντέλο ενσωματώσεων της Google (πάνω από 100 γλώσσες) με προτροπές εργασιών· βάρη 4 bit. Περίπου 217 MB.</value></data>
-  <data name="ModelAdvice_embeddinggemma_300m_fp32" xml:space="preserve"><value>Το EmbeddingGemma σε πλήρη ακρίβεια για GPU (DirectML): τα ίδια διανύσματα σε GPU και CPU, περίπου 74 τμήματα/s σε GPU φορητού RTX 5080 (περίπου 10× το μοντέλο 4-bit στην CPU)· στην CPU το μοντέλο 4-bit είναι ταχύτερο. Δικός του χώρος διανυσμάτων. Απαιτεί αποδοχή των όρων χρήσης του Gemma.</value></data>
+  <data name="ModelAdvice_embeddinggemma_300m_fp32" xml:space="preserve"><value>Το EmbeddingGemma σε πλήρη ακρίβεια για GPU (DirectML): τα ίδια διανύσματα σε GPU και CPU, περίπου 74 τμήματα/s σε GPU φορητού RTX 5080 (περίπου 10× το μοντέλο 4-bit στην CPU)· στην CPU το μοντέλο 4-bit είναι ταχύτερο. Δικός του διανυσματικός χώρος. Απαιτεί αποδοχή των όρων χρήσης του Gemma.</value></data>
   <data name="ModelDescription_embeddinggemma_300m_fp32" xml:space="preserve"><value>Το πολύγλωσσο μοντέλο ενσωματώσεων της Google (πάνω από 100 γλώσσες) με προτροπές εργασίας, σε πλήρη ακρίβεια για εξαγωγή συμπερασμάτων σε GPU (DirectML στα Windows)· τα διανύσματά του σχηματίζουν δικό τους χώρο. Περίπου 1,2 GB.</value></data>
   <data name="ModelDescription_qwen3_embedding_0_6b" xml:space="preserve"><value>Το μοντέλο ενσωματώσεων Qwen3 της Alibaba (πάνω από 100 φυσικές γλώσσες και γλώσσες προγραμματισμού) σε πλήρη ακρίβεια (fp32). Περίπου 2,4 GB.</value></data>
   <data name="ModelDescription_bge_m3" xml:space="preserve"><value>Το πολύγλωσσο μοντέλο ανάκτησης της BAAI (πάνω από 100 γλώσσες, είσοδοι έως 8.192 tokens). Δημοσιεύεται μόνο σε πλήρη ακρίβεια: λήψη 2,3 GB.</value></data>
@@ -5887,10 +5887,10 @@
   <data name="EmbHwPolicyDefault" xml:space="preserve"><value>Προεπιλογή: παύση και ειδοποίηση</value></data>
   <data name="EmbHwPolicyPause" xml:space="preserve"><value>Παύση της ενσωμάτωσης και ειδοποίηση· συνέχιση όταν επανέλθει η συσκευή</value></data>
   <data name="EmbHwPolicyMark" xml:space="preserve"><value>Συνέχεια στη διαθέσιμη συσκευή και εκ νέου ενσωμάτωση αυτών των διανυσμάτων αργότερα</value></data>
-  <data name="EmbHwPolicySwitch" xml:space="preserve"><value>Αλλαγή χώρου διανυσμάτων και εκ νέου ενσωμάτωση όλων</value></data>
+  <data name="EmbHwPolicySwitch" xml:space="preserve"><value>Αλλαγή διανυσματικού χώρου και εκ νέου ενσωμάτωση όλων</value></data>
   <data name="EmbHwPolicyPauseHelp" xml:space="preserve"><value>Τίποτα δεν χάνεται: τα τμήματα παραμένουν σε αναμονή, η αναζήτηση συνεχίζει να λειτουργεί και η ενσωμάτωση συνεχίζεται αυτόματα όταν επανέλθει η συσκευή που δημιούργησε τα διανύσματα.</value></data>
   <data name="EmbHwPolicyMarkHelp" xml:space="preserve"><value>Η ευρετηρίαση συνεχίζεται· τα διανύσματα της άλλης συσκευής είναι κατά προσέγγιση μέχρι να ενσωματωθούν ξανά στην αρχική συσκευή όταν επανέλθει.</value></data>
-  <data name="EmbHwPolicySwitchHelp" xml:space="preserve"><value>Το προφίλ μεταφέρεται σε χώρο διανυσμάτων της διαθέσιμης συσκευής και κάθε τμήμα των έργων του ενσωματώνεται ξανά εκεί· τα προηγούμενα διανύσματα διατηρούνται για 30 ημέρες.</value></data>
+  <data name="EmbHwPolicySwitchHelp" xml:space="preserve"><value>Το προφίλ μεταφέρεται σε διανυσματικό χώρο της διαθέσιμης συσκευής και κάθε τμήμα των έργων του ενσωματώνεται ξανά εκεί· τα προηγούμενα διανύσματα διατηρούνται για 30 ημέρες.</value></data>
   <data name="EmbHwThreshold" xml:space="preserve"><value>Όριο συνέπειας (ελάχιστο συνημίτονο)</value></data>
   <data name="EmbHwThresholdDefault" xml:space="preserve"><value>Προεπιλογή: {0}</value></data>
   <data name="EmbHwThresholdHelp" xml:space="preserve"><value>Μεταξύ 0,9 και 0,999999. Τα μοντέλα fp32 και fp16 φτάνουν 0,99999 και άνω μεταξύ CPU και GPU· τα μοντέλα 4-bit και int8 όχι.</value></data>
@@ -5903,7 +5903,7 @@
   <data name="EmbHwSessionsSaved" xml:space="preserve"><value>Αποθηκεύτηκε: τα φορτωμένα μοντέλα φορτώνονται ξανά στην επόμενη κλήση τους.</value></data>
   <data name="EmbHwConsistencySaved" xml:space="preserve"><value>Αποθηκεύτηκε: ισχύει στην επόμενη φόρτωση ενός μοντέλου.</value></data>
   <data name="EmbHwPlacement" xml:space="preserve"><value>Πρόσθετα τοποθέτησης</value></data>
-  <data name="EmbHwPlacementHint" xml:space="preserve"><value>Τα πρόσθετα με τη δυνατότητα embedding-placement μπορούν να εκτελούν το μοντέλο ενός προφίλ σε πολλές GPU ταυτόχρονα. Χωρίς έγκυρη άδεια ή όταν ένα πρόσθετο αποτύχει, χρησιμοποιείται η ενσωματωμένη αυτόματη τοποθέτηση (καταγράφεται). Κάθε GPU πρέπει να παράγει τα διανύσματα του χώρου διανυσμάτων πριν λάβει εργασία.</value></data>
+  <data name="EmbHwPlacementHint" xml:space="preserve"><value>Τα πρόσθετα με τη δυνατότητα embedding-placement μπορούν να εκτελούν το μοντέλο ενός προφίλ σε πολλές GPU ταυτόχρονα. Χωρίς έγκυρη άδεια ή όταν ένα πρόσθετο αποτύχει, χρησιμοποιείται η ενσωματωμένη αυτόματη τοποθέτηση (καταγράφεται). Κάθε GPU πρέπει να παράγει τα διανύσματα του διανυσματικού χώρου πριν λάβει εργασία.</value></data>
   <data name="EmbHwPlacementFor" xml:space="preserve"><value>Τοποθέτηση του {0}</value></data>
   <data name="EmbHwPlacementSaved" xml:space="preserve"><value>Η τοποθέτηση αποθηκεύτηκε: ισχύει στην επόμενη φόρτωση του μοντέλου.</value></data>
   <data name="EmbHwDeviceCpu" xml:space="preserve"><value>CPU</value></data>
@@ -5914,12 +5914,12 @@
   <data name="EmbHwDeviceUnmeasured" xml:space="preserve"><value>{0}: δεν έχει μετρηθεί ακόμη</value></data>
   <data name="EmbHwBatchOne" xml:space="preserve"><value>ένα κείμενο ανά παρτίδα</value></data>
   <data name="EmbHwPaused" xml:space="preserve"><value>Η ενσωμάτωση σε παύση: η {0} θα παρήγαγε διαφορετικά διανύσματα από τη {1}. Συνεχίζεται όταν επανέλθει η {1}.</value></data>
-  <data name="EmbHwSwitching" xml:space="preserve"><value>Ο χώρος διανυσμάτων αλλάζει σε {0}· όλα ενσωματώνονται ξανά.</value></data>
+  <data name="EmbHwSwitching" xml:space="preserve"><value>Ο διανυσματικός χώρος αλλάζει σε {0}· όλα ενσωματώνονται ξανά.</value></data>
   <data name="EmbHwMarking" xml:space="preserve"><value>Ενσωμάτωση στη {0}· {1} διανύσματα θα ενσωματωθούν ξανά στη {2}.</value></data>
   <data name="EmbHwMarkedWaiting" xml:space="preserve"><value>{0} διανύσματα περιμένουν να ενσωματωθούν ξανά στην αρχική συσκευή.</value></data>
   <data name="EmbHwMoveSpace" xml:space="preserve"><value>Εκ νέου ενσωμάτωση στη {0}</value></data>
   <data name="EmbHwMoveSpaceConfirm" xml:space="preserve"><value>Μεταφορά των διανυσμάτων του {0} στη {1}; Κάθε τμήμα των έργων του ενσωματώνεται ξανά εκεί· τα τρέχοντα διανύσματα διατηρούνται για 30 ημέρες.</value></data>
-  <data name="EmbHwMoveSpaceDone" xml:space="preserve"><value>Ο χώρος διανυσμάτων μεταφέρεται στη {0}· οι εκτελέσεις ευρετηρίασης μπήκαν σε αναμονή.</value></data>
+  <data name="EmbHwMoveSpaceDone" xml:space="preserve"><value>Ο διανυσματικός χώρος μεταφέρεται στη {0}· οι εκτελέσεις ευρετηρίασης μπήκαν σε αναμονή.</value></data>
   <data name="EmbHwReasonVectorSpace" xml:space="preserve"><value>Τα διανύσματα αυτού του προφίλ δημιουργήθηκαν σε άλλη συσκευή με διαφορετικά διανύσματα: η αυτόματη επιλογή κρατά εκείνη τη συσκευή. Για μεταφορά, επιλέξτε εκ νέου ενσωμάτωση σε αυτή τη συσκευή από το μενού της γραμμής.</value></data>
   <data name="EmbRunPausedTitle" xml:space="preserve"><value>Η ενσωμάτωση σε παύση για να μείνουν συνεπή τα διανύσματα</value></data>
   <data name="EmbRunPausedText" xml:space="preserve"><value>Τα υπόλοιπα τμήματα παραμένουν σε αναμονή και ενσωματώνονται από νέα εκτέλεση όταν επανέλθει η συσκευή που δημιούργησε τα διανύσματα. Λεπτομέρειες: Διαχείριση › Μοντέλα ενσωματώσεων › Υλικό.</value></data>
@@ -6054,7 +6054,7 @@
   <data name="Svc_ApiKeyScopeExceedsCaller" xml:space="preserve"><value>Ένα κλειδί API δεν μπορεί να δημιουργήσει κλειδί με περισσότερα εύρη από όσα έχει το ίδιο.</value></data>
   <data name="Svc_ApiKeyAdminScopeNeedsAdministrator" xml:space="preserve"><value>Μόνο κλειδιά διαχειριστών μπορούν να έχουν το εύρος admin.</value></data>
   <data name="Svc_ApiKeyAdminScopeAllProjects" xml:space="preserve"><value>Τα κλειδιά με το εύρος admin δεν μπορούν να περιοριστούν σε έργα.</value></data>
-  <data name="Svc_EmbeddingProfileNotFound" xml:space="preserve"><value>Το προφίλ embedding δεν βρέθηκε.</value></data>
+  <data name="Svc_EmbeddingProfileNotFound" xml:space="preserve"><value>Το προφίλ ενσωματώσεων δεν βρέθηκε.</value></data>
   <data name="PluginLicenseFormat2" xml:space="preserve"><value>Μορφή 2 (θέσεις)</value></data>
   <data name="PluginLicenseExpiringSoon" xml:space="preserve"><value>Η άδεια χρήσης λήγει σε {0} ημέρα(ες), στις {1}. Εφαρμόστε εδώ το ανανεωμένο αρχείο άδειας· δεν χρειάζεται επανεγκατάσταση του πρόσθετου.</value></data>
   <data name="PluginLicenseCustomer" xml:space="preserve"><value>Πελάτης</value></data>
@@ -6179,8 +6179,8 @@
   <data name="StageRate" xml:space="preserve"><value>{0}/δ</value></data>
   <data name="QueueReadyGpu" xml:space="preserve"><value>{0, plural, one {# παρτίδα έτοιμη} other {# παρτίδες έτοιμες}} για τη GPU (≈ {1, plural, one {# κείμενο} other {# κείμενα}})</value></data>
   <data name="QueueReadyCpu" xml:space="preserve"><value>{0, plural, one {# παρτίδα έτοιμη} other {# παρτίδες έτοιμες}} για τη CPU (≈ {1, plural, one {# κείμενο} other {# κείμενα}})</value></data>
-  <data name="QueueReadyRemote" xml:space="preserve"><value>{0, plural, one {# παρτίδα έτοιμη} other {# παρτίδες έτοιμες}} για τον διακομιστή embedding (≈ {1, plural, one {# κείμενο} other {# κείμενα}})</value></data>
-  <data name="QueueReady" xml:space="preserve"><value>{0, plural, one {# παρτίδα έτοιμη} other {# παρτίδες έτοιμες}} για το μοντέλο embedding (≈ {1, plural, one {# κείμενο} other {# κείμενα}})</value></data>
+  <data name="QueueReadyRemote" xml:space="preserve"><value>{0, plural, one {# παρτίδα έτοιμη} other {# παρτίδες έτοιμες}} για τον διακομιστή ενσωματώσεων (≈ {1, plural, one {# κείμενο} other {# κείμενα}})</value></data>
+  <data name="QueueReady" xml:space="preserve"><value>{0, plural, one {# παρτίδα έτοιμη} other {# παρτίδες έτοιμες}} για το μοντέλο ενσωματώσεων (≈ {1, plural, one {# κείμενο} other {# κείμενα}})</value></data>
   <data name="EstimatingTimeLeft" xml:space="preserve"><value>εκτίμηση του χρόνου που απομένει…</value></data>
   <data name="ParseWorkerLabel" xml:space="preserve"><value>Εργάτης {0}</value></data>
   <data name="EmbeddingSessionLabel" xml:space="preserve"><value>{0} · συνεδρία {1}</value></data>
@@ -6442,4 +6442,129 @@
   <data name="Svc_SettingsTooManyDeviceLimits" xml:space="preserve"><value>Το πολύ {0} όρια GPU ανά συσκευή.</value></data>
   <data name="Svc_SettingsGpuDeviceKeyInvalid" xml:space="preserve"><value>Το '{0}' δεν είναι έγκυρο κλειδί συσκευής (pci:..., uuid:... ή name:...), ή η συσκευή εμφανίζεται δύο φορές.</value></data>
   <data name="ResLimIndexingCpu" xml:space="preserve"><value>Ευρετηρίαση: όριο CPU {0} (ορίζεται στις Προεπιλογές ευρετηρίασης· η δική του προεπιλογή είναι 50 %).</value></data>
+  <data name="AiHfStartText" xml:space="preserve"><value>Πληκτρολογήστε ένα όνομα μοντέλου παραπάνω ή επικολλήστε έναν σύνδεσμο αποθετηρίου, ή ξεκινήστε με μία από αυτές τις προτάσεις.</value></data>
+  <data name="AiHfStartTitle" xml:space="preserve"><value>Αναζήτηση μοντέλων συνομιλίας στο Hugging Face</value></data>
+  <data name="FinishedRunAt" xml:space="preserve"><value>Ολοκληρώθηκε: {0}</value></data>
+  <data name="FinishedRunsCountHint" xml:space="preserve"><value>{0, plural, one {# ολοκληρωμένη εκτέλεση} other {# ολοκληρωμένες εκτελέσεις}}</value></data>
+  <data name="HfEmbStartText" xml:space="preserve"><value>Πληκτρολογήστε ένα όνομα μοντέλου παραπάνω ή ξεκινήστε με μία από αυτές τις προτάσεις. Τα αποτελέσματα περιλαμβάνουν μόνο μοντέλα με εξαγωγή ONNX που μπορεί να εκτελέσει αυτός ο διακομιστής.</value></data>
+  <data name="HfEmbStartTitle" xml:space="preserve"><value>Αναζήτηση μοντέλων ενσωματώσεων στο Hugging Face</value></data>
+  <data name="HfShowMostDownloaded" xml:space="preserve"><value>Εμφάνιση των μοντέλων με τις περισσότερες λήψεις</value></data>
+  <data name="HfSuggestedSearches" xml:space="preserve"><value>Προτεινόμενες αναζητήσεις</value></data>
+  <data name="HideRunStages" xml:space="preserve"><value>Απόκρυψη των σταδίων για {0}</value></data>
+  <data name="MonGpuDeviceChart" xml:space="preserve"><value>{0}: επεξεργασία και μνήμη με την πάροδο του χρόνου</value></data>
+  <data name="MonGpuHistoryEmpty" xml:space="preserve"><value>Δεν υπάρχουν ακόμη αποθηκευμένα στοιχεία αυτής της συσκευής σε αυτό το διάστημα.</value></data>
+  <data name="MonGpuMoreDevices" xml:space="preserve"><value>Περισσότερες συσκευές ({0})</value></data>
+  <data name="MonGpuNoData" xml:space="preserve"><value>Χωρίς δεδομένα</value></data>
+  <data name="MonGpuSeriesDedicated" xml:space="preserve"><value>Αποκλειστική μνήμη σε χρήση</value></data>
+  <data name="MonGpuSeriesProcessing" xml:space="preserve"><value>Επεξεργασία</value></data>
+  <data name="MonGpuSeriesShared" xml:space="preserve"><value>Κοινόχρηστη μνήμη σε χρήση</value></data>
+  <data name="MonGpuSort" xml:space="preserve"><value>Ταξινόμηση συσκευών</value></data>
+  <data name="MonGpuSortBusiest" xml:space="preserve"><value>Πιο απασχολημένες</value></data>
+  <data name="MonGpuSortMemory" xml:space="preserve"><value>Μνήμη σε χρήση</value></data>
+  <data name="MonGpuSortName" xml:space="preserve"><value>Όνομα</value></data>
+  <data name="NpuDetect" xml:space="preserve"><value>Εντοπισμός NPU</value></data>
+  <data name="NpuForget" xml:space="preserve"><value>Κατάργηση της προετοιμασίας</value></data>
+  <data name="NpuForgetText" xml:space="preserve"><value>Τα μεταγλωττισμένα σχήματα του {0} διαγράφονται και το μοντέλο εκτελείται στη GPU ή στον επεξεργαστή μέχρι να προετοιμαστεί ξανά.</value></data>
+  <data name="NpuForgetTitle" xml:space="preserve"><value>Κατάργηση της προετοιμασίας NPU;</value></data>
+  <data name="NpuHint" xml:space="preserve"><value>Εκτελεί τοπικά μοντέλα ενσωματώσεων στην NPU (μονάδα νευρωνικής επεξεργασίας) αυτού του υπολογιστή, ώστε η GPU και ο επεξεργαστής να μένουν ελεύθεροι. Κάθε μοντέλο προετοιμάζεται μία φορά: μεταγλωττίζεται για τα σταθερά σχήματα εισόδου της NPU και ελέγχεται έναντι του επεξεργαστή.</value></data>
+  <data name="NpuInstall" xml:space="preserve"><value>Εγκατάσταση υποστήριξης NPU για {0}</value></data>
+  <data name="NpuInstallText" xml:space="preserve"><value>Το Windows ML κατεβάζει μέσω του Microsoft Store τον πάροχο εκτέλεσης {0}, πιστοποιημένο από τη Microsoft (μερικές εκατοντάδες MB), και τον εγκαθιστά για αυτόν τον υπολογιστή. Αυτό χρειάζεται σύνδεση στο Διαδίκτυο μία φορά· διαρκεί από δευτερόλεπτα έως λεπτά. Τα μοντέλα ενσωματώσεων συνεχίζουν να εκτελούνται στη GPU ή στον επεξεργαστή μέχρι να προετοιμαστεί ένα μοντέλο για την NPU.</value></data>
+  <data name="NpuInstallTitle" xml:space="preserve"><value>Εγκατάσταση υποστήριξης NPU για {0};</value></data>
+  <data name="NpuInstalled" xml:space="preserve"><value>Η υποστήριξη NPU εγκαταστάθηκε: {0}.</value></data>
+  <data name="NpuModelMeasured" xml:space="preserve"><value>Μέτρηση: {0} του χρόνου υπολογισμού του στην NPU, διανύσματα όπως του επεξεργαστή (συνημίτονο {1})· {2} κείμενα ανά δευτερόλεπτο σε κάθε μήκος εισόδου.</value></data>
+  <data name="NpuModelOff" xml:space="preserve"><value>Η NPU είναι απενεργοποιημένη για αυτό το μοντέλο (Διαχείριση › Ρυθμίσεις › Όρια πόρων).</value></data>
+  <data name="NpuModelReady" xml:space="preserve"><value>Εκτελείται στην NPU</value></data>
+  <data name="NpuModelReason_no-npu" xml:space="preserve"><value>Χωρίς NPU</value></data>
+  <data name="NpuModelReason_no-onnx-npu-provider" xml:space="preserve"><value>Δεν υπάρχει πάροχος εκτέλεσης για αυτή την NPU</value></data>
+  <data name="NpuModelReason_npu-disabled" xml:space="preserve"><value>Απενεργοποιημένη</value></data>
+  <data name="NpuModelReason_npu-model-incompatible" xml:space="preserve"><value>Δεν μπορεί να εκτελεστεί σε NPU</value></data>
+  <data name="NpuModelReason_npu-model-not-prepared" xml:space="preserve"><value>Δεν έχει προετοιμαστεί</value></data>
+  <data name="NpuModelReason_npu-model-preparing" xml:space="preserve"><value>Προετοιμάζεται</value></data>
+  <data name="NpuModelReason_npu-model-unsupported" xml:space="preserve"><value>Δεν εκτελείται σε αυτή την NPU</value></data>
+  <data name="NpuModelReason_npu-plugin-required" xml:space="preserve"><value>Απαιτεί ένα πρόσθετο NPU</value></data>
+  <data name="NpuModelReason_npu-plugin-unlicensed" xml:space="preserve"><value>Το πρόσθετο NPU χρειάζεται άδεια χρήσης</value></data>
+  <data name="NpuModelReason_npu-provider-failed" xml:space="preserve"><value>Η υποστήριξη NPU απέτυχε</value></data>
+  <data name="NpuModelReason_npu-provider-not-installed" xml:space="preserve"><value>Εγκαταστήστε πρώτα την υποστήριξη NPU</value></data>
+  <data name="NpuModelReason_npu-trial-ended" xml:space="preserve"><value>Η δοκιμαστική περίοδος έληξε</value></data>
+  <data name="NpuModelReason_npu-unsupported-os" xml:space="preserve"><value>Όχι σε αυτό το σύστημα</value></data>
+  <data name="NpuModelReason_supported" xml:space="preserve"><value>Εκτελείται στην NPU</value></data>
+  <data name="NpuPluginKeep" xml:space="preserve"><value>Τίποτα δεν αλλάζει: οι ρυθμίσεις σας μένουν ως έχουν και τα μοντέλα συνεχίζουν να εκτελούνται στη GPU ή στον επεξεργαστή.</value></data>
+  <data name="NpuPluginOpen" xml:space="preserve"><value>Άνοιγμα στο κατάστημα προσθέτων</value></data>
+  <data name="NpuPluginShort" xml:space="preserve"><value>Η NPU σας μπορεί να εκτελέσει αυτό το μοντέλο με ένα πρόσθετο NPU. Η επιλογή «Ενεργό» δείχνει πού θα το βρείτε.</value></data>
+  <data name="NpuPluginText" xml:space="preserve"><value>Η NPU σας μπορεί να εκτελέσει αυτό το μοντέλο. Η επιτάχυνση NPU παρέχεται από ένα πρόσθετο.</value></data>
+  <data name="NpuPluginTitle" xml:space="preserve"><value>Επιτάχυνση NPU</value></data>
+  <data name="NpuPluginUnlicensed" xml:space="preserve"><value>Το πρόσθετο είναι εγκατεστημένο, αλλά δεν έχει έγκυρη άδεια χρήσης: προσθέστε την άδεια χρήσης του στο Διαχείριση › Πρόσθετα › Άδειες χρήσης.</value></data>
+  <data name="NpuPrepare" xml:space="preserve"><value>Προετοιμασία για την NPU</value></data>
+  <data name="NpuPrepareAgain" xml:space="preserve"><value>Νέα προετοιμασία</value></data>
+  <data name="NpuPrepareStarted" xml:space="preserve"><value>Το {0} προετοιμάζεται για την NPU. Αυτό διαρκεί λεπτά· το αποτέλεσμα εμφανίζεται εδώ.</value></data>
+  <data name="NpuPreparing" xml:space="preserve"><value>Προετοιμασία για την NPU (σε εξέλιξη εδώ και {0} λεπτά· η μεταγλώττιση κάθε σχήματος εισόδου διαρκεί λεπτά)…</value></data>
+  <data name="NpuProviderState_failed" xml:space="preserve"><value>Απέτυχε</value></data>
+  <data name="NpuProviderState_installed" xml:space="preserve"><value>Εγκατεστημένος</value></data>
+  <data name="NpuProviderState_not-installed" xml:space="preserve"><value>Δεν έχει εγκατασταθεί</value></data>
+  <data name="NpuProviderState_ready" xml:space="preserve"><value>Έτοιμος</value></data>
+  <data name="NpuShort" xml:space="preserve"><value>NPU</value></data>
+  <data name="NpuTitle" xml:space="preserve"><value>NPU</value></data>
+  <data name="NpuTrialDaysLeft" xml:space="preserve"><value>Δοκιμαστική περίοδος: απομένουν {0} ημέρες</value></data>
+  <data name="NpuTrialEnded" xml:space="preserve"><value>Η δοκιμαστική περίοδος έληξε: τα μοντέλα εκτελούνται ξανά στη GPU ή στον επεξεργαστή· οι ρυθμίσεις σας διατηρούνται.</value></data>
+  <data name="NpuTrialOneDayLeft" xml:space="preserve"><value>Δοκιμαστική περίοδος: απομένει 1 ημέρα</value></data>
+  <data name="OpenFinishedRun" xml:space="preserve"><value>Άνοιγμα της εκτέλεσης για {0}</value></data>
+  <data name="PluginCatalogFiltered" xml:space="preserve"><value>Εμφανίζεται το {0}. Εγκαταστήστε το από εδώ και έπειτα επιλέξτε το στα Σημεία επέκτασης.</value></data>
+  <data name="PluginCatalogNotListed" xml:space="preserve"><value>Ο κατάλογος προσθέτων δεν περιλαμβάνει το {0}. Εγκαταστήστε το πακέτο του στην ενότητα «Εγκατάσταση ή ενημέρωση προσθέτου» ή ρωτήστε τον εκδότη του.</value></data>
+  <data name="PluginCatalogOffFor" xml:space="preserve"><value>Ο κατάλογος προσθέτων είναι απενεργοποιημένος: ενεργοποιήστε τον παραπάνω για να βρείτε το {0} ή εγκαταστήστε το πακέτο του στην ενότητα «Εγκατάσταση ή ενημέρωση προσθέτου».</value></data>
+  <data name="PluginCatalogShowAll" xml:space="preserve"><value>Εμφάνιση όλων</value></data>
+  <data name="PluginLicenseState_trial-ended" xml:space="preserve"><value>Η δοκιμαστική περίοδος έληξε</value></data>
+  <data name="PluginTrialEnded" xml:space="preserve"><value>Η δοκιμαστική περίοδος έληξε. Οι ρυθμίσεις του διατηρούνται· λειτουργεί ξανά μόλις προστεθεί η άδεια χρήσης του.</value></data>
+  <data name="ResLimCpuDevice" xml:space="preserve"><value>Επεξεργαστής (CPU)</value></data>
+  <data name="ResLimExplainScope2" xml:space="preserve"><value>Υπερισχύει το πιο συγκεκριμένο όριο: το όριο ενός έργου, έπειτα οι προσαρμοσμένες ρυθμίσεις ενός μοντέλου, έπειτα το όριο της λειτουργίας, έπειτα το γενικό όριο της συσκευής και τέλος η προεπιλογή του συστήματος. Το 100 % σημαίνει χωρίς όριο: η εργασία τελειώνει νωρίτερα, αλλά στο μεταξύ ο υπολογιστής μπορεί να γίνει αργός.</value></data>
+  <data name="ResLimGpuDefaultHint" xml:space="preserve"><value>Για κάθε GPU και NPU χωρίς δικό της όριο παρακάτω. 100 % = χωρίς όριο.</value></data>
+  <data name="ResLimHardware" xml:space="preserve"><value>Γενικές ρυθμίσεις υλικού</value></data>
+  <data name="ResLimHardwareHint" xml:space="preserve"><value>Το όριο κάθε συσκευής: του επεξεργαστή, κάθε GPU και κάθε NPU, 80 % από προεπιλογή. Το δικό όριο μιας λειτουργίας, ενός μοντέλου ή ενός έργου υπερισχύει.</value></data>
+  <data name="ResLimModelButton" xml:space="preserve"><value>Όρια υλικού</value></data>
+  <data name="ResLimModelButtonCustom" xml:space="preserve"><value>Όρια υλικού: προσαρμοσμένα</value></data>
+  <data name="ResLimModelCustom" xml:space="preserve"><value>Προσαρμοσμένες ρυθμίσεις για αυτό το μοντέλο</value></data>
+  <data name="ResLimModelDevices" xml:space="preserve"><value>Όριο ανά συσκευή</value></data>
+  <data name="ResLimModelHint" xml:space="preserve"><value>Από προεπιλογή αυτό το μοντέλο χρησιμοποιεί τις γενικές ρυθμίσεις υλικού (Διαχείριση → Ρυθμίσεις → Όρια πόρων)· οι τιμές τους εμφανίζονται στα κενά πεδία. Οι προσαρμοσμένες ρυθμίσεις ισχύουν μόνο για αυτό το μοντέλο· το όριο ενός έργου εξακολουθεί να υπερισχύει για τις εκτελέσεις ευρετηρίασής του.</value></data>
+  <data name="ResLimModelInheritedValue" xml:space="preserve"><value>Γενικό: {0}</value></data>
+  <data name="ResLimModelNpu" xml:space="preserve"><value>Χρήση της NPU για αυτό το μοντέλο</value></data>
+  <data name="ResLimModelNpuInherit" xml:space="preserve"><value>Όπως στις γενικές ρυθμίσεις ({0})</value></data>
+  <data name="ResLimModelSaved" xml:space="preserve"><value>Τα όρια υλικού αποθηκεύτηκαν.</value></data>
+  <data name="ResLimModelTitle" xml:space="preserve"><value>Όρια υλικού: {0}</value></data>
+  <data name="ResLimNpu" xml:space="preserve"><value>Χρήση της NPU</value></data>
+  <data name="ResLimNpuChat" xml:space="preserve"><value>Μοντέλα συνομιλίας</value></data>
+  <data name="ResLimNpuEmbedding" xml:space="preserve"><value>Μοντέλα ενσωματώσεων</value></data>
+  <data name="ResLimNpuHint" xml:space="preserve"><value>Τα μοντέλα που μπορούν να εκτελεστούν στην NPU τη χρησιμοποιούν από προεπιλογή, ώστε η GPU και ο επεξεργαστής να μένουν ελεύθεροι. Οι προσαρμοσμένες ρυθμίσεις ενός μοντέλου μπορούν να την απενεργοποιήσουν (ή να την ενεργοποιήσουν) για εκείνο το μοντέλο.</value></data>
+  <data name="ResLimNpuNoNpu" xml:space="preserve"><value>Μη διαθέσιμο: αυτός ο υπολογιστής δεν έχει NPU.</value></data>
+  <data name="ResLimNpuReason_no-llama-npu-backend" xml:space="preserve"><value>δεν είναι δυνατό: το llama.cpp, το περιβάλλον εκτέλεσης της συνομιλίας, δεν έχει backend για NPU (εκτελείται στον επεξεργαστή και σε GPU μέσω Vulkan ή CUDA).</value></data>
+  <data name="ResLimNpuReason_no-npu" xml:space="preserve"><value>αυτός ο υπολογιστής δεν έχει NPU.</value></data>
+  <data name="ResLimNpuReason_no-onnx-npu-provider" xml:space="preserve"><value>δεν είναι ακόμη δυνατό: το ONNX Runtime αυτής της έκδοσης δεν έχει πάροχο εκτέλεσης για NPU (QNN, OpenVINO ή VitisAI) και το DirectML φτάνει μόνο σε GPU.</value></data>
+  <data name="ResLimNpuReason_npu-disabled" xml:space="preserve"><value>η υποστήριξη NPU είναι απενεργοποιημένη από τη διαμόρφωση (ContextIndex:Embeddings:Npu:Enabled).</value></data>
+  <data name="ResLimNpuReason_npu-model-incompatible" xml:space="preserve"><value>αυτό το μοντέλο δεν μπορεί να εκτελεστεί σε NPU.</value></data>
+  <data name="ResLimNpuReason_npu-model-not-prepared" xml:space="preserve"><value>δυνατό μόλις το μοντέλο προετοιμαστεί για την NPU (Διαχείριση › Μοντέλα ενσωματώσεων › Υλικό).</value></data>
+  <data name="ResLimNpuReason_npu-model-preparing" xml:space="preserve"><value>το μοντέλο προετοιμάζεται για την NPU.</value></data>
+  <data name="ResLimNpuReason_npu-model-unsupported" xml:space="preserve"><value>αυτό το μοντέλο δεν εκτελείται σε αυτή την NPU.</value></data>
+  <data name="ResLimNpuReason_npu-plugin-required" xml:space="preserve"><value>δυνατό με ένα πρόσθετο NPU.</value></data>
+  <data name="ResLimNpuReason_npu-plugin-unlicensed" xml:space="preserve"><value>δυνατό μόλις το πρόσθετο NPU αποκτήσει έγκυρη άδεια χρήσης.</value></data>
+  <data name="ResLimNpuReason_npu-provider-failed" xml:space="preserve"><value>δεν ήταν δυνατή η φόρτωση του παρόχου εκτέλεσης της NPU (η αιτία εμφανίζεται στο Διαχείριση › Μοντέλα ενσωματώσεων › Υλικό).</value></data>
+  <data name="ResLimNpuReason_npu-provider-not-installed" xml:space="preserve"><value>δυνατό αφού εγκατασταθεί η υποστήριξη NPU για αυτή την NPU (Διαχείριση › Μοντέλα ενσωματώσεων › Υλικό).</value></data>
+  <data name="ResLimNpuReason_npu-trial-ended" xml:space="preserve"><value>Η δοκιμαστική περίοδος έληξε: τα μοντέλα εκτελούνται ξανά στη GPU ή στον επεξεργαστή.</value></data>
+  <data name="ResLimNpuReason_npu-unsupported-os" xml:space="preserve"><value>δεν είναι δυνατό σε αυτό το σύστημα: οι πάροχοι εκτέλεσης NPU απαιτούν Windows 11 24H2 ή νεότερα, Mac με Apple Silicon ή Linux με βιβλιοθήκη παρόχου.</value></data>
+  <data name="ResLimNpuReason_onnx-npu-provider-not-used" xml:space="preserve"><value>δεν είναι ακόμη δυνατό: το ContextIndex δεν τοποθετεί ακόμη μοντέλα ενσωματώσεων στον πάροχο εκτέλεσης NPU αυτής της έκδοσης.</value></data>
+  <data name="ResLimNpuReason_remote" xml:space="preserve"><value>το μοντέλο εκτελείται σε διακομιστή, όχι σε αυτόν τον υπολογιστή.</value></data>
+  <data name="ResLimNpuReason_supported" xml:space="preserve"><value>μπορεί να χρησιμοποιήσει την NPU.</value></data>
+  <data name="ResLimNpuUnavailableFor" xml:space="preserve"><value>Μη διαθέσιμο για αυτό το μοντέλο: {0}</value></data>
+  <data name="ResLimOff" xml:space="preserve"><value>ανενεργό</value></data>
+  <data name="ResLimOn" xml:space="preserve"><value>ενεργό</value></data>
+  <data name="ResLimProjectGpuHint2" xml:space="preserve"><value>Ενσωμάτωση στις εκτελέσεις αυτού του έργου, σε κάθε συσκευή· υπερισχύει των γενικών ορίων, των ορίων λειτουργίας και των ορίων μοντέλου.</value></data>
+  <data name="ResLimThreads" xml:space="preserve"><value>{0, plural, one {# νήμα} other {# νήματα}}</value></data>
+  <data name="ResourceIndicatorNpu" xml:space="preserve"><value>NPU {0}.</value></data>
+  <data name="ShowFewerFinishedRuns" xml:space="preserve"><value>Εμφάνιση λιγότερων</value></data>
+  <data name="ShowMoreFinishedRuns" xml:space="preserve"><value>Εμφάνιση {0} ακόμη</value></data>
+  <data name="ShowRunStages" xml:space="preserve"><value>Εμφάνιση των σταδίων για {0}</value></data>
+  <data name="Svc_NpuAdminOnly" xml:space="preserve"><value>Μόνο οι διαχειριστές μπορούν να εγκαθιστούν παρόχους εκτέλεσης NPU και να προετοιμάζουν μοντέλα για την NPU.</value></data>
+  <data name="Svc_NpuCannotPrepare" xml:space="preserve"><value>Το '{0}' δεν μπορεί να προετοιμαστεί για την NPU τώρα: {1}</value></data>
+  <data name="Svc_NpuModelNotInstalled" xml:space="preserve"><value>Το μοντέλο ενσωματώσεων '{0}' δεν είναι εγκατεστημένο.</value></data>
+  <data name="Svc_NpuProviderInstallFailed" xml:space="preserve"><value>Δεν ήταν δυνατή η εγκατάσταση της υποστήριξης NPU για {0}: {1}</value></data>
+  <data name="Svc_NpuProviderUnknown" xml:space="preserve"><value>Ο κατάλογος Windows ML δεν προσφέρει πάροχο εκτέλεσης NPU '{0}' για αυτόν τον υπολογιστή.</value></data>
+  <data name="Svc_SettingsModelLimitInvalid" xml:space="preserve"><value>Το '{0}' δεν είναι έγκυρη ρύθμιση μοντέλου (είδος embedding για μοντέλο ενσωματώσεων ή chat, ένα id μοντέλου, κλειδιά συσκευών cpu, pci:..., uuid:... ή name:... από μία φορά το καθένα) ή το μοντέλο εμφανίζεται δύο φορές.</value></data>
+  <data name="Svc_SettingsTooManyModelLimits" xml:space="preserve"><value>Το πολύ {0} μοντέλα με προσαρμοσμένες ρυθμίσεις υλικού.</value></data>
 </root>

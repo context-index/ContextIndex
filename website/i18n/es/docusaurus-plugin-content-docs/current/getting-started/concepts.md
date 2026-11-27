@@ -194,7 +194,7 @@ archivo de bloqueo por proyecto garantiza que solo uno de ellos indexe un proyec
 |---|---|
 | <span class="ci-ui">Administrador</span> | Acceso completo, incluidos usuarios, configuración y todos los proyectos. |
 | <span class="ci-ui">Mantenedor</span> | Administra los proyectos con una concesión de administración; lee los proyectos concedidos. |
-| <span class="ci-ui">Lector</span> | Lee los proyectos concedidos; solo administra un proyecto mediante una concesión de administración a uno de sus grupos del proveedor de identidad. |
+| <span class="ci-ui">Lector</span> | Lee los proyectos concedidos y nunca administra ninguno: el rol limita cada concesión, también las concesiones de administración a sus grupos del proveedor de identidad. |
 
 **Permiso de proyecto** (concesión). Acceso de lectura o administración a un proyecto (o `*` para todos los proyectos) para un usuario, un rol o un grupo del
 proveedor de identidad.
@@ -205,7 +205,7 @@ proveedor de identidad.
 
 ## IA {#ai}
 
-**MCP (Model Context Protocol).** La interfaz estándar que utilizan los agentes de programación para llamar a herramientas. ContextIndex ofrece 16 herramientas de solo lectura,
+**MCP (Model Context Protocol).** La interfaz estándar que utilizan los agentes de programación para llamar a herramientas. ContextIndex ofrece 15 herramientas de solo lectura,
 localmente mediante **stdio** (`contextindex mcp`, iniciado por el agente) y de forma remota mediante **Streamable HTTP** en `/mcp` (clave de API u OAuth).
 
 **Chat de IA.** Opcional, desactivado de forma predeterminada. Un modelo de lenguaje local responde a las preguntas sobre sus proyectos a partir de la evidencia que

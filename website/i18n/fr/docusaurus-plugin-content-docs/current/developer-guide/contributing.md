@@ -417,16 +417,24 @@ Contenu de chaque archive (décision du propriétaire : des embeddings sur GPU 
 
 | Archive | ONNX Runtime | Embeddings sur GPU |
 |---|---|---|
-| `win-x64` (et `win-arm64` lorsqu'elle est compilée) | Version DirectML, 1.24.4 (`-p:ContextIndexDirectML=true`) | DirectML sur tout GPU DirectX 12. Windows 11 fournit une version suffisamment récente de `DirectML.dll` ; sous Windows 10 (et les anciennes versions de Windows 11), le redistribuable de Microsoft peut être installé depuis l'onglet Matériel. |
+| `win-x64` (et `win-arm64` lorsqu'elle est compilée) | Version DirectML, 1.24.4 (`-p:ContextIndexDirectML=true`, également la valeur par défaut de toute compilation sous Windows) | DirectML sur tout GPU DirectX 12. Windows 11 fournit une version suffisamment récente de `DirectML.dll` ; sous Windows 10 (et les anciennes versions de Windows 11), le redistribuable de Microsoft peut être installé depuis l'onglet Matériel. |
 | `osx-arm64` | Paquet CPU, 1.32 (il contient le fournisseur d'exécution CoreML) | CoreML (*GPU Apple / Neural Engine*), uniquement lorsqu'un administrateur le choisit ; **pas encore vérifié sur du matériel réel**, tout échec entraîne un repli sur le CPU. |
 | `linux-x64`, `linux-arm64`, l'image de conteneur | Paquet CPU, 1.32 | Aucun : CUDA nécessiterait l'installation de CUDA 12 et cuDNN 9 par l'utilisateur, ainsi que des paquets GPU de plusieurs centaines de Mo. |
 | Paquets de l'outil .NET CLI | Paquet CPU, 1.32 | Aucun (paquets indépendants du RID). |
 
 `scripts/release/onnx-flavor.sh <rid>` détermine la version (`directml` pour `win-*`, `cpu` sinon) ; `build-artifact.sh` transmet
-`-p:ContextIndexDirectML=true` pour `directml`, puis exécute `scripts/release/check-onnx-runtime.sh`, qui fait échouer la compilation lorsque `web/` ou
+`-p:ContextIndexDirectML=true` pour `directml` et `-p:ContextIndexDirectML=false` pour `cpu` (toujours explicitement : la valeur par défaut de la compilation
+suit la machine de compilation, et non l'identifiant de runtime de l'archive), puis exécute `scripts/release/check-onnx-runtime.sh`, qui fait échouer la compilation lorsque `web/` ou
 `cli/` contient l'autre version de `onnxruntime.dll` ou lorsqu'un fichier `DirectML*.dll` fait partie de l'archive. `CONTEXTINDEX_DIRECTML` dans
 l'environnement de `build-artifact.sh` : `auto` (valeur par défaut, définie par `release.yml`), `true` (même effet) ou `false` (la version CPU également pour `win-*`,
 par exemple pour une archive locale de développeur). `scripts/release/self-test.sh` couvre les deux scripts.
+
+**Les compilations depuis les sources suivent la même répartition** (`Directory.Build.props`) : une compilation sous Windows (`dotnet build`, `dotnet run`, `dotnet test`,
+Aspire, Visual Studio) et une compilation pour un identifiant de runtime `win-*` utilisent la version DirectML ; Linux, macOS et les compilations pour leurs identifiants
+de runtime utilisent la version CPU. Le CPU fonctionne toujours avec la version DirectML : une machine Windows sans GPU utilisable calcule donc les embeddings sur le CPU
+comme auparavant. `-p:ContextIndexDirectML=false` fait passer une compilation Windows à la version CPU ; une compilation pour Linux ou macOS réalisée sous Windows en a
+aussi besoin (les bibliothèques sont restaurées sans l'identifiant de runtime ; une telle compilation s'arrête avec cette indication au lieu de produire une archive sans
+ONNX Runtime natif). Le code se compile avec les deux versions d'ONNX Runtime (1.24.4 et 1.32).
 
 **`DirectML.dll` n'est jamais fourni.** Le redistribuable (`Microsoft.AI.DirectML`, 18,5 Mo par architecture) n'est pas sous licence MIT
 (`THIRD-PARTY-NOTICES.md` dans le dépôt) ; il est référencé avec `ExcludeAssets="all"` uniquement pour que NuGet ne le copie pas.
@@ -468,20 +476,20 @@ Mesures effectuées sur un ordinateur portable (Ryzen AI 9 HX 370, RTX 5080 Lapt
 | Modèle fp16 sur la Radeon 890M | – | le GPU se réinitialise (`887A0006`) ; **désactivé** : les modèles en demi-précision ne sont jamais affectés à un GPU intégré utilisé via DirectML |
 
 Les contraintes restantes : ONNX Runtime 1.24.4 est la dernière version DirectML, Windows reste donc sur cette version tandis que les autres plateformes passent aux suivantes (la CI exécute
-les tests sur la version CPU et compile la version DirectML sous Windows) ; et CoreML n'a pas été testé (proposé comme un seul périphérique, jamais choisi
+les tests Windows sur la version DirectML et y compile la version CPU seule) ; et CoreML n'a pas été testé (proposé comme un seul périphérique, jamais choisi
 automatiquement, marqué `coreml-unverified` dans l'interface et l'API, avec repli sur le CPU à chaque échec).
 
-**Vérification locale de la version DirectML** (Windows ; la CI se contente de la compiler) :
+**Vérification locale de la version DirectML** (Windows, où c'est la version par défaut) :
 
 ```bash
-dotnet build ContextIndex.sln -c Release -p:ContextIndexDirectML=true        # 0 warnings expected
+dotnet build ContextIndex.sln -c Release                                          # the DirectML build on Windows; 0 warnings expected
 export CONTEXTINDEX_TEST_MODEL_DIR="$LOCALAPPDATA/ContextIndex/models/multilingual-e5-small"
 export CONTEXTINDEX_TEST_FP16_MODEL_DIR="$LOCALAPPDATA/ContextIndex/models/multilingual-e5-small-fp16"
 dotnet test --project tests/ContextIndex.IntegrationTests -c Release --no-build      # GPU equivalence and fallback tests run on a real GPU
 CONTEXTINDEX_TEST_DIRECTML_REDIST=1 dotnet test --project tests/ContextIndex.IntegrationTests -c Release --no-build \
   -- --filter-class "*DirectMlRedistributableHardwareTests"                         # alone: the redistributable from the NuGet cache
 CONTEXTINDEX_DIRECTML=auto scripts/release/build-artifact.sh dev win-x64 dist     # the archive as released (checks onnxruntime.dll)
-dotnet build ContextIndex.sln -c Release                                          # back to the CPU build before other tests
+dotnet build ContextIndex.sln -c Release -p:ContextIndexDirectML=false       # the CPU-only build (what Linux and macOS get), 0 warnings
 ```
 
 Autres solutions examinées : le fournisseur d'exécution du plugin WebGPU (en préversion ; sur la machine utilisée pour les mesures, il a arrêté le processus pendant la création d'une session
