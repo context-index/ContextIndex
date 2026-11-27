@@ -66,6 +66,10 @@ public sealed class LocalLicenseAccountProvider(ContextIndexDbContext db) : ILic
 
     public async Task<LicenseAccountMatch> MatchCustomerAsync(string email, PluginLicenseOptions options, CancellationToken cancellationToken)
     {
+        // A free Personal licence issued without an account carries a placeholder e-mail (contract of the ContextIndex Cloud): it belongs to the
+        // installation itself, which proves it with its hardware-bound seat certificate.
+        if (LicenseEditions.IsAnonymousPersonalEmail(email))
+            return new(true, "this installation", "A free Personal licence issued to this installation without an account (confirmed by this installation's seat).");
         var normalized = email.Trim().ToUpperInvariant();
         if (options.EmailRule == LicenseEmailRules.SpecificUser)
         {

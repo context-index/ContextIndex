@@ -100,6 +100,19 @@
             {
                 <div><dt>@L["PluginLicenseEdition"]</dt><dd>@edition</dd></div>
             }
+            @if (details.NonCommercial is { } nonCommercial)
+            {
+                <div data-testid="plugin-license-non-commercial" data-ui-id="admin.plugins.assemblies.card.license.non-commercial">
+                    <dt>@L["PluginLicenseNonCommercial"]</dt>
+                    <dd class="ci-small ci-break">@L["PluginLicenseNonCommercialText", Ui.Date(nonCommercial.ConfirmedAt), nonCommercial.TermsVersion, Ui.Date(nonCommercial.ReconfirmAfter)]</dd>
+                </div>
+            }
+            @if (details.UserSeats is { } userSeats)
+            {
+                <div data-testid="plugin-license-user-seats" data-ui-id="admin.plugins.assemblies.card.license.user-seats">
+                    <dt>@L["PluginLicenseUserSeats"]</dt><dd>@userSeats</dd>
+                </div>
+            }
             @if (details.PluginIds.Count > 1)
             {
                 <div><dt>@L["PluginLicenseBundle"]</dt><dd><span class="ci-cluster">@foreach (var id in details.PluginIds) { <Badge Mono="true">@id</Badge> }</span></dd></div>
@@ -108,6 +121,12 @@
                 <dd class="ci-mono ci-xs ci-break">@License.LicenseId@(details.PreviousLicenseId is { } previous ? " ← " + previous : "") · @details.SubscriptionId</dd>
             </div>
         </dl>
+        @if (details.AutoRenewed)
+        {
+            <Callout Tone="Tone.Info" Dense="true" Icon="@Icons.Globe" data-testid="plugin-license-auto-renewal" data-ui-id="admin.plugins.assemblies.card.license.auto-renewal">
+                @L[details.NonCommercial is null ? "PluginLicenseAutoRenewal" : "PluginLicenseAutoRenewalFree", License.ExpiresAt is { } until ? Ui.Date(until) : "–"]
+            </Callout>
+        }
     }
     @if (License?.Installed == true)
     {

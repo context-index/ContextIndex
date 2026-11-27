@@ -70,8 +70,24 @@ public sealed record LicensePayload
     /// installation must also allow it (<c>ContextIndex:Plugins:Licensing:AllowOfflineActivation</c>). Null or false: online activation only.
     /// </summary>
     public bool? OfflineActivation { get; init; }
+    /// <summary>
+    /// Format 2: the number of named user seats (plugins licensed per device and per user, <c>licensing = device+users</c>; one active
+    /// session per seat user). Null = no user seats. Added 2026-11 (N04); older hosts and plugins ignore the member and still verify the licence.
+    /// </summary>
+    public int? UserSeats { get; init; }
+    /// <summary>
+    /// Format 2: the free Personal licence's non-commercial confirmation (free for individuals with non-commercial use only; it does not
+    /// cover commercial use). The user confirmed it at <see cref="LicenseNonCommercial.ConfirmedAt"/> for the licence terms
+    /// <see cref="LicenseNonCommercial.TermsVersion"/> and is asked again after <see cref="LicenseNonCommercial.ReconfirmAfter"/> (yearly).
+    /// Null = not restricted to non-commercial use. Added 2026-11 (N04); ignored by older hosts and plugins.
+    /// </summary>
+    public LicenseNonCommercial? NonCommercial { get; init; }
 
     [JsonIgnore] public bool IsFormat2 => FormatVersion >= 2;
+    /// <summary>The free Personal edition (<see cref="LicenseEditions.Personal"/>).</summary>
+    [JsonIgnore] public bool IsPersonal => string.Equals(Edition, LicenseEditions.Personal, StringComparison.OrdinalIgnoreCase);
+    /// <summary>The licence may be used for non-commercial purposes only (<see cref="NonCommercial"/>).</summary>
+    [JsonIgnore] public bool IsNonCommercial => NonCommercial is not null;
     /// <summary>A trial licence (<see cref="Trial"/>).</summary>
     [JsonIgnore] public bool IsTrial => Trial == true;
     /// <summary>The plugins this license covers (format 1: <see cref="PluginId"/> only).</summary>
@@ -91,16 +107,54 @@ public sealed record LicenseCustomer(string Email, string? Name = null, string? 
     [JsonIgnore] public string DisplayName => !string.IsNullOrWhiteSpace(Organization) ? Organization! : !string.IsNullOrWhiteSpace(Name) ? Name! : Email;
 }
 
-/// <summary>Seat kinds: one seat per installation (all servers sharing one management database), or one seat per server.</summary>
+/// <summary>
+/// Seat kinds: one seat per installation (all servers sharing one management database), one seat per server, one seat per worker
+/// (a server that runs indexing or embedding work for the installation: bound like a server seat), or a user seat (a device seat whose
+/// paid feature is used by named seat users; <see cref="LicensePayload.UserSeats"/>, one active session per seat user).
+/// </summary>
 public static class LicenseSeatKinds
 {
     /// <summary>A seat is consumed by an installation (instance id); every server of the installation shares it.</summary>
     public const string Installation = "installation";
     /// <summary>A seat is consumed by one server of an installation (instance id and host fingerprint).</summary>
     public const string Server = "server";
+    /// <summary>A seat is consumed by one worker server (instance id and host fingerprint, like <see cref="Server"/>).</summary>
+    public const string Worker = "worker";
+    /// <summary>A device seat of the installation whose paid feature is used by named seat users (activated like <see cref="Installation"/>).</summary>
+    public const string User = "user";
 
-    public static bool IsValid(string? kind) => kind is Installation or Server;
+    public static bool IsValid(string? kind) => kind is Installation or Server or Worker or User;
+
+    /// <summary>Seats bound to one server (host fingerprint): <see cref="Server"/> and <see cref="Worker"/>.</summary>
+    public static bool IsPerServer(string? kind) => kind is Server or Worker;
 }
+
+/// <summary>The editions of the licences of the ContextIndex cloud (<see cref="LicensePayload.Edition"/>; other publishers may name their own).</summary>
+public static class LicenseEditions
+{
+    /// <summary>Free, for individuals with non-commercial use only (<see cref="LicensePayload.NonCommercial"/>); renewed automatically while online.</summary>
+    public const string Personal = "Personal";
+    /// <summary>One person using the plugin commercially (one seat).</summary>
+    public const string Professional = "Professional";
+    /// <summary>Companies: device seats as a quantity, optional user seats.</summary>
+    public const string Business = "Business";
+    /// <summary>A time-limited trial (<see cref="LicensePayload.Trial"/>).</summary>
+    public const string Trial = "Trial";
+
+    /// <summary>The placeholder customer domain of a free Personal licence issued without an account (confirmed by the installation itself).</summary>
+    public const string AnonymousPersonalDomain = "personal.contextindex.invalid";
+
+    /// <summary>True for the placeholder e-mail <c>installation-&lt;id&gt;@personal.contextindex.invalid</c> of an anonymous Personal licence.</summary>
+    public static bool IsAnonymousPersonalEmail(string? email) =>
+        email is { Length: > 0 } e && e.StartsWith("installation-", StringComparison.OrdinalIgnoreCase)
+                                   && e.EndsWith("@" + AnonymousPersonalDomain, StringComparison.OrdinalIgnoreCase);
+}
+
+/// <summary>The non-commercial confirmation of a free Personal licence.</summary>
+/// <param name="ConfirmedAt">When the user confirmed the non-commercial use.</param>
+/// <param name="TermsVersion">The version of the licence terms shown with the confirmation.</param>
+/// <param name="ReconfirmAfter">After this time the confirmation must be repeated (yearly).</param>
+public sealed record LicenseNonCommercial(DateTimeOffset ConfirmedAt, string TermsVersion, DateTimeOffset ReconfirmAfter);
 
 /// <summary>The seats of a format-2 license.</summary>
 public sealed record LicenseSeats
@@ -501,7 +555,7 @@ public sealed class LicenseVerifier
         {
             return payload.Customer is null && payload.PluginIds is null && payload.Seats is null && payload.SubscriptionId is null && payload.PreviousLicenseId is null
                    && payload.Edition is null && payload.PublisherKeyFingerprint is null && payload.ServiceUrl is null && payload.Hardware is null
-                   && payload.OfflineActivation is null
+                   && payload.OfflineActivation is null && payload.UserSeats is null && payload.NonCommercial is null
                 ? null
                 : "Format-2 fields need formatVersion 2.";
         }
@@ -528,7 +582,12 @@ public sealed class LicenseVerifier
         if (payload.Hardware?.Validate() is { } hardwareProblem) return hardwareProblem;
         if (payload.Seats is not { } seats) return "seats are required.";
         if (seats.Count is < 1 or > 10000) return "seats.count must be between 1 and 10000.";
-        if (!LicenseSeatKinds.IsValid(seats.Kind)) return "seats.kind must be 'installation' or 'server'.";
+        if (!LicenseSeatKinds.IsValid(seats.Kind)) return "seats.kind must be 'installation', 'server', 'worker' or 'user'.";
+        if (payload.UserSeats is < 1 or > 100_000) return "userSeats must be between 1 and 100000 when present.";
+        if (payload.NonCommercial is { } nonCommercial
+            && (nonCommercial.TermsVersion is not { Length: >= 1 and <= 40 } || LicenseText.HasControl(nonCommercial.TermsVersion)
+                || nonCommercial.ConfirmedAt == default || nonCommercial.ReconfirmAfter <= nonCommercial.ConfirmedAt))
+            return "nonCommercial needs confirmedAt, a termsVersion of 1-40 characters and reconfirmAfter after confirmedAt.";
         if (seats.Assigned.Select(s => s.Seat).Distinct().Count() > seats.Count) return "More seats are assigned than the license grants.";
         // A seat number may be listed once per machine of the same installation (installation seats on a cluster), never for two installations.
         if (seats.Assigned.GroupBy(s => s.Seat).Any(g => g.Select(s => s.InstanceId?.ToLowerInvariant()).Distinct().Count() > 1 || g.Count(s => s.Machine is null) > 1))
@@ -544,7 +603,7 @@ public sealed class LicenseVerifier
             if (seat.Machine is not null && seat.InstanceId is null) return $"Seat {seat.Seat}: a machine binding needs an instanceId.";
         }
         var bound = seats.Assigned.Where(s => s.InstanceId is not null).ToList();
-        if (seats.Kind == LicenseSeatKinds.Installation
+        if (!LicenseSeatKinds.IsPerServer(seats.Kind)
             && bound.GroupBy(s => s.InstanceId!.ToLowerInvariant()).Any(g => g.Select(s => s.Seat).Distinct().Count() > 1))
             return "An installation holds at most one seat of an installation license.";
         if (seats.Revoked.Count > 1000 || seats.Revoked.Any(r => r is not { Length: >= 1 and <= 100 })) return "seats.revoked: at most 1000 certificate ids.";

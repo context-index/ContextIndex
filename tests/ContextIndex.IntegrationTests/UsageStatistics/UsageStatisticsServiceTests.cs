@@ -356,6 +356,35 @@ public sealed class UsageStatisticsServiceTests
     }
 
     [Fact]
+    public async Task When_connectivity_returns_the_pending_statistics_are_sent_at_once_only_if_enabled()
+    {
+        var (env, service, receiver, clock) = await CreateAsync();
+        await using var _ = env;
+        // Offline: the scheduled send failed and backs off (the next attempt would be hours away).
+        clock.Set(Hour10.AddHours(2).AddMinutes(10));
+        receiver.ReportFailures.Enqueue(HttpStatusCode.ServiceUnavailable);
+        var failed = await service.SendAsync(manual: false, "system", null, CancellationToken.None);
+        Assert.Equal(2, failed.PendingBuckets);
+        Assert.True(failed.NextAttemptAt > clock.GetUtcNow());
+
+        // A free-licence renewal reached the ContextIndex Cloud: the pending buckets go now, before the back-off ends; the send is audited.
+        Assert.Equal(UsageSendResults.Sent, await service.SendOnReconnectAsync("after 3 failed call(s)", CancellationToken.None));
+        Assert.Equal(0, (await service.GetStatusAsync(CancellationToken.None)).PendingBuckets);
+        Assert.Contains(await env.WithScopeAsync(sp => sp.GetRequiredService<ContextIndexDbContext>().AuditEvents.AsNoTracking()
+            .Where(a => a.Action == "usage-statistics.sent").Select(a => a.Details).ToListAsync()), d => d!.Contains("channel: reconnect: after 3 failed call(s)", StringComparison.Ordinal));
+        // Right after a successful send nothing more is attempted.
+        var reports = receiver.Reports;
+        Assert.Null(await service.SendOnReconnectAsync("again", CancellationToken.None));
+        Assert.Equal(reports, receiver.Reports);
+
+        // Turned off by the user: nothing is sent on a reconnect.
+        await service.SetEnabledAsync(false, "admin", null, CancellationToken.None);
+        clock.Set(clock.GetUtcNow().AddDays(2));
+        Assert.Null(await service.SendOnReconnectAsync("after a month offline", CancellationToken.None));
+        Assert.Equal(reports, receiver.Reports);
+    }
+
+    [Fact]
     public async Task Disabling_stops_collecting_and_sending_at_once()
     {
         var (env, service, receiver, clock) = await CreateAsync();

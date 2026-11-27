@@ -1,0 +1,240 @@
+using System.Text.Json;
+using System.Text.Json.Serialization;
+
+namespace ContextIndex.Infrastructure.Cloud;
+
+/// <summary>
+/// The wire format of the ContextIndex Cloud client contract (docs/CLIENT-CONTRACT.md of the cloud repository): JSON with camelCase
+/// members, problem details (RFC 9457) with a machine-readable <c>code</c>, and the RFC 8628 device authorization with snake_case members.
+/// Unknown members are ignored, so the cloud can add fields without breaking this client.
+/// </summary>
+public static class CloudProtocol
+{
+    /// <summary>The <c>ContextIndex-Version</c> header (the exact host version) of version-bound calls (catalog, downloads).</summary>
+    public const string VersionHeader = "ContextIndex-Version";
+    public const string ClientId = "contextindex";
+    /// <summary>The scopes asked for when linking (all of the contract's scopes).</summary>
+    public const string Scopes = "licenses trials downloads purchases";
+    public const string DeviceGrantType = "urn:ietf:params:oauth:grant-type:device_code";
+    public const int MaxAnswerBytes = 2 * 1024 * 1024;
+    public const string CatalogId = "contextindex.plugin-catalog";
+    public const string CatalogFormat = "contextindex-plugin-catalog";
+    /// <summary>The kind of the licence-terms document (<c>GET /api/v1/documents</c>) linked from the non-commercial confirmation.</summary>
+    public const string LicenseTermsKind = "licence-terms";
+
+    public static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web)
+    {
+        DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull,
+        NumberHandling = JsonNumberHandling.AllowReadingFromString,
+    };
+}
+
+/// <summary>Problem codes of the contract the client reacts to.</summary>
+public static class CloudErrors
+{
+    public const string AccountRequired = "account-required";
+    public const string SalesClosed = "sales-closed";
+    public const string TrialsClosed = "trials-closed";
+    public const string TrialUnavailable = "trial-unavailable";
+    public const string TrialAlreadyUsed = "trial-already-used";
+    public const string TrialRefused = "trial-refused";
+    public const string TrialRateLimited = "trial-rate-limited";
+    public const string PaymentMethodRequired = "payment-method-required";
+    public const string EmailDomainBlocked = "email-domain-blocked";
+    public const string HardwareInvalid = "hardware-invalid";
+    public const string NonCommercialConfirmationRequired = "non-commercial-confirmation-required";
+    public const string TermsOutdated = "terms-outdated";
+    public const string FreeLicenseOwned = "free-license-owned";
+    public const string PluginBecamePaid = "plugin-became-paid";
+    public const string HostVersionRequired = "host-version-required";
+    public const string InsufficientScope = "insufficient-scope";
+    public const string Unauthorized = "unauthorized";
+    public const string NotFound = "not-found";
+    public const string RateLimited = "rate-limited";
+}
+
+/// <summary><c>GET /api/v1/status</c>: the cloud's remote release switch and modes.</summary>
+public sealed record CloudStatus
+{
+    public bool SalesOpen { get; init; }
+    public bool TrialsOpen { get; init; }
+    public bool SignupOpen { get; init; }
+    /// <summary><c>accounts</c> (passwordless accounts, device flow; the default) or <c>none</c>.</summary>
+    public string? AccountMode { get; init; }
+    public string? CatalogSource { get; init; }
+    public string? LicenseProtocol { get; init; }
+    public bool DeviceFlow { get; init; }
+    public bool PurchaseNeedsAccount { get; init; }
+    public bool FreeLicenseNeedsAccount { get; init; }
+}
+
+/// <summary>The <c>commerce</c> object of the signed catalog (the same switch as the status).</summary>
+public sealed record CloudCommerce(bool SalesOpen, bool TrialsOpen, bool SignupOpen);
+
+/// <summary>RFC 8628 device authorization answer (<c>POST /api/v1/device/code</c>).</summary>
+public sealed record CloudDeviceCode
+{
+    [JsonPropertyName("device_code")] public string DeviceCode { get; init; } = "";
+    [JsonPropertyName("user_code")] public string UserCode { get; init; } = "";
+    [JsonPropertyName("verification_uri")] public string VerificationUri { get; init; } = "";
+    [JsonPropertyName("verification_uri_complete")] public string? VerificationUriComplete { get; init; }
+    [JsonPropertyName("expires_in")] public int ExpiresIn { get; init; }
+    [JsonPropertyName("interval")] public int Interval { get; init; } = 5;
+}
+
+/// <summary>The RFC 8628 error answer of the device and poll endpoints.</summary>
+public sealed record CloudOAuthError
+{
+    [JsonPropertyName("error")] public string Error { get; init; } = "";
+    [JsonPropertyName("error_description")] public string? Description { get; init; }
+    [JsonPropertyName("interval")] public int? Interval { get; init; }
+}
+
+public sealed record CloudInstance(string? Id, string? Name);
+
+public sealed record CloudAccount(string? Email, string? Name = null);
+
+/// <summary>The instance token answer of the device flow (once, after the user approved).</summary>
+public sealed record CloudDeviceToken
+{
+    [JsonPropertyName("access_token")] public string AccessToken { get; init; } = "";
+    [JsonPropertyName("token_type")] public string TokenType { get; init; } = "";
+    [JsonPropertyName("scope")] public string? Scope { get; init; }
+    [JsonPropertyName("instance")] public CloudInstance? Instance { get; init; }
+    [JsonPropertyName("account")] public CloudAccount? Account { get; init; }
+}
+
+/// <summary><c>GET /api/v1/me</c>.</summary>
+public sealed record CloudMe
+{
+    public CloudAccount? Account { get; init; }
+    public string? Email { get; init; }
+    public CloudMeInstance? Instance { get; init; }
+}
+
+public sealed record CloudMeInstance(string? Id, string? Name, IReadOnlyList<string>? Scopes);
+
+/// <summary>One licence of <c>GET /api/v1/licenses</c> (<c>file</c> = Base64 of the <c>.cilic</c>).</summary>
+public sealed record CloudLicense
+{
+    public string LicenseId { get; init; } = "";
+    public string SubscriptionId { get; init; } = "";
+    public IReadOnlyList<string> PluginIds { get; init; } = [];
+    public bool Trial { get; init; }
+    public DateTimeOffset? IssuedAt { get; init; }
+    public DateTimeOffset? ExpiresAt { get; init; }
+    public string? Status { get; init; }
+    public string File { get; init; } = "";
+}
+
+public sealed record CloudLicenses(IReadOnlyList<CloudLicense>? Licenses);
+
+/// <summary><c>GET /api/v1/subscriptions/{id}/seats</c>: the seat chooser.</summary>
+public sealed record CloudSeats(string SubscriptionId, IReadOnlyList<CloudSeat> Seats, int? UserSeats);
+
+public sealed record CloudSeat(int Seat, bool Free, bool ThisInstance, DateTimeOffset? Since);
+
+/// <summary><c>GET /api/v1/trials/policy</c>.</summary>
+public sealed record CloudTrialPolicy(string PluginId, int Days, CloudHardwarePolicy Hardware);
+
+public sealed record CloudHardwarePolicy(int Match, string Salt, int Iterations);
+
+/// <summary><c>GET /api/v1/device-policy</c>: the deployment-wide salt of the device fingerprint.</summary>
+public sealed record CloudDevicePolicy(string Salt, int Iterations, int Match, string? Derivation);
+
+/// <summary>The answer of a trial (<c>POST /api/v1/trials</c>).</summary>
+public sealed record CloudTrialLicense(string LicenseId, string SubscriptionId, DateTimeOffset ExpiresAt, string File);
+
+/// <summary>The answer of a free Personal licence (<c>POST /api/v1/free-licenses</c>).</summary>
+public sealed record CloudFreeLicense
+{
+    public string LicenseId { get; init; } = "";
+    public string SubscriptionId { get; init; } = "";
+    public string? Edition { get; init; }
+    public DateTimeOffset ExpiresAt { get; init; }
+    public DateTimeOffset? RenewAfter { get; init; }
+    public bool Renewed { get; init; }
+    public CloudNonCommercial? NonCommercial { get; init; }
+    public CloudRenewal? Renewal { get; init; }
+    public string File { get; init; } = "";
+}
+
+public sealed record CloudNonCommercial(DateTimeOffset ConfirmedAt, string TermsVersion, DateTimeOffset ReconfirmAfter);
+
+public sealed record CloudRenewal(bool Automatic, bool NeedsInternet);
+
+/// <summary>A legal document of <c>GET /api/v1/documents</c>.</summary>
+public sealed record CloudDocument(string Kind, string Version, string? Title, string? Sha256, string? Url);
+
+public sealed record CloudDocuments(IReadOnlyList<CloudDocument>? Documents);
+
+/// <summary>The signed catalog index for one host version (<c>/catalog/v1/hosts/{version}/index.json</c>).</summary>
+public sealed record CloudCatalogIndex
+{
+    public string? Format { get; init; }
+    public int FormatVersion { get; init; }
+    public string? Version { get; init; }
+    public string? HostVersion { get; init; }
+    public DateTimeOffset? GeneratedAt { get; init; }
+    public CloudCommerce? Commerce { get; init; }
+    public List<CloudCatalogPlugin>? Plugins { get; init; }
+}
+
+/// <summary>A plugin of the cloud catalog (the fields of the plugin catalog plus the store's additions).</summary>
+public sealed record CloudCatalogPlugin
+{
+    public string? Id { get; init; }
+    public string? Name { get; init; }
+    public string? Version { get; init; }
+    public string? Description { get; init; }
+    public string? Publisher { get; init; }
+    public string? Url { get; init; }
+    public string? Sha256 { get; init; }
+    public List<string>? Capabilities { get; init; }
+    public string? PluginApi { get; init; }
+    public string? HostMinVersion { get; init; }
+    public bool Premium { get; init; }
+    /// <summary><c>active</c> or <c>retired</c> (no longer sold; subscriptions end with the paid period).</summary>
+    public string? State { get; init; }
+    /// <summary><c>all</c> or <c>business</c> (business-only: no Professional, no Personal).</summary>
+    public string? Audience { get; init; }
+    /// <summary><c>device</c> or <c>device+users</c> (named user seats).</summary>
+    public string? Licensing { get; init; }
+    /// <summary><c>feature</c> or <c>ui</c> (paid UI plugins have 30-day trials).</summary>
+    public string? Category { get; init; }
+    public bool ForSale { get; init; }
+    public DateTimeOffset? PublishedAt { get; init; }
+    public CloudCatalogTrial? Trial { get; init; }
+    public CloudCatalogPersonal? Personal { get; init; }
+    public JsonElement? Compatibility { get; init; }
+    public List<CloudCatalogPrice>? Prices { get; init; }
+    public string? StoreUrl { get; init; }
+    public CloudCatalogPackage? Package { get; init; }
+}
+
+public sealed record CloudCatalogTrial(bool Available, int? Days);
+
+public sealed record CloudCatalogPersonal(bool Available, bool NonCommercialOnly, int LicenseDays);
+
+/// <summary>A price of an edition: amounts in the smallest unit per currency (<c>chf</c>, <c>usd</c>).</summary>
+public sealed record CloudCatalogPrice
+{
+    public string? PlanId { get; init; }
+    public string? Name { get; init; }
+    public string? Edition { get; init; }
+    public string? Audience { get; init; }
+    public string? SeatType { get; init; }
+    public string? Interval { get; init; }
+    public long Amount { get; init; }
+    public string? Currency { get; init; }
+    public Dictionary<string, long>? Amounts { get; init; }
+    public long? SaleAmount { get; init; }
+    public Dictionary<string, long>? SaleAmounts { get; init; }
+    public DateTimeOffset? SaleEndsAt { get; init; }
+    public int Seats { get; init; } = 1;
+    public int MaxQuantity { get; init; } = 1;
+}
+
+public sealed record CloudCatalogPackage(string? ArtifactId, string? Version, long SizeBytes, IReadOnlyList<CloudCatalogPart>? Parts);
+
+public sealed record CloudCatalogPart(long Size, string? Sha256);

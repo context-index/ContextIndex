@@ -114,6 +114,8 @@ public static class UsageAuditChannels
     public const string Setup = "setup";
     /// <summary>ContextIndex itself (the daily send, retention, registration).</summary>
     public const string System = "system";
+    /// <summary>The send triggered when connectivity returned (a ContextIndex Cloud contact after being offline).</summary>
+    public const string Reconnect = "reconnect";
 }
 
 /// <summary>"Send now" or a send of the background service could not run.</summary>
@@ -529,6 +531,32 @@ public sealed class UsageStatisticsService(IServiceScopeFactory scopes, ContextI
             gate.Release();
         }
         return await GetStatusAsync(cancellationToken);
+    }
+
+    /// <summary>
+    /// Connectivity returned (for example a free-licence renewal reached the ContextIndex Cloud after a month offline): sends the pending
+    /// usage statistics now instead of waiting for the next scheduled attempt or the back-off - only when the user enabled usage statistics and
+    /// a receiver is configured (nothing is sent otherwise). Never throws; the send is audited like every background send (channel
+    /// <see cref="UsageAuditChannels.Reconnect"/>). Returns the send result, or null when nothing was attempted.
+    /// </summary>
+    public async Task<string?> SendOnReconnectAsync(string reason, CancellationToken cancellationToken)
+    {
+        try
+        {
+            if (!(await GetSettingsAsync(cancellationToken)).Enabled || Endpoint is null) return null;
+            var state = await GetStateAsync(cancellationToken);
+            // Something is due: buckets are waiting (the daily send is not done yet, or it failed while offline).
+            var now = Clock.GetUtcNow();
+            if (state.ConsecutiveFailures == 0 && state.LastSuccessAt is { } last && now - last < TimeSpan.FromHours(1)) return null;
+            logger.LogInformation("Connectivity returned ({Reason}): sending the pending usage statistics now", reason);
+            var status = await SendAsync(manual: false, "system", null, UsageAuditChannels.Reconnect + ": " + reason, cancellationToken);
+            return status.LastResult;
+        }
+        catch (Exception ex) when (ex is not OutOfMemoryException)
+        {
+            logger.LogInformation(ex, "Sending the usage statistics after the reconnect failed; the next scheduled attempt sends them");
+            return UsageSendResults.Failed;
+        }
     }
 
     /// <summary>One send; returns the result and the audit details (batches, buckets, schema, feature counts moved out, fallback).</summary>
