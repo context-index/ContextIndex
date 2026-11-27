@@ -81,13 +81,6 @@
     private string? settingsKey;
     private bool settingsOpen;
 
-    protected override void OnInitialized()
-    {
-        base.OnInitialized();
-        // Resolved once from this circuit's own host while it is alive (never in a render or timer callback); hosts without it show no plugin figures.
-        try { topBar = Services.GetService(typeof(ITopBarIndicators)) as ITopBarIndicators; }
-        catch (Exception ex) when (ex is ObjectDisposedException or InvalidOperationException) { topBar = null; }
-    }
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
@@ -204,7 +197,12 @@
     /// <summary>This host's NPU support (null in hosts without it), resolved once: renders never resolve services (RenderServices).</summary>
     private ContextIndex.Infrastructure.Npu.NpuExecutionProviders? Npu { get; set; }
 
-    protected override void OnInitialized() => Npu = RenderServices.Optional<ContextIndex.Infrastructure.Npu.NpuExecutionProviders>(Services);
+    protected override void OnInitialized()
+    {
+        Npu = RenderServices.Optional<ContextIndex.Infrastructure.Npu.NpuExecutionProviders>(Services);
+        // The plugins' figures: resolved once from this circuit's own host while it runs (hosts without it show none).
+        topBar = RenderServices.Optional<ITopBarIndicators>(Services);
+    }
 
     public void Dispose()
     {
