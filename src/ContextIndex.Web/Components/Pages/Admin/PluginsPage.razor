@@ -509,7 +509,8 @@
         policy = overview.PackagePolicy;
         pendingUnloads = overview.PendingUnloads ?? [];
         instanceId = overview.InstanceId;
-        analyzers = Registry.Describe().OrderBy(a => a.Type, StringComparer.Ordinal).ThenBy(a => a.Id, StringComparer.Ordinal).ToList();
+        // Plugin analyzers first (what an administrator approved is on the first page, however many built-in analyzers there are), then by type and id.
+        analyzers = Registry.Describe().OrderBy(a => a.Origin == "built-in").ThenBy(a => a.Type, StringComparer.Ordinal).ThenBy(a => a.Id, StringComparer.Ordinal).ToList();
         // The level that applies on this machine: Tree-sitter languages fall back to the structural analyzer when the native library,
         // a grammar or the switch keeps Tree-sitter from running.
         treeSitterEnabled = CodeAnalysisCatalog.TreeSitterEnabled;
