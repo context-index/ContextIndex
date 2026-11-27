@@ -87,6 +87,9 @@
             {
                 var busy = BusyModel == model.Ref;
                 var loaded = model.State is ModelRuntimeStates.Ready or ModelRuntimeStates.Generating or ModelRuntimeStates.Loading or ModelRuntimeStates.Unloading;
+                @* A load in progress (also while it waits for room) can be cancelled; nothing streams on it, so it replaces Eject. *@
+                var loadingNow = model.LoadProgress is { Phase: not ModelLoadPhases.Ready } && model.Running == 0 && !model.EjectPending && OnCancelLoad.HasDelegate;
+                var cancelling = model.LoadCancelling || (Cancelling?.Contains(model.Ref) ?? false);
                 <li @key="model.Ref" class="ci-rt-card ci-rt-card-@model.State" data-testid="runtime-model" data-model="@model.Ref" data-state="@model.State"
                     data-ui-id="admin.ai-models.loaded-card" data-ui-key="@model.Ref">
                     <div class="ci-rt-card-head">
@@ -391,7 +394,15 @@
                     @if (model.Resident)
                     {
                         <div class="ci-cluster ci-rt-actions">
-                            @if (loaded && !model.EjectPending)
+                            @if (loadingNow)
+                            {
+                                @* Stops the load within a moment (llama.cpp's progress callback), releases its memory; the model stays not loaded. *@
+                                <Button Size="ControlSize.Small" Variant="ButtonVariant.Danger" Icon="@Icons.Stop" Disabled="cancelling" Loading="cancelling"
+                                        OnClick="() => OnCancelLoad.InvokeAsync(model.Ref)" Title="@L["AiRtCancelLoadHint"]"
+                                        aria-label="@L["AiRtCancelLoadNamed", model.DisplayName ?? model.Ref]" data-testid="runtime-cancel-load" data-cancelling="@(cancelling ? "true" : "false")"
+                                        data-ui-id="admin.ai-models.loaded-card.cancel-load">@(cancelling ? L["AiRtCancellingLoad"].Value : L["AiRtCancelLoad"].Value)</Button>
+                            }
+                            else if (loaded && !model.EjectPending)
                             {
                                 @if (model.Running > 0)
                                 {
@@ -439,6 +450,10 @@
     [Parameter] public EventCallback<(string Ref, bool Force)> OnEject { get; set; }
     /// <summary>Reload a loaded model, or load one that is not loaded.</summary>
     [Parameter] public EventCallback<string> OnReload { get; set; }
+    /// <summary>Cancel a model's load in progress (the reference); without it the card offers no cancel.</summary>
+    [Parameter] public EventCallback<string> OnCancelLoad { get; set; }
+    /// <summary>Models whose cancel was asked for on this page (shown as cancelling before the runtime reports it).</summary>
+    [Parameter] public IReadOnlySet<string>? Cancelling { get; set; }
     [Parameter] public EventCallback<string> OnSetDefault { get; set; }
     /// <summary>
     /// The models listed in the per-model runtime settings (null: all): links to a model's own field only for these, else to the setting for

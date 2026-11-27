@@ -508,6 +508,14 @@ public static class ApiEndpoints
             .WithDescription("Calls that run now finish first; their ONNX Runtime sessions are disposed after them. unloaded is false when the model was not loaded. " +
                              "Profiles of embedding servers (Ollama, OpenAI-compatible) are refused.")
             .Produces<EmbeddingUnloadResult>();
+        admin.MapPost("/embedding-hardware/profiles/{id}/cancel-load", async (HttpContext http, EmbeddingHardwareService service, string id) =>
+                Results.Ok(await service.CancelLoadAsync(await http.GetAccessScopeAsync(), id, http.RequestAborted)))
+            .Audited("embedding-profile.model-load-cancelled")
+            .WithSummary("Cancel the load of one local embedding profile's model (audited): the calls waiting for it stop at once and the model stays not loaded.")
+            .WithDescription("ONNX Runtime cannot interrupt the creation of a session: the load is abandoned, and the sessions it created are disposed as soon as " +
+                             "the running creation returns (released and releaseMilliseconds when that happened within a second). cancelled is false when the " +
+                             "model was not loading. The next use loads it again. Profiles of embedding servers (Ollama, OpenAI-compatible) are refused.")
+            .Produces<EmbeddingCancelLoadResult>();
         admin.MapPost("/embedding-hardware/directml/download", async (HttpContext http, DirectMlRedistributableService service) =>
                 Results.Ok(await service.DownloadAsync(await http.GetAccessScopeAsync(), http.RequestAborted)))
             .Audited("embedding-hardware.directml-downloaded")

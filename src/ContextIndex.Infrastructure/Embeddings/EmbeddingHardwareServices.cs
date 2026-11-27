@@ -785,6 +785,10 @@ public sealed record EmbeddingProfileHardware
     public EmbeddingUnloadInfo? LastUnload { get; init; }
     /// <summary>When the idle unload will unload the loaded, unused model (null: not loaded, in use, or idle unload off).</summary>
     public DateTimeOffset? UnloadsAt { get; init; }
+    /// <summary>The model is being loaded since then (null: no load runs); <c>POST .../cancel-load</c> cancels it.</summary>
+    public DateTimeOffset? LoadingSince { get; init; }
+    /// <summary>A cancelled load has not returned from creating its ONNX Runtime session yet; its memory is released when it does.</summary>
+    public bool LoadCancelling { get; init; }
     /// <summary>The options of the profile's own choice (besides following the default), each enabled only where it can work.</summary>
     public IReadOnlyList<EmbeddingDeviceOption> Options { get; init; } = [];
     /// <summary>The profile's vector space (local profiles; null without a guard).</summary>
@@ -982,6 +986,20 @@ public sealed record EmbeddingUnloadResult
     public string? Was { get; init; }
 }
 
+/// <summary>The result of cancelling a local embedding model's load.</summary>
+public sealed record EmbeddingCancelLoadResult
+{
+    public required string ProfileId { get; init; }
+    /// <summary>A load was running and is cancelled: the calls that waited for it stopped waiting (false: the model was not loading).</summary>
+    public bool Cancelled { get; init; }
+    /// <summary>The load has returned and the sessions it created are disposed (false: ONNX Runtime is still creating one; released when it returns).</summary>
+    public bool Released { get; init; }
+    /// <summary>From the cancel until the memory was released (null while it is not released yet).</summary>
+    public int? ReleaseMilliseconds { get; init; }
+    /// <summary>How long the load had run when it was cancelled.</summary>
+    public double? LoadedSeconds { get; init; }
+}
+
 /// <summary>A device choice in a request: "auto", "cpu", "gpu:&lt;stable id&gt;" or (a profile) null to follow the default.</summary>
 public sealed record SetEmbeddingDeviceRequest(string? Device);
 
@@ -1021,6 +1039,7 @@ public sealed class EmbeddingHardwareService(
                 Running = running,
                 Npu = local && Npu.NpuModelPreparationService.Shared?.SessionPlan(profile.Model, profile.MaxInputTokens, out _) is { } npu ? Npu.NpuModelPreparationService.GpuOf(npu.Device) : null,
                 LastUnload = residency.LastUnload, UnloadsAt = residency.UnloadsAt(settings.IdleMinutes(options.Embeddings)),
+                LoadingSince = residency.LoadingSince, LoadCancelling = residency.Cancelling,
                 Options = local ? EmbeddingHardwareResolver.Options(environment, profile.Model) : [],
                 VectorSpace = local ? VectorSpaceOf(profile, environment, settings, model as OnnxEmbeddingProvider) : null,
                 PlacementStrategy = settings.Placement.TryGetValue(profile.Id, out var placement) ? placement.Strategy : EmbeddingPlacementHost.CoreStrategyId,
@@ -1473,6 +1492,50 @@ public sealed class EmbeddingHardwareService(
             Details = unload is not null ? $"{profile.Model}: loaded, {unload.Was} → not loaded" : $"{profile.Model}: not loaded → not loaded (nothing to unload)",
         }, cancellationToken);
         return new EmbeddingUnloadResult { ProfileId = profile.Id, Unloaded = unload is not null, Was = unload?.Was };
+    }
+
+    /// <summary>
+    /// Cancels the load of a local profile's model (audited <c>embedding-profile.model-load-cancelled</c>: who, how long it had loaded,
+    /// loading → not loaded): the calls waiting for it stop at once, and the sessions it created are disposed as soon as ONNX Runtime returns
+    /// from creating the current one (waited for at most a second here, else in the background). The next use loads the model again.
+    /// A model that is not loading stays as it is (<see cref="EmbeddingCancelLoadResult.Cancelled"/> false, still audited).
+    /// </summary>
+    public async Task<EmbeddingCancelLoadResult> CancelLoadAsync(AccessScope scope, string profileId, CancellationToken cancellationToken)
+    {
+        RequireAdministrator(scope);
+        var profile = await profiles.GetAsync(profileId, cancellationToken)
+                      ?? throw new NotFoundException(ServiceMessages.Format(ServiceMessages.ProjectEmbeddingProfileUnknown, profileId));
+        if (!IsLocal(profile)) throw Invalid("profileId", ServiceMessages.EmbeddingDeviceNotLocal);
+        var model = MeteredEmbeddingProvider.Unwrap(embeddings.Cached(profile.Id)) as IResidentEmbeddingModel;
+        var started = System.Diagnostics.Stopwatch.GetTimestamp();
+        var cancel = model?.CancelLoad(scope.DisplayName);
+        var released = false;
+        int? releaseMs = null;
+        if (cancel is not null)
+        {
+            try
+            {
+                await cancel.Released.WaitAsync(TimeSpan.FromSeconds(1), CancellationToken.None);
+                released = true;
+                releaseMs = (int)System.Diagnostics.Stopwatch.GetElapsedTime(started).TotalMilliseconds;
+            }
+            catch (TimeoutException)
+            {
+                // ONNX Runtime is still creating a session: it is disposed in the background when it returns.
+            }
+            services?.GetService<FeatureUsageCounters>()?.Count(FeatureUsageKeys.Feature, "embedding.load-cancelled");
+        }
+        var loadedFor = cancel?.Elapsed.TotalSeconds.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture);
+        await audit.WriteAsync(new AuditEvent
+        {
+            Actor = scope.DisplayName, ActorId = scope.UserId, Action = "embedding-profile.model-load-cancelled", Target = profile.Id,
+            Details = cancel is null ? $"{profile.Model}: not loading (nothing to cancel)"
+                : $"{profile.Model}: loading ({loadedFor} s) → not loaded; " + (released ? $"its memory released in {releaseMs} ms" : "its session is released when ONNX Runtime returns"),
+        }, cancellationToken);
+        return new EmbeddingCancelLoadResult
+        {
+            ProfileId = profile.Id, Cancelled = cancel is not null, Released = released, ReleaseMilliseconds = releaseMs, LoadedSeconds = cancel?.Elapsed.TotalSeconds,
+        };
     }
 
     /// <summary>Forgets the own choice of a deleted profile (a new profile with the same id starts with the default).</summary>

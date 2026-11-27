@@ -30,6 +30,7 @@ How to read this page and the `curl` examples: [API reference](../reference).
 | [`POST /api/v1/admin/chat/runtime/load`](#post-admin-chat-runtime-load) | Load a model into memory ahead of the first question, next to the models already loaded (within the number of loaded models and the memory budget; idle models may be unloaded to make room). Audited. | Administrator |
 | [`POST /api/v1/admin/chat/runtime/reload`](#post-admin-chat-runtime-reload) | Load a model again (new settings, a fresh GPU plan); refused with 409 while it generates. Audited. | Administrator |
 | [`POST /api/v1/admin/chat/runtime/eject`](#post-admin-chat-runtime-eject) | Unload one model. It waits for the model's running answers (new questions wait and load it again when automatic loading allows it); force=true stops them at once with a clear message. Audited. | Administrator |
+| [`POST /api/v1/admin/chat/runtime/cancel-load`](#post-admin-chat-runtime-cancel-load) | Cancel a model's load in progress (also one waiting for room or for another load): llama.cpp stops loading within a moment, the memory it took is released and the model is left not loaded; questions that waited for it end with model-load-cancelled. Waits up to 15 s for the load to stop (stopped, stopMilliseconds). 409 when the model is not loading. Audited. | Administrator |
 | [`POST /api/v1/admin/chat/runtime/unload`](#post-admin-chat-runtime-unload) | Unload every loaded model (each waits for its running answers). | Administrator |
 | [`GET /api/v1/admin/chat/huggingface/search`](#get-admin-chat-huggingface-search) | Search Hugging Face for GGUF repositories (one outbound HTTPS request). | Administrator |
 | [`GET /api/v1/admin/chat/huggingface/models`](#get-admin-chat-huggingface-models) | Search Hugging Face for GGUF models with filters: parameters (billions), quantization, file size, fits into this machine's memory, permissive license, language, chat/instruct task; sort by downloads, likes, updated or trending (one outbound HTTPS request). | Administrator |
@@ -753,6 +754,59 @@ curl -X POST \
   "http://127.0.0.1:5184/api/v1/admin/chat/runtime/eject"
 ```
 
+## `POST /api/v1/admin/chat/runtime/cancel-load` {#post-admin-chat-runtime-cancel-load}
+
+Cancel a model's load in progress (also one waiting for room or for another load): llama.cpp stops loading within a moment, the memory it took is released and the model is left not loaded; questions that waited for it end with model-load-cancelled. Waits up to 15 s for the load to stop (stopped, stopMilliseconds). 409 when the model is not loading. Audited.
+
+| | |
+|---|---|
+| Access | Administrator: the administrator role (browser session, or an API key of an administrator with the `admin` scope). |
+| Authentication | API key in `X-Api-Key`; `Authorization: Bearer` with an API key (`cix_…`) or an OAuth access token (scope `contextindex.read`); browser session (cookie `ContextIndex.Auth`); API keys need the scope `admin`; OAuth access tokens get `403` |
+| CSRF header | `X-Requested-With: ContextIndex` with the browser session ([why](../authentication#the-csrf-header)) |
+| Rate limit | [API](../versioning#rate-limits): per API key, else per user, else per client address |
+
+**Parameters**
+
+| Name | In | Type | Required | Default | Description |
+|---|---|---|---|---|---|
+| `X-Requested-With` | header | string, one of `ContextIndex` | yes | `ContextIndex` | CSRF protection of the browser session: state-changing requests must send exactly this header and value (prefilled here). |
+
+**Request body** (required)
+
+| Content type | Schema |
+|---|---|
+| `application/json` | [`LoadModelRequest`](#schema-loadmodelrequest) |
+
+Example (Load a model):
+
+```json
+{
+  "model": "qwen2.5-7b-instruct-q4_k_m"
+}
+```
+
+**Responses**
+
+| Status | Meaning | Body |
+|---|---|---|
+| `200` | OK | `application/json`: [`CancelLoadResult`](#schema-cancelloadresult) |
+| `400` | Bad Request | `application/problem+json`: [problem details](../errors#the-format) |
+| `401` | Unauthorized | `application/problem+json`: [problem details](../errors#the-format) |
+| `403` | Forbidden | `application/problem+json`: [problem details](../errors#the-format) |
+| `404` | Not Found | `application/problem+json`: [problem details](../errors#the-format) |
+| `429` | Too Many Requests | `application/problem+json`: [problem details](../errors#the-format) |
+
+**Example**
+
+```bash
+curl -X POST \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  -H "X-Requested-With: ContextIndex" \
+  -H "Content-Type: application/json" \
+  -d '{"model":"qwen2.5-7b-instruct-q4_k_m"}' \
+  "http://127.0.0.1:5184/api/v1/admin/chat/runtime/cancel-load"
+```
+
 ## `POST /api/v1/admin/chat/runtime/unload` {#post-admin-chat-runtime-unload}
 
 Unload every loaded model (each waits for its running answers).
@@ -1246,6 +1300,16 @@ The JSON objects of the requests and responses on this page. Property names are 
 | `lastTokensPerSecond` | number (double), nullable | no |  |
 | `lastLoadMs` | integer (int32), nullable | no |  |
 | `acceleration` | [`AccelerationStatus`](#schema-accelerationstatus), nullable | no |  |
+
+### `CancelLoadResult` {#schema-cancelloadresult}
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `model` | string | yes |  |
+| `stopped` | boolean | yes |  |
+| `stopMilliseconds` | integer (int32), nullable | yes |  |
+| `phase` | string, nullable | yes |  |
+| `percent` | integer (int32), nullable | yes |  |
 
 ### `ChatCatalogEntryView` {#schema-chatcatalogentryview}
 
@@ -1899,6 +1963,7 @@ Type: one of `Other`, `Integrated`, `Discrete`, `Virtual`, `Cpu`.
 | `ownIdleUnload` | boolean | no |  |
 | `unloadAt` | string (date-time), nullable | no |  |
 | `ejectPending` | boolean | no |  |
+| `loadCancelling` | boolean | no |  |
 | `reloadPending` | boolean | no |  |
 | `isDefault` | boolean | no |  |
 | `lastError` | string, nullable | no |  |

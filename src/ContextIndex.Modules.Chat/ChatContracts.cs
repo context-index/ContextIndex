@@ -430,8 +430,8 @@ public sealed record ChatStreamEvent
     public ChatMessageView? Message { get; init; }
     public string? Error { get; init; }
     /// <summary>
-    /// Machine-readable error code (busy, model-unavailable, model-not-loaded, model-no-room, model-load-failed, model-ejected, disabled, timeout,
-    /// failed).
+    /// Machine-readable error code (busy, model-unavailable, model-not-loaded, model-no-room, model-load-failed, model-load-cancelled, model-ejected,
+    /// disabled, timeout, failed).
     /// </summary>
     public string? Code { get; init; }
     /// <summary>Models the user can switch to when the chosen one cannot answer now (model-not-loaded, model-no-room, model-load-failed).</summary>

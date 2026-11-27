@@ -144,13 +144,14 @@ public sealed partial class ChatModelRuntime
     /// <exception cref="ChatModelNotLoadedException">The model is not loaded and automatic loading is off.</exception>
     /// <exception cref="ChatModelNoRoomException">The model does not fit next to the loaded ones.</exception>
     /// <exception cref="ChatModelLoadFailedException">Loading the model failed.</exception>
+    /// <exception cref="ChatModelLoadCancelledException">An administrator cancelled the load the question waited for.</exception>
     /// <exception cref="ChatModelEjectedException">An administrator unloaded the model during the answer.</exception>
     public async IAsyncEnumerable<string> GenerateAsync(GenerationRequest request, GenerationStats stats, GenerationProgress progress,
         [EnumeratorCancellation] CancellationToken cancellationToken)
     {
         var backend = FindBackend(request.Model.Provider)
                       ?? throw new ChatModelUnavailableException(ServiceMessages.Format(ServiceMessages.ChatProviderUnknown, request.Model));
-        var state = Admit(request, backend, out var waiter, out var position);
+        var state = Admit(request, backend, out var waiter, out var position, out var epoch);
         if (waiter is not null) await WaitForSlotAsync(state, waiter, position, progress, cancellationToken);
         var streaming = false;
         var completed = false;
@@ -158,7 +159,7 @@ public sealed partial class ChatModelRuntime
         InstanceState? instance = null;
         try
         {
-            if (state.Resident is { } resident) await EnsureLoadedAsync(state, resident, request.Settings, progress, cancellationToken);
+            if (state.Resident is { } resident) await EnsureLoadedAsync(state, resident, request.Settings, progress, epoch, cancellationToken);
             else
             {
                 lock (sync) state.Streaming++;
@@ -215,12 +216,13 @@ public sealed partial class ChatModelRuntime
     }
 
     /// <summary>Takes a slot or a place in the model's queue (refuses at once when the model may not be loaded or the queue is full).</summary>
-    private ModelState Admit(GenerationRequest request, IChatBackend backend, out Waiter? waiter, out int position)
+    private ModelState Admit(GenerationRequest request, IChatBackend backend, out Waiter? waiter, out int position, out int epoch)
     {
         lock (sync)
         {
             if (!ReferenceEquals(settings, request.Settings)) ApplyLocked(request.Settings);
             var state = StateLocked(request.Model, backend);
+            epoch = state.CancelEpoch;
             if (state.Resident is not null && !state.Loaded && !state.Loading && !state.Unloading && !settings.Runtime.AutoLoadAllowed(state.Key))
             {
                 RecordLocked(state, new ModelRuntimeEvent { At = time.GetUtcNow(), Kind = ModelRuntimeEventKinds.Refused, Reason = "not loaded, automatic loading is off" });
@@ -440,8 +442,13 @@ public sealed partial class ChatModelRuntime
         return true;
     }
 
-    /// <summary>Makes sure the model is loaded for a question that holds a slot, then counts it as streaming.</summary>
-    private async Task EnsureLoadedAsync(ModelState state, IResidentModelBackend resident, ChatSettings current, GenerationProgress progress, CancellationToken cancellationToken)
+    /// <summary>
+    /// Makes sure the model is loaded for a question that holds a slot, then counts it as streaming. A question that arrived before an
+    /// administrator cancelled a load of the model (<paramref name="epoch"/>: the model's cancel count at its arrival) does not load it
+    /// again: it ends with <see cref="ChatModelLoadCancelledException"/>, so a cancelled load stays cancelled.
+    /// </summary>
+    private async Task EnsureLoadedAsync(ModelState state, IResidentModelBackend resident, ChatSettings current, GenerationProgress progress, int epoch,
+        CancellationToken cancellationToken)
     {
         while (true)
         {
@@ -466,12 +473,13 @@ public sealed partial class ChatModelRuntime
             await entered;
             try
             {
-                bool reload, began;
+                bool reload, began, cancelled;
                 lock (sync)
                 {
                     began = TryBeginStreamingLocked(state, key);
                     if (!began && state.Unloading) unloaded = (state.UnloadDone ??= NewSignal()).Task;
                     reload = state.Loaded;
+                    cancelled = !began && state.CancelEpoch != epoch;
                 }
                 if (began)
                 {
@@ -480,6 +488,7 @@ public sealed partial class ChatModelRuntime
                     return;
                 }
                 if (unloaded is not null) continue;
+                if (cancelled) throw new ChatModelLoadCancelledException(ServiceMessages.Format(ServiceMessages.ChatModelLoadCancelled, state.Key));
                 if (!reload && !current.Runtime.AutoLoadAllowed(state.Key))
                 {
                     lock (sync)
@@ -512,22 +521,142 @@ public sealed partial class ChatModelRuntime
     /// Loads (or reloads) the model with all its instances; the caller holds the model's lifecycle lock. Resolves the placement, makes room
     /// first, loads instance after instance; when a plugin's plan cannot be loaded, the automatic placement is loaded instead.
     /// </summary>
+    /// <remarks>
+    /// The load has its own cancellation (<see cref="CancelLoadAsync"/>, linked to the caller's): every step observes it - waiting for room,
+    /// the backend's queue, llama.cpp's progress callback (which stops the native load), the GPU self-test - and a load cancelled after its
+    /// weights were in unloads them again, so a cancelled model is always left not loaded with its memory released.
+    /// </remarks>
     private async Task LoadCoreAsync(ModelState state, IResidentModelBackend resident, ChatSettings current, string kind, string? actor, string? actorId, string reason,
         CancellationToken cancellationToken)
     {
         // The load's progress exists from the start (phase "queued" while room is made), per instance; it ends with the load.
         var weights = SafeShape(resident, state.Model, current)?.WeightBytes;
-        lock (sync) TrackLocked(state, ModelInstances.Default, weights, cancellationToken);
+        var cancel = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+        var ended = NewSignal();
+        lock (sync)
+        {
+            state.LoadCancel = cancel;
+            state.LoadEnded = ended;
+            state.LoadCancelling = false;
+            TrackLocked(state, ModelInstances.Default, weights, cancel.Token);
+        }
         ProgressMoved(state);
         try
         {
-            await LoadPlannedAsync(state, resident, current, kind, actor, actorId, reason, weights, cancellationToken);
+            await LoadPlannedAsync(state, resident, current, kind, actor, actorId, reason, weights, cancel.Token);
+        }
+        catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested && cancel.IsCancellationRequested)
+        {
+            // An administrator cancelled the load (not its caller): recorded with how long the stop took; the caller hears why.
+            string? by;
+            long requested;
+            ModelLoadProgress? at;
+            lock (sync)
+            {
+                by = state.CancelActor;
+                requested = state.CancelRequestedAt;
+                at = state.CancelAt;
+            }
+            var stopMs = requested == 0 ? 0 : (int)time.GetElapsedTime(requested).TotalMilliseconds;
+            var where = at is null ? "" : $"in phase {at.Phase} at {at.Percent} % after {at.ElapsedSeconds.ToString("0.0", CultureInfo.InvariantCulture)} s; ";
+            lock (sync)
+            {
+                state.Failed = false;
+                state.LastError = null;
+                RecordLocked(state, new ModelRuntimeEvent
+                {
+                    At = time.GetUtcNow(), Kind = ModelRuntimeEventKinds.LoadCancelled, Actor = by, Reason = "cancelled by an administrator",
+                    Detail = $"{where}stopped {stopMs} ms after the cancel; not loaded",
+                });
+            }
+            logger.LogInformation("Loading the chat model {Model} was cancelled by {Actor} ({Where}stopped {Ms} ms after the cancel)", state.Key, by ?? "an administrator", where,
+                stopMs);
+            throw new ChatModelLoadCancelledException(ServiceMessages.Format(ServiceMessages.ChatModelLoadCancelled, state.Key));
         }
         finally
         {
-            lock (sync) state.Progress.Clear();
+            lock (sync)
+            {
+                state.Progress.Clear();
+                if (ReferenceEquals(state.LoadCancel, cancel))
+                {
+                    state.LoadCancel = null;
+                    state.LoadEnded = null;
+                    state.LoadCancelling = false;
+                }
+            }
+            ended.TrySetResult();
+            cancel.Dispose();
             ProgressMoved(state);
         }
+    }
+
+    /// <summary>
+    /// Cancels the model's load in progress (also while it waits for room or for another model's load): llama.cpp's progress callback stops
+    /// the native load within a moment, a GPU self-test stops, and weights already in memory are unloaded, so the model is left not loaded
+    /// with its memory released. Questions that waited for this load end with <see cref="ChatModelLoadCancelledException"/> instead of
+    /// loading the model again. Waits up to <paramref name="wait"/> (default 15 s) for the load to stop; audited
+    /// (<c>chat.model-load-cancelled</c>: who, the phase and share reached, the time the stop took) and recorded in the model's events.
+    /// </summary>
+    /// <exception cref="InvalidOperationException">The model is not loading.</exception>
+    public async Task<CancelLoadResult> CancelLoadAsync(ChatModelRef model, string? actor, string? actorId, TimeSpan? wait = null)
+    {
+        ModelState? state;
+        CancellationTokenSource cancel;
+        Task ended;
+        bool first;
+        ModelLoadProgress? at;
+        long requested;
+        lock (sync)
+        {
+            if (!models.TryGetValue(model.ToString(), out state) || state.Resident is null || state.LoadCancel is not { } running || state.LoadEnded is not { } signal)
+                throw new InvalidOperationException(ServiceMessages.Format(ServiceMessages.ChatModelNotLoading, model));
+            cancel = running;
+            ended = signal.Task;
+            first = !state.LoadCancelling;
+            if (first)
+            {
+                state.LoadCancelling = true;
+                state.CancelActor = actor;
+                state.CancelActorId = actorId;
+                state.CancelRequestedAt = time.GetTimestamp();
+                state.CancelAt = ProgressOfLocked(state);
+                // Questions that arrived until now do not load the model again after the cancel.
+                state.CancelEpoch++;
+            }
+            at = state.CancelAt;
+            requested = state.CancelRequestedAt;
+        }
+        Notify();
+        if (first)
+        {
+            try { await cancel.CancelAsync(); }
+            catch (ObjectDisposedException) { /* The load ended at this moment. */ }
+            catch (AggregateException ex) { logger.LogWarning(ex, "A callback of the cancelled load of {Model} failed", state.Key); }
+        }
+        var limit = wait ?? TimeSpan.FromSeconds(15);
+        var stopped = ended.IsCompleted;
+        if (!stopped)
+        {
+            try
+            {
+                await ended.WaitAsync(limit);
+                stopped = true;
+            }
+            catch (TimeoutException)
+            {
+                logger.LogWarning("The cancelled load of {Model} did not stop within {Seconds} s; it is released when it ends", state.Key, limit.TotalSeconds);
+            }
+        }
+        int? stopMs = stopped ? (int)time.GetElapsedTime(requested).TotalMilliseconds : null;
+        if (first)
+        {
+            var phase = at is null ? "" : $" ({at.Phase}, {at.Percent} %, {at.ElapsedSeconds.ToString("0.0", CultureInfo.InvariantCulture)} s)";
+            await AuditAsync(actor, actorId, "chat.model-load-cancelled", state.Key,
+                $"loading{phase} → " + (stopped ? $"not loaded; stopped in {stopMs} ms, its memory released" : "still stopping (released when the native load returns)"));
+            CountUsage("chat.model-load-cancelled");
+        }
+        return new CancelLoadResult(state.Key, stopped, stopMs, at?.Phase, at?.Percent);
     }
 
     private async Task LoadPlannedAsync(ModelState state, IResidentModelBackend resident, ChatSettings current, string kind, string? actor, string? actorId, string reason,
@@ -569,6 +698,8 @@ public sealed partial class ChatModelRuntime
                                                  cancellationToken) with { InstanceId = instance.Id });
                         tracker.Complete();
                     }
+                    // Cancelled while the last steps ran (no more native progress to stop): the weights are unloaded again below.
+                    cancellationToken.ThrowIfCancellationRequested();
                 }
                 catch (Exception ex) when (ex is not OperationCanceledException && resolved.FromPlugin && attempt == 0)
                 {
@@ -1208,6 +1339,22 @@ public sealed partial class ChatModelRuntime
         ModelState? state;
         int running;
         bool first;
+        bool loadOnly;
+        lock (sync)
+            loadOnly = models.TryGetValue(model.ToString(), out state) && state.Resident is not null && state.LoadCancel is not null && state.Streaming == 0
+                       && state.Admitted == 0 && !state.Unloading;
+        if (loadOnly)
+        {
+            // Ejecting a model that loads for no question (an administrator's or the API's load) cancels the load instead of waiting until it
+            // is done to unload it then. A load questions wait for keeps the eject's rule (they load it again afterwards); Cancel loading stops it.
+            CancelLoadResult? cancelled = null;
+            try { cancelled = await CancelLoadAsync(model, actor, actorId); }
+            catch (InvalidOperationException) { /* The load ended meanwhile: ejected below like a loaded model. */ }
+            lock (sync)
+            {
+                if (cancelled is not null && !state!.Loaded) return new EjectResult(cancelled.Stopped, 0);
+            }
+        }
         lock (sync)
         {
             if (!models.TryGetValue(model.ToString(), out state) || state.Resident is null || (!state.Loaded && !state.Loading))
@@ -1497,7 +1644,7 @@ public sealed partial class ChatModelRuntime
                     return new Snapshot(m, StateOfLocked(m), m.Streaming, m.Queue.Count, m.MaxParallel, m.LoadedAt, m.LastUsedAt, m.Memory, m.LastTokensPerSecond,
                         m.LastLoadMs, instances.SelectMany(i => i.Speeds).ToList(), m.Unloading && m.Streaming > 0,
                         m.Loaded && m.LoadKey != LoadKey(current, m.Key, m.MaxParallel), m.LastError, m.Events.ToList(), instances, m.Loaded ? m.Placement : m.PendingPlacement,
-                        ModelLoadProgress.Combine(progress), m.Loaded, m.LoadedDevice);
+                        ModelLoadProgress.Combine(progress), m.Loaded, m.LoadedDevice, m.LoadCancelling);
                 })
                 .ToList();
             running = models.Values.Sum(m => m.Streaming);
@@ -1537,7 +1684,7 @@ public sealed partial class ChatModelRuntime
                 IgnoresSchedules = !rt.SchedulesApply(key), IdleUnloadMinutes = idleMinutes,
                 OwnParallelChats = own.MaxParallelChats is not null, OwnIdleUnload = own.IdleUnloadMinutes is not null,
                 UnloadAt = idle && idleMinutes is { } m ? s.LastUsedAt + TimeSpan.FromMinutes(m) : null,
-                EjectPending = s.EjectPending, ReloadPending = s.ReloadPending, IsDefault = string.Equals(current.DefaultModel, key, StringComparison.Ordinal),
+                EjectPending = s.EjectPending, LoadCancelling = s.LoadCancelling, ReloadPending = s.ReloadPending, IsDefault = string.Equals(current.DefaultModel, key, StringComparison.Ordinal),
                 LastError = s.State == ModelRuntimeStates.Failed ? s.LastError : null,
                 LoadProgress = s.Progress,
                 Events = s.Events,
@@ -1680,6 +1827,18 @@ public sealed partial class ChatModelRuntime
         }
     }
 
+    /// <summary>Counts a feature use for the usage statistics (never fails the runtime).</summary>
+    private void CountUsage(string key)
+    {
+        if (scopes is null) return;
+        try
+        {
+            using var scope = scopes.CreateScope();
+            scope.ServiceProvider.GetService<ContextIndex.Core.Usage.FeatureUsageCounters>()?.Count(ContextIndex.Core.Usage.FeatureUsageKeys.Feature, key);
+        }
+        catch (Exception ex) when (ex is not OutOfMemoryException) { logger.LogDebug(ex, "Counting {Key} failed", key); }
+    }
+
     private static TaskCompletionSource NewSignal() => new(TaskCreationOptions.RunContinuationsAsynchronously);
 
     /// <summary>
@@ -1752,7 +1911,8 @@ public sealed partial class ChatModelRuntime
 
     private sealed record Snapshot(ModelState Model, string State, int Running, int Queued, int MaxParallel, DateTimeOffset? LoadedAt, DateTimeOffset LastUsedAt,
         ModelMemoryEstimate? Memory, double? LastTokensPerSecond, int? LastLoadMs, List<double> Speeds, bool EjectPending, bool ReloadPending, string? LastError,
-        List<ModelRuntimeEvent> Events, List<InstanceSnapshot> Instances, ResolvedPlacement? Placement, ModelLoadProgress? Progress, bool Loaded, string? LoadedDevice);
+        List<ModelRuntimeEvent> Events, List<InstanceSnapshot> Instances, ResolvedPlacement? Placement, ModelLoadProgress? Progress, bool Loaded, string? LoadedDevice,
+        bool LoadCancelling);
 
     private sealed record InstanceSnapshot(string Id, string State, int Running, double Weight, InstanceTarget Target, ModelMemoryEstimate? Memory, DateTimeOffset? LoadedAt,
         List<double> Speeds, double? LastTokensPerSecond, int? LastLoadMs, string? LastError, List<ModelRuntimeEvent> Events, InstanceLoad Load, ModelLoadProgress? Progress);
@@ -1842,6 +2002,19 @@ public sealed partial class ChatModelRuntime
         public string? EjectActorId { get; set; }
         public TaskCompletionSource? UnloadDone { get; set; }
         public CancellationTokenSource Eject { get; set; } = new();
+        /// <summary>The cancellation of the load in progress (null when it is not loading; <see cref="CancelLoadAsync"/>).</summary>
+        public CancellationTokenSource? LoadCancel { get; set; }
+        /// <summary>Completed when the load in progress has ended (with <see cref="LoadCancel"/>).</summary>
+        public TaskCompletionSource? LoadEnded { get; set; }
+        /// <summary>An administrator cancelled the load in progress; it is stopping.</summary>
+        public bool LoadCancelling { get; set; }
+        public string? CancelActor { get; set; }
+        public string? CancelActorId { get; set; }
+        /// <summary>When the cancel was asked for (a <see cref="TimeProvider"/> timestamp) and the progress at that moment.</summary>
+        public long CancelRequestedAt { get; set; }
+        public ModelLoadProgress? CancelAt { get; set; }
+        /// <summary>Counts the cancelled loads: a question that arrived before a cancel does not load the model again.</summary>
+        public int CancelEpoch { get; set; }
         public string? LoadKey { get; set; }
         /// <summary>The model's device setting (<see cref="ModelRuntimeOverride.Device"/>) when it was loaded.</summary>
         public string? LoadedDevice { get; set; }

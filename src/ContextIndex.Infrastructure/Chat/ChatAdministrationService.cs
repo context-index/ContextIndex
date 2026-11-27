@@ -314,6 +314,17 @@ public sealed class ChatAdministrationService(
         return await runtime.EjectAsync(ChatModelRef.Parse(request.Model), request.Force, scope.DisplayName, scope.UserId);
     }
 
+    /// <summary>
+    /// Cancels a model's load in progress (also one that waits for room): it stops within a moment, its memory is released and the model is
+    /// left not loaded. Questions that waited for it are told that an administrator cancelled the load. Audited by the runtime
+    /// (<c>chat.model-load-cancelled</c>). Refused when the model is not loading.
+    /// </summary>
+    public async Task<CancelLoadResult> CancelLoadAsync(AccessScope scope, string modelRef)
+    {
+        RequireAdministrator(scope);
+        return await runtime.CancelLoadAsync(ChatModelRef.Parse(modelRef), scope.DisplayName, scope.UserId);
+    }
+
     /// <summary>Loads a model again (fresh GPU plan, new settings); refused while it generates. Audited by the runtime.</summary>
     public async Task ReloadAsync(AccessScope scope, string modelRef, CancellationToken cancellationToken)
     {

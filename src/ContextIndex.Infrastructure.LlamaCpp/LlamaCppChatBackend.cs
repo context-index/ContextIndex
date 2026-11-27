@@ -468,7 +468,16 @@ public sealed class LlamaCppChatBackend : IChatBackend, IAcceleratedBackend, IRe
                 }
                 if (onGpu is not null)
                 {
-                    selfTest = known ?? await SelfTestAsync(onGpu, model, next, settings, progress, cancellationToken);
+                    try
+                    {
+                        selfTest = known ?? await SelfTestAsync(onGpu, model, next, settings, progress, cancellationToken);
+                    }
+                    catch (OperationCanceledException)
+                    {
+                        // The load was cancelled during the self-test: the weights on the GPU are released at once (never left behind).
+                        onGpu.Dispose();
+                        throw;
+                    }
                     if (known is null) selfTests.Save(key, selfTest);
                     if (!selfTest.Passed)
                     {

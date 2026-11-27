@@ -235,6 +235,21 @@
                                     </div>
                                 }
                             }
+                            else if (context.LoadingSince is not null || context.LoadCancelling || LoadingNow.Contains(context.ProfileId))
+                            {
+                                @* A load in progress ("Load now", or a call that needs the model): Cancel loading abandons it at once; the sessions it
+                                   created are released as soon as ONNX Runtime returns ("Cancelling…" until then). *@
+                                var cancellingLoad = context.LoadCancelling || CancellingLoads.Contains(context.ProfileId);
+                                <div class="ci-cluster" data-testid="embedding-loading" data-cancelling="@(cancellingLoad ? "true" : "false")">
+                                    <span class="ci-muted ci-xs">@(cancellingLoad ? L["EmbHwLoadCancelling"] : L["EmbHwLoading"])</span>
+                                    @if (OnCancelLoad.HasDelegate)
+                                    {
+                                        <Button Size="ControlSize.Small" Variant="ButtonVariant.Secondary" Icon="@Icons.Stop" Disabled="cancellingLoad" Loading="cancellingLoad"
+                                                OnClick="() => OnCancelLoad.InvokeAsync(context.ProfileId)" aria-label="@L["AiRtCancelLoadNamed", context.DisplayName]"
+                                                data-testid="embedding-cancel-load" data-ui-id="admin.models.hardware-tab.profiles.cancel-load">@(cancellingLoad ? L["AiRtCancellingLoad"].Value : L["AiRtCancelLoad"].Value)</Button>
+                                    }
+                                </div>
+                            }
                             else
                             {
                                 <span class="ci-muted ci-xs" data-testid="embedding-not-loaded">@L["EmbHwNotLoaded"]</span>
@@ -374,6 +389,12 @@
     [Parameter] public EventCallback<string> OnLoad { get; set; }
     /// <summary>Unloads a profile's model (audited by the service).</summary>
     [Parameter] public EventCallback<string> OnUnload { get; set; }
+    /// <summary>Cancels a profile's load in progress (audited by the service); without it no cancel is offered.</summary>
+    [Parameter] public EventCallback<string> OnCancelLoad { get; set; }
+    /// <summary>Profiles whose "Load now" runs on this page (shown as loading before the overview is refreshed).</summary>
+    [Parameter] public IReadOnlySet<string> LoadingNow { get; set; } = new HashSet<string>();
+    /// <summary>Profiles whose cancel this page asked for and that have not stopped yet.</summary>
+    [Parameter] public IReadOnlySet<string> CancellingLoads { get; set; } = new HashSet<string>();
     [Parameter] public EventCallback OnRefresh { get; set; }
     /// <summary>Sets the idle time of all local models (minutes, 0: never; null: the configured default); audited by the service.</summary>
     [Parameter] public EventCallback<int?> OnIdleUnloadChange { get; set; }

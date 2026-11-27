@@ -30,6 +30,7 @@ Bu sayfanın ve `curl` örneklerinin nasıl okunacağı: [API başvurusu](../ref
 | [`POST /api/v1/admin/chat/runtime/load`](#post-admin-chat-runtime-load) | Bir modeli ilk sorudan önce, zaten yüklü modellerin yanına belleğe yükle (yüklü model sayısı ve bellek bütçesi dahilinde; yer açmak için boştaki modeller bellekten kaldırılabilir). Denetim kaydına alınır. | Yönetici |
 | [`POST /api/v1/admin/chat/runtime/reload`](#post-admin-chat-runtime-reload) | Bir modeli yeniden yükle (yeni ayarlar, yeni bir GPU planı); model üretim yaparken 409 ile reddedilir. Denetim kaydına alınır. | Yönetici |
 | [`POST /api/v1/admin/chat/runtime/eject`](#post-admin-chat-runtime-eject) | Tek bir modeli bellekten kaldır. Modelin çalışan yanıtları beklenir (yeni sorular bekler ve otomatik yükleme izin verdiğinde modeli yeniden yükler); force=true bunları açık bir mesajla hemen durdurur. Denetim kaydına alınır. | Yönetici |
+| [`POST /api/v1/admin/chat/runtime/cancel-load`](#post-admin-chat-runtime-cancel-load) | Cancel a model's load in progress (also one waiting for room or for another load): llama.cpp stops loading within a moment, the memory it took is released and the model is left not loaded; questions that waited for it end with model-load-cancelled. Waits up to 15 s for the load to stop (stopped, stopMilliseconds). 409 when the model is not loading. Audited. | Yönetici |
 | [`POST /api/v1/admin/chat/runtime/unload`](#post-admin-chat-runtime-unload) | Yüklü tüm modelleri bellekten kaldır (her biri çalışan yanıtlarını bekler). | Yönetici |
 | [`GET /api/v1/admin/chat/huggingface/search`](#get-admin-chat-huggingface-search) | Hugging Face üzerinde GGUF depoları ara (dışarıya tek bir HTTPS isteği). | Yönetici |
 | [`GET /api/v1/admin/chat/huggingface/models`](#get-admin-chat-huggingface-models) | Hugging Face üzerinde filtrelerle GGUF modelleri ara: parametreler (milyar), nicemleme, dosya boyutu, bu makinenin belleğine sığma, serbest lisans, dil, chat/instruct görevi; indirme, beğeni, güncellenme veya popülerliğe göre sırala (dışarıya tek bir HTTPS isteği). | Yönetici |
@@ -753,6 +754,59 @@ curl -X POST \
   "http://127.0.0.1:5184/api/v1/admin/chat/runtime/eject"
 ```
 
+## `POST /api/v1/admin/chat/runtime/cancel-load` {#post-admin-chat-runtime-cancel-load}
+
+Cancel a model's load in progress (also one waiting for room or for another load): llama.cpp stops loading within a moment, the memory it took is released and the model is left not loaded; questions that waited for it end with model-load-cancelled. Waits up to 15 s for the load to stop (stopped, stopMilliseconds). 409 when the model is not loading. Audited.
+
+| | |
+|---|---|
+| Erişim | Yönetici: yönetici rolü (tarayıcı oturumu veya bir yöneticinin `admin` kapsamına sahip API anahtarı). |
+| Kimlik doğrulama | `X-Api-Key` içinde API anahtarı; API anahtarı (`cix_…`) veya OAuth erişim token'ı (`contextindex.read` kapsamı) ile `Authorization: Bearer`; tarayıcı oturumu (`ContextIndex.Auth` çerezi); API anahtarları `admin` kapsamını gerektirir; OAuth erişim token'ları `403` alır |
+| CSRF üst bilgisi | Tarayıcı oturumuyla birlikte `X-Requested-With: ContextIndex` ([nedeni](../authentication#the-csrf-header)) |
+| Hız sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
+
+**Parametreler**
+
+| Ad | Konum | Tür | Zorunlu | Varsayılan | Açıklama |
+|---|---|---|---|---|---|
+| `X-Requested-With` | üst bilgi | dize, şu değerlerden biri: `ContextIndex` | evet | `ContextIndex` | Tarayıcı oturumunun CSRF koruması: durum değiştiren istekler tam olarak bu başlığı ve değeri göndermelidir (burada önceden doldurulmuştur). |
+
+**İstek gövdesi** (zorunlu)
+
+| İçerik türü | Şema |
+|---|---|
+| `application/json` | [`LoadModelRequest`](#schema-loadmodelrequest) |
+
+Örnek (Bir model yükle):
+
+```json
+{
+  "model": "qwen2.5-7b-instruct-q4_k_m"
+}
+```
+
+**Yanıtlar**
+
+| Durum | Anlamı | Gövde |
+|---|---|---|
+| `200` | OK | `application/json`: [`CancelLoadResult`](#schema-cancelloadresult) |
+| `400` | Hatalı İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `401` | Yetkisiz | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `403` | Yasak | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `404` | Bulunamadı | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `429` | Çok Fazla İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+
+**Örnek**
+
+```bash
+curl -X POST \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  -H "X-Requested-With: ContextIndex" \
+  -H "Content-Type: application/json" \
+  -d '{"model":"qwen2.5-7b-instruct-q4_k_m"}' \
+  "http://127.0.0.1:5184/api/v1/admin/chat/runtime/cancel-load"
+```
+
 ## `POST /api/v1/admin/chat/runtime/unload` {#post-admin-chat-runtime-unload}
 
 Yüklü tüm modelleri bellekten kaldır (her biri çalışan yanıtlarını bekler).
@@ -1246,6 +1300,16 @@ Bu sayfadaki istek ve yanıtların JSON nesneleri. Özellik adları `camelCase` 
 | `lastTokensPerSecond` | sayı (double), null olabilir | hayır |  |
 | `lastLoadMs` | tam sayı (int32), null olabilir | hayır |  |
 | `acceleration` | [`AccelerationStatus`](#schema-accelerationstatus), null olabilir | hayır |  |
+
+### `CancelLoadResult` {#schema-cancelloadresult}
+
+| Özellik | Tür | Zorunlu | Açıklama |
+|---|---|---|---|
+| `model` | dize | evet |  |
+| `stopped` | mantıksal | evet |  |
+| `stopMilliseconds` | tam sayı (int32), null olabilir | evet |  |
+| `phase` | dize, null olabilir | evet |  |
+| `percent` | tam sayı (int32), null olabilir | evet |  |
 
 ### `ChatCatalogEntryView` {#schema-chatcatalogentryview}
 
@@ -1899,6 +1963,7 @@ Tür: şu değerlerden biri: `Other`, `Integrated`, `Discrete`, `Virtual`, `Cpu`
 | `ownIdleUnload` | mantıksal | hayır |  |
 | `unloadAt` | dize (date-time), null olabilir | hayır |  |
 | `ejectPending` | mantıksal | hayır |  |
+| `loadCancelling` | mantıksal | hayır |  |
 | `reloadPending` | mantıksal | hayır |  |
 | `isDefault` | mantıksal | hayır |  |
 | `lastError` | dize, null olabilir | hayır |  |

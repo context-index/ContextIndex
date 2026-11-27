@@ -87,6 +87,7 @@
                 @if (runtimeStatus is { } live)
                 {
                     <ModelRuntimePanel Status="live" BusyModel="@busyModel" OnEject="EjectAsync" OnReload="ReloadModelAsync" OnSetDefault="SetDefaultAsync"
+                                       OnCancelLoad="CancelLoadAsync" Cancelling="cancellingLoads"
                                        ConfigurableModels="@ConfigurableModels" DeviceEditor="@CardDevice" OnEditModel="EditModel" ShowAllEvents="true" />
                 }
             </div>
@@ -189,7 +190,14 @@
                                             <Button Size="ControlSize.Small" Variant="ButtonVariant.Secondary" Icon="@Icons.Plus" OnClick="() => SetActiveAsync(installed.Ref, true)" data-testid="ai-activate">@L["AiActivate"]</Button>
                                         }
                                     }
-                                    @if (IsLoaded(installed.Ref))
+                                    @if (IsLoadingNow(installed.Ref))
+                                    {
+                                        var cancellingThis = IsCancelling(installed.Ref);
+                                        <Button Size="ControlSize.Small" Variant="ButtonVariant.Danger" Icon="@Icons.Stop" OnClick="() => CancelLoadAsync(installed.Ref)"
+                                                Disabled="cancellingThis" Loading="cancellingThis" Title="@L["AiRtCancelLoadHint"]" aria-label="@L["AiRtCancelLoadNamed", installed.Ref]"
+                                                data-testid="ai-cancel-load" data-ui-id="admin.ai-models.catalog.cancel-load">@(cancellingThis ? L["AiRtCancellingLoad"].Value : L["AiRtCancelLoad"].Value)</Button>
+                                    }
+                                    else if (IsLoaded(installed.Ref))
                                     {
                                         <Button Size="ControlSize.Small" Variant="ButtonVariant.Ghost" Icon="@Icons.Stop" OnClick="() => EjectAsync((installed.Ref, false))"
                                                 Disabled="@(busyModel == installed.Ref)" data-testid="ai-eject">@L["AiRtEject"]</Button>
@@ -862,6 +870,59 @@
     private bool IsLoaded(string reference) =>
         StateOf(reference)?.State is ModelRuntimeStates.Ready or ModelRuntimeStates.Generating or ModelRuntimeStates.Loading or ModelRuntimeStates.Unloading;
 
+    /// <summary>The model's load is in progress (also while it waits for room) and nothing streams on it: it can be cancelled.</summary>
+    private bool IsLoadingNow(string reference) =>
+        runtimeStatus?.Models.FirstOrDefault(m => m.Ref == reference) is { LoadProgress: { Phase: not ModelLoadPhases.Ready }, Running: 0, EjectPending: false }
+        || (busyModel == reference && StateOf(reference)?.State == ModelRuntimeStates.Loading);
+
+    private bool IsCancelling(string reference) =>
+        cancellingLoads.Contains(reference) || runtimeStatus?.Models.FirstOrDefault(m => m.Ref == reference) is { LoadCancelling: true };
+
+    /// <summary>Models whose cancel this page asked for and that have not stopped yet.</summary>
+    private readonly HashSet<string> cancellingLoads = new(StringComparer.Ordinal);
+
+    /// <summary>
+    /// Cancels a model's load in progress (audited by the runtime, chat.model-load-cancelled): the button shows "Cancelling…" until the load
+    /// has stopped and its memory is released (usually within a second), then the model is not loaded.
+    /// </summary>
+    private async Task CancelLoadAsync(string reference)
+    {
+        if (!cancellingLoads.Add(reference)) return;
+        CancelLoadResult? result = null;
+        await TryAsync(async () => result = await QueryAdminAsync((sp, scope, _) => sp.Get<ChatAdministrationService>().CancelLoadAsync(scope, reference)));
+        cancellingLoads.Remove(reference);
+        if (result is { } done)
+        {
+            var text = done.Stopped
+                ? L["AiRtLoadCancelled", reference, ((done.StopMilliseconds ?? 0) / 1000.0).ToString("0.0", System.Globalization.CultureInfo.CurrentCulture)].Value
+                : L["AiRtLoadCancelStopping", reference].Value;
+            announcement = text;
+            if (done.Stopped) Toast.Success(text);
+            else Toast.Warning(text);
+        }
+        await RefreshRuntimeAsync();
+    }
+
+    /// <summary>Loads (or reloads) a model; a load an administrator cancelled meanwhile is not an error (the cancel says so).</summary>
+    private async Task LoadModelCoreAsync(string reference, bool reload)
+    {
+        var cancelled = false;
+        var ok = await TryAsync(async () =>
+        {
+            try
+            {
+                await ExecuteAdminAsync((sp, scope, ct) => reload
+                    ? sp.Get<ChatAdministrationService>().ReloadAsync(scope, reference, ct)
+                    : sp.Get<ChatAdministrationService>().LoadAsync(scope, reference, ct));
+            }
+            catch (ChatModelLoadCancelledException)
+            {
+                cancelled = true;
+            }
+        });
+        if (ok && !cancelled) Toast.Success(reload ? L["AiRtReloaded", reference] : L["AiLoaded", reference]);
+    }
+
     /// <summary>The models of the per-model runtime settings (installed and endpoint models the chat can use).</summary>
     private IReadOnlyList<(string Ref, string Label)> RuntimeModelChoices =>
         ModelChoices.Concat(draft.ActiveModels.Where(m => ChatModelRef.TryParse(m, out _)).Select(m => (m, runtimeStatus?.Models.FirstOrDefault(s => s.Ref == m)?.DisplayName ?? m)))
@@ -928,10 +989,7 @@
     private async Task ReloadModelAsync(string reference)
     {
         busyModel = reference;
-        if (StateOf(reference)?.State == ModelRuntimeStates.Ready)
-            await TryAsync(() => ExecuteAdminAsync((sp, scope, ct) => sp.Get<ChatAdministrationService>().ReloadAsync(scope, reference, ct)), L["AiRtReloaded", reference]);
-        else
-            await TryAsync(() => ExecuteAdminAsync(async (sp, scope, ct) => await sp.Get<ChatAdministrationService>().LoadAsync(scope, reference, ct)), L["AiLoaded", reference]);
+        await LoadModelCoreAsync(reference, reload: StateOf(reference)?.State == ModelRuntimeStates.Ready);
         busyModel = null;
         await RefreshAsync();
     }
@@ -1268,7 +1326,7 @@
     {
         if (settings.DefaultModel is not { } model) return;
         loading = true;
-        await TryAsync(() => ExecuteAdminAsync(async (sp, scope, ct) => await sp.Get<ChatAdministrationService>().LoadAsync(scope, model, ct)), L["AiLoaded", model]);
+        await LoadModelCoreAsync(model, reload: false);
         loading = false;
         await RefreshAsync();
     }
