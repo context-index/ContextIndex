@@ -84,9 +84,17 @@ public static partial class PluginCapabilities
     public const string EmbeddingPlacement = "embedding-placement";
     /// <summary>Embedding work schedulers and progress observers of indexing runs (<see cref="IEmbeddingWorkScheduler"/>; plugin API 1.3).</summary>
     public const string IndexingEngine = "indexing-engine";
+    /// <summary>
+    /// Content analyzers that read binary files (<see cref="IBinaryContentAnalyzer"/>; plugin API 1.5). Declared together with
+    /// <see cref="ContentAnalyzer"/>: the analyzer is registered with <c>AddContentAnalyzer</c>.
+    /// </summary>
+    public const string BinaryAnalyzer = "binary-analyzer";
+    /// <summary>Text contributors of attachments such as text recognition (<see cref="IAttachmentTextContributor"/>; plugin API 1.5), with <see cref="ContentAnalyzer"/>.</summary>
+    public const string AttachmentText = "attachment-text";
 
     public static IReadOnlyList<string> All { get; } =
-        [ContentAnalyzer, CorpusAnalyzer, DiagramParser, FragmentAnalyzer, SourceConnector, EmbeddingProvider, ModelPlacement, EmbeddingPlacement, IndexingEngine];
+        [ContentAnalyzer, CorpusAnalyzer, DiagramParser, FragmentAnalyzer, SourceConnector, EmbeddingProvider, ModelPlacement, EmbeddingPlacement, IndexingEngine,
+         BinaryAnalyzer, AttachmentText];
 
     /// <summary>The plugin API revision (<see cref="PluginSdk.ApiMinorVersion"/>) that introduced a capability.</summary>
     public static int MinorVersionOf(string capability) => capability switch
@@ -94,6 +102,7 @@ public static partial class PluginCapabilities
         ModelPlacement => 1,
         EmbeddingPlacement => 2,
         IndexingEngine => 3,
+        BinaryAnalyzer or AttachmentText => PluginApiRevisions.Attachments,
         _ => 0,
     };
 

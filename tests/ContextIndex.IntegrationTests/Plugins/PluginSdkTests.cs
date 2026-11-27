@@ -183,10 +183,10 @@ public sealed class PluginSdkTests : IDisposable
     }
 
     private static string Manifest(string id = "acme.lines", string min = "0.9.0", string? max = null, int api = PluginSdk.ApiVersion,
-        string capabilities = "\"content-analyzer\"", string? files = null) => $$"""
+        string capabilities = "\"content-analyzer\"", string? files = null, int? minor = null) => $$"""
         {
           "schemaVersion": 1, "id": "{{id}}", "name": "Line counter", "version": "1.0.0", "publisher": { "name": "Acme" }, "license": "MIT",
-          "pluginApiVersion": {{api}}, "host": { "minVersion": "{{min}}"{{(max is null ? "" : $", \"maxVersion\": \"{max}\"")}} },
+          "pluginApiVersion": {{api}},{{(minor is null ? "" : $" \"pluginApiMinorVersion\": {minor},")}} "host": { "minVersion": "{{min}}"{{(max is null ? "" : $", \"maxVersion\": \"{max}\"")}} },
           "capabilities": [ {{capabilities}} ], "activation": { "requiresRestart": false }{{(files is null ? "" : ", \"files\": " + files)}}
         }
         """;
@@ -232,6 +232,72 @@ public sealed class PluginSdkTests : IDisposable
         TestPaths.TryDeleteDirectory(Plugins);
         var undeclared = DeployAndScan("acme", "Acme.Lines.dll", CompileSdkPlugin("acme.lines"), Manifest(capabilities: "\"diagram-parser\""));
         Assert.Contains("does not declare: content-analyzer", Assert.Throws<PluginLoadException>(() => Load(undeclared)).Message, StringComparison.Ordinal);
+    }
+
+    private const string OcrPluginSource = """
+        using System.IO;
+        using System.Threading;
+        using System.Threading.Tasks;
+        using ContextIndex.Core.Knowledge;
+        using ContextIndex.Core.Plugins;
+
+        namespace Acme;
+
+        public sealed class OcrPlugin : IContextIndexPlugin
+        {
+            public string Id => "acme.ocr";
+            public string DisplayName => "Text recognition";
+            public string Version => "1.0.0";
+            public void Register(IPluginRegistration registration) => registration.AddContentAnalyzer(new Recognizer());
+        }
+
+        public sealed class Recognizer : IAttachmentTextContributor
+        {
+            public string Id => "acme-ocr";
+            public string DisplayName => "OCR";
+            public string Version => "1";
+            public int Priority => 1;
+            public bool CanAnalyze(SourceFileDescriptor file) => file.Extension == ".png";
+            public Task<DocumentAnalysis> AnalyzeAsync(AnalysisContext context, SourceFile file, CancellationToken cancellationToken) => Task.FromResult(new DocumentAnalysis());
+            public Task<AttachmentTextContribution?> ContributeAsync(AnalysisContext context, BinarySourceFile file, BinaryDocumentAnalysis primary, BinaryAnalysisLimits limits,
+                CancellationToken cancellationToken)
+            {
+                var contribution = new AttachmentTextContribution();
+                contribution.Regions.Add(new AttachmentTextRegion("recognized words", null, "0,0,1,1", 0.9));
+                return Task.FromResult<AttachmentTextContribution?>(contribution);
+            }
+        }
+        """;
+
+    [Fact]
+    public void Attachment_contracts_need_plugin_api_1_5_and_their_capability_and_older_hosts_refuse_them()
+    {
+        Assert.Equal((1, 5, "1.5"), (PluginSdk.ApiVersion, PluginSdk.ApiMinorVersion, PluginSdk.ApiVersionText));
+        Assert.Equal(PluginApiRevisions.Attachments, PluginCapabilities.RevisionOf(PluginCapabilities.AttachmentText));
+        Assert.Equal(PluginApiRevisions.Attachments, PluginCapabilities.RevisionOf(PluginCapabilities.BinaryAnalyzer));
+        var assembly = CompilePlugin("Acme.Ocr", OcrPluginSource, SdkReference);
+
+        // Registered without declaring the capability: refused when it loads.
+        var undeclared = DeployAndScan("ocr", "Acme.Ocr.dll", assembly, Manifest(id: "acme.ocr", minor: PluginApiRevisions.Attachments));
+        Assert.Contains("does not declare: attachment-text", Assert.Throws<PluginLoadException>(() => Load(undeclared)).Message, StringComparison.Ordinal);
+
+        // Declared without the revision: the manifest itself is invalid.
+        TestPaths.TryDeleteDirectory(Plugins);
+        var old = DeployAndScan("ocr", "Acme.Ocr.dll", assembly, Manifest(id: "acme.ocr", capabilities: "\"content-analyzer\", \"attachment-text\""));
+        Assert.Contains(old.ManifestErrors, e => e.Contains("needs plugin API 1.5", StringComparison.Ordinal));
+
+        // Declared properly: this host loads it; a 1.3 host refuses it with a clear verdict.
+        TestPaths.TryDeleteDirectory(Plugins);
+        var package = DeployAndScan("ocr", "Acme.Ocr.dll", assembly,
+            Manifest(id: "acme.ocr", capabilities: "\"content-analyzer\", \"attachment-text\"", minor: PluginApiRevisions.Attachments));
+        Assert.Empty(package.ManifestErrors);
+        var loaded = Load(package);
+        Assert.IsAssignableFrom<IAttachmentTextContributor>(Assert.Single(loaded.ContentAnalyzers));
+        loaded.Unload();
+        var host = Core.Versioning.SemanticVersion.Parse("0.9.0");
+        Assert.Null(PluginManifestReader.CheckCompatibility(package.Manifest!, host, false, PluginSdk.ApiVersion));
+        Assert.Equal("The plugin needs plugin API 1.5; this ContextIndex supports plugin API 1.3.",
+            PluginManifestReader.CheckCompatibility(package.Manifest!, host, false, PluginSdk.ApiVersion, PluginApiRevisions.ExtensionPoints));
     }
 
     [Fact]
