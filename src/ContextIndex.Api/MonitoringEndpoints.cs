@@ -53,6 +53,10 @@ public static class MonitoringEndpoints
                 Results.Ok(await quality.GetAsync(await http.GetAccessScopeAsync(), projectId, http.RequestAborted)))
             .WithSummary("Knowledge quality report: unresolved relations, broken document references, hierarchy issues, duplicate and undocumented entities.")
             .Produces<KnowledgeQualityReport>();
+        api.MapGet("/projects/{projectId}/file-limits", async (HttpContext http, FileLimitService limits, string projectId) =>
+                Results.Ok(await limits.GetForProjectAsync(await http.GetAccessScopeAsync(), projectId, http.RequestAborted)))
+            .WithSummary("Files the project's latest finished run skipped or indexed with a limit (size, binary, generated, encoding, analyzer, embedding) and the maximum file size of each folder.")
+            .Produces<FileLimitReport>();
         api.MapGet("/projects/{projectId}/usage", async (HttpContext http, RequestAnalyticsService requests, string projectId, string? range, string? groupBy,
                 DateTimeOffset? from, DateTimeOffset? to) =>
             {
@@ -74,6 +78,10 @@ public static class MonitoringEndpoints
         api.MapGet("/indexing/runs/{runId:guid}", async (HttpContext http, IndexingLogService logs, Guid runId) =>
                 Results.Ok(await logs.GetRunAsync(await http.GetAccessScopeAsync(), runId, http.RequestAborted)))
             .WithSummary("One indexing run: metrics, timings, live progress and diagnostic counts.").Produces<IndexRunDetail>();
+        api.MapGet("/indexing/runs/{runId:guid}/file-limits", async (HttpContext http, FileLimitService limits, Guid runId) =>
+                Results.Ok(await limits.GetForRunAsync(await http.GetAccessScopeAsync(), runId, http.RequestAborted)))
+            .WithSummary("Files a run skipped or indexed with a limit, by reason, with the maximum file size of each folder and the limit that would include a skipped file.")
+            .Produces<FileLimitReport>();
         api.MapGet("/indexing/runs/{runId:guid}/log", async (HttpContext http, IndexingLogService logs, Guid runId, string? level, string? stage, string? file,
                 string? q, bool? descending, int? offset, int? limit) =>
                 Results.Ok(await logs.GetLogAsync(await http.GetAccessScopeAsync(), runId, new IndexLogQuery

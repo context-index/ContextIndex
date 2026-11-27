@@ -19,9 +19,11 @@ Bu sayfanın ve `curl` örneklerinin nasıl okunacağı: [API başvurusu](../ref
 | [`POST /api/v1/monitoring/notifications/{id}/acknowledge`](#post-monitoring-notifications-id-acknowledge) | Bir bildirimi onayla (proje uyarıları: proje bakımcıları; sistem uyarıları: yöneticiler). | Oturum |
 | [`GET /api/v1/monitoring/projects/{projectId}/indexing`](#get-monitoring-projects-projectid-indexing) | Bir projenin dizinleme istatistikleri: dosyalar, içerik, süreler, işlem hızı, güncellik, embedding modeli, yeniden dizinleme tahmini ve çalışma performansı geçmişi. | Oturum |
 | [`GET /api/v1/monitoring/projects/{projectId}/quality`](#get-monitoring-projects-projectid-quality) | Bilgi kalitesi raporu: çözümlenmemiş ilişkiler, bozuk belge başvuruları, hiyerarşi sorunları, yinelenen ve belgelenmemiş varlıklar. | Oturum |
+| [`GET /api/v1/monitoring/projects/{projectId}/file-limits`](#get-monitoring-projects-projectid-file-limits) | Files the project's latest finished run skipped or indexed with a limit (size, binary, generated, encoding, analyzer, embedding) and the maximum file size of each folder. | Oturum |
 | [`GET /api/v1/monitoring/projects/{projectId}/usage`](#get-monitoring-projects-projectid-usage) | Bir projenin HTTP API ve MCP kullanımı (aralık 15m … 1y veya from/to; işlemler ve durum kodları, kullanıcı veya anahtar bazında döküm yoktur). | Oturum |
 | [`GET /api/v1/monitoring/indexing/runs`](#get-monitoring-indexing-runs) | Okunabilir projelerin aşama süreleriyle birlikte dizinleme çalışmaları; projeye, duruma, tetikleyiciye, tarih aralığına ve dosyaya göre filtrelenebilir. | Oturum |
 | [`GET /api/v1/monitoring/indexing/runs/{runId}`](#get-monitoring-indexing-runs-runid) | Tek bir dizinleme çalışması: metrikler, süreler, canlı ilerleme ve tanılama sayıları. | Oturum |
+| [`GET /api/v1/monitoring/indexing/runs/{runId}/file-limits`](#get-monitoring-indexing-runs-runid-file-limits) | Files a run skipped or indexed with a limit, by reason, with the maximum file size of each folder and the limit that would include a skipped file. | Oturum |
 | [`GET /api/v1/monitoring/indexing/runs/{runId}/log`](#get-monitoring-indexing-runs-runid-log) | Bir dizinleme çalışmasının kronolojik, aranabilir günlüğü (Debug/Information/Warning/Error; düzeye, aşamaya, dosyaya ve metne göre filtrelenebilir). | Oturum |
 | [`GET /api/v1/monitoring/indexing/runs/{runId}/log/export`](#get-monitoring-indexing-runs-runid-log-export) | Bir dizinleme çalışmasının günlüğünü JSON veya CSV olarak dışa aktar (sunucu yolları gizlenir). | Oturum |
 | [`POST /api/v1/monitoring/indexing/runs/{runId}/retry-failed`](#post-monitoring-indexing-runs-runid-retry-failed) | Bir çalışmanın başarısız dosyalarını yeniden deneyen bir çalışmayı kuyruğa al (proje bakımcıları). | Oturum |
@@ -169,6 +171,40 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   "http://127.0.0.1:5184/api/v1/monitoring/projects/shop-backend/quality"
 ```
 
+## `GET /api/v1/monitoring/projects/{projectId}/file-limits` {#get-monitoring-projects-projectid-file-limits}
+
+Files the project's latest finished run skipped or indexed with a limit (size, binary, generated, encoding, analyzer, embedding) and the maximum file size of each folder.
+
+| | |
+|---|---|
+| Erişim | Oturum: oturum açmış bir kullanıcı veya `write` kapsamına sahip bir API anahtarı. Bir projenin uç noktaları ayrıca o projedeki izni de denetler ([kim hangi uç noktayı çağırabilir](../authentication#who-may-call-what)). |
+| Kimlik doğrulama | `X-Api-Key` içinde API anahtarı; API anahtarı (`cix_…`) veya OAuth erişim token'ı (`contextindex.read` kapsamı) ile `Authorization: Bearer`; tarayıcı oturumu (`ContextIndex.Auth` çerezi); API anahtarları `write` kapsamını gerektirir; OAuth erişim token'ları `403` alır |
+| Hız sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
+
+**Parametreler**
+
+| Ad | Konum | Tür | Zorunlu | Varsayılan | Açıklama |
+|---|---|---|---|---|---|
+| `projectId` | yol | dize | evet |  | Proje kimliği (küçük harfli slug, Projeler altında gösterilen kimlik). |
+
+**Yanıtlar**
+
+| Durum | Anlamı | Gövde |
+|---|---|---|
+| `200` | OK | `application/json`: [`FileLimitReport`](#schema-filelimitreport) |
+| `400` | Hatalı İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `401` | Yetkisiz | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `403` | Yasak | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `404` | Bulunamadı | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `429` | Çok Fazla İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+
+**Örnek**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/monitoring/projects/shop-backend/file-limits"
+```
+
 ## `GET /api/v1/monitoring/projects/{projectId}/usage` {#get-monitoring-projects-projectid-usage}
 
 Bir projenin HTTP API ve MCP kullanımı (aralık 15m … 1y veya from/to; işlemler ve durum kodları, kullanıcı veya anahtar bazında döküm yoktur).
@@ -281,6 +317,40 @@ Tek bir dizinleme çalışması: metrikler, süreler, canlı ilerleme ve tanıla
 ```bash
 curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   "http://127.0.0.1:5184/api/v1/monitoring/indexing/runs/3f9c2a7e-5b1d-4c8e-9a6f-2d7b8e1c4a90"
+```
+
+## `GET /api/v1/monitoring/indexing/runs/{runId}/file-limits` {#get-monitoring-indexing-runs-runid-file-limits}
+
+Files a run skipped or indexed with a limit, by reason, with the maximum file size of each folder and the limit that would include a skipped file.
+
+| | |
+|---|---|
+| Erişim | Oturum: oturum açmış bir kullanıcı veya `write` kapsamına sahip bir API anahtarı. Bir projenin uç noktaları ayrıca o projedeki izni de denetler ([kim hangi uç noktayı çağırabilir](../authentication#who-may-call-what)). |
+| Kimlik doğrulama | `X-Api-Key` içinde API anahtarı; API anahtarı (`cix_…`) veya OAuth erişim token'ı (`contextindex.read` kapsamı) ile `Authorization: Bearer`; tarayıcı oturumu (`ContextIndex.Auth` çerezi); API anahtarları `write` kapsamını gerektirir; OAuth erişim token'ları `403` alır |
+| Hız sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
+
+**Parametreler**
+
+| Ad | Konum | Tür | Zorunlu | Varsayılan | Açıklama |
+|---|---|---|---|---|---|
+| `runId` | yol | dize (uuid) | evet |  | Dizinleme çalışması kimliği. |
+
+**Yanıtlar**
+
+| Durum | Anlamı | Gövde |
+|---|---|---|
+| `200` | OK | `application/json`: [`FileLimitReport`](#schema-filelimitreport) |
+| `400` | Hatalı İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `401` | Yetkisiz | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `403` | Yasak | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `404` | Bulunamadı | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `429` | Çok Fazla İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+
+**Örnek**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/monitoring/indexing/runs/3f9c2a7e-5b1d-4c8e-9a6f-2d7b8e1c4a90/file-limits"
 ```
 
 ## `GET /api/v1/monitoring/indexing/runs/{runId}/log` {#get-monitoring-indexing-runs-runid-log}
@@ -414,6 +484,51 @@ Bu sayfadaki istek ve yanıtların JSON nesneleri. Özellik adları `camelCase` 
 | `kind` | dize | evet |  |
 | `name` | dize | evet |  |
 | `keys` | dize dizisi | evet |  |
+
+### `FileLimitItem` {#schema-filelimititem}
+
+| Özellik | Tür | Zorunlu | Açıklama |
+|---|---|---|---|
+| `folderId` | dize (uuid), null olabilir | evet |  |
+| `folder` | dize, null olabilir | evet |  |
+| `path` | dize | evet |  |
+| `reason` | dize | evet |  |
+| `severity` | dize | evet |  |
+| `sizeBytes` | tam sayı (int64), null olabilir | evet |  |
+| `message` | dize | evet |  |
+| `canRaise` | mantıksal | evet |  |
+| `suggestedLimitKb` | tam sayı (int32), null olabilir | evet |  |
+
+### `FileLimitReport` {#schema-filelimitreport}
+
+| Özellik | Tür | Zorunlu | Açıklama |
+|---|---|---|---|
+| `runId` | dize (uuid), null olabilir | hayır |  |
+| `projectId` | dize | evet |  |
+| `runFinishedAt` | dize (date-time), null olabilir | hayır |  |
+| `byReason` | [`NamedCount`](#schema-namedcount) dizisi | hayır |  |
+| `items` | [`FileLimitItem`](#schema-filelimititem) dizisi | hayır |  |
+| `itemsTruncated` | mantıksal | hayır |  |
+| `folders` | [`FolderFileLimit`](#schema-folderfilelimit) dizisi | hayır |  |
+| `serverLimitKb` | tam sayı (int32) | hayır |  |
+| `projectLimitKb` | tam sayı (int32), null olabilir | hayır |  |
+| `ceilingKb` | tam sayı (int32) | hayır |  |
+| `warningKb` | tam sayı (int32) | hayır |  |
+| `canManage` | mantıksal | hayır |  |
+| `estimate` | [`LargeFileEstimate`](#schema-largefileestimate), null olabilir | hayır |  |
+
+### `FolderFileLimit` {#schema-folderfilelimit}
+
+| Özellik | Tür | Zorunlu | Açıklama |
+|---|---|---|---|
+| `folderId` | dize (uuid) | evet |  |
+| `folder` | dize | evet |  |
+| `limitKb` | tam sayı (int32) | evet |  |
+| `source` | dize | evet |  |
+| `folderKb` | tam sayı (int32), null olabilir | evet |  |
+| `skippedFiles` | tam sayı (int32) | evet |  |
+| `largestSkippedBytes` | tam sayı (int64) | evet |  |
+| `suggestedLimitKb` | tam sayı (int32), null olabilir | evet |  |
 
 ### `HierarchyIssueSample` {#schema-hierarchyissuesample}
 
@@ -641,6 +756,18 @@ Bu sayfadaki istek ve yanıtların JSON nesneleri. Özellik adları `camelCase` 
 | `entities` | tam sayı (int32) | hayır |  |
 | `score` | sayı (double) | hayır |  |
 | `note` | dize | hayır |  |
+
+### `LargeFileEstimate` {#schema-largefileestimate}
+
+| Özellik | Tür | Zorunlu | Açıklama |
+|---|---|---|---|
+| `files` | tam sayı (int32) | evet |  |
+| `bytes` | tam sayı (int64) | evet |  |
+| `chunks` | tam sayı (int64) | evet |  |
+| `embeddedChunks` | tam sayı (int64) | evet |  |
+| `keywordOnlyChunks` | tam sayı (int64) | evet |  |
+| `fileStageSeconds` | sayı (double) | evet |  |
+| `skippedFiles` | tam sayı (int32) | evet |  |
 
 ### `NamedCount` {#schema-namedcount}
 

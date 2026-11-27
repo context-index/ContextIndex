@@ -38,11 +38,19 @@
                     <NumberField TValue="int" @bind-Value="settings.DefaultIntervalMinutes" Id="settings-default-interval-minutes" Error="@ErrorFor("DefaultIntervalMinutes")" Label="@L["IntervalMinutes"]" Min="1" Max="10080" />
                     <NumberField TValue="int" @bind-Value="settings.WatchDebounceSeconds" Id="settings-watch-debounce-seconds" Error="@ErrorFor("WatchDebounceSeconds")" Label="@L["WatchDebounceSeconds"]" Min="1" Max="600" />
                     <NumberField TValue="int" @bind-Value="settings.MaxRetryAttempts" Id="settings-max-retry-attempts" Error="@ErrorFor("MaxRetryAttempts")" Label="@L["MaxRetryAttempts"]" Min="1" Max="10" />
-                    <NumberField TValue="int" @bind-Value="settings.MaxFileSizeKb" Id="settings-max-file-size-kb" Error="@ErrorFor("MaxFileSizeKb")" Label="@L["MaxFileSizeKb"]" Min="1" Max="102400" />
+                    <NumberField TValue="int" @bind-Value="settings.MaxFileSizeKb" Id="settings-max-file-size-kb" Error="@ErrorFor("MaxFileSizeKb")" Label="@L["MaxFileSizeKb"]"
+                                 Min="1" Max="4194304" Suffix="KB" HelperText="@MaxFileSizeHint(settings.MaxFileSizeKb)"
+                                 data-ui-id="admin.settings.indexing-defaults.max-file-size" />
                     <NumberField TValue="int" @bind-Value="settings.IndexingMaxCpuPercent" Label="@L["IndexingMaxCpuPercent"]" Min="10" Max="100" Step="5"
                                  Suffix="%" HelperText="@CpuLimitHint" Id="indexing-max-cpu" />
                     <Checkbox Switch="true" @bind-Value="settings.IndexOnStartup" Label="@L["IndexOnStartup"]" Class="ci-settings-switch" Id="settings-index-on-startup" />
                 </div>
+                @if (settings.MaxFileSizeKb > ContextIndex.Core.Indexing.FileSizeLimits.WarningKb)
+                {
+                    <Callout Tone="Tone.Warning" Dense="true" Live="true" data-testid="max-file-size-warning" data-ui-id="admin.settings.indexing-defaults.max-file-size-warning">
+                        @L["MaxFileSizeWarning"]
+                    </Callout>
+                }
                 <Checkbox Switch="true" @bind-Value="settings.AutoIndexAfterModelDownload" Label="@L["AutoIndexAfterModelDownload"]"
                           Description="@L["AutoIndexAfterModelDownloadHint"]" Id="settings-auto-index-after-model-download" />
                 <Select TValue="WorktreeMixingPolicy" @bind-Value="settings.WorktreeMixing" Label="@L["WorktreeMixingPolicy"]" HelperText="@L["WorktreeMixingPolicyHint"]"
@@ -78,7 +86,7 @@
         <ResourceLimitsPanel Settings="settings" FieldError="ErrorFor"
                              ErrorCount="@ErrorCountFor("GpuLimitPercent", "CpuLimitPercent", "EmbeddingGpuLimitPercent", "EmbeddingCpuLimitPercent", "ChatGpuLimitPercent", "ChatCpuLimitPercent", "GpuDeviceLimits", "ModelResourceLimits")" />
         <Section Title="@L["IndexingPerformance"]" Description="@L["IndexingPerformanceHint"]" data-testid="settings-indexing-performance" data-ui-id="admin.settings.indexing-performance"
-                 ErrorCount="@ErrorCountFor("IndexingParseWorkers", "IndexingWriteBatchSize", "IndexingProgressPersistSeconds", "EmbeddingBatchSize", "EmbeddingQueueDepth", "EmbeddingSessionsPerDevice", "EmbeddingSessionsMin", "EmbeddingSessionsMax", "EmbeddingScheduler", "EmbeddingSkipMinChunks", "EmbeddingSkipFolders", "VectorIndexDeferMinVectors", "VectorIndexBuildMemoryMb")">
+                 ErrorCount="@ErrorCountFor("IndexingParseWorkers", "IndexingWriteBatchSize", "IndexingProgressPersistSeconds", "EmbeddingBatchSize", "EmbeddingQueueDepth", "EmbeddingSessionsPerDevice", "EmbeddingSessionsMin", "EmbeddingSessionsMax", "EmbeddingScheduler", "EmbeddingSkipMinChunks", "EmbeddingSkipFolders", "EmbeddingMaxChunksPerFile", "VectorIndexDeferMinVectors", "VectorIndexBuildMemoryMb")">
             <div class="ci-form-grid" style="--ci-min:200px">
                 <NumberField TValue="int" @bind-Value="settings.IndexingParseWorkers" Id="settings-indexing-parse-workers" data-ui-id="admin.settings.indexing-performance.parse-workers" Error="@ErrorFor("IndexingParseWorkers")"
                              Label="@L["IndexingParseWorkers"]" Min="0" Max="64" HelperText="@ParseWorkersHint" />
@@ -118,6 +126,10 @@
                              Label="@L["VectorIndexDeferMinVectors"]" Min="0" Max="10000000" />
                 <NumberField TValue="int" @bind-Value="settings.VectorIndexBuildMemoryMb" Id="settings-vector-index-memory" data-ui-id="admin.settings.indexing-performance.vector-index-build-memory" Error="@ErrorFor("VectorIndexBuildMemoryMb")"
                              Label="@L["VectorIndexBuildMemoryMb"]" Min="64" Max="65536" Suffix="MB" />
+            </div>
+            <div class="ci-form-grid" style="--ci-min:200px">
+                <NumberField TValue="int" @bind-Value="settings.EmbeddingMaxChunksPerFile" Id="settings-embedding-max-chunks-per-file" data-ui-id="admin.settings.indexing-performance.embedding-max-chunks-per-file"
+                             Error="@ErrorFor("EmbeddingMaxChunksPerFile")" Label="@L["EmbeddingMaxChunksPerFile"]" Min="0" Max="10000000" HelperText="@L["EmbeddingMaxChunksPerFileHint"]" />
             </div>
             <Checkbox Switch="true" @bind-Value="settings.EmbeddingSkipTestAndGeneratedFolders" Label="@L["EmbeddingSkipTestAndGeneratedFolders"]"
                       Id="settings-embedding-skip-tests" data-testid="embedding-skip-tests" data-ui-id="admin.settings.indexing-performance.skip-test-and-generated-folders" />
@@ -171,6 +183,9 @@
 </div>
 
 @code {
+    /// <summary>"256 MB; files above it are skipped and reported (projects and folders may set their own limit)."</summary>
+    private string MaxFileSizeHint(int kb) => L["MaxFileSizeHint", ContextIndex.Core.Indexing.FileSizeLimits.IsValidKb(kb) ? ContextIndex.Core.Indexing.FileSizeLimits.Format(kb) : "–"];
+
     private SystemSettings? settings;
     private string documentationExtensions = "";
     private string codeExtensions = "";
@@ -232,6 +247,7 @@
         new("EmbeddingSessionsMax", L["EmbeddingSessionsMax"], "settings-embedding-sessions-max"),
         new("EmbeddingScheduler", L["EmbeddingScheduler"], "settings-embedding-scheduler"),
         new("EmbeddingSkipMinChunks", L["EmbeddingSkipMinChunks"], "settings-embedding-skip-min-chunks"),
+        new("EmbeddingMaxChunksPerFile", L["EmbeddingMaxChunksPerFile"], "settings-embedding-max-chunks-per-file"),
         new("EmbeddingSkipFolders", L["EmbeddingSkipFolders"], "settings-embedding-skip-folders"),
         new("VectorIndexDeferMinVectors", L["VectorIndexDeferMinVectors"], "settings-vector-index-defer-min"),
         new("VectorIndexBuildMemoryMb", L["VectorIndexBuildMemoryMb"], "settings-vector-index-memory"),

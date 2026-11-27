@@ -413,8 +413,11 @@ class="ci-ui">Add folder</span>. <span class="ci-ui">Refresh Git info</span> rea
    commit is required for remote mirrors.</span>, <span class="ci-msg">The Git ref contains unsupported characters.</span>
 7. <span class="ci-ui">Scope</span>: <span class="ci-ui">local</span> or <span class="ci-ui">approved</span> — <span class="ci-ui">Approved =
    central, reviewed knowledge</span>. Searches and explorers can be limited to approved knowledge.
-8. <span class="ci-ui">Maximum file size (KB)</span>, 1 to 102,400: larger files are skipped. <span class="ci-msg">The maximum file size must
-   be between 1 KB and 100 MB.</span>
+8. <span class="ci-ui">Maximum file size (KB)</span>, 0 or 1 to 4,194,304 (4 GB): 0 (the default of new folders) uses the project's limit,
+   else the server default (the hint shows it, for example <span class="ci-ui">0: the project's or the server's limit (256 MB).</span>).
+   Larger files are skipped and listed on the run page with <span class="ci-ui">Raise to …</span>; above 50 MB a warning explains the cost.
+   <span class="ci-msg">The maximum file size must be 0 (the project's or the server's limit) or between 1 KB and 4 GB.</span> See
+   [Large files](./large-files.md).
 9. <span class="ci-ui">Include extensions</span>: <span class="ci-ui">Empty = defaults for the folder kind</span>; for example `.md, .txt,
    .sql`. Each extension becomes a chip you can remove. <span class="ci-msg">'…' is not a valid file extension (e.g. .md).</span>
 10. <span class="ci-ui">Respect .gitignore</span>.

@@ -7,6 +7,7 @@ using ContextIndex.Core.Projects;
 using ContextIndex.E2ETests.Infrastructure;
 using ContextIndex.Modules.Projects;
 using ContextIndex.Web;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using static Microsoft.Playwright.Assertions;
 
@@ -55,7 +56,24 @@ public sealed class IndexingServerFixture : ServerFixture
         await app.IndexAndWaitAsync("gone");
         await app.IndexAndWaitAsync("diag");
         await app.IndexAndWaitAsync("nofolders");
+
+        // A folder whose limit (1 KB) skips its 3 KB file: listed with its reason and a one-click raise.
+        var limits = Path.Combine(app.Root, "sources", "limits");
+        Directory.CreateDirectory(limits);
+        await File.WriteAllTextAsync(Path.Combine(limits, "small.md"), "# Small\n\nfits\n");
+        await File.WriteAllTextAsync(Path.Combine(limits, "handbook.md"), "# Handbook\n\n" + new string('x', 3000) + "\n");
+        await app.CreateProjectAsync("limits", "File limits", ("docs", limits, SourceKind.Documentation));
+        await app.WithScopeAsync(async sp =>
+        {
+            var projects = sp.GetRequiredService<ProjectService>();
+            var project = (await projects.GetAsync(AppServer.AdminScope, "limits"))!;
+            await projects.SetFileSizeLimitAsync(AppServer.AdminScope, "limits", project.Folders[0].Id, 1);
+        });
+        LimitsRun = await app.IndexAndWaitAsync("limits");
     }
+
+    /// <summary>The run of the "limits" project that skipped handbook.md for its size.</summary>
+    public IndexRun? LimitsRun { get; private set; }
 }
 
 /// <summary>Indexing from the UI: live progress, run history, diagnostics, full rebuild and cancellation.</summary>
@@ -170,6 +188,37 @@ public sealed class IndexingTests(IndexingServerFixture fixture, PlaywrightFixtu
         await Expect(history.Locator("tbody tr").First).ToBeVisibleAsync();
         await Expect(history).Not.ToContainTextAsync(new Regex(@"\b(AM|PM)\b"));
         await Expect(Page.GetByTestId("run-history")).ToContainTextAsync(Arabic("RunHistory"));
+        await AssertHealthyAsync();
+    }
+
+    [Fact]
+    public async Task A_file_skipped_for_its_size_is_listed_and_one_click_raises_the_folder_limit()
+    {
+        var run = Assert.IsType<IndexRun>(Fixture.LimitsRun);
+        await GotoAsync("/indexing/runs/" + run.Id);
+        var panel = Page.Locator("[data-ui-id='indexing.runs.run-id.file-limits']");
+        await Expect(panel).ToBeVisibleAsync();
+        await Expect(panel.GetByTestId("file-limits-reason-size")).ToContainTextAsync("Too large");
+        await Expect(panel.GetByTestId("file-limits-files")).ToContainTextAsync("docs/handbook.md");
+        await Expect(panel.GetByTestId("file-limits-files")).ToContainTextAsync("is larger than the maximum file size of 1 KB (the folder limit)");
+        await Expect(panel.GetByTestId("file-limits-folders")).ToContainTextAsync("Set for this folder");
+
+        var raise = panel.Locator("[data-ui-id='indexing.runs.run-id.file-limits.raise'][data-ui-key='docs']");
+        await Expect(raise).ToHaveTextAsync("Raise to 1 MB");
+        await raise.ClickAsync();
+        await Expect(Dialog.GetByText("Raise the maximum file size of folder 'docs' from 1 KB to 1 MB?", new() { Exact = false })).ToBeVisibleAsync();
+        await ConfirmDialogAsync("Raise to 1 MB");
+        await ExpectSnackbarAsync("The maximum file size of folder 'docs' was raised.");
+        await Expect(panel.GetByTestId("file-limits-raised")).ToContainTextAsync("Folder 'docs' now indexes files up to 1 MB.");
+        // The folder's limit is the new one; the raise is audited.
+        await Expect(panel.GetByTestId("file-limits-folders")).ToContainTextAsync("1 MB");
+        var audited = await Server.WithScopeAsync(sp => sp.GetRequiredService<ContextIndex.Modules.Identity.IIdentityDb>().AuditEvents
+            .Where(a => a.Action == "project.file-size-limit-changed" && a.Target == "limits").Select(a => a.Details).ToListAsync());
+        Assert.Contains("Maximum file size of the folder docs: 1 KB → 1 MB", audited);
+
+        // The project's quality tab lists the same run.
+        await GotoAsync("/projects/limits/statistics?tab=quality");
+        await Expect(Page.Locator("[data-ui-id='projects.id.statistics.quality.file-limits']")).ToContainTextAsync("docs/handbook.md");
         await AssertHealthyAsync();
     }
 

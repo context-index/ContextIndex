@@ -62,7 +62,7 @@ public sealed class EntityResolution(IKnowledgeIndexReader reader, EvidenceFilte
         if (keys.Count > 1)
         {
             // Prefer non-diagram, more certain definitions when that makes the choice unique.
-            var strong = byName.Where(e => keys.Contains(e.Key) && e.Kind != EntityKinds.DiagramNode).Select(e => e.Key).Distinct(StringComparer.Ordinal).ToList();
+            var strong = byName.Where(e => keys.Contains(e.Key) && e.Kind is not (EntityKinds.DiagramNode or EntityKinds.JsonValue)).Select(e => e.Key).Distinct(StringComparer.Ordinal).ToList();
             if (strong.Count == 1) keys = strong;
         }
         if (keys.Count > 1)
@@ -80,7 +80,7 @@ public sealed class EntityResolution(IKnowledgeIndexReader reader, EvidenceFilte
     private static bool IsKnownPrefix(string prefix) => prefix is "table" or "view" or "column" or "procedure" or "sql_function" or "trigger"
         or "index" or "primary_key" or "foreign_key" or "type" or "method" or "constructor" or "property" or "field" or "function"
         or "endpoint" or "feature" or "service" or "module" or "application" or "document" or "section" or "diagram" or "diagram_node"
-        or "library" or "namespace";
+        or "library" or "namespace" or "json_value";
 
     /// <summary>Raw keys under which an unresolved reference to <paramref name="key"/> might have been recorded.</summary>
     public static IReadOnlyList<string> ReferenceVariants(string key)

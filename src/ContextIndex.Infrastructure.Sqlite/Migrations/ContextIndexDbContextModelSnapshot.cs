@@ -16,7 +16,7 @@ partial class ContextIndexDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261126182329_ProjectResourceLimits";
+    public override string LastMigrationId => "20261126221626_LargeFileLimits";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -181,6 +181,10 @@ partial class ContextIndexDbContextModelSnapshot : ModelSnapshot
                     .HasMaxLength(63)
                     .HasColumnType("TEXT");
 
+                b.Property<string>("Reason")
+                    .HasMaxLength(16)
+                    .HasColumnType("TEXT");
+
                 b.Property<Guid>("RunId")
                     .HasColumnType("TEXT");
 
@@ -188,6 +192,9 @@ partial class ContextIndexDbContextModelSnapshot : ModelSnapshot
                     .IsRequired()
                     .HasMaxLength(16)
                     .HasColumnType("TEXT");
+
+                b.Property<long?>("SizeBytes")
+                    .HasColumnType("INTEGER");
 
                 b.Property<Guid?>("SourceId")
                     .HasColumnType("TEXT");
@@ -456,6 +463,9 @@ partial class ContextIndexDbContextModelSnapshot : ModelSnapshot
                     .HasColumnType("INTEGER");
 
                 b.Property<int?>("IntervalMinutes")
+                    .HasColumnType("INTEGER");
+
+                b.Property<int?>("MaxFileSizeKb")
                     .HasColumnType("INTEGER");
 
                 b.Property<string>("Name")

@@ -95,6 +95,14 @@ internal sealed class RunState
     public void StoreStages() => Run.StagesJson = IndexRunStages.Serialize(Stages.Select(s => s.Snapshot()));
 
     // Phase timings (wall clock of each phase; reads, parses and stores are summed over files and workers).
+    /// <summary>Files the scan skipped because they are larger than the effective maximum file size.</summary>
+    public int SkippedTooLarge { get; set; }
+    /// <summary>Files indexed with a limit (analyzer structure caps, streamed source code, the per-file embedding limit).</summary>
+    public int LimitedFiles { get; set; }
+    /// <summary>Files read as a stream (larger than 16 MB).</summary>
+    public int StreamedFiles { get; set; }
+    /// <summary>Chunks that stay keyword-only because of the per-file embedding limit.</summary>
+    public long KeywordOnlyChunks { get; set; }
     public TimeSpan ScanTime { get; set; }
     public TimeSpan FileStage { get; set; }
     public TimeSpan CorpusAnalysis { get; set; }
@@ -252,7 +260,7 @@ internal sealed class RunState
     }
 
     public void Diagnostic(Guid? sourceId, string? path, string stage, string? component, DiagnosticSeverity severity, string message,
-        int? line = null, int attempts = 1)
+        int? line = null, int attempts = 1, string? reason = null, long? sizeBytes = null)
     {
         if (severity == DiagnosticSeverity.Error)
         {
@@ -267,6 +275,7 @@ internal sealed class RunState
             {
                 RunId = Run.Id, ProjectId = Run.ProjectId, SourceId = sourceId, Path = path, Stage = stage, Component = component,
                 Severity = severity, Message = message.Length > 2000 ? message[..2000] : message, Line = line, Attempts = attempts,
+                Reason = reason, SizeBytes = sizeBytes,
             });
             if (totalDiagnostics == MaxDiagnosticsPerRun)
             {

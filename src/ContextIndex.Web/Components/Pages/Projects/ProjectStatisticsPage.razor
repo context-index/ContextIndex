@@ -161,6 +161,7 @@
                             <StatTile Label="@L["UndocumentedEntities"]" Value="@MonitoringUi.Number(q.UndocumentedEntities)" Icon="@Icons.FileText" Hint="@L["OfEntities", q.Entities]" />
                         </div>
                         <p class="ci-help">@L["QualityNote"]</p>
+                        <FileLimitsPanel ProjectId="@Id" UiId="projects.id.statistics.quality.file-limits" ShowWhenEmpty="true" />
                         <div class="ci-grid-2">
                             <Section Title="@L["TopUnresolvedTargets"]" Level="3">
                                 <BarList Title="@L["TopUnresolvedTargets"]" Items="@(q.TopUnresolvedTargets.Select(g => new BarList.Bar($"{g.Kind} → {g.Key}", g.Count)).ToList())" MaxItems="10" />

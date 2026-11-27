@@ -3,6 +3,7 @@ using ContextIndex.Analyzers.Text;
 using ContextIndex.Core.Knowledge;
 using ContextIndex.Core.Plugins;
 using ContextIndex.Core.Text;
+using ContextIndex.Core.Text.Json;
 
 namespace ContextIndex.Analyzers.Code;
 
@@ -10,7 +11,8 @@ namespace ContextIndex.Analyzers.Code;
 /// Key-path-aware analyzer for configuration files: YAML, JSON (with comments), TOML, INI/properties and <c>.env</c> templates.
 /// Chunks follow the key structure: top-level keys (tables, sections) are segments whose heading path is the key path
 /// (<c>services &gt; web &gt; environment</c>), entries larger than the target chunk size are split at their child keys, and
-/// small neighbours are merged. Top-level and second-level keys are reported as sections. No entities are emitted.
+/// small neighbours are merged. Top-level and second-level keys are reported as sections. JSON is analyzed by the streaming
+/// <see cref="JsonStructureChunker"/> (JSON Pointer headings, sections and JSON value entities).
 /// </summary>
 /// <remarks>Files that typically hold secrets (<c>.env</c>, key stores, credential files) are never indexed at all, see
 /// <see cref="SensitiveFiles"/>; <c>.env.example</c>-style templates are.</remarks>
@@ -22,7 +24,7 @@ public sealed partial class ConfigFileAnalyzer : IContentAnalyzer
 
     public string Id => AnalyzerId;
     public string DisplayName => "Configuration (YAML, JSON, TOML, INI, .env templates)";
-    public string Version => "1.0.0";
+    public string Version => "1.1.0";
     public int Priority => 50;
 
     public bool CanAnalyze(SourceFileDescriptor file)
@@ -45,13 +47,13 @@ public sealed partial class ConfigFileAnalyzer : IContentAnalyzer
             analysis.Chunks = [];
             return Task.FromResult(analysis);
         }
+        var language = SourceLanguages.ForPath(file.RelativePath)?.Id;
+        if (language == "json") return Task.FromResult(AnalyzeJson(context, content, analysis, cancellationToken));
         try
         {
-            var language = SourceLanguages.ForPath(file.RelativePath)?.Id;
             var nodes = language switch
             {
                 "yaml" => Yaml(lines, lastLine),
-                "json" => Json(content, lastLine),
                 "toml" => Toml(lines, lastLine),
                 "ini" => Ini(lines, lastLine, file.RelativePath.EndsWith(".properties", StringComparison.OrdinalIgnoreCase)),
                 "msbuild" or "maven" => Xml(content, lines),
@@ -248,102 +250,29 @@ public sealed partial class ConfigFileAnalyzer : IContentAnalyzer
 
     // ───────────────────────── JSON ─────────────────────────
 
-    internal static List<ConfigNode> Json(string content, int lastLine)
+    /// <summary>
+    /// JSON with the streaming structure analyzer (<see cref="JsonStructureChunker"/>; no node limit, the same analysis as for streamed large
+    /// files): chunks cut at value boundaries with the JSON Pointer where each chunk starts (and ends) as its heading path, the root's members and
+    /// the containers of the second level as sections, values of the first three levels as JSON value entities (pointer, type, line range, size,
+    /// value hash; at most 10,000 per file, by depth). Invalid JSON keeps the structure found before the error and chunks the rest by size.
+    /// </summary>
+    private static DocumentAnalysis AnalyzeJson(AnalysisContext context, string content, DocumentAnalysis analysis, CancellationToken cancellationToken)
     {
-        var text = content.Replace("\r\n", "\n", StringComparison.Ordinal);
-        var index = new LineIndex(text);
-        var roots = new List<ConfigNode>();
-        var position = 0;
-        var count = 0;
-        SkipTrivia(text, ref position);
-        if (position >= text.Length) return roots;
-        var top = new ConfigNode("$", 1, 0);
-        ParseValue(text, ref position, top, 0);
-        top.EndLine = lastLine;
-        // An object at the top: its keys are the roots; an array: its elements.
-        return top.Children;
-
-        void ParseValue(string s, ref int p, ConfigNode owner, int depth)
-        {
-            if (depth > 256) throw new FormatException("JSON nesting is too deep.");
-            SkipTrivia(s, ref p);
-            if (p >= s.Length) return;
-            var c = s[p];
-            if (c == '{')
-            {
-                p++;
-                while (true)
-                {
-                    SkipTrivia(s, ref p);
-                    if (p >= s.Length) return;
-                    if (s[p] == '}') { p++; return; }
-                    if (s[p] == ',') { p++; continue; }
-                    if (s[p] != '"') throw new FormatException($"Expected a key at line {index.LineOf(p)}.");
-                    var keyStart = p;
-                    var key = ReadString(s, ref p);
-                    SkipTrivia(s, ref p);
-                    if (p < s.Length && s[p] == ':') p++;
-                    var node = new ConfigNode(Clip(key), index.LineOf(keyStart), depth);
-                    if (depth < 5 && ++count < MaxNodes) owner.Children.Add(node);
-                    ParseValue(s, ref p, node, depth + 1);
-                    node.EndLine = Math.Max(node.StartLine, index.LineOf(Math.Max(keyStart, p - 1)));
-                }
-            }
-            if (c == '[')
-            {
-                p++;
-                var element = 0;
-                while (true)
-                {
-                    SkipTrivia(s, ref p);
-                    if (p >= s.Length) return;
-                    if (s[p] == ']') { p++; return; }
-                    if (s[p] == ',') { p++; continue; }
-                    var start = p;
-                    var item = new ConfigNode("[" + element++ + "]", index.LineOf(start), depth);
-                    var isContainer = s[p] is '{' or '[';
-                    ParseValue(s, ref p, item, depth + 1);
-                    if (p == start) throw new FormatException($"Unexpected '{s[p]}' at line {index.LineOf(p)}.");
-                    item.EndLine = Math.Max(item.StartLine, index.LineOf(Math.Max(start, p - 1)));
-                    if (isContainer && depth < 5 && ++count < MaxNodes) owner.Children.Add(item);
-                }
-            }
-            if (c == '"') { ReadString(s, ref p); return; }
-            while (p < s.Length && s[p] is not (',' or '}' or ']' or '\n')) p++;
-        }
-    }
-
-    private static void SkipTrivia(string s, ref int p)
-    {
-        while (p < s.Length)
-        {
-            if (char.IsWhiteSpace(s[p])) { p++; continue; }
-            if (s[p] == '/' && p + 1 < s.Length && s[p + 1] == '/')
-            {
-                while (p < s.Length && s[p] != '\n') p++;
-                continue;
-            }
-            if (s[p] == '/' && p + 1 < s.Length && s[p + 1] == '*')
-            {
-                var end = s.IndexOf("*/", p + 2, StringComparison.Ordinal);
-                p = end < 0 ? s.Length : end + 2;
-                continue;
-            }
-            break;
-        }
-    }
-
-    private static string ReadString(string s, ref int p)
-    {
-        var start = ++p;
-        while (p < s.Length && s[p] != '"')
-        {
-            if (s[p] == '\\') p++;
-            p++;
-        }
-        var value = s[start..Math.Min(p, s.Length)];
-        p = Math.Min(p + 1, s.Length);
-        return value;
+        var chunks = new List<ExtractedChunk>();
+        using var bytes = new MemoryStream(System.Text.Encoding.UTF8.GetBytes(content), writable: false);
+        var target = Math.Max(200, context.ChunkTargetCharacters);
+        var result = JsonStructureChunker.Run(bytes, new JsonChunkerOptions { TargetCharacters = target, MaxCharacters = Math.Max(target, context.ChunkMaxCharacters) },
+            chunks.Add, cancellationToken);
+        analysis.Chunks = chunks;
+        analysis.Sections.AddRange(result.Sections);
+        analysis.Entities.AddRange(JsonStructureEntities.ToEntities(result.Nodes, context.DocumentKey));
+        if (result.Error is { } error)
+            analysis.Diagnostics.Add(new AnalysisDiagnostic(DiagnosticSeverity.Info, "Configuration structure not recognized: " + error, result.ErrorLine, AnalyzerId));
+        if (result.EntitiesCapped)
+            analysis.Diagnostics.Add(new AnalysisDiagnostic(DiagnosticSeverity.Info,
+                $"{result.Nodes.Count.ToString("N0", System.Globalization.CultureInfo.InvariantCulture)} JSON values are recorded as entities (the limit per file, by " +
+                "depth); every value stays searchable and readable by JSON Pointer (get_json_value).", null, AnalyzerId) { Reason = Core.Indexing.FileLimitReasons.Analyzer });
+        return analysis;
     }
 
     // ───────────────────────── TOML ─────────────────────────

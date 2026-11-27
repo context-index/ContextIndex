@@ -28,7 +28,8 @@ public static class ServiceMessages
     public const string FolderPathMissing = "The folder does not exist or is not accessible to the server.";
     public const string GitRefRequired = "A branch, tag or commit is required when indexing a Git ref.";
     public const string GitRefInvalid = "The Git ref contains unsupported characters.";
-    public const string FolderMaxFileSizeRange = "The maximum file size must be between 1 KB and 100 MB.";
+    public const string MaxFileSizeRange = "The maximum file size must be between 1 KB and 4 GB.";
+    public const string FolderMaxFileSizeInheritRange = "The maximum file size must be 0 (the project's or the server's limit) or between 1 KB and 4 GB.";
     public const string FolderExtensionInvalid = "'{0}' is not a valid file extension (e.g. .md).";
     public const string FolderExcludesTooMany = "Too many or too long exclusion patterns.";
     public const string ProjectIdExists = "A project with id '{0}' already exists.";
@@ -36,6 +37,7 @@ public static class ServiceMessages
     public const string ProjectDeleteAdminOnly = "Only administrators can delete projects.";
     public const string ProjectCannotManage = "You cannot manage project '{0}'.";
     public const string ProjectNotFound = "Project '{0}' was not found.";
+    public const string FolderNotFound = "Source folder '{0}' was not found in this project.";
     public const string ProjectBeingDeleted = "Project '{0}' is being deleted.";
     public const string ProjectIdBeingDeleted = "The id '{0}' can be used again when the deletion of the earlier project with this id has finished.";
     public const string ProjectDeletionFailed = "Deleting project '{0}' failed: {1} It is retried when the server starts or when you delete the project again.";

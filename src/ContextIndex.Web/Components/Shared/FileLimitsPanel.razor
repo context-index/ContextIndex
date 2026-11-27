@@ -1,0 +1,183 @@
+@* Files a run skipped or indexed with a limit (size, binary, generated, encoding, analyzer, embedding, streamed large files), the maximum file
+   size of each folder and the one-click "raise the limit for this folder". Shown on the run page (RunId) and the project's quality tab
+   (ProjectId: the latest finished run). Never silent: every limited file of the run is listed with its reason. *@
+@inherits AppComponentBase
+@using ContextIndex.Core.Indexing
+@using ContextIndex.Modules.Monitoring.Diagnostics
+@using ContextIndex.Modules.Projects
+@inject ContextIndex.Modules.Indexing.Coordination.IIndexingCoordinator Coordinator
+@inject IServiceProvider Services
+
+@if (report is not null && (report.Items.Count > 0 || ShowWhenEmpty))
+{
+    <Section Title="@L["FileLimitsTitle"]" Description="@L["FileLimitsHint"]" data-testid="file-limits" data-ui-id="@UiId">
+        <ChildContent>
+            <div class="ci-stack">
+                <div class="ci-cluster" data-testid="file-limits-reasons">
+                    @if (report.ByReason.Count == 0)
+                    {
+                        <span class="ci-muted ci-small">@L["FileLimitsNone"]</span>
+                    }
+                    @foreach (var reason in report.ByReason)
+                    {
+                        <Badge Tone="@ReasonTone(reason.Name)" data-testid="@($"file-limits-reason-{reason.Name}")">@ReasonText(reason.Name) · @reason.Count.ToString("N0")</Badge>
+                    }
+                </div>
+                @if (report.Folders.Count > 0)
+                {
+                    <DataTable Items="report.Folders" Caption="@L["FileLimitsFolders"]" MinWidth="320px" TestId="file-limits-folders" Paginate="false" Dense="true">
+                        <HeaderContent>
+                            <th scope="col">@L["FolderName"]</th>
+                            <th scope="col">@L["MaxFileSize"]</th>
+                            <th scope="col">@L["FileLimitsSkippedForSize"]</th>
+                            <th scope="col"><span class="ci-visually-hidden">@L["Actions"]</span></th>
+                        </HeaderContent>
+                        <RowTemplate>
+                            <td><span class="ci-mono">@context.Folder</span></td>
+                            <td>
+                                @FileSizeLimits.Format(context.LimitKb)
+                                <div class="ci-cell-sub">@LimitSourceText(context.Source)</div>
+                            </td>
+                            <td>
+                                @if (context.SkippedFiles > 0)
+                                {
+                                    <span>@L["FileLimitsSkippedCount", context.SkippedFiles, Ui.Bytes(context.LargestSkippedBytes)]</span>
+                                }
+                                else
+                                {
+                                    <span class="ci-muted">0</span>
+                                }
+                            </td>
+                            <td class="ci-nowrap">
+                                @if (report.CanManage && context.SuggestedLimitKb is { } suggested && suggested > context.LimitKb)
+                                {
+                                    <Button Variant="ButtonVariant.Primary" Size="ControlSize.Small" Icon="@Icons.ArrowUp" Loading="@(raising == context.FolderId)"
+                                            OnClick="() => RaiseAsync(context, suggested)" data-testid="raise-folder-limit" data-ui-id="@(UiId + ".raise")" data-ui-key="@context.Folder">
+                                        @L["FileLimitsRaise", FileSizeLimits.Format(suggested)]
+                                    </Button>
+                                }
+                            </td>
+                        </RowTemplate>
+                    </DataTable>
+                }
+                @if (report.Items.Count > 0)
+                {
+                    <div data-ui-id="@(UiId + ".files")">
+                    <DataTable Items="report.Items" Caption="@L["FileLimitsFiles"]" MinWidth="320px" TestId="file-limits-files" Paginate="true" PageSize="25" Dense="true">
+                        <HeaderContent>
+                            <th scope="col">@L["Path"]</th>
+                            <th scope="col">@L["FileLimitsReason"]</th>
+                            <th scope="col" class="ci-col-md">@L["Size"]</th>
+                            <th scope="col">@L["Message"]</th>
+                        </HeaderContent>
+                        <RowTemplate>
+                            <td><span class="ci-mono ci-break ci-small">@(context.Folder is null ? context.Path : $"{context.Folder}/{context.Path}")</span></td>
+                            <td><Badge Tone="@ReasonTone(context.Reason)">@ReasonText(context.Reason)</Badge></td>
+                            <td class="ci-col-md ci-nowrap">@(context.SizeBytes is { } size ? Ui.Bytes(size) : "–")</td>
+                            <td><span class="ci-break ci-small">@context.Message</span></td>
+                        </RowTemplate>
+                    </DataTable>
+                    </div>
+                    @if (report.ItemsTruncated)
+                    {
+                        <p class="ci-help">@L["FileLimitsTruncated", report.Items.Count]</p>
+                    }
+                }
+                @if (raised is { } done)
+                {
+                    <Callout Tone="Tone.Success" Live="true" Title="@L["FileLimitsRaisedTitle"]" data-testid="file-limits-raised">
+                        <ChildContent>@L["FileLimitsRaisedText", done.Folder, FileSizeLimits.Format(done.LimitKb)]</ChildContent>
+                        <Actions>
+                            <Button Variant="ButtonVariant.Secondary" Size="ControlSize.Small" Icon="@Icons.Refresh" OnClick="IndexNowAsync" data-testid="file-limits-index-now"
+                                    data-ui-id="@(UiId + ".index-now")">@L["IndexNow"]</Button>
+                        </Actions>
+                    </Callout>
+                }
+            </div>
+        </ChildContent>
+    </Section>
+}
+
+@code {
+    /// <summary>The run whose limited files are shown (the run page).</summary>
+    [Parameter] public Guid? RunId { get; set; }
+    /// <summary>The project whose latest finished run is shown (the quality tab).</summary>
+    [Parameter] public string? ProjectId { get; set; }
+    /// <summary>The catalog id of this panel on its page (its actions add ".raise", ".files" and ".index-now").</summary>
+    [Parameter, EditorRequired] public string UiId { get; set; } = "";
+    /// <summary>Show the panel (folder limits) when the run limited no file.</summary>
+    [Parameter] public bool ShowWhenEmpty { get; set; }
+    /// <summary>Called after a limit was raised (the page reloads what depends on it).</summary>
+    [Parameter] public EventCallback OnChanged { get; set; }
+
+    private FileLimitReport? report;
+    private (Guid? RunId, string? ProjectId)? loaded;
+    private Guid? raising;
+    private (string Folder, int LimitKb)? raised;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        if (loaded == (RunId, ProjectId)) return;
+        loaded = (RunId, ProjectId);
+        raised = null;
+        await LoadAsync();
+    }
+
+    public async Task LoadAsync()
+    {
+        await TryAsync(async () => report = RunId is { } run
+            ? await QueryAsync((sp, scope, ct) => sp.Get<FileLimitService>().GetForRunAsync(scope, run, ct))
+            : ProjectId is { } project ? await QueryAsync((sp, scope, ct) => sp.Get<FileLimitService>().GetForProjectAsync(scope, project, ct)) : null);
+    }
+
+    private async Task RaiseAsync(FolderFileLimit folder, int suggestedKb)
+    {
+        if (report is null) return;
+        var text = L["FileLimitsRaiseConfirm", folder.Folder, FileSizeLimits.Format(folder.LimitKb), FileSizeLimits.Format(suggestedKb)].Value;
+        if (suggestedKb > FileSizeLimits.WarningKb) text += " " + L["MaxFileSizeWarning"].Value;
+        if (await Confirm.AskAsync(L["FileLimitsRaiseTitle"], text, L["FileLimitsRaise", FileSizeLimits.Format(suggestedKb)], L["Cancel"], destructive: false) != true) return;
+        raising = folder.FolderId;
+        var projectId = report.ProjectId;
+        var ok = await TryAsync(async () => await QueryAsync((sp, scope, ct) =>
+            sp.Get<ProjectService>().SetFileSizeLimitAsync(scope, projectId, folder.FolderId, suggestedKb, ct)), L["FileLimitsRaisedToast", folder.Folder]);
+        raising = null;
+        if (!ok) return;
+        (Services.GetService(typeof(ContextIndex.Core.Usage.FeatureUsageCounters)) as ContextIndex.Core.Usage.FeatureUsageCounters)?.Count(ContextIndex.Core.Usage.FeatureUsageKeys.Feature, "file-limits.raised");
+        raised = (folder.Folder, suggestedKb);
+        await LoadAsync();
+        await OnChanged.InvokeAsync();
+    }
+
+    private async Task IndexNowAsync()
+    {
+        if (report is null) return;
+        var projectId = report.ProjectId;
+        await TryAsync(async () =>
+        {
+            var scope = await GetScopeAsync();
+            if (!scope.CanManage(projectId)) throw new AccessDeniedException(L["CannotManageProject"]);
+            await InBackgroundAsync(ct => Coordinator.EnqueueAsync(projectId, ContextIndex.Core.Indexing.IndexTrigger.Manual, false, scope.DisplayName, ct));
+        }, L["IndexingQueued", projectId]);
+    }
+
+    private string ReasonText(string reason)
+    {
+        var text = L["FileLimitReason_" + reason];
+        return text.ResourceNotFound ? reason : text.Value;
+    }
+
+    private string LimitSourceText(string source)
+    {
+        var text = L["FileLimitSource_" + source];
+        return text.ResourceNotFound ? source : text.Value;
+    }
+
+    private static Tone ReasonTone(string reason) => reason switch
+    {
+        FileLimitReasons.Size => Tone.Warning,
+        FileLimitReasons.Encoding => Tone.Warning,
+        FileLimitReasons.Binary or FileLimitReasons.Generated => Tone.Neutral,
+        FileLimitReasons.Streamed => Tone.Info,
+        _ => Tone.Info,
+    };
+}

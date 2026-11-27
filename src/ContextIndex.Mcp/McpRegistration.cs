@@ -10,7 +10,8 @@ public static class McpRegistration
         "source code, database schemas and their relationships). Start with search_knowledge; open full text with " +
         "get_document; use get_table_details, get_entity_relationships, trace_dependencies and analyze_impact for " +
         "structural questions. For sub-projects, solutions, workspaces, modules, layers and how a project is organized call " +
-        "get_project_structure (get_project_information lists source folders, not sub-projects). " +
+        "get_project_structure (get_project_information lists source folders, not sub-projects). For one value of a large JSON file call " +
+        "get_json_value with its JSON Pointer (e.g. /cases/12/result) instead of reading the whole document. " +
         "Results cite project, path and line numbers. Relationship certainty: verified (proven by a " +
         "parser/compiler), documented (stated in documentation), inferred (potential; only when includeInferred=true).";
 

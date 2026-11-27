@@ -961,7 +961,7 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | `projects/change-database` | all | outdated | changed: code, text |
 | `projects/database` | all | outdated | changed: code, text |
 | `projects/detail` | all | outdated | changed: code, style, text |
-| `projects/folder` | all | outdated | changed: code |
+| `projects/folder` | all | outdated | changed: code, text |
 | `projects/links` | all | outdated | changed: code, style, text |
 | `projects/list` | all | outdated | changed: code, style, text |
 | `projects/quality` | all | outdated | changed: code, style, text |
@@ -974,7 +974,7 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | `projects/wizard-details` | all | outdated | changed: code, style, text |
 | `projects/wizard-errors` | all | outdated | changed: code, style, text |
 | `projects/wizard-filetypes` | all | outdated | changed: code, style, text |
-| `projects/wizard-folder` | all | outdated | changed: code |
+| `projects/wizard-folder` | all | outdated | changed: code, text |
 | `projects/wizard-indexing` | all | outdated | changed: code, style, text |
 | `projects/wizard-review` | all | outdated | changed: code, style, text |
 | `projects/wizard-sources` | all | outdated | changed: code, style, text |

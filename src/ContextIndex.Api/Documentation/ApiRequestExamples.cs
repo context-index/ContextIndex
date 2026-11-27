@@ -87,6 +87,12 @@ public static class ApiRequestExamples
             new("changes", "Index changed files only", new IndexRequest()),
             new("rebuild", "Rebuild the whole index", new IndexRequest(FullRebuild: true)),
         ],
+        [typeof(FileSizeLimitUpdate)] =
+        [
+            new("folder", "Raise the limit of the docs folder to 512 MB", new FileSizeLimitUpdate(null, "docs", 512 * 1024)),
+            new("project", "Set the project's limit to 1 GB", new FileSizeLimitUpdate(null, null, 1024 * 1024)),
+            new("inherit", "The docs folder uses the project's limit again", new FileSizeLimitUpdate(null, "docs", null)),
+        ],
         [typeof(CreateApiKeyRequest)] =
         [
             new("ci", "Key for a CI pipeline, one project, 90 days", new CreateApiKeyRequest("CI pipeline", ["shop-backend"], 90)),

@@ -83,6 +83,19 @@ public sealed class KnowledgeTools(IServiceProvider services)
         RunAsync("get_document", (scope, sp) => sp.GetRequiredService<DocumentService>()
             .GetAsync(scope, documentId, projectId, path, startLine, endLine, maxLines, includeOutline, cancellationToken), cancellationToken);
 
+    [McpServerTool(Name = "get_json_value", ReadOnly = true, Destructive = false, Idempotent = true, OpenWorld = false)]
+    [Description("Read one value of an indexed JSON document by JSON Pointer (RFC 6901, e.g. /cases/12/result) without reading the whole file: its JSON text as indexed (truncated at maxCharacters), type, line range, size, value hash and the pointers of its first members or elements to drill down. Search results of JSON files carry the pointer of each chunk as their heading path; JSON value entities (kind json_value) carry it as their qualified name.")]
+    public Task<JsonValueResponse> GetJsonValue(
+        [Description("JSON Pointer of the value, e.g. /cases/12/result (empty: the whole document).")] string pointer = "",
+        [Description("Document id from a search result.")] long? documentId = null,
+        [Description("Project id (with path).")] string? projectId = null,
+        [Description("Path relative to the source folder, optionally prefixed with the source name (e.g. docs/evidence.json).")] string? path = null,
+        [Description("Characters of the value's JSON text to return at most (default 20000, max 200000).")] int maxCharacters = 20_000,
+        [Description("Pointers of the first members or elements to list (default 50, max 500).")] int maxChildren = 50,
+        CancellationToken cancellationToken = default) =>
+        RunAsync("get_json_value", (scope, sp) => sp.GetRequiredService<DocumentService>()
+            .GetJsonValueAsync(scope, documentId, projectId, path, pointer, maxCharacters, maxChildren, cancellationToken), cancellationToken);
+
     [McpServerTool(Name = "get_document_hierarchy", ReadOnly = true, Destructive = false, Idempotent = true, OpenWorld = false)]
     [Description("Documentation hierarchy derived from numbered headings (e.g. 1.2.3) and document structure, with missing/ambiguous parent detection. Not a code dependency graph.")]
     public Task<HierarchyResponse> GetDocumentHierarchy(
