@@ -66,5 +66,11 @@ public sealed class FirstSearchMeasurementTests
             builder.UseEnvironment("Production");
             builder.WithoutEventLog();
         }
+
+        protected override void Dispose(bool disposing)
+        {
+            base.Dispose(disposing);
+            if (disposing) Hosting.FactoryRelease.Release(this);
+        }
     }
 }
