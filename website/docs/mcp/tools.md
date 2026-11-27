@@ -14,6 +14,7 @@ agents receive in `tools/list`.
 |---|---|---|
 | [`search_knowledge`](#search_knowledge) | Passages of documentation and code, with citations | "Where is the order status changed?" |
 | [`get_document`](#get_document) | The text of one document, by line ranges | "Show lines 40–80 of schema.sql." |
+| [`get_json_value`](#get_json_value) | One value of a JSON document by JSON Pointer, without reading the file | "What is the result of case 12 in evidence.json?" |
 | [`get_document_hierarchy`](#get_document_hierarchy) | The numbered documentation tree (1, 1.1, 1.1.2 …) | "What is under chapter 1.2?" |
 | [`get_table_details`](#get_table_details) | Columns, keys, indexes, triggers, usages of a table or view | "What does the Orders table look like and who writes it?" |
 | [`find_entities`](#find_entities) | Entities by name: tables, classes, methods, endpoints, features … | "Is there a class called PaymentService?" |
@@ -221,6 +222,30 @@ the request.</span>
 `level`, `startLine`, `endLine`).
 
 Errors: <span class="ci-msg">Specify a documentId, or a projectId together with a path (source/relative/path.md).</span> ·
+<span class="ci-msg">The document was not found or you do not have access to it.</span>
+
+## get_json_value {#get_json_value}
+
+> Read one value of an indexed JSON document by JSON Pointer (RFC 6901, e.g. /cases/12/result) without reading the whole file: its JSON
+> text as indexed (truncated at maxCharacters), type, line range, size, value hash and the pointers of its first members or elements to
+> drill down. Search results of JSON files carry the pointer of each chunk as their heading path; JSON value entities (kind json_value)
+> carry it as their qualified name.
+
+| Argument | Type | Default | Rules |
+|---|---|---|---|
+| `pointer` | string | `""` | `/cases/12/result`; `~1` is a slash and `~0` a tilde in a key; empty: the whole document. |
+| `documentId` | integer | – | From a search result. Either this, or `projectId` with `path`. |
+| `projectId` | string | – | With `path`. |
+| `path` | string | – | Relative to the source folder, optionally prefixed with the source name (`docs/evidence.json`). |
+| `maxCharacters` | integer | `20000` | Clamped to 100–200000. |
+| `maxChildren` | integer | `50` | Clamped to 0–500. |
+
+**Result.** `document` (as for `get_document`) and `value`: `pointer`, `found`, `kind` (`object`, `array`, `string`, `number`,
+`boolean`, `null`), `startLine`, `endLine`, `json`, `truncated`, `sizeBytes`, `childCount`, `children[]` (pointers), `childrenTruncated`,
+`hash` (16 hex digits; the same as the entity's `valueHash`) and, when nothing was found, `error` (the pointer does not exist, or the JSON
+is invalid before it). The value is read from the index as a stream: a JSON file of 45 MB is never loaded at once. Read-only.
+
+Errors: <span class="ci-msg">A JSON Pointer is empty or starts with '/', e.g. /cases/12/result.</span> ·
 <span class="ci-msg">The document was not found or you do not have access to it.</span>
 
 ## get_document_hierarchy {#get_document_hierarchy}

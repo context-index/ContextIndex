@@ -44,12 +44,33 @@ public sealed class DocumentWrite
     public IReadOnlyList<ExtractedRelation> Relations { get; init; } = [];
 
     /// <summary>A copy that replaces the document <paramref name="existingId"/> (null: insert or upsert by path).</summary>
-    public DocumentWrite WithExistingId(long? existingId) => new()
+    public DocumentWrite WithExistingId(long? existingId) => Copy(existingId, Chunks, ContentHash, AnalyzerFingerprint);
+
+    /// <summary>A copy with other chunks (a streamed document written at once by a store without batch support).</summary>
+    public DocumentWrite WithChunks(IReadOnlyList<ChunkWrite> chunks) => Copy(ExistingId, chunks, ContentHash, AnalyzerFingerprint);
+
+    /// <summary>A copy with another content hash (a streamed document is stored as incomplete, with an empty hash, until its last chunk).</summary>
+    public DocumentWrite WithContentHash(string contentHash) => Copy(ExistingId, Chunks, contentHash, AnalyzerFingerprint);
+
+    /// <summary>The fingerprint of a streamed document whose chunks are still being written: never equal to a real one, so a run that was
+    /// interrupted meanwhile leaves a document that the next run indexes again.</summary>
+    public const string IncompleteFingerprint = "incomplete";
+
+    /// <summary>The document row of a streamed write before its chunks: no chunks, an empty content hash and <see cref="IncompleteFingerprint"/>.</summary>
+    public DocumentWrite AsIncomplete() => Copy(ExistingId, [], "", IncompleteFingerprint);
+
+    /// <summary>
+    /// The text is stored in the chunks only (<see cref="Content"/> is empty): a streamed large file. Its chunks are exact, contiguous slices of
+    /// the text in ordinal order, so readers rebuild any line range from them (<see cref="IKnowledgeIndexReader.GetDocumentChunkPageAsync"/>).
+    /// </summary>
+    public bool ContentInChunks => Content.Length == 0 && SizeBytes > 0;
+
+    private DocumentWrite Copy(long? existingId, IReadOnlyList<ChunkWrite> chunks, string contentHash, string analyzerFingerprint) => new()
     {
         ExistingId = existingId, ProjectId = ProjectId, SourceId = SourceId, SourceName = SourceName, Path = Path, DocumentKey = DocumentKey,
-        Title = Title, Kind = Kind, Numbering = Numbering, Language = Language, Content = Content, ContentHash = ContentHash, SizeBytes = SizeBytes,
+        Title = Title, Kind = Kind, Numbering = Numbering, Language = Language, Content = Content, ContentHash = contentHash, SizeBytes = SizeBytes,
         LineCount = LineCount, ModifiedAt = ModifiedAt, ChangeToken = ChangeToken, GitBranch = GitBranch, GitCommit = GitCommit,
-        Uncommitted = Uncommitted, Scope = Scope, AnalyzerFingerprint = AnalyzerFingerprint, AnalysisStatus = AnalysisStatus, Chunks = Chunks,
+        Uncommitted = Uncommitted, Scope = Scope, AnalyzerFingerprint = analyzerFingerprint, AnalysisStatus = AnalysisStatus, Chunks = chunks,
         Sections = Sections, Entities = Entities, Relations = Relations,
     };
 }

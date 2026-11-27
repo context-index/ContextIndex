@@ -239,7 +239,7 @@ public sealed class EvidenceRetriever(SearchService search, IKnowledgeIndexReade
         {
             if (result.Count >= MaxExpansions) break;
             var entities = await reader.FindEntitiesAsync(new EntityQuery { ProjectIds = projects, ExactName = name, Limit = 5 }, cancellationToken);
-            var entity = entities.Where(e => authorized.Contains(e.ProjectId) && e.Kind is not (EntityKinds.Document or EntityKinds.Section or EntityKinds.DiagramNode))
+            var entity = entities.Where(e => authorized.Contains(e.ProjectId) && e.Kind is not (EntityKinds.Document or EntityKinds.Section or EntityKinds.DiagramNode or EntityKinds.JsonValue))
                 .OrderBy(e => e.Certainty).FirstOrDefault();
             if (entity is null || !seenKeys.Add(entity.ProjectId + "|" + entity.Key)) continue;
             if (await DefiningPassageAsync(entity, $"defines {entity.Kind} {entity.Name}", existing.Concat(result), authorized, cancellationToken) is { } definition)

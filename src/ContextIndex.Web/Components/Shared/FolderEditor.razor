@@ -70,8 +70,16 @@
             <SelectOption Value="KnowledgeScope.Local">@L["ScopeLocal"]</SelectOption>
             <SelectOption Value="KnowledgeScope.Approved">@L["ScopeApproved"]</SelectOption>
         </Select>
-        <NumberField TValue="int" @bind-Value="Folder.MaxFileSizeKb" Label="@L["MaxFileSizeKb"]" Min="1" Max="102400" ReadOnly="ReadOnly" Error="@Get("MaxFileSizeKb")" Id="@FieldId("MaxFileSizeKb")" />
+        <NumberField TValue="int" @bind-Value="Folder.MaxFileSizeKb" Label="@L["MaxFileSizeKb"]" Min="0" Max="4194304" Suffix="KB"
+                     ReadOnly="ReadOnly" Error="@Get("MaxFileSizeKb")" Id="@FieldId("MaxFileSizeKb")" HelperText="@MaxFileSizeHint"
+                     data-ui-id="projects.id.folders.folder-editor.max-file-size" />
     </div>
+    @if (Folder.MaxFileSizeKb > ContextIndex.Core.Indexing.FileSizeLimits.WarningKb)
+    {
+        <Callout Tone="Tone.Warning" Dense="true" Live="true" data-testid="folder-max-file-size-warning" data-ui-id="projects.id.folders.folder-editor.max-file-size-warning">
+            @L["MaxFileSizeWarning"]
+        </Callout>
+    }
 
     <div class="ci-form-grid" style="--ci-min:280px">
         <div class="ci-stack ci-stack-sm">
@@ -184,6 +192,12 @@
     /// <summary>Validation messages for this folder keyed by property name.</summary>
     [Parameter] public IReadOnlyDictionary<string, string> Errors { get; set; } = new Dictionary<string, string>();
     [Parameter] public bool ReadOnly { get; set; }
+    /// <summary>The limit a folder without its own (0) uses: the project's, else the server default, in KB (null: not known here).</summary>
+    [Parameter] public int? InheritedMaxFileSizeKb { get; set; }
+
+    private string MaxFileSizeHint => Folder.MaxFileSizeKb > 0
+        ? L["FolderMaxFileSizeOwn", ContextIndex.Core.Indexing.FileSizeLimits.Format(Folder.MaxFileSizeKb)]
+        : InheritedMaxFileSizeKb is { } inherited ? L["FolderMaxFileSizeInherited", ContextIndex.Core.Indexing.FileSizeLimits.Format(inherited)] : L["FolderMaxFileSizeInheritedUnknown"];
     /// <summary>Path, Git mode, remote URL and file extensions are administrator-only (maintainers see them read-only).</summary>
     [Parameter] public bool LocationReadOnly { get; set; }
     [Parameter] public EventCallback OnRemove { get; set; }

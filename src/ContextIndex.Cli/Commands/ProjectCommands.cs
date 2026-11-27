@@ -24,6 +24,8 @@ public static class ProjectCommands
         "GPU limit of this project's indexing runs, 10-100 % (100 = no limit; above 80 % prints a warning); inherit uses the Embedding or system limit.");
     private static readonly CliOption CpuLimit = CliOption.Text("cpu-limit", "percent|inherit",
         "CPU limit of this project's indexing runs, 10-100 % (lowers its workers; the Indexing CPU limit still applies); inherit uses the feature limit.");
+    private static readonly CliOption MaxFileSize = CliOption.Text("max-file-size", "size|inherit",
+        "Maximum size of an indexed file: 512KB, 256MB, 2GB or a number of KB (1 KB to 4 GB; above 50 MB prints a warning); inherit uses the server default.");
     private static readonly CliOption EmbeddingProfile = CliOption.Text("embedding-profile", "id", "The embedding profile (\"default\" follows the system default).");
     private static readonly CliOption EmbeddingModel = CliOption.Text("embedding-model", "id", "An installed catalog embedding model (its preset profile is created when needed).");
     private static readonly CliOption Folder = CliOption.Text("folder", "spec", "A source folder: " + FolderSpecification.Syntax + ". Without kind= the kind is chosen from the files.", repeatable: true);
@@ -46,7 +48,7 @@ public static class ProjectCommands
                      "a real share of both: mixed; a remote mirror: mixed). A folder that cannot be read here needs kind=.");
         yield return new("projects update", "<id>", "Change a project's name, description, schedule, enabled state or embedding model.", CliModes.Both,
             [Name, Description, Schedule, Interval, CliOption.Text("enabled", "true|false", "Enable or disable the project."), EmbeddingProfile, EmbeddingModel,
-                GpuLimit, CpuLimit],
+                GpuLimit, CpuLimit, MaxFileSize],
             "PUT /api/v1/manage/projects/{id}", ["project.updated"], UpdateAsync);
         yield return new("projects enable", "<id>", "Enable a project (indexed by its schedule and searchable).", CliModes.Both, [], "PUT /api/v1/manage/projects/{id}",
             ["project.updated"], c => ModifyAsync(c, p => p.Enabled = true, null));
@@ -74,8 +76,22 @@ public static class ProjectCommands
             CliOption.Text("scope", "scope", "local or approved."),
             CliOption.Text("include-extension", "ext", "Index only these extensions (repeatable or comma-separated; \"default\" clears).", repeatable: true),
             CliOption.Text("exclude", "pattern", "Exclude files matching this .gitignore-style pattern (repeatable; \"none\" clears).", repeatable: true),
-            CliOption.Text("gitignore", "true|false", "Respect .gitignore files."), CliOption.Text("max-file-size-kb", "n", "Skip files larger than this."),
+            CliOption.Text("gitignore", "true|false", "Respect .gitignore files."),
+            CliOption.Text("max-file-size-kb", "n", "Skip files larger than this many KB (0: the project's or the server's limit)."),
+            CliOption.Text("max-file-size", "size|inherit", "Maximum size of an indexed file of this folder: 512KB, 256MB, 2GB (1 KB to 4 GB); inherit uses the project's or the server's limit."),
         ], "PUT /api/v1/manage/projects/{id}", ["project.updated"], FoldersUpdateAsync);
+        yield return new("projects file-limits", "<id>", "Files the latest run (or --run) skipped or indexed with a limit, and each folder's maximum file size.", CliModes.Both,
+            [CliOption.Text("run", "run-id", "A given run instead of the project's latest finished run.")],
+            "GET /api/v1/monitoring/projects/{projectId}/file-limits", [], FileLimitsAsync,
+            Details: "Reasons: size (larger than the limit: raise it with 'projects file-size-limit'), binary, generated, encoding, analyzer (structure recorded " +
+                     "in part) and embedding (chunks beyond the per-file embedding limit stay keyword-only). Remote with --run: " +
+                     "GET /api/v1/monitoring/indexing/runs/{runId}/file-limits.");
+        yield return new("projects file-size-limit", "<id> <size|inherit>", "Set the maximum file size of the project or of one folder (--folder).", CliModes.Both,
+            [CliOption.Text("folder", "name", "The source folder (default: the project's own limit).")],
+            "PUT /api/v1/manage/projects/{id}/file-size-limit", ["project.file-size-limit-changed"], FileSizeLimitAsync,
+            Details: "Sizes: 512KB, 256MB, 2GB or a number of KB, 1 KB to 4 GB; inherit: a folder uses the project's limit, the project the server default " +
+                     "(256 MB unless changed). Above 50 MB a warning is printed: indexing time, disk space and embedding cost grow with the size. The change " +
+                     "queues a run (server) that indexes the files the old limit skipped; locally, run 'contextindex index <id>'.");
         yield return new("projects folders remove", "<id> <folder>", "Remove a source folder and its index data (the files stay).", CliModes.Both, [],
             "PUT /api/v1/manage/projects/{id}", ["project.updated"], FoldersRemoveAsync, Confirm: true);
         yield return new("projects links list", "<id>", "List a project's links to other projects.", CliModes.Both, [], "GET /api/v1/manage/projects/{id}", [], LinksListAsync);
@@ -242,8 +258,102 @@ public static class ProjectCommands
         if (c.Value("embedding-profile") is { } profile) project.EmbeddingProfileId = profile is "default" or "" ? null : profile;
         if (c.Value("gpu-limit") is { } gpu) project.GpuLimitPercent = Limit(gpu, "--gpu-limit");
         if (c.Value("cpu-limit") is { } cpu) project.CpuLimitPercent = Limit(cpu, "--cpu-limit");
+        if (c.Value("max-file-size") is { } maxSize)
+        {
+            project.MaxFileSizeKb = FileSize(maxSize, "--max-file-size");
+            WarnAboutFileSize(c, project.MaxFileSizeKb);
+        }
         foreach (var warning in Core.Resources.ResourceLimits.Warnings(project.GpuLimitPercent, project.CpuLimitPercent))
             if (c.Has(warning.Setting == "GpuLimitPercent" ? "gpu-limit" : "cpu-limit")) c.Error.WriteLine("warning: " + warning.Message);
+    }
+
+    /// <summary>A maximum file size: 512KB, 256MB, 2GB or a number of KB (1 KB to 4 GB), or inherit/default (null).</summary>
+    internal static int? FileSize(string value, string option)
+    {
+        var text = value.Trim().Replace(" ", "", StringComparison.Ordinal).ToUpperInvariant();
+        if (text.Length == 0 || text is "INHERIT" or "DEFAULT") return null;
+        var factor = 1L;
+        foreach (var (suffix, multiplier) in new[] { ("GB", 1024L * 1024), ("G", 1024L * 1024), ("MB", 1024L), ("M", 1024L), ("KB", 1L), ("K", 1L) })
+        {
+            if (!text.EndsWith(suffix, StringComparison.Ordinal)) continue;
+            factor = multiplier;
+            text = text[..^suffix.Length];
+            break;
+        }
+        if (!double.TryParse(text, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var number) || number <= 0)
+            throw new CliException($"{option} must be a size such as 512KB, 256MB or 2GB (or inherit), not '{value}'.");
+        var kb = Math.Round(number * factor);
+        return kb >= Core.Indexing.FileSizeLimits.MinKb && kb <= Core.Indexing.FileSizeLimits.CeilingKb
+            ? (int)kb : throw new CliException($"{option} must be between 1 KB and 4 GB, not '{value}'.");
+    }
+
+    private static void WarnAboutFileSize(CliContext c, int? kb)
+    {
+        if (kb > Core.Indexing.FileSizeLimits.WarningKb)
+            c.Error.WriteLine($"warning: a maximum file size of {Core.Indexing.FileSizeLimits.Format(kb.Value)} is above 50 MB: very large files take longer to index, " +
+                              "need more disk space (about 2.5 times their text) and many more chunks to embed (chunks beyond the per-file embedding limit stay keyword-only).");
+    }
+
+    private static async Task<int> FileLimitsAsync(CliContext c)
+    {
+        var id = c.Argument(0, "project id").Trim().ToLowerInvariant();
+        var run = c.Value("run");
+        Modules.Monitoring.Diagnostics.FileLimitReport report;
+        if (c.IsRemote)
+        {
+            var path = run is null ? $"api/v1/monitoring/projects/{E(id)}/file-limits" : $"api/v1/monitoring/indexing/runs/{E(run)}/file-limits";
+            report = (await c.Remote.GetAsync(path))?.Deserialize<Modules.Monitoring.Diagnostics.FileLimitReport>(CliOutput.Web)
+                     ?? throw new CliException("The server returned no report.");
+        }
+        else
+        {
+            using var scope = c.CreateScope();
+            var service = scope.ServiceProvider.GetRequiredService<Modules.Monitoring.Diagnostics.FileLimitService>();
+            report = run is null ? await service.GetForProjectAsync(Admin, id, default)
+                : await service.GetForRunAsync(Admin, Guid.TryParse(run, out var runId) ? runId : throw new CliException("--run must be a run id."), default);
+        }
+        if (c.Json) { c.Print(report); return 0; }
+        foreach (var folder in report.Folders)
+            c.Line($"{folder.Folder}: max {Core.Indexing.FileSizeLimits.Format(folder.LimitKb)} ({folder.Source})" +
+                   (folder.SkippedFiles > 0 ? $", {folder.SkippedFiles} file(s) skipped for their size (largest {Core.Indexing.FileSizeLimits.FormatBytes(folder.LargestSkippedBytes)}" +
+                       (folder.SuggestedLimitKb is { } suggested ? $"; raise to {Core.Indexing.FileSizeLimits.Format(suggested)}" : "") + ")" : ""));
+        if (report.RunId is null) { c.Line("No finished run yet."); return 0; }
+        c.Line($"Run {report.RunId}: " + (report.ByReason.Count == 0 ? "no file was skipped or limited." : string.Join(", ", report.ByReason.Select(r => $"{r.Count} {r.Name}"))));
+        foreach (var item in report.Items)
+            c.Line($"  [{item.Reason}] {item.Folder}/{item.Path}" + (item.SizeBytes is { } size ? $" ({Core.Indexing.FileSizeLimits.FormatBytes(size)})" : "") + ": " + item.Message);
+        if (report.ItemsTruncated) c.Line($"  (the first {report.Items.Count} are listed)");
+        return 0;
+    }
+
+    private static async Task<int> FileSizeLimitAsync(CliContext c)
+    {
+        var id = c.Argument(0, "project id").Trim().ToLowerInvariant();
+        var size = FileSize(c.Argument(1, "size"), "size");
+        WarnAboutFileSize(c, size);
+        var folderName = c.Value("folder");
+        Project saved;
+        if (c.IsRemote)
+        {
+            var body = JsonSerializer.SerializeToNode(new { folder = folderName, maxFileSizeKb = size }, CliOutput.Web);
+            saved = (await c.Remote.PutAsync($"api/v1/manage/projects/{E(id)}/file-size-limit", body))?.Deserialize<Project>(CliOutput.Web)
+                    ?? throw new CliException("The server returned no project.");
+        }
+        else
+        {
+            using var scope = c.CreateScope();
+            var service = scope.ServiceProvider.GetRequiredService<ProjectService>();
+            Guid? folderId = null;
+            if (folderName is not null)
+            {
+                var project = await service.GetAsync(Admin, id) ?? throw new CliException($"Project '{id}' was not found.");
+                folderId = FindFolder(project, folderName).Id;
+            }
+            saved = await service.SetFileSizeLimitAsync(Admin, id, folderId, size);
+        }
+        if (c.Json) c.Print(saved);
+        else c.Line($"Maximum file size of {(folderName is null ? $"project '{saved.Id}'" : $"folder '{folderName}'")}: " +
+                    (size is { } kb ? Core.Indexing.FileSizeLimits.Format(kb) : "inherited") + ".");
+        return 0;
     }
 
     /// <summary>A project limit option: 10-100 (a trailing % is accepted) or inherit/default (null).</summary>
@@ -407,6 +517,11 @@ public static class ProjectCommands
             if (c.Values("exclude") is { Count: > 0 } excludes) folder.ExcludePatterns = excludes.Contains("none") ? [] : excludes.ToList();
             if (c.BoolValue("gitignore") is { } gitignore) folder.RespectGitIgnore = gitignore;
             if (c.IntValue("max-file-size-kb") is { } size) folder.MaxFileSizeKb = size;
+            if (c.Value("max-file-size") is { } maxSize)
+            {
+                folder.MaxFileSizeKb = FileSize(maxSize, "--max-file-size") ?? Core.Indexing.FileSizeLimits.Inherit;
+                WarnAboutFileSize(c, folder.MaxFileSizeKb);
+            }
         }, null, $"Folder '{name}' updated.");
     }
 

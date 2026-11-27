@@ -40,6 +40,7 @@ public sealed class GitRefConnector(GitClient git) : ISourceConnector, IDisposab
         var list = await RunAsync(location, ["ls-tree", "-r", "-z", "-l", gitRef, "--", "."], cancellationToken);
         if (!list.Success) throw new IOException("git ls-tree failed: " + list.Error.Trim());
         var entries = new List<SourceEntry>();
+        var skipped = new List<SkippedSourceEntry>();
         foreach (var record in GitClient.SplitNul(list.Output))
         {
             // "<mode> SP <type> SP <object> SP+ <size>\t<path>"
@@ -51,11 +52,16 @@ public sealed class GitRefConnector(GitClient git) : ISourceConnector, IDisposab
             if (!options.IsIncluded(relative)) continue;
             var directory = Path.GetDirectoryName(relative)?.Replace('\\', '/');
             if (!string.IsNullOrEmpty(directory) && options.IsDirectoryExcluded(directory)) continue;
-            if (!long.TryParse(meta[3], out var size) || size > options.MaxFileSizeBytes) continue;
+            if (!long.TryParse(meta[3], out var size)) continue;
+            if (size > options.MaxFileSizeBytes)
+            {
+                skipped.Add(new SkippedSourceEntry(relative, size, SkippedSourceEntry.TooLarge));
+                continue;
+            }
             entries.Add(new SourceEntry(relative, size, null, "blob:" + meta[2], false));
         }
         var revision = new SourceRevision(true, location.Path, location.Path, false, gitRef, commit.Text.Trim(), gitRef, false);
-        return new SourceSnapshot(revision, entries, warnings);
+        return new SourceSnapshot(revision, entries, warnings) { Skipped = skipped };
     }
 
     public async Task<byte[]> ReadAsync(SourceFolder folder, SourceEntry entry, CancellationToken cancellationToken)
@@ -77,6 +83,19 @@ public sealed class GitRefConnector(GitClient git) : ISourceConnector, IDisposab
             var fresh = readers.GetOrAdd(location.Path, _ => new GitBlobReader(location.Bare ? ["--git-dir", location.Path] : ["-C", location.Path], location.Path));
             return await fresh.ReadBlobAsync(token["blob:".Length..], cancellationToken);
         }
+    }
+
+    /// <summary>Small blobs come from the shared batch reader; blobs above 16 MB are streamed from their own <c>git cat-file blob</c>.</summary>
+    public async Task<Stream> OpenReadAsync(SourceFolder folder, SourceEntry entry, CancellationToken cancellationToken)
+    {
+        if (entry.SizeBytes <= ContextIndex.Core.Indexing.FileSizeLimits.StreamingThresholdBytes)
+            return new MemoryStream(await ReadAsync(folder, entry, cancellationToken), writable: false);
+        if (entry.ChangeToken is not { } token || !token.StartsWith("blob:", StringComparison.Ordinal))
+            throw new InvalidOperationException("Git ref entries carry their blob id.");
+        var location = folder.GitMode == GitMode.RemoteMirror && mirrorPaths.TryGetValue(folder.Id, out var mirror)
+            ? new GitLocation(mirror, Bare: true)
+            : new GitLocation(folder.Path, Bare: false);
+        return GitBlobStream.Open(location.Bare ? ["--git-dir", location.Path] : ["-C", location.Path], location.Path, token["blob:".Length..]);
     }
 
     private async Task<GitLocation> LocationAsync(SourceFolder folder, string workDirectory, List<string> warnings, CancellationToken cancellationToken)

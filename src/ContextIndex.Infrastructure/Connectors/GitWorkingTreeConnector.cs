@@ -54,13 +54,19 @@ public sealed class GitWorkingTreeConnector(GitClient git, GitRepositoryProbe pr
         }
         // Detecting uncommitted changes hashes every tracked file: parallel I/O and hashing, results in candidate order.
         var found = new SourceEntry?[candidates.Count];
+        var tooLarge = new SkippedSourceEntry?[candidates.Count];
+        ScanLimits.Remember(folder, options);
         // Within the indexing CPU budget (at most 8 threads: the work is mostly file-system I/O).
         ContextIndex.Core.Indexing.IndexingCpuBudget.ParallelFor(candidates.Count, i =>
         {
             var (relative, full) = candidates[i];
             var info = new FileInfo(full);
             if (!info.Exists || info.Attributes.HasFlag(FileAttributes.ReparsePoint)) return; // deleted in working tree or symlink
-            if (info.Length > options.MaxFileSizeBytes) return;
+            if (info.Length > options.MaxFileSizeBytes)
+            {
+                tooLarge[i] = new SkippedSourceEntry(relative, info.Length, SkippedSourceEntry.TooLarge);
+                return;
+            }
             var modified = new DateTimeOffset(info.LastWriteTimeUtc, TimeSpan.Zero);
             // Token covers both the committed blob and the working-tree file state.
             var token = tracked.TryGetValue(relative, out var blob) ? $"wt:{blob}:{info.Length}:{modified.UtcTicks}" : null;
@@ -68,10 +74,13 @@ public sealed class GitWorkingTreeConnector(GitClient git, GitRepositoryProbe pr
         }, cancellationToken, "ContextIndex working-tree scan", maxWorkers: 8);
         var entries = found.OfType<SourceEntry>().ToList();
         var hasChanges = entries.Any(e => e.Uncommitted);
-        return new SourceSnapshot(revision with { HasUncommittedChanges = hasChanges }, entries, warnings);
+        return new SourceSnapshot(revision with { HasUncommittedChanges = hasChanges }, entries, warnings) { Skipped = tooLarge.OfType<SkippedSourceEntry>().ToList() };
     }
 
     /// <summary>Re-checked at open time like the file-system connector (no link swapped in after the scan, size limit).</summary>
     public Task<byte[]> ReadAsync(SourceFolder folder, SourceEntry entry, CancellationToken cancellationToken) =>
-        FileSystemConnector.ReadCheckedAsync(folder, entry.RelativePath, cancellationToken);
+        FileSystemConnector.ReadCheckedAsync(folder, entry.RelativePath, ScanLimits.For(folder), cancellationToken);
+
+    public Task<Stream> OpenReadAsync(SourceFolder folder, SourceEntry entry, CancellationToken cancellationToken) =>
+        Task.FromResult(FileSystemConnector.OpenChecked(folder, entry.RelativePath, ScanLimits.For(folder)));
 }

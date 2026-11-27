@@ -34,6 +34,18 @@ public sealed record SourceSnapshot(SourceRevision Revision, IReadOnlyList<Sourc
 {
     /// <summary>Problems that do not make the scan incomplete (e.g. invalid .gitignore patterns that were skipped).</summary>
     public IReadOnlyList<string> Notices { get; init; } = [];
+
+    /// <summary>
+    /// Included files the connector did not list because they are larger than <see cref="SourceScanOptions.MaxFileSizeBytes"/>. The engine
+    /// records each as a diagnostic of the run (never silently), with an action to raise the folder's limit.
+    /// </summary>
+    public IReadOnlyList<SkippedSourceEntry> Skipped { get; init; } = [];
+}
+
+/// <summary>An included file that was not listed (<see cref="SourceSnapshot.Skipped"/>); <see cref="Reason"/> is <c>size</c>.</summary>
+public sealed record SkippedSourceEntry(string RelativePath, long SizeBytes, string Reason)
+{
+    public const string TooLarge = "size";
 }
 
 /// <summary>
@@ -48,6 +60,13 @@ public interface ISourceConnector
     bool CanHandle(SourceFolder folder);
     Task<SourceSnapshot> ScanAsync(SourceFolder folder, SourceScanOptions options, CancellationToken cancellationToken);
     Task<byte[]> ReadAsync(SourceFolder folder, SourceEntry entry, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Opens a listed file for reading in pieces. The engine reads files larger than 16 MB this way, so memory stays bounded whatever their
+    /// size; connectors that can stream (files, Git blobs) override it. Default: the bytes of <see cref="ReadAsync"/> in a memory stream.
+    /// </summary>
+    async Task<Stream> OpenReadAsync(SourceFolder folder, SourceEntry entry, CancellationToken cancellationToken) =>
+        new MemoryStream(await ReadAsync(folder, entry, cancellationToken), writable: false);
 }
 
 public sealed class SourceScanOptions
@@ -55,7 +74,11 @@ public sealed class SourceScanOptions
     public required Func<string, bool> IsIncluded { get; init; }
     /// <summary>Directories (relative, '/'-separated) that can be skipped entirely during enumeration.</summary>
     public Func<string, bool> IsDirectoryExcluded { get; init; } = _ => false;
-    public long MaxFileSizeBytes { get; init; } = 2 * 1024 * 1024;
+    /// <summary>
+    /// Files larger than this are not listed but reported in <see cref="SourceSnapshot.Skipped"/> (the folder's, else the project's, else
+    /// the server's maximum file size; default 256 MB).
+    /// </summary>
+    public long MaxFileSizeBytes { get; init; } = 256L * 1024 * 1024;
     /// <summary>Directory where connectors may keep private state (e.g. Git mirrors).</summary>
     public required string WorkDirectory { get; init; }
 }

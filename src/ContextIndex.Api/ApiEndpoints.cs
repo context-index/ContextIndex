@@ -38,6 +38,10 @@ public sealed record CreatedApiKeyResponse(Guid Id, string Name, string Prefix, 
 public sealed record ApiKeyResponse(Guid Id, string Name, string Prefix, string OwnerUserId, IReadOnlyList<string> ProjectIds, DateTimeOffset CreatedAt,
     DateTimeOffset? ExpiresAt, DateTimeOffset? LastUsedAt, DateTimeOffset? RevokedAt, IReadOnlyList<string> Scopes);
 public sealed record IndexRequest(bool FullRebuild = false);
+
+/// <summary>A new maximum file size (<c>PUT /api/v1/manage/projects/{id}/file-size-limit</c>): of a folder (id or name) or of the project.</summary>
+/// <param name="MaxFileSizeKb">1 KB to 4 GB in KB; null: inherit (a folder the project's limit, the project the server default).</param>
+public sealed record FileSizeLimitUpdate(Guid? FolderId, string? Folder, int? MaxFileSizeKb);
 /// <summary>Answer of the liveness probe <c>GET /api/v1/health</c>.</summary>
 /// <param name="Status">Always <c>ok</c> while the server answers.</param>
 /// <param name="Product">Always <c>ContextIndex</c>.</param>
@@ -103,6 +107,18 @@ public static class ApiEndpoints
         api.MapGet("/projects/{projectId}/document", async (HttpContext http, DocumentService documents, string projectId, [FromQuery] string path, int? startLine, int? endLine, int? maxLines, bool? outline) =>
                 Results.Ok(await documents.GetAsync(await http.GetAccessScopeAsync(), null, projectId, path, startLine, endLine, maxLines, outline ?? false, http.RequestAborted)))
             .WithSummary("Read a document by project and path.").Produces<DocumentContent>();
+
+        api.MapGet("/documents/{id:long}/json", async (HttpContext http, DocumentService documents, long id, string? pointer, int? maxCharacters, int? maxChildren) =>
+                Results.Ok(await documents.GetJsonValueAsync(await http.GetAccessScopeAsync(), id, null, null, pointer, maxCharacters, maxChildren, http.RequestAborted)))
+            .WithSummary("Read one value of an indexed JSON document by JSON Pointer (read-only).")
+            .WithDescription("The value at the pointer (for example /cases/12/result; empty for the whole document) exactly as indexed, with its type, line range, " +
+                             "size, value hash and the pointers of its first members or elements, read from the index as a stream: large JSON files are never " +
+                             "loaded at once. Found is false with an error when the pointer does not exist.")
+            .Produces<JsonValueResponse>();
+
+        api.MapGet("/projects/{projectId}/document/json", async (HttpContext http, DocumentService documents, string projectId, [FromQuery] string path, string? pointer, int? maxCharacters, int? maxChildren) =>
+                Results.Ok(await documents.GetJsonValueAsync(await http.GetAccessScopeAsync(), null, projectId, path, pointer, maxCharacters, maxChildren, http.RequestAborted)))
+            .WithSummary("Read one value of an indexed JSON document by project, path and JSON Pointer (read-only).").Produces<JsonValueResponse>();
 
         api.MapGet("/projects/{projectId}/documents", async (HttpContext http, DocumentService documents, string projectId, Guid? sourceId, string? pathPrefix, string? kind, int? offset, int? limit) =>
                 Results.Ok(await documents.ListAsync(await http.GetAccessScopeAsync(), projectId, sourceId, pathPrefix, kind, offset ?? 0, limit ?? 100, http.RequestAborted)))
@@ -263,6 +279,24 @@ public static class ApiEndpoints
                              "runs, 409 with code project-deletion-failed when it failed (repeat the DELETE to retry). Repeating the request while the " +
                              "deletion runs joins it; nothing is done twice. Audited as project.deletion-requested and, when it ends, project.deleted.")
             .Produces(StatusCodes.Status204NoContent).Produces<ProjectDeletionStatus>(StatusCodes.Status202Accepted).ProducesProblem(StatusCodes.Status409Conflict);
+        projects.MapPut("/{id}/file-size-limit", async (HttpContext http, ProjectService service, string id, FileSizeLimitUpdate update) =>
+            {
+                var scope = await http.GetAccessScopeAsync();
+                var folderId = update.FolderId;
+                if (folderId is null && !string.IsNullOrWhiteSpace(update.Folder))
+                {
+                    var project = await service.GetAsync(scope, id, http.RequestAborted) ?? throw new NotFoundException("Project not found.");
+                    folderId = project.Folders.FirstOrDefault(f => string.Equals(f.Name, update.Folder.Trim(), StringComparison.OrdinalIgnoreCase))?.Id
+                        ?? throw new NotFoundException(Core.Text.ServiceMessages.Format(Core.Text.ServiceMessages.FolderNotFound, update.Folder));
+                }
+                return Results.Ok(await service.SetFileSizeLimitAsync(scope, id, folderId, update.MaxFileSizeKb, http.RequestAborted));
+            }).Audited("project.file-size-limit-changed")
+            .WithSummary("Set the maximum file size of a source folder (folderId or folder name) or of the project (neither), in KB; null inherits.")
+            .WithDescription("1 KB to 4 GB (4194304 KB). A folder without its own limit uses the project's, a project without one the server default " +
+                             "(Administration > Settings, 256 MB unless changed). Larger files are skipped and reported in the run's diagnostics; the change queues " +
+                             "a run that indexes the files the old limit skipped. Limits above 50 MB are allowed: indexing time, disk space and embedding cost grow " +
+                             "with the size.")
+            .Produces<Project>();
         projects.MapGet("/{id}/deletion", async (HttpContext http, ProjectService service, string id) =>
                 await service.GetDeletionAsync(await http.GetAccessScopeAsync(), id, http.RequestAborted) is { } status
                     ? Results.Ok(status) : throw new NotFoundException("This project was never deleted."))

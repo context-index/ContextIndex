@@ -176,6 +176,7 @@ public sealed class ContextIndexDbContext(DbContextOptions<ContextIndexDbContext
             e.Property(d => d.Component).HasMaxLength(128);
             e.Property(d => d.Severity).HasConversion<string>().HasMaxLength(16);
             e.Property(d => d.Message).HasMaxLength(2000);
+            e.Property(d => d.Reason).HasMaxLength(16);
             e.HasIndex(d => d.RunId);
             e.HasIndex(d => new { d.ProjectId, d.Id });
             // The Indexing page and the project status count and list warnings and errors per project: without the severity in an index

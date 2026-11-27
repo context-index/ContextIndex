@@ -129,6 +129,16 @@ public sealed class SystemSettings
     /// <summary>Projects with fewer chunks are always embedded completely (default 100,000; range 0-100,000,000).</summary>
     public int EmbeddingSkipMinChunks { get; set; } = 100_000;
 
+    /// <summary>
+    /// Embedding cost control for very large files: chunks of one file beyond this many get no vector (they stay in the keyword index, so
+    /// hybrid and keyword search still find text anywhere in the file; only semantic search covers the first part). Default 20,000 chunks
+    /// (about 24 MB of prose; on a CPU some minutes of embedding, on a GPU well under a minute); 0 = no limit; range 0-10,000,000. Every
+    /// file it applies to is reported as a diagnostic of its run.
+    /// </summary>
+    public int EmbeddingMaxChunksPerFile { get; set; } = DefaultEmbeddingMaxChunksPerFile;
+
+    public const int DefaultEmbeddingMaxChunksPerFile = 20_000;
+
     /// <summary>Folder names (any depth, exact name) whose chunks the opt-in above leaves without vectors.</summary>
     public List<string> EmbeddingSkipFolders { get; set; } = [.. DefaultEmbeddingSkipFolders];
 
@@ -166,7 +176,7 @@ public sealed class SystemSettings
     public int DefaultsRevision { get; set; }
 
     /// <summary>Current revision of the built-in defaults.</summary>
-    public const int CurrentDefaultsRevision = 5;
+    public const int CurrentDefaultsRevision = 6;
 
     /// <summary>Extensions of the languages added in defaults revision 5 (Haskell and Julia, analyzed with Tree-sitter).</summary>
     public static readonly IReadOnlyList<string> RevisionFiveCodeExtensions = [".hs", ".jl"];
@@ -235,6 +245,9 @@ public sealed class SystemSettings
         if (DefaultsRevision < 4) AuditRetentionDays = 0;
         // Revision 5: Haskell (.hs) and Julia (.jl) source files.
         if (DefaultsRevision < 5) AddMissing(CodeExtensions, RevisionFiveCodeExtensions);
+        // Revision 6 (large files): the maximum file size of 2 MB skipped large handbooks, evidence and data files; the new default is 256 MB
+        // (files above 16 MB are streamed). A value an administrator chose is kept.
+        if (DefaultsRevision < 6 && MaxFileSizeKb == Indexing.FileSizeLimits.LegacyDefaultKb) MaxFileSizeKb = Indexing.FileSizeLimits.DefaultKb;
         DefaultsRevision = Math.Max(DefaultsRevision, CurrentDefaultsRevision);
         return this;
 
@@ -247,7 +260,11 @@ public sealed class SystemSettings
             }
         }
     }
-    public int MaxFileSizeKb { get; set; } = 2048;
+    /// <summary>
+    /// Server default of the maximum size of an indexed file, in KB (1 KB to 4 GB, default 256 MB); projects and source folders may set their
+    /// own (<see cref="Indexing.FileSizeLimits"/>). Larger files are skipped and reported in the run's diagnostics.
+    /// </summary>
+    public int MaxFileSizeKb { get; set; } = Indexing.FileSizeLimits.DefaultKb;
     public int ChunkTargetCharacters { get; set; } = 1200;
     public int ChunkMaxCharacters { get; set; } = 2400;
 

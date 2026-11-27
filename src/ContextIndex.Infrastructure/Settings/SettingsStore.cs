@@ -124,7 +124,8 @@ public sealed class SettingsStore(IServiceScopeFactory scopeFactory) : ISettings
         Check(s.DefaultIntervalMinutes is >= 1 and <= 10080, nameof(s.DefaultIntervalMinutes), ServiceMessages.SettingsIntervalRange);
         Check(s.WatchDebounceSeconds is >= 1 and <= 600, nameof(s.WatchDebounceSeconds), ServiceMessages.SettingsDebounceRange);
         Check(s.MaxRetryAttempts is >= 1 and <= 10, nameof(s.MaxRetryAttempts), ServiceMessages.SettingsRetryRange);
-        Check(s.MaxFileSizeKb is >= 1 and <= 102_400, nameof(s.MaxFileSizeKb), ServiceMessages.FolderMaxFileSizeRange);
+        Check(Core.Indexing.FileSizeLimits.IsValidKb(s.MaxFileSizeKb), nameof(s.MaxFileSizeKb), ServiceMessages.MaxFileSizeRange);
+        Range(s.EmbeddingMaxChunksPerFile, 0, 10_000_000, nameof(s.EmbeddingMaxChunksPerFile));
         Check(s.ChunkTargetCharacters is >= 200 and <= 8000, nameof(s.ChunkTargetCharacters), ServiceMessages.SettingsChunkTargetRange);
         Check(s.ChunkMaxCharacters >= s.ChunkTargetCharacters && s.ChunkMaxCharacters <= 16000, nameof(s.ChunkMaxCharacters), ServiceMessages.SettingsChunkMaxRange);
         Check(s.SearchMaxPageSize is >= 1 and <= 50, nameof(s.SearchMaxPageSize), ServiceMessages.SettingsPageSizeRange);

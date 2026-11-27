@@ -248,3 +248,56 @@ public sealed class GitBlobReader : IDisposable
         gate.Dispose();
     }
 }
+
+/// <summary>
+/// The content of one Git blob as a stream (<c>git cat-file blob</c> in its own process): large files of a Git ref are read in pieces instead of
+/// through the batch reader, which holds a blob in memory. Disposing the stream ends the process.
+/// </summary>
+public sealed class GitBlobStream : Stream
+{
+    private readonly Process process;
+    private readonly Stream output;
+    private bool disposed;
+
+    private GitBlobStream(Process process)
+    {
+        this.process = process;
+        output = process.StandardOutput.BaseStream;
+    }
+
+    public static GitBlobStream Open(IReadOnlyList<string> location, string safeDirectory, string objectId)
+    {
+        if (objectId.Length is < 4 or > 64 || !objectId.All(Uri.IsHexDigit)) throw new ArgumentException("Invalid object id.");
+        var process = new Process { StartInfo = GitClient.CreateStartInfo(location, safeDirectory, ["cat-file", "blob", objectId]) };
+        if (!process.Start()) throw new IOException("git cat-file could not be started.");
+        process.StandardInput.Close();
+        _ = process.StandardError.ReadToEndAsync();
+        return new GitBlobStream(process);
+    }
+
+    public override bool CanRead => true;
+    public override bool CanSeek => false;
+    public override bool CanWrite => false;
+    public override long Length => throw new NotSupportedException();
+    public override long Position { get => throw new NotSupportedException(); set => throw new NotSupportedException(); }
+    public override int Read(byte[] buffer, int offset, int count) => output.Read(buffer, offset, count);
+    public override int Read(Span<byte> buffer) => output.Read(buffer);
+    public override ValueTask<int> ReadAsync(Memory<byte> buffer, CancellationToken cancellationToken = default) => output.ReadAsync(buffer, cancellationToken);
+    public override Task<int> ReadAsync(byte[] buffer, int offset, int count, CancellationToken cancellationToken) => output.ReadAsync(buffer, offset, count, cancellationToken);
+    public override void Flush() { }
+    public override long Seek(long offset, SeekOrigin origin) => throw new NotSupportedException();
+    public override void SetLength(long value) => throw new NotSupportedException();
+    public override void Write(byte[] buffer, int offset, int count) => throw new NotSupportedException();
+
+    protected override void Dispose(bool disposing)
+    {
+        if (disposing && !disposed)
+        {
+            disposed = true;
+            try { output.Dispose(); } catch (IOException) { }
+            try { if (!process.WaitForExit(2000)) process.Kill(true); } catch (InvalidOperationException) { }
+            process.Dispose();
+        }
+        base.Dispose(disposing);
+    }
+}

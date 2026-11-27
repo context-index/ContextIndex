@@ -185,6 +185,34 @@ public static partial class ApiParameterCatalog
         Flag("outline", "Include the document outline (headings with line numbers)."),
         new()
         {
+            Name = "id", In = "path", Routes = ["api/v1/documents/{id}/json"], Description = "Document id of an indexed JSON document (documentId in search results).", Minimum = 1,
+            Examples = [new("document", "A JSON document id from a search result", 1042)],
+        },
+        new()
+        {
+            Name = "path", Routes = ["api/v1/projects/{projectId}/document/json"], Description = "Path of an indexed JSON document: source/relative/path or relative/path within the project.",
+            RequiredMessage = "The document path is required.", MaxLength = 1024,
+            Examples = [new("evidence", "An exported evidence file", "docs/evidence/run-2026-11.json")],
+        },
+        new()
+        {
+            Name = "pointer", Description = "JSON Pointer (RFC 6901) of the value: /cases/12/result; ~1 is a slash and ~0 a tilde in a key. Empty for the whole document.",
+            Default = "", MaxLength = 4096,
+            Examples = [new("value", "The result of the 13th case", "/cases/12/result"), new("member", "A top-level member", "/meta")],
+        },
+        new()
+        {
+            Name = "maxCharacters", Description = "Characters of the value's JSON text to return at most (default 20000, at most 200000); longer values are truncated.",
+            Default = "20000", Minimum = 100, Maximum = 200000,
+            Examples = [new("default", "20000 characters", 20000), new("short", "2000 characters", 2000)],
+        },
+        new()
+        {
+            Name = "maxChildren", Description = "Pointers of the value's first members or elements to list (default 50, at most 500).", Default = "50", Minimum = 0, Maximum = 500,
+            Examples = [new("default", "50 children", 50), new("none", "No children", 0)],
+        },
+        new()
+        {
             Name = "projectId", In = "path", Description = "Project id (lowercase slug, the id shown under Projects).",
             Examples = [new("backend", "The backend project", "shop-backend"), new("docs", "A documentation project", "shop-docs")],
         },

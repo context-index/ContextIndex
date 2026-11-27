@@ -49,6 +49,14 @@ public static class IndexingUsage
 
     public static void VectorIndex(IServiceProvider? services, string outcome) => Count(services, "indexing.vector-index." + outcome);
 
+    /// <summary>A run with large files: streamed (above 16 MB), skipped for their size, or with chunks beyond the per-file embedding limit.</summary>
+    public static void LargeFiles(IServiceProvider? services, bool streamed, bool skippedForSize, bool embeddingLimit)
+    {
+        if (streamed) Count(services, "indexing.large-files.streamed");
+        if (skippedForSize) Count(services, "indexing.large-files.skipped-size");
+        if (embeddingLimit) Count(services, "indexing.large-files.embedding-limit");
+    }
+
     public static void Scheduler(IServiceProvider? services, bool plugin, bool fellBack)
     {
         if (fellBack) Count(services, "indexing.embedding-scheduler.fallback");

@@ -415,7 +415,7 @@
     {
         var folder = new SourceFolder
         {
-            Kind = kind, Path = "", Name = "", RespectGitIgnore = respectGitIgnore, MaxFileSizeKb = settings?.MaxFileSizeKb ?? 2048,
+            Kind = kind, Path = "", Name = "", RespectGitIgnore = respectGitIgnore, MaxFileSizeKb = ContextIndex.Core.Indexing.FileSizeLimits.Inherit,
         };
         (kind == SourceKind.Code ? codeFolders : docFolders).Add(folder);
     }

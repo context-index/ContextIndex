@@ -43,7 +43,7 @@ public sealed class ProjectService(
             IntervalMinutes = project.IntervalMinutes, EmbeddingProfileId = project.EmbeddingProfileId, CreatedAt = project.CreatedAt, UpdatedAt = project.UpdatedAt,
             IndexingParseWorkers = project.IndexingParseWorkers, EmbeddingSessionsPerDevice = project.EmbeddingSessionsPerDevice,
             EmbeddingBatchSize = project.EmbeddingBatchSize, EmbeddingQueueDepth = project.EmbeddingQueueDepth,
-            GpuLimitPercent = project.GpuLimitPercent, CpuLimitPercent = project.CpuLimitPercent,
+            GpuLimitPercent = project.GpuLimitPercent, CpuLimitPercent = project.CpuLimitPercent, MaxFileSizeKb = project.MaxFileSizeKb,
             Folders = project.Folders.Select(f => new SourceFolder
             {
                 Id = f.Id, ProjectId = f.ProjectId, Name = f.Name, Kind = f.Kind, Enabled = f.Enabled, GitMode = f.GitMode, GitRef = f.GitRef,
@@ -152,11 +152,12 @@ public sealed class ProjectService(
         ("IndexingParseWorkers", Override(p.IndexingParseWorkers)), ("EmbeddingSessionsPerDevice", Override(p.EmbeddingSessionsPerDevice)),
         ("EmbeddingBatchSize", Override(p.EmbeddingBatchSize)), ("EmbeddingQueueDepth", Override(p.EmbeddingQueueDepth)),
         ("GpuLimitPercent", Limit(p.GpuLimitPercent)), ("CpuLimitPercent", Limit(p.CpuLimitPercent)),
+        ("MaxFileSize", p.MaxFileSizeKb is { } projectLimit ? Core.Indexing.FileSizeLimits.Format(projectLimit) : "(server default)"),
         ("Links", p.Links.Select(l => $"{l.LinkedProjectId} ({l.Kind})").OrderBy(l => l, StringComparer.Ordinal).ToList()),
         ("Folders", p.Folders.OrderBy(f => f.Name, StringComparer.Ordinal).Select(f => AuditChanges.RedactUrls(
             $"{f.Name}={f.Path} [{f.Kind}, {(f.Enabled ? "on" : "off")}, git {f.GitMode}{(f.GitRef is null ? "" : " " + f.GitRef)}{(f.RemoteUrl is null ? "" : ", remote " + f.RemoteUrl)}, " +
             $"{f.Scope}, include {string.Join(" ", f.IncludeExtensions)}, exclude {string.Join(" ", f.ExcludePatterns)}, gitignore {(f.RespectGitIgnore ? "on" : "off")}, " +
-            $"max {f.MaxFileSizeKb} KB]")).ToList()),
+            $"max {FolderLimit(f.MaxFileSizeKb)}]")).ToList()),
     ];
 
     /// <summary>A project's resource limit in the audit: "(global)" when it inherits, "100 % (no limit)", else "60 %".</summary>
@@ -166,6 +167,9 @@ public sealed class ProjectService(
         >= Core.Resources.ResourceLimits.MaxPercent => "100 % (no limit)",
         _ => value.Value.ToString(System.Globalization.CultureInfo.InvariantCulture) + " %",
     };
+
+    /// <summary>A folder's maximum file size in the audit: "inherited" (the project's or the server's) or the size.</summary>
+    private static string FolderLimit(int kb) => kb > 0 ? Core.Indexing.FileSizeLimits.Format(kb) : "inherited";
 
     private static string Override(int? value) => value switch { null => "(global)", 0 => "automatic", _ => value.Value.ToString(System.Globalization.CultureInfo.InvariantCulture) };
 
@@ -214,6 +218,8 @@ public sealed class ProjectService(
             existing.CpuLimitPercent, update.CpuLimitPercent));
         existing.GpuLimitPercent = update.GpuLimitPercent;
         existing.CpuLimitPercent = update.CpuLimitPercent;
+        CountFileSizeLimit("project", existing.MaxFileSizeKb, update.MaxFileSizeKb);
+        existing.MaxFileSizeKb = update.MaxFileSizeKb;
         existing.UpdatedAt = DateTimeOffset.UtcNow;
 
         var removed = existing.Folders.Where(f => update.Folders.All(u => u.Id != f.Id)).ToList();
@@ -230,6 +236,7 @@ public sealed class ProjectService(
                 db.SourceFolders.Add(folder);
                 continue;
             }
+            CountFileSizeLimit("folder", current.MaxFileSizeKb == 0 ? null : current.MaxFileSizeKb, folder.MaxFileSizeKb == 0 ? null : folder.MaxFileSizeKb);
             CopyFolder(folder, current);
         }
 
@@ -248,6 +255,60 @@ public sealed class ProjectService(
         }, cancellationToken);
         await events.PublishAsync(new ProjectChanged(existing.Id, "updated"), cancellationToken);
         return existing;
+    }
+
+    /// <summary>
+    /// Sets the maximum file size of one source folder (<paramref name="folderId"/>) or of the project (null), in KB; null makes it inherit
+    /// (the folder: the project's limit, else the server default; the project: the server default). The one-click "raise the limit for this
+    /// folder" of the run page and the quality tab, and <c>projects file-size-limit</c>. Audited as <c>project.file-size-limit-changed</c>
+    /// (old → new); the configuration change queues a run that indexes the files the old limit skipped.
+    /// </summary>
+    public async Task<Project> SetFileSizeLimitAsync(AccessScope scope, string projectId, Guid? folderId, int? maxFileSizeKb, CancellationToken cancellationToken = default)
+    {
+        projectId = projectId.Trim().ToLowerInvariant();
+        if (!scope.CanManage(projectId)) throw new AccessDeniedException(ServiceMessages.Format(ServiceMessages.ProjectCannotManage, projectId));
+        if (maxFileSizeKb is { } requested && !Core.Indexing.FileSizeLimits.IsValidKb(requested))
+            throw ValidationException.For(nameof(Project.MaxFileSizeKb), ServiceMessages.MaxFileSizeRange);
+        var project = await db.Projects.Include(p => p.Folders).FirstOrDefaultAsync(p => p.Id == projectId, cancellationToken)
+            ?? throw new NotFoundException(ServiceMessages.Format(ServiceMessages.ProjectNotFound, projectId));
+        if (await IsBeingDeletedAsync(project.Id, cancellationToken))
+            throw new InvalidOperationException(ServiceMessages.Format(ServiceMessages.ProjectBeingDeleted, project.Id));
+        string target, before, after;
+        if (folderId is { } id)
+        {
+            var folder = project.Folders.FirstOrDefault(f => f.Id == id)
+                ?? throw new NotFoundException(ServiceMessages.Format(ServiceMessages.FolderNotFound, id.ToString()));
+            target = "folder " + folder.Name;
+            before = FolderLimit(folder.MaxFileSizeKb);
+            CountFileSizeLimit("folder", folder.MaxFileSizeKb == 0 ? null : folder.MaxFileSizeKb, maxFileSizeKb);
+            folder.MaxFileSizeKb = maxFileSizeKb ?? Core.Indexing.FileSizeLimits.Inherit;
+            after = FolderLimit(folder.MaxFileSizeKb);
+        }
+        else
+        {
+            target = "project";
+            before = project.MaxFileSizeKb is { } old ? Core.Indexing.FileSizeLimits.Format(old) : "(server default)";
+            CountFileSizeLimit("project", project.MaxFileSizeKb, maxFileSizeKb);
+            project.MaxFileSizeKb = maxFileSizeKb;
+            after = project.MaxFileSizeKb is { } now ? Core.Indexing.FileSizeLimits.Format(now) : "(server default)";
+        }
+        project.UpdatedAt = DateTimeOffset.UtcNow;
+        await db.SaveChangesAsync(cancellationToken);
+        await audit.WriteAsync(new AuditEvent
+        {
+            Actor = scope.DisplayName, ActorId = scope.UserId, Action = "project.file-size-limit-changed", Target = project.Id,
+            Details = $"Maximum file size of the {target}: {before} → {after}",
+        }, cancellationToken);
+        await events.PublishAsync(new ProjectChanged(project.Id, "updated"), cancellationToken);
+        return ForCaller(scope, project);
+    }
+
+    /// <summary>Usage counts of a changed maximum file size: where it was set, and whether above the warning threshold.</summary>
+    private void CountFileSizeLimit(string level, int? before, int? after)
+    {
+        if (usage is null || before == after) return;
+        usage.Count(Core.Usage.FeatureUsageKeys.Feature, "file-size-limit." + level + (after is null ? ".inherit" : ".set"));
+        if (after > Core.Indexing.FileSizeLimits.WarningKb) usage.Count(Core.Usage.FeatureUsageKeys.Feature, "file-size-limit.above-warning");
     }
 
     /// <summary>
