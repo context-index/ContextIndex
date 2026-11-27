@@ -441,7 +441,7 @@ EmbeddingGemma. وتتطلب نسخة fp32، كالنموذج 4-bit، قبول �
 `PUT /api/v1/admin/embedding-hardware/sessions`، ويُسجَّل `embedding-hardware.sessions-changed`.
 
 **إضافات توزيع النماذج.** باستخدام إضافة `embedding-placement` (واجهة الإضافات 1.2) يمكن تشغيل نموذج الملف التعريفي على عدة وحدات GPU
-في آن واحد (<span class="ci-ui">إضافات توزيع النماذج</span>، `PUT /api/v1/admin/embedding-hardware/profiles/{id}/placement`). وعند غياب
+في آن واحد (<span class="ci-ui">مكوّنات إضافية لتوزيع النماذج</span>، `PUT /api/v1/admin/embedding-hardware/profiles/{id}/placement`). وعند غياب
 ترخيص صالح أو إخفاق الإضافة يُستخدَم التوزيع المدمج (`embedding-hardware.placement-fell-back`).
 
 ### متى يُعاد تضمين المتجهات {#vector-checks}
