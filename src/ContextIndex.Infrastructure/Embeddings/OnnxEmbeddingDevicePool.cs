@@ -269,7 +269,8 @@ public sealed partial class OnnxEmbeddingProvider : IEmbeddingDevicePoolSource
         public Task<EmbeddingCallResult> EmbedPassagesAsync(IReadOnlyList<string> texts, CancellationToken cancellationToken)
         {
             if (texts.Count == 0) return Task.FromResult(new EmbeddingCallResult([], 0, EmbeddingTokenSource.Tokenizer));
-            return Task.Run(() =>
+            // A dedicated background thread, not the thread pool: the call waits for the indexing CPU budget and its workers.
+            return IndexingCpuBudget.RunDedicatedAsync(() =>
             {
                 var prefix = owner.profile.PassagePrefix ?? "";
                 var maxTokens = Math.Clamp(owner.profile.MaxInputTokens, 16, owner.catalogModel?.MaxTokens ?? 8192);
@@ -286,7 +287,7 @@ public sealed partial class OnnxEmbeddingProvider : IEmbeddingDevicePoolSource
                     owner.logger.LogWarning(ex, "Embedding model {Model}: the device {Device} failed in the device pool", owner.profile.Model, name);
                     throw new EmbeddingDeviceFailedException(deviceId, $"{name} failed: {ex.Message}", ex);
                 }
-            }, cancellationToken);
+            }, OnnxEmbeddingProvider.EmbeddingThreadName, cancellationToken);
         }
 
         /// <summary>The probe texts on this device (GPU or NPU: one text per call and once more as padded batches).</summary>

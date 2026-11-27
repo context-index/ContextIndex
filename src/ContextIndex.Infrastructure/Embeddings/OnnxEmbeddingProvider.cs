@@ -222,7 +222,7 @@ public sealed partial class OnnxEmbeddingProvider : ITokenCountingEmbeddingProvi
         var sessions = await AcquireAsync(placement, cancellationToken);
         try
         {
-            return Run(placement, sessions, inputs, purpose, cancellationToken);
+            return await RunAsync(placement, sessions, inputs, purpose, cancellationToken);
         }
         catch (OnnxRuntimeException ex) when (sessions.Pool is not null && !cancellationToken.IsCancellationRequested)
         {
@@ -236,13 +236,27 @@ public sealed partial class OnnxEmbeddingProvider : ITokenCountingEmbeddingProvi
         var cpu = await AcquireAsync(placement, cancellationToken);
         try
         {
-            return Run(placement, cpu, inputs, purpose, cancellationToken);
+            return await RunAsync(placement, cpu, inputs, purpose, cancellationToken);
         }
         finally
         {
             Release(cpu);
         }
     }
+
+    /// <summary>
+    /// <see cref="Run"/> for passages on a dedicated thread (<see cref="IndexingCpuBudget.RunDedicatedAsync{T}"/>): they wait for
+    /// the indexing CPU budget per text and for their worker threads, which must never block a thread-pool thread (two processors: one budget
+    /// thread, two pool threads to start with; blocked pool threads starve web requests and the asynchronous permit holders the call waits
+    /// for). Queries (search, chat) are interactive, take no permit and run on the calling thread.
+    /// </summary>
+    private async Task<(float[][] Vectors, long Tokens)> RunAsync(EmbeddingDevicePlan placement, LoadedSessions sessions, IReadOnlyList<string> inputs,
+        EmbeddingPurpose purpose, CancellationToken cancellationToken) =>
+        purpose == EmbeddingPurpose.Passage
+            ? await IndexingCpuBudget.RunDedicatedAsync(() => Run(placement, sessions, inputs, purpose, cancellationToken), EmbeddingThreadName, cancellationToken)
+            : Run(placement, sessions, inputs, purpose, cancellationToken);
+
+    internal const string EmbeddingThreadName = "ContextIndex embedding";
 
     /// <summary>
     /// One call on loaded sessions: passages are refused while the guard pauses them, and remembered for re-embedding when they are embedded on
@@ -531,7 +545,9 @@ public sealed partial class OnnxEmbeddingProvider : ITokenCountingEmbeddingProvi
         var batches = pool.Replicas[0].NpuShapes is { } shapes ? NpuShapes.Batches(lengths, shapes).Select(b => b.Indexes).ToList() : GpuBatches(lengths, pool.BatchTokens);
         var results = new float[inputs.Count][];
         var next = -1;
-        RunParallel(() => Parallel.For(0, Math.Min(pool.Count, batches.Count), new ParallelOptions { MaxDegreeOfParallelism = pool.Count }, _ =>
+        // Passages wait for the GPU limit and for a free session: on dedicated threads (normal priority, the GPU is the bottleneck), never on
+        // thread-pool threads.
+        RunWorkers(Math.Min(pool.Count, batches.Count), lowPriority: false, () =>
         {
             int position;
             while (!cancellationToken.IsCancellationRequested && (position = Interlocked.Increment(ref next)) < batches.Count)
@@ -559,7 +575,7 @@ public sealed partial class OnnxEmbeddingProvider : ITokenCountingEmbeddingProvi
                     pool.Return(lease);
                 }
             }
-        }));
+        }, dedicated: passage);
         cancellationToken.ThrowIfCancellationRequested();
         // The real tokens of every text; the padding of a batch is masked and not counted.
         return (results, lengths.Sum(l => (long)l));
@@ -592,11 +608,12 @@ public sealed partial class OnnxEmbeddingProvider : ITokenCountingEmbeddingProvi
     /// Runs <paramref name="count"/> CPU inference workers. Passage embedding (indexing) uses dedicated threads with
     /// below-normal priority: it still uses all idle CPU, but the operating system runs web requests, Blazor circuits and
     /// search queries first, and no thread-pool threads are blocked for minutes. Queries run on the thread pool at normal
-    /// priority. The first failure is rethrown as itself.
+    /// priority. <paramref name="dedicated"/> runs normal-priority workers on dedicated threads too (GPU passages, which wait for
+    /// the GPU limit and a free session). The first failure is rethrown as itself.
     /// </summary>
-    internal static void RunWorkers(int count, bool lowPriority, Action worker)
+    internal static void RunWorkers(int count, bool lowPriority, Action worker, bool dedicated = false)
     {
-        if (!lowPriority)
+        if (!lowPriority && !dedicated)
         {
             RunParallel(() => Parallel.For(0, count, new ParallelOptions { MaxDegreeOfParallelism = Math.Max(1, count) }, _ => worker()));
             return;
@@ -613,7 +630,7 @@ public sealed partial class OnnxEmbeddingProvider : ITokenCountingEmbeddingProvi
             {
                 IsBackground = true, Name = "ContextIndex embedding worker",
             };
-            IndexingCpuBudget.TrySetBelowNormal(threads[i]);
+            if (lowPriority) IndexingCpuBudget.TrySetBelowNormal(threads[i]);
             threads[i].Start();
         }
         foreach (var thread in threads) thread.Join();
