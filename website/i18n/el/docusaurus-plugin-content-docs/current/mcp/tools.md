@@ -204,7 +204,10 @@ the request.</span>
 ## get_document {#get_document}
 
 > Διαβάστε ένα ευρετηριασμένο έγγραφο (με documentId ή projectId + path) με σελιδοποίηση βάσει εύρους γραμμών. Το περιεχόμενο επιστρέφεται ακριβώς όπως ευρετηριάστηκε, με
-> τη γραμμή έναρξής του να αριθμείται από το 1.
+> τη γραμμή έναρξής του να αριθμείται από το 1. Για ένα συνημμένο (αρχείο PDF, Word, PowerPoint, Excel ή εικόνα) το content είναι το εξαγόμενο
+> κείμενό του (τα τμήματα ξεκινούν με γραμμές όπως 'Page 3', 'Slide 4 › Title', 'Sheet Revenue')· το attachment περιγράφει το αρχείο (μορφή,
+> μέγεθος, σελίδες ή διαφάνειες, διαστάσεις εικόνας) και το downloadLink είναι ένας σύνδεσμος σύντομης διάρκειας προς το αρχικό αρχείο (δεν
+> επιστρέφονται ακατέργαστα bytes· ο σύνδεσμος καταγράφεται στο αρχείο ελέγχου και λήγει μετά από λίγα λεπτά).
 
 | Όρισμα | Τύπος | Προεπιλογή | Κανόνες |
 |---|---|---|---|
@@ -219,7 +222,11 @@ the request.</span>
 **Αποτέλεσμα.** `document` (`documentId`, `projectId`, `source`, `path`, `title`, `kind`, `numbering`, `language`, `lineCount`, `sizeBytes`,
 `branch`, `commit`, `uncommitted`, `scope`, `indexedAt`, `modifiedAt`, `analysisStatus`), `startLine`, `endLine`, `totalLines`,
 `truncated`, `nextStartLine` (όταν υπάρχει περικοπή: η γραμμή που θα ζητήσετε στη συνέχεια), `content` και, κατόπιν αιτήματος, `outline[]` (`numbering`, `title`,
-`level`, `startLine`, `endLine`).
+`level`, `startLine`, `endLine`). Για τα συνημμένα επίσης `attachment` (`documentId`, `format`, `type`, `mediaType`, `sizeBytes`, `title`,
+`parts`, `partKind`, `width`, `height`, `previewable`, `downloadUrl`, `previewUrl`) και `downloadLink` (`url`, `absoluteUrl`, `expiresAt`,
+`fileName`, `mediaType`, `sizeBytes`): δείτε [Συνημμένα](../user-guide/attachments.md#download-links). Κάθε σύνδεσμος που εκδίδεται καταγράφεται
+στο αρχείο ελέγχου (`attachment.download-link-issued`). Τα αποτελέσματα αναζήτησης (`search_knowledge`) φέρουν `attachment` για αποσπάσματα
+συνημμένων και `attachments[]` για τις εικόνες και τα αρχεία που εμφανίζει ή στα οποία παραπέμπει ένα απόσπασμα Markdown ή HTML.
 
 Σφάλματα: <span class="ci-msg">Specify a documentId, or a projectId together with a path (source/relative/path.md).</span> ·
 <span class="ci-msg">Το έγγραφο δεν βρέθηκε ή δεν έχετε πρόσβαση σε αυτό.</span>

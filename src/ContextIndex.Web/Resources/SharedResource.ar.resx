@@ -6710,4 +6710,44 @@
   <data name="Svc_ChatModelLoadCancelled" xml:space="preserve"><value>ألغى أحد المسؤولين تحميل النموذج '{0}'.</value></data>
   <data name="Svc_ChatModelNotLoading" xml:space="preserve"><value>النموذج '{0}' ليس قيد التحميل.</value></data>
   <data name="Svc_EmbeddingLoadCancelled" xml:space="preserve"><value>ألغى {1} تحميل نموذج التضمين '{0}'، وسيُحمَّل مجددًا عند استخدامه التالي.</value></data>
+  <data name="AttachmentCopyLink" xml:space="preserve"><value>نسخ الرابط</value></data>
+  <data name="AttachmentDownload" xml:space="preserve"><value>تنزيل</value></data>
+  <data name="AttachmentIssueLink" xml:space="preserve"><value>إنشاء رابط تنزيل</value></data>
+  <data name="AttachmentLinkExpires" xml:space="preserve"><value>صالح حتى {0}، ويستطيع أي شخص لديه الرابط تنزيل الملف حتى ذلك الحين.</value></data>
+  <data name="AttachmentLinkMinutes" xml:space="preserve"><value>مدة صلاحية روابط التنزيل</value></data>
+  <data name="AttachmentLinkMinutesHint" xml:space="preserve"><value>تتوقف روابط التنزيل (في المحادثة وMCP وAPI وCLI) عن العمل بعد هذه المدة (من 1 إلى 60 دقيقة). ويُسجَّل كل رابط يُصدَر في سجل التدقيق.</value></data>
+  <data name="AttachmentMaxSize" xml:space="preserve"><value>الحد الأقصى للحجم</value></data>
+  <data name="AttachmentNotIndexed" xml:space="preserve"><value>غير مفهرس</value></data>
+  <data name="AttachmentOpen" xml:space="preserve"><value>فتح</value></data>
+  <data name="AttachmentParts_page" xml:space="preserve"><value>{0, plural, zero {# صفحة} one {صفحة واحدة} two {صفحتان} few {# صفحات} many {# صفحةً} other {# صفحة}}</value></data>
+  <data name="AttachmentParts_sheet" xml:space="preserve"><value>{0, plural, zero {# ورقة} one {ورقة واحدة} two {ورقتان} few {# أوراق} many {# ورقةً} other {# ورقة}}</value></data>
+  <data name="AttachmentParts_slide" xml:space="preserve"><value>{0, plural, zero {# شريحة} one {شريحة واحدة} two {شريحتان} few {# شرائح} many {# شريحةً} other {# شريحة}}</value></data>
+  <data name="AttachmentPixels" xml:space="preserve"><value>{0} × {1} بكسل</value></data>
+  <data name="AttachmentReferencedBy" xml:space="preserve"><value>يظهر أو يُربط إليه في</value></data>
+  <data name="AttachmentReferences" xml:space="preserve"><value>الصور والملفات في هذا المقطع النصي ({0})</value></data>
+  <data name="AttachmentSection" xml:space="preserve"><value>المرفق</value></data>
+  <data name="AttachmentSectionHint" xml:space="preserve"><value>الملف الأصلي لهذا المستند. واستُخرج نصه الظاهر أدناه للبحث والمحادثة.</value></data>
+  <data name="AttachmentTextHint" xml:space="preserve"><value>تبدأ الصفحات والشرائح والأوراق بسطر مثل Page 3 أو Slide 4 أو Sheet Revenue، وإليها تشير نتائج البحث ومصادر المحادثة.</value></data>
+  <data name="AttachmentTimeout" xml:space="preserve"><value>المهلة لكل ملف</value></data>
+  <data name="AttachmentTimeoutHint" xml:space="preserve"><value>يُتخطّى الملف الذي يستغرق استخراج نصه وقتًا أطول، ويُعدّ غير مقروء (من 10 إلى 1800 ثانية).</value></data>
+  <data name="AttachmentTypeExcel" xml:space="preserve"><value>ملفات Excel ‏(.xlsx)</value></data>
+  <data name="AttachmentTypeImages" xml:space="preserve"><value>الصور (.png، .jpg، .gif، .webp، .bmp)</value></data>
+  <data name="AttachmentTypePdf" xml:space="preserve"><value>ملفات PDF</value></data>
+  <data name="AttachmentTypePowerPoint" xml:space="preserve"><value>ملفات PowerPoint ‏(.pptx)</value></data>
+  <data name="AttachmentTypeWord" xml:space="preserve"><value>ملفات Word ‏(.docx)</value></data>
+  <data name="AttachmentType_excel" xml:space="preserve"><value>مصنف Excel</value></data>
+  <data name="AttachmentType_image" xml:space="preserve"><value>صورة</value></data>
+  <data name="AttachmentType_pdf" xml:space="preserve"><value>PDF</value></data>
+  <data name="AttachmentType_powerpoint" xml:space="preserve"><value>عرض تقديمي PowerPoint</value></data>
+  <data name="AttachmentType_word" xml:space="preserve"><value>مستند Word</value></data>
+  <data name="Attachments" xml:space="preserve"><value>المرفقات</value></data>
+  <data name="AttachmentsEnabled" xml:space="preserve"><value>فهرسة المرفقات</value></data>
+  <data name="AttachmentsEnabledHint" xml:space="preserve"><value>عند الإيقاف: لا يُفهرس أي مرفق، ويزيل التشغيل التالي المرفقات المفهرسة حتى الآن.</value></data>
+  <data name="AttachmentsInCodeFolders" xml:space="preserve"><value>في مجلدات الكود البرمجي أيضًا</value></data>
+  <data name="AttachmentsInCodeFoldersHint" xml:space="preserve"><value>معطَّل افتراضيًا، إذ تضم مجلدات الكود البرمجي أيقونات التطبيقات وأصولها. وتنطبق دائمًا قائمة امتدادات المجلد نفسه.</value></data>
+  <data name="AttachmentsSettingsHint" xml:space="preserve"><value>تُفهرس ملفات PDF وWord وPowerPoint وExcel والصور الموجودة في مجلدات التوثيق والمجلدات المختلطة بوصفها مرفقات: نصوصها مع مراسي الصفحات والشرائح والأوراق، والصور مع حجمها والنصوص البديلة في المستندات التي تعرضها. وتتيحها نتائج البحث وإجابات المحادثة للمعاينة والتنزيل.</value></data>
+  <data name="ChatAnswerAttachments" xml:space="preserve"><value>مرفقات المصادر</value></data>
+  <data name="FileLimitReason_attachment-size" xml:space="preserve"><value>المرفق كبير جدًا</value></data>
+  <data name="FileLimitReason_encrypted" xml:space="preserve"><value>محمي بكلمة مرور</value></data>
+  <data name="FileLimitReason_unreadable" xml:space="preserve"><value>غير مقروء</value></data>
 </root>

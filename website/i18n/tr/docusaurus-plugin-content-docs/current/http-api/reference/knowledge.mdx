@@ -16,7 +16,7 @@ Bu sayfanın ve `curl` örneklerinin nasıl okunacağı: [API başvurusu](../ref
 
 | Uç nokta | Özet | Erişim |
 |---|---|---|
-| [`GET /api/v1/attachments/download`](#get-attachments-download) | Download an attachment with a download link (no other credentials). | Herkese açık |
+| [`GET /api/v1/attachments/download`](#get-attachments-download) | Bir eki indirme bağlantısıyla indir (başka kimlik bilgisi gerekmez). | Herkese açık |
 | [`GET /api/v1/search`](#get-search) | Bir, birkaç (project=a&project=b) veya erişilebilir tüm projelerde hibrit, anahtar kelime veya anlamsal arama. | Okuma |
 | [`GET /api/v1/documents/{id}`](#get-documents-id) | Bir belgeyi oku (satır aralığıyla sayfalama). | Okuma |
 | [`GET /api/v1/projects/{projectId}/document`](#get-projects-projectid-document) | Bir belgeyi proje ve yola göre oku. | Okuma |
@@ -33,18 +33,18 @@ Bu sayfanın ve `curl` örneklerinin nasıl okunacağı: [API başvurusu](../ref
 | [`GET /api/v1/projects`](#get-projects) | Erişilebilir projeler ve istatistikleri. | Okuma |
 | [`GET /api/v1/projects/{projectId}`](#get-projects-projectid) | Proje ayrıntıları. | Okuma |
 | [`GET /api/v1/indexing/status`](#get-indexing-status) | Dizinleme durumu ve son çalışmalar. | Okuma |
-| [`GET /api/v1/documents/{id}/attachment`](#get-documents-id-attachment) | Details of an attachment (PDF, Word, PowerPoint, Excel file or image). | Okuma |
-| [`GET /api/v1/documents/{id}/file`](#get-documents-id-file) | The original file of an attachment (download, or inline for images and PDF files). | Okuma |
-| [`POST /api/v1/documents/{id}/download-link`](#post-documents-id-download-link) | Issue a short-lived download link of an attachment. | Okuma |
+| [`GET /api/v1/documents/{id}/attachment`](#get-documents-id-attachment) | Bir ekin ayrıntıları (PDF, Word, PowerPoint, Excel dosyası veya görsel). | Okuma |
+| [`GET /api/v1/documents/{id}/file`](#get-documents-id-file) | Bir ekin özgün dosyası (indirme veya görseller ve PDF dosyaları için tarayıcıda görüntüleme). | Okuma |
+| [`POST /api/v1/documents/{id}/download-link`](#post-documents-id-download-link) | Bir ek için kısa ömürlü bir indirme bağlantısı oluştur. | Okuma |
 | [`GET /api/v1/projects/{projectId}/features`](#get-projects-projectid-features) | feature-map eklentisinden bir projenin özellik haritası (özellikler, yapı, altyapı); eklenti yoksa 'available' false olur. | Okuma |
 | [`GET /api/v1/projects/{projectId}/features/search`](#get-projects-projectid-features-search) | Bir projenin özelliklerinde ara (feature-map eklentisi gerekir). | Okuma |
 | [`GET /api/v1/projects/{projectId}/structure`](#get-projects-projectid-structure) | Bir projenin alt projeleri (çözümler, paketler, modüller); bağımlılıkları, giriş noktaları ve test projeleriyle birlikte, ayrıca klasör ağacı. | Okuma |
 
 ## `GET /api/v1/attachments/download` {#get-attachments-download}
 
-Download an attachment with a download link (no other credentials).
+Bir eki indirme bağlantısıyla indir (başka kimlik bilgisi gerekmez).
 
-The token of POST /api/v1/documents/\{id\}/download-link. 403 when the token is invalid or expired or its user lost access, 404 when the file was indexed again with other content (request a new link).
+POST /api/v1/documents/\{id\}/download-link isteğinin token'ı. Token geçersiz veya süresi dolmuşsa ya da kullanıcısı erişimini kaybetmişse 403, dosya başka içerikle yeniden dizinlenmişse 404 (yeni bir bağlantı isteyin).
 
 | | |
 |---|---|
@@ -56,7 +56,7 @@ The token of POST /api/v1/documents/\{id\}/download-link. 403 when the token is 
 
 | Ad | Konum | Tür | Zorunlu | Varsayılan | Açıklama |
 |---|---|---|---|---|---|
-| `token` | sorgu | dize | hayır |  | The token of a download link (POST /api/v1/documents/\{id\}/download-link): signed, bound to its user and to the indexed version, valid for minutes. |
+| `token` | sorgu | dize | hayır |  | Bir indirme bağlantısının token'ı (POST /api/v1/documents/\{id\}/download-link): imzalı, kullanıcısına ve dizinlenmiş sürüme bağlı, birkaç dakika geçerli. |
 
 **Yanıtlar**
 
@@ -712,9 +712,9 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 
 ## `GET /api/v1/documents/{id}/attachment` {#get-documents-id-attachment}
 
-Details of an attachment (PDF, Word, PowerPoint, Excel file or image).
+Bir ekin ayrıntıları (PDF, Word, PowerPoint, Excel dosyası veya görsel).
 
-Format, media type, size, the pages, slides or sheets with the lines of their text in the indexed document, image dimensions, the file's metadata and the documents that show or link it (with their alt texts and link texts). 404 for other documents.
+Biçim, medya türü, boyut; dizinlenmiş belgedeki metin satırlarıyla birlikte sayfalar, slaytlar veya çalışma sayfaları; görsel boyutları; dosyanın meta verileri ve onu gösteren veya ona bağlantı veren belgeler (alternatif metinleri ve bağlantı metinleriyle). Diğer belgeler için 404.
 
 | | |
 |---|---|
@@ -726,7 +726,7 @@ Format, media type, size, the pages, slides or sheets with the lines of their te
 
 | Ad | Konum | Tür | Zorunlu | Varsayılan | Açıklama |
 |---|---|---|---|---|---|
-| `id` | yol | tam sayı (int64) | evet |  | Document id of an attachment: a PDF, Word, PowerPoint, Excel file or image (documentId in search results, attachment.documentId in chat sources).<br/>Aralık: 1 ile sunucu sınırı arası. |
+| `id` | yol | tam sayı (int64) | evet |  | Bir ekin belge kimliği: PDF, Word, PowerPoint, Excel dosyası veya görsel (arama sonuçlarındaki documentId, sohbet kaynaklarındaki attachment.documentId).<br/>Aralık: 1 ile sunucu sınırı arası. |
 
 **Yanıtlar**
 
@@ -748,9 +748,9 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 
 ## `GET /api/v1/documents/{id}/file` {#get-documents-id-file}
 
-The original file of an attachment (download, or inline for images and PDF files).
+Bir ekin özgün dosyası (indirme veya görseller ve PDF dosyaları için tarayıcıda görüntüleme).
 
-Streams the file from its source folder (reader of the project; session or API key). inline=true opens images and PDF files in the browser (append #page=N to open a PDF at a page); other formats are always downloaded. Downloads are audited (attachment.downloaded), inline previews are not. 404 when the file is no longer in its folder.
+Dosyayı kaynak klasöründen aktarır (projeyi okuma yetkisi gerekir; oturum veya API anahtarı). inline=true görselleri ve PDF dosyalarını tarayıcıda açar (bir PDF dosyasını belirli bir sayfada açmak için #page=N ekleyin); diğer biçimler her zaman indirilir. İndirmeler denetim kaydına alınır (attachment.downloaded), satır içi önizlemeler alınmaz. Dosya artık klasöründe değilse 404.
 
 | | |
 |---|---|
@@ -762,8 +762,8 @@ Streams the file from its source folder (reader of the project; session or API k
 
 | Ad | Konum | Tür | Zorunlu | Varsayılan | Açıklama |
 |---|---|---|---|---|---|
-| `id` | yol | tam sayı (int64) | evet |  | Document id of an attachment: a PDF, Word, PowerPoint, Excel file or image (documentId in search results, attachment.documentId in chat sources).<br/>Aralık: 1 ile sunucu sınırı arası. |
-| `inline` | sorgu | mantıksal | hayır | `false` | Open images and PDF files in the browser instead of downloading them (other formats are always downloaded). Default false. |
+| `id` | yol | tam sayı (int64) | evet |  | Bir ekin belge kimliği: PDF, Word, PowerPoint, Excel dosyası veya görsel (arama sonuçlarındaki documentId, sohbet kaynaklarındaki attachment.documentId).<br/>Aralık: 1 ile sunucu sınırı arası. |
+| `inline` | sorgu | mantıksal | hayır | `false` | Görselleri ve PDF dosyalarını indirmek yerine tarayıcıda aç (diğer biçimler her zaman indirilir). Varsayılan: false. |
 
 **Yanıtlar**
 
@@ -785,9 +785,9 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 
 ## `POST /api/v1/documents/{id}/download-link` {#post-documents-id-download-link}
 
-Issue a short-lived download link of an attachment.
+Bir ek için kısa ömürlü bir indirme bağlantısı oluştur.
 
-The link downloads the file without other credentials until expiresAt (settings: Attachments, 1-60 minutes, default 10). It is bound to the caller (who must still be able to read the project) and to the indexed version of the file. inline=true opens images and PDF files in the browser. Every link issued is audited.
+Bağlantı, dosyayı expiresAt zamanına kadar başka kimlik bilgisi olmadan indirir (ayarlar: Ekler, 1-60 dakika, varsayılan 10). Bağlantı, onu isteyen kullanıcıya (projeyi hâlâ okuyabiliyor olması gerekir) ve dosyanın dizinlenmiş sürümüne bağlıdır. inline=true görselleri ve PDF dosyalarını tarayıcıda açar. Oluşturulan her bağlantı denetim kaydına alınır.
 
 | | |
 |---|---|
@@ -800,8 +800,8 @@ The link downloads the file without other credentials until expiresAt (settings:
 
 | Ad | Konum | Tür | Zorunlu | Varsayılan | Açıklama |
 |---|---|---|---|---|---|
-| `id` | yol | tam sayı (int64) | evet |  | Document id of an attachment: a PDF, Word, PowerPoint, Excel file or image (documentId in search results, attachment.documentId in chat sources).<br/>Aralık: 1 ile sunucu sınırı arası. |
-| `inline` | sorgu | mantıksal | hayır | `false` | Open images and PDF files in the browser instead of downloading them (other formats are always downloaded). Default false. |
+| `id` | yol | tam sayı (int64) | evet |  | Bir ekin belge kimliği: PDF, Word, PowerPoint, Excel dosyası veya görsel (arama sonuçlarındaki documentId, sohbet kaynaklarındaki attachment.documentId).<br/>Aralık: 1 ile sunucu sınırı arası. |
+| `inline` | sorgu | mantıksal | hayır | `false` | Görselleri ve PDF dosyalarını indirmek yerine tarayıcıda aç (diğer biçimler her zaman indirilir). Varsayılan: false. |
 | `X-Requested-With` | üst bilgi | dize, şu değerlerden biri: `ContextIndex` | evet | `ContextIndex` | Tarayıcı oturumunun CSRF koruması: durum değiştiren istekler tam olarak bu başlığı ve değeri göndermelidir (burada önceden doldurulmuştur). |
 
 **Yanıtlar**

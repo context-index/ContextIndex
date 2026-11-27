@@ -203,7 +203,9 @@ the request.</span>
 ## get_document {#get_document}
 
 > اقرأ مستندًا مفهرسًا (باستخدام documentId أو projectId + path) مع تقسيم المحتوى إلى صفحات حسب نطاق الأسطر. يُعاد المحتوى كما فُهرس تمامًا، مع
-> رقم سطر بدايته الذي يبدأ ترقيمه من 1.
+> رقم سطر بدايته الذي يبدأ ترقيمه من 1. وفي حالة المرفق (ملف PDF أو Word أو PowerPoint أو Excel أو صورة) يكون المحتوى نصه المستخرج (وتبدأ أجزاؤه
+> بأسطر مثل 'Page 3' و'Slide 4 › Title' و'Sheet Revenue')، ويصف attachment الملف (الصيغة، والحجم، والصفحات أو الشرائح، وأبعاد الصورة)،
+> أما downloadLink فرابط قصير الأجل إلى الملف الأصلي (لا تُعاد أي بايتات خام، ويُسجَّل الرابط في سجل التدقيق وتنتهي صلاحيته بعد بضع دقائق).
 
 | الوسيطة | النوع | القيمة الافتراضية | القواعد |
 |---|---|---|---|
@@ -218,7 +220,11 @@ the request.</span>
 **النتيجة.** `document` (`documentId`، `projectId`، `source`، `path`، `title`، `kind`، `numbering`، `language`، `lineCount`، `sizeBytes`،
 `branch`، `commit`، `uncommitted`، `scope`، `indexedAt`، `modifiedAt`، `analysisStatus`)، و`startLine`، و`endLine`، و`totalLines`،
 و`truncated`، و`nextStartLine` (عند اقتطاع المحتوى: السطر الذي تطلبه تاليًا)، و`content`، وعند الطلب، `outline[]` (`numbering`، `title`،
-`level`، `startLine`، `endLine`).
+`level`، `startLine`، `endLine`). وللمرفقات أيضًا `attachment` (`documentId`، `format`، `type`، `mediaType`، `sizeBytes`، `title`،
+`parts`، `partKind`، `width`، `height`، `previewable`، `downloadUrl`، `previewUrl`) و`downloadLink` (`url`، `absoluteUrl`، `expiresAt`،
+`fileName`، `mediaType`، `sizeBytes`)، راجع [المرفقات](../user-guide/attachments.md#download-links). ويُسجَّل كل رابط يُصدَر في سجل التدقيق
+(`attachment.download-link-issued`). وتحمل نتائج البحث (`search_knowledge`) الحقل `attachment` لمقاطع المرفقات، والحقل `attachments[]`
+للصور والملفات التي يعرضها مقطع Markdown أو HTML أو يربط إليها.
 
 الأخطاء: <span class="ci-msg">Specify a documentId, or a projectId together with a path (source/relative/path.md).</span> ·
 <span class="ci-msg">لم يُعثر على المستند أو ليس لديك حق الوصول إليه.</span>

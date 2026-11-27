@@ -6710,4 +6710,44 @@
   <data name="Svc_ChatModelLoadCancelled" xml:space="preserve"><value>'{0}' modelinin yüklenmesi bir yönetici tarafından iptal edildi.</value></data>
   <data name="Svc_ChatModelNotLoading" xml:space="preserve"><value>'{0}' modeli yüklenmiyor.</value></data>
   <data name="Svc_EmbeddingLoadCancelled" xml:space="preserve"><value>'{0}' embedding modelinin yüklenmesi {1} tarafından iptal edildi; bir sonraki kullanımda yeniden yüklenir.</value></data>
+  <data name="AttachmentCopyLink" xml:space="preserve"><value>Bağlantıyı kopyala</value></data>
+  <data name="AttachmentDownload" xml:space="preserve"><value>İndir</value></data>
+  <data name="AttachmentIssueLink" xml:space="preserve"><value>İndirme bağlantısı oluştur</value></data>
+  <data name="AttachmentLinkExpires" xml:space="preserve"><value>Geçerlilik bitişi: {0}. Bu zamana kadar bağlantıya sahip herkes dosyayı indirebilir.</value></data>
+  <data name="AttachmentLinkMinutes" xml:space="preserve"><value>İndirme bağlantılarının geçerlilik süresi</value></data>
+  <data name="AttachmentLinkMinutesHint" xml:space="preserve"><value>İndirme bağlantıları (sohbet, MCP, API, CLI) bu süre dolduktan sonra çalışmaz (1-60 dakika). Oluşturulan her bağlantı denetim günlüğüne kaydedilir.</value></data>
+  <data name="AttachmentMaxSize" xml:space="preserve"><value>Maksimum boyut</value></data>
+  <data name="AttachmentNotIndexed" xml:space="preserve"><value>dizinlenmedi</value></data>
+  <data name="AttachmentOpen" xml:space="preserve"><value>Aç</value></data>
+  <data name="AttachmentParts_page" xml:space="preserve"><value>{0} sayfa</value></data>
+  <data name="AttachmentParts_sheet" xml:space="preserve"><value>{0} çalışma sayfası</value></data>
+  <data name="AttachmentParts_slide" xml:space="preserve"><value>{0} slayt</value></data>
+  <data name="AttachmentPixels" xml:space="preserve"><value>{0} × {1} piksel</value></data>
+  <data name="AttachmentReferencedBy" xml:space="preserve"><value>Gösterildiği veya bağlantı verildiği yerler</value></data>
+  <data name="AttachmentReferences" xml:space="preserve"><value>Bu pasajdaki görseller ve dosyalar ({0})</value></data>
+  <data name="AttachmentSection" xml:space="preserve"><value>Ek</value></data>
+  <data name="AttachmentSectionHint" xml:space="preserve"><value>Bu belgenin özgün dosyası. Aşağıdaki metin, arama ve sohbet için bu dosyadan çıkarıldı.</value></data>
+  <data name="AttachmentTextHint" xml:space="preserve"><value>Sayfalar, slaytlar ve çalışma sayfaları Page 3, Slide 4 veya Sheet Revenue gibi bir satırla başlar; arama sonuçları ve sohbet kaynakları bunlara işaret eder.</value></data>
+  <data name="AttachmentTimeout" xml:space="preserve"><value>Dosya başına süre sınırı</value></data>
+  <data name="AttachmentTimeoutHint" xml:space="preserve"><value>Metninin çıkarılması daha uzun süren bir dosya okunamaz olarak atlanır (10-1800 saniye).</value></data>
+  <data name="AttachmentTypeExcel" xml:space="preserve"><value>Excel dosyaları (.xlsx)</value></data>
+  <data name="AttachmentTypeImages" xml:space="preserve"><value>Görseller (.png, .jpg, .gif, .webp, .bmp)</value></data>
+  <data name="AttachmentTypePdf" xml:space="preserve"><value>PDF dosyaları</value></data>
+  <data name="AttachmentTypePowerPoint" xml:space="preserve"><value>PowerPoint dosyaları (.pptx)</value></data>
+  <data name="AttachmentTypeWord" xml:space="preserve"><value>Word dosyaları (.docx)</value></data>
+  <data name="AttachmentType_excel" xml:space="preserve"><value>Excel çalışma kitabı</value></data>
+  <data name="AttachmentType_image" xml:space="preserve"><value>Görsel</value></data>
+  <data name="AttachmentType_pdf" xml:space="preserve"><value>PDF</value></data>
+  <data name="AttachmentType_powerpoint" xml:space="preserve"><value>PowerPoint sunusu</value></data>
+  <data name="AttachmentType_word" xml:space="preserve"><value>Word belgesi</value></data>
+  <data name="Attachments" xml:space="preserve"><value>Ekler</value></data>
+  <data name="AttachmentsEnabled" xml:space="preserve"><value>Ekleri dizinle</value></data>
+  <data name="AttachmentsEnabledHint" xml:space="preserve"><value>Kapalı: hiçbir ek dizinlenmez ve bir sonraki çalışma şimdiye kadar dizinlenen ekleri kaldırır.</value></data>
+  <data name="AttachmentsInCodeFolders" xml:space="preserve"><value>Kod klasörlerinde de</value></data>
+  <data name="AttachmentsInCodeFoldersHint" xml:space="preserve"><value>Varsayılan olarak kapalı: kod klasörleri uygulamaların simgelerini ve varlıklarını içerir. Bir klasörün kendi uzantı listesi her zaman geçerlidir.</value></data>
+  <data name="AttachmentsSettingsHint" xml:space="preserve"><value>Dokümantasyon ve karma klasörlerdeki PDF, Word, PowerPoint, Excel ve görsel dosyaları ek olarak dizinlenir: metinleri sayfa, slayt ve çalışma sayfası çapalarıyla, görseller ise boyutları ve onları gösteren belgelerin alternatif metinleriyle. Arama sonuçları ve sohbet yanıtları bunları önizleme ve indirme için sunar.</value></data>
+  <data name="ChatAnswerAttachments" xml:space="preserve"><value>Kaynakların ekleri</value></data>
+  <data name="FileLimitReason_attachment-size" xml:space="preserve"><value>Ek çok büyük</value></data>
+  <data name="FileLimitReason_encrypted" xml:space="preserve"><value>Parola korumalı</value></data>
+  <data name="FileLimitReason_unreadable" xml:space="preserve"><value>Okunamıyor</value></data>
 </root>
