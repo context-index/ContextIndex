@@ -3,7 +3,7 @@ title: Référence des outils
 description: Tous les outils MCP de ContextIndex avec leurs arguments (type, valeur par défaut, limites), leurs champs de résultat et leurs messages d'erreur, ainsi que les clés d'entité, les niveaux de certitude et les filtres de preuves communs aux outils de graphe.
 ---
 
-ContextIndex enregistre **15 outils en lecture seule**. Ils sont identiques sur le serveur stdio local et sur le point de terminaison distant `/mcp`, et la
+ContextIndex enregistre **16 outils en lecture seule**. Ils sont identiques sur le serveur stdio local et sur le point de terminaison distant `/mcp`, et la
 page [Intégrations et MCP](./connect-a-client.md#the-integrations-mcp-page) les répertorie sous <span class="ci-ui">Outils MCP</span>.
 Cette page décrit chaque argument et chaque champ de résultat tels qu'ils sont implémentés par le serveur. Les descriptions des outils entre guillemets sont celles
 que les agents reçoivent dans `tools/list`.
@@ -14,6 +14,7 @@ que les agents reçoivent dans `tools/list`.
 |---|---|---|
 | [`search_knowledge`](#search_knowledge) | Passages de documentation et de code, avec citations | « Où le statut de la commande est-il modifié ? » |
 | [`get_document`](#get_document) | Le texte d'un document, par plages de lignes | « Affichez les lignes 40–80 de schema.sql. » |
+| [`get_json_value`](#get_json_value) | Une valeur d'un document JSON par JSON Pointer, sans lire le fichier | « Quel est le résultat du cas 12 dans evidence.json ? » |
 | [`get_document_hierarchy`](#get_document_hierarchy) | L'arborescence numérotée de la documentation (1, 1.1, 1.1.2 …) | « Que contient le chapitre 1.2 ? » |
 | [`get_table_details`](#get_table_details) | Colonnes, clés, index, déclencheurs et utilisations d'une table ou d'une vue | « Quelle est la structure de la table Orders et quels éléments y écrivent ? » |
 | [`find_entities`](#find_entities) | Entités par nom : tables, classes, méthodes, points de terminaison, fonctionnalités … | « Existe-t-il une classe appelée PaymentService ? » |
@@ -221,6 +222,30 @@ the request.</span>
 `level`, `startLine`, `endLine`).
 
 Erreurs : <span class="ci-msg">Specify a documentId, or a projectId together with a path (source/relative/path.md).</span> ·
+<span class="ci-msg">Le document est introuvable ou vous n'y avez pas accès.</span>
+
+## get_json_value {#get_json_value}
+
+> Read one value of an indexed JSON document by JSON Pointer (RFC 6901, e.g. /cases/12/result) without reading the whole file: its JSON
+> text as indexed (truncated at maxCharacters), type, line range, size, value hash and the pointers of its first members or elements to
+> drill down. Search results of JSON files carry the pointer of each chunk as their heading path; JSON value entities (kind json_value)
+> carry it as their qualified name.
+
+| Argument | Type | Valeur par défaut | Règles |
+|---|---|---|---|
+| `pointer` | chaîne | `""` | `/cases/12/result` ; dans une clé, `~1` représente une barre oblique et `~0` un tilde ; vide : le document entier. |
+| `documentId` | entier | – | Issu d'un résultat de recherche. Fournissez soit cet argument, soit `projectId` avec `path`. |
+| `projectId` | chaîne | – | Avec `path`. |
+| `path` | chaîne | – | Relatif au dossier source, éventuellement préfixé par le nom de la source (`docs/evidence.json`). |
+| `maxCharacters` | entier | `20000` | Valeur ramenée dans l'intervalle 100–200000. |
+| `maxChildren` | entier | `50` | Valeur ramenée dans l'intervalle 0–500. |
+
+**Résultat.** `document` (comme pour `get_document`) et `value` : `pointer`, `found`, `kind` (`object`, `array`, `string`, `number`,
+`boolean`, `null`), `startLine`, `endLine`, `json`, `truncated`, `sizeBytes`, `childCount`, `children[]` (pointeurs), `childrenTruncated`,
+`hash` (16 chiffres hexadécimaux ; le même que le `valueHash` de l'entité) et, lorsque rien n'a été trouvé, `error` (le pointeur n'existe pas, ou le JSON
+n'est pas valide avant lui). La valeur est lue dans l'index sous forme de flux : un fichier JSON de 45 Mo n'est jamais chargé d'un seul coup. Lecture seule.
+
+Erreurs : <span class="ci-msg">A JSON Pointer is empty or starts with '/', e.g. /cases/12/result.</span> ·
 <span class="ci-msg">Le document est introuvable ou vous n'y avez pas accès.</span>
 
 ## get_document_hierarchy {#get_document_hierarchy}

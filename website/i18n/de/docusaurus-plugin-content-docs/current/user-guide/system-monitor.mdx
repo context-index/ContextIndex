@@ -199,7 +199,7 @@ Virtuelle Adapter (Hyper-V, WSL, Docker-Bridges, VPN- und Tunneladapter) werden 
 
 <Screenshot
   name="system-monitor/gpu"
-  alt="Der GPU-Abschnitt: das Auslastungsdiagramm und eine Karte pro Grafikadapter mit seinen Engines, Speicher, Temperatur und Leistung"
+  alt="Der GPU-Abschnitt: eine Karte pro Gerät mit ihrem Diagramm von Verarbeitung und belegtem Speicher, daneben Engines, Speicher, Temperatur und Leistung"
   marks={[
     {n: 1, region: 'chart'},
     {n: 2, region: 'adapter'},
@@ -208,13 +208,20 @@ Virtuelle Adapter (Hyper-V, WSL, Docker-Bridges, VPN- und Tunneladapter) werden 
 
 <span class="ci-ui">Alle GPUs und NPUs des Computers, jedes Herstellers. Die Auslastung ist die der ausgelastetsten Engine (wie im Task-Manager); dedizierter Speicher ist der eigene Speicher des Geräts, gemeinsamer Speicher der Arbeitsspeicher, den es nutzt.</span>
 
-1. <span class="ci-ui">GPU-Auslastung</span>: live eine Linie pro Gerät mit Auslastungswerten (bis zu acht); in einem gespeicherten Zeitraum die ausgelastetste GPU.
-2. Eine Karte pro Gerät – integrierte und dedizierte GPUs und neuronale Verarbeitungseinheiten jedes Herstellers (eine iGPU neben einer dGPU,
+1. Ein Liniendiagramm pro Gerät mit zwei Linien über den Zeitraum der Seite: <span class="ci-ui">Verarbeitung</span> (die Auslastung, ausgelastetste Engine) und der belegte Speicher –
+   <span class="ci-ui">Belegter dedizierter Speicher</span> für eine dedizierte GPU, <span class="ci-ui">Belegter gemeinsamer Speicher</span> für eine integrierte GPU oder eine NPU (ihr dedizierter
+   Speicher ist nur ein kleines reserviertes Fenster). Live zeigt die letzten fünf Minuten; 1 h, 24 h, 7 d und eigene Zeiträume zeigen den gespeicherten Verlauf des Geräts
+   (ab dieser Version aufbewahrt; ein älterer Zeitraum meldet <span class="ci-ui">Für dieses Gerät sind in diesem Zeitraum noch keine Werte gespeichert.</span>).
+2. Neben dem Diagramm, pro Gerät – integrierte und dedizierte GPUs und neuronale Verarbeitungseinheiten jedes Herstellers (eine iGPU neben einer dGPU,
    mehrere Karten, eine NPU allein): sein Name, seine Art <span class="ci-ui">Integrierte GPU</span>, <span class="ci-ui">Dedizierte GPU</span>, <span class="ci-ui">GPU, Typ unbekannt</span> (wenn das Betriebssystem es nicht meldet; es wird nie geraten) oder <span class="ci-ui">NPU · KI-Beschleuniger</span> (ohne
-   Bildschirmausgabe), die Quelle der Werte (zum Beispiel `dxcore+pdh+kmt+nvml`), <span class="ci-ui">Auslastung</span> mit dem Verlauf der letzten Minute, ein Balken pro Engine
-   (<span class="ci-ui">3D</span>, <span class="ci-ui">Compute</span>, <span class="ci-ui">Kopieren</span>, <span class="ci-ui">Video-Decodierung</span>, <span class="ci-ui">Video-Codierung</span>, <span class="ci-ui">Andere</span>), <span class="ci-ui">Hersteller</span>,
-   <span class="ci-ui">Treiberversion</span>, <span class="ci-ui">Dedizierter Speicher</span>, <span class="ci-ui">Gemeinsamer Speicher</span>, <span class="ci-ui">Temperatur</span> und <span class="ci-ui">Leistung</span>. Ein Gerät, das das
-   Betriebssystem ohne Auslastungswerte aufführt, bleibt mit <span class="ci-ui">Keine Auslastungsdaten auf diesem System</span> auf der Seite.
+   Bildschirmausgabe), die Quelle der Werte (zum Beispiel `dxcore+pdh+kmt+nvml`), <span class="ci-ui">Auslastung</span>, <span class="ci-ui">Temperatur</span>, <span class="ci-ui">Leistung</span>, die Balken
+   <span class="ci-ui">Dedizierter Speicher</span> und <span class="ci-ui">Gemeinsamer Speicher</span> mit den vollständigen Werten „belegt von gesamt“, ein Balken pro Engine
+   (<span class="ci-ui">3D</span>, <span class="ci-ui">Compute</span>, <span class="ci-ui">Kopieren</span>, <span class="ci-ui">Video-Decodierung</span>, <span class="ci-ui">Video-Codierung</span>, <span class="ci-ui">Andere</span>), <span class="ci-ui">Hersteller</span> und
+   <span class="ci-ui">Treiberversion</span>. Ein Gerät, das das Betriebssystem ohne Auslastungswerte aufführt, bleibt mit <span class="ci-ui">Keine Auslastungsdaten auf diesem System</span> auf der Seite.
+
+Bei mehr als zwei Geräten ordnet <span class="ci-ui">Geräte sortieren</span> sie nach <span class="ci-ui">Am stärksten ausgelastet</span> (der Standard; der Durchschnitt der letzten Minute oder des
+Zeitraums, damit die Reihenfolge nicht mit jedem Messwert springt), <span class="ci-ui">Belegter Speicher</span> oder <span class="ci-ui">Name</span>. Die ersten zwei werden als Karten angezeigt; die übrigen
+stehen unter <span class="ci-ui">Weitere Geräte</span> als kompakte Zeilen mit Art, Auslastung, Speicher und Verlauf und öffnen sich mit einem Klick zur vollständigen Karte.
 
 ### Woher die Werte kommen {#gpu-sources}
 
@@ -227,7 +234,8 @@ Virtuelle Adapter (Hyper-V, WSL, Docker-Bridges, VPN- und Tunneladapter) werden 
 Die NVIDIA-Treiberbibliothek wird ihrem Adapter über die PCI-Adresse zugeordnet (sonst über einen Namen, den nur eine GPU hat), deshalb erscheint
 eine GPU nie doppelt; eine NVIDIA-GPU ohne Grafikadapter (Compute-Modus) wird allein aus der Bibliothek aufgeführt. Die Neural Engine von Apple
 Silicon hat keine öffentliche Auslastungsschnittstelle und wird nicht aufgeführt. Dieselbe Liste liefern `GET /api/v1/admin/monitoring/resources/gpus` und `contextindex monitoring gpus` (mit der
-durchschnittlichen Auslastung jedes Geräts über ein Zeitfenster) sowie pro Gerät die OpenTelemetry-Metriken `hw.gpu.*`.
+durchschnittlichen Auslastung jedes Geräts über ein Zeitfenster und seinem Verlaufsschlüssel: `GET /api/v1/admin/monitoring/resources/history?metric=gpu.device.<key>.utilization_percent`
+und `…memory_used_percent` liefern die gespeicherte Reihe des Geräts) sowie pro Gerät die OpenTelemetry-Metriken `hw.gpu.*`.
 
 <span class="ci-ui">Temperatur und Leistung erscheinen, wo der Treiber sie meldet: die Temperatur wie im Task-Manager, die Leistung nur mit der Treiberbibliothek des Herstellers (NVIDIA: mit dem Treiber installiert).</span>
 Ohne Gerät zeigt der Abschnitt <span class="ci-ui">Keine GPU-Messwerte</span> mit <span class="ci-ui">Keine GPU gefunden.</span> oder <span class="ci-ui">Nicht verfügbar: …</span> und dem Grund (zum

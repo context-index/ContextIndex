@@ -19,11 +19,11 @@ So liest du diese Seite und die `curl`-Beispiele: [API-Referenz](../reference).
 | [`POST /api/v1/monitoring/notifications/{id}/acknowledge`](#post-monitoring-notifications-id-acknowledge) | Eine Benachrichtigung bestätigen (Projektwarnungen: Projektverwalter; Systemwarnungen: Administratoren). | Sitzung |
 | [`GET /api/v1/monitoring/projects/{projectId}/indexing`](#get-monitoring-projects-projectid-indexing) | Indizierungsstatistiken eines Projekts: Dateien, Inhalt, Dauern, Durchsatz, Aktualität, Embedding-Modell, Schätzung für die Neuindizierung und Leistungsverlauf der Läufe. | Sitzung |
 | [`GET /api/v1/monitoring/projects/{projectId}/quality`](#get-monitoring-projects-projectid-quality) | Bericht zur Wissensqualität: unaufgelöste Beziehungen, defekte Dokumentverweise, Hierarchieprobleme, doppelte und undokumentierte Entitäten. | Sitzung |
-| [`GET /api/v1/monitoring/projects/{projectId}/file-limits`](#get-monitoring-projects-projectid-file-limits) | Files the project's latest finished run skipped or indexed with a limit (size, binary, generated, encoding, analyzer, embedding) and the maximum file size of each folder. | Sitzung |
+| [`GET /api/v1/monitoring/projects/{projectId}/file-limits`](#get-monitoring-projects-projectid-file-limits) | Dateien, die der letzte abgeschlossene Lauf des Projekts übersprungen oder mit einem Limit indiziert hat (Grösse, binär, generiert, Codierung, Analyzer, Embedding), und die maximale Dateigrösse jedes Ordners. | Sitzung |
 | [`GET /api/v1/monitoring/projects/{projectId}/usage`](#get-monitoring-projects-projectid-usage) | Nutzung von HTTP-API und MCP für ein Projekt (Zeitraum 15m … 1y oder from/to; Operationen und Statuscodes, keine Aufschlüsselung pro Benutzer oder Schlüssel). | Sitzung |
 | [`GET /api/v1/monitoring/indexing/runs`](#get-monitoring-indexing-runs) | Indizierungsläufe lesbarer Projekte mit Phasendauern, filterbar nach Projekt, Status, Auslöser, Zeitraum und Datei. | Sitzung |
 | [`GET /api/v1/monitoring/indexing/runs/{runId}`](#get-monitoring-indexing-runs-runid) | Ein Indizierungslauf: Metriken, Zeiten, Live-Fortschritt und Anzahl der Diagnosen. | Sitzung |
-| [`GET /api/v1/monitoring/indexing/runs/{runId}/file-limits`](#get-monitoring-indexing-runs-runid-file-limits) | Files a run skipped or indexed with a limit, by reason, with the maximum file size of each folder and the limit that would include a skipped file. | Sitzung |
+| [`GET /api/v1/monitoring/indexing/runs/{runId}/file-limits`](#get-monitoring-indexing-runs-runid-file-limits) | Dateien, die ein Lauf übersprungen oder mit einem Limit indiziert hat, nach Grund, mit der maximalen Dateigrösse jedes Ordners und dem Limit, das eine übersprungene Datei einschliessen würde. | Sitzung |
 | [`GET /api/v1/monitoring/indexing/runs/{runId}/log`](#get-monitoring-indexing-runs-runid-log) | Chronologisches, durchsuchbares Protokoll eines Indizierungslaufs (Debug/Information/Warning/Error; filterbar nach Schweregrad, Phase, Datei und Text). | Sitzung |
 | [`GET /api/v1/monitoring/indexing/runs/{runId}/log/export`](#get-monitoring-indexing-runs-runid-log-export) | Das Protokoll eines Indizierungslaufs als JSON oder CSV exportieren (Serverpfade geschwärzt). | Sitzung |
 | [`POST /api/v1/monitoring/indexing/runs/{runId}/retry-failed`](#post-monitoring-indexing-runs-runid-retry-failed) | Einen Lauf einreihen, der die fehlgeschlagenen Dateien eines Laufs wiederholt (Projektverwalter). | Sitzung |
@@ -173,7 +173,7 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 
 ## `GET /api/v1/monitoring/projects/{projectId}/file-limits` {#get-monitoring-projects-projectid-file-limits}
 
-Files the project's latest finished run skipped or indexed with a limit (size, binary, generated, encoding, analyzer, embedding) and the maximum file size of each folder.
+Dateien, die der letzte abgeschlossene Lauf des Projekts übersprungen oder mit einem Limit indiziert hat (Grösse, binär, generiert, Codierung, Analyzer, Embedding), und die maximale Dateigrösse jedes Ordners.
 
 | | |
 |---|---|
@@ -321,7 +321,7 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 
 ## `GET /api/v1/monitoring/indexing/runs/{runId}/file-limits` {#get-monitoring-indexing-runs-runid-file-limits}
 
-Files a run skipped or indexed with a limit, by reason, with the maximum file size of each folder and the limit that would include a skipped file.
+Dateien, die ein Lauf übersprungen oder mit einem Limit indiziert hat, nach Grund, mit der maximalen Dateigrösse jedes Ordners und dem Limit, das eine übersprungene Datei einschliessen würde.
 
 | | |
 |---|---|

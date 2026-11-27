@@ -82,7 +82,7 @@ avec une base de données **vide** à cet emplacement : les utilisateurs, les p
 2. <span class="ci-ui">Utiliser PostgreSQL à la place</span> ouvre le formulaire PostgreSQL. Ce bouton n'apparaît que si cette version inclut le
    fournisseur PostgreSQL.
 
-Avec SQLite, vous n'avez rien à faire à l'étape 1 : passez à [l'administrateur](#step-2--administrator).
+Avec SQLite, vous n'avez rien à faire pour la base de données : passez à [l'administrateur](#step-1--administrator).
 
 :::note[Utiliser SQLite (par défaut)]
 
@@ -231,7 +231,7 @@ Lorsque toutes les vérifications réussissent, <span class="ci-ui">Tester et ut
 4. après le redémarrage, les migrations créent la base de données de gestion (dont le nom est indiqué dans le champ 5) et ses tables, et la connexion est enregistrée
    sous **Administration → Connexions aux bases de données**, afin que les bases de données de projet puissent être créées sans saisir à nouveau le serveur.
 
-La page de configuration s'ouvre ensuite à nouveau avec PostgreSQL comme base de données actuelle : passez à [l'administrateur](#step-2--administrator).
+La page de configuration s'ouvre ensuite à nouveau avec PostgreSQL comme base de données actuelle : passez à [l'administrateur](#step-1--administrator).
 
 :::note[Si la page ne passe pas à la suite]
 
@@ -259,7 +259,7 @@ est alors en lecture seule :
 Pour utiliser une autre base de données, modifiez la configuration et redémarrez ContextIndex. C'est la configuration habituelle pour Docker Compose et pour
 les déploiements gérés, où la base de données fait partie du déploiement.
 
-## Étape 2 · Administrateur {#step-2--administrator}
+## Étape 1 · Administrateur {#step-1--administrator}
 
 <Screenshot
   name="setup/administrator"
@@ -285,7 +285,8 @@ Deux autres parties du formulaire ne sont pas repérées dans l'image ci-dessus�
 
 - <span class="ci-ui">Jeton de configuration</span> (obligatoire) : <span class="ci-ui">Le jeton de configuration affiché dans la console ou le journal du serveur (voir « Jeton de configuration » ci-dessus).</span> Format `XXXXX-XXXXX-XXXXX-XXXXX`.
 - <span class="ci-ui">Statistiques d'utilisation anonymes</span> : <span class="ci-ui">Partager des statistiques d'utilisation anonymes</span> et
-  <span class="ci-ui">Inclure l'utilisation des fonctionnalités</span>, deux options présélectionnées (<span class="ci-ui">Recommandé</span>), avec une explication et
+  <span class="ci-ui">Inclure l'utilisation des fonctionnalités</span>, deux options présélectionnées (<span class="ci-ui">Recommandé. Vous pouvez le modifier à tout moment dans Administration → Statistiques d'utilisation.</span>
+  et <span class="ci-ui">Recommandé. Compte quelles pages et fonctionnalités sont utilisées ; aucun clic et aucun contenu. S'applique seulement si les statistiques d'utilisation sont partagées.</span>), avec une explication et
   <span class="ci-ui">Aperçu du prochain rapport</span>, qui ouvre le rapport réel qui serait envoyé (<span class="ci-ui">Prochain rapport (aperçu)</span>, `/account/setup/usage-statistics`) dans un nouvel onglet. Ces deux options peuvent être modifiées plus tard sous Administration → Statistiques d'utilisation
   ([Statistiques d'utilisation anonymes](../administration/usage-statistics)).
 

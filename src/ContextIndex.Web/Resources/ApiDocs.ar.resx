@@ -983,18 +983,18 @@
   <data name="Use_the_configured_default_89e6b07d" xml:space="preserve"><value>استخدام القيمة الافتراضية المضبوطة</value></data>
   <data name="Set_what_happens_when_102eecb9" xml:space="preserve"><value>يحدد ما يحدث عندما يضطر نموذج محلي إلى التضمين على جهاز تختلف متجهاته عن متجهات فضاء المتجهات الخاص به (السياسة البديلة)، ويحدد العتبة (مع تسجيل ذلك في سجل التدقيق).</value></data>
   <data name="Set_the_ONNX_Runtime_eb1b78a7" xml:space="preserve"><value>يحدد عدد جلسات ONNX Runtime لكل وحدة GPU لنماذج التضمين المحلية: من 1 إلى 4، أو null للوضع التلقائي (مع تسجيل ذلك في سجل التدقيق).</value></data>
-  <data name="Set_a_local_profile_ef5d301c" xml:space="preserve"><value>يحدد استراتيجية توزيع التضمين لملف تعريفي محلي: null أو "core.automatic" (المدمجة) أو معرّف استراتيجية إضافة embedding-placement نشطة، مع إعداداتها (مع تسجيل ذلك في سجل التدقيق).</value></data>
+  <data name="Set_a_local_profile_ef5d301c" xml:space="preserve"><value>يحدد استراتيجية توزيع التضمين لملف تعريفي محلي: null أو "core.automatic" (المدمجة) أو معرّف استراتيجية مكوّن إضافي نشط من نوع embedding-placement، مع إعداداتها (مع تسجيل ذلك في سجل التدقيق).</value></data>
   <data name="Switch_a_local_profile_b6ab3b1c" xml:space="preserve"><value>ينقل فضاء متجهات ملف تعريفي محلي إلى جهاز ("cpu" أو "gpu:&lt;stable id&gt;"): يتغير مفتاح النموذج ويُعاد تضمين كل مشروع من مشاريع الملف التعريفي هناك (مع تسجيل ذلك في سجل التدقيق).</value></data>
   <data name="fallbackPolicy_pause_default_passages_408db48d" xml:space="preserve"><value>fallbackPolicy: "pause" (الافتراضي: تنتظر المقاطع عودة الجهاز الذي أنشأ المتجهات، ويُشعَر المسؤولون، ويُستأنف التضمين تلقائيًا)، أو "continue-mark" (التضمين على الجهاز المتاح وإعادة تضمين تلك المتجهات على الجهاز الأصلي عند عودته)، أو "switch-space" (ينتقل الملف التعريفي إلى فضاء متجهات خاص بالجهاز المتاح ويُعاد تضمين كل مقطع)؛ null: pause. threshold: أدنى تشابه جيب التمام لنصوص الاختبار الذي يُعدّ عنده جهازان منتجَين للمتجهات نفسها، من 0.9 إلى 0.999999 (null: 0.999). وتستمر الأجهزة التي تنتج المتجهات نفسها (نماذج fp32 وfp16) دائمًا دون انقطاع. يسري عند تحميل النموذج في المرة التالية.</value></data>
   <data name="Automatic_1_on_integrated_dd3e0a4c" xml:space="preserve"><value>تلقائي: جلسة واحدة على وحدات GPU المدمجة؛ وعلى وحدات GPU المنفصلة 4 جلسات للنماذج حتى 512 ميغابايت عندما تتسع أربع نسخ لربع ذاكرة وحدة GPU وضعفها لربع ذاكرة النظام، وإلا فجلستان (القياس: النماذج الأكبر تشبع وحدة GPU بجلستين). وتحتفظ كل جلسة بنسخة خاصة بها من الأوزان. ويُعاد تحميل النموذج المحمّل عند استدعائه التالي، وتبقى الأولوية لنماذج المحادثة على وحدة GPU المشتركة.</value></data>
-  <data name="The_settings_are_validated_49774fee" xml:space="preserve"><value>تُتحقَّق الإعدادات وفق مخطط الاستراتيجية (النظرة العامة: placementStrategies). وإذا كانت استراتيجية الإضافة مفقودة أو غير مرخصة أو بطيئة أو أعادت خطة غير صالحة، فيُرجَع إلى التوزيع المدمج (ويُسجَّل ذلك باسم embedding-hardware.placement-fell-back).</value></data>
+  <data name="The_settings_are_validated_49774fee" xml:space="preserve"><value>تُتحقَّق الإعدادات وفق مخطط الاستراتيجية (النظرة العامة: placementStrategies). وإذا كانت استراتيجية المكوّن الإضافي مفقودة أو غير مرخصة أو بطيئة أو أعادت خطة غير صالحة، فيُرجَع إلى التوزيع المدمج (ويُسجَّل ذلك باسم embedding-hardware.placement-fell-back).</value></data>
   <data name="For_models_whose_devices_f069719b" xml:space="preserve"><value>للنماذج التي تنتج أجهزتها متجهات مختلفة (4-bit وint8): انقلها إلى جهاز آخر دون خلط المتجهات. يُعاد استخدام فضاء سابق لذلك الجهاز، ويُحفَظ الفضاء الحالي مدة 30 يومًا. وتُضاف عمليات فهرسة إلى قائمة الانتظار لمشاريع الملف التعريفي.</value></data>
   <data name="Automatic_uses_the_best_91c0eae9" xml:space="preserve"><value>يستخدم الوضع التلقائي أفضل جهاز: وحدة GPU منفصلة لكل نموذج يعمل عليها جيدًا (نماذج fp32 وfp16 و4-bit)، ووحدة المعالجة المركزية لنماذج int8 وعندما يتعذر استخدام أي وحدة GPU؛ ويحتفظ فضاء المتجهات الذي أُنشئت متجهاته على جهاز آخر بذلك الجهاز (السبب vector-space). وعند اختيار وحدة GPU افتراضيًا، تعمل النماذج التي لا تستطيع استخدامها على وحدة المعالجة المركزية. وينتقل النموذج المحمّل عند استدعاء التضمين التالي دون إعادة تشغيل، ويبيّن applies موعد سريان التغيير.</value></data>
   <data name="Pause_and_notify_the_beb09645" xml:space="preserve"><value>الإيقاف المؤقت والإشعار (الافتراضي)</value></data>
   <data name="Switch_the_vector_space_0e9c397f" xml:space="preserve"><value>تبديل فضاء المتجهات بعتبة أكثر صرامة</value></data>
   <data name="Four_sessions_per_GPU_0408f7a6" xml:space="preserve"><value>أربع جلسات لكل وحدة GPU</value></data>
   <data name="The_built_in_placement_eef407c1" xml:space="preserve"><value>التوزيع المدمج</value></data>
-  <data name="A_plugin_s_strategy_fea82742" xml:space="preserve"><value>استراتيجية إضافة مع إعداداتها</value></data>
+  <data name="A_plugin_s_strategy_fea82742" xml:space="preserve"><value>استراتيجية مكوّن إضافي مع إعداداتها</value></data>
   <data name="Re_embed_on_the_3f507159" xml:space="preserve"><value>إعادة التضمين على وحدة المعالجة المركزية</value></data>
   <data name="Re_embed_on_a_c0dd97a2" xml:space="preserve"><value>إعادة التضمين على وحدة GPU</value></data>
   <data name="Set_the_checks_of_d306a32f" xml:space="preserve"><value>تعيين فحوص فضاءات المتجهات: الساعات بين الفحوص الدورية لنموذج محلي محمَّل، والأيام التي يجوز أن يغيب فيها جهاز قبل طلب قرار (يُسجَّل في سجل التدقيق).</value></data>
@@ -1098,77 +1098,77 @@
   <data name="Offline_activation_only_server_2d3489bc" xml:space="preserve"><value>للتفعيل دون اتصال فقط (إعداد الخادم ContextIndex:Plugins:Licensing:AllowOfflineActivation وترخيص صادر للاستخدام دون اتصال، بالاتفاق مع الناشر): أرسل الملف إلى الناشر، ثم استورد شهادة المقعد (.ciseat) التي تتلقاها. استبدال المقعد: أرفق إيصال إلغاء التفعيل بترميز Base64 للمقعد المحرَّر (replacesReceipt).</value></data>
   <data name="Refused_unless_the_server_93072fc4" xml:space="preserve"><value>يُرفض ما لم يسمح الخادم بالتفعيل دون اتصال (ContextIndex:Plugins:Licensing:AllowOfflineActivation، معطَّل افتراضيًا) ويُصدر الناشر الترخيص للاستخدام دون اتصال. ويجب أن يعود البريد الإلكتروني للمقعد إلى حساب مفعَّل في هذا التثبيت.</value></data>
   <data name="Seat_activation_needs_an_d512d54e" xml:space="preserve"><value>يتطلب تفعيل المقعد اتصالًا بالإنترنت: يحمل الطلبُ الموقَّع بمفتاح التثبيت ربطَ هذا الجهاز بأجهزته (قيم تجزئة مملَّحة للمكوّنات، ولا قيم للأجهزة أبدًا)، ويُتحقَّق من الشهادة العائدة مقابل الطلب. ويُطالَب بالمقعد المحجوز برقمه (seat). عند انعدام الاتصال: 400 مع السبب بعد إعادة المحاولة (المهلة وعدد المحاولات: ContextIndex:Plugins:Licensing).</value></data>
-  <data name="The_plugin_stops_using_e18d5ce3" xml:space="preserve"><value>تتوقف الإضافة فورًا عن استخدام المقعد، وتُحفظ بياناتها. ويُبلَّغ بالتحرير إلى خدمة الترخيص عندما يذكر الترخيص خدمة (online=false: لا يُبلَّغ؛ ويمكن إرسال الإيصال لاحقًا).</value></data>
+  <data name="The_plugin_stops_using_e18d5ce3" xml:space="preserve"><value>يتوقف المكوّن الإضافي فورًا عن استخدام المقعد، وتُحفظ بياناته. ويُبلَّغ بالتحرير إلى خدمة الترخيص عندما يذكر الترخيص خدمة (online=false: لا يُبلَّغ؛ ويمكن إرسال الإيصال لاحقًا).</value></data>
   <data name="The_publisher_s_license_dd2650a9" xml:space="preserve"><value>تُلغي خدمة الترخيص لدى الناشر الربط القديم بالأجهزة وتحتسب النقل ضمن حد النقل المقرَّر للاشتراك (يُرفض مع transfer-limit-reached وتاريخ النقل التالي الممكن).</value></data>
   <data name="Pause_a_running_or_f4cd7086" xml:space="preserve"><value>إيقاف تشغيل فهرسة جارٍ أو في قائمة الانتظار مؤقتًا.</value></data>
   <data name="Resume_a_paused_indexing_0f5aeb52" xml:space="preserve"><value>استئناف تشغيل فهرسة متوقف مؤقتًا (يتابع من حيث توقف).</value></data>
   <data name="The_run_stops_handing_db15a717" xml:space="preserve"><value>يتوقف التشغيل عن توزيع العمل، ويكتب ما هو قيد المعالجة (المستندات والمتجهات)، ويحتفظ بنقاط الاستئناف، وتصبح حالته «متوقف مؤقتًا». ويتابع الاستئناف التشغيل نفسه دون إعادة العمل المنجز. ويستأنفه أيضًا أي طلب فهرسة جديد للمشروع (من الواجهة أو واجهة البرمجة أو سطر الأوامر)، بينما يتركه المجدول ومراقب الملفات وبدء التشغيل متوقفًا.</value></data>
   <data name="1_2_per_project_a4f46f28" xml:space="preserve"><value>1، 2، ... لكل مشروع.</value></data>
   <data name="A_GPU_as_the_6401fce3" xml:space="preserve"><value>وحدة GPU كما يراها المضيف.</value></data>
-  <data name="A_contribution_is_used_ddd4fec9" xml:space="preserve"><value>لا تُستخدم المساهمة إلا ما دامت إضافتها نشطة ومختارة ويسمح بها ترخيصها؛ ويعرض 'effective' ما هو قيد الاستخدام (فارغ: السلوك المدمج).</value></data>
+  <data name="A_contribution_is_used_ddd4fec9" xml:space="preserve"><value>لا تُستخدم المساهمة إلا ما دام مكوّنها الإضافي نشطًا وكانت مختارة ويسمح بها ترخيصها؛ ويعرض 'effective' ما هو قيد الاستخدام (فارغ: السلوك المدمج).</value></data>
   <data name="A_feature_or_a_1e027890" xml:space="preserve"><value>ميزة (أو عنصر من البنية أو البنية التحتية) مع الكيانات والمستندات التي تتكوّن منها.</value></data>
   <data name="A_feature_map_groups_3f864ee0" xml:space="preserve"><value>خريطة ميزات: مجموعات (الميزات، البنية، البنية التحتية) من العناصر مع إحالات إلى الفهرس.</value></data>
   <data name="A_project_composition_one_cd76e681" xml:space="preserve"><value>تركيبة مشاريع: مشروع منطقي واحد مكوَّن من مشاريع أعضاء (أقسام) يُبحث فيها معًا.</value></data>
   <data name="A_reference_an_entity_0f3b4ef3" xml:space="preserve"><value>إحالة: كيان (بالمفتاح) أو مستند (بالمعرّف أو المسار)، ويمكن أن تتضمن سطرًا.</value></data>
   <data name="A_vector_search_backend_d3fc87df" xml:space="preserve"><value>محرك بحث متجهي لمشروع واحد</value></data>
-  <data name="A_version_of_a_49104466" xml:space="preserve"><value>إصدار من الفضاء المتجهي لمشروع: ملف تعريف تضمين (نموذج) والمتجهات المنتَجة به.</value></data>
+  <data name="A_version_of_a_49104466" xml:space="preserve"><value>إصدار من فضاء المتجهات لمشروع: ملف تعريف تضمين (نموذج) والمتجهات المنتَجة به.</value></data>
   <data name="An_aggregate_of_measured_1ec375c4" xml:space="preserve"><value>مجموع للاستدعاءات المقيسة.</value></data>
   <data name="Back_to_the_built_9123d5b6" xml:space="preserve"><value>العودة إلى السلوك المدمج</value></data>
   <data name="Branding_d417aa16" xml:space="preserve"><value>العلامة التجارية</value></data>
-  <data name="Build_a_new_vector_79ba605a" xml:space="preserve"><value>بناء فضاء متجهي جديد للمشروع بملف تعريف تضمين آخر في الخلفية (يتطلب إضافة vector-space-builder).</value></data>
+  <data name="Build_a_new_vector_79ba605a" xml:space="preserve"><value>بناء فضاء متجهات جديد للمشروع بملف تعريف تضمين آخر في الخلفية (يتطلب مكوّنًا إضافيًا من نوع vector-space-builder).</value></data>
   <data name="Build_with_another_embedding_a3e974b2" xml:space="preserve"><value>البناء بملف تعريف تضمين آخر</value></data>
   <data name="Calls_whose_naive_cost_6b591d81" xml:space="preserve"><value>الاستدعاءات التي أمكن حساب كلفتها البسيطة.</value></data>
-  <data name="Cancel_the_build_of_d0872e2e" xml:space="preserve"><value>إلغاء بناء إصدار من الفضاء المتجهي.</value></data>
+  <data name="Cancel_the_build_of_d0872e2e" xml:space="preserve"><value>إلغاء بناء إصدار من فضاء المتجهات.</value></data>
   <data name="Composition_id_the_id_358ccc14" xml:space="preserve"><value>معرّف التركيبة: المعرّف الذي تستخدمه عمليات البحث للتركيبة (يشبه معرّف مشروع لكنه ليس كذلك).</value></data>
-  <data name="Create_or_replace_a_32a024e5" xml:space="preserve"><value>إنشاء تركيبة مشاريع أو استبدالها (يتطلب إضافة project-partitioning).</value></data>
+  <data name="Create_or_replace_a_32a024e5" xml:space="preserve"><value>إنشاء تركيبة مشاريع أو استبدالها (يتطلب مكوّنًا إضافيًا من نوع project-partitioning).</value></data>
   <data name="Delete_a_project_composition_d5a7caab" xml:space="preserve"><value>حذف تركيبة مشاريع (تبقى المشاريع الأعضاء).</value></data>
   <data name="Estimated_tokens_of_reading_b7557969" xml:space="preserve"><value>الرموز المقدّرة لقراءة المستندات كاملة التي جاءت منها النتائج (0 عند تعذّر الحساب).</value></data>
   <data name="Estimated_tokens_of_the_d90cbcd1" xml:space="preserve"><value>الرموز المقدّرة للسياق المُعاد (الأحرف / 4).</value></data>
-  <data name="Extension_point_name_the_97c1a058" xml:space="preserve"><value>اسم نقطة التوسعة (القدرة في بيانات الإضافات).</value></data>
+  <data name="Extension_point_name_the_97c1a058" xml:space="preserve"><value>اسم نقطة التوسعة (القدرة في بيانات المكوّنات الإضافية).</value></data>
   <data name="Fetch_the_catalog_and_f9811f67" xml:space="preserve"><value>جلب الدليل وتوقيعه والتحقق منهما بمفاتيح الناشرين الموثوقين (لا يُثبَّت أي شيء).</value></data>
   <data name="First_UTC_day_yyyy_49b28be7" xml:space="preserve"><value>أول يوم بتوقيت UTC (yyyy-MM-dd)؛ الافتراضي قبل 30 يومًا.</value></data>
   <data name="Keys_are_plugin_id_4fb506ca" xml:space="preserve"><value>المفاتيح بصيغة '&lt;plugin id&gt;/&lt;extension id&gt;'. تقبل النقاط ذات المساهمة الواحدة مفتاحًا واحدًا على الأكثر، ولا تقبل projectId إلا النقاط الخاصة بالمشاريع (vector-search).</value></data>
   <data name="Last_UTC_day_yyyy_39e0833a" xml:space="preserve"><value>آخر يوم بتوقيت UTC (yyyy-MM-dd)؛ الافتراضي اليوم. على الأكثر 400 يوم بعد from.</value></data>
   <data name="MCP_tools_1a32c98e" xml:space="preserve"><value>أدوات MCP</value></data>
-  <data name="Make_a_ready_version_636b6e27" xml:space="preserve"><value>جعل إصدار جاهز الفضاءَ المتجهي النشط للمشروع (عملية ذرية، ويُحتفظ بالسابق للتراجع).</value></data>
+  <data name="Make_a_ready_version_636b6e27" xml:space="preserve"><value>جعل إصدار جاهز فضاءَ المتجهات النشط للمشروع (عملية ذرية، ويُحتفظ بالسابق للتراجع).</value></data>
   <data name="One_fact_per_user_dc0bef1f" xml:space="preserve"><value>سجل لكل مستخدم بدلًا من المجاميع (تبقى معرّفات المستخدمين في هذا التثبيت).</value></data>
   <data name="One_proposed_partition_a_6768ff98" xml:space="preserve"><value>قسم مقترح: معرّف مشروع واسم والمسارات داخل مجلد مصدر واحد للمشروع.</value></data>
   <data name="Only_runs_that_finished_b95bb153" xml:space="preserve"><value>فقط عمليات التشغيل التي انتهت في هذا الوقت أو بعده (ISO 8601).</value></data>
   <data name="Per_user_95acfecb" xml:space="preserve"><value>لكل مستخدم</value></data>
-  <data name="Remove_a_retired_or_8e68e7b6" xml:space="preserve"><value>إزالة إصدار متقاعد أو فاشل من الفضاء المتجهي (تحذف الصيانة التالية متجهاته).</value></data>
-  <data name="Return_the_project_to_5f12474d" xml:space="preserve"><value>إعادة المشروع إلى إصدار الفضاء المتجهي السابق.</value></data>
-  <data name="Search_the_features_of_2e7d91e2" xml:space="preserve"><value>البحث في ميزات مشروع (يتطلب إضافة feature-map).</value></data>
+  <data name="Remove_a_retired_or_8e68e7b6" xml:space="preserve"><value>إزالة إصدار متقاعد أو فاشل من فضاء المتجهات (تحذف الصيانة التالية متجهاته).</value></data>
+  <data name="Return_the_project_to_5f12474d" xml:space="preserve"><value>إعادة المشروع إلى الإصدار السابق من فضاء المتجهات.</value></data>
+  <data name="Search_the_features_of_2e7d91e2" xml:space="preserve"><value>البحث في ميزات مشروع (يتطلب مكوّنًا إضافيًا من نوع feature-map).</value></data>
   <data name="Select_the_contributions_of_c634ba26" xml:space="preserve"><value>اختيار مساهمات نقطة توسعة (مفاتيح فارغة: السلوك المدمج)، على مستوى عام أو لمشروع واحد.</value></data>
   <data name="Stable_id_of_the_80f95a4a" xml:space="preserve"><value>المعرّف الثابت للإصدار.</value></data>
   <data name="Stage_times_in_milliseconds_f5101dce" xml:space="preserve"><value>أزمنة المراحل بالمللي ثانية: scan وread وparse وstore وcorpus وlink وembed.</value></data>
   <data name="Switch_the_catalog_off_97fc2632" xml:space="preserve"><value>تعطيل الدليل</value></data>
-  <data name="Switch_the_signed_plugin_3771566e" xml:space="preserve"><value>تفعيل دليل الإضافات الموقّع أو تعطيله وتعيين عنوان https الخاص به (معطّل افتراضيًا).</value></data>
+  <data name="Switch_the_signed_plugin_3771566e" xml:space="preserve"><value>تفعيل دليل المكوّنات الإضافية الموقّع أو تعطيله وتعيين عنوان https الخاص به (معطّل افتراضيًا).</value></data>
   <data name="Texts_of_the_project_7a26074c" xml:space="preserve"><value>نصوص المشروع (آخر تقرير).</value></data>
   <data name="Texts_with_a_vector_3919804a" xml:space="preserve"><value>النصوص التي لها متجه (آخر تقرير).</value></data>
   <data name="The_DXGI_adapter_index_a40a00a7" xml:space="preserve"><value>فهرس محوّل DXGI (Windows) أو -1.</value></data>
   <data name="The_branding_in_use_76a087a6" xml:space="preserve"><value>العلامة التجارية المستخدمة: مصدرها وما تستبدله وما استبعده التحقق.</value></data>
   <data name="The_caller_s_user_2d2299c2" xml:space="preserve"><value>معرّف المستخدم المستدعي (محليًا فقط) أو null.</value></data>
   <data name="The_embedding_profile_whose_8a27d94c" xml:space="preserve"><value>ملف تعريف التضمين الذي ينتج نموذجه المتجهات.</value></data>
-  <data name="The_extension_points_of_6aeb9cfe" xml:space="preserve"><value>نقاط التوسعة في واجهة الإضافات 1.3 مع مساهمات الإضافات النشطة وتراخيصها والاختيارات.</value></data>
-  <data name="The_feature_map_of_c4761f6f" xml:space="preserve"><value>خريطة ميزات المشروع (الميزات، البنية، البنية التحتية) من إضافة feature-map؛ ومن دونها تكون قيمة 'available' هي false.</value></data>
+  <data name="The_extension_points_of_6aeb9cfe" xml:space="preserve"><value>نقاط التوسعة في واجهة المكوّنات الإضافية 1.3 مع مساهمات المكوّنات الإضافية النشطة وتراخيصها والاختيارات.</value></data>
+  <data name="The_feature_map_of_c4761f6f" xml:space="preserve"><value>خريطة ميزات المشروع (الميزات، البنية، البنية التحتية) من المكوّن الإضافي feature-map؛ ومن دونه تكون قيمة 'available' هي false.</value></data>
   <data name="The_id_searches_use_8f832791" xml:space="preserve"><value>المعرّف الذي تستخدمه عمليات البحث (معرّف مشروع لا يخص أي مشروع).</value></data>
   <data name="The_measured_savings_facts_60f8a58b" xml:space="preserve"><value>بيانات التوفير المقيسة لكل يوم وقناة وعملية (ولكل مستخدم اختياريًا): الاستدعاءات ورموز السياق والرموز البسيطة للملفات كاملة والوقت.</value></data>
   <data name="The_member_project_ids_d5307618" xml:space="preserve"><value>معرّفات المشاريع الأعضاء.</value></data>
   <data name="The_metrics_of_a_ad0d833b" xml:space="preserve"><value>مقاييس عملية فهرسة منتهية (مخطط بإصدارات، وتُضاف الحقول فقط).</value></data>
   <data name="The_metrics_of_finished_b90d830b" xml:space="preserve"><value>مقاييس عمليات الفهرسة المنتهية (مخطط ثابت، الأحدث أولًا؛ 500 على الأكثر).</value></data>
-  <data name="The_partitioning_plugin_s_87d70938" xml:space="preserve"><value>اقتراح إضافة التقسيم لأقسام مشروع (للقراءة فقط؛ لا يُنشأ شيء).</value></data>
-  <data name="The_plugin_catalog_settings_1f9ff52b" xml:space="preserve"><value>إعدادات دليل الإضافات وآخر دليل جرى التحقق منه.</value></data>
+  <data name="The_partitioning_plugin_s_87d70938" xml:space="preserve"><value>اقتراح المكوّن الإضافي للتقسيم لأقسام مشروع (للقراءة فقط؛ لا يُنشأ شيء).</value></data>
+  <data name="The_plugin_catalog_settings_1f9ff52b" xml:space="preserve"><value>إعدادات دليل المكوّنات الإضافية وآخر دليل جرى التحقق منه.</value></data>
   <data name="The_project_compositions_members_4d7918b8" xml:space="preserve"><value>تركيبات المشاريع (أعضاء يُبحث فيها معًا بمعرّف التركيبة).</value></data>
   <data name="The_project_or_null_586bbca9" xml:space="preserve"><value>المشروع، أو null لعدة مشاريع.</value></data>
   <data name="The_search_mode_the_e3da7f72" xml:space="preserve"><value>وضع البحث أو اسم أداة MCP أو `answer` لإجابات المحادثة.</value></data>
-  <data name="The_vector_space_versions_136c697c" xml:space="preserve"><value>إصدارات الفضاء المتجهي لمشروع، الأحدث أولًا.</value></data>
+  <data name="The_vector_space_versions_136c697c" xml:space="preserve"><value>إصدارات فضاء المتجهات لمشروع، الأحدث أولًا.</value></data>
   <data name="The_vector_space_identity_5f7f3c15" xml:space="preserve"><value>هوية الفضاء المتجهي لذلك النموذج (لا تُقارَن متجهات المفاتيح المختلفة أبدًا).</value></data>
   <data name="Totals_6bd6df68" xml:space="preserve"><value>المجاميع</value></data>
   <data name="Two_partitions_searched_together_6fb5a58a" xml:space="preserve"><value>قسمان يُبحث فيهما معًا</value></data>
   <data name="UTC_day_yyyy_MM_a921f5f2" xml:space="preserve"><value>اليوم بتوقيت UTC (yyyy-MM-dd).</value></data>
-  <data name="Use_a_plugin_s_593313fb" xml:space="preserve"><value>استخدام مساهمة إضافة</value></data>
+  <data name="Use_a_plugin_s_593313fb" xml:space="preserve"><value>استخدام مساهمة مكوّن إضافي</value></data>
   <data name="Use_the_signed_catalog_77e005d2" xml:space="preserve"><value>استخدام الدليل الموقّع</value></data>
-  <data name="Vector_space_version_id_ef8156cf" xml:space="preserve"><value>معرّف إصدار الفضاء المتجهي (id في قائمة الإصدارات).</value></data>
+  <data name="Vector_space_version_id_ef8156cf" xml:space="preserve"><value>معرّف إصدار فضاء المتجهات (id في قائمة الإصدارات).</value></data>
   <data name="Waiting_time_in_the_193182cd" xml:space="preserve"><value>زمن الانتظار في قائمة الانتظار (البدء - الإدراج).</value></data>
   <data name="feature_structure_or_infrastructure_364e5631" xml:space="preserve"><value>feature أو structure أو infrastructure.</value></data>
   <data name="succeeded_completed_with_errors_09001f78" xml:space="preserve"><value>succeeded أو completed-with-errors أو failed أو cancelled أو interrupted.</value></data>
@@ -1185,4 +1185,126 @@
   <data name="Return_at_once_202_6998fc0b" xml:space="preserve"><value>العودة فورًا (202)</value></data>
   <data name="Seconds_the_request_waits_5434b019" xml:space="preserve"><value>عدد الثواني التي ينتظر فيها الطلب اكتمال الحذف (يجري الحذف في الخلفية في كل الأحوال): 204 عند اكتماله، وإلا 202 مع حالته.</value></data>
   <data name="Wait_up_to_10_e0271279" xml:space="preserve"><value>الانتظار حتى 10 ثوانٍ</value></data>
+  <data name="A_GPU_limit_is_a5746047" xml:space="preserve"><value>حد GPU هو نسبة الوقت التي يمكن أن يُبقي فيها عملُ ContextIndex نفسه جهازًا مشغولًا: يتوقف ContextIndex لحظات بين دفعات التضمين والوحدات النصية للمحادثة كي يبقى دونه، ولا يُقيَّد استخدام التطبيقات الأخرى لوحدة GPU. ويسري الحد الأكثر تحديدًا: المشروع، ثم النموذج، ثم الميزة، ثم الجهاز، ثم الإعداد الافتراضي للنظام. وتُغيَّر الحدود عبر PUT /api/v1/admin/settings (الإعدادات العامة وإعدادات الميزات والنماذج) وPUT /api/v1/manage/projects/{id} (حدود المشروع).</value></data>
+  <data name="Forget_a_model_s_95a69d2c" xml:space="preserve"><value>إلغاء تجهيز نموذج لوحدة NPU وحذف أشكاله المترجَمة (يُسجَّل في سجل التدقيق)، فيعود النموذج إلى العمل على GPU أو المعالج إلى أن يُجهَّز من جديد.</value></data>
+  <data name="Install_NPU_support_for_cea190f0" xml:space="preserve"><value>تثبيت دعم NPU لشركة مصنّعة: مزوّد تنفيذ لوحدات NPU من كتالوج Windows ML (‏provider، مثل VitisAIExecutionProvider لـ AMD)، يُنزَّل عبر Microsoft Store ويُسجَّل (يُسجَّل في سجل التدقيق).</value></data>
+  <data name="NPU_support_for_AMD_9671447d" xml:space="preserve"><value>دعم NPU لمعالجات AMD Ryzen AI ‏(VitisAI)</value></data>
+  <data name="NPU_support_for_Intel_ffe85d20" xml:space="preserve"><value>دعم NPU لمعالجات Intel Core Ultra ‏(OpenVINO)</value></data>
+  <data name="Prepare_an_installed_embedding_b3fd1e86" xml:space="preserve"><value>تجهيز نموذج تضمين مثبَّت لوحدة NPU: يُترجَم كل شكل من أشكال المدخلات برمجيًا مرة واحدة في عملية عاملة ثم يُفحَص (نسبة الوقت على NPU، ومطابقة المتجهات لمتجهات المعالج، والسرعة)، ويُسجَّل في سجل التدقيق عند البدء وعند الانتهاء (npu.model-prepared).</value></data>
+  <data name="Returns_at_once_with_d43e9876" xml:space="preserve"><value>يعود فورًا بالحالة preparing، ويعرض GET /api/v1/admin/npu النتيجة (supported أو unsupported أو failed مع السبب). وتستغرق الترجمة البرمجية دقائق لكل شكل (قيست على وحدة NPU من AMD Ryzen AI: من 2 إلى 4 دقائق)، ثم تُخزَّن الأشكال المترجَمة مؤقتًا في دليل البيانات وتُحمَّل بعد ذلك في ثوانٍ.</value></data>
+  <data name="The_CPU_GPU_and_5f373d34" xml:space="preserve"><value>حدود موارد المعالج ووحدات GPU وNPU وأثرها الحالي: الحد الفعلي لكل ميزة، وكل وحدة GPU وNPU مع حدها العام واستخدامها المقيس وحصة ContextIndex نفسه منه والوقت الذي انتظره العمل بسبب الحد، وخيار NPU وما يمكن لكل نوع من النماذج فعله بوحدة NPU، والنماذج ذات الإعدادات المخصصة، والحدود التي تتجاوز 80 % الموصى بها.</value></data>
+  <data name="The_NPUs_of_this_e5597085" xml:space="preserve"><value>وحدات NPU في هذا الحاسوب لنماذج التضمين المحلية: مزوّدو التنفيذ لوحدات NPU (كتالوج Windows ML، والمكتبات المُهيَّأة، وNeural Engine في CoreML) مع حالتهم، ووحدات NPU التي سجّلوها، وكل نموذج مثبَّت مع دعمه لوحدة NPU وحالة تجهيزه.</value></data>
+  <data name="Windows_11_24H2_or_81cb8113" xml:space="preserve"><value>يتطلب Windows 11 24H2 أو أحدث، ولا يشمل إلا المزوّدين المعتمدين من Microsoft الذين يعرضهم الكتالوج لعتاد هذا الحاسوب. ويحتاج إلى الشبكة (وإلى Microsoft Store) مرة واحدة؛ فإذا لم يتوفر الاتصال أو كان المتجر محظورًا فشل الطلب مع ذكر السبب، واستمر التضمين على GPU أو المعالج. ويستغرق من ثوانٍ إلى دقائق.</value></data>
+  <data name="refresh_true_registers_the_51395378" xml:space="preserve"><value>تسجّل القيمة refresh=true المزوّدين المثبَّتين في ONNX Runtime الخاص بـ ContextIndex أولًا (تُحمَّل مكتباتهم محليًا دون أي تنزيل)، فتظهر وحدات NPU التابعة لهم في القائمة. ويمكن تثبيت مزوّد حالته not-installed عبر POST /api/v1/admin/npu/providers/install ‏(canInstall). ويعمل النموذج على وحدة NPU عندما يكون خيار NPU مفعَّلًا له (حدود الموارد: «استخدام NPU» أو الإعداد الخاص بالنموذج) وقد جُهِّز عبر POST /api/v1/admin/npu/models/{model}/prepare ‏(support.supported).</value></data>
+  <data name="A_device_a_plugin_450c554f" xml:space="preserve"><value>جهاز يحتاجه مكوّن إضافي.</value></data>
+  <data name="A_device_pool_runs_e5a352ae" xml:space="preserve"><value>يشغّل مجمّع الأجهزة مرحلة التضمين في عملية الفهرسة على عدة أجهزة في آن واحد، ويتطلب أن يكون مجدول مجمّعات الأجهزة (المكوّن الإضافي المدفوع Parallel Indexing Engine) هو مجدول التضمين المختار (الإعداد embeddingScheduler). ويحدد profileId ملف التعريف المحلي الذي تُعرض الأجهزة لنموذجه (الافتراضي: ملف التعريف المحلي الافتراضي).</value></data>
+  <data name="A_free_plugin_that_201cae56" xml:space="preserve"><value>مكوّن إضافي مجاني قد يصبح مدفوعًا لاحقًا: يتطلب تثبيته قبول `FreePluginTerms`.</value></data>
+  <data name="A_plugin_s_fit_7c1096cf" xml:space="preserve"><value>مدى ملاءمة مكوّن إضافي لهذا الجهاز.</value></data>
+  <data name="A_provider_the_pack_4b248657" xml:space="preserve"><value>مزوّد يمكن للحزمة استخدامه لجهاز ما.</value></data>
+  <data name="A_vendor_licence_name_28129a88" xml:space="preserve"><value>ترخيص من الشركة المصنّعة (اسمه وموضع قراءته).</value></data>
+  <data name="All_suitable_devices_ad3d97cc" xml:space="preserve"><value>جميع الأجهزة المناسبة</value></data>
+  <data name="An_administrator_can_install_3fcdbf11" xml:space="preserve"><value>يمكن للمسؤول تثبيته هنا الآن.</value></data>
+  <data name="Answers_202_with_the_1a3fa5ea" xml:space="preserve"><value>يُرجع 202 مع حالة التثبيت، ويعرض GET .../detection تقدّمه ('installs'). ويُسجَّل قبول الترخيص والنتيجة في سجل التدقيق.</value></data>
+  <data name="Back_to_automatic_0c2860d8" xml:space="preserve"><value>العودة إلى الاختيار التلقائي</value></data>
+  <data name="CUDA_for_a_GPU_c7b5876f" xml:space="preserve"><value>CUDA لوحدة GPU</value></data>
+  <data name="Choose_the_execution_provider_49cd4a0d" xml:space="preserve"><value>اختيار مزوّد التنفيذ لوحدة GPU: auto (أول حزمة يمكنها استخدامها)، أو built-in، أو مزوّد حزمة بعينها ('&lt;plugin id&gt;/&lt;extension id&gt;#&lt;provider&gt;').</value></data>
+  <data name="Devices_the_plugin_needs_41abab2e" xml:space="preserve"><value>الأجهزة التي يحتاجها المكوّن الإضافي (يكفي أيٌّ منها).</value></data>
+  <data name="Download_a_plugin_of_addbdf8b" xml:space="preserve"><value>تنزيل مكوّن إضافي من الدليل المُتحقَّق منه، والتحقق من SHA-256 الخاص به ثم تثبيته (ويظل بحاجة إلى اعتماد قبل تشغيله).</value></data>
+  <data name="Download_the_CUDA_runtime_47c849fe" xml:space="preserve"><value>تنزيل بيئة تشغيل CUDA</value></data>
+  <data name="Embedding_device_pools_the_a0e6e42b" xml:space="preserve"><value>مجمّعات أجهزة التضمين: مجدولات مجمّعات الأجهزة في المكوّنات الإضافية النشطة لمحرك الفهرسة (مع ترخيصها)، وهل المجدول المُعدّ نشط، والأجهزة التي يمكن أن يعمل عليها نموذج محلي في آن واحد (CPU ووحدات GPU ووحدات NPU) مع اتساقها وآخر إنتاجية مقيسة، والاختيار.</value></data>
+  <data name="ExecutionProviderStates_3a31a25b" xml:space="preserve"><value>ExecutionProviderStates.</value></data>
+  <data name="Install_a_component_an_c672028b" xml:space="preserve"><value>تثبيت مكوّن تذكره حزمة تسريع (بيئة تشغيل تُنزَّل من الشركة المصنّعة، أو مزوّد من Windows ML) في الخلفية؛ ويجب قبول تراخيص الشركة المصنّعة.</value></data>
+  <data name="Install_a_free_plugin_1a07ee9b" xml:space="preserve"><value>تثبيت مكوّن إضافي مجاني قد يصبح مدفوعًا</value></data>
+  <data name="Install_a_plugin_without_698cf068" xml:space="preserve"><value>تثبيت مكوّن إضافي بلا شروط المكوّنات الإضافية المجانية</value></data>
+  <data name="It_can_run_here_3b549858" xml:space="preserve"><value>يمكن تشغيله هنا (بقدر ما يبيّنه التصريح).</value></data>
+  <data name="Only_on_these_operating_52af5ae4" xml:space="preserve"><value>على أنظمة التشغيل هذه فقط (فارغ: على كل الأنظمة التي يدعمها المكوّن الإضافي).</value></data>
+  <data name="PluginPricingModels_c7f1e22d" xml:space="preserve"><value>PluginPricingModels.</value></data>
+  <data name="Refused_for_a_plugin_396be4a4" xml:space="preserve"><value>يُرفض للمكوّن الإضافي الذي لا يلائم هذا الحاسوب. ويحتاج المكوّن الإضافي المجاني الذي قد يصبح مدفوعًا إلى acceptFreeTerms مع إصدار الشروط (يُحفظ القبول مع سجل تثبيت المكوّن الإضافي ويُسجَّل في سجل التدقيق).</value></data>
+  <data name="Set_the_devices_embedding_079a2eba" xml:space="preserve"><value>تحديد الأجهزة التي يجوز لمجمّعات أجهزة التضمين استخدامها: قائمة بمعرّفات الأجهزة (cpu، gpu:&lt;id&gt;)، أو null أو قائمة فارغة لجميع الأجهزة المناسبة (يُسجَّل في سجل التدقيق).</value></data>
+  <data name="Several_packs_can_be_a61644b8" xml:space="preserve"><value>يمكن أن تكون عدة حزم نشطة معًا (NVIDIA وAMD وIntel). ويعرض 'choices' لكل وحدة GPU الاختيار (auto أو built-in أو '&lt;key&gt;#&lt;provider&gt;') والمزوّد الساري، ويسرد 'packs[].components' ما تثبّته الحزمة (بيئات تشغيل الشركات المصنّعة ومزوّدي Windows ML) مع تراخيصه.</value></data>
+  <data name="Something_the_pack_installs_0997e1d6" xml:space="preserve"><value>شيء تثبّته الحزمة أو تستخدمه: بيئة تشغيل تنزّلها من الشركة المصنّعة، أو مزوّد من Windows ML، أو مكتبة مُعدّة.</value></data>
+  <data name="Stable_id_within_the_4dc98d60" xml:space="preserve"><value>معرّف ثابت داخل الحزمة (`cuda-runtime`، `windows-ml:NvTensorRTRTXExecutionProvider`).</value></data>
+  <data name="The_GPU_driver_version_f7fff546" xml:space="preserve"><value>إصدار برنامج تشغيل GPU، عند معرفته.</value></data>
+  <data name="The_GPUs_every_selected_eadd6b27" xml:space="preserve"><value>وحدات GPU، وكل حزمة تسريع مختارة، وما يمكن لكل منها استخدامه على كل وحدة GPU، والمزوّد المختار لكل وحدة GPU، وعمليات التثبيت.</value></data>
+  <data name="The_PCI_device_id_e2ad2bed" xml:space="preserve"><value>معرّف جهاز PCI، و0 إن كان غير معروف.</value></data>
+  <data name="The_PCI_vendor_id_42d1164c" xml:space="preserve"><value>معرّف الشركة المصنّعة في PCI (0x10DE لـNVIDIA، و0x1002 لـAMD، و0x8086 لـIntel)، و0 إن كان غير معروف.</value></data>
+  <data name="The_Windows_adapter_LUID_5c008808" xml:space="preserve"><value>قيمة LUID لمحوّل Windows (بالنظام العشري كما يُبلغ عنها ONNX Runtime)، عند معرفتها.</value></data>
+  <data name="The_administrator_must_accept_ebc804ac" xml:space="preserve"><value>يجب أن يقبل المسؤول التراخيص (Licenses) قبل التثبيت.</value></data>
+  <data name="The_built_in_provider_1d626b3f" xml:space="preserve"><value>المزوّد المدمج (DirectML)</value></data>
+  <data name="The_catalog_s_plugins_20a9f469" xml:space="preserve"><value>المكوّنات الإضافية في الدليل مع الحكم على توافقها مع هذا الحاسوب (متوافق أو غير متوافق، والسبب)، والإصدار المثبّت، وهل يمكن تثبيت كل منها هنا.</value></data>
+  <data name="The_components_it_needs_b9ab5c46" xml:space="preserve"><value>المكوّنات التي يحتاجها (string ExecutionProviderComponent.Id).</value></data>
+  <data name="The_host_s_stable_b35e89c3" xml:space="preserve"><value>المعرّف الثابت للجهاز لدى المضيف (معرّف جهاز التضمين: المعرّف الثابت لجهاز Vulkan عند مطابقته، وإلا `dxgi:&amp;lt;index&amp;gt;`).</value></data>
+  <data name="The_local_embedding_profile_812b426f" xml:space="preserve"><value>ملف تعريف التضمين المحلي الذي تُعرض الأجهزة لنموذجه (الافتراضي: ملف التعريف المحلي الافتراضي).</value></data>
+  <data name="The_next_embedding_stage_4f69fce5" xml:space="preserve"><value>تستخدم مرحلة التضمين التالية هذا الاختيار. وتُرفض الأجهزة التي تختلف متجهاتها عن متجهات فضاء المتجهات أيًّا كان الاختيار، ويُستبعد الجهاز المختار المفقود أو العاجز عن تشغيل النموذج مع ذكر السبب. ودون مجدول لمجمّعات الأجهزة يُحفظ الاختيار ولا يكون له أثر.</value></data>
+  <data name="The_oldest_Windows_build_e9d082b1" xml:space="preserve"><value>أقدم بناء من Windows (26100 = Windows 11 24H2)، وnull: أي بناء.</value></data>
+  <data name="The_pack_s_provider_2da33411" xml:space="preserve"><value>معرّف مزوّد الحزمة (أحد IReadOnlyList&amp;lt;string&amp;gt; IExecutionProviderPack.Providers).</value></data>
+  <data name="The_plugin_declared_its_3dcb7a5f" xml:space="preserve"><value>صرّح المكوّن الإضافي بمتطلباته (false: متوافق لعدم معرفة ما يمنع ذلك).</value></data>
+  <data name="The_request_body_is_c4863f7d" xml:space="preserve"><value>جسم الطلب هو ملف الحزمة (ZIP). يُتحقَّق منه بالكامل (المسارات، وأنواع الملفات، والأحجام، والبيان، والتوافق مع المضيف، وتوقيع الناشر، وسياسة الحزم) قبل نقله إلى &lt;plugins&gt;/&lt;plugin id&gt;/. يُبقي التحديث الإصدار العامل نشطًا حتى يُعتمد الإصدار الجديد؛ ويستبدله الاعتماد دون إعادة تشغيل. تُرجع حالات الرفض 400 وتُسجَّل في سجل التدقيق. وما دامت لم تُنشر أي مكوّنات إضافية (الإعداد ContextIndex:Plugins:PackageInstallAvailable معطَّل، وهو الافتراضي)، تُرجع نقطة النهاية 409 مع رمز المشكلة plugin-install-unavailable، ومع صفحة الإصدارات (releasesUrl) التي تُعلَن فيها المكوّنات الإضافية الجديدة إن كانت معروفة. ويحتاج المكوّن الإضافي المجاني الذي قد يصبح مدفوعًا (pricing في البيان) إلى acceptFreeTerms=&lt;terms version&gt; (أي أن شروط المكوّنات الإضافية المجانية عُرضت وقُبلت).</value></data>
+  <data name="The_vendor_licences_that_8c7e1248" xml:space="preserve"><value>تراخيص الشركة المصنّعة التي تسري على ما يُنزَّل.</value></data>
+  <data name="The_version_of_the_77681f0b" xml:space="preserve"><value>إصدار شروط المكوّنات الإضافية المجانية الذي قبله المسؤول (مطلوب للمكوّن الإضافي المجاني الذي قد يصبح مدفوعًا لاحقًا؛ ويعرض GET /api/v1/admin/plugins/catalog/plugins الشروط).</value></data>
+  <data name="Two_GPUs_and_the_6335bf6b" xml:space="preserve"><value>وحدتا GPU ووحدة NPU</value></data>
+  <data name="Vendor_name_when_known_11e8c997" xml:space="preserve"><value>اسم الشركة المصنّعة عند معرفته (`NVIDIA` و`AMD` و`Intel` و`Apple` و`Qualcomm`).</value></data>
+  <data name="What_an_administrator_can_ecffaf31" xml:space="preserve"><value>ما يمكن للمسؤول فعله، أو سبب تعذّر الاستخدام (بالإنجليزية).</value></data>
+  <data name="What_an_install_downloads_3ea66fea" xml:space="preserve"><value>ما يُنزّله التثبيت (0: لا شيء أو غير معروف).</value></data>
+  <data name="What_else_it_needs_e4bb237a" xml:space="preserve"><value>ما يحتاجه أيضًا، ويُعرض مع الحكم (بالإنجليزية، 500 حرف على الأكثر).</value></data>
+  <data name="Where_a_plugin_can_b3785bc7" xml:space="preserve"><value>أين يمكن تشغيل المكوّن الإضافي (`requirements` في البيان والدليل): يجب أن تحتوي كل قائمة غير فارغة على قيمة الجهاز، ويكفي إدخال عتادي واحد.</value></data>
+  <data name="Whether_a_plugin_is_b469201e" xml:space="preserve"><value>هل المكوّن الإضافي مجاني (`pricing` في البيان والدليل).</value></data>
+  <data name="Why_it_cannot_be_72246353" xml:space="preserve"><value>سبب تعذّر تثبيته (دون اتصال، غير مدعوم)، أو ماهيته (بالإنجليزية).</value></data>
+  <data name="Why_not_English_empty_f46c9866" xml:space="preserve"><value>سبب عدم التوافق (بالإنجليزية)، وفارغ عند التوافق.</value></data>
+  <data name="download_windows_ml_configured_1463411c" xml:space="preserve"><value>download أو windows-ml أو configured أو container أو built-in.</value></data>
+  <data name="gpu_or_npu_177aebc0" xml:space="preserve"><value>gpu أو npu.</value></data>
+  <data name="nvidia_amd_intel_apple_1f635f9a" xml:space="preserve"><value>nvidia أو amd أو intel أو apple أو qualcomm (فارغ: أي شركة مصنّعة).</value></data>
+  <data name="windows_linux_macos_d0db69ee" xml:space="preserve"><value>windows أو linux أو macos.</value></data>
+  <data name="x64_arm64_a22f9b32" xml:space="preserve"><value>x64 أو arm64.</value></data>
+  <data name="1_KB_to_4_cb7fc210" xml:space="preserve"><value>من 1 KB إلى 4 GB (4194304 KB). يستخدم المجلد الذي لا حدّ خاصًّا به حدَّ المشروع، ويستخدم المشروع الذي لا حدّ له القيمة الافتراضية للخادم (الإدارة &gt; الإعدادات، 256 MB ما لم تُغيَّر). تُتخطّى الملفات الأكبر وتُذكر في تشخيص التشغيل؛ ويُدرج التغيير تشغيلًا في قائمة الانتظار يفهرس الملفات التي تخطّاها الحد السابق. يُسمح بحدود تتجاوز 50 MB، لكن زمن الفهرسة ومساحة القرص وكلفة التضمين تزداد مع الحجم.</value></data>
+  <data name="20000_characters_39c0536e" xml:space="preserve"><value>20000 حرف</value></data>
+  <data name="2000_characters_caeb5bd2" xml:space="preserve"><value>2000 حرف</value></data>
+  <data name="50_children_3f8940aa" xml:space="preserve"><value>50 عنصرًا فرعيًا</value></data>
+  <data name="A_percentage_the_host_8d7b5775" xml:space="preserve"><value>نسبة مئوية ينسّقها المضيف مثل رقم CPU (تُستخدم عندما تكون قيمة Value هي null).</value></data>
+  <data name="A_second_line_optional_bb91b19a" xml:space="preserve"><value>سطر ثانٍ (اختياري).</value></data>
+  <data name="A_settings_field_a0024743" xml:space="preserve"><value>حقل إعدادات.</value></data>
+  <data name="A_top_level_member_c08fe7b7" xml:space="preserve"><value>عضو في المستوى الأعلى</value></data>
+  <data name="An_option_of_a_de4999ab" xml:space="preserve"><value>خيار من خيارات حقل.</value></data>
+  <data name="Change_the_caller_s_5e7181ff" xml:space="preserve"><value>تغيير إعدادات المستدعي لمساهمة في الشريط العلوي (القيم التي يتيحها نموذجها فقط؛ وتحتفظ الحقول غير المذكورة بقيمها).</value></data>
+  <data name="Characters_of_the_value_123e400a" xml:space="preserve"><value>الحد الأقصى لعدد الأحرف المُعادة من نص JSON للقيمة (الافتراضي 20000، والحد الأقصى 200000)؛ وتُقتطع القيم الأطول.</value></data>
+  <data name="Document_id_of_an_26351ce0" xml:space="preserve"><value>معرّف مستند JSON مفهرس (documentId في نتائج البحث).</value></data>
+  <data name="Empty_without_a_selected_4a31e435" xml:space="preserve"><value>فارغ ما لم تُختر مساهمة مرخَّصة. وتُستبعد المساهمة التي ترفض (لعدم وجود ترخيص) أو تفشل أو تكون بطيئة جدًّا.</value></data>
+  <data name="Files_a_run_skipped_61be68eb" xml:space="preserve"><value>الملفات التي تخطّاها تشغيل أو فهرسها بحدّ، مصنّفة حسب السبب، مع الحد الأقصى لحجم الملف في كل مجلد والحد الذي يكفي لتضمين الملف المتخطّى.</value></data>
+  <data name="Files_the_project_s_0f04d49b" xml:space="preserve"><value>الملفات التي تخطّاها آخر تشغيل مكتمل للمشروع أو فهرسها بحدّ (الحجم، أو ملف ثنائي، أو ملف مولَّد، أو الترميز، أو المحلّل، أو التضمين)، مع الحد الأقصى لحجم الملف في كل مجلد.</value></data>
+  <data name="JSON_Pointer_RFC_6901_1d4f2841" xml:space="preserve"><value>مؤشر JSON Pointer (RFC 6901) للقيمة: /cases/12/result؛ يمثّل ~1 شرطة مائلة و~0 علامة تيلدا داخل المفتاح. فارغ للمستند كله.</value></data>
+  <data name="Maximum_size_of_a_9aad8d7d" xml:space="preserve"><value>الحد الأقصى لحجم الملف الذي يفهرسه هذا المجلد، بوحدة KB (من 1 KB إلى 4 GB)؛ 0 (الافتراضي): حدّ المشروع، وإلا فالقيمة الافتراضية للخادم.
+تُتخطّى الملفات الأكبر ويُبلَّغ عنها (ولا يحدث ذلك بصمت أبدًا)؛ وتُستبعد الملفات الثنائية بحسب محتواها لا بحسب حجمها.</value></data>
+  <data name="No_children_b981c215" xml:space="preserve"><value>دون عناصر فرعية</value></data>
+  <data name="One_figure_its_label_aba7535f" xml:space="preserve"><value>رقم واحد: تسميته ثم قيمته بخط عريض ("RTX 4090 42 %").</value></data>
+  <data name="Path_of_an_indexed_c76fd8bc" xml:space="preserve"><value>مسار مستند JSON مفهرس: source/relative/path أو relative/path داخل المشروع.</value></data>
+  <data name="Pointers_of_the_value_da54ba15" xml:space="preserve"><value>عدد مؤشرات الأعضاء أو العناصر الأولى للقيمة المطلوب سردها (الافتراضي 50، والحد الأقصى 500).</value></data>
+  <data name="Raise_the_limit_of_583d64e5" xml:space="preserve"><value>رفع حدّ مجلد docs إلى 512 MB</value></data>
+  <data name="Read_one_value_of_7b20b061" xml:space="preserve"><value>قراءة قيمة واحدة من مستند JSON مفهرس عبر JSON Pointer (للقراءة فقط).</value></data>
+  <data name="Read_one_value_of_8813b5a7" xml:space="preserve"><value>قراءة قيمة واحدة من مستند JSON مفهرس حسب المشروع والمسار وJSON Pointer (للقراءة فقط).</value></data>
+  <data name="Set_the_maximum_file_9aa69518" xml:space="preserve"><value>تعيين الحد الأقصى لحجم الملف لمجلد مصدر (folderId أو اسم المجلد) أو للمشروع (عند غياب كليهما)، بوحدة KB؛ وتعني القيمة null الوراثة.</value></data>
+  <data name="Set_the_project_s_8d084b51" xml:space="preserve"><value>تعيين حدّ المشروع إلى 1 GB</value></data>
+  <data name="Show_no_GPU_771566c9" xml:space="preserve"><value>عدم عرض أي وحدة GPU</value></data>
+  <data name="Show_the_default_GPU_54d72e39" xml:space="preserve"><value>عرض وحدة GPU الافتراضية</value></data>
+  <data name="Show_the_field_only_a2eb3515" xml:space="preserve"><value>لا يُعرض الحقل إلا عندما تكون قيمة حقل الاختيار ذي هذا المفتاح هي ShownWhenValue.</value></data>
+  <data name="Show_two_chosen_GPUs_b812910d" xml:space="preserve"><value>عرض وحدتَي GPU مختارتين</value></data>
+  <data name="Stable_key_lower_case_ed273cc9" xml:space="preserve"><value>مفتاح ثابت (أحرف لاتينية صغيرة وأرقام و'-'؛ 40 حرفًا على الأكثر).</value></data>
+  <data name="Stable_within_the_provider_8f4a0a8f" xml:space="preserve"><value>ثابت داخل المزوّد (أحرف لاتينية صغيرة وأرقام و'.' و'-'؛ 80 حرفًا على الأكثر)، مثل مفتاح الجهاز.</value></data>
+  <data name="The_caller_s_settings_ced9e354" xml:space="preserve"><value>إعدادات المستدعي لمساهمة في الشريط العلوي: النموذج بحقوله وخياراته وقيمه الحالية.</value></data>
+  <data name="The_current_values_the_badfaed6" xml:space="preserve"><value>القيم الحالية (المخزّنة، أو القيم الافتراضية للمزوّد).</value></data>
+  <data name="The_docs_folder_uses_4f1525fe" xml:space="preserve"><value>يعود مجلد docs إلى استخدام حدّ المشروع</value></data>
+  <data name="The_figures_plugins_add_3545fbb3" xml:space="preserve"><value>الأرقام التي تضيفها المكوّنات الإضافية إلى الشريط العلوي للمستدعي (نقطة التوسعة top-bar-indicators)، مع الأرقام المدمجة التي تحل محلها.</value></data>
+  <data name="The_result_of_the_89dd5fd3" xml:space="preserve"><value>نتيجة الحالة الثالثة عشرة</value></data>
+  <data name="The_settings_dialog_of_eef2e9b8" xml:space="preserve"><value>مربع حوار الإعدادات الخاص بمزوّد.</value></data>
+  <data name="The_short_label_RTX_50242c26" xml:space="preserve"><value>التسمية المختصرة ("RTX 4090"؛ ويُعرض منها 32 حرفًا على الأكثر).</value></data>
+  <data name="The_tooltip_and_accessible_b64eaf22" xml:space="preserve"><value>تلميح الأداة والوصف الميسَّر (الذاكرة المستخدمة، والاسم الكامل؛ 400 حرف على الأكثر).</value></data>
+  <data name="The_value_as_text_937a2748" xml:space="preserve"><value>القيمة نصًّا ("–"، "3.2 GB")؛ null: تُستخدم Percent.</value></data>
+  <data name="The_value_at_the_cbc9bbaf" xml:space="preserve"><value>القيمة الموجودة عند المؤشر (مثل /cases/12/result؛ وفارغ للمستند كله) كما فُهرست تمامًا، مع نوعها ونطاق أسطرها وحجمها وتجزئة القيمة ومؤشرات أعضائها أو عناصرها الأولى، وتُقرأ من الفهرس تدفقيًا: لا تُحمَّل ملفات JSON الكبيرة دفعة واحدة أبدًا. وتكون قيمة Found هي false مع خطأ عندما لا يوجد المؤشر.</value></data>
+  <data name="TopBarSettingKinds_2de49bc1" xml:space="preserve"><value>TopBarSettingKinds.</value></data>
+  <data name="What_is_stored_at_cd93b323" xml:space="preserve"><value>ما يُخزَّن (100 حرف على الأكثر).</value></data>
+  <data name="What_the_user_reads_02b8520b" xml:space="preserve"><value>ما يقرؤه المستخدم.</value></data>
+  <data name="key_is_plugin_id_5d4b9a9b" xml:space="preserve"><value>المفتاح بصيغة '&lt;plugin id&gt;/&lt;extension id&gt;' (GET /api/v1/admin/top-bar). ويُعاد 404 عندما لا تكون المساهمة قيد الاستخدام.</value></data>
+  <data name="null_or_warning_shown_5aaf5b21" xml:space="preserve"><value>null أو "warning" (تُعرض مثل حالة التحذير في المؤشر).</value></data>
+  <data name="Cancel_a_model_s_a126ef25" xml:space="preserve"><value>إلغاء تحميل نموذج جارٍ (ويشمل ذلك نموذجًا ينتظر توفر مساحة أو انتهاء تحميل آخر): يوقف llama.cpp التحميل خلال لحظات، وتُحرَّر الذاكرة التي شغلها، ويبقى النموذج غير محمَّل؛ وتنتهي الأسئلة التي كانت تنتظره بـ model-load-cancelled. ينتظر حتى 15 ث لتوقف التحميل (stopped وstopMilliseconds). ويُعاد 409 إذا لم يكن النموذج قيد التحميل. يُسجَّل في سجل التدقيق.</value></data>
+  <data name="Cancel_the_load_of_fb88ca6b" xml:space="preserve"><value>إلغاء تحميل نموذج ملف تعريف تضمين محلي (يُسجَّل في سجل التدقيق): تتوقف الاستدعاءات التي تنتظره فورًا، ويبقى النموذج غير محمَّل.</value></data>
+  <data name="ONNX_Runtime_cannot_interrupt_d2046664" xml:space="preserve"><value>لا يستطيع ONNX Runtime مقاطعة إنشاء جلسة، لذلك يُتخلّى عن التحميل، ويُتخلَّص من الجلسات التي أنشأها فور عودة عملية الإنشاء الجارية (released وreleaseMilliseconds إذا حدث ذلك خلال ثانية). وتكون قيمة cancelled هي false إذا لم يكن النموذج قيد التحميل. ويُحمَّل النموذج مجددًا عند استخدامه التالي. وتُرفض ملفات تعريف خوادم التضمين (Ollama والخوادم المتوافقة مع OpenAI).</value></data>
 </root>

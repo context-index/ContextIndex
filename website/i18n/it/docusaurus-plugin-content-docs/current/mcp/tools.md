@@ -3,7 +3,7 @@ title: Riferimento degli strumenti
 description: Tutti gli strumenti MCP di ContextIndex con i relativi argomenti (tipo, valore predefinito, limiti), i campi dei risultati e i messaggi di errore, oltre alle chiavi delle entità, ai livelli di certezza e ai filtri delle evidenze condivisi dagli strumenti del grafo.
 ---
 
-ContextIndex registra **15 strumenti di sola lettura**. Sono gli stessi sul server stdio locale e sull'endpoint remoto `/mcp`, e la
+ContextIndex registra **16 strumenti di sola lettura**. Sono gli stessi sul server stdio locale e sull'endpoint remoto `/mcp`, e la
 pagina [Integrazioni &amp; MCP](./connect-a-client.md#the-integrations-mcp-page) li elenca sotto <span class="ci-ui">Strumenti MCP</span>.
 Questa pagina descrive ogni argomento e ogni campo dei risultati secondo l'implementazione del server. Le descrizioni degli strumenti tra virgolette sono quelle
 che gli agenti ricevono in `tools/list`.
@@ -14,6 +14,7 @@ che gli agenti ricevono in `tools/list`.
 |---|---|---|
 | [`search_knowledge`](#search_knowledge) | Passaggi di documentazione e codice, con citazioni | «Dove viene modificato lo stato dell'ordine?» |
 | [`get_document`](#get_document) | Il testo di un documento, per intervalli di righe | «Mostra le righe 40–80 di schema.sql.» |
+| [`get_json_value`](#get_json_value) | Un valore di un documento JSON tramite JSON Pointer, senza leggere il file | «Qual è il risultato del caso 12 in evidence.json?» |
 | [`get_document_hierarchy`](#get_document_hierarchy) | L'albero numerato della documentazione (1, 1.1, 1.1.2 …) | «Cosa contiene il capitolo 1.2?» |
 | [`get_table_details`](#get_table_details) | Colonne, chiavi, indici, trigger e utilizzi di una tabella o vista | «Com'è strutturata la tabella Orders e chi vi scrive?» |
 | [`find_entities`](#find_entities) | Entità per nome: tabelle, classi, metodi, endpoint, funzionalità … | «Esiste una classe chiamata PaymentService?» |
@@ -220,6 +221,30 @@ the request.</span>
 `level`, `startLine`, `endLine`).
 
 Errori: <span class="ci-msg">Specify a documentId, or a projectId together with a path (source/relative/path.md).</span> ·
+<span class="ci-msg">Il documento non è stato trovato oppure non si dispone dell'accesso.</span>
+
+## get_json_value {#get_json_value}
+
+> Legge un valore di un documento JSON indicizzato tramite JSON Pointer (RFC 6901, ad es. /cases/12/result) senza leggere l'intero file: il suo
+> testo JSON come indicizzato (troncato a maxCharacters), il tipo, l'intervallo di righe, la dimensione, l'hash del valore e i puntatori dei primi
+> membri o elementi per scendere nel dettaglio. I risultati di ricerca dei file JSON riportano il puntatore di ogni chunk come percorso dei titoli;
+> le entità valore JSON (tipo json_value) lo riportano come nome qualificato.
+
+| Argomento | Tipo | Predefinito | Regole |
+|---|---|---|---|
+| `pointer` | stringa | `""` | `/cases/12/result`; in una chiave `~1` è una barra e `~0` una tilde; vuoto: l'intero documento. |
+| `documentId` | intero | – | Da un risultato di ricerca. Specifica questo argomento oppure `projectId` con `path`. |
+| `projectId` | stringa | – | Con `path`. |
+| `path` | stringa | – | Relativo alla cartella sorgente, facoltativamente preceduto dal nome della sorgente (`docs/evidence.json`). |
+| `maxCharacters` | intero | `20000` | Limitato all'intervallo 100–200000. |
+| `maxChildren` | intero | `50` | Limitato all'intervallo 0–500. |
+
+**Risultato.** `document` (come per `get_document`) e `value`: `pointer`, `found`, `kind` (`object`, `array`, `string`, `number`,
+`boolean`, `null`), `startLine`, `endLine`, `json`, `truncated`, `sizeBytes`, `childCount`, `children[]` (puntatori), `childrenTruncated`,
+`hash` (16 cifre esadecimali; lo stesso `valueHash` dell'entità) e, quando non è stato trovato nulla, `error` (il puntatore non esiste, oppure il
+JSON non è valido prima di esso). Il valore viene letto dall'indice come flusso: un file JSON di 45 MB non viene mai caricato per intero. Sola lettura.
+
+Errori: <span class="ci-msg">A JSON Pointer is empty or starts with '/', e.g. /cases/12/result.</span> ·
 <span class="ci-msg">Il documento non è stato trovato oppure non si dispone dell'accesso.</span>
 
 ## get_document_hierarchy {#get_document_hierarchy}

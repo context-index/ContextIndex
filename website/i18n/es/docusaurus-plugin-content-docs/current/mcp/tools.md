@@ -3,7 +3,7 @@ title: Referencia de herramientas
 description: Todas las herramientas MCP de ContextIndex con sus argumentos (tipo, valor predeterminado, límites), sus campos de resultado y sus mensajes de error, además de las claves de entidad, la certeza y los filtros de evidencias que comparten las herramientas de grafo.
 ---
 
-ContextIndex registra **15 herramientas de solo lectura**. Son las mismas en el servidor stdio local y en el endpoint remoto `/mcp`, y la
+ContextIndex registra **16 herramientas de solo lectura**. Son las mismas en el servidor stdio local y en el endpoint remoto `/mcp`, y la
 página [Integraciones y MCP](./connect-a-client.md#the-integrations-mcp-page) las enumera en <span class="ci-ui">Herramientas MCP</span>.
 Esta página describe cada argumento y cada campo de resultado tal como los implementa el servidor. Las descripciones de las herramientas entre comillas son las que
 reciben los agentes en `tools/list`.
@@ -14,6 +14,7 @@ reciben los agentes en `tools/list`.
 |---|---|---|
 | [`search_knowledge`](#search_knowledge) | Pasajes de documentación y código, con citas | «¿Dónde se cambia el estado del pedido?» |
 | [`get_document`](#get_document) | El texto de un documento, por intervalos de líneas | «Muestre las líneas 40–80 de schema.sql.» |
+| [`get_json_value`](#get_json_value) | Un valor de un documento JSON mediante JSON Pointer, sin leer el archivo | «¿Cuál es el resultado del caso 12 en evidence.json?» |
 | [`get_document_hierarchy`](#get_document_hierarchy) | El árbol numerado de la documentación (1, 1.1, 1.1.2 …) | «¿Qué hay dentro del capítulo 1.2?» |
 | [`get_table_details`](#get_table_details) | Columnas, claves, índices, desencadenadores y usos de una tabla o vista | «¿Cómo es la tabla Orders y qué elementos escriben en ella?» |
 | [`find_entities`](#find_entities) | Entidades por nombre: tablas, clases, métodos, endpoints, funcionalidades … | «¿Existe una clase llamada PaymentService?» |
@@ -221,6 +222,30 @@ request.</span>
 `level`, `startLine`, `endLine`).
 
 Errores: <span class="ci-msg">Specify a documentId, or a projectId together with a path (source/relative/path.md).</span> ·
+<span class="ci-msg">The document was not found or you do not have access to it.</span>
+
+## get_json_value {#get_json_value}
+
+> Read one value of an indexed JSON document by JSON Pointer (RFC 6901, e.g. /cases/12/result) without reading the whole file: its JSON
+> text as indexed (truncated at maxCharacters), type, line range, size, value hash and the pointers of its first members or elements to
+> drill down. Search results of JSON files carry the pointer of each chunk as their heading path; JSON value entities (kind json_value)
+> carry it as their qualified name.
+
+| Argumento | Tipo | Predeterminado | Reglas |
+|---|---|---|---|
+| `pointer` | string | `""` | `/cases/12/result`; en una clave, `~1` es una barra y `~0` una tilde; vacío: el documento completo. |
+| `documentId` | integer | – | Procedente de un resultado de búsqueda. Debe especificarse este argumento o `projectId` junto con `path`. |
+| `projectId` | string | – | Junto con `path`. |
+| `path` | string | – | Relativa a la carpeta de origen, opcionalmente precedida del nombre del origen (`docs/evidence.json`). |
+| `maxCharacters` | integer | `20000` | Limitado al intervalo 100–200000. |
+| `maxChildren` | integer | `50` | Limitado al intervalo 0–500. |
+
+**Resultado.** `document` (como en `get_document`) y `value`: `pointer`, `found`, `kind` (`object`, `array`, `string`, `number`,
+`boolean`, `null`), `startLine`, `endLine`, `json`, `truncated`, `sizeBytes`, `childCount`, `children[]` (punteros), `childrenTruncated`,
+`hash` (16 dígitos hexadecimales; el mismo que el `valueHash` de la entidad) y, cuando no se encontró nada, `error` (el puntero no existe o el JSON
+no es válido antes de él). El valor se lee del índice como flujo: un archivo JSON de 45 MB nunca se carga de una vez. Solo lectura.
+
+Errores: <span class="ci-msg">A JSON Pointer is empty or starts with '/', e.g. /cases/12/result.</span> ·
 <span class="ci-msg">The document was not found or you do not have access to it.</span>
 
 ## get_document_hierarchy {#get_document_hierarchy}

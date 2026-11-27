@@ -412,8 +412,11 @@ class="ci-ui">Añadir carpeta</span>. <span class="ci-ui">Actualizar informació
    commit.</span>, <span class="ci-msg">La referencia de Git contiene caracteres no admitidos.</span>
 7. <span class="ci-ui">Ámbito</span>: <span class="ci-ui">local</span> o <span class="ci-ui">aprobado</span> — <span class="ci-ui">Aprobado =
    conocimiento central revisado</span>. Las búsquedas y los exploradores pueden limitarse al conocimiento aprobado.
-8. <span class="ci-ui">Tamaño máximo de archivo (KB)</span>, de 1 a 102 400: se omiten los archivos más grandes. <span class="ci-msg">El tamaño máximo de archivo debe
-   estar entre 1 KB y 100 MB.</span>
+8. <span class="ci-ui">Tamaño máximo de archivo (KB)</span>, 0 o de 1 a 4 194 304 (4 GB): 0 (el valor predeterminado de las carpetas nuevas) usa el límite del proyecto
+   o, si no lo hay, el predeterminado del servidor (la indicación lo muestra, por ejemplo <span class="ci-ui">0: el límite del proyecto o del servidor (256 MB).</span>).
+   Los archivos más grandes se omiten y se listan en la página de la ejecución con <span class="ci-ui">Subir a …</span>; por encima de 50 MB, una advertencia explica el coste.
+   <span class="ci-msg">El tamaño máximo de archivo debe ser 0 (el límite del proyecto o del servidor) o estar entre 1 KB y 4 GB.</span> Consulte
+   [Archivos grandes](./large-files.md).
 9. <span class="ci-ui">Extensiones incluidas</span>: <span class="ci-ui">Vacío = valores predeterminados para el tipo de carpeta</span>; por ejemplo `.md, .txt,
    .sql`. Cada extensión se convierte en una etiqueta que puede quitar. <span class="ci-msg">'…' no es una extensión de archivo válida (p. ej., .md).</span>
 10. <span class="ci-ui">Respetar .gitignore</span>.

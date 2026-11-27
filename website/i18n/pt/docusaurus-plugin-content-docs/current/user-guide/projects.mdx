@@ -413,8 +413,11 @@ class="ci-ui">Adicionar pasta</span>. <span class="ci-ui">Atualizar informaçõe
    commit para espelhos remotos.</span>, <span class="ci-msg">A ref Git contém caracteres não suportados.</span>
 7. <span class="ci-ui">Âmbito</span>: <span class="ci-ui">local</span> ou <span class="ci-ui">aprovado</span> — <span class="ci-ui">Aprovado =
    conhecimento central e revisto</span>. As pesquisas e os exploradores podem ser limitados ao conhecimento aprovado.
-8. <span class="ci-ui">Tamanho máximo do ficheiro (KB)</span>, 1 a 102 400: os ficheiros maiores são ignorados. <span class="ci-msg">O tamanho máximo de ficheiro
-   tem de estar entre 1 KB e 100 MB.</span>
+8. <span class="ci-ui">Tamanho máximo do ficheiro (KB)</span>, 0 ou de 1 a 4 194 304 (4 GB): 0 (a predefinição das novas pastas) usa o limite do projeto
+   ou, na falta deste, a predefinição do servidor (a dica mostra-o, por exemplo <span class="ci-ui">0: o limite do projeto ou do servidor (256 MB).</span>).
+   Os ficheiros maiores são ignorados e listados na página da execução com <span class="ci-ui">Aumentar para …</span>; acima de 50 MB, um aviso explica o custo.
+   <span class="ci-msg">O tamanho máximo do ficheiro tem de ser 0 (o limite do projeto ou do servidor) ou estar entre 1 KB e 4 GB.</span> Consulte
+   [Ficheiros grandes](./large-files.md).
 9. <span class="ci-ui">Incluir extensões</span>: <span class="ci-ui">Vazio = predefinições para o tipo de pasta</span>; por exemplo `.md, .txt,
    .sql`. Cada extensão torna-se uma etiqueta que pode remover. <span class="ci-msg">'…' não é uma extensão de ficheiro válida (p. ex. .md).</span>
 10. <span class="ci-ui">Respeitar .gitignore</span>.

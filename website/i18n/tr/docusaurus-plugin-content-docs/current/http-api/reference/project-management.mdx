@@ -19,7 +19,7 @@ Bu sayfanın ve `curl` örneklerinin nasıl okunacağı: [API başvurusu](../ref
 | [`GET /api/v1/manage/projects/{id}`](#get-manage-projects-id) | Tek bir proje yapılandırması (klasör yolları yalnızca çağıran projeyi yönetebiliyorsa); oluşturulan bir projenin Location değeri. | Oturum |
 | [`PUT /api/v1/manage/projects/{id}`](#put-manage-projects-id) | Bir projeyi güncelle (ayarlar, klasörler, bağlantılar). | Oturum |
 | [`DELETE /api/v1/manage/projects/{id}`](#delete-manage-projects-id) | Bir projeyi, veritabanlarını ve dizin verilerini sil (kaynak dosyalara asla dokunulmaz). | Yönetici |
-| [`PUT /api/v1/manage/projects/{id}/file-size-limit`](#put-manage-projects-id-file-size-limit) | Set the maximum file size of a source folder (folderId or folder name) or of the project (neither), in KB; null inherits. | Oturum |
+| [`PUT /api/v1/manage/projects/{id}/file-size-limit`](#put-manage-projects-id-file-size-limit) | Bir kaynak klasörün (folderId veya klasör adı) ya da projenin (ikisi de verilmezse) maksimum dosya boyutunu KB cinsinden ayarla; null devralır. | Oturum |
 | [`GET /api/v1/manage/projects/{id}/deletion`](#get-manage-projects-id-deletion) | Bir proje silme işleminin durumu: pending, running, failed (nedeniyle birlikte) veya completed. | Yönetici |
 | [`POST /api/v1/manage/projects/{id}/index`](#post-manage-projects-id-index) | Bir dizinleme çalışması kuyruğa al. | Oturum |
 | [`GET /api/v1/manage/projects/{id}/git`](#get-manage-projects-id-git) | Projenin klasörlerine ait Git dalı, commit, çalışma ağaçları ve commit edilmemiş değişiklikler. | Oturum |
@@ -296,9 +296,9 @@ curl -X DELETE \
 
 ## `PUT /api/v1/manage/projects/{id}/file-size-limit` {#put-manage-projects-id-file-size-limit}
 
-Set the maximum file size of a source folder (folderId or folder name) or of the project (neither), in KB; null inherits.
+Bir kaynak klasörün (folderId veya klasör adı) ya da projenin (ikisi de verilmezse) maksimum dosya boyutunu KB cinsinden ayarla; null devralır.
 
-1 KB to 4 GB (4194304 KB). A folder without its own limit uses the project's, a project without one the server default (Administration > Settings, 256 MB unless changed). Larger files are skipped and reported in the run's diagnostics; the change queues a run that indexes the files the old limit skipped. Limits above 50 MB are allowed: indexing time, disk space and embedding cost grow with the size.
+1 KB ile 4 GB (4194304 KB) arası. Kendi sınırı olmayan bir klasör projenin sınırını, sınırı olmayan bir proje sunucu varsayılanını kullanır (Yönetim > Ayarlar, değiştirilmedikçe 256 MB). Daha büyük dosyalar atlanır ve çalışmanın tanılamasında bildirilir; değişiklik, eski sınırın atladığı dosyaları dizinleyen bir çalışmayı kuyruğa alır. 50 MB üzerindeki sınırlara izin verilir: dizinleme süresi, disk alanı ve embedding maliyeti boyutla birlikte artar.
 
 | | |
 |---|---|
@@ -320,7 +320,7 @@ Set the maximum file size of a source folder (folderId or folder name) or of the
 |---|---|
 | `application/json` | [`FileSizeLimitUpdate`](#schema-filesizelimitupdate) |
 
-Örnek (Raise the limit of the docs folder to 512 MB):
+Örnek (docs klasörünün sınırını 512 MB'a yükselt):
 
 ```json
 {
@@ -712,7 +712,7 @@ Salt okunur olarak dizinlenen bir klasör (veya bir Git ref).
 | `remoteUrl` | dize, null olabilir | hayır | GitMode.RemoteMirror için uzak depo URL'si. |
 | `scope` | [`KnowledgeScope`](#schema-knowledgescope) | hayır |  |
 | `respectGitIgnore` | mantıksal | hayır |  |
-| `maxFileSizeKb` | tam sayı (int32) | hayır | Maximum size of a file this folder indexes, in KB (1 KB to 4 GB); 0 (the default): the project's limit, else the server default.<br/>Larger files are skipped and reported (never silently); binary files are excluded by their content, not by their size. |
+| `maxFileSizeKb` | tam sayı (int32) | hayır | Bu klasörün dizinlediği bir dosyanın maksimum boyutu, KB cinsinden (1 KB ile 4 GB arası); 0 (varsayılan): projenin sınırı, yoksa sunucu varsayılanı.<br/>Daha büyük dosyalar atlanır ve bildirilir (asla sessizce değil); ikili dosyalar boyutlarına göre değil içeriklerine göre hariç tutulur. |
 | `lastIndexedAt` | dize (date-time), null olabilir | hayır |  |
 | `lastIndexedCommit` | dize, null olabilir | hayır |  |
 | `lastIndexedBranch` | dize, null olabilir | hayır |  |
