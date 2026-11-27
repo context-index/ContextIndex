@@ -110,6 +110,35 @@ public sealed class CatalogTests
     }
 
     [Fact]
+    public void A_route_with_parameters_is_the_page_of_every_address_it_matches_except_a_literal_one()
+    {
+        var set = new CatalogSet
+        {
+            Features =
+            [
+                new Feature { Id = "projects.id", Kind = "page", Title = "Project", Route = "/projects/{id}" },
+                new Feature { Id = "projects.id.statistics", Kind = "page", Title = "Statistics", Route = "/projects/{id}/statistics" },
+                new Feature { Id = "projects.new", Kind = "page", Title = "New project", Route = "/projects/new" },
+            ],
+            Screenshots = new ScreenshotRegistry
+            {
+                Shots =
+                [
+                    new ShotEntry { Id = "projects/detail", Kind = "page", Route = "/projects/fastapi" },
+                    new ShotEntry { Id = "projects/statistics", Kind = "page", Route = "/projects/eshop/statistics?tab=quality" },
+                    new ShotEntry { Id = "projects/wizard", Kind = "page", Route = "/projects/new" },
+                ],
+            },
+        };
+        CatalogPropagation.LinkAutomatically(set);
+        Assert.Contains(set.Links, l => l.Asset == "screenshot:projects/detail" && l.Feature == "projects.id" && l.Rule == "route /projects/{id}");
+        Assert.Contains(set.Links, l => l.Asset == "screenshot:projects/statistics" && l.Feature == "projects.id.statistics");
+        Assert.DoesNotContain(set.Links, l => l.Asset == "screenshot:projects/statistics" && l.Feature == "projects.id");
+        Assert.Contains(set.Links, l => l.Asset == "screenshot:projects/wizard" && l.Feature == "projects.new");
+        Assert.DoesNotContain(set.Links, l => l.Asset == "screenshot:projects/wizard" && l.Feature == "projects.id");
+    }
+
+    [Fact]
     public void Validation_reports_bad_ids_kinds_references_and_cycles()
     {
         var set = Set();
