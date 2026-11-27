@@ -3,6 +3,8 @@ title: الملفات الكبيرة
 description: "كيف يفهرس ContextIndex ملفات بمئات الميغابايتات: الحد الأقصى لحجم الملف (الخادم والمشروع والمجلد)، والقراءة التدفقية والتقسيم حسب البنية، وJSON Pointer، وحد التضمين لكل ملف، وكيف يُبلَّغ عن الملفات المتخطّاة."
 ---
 
+import Screenshot from '@site/src/components/Screenshot';
+
 # الملفات الكبيرة
 
 قد يضم المشروع دليلًا بحجم 200 MB، أو ملف أدلة مصدَّرًا بصيغة JSON بحجم 45 MB، أو كودًا برمجيًا مولَّدًا، أو ملفات بيانات. ويفهرسها ContextIndex
@@ -92,6 +94,21 @@ description: "كيف يفهرس ContextIndex ملفات بمئات الميغا�
 | <span class="ci-ui">حد المحلّل</span> | سُجّلت البنية جزئيًا (كيانات JSON، والمخطط)، أو فُهرس كود مصدري يتجاوز 16 MB نصًّا |
 | <span class="ci-ui">حد التضمين</span> | المقاطع التي تتجاوز حد التضمين لكل ملف قابلة للبحث بالكلمات المفتاحية فقط |
 | <span class="ci-ui">ملف كبير</span> | قُرئ تدفقيًا (للعلم: الحجم، والمقاطع، والأسطر) |
+
+<Screenshot
+  name="projects/file-limits"
+  pending
+  alt="الملفات المتخطّاة والمقيّدة في علامة تبويب الجودة لمشروع: عدد الملفات حسب السبب، والحد الأقصى لحجم الملف في كل مجلد"
+  marks={[
+    {n: 1, region: 'reasons'},
+    {n: 2, region: 'folders'},
+  ]}
+/>
+
+1. ملفات آخر تشغيل معدودةً حسب السبب، أو <span class="ci-ui" data-key="FileLimitsNone">لم يُتخطَّ أي ملف ولم يُقيَّد.</span>
+2. <span class="ci-ui" data-key="FileLimitsFolders">الحد الأقصى لحجم الملف لكل مجلد</span>: حد كل مجلد ومصدره، والملفات التي تخطّاها
+   بسبب حجمها، و<span class="ci-ui" data-key="FileLimitsRaise">رفع الحد إلى …</span> عندما يشملها حد أكبر. وتحتها الملفات نفسها
+   (25 ملفًا في كل صفحة) مع مجلدها ومسارها وسببها وحجمها ورسالتها.
 
 ويعرض `contextindex projects file-limits <project> [--run <run>]` و`GET /api/v1/monitoring/projects/{projectId}/file-limits`
 ‏(`…/indexing/runs/{runId}/file-limits`) المعلومات نفسها.

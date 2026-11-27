@@ -137,6 +137,22 @@ A ligação abre <span class="ci-ui">Escolher uma nova palavra-passe</span> (`/a
 <span class="ci-msg">Esta ligação não é válida, já foi utilizada ou expirou (as ligações são válidas durante 30 minutos).</span> com
 <span class="ci-ui">Pedir uma nova ligação</span>.
 
+<Screenshot
+  name="sign-in/reset-password"
+  pending
+  alt="Escolher uma nova palavra-passe: a nova palavra-passe duas vezes e o botão que a define"
+  marks={[
+    {n: 1, region: 'password'},
+    {n: 2, region: 'confirm'},
+    {n: 3, region: 'submit'},
+  ]}
+/>
+
+1. A nova palavra-passe, com a regra <span class="ci-ui" data-key="PasswordRules">Pelo menos 12 caracteres, com pelo menos 4 caracteres diferentes.</span>
+2. A mesma palavra-passe novamente.
+3. <span class="ci-ui" data-key="SetNewPassword">Definir a nova palavra-passe</span>: todas as sessões da conta terminam e um bloqueio é
+   levantado.
+
 ## Códigos de recuperação {#recovery-codes}
 
 Todas as contas locais têm **10 códigos de recuperação**, cada um no formato `xxxxx-xxxxx` e utilizável uma única vez. São a única forma de repor uma
@@ -284,6 +300,33 @@ Quando um administrador as permite, <span class="ci-ui">Enviar-me uma ligação 
 ligação</span> (`/account/sign-in-link`): introduza o seu <span class="ci-ui">Nome de utilizador ou endereço de e-mail</span> e selecione
 <span class="ci-ui">Enviar a ligação</span>. A resposta é sempre <span class="ci-ui">Se os dados pertencerem a uma conta com endereço de
 e-mail, a ligação de início de sessão está a caminho.</span>
+
+<Screenshot
+  name="sign-in/sign-in-link"
+  pending
+  alt="Iniciar sessão com uma ligação: o campo do nome de utilizador ou endereço de e-mail e Enviar a ligação"
+  marks={[
+    {n: 1, region: 'name-or-email'},
+    {n: 2, region: 'send'},
+  ]}
+/>
+
+1. <span class="ci-ui" data-key="UserNameOrEmail">Nome de utilizador ou endereço de e-mail</span>.
+2. <span class="ci-ui" data-key="SignInLinkSend">Enviar a ligação</span>.
+
+A ligação do e-mail abre esta página no mesmo navegador:
+
+<Screenshot
+  name="sign-in/sign-in-link-confirm"
+  pending
+  alt="A página de uma ligação de início de sessão: Continuar o início de sessão"
+  marks={[
+    {n: 1, region: 'continue'},
+  ]}
+/>
+
+1. <span class="ci-ui" data-key="SignInLinkContinue">Continuar o início de sessão</span>: inicia a sessão (um segundo fator configurado é
+   pedido a seguir).
 
 - A ligação funciona **uma vez**, durante **15 minutos**, e **apenas no navegador onde foi pedida**. Uma ligação reencaminhada, ou aberta noutro
   navegador, mostra <span class="ci-msg">Esta ligação de início de sessão foi pedida noutro navegador. Abra-a no navegador onde a pediu

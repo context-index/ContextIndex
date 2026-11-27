@@ -3,6 +3,8 @@ title: File di grandi dimensioni
 description: "Come ContextIndex indicizza file di centinaia di megabyte: la dimensione massima dei file (server, progetto, cartella), la lettura come flusso e la suddivisione in chunk secondo la struttura, JSON Pointer, il limite di embedding per file e come vengono riportati i file ignorati."
 ---
 
+import Screenshot from '@site/src/components/Screenshot';
+
 # File di grandi dimensioni
 
 Un progetto può contenere un manuale di 200 MB, un file di evidenze esportato di 45 MB in JSON, codice generato o file di dati. ContextIndex
@@ -100,6 +102,21 @@ Ogni file che un'esecuzione ha ignorato o indicizzato con un limite è una voce 
 | <span class="ci-ui">Limite dell'analizzatore</span> | Struttura registrata in parte (entità JSON, struttura dei titoli), oppure codice sorgente oltre 16 MB indicizzato come testo |
 | <span class="ci-ui">Limite di embedding</span> | I chunk oltre il limite di embedding per file restano solo per parole chiave |
 | <span class="ci-ui">File di grandi dimensioni</span> | Letto come flusso (informazione: dimensione, chunk, righe) |
+
+<Screenshot
+  name="projects/file-limits"
+  pending
+  alt="File ignorati e limitati nella scheda della qualità di un progetto: i conteggi per motivo e la dimensione massima dei file di ogni cartella"
+  marks={[
+    {n: 1, region: 'reasons'},
+    {n: 2, region: 'folders'},
+  ]}
+/>
+
+1. I file dell'ultima esecuzione contati per motivo, oppure <span class="ci-ui" data-key="FileLimitsNone">Nessun file è stato ignorato o limitato.</span>
+2. <span class="ci-ui" data-key="FileLimitsFolders">Dimensione massima dei file per cartella</span>: il limite di ogni cartella e la sua
+   provenienza, i file ignorati per la loro dimensione e <span class="ci-ui">Aumenta a …</span> quando un limite più alto li includerebbe.
+   Sotto, i file stessi (25 per pagina) con cartella, percorso, motivo, dimensione e messaggio.
 
 `contextindex projects file-limits <project> [--run <run>]` e `GET /api/v1/monitoring/projects/{projectId}/file-limits`
 (`…/indexing/runs/{runId}/file-limits`) mostrano le stesse informazioni.

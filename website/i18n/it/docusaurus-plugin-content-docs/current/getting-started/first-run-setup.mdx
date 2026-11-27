@@ -316,6 +316,23 @@ Sotto le opzioni trovi la spiegazione (cosa viene inviato e cosa non viene mai i
 1. <span class="ci-ui">Anteprima del prossimo rapporto</span>.
 2. <span class="ci-ui">Crea amministratore</span>.
 
+L'anteprima è il JSON reale del prossimo rapporto di questa installazione, prima che venga inviato qualsiasi dato:
+
+<Screenshot
+  name="setup/usage-statistics-preview"
+  pending
+  alt="Prossimo rapporto (anteprima) durante la configurazione iniziale: la spiegazione e il JSON reale che il prossimo invio trasmetterebbe"
+  marks={[
+    {n: 1, region: 'report'},
+    {n: 2, region: 'back'},
+  ]}
+/>
+
+1. Il rapporto: <span class="ci-ui" data-key="UsageStatsPreviewHint">Questo è il JSON reale che il prossimo invio trasmette. L'ora in corso
+   viene aggiunta quando è terminata.</span>
+2. <span class="ci-ui" data-key="UsageStatsBackToSetup">Torna alla configurazione</span>. L'anteprima esiste solo finché la configurazione
+   è richiesta; in seguito la mostra Amministrazione → Statistiche d'uso.
+
 Sotto il pulsante: <span class="ci-ui">Prossimi passi: salvare i codici di recupero dell'account, configurare facoltativamente l'e-mail, quindi aggiungere un progetto con le sue cartelle di codice e documentazione e collegare il proprio agente di programmazione.</span>
 
 :::tip[Usa un gestore di password]
