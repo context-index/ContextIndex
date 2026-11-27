@@ -1320,4 +1320,29 @@ Daha büyük dosyalar atlanır ve bildirilir (asla sessizce değil); ikili dosya
   <data name="The_original_file_of_36816867" xml:space="preserve"><value>Bir ekin özgün dosyası (indirme veya görseller ve PDF dosyaları için tarayıcıda görüntüleme).</value></data>
   <data name="The_token_of_POST_6c80d4a2" xml:space="preserve"><value>POST /api/v1/documents/{id}/download-link isteğinin token'ı. Token geçersiz veya süresi dolmuşsa ya da kullanıcısı erişimini kaybetmişse 403, dosya başka içerikle yeniden dizinlenmişse 404 (yeni bir bağlantı isteyin).</value></data>
   <data name="The_token_of_a_5acc96f4" xml:space="preserve"><value>Bir indirme bağlantısının token'ı (POST /api/v1/documents/{id}/download-link): imzalı, kullanıcısına ve dizinlenmiş sürüme bağlı, birkaç dakika geçerli.</value></data>
+  <data name="A_refused_or_expired_6e4a06ad" xml:space="preserve"><value>Reddedilen veya süresi dolan bir kod bağlama işlemini sonlandırır (nedeniyle birlikte 400).</value></data>
+  <data name="Activate_a_chosen_seat_000fa91e" xml:space="preserve"><value>Seçilen bir koltuğu POST /api/v1/admin/plugins/licenses/{pluginId}/seats/activate-online ve koltuk numarasıyla etkinleştir.</value></data>
+  <data name="Activate_seats_for_this_8a642566" xml:space="preserve"><value>Bu hesap için koltukları etkinleştir</value></data>
+  <data name="After_this_time_the_e09ba91f" xml:space="preserve"><value>Bu süreden sonra onayın yinelenmesi gerekir (yılda bir).</value></data>
+  <data name="Check_once_whether_the_61e14a9e" xml:space="preserve"><value>Bağlamanın onaylanıp onaylanmadığını bir kez denetle (bulutun belirlediği aralığa uyulur); onaylandıysa örnek token'ı şifrelenmiş olarak saklanır.</value></data>
+  <data name="Fetch_the_licences_of_b4c9b675" xml:space="preserve"><value>Bağlı hesabın lisanslarını getir, yeni ve yenilenmiş olanları kur ve koltuklarını çevrimiçi etkinleştir.</value></data>
+  <data name="Fetch_the_signed_cloud_4de9d6b4" xml:space="preserve"><value>Bu ContextIndex sürümünün imzalı bulut kataloğunu getir ve bulutun lisans anahtarıyla doğrula (hiçbir şey kurulmaz).</value></data>
+  <data name="Non_commercial_use_confirmed_28e3679e" xml:space="preserve"><value>Gösterilen koşullar için ticari olmayan kullanım onaylandı</value></data>
+  <data name="Not_linked_the_administrator_fb86c6b2" xml:space="preserve"><value>Bağlı değilse: yöneticinin e-postası</value></data>
+  <data name="Request_the_free_Personal_9baeb60e" xml:space="preserve"><value>Bir eklentinin ücretsiz Personal lisansını iste (yalnızca ticari olmayan kullanım; hesap gerekmez) ve koltuğunu çevrimiçi etkinleştir.</value></data>
+  <data name="Set_the_licence_e_a19fb5d7" xml:space="preserve"><value>Lisans e-postasını ayarla: bu kurulumda koltukların etkinleştirildiği hesap (boş: işlemi yapan yönetici).</value></data>
+  <data name="Start_a_trial_of_fef67d21" xml:space="preserve"><value>Bir eklentinin denemesini başlat (süresini bulut belirler) ve koltuğunu etkinleştir; yalnızca donanım özetleri gönderilir, asla donanım değerleri gönderilmez.</value></data>
+  <data name="Start_linking_this_installation_22fc5e62" xml:space="preserve"><value>Bu kurulumu bir ContextIndex Cloud hesabına bağlamayı başlat (cihaz akışı): tarayıcıda onaylanacak kodu döndürür.</value></data>
+  <data name="The_ContextIndex_Cloud_connection_a249a1d5" xml:space="preserve"><value>ContextIndex Cloud bağlantısı: yayın anahtarları, bir hesaba bağlama, lisans e-postası ve ücretsiz lisanslar.</value></data>
+  <data name="The_acting_administrator_ce3d495f" xml:space="preserve"><value>İşlemi yapan yönetici</value></data>
+  <data name="The_cloud_store_the_b9e5b6ca" xml:space="preserve"><value>Bulut mağazası: tam olarak bu ContextIndex sürümünün doğrulanmış kataloğu ve burada kurulu ve lisanslı olanlar.</value></data>
+  <data name="The_current_licence_terms_567c425a" xml:space="preserve"><value>Ücretsiz bir Personal lisansının ticari olmayan kullanım onayıyla birlikte gösterilen güncel lisans koşulları (sürüm ve bağlantı).</value></data>
+  <data name="The_non_commercial_confirmation_d74a1979" xml:space="preserve"><value>Ücretsiz bir Personal lisansının ticari olmayan kullanım onayı.</value></data>
+  <data name="The_seats_of_the_89305245" xml:space="preserve"><value>Bir eklentinin kurulu bulut lisansının koltukları (boş, kullanımda, bu kurulum): etkinleştirme sırasındaki koltuk seçici.</value></data>
+  <data name="The_version_of_the_792bc049" xml:space="preserve"><value>Onayla birlikte gösterilen lisans koşullarının sürümü.</value></data>
+  <data name="This_installation_is_linked_7e3b47bd" xml:space="preserve"><value>Bu kurulum bir hesaba bağlı</value></data>
+  <data name="Unlink_this_installation_from_b4573002" xml:space="preserve"><value>Bu kurulumun ContextIndex Cloud hesabıyla bağlantısını kaldır (veya süren bir bağlamayı iptal et); kurulu lisanslar korunur.</value></data>
+  <data name="When_the_user_confirmed_857db6b4" xml:space="preserve"><value>Kullanıcının ticari olmayan kullanımı onayladığı zaman.</value></data>
+  <data name="With_refresh_true_the_69eec55e" xml:space="preserve"><value>refresh=true ile önce bulutun durumu (uzak yayın anahtarı) getirilir. ContextIndex:Commerce:Enabled kapalıyken yalnızca enabled=false döndürülür ve hiçbir istek yapılmaz.</value></data>
+  <data name="nonCommercial_must_be_true_14df36f7" xml:space="preserve"><value>nonCommercial true olmalı, termsVersion ise gösterilen lisans koşullarının sürümü olmalıdır. Lisans, bu sunucu çevrimiçi olduğu sürece her 30 günde bir otomatik olarak yenilenir; çevrimdışıyken süresi dolduğunda eklenti yeni iş yapmayı durdurur, verileri korunur.</value></data>
 </root>

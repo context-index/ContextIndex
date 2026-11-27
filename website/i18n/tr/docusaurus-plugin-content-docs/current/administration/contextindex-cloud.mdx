@@ -1,0 +1,165 @@
+---
+unlisted: true
+title: "ContextIndex Cloud"
+description: "Sunucuyu bir ContextIndex Cloud hesabına bağlama, bu sürümün bulut mağazası, ücretsiz eklentilerin otomatik olarak aldığı ücretsiz lisans, lisansların ek süreyle otomatik kurulumu ve yenilenmesi ve çevrimdışıyken olanlar."
+---
+{/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
+{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+
+import Screenshot from '@site/src/components/Screenshot';
+
+**ContextIndex Cloud**, ContextIndex eklentilerinin lisanslarını verir; örneğin ücretsiz eklentilerin ücretsiz lisanslarını. **Yönetim → Eklentiler → ContextIndex Cloud** altında bir yönetici sunucuyu bir bulut
+hesabına bağlar, tam olarak bu ContextIndex sürümünün **bulut mağazasını** görür ve lisans alır; sunucu bunları otomatik olarak kurar ve
+yeniler.
+
+:::note[Mağaza ve çevrimdışı kurulumlar]
+Beta sürümü varsayılan olarak `https://account.contextindex.ch` adresindeki üretim mağazasına bağlanır. Mağazadaki ücretsiz eklentiler (Dark Mode ile NVIDIA, AMD ve Intel hızlandırma eklentileri), siz onları kurduğunuzda ücretsiz lisanslarını otomatik olarak alır; bkz. [Ücretsiz eklenti lisansları](#free-plugin-licences).
+
+Yalıtılmış bir ağda kurulum yapıyorsanız `ContextIndex:Commerce:Enabled` ayarını `false` olarak belirleyin (ortam değişkeni `ContextIndex__Commerce__Enabled=false`) ve sunucuyu yeniden başlatın. Mağaza gizlenir ve sunucu ContextIndex Cloud’a istek göndermeyi bırakır. Bulut durum sorgusu `enabled=false` döndürür. Mağaza işlemleri HTTP `409` durum kodunu döndürür.
+:::
+
+## Sunucuyu bir hesaba bağlama
+
+Yönetici olarak kullanıcı menüsünü açıp <span class="ci-ui" data-key="CloudTitle">ContextIndex Cloud</span> öğesini seçerek eklenti mağazasındaki hesap bölümüne doğrudan gidebilirsiniz. Menüde sunucunun bir hesaba bağlı olup olmadığını, bağlantının onay bekleyip beklemediğini ve bağlı hesabın e-posta adresini görebilirsiniz.
+
+<Screenshot name="interface/user-menu-cloud" pending alt="Kullanıcı menüsünde bağlı bulut hesabının e-posta adresi görünür" />
+
+1. <span class="ci-ui" data-key="CloudLink">Bir hesaba bağla</span> seçeneğini seçin. Sunucu buluttan bir kod ister (cihaz yetkilendirmesi, RFC 8628).
+2. Onay sayfasını açın, e-postanıza gönderilen kodla oturum açın, kodu ve sunucu adını denetleyin ve onaylayın.
+3. Sayfa onayı birkaç saniye içinde fark eder. Sunucu **örnek token'ını**, sunucunun Data Protection anahtarlarıyla **şifrelenmiş** olarak
+   saklar (asla düz metin olarak saklanmaz, asla günlüğe yazılmaz) ve hesabın lisanslarını getirir.
+
+Bağlama beklerken bölüm kodu gösterir. <span class="ci-ui" data-key="CloudApprove">Onay sayfasını aç</span> onay sayfasını kodla birlikte yeni bir sekmede açar; <span class="ci-ui" data-key="Cancel">İptal</span> bağlama işlemini durdurur.
+
+<Screenshot
+  name="plugins/cloud-pending"
+  pending
+  alt="Bekleyen bir bağlama: kod, onay sayfası düğmesi ve iptal"
+/>
+
+<span class="ci-ui" data-key="CloudUnlink">Bağlantıyı kaldır</span> bağlantıyı kaldırır (buluta ulaşılabildiğinde bulut bilgilendirilir); kurulu lisanslar kalır. <span class="ci-ui" data-key="CloudLicenseEmail">Lisans e-postası</span>, bu
+kurulumda koltukların etkinleştirildiği hesaptır (boşsa: işlemi yapan yönetici).
+
+Sunucu bağlandığında bölüm hesabı, sunucuyu kimin ve ne zaman bağladığını gösterir. <span class="ci-ui" data-key="CloudSyncLicenses">Lisansları şimdi denetle</span> hesabın lisanslarını getirir, yeni ve yenilenmiş lisansları kurar ve koltuklarını etkinleştirir; <span class="ci-ui" data-key="CloudCheck">Denetle</span> buluttan durumunu sorar ve bölümü yeniden yükler.
+
+CLI'dan: `contextindex cloud link --wait`, `contextindex cloud show`, `contextindex cloud unlink`.
+
+## Bulut mağazası
+
+<span class="ci-ui" data-key="CloudStoreRefresh">Kataloğu denetle</span>, **tam olarak bu ContextIndex sürümünün** imzalı kataloğunu (`/catalog/v1/hosts/<version>/index.json`) indirir ve
+imzasını eklenti paketi yayıncı anahtarlarıyla değil, bulutun **lisans anahtarıyla** (`ContextIndex:Commerce:LicenseKeys`) doğrular.
+Doğrulanamayan bir katalog gösterilmez; son doğrulanan katalog kalır. Her eklenti, ücretsiz bir lisans sunulup sunulmadığını ve burada
+kurulu lisansı gösterir.
+
+**İndir**, eklentinin tam olarak bu ContextIndex sürümüne ait paketini kurar: sunucu bağlı hesapla bir indirme oturumu açar
+(`POST <CloudUrl>/api/v1/downloads/sessions`, tam sürüm `ContextIndex-Version` başlığında), parçaları doğrudan depolama bağlantılarından (yalnızca
+HTTPS) indirir, her parçanın boyutunu ve SHA-256 değerini oturuma **ve** imzalı kataloğa göre denetler ve paketi bir yükleme gibi kurar:
+yayıncı imzası doğrulanır ve eklenti yalnızca siz onayladıktan sonra çalışır (`cloud.package.installed`). Hasarlı bir indirme veya eksik bir
+lisans (`not-entitled`) nedeniyle birlikte reddedilir; hiçbir şey kurulmaz.
+
+### Uyumlu olmayan eklentiler {#not-compatible}
+
+Birinci taraf eklentiler her ContextIndex sürümüyle aynı sürüm numarasıyla yayımlanır ve mağaza bu sürümle yayımlanan paketi sunar. Bir eklentinin kullanılıp kullanılamayacağına gerçek uyumluluğu karar verir (bkz. [Eklentiler](./plugins#version-lockstep)). Burada kullanılamayan bir eklenti **yine de listelenir**; **Uyumlu değil** etiketi ve nedeniyle birlikte:
+
+- **Eklenti API'si:** eklenti, bu ContextIndex'in sunmadığı bir eklenti API'sine ihtiyaç duyar ("Bu eklenti uyumlu değil: ContextIndex sürümünüz 2.0.0 ve eklenti API'si 1.6; eklenti ise eklenti API'si 1.7 gerektiriyor. …");
+- **İmzalı katalog tarafından engellendi:** sürüm iptal edildi veya geri çekildi ya da en düşük sürümden eski ("Eklentinin bu sürümü engellendi: Eklentinin 1.9.0 sürümü, en düşük sürüm olan 1.9.5 sürümünden eskidir (bir güvenlik düzeltmesi). Eklentiyi 1.9.5 veya daha yeni bir sürüme güncelleyin.");
+- **işletim sistemi**, **işlemci mimarisi** veya **donanım**: nedeni ve yapılması gereken.
+
+Uyumlu bir birinci taraf eklenti <span class="ci-ui" data-key="PluginCompatTested">Uyumlu ve bu sürümle test edildi</span> veya <span class="ci-ui" data-key="PluginCompatUntested">Uyumlu, bu sürümle test edilmedi — güncelleme önerilir</span> gösterir (çalışır; güncelleme önerilir).
+
+**İndir** ve **Ücretsiz lisansı al**, herhangi bir şey indirilmeden veya lisanslanmadan **önce** bu nedeni, ContextIndex sürümünüzü,
+gereken sürümü ve varsa eşleşen sürümü gösteren bir iletişim kutusu açar. İndirme ve ücretsiz lisans engelli kalır; HTTP API ve CLI
+bunları aynı nedenle reddeder (mağazada `compatibility.message`; `cloud install` ve `cloud free-license` komutlarının hatası). Her ret denetim kaydına yazılır
+(`plugin.compatibility.blocked`).
+
+### Bir ContextIndex güncellemesinden sonra {#after-an-update}
+
+ContextIndex güncellemesi eklenti güncellemesini zorunlu kılmaz: kurulu birinci taraf eklentiler, ihtiyaç duydukları eklenti API'si mevcut olduğu sürece çalışmaya devam eder. Yeni sürümle test edilmemiş olanlar kartlarında ve **Bu ContextIndex sürümü için eklentiler** bölümünde gösterilir (bkz. [Eklentiler](./plugins#version-lockstep)); bu bölüm onunla yayımlanan sürümü sunar. Onları <span class="ci-ui" data-key="PluginCompatAcknowledge">Test edilmeden çalışmaya devam etsin</span> ile çalışır durumda tutarsınız (`plugin.compatibility.untested-acknowledged`) veya **Bu paketlerin ContextIndex Cloud'dan indirilmesini kabul ediyorum** seçeneğini onayladıktan sonra sunulan sürümleri indirirsiniz (`plugin.host-version.updated`, paket başına bir `cloud.package.installed`); kurulu sürüm, yenisini onaylayana kadar çalışmaya devam eder. Lisanslar sürüme bağlı değildir: sunulan sürüm yeni bir lisans gerektirmez.
+
+## Ücretsiz eklenti lisansları {#free-plugin-licences}
+
+Her ücretsiz eklenti, herhangi bir onay gerekmeden **ticari ve ticari olmayan kullanım** için bir ücretsiz eklenti lisansı alır: ContextIndex bu lisansı kurulumda otomatik olarak ister (daha önce kurulmuş ücretsiz eklentiler için ise çevrimiçiyken bir sonraki başlangıçta), koltuğunu etkinleştirir ve sunucu çevrimiçi olduğu ve eklenti ücretsiz kaldığı sürece yeniler. Lisans **14 gün** geçerlidir ve etkinleştirildikten sonra süresi dolana kadar, buna ek olarak **7 günlük** ek süre boyunca çevrimdışı da çalışır. Geçerli bir lisansı olmayan ücretsiz bir eklenti yüklenir ancak etkin değildir; bkz. [Ücretsiz eklentiler ve ücretsiz lisansları](./plugins#free-licence).
+
+Mağaza ücretsiz bir eklentiyi <span class="ci-ui" data-key="PluginCatalogFree">Ücretsiz</span> olarak gösterir ve lisansı kurulum sırasında istenir. Kurulumdan önce iletişim kutusu, [ücretsiz eklenti koşullarını](./plugins#free-plugin-terms) ContextIndex Cloud'un yayımladığı lisans koşullarına giden bir bağlantıyla birlikte gösterir (<span class="ci-ui" data-key="FreePluginLicenceTermsLink">Lisans koşulları (sürüm …)</span>); yayımlanmış koşul yoksa metin bağlantı olmadan gösterilir.
+
+<Screenshot
+  name="plugins/cloud-install-free-terms"
+  pending
+  alt="Ücretsiz bir eklentiyi indirme: yayımlanmış lisans koşullarına bağlantı içeren ücretsiz eklenti koşulları ve onay"
+/>
+
+## Otomatik kurulum ve yenileme
+
+Sunucu bağlıyken hesabın lisanslarını **her gün** getirir (bir lisans son 7 gününde veya ek süresindeyken her saat): yeni lisanslar
+kurulur, yenilemeler aynı eklentinin eski lisansının yerini **eklenti yeniden kurulmadan** alır ve koltuklar çevrimiçi etkinleştirilir
+(cihaz başına eklenti başına bir koltuk). **Lisansları şimdi denetle** aynı işi hemen yapar.
+
+Bir lisans, sona erdikten sonra yenileme getirilirken **7 günlük ek süre** boyunca çalışmaya devam eder. Yenileme gelmezse eklenti ek
+sürenin ardından, çevrimdışıyken de durur. Sistem saatini geri almak işe yaramaz: sunucu kaydettiği en
+yeni zamanla karşılaştırır ve **Kurcalama şüphesi** bildirir.
+
+## İndirmeler {#downloads}
+
+Sunucu bağlıyken bölümün <span class="ci-ui" data-key="CloudDownloadsTitle">İndirmeler</span> kısmı, hesabın lisanslarının içerdiklerini
+indirir: **tam olarak bu ContextIndex sürümüne ait eklenti paketi**, **dizin paketleri**, **modeller** ve diğer dosyalar.
+
+Her indirme durumunu ve ilerlemesini gösterir. Tamamlanmış bir eklenti paketi <span class="ci-ui" data-key="CloudDownloadInstall">Kur</span> ile
+kurulabilir (karşıya yüklemedeki imza, politika ve lisans denetimlerinin aynısı).
+
+<Screenshot
+  name="plugins/cloud-artifacts"
+  pending
+  alt="Bir eklentinin indirmeleri: tür, sürüm ve boyut, İndir ile"
+  marks={[
+    {n: 1, region: 'files'},
+    {n: 2, region: 'download'},
+  ]}
+/>
+
+1. Mağazadaki bir eklentinin **İndirmeler** düğmesi, dosyalarını tür, sürüm ve boyutla listeler.
+2. **İndir**, indirmeyi arka planda başlatır.
+
+Bir indirme nasıl çalışır:
+
+- Her indirme bulutta bir **oturumdur**. Aynı oturum anahtarıyla tekrarlanan bir istek aynı oturumdur.
+- Parçalar **doğrudan depolamadan** gelir (asla bulutun API'si üzerinden değil), her biri **SHA-256** ile doğrulanır; eşleşmeyen bir parça
+  yeniden indirilir.
+- Kopan bir bağlantı veya yeniden başlatma, indirmeyi
+  <span class="ci-ui" data-key="CloudDownloadStatus_interrupted">Kesintiye uğradı: çevrimiçiyken devam eder</span> durumunda bırakır:
+  sonraki denetim, HTTP Range istekleriyle indirmeyi kaldığı yerden sürdürür.
+- Süresi dolan bağlantılar 72 saat boyunca yenilenir; bundan sonra oturumun süresi dolar ve yeni bir indirme yeni bir oturum başlatır.
+
+CLI'dan: `contextindex cloud artifacts <plugin-id>`, `cloud downloads`, `cloud download <artifact-id>`,
+`cloud download-cancel <id>`, `cloud download-install <id>`.
+
+## Mağazadaki yeni eklentiler {#new-plugins-in-the-store}
+
+Sunucu günde bir kez buluttan son denetimden bu yana yayımlanan eklentileri ister ve her birini
+<span class="ci-ui" data-key="NtfType_plugin_new">Mağazada yeni eklenti</span> bildirimiyle duyurur (`plugin.new`; yöneticiler, varsayılan
+olarak uygulama içi). Diğer tüm türler gibi [bildirim ayarlarında](./notifications) açıp kapatın ve kanallarını seçin; orada yalnızca yayın
+anahtarı açıkken listelenir.
+
+## Yeniden bağlanınca kullanım istatistikleri
+
+Sunucu çevrimdışı kaldıktan sonra buluta yeniden ulaştığında (örneğin internetsiz geçen bir aydan sonra ücretsiz lisans yenilemesi), bekleyen
+[anonim kullanım istatistiklerini](./usage-statistics) de hemen gönderir; **yalnızca kullanım istatistikleri açıksa**.
+
+## API ve CLI
+
+| Eylem | API | CLI |
+|---|---|---|
+| Bağlantı ve anahtarlar | `GET /api/v1/admin/cloud` | `cloud show` |
+| Bağlama, sorgulama, bağlantıyı kaldırma | `POST /api/v1/admin/cloud/link`, `POST /api/v1/admin/cloud/link/poll`, `DELETE /api/v1/admin/cloud/link` | `cloud link`, `cloud link-poll`, `cloud unlink` |
+| Lisans e-postası | `PUT /api/v1/admin/cloud/settings` | `cloud settings` |
+| Mağaza | `GET /api/v1/admin/cloud/store`, `POST /api/v1/admin/cloud/store/refresh` | `cloud store`, `cloud store-refresh` |
+| Ücretsiz lisans | `GET /api/v1/admin/cloud/terms`, `POST /api/v1/admin/cloud/store/{pluginId}/free-license` | `cloud terms`, `cloud free-license` |
+| Ücretsiz eklenti lisansı (otomatik olarak istenir) | `POST /api/v1/admin/cloud/free-plugin-licenses/{pluginId}` | `cloud free-plugin-license` |
+| İndir ve kur (tam olarak bu sürüm) | `POST /api/v1/admin/cloud/store/{pluginId}/install` | `cloud install` |
+| Güncellemeden sonra eşleşen sürümler | `GET /api/v1/admin/plugins/host-version`, `POST /api/v1/admin/plugins/host-version/update` | `plugins host-version`, `plugins host-version-update --consent` |
+| Hesap lisansları | `POST /api/v1/admin/cloud/licenses/sync` | `cloud licenses-sync` |
+| Koltuklar | `GET /api/v1/admin/cloud/licenses/{pluginId}/seats` | `cloud seats` |
+| İndirmeler | `GET /api/v1/admin/cloud/artifacts`, `GET /api/v1/admin/cloud/downloads`, `POST /api/v1/admin/cloud/downloads`, `DELETE /api/v1/admin/cloud/downloads/{id}`, `POST /api/v1/admin/cloud/downloads/{id}/install` | `cloud artifacts`, `cloud downloads`, `cloud download`, `cloud download-cancel`, `cloud download-install` |
+
+Her değişiklik [denetim kaydına](./security-and-audit) yazılır (`cloud.*`, `plugin.compatibility.blocked`, `plugin.host-version.updated`).
