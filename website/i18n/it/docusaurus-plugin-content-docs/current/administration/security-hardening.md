@@ -1,6 +1,6 @@
 ---
 title: Rafforzamento della sicurezza
-description: Una lista di controllo per eseguire ContextIndex come server per un team - TLS e proxy, accesso, sorgenti, ruoli del database con privilegi minimi, segreti e portachiavi, connessioni in uscita, plugin, monitoraggio e audit.
+description: Una lista di controllo per eseguire ContextIndex come server per un team – TLS e proxy, accesso, sorgenti, ruoli del database con privilegi minimi, segreti e portachiavi, connessioni in uscita, plugin, monitoraggio e audit.
 ---
 
 ContextIndex è sicuro per impostazione predefinita su una singola macchina: in modalità locale ascolta solo su `127.0.0.1`, non stabilisce connessioni in uscita a meno che

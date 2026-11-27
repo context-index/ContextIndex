@@ -123,7 +123,7 @@ geschützten Daten bleiben erhalten, sodass eine erneute Installation ein lizenz
 ## Lizenzen und Plätze {#licenses-and-seats}
 
 Die Lizenzaktionen von *Administration → Plugins* ([Lizenzen](../administration/plugins.mdx#licenses)) mit denselben Prüfungen und demselben
-Audit-Log (Akteur ist `cli:<Betriebssystembenutzer>`). Sie laufen lokal auf dem Datenverzeichnis oder, mit `--server`, gegen einen
+Audit-Log (Akteur ist `cli:<Betriebssystembenutzer>`). Die Befehle laufen lokal auf dem Datenverzeichnis oder, mit `--server`, gegen einen
 laufenden Server ([CLI-Referenz](./reference.mdx#plugins)). Plätze werden online aktiviert: Die Maschine, die aktiviert, braucht eine
 Internetverbindung (im Remote-Modus der Server).
 

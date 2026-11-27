@@ -80,11 +80,15 @@ referans bir CPU'dan türetilmiş, bu makineye yönelik bir tahmindir; gerçek h
   ]}
 />
 
+Bir kart ilk bakışta adı ve rozetleri, açıklamayı, durumu ve düğmeleri, modeli kullanan profillerin canlı bir satırını
+([aşağıda](#live-usage)), modelin bu makinede nerede çalışabileceğini ([aşağıda](#catalog-compatibility)) ve beklenen en yüksek hızı gösterir.
+Geri kalanı <span class="ci-ui">Ayrıntılar</span> altındadır (görselde açık hâli gösterilir):
+
 1. Sayısal hassasiyet ve vektör boyutuyla birlikte ad.
 2. Rozetler: <span class="ci-ui">Varsayılan model</span> (varsayılan profil bu modeli kullanır) veya <span class="ci-ui">Kullanımda</span> (başka bir profil
    bu modeli kullanır), öneri (<span class="ci-ui">En hızlı</span>, <span class="ci-ui">En iyi kalite, kod için de</span>,
    <span class="ci-ui">Yüksek kalite, büyük</span>) ve <span class="ci-ui">Lisans kabulü gerekli</span>.
-3. Öneri: varsayılan modelle karşılaştırıldığında modelin hangi işlerde iyi olduğu.
+3. Öneri (<span class="ci-ui">Ayrıntılar</span> içinde): varsayılan modelle karşılaştırıldığında modelin hangi işlerde iyi olduğu.
 4. Bilgiler: <span class="ci-ui">… boyut · en fazla … token · … · …</span> (diller ve varyant), buna göre eğitilmiş modeller için <span class="ci-ui">daha küçük
    vektör boyutları: …</span>, ardından <span class="ci-ui">indirme … · diskte …</span>, lisans ve
    kaynak depo.
@@ -340,13 +344,14 @@ GPU embedding'leri, ONNX Runtime'ın ek kurulum gerektirmeyen bir yürütme sağ
 
 | Sistem | GPU embedding'leri |
 |---|---|
-| Windows 11 | DirectML (Windows sürüm arşivleri), herhangi bir DirectX 12 GPU'da, Windows'un DirectML sürümüyle. |
+| Windows 11 | DirectML (Windows sürüm arşivleri ve Windows'ta kaynak koddan yapılan derlemeler), herhangi bir DirectX 12 GPU'da, Windows'un DirectML sürümüyle. |
 | Windows 10 (ve DirectML sürümü 1.14.0'dan eski olan Windows 11 sürümleri) | Bu sekmeden Microsoft'un DirectML yeniden dağıtılabilir paketi kurulduktan sonra DirectML ([aşağıda](#directml-on-windows-10)); o zamana kadar CPU. |
 | Apple Silicon üzerinde macOS | CoreML (<span class="ci-ui">Apple GPU / Neural Engine</span>), yalnızca bir yönetici seçtiğinde. **Henüz gerçek donanımda doğrulanmadı**: <span class="ci-ui">CoreML henüz gerçek donanımda doğrulanmadı: yükleme veya embedding başarısız olursa model CPU'da çalışır.</span> |
 | Linux, Intel Mac'ler, kapsayıcı | Yalnızca CPU. GPU için CUDA gerekir; CUDA ek kurulumlar gerektirir ve dahil değildir. |
 
-DirectML içermeyen bir kaynak kod derlemesi <span class="ci-msg">Bu derleme embedding'leri yalnızca CPU'da hesaplar: ONNX Runtime'ı DirectML içermez.</span>
-mesajını gösterir ve GPU seçeneklerini devre dışı bırakır. Varsayılan int8 modeli her platformda CPU'da hızlıdır; bu nedenle kullanılabilir
+DirectML olmadan yapılmış bir Windows derlemesi (`-p:ContextIndexDirectML=false`) <span class="ci-msg">Bu derleme embedding'leri yalnızca CPU'da hesaplar: ONNX Runtime'ı DirectML içermez.</span>
+mesajını gösterir ve GPU seçeneklerini devre dışı bırakır; makinenin GPU'ları yine listelenir ve her biri için embedding'lerde neden
+kullanılmadığı belirtilir. Varsayılan int8 modeli her platformda CPU'da hızlıdır; bu nedenle kullanılabilir
 GPU'su olmayan bir makine bu modelle çok az performans kaybeder.
 
 :::
@@ -368,7 +373,8 @@ GPU'su olmayan bir makine bu modelle çok az performans kaybeder.
 2. <span class="ci-ui">Tüm modeller için varsayılan</span>: <span class="ci-ui">Otomatik</span>, <span class="ci-ui">CPU</span> veya bir GPU.
    Burada kullanılamayan seçenekler devre dışıdır ve nedenini belirtir.
 3. <span class="ci-ui">Embedding profilleri</span>: her profil için donanımı (veya varsayılan), modelinin çalışmasının
-   <span class="ci-ui">Planlanan</span> yeri ve <span class="ci-ui">Şu an çalışıyor</span> olduğu yer; <span class="ci-ui">Şimdi yükle</span>.
+   <span class="ci-ui">Planlanan</span> yeri ve <span class="ci-ui">Şu an çalışıyor</span> olduğu yer (çipler; neden, çiplerin (i) simgesindedir);
+   "⋯" menüsünde <span class="ci-ui">Şimdi yükle</span> ve <span class="ci-ui">Bellekten kaldır</span> bulunur.
 4. <span class="ci-ui">Canlı kullanım</span>: süren tüm dizinleme çalışmaları ve her profilin şu anda ne yaptığı ve hangi cihazda çalıştığı
    ([aşağıda](#live-usage)). Görüntü, bir proje dizinlenirken alınmıştır.
 5. <span class="ci-ui">Dizinleme hızı</span>: her profilin beklenen hızı (ölçülen veya tahmini) ve hangi donanımın daha hızlı olacağı
@@ -384,16 +390,21 @@ Sekmenin içeriği, yukarıdan aşağıya:
 - <span class="ci-ui">Tüm modeller için varsayılan</span>: <span class="ci-ui">Otomatik</span>, <span class="ci-ui">CPU</span> veya tek bir GPU.
   <span class="ci-ui">Otomatik seçim en iyi cihazı kullanır: iyi çalıştığı her model (fp32, fp16 ve 4 bit modeller) için ayrık bir GPU, int8 modeller için ve hiçbir GPU kullanılamadığında CPU. Vektörleri başka bir cihazda üretilmiş bir profil o cihazı korur. Varsayılan olarak bir GPU seçildiğinde, onu kullanamayan modeller CPU'da çalışır.</span> Otomatik hiçbir zaman tümleşik GPU seçmez: ölçümlere göre CPU'dan birkaç kat daha yavaştır.
   Tümleşik GPU açıkça seçilebilir.
+- <span class="ci-ui">Boşta kalınca bellekten kaldır</span>: <span class="ci-ui">Bellekten kaldırma süresi</span>, yüklü bir yerel modelin kaç
+  dakika kullanılmadıktan sonra bellekten kaldırılacağını belirler ([aşağıda](#idle-unload)).
 - <span class="ci-ui">Embedding profilleri</span>: her yerel profil varsayılanı izler veya kendi seçimini kullanır. Sütunlar:
   <span class="ci-ui">Planlanan</span> (modelin çalışacağı yer; GPU'da çalışmayacaksa nedeni de gösterilir) ve <span class="ci-ui">Şu an çalışıyor</span>
-  (yüklü modelin çalıştığı yer). <span class="ci-ui">Şimdi yükle</span> modeli yükler. Embedding sunucularının profillerinde
+  (yüklü modelin çalıştığı yer); ikisi de (i) simgesi nedeni veren çipler olarak gösterilir. Satırın "⋯" menüsü: <span class="ci-ui">Şimdi yükle</span>
+  modeli yükler; <span class="ci-ui">Bellekten kaldır</span> belleğini boşaltır (çalışan çağrılar önce tamamlanır; bir sonraki kullanım onu yeniden
+  yükler; `embedding-profile.model-unloaded` olarak denetlenir, ayrıca `POST /api/v1/admin/embedding-hardware/profiles/{id}/unload`). Bir model
+  yüklenirken <span class="ci-ui">Şu an çalışıyor</span>, <span class="ci-ui">Yüklemeyi iptal et</span> ile birlikte <span class="ci-ui">Yükleniyor…</span>
+  gösterir: onu bekleyen çağrılar hemen durur ve oluşturduğu oturumlar, ONNX Runtime geçerli oturumu oluşturur oluşturmaz serbest bırakılır
+  (`embedding-profile.model-load-cancelled` olarak denetlenir, ayrıca `POST /api/v1/admin/embedding-hardware/profiles/{id}/cancel-load`); bir sonraki
+  kullanım onu yeniden yükler. Kullanılmayan yüklü bir model, boşta kalma süresinden sonra otomatik olarak bellekten kaldırılır
+  ([aşağıda](#idle-unload)): <span class="ci-ui">Şu an çalışıyor</span> bu durumda neden yüklü olmadığını söyler, örneğin
+  <span class="ci-ui">15 dk boşta kaldıktan sonra bellekten kaldırıldı</span>; yüklü ve kullanılmayan bir model
+  <span class="ci-ui">Boşta kalırsa … içinde kaldırılır (… dk sonra)</span> gösterir. Embedding sunucularının profillerinde
   <span class="ci-ui">Kendi sunucusunda çalışır (…); donanımı orada seçilir.</span> yazısı gösterilir.
-- <span class="ci-ui">Boşta kalınca bellekten kaldır</span>: yüklü bir yerel modelin kaç dakika kullanılmadıktan sonra bellekten
-  kaldırılacağı ([aşağıda](#idle-unload)). Bir profil satırının "⋯" menüsündeki <span class="ci-ui">Bellekten kaldır</span> belleği hemen
-  boşaltır (çalışan çağrılar önce tamamlanır; bir sonraki kullanım onu yeniden yükler; `embedding-profile.model-unloaded` olarak
-  denetlenir, ayrıca `POST /api/v1/admin/embedding-hardware/profiles/{id}/unload`). Bir model yüklenirken <span class="ci-ui">Şu an çalışıyor</span>, <span class="ci-ui">Yüklemeyi iptal et</span> ile birlikte <span class="ci-ui">Yükleniyor…</span> gösterir: onu bekleyen çağrılar hemen durur ve oluşturduğu oturumlar, ONNX Runtime geçerli oturumu oluşturur oluşturmaz serbest bırakılır (`embedding-profile.model-load-cancelled` olarak denetlenir, ayrıca `POST /api/v1/admin/embedding-hardware/profiles/{id}/cancel-load`); bir sonraki kullanım onu yeniden yükler. Bir model yüklü değilse
-  <span class="ci-ui">Şu an çalışıyor</span> nedenini söyler, örneğin <span class="ci-ui">15 dk boşta kaldıktan sonra bellekten
-  kaldırıldı</span>; yüklü ve kullanılmayan bir model <span class="ci-ui">Boşta kalırsa … içinde kaldırılır (… dk sonra)</span> gösterir.
 - <span class="ci-ui">Dizinleme hızı</span> ([aşağıda](#expected-indexing-speed)) ve <span class="ci-ui">Canlı kullanım</span>
   ([aşağıda](#live-usage)).
 
@@ -416,8 +427,8 @@ tümleşik GPU veya CoreML cihazını seçmez; ikisi de açıkça seçilebilir.
 **Değişiklikler yeniden başlatmadan geçerli olur.** <span class="ci-ui">Kaydedildi. Yüklü model bir sonraki kullanımında taşınır; süren bir dizinleme
 yeni donanımda devam eder.</span> Sürmekte olan çağrılar eski donanımda tamamlanır. Bir model kendisine atanan GPU'yu kullanamazsa (GPU
 yoksa, belleği yetersizse, yükleme başarısız olursa veya GPU'nun kendisi hata verirse) CPU'da çalışır, sekme nedenini gösterir ve donanım seçimi
-değişene kadar bu model için GPU tekrar kullanılmaz. fp16 modeli GPU'da ve CPU'da aynı vektörleri üretir; dolayısıyla CPU'ya geri dönüş
-vektör uzaylarının karışmasına hiçbir zaman yol açmaz. Her değişiklik denetim günlüğüne kaydedilir (`embedding-hardware.default-changed`, `embedding-hardware.profile-changed`,
+değişene kadar bu model için GPU tekrar kullanılmaz. Bir geri dönüş, farklı vektörler üreten cihazların vektörlerini hiçbir zaman karıştırmaz: bkz.
+[vektör tutarlılığı](#vector-consistency). Her değişiklik denetim günlüğüne kaydedilir (`embedding-hardware.default-changed`, `embedding-hardware.profile-changed`,
 `embedding-hardware.fell-back`).
 
 ### Vektör tutarlılığı, GPU varyantları ve GPU oturumları {#vector-consistency}
@@ -549,10 +560,12 @@ adımlar HTTP API içinde de bulunur (`/api/v1/admin/embedding-hardware/directml
 
 ### İndirmeden önce: katalog kartında uyumluluk {#catalog-compatibility}
 
-Her katalog kartı, indirmeden önce modelin bu makinede nerede çalışabileceğini belirtir: <span class="ci-ui">Bu makinede</span>,
-<span class="ci-ui">CPU: yaklaşık … bellek</span>, gereken GPU belleğiyle (veya neden çalışamayacağıyla) birlikte her GPU ve
-<span class="ci-ui">Geçerli varsayılanla şurada çalışır: ….</span> Kart ayrıca modelin
-[beklenen dizinleme hızını](#expected-indexing-speed) gösterir.
+Her katalog kartı, indirmeden önce modelin bu makinede nerede çalışabileceğini belirtir: <span class="ci-ui">Bu makinede</span> ve
+cihaz başına bir çip; ✓ çalıştığı yerde (orada gereken bellekle), ⚠ çalıştığı ama genellikle daha yavaş olduğu yerde, ✗ burada çalışamadığı yerde.
+Bir çipin (i) simgesi bunu açıklar (<span class="ci-ui">CPU: yaklaşık … bellek</span>, GPU belleği, uyarı veya neden) ve satırı
+<span class="ci-ui">Varsayılanla: …</span> kapatır. Altında en hızlı cihazın satırı bulunur (<span class="ci-ui">Burada en hızlısı: …</span>,
+hızı, tipik bir proje için gereken süre ve güven düzeyi); <span class="ci-ui">Tüm cihazları göster</span>, her cihazın
+[beklenen dizinleme hızını](#expected-indexing-speed) açar.
 
 <Screenshot
   name="embeddings/catalog-compatibility"
@@ -566,11 +579,10 @@ Her katalog kartı, indirmeden önce modelin bu makinede nerede çalışabilece�
   ]}
 />
 
-1. CPU: model burada çalışır; gereken bellek ve iş parçacığı sayısı gösterilir.
-2. Destekleniyorsa GPU ve gereken GPU belleği veya modelin bu makinede GPU'da neden çalışamayacağı.
-3. <span class="ci-ui">Geçerli varsayılanla şurada çalışır: ….</span>
-4. <span class="ci-ui">En hızlı</span> cihazdaki <span class="ci-ui">Beklenen dizinleme hızı</span> ve tipik bir proje için
-   gereken süre.
+1. CPU: model burada çalışır; gereken bellek gösterilir.
+2. Her GPU: gereken GPU belleği veya (✗) modelin bu makinede orada neden çalışamayacağı; neden çipin (i) simgesindedir.
+3. <span class="ci-ui">Varsayılanla: …</span>
+4. <span class="ci-ui">Burada en hızlısı: …</span>: en hızlı cihazdaki hız ve tipik bir proje için gereken süre.
 5. Rakamların güven düzeyi: <span class="ci-ui">Burada ölçüldü</span>, <span class="ci-ui">Tahmini</span> veya
    <span class="ci-ui">Kaba tahmin</span> ([aşağıda](#expected-indexing-speed)).
 
@@ -621,15 +633,20 @@ Aynı rakamlar: `GET /api/v1/admin/embedding-speed` ve `GET /api/v1/admin/embedd
 
 ## Canlı kullanım {#live-usage}
 
-Model kartları, bir modelin **şu anda** ne yaptığını gösterir: Donanım sekmesinin <span class="ci-ui">Canlı kullanım</span> bölümü (her
-embedding profili için bir kart ve <span class="ci-ui">Süren tüm dizinleme</span>), bir profilin kullandığı modelin her katalog kartı,
-[Yerel yapay zekâ modelleri](./local-ai-models#loaded-models) sayfasındaki <span class="ci-ui">Yüklü modeller</span> kartları ve
-[Dizinleme işleri](./indexing-jobs) sayfasındaki <span class="ci-ui">Süren tüm dizinleme</span>.
+Bir modelin **şu anda** ne yaptığı şuralarda gösterilir: Donanım sekmesinin <span class="ci-ui">Canlı kullanım</span> bölümünde, bir profilin
+kullandığı modelin her katalog kartında (tek satır: ne yaptığı, nerede çalıştığı, <span class="ci-ui">Ayrıntılar Donanım sekmesinde</span> ve
+model yüklüyken "⋯" menüsünde Bellekten kaldır), [Yerel yapay zekâ modelleri](./local-ai-models#loaded-models) sayfasındaki
+<span class="ci-ui">Yüklü modeller</span> kartlarında ve [Dizinleme işleri](./indexing-jobs) sayfasında <span class="ci-ui">Süren tüm dizinleme</span>
+olarak.
 
 Yerel bir model yüklü değilse satırı nedenini söyler: <span class="ci-ui">15 dk boşta kaldıktan sonra bellekten kaldırıldı</span>,
 <span class="ci-ui">GPU'yu … için boşaltmak üzere bellekten kaldırıldı</span> veya <span class="ci-ui">… tarafından bellekten
 kaldırıldı</span>. GPU'sunu sohbet modellerine bırakan bir model <span class="ci-ui">CPU'da: sohbet modelleri GPU'ya ihtiyaç duyuyor</span>
 der ([sohbet modelleriyle paylaşılan GPU'lar](#idle-unload)).
+
+Her şey boştayken bölüm kapalı tek bir özet satırıdır (<span class="ci-ui">Boşta: … · Şu anda dizinleme yok</span>) ve her profil tek bir
+satırdır (<span class="ci-ui">Boşta</span>, nerede çalıştığı, <span class="ci-ui">model ≈ … (tahmin)</span> veya <span class="ci-ui">yüklü değil</span>).
+Bir profil çalışmaya başladığında bölüm kendiliğinden açılır ve o profil aşağıdaki tam bloğu gösterir.
 
 <Screenshot
   name="embeddings/live-usage"

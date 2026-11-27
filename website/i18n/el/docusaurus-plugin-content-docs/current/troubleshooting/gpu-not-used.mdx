@@ -13,7 +13,8 @@ import Screenshot from '@site/src/components/Screenshot';
 :::info[Μόνο η Συνομιλία AI χρησιμοποιεί τη GPU]
 
 Η ευρετηρίαση, η αναζήτηση και οι ενσωματώσεις για τη σημασιολογική αναζήτηση εκτελούνται στη CPU στα αρχεία διανομής των εκδόσεων και στην εικόνα κοντέινερ. Οι ενσωματώσεις
-στη GPU (DirectML) υπάρχουν μόνο σε build για Windows που έχουν δημιουργηθεί με `-p:ContextIndexDirectML=true`· δείτε [Ενσωματώσεις στη GPU](#embeddings-on-the-gpu).
+στη GPU (DirectML) υπάρχουν στα build για Windows: στα αρχεία διανομής των εκδόσεων για Windows και σε κάθε build από τον πηγαίο κώδικα στα Windows
+(εκτός αν δημιουργήθηκε με `-p:ContextIndexDirectML=false`)· δείτε [Ενσωματώσεις στη GPU](#embeddings-on-the-gpu).
 
 :::
 
@@ -196,7 +197,8 @@ vulkaninfo --summary          # lists the devices: deviceName, deviceType, apiVe
 Στα Windows 10 το DirectML του συστήματος είναι πολύ παλιό (απαιτείται η έκδοση 1.14.0 ή νεότερη): εγκαταστήστε το αναδιανεμήσιμο πακέτο DirectML της Microsoft από την καρτέλα Υλικό ([DirectML στα Windows 10](../user-guide/models-and-embeddings#directml-on-windows-10)) ή ενημερώστε στην τρέχουσα έκδοση των Windows 11. Τα μοντέλα μισής ακρίβειας (fp16) δεν εκτελούνται ποτέ σε ενσωματωμένη GPU (κίνδυνος επαναφοράς της GPU)· τα μοντέλα int8 μπορούν.
 
 Όταν δεν είναι δυνατή η χρήση του DirectML, η κατάσταση ενσωματώσεων εμφανίζει `CPU (… threads); GPU unavailable: …` μαζί με την αιτία, για παράδειγμα
-`DirectML is only available on Windows` ή `this build does not include DirectML (build with -p:ContextIndexDirectML=true)`.
+`DirectML is only available on Windows` ή `this build does not include DirectML (it was built with -p:ContextIndexDirectML=false)`.
+Σε ένα τέτοιο build, η καρτέλα Υλικό εξακολουθεί να εμφανίζει τις GPU του μηχανήματος, την καθεμία με την αιτία για την οποία δεν μπορεί να χρησιμοποιηθεί για ενσωματώσεις.
 
 ### Το μοντέλο ενσωματώσεων άφησε τη GPU σε ένα μοντέλο συνομιλίας {#embeddings-and-chat-share-a-gpu}
 

@@ -1,6 +1,6 @@
 ---
 title: MCP remoto tramite HTTP
-description: L'endpoint /mcp dell'host web - chiavi API, il server di autorizzazione OAuth 2.1 integrato con individuazione automatica, PKCE, consenso e registrazione dinamica dei client, limiti di frequenza, analisi, configurazione e tutti gli errori.
+description: L'endpoint /mcp dell'host web – chiavi API, il server di autorizzazione OAuth 2.1 integrato con individuazione automatica, PKCE, consenso e registrazione dinamica dei client, limiti di frequenza, analisi, configurazione e tutti gli errori.
 ---
 
 Un host web ContextIndex in esecuzione espone MCP tramite **Streamable HTTP** all'indirizzo `/mcp`, per gli agenti su altre macchine, nei container o per un

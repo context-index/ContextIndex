@@ -107,10 +107,10 @@ import Screenshot from '@site/src/components/Screenshot';
 
 Was die Komponente macht:
 
-- Sie rendert beide Theme-Varianten und lässt CSS diejenige anzeigen, die dem Farbmodus der Website entspricht (`ci-only-light`, `ci-only-dark`).
+- Die Komponente rendert beide Theme-Varianten und lässt CSS diejenige anzeigen, die dem Farbmodus der Website entspricht (`ci-only-light`, `ci-only-dark`).
 - Jede Seite zeigt die Aufnahme in ihrer eigenen Sprache. Eine Sprache ohne diesen Screenshot (oder ohne eine seiner Theme-Varianten) zeigt die
   englische Aufnahme; Englisch ist für jeden Screenshot Pflicht.
-- **Sie prüft die Markierungen.** Die Nummern im Bild werden vom Generator eingezeichnet, der auch festlegt, welche Bereiche nummeriert werden. Die
+- **Die Komponente prüft die Markierungen.** Die Nummern im Bild werden vom Generator eingezeichnet, der auch festlegt, welche Bereiche nummeriert werden. Die
   Komponente vergleicht die `marks` der Seite mit den `marks` jeder Variante in `screenshots.json` und lässt den Build fehlschlagen, wenn sie abweichen.
   So stimmt die nummerierte Liste unter einem Bild immer mit diesem überein. Der Fehler nennt beide Listen, zum Beispiel
   `Screenshot "setup/page" (en, dark) has the numbers 1=database 2=administrator, the page declares 1=database.`
@@ -164,7 +164,7 @@ Was echt ist:
 ### Wo die Bilder liegen {#where-the-images-live}
 
 Die Bilder sind **nicht in main**: Rund 2000 Dateien (neun Sprachen, zwei Themes), die sich mit jeder Änderung der Benutzeroberfläche ändern, würden jeden
-Klon schwerer machen. Sie liegen auf dem verwaisten Branch `docs-screenshots`, der nur `img/docs/<name>.<lang>.<theme>.webp` und eine README enthält;
+Klon schwerer machen. Die Bilder liegen auf dem verwaisten Branch `docs-screenshots`, der nur `img/docs/<name>.<lang>.<theme>.webp` und eine README enthält;
 main behält `src/data/screenshots.json` (Grössen und Markierungen). `website/screenshots/` (von Git ignoriert) enthält sie lokal:
 
 | Befehl (in `website/`) | Verwendung |

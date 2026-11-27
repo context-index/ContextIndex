@@ -13,7 +13,8 @@ daha yavaş üretilir. Bu sayfa her nedeni ve bu konuda ne yapabileceğinizi aç
 :::info[Yalnızca yapay zekâ sohbeti GPU'yu kullanır]
 
 Dizinleme, arama ve anlamsal arama için embedding'ler, sürüm arşivlerinde ve kapsayıcı görüntüsünde CPU'da çalışır. GPU
-embedding'leri (DirectML) yalnızca `-p:ContextIndexDirectML=true` ile oluşturulan Windows derlemelerinde bulunur; bkz. [GPU'da embedding'ler](#embeddings-on-the-gpu).
+embedding'leri (DirectML) Windows derlemelerinde bulunur: Windows sürüm arşivleri ve Windows'ta kaynak koddan yapılan her derleme
+(`-p:ContextIndexDirectML=false` ile yapılmadıysa); bkz. [GPU'da embedding'ler](#embeddings-on-the-gpu).
 
 :::
 
@@ -196,7 +197,8 @@ Her yerel embedding modelinin donanımı [Modeller ve Embedding'ler → Donanım
 Windows 10'da sistemin DirectML sürümü çok eskidir (1.14.0 veya üzeri gerekir): Donanım sekmesinden Microsoft'un DirectML yeniden dağıtılabilir paketini kurun ([Windows 10'da DirectML](../user-guide/models-and-embeddings#directml-on-windows-10)) veya güncel Windows 11'e yükseltin. Yarım duyarlıklı (fp16) modeller hiçbir zaman tümleşik GPU'da çalışmaz (GPU sıfırlanması riski); int8 modeller çalışabilir.
 
 DirectML kullanılamadığında embedding durumunda, nedenle birlikte `CPU (… threads); GPU unavailable: …` yazısı gösterilir; örneğin
-`DirectML is only available on Windows` veya `this build does not include DirectML (build with -p:ContextIndexDirectML=true)`.
+`DirectML is only available on Windows` veya `this build does not include DirectML (it was built with -p:ContextIndexDirectML=false)`.
+Böyle bir derlemede de Donanım sekmesi makinenin GPU'larını listeler ve her biri için embedding'lerde neden kullanılamadığını belirtir.
 
 ### Embedding modeli GPU'yu bir sohbet modeline bıraktı {#embeddings-and-chat-share-a-gpu}
 

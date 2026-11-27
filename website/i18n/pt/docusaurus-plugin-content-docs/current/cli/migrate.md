@@ -40,7 +40,7 @@ Utilize `migrate` quando a aplicação web não puder atualizar por si própria:
 ContextIndex 0.9.0
 Management database (Sqlite): up to date
   applied migrations: 20, latest known: 20261122170304_UsageBuckets
-Project databases: 1 active, knowledge schema version of this build: 1
+Project databases: 1 active, knowledge schema version of this build: 2
 ```
 
 | Linha | Significado |
