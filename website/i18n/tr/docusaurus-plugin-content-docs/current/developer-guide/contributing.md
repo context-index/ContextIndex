@@ -412,17 +412,26 @@ Her arşivin içeriği (proje sahibinin kararı: ek kurulum olmadan çalıştı�
 
 | Arşiv | ONNX Runtime | GPU embedding'leri |
 |---|---|---|
-| `win-x64` (ve derlendiğinde `win-arm64`) | DirectML derlemesi, 1.24.4 (`-p:ContextIndexDirectML=true`) | DirectX 12 destekleyen herhangi bir GPU üzerinde DirectML. Windows 11, yeterince güncel bir `DirectML.dll` dosyasıyla gelir; Windows 10 (ve eski Windows 11 sürümleri) için Microsoft'un yeniden dağıtılabilir paketi Donanım sekmesinden kurulabilir. |
+| `win-x64` (ve derlendiğinde `win-arm64`) | DirectML derlemesi, 1.24.4 (`-p:ContextIndexDirectML=true`; Windows'taki her derlemenin varsayılanı da budur) | DirectX 12 destekleyen herhangi bir GPU üzerinde DirectML. Windows 11, yeterince güncel bir `DirectML.dll` dosyasıyla gelir; Windows 10 (ve eski Windows 11 sürümleri) için Microsoft'un yeniden dağıtılabilir paketi Donanım sekmesinden kurulabilir. |
 | `osx-arm64` | CPU paketi, 1.32 (CoreML yürütme sağlayıcısını içerir) | CoreML (*Apple GPU / Neural Engine*), yalnızca bir yönetici seçtiğinde; **henüz gerçek donanımda doğrulanmadı**, her hatada CPU'ya geri dönülür. |
 | `linux-x64`, `linux-arm64`, kapsayıcı görüntüsü | CPU paketi, 1.32 | Yok: CUDA, kullanıcının CUDA 12 ve cuDNN 9 kurmasını ve birkaç yüz MB boyutunda GPU paketlerini gerektirir. |
 | CLI .NET araç paketleri | CPU paketi, 1.32 | Yok (RID'den bağımsız paketler). |
 
 `scripts/release/onnx-flavor.sh <rid>` karar verir (`win-*` için `directml`, diğerleri için `cpu`); `build-artifact.sh`,
-`directml` için `-p:ContextIndexDirectML=true` parametresini geçirir ve ardından `scripts/release/check-onnx-runtime.sh` betiğini çalıştırır;
+`directml` için `-p:ContextIndexDirectML=true`, `cpu` için `-p:ContextIndexDirectML=false` parametresini geçirir (her zaman açıkça: derlemenin
+kendi varsayılanı arşivin çalışma zamanı tanımlayıcısına değil, derleme makinesine bağlıdır) ve ardından `scripts/release/check-onnx-runtime.sh` betiğini çalıştırır;
 `web/` veya `cli/` içinde `onnxruntime.dll` dosyasının diğer derlemesi varsa ya da arşivde herhangi bir `DirectML*.dll` dosyası bulunuyorsa
 bu betik derlemeyi başarısız kılar. `build-artifact.sh` ortamındaki `CONTEXTINDEX_DIRECTML` değişkeni: `auto` (varsayılan; `release.yml`
 tarafından ayarlanan değer), `true` (aynı davranış) veya `false` (`win-*` için de CPU derlemesi, örneğin yerel bir geliştirici arşivi).
 `scripts/release/self-test.sh` her iki betiği de kapsar.
+
+**Kaynak koddan yapılan derlemeler de aynı ayrımı izler** (`Directory.Build.props`): Windows'taki bir derleme (`dotnet build`, `dotnet run`,
+`dotnet test`, Aspire, Visual Studio) ve bir `win-*` çalışma zamanı tanımlayıcısı için yapılan derleme DirectML derlemesini kullanır; Linux, macOS
+ve onların çalışma zamanı tanımlayıcıları için yapılan derlemeler CPU derlemesini kullanır. CPU, DirectML derlemesiyle de çalışmaya devam eder;
+bu nedenle kullanılabilir GPU'su olmayan bir Windows makinesi eskisi gibi CPU'da embedding hesaplar. `-p:ContextIndexDirectML=false` bir Windows
+derlemesini CPU derlemesine geçirir; Windows'ta Linux veya macOS için yapılan bir derlemenin de buna ihtiyacı vardır (kitaplıklar çalışma zamanı
+tanımlayıcısı olmadan geri yüklenir; böyle bir derleme, yerel ONNX Runtime içermeyen bir arşiv üretmek yerine bu ipucuyla durur). Kod, her iki
+ONNX Runtime sürümüne (1.24.4 ve 1.32) karşı derlenir.
 
 **`DirectML.dll` hiçbir zaman dağıtıma dahil edilmez.** Yeniden dağıtılabilir paket (`Microsoft.AI.DirectML`, mimari başına 18,5 MB) MIT lisanslı
 değildir (depodaki `THIRD-PARTY-NOTICES.md` dosyası); yalnızca NuGet'in kopyalamasını önlemek için `ExcludeAssets="all"` ile başvurulur.
@@ -464,20 +473,20 @@ Tek bir dizüstü bilgisayarda ölçülmüştür (Ryzen AI 9 HX 370, RTX 5080 La
 | Radeon 890M üzerinde fp16 model | – | GPU sıfırlanır (`887A0006`); **devre dışı**: yarı hassasiyetli modeller hiçbir zaman DirectML üzerinden kullanılan tümleşik bir GPU'ya atanmaz |
 
 Geriye kalan maliyetler: ONNX Runtime 1.24.4, DirectML destekleyen son sürümdür; bu nedenle diğer platformlar ilerlerken Windows bu sürümde
-kalır (CI, testleri CPU derlemesinde çalıştırır ve DirectML derlemesini Windows üzerinde derler); ayrıca CoreML test edilmemiştir (tek bir
+kalır (CI, Windows testlerini DirectML derlemesinde çalıştırır ve orada yalnızca CPU derlemesini derler); ayrıca CoreML test edilmemiştir (tek bir
 cihaz olarak sunulur, hiçbir zaman otomatik seçilmez, arayüzde ve API'de `coreml-unverified` olarak işaretlenir, herhangi bir hatada CPU'ya geri dönülür).
 
-**DirectML derlemesini yerel olarak kontrol etme** (Windows; CI yalnızca derler):
+**DirectML derlemesini yerel olarak kontrol etme** (varsayılan derlemenin bu olduğu Windows'ta):
 
 ```bash
-dotnet build ContextIndex.sln -c Release -p:ContextIndexDirectML=true        # 0 warnings expected
+dotnet build ContextIndex.sln -c Release                                          # the DirectML build on Windows; 0 warnings expected
 export CONTEXTINDEX_TEST_MODEL_DIR="$LOCALAPPDATA/ContextIndex/models/multilingual-e5-small"
 export CONTEXTINDEX_TEST_FP16_MODEL_DIR="$LOCALAPPDATA/ContextIndex/models/multilingual-e5-small-fp16"
 dotnet test --project tests/ContextIndex.IntegrationTests -c Release --no-build      # GPU equivalence and fallback tests run on a real GPU
 CONTEXTINDEX_TEST_DIRECTML_REDIST=1 dotnet test --project tests/ContextIndex.IntegrationTests -c Release --no-build \
   -- --filter-class "*DirectMlRedistributableHardwareTests"                         # alone: the redistributable from the NuGet cache
 CONTEXTINDEX_DIRECTML=auto scripts/release/build-artifact.sh dev win-x64 dist     # the archive as released (checks onnxruntime.dll)
-dotnet build ContextIndex.sln -c Release                                          # back to the CPU build before other tests
+dotnet build ContextIndex.sln -c Release -p:ContextIndexDirectML=false       # the CPU-only build (what Linux and macOS get), 0 warnings
 ```
 
 İncelenen alternatifler: WebGPU eklenti yürütme sağlayıcısı (önizleme; ölçüm yapılan makinede fp16 model için oturum oluştururken işlemi
