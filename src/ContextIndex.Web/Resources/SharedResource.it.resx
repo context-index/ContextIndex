@@ -6648,4 +6648,51 @@
   <data name="PoolDeviceRefused" xml:space="preserve"><value>Non usato: {0}</value></data>
   <data name="PoolDeviceSessions" xml:space="preserve"><value>Sessioni: {0}</value></data>
   <data name="PoolDevices" xml:space="preserve"><value>Dispositivi di embedding</value></data>
+  <data name="EmbeddingMaxChunksPerFile" xml:space="preserve"><value>Limite di embedding per file (chunk)</value></data>
+  <data name="EmbeddingMaxChunksPerFileHint" xml:space="preserve"><value>I chunk di un file oltre questo numero non ricevono un vettore: la ricerca per parole chiave e quella ibrida trovano comunque il testo in tutto il file, la ricerca semantica ne copre la prima parte. Predefinito 20.000; 0 = nessun limite.</value></data>
+  <data name="FileLimitReason_analyzer" xml:space="preserve"><value>Limite dell'analizzatore</value></data>
+  <data name="FileLimitReason_binary" xml:space="preserve"><value>Binario</value></data>
+  <data name="FileLimitReason_embedding" xml:space="preserve"><value>Limite di embedding</value></data>
+  <data name="FileLimitReason_encoding" xml:space="preserve"><value>Codifica</value></data>
+  <data name="FileLimitReason_generated" xml:space="preserve"><value>Generato</value></data>
+  <data name="FileLimitReason_size" xml:space="preserve"><value>Troppo grande</value></data>
+  <data name="FileLimitReason_streamed" xml:space="preserve"><value>File di grandi dimensioni</value></data>
+  <data name="FileLimitSource_folder" xml:space="preserve"><value>Impostato per questa cartella</value></data>
+  <data name="FileLimitSource_project" xml:space="preserve"><value>Il limite del progetto</value></data>
+  <data name="FileLimitSource_server" xml:space="preserve"><value>Il valore predefinito del server</value></data>
+  <data name="FileLimitsFiles" xml:space="preserve"><value>File</value></data>
+  <data name="FileLimitsFolders" xml:space="preserve"><value>Dimensione massima dei file per cartella</value></data>
+  <data name="FileLimitsHint" xml:space="preserve"><value>Ogni file che l'esecuzione ha ignorato (dimensione, binario, generato, codifica) o indicizzato con un limite (analizzatore, embedding), e i file di grandi dimensioni letti come flusso. Aumenta il limite di una cartella per indicizzare i file ignorati per la loro dimensione.</value></data>
+  <data name="FileLimitsNone" xml:space="preserve"><value>Nessun file è stato ignorato o limitato.</value></data>
+  <data name="FileLimitsRaise" xml:space="preserve"><value>Aumenta a {0}</value></data>
+  <data name="FileLimitsRaiseConfirm" xml:space="preserve"><value>Aumentare la dimensione massima dei file della cartella '{0}' da {1} a {2}? La prossima esecuzione indicizza i file ignorati con il limite precedente (viene accodata un'esecuzione, a meno che il progetto non sia indicizzato manualmente).</value></data>
+  <data name="FileLimitsRaiseTitle" xml:space="preserve"><value>Aumenta il limite per questa cartella</value></data>
+  <data name="FileLimitsRaisedText" xml:space="preserve"><value>La cartella '{0}' ora indicizza i file fino a {1}. I file ignorati vengono indicizzati dalla prossima esecuzione.</value></data>
+  <data name="FileLimitsRaisedTitle" xml:space="preserve"><value>Limite aumentato</value></data>
+  <data name="FileLimitsRaisedToast" xml:space="preserve"><value>La dimensione massima dei file della cartella '{0}' è stata aumentata.</value></data>
+  <data name="FileLimitsReason" xml:space="preserve"><value>Motivo</value></data>
+  <data name="FileLimitsSkippedCount" xml:space="preserve"><value>{0} (il più grande {1})</value></data>
+  <data name="FileLimitsSkippedForSize" xml:space="preserve"><value>Ignorati per la loro dimensione</value></data>
+  <data name="FileLimitsTitle" xml:space="preserve"><value>File ignorati e limitati</value></data>
+  <data name="FileLimitsTruncated" xml:space="preserve"><value>Sono elencati i primi {0} file.</value></data>
+  <data name="FolderMaxFileSizeInherited" xml:space="preserve"><value>0: il limite del progetto o del server ({0}).</value></data>
+  <data name="FolderMaxFileSizeInheritedUnknown" xml:space="preserve"><value>0: il limite del progetto o del server.</value></data>
+  <data name="FolderMaxFileSizeOwn" xml:space="preserve"><value>Questa cartella: {0}. 0 usa il limite del progetto o del server.</value></data>
+  <data name="LargeFilesEstimate" xml:space="preserve"><value>File oltre 50 MB: {0} ({1}): circa {2} chunk, di cui {3} con vettori. Un'esecuzione completa richiede circa {4} per questi file e circa {5} per calcolarne gli embedding.</value></data>
+  <data name="LargeFilesEstimateSkipped" xml:space="preserve"><value>Di questi, {0} vengono ora ignorati per la loro dimensione.</value></data>
+  <data name="LargeFilesEstimateTitle" xml:space="preserve"><value>File oltre 50 MB</value></data>
+  <data name="LargeFilesTitle" xml:space="preserve"><value>File di grandi dimensioni</value></data>
+  <data name="MaxFileSize" xml:space="preserve"><value>Dimensione massima del file</value></data>
+  <data name="MaxFileSizeHint" xml:space="preserve"><value>{0}. I file più grandi vengono ignorati ed elencati nella pagina dell'esecuzione; progetti e cartelle possono impostare un limite proprio (da 1 KB a 4 GB).</value></data>
+  <data name="MaxFileSizeProjectHint" xml:space="preserve"><value>Vuoto: il valore predefinito del server. Prevale il limite proprio di una cartella. I file oltre 16 MB vengono letti come flusso, quindi la memoria resta limitata.</value></data>
+  <data name="MaxFileSizeWarning" xml:space="preserve"><value>Sono ammessi limiti superiori a 50 MB, ma i file molto grandi richiedono più tempo per l'indicizzazione, più spazio su disco (circa 2,5 volte il loro testo) e producono molti più chunk di cui calcolare gli embedding; i chunk oltre il limite di embedding per file restano solo per parole chiave.</value></data>
+  <data name="Svc_FolderMaxFileSizeInheritRange" xml:space="preserve"><value>La dimensione massima del file deve essere 0 (il limite del progetto o del server) oppure compresa tra 1 KB e 4 GB.</value></data>
+  <data name="Svc_FolderNotFound" xml:space="preserve"><value>La cartella sorgente '{0}' non è stata trovata in questo progetto.</value></data>
+  <data name="Svc_MaxFileSizeRange" xml:space="preserve"><value>La dimensione massima del file deve essere compresa tra 1 KB e 4 GB.</value></data>
+  <data name="Tool_get_json_value" xml:space="preserve"><value>Legge un valore di un documento JSON tramite JSON Pointer, senza leggere l'intero file.</value></data>
+  <data name="TopBarOpenSettings" xml:space="preserve"><value>{0}: fai clic per scegliere cosa mostrare.</value></data>
+  <data name="TopBarSettingsNoOptions" xml:space="preserve"><value>Al momento non c'è nulla da scegliere.</value></data>
+  <data name="TopBarSettingsSaved" xml:space="preserve"><value>Impostazioni della barra superiore salvate.</value></data>
+  <data name="TopBarSettingsTitle" xml:space="preserve"><value>Valori nella barra superiore</value></data>
+  <data name="TopBarSettingsUnavailable" xml:space="preserve"><value>Queste impostazioni non sono disponibili ora: il plugin non è in uso, non ha una licenza o non ha risposto. Le tue impostazioni vengono conservate.</value></data>
 </root>

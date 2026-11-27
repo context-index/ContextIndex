@@ -413,8 +413,11 @@ class="ci-ui">Klasör ekle</span> düğmesini görür. <span class="ci-ui">Git b
    etiket veya commit gereklidir.</span>, <span class="ci-msg">Git ref'i desteklenmeyen karakterler içeriyor.</span>
 7. <span class="ci-ui">Kapsam</span>: <span class="ci-ui">yerel</span> veya <span class="ci-ui">onaylı</span> — <span class="ci-ui">Onaylı =
    merkezi, incelenmiş bilgi</span>. Aramalar ve gezginler onaylı bilgilerle sınırlandırılabilir.
-8. <span class="ci-ui">Maksimum dosya boyutu (KB)</span>, 1 ile 102.400 arası: daha büyük dosyalar atlanır. <span class="ci-msg">Maksimum dosya boyutu
-   1 KB ile 100 MB arasında olmalıdır.</span>
+8. <span class="ci-ui">Maksimum dosya boyutu (KB)</span>, 0 ya da 1 ile 4.194.304 arası (4 GB): 0 (yeni klasörlerin varsayılanı) projenin
+   sınırını, yoksa sunucu varsayılanını kullanır (ipucu bunu gösterir, örneğin <span class="ci-ui">0: projenin veya sunucunun sınırı (256 MB).</span>).
+   Daha büyük dosyalar atlanır ve çalışma sayfasında <span class="ci-ui">Yükselt: …</span> ile listelenir; 50 MB üzerinde bir uyarı maliyeti açıklar.
+   <span class="ci-msg">Maksimum dosya boyutu 0 (projenin veya sunucunun sınırı) ya da 1 KB ile 4 GB arasında olmalıdır.</span> Bkz.
+   [Büyük dosyalar](./large-files.md).
 9. <span class="ci-ui">Dahil edilecek uzantılar</span>: <span class="ci-ui">Boş = klasör türü için varsayılanlar</span>; örneğin `.md, .txt,
    .sql`. Her uzantı, kaldırabileceğiniz bir etikete dönüşür. <span class="ci-msg">'…' geçerli bir dosya uzantısı değil (ör. .md).</span>
 10. <span class="ci-ui">.gitignore dosyasına uy</span>.

@@ -47,7 +47,9 @@ Pfad auf dem Server, nicht auf deinem Computer). Jeder Ordner hat einen **Ordner
 
 Die Dateitypen können pro Ordner (<span class="ci-ui">Einzuschliessende Endungen</span>, <span class="ci-ui">Ausschlussmuster</span>,
 <span class="ci-ui">Maximale Dateigrösse (KB)</span>, <span class="ci-ui">.gitignore beachten</span>) und global unter
-Administration → Einstellungen geändert werden. Dateien mit Geheimnissen (`.env`, Schlüssel, Zertifikate, Dateien mit Zugangsdaten) werden nie indiziert.
+Administration → Einstellungen geändert werden. Dateien mit Geheimnissen (`.env`, Schlüssel, Zertifikate, Dateien mit Zugangsdaten) werden nie indiziert. Dateien bis 256 MB werden
+standardmässig indiziert (Projekte und Ordner können das auf 4 GB erhöhen); Dateien über 16 MB werden als Stream gelesen, siehe
+[Grosse Dateien](../user-guide/large-files.md).
 
 **Git-Modus.** Wie ein Ordner gelesen wird, der ein Git-Repository ist:
 

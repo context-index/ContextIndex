@@ -47,7 +47,8 @@ caminho no servidor, não no seu computador). Cada pasta tem um **nome de pasta*
 
 Os tipos de ficheiro podem ser alterados por pasta (<span class="ci-ui">Incluir extensões</span>, <span class="ci-ui">Padrões de exclusão</span>,
 <span class="ci-ui">Tamanho máximo do ficheiro (KB)</span>, <span class="ci-ui">Respeitar .gitignore</span>) e globalmente em
-Administração → Definições. Os ficheiros com segredos (`.env`, chaves, certificados, ficheiros de credenciais) nunca são indexados.
+Administração → Definições. Os ficheiros com segredos (`.env`, chaves, certificados, ficheiros de credenciais) nunca são indexados. Por predefinição, são indexados
+ficheiros até 256 MB (os projetos e as pastas podem aumentar o limite até 4 GB); os ficheiros acima de 16 MB são lidos como fluxo, consulte [Ficheiros grandes](../user-guide/large-files.md).
 
 **Modo Git.** A forma como é lida uma pasta que é um repositório Git:
 

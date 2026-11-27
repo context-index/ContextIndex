@@ -304,7 +304,7 @@ bearer_token_env_var = "CONTEXTINDEX_API_KEY"
 ## اختبار الاتصال {#test-the-connection}
 
 1. **اطلب من الوكيل** سرد مشاريع ContextIndex. يستدعي `get_project_information` ويجيب بقائمة مشاريعك. في
-   Claude Code، يعرض `/mcp` الخادم على أنه متصل مع أدواته الـ 15؛ ويفحص `claude mcp list` كل خادم.
+   Claude Code، يعرض `/mcp` الخادم على أنه متصل مع أدواته الـ 16؛ ويفحص `claude mcp list` كل خادم.
 2. **راجع الإحصاءات.** يظهر الاستدعاء ضمن <span class="ci-ui">المراقبة</span> ← <span class="ci-ui">تحليلات MCP</span>
    (للمسؤولين)، مع طريقة النقل `stdio` أو `http`؛ راجع [تحليلات MCP](../user-guide/mcp-analytics.mdx).
 3. **اختبر الخادم المحلي يدويًا.** يجب أن يبدأ دون خطأ وينتظر الإدخال:

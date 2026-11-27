@@ -6648,4 +6648,51 @@
   <data name="PoolDeviceRefused" xml:space="preserve"><value>Nicht verwendet: {0}</value></data>
   <data name="PoolDeviceSessions" xml:space="preserve"><value>{0} Sitzungen</value></data>
   <data name="PoolDevices" xml:space="preserve"><value>Embedding-Geräte</value></data>
+  <data name="EmbeddingMaxChunksPerFile" xml:space="preserve"><value>Embedding-Limit pro Datei (Chunks)</value></data>
+  <data name="EmbeddingMaxChunksPerFileHint" xml:space="preserve"><value>Chunks einer Datei über diese Anzahl hinaus erhalten keinen Vektor: Stichwort- und hybride Suche finden Text weiterhin überall in der Datei, die semantische Suche deckt ihren ersten Teil ab. Standard 20,000; 0 = kein Limit.</value></data>
+  <data name="FileLimitReason_analyzer" xml:space="preserve"><value>Analyzer-Limit</value></data>
+  <data name="FileLimitReason_binary" xml:space="preserve"><value>Binär</value></data>
+  <data name="FileLimitReason_embedding" xml:space="preserve"><value>Embedding-Limit</value></data>
+  <data name="FileLimitReason_encoding" xml:space="preserve"><value>Codierung</value></data>
+  <data name="FileLimitReason_generated" xml:space="preserve"><value>Generiert</value></data>
+  <data name="FileLimitReason_size" xml:space="preserve"><value>Zu gross</value></data>
+  <data name="FileLimitReason_streamed" xml:space="preserve"><value>Grosse Datei</value></data>
+  <data name="FileLimitSource_folder" xml:space="preserve"><value>Für diesen Ordner festgelegt</value></data>
+  <data name="FileLimitSource_project" xml:space="preserve"><value>Das Limit des Projekts</value></data>
+  <data name="FileLimitSource_server" xml:space="preserve"><value>Der Serverstandard</value></data>
+  <data name="FileLimitsFiles" xml:space="preserve"><value>Dateien</value></data>
+  <data name="FileLimitsFolders" xml:space="preserve"><value>Maximale Dateigrösse pro Ordner</value></data>
+  <data name="FileLimitsHint" xml:space="preserve"><value>Jede Datei, die der Lauf übersprungen (Grösse, binär, generiert, Codierung) oder mit einem Limit indiziert hat (Analyzer, Embedding), sowie grosse Dateien, die als Stream gelesen wurden. Erhöhe das Limit eines Ordners, um Dateien zu indizieren, die wegen ihrer Grösse übersprungen wurden.</value></data>
+  <data name="FileLimitsNone" xml:space="preserve"><value>Keine Datei wurde übersprungen oder begrenzt.</value></data>
+  <data name="FileLimitsRaise" xml:space="preserve"><value>Auf {0} erhöhen</value></data>
+  <data name="FileLimitsRaiseConfirm" xml:space="preserve"><value>Die maximale Dateigrösse des Ordners '{0}' von {1} auf {2} erhöhen? Der nächste Lauf indiziert die Dateien, die das alte Limit übersprungen hat (ein Lauf wird eingereiht, ausser das Projekt wird manuell indiziert).</value></data>
+  <data name="FileLimitsRaiseTitle" xml:space="preserve"><value>Limit für diesen Ordner erhöhen</value></data>
+  <data name="FileLimitsRaisedText" xml:space="preserve"><value>Der Ordner '{0}' indiziert jetzt Dateien bis {1}. Die übersprungenen Dateien indiziert der nächste Lauf.</value></data>
+  <data name="FileLimitsRaisedTitle" xml:space="preserve"><value>Limit erhöht</value></data>
+  <data name="FileLimitsRaisedToast" xml:space="preserve"><value>Die maximale Dateigrösse des Ordners '{0}' wurde erhöht.</value></data>
+  <data name="FileLimitsReason" xml:space="preserve"><value>Grund</value></data>
+  <data name="FileLimitsSkippedCount" xml:space="preserve"><value>{0} (grösste {1})</value></data>
+  <data name="FileLimitsSkippedForSize" xml:space="preserve"><value>Wegen ihrer Grösse übersprungen</value></data>
+  <data name="FileLimitsTitle" xml:space="preserve"><value>Übersprungene und begrenzte Dateien</value></data>
+  <data name="FileLimitsTruncated" xml:space="preserve"><value>Die ersten {0} Dateien werden aufgelistet.</value></data>
+  <data name="FolderMaxFileSizeInherited" xml:space="preserve"><value>0: das Limit des Projekts oder des Servers ({0}).</value></data>
+  <data name="FolderMaxFileSizeInheritedUnknown" xml:space="preserve"><value>0: das Limit des Projekts oder des Servers.</value></data>
+  <data name="FolderMaxFileSizeOwn" xml:space="preserve"><value>Dieser Ordner: {0}. 0 verwendet das Limit des Projekts oder des Servers.</value></data>
+  <data name="LargeFilesEstimate" xml:space="preserve"><value>Dateien über 50 MB: {0} ({1}): etwa {2} Chunks, davon {3} mit Vektoren. Ein vollständiger Lauf braucht für diese Dateien etwa {4} und etwa {5} für ihr Embedding.</value></data>
+  <data name="LargeFilesEstimateSkipped" xml:space="preserve"><value>{0} davon werden derzeit wegen ihrer Grösse übersprungen.</value></data>
+  <data name="LargeFilesEstimateTitle" xml:space="preserve"><value>Dateien über 50 MB</value></data>
+  <data name="LargeFilesTitle" xml:space="preserve"><value>Grosse Dateien</value></data>
+  <data name="MaxFileSize" xml:space="preserve"><value>Maximale Dateigrösse</value></data>
+  <data name="MaxFileSizeHint" xml:space="preserve"><value>{0}. Grössere Dateien werden übersprungen und auf der Seite des Laufs aufgelistet; Projekte und Ordner können ein eigenes Limit festlegen (1 KB bis 4 GB).</value></data>
+  <data name="MaxFileSizeProjectHint" xml:space="preserve"><value>Leer: der Serverstandard. Das eigene Limit eines Ordners hat Vorrang. Dateien über 16 MB werden als Stream gelesen, damit der Speicherbedarf begrenzt bleibt.</value></data>
+  <data name="MaxFileSizeWarning" xml:space="preserve"><value>Limits über 50 MB sind erlaubt, aber sehr grosse Dateien brauchen länger zum Indizieren, mehr Speicherplatz (etwa das 2,5-Fache ihres Texts) und erzeugen viel mehr Chunks für das Embedding; Chunks über dem Embedding-Limit pro Datei bleiben nur per Stichwort durchsuchbar.</value></data>
+  <data name="Svc_FolderMaxFileSizeInheritRange" xml:space="preserve"><value>Die maximale Dateigrösse muss 0 (das Limit des Projekts oder des Servers) oder zwischen 1 KB und 4 GB sein.</value></data>
+  <data name="Svc_FolderNotFound" xml:space="preserve"><value>Der Quellordner '{0}' wurde in diesem Projekt nicht gefunden.</value></data>
+  <data name="Svc_MaxFileSizeRange" xml:space="preserve"><value>Die maximale Dateigrösse muss zwischen 1 KB und 4 GB liegen.</value></data>
+  <data name="Tool_get_json_value" xml:space="preserve"><value>Einen Wert eines JSON-Dokuments per JSON Pointer lesen, ohne die ganze Datei zu lesen.</value></data>
+  <data name="TopBarOpenSettings" xml:space="preserve"><value>{0}: Klicke, um auszuwählen, was angezeigt wird.</value></data>
+  <data name="TopBarSettingsNoOptions" xml:space="preserve"><value>Im Moment gibt es nichts auszuwählen.</value></data>
+  <data name="TopBarSettingsSaved" xml:space="preserve"><value>Einstellungen der oberen Leiste gespeichert.</value></data>
+  <data name="TopBarSettingsTitle" xml:space="preserve"><value>Kennzahlen der oberen Leiste</value></data>
+  <data name="TopBarSettingsUnavailable" xml:space="preserve"><value>Diese Einstellungen sind gerade nicht verfügbar: Das Plugin wird nicht verwendet, ist nicht lizenziert oder hat nicht geantwortet. Deine Einstellungen bleiben erhalten.</value></data>
 </root>

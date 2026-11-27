@@ -6648,4 +6648,51 @@
   <data name="PoolDeviceRefused" xml:space="preserve"><value>غير مستخدم: {0}</value></data>
   <data name="PoolDeviceSessions" xml:space="preserve"><value>الجلسات: {0}</value></data>
   <data name="PoolDevices" xml:space="preserve"><value>أجهزة التضمين</value></data>
+  <data name="EmbeddingMaxChunksPerFile" xml:space="preserve"><value>حد التضمين لكل ملف (بالمقاطع)</value></data>
+  <data name="EmbeddingMaxChunksPerFileHint" xml:space="preserve"><value>لا تحصل مقاطع الملف الواحد التي تتجاوز هذا العدد على متجه: يظل البحث بالكلمات المفتاحية والبحث الهجين يجدان النص في أي موضع من الملف، بينما يغطي البحث الدلالي جزأه الأول. القيمة الافتراضية 20,000؛ و0 = بلا حد.</value></data>
+  <data name="FileLimitReason_analyzer" xml:space="preserve"><value>حد المحلّل</value></data>
+  <data name="FileLimitReason_binary" xml:space="preserve"><value>ملف ثنائي</value></data>
+  <data name="FileLimitReason_embedding" xml:space="preserve"><value>حد التضمين</value></data>
+  <data name="FileLimitReason_encoding" xml:space="preserve"><value>الترميز</value></data>
+  <data name="FileLimitReason_generated" xml:space="preserve"><value>ملف مولَّد</value></data>
+  <data name="FileLimitReason_size" xml:space="preserve"><value>كبير جدًا</value></data>
+  <data name="FileLimitReason_streamed" xml:space="preserve"><value>ملف كبير</value></data>
+  <data name="FileLimitSource_folder" xml:space="preserve"><value>محدَّد لهذا المجلد</value></data>
+  <data name="FileLimitSource_project" xml:space="preserve"><value>حدّ المشروع</value></data>
+  <data name="FileLimitSource_server" xml:space="preserve"><value>القيمة الافتراضية للخادم</value></data>
+  <data name="FileLimitsFiles" xml:space="preserve"><value>الملفات</value></data>
+  <data name="FileLimitsFolders" xml:space="preserve"><value>الحد الأقصى لحجم الملف لكل مجلد</value></data>
+  <data name="FileLimitsHint" xml:space="preserve"><value>كل ملف تخطّاه التشغيل (بسبب الحجم، أو لأنه ثنائي أو مولَّد، أو بسبب الترميز) أو فهرسه بحدّ (المحلّل، أو التضمين)، والملفات الكبيرة المقروءة تدفقيًا. ارفع حدّ المجلد لفهرسة الملفات التي تخطّاها بسبب حجمها.</value></data>
+  <data name="FileLimitsNone" xml:space="preserve"><value>لم يُتخطَّ أي ملف ولم يُقيَّد.</value></data>
+  <data name="FileLimitsRaise" xml:space="preserve"><value>رفع الحد إلى {0}</value></data>
+  <data name="FileLimitsRaiseConfirm" xml:space="preserve"><value>هل تريد رفع الحد الأقصى لحجم الملف في المجلد '{0}' من {1} إلى {2}؟ يفهرس التشغيل التالي الملفات التي تخطّاها الحد السابق (ويُدرج تشغيل في قائمة الانتظار ما لم يكن المشروع يُفهرس يدويًا).</value></data>
+  <data name="FileLimitsRaiseTitle" xml:space="preserve"><value>رفع الحد لهذا المجلد</value></data>
+  <data name="FileLimitsRaisedText" xml:space="preserve"><value>صار المجلد '{0}' يفهرس الملفات حتى {1}. وتُفهرس الملفات المتخطّاة في التشغيل التالي.</value></data>
+  <data name="FileLimitsRaisedTitle" xml:space="preserve"><value>رُفع الحد</value></data>
+  <data name="FileLimitsRaisedToast" xml:space="preserve"><value>رُفع الحد الأقصى لحجم الملف في المجلد '{0}'.</value></data>
+  <data name="FileLimitsReason" xml:space="preserve"><value>السبب</value></data>
+  <data name="FileLimitsSkippedCount" xml:space="preserve"><value>{0} (أكبرها {1})</value></data>
+  <data name="FileLimitsSkippedForSize" xml:space="preserve"><value>متخطّاة بسبب حجمها</value></data>
+  <data name="FileLimitsTitle" xml:space="preserve"><value>الملفات المتخطّاة والمقيَّدة</value></data>
+  <data name="FileLimitsTruncated" xml:space="preserve"><value>تُسرد أول {0} من الملفات.</value></data>
+  <data name="FolderMaxFileSizeInherited" xml:space="preserve"><value>0: حدّ المشروع أو حدّ الخادم ({0}).</value></data>
+  <data name="FolderMaxFileSizeInheritedUnknown" xml:space="preserve"><value>0: حدّ المشروع أو حدّ الخادم.</value></data>
+  <data name="FolderMaxFileSizeOwn" xml:space="preserve"><value>هذا المجلد: {0}. وتعني 0 استخدام حدّ المشروع أو حدّ الخادم.</value></data>
+  <data name="LargeFilesEstimate" xml:space="preserve"><value>ملفات يتجاوز حجمها 50 MB: {0} ({1})؛ نحو {2} من المقاطع، منها {3} بمتجهات. يستغرق التشغيل الكامل نحو {4} لهذه الملفات ونحو {5} لتضمينها.</value></data>
+  <data name="LargeFilesEstimateSkipped" xml:space="preserve"><value>يُتخطّى منها الآن {0} بسبب حجمها.</value></data>
+  <data name="LargeFilesEstimateTitle" xml:space="preserve"><value>ملفات يتجاوز حجمها 50 MB</value></data>
+  <data name="LargeFilesTitle" xml:space="preserve"><value>الملفات الكبيرة</value></data>
+  <data name="MaxFileSize" xml:space="preserve"><value>الحد الأقصى لحجم الملف</value></data>
+  <data name="MaxFileSizeHint" xml:space="preserve"><value>{0}. تُتخطّى الملفات الأكبر وتُسرد في صفحة التشغيل؛ ويمكن للمشاريع والمجلدات تعيين حدّها الخاص (من 1 KB إلى 4 GB).</value></data>
+  <data name="MaxFileSizeProjectHint" xml:space="preserve"><value>فارغ: القيمة الافتراضية للخادم. والأولوية لحدّ المجلد الخاص. تُقرأ الملفات التي يتجاوز حجمها 16 MB تدفقيًا، فيبقى استهلاك الذاكرة محدودًا.</value></data>
+  <data name="MaxFileSizeWarning" xml:space="preserve"><value>يُسمح بحدود تتجاوز 50 MB، لكن فهرسة الملفات الكبيرة جدًّا تستغرق وقتًا أطول، وتحتاج إلى مساحة قرص أكبر (نحو 2.5 ضعف نصها)، وتنتج مقاطع أكثر بكثير للتضمين؛ وتبقى المقاطع التي تتجاوز حد التضمين لكل ملف قابلة للبحث بالكلمات المفتاحية فقط.</value></data>
+  <data name="Svc_FolderMaxFileSizeInheritRange" xml:space="preserve"><value>يجب أن يكون الحد الأقصى لحجم الملف 0 (حدّ المشروع أو حدّ الخادم) أو بين 1 KB و4 GB.</value></data>
+  <data name="Svc_FolderNotFound" xml:space="preserve"><value>لم يُعثر على مجلد المصدر '{0}' في هذا المشروع.</value></data>
+  <data name="Svc_MaxFileSizeRange" xml:space="preserve"><value>يجب أن يكون الحد الأقصى لحجم الملف بين 1 KB و4 GB.</value></data>
+  <data name="Tool_get_json_value" xml:space="preserve"><value>قراءة قيمة واحدة من مستند JSON عبر JSON Pointer، دون قراءة الملف كله.</value></data>
+  <data name="TopBarOpenSettings" xml:space="preserve"><value>{0}: انقر لاختيار ما يُعرض.</value></data>
+  <data name="TopBarSettingsNoOptions" xml:space="preserve"><value>لا يوجد ما يمكن اختياره حاليًا.</value></data>
+  <data name="TopBarSettingsSaved" xml:space="preserve"><value>حُفظت إعدادات الشريط العلوي.</value></data>
+  <data name="TopBarSettingsTitle" xml:space="preserve"><value>أرقام الشريط العلوي</value></data>
+  <data name="TopBarSettingsUnavailable" xml:space="preserve"><value>هذه الإعدادات غير متاحة الآن: المكوّن الإضافي ليس قيد الاستخدام، أو غير مرخَّص، أو لم يستجب. وتبقى إعداداتك محفوظة.</value></data>
 </root>

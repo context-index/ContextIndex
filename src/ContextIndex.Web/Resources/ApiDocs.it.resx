@@ -1256,4 +1256,52 @@ server e ricevono una risposta generica **500**.</value></data>
   <data name="nvidia_amd_intel_apple_1f635f9a" xml:space="preserve"><value>nvidia, amd, intel, apple, qualcomm (vuoto: qualsiasi produttore).</value></data>
   <data name="windows_linux_macos_d0db69ee" xml:space="preserve"><value>windows, linux o macos.</value></data>
   <data name="x64_arm64_a22f9b32" xml:space="preserve"><value>x64, arm64.</value></data>
+  <data name="1_KB_to_4_cb7fc210" xml:space="preserve"><value>Da 1 KB a 4 GB (4194304 KB). Una cartella senza un limite proprio usa quello del progetto, un progetto senza limite il valore predefinito del server (Amministrazione &gt; Impostazioni, 256 MB se non modificato). I file più grandi vengono ignorati e riportati nella diagnostica dell'esecuzione; la modifica accoda un'esecuzione che indicizza i file ignorati con il limite precedente. Sono ammessi limiti superiori a 50 MB: tempo di indicizzazione, spazio su disco e costo degli embedding crescono con la dimensione.</value></data>
+  <data name="20000_characters_39c0536e" xml:space="preserve"><value>20000 caratteri</value></data>
+  <data name="2000_characters_caeb5bd2" xml:space="preserve"><value>2000 caratteri</value></data>
+  <data name="50_children_3f8940aa" xml:space="preserve"><value>50 figli</value></data>
+  <data name="A_percentage_the_host_8d7b5775" xml:space="preserve"><value>Una percentuale che l'host formatta come il valore della CPU (usata quando Value è null).</value></data>
+  <data name="A_second_line_optional_bb91b19a" xml:space="preserve"><value>Una seconda riga (facoltativa).</value></data>
+  <data name="A_settings_field_a0024743" xml:space="preserve"><value>Un campo delle impostazioni.</value></data>
+  <data name="A_top_level_member_c08fe7b7" xml:space="preserve"><value>Un membro di primo livello</value></data>
+  <data name="An_option_of_a_de4999ab" xml:space="preserve"><value>Un'opzione di un campo.</value></data>
+  <data name="Change_the_caller_s_5e7181ff" xml:space="preserve"><value>Modificare le impostazioni del chiamante per un contributo della barra superiore (solo i valori offerti dal suo modulo; i campi omessi mantengono i loro valori).</value></data>
+  <data name="Characters_of_the_value_123e400a" xml:space="preserve"><value>Numero massimo di caratteri del testo JSON del valore da restituire (predefinito 20000, al massimo 200000); i valori più lunghi vengono troncati.</value></data>
+  <data name="Document_id_of_an_26351ce0" xml:space="preserve"><value>Id di un documento JSON indicizzato (documentId nei risultati di ricerca).</value></data>
+  <data name="Empty_without_a_selected_4a31e435" xml:space="preserve"><value>Vuoto senza un contributo selezionato e con licenza. Un contributo che rifiuta (nessuna licenza), non riesce o è troppo lento viene omesso.</value></data>
+  <data name="Files_a_run_skipped_61be68eb" xml:space="preserve"><value>I file che un'esecuzione ha ignorato o indicizzato con un limite, per motivo, con la dimensione massima dei file di ogni cartella e il limite che includerebbe un file ignorato.</value></data>
+  <data name="Files_the_project_s_0f04d49b" xml:space="preserve"><value>I file che l'ultima esecuzione completata del progetto ha ignorato o indicizzato con un limite (size, binary, generated, encoding, analyzer, embedding) e la dimensione massima dei file di ogni cartella.</value></data>
+  <data name="JSON_Pointer_RFC_6901_1d4f2841" xml:space="preserve"><value>JSON Pointer (RFC 6901) del valore: /cases/12/result; in una chiave ~1 è una barra e ~0 una tilde. Vuoto per l'intero documento.</value></data>
+  <data name="Maximum_size_of_a_9aad8d7d" xml:space="preserve"><value>Dimensione massima di un file indicizzato da questa cartella, in KB (da 1 KB a 4 GB); 0 (predefinito): il limite del progetto, altrimenti il valore predefinito del server.
+I file più grandi vengono ignorati e riportati (mai in silenzio); i file binari sono esclusi in base al contenuto, non alla dimensione.</value></data>
+  <data name="No_children_b981c215" xml:space="preserve"><value>Nessun figlio</value></data>
+  <data name="One_figure_its_label_aba7535f" xml:space="preserve"><value>Un valore: la sua etichetta, poi il valore in grassetto («RTX 4090 42 %»).</value></data>
+  <data name="Path_of_an_indexed_c76fd8bc" xml:space="preserve"><value>Percorso di un documento JSON indicizzato: source/relative/path oppure relative/path all'interno del progetto.</value></data>
+  <data name="Pointers_of_the_value_da54ba15" xml:space="preserve"><value>Numero di puntatori dei primi membri o elementi del valore da elencare (predefinito 50, al massimo 500).</value></data>
+  <data name="Raise_the_limit_of_583d64e5" xml:space="preserve"><value>Aumentare il limite della cartella docs a 512 MB</value></data>
+  <data name="Read_one_value_of_7b20b061" xml:space="preserve"><value>Leggere un valore di un documento JSON indicizzato tramite JSON Pointer (sola lettura).</value></data>
+  <data name="Read_one_value_of_8813b5a7" xml:space="preserve"><value>Leggere un valore di un documento JSON indicizzato tramite progetto, percorso e JSON Pointer (sola lettura).</value></data>
+  <data name="Set_the_maximum_file_9aa69518" xml:space="preserve"><value>Impostare la dimensione massima dei file di una cartella sorgente (folderId o nome della cartella) o del progetto (nessuno dei due), in KB; null eredita.</value></data>
+  <data name="Set_the_project_s_8d084b51" xml:space="preserve"><value>Impostare il limite del progetto a 1 GB</value></data>
+  <data name="Show_no_GPU_771566c9" xml:space="preserve"><value>Non mostrare nessuna GPU</value></data>
+  <data name="Show_the_default_GPU_54d72e39" xml:space="preserve"><value>Mostrare la GPU predefinita</value></data>
+  <data name="Show_the_field_only_a2eb3515" xml:space="preserve"><value>Mostrare il campo solo mentre il campo di scelta con questa chiave ha il valore ShownWhenValue.</value></data>
+  <data name="Show_two_chosen_GPUs_b812910d" xml:space="preserve"><value>Mostrare due GPU scelte</value></data>
+  <data name="Stable_key_lower_case_ed273cc9" xml:space="preserve"><value>Chiave stabile (lettere minuscole, cifre e '-'; al massimo 40 caratteri).</value></data>
+  <data name="Stable_within_the_provider_8f4a0a8f" xml:space="preserve"><value>Stabile all'interno del provider (lettere minuscole, cifre, '.', '-'; al massimo 80 caratteri), ad esempio la chiave del dispositivo.</value></data>
+  <data name="The_caller_s_settings_ced9e354" xml:space="preserve"><value>Le impostazioni del chiamante per un contributo della barra superiore: il modulo con i suoi campi, le opzioni e i valori attuali.</value></data>
+  <data name="The_current_values_the_badfaed6" xml:space="preserve"><value>I valori attuali (quelli salvati o il valore predefinito del provider).</value></data>
+  <data name="The_docs_folder_uses_4f1525fe" xml:space="preserve"><value>La cartella docs usa di nuovo il limite del progetto</value></data>
+  <data name="The_figures_plugins_add_3545fbb3" xml:space="preserve"><value>I valori che i plugin aggiungono alla barra superiore per il chiamante (punto di estensione top-bar-indicators), con i valori integrati che sostituiscono.</value></data>
+  <data name="The_result_of_the_89dd5fd3" xml:space="preserve"><value>Il risultato del 13° caso</value></data>
+  <data name="The_settings_dialog_of_eef2e9b8" xml:space="preserve"><value>La finestra delle impostazioni di un provider.</value></data>
+  <data name="The_short_label_RTX_50242c26" xml:space="preserve"><value>L'etichetta breve («RTX 4090»; vengono mostrati al massimo 32 caratteri).</value></data>
+  <data name="The_tooltip_and_accessible_b64eaf22" xml:space="preserve"><value>Il tooltip e la descrizione accessibile (memoria in uso, il nome completo; al massimo 400 caratteri).</value></data>
+  <data name="The_value_as_text_937a2748" xml:space="preserve"><value>Il valore come testo («–», «3.2 GB»); null: Percent.</value></data>
+  <data name="The_value_at_the_cbc9bbaf" xml:space="preserve"><value>Il valore al puntatore (ad esempio /cases/12/result; vuoto per l'intero documento) esattamente come indicizzato, con il tipo, l'intervallo di righe, la dimensione, l'hash del valore e i puntatori dei primi membri o elementi, letto dall'indice come flusso: i file JSON di grandi dimensioni non vengono mai caricati per intero. Found è false con un errore quando il puntatore non esiste.</value></data>
+  <data name="TopBarSettingKinds_2de49bc1" xml:space="preserve"><value>Tipi di impostazione (TopBarSettingKinds).</value></data>
+  <data name="What_is_stored_at_cd93b323" xml:space="preserve"><value>Ciò che viene salvato (al massimo 100 caratteri).</value></data>
+  <data name="What_the_user_reads_02b8520b" xml:space="preserve"><value>Ciò che legge l'utente.</value></data>
+  <data name="key_is_plugin_id_5d4b9a9b" xml:space="preserve"><value>key è '&lt;plugin id&gt;/&lt;extension id&gt;' (GET /api/v1/admin/top-bar). 404 quando il contributo non è in uso.</value></data>
+  <data name="null_or_warning_shown_5aaf5b21" xml:space="preserve"><value>null oppure "warning" (mostrato come lo stato di avviso dell'indicatore).</value></data>
 </root>

@@ -46,7 +46,8 @@ chemin sur le serveur, pas sur votre ordinateur). Chaque dossier possède un **n
 | <span class="ci-ui">Mixte</span> | Les deux |
 
 Les types de fichiers peuvent être modifiés pour chaque dossier (<span class="ci-ui">Extensions incluses</span>, <span class="ci-ui">Motifs d'exclusion</span>, <span class="ci-ui">Taille de fichier maximale (Ko)</span>, <span class="ci-ui">Respecter .gitignore</span>) et globalement dans
-Administration → Paramètres. Les fichiers contenant des secrets (`.env`, clés, certificats, fichiers d'identifiants) ne sont jamais indexés.
+Administration → Paramètres. Les fichiers contenant des secrets (`.env`, clés, certificats, fichiers d'identifiants) ne sont jamais indexés. Les fichiers jusqu'à 256 Mo
+sont indexés par défaut (les projets et les dossiers peuvent porter cette limite à 4 Go) ; les fichiers de plus de 16 Mo sont lus sous forme de flux, voir [Fichiers volumineux](../user-guide/large-files.md).
 
 **Mode Git.** La manière dont un dossier qui est un dépôt Git est lu :
 

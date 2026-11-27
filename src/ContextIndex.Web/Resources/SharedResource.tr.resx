@@ -6648,4 +6648,51 @@
   <data name="PoolDeviceRefused" xml:space="preserve"><value>Kullanılmadı: {0}</value></data>
   <data name="PoolDeviceSessions" xml:space="preserve"><value>{0} oturum</value></data>
   <data name="PoolDevices" xml:space="preserve"><value>Embedding cihazları</value></data>
+  <data name="EmbeddingMaxChunksPerFile" xml:space="preserve"><value>Dosya başına embedding sınırı (parça)</value></data>
+  <data name="EmbeddingMaxChunksPerFileHint" xml:space="preserve"><value>Bir dosyanın bu sayıdan sonraki parçaları vektör almaz: anahtar kelime ve hibrit arama metni dosyanın her yerinde yine bulur, anlamsal arama ise dosyanın ilk bölümünü kapsar. Varsayılan 20.000; 0 = sınır yok.</value></data>
+  <data name="FileLimitReason_analyzer" xml:space="preserve"><value>Analizci sınırı</value></data>
+  <data name="FileLimitReason_binary" xml:space="preserve"><value>İkili</value></data>
+  <data name="FileLimitReason_embedding" xml:space="preserve"><value>Embedding sınırı</value></data>
+  <data name="FileLimitReason_encoding" xml:space="preserve"><value>Kodlama</value></data>
+  <data name="FileLimitReason_generated" xml:space="preserve"><value>Üretilmiş</value></data>
+  <data name="FileLimitReason_size" xml:space="preserve"><value>Çok büyük</value></data>
+  <data name="FileLimitReason_streamed" xml:space="preserve"><value>Büyük dosya</value></data>
+  <data name="FileLimitSource_folder" xml:space="preserve"><value>Bu klasör için ayarlandı</value></data>
+  <data name="FileLimitSource_project" xml:space="preserve"><value>Projenin sınırı</value></data>
+  <data name="FileLimitSource_server" xml:space="preserve"><value>Sunucu varsayılanı</value></data>
+  <data name="FileLimitsFiles" xml:space="preserve"><value>Dosyalar</value></data>
+  <data name="FileLimitsFolders" xml:space="preserve"><value>Klasör başına maksimum dosya boyutu</value></data>
+  <data name="FileLimitsHint" xml:space="preserve"><value>Çalışmanın atladığı (boyut, ikili, üretilmiş, kodlama) veya sınırla dizinlediği (analizci, embedding) her dosya ve akış olarak okunan büyük dosyalar. Boyutları nedeniyle atladığı dosyaları dizinlemesi için bir klasörün sınırını yükseltin.</value></data>
+  <data name="FileLimitsNone" xml:space="preserve"><value>Hiçbir dosya atlanmadı veya sınırlanmadı.</value></data>
+  <data name="FileLimitsRaise" xml:space="preserve"><value>Yükselt: {0}</value></data>
+  <data name="FileLimitsRaiseConfirm" xml:space="preserve"><value>'{0}' klasörünün maksimum dosya boyutu {1} değerinden {2} değerine yükseltilsin mi? Sonraki çalışma, eski sınırın atladığı dosyaları dizinler (proje elle dizinlenmiyorsa bir çalışma kuyruğa alınır).</value></data>
+  <data name="FileLimitsRaiseTitle" xml:space="preserve"><value>Bu klasörün sınırını yükselt</value></data>
+  <data name="FileLimitsRaisedText" xml:space="preserve"><value>'{0}' klasörü artık {1} boyutuna kadar dosyaları dizinliyor. Atlanan dosyalar sonraki çalışmada dizinlenir.</value></data>
+  <data name="FileLimitsRaisedTitle" xml:space="preserve"><value>Sınır yükseltildi</value></data>
+  <data name="FileLimitsRaisedToast" xml:space="preserve"><value>'{0}' klasörünün maksimum dosya boyutu yükseltildi.</value></data>
+  <data name="FileLimitsReason" xml:space="preserve"><value>Neden</value></data>
+  <data name="FileLimitsSkippedCount" xml:space="preserve"><value>{0} (en büyüğü {1})</value></data>
+  <data name="FileLimitsSkippedForSize" xml:space="preserve"><value>Boyutları nedeniyle atlananlar</value></data>
+  <data name="FileLimitsTitle" xml:space="preserve"><value>Atlanan ve sınırlanan dosyalar</value></data>
+  <data name="FileLimitsTruncated" xml:space="preserve"><value>İlk {0} dosya listeleniyor.</value></data>
+  <data name="FolderMaxFileSizeInherited" xml:space="preserve"><value>0: projenin veya sunucunun sınırı ({0}).</value></data>
+  <data name="FolderMaxFileSizeInheritedUnknown" xml:space="preserve"><value>0: projenin veya sunucunun sınırı.</value></data>
+  <data name="FolderMaxFileSizeOwn" xml:space="preserve"><value>Bu klasör: {0}. 0, projenin veya sunucunun sınırını kullanır.</value></data>
+  <data name="LargeFilesEstimate" xml:space="preserve"><value>50 MB üzerinde {0} dosya ({1}): yaklaşık {2} parça, bunların {3} tanesi vektörlü. Tam bir çalışma bu dosyalar için yaklaşık {4} sürer, embedding'lerinin oluşturulması ise yaklaşık {5}.</value></data>
+  <data name="LargeFilesEstimateSkipped" xml:space="preserve"><value>Bunların {0} tanesi şu anda boyutları nedeniyle atlanıyor.</value></data>
+  <data name="LargeFilesEstimateTitle" xml:space="preserve"><value>50 MB üzerindeki dosyalar</value></data>
+  <data name="LargeFilesTitle" xml:space="preserve"><value>Büyük dosyalar</value></data>
+  <data name="MaxFileSize" xml:space="preserve"><value>Maksimum dosya boyutu</value></data>
+  <data name="MaxFileSizeHint" xml:space="preserve"><value>{0}. Daha büyük dosyalar atlanır ve çalışma sayfasında listelenir; projeler ve klasörler kendi sınırlarını ayarlayabilir (1 KB ile 4 GB arası).</value></data>
+  <data name="MaxFileSizeProjectHint" xml:space="preserve"><value>Boş: sunucu varsayılanı. Bir klasörün kendi sınırı önceliklidir. 16 MB üzerindeki dosyalar akış olarak okunur, böylece bellek kullanımı sınırlı kalır.</value></data>
+  <data name="MaxFileSizeWarning" xml:space="preserve"><value>50 MB üzerindeki sınırlara izin verilir, ancak çok büyük dosyaların dizinlenmesi daha uzun sürer, daha fazla disk alanı gerektirir (metinlerinin yaklaşık 2,5 katı) ve embedding'i oluşturulacak çok daha fazla parça üretir; dosya başına embedding sınırını aşan parçalar yalnızca anahtar kelimeyle aranabilir kalır.</value></data>
+  <data name="Svc_FolderMaxFileSizeInheritRange" xml:space="preserve"><value>Maksimum dosya boyutu 0 (projenin veya sunucunun sınırı) ya da 1 KB ile 4 GB arasında olmalıdır.</value></data>
+  <data name="Svc_FolderNotFound" xml:space="preserve"><value>'{0}' kaynak klasörü bu projede bulunamadı.</value></data>
+  <data name="Svc_MaxFileSizeRange" xml:space="preserve"><value>Maksimum dosya boyutu 1 KB ile 4 GB arasında olmalıdır.</value></data>
+  <data name="Tool_get_json_value" xml:space="preserve"><value>Dosyanın tamamını okumadan bir JSON belgesinin tek bir değerini JSON Pointer ile okur.</value></data>
+  <data name="TopBarOpenSettings" xml:space="preserve"><value>{0}: neyin gösterileceğini seçmek için tıklayın.</value></data>
+  <data name="TopBarSettingsNoOptions" xml:space="preserve"><value>Şu anda seçilecek bir şey yok.</value></data>
+  <data name="TopBarSettingsSaved" xml:space="preserve"><value>Üst çubuk ayarları kaydedildi.</value></data>
+  <data name="TopBarSettingsTitle" xml:space="preserve"><value>Üst çubuk göstergeleri</value></data>
+  <data name="TopBarSettingsUnavailable" xml:space="preserve"><value>Bu ayarlar şu anda kullanılamıyor: eklenti kullanımda değil, lisanslı değil veya yanıt vermedi. Ayarlarınız korunur.</value></data>
 </root>

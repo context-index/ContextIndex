@@ -1256,4 +1256,52 @@ sunucuda günlüğe kaydedilir ve genel bir **500** ile yanıtlanır.</value></d
   <data name="nvidia_amd_intel_apple_1f635f9a" xml:space="preserve"><value>nvidia, amd, intel, apple, qualcomm (boş: herhangi bir üretici).</value></data>
   <data name="windows_linux_macos_d0db69ee" xml:space="preserve"><value>windows, linux veya macos.</value></data>
   <data name="x64_arm64_a22f9b32" xml:space="preserve"><value>x64, arm64.</value></data>
+  <data name="1_KB_to_4_cb7fc210" xml:space="preserve"><value>1 KB ile 4 GB (4194304 KB) arası. Kendi sınırı olmayan bir klasör projenin sınırını, sınırı olmayan bir proje sunucu varsayılanını kullanır (Yönetim &gt; Ayarlar, değiştirilmedikçe 256 MB). Daha büyük dosyalar atlanır ve çalışmanın tanılamasında bildirilir; değişiklik, eski sınırın atladığı dosyaları dizinleyen bir çalışmayı kuyruğa alır. 50 MB üzerindeki sınırlara izin verilir: dizinleme süresi, disk alanı ve embedding maliyeti boyutla birlikte artar.</value></data>
+  <data name="20000_characters_39c0536e" xml:space="preserve"><value>20000 karakter</value></data>
+  <data name="2000_characters_caeb5bd2" xml:space="preserve"><value>2000 karakter</value></data>
+  <data name="50_children_3f8940aa" xml:space="preserve"><value>50 alt öğe</value></data>
+  <data name="A_percentage_the_host_8d7b5775" xml:space="preserve"><value>Ana bilgisayarın CPU değeri gibi biçimlendirdiği bir yüzde (Value null olduğunda kullanılır).</value></data>
+  <data name="A_second_line_optional_bb91b19a" xml:space="preserve"><value>İkinci bir satır (isteğe bağlı).</value></data>
+  <data name="A_settings_field_a0024743" xml:space="preserve"><value>Bir ayar alanı.</value></data>
+  <data name="A_top_level_member_c08fe7b7" xml:space="preserve"><value>Üst düzey bir üye</value></data>
+  <data name="An_option_of_a_de4999ab" xml:space="preserve"><value>Bir alanın seçeneği.</value></data>
+  <data name="Change_the_caller_s_5e7181ff" xml:space="preserve"><value>Çağıranın bir üst çubuk katkısı için ayarlarını değiştir (yalnızca formunun sunduğu değerler; belirtilmeyen alanlar değerlerini korur).</value></data>
+  <data name="Characters_of_the_value_123e400a" xml:space="preserve"><value>Değerin JSON metninden döndürülecek en fazla karakter sayısı (varsayılan 20000, en fazla 200000); daha uzun değerler kısaltılır.</value></data>
+  <data name="Document_id_of_an_26351ce0" xml:space="preserve"><value>Dizinlenmiş bir JSON belgesinin belge kimliği (arama sonuçlarındaki documentId).</value></data>
+  <data name="Empty_without_a_selected_4a31e435" xml:space="preserve"><value>Seçilmiş, lisanslı bir katkı yoksa boştur. Reddeden (lisans yok), başarısız olan veya çok yavaş kalan bir katkı dışarıda bırakılır.</value></data>
+  <data name="Files_a_run_skipped_61be68eb" xml:space="preserve"><value>Bir çalışmanın atladığı veya sınırla dizinlediği dosyalar; nedene göre, her klasörün maksimum dosya boyutu ve atlanan bir dosyayı kapsayacak sınırla birlikte.</value></data>
+  <data name="Files_the_project_s_0f04d49b" xml:space="preserve"><value>Projenin son tamamlanan çalışmasının atladığı veya sınırla dizinlediği dosyalar (boyut, ikili, üretilmiş, kodlama, analizci, embedding) ve her klasörün maksimum dosya boyutu.</value></data>
+  <data name="JSON_Pointer_RFC_6901_1d4f2841" xml:space="preserve"><value>Değerin JSON Pointer'ı (RFC 6901): /cases/12/result; bir anahtarda ~1 eğik çizgi, ~0 ise yaklaşık işaretidir. Belgenin tamamı için boş.</value></data>
+  <data name="Maximum_size_of_a_9aad8d7d" xml:space="preserve"><value>Bu klasörün dizinlediği bir dosyanın maksimum boyutu, KB cinsinden (1 KB ile 4 GB arası); 0 (varsayılan): projenin sınırı, yoksa sunucu varsayılanı.
+Daha büyük dosyalar atlanır ve bildirilir (asla sessizce değil); ikili dosyalar boyutlarına göre değil içeriklerine göre hariç tutulur.</value></data>
+  <data name="No_children_b981c215" xml:space="preserve"><value>Alt öğe yok</value></data>
+  <data name="One_figure_its_label_aba7535f" xml:space="preserve"><value>Tek bir gösterge: önce etiketi, ardından kalın yazılmış değeri ("RTX 4090 42 %").</value></data>
+  <data name="Path_of_an_indexed_c76fd8bc" xml:space="preserve"><value>Dizinlenmiş bir JSON belgesinin yolu: proje içinde source/relative/path veya relative/path.</value></data>
+  <data name="Pointers_of_the_value_da54ba15" xml:space="preserve"><value>Değerin listelenecek ilk üyelerinin veya öğelerinin işaretçileri (varsayılan 50, en fazla 500).</value></data>
+  <data name="Raise_the_limit_of_583d64e5" xml:space="preserve"><value>docs klasörünün sınırını 512 MB'a yükselt</value></data>
+  <data name="Read_one_value_of_7b20b061" xml:space="preserve"><value>Dizinlenmiş bir JSON belgesinin tek bir değerini JSON Pointer ile oku (salt okunur).</value></data>
+  <data name="Read_one_value_of_8813b5a7" xml:space="preserve"><value>Dizinlenmiş bir JSON belgesinin tek bir değerini proje, yol ve JSON Pointer ile oku (salt okunur).</value></data>
+  <data name="Set_the_maximum_file_9aa69518" xml:space="preserve"><value>Bir kaynak klasörün (folderId veya klasör adı) ya da projenin (ikisi de verilmezse) maksimum dosya boyutunu KB cinsinden ayarla; null devralır.</value></data>
+  <data name="Set_the_project_s_8d084b51" xml:space="preserve"><value>Projenin sınırını 1 GB olarak ayarla</value></data>
+  <data name="Show_no_GPU_771566c9" xml:space="preserve"><value>Hiçbir GPU gösterme</value></data>
+  <data name="Show_the_default_GPU_54d72e39" xml:space="preserve"><value>Varsayılan GPU'yu göster</value></data>
+  <data name="Show_the_field_only_a2eb3515" xml:space="preserve"><value>Alanı yalnızca bu anahtara sahip seçim alanının değeri ShownWhenValue iken göster.</value></data>
+  <data name="Show_two_chosen_GPUs_b812910d" xml:space="preserve"><value>Seçilen iki GPU'yu göster</value></data>
+  <data name="Stable_key_lower_case_ed273cc9" xml:space="preserve"><value>Kalıcı anahtar (küçük harfler, rakamlar ve '-'; en fazla 40 karakter).</value></data>
+  <data name="Stable_within_the_provider_8f4a0a8f" xml:space="preserve"><value>Sağlayıcı içinde kalıcı (küçük harfler, rakamlar, '.', '-'; en fazla 80 karakter), örneğin cihaz anahtarı.</value></data>
+  <data name="The_caller_s_settings_ced9e354" xml:space="preserve"><value>Çağıranın bir üst çubuk katkısı için ayarları: alanları, seçenekleri ve geçerli değerleriyle form.</value></data>
+  <data name="The_current_values_the_badfaed6" xml:space="preserve"><value>Geçerli değerler (saklananlar ya da sağlayıcının varsayılanı).</value></data>
+  <data name="The_docs_folder_uses_4f1525fe" xml:space="preserve"><value>docs klasörü yeniden projenin sınırını kullanır</value></data>
+  <data name="The_figures_plugins_add_3545fbb3" xml:space="preserve"><value>Eklentilerin çağıran için üst çubuğa eklediği göstergeler (top-bar-indicators genişletme noktası), yerini aldıkları yerleşik göstergelerle birlikte.</value></data>
+  <data name="The_result_of_the_89dd5fd3" xml:space="preserve"><value>13. vakanın sonucu</value></data>
+  <data name="The_settings_dialog_of_eef2e9b8" xml:space="preserve"><value>Bir sağlayıcının ayarlar iletişim kutusu.</value></data>
+  <data name="The_short_label_RTX_50242c26" xml:space="preserve"><value>Kısa etiket ("RTX 4090"; en fazla 32 karakter gösterilir).</value></data>
+  <data name="The_tooltip_and_accessible_b64eaf22" xml:space="preserve"><value>Araç ipucu ve erişilebilir açıklama (kullanılan bellek, tam ad; en fazla 400 karakter).</value></data>
+  <data name="The_value_as_text_937a2748" xml:space="preserve"><value>Metin olarak değer ("–", "3.2 GB"); null: Percent.</value></data>
+  <data name="The_value_at_the_cbc9bbaf" xml:space="preserve"><value>İşaretçideki değer (örneğin /cases/12/result; belgenin tamamı için boş), dizinlendiği haliyle; türü, satır aralığı, boyutu, değer özeti ve ilk üyelerinin veya öğelerinin işaretçileriyle birlikte dizinden akış olarak okunur: büyük JSON dosyaları asla tek seferde yüklenmez. İşaretçi yoksa Found false olur ve bir hata döner.</value></data>
+  <data name="TopBarSettingKinds_2de49bc1" xml:space="preserve"><value>TopBarSettingKinds türleri.</value></data>
+  <data name="What_is_stored_at_cd93b323" xml:space="preserve"><value>Saklanan değer (en fazla 100 karakter).</value></data>
+  <data name="What_the_user_reads_02b8520b" xml:space="preserve"><value>Kullanıcının okuduğu metin.</value></data>
+  <data name="key_is_plugin_id_5d4b9a9b" xml:space="preserve"><value>key, '&lt;plugin id&gt;/&lt;extension id&gt;' biçimindedir (GET /api/v1/admin/top-bar). Katkı kullanımda değilse 404.</value></data>
+  <data name="null_or_warning_shown_5aaf5b21" xml:space="preserve"><value>null veya "warning" (göstergenin uyarı durumu gibi gösterilir).</value></data>
 </root>
