@@ -1015,6 +1015,21 @@ Un riferimento: un'entità (per chiave) o un documento (per id o percorso), faco
 | `mermaid` | stringa, ammette null | no |  |
 | `disclaimer` | stringa | no |  |
 
+### `IndexDeviceProgress` {#schema-indexdeviceprogress}
+
+| Proprietà | Tipo | Obbligatorio | Descrizione |
+|---|---|---|---|
+| `id` | stringa | sì |  |
+| `label` | stringa | sì |  |
+| `kind` | stringa | sì |  |
+| `state` | stringa | sì |  |
+| `done` | intero (int64) | sì |  |
+| `perSecond` | numero (double), ammette null | sì |  |
+| `utilization` | numero (double), ammette null | sì |  |
+| `sessions` | intero (int32) | sì |  |
+| `note` | stringa, ammette null | no |  |
+| `share` | numero (double) | no |  |
+
 ### `IndexProgress` {#schema-indexprogress}
 
 | Proprietà | Tipo | Obbligatorio | Descrizione |
@@ -1123,6 +1138,7 @@ Un riferimento: un'entità (per chiave) o un documento (per id o percorso), faco
 | `queueDepth` | intero (int32) | no | Predefinito: `0`. |
 | `unit` | stringa | no | Predefinito: `items`. |
 | `workers` | array di [`IndexWorkerProgress`](#schema-indexworkerprogress) | no |  |
+| `devices` | array di [`IndexDeviceProgress`](#schema-indexdeviceprogress) | no |  |
 | `note` | stringa, ammette null | no |  |
 | `queuedItems` | intero (int64) | no |  |
 | `queueDevice` | stringa, ammette null | no |  |

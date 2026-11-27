@@ -202,28 +202,40 @@ public sealed class ModelLoadProgressTests
         Assert.False(new ScaledLoadProgress(tracker, 0.45, 0.25).Report(0.5));
     }
 
+    /// <remarks>
+    /// The load's time is a fake clock that the native thread advances by 1 ms per tick (10 s of loading in 10,000 ticks), so the count is
+    /// exact however loaded the machine is. It used to run on the wall clock for 800 ms measured from before the native thread started: under
+    /// load the thread started after the window had closed ("only 0 ticks"), and the publications were counted on the thread pool after a fixed
+    /// 300 ms wait.
+    /// </remarks>
     [Fact]
     public async Task Thousands_of_native_ticks_are_published_at_most_about_eight_times_a_second()
     {
-        var published = 0;
-        var tracker = new ModelLoadTracker(ModelInstances.Default, TimeProvider.System, null, CancellationToken.None, () => Interlocked.Increment(ref published));
+        var clock = new TokenClock();
+        var delivered = 0;
+        var tracker = new ModelLoadTracker(ModelInstances.Default, clock, null, CancellationToken.None, () => Interlocked.Increment(ref delivered));
         tracker.Phase(ModelLoadPhases.Reading);
-        var watch = Stopwatch.StartNew();
-        var ticks = 0;
+        Assert.Equal(1, tracker.Published);
+        const int ticks = 10_000;
+        var step = TimeSpan.FromMilliseconds(1);
+        // llama.cpp's callback: synchronous, on its own thread.
         await Task.Factory.StartNew(() =>
         {
-            while (watch.Elapsed < TimeSpan.FromMilliseconds(800))
+            for (var i = 1; i <= ticks; i++)
             {
-                tracker.Report(Math.Min(1, watch.Elapsed.TotalMilliseconds / 800));
-                ticks++;
+                clock.Advance(step);
+                Assert.True(tracker.Report(i / (double)ticks));
             }
         }, CancellationToken.None, TaskCreationOptions.LongRunning, TaskScheduler.Default);
-        var elapsed = watch.Elapsed;
-        await Task.Delay(300);
-        Assert.True(ticks > 1000, $"only {ticks} ticks");
         Assert.Equal(ticks, tracker.Ticks);
-        // One for the phase, then at most one per interval.
-        Assert.InRange(Volatile.Read(ref published), 2, 2 + (int)Math.Ceiling(elapsed / ModelLoadTracker.PublishInterval));
+        // One for the phase, the first tick at once, then one per interval while the ticks keep coming (and never more).
+        var loading = step * ticks;
+        Assert.InRange(tracker.Published, 1 + (int)Math.Floor(loading / ModelLoadTracker.PublishInterval), 2 + (int)Math.Ceiling(loading / ModelLoadTracker.PublishInterval));
+        // Every publication reaches the listener (on the thread pool, whenever it runs them), none twice.
+        await UntilAsync(() => Volatile.Read(ref delivered) >= tracker.Published, "every publication is delivered");
+        Assert.Equal(tracker.Published, Volatile.Read(ref delivered));
+        // The snapshot shows the native progress, not an estimate.
+        Assert.Equal((ModelLoadPhases.Reading, 95, false), (tracker.Snapshot().Phase, tracker.Snapshot().Percent, tracker.Snapshot().Estimated));
     }
 
     // ---- The shared runtime ----

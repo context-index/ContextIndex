@@ -1160,6 +1160,21 @@ Os objetos JSON dos pedidos e das respostas desta página. Os nomes das propried
 | `uuid` | cadeia de caracteres, anulável | não |  |
 | `pciAddress` | cadeia de caracteres, anulável | não |  |
 
+### `IndexDeviceProgress` {#schema-indexdeviceprogress}
+
+| Propriedade | Tipo | Obrigatório | Descrição |
+|---|---|---|---|
+| `id` | cadeia de caracteres | sim |  |
+| `label` | cadeia de caracteres | sim |  |
+| `kind` | cadeia de caracteres | sim |  |
+| `state` | cadeia de caracteres | sim |  |
+| `done` | inteiro (int64) | sim |  |
+| `perSecond` | número (double), anulável | sim |  |
+| `utilization` | número (double), anulável | sim |  |
+| `sessions` | inteiro (int32) | sim |  |
+| `note` | cadeia de caracteres, anulável | não |  |
+| `share` | número (double) | não |  |
+
 ### `IndexHealth` {#schema-indexhealth}
 
 | Propriedade | Tipo | Obrigatório | Descrição |
@@ -1243,6 +1258,7 @@ Os objetos JSON dos pedidos e das respostas desta página. Os nomes das propried
 | `queueDepth` | inteiro (int32) | não | Predefinição: `0`. |
 | `unit` | cadeia de caracteres | não | Predefinição: `items`. |
 | `workers` | array de [`IndexWorkerProgress`](#schema-indexworkerprogress) | não |  |
+| `devices` | array de [`IndexDeviceProgress`](#schema-indexdeviceprogress) | não |  |
 | `note` | cadeia de caracteres, anulável | não |  |
 | `queuedItems` | inteiro (int64) | não |  |
 | `queueDevice` | cadeia de caracteres, anulável | não |  |

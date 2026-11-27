@@ -448,6 +448,21 @@ Typ: einer der Werte `Auto`, `WorkingTree`, `Ref`, `RemoteMirror`, `None`.
 | `commit` | Zeichenfolge, null zulässig | ja |  |
 | `isMain` | boolesch | ja |  |
 
+### `IndexDeviceProgress` {#schema-indexdeviceprogress}
+
+| Eigenschaft | Typ | Erforderlich | Beschreibung |
+|---|---|---|---|
+| `id` | Zeichenfolge | ja |  |
+| `label` | Zeichenfolge | ja |  |
+| `kind` | Zeichenfolge | ja |  |
+| `state` | Zeichenfolge | ja |  |
+| `done` | Ganzzahl (int64) | ja |  |
+| `perSecond` | Zahl (double), null zulässig | ja |  |
+| `utilization` | Zahl (double), null zulässig | ja |  |
+| `sessions` | Ganzzahl (int32) | ja |  |
+| `note` | Zeichenfolge, null zulässig | nein |  |
+| `share` | Zahl (double) | nein |  |
+
 ### `IndexRequest` {#schema-indexrequest}
 
 | Eigenschaft | Typ | Erforderlich | Beschreibung |
@@ -521,6 +536,7 @@ Typ: einer der Werte `Auto`, `WorkingTree`, `Ref`, `RemoteMirror`, `None`.
 | `queueDepth` | Ganzzahl (int32) | nein | Standard: `0`. |
 | `unit` | Zeichenfolge | nein | Standard: `items`. |
 | `workers` | Array von [`IndexWorkerProgress`](#schema-indexworkerprogress) | nein |  |
+| `devices` | Array von [`IndexDeviceProgress`](#schema-indexdeviceprogress) | nein |  |
 | `note` | Zeichenfolge, null zulässig | nein |  |
 | `queuedItems` | Ganzzahl (int64) | nein |  |
 | `queueDevice` | Zeichenfolge, null zulässig | nein |  |

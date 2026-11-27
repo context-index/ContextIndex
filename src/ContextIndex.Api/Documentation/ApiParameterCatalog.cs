@@ -68,6 +68,11 @@ public static partial class ApiParameterCatalog
         },
         new()
         {
+            Name = "profileId", Routes = ["api/v1/admin/embedding-device-pool"], Description = "The local embedding profile whose model the devices are listed for (default: the default local profile).",
+            MaxLength = 100, Examples = [new("default", "The default profile", "default")],
+        },
+        new()
+        {
             Name = "q", Routes = ["api/v1/monitoring/indexing/runs/{runId}/log*"], Description = "Only entries whose message or path contains this text (case-insensitive).",
             MaxLength = 200, Examples = [new("timeout", "Entries mentioning a timeout", "timeout"), new("file", "Entries of one file", "Orders.cs")],
         },

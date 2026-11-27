@@ -424,6 +424,21 @@ curl -X POST \
 | `numbering` | συμβολοσειρά, με δυνατότητα null | ναι |  |
 | `message` | συμβολοσειρά | ναι |  |
 
+### `IndexDeviceProgress` {#schema-indexdeviceprogress}
+
+| Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
+|---|---|---|---|
+| `id` | συμβολοσειρά | ναι |  |
+| `label` | συμβολοσειρά | ναι |  |
+| `kind` | συμβολοσειρά | ναι |  |
+| `state` | συμβολοσειρά | ναι |  |
+| `done` | ακέραιος (int64) | ναι |  |
+| `perSecond` | αριθμός (double), με δυνατότητα null | ναι |  |
+| `utilization` | αριθμός (double), με δυνατότητα null | ναι |  |
+| `sessions` | ακέραιος (int32) | ναι |  |
+| `note` | συμβολοσειρά, με δυνατότητα null | όχι |  |
+| `share` | αριθμός (double) | όχι |  |
+
 ### `IndexLogEntry` {#schema-indexlogentry}
 
 | Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
@@ -572,6 +587,7 @@ curl -X POST \
 | `queueDepth` | ακέραιος (int32) | όχι | Προεπιλογή: `0`. |
 | `unit` | συμβολοσειρά | όχι | Προεπιλογή: `items`. |
 | `workers` | πίνακας από [`IndexWorkerProgress`](#schema-indexworkerprogress) | όχι |  |
+| `devices` | πίνακας από [`IndexDeviceProgress`](#schema-indexdeviceprogress) | όχι |  |
 | `note` | συμβολοσειρά, με δυνατότητα null | όχι |  |
 | `queuedItems` | ακέραιος (int64) | όχι |  |
 | `queueDevice` | συμβολοσειρά, με δυνατότητα null | όχι |  |

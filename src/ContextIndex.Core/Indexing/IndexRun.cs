@@ -379,6 +379,12 @@ public sealed record IndexStageProgress(string Stage, string State, long Done, l
     /// </summary>
     public IReadOnlyList<IndexWorkerProgress> Workers { get; init; } = [];
 
+    /// <summary>
+    /// The devices of the embedding stage's device pool (several devices at once: the CPU, GPUs, NPUs), each with its throughput and busy share;
+    /// empty without a device pool. Like <see cref="Workers"/> not stored with the run.
+    /// </summary>
+    public IReadOnlyList<IndexDeviceProgress> Devices { get; init; } = [];
+
     /// <summary>Why the stage is in its state (for example what a paused embedding stage waits for); null for none.</summary>
     public string? Note { get; init; }
 
@@ -495,6 +501,19 @@ public static class IndexStageSteps
 /// <param name="PerSecond">This worker's items per second over the recent window.</param>
 /// <param name="Current">What it works on now (a file path, "192 texts"); null when idle.</param>
 /// <param name="Device">For embedding workers: the device kind and name.</param>
+/// <summary>One device of the embedding stage's device pool (<see cref="IndexStageProgress.Devices"/>).</summary>
+/// <param name="Kind">cpu, gpu or npu.</param>
+/// <param name="State">active, failed, refused or paused (<c>EmbeddingPoolDeviceStates</c>).</param>
+/// <param name="PerSecond">Texts per second over the last half minute (null: not measured yet).</param>
+/// <param name="Utilization">Share of the last half minute the device had a batch to compute (0-1; null: not measured yet).</param>
+/// <param name="Note">Why the device was refused or failed.</param>
+public sealed record IndexDeviceProgress(string Id, string Label, string Kind, string State, long Done, double? PerSecond, double? Utilization, int Sessions,
+    string? Note = null)
+{
+    /// <summary>The device's share of the texts the pool computed so far (0-1).</summary>
+    public double Share { get; init; }
+}
+
 public sealed record IndexWorkerProgress(string Id, string Label, string State, long Done, double? PerSecond, string? Current = null, string? Device = null);
 
 /// <summary>

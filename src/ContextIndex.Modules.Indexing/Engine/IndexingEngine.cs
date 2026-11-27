@@ -93,3 +93,51 @@ public static class PluginCall
         }
     }
 }
+
+/// <summary>
+/// The device pool settings the embedding stage reads (Infrastructure stores them; tests and tools without a store use all suitable devices):
+/// the administrators' device selection and the throughput measured per device in earlier pool stages.
+/// </summary>
+public interface IEmbeddingDevicePoolSettings
+{
+    /// <summary>The administrators' device selection and the throughput measured per model and device in earlier pool stages.</summary>
+    ValueTask<EmbeddingDevicePoolPreferences> GetAsync(CancellationToken cancellationToken);
+
+    /// <summary>Records the devices' outcome of a pool stage (texts, busy time, throughput, failures).</summary>
+    void Record(string model, IReadOnlyList<EmbeddingPoolDeviceOutcome> outcomes)
+    {
+    }
+}
+
+/// <param name="SelectedDevices">The selected device ids (null: all suitable devices).</param>
+/// <param name="Measured">Texts per second by (lower-case model id, device id) from the last pool stage that used the device.</param>
+public sealed record EmbeddingDevicePoolPreferences(IReadOnlyList<string>? SelectedDevices, IReadOnlyDictionary<(string Model, string DeviceId), double> Measured)
+{
+    public static EmbeddingDevicePoolPreferences AllDevices { get; } = new(null, new Dictionary<(string, string), double>());
+
+    public double? MeasuredOf(string model, string deviceId) => Measured.TryGetValue((model.ToLowerInvariant(), deviceId), out var rate) ? rate : null;
+}
+
+/// <summary>What one device of a device pool did in an embedding stage.</summary>
+/// <param name="State"><see cref="EmbeddingPoolDeviceStates"/>.</param>
+/// <param name="TextsPerSecond">Texts per second while the device had work (texts / busy time; null: too little work to tell).</param>
+/// <param name="Reason">Why the device was refused or failed (English).</param>
+public sealed record EmbeddingPoolDeviceOutcome(string DeviceId, string Name, string Kind, string State, long Texts, double BusySeconds, double? TextsPerSecond,
+    string? Reason = null)
+{
+    /// <summary>The device's share of the stage's texts (0-1).</summary>
+    public double Share { get; init; }
+}
+
+/// <summary>States of a device in a device pool.</summary>
+public static class EmbeddingPoolDeviceStates
+{
+    /// <summary>The device takes work.</summary>
+    public const string Active = "active";
+    /// <summary>The device failed while it worked; its batches went to the others.</summary>
+    public const string Failed = "failed";
+    /// <summary>The device was left out (the scheduler's plan, or the consistency check).</summary>
+    public const string Refused = "refused";
+    /// <summary>The device's vector space is paused (the provider waits for its device); its batches went to the others.</summary>
+    public const string Paused = "paused";
+}
