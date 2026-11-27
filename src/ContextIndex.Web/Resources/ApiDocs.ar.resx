@@ -1320,4 +1320,29 @@
   <data name="The_original_file_of_36816867" xml:space="preserve"><value>الملف الأصلي لمرفق (للتنزيل، أو للعرض المضمَّن في حالة الصور وملفات PDF).</value></data>
   <data name="The_token_of_POST_6c80d4a2" xml:space="preserve"><value>رمز POST /api/v1/documents/{id}/download-link. يُعاد 403 إذا كان الرمز غير صالح أو منتهي الصلاحية أو فقد مستخدمه صلاحية الوصول، و404 إذا فُهرس الملف مجددًا بمحتوى آخر (اطلب رابطًا جديدًا).</value></data>
   <data name="The_token_of_a_5acc96f4" xml:space="preserve"><value>رمز رابط التنزيل (POST /api/v1/documents/{id}/download-link): موقَّع ومرتبط بمستخدمه وبالإصدار المفهرس، وصالح لدقائق.</value></data>
+  <data name="A_refused_or_expired_6e4a06ad" xml:space="preserve"><value>ينهي الرمزُ المرفوض أو المنتهية صلاحيته عمليةَ الربط (400 مع السبب).</value></data>
+  <data name="Activate_a_chosen_seat_000fa91e" xml:space="preserve"><value>فعِّل مقعدًا مختارًا عبر POST /api/v1/admin/plugins/licenses/{pluginId}/seats/activate-online مع رقم المقعد.</value></data>
+  <data name="Activate_seats_for_this_8a642566" xml:space="preserve"><value>تفعيل المقاعد لهذا الحساب</value></data>
+  <data name="After_this_time_the_e09ba91f" xml:space="preserve"><value>بعد هذا الوقت يجب تكرار التأكيد (سنويًا).</value></data>
+  <data name="Check_once_whether_the_61e14a9e" xml:space="preserve"><value>التحقق مرة واحدة مما إذا كان الربط قد اعتُمد (مع مراعاة الفاصل الزمني الذي تحدده السحابة)؛ وعند اعتماده يُخزَّن رمز المثيل مشفَّرًا.</value></data>
+  <data name="Fetch_the_licences_of_b4c9b675" xml:space="preserve"><value>جلب تراخيص الحساب المرتبط، وتثبيت الجديد والمجدَّد منها، وتفعيل مقاعدها عبر الإنترنت.</value></data>
+  <data name="Fetch_the_signed_cloud_4de9d6b4" xml:space="preserve"><value>جلب كتالوج السحابة الموقَّع لهذا الإصدار من ContextIndex والتحقق منه بمفتاح الترخيص الخاص بالسحابة (دون تثبيت أي شيء).</value></data>
+  <data name="Non_commercial_use_confirmed_28e3679e" xml:space="preserve"><value>تأكيد الاستخدام غير التجاري وفق الشروط المعروضة</value></data>
+  <data name="Not_linked_the_administrator_fb86c6b2" xml:space="preserve"><value>عند عدم الربط: البريد الإلكتروني للمسؤول</value></data>
+  <data name="Request_the_free_Personal_9baeb60e" xml:space="preserve"><value>طلب ترخيص Personal المجاني لمكوّن إضافي (للاستخدام غير التجاري فقط؛ دون الحاجة إلى حساب) وتفعيل مقعده عبر الإنترنت.</value></data>
+  <data name="Set_the_licence_e_a19fb5d7" xml:space="preserve"><value>تعيين البريد الإلكتروني للترخيص: حساب هذا التثبيت الذي تُفعَّل له المقاعد (إن تُرك فارغًا: المسؤول الذي ينفّذ الإجراء).</value></data>
+  <data name="Start_a_trial_of_fef67d21" xml:space="preserve"><value>بدء فترة تجريبية لمكوّن إضافي (تحدد السحابة مدتها) وتفعيل مقعده؛ لا تُرسَل إلا قيم تجزئة الأجهزة، ولا تُرسَل قيم الأجهزة نفسها أبدًا.</value></data>
+  <data name="Start_linking_this_installation_22fc5e62" xml:space="preserve"><value>بدء ربط هذا التثبيت بحساب في ContextIndex Cloud (تدفق الجهاز): يعيد الرمز الذي يجب اعتماده في المتصفح.</value></data>
+  <data name="The_ContextIndex_Cloud_connection_a249a1d5" xml:space="preserve"><value>الاتصال بخدمة ContextIndex Cloud: مفاتيح الإطلاق، والربط بحساب، والبريد الإلكتروني للترخيص، والتراخيص المجانية.</value></data>
+  <data name="The_acting_administrator_ce3d495f" xml:space="preserve"><value>المسؤول الذي ينفّذ الإجراء</value></data>
+  <data name="The_cloud_store_the_b9e5b6ca" xml:space="preserve"><value>متجر السحابة: الكتالوج الموثَّق لهذا الإصدار تحديدًا من ContextIndex، مع ما هو مثبَّت ومرخَّص هنا.</value></data>
+  <data name="The_current_licence_terms_567c425a" xml:space="preserve"><value>شروط الترخيص الحالية (الإصدار والرابط)، وتُعرض مع تأكيد الاستخدام غير التجاري لترخيص Personal المجاني.</value></data>
+  <data name="The_non_commercial_confirmation_d74a1979" xml:space="preserve"><value>تأكيد الاستخدام غير التجاري لترخيص Personal المجاني.</value></data>
+  <data name="The_seats_of_the_89305245" xml:space="preserve"><value>مقاعد ترخيص السحابة المثبَّت لمكوّن إضافي (شاغرة، ومشغولة، وهذا التثبيت): أداة اختيار المقعد عند التفعيل.</value></data>
+  <data name="The_version_of_the_792bc049" xml:space="preserve"><value>إصدار شروط الترخيص المعروضة مع التأكيد.</value></data>
+  <data name="This_installation_is_linked_7e3b47bd" xml:space="preserve"><value>هذا التثبيت مرتبط بحساب</value></data>
+  <data name="Unlink_this_installation_from_b4573002" xml:space="preserve"><value>إلغاء ربط هذا التثبيت بحساب ContextIndex Cloud (أو إلغاء ربط قيد التنفيذ)؛ ويُحتفظ بالتراخيص المثبَّتة.</value></data>
+  <data name="When_the_user_confirmed_857db6b4" xml:space="preserve"><value>وقت تأكيد المستخدم للاستخدام غير التجاري.</value></data>
+  <data name="With_refresh_true_the_69eec55e" xml:space="preserve"><value>مع refresh=true تُجلب حالة السحابة أولًا (مفتاح الإطلاق البعيد الخاص بها). وما دام ContextIndex:Commerce:Enabled متوقفًا، لا يُعاد إلا enabled=false ولا يُرسَل أي طلب.</value></data>
+  <data name="nonCommercial_must_be_true_14df36f7" xml:space="preserve"><value>يجب أن تكون قيمة nonCommercial هي true، وأن تكون termsVersion إصدار شروط الترخيص التي عُرضت. يتجدد الترخيص تلقائيًا كل 30 يومًا ما دام هذا الخادم متصلًا بالإنترنت؛ ودون اتصال يتوقف المكوّن الإضافي عن العمل الجديد عند انتهاء صلاحية الترخيص، وتبقى بياناته.</value></data>
 </root>
