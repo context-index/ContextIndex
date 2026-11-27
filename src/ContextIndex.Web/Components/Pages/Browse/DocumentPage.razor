@@ -52,8 +52,9 @@ else
                                 data-ui-id="documents.id.attachment.download-link" data-testid="attachment-issue-link">@L["AttachmentIssueLink"]</Button>
                         @if (link is { } issued)
                         {
-                            <CopyButton Text="@(issued.AbsoluteUrl ?? Navigation.ToAbsoluteUri(issued.Url).ToString())" Label="@L["AttachmentCopyLink"]"
-                                        data-ui-id="documents.id.attachment.download-link.copy" />
+                            <span data-ui-id="documents.id.attachment.download-link.copy" data-testid="attachment-copy-link">
+                                <CopyButton Text="@(issued.AbsoluteUrl ?? Navigation.ToAbsoluteUri(issued.Url).ToString())" Label="@L["AttachmentCopyLink"]" />
+                            </span>
                             <span class="ci-help ci-m0" data-testid="attachment-link-expiry">@L["AttachmentLinkExpires", Ui.Date(issued.ExpiresAt)]</span>
                         }
                     </div>
