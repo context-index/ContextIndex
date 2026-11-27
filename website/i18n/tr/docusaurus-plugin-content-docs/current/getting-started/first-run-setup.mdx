@@ -83,7 +83,7 @@ Bu seçim bir veritabanı taşıma yöntemi değildir. Yönetim veritabanını d
 2. <span class="ci-ui">Bunun yerine PostgreSQL kullan</span>, PostgreSQL formunu açar. Yalnızca bu derleme
    PostgreSQL sağlayıcısını içeriyorsa gösterilir.
 
-SQLite ile 1. adımda yapılacak bir şey yoktur: [yönetici adımıyla](#step-2--administrator) devam edin.
+SQLite ile veritabanı için yapılacak bir şey yoktur: [yönetici adımıyla](#step-1--administrator) devam edin.
 
 :::note[SQLite kullan (varsayılan)]
 
@@ -242,7 +242,7 @@ Tüm denetimler geçtiğinde <span class="ci-ui">Test et ve PostgreSQL kullan</s
 4. yeniden başlatmanın ardından geçişler, yönetim veritabanını (5. alanda adlandırılan) ve tablolarını oluşturur; bağlantı
    **Yönetim → Veritabanı bağlantıları** altında kaydedilir, böylece sunucu bilgilerini yeniden girmeden proje veritabanları oluşturulabilir.
 
-Ardından kurulum sayfası, mevcut veritabanı PostgreSQL olacak şekilde yeniden açılır: [yönetici adımıyla](#step-2--administrator) devam edin.
+Ardından kurulum sayfası, mevcut veritabanı PostgreSQL olacak şekilde yeniden açılır: [yönetici adımıyla](#step-1--administrator) devam edin.
 
 :::note[Sayfa devam etmezse]
 
@@ -270,7 +270,7 @@ durumda adım salt okunurdur:
 Başka bir veritabanı kullanmak için yapılandırmayı değiştirin ve ContextIndex'i yeniden başlatın. Bu, Docker Compose ve
 veritabanının dağıtımın bir parçası olduğu yönetilen dağıtımlar için olağan kurulumdur.
 
-## Adım 2 · Yönetici {#step-2--administrator}
+## Adım 1 · Yönetici {#step-1--administrator}
 
 <Screenshot
   name="setup/administrator"
@@ -297,7 +297,8 @@ Formun iki bölümü daha yukarıdaki görselde işaretlenmemiştir:
 - <span class="ci-ui">Kurulum token'ı</span> (zorunlu): <span class="ci-ui">Sunucunun konsolundaki veya günlüğündeki kurulum token'ı (yukarıdaki
   “Kurulum token'ı” bölümüne bakın).</span> Biçim: `XXXXX-XXXXX-XXXXX-XXXXX`.
 - <span class="ci-ui">Anonim kullanım istatistikleri</span>: <span class="ci-ui">Anonim kullanım istatistiklerini paylaş</span> ve
-  <span class="ci-ui">Özellik kullanımını dahil et</span>, ikisi de önceden seçilidir (<span class="ci-ui">Önerilen</span>); bir açıklama ve
+  <span class="ci-ui">Özellik kullanımını dahil et</span>, ikisi de önceden seçilidir (<span class="ci-ui">Önerilir. Bunu istediğiniz zaman Yönetim → Kullanım istatistikleri altında değiştirebilirsiniz.</span>
+  ve <span class="ci-ui">Önerilir. Hangi sayfaların ve özelliklerin kullanıldığını sayar; tıklama ve içerik yok. Yalnızca kullanım istatistikleri paylaşılıyorsa geçerlidir.</span>); bir açıklama ve
   gönderilecek gerçek raporu (<span class="ci-ui">Sonraki rapor
   (önizleme)</span>, `/account/setup/usage-statistics`) yeni bir sekmede açan <span class="ci-ui">Sonraki raporun önizlemesi</span> bulunur. Her ikisi de daha sonra Yönetim → Kullanım istatistikleri altında değiştirilebilir
   ([Anonim kullanım istatistikleri](../administration/usage-statistics)).

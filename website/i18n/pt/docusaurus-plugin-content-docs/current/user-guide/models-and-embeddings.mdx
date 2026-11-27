@@ -79,11 +79,15 @@ esta máquina, calculada a partir de uma CPU de referência; a velocidade real d
   ]}
 />
 
+Num relance, um cartão mostra o nome e os distintivos, a descrição, o estado e os botões, uma linha em tempo real dos perfis que utilizam o
+modelo ([mais abaixo](#live-usage)), onde pode ser executado nesta máquina ([mais abaixo](#catalog-compatibility)) e a velocidade prevista
+mais alta. O resto está em <span class="ci-ui">Detalhes</span> (a imagem mostra-o aberto):
+
 1. O nome, com a precisão e o tamanho do vetor.
 2. Distintivos: <span class="ci-ui">Modelo predefinido</span> (o perfil predefinido utiliza-o) ou <span class="ci-ui">Em utilização</span> (outro perfil
    utiliza-o), a recomendação (<span class="ci-ui">Mais rápido</span>, <span class="ci-ui">Melhor qualidade, também para código</span>,
    <span class="ci-ui">Alta qualidade, grande</span>) e <span class="ci-ui">É necessário aceitar a licença</span>.
-3. A recomendação: para que serve melhor o modelo, por comparação com o predefinido.
+3. A recomendação (em <span class="ci-ui">Detalhes</span>): para que serve melhor o modelo, por comparação com o predefinido.
 4. Os dados: <span class="ci-ui">… dimensões · até … tokens · … · …</span> (idiomas e variante), <span class="ci-ui">tamanhos de vetor
    menores: …</span> para os modelos treinados para esses tamanhos, depois <span class="ci-ui">transferência … · em disco …</span>, a licença e o
    repositório de origem.
@@ -340,13 +344,14 @@ Os embeddings em GPU utilizam um fornecedor de execução do ONNX Runtime que n�
 
 | Sistema | Embeddings em GPU |
 |---|---|
-| Windows 11 | DirectML (os arquivos da versão para Windows), em qualquer GPU DirectX 12, com o DirectML do Windows. |
+| Windows 11 | DirectML (os arquivos da versão para Windows e as compilações a partir do código-fonte no Windows), em qualquer GPU DirectX 12, com o DirectML do Windows. |
 | Windows 10 (e versões do Windows 11 com um DirectML anterior a 1.14.0) | DirectML após instalar o pacote redistribuível do DirectML da Microsoft a partir deste separador ([abaixo](#directml-on-windows-10)); até lá, a CPU. |
 | macOS em Apple Silicon | CoreML (<span class="ci-ui">GPU Apple / Neural Engine</span>), apenas quando um administrador o escolhe. **Ainda não verificado em hardware real**: <span class="ci-ui">O CoreML ainda não foi verificado em hardware real: se o carregamento ou o embedding falhar, o modelo é executado no CPU.</span> |
 | Linux, Mac com Intel, o contentor | Apenas a CPU. Uma GPU precisaria de CUDA, que requer instalações adicionais e não está incluído. |
 
-Uma compilação a partir do código-fonte sem DirectML apresenta <span class="ci-msg">Esta compilação calcula os embeddings apenas no CPU: o seu ONNX Runtime não inclui DirectML.</span>
-e desativa as opções de GPU. O modelo int8 predefinido é rápido na CPU em todas as plataformas, pelo que uma máquina sem uma GPU utilizável perde
+Uma compilação para Windows sem DirectML (`-p:ContextIndexDirectML=false`) apresenta <span class="ci-msg">Esta compilação calcula os embeddings apenas no CPU: o seu ONNX Runtime não inclui DirectML.</span>
+e desativa as opções de GPU; as GPU da máquina continuam a ser listadas, cada uma com o motivo por que não é utilizada para os
+embeddings. O modelo int8 predefinido é rápido na CPU em todas as plataformas, pelo que uma máquina sem uma GPU utilizável perde
 pouco ao utilizá-lo.
 
 :::
@@ -368,7 +373,8 @@ pouco ao utilizá-lo.
 2. <span class="ci-ui">Predefinição para todos os modelos</span>: <span class="ci-ui">Automático</span>, <span class="ci-ui">CPU</span> ou uma GPU.
    As opções que não podem ser utilizadas aqui ficam desativadas e indicam o motivo.
 3. <span class="ci-ui">Perfis de embedding</span>: por perfil, o respetivo hardware (ou a predefinição), onde está
-   <span class="ci-ui">Previsto</span> executar o modelo e onde está <span class="ci-ui">Em execução</span>; <span class="ci-ui">Carregar agora</span>.
+   <span class="ci-ui">Previsto</span> executar o modelo e onde está <span class="ci-ui">Em execução</span> (etiquetas cujo (i) indica o motivo); o menu "⋯"
+   contém <span class="ci-ui">Carregar agora</span> e <span class="ci-ui">Descarregar da memória</span>.
 4. <span class="ci-ui">Utilização em tempo real</span>: todas as indexações em curso e, por perfil, o que está a fazer e em que dispositivo
    ([abaixo](#live-usage)). A imagem foi captada durante a indexação de um projeto.
 5. <span class="ci-ui">Velocidade de indexação</span>: a velocidade prevista de cada perfil (medida ou estimada) e o hardware que seria
@@ -384,17 +390,21 @@ O que o separador contém, de cima para baixo:
 - <span class="ci-ui">Predefinição para todos os modelos</span>: <span class="ci-ui">Automático</span>, <span class="ci-ui">CPU</span> ou uma GPU.
   <span class="ci-ui">O modo automático usa o melhor dispositivo: uma GPU dedicada para cada modelo que funciona bem nela (modelos fp32, fp16 e de 4 bits) e o CPU para os modelos int8 e quando não é possível usar nenhuma GPU. Um perfil cujos vetores foram criados noutro dispositivo mantém esse dispositivo. Com uma GPU como predefinição, os modelos que não a podem usar são executados no CPU.</span> Automático nunca escolhe uma GPU integrada: nas medições, é várias vezes mais lenta
   do que a CPU. Pode ser escolhida explicitamente.
+- <span class="ci-ui">Descarregar quando inativo</span>: <span class="ci-ui">Descarregar após</span> quantos minutos sem utilização um modelo
+  local carregado é descarregado ([mais abaixo](#idle-unload)).
 - <span class="ci-ui">Perfis de embedding</span>: cada perfil local segue a predefinição ou tem uma escolha própria. As colunas
   <span class="ci-ui">Previsto</span> (onde o modelo será executado, com o motivo quando não for numa GPU) e <span class="ci-ui">Em execução</span>
-  (onde o modelo carregado é executado). <span class="ci-ui">Carregar agora</span> carrega-o. Os perfis de servidores de embedding indicam
+  (onde o modelo carregado é executado), como etiquetas cujo (i) indica o motivo. O menu "⋯" da linha: <span class="ci-ui">Carregar agora</span>
+  carrega-o; <span class="ci-ui">Descarregar da memória</span> liberta a sua memória (as chamadas em curso terminam primeiro; a utilização
+  seguinte volta a carregá-lo; auditado como `embedding-profile.model-unloaded`, também `POST /api/v1/admin/embedding-hardware/profiles/{id}/unload`).
+  Enquanto um modelo carrega, <span class="ci-ui">Em execução</span> indica <span class="ci-ui">A carregar…</span> com <span class="ci-ui">Cancelar o
+  carregamento</span>: as chamadas que o aguardam param de imediato e as sessões já criadas são libertadas assim que o ONNX Runtime tiver
+  criado a atual (auditado como `embedding-profile.model-load-cancelled`, também `POST /api/v1/admin/embedding-hardware/profiles/{id}/cancel-load`);
+  a utilização seguinte volta a carregá-lo. Um modelo carregado que não é utilizado é descarregado automaticamente após o seu tempo de
+  inatividade ([mais abaixo](#idle-unload)): <span class="ci-ui">Em execução</span> indica então porque não está carregado, por exemplo
+  <span class="ci-ui">Descarregado após 15 min de inatividade</span>, e um modelo carregado e sem utilização mostra
+  <span class="ci-ui">Descarrega dentro de … se continuar inativo (após … min)</span>. Os perfis de servidores de embedding indicam
   <span class="ci-ui">É executado no seu servidor (…); o seu hardware é escolhido aí.</span>
-- <span class="ci-ui">Descarregar quando inativo</span>: após quantos minutos sem utilização um modelo local carregado é
-  descarregado ([mais abaixo](#idle-unload)). No menu "⋯" de uma linha de perfil, <span class="ci-ui">Descarregar da memória</span>
-  liberta a memória de imediato (as chamadas em curso terminam primeiro; a utilização seguinte volta a carregá-lo; auditado como
-  `embedding-profile.model-unloaded`, também `POST /api/v1/admin/embedding-hardware/profiles/{id}/unload`). Enquanto um modelo carrega, <span class="ci-ui">Em execução</span> indica <span class="ci-ui">A carregar…</span> com <span class="ci-ui">Cancelar o carregamento</span>: as chamadas que o aguardam param de imediato e as sessões já criadas são libertadas assim que o ONNX Runtime tiver criado a atual (auditado como `embedding-profile.model-load-cancelled`, também `POST /api/v1/admin/embedding-hardware/profiles/{id}/cancel-load`); a utilização seguinte volta a carregá-lo. Quando um modelo não está
-  carregado, <span class="ci-ui">Em execução</span> indica porquê, por exemplo <span class="ci-ui">Descarregado após 15 min de
-  inatividade</span>; um modelo carregado e sem utilização mostra <span class="ci-ui">Descarrega dentro de … se continuar inativo (após …
-  min)</span>.
 - <span class="ci-ui">Velocidade de indexação</span> ([abaixo](#expected-indexing-speed)) e <span class="ci-ui">Utilização em tempo real</span>
   ([abaixo](#live-usage)).
 
@@ -417,8 +427,8 @@ GPU integrada nem o dispositivo CoreML; ambos podem ser escolhidos explicitament
 **As alterações aplicam-se sem reinício.** <span class="ci-ui">Guardado. O modelo carregado muda na próxima utilização; uma indexação em curso continua
 no novo hardware.</span> As chamadas em curso terminam no hardware anterior. Se um modelo não conseguir utilizar a GPU que lhe foi atribuída (a GPU
 não está presente, tem memória insuficiente, o carregamento falha ou a própria GPU falha), é executado na CPU, o separador mostra o motivo e a GPU deixa de ser utilizada para
-esse modelo até a escolha de hardware mudar. O modelo fp16 produz os mesmos vetores na GPU e na CPU, pelo que a passagem para a CPU nunca mistura
-espaços vetoriais. Todas as alterações são auditadas (`embedding-hardware.default-changed`, `embedding-hardware.profile-changed`,
+esse modelo até a escolha de hardware mudar. Uma alternativa nunca mistura vetores de dispositivos que diferem: consulte a
+[coerência dos vetores](#vector-consistency). Todas as alterações são auditadas (`embedding-hardware.default-changed`, `embedding-hardware.profile-changed`,
 `embedding-hardware.fell-back`).
 
 ### Coerência dos vetores, variantes para GPU e sessões de GPU {#vector-consistency}
@@ -553,10 +563,12 @@ passos existem na HTTP API (`/api/v1/admin/embedding-hardware/directml/...`).
 
 ### Antes da transferência: compatibilidade no cartão do catálogo {#catalog-compatibility}
 
-Antes da transferência, cada cartão do catálogo indica onde o modelo poderia ser executado nesta máquina: <span class="ci-ui">Nesta máquina</span>,
-<span class="ci-ui">CPU: cerca de … de memória</span>, cada GPU com a memória de GPU necessária (ou o motivo pelo qual não pode ser utilizada) e
-<span class="ci-ui">Com a predefinição atual é executado em ….</span> O cartão também mostra a
-[velocidade de indexação prevista](#expected-indexing-speed) do modelo.
+Antes da transferência, cada cartão do catálogo indica onde o modelo poderia ser executado nesta máquina: <span class="ci-ui">Nesta máquina</span>
+e uma etiqueta por dispositivo: ✓ onde é executado (com a memória de que necessita aí), ⚠ onde é executado mas costuma ser mais lento, ✗ onde
+não pode ser executado aqui. O (i) de uma etiqueta explica-o (<span class="ci-ui">CPU: cerca de … de memória</span>, a memória de GPU, o aviso ou
+o motivo), e <span class="ci-ui">Com a predefinição: …</span> fecha a linha. Por baixo, uma linha com o dispositivo mais rápido
+(<span class="ci-ui">O mais rápido aqui: …</span>, a sua velocidade, o tempo para um projeto típico e a confiança);
+<span class="ci-ui">Mostrar todos os dispositivos</span> abre a [velocidade de indexação prevista](#expected-indexing-speed) de cada dispositivo.
 
 <Screenshot
   name="embeddings/catalog-compatibility"
@@ -570,11 +582,10 @@ Antes da transferência, cada cartão do catálogo indica onde o modelo poderia 
   ]}
 />
 
-1. A CPU: o modelo é executado aí, com a memória necessária e o número de threads.
-2. A GPU, quando suportada, com a memória de GPU necessária, ou o motivo pelo qual o modelo não pode ser executado aí nesta máquina.
-3. <span class="ci-ui">Com a predefinição atual é executado em ….</span>
-4. A <span class="ci-ui">Velocidade de indexação prevista</span> no dispositivo <span class="ci-ui">O mais rápido</span> e o tempo para um projeto
-   típico.
+1. A CPU: o modelo é executado aí, com a memória necessária.
+2. Cada GPU: a memória de GPU necessária ou (✗) o motivo pelo qual o modelo não pode ser executado aí nesta máquina; o motivo está no (i) da etiqueta.
+3. <span class="ci-ui">Com a predefinição: …</span>
+4. <span class="ci-ui">O mais rápido aqui: …</span>: a velocidade no dispositivo mais rápido e o tempo para um projeto típico.
 5. A confiança nos valores: <span class="ci-ui">Medida aqui</span>, <span class="ci-ui">Estimada</span> ou
    <span class="ci-ui">Estimativa aproximada</span> ([abaixo](#expected-indexing-speed)).
 
@@ -625,15 +636,21 @@ Os mesmos valores: `GET /api/v1/admin/embedding-speed` e `GET /api/v1/admin/embe
 
 ## Utilização em tempo real {#live-usage}
 
-Os cartões dos modelos mostram o que um modelo faz **neste momento**: a secção <span class="ci-ui">Utilização em direto</span> do separador Hardware (um cartão por
-perfil de embedding e <span class="ci-ui">Toda a indexação em curso</span>), cada cartão do catálogo de um modelo utilizado por um perfil, os
-cartões <span class="ci-ui">Modelos carregados</span> de [Modelos de IA locais](./local-ai-models#loaded-models) e
-<span class="ci-ui">Toda a indexação em curso</span> na página [Tarefas de indexação](./indexing-jobs).
+O que um modelo faz **neste momento** é mostrado na secção <span class="ci-ui">Utilização em direto</span> do separador Hardware, em cada
+cartão do catálogo de um modelo utilizado por um perfil (uma linha: o que faz, onde é executado, <span class="ci-ui">Detalhes no separador Hardware</span>
+e Descarregar da memória no seu menu "⋯" enquanto está carregado), nos cartões <span class="ci-ui">Modelos carregados</span> de
+[Modelos de IA locais](./local-ai-models#loaded-models) e como <span class="ci-ui">Toda a indexação em curso</span> na página
+[Tarefas de indexação](./indexing-jobs).
 
 Quando um modelo local não está carregado, a sua linha indica porquê: <span class="ci-ui">Descarregado após 15 min de
 inatividade</span>, <span class="ci-ui">Descarregado para libertar a GPU para …</span> ou <span class="ci-ui">Descarregado por …</span>. Um
 modelo que deixou a sua GPU aos modelos de chat indica <span class="ci-ui">No CPU: os modelos de chat precisam da GPU</span>
 ([GPU partilhadas com os modelos de chat](#idle-unload)).
+
+Enquanto tudo está inativo, a secção é uma linha de resumo fechada (<span class="ci-ui">Inativos: … · Nenhuma
+indexação de momento</span>) e cada perfil, uma linha (<span class="ci-ui">Inativo</span>, onde é executado, <span class="ci-ui">modelo ≈ … (estimativa)</span>
+ou <span class="ci-ui">não carregado</span>). Quando um perfil começa a trabalhar, a secção abre-se sozinha e esse perfil mostra o bloco completo
+descrito abaixo.
 
 <Screenshot
   name="embeddings/live-usage"
@@ -795,7 +812,7 @@ modelos do catálogo: os ficheiros de meia precisão destinam-se à GPU.
 
 <Screenshot
   name="embeddings/hf-installed"
-  alt="Um modelo de embedding instalado a partir do Hugging Face com os seus dados, Utilizar este modelo, Eliminar modelo e o botão de pesquisa"
+  alt="Um modelo de embedding instalado a partir do Hugging Face com os seus dados, Utilizar este modelo, Eliminar ficheiros e o botão de pesquisa"
   marks={[
     {n: 1, region: 'model'},
     {n: 2, region: 'facts'},
@@ -808,7 +825,7 @@ modelos do catálogo: os ficheiros de meia precisão destinam-se à GPU.
 1. O nome do modelo instalado.
 2. Os seus dados: dimensões, número máximo de tokens de entrada, pooling, tamanho e origem.
 3. <span class="ci-ui">Utilizar este modelo</span> abre o editor de perfis.
-4. <span class="ci-ui">Eliminar modelo</span>.
+4. <span class="ci-ui">Eliminar ficheiros</span>.
 5. <span class="ci-ui">Encontrar um modelo no Hugging Face</span> para outro modelo.
 
 A HTTP API oferece as mesmas funcionalidades aos administradores (`/api/v1/admin/models/huggingface/...`, consulte a

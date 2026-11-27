@@ -80,11 +80,15 @@ diesen Rechner, abgeleitet von einer Referenz-CPU; die tatsächliche Geschwindig
   ]}
 />
 
+Auf einen Blick zeigt eine Karte den Namen und die Kennzeichnungen, die Beschreibung, den Zustand und die Schaltflächen, eine Live-Zeile der
+Profile, die das Modell verwenden ([unten](#live-usage)), wo es auf diesem Rechner laufen kann ([unten](#catalog-compatibility)) und die
+schnellste erwartete Geschwindigkeit. Der Rest steht hinter <span class="ci-ui">Details</span> (das Bild zeigt sie geöffnet):
+
 1. Der Name mit Präzision und Vektorgrösse.
 2. Kennzeichnungen: <span class="ci-ui">Standardmodell</span> (das Standardprofil verwendet es) oder <span class="ci-ui">In Verwendung</span> (ein anderes Profil
    verwendet es), die Empfehlung (<span class="ci-ui">Schnellstes</span>, <span class="ci-ui">Beste Qualität, auch für Code</span>,
    <span class="ci-ui">Hohe Qualität, gross</span>) und <span class="ci-ui">Lizenzzustimmung erforderlich</span>.
-3. Die Empfehlung: wofür sich das Modell im Vergleich zum Standard eignet.
+3. Die Empfehlung (in <span class="ci-ui">Details</span>): wofür sich das Modell im Vergleich zum Standard eignet.
 4. Die Fakten: <span class="ci-ui">… Dimensionen · bis … Tokens · … · …</span> (Sprachen und Variante), <span class="ci-ui">kleinere
    Vektorgrössen: …</span> bei Modellen, die dafür trainiert wurden, dann <span class="ci-ui">Download … · auf dem Datenträger …</span>, die Lizenz und das
    Quell-Repository.
@@ -340,13 +344,14 @@ GPU-Embeddings verwenden einen Ausführungsanbieter von ONNX Runtime, der keine 
 
 | System | GPU-Embeddings |
 |---|---|
-| Windows 11 | DirectML (die Windows-Release-Archive), auf jeder DirectX 12-GPU, mit dem DirectML von Windows. |
+| Windows 11 | DirectML (die Windows-Release-Archive und Builds aus dem Quellcode unter Windows), auf jeder DirectX 12-GPU, mit dem DirectML von Windows. |
 | Windows 10 (und Windows 11-Versionen mit einem DirectML älter als 1.14.0) | DirectML nach der Installation des DirectML-Redistributables von Microsoft über diesen Tab ([unten](#directml-on-windows-10)); bis dahin die CPU. |
 | macOS auf Apple Silicon | CoreML (<span class="ci-ui">Apple-GPU / Neural Engine</span>), nur wenn ein Administrator es auswählt. **Noch nicht auf echter Hardware geprüft**: <span class="ci-ui">CoreML ist noch nicht auf echter Hardware geprüft: Scheitert das Laden oder das Embedding, läuft das Modell auf der CPU.</span> |
 | Linux, Intel-Macs, der Container | Nur die CPU. Eine GPU würde CUDA benötigen, das zusätzliche Installationen erfordert und nicht enthalten ist. |
 
-Ein Build aus dem Quellcode ohne DirectML zeigt <span class="ci-msg">Dieser Build rechnet Embeddings nur auf der CPU: Sein ONNX Runtime enthält kein DirectML.</span>
-an und deaktiviert die GPU-Optionen. Das int8-Standardmodell ist auf jeder Plattform auf der CPU schnell, sodass ein Rechner ohne nutzbare GPU
+Ein Windows-Build ohne DirectML (`-p:ContextIndexDirectML=false`) zeigt <span class="ci-msg">Dieser Build rechnet Embeddings nur auf der CPU: Sein ONNX Runtime enthält kein DirectML.</span>
+an und deaktiviert die GPU-Optionen; die GPUs des Rechners werden trotzdem aufgeführt, jede mit dem Grund, warum sie nicht für Embeddings
+verwendet wird. Das int8-Standardmodell ist auf jeder Plattform auf der CPU schnell, sodass ein Rechner ohne nutzbare GPU
 damit nur wenig Leistung einbüsst.
 
 :::
@@ -368,7 +373,8 @@ damit nur wenig Leistung einbüsst.
 2. <span class="ci-ui">Standard für alle Modelle</span>: <span class="ci-ui">Automatisch</span>, <span class="ci-ui">CPU</span> oder eine GPU.
    Optionen, die hier nicht verwendet werden können, sind deaktiviert und zeigen den Grund an.
 3. <span class="ci-ui">Embedding-Profile</span>: pro Profil seine Hardware (oder der Standard), wo sein Modell
-   <span class="ci-ui">Geplant</span> ist und wo es <span class="ci-ui">Läuft jetzt</span>; <span class="ci-ui">Jetzt laden</span>.
+   <span class="ci-ui">Geplant</span> ist und wo es <span class="ci-ui">Läuft jetzt</span> (Chips; den Grund nennt ihr (i)); das „⋯“-Menü
+   enthält <span class="ci-ui">Jetzt laden</span> und <span class="ci-ui">Entladen</span>.
 4. <span class="ci-ui">Live-Auslastung</span>: alle laufenden Indizierungen und pro Profil die aktuelle Tätigkeit und das verwendete Gerät
    ([unten](#live-usage)). Das Bild wurde während der Indizierung eines Projekts aufgenommen.
 5. <span class="ci-ui">Indexierungsgeschwindigkeit</span>: die erwartete Geschwindigkeit jedes Profils (gemessen oder geschätzt) und welche Hardware
@@ -384,16 +390,17 @@ Der Inhalt des Tabs von oben nach unten:
 - <span class="ci-ui">Standard für alle Modelle</span>: <span class="ci-ui">Automatisch</span>, <span class="ci-ui">CPU</span> oder eine GPU.
   <span class="ci-ui">Automatisch nutzt das beste Gerät: eine dedizierte GPU für jedes Modell, das dort gut läuft (fp32-, fp16- und 4-Bit-Modelle), und die CPU für int8-Modelle und wenn keine GPU nutzbar ist. Ein Profil, dessen Vektoren auf einem anderen Gerät erzeugt wurden, behält dieses Gerät. Mit einer GPU als Standard laufen Modelle, die sie nicht nutzen können, auf der CPU.</span> Automatisch wählt nie eine integrierte GPU: Messungen zeigen, dass diese um ein Mehrfaches langsamer ist
   als die CPU. Du kannst sie ausdrücklich auswählen.
+- <span class="ci-ui">Bei Leerlauf entladen</span>: <span class="ci-ui">Entladen nach</span> wie vielen Minuten ohne Nutzung ein geladenes
+  lokales Modell entladen wird ([unten](#idle-unload)).
 - <span class="ci-ui">Embedding-Profile</span>: jedes lokale Profil folgt dem Standard oder hat eine eigene Auswahl. Die Spalten
   <span class="ci-ui">Geplant</span> (wo sein Modell laufen wird, mit dem Grund, falls es nicht auf einer GPU läuft) und <span class="ci-ui">Läuft jetzt</span>
-  (wo das geladene Modell läuft). <span class="ci-ui">Jetzt laden</span> lädt es. Profile von Embedding-Servern zeigen
+  (wo das geladene Modell läuft), als Chips, deren (i) den Grund nennt. Das „⋯“-Menü der Zeile: <span class="ci-ui">Jetzt laden</span> lädt
+  es; <span class="ci-ui">Entladen</span> gibt seinen Speicher frei (laufende Aufrufe werden zuerst beendet; der nächste Einsatz lädt es
+  wieder; protokolliert als `embedding-profile.model-unloaded`, auch `POST /api/v1/admin/embedding-hardware/profiles/{id}/unload`). Während ein Modell geladen wird, zeigt <span class="ci-ui">Läuft jetzt</span> <span class="ci-ui">Wird geladen…</span> mit <span class="ci-ui">Laden abbrechen</span>: Die Aufrufe, die darauf warten, enden sofort, und die erstellten Sessions werden freigegeben, sobald ONNX Runtime die aktuelle erstellt hat (protokolliert als `embedding-profile.model-load-cancelled`, auch `POST /api/v1/admin/embedding-hardware/profiles/{id}/cancel-load`); der nächste Einsatz lädt es wieder. Ein geladenes Modell, das nicht verwendet wird,
+  wird nach seiner Leerlaufzeit automatisch entladen ([unten](#idle-unload)): <span class="ci-ui">Läuft jetzt</span> sagt dann, warum es
+  nicht geladen ist, zum Beispiel <span class="ci-ui">Nach 15 Min. Leerlauf entladen</span>, und ein geladenes, unbenutztes Modell zeigt
+  <span class="ci-ui">Wird in … entladen, wenn untätig (nach … Min.)</span>. Profile von Embedding-Servern zeigen
   <span class="ci-ui">Läuft auf seinem Server (…); seine Hardware wird dort gewählt.</span>
-- <span class="ci-ui">Bei Leerlauf entladen</span>: nach wie vielen Minuten ohne Nutzung ein geladenes lokales Modell entladen wird
-  ([unten](#idle-unload)). Im "⋯"-Menü einer Profilzeile gibt <span class="ci-ui">Entladen</span> den Speicher sofort frei (laufende
-  Aufrufe werden zuerst beendet; der nächste Einsatz lädt es wieder; protokolliert als `embedding-profile.model-unloaded`, auch
-  `POST /api/v1/admin/embedding-hardware/profiles/{id}/unload`). Während ein Modell geladen wird, zeigt <span class="ci-ui">Läuft jetzt</span> <span class="ci-ui">Wird geladen…</span> mit <span class="ci-ui">Laden abbrechen</span>: Die Aufrufe, die darauf warten, enden sofort, und die erstellten Sessions werden freigegeben, sobald ONNX Runtime die aktuelle erstellt hat (protokolliert als `embedding-profile.model-load-cancelled`, auch `POST /api/v1/admin/embedding-hardware/profiles/{id}/cancel-load`); der nächste Einsatz lädt es wieder. Ist ein Modell nicht geladen, sagt <span class="ci-ui">Läuft jetzt</span>
-  warum, zum Beispiel <span class="ci-ui">Nach 15 Min. Leerlauf entladen</span>; ein geladenes, unbenutztes Modell zeigt
-  <span class="ci-ui">Wird in … entladen, wenn untätig (nach … Min.)</span>.
 - <span class="ci-ui">Indexierungsgeschwindigkeit</span> ([unten](#expected-indexing-speed)) und <span class="ci-ui">Live-Auslastung</span>
   ([unten](#live-usage)).
 
@@ -416,8 +423,8 @@ integrierte GPU oder das CoreML-Gerät; du kannst beide ausdrücklich auswählen
 **Änderungen gelten ohne Neustart.** <span class="ci-ui">Gespeichert. Das geladene Modell wechselt bei seiner nächsten Verwendung; ein laufender Indexlauf geht
 auf der neuen Hardware weiter.</span> Laufende Aufrufe werden auf der alten Hardware abgeschlossen. Wenn ein Modell die zugewiesene GPU nicht verwenden kann (die GPU
 fehlt, hat zu wenig Speicher, das Laden oder die GPU selbst schlägt fehl), läuft es auf der CPU. Der Tab zeigt den Grund an, und die GPU wird für
-dieses Modell erst wieder verwendet, wenn sich seine Hardwareauswahl ändert. Das fp16-Modell liefert auf der GPU und der CPU dieselben Vektoren, sodass ein Rückfall auf die CPU niemals
-Vektorräume vermischt. Jede Änderung wird im Audit-Protokoll erfasst (`embedding-hardware.default-changed`, `embedding-hardware.profile-changed`,
+dieses Modell erst wieder verwendet, wenn sich seine Hardwareauswahl ändert. Ein Rückfall vermischt nie Vektoren von Geräten, die sich unterscheiden: siehe
+[Vektorkonsistenz](#vector-consistency). Jede Änderung wird im Audit-Protokoll erfasst (`embedding-hardware.default-changed`, `embedding-hardware.profile-changed`,
 `embedding-hardware.fell-back`).
 
 ### Konsistenz der Vektoren, GPU-Varianten und GPU-Sitzungen {#vector-consistency}
@@ -553,10 +560,12 @@ Schritte gibt es in der HTTP-API (`/api/v1/admin/embedding-hardware/directml/...
 
 ### Vor dem Download: Kompatibilität auf der Katalogkarte {#catalog-compatibility}
 
-Jede Katalogkarte zeigt vor dem Download, wo das Modell auf diesem Rechner laufen könnte: <span class="ci-ui">Auf diesem Rechner</span>,
-<span class="ci-ui">CPU: etwa … Arbeitsspeicher</span>, jede GPU mit dem benötigten GPU-Speicher (oder dem Grund, warum es dort nicht laufen kann) und
-<span class="ci-ui">Mit dem aktuellen Standard läuft es auf ….</span> Die Karte zeigt auch die
-[erwartete Indizierungsgeschwindigkeit](#expected-indexing-speed) des Modells.
+Jede Katalogkarte zeigt vor dem Download, wo das Modell auf diesem Rechner laufen könnte: <span class="ci-ui">Auf diesem Rechner</span> und
+ein Chip pro Gerät, ✓ wo es läuft (mit dem Speicher, den es dort braucht), ⚠ wo es läuft, aber meist langsamer ist, ✗ wo es hier nicht laufen
+kann. Das (i) eines Chips erklärt ihn (<span class="ci-ui">CPU: etwa … Arbeitsspeicher</span>, den GPU-Speicher, die Warnung oder den Grund),
+und <span class="ci-ui">Mit der Vorgabe: …</span> schliesst die Zeile ab. Darunter steht eine Zeile mit dem schnellsten Gerät
+(<span class="ci-ui">Hier am schnellsten: …</span>, seine Geschwindigkeit, die Zeit für ein typisches Projekt und die Verlässlichkeit);
+<span class="ci-ui">Alle Geräte zeigen</span> öffnet die [erwartete Indizierungsgeschwindigkeit](#expected-indexing-speed) jedes Geräts.
 
 <Screenshot
   name="embeddings/catalog-compatibility"
@@ -570,15 +579,15 @@ Jede Katalogkarte zeigt vor dem Download, wo das Modell auf diesem Rechner laufe
   ]}
 />
 
-1. Die CPU: Das Modell läuft dort, mit dem benötigten Arbeitsspeicher und der Anzahl der Threads.
-2. Die GPU, sofern unterstützt, mit dem benötigten GPU-Speicher oder dem Grund, warum es auf diesem Rechner dort nicht laufen kann.
-3. <span class="ci-ui">Mit dem aktuellen Standard läuft es auf ….</span>
-4. Die <span class="ci-ui">Erwartete Indexierungsgeschwindigkeit</span> auf dem Gerät mit der Kennzeichnung <span class="ci-ui">Am schnellsten</span> und die Zeit für ein typisches
-   Projekt.
+1. Die CPU: Das Modell läuft dort, mit dem benötigten Arbeitsspeicher.
+2. Jede GPU: der benötigte GPU-Speicher oder (✗) der Grund, warum es auf diesem Rechner dort nicht laufen kann; der Grund steht hinter dem
+   (i) des Chips.
+3. <span class="ci-ui">Mit der Vorgabe: …</span>
+4. <span class="ci-ui">Hier am schnellsten: …</span>: die Geschwindigkeit auf dem schnellsten Gerät und die Zeit für ein typisches Projekt.
 5. Die Verlässlichkeit der Zahlen: <span class="ci-ui">Hier gemessen</span>, <span class="ci-ui">Geschätzt</span> oder
    <span class="ci-ui">Grobe Schätzung</span> ([unten](#expected-indexing-speed)).
 
-Gemessen auf einem Laptop (Ryzen AI 9 HX 370, RTX 5080 Laptop GPU, Radeon 890M; 774 Passagen mit 1,000 Zeichen; andere Programme
+Gemessen auf einem Laptop (Ryzen AI 9 HX 370, RTX 5080 Laptop GPU, Radeon 890M; 774 Passagen mit 1000 Zeichen; andere Programme
 liefen ebenfalls, rechne daher mit ±20 % zwischen den Läufen):
 
 | Modell | CPU | RTX 5080 (DirectML) | Radeon 890M (DirectML) |
@@ -625,15 +634,21 @@ Dieselben Zahlen: `GET /api/v1/admin/embedding-speed` und `GET /api/v1/admin/emb
 
 ## Live-Nutzung {#live-usage}
 
-Die Modellkarten zeigen, was ein Modell **gerade jetzt** tut: der Abschnitt <span class="ci-ui">Live-Nutzung</span> des Hardware-Tabs (eine Karte pro
-Embedding-Profil und <span class="ci-ui">Gesamte laufende Indizierung</span>), jede Katalogkarte eines Modells, das ein Profil verwendet, die
-Karten <span class="ci-ui">Geladene Modelle</span> unter [Lokale KI-Modelle](./local-ai-models#loaded-models) und
-<span class="ci-ui">Gesamte laufende Indizierung</span> auf der Seite [Indizierungsjobs](./indexing-jobs).
+Was ein Modell **gerade jetzt** tut, zeigen der Abschnitt <span class="ci-ui">Live-Nutzung</span> des Hardware-Tabs, jede Katalogkarte eines
+Modells, das ein Profil verwendet (eine Zeile: was es tut, wo es läuft, <span class="ci-ui">Details im Tab Hardware</span> und, solange es
+geladen ist, Entladen in seinem „⋯“-Menü), die Karten <span class="ci-ui">Geladene Modelle</span> unter
+[Lokale KI-Modelle](./local-ai-models#loaded-models) und <span class="ci-ui">Gesamte laufende Indizierung</span> auf der Seite
+[Indizierungsjobs](./indexing-jobs).
 
 Ist ein lokales Modell nicht geladen, sagt seine Zeile warum: <span class="ci-ui">Nach 15 Min. Leerlauf entladen</span>,
 <span class="ci-ui">Entladen, um die GPU für … freizugeben</span> oder <span class="ci-ui">Entladen von …</span>. Ein Modell, das seine GPU
 den Chat-Modellen überlassen hat, sagt <span class="ci-ui">Auf der CPU: Die Chat-Modelle brauchen die GPU</span>
 ([GPUs, die mit Chat-Modellen geteilt werden](#idle-unload)).
+
+Solange alles ruht, ist der Abschnitt eine einzige geschlossene Übersichtszeile (<span class="ci-ui">Im Leerlauf: … · Gerade keine Indizierung</span>)
+und jedes Profil eine Zeile (<span class="ci-ui">Im Leerlauf</span>, wo es läuft, <span class="ci-ui">Modell ≈ … (Schätzung)</span> oder
+<span class="ci-ui">nicht geladen</span>). Sobald ein Profil zu arbeiten beginnt, öffnet sich der Abschnitt von selbst, und dieses Profil zeigt
+den vollständigen Block unten.
 
 <Screenshot
   name="embeddings/live-usage"

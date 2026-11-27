@@ -219,7 +219,7 @@ curl -H "Authorization: Bearer <access token>" http://127.0.0.1:5184/api/v1/sear
 | `POST` και `DELETE /api/v1/manage/projects…` (δημιουργία, διαγραφή) | διαχειριστές | `admin` | 403 |
 | `PUT /api/v1/manage/projects/{id}`, `…/index`, `…/git`, `/api/v1/manage/runs…` | έργα που μπορείτε να διαχειριστείτε | `write` | 403 |
 | `/api/v1/manage/projects/{projectId}/storage` (κατάσταση, έλεγχος) | έργα που μπορείτε να διαχειριστείτε | `write` | 403 |
-| `…/storage/plan`, `/change`, `/revert`, `/purge-shared-copy` | διαχειριστές | 403 | 403 |
+| `…/storage/plan`, `/change`, `/revert`, `/purge-shared-copy` | διαχειριστές | `admin` | 403 |
 | `/api/v1/account/api-keys` | τα δικά σας κλειδιά· οι διαχειριστές έχουν πρόσβαση σε όλα τα κλειδιά | `write` (λίστα, ανάκληση)· `admin` (δημιουργία) | 403 |
 | `/api/v1/reports…` | έργα με δικαίωμα ανάγνωσης | `write` | 403 |
 | `/api/v1/chat…` | μόνο οι δικές σας συνομιλίες (οι άλλοι χρήστες, συμπεριλαμβανομένων των διαχειριστών, λαμβάνουν `404`) | `write` | 403 |
