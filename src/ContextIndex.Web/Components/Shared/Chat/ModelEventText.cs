@@ -23,6 +23,7 @@ public static class ModelEventText
             ModelRuntimeEventKinds.AutoLoaded => localizer["AiEvtAutoLoaded"],
             ModelRuntimeEventKinds.Reloaded => localizer["AiEvtReloaded", who],
             ModelRuntimeEventKinds.LoadFailed => localizer["AiEvtLoadFailed"],
+            ModelRuntimeEventKinds.LoadCancelled => localizer["AiEvtLoadCancelled", who],
             ModelRuntimeEventKinds.EjectRequested => localizer["AiEvtEjectRequested", who],
             ModelRuntimeEventKinds.Ejected => localizer["AiEvtEjected", who],
             ModelRuntimeEventKinds.EjectedForced => localizer["AiEvtEjectedForced", who],
@@ -45,7 +46,8 @@ public static class ModelEventText
     {
         ModelRuntimeEventKinds.LoadFailed or ModelRuntimeEventKinds.Refused or ModelRuntimeEventKinds.EjectedForced => "error",
         ModelRuntimeEventKinds.Loaded or ModelRuntimeEventKinds.AutoLoaded or ModelRuntimeEventKinds.Reloaded => "success",
-        ModelRuntimeEventKinds.EjectRequested or ModelRuntimeEventKinds.PlacementFallback or ModelRuntimeEventKinds.DevicePinFallback => "warning",
+        ModelRuntimeEventKinds.EjectRequested or ModelRuntimeEventKinds.PlacementFallback or ModelRuntimeEventKinds.DevicePinFallback
+            or ModelRuntimeEventKinds.LoadCancelled => "warning",
         _ => "neutral",
     };
 }

@@ -60,6 +60,12 @@ public sealed record EmbeddingResidency(bool Loaded, bool InUse, DateTimeOffset?
 {
     public static EmbeddingResidency None { get; } = new(false, false, null, null, null, new EmbeddingExecution(), null);
 
+    /// <summary>The model is being loaded since then (null: no load runs).</summary>
+    public DateTimeOffset? LoadingSince { get; init; }
+
+    /// <summary>A cancelled load has not returned from creating its session yet: its memory is released when it does.</summary>
+    public bool Cancelling { get; init; }
+
     /// <summary>The stable id of the GPU it runs on (the same ids as the chat models' devices), else null (the CPU, or not loaded).</summary>
     public string? GpuStableId => Loaded && Execution.OnGpu ? Plan?.Gpu?.StableId : null;
 
@@ -116,4 +122,16 @@ public interface IResidentEmbeddingModel
 
     /// <summary>Unloads it when <paramref name="request"/> allows that (decided atomically with the start of calls); null when nothing was unloaded.</summary>
     EmbeddingUnloadInfo? TryUnload(EmbeddingUnloadRequest request);
+
+    /// <summary>
+    /// Cancels its load in progress (an administrator, <paramref name="actor"/>): the calls waiting for it stop waiting at once, and what the
+    /// load created is disposed when it returns. Null when it is not loading.
+    /// </summary>
+    EmbeddingLoadCancel? CancelLoad(string actor) => null;
 }
+
+/// <summary>A cancelled load of a local embedding model.</summary>
+/// <param name="StartedAt">When the load started.</param>
+/// <param name="Elapsed">How long it had run when it was cancelled.</param>
+/// <param name="Released">Completes when the load has returned and its sessions are disposed (its memory released).</param>
+public sealed record EmbeddingLoadCancel(DateTimeOffset StartedAt, TimeSpan Elapsed, Task Released);

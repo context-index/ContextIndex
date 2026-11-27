@@ -1,4 +1,5 @@
 using System.Globalization;
+using Microsoft.Extensions.DependencyInjection;
 using ContextIndex.Modules.Chat;
 using ContextIndex.Modules.Chat.Runtime;
 using ContextIndex.Web.Components.Shared.Chat;
@@ -180,6 +181,55 @@ public sealed class ModelLoadProgressUiTests : IAsyncDisposable
         Assert.Empty(All(cut, "[data-testid=runtime-instance-load-progress]"));
         cut.Render(p => p.Add(s => s.Status, status with { Models = [loading with { State = ModelRuntimeStates.Ready, LoadProgress = null, Instances = [] }] }));
         Assert.Empty(All(cut, "[data-testid=runtime-load-progress]"));
+    }
+
+    [Fact]
+    public void A_loading_card_offers_cancel_loading_instead_of_eject_and_shows_cancelling_until_the_load_has_stopped()
+    {
+        var loading = new ModelRuntimeStatus
+        {
+            Ref = "local:gemma-3-4b", DisplayName = "Gemma 3 4B", Provider = "local", Resident = true, State = ModelRuntimeStates.Loading, MaxParallel = 1, AutoLoad = true,
+            LoadProgress = Progress(21, ModelLoadPhases.Offloading),
+        };
+        var status = new ChatRuntimeStatus
+        {
+            GeneratedAt = DateTimeOffset.UtcNow, TimeZoneId = "UTC", TimeZoneName = "UTC", MaxConcurrent = 4, MaxQueue = 8, MaxLoadedModels = 2, Models = [loading],
+        };
+        var cancelled = new List<string>();
+        // A busy card (this page started the load) still offers the cancel: its other buttons wait.
+        var cut = context.Render<ModelRuntimePanel>(p => p.Add(s => s.Status, status).Add(s => s.BusyModel, loading.Ref)
+            .Add(s => s.OnCancelLoad, (string reference) => cancelled.Add(reference)));
+        var button = One(cut, "[data-testid=runtime-cancel-load]");
+        Assert.Equal("Cancel loading", button.TextContent.Trim());
+        Assert.Equal("admin.ai-models.loaded-card.cancel-load", button.GetAttribute("data-ui-id"));
+        Assert.Equal("Cancel loading Gemma 3 4B", button.GetAttribute("aria-label"));
+        Assert.False(button.HasAttribute("disabled"));
+        Assert.Empty(All(cut, "[data-testid=runtime-eject]"));
+        button.Click();
+        Assert.Equal([loading.Ref], cancelled);
+
+        // Asked for on this page, then reported by the runtime: "Cancelling…", disabled.
+        cut.Render(p => p.Add(s => s.Cancelling, new HashSet<string> { loading.Ref }));
+        Assert.Equal("Cancelling…", One(cut, "[data-testid=runtime-cancel-load]").TextContent.Trim());
+        Assert.True(One(cut, "[data-testid=runtime-cancel-load]").HasAttribute("disabled"));
+        cut.Render(p => p.Add(s => s.Cancelling, new HashSet<string>()).Add(s => s.Status, status with { Models = [loading with { LoadCancelling = true }] }));
+        Assert.Equal("true", One(cut, "[data-testid=runtime-cancel-load]").GetAttribute("data-cancelling"));
+
+        // Stopped: not loaded, no cancel; without the callback (readers) no cancel either.
+        cut.Render(p => p.Add(s => s.Status, status with { Models = [loading with { State = ModelRuntimeStates.NotLoaded, LoadProgress = null }] }));
+        Assert.Empty(All(cut, "[data-testid=runtime-cancel-load]"));
+        var reader = context.Render<ModelRuntimePanel>(p => p.Add(s => s.Status, status));
+        Assert.Empty(All(reader, "[data-testid=runtime-cancel-load]"));
+    }
+
+    [Fact]
+    public void The_event_of_a_cancelled_load_names_who_cancelled_it()
+    {
+        var localizer = context.Services.GetRequiredService<Microsoft.Extensions.Localization.IStringLocalizer<SharedResource>>();
+        var entry = new ModelRuntimeEvent { At = DateTimeOffset.UtcNow, Kind = ModelRuntimeEventKinds.LoadCancelled, Actor = "Admin" };
+        Assert.Equal("Loading cancelled by Admin", ModelEventText.Text(localizer, entry));
+        Assert.Equal("Loading cancelled", ModelEventText.KindName(localizer, ModelRuntimeEventKinds.LoadCancelled));
+        Assert.Equal("warning", ModelEventText.Tone(ModelRuntimeEventKinds.LoadCancelled));
     }
 
     private static readonly IReadOnlyList<ChatModelOption> Models =

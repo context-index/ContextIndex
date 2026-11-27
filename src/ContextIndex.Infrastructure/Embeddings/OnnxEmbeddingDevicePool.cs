@@ -77,7 +77,7 @@ public sealed partial class OnnxEmbeddingProvider : IEmbeddingDevicePoolSource
     {
         // The model's metadata (inputs, pooling, tokenizer) comes from its own load: load it where it is planned first.
         var placement = await CurrentPlanAsync(cancellationToken);
-        var own = Acquire(placement);
+        var own = await AcquireAsync(placement, cancellationToken);
         var pool = new DevicePool(this, own);
         try
         {
