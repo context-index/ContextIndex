@@ -263,7 +263,7 @@ public sealed class IndexingCoordinatorTests
 
             // Changes to files that are not indexed (other extensions) do not trigger runs. This negative check
             // necessarily waits for longer than the debounce period (1 s).
-            await File.WriteAllBytesAsync(Path.Combine(folder, "image.png"), [1, 2, 3], Ct);
+            await File.WriteAllBytesAsync(Path.Combine(folder, "image.ico"), [1, 2, 3], Ct);
             await Task.Delay(TimeSpan.FromSeconds(2.5), Ct);
         }
         finally

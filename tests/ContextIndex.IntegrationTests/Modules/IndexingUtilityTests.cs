@@ -36,7 +36,13 @@ public sealed class FileFilterTests
     [InlineData(SourceKind.Code, "compose.yaml", true)]
     [InlineData(SourceKind.Code, ".env.example", true)]
     [InlineData(SourceKind.Documentation, "src/app.ts", false)]
-    [InlineData(SourceKind.Mixed, "image.png", false)]
+    [InlineData(SourceKind.Mixed, "image.ico", false)]
+    // Attachments (PDF, Office, images) in documentation and mixed folders; code folders only when the administrator turns it on.
+    [InlineData(SourceKind.Mixed, "image.png", true)]
+    [InlineData(SourceKind.Documentation, "manual.pdf", true)]
+    [InlineData(SourceKind.Documentation, "slides/deck.pptx", true)]
+    [InlineData(SourceKind.Code, "assets/icon.png", false)]
+    [InlineData(SourceKind.Code, "docs/manual.pdf", false)]
     public void Default_extensions_depend_on_the_folder_kind(SourceKind kind, string path, bool included) =>
         Assert.Equal(included, Filter(kind).IsIncluded(path));
 
