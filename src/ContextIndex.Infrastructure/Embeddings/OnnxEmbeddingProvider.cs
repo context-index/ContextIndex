@@ -37,7 +37,7 @@ namespace ContextIndex.Infrastructure.Embeddings;
 /// choice (automatic, the CPU or one GPU, by default or per profile) within the limits of <c>ContextIndex:Embeddings</c>. When DirectML is not part
 /// of the build, no GPU is usable or the first inference fails, the provider falls back to the CPU and reports why in <see cref="Execution"/>.
 /// When the planned placement changes, the next call loads the model on the new hardware; calls that still run finish on the old sessions,
-/// which are disposed after them.
+/// which are disposed after them, and calls that wait for the model follow the newest placement (one load per change, never one per call).
 /// </para>
 /// <para>
 /// Loading runs outside the provider's lock on the thread pool, one load at a time; the calls that need the model wait for it with their own
@@ -87,8 +87,10 @@ public sealed partial class OnnxEmbeddingProvider : ITokenCountingEmbeddingProvi
     private readonly ILogger logger;
     /// <summary>The sessions of the current placement (null before loading and after a placement change).</summary>
     private LoadedSessions? current;
-    private EmbeddingDevicePlan? plan;
-    private long planVersion = long.MinValue;
+    /// <summary>The newest plan (with the planner version it was made for), read and replaced as one; null before the first call.</summary>
+    private PlannedPlacement? planned;
+    /// <summary>Orders the plan requests: a plan requested later replaces one requested earlier, never the other way round.</summary>
+    private long planRequests;
     /// <summary>The GPU placement that failed during inference (device lost): the CPU is used for it until the planned placement changes.</summary>
     private string? lostPlacement;
     private string? lostDetail;
@@ -325,21 +327,29 @@ public sealed partial class OnnxEmbeddingProvider : ITokenCountingEmbeddingProvi
     private string EffectivePlacement(EmbeddingDevicePlan placement) =>
         placement.Gpu is not null && placement.PlacementKey == lostPlacement ? "cpu-after-" + placement.PlacementKey : placement.PlacementKey;
 
-    /// <summary>The placement for this call: planned again only when a choice or the detected hardware changed since the last plan.</summary>
+    /// <summary>
+    /// The placement for this call: planned again only when a choice or the detected hardware changed since the last plan. Plans only move
+    /// forward: when a plan requested later was stored while this one was made (a slow request that read an older version), that newer plan is
+    /// returned instead.
+    /// </summary>
     private async ValueTask<EmbeddingDevicePlan> CurrentPlanAsync(CancellationToken cancellationToken)
     {
+        var request = Interlocked.Increment(ref planRequests);
         var version = planner.Version;
-        if (Volatile.Read(ref plan) is { } known && Interlocked.Read(ref planVersion) == version) return known;
+        if (Volatile.Read(ref planned) is { } known && known.Version == version) return known.Plan;
         var next = await planner.PlanAsync(profile, cancellationToken);
-        // Another placement was chosen: a lost GPU may be tried again when it is chosen later.
         lock (loadLock)
         {
+            if (planned is { } newer && newer.Request > request) return newer.Plan;
+            // Another placement was chosen: a lost GPU may be tried again when it is chosen later.
             if (lostPlacement is not null && next.PlacementKey != lostPlacement) lostPlacement = lostDetail = null;
+            Volatile.Write(ref planned, new PlannedPlacement(next, version, request));
         }
-        Volatile.Write(ref plan, next);
-        Interlocked.Exchange(ref planVersion, version);
         return next;
     }
+
+    /// <summary>A plan, the planner version it was made for, and the order of its request (<see cref="planRequests"/>).</summary>
+    private sealed record PlannedPlacement(EmbeddingDevicePlan Plan, long Version, long Request);
 
     /// <summary>
     /// Moves a model whose passages are paused, or marked on a fallback device, back to the device of its vector space when that device is
@@ -349,11 +359,15 @@ public sealed partial class OnnxEmbeddingProvider : ITokenCountingEmbeddingProvi
     public async Task<bool> TryResumeAsync(CancellationToken cancellationToken)
     {
         if (GuardState is not { Action: EmbeddingGuardAction.Pause or EmbeddingGuardAction.ProceedAndMark }) return false;
+        var request = Interlocked.Increment(ref planRequests);
+        var version = planner.Version;
         var placement = await planner.PlanAsync(profile, cancellationToken);
         lock (loadLock)
         {
             if (disposed || current is not { } sessions || sessions.Guard is not { Action: EmbeddingGuardAction.Pause or EmbeddingGuardAction.ProceedAndMark }) return false;
             if (sessions.Users > 0) return false;
+            // A newer plan was made meanwhile: the next call follows that one.
+            if (planned is { } newer && newer.Request > request) return false;
             // A GPU lost during inference is tried again after a minute.
             if (lostPlacement is not null && lostAt is { } at && clock.GetUtcNow() - at < TimeSpan.FromMinutes(1)) return false;
             var previousLost = (lostPlacement, lostDetail, lostAt);
@@ -381,8 +395,7 @@ public sealed partial class OnnxEmbeddingProvider : ITokenCountingEmbeddingProvi
             Volatile.Write(ref loaded, true);
             loadedAt = clock.GetUtcNow();
             loadedPlan = placement;
-            Volatile.Write(ref plan, placement);
-            Interlocked.Exchange(ref planVersion, planner.Version);
+            Volatile.Write(ref planned, new PlannedPlacement(placement, version, request));
             return true;
         }
     }
@@ -423,7 +436,7 @@ public sealed partial class OnnxEmbeddingProvider : ITokenCountingEmbeddingProvi
                 logger.LogWarning("Embedding model {Model} ({Key}): the spot check on {Device} found other vectors than its space holds (min cosine {Cosine}): {Action}.",
                     profile.Model, profile.ModelKey, device, verdict.MinCosine?.ToString("0.000000", CultureInfo.InvariantCulture) ?? "-", verdict.Action);
             }
-            var placement = Volatile.Read(ref plan) ?? new EmbeddingDevicePlan { Choice = EmbeddingDeviceChoices.Auto };
+            var placement = Volatile.Read(ref planned)?.Plan ?? new EmbeddingDevicePlan { Choice = EmbeddingDeviceChoices.Auto };
             SafePlanner(() => planner.GuardDecided(profile, placement, verdict, state));
             return verdict;
         }
@@ -711,10 +724,17 @@ public sealed partial class OnnxEmbeddingProvider : ITokenCountingEmbeddingProvi
     }
 
     /// <summary>
-    /// The sessions for <paramref name="placement"/>, counted as in use until <see cref="Release"/>. When they are not loaded, one load runs
-    /// on the thread pool (shared by every call that needs it) and this call waits for it with its own cancellation; a load an administrator
+    /// The sessions of the newest placement, counted as in use until <see cref="Release"/>. When they are not loaded, one load runs on the
+    /// thread pool (shared by every call that needs it) and this call waits for it with its own cancellation; a load an administrator
     /// cancelled ends the wait at once with <see cref="EmbeddingLoadCancelledException"/>.
     /// </summary>
+    /// <remarks>
+    /// Every call uses the newest plan (<see cref="planned"/>), not the one it was given (<paramref name="placement"/>, the newest when the call
+    /// asked for it): a call planned before the placement changed joins the load of the new placement instead of abandoning it for the old one.
+    /// Otherwise calls of two plans abandoned each other's loads in turn, and none completed while both waited. So a load is abandoned only
+    /// when the placement changed after it started, and the calls make progress as soon as the plan stays for the time of one load. Sessions of
+    /// an older placement are retired when the newer one is needed and disposed after the calls that run on them.
+    /// </remarks>
     private async Task<LoadedSessions> AcquireAsync(EmbeddingDevicePlan placement, CancellationToken cancellationToken)
     {
         while (true)
@@ -724,6 +744,7 @@ public sealed partial class OnnxEmbeddingProvider : ITokenCountingEmbeddingProvi
             lock (loadLock)
             {
                 ObjectDisposedException.ThrowIf(disposed, this);
+                if (planned is { } newest) placement = newest.Plan;
                 var effective = EffectivePlacement(placement);
                 if (current is { } existing && existing.Placement != effective)
                 {
@@ -793,7 +814,7 @@ public sealed partial class OnnxEmbeddingProvider : ITokenCountingEmbeddingProvi
             loadToken = token;
             try
             {
-                sessions = Load(load.Plan);
+                sessions = loadForTests is { } fake ? FakeLoad(fake, load) : Load(load.Plan);
             }
             finally
             {
@@ -834,6 +855,36 @@ public sealed partial class OnnxEmbeddingProvider : ITokenCountingEmbeddingProvi
         {
             loadGate.Release();
         }
+    }
+
+    /// <summary>Replaces the ONNX Runtime part of a load in tests (null: the real load).</summary>
+    private Action<EmbeddingDevicePlan, CancellationToken>? loadForTests;
+
+    /// <summary>
+    /// Test seam: loads run <paramref name="load"/> (with the load's cancellation) instead of creating ONNX Runtime sessions, so that the
+    /// coordination of loads, placement changes and calls can be tested without a model. Such sessions cannot embed: use
+    /// <see cref="AcquireForTestsAsync"/>.
+    /// </summary>
+    internal void LoadForTests(Action<EmbeddingDevicePlan, CancellationToken> load) => loadForTests = load;
+
+    /// <summary>Test seam: plans and acquires the sessions like a call (without inference) and returns the placement they were loaded for.</summary>
+    internal async Task<string> AcquireForTestsAsync(CancellationToken cancellationToken)
+    {
+        var sessions = await AcquireAsync(await CurrentPlanAsync(cancellationToken), cancellationToken);
+        try
+        {
+            return sessions.Placement;
+        }
+        finally
+        {
+            Release(sessions);
+        }
+    }
+
+    private LoadedSessions FakeLoad(Action<EmbeddingDevicePlan, CancellationToken> load, PendingLoad pendingLoad)
+    {
+        load(pendingLoad.Plan, loadToken);
+        return new LoadedSessions(pendingLoad.Placement);
     }
 
     /// <summary>An abandoned load has ended and released what it created.</summary>
