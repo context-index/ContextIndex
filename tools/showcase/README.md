@@ -100,7 +100,7 @@ another work folder instead of cloned again.
 that are explained together, such as server, port and security of a mail server). E-mail is set up against `Docs/LocalMailbox.cs`, a
 local SMTP server in the role of MailDev that keeps the messages in memory (the notification e-mail is shown as received). The admin
 step's areas can be limited with `CONTEXTINDEX_DOCS_AREAS` (`user guide`, `monitoring`, `developers`, `administration`, `settings`,
-`observability`, or `main` for all of them; the hosts of their own: `central`, `sign-in`, `mail`), its variants with
+`observability`, or `main` for all of them; the hosts of their own: `central`, `sign-in`, `mail`, `offline`, `cloud`), its variants with
 `CONTEXTINDEX_DOCS_VARIANTS` (`en.light`, …); the other captures are kept.
 
 **Adding a screenshot:** add `shots.PageAsync` or `shots.DetailAsync` with the name `<area>/<shot>` and its `Regions` to the step's

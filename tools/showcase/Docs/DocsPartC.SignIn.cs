@@ -111,6 +111,8 @@ public sealed partial class DocsPartC
                     { "send", "[data-testid=forgot-form] button[type=submit]" },
                     { "links", ".ci-auth-links" },
                 });
+
+                await SignInLinkFormAsync(page, variant);
             });
 
             // The second step after the password: the authenticator app selected, the passkey above, the other ways below.
@@ -234,6 +236,23 @@ public sealed partial class DocsPartC
                     await page.SetViewportSizeAsync(DocsShots.ViewportWidth, DocsShots.ViewportHeight);
                 }
             });
+            shots.Save();
+        }
+
+        // The pages the e-mail links open: a sign-in link and a password reset link of the operator, each requested once and opened in every
+        // variant (opening signs nobody in and uses nothing up; the sign-in link works only in the requesting browser, so its cookies are
+        // copied into each variant's context). Neither form is submitted: the operator's password stays as it is.
+        var links = await SignInRequestLinksAsync(browser, baseUrl, mailbox);
+        if (links is { } requested)
+        {
+            foreach (var variant in DocsVariant.All)
+                await SignInTryAsync("sign-in/sign-in-link-confirm, sign-in/reset-password", variant, async () =>
+                {
+                    await using var context = await SignInContextAsync(browser, baseUrl, variant, null);
+                    await context.AddCookiesAsync(requested.Cookies);
+                    var page = await context.NewPageAsync();
+                    await SignInLinkPagesAsync(page, variant, requested);
+                });
             shots.Save();
         }
 
@@ -433,6 +452,97 @@ public sealed partial class DocsPartC
         var message = MimeKit.MimeMessage.Load(stream);
         var code = Regex.Match(message.TextBody ?? message.HtmlBody ?? "", @"\b(\d{6})\b").Groups[1].Value;
         return code.Length == 6 ? code : throw new InvalidOperationException("The e-mail holds no six-digit code.");
+    }
+
+    /// <summary>Passwordless sign-in: the request form of a single-use link by e-mail (its own method: the address is its route).</summary>
+    private async Task SignInLinkFormAsync(IPage page, DocsVariant variant)
+    {
+        await page.GotoAsync("/account/sign-in-link");
+        await page.WaitForLoadStateAsync(LoadState.NetworkIdle);
+        await SettleAsync(page);
+        await DetailAsync(page, variant, "sign-in/sign-in-link", AuthCard, new Regions
+        {
+            { "name-or-email", ".ci-field:has(#nameOrEmail)" },
+            { "send", "[data-testid=sign-in-link-send]" },
+        });
+    }
+
+    /// <summary>The page a sign-in link opens ("Continue signing in") and the page of a password reset link (choose a new password).</summary>
+    private async Task SignInLinkPagesAsync(IPage page, DocsVariant variant, RequestedLinks links)
+    {
+        await page.GotoAsync($"/account/sign-in-link/confirm?{links.SignInQuery}");
+        await page.WaitForLoadStateAsync(LoadState.NetworkIdle);
+        await SettleAsync(page);
+        await DetailAsync(page, variant, "sign-in/sign-in-link-confirm", AuthCard, new Regions
+        {
+            { "continue", "[data-testid=sign-in-link-continue]" },
+        });
+        await page.GotoAsync($"/account/reset-password?{links.ResetQuery}");
+        await page.WaitForLoadStateAsync(LoadState.NetworkIdle);
+        await SettleAsync(page);
+        await DetailAsync(page, variant, "sign-in/reset-password", AuthCard, new Regions
+        {
+            { "password", ".ci-field:has(#password)" },
+            { "confirm", ".ci-field:has(#confirmPassword)" },
+            { "submit", "[data-testid=reset-form] button[type=submit]" },
+        });
+    }
+
+    /// <summary>The query strings (with their tokens) of the two links, and the cookies of the browser that requested them.</summary>
+    private sealed record RequestedLinks(string SignInQuery, string ResetQuery, IReadOnlyList<Microsoft.Playwright.Cookie> Cookies);
+
+    /// <summary>
+    /// Requests a sign-in link and a password reset link for the operator through the real forms and reads both from the local mailbox
+    /// (paths with their tokens), with the cookies of the requesting browser. Null (and a listed failure) when a mail does not arrive.
+    /// </summary>
+    private async Task<RequestedLinks?> SignInRequestLinksAsync(IBrowser browser, string baseUrl, LocalMailbox mailbox)
+    {
+        try
+        {
+            await using var context = await browser.NewContextAsync(new BrowserNewContextOptions { BaseURL = baseUrl, Locale = "en-US" });
+            var page = await context.NewPageAsync();
+            var mails = mailbox.Messages.Count;
+            await SignInStaticAsync(page, "/account/sign-in-link");
+            await page.Locator("#nameOrEmail").FillAsync("operator");
+            await page.Locator("[data-testid=sign-in-link-send]").ClickAsync();
+            await page.Locator("[data-testid=sign-in-link-sent]").WaitForAsync();
+            var signIn = await SignInMailLinkAsync(mailbox, mails + 1, "/account/sign-in-link/confirm");
+            mails = mailbox.Messages.Count;
+            await SignInStaticAsync(page, "/account/forgot-password");
+            await page.Locator("#nameOrEmail").FillAsync("operator");
+            await page.Locator("[data-testid=forgot-form] button[type=submit]").ClickAsync();
+            await page.WaitForLoadStateAsync(LoadState.NetworkIdle);
+            var reset = await SignInMailLinkAsync(mailbox, mails + 1, "/account/reset-password");
+            var cookies = (await context.CookiesAsync())
+                .Where(c => c.Name != ".AspNetCore.Culture")
+                .Select(c => new Microsoft.Playwright.Cookie
+                {
+                    Name = c.Name, Value = c.Value, Domain = c.Domain, Path = c.Path, Expires = c.Expires, HttpOnly = c.HttpOnly, Secure = c.Secure, SameSite = c.SameSite,
+                })
+                .ToList();
+            return new RequestedLinks(signIn, reset, cookies);
+        }
+        catch (Exception ex) when (ex is PlaywrightException or TimeoutException or InvalidOperationException)
+        {
+            Fail("sign-in and reset links", ex);
+            return null;
+        }
+    }
+
+    /// <summary>The query (without '?') of the first link to <paramref name="path"/> in the <paramref name="count"/>-th message of the mailbox.</summary>
+    private static async Task<string> SignInMailLinkAsync(LocalMailbox mailbox, int count, string path)
+    {
+        for (var i = 0; i < 150 && mailbox.Messages.Count < count; i++) await Task.Delay(100);
+        if (mailbox.Messages.Count < count) throw new TimeoutException($"The e-mail with the link to {path} did not arrive in the local mailbox.");
+        var data = mailbox.Messages.ToArray()[count - 1].Data;
+        using var stream = new MemoryStream(Encoding.UTF8.GetBytes(data));
+        var message = MimeKit.MimeMessage.Load(stream);
+        var text = System.Net.WebUtility.HtmlDecode(message.TextBody ?? message.HtmlBody ?? "");
+        var match = Regex.Match(text, @"https?://[^\s""'<>]+" + Regex.Escape(path) + @"[^\s""'<>]*");
+        if (!match.Success) throw new InvalidOperationException($"The e-mail holds no link to {path}.");
+        var link = new Uri(match.Value.TrimEnd('.', ',', ')'));
+        if (link.AbsolutePath != path) throw new InvalidOperationException($"The e-mail links {link.AbsolutePath}, not {path}.");
+        return link.Query.TrimStart('?');
     }
 
     /// <summary>Open alerts of the machine running the generator (resources) and setup notices are acknowledged before capturing.</summary>
