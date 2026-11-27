@@ -326,7 +326,7 @@ flowchart LR
   der dem Modell übergebenen Quellen validiert; unbekannte IDs werden als nicht verifiziert markiert).
 - **Projekt-Tools** (`Tools/`): schreibgeschützte Tools, die das Modell aufrufen darf, mit Autorisierung pro Projekt und Aufruf; auch die Projektstruktur und die
   Versionshinweise stehen als Tools zur Verfügung. Das Modell kann weder Code, Befehle oder Abfragen ausführen noch Links öffnen oder Dateien ändern.
-- **`ChatModelRuntime`** (`Runtime/`) ist die einzige gemeinsam genutzte Laufzeit des Prozesses. Sie verwaltet den Zustand pro Modell: parallele Generierungen pro Modell
+- **`ChatModelRuntime`** (`Runtime/`) ist die einzige gemeinsam genutzte Laufzeit des Prozesses. Die Laufzeit verwaltet den Zustand pro Modell: parallele Generierungen pro Modell
   und eine serverweite Grenze, eine Warteschlange pro Modell, mehrere im Arbeitsspeicher gehaltene Modelle innerhalb eines Speicherbudgets, automatisches Laden, Entladen des am längsten
   nicht mehr verwendeten inaktiven Modells, sofern erlaubt, Energiesparen, Ladefortschritt und das Modellereignisprotokoll. Vor jedem Laden wird die Platzierung
   bestimmt (`ModelPlacementResolver`): die festgelegte GPU oder die CPU, andernfalls die automatische Auswahl; ein `model-placement`-Plugin kann eine

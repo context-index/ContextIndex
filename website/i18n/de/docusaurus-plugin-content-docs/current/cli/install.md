@@ -240,13 +240,13 @@ ist, schlägt mit <span class="ci-msg">Command 'contextindex' conflicts with an 
 | Eine alte Version läuft | Ein alter `PATH`-Eintrag oder Link, oder zwei Installationen (Archiv und .NET-Tool): Die erste im `PATH` gewinnt. | `contextindex --version`; `Get-Command contextindex -All` (PowerShell), `where.exe contextindex` oder `type -a contextindex` zeigen alle Treffer. Entferne die alte. |
 | <span class="ci-msg">Permission denied</span> (Linux, macOS) | Das Ausführungsrecht fehlt. | `chmod +x <folder>/cli/contextindex` |
 | macOS verweigert das Öffnen der CLI, oder ihre Bibliotheken lassen sich nicht laden | Die Quarantänemarkierung des Downloads. | `xattr -dr com.apple.quarantine <folder>` ([macOS](#macos)) |
-| Die CLI sieht andere Projekte als die Web-App oder gar keine | Sie verwendet ein anderes Datenverzeichnis oder eine andere Datenbank. | `contextindex info` zeigt `dataDirectory` und `database`; siehe [Welchen Datenordner die CLI verwendet](#data-directory). |
+| Die CLI sieht andere Projekte als die Web-App oder gar keine | Die CLI verwendet ein anderes Datenverzeichnis oder eine andere Datenbank. | `contextindex info` zeigt `dataDirectory` und `database`; siehe [Welchen Datenordner die CLI verwendet](#data-directory). |
 
 ### Welchen Datenordner die CLI verwendet {#data-directory}
 
 Die CLI arbeitet mit **demselben Datenverzeichnis** wie der Server und wählt es in derselben Reihenfolge: `--data <dir>`, dann
 `ContextIndex__DataDirectory`, dann `CONTEXTINDEX_DATA`, dann der Plattformstandard (Windows `%LOCALAPPDATA%\ContextIndex`, macOS
-`~/Library/Application Support/ContextIndex`, Linux `~/.local/share/contextindex`). Sie liest nur Umgebungsvariablen und `--data`,
+`~/Library/Application Support/ContextIndex`, Linux `~/.local/share/contextindex`). Die CLI liest nur Umgebungsvariablen und `--data`,
 nicht `appsettings.json`. Ein Server mit einem anderen Datenverzeichnis (ein Dienst, ein konfigurierter Ordner, PostgreSQL) braucht für die CLI
 dieselben Werte: `--data` oder die Variablen ([Das Datenverzeichnis](./index.md#the-data-directory), [Konfiguration](./index.md#configuration)).
 

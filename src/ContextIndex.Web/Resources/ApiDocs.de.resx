@@ -52,7 +52,7 @@
   <data name="A_typed_settings_field_863bf770" xml:space="preserve"><value>Ein typisiertes Einstellungsfeld, das eine Strategie zu den Laufzeiteinstellungen des Modells beiträgt; der Host stellt es dar und validiert es.</value></data>
   <data name="Accept_SQLite_after_a_2554f12c" xml:space="preserve"><value>SQLite akzeptieren, nachdem PostgreSQL mit 409 storage-unavailable geantwortet hat (auditiert).</value></data>
   <data name="Accept_the_model_s_05accf6f" xml:space="preserve"><value>Die Lizenzbedingungen des Modells akzeptieren (erforderlich für Modelle mit Lizenzbedingungen; auditiert).</value></data>
-  <data name="Accept_the_note_an_5dc4a58d" xml:space="preserve"><value>Die Notiz annehmen, die eine Antwort für das Gedächtnis vorschlägt (nach einer Frage wie „merk dir, dass ...“): Sie wird angehängt und das Gedächtnis eingeschaltet.</value></data>
+  <data name="Accept_the_note_an_5dc4a58d" xml:space="preserve"><value>Die Notiz annehmen, die eine Antwort für das Gedächtnis vorschlägt (nach einer Frage wie „merk dir, dass ...“): Die Notiz wird angehängt und das Gedächtnis eingeschaltet.</value></data>
   <data name="Accepted_a00fb0c5" xml:space="preserve"><value>Akzeptiert</value></data>
   <data name="Access_token_for_gated_4e724fd1" xml:space="preserve"><value>Zugriffstoken für zugangsbeschränkte Hugging-Face-Repositorys</value></data>
   <data name="Accessible_projects_with_statistics_c09ed7d6" xml:space="preserve"><value>Zugängliche Projekte mit Statistiken.</value></data>
@@ -367,7 +367,7 @@
   <data name="MCP_analytics_tool_calls_6ed518e2" xml:space="preserve"><value>MCP-Auswertungen: Tool-Aufrufe pro Tool, Transport (HTTP/stdio), Client, Benutzer und Projekt; Authentifizierungsfehler am Endpunkt und aktive Sitzungen.</value></data>
   <data name="MCP_only_e4f15351" xml:space="preserve"><value>Nur MCP</value></data>
   <data name="Management_database_5bebcfbb" xml:space="preserve"><value>Verwaltungsdatenbank</value></data>
-  <data name="Mark_the_conversation_as_36543b2d" xml:space="preserve"><value>Die Unterhaltung als gesehen markieren: Ihre letzte Antwort gilt nicht mehr als ungesehen (die Unterhaltungsliste und das Chat-Badge ziehen nach).</value></data>
+  <data name="Mark_the_conversation_as_36543b2d" xml:space="preserve"><value>Die Unterhaltung als gesehen markieren: Die letzte Antwort der Unterhaltung gilt nicht mehr als ungesehen (die Unterhaltungsliste und das Chat-Badge ziehen nach).</value></data>
   <data name="Markdown_documentation_5fb87b86" xml:space="preserve"><value>Markdown-Dokumentation</value></data>
   <data name="Markdown_documents_66343d4a" xml:space="preserve"><value>Markdown-Dokumente</value></data>
   <data name="Match_the_whole_name_5c6229fb" xml:space="preserve"><value>Den ganzen Namen statt eines Teils davon abgleichen.</value></data>
@@ -542,7 +542,7 @@ Projekte und ein Ablaufdatum, und kopiere das Geheimnis — es wird nur einmal a
 - **403 Forbidden** — die Zugangsdaten sind gültig, reichen aber nicht aus: Der Endpunkt braucht eine Browser-Sitzung (API-Schlüssel und
   OAuth-Tokens sind nur lesend), eine andere Rolle (Administrator, Projektverwalter), eine Berechtigung für das Projekt, oder der
   Header `X-Requested-With: ContextIndex` fehlt.
-- **404 Not found** — auch für Projekte, die du nicht lesen darfst: Ihre Existenz wird nicht preisgegeben.
+- **404 Not found** — auch für Projekte, die du nicht lesen darfst: Ob es sie gibt, wird nicht preisgegeben.
 
 ## Fehler
 
@@ -827,7 +827,7 @@ Server protokolliert und mit einer generischen **500** beantwortet.</value></dat
   <data name="Audit_log_newest_first_365ce810" xml:space="preserve"><value>Audit-Protokoll (neueste zuerst), filterbar nach Akteur, Aktion, Bereich, Kanal, Ziel und Zeit.</value></data>
   <data name="actor_target_part_of_d645a0b4" xml:space="preserve"><value>actor, target: Teil des Texts (ohne Gross-/Kleinschreibung; actor passt auch genau auf die Benutzer-ID); action: eine Aktion des Katalogs (findet auch Einträge, die vor einer Umbenennung unter ihrem alten Namen gespeichert wurden) oder ein Teil eines Namens; area: user, project, chat, ...; channel: ui|api|mcp|cli|system; from/to: UTC (to ausschliesslich); failuresOnly=true. X-Total-Count enthält die Anzahl der Treffer.</value></data>
   <data name="Export_the_audit_log_151143e3" xml:space="preserve"><value>Das Audit-Protokoll als CSV (Standard) oder JSON mit den Filtern von GET /admin/audit exportieren (neueste zuerst, höchstens 100.000 Einträge; wird auditiert).</value></data>
-  <data name="AuditRetentionDays_0_the_default_17deb4ae" xml:space="preserve"><value>AuditRetentionDays: 0 (Standard) behält Audit-Einträge für immer. Ihr automatisches Löschen einzuschalten oder zu verkürzen braucht die zweite Bestätigung confirmAuditCleanup=true (ohne sie: 400 auf AuditRetentionDays); die Änderung und jede Bereinigung werden auditiert.</value></data>
+  <data name="AuditRetentionDays_0_the_default_17deb4ae" xml:space="preserve"><value>AuditRetentionDays: 0 (Standard) behält Audit-Einträge für immer. Das automatische Löschen der Einträge einzuschalten oder ihre Aufbewahrung zu verkürzen braucht die zweite Bestätigung confirmAuditCleanup=true (ohne sie: 400 auf AuditRetentionDays); die Änderung und jede Bereinigung werden auditiert.</value></data>
   <data name="Only_entries_whose_actor_0643975b" xml:space="preserve"><value>Nur Einträge, deren Akteur diesen Text enthält oder deren Benutzer-ID genau dieser Wert ist.</value></data>
   <data name="A_catalog_action_also_269d74ee" xml:space="preserve"><value>Eine Aktion des Katalogs (auch ihr Name vor einer Umbenennung) oder ein Teil eines Aktionsnamens.</value></data>
   <data name="Every_action_of_an_234dafba" xml:space="preserve"><value>Alle Aktionen eines Bereichs (user, project, chat, ...).</value></data>
@@ -1178,7 +1178,7 @@ Server protokolliert und mit einer generischen **500** beantwortet.</value></dat
   <data name="Leftovers_of_project_deletions_cdd48f59" xml:space="preserve"><value>Reste von Projektlöschungen: nicht abgeschlossene Löschungen, Datenbankeinträge ohne Projekt sowie Projektdatenbankdateien oder PostgreSQL-Datenbanken dieser Installation ohne Eintrag.</value></data>
   <data name="Only_names_this_installation_06f03586" xml:space="preserve"><value>Aufgeführt werden nur Namen, die diese Installation erzeugt (der Hash im Namen enthält die Installations-ID); andere Dateien und Datenbanken werden nie aufgeführt oder angetastet (unrecognized zählt Doppelgänger). Nur lesend.</value></data>
   <data name="Remove_leftover_project_databases_90da6ade" xml:space="preserve"><value>Verwaiste Projektdatenbanken entfernen (Schlüssel aus GET /orphans oder all=true) nach der getippten Bestätigung REMOVE.</value></data>
-  <data name="The_deletion_runs_in_73779d1c" xml:space="preserve"><value>Die Löschung läuft im Hintergrund und wird nie durch die Anfrage beendet: Sie bricht die Indexierungsläufe des Projekts ab, entfernt seine Datenbanken (SQLite-Dateien, PostgreSQL-Datenbanken) und danach das Projekt. Die Anfrage wartet bis zu wait Sekunden (Standard 10, 0-60): 204, wenn das Projekt weg ist, 202 mit dem Status der Löschung (Location: GET .../deletion), solange sie läuft, 409 mit dem Code project-deletion-failed, wenn sie fehlgeschlagen ist (wiederhole das DELETE für einen neuen Versuch). Eine Wiederholung der Anfrage während der Löschung schliesst sich ihr an; nichts wird doppelt ausgeführt. Protokolliert als project.deletion-requested und, wenn sie endet, project.deleted.</value></data>
+  <data name="The_deletion_runs_in_73779d1c" xml:space="preserve"><value>Die Löschung läuft im Hintergrund und wird nie durch die Anfrage beendet. Dabei bricht sie die Indexierungsläufe des Projekts ab, entfernt seine Datenbanken (SQLite-Dateien, PostgreSQL-Datenbanken) und danach das Projekt. Die Anfrage wartet bis zu wait Sekunden (Standard 10, 0-60): 204, wenn das Projekt weg ist, 202 mit dem Status der Löschung (Location: GET .../deletion), solange sie läuft, 409 mit dem Code project-deletion-failed, wenn sie fehlgeschlagen ist (wiederhole das DELETE für einen neuen Versuch). Eine Wiederholung der Anfrage während der Löschung schliesst sich ihr an; nichts wird doppelt ausgeführt. Protokolliert als project.deletion-requested und, wenn sie endet, project.deleted.</value></data>
   <data name="The_state_of_a_476c5b6c" xml:space="preserve"><value>Der Zustand einer Projektlöschung: pending, running, failed (mit dem Grund) oder completed.</value></data>
   <data name="Remove_every_listed_leftover_5bb7de41" xml:space="preserve"><value>Alle aufgeführten Reste entfernen</value></data>
   <data name="Remove_two_listed_leftovers_346462d3" xml:space="preserve"><value>Zwei aufgeführte Reste entfernen</value></data>

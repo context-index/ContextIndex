@@ -1,6 +1,8 @@
 using static ContextIndex.Web.Tests.Dom;
 using AngleSharp.Dom;
 using System.Globalization;
+using System.Text.Json;
+using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
 using System.Xml.Linq;
 using ContextIndex.Core.Text;
@@ -187,19 +189,42 @@ public sealed partial class LanguageTests : IAsyncDisposable
         // The German UI says "du" (informal) and follows Swiss Standard German (no "ß"). Capitalised Sie/Ihr/Ihnen are not
         // allowed anywhere: mid-sentence they are the formal address, and at the start of a sentence ("Sie werden …" = they)
         // they read as formal in a du-UI, so such sentences name the subject instead ("Diese Ordner werden …").
+        // The same rules hold for the API reference, the CLI reference and the documentation site (GermanStyle).
         var german = Resources("de");
         var findings = new List<string>();
-        foreach (var (key, value) in german)
-        {
-            if (value.Contains('ß', StringComparison.Ordinal)) findings.Add($"{key}: ß in '{value}'");
-            foreach (Match formal in FormalAddress().Matches(value)) findings.Add($"{key}: formal '{formal.Value}' in '{value}'");
-            // du, dein, dir, dich are lowercase unless they start a sentence.
-            foreach (Match informal in CapitalisedInformal().Matches(value))
-                if (!SentenceStart().IsMatch(value[..informal.Index])) findings.Add($"{key}: capitalised '{informal.Value}' in '{value}'");
-        }
+        foreach (var (key, value) in german) GermanStyle(key, value, findings);
         Assert.True(findings.Count == 0, "German style:\n" + string.Join("\n", findings));
         Assert.True(german.Values.Count(v => InformalAddress().IsMatch(v)) >= 50, "The German texts address the user with du.");
         Assert.Equal("Mit Liebe in der Schweiz gemacht", german["MadeInSwitzerland"]);
+    }
+
+    [Fact]
+    public void German_api_reference_cli_reference_and_documentation_use_the_informal_address()
+    {
+        // The German API reference (ApiDocs.de.resx, also the generated reference pages), the CLI reference texts
+        // (CliReference/Translations/de.json) and the documentation site (website/i18n/de: pages with their front matter, code.json,
+        // the navbar, footer and sidebar labels) follow the rules of the UI: lowercase du, never Sie/Ihr/Ihnen, no ß.
+        var root = TestHost.RepositoryRoot();
+        var findings = new List<string>();
+        foreach (var data in XDocument.Load(Path.Combine(WebRoot, "Resources", "ApiDocs.de.resx")).Root!.Elements("data"))
+            GermanStyle("ApiDocs " + (string)data.Attribute("name")!, (string?)data.Element("value") ?? "", findings);
+        var cli = Path.Combine(root, "tests", "ContextIndex.IntegrationTests", "CliReference", "Translations", "de.json");
+        var cliTexts = JsonSerializer.Deserialize<Dictionary<string, string>>(File.ReadAllText(cli))!;
+        foreach (var (english, text) in cliTexts) GermanStyle($"CLI '{english[..Math.Min(50, english.Length)]}'", text, findings);
+        var pages = 0;
+        foreach (var file in Directory.EnumerateFiles(Path.Combine(root, "website", "i18n", "de"), "*", SearchOption.AllDirectories).Order(StringComparer.Ordinal))
+        {
+            var shown = Path.GetRelativePath(root, file).Replace('\\', '/');
+            if (file.EndsWith(".json", StringComparison.OrdinalIgnoreCase))
+                foreach (var (key, message) in DocusaurusMessages(JsonNode.Parse(File.ReadAllText(file)), "")) GermanStyle($"{shown} {key}", message, findings);
+            else if (file.EndsWith(".md", StringComparison.OrdinalIgnoreCase) || file.EndsWith(".mdx", StringComparison.OrdinalIgnoreCase))
+            {
+                GermanStyle(shown, File.ReadAllText(file), findings);
+                pages++;
+            }
+        }
+        Assert.True(cliTexts.Count >= 100 && pages >= 100, $"German CLI texts ({cliTexts.Count}) and documentation pages ({pages}) were found.");
+        Assert.True(findings.Count == 0, "German style:\n" + string.Join("\n", findings));
     }
 
     [Fact]
@@ -400,9 +425,56 @@ public sealed partial class LanguageTests : IAsyncDisposable
     [GeneratedRegex(@"\b(?:du|dein|deine|deinen|deinem|deines|deiner|dir|dich|Du|Dein|Deine)\b")]
     private static partial Regex InformalAddress();
 
-    /// <summary>Text before a word that starts a sentence: nothing, or a sentence end, colon, quote, bracket or the start of a plural form.</summary>
-    [GeneratedRegex(@"(?:^|[.!?:;]\s+|[„“""'(«–—{]\s*)$")]
+    /// <summary>
+    /// Text before a word that starts a sentence: nothing, or a sentence end, colon, quote, bracket or the start of a plural form; in
+    /// Markdown also a link text, a tag, a table cell, emphasis, a heading, a list item, a paragraph and an arrow ("Schnellstart → Deinen …").
+    /// </summary>
+    [GeneratedRegex(@"(?:^|[.!?:;]\s+|[„“""'(«–—{\[→>|*#]\s*|\n\s*\n\s*|\n\s*(?:[-+]|\d+\.)\s+)$")]
     private static partial Regex SentenceStart();
+
+    /// <summary>What is not German prose in a text: fenced code blocks, code spans, URLs and HTML comments.</summary>
+    [GeneratedRegex(@"```[\s\S]*?```|`[^`\n]*`|https?://[^\s)\]>""']+|<!--[\s\S]*?-->")]
+    private static partial Regex NotGermanProse();
+
+    /// <summary>
+    /// The German style rules (docs/LOCALIZATION.md, "Translation rules"): the user is addressed with the informal, lowercase du
+    /// (du, dein, dir, dich; capitalised only at the start of a sentence, as in the Duden), capitalised Sie/Ihr/Ihnen are not allowed
+    /// (mid-sentence they are the formal address; a sentence that starts with "Sie" meaning "they" names its subject instead), and
+    /// Swiss spelling never writes "ß". Lowercase "sie"/"ihr" (they, her, its) are fine. Code, URLs and a word quoted as a word
+    /// („Sie“) are not checked.
+    /// </summary>
+    private static void GermanStyle(string source, string value, List<string> findings)
+    {
+        var text = NotGermanProse().Replace(value.ReplaceLineEndings("\n"), m => m.Value.StartsWith("```", StringComparison.Ordinal) ? "\n\n" : "0");
+        string Excerpt(int index) => text[Math.Max(0, index - 60)..Math.Min(text.Length, index + 60)].ReplaceLineEndings(" ");
+        if (text.IndexOf('ß', StringComparison.Ordinal) is var eszett and >= 0) findings.Add($"{source}: ß in '…{Excerpt(eszett)}…'");
+        foreach (Match formal in FormalAddress().Matches(text))
+        {
+            var end = formal.Index + formal.Length;
+            if (formal.Index > 0 && text[formal.Index - 1] == '„' && end < text.Length && text[end] == '“') continue;
+            findings.Add($"{source}: formal '{formal.Value}' in '…{Excerpt(formal.Index)}…'");
+        }
+        foreach (Match informal in CapitalisedInformal().Matches(text))
+            if (!SentenceStart().IsMatch(text[..informal.Index])) findings.Add($"{source}: capitalised '{informal.Value}' in '…{Excerpt(informal.Index)}…'");
+    }
+
+    /// <summary>The translated texts of a Docusaurus translation file: every "message" value with its key.</summary>
+    private static IEnumerable<(string Key, string Message)> DocusaurusMessages(JsonNode? node, string key)
+    {
+        switch (node)
+        {
+            case JsonObject entry:
+                foreach (var (name, child) in entry)
+                {
+                    if (name == "message" && child is JsonValue message) yield return (key, (string?)message ?? "");
+                    else if (name != "description") foreach (var nested in DocusaurusMessages(child, name)) yield return nested;
+                }
+                break;
+            case JsonArray items:
+                foreach (var item in items) foreach (var nested in DocusaurusMessages(item, key)) yield return nested;
+                break;
+        }
+    }
 
     public async ValueTask DisposeAsync()
     {

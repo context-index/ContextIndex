@@ -68,7 +68,7 @@ nicht übereinstimmt, verwende die Datei nicht und [melde das Problem](../develo
 ## 3. Signatur von SHA256SUMS.txt überprüfen (empfohlen) {#signature}
 
 Eine Prüfsumme allein beweist nur, dass die Datei mit `SHA256SUMS.txt` übereinstimmt. Die Signatur beweist, dass `SHA256SUMS.txt` selbst von der
-Release-Pipeline des Repositorys erstellt wurde. Zusammen decken beide Prüfungen daher jede Datei des Releases ab. Die Signatur ist *schlüssellos*: Sie wurde mit einem
+Release-Pipeline des Repositorys erstellt wurde. Zusammen decken beide Prüfungen daher jede Datei des Releases ab. Die Signatur ist *schlüssellos*, das heisst, sie wurde mit einem
 kurzlebigen Zertifikat erstellt, das für den GitHub-Actions-Workflow-Lauf ausgestellt wurde, und ist im öffentlichen Transparenzprotokoll von Sigstore verzeichnet
 ([Rekor](https://search.sigstore.dev/)). Es gibt keinen Projektschlüssel, den du herunterladen oder dem du vertrauen musst.
 
@@ -146,7 +146,7 @@ Es erscheint keine Meldung; das System prüft keine Signaturen. Überprüfe die 
 ## .NET-Tool {#net-tool}
 
 Die CLI als .NET-Tool (`ContextIndex.Cli*.nupkg`, [CLI-Installation](../cli/index.md#net-tool)) wird weder von SmartScreen noch von
-Gatekeeper geprüft und zeigt keine Warnung: Sie wird über `dotnet` ausgeführt (ohne eigene unsignierte ausführbare Datei), und die Pakete haben keine NuGet-Signatur.
+Gatekeeper geprüft und zeigt keine Warnung, denn sie wird über `dotnet` ausgeführt (ohne eigene unsignierte ausführbare Datei), und die Pakete haben keine NuGet-Signatur.
 Überprüfe die heruntergeladenen `.nupkg`-Dateien mit [Schritt 2](#checksum) und [Schritt 3](#signature) (die Dateien sind in `SHA256SUMS.txt` aufgeführt) und
 installiere sie anschliessend **nur** aus diesem Ordner:
 

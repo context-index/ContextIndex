@@ -26,11 +26,11 @@ So liest du diese Seite und die `curl`-Beispiele: [API-Referenz](../reference).
 | [`DELETE /api/v1/chat/conversations/{id}`](#delete-chat-conversations-id) | Eine Unterhaltung mit allen Nachrichten löschen. | Sitzung |
 | [`POST /api/v1/chat/conversations/{id}/messages`](#post-chat-conversations-id-messages) | Eine Frage stellen (oder regenerate=true: die letzte Antwort ersetzen); die Antwort wird als Server-Sent Events gestreamt (started, tool, evidence, web, queued, generating, reasoning, token, consent-required, done \| error). | Sitzung |
 | [`POST /api/v1/chat/conversations/{id}/stop`](#post-chat-conversations-id-stop) | Die Antwort stoppen, die gerade generiert wird (die Teilantwort wird mit status stopped gespeichert). | Sitzung |
-| [`POST /api/v1/chat/conversations/{id}/viewed`](#post-chat-conversations-id-viewed) | Die Unterhaltung als gesehen markieren: Ihre letzte Antwort gilt nicht mehr als ungesehen (die Unterhaltungsliste und das Chat-Badge ziehen nach). | Sitzung |
+| [`POST /api/v1/chat/conversations/{id}/viewed`](#post-chat-conversations-id-viewed) | Die Unterhaltung als gesehen markieren: Die letzte Antwort der Unterhaltung gilt nicht mehr als ungesehen (die Unterhaltungsliste und das Chat-Badge ziehen nach). | Sitzung |
 | [`GET /api/v1/chat/conversations/{id}/memory`](#get-chat-conversations-id-memory) | Die Gedächtnisnotizen der Unterhaltung (Markdown) und ob sie dem Modell übergeben werden. | Sitzung |
 | [`PUT /api/v1/chat/conversations/{id}/memory`](#put-chat-conversations-id-memory) | Das Gedächtnis der Unterhaltung ein- oder ausschalten und/oder sein Markdown ersetzen (ein leerer Text leert es). Geheimnisartige Werte werden vor dem Speichern ersetzt (redacted=true in der Antwort); höchstens 20.000 Zeichen. | Sitzung |
 | [`GET /api/v1/chat/conversations/{id}/memory.md`](#get-chat-conversations-id-memory-md) | Das Gedächtnis der Unterhaltung als Markdown-Datei exportieren. | Sitzung |
-| [`POST /api/v1/chat/conversations/{id}/messages/{messageId}/memory-proposal`](#post-chat-conversations-id-messages-messageid-memory-proposal) | Die Notiz annehmen, die eine Antwort für das Gedächtnis vorschlägt (nach einer Frage wie „merk dir, dass ...“): Sie wird angehängt und das Gedächtnis eingeschaltet. | Sitzung |
+| [`POST /api/v1/chat/conversations/{id}/messages/{messageId}/memory-proposal`](#post-chat-conversations-id-messages-messageid-memory-proposal) | Die Notiz annehmen, die eine Antwort für das Gedächtnis vorschlägt (nach einer Frage wie „merk dir, dass ...“): Die Notiz wird angehängt und das Gedächtnis eingeschaltet. | Sitzung |
 | [`DELETE /api/v1/chat/conversations/{id}/messages/{messageId}/memory-proposal`](#delete-chat-conversations-id-messages-messageid-memory-proposal) | Eine vorgeschlagene Gedächtnisnotiz verwerfen (es wird nichts gespeichert). | Sitzung |
 | [`POST /api/v1/chat/conversations/{id}/messages/{messageId}/consent`](#post-chat-conversations-id-messages-messageid-consent) | Eine offene Zugriffsanfrage ('consent-required') erlauben (allow=true; projectIds: einige der aufgeführten Projekte, null oder leer = alle lesbaren Projekte; once=true: nur für diese Antwort, wird nicht gemerkt) oder ablehnen. Beim Erlauben werden die Berechtigungen erneut geprüft und die Unterhaltung mit diesem Umfang auf „Meine Projekte“ umgestellt (einmal erlauben lässt den Umfang der Unterhaltung unverändert); beantworte die Frage danach erneut mit consentMessageId über POST .../messages. | Sitzung |
 | [`PUT /api/v1/chat/conversations/{id}/messages/{messageId}/feedback`](#put-chat-conversations-id-messages-messageid-feedback) | Eine Antwort als hilfreich ('up') oder nicht hilfreich ('down') bewerten; ein leerer Wert entfernt die Bewertung. | Sitzung |
@@ -442,7 +442,7 @@ curl -X POST \
 
 ## `POST /api/v1/chat/conversations/{id}/viewed` {#post-chat-conversations-id-viewed}
 
-Die Unterhaltung als gesehen markieren: Ihre letzte Antwort gilt nicht mehr als ungesehen (die Unterhaltungsliste und das Chat-Badge ziehen nach).
+Die Unterhaltung als gesehen markieren: Die letzte Antwort der Unterhaltung gilt nicht mehr als ungesehen (die Unterhaltungsliste und das Chat-Badge ziehen nach).
 
 | | |
 |---|---|
@@ -604,7 +604,7 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 
 ## `POST /api/v1/chat/conversations/{id}/messages/{messageId}/memory-proposal` {#post-chat-conversations-id-messages-messageid-memory-proposal}
 
-Die Notiz annehmen, die eine Antwort für das Gedächtnis vorschlägt (nach einer Frage wie „merk dir, dass ...“): Sie wird angehängt und das Gedächtnis eingeschaltet.
+Die Notiz annehmen, die eine Antwort für das Gedächtnis vorschlägt (nach einer Frage wie „merk dir, dass ...“): Die Notiz wird angehängt und das Gedächtnis eingeschaltet.
 
 | | |
 |---|---|

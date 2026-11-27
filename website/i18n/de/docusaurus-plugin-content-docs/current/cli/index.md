@@ -163,7 +163,7 @@ Commands (contextindex <command> --help shows the options of a command; L = loca
 
 ## Konfiguration {#configuration}
 
-Die CLI liest ihre Konfiguration nur aus **Umgebungsvariablen** und `--data`. Sie liest `appsettings.json` **nicht** (weder
+Die CLI liest ihre Konfiguration nur aus **Umgebungsvariablen** und `--data`. `appsettings.json` liest sie **nicht** (weder
 ihre eigene noch die der Web-App) und akzeptiert keine Überschreibungen mit `--Section:Key=value`. Einstellungen, die ein Administrator in der
 `appsettings.json` der Web-App hinterlegt hat, müssen für die CLI als Umgebungsvariablen erneut angegeben werden; andernfalls verwendet die CLI ihre Standardwerte.
 
