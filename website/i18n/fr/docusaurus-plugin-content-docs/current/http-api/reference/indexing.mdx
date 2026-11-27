@@ -268,6 +268,21 @@ Les objets JSON des requêtes et des réponses de cette page. Les noms des propr
 | `total` | entier (int32) | oui |  |
 | `items` | tableau de [`DiagnosticSummary`](#schema-diagnosticsummary) | oui |  |
 
+### `IndexDeviceProgress` {#schema-indexdeviceprogress}
+
+| Propriété | Type | Obligatoire | Description |
+|---|---|---|---|
+| `id` | chaîne | oui |  |
+| `label` | chaîne | oui |  |
+| `kind` | chaîne | oui |  |
+| `state` | chaîne | oui |  |
+| `done` | entier (int64) | oui |  |
+| `perSecond` | nombre (double), accepte null | oui |  |
+| `utilization` | nombre (double), accepte null | oui |  |
+| `sessions` | entier (int32) | oui |  |
+| `note` | chaîne, accepte null | non |  |
+| `share` | nombre (double) | non |  |
+
 ### `IndexRunSummary` {#schema-indexrunsummary}
 
 | Propriété | Type | Obligatoire | Description |
@@ -335,6 +350,7 @@ Les objets JSON des requêtes et des réponses de cette page. Les noms des propr
 | `queueDepth` | entier (int32) | non | Par défaut : `0`. |
 | `unit` | chaîne | non | Par défaut : `items`. |
 | `workers` | tableau de [`IndexWorkerProgress`](#schema-indexworkerprogress) | non |  |
+| `devices` | tableau de [`IndexDeviceProgress`](#schema-indexdeviceprogress) | non |  |
 | `note` | chaîne, accepte null | non |  |
 | `queuedItems` | entier (int64) | non |  |
 | `queueDevice` | chaîne, accepte null | non |  |

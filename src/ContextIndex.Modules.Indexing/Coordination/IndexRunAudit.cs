@@ -47,6 +47,30 @@ public static class IndexRunAudit
         Details = $"run: {run.Id}; configured: {configured}; {reason}",
     };
 
+    /// <summary>The embedding stage ran on a device pool: what each device did (texts, throughput, share), and the devices refused or failed.</summary>
+    public static AuditEvent DevicePoolUsed(IndexRun run, IReadOnlyList<Engine.EmbeddingPoolDeviceOutcome> devices, string? note) => new()
+    {
+        Actor = AuditActor.System.Actor, Action = "indexing.embedding-device-pool-used", Target = run.ProjectId,
+        Success = devices.All(d => d.State is Engine.EmbeddingPoolDeviceStates.Active or Engine.EmbeddingPoolDeviceStates.Refused),
+        Details = Clip($"run: {run.Id}; " + string.Join("; ", devices.Select(Describe)) + (note is { Length: > 0 } ? "; note: " + note : "")),
+    };
+
+    /// <summary>A device of the run's device pool failed or paused and was taken out; the others took its work.</summary>
+    public static AuditEvent DeviceFailed(IndexRun run, Engine.EmbeddingPoolDeviceOutcome device) => new()
+    {
+        Actor = AuditActor.System.Actor, Action = "indexing.embedding-device-failed", Target = run.ProjectId, Success = false,
+        Details = Clip($"run: {run.Id}; device: {device.Name} ({device.DeviceId}); state: {device.State}; texts before: {device.Texts}; {device.Reason ?? "-"}"),
+    };
+
+    private static string Describe(Engine.EmbeddingPoolDeviceOutcome d)
+    {
+        if (d.State != Engine.EmbeddingPoolDeviceStates.Active) return $"{d.Name} ({d.DeviceId}): {d.State}" + (d.Reason is { } why ? " - " + why : "");
+        var rate = d.TextsPerSecond is { } perSecond ? perSecond.ToString("0.#", System.Globalization.CultureInfo.InvariantCulture) + "/s" : "-";
+        return $"{d.Name} ({d.DeviceId}): {d.Texts} texts, {rate}, {Math.Round(d.Share * 100)} %";
+    }
+
+    private static string Clip(string text) => text.Length <= 2000 ? text : text[..1999] + "…";
+
     public static AuditEvent Finished(IndexRun run) => new()
     {
         Actor = AuditActor.System.Actor, Action = "indexing.run-finished", Target = run.ProjectId,

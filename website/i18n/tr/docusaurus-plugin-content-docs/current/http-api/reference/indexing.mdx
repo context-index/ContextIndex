@@ -268,6 +268,21 @@ Bu sayfadaki istek ve yanıtların JSON nesneleri. Özellik adları `camelCase` 
 | `total` | tam sayı (int32) | evet |  |
 | `items` | [`DiagnosticSummary`](#schema-diagnosticsummary) dizisi | evet |  |
 
+### `IndexDeviceProgress` {#schema-indexdeviceprogress}
+
+| Özellik | Tür | Zorunlu | Açıklama |
+|---|---|---|---|
+| `id` | dize | evet |  |
+| `label` | dize | evet |  |
+| `kind` | dize | evet |  |
+| `state` | dize | evet |  |
+| `done` | tam sayı (int64) | evet |  |
+| `perSecond` | sayı (double), null olabilir | evet |  |
+| `utilization` | sayı (double), null olabilir | evet |  |
+| `sessions` | tam sayı (int32) | evet |  |
+| `note` | dize, null olabilir | hayır |  |
+| `share` | sayı (double) | hayır |  |
+
 ### `IndexRunSummary` {#schema-indexrunsummary}
 
 | Özellik | Tür | Zorunlu | Açıklama |
@@ -335,6 +350,7 @@ Bu sayfadaki istek ve yanıtların JSON nesneleri. Özellik adları `camelCase` 
 | `queueDepth` | tam sayı (int32) | hayır | Varsayılan: `0`. |
 | `unit` | dize | hayır | Varsayılan: `items`. |
 | `workers` | [`IndexWorkerProgress`](#schema-indexworkerprogress) dizisi | hayır |  |
+| `devices` | [`IndexDeviceProgress`](#schema-indexdeviceprogress) dizisi | hayır |  |
 | `note` | dize, null olabilir | hayır |  |
 | `queuedItems` | tam sayı (int64) | hayır |  |
 | `queueDevice` | dize, null olabilir | hayır |  |

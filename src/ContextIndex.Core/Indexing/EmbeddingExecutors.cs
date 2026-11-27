@@ -95,3 +95,52 @@ public interface IEmbeddingDeviceInfo
     /// <summary>Display name of the device (null: unknown).</summary>
     string? DeviceName { get; }
 }
+
+/// <summary>
+/// Optional: a provider that can run its model on several devices at once for one embedding stage (a device pool; the local ONNX runtime).
+/// The indexer opens a pool only for a scheduler that plans one (<see cref="IEmbeddingDevicePoolScheduler"/>); the provider's own placement
+/// keeps serving queries meanwhile.
+/// </summary>
+public interface IEmbeddingDevicePoolSource
+{
+    /// <summary>Whether this provider can open device pools now (a decorator answers for the provider it wraps).</summary>
+    bool SupportsDevicePools => true;
+
+    /// <summary>The devices the model could run on now, with what the vector-space guard knows about each.</summary>
+    Task<EmbeddingPoolCandidates> ListPoolDevicesAsync(CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Opens one executor per device (its own sessions; probe vectors checked against the vector space first). Devices that cannot be opened
+    /// or whose vectors differ are refused with the reason. Dispose the pool when the stage ends.
+    /// </summary>
+    Task<IEmbeddingDevicePool> OpenPoolAsync(IReadOnlyList<EmbeddingPoolDeviceUse> devices, CancellationToken cancellationToken);
+}
+
+/// <summary>What a provider offers for device pools: the model and the devices it can run on now.</summary>
+public sealed record EmbeddingPoolCandidates(string Model, string? Precision, double ConsistencyThreshold, IReadOnlyList<EmbeddingPoolDevice> Devices);
+
+/// <summary>An open device pool: its executors (one per device) and the devices it refused.</summary>
+public interface IEmbeddingDevicePool : IDisposable
+{
+    IReadOnlyList<IEmbeddingDeviceExecutor> Executors { get; }
+    IReadOnlyList<EmbeddingPoolDeviceRefusal> Refused { get; }
+}
+
+/// <summary>An executor of a device pool: the device it runs on.</summary>
+public interface IEmbeddingDeviceExecutor : IEmbeddingExecutor
+{
+    /// <summary><see cref="EmbeddingPoolDevice.Id"/>.</summary>
+    string DeviceId { get; }
+
+    /// <summary><see cref="EmbeddingPoolDeviceKinds"/>.</summary>
+    string PoolDeviceKind { get; }
+}
+
+/// <summary>
+/// An executor's device failed while it worked (driver reset, device removed, out of memory): the indexer takes the executor out of the run and
+/// reroutes its batch to the others.
+/// </summary>
+public sealed class EmbeddingDeviceFailedException(string deviceId, string message, Exception? inner = null) : Exception(message, inner)
+{
+    public string DeviceId { get; } = deviceId;
+}

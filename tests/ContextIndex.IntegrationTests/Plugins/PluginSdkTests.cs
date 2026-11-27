@@ -163,7 +163,10 @@ public sealed class PluginSdkTests : IDisposable
                           // The indexing-engine contracts (plugin API 1.3) were added to the SDK only.
                           "IndexingEngineApi", "IEmbeddingWorkScheduler", "IIndexingProgressObserver", "IndexingResourceSnapshot", "EmbeddingExecutorInfo",
                           "EmbeddingScheduleRequest", "EmbeddingSchedulePlan", "EmbeddingBatchRoutingRequest", "IndexingProgressSnapshot", "IndexingStageSnapshot",
-                          "IndexingWorkerSnapshot"];
+                          "IndexingWorkerSnapshot",
+                          // Device pools (indexing-engine contract 2) were added to the SDK only.
+                          "IEmbeddingDevicePoolScheduler", "IEmbeddingBatchObserver", "EmbeddingPoolDeviceKinds", "EmbeddingPoolDevice", "EmbeddingDevicePoolRequest",
+                          "EmbeddingDevicePoolPlan", "EmbeddingPoolDeviceUse", "EmbeddingPoolDeviceRefusal", "EmbeddingDevicePool", "EmbeddingBatchCompletion"];
         // The generic extension points (plugin API 1.3) were added to the SDK only.
         added = [.. added, .. ExtensionPointContracts];
         var contracts = typeof(IContextIndexPlugin).Assembly.GetExportedTypes().Where(t => !added.Contains(t.Name)).ToList();

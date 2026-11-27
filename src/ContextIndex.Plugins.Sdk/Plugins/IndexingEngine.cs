@@ -14,8 +14,24 @@ namespace ContextIndex.Core.Plugins;
 /// </remarks>
 public static class IndexingEngineApi
 {
-    /// <summary>Version of the indexing-engine contract this SDK defines.</summary>
-    public const int Version = 1;
+    /// <summary>
+    /// Version of the indexing-engine contract this SDK defines. 2: device pools (<see cref="IEmbeddingDevicePoolScheduler"/>), batch outcomes
+    /// (<see cref="IEmbeddingBatchObserver"/>), holding a batch for a faster executor (<see cref="HoldRoute"/>) and the richer routing request.
+    /// </summary>
+    public const int Version = 2;
+    /// <summary>The contract version that added device pools.</summary>
+    public const int DevicePoolsVersion = 2;
+    /// <summary>Devices one embedding device pool may use.</summary>
+    public const int MaxPoolDevices = 8;
+    /// <summary>Sessions per device a device pool plan may ask for.</summary>
+    public const int MaxPoolSessionsPerDevice = 8;
+    /// <summary>
+    /// A <see cref="IEmbeddingWorkScheduler.Route"/> result (contract 2): start the batch on none of the free executors now; the host waits
+    /// until a busy executor frees a slot (at most <see cref="MaxHold"/>) and asks again. Without a busy executor the host ignores it.
+    /// </summary>
+    public const string HoldRoute = "@hold";
+    /// <summary>How long the host holds one batch at most before it starts it on a free executor of its own choice.</summary>
+    public static readonly TimeSpan MaxHold = TimeSpan.FromSeconds(2);
     /// <summary>How long <see cref="IEmbeddingWorkScheduler.Plan"/> or a routing or observer call may take before the host ignores it.</summary>
     public static readonly TimeSpan CallTimeout = TimeSpan.FromMilliseconds(250);
     /// <summary>Upper bound of the batch size and queue depth a plan may ask for.</summary>
@@ -59,6 +75,118 @@ public interface IEmbeddingWorkScheduler
     string? Route(EmbeddingBatchRoutingRequest request);
 }
 
+/// <summary>
+/// Optional (indexing-engine contract 2): a scheduler that runs the embedding stage on several devices at once - any combination of the CPU,
+/// GPUs and NPUs the host discovered. When it is the configured scheduler (and its plugin is licensed) and the embedding provider can open a
+/// device pool (the local ONNX runtime), the host calls <see cref="PlanDevices"/> once per embedding stage with the candidate devices, opens
+/// one executor per chosen device (with its own sessions), and routes the stage's batches over them with <see cref="IEmbeddingWorkScheduler.Route"/>.
+/// <para>
+/// The host keeps the vector space: before a device gets work its probe vectors are compared with those of the vector space's reference
+/// device; a device below the consistency threshold is refused whatever the plan says (<see cref="EmbeddingDevicePool.Refused"/>). A device
+/// that fails while it works is taken out of the pool and its batch rerouted to the others; the stage fails only when no device is left.
+/// Return null (or a plan without devices) to keep the host's single placement. Called with <see cref="IndexingEngineApi.CallTimeout"/>.
+/// </para>
+/// </summary>
+public interface IEmbeddingDevicePoolScheduler : IEmbeddingWorkScheduler
+{
+    /// <summary>The devices of one embedding stage (null or none: the host's single placement). Throw <see cref="PluginWorkRefusedException"/> without a licence.</summary>
+    EmbeddingDevicePoolPlan? PlanDevices(EmbeddingDevicePoolRequest request);
+
+    /// <summary>The host opened the pool: the executors it created per device and the devices it refused (once per stage, time-limited).</summary>
+    void PoolOpened(EmbeddingDevicePool pool)
+    {
+    }
+}
+
+/// <summary>Optional (indexing-engine contract 2): the outcome of every embedding batch, for schedulers that adapt to the measured speed.</summary>
+public interface IEmbeddingBatchObserver
+{
+    /// <summary>A batch finished (or failed) on an executor. Called off the pipeline's threads; must be fast and thread-safe.</summary>
+    void OnBatchCompleted(EmbeddingBatchCompletion completion);
+}
+
+/// <summary>Device kinds of <see cref="EmbeddingPoolDevice.Kind"/>.</summary>
+public static class EmbeddingPoolDeviceKinds
+{
+    public const string Cpu = "cpu";
+    public const string Gpu = "gpu";
+    public const string Npu = "npu";
+}
+
+/// <summary>A device the host can open for a device pool.</summary>
+/// <param name="Id">Stable device id (the vector-space device id): <c>cpu</c>, or <c>gpu:</c> and the device's stable id (GPUs and NPUs).</param>
+/// <param name="Kind"><see cref="EmbeddingPoolDeviceKinds"/>.</param>
+public sealed record EmbeddingPoolDevice(string Id, string Kind, string Name)
+{
+    /// <summary>NVIDIA, AMD, Intel, Apple, Qualcomm (null: unknown, or the CPU).</summary>
+    public string? Vendor { get; init; }
+    /// <summary>An integrated GPU (it shares the system memory and takes small batches).</summary>
+    public bool Integrated { get; init; }
+    /// <summary>Memory the model may use on the device (null: unknown).</summary>
+    public long? MemoryBytes { get; init; }
+    /// <summary>The model can run there now (false: <see cref="UnusableReason"/> says why).</summary>
+    public bool Usable { get; init; } = true;
+    public string? UnusableReason { get; init; }
+    /// <summary>A risk of using the device (English; e.g. an integrated GPU's timeout), shown next to it; the device stays usable.</summary>
+    public string? Warning { get; init; }
+    /// <summary>Sessions the host would open on the device (sized by its memory; the CPU shares one session between its threads).</summary>
+    public int DefaultSessions { get; init; } = 1;
+    /// <summary>The CPU: the worker threads the host would use (null for other devices).</summary>
+    public int? DefaultThreads { get; init; }
+    /// <summary>The device made the vector space (its vectors are the reference).</summary>
+    public bool Reference { get; init; }
+    /// <summary>Minimum cosine of the device's probe vectors against the reference device's (null: not measured yet; measured when the pool opens).</summary>
+    public double? MinCosine { get; init; }
+    /// <summary>Whether the device's vectors match the vector space (null: not measured yet).</summary>
+    public bool? Consistent { get; init; }
+    /// <summary>Texts per second the model reached on the device before (null: never measured).</summary>
+    public double? MeasuredTextsPerSecond { get; init; }
+}
+
+/// <summary>The input of <see cref="IEmbeddingDevicePoolScheduler.PlanDevices"/>.</summary>
+public sealed record EmbeddingDevicePoolRequest(string ProjectId, string ModelKey, string Model, long PendingTexts, IReadOnlyList<EmbeddingPoolDevice> Devices)
+{
+    /// <summary>The model's precision (fp32, fp16, int8, q4; null: unknown).</summary>
+    public string? Precision { get; init; }
+    /// <summary>The administrators' device selection (null: all suitable devices).</summary>
+    public IReadOnlyList<string>? SelectedDeviceIds { get; init; }
+    /// <summary>The minimum cosine a device needs to share the vector space.</summary>
+    public double ConsistencyThreshold { get; init; } = 0.999;
+    public int LogicalProcessors { get; init; } = Environment.ProcessorCount;
+    /// <summary>Indexing threads that may be busy at once (the CPU budget).</summary>
+    public int CpuBudgetThreads { get; init; } = Environment.ProcessorCount;
+    /// <summary>The batch size the host would use.</summary>
+    public int DefaultBatchSize { get; init; }
+}
+
+/// <summary>A scheduler's device pool for one embedding stage. Values are clamped to the API limits.</summary>
+public sealed record EmbeddingDevicePoolPlan
+{
+    /// <summary>The devices to open (ids of the request's devices; at most <see cref="IndexingEngineApi.MaxPoolDevices"/>).</summary>
+    public IReadOnlyList<EmbeddingPoolDeviceUse> Devices { get; init; } = [];
+    /// <summary>Devices the scheduler leaves out, with the reason (shown to administrators).</summary>
+    public IReadOnlyList<EmbeddingPoolDeviceRefusal> Refused { get; init; } = [];
+    /// <summary>Batch size of the stage (null: the host's).</summary>
+    public int? BatchSize { get; init; }
+    /// <summary>A short note for administrators (at most 300 characters).</summary>
+    public string? Note { get; init; }
+}
+
+/// <summary>One device of a pool plan.</summary>
+/// <param name="Sessions">Sessions on the device (null: <see cref="EmbeddingPoolDevice.DefaultSessions"/>; an NPU runs one call at a time).</param>
+/// <param name="Threads">The CPU: worker threads (null: the default).</param>
+public sealed record EmbeddingPoolDeviceUse(string Id, int? Sessions = null, int? Threads = null);
+
+/// <summary>A device left out of a pool, with the reason (English).</summary>
+public sealed record EmbeddingPoolDeviceRefusal(string Id, string Reason);
+
+/// <summary>The device pool the host opened: one executor per device that passed the consistency check, and the devices it refused.</summary>
+public sealed record EmbeddingDevicePool(IReadOnlyList<EmbeddingExecutorInfo> Executors, IReadOnlyList<EmbeddingPoolDeviceRefusal> Refused);
+
+/// <summary>The outcome of one batch (<see cref="IEmbeddingBatchObserver"/>).</summary>
+/// <param name="Elapsed">Time the executor took for it (tokenizing and inference; not the wait in the queue).</param>
+public sealed record EmbeddingBatchCompletion(string ExecutorId, int Texts, long Characters, long Tokens, TimeSpan Elapsed, bool Succeeded, string? Error = null);
+
 /// <summary>Receives the progress of indexing runs (at most about once per second per run; called with <see cref="IndexingEngineApi.CallTimeout"/>).</summary>
 public interface IIndexingProgressObserver
 {
@@ -85,7 +213,13 @@ public sealed record IndexingResourceSnapshot(int LogicalProcessors, int CpuBudg
 /// <param name="TextsPerSecond">Measured throughput in this stage (null until measured).</param>
 /// <param name="FreeDeviceMemoryBytes">Free device memory (null: unknown).</param>
 public sealed record EmbeddingExecutorInfo(string Id, string DeviceKind, string? DeviceName, int MaxConcurrentBatches, int InFlight, double? TextsPerSecond,
-    long? FreeDeviceMemoryBytes);
+    long? FreeDeviceMemoryBytes)
+{
+    /// <summary>The pool device the executor runs on (<see cref="EmbeddingPoolDevice.Id"/>; null outside a device pool).</summary>
+    public string? DeviceId { get; init; }
+    /// <summary>Texts the executor finished in this stage.</summary>
+    public long CompletedTexts { get; init; }
+}
 
 /// <param name="PendingTexts">Texts known to be pending when the stage started (more may come while files are still being stored).</param>
 public sealed record EmbeddingScheduleRequest(string ProjectId, string ModelKey, long PendingTexts, int DefaultBatchSize, IndexingResourceSnapshot Resources);
@@ -97,6 +231,16 @@ public sealed record EmbeddingSchedulePlan
     public int? QueueDepth { get; init; }
     /// <summary>Batches in flight per executor id (missing ids keep their capacity).</summary>
     public IReadOnlyDictionary<string, int>? MaxConcurrentBatches { get; init; }
+    /// <summary>
+    /// Contract 2: work stealing at the end of the stage. Once no batch waits any more, a free executor that is much faster computes a batch a
+    /// slower executor is still computing; the first result is stored and the other attempt cancelled (storing is idempotent).
+    /// </summary>
+    public bool? StealTail { get; init; }
+    /// <summary>
+    /// Contract 2: texts per call at most per executor id (a slow device of a pool gets smaller batches than the stage's; a larger batch routed
+    /// to it is split and its rest dispatched next). Values at or above the stage's batch size have no effect.
+    /// </summary>
+    public IReadOnlyDictionary<string, int>? MaxBatchTexts { get; init; }
 
     public static EmbeddingSchedulePlan Automatic { get; } = new();
 }
@@ -104,7 +248,17 @@ public sealed record EmbeddingSchedulePlan
 /// <param name="Texts">Texts in the batch.</param>
 /// <param name="Characters">Characters of the batch (a cost estimate: batches are sorted by length).</param>
 /// <param name="Executors">Executors with a free slot now (route to one of them).</param>
-public sealed record EmbeddingBatchRoutingRequest(int Texts, long Characters, IReadOnlyList<EmbeddingExecutorInfo> Executors);
+public sealed record EmbeddingBatchRoutingRequest(int Texts, long Characters, IReadOnlyList<EmbeddingExecutorInfo> Executors)
+{
+    /// <summary>Every executor of the stage that still takes work, busy ones included (contract 2).</summary>
+    public IReadOnlyList<EmbeddingExecutorInfo> AllExecutors { get; init; } = [];
+    /// <summary>Texts waiting in the prepared batches behind this one (contract 2).</summary>
+    public long QueuedTexts { get; init; }
+    /// <summary>Texts of the stage not stored yet, this batch included (contract 2; null: unknown).</summary>
+    public long? RemainingTexts { get; init; }
+    /// <summary>How often the host held this batch already (<see cref="IndexingEngineApi.HoldRoute"/>; contract 2).</summary>
+    public int Holds { get; init; }
+}
 
 /// <summary>Progress of a run for observers.</summary>
 public sealed record IndexingProgressSnapshot(Guid RunId, string ProjectId, string Phase, DateTimeOffset StartedAt, IReadOnlyList<IndexingStageSnapshot> Stages);

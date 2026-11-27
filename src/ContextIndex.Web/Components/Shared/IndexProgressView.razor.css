@@ -108,6 +108,15 @@
 .ci-worker-list { display: grid; grid-template-columns: minmax(0, 9rem) minmax(80px, 1fr) minmax(0, 12rem) minmax(0, 1.4fr); gap: 4px 12px;
     align-items: center; padding-inline-start: 26px; font-size: 12px; }
 .ci-worker { display: contents; }
+/* The devices of a device pool under the embedding stage: name, busy share, throughput and share of the texts, state. */
+.ci-device-list { display: grid; grid-template-columns: minmax(0, 14rem) minmax(80px, 1fr) minmax(0, 14rem) minmax(0, 1fr); gap: 4px 12px;
+    margin-top: 6px; padding-inline-start: 22px; font-size: 12px; }
+.ci-device { display: contents; }
+.ci-device > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; line-height: 18px; }
+.ci-device-name { color: var(--ci-text-2); }
+.ci-device-kind { font-size: 11px; font-weight: 600; color: var(--ci-text-muted); }
+.ci-device-note { color: var(--ci-text-muted); }
+.ci-device[data-state="failed"] .ci-device-note { color: var(--ci-error-text); }
 .ci-worker > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; line-height: 18px; }
 .ci-worker-name { color: var(--ci-text-2); }
 .ci-worker-current { font-family: var(--ci-font-mono); font-size: 11px; color: var(--ci-text-muted); direction: ltr; text-align: start; unicode-bidi: isolate; }
@@ -156,6 +165,8 @@
     }
     .ci-progress-resources { height: auto; }
     .ci-worker-list { grid-template-columns: minmax(0, 7rem) minmax(60px, 1fr) minmax(0, 8rem); padding-inline-start: 8px; }
+    .ci-device-list { grid-template-columns: minmax(0, 8rem) minmax(60px, 1fr) minmax(0, 9rem); padding-inline-start: 8px; }
+    .ci-device-note { grid-column: 2 / -1; }
     .ci-worker-current { grid-column: 2 / -1; }
 }
 

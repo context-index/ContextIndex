@@ -239,6 +239,10 @@ public static class DependencyInjection
         if (host is ContextIndexHostKind.Web) services.AddHostedService(sp => sp.GetRequiredService<EmbeddingVectorSpaceService>());
         services.AddScoped<EmbeddingHardwareService>();
         services.AddScoped<DirectMlRedistributableService>();
+        // Embedding device pools (several devices at once for an indexing-engine plugin's device-pool scheduler): the selection and measurements.
+        services.AddSingleton<EmbeddingDevicePoolStore>();
+        services.AddSingleton<ContextIndex.Modules.Indexing.Engine.IEmbeddingDevicePoolSettings>(sp => sp.GetRequiredService<EmbeddingDevicePoolStore>());
+        services.AddScoped<EmbeddingDevicePoolService>();
         // NPU support of local embedding models (Npu/): the execution providers (Windows ML catalog, configured libraries, CoreML's Neural
         // Engine) registered with this process's ONNX Runtime, and the models prepared for the NPU. Web host only: the preparation runs in a
         // worker process started from it, and the NPU evaluator falls back to the built-in providers elsewhere.

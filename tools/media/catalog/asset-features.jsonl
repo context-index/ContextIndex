@@ -8653,6 +8653,8 @@
 {"asset": "video:intro-animated", "feature": "indexing.indexing-now.progress.resources", "relation": "shows", "origin": "auto", "rule": "via screenshot:indexing/page"}
 {"asset": "video:intro-animated", "feature": "indexing.indexing-now.progress.stage", "relation": "shows", "origin": "auto", "rule": "via screenshot:indexing/page"}
 {"asset": "video:intro-animated", "feature": "indexing.indexing-now.progress.stage.detail", "relation": "shows", "origin": "auto", "rule": "via screenshot:indexing/page"}
+{"asset": "video:intro-animated", "feature": "indexing.indexing-now.progress.stage.devices", "relation": "shows", "origin": "auto", "rule": "records or recreates src/ContextIndex.Web/Components/Shared/IndexProgressView.razor"}
+{"asset": "video:intro-animated", "feature": "indexing.indexing-now.progress.stage.devices.device", "relation": "shows", "origin": "auto", "rule": "records or recreates src/ContextIndex.Web/Components/Shared/IndexProgressView.razor"}
 {"asset": "video:intro-animated", "feature": "indexing.indexing-now.progress.stage.worker-count", "relation": "shows", "origin": "auto", "rule": "via screenshot:indexing/page"}
 {"asset": "video:intro-animated", "feature": "indexing.indexing-now.progress.stage.workers", "relation": "shows", "origin": "auto", "rule": "via screenshot:indexing/page"}
 {"asset": "video:intro-animated", "feature": "indexing.indexing-now.progress.whole-run", "relation": "shows", "origin": "auto", "rule": "via screenshot:indexing/page"}

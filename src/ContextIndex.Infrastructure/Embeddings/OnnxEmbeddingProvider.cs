@@ -56,7 +56,7 @@ namespace ContextIndex.Infrastructure.Embeddings;
 /// by ONNX Runtime.
 /// </para>
 /// </remarks>
-public sealed class OnnxEmbeddingProvider : ITokenCountingEmbeddingProvider, IResidentEmbeddingModel, IEmbeddingCapacity, IDisposable
+public sealed partial class OnnxEmbeddingProvider : ITokenCountingEmbeddingProvider, IResidentEmbeddingModel, IEmbeddingCapacity, IDisposable
 {
     /// <summary>Padded tokens per GPU batch (texts × padded length).</summary>
     private const int GpuBatchTokens = 8192;
@@ -409,11 +409,20 @@ public sealed class OnnxEmbeddingProvider : ITokenCountingEmbeddingProvider, IRe
     {
         var prefix = (purpose == EmbeddingPurpose.Query ? profile.QueryPrefix : profile.PassagePrefix) ?? "";
         var maxTokens = Math.Clamp(profile.MaxInputTokens, 16, catalogModel?.MaxTokens ?? 8192);
-        var results = new float[inputs.Count][];
         if (sessions.Pool is { } pool) return EmbedOnGpu(pool, inputs, prefix, maxTokens, purpose, cancellationToken);
-        var session = sessions.Cpu!;
+        return EmbedOnCpu(sessions.Cpu!, inputs, prefix, maxTokens, purpose, parallelism, cancellationToken);
+    }
+
+    /// <summary>
+    /// The CPU path: one text per inference, <paramref name="threads"/> texts at once on one shared session (passages within the indexing CPU
+    /// budget, one permit per text, at background priority).
+    /// </summary>
+    private (float[][] Vectors, long Tokens) EmbedOnCpu(InferenceSession session, IReadOnlyList<string> inputs, string prefix, int maxTokens, EmbeddingPurpose purpose,
+        int threads, CancellationToken cancellationToken)
+    {
+        var results = new float[inputs.Count][];
         long tokens = 0;
-        if (inputs.Count == 1 || parallelism == 1)
+        if (inputs.Count == 1 || threads == 1)
         {
             for (var i = 0; i < inputs.Count; i++)
             {
@@ -441,7 +450,7 @@ public sealed class OnnxEmbeddingProvider : ITokenCountingEmbeddingProvider, IRe
         // Passages (indexing) share the process-wide indexing CPU budget; queries (search, chat) are interactive and unlimited.
         var passage = purpose == EmbeddingPurpose.Passage;
         // Passages: the indexing CPU budget (shared by all runs) and the Embedding CPU limit (with a project's override) both apply.
-        var workers = passage ? ResourceLimits.CpuThreads(ResourceFeature.Embedding, Math.Min(parallelism, IndexingCpuBudget.MaxThreads), profile.Model) : parallelism;
+        var workers = passage ? ResourceLimits.CpuThreads(ResourceFeature.Embedding, Math.Min(threads, IndexingCpuBudget.MaxThreads), profile.Model) : threads;
         if (passage) IndexingCpuBudget.ParallelFor(inputs.Count, i => encoded[i] = tokenizer!.Encode(prefix + inputs[i], maxTokens), cancellationToken, "ContextIndex tokenizer", workers);
         else RunParallel(() => Parallel.For(0, inputs.Count, new ParallelOptions { MaxDegreeOfParallelism = workers }, i => encoded[i] = tokenizer!.Encode(prefix + inputs[i], maxTokens)));
         foreach (var ids in encoded) tokens += ids.Length;
