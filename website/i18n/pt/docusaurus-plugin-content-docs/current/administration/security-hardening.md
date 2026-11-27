@@ -1,6 +1,6 @@
 ---
 title: Reforço da segurança
-description: Uma lista de verificação para executar o ContextIndex como servidor de equipa - TLS e proxies, início de sessão, origens, funções de base de dados com privilégios mínimos, segredos e o conjunto de chaves, ligações de saída, plugins, monitorização e auditoria.
+description: Uma lista de verificação para executar o ContextIndex como servidor de equipa – TLS e proxies, início de sessão, origens, funções de base de dados com privilégios mínimos, segredos e o conjunto de chaves, ligações de saída, plugins, monitorização e auditoria.
 ---
 
 O ContextIndex é seguro por predefinição numa única máquina: no modo Local, escuta apenas em `127.0.0.1`, não estabelece ligações de saída a menos que

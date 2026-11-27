@@ -1,6 +1,6 @@
 ---
 title: Güvenliği sıkılaştırma
-description: ContextIndex'i ekip sunucusu olarak çalıştırmak için kontrol listesi - TLS ve proxy'ler, oturum açma, kaynaklar, en az ayrıcalıklı veritabanı rolleri, gizli bilgiler ve anahtar halkası, dış bağlantılar, eklentiler, izleme ve denetim.
+description: ContextIndex'i ekip sunucusu olarak çalıştırmak için kontrol listesi – TLS ve proxy'ler, oturum açma, kaynaklar, en az ayrıcalıklı veritabanı rolleri, gizli bilgiler ve anahtar halkası, dış bağlantılar, eklentiler, izleme ve denetim.
 ---
 
 ContextIndex, tek bir makinede varsayılan olarak güvenlidir: Yerel modda yalnızca `127.0.0.1` adresini dinler, bir yönetici
