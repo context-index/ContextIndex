@@ -496,6 +496,65 @@ public sealed class SqliteKnowledgeStoreTests(SqliteTestDatabase database) : ICl
         Assert.Equal(2, (await other.GetStatisticsAsync([project], Ct))[0].EmbeddedChunks);
     }
 
+    /// <summary>
+    /// Regression (indexing page): leaving a page while its knowledge counts were read kept the computation running to its end (a SQLite
+    /// statement is not cancelled by its token), and the next page that needed the counts queued behind it. Now requests for the same
+    /// projects join the running computation, it continues while one of them still waits, and it stops (interrupted, never cached) when the
+    /// last one gave up; the next request computes again.
+    /// </summary>
+    [Fact]
+    public async Task A_statistics_computation_is_shared_and_stops_when_nobody_waits_for_it_anymore()
+    {
+        var store = await database.CreateStoreAsync();
+        var project = NewProject();
+        await store.UpsertDocumentAsync(Document(project, Guid.NewGuid(), "flight.md", [("one", "f1"), ("two", "f2")]), Ct);
+        var computed = store.StatisticsComputations;
+        store.AbandonedStatisticsGrace = TimeSpan.Zero;
+        // Another computation holds the gate: these requests wait for theirs.
+        await store.StatisticsGateForTesting.WaitAsync(Ct);
+        using var first = CancellationTokenSource.CreateLinkedTokenSource(Ct);
+        using var second = CancellationTokenSource.CreateLinkedTokenSource(Ct);
+        var a = store.GetStatisticsAsync([project], first.Token);
+        var b = store.GetStatisticsAsync([project], second.Token);
+        for (var i = 0; i < 200 && store.StatisticsComputationsRunning == 0; i++) await Task.Delay(10, Ct);
+        Assert.Equal(1, store.StatisticsComputationsRunning);
+
+        // One page is left: its request returns at once, the computation goes on for the other one.
+        await first.CancelAsync();
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => a.WaitAsync(TimeSpan.FromSeconds(5), Ct));
+        Assert.Equal(1, store.StatisticsComputationsRunning);
+        Assert.False(b.IsCompleted);
+
+        // The other page is left too: the computation stops before it computed anything.
+        await second.CancelAsync();
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => b.WaitAsync(TimeSpan.FromSeconds(5), Ct));
+        Assert.Equal(0, store.StatisticsComputationsRunning);
+        store.StatisticsGateForTesting.Release();
+        await Task.Delay(100, Ct);
+        Assert.Equal(computed, store.StatisticsComputations);
+
+        // Nothing was cached: the next requests compute once, together.
+        var results = await Task.WhenAll(store.GetStatisticsAsync([project], Ct), store.GetStatisticsAsync([project], Ct));
+        Assert.All(results, r => Assert.Equal(2, r[0].Chunks));
+        Assert.Equal(computed + 1, store.StatisticsComputations);
+        Assert.Equal(0, store.StatisticsComputationsRunning);
+
+        // With the grace (the default), the page opened next joins the computation the left page started.
+        store.AbandonedStatisticsGrace = TimeSpan.FromSeconds(30);
+        await store.UpsertDocumentAsync(Document(project, Guid.NewGuid(), "next.md", [("three", "f3")]), Ct);
+        await store.StatisticsGateForTesting.WaitAsync(Ct);
+        using var left = CancellationTokenSource.CreateLinkedTokenSource(Ct);
+        var abandoned = store.GetStatisticsAsync([project], left.Token);
+        for (var i = 0; i < 200 && store.StatisticsComputationsRunning == 0; i++) await Task.Delay(10, Ct);
+        await left.CancelAsync();
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => abandoned.WaitAsync(TimeSpan.FromSeconds(5), Ct));
+        Assert.Equal(1, store.StatisticsComputationsRunning);
+        var next = store.GetStatisticsAsync([project], Ct);
+        store.StatisticsGateForTesting.Release();
+        Assert.Equal(3, (await next)[0].Chunks);
+        Assert.Equal(computed + 2, store.StatisticsComputations);
+    }
+
     [Fact]
     public async Task Embedding_statistics_use_the_unique_index_instead_of_scanning_all_embeddings_per_chunk()
     {
