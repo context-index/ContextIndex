@@ -151,7 +151,7 @@ public static partial class FeatureUsageKeys
 public sealed class FeatureUsageCounters
 {
     /// <summary>Distinct keys kept in memory (the allow-list is smaller; this is a second bound).</summary>
-    public const int MaxKeys = 1024;
+    public const int MaxKeys = 4096;
 
     private readonly ConcurrentDictionary<string, long> counts = new(StringComparer.Ordinal);
     private volatile bool enabled = true;
