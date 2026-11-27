@@ -15,8 +15,8 @@ toc_max_heading_level: 2
 | [`GET /api/v1/search`](#get-search) | بحث هجين أو بالكلمات المفتاحية أو دلالي في مشروع واحد أو عدة مشاريع (project=a&project=b) أو كل المشاريع المتاحة. | قراءة |
 | [`GET /api/v1/documents/{id}`](#get-documents-id) | قراءة مستند (التقسيم إلى صفحات حسب نطاق الأسطر). | قراءة |
 | [`GET /api/v1/projects/{projectId}/document`](#get-projects-projectid-document) | قراءة مستند حسب المشروع والمسار. | قراءة |
-| [`GET /api/v1/documents/{id}/json`](#get-documents-id-json) | Read one value of an indexed JSON document by JSON Pointer (read-only). | قراءة |
-| [`GET /api/v1/projects/{projectId}/document/json`](#get-projects-projectid-document-json) | Read one value of an indexed JSON document by project, path and JSON Pointer (read-only). | قراءة |
+| [`GET /api/v1/documents/{id}/json`](#get-documents-id-json) | قراءة قيمة واحدة من مستند JSON مفهرس عبر JSON Pointer (للقراءة فقط). | قراءة |
+| [`GET /api/v1/projects/{projectId}/document/json`](#get-projects-projectid-document-json) | قراءة قيمة واحدة من مستند JSON مفهرس حسب المشروع والمسار وJSON Pointer (للقراءة فقط). | قراءة |
 | [`GET /api/v1/projects/{projectId}/documents`](#get-projects-projectid-documents) | سرد المستندات المفهرسة لمشروع. | قراءة |
 | [`GET /api/v1/projects/{projectId}/hierarchy`](#get-projects-projectid-hierarchy) | التسلسل الهرمي للتوثيق مع اكتشاف العناصر الأصل المفقودة/الملتبسة. | قراءة |
 | [`GET /api/v1/entities`](#get-entities) | البحث عن الكيانات حسب الاسم والنوع. | قراءة |
@@ -158,9 +158,9 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 
 ## `GET /api/v1/documents/{id}/json` {#get-documents-id-json}
 
-Read one value of an indexed JSON document by JSON Pointer (read-only).
+قراءة قيمة واحدة من مستند JSON مفهرس عبر JSON Pointer (للقراءة فقط).
 
-The value at the pointer (for example /cases/12/result; empty for the whole document) exactly as indexed, with its type, line range, size, value hash and the pointers of its first members or elements, read from the index as a stream: large JSON files are never loaded at once. Found is false with an error when the pointer does not exist.
+القيمة الموجودة عند المؤشر (مثل /cases/12/result؛ وفارغ للمستند كله) كما فُهرست تمامًا، مع نوعها ونطاق أسطرها وحجمها وتجزئة القيمة ومؤشرات أعضائها أو عناصرها الأولى، وتُقرأ من الفهرس تدفقيًا: لا تُحمَّل ملفات JSON الكبيرة دفعة واحدة أبدًا. وتكون قيمة Found هي false مع خطأ عندما لا يوجد المؤشر.
 
 | | |
 |---|---|
@@ -172,10 +172,10 @@ The value at the pointer (for example /cases/12/result; empty for the whole docu
 
 | الاسم | الموضع | النوع | مطلوب | الافتراضي | الوصف |
 |---|---|---|---|---|---|
-| `id` | المسار | عدد صحيح (int64) | نعم |  | Document id of an indexed JSON document (documentId in search results).<br/>النطاق: من 1 إلى حد الخادم. |
-| `pointer` | الاستعلام | سلسلة نصية | لا | `` | JSON Pointer (RFC 6901) of the value: /cases/12/result; ~1 is a slash and ~0 a tilde in a key. Empty for the whole document. |
-| `maxCharacters` | الاستعلام | عدد صحيح (int32) | لا | `20000` | Characters of the value's JSON text to return at most (default 20000, at most 200000); longer values are truncated.<br/>النطاق: من 100 إلى 200000. |
-| `maxChildren` | الاستعلام | عدد صحيح (int32) | لا | `50` | Pointers of the value's first members or elements to list (default 50, at most 500).<br/>النطاق: من 0 إلى 500. |
+| `id` | المسار | عدد صحيح (int64) | نعم |  | معرّف مستند JSON مفهرس (documentId في نتائج البحث).<br/>النطاق: من 1 إلى حد الخادم. |
+| `pointer` | الاستعلام | سلسلة نصية | لا | `` | مؤشر JSON Pointer (RFC 6901) للقيمة: /cases/12/result؛ يمثّل ~1 شرطة مائلة و~0 علامة تيلدا داخل المفتاح. فارغ للمستند كله. |
+| `maxCharacters` | الاستعلام | عدد صحيح (int32) | لا | `20000` | الحد الأقصى لعدد الأحرف المُعادة من نص JSON للقيمة (الافتراضي 20000، والحد الأقصى 200000)؛ وتُقتطع القيم الأطول.<br/>النطاق: من 100 إلى 200000. |
+| `maxChildren` | الاستعلام | عدد صحيح (int32) | لا | `50` | عدد مؤشرات الأعضاء أو العناصر الأولى للقيمة المطلوب سردها (الافتراضي 50، والحد الأقصى 500).<br/>النطاق: من 0 إلى 500. |
 
 **الاستجابات**
 
@@ -197,7 +197,7 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 
 ## `GET /api/v1/projects/{projectId}/document/json` {#get-projects-projectid-document-json}
 
-Read one value of an indexed JSON document by project, path and JSON Pointer (read-only).
+قراءة قيمة واحدة من مستند JSON مفهرس حسب المشروع والمسار وJSON Pointer (للقراءة فقط).
 
 | | |
 |---|---|
@@ -210,10 +210,10 @@ Read one value of an indexed JSON document by project, path and JSON Pointer (re
 | الاسم | الموضع | النوع | مطلوب | الافتراضي | الوصف |
 |---|---|---|---|---|---|
 | `projectId` | المسار | سلسلة نصية | نعم |  | معرّف المشروع (slug بأحرف صغيرة، وهو المعرّف المعروض ضمن المشاريع). |
-| `path` | الاستعلام | سلسلة نصية | نعم |  | Path of an indexed JSON document: source/relative/path or relative/path within the project. |
-| `pointer` | الاستعلام | سلسلة نصية | لا | `` | JSON Pointer (RFC 6901) of the value: /cases/12/result; ~1 is a slash and ~0 a tilde in a key. Empty for the whole document. |
-| `maxCharacters` | الاستعلام | عدد صحيح (int32) | لا | `20000` | Characters of the value's JSON text to return at most (default 20000, at most 200000); longer values are truncated.<br/>النطاق: من 100 إلى 200000. |
-| `maxChildren` | الاستعلام | عدد صحيح (int32) | لا | `50` | Pointers of the value's first members or elements to list (default 50, at most 500).<br/>النطاق: من 0 إلى 500. |
+| `path` | الاستعلام | سلسلة نصية | نعم |  | مسار مستند JSON مفهرس: source/relative/path أو relative/path داخل المشروع. |
+| `pointer` | الاستعلام | سلسلة نصية | لا | `` | مؤشر JSON Pointer (RFC 6901) للقيمة: /cases/12/result؛ يمثّل ~1 شرطة مائلة و~0 علامة تيلدا داخل المفتاح. فارغ للمستند كله. |
+| `maxCharacters` | الاستعلام | عدد صحيح (int32) | لا | `20000` | الحد الأقصى لعدد الأحرف المُعادة من نص JSON للقيمة (الافتراضي 20000، والحد الأقصى 200000)؛ وتُقتطع القيم الأطول.<br/>النطاق: من 100 إلى 200000. |
+| `maxChildren` | الاستعلام | عدد صحيح (int32) | لا | `50` | عدد مؤشرات الأعضاء أو العناصر الأولى للقيمة المطلوب سردها (الافتراضي 50، والحد الأقصى 500).<br/>النطاق: من 0 إلى 500. |
 
 **الاستجابات**
 

@@ -19,7 +19,7 @@ Hinweise zum Lesen dieser Seite und der `curl`-Beispiele: [API-Referenz](../refe
 | [`GET /api/v1/manage/projects/{id}`](#get-manage-projects-id) | Eine Projektkonfiguration (Ordnerpfade nur, wenn der Aufrufer das Projekt verwalten darf); die Location eines erstellten Projekts. | Sitzung |
 | [`PUT /api/v1/manage/projects/{id}`](#put-manage-projects-id) | Ein Projekt aktualisieren (Einstellungen, Ordner, Verknüpfungen). | Sitzung |
 | [`DELETE /api/v1/manage/projects/{id}`](#delete-manage-projects-id) | Ein Projekt, seine Datenbanken und seine Indexdaten löschen (Quelldateien werden nie angetastet). | Administrator |
-| [`PUT /api/v1/manage/projects/{id}/file-size-limit`](#put-manage-projects-id-file-size-limit) | Set the maximum file size of a source folder (folderId or folder name) or of the project (neither), in KB; null inherits. | Sitzung |
+| [`PUT /api/v1/manage/projects/{id}/file-size-limit`](#put-manage-projects-id-file-size-limit) | Die maximale Dateigrösse eines Quellordners (folderId oder Ordnername) oder des Projekts (keines von beiden) in KB festlegen; null übernimmt das übergeordnete Limit. | Sitzung |
 | [`GET /api/v1/manage/projects/{id}/deletion`](#get-manage-projects-id-deletion) | Der Zustand einer Projektlöschung: pending, running, failed (mit dem Grund) oder completed. | Administrator |
 | [`POST /api/v1/manage/projects/{id}/index`](#post-manage-projects-id-index) | Einen Indizierungslauf einreihen. | Sitzung |
 | [`GET /api/v1/manage/projects/{id}/git`](#get-manage-projects-id-git) | Git-Branch, Commit, Worktrees und nicht committete Änderungen der Projektordner. | Sitzung |
@@ -296,9 +296,9 @@ curl -X DELETE \
 
 ## `PUT /api/v1/manage/projects/{id}/file-size-limit` {#put-manage-projects-id-file-size-limit}
 
-Set the maximum file size of a source folder (folderId or folder name) or of the project (neither), in KB; null inherits.
+Die maximale Dateigrösse eines Quellordners (folderId oder Ordnername) oder des Projekts (keines von beiden) in KB festlegen; null übernimmt das übergeordnete Limit.
 
-1 KB to 4 GB (4194304 KB). A folder without its own limit uses the project's, a project without one the server default (Administration > Settings, 256 MB unless changed). Larger files are skipped and reported in the run's diagnostics; the change queues a run that indexes the files the old limit skipped. Limits above 50 MB are allowed: indexing time, disk space and embedding cost grow with the size.
+1 KB bis 4 GB (4194304 KB). Ein Ordner ohne eigenes Limit verwendet das des Projekts, ein Projekt ohne eigenes den Serverstandard (Administration > Einstellungen, 256 MB, sofern nicht geändert). Grössere Dateien werden übersprungen und in der Diagnose des Laufs gemeldet; die Änderung reiht einen Lauf ein, der die Dateien indiziert, die das alte Limit übersprungen hat. Limits über 50 MB sind erlaubt: Indizierungszeit, Speicherplatz und Embedding-Aufwand wachsen mit der Grösse.
 
 | | |
 |---|---|
@@ -320,7 +320,7 @@ Set the maximum file size of a source folder (folderId or folder name) or of the
 |---|---|
 | `application/json` | [`FileSizeLimitUpdate`](#schema-filesizelimitupdate) |
 
-Beispiel (Raise the limit of the docs folder to 512 MB):
+Beispiel (Das Limit des Ordners docs auf 512 MB erhöhen):
 
 ```json
 {
@@ -712,7 +712,7 @@ Ein Ordner (oder Git-Ref), der nur lesend indiziert wird.
 | `remoteUrl` | Zeichenfolge, null zulässig | nein | URL des entfernten Repositorys für GitMode.RemoteMirror. |
 | `scope` | [`KnowledgeScope`](#schema-knowledgescope) | nein |  |
 | `respectGitIgnore` | boolesch | nein |  |
-| `maxFileSizeKb` | Ganzzahl (int32) | nein | Maximum size of a file this folder indexes, in KB (1 KB to 4 GB); 0 (the default): the project's limit, else the server default.<br/>Larger files are skipped and reported (never silently); binary files are excluded by their content, not by their size. |
+| `maxFileSizeKb` | Ganzzahl (int32) | nein | Maximale Grösse einer Datei, die dieser Ordner indiziert, in KB (1 KB bis 4 GB); 0 (Standard): das Limit des Projekts, sonst der Serverstandard.<br/>Grössere Dateien werden übersprungen und gemeldet (nie stillschweigend); Binärdateien werden an ihrem Inhalt erkannt und ausgeschlossen, nicht an ihrer Grösse. |
 | `lastIndexedAt` | Zeichenfolge (date-time), null zulässig | nein |  |
 | `lastIndexedCommit` | Zeichenfolge, null zulässig | nein |  |
 | `lastIndexedBranch` | Zeichenfolge, null zulässig | nein |  |

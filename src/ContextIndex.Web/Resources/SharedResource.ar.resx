@@ -6695,4 +6695,19 @@
   <data name="TopBarSettingsSaved" xml:space="preserve"><value>حُفظت إعدادات الشريط العلوي.</value></data>
   <data name="TopBarSettingsTitle" xml:space="preserve"><value>أرقام الشريط العلوي</value></data>
   <data name="TopBarSettingsUnavailable" xml:space="preserve"><value>هذه الإعدادات غير متاحة الآن: المكوّن الإضافي ليس قيد الاستخدام، أو غير مرخَّص، أو لم يستجب. وتبقى إعداداتك محفوظة.</value></data>
+  <data name="AiEvtKind_load_cancelled" xml:space="preserve"><value>أُلغي التحميل</value></data>
+  <data name="AiEvtLoadCancelled" xml:space="preserve"><value>ألغى {0} التحميل</value></data>
+  <data name="AiRtCancelLoad" xml:space="preserve"><value>إلغاء التحميل</value></data>
+  <data name="AiRtCancelLoadHint" xml:space="preserve"><value>يوقف تحميل النموذج فورًا ويحرّر الذاكرة التي شغلها، ويبقى النموذج غير محمَّل.</value></data>
+  <data name="AiRtCancelLoadNamed" xml:space="preserve"><value>إلغاء تحميل {0}</value></data>
+  <data name="AiRtCancellingLoad" xml:space="preserve"><value>جارٍ الإلغاء…</value></data>
+  <data name="AiRtLoadCancelStopping" xml:space="preserve"><value>يجري إلغاء تحميل {0}، وتُحرَّر ذاكرته فور توقف التحميل.</value></data>
+  <data name="AiRtLoadCancelled" xml:space="preserve"><value>أُلغي تحميل {0}: توقف بعد {1} ث من الإلغاء، وحُرِّرت ذاكرته.</value></data>
+  <data name="EmbHwLoadCancelNothing" xml:space="preserve"><value>لم يكن {0} قيد التحميل.</value></data>
+  <data name="EmbHwLoadCancelled" xml:space="preserve"><value>أُلغي تحميل {0}، وسيُحمَّل مجددًا عند استخدامه التالي.</value></data>
+  <data name="EmbHwLoadCancelling" xml:space="preserve"><value>جارٍ الإلغاء: تُحرَّر الذاكرة بعد أن ينتهي ONNX Runtime من إنشاء الجلسة الحالية…</value></data>
+  <data name="EmbHwLoading" xml:space="preserve"><value>جارٍ التحميل…</value></data>
+  <data name="Svc_ChatModelLoadCancelled" xml:space="preserve"><value>ألغى أحد المسؤولين تحميل النموذج '{0}'.</value></data>
+  <data name="Svc_ChatModelNotLoading" xml:space="preserve"><value>النموذج '{0}' ليس قيد التحميل.</value></data>
+  <data name="Svc_EmbeddingLoadCancelled" xml:space="preserve"><value>ألغى {1} تحميل نموذج التضمين '{0}'، وسيُحمَّل مجددًا عند استخدامه التالي.</value></data>
 </root>

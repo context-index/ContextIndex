@@ -712,5 +712,7 @@
   "The key is <plugin id>/<extension id> (contextindex top-bar figures).": "Der Schlüssel ist <plugin id>/<extension id> (contextindex top-bar figures).",
   "Change your settings of a top-bar contribution (only values its form offers).": "Deine Einstellungen für einen Beitrag der oberen Leiste ändern (nur Werte, die sein Formular anbietet).",
   "Fields that are left out keep their values; an empty value list (--field devices=) clears a multiple choice.": "Ausgelassene Felder behalten ihre Werte; eine leere Werteliste (--field devices=) leert eine Mehrfachauswahl.",
-  "A field and its values (repeatable), e.g. --field show=selected --field devices=3f9a1c0b7d2e,a0b1c2d3e4f5.": "Ein Feld und seine Werte (wiederholbar), z. B. --field show=selected --field devices=3f9a1c0b7d2e,a0b1c2d3e4f5."
+  "A field and its values (repeatable), e.g. --field show=selected --field devices=3f9a1c0b7d2e,a0b1c2d3e4f5.": "Ein Feld und seine Werte (wiederholbar), z. B. --field show=selected --field devices=3f9a1c0b7d2e,a0b1c2d3e4f5.",
+  "Cancel the load of a profile's model in progress (it stays not loaded until its next use).": "Bricht das laufende Laden des Modells eines Profils ab (es bleibt bis zur nächsten Verwendung ungeladen).",
+  "Cancel a chat model's load in progress (it stops, its memory is released, it stays not loaded).": "Bricht das laufende Laden eines Chat-Modells ab (es hält an, der Speicher wird freigegeben, es bleibt ungeladen)."
 }

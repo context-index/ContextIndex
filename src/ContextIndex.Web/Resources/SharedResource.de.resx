@@ -6695,4 +6695,19 @@
   <data name="TopBarSettingsSaved" xml:space="preserve"><value>Einstellungen der oberen Leiste gespeichert.</value></data>
   <data name="TopBarSettingsTitle" xml:space="preserve"><value>Kennzahlen der oberen Leiste</value></data>
   <data name="TopBarSettingsUnavailable" xml:space="preserve"><value>Diese Einstellungen sind gerade nicht verfügbar: Das Plugin wird nicht verwendet, ist nicht lizenziert oder hat nicht geantwortet. Deine Einstellungen bleiben erhalten.</value></data>
+  <data name="AiEvtKind_load_cancelled" xml:space="preserve"><value>Laden abgebrochen</value></data>
+  <data name="AiEvtLoadCancelled" xml:space="preserve"><value>Laden abgebrochen von {0}</value></data>
+  <data name="AiRtCancelLoad" xml:space="preserve"><value>Laden abbrechen</value></data>
+  <data name="AiRtCancelLoadHint" xml:space="preserve"><value>Bricht das Laden des Modells sofort ab und gibt den belegten Speicher frei; das Modell bleibt ungeladen.</value></data>
+  <data name="AiRtCancelLoadNamed" xml:space="preserve"><value>Laden von {0} abbrechen</value></data>
+  <data name="AiRtCancellingLoad" xml:space="preserve"><value>Wird abgebrochen…</value></data>
+  <data name="AiRtLoadCancelStopping" xml:space="preserve"><value>Das Laden von {0} wird abgebrochen; der Speicher wird freigegeben, sobald das Laden angehalten hat.</value></data>
+  <data name="AiRtLoadCancelled" xml:space="preserve"><value>Das Laden von {0} wurde abgebrochen: Es hielt {1} s nach dem Abbruch an, und der Speicher ist freigegeben.</value></data>
+  <data name="EmbHwLoadCancelNothing" xml:space="preserve"><value>{0} wurde nicht geladen.</value></data>
+  <data name="EmbHwLoadCancelled" xml:space="preserve"><value>Das Laden von {0} wurde abgebrochen; es wird bei der nächsten Verwendung erneut geladen.</value></data>
+  <data name="EmbHwLoadCancelling" xml:space="preserve"><value>Wird abgebrochen: Der Speicher wird freigegeben, sobald ONNX Runtime die aktuelle Session erstellt hat…</value></data>
+  <data name="EmbHwLoading" xml:space="preserve"><value>Wird geladen…</value></data>
+  <data name="Svc_ChatModelLoadCancelled" xml:space="preserve"><value>Das Laden des Modells '{0}' wurde von einem Administrator abgebrochen.</value></data>
+  <data name="Svc_ChatModelNotLoading" xml:space="preserve"><value>Das Modell '{0}' wird nicht geladen.</value></data>
+  <data name="Svc_EmbeddingLoadCancelled" xml:space="preserve"><value>Das Laden des Embedding-Modells '{0}' wurde von {1} abgebrochen; es wird bei der nächsten Verwendung erneut geladen.</value></data>
 </root>

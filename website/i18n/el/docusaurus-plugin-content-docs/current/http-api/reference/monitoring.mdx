@@ -19,11 +19,11 @@ toc_max_heading_level: 2
 | [`POST /api/v1/monitoring/notifications/{id}/acknowledge`](#post-monitoring-notifications-id-acknowledge) | Επιβεβαίωση μιας ειδοποίησης (ειδοποιήσεις έργου: υπεύθυνοι έργου· ειδοποιήσεις συστήματος: διαχειριστές). | Συνεδρία |
 | [`GET /api/v1/monitoring/projects/{projectId}/indexing`](#get-monitoring-projects-projectid-indexing) | Στατιστικά ευρετηρίασης ενός έργου: αρχεία, περιεχόμενο, διάρκειες, ρυθμαπόδοση, επικαιρότητα, μοντέλο ενσωματώσεων, εκτίμηση επανευρετηρίασης και ιστορικό απόδοσης εκτελέσεων. | Συνεδρία |
 | [`GET /api/v1/monitoring/projects/{projectId}/quality`](#get-monitoring-projects-projectid-quality) | Αναφορά ποιότητας γνώσης: ανεπίλυτες σχέσεις, κατεστραμμένες αναφορές εγγράφων, προβλήματα ιεραρχίας, διπλότυπες και μη τεκμηριωμένες οντότητες. | Συνεδρία |
-| [`GET /api/v1/monitoring/projects/{projectId}/file-limits`](#get-monitoring-projects-projectid-file-limits) | Files the project's latest finished run skipped or indexed with a limit (size, binary, generated, encoding, analyzer, embedding) and the maximum file size of each folder. | Συνεδρία |
+| [`GET /api/v1/monitoring/projects/{projectId}/file-limits`](#get-monitoring-projects-projectid-file-limits) | Αρχεία που η τελευταία ολοκληρωμένη εκτέλεση του έργου παρέλειψε ή ευρετηρίασε με όριο (size, binary, generated, encoding, analyzer, embedding) και το μέγιστο μέγεθος αρχείου κάθε φακέλου. | Συνεδρία |
 | [`GET /api/v1/monitoring/projects/{projectId}/usage`](#get-monitoring-projects-projectid-usage) | Χρήση του HTTP API και του MCP ενός έργου (εύρος 15m … 1y, ή from/to· λειτουργίες και κωδικοί κατάστασης, χωρίς ανάλυση ανά χρήστη ή ανά κλειδί). | Συνεδρία |
 | [`GET /api/v1/monitoring/indexing/runs`](#get-monitoring-indexing-runs) | Εκτελέσεις ευρετηρίασης αναγνώσιμων έργων με χρόνους φάσεων, με φιλτράρισμα κατά έργο, κατάσταση, έναυσμα, εύρος ημερομηνιών και αρχείο. | Συνεδρία |
 | [`GET /api/v1/monitoring/indexing/runs/{runId}`](#get-monitoring-indexing-runs-runid) | Μία εκτέλεση ευρετηρίασης: μετρήσεις, χρόνοι, ζωντανή πρόοδος και πλήθος διαγνωστικών. | Συνεδρία |
-| [`GET /api/v1/monitoring/indexing/runs/{runId}/file-limits`](#get-monitoring-indexing-runs-runid-file-limits) | Files a run skipped or indexed with a limit, by reason, with the maximum file size of each folder and the limit that would include a skipped file. | Συνεδρία |
+| [`GET /api/v1/monitoring/indexing/runs/{runId}/file-limits`](#get-monitoring-indexing-runs-runid-file-limits) | Αρχεία που μια εκτέλεση παρέλειψε ή ευρετηρίασε με όριο, ανά αιτία, με το μέγιστο μέγεθος αρχείου κάθε φακέλου και το όριο που θα περιλάμβανε ένα αρχείο που παραλείφθηκε. | Συνεδρία |
 | [`GET /api/v1/monitoring/indexing/runs/{runId}/log`](#get-monitoring-indexing-runs-runid-log) | Χρονολογικό αρχείο καταγραφής μιας εκτέλεσης ευρετηρίασης με δυνατότητα αναζήτησης (Debug/Information/Warning/Error· φιλτράρισμα κατά επίπεδο, στάδιο, αρχείο και κείμενο). | Συνεδρία |
 | [`GET /api/v1/monitoring/indexing/runs/{runId}/log/export`](#get-monitoring-indexing-runs-runid-log-export) | Εξαγωγή του αρχείου καταγραφής μιας εκτέλεσης ευρετηρίασης ως JSON ή CSV (οι διαδρομές του διακομιστή αποκρύπτονται). | Συνεδρία |
 | [`POST /api/v1/monitoring/indexing/runs/{runId}/retry-failed`](#post-monitoring-indexing-runs-runid-retry-failed) | Θέτει σε αναμονή μια εκτέλεση που επαναλαμβάνει τα αποτυχημένα αρχεία μιας εκτέλεσης (υπεύθυνοι έργου). | Συνεδρία |
@@ -173,7 +173,7 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 
 ## `GET /api/v1/monitoring/projects/{projectId}/file-limits` {#get-monitoring-projects-projectid-file-limits}
 
-Files the project's latest finished run skipped or indexed with a limit (size, binary, generated, encoding, analyzer, embedding) and the maximum file size of each folder.
+Αρχεία που η τελευταία ολοκληρωμένη εκτέλεση του έργου παρέλειψε ή ευρετηρίασε με όριο (size, binary, generated, encoding, analyzer, embedding) και το μέγιστο μέγεθος αρχείου κάθε φακέλου.
 
 | | |
 |---|---|
@@ -321,7 +321,7 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 
 ## `GET /api/v1/monitoring/indexing/runs/{runId}/file-limits` {#get-monitoring-indexing-runs-runid-file-limits}
 
-Files a run skipped or indexed with a limit, by reason, with the maximum file size of each folder and the limit that would include a skipped file.
+Αρχεία που μια εκτέλεση παρέλειψε ή ευρετηρίασε με όριο, ανά αιτία, με το μέγιστο μέγεθος αρχείου κάθε φακέλου και το όριο που θα περιλάμβανε ένα αρχείο που παραλείφθηκε.
 
 | | |
 |---|---|

@@ -17,7 +17,7 @@ toc_max_heading_level: 2
 | [`GET /api/v1/manage/projects/{id}`](#get-manage-projects-id) | إعداد مشروع واحد (مسارات المجلدات فقط عندما يستطيع المستدعي إدارة المشروع)؛ عنوان Location لمشروع مُنشأ. | جلسة |
 | [`PUT /api/v1/manage/projects/{id}`](#put-manage-projects-id) | تحديث مشروع (الإعدادات، والمجلدات، والروابط). | جلسة |
 | [`DELETE /api/v1/manage/projects/{id}`](#delete-manage-projects-id) | حذف مشروع وقواعد بياناته وبيانات فهرسه (لا تُمسّ الملفات المصدرية أبدًا). | مسؤول |
-| [`PUT /api/v1/manage/projects/{id}/file-size-limit`](#put-manage-projects-id-file-size-limit) | Set the maximum file size of a source folder (folderId or folder name) or of the project (neither), in KB; null inherits. | جلسة |
+| [`PUT /api/v1/manage/projects/{id}/file-size-limit`](#put-manage-projects-id-file-size-limit) | تعيين الحد الأقصى لحجم الملف لمجلد مصدر (folderId أو اسم المجلد) أو للمشروع (عند غياب كليهما)، بوحدة KB؛ وتعني القيمة null الوراثة. | جلسة |
 | [`GET /api/v1/manage/projects/{id}/deletion`](#get-manage-projects-id-deletion) | حالة عملية حذف مشروع: pending أو running أو failed (مع السبب) أو completed. | مسؤول |
 | [`POST /api/v1/manage/projects/{id}/index`](#post-manage-projects-id-index) | إضافة تشغيل فهرسة إلى قائمة الانتظار. | جلسة |
 | [`GET /api/v1/manage/projects/{id}/git`](#get-manage-projects-id-git) | فرع Git والإيداع وأشجار العمل والتغييرات غير المودَعة لمجلدات المشروع. | جلسة |
@@ -294,9 +294,9 @@ curl -X DELETE \
 
 ## `PUT /api/v1/manage/projects/{id}/file-size-limit` {#put-manage-projects-id-file-size-limit}
 
-Set the maximum file size of a source folder (folderId or folder name) or of the project (neither), in KB; null inherits.
+تعيين الحد الأقصى لحجم الملف لمجلد مصدر (folderId أو اسم المجلد) أو للمشروع (عند غياب كليهما)، بوحدة KB؛ وتعني القيمة null الوراثة.
 
-1 KB to 4 GB (4194304 KB). A folder without its own limit uses the project's, a project without one the server default (Administration > Settings, 256 MB unless changed). Larger files are skipped and reported in the run's diagnostics; the change queues a run that indexes the files the old limit skipped. Limits above 50 MB are allowed: indexing time, disk space and embedding cost grow with the size.
+من 1 KB إلى 4 GB (4194304 KB). يستخدم المجلد الذي لا حدّ خاصًّا به حدَّ المشروع، ويستخدم المشروع الذي لا حدّ له القيمة الافتراضية للخادم (الإدارة > الإعدادات، 256 MB ما لم تُغيَّر). تُتخطّى الملفات الأكبر وتُذكر في تشخيص التشغيل؛ ويُدرج التغيير تشغيلًا في قائمة الانتظار يفهرس الملفات التي تخطّاها الحد السابق. يُسمح بحدود تتجاوز 50 MB، لكن زمن الفهرسة ومساحة القرص وكلفة التضمين تزداد مع الحجم.
 
 | | |
 |---|---|
@@ -318,7 +318,7 @@ Set the maximum file size of a source folder (folderId or folder name) or of the
 |---|---|
 | `application/json` | [`FileSizeLimitUpdate`](#schema-filesizelimitupdate) |
 
-مثال (Raise the limit of the docs folder to 512 MB):
+مثال (رفع حدّ مجلد docs إلى 512 MB):
 
 ```json
 {
@@ -710,7 +710,7 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 | `remoteUrl` | سلسلة نصية، يقبل null | لا | عنوان URL للمستودع البعيد لـ GitMode.RemoteMirror. |
 | `scope` | [`KnowledgeScope`](#schema-knowledgescope) | لا |  |
 | `respectGitIgnore` | قيمة منطقية | لا |  |
-| `maxFileSizeKb` | عدد صحيح (int32) | لا | Maximum size of a file this folder indexes, in KB (1 KB to 4 GB); 0 (the default): the project's limit, else the server default.<br/>Larger files are skipped and reported (never silently); binary files are excluded by their content, not by their size. |
+| `maxFileSizeKb` | عدد صحيح (int32) | لا | الحد الأقصى لحجم الملف الذي يفهرسه هذا المجلد، بوحدة KB (من 1 KB إلى 4 GB)؛ 0 (الافتراضي): حدّ المشروع، وإلا فالقيمة الافتراضية للخادم.<br/>تُتخطّى الملفات الأكبر ويُبلَّغ عنها (ولا يحدث ذلك بصمت أبدًا)؛ وتُستبعد الملفات الثنائية بحسب محتواها لا بحسب حجمها. |
 | `lastIndexedAt` | سلسلة نصية (date-time)، يقبل null | لا |  |
 | `lastIndexedCommit` | سلسلة نصية، يقبل null | لا |  |
 | `lastIndexedBranch` | سلسلة نصية، يقبل null | لا |  |

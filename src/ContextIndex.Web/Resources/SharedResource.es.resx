@@ -6695,4 +6695,19 @@
   <data name="TopBarSettingsSaved" xml:space="preserve"><value>Configuración de la barra superior guardada.</value></data>
   <data name="TopBarSettingsTitle" xml:space="preserve"><value>Cifras de la barra superior</value></data>
   <data name="TopBarSettingsUnavailable" xml:space="preserve"><value>Esta configuración no está disponible ahora: el plugin no está en uso, no tiene licencia o no respondió. Su configuración se conserva.</value></data>
+  <data name="AiEvtKind_load_cancelled" xml:space="preserve"><value>Carga cancelada</value></data>
+  <data name="AiEvtLoadCancelled" xml:space="preserve"><value>Carga cancelada por {0}</value></data>
+  <data name="AiRtCancelLoad" xml:space="preserve"><value>Cancelar la carga</value></data>
+  <data name="AiRtCancelLoadHint" xml:space="preserve"><value>Detiene de inmediato la carga del modelo y libera la memoria que ocupaba; el modelo queda sin cargar.</value></data>
+  <data name="AiRtCancelLoadNamed" xml:space="preserve"><value>Cancelar la carga de {0}</value></data>
+  <data name="AiRtCancellingLoad" xml:space="preserve"><value>Cancelando…</value></data>
+  <data name="AiRtLoadCancelStopping" xml:space="preserve"><value>Se está cancelando la carga de {0}; su memoria se libera en cuanto la carga se haya detenido.</value></data>
+  <data name="AiRtLoadCancelled" xml:space="preserve"><value>Se canceló la carga de {0}: se detuvo {1} s después de la cancelación y su memoria se ha liberado.</value></data>
+  <data name="EmbHwLoadCancelNothing" xml:space="preserve"><value>{0} no se estaba cargando.</value></data>
+  <data name="EmbHwLoadCancelled" xml:space="preserve"><value>Se canceló la carga de {0}; se volverá a cargar en su próximo uso.</value></data>
+  <data name="EmbHwLoadCancelling" xml:space="preserve"><value>Cancelando: la memoria se libera cuando ONNX Runtime haya creado la sesión actual…</value></data>
+  <data name="EmbHwLoading" xml:space="preserve"><value>Cargando…</value></data>
+  <data name="Svc_ChatModelLoadCancelled" xml:space="preserve"><value>Un administrador canceló la carga del modelo «{0}».</value></data>
+  <data name="Svc_ChatModelNotLoading" xml:space="preserve"><value>El modelo «{0}» no se está cargando.</value></data>
+  <data name="Svc_EmbeddingLoadCancelled" xml:space="preserve"><value>{1} canceló la carga del modelo de embedding «{0}»; se volverá a cargar en su próximo uso.</value></data>
 </root>
