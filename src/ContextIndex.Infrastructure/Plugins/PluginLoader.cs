@@ -224,7 +224,15 @@ public static partial class PluginLoader
 
         private void Track(string kind, string id) => Contributions.Add($"{kind}:{Limit(id, 100)}");
 
-        public void AddContentAnalyzer(IContentAnalyzer analyzer) { ArgumentNullException.ThrowIfNull(analyzer); loaded.ContentAnalyzers.Add(analyzer); Track("content-analyzer", analyzer.Id); }
+        public void AddContentAnalyzer(IContentAnalyzer analyzer)
+        {
+            ArgumentNullException.ThrowIfNull(analyzer);
+            loaded.ContentAnalyzers.Add(analyzer);
+            Track("content-analyzer", analyzer.Id);
+            // Attachment contracts (plugin API 1.5) are capabilities of their own: the manifest declares them, so an older host refuses the plugin.
+            if (analyzer is IBinaryContentAnalyzer) Track(PluginCapabilities.BinaryAnalyzer, analyzer.Id);
+            if (analyzer is IAttachmentTextContributor) Track(PluginCapabilities.AttachmentText, analyzer.Id);
+        }
         public void AddCorpusAnalyzer(ICorpusAnalyzer analyzer) { ArgumentNullException.ThrowIfNull(analyzer); loaded.CorpusAnalyzers.Add(analyzer); Track("corpus-analyzer", analyzer.Id); }
         public void AddDiagramParser(IDiagramParser parser) { ArgumentNullException.ThrowIfNull(parser); loaded.DiagramParsers.Add(parser); Track("diagram-parser", parser.Id); }
         public void AddFragmentAnalyzer(IFragmentLanguageAnalyzer analyzer) { ArgumentNullException.ThrowIfNull(analyzer); loaded.FragmentAnalyzers.Add(analyzer); Track("fragment-analyzer", analyzer.Id); }
