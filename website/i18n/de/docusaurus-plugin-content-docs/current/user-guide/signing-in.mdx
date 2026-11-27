@@ -136,6 +136,21 @@ Der Link öffnet <span class="ci-ui">Neues Passwort wählen</span> (`/account/re
 <span class="ci-msg">Dieser Link ist ungültig, wurde bereits verwendet oder ist abgelaufen (Links gelten 30 Minuten).</span> mit
 <span class="ci-ui">Neuen Link anfordern</span> an.
 
+<Screenshot
+  name="sign-in/reset-password"
+  pending
+  alt="Neues Passwort wählen: das neue Passwort zweimal und die Schaltfläche, die es festlegt"
+  marks={[
+    {n: 1, region: 'password'},
+    {n: 2, region: 'confirm'},
+    {n: 3, region: 'submit'},
+  ]}
+/>
+
+1. Das neue Passwort, mit der Regel <span class="ci-ui" data-key="PasswordRules">Mindestens 12 Zeichen mit mindestens 4 unterschiedlichen Zeichen.</span>
+2. Dasselbe Passwort noch einmal.
+3. <span class="ci-ui" data-key="SetNewPassword">Neues Passwort festlegen</span>: Alle Sitzungen des Kontos enden, und eine Sperre wird aufgehoben.
+
 ## Wiederherstellungscodes {#recovery-codes}
 
 Jedes lokale Konto hat **10 Wiederherstellungscodes**, jeweils im Format `xxxxx-xxxxx` und jeweils einmal verwendbar. Diese sind die einzige Möglichkeit, ein
@@ -281,6 +296,32 @@ Wo Passkeys nicht funktionieren können, hat die Anmeldeseite keine Passkey-Scha
 Wenn ein Administrator diese erlaubt, öffnet <span class="ci-ui">Anmeldelink per E-Mail senden</span> die Seite <span class="ci-ui">Mit einem Link anmelden</span>
 (`/account/sign-in-link`): Gib deinen <span class="ci-ui">Benutzername oder E-Mail-Adresse</span> ein und wähle
 <span class="ci-ui">Link senden</span>. Die Antwort lautet immer <span class="ci-ui">Falls die Angaben zu einem Konto mit E-Mail-Adresse gehören, ist ein Anmeldelink unterwegs.</span>
+
+<Screenshot
+  name="sign-in/sign-in-link"
+  pending
+  alt="Mit einem Link anmelden: das Feld für Benutzername oder E-Mail-Adresse und Link senden"
+  marks={[
+    {n: 1, region: 'name-or-email'},
+    {n: 2, region: 'send'},
+  ]}
+/>
+
+1. <span class="ci-ui" data-key="UserNameOrEmail">Benutzername oder E-Mail-Adresse</span>.
+2. <span class="ci-ui" data-key="SignInLinkSend">Link senden</span>.
+
+Der Link aus der E-Mail öffnet diese Seite im selben Browser:
+
+<Screenshot
+  name="sign-in/sign-in-link-confirm"
+  pending
+  alt="Die Seite eines Anmeldelinks: Anmeldung fortsetzen"
+  marks={[
+    {n: 1, region: 'continue'},
+  ]}
+/>
+
+1. <span class="ci-ui" data-key="SignInLinkContinue">Anmeldung fortsetzen</span>: meldet dich an (ein eingerichteter zweiter Faktor wird als Nächstes abgefragt).
 
 - Der Link funktioniert **einmal**, für **15 Minuten** und **nur in dem Browser, in dem er angefordert wurde**. Ein weitergeleiteter oder in einem anderen
   Browser geöffneter Link zeigt <span class="ci-msg">Dieser Anmeldelink wurde in einem anderen Browser angefordert. Öffne ihn in dem Browser, in dem du ihn angefordert hast,

@@ -3,6 +3,8 @@ title: Archivos grandes
 description: "Cómo indexa ContextIndex archivos de cientos de megabytes: el tamaño máximo de archivo (servidor, proyecto, carpeta), la lectura como flujo y la división por estructura, JSON Pointer, el límite de embeddings por archivo y cómo se notifican los archivos omitidos."
 ---
 
+import Screenshot from '@site/src/components/Screenshot';
+
 # Archivos grandes
 
 Un proyecto puede contener un manual de 200 MB, un archivo de pruebas exportado de 45 MB en JSON, código generado o archivos de datos.
@@ -100,6 +102,21 @@ limitados</span> en la página de la ejecución y en la pestaña de calidad del 
 | <span class="ci-ui">Límite del analizador</span> | Estructura registrada en parte (entidades JSON, esquema), o código fuente de más de 16 MB indexado como texto |
 | <span class="ci-ui">Límite de embeddings</span> | Los fragmentos que superan el límite de embeddings por archivo solo se encuentran por palabras clave |
 | <span class="ci-ui">Archivo grande</span> | Leído como flujo (información: tamaño, fragmentos, líneas) |
+
+<Screenshot
+  name="projects/file-limits"
+  pending
+  alt="Archivos omitidos y limitados en la pestaña de calidad de un proyecto: los recuentos por motivo y el tamaño máximo de archivo de cada carpeta"
+  marks={[
+    {n: 1, region: 'reasons'},
+    {n: 2, region: 'folders'},
+  ]}
+/>
+
+1. Los archivos de la última ejecución contados por motivo, o <span class="ci-ui" data-key="FileLimitsNone">No se omitió ni limitó ningún archivo.</span>
+2. <span class="ci-ui" data-key="FileLimitsFolders">Tamaño máximo de archivo por carpeta</span>: el límite de cada carpeta y de dónde
+   procede, los archivos que omitió por su tamaño y <span class="ci-ui">Subir a …</span> cuando un límite mayor los incluiría. Debajo,
+   los propios archivos (25 por página) con su carpeta, ruta, motivo, tamaño y mensaje.
 
 `contextindex projects file-limits <project> [--run <run>]` y `GET /api/v1/monitoring/projects/{projectId}/file-limits`
 (`…/indexing/runs/{runId}/file-limits`) muestran lo mismo.

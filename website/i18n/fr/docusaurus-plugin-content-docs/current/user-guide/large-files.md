@@ -3,6 +3,8 @@ title: Fichiers volumineux
 description: "Comment ContextIndex indexe des fichiers de plusieurs centaines de mégaoctets : la taille de fichier maximale (serveur, projet, dossier), la lecture en flux et le découpage selon la structure, JSON Pointer, la limite d'embedding par fichier et la manière dont les fichiers ignorés sont signalés."
 ---
 
+import Screenshot from '@site/src/components/Screenshot';
+
 # Fichiers volumineux
 
 Un projet peut contenir un manuel de 200 Mo, un fichier de preuves exporté de 45 Mo en JSON, du code généré ou des fichiers de données. ContextIndex
@@ -99,6 +101,21 @@ ignorés et limités</span> sur la page de l'exécution et dans l'onglet qualit�
 | <span class="ci-ui">Limite de l'analyseur</span> | Structure enregistrée en partie (entités JSON, plan), ou code source de plus de 16 Mo indexé comme texte |
 | <span class="ci-ui">Limite d'embedding</span> | Les fragments au-delà de la limite d'embedding par fichier sont trouvables uniquement par mots-clés |
 | <span class="ci-ui">Fichier volumineux</span> | Lu sous forme de flux (information : taille, fragments, lignes) |
+
+<Screenshot
+  name="projects/file-limits"
+  pending
+  alt="Fichiers ignorés et limités dans l'onglet qualité d'un projet : le nombre de fichiers par motif et la taille de fichier maximale de chaque dossier"
+  marks={[
+    {n: 1, region: 'reasons'},
+    {n: 2, region: 'folders'},
+  ]}
+/>
+
+1. Les fichiers de la dernière exécution comptés par motif, ou <span class="ci-ui" data-key="FileLimitsNone">Aucun fichier n'a été ignoré ni limité.</span>
+2. <span class="ci-ui" data-key="FileLimitsFolders">Taille de fichier maximale par dossier</span> : la limite de chaque dossier et son origine, les
+   fichiers ignorés en raison de leur taille, et <span class="ci-ui">Porter à …</span> lorsqu'une limite plus élevée
+   les inclurait. En dessous, les fichiers eux-mêmes (25 par page) avec leur dossier, leur chemin, leur motif, leur taille et leur message.
 
 `contextindex projects file-limits <project> [--run <run>]` et `GET /api/v1/monitoring/projects/{projectId}/file-limits`
 (`…/indexing/runs/{runId}/file-limits`) affichent la même chose.

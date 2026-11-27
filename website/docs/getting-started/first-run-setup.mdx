@@ -330,6 +330,23 @@ Below the choices, the explanation (what is sent, what is never sent), then:
 1. <span class="ci-ui">Preview the next report</span>.
 2. <span class="ci-ui">Create administrator</span>.
 
+The preview is the real JSON of the next report of this installation, before anything was sent:
+
+<Screenshot
+  name="setup/usage-statistics-preview"
+  pending
+  alt="Next report (preview) during the first-run setup: the explanation and the real JSON the next send would transmit"
+  marks={[
+    {n: 1, region: 'report'},
+    {n: 2, region: 'back'},
+  ]}
+/>
+
+1. The report: <span class="ci-ui" data-key="UsageStatsPreviewHint">This is the real JSON the next send transmits. The hour in progress is
+   added once it has ended.</span>
+2. <span class="ci-ui" data-key="UsageStatsBackToSetup">Back to the setup</span>. The preview exists only while the setup is required;
+   afterwards Administration → Usage statistics shows it.
+
 Below the button: <span class="ci-ui">Next: save the recovery codes of the account, optionally set up e-mail, then add a project with its
 code and documentation folders and connect your coding agent.</span>
 

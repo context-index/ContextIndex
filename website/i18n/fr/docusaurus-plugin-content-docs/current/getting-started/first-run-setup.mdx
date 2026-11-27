@@ -316,6 +316,23 @@ Sous les options se trouve l'explication (ce qui est envoyé, ce qui n'est jamai
 1. <span class="ci-ui">Aperçu du prochain rapport</span>.
 2. <span class="ci-ui">Créer l'administrateur</span>.
 
+L'aperçu est le JSON réel du prochain rapport de cette installation, avant tout envoi :
+
+<Screenshot
+  name="setup/usage-statistics-preview"
+  pending
+  alt="Prochain rapport (aperçu) pendant la configuration au premier démarrage : l'explication et le JSON réel que le prochain envoi transmettrait"
+  marks={[
+    {n: 1, region: 'report'},
+    {n: 2, region: 'back'},
+  ]}
+/>
+
+1. Le rapport : <span class="ci-ui" data-key="UsageStatsPreviewHint">Voici le JSON réel que le prochain envoi transmet. L'heure en cours est
+   ajoutée une fois terminée.</span>
+2. <span class="ci-ui" data-key="UsageStatsBackToSetup">Retour à la configuration</span>. L'aperçu n'existe que tant que la configuration est
+   requise ; ensuite, Administration → Statistiques d'utilisation l'affiche.
+
 Sous le bouton : <span class="ci-ui">Ensuite : enregistrez les codes de récupération du compte, configurez l'e-mail si vous le souhaitez, puis ajoutez un projet avec ses dossiers de code et de documentation et connectez votre agent de code.</span>
 
 :::tip[Utilisez un gestionnaire de mots de passe]

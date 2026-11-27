@@ -1,0 +1,116 @@
+using ContextIndex.Infrastructure.Cloud;
+using ContextIndex.Infrastructure.Plugins;
+using ContextIndex.Tests.Shared;
+using Microsoft.Extensions.DependencyInjection;
+
+namespace ContextIndex.Showcase.Docs;
+
+/// <summary>
+/// Administration → Plugins → ContextIndex Cloud on a host of its own (fresh data directory <c>data-admin-cloud</c>, local mode). The cloud
+/// section exists only with the release switch <c>ContextIndex:Commerce:Enabled</c>, which is off in every other documentation host (the
+/// Plugins page of the other screenshots shows no cloud). This host switches it on and talks to <see cref="FakeCloud"/> (the local cloud
+/// of the end-to-end tests: device flow, signed catalog, free licences, trials) through the cloud's HTTP clients, so no request leaves
+/// the machine. The server is linked once (the fake cloud approves the device code), then every variant captures the linked section
+/// with the store, the free Personal licence dialog and the trial dialog; neither dialog is confirmed.
+/// </summary>
+public sealed partial class DocsPartC
+{
+    /// <summary>The plugins of the documented store, with the texts of their documentation pages.</summary>
+    private static readonly FakeCloud.Plugin[] CloudPlugins =
+    [
+        new("contextindex.npu-acceleration", "NPU acceleration", Personal: true, TrialDays: 14,
+            Description: "Runs local embedding models on the NPU of AMD Ryzen AI, Intel Core Ultra, Qualcomm Snapdragon X and Apple Silicon computers."),
+        new("contextindex.parallel-indexing", "Parallel Indexing Engine", Personal: true, TrialDays: 14,
+            Description: "Embeds on every GPU, the NPU and the processor of a computer at once."),
+        new("contextindex.gpu-top-bar", "GPU usage in the top bar", Personal: true, TrialDays: 14,
+            Description: "Shows how busy your GPUs are in the top bar, next to the processor and the memory."),
+    ];
+
+    public async Task CaptureCloudAsync(IBrowser browser)
+    {
+        var data = Path.Combine(options.WorkDirectory, "data-admin-cloud");
+        if (Directory.Exists(data)) DemoSeeder.DeleteDirectory(data);
+        log("ContextIndex Cloud with a local fake cloud (fresh data directory data-admin-cloud)");
+        var cloud = new FakeCloud(CloudClient.HostVersion) { AccountEmail = "admin@example.org", InstanceName = InstanceName };
+        cloud.Plugins.AddRange(CloudPlugins);
+        await using var target = await DemoHost.StartAsync(Path.Combine(options.RepositoryRoot, "src", "ContextIndex.Web"), data, services =>
+        {
+            DocsResourceProbe.Register(services);
+            services.AddHttpClient(CloudClient.HttpClientName).ConfigurePrimaryHttpMessageHandler(() => cloud);
+            services.AddHttpClient(LicenseServiceClient.HttpClientName).ConfigurePrimaryHttpMessageHandler(() => cloud);
+        }, new Dictionary<string, string>
+        {
+            ["ContextIndex:Monitoring:InstanceName"] = InstanceName,
+            ["ContextIndex:Commerce:Enabled"] = "true",
+            ["ContextIndex:Commerce:CloudUrl"] = FakeCloud.Origin,
+            ["ContextIndex:Commerce:LicenseKeys:0"] = cloud.Key.PublicKey,
+            ["ContextIndex:Plugins:Licensing:ServiceAttempts"] = "1",
+        });
+        await target.EnsureAdministratorAsync(DocsScenario.AdminUserName, DocsScenario.AdminDisplayName, "admin@example.org");
+        var state = await AdminCentralSignInAsync(browser, target);
+        const string section = "[data-testid=plugin-cloud]";
+
+        // Link the server once: the device code is shown, the fake cloud approves it, the section notices without a reload.
+        await using (var context = await AdminCentralContextAsync(browser, target, DocsVariant.English, state))
+        {
+            var page = await context.NewPageAsync();
+            await GotoAsync(page, "/admin/plugins");
+            await page.Locator($"{section} [data-testid=plugin-cloud-link]").ClickAsync();
+            await page.Locator($"{section} [data-testid=plugin-cloud-user-code]").WaitForAsync();
+            cloud.ApproveLink();
+            await page.Locator($"{section} [data-testid=plugin-cloud-account]").WaitForAsync(new() { Timeout = 30_000 });
+        }
+
+        foreach (var variant in DocsVariant.All)
+        {
+            await SignInTryAsync("ContextIndex Cloud", variant, async () =>
+            {
+                await using var context = await AdminCentralContextAsync(browser, target, variant, state);
+                var page = await context.NewPageAsync();
+                await GotoAsync(page, "/admin/plugins");
+                await page.Locator($"{section} [data-testid=plugin-cloud-account]").WaitForAsync(new() { Timeout = 30_000 });
+                if (await page.Locator($"{section} [data-testid=plugin-cloud-store-entry]").CountAsync() == 0)
+                    await page.Locator($"{section} [data-testid=plugin-cloud-store-refresh]").ClickAsync();
+                await page.Locator($"{section} [data-testid=plugin-cloud-store-entry]").First.WaitForAsync(new() { Timeout = 30_000 });
+                await SettleAsync(page);
+                await DetailAsync(page, variant, "plugins/cloud", section, new Regions
+                {
+                    { "state", "[data-testid=plugin-cloud-switches]" },
+                    { "account", "[data-testid=plugin-cloud-account]" },
+                    { "license-email", ".ci-cloud-email" },
+                    { "store", "[data-testid=plugin-cloud-store-head]" },
+                    { "prices", "[data-testid=plugin-cloud-prices]" },
+                    { "actions", "[data-testid=plugin-cloud-free]" },
+                });
+
+                // The free Personal licence: the terms, the internet note and the non-commercial confirmation (not confirmed).
+                await page.Locator($"{section} [data-testid=plugin-cloud-free]").First.ClickAsync();
+                const string free = "dialog:has([data-testid=plugin-cloud-free-dialog])";
+                await page.Locator($"{free} [data-testid=plugin-cloud-terms]").WaitForAsync();
+                await SettleAsync(page, 300);
+                await DetailAsync(page, variant, "plugins/cloud-free-license", free, new Regions
+                {
+                    { "internet", "[data-testid=plugin-cloud-free-internet]" },
+                    { "terms", "[data-testid=plugin-cloud-terms]" },
+                    { "non-commercial", "label:has([data-testid=plugin-cloud-non-commercial])" },
+                    { "confirm", "[data-testid=plugin-cloud-free-confirm]" },
+                });
+                await page.Locator("[data-ui-id='admin.plugins.cloud.free-license.cancel']").ClickAsync();
+                await page.Locator(free).WaitForAsync(new() { State = WaitForSelectorState.Hidden });
+
+                // A trial: its length from the cloud and the note on the hardware binding (not started).
+                await page.Locator($"{section} [data-testid=plugin-cloud-trial]").First.ClickAsync();
+                const string trial = "dialog:has([data-testid=plugin-cloud-trial-dialog])";
+                await page.Locator($"{trial} [data-testid=plugin-cloud-trial-confirm]").WaitForAsync();
+                await SettleAsync(page, 300);
+                await DetailAsync(page, variant, "plugins/cloud-trial", trial, new Regions
+                {
+                    { "text", "[data-ui-id='admin.plugins.cloud.trial.dialog']" },
+                    { "start", "[data-testid=plugin-cloud-trial-confirm]" },
+                });
+                await page.Locator("[data-ui-id='admin.plugins.cloud.trial.cancel']").ClickAsync();
+            });
+            shots.Save();
+        }
+    }
+}
