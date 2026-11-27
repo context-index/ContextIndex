@@ -48,13 +48,12 @@ public sealed class IndexingCpuBudgetStarvationTests : IDisposable
     }
 
     [Fact]
-    public async Task Dedicated_work_runs_off_the_pool_at_background_priority_and_reports_failures_and_cancellation_as_itself()
+    public async Task Dedicated_work_runs_off_the_pool_at_normal_priority_and_reports_failures_and_cancellation_as_itself()
     {
-        var (pool, priority, name) = await IndexingCpuBudget.RunDedicatedAsync(
-            () => (Thread.CurrentThread.IsThreadPoolThread, Thread.CurrentThread.Priority, Thread.CurrentThread.Name), "ContextIndex test work", Ct);
+        var (pool, priority) = await IndexingCpuBudget.RunDedicatedAsync(
+            () => (Thread.CurrentThread.IsThreadPoolThread, Thread.CurrentThread.Priority), "ContextIndex test work", Ct);
         Assert.False(pool);
-        Assert.Equal("ContextIndex test work", name);
-        if (OperatingSystem.IsWindows()) Assert.Equal(ThreadPriority.BelowNormal, priority);
+        Assert.Equal(ThreadPriority.Normal, priority);
 
         var failure = await Assert.ThrowsAsync<InvalidOperationException>(() =>
             IndexingCpuBudget.RunDedicatedAsync<int>(() => throw new InvalidOperationException("analysis failed"), "ContextIndex test work", Ct));
@@ -67,5 +66,32 @@ public sealed class IndexingCpuBudgetStarvationTests : IDisposable
         await Assert.ThrowsAnyAsync<OperationCanceledException>(() => cancelled);
         Assert.True(cancelled.IsCanceled);
         Assert.False(started);
+    }
+
+    [Fact]
+    public async Task Dedicated_threads_are_reused_and_a_call_never_waits_behind_another()
+    {
+        // Warm threads: ONNX inference on a fresh thread per call costs far more than on a reused one.
+        await IndexingCpuBudget.RunDedicatedAsync(() => 0, "ContextIndex test work", Ct);
+        await Task.Delay(20, Ct); // the thread has gone back to waiting for the next call
+        var kept = IndexingCpuBudget.DedicatedThreadCount;
+        Assert.True(kept >= 1);
+        for (var i = 0; i < 10; i++)
+        {
+            Assert.False(await IndexingCpuBudget.RunDedicatedAsync(() => Thread.CurrentThread.IsThreadPoolThread, "ContextIndex test work", Ct));
+            await Task.Delay(20, Ct);
+        }
+        // Sequential calls take the waiting threads: none is started (threads idle for 30 s end, so the count can only shrink).
+        Assert.True(IndexingCpuBudget.DedicatedThreadCount <= kept, $"{IndexingCpuBudget.DedicatedThreadCount} dedicated threads after 10 sequential calls, {kept} before");
+
+        // A call that blocks (as one waiting for the budget) does not hold up the next calls: each gets a thread of its own.
+        using var release = new ManualResetEventSlim();
+        var blocked = IndexingCpuBudget.RunDedicatedAsync(() => release.Wait(TimeSpan.FromSeconds(30), Ct), "ContextIndex test work", Ct);
+        var others = Enumerable.Range(0, 4).Select(_ => IndexingCpuBudget.RunDedicatedAsync(() => Environment.CurrentManagedThreadId, "ContextIndex test work", Ct)).ToArray();
+        var finished = await Task.WhenAll(others).WaitAsync(TimeSpan.FromSeconds(10), Ct);
+        Assert.False(blocked.IsCompleted);
+        release.Set();
+        Assert.True(await blocked);
+        Assert.Equal(4, finished.Length);
     }
 }

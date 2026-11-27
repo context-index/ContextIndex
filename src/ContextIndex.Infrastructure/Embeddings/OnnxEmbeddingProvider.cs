@@ -245,7 +245,7 @@ public sealed partial class OnnxEmbeddingProvider : ITokenCountingEmbeddingProvi
     }
 
     /// <summary>
-    /// <see cref="Run"/> for passages on a dedicated background thread (<see cref="IndexingCpuBudget.RunDedicatedAsync{T}"/>): they wait for
+    /// <see cref="Run"/> for passages on a dedicated thread (<see cref="IndexingCpuBudget.RunDedicatedAsync{T}"/>): they wait for
     /// the indexing CPU budget per text and for their worker threads, which must never block a thread-pool thread (two processors: one budget
     /// thread, two pool threads to start with; blocked pool threads starve web requests and the asynchronous permit holders the call waits
     /// for). Queries (search, chat) are interactive, take no permit and run on the calling thread.
