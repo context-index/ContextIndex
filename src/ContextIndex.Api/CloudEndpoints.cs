@@ -77,6 +77,29 @@ public static class CloudEndpoints
             .WithSummary("Start a trial of a plugin (its length is the cloud's) and activate its seat; sends hardware hashes only, never hardware values.")
             .Produces<CloudLicenseResult>();
 
+        cloud.MapPost("/store/{pluginId}/purchase", async (HttpContext http, CloudService service, string pluginId, CloudPurchaseRequest request) =>
+                Results.Ok(await service.StartPurchaseAsync(await http.GetAccessScopeAsync(), pluginId, request, http.RequestAborted)))
+            .Audited("cloud.purchase.started")
+            .WithSummary("Buy a plugin: Business (default) or Professional, seats, user seats, currency; returns the Stripe Checkout address to open in the browser.")
+            .WithDescription("email is the licence e-mail Checkout is prefilled with; emailConfirmed must be true. In accounts mode the installation must be linked first. " +
+                             "deviceAlreadyLicensed in the answer: this device already holds a seat of the plugin, the new seat is for another device. Then poll POST /api/v1/admin/cloud/purchase/poll.")
+            .Produces<CloudPurchaseResult>();
+        cloud.MapPost("/purchase/poll", async (HttpContext http, CloudService service) =>
+                Results.Ok(await service.PollPurchaseAsync(await http.GetAccessScopeAsync(), http.RequestAborted)))
+            .Audited("cloud.purchase.completed")
+            .WithSummary("Check once whether the purchase was paid (respects the cloud's interval); when it was, the licences are installed and the licence key is returned once.")
+            .Produces<CloudPurchaseResult>();
+        cloud.MapDelete("/purchase", async (HttpContext http, CloudService service) =>
+                Results.Ok(await service.ClearPurchaseAsync(await http.GetAccessScopeAsync(), http.RequestAborted)))
+            .Audited("cloud.purchase.cleared")
+            .WithSummary("Forget the purchase in progress and dismiss the licence key of the last purchase.")
+            .Produces<CloudOverview>();
+        cloud.MapPost("/recover", async (HttpContext http, CloudService service, CloudRecoverRequest request) =>
+                Results.Ok(await service.RecoverAsync(await http.GetAccessScopeAsync(), request, http.RequestAborted)))
+            .Audited("cloud.recovered")
+            .WithSummary("Link this installation again with a licence key and the e-mail used at checkout, and install the account's licences.")
+            .Produces<CloudPurchaseResult>();
+
         cloud.MapPost("/licenses/sync", async (HttpContext http, CloudService service) =>
                 Results.Ok(await service.SyncLicensesAsync(await http.GetAccessScopeAsync(), http.RequestAborted)))
             .Audited("cloud.licenses-synced")
@@ -99,6 +122,13 @@ public static class CloudEndpoints
         ]);
         Documentation.ApiRequestExamples.Register(typeof(CloudFreeLicenseRequest),
             [new("confirm", "Non-commercial use confirmed for the shown terms", new CloudFreeLicenseRequest(true, "2026-11"))]);
+        Documentation.ApiRequestExamples.Register(typeof(CloudPurchaseRequest),
+        [
+            new("business", "Business with three device seats, prefilled e-mail", new CloudPurchaseRequest("Business", 3, null, null, "admin@example.org", true)),
+            new("professional", "Professional (one person, one seat) in CHF", new CloudPurchaseRequest("Professional", 1, null, "chf", "admin@example.org", true)),
+        ]);
+        Documentation.ApiRequestExamples.Register(typeof(CloudRecoverRequest),
+            [new("recover", "Licence key and the e-mail used at checkout", new CloudRecoverRequest("CIK-0123-4567-89AB", "admin@example.org"))]);
         Documentation.ApiRequestExamples.Register(typeof(CloudTrialRequest),
         [
             new("linked", "This installation is linked to an account", new CloudTrialRequest()),

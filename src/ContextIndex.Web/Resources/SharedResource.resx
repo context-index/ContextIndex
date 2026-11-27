@@ -6867,4 +6867,43 @@
   <data name="Svc_CloudLicenseNotFromCloud" xml:space="preserve"><value>The licence of {0} is not a ContextIndex Cloud licence.</value></data>
   <data name="Svc_CloudLicenseInvalidFile" xml:space="preserve"><value>The ContextIndex Cloud sent a licence that cannot be read.</value></data>
   <data name="Svc_CloudLicenseOtherPlugin" xml:space="preserve"><value>The licence from the ContextIndex Cloud is for {0}, not for {1}.</value></data>
+  <data name="CloudRecover" xml:space="preserve"><value>Recover with a licence key</value></data>
+  <data name="CloudRecoverTitle" xml:space="preserve"><value>Link again with a licence key</value></data>
+  <data name="CloudRecoverText" xml:space="preserve"><value>Reinstalled the server? Enter the licence key from the purchase (it is also on the receipts) and the e-mail used at checkout. The server is linked to that account again and its licences are installed.</value></data>
+  <data name="CloudLicenceKey" xml:space="preserve"><value>Licence key</value></data>
+  <data name="CloudCheckoutEmail" xml:space="preserve"><value>E-mail used at checkout</value></data>
+  <data name="CloudRecoveredToast" xml:space="preserve"><value>Linked again; {0} licence(s) installed.</value></data>
+  <data name="CloudBuy" xml:space="preserve"><value>Buy</value></data>
+  <data name="CloudBuyTitle" xml:space="preserve"><value>Buy {0}</value></data>
+  <data name="CloudEdition" xml:space="preserve"><value>Edition</value></data>
+  <data name="CloudEditionBusinessText" xml:space="preserve"><value>Business: for companies, with several device seats; the tax ID and the company name are entered at checkout.</value></data>
+  <data name="CloudEditionProfessionalText" xml:space="preserve"><value>Professional: for one person who works commercially, with one seat.</value></data>
+  <data name="CloudSeats" xml:space="preserve"><value>Device seats</value></data>
+  <data name="CloudUserSeats" xml:space="preserve"><value>Users</value></data>
+  <data name="CloudUserSeatsHint" xml:space="preserve"><value>{0} is licensed per device and per user: the number of people who use it.</value></data>
+  <data name="CloudCurrency" xml:space="preserve"><value>Currency</value></data>
+  <data name="CloudCurrencyCheckout" xml:space="preserve"><value>Chosen at checkout</value></data>
+  <data name="CloudPurchaseTotal" xml:space="preserve"><value>Total: {0}</value></data>
+  <data name="CloudPurchaseEmail" xml:space="preserve"><value>Licence e-mail</value></data>
+  <data name="CloudPurchaseEmailHint" xml:space="preserve"><value>Checkout is prefilled with this e-mail; the licence, the receipts and the invoices go to it.</value></data>
+  <data name="CloudPurchaseEmailConfirm" xml:space="preserve"><value>This is the e-mail of the licence</value></data>
+  <data name="CloudDeviceAlreadyLicensed" xml:space="preserve"><value>This device already has a licence for {0}: a new seat is for another device.</value></data>
+  <data name="CloudCheckout" xml:space="preserve"><value>Continue to checkout</value></data>
+  <data name="CloudPurchasePending" xml:space="preserve"><value>Waiting for the payment of {0} ({1}, {2} device seat(s)) until {3}. Complete it in the checkout; this page notices it within seconds.</value></data>
+  <data name="CloudOpenCheckout" xml:space="preserve"><value>Open checkout</value></data>
+  <data name="CloudPurchaseCompleted" xml:space="preserve"><value>{0} ({1}) was paid on {2}; the licences are installed.</value></data>
+  <data name="CloudLicenceKeyKeep" xml:space="preserve"><value>Keep this licence key: it links a reinstalled server again. It is also on the receipts and invoices.</value></data>
+  <data name="CloudPurchasePaidToast" xml:space="preserve"><value>{0} is paid; the licences are installed.</value></data>
+  <data name="Svc_CloudPurchaseNeedsLink" xml:space="preserve"><value>Paid plugins need a ContextIndex Cloud account: link this installation to an account first.</value></data>
+  <data name="Svc_CloudSalesClosed" xml:space="preserve"><value>Purchases are not available.</value></data>
+  <data name="Svc_CloudNotForSale" xml:space="preserve"><value>{0} is not for sale.</value></data>
+  <data name="Svc_CloudEditionUnavailable" xml:space="preserve"><value>{0} has no {1} edition for sale; choose Business or Professional.</value></data>
+  <data name="Svc_CloudPurchaseSeats" xml:space="preserve"><value>Choose between 1 and {0} device seat(s).</value></data>
+  <data name="Svc_CloudUserSeatsRequired" xml:space="preserve"><value>{0} is licensed per device and per user: enter the number of users (1-{1}).</value></data>
+  <data name="Svc_CloudCurrencyInvalid" xml:space="preserve"><value>Choose CHF or USD, or leave the currency to the checkout.</value></data>
+  <data name="Svc_CloudPurchaseEmailRequired" xml:space="preserve"><value>Enter the e-mail of the licence and confirm it: Checkout is prefilled with it, and the licence and its receipts go to it.</value></data>
+  <data name="Svc_CloudNoPendingPurchase" xml:space="preserve"><value>No purchase is in progress.</value></data>
+  <data name="Svc_CloudPurchaseExpired" xml:space="preserve"><value>The checkout ended without a payment; start the purchase again.</value></data>
+  <data name="Svc_CloudLicenceKeyRequired" xml:space="preserve"><value>Enter the licence key and the e-mail used at checkout.</value></data>
+  <data name="Svc_CloudLicenceKeyUnknown" xml:space="preserve"><value>No licence matches this key and e-mail address.</value></data>
 </root>

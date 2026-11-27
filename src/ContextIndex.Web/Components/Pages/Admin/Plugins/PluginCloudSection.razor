@@ -79,6 +79,13 @@
                             <p class="ci-xs ci-muted">@L["CloudLinkHint"]</p>
                         </div>
                     }
+                    @if (!o.Linked && o.PendingLink is null)
+                    {
+                        <div>
+                            <Button Size="ControlSize.Small" Variant="ButtonVariant.Ghost" Icon="@Icons.Key" OnClick="OpenRecover" Disabled="busy"
+                                    data-testid="plugin-cloud-recover" data-ui-id="admin.plugins.cloud.recover">@L["CloudRecover"]</Button>
+                        </div>
+                    }
                     <div class="ci-cluster ci-cloud-email">
                         <TextField @bind-Value="licenseEmail" Immediate="true" Type="email" Label="@L["CloudLicenseEmail"]" HelperText="@L["CloudLicenseEmailHint"]"
                                    Id="plugin-cloud-license-email" MaxLength="254" Error="@ErrorFor("licenseEmail")" data-testid="plugin-cloud-license-email"
@@ -120,6 +127,49 @@
                                 }
                             </Actions>
                         </Callout>
+                    }
+                    @if (o.PendingPurchase is { } purchase)
+                    {
+                        <Callout Tone="Tone.Info" Live="true" Icon="@Icons.Key" data-testid="plugin-cloud-purchase-pending" data-ui-id="admin.plugins.cloud.purchase-pending">
+                            <ChildContent>
+                                <span>@L["CloudPurchasePending", purchase.PluginName ?? purchase.PluginId, purchase.Edition, purchase.Seats, Ui.Date(purchase.ExpiresAt)]</span>
+                                @if (purchase.DeviceAlreadyLicensed)
+                                {
+                                    <span data-testid="plugin-cloud-purchase-device-warning">@L["CloudDeviceAlreadyLicensed", purchase.PluginName ?? purchase.PluginId]</span>
+                                }
+                            </ChildContent>
+                            <Actions>
+                                <Button Size="ControlSize.Small" Variant="ButtonVariant.Primary" Href="@purchase.CheckoutUrl" Target="_blank" Icon="@Icons.External"
+                                        data-testid="plugin-cloud-open-checkout" data-ui-id="admin.plugins.cloud.purchase-pending.checkout">@L["CloudOpenCheckout"]</Button>
+                                <Button Size="ControlSize.Small" Variant="ButtonVariant.Ghost" OnClick="ClearPurchaseAsync" Disabled="busy"
+                                        data-testid="plugin-cloud-purchase-cancel" data-ui-id="admin.plugins.cloud.purchase-pending.cancel">@L["Cancel"]</Button>
+                            </Actions>
+                        </Callout>
+                    }
+                    @if (o.CompletedPurchase is { } paid)
+                    {
+                        <Callout Tone="Tone.Success" Icon="@Icons.Key" data-testid="plugin-cloud-purchase-completed" data-ui-id="admin.plugins.cloud.purchase-completed">
+                            <ChildContent>
+                                <span>@L["CloudPurchaseCompleted", paid.PluginName ?? paid.PluginId, paid.Edition, Ui.Date(paid.CompletedAt)]</span>
+                                @if (paid.LicenceKey is { } key)
+                                {
+                                    <span class="ci-mono ci-cloud-code" data-testid="plugin-cloud-licence-key">@key</span>
+                                    <span class="ci-xs">@L["CloudLicenceKeyKeep"]</span>
+                                }
+                            </ChildContent>
+                            <Actions>
+                                @if (paid.LicenceKey is { } copy)
+                                {
+                                    <CopyButton Text="@copy" Label="@L["Copy"]" TestId="plugin-cloud-licence-key-copy" />
+                                }
+                                <Button Size="ControlSize.Small" Variant="ButtonVariant.Ghost" OnClick="ClearPurchaseAsync" Disabled="busy"
+                                        data-testid="plugin-cloud-purchase-dismiss" data-ui-id="admin.plugins.cloud.purchase-completed.dismiss">@L["Dismiss"]</Button>
+                            </Actions>
+                        </Callout>
+                    }
+                    @if (ErrorFor("purchase") is { } purchaseError)
+                    {
+                        <Callout Tone="Tone.Error" Dense="true" data-testid="plugin-cloud-purchase-error">@purchaseError</Callout>
                     }
                 }
             </div>
@@ -188,6 +238,11 @@
                                 <Button Size="ControlSize.Small" Variant="ButtonVariant.Secondary" OnClick="() => OpenFreeLicense(context.Id, context.Name)" Disabled="busy"
                                         data-testid="plugin-cloud-free" data-ui-id="admin.plugins.cloud.store.free-license" data-ui-key="@context.Id">@L["CloudGetFree"]</Button>
                             }
+                            @if (context.ForSale && context.Prices.Count > 0)
+                            {
+                                <Button Size="ControlSize.Small" Variant="ButtonVariant.Primary" OnClick="() => OpenBuy(context)" Disabled="@(busy || overview?.PendingPurchase is not null)"
+                                        data-testid="plugin-cloud-buy" data-ui-id="admin.plugins.cloud.store.buy" data-ui-key="@context.Id">@L["CloudBuy"]</Button>
+                            }
                             @if (context.TrialAvailable)
                             {
                                 <Button Size="ControlSize.Small" Variant="ButtonVariant.Secondary" OnClick="() => OpenTrial(context)" Disabled="busy"
@@ -255,6 +310,91 @@
                     data-ui-id="admin.plugins.cloud.trial.confirm">@L["CloudStartTrial", trialItem?.TrialDays ?? 0]</Button>
         </Footer>
     </Dialog>
+
+    <Dialog @bind-Open="buyOpen" Title="@L["CloudBuyTitle", buyItem?.Name ?? ""]" Size="DialogSize.Medium" Icon="@Icons.Key" TestId="plugin-cloud-buy-dialog">
+        <ChildContent>
+            <div class="ci-stack" data-ui-id="admin.plugins.cloud.purchase.dialog">
+                @if (buyItem is { } item)
+                {
+                    @if (overview?.PurchaseNeedsLink == true && overview.Linked != true)
+                    {
+                        <Callout Tone="Tone.Warning" Dense="true" Icon="@Icons.Link" data-testid="plugin-cloud-buy-needs-link">
+                            <ChildContent>@L["Svc_CloudPurchaseNeedsLink"]</ChildContent>
+                            <Actions>
+                                @if (overview.LinkingAvailable)
+                                {
+                                    <Button Size="ControlSize.Small" Variant="ButtonVariant.Secondary" Icon="@Icons.Link" OnClick="LinkFromBuyAsync" Disabled="busy"
+                                            data-testid="plugin-cloud-buy-link" data-ui-id="admin.plugins.cloud.purchase.link">@L["CloudLink"]</Button>
+                                }
+                            </Actions>
+                        </Callout>
+                    }
+                    @if (item.LicenseState is not null && item.LicenseEdition is "Professional" or "Business")
+                    {
+                        <Callout Tone="Tone.Warning" Dense="true" data-testid="plugin-cloud-buy-device-warning">@L["CloudDeviceAlreadyLicensed", item.Name]</Callout>
+                    }
+                    @if (EditionOptions(item) is { Count: > 1 } editions)
+                    {
+                        <SegmentedControl TValue="string" Label="@L["CloudEdition"]" Options="editions" @bind-Value="buyEdition" data-testid="plugin-cloud-buy-edition"
+                                          data-ui-id="admin.plugins.cloud.purchase.edition" />
+                    }
+                    <p class="ci-xs ci-muted ci-m0">@L[buyEdition == "Professional" ? "CloudEditionProfessionalText" : "CloudEditionBusinessText"]</p>
+                    @if (buyEdition != "Professional")
+                    {
+                        <NumberField TValue="int?" Label="@L["CloudSeats"]" @bind-Value="buySeats" Min="1" Max="@MaxSeats(item).ToString(CultureInfo.InvariantCulture)" Step="1"
+                                     Id="plugin-cloud-buy-seats" Error="@ErrorFor("seats")" data-testid="plugin-cloud-buy-seats" data-ui-id="admin.plugins.cloud.purchase.seats" />
+                    }
+                    @if (item.Licensing == "device+users")
+                    {
+                        <NumberField TValue="int?" Label="@L["CloudUserSeats"]" HelperText="@L["CloudUserSeatsHint", item.Name]" @bind-Value="buyUserSeats" Min="1" Max="1000" Step="1"
+                                     Required="true" Id="plugin-cloud-buy-user-seats" Error="@ErrorFor("userSeats")" data-testid="plugin-cloud-buy-user-seats"
+                                     data-ui-id="admin.plugins.cloud.purchase.user-seats" />
+                    }
+                    <Select TValue="string" @bind-Value="buyCurrency" Label="@L["CloudCurrency"]" Id="plugin-cloud-buy-currency" Error="@ErrorFor("currency")"
+                            data-testid="plugin-cloud-buy-currency" data-ui-id="admin.plugins.cloud.purchase.currency">
+                        <SelectOption Value="@("")">@L["CloudCurrencyCheckout"]</SelectOption>
+                        <SelectOption Value="@("chf")">CHF</SelectOption>
+                        <SelectOption Value="@("usd")">USD</SelectOption>
+                    </Select>
+                    @if (BuyPrice(item) is { } price)
+                    {
+                        <p class="ci-small ci-m0" data-testid="plugin-cloud-buy-total">@L["CloudPurchaseTotal", Amounts(price, buyEdition == "Professional" ? 1 : Math.Max(1, buySeats ?? 1))]</p>
+                    }
+                    <TextField @bind-Value="buyEmail" Immediate="true" Type="email" Label="@L["CloudPurchaseEmail"]" HelperText="@L["CloudPurchaseEmailHint"]" Id="plugin-cloud-buy-email"
+                               MaxLength="254" Error="@ErrorFor("email")" data-testid="plugin-cloud-buy-email" data-ui-id="admin.plugins.cloud.purchase.email" />
+                    <Checkbox @bind-Value="buyEmailConfirmed" Label="@L["CloudPurchaseEmailConfirm"]" data-testid="plugin-cloud-buy-email-confirm"
+                              data-ui-id="admin.plugins.cloud.purchase.email-confirm" />
+                    @foreach (var field in new[] { "pluginId", "edition", "cloud", "purchase" })
+                    {
+                        @if (ErrorFor(field) is { } error) { <Callout Tone="Tone.Error" Dense="true" data-testid="plugin-cloud-buy-error">@error</Callout> }
+                    }
+                }
+            </div>
+        </ChildContent>
+        <Footer>
+            <Button Variant="ButtonVariant.Secondary" OnClick="() => buyOpen = false" data-ui-id="admin.plugins.cloud.purchase.cancel">@L["Cancel"]</Button>
+            <Button Variant="ButtonVariant.Primary" Icon="@Icons.Key" Loading="busy" Disabled="@(!buyEmailConfirmed || string.IsNullOrWhiteSpace(buyEmail))" OnClick="StartBuyAsync"
+                    data-testid="plugin-cloud-buy-confirm" data-ui-id="admin.plugins.cloud.purchase.confirm">@L["CloudCheckout"]</Button>
+        </Footer>
+    </Dialog>
+
+    <Dialog @bind-Open="recoverOpen" Title="@L["CloudRecoverTitle"]" Size="DialogSize.Medium" Icon="@Icons.Key" TestId="plugin-cloud-recover-dialog">
+        <ChildContent>
+            <div class="ci-stack" data-ui-id="admin.plugins.cloud.recover.dialog">
+                <p class="ci-small ci-m0">@L["CloudRecoverText"]</p>
+                <TextField @bind-Value="recoverKey" Immediate="true" Label="@L["CloudLicenceKey"]" Id="plugin-cloud-recover-key" MaxLength="200" Error="@ErrorFor("licenceKey")"
+                           data-testid="plugin-cloud-recover-key" data-ui-id="admin.plugins.cloud.recover.key" />
+                <TextField @bind-Value="recoverEmail" Immediate="true" Type="email" Label="@L["CloudCheckoutEmail"]" Id="plugin-cloud-recover-email" MaxLength="254"
+                           data-testid="plugin-cloud-recover-email" data-ui-id="admin.plugins.cloud.recover.email" />
+                @if (ErrorFor("cloud") is { } error) { <Callout Tone="Tone.Error" Dense="true">@error</Callout> }
+            </div>
+        </ChildContent>
+        <Footer>
+            <Button Variant="ButtonVariant.Secondary" OnClick="() => recoverOpen = false" data-ui-id="admin.plugins.cloud.recover.cancel">@L["Cancel"]</Button>
+            <Button Variant="ButtonVariant.Primary" Icon="@Icons.Link" Loading="busy" Disabled="@(string.IsNullOrWhiteSpace(recoverKey) || string.IsNullOrWhiteSpace(recoverEmail))"
+                    OnClick="RecoverAsync" data-testid="plugin-cloud-recover-confirm" data-ui-id="admin.plugins.cloud.recover.confirm">@L["CloudRecover"]</Button>
+        </Footer>
+    </Dialog>
 }
 
 @code {
@@ -267,6 +407,10 @@
     private CloudStoreItem? trialItem;
     private string? licenseEmail, freePlugin, freeName, trialEmail;
     private bool busy, freeOpen, trialOpen, nonCommercial, polling, disposed;
+    private CloudStoreItem? buyItem;
+    private string? buyEdition = "Business", buyCurrency = "", buyEmail, recoverKey, recoverEmail;
+    private int? buySeats = 1, buyUserSeats;
+    private bool buyOpen, buyEmailConfirmed, recoverOpen, purchasePolling;
 
     protected override async Task OnInitializedAsync()
     {
@@ -283,6 +427,7 @@
         });
         licenseEmail = overview?.LicenseEmail;
         if (overview?.PendingLink is not null && !polling) _ = PollLoopAsync();
+        if (overview?.PendingPurchase is not null && !purchasePolling) _ = PurchasePollLoopAsync();
     }
 
     private async Task CheckAsync()
@@ -445,11 +590,129 @@
         busy = false;
     }
 
-    /// <summary>The amounts of an edition in CHF and USD (smallest unit → two decimals), per interval.</summary>
-    private string Amounts(CloudStorePrice price)
+    private IReadOnlyList<UiOption<string>> EditionOptions(CloudStoreItem item) =>
+        item.Prices.Where(p => p.SeatType == "device" && p.Edition is "Business" or "Professional").Select(p => p.Edition).Distinct()
+            .OrderBy(e => e == "Business" ? 0 : 1).Select(e => new UiOption<string>(e, e)).ToList();
+
+    private CloudStorePrice? BuyPrice(CloudStoreItem item) =>
+        item.Prices.FirstOrDefault(p => p.Edition == buyEdition && p.SeatType == "device") ?? item.Prices.FirstOrDefault(p => p.SeatType == "device");
+
+    private int MaxSeats(CloudStoreItem item) => Math.Clamp(BuyPrice(item)?.MaxQuantity ?? 1, 1, CloudService.MaxPurchaseSeats);
+
+    private void OpenBuy(CloudStoreItem item)
+    {
+        FieldErrors.Clear();
+        buyItem = item;
+        var editions = EditionOptions(item);
+        buyEdition = editions.Any(e => e.Value == "Business") ? "Business" : editions.FirstOrDefault()?.Value ?? "Business";
+        buySeats = 1;
+        buyUserSeats = null;
+        buyCurrency = "";
+        buyEmail = overview?.SuggestedEmail ?? overview?.LicenseEmail;
+        buyEmailConfirmed = false;
+        buyOpen = true;
+    }
+
+    private async Task LinkFromBuyAsync()
+    {
+        buyOpen = false;
+        await LinkAsync();
+    }
+
+    private async Task StartBuyAsync()
+    {
+        if (buyItem is not { } item) return;
+        busy = true;
+        FieldErrors.Clear();
+        var request = new CloudPurchaseRequest(buyEdition, buyEdition == "Professional" ? 1 : buySeats ?? 1, item.Licensing == "device+users" ? buyUserSeats : null,
+            string.IsNullOrEmpty(buyCurrency) ? null : buyCurrency, buyEmail, buyEmailConfirmed);
+        CloudPurchaseResult? result = null;
+        if (await TryAsync(async () => result = await QueryAdminAsync((sp, scope, ct) => sp.Get<CloudService>().StartPurchaseAsync(scope, item.Id, request, ct))))
+        {
+            buyOpen = false;
+            overview = result!.Overview;
+            if (!purchasePolling) _ = PurchasePollLoopAsync();
+        }
+        busy = false;
+    }
+
+    /// <summary>Polls the purchase at the cloud's interval until it is paid or ends (or the page is left).</summary>
+    private async Task PurchasePollLoopAsync()
+    {
+        purchasePolling = true;
+        try
+        {
+            while (!disposed && overview?.PendingPurchase is { } pending)
+            {
+                await Task.Delay(TimeSpan.FromSeconds(Math.Clamp(pending.Interval, 1, 60)), Aborted);
+                if (disposed) break;
+                await InvokeAsync(async () =>
+                {
+                    CloudPurchaseResult? result = null;
+                    if (await TryAsync(async () => result = await QueryAdminAsync((sp, scope, ct) => sp.Get<CloudService>().PollPurchaseAsync(scope, ct))))
+                    {
+                        overview = result!.Overview;
+                        if (result.Completed)
+                        {
+                            Toast.Success(L["CloudPurchasePaidToast", overview.CompletedPurchase?.PluginName ?? overview.CompletedPurchase?.PluginId ?? ""]);
+                            store = await QueryAdminAsync((sp, scope, ct) => sp.Get<CloudService>().GetStoreAsync(scope, ct));
+                            await OnChanged.InvokeAsync();
+                        }
+                    }
+                    else
+                    {
+                        overview = await QueryAdminAsync((sp, scope, ct) => sp.Get<CloudService>().GetAsync(scope, false, ct));
+                    }
+                    StateHasChanged();
+                });
+            }
+        }
+        catch (OperationCanceledException)
+        {
+        }
+        finally
+        {
+            purchasePolling = false;
+        }
+    }
+
+    private async Task ClearPurchaseAsync()
+    {
+        busy = true;
+        FieldErrors.Clear();
+        await TryAsync(async () => overview = await QueryAdminAsync((sp, scope, ct) => sp.Get<CloudService>().ClearPurchaseAsync(scope, ct)));
+        busy = false;
+    }
+
+    private void OpenRecover()
+    {
+        FieldErrors.Clear();
+        recoverKey = null;
+        recoverEmail = overview?.SuggestedEmail;
+        recoverOpen = true;
+    }
+
+    private async Task RecoverAsync()
+    {
+        busy = true;
+        FieldErrors.Clear();
+        var request = new CloudRecoverRequest(recoverKey, recoverEmail);
+        CloudPurchaseResult? result = null;
+        if (await TryAsync(async () => result = await QueryAdminAsync((sp, scope, ct) => sp.Get<CloudService>().RecoverAsync(scope, request, ct))))
+        {
+            recoverOpen = false;
+            Toast.Success(L["CloudRecoveredToast", (result!.Licenses?.Installed ?? 0) + (result.Licenses?.Renewed ?? 0)]);
+            await LoadAsync(refresh: false);
+            await OnChanged.InvokeAsync();
+        }
+        busy = false;
+    }
+
+    /// <summary>The amounts of an edition in CHF and USD (smallest unit → two decimals), per interval; <paramref name="quantity"/> seats.</summary>
+    private string Amounts(CloudStorePrice price, int quantity = 1)
     {
         var parts = price.Amounts.OrderBy(a => a.Key == "chf" ? 0 : a.Key == "usd" ? 1 : 2).ThenBy(a => a.Key, StringComparer.Ordinal)
-            .Select(a => $"{a.Key.ToUpperInvariant()} {(a.Value / 100m).ToString("0.00", CultureInfo.InvariantCulture)}");
+            .Select(a => $"{a.Key.ToUpperInvariant()} {(a.Value * quantity / 100m).ToString("0.00", CultureInfo.InvariantCulture)}");
         var text = string.Join(" · ", parts);
         return price.Interval is { Length: > 0 } interval ? L["CloudPricePer", text, interval] : text;
     }

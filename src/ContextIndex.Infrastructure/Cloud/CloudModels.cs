@@ -11,9 +11,13 @@ public sealed class CloudUnavailableException(string message) : InvalidOperation
 /// <param name="LinkingAvailable">Linking (device flow) is offered: the build switch is on and the cloud runs in accounts mode.</param>
 /// <param name="FreeLicensesAvailable">Free Personal licences can be requested (no account needed).</param>
 /// <param name="TrialsAvailable">The cloud's remote switch opened trials.</param>
-/// <param name="SalesAvailable">The cloud's remote switch opened sales (the purchase UI follows in a later version).</param>
+/// <param name="SalesAvailable">The cloud's remote switch opened sales (in-app purchases).</param>
 /// <param name="CatalogKeysConfigured">A cloud licence key is configured, so the signed catalog can be verified.</param>
 /// <param name="TokenUnreadable">A link is stored but its token cannot be decrypted any more (link again).</param>
+/// <param name="PendingPurchase">A purchase waiting for the payment in Stripe Checkout.</param>
+/// <param name="CompletedPurchase">The last completed purchase with its licence key, shown until it is dismissed.</param>
+/// <param name="SuggestedEmail">The e-mail Checkout is prefilled with (the licence e-mail or the acting administrator's); the administrator confirms it.</param>
+/// <param name="PurchaseNeedsLink">The cloud runs in accounts mode: paid plugins need a linked account before the purchase.</param>
 public sealed record CloudOverview(
     bool Enabled,
     string? CloudHost,
@@ -39,12 +43,41 @@ public sealed record CloudOverview(
     bool SalesAvailable,
     bool CatalogKeysConfigured,
     bool TokenUnreadable,
-    IReadOnlyList<CloudFreeLicenseInfo> FreeLicenses)
+    IReadOnlyList<CloudFreeLicenseInfo> FreeLicenses,
+    CloudPendingPurchase? PendingPurchase = null,
+    CloudCompletedPurchase? CompletedPurchase = null,
+    string? SuggestedEmail = null,
+    bool PurchaseNeedsLink = false)
 {
     /// <summary>The overview while the release switch is off.</summary>
     public static CloudOverview Disabled(string hostVersion) =>
         new(false, null, hostVersion, null, null, false, null, null, null, null, [], null, null, null, null, null, null, null, false, false, false, false, false, false, []);
 }
+
+/// <summary>A purchase waiting for the payment: open <see cref="CheckoutUrl"/> in the browser; the server polls until it is paid.</summary>
+/// <param name="DeviceAlreadyLicensed">This installation already holds a seat of the plugin: the new seat is for another device.</param>
+public sealed record CloudPendingPurchase(string PluginId, string? PluginName, string Edition, int Seats, int? UserSeats, string? Currency, string? Email, string CheckoutUrl,
+    DateTimeOffset StartedAt, string StartedBy, DateTimeOffset ExpiresAt, int Interval, bool DeviceAlreadyLicensed);
+
+/// <summary>A completed purchase. <see cref="LicenceKey"/> is shown until the administrator dismisses it: keep it (it is also on the receipts).</summary>
+public sealed record CloudCompletedPurchase(string PluginId, string? PluginName, string Edition, int Seats, DateTimeOffset CompletedAt, string? LicenceKey, string? Licenses);
+
+/// <summary>Body of an in-app purchase.</summary>
+/// <param name="Edition"><c>Business</c> (the default) or <c>Professional</c> (one person working commercially, one seat).</param>
+/// <param name="Seats">Device seats (Business; Professional always 1).</param>
+/// <param name="UserSeats">Named user seats; required for plugins licensed per device and per user.</param>
+/// <param name="Currency"><c>chf</c> or <c>usd</c>; null: Checkout picks it from the buyer's location.</param>
+/// <param name="Email">The e-mail of the licence (Checkout is prefilled with it).</param>
+/// <param name="EmailConfirmed">The administrator confirmed that <see cref="Email"/> is the e-mail of the licence (required).</param>
+public sealed record CloudPurchaseRequest(string? Edition = null, int Seats = 1, int? UserSeats = null, string? Currency = null, string? Email = null, bool EmailConfirmed = false);
+
+/// <summary>Body of the licence-key recovery: links this installation again with the licence key and the e-mail used at checkout.</summary>
+public sealed record CloudRecoverRequest(string? LicenceKey, string? Email);
+
+/// <summary>The result of polling a purchase or of the licence-key recovery.</summary>
+/// <param name="Completed">The payment arrived: the installation is linked, the licences are installed.</param>
+/// <param name="LicenceKey">The licence key (once; also shown in the overview until dismissed).</param>
+public sealed record CloudPurchaseResult(bool Completed, CloudPendingPurchase? Pending, string? LicenceKey, CloudLicenseSync? Licenses, CloudOverview Overview);
 
 /// <summary>A device-flow link waiting for the approval in the browser.</summary>
 public sealed record CloudPendingLink(string UserCode, string VerificationUri, string? VerificationUriComplete, DateTimeOffset ExpiresAt, int Interval,
@@ -61,7 +94,7 @@ public sealed record CloudFreeLicenseInfo(string PluginId, string LicenseId, Dat
 /// <param name="Retired">No longer sold; subscriptions end with the paid period, downloads stay available until then.</param>
 /// <param name="PersonalAvailable">A free Personal licence (non-commercial) can be requested.</param>
 /// <param name="TrialAvailable">A trial can be started (<see cref="TrialDays"/> days).</param>
-/// <param name="ForSale">The plugin is for sale (the editions in <see cref="Prices"/>; buying in the app follows in a later version).</param>
+/// <param name="ForSale">The plugin is for sale (the editions in <see cref="Prices"/>, bought in the app with Stripe Checkout).</param>
 /// <param name="LicenseState">The installed licence's lifecycle state (<c>valid</c>, <c>expiring-soon</c>, <c>grace</c>, ...), null without a licence.</param>
 public sealed record CloudStoreItem(
     string Id,
@@ -90,8 +123,9 @@ public sealed record CloudStoreItem(
     CloudFreeLicenseInfo? FreeLicense);
 
 /// <summary>One edition's price: amounts in the smallest currency unit (CHF and USD).</summary>
+/// <param name="PlanId">The cloud's plan of this price (sent with the purchase).</param>
 public sealed record CloudStorePrice(string Edition, string? Name, string? Interval, string SeatType, int Seats, int MaxQuantity,
-    IReadOnlyDictionary<string, long> Amounts, IReadOnlyDictionary<string, long>? SaleAmounts, DateTimeOffset? SaleEndsAt);
+    IReadOnlyDictionary<string, long> Amounts, IReadOnlyDictionary<string, long>? SaleAmounts, DateTimeOffset? SaleEndsAt, string? PlanId = null);
 
 /// <summary>The cloud store: the verified catalog of this ContextIndex version and its plugins.</summary>
 public sealed record CloudStore(string HostVersion, string? CatalogVersion, DateTimeOffset? FetchedAt, string? Fingerprint, string? Error, CloudCommerce? Commerce,

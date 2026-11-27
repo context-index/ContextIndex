@@ -25,18 +25,18 @@ namespace ContextIndex.IntegrationTests.Cloud;
 /// </summary>
 public sealed class CloudServiceTests
 {
-    private const string Admin = "admin@example.org";
-    private const string PluginId = "contextindex.npu-acceleration";
+    internal const string Admin = "admin@example.org";
+    internal const string PluginId = "contextindex.npu-acceleration";
     private static CancellationToken Ct => TestContext.Current.CancellationToken;
 
     /// <summary>A clock the test moves (the fake cloud and the server share it).</summary>
-    private sealed class ManualTime(DateTimeOffset start) : TimeProvider
+    internal sealed class ManualTime(DateTimeOffset start) : TimeProvider
     {
         public DateTimeOffset Now { get; set; } = start;
         public override DateTimeOffset GetUtcNow() => Now;
     }
 
-    private sealed record Setup(TestEnvironment Env, FakeCloud Cloud, ManualTime Time) : IAsyncDisposable
+    internal sealed record Setup(TestEnvironment Env, FakeCloud Cloud, ManualTime Time) : IAsyncDisposable
     {
         public async ValueTask DisposeAsync() => await Env.DisposeAsync();
 
@@ -66,7 +66,7 @@ public sealed class CloudServiceTests
         }
     }
 
-    private static async Task<Setup> CreateAsync(TestDatabase database = TestDatabase.Sqlite, bool enabled = true)
+    internal static async Task<Setup> CreateAsync(TestDatabase database = TestDatabase.Sqlite, bool enabled = true)
     {
         var time = new ManualTime(DateTimeOffset.UtcNow);
         var cloud = new FakeCloud(CloudClient.HostVersion, time);
@@ -466,7 +466,7 @@ public sealed class CloudServiceTests
         await Assert.ThrowsAsync<ValidationException>(() => setup.RunAsync(s => s.SyncLicensesAsync(TestEnvironment.Admin, Ct)));
     }
 
-    private static async Task LinkAsync(Setup setup)
+    internal static async Task LinkAsync(Setup setup)
     {
         await setup.RunAsync(s => s.StartLinkAsync(TestEnvironment.Admin, Ct));
         setup.Cloud.ApproveLink();
