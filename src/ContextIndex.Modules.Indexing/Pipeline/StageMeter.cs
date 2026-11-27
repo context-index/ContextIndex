@@ -38,6 +38,7 @@ public sealed class StageMeter(string stage, string unit, TimeProvider? clock = 
     private long lastSampleDone = -1;
     private string state = IndexStageStates.Pending;
     private readonly System.Collections.Concurrent.ConcurrentDictionary<string, WorkerMeter> workers = new(StringComparer.Ordinal);
+    private readonly System.Collections.Concurrent.ConcurrentDictionary<string, DeviceMeter> devices = new(StringComparer.Ordinal);
     private long startedAt;
     private long finishedAt;
     private DateTimeOffset? startedUtc;
@@ -122,6 +123,11 @@ public sealed class StageMeter(string stage, string unit, TimeProvider? clock = 
     public WorkerMeter Worker(string id, string label, string? device = null) => workers.GetOrAdd(id, _ => new WorkerMeter(id, label, device));
 
     public IReadOnlyCollection<WorkerMeter> Workers => workers.Values.ToList();
+
+    /// <summary>The meter of one device of a device pool (created on first use).</summary>
+    public DeviceMeter Device(string id, string label, string kind, int sessions) => devices.GetOrAdd(id, _ => new DeviceMeter(id, label, kind, sessions));
+
+    public IReadOnlyCollection<DeviceMeter> Devices => devices.Values.OrderBy(d => d.Order).ToList();
 
     public void SetDone(long value) => Interlocked.Exchange(ref done, value);
 
@@ -275,11 +281,15 @@ public sealed class StageMeter(string stage, string unit, TimeProvider? clock = 
             : perSecond > 0.0001 ? (t - current) / perSecond
             : null;
         var workerSnapshots = workers.Values.OrderBy(w => w.Order).Select(w => w.Snapshot(currentState)).ToList();
+        var deviceSnapshots = devices.Values.OrderBy(d => d.Order).Select(d => d.Snapshot(currentState)).ToList();
+        var pooled = deviceSnapshots.Sum(d => d.Done);
+        if (pooled > 0) deviceSnapshots = deviceSnapshots.Select(d => d with { Share = Math.Round((double)d.Done / pooled, 4) }).ToList();
         var ahead = WorkersRunAhead && running ? Math.Max(0, workerSnapshots.Sum(w => w.Done) - current) : 0;
         return new IndexStageProgress(Stage, currentState, current, known, rate is { } r ? Math.Round(r, 2) : null, eta is { } left ? Math.Round(left) : null,
             Volatile.Read(ref queueDepth), Unit)
         {
             Workers = workerSnapshots,
+            Devices = deviceSnapshots,
             Parallelism = workerSnapshots.Count,
             EstimatedTotal = estimate,
             ComputedAhead = ahead,
@@ -292,6 +302,100 @@ public sealed class StageMeter(string stage, string unit, TimeProvider? clock = 
             StartedAt = began,
             FinishedAt = ended,
         };
+    }
+}
+
+/// <summary>
+/// One device of a device pool (the embedding stage on several devices at once): texts it finished, its throughput and the share of the time it
+/// had a batch to compute, over the last <see cref="StageMeter.Window"/>. Thread-safe.
+/// </summary>
+public sealed class DeviceMeter(string id, string label, string kind, int sessions)
+{
+    private static long order;
+    private readonly Lock gate = new();
+    private readonly Queue<(long Ticks, long Done, long Busy)> samples = new();
+    private int inFlight;
+    private long busySince;
+    private long busyTicks;
+    private long done;
+    private string state = "active";
+    private string? note;
+
+    public string Id { get; } = id;
+    public string Label { get; } = label;
+    public string Kind { get; } = kind;
+    public int Sessions { get; } = sessions;
+    internal long Order { get; } = Interlocked.Increment(ref order);
+    public long Done { get { lock (gate) return done; } }
+
+    /// <summary>A batch started on the device.</summary>
+    public void Started()
+    {
+        lock (gate)
+            if (inFlight++ == 0) busySince = Stopwatch.GetTimestamp();
+    }
+
+    /// <summary>A batch ended on the device (<paramref name="texts"/>: its texts when it succeeded, else 0).</summary>
+    public void Ended(long texts)
+    {
+        lock (gate)
+        {
+            done += texts;
+            if (inFlight > 0 && --inFlight == 0) busyTicks += Stopwatch.GetTimestamp() - busySince;
+        }
+    }
+
+    /// <summary>The device takes no more work (failed, refused, paused) and why.</summary>
+    public void SetState(string newState, string? reason)
+    {
+        lock (gate)
+        {
+            state = newState;
+            note = reason;
+        }
+    }
+
+    /// <summary>Busy seconds so far (the batch in flight counted up to now).</summary>
+    public double BusySeconds
+    {
+        get
+        {
+            lock (gate) return (busyTicks + (inFlight > 0 ? Stopwatch.GetTimestamp() - busySince : 0)) / (double)Stopwatch.Frequency;
+        }
+    }
+
+    public string State { get { lock (gate) return state; } }
+
+    public string? Note { get { lock (gate) return note; } }
+
+    public IndexDeviceProgress Snapshot(string stageState)
+    {
+        var now = Stopwatch.GetTimestamp();
+        double? rate = null, utilization = null;
+        long value;
+        string current;
+        string? reason;
+        lock (gate)
+        {
+            value = done;
+            current = state;
+            reason = note;
+            var busy = busyTicks + (inFlight > 0 ? now - busySince : 0);
+            samples.Enqueue((now, value, busy));
+            var horizon = now - (long)(StageMeter.Window.TotalSeconds * Stopwatch.Frequency);
+            while (samples.Count > 2 && samples.ElementAt(1).Ticks < horizon) samples.Dequeue();
+            if (samples.Count > 512) samples.Dequeue();
+            var (firstTicks, firstDone, firstBusy) = samples.Peek();
+            var elapsed = now - firstTicks;
+            var seconds = elapsed / (double)Stopwatch.Frequency;
+            if (seconds >= 1)
+            {
+                rate = Math.Round(Math.Max(0, (value - firstDone) / seconds), 2);
+                utilization = Math.Round(Math.Clamp((busy - firstBusy) / (double)elapsed, 0, 1), 3);
+            }
+        }
+        if (current == "active" && stageState is not (IndexStageStates.Running or IndexStageStates.Waiting)) (rate, utilization) = (null, null);
+        return new IndexDeviceProgress(Id, Label, Kind, current, value, rate, utilization, Sessions, reason);
     }
 }
 

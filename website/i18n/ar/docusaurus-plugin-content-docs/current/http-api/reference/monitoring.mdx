@@ -424,6 +424,21 @@ curl -X POST \
 | `numbering` | سلسلة نصية، يقبل null | نعم |  |
 | `message` | سلسلة نصية | نعم |  |
 
+### `IndexDeviceProgress` {#schema-indexdeviceprogress}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `id` | سلسلة نصية | نعم |  |
+| `label` | سلسلة نصية | نعم |  |
+| `kind` | سلسلة نصية | نعم |  |
+| `state` | سلسلة نصية | نعم |  |
+| `done` | عدد صحيح (int64) | نعم |  |
+| `perSecond` | عدد (double)، يقبل null | نعم |  |
+| `utilization` | عدد (double)، يقبل null | نعم |  |
+| `sessions` | عدد صحيح (int32) | نعم |  |
+| `note` | سلسلة نصية، يقبل null | لا |  |
+| `share` | عدد (double) | لا |  |
+
 ### `IndexLogEntry` {#schema-indexlogentry}
 
 | الخاصية | النوع | مطلوب | الوصف |
@@ -572,6 +587,7 @@ curl -X POST \
 | `queueDepth` | عدد صحيح (int32) | لا | القيمة الافتراضية: `0`. |
 | `unit` | سلسلة نصية | لا | القيمة الافتراضية: `items`. |
 | `workers` | مصفوفة من [`IndexWorkerProgress`](#schema-indexworkerprogress) | لا |  |
+| `devices` | مصفوفة من [`IndexDeviceProgress`](#schema-indexdeviceprogress) | لا |  |
 | `note` | سلسلة نصية، يقبل null | لا |  |
 | `queuedItems` | عدد صحيح (int64) | لا |  |
 | `queueDevice` | سلسلة نصية، يقبل null | لا |  |

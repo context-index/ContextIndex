@@ -261,6 +261,7 @@
     @* Extension points of plugin API 1.3 (premium plugins), the vector spaces and compositions they manage (rebuilt when a selection
        changes, so they show whether their plugin is in use) and the signed plugin catalog (opt-in). *@
     <PluginExtensionPointsSection OnChanged="() => extensionSelections++" />
+    <PluginDevicePoolSection />
     <PluginVectorSpacesSection @key="@("vector-spaces-" + extensionSelections)" />
     <PluginCompositionsSection @key="@("compositions-" + extensionSelections)" />
     <PluginCatalogSection Highlight="@Plugin" />

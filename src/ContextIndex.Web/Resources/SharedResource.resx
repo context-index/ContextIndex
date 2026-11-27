@@ -6587,4 +6587,33 @@
   <data name="TopBarSettingsSaved" xml:space="preserve"><value>Top bar settings saved.</value></data>
   <data name="TopBarSettingsUnavailable" xml:space="preserve"><value>These settings are not available now: the plugin is not in use, not licensed or did not answer. Your settings are kept.</value></data>
   <data name="TopBarSettingsNoOptions" xml:space="preserve"><value>Nothing to choose from right now.</value></data>
+  <data name="DevicePoolTitle" xml:space="preserve"><value>Parallel embedding: devices</value></data>
+  <data name="DevicePoolHint" xml:space="preserve"><value>The embedding stage of an indexing run can use several devices at once: the CPU, every GPU and a prepared NPU. The device-pool scheduler of an indexing-engine plugin measures each device and sends it as much work as it can take within its hardware limit. A device whose vectors differ from the vector space's is never used for it.</value></data>
+  <data name="DevicePoolActive" xml:space="preserve"><value>{0} ({1}) runs the embedding stage on the selected devices at once.</value></data>
+  <data name="DevicePoolAllDevices" xml:space="preserve"><value>Use all suitable devices</value></data>
+  <data name="DevicePoolAllDevicesHint" xml:space="preserve"><value>Every device that can run the model and makes the same vectors; devices added later are used too. Switch off to choose devices.</value></data>
+  <data name="DevicePoolDevices" xml:space="preserve"><value>Devices for parallel embedding</value></data>
+  <data name="DevicePoolIntegrated" xml:space="preserve"><value>Integrated</value></data>
+  <data name="DevicePoolReference" xml:space="preserve"><value>Vector space</value></data>
+  <data name="DevicePoolReferenceHint" xml:space="preserve"><value>This device made the vector space: the other devices are compared with it.</value></data>
+  <data name="DevicePoolVectorsMatch" xml:space="preserve"><value>Same vectors</value></data>
+  <data name="DevicePoolVectorsDiffer" xml:space="preserve"><value>Vectors differ</value></data>
+  <data name="DevicePoolMinCosine" xml:space="preserve"><value>Minimum cosine against the vector space's device: {0}</value></data>
+  <data name="DevicePoolMeasured" xml:space="preserve"><value>Last run: {0} texts/s, {1} % of the texts ({2})</value></data>
+  <data name="DevicePoolNotMeasured" xml:space="preserve"><value>Not measured yet: the first run with this device measures it.</value></data>
+  <data name="DevicePoolLastRun_failed" xml:space="preserve"><value>Failed in the last run</value></data>
+  <data name="DevicePoolLastRun_refused" xml:space="preserve"><value>Not used in the last run</value></data>
+  <data name="DevicePoolLastRun_paused" xml:space="preserve"><value>Paused in the last run</value></data>
+  <data name="DevicePoolChooseOne" xml:space="preserve"><value>Choose at least one device.</value></data>
+  <data name="DevicePoolSaved" xml:space="preserve"><value>Devices for parallel embedding saved.</value></data>
+  <data name="DevicePoolKindCpu" xml:space="preserve"><value>CPU</value></data>
+  <data name="DevicePoolKindGpu" xml:space="preserve"><value>GPU</value></data>
+  <data name="DevicePoolKindNpu" xml:space="preserve"><value>NPU</value></data>
+  <data name="PoolDevices" xml:space="preserve"><value>Embedding devices</value></data>
+  <data name="PoolDeviceBusy" xml:space="preserve"><value>Busy share of {0}</value></data>
+  <data name="PoolDeviceRate" xml:space="preserve"><value>{0} · {1} % of the texts</value></data>
+  <data name="PoolDeviceFailed" xml:space="preserve"><value>Failed, its work moved to the other devices: {0}</value></data>
+  <data name="PoolDevicePaused" xml:space="preserve"><value>Paused, its work moved to the other devices: {0}</value></data>
+  <data name="PoolDeviceRefused" xml:space="preserve"><value>Not used: {0}</value></data>
+  <data name="PoolDeviceSessions" xml:space="preserve"><value>{0} sessions</value></data>
 </root>

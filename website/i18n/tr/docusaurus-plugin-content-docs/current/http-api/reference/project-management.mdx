@@ -448,6 +448,21 @@ Tür: şu değerlerden biri: `Auto`, `WorkingTree`, `Ref`, `RemoteMirror`, `None
 | `commit` | dize, null olabilir | evet |  |
 | `isMain` | mantıksal | evet |  |
 
+### `IndexDeviceProgress` {#schema-indexdeviceprogress}
+
+| Özellik | Tür | Zorunlu | Açıklama |
+|---|---|---|---|
+| `id` | dize | evet |  |
+| `label` | dize | evet |  |
+| `kind` | dize | evet |  |
+| `state` | dize | evet |  |
+| `done` | tam sayı (int64) | evet |  |
+| `perSecond` | sayı (double), null olabilir | evet |  |
+| `utilization` | sayı (double), null olabilir | evet |  |
+| `sessions` | tam sayı (int32) | evet |  |
+| `note` | dize, null olabilir | hayır |  |
+| `share` | sayı (double) | hayır |  |
+
 ### `IndexRequest` {#schema-indexrequest}
 
 | Özellik | Tür | Zorunlu | Açıklama |
@@ -521,6 +536,7 @@ Tür: şu değerlerden biri: `Auto`, `WorkingTree`, `Ref`, `RemoteMirror`, `None
 | `queueDepth` | tam sayı (int32) | hayır | Varsayılan: `0`. |
 | `unit` | dize | hayır | Varsayılan: `items`. |
 | `workers` | [`IndexWorkerProgress`](#schema-indexworkerprogress) dizisi | hayır |  |
+| `devices` | [`IndexDeviceProgress`](#schema-indexdeviceprogress) dizisi | hayır |  |
 | `note` | dize, null olabilir | hayır |  |
 | `queuedItems` | tam sayı (int64) | hayır |  |
 | `queueDevice` | dize, null olabilir | hayır |  |

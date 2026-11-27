@@ -143,6 +143,26 @@
                 </div>
                 <ProgressBar Calm="true" Size="ControlSize.Small" Value="StagePercent(stage)" Buffer="BufferPercent(stage)" Label="@StageLabel(stage.Stage)" Tone="@StageTone(stage.State)"
                              Animated="@(stage.State == IndexStageStates.Running)" ValueText="@StageValueText(stage)" TestId="@($"stage-bar-{stage.Stage}")" />
+                @if (stage.Devices.Count > 0)
+                {
+                    @* A device pool: every device's throughput, busy share and share of the texts (the embedding stage on several devices at once). *@
+                    <div class="ci-device-list" role="list" aria-label="@L["PoolDevices"]" data-testid="@($"devices-{stage.Stage}")"
+                         data-ui-id="indexing.indexing-now.progress.stage.devices" data-ui-key="@stage.Stage">
+                        @foreach (var device in stage.Devices)
+                        {
+                            var busy = device.Utilization is { } utilization ? 100 * utilization : (double?)null;
+                            <div class="ci-device" role="listitem" data-testid="pool-device" data-device="@device.Id" data-state="@device.State"
+                                 data-ui-id="indexing.indexing-now.progress.stage.devices.device" data-ui-key="@device.Id">
+                                <span class="ci-device-name" title="@device.Label"><span class="ci-device-kind">@PoolKind(device.Kind)</span> @device.Label</span>
+                                <ProgressBar Calm="true" Size="ControlSize.Small" Value="@(busy ?? 0)" Label="@L["PoolDeviceBusy", device.Label]"
+                                             Animated="@(device.State == "active" && stage.State == IndexStageStates.Running)" Tone="@PoolTone(device.State)"
+                                             ValueText="@(busy is { } b ? Percent(b) : "–")" Class="ci-device-bar" />
+                                <span class="ci-num ci-muted ci-device-rate" data-testid="pool-device-rate">@PoolRate(device)</span>
+                                <span class="ci-device-note" title="@device.Note" data-testid="pool-device-note">@PoolNote(device)</span>
+                            </div>
+                        }
+                    </div>
+                }
                 @if (Detailed && stage.Workers.Count > 0)
                 {
                     var most = Math.Max(1, stage.Workers.Max(w => w.Done));
@@ -335,6 +355,33 @@
     }
 
     /// <summary>"8 workers" for a stage with parallel workers that works or worked (empty otherwise).</summary>
+    private string PoolKind(string kind) => kind switch
+    {
+        "cpu" => L["DevicePoolKindCpu"],
+        "npu" => L["DevicePoolKindNpu"],
+        _ => L["DevicePoolKindGpu"],
+    };
+
+    private static Tone PoolTone(string state) => state switch
+    {
+        "failed" => Tone.Error,
+        "paused" or "refused" => Tone.Warning,
+        _ => Tone.Info,
+    };
+
+    /// <summary>"1,234 texts/s · 45 % of the texts" (or the texts done when the rate is not measured yet).</summary>
+    private string PoolRate(IndexDeviceProgress device) => device.State == "refused" ? ""
+        : L["PoolDeviceRate", device.PerSecond is { } rate ? L["StageRate", Rate(rate)].Value : Count(device.Done),
+            Math.Round(100 * device.Share).ToString(System.Globalization.CultureInfo.CurrentCulture)].Value;
+
+    private string PoolNote(IndexDeviceProgress device) => device.State switch
+    {
+        "failed" => L["PoolDeviceFailed", device.Note ?? ""].Value,
+        "paused" => L["PoolDevicePaused", device.Note ?? ""].Value,
+        "refused" => L["PoolDeviceRefused", device.Note ?? ""].Value,
+        _ => L["PoolDeviceSessions", device.Sessions].Value,
+    };
+
     private string StageWorkersText(IndexStageProgress stage) =>
         stage.WorkerCount > 0 && Started(stage) ? L["WorkersCount", stage.WorkerCount].Value : "";
 

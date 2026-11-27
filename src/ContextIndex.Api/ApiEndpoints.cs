@@ -494,6 +494,19 @@ public static class ApiEndpoints
             .Audited("embedding-hardware.directml-removed")
             .WithSummary("Remove the installed DirectML redistributable and a waiting download (a loaded one is deleted at the next start; GPU embeddings then need Windows 11 again).")
             .Produces<DirectMlChangeResult>();
+        admin.MapGet("/embedding-device-pool", async (HttpContext http, EmbeddingDevicePoolService service, string? profileId) =>
+                Results.Ok(await service.GetOverviewAsync(await http.GetAccessScopeAsync(), profileId, http.RequestAborted)))
+            .WithSummary("Embedding device pools: the device-pool schedulers of the active indexing-engine plugins (with their licence), whether the configured one is active, the devices a local model can run on at once (CPU, GPUs, NPUs) with their consistency and the last measured throughput, and the selection.")
+            .WithDescription("A device pool runs the embedding stage of an indexing run on several devices at once; it needs a device-pool scheduler (the paid Parallel Indexing Engine plugin) " +
+                             "selected as the embedding scheduler (setting embeddingScheduler). profileId lists the devices for that local profile's model (default: the default local profile).")
+            .Produces<EmbeddingDevicePoolOverview>();
+        admin.MapPut("/embedding-device-pool/devices", async (HttpContext http, EmbeddingDevicePoolService service, SetEmbeddingDevicePoolRequest request) =>
+                Results.Ok(await service.SetDevicesAsync(await http.GetAccessScopeAsync(), request, http.RequestAborted)))
+            .Audited("indexing.embedding-device-pool-changed")
+            .WithSummary("Set the devices embedding device pools may use: a list of device ids (cpu, gpu:<id>), or null or an empty list for all suitable devices (audited).")
+            .WithDescription("The next embedding stage uses the selection. Devices whose vectors differ from the vector space's are refused whatever the selection says; a selected device " +
+                             "that is missing or cannot run the model is left out with the reason. Without a device-pool scheduler the selection is kept and has no effect.")
+            .Produces<EmbeddingDevicePoolOverview>();
         admin.MapGet("/npu", async (HttpContext http, ContextIndex.Infrastructure.Npu.NpuModelPreparationService service, bool? refresh) =>
                 Results.Ok(await service.GetOverviewAsync(await http.GetAccessScopeAsync(), refresh ?? false, http.RequestAborted)))
             .WithSummary("The NPUs of this computer for local embedding models: the NPU execution providers (Windows ML catalog, configured libraries, CoreML's Neural Engine) with their state, the NPUs they registered, and every installed model with its NPU support and preparation.")

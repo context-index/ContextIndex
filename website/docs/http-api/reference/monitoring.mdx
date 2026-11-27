@@ -424,6 +424,21 @@ The JSON objects of the requests and responses on this page. Property names are 
 | `numbering` | string, nullable | yes |  |
 | `message` | string | yes |  |
 
+### `IndexDeviceProgress` {#schema-indexdeviceprogress}
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `id` | string | yes |  |
+| `label` | string | yes |  |
+| `kind` | string | yes |  |
+| `state` | string | yes |  |
+| `done` | integer (int64) | yes |  |
+| `perSecond` | number (double), nullable | yes |  |
+| `utilization` | number (double), nullable | yes |  |
+| `sessions` | integer (int32) | yes |  |
+| `note` | string, nullable | no |  |
+| `share` | number (double) | no |  |
+
 ### `IndexLogEntry` {#schema-indexlogentry}
 
 | Property | Type | Required | Description |
@@ -572,6 +587,7 @@ The JSON objects of the requests and responses on this page. Property names are 
 | `queueDepth` | integer (int32) | no | Default: `0`. |
 | `unit` | string | no | Default: `items`. |
 | `workers` | array of [`IndexWorkerProgress`](#schema-indexworkerprogress) | no |  |
+| `devices` | array of [`IndexDeviceProgress`](#schema-indexdeviceprogress) | no |  |
 | `note` | string, nullable | no |  |
 | `queuedItems` | integer (int64) | no |  |
 | `queueDevice` | string, nullable | no |  |
