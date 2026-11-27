@@ -18,6 +18,9 @@ public static class PluginHostPlatformProvider
     /// <summary>Connects the provider to a host's services (the device sources); null: the DXGI adapters only.</summary>
     public static void Use(IServiceProvider? provider) => services = provider;
 
+    /// <summary>Disconnects <paramref name="provider"/> if it is still the connected one (a stopped host; tests run several in one process).</summary>
+    public static void Release(IServiceProvider provider) => Interlocked.CompareExchange(ref services, null, provider);
+
     /// <summary>windows, linux, macos or other.</summary>
     public static string OperatingSystemName =>
         OperatingSystem.IsWindows() ? "windows" : OperatingSystem.IsLinux() ? "linux" : OperatingSystem.IsMacOS() ? "macos" : "other";

@@ -266,6 +266,8 @@ public sealed class ResourceMonitor : BackgroundService
 
     public override void Dispose()
     {
+        // The process-wide gauges stop reading a disposed monitor (and through it its host's services).
+        Interlocked.CompareExchange(ref active, null, this);
         probe.Dispose();
         base.Dispose();
     }
