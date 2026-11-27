@@ -27,6 +27,7 @@
                     data-testid="pause-live">@(paused ? L["MonResume"] : L["MonPause"])</Button>
         }
         <Button Variant="ButtonVariant.Ghost" Size="ControlSize.Small" Href="@MonitoringUi.SettingsUrl" Icon="@Icons.Sliders">@L["MonSettingsLink"]</Button>
+        <TopBarSettingsButton />
     </PageHeader>
 
     @if (loadError is not null && snapshot is null)

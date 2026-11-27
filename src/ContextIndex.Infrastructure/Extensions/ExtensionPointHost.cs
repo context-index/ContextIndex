@@ -73,8 +73,14 @@ public sealed class ExtensionPointHost(PluginRuntime plugins, ExtensionStateStor
         var bucket = point + "|" + key + "|" + reason;
         var now = clock.GetUtcNow();
         usage?.Count(FeatureUsageKeys.Feature, "extension-point.fallback." + point);
+        // Logged as a warning once an hour per contribution and reason like the audit entry (points called every few seconds, such as the
+        // top bar's, would flood the log otherwise); the repetitions at debug level.
+        if (fallbacks.TryGetValue(bucket, out var last) && now - last < TimeSpan.FromHours(1))
+        {
+            logger.LogDebug("Extension point {Point}: {Key} was not used ({Reason}); the built-in behaviour ran", point, key, reason);
+            return;
+        }
         logger.LogWarning("Extension point {Point}: {Key} was not used ({Reason}); the built-in behaviour ran", point, key, reason);
-        if (fallbacks.TryGetValue(bucket, out var last) && now - last < TimeSpan.FromHours(1)) return;
         fallbacks[bucket] = now;
         _ = Task.Run(async () =>
         {
