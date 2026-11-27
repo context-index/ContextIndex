@@ -6582,6 +6582,11 @@
   <data name="HfEmbStartText" xml:space="preserve"><value>Type a model name above, or start with one of these suggestions. The results list only models with an ONNX export that this server can run.</value></data>
   <data name="AiHfStartTitle" xml:space="preserve"><value>Search Hugging Face for chat models</value></data>
   <data name="AiHfStartText" xml:space="preserve"><value>Type a model name above or paste a repository link, or start with one of these suggestions.</value></data>
+  <data name="TopBarOpenSettings" xml:space="preserve"><value>{0}: click to choose what is shown.</value></data>
+  <data name="TopBarSettingsTitle" xml:space="preserve"><value>Top bar figures</value></data>
+  <data name="TopBarSettingsSaved" xml:space="preserve"><value>Top bar settings saved.</value></data>
+  <data name="TopBarSettingsUnavailable" xml:space="preserve"><value>These settings are not available now: the plugin is not in use, not licensed or did not answer. Your settings are kept.</value></data>
+  <data name="TopBarSettingsNoOptions" xml:space="preserve"><value>Nothing to choose from right now.</value></data>
   <data name="DevicePoolTitle" xml:space="preserve"><value>Parallel embedding: devices</value></data>
   <data name="DevicePoolHint" xml:space="preserve"><value>The embedding stage of an indexing run can use several devices at once: the CPU, every GPU and a prepared NPU. The device-pool scheduler of an indexing-engine plugin measures each device and sends it as much work as it can take within its hardware limit. A device whose vectors differ from the vector space's is never used for it.</value></data>
   <data name="DevicePoolActive" xml:space="preserve"><value>{0} ({1}) runs the embedding stage on the selected devices at once.</value></data>

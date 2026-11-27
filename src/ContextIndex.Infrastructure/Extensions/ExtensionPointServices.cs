@@ -36,6 +36,8 @@ public static class ExtensionPointServices
         services.AddSingleton<FeatureMapService>();
         services.AddSingleton<SavingsMeter>();
         services.AddSingleton<ISavingsMeter>(sp => sp.GetRequiredService<SavingsMeter>());
+        services.AddSingleton<TopBarIndicatorService>();
+        services.AddSingleton<ContextIndex.Core.Extensions.ITopBarIndicators>(sp => sp.GetRequiredService<TopBarIndicatorService>());
         services.AddHttpClient(PluginCatalogService.HttpClientName, c => c.Timeout = TimeSpan.FromSeconds(30))
             .ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { AllowAutoRedirect = false });
         // Plugin packages from the catalog (release assets redirect to their storage; the package's SHA-256 from the signed catalog is verified).
