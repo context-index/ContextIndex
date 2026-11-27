@@ -12,7 +12,7 @@ toc_max_heading_level: 2
 
 | نقطة النهاية | الملخص | الوصول |
 |---|---|---|
-| [`GET /api/v1/attachments/download`](#get-attachments-download) | Download an attachment with a download link (no other credentials). | عام |
+| [`GET /api/v1/attachments/download`](#get-attachments-download) | تنزيل مرفق عبر رابط تنزيل (دون أي بيانات اعتماد أخرى). | عام |
 | [`GET /api/v1/search`](#get-search) | بحث هجين أو بالكلمات المفتاحية أو دلالي في مشروع واحد أو عدة مشاريع (project=a&project=b) أو كل المشاريع المتاحة. | قراءة |
 | [`GET /api/v1/documents/{id}`](#get-documents-id) | قراءة مستند (التقسيم إلى صفحات حسب نطاق الأسطر). | قراءة |
 | [`GET /api/v1/projects/{projectId}/document`](#get-projects-projectid-document) | قراءة مستند حسب المشروع والمسار. | قراءة |
@@ -29,18 +29,18 @@ toc_max_heading_level: 2
 | [`GET /api/v1/projects`](#get-projects) | المشاريع المتاحة مع إحصاءاتها. | قراءة |
 | [`GET /api/v1/projects/{projectId}`](#get-projects-projectid) | تفاصيل المشروع. | قراءة |
 | [`GET /api/v1/indexing/status`](#get-indexing-status) | حالة الفهرسة والتشغيلات الأخيرة. | قراءة |
-| [`GET /api/v1/documents/{id}/attachment`](#get-documents-id-attachment) | Details of an attachment (PDF, Word, PowerPoint, Excel file or image). | قراءة |
-| [`GET /api/v1/documents/{id}/file`](#get-documents-id-file) | The original file of an attachment (download, or inline for images and PDF files). | قراءة |
-| [`POST /api/v1/documents/{id}/download-link`](#post-documents-id-download-link) | Issue a short-lived download link of an attachment. | قراءة |
+| [`GET /api/v1/documents/{id}/attachment`](#get-documents-id-attachment) | تفاصيل مرفق (ملف PDF أو Word أو PowerPoint أو Excel أو صورة). | قراءة |
+| [`GET /api/v1/documents/{id}/file`](#get-documents-id-file) | الملف الأصلي لمرفق (للتنزيل، أو للعرض المضمَّن في حالة الصور وملفات PDF). | قراءة |
+| [`POST /api/v1/documents/{id}/download-link`](#post-documents-id-download-link) | إصدار رابط تنزيل قصير الأجل لمرفق. | قراءة |
 | [`GET /api/v1/projects/{projectId}/features`](#get-projects-projectid-features) | خريطة ميزات المشروع (الميزات، البنية، البنية التحتية) من المكوّن الإضافي feature-map؛ ومن دونه تكون قيمة 'available' هي false. | قراءة |
 | [`GET /api/v1/projects/{projectId}/features/search`](#get-projects-projectid-features-search) | البحث في ميزات مشروع (يتطلب مكوّنًا إضافيًا من نوع feature-map). | قراءة |
 | [`GET /api/v1/projects/{projectId}/structure`](#get-projects-projectid-structure) | المشاريع الفرعية لمشروع (الحلول والحزم والوحدات) مع تبعياتها ونقاط دخولها ومشاريع الاختبار، وشجرة المجلدات. | قراءة |
 
 ## `GET /api/v1/attachments/download` {#get-attachments-download}
 
-Download an attachment with a download link (no other credentials).
+تنزيل مرفق عبر رابط تنزيل (دون أي بيانات اعتماد أخرى).
 
-The token of POST /api/v1/documents/\{id\}/download-link. 403 when the token is invalid or expired or its user lost access, 404 when the file was indexed again with other content (request a new link).
+رمز POST /api/v1/documents/\{id\}/download-link. يُعاد 403 إذا كان الرمز غير صالح أو منتهي الصلاحية أو فقد مستخدمه صلاحية الوصول، و404 إذا فُهرس الملف مجددًا بمحتوى آخر (اطلب رابطًا جديدًا).
 
 | | |
 |---|---|
@@ -52,7 +52,7 @@ The token of POST /api/v1/documents/\{id\}/download-link. 403 when the token is 
 
 | الاسم | الموضع | النوع | مطلوب | الافتراضي | الوصف |
 |---|---|---|---|---|---|
-| `token` | الاستعلام | سلسلة نصية | لا |  | The token of a download link (POST /api/v1/documents/\{id\}/download-link): signed, bound to its user and to the indexed version, valid for minutes. |
+| `token` | الاستعلام | سلسلة نصية | لا |  | رمز رابط التنزيل (POST /api/v1/documents/\{id\}/download-link): موقَّع ومرتبط بمستخدمه وبالإصدار المفهرس، وصالح لدقائق. |
 
 **الاستجابات**
 
@@ -708,9 +708,9 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 
 ## `GET /api/v1/documents/{id}/attachment` {#get-documents-id-attachment}
 
-Details of an attachment (PDF, Word, PowerPoint, Excel file or image).
+تفاصيل مرفق (ملف PDF أو Word أو PowerPoint أو Excel أو صورة).
 
-Format, media type, size, the pages, slides or sheets with the lines of their text in the indexed document, image dimensions, the file's metadata and the documents that show or link it (with their alt texts and link texts). 404 for other documents.
+الصيغة ونوع الوسائط والحجم، والصفحات أو الشرائح أو الأوراق مع أسطر نصها في المستند المفهرس، وأبعاد الصورة، والبيانات الوصفية للملف، والمستندات التي تعرضه أو تربط إليه (مع نصوصها البديلة ونصوص روابطها). يُعاد 404 للمستندات الأخرى.
 
 | | |
 |---|---|
@@ -722,7 +722,7 @@ Format, media type, size, the pages, slides or sheets with the lines of their te
 
 | الاسم | الموضع | النوع | مطلوب | الافتراضي | الوصف |
 |---|---|---|---|---|---|
-| `id` | المسار | عدد صحيح (int64) | نعم |  | Document id of an attachment: a PDF, Word, PowerPoint, Excel file or image (documentId in search results, attachment.documentId in chat sources).<br/>النطاق: من 1 إلى حد الخادم. |
+| `id` | المسار | عدد صحيح (int64) | نعم |  | معرّف المستند لمرفق: ملف PDF أو Word أو PowerPoint أو Excel أو صورة (documentId في نتائج البحث، وattachment.documentId في مصادر المحادثة).<br/>النطاق: من 1 إلى حد الخادم. |
 
 **الاستجابات**
 
@@ -744,9 +744,9 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 
 ## `GET /api/v1/documents/{id}/file` {#get-documents-id-file}
 
-The original file of an attachment (download, or inline for images and PDF files).
+الملف الأصلي لمرفق (للتنزيل، أو للعرض المضمَّن في حالة الصور وملفات PDF).
 
-Streams the file from its source folder (reader of the project; session or API key). inline=true opens images and PDF files in the browser (append #page=N to open a PDF at a page); other formats are always downloaded. Downloads are audited (attachment.downloaded), inline previews are not. 404 when the file is no longer in its folder.
+يبثّ الملف من مجلد مصدره (لمن يملك صلاحية القراءة في المشروع، عبر الجلسة أو مفتاح API). تفتح inline=true الصور وملفات PDF في المتصفح (أضف #page=N لفتح ملف PDF عند صفحة معيّنة)، أما الصيغ الأخرى فتُنزَّل دائمًا. وتُسجَّل عمليات التنزيل في سجل التدقيق (attachment.downloaded)، بخلاف المعاينات المضمَّنة. يُعاد 404 إذا لم يعد الملف موجودًا في مجلده.
 
 | | |
 |---|---|
@@ -758,8 +758,8 @@ Streams the file from its source folder (reader of the project; session or API k
 
 | الاسم | الموضع | النوع | مطلوب | الافتراضي | الوصف |
 |---|---|---|---|---|---|
-| `id` | المسار | عدد صحيح (int64) | نعم |  | Document id of an attachment: a PDF, Word, PowerPoint, Excel file or image (documentId in search results, attachment.documentId in chat sources).<br/>النطاق: من 1 إلى حد الخادم. |
-| `inline` | الاستعلام | قيمة منطقية | لا | `false` | Open images and PDF files in the browser instead of downloading them (other formats are always downloaded). Default false. |
+| `id` | المسار | عدد صحيح (int64) | نعم |  | معرّف المستند لمرفق: ملف PDF أو Word أو PowerPoint أو Excel أو صورة (documentId في نتائج البحث، وattachment.documentId في مصادر المحادثة).<br/>النطاق: من 1 إلى حد الخادم. |
+| `inline` | الاستعلام | قيمة منطقية | لا | `false` | فتح الصور وملفات PDF في المتصفح بدلًا من تنزيلها (أما الصيغ الأخرى فتُنزَّل دائمًا). القيمة الافتراضية false. |
 
 **الاستجابات**
 
@@ -781,9 +781,9 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 
 ## `POST /api/v1/documents/{id}/download-link` {#post-documents-id-download-link}
 
-Issue a short-lived download link of an attachment.
+إصدار رابط تنزيل قصير الأجل لمرفق.
 
-The link downloads the file without other credentials until expiresAt (settings: Attachments, 1-60 minutes, default 10). It is bound to the caller (who must still be able to read the project) and to the indexed version of the file. inline=true opens images and PDF files in the browser. Every link issued is audited.
+ينزّل الرابط الملف دون بيانات اعتماد أخرى حتى expiresAt (الإعدادات: المرفقات، من 1 إلى 60 دقيقة، والافتراضي 10). وهو مرتبط بمن طلبه (ويجب أن يظل قادرًا على قراءة المشروع) وبالإصدار المفهرس من الملف. تفتح inline=true الصور وملفات PDF في المتصفح. ويُسجَّل كل رابط يُصدَر في سجل التدقيق.
 
 | | |
 |---|---|
@@ -796,8 +796,8 @@ The link downloads the file without other credentials until expiresAt (settings:
 
 | الاسم | الموضع | النوع | مطلوب | الافتراضي | الوصف |
 |---|---|---|---|---|---|
-| `id` | المسار | عدد صحيح (int64) | نعم |  | Document id of an attachment: a PDF, Word, PowerPoint, Excel file or image (documentId in search results, attachment.documentId in chat sources).<br/>النطاق: من 1 إلى حد الخادم. |
-| `inline` | الاستعلام | قيمة منطقية | لا | `false` | Open images and PDF files in the browser instead of downloading them (other formats are always downloaded). Default false. |
+| `id` | المسار | عدد صحيح (int64) | نعم |  | معرّف المستند لمرفق: ملف PDF أو Word أو PowerPoint أو Excel أو صورة (documentId في نتائج البحث، وattachment.documentId في مصادر المحادثة).<br/>النطاق: من 1 إلى حد الخادم. |
+| `inline` | الاستعلام | قيمة منطقية | لا | `false` | فتح الصور وملفات PDF في المتصفح بدلًا من تنزيلها (أما الصيغ الأخرى فتُنزَّل دائمًا). القيمة الافتراضية false. |
 | `X-Requested-With` | الترويسة | سلسلة نصية، إحدى القيم `ContextIndex` | نعم | `ContextIndex` | حماية CSRF لجلسة المتصفح: يجب أن ترسل الطلبات التي تغيّر الحالة هذه الترويسة وهذه القيمة بالضبط (معبّأة مسبقًا هنا). |
 
 **الاستجابات**

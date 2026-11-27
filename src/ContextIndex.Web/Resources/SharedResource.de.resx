@@ -6710,4 +6710,44 @@
   <data name="Svc_ChatModelLoadCancelled" xml:space="preserve"><value>Das Laden des Modells '{0}' wurde von einem Administrator abgebrochen.</value></data>
   <data name="Svc_ChatModelNotLoading" xml:space="preserve"><value>Das Modell '{0}' wird nicht geladen.</value></data>
   <data name="Svc_EmbeddingLoadCancelled" xml:space="preserve"><value>Das Laden des Embedding-Modells '{0}' wurde von {1} abgebrochen; es wird bei der nächsten Verwendung erneut geladen.</value></data>
+  <data name="AttachmentCopyLink" xml:space="preserve"><value>Link kopieren</value></data>
+  <data name="AttachmentDownload" xml:space="preserve"><value>Herunterladen</value></data>
+  <data name="AttachmentIssueLink" xml:space="preserve"><value>Download-Link erstellen</value></data>
+  <data name="AttachmentLinkExpires" xml:space="preserve"><value>Gültig bis {0}; bis dahin kann jeder mit dem Link die Datei herunterladen.</value></data>
+  <data name="AttachmentLinkMinutes" xml:space="preserve"><value>Download-Links gültig für</value></data>
+  <data name="AttachmentLinkMinutesHint" xml:space="preserve"><value>Download-Links (Chat, MCP, API, CLI) funktionieren nach dieser Zeit nicht mehr (1-60 Minuten). Jeder ausgestellte Link wird protokolliert.</value></data>
+  <data name="AttachmentMaxSize" xml:space="preserve"><value>Maximale Grösse</value></data>
+  <data name="AttachmentNotIndexed" xml:space="preserve"><value>nicht indiziert</value></data>
+  <data name="AttachmentOpen" xml:space="preserve"><value>Öffnen</value></data>
+  <data name="AttachmentParts_page" xml:space="preserve"><value>{0} Seiten</value></data>
+  <data name="AttachmentParts_sheet" xml:space="preserve"><value>{0} Tabellenblätter</value></data>
+  <data name="AttachmentParts_slide" xml:space="preserve"><value>{0} Folien</value></data>
+  <data name="AttachmentPixels" xml:space="preserve"><value>{0} × {1} px</value></data>
+  <data name="AttachmentReferencedBy" xml:space="preserve"><value>Gezeigt oder verlinkt in</value></data>
+  <data name="AttachmentReferences" xml:space="preserve"><value>Bilder und Dateien in dieser Passage ({0})</value></data>
+  <data name="AttachmentSection" xml:space="preserve"><value>Anhang</value></data>
+  <data name="AttachmentSectionHint" xml:space="preserve"><value>Die Originaldatei dieses Dokuments. Der Text darunter wurde daraus für Suche und Chat extrahiert.</value></data>
+  <data name="AttachmentTextHint" xml:space="preserve"><value>Seiten, Folien und Tabellenblätter beginnen mit einer Zeile wie Page 3, Slide 4 oder Sheet Revenue; Suchergebnisse und Chat-Quellen verweisen darauf.</value></data>
+  <data name="AttachmentTimeout" xml:space="preserve"><value>Zeitlimit pro Datei</value></data>
+  <data name="AttachmentTimeoutHint" xml:space="preserve"><value>Eine Datei, deren Text länger zum Extrahieren braucht, wird als unlesbar übersprungen (10-1800 Sekunden).</value></data>
+  <data name="AttachmentTypeExcel" xml:space="preserve"><value>Excel-Dateien (.xlsx)</value></data>
+  <data name="AttachmentTypeImages" xml:space="preserve"><value>Bilder (.png, .jpg, .gif, .webp, .bmp)</value></data>
+  <data name="AttachmentTypePdf" xml:space="preserve"><value>PDF-Dateien</value></data>
+  <data name="AttachmentTypePowerPoint" xml:space="preserve"><value>PowerPoint-Dateien (.pptx)</value></data>
+  <data name="AttachmentTypeWord" xml:space="preserve"><value>Word-Dateien (.docx)</value></data>
+  <data name="AttachmentType_excel" xml:space="preserve"><value>Excel-Arbeitsmappe</value></data>
+  <data name="AttachmentType_image" xml:space="preserve"><value>Bild</value></data>
+  <data name="AttachmentType_pdf" xml:space="preserve"><value>PDF</value></data>
+  <data name="AttachmentType_powerpoint" xml:space="preserve"><value>PowerPoint-Präsentation</value></data>
+  <data name="AttachmentType_word" xml:space="preserve"><value>Word-Dokument</value></data>
+  <data name="Attachments" xml:space="preserve"><value>Anhänge</value></data>
+  <data name="AttachmentsEnabled" xml:space="preserve"><value>Anhänge indizieren</value></data>
+  <data name="AttachmentsEnabledHint" xml:space="preserve"><value>Aus: Kein Anhang wird indiziert, und der nächste Lauf entfernt die bisher indizierten Anhänge.</value></data>
+  <data name="AttachmentsInCodeFolders" xml:space="preserve"><value>Auch in Codeordnern</value></data>
+  <data name="AttachmentsInCodeFoldersHint" xml:space="preserve"><value>Standardmässig aus: Codeordner enthalten Icons und Assets von Anwendungen. Die eigene Erweiterungsliste eines Ordners gilt immer.</value></data>
+  <data name="AttachmentsSettingsHint" xml:space="preserve"><value>PDF-, Word-, PowerPoint-, Excel- und Bilddateien in Dokumentations- und gemischten Ordnern werden als Anhänge indiziert: ihr Text mit Ankern für Seiten, Folien und Tabellenblätter, Bilder mit ihrer Grösse und den Alternativtexten der Dokumente, die sie zeigen. Suchergebnisse und Chat-Antworten bieten sie zur Vorschau und zum Herunterladen an.</value></data>
+  <data name="ChatAnswerAttachments" xml:space="preserve"><value>Anhänge der Quellen</value></data>
+  <data name="FileLimitReason_attachment-size" xml:space="preserve"><value>Anhang zu gross</value></data>
+  <data name="FileLimitReason_encrypted" xml:space="preserve"><value>Passwortgeschützt</value></data>
+  <data name="FileLimitReason_unreadable" xml:space="preserve"><value>Unlesbar</value></data>
 </root>

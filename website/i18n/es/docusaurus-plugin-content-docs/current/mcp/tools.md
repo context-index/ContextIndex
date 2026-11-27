@@ -204,7 +204,9 @@ request.</span>
 ## get_document {#get_document}
 
 > Read an indexed document (by documentId, or projectId + path) with line-range paging. Content is returned exactly as indexed with its
-> 1-based start line.
+> 1-based start line. For an attachment (PDF, Word, PowerPoint, Excel file or image) content is its extracted text (parts start with lines
+> such as 'Page 3', 'Slide 4 › Title', 'Sheet Revenue'); attachment describes the file (format, size, pages or slides, image dimensions) and
+> downloadLink is a short-lived link to the original file (no raw bytes are returned; the link is audited and expires after a few minutes).
 
 | Argumento | Tipo | Predeterminado | Reglas |
 |---|---|---|---|
@@ -219,7 +221,11 @@ request.</span>
 **Resultado.** `document` (`documentId`, `projectId`, `source`, `path`, `title`, `kind`, `numbering`, `language`, `lineCount`, `sizeBytes`,
 `branch`, `commit`, `uncommitted`, `scope`, `indexedAt`, `modifiedAt`, `analysisStatus`), `startLine`, `endLine`, `totalLines`,
 `truncated`, `nextStartLine` (cuando está truncado: la línea que debe solicitarse a continuación), `content` y, si se solicita, `outline[]` (`numbering`, `title`,
-`level`, `startLine`, `endLine`).
+`level`, `startLine`, `endLine`). Para los adjuntos, además, `attachment` (`documentId`, `format`, `type`, `mediaType`, `sizeBytes`, `title`,
+`parts`, `partKind`, `width`, `height`, `previewable`, `downloadUrl`, `previewUrl`) y `downloadLink` (`url`, `absoluteUrl`, `expiresAt`,
+`fileName`, `mediaType`, `sizeBytes`): consulte [Adjuntos](../user-guide/attachments.md#download-links). Cada enlace emitido se audita
+(`attachment.download-link-issued`). Los resultados de búsqueda (`search_knowledge`) incluyen `attachment` para los pasajes de adjuntos y
+`attachments[]` para las imágenes y los archivos que un pasaje de Markdown o HTML muestra o enlaza.
 
 Errores: <span class="ci-msg">Specify a documentId, or a projectId together with a path (source/relative/path.md).</span> ·
 <span class="ci-msg">The document was not found or you do not have access to it.</span>
