@@ -413,8 +413,11 @@ class="ci-ui">Ajouter un dossier</span>. <span class="ci-ui">Actualiser les info
    un commit est requis pour les miroirs distants.</span>, <span class="ci-msg">La ref Git contient des caractères non pris en charge.</span>
 7. <span class="ci-ui">Portée</span> : <span class="ci-ui">locale</span> ou <span class="ci-ui">approuvée</span> — <span class="ci-ui">Approuvée =
    connaissances centrales et vérifiées</span>. Les recherches et les explorateurs peuvent être limités aux connaissances approuvées.
-8. <span class="ci-ui">Taille de fichier maximale (Ko)</span>, de 1 à 102 400 : les fichiers plus volumineux sont ignorés. <span class="ci-msg">La taille de fichier maximale doit
-   être comprise entre 1 Ko et 100 Mo.</span>
+8. <span class="ci-ui">Taille de fichier maximale (Ko)</span>, 0 ou de 1 à 4 194 304 (4 Go) : 0 (la valeur par défaut des nouveaux dossiers) utilise la limite du projet,
+   sinon la valeur par défaut du serveur (l'indication l'affiche, par exemple <span class="ci-ui">0 : la limite du projet ou du serveur (256 Mo).</span>).
+   Les fichiers plus grands sont ignorés et listés sur la page de l'exécution avec <span class="ci-ui">Porter à …</span> ; au-delà de 50 Mo, un avertissement explique le coût.
+   <span class="ci-msg">La taille de fichier maximale doit valoir 0 (la limite du projet ou du serveur) ou être comprise entre 1 Ko et 4 Go.</span> Voir
+   [Fichiers volumineux](./large-files.md).
 9. <span class="ci-ui">Extensions incluses</span> : <span class="ci-ui">Vide = valeurs par défaut du type de dossier</span> ; par exemple `.md, .txt,
    .sql`. Chaque extension devient une étiquette que vous pouvez retirer. <span class="ci-msg">'…' n'est pas une extension de fichier valide (p. ex. .md).</span>
 10. <span class="ci-ui">Respecter .gitignore</span>.

@@ -309,7 +309,7 @@ Web sunucusu PostgreSQL kullanıyorsa yerel sunucunun aynı veritabanı ayarlar�
 ## Bağlantıyı test etme {#test-the-connection}
 
 1. **Ajandan** ContextIndex projelerini listelemesini **isteyin**. Ajan, `get_project_information` aracını çağırır ve projelerinizi yanıt olarak verir.
-   Claude Code'da `/mcp`, sunucuyu 15 aracıyla birlikte bağlı olarak gösterir; `claude mcp list` her sunucuyu kontrol eder.
+   Claude Code'da `/mcp`, sunucuyu 16 aracıyla birlikte bağlı olarak gösterir; `claude mcp list` her sunucuyu kontrol eder.
 2. **İstatistiklere bakın.** Çağrı, <span class="ci-ui">İzleme</span> → <span class="ci-ui">MCP
    analizi</span> altında (yöneticiler için), `stdio` veya `http` aktarım yöntemiyle görünür; bkz. [MCP analizi](../user-guide/mcp-analytics.mdx).
 3. **Yerel sunucuyu elle test edin.** Hata vermeden başlamalı ve girdi beklemelidir:

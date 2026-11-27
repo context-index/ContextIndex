@@ -1256,4 +1256,52 @@ strings, οι τιμές null παραλείπονται.
   <data name="nvidia_amd_intel_apple_1f635f9a" xml:space="preserve"><value>nvidia, amd, intel, apple, qualcomm (κενό: οποιοσδήποτε κατασκευαστής).</value></data>
   <data name="windows_linux_macos_d0db69ee" xml:space="preserve"><value>windows, linux ή macos.</value></data>
   <data name="x64_arm64_a22f9b32" xml:space="preserve"><value>x64, arm64.</value></data>
+  <data name="1_KB_to_4_cb7fc210" xml:space="preserve"><value>1 KB έως 4 GB (4194304 KB). Ένας φάκελος χωρίς δικό του όριο χρησιμοποιεί το όριο του έργου, ένα έργο χωρίς όριο την προεπιλογή του διακομιστή (Διαχείριση &gt; Ρυθμίσεις, 256 MB αν δεν αλλάξει). Τα μεγαλύτερα αρχεία παραλείπονται και αναφέρονται στα διαγνωστικά της εκτέλεσης· η αλλαγή βάζει στην ουρά μια εκτέλεση που ευρετηριάζει τα αρχεία που παρέλειψε το παλιό όριο. Επιτρέπονται όρια πάνω από 50 MB: ο χρόνος ευρετηρίασης, ο χώρος στον δίσκο και το κόστος ενσωμάτωσης αυξάνονται με το μέγεθος.</value></data>
+  <data name="20000_characters_39c0536e" xml:space="preserve"><value>20000 χαρακτήρες</value></data>
+  <data name="2000_characters_caeb5bd2" xml:space="preserve"><value>2000 χαρακτήρες</value></data>
+  <data name="50_children_3f8940aa" xml:space="preserve"><value>50 θυγατρικά στοιχεία</value></data>
+  <data name="A_percentage_the_host_8d7b5775" xml:space="preserve"><value>Ένα ποσοστό που ο host μορφοποιεί όπως την τιμή της CPU (χρησιμοποιείται όταν το Value είναι null).</value></data>
+  <data name="A_second_line_optional_bb91b19a" xml:space="preserve"><value>Μια δεύτερη γραμμή (προαιρετική).</value></data>
+  <data name="A_settings_field_a0024743" xml:space="preserve"><value>Ένα πεδίο ρυθμίσεων.</value></data>
+  <data name="A_top_level_member_c08fe7b7" xml:space="preserve"><value>Ένα μέλος ανώτατου επιπέδου</value></data>
+  <data name="An_option_of_a_de4999ab" xml:space="preserve"><value>Μια επιλογή ενός πεδίου.</value></data>
+  <data name="Change_the_caller_s_5e7181ff" xml:space="preserve"><value>Αλλαγή των ρυθμίσεων του καλούντος για μια συνεισφορά της επάνω γραμμής (μόνο τιμές που προσφέρει η φόρμα της· τα πεδία που παραλείπονται διατηρούν τις τιμές τους).</value></data>
+  <data name="Characters_of_the_value_123e400a" xml:space="preserve"><value>Μέγιστος αριθμός χαρακτήρων του κειμένου JSON της τιμής που επιστρέφονται (προεπιλογή 20000, το πολύ 200000)· οι μεγαλύτερες τιμές περικόπτονται.</value></data>
+  <data name="Document_id_of_an_26351ce0" xml:space="preserve"><value>Αναγνωριστικό ενός ευρετηριασμένου εγγράφου JSON (documentId στα αποτελέσματα αναζήτησης).</value></data>
+  <data name="Empty_without_a_selected_4a31e435" xml:space="preserve"><value>Κενό χωρίς επιλεγμένη συνεισφορά με άδεια. Μια συνεισφορά που αρνείται (χωρίς άδεια), αποτυγχάνει ή είναι πολύ αργή παραλείπεται.</value></data>
+  <data name="Files_a_run_skipped_61be68eb" xml:space="preserve"><value>Αρχεία που μια εκτέλεση παρέλειψε ή ευρετηρίασε με όριο, ανά αιτία, με το μέγιστο μέγεθος αρχείου κάθε φακέλου και το όριο που θα περιλάμβανε ένα αρχείο που παραλείφθηκε.</value></data>
+  <data name="Files_the_project_s_0f04d49b" xml:space="preserve"><value>Αρχεία που η τελευταία ολοκληρωμένη εκτέλεση του έργου παρέλειψε ή ευρετηρίασε με όριο (size, binary, generated, encoding, analyzer, embedding) και το μέγιστο μέγεθος αρχείου κάθε φακέλου.</value></data>
+  <data name="JSON_Pointer_RFC_6901_1d4f2841" xml:space="preserve"><value>JSON Pointer (RFC 6901) της τιμής: /cases/12/result· σε ένα κλειδί, το ~1 είναι κάθετος και το ~0 περισπωμένη (tilde). Κενό για ολόκληρο το έγγραφο.</value></data>
+  <data name="Maximum_size_of_a_9aad8d7d" xml:space="preserve"><value>Μέγιστο μέγεθος ενός αρχείου που ευρετηριάζει αυτός ο φάκελος, σε KB (1 KB έως 4 GB)· 0 (η προεπιλογή): το όριο του έργου, αλλιώς η προεπιλογή του διακομιστή.
+Τα μεγαλύτερα αρχεία παραλείπονται και αναφέρονται (ποτέ σιωπηλά)· τα δυαδικά αρχεία εξαιρούνται με βάση το περιεχόμενό τους, όχι το μέγεθός τους.</value></data>
+  <data name="No_children_b981c215" xml:space="preserve"><value>Χωρίς θυγατρικά στοιχεία</value></data>
+  <data name="One_figure_its_label_aba7535f" xml:space="preserve"><value>Μία ένδειξη: η ετικέτα της και μετά η τιμή της με έντονα γράμματα ("RTX 4090 42 %").</value></data>
+  <data name="Path_of_an_indexed_c76fd8bc" xml:space="preserve"><value>Διαδρομή ενός ευρετηριασμένου εγγράφου JSON: source/relative/path ή relative/path μέσα στο έργο.</value></data>
+  <data name="Pointers_of_the_value_da54ba15" xml:space="preserve"><value>Πόσοι δείκτες των πρώτων μελών ή στοιχείων της τιμής θα παρατεθούν (προεπιλογή 50, το πολύ 500).</value></data>
+  <data name="Raise_the_limit_of_583d64e5" xml:space="preserve"><value>Αύξηση του ορίου του φακέλου docs στα 512 MB</value></data>
+  <data name="Read_one_value_of_7b20b061" xml:space="preserve"><value>Ανάγνωση μίας τιμής ενός ευρετηριασμένου εγγράφου JSON με JSON Pointer (μόνο ανάγνωση).</value></data>
+  <data name="Read_one_value_of_8813b5a7" xml:space="preserve"><value>Ανάγνωση μίας τιμής ενός ευρετηριασμένου εγγράφου JSON με βάση το έργο, τη διαδρομή και το JSON Pointer (μόνο ανάγνωση).</value></data>
+  <data name="Set_the_maximum_file_9aa69518" xml:space="preserve"><value>Ορίζει το μέγιστο μέγεθος αρχείου ενός φακέλου πηγών (folderId ή όνομα φακέλου) ή του έργου (κανένα από τα δύο), σε KB· το null κληρονομεί.</value></data>
+  <data name="Set_the_project_s_8d084b51" xml:space="preserve"><value>Ορισμός του ορίου του έργου στο 1 GB</value></data>
+  <data name="Show_no_GPU_771566c9" xml:space="preserve"><value>Να μην εμφανίζεται καμία GPU</value></data>
+  <data name="Show_the_default_GPU_54d72e39" xml:space="preserve"><value>Εμφάνιση της προεπιλεγμένης GPU</value></data>
+  <data name="Show_the_field_only_a2eb3515" xml:space="preserve"><value>Το πεδίο εμφανίζεται μόνο όσο το πεδίο επιλογής με αυτό το κλειδί έχει την τιμή ShownWhenValue.</value></data>
+  <data name="Show_two_chosen_GPUs_b812910d" xml:space="preserve"><value>Εμφάνιση δύο επιλεγμένων GPU</value></data>
+  <data name="Stable_key_lower_case_ed273cc9" xml:space="preserve"><value>Σταθερό κλειδί (πεζά γράμματα, ψηφία και '-'· το πολύ 40 χαρακτήρες).</value></data>
+  <data name="Stable_within_the_provider_8f4a0a8f" xml:space="preserve"><value>Σταθερό εντός του παρόχου (πεζά γράμματα, ψηφία, '.', '-'· το πολύ 80 χαρακτήρες), π.χ. το κλειδί της συσκευής.</value></data>
+  <data name="The_caller_s_settings_ced9e354" xml:space="preserve"><value>Οι ρυθμίσεις του καλούντος για μια συνεισφορά της επάνω γραμμής: η φόρμα με τα πεδία, τις επιλογές και τις τρέχουσες τιμές της.</value></data>
+  <data name="The_current_values_the_badfaed6" xml:space="preserve"><value>Οι τρέχουσες τιμές (οι αποθηκευμένες ή η προεπιλογή του παρόχου).</value></data>
+  <data name="The_docs_folder_uses_4f1525fe" xml:space="preserve"><value>Ο φάκελος docs χρησιμοποιεί ξανά το όριο του έργου</value></data>
+  <data name="The_figures_plugins_add_3545fbb3" xml:space="preserve"><value>Οι ενδείξεις που προσθέτουν τα πρόσθετα στην επάνω γραμμή για τον καλούντα (σημείο επέκτασης top-bar-indicators), με τις ενσωματωμένες ενδείξεις που αντικαθιστούν.</value></data>
+  <data name="The_result_of_the_89dd5fd3" xml:space="preserve"><value>Το αποτέλεσμα της 13ης περίπτωσης</value></data>
+  <data name="The_settings_dialog_of_eef2e9b8" xml:space="preserve"><value>Το παράθυρο ρυθμίσεων ενός παρόχου.</value></data>
+  <data name="The_short_label_RTX_50242c26" xml:space="preserve"><value>Η σύντομη ετικέτα ("RTX 4090"· εμφανίζονται το πολύ 32 χαρακτήρες).</value></data>
+  <data name="The_tooltip_and_accessible_b64eaf22" xml:space="preserve"><value>Η επεξήγηση εργαλείου και η προσβάσιμη περιγραφή (μνήμη σε χρήση, το πλήρες όνομα· το πολύ 400 χαρακτήρες).</value></data>
+  <data name="The_value_as_text_937a2748" xml:space="preserve"><value>Η τιμή ως κείμενο ("–", "3.2 GB")· null: Percent.</value></data>
+  <data name="The_value_at_the_cbc9bbaf" xml:space="preserve"><value>Η τιμή στον δείκτη (για παράδειγμα /cases/12/result· κενό για ολόκληρο το έγγραφο) ακριβώς όπως ευρετηριάστηκε, με τον τύπο της, το εύρος γραμμών, το μέγεθος, το hash της τιμής και τους δείκτες των πρώτων μελών ή στοιχείων της, όπως διαβάζεται από το ευρετήριο ως ροή: τα μεγάλα αρχεία JSON δεν φορτώνονται ποτέ ολόκληρα. Το found είναι false με σφάλμα όταν ο δείκτης δεν υπάρχει.</value></data>
+  <data name="TopBarSettingKinds_2de49bc1" xml:space="preserve"><value>Τύποι πεδίων ρυθμίσεων (TopBarSettingKinds).</value></data>
+  <data name="What_is_stored_at_cd93b323" xml:space="preserve"><value>Τι αποθηκεύεται (το πολύ 100 χαρακτήρες).</value></data>
+  <data name="What_the_user_reads_02b8520b" xml:space="preserve"><value>Τι διαβάζει ο χρήστης.</value></data>
+  <data name="key_is_plugin_id_5d4b9a9b" xml:space="preserve"><value>Το key είναι '&lt;plugin id&gt;/&lt;extension id&gt;' (GET /api/v1/admin/top-bar). 404 όταν η συνεισφορά δεν χρησιμοποιείται.</value></data>
+  <data name="null_or_warning_shown_5aaf5b21" xml:space="preserve"><value>null ή "warning" (εμφανίζεται όπως η κατάσταση προειδοποίησης της ένδειξης).</value></data>
 </root>

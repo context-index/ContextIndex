@@ -1256,4 +1256,52 @@
   <data name="nvidia_amd_intel_apple_1f635f9a" xml:space="preserve"><value>nvidia أو amd أو intel أو apple أو qualcomm (فارغ: أي شركة مصنّعة).</value></data>
   <data name="windows_linux_macos_d0db69ee" xml:space="preserve"><value>windows أو linux أو macos.</value></data>
   <data name="x64_arm64_a22f9b32" xml:space="preserve"><value>x64 أو arm64.</value></data>
+  <data name="1_KB_to_4_cb7fc210" xml:space="preserve"><value>من 1 KB إلى 4 GB (4194304 KB). يستخدم المجلد الذي لا حدّ خاصًّا به حدَّ المشروع، ويستخدم المشروع الذي لا حدّ له القيمة الافتراضية للخادم (الإدارة &gt; الإعدادات، 256 MB ما لم تُغيَّر). تُتخطّى الملفات الأكبر وتُذكر في تشخيص التشغيل؛ ويُدرج التغيير تشغيلًا في قائمة الانتظار يفهرس الملفات التي تخطّاها الحد السابق. يُسمح بحدود تتجاوز 50 MB، لكن زمن الفهرسة ومساحة القرص وكلفة التضمين تزداد مع الحجم.</value></data>
+  <data name="20000_characters_39c0536e" xml:space="preserve"><value>20000 حرف</value></data>
+  <data name="2000_characters_caeb5bd2" xml:space="preserve"><value>2000 حرف</value></data>
+  <data name="50_children_3f8940aa" xml:space="preserve"><value>50 عنصرًا فرعيًا</value></data>
+  <data name="A_percentage_the_host_8d7b5775" xml:space="preserve"><value>نسبة مئوية ينسّقها المضيف مثل رقم CPU (تُستخدم عندما تكون قيمة Value هي null).</value></data>
+  <data name="A_second_line_optional_bb91b19a" xml:space="preserve"><value>سطر ثانٍ (اختياري).</value></data>
+  <data name="A_settings_field_a0024743" xml:space="preserve"><value>حقل إعدادات.</value></data>
+  <data name="A_top_level_member_c08fe7b7" xml:space="preserve"><value>عضو في المستوى الأعلى</value></data>
+  <data name="An_option_of_a_de4999ab" xml:space="preserve"><value>خيار من خيارات حقل.</value></data>
+  <data name="Change_the_caller_s_5e7181ff" xml:space="preserve"><value>تغيير إعدادات المستدعي لمساهمة في الشريط العلوي (القيم التي يتيحها نموذجها فقط؛ وتحتفظ الحقول غير المذكورة بقيمها).</value></data>
+  <data name="Characters_of_the_value_123e400a" xml:space="preserve"><value>الحد الأقصى لعدد الأحرف المُعادة من نص JSON للقيمة (الافتراضي 20000، والحد الأقصى 200000)؛ وتُقتطع القيم الأطول.</value></data>
+  <data name="Document_id_of_an_26351ce0" xml:space="preserve"><value>معرّف مستند JSON مفهرس (documentId في نتائج البحث).</value></data>
+  <data name="Empty_without_a_selected_4a31e435" xml:space="preserve"><value>فارغ ما لم تُختر مساهمة مرخَّصة. وتُستبعد المساهمة التي ترفض (لعدم وجود ترخيص) أو تفشل أو تكون بطيئة جدًّا.</value></data>
+  <data name="Files_a_run_skipped_61be68eb" xml:space="preserve"><value>الملفات التي تخطّاها تشغيل أو فهرسها بحدّ، مصنّفة حسب السبب، مع الحد الأقصى لحجم الملف في كل مجلد والحد الذي يكفي لتضمين الملف المتخطّى.</value></data>
+  <data name="Files_the_project_s_0f04d49b" xml:space="preserve"><value>الملفات التي تخطّاها آخر تشغيل مكتمل للمشروع أو فهرسها بحدّ (الحجم، أو ملف ثنائي، أو ملف مولَّد، أو الترميز، أو المحلّل، أو التضمين)، مع الحد الأقصى لحجم الملف في كل مجلد.</value></data>
+  <data name="JSON_Pointer_RFC_6901_1d4f2841" xml:space="preserve"><value>مؤشر JSON Pointer (RFC 6901) للقيمة: /cases/12/result؛ يمثّل ~1 شرطة مائلة و~0 علامة تيلدا داخل المفتاح. فارغ للمستند كله.</value></data>
+  <data name="Maximum_size_of_a_9aad8d7d" xml:space="preserve"><value>الحد الأقصى لحجم الملف الذي يفهرسه هذا المجلد، بوحدة KB (من 1 KB إلى 4 GB)؛ 0 (الافتراضي): حدّ المشروع، وإلا فالقيمة الافتراضية للخادم.
+تُتخطّى الملفات الأكبر ويُبلَّغ عنها (ولا يحدث ذلك بصمت أبدًا)؛ وتُستبعد الملفات الثنائية بحسب محتواها لا بحسب حجمها.</value></data>
+  <data name="No_children_b981c215" xml:space="preserve"><value>دون عناصر فرعية</value></data>
+  <data name="One_figure_its_label_aba7535f" xml:space="preserve"><value>رقم واحد: تسميته ثم قيمته بخط عريض ("RTX 4090 42 %").</value></data>
+  <data name="Path_of_an_indexed_c76fd8bc" xml:space="preserve"><value>مسار مستند JSON مفهرس: source/relative/path أو relative/path داخل المشروع.</value></data>
+  <data name="Pointers_of_the_value_da54ba15" xml:space="preserve"><value>عدد مؤشرات الأعضاء أو العناصر الأولى للقيمة المطلوب سردها (الافتراضي 50، والحد الأقصى 500).</value></data>
+  <data name="Raise_the_limit_of_583d64e5" xml:space="preserve"><value>رفع حدّ مجلد docs إلى 512 MB</value></data>
+  <data name="Read_one_value_of_7b20b061" xml:space="preserve"><value>قراءة قيمة واحدة من مستند JSON مفهرس عبر JSON Pointer (للقراءة فقط).</value></data>
+  <data name="Read_one_value_of_8813b5a7" xml:space="preserve"><value>قراءة قيمة واحدة من مستند JSON مفهرس حسب المشروع والمسار وJSON Pointer (للقراءة فقط).</value></data>
+  <data name="Set_the_maximum_file_9aa69518" xml:space="preserve"><value>تعيين الحد الأقصى لحجم الملف لمجلد مصدر (folderId أو اسم المجلد) أو للمشروع (عند غياب كليهما)، بوحدة KB؛ وتعني القيمة null الوراثة.</value></data>
+  <data name="Set_the_project_s_8d084b51" xml:space="preserve"><value>تعيين حدّ المشروع إلى 1 GB</value></data>
+  <data name="Show_no_GPU_771566c9" xml:space="preserve"><value>عدم عرض أي وحدة GPU</value></data>
+  <data name="Show_the_default_GPU_54d72e39" xml:space="preserve"><value>عرض وحدة GPU الافتراضية</value></data>
+  <data name="Show_the_field_only_a2eb3515" xml:space="preserve"><value>لا يُعرض الحقل إلا عندما تكون قيمة حقل الاختيار ذي هذا المفتاح هي ShownWhenValue.</value></data>
+  <data name="Show_two_chosen_GPUs_b812910d" xml:space="preserve"><value>عرض وحدتَي GPU مختارتين</value></data>
+  <data name="Stable_key_lower_case_ed273cc9" xml:space="preserve"><value>مفتاح ثابت (أحرف لاتينية صغيرة وأرقام و'-'؛ 40 حرفًا على الأكثر).</value></data>
+  <data name="Stable_within_the_provider_8f4a0a8f" xml:space="preserve"><value>ثابت داخل المزوّد (أحرف لاتينية صغيرة وأرقام و'.' و'-'؛ 80 حرفًا على الأكثر)، مثل مفتاح الجهاز.</value></data>
+  <data name="The_caller_s_settings_ced9e354" xml:space="preserve"><value>إعدادات المستدعي لمساهمة في الشريط العلوي: النموذج بحقوله وخياراته وقيمه الحالية.</value></data>
+  <data name="The_current_values_the_badfaed6" xml:space="preserve"><value>القيم الحالية (المخزّنة، أو القيم الافتراضية للمزوّد).</value></data>
+  <data name="The_docs_folder_uses_4f1525fe" xml:space="preserve"><value>يعود مجلد docs إلى استخدام حدّ المشروع</value></data>
+  <data name="The_figures_plugins_add_3545fbb3" xml:space="preserve"><value>الأرقام التي تضيفها المكوّنات الإضافية إلى الشريط العلوي للمستدعي (نقطة التوسعة top-bar-indicators)، مع الأرقام المدمجة التي تحل محلها.</value></data>
+  <data name="The_result_of_the_89dd5fd3" xml:space="preserve"><value>نتيجة الحالة الثالثة عشرة</value></data>
+  <data name="The_settings_dialog_of_eef2e9b8" xml:space="preserve"><value>مربع حوار الإعدادات الخاص بمزوّد.</value></data>
+  <data name="The_short_label_RTX_50242c26" xml:space="preserve"><value>التسمية المختصرة ("RTX 4090"؛ ويُعرض منها 32 حرفًا على الأكثر).</value></data>
+  <data name="The_tooltip_and_accessible_b64eaf22" xml:space="preserve"><value>تلميح الأداة والوصف الميسَّر (الذاكرة المستخدمة، والاسم الكامل؛ 400 حرف على الأكثر).</value></data>
+  <data name="The_value_as_text_937a2748" xml:space="preserve"><value>القيمة نصًّا ("–"، "3.2 GB")؛ null: تُستخدم Percent.</value></data>
+  <data name="The_value_at_the_cbc9bbaf" xml:space="preserve"><value>القيمة الموجودة عند المؤشر (مثل /cases/12/result؛ وفارغ للمستند كله) كما فُهرست تمامًا، مع نوعها ونطاق أسطرها وحجمها وتجزئة القيمة ومؤشرات أعضائها أو عناصرها الأولى، وتُقرأ من الفهرس تدفقيًا: لا تُحمَّل ملفات JSON الكبيرة دفعة واحدة أبدًا. وتكون قيمة Found هي false مع خطأ عندما لا يوجد المؤشر.</value></data>
+  <data name="TopBarSettingKinds_2de49bc1" xml:space="preserve"><value>TopBarSettingKinds.</value></data>
+  <data name="What_is_stored_at_cd93b323" xml:space="preserve"><value>ما يُخزَّن (100 حرف على الأكثر).</value></data>
+  <data name="What_the_user_reads_02b8520b" xml:space="preserve"><value>ما يقرؤه المستخدم.</value></data>
+  <data name="key_is_plugin_id_5d4b9a9b" xml:space="preserve"><value>المفتاح بصيغة '&lt;plugin id&gt;/&lt;extension id&gt;' (GET /api/v1/admin/top-bar). ويُعاد 404 عندما لا تكون المساهمة قيد الاستخدام.</value></data>
+  <data name="null_or_warning_shown_5aaf5b21" xml:space="preserve"><value>null أو "warning" (تُعرض مثل حالة التحذير في المؤشر).</value></data>
 </root>

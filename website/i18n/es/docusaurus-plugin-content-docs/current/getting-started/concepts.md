@@ -47,7 +47,8 @@ ruta del servidor, no de su equipo). Cada carpeta tiene un **nombre de carpeta**
 
 Los tipos de archivo se pueden cambiar por carpeta (<span class="ci-ui">Extensiones incluidas</span>, <span class="ci-ui">Patrones
 de exclusión</span>, <span class="ci-ui">Tamaño máximo de archivo (KB)</span>, <span class="ci-ui">Respetar .gitignore</span>) y globalmente en
-Administración → Configuración. Los archivos con secretos (`.env`, claves, certificados, archivos de credenciales) nunca se indexan.
+Administración → Configuración. Los archivos con secretos (`.env`, claves, certificados, archivos de credenciales) nunca se indexan. De forma predeterminada se indexan
+archivos de hasta 256 MB (los proyectos y las carpetas pueden subirlo a 4 GB); los archivos de más de 16 MB se leen como flujo, consulte [Archivos grandes](../user-guide/large-files.md).
 
 **Modo Git.** Cómo se lee una carpeta que es un repositorio Git:
 

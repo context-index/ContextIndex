@@ -413,8 +413,11 @@ class="ci-ui">Ordner hinzufügen</span>. <span class="ci-ui">Git-Infos aktualisi
    Commit erforderlich.</span>, <span class="ci-msg">Die Git-Referenz enthält nicht unterstützte Zeichen.</span>
 7. <span class="ci-ui">Wissensbereich</span>: <span class="ci-ui">lokal</span> oder <span class="ci-ui">freigegeben</span> – <span class="ci-ui">Freigegeben =
    zentrales, geprüftes Wissen</span>. Suchen und Explorer können auf freigegebenes Wissen beschränkt werden.
-8. <span class="ci-ui">Maximale Dateigrösse (KB)</span>, 1 bis 102,400: Grössere Dateien werden übersprungen. <span class="ci-msg">Die maximale Dateigrösse muss
-   zwischen 1 KB und 100 MB liegen.</span>
+8. <span class="ci-ui">Maximale Dateigrösse (KB)</span>, 0 oder 1 bis 4,194,304 (4 GB): 0 (der Standard neuer Ordner) verwendet das Limit des
+   Projekts, sonst den Serverstandard (der Hinweis zeigt ihn, zum Beispiel <span class="ci-ui">0: das Limit des Projekts oder des Servers (256 MB).</span>).
+   Grössere Dateien werden übersprungen und auf der Seite des Laufs mit <span class="ci-ui">Auf … erhöhen</span> aufgelistet; über 50 MB erklärt
+   eine Warnung den Aufwand. <span class="ci-msg">Die maximale Dateigrösse muss 0 (das Limit des Projekts oder des Servers) oder zwischen 1 KB
+   und 4 GB sein.</span> Siehe [Grosse Dateien](./large-files.md).
 9. <span class="ci-ui">Einzuschliessende Endungen</span>: <span class="ci-ui">Leer = Standard für die Ordnerart</span>; zum Beispiel `.md, .txt,
    .sql`. Jede Endung wird als Chip angezeigt, den du entfernen kannst. <span class="ci-msg">'…' ist keine gültige Dateiendung (z. B. .md).</span>
 10. <span class="ci-ui">.gitignore beachten</span>.

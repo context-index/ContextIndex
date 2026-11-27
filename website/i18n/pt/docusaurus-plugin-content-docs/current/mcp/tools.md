@@ -3,7 +3,7 @@ title: Referência das ferramentas
 description: Todas as ferramentas MCP do ContextIndex com os respetivos argumentos (tipo, predefinição, limites), campos dos resultados e mensagens de erro, além de chaves de entidade, certeza e filtros de evidências partilhados pelas ferramentas de grafo.
 ---
 
-O ContextIndex regista **15 ferramentas só de leitura**. São as mesmas no servidor stdio local e no endpoint remoto `/mcp`, e a
+O ContextIndex regista **16 ferramentas só de leitura**. São as mesmas no servidor stdio local e no endpoint remoto `/mcp`, e a
 página [Integrações e MCP](./connect-a-client.md#the-integrations-mcp-page) apresenta-as em <span class="ci-ui">Ferramentas MCP</span>.
 Esta página descreve cada argumento e cada campo dos resultados tal como o servidor os implementa. As descrições das ferramentas entre aspas são as que
 os agentes recebem em `tools/list`.
@@ -14,6 +14,7 @@ os agentes recebem em `tools/list`.
 |---|---|---|
 | [`search_knowledge`](#search_knowledge) | Passagens de documentação e código, com citações | «Onde é alterado o estado da encomenda?» |
 | [`get_document`](#get_document) | O texto de um documento, por intervalos de linhas | «Mostre as linhas 40–80 de schema.sql.» |
+| [`get_json_value`](#get_json_value) | Um valor de um documento JSON por JSON Pointer, sem ler o ficheiro | «Qual é o resultado do caso 12 em evidence.json?» |
 | [`get_document_hierarchy`](#get_document_hierarchy) | A árvore numerada da documentação (1, 1.1, 1.1.2 …) | «O que está incluído no capítulo 1.2?» |
 | [`get_table_details`](#get_table_details) | Colunas, chaves, índices, triggers e utilizações de uma tabela ou vista | «Como é a tabela Orders e quem escreve nela?» |
 | [`find_entities`](#find_entities) | Entidades por nome: tabelas, classes, métodos, endpoints, funcionalidades … | «Existe uma classe chamada PaymentService?» |
@@ -221,6 +222,30 @@ the request.</span>
 `level`, `startLine`, `endLine`).
 
 Erros: <span class="ci-msg">Specify a documentId, or a projectId together with a path (source/relative/path.md).</span> ·
+<span class="ci-msg">The document was not found or you do not have access to it.</span>
+
+## get_json_value {#get_json_value}
+
+> Read one value of an indexed JSON document by JSON Pointer (RFC 6901, e.g. /cases/12/result) without reading the whole file: its JSON
+> text as indexed (truncated at maxCharacters), type, line range, size, value hash and the pointers of its first members or elements to
+> drill down. Search results of JSON files carry the pointer of each chunk as their heading path; JSON value entities (kind json_value)
+> carry it as their qualified name.
+
+| Argumento | Tipo | Predefinição | Regras |
+|---|---|---|---|
+| `pointer` | string | `""` | `/cases/12/result`; numa chave, `~1` é uma barra e `~0` um til; vazio: o documento inteiro. |
+| `documentId` | integer | – | De um resultado de pesquisa. Ou este, ou `projectId` com `path`. |
+| `projectId` | string | – | Com `path`. |
+| `path` | string | – | Relativo à pasta de origem, opcionalmente precedido do nome da origem (`docs/evidence.json`). |
+| `maxCharacters` | integer | `20000` | Limitado a 100–200000. |
+| `maxChildren` | integer | `50` | Limitado a 0–500. |
+
+**Resultado.** `document` (como em `get_document`) e `value`: `pointer`, `found`, `kind` (`object`, `array`, `string`, `number`,
+`boolean`, `null`), `startLine`, `endLine`, `json`, `truncated`, `sizeBytes`, `childCount`, `children[]` (pointers), `childrenTruncated`,
+`hash` (16 dígitos hexadecimais; o mesmo que o `valueHash` da entidade) e, quando nada foi encontrado, `error` (o pointer não existe, ou o
+JSON é inválido antes dele). O valor é lido do índice como fluxo: um ficheiro JSON de 45 MB nunca é carregado de uma só vez. Só de leitura.
+
+Erros: <span class="ci-msg">A JSON Pointer is empty or starts with '/', e.g. /cases/12/result.</span> ·
 <span class="ci-msg">The document was not found or you do not have access to it.</span>
 
 ## get_document_hierarchy {#get_document_hierarchy}

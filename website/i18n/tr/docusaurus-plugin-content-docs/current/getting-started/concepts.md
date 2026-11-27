@@ -47,7 +47,8 @@ kendi bilgisayarınızdaki değil, sunucudaki bir yol). Her klasörün bir **kla
 
 Dosya türleri klasör bazında (<span class="ci-ui">Dahil edilecek uzantılar</span>, <span class="ci-ui">Hariç tutma desenleri</span>,
 <span class="ci-ui">Maksimum dosya boyutu (KB)</span>, <span class="ci-ui">.gitignore dosyasına uy</span>) ve genel olarak
-Yönetim → Ayarlar altında değiştirilebilir. Gizli bilgi içeren dosyalar (`.env`, anahtarlar, sertifikalar, kimlik bilgisi dosyaları) hiçbir zaman dizinlenmez.
+Yönetim → Ayarlar altında değiştirilebilir. Gizli bilgi içeren dosyalar (`.env`, anahtarlar, sertifikalar, kimlik bilgisi dosyaları) hiçbir zaman dizinlenmez. Varsayılan olarak 256 MB'a kadar olan dosyalar dizinlenir
+(projeler ve klasörler bunu 4 GB'a yükseltebilir); 16 MB üzerindeki dosyalar akış olarak okunur, bkz. [Büyük dosyalar](../user-guide/large-files.md).
 
 **Git modu.** Git deposu olan bir klasörün nasıl okunduğunu belirler:
 

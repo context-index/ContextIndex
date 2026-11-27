@@ -6648,4 +6648,51 @@
   <data name="PoolDeviceRefused" xml:space="preserve"><value>Δεν χρησιμοποιείται: {0}</value></data>
   <data name="PoolDeviceSessions" xml:space="preserve"><value>{0} συνεδρίες</value></data>
   <data name="PoolDevices" xml:space="preserve"><value>Συσκευές ενσωμάτωσης</value></data>
+  <data name="EmbeddingMaxChunksPerFile" xml:space="preserve"><value>Όριο ενσωμάτωσης ανά αρχείο (τμήματα)</value></data>
+  <data name="EmbeddingMaxChunksPerFileHint" xml:space="preserve"><value>Τα τμήματα ενός αρχείου πέρα από αυτό το πλήθος δεν λαμβάνουν διάνυσμα: η αναζήτηση λέξεων-κλειδιών και η υβριδική αναζήτηση βρίσκουν κείμενο σε οποιοδήποτε σημείο του αρχείου, η σημασιολογική αναζήτηση καλύπτει το πρώτο του μέρος. Προεπιλογή 20.000· 0 = χωρίς όριο.</value></data>
+  <data name="FileLimitReason_analyzer" xml:space="preserve"><value>Όριο αναλυτή</value></data>
+  <data name="FileLimitReason_binary" xml:space="preserve"><value>Δυαδικό</value></data>
+  <data name="FileLimitReason_embedding" xml:space="preserve"><value>Όριο ενσωμάτωσης</value></data>
+  <data name="FileLimitReason_encoding" xml:space="preserve"><value>Κωδικοποίηση</value></data>
+  <data name="FileLimitReason_generated" xml:space="preserve"><value>Παραγόμενο</value></data>
+  <data name="FileLimitReason_size" xml:space="preserve"><value>Πολύ μεγάλο</value></data>
+  <data name="FileLimitReason_streamed" xml:space="preserve"><value>Μεγάλο αρχείο</value></data>
+  <data name="FileLimitSource_folder" xml:space="preserve"><value>Ορίστηκε για αυτόν τον φάκελο</value></data>
+  <data name="FileLimitSource_project" xml:space="preserve"><value>Το όριο του έργου</value></data>
+  <data name="FileLimitSource_server" xml:space="preserve"><value>Η προεπιλογή του διακομιστή</value></data>
+  <data name="FileLimitsFiles" xml:space="preserve"><value>Αρχεία</value></data>
+  <data name="FileLimitsFolders" xml:space="preserve"><value>Μέγιστο μέγεθος αρχείου ανά φάκελο</value></data>
+  <data name="FileLimitsHint" xml:space="preserve"><value>Κάθε αρχείο που η εκτέλεση παρέλειψε (μέγεθος, δυαδικό, παραγόμενο, κωδικοποίηση) ή ευρετηρίασε με όριο (αναλυτής, ενσωμάτωση), καθώς και τα μεγάλα αρχεία που διαβάστηκαν ως ροή. Αυξήστε το όριο ενός φακέλου για να ευρετηριαστούν τα αρχεία που παραλείφθηκαν λόγω μεγέθους.</value></data>
+  <data name="FileLimitsNone" xml:space="preserve"><value>Κανένα αρχείο δεν παραλείφθηκε ούτε περιορίστηκε.</value></data>
+  <data name="FileLimitsRaise" xml:space="preserve"><value>Αύξηση σε {0}</value></data>
+  <data name="FileLimitsRaiseConfirm" xml:space="preserve"><value>Να αυξηθεί το μέγιστο μέγεθος αρχείου του φακέλου '{0}' από {1} σε {2}; Η επόμενη εκτέλεση ευρετηριάζει τα αρχεία που παρέλειψε το παλιό όριο (μια εκτέλεση μπαίνει στην ουρά, εκτός αν το έργο ευρετηριάζεται χειροκίνητα).</value></data>
+  <data name="FileLimitsRaiseTitle" xml:space="preserve"><value>Αύξηση του ορίου για αυτόν τον φάκελο</value></data>
+  <data name="FileLimitsRaisedText" xml:space="preserve"><value>Ο φάκελος '{0}' ευρετηριάζει πλέον αρχεία έως {1}. Τα αρχεία που παραλείφθηκαν ευρετηριάζονται στην επόμενη εκτέλεση.</value></data>
+  <data name="FileLimitsRaisedTitle" xml:space="preserve"><value>Το όριο αυξήθηκε</value></data>
+  <data name="FileLimitsRaisedToast" xml:space="preserve"><value>Το μέγιστο μέγεθος αρχείου του φακέλου '{0}' αυξήθηκε.</value></data>
+  <data name="FileLimitsReason" xml:space="preserve"><value>Αιτία</value></data>
+  <data name="FileLimitsSkippedCount" xml:space="preserve"><value>{0} (το μεγαλύτερο {1})</value></data>
+  <data name="FileLimitsSkippedForSize" xml:space="preserve"><value>Παραλείφθηκαν λόγω μεγέθους</value></data>
+  <data name="FileLimitsTitle" xml:space="preserve"><value>Αρχεία που παραλείφθηκαν ή περιορίστηκαν</value></data>
+  <data name="FileLimitsTruncated" xml:space="preserve"><value>Εμφανίζονται τα πρώτα {0} αρχεία.</value></data>
+  <data name="FolderMaxFileSizeInherited" xml:space="preserve"><value>0: το όριο του έργου ή του διακομιστή ({0}).</value></data>
+  <data name="FolderMaxFileSizeInheritedUnknown" xml:space="preserve"><value>0: το όριο του έργου ή του διακομιστή.</value></data>
+  <data name="FolderMaxFileSizeOwn" xml:space="preserve"><value>Αυτός ο φάκελος: {0}. Το 0 χρησιμοποιεί το όριο του έργου ή του διακομιστή.</value></data>
+  <data name="LargeFilesEstimate" xml:space="preserve"><value>Αρχεία πάνω από 50 MB: {0} ({1}), περίπου {2} τμήματα, από τα οποία {3} με διανύσματα. Μια πλήρης εκτέλεση χρειάζεται περίπου {4} για αυτά τα αρχεία και περίπου {5} για την ενσωμάτωσή τους.</value></data>
+  <data name="LargeFilesEstimateSkipped" xml:space="preserve"><value>Από αυτά παραλείπονται τώρα λόγω μεγέθους: {0}.</value></data>
+  <data name="LargeFilesEstimateTitle" xml:space="preserve"><value>Αρχεία πάνω από 50 MB</value></data>
+  <data name="LargeFilesTitle" xml:space="preserve"><value>Μεγάλα αρχεία</value></data>
+  <data name="MaxFileSize" xml:space="preserve"><value>Μέγιστο μέγεθος αρχείου</value></data>
+  <data name="MaxFileSizeHint" xml:space="preserve"><value>{0}. Τα μεγαλύτερα αρχεία παραλείπονται και εμφανίζονται στη σελίδα της εκτέλεσης· τα έργα και οι φάκελοι μπορούν να ορίσουν δικό τους όριο (1 KB έως 4 GB).</value></data>
+  <data name="MaxFileSizeProjectHint" xml:space="preserve"><value>Κενό: η προεπιλογή του διακομιστή. Το δικό όριο ενός φακέλου υπερισχύει. Τα αρχεία πάνω από 16 MB διαβάζονται ως ροή, ώστε η μνήμη να παραμένει περιορισμένη.</value></data>
+  <data name="MaxFileSizeWarning" xml:space="preserve"><value>Επιτρέπονται όρια πάνω από 50 MB, αλλά τα πολύ μεγάλα αρχεία χρειάζονται περισσότερο χρόνο ευρετηρίασης, περισσότερο χώρο στον δίσκο (περίπου 2,5 φορές το κείμενό τους) και παράγουν πολύ περισσότερα τμήματα για ενσωμάτωση· τα τμήματα πέρα από το όριο ενσωμάτωσης ανά αρχείο μένουν μόνο για αναζήτηση λέξεων-κλειδιών.</value></data>
+  <data name="Svc_FolderMaxFileSizeInheritRange" xml:space="preserve"><value>Το μέγιστο μέγεθος αρχείου πρέπει να είναι 0 (το όριο του έργου ή του διακομιστή) ή μεταξύ 1 KB και 4 GB.</value></data>
+  <data name="Svc_FolderNotFound" xml:space="preserve"><value>Ο φάκελος πηγών '{0}' δεν βρέθηκε σε αυτό το έργο.</value></data>
+  <data name="Svc_MaxFileSizeRange" xml:space="preserve"><value>Το μέγιστο μέγεθος αρχείου πρέπει να είναι μεταξύ 1 KB και 4 GB.</value></data>
+  <data name="Tool_get_json_value" xml:space="preserve"><value>Ανάγνωση μίας τιμής ενός εγγράφου JSON με JSON Pointer, χωρίς ανάγνωση ολόκληρου του αρχείου.</value></data>
+  <data name="TopBarOpenSettings" xml:space="preserve"><value>{0}: κάντε κλικ για να επιλέξετε τι εμφανίζεται.</value></data>
+  <data name="TopBarSettingsNoOptions" xml:space="preserve"><value>Δεν υπάρχει τίποτα για επιλογή αυτή τη στιγμή.</value></data>
+  <data name="TopBarSettingsSaved" xml:space="preserve"><value>Οι ρυθμίσεις της επάνω γραμμής αποθηκεύτηκαν.</value></data>
+  <data name="TopBarSettingsTitle" xml:space="preserve"><value>Ενδείξεις της επάνω γραμμής</value></data>
+  <data name="TopBarSettingsUnavailable" xml:space="preserve"><value>Αυτές οι ρυθμίσεις δεν είναι διαθέσιμες τώρα: το πρόσθετο δεν χρησιμοποιείται, δεν έχει άδεια ή δεν απάντησε. Οι ρυθμίσεις σας διατηρούνται.</value></data>
 </root>

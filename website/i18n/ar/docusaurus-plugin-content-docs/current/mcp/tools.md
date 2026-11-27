@@ -3,7 +3,7 @@ title: مرجع الأدوات
 description: جميع أدوات MCP في ContextIndex مع وسيطاتها (النوع، والقيمة الافتراضية، والحدود)، وحقول نتائجها ورسائل أخطائها، بالإضافة إلى مفاتيح الكيانات ودرجة اليقين وعوامل تصفية الأدلة المشتركة بين أدوات الرسم البياني.
 ---
 
-يسجّل ContextIndex **15 أداة للقراءة فقط**. وهي الأدوات نفسها على خادم stdio المحلي وعلى نقطة النهاية عن بُعد `/mcp`، وتسردها
+يسجّل ContextIndex **16 أداة للقراءة فقط**. وهي الأدوات نفسها على خادم stdio المحلي وعلى نقطة النهاية عن بُعد `/mcp`، وتسردها
 صفحة [عمليات التكامل وMCP](./connect-a-client.md#the-integrations-mcp-page) ضمن <span class="ci-ui">أدوات MCP</span>.
 تصف هذه الصفحة كل وسيط وكل حقل في النتائج كما ينفّذها الخادم. أوصاف الأدوات الواردة بين علامتَي اقتباس هي الأوصاف
 التي يتلقاها الوكلاء في `tools/list`.
@@ -14,6 +14,7 @@ description: جميع أدوات MCP في ContextIndex مع وسيطاتها (ا
 |---|---|---|
 | [`search_knowledge`](#search_knowledge) | مقاطع نصية من التوثيق والكود، مع استشهادات | «أين تُغيَّر حالة الطلب؟» |
 | [`get_document`](#get_document) | نص مستند واحد، حسب نطاقات الأسطر | «اعرض الأسطر 40–80 من schema.sql.» |
+| [`get_json_value`](#get_json_value) | قيمة واحدة من مستند JSON عبر JSON Pointer، دون قراءة الملف | «ما نتيجة الحالة 12 في evidence.json؟» |
 | [`get_document_hierarchy`](#get_document_hierarchy) | شجرة التوثيق المرقّمة (1، 1.1، 1.1.2 …) | «ماذا يتضمن الفصل 1.2؟» |
 | [`get_table_details`](#get_table_details) | الأعمدة والمفاتيح والفهارس والمشغّلات ومواضع استخدام جدول أو عرض | «ما بنية جدول Orders وما الذي يكتب فيه؟» |
 | [`find_entities`](#find_entities) | الكيانات بالاسم: الجداول، والأصناف، والدوال، ونقاط النهاية، والميزات … | «هل يوجد صنف باسم PaymentService؟» |
@@ -220,6 +221,29 @@ the request.</span>
 `level`، `startLine`، `endLine`).
 
 الأخطاء: <span class="ci-msg">Specify a documentId, or a projectId together with a path (source/relative/path.md).</span> ·
+<span class="ci-msg">لم يُعثر على المستند أو ليس لديك حق الوصول إليه.</span>
+
+## get_json_value {#get_json_value}
+
+> اقرأ قيمة واحدة من مستند JSON مفهرس عبر JSON Pointer ‏(RFC 6901، مثل /cases/12/result) دون قراءة الملف كله: نص JSON الخاص بها كما
+> فُهرس (مقتطعًا عند maxCharacters)، ونوعها، ونطاق أسطرها، وحجمها، وتجزئة القيمة، ومؤشرات أعضائها أو عناصرها الأولى للتعمق فيها. وتحمل
+> نتائج البحث في ملفات JSON مؤشر كل مقطع بوصفه مسار العنوان، وتحمله كيانات قيم JSON ‏(النوع json_value) بوصفه اسمها المؤهَّل.
+
+| الوسيطة | النوع | القيمة الافتراضية | القواعد |
+|---|---|---|---|
+| `pointer` | سلسلة نصية | `""` | `/cases/12/result`؛ يمثّل `~1` شرطة مائلة و`~0` علامة تيلدا داخل المفتاح؛ والقيمة الفارغة: المستند كله. |
+| `documentId` | عدد صحيح | – | من نتيجة بحث. استخدم إما هذه الوسيطة أو `projectId` مع `path`. |
+| `projectId` | سلسلة نصية | – | مع `path`. |
+| `path` | سلسلة نصية | – | مسار نسبي إلى مجلد المصدر، ويمكن أن تسبقه بادئة باسم المصدر (`docs/evidence.json`). |
+| `maxCharacters` | عدد صحيح | `20000` | تُقيَّد القيمة بالنطاق 100–200000. |
+| `maxChildren` | عدد صحيح | `50` | تُقيَّد القيمة بالنطاق 0–500. |
+
+**النتيجة.** `document` (كما في `get_document`) و`value`: `pointer`، و`found`، و`kind` (`object`، `array`، `string`، `number`،
+`boolean`، `null`)، و`startLine`، و`endLine`، و`json`، و`truncated`، و`sizeBytes`، و`childCount`، و`children[]` (مؤشرات)، و`childrenTruncated`،
+و`hash` (16 رقمًا ست عشريًا؛ وهي نفسها `valueHash` الخاصة بالكيان)، وعند عدم العثور على شيء، `error` (المؤشر غير موجود، أو أن JSON غير صالح
+قبله). وتُقرأ القيمة من الفهرس تدفقيًا: فلا يُحمَّل ملف JSON بحجم 45 MB دفعة واحدة أبدًا. للقراءة فقط.
+
+الأخطاء: <span class="ci-msg">A JSON Pointer is empty or starts with '/', e.g. /cases/12/result.</span> ·
 <span class="ci-msg">لم يُعثر على المستند أو ليس لديك حق الوصول إليه.</span>
 
 ## get_document_hierarchy {#get_document_hierarchy}
