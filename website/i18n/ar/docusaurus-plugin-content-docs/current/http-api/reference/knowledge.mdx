@@ -12,6 +12,7 @@ toc_max_heading_level: 2
 
 | نقطة النهاية | الملخص | الوصول |
 |---|---|---|
+| [`GET /api/v1/attachments/download`](#get-attachments-download) | Download an attachment with a download link (no other credentials). | عام |
 | [`GET /api/v1/search`](#get-search) | بحث هجين أو بالكلمات المفتاحية أو دلالي في مشروع واحد أو عدة مشاريع (project=a&project=b) أو كل المشاريع المتاحة. | قراءة |
 | [`GET /api/v1/documents/{id}`](#get-documents-id) | قراءة مستند (التقسيم إلى صفحات حسب نطاق الأسطر). | قراءة |
 | [`GET /api/v1/projects/{projectId}/document`](#get-projects-projectid-document) | قراءة مستند حسب المشروع والمسار. | قراءة |
@@ -28,9 +29,42 @@ toc_max_heading_level: 2
 | [`GET /api/v1/projects`](#get-projects) | المشاريع المتاحة مع إحصاءاتها. | قراءة |
 | [`GET /api/v1/projects/{projectId}`](#get-projects-projectid) | تفاصيل المشروع. | قراءة |
 | [`GET /api/v1/indexing/status`](#get-indexing-status) | حالة الفهرسة والتشغيلات الأخيرة. | قراءة |
+| [`GET /api/v1/documents/{id}/attachment`](#get-documents-id-attachment) | Details of an attachment (PDF, Word, PowerPoint, Excel file or image). | قراءة |
+| [`GET /api/v1/documents/{id}/file`](#get-documents-id-file) | The original file of an attachment (download, or inline for images and PDF files). | قراءة |
+| [`POST /api/v1/documents/{id}/download-link`](#post-documents-id-download-link) | Issue a short-lived download link of an attachment. | قراءة |
 | [`GET /api/v1/projects/{projectId}/features`](#get-projects-projectid-features) | خريطة ميزات المشروع (الميزات، البنية، البنية التحتية) من المكوّن الإضافي feature-map؛ ومن دونه تكون قيمة 'available' هي false. | قراءة |
 | [`GET /api/v1/projects/{projectId}/features/search`](#get-projects-projectid-features-search) | البحث في ميزات مشروع (يتطلب مكوّنًا إضافيًا من نوع feature-map). | قراءة |
 | [`GET /api/v1/projects/{projectId}/structure`](#get-projects-projectid-structure) | المشاريع الفرعية لمشروع (الحلول والحزم والوحدات) مع تبعياتها ونقاط دخولها ومشاريع الاختبار، وشجرة المجلدات. | قراءة |
+
+## `GET /api/v1/attachments/download` {#get-attachments-download}
+
+Download an attachment with a download link (no other credentials).
+
+The token of POST /api/v1/documents/\{id\}/download-link. 403 when the token is invalid or expired or its user lost access, 404 when the file was indexed again with other content (request a new link).
+
+| | |
+|---|---|
+| الوصول | عام: لا حاجة إلى بيانات اعتماد. |
+| المصادقة | لا شيء |
+| حد المعدل | [API](../versioning#rate-limits): لكل مفتاح API، وإلا فلكل مستخدم، وإلا فلكل عنوان عميل |
+
+**المعلمات**
+
+| الاسم | الموضع | النوع | مطلوب | الافتراضي | الوصف |
+|---|---|---|---|---|---|
+| `token` | الاستعلام | سلسلة نصية | لا |  | The token of a download link (POST /api/v1/documents/\{id\}/download-link): signed, bound to its user and to the indexed version, valid for minutes. |
+
+**الاستجابات**
+
+| الحالة | المعنى | المتن |
+|---|---|---|
+| `200` | تم بنجاح | بلا متن |
+
+**مثال**
+
+```bash
+curl "http://127.0.0.1:5184/api/v1/attachments/download"
+```
 
 ## `GET /api/v1/search` {#get-search}
 
@@ -672,6 +706,120 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   "http://127.0.0.1:5184/api/v1/indexing/status"
 ```
 
+## `GET /api/v1/documents/{id}/attachment` {#get-documents-id-attachment}
+
+Details of an attachment (PDF, Word, PowerPoint, Excel file or image).
+
+Format, media type, size, the pages, slides or sheets with the lines of their text in the indexed document, image dimensions, the file's metadata and the documents that show or link it (with their alt texts and link texts). 404 for other documents.
+
+| | |
+|---|---|
+| الوصول | القراءة: أي مستدعٍ مصادَق عليه. لا تظهر إلا المشاريع التي يُسمح للمستدعي بقراءتها؛ ويُرجع أي مشروع آخر `404`. |
+| المصادقة | مفتاح API في `X-Api-Key`؛ `Authorization: Bearer` مع مفتاح API (`cix_…`) أو رمز وصول OAuth (النطاق `contextindex.read`)؛ جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`) |
+| حد المعدل | [API](../versioning#rate-limits): لكل مفتاح API، وإلا فلكل مستخدم، وإلا فلكل عنوان عميل |
+
+**المعلمات**
+
+| الاسم | الموضع | النوع | مطلوب | الافتراضي | الوصف |
+|---|---|---|---|---|---|
+| `id` | المسار | عدد صحيح (int64) | نعم |  | Document id of an attachment: a PDF, Word, PowerPoint, Excel file or image (documentId in search results, attachment.documentId in chat sources).<br/>النطاق: من 1 إلى حد الخادم. |
+
+**الاستجابات**
+
+| الحالة | المعنى | المتن |
+|---|---|---|
+| `200` | تم بنجاح | `application/json`: [`AttachmentDetails`](#schema-attachmentdetails) |
+| `400` | طلب غير صالح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `401` | غير مصرَّح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `403` | محظور | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `404` | غير موجود | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `429` | طلبات كثيرة جدًا | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+
+**مثال**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/documents/2048/attachment"
+```
+
+## `GET /api/v1/documents/{id}/file` {#get-documents-id-file}
+
+The original file of an attachment (download, or inline for images and PDF files).
+
+Streams the file from its source folder (reader of the project; session or API key). inline=true opens images and PDF files in the browser (append #page=N to open a PDF at a page); other formats are always downloaded. Downloads are audited (attachment.downloaded), inline previews are not. 404 when the file is no longer in its folder.
+
+| | |
+|---|---|
+| الوصول | القراءة: أي مستدعٍ مصادَق عليه. لا تظهر إلا المشاريع التي يُسمح للمستدعي بقراءتها؛ ويُرجع أي مشروع آخر `404`. |
+| المصادقة | مفتاح API في `X-Api-Key`؛ `Authorization: Bearer` مع مفتاح API (`cix_…`) أو رمز وصول OAuth (النطاق `contextindex.read`)؛ جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`) |
+| حد المعدل | [API](../versioning#rate-limits): لكل مفتاح API، وإلا فلكل مستخدم، وإلا فلكل عنوان عميل |
+
+**المعلمات**
+
+| الاسم | الموضع | النوع | مطلوب | الافتراضي | الوصف |
+|---|---|---|---|---|---|
+| `id` | المسار | عدد صحيح (int64) | نعم |  | Document id of an attachment: a PDF, Word, PowerPoint, Excel file or image (documentId in search results, attachment.documentId in chat sources).<br/>النطاق: من 1 إلى حد الخادم. |
+| `inline` | الاستعلام | قيمة منطقية | لا | `false` | Open images and PDF files in the browser instead of downloading them (other formats are always downloaded). Default false. |
+
+**الاستجابات**
+
+| الحالة | المعنى | المتن |
+|---|---|---|
+| `200` | تم بنجاح | بلا متن |
+| `400` | طلب غير صالح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `401` | غير مصرَّح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `403` | محظور | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `404` | غير موجود | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `429` | طلبات كثيرة جدًا | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+
+**مثال**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/documents/2048/file"
+```
+
+## `POST /api/v1/documents/{id}/download-link` {#post-documents-id-download-link}
+
+Issue a short-lived download link of an attachment.
+
+The link downloads the file without other credentials until expiresAt (settings: Attachments, 1-60 minutes, default 10). It is bound to the caller (who must still be able to read the project) and to the indexed version of the file. inline=true opens images and PDF files in the browser. Every link issued is audited.
+
+| | |
+|---|---|
+| الوصول | القراءة: أي مستدعٍ مصادَق عليه. لا تظهر إلا المشاريع التي يُسمح للمستدعي بقراءتها؛ ويُرجع أي مشروع آخر `404`. |
+| المصادقة | مفتاح API في `X-Api-Key`؛ `Authorization: Bearer` مع مفتاح API (`cix_…`) أو رمز وصول OAuth (النطاق `contextindex.read`)؛ جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`) |
+| ترويسة CSRF | `X-Requested-With: ContextIndex` مع جلسة المتصفح ([السبب](../authentication#the-csrf-header)) |
+| حد المعدل | [API](../versioning#rate-limits): لكل مفتاح API، وإلا فلكل مستخدم، وإلا فلكل عنوان عميل |
+
+**المعلمات**
+
+| الاسم | الموضع | النوع | مطلوب | الافتراضي | الوصف |
+|---|---|---|---|---|---|
+| `id` | المسار | عدد صحيح (int64) | نعم |  | Document id of an attachment: a PDF, Word, PowerPoint, Excel file or image (documentId in search results, attachment.documentId in chat sources).<br/>النطاق: من 1 إلى حد الخادم. |
+| `inline` | الاستعلام | قيمة منطقية | لا | `false` | Open images and PDF files in the browser instead of downloading them (other formats are always downloaded). Default false. |
+| `X-Requested-With` | الترويسة | سلسلة نصية، إحدى القيم `ContextIndex` | نعم | `ContextIndex` | حماية CSRF لجلسة المتصفح: يجب أن ترسل الطلبات التي تغيّر الحالة هذه الترويسة وهذه القيمة بالضبط (معبّأة مسبقًا هنا). |
+
+**الاستجابات**
+
+| الحالة | المعنى | المتن |
+|---|---|---|
+| `200` | تم بنجاح | `application/json`: [`AttachmentDownloadLink`](#schema-attachmentdownloadlink) |
+| `400` | طلب غير صالح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `401` | غير مصرَّح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `403` | محظور | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `404` | غير موجود | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `429` | طلبات كثيرة جدًا | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+
+**مثال**
+
+```bash
+curl -X POST \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  -H "X-Requested-With: ContextIndex" \
+  "http://127.0.0.1:5184/api/v1/documents/2048/download-link"
+```
+
 ## `GET /api/v1/projects/{projectId}/features` {#get-projects-projectid-features}
 
 خريطة ميزات المشروع (الميزات، البنية، البنية التحتية) من المكوّن الإضافي feature-map؛ ومن دونه تكون قيمة 'available' هي false.
@@ -785,6 +933,94 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 
 كائنات JSON للطلبات والاستجابات في هذه الصفحة. أسماء الخصائص بصيغة `camelCase`؛ وتُحذف الخصائص التي تكون قيمتها `null` من الاستجابات.
 
+### `AttachmentAnchorInfo` {#schema-attachmentanchorinfo}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `kind` | سلسلة نصية | نعم |  |
+| `number` | عدد صحيح (int32) | نعم |  |
+| `name` | سلسلة نصية، يقبل null | نعم |  |
+| `label` | سلسلة نصية | نعم |  |
+| `fragment` | سلسلة نصية | نعم |  |
+
+### `AttachmentDetails` {#schema-attachmentdetails}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `document` | [`DocumentSummary`](#schema-documentsummary) | نعم |  |
+| `attachment` | [`AttachmentInfo`](#schema-attachmentinfo) | نعم |  |
+| `parts` | مصفوفة من [`AttachmentPartInfo`](#schema-attachmentpartinfo) | لا |  |
+| `referencedBy` | مصفوفة من [`AttachmentReferrer`](#schema-attachmentreferrer) | لا |  |
+| `properties` | خريطة من السلاسل النصية إلى قيم من النوع سلسلة نصية | لا |  |
+
+### `AttachmentDownloadLink` {#schema-attachmentdownloadlink}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `url` | سلسلة نصية | نعم |  |
+| `absoluteUrl` | سلسلة نصية، يقبل null | لا |  |
+| `expiresAt` | سلسلة نصية (date-time) | نعم |  |
+| `fileName` | سلسلة نصية | نعم |  |
+| `mediaType` | سلسلة نصية | نعم |  |
+| `sizeBytes` | عدد صحيح (int64) | لا |  |
+| `inline` | قيمة منطقية | لا |  |
+
+### `AttachmentInfo` {#schema-attachmentinfo}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `documentId` | عدد صحيح (int64) | نعم |  |
+| `projectId` | سلسلة نصية | نعم |  |
+| `source` | سلسلة نصية | نعم |  |
+| `path` | سلسلة نصية | نعم |  |
+| `fileName` | سلسلة نصية | نعم |  |
+| `format` | سلسلة نصية | نعم |  |
+| `type` | سلسلة نصية | نعم |  |
+| `mediaType` | سلسلة نصية | نعم |  |
+| `sizeBytes` | عدد صحيح (int64) | لا |  |
+| `title` | سلسلة نصية، يقبل null | لا |  |
+| `parts` | عدد صحيح (int32)، يقبل null | لا |  |
+| `partKind` | سلسلة نصية، يقبل null | لا |  |
+| `width` | عدد صحيح (int32)، يقبل null | لا |  |
+| `height` | عدد صحيح (int32)، يقبل null | لا |  |
+| `anchor` | [`AttachmentAnchorInfo`](#schema-attachmentanchorinfo)، يقبل null | لا |  |
+| `previewable` | قيمة منطقية | لا |  |
+| `downloadUrl` | سلسلة نصية | لا |  |
+| `previewUrl` | سلسلة نصية، يقبل null | لا |  |
+
+### `AttachmentPartInfo` {#schema-attachmentpartinfo}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `anchor` | [`AttachmentAnchorInfo`](#schema-attachmentanchorinfo) | نعم |  |
+| `title` | سلسلة نصية | نعم |  |
+| `startLine` | عدد صحيح (int32) | نعم |  |
+| `endLine` | عدد صحيح (int32) | نعم |  |
+
+### `AttachmentReference` {#schema-attachmentreference}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `kind` | سلسلة نصية | نعم |  |
+| `path` | سلسلة نصية | نعم |  |
+| `text` | سلسلة نصية، يقبل null | لا |  |
+| `title` | سلسلة نصية، يقبل null | لا |  |
+| `line` | عدد صحيح (int32) | لا |  |
+| `fragment` | سلسلة نصية، يقبل null | لا |  |
+| `attachment` | [`AttachmentInfo`](#schema-attachmentinfo)، يقبل null | لا |  |
+
+### `AttachmentReferrer` {#schema-attachmentreferrer}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `documentId` | عدد صحيح (int64) | نعم |  |
+| `projectId` | سلسلة نصية | نعم |  |
+| `source` | سلسلة نصية | نعم |  |
+| `path` | سلسلة نصية | نعم |  |
+| `line` | عدد صحيح (int32) | نعم |  |
+| `kind` | سلسلة نصية | نعم |  |
+| `text` | سلسلة نصية، يقبل null | نعم |  |
+
 ### `DiagnosticSummary` {#schema-diagnosticsummary}
 
 | الخاصية | النوع | مطلوب | الوصف |
@@ -813,6 +1049,8 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 | `nextStartLine` | عدد صحيح (int32)، يقبل null | لا |  |
 | `content` | سلسلة نصية | نعم |  |
 | `outline` | مصفوفة من [`OutlineItem`](#schema-outlineitem)، يقبل null | لا |  |
+| `attachment` | [`AttachmentInfo`](#schema-attachmentinfo)، يقبل null | لا |  |
+| `downloadLink` | [`AttachmentDownloadLink`](#schema-attachmentdownloadlink)، يقبل null | لا |  |
 
 ### `DocumentSummary` {#schema-documentsummary}
 
@@ -1455,6 +1693,8 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 | `storage` | سلسلة نصية، يقبل null | لا |  |
 | `citation` | سلسلة نصية، يقبل null | لا |  |
 | `alsoFoundIn` | مصفوفة من [`DuplicateLocation`](#schema-duplicatelocation) | لا |  |
+| `attachment` | [`AttachmentInfo`](#schema-attachmentinfo)، يقبل null | لا |  |
+| `attachments` | مصفوفة من [`AttachmentReference`](#schema-attachmentreference) | لا |  |
 
 ### `SearchedProject` {#schema-searchedproject}
 

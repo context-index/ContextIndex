@@ -104,6 +104,8 @@ public static partial class AuditActions
         // Projects, folders, indexing
         new("project.created", "A project was created (folders, schedule, embedding profile, storage)."),
         new("project.updated", "A project was changed (name, description, folders, links, schedule, filters, embedding profile: old → new)."),
+        new("attachment.download-link-issued", "A short-lived download link of an attachment (PDF, Office file, image) was issued: the file, whether it opens inline, how long it is valid (never the link itself).", Read: true),
+        new("attachment.downloaded", "An attachment was downloaded (with the session or API key, or with a download link): the file and its size. Inline previews of images and PDF files are not audited.", Read: true),
         new("project.file-size-limit-changed", "The maximum file size of a project or of one of its source folders was changed (old → new), for example with Raise on the run page."),
         new("project.deletion-requested", "The deletion of a project was requested (the project is hidden and locked; a repeated request joins or retries it)."),
         new("project.deleted", "A project, its databases and its index data were deleted, or the deletion failed with its reason (source files are never touched)."),

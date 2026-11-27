@@ -22,7 +22,18 @@ public sealed class ExtensionPointManifestTests
     {
         Assert.Equal(PluginApiRevisions.Current, PluginSdk.ApiMinorVersion);
         Assert.Equal(3, PluginApiRevisions.ExtensionPoints);
-        Assert.True(PluginApiRevisions.RepositoryConnectors > PluginApiRevisions.Current);
+        // 1.4 stays reserved for repository connectors (no capability has it); 1.5 (attachments) is the current revision.
+        Assert.Equal(5, PluginApiRevisions.Attachments);
+        Assert.Equal(PluginApiRevisions.Attachments, PluginApiRevisions.Current);
+        Assert.True(PluginApiRevisions.RepositoryConnectors < PluginApiRevisions.Attachments);
+        Assert.DoesNotContain(PluginCapabilities.Known, c => PluginCapabilities.RevisionOf(c) == PluginApiRevisions.RepositoryConnectors);
+        foreach (var capability in new[] { PluginCapabilities.BinaryAnalyzer, PluginCapabilities.AttachmentText })
+        {
+            Assert.Equal(PluginApiRevisions.Attachments, PluginCapabilities.RevisionOf(capability));
+            Assert.False(PluginCapabilities.RequiresRestart(capability));
+            Assert.Empty(PluginManifestReader.Validate(Manifest($"\"content-analyzer\", \"{capability}\"", 5)));
+            Assert.Contains(PluginManifestReader.Validate(Manifest($"\"content-analyzer\", \"{capability}\"", 4)), e => e.Contains("needs plugin API 1.5", StringComparison.Ordinal));
+        }
         // 11 of the first release of plugin API 1.3, plus npu-acceleration (the NPU plugin) and top-bar-indicators (top-bar indicators).
         Assert.Equal(13, PluginExtensionPoints.All.Count);
         Assert.Equal(PluginExtensionPoints.All.Count, PluginExtensionPoints.All.Select(p => p.Name).Distinct().Count());

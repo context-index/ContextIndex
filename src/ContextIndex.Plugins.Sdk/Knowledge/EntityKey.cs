@@ -62,6 +62,11 @@ public static class EntityKey
     public static string Endpoint(string httpMethod, string route) => "endpoint:" + httpMethod.Trim().ToLowerInvariant() + " " + NormalizeRoute(route);
     /// <summary>A JSON value of a document by its JSON Pointer (kept exactly: pointers are case-sensitive).</summary>
     public static string JsonValue(string documentKey, string pointer) => "json_value:" + DocumentBody(documentKey) + "#" + pointer;
+    /// <summary>An attachment (PDF, Office file, image) by its source folder and path: <c>attachment:docs/slides/roadmap.pptx</c>.</summary>
+    public static string Attachment(string sourceName, string relativePath) => "attachment:" + Normalize(sourceName + "/" + relativePath.Replace('\\', '/'));
+    /// <summary>A page, slide or sheet of an attachment: <c>attachment_part:docs/guide.pdf#page=3</c>.</summary>
+    public static string AttachmentPart(string attachmentKey, string fragment) =>
+        "attachment_part:" + (attachmentKey.StartsWith("attachment:", StringComparison.Ordinal) ? attachmentKey["attachment:".Length..] : attachmentKey) + "#" + fragment;
     public static string DiagramNode(string documentKey, string nodeId) => "diagram_node:" + DocumentBody(documentKey) + "#" + Normalize(nodeId);
 
     /// <summary>

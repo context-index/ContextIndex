@@ -197,6 +197,11 @@
                                 {
                                     <span class="ci-also-in" data-testid="also-found-in">@L["AlsoFoundIn"] @string.Join(" · ", result.AlsoFoundIn.Select(d => $"{d.ProjectId}/{d.Source}/{d.Path}:{d.StartLine}"))</span>
                                 }
+                                @if (result.Attachment is { } attachment)
+                                {
+                                    <AttachmentCard Attachment="attachment" Compact="true" UiId="search.results.card.attachment" />
+                                }
+                                <AttachmentList References="result.Attachments" Compact="true" UiId="search.results.card.references" />
                             </Excerpt>
                             <Actions>
                                 <Button Href="@Ui.DocumentUrl(result.DocumentId, line)" Variant="ButtonVariant.Secondary" Size="ControlSize.Small" Icon="@Icons.Brackets">@L["OpenAtLine", line]</Button>

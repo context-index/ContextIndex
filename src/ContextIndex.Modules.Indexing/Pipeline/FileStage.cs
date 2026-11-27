@@ -64,6 +64,8 @@ public sealed record FileOutcome
     internal LargeFiles.LargeFileParse? Large { get; init; }
     /// <summary>Limits that applied to the file (recorded as diagnostics with their reason).</summary>
     internal IReadOnlyList<LargeFiles.FileLimitNote> Notes { get; init; } = [];
+    /// <summary>The attachment format of the file (<see cref="ContextIndex.Core.Indexing.AttachmentFormats"/>), or null for text files.</summary>
+    public string? AttachmentFormat { get; init; }
 
     public static FileOutcome Unchanged(SourceEntry entry, StoredDocumentState existing, bool revisionUpdate) =>
         new() { Kind = FileOutcomeKind.Unchanged, Entry = entry, Existing = existing, RevisionUpdate = revisionUpdate };

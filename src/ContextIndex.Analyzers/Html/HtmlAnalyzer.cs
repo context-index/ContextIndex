@@ -89,6 +89,7 @@ public sealed class HtmlAnalyzer : IContentAnalyzer
                 analysis.Chunks = HtmlTextChunker.Build(document, map, sections, context.ChunkTargetCharacters, context.ChunkMaxCharacters);
                 await new HtmlDiagramExtractor(context, analysis, map, sections, mermaidParser)
                     .ExtractAsync(document, cancellationToken).ConfigureAwait(false);
+                ExtractAttachmentReferences(context, file, document, map, analysis);
             }
             catch (Exception ex) when (ex is not OperationCanceledException)
             {
@@ -97,6 +98,40 @@ public sealed class HtmlAnalyzer : IContentAnalyzer
             }
         }
         return analysis;
+    }
+
+    /// <summary>
+    /// References to attachments: <c>&lt;img src&gt;</c> of an image (<c>embeds</c>, with its alt text or the figure's caption) and
+    /// <c>&lt;a href&gt;</c> to a PDF, Office file or image (<c>links_to</c>, with the link text), resolved like Markdown links.
+    /// </summary>
+    private static void ExtractAttachmentReferences(AnalysisContext context, SourceFile file, IDocument document, HtmlSourceMap map, DocumentAnalysis analysis)
+    {
+        var count = 0;
+        foreach (var element in document.All)
+        {
+            if (count >= 2000) break;
+            if (!HtmlDom.IsHtml(element) || element.LocalName is not ("img" or "a")) continue;
+            var image = element.LocalName == "img";
+            var url = element.GetAttribute(image ? "src" : "href");
+            if (Markdown.MarkdownLinkResolver.Resolve(file.RelativePath, url, allowAttachments: true, out var path, out var anchor) != Markdown.LinkResolution.Resolved) continue;
+            if (ContextIndex.Core.Indexing.AttachmentFormats.ForPath(path) is not { } format || (image && !format.IsImage)) continue;
+            var text = image
+                ? HtmlDom.Collapse(element.GetAttribute("alt")) is { Length: > 0 } alt ? alt
+                  : HtmlDom.Collapse(element.Closest("figure")?.QuerySelector("figcaption")?.TextContent)
+                : HtmlDom.Collapse(element.TextContent);
+            count++;
+            analysis.Relations.Add(new ExtractedRelation
+            {
+                FromKey = context.DocumentKey,
+                ToKey = EntityKey.Attachment(context.SourceName, path),
+                Kind = image ? RelationKinds.Embeds : RelationKinds.LinksTo,
+                Certainty = context.FactCertainty,
+                Line = map.StartLine(element),
+                Description = text.Length > 0 ? text : null,
+                Properties = AnalysisFactory.Props(("text", text), ("title", HtmlDom.Collapse(element.GetAttribute("title")) is { Length: > 0 } t ? t : null),
+                    ("anchor", anchor), ("path", path), ("attachment", "true")),
+            });
+        }
     }
 
     private static string ExtensionOf(string? extension, string relativePath)

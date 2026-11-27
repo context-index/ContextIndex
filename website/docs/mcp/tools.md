@@ -204,7 +204,9 @@ the request.</span>
 ## get_document {#get_document}
 
 > Read an indexed document (by documentId, or projectId + path) with line-range paging. Content is returned exactly as indexed with its
-> 1-based start line.
+> 1-based start line. For an attachment (PDF, Word, PowerPoint, Excel file or image) content is its extracted text (parts start with lines
+> such as 'Page 3', 'Slide 4 › Title', 'Sheet Revenue'); attachment describes the file (format, size, pages or slides, image dimensions) and
+> downloadLink is a short-lived link to the original file (no raw bytes are returned; the link is audited and expires after a few minutes).
 
 | Argument | Type | Default | Rules |
 |---|---|---|---|
@@ -219,7 +221,11 @@ the request.</span>
 **Result.** `document` (`documentId`, `projectId`, `source`, `path`, `title`, `kind`, `numbering`, `language`, `lineCount`, `sizeBytes`,
 `branch`, `commit`, `uncommitted`, `scope`, `indexedAt`, `modifiedAt`, `analysisStatus`), `startLine`, `endLine`, `totalLines`,
 `truncated`, `nextStartLine` (when truncated: the line to ask for next), `content` and, on request, `outline[]` (`numbering`, `title`,
-`level`, `startLine`, `endLine`).
+`level`, `startLine`, `endLine`). For attachments also `attachment` (`documentId`, `format`, `type`, `mediaType`, `sizeBytes`, `title`,
+`parts`, `partKind`, `width`, `height`, `previewable`, `downloadUrl`, `previewUrl`) and `downloadLink` (`url`, `absoluteUrl`, `expiresAt`,
+`fileName`, `mediaType`, `sizeBytes`): see [Attachments](../user-guide/attachments.md#download-links). Every link issued is audited
+(`attachment.download-link-issued`). Search results (`search_knowledge`) carry `attachment` for passages of attachments and `attachments[]`
+for the images and files a Markdown or HTML passage shows or links.
 
 Errors: <span class="ci-msg">Specify a documentId, or a projectId together with a path (source/relative/path.md).</span> ·
 <span class="ci-msg">The document was not found or you do not have access to it.</span>

@@ -47,6 +47,10 @@ public sealed class FileFilter
                 _ => [.. docs, .. code],
             };
             selected = new HashSet<string>(selected, StringComparer.OrdinalIgnoreCase);
+            // Attachments (PDF, Office, images) of the enabled types: in documentation and mixed folders, in code folders only when the
+            // administrator turned that on (icons and assets of applications are rarely wanted). A folder's own extension list is taken literally.
+            if (folder.Kind != SourceKind.Code || settings.AttachmentsInCodeFolders)
+                selected.UnionWith(ContextIndex.Core.Indexing.AttachmentFormats.EnabledExtensions(settings));
         }
         var matcher = new IgnoreMatcher(ignoreCase: OperatingSystem.IsWindows());
         matcher.Add(settings.GlobalExcludePatterns);
@@ -103,6 +107,7 @@ public sealed class FileFilter
             ".html" or ".htm" => "html",
             ".svg" => "svg",
             ".mmd" or ".mermaid" => "mermaid",
+            var attachment when ContextIndex.Core.Indexing.AttachmentFormats.ForPath(attachment) is { } format => format.DocumentKind,
             var other => SourceLanguages.ForPath(relativePath)?.Id ?? (other.TrimStart('.') is { Length: > 0 } e ? e : "file"),
         };
     }

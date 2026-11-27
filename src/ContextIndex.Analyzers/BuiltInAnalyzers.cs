@@ -29,6 +29,12 @@ public static class BuiltInAnalyzers
         new TreeSitterCodeAnalyzer(),
         new GenericCodeAnalyzer(TreeSitterCodeAnalyzer.Claims),
         new ConfigFileAnalyzer(),
+        // Attachments (binary files: the engine hands them over as bytes, docs/ANALYZERS.md, "Attachments").
+        new Attachments.PdfAttachmentAnalyzer(),
+        new Attachments.WordAttachmentAnalyzer(),
+        new Attachments.PowerPointAttachmentAnalyzer(),
+        new Attachments.ExcelAttachmentAnalyzer(),
+        new Attachments.ImageAttachmentAnalyzer(),
     ];
 
     public static IReadOnlyList<ICorpusAnalyzer> CorpusAnalyzers() =>
@@ -80,7 +86,11 @@ public sealed class HtmlFragmentAnalyzer : IFragmentLanguageAnalyzer
     {
         // Pad with empty lines so line numbers stay relative to the host document.
         var padded = new string('\n', Math.Max(0, firstLine - 1)) + content;
-        var analysis = await analyzer.AnalyzeAsync(context, new SourceFile("fragment.html", ".html", padded, context.SourceKind), cancellationToken);
+        // The host document's path (lowercase, as in its key), so relative image and file references resolve against its folder.
+        var body = EntityKey.DocumentBody(context.DocumentKey);
+        var prefix = EntityKey.Normalize(context.SourceName) + "/";
+        var host = body.StartsWith(prefix, StringComparison.Ordinal) ? body[prefix.Length..] : "fragment.html";
+        var analysis = await analyzer.AnalyzeAsync(context, new SourceFile(host, ".html", padded, context.SourceKind), cancellationToken);
         var result = new DocumentAnalysis();
         // Keep only diagram/relationship facts; headings and chunks belong to the host document.
         result.Entities.AddRange(analysis.Entities.Where(e => e.Kind != EntityKinds.Section));

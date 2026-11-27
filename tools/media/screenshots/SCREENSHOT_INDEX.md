@@ -812,7 +812,7 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | `chat-analytics/by-user` | all | outdated | changed: code, style, text, capture |
 | `chat-analytics/page` | all | outdated | changed: code, style, text, capture |
 | `chat-analytics/totals` | all | outdated | changed: code, capture |
-| `chat/answer` | all | outdated | changed: code |
+| `chat/answer` | all | outdated | changed: code, style, text |
 | `chat/background` | all | outdated | changed: code, style, text |
 | `chat/composer` | all | outdated | changed: code, style, text |
 | `chat/consent` | all | outdated | changed: code, style, text |
@@ -823,7 +823,7 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | `chat/page` | all | outdated | changed: code, style, text |
 | `chat/picker` | all | outdated | changed: code, text |
 | `chat/picker-busy` | all | outdated | changed: code, text |
-| `chat/queued` | all | outdated | changed: code |
+| `chat/queued` | all | outdated | changed: code, style, text |
 | `chat/scope` | all | outdated | changed: code, style, text |
 | `chat/sidebar` | all | outdated | changed: code, style, text |
 | `chat/sources` | all | outdated | changed: code, style, text |

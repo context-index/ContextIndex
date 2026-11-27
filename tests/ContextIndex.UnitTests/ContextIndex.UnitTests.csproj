@@ -29,4 +29,7 @@
   <ItemGroup>
     <Using Include="Xunit" />
   </ItemGroup>
+  <ItemGroup>
+    <Compile Include="../Shared/AttachmentFixtures.cs" Link="Shared/AttachmentFixtures.cs" />
+  </ItemGroup>
 </Project>

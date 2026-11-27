@@ -993,6 +993,51 @@ The JSON objects of the requests and responses on this page. Property names are 
 | `uiLanguage` | string, nullable | no |  |
 | `consentMessageId` | integer (int64), nullable | no |  |
 
+### `AttachmentAnchorInfo` {#schema-attachmentanchorinfo}
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `kind` | string | yes |  |
+| `number` | integer (int32) | yes |  |
+| `name` | string, nullable | yes |  |
+| `label` | string | yes |  |
+| `fragment` | string | yes |  |
+
+### `AttachmentInfo` {#schema-attachmentinfo}
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `documentId` | integer (int64) | yes |  |
+| `projectId` | string | yes |  |
+| `source` | string | yes |  |
+| `path` | string | yes |  |
+| `fileName` | string | yes |  |
+| `format` | string | yes |  |
+| `type` | string | yes |  |
+| `mediaType` | string | yes |  |
+| `sizeBytes` | integer (int64) | no |  |
+| `title` | string, nullable | no |  |
+| `parts` | integer (int32), nullable | no |  |
+| `partKind` | string, nullable | no |  |
+| `width` | integer (int32), nullable | no |  |
+| `height` | integer (int32), nullable | no |  |
+| `anchor` | [`AttachmentAnchorInfo`](#schema-attachmentanchorinfo), nullable | no |  |
+| `previewable` | boolean | no |  |
+| `downloadUrl` | string | no |  |
+| `previewUrl` | string, nullable | no |  |
+
+### `AttachmentReference` {#schema-attachmentreference}
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `kind` | string | yes |  |
+| `path` | string | yes |  |
+| `text` | string, nullable | no |  |
+| `title` | string, nullable | no |  |
+| `line` | integer (int32) | no |  |
+| `fragment` | string, nullable | no |  |
+| `attachment` | [`AttachmentInfo`](#schema-attachmentinfo), nullable | no |  |
+
 ### `ChatAttribution` {#schema-chatattribution}
 
 | Property | Type | Required | Description |
@@ -1104,6 +1149,8 @@ The JSON objects of the requests and responses on this page. Property names are 
 | `estimatedTokens` | integer (int32) | no |  |
 | `truncated` | boolean | no |  |
 | `redacted` | boolean | no |  |
+| `attachment` | [`AttachmentInfo`](#schema-attachmentinfo), nullable | no |  |
+| `attachments` | array of [`AttachmentReference`](#schema-attachmentreference) | no |  |
 | `citation` | string | no |  |
 
 ### `ChatFeedbackRequest` {#schema-chatfeedbackrequest}

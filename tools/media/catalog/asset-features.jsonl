@@ -1136,6 +1136,8 @@
 {"asset": "screenshot:chat/warmup", "feature": "chat.loading", "relation": "shows", "origin": "auto", "rule": "subject component"}
 {"asset": "screenshot:chat/warmup", "feature": "chat.log", "relation": "shows", "origin": "auto", "rule": "string ChatConversation"}
 {"asset": "screenshot:chat/warmup", "feature": "chat.log.answer", "relation": "shows", "origin": "auto", "rule": "string ChatAssistant"}
+{"asset": "screenshot:chat/warmup", "feature": "chat.log.answer.attachments", "relation": "shows", "origin": "auto", "rule": "string ChatAnswerAttachments"}
+{"asset": "screenshot:chat/warmup", "feature": "chat.log.answer.attachments.card", "relation": "shows", "origin": "auto", "rule": "subject component"}
 {"asset": "screenshot:chat/warmup", "feature": "chat.log.answer.attribution", "relation": "shows", "origin": "auto", "rule": "string ChatFrom"}
 {"asset": "screenshot:chat/warmup", "feature": "chat.log.answer.body", "relation": "shows", "origin": "auto", "rule": "subject component"}
 {"asset": "screenshot:chat/warmup", "feature": "chat.log.answer.body.citation", "relation": "shows", "origin": "auto", "rule": "string ChatSource"}
@@ -6823,6 +6825,7 @@
 {"asset": "screenshot:search/empty", "feature": "search.results", "relation": "shows", "origin": "auto", "rule": "string ResultTypes"}
 {"asset": "screenshot:search/empty", "feature": "search.results.card.also-found-in", "relation": "shows", "origin": "auto", "rule": "string AlsoFoundIn"}
 {"asset": "screenshot:search/empty", "feature": "search.results.card.approved", "relation": "shows", "origin": "auto", "rule": "string ScopeApproved"}
+{"asset": "screenshot:search/empty", "feature": "search.results.card.attachment", "relation": "shows", "origin": "auto", "rule": "string AttachmentPixels"}
 {"asset": "screenshot:search/empty", "feature": "search.results.card.copy-citation", "relation": "shows", "origin": "auto", "rule": "string CopyCitation"}
 {"asset": "screenshot:search/empty", "feature": "search.results.card.excerpt", "relation": "shows", "origin": "auto", "rule": "string Excerpt"}
 {"asset": "screenshot:search/empty", "feature": "search.results.card.fetch-full-document", "relation": "shows", "origin": "auto", "rule": "string FetchFullDocument"}
@@ -6830,6 +6833,7 @@
 {"asset": "screenshot:search/empty", "feature": "search.results.card.matched-by", "relation": "shows", "origin": "auto", "rule": "string MatchedBy"}
 {"asset": "screenshot:search/empty", "feature": "search.results.card.open-at-line", "relation": "shows", "origin": "auto", "rule": "string OpenAtLine"}
 {"asset": "screenshot:search/empty", "feature": "search.results.card.other-matches", "relation": "shows", "origin": "auto", "rule": "string OtherMatchesInDocument"}
+{"asset": "screenshot:search/empty", "feature": "search.results.card.references", "relation": "shows", "origin": "auto", "rule": "string AttachmentReferences"}
 {"asset": "screenshot:search/empty", "feature": "search.results.card.score", "relation": "shows", "origin": "auto", "rule": "string Score"}
 {"asset": "screenshot:search/empty", "feature": "search.results.card.storage", "relation": "shows", "origin": "auto", "rule": "string StorageBadgeTitle"}
 {"asset": "screenshot:search/empty", "feature": "search.results.card.uncommitted", "relation": "shows", "origin": "auto", "rule": "string Uncommitted"}
@@ -6879,6 +6883,7 @@
 {"asset": "screenshot:search/page", "feature": "search.results", "relation": "shows", "origin": "auto", "rule": "string ResultTypes"}
 {"asset": "screenshot:search/page", "feature": "search.results.card.also-found-in", "relation": "shows", "origin": "auto", "rule": "string AlsoFoundIn"}
 {"asset": "screenshot:search/page", "feature": "search.results.card.approved", "relation": "shows", "origin": "auto", "rule": "string ScopeApproved"}
+{"asset": "screenshot:search/page", "feature": "search.results.card.attachment", "relation": "shows", "origin": "auto", "rule": "string AttachmentPixels"}
 {"asset": "screenshot:search/page", "feature": "search.results.card.copy-citation", "relation": "shows", "origin": "auto", "rule": "string CopyCitation"}
 {"asset": "screenshot:search/page", "feature": "search.results.card.excerpt", "relation": "shows", "origin": "auto", "rule": "string Excerpt"}
 {"asset": "screenshot:search/page", "feature": "search.results.card.fetch-full-document", "relation": "shows", "origin": "auto", "rule": "string FetchFullDocument"}
@@ -6886,6 +6891,7 @@
 {"asset": "screenshot:search/page", "feature": "search.results.card.matched-by", "relation": "shows", "origin": "auto", "rule": "string MatchedBy"}
 {"asset": "screenshot:search/page", "feature": "search.results.card.open-at-line", "relation": "shows", "origin": "auto", "rule": "string OpenAtLine"}
 {"asset": "screenshot:search/page", "feature": "search.results.card.other-matches", "relation": "shows", "origin": "auto", "rule": "string OtherMatchesInDocument"}
+{"asset": "screenshot:search/page", "feature": "search.results.card.references", "relation": "shows", "origin": "auto", "rule": "string AttachmentReferences"}
 {"asset": "screenshot:search/page", "feature": "search.results.card.score", "relation": "shows", "origin": "auto", "rule": "string Score"}
 {"asset": "screenshot:search/page", "feature": "search.results.card.storage", "relation": "shows", "origin": "auto", "rule": "string StorageBadgeTitle"}
 {"asset": "screenshot:search/page", "feature": "search.results.card.uncommitted", "relation": "shows", "origin": "auto", "rule": "string Uncommitted"}
@@ -6898,6 +6904,16 @@
 {"asset": "screenshot:search/page", "feature": "search.results.type-tabs", "relation": "shows", "origin": "auto", "rule": "string ResultTypes"}
 {"asset": "screenshot:settings/file-types", "feature": "admin.settings", "relation": "shows", "origin": "auto", "rule": "route /admin/settings"}
 {"asset": "screenshot:settings/file-types", "feature": "admin.settings.apply-hint", "relation": "shows", "origin": "auto", "rule": "string SettingsApplyHint"}
+{"asset": "screenshot:settings/file-types", "feature": "admin.settings.attachments", "relation": "shows", "origin": "auto", "rule": "string Attachments"}
+{"asset": "screenshot:settings/file-types", "feature": "admin.settings.attachments.enabled", "relation": "shows", "origin": "auto", "rule": "string AttachmentsEnabled"}
+{"asset": "screenshot:settings/file-types", "feature": "admin.settings.attachments.excel", "relation": "shows", "origin": "auto", "rule": "string AttachmentTypeExcel"}
+{"asset": "screenshot:settings/file-types", "feature": "admin.settings.attachments.images", "relation": "shows", "origin": "auto", "rule": "string AttachmentTypeImages"}
+{"asset": "screenshot:settings/file-types", "feature": "admin.settings.attachments.in-code-folders", "relation": "shows", "origin": "auto", "rule": "string AttachmentsInCodeFolders"}
+{"asset": "screenshot:settings/file-types", "feature": "admin.settings.attachments.link-minutes", "relation": "shows", "origin": "auto", "rule": "string AttachmentLinkMinutes"}
+{"asset": "screenshot:settings/file-types", "feature": "admin.settings.attachments.pdf", "relation": "shows", "origin": "auto", "rule": "string AttachmentTypePdf"}
+{"asset": "screenshot:settings/file-types", "feature": "admin.settings.attachments.powerpoint", "relation": "shows", "origin": "auto", "rule": "string AttachmentTypePowerPoint"}
+{"asset": "screenshot:settings/file-types", "feature": "admin.settings.attachments.timeout", "relation": "shows", "origin": "auto", "rule": "string AttachmentTimeout"}
+{"asset": "screenshot:settings/file-types", "feature": "admin.settings.attachments.word", "relation": "shows", "origin": "auto", "rule": "string AttachmentTypeWord"}
 {"asset": "screenshot:settings/file-types", "feature": "admin.settings.discard-changes", "relation": "shows", "origin": "auto", "rule": "string DiscardChanges"}
 {"asset": "screenshot:settings/file-types", "feature": "admin.settings.file-types", "relation": "shows", "origin": "auto", "rule": "string FileTypes"}
 {"asset": "screenshot:settings/file-types", "feature": "admin.settings.file-types.code-extensions", "relation": "shows", "origin": "auto", "rule": "string CodeExtensions"}
@@ -6979,6 +6995,16 @@
 {"asset": "screenshot:settings/file-types", "feature": "admin.settings.validation-summary", "relation": "shows", "origin": "auto", "rule": "subject component"}
 {"asset": "screenshot:settings/graph", "feature": "admin.settings", "relation": "shows", "origin": "auto", "rule": "route /admin/settings"}
 {"asset": "screenshot:settings/graph", "feature": "admin.settings.apply-hint", "relation": "shows", "origin": "auto", "rule": "string SettingsApplyHint"}
+{"asset": "screenshot:settings/graph", "feature": "admin.settings.attachments", "relation": "shows", "origin": "auto", "rule": "string Attachments"}
+{"asset": "screenshot:settings/graph", "feature": "admin.settings.attachments.enabled", "relation": "shows", "origin": "auto", "rule": "string AttachmentsEnabled"}
+{"asset": "screenshot:settings/graph", "feature": "admin.settings.attachments.excel", "relation": "shows", "origin": "auto", "rule": "string AttachmentTypeExcel"}
+{"asset": "screenshot:settings/graph", "feature": "admin.settings.attachments.images", "relation": "shows", "origin": "auto", "rule": "string AttachmentTypeImages"}
+{"asset": "screenshot:settings/graph", "feature": "admin.settings.attachments.in-code-folders", "relation": "shows", "origin": "auto", "rule": "string AttachmentsInCodeFolders"}
+{"asset": "screenshot:settings/graph", "feature": "admin.settings.attachments.link-minutes", "relation": "shows", "origin": "auto", "rule": "string AttachmentLinkMinutes"}
+{"asset": "screenshot:settings/graph", "feature": "admin.settings.attachments.pdf", "relation": "shows", "origin": "auto", "rule": "string AttachmentTypePdf"}
+{"asset": "screenshot:settings/graph", "feature": "admin.settings.attachments.powerpoint", "relation": "shows", "origin": "auto", "rule": "string AttachmentTypePowerPoint"}
+{"asset": "screenshot:settings/graph", "feature": "admin.settings.attachments.timeout", "relation": "shows", "origin": "auto", "rule": "string AttachmentTimeout"}
+{"asset": "screenshot:settings/graph", "feature": "admin.settings.attachments.word", "relation": "shows", "origin": "auto", "rule": "string AttachmentTypeWord"}
 {"asset": "screenshot:settings/graph", "feature": "admin.settings.discard-changes", "relation": "shows", "origin": "auto", "rule": "string DiscardChanges"}
 {"asset": "screenshot:settings/graph", "feature": "admin.settings.file-types", "relation": "shows", "origin": "auto", "rule": "string FileTypes"}
 {"asset": "screenshot:settings/graph", "feature": "admin.settings.file-types.code-extensions", "relation": "shows", "origin": "auto", "rule": "string CodeExtensions"}
@@ -7060,6 +7086,16 @@
 {"asset": "screenshot:settings/graph", "feature": "admin.settings.validation-summary", "relation": "shows", "origin": "auto", "rule": "subject component"}
 {"asset": "screenshot:settings/indexing", "feature": "admin.settings", "relation": "shows", "origin": "auto", "rule": "route /admin/settings"}
 {"asset": "screenshot:settings/indexing", "feature": "admin.settings.apply-hint", "relation": "shows", "origin": "auto", "rule": "string SettingsApplyHint"}
+{"asset": "screenshot:settings/indexing", "feature": "admin.settings.attachments", "relation": "shows", "origin": "auto", "rule": "string Attachments"}
+{"asset": "screenshot:settings/indexing", "feature": "admin.settings.attachments.enabled", "relation": "shows", "origin": "auto", "rule": "string AttachmentsEnabled"}
+{"asset": "screenshot:settings/indexing", "feature": "admin.settings.attachments.excel", "relation": "shows", "origin": "auto", "rule": "string AttachmentTypeExcel"}
+{"asset": "screenshot:settings/indexing", "feature": "admin.settings.attachments.images", "relation": "shows", "origin": "auto", "rule": "string AttachmentTypeImages"}
+{"asset": "screenshot:settings/indexing", "feature": "admin.settings.attachments.in-code-folders", "relation": "shows", "origin": "auto", "rule": "string AttachmentsInCodeFolders"}
+{"asset": "screenshot:settings/indexing", "feature": "admin.settings.attachments.link-minutes", "relation": "shows", "origin": "auto", "rule": "string AttachmentLinkMinutes"}
+{"asset": "screenshot:settings/indexing", "feature": "admin.settings.attachments.pdf", "relation": "shows", "origin": "auto", "rule": "string AttachmentTypePdf"}
+{"asset": "screenshot:settings/indexing", "feature": "admin.settings.attachments.powerpoint", "relation": "shows", "origin": "auto", "rule": "string AttachmentTypePowerPoint"}
+{"asset": "screenshot:settings/indexing", "feature": "admin.settings.attachments.timeout", "relation": "shows", "origin": "auto", "rule": "string AttachmentTimeout"}
+{"asset": "screenshot:settings/indexing", "feature": "admin.settings.attachments.word", "relation": "shows", "origin": "auto", "rule": "string AttachmentTypeWord"}
 {"asset": "screenshot:settings/indexing", "feature": "admin.settings.discard-changes", "relation": "shows", "origin": "auto", "rule": "string DiscardChanges"}
 {"asset": "screenshot:settings/indexing", "feature": "admin.settings.file-types", "relation": "shows", "origin": "auto", "rule": "string FileTypes"}
 {"asset": "screenshot:settings/indexing", "feature": "admin.settings.file-types.code-extensions", "relation": "shows", "origin": "auto", "rule": "string CodeExtensions"}
@@ -7141,6 +7177,16 @@
 {"asset": "screenshot:settings/indexing", "feature": "admin.settings.validation-summary", "relation": "shows", "origin": "auto", "rule": "subject component"}
 {"asset": "screenshot:settings/page", "feature": "admin.settings", "relation": "shows", "origin": "auto", "rule": "route /admin/settings"}
 {"asset": "screenshot:settings/page", "feature": "admin.settings.apply-hint", "relation": "shows", "origin": "auto", "rule": "string SettingsApplyHint"}
+{"asset": "screenshot:settings/page", "feature": "admin.settings.attachments", "relation": "shows", "origin": "auto", "rule": "string Attachments"}
+{"asset": "screenshot:settings/page", "feature": "admin.settings.attachments.enabled", "relation": "shows", "origin": "auto", "rule": "string AttachmentsEnabled"}
+{"asset": "screenshot:settings/page", "feature": "admin.settings.attachments.excel", "relation": "shows", "origin": "auto", "rule": "string AttachmentTypeExcel"}
+{"asset": "screenshot:settings/page", "feature": "admin.settings.attachments.images", "relation": "shows", "origin": "auto", "rule": "string AttachmentTypeImages"}
+{"asset": "screenshot:settings/page", "feature": "admin.settings.attachments.in-code-folders", "relation": "shows", "origin": "auto", "rule": "string AttachmentsInCodeFolders"}
+{"asset": "screenshot:settings/page", "feature": "admin.settings.attachments.link-minutes", "relation": "shows", "origin": "auto", "rule": "string AttachmentLinkMinutes"}
+{"asset": "screenshot:settings/page", "feature": "admin.settings.attachments.pdf", "relation": "shows", "origin": "auto", "rule": "string AttachmentTypePdf"}
+{"asset": "screenshot:settings/page", "feature": "admin.settings.attachments.powerpoint", "relation": "shows", "origin": "auto", "rule": "string AttachmentTypePowerPoint"}
+{"asset": "screenshot:settings/page", "feature": "admin.settings.attachments.timeout", "relation": "shows", "origin": "auto", "rule": "string AttachmentTimeout"}
+{"asset": "screenshot:settings/page", "feature": "admin.settings.attachments.word", "relation": "shows", "origin": "auto", "rule": "string AttachmentTypeWord"}
 {"asset": "screenshot:settings/page", "feature": "admin.settings.discard-changes", "relation": "shows", "origin": "auto", "rule": "string DiscardChanges"}
 {"asset": "screenshot:settings/page", "feature": "admin.settings.file-types", "relation": "shows", "origin": "auto", "rule": "string FileTypes"}
 {"asset": "screenshot:settings/page", "feature": "admin.settings.file-types.code-extensions", "relation": "shows", "origin": "auto", "rule": "string CodeExtensions"}
@@ -7221,6 +7267,16 @@
 {"asset": "screenshot:settings/page", "feature": "layout.top-bar.resource-indicator.npu", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:settings/privacy", "feature": "admin.settings", "relation": "shows", "origin": "auto", "rule": "route /admin/settings"}
 {"asset": "screenshot:settings/privacy", "feature": "admin.settings.apply-hint", "relation": "shows", "origin": "auto", "rule": "string SettingsApplyHint"}
+{"asset": "screenshot:settings/privacy", "feature": "admin.settings.attachments", "relation": "shows", "origin": "auto", "rule": "string Attachments"}
+{"asset": "screenshot:settings/privacy", "feature": "admin.settings.attachments.enabled", "relation": "shows", "origin": "auto", "rule": "string AttachmentsEnabled"}
+{"asset": "screenshot:settings/privacy", "feature": "admin.settings.attachments.excel", "relation": "shows", "origin": "auto", "rule": "string AttachmentTypeExcel"}
+{"asset": "screenshot:settings/privacy", "feature": "admin.settings.attachments.images", "relation": "shows", "origin": "auto", "rule": "string AttachmentTypeImages"}
+{"asset": "screenshot:settings/privacy", "feature": "admin.settings.attachments.in-code-folders", "relation": "shows", "origin": "auto", "rule": "string AttachmentsInCodeFolders"}
+{"asset": "screenshot:settings/privacy", "feature": "admin.settings.attachments.link-minutes", "relation": "shows", "origin": "auto", "rule": "string AttachmentLinkMinutes"}
+{"asset": "screenshot:settings/privacy", "feature": "admin.settings.attachments.pdf", "relation": "shows", "origin": "auto", "rule": "string AttachmentTypePdf"}
+{"asset": "screenshot:settings/privacy", "feature": "admin.settings.attachments.powerpoint", "relation": "shows", "origin": "auto", "rule": "string AttachmentTypePowerPoint"}
+{"asset": "screenshot:settings/privacy", "feature": "admin.settings.attachments.timeout", "relation": "shows", "origin": "auto", "rule": "string AttachmentTimeout"}
+{"asset": "screenshot:settings/privacy", "feature": "admin.settings.attachments.word", "relation": "shows", "origin": "auto", "rule": "string AttachmentTypeWord"}
 {"asset": "screenshot:settings/privacy", "feature": "admin.settings.discard-changes", "relation": "shows", "origin": "auto", "rule": "string DiscardChanges"}
 {"asset": "screenshot:settings/privacy", "feature": "admin.settings.file-types", "relation": "shows", "origin": "auto", "rule": "string FileTypes"}
 {"asset": "screenshot:settings/privacy", "feature": "admin.settings.file-types.code-extensions", "relation": "shows", "origin": "auto", "rule": "string CodeExtensions"}
@@ -7302,6 +7358,16 @@
 {"asset": "screenshot:settings/privacy", "feature": "admin.settings.validation-summary", "relation": "shows", "origin": "auto", "rule": "subject component"}
 {"asset": "screenshot:settings/search", "feature": "admin.settings", "relation": "shows", "origin": "auto", "rule": "route /admin/settings"}
 {"asset": "screenshot:settings/search", "feature": "admin.settings.apply-hint", "relation": "shows", "origin": "auto", "rule": "string SettingsApplyHint"}
+{"asset": "screenshot:settings/search", "feature": "admin.settings.attachments", "relation": "shows", "origin": "auto", "rule": "string Attachments"}
+{"asset": "screenshot:settings/search", "feature": "admin.settings.attachments.enabled", "relation": "shows", "origin": "auto", "rule": "string AttachmentsEnabled"}
+{"asset": "screenshot:settings/search", "feature": "admin.settings.attachments.excel", "relation": "shows", "origin": "auto", "rule": "string AttachmentTypeExcel"}
+{"asset": "screenshot:settings/search", "feature": "admin.settings.attachments.images", "relation": "shows", "origin": "auto", "rule": "string AttachmentTypeImages"}
+{"asset": "screenshot:settings/search", "feature": "admin.settings.attachments.in-code-folders", "relation": "shows", "origin": "auto", "rule": "string AttachmentsInCodeFolders"}
+{"asset": "screenshot:settings/search", "feature": "admin.settings.attachments.link-minutes", "relation": "shows", "origin": "auto", "rule": "string AttachmentLinkMinutes"}
+{"asset": "screenshot:settings/search", "feature": "admin.settings.attachments.pdf", "relation": "shows", "origin": "auto", "rule": "string AttachmentTypePdf"}
+{"asset": "screenshot:settings/search", "feature": "admin.settings.attachments.powerpoint", "relation": "shows", "origin": "auto", "rule": "string AttachmentTypePowerPoint"}
+{"asset": "screenshot:settings/search", "feature": "admin.settings.attachments.timeout", "relation": "shows", "origin": "auto", "rule": "string AttachmentTimeout"}
+{"asset": "screenshot:settings/search", "feature": "admin.settings.attachments.word", "relation": "shows", "origin": "auto", "rule": "string AttachmentTypeWord"}
 {"asset": "screenshot:settings/search", "feature": "admin.settings.discard-changes", "relation": "shows", "origin": "auto", "rule": "string DiscardChanges"}
 {"asset": "screenshot:settings/search", "feature": "admin.settings.file-types", "relation": "shows", "origin": "auto", "rule": "string FileTypes"}
 {"asset": "screenshot:settings/search", "feature": "admin.settings.file-types.code-extensions", "relation": "shows", "origin": "auto", "rule": "string CodeExtensions"}
@@ -7383,6 +7449,16 @@
 {"asset": "screenshot:settings/search", "feature": "admin.settings.validation-summary", "relation": "shows", "origin": "auto", "rule": "subject component"}
 {"asset": "screenshot:settings/validation", "feature": "admin.settings", "relation": "shows", "origin": "auto", "rule": "route /admin/settings"}
 {"asset": "screenshot:settings/validation", "feature": "admin.settings.apply-hint", "relation": "shows", "origin": "auto", "rule": "string SettingsApplyHint"}
+{"asset": "screenshot:settings/validation", "feature": "admin.settings.attachments", "relation": "shows", "origin": "auto", "rule": "string Attachments"}
+{"asset": "screenshot:settings/validation", "feature": "admin.settings.attachments.enabled", "relation": "shows", "origin": "auto", "rule": "string AttachmentsEnabled"}
+{"asset": "screenshot:settings/validation", "feature": "admin.settings.attachments.excel", "relation": "shows", "origin": "auto", "rule": "string AttachmentTypeExcel"}
+{"asset": "screenshot:settings/validation", "feature": "admin.settings.attachments.images", "relation": "shows", "origin": "auto", "rule": "string AttachmentTypeImages"}
+{"asset": "screenshot:settings/validation", "feature": "admin.settings.attachments.in-code-folders", "relation": "shows", "origin": "auto", "rule": "string AttachmentsInCodeFolders"}
+{"asset": "screenshot:settings/validation", "feature": "admin.settings.attachments.link-minutes", "relation": "shows", "origin": "auto", "rule": "string AttachmentLinkMinutes"}
+{"asset": "screenshot:settings/validation", "feature": "admin.settings.attachments.pdf", "relation": "shows", "origin": "auto", "rule": "string AttachmentTypePdf"}
+{"asset": "screenshot:settings/validation", "feature": "admin.settings.attachments.powerpoint", "relation": "shows", "origin": "auto", "rule": "string AttachmentTypePowerPoint"}
+{"asset": "screenshot:settings/validation", "feature": "admin.settings.attachments.timeout", "relation": "shows", "origin": "auto", "rule": "string AttachmentTimeout"}
+{"asset": "screenshot:settings/validation", "feature": "admin.settings.attachments.word", "relation": "shows", "origin": "auto", "rule": "string AttachmentTypeWord"}
 {"asset": "screenshot:settings/validation", "feature": "admin.settings.discard-changes", "relation": "shows", "origin": "auto", "rule": "string DiscardChanges"}
 {"asset": "screenshot:settings/validation", "feature": "admin.settings.file-types", "relation": "shows", "origin": "auto", "rule": "string FileTypes"}
 {"asset": "screenshot:settings/validation", "feature": "admin.settings.file-types.code-extensions", "relation": "shows", "origin": "auto", "rule": "string CodeExtensions"}
@@ -8489,6 +8565,8 @@
 {"asset": "video:intro-animated", "feature": "chat.load-error", "relation": "shows", "origin": "auto", "rule": "via screenshot:chat/page"}
 {"asset": "video:intro-animated", "feature": "chat.log", "relation": "shows", "origin": "auto", "rule": "via screenshot:chat/page"}
 {"asset": "video:intro-animated", "feature": "chat.log.answer", "relation": "shows", "origin": "auto", "rule": "via screenshot:chat/page"}
+{"asset": "video:intro-animated", "feature": "chat.log.answer.attachments", "relation": "shows", "origin": "auto", "rule": "records or recreates src/ContextIndex.Web/Components/Shared/Chat/ChatAnswer.razor"}
+{"asset": "video:intro-animated", "feature": "chat.log.answer.attachments.card", "relation": "shows", "origin": "auto", "rule": "records or recreates src/ContextIndex.Web/Components/Shared/Chat/ChatAnswer.razor"}
 {"asset": "video:intro-animated", "feature": "chat.log.answer.attribution", "relation": "shows", "origin": "auto", "rule": "records or recreates src/ContextIndex.Web/Components/Shared/Chat/ChatAnswer.razor"}
 {"asset": "video:intro-animated", "feature": "chat.log.answer.body", "relation": "shows", "origin": "auto", "rule": "records or recreates src/ContextIndex.Web/Components/Shared/Chat/ChatAnswer.razor"}
 {"asset": "video:intro-animated", "feature": "chat.log.answer.body.citation", "relation": "shows", "origin": "auto", "rule": "via screenshot:chat/page"}
@@ -8570,9 +8648,11 @@
 {"asset": "video:intro-animated", "feature": "chat.sources-drawer.memory", "relation": "shows", "origin": "auto", "rule": "records or recreates src/ContextIndex.Web/Components/Shared/Chat/ChatSources.razor"}
 {"asset": "video:intro-animated", "feature": "chat.sources-drawer.project-data", "relation": "shows", "origin": "auto", "rule": "records or recreates src/ContextIndex.Web/Components/Shared/Chat/ChatSources.razor"}
 {"asset": "video:intro-animated", "feature": "chat.sources-drawer.projects", "relation": "shows", "origin": "auto", "rule": "records or recreates src/ContextIndex.Web/Components/Shared/Chat/ChatSources.razor"}
+{"asset": "video:intro-animated", "feature": "chat.sources-drawer.projects.attachment", "relation": "shows", "origin": "auto", "rule": "records or recreates src/ContextIndex.Web/Components/Shared/Chat/ChatSources.razor"}
 {"asset": "video:intro-animated", "feature": "chat.sources-drawer.projects.budget", "relation": "shows", "origin": "auto", "rule": "records or recreates src/ContextIndex.Web/Components/Shared/Chat/ChatSources.razor"}
 {"asset": "video:intro-animated", "feature": "chat.sources-drawer.projects.copy-citation", "relation": "shows", "origin": "auto", "rule": "records or recreates src/ContextIndex.Web/Components/Shared/Chat/ChatSources.razor"}
 {"asset": "video:intro-animated", "feature": "chat.sources-drawer.projects.open", "relation": "shows", "origin": "auto", "rule": "records or recreates src/ContextIndex.Web/Components/Shared/Chat/ChatSources.razor"}
+{"asset": "video:intro-animated", "feature": "chat.sources-drawer.projects.references", "relation": "shows", "origin": "auto", "rule": "records or recreates src/ContextIndex.Web/Components/Shared/Chat/ChatSources.razor"}
 {"asset": "video:intro-animated", "feature": "chat.sources-drawer.show-excerpt", "relation": "shows", "origin": "auto", "rule": "records or recreates src/ContextIndex.Web/Components/Shared/Chat/ChatSources.razor"}
 {"asset": "video:intro-animated", "feature": "chat.sources-drawer.web", "relation": "shows", "origin": "auto", "rule": "records or recreates src/ContextIndex.Web/Components/Shared/Chat/ChatSources.razor"}
 {"asset": "video:intro-animated", "feature": "chat.welcome", "relation": "shows", "origin": "auto", "rule": "via screenshot:chat/page"}
@@ -8815,6 +8895,7 @@
 {"asset": "video:intro-animated", "feature": "search.results", "relation": "shows", "origin": "auto", "rule": "via screenshot:search/page"}
 {"asset": "video:intro-animated", "feature": "search.results.card.also-found-in", "relation": "shows", "origin": "auto", "rule": "via screenshot:search/page"}
 {"asset": "video:intro-animated", "feature": "search.results.card.approved", "relation": "shows", "origin": "auto", "rule": "via screenshot:search/page"}
+{"asset": "video:intro-animated", "feature": "search.results.card.attachment", "relation": "shows", "origin": "auto", "rule": "via screenshot:search/page"}
 {"asset": "video:intro-animated", "feature": "search.results.card.copy-citation", "relation": "shows", "origin": "auto", "rule": "via screenshot:search/page"}
 {"asset": "video:intro-animated", "feature": "search.results.card.excerpt", "relation": "shows", "origin": "auto", "rule": "via screenshot:search/page"}
 {"asset": "video:intro-animated", "feature": "search.results.card.fetch-full-document", "relation": "shows", "origin": "auto", "rule": "via screenshot:search/page"}
@@ -8822,6 +8903,7 @@
 {"asset": "video:intro-animated", "feature": "search.results.card.matched-by", "relation": "shows", "origin": "auto", "rule": "via screenshot:search/page"}
 {"asset": "video:intro-animated", "feature": "search.results.card.open-at-line", "relation": "shows", "origin": "auto", "rule": "via screenshot:search/page"}
 {"asset": "video:intro-animated", "feature": "search.results.card.other-matches", "relation": "shows", "origin": "auto", "rule": "via screenshot:search/page"}
+{"asset": "video:intro-animated", "feature": "search.results.card.references", "relation": "shows", "origin": "auto", "rule": "via screenshot:search/page"}
 {"asset": "video:intro-animated", "feature": "search.results.card.score", "relation": "shows", "origin": "auto", "rule": "via screenshot:search/page"}
 {"asset": "video:intro-animated", "feature": "search.results.card.storage", "relation": "shows", "origin": "auto", "rule": "via screenshot:search/page"}
 {"asset": "video:intro-animated", "feature": "search.results.card.uncommitted", "relation": "shows", "origin": "auto", "rule": "via screenshot:search/page"}
@@ -9316,6 +9398,7 @@
 {"asset": "video:intro-footage", "feature": "search.results.card", "relation": "shows", "origin": "auto", "rule": "records or recreates src/ContextIndex.Web/Components/Pages/Browse/SearchPage.razor"}
 {"asset": "video:intro-footage", "feature": "search.results.card.also-found-in", "relation": "shows", "origin": "auto", "rule": "records or recreates src/ContextIndex.Web/Components/Pages/Browse/SearchPage.razor"}
 {"asset": "video:intro-footage", "feature": "search.results.card.approved", "relation": "shows", "origin": "auto", "rule": "records or recreates src/ContextIndex.Web/Components/Pages/Browse/SearchPage.razor"}
+{"asset": "video:intro-footage", "feature": "search.results.card.attachment", "relation": "shows", "origin": "auto", "rule": "records or recreates src/ContextIndex.Web/Components/Pages/Browse/SearchPage.razor"}
 {"asset": "video:intro-footage", "feature": "search.results.card.copy-citation", "relation": "shows", "origin": "auto", "rule": "records or recreates src/ContextIndex.Web/Components/Pages/Browse/SearchPage.razor"}
 {"asset": "video:intro-footage", "feature": "search.results.card.excerpt", "relation": "shows", "origin": "auto", "rule": "records or recreates src/ContextIndex.Web/Components/Pages/Browse/SearchPage.razor"}
 {"asset": "video:intro-footage", "feature": "search.results.card.fetch-full-document", "relation": "shows", "origin": "auto", "rule": "records or recreates src/ContextIndex.Web/Components/Pages/Browse/SearchPage.razor"}
@@ -9324,6 +9407,7 @@
 {"asset": "video:intro-footage", "feature": "search.results.card.matched-by", "relation": "shows", "origin": "auto", "rule": "records or recreates src/ContextIndex.Web/Components/Pages/Browse/SearchPage.razor"}
 {"asset": "video:intro-footage", "feature": "search.results.card.open-at-line", "relation": "shows", "origin": "auto", "rule": "records or recreates src/ContextIndex.Web/Components/Pages/Browse/SearchPage.razor"}
 {"asset": "video:intro-footage", "feature": "search.results.card.other-matches", "relation": "shows", "origin": "auto", "rule": "records or recreates src/ContextIndex.Web/Components/Pages/Browse/SearchPage.razor"}
+{"asset": "video:intro-footage", "feature": "search.results.card.references", "relation": "shows", "origin": "auto", "rule": "records or recreates src/ContextIndex.Web/Components/Pages/Browse/SearchPage.razor"}
 {"asset": "video:intro-footage", "feature": "search.results.card.score", "relation": "shows", "origin": "auto", "rule": "records or recreates src/ContextIndex.Web/Components/Pages/Browse/SearchPage.razor"}
 {"asset": "video:intro-footage", "feature": "search.results.card.source-ref", "relation": "shows", "origin": "auto", "rule": "records or recreates src/ContextIndex.Web/Components/Pages/Browse/SearchPage.razor"}
 {"asset": "video:intro-footage", "feature": "search.results.card.storage", "relation": "shows", "origin": "auto", "rule": "records or recreates src/ContextIndex.Web/Components/Pages/Browse/SearchPage.razor"}
@@ -9513,6 +9597,8 @@
 {"asset": "video:intro-narrated", "feature": "chat.load-error", "relation": "shows", "origin": "auto", "rule": "via screenshot:chat/page"}
 {"asset": "video:intro-narrated", "feature": "chat.log", "relation": "shows", "origin": "auto", "rule": "via screenshot:chat/page"}
 {"asset": "video:intro-narrated", "feature": "chat.log.answer", "relation": "shows", "origin": "auto", "rule": "via screenshot:chat/page"}
+{"asset": "video:intro-narrated", "feature": "chat.log.answer.attachments", "relation": "shows", "origin": "auto", "rule": "records or recreates src/ContextIndex.Web/Components/Shared/Chat/ChatAnswer.razor"}
+{"asset": "video:intro-narrated", "feature": "chat.log.answer.attachments.card", "relation": "shows", "origin": "auto", "rule": "records or recreates src/ContextIndex.Web/Components/Shared/Chat/ChatAnswer.razor"}
 {"asset": "video:intro-narrated", "feature": "chat.log.answer.attribution", "relation": "shows", "origin": "auto", "rule": "records or recreates src/ContextIndex.Web/Components/Shared/Chat/ChatAnswer.razor"}
 {"asset": "video:intro-narrated", "feature": "chat.log.answer.body", "relation": "shows", "origin": "auto", "rule": "records or recreates src/ContextIndex.Web/Components/Shared/Chat/ChatAnswer.razor"}
 {"asset": "video:intro-narrated", "feature": "chat.log.answer.body.citation", "relation": "shows", "origin": "auto", "rule": "via screenshot:chat/page"}
@@ -9740,6 +9826,7 @@
 {"asset": "video:intro-narrated", "feature": "search.results", "relation": "shows", "origin": "auto", "rule": "via screenshot:search/page"}
 {"asset": "video:intro-narrated", "feature": "search.results.card.also-found-in", "relation": "shows", "origin": "auto", "rule": "via screenshot:search/page"}
 {"asset": "video:intro-narrated", "feature": "search.results.card.approved", "relation": "shows", "origin": "auto", "rule": "via screenshot:search/page"}
+{"asset": "video:intro-narrated", "feature": "search.results.card.attachment", "relation": "shows", "origin": "auto", "rule": "via screenshot:search/page"}
 {"asset": "video:intro-narrated", "feature": "search.results.card.copy-citation", "relation": "shows", "origin": "auto", "rule": "via screenshot:search/page"}
 {"asset": "video:intro-narrated", "feature": "search.results.card.excerpt", "relation": "shows", "origin": "auto", "rule": "via screenshot:search/page"}
 {"asset": "video:intro-narrated", "feature": "search.results.card.fetch-full-document", "relation": "shows", "origin": "auto", "rule": "via screenshot:search/page"}
@@ -9747,6 +9834,7 @@
 {"asset": "video:intro-narrated", "feature": "search.results.card.matched-by", "relation": "shows", "origin": "auto", "rule": "via screenshot:search/page"}
 {"asset": "video:intro-narrated", "feature": "search.results.card.open-at-line", "relation": "shows", "origin": "auto", "rule": "via screenshot:search/page"}
 {"asset": "video:intro-narrated", "feature": "search.results.card.other-matches", "relation": "shows", "origin": "auto", "rule": "via screenshot:search/page"}
+{"asset": "video:intro-narrated", "feature": "search.results.card.references", "relation": "shows", "origin": "auto", "rule": "via screenshot:search/page"}
 {"asset": "video:intro-narrated", "feature": "search.results.card.score", "relation": "shows", "origin": "auto", "rule": "via screenshot:search/page"}
 {"asset": "video:intro-narrated", "feature": "search.results.card.storage", "relation": "shows", "origin": "auto", "rule": "via screenshot:search/page"}
 {"asset": "video:intro-narrated", "feature": "search.results.card.uncommitted", "relation": "shows", "origin": "auto", "rule": "via screenshot:search/page"}

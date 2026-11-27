@@ -282,4 +282,27 @@ public sealed class HtmlAnalyzerTests
         Assert.Equal(3, chunk.StartLine);
         Assert.Equal(5, chunk.EndLine);
     }
+
+    [Fact]
+    public async Task Images_and_file_links_are_attachment_references()
+    {
+        var html = Lines(
+            "<html><body>",
+            "<figure><img src=\"img/flow.png\"><figcaption>Order flow</figcaption></figure>",
+            "<p><a href=\"files/Spec.docx\">the specification</a> and <a href=\"other.html\">a page</a></p>",
+            "<img src=\"data:image/png;base64,AAAA\" alt=\"inline\">",
+            "</body></html>");
+        var analysis = await new HtmlAnalyzer().AnalyzeAsync(new AnalysisContext
+        {
+            ProjectId = "p", SourceName = "docs", SourceKind = SourceKind.Documentation, DocumentKey = "document:docs/site/index.html",
+        }, new SourceFile("site/index.html", ".html", html, SourceKind.Documentation), TestContext.Current.CancellationToken);
+
+        var image = Assert.Single(analysis.Relations, r => r.Kind == RelationKinds.Embeds);
+        Assert.Equal("attachment:docs/site/img/flow.png", image.ToKey);
+        Assert.Equal("Order flow", image.Properties!["text"]);
+        Assert.Equal(2, image.Line);
+        var file = Assert.Single(analysis.Relations, r => r.Kind == RelationKinds.LinksTo && r.ToKey.StartsWith("attachment:", StringComparison.Ordinal));
+        Assert.Equal("attachment:docs/site/files/spec.docx", file.ToKey);
+        Assert.Equal("the specification", file.Properties!["text"]);
+    }
 }

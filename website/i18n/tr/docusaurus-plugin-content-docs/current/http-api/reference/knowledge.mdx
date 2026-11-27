@@ -16,6 +16,7 @@ Bu sayfanın ve `curl` örneklerinin nasıl okunacağı: [API başvurusu](../ref
 
 | Uç nokta | Özet | Erişim |
 |---|---|---|
+| [`GET /api/v1/attachments/download`](#get-attachments-download) | Download an attachment with a download link (no other credentials). | Herkese açık |
 | [`GET /api/v1/search`](#get-search) | Bir, birkaç (project=a&project=b) veya erişilebilir tüm projelerde hibrit, anahtar kelime veya anlamsal arama. | Okuma |
 | [`GET /api/v1/documents/{id}`](#get-documents-id) | Bir belgeyi oku (satır aralığıyla sayfalama). | Okuma |
 | [`GET /api/v1/projects/{projectId}/document`](#get-projects-projectid-document) | Bir belgeyi proje ve yola göre oku. | Okuma |
@@ -32,9 +33,42 @@ Bu sayfanın ve `curl` örneklerinin nasıl okunacağı: [API başvurusu](../ref
 | [`GET /api/v1/projects`](#get-projects) | Erişilebilir projeler ve istatistikleri. | Okuma |
 | [`GET /api/v1/projects/{projectId}`](#get-projects-projectid) | Proje ayrıntıları. | Okuma |
 | [`GET /api/v1/indexing/status`](#get-indexing-status) | Dizinleme durumu ve son çalışmalar. | Okuma |
+| [`GET /api/v1/documents/{id}/attachment`](#get-documents-id-attachment) | Details of an attachment (PDF, Word, PowerPoint, Excel file or image). | Okuma |
+| [`GET /api/v1/documents/{id}/file`](#get-documents-id-file) | The original file of an attachment (download, or inline for images and PDF files). | Okuma |
+| [`POST /api/v1/documents/{id}/download-link`](#post-documents-id-download-link) | Issue a short-lived download link of an attachment. | Okuma |
 | [`GET /api/v1/projects/{projectId}/features`](#get-projects-projectid-features) | feature-map eklentisinden bir projenin özellik haritası (özellikler, yapı, altyapı); eklenti yoksa 'available' false olur. | Okuma |
 | [`GET /api/v1/projects/{projectId}/features/search`](#get-projects-projectid-features-search) | Bir projenin özelliklerinde ara (feature-map eklentisi gerekir). | Okuma |
 | [`GET /api/v1/projects/{projectId}/structure`](#get-projects-projectid-structure) | Bir projenin alt projeleri (çözümler, paketler, modüller); bağımlılıkları, giriş noktaları ve test projeleriyle birlikte, ayrıca klasör ağacı. | Okuma |
+
+## `GET /api/v1/attachments/download` {#get-attachments-download}
+
+Download an attachment with a download link (no other credentials).
+
+The token of POST /api/v1/documents/\{id\}/download-link. 403 when the token is invalid or expired or its user lost access, 404 when the file was indexed again with other content (request a new link).
+
+| | |
+|---|---|
+| Erişim | Herkese açık: kimlik bilgileri gerekmez. |
+| Kimlik doğrulama | Yok |
+| Hız sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
+
+**Parametreler**
+
+| Ad | Konum | Tür | Zorunlu | Varsayılan | Açıklama |
+|---|---|---|---|---|---|
+| `token` | sorgu | dize | hayır |  | The token of a download link (POST /api/v1/documents/\{id\}/download-link): signed, bound to its user and to the indexed version, valid for minutes. |
+
+**Yanıtlar**
+
+| Durum | Anlamı | Gövde |
+|---|---|---|
+| `200` | OK | Gövde yok |
+
+**Örnek**
+
+```bash
+curl "http://127.0.0.1:5184/api/v1/attachments/download"
+```
 
 ## `GET /api/v1/search` {#get-search}
 
@@ -676,6 +710,120 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   "http://127.0.0.1:5184/api/v1/indexing/status"
 ```
 
+## `GET /api/v1/documents/{id}/attachment` {#get-documents-id-attachment}
+
+Details of an attachment (PDF, Word, PowerPoint, Excel file or image).
+
+Format, media type, size, the pages, slides or sheets with the lines of their text in the indexed document, image dimensions, the file's metadata and the documents that show or link it (with their alt texts and link texts). 404 for other documents.
+
+| | |
+|---|---|
+| Erişim | Okuma: kimliği doğrulanmış tüm çağıranlar. Yalnızca çağıranın okuyabildiği projeler görünür; diğer projeler için `404` döndürülür. |
+| Kimlik doğrulama | `X-Api-Key` içinde API anahtarı; API anahtarı (`cix_…`) veya OAuth erişim token'ı (`contextindex.read` kapsamı) ile `Authorization: Bearer`; tarayıcı oturumu (`ContextIndex.Auth` çerezi) |
+| Hız sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
+
+**Parametreler**
+
+| Ad | Konum | Tür | Zorunlu | Varsayılan | Açıklama |
+|---|---|---|---|---|---|
+| `id` | yol | tam sayı (int64) | evet |  | Document id of an attachment: a PDF, Word, PowerPoint, Excel file or image (documentId in search results, attachment.documentId in chat sources).<br/>Aralık: 1 ile sunucu sınırı arası. |
+
+**Yanıtlar**
+
+| Durum | Anlamı | Gövde |
+|---|---|---|
+| `200` | OK | `application/json`: [`AttachmentDetails`](#schema-attachmentdetails) |
+| `400` | Hatalı İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `401` | Yetkisiz | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `403` | Yasak | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `404` | Bulunamadı | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `429` | Çok Fazla İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+
+**Örnek**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/documents/2048/attachment"
+```
+
+## `GET /api/v1/documents/{id}/file` {#get-documents-id-file}
+
+The original file of an attachment (download, or inline for images and PDF files).
+
+Streams the file from its source folder (reader of the project; session or API key). inline=true opens images and PDF files in the browser (append #page=N to open a PDF at a page); other formats are always downloaded. Downloads are audited (attachment.downloaded), inline previews are not. 404 when the file is no longer in its folder.
+
+| | |
+|---|---|
+| Erişim | Okuma: kimliği doğrulanmış tüm çağıranlar. Yalnızca çağıranın okuyabildiği projeler görünür; diğer projeler için `404` döndürülür. |
+| Kimlik doğrulama | `X-Api-Key` içinde API anahtarı; API anahtarı (`cix_…`) veya OAuth erişim token'ı (`contextindex.read` kapsamı) ile `Authorization: Bearer`; tarayıcı oturumu (`ContextIndex.Auth` çerezi) |
+| Hız sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
+
+**Parametreler**
+
+| Ad | Konum | Tür | Zorunlu | Varsayılan | Açıklama |
+|---|---|---|---|---|---|
+| `id` | yol | tam sayı (int64) | evet |  | Document id of an attachment: a PDF, Word, PowerPoint, Excel file or image (documentId in search results, attachment.documentId in chat sources).<br/>Aralık: 1 ile sunucu sınırı arası. |
+| `inline` | sorgu | mantıksal | hayır | `false` | Open images and PDF files in the browser instead of downloading them (other formats are always downloaded). Default false. |
+
+**Yanıtlar**
+
+| Durum | Anlamı | Gövde |
+|---|---|---|
+| `200` | OK | Gövde yok |
+| `400` | Hatalı İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `401` | Yetkisiz | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `403` | Yasak | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `404` | Bulunamadı | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `429` | Çok Fazla İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+
+**Örnek**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/documents/2048/file"
+```
+
+## `POST /api/v1/documents/{id}/download-link` {#post-documents-id-download-link}
+
+Issue a short-lived download link of an attachment.
+
+The link downloads the file without other credentials until expiresAt (settings: Attachments, 1-60 minutes, default 10). It is bound to the caller (who must still be able to read the project) and to the indexed version of the file. inline=true opens images and PDF files in the browser. Every link issued is audited.
+
+| | |
+|---|---|
+| Erişim | Okuma: kimliği doğrulanmış tüm çağıranlar. Yalnızca çağıranın okuyabildiği projeler görünür; diğer projeler için `404` döndürülür. |
+| Kimlik doğrulama | `X-Api-Key` içinde API anahtarı; API anahtarı (`cix_…`) veya OAuth erişim token'ı (`contextindex.read` kapsamı) ile `Authorization: Bearer`; tarayıcı oturumu (`ContextIndex.Auth` çerezi) |
+| CSRF üst bilgisi | Tarayıcı oturumuyla birlikte `X-Requested-With: ContextIndex` ([nedeni](../authentication#the-csrf-header)) |
+| Hız sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
+
+**Parametreler**
+
+| Ad | Konum | Tür | Zorunlu | Varsayılan | Açıklama |
+|---|---|---|---|---|---|
+| `id` | yol | tam sayı (int64) | evet |  | Document id of an attachment: a PDF, Word, PowerPoint, Excel file or image (documentId in search results, attachment.documentId in chat sources).<br/>Aralık: 1 ile sunucu sınırı arası. |
+| `inline` | sorgu | mantıksal | hayır | `false` | Open images and PDF files in the browser instead of downloading them (other formats are always downloaded). Default false. |
+| `X-Requested-With` | üst bilgi | dize, şu değerlerden biri: `ContextIndex` | evet | `ContextIndex` | Tarayıcı oturumunun CSRF koruması: durum değiştiren istekler tam olarak bu başlığı ve değeri göndermelidir (burada önceden doldurulmuştur). |
+
+**Yanıtlar**
+
+| Durum | Anlamı | Gövde |
+|---|---|---|
+| `200` | OK | `application/json`: [`AttachmentDownloadLink`](#schema-attachmentdownloadlink) |
+| `400` | Hatalı İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `401` | Yetkisiz | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `403` | Yasak | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `404` | Bulunamadı | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `429` | Çok Fazla İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+
+**Örnek**
+
+```bash
+curl -X POST \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  -H "X-Requested-With: ContextIndex" \
+  "http://127.0.0.1:5184/api/v1/documents/2048/download-link"
+```
+
 ## `GET /api/v1/projects/{projectId}/features` {#get-projects-projectid-features}
 
 feature-map eklentisinden bir projenin özellik haritası (özellikler, yapı, altyapı); eklenti yoksa 'available' false olur.
@@ -789,6 +937,94 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 
 Bu sayfadaki istek ve yanıtların JSON nesneleri. Özellik adları `camelCase` biçimindedir; değeri `null` olan özellikler yanıtlara dahil edilmez.
 
+### `AttachmentAnchorInfo` {#schema-attachmentanchorinfo}
+
+| Özellik | Tür | Zorunlu | Açıklama |
+|---|---|---|---|
+| `kind` | dize | evet |  |
+| `number` | tam sayı (int32) | evet |  |
+| `name` | dize, null olabilir | evet |  |
+| `label` | dize | evet |  |
+| `fragment` | dize | evet |  |
+
+### `AttachmentDetails` {#schema-attachmentdetails}
+
+| Özellik | Tür | Zorunlu | Açıklama |
+|---|---|---|---|
+| `document` | [`DocumentSummary`](#schema-documentsummary) | evet |  |
+| `attachment` | [`AttachmentInfo`](#schema-attachmentinfo) | evet |  |
+| `parts` | [`AttachmentPartInfo`](#schema-attachmentpartinfo) dizisi | hayır |  |
+| `referencedBy` | [`AttachmentReferrer`](#schema-attachmentreferrer) dizisi | hayır |  |
+| `properties` | dize anahtarlardan dize değerlerine eşleme | hayır |  |
+
+### `AttachmentDownloadLink` {#schema-attachmentdownloadlink}
+
+| Özellik | Tür | Zorunlu | Açıklama |
+|---|---|---|---|
+| `url` | dize | evet |  |
+| `absoluteUrl` | dize, null olabilir | hayır |  |
+| `expiresAt` | dize (date-time) | evet |  |
+| `fileName` | dize | evet |  |
+| `mediaType` | dize | evet |  |
+| `sizeBytes` | tam sayı (int64) | hayır |  |
+| `inline` | mantıksal | hayır |  |
+
+### `AttachmentInfo` {#schema-attachmentinfo}
+
+| Özellik | Tür | Zorunlu | Açıklama |
+|---|---|---|---|
+| `documentId` | tam sayı (int64) | evet |  |
+| `projectId` | dize | evet |  |
+| `source` | dize | evet |  |
+| `path` | dize | evet |  |
+| `fileName` | dize | evet |  |
+| `format` | dize | evet |  |
+| `type` | dize | evet |  |
+| `mediaType` | dize | evet |  |
+| `sizeBytes` | tam sayı (int64) | hayır |  |
+| `title` | dize, null olabilir | hayır |  |
+| `parts` | tam sayı (int32), null olabilir | hayır |  |
+| `partKind` | dize, null olabilir | hayır |  |
+| `width` | tam sayı (int32), null olabilir | hayır |  |
+| `height` | tam sayı (int32), null olabilir | hayır |  |
+| `anchor` | [`AttachmentAnchorInfo`](#schema-attachmentanchorinfo), null olabilir | hayır |  |
+| `previewable` | mantıksal | hayır |  |
+| `downloadUrl` | dize | hayır |  |
+| `previewUrl` | dize, null olabilir | hayır |  |
+
+### `AttachmentPartInfo` {#schema-attachmentpartinfo}
+
+| Özellik | Tür | Zorunlu | Açıklama |
+|---|---|---|---|
+| `anchor` | [`AttachmentAnchorInfo`](#schema-attachmentanchorinfo) | evet |  |
+| `title` | dize | evet |  |
+| `startLine` | tam sayı (int32) | evet |  |
+| `endLine` | tam sayı (int32) | evet |  |
+
+### `AttachmentReference` {#schema-attachmentreference}
+
+| Özellik | Tür | Zorunlu | Açıklama |
+|---|---|---|---|
+| `kind` | dize | evet |  |
+| `path` | dize | evet |  |
+| `text` | dize, null olabilir | hayır |  |
+| `title` | dize, null olabilir | hayır |  |
+| `line` | tam sayı (int32) | hayır |  |
+| `fragment` | dize, null olabilir | hayır |  |
+| `attachment` | [`AttachmentInfo`](#schema-attachmentinfo), null olabilir | hayır |  |
+
+### `AttachmentReferrer` {#schema-attachmentreferrer}
+
+| Özellik | Tür | Zorunlu | Açıklama |
+|---|---|---|---|
+| `documentId` | tam sayı (int64) | evet |  |
+| `projectId` | dize | evet |  |
+| `source` | dize | evet |  |
+| `path` | dize | evet |  |
+| `line` | tam sayı (int32) | evet |  |
+| `kind` | dize | evet |  |
+| `text` | dize, null olabilir | evet |  |
+
 ### `DiagnosticSummary` {#schema-diagnosticsummary}
 
 | Özellik | Tür | Zorunlu | Açıklama |
@@ -817,6 +1053,8 @@ Bu sayfadaki istek ve yanıtların JSON nesneleri. Özellik adları `camelCase` 
 | `nextStartLine` | tam sayı (int32), null olabilir | hayır |  |
 | `content` | dize | evet |  |
 | `outline` | [`OutlineItem`](#schema-outlineitem) dizisi, null olabilir | hayır |  |
+| `attachment` | [`AttachmentInfo`](#schema-attachmentinfo), null olabilir | hayır |  |
+| `downloadLink` | [`AttachmentDownloadLink`](#schema-attachmentdownloadlink), null olabilir | hayır |  |
 
 ### `DocumentSummary` {#schema-documentsummary}
 
@@ -1459,6 +1697,8 @@ Bir başvuru: bir varlık (anahtarla) veya bir belge (kimlik ya da yolla), iste�
 | `storage` | dize, null olabilir | hayır |  |
 | `citation` | dize, null olabilir | hayır |  |
 | `alsoFoundIn` | [`DuplicateLocation`](#schema-duplicatelocation) dizisi | hayır |  |
+| `attachment` | [`AttachmentInfo`](#schema-attachmentinfo), null olabilir | hayır |  |
+| `attachments` | [`AttachmentReference`](#schema-attachmentreference) dizisi | hayır |  |
 
 ### `SearchedProject` {#schema-searchedproject}
 

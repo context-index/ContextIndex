@@ -1,0 +1,30 @@
+@using ContextIndex.Modules.Knowledge
+@inject IStringLocalizer<SharedResource> L
+@* The images and files a passage shows or links (Markdown, HTML), each with its card when the file is indexed; references to files that are not
+   indexed (missing, their type turned off, outside the indexed folders) are listed by path. *@
+@if (References.Count > 0)
+{
+    <div class="ci-attachment-list" data-ui-id="@UiId" data-testid="attachment-references">
+        <span class="ci-help ci-m0 ci-attachment-list-title"><Icon Path="@Icons.Image" Size="13" />@L["AttachmentReferences", References.Count]</span>
+        @foreach (var reference in References)
+        {
+            if (reference.Attachment is { } attachment)
+            {
+                <AttachmentCard Attachment="attachment" Caption="@reference.Text" Compact="Compact" UiId="@(UiId + ".card")" @key="@($"{reference.Path}#{reference.Fragment}")" />
+            }
+            else
+            {
+                <span class="ci-help ci-m0 ci-mono ci-break" data-testid="attachment-not-indexed" @key="@($"{reference.Path}#{reference.Fragment}")">
+                    @reference.Path · @L["AttachmentNotIndexed"]
+                </span>
+            }
+        }
+    </div>
+}
+
+@code {
+    [Parameter, EditorRequired] public IReadOnlyList<AttachmentReference> References { get; set; } = [];
+    [Parameter] public bool Compact { get; set; }
+    /// <summary>The feature catalog id of the list (its cards are <c>&lt;id&gt;.card</c>).</summary>
+    [Parameter, EditorRequired] public string UiId { get; set; } = "";
+}

@@ -23,11 +23,18 @@ public static class PluginApiRevisions
     /// </summary>
     public const int ExtensionPoints = 3;
 
-    /// <summary>1.4 (reserved, not offered yet): repository connectors.</summary>
+    /// <summary>1.4 (reserved, not offered yet): repository connectors. A 1.5 host accepts manifests that ask for 1.4; it has no capability of its own.</summary>
     public const int RepositoryConnectors = 4;
 
+    /// <summary>
+    /// 1.5: attachments. The <c>binary-analyzer</c> capability (<see cref="IBinaryContentAnalyzer"/>: PDF, Office files, images analyzed from
+    /// their bytes) and the <c>attachment-text</c> capability (<see cref="IAttachmentTextContributor"/>: text recognition such as OCR added to
+    /// attachments). Both are registered with <see cref="IPluginRegistration.AddContentAnalyzer"/>; a host older than 1.5 refuses such plugins.
+    /// </summary>
+    public const int Attachments = 5;
+
     /// <summary>The newest revision this SDK offers.</summary>
-    public const int Current = ExtensionPoints;
+    public const int Current = Attachments;
 }
 
 /// <summary>

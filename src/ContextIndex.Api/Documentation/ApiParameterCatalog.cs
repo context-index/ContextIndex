@@ -185,6 +185,24 @@ public static partial class ApiParameterCatalog
         Flag("outline", "Include the document outline (headings with line numbers)."),
         new()
         {
+            Name = "id", In = "path", Routes = ["api/v1/documents/{id}/attachment", "api/v1/documents/{id}/file", "api/v1/documents/{id}/download-link"],
+            Description = "Document id of an attachment: a PDF, Word, PowerPoint, Excel file or image (documentId in search results, attachment.documentId in chat sources).",
+            Minimum = 1, Examples = [new("pdf", "A PDF manual from a search result", 2048)],
+        },
+        new()
+        {
+            Name = "inline", Routes = ["api/v1/documents/{id}/file", "api/v1/documents/{id}/download-link"],
+            Description = "Open images and PDF files in the browser instead of downloading them (other formats are always downloaded). Default false.",
+            Default = "false", Examples = [new("download", "Download the file", false), new("preview", "Open it in the browser", true)],
+        },
+        new()
+        {
+            Name = "token", Routes = ["api/v1/attachments/download"],
+            Description = "The token of a download link (POST /api/v1/documents/{id}/download-link): signed, bound to its user and to the indexed version, valid for minutes.",
+            MaxLength = 4096, Examples = [new("link", "The token part of a link", "CfDJ8N4k…")],
+        },
+        new()
+        {
             Name = "id", In = "path", Routes = ["api/v1/documents/{id}/json"], Description = "Document id of an indexed JSON document (documentId in search results).", Minimum = 1,
             Examples = [new("document", "A JSON document id from a search result", 1042)],
         },

@@ -260,6 +260,7 @@ public sealed class IndexingPipeline(
                           $"{run.FilesUnchanged} unchanged, {run.FilesFailed} failed" +
                           (run.FilesSkipped > 0 ? $", {run.FilesSkipped} skipped" + (state.SkippedTooLarge > 0 ? $" ({state.SkippedTooLarge} over the size limit)" : "") : "") +
                           (state.StreamedFiles > 0 ? $", {state.StreamedFiles} large file(s) streamed" : "") +
+                          (state.AttachmentsIndexed.Count > 0 ? $", {state.AttachmentsIndexed.Values.Sum()} attachment(s) indexed" : "") +
                           (state.LimitedFiles > 0 ? $", {state.LimitedFiles} indexed with a limit" : "") +
                           $"; {link.Unresolved} unresolved relations; " +
                           $"{run.ChunksEmbedded} chunks embedded" + (run.EmbeddingsPending > 0 ? $", {run.EmbeddingsPending} pending" : "") +
@@ -342,6 +343,7 @@ public sealed class IndexingPipeline(
         IndexingUsage.Scheduler(services, settings.EmbeddingScheduler != SystemSettings.DefaultEmbeddingScheduler, embedding.SchedulerFallback is not null);
         if (embedding.PoolDevices is { Count: > 0 } pool) IndexingUsage.DevicePool(services, pool);
         IndexingUsage.LargeFiles(services, state.StreamedFiles > 0, state.SkippedTooLarge > 0, state.KeywordOnlyChunks > 0);
+        IndexingUsage.Attachments(services, state.AttachmentsIndexed.Keys, state.AttachmentsSkipped.Keys);
     }
 
     /// <summary>The run's diagnostic for a device of the device pool that did not work to the end.</summary>
@@ -598,6 +600,9 @@ public sealed class IndexingPipeline(
         try
         {
             if (throttle is not null) await throttle.WaitAsync(cancellationToken);
+            // Attachments (PDF, Office, images) are analyzed from their bytes, whatever their size (they are never decoded as text).
+            if (analyzers.BinaryAnalyzerFor(descriptor) is { } binary)
+                return await ParseAttachmentAsync(context, entry, descriptor, fingerprint, existing, binary, cancellationToken);
             if (IsStreamed(entry.SizeBytes)) return await ParseLargeFileAsync(context, entry, descriptor, fingerprint, existing, cancellationToken);
             var readStarted = System.Diagnostics.Stopwatch.GetTimestamp();
             var (bytes, readError, readAttempts) = await RetryPolicy.ExecuteAsync(ct => context.Connector.ReadAsync(folder, entry, ct),
@@ -687,7 +692,108 @@ public sealed class IndexingPipeline(
 
     /// <summary>The fingerprint a file is indexed with: the analyzers' for files read whole, the streaming chunker's for large files.</summary>
     private string FingerprintFor(SourceFileDescriptor descriptor) =>
-        IsStreamed(descriptor.SizeBytes) ? LargeFiles.LargeFileIndexer.Fingerprint(descriptor.RelativePath) : analyzers.FingerprintFor(descriptor);
+        IsStreamed(descriptor.SizeBytes) && !analyzers.IsBinary(descriptor) ? LargeFiles.LargeFileIndexer.Fingerprint(descriptor.RelativePath) : analyzers.FingerprintFor(descriptor);
+
+    /// <summary>The limits an attachment of <paramref name="format"/> is analyzed with (the settings' maximum size and time limit).</summary>
+    internal static BinaryAnalysisLimits AttachmentLimits(SystemSettings settings, AttachmentFormat? format) => new()
+    {
+        MaxBytes = format is null ? FileSizeLimits.CeilingKb * 1024L : AttachmentFormats.MaxBytes(settings, format.Type),
+        Timeout = TimeSpan.FromSeconds(Math.Clamp(settings.AttachmentTimeoutSeconds, AttachmentFormats.MinTimeoutSeconds, AttachmentFormats.MaxTimeoutSeconds)),
+    };
+
+    /// <summary>
+    /// A parse worker on an attachment (PDF, Office, image; docs: "Attachments"): the type's maximum size, then the file's SHA-256 (unchanged
+    /// content is not analyzed again), then its binary analyzer under the time limit. Password-protected, malformed and oversized files are
+    /// skipped with their reason (never silently); the bytes are read from a stream (a temporary copy when the source cannot seek).
+    /// </summary>
+    private async Task<FileOutcome> ParseAttachmentAsync(FileStageContext context, SourceEntry entry, SourceFileDescriptor descriptor, string fingerprint,
+        StoredDocumentState? existing, IBinaryContentAnalyzer analyzer, CancellationToken cancellationToken)
+    {
+        var state = context.State;
+        var folder = context.Folder;
+        var settings = context.Settings;
+        var format = AttachmentFormats.ForPath(entry.RelativePath);
+        var limits = AttachmentLimits(settings, format);
+        if (format is not null && entry.SizeBytes > limits.MaxBytes)
+            return FileOutcome.Skipped(entry, existing,
+                $"Skipped: {FileSizeLimits.FormatBytes(entry.SizeBytes)} is larger than the maximum size of {format.Type} attachments " +
+                $"({AttachmentFormats.MaxMb(settings, format.Type).ToString("N0", System.Globalization.CultureInfo.InvariantCulture)} MB; Settings, Attachments).",
+                FileLimitReasons.AttachmentSize) with { AttachmentFormat = format.Id };
+        var readStarted = System.Diagnostics.Stopwatch.GetTimestamp();
+        Attachments.AttachmentSource source;
+        try
+        {
+            source = await Attachments.AttachmentSource.OpenAsync(async ct =>
+            {
+                var (stream, error, attempts) = await RetryPolicy.ExecuteAsync(c => context.Connector.OpenReadAsync(folder, entry, c), settings.MaxRetryAttempts, ct);
+                return stream ?? throw new IOException($"Could not read file after {attempts} attempt(s): {error?.Message}", error);
+            }, SpoolDirectory, cancellationToken);
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException || !cancellationToken.IsCancellationRequested)
+        {
+            return FileOutcome.Failed(entry, "read", context.Connector.Id, $"Could not read file: {ex.Message}", 1);
+        }
+        await using (source)
+        {
+            state.AddRead(System.Diagnostics.Stopwatch.GetElapsedTime(readStarted), source.Length);
+            if (existing is not null && !state.Run.FullRebuild && existing.ContentHash == source.Sha256 && existing.AnalyzerFingerprint == fingerprint)
+                return FileOutcome.Unchanged(entry, existing, revisionUpdate: true);
+            using var cpu = await IndexingCpuBudget.AcquireAsync(cancellationToken);
+            var analysisContext = new AnalysisContext
+            {
+                ProjectId = context.Project.Id,
+                SourceName = folder.Name,
+                SourceKind = folder.Kind,
+                DocumentKey = EntityKey.Document(folder.Name, entry.RelativePath),
+                FactCertainty = context.Filter.FactCertaintyFor(entry.RelativePath),
+                Services = services,
+                ChunkTargetCharacters = settings.ChunkTargetCharacters,
+                ChunkMaxCharacters = settings.ChunkMaxCharacters,
+            };
+            var file = new BinarySourceFile
+            {
+                RelativePath = entry.RelativePath, Extension = descriptor.Extension, SizeBytes = source.Length, SourceKind = folder.Kind,
+                OpenAsync = source.OpenViewAsync,
+            };
+            var parseStarted = System.Diagnostics.Stopwatch.GetTimestamp();
+            var (result, error, refused) = await analyzers.AnalyzeBinaryAsync(analyzer, analysisContext, file, limits, cancellationToken);
+            state.AddParse(System.Diagnostics.Stopwatch.GetElapsedTime(parseStarted));
+            if (result is null)
+            {
+                // A plugin that refuses (license) keeps what is indexed; any other failure (timeout, crash) skips the file with its reason.
+                if (refused && existing is not null)
+                    return FileOutcome.Refused(entry, [new AnalysisDiagnostic(DiagnosticSeverity.Warning, error ?? "The analyzer refused the work.", null, analyzer.Id)]);
+                return FileOutcome.Skipped(entry, existing, $"Skipped: the attachment could not be read ({error ?? "analyzer failed"}).", FileLimitReasons.Unreadable)
+                    with { AttachmentFormat = format?.Id };
+            }
+            if (result.Skipped)
+                return FileOutcome.Skipped(entry, existing, "Skipped: " + result.SkipMessage, result.SkipReason) with { AttachmentFormat = format?.Id };
+            // Text recognition and other contributors (plugins, IAttachmentTextContributor) add text after the attachment's own analysis.
+            if (analyzers.TextContributorsFor(descriptor) is { Count: > 0 } contributors)
+            {
+                var contributions = new List<AttachmentTextContribution>();
+                foreach (var contributor in contributors)
+                {
+                    var (contribution, failure) = await analyzers.ContributeTextAsync(contributor, analysisContext, file, result, limits, cancellationToken);
+                    if (contribution is not null) contributions.Add(contribution);
+                    else result.Analysis.Diagnostics.Add(new AnalysisDiagnostic(DiagnosticSeverity.Warning, failure ?? "The text contributor failed.", null, contributor.Id));
+                }
+                using (BackgroundPriority.Enter())
+                    result = Attachments.AttachmentTextMerge.Append(result, contributions, EntityKey.Attachment(folder.Name, entry.RelativePath), limits.MaxTextCharacters,
+                        settings.ChunkTargetCharacters, settings.ChunkMaxCharacters);
+            }
+            var analysis = result.Analysis;
+            var diagnostics = analysis.Diagnostics.Where(d => d.Severity >= DiagnosticSeverity.Warning || d.Reason is not null).Take(20).ToList();
+            DocumentWrite write;
+            using (BackgroundPriority.Enter())
+                write = DocumentBuilder.Build(context.Project.Id, folder, entry, context.Revision, result.Text, source.Sha256, analysis, fingerprint, existing?.Id,
+                    settings.ChunkTargetCharacters, settings.ChunkMaxCharacters, settings.EmbeddingMaxChunksPerFile);
+            return FileOutcome.Analyzed(entry, existing, write, descriptor, null, true, diagnostics) with
+            {
+                Notes = EmbeddingLimitNote(write.Chunks.Count, settings.EmbeddingMaxChunksPerFile), AttachmentFormat = format?.Id,
+            };
+        }
+    }
 
     private static FileOutcome SkippedByContent(SourceEntry entry, StoredDocumentState? existing, DecodeOutcome outcome) => outcome == DecodeOutcome.Binary
         ? FileOutcome.Skipped(entry, existing, "Skipped binary file.", FileLimitReasons.Binary)
@@ -817,6 +923,8 @@ public sealed class IndexingPipeline(
                         break;
                     case FileOutcomeKind.Skipped:
                         Run.FilesSkipped++;
+                        if (outcome.AttachmentFormat is not null && outcome.Reason is { } why)
+                            State.AttachmentsSkipped[why] = State.AttachmentsSkipped.GetValueOrDefault(why) + 1;
                         if (outcome.Existing is not null) toDelete.Add(outcome.Existing.Id);
                         State.Diagnostic(folder.Id, entry.RelativePath, "read", null, DiagnosticSeverity.Info, outcome.Message!, reason: outcome.Reason,
                             sizeBytes: entry.SizeBytes);
@@ -842,6 +950,8 @@ public sealed class IndexingPipeline(
                             break;
                         }
                         var write = outcome.Write!;
+                        if (AttachmentFormats.ForId(outcome.AttachmentFormat) is { } attachment)
+                            State.AttachmentsIndexed[attachment.Type] = State.AttachmentsIndexed.GetValueOrDefault(attachment.Type) + 1;
                         var renamed = false;
                         var previousVersion = outcome.PreviousVersion;
                         if (!outcome.PreviousComplete) changes.PreviousVersionsComplete = false;

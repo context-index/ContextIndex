@@ -22,7 +22,8 @@ public sealed class OpenApiFixture : ContextIndexWebFactory, IAsyncLifetime
 public sealed partial class OpenApiDocumentTests(OpenApiFixture fixture) : IClassFixture<OpenApiFixture>
 {
     private static readonly string[] Methods = ["get", "put", "post", "delete", "patch"];
-    private static readonly HashSet<string> Anonymous = ["GET /api/v1/health"];
+    // The download of an attachment link carries its own credential (the signed, short-lived token in the query).
+    private static readonly HashSet<string> Anonymous = ["GET /api/v1/health", "GET /api/v1/attachments/download"];
 
     private IEnumerable<(string Key, string Path, JsonElement Operation)> Operations() =>
         fixture.Document.GetProperty("paths").EnumerateObject().SelectMany(path => path.Value.EnumerateObject()
