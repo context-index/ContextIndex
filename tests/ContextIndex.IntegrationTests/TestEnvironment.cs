@@ -39,7 +39,8 @@ public sealed class TestEnvironment : IAsyncDisposable
     }
 
     public string Root { get; }
-    public ServiceProvider Services { get; }
+    /// <summary>The composed services (released on disposal, so a test class that outlives its test does not keep them).</summary>
+    public ServiceProvider Services { get; private set; }
     public TestDatabase Database { get; }
     public string DataDirectory => Path.Combine(Root, "data");
     public static AccessScope Admin => AccessScope.LocalAdministrator("test");
@@ -80,6 +81,7 @@ public sealed class TestEnvironment : IAsyncDisposable
         if (fakeEmbeddings) services.AddSingleton<IEmbeddingProviderFactory, HashEmbeddingProviderFactory>();
         configureServices?.Invoke(services);
         var provider = services.BuildServiceProvider(new ServiceProviderOptions { ValidateScopes = true });
+        Hosting.HostTracker.Track(provider);
         await provider.GetRequiredService<DatabaseInitializer>().InitializeAsync(CancellationToken.None);
         if (fakeEmbeddings)
         {
@@ -143,7 +145,8 @@ public sealed class TestEnvironment : IAsyncDisposable
 
     public async ValueTask DisposeAsync()
     {
-        await Services.DisposeAsync();
+        if (Services is { } services) await services.DisposeAsync();
+        Services = null!;
         Microsoft.Data.Sqlite.SqliteConnection.ClearAllPools();
         if (postgresDatabase is not null && PostgreSql.PostgresTestDatabase.ServerConnectionString is { } server)
             await PostgreSql.PostgresTestServer.DropDatabaseAsync(server, postgresDatabase);

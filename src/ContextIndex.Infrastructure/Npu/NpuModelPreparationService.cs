@@ -62,7 +62,7 @@ public sealed record NpuPreparationRemoval(bool Removed);
 /// for every model whether it may use the NPU (<see cref="Evaluate"/>, the <see cref="NpuSupport"/> evaluator) and with which shapes
 /// (<see cref="SessionPlan"/>). Switching the NPU on or off is the resource-limit settings' (<c>settings.updated</c>).
 /// </summary>
-public sealed class NpuModelPreparationService
+public sealed class NpuModelPreparationService : IDisposable
 {
     /// <summary>Share of the kernel time that must run on the NPU for a model to count as running there.</summary>
     public const double MinNpuShare = 0.5;
@@ -80,6 +80,7 @@ public sealed class NpuModelPreparationService
     private readonly ILogger logger;
     private readonly TimeProvider clock;
     private long version;
+    private readonly Action<ResourceLimitPolicy> onLimitsChanged;
 
     public NpuModelPreparationService(NpuExecutionProviders providers, NpuModelStore store, INpuPreparationRunner runner, IDataPaths paths, ContextIndexOptions options,
         IServiceScopeFactory? scopes = null, FeatureUsageCounters? usage = null, ILogger<NpuModelPreparationService>? logger = null, TimeProvider? clock = null)
@@ -94,8 +95,12 @@ public sealed class NpuModelPreparationService
         this.logger = (ILogger?)logger ?? NullLogger.Instance;
         this.clock = clock ?? TimeProvider.System;
         // Switching the NPU on or off (general or per model) plans the loaded models again.
-        ResourceLimits.Changed += _ => Interlocked.Increment(ref version);
+        onLimitsChanged = _ => Interlocked.Increment(ref version);
+        ResourceLimits.Changed += onLimitsChanged;
     }
+
+    /// <summary>Unsubscribes from the process-wide resource-limit changes (the event would otherwise keep a disposed host's instance and its services).</summary>
+    public void Dispose() => ResourceLimits.Changed -= onLimitsChanged;
 
     /// <summary>The instance of this process (set by the host): the embedding provider and the NPU evaluator use it.</summary>
     public static NpuModelPreparationService? Shared { get; set; }

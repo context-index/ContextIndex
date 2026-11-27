@@ -46,6 +46,13 @@ public sealed class KnowledgeTools(IServiceProvider services)
         Converters = { new JsonStringEnumConverter(JsonNamingPolicy.CamelCase) },
     };
 
+    /// <summary>
+    /// A copy of <see cref="Json"/> for one MCP server registration. The tool function factory caches its tool descriptions per options
+    /// instance for as long as the options live, and the cached entries hold the registering host's services: with the shared static
+    /// options every host ever started in the process (the integration tests start hundreds) stayed reachable.
+    /// </summary>
+    public static JsonSerializerOptions NewToolSerializerOptions() => new(Json);
+
     [McpServerTool(Name = "search_knowledge", ReadOnly = true, Destructive = false, Idempotent = true, OpenWorld = false)]
     [Description("Search indexed documentation and source code (hybrid keyword + semantic by default) in one, several or all accessible projects, even when they use different databases. Every result names its originating project (projectId, projectName), source, path, exact line numbers and a citation; failedProjects lists projects whose database could not be searched (partial result). Use get_document for full text. Queries may be in any language supported by the embedding model (e.g. English, German, French, Italian).")]
     public Task<SearchResponse> SearchKnowledge(

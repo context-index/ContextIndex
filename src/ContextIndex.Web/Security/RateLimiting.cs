@@ -86,6 +86,38 @@ public static class RateLimiting
     public static bool IsAnonymousPolicyEndpoint(HttpContext context) =>
         context.GetEndpoint()?.Metadata.GetMetadata<EnableRateLimitingAttribute>()?.PolicyName is AuthPolicy or OAuthPolicy;
 
+    /// <summary>
+    /// <see cref="RateLimiterApplicationBuilderExtensions.UseRateLimiter(IApplicationBuilder)"/> whose limiters are disposed when the
+    /// application has stopped. The ASP.NET Core middleware creates a partitioned limiter for the endpoint policies and never disposes it:
+    /// its replenishment timer keeps running and holds the middleware, the rest of the request pipeline behind it and so the whole stopped
+    /// host (each test host of the integration tests stayed in memory). The limiters of the middleware (its fields of the partitioned
+    /// limiter type; the global limiter is not configured) are disposed after the server stopped, when no request runs any more.
+    /// </summary>
+    public static IApplicationBuilder UseContextIndexRateLimiter(this IApplicationBuilder app)
+    {
+        var lifetime = app.ApplicationServices.GetService<IHostApplicationLifetime>();
+        return app.Use(next =>
+        {
+            var branch = app.New();
+            branch.UseRateLimiter();
+            branch.Run(next);
+            var pipeline = branch.Build();
+            if (lifetime is not null && pipeline.Target is { } middleware)
+                lifetime.ApplicationStopped.Register(static state => DisposeLimiters(state!), middleware);
+            return pipeline;
+        });
+    }
+
+    private static void DisposeLimiters(object middleware)
+    {
+        foreach (var field in middleware.GetType().GetFields(System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Public))
+        {
+            if (!typeof(PartitionedRateLimiter<HttpContext>).IsAssignableFrom(field.FieldType)) continue;
+            try { (field.GetValue(middleware) as IDisposable)?.Dispose(); }
+            catch (Exception ex) when (ex is ObjectDisposedException or InvalidOperationException) { }
+        }
+    }
+
     /// <summary>429 with <c>Retry-After</c>; API, MCP and OAuth callers get an RFC 7807 problem response (UI pages render the error page).</summary>
     private static async ValueTask OnRejectedAsync(OnRejectedContext context, CancellationToken cancellationToken)
     {
