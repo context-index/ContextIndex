@@ -9,6 +9,9 @@
   <data name="100_groups_0fc98f2d" xml:space="preserve"><value>100 groups</value></data>
   <data name="100_lines_d2a7967d" xml:space="preserve"><value>100 lines</value></data>
   <data name="100_nodes_46439499" xml:space="preserve"><value>100 nodes</value></data>
+  <data name="1_KB_to_4_cb7fc210" xml:space="preserve"><value>1 KB to 4 GB (4194304 KB). A folder without its own limit uses the project's, a project without one the server default (Administration &gt; Settings, 256 MB unless changed). Larger files are skipped and reported in the run's diagnostics; the change queues a run that indexes the files the old limit skipped. Limits above 50 MB are allowed: indexing time, disk space and embedding cost grow with the size.</value></data>
+  <data name="20000_characters_39c0536e" xml:space="preserve"><value>20000 characters</value></data>
+  <data name="2000_characters_caeb5bd2" xml:space="preserve"><value>2000 characters</value></data>
   <data name="200_events_51dfc7d5" xml:space="preserve"><value>200 events</value></data>
   <data name="25_entities_4a831f31" xml:space="preserve"><value>25 entities</value></data>
   <data name="2xx_4xx_5xx_17c95e1b" xml:space="preserve"><value>2xx, 4xx, 5xx</value></data>
@@ -16,6 +19,7 @@
   <data name="400_lines_43d24436" xml:space="preserve"><value>400 lines</value></data>
   <data name="4_bit_K_quant_7d9e5178" xml:space="preserve"><value>4-bit K-quant</value></data>
   <data name="500_documents_30c19d2d" xml:space="preserve"><value>500 documents</value></data>
+  <data name="50_children_3f8940aa" xml:space="preserve"><value>50 children</value></data>
   <data name="50_runs_bb4f911b" xml:space="preserve"><value>50 runs</value></data>
   <data name="8_bit_928f7dab" xml:space="preserve"><value>8-bit</value></data>
   <data name="API_key_16f0ee47" xml:space="preserve"><value>API key</value></data>
@@ -50,6 +54,7 @@
   <data name="A_self_contained_HTML_1c9933eb" xml:space="preserve"><value>A self-contained HTML report</value></data>
   <data name="A_source_file_d3f16fa7" xml:space="preserve"><value>A source file</value></data>
   <data name="A_table_c4d52f91" xml:space="preserve"><value>A table</value></data>
+  <data name="A_top_level_member_c08fe7b7" xml:space="preserve"><value>A top-level member</value></data>
   <data name="A_typed_settings_field_863bf770" xml:space="preserve"><value>A typed settings field a strategy contributes to the model's runtime settings; the host renders and validates it.</value></data>
   <data name="Accept_SQLite_after_a_2554f12c" xml:space="preserve"><value>Accept SQLite after a 409 storage-unavailable answer for PostgreSQL (audited).</value></data>
   <data name="Accept_the_model_s_05accf6f" xml:space="preserve"><value>Accept the model's license terms (required for models with license terms; audited).</value></data>
@@ -133,6 +138,7 @@
   <data name="Change_a_system_webhook_6383a8b7" xml:space="preserve"><value>Change a system webhook (url null keeps the URL; secrets: null keeps, "" removes).</value></data>
   <data name="Change_the_embedding_model_7e53ba0d" xml:space="preserve"><value>Change the embedding model of selected or all projects (audited; queues re-embedding runs).</value></data>
   <data name="Channel_settings_secrets_only_b19f0f0d" xml:space="preserve"><value>Channel settings (secrets only as hasSmtpPassword/hasTelegramToken), the event type matrix, system webhooks and queue counts.</value></data>
+  <data name="Characters_of_the_value_123e400a" xml:space="preserve"><value>Characters of the value's JSON text to return at most (default 20000, at most 200000); longer values are truncated.</value></data>
   <data name="Chat_460b3a7d" xml:space="preserve"><value>Chat</value></data>
   <data name="Chat_administration_085d91ec" xml:space="preserve"><value>Chat administration</value></data>
   <data name="Chat_analytics_of_all_b292125b" xml:space="preserve"><value>Chat analytics of all users: totals, per user, per model and per day (no question or answer text).</value></data>
@@ -171,7 +177,19 @@
   <data name="Created_d70b9e24" xml:space="preserve"><value>Created</value></data>
   <data name="Cross_project_map_projects_5e19479a" xml:space="preserve"><value>Cross-project map: projects, their databases, project links and resolved cross-project relations.</value></data>
   <data name="Current_host_process_container_2709ff07" xml:space="preserve"><value>Current host, process, container, GPU, disk, network and sensor resources.</value></data>
+  <data name="Document_id_of_an_26351ce0" xml:space="preserve"><value>Document id of an indexed JSON document (documentId in search results).</value></data>
   <data name="Every_GPU_and_NPU_65e6a1f9" xml:space="preserve"><value>Every GPU and NPU of the host, of any vendor (kind, vendor, driver, utilization per engine, memory, temperature, power), with each device's average utilization over the window (1-900 s, default 60).</value></data>
+  <data name="Files_a_run_skipped_61be68eb" xml:space="preserve"><value>Files a run skipped or indexed with a limit, by reason, with the maximum file size of each folder and the limit that would include a skipped file.</value></data>
+  <data name="Files_the_project_s_0f04d49b" xml:space="preserve"><value>Files the project's latest finished run skipped or indexed with a limit (size, binary, generated, encoding, analyzer, embedding) and the maximum file size of each folder.</value></data>
+  <data name="JSON_Pointer_RFC_6901_1d4f2841" xml:space="preserve"><value>JSON Pointer (RFC 6901) of the value: /cases/12/result; ~1 is a slash and ~0 a tilde in a key. Empty for the whole document.</value></data>
+  <data name="Maximum_size_of_a_9aad8d7d" xml:space="preserve"><value>Maximum size of a file this folder indexes, in KB (1 KB to 4 GB); 0 (the default): the project's limit, else the server default.
+Larger files are skipped and reported (never silently); binary files are excluded by their content, not by their size.</value></data>
+  <data name="No_children_b981c215" xml:space="preserve"><value>No children</value></data>
+  <data name="Path_of_an_indexed_c76fd8bc" xml:space="preserve"><value>Path of an indexed JSON document: source/relative/path or relative/path within the project.</value></data>
+  <data name="Pointers_of_the_value_da54ba15" xml:space="preserve"><value>Pointers of the value's first members or elements to list (default 50, at most 500).</value></data>
+  <data name="Raise_the_limit_of_583d64e5" xml:space="preserve"><value>Raise the limit of the docs folder to 512 MB</value></data>
+  <data name="Read_one_value_of_7b20b061" xml:space="preserve"><value>Read one value of an indexed JSON document by JSON Pointer (read-only).</value></data>
+  <data name="Read_one_value_of_8813b5a7" xml:space="preserve"><value>Read one value of an indexed JSON document by project, path and JSON Pointer (read-only).</value></data>
   <data name="Seconds_of_in_memory_567ce5d7" xml:space="preserve"><value>Seconds of in-memory samples each device's average utilization covers (1-900).</value></data>
   <data name="Data_access_0ea0a945" xml:space="preserve"><value>Data access</value></data>
   <data name="Database_change_420dc166" xml:space="preserve"><value>Database change</value></data>
@@ -600,6 +618,8 @@ server and answered with a generic **500**.</value></data>
   <data name="Run_every_reference_query_b8f7819d" xml:space="preserve"><value>Run every reference query against the live index (top 10) and store rank and latency.</value></data>
   <data name="Running_paused_resumable_failed_d2e4a3e3" xml:space="preserve"><value>Running, paused (resumable), failed and completed downloads.</value></data>
   <data name="SHA_256_hex_of_8b4d4817" xml:space="preserve"><value>SHA-256 (hex) of the plugin's main assembly.</value></data>
+  <data name="Set_the_maximum_file_9aa69518" xml:space="preserve"><value>Set the maximum file size of a source folder (folderId or folder name) or of the project (neither), in KB; null inherits.</value></data>
+  <data name="Set_the_project_s_8d084b51" xml:space="preserve"><value>Set the project's limit to 1 GB</value></data>
   <data name="Source_code_of_every_4f57fb62" xml:space="preserve"><value>Source code of every language except SQL</value></data>
   <data name="SQL_scripts_and_schemas_86580ce8" xml:space="preserve"><value>SQL scripts and schemas</value></data>
   <data name="SQLite_file_6531212d" xml:space="preserve"><value>SQLite file</value></data>
@@ -676,6 +696,7 @@ server and answered with a generic **500**.</value></data>
   <data name="The_conversation_s_memory_5393f02f" xml:space="preserve"><value>The conversation's memory notes (Markdown) and whether they are given to the model.</value></data>
   <data name="The_database_provider_of_04fded50" xml:space="preserve"><value>The database provider of new projects.</value></data>
   <data name="The_default_profile_9e222eff" xml:space="preserve"><value>The default profile</value></data>
+  <data name="The_docs_folder_uses_4f1525fe" xml:space="preserve"><value>The docs folder uses the project's limit again</value></data>
   <data name="The_last_30_days_150742e9" xml:space="preserve"><value>The last 30 days</value></data>
   <data name="The_last_50_events_9b73f198" xml:space="preserve"><value>The last 50 events</value></data>
   <data name="The_last_7_days_57160a32" xml:space="preserve"><value>The last 7 days</value></data>
@@ -686,9 +707,12 @@ server and answered with a generic **500**.</value></data>
   <data name="The_next_page_of_9086ba11" xml:space="preserve"><value>The next page of 100</value></data>
   <data name="The_password_is_encrypted_0a0d9506" xml:space="preserve"><value>The password is encrypted with ASP.NET Core Data Protection. A separate runtime role (without CREATEDB) is optional and recommended. The values are tested before they are saved: when the provisioning role signs in but cannot create databases (no CREATEDB or superuser) nothing is saved and the response is 409 with code create-database-privilege-missing, the role and the fix (ALTER ROLE ... CREATEDB;). An unreachable server is saved with its failed test.</value></data>
   <data name="The_project_s_name_c662b5af" xml:space="preserve"><value>The project's name, typed again to confirm the permanent removal.</value></data>
+  <data name="The_request_body_is_362aaa0b" xml:space="preserve"><value>The request body is the package file (ZIP). It is validated completely (paths, file types, sizes, manifest, host compatibility, publisher signature, package policy) before it is moved into &lt;plugins&gt;/&lt;plugin id&gt;/. An update keeps the running version active until the new version is approved; approving swaps it without a restart. Rejections return 400 and are audited. While no plugins are published (ContextIndex:Plugins:PackageInstallAvailable is off, the default) the endpoint returns 409 with the problem code plugin-install-unavailable and, when known, the release page (releasesUrl) where new plugins are announced.</value></data>
+  <data name="The_result_of_the_89dd5fd3" xml:space="preserve"><value>The result of the 13th case</value></data>
   <data name="The_same_report_as_346e883d" xml:space="preserve"><value>The same report as PDF</value></data>
   <data name="The_samples_kept_in_f78290a5" xml:space="preserve"><value>The samples kept in memory (default the last 5 minutes, at most 15; one per sampling interval, oldest first).</value></data>
   <data name="The_shared_tables_of_825ea36d" xml:space="preserve"><value>The shared tables of the management database (compatibility mode; must be allowed).</value></data>
+  <data name="The_value_at_the_cbc9bbaf" xml:space="preserve"><value>The value at the pointer (for example /cases/12/result; empty for the whole document) exactly as indexed, with its type, line range, size, value hash and the pointers of its first members or elements, read from the index as a stream: large JSON files are never loaded at once. Found is false with an error when the pointer does not exist.</value></data>
   <data name="Three_levels_8acf2152" xml:space="preserve"><value>Three levels</value></data>
   <data name="Three_web_instances_and_05ee5ac8" xml:space="preserve"><value>Three web instances and two CLI jobs</value></data>
   <data name="Time_window_ending_now_064b1ee5" xml:space="preserve"><value>Time window ending now (or pass from and to instead).</value></data>
