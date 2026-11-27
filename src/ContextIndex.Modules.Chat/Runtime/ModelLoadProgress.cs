@@ -176,7 +176,10 @@ public sealed class ModelLoadTracker : IModelLoadProgress
 
     public CancellationToken CancellationToken { get; }
 
-    /// <summary>Updates published so far (for tests: the throttling).</summary>
+    /// <summary>
+    /// Updates published so far (for tests: the throttling). Counted when an update is handed to the thread pool, not when the listener runs,
+    /// so it is exact as soon as the reporting call returns, however busy the thread pool is.
+    /// </summary>
     public int Published => Volatile.Read(ref published);
 
     /// <summary>Native progress reports received (all phases).</summary>
@@ -352,9 +355,9 @@ public sealed class ModelLoadTracker : IModelLoadProgress
     private void Publish()
     {
         if (changed is null) return;
+        Interlocked.Increment(ref published);
         ThreadPool.UnsafeQueueUserWorkItem(static tracker =>
         {
-            Interlocked.Increment(ref tracker.published);
             try { tracker.changed!(); }
             catch (Exception ex) when (ex is not OutOfMemoryException) { }
         }, this, preferLocal: false);
