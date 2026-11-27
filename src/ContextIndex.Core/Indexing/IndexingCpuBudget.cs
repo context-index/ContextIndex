@@ -11,7 +11,9 @@ namespace ContextIndex.Core.Indexing;
 /// processors</c>, at least one. CPU-heavy indexing work holds a <see cref="Permit"/> while it computes: embedding workers
 /// per text, parallel loops (<see cref="ParallelFor"/>) per item, an indexing run per changed file. Permits are never
 /// nested (a holder never waits for a second permit), so a budget of one thread cannot deadlock. Parallel loops run on
-/// dedicated below-normal-priority threads, never on the thread pool that serves requests and Blazor circuits. Configured by
+/// dedicated below-normal-priority threads, never on the thread pool that serves requests and Blazor circuits, and no thread-pool thread
+/// waits synchronously for a permit or a parallel loop (<see cref="AcquireAsync"/>, <see cref="ParallelForAsync"/>,
+/// <see cref="RunDedicatedAsync{T}"/>): on two processors the budget is one thread and the pool starts with two. Configured by
 /// the runtime setting <c>IndexingMaxCpuPercent</c> (Administration → Settings).
 /// </remarks>
 public static class IndexingCpuBudget
@@ -142,22 +144,107 @@ public static class IndexingCpuBudget
     }
 
     /// <summary>
-    /// Blocks the calling thread until an indexing thread slot is free. Only for dedicated worker threads (never thread-pool
-    /// threads that serve requests). Dispose the permit when the unit of work is done.
+    /// Blocks the calling thread until an indexing thread slot is free. Only for dedicated worker threads (<see cref="ParallelFor"/>,
+    /// <see cref="RunDedicatedAsync{T}"/>), never for thread-pool threads: a slot is handed to the oldest waiter, often an asynchronous
+    /// one that needs a pool thread to run and to release it again, so pool threads blocked here can starve the slot they wait for (two
+    /// processors: one slot, two pool threads). Dispose the permit when the unit of work is done.
     /// </summary>
     public static Permit Acquire(CancellationToken cancellationToken) => AcquireAsync(cancellationToken).AsTask().GetAwaiter().GetResult();
+
+    /// <summary>Asynchronous waiters for a slot (diagnostics, tests).</summary>
+    public static int Waiting
+    {
+        get { lock (Gate) return Waiters.Count; }
+    }
 
     /// <summary>
     /// Runs <paramref name="body"/> for 0..count-1 on dedicated below-normal-priority threads (at most <see cref="MaxThreads"/>),
     /// each item under a permit, so the parallel indexing work of all runs together stays within the budget. The calling
     /// thread only waits and holds no permit. Cancellation stops handing out items; the first failure is rethrown as itself.
     /// </summary>
+    /// <remarks>
+    /// For callers on dedicated threads (an analysis started with <see cref="RunDedicatedAsync{T}"/>, an embedding call). Asynchronous code
+    /// uses <see cref="ParallelForAsync"/>, which waits without a thread. A thread-pool caller waits on a task, so the pool adds a thread
+    /// meanwhile instead of starving.
+    /// </remarks>
     public static void ParallelFor(int count, Action<int> body, CancellationToken cancellationToken, string name = "ContextIndex indexing worker", int maxWorkers = int.MaxValue)
     {
         if (count <= 0) return;
-        var next = -1;
-        Exception? failure = null;
-        void Work()
+        var loop = new ParallelLoop(count, body, cancellationToken);
+        loop.Start(name, maxWorkers).GetAwaiter().GetResult();
+        loop.ThrowIfFailed();
+    }
+
+    /// <summary>
+    /// <see cref="ParallelFor"/> for asynchronous callers: the same dedicated workers and permits, but the caller awaits them and blocks no
+    /// thread (a thread-pool thread blocked for the length of a parallel loop is one fewer for web requests, MCP calls and the asynchronous
+    /// permit holders the loop waits for).
+    /// </summary>
+    public static async Task ParallelForAsync(int count, Action<int> body, CancellationToken cancellationToken, string name = "ContextIndex indexing worker",
+        int maxWorkers = int.MaxValue)
+    {
+        if (count <= 0) return;
+        var loop = new ParallelLoop(count, body, cancellationToken);
+        await loop.Start(name, maxWorkers).ConfigureAwait(false);
+        loop.ThrowIfFailed();
+    }
+
+    /// <summary>
+    /// Runs synchronous indexing work (a corpus analysis, an embedding call) on a dedicated background thread at below-normal priority and
+    /// completes the task when it returns: the work may wait for permits (<see cref="Acquire"/>) and for its parallel loops without holding
+    /// a thread-pool thread. The work itself holds no permit (its parallel loops and per-text steps take them). Cancellation before the start
+    /// cancels the task; an <see cref="OperationCanceledException"/> after cancellation cancels it, any other failure is rethrown as itself.
+    /// </summary>
+    public static Task<T> RunDedicatedAsync<T>(Func<T> work, string name, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(work);
+        if (cancellationToken.IsCancellationRequested) return Task.FromCanceled<T>(cancellationToken);
+        var done = new TaskCompletionSource<T>(TaskCreationOptions.RunContinuationsAsynchronously);
+        var thread = new Thread(() =>
+        {
+            try
+            {
+                done.TrySetResult(work());
+            }
+            catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+            {
+                done.TrySetCanceled(cancellationToken);
+            }
+            catch (Exception ex)
+            {
+                done.TrySetException(ex);
+            }
+        })
+        {
+            IsBackground = true, Name = name,
+        };
+        TrySetBelowNormal(thread);
+        thread.Start();
+        return done.Task;
+    }
+
+    /// <summary>The workers of one parallel loop; the task completes when the last worker has stopped.</summary>
+    private sealed class ParallelLoop(int count, Action<int> body, CancellationToken cancellationToken)
+    {
+        private readonly TaskCompletionSource done = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        private int next = -1;
+        private int running;
+        private Exception? failure;
+
+        public Task Start(string name, int maxWorkers)
+        {
+            var workers = Math.Clamp(Math.Min(count, MaxThreads), 1, Math.Max(1, maxWorkers));
+            running = workers;
+            for (var i = 0; i < workers; i++)
+            {
+                var thread = new Thread(Work) { IsBackground = true, Name = name };
+                TrySetBelowNormal(thread);
+                thread.Start();
+            }
+            return done.Task;
+        }
+
+        private void Work()
         {
             try
             {
@@ -171,20 +258,18 @@ public static class IndexingCpuBudget
             {
                 Interlocked.CompareExchange(ref failure, ex, null);
             }
+            finally
+            {
+                if (Interlocked.Decrement(ref running) == 0) done.TrySetResult();
+            }
         }
 
-        var workers = Math.Clamp(Math.Min(count, MaxThreads), 1, Math.Max(1, maxWorkers));
-        var threads = new Thread[workers];
-        for (var i = 0; i < workers; i++)
+        public void ThrowIfFailed()
         {
-            threads[i] = new Thread(Work) { IsBackground = true, Name = name };
-            TrySetBelowNormal(threads[i]);
-            threads[i].Start();
+            if (failure is OperationCanceledException) cancellationToken.ThrowIfCancellationRequested();
+            if (failure is not null) System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(failure).Throw();
+            cancellationToken.ThrowIfCancellationRequested();
         }
-        foreach (var thread in threads) thread.Join();
-        if (failure is OperationCanceledException) cancellationToken.ThrowIfCancellationRequested();
-        if (failure is not null) System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(failure).Throw();
-        cancellationToken.ThrowIfCancellationRequested();
     }
 
     /// <summary>

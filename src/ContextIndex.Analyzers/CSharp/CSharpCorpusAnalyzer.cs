@@ -72,14 +72,19 @@ public sealed class CSharpCorpusAnalyzer : IIncrementalCorpusAnalyzer
     public Task<IReadOnlyDictionary<string, DocumentAnalysis>> AnalyzeAsync(CorpusContext context, IReadOnlyList<SourceFile> files, CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
-        return Task.Run(() => Analyze(context, files, null, cancellationToken).Results, cancellationToken);
+        // A dedicated background thread, not the thread pool: the analysis waits for its parallel loops (and they for the indexing CPU budget
+        // shared by every run) as long as it takes, and a pool thread blocked that long is one fewer for web requests and for the asynchronous
+        // permit holders the loops wait for (two processors: one budget thread, two pool threads to start with).
+        return ContextIndex.Core.Indexing.IndexingCpuBudget.RunDedicatedAsync(() => Analyze(context, files, null, cancellationToken).Results, AnalysisThreadName,
+            cancellationToken);
     }
 
     public Task<IncrementalCorpusResult> AnalyzeIncrementalAsync(CorpusContext context, IncrementalCorpusRequest request, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(request);
         cancellationToken.ThrowIfCancellationRequested();
-        return Task.Run(() => Analyze(context, request.Files, request, cancellationToken), cancellationToken);
+        return ContextIndex.Core.Indexing.IndexingCpuBudget.RunDedicatedAsync(() => Analyze(context, request.Files, request, cancellationToken), AnalysisThreadName,
+            cancellationToken);
     }
 
     private IncrementalCorpusResult Analyze(CorpusContext context, IReadOnlyList<SourceFile> files, IncrementalCorpusRequest? request, CancellationToken cancellationToken)
@@ -252,5 +257,7 @@ public sealed class CSharpCorpusAnalyzer : IIncrementalCorpusAnalyzer
     /// workers; dedicated below-normal-priority threads, not the thread pool). Cancellation is rethrown once.
     /// </summary>
     internal static void RunParallel(int count, CancellationToken cancellationToken, Action<int> body) =>
-        ContextIndex.Core.Indexing.IndexingCpuBudget.ParallelFor(count, body, cancellationToken, "ContextIndex C# analysis");
+        ContextIndex.Core.Indexing.IndexingCpuBudget.ParallelFor(count, body, cancellationToken, AnalysisThreadName);
+
+    private const string AnalysisThreadName = "ContextIndex C# analysis";
 }
