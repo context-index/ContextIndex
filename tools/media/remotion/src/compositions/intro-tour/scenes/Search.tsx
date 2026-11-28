@@ -7,8 +7,8 @@ import {Card, ProductWindow, Ring, Stage, useTour} from '../components/Tour';
 
 // Places on the cropped search capture (public/intro-tour/shots/search-page.webp, 1900 px wide).
 const TEXT = {left: 205, right: 1070, top: 128, bottom: 202, mid: 165};
-const INPUT_BG = 'rgb(245,247,251)';
-const PAGE_BG = 'rgb(246,248,250)';
+const INPUT_BG = 'rgb(10,13,19)';
+const PAGE_BG = 'rgb(10,12,16)';
 const BUTTON = {left: 1582, top: 113, right: 1777, bottom: 215};
 const MODES = {left: 119, top: 249, right: 644, bottom: 330};
 const RESULTS = {left: 0, top: 630, right: 1900, bottom: 2260};
@@ -79,7 +79,7 @@ export const Search: React.FC<{duration: number}> = ({duration}) => {
       </ProductWindow>
       <Card shot="search-filters" at={74} x={1060} y={330} width={780} tilt={-8} out={filters} />
       <Caption
-        index={4}
+        index={2}
         kicker="Search"
         lines={['Hybrid search.', {text: 'Keywords + meaning.', accent: true}]}
         sub="Filter by project, kind or path. Every result points to its exact lines."
