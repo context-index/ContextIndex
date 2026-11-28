@@ -185,6 +185,7 @@ public sealed partial class PluginAdministrationService(
             var decisions = request.Permissions ?? [];
             if (declaredPermissions is null && decisions.Count > 0)
                 throw ValidationException.For("permissions", "The plugin declares no permissions.");
+            IReadOnlyList<PlannedDecision> permissionPlan = [];
             if (declaredPermissions is not null)
             {
                 await runtime.Grants.ReloadAsync(db, DateTimeOffset.UtcNow, cancellationToken);
@@ -192,6 +193,8 @@ public sealed partial class PluginAdministrationService(
                     .Where(i => i.State == PluginPermissionStates.Pending && decisions.All(d => d.Id != i.Id)).Select(i => i.Id).ToList();
                 if (undecided.Count > 0)
                     throw ValidationException.For("permissions", $"Grant or deny every permission the plugin asks for: {string.Join(", ", undecided.Take(10))}.");
+                // Validated before anything is stored: a wrong decision refuses the whole approval.
+                permissionPlan = await PlanDecisionsAsync(package.Manifest.Id!, declaredPermissions, decisions, cancellationToken);
             }
 
             // A new approval supersedes earlier approvals of the same file (changed assembly or dependencies) and of earlier versions
@@ -230,8 +233,7 @@ public sealed partial class PluginAdministrationService(
                     (verification.Fingerprint is null ? "" : $" ({verification.Fingerprint})")) +
                 (superseded.Count > 0 ? $"; superseded {superseded.Count} earlier approval(s)" : "") +
                 (approval.Note is null ? "" : "; note: " + approval.Note), cancellationToken);
-            if (declaredPermissions is not null && decisions.Count > 0)
-                await ApplyDecisionsAsync(scope, package.Manifest!.Id!, package.Manifest.Version, declaredPermissions, decisions, "; with the approval", cancellationToken);
+            await ApplyDecisionsAsync(scope, package.Manifest?.Id ?? package.ExpectedPluginId, package.Manifest?.Version, permissionPlan, "; with the approval", cancellationToken);
 
             // Earlier versions that are still loaded lost their approval. Analyzer plugins are replaced atomically by the new version
             // (runs in progress finish with the old one); plugins contributing services are deactivated (they stay until a restart).

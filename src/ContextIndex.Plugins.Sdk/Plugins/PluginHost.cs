@@ -56,7 +56,7 @@ public interface IPluginHost
     /// <summary>
     /// An HTTP client that only reaches the hosts, schemes and ports the manifest declares and the administrator approved (plugin API 1.6).
     /// Other requests, also redirects to other hosts, throw <see cref="PluginPermissionDeniedException"/>. Redirects are followed by the host
-    /// (at most 5, each one checked; the <c>Authorization</c> header is dropped when the host changes). Requests are audited per host
+    /// (at most 5, each one checked; the <c>Authorization</c> and <c>Cookie</c> headers are dropped when the scheme, host or port changes). Requests are audited per host
     /// (rate-limited). Dispose the client when done; the connections are shared. Hosts before plugin API 1.6 throw <see cref="NotSupportedException"/>.
     /// </summary>
     HttpClient CreateHttpClient() =>

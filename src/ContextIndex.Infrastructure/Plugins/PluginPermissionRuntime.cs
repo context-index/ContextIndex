@@ -304,11 +304,13 @@ internal sealed class PluginNetworkPolicyHandler(PluginRuntime runtime, string p
             Version = previous.Version, VersionPolicy = previous.VersionPolicy,
             Content = keepMethod ? previous.Content : null,
         };
-        var sameHost = string.Equals(previous.RequestUri!.IdnHost, target.IdnHost, StringComparison.OrdinalIgnoreCase);
+        // Same origin: scheme, host and port (another port on the same host can be another service).
+        var sameOrigin = string.Equals(previous.RequestUri!.IdnHost, target.IdnHost, StringComparison.OrdinalIgnoreCase)
+                         && previous.RequestUri.Scheme == target.Scheme && previous.RequestUri.Port == target.Port;
         foreach (var header in previous.Headers)
         {
-            // Credentials do not travel to another host.
-            if (!sameHost && (header.Key.Equals("Authorization", StringComparison.OrdinalIgnoreCase) || header.Key.Equals("Cookie", StringComparison.OrdinalIgnoreCase))) continue;
+            // Credentials do not travel to another origin.
+            if (!sameOrigin && (header.Key.Equals("Authorization", StringComparison.OrdinalIgnoreCase) || header.Key.Equals("Cookie", StringComparison.OrdinalIgnoreCase))) continue;
             next.Headers.TryAddWithoutValidation(header.Key, header.Value);
         }
         return next;
