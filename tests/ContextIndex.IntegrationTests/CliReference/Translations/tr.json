@@ -477,6 +477,7 @@
   "Only files before this day (yyyy-MM-dd).": "Yalnızca bu günden önceki dosyalar (yyyy-MM-dd).",
   "Verify the hash chain of the security log.": "Güvenlik günlüğünün özet zincirini doğrular.",
   "Telemetry export (OTLP) and log store settings with their state.": "Telemetri dışa aktarımı (OTLP) ve günlük deposu ayarları, durumlarıyla birlikte.",
+  "What the telemetry export sends: the signals that are on, every registered metric by group and what is never exported.": "Telemetri dışa aktarımının gönderdikleri: açık olan sinyaller, gruba göre kayıtlı her ölçüm ve asla dışa aktarılmayanlar.",
   "Change telemetry export or log store settings (--set name=value or --file); confirms short intervals and auto-delete.": "Telemetri dışa aktarımı veya günlük deposu ayarlarını değiştirir (--set name=value veya --file); kısa aralıklar ve otomatik silme için onay ister.",
   "Send a test signal to the saved OTLP endpoint and report the result per signal.": "Kaydedilmiş OTLP uç noktasına bir test sinyali gönderir ve sonucu sinyal başına bildirir.",
   "Store the OTLP headers (name=value pairs, e.g. an API key; value: prompt or CONTEXTINDEX_OTLP_HEADERS).": "OTLP üst bilgilerini saklar (name=value çiftleri, ör. bir API anahtarı; değer: istem veya CONTEXTINDEX_OTLP_HEADERS).",

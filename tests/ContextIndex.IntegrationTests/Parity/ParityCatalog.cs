@@ -450,6 +450,9 @@ public static class ParityCatalog
             Note: "The API now needs confirmShortInterval=true / confirmAutoDelete=true like the page's dialogs."),
         R("Logs and audit", "ObservabilityPage", "Test the OTLP connection", true, "ObservabilityAdministration.TestAsync", "POST /api/v1/admin/observability/test", "observability test",
             Admin, "observability.connection-tested", "api"),
+        R("Logs and audit", "ObservabilityPage", "What is exported: signals that are on, every registered metric by group, what is never exported", false,
+            "ExportedSignalsService.GetAsync", "GET /api/v1/admin/observability/exported-signals", "observability exported", Admin, "", "none",
+            Note: "A read (counted, not audited). No MCP tool: the observability area has none; it is administration over the HTTP API and the CLI."),
         R("Logs and audit", "AuditPage", "Audit log with filters and its export", false, "AuditLogQuery.SearchAsync / ExportAsync",
             "GET /api/v1/admin/audit, GET /api/v1/admin/audit/export", "audit query, audit export", Admin, "audit.exported", "api"),
 

@@ -16,6 +16,7 @@ Her değişiklik ve test [denetim günlüğüne](../../administration/security-a
 | [`GET /api/v1/admin/observability`](#get-admin-observability) | Telemetri dışa aktarımı ve günlük deposu ayarları ile durumları (başlık değerleri asla döndürülmez). | Yönetici |
 | [`PUT /api/v1/admin/observability`](#put-admin-observability) | Ayarları kaydet; hemen uygulanır (denetim kaydına alınır, başlık değerleri maskelenir). headers: null korur, "" kaldırır, name=value çiftleri değiştirir. | Yönetici |
 | [`POST /api/v1/admin/observability/test`](#post-admin-observability-test) | Seçilen her sinyal için verilen ayarlardaki uç noktaya bir test sinyali gönder ve başarıyı veya hatayı bildir (denetim kaydına alınır). | Yönetici |
+| [`GET /api/v1/admin/observability/exported-signals`](#get-admin-observability-exported-signals) | Telemetri dışa aktarımının gönderdikleri: ölçümlerin, izlerin, günlüklerin ve güvenlik günlüğünün durumu, gruba göre kayıtlı her ölçüm (ad, ölçer, tür, birim, dışa aktarılıp aktarılmadığı) ve asla dışa aktarılmayanlar. | Yönetici |
 
 ## `GET /api/v1/admin/observability` {#get-admin-observability}
 
@@ -218,9 +219,94 @@ curl -X POST \
   "http://127.0.0.1:5184/api/v1/admin/observability/test"
 ```
 
+## `GET /api/v1/admin/observability/exported-signals` {#get-admin-observability-exported-signals}
+
+Telemetri dışa aktarımının gönderdikleri: ölçümlerin, izlerin, günlüklerin ve güvenlik günlüğünün durumu, gruba göre kayıtlı her ölçüm (ad, ölçer, tür, birim, dışa aktarılıp aktarılmadığı) ve asla dışa aktarılmayanlar.
+
+| | |
+|---|---|
+| Erişim | Yönetici: yönetici rolü (tarayıcı oturumu veya bir yöneticinin `admin` kapsamına sahip API anahtarı). |
+| Kimlik doğrulama | `X-Api-Key` içinde API anahtarı; API anahtarı (`cix_…`) veya OAuth erişim token'ı (`contextindex.read` kapsamı) ile `Authorization: Bearer`; tarayıcı oturumu (`ContextIndex.Auth` çerezi); API anahtarları `admin` kapsamını gerektirir; OAuth erişim token'ları `403` alır |
+| Hız sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
+
+**Yanıtlar**
+
+| Durum | Anlamı | Gövde |
+|---|---|---|
+| `200` | OK | `application/json`: [`ExportedSignals`](#schema-exportedsignals) |
+| `400` | Hatalı İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `401` | Yetkisiz | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `403` | Yasak | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `404` | Bulunamadı | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `429` | Çok Fazla İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+
+**Örnek**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/admin/observability/exported-signals"
+```
+
 ## Şemalar {#schemas}
 
 Bu sayfadaki istek ve yanıtların JSON nesneleri. Özellik adları `camelCase` biçimindedir; değeri `null` olan özellikler yanıtlara dahil edilmez.
+
+### `ExportedMetric` {#schema-exportedmetric}
+
+| Özellik | Tür | Zorunlu | Açıklama |
+|---|---|---|---|
+| `name` | dize | evet |  |
+| `meter` | dize | evet |  |
+| `set` | dize | evet |  |
+| `type` | dize | evet |  |
+| `unit` | dize, null olabilir | evet |  |
+| `description` | dize, null olabilir | evet |  |
+| `exported` | mantıksal | evet |  |
+
+### `ExportedMetricGroup` {#schema-exportedmetricgroup}
+
+| Özellik | Tür | Zorunlu | Açıklama |
+|---|---|---|---|
+| `id` | dize | evet |  |
+| `name` | dize | evet |  |
+| `description` | dize | evet |  |
+| `selected` | mantıksal | evet |  |
+| `exported` | mantıksal | evet |  |
+| `sets` | [`ExportedMetricSet`](#schema-exportedmetricset) dizisi | evet |  |
+| `metrics` | [`ExportedMetric`](#schema-exportedmetric) dizisi | evet |  |
+
+### `ExportedMetricSet` {#schema-exportedmetricset}
+
+| Özellik | Tür | Zorunlu | Açıklama |
+|---|---|---|---|
+| `id` | dize | evet |  |
+| `selected` | mantıksal | evet |  |
+| `metrics` | tam sayı (int32) | evet |  |
+
+### `ExportedSignalStates` {#schema-exportedsignalstates}
+
+| Özellik | Tür | Zorunlu | Açıklama |
+|---|---|---|---|
+| `exportActive` | mantıksal | evet |  |
+| `inactiveReason` | dize, null olabilir | evet |  |
+| `metrics` | mantıksal | evet |  |
+| `traces` | mantıksal | evet |  |
+| `traceSampleRatio` | sayı (double) | evet |  |
+| `logs` | mantıksal | evet |  |
+| `logMinimumLevel` | dize | evet |  |
+| `securityLog` | dize | evet |  |
+| `userNamesInMetrics` | mantıksal | evet |  |
+
+### `ExportedSignals` {#schema-exportedsignals}
+
+| Özellik | Tür | Zorunlu | Açıklama |
+|---|---|---|---|
+| `signals` | [`ExportedSignalStates`](#schema-exportedsignalstates) | evet |  |
+| `groups` | [`ExportedMetricGroup`](#schema-exportedmetricgroup) dizisi | evet |  |
+| `neverExported` | dize dizisi | evet |  |
+| `notes` | dize dizisi | evet |  |
+| `metricCount` | tam sayı (int32) | hayır |  |
+| `exportedMetricCount` | tam sayı (int32) | hayır |  |
 
 ### `HttpValidationProblemDetails` {#schema-httpvalidationproblemdetails}
 
