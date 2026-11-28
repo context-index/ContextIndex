@@ -129,7 +129,11 @@ public static class DependencyInjection
         services.AddScoped<PluginHostVersionService>();
         if (host == ContextIndexHostKind.Web && options.Commerce.Enabled) services.AddHostedService<Cloud.CloudBackgroundService>();
         // The notification type plugin.new (ContextIndex Cloud) is listed in the settings only with the release switch on.
-        services.AddSingleton(new ContextIndex.Modules.Notifications.NotificationTypeAvailability(options.Commerce.Enabled));
+        // The notification types of plugins (extension point notification-types) are listed and delivered while their plugin is usable.
+        services.AddSingleton(sp => new ContextIndex.Modules.Notifications.NotificationTypeAvailability(options.Commerce.Enabled)
+        {
+            Plugins = sp.GetService<ContextIndex.Modules.Notifications.IPluginNotificationTypeSource>(),
+        });
         services.AddSingleton<PluginLicenseMonitor>();
         if (host == ContextIndexHostKind.Web) services.AddHostedService(sp => sp.GetRequiredService<PluginLicenseMonitor>());
         services.AddScoped<PluginPackageInstaller>();

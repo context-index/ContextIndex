@@ -1,0 +1,133 @@
+@using System.Globalization
+@using ContextIndex.Core.Plugins
+@inject IStringLocalizer<SharedResource> L
+@* One field of a plugin's settings form (ui-contributions settings sections and the top-bar settings dialog), rendered with the host's
+   controls: a choice (radio cards), a multiple choice (check boxes), a number (number input with its unit, range and step) or one line of
+   text (with its length limit). The host validates every value again on save; the hint, the unit and the error are linked to the input
+   (aria-describedby). Numbers are typed left to right in every language (dir="ltr"), texts follow their own direction (dir="auto"). *@
+@switch (Field.Kind)
+{
+    case TopBarSettingKinds.Choice:
+        <RadioCards TValue="string" Label="@Field.Label" Options="@ChoiceOptions" Value="@First" ValueChanged="v => v is null ? Task.CompletedTask : SetAsync([v])" />
+        break;
+    case TopBarSettingKinds.Number:
+        <div class="ci-field ci-plugin-setting-number">
+            <label for="@InputId" class="ci-label @(Field.Required ? "ci-label-required" : "")">@Field.Label</label>
+            <div class="ci-control @(HasError ? "ci-control-invalid" : "")">
+                <input id="@InputId" type="number" class="ci-input" dir="ltr" inputmode="decimal" min="@Invariant(Field.Min)" max="@Invariant(Field.Max)"
+                       step="@(Invariant(Field.Step) ?? "any")" required="@Field.Required" aria-invalid="@(HasError ? "true" : null)" aria-describedby="@DescribedBy"
+                       value="@First" @onchange="OnScalarChanged" data-testid="@($"{TestIdPrefix}-number")" />
+                @if (!string.IsNullOrEmpty(Field.Unit))
+                {
+                    <span id="@UnitId" class="ci-plugin-setting-unit" data-testid="@($"{TestIdPrefix}-unit")">@Field.Unit</span>
+                }
+            </div>
+            @if (RangeText is { } range)
+            {
+                <div id="@RangeId" class="ci-help" data-testid="@($"{TestIdPrefix}-range")">@range</div>
+            }
+        </div>
+        break;
+    case TopBarSettingKinds.Text:
+        <div class="ci-field ci-plugin-setting-text">
+            <label for="@InputId" class="ci-label @(Field.Required ? "ci-label-required" : "")">@Field.Label</label>
+            <div class="ci-control @(HasError ? "ci-control-invalid" : "")">
+                <input id="@InputId" type="text" class="ci-input" dir="auto" maxlength="@Field.MaxLength" required="@Field.Required" autocomplete="off"
+                       aria-invalid="@(HasError ? "true" : null)" aria-describedby="@DescribedBy" value="@First" @onchange="OnScalarChanged"
+                       data-testid="@($"{TestIdPrefix}-text")" />
+            </div>
+            @if (Field.MaxLength is { } max)
+            {
+                <div id="@RangeId" class="ci-help" data-testid="@($"{TestIdPrefix}-length")">@L["PluginSettingTextLength", max.ToString("N0", CultureInfo.CurrentCulture)]</div>
+            }
+        </div>
+        break;
+    default:
+        <fieldset class="ci-fieldset" aria-describedby="@DescribedByFieldset">
+            <legend>@Field.Label</legend>
+            @if (Field.Options.Count == 0)
+            {
+                <p class="ci-m0 ci-small ci-muted" data-testid="@($"{TestIdPrefix}-no-options")">@L["TopBarSettingsNoOptions"]</p>
+            }
+            @foreach (var option in Field.Options)
+            {
+                <Checkbox Label="@option.Label" Description="@option.Detail" Value="@(Values?.Contains(option.Value) == true)"
+                          ValueChanged="v => ToggleAsync(option.Value, v)" data-testid="@($"{TestIdPrefix}-option")" data-ui-key="@option.Value" />
+            }
+        </fieldset>
+        break;
+}
+@if (!string.IsNullOrEmpty(Field.Help))
+{
+    <p id="@HelpId" class="ci-m0 ci-xs ci-muted">@Field.Help</p>
+}
+@if (HasError)
+{
+    <p id="@ErrorId" class="ci-m0 ci-small ci-error-text" role="alert" data-testid="@($"{TestIdPrefix}-error")">@Error</p>
+}
+
+@code {
+    private readonly string id = UiIds.Next("psf");
+
+    [Parameter, EditorRequired] public TopBarSettingField Field { get; set; } = default!;
+    /// <summary>The field's current values (the draft of the form).</summary>
+    [Parameter] public IReadOnlyList<string>? Values { get; set; }
+    [Parameter] public EventCallback<IReadOnlyList<string>> ValuesChanged { get; set; }
+    /// <summary>The server's validation message of the field.</summary>
+    [Parameter] public string? Error { get; set; }
+    /// <summary>The prefix of the test ids (plugin-settings, top-bar-settings).</summary>
+    [Parameter] public string TestIdPrefix { get; set; } = "plugin-settings";
+
+    private string InputId => id + "-input";
+    private string UnitId => id + "-unit";
+    private string RangeId => id + "-range";
+    private string HelpId => id + "-help";
+    private string ErrorId => id + "-error";
+    private bool HasError => !string.IsNullOrEmpty(Error);
+    private string? First => Values?.FirstOrDefault();
+
+    private IReadOnlyList<UiOption<string>> ChoiceOptions => Field.Options.Select(o => new UiOption<string>(o.Value, o.Label, o.Detail)).ToList();
+
+    /// <summary>The unit, the range or length, the help and the error, in reading order.</summary>
+    private string? DescribedBy => Join(
+        Field.Kind == TopBarSettingKinds.Number && !string.IsNullOrEmpty(Field.Unit) ? UnitId : null,
+        (Field.Kind == TopBarSettingKinds.Number && RangeText is not null) || (Field.Kind == TopBarSettingKinds.Text && Field.MaxLength is not null) ? RangeId : null,
+        string.IsNullOrEmpty(Field.Help) ? null : HelpId,
+        HasError ? ErrorId : null);
+
+    private string? DescribedByFieldset => Join(string.IsNullOrEmpty(Field.Help) ? null : HelpId, HasError ? ErrorId : null);
+
+    private static string? Join(params string?[] ids) => ids.Any(i => i is not null) ? string.Join(' ', ids.Where(i => i is not null)) : null;
+
+    /// <summary>"From 1 to 100", "At least 0", "At most 10" in the user's number format, or null without bounds.</summary>
+    private string? RangeText => (Field.Min, Field.Max) switch
+    {
+        ({ } min, { } max) => L["PluginSettingNumberRange", Local(min), Local(max)].Value,
+        ({ } min, null) => L["PluginSettingNumberMin", Local(min)].Value,
+        (null, { } max) => L["PluginSettingNumberMax", Local(max)].Value,
+        _ => null,
+    };
+
+    private static string Local(double value) => value.ToString("#,0.##########", CultureInfo.CurrentCulture);
+
+    private static string? Invariant(double? value) => value?.ToString("R", CultureInfo.InvariantCulture);
+
+    private Task OnScalarChanged(ChangeEventArgs args)
+    {
+        var text = args.Value?.ToString() ?? "";
+        return SetAsync(text.Trim().Length == 0 ? [] : [text]);
+    }
+
+    private Task ToggleAsync(string value, bool on)
+    {
+        var values = (Values ?? []).Where(v => v != value).ToList();
+        if (on) values.Add(value);
+        return SetAsync(values);
+    }
+
+    private Task SetAsync(IReadOnlyList<string> values)
+    {
+        Values = values;
+        return ValuesChanged.InvokeAsync(values);
+    }
+}

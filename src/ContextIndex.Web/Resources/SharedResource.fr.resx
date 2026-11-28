@@ -7323,4 +7323,28 @@
   <data name="Svc_CloudPackageNotEntitled" xml:space="preserve"><value>Le compte ContextIndex Cloud lié n'a aucune licence qui permet de télécharger {0}.</value></data>
   <data name="Svc_CloudPackageQuotaExceeded" xml:space="preserve"><value>Le quota de téléchargement du compte ContextIndex Cloud lié est épuisé (il manque {0}) ; achetez du crédit de téléchargement supplémentaire dans la boutique.</value></data>
   <data name="Svc_CloudPackageVersionMismatch" xml:space="preserve"><value>ContextIndex Cloud n'a aucun paquet de {0} pour ContextIndex {1} (il propose la version {2}).</value></data>
+  <data name="PluginSettingNumberRange" xml:space="preserve"><value>De {0} à {1}</value></data>
+  <data name="PluginSettingNumberMin" xml:space="preserve"><value>Au moins {0}</value></data>
+  <data name="PluginSettingNumberMax" xml:space="preserve"><value>Au plus {0}</value></data>
+  <data name="PluginSettingTextLength" xml:space="preserve"><value>Longueur maximale : {0}</value></data>
+  <data name="PluginDownloadReady" xml:space="preserve"><value>Votre fichier est prêt.</value></data>
+  <data name="PluginDownloadDetail" xml:space="preserve"><value>{0}, le lien fonctionne jusqu'à {1}</value></data>
+  <data name="NtfGroup_plugins" xml:space="preserve"><value>Plugins</value></data>
+  <data name="NtfLockPluginUnavailable" xml:space="preserve"><value>Indisponible pour le moment</value></data>
+  <data name="NtfPluginUnavailableLicence" xml:space="preserve"><value>Indisponible : la licence de {0} ne le permet pas pour le moment. Renouvelez la licence ou démarrez un essai pour le recevoir de nouveau ; vos choix sont conservés.</value></data>
+  <data name="NtfPluginUnavailableNotSelected" xml:space="preserve"><value>Indisponible : les types de notification de {0} sont désactivés sous Administration → Plugins → Points d'extension ; vos choix sont conservés.</value></data>
+  <data name="NtfPluginUnavailableNotInstalled" xml:space="preserve"><value>Indisponible : le plugin {0} n'est pas installé, pas approuvé ou désactivé ; vos choix sont conservés.</value></data>
+  <data name="Svc_PluginSettingRequired" xml:space="preserve"><value>Une valeur est requise.</value></data>
+  <data name="Svc_PluginSettingOneValue" xml:space="preserve"><value>Saisissez une valeur au plus.</value></data>
+  <data name="Svc_PluginSettingNotANumber" xml:space="preserve"><value>Saisissez un nombre.</value></data>
+  <data name="Svc_PluginSettingMin" xml:space="preserve"><value>La valeur doit être d'au moins {0}.</value></data>
+  <data name="Svc_PluginSettingMax" xml:space="preserve"><value>La valeur doit être d'au plus {0}.</value></data>
+  <data name="Svc_PluginSettingStep" xml:space="preserve"><value>La valeur doit aller par pas de {0} (à partir de {1}).</value></data>
+  <data name="Svc_PluginSettingTooLong" xml:space="preserve"><value>Saisissez au plus {0} caractères.</value></data>
+  <data name="Svc_PluginSettingPattern" xml:space="preserve"><value>La valeur n'a pas le format attendu.</value></data>
+  <data name="Svc_PluginDownloadTooLarge" xml:space="preserve"><value>Le fichier du plugin dépasse {0} Mo ; il n'est donc pas proposé.</value></data>
+  <data name="Svc_PluginDownloadTypeRefused" xml:space="preserve"><value>Le fichier du plugin est d'un type qui n'est pas proposé au téléchargement ({0}).</value></data>
+  <data name="Svc_PluginDownloadEmpty" xml:space="preserve"><value>Le plugin a proposé un fichier sans contenu.</value></data>
+  <data name="Svc_PluginDownloadExpired" xml:space="preserve"><value>Le lien de téléchargement est invalide ou a expiré. Appuyez de nouveau sur le bouton.</value></data>
+  <data name="Svc_NtfPluginTypeUnavailable" xml:space="preserve"><value>Le type de notification '{0}' ne peut pas être activé tant que son plugin n'est pas utilisable.</value></data>
 </root>

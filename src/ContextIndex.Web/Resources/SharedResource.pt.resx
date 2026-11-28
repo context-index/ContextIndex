@@ -7323,4 +7323,28 @@
   <data name="Svc_CloudPackageNotEntitled" xml:space="preserve"><value>A conta do ContextIndex Cloud vinculada não tem nenhuma licença que permita transferir {0}.</value></data>
   <data name="Svc_CloudPackageQuotaExceeded" xml:space="preserve"><value>A quota de transferências da conta do ContextIndex Cloud vinculada está esgotada (são necessários mais {0}); compre mais crédito de transferências na loja.</value></data>
   <data name="Svc_CloudPackageVersionMismatch" xml:space="preserve"><value>O ContextIndex Cloud não tem nenhum pacote de {0} para o ContextIndex {1} (oferece a versão {2}).</value></data>
+  <data name="PluginSettingNumberRange" xml:space="preserve"><value>De {0} a {1}</value></data>
+  <data name="PluginSettingNumberMin" xml:space="preserve"><value>No mínimo {0}</value></data>
+  <data name="PluginSettingNumberMax" xml:space="preserve"><value>No máximo {0}</value></data>
+  <data name="PluginSettingTextLength" xml:space="preserve"><value>Comprimento máximo: {0}</value></data>
+  <data name="PluginDownloadReady" xml:space="preserve"><value>O seu ficheiro está pronto.</value></data>
+  <data name="PluginDownloadDetail" xml:space="preserve"><value>{0}, a ligação funciona até às {1}</value></data>
+  <data name="NtfGroup_plugins" xml:space="preserve"><value>Plugins</value></data>
+  <data name="NtfLockPluginUnavailable" xml:space="preserve"><value>Indisponível de momento</value></data>
+  <data name="NtfPluginUnavailableLicence" xml:space="preserve"><value>Indisponível: a licença de {0} não o permite de momento. Renove a licença ou inicie um período de avaliação para o voltar a receber; as suas escolhas são mantidas.</value></data>
+  <data name="NtfPluginUnavailableNotSelected" xml:space="preserve"><value>Indisponível: os tipos de notificação de {0} estão desativados em Administração → Plugins → Pontos de extensão; as suas escolhas são mantidas.</value></data>
+  <data name="NtfPluginUnavailableNotInstalled" xml:space="preserve"><value>Indisponível: o plugin {0} não está instalado, não foi aprovado ou está desativado; as suas escolhas são mantidas.</value></data>
+  <data name="Svc_PluginSettingRequired" xml:space="preserve"><value>É necessário um valor.</value></data>
+  <data name="Svc_PluginSettingOneValue" xml:space="preserve"><value>Introduza no máximo um valor.</value></data>
+  <data name="Svc_PluginSettingNotANumber" xml:space="preserve"><value>Introduza um número.</value></data>
+  <data name="Svc_PluginSettingMin" xml:space="preserve"><value>O valor deve ser no mínimo {0}.</value></data>
+  <data name="Svc_PluginSettingMax" xml:space="preserve"><value>O valor deve ser no máximo {0}.</value></data>
+  <data name="Svc_PluginSettingStep" xml:space="preserve"><value>O valor deve ser em passos de {0} (a partir de {1}).</value></data>
+  <data name="Svc_PluginSettingTooLong" xml:space="preserve"><value>Introduza no máximo {0} caracteres.</value></data>
+  <data name="Svc_PluginSettingPattern" xml:space="preserve"><value>O valor não tem o formato esperado.</value></data>
+  <data name="Svc_PluginDownloadTooLarge" xml:space="preserve"><value>O ficheiro do plugin tem mais de {0} MB, por isso não é disponibilizado.</value></data>
+  <data name="Svc_PluginDownloadTypeRefused" xml:space="preserve"><value>O ficheiro do plugin é de um tipo que não é disponibilizado para transferência ({0}).</value></data>
+  <data name="Svc_PluginDownloadEmpty" xml:space="preserve"><value>O plugin disponibilizou um ficheiro sem conteúdo.</value></data>
+  <data name="Svc_PluginDownloadExpired" xml:space="preserve"><value>A ligação de transferência é inválida ou expirou. Prima o botão novamente.</value></data>
+  <data name="Svc_NtfPluginTypeUnavailable" xml:space="preserve"><value>O tipo de notificação '{0}' não pode ser ativado enquanto o respetivo plugin não puder ser usado.</value></data>
 </root>

@@ -7323,4 +7323,28 @@
   <data name="Svc_CloudPackageNotEntitled" xml:space="preserve"><value>Bağlı ContextIndex Cloud hesabının {0} indirmeye izin veren bir lisansı yok.</value></data>
   <data name="Svc_CloudPackageQuotaExceeded" xml:space="preserve"><value>Bağlı ContextIndex Cloud hesabının indirme kotası doldu ({0} daha gerekiyor); mağazadan ek indirme kredisi satın alın.</value></data>
   <data name="Svc_CloudPackageVersionMismatch" xml:space="preserve"><value>ContextIndex Cloud'da ContextIndex {1} için {0} paketi yok (sunduğu sürüm: {2}).</value></data>
+  <data name="PluginSettingNumberRange" xml:space="preserve"><value>{0} ile {1} arası</value></data>
+  <data name="PluginSettingNumberMin" xml:space="preserve"><value>En az {0}</value></data>
+  <data name="PluginSettingNumberMax" xml:space="preserve"><value>En fazla {0}</value></data>
+  <data name="PluginSettingTextLength" xml:space="preserve"><value>En fazla uzunluk: {0}</value></data>
+  <data name="PluginDownloadReady" xml:space="preserve"><value>Dosyanız hazır.</value></data>
+  <data name="PluginDownloadDetail" xml:space="preserve"><value>{0}, bağlantı {1} saatine kadar geçerli</value></data>
+  <data name="NtfGroup_plugins" xml:space="preserve"><value>Eklentiler</value></data>
+  <data name="NtfLockPluginUnavailable" xml:space="preserve"><value>Şu anda kullanılamıyor</value></data>
+  <data name="NtfPluginUnavailableLicence" xml:space="preserve"><value>Kullanılamıyor: {0} lisansı şu anda buna izin vermiyor. Yeniden almak için lisansı yenileyin veya bir deneme başlatın; seçimleriniz korunur.</value></data>
+  <data name="NtfPluginUnavailableNotSelected" xml:space="preserve"><value>Kullanılamıyor: {0} bildirim türleri Yönetim → Eklentiler → Genişletme noktaları altında kapalı; seçimleriniz korunur.</value></data>
+  <data name="NtfPluginUnavailableNotInstalled" xml:space="preserve"><value>Kullanılamıyor: {0} eklentisi kurulu değil, onaylanmamış veya kapalı; seçimleriniz korunur.</value></data>
+  <data name="Svc_PluginSettingRequired" xml:space="preserve"><value>Bir değer gereklidir.</value></data>
+  <data name="Svc_PluginSettingOneValue" xml:space="preserve"><value>En fazla bir değer girin.</value></data>
+  <data name="Svc_PluginSettingNotANumber" xml:space="preserve"><value>Bir sayı girin.</value></data>
+  <data name="Svc_PluginSettingMin" xml:space="preserve"><value>Değer en az {0} olmalıdır.</value></data>
+  <data name="Svc_PluginSettingMax" xml:space="preserve"><value>Değer en fazla {0} olmalıdır.</value></data>
+  <data name="Svc_PluginSettingStep" xml:space="preserve"><value>Değer {1} değerinden başlayarak {0} adımlarla olmalıdır.</value></data>
+  <data name="Svc_PluginSettingTooLong" xml:space="preserve"><value>En fazla {0} karakter girin.</value></data>
+  <data name="Svc_PluginSettingPattern" xml:space="preserve"><value>Değer beklenen biçimde değil.</value></data>
+  <data name="Svc_PluginDownloadTooLarge" xml:space="preserve"><value>Eklentinin dosyası {0} MB'tan büyük olduğu için sunulmuyor.</value></data>
+  <data name="Svc_PluginDownloadTypeRefused" xml:space="preserve"><value>Eklentinin dosyası indirme için sunulmayan bir türde ({0}).</value></data>
+  <data name="Svc_PluginDownloadEmpty" xml:space="preserve"><value>Eklenti içeriği olmayan bir dosya sundu.</value></data>
+  <data name="Svc_PluginDownloadExpired" xml:space="preserve"><value>İndirme bağlantısı geçersiz veya süresi dolmuş. Düğmeye yeniden basın.</value></data>
+  <data name="Svc_NtfPluginTypeUnavailable" xml:space="preserve"><value>'{0}' bildirim türü, eklentisi kullanılamaz durumdayken açılamaz.</value></data>
 </root>

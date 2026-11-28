@@ -195,6 +195,13 @@ public interface IUiContributionProvider : IPluginExtension
     /// <summary>What the plugin contributes (fast, no I/O; read on every request, so it may depend on the plugin's state).</summary>
     IReadOnlyList<UiContribution> GetContributions();
 
+    /// <summary>
+    /// What the plugin contributes for one request, with the request's culture passed explicitly (titles and descriptions in the user's
+    /// language). The host calls this overload; the default implementation calls <see cref="GetContributions()"/>, which still runs with the
+    /// request's <see cref="System.Globalization.CultureInfo.CurrentUICulture"/> (plugin API 1.6).
+    /// </summary>
+    IReadOnlyList<UiContribution> GetContributions(UiContributionsRequest request) => GetContributions();
+
     /// <summary>Whether the contributions can be shown for this user now (licence, the plugin's own switches).</summary>
     Task<UiAvailability> GetAvailabilityAsync(UiRequest request, CancellationToken cancellationToken);
 
@@ -210,12 +217,19 @@ public interface IUiContributionProvider : IPluginExtension
 
     /// <summary>
     /// The form of a settings section (<see cref="UiRequest.ContributionId"/>), with the stored values in <see cref="UiRequest.Settings"/>.
-    /// The fields are those of the top-bar settings (<see cref="TopBarSettingKinds"/>: choices and multiple choices). The host accepts only
-    /// values the form offers, stores them and audits every change.
+    /// The fields are those of the top-bar settings (<see cref="TopBarSettingKinds"/>: choices, multiple choices, numbers and texts). The host
+    /// accepts only values the form allows (options, range and step, length and pattern), stores them and audits every change.
     /// </summary>
     Task<TopBarSettingsForm> GetSettingsAsync(UiRequest request, CancellationToken cancellationToken) =>
         Task.FromResult(new TopBarSettingsForm("", null, []));
 }
+
+/// <summary>What the host passes to <see cref="IUiContributionProvider.GetContributions(UiContributionsRequest)"/>.</summary>
+/// <param name="Culture">The request's UI culture ("en", "ar", "pt-PT", ...); "en" when the request has none.</param>
+/// <param name="RightToLeft">True for right-to-left languages (Arabic).</param>
+/// <param name="UserId">The signed-in user, or null (the theme style sheet and the sign-in pages have no user).</param>
+/// <param name="IsAdministrator">Whether the user is an administrator.</param>
+public sealed record UiContributionsRequest(string Culture, bool RightToLeft, string? UserId = null, bool IsAdministrator = false);
 
 /// <summary>The content of a contribution: blocks in reading order.</summary>
 /// <param name="Blocks">At most 40 blocks.</param>
@@ -303,4 +317,56 @@ public sealed record UiActionResult(string? Message = null, IReadOnlyList<Extens
 {
     /// <summary>The action failed (the message is shown as an error).</summary>
     public bool Failed { get; init; }
+
+    /// <summary>
+    /// A file the action generated for the user, for example a CSV, PDF or JSON export (plugin API 1.6). The host checks it
+    /// (<see cref="UiDownloads"/>), keeps it for a few minutes and hands the user a short-lived download link bound to him; the browser
+    /// downloads it at once (never shown inline). Ignored when the action failed.
+    /// </summary>
+    public UiDownload? Download { get; init; }
+}
+
+/// <summary>
+/// A file for the user to download (<see cref="UiActionResult.Download"/>): its name, media type and content, either as bytes or as a stream
+/// the host reads once (at most <see cref="UiDownloads.MaxBytes"/>) and then disposes.
+/// </summary>
+/// <param name="FileName">The file name the browser saves ("token-usage-2026-11.csv"): no folders, at most 120 characters, with the extension of its media type.</param>
+/// <param name="MediaType">One of <see cref="UiDownloads.MediaTypes"/> ("text/csv", "application/pdf", "application/json", ...); parameters such as "; charset=utf-8" are dropped.</param>
+public sealed record UiDownload(string FileName, string MediaType)
+{
+    /// <summary>The content as bytes (or <see cref="Stream"/>).</summary>
+    public byte[]? Content { get; init; }
+
+    /// <summary>The content as a stream the host reads to the end and disposes (or <see cref="Content"/>).</summary>
+    public Stream? Stream { get; init; }
+
+    /// <summary>A file from bytes.</summary>
+    public static UiDownload FromBytes(string fileName, string mediaType, byte[] content) => new(fileName, mediaType) { Content = content };
+
+    /// <summary>A file from a stream (read once, then disposed by the host).</summary>
+    public static UiDownload FromStream(string fileName, string mediaType, Stream stream) => new(fileName, mediaType) { Stream = stream };
+}
+
+/// <summary>The rules for <see cref="UiDownload"/>: the media types the host serves, their file name extensions and the size limit.</summary>
+public static class UiDownloads
+{
+    /// <summary>The largest file (10 MB). A larger file is refused: the action is reported as failed and nothing is offered.</summary>
+    public const int MaxBytes = 10 * 1024 * 1024;
+
+    /// <summary>The longest file name.</summary>
+    public const int MaxFileName = 120;
+
+    /// <summary>How long the download link works (5 minutes); it is bound to the user who pressed the button.</summary>
+    public static readonly TimeSpan Lifetime = TimeSpan.FromMinutes(5);
+
+    /// <summary>The media types the host serves, each with the file name extensions it accepts. HTML, SVG, scripts and other types a browser could run are never served.</summary>
+    public static IReadOnlyDictionary<string, IReadOnlyList<string>> MediaTypes { get; } = new Dictionary<string, IReadOnlyList<string>>(StringComparer.Ordinal)
+    {
+        ["text/csv"] = [".csv"],
+        ["application/json"] = [".json"],
+        ["application/x-ndjson"] = [".jsonl", ".ndjson"],
+        ["application/pdf"] = [".pdf"],
+        ["text/plain"] = [".txt", ".log"],
+        ["application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"] = [".xlsx"],
+    };
 }

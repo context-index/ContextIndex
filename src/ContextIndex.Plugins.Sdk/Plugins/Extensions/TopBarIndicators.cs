@@ -89,6 +89,23 @@ public static class TopBarSettingKinds
 
     /// <summary>Any number of the options (check boxes).</summary>
     public const string MultiSelect = "multi-select";
+
+    /// <summary>
+    /// A number (plugin API 1.6): a number input with <see cref="TopBarSettingField.Min"/>, <see cref="TopBarSettingField.Max"/>,
+    /// <see cref="TopBarSettingField.Step"/> and <see cref="TopBarSettingField.Unit"/>. The value is stored as invariant text ("0.5", "1000");
+    /// no options. An empty value means "not set" (the provider's default) unless <see cref="TopBarSettingField.Required"/>.
+    /// </summary>
+    public const string Number = "number";
+
+    /// <summary>
+    /// One line of plain text (plugin API 1.6) with <see cref="TopBarSettingField.MaxLength"/> and an optional
+    /// <see cref="TopBarSettingField.Pattern"/>; no options. Never for secrets: the values appear in the audit entry (use the plugin
+    /// credentials for those).
+    /// </summary>
+    public const string Text = "text";
+
+    /// <summary>Every kind this host renders and validates.</summary>
+    public static IReadOnlyList<string> All { get; } = [Choice, MultiSelect, Number, Text];
 }
 
 /// <summary>An option of a field.</summary>
@@ -100,10 +117,47 @@ public sealed record TopBarSettingOption(string Value, string Label, string? Det
 /// <summary>A settings field.</summary>
 /// <param name="Key">Stable key (lower-case letters, digits and '-'; at most 40 characters).</param>
 /// <param name="Kind"><see cref="TopBarSettingKinds"/>.</param>
-/// <param name="Values">The current values (the stored ones, or the provider's default).</param>
+/// <param name="Options">The options of a choice or multiple choice (empty for numbers and texts).</param>
+/// <param name="Values">The current values (the stored ones, or the provider's default); numbers and texts have at most one.</param>
 /// <param name="ShownWhenField">Show the field only while the choice field with this key has the value <paramref name="ShownWhenValue"/>.</param>
 public sealed record TopBarSettingField(string Key, string Label, string Kind, IReadOnlyList<TopBarSettingOption> Options, IReadOnlyList<string> Values,
-    string? Help = null, string? ShownWhenField = null, string? ShownWhenValue = null);
+    string? Help = null, string? ShownWhenField = null, string? ShownWhenValue = null)
+{
+    /// <summary>Numbers: the smallest value allowed (null: no lower bound).</summary>
+    public double? Min { get; init; }
+
+    /// <summary>Numbers: the largest value allowed (null: no upper bound).</summary>
+    public double? Max { get; init; }
+
+    /// <summary>Numbers: the step between allowed values, counted from the smallest value (or 0); e.g. 1 for whole numbers (null: any value).</summary>
+    public double? Step { get; init; }
+
+    /// <summary>Numbers: the unit shown after the input and read with it by screen readers ("tokens", "%", "MB"; at most 24 characters).</summary>
+    public string? Unit { get; init; }
+
+    /// <summary>Texts: the longest value (1 to 2000 characters; default 200).</summary>
+    public int? MaxLength { get; init; }
+
+    /// <summary>Texts: a .NET regular expression the whole value must match, e.g. [A-Z]{3} (at most 200 characters; describe the format in the help).</summary>
+    /// <remarks>The host checks it with a time limit; a pattern that does not compile drops the field.</remarks>
+    public string? Pattern { get; init; }
+
+    /// <summary>Numbers and texts: an empty value is refused.</summary>
+    public bool Required { get; init; }
+}
+
+/// <summary>The limits of number and text fields.</summary>
+public static class TopBarSettingLimits
+{
+    /// <summary>The longest text value.</summary>
+    public const int MaxTextLength = 2000;
+
+    /// <summary>The default <see cref="TopBarSettingField.MaxLength"/>.</summary>
+    public const int DefaultTextLength = 200;
+
+    /// <summary>The longest <see cref="TopBarSettingField.Pattern"/>.</summary>
+    public const int MaxPatternLength = 200;
+}
 
 /// <summary>The settings dialog of a provider.</summary>
 public sealed record TopBarSettingsForm(string Title, string? Description, IReadOnlyList<TopBarSettingField> Fields);

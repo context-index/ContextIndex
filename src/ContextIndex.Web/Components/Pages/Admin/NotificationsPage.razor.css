@@ -24,3 +24,6 @@
 .ci-ntf ::deep .ci-ntf-types legend { padding: 0 var(--ci-space-1); font-weight: 600; }
 .ci-ntf ::deep .ci-ntf-type-group { margin-block-start: var(--ci-space-3); display: grid; gap: var(--ci-space-1); grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr)); }
 .ci-ntf ::deep .ci-ntf-type-group > p { grid-column: 1 / -1; margin: 0; }
+.ci-ntf ::deep .ci-ntf-plugin { display: block; font-weight: 400; }
+.ci-ntf ::deep .ci-ntf-plugin-unavailable { display: flex; align-items: center; gap: var(--ci-space-1); margin-block-start: var(--ci-space-1); font-weight: 400; color: var(--ci-warning-text); }
+.ci-ntf ::deep .ci-ntf-unavailable .ci-ntf-type { color: var(--ci-text-muted); }

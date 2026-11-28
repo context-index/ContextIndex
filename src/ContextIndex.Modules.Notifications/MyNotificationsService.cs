@@ -60,18 +60,34 @@ public sealed class MyNotificationsService(
                 _ => true,
             },
             settings.ChannelPolicyFor(channel).MinSeverity)).ToList();
+        var states = (availability?.PluginTypes() ?? []).ToDictionary(t => t.Type.Id, StringComparer.Ordinal);
+        var culture = System.Globalization.CultureInfo.CurrentUICulture.Name;
         var rows = NotificationCatalog.Offered(availability)
             .Select(settings.TypePolicyFor)
             .Where(policy => SubscriptionResolver.CanSubscribe(policy, recipient))
-            .Select(policy => new SubscriptionRow(policy.Type.Id, policy.Type.Group, policy.Type.TypicalSeverity.ToId(), policy.Type.Scope,
-                NotificationChannels.All.Select(channel =>
+            .Select(policy =>
+            {
+                // A plugin's type whose plugin is not usable: the stored choices are shown and kept, nothing can be changed.
+                var state = policy.Type.PluginId is null ? null : states.GetValueOrDefault(policy.Type.Id);
+                var unavailable = state is { Usable: false };
+                var row = new SubscriptionRow(policy.Type.Id, policy.Type.Group, policy.Type.TypicalSeverity.ToId(), policy.Type.Scope,
+                    NotificationChannels.All.Select(channel =>
+                    {
+                        var locked = SubscriptionResolver.LockOf(settings, policy, channel, recipient)
+                                     ?? (channel == NotificationChannels.Webhook && !settings.Webhooks.AllowPersonalWebhooks ? SubscriptionLocks.ChannelNotAllowed : null);
+                        var subscribed = locked == SubscriptionLocks.ChannelNotAllowed ? false
+                            : SubscriptionResolver.IsSubscribed(settings, policy, channel, recipient, preferences);
+                        return new SubscriptionCell(channel, subscribed, policy.DefaultChannels.Contains(channel),
+                            unavailable && locked != SubscriptionLocks.ChannelNotAllowed ? SubscriptionLocks.PluginUnavailable : locked);
+                    }).ToList());
+                if (state is null) return row;
+                var (name, description) = policy.Type.TextFor(culture);
+                return row with
                 {
-                    var locked = SubscriptionResolver.LockOf(settings, policy, channel, recipient)
-                                 ?? (channel == NotificationChannels.Webhook && !settings.Webhooks.AllowPersonalWebhooks ? SubscriptionLocks.ChannelNotAllowed : null);
-                    var subscribed = locked == SubscriptionLocks.ChannelNotAllowed ? false
-                        : SubscriptionResolver.IsSubscribed(settings, policy, channel, recipient, preferences);
-                    return new SubscriptionCell(channel, subscribed, policy.DefaultChannels.Contains(channel), locked);
-                }).ToList()))
+                    PluginId = policy.Type.PluginId, PluginName = policy.Type.PluginName, Name = name, Description = description, Available = !unavailable,
+                    Unavailable = unavailable ? state.Reason : null, UnavailableDetail = unavailable ? state.Detail : null,
+                };
+            })
             .ToList();
         return new MyNotificationsView
         {
@@ -104,8 +120,14 @@ public sealed class MyNotificationsService(
         var errors = new Dictionary<string, string[]>(StringComparer.Ordinal);
         foreach (var change in changes)
         {
-            var type = NotificationCatalog.Find(change.Type);
+            var type = availability?.Find(change.Type) ?? NotificationCatalog.Find(change.Type);
             if (type is null) throw new ValidationException(new Dictionary<string, string[]> { ["type"] = [ServiceMessages.Format(ServiceMessages.NtfUnknownType, change.Type)] });
+            // A plugin's type cannot be switched on while its plugin is not usable (renew the licence, start a trial, switch it on again).
+            if (change.Enabled && availability?.StateOf(change.Type) is { Usable: false })
+            {
+                errors[$"{change.Type}.{change.Channel}"] = [ServiceMessages.Format(ServiceMessages.NtfPluginTypeUnavailable, change.Type)];
+                continue;
+            }
             var policy = settings.TypePolicyFor(type);
             if (!SubscriptionResolver.CanSubscribe(policy, recipient)) throw new AccessDeniedException(ServiceMessages.Format(ServiceMessages.NtfTypeNotAllowed, change.Type));
             if (!NotificationChannels.IsValid(change.Channel))
@@ -125,7 +147,7 @@ public sealed class MyNotificationsService(
         var existing = await db.NotificationPreferences.Where(p => p.UserId == userId).ToListAsync(cancellationToken);
         foreach (var change in changes)
         {
-            var policy = settings.TypePolicyFor(NotificationCatalog.Find(change.Type)!);
+            var policy = settings.TypePolicyFor((availability?.Find(change.Type) ?? NotificationCatalog.Find(change.Type))!);
             var row = existing.FirstOrDefault(p => p.EventType == change.Type && p.Channel == change.Channel);
             if (change.Enabled == policy.DefaultChannels.Contains(change.Channel))
             {

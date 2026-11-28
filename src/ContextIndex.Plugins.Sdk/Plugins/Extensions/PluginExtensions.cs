@@ -60,6 +60,12 @@ public static class PluginApiRevisions
     public const int UiContributions = 6;
 
     /// <summary>
+    /// 1.6: the plugins' own notification types (the <c>notification-types</c> extension point, <see cref="INotificationTypeProvider"/>), raised
+    /// through <see cref="IPluginNotifications"/> and delivered through the host's channels. Shares the revision with the other 1.6 contracts.
+    /// </summary>
+    public const int NotificationTypes = 6;
+
+    /// <summary>
     /// 1.6: the token analytics data of the <c>savings-report</c> extension point (<see cref="ITokenAnalyticsReader"/> through
     /// <see cref="ISavingsReportProvider.AttachTokenAnalytics"/>). Shares the revision with the other 1.6 contracts.
     /// </summary>
@@ -73,7 +79,7 @@ public static class PluginApiRevisions
 
     /// <summary>
     /// The newest revision this SDK offers: 1.6, one revision for every 1.6 contract (<see cref="SearchReranker"/>, <see cref="DataStore"/>,
-    /// <see cref="Permissions"/>, <see cref="UiContributions"/>, <see cref="TokenAnalytics"/>, <see cref="HostVersionLockstep"/>).
+    /// <see cref="Permissions"/>, <see cref="UiContributions"/>, <see cref="NotificationTypes"/>, <see cref="TokenAnalytics"/>, <see cref="HostVersionLockstep"/>).
     /// </summary>
     public const int Current = 6;
 }
@@ -237,6 +243,12 @@ public static partial class PluginExtensionPoints
             "No plugin pages, sections, cards, top-bar items, settings sections or themes: the built-in pages and the light and dark themes only.")
         {
             Revision = PluginApiRevisions.UiContributions,
+            AnyLicenseFeature = true,
+        },
+        new(NotificationTypes, typeof(INotificationTypeProvider), 1, ExtensionCardinality.Multiple, false, "notification-types",
+            "Only the built-in notification types are listed and delivered.")
+        {
+            Revision = PluginApiRevisions.NotificationTypes,
             AnyLicenseFeature = true,
         },
     ];

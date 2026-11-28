@@ -197,6 +197,21 @@ function downloadText(fileName, mime, content) {
     setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
+/** Starts the download of a same-origin link (a plugin's file: the server answers with Content-Disposition: attachment). */
+function downloadUrl(url, fileName) {
+    let target;
+    try { target = new URL(url, document.baseURI); } catch { return false; }
+    if (target.origin !== window.location.origin) return false;
+    const link = document.createElement("a");
+    link.href = target.href;
+    link.download = fileName || "";
+    link.rel = "noopener";
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    return true;
+}
+
 function isTyping(target) {
     if (!target) return false;
     const tag = target.tagName;
@@ -734,7 +749,7 @@ const palette = {
     },
 };
 
-window.ci = { theme, copyText, dialog, focus: focusElement, scrollToId, goToFragment, downloadText, printElement, measure, visibility, chat, form, palette, media };
+window.ci = { theme, copyText, dialog, focus: focusElement, scrollToId, goToFragment, downloadText, downloadUrl, printElement, measure, visibility, chat, form, palette, media };
 
 // Popups of the page (menus such as the user menu, Components/UI/Menu; listboxes such as the chat's model picker; the language picker):
 // one shared way to close them. A component registers its open popup with ci.popup.bind(root, owner, trigger); a press (mouse, pen or
