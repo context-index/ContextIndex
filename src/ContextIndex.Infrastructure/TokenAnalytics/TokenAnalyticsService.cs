@@ -77,6 +77,8 @@ public sealed record TokenAnalyticsSummary
     /// <summary>How the returned tokens were counted (<see cref="TokenCountingMethods"/>) and how the savings were estimated.</summary>
     public string EstimationMethod { get; init; } = TokenEstimationMethods.WholeFiles;
     public int EstimationVersion { get; init; } = TokenEstimationMethods.WholeFilesVersion;
+    /// <summary>The measured overhead of the collection in this process (administrators' installation-wide summaries only).</summary>
+    public TokenAnalyticsOverhead? Overhead { get; init; }
 }
 
 /// <summary>An export: the file content, its name and media type, and the rows it holds.</summary>
@@ -217,7 +219,7 @@ public sealed class TokenAnalyticsService(IServiceScopeFactory scopes, Extension
         return new TokenAnalyticsSummary
         {
             Range = range, From = from, To = to, Enabled = info.Enabled, RawRetentionDays = info.RawRetentionDays, OldestDay = info.OldestDay, OwnOnly = ownOnly,
-            Totals = totals,
+            Totals = totals, Overhead = ownOnly ? null : recorder.Overhead,
             ByDay = groups.GroupBy(g => g.Day).OrderBy(g => g.Key).Select(g =>
             {
                 var day = g.Aggregate(TokenAnalyticsTotals.Empty, (sum, x) => sum.Add(x.Totals));

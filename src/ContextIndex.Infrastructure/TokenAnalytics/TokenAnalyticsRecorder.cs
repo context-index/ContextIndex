@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Threading.Channels;
 using ContextIndex.Core.Extensions;
 using ContextIndex.Core.Plugins;
@@ -33,6 +34,10 @@ public sealed class TokenAnalyticsRecorder(IServiceScopeFactory scopes, ILogger<
     private volatile bool enabled = true;
     private long dropped;
     private long written;
+    private long recorded;
+    private long recordTicks;
+    private long batches;
+    private long batchTicks;
 
     /// <summary>Whether new calls are recorded (the administrator's <see cref="SystemSettings.TokenAnalyticsEnabled"/>, refreshed by the writer).</summary>
     public bool Enabled
@@ -50,6 +55,22 @@ public sealed class TokenAnalyticsRecorder(IServiceScopeFactory scopes, ILogger<
     /// <summary>Records waiting for the writer.</summary>
     public int Pending => queue.Reader.CanCount ? queue.Reader.Count : 0;
 
+    /// <summary>
+    /// The measured overhead since start: the calls recorded and the time they spent in <see cref="Record"/> (on the request path), the batches
+    /// written and the time the database writes took (off the request path).
+    /// </summary>
+    public TokenAnalyticsOverhead Overhead
+    {
+        get
+        {
+            var calls = Interlocked.Read(ref recorded);
+            var batchCount = Interlocked.Read(ref batches);
+            return new TokenAnalyticsOverhead(calls, Written, Dropped, Pending, batchCount,
+                calls == 0 ? 0 : Math.Round(Stopwatch.GetElapsedTime(0, Interlocked.Read(ref recordTicks)).TotalMicroseconds / calls, 2),
+                batchCount == 0 ? 0 : Math.Round(Stopwatch.GetElapsedTime(0, Interlocked.Read(ref batchTicks)).TotalMilliseconds / batchCount, 2));
+        }
+    }
+
     /// <summary>Completes when records wait for the writer.</summary>
     internal ValueTask<bool> WaitToReadAsync(CancellationToken cancellationToken) => queue.Reader.WaitToReadAsync(cancellationToken);
 
@@ -57,6 +78,7 @@ public sealed class TokenAnalyticsRecorder(IServiceScopeFactory scopes, ILogger<
     public void Record(SavingsObservation observation, TokenUsageClient client)
     {
         if (!enabled) return;
+        var started = Stopwatch.GetTimestamp();
         var now = clock.GetUtcNow();
         var naive = observation.NaiveTokens is { } n ? Math.Max(0, n) : (long?)null;
         var record = new TokenUsageRecord
@@ -80,6 +102,8 @@ public sealed class TokenAnalyticsRecorder(IServiceScopeFactory scopes, ILogger<
         };
         if (!queue.Writer.TryWrite(record) && Interlocked.Increment(ref dropped) == 1)
             logger.LogWarning("The token analytics queue is full ({Capacity} records); further calls are not recorded until the writer caught up", Capacity);
+        Interlocked.Increment(ref recorded);
+        Interlocked.Add(ref recordTicks, Stopwatch.GetTimestamp() - started);
     }
 
     /// <summary>
@@ -104,11 +128,14 @@ public sealed class TokenAnalyticsRecorder(IServiceScopeFactory scopes, ILogger<
                 if (!settings.TokenAnalyticsEnabled) continue;
                 try
                 {
+                    var started = Stopwatch.GetTimestamp();
                     var db = scope.ServiceProvider.GetRequiredService<ContextIndexDbContext>();
                     db.TokenUsage.AddRange(batch);
                     await db.SaveChangesAsync(cancellationToken);
                     total += batch.Count;
                     Interlocked.Add(ref written, batch.Count);
+                    Interlocked.Increment(ref batches);
+                    Interlocked.Add(ref batchTicks, Stopwatch.GetTimestamp() - started);
                 }
                 catch (Exception ex) when (ex is not OperationCanceledException and not OutOfMemoryException)
                 {
@@ -134,3 +161,13 @@ public sealed class TokenAnalyticsRecorder(IServiceScopeFactory scopes, ILogger<
 
     private static string? Clip(string? value, int max) => value is null ? null : value.Length <= max ? value : value[..max];
 }
+
+/// <summary>The measured overhead of the token analytics since the start of the process.</summary>
+/// <param name="Recorded">Calls handed to the recorder.</param>
+/// <param name="Written">Records written to the database.</param>
+/// <param name="Dropped">Records dropped (queue full, or a failed batch).</param>
+/// <param name="Pending">Records waiting for the writer.</param>
+/// <param name="Batches">Batches written.</param>
+/// <param name="RecordMicroseconds">The mean time one call spent on the request path (building and queueing its record), in microseconds.</param>
+/// <param name="BatchMilliseconds">The mean time of one batch write, in milliseconds (off the request path).</param>
+public sealed record TokenAnalyticsOverhead(long Recorded, long Written, long Dropped, int Pending, long Batches, double RecordMicroseconds, double BatchMilliseconds);

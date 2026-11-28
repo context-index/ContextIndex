@@ -50,6 +50,18 @@ public static class TokenAnalyticsEndpoints
             .WithSummary("Delete the raw records and the daily totals of a period (from and to, yyyy-MM-dd, both inclusive), or everything without a period.")
             .WithDescription("Audited (token-analytics.deleted) with the number of records and daily rows removed.")
             .Produces<TokenAnalyticsDeletion>();
+
+        // Every signed-in user: the own usage (the same summary, always limited to the caller).
+        var mine = app.MapGroup("/api/v1/account/usage").RequireAuthorization().AddEndpointFilter<DomainExceptionFilter>().RequireRateLimiting("api")
+            .WithTags("Account").WithProblemResponses();
+        mine.MapGet("/tokens", async (HttpContext http, TokenAnalyticsService service, [FromQuery] string? range, [FromQuery] string? from,
+                    [FromQuery] string? to, [FromQuery] string? projectId) =>
+                Results.Ok(await service.SummaryAsync(await http.GetAccessScopeAsync(),
+                    Query(range, from, to, projectId, null, null, null, null) with { OwnOnly = true }, "api", http.RequestAborted)))
+            .WithSummary("Your own token usage of a period: calls, tokens returned, the estimated tokens without the index and the tokens saved, per day and channel.")
+            .WithDescription("range is 7d, 30d (default), 90d, 365d or all; or give from and to (yyyy-MM-dd, UTC days, both inclusive); projectId limits it to one project. " +
+                             "Only your own calls are counted. Counts only: no query, passage or file name is stored.")
+            .Produces<TokenAnalyticsSummary>();
         return app;
     }
 
