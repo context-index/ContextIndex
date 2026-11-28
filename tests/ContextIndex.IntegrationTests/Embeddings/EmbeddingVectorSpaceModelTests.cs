@@ -6,13 +6,15 @@ using ContextIndex.Core.Text;
 using ContextIndex.Infrastructure.Configuration;
 using ContextIndex.Infrastructure.Embeddings;
 using ContextIndex.Modules.Chat.Runtime;
+using Microsoft.ML.OnnxRuntime;
 
 namespace ContextIndex.IntegrationTests.Embeddings;
 
 /// <summary>
 /// The real ONNX provider with the vector-space guard (needs CONTEXTINDEX_TEST_MODEL_DIR with multilingual-e5-small; a fake GPU that cannot
 /// load stands for a GPU that is gone): the CPU's probe is measured, a space made on that GPU with other vectors pauses passages (queries
-/// still run), marks them under continue-mark, asks for a switch under switch-space, and resumes when the GPU's vectors turn out to match.
+/// still run), marks them under continue-mark, asks for a switch under switch-space, and resumes when the GPU that made the vectors is back (a
+/// GPU only an acceleration pack can use: the test's pack answers for it once it is back, with a session on the CPU).
 /// <para>
 /// With CONTEXTINDEX_TEST_GPU=1 and CONTEXTINDEX_TEST_MODELS_ROOT (a models folder with multilingual-e5-small, multilingual-e5-small-fp16,
 /// embeddinggemma-300m and embeddinggemma-300m-fp32) the same checks run on the first discrete DirectML GPU: batch independence (a text's
@@ -20,6 +22,7 @@ namespace ContextIndex.IntegrationTests.Embeddings;
 /// benchmark of docs/EMBEDDINGS.md).
 /// </para>
 /// </summary>
+[Collection(EmbeddingVectorSpaceModelCollection.Name)]
 public sealed class EmbeddingVectorSpaceModelTests(ITestOutputHelper output)
 {
     private static CancellationToken Ct => TestContext.Current.CancellationToken;
@@ -30,15 +33,23 @@ public sealed class EmbeddingVectorSpaceModelTests(ITestOutputHelper output)
         StableId = "test:missing-gpu", Name = "Missing GPU", AdapterIndex = 97, Kind = GpuDeviceKind.Discrete, VendorId = 0x10DE, DedicatedMemoryBytes = 16L << 30,
     };
 
+    /// <summary>The GPU that comes back: only an acceleration pack can use it (no DirectML adapter behind it).</summary>
+    private static readonly EmbeddingGpu ReturningGpu = new()
+    {
+        StableId = "test:returning-gpu", Name = "Returning GPU", AdapterIndex = 96, Kind = GpuDeviceKind.Discrete, VendorId = 0x10DE, DedicatedMemoryBytes = 16L << 30,
+        Backend = EmbeddingGpuBackend.ExecutionProvider,
+    };
+
     private sealed class GuardPlanner(EmbeddingDevicePlan plan, EmbeddingVectorGuard guard, EmbeddingVectorMarks marks) : IEmbeddingDevicePlanner
     {
         public EmbeddingDevicePlan Plan { get; set; } = plan;
         public List<(EmbeddingGuardVerdict Verdict, EmbeddingGuardState State)> Decisions { get; } = [];
+        public Func<EmbeddingGpu, bool> Present { get; set; } = gpu => gpu != MissingGpu;
         public long Version => 1;
         public EmbeddingVectorGuard? Guard => guard;
         public EmbeddingVectorMarks? Marks => marks;
         public ValueTask<EmbeddingDevicePlan> PlanAsync(EmbeddingProfile profile, CancellationToken cancellationToken) => ValueTask.FromResult(Plan);
-        public IReadOnlyCollection<string> AvailableDevices() => Plan.Gpu is { } gpu && gpu != MissingGpu ? [EmbeddingDevices.Cpu, EmbeddingDevices.Of(gpu)] : [EmbeddingDevices.Cpu];
+        public IReadOnlyCollection<string> AvailableDevices() => Plan.Gpu is { } gpu && Present(gpu) ? [EmbeddingDevices.Cpu, EmbeddingDevices.Of(gpu)] : [EmbeddingDevices.Cpu];
         public void GuardDecided(EmbeddingProfile profile, EmbeddingDevicePlan plan, EmbeddingGuardVerdict verdict, EmbeddingGuardState state) => Decisions.Add((verdict, state));
     }
 
@@ -63,9 +74,13 @@ public sealed class EmbeddingVectorSpaceModelTests(ITestOutputHelper output)
     private static EmbeddingDevicePlan PinnedMissingGpu => new() { Choice = EmbeddingDeviceChoices.Gpu(MissingGpu), Source = EmbeddingDeviceSource.Profile, Gpu = MissingGpu };
 
     /// <summary>A space made on the (missing) GPU whose probe differs from every CPU vector (orthogonal-ish random vectors).</summary>
-    private static void SpaceOnMissingGpu(EmbeddingVectorGuard guard, EmbeddingProfile profile, int dimensions = 384)
+    private static void SpaceOnMissingGpu(EmbeddingVectorGuard guard, EmbeddingProfile profile, int dimensions = 384) => SpaceOn(MissingGpu, guard, profile, dimensions);
+
+    /// <summary>A space made on <paramref name="gpu"/> whose probe differs from every CPU vector (orthogonal-ish random vectors).</summary>
+    private static void SpaceOn(EmbeddingGpu gpu, EmbeddingVectorGuard guard, EmbeddingProfile profile, int dimensions = 384)
     {
-        guard.Establish(profile, FakeGpuDevice, MissingGpu.Name, EmbeddingVectorSpaceOrigins.Established);
+        var device = EmbeddingDevices.Of(gpu);
+        guard.Establish(profile, device, gpu.Name, EmbeddingVectorSpaceOrigins.Established);
         var random = new Random(3);
         var vectors = EmbeddingConsistency.ProbeTexts.Select(_ =>
         {
@@ -73,7 +88,7 @@ public sealed class EmbeddingVectorSpaceModelTests(ITestOutputHelper output)
             var norm = (float)Math.Sqrt(v.Sum(x => x * x));
             return v.Select(x => x / norm).ToArray();
         }).ToArray();
-        guard.Record(new EmbeddingProbe { Model = profile.Model, Device = FakeGpuDevice, Dimensions = dimensions, Vectors = EmbeddingProbe.Encode(vectors) });
+        guard.Record(new EmbeddingProbe { Model = profile.Model, Device = device, Dimensions = dimensions, Vectors = EmbeddingProbe.Encode(vectors) });
     }
 
     [Fact]
@@ -91,30 +106,66 @@ public sealed class EmbeddingVectorSpaceModelTests(ITestOutputHelper output)
         Assert.Equal(EmbeddingGuardAction.Proceed, provider.GuardState!.Action);
     }
 
+    /// <summary>
+    /// The space's vectors are the ones its device made (its reference probe, fixed when the space is first checked): a fallback device resumes
+    /// when that device is back, not when the probe stored for that device changes. The GPU is missing first (the pack does not answer for it),
+    /// so the model loads on the CPU, whose vectors differ: passages pause. Once the GPU is back, the resume loads it on trial, the guard finds
+    /// the space's own device, and passages run there again.
+    /// </summary>
     [Fact]
     public async Task Pause_refuses_passages_on_a_device_with_other_vectors_keeps_queries_and_resumes_when_the_vectors_match()
     {
-        var (provider, planner, guard, marks) = Create(EmbeddingFallbackPolicies.Pause, PinnedMissingGpu);
-        using var _ = provider;
-        SpaceOnMissingGpu(guard, ModelProfile(provider));
-        var query = await provider.EmbedAsync(["where is the order placed?"], EmbeddingPurpose.Query, Ct);
-        Assert.Single(query);
-        var paused = await Assert.ThrowsAsync<EmbeddingPausedException>(() => provider.EmbedAsync(["a passage"], EmbeddingPurpose.Passage, Ct));
-        Assert.Contains("resumes", paused.Message, StringComparison.Ordinal);
-        Assert.True(provider.GuardState!.Paused);
-        Assert.Equal(EmbeddingGuardReasons.Inconsistent, provider.GuardState.Reason);
-        Assert.Contains("passages paused", provider.Execution.Status, StringComparison.Ordinal);
-        Assert.Equal(EmbeddingGuardAction.Pause, planner.Decisions.Last().Verdict.Action);
-        Assert.Equal(0, marks.Count(provider.ModelKey));
+        var back = false;
+        var previous = OnnxExecutionProviderHook.Configure;
+        Func<SessionOptions, EmbeddingGpu, string, string?> pack = (options, gpu, model) =>
+            gpu.StableId == ReturningGpu.StableId ? back ? "test-cpu-pack" : null : previous?.Invoke(options, gpu, model);
+        OnnxExecutionProviderHook.Configure = pack;
+        try
+        {
+            var plan = new EmbeddingDevicePlan { Choice = EmbeddingDeviceChoices.Gpu(ReturningGpu), Source = EmbeddingDeviceSource.Profile, Gpu = ReturningGpu };
+            var (provider, planner, guard, marks) = Create(EmbeddingFallbackPolicies.Pause, plan);
+            using var _ = provider;
+            planner.Present = gpu => gpu != ReturningGpu || back;
+            var device = EmbeddingDevices.Of(ReturningGpu);
+            SpaceOn(ReturningGpu, guard, ModelProfile(provider));
+            var query = await provider.EmbedAsync(["where is the order placed?"], EmbeddingPurpose.Query, Ct);
+            Assert.Single(query);
+            var paused = await Assert.ThrowsAsync<EmbeddingPausedException>(() => provider.EmbedAsync(["a passage"], EmbeddingPurpose.Passage, Ct));
+            Assert.Contains("resumes", paused.Message, StringComparison.Ordinal);
+            Assert.True(provider.GuardState!.Paused);
+            Assert.Equal(EmbeddingGuardReasons.Inconsistent, provider.GuardState.Reason);
+            Assert.Equal(EmbeddingDevices.Cpu, provider.GuardState.Device);
+            Assert.Contains("passages paused", provider.Execution.Status, StringComparison.Ordinal);
+            Assert.Equal(EmbeddingGuardAction.Pause, planner.Decisions.Last().Verdict.Action);
+            Assert.Equal(0, marks.Count(provider.ModelKey));
 
-        // Not back yet: nothing moves.
-        Assert.False(await provider.TryResumeAsync(Ct));
-        // The GPU turns out to produce the CPU's vectors (in this test: its probe is replaced by the CPU's): the model resumes.
-        var cpu = guard.Probe(provider.Model, EmbeddingDevices.Cpu)!;
-        guard.Record(cpu with { Device = FakeGpuDevice });
-        Assert.True(await provider.TryResumeAsync(Ct));
-        Assert.Equal(EmbeddingGuardAction.Proceed, provider.GuardState!.Action);
-        Assert.Single(await provider.EmbedAsync(["a passage"], EmbeddingPurpose.Passage, Ct));
+            // Not back yet: nothing moves (the trial load falls back to the CPU again, and the state stays as it was).
+            Assert.False(await provider.TryResumeAsync(Ct));
+            Assert.True(provider.GuardState!.Paused);
+            Assert.False(provider.Execution.OnGpu);
+            // The space keeps the vectors it holds: the CPU's probe recorded for the GPU does not make the CPU's vectors the space's.
+            var gpuProbe = guard.Probe(provider.Model, device)!;
+            guard.Record(guard.Probe(provider.Model, EmbeddingDevices.Cpu)! with { Device = device });
+            Assert.False(await provider.TryResumeAsync(Ct));
+            Assert.True(provider.GuardState!.Paused);
+            guard.Record(gpuProbe);
+
+            // The GPU that made the vectors is back: the model resumes there.
+            back = true;
+            Assert.True(await provider.TryResumeAsync(Ct));
+            Assert.Equal(EmbeddingGuardAction.Proceed, provider.GuardState!.Action);
+            Assert.Equal(EmbeddingGuardReasons.SameDevice, provider.GuardState.Reason);
+            Assert.Equal(device, provider.GuardState.Device);
+            Assert.True(provider.Execution.OnGpu);
+            Assert.DoesNotContain("paused", provider.Execution.Status, StringComparison.Ordinal);
+            Assert.Single(await provider.EmbedAsync(["a passage"], EmbeddingPurpose.Passage, Ct));
+            // Nothing left to resume.
+            Assert.False(await provider.TryResumeAsync(Ct));
+        }
+        finally
+        {
+            if (OnnxExecutionProviderHook.Configure == pack) OnnxExecutionProviderHook.Configure = previous;
+        }
     }
 
     [Fact]
@@ -266,4 +317,14 @@ public sealed class EmbeddingVectorSpaceModelTests(ITestOutputHelper output)
             $"private {Process.GetCurrentProcess().PrivateMemorySize64 >> 20} MB; {provider.ExecutionStatus}"));
         Assert.Equal(sessions, provider.MaxConcurrentCalls);
     }
+}
+
+/// <summary>
+/// The resume test installs a process-wide acceleration pack (<see cref="OnnxExecutionProviderHook.Configure"/>), which every test host sets when
+/// it starts: the class never runs in parallel with other tests.
+/// </summary>
+[CollectionDefinition(Name, DisableParallelization = true)]
+public sealed class EmbeddingVectorSpaceModelCollection
+{
+    public const string Name = "Embedding vector-space guard with the real model (process-wide pack hook, not parallel)";
 }
