@@ -205,7 +205,7 @@ public sealed class QuickSearchService(IServiceProvider services, IStringLocaliz
         var response = await services.GetRequiredService<SearchService>().SearchAsync(scope, new SearchRequest
         {
             Query = query, Mode = SearchModes.Keyword, PageSize = limit, GroupByDocument = true, IncludeRelatedEntities = false,
-            UsageOperation = UsageOperation,
+            UsageOperation = UsageOperation, Rerank = false,
         }, cancellationToken);
         var tokens = QuickMatch.Tokens(query);
         var items = response.Results.Select(r =>

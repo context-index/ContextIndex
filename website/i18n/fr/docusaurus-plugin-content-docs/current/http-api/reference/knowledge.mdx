@@ -1649,6 +1649,17 @@ Une référence : une entité (par clé) ou un document (par identifiant ou chem
 | `uncommittedOnly` | booléen | non |  |
 | `localOnly` | booléen | non |  |
 
+### `SearchRerankInfo` {#schema-searchrerankinfo}
+
+| Propriété | Type | Obligatoire | Description |
+|---|---|---|---|
+| `status` | chaîne | oui |  |
+| `reranker` | chaîne, accepte null | non |  |
+| `name` | chaîne, accepte null | non |  |
+| `candidates` | entier (int32) | non |  |
+| `durationMs` | entier (int64) | non |  |
+| `reason` | chaîne, accepte null | non |  |
+
 ### `SearchResponse` {#schema-searchresponse}
 
 | Propriété | Type | Obligatoire | Description |
@@ -1668,6 +1679,7 @@ Une référence : une entité (par clé) ou un document (par identifiant ou chem
 | `projects` | tableau de [`SearchedProject`](#schema-searchedproject) | non |  |
 | `failedProjects` | tableau de [`ProjectFailure`](#schema-projectfailure) | non |  |
 | `partial` | booléen | non |  |
+| `reranking` | [`SearchRerankInfo`](#schema-searchrerankinfo), accepte null | non |  |
 
 ### `SearchResultItem` {#schema-searchresultitem}
 
@@ -1699,6 +1711,8 @@ Une référence : une entité (par clé) ou un document (par identifiant ou chem
 | `alsoFoundIn` | tableau de [`DuplicateLocation`](#schema-duplicatelocation) | non |  |
 | `attachment` | [`AttachmentInfo`](#schema-attachmentinfo), accepte null | non |  |
 | `attachments` | tableau de [`AttachmentReference`](#schema-attachmentreference) | non |  |
+| `reranked` | booléen, accepte null | non |  |
+| `rerankScore` | nombre (double), accepte null | non |  |
 
 ### `SearchedProject` {#schema-searchedproject}
 

@@ -54,7 +54,7 @@ public sealed class KnowledgeTools(IServiceProvider services)
     public static JsonSerializerOptions NewToolSerializerOptions() => new(Json);
 
     [McpServerTool(Name = "search_knowledge", ReadOnly = true, Destructive = false, Idempotent = true, OpenWorld = false)]
-    [Description("Search indexed documentation and source code (hybrid keyword + semantic by default) in one, several or all accessible projects, even when they use different databases. Every result names its originating project (projectId, projectName), source, path, exact line numbers and a citation; failedProjects lists projects whose database could not be searched (partial result). Use get_document for full text. Queries may be in any language supported by the embedding model (e.g. English, German, French, Italian).")]
+    [Description("Search indexed documentation and source code (hybrid keyword + semantic by default) in one, several or all accessible projects, even when they use different databases. Every result names its originating project (projectId, projectName), source, path, exact line numbers and a citation; failedProjects lists projects whose database could not be searched (partial result); reranking (present when a search reranker is configured) tells whether it re-ordered the leading results (status applied, fallback or skipped; reranked results carry reranked and rerankScore). Use get_document for full text. Queries may be in any language supported by the embedding model (e.g. English, German, French, Italian).")]
     public Task<SearchResponse> SearchKnowledge(
         [Description("Search query.")] string query,
         [Description("Project ids to search (one or several). Omit to search all projects you can access.")] string[]? projectIds = null,

@@ -38,7 +38,9 @@ contextindex search <query> [--project <id>] [--mode hybrid|keyword|semantic] [-
 ```
 
 - السطر الأول: العدد **الإجمالي** للمطابقات (وليس المطابقات المطبوعة فقط)، والوضع الذي **استُخدم**، والوقت
-  بالمللي ثانية.
+  بالمللي ثانية. وما دام مكوّن إضافي لإعادة ترتيب نتائج البحث مختارًا، ينتهي السطر بـ `, reranked by <name>`، أو بـ
+  `, fused order (reranker <name>: <reason>)` (`timeout`، `failed`، `refused`، `invalid-output`) عندما لم يُستخدم مُعيد الترتيب هذه المرة.
+  راجع [إعادة الترتيب](../user-guide/search#reranking).
 - كل نتيجة: `[score] project:source/path:start-end  (matched by) title`، يليها ما يصل إلى **ستة أسطر** من المقتطف، بمسافة بادئة
   قدرها أربع مسافات. يمثّل `source` اسم مجلد المصدر، ويمثّل `start-end` نطاق أسطر المقتطف. تكون «طريقة المطابقة» هي `keyword`،
   أو `semantic`، أو `hybrid` عندما تعثر الطريقتان على المقطع.

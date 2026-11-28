@@ -177,6 +177,9 @@ Yanıt (kısaltılmış):
   `true` olur.
 - Diğer filtreler: `kind` (belge türleri, tekrarlanabilir), `branch`, `pathPrefix`, `approvedOnly`, `committedOnly`, `includeLinked`,
   `collapseDuplicates`.
+- Projeler için bir arama yeniden sıralayıcısı seçiliyken `reranking`, öndeki sonuçları yeniden sıralayıp sıralamadığını belirtir (`status`
+  `applied`, `fallback` veya `skipped`; `reranker`, `name`, `candidates`, `durationMs` ve `reason` ile); yeniden sıralanan sonuçlar
+  `reranked` ve `rerankScore` taşır. Bkz. [Yeniden sıralama](../user-guide/search#reranking).
 
 ### Bir belgeyi okuma {#example-document}
 

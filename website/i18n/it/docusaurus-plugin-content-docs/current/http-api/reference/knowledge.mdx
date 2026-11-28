@@ -1649,6 +1649,17 @@ Un riferimento: un'entità (per chiave) o un documento (per id o percorso), faco
 | `uncommittedOnly` | booleano | no |  |
 | `localOnly` | booleano | no |  |
 
+### `SearchRerankInfo` {#schema-searchrerankinfo}
+
+| Proprietà | Tipo | Obbligatorio | Descrizione |
+|---|---|---|---|
+| `status` | stringa | sì |  |
+| `reranker` | stringa, ammette null | no |  |
+| `name` | stringa, ammette null | no |  |
+| `candidates` | intero (int32) | no |  |
+| `durationMs` | intero (int64) | no |  |
+| `reason` | stringa, ammette null | no |  |
+
 ### `SearchResponse` {#schema-searchresponse}
 
 | Proprietà | Tipo | Obbligatorio | Descrizione |
@@ -1668,6 +1679,7 @@ Un riferimento: un'entità (per chiave) o un documento (per id o percorso), faco
 | `projects` | array di [`SearchedProject`](#schema-searchedproject) | no |  |
 | `failedProjects` | array di [`ProjectFailure`](#schema-projectfailure) | no |  |
 | `partial` | booleano | no |  |
+| `reranking` | [`SearchRerankInfo`](#schema-searchrerankinfo), ammette null | no |  |
 
 ### `SearchResultItem` {#schema-searchresultitem}
 
@@ -1699,6 +1711,8 @@ Un riferimento: un'entità (per chiave) o un documento (per id o percorso), faco
 | `alsoFoundIn` | array di [`DuplicateLocation`](#schema-duplicatelocation) | no |  |
 | `attachment` | [`AttachmentInfo`](#schema-attachmentinfo), ammette null | no |  |
 | `attachments` | array di [`AttachmentReference`](#schema-attachmentreference) | no |  |
+| `reranked` | booleano, ammette null | no |  |
+| `rerankScore` | numero (double), ammette null | no |  |
 
 ### `SearchedProject` {#schema-searchedproject}
 

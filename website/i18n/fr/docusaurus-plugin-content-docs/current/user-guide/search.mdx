@@ -72,6 +72,7 @@ les preuves du chat IA :
 5. **Fichiers de test** : ils perdent une partie de leur score lorsque la requête nomme un symbole défini dans un fichier source ([ci-dessous](#definitions-before-tests)).
 6. **Un résultat par fichier** : le meilleur passage d'un fichier le représente (<span class="ci-ui">+… autres correspondances dans ce document</span>), et
    les passages identiques dans plusieurs projets sont regroupés en un seul résultat lorsque *Fusionner les passages identiques* est activé.
+7. **Réordonnancement** (uniquement avec un plugin de réordonnancement) : un réordonnanceur peut réordonner les premiers résultats ([ci-dessous](#reranking)).
 
 Le **score** affiché sur un résultat est relatif : le meilleur résultat de la recherche obtient `1.000`, les autres une fraction de cette valeur. Il ordonne les résultats
 d'une recherche et ne peut pas être comparé entre différentes recherches. Le badge de mode d'un résultat indique comment il a été trouvé : <span class="ci-ui">Mots-clés</span>,
@@ -104,6 +105,24 @@ Les fichiers de test sont reconnus d'après leur chemin, selon les conventions d
 
 Les noms tels que `Latest.cs`, `Contest.java` ou `AUDIT.md` ne désignent pas des fichiers de test : `Test`, `Spec` et `IT` ne sont pris en compte que comme mots distincts
 à la fin d'un nom.
+
+### Réordonnancement {#reranking}
+
+Un administrateur peut ajouter un **réordonnanceur de recherche** : un plugin qui lit la requête et le texte des premiers résultats (par défaut les 50
+premiers) et les place dans un meilleur ordre, par exemple avec un modèle cross-encoder. ContextIndex n'en fournit aucun ; sans réordonnanceur, l'ordre
+décrit ci-dessus reste tel quel. Il se choisit sous [Paramètres → Réordonnancement de la recherche](../administration/settings#search-reranking), pour tous
+les projets ou par projet.
+
+Lorsqu'un réordonnanceur a réordonné les résultats, un badge discret <span class="ci-ui">Réordonné</span> apparaît à côté du mode utilisé ; son
+infobulle indique le réordonnanceur, le nombre de résultats et la durée (<span class="ci-ui" data-quote="partial">a réordonné les</span>). Le
+score d'un résultat reste la pertinence fusionnée : une liste réordonnée n'est donc pas forcément triée par score. Lorsque le réordonnanceur a été trop lent,
+a échoué ou a renvoyé une réponse invalide, la recherche n'échoue pas : elle affiche l'ordre fusionné avec le badge <span class="ci-ui">Ordre fusionné</span>
+et la raison dans son infobulle. Une recherche sur plusieurs projets n'est réordonnée que si tous utilisent le même réordonnanceur ; les pages situées
+après les résultats réordonnés et les suggestions de la recherche globale ne sont jamais réordonnées.
+
+L'API HTTP, MCP (`search_knowledge`) et la CLI indiquent la même chose : `reranking` avec `status` (`applied`, `fallback`, `skipped`), le
+réordonnanceur, le nombre de `candidates`, `durationMs` et la `reason`, et pour chaque résultat `reranked` et `rerankScore`. `contextindex search`
+ajoute `, reranked by …` ou `, fused order (reranker …: …)` à sa ligne de résumé.
 
 :::warning[Résultats par mots-clés uniquement]
 

@@ -1,0 +1,31 @@
+@using ContextIndex.Core.Extensions
+@using ContextIndex.Modules.Knowledge
+@inject IStringLocalizer<SharedResource> L
+
+@* The search reranker's part in a search (extension point search-reranker): a subtle badge next to the mode used, only while a reranker is
+   selected for the searched projects. "Reranked" with which reranker re-ordered how many results in how long, or "Fused order" with why the
+   reranker was not used this time; nothing when it was not needed (skipped) or none is selected. *@
+@if (Reranking is { Status: SearchRerankStatuses.Applied } applied)
+{
+    <Badge Variant="BadgeVariant.Outline" Title="@L["SearchRerankedHint", applied.Name ?? applied.Reranker ?? "", applied.Candidates, applied.DurationMs]"
+           data-testid="search-reranked" data-ui-id="search.results.reranking" data-ui-key="applied">@L["SearchReranked"]</Badge>
+}
+else if (Reranking is { Status: SearchRerankStatuses.Fallback } fallback)
+{
+    <Badge Variant="BadgeVariant.Dashed" Title="@L["SearchRerankFallbackHint", fallback.Name ?? fallback.Reranker ?? "", Reason(fallback.Reason)]"
+           data-testid="search-rerank-fallback" data-ui-id="search.results.reranking" data-ui-key="fallback">@L["SearchRerankFallback"]</Badge>
+}
+
+@code {
+    /// <summary>The search response's <c>reranking</c> (null without a selected reranker).</summary>
+    [Parameter] public SearchRerankInfo? Reranking { get; set; }
+
+    /// <summary>Why the reranker was not used, in the user's language.</summary>
+    private string Reason(string? reason) => reason switch
+    {
+        SearchRerankReasons.Timeout => L["SearchRerankReasonTimeout"],
+        SearchRerankReasons.Refused => L["SearchRerankReasonRefused"],
+        SearchRerankReasons.InvalidOutput => L["SearchRerankReasonInvalid"],
+        _ => L["SearchRerankReasonFailed"],
+    };
+}

@@ -151,8 +151,9 @@ description: جميع أدوات MCP في ContextIndex مع وسيطاتها (ا
 
 > ابحث في التوثيق والكود المصدري المفهرسَين (ببحث هجين يجمع بين الكلمات المفتاحية والبحث الدلالي افتراضيًا) ضمن مشروع واحد أو عدة مشاريع أو جميع المشاريع التي يمكنك الوصول إليها، حتى
 > عندما تستخدم قواعد بيانات مختلفة. تحدّد كل نتيجة المشروع الذي أتت منه (projectId، وprojectName)، ومجلد المصدر، والمسار، وأرقام الأسطر
-> الدقيقة، واستشهادًا؛ وتسرد failedProjects المشاريع التي تعذّر البحث في قاعدة بياناتها (نتيجة جزئية). استخدم get_document للحصول على
-> النص الكامل. يمكن أن تكون الاستعلامات بأي لغة يدعمها نموذج التضمين (مثل الإنجليزية، أو الألمانية، أو الفرنسية، أو الإيطالية).
+> الدقيقة، واستشهادًا؛ وتسرد failedProjects المشاريع التي تعذّر البحث في قاعدة بياناتها (نتيجة جزئية)؛ ويوضّح reranking (الموجود عند ضبط
+> مُعيد ترتيب للبحث) ما إذا كان قد أعاد ترتيب أوائل النتائج (الحالة applied أو fallback أو skipped؛ وتحمل النتائج المعاد ترتيبها reranked
+> وrerankScore). استخدم get_document للحصول على النص الكامل. يمكن أن تكون الاستعلامات بأي لغة يدعمها نموذج التضمين (مثل الإنجليزية، أو الألمانية، أو الفرنسية، أو الإيطالية).
 
 | الوسيطة | النوع | القيمة الافتراضية | القواعد |
 |---|---|---|---|
@@ -171,13 +172,16 @@ description: جميع أدوات MCP في ContextIndex مع وسيطاتها (ا
 
 **النتيجة.** `query`، و`modeRequested`، و`modeUsed`، و`page`، و`pageSize`، و`totalResults`، و`hasMore`، و`projectsSearched`، و`results[]`،
 و`relatedEntities[]`، و`warnings[]`، و`elapsedMs`، و`projects[]` (`id`، و`name`، و`storage`، و`status`: إما `searched` أو `failed`، و`error`)،
-و`failedProjects[]` (`projectId`، و`reason`)، و`partial`.
+و`failedProjects[]` (`projectId`، و`reason`)، و`partial`، ولا يظهر `reranking` إلا ما دام مُعيد ترتيب للبحث مختارًا للمشاريع
+(`status`: إما `applied` أو `fallback` أو `skipped`؛ و`reranker`، و`name`، و`candidates`، و`durationMs`، و`reason`؛ راجع
+[إعادة الترتيب](../user-guide/search#reranking)).
 
 كل نتيجة: `documentId`، و`chunkId`، و`projectId`، و`projectName`، و`storage` (`sqlite`، أو `postgresql`، أو `shared-sqlite`، أو
 `shared-postgresql`)، و`source`، و`path`، و`title`، و`kind`، و`headingPath`، و`startLine`، و`endLine`، و`excerpt` (بحد أقصى 8 أسطر)،
 و`excerptStartLine`، و`excerptEndLine`، و`score`، و`matchedBy` (`keyword`، أو `semantic`، أو `hybrid` لكليهما)، و`branch`، و`commit`،
 و`uncommitted`، و`scope`، و`otherMatchesInDocument`، و`citation`، و`alsoFoundIn[]` (`projectId`، و`source`، و`path`، و`startLine`،
-و`documentId`). أما `relatedEntities[]`: فتتضمن `key`، و`kind`، و`name`، و`projectId`، و`documentId`، و`location` (`path:line`)، و`relations`.
+و`documentId`)، وبعد أن يعيد مُعيد الترتيب ترتيبها: `reranked` (`true`) و`rerankScore` (درجة مُعيد الترتيب؛ وتبقى `score` هي الصلة
+المدمجة). أما `relatedEntities[]`: فتتضمن `key`، و`kind`، و`name`، و`projectId`، و`documentId`، و`location` (`path:line`)، و`relations`.
 
 ```json
 {

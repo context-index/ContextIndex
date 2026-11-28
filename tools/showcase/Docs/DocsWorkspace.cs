@@ -783,6 +783,14 @@ public sealed partial class DocsScenario
             { "excerpt", ".ci-result-excerpt" },
             { "actions", ".ci-result-actions" },
         }));
+        // The reranked indicator (extension point search-reranker) appears only while a reranker plugin is selected for the projects; the
+        // capture runs when the documentation installation has one.
+        if (await page.Locator("[data-ui-id='search.results.reranking']").CountAsync() > 0)
+            await TryShotAsync("search/reranked", variant, () => shots.DetailAsync(page, variant, "search/reranked", ".ci-cluster:has([data-ui-id='search.results.reranking'])", new Regions
+            {
+                { "summary", ".ci-results-summary" },
+                { "reranked", "[data-ui-id='search.results.reranking']" },
+            }, pad: 16));
         await TryShotAsync("search/filters", variant, async () =>
         {
             await page.Locator("[data-testid=search-projects-filter]").ClickAsync();

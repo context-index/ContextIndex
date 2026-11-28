@@ -140,6 +140,40 @@ kapsamı. `0` otomatik anlamına gelir; her alan, otomatik modun bu sunucuda ney
 sonuçları daha kesin, dizini ise daha büyük hâle getirir; daha büyük bölümler sonuç başına daha fazla bağlam sağlar. Değişmeyen dosyalar, tam yeniden
 oluşturmaya kadar mevcut bölümlerini korur (proje sayfası, <span class="ci-ui">Tam yeniden oluşturma</span>).
 
+## Aramayı yeniden sıralama {#search-reranking}
+
+<span class="ci-ui">Aramayı yeniden sıralama</span> bölümü, birleştirilmiş sıralamadan sonra öndeki arama sonuçlarını yeniden sıralayan bir
+yeniden sıralama eklentisi seçer (`search-reranker` genişletme noktası, eklenti API 1.6); örneğin bir cross-encoder modeliyle. ContextIndex kendi
+yeniden sıralayıcısını getirmez: <span class="ci-ui">Hiçbir etkin eklenti yeniden sıralayıcı sağlamıyor. Arama sonuçları birleştirilmiş sırayı korur.</span>
+
+<Screenshot
+  name="settings/search-reranking"
+  alt="Aramayı yeniden sıralama bölümü: yeniden sıralayıcı, yeniden sıralanacak sonuçlar, süre sınırı ve geri dönüşün açıklaması"
+  marks={[
+    {n: 1, region: 'no-plugins'},
+    {n: 2, region: 'reranker'},
+    {n: 3, region: 'top-k'},
+    {n: 4, region: 'time-limit'},
+    {n: 5, region: 'explanation'},
+  ]}
+/>
+
+| # | Ayar | Varsayılan | Aralık | Etki |
+|---|---|---|---|---|
+| 1 | – | – | – | Hiçbir etkin eklenti yeniden sıralayıcı sağlamadığı sürece gösterilir; yeniden sıralayıcı listesi bu durumda devre dışıdır. |
+| 2 | <span class="ci-ui">Yeniden sıralayıcı</span> | <span class="ci-ui">Yok (birleştirilmiş sıra)</span> | etkin eklentilerin yeniden sıralayıcıları | <span class="ci-ui">Kendi seçimi olmayan her projede kullanılır. Seçim hemen geçerli olur; top-k ve süre sınırı kaydettiğinizde geçerli olur.</span> Değişiklik `extension-point.selection-changed` olarak denetim kaydına alınır. |
+| 3 | <span class="ci-ui">Yeniden sıralanacak sonuçlar (top-k)</span> | 50 | 2–200 | <span class="ci-ui">Yeniden sıralayıcının yeniden sıraladığı öndeki sonuçlar (2-200); sonrakiler birleştirilmiş sırayı korur.</span> Ayar: `SearchRerankTopK` (`PUT /api/v1/admin/settings` içinde `searchRerankTopK`). |
+| 4 | <span class="ci-ui">Süre sınırı</span> | 1500 ms | 50–30000 ms | <span class="ci-ui">Yeniden sıralayıcı daha uzun sürerse (50-30000 ms), arama birleştirilmiş sırayla yanıt verir.</span> Ayar: `SearchRerankTimeoutMs` (`searchRerankTimeoutMs`). |
+| 5 | – | – | – | <span class="ci-ui">Yeniden sıralayıcı çok yavaşsa, başarısız olursa veya geçersiz yanıt verirse arama sessizce birleştirilmiş sırayı korur ve denetim günlüğü geri dönüşü kaydeder (saatte en fazla bir kez). Yeniden sıralayıcı, embedding için CPU ve GPU sınırlarını ve arka plan önceliğini kullanır (Kaynak sınırları).</span> |
+
+Bir eklenti yeniden sıralayıcı sağladığı sürece <span class="ci-ui">Proje başına</span> bir projenin başka bir yeniden sıralayıcı kullanmasını
+sağlar: <span class="ci-ui">Proje</span> ve <span class="ci-ui">Bu projenin yeniden sıralayıcısı</span> seçeneklerini belirleyin ya da yukarıdaki
+seçimi izlemek için <span class="ci-ui" data-quote="partial">Tüm projelerle aynı</span> seçeneğini seçin. <span class="ci-ui">Bir proje başka bir
+yeniden sıralayıcı kullanabilir. Birden çok projedeki arama yalnızca hepsi aynı yeniden sıralayıcıyı kullandığında yeniden sıralanır.</span> Aynı
+seçimler **Yönetim → Eklentiler → Genişletme noktaları** altında, `PUT /api/v1/admin/extension-points/search-reranker/selection` ile veya
+`contextindex extensions select search-reranker <key> [--project <id>]` ile yapılır. Yeniden sıralanmış bir aramanın görünümü:
+[Yeniden sıralama](../user-guide/search#reranking); eklenti geliştiricileri için: [Arama yeniden sıralayıcısı](../developer-guide/plugin-sdk.md#search-reranker).
+
 ## Dosya türleri {#file-types}
 
 <Screenshot

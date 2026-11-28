@@ -138,6 +138,7 @@ embeddings tardó aproximadamente una cuarta parte más y la ejecución completa
 | Embeddings en el procesador, tokenización | Procesador | Límite de CPU de la indexación, límite de CPU del proyecto, del modelo, de la función Embeddings o del procesador, prioridad en segundo plano |
 | Respuestas del chat de los modelos locales (llama.cpp) | GPU y procesador | Límite de GPU del modelo, de la función Chat o del dispositivo (una pausa antes de cada token), límite de CPU (hilos de generación) |
 | Búsquedas, embeddings de consultas, la interfaz web, las herramientas MCP | Procesador, GPU | Nunca se limitan (interactivos); su tiempo de GPU cuenta en la parte de ContextIndex |
+| Un plugin reordenador de búsqueda ([Reordenación de la búsqueda](./settings#search-reranking)) | GPU, NPU o procesador | Los límites de GPU y CPU de la función Embeddings o del dispositivo (una espera antes de cada llamada; contada como la función `reranking`), prioridad en segundo plano y su propio límite de tiempo |
 | Carga de modelos, calentamiento, la autoprueba de un modelo de chat, la comprobación puntual del espacio vectorial | GPU / procesador | Sin límite (unos segundos) |
 | Servidores de embeddings y de chat (Ollama, compatibles con OpenAI) | El otro servidor | No es la máquina de ContextIndex |
 | Construcción de índices vectoriales de PostgreSQL | El servidor de base de datos | `maintenance_work_mem` ([Rendimiento de la indexación](./indexing-performance#postgresql-vector-index)) |
