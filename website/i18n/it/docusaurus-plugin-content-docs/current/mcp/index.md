@@ -7,7 +7,7 @@ ContextIndex è un **server MCP**. Un agente di programmazione (Claude Code, Cod
 client MCP) si connette al server e ne chiama gli strumenti invece di leggere migliaia di file: ricerca ibrida con riferimenti alle righe,
 documenti completi, tabelle di database, relazioni tra entità, tracce delle dipendenze, analisi dell'impatto, architettura e struttura del progetto.
 
-Gli stessi 16 strumenti sono disponibili tramite due trasporti. Entrambi sono in **sola lettura**: nessuno strumento può modificare un file sorgente, la documentazione, la cronologia
+Gli stessi 17 strumenti sono disponibili tramite due trasporti. Entrambi sono in **sola lettura**: nessuno strumento può modificare un file sorgente, la documentazione, la cronologia
 Git, l'indice o la configurazione di ContextIndex.
 
 ## Locale o remoto {#local-or-remote}
