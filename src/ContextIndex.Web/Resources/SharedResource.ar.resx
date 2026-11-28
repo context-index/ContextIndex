@@ -6854,4 +6854,96 @@
   <data name="Svc_CloudTrialUnavailable" xml:space="preserve"><value>لا يقدّم {0} فترة تجريبية.</value></data>
   <data name="Svc_CloudTrialsClosed" xml:space="preserve"><value>الفترات التجريبية غير متاحة.</value></data>
   <data name="Svc_CloudUnreachable" xml:space="preserve"><value>لا يوجد اتصال بخدمة ContextIndex Cloud على {0}. يتطلب ذلك اتصالًا بالإنترنت: صِل هذا الخادم بالإنترنت وحاول مجددًا.</value></data>
+  <data name="CloudArtifactsNone" xml:space="preserve"><value>لا توجد تنزيلات لهذا الإصدار.</value></data>
+  <data name="CloudArtifactsTitle" xml:space="preserve"><value>تنزيلات {0}</value></data>
+  <data name="CloudBuy" xml:space="preserve"><value>شراء</value></data>
+  <data name="CloudBuyCredit" xml:space="preserve"><value>شراء مزيد من رصيد التنزيل:</value></data>
+  <data name="CloudBuyTitle" xml:space="preserve"><value>شراء {0}</value></data>
+  <data name="CloudCheckout" xml:space="preserve"><value>المتابعة إلى الدفع</value></data>
+  <data name="CloudCheckoutEmail" xml:space="preserve"><value>البريد الإلكتروني المستخدم عند الدفع</value></data>
+  <data name="CloudCurrency" xml:space="preserve"><value>العملة</value></data>
+  <data name="CloudCurrencyCheckout" xml:space="preserve"><value>تُحدَّد عند الدفع</value></data>
+  <data name="CloudDeviceAlreadyLicensed" xml:space="preserve"><value>لدى هذا الجهاز بالفعل ترخيص لـ {0}: المقعد الجديد مخصص لجهاز آخر.</value></data>
+  <data name="CloudDownloadInstall" xml:space="preserve"><value>تثبيت</value></data>
+  <data name="CloudDownloadInstalledToast" xml:space="preserve"><value>ثُبِّتت حزمة المكوّن الإضافي.</value></data>
+  <data name="CloudDownloadKind_index-bundle" xml:space="preserve"><value>حزمة فهرس</value></data>
+  <data name="CloudDownloadKind_model" xml:space="preserve"><value>نموذج</value></data>
+  <data name="CloudDownloadKind_other" xml:space="preserve"><value>ملف آخر</value></data>
+  <data name="CloudDownloadKind_plugin-package" xml:space="preserve"><value>حزمة مكوّن إضافي</value></data>
+  <data name="CloudDownloadProgress" xml:space="preserve"><value>{0} من {1} · الجزء {2} من {3}</value></data>
+  <data name="CloudDownloadStartedToast" xml:space="preserve"><value>بدأ تنزيل {0}.</value></data>
+  <data name="CloudDownloadStatus_cancelled" xml:space="preserve"><value>ملغى</value></data>
+  <data name="CloudDownloadStatus_completed" xml:space="preserve"><value>مكتمل</value></data>
+  <data name="CloudDownloadStatus_failed" xml:space="preserve"><value>فاشل</value></data>
+  <data name="CloudDownloadStatus_interrupted" xml:space="preserve"><value>منقطع: يُستأنف عند الاتصال</value></data>
+  <data name="CloudDownloadStatus_running" xml:space="preserve"><value>جارٍ التنزيل</value></data>
+  <data name="CloudDownloadsHint" xml:space="preserve"><value>ينزّل هذا الخادم حزم الحساب المرتبط وحزم فهارسه ونماذجه مباشرةً من التخزين، جزءًا تلو الآخر، ويتحقق من كل جزء. ويُستأنف التنزيل المنقطع ما دام الخادم متصلًا. ولا تُرحَّل حصة دورة الفوترة إلى الدورة التالية؛ أما رصيد التنزيل فلا تنتهي صلاحيته.</value></data>
+  <data name="CloudDownloadsTitle" xml:space="preserve"><value>التنزيلات</value></data>
+  <data name="CloudEdition" xml:space="preserve"><value>الإصدار</value></data>
+  <data name="CloudEditionBusinessText" xml:space="preserve"><value>Business: للشركات، مع عدة مقاعد أجهزة؛ ويُدخَل الرقم الضريبي واسم الشركة عند الدفع.</value></data>
+  <data name="CloudEditionProfessionalText" xml:space="preserve"><value>Professional: لشخص واحد يعمل تجاريًا، مع مقعد واحد.</value></data>
+  <data name="CloudFreeMoves" xml:space="preserve"><value>عدد مرات النقل المجاني المتبقية لهذا الجهاز: {0} (تنتهي الفترة في {1}).</value></data>
+  <data name="CloudLicenceKey" xml:space="preserve"><value>مفتاح الترخيص</value></data>
+  <data name="CloudLicenceKeyKeep" xml:space="preserve"><value>احتفظ بمفتاح الترخيص هذا: فهو يربط الخادم مجددًا بعد إعادة تثبيته. ويرد أيضًا في الإيصالات والفواتير.</value></data>
+  <data name="CloudOpenCheckout" xml:space="preserve"><value>فتح صفحة الدفع</value></data>
+  <data name="CloudPurchaseCompleted" xml:space="preserve"><value>دُفع ثمن {0} ({1}) في {2}؛ وثُبِّتت التراخيص.</value></data>
+  <data name="CloudPurchaseEmail" xml:space="preserve"><value>البريد الإلكتروني للترخيص</value></data>
+  <data name="CloudPurchaseEmailConfirm" xml:space="preserve"><value>هذا هو البريد الإلكتروني للترخيص</value></data>
+  <data name="CloudPurchaseEmailHint" xml:space="preserve"><value>تُعبَّأ صفحة الدفع مسبقًا بهذا البريد الإلكتروني؛ وإليه يُرسَل الترخيص والإيصالات والفواتير.</value></data>
+  <data name="CloudPurchasePaidToast" xml:space="preserve"><value>دُفع ثمن {0}؛ وثُبِّتت التراخيص.</value></data>
+  <data name="CloudPurchasePending" xml:space="preserve"><value>في انتظار دفع ثمن {0} ({1}، مقاعد الأجهزة: {2}) حتى {3}. أكمِل الدفع في صفحة الدفع؛ وستلاحظ هذه الصفحة ذلك خلال ثوانٍ.</value></data>
+  <data name="CloudPurchaseTotal" xml:space="preserve"><value>الإجمالي: {0}</value></data>
+  <data name="CloudQuotaCheck" xml:space="preserve"><value>التحقق من الحصة</value></data>
+  <data name="CloudQuotaLine" xml:space="preserve"><value>حصة التنزيل: استُخدم {0} من {1} في دورة الفوترة هذه (حتى {2})؛ ورصيد التنزيل المتبقي: {3}.</value></data>
+  <data name="CloudRecover" xml:space="preserve"><value>الاستعادة بمفتاح ترخيص</value></data>
+  <data name="CloudRecoverText" xml:space="preserve"><value>هل أعدت تثبيت الخادم؟ أدخل مفتاح الترخيص الذي حصلت عليه عند الشراء (ويرد أيضًا في الإيصالات) والبريد الإلكتروني المستخدم عند الدفع. فيُربط الخادم بذلك الحساب مجددًا وتُثبَّت تراخيصه.</value></data>
+  <data name="CloudRecoverTitle" xml:space="preserve"><value>إعادة الربط بمفتاح ترخيص</value></data>
+  <data name="CloudRecoveredToast" xml:space="preserve"><value>أُعيد الربط؛ وعدد التراخيص المثبَّتة: {0}.</value></data>
+  <data name="CloudRefund" xml:space="preserve"><value>طلب استرداد المبلغ</value></data>
+  <data name="CloudRefundDoneToast" xml:space="preserve"><value>استُرد المبلغ؛ وأُزيل ترخيص {0}.</value></data>
+  <data name="CloudRefundPending" xml:space="preserve"><value>طُلب استرداد المبلغ في {0}: قيد المراجعة</value></data>
+  <data name="CloudRefundReason" xml:space="preserve"><value>السبب (اختياري)</value></data>
+  <data name="CloudRefundRefunded" xml:space="preserve"><value>استُرد المبلغ في {0}</value></data>
+  <data name="CloudRefundSentToast" xml:space="preserve"><value>طلبك لاسترداد المبلغ قيد المراجعة؛ وسنرد عليك عبر البريد الإلكتروني.</value></data>
+  <data name="CloudRefundText" xml:space="preserve"><value>يُقدَّم استرداد المبلغ بادرةَ حسن نية خلال الأيام الـ{0} التالية للدفعة الأولى: فقد تنازلت عند الدفع عن حق العدول المقرَّر قانونًا. ويُراجَع كل طلب ويُرَد عليه عبر البريد الإلكتروني. ويستمر المكوّن الإضافي في العمل حتى يُلغى الترخيص.</value></data>
+  <data name="CloudRefundTitle" xml:space="preserve"><value>طلب استرداد مبلغ {0}</value></data>
+  <data name="CloudRefundWindow" xml:space="preserve"><value>مهلة الاسترداد حتى {0}</value></data>
+  <data name="CloudSeats" xml:space="preserve"><value>مقاعد الأجهزة</value></data>
+  <data name="CloudSubscriptionInGrace" xml:space="preserve"><value>فترة السماح حتى {0}: لم يصل التجديد بعد</value></data>
+  <data name="CloudSubscriptionSeats" xml:space="preserve"><value>مقاعد الأجهزة: {0}</value></data>
+  <data name="CloudSubscriptionUntil" xml:space="preserve"><value>صالح حتى {0}، مع فترة سماح حتى {1}</value></data>
+  <data name="CloudSubscriptionUserSeats" xml:space="preserve"><value>مقاعد المستخدمين: {0}</value></data>
+  <data name="CloudSubscriptionsHint" xml:space="preserve"><value>التراخيص المدفوعة لهذا الخادم. يظل الترخيص يعمل خلال أيام السماح الـ{0} بعد انتهائه ريثما يُجلب التجديد. ويُقدَّم استرداد المبلغ بادرةَ حسن نية خلال الأيام الـ{1} التالية للدفعة الأولى.</value></data>
+  <data name="CloudSubscriptionsTitle" xml:space="preserve"><value>الاشتراكات</value></data>
+  <data name="CloudUserSeats" xml:space="preserve"><value>المستخدمون</value></data>
+  <data name="CloudUserSeatsHint" xml:space="preserve"><value>يُرخَّص {0} لكل جهاز ولكل مستخدم؛ والمقصود هنا عدد الأشخاص الذين يستخدمونه.</value></data>
+  <data name="NtfBody_plugin_new" xml:space="preserve"><value>{0} متاح الآن في متجر ContextIndex Cloud. {1}</value></data>
+  <data name="NtfTitle_plugin_new" xml:space="preserve"><value>جديد في المتجر: {0}</value></data>
+  <data name="NtfType_plugin_new" xml:space="preserve"><value>مكوّن إضافي جديد في المتجر</value></data>
+  <data name="Svc_CloudCurrencyInvalid" xml:space="preserve"><value>اختر CHF أو USD، أو اترك تحديد العملة لصفحة الدفع.</value></data>
+  <data name="Svc_CloudDownloadChecksum" xml:space="preserve"><value>الجزء {0} من التنزيل لا يطابق مجموعه الاختباري، حتى بعد تنزيله مرة أخرى.</value></data>
+  <data name="Svc_CloudDownloadInterrupted" xml:space="preserve"><value>انقطع التنزيل ({0})؛ ويُستأنف مع التحقق التالي ما دام الخادم متصلًا.</value></data>
+  <data name="Svc_CloudDownloadKindInvalid" xml:space="preserve"><value>نوع التنزيل هو plugin-package أو index-bundle أو model أو other.</value></data>
+  <data name="Svc_CloudDownloadNotEntitled" xml:space="preserve"><value>لا يتضمن أي ترخيص في الحساب المرتبط هذا التنزيل.</value></data>
+  <data name="Svc_CloudDownloadNotFinished" xml:space="preserve"><value>لم يكتمل التنزيل بعد.</value></data>
+  <data name="Svc_CloudDownloadNotFound" xml:space="preserve"><value>لا يوجد تنزيل بالمعرّف {0}.</value></data>
+  <data name="Svc_CloudDownloadNotPackage" xml:space="preserve"><value>لا يمكن تثبيت إلا حزمة مكوّن إضافي جرى تنزيلها.</value></data>
+  <data name="Svc_CloudDownloadQuotaExceeded" xml:space="preserve"><value>نفدت حصة التنزيل: يلزم {0} بايت، ويتبقى {1} بايت. اشترِ مزيدًا من رصيد التنزيل (لا تنتهي صلاحيته) أو انتظر دورة الفوترة التالية ({2}).</value></data>
+  <data name="Svc_CloudDownloadSessionExpired" xml:space="preserve"><value>انتهت صلاحية جلسة التنزيل (بعد 72 ساعة)؛ ابدأ التنزيل من جديد (وتُحتسب تكلفته مرة أخرى).</value></data>
+  <data name="Svc_CloudDownloadUnknown" xml:space="preserve"><value>لا تعرف خدمة ContextIndex Cloud هذا التنزيل.</value></data>
+  <data name="Svc_CloudDownloadVersionMismatch" xml:space="preserve"><value>هذا التنزيل مخصص لإصدار ContextIndex {0}، لا لهذا الإصدار {1}.</value></data>
+  <data name="Svc_CloudEditionUnavailable" xml:space="preserve"><value>لا يتوفر للبيع إصدار {1} من {0}؛ اختر Business أو Professional.</value></data>
+  <data name="Svc_CloudLicenceKeyRequired" xml:space="preserve"><value>أدخل مفتاح الترخيص والبريد الإلكتروني المستخدم عند الدفع.</value></data>
+  <data name="Svc_CloudLicenceKeyUnknown" xml:space="preserve"><value>لا يطابق أي ترخيص هذا المفتاح وعنوان البريد الإلكتروني هذا.</value></data>
+  <data name="Svc_CloudNoPendingPurchase" xml:space="preserve"><value>لا توجد عملية شراء قيد التنفيذ.</value></data>
+  <data name="Svc_CloudNotForSale" xml:space="preserve"><value>{0} غير معروض للبيع.</value></data>
+  <data name="Svc_CloudPurchaseEmailRequired" xml:space="preserve"><value>أدخل البريد الإلكتروني للترخيص وأكِّده: تُعبَّأ به صفحة الدفع مسبقًا، وإليه يُرسَل الترخيص وإيصالاته.</value></data>
+  <data name="Svc_CloudPurchaseExpired" xml:space="preserve"><value>انتهت جلسة الدفع دون إتمام الدفع؛ ابدأ عملية الشراء من جديد.</value></data>
+  <data name="Svc_CloudPurchaseNeedsLink" xml:space="preserve"><value>تتطلب المكوّنات الإضافية المدفوعة حسابًا في ContextIndex Cloud: اربط هذا التثبيت بحساب أولًا.</value></data>
+  <data name="Svc_CloudPurchaseSeats" xml:space="preserve"><value>اختر عددًا من مقاعد الأجهزة بين 1 و{0}.</value></data>
+  <data name="Svc_CloudRefundAlreadyRequested" xml:space="preserve"><value>سبق طلب استرداد المبلغ لهذا الاشتراك؛ وسيصل الرد عبر البريد الإلكتروني.</value></data>
+  <data name="Svc_CloudRefundNotPaid" xml:space="preserve"><value>لا يملك {0} على هذا الخادم ترخيصًا مدفوعًا من ContextIndex Cloud يمكن استرداد مبلغه.</value></data>
+  <data name="Svc_CloudRefundUnavailable" xml:space="preserve"><value>لا يتوفر استرداد المبلغ لهذا الاشتراك.</value></data>
+  <data name="Svc_CloudSalesClosed" xml:space="preserve"><value>الشراء غير متاح.</value></data>
+  <data name="Svc_CloudUserSeatsRequired" xml:space="preserve"><value>يُرخَّص {0} لكل جهاز ولكل مستخدم: أدخل عدد المستخدمين (من 1 إلى {1}).</value></data>
 </root>

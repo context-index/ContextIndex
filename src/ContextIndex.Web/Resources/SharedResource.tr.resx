@@ -6854,4 +6854,96 @@
   <data name="Svc_CloudTrialUnavailable" xml:space="preserve"><value>{0} deneme sunmuyor.</value></data>
   <data name="Svc_CloudTrialsClosed" xml:space="preserve"><value>Deneme kullanılamıyor.</value></data>
   <data name="Svc_CloudUnreachable" xml:space="preserve"><value>ContextIndex Cloud ({0}) ile bağlantı yok. Bu işlem internet bağlantısı gerektirir: bu sunucuyu internete bağlayın ve yeniden deneyin.</value></data>
+  <data name="CloudArtifactsNone" xml:space="preserve"><value>Bu sürüm için indirme yok.</value></data>
+  <data name="CloudArtifactsTitle" xml:space="preserve"><value>İndirmeler: {0}</value></data>
+  <data name="CloudBuy" xml:space="preserve"><value>Satın al</value></data>
+  <data name="CloudBuyCredit" xml:space="preserve"><value>Daha fazla indirme kredisi satın al:</value></data>
+  <data name="CloudBuyTitle" xml:space="preserve"><value>{0} eklentisini satın al</value></data>
+  <data name="CloudCheckout" xml:space="preserve"><value>Ödeme sayfasına geç</value></data>
+  <data name="CloudCheckoutEmail" xml:space="preserve"><value>Ödemede kullanılan e-posta</value></data>
+  <data name="CloudCurrency" xml:space="preserve"><value>Para birimi</value></data>
+  <data name="CloudCurrencyCheckout" xml:space="preserve"><value>Ödeme sayfasında seçilir</value></data>
+  <data name="CloudDeviceAlreadyLicensed" xml:space="preserve"><value>Bu cihazın {0} için zaten bir lisansı var: yeni koltuk başka bir cihaz içindir.</value></data>
+  <data name="CloudDownloadInstall" xml:space="preserve"><value>Kur</value></data>
+  <data name="CloudDownloadInstalledToast" xml:space="preserve"><value>Eklenti paketi kuruldu.</value></data>
+  <data name="CloudDownloadKind_index-bundle" xml:space="preserve"><value>Dizin paketi</value></data>
+  <data name="CloudDownloadKind_model" xml:space="preserve"><value>Model</value></data>
+  <data name="CloudDownloadKind_other" xml:space="preserve"><value>Diğer dosya</value></data>
+  <data name="CloudDownloadKind_plugin-package" xml:space="preserve"><value>Eklenti paketi</value></data>
+  <data name="CloudDownloadProgress" xml:space="preserve"><value>{0} / {1} · parça {2} / {3}</value></data>
+  <data name="CloudDownloadStartedToast" xml:space="preserve"><value>{0} indirmesi başladı.</value></data>
+  <data name="CloudDownloadStatus_cancelled" xml:space="preserve"><value>İptal edildi</value></data>
+  <data name="CloudDownloadStatus_completed" xml:space="preserve"><value>Tamamlandı</value></data>
+  <data name="CloudDownloadStatus_failed" xml:space="preserve"><value>Başarısız oldu</value></data>
+  <data name="CloudDownloadStatus_interrupted" xml:space="preserve"><value>Kesintiye uğradı: çevrimiçiyken devam eder</value></data>
+  <data name="CloudDownloadStatus_running" xml:space="preserve"><value>İndiriliyor</value></data>
+  <data name="CloudDownloadsHint" xml:space="preserve"><value>Bu sunucu, bağlı hesabın paketlerini, dizin paketlerini ve modellerini doğrudan depolamadan parça parça indirir ve her parçayı doğrular. Kesintiye uğrayan bir indirme, sunucu çevrimiçiyken devam eder. Bir fatura döneminin kotası sonraki döneme aktarılmaz; indirme kredisinin süresi dolmaz.</value></data>
+  <data name="CloudDownloadsTitle" xml:space="preserve"><value>İndirmeler</value></data>
+  <data name="CloudEdition" xml:space="preserve"><value>Sürüm</value></data>
+  <data name="CloudEditionBusinessText" xml:space="preserve"><value>Business: şirketler için, birden çok cihaz koltuğuyla; vergi numarası ve şirket adı ödeme sayfasında girilir.</value></data>
+  <data name="CloudEditionProfessionalText" xml:space="preserve"><value>Professional: ticari olarak çalışan tek bir kişi için, bir koltukla.</value></data>
+  <data name="CloudFreeMoves" xml:space="preserve"><value>Bu cihaz {0} kez daha ücretsiz taşınabilir (dönem {1} tarihinde sona erer).</value></data>
+  <data name="CloudLicenceKey" xml:space="preserve"><value>Lisans anahtarı</value></data>
+  <data name="CloudLicenceKeyKeep" xml:space="preserve"><value>Bu lisans anahtarını saklayın: yeniden kurulan bir sunucuyu tekrar bağlar. Makbuzlarda ve faturalarda da yer alır.</value></data>
+  <data name="CloudOpenCheckout" xml:space="preserve"><value>Ödeme sayfasını aç</value></data>
+  <data name="CloudPurchaseCompleted" xml:space="preserve"><value>{0} ({1}) {2} tarihinde ödendi; lisanslar kuruldu.</value></data>
+  <data name="CloudPurchaseEmail" xml:space="preserve"><value>Lisans e-postası</value></data>
+  <data name="CloudPurchaseEmailConfirm" xml:space="preserve"><value>Bu, lisansın e-postasıdır</value></data>
+  <data name="CloudPurchaseEmailHint" xml:space="preserve"><value>Ödeme sayfası bu e-postayla önceden doldurulur; lisans, makbuzlar ve faturalar bu adrese gönderilir.</value></data>
+  <data name="CloudPurchasePaidToast" xml:space="preserve"><value>{0} ödendi; lisanslar kuruldu.</value></data>
+  <data name="CloudPurchasePending" xml:space="preserve"><value>{0} ödemesi {3} tarihine kadar bekleniyor ({1}, {2} cihaz koltuğu). Ödemeyi ödeme sayfasında tamamlayın; bu sayfa bunu birkaç saniye içinde fark eder.</value></data>
+  <data name="CloudPurchaseTotal" xml:space="preserve"><value>Toplam: {0}</value></data>
+  <data name="CloudQuotaCheck" xml:space="preserve"><value>Kotayı denetle</value></data>
+  <data name="CloudQuotaLine" xml:space="preserve"><value>İndirme kotası: bu fatura döneminde ({2} tarihine kadar) {1} içinden {0} kullanıldı; kalan indirme kredisi: {3}.</value></data>
+  <data name="CloudRecover" xml:space="preserve"><value>Lisans anahtarıyla kurtar</value></data>
+  <data name="CloudRecoverText" xml:space="preserve"><value>Sunucuyu yeniden mi kurdunuz? Satın almadaki lisans anahtarını (makbuzlarda da yer alır) ve ödemede kullanılan e-postayı girin. Sunucu o hesaba yeniden bağlanır ve lisansları kurulur.</value></data>
+  <data name="CloudRecoverTitle" xml:space="preserve"><value>Lisans anahtarıyla yeniden bağla</value></data>
+  <data name="CloudRecoveredToast" xml:space="preserve"><value>Yeniden bağlandı; {0} lisans kuruldu.</value></data>
+  <data name="CloudRefund" xml:space="preserve"><value>İade iste</value></data>
+  <data name="CloudRefundDoneToast" xml:space="preserve"><value>İade edildi; {0} lisansı kaldırıldı.</value></data>
+  <data name="CloudRefundPending" xml:space="preserve"><value>İade {0} tarihinde istendi: inceleniyor</value></data>
+  <data name="CloudRefundReason" xml:space="preserve"><value>Neden (isteğe bağlı)</value></data>
+  <data name="CloudRefundRefunded" xml:space="preserve"><value>{0} tarihinde iade edildi</value></data>
+  <data name="CloudRefundSentToast" xml:space="preserve"><value>İade talebiniz inceleniyor; e-postayla yanıt vereceğiz.</value></data>
+  <data name="CloudRefundText" xml:space="preserve"><value>İadeler, ilk ödemeden sonraki {0} gün içinde iyi niyet teklifi olarak sunulur: yasal cayma hakkından ödeme sayfasında feragat ettiniz. Her talep incelenir ve e-postayla yanıtlanır. Eklenti, lisans iptal edilene kadar çalışmaya devam eder.</value></data>
+  <data name="CloudRefundTitle" xml:space="preserve"><value>{0} için iade iste</value></data>
+  <data name="CloudRefundWindow" xml:space="preserve"><value>İade süresi: {0} tarihine kadar</value></data>
+  <data name="CloudSeats" xml:space="preserve"><value>Cihaz koltukları</value></data>
+  <data name="CloudSubscriptionInGrace" xml:space="preserve"><value>{0} tarihine kadar ek süre: yenileme henüz gelmedi</value></data>
+  <data name="CloudSubscriptionSeats" xml:space="preserve"><value>{0} cihaz koltuğu</value></data>
+  <data name="CloudSubscriptionUntil" xml:space="preserve"><value>{0} tarihine kadar geçerli, ek süreyle {1} tarihine kadar</value></data>
+  <data name="CloudSubscriptionUserSeats" xml:space="preserve"><value>{0} kullanıcı koltuğu</value></data>
+  <data name="CloudSubscriptionsHint" xml:space="preserve"><value>Bu sunucunun ücretli lisansları. Bir lisans, sona erdikten sonra yenileme getirilirken {0} günlük ek süre boyunca çalışmaya devam eder. İadeler, ilk ödemeden sonraki {1} gün içinde iyi niyet teklifi olarak sunulur.</value></data>
+  <data name="CloudSubscriptionsTitle" xml:space="preserve"><value>Abonelikler</value></data>
+  <data name="CloudUserSeats" xml:space="preserve"><value>Kullanıcılar</value></data>
+  <data name="CloudUserSeatsHint" xml:space="preserve"><value>{0} cihaz başına ve kullanıcı başına lisanslanır: onu kullanan kişi sayısı.</value></data>
+  <data name="NtfBody_plugin_new" xml:space="preserve"><value>{0} artık ContextIndex Cloud mağazasında kullanılabilir. {1}</value></data>
+  <data name="NtfTitle_plugin_new" xml:space="preserve"><value>Mağazada yeni: {0}</value></data>
+  <data name="NtfType_plugin_new" xml:space="preserve"><value>Mağazada yeni eklenti</value></data>
+  <data name="Svc_CloudCurrencyInvalid" xml:space="preserve"><value>CHF veya USD seçin ya da para birimini ödeme sayfasına bırakın.</value></data>
+  <data name="Svc_CloudDownloadChecksum" xml:space="preserve"><value>İndirmenin {0}. parçası, yeniden indirildikten sonra da sağlama toplamıyla eşleşmiyor.</value></data>
+  <data name="Svc_CloudDownloadInterrupted" xml:space="preserve"><value>İndirme kesintiye uğradı ({0}); sunucu çevrimiçiyken bir sonraki denetimde devam eder.</value></data>
+  <data name="Svc_CloudDownloadKindInvalid" xml:space="preserve"><value>İndirme türü plugin-package, index-bundle, model veya other olmalıdır.</value></data>
+  <data name="Svc_CloudDownloadNotEntitled" xml:space="preserve"><value>Bağlı hesabın hiçbir lisansı bu indirmeyi içermiyor.</value></data>
+  <data name="Svc_CloudDownloadNotFinished" xml:space="preserve"><value>İndirme henüz tamamlanmadı.</value></data>
+  <data name="Svc_CloudDownloadNotFound" xml:space="preserve"><value>{0} kimlikli bir indirme yok.</value></data>
+  <data name="Svc_CloudDownloadNotPackage" xml:space="preserve"><value>Yalnızca indirilmiş bir eklenti paketi kurulabilir.</value></data>
+  <data name="Svc_CloudDownloadQuotaExceeded" xml:space="preserve"><value>İndirme kotası tükendi: {0} bayt gerekiyor, {1} bayt kaldı. Daha fazla indirme kredisi satın alın (süresi dolmaz) veya bir sonraki fatura dönemini ({2}) bekleyin.</value></data>
+  <data name="Svc_CloudDownloadSessionExpired" xml:space="preserve"><value>İndirme oturumunun süresi doldu (72 saat sonra); indirmeyi yeniden başlatın (yeniden ücretlendirilir).</value></data>
+  <data name="Svc_CloudDownloadUnknown" xml:space="preserve"><value>ContextIndex Cloud bu indirmeyi tanımıyor.</value></data>
+  <data name="Svc_CloudDownloadVersionMismatch" xml:space="preserve"><value>Bu indirme bu sürüm ({1}) için değil, ContextIndex {0} içindir.</value></data>
+  <data name="Svc_CloudEditionUnavailable" xml:space="preserve"><value>{0} için satışta {1} sürümü yok; Business veya Professional seçin.</value></data>
+  <data name="Svc_CloudLicenceKeyRequired" xml:space="preserve"><value>Lisans anahtarını ve ödemede kullanılan e-postayı girin.</value></data>
+  <data name="Svc_CloudLicenceKeyUnknown" xml:space="preserve"><value>Bu anahtar ve e-posta adresiyle eşleşen bir lisans yok.</value></data>
+  <data name="Svc_CloudNoPendingPurchase" xml:space="preserve"><value>Süren bir satın alma yok.</value></data>
+  <data name="Svc_CloudNotForSale" xml:space="preserve"><value>{0} satışta değil.</value></data>
+  <data name="Svc_CloudPurchaseEmailRequired" xml:space="preserve"><value>Lisansın e-postasını girin ve onaylayın: ödeme sayfası bu e-postayla önceden doldurulur, lisans ve makbuzları bu adrese gönderilir.</value></data>
+  <data name="Svc_CloudPurchaseExpired" xml:space="preserve"><value>Ödeme sayfası ödeme yapılmadan kapandı; satın almayı yeniden başlatın.</value></data>
+  <data name="Svc_CloudPurchaseNeedsLink" xml:space="preserve"><value>Ücretli eklentiler bir ContextIndex Cloud hesabı gerektirir: önce bu kurulumu bir hesaba bağlayın.</value></data>
+  <data name="Svc_CloudPurchaseSeats" xml:space="preserve"><value>1 ile {0} arasında cihaz koltuğu seçin.</value></data>
+  <data name="Svc_CloudRefundAlreadyRequested" xml:space="preserve"><value>Bu abonelik için zaten bir iade istendi; yanıt e-postayla gelecek.</value></data>
+  <data name="Svc_CloudRefundNotPaid" xml:space="preserve"><value>{0} için bu sunucuda iade edilecek ücretli bir ContextIndex Cloud lisansı yok.</value></data>
+  <data name="Svc_CloudRefundUnavailable" xml:space="preserve"><value>Bu abonelik için iade kullanılamıyor.</value></data>
+  <data name="Svc_CloudSalesClosed" xml:space="preserve"><value>Satın alma kullanılamıyor.</value></data>
+  <data name="Svc_CloudUserSeatsRequired" xml:space="preserve"><value>{0} cihaz başına ve kullanıcı başına lisanslanır: kullanıcı sayısını girin (1-{1}).</value></data>
 </root>
