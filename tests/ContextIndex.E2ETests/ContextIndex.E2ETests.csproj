@@ -12,6 +12,7 @@
     <PackageReference Include="xunit.runner.visualstudio" />
     <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" />
     <PackageReference Include="Microsoft.Playwright" />
+    <PackageReference Include="Deque.AxeCore.Playwright" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\src\ContextIndex.Infrastructure\ContextIndex.Infrastructure.csproj" />
@@ -27,6 +28,8 @@
   <ItemGroup>
     <None Include="..\..\examples\**\*" LinkBase="examples" CopyToOutputDirectory="PreserveNewest" />
     <None Include="xunit.runner.json" CopyToOutputDirectory="PreserveNewest" />
+    <!-- The reviewed baseline of known accessibility violations (AccessibilityTests, docs/ACCESSIBILITY-AUDIT.md). -->
+    <None Include="Accessibility/axe-baseline.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
   <ItemGroup>
     <!-- The SMTP sink of the notification tests (password reset e-mails). -->

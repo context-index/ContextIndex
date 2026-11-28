@@ -81,6 +81,16 @@
     html.ci-printing .ci-print-target .ci-recovery-actions { display: none !important; }
 }
 
+/* Links inside running text (a sentence, a hint, a callout) are underlined: their colour alone tells them apart from the text around them
+   by only 1.05:1 to 1.8:1 (WCAG 1.4.1, axe link-in-text-block). Links that stand on their own (navigation, menus, tabs, cards, buttons)
+   keep their look; .ci-link marks a link inside text explicitly. */
+.ci-link,
+:is(p, .ci-help, .ci-callout-body, .ci-field-error) a:not(:where(.ci-btn, [role], [class*="ci-nav"], [class*="-card"])) {
+    text-decoration: underline;
+    text-decoration-thickness: from-font;
+    text-underline-offset: 3px;
+}
+
 /* A form button that looks like a link (e.g. "Sign out" inside a sentence on the account pages). */
 .ci-link-button { display: inline; padding: 0; border: 0; background: none; font: inherit; color: var(--ci-accent-text); cursor: pointer; text-underline-offset: 3px; }
 .ci-link-button:hover { color: var(--ci-accent-hover); text-decoration: underline; }
